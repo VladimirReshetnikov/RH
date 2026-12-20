@@ -29,12 +29,12 @@ open GaussianGammaGaussReferenceProduct (argument)
 open GaussianGammaGaussShiftedProduct (source)
 open GaussianGaussEulerReferenceHeads (referenceHeadBody referenceHeads reference_head_at head_grouping)
 open GaussianRationalFiniteProduct (qprod)
-open GaussianRationalHorner (qmul canonical qmul_canonical)
-open GaussianRationalPowerAlgebra (qmul_commutative qmul_shuffle)
+open GaussianRationalHorner (qmul qmul_canonical)
+open GaussianRationalPowerAlgebra (qmul_shuffle)
 open GaussianRationalProductAlgebra (multiplyBody oneTerms product_multiply product_one_of_terms)
 open GaussianRationalReciprocal (reciprocal subst_reciprocal)
 open GaussianRationalSyntheticDivision (qone qone_canonical qmul_congr)
-open GaussianReciprocalHorner (qmul_associative qmul_one_right)
+open GaussianReciprocalHorner (qmul_one_right)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -97,17 +97,6 @@ theorem reference_inverse_unit (m N : PTm n) :
     simpa only [x,M,K,Δ,oneTerms,GaussianRationalProductAlgebra.multiply_body_at,subst_pairT,Syn.shift] using step
   exact (product_multiply referenceHeadBody referenceInverseBody m x).eqSymm.eqTrans (product_one_of_terms _ _ _ rows)
 
-private theorem inverse_unique (a b u v : PTm n) (h : Γ ⊢[PRAAx] a ≐ b)
-    (hu : Γ ⊢[PRAAx] qmul a u ≐ qone) (hv : Γ ⊢[PRAAx] qmul b v ≐ qone)
-    (cu : Γ ⊢[PRAAx] canonical u) (cv : Γ ⊢[PRAAx] canonical v) : Γ ⊢[PRAAx] u ≐ v := by
-  have sub := (qmul_congr h (.eqRefl v)).eqTrans hv
-  have left : Γ ⊢[PRAAx] u ≐ qmul u (qmul a v) :=
-    (qmul_one_right u cu).eqSymm.eqTrans (qmul_congr (.eqRefl _) sub.eqSymm)
-  have commute : Γ ⊢[PRAAx] qmul u a ≐ qone := (qmul_commutative _ _).eqTrans hu
-  have right : Γ ⊢[PRAAx] qmul qone v ≐ v := (qmul_commutative _ _).eqTrans (qmul_one_right v cv)
-  exact left.eqTrans ((qmul_associative u a v).eqSymm.eqTrans
-    ((qmul_congr commute (.eqRefl v)).eqTrans right))
-
 theorem inverse_grouping (z R B m a d N : PTm n) (h : Γ ⊢[PRAAx] source z R B m a d) :
     Γ ⊢[PRAAx] qmul (shiftedInverses z B m N) (headInverse oneCode one (cutoff m N)) ≐
       qmul (headInverse (scale m z) B (cutoff m N)) (referenceInverses m N) := by
@@ -123,8 +112,10 @@ theorem inverse_grouping (z R B m a d N : PTm n) (h : Γ ⊢[PRAAx] source z R B
   have right : Γ ⊢[PRAAx] qmul (qmul (run w B L) (referenceHeads m N))
       (qmul (headInverse w B L) (referenceInverses m N)) ≐ qone :=
     (qmul_shuffle _ _ _ _).eqTrans ((qmul_congr l r).eqTrans (qmul_one_right qone qone_canonical))
-  exact inverse_unique _ _ _ _ (head_grouping z B m N h.andE₂.andE₁.andE₂.andE₁ h.andE₁.andE₁).eqSymm
-    left right (qmul_canonical _ _) (qmul_canonical _ _)
+  have heads := head_grouping z B m N h.andE₂.andE₁.andE₂.andE₁ h.andE₁.andE₁
+  exact GaussianRationalInvertibleNorm.inverse_unique _ _ _
+    (qmul_canonical _ _) (qmul_canonical _ _) left
+    ((qmul_congr heads.eqSymm (.eqRefl _)).eqTrans right)
 
 theorem original_Gauss_inverse_head_grouping_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 7
     (source (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) ⟶

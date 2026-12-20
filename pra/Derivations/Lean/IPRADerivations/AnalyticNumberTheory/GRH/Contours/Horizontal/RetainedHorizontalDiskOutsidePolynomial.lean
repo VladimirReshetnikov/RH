@@ -160,7 +160,6 @@ theorem selected_factorization_of_full_product (J R a lead f z : PTm n) (top : B
 
 
 open GaussianRationalBlockSums (maskedPrefix filtered_sum)
-open GaussianRationalFiniteSum (sum)
 open GaussianRationalFiniteSumReversal (reverse_body_at sum_reverse)
 open GaussianRationalRootLogDerivative (rootSum scaled_log_derivative)
 open GaussianRationalReciprocal (reciprocal subst_reciprocal normNumerator)
@@ -291,10 +290,9 @@ theorem chart_pole_to_physical (J z r G : PTm n) (top : Bool)
       ((qmul_congr hdu (GaussianRationalReciprocal.reciprocal_identity x hx)).eqTrans
         (GaussianReciprocalHorner.qmul_one_right qone GaussianRationalSyntheticDivision.qone_canonical)))
   have original := GaussianRationalReciprocal.reciprocal_identity a ha
-  have roundtrip := GaussianRationalInvertibleNorm.qmul_roundtrip (reciprocal a) a b
-    ((qmul_commutative _ _).eqTrans original) (GaussianRationalHorner.qmul_canonical _ _)
-  exact ((qmul_congr (.eqRefl _) inv).eqTrans
-    (GaussianReciprocalHorner.qmul_one_right _ (GaussianRationalReciprocal.reciprocal_canonical _))).eqSymm.eqTrans roundtrip
+  exact GaussianRationalInvertibleNorm.inverse_unique a (reciprocal a) b
+    (GaussianRationalReciprocal.reciprocal_canonical _) (GaussianRationalHorner.qmul_canonical _ _)
+    original inv
 
 private def physicalPoleBody : PTm 2 :=
   reciprocal (qsub (sndT (var 1)) (entry (sndT (fstT (var 1))) (var 0)))

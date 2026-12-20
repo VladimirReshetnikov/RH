@@ -1,8 +1,7 @@
 import IPRADerivations.Core.Chain
-import IPRADerivations.Analysis.Polynomials.RootFinding.Reconstruction.RootProducts.GaussianRationalFiniteRoots
 import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianRationalInvertibleNorm
 import IPRADerivations.Analysis.RationalArithmetic.Scaling.GaussianRationalNaturalPoint
-import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianRealPoints
+import IPRADerivations.Analysis.Polynomials.Division.GaussianRationalSyntheticCoefficientValues
 
 /-! Cancel a nonzero canonical Gaussian rational by its computed inverse.
 The natural-number cases also give explicit division by a positive
@@ -14,31 +13,18 @@ namespace LeanProofs.IPRA.Analysis.GaussianProductCancellation
 
 open_ipra
 open ComplexLogarithmRemainder (oneCode)
-open GaussianRationalFiniteRoots (norm_positive_of_nonzero product_zero_reflect)
+open GaussianRationalFiniteRoots (product_zero_reflect)
 open GaussianRationalHorner (canonical ofGaussian ofGaussian_canonical qadd qmul qzero)
 open GaussianRationalInvertibleNorm (qmul_roundtrip)
 open GaussianRationalNaturalScale
-  (naturalPoint natural_point_ne_zero natScale natScale_congr natScale_as_product natScale_add natScale_one)
+  (naturalPoint qmul_unit_fraction natural_point_ne_zero natScale natScale_congr
+    natScale_as_product natScale_add natScale_one)
 open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianRationalReciprocal (reciprocal reciprocal_identity)
 open GaussianRationalSyntheticCoefficientValues (qadd_recode_left qadd_recode_right)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qone qone_canonical)
-open GaussianRealPoints (qmul_naturalPoint_ofGaussian_oneCode)
 open GaussianReciprocalHorner (qmul_one_right)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-theorem qmul_cancel_left (a x y : PTm n)
-    (ha : Γ ⊢[PRAAx] canonical a)
-    (hx : Γ ⊢[PRAAx] canonical x)
-    (hy : Γ ⊢[PRAAx] canonical y)
-    (hne : Γ ⊢[PRAAx] neg (a ≐ qzero))
-    (heq : Γ ⊢[PRAAx] qmul a x ≐ qmul a y) :
-    Γ ⊢[PRAAx] x ≐ y := by
-  have inv := (qmul_commutative (reciprocal a) a).eqTrans
-    (reciprocal_identity a (norm_positive_of_nonzero a ha hne))
-  exact ipra_chain [(qmul_roundtrip _ _ _ inv hx).eqSymm, qmul_congr (.eqRefl _) heq,
-    qmul_roundtrip _ _ _ inv hy]
 
 theorem qmul_eq_one_of_mul_self (a x : PTm n)
     (ha : Γ ⊢[PRAAx] canonical a)
@@ -59,13 +45,13 @@ theorem cancel_natural {x d : PTm n} (hd : Γ ⊢[PRAAx] le one d) (c : Γ ⊢[P
 theorem divide_natural {d x : PTm n} (hd : Γ ⊢[PRAAx] le one d) (hx : Γ ⊢[PRAAx] canonical x) :
     Γ ⊢[PRAAx] qmul (ofGaussian oneCode d) (qmul (naturalPoint d) x) ≐ x :=
   qmul_roundtrip (ofGaussian oneCode d) (naturalPoint d) x
-    ((qmul_commutative _ _).eqTrans (qmul_naturalPoint_ofGaussian_oneCode hd)) hx
+    ((qmul_commutative _ _).eqTrans (qmul_unit_fraction hd)) hx
 
 theorem clear_unit_fraction {d x : PTm n} (hd : Γ ⊢[PRAAx] le one d)
     (hx : Γ ⊢[PRAAx] canonical x) :
     Γ ⊢[PRAAx] qmul (naturalPoint d) (qmul x (ofGaussian oneCode d)) ≐ x :=
   (qmul_congr (.eqRefl _) (qmul_commutative _ _)).eqTrans
-    (qmul_roundtrip _ _ _ (qmul_naturalPoint_ofGaussian_oneCode hd) hx)
+    (qmul_roundtrip _ _ _ (qmul_unit_fraction hd) hx)
 
 theorem double_self (x : PTm n) : Γ ⊢[PRAAx] qadd x x ≐ natScale two x := by
   have read := natScale_congr (by ipra_ring : Γ ⊢[PRAAx] (two : PTm n) ≐ one + one) (.eqRefl x)

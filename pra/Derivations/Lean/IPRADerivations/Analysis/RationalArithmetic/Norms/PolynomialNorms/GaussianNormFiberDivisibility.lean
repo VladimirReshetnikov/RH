@@ -61,9 +61,8 @@ ipra_subst factorProduct
 
 theorem multiply_inverse_cancel (a b c : PTm n) (hInverse : Γ ⊢[PRAAx] qmul a b ≐ qone)
     (hCanonical : Γ ⊢[PRAAx] canonical c) : Γ ⊢[PRAAx] qmul b (qmul a c) ≐ c :=
-  (GaussianReciprocalHorner.qmul_associative _ _ _).eqSymm.eqTrans
-    ((qmul_congr (GaussianRationalPowerAlgebra.qmul_commutative _ _) (.eqRefl _)).eqTrans
-      ((qmul_congr hInverse (.eqRefl _)).eqTrans (GaussianPolynomialDeterminantTerms.one_mul_canonical _ hCanonical)))
+  GaussianRationalInvertibleNorm.qmul_roundtrip b a c
+    ((GaussianRationalPowerAlgebra.qmul_commutative b a).eqTrans hInverse) hCanonical
 theorem multiply_exchange (a b c : PTm n) : Γ ⊢[PRAAx]
     qmul a (qmul b c) ≐ qmul b (qmul a c) :=
   GaussianRationalPowerAlgebra.commute_nested a b c

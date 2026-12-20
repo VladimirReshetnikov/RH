@@ -29,11 +29,9 @@ open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance
 open GaussianRationalHorner (qmul canonical positive_product)
 open GaussianRationalMetric (bounded distanceBounded squaredTolerance qnormSq)
 open GaussianRationalLowerBounds (lower)
-open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianRationalReciprocal (reciprocal reciprocal_identity bound_congr)
+open GaussianRationalReciprocal (reciprocal bound_congr)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRadiusExponentialName (input index inputPrecision bounded_samples_at)
-open GaussianReciprocalHorner (qmul_associative)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -112,10 +110,8 @@ theorem cancel_factor (a c U : PTm n) (hU : Γ ⊢[PRAAx] le one U)
     (ha : Γ ⊢[PRAAx] lower a one U) (hc : Γ ⊢[PRAAx] canonical c) :
     Γ ⊢[PRAAx] qmul (reciprocal a) (qmul a c) ≐ c := by
   have low := GaussianRationalLowerBounds.name_lower a one U (le_refl one) hU ha
-  have e := (qmul_commutative (Γ := Γ) (reciprocal a) a).eqTrans
-    (reciprocal_identity a (GaussianNameReciprocal.lower_norm_positive a U hU low))
-  exact (qmul_associative (reciprocal a) a c).eqSymm.eqTrans
-    ((qmul_congr e (.eqRefl c)).eqTrans (GaussianPolynomialDeterminantTerms.one_mul_canonical c hc))
+  exact GaussianRationalInvertibleNorm.reciprocal_roundtrip a c
+    (GaussianNameReciprocal.lower_norm_positive a U hU low) hc
 
 private theorem sine_value_bound (f : PR 2) (R x p : PTm n) (h : Γ ⊢[PRAAx] input f R x) :
     Γ ⊢[PRAAx] bounded (sineValue f R x p) (sineSize f R x+sineBudget f R x) one := by

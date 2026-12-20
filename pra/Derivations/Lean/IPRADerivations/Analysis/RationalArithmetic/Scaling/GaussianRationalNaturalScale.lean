@@ -116,6 +116,15 @@ theorem natScale_represents (t q a E : PTm n) (hE : Γ ⊢[PRAAx] le one E)
   represents_congr (natScale_as_product t q).eqSymm (natural_product_value t a) (one_mul _)
     (qmul_represents _ _ _ _ _ _ (le_refl one) hE (natural_point_represents t) hq)
 
+/-- A positive natural point cancels the denominator of its unit fraction. -/
+theorem qmul_unit_fraction {d : PTm n} (hd : Γ ⊢[PRAAx] le one d) :
+    Γ ⊢[PRAAx] qmul (naturalPoint d) (ofGaussian oneCode d) ≐ GaussianRationalSyntheticDivision.qone :=
+  (natScale_as_product d (ofGaussian oneCode d)).eqSymm.eqTrans
+    (canonical_unique _ _ (scale d oneCode) d (natScale_canonical _ _)
+      GaussianRationalSyntheticDivision.qone_canonical hd
+      (natScale_represents _ _ _ _ hd (GaussianRationalHorner.ofGaussian_represents _ _ hd))
+      (GaussianRationalReciprocal.qone_represents_scaled d))
+
 theorem natScale_zero (q : PTm n) : Γ ⊢[PRAAx] natScale zero q ≐ qzero := by
   apply canonical_unique _ _ zeroCode (rawDen q) (natScale_canonical _ _)
     (GaussianRationalHorner.ofGaussian_canonical _ _ (le_refl _)) (raw_den_positive q)

@@ -19,9 +19,9 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianBetaUpperEndpointInverse
 
 open_ipra
-open GaussianRationalHorner (qmul ofGaussian_represents canonical_unique)
-open GaussianRationalSyntheticDivision (qone qone_canonical)
-open GaussianRationalNaturalScale (natScale naturalPoint natScale_as_product natScale_represents)
+open GaussianRationalHorner (qmul)
+open GaussianRationalSyntheticDivision (qone)
+open GaussianRationalNaturalScale (naturalPoint)
 open GaussianGammaCanonicalExponent (constantF constant_regular)
 open GaussianGammaFiniteApproximantName (logExponentF logExponentData exponentialInputData qF qData q_regular)
 open GaussianEulerIntegrandName (powerF powerData power_regular)
@@ -48,12 +48,8 @@ theorem exponential_regular (z B N : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
       (GaussianGammaFiniteApproximantName.log_exponent_regular z B N hN))
 
 theorem natural_reciprocal_one (N : PTm n) (hN : Γ ⊢[PRAAx] le one N) : Γ ⊢[PRAAx]
-    qmul (naturalPoint N) (reciprocalPoint N) ≐ qone := by
-  have scaled : Γ ⊢[PRAAx] natScale N (reciprocalPoint N) ≐ qone :=
-    canonical_unique _ _ _ N (GaussianRationalNaturalScale.natScale_canonical _ _) qone_canonical hN
-      (natScale_represents _ _ _ _ hN (ofGaussian_represents _ _ hN))
-      (GaussianRationalReciprocal.qone_represents_scaled N)
-  exact (natScale_as_product _ _).eqSymm.eqTrans scaled
+    qmul (naturalPoint N) (reciprocalPoint N) ≐ qone :=
+  GaussianRationalNaturalScale.qmul_unit_fraction hN
 
 theorem original_endpoint_inverse_product (z B A b N : PTm n)
     (hz : Γ ⊢[PRAAx] GaussianEulerBetaPoleGuard.source z B A)

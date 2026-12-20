@@ -39,7 +39,7 @@ theorem point_ofGaussian_oneCode {d : PTm n} (hd : Γ ⊢[PRAAx] le one d) :
 
 theorem qmul_naturalPoint_ofGaussian_oneCode {d : PTm n} (hd : Γ ⊢[PRAAx] le one d) :
     Γ ⊢[PRAAx] qmul (naturalPoint d) (ofGaussian oneCode d) ≐ qone :=
-  (GaussianNaturalFraction.clear_natural one d hd).eqTrans (natural_radius one)
+  GaussianRationalNaturalScale.qmul_unit_fraction hd
 
 theorem point_delta (a b : PTm n) :
     Γ ⊢[PRAAx] point (delta a b) ≐ delta a b := by

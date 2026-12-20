@@ -41,8 +41,7 @@ theorem power_two_raw (w : PTm n) : Γ ⊢[PRAAx] power w two ≐ qmul w w := by
 
 theorem cancel_nested_product (inv w y : PTm n) (hy : Γ ⊢[PRAAx] canonical y)
     (hi : Γ ⊢[PRAAx] qmul inv w ≐ qone) : Γ ⊢[PRAAx] qmul inv (qmul w y) ≐ y :=
-  (qmul_associative inv w y).eqSymm.eqTrans ((qmul_congr hi (.eqRefl _)).eqTrans
-    ((qmul_commutative qone y).eqTrans (GaussianReciprocalHorner.qmul_one_right y hy)))
+  GaussianRationalInvertibleNorm.qmul_roundtrip inv w y hi hy
 
 theorem inverse_quadratic (inv w c : PTm n) (hi : Γ ⊢[PRAAx] qmul inv w ≐ qone) : Γ ⊢[PRAAx]
     qmul inv (qadd w (qmul c (qmul w w))) ≐ qadd qone (qmul w c) := by

@@ -33,12 +33,11 @@ open GaussianGammaWeierstrassApproximant (constant_data_cross constant_product_c
 open GaussianNameArithmetic (add_fast multiplyF multiplyData multiply_fast)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans)
 open GaussianNameRingLaws (multiply_associative multiply_commutative multiply_one oneF one_fast)
-open GaussianRationalHorner (qmul canonical_unique ofGaussian ofGaussian_represents qmul_represents
-  qmul_canonical represents_congr)
-open GaussianRationalNaturalScale (naturalPoint natural_point_represents natural_product_value)
+open GaussianRationalHorner (qmul ofGaussian)
+open GaussianRationalNaturalScale (naturalPoint)
 open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianRationalReciprocal (qone qone_represents_scaled)
-open GaussianRationalSyntheticDivision (qmul_congr qone_canonical)
+open GaussianRationalReciprocal (qone)
+open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianReciprocalHorner (qmul_associative)
 open Products (fact)
 
@@ -87,12 +86,8 @@ private theorem terminal_fact (z B N : PTm n) (hB : Γ ⊢[PRAAx] le one B) : Γ
     ((qmul_associative a b c).eqSymm.eqTrans ((qmul_congr factCode (.eqRefl c)).eqTrans (qmul_commutative _ _)))
 
 private theorem right_inverse (j : PTm n) (h : Γ ⊢[PRAAx] le one j) : Γ ⊢[PRAAx]
-    qmul (naturalPoint j) (ofGaussian oneCode j) ≐ qone := by
-  have raw := qmul_represents (naturalPoint j) (ofGaussian oneCode j)
-    (ComplexLogarithmRemainder.scale j oneCode) oneCode one j (le_refl _) h
-    (natural_point_represents (Γ := Γ) j) (ofGaussian_represents _ _ h)
-  exact canonical_unique _ _ _ j (qmul_canonical _ _) qone_canonical h
-    (represents_congr (.eqRefl _) (natural_product_value j oneCode) (by ipra_ring) raw) (qone_represents_scaled j)
+    qmul (naturalPoint j) (ofGaussian oneCode j) ≐ qone :=
+  GaussianRationalNaturalScale.qmul_unit_fraction h
 
 private theorem move_last (f g h : PR 2) (x y z : PTm n)
     (hf : Γ ⊢[PRAAx] pointCN f x) (hg : Γ ⊢[PRAAx] pointCN g y) (hh : Γ ⊢[PRAAx] pointCN h z) : Γ ⊢[PRAAx]

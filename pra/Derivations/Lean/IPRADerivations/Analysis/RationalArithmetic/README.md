@@ -40,6 +40,12 @@ for the imaginary unit before comparing coordinates. For canonical
 Gaussian rationals, [`ipra_gauss_eq`](Complex/GaussianFieldTactics.lean)
 also checks representations and denominators.
 
+Given `a * u = 1`, [`qmul_cancel_of_inverse`](Norms/GaussianBounds/GaussianRationalInvertibleNorm.lean)
+derives `x = y` from `a * x = a * y` when `x` and `y` are canonical.
+Only those two codes need to be canonical. For a positive natural
+denominator `d`, [`qmul_unit_fraction`](Scaling/GaussianRationalNaturalScale.lean)
+supplies this inverse identity for `d` and `1/d`.
+
 ## Subdirectories
 
 | Subdirectory | Lean files | Focus |

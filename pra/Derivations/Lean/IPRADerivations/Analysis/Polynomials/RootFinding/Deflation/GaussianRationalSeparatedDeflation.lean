@@ -20,10 +20,9 @@ open GaussianNameReciprocal (lower lower_norm_positive inverse_bound)
 open GaussianRationalFiniteRoots (stage stage_zero stage_succ stage_length)
 open GaussianRationalHorner (evaluate qmul horner_canonical qmul_canonical)
 open GaussianRationalMetric (bounded qsub boundedSyntax bounded_formula)
-open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianRationalReciprocal (qone reciprocal reciprocal_identity bounded_difference bounded_product bound_congr)
+open GaussianRationalReciprocal (reciprocal bounded_difference bounded_product bound_congr)
 open GaussianRationalSyntheticDivision (quotient division_evaluation qsub_congr qmul_congr)
-open GaussianReciprocalHorner (qmul_associative qmul_one_right qsub_add_cancel)
+open GaussianReciprocalHorner (qsub_add_cancel)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
@@ -42,12 +41,10 @@ theorem quotient_residual (C z y N E K D : PTm n) (hC : Γ ⊢[PRAAx] length C �
   have product : Γ ⊢[PRAAx] w ≐ qmul d v :=
     (qsub_congr (division_evaluation C z y N hC) (.eqRefl _)).eqTrans
       (qsub_add_cancel _ _ (qmul_canonical _ _))
-  have leftInverse : Γ ⊢[PRAAx] qmul (reciprocal d) d ≐ qone :=
-    (qmul_commutative _ _).eqTrans (reciprocal_identity d (lower_norm_positive d D hD hsep))
   have value : Γ ⊢[PRAAx] qmul (reciprocal d) w ≐ v :=
-    (qmul_congr (.eqRefl _) product).eqTrans ((qmul_associative _ _ _).eqSymm.eqTrans
-      ((qmul_congr leftInverse (.eqRefl _)).eqTrans
-        ((qmul_commutative _ _).eqTrans (qmul_one_right v (horner_canonical _ _ _)))))
+    (qmul_congr (.eqRefl _) product).eqTrans
+      (GaussianRationalInvertibleNorm.reciprocal_roundtrip d v
+        (lower_norm_positive d D hD hsep) (horner_canonical _ _ _))
   have diff := bounded_difference _ _ _ _ _ _ hK hK hy hz
   have diff' := GaussianCoefficientNameBounds.bounded_radius_mono w (E*K+E*K) (K*K) (two*E) K
     (GaussianRationalHorner.positive_product _ _ hK hK) hK (le_congr (by ipra_ring) (.eqRefl _) (le_refl _)) diff

@@ -11,14 +11,14 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RHContourRealWeightedModel
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+open GaussianRationalInvertibleNorm (qmul_roundtrip)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open GaussianRationalHorner (canonical qadd qmul qmul_canonical)
+open GaussianRationalHorner (qadd qmul qmul_canonical)
 open GaussianRationalMetric (qsub qnegative qsub_canonical)
 open GaussianRationalReciprocal (qone reciprocal)
 open GaussianRationalRootLogDerivative (rootSum)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr)
 open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianReciprocalHorner (qmul_one_right)
 open PoleSumAlgebra (poleSum)
 open RHContourCancelledRootSum (reduced_root_difference)
 open RHContourRealModelReference (anchor continuedModel)
@@ -36,21 +36,13 @@ def explicit (K rb f r0 Ru Rt z : PTm n) :=
   qsub (qmul (weight f r0 z) (qmul K (reciprocal (qsub z rb))))
     (qadd qone (qmul f (qmul (anchor f r0 Ru Rt) (qsub z r0))))
 
-private theorem left_one (u : PTm n) (hu : Γ ⊢[PRAAx] canonical u) : Γ ⊢[PRAAx] qmul qone u ≐ u :=
-  (qmul_commutative _ _).eqTrans (qmul_one_right _ hu)
-
-private theorem cancel (a b u : PTm n) (ab : Γ ⊢[PRAAx] qmul a b ≐ qone) (hu : Γ ⊢[PRAAx] canonical u) :
-    Γ ⊢[PRAAx] qmul a (qmul b u) ≐ u :=
-  (show Γ ⊢[PRAAx] qmul a (qmul b u) ≐ qmul (qmul a b) u by ipra_gauss_eq).eqTrans
-    ((qmul_congr ab (.eqRefl _)).eqTrans (left_one u hu))
-
 private theorem scale_inverse (f s v : PTm n)
     (hs : Γ ⊢[PRAAx] qmul s (reciprocal s) ≐ qone) :
     Γ ⊢[PRAAx] qmul (qmul f (qmul s (qsub qone s))) (qmul (reciprocal s) v) ≐
       qmul f (qmul (qsub qone s) v) := by
   refine (show Γ ⊢[PRAAx] _ ≐ qmul s (qmul (reciprocal s) (qmul f (qmul (qsub qone s) v))) by
     ipra_gauss_eq).eqTrans ?_
-  exact cancel s (reciprocal s) _ hs (qmul_canonical _ _)
+  exact qmul_roundtrip s (reciprocal s) _ hs (qmul_canonical _ _)
 
 private theorem scale_parts (f s κ P T U : PTm n)
     (hs : Γ ⊢[PRAAx] qmul s (reciprocal s) ≐ qone) :
@@ -105,16 +97,16 @@ theorem scaled (K rb f r0 Ru Rt z e F : PTm n)
   have ru := reduced_root_difference Ru (qnegative (reciprocal f)) r0 z e F he hF farU₁ farU
   have tRead : Γ ⊢[PRAAx] qmul f (qmul (qsub qone s) T) ≐ qsub St St1 :=
     (qmul_congr (.eqRefl _) ((qmul_congr gap (.eqRefl T)).eqTrans rt)).eqTrans
-      (cancel f (reciprocal f) (qsub St St1) hf (qsub_canonical _ _))
+      (qmul_roundtrip f (reciprocal f) (qsub St St1) hf (qsub_canonical _ _))
   have uSign : Γ ⊢[PRAAx] qmul (qnegative (reciprocal f)) (qsub Su Su1) ≐
       qmul (reciprocal f) (qsub Su1 Su) := by ipra_gauss_eq
   have uRead : Γ ⊢[PRAAx] qmul f (qmul (qsub qone s) U) ≐ qsub Su1 Su :=
     (qmul_congr (.eqRefl _) ((qmul_congr gap (.eqRefl U)).eqTrans (ru.eqTrans uSign))).eqTrans
-      (cancel f (reciprocal f) (qsub Su1 Su) hf (qsub_canonical _ _))
+      (qmul_roundtrip f (reciprocal f) (qsub Su1 Su) hf (qsub_canonical _ _))
   have κread : Γ ⊢[PRAAx] qmul f κ ≐ qsub (qsub St1 Su1) qone := by
     change Γ ⊢[PRAAx] qmul f (qmul (qsub (qsub St1 Su1) qone) (reciprocal f)) ≐ _
     exact (qmul_congr (.eqRefl _) (qmul_commutative _ _)).eqTrans
-      (cancel f (reciprocal f) _ hf (qsub_canonical _ _))
+      (qmul_roundtrip f (reciprocal f) _ hf (qsub_canonical _ _))
   refine (scale_parts f s κ P T U hs).eqTrans ((qadd_congr (.eqRefl _)
     (qadd_congr (.eqRefl _) (qadd_congr tRead uRead))).eqTrans ?_)
   refine (balance (qmul (weight f r0 z) P) (qmul f κ) s Su St Su1 St1 κread).eqTrans ?_

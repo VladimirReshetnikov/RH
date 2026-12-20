@@ -33,14 +33,13 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
-open ComplexLogarithmRemainder (scale oneCode normSq normSq_scale normSq_one)
-open GaussianRationalHorner (canonical qzero qadd qmul positive_product)
-open GaussianRationalMetric (qsub qnegative subst_qsub bounded distanceBounded comparison_of_cleared
-  squared_tolerance_represents bounded_of_same_denominator)
+open ComplexLogarithmRemainder (oneCode normSq_scale normSq_one)
+open GaussianRationalHorner (qzero qadd positive_product)
+open GaussianRationalMetric
+  (qsub subst_qsub bounded distanceBounded comparison_of_cleared squared_tolerance_represents
+   bounded_of_same_denominator)
 open GaussianRationalReciprocal (reciprocal subst_reciprocal reciprocal_canonical reciprocal_identity
-  normNumerator qone bound_congr bounded_negative)
-open GaussianRationalSyntheticDivision (qmul_congr)
-open GaussianReciprocalHorner (qmul_associative qmul_one_right)
+  normNumerator bound_congr bounded_negative)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalL1 (rawGaussian rawDen raw_represents raw_den_positive)
 open GaussianRationalLowerBounds (lower lower_from_representation)
@@ -56,14 +55,6 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 def pointAt (R k j : PTm n) : PTm n := qadd (entry R k) (reciprocal (naturalPoint (pw two j)))
 
 ipra_subst pointAt [two, one]
-
-private theorem inverse_unique (a u v : PTm n) (hu : Γ ⊢[PRAAx] canonical u)
-    (hv : Γ ⊢[PRAAx] canonical v) (hU : Γ ⊢[PRAAx] qmul a u ≐ qone)
-    (hV : Γ ⊢[PRAAx] qmul a v ≐ qone) : Γ ⊢[PRAAx] u ≐ v :=
-  (qmul_one_right u hu).eqSymm.eqTrans ((qmul_congr (.eqRefl _) hV.eqSymm).eqTrans
-    ((qmul_associative _ _ _).eqSymm.eqTrans
-      ((qmul_congr ((qmul_commutative _ _).eqTrans hU) (.eqRefl _)).eqTrans
-        ((qmul_commutative _ _).eqTrans (qmul_one_right v hv)))))
 
 private theorem natural_point_bounded (E : PTm n) : Γ ⊢[PRAAx] bounded (naturalPoint E) E one :=
   bounded_of_same_denominator (le_refl one) (natural_point_represents E)
@@ -85,7 +76,7 @@ theorem step_bounded (E : PTm n) (hE : Γ ⊢[PRAAx] le one E) :
 theorem step_reciprocal (E : PTm n) (hE : Γ ⊢[PRAAx] le one E) :
     Γ ⊢[PRAAx] reciprocal (reciprocal (naturalPoint E)) ≐ naturalPoint E :=
   have hN := natural_point_norm E hE
-  inverse_unique (reciprocal (naturalPoint E)) _ _ (reciprocal_canonical _)
+  GaussianRationalInvertibleNorm.inverse_unique (reciprocal (naturalPoint E)) _ _ (reciprocal_canonical _)
     (GaussianRationalHorner.ofGaussian_canonical _ _ (le_refl one))
     (reciprocal_identity (reciprocal (naturalPoint E))
       (GaussianRationalLowerBounds.norm_positive (reciprocal (naturalPoint E)) one E

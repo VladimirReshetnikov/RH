@@ -31,7 +31,6 @@ open GaussianRationalNaturalScale (natScale natScale_congr natScale_product)
 open GaussianRationalPowerAlgebra (qmul_commutative power_product)
 open GaussianRationalReciprocal (power reciprocal power_canonical)
 open GaussianRationalSyntheticDivision (qmul_congr qone)
-open GaussianReciprocalHorner (qmul_associative qmul_one_right)
 open GaussianTranslatedNonconstant (recode recode_canonical)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -67,11 +66,8 @@ theorem same_inverse (h N R : PTm n) (hR : Γ ⊢[PRAAx] le one R) (hh : Γ ⊢[
         (GaussianRationalSyntheticDivision.qmul_zero_right a)))
   have norm := GaussianRationalFiniteRoots.norm_positive_of_nonzero b (power_canonical h N) near
   have bc := GaussianRationalReciprocal.reciprocal_identity b norm
-  have cc := GaussianRationalReciprocal.reciprocal_canonical (Γ := Γ) b
-  exact (qmul_one_right a (power_canonical _ _)).eqSymm.eqTrans
-    ((qmul_congr (.eqRefl _) bc.eqSymm).eqTrans
-      ((qmul_associative a b c).eqSymm.eqTrans
-        ((qmul_congr ab (.eqRefl _)).eqTrans ((qmul_commutative qone c).eqTrans (qmul_one_right c cc)))))
+  exact GaussianRationalInvertibleNorm.inverse_unique b a c (power_canonical _ _)
+    (GaussianRationalReciprocal.reciprocal_canonical b) ((qmul_commutative b a).eqTrans ab) bc
 
 theorem inverse_power_bound (h N R : PTm n) (hR : Γ ⊢[PRAAx] le one R) (hh : Γ ⊢[PRAAx] lower h R) :
     Γ ⊢[PRAAx] bounded (inversePower h N) (pw R N) one :=

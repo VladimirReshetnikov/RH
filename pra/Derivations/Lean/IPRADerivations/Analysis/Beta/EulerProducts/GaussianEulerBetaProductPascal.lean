@@ -23,7 +23,7 @@ open GaussianRationalSyntheticDivision (qmul_congr qsub_congr)
 open GaussianRationalReciprocal (qone)
 open GaussianReciprocalHorner (qmul_associative qmul_one_right)
 open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianRationalNaturalScale (natScale naturalPoint)
+open GaussianRationalNaturalScale (naturalPoint)
 open GaussianGammaEulerHead (head factor)
 open GaussianGammaEulerHeadShift (shifted)
 open GaussianGammaHarmonicIncrement (reciprocalPoint)
@@ -37,23 +37,15 @@ theorem one_left (x : PTm n) (hx : Γ ⊢[PRAAx] canonical x) : Γ ⊢[PRAAx] qm
 
 theorem inverse_unique (a u v : PTm n) (hu : Γ ⊢[PRAAx] canonical u) (hv : Γ ⊢[PRAAx] canonical v)
     (hU : Γ ⊢[PRAAx] qmul a u ≐ qone) (hV : Γ ⊢[PRAAx] qmul a v ≐ qone) : Γ ⊢[PRAAx] u ≐ v :=
-  (qmul_one_right u hu).eqSymm.eqTrans ((qmul_congr (.eqRefl _) hV.eqSymm).eqTrans
-    ((qmul_associative _ _ _).eqSymm.eqTrans
-      ((qmul_congr ((qmul_commutative _ _).eqTrans hU) (.eqRefl _)).eqTrans (one_left v hv))))
+  GaussianRationalInvertibleNorm.inverse_unique a u v hu hv hU hV
 
 theorem inverse_factor (a b c u v : PTm n) (hv : Γ ⊢[PRAAx] canonical v)
     (hc : Γ ⊢[PRAAx] c ≐ qmul b a) (hU : Γ ⊢[PRAAx] qmul c u ≐ qone) (hV : Γ ⊢[PRAAx] qmul b v ≐ qone) : Γ ⊢[PRAAx] v ≐ qmul a u :=
   inverse_unique b v _ hv (GaussianRationalHorner.qmul_canonical _ _) hV
     ((qmul_associative _ _ _).eqSymm.eqTrans ((qmul_congr hc.eqSymm (.eqRefl _)).eqTrans hU))
 
-theorem natural_reciprocal_unit (N : PTm n) : Γ ⊢[PRAAx] qmul (naturalPoint (succ N)) (reciprocalPoint N) ≐ qone := by
-  have n := zero_lt_succ (Γ := Γ) N
-  have scaled : Γ ⊢[PRAAx] natScale (succ N) (reciprocalPoint N) ≐ qone :=
-    GaussianRationalHorner.canonical_unique _ _ (ComplexLogarithmRemainder.scale (succ N) ComplexLogarithmRemainder.oneCode) (succ N)
-      (GaussianRationalNaturalScale.natScale_canonical _ _) GaussianRationalSyntheticDivision.qone_canonical n
-      (GaussianRationalNaturalScale.natScale_represents _ _ _ _ n (GaussianRationalHorner.ofGaussian_represents _ _ n))
-      (GaussianRationalReciprocal.qone_represents_scaled (succ N))
-  exact (GaussianRationalNaturalScale.natScale_as_product _ _).eqSymm.eqTrans scaled
+theorem natural_reciprocal_unit (N : PTm n) : Γ ⊢[PRAAx] qmul (naturalPoint (succ N)) (reciprocalPoint N) ≐ qone :=
+  GaussianRationalNaturalScale.qmul_unit_fraction (Common.one_le_succ N)
 
 /-- The ORIGINAL shifted head and the ORIGINAL z/[B(N+1)] factor. -/
 theorem shifted_head_factor (z B N : PTm n) (hB : Γ ⊢[PRAAx] le one B) : Γ ⊢[PRAAx]

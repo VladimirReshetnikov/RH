@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.Polynomials.Division.GaussianRationalSyntheticCoefficientValues
-import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianProductNorm
+import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianRationalInvertibleNorm
 import IPRADerivations.Foundations.BoundedSyntaxInduction
 
 /-!
@@ -20,63 +20,15 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.GaussianRationalFiniteRoots
 
 open_ipra
-open LeanProofs.IPRA.Analysis.GaussianRationalHorner
-  (qzero qadd qmul canonical evaluate hornerF canonical_unique represents represents_congr)
-open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision
-  (qone qadd_congr qmul_congr qzero_canonical quotient quotient_length)
+open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qmul canonical evaluate hornerF)
+open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qadd_congr quotient quotient_length)
 open LeanProofs.IPRA.Analysis.GaussianRationalMetric (qsub qsub_canonical)
-open LeanProofs.IPRA.Analysis.GaussianRationalL1 (rawGaussian rawDen raw_den_positive raw_represents)
-open LeanProofs.IPRA.Analysis.GaussianRationalReciprocal (normNumerator reciprocal reciprocal_identity)
-open LeanProofs.IPRA.Analysis.GaussianTranslatedNonconstant (recode recode_congr recode_canonical recode_eq)
+open LeanProofs.IPRA.Analysis.GaussianTranslatedNonconstant (recode recode_congr)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_congr)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-/-- A zero represented Gaussian numerator gives literal zero for a canonical code. -/
-theorem canonical_zero_of_represented_norm_zero (q g E : PTm n) (hq : Γ ⊢[PRAAx] canonical q)
-    (hE : Γ ⊢[PRAAx] le one E) (h : Γ ⊢[PRAAx] represents q g E)
-    (h0 : Γ ⊢[PRAAx] ComplexLogarithmRemainder.normSq g ≐ zero) : Γ ⊢[PRAAx] q ≐ qzero := by
-  have values := GaussianProductNorm.norm_zero_values g h0
-  have same : Γ ⊢[PRAAx] GaussianRootAlgebra.equal g ComplexLogarithmRemainder.zeroCode := by
-    apply GaussianRootAlgebra.equal_of_values
-    · exact values.1.trans GaussianRootAlgebra.re_zero.symm
-    · exact values.2.trans GaussianRootAlgebra.im_zero.symm
-  exact canonical_unique q qzero ComplexLogarithmRemainder.zeroCode E hq qzero_canonical hE
-    (represents_congr (.eqRefl _) same (.eqRefl _) h) (GaussianRationalHorner.zero_represents _)
-
-/-- Any represented numerator of a nonzero canonical Gaussian rational has norm square at least one. -/
-theorem norm_positive_of_nonzero_representation (q g E : PTm n) (hq : Γ ⊢[PRAAx] canonical q)
-    (hE : Γ ⊢[PRAAx] le one E) (h : Γ ⊢[PRAAx] represents q g E)
-    (hne : Γ ⊢[PRAAx] neg (q ≐ qzero)) : Γ ⊢[PRAAx] le one (ComplexLogarithmRemainder.normSq g) := by
-  let k := ComplexLogarithmRemainder.normSq g
-  refine .orE (zero_or_succ k) ?_ ?_
-  · exact .botE _ (.impE hne.wk (canonical_zero_of_represented_norm_zero q g E hq.wk hE.wk h.wk Prf.hyp0))
-  · exact le_of_eq_add (d := pred k) (Prf.hyp0.eqTrans (by ipra_ring))
-
-/-- A proved zero norm determines the actual zero field value. Original
-canonicality is required only for this literal code recovery. -/
-theorem canonical_zero_of_norm_zero (q : PTm n) (hq : Γ ⊢[PRAAx] canonical q)
-    (h0 : Γ ⊢[PRAAx] normNumerator q ≐ zero) : Γ ⊢[PRAAx] q ≐ qzero :=
-  canonical_zero_of_represented_norm_zero q (rawGaussian q) (rawDen q) hq (raw_den_positive q) (raw_represents q) h0
-
-theorem norm_positive_of_nonzero (q : PTm n) (hq : Γ ⊢[PRAAx] canonical q)
-    (hne : Γ ⊢[PRAAx] neg (q ≐ qzero)) : Γ ⊢[PRAAx] le one (normNumerator q) :=
-  norm_positive_of_nonzero_representation q (rawGaussian q) (rawDen q) hq (raw_den_positive q) (raw_represents q) hne
-
-/-- No-zero-divisors for the actual normalized arithmetic follows by its
-computed reciprocal, not by a supplied host field/domain axiom. -/
-theorem product_zero_reflect (d v : PTm n) (hd : Γ ⊢[PRAAx] canonical d)
-    (hv : Γ ⊢[PRAAx] canonical v) (hne : Γ ⊢[PRAAx] neg (d ≐ qzero))
-    (h0 : Γ ⊢[PRAAx] qmul d v ≐ qzero) : Γ ⊢[PRAAx] v ≐ qzero := by
-  have inverse : Γ ⊢[PRAAx] qmul (reciprocal d) d ≐ qone :=
-    (GaussianRationalPowerAlgebra.qmul_commutative _ _).eqTrans (reciprocal_identity d (norm_positive_of_nonzero d hd hne))
-  have back : Γ ⊢[PRAAx] qmul (reciprocal d) (qmul d v) ≐ v :=
-    (GaussianReciprocalHorner.qmul_associative _ _ _).eqSymm.eqTrans
-      ((qmul_congr inverse (.eqRefl _)).eqTrans
-        ((GaussianRationalPowerAlgebra.qmul_commutative _ _).eqTrans (GaussianReciprocalHorner.qmul_one_right v hv)))
-  exact back.eqSymm.eqTrans ((qmul_congr (.eqRefl _) h0).eqTrans (GaussianRationalSyntheticDivision.qmul_zero_right _))
 
 theorem quotient_root_transfer (C b c N : PTm n) (hC : Γ ⊢[PRAAx] length C ≐ succ N)
     (hb : Γ ⊢[PRAAx] evaluate C b ≐ qzero) (hc : Γ ⊢[PRAAx] evaluate C c ≐ qzero)

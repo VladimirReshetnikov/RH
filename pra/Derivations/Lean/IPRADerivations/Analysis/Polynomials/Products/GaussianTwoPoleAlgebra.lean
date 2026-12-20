@@ -42,13 +42,6 @@ def regularBuffer (C d : PTm n) : PTm n :=
 theorem regular_buffer_length (C d : PTm n) : Γ ⊢[PRAAx] length (regularBuffer C d) ≐ d :=
   quotient_length _ _ _
 
-private theorem same_inverse (a u v : PTm n)
-    (hu : Γ ⊢[PRAAx] canonical u) (hv : Γ ⊢[PRAAx] canonical v)
-    (iu : Γ ⊢[PRAAx] qmul a u ≐ qone) (iv : Γ ⊢[PRAAx] qmul a v ≐ qone) :
-    Γ ⊢[PRAAx] u ≐ v :=
-  (qmul_one_right u hu).eqSymm.eqTrans ((qmul_congr (.eqRefl _) iv.eqSymm).eqTrans
-    (cancel_nested_product u a v hv ((qmul_commutative _ _).eqTrans iu)))
-
 private theorem negative_unit (e : PTm n) (hc : Γ ⊢[PRAAx] canonical e) :
     Γ ⊢[PRAAx] qmul (qnegative qone) e ≐ qnegative e :=
   (negative_product qone e).eqSymm.eqTrans
@@ -110,7 +103,8 @@ private theorem reciprocal_difference (z : PTm n)
       (cancel_nested_product v w z hz ((qmul_commutative v w).eqTrans iw)))
   have iuv := (multiplication_difference p u v).eqSymm.eqTrans
     ((qsub_congr ca cb).eqTrans (qadd_sub_cancel z qone qone_canonical))
-  exact same_inverse p r (qsub u v) (reciprocal_canonical _) (qsub_canonical _ _) ip iuv
+  exact GaussianRationalInvertibleNorm.inverse_unique p r (qsub u v)
+    (reciprocal_canonical _) (qsub_canonical _ _) ip iuv
 
 /-- The exact Perron quotient is a polynomial plus simple-pole terms
 with residues P(0) and -P(-1) at the two original denominator zeros. -/
@@ -138,7 +132,7 @@ theorem two_pole_quotient (C d z A B E F : PTm n)
   have factored : Γ ⊢[PRAAx] qmul w (qmul r z) ≐ qone :=
     (qmul_commutative _ _).eqTrans ((qmul_associative r z w).eqTrans ((qmul_commutative _ _).eqTrans iP))
   have rZ : Γ ⊢[PRAAx] qmul r z ≐ v :=
-    same_inverse w _ _ (qmul_canonical _ _) (reciprocal_canonical _) factored iW
+    GaussianRationalInvertibleNorm.inverse_unique w _ _ (qmul_canonical _ _) (reciprocal_canonical _) factored iW
   have strip : Γ ⊢[PRAAx] qmul r (qmul z (qadd (qmul w c) k)) ≐ qadd c (qmul v k) :=
     (qmul_associative r z _).eqSymm.eqTrans ((qmul_congr rZ (.eqRefl _)).eqTrans
       ((qmul_add v (qmul w c) k).eqTrans (qadd_congr

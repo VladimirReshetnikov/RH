@@ -12,11 +12,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedKernelDenominatorPoly
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Probability.Variance (ad)
-open GaussianRationalHorner (qmul canonical qmul_canonical)
+open GaussianRationalHorner (qmul qmul_canonical)
 open GaussianRationalMetric (qsub bounded distanceBounded)
 open GaussianRationalReciprocal (qone reciprocal reciprocal_canonical)
 open GaussianRationalSyntheticDivision (qmul_congr qsub_congr qone_canonical)
-open GaussianRationalPowerAlgebra (qmul_commutative qmul_shuffle)
+open GaussianRationalPowerAlgebra (qmul_shuffle)
 open GaussianReciprocalHorner (qmul_associative qmul_one_right qadd_commutative qsub_add_cancel)
 open GaussianRationalLowerBounds (lower norm_positive inverse_bound reciprocal_identity_of_lower)
 open GaussianRationalRoundedPower (distance_mul_left_one)
@@ -30,14 +30,6 @@ open RetainedHalfPlanePoleDisk (derivativeSample contractionNumerator contractio
 open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem inverse_unique (a u v : PTm n) (hu : Γ ⊢[PRAAx] canonical u) (hv : Γ ⊢[PRAAx] canonical v)
-    (hU : Γ ⊢[PRAAx] qmul a u ≐ qone) (hV : Γ ⊢[PRAAx] qmul a v ≐ qone) :
-    Γ ⊢[PRAAx] u ≐ v :=
-  (qmul_one_right u hu).eqSymm.eqTrans ((qmul_congr (.eqRefl _) hV.eqSymm).eqTrans
-    ((qmul_associative u a v).eqSymm.eqTrans
-      ((qmul_congr ((qmul_commutative _ _).eqTrans hU) (.eqRefl _)).eqTrans
-        (GaussianPolynomialDeterminantTerms.one_mul_canonical v hv))))
 
 private theorem lower_abscissa (x S a b : PTm n)
     (hS : Γ ⊢[PRAAx] le one S) (hx : Γ ⊢[PRAAx] le S (num 4*x)) :
@@ -80,7 +72,8 @@ theorem reciprocal_kernel_product (h x S a b : PTm n)
         ((qmul_congr (.eqRefl _) (qmul_one_right qone qone_canonical)).eqTrans (qmul_one_right qone qone_canonical))))
   have lowerD := RetainedRealKernelPrecision.kernel_denominator_real_lower h x S a b hh hS hx
   have native := reciprocal_identity_of_lower D one (num 4) (le_refl _) four lowerD
-  exact inverse_unique D (reciprocal D) I (reciprocal_canonical D) (qmul_canonical _ _) native exactInv
+  exact GaussianRationalInvertibleNorm.inverse_unique D (reciprocal D) I
+    (reciprocal_canonical D) (qmul_canonical _ _) native exactInv
 
 /-- Exact partial fractions at the original physical kernel coordinate. -/
 theorem reciprocal_partial_fractions (h x S a b : PTm n)

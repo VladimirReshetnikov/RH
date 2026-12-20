@@ -105,8 +105,6 @@ open GaussianRationalHorner (canonical qadd qmul)
 open GaussianRationalMetric (qsub qnegative qnegative_canonical)
 open GaussianRationalReciprocal (reciprocal reciprocal_canonical qone)
 open GaussianRationalSyntheticDivision (qadd_congr qsub_congr qmul_congr)
-open GaussianReciprocalHorner (qmul_associative qmul_one_right)
-open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalLowerBounds (lower lower_congr reciprocal_identity_of_lower)
 open GaussianRationalDistanceOrder (reversed_difference)
 open GaussianRationalRootLogDerivative (rootSum)
@@ -160,10 +158,7 @@ ipra_subst weight
 theorem inverse_unique (a u v : PTm n) (hu : Γ ⊢[PRAAx] canonical u)
     (hv : Γ ⊢[PRAAx] canonical v) (hU : Γ ⊢[PRAAx] qmul a u ≐ qone)
     (hV : Γ ⊢[PRAAx] qmul a v ≐ qone) : Γ ⊢[PRAAx] u ≐ v :=
-  (qmul_one_right u hu).eqSymm.eqTrans ((qmul_congr (.eqRefl _) hV.eqSymm).eqTrans
-    ((qmul_associative _ _ _).eqSymm.eqTrans
-      ((qmul_congr ((qmul_commutative _ _).eqTrans hU) (.eqRefl _)).eqTrans
-        ((qmul_commutative _ _).eqTrans (qmul_one_right v hv)))))
+  GaussianRationalInvertibleNorm.inverse_unique a u v hu hv hU hV
 
 /-- `|−q| ≥ A/B` from `|q| ≥ A/B`. -/
 theorem lower_negative (q A B : PTm n) (h : Γ ⊢[PRAAx] lower q A B) :
