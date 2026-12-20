@@ -10,7 +10,8 @@ For `gcd(a, n) = 1`, the order `ord(a, n) = μ + 1`, where `μ` is the least `i 
 `a^{i+1} ≡ 1 (mod n)` (bounded search; Euler's theorem supplies `i = φ(n) − 1`). Then:
 
 * `order_cong`, `order_minimal`: `a^{ord} ≡ 1`, and `a^{i+1} ≢ 1` for `i + 1 < ord`;
-* `order_dvd_totient` (`cor:order-divides`): `ord ∣ φ(n)`, by dividing `φ(n) = ord·q + s`;
+* `order_dvd_of_pow` gives `ord ∣ t` whenever `a^t ≡ 1`, by division with remainder.
+* `order_dvd_totient` applies this to Euler’s theorem for `t = φ(n)`.
 * `zsigmondy` (`thm:order-am1`): for `a > 1`, `m ≥ 1`, `m ∣ φ(aᵐ − 1)`, since the order of `a`
   modulo `aᵐ − 1` is exactly `m`.
 -/
@@ -117,31 +118,37 @@ theorem mu_found : Γ ⊢[PRAAx] lt (mu a N) (phi N) ⋏ ((inst2 ordBody (mu a N
 theorem order_cong : Γ ⊢[PRAAx] rem (pw a (ord a N)) N ≐ rem one N :=
   cong_of_ordVal ((ord_at _ _ _).eqSymm.eqTrans (Prf.andE₁ (Prf.andE₂ (mu_found ha hN))))
 
-omit ha in
+omit ha hN in
 /-- `a^{i+1} ≢ 1 (mod N)` for `i < μ`. -/
 theorem order_minimal {i : PTm n} (hi : Γ ⊢[PRAAx] lt i (mu a N)) :
     Γ ⊢[PRAAx] neg (rem (pw a (succ i)) N ≐ rem one N) :=
   .impI (.impE (Search.search_minimal (f := ordBody) hi).wk ((ord_at _ _ _).eqTrans (ordVal_zero Prf.hyp0)))
 
-/-- `cor:order-divides`: `ord(a, N) ∣ φ(N)`. -/
-theorem order_dvd_totient : Γ ⊢[PRAAx] dvd (ord a N) (phi N) := by
-  have d := div_mod (Γ := Γ) (phi N) (mu a N)
-  have eφ := Prf.andE₁ d
-  -- `a^φ ≡ a^s` with `s = φ mod ord`.
-  have hs : Γ ⊢[PRAAx] rem (pw a (rem (phi N) (ord a N))) N ≐ rem one N := by
-    have e₁ : Γ ⊢[PRAAx] pw a (phi N) ≐ pw (pw a (ord a N)) (quo (phi N) (ord a N)) * pw a (rem (phi N) (ord a N)) :=
-      (congrPw (.eqRefl _) eφ).eqTrans ((pw_add _ _ _).eqTrans (congrMul (pw_mul _ _ _).eqSymm (.eqRefl _)))
-    have e₂ := pw_rem_congr hN (order_cong ha hN) (quo (phi N) (ord a N))
-    have e₃ := rem_mul_congr (pw a (rem (phi N) (ord a N))) hN e₂
-    refine .eqTrans ?_ (euler_at ha hN)
-    refine (congrAp2 remF ((one_mul _).eqSymm.eqTrans (congrMul (pw_one_base (quo (phi N) (ord a N))).eqSymm (.eqRefl _))) (.eqRefl _)).eqTrans ?_
+/-- `a^t ≡ 1 (mod N)` gives `ord(a, N) ∣ t`. -/
+theorem order_dvd_of_pow {t : PTm n} (ht : Γ ⊢[PRAAx] rem (pw a t) N ≐ rem one N) :
+    Γ ⊢[PRAAx] dvd (ord a N) t := by
+  have d := div_mod (Γ := Γ) t (mu a N)
+  have et := Prf.andE₁ d
+  -- `a^t ≡ a^s` with `s = t mod ord`.
+  have hs : Γ ⊢[PRAAx] rem (pw a (rem t (ord a N))) N ≐ rem one N := by
+    have e₁ : Γ ⊢[PRAAx] pw a t ≐ pw (pw a (ord a N)) (quo t (ord a N)) * pw a (rem t (ord a N)) :=
+      (congrPw (.eqRefl _) et).eqTrans ((pw_add _ _ _).eqTrans (congrMul (pw_mul _ _ _).eqSymm (.eqRefl _)))
+    have e₂ := pw_rem_congr hN (order_cong ha hN) (quo t (ord a N))
+    have e₃ := rem_mul_congr (pw a (rem t (ord a N))) hN e₂
+    refine .eqTrans ?_ ht
+    refine (congrAp2 remF ((one_mul _).eqSymm.eqTrans
+      (congrMul (pw_one_base (quo t (ord a N))).eqSymm (.eqRefl _))) (.eqRefl _)).eqTrans ?_
     exact e₃.eqSymm.eqTrans (congrAp2 remF e₁.eqSymm (.eqRefl _))
   -- `s = 0`, by minimality.
-  refine .orE (zero_or_succ (rem (phi N) (ord a N))) Prf.hyp0 ?_
-  refine .botE _ (.impE (order_minimal (a := a) hN.wk (i := pred (rem (phi N) (ord a N))) ?_) ?_)
+  refine .orE (zero_or_succ (rem t (ord a N))) Prf.hyp0 ?_
+  refine .botE _ (.impE (order_minimal (a := a) (N := N) (i := pred (rem t (ord a N))) ?_) ?_)
   · have l := Prf.andE₂ d
     exact Order.le_of_lt_succ (lt_congr Prf.hyp0 (.eqRefl _) l.wk)
   · exact (congrAp2 remF (congrPw (.eqRefl _) Prf.hyp0.eqSymm) (.eqRefl _)).eqTrans hs.wk
+
+/-- Euler's theorem specializes the exponent criterion to the totient. -/
+theorem order_dvd_totient : Γ ⊢[PRAAx] dvd (ord a N) (phi N) :=
+  order_dvd_of_pow ha hN (euler_at ha hN)
 
 end Spec
 

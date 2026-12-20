@@ -79,38 +79,32 @@ theorem ord_eq : Γ ⊢[PRAAx] ord A (monus (pw A m) one) ≐ m := by
   let o := ord A N
   have hNp := N_ge_one hA hm
   have hg := gcd_A_N hA hm
-  have hc := cong_m hA hm
-  refine le_antisymm ?_ ?_
-  · refine .orE (lt_or_le m o) ?_ Prf.hyp0
-    refine .botE _ (.impE (order_minimal (a := A) hNp.wk (i := pred m) ?_) ?_)
-    · have l : (lt m o :: Γ) ⊢[PRAAx] le m (mu A N) := Order.le_of_lt_succ Prf.hyp0
-      exact le_congr hm.wk (.eqRefl _) l
-    · exact (congrAp2 remF (congrPw (.eqRefl _) hm.wk.eqSymm) (.eqRefl _)).eqTrans hc.wk
-  · refine .orE (lt_or_le o m) ?_ Prf.hyp0
-    refine .botE _ ?_
-    let Δ := lt o m :: Γ
-    let P := pw A o
-    have smaller : Δ ⊢[PRAAx] lt o m := Prf.hyp0
-    have congruence := (order_cong hg hNp).wk (ψ := lt o m)
-    have two_le : Δ ⊢[PRAAx] le two P := le_trans hA.wk (le_pw_succ hA.wk (mu A N))
-    have next : Δ ⊢[PRAAx] lt P (pw A (succ o)) :=
-      lt_congr (.eqRefl _) (pw_succ A o).eqSymm (by
-        have base : Δ ⊢[PRAAx] le two A := hA.wk
-        refine le_of_eq_add (d := P * monus A two + monus P one) ?_
-        ipra_lc Groth.ι (Q.mk _ P) * natEq (eq_add_of_le base) +
-          natEq (eq_add_of_le (le_of_lt two_le)))
-    have bound := lt_of_lt_of_le next (pw_le_pw_exp (le_of_lt hA.wk) smaller)
-    have cut : Δ ⊢[PRAAx] le P N :=
-      Order.le_of_lt_succ (lt_congr (.eqRefl _) (pw_eq_succ hA.wk hm.wk) bound)
-    refine .orE (lt_or_eq_of_le cut) ?_ ?_
-    · have below : (lt P N :: Δ) ⊢[PRAAx] lt P N := Prf.hyp0
-      have hN2 := le_trans two_le.wk (le_of_lt below)
-      have e := (rem_small hN2 below).eqSymm.eqTrans (congruence.wk.eqTrans (rem_one_small hN2))
-      exact lt_irrefl one _ (le_congr (.eqRefl _) e two_le.wk)
-    · have eq : ((P ≐ N) :: Δ) ⊢[PRAAx] P ≐ N := Prf.hyp0
-      have hN2 := le_congr (.eqRefl _) eq two_le.wk
-      have r := (congrAp2 remF eq (.eqRefl _)).eqTrans (rem_self_eq hN2)
-      exact succ_ne_zero' _ (a := zero) ((rem_one_small hN2).eqSymm.eqTrans (congruence.wk.eqSymm.eqTrans r))
+  refine le_antisymm (dvd_le (order_dvd_of_pow hg hNp (cong_m hA hm)) hm) ?_
+  refine .orE (lt_or_le o m) ?_ Prf.hyp0
+  refine .botE _ ?_
+  let Δ := lt o m :: Γ
+  let P := pw A o
+  have smaller : Δ ⊢[PRAAx] lt o m := Prf.hyp0
+  have congruence := (order_cong hg hNp).wk (ψ := lt o m)
+  have two_le : Δ ⊢[PRAAx] le two P := le_trans hA.wk (le_pw_succ hA.wk (mu A N))
+  have next : Δ ⊢[PRAAx] lt P (pw A (succ o)) :=
+    lt_congr (.eqRefl _) (pw_succ A o).eqSymm (by
+      have base : Δ ⊢[PRAAx] le two A := hA.wk
+      refine le_of_eq_add (d := P * monus A two + monus P one) ?_
+      ipra_lc Groth.ι (Q.mk _ P) * natEq (eq_add_of_le base) +
+        natEq (eq_add_of_le (le_of_lt two_le)))
+  have bound := lt_of_lt_of_le next (pw_le_pw_exp (le_of_lt hA.wk) smaller)
+  have cut : Δ ⊢[PRAAx] le P N :=
+    Order.le_of_lt_succ (lt_congr (.eqRefl _) (pw_eq_succ hA.wk hm.wk) bound)
+  refine .orE (lt_or_eq_of_le cut) ?_ ?_
+  · have below : (lt P N :: Δ) ⊢[PRAAx] lt P N := Prf.hyp0
+    have hN2 := le_trans two_le.wk (le_of_lt below)
+    have e := (rem_small hN2 below).eqSymm.eqTrans (congruence.wk.eqTrans (rem_one_small hN2))
+    exact lt_irrefl one _ (le_congr (.eqRefl _) e two_le.wk)
+  · have eq : ((P ≐ N) :: Δ) ⊢[PRAAx] P ≐ N := Prf.hyp0
+    have hN2 := le_congr (.eqRefl _) eq two_le.wk
+    have r := (congrAp2 remF eq (.eqRefl _)).eqTrans (rem_self_eq hN2)
+    exact succ_ne_zero' _ (a := zero) ((rem_one_small hN2).eqSymm.eqTrans (congruence.wk.eqSymm.eqTrans r))
 
 /-- `thm:order-am1` at arbitrary terms. -/
 theorem zsigmondy_at : Γ ⊢[PRAAx] dvd m (phi (monus (pw A m) one)) :=
