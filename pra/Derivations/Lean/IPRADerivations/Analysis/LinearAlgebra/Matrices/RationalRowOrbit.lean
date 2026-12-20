@@ -17,8 +17,6 @@ open RationalDivision (subtract_congr subtract_zero_right rationalEq_trans ratio
   rationalEq_recode)
 open RationalMatrixAlgebra
 open RationalStarAlgebraTraceForm (stdCol subst_stdCol stdCol_diag stdCol_off colOfMat_at)
-open private lt_one_eq_zero from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalStarAlgebraTraceForm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {F R h s i t u m : PTm n}
 
@@ -63,7 +61,7 @@ theorem image_low (rep : Γ ⊢[PRAAx] representatives R h s) (ht : Γ ⊢[PRAAx
   unfold matEq matEqRow
   ipra_enter [hi,hz] with [rep,ht] using [subst_matEq,subst_cell,subst_rationalEq,subst_image,
     subst_stdCol,subst_representatives]
-  ipra_rw [lt_one_eq_zero hz] using [subst_rationalEq,subst_cell]
+  ipra_rw [Order.eq_zero_of_lt_one hz] using [subst_rationalEq,subst_cell]
   exact image_low_at rep ht hi
 
 theorem move_image (rep : Γ ⊢[PRAAx] representatives R h s)
@@ -73,7 +71,7 @@ theorem move_image (rep : Γ ⊢[PRAAx] representatives R h s)
   unfold matEq matEqRow
   ipra_enter [hi,hz] with [rep,ok,p,ht,hu] using [subst_cell,subst_rationalEq,subst_image,
     subst_induced,subst_matMul,subst_representatives,subst_compatible,subst_moves]
-  ipra_rw [lt_one_eq_zero hz] using [subst_rationalEq,subst_cell]
+  ipra_rw [Order.eq_zero_of_lt_one hz] using [subst_rationalEq,subst_cell]
   ipra_scope [_,_] sh _
   have ext := lt_of_lt_of_le hi (le_add_right _ (sh s))
   have left := moved_cell ok.andE₁ p ext ht hu

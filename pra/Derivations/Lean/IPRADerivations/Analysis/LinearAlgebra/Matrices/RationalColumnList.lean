@@ -33,12 +33,11 @@ theorem read (D : PTm 2) (x : PTm n) (hi : Γ ⊢[PRAAx] lt i b) (hj : Γ ⊢[PR
     Γ ⊢[PRAAx] cell (pack D b N x) i j ≐ cell (inst2 D j x) i zero := by
   simpa [pack,body,subst_cell,subst_inst2] using table_lookup (body D) b N x i j hi hj
 
-open private lt_one_eq_zero from IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
 
 private theorem read_col (D : PTm 2) (x : PTm n) (hi : Γ ⊢[PRAAx] lt i b)
     (hj : Γ ⊢[PRAAx] lt j N) {k : PTm n} (hk : Γ ⊢[PRAAx] lt k one) :
     Γ ⊢[PRAAx] rationalEq (cell (colVec (pack D b N x) b j) i k) (cell (inst2 D j x) i k) := by
-  have e : Γ ⊢[PRAAx] k ≐ zero := lt_one_eq_zero hk
+  have e : Γ ⊢[PRAAx] k ≐ zero := Order.eq_zero_of_lt_one hk
   ipra_rw [e] using [subst_cell,subst_rationalEq]
   exact rationalEq_of_eq ((colVec_at _ b j i hi).eqTrans (read D x hi hj))
 

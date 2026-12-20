@@ -43,8 +43,6 @@ open RationalStarAlgebraTraceForm (matMul_cell_eq_ratSum inst2_matMulSumBody)
 open RationalSumConstants (sum_nat_codes)
 open RationalTranslatedRank (budget)
 open private ones_at from IPRADerivations.Analysis.LinearAlgebra.Gram.RationalOnesSquare
-open private lt_one_eq_zero from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalStarAlgebraTraceForm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {P k m a x : PTm n} {W : PTm 2}
 
@@ -85,7 +83,7 @@ private theorem read_column (P k : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
   unfold matEq matEqRow
   ipra_enter [hi,hj] with [hm] using [subst_cell,subst_rationalEq,subst_matMul,subst_diagMat,
     subst_entry,subst_transpose,subst_ones,subst_colVec]
-  ipra_rw [lt_one_eq_zero hj] using [subst_cell,subst_rationalEq]
+  ipra_rw [Order.eq_zero_of_lt_one hj] using [subst_cell,subst_rationalEq]
   refine rationalEq_trans (matMul_diag_left _ _ _ _ _ _ hi (le_refl one)) ?_
   have a := (transpose_lookup _ _ _ _ _ hi (le_refl one)).eqTrans (ones_at (le_refl one) hi)
   have b := transpose_lookup (Γ := _) (Syn.shift (Syn.shift P)) _ _ _ _ hm hi

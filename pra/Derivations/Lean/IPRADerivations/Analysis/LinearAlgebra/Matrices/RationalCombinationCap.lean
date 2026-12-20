@@ -31,7 +31,6 @@ open RationalPositiveDefiniteInverse (quadForm bilinearForm metric_cauchy_schwar
   rationalLE_mul_nonneg rationalLE_of_rationalEq_left)
 open RationalSquaredBounds (within scale_nonneg subst_within)
 open SpreadRamifiedDifference (total)
-open private add_one_eq_succ from IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -40,8 +39,8 @@ theorem gram_entry (G U L m i j : PTm n)
     Γ ⊢[PRAAx] rationalEq (cell (metricGram G U L m) i j)
       (bilinearForm G (colVec U L i) (colVec U L j) L) := by
   have block := metric_gram_block G U L m i j one one
-    (le_congr (add_one_eq_succ i).eqSymm (.eqRefl _) hi)
-    (le_congr (add_one_eq_succ j).eqSymm (.eqRefl _) hj)
+    (le_congr (succ_eq_add_one i) (.eqRefl _) hi)
+    (le_congr (succ_eq_add_one j) (.eqRefl _) hj)
   have pos : Γ ⊢[PRAAx] lt zero one := le_refl one
   have eq := (subMat_at (metricGram G U L m) i j one one zero zero pos pos).eqTrans
     (cell_congr (.eqRefl _) (add_zero _) (add_zero _))

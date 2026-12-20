@@ -16,7 +16,6 @@ open RationalMatrixAlgebra
 open RationalOrthogonalBasis (absorbIdxMatch subst_absorbIdxMatch colVec subst_colVec colVec_at)
 open RationalSelectedColumns (selected_at)
 open private product_column from IPRADerivations.Analysis.LinearAlgebra.Local.RationalSelectedColumns
-open private lt_one_eq_zero from IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -42,7 +41,7 @@ theorem selection_column (idx k r j : PTm n) (hj : Γ ⊢[PRAAx] lt j r) :
   unfold matEq matEqRow
   ipra_enter [hi,hz] with [hj] using [subst_selectionMap,subst_identityMat,subst_colVec,
     subst_cell,subst_rationalEq]
-  ipra_rw [lt_one_eq_zero hz] using [subst_rationalEq,subst_cell]
+  ipra_rw [Order.eq_zero_of_lt_one hz] using [subst_rationalEq,subst_cell]
   apply rationalEq_of_eq
   exact (colVec_at _ _ _ _ hi).eqTrans ((selection_at _ _ _ _ _ hi hj).eqTrans
     (colVec_at _ _ _ _ hi).eqSymm)

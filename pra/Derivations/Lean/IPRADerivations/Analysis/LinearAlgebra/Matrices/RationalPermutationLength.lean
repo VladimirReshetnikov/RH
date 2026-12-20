@@ -23,7 +23,7 @@ open RationalMetricTraceInequalities (isMetricIsometry)
 open RationalOrthogonalBasis (colVec colVec_at colVec_congr_matEq subst_colVec)
 open RationalPermutationSum (permutes subst_permutes)
 open RationalPositiveDefiniteInverse (quadForm)
-open private quadForm_isometry quadForm_congr_vec lt_one_eq_zero from
+open private quadForm_isometry quadForm_congr_vec from
   IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalGreedySubspaceSelection
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -36,7 +36,7 @@ theorem mul_right_column (W m : PTm n) (perm : Γ ⊢[PRAAx] permutes p q N z)
   unfold matEq matEqRow
   ipra_enter [hi,ht] with [perm,hj] using [subst_permutes,subst_rationalEq,subst_cell,
     subst_colVec,subst_matMul,subst_matrix,subst_inst2]
-  ipra_rw [lt_one_eq_zero ht] using [subst_rationalEq,subst_cell]
+  ipra_rw [Order.eq_zero_of_lt_one ht] using [subst_rationalEq,subst_cell]
   exact rationalEq_trans (rationalEq_of_eq (colVec_at _ _ _ _ hi))
     (rationalEq_trans (mul_right_at _ perm hi hj) (rationalEq_of_eq (colVec_at _ _ _ _ hi).eqSymm))
 

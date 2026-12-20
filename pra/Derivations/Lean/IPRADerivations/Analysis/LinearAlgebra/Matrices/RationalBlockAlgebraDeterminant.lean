@@ -189,21 +189,8 @@ private theorem shift_succ (t : PTm n) : Syn.shift (succ t) = succ (Syn.shift t)
 private theorem subst_succ_eq_shift (t : PTm n) :
     Syn.subst (fun i => var i.succ) t = Syn.shift t := rfl
 
-private theorem ipra_zero_add (a : PTm n) : Γ ⊢[PRAAx] zero + a ≐ a :=
-  LeanProofs.IPRA.zero_add a
-
-private theorem ipra_add_zero (a : PTm n) : Γ ⊢[PRAAx] a + zero ≐ a :=
-  LeanProofs.IPRA.add_zero a
-
-private theorem ipra_ne_symm {a b : PTm n} (h : Γ ⊢[PRAAx] neg (a ≐ b)) :
-    Γ ⊢[PRAAx] neg (b ≐ a) :=
-  .impI (h.wk.impE Prf.hyp0.eqSymm)
-
 private theorem zero_ne_one : Γ ⊢[PRAAx] neg ((zero : PTm n) ≐ one) :=
   .impI (lt_irrefl zero _ (le_congr (.eqRefl one) Prf.hyp0.eqSymm (le_refl one)))
-
-private theorem zero_lt_succ (a : PTm n) : Γ ⊢[PRAAx] lt zero (succ a) :=
-  Order.zero_lt_of_eq_succ (.eqRefl (succ a))
 
 private theorem ratEq_mul_one_left (x : PTm n) :
     Γ ⊢[PRAAx] rationalEq (multiply scalarOne x) x :=
@@ -1299,7 +1286,7 @@ theorem isBlockAlgMat_blockSchur {E uAlg v h A : PTm n}
   have hP₂ : Δ ⊢[PRAAx] nonzero (determinant (blk A₂ zero zero h₂) h₂) := by
     simpa only [Δ, A₂, h₂, Fm.shift, List.map_map, Function.comp_apply, subst_nonzero,
       subst_determinant, subst_blk, PTm.subst_zero, Syn.shift] using hP.shift.shift.wk.wk
-  have h0lt : Δ ⊢[PRAAx] lt zero (succ v₂) := zero_lt_succ v₂
+  have h0lt : Δ ⊢[PRAAx] lt zero (succ v₂) := Common.one_le_succ v₂
   have h11 := isBlockAlgMat_at hA₂ h0lt h0lt
   have h22 := isBlockAlgMat_at hA₂ (Order.succ_le_succ hr) (Order.succ_le_succ hc)
   have h21 := isBlockAlgMat_at hA₂ (Order.succ_le_succ hr) h0lt
@@ -1952,23 +1939,23 @@ private theorem blockElimState_inv (E uAlg A v h : PTm n)
           (congrSnd hSt').eqTrans (snd_pair nextA nextAcc)
         have hCurA : Δ₁ ⊢[PRAAx] isBlockAlgMat E₁ uAlg₁ rem rem h₁ curA := ihMat.wk
         have hSwAlg0 := isBlockAlgMat_blockSwap_left E₁ uAlg₁ rem rem h₁ zero p curA
-          (le_congr (.eqRefl one) hrem.wk.eqSymm (zero_lt_succ rem')) hplt hCurA
+          (le_congr (.eqRefl one) hrem.wk.eqSymm (Common.one_le_succ rem')) hplt hCurA
         have hSwAlg : Δ₁ ⊢[PRAAx] isBlockAlgMat E₁ uAlg₁ (succ rem') (succ rem') h₁ swapped :=
           isBlockAlgMat_congr_dims hrem.wk hrem.wk (.eqRefl h₁) (.eqRefl swapped) hSwAlg0
         have hpivNZ : Δ₁ ⊢[PRAAx] nonzero (determinant pivBlk h₁) :=
           firstBlockPivot_lt_nonzero curA rem h₁ hplt
         have hSw00Eq : Δ₁ ⊢[PRAAx] matEq (blk swapped zero zero h₁) pivBlk h₁ h₁ :=
           matEq_trans (blk_blockSwap_left curA rem rem h₁ zero p zero zero
-              (le_congr (.eqRefl one) hrem.wk.eqSymm (zero_lt_succ rem')) hplt
-              (le_congr (.eqRefl one) hrem.wk.eqSymm (zero_lt_succ rem'))
-              (le_congr (.eqRefl one) hrem.wk.eqSymm (zero_lt_succ rem')))
+              (le_congr (.eqRefl one) hrem.wk.eqSymm (Common.one_le_succ rem')) hplt
+              (le_congr (.eqRefl one) hrem.wk.eqSymm (Common.one_le_succ rem'))
+              (le_congr (.eqRefl one) hrem.wk.eqSymm (Common.one_le_succ rem')))
             (matEq_of_eq (blk_congr (.eqRefl curA) (swapIdx_r zero p zero (.eqRefl zero)) (.eqRefl zero) (.eqRefl h₁)))
         have hSw00NZ : Δ₁ ⊢[PRAAx] nonzero (determinant (blk swapped zero zero h₁) h₁) :=
           nonzero_of_rationalEq hpivNZ (determinant_congr_matEq _ _ h₁ hSw00Eq)
         have hNextAAlg : Δ₁ ⊢[PRAAx] isBlockAlgMat E₁ uAlg₁ rem' rem' h₁ nextA :=
           isBlockAlgMat_blockSchur hF₁.wk.andE₁.andE₁ hSwAlg hSw00NZ
         have hpivAlg : Δ₁ ⊢[PRAAx] inRegAlg E₁ uAlg₁ h₁ pivBlk :=
-          isBlockAlgMat_at hCurA hplt (le_congr (.eqRefl one) hrem.wk.eqSymm (zero_lt_succ rem'))
+          isBlockAlgMat_at hCurA hplt (le_congr (.eqRefl one) hrem.wk.eqSymm (Common.one_le_succ rem'))
         have hSignedAlg : Δ₁ ⊢[PRAAx] inRegAlg E₁ uAlg₁ h₁ signedP := by
           refine .orE (zero_or_succ p) ?_ ?_
           · exact inRegAlg_congr_matEq (matEq_of_eq (condVal_one (isEq_of_eq (Prf.hyp0 : _ ⊢[PRAAx] p ≐ zero))).eqSymm)
@@ -2006,7 +1993,7 @@ private theorem blockElimState_inv (E uAlg A v h : PTm n)
           · let Δ₁s := (p ≐ succ (pred p)) :: Δ₁
             have hne0 : Δ₁s ⊢[PRAAx] neg (zero ≐ p) :=
               .impI (lt_irrefl zero _ (le_congr (.eqRefl one) Prf.hyp0.eqSymm (Order.zero_lt_of_eq_succ Prf.hyp1)))
-            have hpne : Δ₁s ⊢[PRAAx] neg (p ≐ zero) := ipra_ne_symm hne0
+            have hpne : Δ₁s ⊢[PRAAx] neg (p ≐ zero) := Order.ne_symm hne0
             have hSP : Δ₁s ⊢[PRAAx] signedP ≐ matNeg pivBlk h₁ h₁ := condVal_zero (isEq_of_ne hpne)
             have hDetSP : Δ₁s ⊢[PRAAx] rationalEq (determinant signedP h₁)
                 (multiply (power (negative scalarOne) h₁) (determinant pivBlk h₁)) :=
@@ -2020,7 +2007,7 @@ private theorem blockElimState_inv (E uAlg A v h : PTm n)
                   (matMul (blockSwapMat rem h₁ zero p) (blockSwapMat rem h₁ zero p) (rem * h₁) (rem * h₁) (rem * h₁))
                   (identityMat (rem * h₁)) (rem * h₁) (rem * h₁) :=
                 blockSwapMat_invol rem h₁ zero p
-                  (le_congr (.eqRefl one) hrem.wk.wk.eqSymm (zero_lt_succ rem')) hplt.wk
+                  (le_congr (.eqRefl one) hrem.wk.wk.eqSymm (Common.one_le_succ rem')) hplt.wk
               exact matEq_trans (matEq_symm (matMul_assoc (blockSwapMat rem h₁ zero p)
                   (blockSwapMat rem h₁ zero p) curA (rem * h₁) (rem * h₁) (rem * h₁) (rem * h₁)))
                 (matEq_trans (matMul_congr_left curA (rem * h₁) (rem * h₁) (rem * h₁) hInv)
@@ -2028,7 +2015,7 @@ private theorem blockElimState_inv (E uAlg A v h : PTm n)
             have hSwapDet : Δ₁s ⊢[PRAAx] rationalEq (determinant (blockSwapMat rem h₁ zero p) (rem * h₁))
                 (power (negative scalarOne) h₁) :=
               determinant_blockSwapMat_ne rem h₁ zero p
-                (le_congr (.eqRefl one) hrem.wk.wk.eqSymm (zero_lt_succ rem')) hplt.wk hne0
+                (le_congr (.eqRefl one) hrem.wk.wk.eqSymm (Common.one_le_succ rem')) hplt.wk hne0
             have hCurProd : Δ₁s ⊢[PRAAx] rationalEq (determinant curA (rem * h₁))
                 (multiply (power (negative scalarOne) h₁)
                   (multiply (determinant pivBlk h₁) (determinant nextA (rem' * h₁)))) :=
@@ -2098,7 +2085,7 @@ private theorem blockElimState_inv (E uAlg A v h : PTm n)
             simpa only [Δ₂', E₂, uAlg₂, rem₂, h₂, curA₂, Fm.shift, subst_isBlockAlgMat, Syn.shift] using
               ihMat.wk.shift.wk
           have h0rem₂ : Δ₂' ⊢[PRAAx] lt zero rem₂ :=
-            le_congr (.eqRefl one) hrem₂.eqSymm (zero_lt_succ rem'₂)
+            le_congr (.eqRefl one) hrem₂.eqSymm (Common.one_le_succ rem'₂)
           exact isRatField_matEq_zero_of_isNonzero_zero hF₂ (isBlockAlgMat_at hCurA₂ hrltr h0rem₂) hNZ0
         have hCurAZ : Δ₂ ⊢[PRAAx] rationalEq (determinant curA (rem * h₁)) scalarZero :=
           rationalEq_trans

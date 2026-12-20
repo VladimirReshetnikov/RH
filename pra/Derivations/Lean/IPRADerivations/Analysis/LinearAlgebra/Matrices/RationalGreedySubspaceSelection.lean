@@ -1,3 +1,4 @@
+import IPRADerivations.Core.OffsetOrder
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalEnergyBudget
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalExceptional
@@ -147,18 +148,7 @@ private theorem natCode_reciprocal_pos {N : PTm n} (hN : Γ ⊢[PRAAx] le one N)
     Γ ⊢[PRAAx] positive (reciprocal (natCode N)) :=
   RationalPositiveDefiniteInverse.positive_reciprocal (positive_natCode_of_pos hN)
 
-private theorem lt_one_eq_zero {a : PTm n} (h : Γ ⊢[PRAAx] lt a one) :
-    Γ ⊢[PRAAx] a ≐ zero :=
-  le_antisymm (Order.le_of_lt_succ h) (zero_le a)
-
 private theorem zero_lt_one : Γ ⊢[PRAAx] lt (zero : PTm n) one := le_refl one
-
-private theorem add_one_eq_succ (a : PTm n) : Γ ⊢[PRAAx] a + one ≐ succ a := by
-  ipra_ring
-
-private theorem lt_zero_absurd {a : PTm n} {φ : Fm PTm n} (h : Γ ⊢[PRAAx] lt a zero) :
-    Γ ⊢[PRAAx] φ :=
-  succ_ne_zero' φ (le_antisymm h (zero_le (succ a)))
 
 private theorem matMul_zero_right (A M K N : PTm n) :
     Γ ⊢[PRAAx] matEq (matMul A (zeroMat K N) M K N) (zeroMat M N) M N :=
@@ -221,10 +211,6 @@ private theorem up_up_one {j k : ℕ} (σ : Fin j → PTm k) :
 private theorem up_one {j k : ℕ} (σ : Fin (j + 1) → PTm k) :
     Syn.up σ (1 : Fin (j + 2)) = Syn.shift (σ 0) := by
   simp [Syn.up]
-
-private theorem ipra_le_of_add_le_add_left {a b c : PTm n} (h : Γ ⊢[PRAAx] le (a + b) (a + c)) :
-    Γ ⊢[PRAAx] le b c :=
-  le_of_add_le_add_right (le_congr (add_comm _ _) (add_comm _ _) h)
 
 private theorem pairT_congr {a a' b b' : PTm n}
     (ha : Γ ⊢[PRAAx] a ≐ a') (hb : Γ ⊢[PRAAx] b ≐ b') :
@@ -312,7 +298,7 @@ private theorem colVec_eq_subMat (W m j : PTm n) :
   let Δ := lt c one :: lt r m₂ :: Γ.map (Fm.shift ∘ Fm.shift)
   have hr : Δ ⊢[PRAAx] lt r m₂ := Prf.hyp1
   have hc : Δ ⊢[PRAAx] lt c one := Prf.hyp0
-  have hc0 : Δ ⊢[PRAAx] c ≐ zero := lt_one_eq_zero hc
+  have hc0 : Δ ⊢[PRAAx] c ≐ zero := Order.eq_zero_of_lt_one hc
   have hL : Δ ⊢[PRAAx] cell (colVec W₂ m₂ j₂) r c ≐ cell W₂ r j₂ :=
     (cell_congr (.eqRefl (colVec W₂ m₂ j₂)) (.eqRefl r) hc0).eqTrans (colVec_at W₂ m₂ j₂ r hr)
   have hR : Δ ⊢[PRAAx] cell (subMat W₂ zero j₂ m₂ one) r c ≐ cell W₂ r j₂ := by
@@ -327,7 +313,7 @@ private theorem colVec_eq_subMat (W m j : PTm n) :
 private theorem matMul_colVec (A B M K N : PTm n) {j : PTm n} (hj : Γ ⊢[PRAAx] lt j N) :
     Γ ⊢[PRAAx] matEq (colVec (matMul A B M K N) M j) (matMul A (colVec B K j) M K one) M one := by
   have hj1 : Γ ⊢[PRAAx] le (j + one) N :=
-    le_congr (add_one_eq_succ j).eqSymm (.eqRefl N) hj
+    le_congr (succ_eq_add_one j) (.eqRefl N) hj
   have hSub := matMul_subMat_cols A B M K j one N hj1
   have hL := colVec_eq_subMat (Γ := Γ) (matMul A B M K N) M j
   have hR := matMul_congr_right A M K one (colVec_eq_subMat (Γ := Γ) B K j)
@@ -649,7 +635,7 @@ theorem matTrace_mul_matSum_le (F : PTm 2) (D U N y m : PTm n)
             multiply U₁ (add (natCode t) scalarOne) :=
           (multiply_add U₁ (natCode t) scalarOne).eqSymm
         have eNat : Δ ⊢[PRAAx] add (natCode t) scalarOne ≐ natCode (succ t) :=
-          (natCode_add t one).eqTrans (natCode_congr (add_one_eq_succ t))
+          (natCode_add t one).eqTrans (natCode_congr (succ_eq_add_one t).eqSymm)
         have eRHS := (eDist.eqTrans (multiply_congr (.eqRefl U₁) eNat)).eqTrans
           (multiply_commutative U₁ (natCode (succ t)))
         exact rationalEq_trans eLHS (rationalEq_of_eq eRHS)
@@ -737,7 +723,7 @@ theorem matTrace_matSum_ge (F : PTm 2) (L N y m : PTm n)
             multiply L₁ (add (natCode t) scalarOne) :=
           (multiply_add L₁ (natCode t) scalarOne).eqSymm
         have eNat : Δ ⊢[PRAAx] add (natCode t) scalarOne ≐ natCode (succ t) :=
-          (natCode_add t one).eqTrans (natCode_congr (add_one_eq_succ t))
+          (natCode_add t one).eqTrans (natCode_congr (succ_eq_add_one t).eqSymm)
         have eRHS := (eDist.eqTrans (multiply_congr (.eqRefl L₁) eNat)).eqTrans
           (multiply_commutative L₁ (natCode (succ t)))
         exact rationalEq_trans eLHS (rationalEq_of_eq eRHS)
@@ -813,7 +799,7 @@ private theorem colVec_subMat_zero (W m k c : PTm n) (hc : Γ ⊢[PRAAx] lt c k)
   let Δ := lt j one :: lt r m₂ :: (Γ.map Fm.shift).map Fm.shift
   have hr : Δ ⊢[PRAAx] lt r m₂ := Prf.hyp1
   have hj : Δ ⊢[PRAAx] lt j one := Prf.hyp0
-  have hj0 : Δ ⊢[PRAAx] j ≐ zero := lt_one_eq_zero hj
+  have hj0 : Δ ⊢[PRAAx] j ≐ zero := Order.eq_zero_of_lt_one hj
   have hcWk : Δ ⊢[PRAAx] lt c₂ k₂ := by
     simpa only [c₂, k₂, Fm.shift, subst_lt, subst_shift_fn] using hc.shift.shift.wk.wk
   have hL : Δ ⊢[PRAAx] cell (colVec (subMat W₂ zero zero m₂ k₂) m₂ c₂) r j ≐
@@ -947,7 +933,7 @@ theorem greedyPick_in_range (W : PTm 2) {G V r N m k y : PTm n}
     (pairT (pairT V r) (greedyParam G N m k y))).andE₁
   have hSucc : Γ ⊢[PRAAx] succ (monus N one) ≐ N := by
     have e1 := eq_add_of_le hN
-    exact ((add_one_eq_succ (monus N one)).eqSymm.eqTrans (add_comm (monus N one) one)).eqTrans
+    exact ((succ_eq_add_one (monus N one)).eqTrans (add_comm (monus N one) one)).eqTrans
       e1.eqSymm
   exact le_congr (.eqRefl _) hSucc (LeanProofs.IPRA.Order.lt_succ_of_le hSpec)
 
@@ -960,7 +946,7 @@ theorem greedyPick_maximal_gain (W : PTm 2) {G V r N m k y g : PTm n}
   have hN : Γ ⊢[PRAAx] le one N := le_trans (LeanProofs.IPRA.Order.lt_succ_of_le (zero_le g)) hg
   have hSucc : Γ ⊢[PRAAx] succ (monus N one) ≐ N := by
     have e1 := eq_add_of_le hN
-    exact ((add_one_eq_succ (monus N one)).eqSymm.eqTrans (add_comm (monus N one) one)).eqTrans
+    exact ((succ_eq_add_one (monus N one)).eqTrans (add_comm (monus N one) one)).eqTrans
       e1.eqSymm
   have hgLe : Γ ⊢[PRAAx] le g (monus N one) :=
     LeanProofs.IPRA.Order.le_of_lt_succ (le_congr (.eqRefl _) hSucc.eqSymm hg)
@@ -981,7 +967,7 @@ theorem greedyPick_maximal_gain (W : PTm 2) {G V r N m k y g : PTm n}
       (monus k (absorbGain G V (inst2 W pick y) m r k) + absorbGain G V (inst2 W pick y) m r k) :=
     le_congr (add_comm _ _) (add_comm _ _)
       (le_congr (.eqRefl _) (eG.eqSymm.eqTrans ePick) hStep1)
-  exact ipra_le_of_add_le_add_left hStep2
+  exact RationalPrimeValuationOrder.le_of_add_le_add_left hStep2
 
 theorem greedyBasis_zero (W : PTm 2) (G N m k y : PTm n) :
     Γ ⊢[PRAAx] greedyBasis W G N m k y zero ≐ zeroMat m zero := by
@@ -1158,7 +1144,7 @@ theorem absorb_in_subspace (G Pamb V₀ W m r₀ k : PTm n)
             le_congr (congrSucc hij.eqSymm) hrEqWk hjWk
           have hS1 : Δ₂ ⊢[PRAAx] le (r₀₁ + succ i) (r₀₁ + gain₁) :=
             le_congr (by ipra_ring) (.eqRefl _) hSum
-          exact ipra_le_of_add_le_add_left hS1
+          exact RationalPrimeValuationOrder.le_of_add_le_add_left hS1
         have hIdxAll : Δ₂ ⊢[PRAAx] .all (lt (var 0) (Syn.shift gain₁) ⟶
             lt (cell (Syn.shift idx₁) zero (var 0)) (Syn.shift k₁) ⋏
             matEq (colVec (Syn.shift V₁) (Syn.shift m₁) (Syn.shift r₀₁ + var 0))
@@ -1639,7 +1625,7 @@ theorem greedyBlocks_short_cols (W : PTm 2) (G N m k y a d t : PTm n)
             Syn.shift (greedyRank W G N m k y zero) ≐ zero := by
           simpa only [Fm.shift, Fm.subst_eq, PTm.subst_zero, subst_shift_fn] using hr0.shift.wk
         have hj0 := lt_congr (.eqRefl (var 0)) hr0' Prf.hyp0
-        exact lt_zero_absurd hj0
+        exact lt_zero_absurd _ hj0
     · dsimp only [invFm, Vt1, rt1, G₁, N₁, m₁, k₁, y₁, cap₁]
       ipra_ind_simp [Fm.subst_all, subst_lt, subst_positivePivots, subst_metricGram,
         subst_greedyBasis, subst_greedyRank, subst_rationalLE, subst_quadForm, subst_colVec,
@@ -1774,7 +1760,7 @@ theorem greedyBlocks_short_cols (W : PTm 2) (G N m k y a d t : PTm n)
           have hS1 : Δ₂ ⊢[PRAAx] le (Syn.shift rs + succ i)
               (Syn.shift rs + Syn.shift (absorbGain G₁ Vu Wu m₁ rs k₁)) :=
             le_congr (by ipra_ring) (.eqRefl _) hSum
-          exact ipra_le_of_add_le_add_left hS1
+          exact RationalPrimeValuationOrder.le_of_add_le_add_left hS1
         have hIdxInst := (hIdx.wk (ψ := le (Syn.shift rs) j)).allE i
         simp only [Fm.subst_imp, Fm.subst_and, subst_lt, subst_matEq, subst_colVec, subst_cell,
           PTm.subst_add, Syn.subst_var, Syn.inst_zero, subst_inst_shift, PTm.subst_zero, one,
@@ -2164,7 +2150,8 @@ theorem orbit_greedy_selection_of_dom (W F : PTm 2)
         congrMul (.eqRefl _) hl_eq.eqSymm
       have eC : Δ ⊢[PRAAx] (K₁ + one) * (rt + l) ≐ (K₁ + one) * rt + (K₁ + one) * l := by
         ipra_ring
-      exact ipra_le_of_add_le_add_left (le_congr (.eqRefl _) ((eA.eqTrans eB).eqTrans eC) h2)
+      exact RationalPrimeValuationOrder.le_of_add_le_add_left
+        (le_congr (.eqRefl _) ((eA.eqTrans eB).eqTrans eC) h2)
     let pick := greedyPick W G₁ Vt rt N₁ m₁ k₁ y₁
     let gain_pick := absorbGain G₁ Vt (inst2 W pick y₁) m₁ rt k₁
     have hFsaΔ : Δ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N₁) ⟶
@@ -3635,7 +3622,7 @@ theorem greedy_199_200_subspace_selection_of_budget (U : PTm 2)
       have eB : Δ ⊢[PRAAx] (monus K₁ one + one) * v₁ ≐ K₁ * v₁ := congrMul hK_eq (.eqRefl v₁)
       have eC : Δ ⊢[PRAAx] K₁ * v₁ ≐ K₁ * (rt + l) := congrMul (.eqRefl K₁) hl_eq.eqSymm
       have eD : Δ ⊢[PRAAx] K₁ * (rt + l) ≐ K₁ * rt + K₁ * l := by ipra_ring
-      exact ipra_le_of_add_le_add_left
+      exact RationalPrimeValuationOrder.le_of_add_le_add_left
         (le_congr (.eqRefl _) (((eA.eqTrans eB).eqTrans eC).eqTrans eD) h2)
     have hIsoΔ : Δ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N₁) ⟶
         isMetricIsometry (Syn.shift G₁) (inst2 U (var 0) (Syn.shift y₁)) (Syn.shift m₁)) := liftΔ (by

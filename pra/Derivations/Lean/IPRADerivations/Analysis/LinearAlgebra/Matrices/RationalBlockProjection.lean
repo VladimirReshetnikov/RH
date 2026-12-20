@@ -31,8 +31,6 @@ open RationalDivision (rationalEq_of_eq)
 open RationalFullRankSolver (blockBases subst_blockBases blockBases_succ)
 open RationalGaussianEmbedding (scalarZero subst_scalarZero)
 open RationalMatrixAlgebra
-open private ipra_lt_mul_add from IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockSchur
-open private lt_one_eq_zero from IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 variable {u v N m i j a b : PTm n}
@@ -47,7 +45,7 @@ private theorem transpose_cell {x y : PTm n} (hi : Γ ⊢[PRAAx] lt i N)
       (cell_congr (.eqRefl I) (.eqRefl _) (zero_add x)))
   have right := (subMat_at I zero (i*m) (N*m) m x y hx hy).eqTrans
     (cell_congr (.eqRefl I) (zero_add x) (.eqRefl _))
-  have h := ipra_lt_mul_add hi hy
+  have h := Order.mul_add_lt_mul hi hy
   have tr := transpose_lookup I (N*m) (N*m) x (i*m+y) hx h
   exact RationalDivision.rationalEq_trans (rationalEq_of_eq (left.eqTrans tr.eqSymm))
     (RationalDivision.rationalEq_trans (matEq_at (transpose_identityMat _) hx h)
@@ -86,8 +84,8 @@ private theorem diagonal_cell (F : PTm n)
     ipra_enter [h] with [ih,ha,hb]
     ipra_rw [blockBases_succ] using [subst_cell]
     ipra_cases lt_succ_cases h as [lt,eq] with [ih,ha,hb]
-    · exact (blockDiagMat_tl _ _ _ _ _ _ (ipra_lt_mul_add lt ha)
-        (ipra_lt_mul_add lt hb)).eqTrans (ih.impE lt)
+    · exact (blockDiagMat_tl _ _ _ _ _ _ (Order.mul_add_lt_mul lt ha)
+        (Order.mul_add_lt_mul lt hb)).eqTrans (ih.impE lt)
     · ipra_rw [eq] using [subst_cell,subst_entry]
       exact blockDiagMat_br_shift _ _ _ _ _ _ ha hb
 
@@ -104,15 +102,15 @@ private theorem off_cell (F : PTm n)
     ipra_rw [blockBases_succ] using [subst_cell]
     ipra_cases lt_succ_cases x as [li,ei] with [ih,y,ne,ha,hb]
     · ipra_cases lt_succ_cases y as [lj,ej] with [ih,li,ha,hb]
-      · exact (blockDiagMat_tl _ _ _ _ _ _ (ipra_lt_mul_add li ha)
-          (ipra_lt_mul_add lj hb)).eqTrans ((ih.impE li).impE lj)
+      · exact (blockDiagMat_tl _ _ _ _ _ _ (Order.mul_add_lt_mul li ha)
+          (Order.mul_add_lt_mul lj hb)).eqTrans ((ih.impE li).impE lj)
       · ipra_rw [ej] using [subst_cell]
-        exact blockDiagMat_tr _ _ _ _ _ _ (ipra_lt_mul_add li ha) (le_add_right _ _)
+        exact blockDiagMat_tr _ _ _ _ _ _ (Order.mul_add_lt_mul li ha) (le_add_right _ _)
           (Order.add_lt_add_left _ hb)
     · ipra_cases lt_succ_cases y as [lj,ej] with [ei,ne,ha,hb]
       · ipra_rw [ei] using [subst_cell]
         exact blockDiagMat_bl _ _ _ _ _ _ (le_add_right _ _) (Order.add_lt_add_left _ ha)
-          (ipra_lt_mul_add lj hb)
+          (Order.mul_add_lt_mul lj hb)
       · exact .botE _ (ne.impE (ei.eqTrans ej.eqSymm))
 
 theorem diagonal (F m : PTm n) (hi : Γ ⊢[PRAAx] lt i N) :
@@ -185,7 +183,7 @@ theorem project_cols (F m : PTm n) (hj : Γ ⊢[PRAAx] lt j N) :
   apply matEq_of_blk
   ipra_enter [hi,hz] with [hj] using [subst_matEq,subst_matMul,subst_selector,subst_blk,
     subst_blockBases,subst_entry]
-  ipra_rw [lt_one_eq_zero hz] using [subst_matEq,subst_blk]
+  ipra_rw [Order.eq_zero_of_lt_one hz] using [subst_matEq,subst_blk]
   exact col_at _ _ hi hj
 
 #print axioms transpose_row

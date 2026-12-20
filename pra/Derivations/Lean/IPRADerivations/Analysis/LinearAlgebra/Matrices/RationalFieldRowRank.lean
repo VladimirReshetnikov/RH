@@ -23,7 +23,6 @@ open RationalMatrixAlgebra
 open RationalPrimeValuation (nonzero)
 open RationalPrimeValuationOrder (nonzero_of_rationalEq)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
-open private lt_one_eq_zero from IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {E a h k A B Y j : PTm n}
 
@@ -61,7 +60,7 @@ theorem row_factor (field : Γ ⊢[PRAAx] isRatField E a h)
       ipra_enter [hi,hj] with [field,ha,eq,sing] using [subst_isRatField,subst_isBlockAlgMat,
         subst_matEq,subst_matMul,subst_isNonzero,subst_determinant,subst_blk,subst_zeroMat]
       refine matEq_trans ?_ (matEq_symm (blk_zeroMat _ _ _ _ _ hi hj))
-      ipra_rw [lt_one_eq_zero hi] using [subst_matEq,subst_blk]
+      ipra_rw [Order.eq_zero_of_lt_one hi] using [subst_matEq,subst_blk]
       exact zero_block field ha eq sing hj
     ipra_rw [one_mul h] at zeroRow using [subst_matEq,subst_zeroMat]
     exact .orI₁ zeroRow

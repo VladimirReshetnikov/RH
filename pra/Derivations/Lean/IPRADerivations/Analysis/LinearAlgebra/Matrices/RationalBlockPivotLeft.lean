@@ -23,7 +23,6 @@ open RationalOrthogonalBasis (subMat_full)
 open RationalPositiveDefiniteInverse (ratInv ratInv_mul_left subst_ratInv)
 open RationalScalarDeterminantGaussianEmbedding (subst_determinant)
 open RationalStarAlgebraTraceForm (inRegAlg subst_inRegAlg inRegAlg_congr_matEq inRegAlg_ratInv)
-open private lt_one_eq_zero from IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 variable {E uAlg h Z u i : PTm n}
@@ -46,7 +45,7 @@ theorem pivot_zero (hF : Γ ⊢[PRAAx] isRatField E uAlg h)
     ipra_enter [hi,hj] with [hF,hz,miss] using
       [subst_isRatField,subst_isBlockAlgMat,subst_firstBlockPivot,subst_matEq,subst_blk,subst_zeroMat]
     refine matEq_trans ?_ (matEq_symm (blk_zeroMat _ one _ _ _ hi hj))
-    ipra_rw [lt_one_eq_zero hj] using [subst_matEq,subst_blk]
+    ipra_rw [Order.eq_zero_of_lt_one hj] using [subst_matEq,subst_blk]
     exact zero_at hF hz miss hi
   ipra_rw [one_mul h] at eq using [subst_matEq,subst_zeroMat]
   exact eq
@@ -57,7 +56,7 @@ theorem single_in_field {A : PTm n} (ha : Γ ⊢[PRAAx] inRegAlg E uAlg h A) :
   ipra_enter [hi,hj] with [ha] using [subst_inRegAlg,subst_blk]
   refine inRegAlg_congr_matEq (matEq_symm ?_) ha
   unfold blk
-  ipra_rw [lt_one_eq_zero hi,lt_one_eq_zero hj,zero_mul] using [subst_matEq,subst_subMat]
+  ipra_rw [Order.eq_zero_of_lt_one hi,Order.eq_zero_of_lt_one hj,zero_mul] using [subst_matEq,subst_subMat]
   exact subMat_full _ _ _
 
 theorem row_block (Z h : PTm n) (hi : Γ ⊢[PRAAx] lt i u) :

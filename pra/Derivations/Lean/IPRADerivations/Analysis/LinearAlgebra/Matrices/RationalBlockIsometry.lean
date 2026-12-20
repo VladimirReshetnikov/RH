@@ -28,7 +28,6 @@ open RationalLocalOptimalCarry (transpose_transpose transpose_congr_matEq transp
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (metricGram subst_metricGram)
 open RationalProjectionChange (project_between)
-open private lt_one_eq_zero from IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 variable {T F tags V m N i j k l A B G Y : PTm n}
@@ -70,7 +69,7 @@ theorem column_of_sparse (hi : Γ ⊢[PRAAx] lt i N) (hj : Γ ⊢[PRAAx] lt j N)
   apply matEq_of_blk
   ipra_enter [hk,hz] with [hi,hj,main,off] using
     [subst_matEq,subst_matMul,subst_selector,subst_blk,subst_offColumn]
-  ipra_rw [lt_one_eq_zero hz] using [subst_matEq,subst_blk]
+  ipra_rw [Order.eq_zero_of_lt_one hz] using [subst_matEq,subst_blk]
   exact sparse_at hi hj main off hk
 
 theorem transpose_selector (m : PTm n) (hi : Γ ⊢[PRAAx] lt i N) :

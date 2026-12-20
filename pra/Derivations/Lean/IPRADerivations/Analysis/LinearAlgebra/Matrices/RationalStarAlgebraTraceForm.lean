@@ -1,3 +1,4 @@
+import IPRADerivations.Core.OffsetOrder
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockSchur
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalKroneckerProduct
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMetricTraceInequalities
@@ -145,16 +146,6 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-! ## Section 0: Helpers, Rational `matMul` Sum Bridge, Column Slices, and Trace Conjugation -/
 
-private theorem ipra_zero_add (a : PTm n) : Γ ⊢[PRAAx] zero + a ≐ a :=
-  LeanProofs.IPRA.zero_add a
-
-private theorem ipra_add_zero (a : PTm n) : Γ ⊢[PRAAx] a + zero ≐ a :=
-  LeanProofs.IPRA.add_zero a
-
-private theorem ipra_ne_symm {a b : PTm n} (h : Γ ⊢[PRAAx] neg (a ≐ b)) :
-    Γ ⊢[PRAAx] neg (b ≐ a) :=
-  .impI (h.wk.impE Prf.hyp0.eqSymm)
-
 private theorem up_var_zero {k l : ℕ} (σ : Fin k → PTm l) : Syn.up σ 0 = var 0 := by
   simp only [Syn.up_zero]
 
@@ -222,10 +213,6 @@ private theorem mul_middle_swap (a b c : PTm n) :
 
 private theorem zero_lt_one : Γ ⊢[PRAAx] lt (zero : PTm n) one :=
   Order.zero_lt_of_eq_succ (.eqRefl one)
-
-private theorem lt_one_eq_zero {i : PTm n} (hi : Γ ⊢[PRAAx] lt i one) :
-    Γ ⊢[PRAAx] i ≐ zero :=
-  le_antisymm (Order.le_of_lt_succ hi) (zero_le i)
 
 private theorem ratInv_identityMat (m : PTm n) :
     Γ ⊢[PRAAx] matEq (ratInv (identityMat m) m) (identityMat m) m m := by
@@ -399,7 +386,7 @@ theorem colOfMat_congr {A A' k k' m m' : PTm n} (hA : Γ ⊢[PRAAx] A ≐ A')
 theorem colOfMat_at (A k m i : PTm n) (hi : Γ ⊢[PRAAx] lt i m) :
     Γ ⊢[PRAAx] cell (colOfMat A k m) i zero ≐ cell A i k :=
   (subMat_at A zero k m one i zero hi zero_lt_one).eqTrans
-    (cell_congr (.eqRefl A) (ipra_zero_add i) (ipra_add_zero k))
+    (cell_congr (.eqRefl A) (zero_add i) (add_zero k))
 
 theorem colOfMat_congr_matEq {A B k m n_ : PTm n} (hAB : Γ ⊢[PRAAx] matEq A B m n_)
     (hk : Γ ⊢[PRAAx] lt k n_) :
@@ -410,7 +397,7 @@ theorem colOfMat_congr_matEq {A B k m n_ : PTm n} (hAB : Γ ⊢[PRAAx] matEq A B
   let i : PTm (n + 2) := var 1; let j : PTm (n + 2) := var 0
   let Δ := lt j one :: lt i m₂ :: Γ.map (Fm.shift ∘ Fm.shift)
   have hi : Δ ⊢[PRAAx] lt i m₂ := Prf.hyp1
-  have hj0 : Δ ⊢[PRAAx] j ≐ zero := lt_one_eq_zero Prf.hyp0
+  have hj0 : Δ ⊢[PRAAx] j ≐ zero := Order.eq_zero_of_lt_one Prf.hyp0
   have hk₂ : Δ ⊢[PRAAx] lt k₂ n₂ := by
     simpa only [Δ, k₂, n₂, Fm.shift, List.map_map, Function.comp_apply, subst_lt, Syn.shift] using
       hk.shift.shift.wk.wk
@@ -440,7 +427,7 @@ theorem matMul_stdCol (A m h k : PTm n) (hk : Γ ⊢[PRAAx] lt k h) :
   have hk1 : Γ ⊢[PRAAx] le (k + one) h := le_congr (succ_eq_add_one k) (.eqRefl h) hk
   have hCol := matMul_subMat_cols A (identityMat h) m h k one h hk1
   have hm0 : Γ ⊢[PRAAx] le (zero + m) m :=
-    le_congr (ipra_zero_add m).eqSymm (.eqRefl m) (le_refl m)
+    le_congr (zero_add m).eqSymm (.eqRefl m) (le_refl m)
   have hId := matEq_subMat hm0 hk1 (matMul_id_right A m h)
   exact matEq_trans hCol hId
 
@@ -1525,7 +1512,7 @@ theorem algCoords_regRep (E u h x : PTm n) (hAlg : Γ ⊢[PRAAx] isRatAlg E u h)
   let i : PTm (n + 2) := var 1; let j : PTm (n + 2) := var 0
   let Δ := lt j one :: lt i h₂ :: Γ.map (Fm.shift ∘ Fm.shift)
   have hi : Δ ⊢[PRAAx] lt i h₂ := Prf.hyp1
-  have hj0 : Δ ⊢[PRAAx] j ≐ zero := lt_one_eq_zero Prf.hyp0
+  have hj0 : Δ ⊢[PRAAx] j ≐ zero := Order.eq_zero_of_lt_one Prf.hyp0
   have hAlg₂ : Δ ⊢[PRAAx] isRatAlg E₂ u₂ h₂ := by
     simpa only [Δ, E₂, u₂, h₂, Fm.shift, List.map_map, Function.comp_apply, subst_isRatAlg, Syn.shift] using
       hAlg.shift.shift.wk.wk
@@ -1545,7 +1532,7 @@ theorem algCoords_regRep (E u h x : PTm n) (hAlg : Γ ⊢[PRAAx] isRatAlg E u h)
     have hAlg₃ : Δ' ⊢[PRAAx] isRatAlg E₃ u₃ h₃ := by
       simpa only [Δ', E₃, u₃, h₃, Fm.shift, subst_isRatAlg, Syn.shift] using hAlg₂.shift.wk.wk
     have hRU := matEq_at (isRatAlg_rightUnit_at hAlg₃ hk) hi₃ (zero_lt_one (Γ := Δ'))
-    have hStd := stdCol_off (Γ := Δ') h₃ k i₃ hi₃ hk (ipra_ne_symm Prf.hyp0)
+    have hStd := stdCol_off (Γ := Δ') h₃ k i₃ hi₃ hk (Order.ne_symm Prf.hyp0)
     have hZero := rationalEq_trans hRU (rationalEq_of_eq hStd)
     have hs : Syn.shift d = pairT x₃ (pairT u₃ (pairT E₃ (pairT h₃ (pairT one (pairT i₃ zero))))) := by
       simp only [d, x₃, u₃, E₃, h₃, i₃, one, Syn.shift, subst_pairT, PTm.subst_succ, PTm.subst_zero]
@@ -2581,7 +2568,7 @@ theorem blk_mul_blockMetric_left (T A u v h r c : PTm n)
       simp only [data, B₃, B₂, T₃, A₃, u₃, r₃, c₃, h₃, i₃, j₃, Syn.shift, subst_blkMulData, subst_blockMetric]
     rw [hsData]
     have hb := blkMulBody_at (Γ := Δ') B₃ A₃ r₃ c₃ h₃ i₃ j₃ k
-    have hOff := blk_blockMetric_off T₃ u₃ h₃ r₃ k hr₃ hk (ipra_ne_symm Prf.hyp0)
+    have hOff := blk_blockMetric_off T₃ u₃ h₃ r₃ k hr₃ hk (Order.ne_symm Prf.hyp0)
     have hZ := matEq_trans (matMul_congr_left (blk A₃ k c₃ h₃) h₃ h₃ h₃ hOff)
       (matMul_zero_left h₃ h₃ h₃ (blk A₃ k c₃ h₃))
     have hCZ := rationalEq_trans (matEq_at hZ hi₃ hj₃) (rationalEq_of_eq (zeroMat_at h₃ h₃ i₃ j₃ hi₃ hj₃))

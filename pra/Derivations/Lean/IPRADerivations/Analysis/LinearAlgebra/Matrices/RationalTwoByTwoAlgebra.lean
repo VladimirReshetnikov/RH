@@ -22,8 +22,6 @@ open RationalDivision (rationalEq_of_eq)
 open RationalMatrixAlgebra
 open RationalStarAlgebraTraceForm (stdCol subst_stdCol matMul_stdCol colOfMat subst_colOfMat
   colOfMat_at regRep subst_regRep isCommRatAlg isAlgRightUnit subst_algCoords isAlgComm)
-open private lt_one_eq_zero from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalStarAlgebraTraceForm
 
 open RationalMetricGraph (powerBasis powerRow)
 variable {n : ℕ} {Γ : List (Fm PTm n)} {A B i j : PTm n}
@@ -33,7 +31,7 @@ theorem columns (a : Γ ⊢[PRAAx] cell A zero i ≐ cell B zero j)
     Γ ⊢[PRAAx] matEq (colOfMat A i two) (colOfMat B j two) two one := by
   unfold matEq matEqRow
   ipra_enter [hr,hz] with [a,b] using [subst_cell,subst_colOfMat,subst_rationalEq]
-  ipra_rw [lt_one_eq_zero hz] using [subst_rationalEq,subst_cell]
+  ipra_rw [Order.eq_zero_of_lt_one hz] using [subst_rationalEq,subst_cell]
   refine rationalEq_of_eq ((colOfMat_at _ _ _ _ hr).eqTrans (Prf.eqTrans ?_ (colOfMat_at _ _ _ _ hr).eqSymm))
   ipra_rcases bit_of_lt_two hr as l | r with [a,b]
   · ipra_rw [l] using [subst_cell]
@@ -71,7 +69,7 @@ theorem powers (col : Γ ⊢[PRAAx] matEq (colOfMat A zero two) (stdCol two one)
   · have l : (r ≐ one) :: Δ ⊢[PRAAx] lt t one := by
       ipra_rw [b] at bound
       exact Order.le_of_lt_succ (lt_congr ((add_comm one t).eqTrans (succ_eq_add_one t).eqSymm) (.eqRefl _) bound)
-    have z := lt_one_eq_zero l
+    have z := Order.eq_zero_of_lt_one l
     ipra_rw [b,z,second _ (sh A),add_zero one] using [subst_matEq,subst_colOfMat,subst_entry,subst_stdCol]
     exact col
 

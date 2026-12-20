@@ -16,11 +16,10 @@ open_ipra
 open RationalBlockAlgebraDeterminant (isBlockAlgMat subst_isBlockAlgMat isBlockAlgMat_id isBlockAlgMat_at)
 open RationalBlockMatrices (subMat subst_subMat)
 open RationalBlockSchur (blk subst_blk matEq_of_blk)
-open RationalLocalDefect (matEq_subMat matMul_subMat_cols)
+open RationalLocalDefect (subMat_congr_args matEq_nested_subMat
+  matEq_subMat matMul_subMat_cols)
 open RationalMatrixAlgebra
 open RationalStarAlgebraTraceForm (isRatAlg subst_inRegAlg inRegAlg_congr_matEq)
-open private matEq_subMat_subMat subMat_congr ipra_mul_le_of_lt from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockSchur
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 variable {E uAlg u v h i j r c A B : PTm n}
@@ -35,12 +34,14 @@ theorem block_of_slice (A i j h : PTm n)
     (hr : Γ ⊢[PRAAx] lt r u) (hc : Γ ⊢[PRAAx] lt c v) :
     Γ ⊢[PRAAx] matEq (blk (subMat A (i*h) (j*h) (u*h) (v*h)) r c h)
       (blk A (i+r) (j+c) h) h h := by
-  refine matEq_trans (matEq_subMat_subMat (ipra_mul_le_of_lt hr) (ipra_mul_le_of_lt hc)) ?_
-  exact matEq_congr (.eqRefl _) (subMat_congr (.eqRefl A) (by ipra_ring) (by ipra_ring)
+  refine matEq_trans (matEq_nested_subMat A (i*h) (j*h) (u*h) (v*h) (r*h) (c*h) h h
+    (Order.mul_add_le_mul_of_lt hr) (Order.mul_add_le_mul_of_lt hc)) ?_
+  exact matEq_congr (.eqRefl _) (subMat_congr_args (.eqRefl A) (by ipra_ring) (by ipra_ring)
     (.eqRefl h) (.eqRefl h)) (.eqRefl h) (.eqRefl h) (matEq_refl _ h h)
 
 private theorem offset_lt (bound : Γ ⊢[PRAAx] le (i+r) u) (hr : Γ ⊢[PRAAx] lt j r) :
-    Γ ⊢[PRAAx] lt (i+j) u := by ipra_le! with [bound,hr]
+    Γ ⊢[PRAAx] lt (i+j) u :=
+  lt_of_lt_of_le (Order.add_lt_add_left i hr) bound
 
 theorem slice_in_field (alg : Γ ⊢[PRAAx] isBlockAlgMat E uAlg u v h A)
     (rows : Γ ⊢[PRAAx] le (i+r) u) (cols : Γ ⊢[PRAAx] le (j+c) v) :
@@ -69,16 +70,17 @@ theorem col_in_field (hAlg : Γ ⊢[PRAAx] isRatAlg E uAlg h) (hi : Γ ⊢[PRAAx
 theorem column (A m h : PTm n) (hi : Γ ⊢[PRAAx] lt i v) :
     Γ ⊢[PRAAx] matEq (matMul A (selector v h i) m (v*h) h) (subMat A zero (i*h) m h) m h :=
   matEq_trans (matMul_subMat_cols A (identityMat (v*h)) m (v*h) (i*h) h (v*h)
-    (ipra_mul_le_of_lt hi)) (matEq_subMat (le_congr (zero_add m).eqSymm (.eqRefl _) (le_refl m))
-      (ipra_mul_le_of_lt hi) (matMul_id_right A m (v*h)))
+    (Order.mul_add_le_mul_of_lt hi)) (matEq_subMat (le_congr (zero_add m).eqSymm (.eqRefl _) (le_refl m))
+      (Order.mul_add_le_mul_of_lt hi) (matMul_id_right A m (v*h)))
 
 theorem selected_block (A h : PTm n) (hr : Γ ⊢[PRAAx] lt r u) (hc : Γ ⊢[PRAAx] lt c v) :
     Γ ⊢[PRAAx] matEq (subMat (matMul A (selector v h c) (u*h) (v*h) h) (r*h) zero h h)
       (blk A r c h) h h := by
   have hz := le_congr (zero_add h).eqSymm (.eqRefl _) (le_refl (Γ := Γ) h)
-  refine matEq_trans (matEq_subMat (ipra_mul_le_of_lt hr) hz (column A (u*h) h hc)) ?_
-  refine matEq_trans (matEq_subMat_subMat (ipra_mul_le_of_lt hr) hz) ?_
-  exact matEq_congr (.eqRefl _) (subMat_congr (.eqRefl A) (zero_add _) (add_zero _)
+  refine matEq_trans (matEq_subMat (Order.mul_add_le_mul_of_lt hr) hz (column A (u*h) h hc)) ?_
+  refine matEq_trans (matEq_nested_subMat A zero (c*h) (u*h) h (r*h) zero h h
+    (Order.mul_add_le_mul_of_lt hr) hz) ?_
+  exact matEq_congr (.eqRefl _) (subMat_congr_args (.eqRefl A) (zero_add _) (add_zero _)
     (.eqRefl h) (.eqRefl h)) (.eqRefl h) (.eqRefl h) (matEq_refl _ h h)
 
 def onSelectors (A B u v h : PTm n) :=
@@ -101,7 +103,7 @@ theorem block_agreement (eq : Γ ⊢[PRAAx] onSelectors A B u v h)
     Γ ⊢[PRAAx] matEq (blk A r c h) (blk B r c h) h h := by
   have hz := le_congr (zero_add h).eqSymm (.eqRefl _) (le_refl (Γ := Γ) h)
   exact matEq_trans (matEq_symm (selected_block A h hr hc))
-    (matEq_trans (matEq_subMat (ipra_mul_le_of_lt hr) hz (onSelectors_at eq hc))
+    (matEq_trans (matEq_subMat (Order.mul_add_le_mul_of_lt hr) hz (onSelectors_at eq hc))
       (selected_block B h hr hc))
 
 theorem matEq_of_selectors (eq : Γ ⊢[PRAAx] onSelectors A B u v h) :

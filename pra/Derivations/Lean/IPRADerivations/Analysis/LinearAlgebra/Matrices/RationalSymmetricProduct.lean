@@ -20,8 +20,6 @@ open RationalFiniteSum (sum_ext termwiseEq)
 open RationalMatrixAlgebra
 open RationalStarAlgebraTraceForm (colOfMat subst_colOfMat colOfMat_at regRep regRep_at
   regRepCell subst_regRep inst2_regRepBody matMul_cell_eq_ratSum inst2_matMulSumBody)
-open private lt_one_eq_zero from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalStarAlgebraTraceForm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {E h i j k : PTm n}
 
@@ -61,7 +59,7 @@ theorem regular_col (x : PTm n) (sym : Γ ⊢[PRAAx] symmetricAt E h j) (hj : Γ
   unfold matEq matEqRow
   ipra_enter [hi,hz] with [sym,hj] using [subst_rationalEq,subst_cell,subst_colOfMat,subst_regRep,
     subst_matMul,subst_entry,subst_symmetricAt]
-  ipra_rw [lt_one_eq_zero hz] using [subst_rationalEq,subst_cell]
+  ipra_rw [Order.eq_zero_of_lt_one hz] using [subst_rationalEq,subst_cell]
   exact rationalEq_trans (rationalEq_of_eq (colOfMat_at _ _ _ _ hi)) (regular_at _ sym hi hj)
 
 #print axioms regular_col

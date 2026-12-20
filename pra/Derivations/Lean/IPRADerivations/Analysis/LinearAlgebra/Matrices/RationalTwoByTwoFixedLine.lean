@@ -22,8 +22,6 @@ open RationalGaussianEmbedding (scalarZero scalarOne)
 open RationalLocalInversion (scaleMat scaleMat_at)
 open RationalMatrixAlgebra
 open RationalStarAlgebraTraceForm (stdCol colOfMat_at)
-open private lt_one_eq_zero from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalStarAlgebraTraceForm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {a b v A B : PTm n}
 
@@ -53,7 +51,7 @@ theorem column_eq (l : Γ ⊢[PRAAx] rationalEq (cell A zero zero) (cell B zero 
     Γ ⊢[PRAAx] matEq A B two one := by
   unfold matEq matEqRow
   ipra_enter [hi,hj] with [l,r] using [subst_rationalEq,subst_cell]
-  ipra_rw [lt_one_eq_zero hj] using [subst_rationalEq,subst_cell]
+  ipra_rw [Order.eq_zero_of_lt_one hj] using [subst_rationalEq,subst_cell]
   ipra_rcases bit_of_lt_two hi as z | o with [l,r]
   · ipra_rw [z] using [subst_rationalEq,subst_cell]
     exact l

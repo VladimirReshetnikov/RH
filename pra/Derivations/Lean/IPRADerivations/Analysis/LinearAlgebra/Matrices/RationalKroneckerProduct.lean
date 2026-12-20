@@ -123,30 +123,6 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-! ## Section 0: Euclidean Block Indexing & Basic Matrix/Scalar Helpers -/
 
-private theorem ipra_le_add_right (a c : PTm n) : Γ ⊢[PRAAx] le a (a + c) :=
-  LeanProofs.IPRA.le_add_right a c
-
-private theorem ipra_add_le_add_left (c : PTm n) {a b : PTm n} (h : Γ ⊢[PRAAx] le a b) :
-    Γ ⊢[PRAAx] le (c + a) (c + b) :=
-  LeanProofs.IPRA.add_le_add_left c h
-
-private theorem ipra_add_lt_add_left (c : PTm n) {a b : PTm n} (h : Γ ⊢[PRAAx] lt a b) :
-    Γ ⊢[PRAAx] lt (c + a) (c + b) :=
-  le_congr (add_succ c a) (.eqRefl (c + b)) (ipra_add_le_add_left c h)
-
-private theorem ipra_le_of_add_le_add_right {a b c : PTm n}
-    (h : Γ ⊢[PRAAx] le (a + c) (b + c)) : Γ ⊢[PRAAx] le a b :=
-  LeanProofs.IPRA.le_of_add_le_add_right h
-
-private theorem ipra_lt_of_add_lt_add_left {a b c : PTm n}
-    (h : Γ ⊢[PRAAx] lt (c + a) (c + b)) : Γ ⊢[PRAAx] lt a b :=
-  ipra_le_of_add_le_add_right (le_congr ((add_succ c a).eqSymm.eqTrans (add_comm c (succ a)))
-    (add_comm c b) h)
-
-private theorem ipra_add_monus_lt {p q j : PTm n} (hpj : Γ ⊢[PRAAx] le p j)
-    (hj : Γ ⊢[PRAAx] lt j (p + q)) : Γ ⊢[PRAAx] lt (monus j p) q :=
-  ipra_lt_of_add_lt_add_left (lt_congr (eq_add_of_le hpj) (.eqRefl (p + q)) hj)
-
 private theorem eq_of_rationalEq_wellFormed {a b : PTm n}
     (ha : Γ ⊢[PRAAx] wellFormed a) (hb : Γ ⊢[PRAAx] wellFormed b)
     (h : Γ ⊢[PRAAx] rationalEq a b) :
@@ -157,41 +133,20 @@ private theorem eq_of_rationalEq_wellFormed {a b : PTm n}
 theorem lt_factor_right {r m₁ m₂ : PTm n} (hr : Γ ⊢[PRAAx] lt r (m₁ * m₂)) :
     Γ ⊢[PRAAx] m₂ ≐ succ (pred m₂) := by
   refine .orE (zero_or_succ m₂) ?_ Prf.hyp0
-  have hm0 : (m₂ ≐ zero) :: Γ ⊢[PRAAx] lt r zero :=
-    lt_congr (.eqRefl r)
-      ((by ipra_congr (var 0 * var 1 : PTm 2) with [.eqRefl m₁, Prf.hyp0] :
-        (m₂ ≐ zero) :: Γ ⊢[PRAAx] m₁ * m₂ ≐ m₁ * zero).eqTrans (mul_zero m₁))
-      hr.wk
-  exact .botE _ (lt_irrefl _ _ (lt_of_le_of_lt (zero_le r) hm0))
+  exact lt_zero_absurd _ (lt_congr (.eqRefl r) (mul_eq_zero_of_right Prf.hyp0) hr.wk)
 
 theorem lt_factor_left {r m₁ m₂ : PTm n} (hr : Γ ⊢[PRAAx] lt r (m₁ * m₂)) :
     Γ ⊢[PRAAx] m₁ ≐ succ (pred m₁) :=
   lt_factor_right (lt_congr (.eqRefl r) (mul_comm m₁ m₂) hr)
 
 private theorem succ_pred_of_lt {x y : PTm n} (h : Γ ⊢[PRAAx] lt x y) :
-    Γ ⊢[PRAAx] y ≐ succ (pred y) := by
-  refine .orE (zero_or_succ y) ?_ Prf.hyp0
-  exact .botE _ (lt_irrefl zero _ (lt_of_le_of_lt (zero_le x) (lt_congr (.eqRefl x) Prf.hyp0 h.wk)))
+    Γ ⊢[PRAAx] y ≐ succ (pred y) :=
+  Common.pos_of_one_le (lt_of_le_of_lt (zero_le x) h)
 
 theorem kron_lt_mul {i₁ m₁ i₂ m₂ : PTm n}
     (hi₁ : Γ ⊢[PRAAx] lt i₁ m₁) (hi₂ : Γ ⊢[PRAAx] lt i₂ m₂) :
-    Γ ⊢[PRAAx] lt (m₂ * i₁ + i₂) (m₁ * m₂) := by
-  let d₁ := monus m₁ (succ i₁)
-  let d₂ := monus m₂ (succ i₂)
-  have h₁ := eq_add_of_le hi₁
-  have h₂ := eq_add_of_le hi₂
-  have hStep1 : Γ ⊢[PRAAx] m₁ * m₂ ≐ (m₂ * i₁ + m₂) + m₂ * d₁ :=
-    (congrMul h₁ (.eqRefl m₂)).eqTrans
-      ((congrMul (congrAdd (succ_eq_add_one i₁) (.eqRefl d₁)) (.eqRefl m₂)).eqTrans (by ipra_ring))
-  have hStep2 : Γ ⊢[PRAAx] (m₂ * i₁ + m₂) + m₂ * d₁ ≐
-      (m₂ * i₁ + ((i₂ + one) + d₂)) + m₂ * d₁ :=
-    congrAdd (congrAdd (.eqRefl _) (h₂.eqTrans (congrAdd (succ_eq_add_one i₂) (.eqRefl d₂)))) (.eqRefl _)
-  have hStep3 : Γ ⊢[PRAAx] (m₂ * i₁ + ((i₂ + one) + d₂)) + m₂ * d₁ ≐
-      succ (m₂ * i₁ + i₂) + (d₂ + m₂ * d₁) :=
-    (by ipra_ring : Γ ⊢[PRAAx] (m₂ * i₁ + ((i₂ + one) + d₂)) + m₂ * d₁ ≐
-        ((m₂ * i₁ + i₂) + one) + (d₂ + m₂ * d₁)).eqTrans
-      (congrAdd (succ_eq_add_one _).eqSymm (.eqRefl _))
-  exact le_of_eq_add (hStep1.eqTrans (hStep2.eqTrans hStep3))
+    Γ ⊢[PRAAx] lt (m₂ * i₁ + i₂) (m₁ * m₂) :=
+  lt_congr (congrAdd (mul_comm i₁ m₂) (.eqRefl i₂)) (.eqRefl _) (Order.mul_add_lt_mul hi₁ hi₂)
 
 theorem kron_quo_lt {r m₁ m₂ : PTm n} (hr : Γ ⊢[PRAAx] lt r (m₁ * m₂)) :
     Γ ⊢[PRAAx] lt (quo r m₂) m₁ :=

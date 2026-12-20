@@ -31,7 +31,7 @@ open RationalPrimeValuation (nonzero subst_nonzero)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 open RationalLocalDefect (matMul_subMat_cols)
 open RationalRepresentationOrder (nonneg_num_of_rationalLE_zero)
-open private quadForm_congr_vec add_one_eq_succ from
+open private quadForm_congr_vec from
   IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -51,7 +51,7 @@ theorem gram_product (G A V L m k : PTm n) :
 theorem column_mul (A W L m k j : PTm n) (hj : Γ ⊢[PRAAx] lt j k) :
     Γ ⊢[PRAAx] matEq (matMul A (colVec W m j) L m one)
       (colVec (matMul A W L m k) L j) L one :=
-  matMul_subMat_cols A W L m j one k (le_congr (add_one_eq_succ j).eqSymm (.eqRefl _) hj)
+  matMul_subMat_cols A W L m j one k (le_congr (succ_eq_add_one j) (.eqRefl _) hj)
 
 theorem scaled_length (G A H s v L m : PTm n)
     (sim : Γ ⊢[PRAAx] matEq (metricGram G A L m) (scaleMat s H m m) m m) :
