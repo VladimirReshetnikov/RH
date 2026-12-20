@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **556 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **557 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Main themes
 - [Standard numeral evaluation](StandardModel/StandardNumeralEvaluation.lean) reads numerals with `eval_num` and `eval_one`. Use `prove_eq_at_numerals` to turn equality at a fixed valuation into a closed iPRA derivation.
@@ -105,8 +105,15 @@ This directory contains **556 Lean modules** providing cross-domain iPRA infrast
 
 ## Deriving bounded syntax
 
+Import [`Foundations.BoundedInduction`](BoundedInduction.lean) for bounded
+induction, decidability and syntax generation. It uses the
+[shared substitution lemmas](../Core/InductionSubstitution.lean) without
+adding the case-split syntax or the global simplification rules for
+integer projections. The [combined import](BoundedInductTactic.lean)
+also provides `ipra_cases` and `ipra_induct`.
+
 When a predicate has arguments of type `PTm n`, use
-[`ipra_bounded`](BoundedInductTactic.lean) to construct a bounded syntax tree
+[`ipra_bounded`](BoundedInduction.lean) to construct a bounded syntax tree
 and its interpretation proof together. The
 [tests](../Checks/BoundedInductTacticTests.lean) include a bounded universal
 quantifier and an existential witness.

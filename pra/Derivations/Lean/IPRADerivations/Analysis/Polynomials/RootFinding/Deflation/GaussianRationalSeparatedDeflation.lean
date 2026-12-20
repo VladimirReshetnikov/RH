@@ -1,5 +1,5 @@
 import IPRADerivations.Core.BinderTactics
-import IPRADerivations.Foundations.BoundedInductTactic
+import IPRADerivations.Foundations.BoundedInduction
 import IPRADerivations.Analysis.Polynomials.RootFinding.Reconstruction.RootProducts.GaussianRationalFiniteRoots
 import IPRADerivations.Analysis.Names.Arithmetic.GaussianNameReciprocal
 

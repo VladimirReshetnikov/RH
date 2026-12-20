@@ -1,4 +1,4 @@
-import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.InductionSubstitution
 import IPRADerivations.Core.SumLemmas
 import IPRADerivations.Core.SumOrder
 import IPRADerivations.Core.ProdLemmas
@@ -6,7 +6,7 @@ import IPRADerivations.Core.ProdLemmas
 /-!
 # Goal-abstracted induction, bounded sum/product entry, and multi-binder elimination tactics
 
-This zero-fan-out leaf tactic module extends `Core/BinderTactics` with:
+This module extends `Core/BinderTactics` with:
 
 * `ipra_induct N (hQF)? (using [l₁, …])?` and `ipra_induct_upto N (hQF)? (using [l₁, …])?`:
   automatically abstract target term `N : PTm n` from the current `PRAAx` goal into `var 0` of
@@ -33,31 +33,7 @@ open LeanProofs.ConciseIPRA
 open Syn
 open scoped Fm
 
-/-! ## Helper lemmas for shifted integer terms, formulas, and vector literals -/
-
-/-- Weaken an integer term by one fresh de Bruijn variable (index `0`). -/
-def ztShift {n : ℕ} (u : ZT n) : ZT (n + 1) :=
-  u.subst (fun i => Syn.var i.succ)
-
-@[simp] theorem ztShift_subst_inst {n : ℕ} (u : ZT n) (t : PTm n) :
-    (ztShift u).subst (Syn.inst t) = u := by
-  rcases u with ⟨p, q⟩
-  simp [ztShift, ZT.subst, Syn.subst_subst]
-
-@[simp] theorem ztShift_subst_repl {n : ℕ} (u : ZT n) (s : PTm (n + 1)) :
-    (ztShift u).subst (Syn.repl s) = ztShift u := by
-  rcases u with ⟨p, q⟩
-  simp [ztShift, ZT.subst, Syn.subst_subst]
-
-@[simp] theorem fmShift_subst_inst {n : ℕ} (φ : Fm PTm n) (t : PTm n) :
-    (Fm.shift φ).subst (Syn.inst t) = φ := by
-  rw [Fm.subst_shift]
-  simp
-
-@[simp] theorem fmShift_subst_repl {n : ℕ} (φ : Fm PTm n) (s : PTm (n + 1)) :
-    (Fm.shift φ).subst (Syn.repl s) = Fm.shift φ := by
-  rw [Fm.subst_shift]
-  simp [Fm.shift]
+attribute [simp] ztShift_subst_inst ztShift_subst_repl fmShift_subst_inst fmShift_subst_repl
 
 @[simp] theorem up_two {n m : ℕ} (σ : Fin (n + 2) → PTm m) :
     Syn.up σ 2 = Syn.shift (σ 1) := Syn.up_succ σ 1
@@ -92,24 +68,6 @@ def ztShift {n : ℕ} (u : ZT n) : ZT (n + 1) :=
 
 @[simp] theorem ztNeg_subst {n m : ℕ} (σ : Fin n → PTm m) (u : ZT n) :
     Syn.subst σ u.neg = (u.subst σ).neg := rfl
-
-/-- Push substitution into a `Matrix.vecCons` tuple of `PTm` terms. -/
-theorem subst_vecCons {n m k : ℕ} (σ : Fin n → PTm m) (x : PTm n) (xs : Fin k → PTm n) :
-    (fun i => Syn.subst σ (Matrix.vecCons x xs i)) =
-      Matrix.vecCons (Syn.subst σ x) (fun i => Syn.subst σ (xs i)) :=
-  funext (Fin.cases rfl (fun _ => rfl))
-
-/-- Push substitution into `Matrix.vecEmpty`. -/
-theorem subst_vecEmpty {n m : ℕ} (σ : Fin n → PTm m) :
-    (fun i : Fin 0 => Syn.subst σ (Matrix.vecEmpty i)) = Matrix.vecEmpty := by
-  funext i
-  exact Fin.elim0 i
-
-/-- Collapse a constant `Fin 1` function back into a singleton vector literal. -/
-theorem vecFun_singleton {α : Type*} (x : α) :
-    (fun _ : Fin 1 => x) = ![x] := by
-  funext i
-  exact Subsingleton.elim i 0 ▸ rfl
 
 /-- Convert an existential elimination goal into a universally quantified implication in the outer
 context so `ipra_enter` can shift and weaken carried outer derivations automatically. -/

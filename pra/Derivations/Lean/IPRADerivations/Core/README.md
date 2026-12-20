@@ -4,6 +4,10 @@ Back to [`IPRADerivations/README.md`](../README.md).
 
 `Core` provides the arithmetic and proof tactics used by every [subject area](../README.md#areas).
 
+[Substitution under induction binders](InductionSubstitution.lean) is
+shared by [quantifier-free induction](InductTactics.lean) and
+[bounded induction](../Foundations/BoundedInduction.lean).
+
 ## Naming bounded variables
 
 [`ipra_bind`](BindTactic.lean) enters a bounded universal statement and names

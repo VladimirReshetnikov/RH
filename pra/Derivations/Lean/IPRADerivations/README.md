@@ -2,7 +2,7 @@
 
 Back to [`Lean/README.md`](../README.md) and [`pra/Derivations/README.md`](../../README.md).
 
-This directory contains **24,016 Lean modules** on 20 December 2026 (namespace `LeanProofs.IPRA`) constructing derivations inside `ConciseIPRA`'s embedded iPRA calculus `Prf PRAAx`, together with supporting metatheorems and axiom checks.
+This directory contains **24,019 Lean modules** on 20 December 2026 (namespace `LeanProofs.IPRA`) constructing derivations inside `ConciseIPRA`'s embedded iPRA calculus `Prf PRAAx`, together with supporting metatheorems and axiom checks.
 
 ## Architecture and reading distinctions
 
@@ -23,8 +23,8 @@ When reading any theorem, inspect its Lean type to distinguish four roles (expla
 
 | Directory | Lean files | Scope |
 |---|---:|---|
-| [`Core/`](Core/README.md) | 79 | Basic arithmetic, `Q Γ` / `Groth`, order, pairing, search, gcd/Bézout, descent, bounded sums/products, and certificate/binder/induction tactics. |
-| [`Foundations/`](Foundations/README.md) | 556 | [Lift agreement of summands to equality of bounded sums](Foundations/GeneratedModels/SumEquality.lean). [Combine bounded tests on a common index](Foundations/GeneratedModels/BoundedConnectives.lean). [Compare scaled sums at a model point](Foundations/GeneratedModels/ScaledSums.lean). Bounded Boolean reflection, strong induction, negative translation, CRT, finite-demand/FIBER/contract frameworks, and 8 subdirectories. |
+| [`Core/`](Core/README.md) | 80 | Basic arithmetic, `Q Γ` / `Groth`, order, pairing, search, gcd/Bézout, descent, bounded sums/products, and certificate/binder/induction tactics. |
+| [`Foundations/`](Foundations/README.md) | 557 | [Lift agreement of summands to equality of bounded sums](Foundations/GeneratedModels/SumEquality.lean). [Combine bounded tests on a common index](Foundations/GeneratedModels/BoundedConnectives.lean). [Compare scaled sums at a model point](Foundations/GeneratedModels/ScaledSums.lean). Bounded Boolean reflection, strong induction, negative translation, CRT, finite-demand/FIBER/contract frameworks, and 8 subdirectories. |
 | [`Algebra/`](Algebra/README.md) | 2,100 | [Check word orders one index at a time](Algebra/FiniteSeries/WordOrderModels.lean). [Detect a nonzero coordinate at a model point](Algebra/FiniteAlgebra/ResidueCoordinateModels.lean). [Find a nonzero summand in a weighted residue vector](Algebra/FiniteAlgebra/ResidueContributions.lean). [Finite series](Algebra/FiniteSeries/README.md), [divided powers](Algebra/DividedPowers/README.md), Cayley–Hamilton (fixed & arbitrary size), determinants/adjugates, Lagrange inversion, irrationality/impossibility, Bring radicals, stable spectral observables. |
 | [`Analysis/`](Analysis/README.md) | 7,727 | Represented analysis across 23 topic subdirectories: Gamma, Barnes G, Beta, Euler, Stirling/Binet, polynomials & FTA, quadrature, exp/log/trig, regular names, quantum. |
 | [`AnalyticNumberTheory/`](AnalyticNumberTheory/README.md) | 12,458 | [Reduce a small number modulo a larger power](AnalyticNumberTheory/ModularArithmetic/LargePowerRemainder.lean). [Reduce a remainder to a smaller power of the base](AnalyticNumberTheory/ModularArithmetic/PowerRemainder.lean). Arithmetic functions, PNT, primes & Bertrand, sieves, Robin/Riemann criteria, zeta contracts, and **WIP Dirichlet GRH** in [`AnalyticNumberTheory/GRH/`](AnalyticNumberTheory/GRH/README.md) (about 11,000 files). |
@@ -33,6 +33,6 @@ When reading any theorem, inspect its Lean type to distinguish four roles (expla
 | [`Geometry/`](Geometry/README.md) | 155 | Desargues, Pascal, Heron, Brahmagupta, Euler–Rodrigues, spherical trig, Platonic solids, isoperimetric/cuboid/oloid extrema, tilings. |
 | [`Probability/`](Probability/README.md) | 98 | Finite probability, independence, non-identical product laws, LOTUS, moments, `2^{-K}` Bernstein–Hoeffding concentration & dilation-net selection, CLT/normal bounds, medians, optional stopping, Kolmogorov iid gluing. |
 | [`Topology/`](Topology/README.md) | 79 | Simplicial carriers, approximate Brouwer/Sperner, Jordan curve, dimension invariance, hairy ball, knots, finite sheaves & rational homology. |
-| [`Checks/`](Checks/README.md) | 20 | Library-wide axiom audit (`Axioms.lean`), its command (`AxiomCommand.lean`), the stand-alone audit of the existence layer (`ExistenceMeans.lean`), and 17 tactic test suites (excluded from `IPRADerivations.lean`, except the command). |
+| [`Checks/`](Checks/README.md) | 21 | Library-wide axiom audit (`Axioms.lean`), its command (`AxiomCommand.lean`), the stand-alone audit of the existence layer (`ExistenceMeans.lean`), and 18 tactic test suites (excluded from `IPRADerivations.lean`, except the command). |
 
 See [`PATTERNS.md`](../../PATTERNS.md) for recurring proof techniques and [`ipra_source_guide`](../../../docs/reports/ipra_source_guide/README.md) for an in-depth library survey.

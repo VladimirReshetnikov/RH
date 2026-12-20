@@ -1,5 +1,5 @@
 import IPRADerivations.Core.BinderTactics
-import IPRADerivations.Foundations.BoundedInductTactic
+import IPRADerivations.Foundations.BoundedInduction
 import IPRADerivations.Analysis.Polynomials.Coefficients.Operations.GaussianRationalEulerCoefficients
 import IPRADerivations.Analysis.Polynomials.Interpolation.GaussianRationalGridCoefficientEquality
 import IPRADerivations.Analysis.Exponential.Polynomials.Coefficients.GaussianRationalPolynomialExponentialStability

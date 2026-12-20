@@ -1,4 +1,4 @@
-import IPRADerivations.Foundations.BoundedInductTactic
+import IPRADerivations.Foundations.BoundedInduction
 import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Analysis.Polynomials.Products.Convolution.GaussianRationalLowCoefficientConvolution
 

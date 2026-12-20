@@ -1,5 +1,5 @@
 import IPRADerivations.Core.BinderTactics
-import IPRADerivations.Foundations.BoundedInductTactic
+import IPRADerivations.Foundations.BoundedInduction
 import IPRADerivations.Analysis.RationalArithmetic.Spans.Pivoting.GaussianRationalPivotSearch
 
 /-!
