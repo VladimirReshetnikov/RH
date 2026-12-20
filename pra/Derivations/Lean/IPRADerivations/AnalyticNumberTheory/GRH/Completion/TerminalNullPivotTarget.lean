@@ -10,19 +10,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open HeckeColengthResidueSums (weightedVector subst_weightedVector weighted_vector_at weighted_coordinate_single)
-open HeckeColengthResidueUnitSearch (coordinateVector coordinate_vector_at subst_coordinateVector)
-open SourceCoefficientReductionCertificate (pivotIdentity subst_pivotIdentity)
-open SourceCoefficientReductionTriangularIdentity (pivotsBelow)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open Primes (prime)
-open Fermat (subst_prime)
-open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_sub' dvd_of_eq')
 open LeanProofs.IPRA.Foundations.GapDecision (zabs)
-open RationalSupMetric (numeratorOf denominatorOf subst_numeratorOf)
+open RationalSupMetric (numeratorOf)
 open RationalPrimeValuation (nonzero)
-open Valuation (val val_not_dvd)
+open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

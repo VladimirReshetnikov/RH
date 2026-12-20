@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GeneratedModels.Derivations
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullRowResidue
 
 /-! A nonzero coordinate of any weighted vector in a generated model has a single live contribution at the same precision. Its index is allowed to depend on the model. -/
@@ -9,24 +10,16 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
 
 open_ipra
+open LeanProofs.IPRA.Foundations.GeneratedModels (of_derivation)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open TerminalModelGuard (theory maximal)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open TerminalModelGuard (theory)
 open TerminalModelInstances (all_iff)
 open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
-open HeckeColengthResidueSums (weightedVector weighted_vector_at coordinateBody coordinate_body_at)
-open HeckeColengthPackedMinor (width)
-open Primes (prime)
-open Valuation (val)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs)
-open TerminalJetExponential (scales)
-open RationalSupMetric (numeratorOf denominatorOf)
-open RationalPrimeValuation (nonzero)
+open TerminalRateAccount (item)
+open HeckeColengthResidueSums (weightedVector)
 
 variable {Γ : List (Fm PTm 1)}
 
@@ -43,8 +36,8 @@ theorem live_contribution (g : Generated M x) (w f : PTm 2) (q F N y l : PTm 1)
     simp only [Fm.subst_imp,Fm.subst_eq,subst_lt,subst_weightedContribution,PTm.subst_zero,
       Syn.subst_inst_shift,Syn.subst_var,Syn.inst_zero]
     exact none
-  have use := prepend hq (prepend hl (prepend allZero (by simp [Uses] : Uses (theory M x) [])))
-  exact live (close (maximal M x) use (weighted_zero w f q F N y l
+  have use := ipra_uses [hq, hl, allZero]
+  exact live (of_derivation use (weighted_zero w f q F N y l
     (item use 0) (item use 1) (item use 2)))
 
 #print axioms live_contribution

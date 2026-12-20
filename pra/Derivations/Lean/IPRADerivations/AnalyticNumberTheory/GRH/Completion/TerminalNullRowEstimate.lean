@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GeneratedModels.Derivations
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullRowWitness
 
 /-! Choose the coordinate and row before asking for the jet comparison. An expansion at either the full sum or its live weighted contribution suffices for the same local inequality. -/
@@ -9,20 +10,15 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.FrameData
 
 open_ipra
+open LeanProofs.IPRA.Foundations.GeneratedModels (of_derivation)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open TerminalModelGuard (theory maximal)
-open TerminalModelInstances (all_iff)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open TerminalModelGuard (theory)
 open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
 open TerminalRateAccount (prepend item)
-open HeckeColengthResidueSums (weightedVector weighted_vector_at coordinateBody coordinate_body_at)
-open HeckeColengthPackedMinor (width)
 open Primes (prime)
-open Valuation (val)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open TerminalJetExponential (scales)
 open RationalSupMetric (numeratorOf denominatorOf)
@@ -57,9 +53,9 @@ theorem product_estimate (g : Generated M x) (D I C d w : PTm 1)
       (exp : jetExpansion (theory M x) a.p H d cost (denominatorOf q) z) :
       clearedEstimate a.p a.J D I C d cost w a.fees q ∈ theory M x := by
     have order := order_of_expansion a.p (zabs (numeratorOf q)) u d cost _ z hp hq live exp
-    have data := prepend perm (prepend limited (prepend order (by simp [Uses] : Uses (theory M x) [])))
+    have data := ipra_uses [perm, limited, order]
     have use := prepend hp (prepend hs data)
-    exact close (maximal M x) use (recover_price a.p a.J D I C d cost w a.cost a.fees q
+    exact of_derivation use (recover_price a.p a.J D I C d cost w a.cost a.fees q
       (item use 0) (item use 1) (a.price (item use 0) (item use 2) (item use 3)) (item use 4))
   exact jet.elim (bound _ nz) (bound _ term)
 

@@ -12,10 +12,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
 open_ipra
 open LeanProofs.IPRA.Analysis
 open Primes (prime)
-open Valuation (val)
 open RationalPrimeValuation (nonzero)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open HeckeColengthPackedMinor (width)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

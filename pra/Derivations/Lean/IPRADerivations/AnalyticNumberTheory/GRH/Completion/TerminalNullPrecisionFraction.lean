@@ -33,7 +33,7 @@ open RationalPrimeCongruence (congruent absoluteCrossDifference)
 open RationalNormalForm (absolute_scale_right)
 open RationalIntegerNormalization (normalize normalize_preserves_value)
 open Primes (prime)
-open Valuation (val pw_pos')
+open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val pw_pos')
 open ValuationMul (val_mul)
 open ValuationAdd (le_val_of_dvd dvd_of_le_val)
 

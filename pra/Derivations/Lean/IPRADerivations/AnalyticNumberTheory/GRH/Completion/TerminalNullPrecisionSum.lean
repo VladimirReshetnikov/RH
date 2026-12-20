@@ -23,7 +23,7 @@ open private residue_multiply from
   IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalDeterminantPrimeCongruence
 open TerminalJetExponential (scales subst_scales)
 open TerminalJetResidueProducts (equalResidues subst_equalResidues)
-open Valuation (val)
+open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val)
 open Primes (prime)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

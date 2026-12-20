@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GeneratedModels.Derivations
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullJetExpansion
 
 /-! The distinguishing precision is one beyond the order of the scaled target. At that one precision the valuation bound requires an expansion only for a surviving coordinate. -/
@@ -9,23 +10,17 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
 
 open_ipra
+open LeanProofs.IPRA.Foundations.GeneratedModels (of_derivation)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open TerminalModelGuard (theory maximal)
-open TerminalModelInstances (all_iff)
 open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
-open TerminalJetResidueProducts (zeroCoordinates)
+open TerminalRateAccount (item)
 open HeckeColengthPackedMinor (width)
 open Primes (prime)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs)
-open Valuation (val)
-open TerminalJetDivisibility (fillingJet)
-open TerminalFillingTraceLabelCounts (traceHeightSum)
-open SourceCoefficientReductionPivotLayout (columnsLabelRange)
+open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val)
 
 variable {Γ : List (Fm PTm 1)}
 
@@ -36,7 +31,7 @@ theorem order_of_expansion (p X w b cost W a : PTm 1)
     (live : (a ≐ zero) ∉ theory M x)
     (jet : jetExpansion (theory M x) p (val p (pw p w*X)) b cost W a) :
     le (b+monus p one*val p W) (monus p one*(w+val p X+cost)) ∈ theory M x := by
-  have cases := close (maximal M x) (by simp [Uses] : Uses (theory M x) [])
+  have cases := of_derivation (M := M) (x := x) .nil
     (lt_or_le (monus p one*(w+val p X+cost)) (b+monus p one*val p W))
   exact Or.resolve_left cases (fun low => live (expansion_zero p X w b cost W a hp hx low jet))
 
@@ -55,8 +50,7 @@ theorem one_coordinate_bound (g : Generated M x) (p X w D S m J U M₀ K A B E N
   intro H Z V
   have live : (rem (entry Y i) (pw p (succ H)) ≐ zero) ∉ theory M x := by
     intro vanish
-    have use := prepend hp (prepend hx (prepend target (prepend vanish
-      (by simp [Uses] : Uses (theory M x) []))))
+    have use := ipra_uses [hp, hx, target, vanish]
     apply (maximal M x).1 use
     have pos := Common.one_le_mul _ _ (pw_one_le
       (le_trans Common.one_le_two (item use 0).andE₁) w) (item use 1)

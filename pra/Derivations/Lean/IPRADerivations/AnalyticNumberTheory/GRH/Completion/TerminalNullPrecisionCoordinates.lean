@@ -21,7 +21,7 @@ open private quotient_of_mixed_remainder from
   IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.LocalArithmetic.HeckeColengthPaidScalarQuotient
 open private scalarBodyG from
   IPRADerivations.Analysis.Exponential.FiniteSeries.Graded.Products
-open Valuation (pw_pos')
+open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (pw_pos')
 open Primes (prime)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

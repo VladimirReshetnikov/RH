@@ -18,7 +18,7 @@ open RationalDeterminantPrimeCongruence (sameResidueModulo)
 open TerminalJetExponential (scales divisor divisor_positive divisor_value factorialCost)
 open RationalIntegerNormalization (normalize)
 open TerminalJetResidueProducts (equalResidues)
-open Valuation (pw_pos')
+open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (pw_pos')
 open Primes (prime)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

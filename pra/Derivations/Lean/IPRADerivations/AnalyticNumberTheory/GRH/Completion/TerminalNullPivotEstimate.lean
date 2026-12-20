@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GeneratedModels.Derivations
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPivotFrame
 
 /-! Replace the prescribed input coordinate of the local valuation criterion by a nonzero target entry in a row of rational codes. The evaluation uses the signed numerators of the entire row. -/
@@ -9,16 +10,15 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.FrameData
 
 open_ipra
+open LeanProofs.IPRA.Foundations.GeneratedModels (of_derivation)
 open LeanProofs.IPRA.Analysis
 open Primes (prime)
-open Valuation (val)
 open RationalPrimeValuation (nonzero)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open HeckeColengthPackedMinor (width)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
+open TerminalModelGuard (theory)
 open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
 open TerminalRateAccount (prepend item)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open RationalSupMetric (numeratorOf denominatorOf)
@@ -36,11 +36,10 @@ theorem detecting_coordinate (g : Generated M x) (u : PTm 1) :
     ∃ l : PTm 1, lt l (width (liftPacket a.p a.degree a.S H)) ∈ theory M x ∧
       (entry (a.changed u R i) l ≐ zero) ∉ theory M x := by
   intro H
-  have use := prepend hp (prepend h (prepend hi (prepend hq
-    (by simp [Uses] : Uses (theory M x) []))))
-  have key := close (maximal M x) use
+  have use := ipra_uses [hp, h, hi, hq]
+  have key := of_derivation use
     (a.sample_live u R i (item use 0) (item use 1) (item use 2) (item use 3))
-  have pos := close (maximal M x) use (a.positive (item use 0))
+  have pos := of_derivation use (a.positive (item use 0))
   exact surviving_coordinate g a.p a.degree a.S H a.m a.J a.directions a.marks a.counts
     a.forward a.inverse a.edges a.N a.r a.Q (a.sample u R i) (a.family.detection a.p a.J u R i)
     hp pos key.1 key.2
@@ -64,9 +63,9 @@ theorem estimate (g : Generated M x) (D I C d w : PTm 1)
   intro cost jet
   have order := order_of_expansion a.p (zabs (numeratorOf (entry R i))) u d cost _
     (entry V l) hp hq nz jet
-  have data := prepend perm (prepend limited (prepend order (by simp [Uses] : Uses (theory M x) [])))
+  have data := ipra_uses [perm, limited, order]
   have use := prepend hp (prepend hs data)
-  exact close (maximal M x) use (recover_price a.p a.J D I C d cost w a.cost a.fees (entry R i)
+  exact of_derivation use (recover_price a.p a.J D I C d cost w a.cost a.fees (entry R i)
     (item use 0) (item use 1) (a.price (item use 0) (item use 2) (item use 3)) (item use 4))
 
 #print axioms detecting_coordinate

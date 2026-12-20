@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GeneratedModels.Derivations
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullTupleDelta
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullTupleIsolate
 
@@ -10,26 +11,17 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
 
 open_ipra
+open LeanProofs.IPRA.Foundations.GeneratedModels (of_derivation)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open TerminalModelGuard (theory maximal)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open TerminalModelGuard (theory)
 open TerminalModelInstances (all_iff)
 open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
 open TerminalRateAccount (prepend item)
-open HeckeColengthResidueSums (weightedVector weighted_vector_at coordinateBody coordinate_body_at)
-open HeckeColengthPackedMinor (width)
 open Primes (prime)
-open Valuation (val)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs)
-open TerminalJetExponential (scales)
-open RationalSupMetric (numeratorOf denominatorOf)
-open RationalPrimeValuation (nonzero)
-open TerminalSourceFamilyTable (horizon)
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit)
+open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit)
 
 variable {Γ : List (Fm PTm 1)}
 
@@ -68,15 +60,14 @@ theorem supported_read (g : Generated M x) (i : PTm 1) (hi : lt i (pw D Q) ∈ t
     lt l F ∈ theory M x ∧ (entry (tupleSum p F S H Q W T (pw D Q)) l ≐ rem (entry W v) q) ∈ theory M x ∧
       (rem (entry W v) q ≐ zero) ∉ theory M x := by
   intro q v l
-  have nil : Uses (theory M x) [] := by simp [Uses]
   have live : neg (rem (entry W i) q ≐ zero) ∈ theory M x := nz
-  have use := prepend hi (prepend live nil)
-  have last := close (maximal M x) use (last_residue q W _ _ (item use 0) (item use 1))
+  have use := ipra_uses [hi, live]
+  have last := of_derivation use (last_residue q W _ _ (item use 0) (item use 1))
   have hl := (replayed_product g p F S H m J c U Y K A B E N r Q P (entry T v) hp fit
     (fun s hs => tuple_site_realized (data v last.1 last.2.1 s hs))).1
   have tri := supported_triangle p F S H m J c U Y K A B E N r Q hp fit P T D W hD data g last.1
   have ctx := prepend hp (prepend hl (prepend tri use))
-  exact ⟨hl,close (maximal M x) ctx (tuple_isolate p F S H Q W T _ l i
+  exact ⟨hl,of_derivation ctx (tuple_isolate p F S H Q W T _ l i
     (item ctx 0) (item ctx 1) (item ctx 3) (item ctx 4) (item ctx 2)),last.2.1⟩
 
 #print axioms supported_triangle

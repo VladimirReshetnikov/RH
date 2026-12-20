@@ -14,12 +14,12 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate
   (entry subst_entry sequence subst_sequence sequence_decode)
-open RationalDeterminantPrimeIntegral (integral subst_integral)
-open RationalDeterminantPrimeCongruence (sameResidueModulo subst_sameResidueModulo)
+open RationalDeterminantPrimeIntegral (integral)
+open RationalDeterminantPrimeCongruence (subst_sameResidueModulo)
 open private same_residue_of_integral from
   IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalDeterminantPrimeCongruence
 open TerminalJetResidueProducts (equalResidues subst_equalResidues)
-open Valuation (pw_pos')
+open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (pw_pos')
 open Primes (prime)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

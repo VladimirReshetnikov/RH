@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GeneratedModels.Derivations
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullBandModel
 
 /-! Record which two local row numbers realize a site. In a generated model only their order at this site is needed to recover the triangular entry. -/
@@ -9,26 +10,16 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
 
 open_ipra
+open LeanProofs.IPRA.Foundations.GeneratedModels (of_derivation)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open TerminalModelGuard (theory maximal)
-open TerminalModelInstances (all_iff)
-open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
+open TerminalModelGuard (theory)
 open TerminalRateAccount (prepend item)
-open HeckeColengthResidueSums (weightedVector weighted_vector_at coordinateBody coordinate_body_at)
-open HeckeColengthPackedMinor (width)
 open Primes (prime)
-open Valuation (val)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs)
-open TerminalJetExponential (scales)
-open RationalSupMetric (numeratorOf denominatorOf)
-open RationalPrimeValuation (nonzero)
 open TerminalSourceFamilyTable (horizon)
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit)
 
 variable {Γ : List (Fm PTm 1)}
 
@@ -56,11 +47,10 @@ theorem tuple_site_delta (P T s i j : PTm 1) (hs : lt s Q ∈ theory M x)
     (early : le i j ∈ theory M x) :
     (entry (entry T s) (bandAddress p J c P s) ≐ eqb i j) ∈ theory M x := by
   obtain ⟨f,valid,hm,hN,room,rect,_,hj,pivot,row⟩ := data
-  have fields := prepend hj (prepend early (prepend pivot (prepend row
-    (by simp [Uses] : Uses (theory M x) []))))
+  have fields := ipra_uses [hj, early, pivot, row]
   have size := prepend hs (prepend fit (prepend room (prepend rect fields)))
   have use := prepend hp (prepend valid (prepend hm (prepend hN size)))
-  apply close (maximal M x) use
+  apply of_derivation use
   have read := f.site_transport_pivot p F S H m J c U Y K A B E N r Q s
     (item use 0) (item use 1) (item use 2) (item use 3) (item use 4) (item use 5)
     (item use 6) (item use 7) i j (item use 8) (item use 9)

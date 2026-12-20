@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GeneratedModels.Derivations
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullJetBound
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullJetPrice
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullLiftNetwork
@@ -11,19 +12,17 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
 
 open_ipra
+open LeanProofs.IPRA.Foundations.GeneratedModels (of_derivation)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open TerminalModelGuard (theory maximal)
-open TerminalModelInstances (all_iff)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open TerminalModelGuard (theory)
 open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
 open TerminalRateAccount (prepend item)
-open TerminalJetResidueProducts (zeroCoordinates)
 open HeckeColengthPackedMinor (width)
 open Primes (prime)
-open Valuation (val)
+open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open TerminalJetExponential (scales)
 open RationalSupMetric (numeratorOf denominatorOf)
@@ -57,9 +56,9 @@ theorem network_estimate (g : Generated M x) (p J D I C d w q F S m U M₀ K A B
   refine ⟨l,hl,nz,?_⟩
   intro cost jet
   have order := bound d cost (denominatorOf q) jet
-  have data := prepend perm (prepend limited (prepend order (by simp [Uses] : Uses (theory M x) [])))
+  have data := ipra_uses [perm, limited, order]
   have use := prepend hp (prepend hs (prepend hF data))
-  apply close (maximal M x) use
+  apply of_derivation use
   have fees := network_bound p F S m J U M₀ K A B E N r Q
     (item use 0) (item use 2) (item use 3) (item use 4)
   exact recover_price p J D I C d cost w t _ q (item use 0) (item use 1) fees (item use 5)
