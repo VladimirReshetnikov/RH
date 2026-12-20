@@ -1,3 +1,6 @@
+import IPRADerivations.Analysis.Complex.CoordinateLines
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
+import Mathlib.Topology.Algebra.Polynomial
 import IPRADerivations.Analysis.Complex.OneSidedRemainder
 import IPRADerivations.Analysis.Complex.Contours.OneSidedPoleAverage
 
@@ -11,6 +14,8 @@ Both estimates apply to the vertical and horizontal sides.
 
 set_option autoImplicit false
 
+open LeanProofs.IPRA.Analysis.Complex.CoordinateLines (continuous_horizontal_line)
+
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OneSidedLocalMajorant
 
 open Metric Set
@@ -20,6 +25,37 @@ open OneSidedSplitPolynomial OneSidedRemainder OneSidedPoleAverage
 /-- The source's integrand before multiplication by the smoothing kernel. -/
 noncomputable def phi {ι : Type*} (s : Finset ι) (α : ι → ℂ) (leading δ z : ℂ) : ℂ :=
   -logDeriv (fun w => (splitPolynomial s α leading).eval w) z + δ/(z-1)
+
+/-- The logarithmic derivative is continuous on any continuous path
+avoiding the zeros. The extra pole at one matters only for nonzero charge. -/
+theorem continuous_phi_comp {X ι : Type*} [TopologicalSpace X] {s : Finset ι} {α : ι → ℂ}
+    {lead δ : ℂ} {w : X → ℂ} (hw : Continuous w)
+    (hP : ∀ t, (splitPolynomial s α lead).eval (w t) ≠ 0)
+    (hδ : δ = 0 ∨ ∀ t, w t ≠ 1) :
+    Continuous (fun t => phi s α lead δ (w t)) := by
+  let P := splitPolynomial s α lead
+  have hc : Continuous (fun t => δ/(w t-1)) := by
+    rcases hδ with rfl | hn
+    · simp only [zero_div]
+      exact continuous_const
+    · exact continuous_const.div (hw.sub continuous_const) fun t => sub_ne_zero.mpr (hn t)
+  simp only [phi, logDeriv_apply, Polynomial.deriv]
+  exact ((P.derivative.continuous.comp hw).div (P.continuous.comp hw) hP).neg.add hc
+
+theorem continuous_phi_of_avoids {X ι : Type*} [TopologicalSpace X] {s : Finset ι} {α : ι → ℂ}
+    {lead δ : ℂ} {w : X → ℂ} (hw : Continuous w) (hL : lead ≠ 0)
+    (hno : ∀ t, ∀ i ∈ s, w t ≠ α i) (h1 : ∀ t, w t ≠ 1) :
+    Continuous (fun t => phi s α lead δ (w t)) := by
+  refine continuous_phi_comp hw (fun t => ?_) (.inr h1)
+  rw [eval_splitPolynomial]
+  exact mul_ne_zero hL (Finset.prod_ne_zero_iff.mpr fun i hi => sub_ne_zero.mpr (hno t i hi))
+
+theorem continuous_phi_horizontal {ι : Type*} (s : Finset ι) (α : ι → ℂ)
+    (leading δ : ℂ) (hL : leading ≠ 0) (t : ℝ) (ht : t ≠ 0)
+    (hsep : ∀ i ∈ s, t ≠ (α i).im) :
+    Continuous (fun x : ℝ => phi s α leading δ ⟨x,t⟩) :=
+  continuous_phi_of_avoids (continuous_horizontal_line t) hL
+    (fun _ i hi he => hsep i hi (congrArg Complex.im he)) (fun _ he => ht (congrArg Complex.im he))
 
 /-- The unit bin at the source center stays within the radius paid by the local derivative estimate. -/
 theorem unit_bin_distance {c z : ℂ} (hc : c.re = 2)

@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Complex.CoordinateLines
 import IPRADerivations.Analysis.Complex.Contours.OneSidedHorizontalMesh
 import IPRADerivations.Analysis.Complex.Contours.OneSidedRadiusChoice
 
@@ -7,6 +8,8 @@ Use bounds on two disks to select a common height. The two horizontal
 lines avoid all the indexed roots and satisfy a joint integral bound. -/
 
 set_option autoImplicit false
+
+open LeanProofs.IPRA.Analysis.Complex.CoordinateLines (continuous_horizontal_line)
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OneSidedHorizontalContour
 
@@ -30,27 +33,13 @@ theorem integral_phi_le_horizontalCost {ι : Type*} [DecidableEq ι]
       horizontalCost picked α (Real.log (1600*(q : ℝ)*(j+8)^2)) η t := by
   let w := fun x : ℝ => (⟨x,t⟩ : ℂ)
   let d := Real.log (1600*(q : ℝ)*(j+8)^2)
-  have hw : Continuous w :=
-    Complex.equivRealProdCLM.symm.continuous.comp (continuous_id.prodMk continuous_const)
-  have hno (x : ℝ) (i : ι) (hi : i ∈ s) : w x-α i ≠ 0 := by
-    have hb := Complex.abs_im_le_norm (w x-α i)
-    change |t-(α i).im| ≤ ‖w x-α i‖ at hb
-    exact norm_pos_iff.1 (hη.trans_le ((hsep i hi).trans hb))
-  have hone (x : ℝ) : w x-1 ≠ 0 := by
-    have hb := Complex.abs_im_le_norm (w x-1)
-    rw [Complex.sub_im,Complex.one_im,sub_zero] at hb
-    exact norm_pos_iff.1 ((zero_lt_one.trans_le htop).trans_le hb)
   have hleading := leading_ne_zero_of_eval_ne_zero
     (norm_pos_iff.1 ((by norm_num : (0 : ℝ) < 1/8).trans_le hcenter))
-  have hΦ (x : ℝ) : phi s α leading δ (w x) =
-      -(∑ i ∈ s, (w x-α i)⁻¹)+δ/(w x-1) := by
-    rw [phi,split_logDeriv _ _ _ _ hleading (fun i hi => sub_ne_zero.1 (hno x i hi))]
-  have hΦc : Continuous (fun x => ‖phi s α leading δ (w x)‖) := by
-    simp_rw [hΦ]
-    refine ((continuous_finsetSum s fun i hi => (hw.sub continuous_const).inv₀
-      (fun x => hno x i hi)).neg.add (continuous_const.div (hw.sub continuous_const) hone)).norm
+  have hΦc := (continuous_phi_horizontal s α leading δ hleading t
+    (abs_pos.mp (zero_lt_one.trans_le htop))
+    (fun i hi => sub_ne_zero.mp (abs_pos.mp (hη.trans_le (hsep i hi))))).norm
   have hmc : Continuous (fun x => leftMajorant picked α d η (w x)) :=
-    (continuous_majorant picked α d hη).comp hw
+    (continuous_majorant picked α d hη).comp (continuous_horizontal_line t)
   refine intervalIntegral.integral_mono_on (by norm_num) (hΦc.intervalIntegrable _ _)
     (hmc.intervalIntegrable _ _) ?_
   intro x hx

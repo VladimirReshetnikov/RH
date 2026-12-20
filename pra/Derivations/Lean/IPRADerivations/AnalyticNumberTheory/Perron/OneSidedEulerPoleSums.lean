@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Complex.CoordinateLines
 import IPRADerivations.Analysis.Complex.Contours.OneSidedKernelVariation
 import IPRADerivations.Analysis.Complex.Contours.OneSidedPoleSums
 import IPRADerivations.AnalyticNumberTheory.Perron.OneSidedPerronInversion
@@ -6,14 +7,16 @@ import IPRADerivations.AnalyticNumberTheory.Perron.OneSidedPerronInversion
 
 set_option autoImplicit false
 
+open LeanProofs.IPRA.Analysis.Complex.CoordinateLines (vertical_sub_norm)
+
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedRightContourPoleQuadrature
 
 open LeanProofs.IPRA.Analysis.NormedRingEstimates (norm_mul_sub_mul_le_of_change)
-open OneSidedPerronInversion (eulerPoint eulerPoint_re)
+open OneSidedPerronInversion (eulerPoint eulerPoint_re eulerPoint_eq)
 open OneSidedHorizontalError (smoothingKernel norm_smoothingKernel_le_right)
 
 theorem norm_euler_difference (t u : ℝ) : ‖eulerPoint t-eulerPoint u‖ = |t-u| := by
-  simp [Complex.norm_eq_sqrt_sq_add_sq, Real.sqrt_sq_eq_abs]
+  rw [eulerPoint_eq, eulerPoint_eq, vertical_sub_norm]
 
 /-- Each index contributes one pole, allowing repeated root values. -/
 noncomputable def poleSum {ι : Type*} (roots : Finset ι) (α : ι → ℂ) (t : ℝ) : ℂ :=

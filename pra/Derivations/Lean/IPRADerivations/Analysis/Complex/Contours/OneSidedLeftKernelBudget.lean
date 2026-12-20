@@ -1,6 +1,5 @@
+import IPRADerivations.Analysis.Complex.CoordinateLines
 import IPRADerivations.Analysis.Complex.Contours.OneSidedKernelBins
-import Mathlib.Analysis.Calculus.Deriv.Polynomial
-import Mathlib.Topology.Algebra.Polynomial
 
 /-!
 # The left contour integral over the report's signed bins
@@ -12,10 +11,12 @@ line, with endpoints shared by adjacent integrals.
 
 set_option autoImplicit false
 
+open LeanProofs.IPRA.Analysis.Complex.CoordinateLines (continuous_vertical_line)
+
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OneSidedLeftKernelBudget
 
 open Complex MeasureTheory Set
-open QuarticTaylorContour (bins bottom weight)
+open QuarticTaylorContour (bins bottom sum_signed_bins weight)
 open OneSidedKernelBins (norm_smoothingKernel_left_bin)
 open OneSidedHorizontalError (smoothingKernel smoothingKernel_right)
 open OneSidedLocalMajorant (phi)
@@ -25,41 +26,22 @@ open scoped Interval BigOperators
 theorem integral_signed_bins (J : ℕ) (f : ℝ → ℝ) (hf : Continuous f) :
     (∫ t in -((J : ℝ)+1)..((J : ℝ)+1), f t) =
       ∑ b ∈ bins J, ∫ t in bottom b..(bottom b+1), f t := by
-  let N := J+1
-  have hpos := intervalIntegral.sum_integral_adjacent_intervals
-    (μ := volume) (a := fun j : ℕ => (j : ℝ)) (n := N)
-    (fun j _ => hf.intervalIntegrable (j : ℝ) ((j+1 : ℕ) : ℝ))
-  have hneg := intervalIntegral.sum_integral_adjacent_intervals
-    (μ := volume) (a := fun j : ℕ => -(j : ℝ)) (n := N)
-    (fun j _ => hf.intervalIntegrable (-(j : ℝ)) (-((j+1 : ℕ) : ℝ)))
-  have hneg' : (∑ j ∈ Finset.range N, ∫ t in -((j : ℝ)+1)..-(j : ℝ), f t) =
-      ∫ t in -(N : ℝ)..0, f t := by
-    have h : (∑ j ∈ Finset.range N, ∫ t in -(j : ℝ)..-((j : ℝ)+1), f t) =
-        ∫ t in (0 : ℝ)..-(N : ℝ), f t := by
-      simpa only [Nat.cast_add,Nat.cast_one,Nat.cast_zero,neg_zero] using hneg
-    calc
-      _ = ∑ j ∈ Finset.range N, -(∫ t in -(j : ℝ)..-((j : ℝ)+1), f t) := by
-        exact Finset.sum_congr rfl (fun j _ => (intervalIntegral.integral_symm (f := f) (μ := volume) (-(j : ℝ)) (-((j : ℝ)+1))))
-      _ = _ := by rw [Finset.sum_neg_distrib,h,intervalIntegral.integral_symm,neg_neg]
-  have hjoin := intervalIntegral.integral_add_adjacent_intervals (μ := volume)
-    (hf.intervalIntegrable (-(N : ℝ)) 0) (hf.intervalIntegrable 0 (N : ℝ))
-  have hpos' : (∑ j ∈ Finset.range N, ∫ t in (j : ℝ)..((j : ℝ)+1), f t) =
-      ∫ t in (0 : ℝ)..(N : ℝ), f t := by
-    simpa only [Nat.cast_add,Nat.cast_zero,Nat.cast_one] using hpos
-  have hsum : (∑ b ∈ bins J, ∫ t in bottom b..(bottom b+1), f t) =
-      (∑ j ∈ Finset.range N, ∫ t in -((j : ℝ)+1)..-(j : ℝ), f t)+
-        (∑ j ∈ Finset.range N, ∫ t in (j : ℝ)..((j : ℝ)+1), f t) := by
-    rw [← Finset.sum_add_distrib]
-    refine (Finset.sum_product (Finset.range N) (Finset.univ : Finset Bool)
-      (fun b => ∫ t in bottom b..(bottom b+1), f t)).trans ?_
-    simp only [Fintype.sum_bool]
-    apply Finset.sum_congr rfl
-    intro j _
-    simp only [bottom,Bool.false_eq_true,ite_false,ite_true]
-    rw [show -(j : ℝ)-1 = -((j : ℝ)+1) by ring,
-      show -((j : ℝ)+1)+1 = -(j : ℝ) by ring, _root_.add_comm]
-  rw [hsum,hneg',hpos',hjoin]
-  simp only [N,Nat.cast_add,Nat.cast_one]
+  have units (g : ℝ → ℝ) (hg : Continuous g) :
+      (∑ j ∈ Finset.range (J+1), ∫ t in (j : ℝ)..((j : ℝ)+1), g t) =
+        ∫ t in (0 : ℝ)..((J : ℝ)+1), g t := by
+    simpa only [Nat.cast_add, Nat.cast_one, Nat.cast_zero] using
+      intervalIntegral.sum_integral_adjacent_intervals
+        (μ := volume) (a := fun j : ℕ => (j : ℝ)) (n := J+1)
+        (fun j _ => hg.intervalIntegrable (j : ℝ) ((j+1 : ℕ) : ℝ))
+  have below := units (fun t => f (-t)) (hf.comp continuous_neg)
+  simp only [intervalIntegral.integral_comp_neg, neg_zero] at below
+  rw [sum_signed_bins, Finset.sum_add_distrib]
+  simp only [bottom, Bool.false_eq_true, ite_false, ite_true, sub_add_cancel]
+  simp_rw [show ∀ j : ℕ, -(j : ℝ)-1 = -((j : ℝ)+1) from fun j => by ring]
+  rw [units f hf, below]
+  exact (intervalIntegral.integral_add_adjacent_intervals (μ := volume)
+    (hf.intervalIntegrable (-((J : ℝ)+1)) 0)
+    (hf.intervalIntegrable 0 ((J : ℝ)+1))).symm.trans (_root_.add_comm _ _)
 
 /-- The weighted unit-bin budget controls any shortened vertical line at
 the same selected abscissa. -/
@@ -73,8 +55,7 @@ theorem weighted_left_integral_le (f : ℝ → ℂ) (hf : Continuous f)
   let K := smoothingKernel y (y+h) h
   let w := fun t : ℝ => (⟨c,t⟩ : ℂ)
   let F := fun t : ℝ => ‖f t*K (w t)‖
-  have hw : Continuous w :=
-    Complex.equivRealProdCLM.symm.continuous.comp (continuous_const.prodMk continuous_id)
+  have hw : Continuous w := continuous_vertical_line c
   have hKc : Continuous (K ∘ w) := by
     rw [← continuousOn_univ]
     refine (smoothingKernel_right y (y+h) h (by linarith) (by linarith) hh).continuousOn.comp
@@ -107,11 +88,6 @@ logarithmic derivative along the line. -/
 theorem continuous_phi_left {ι : Type*} (s : Finset ι) (α : ι → ℂ) (lead : ℂ) (c : ℝ)
     (hP : ∀ t : ℝ, (splitPolynomial s α lead).eval ⟨c,t⟩ ≠ 0) :
     Continuous fun t : ℝ => phi s α lead 0 ⟨c,t⟩ := by
-  let w := fun t : ℝ => (⟨c,t⟩ : ℂ)
-  let P := splitPolynomial s α lead
-  have hw : Continuous w :=
-    Complex.equivRealProdCLM.symm.continuous.comp (continuous_const.prodMk continuous_id)
-  simp only [phi, zero_div, AddZeroClass.add_zero, logDeriv_apply, Polynomial.deriv]
-  exact ((P.derivative.continuous.comp hw).div (P.continuous.comp hw) hP).neg
+  exact OneSidedLocalMajorant.continuous_phi_comp (continuous_vertical_line c) hP (Or.inl rfl)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.OneSidedLeftKernelBudget

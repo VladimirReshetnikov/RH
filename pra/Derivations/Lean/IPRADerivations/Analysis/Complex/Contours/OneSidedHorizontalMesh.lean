@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Complex.CoordinateLines
 import IPRADerivations.Analysis.Complex.Contours.OneSidedHorizontalMean
 import IPRADerivations.Analysis.Complex.Contours.OneSidedLeftMesh
 
@@ -10,18 +11,16 @@ The mesh's exclusion step treats each root twice, once for each sign.
 
 set_option autoImplicit false
 
+open LeanProofs.IPRA.Analysis.Complex.CoordinateLines (continuous_horizontal_line vertical_sub_norm)
+
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OneSidedHorizontalMesh
 
 open MeasureTheory Set OneSidedPoleAverage OneSidedHorizontalMean OneSidedLeftMesh
 open scoped Interval BigOperators NNReal
 
-private theorem continuous_horizontal_line (t : ℝ) :
-    Continuous (fun x : ℝ => (⟨x,t⟩ : ℂ)) :=
-  Complex.equivRealProdCLM.symm.continuous.comp (continuous_id.prodMk continuous_const)
-
 theorem truncatedPole_vertical_change (a : ℂ) {η : ℝ} (hη : 0 < η) (x t u : ℝ) :
     |truncatedPole a η ⟨x,t⟩ - truncatedPole a η ⟨x,u⟩| ≤ |t-u|/η^2 := by
-  simpa [Complex.norm_eq_sqrt_sq_add_sq, Real.sqrt_sq_eq_abs] using
+  simpa only [vertical_sub_norm] using
     truncatedPole_dist_le a hη ⟨x,t⟩ ⟨x,u⟩
 
 theorem horizontalCost_change {ι : Type*} (roots : Finset ι) (α : ι → ℂ) (d : ℝ) {η : ℝ}

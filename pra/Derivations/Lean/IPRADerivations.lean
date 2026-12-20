@@ -14399,6 +14399,7 @@ import IPRADerivations.Analysis.LinearAlgebra.StandardModel.RuntimeDeterminantPe
 import IPRADerivations.Analysis.LinearAlgebra.StandardModel.RuntimeDeterminantSignReading
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingDeterminantReading
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.QuarticSplitDerivatives
+import IPRADerivations.Analysis.Complex.CoordinateLines
 import IPRADerivations.Analysis.Complex.DerivativeEstimates
 import IPRADerivations.Analysis.Complex.FiniteCauchyApproximation
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.Taylor.QuarticTaylorApproximation

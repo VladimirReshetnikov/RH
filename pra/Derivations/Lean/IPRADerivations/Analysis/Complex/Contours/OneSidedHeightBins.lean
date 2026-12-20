@@ -1,4 +1,5 @@
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Data.Fintype.BigOperators
 
 /-! # Signed unit bins and smoothing weights for vertical contours -/
 
@@ -12,6 +13,14 @@ noncomputable def weight (H j : ℕ) : ℝ :=
 
 /-- The unit bins indexed by absolute height and choice of side of the real axis. -/
 def bins (J : ℕ) : Finset (ℕ × Bool) := (Finset.range (J+1)).product Finset.univ
+
+open scoped BigOperators
+
+/-- Split each signed sum into its upper and lower unit bins. -/
+theorem sum_signed_bins {A : Type*} [AddCommMonoid A] (J : ℕ) (f : ℕ × Bool → A) :
+    (∑ b ∈ bins J, f b) = ∑ j ∈ Finset.range (J+1), (f (j,true)+f (j,false)) := by
+  exact (Finset.sum_product (Finset.range (J+1)) Finset.univ f).trans
+    (Finset.sum_congr rfl fun j _ => Fintype.sum_bool (fun top => f (j,top)))
 
 noncomputable def bottom (b : ℕ × Bool) : ℝ :=
   if b.2 then b.1 else -(b.1 : ℝ)-1

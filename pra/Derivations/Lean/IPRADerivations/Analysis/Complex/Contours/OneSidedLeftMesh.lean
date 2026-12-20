@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Complex.CoordinateLines
 import IPRADerivations.Analysis.Complex.Contours.OneSidedPoleAverage
 import Mathlib.MeasureTheory.Integral.Average
 
@@ -167,16 +168,27 @@ theorem low_cost_abscissa {ι : Type*} (s : Finset ι) (α : ι → ℂ) (f : �
 noncomputable def binCost {ι : Type*} (roots : Finset ι) (α : ι → ℂ) (u d η c : ℝ) : ℝ :=
   ∫ t in u..(u+1), leftMajorant roots α d η ⟨c,t⟩
 
-theorem continuous_vertical_line (x : ℝ) : Continuous (fun t : ℝ => (⟨x,t⟩ : ℂ)) :=
-  Complex.equivRealProdCLM.symm.continuous.comp (continuous_const.prodMk continuous_id)
+export LeanProofs.IPRA.Analysis.Complex.CoordinateLines (continuous_vertical_line)
+
+private theorem bin_integrable {ι : Type*} (P : Finset ι) (α : ι → ℂ) (u d : ℝ) {η : ℝ}
+    (hη : 0 < η) (x : ℝ) : IntervalIntegrable (fun t : ℝ => leftMajorant P α d η ⟨x,t⟩)
+      (volume : Measure ℝ) u (u+1) :=
+  ((continuous_leftMajorant P α d hη).comp (continuous_vertical_line x)).intervalIntegrable _ _
+
+/-- Raising the constant charge can only increase a vertical bin's cost. -/
+theorem binCost_mono_charge {ι : Type*} (P : Finset ι) (α : ι → ℂ) (u d E η x : ℝ)
+    (hη : 0 < η) (h : d ≤ E) : binCost P α u d η x ≤ binCost P α u E η x := by
+  refine intervalIntegral.integral_mono_on (by linarith) (bin_integrable P α u d hη x)
+    (bin_integrable P α u E hη x) ?_
+  intro t _
+  unfold leftMajorant
+  gcongr
 
 private theorem binCost_change {ι : Type*} (roots : Finset ι) (α : ι → ℂ) (u d : ℝ) {η : ℝ}
     (hη : 0 < η) (c e : ℝ) :
     |binCost roots α u d η c-binCost roots α u d η e| ≤ ((roots.card : ℝ)/η^2)*|c-e| := by
-  have hc (x : ℝ) : IntervalIntegrable (fun t : ℝ => leftMajorant roots α d η ⟨x,t⟩)
-      (volume : Measure ℝ) u (u+1) :=
-    ((continuous_leftMajorant roots α d hη).comp (continuous_vertical_line x)).intervalIntegrable _ _
-  rw [binCost,binCost,← intervalIntegral.integral_sub (hc c) (hc e), ← Real.norm_eq_abs]
+  rw [binCost, binCost, ← intervalIntegral.integral_sub (bin_integrable roots α u d hη c)
+    (bin_integrable roots α u d hη e), ← Real.norm_eq_abs]
   have hbound (t : ℝ) :
       ‖leftMajorant roots α d η ⟨c,t⟩ - leftMajorant roots α d η ⟨e,t⟩‖ ≤
         (roots.card : ℝ)/η^2*|c-e| := by

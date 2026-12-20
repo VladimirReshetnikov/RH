@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Complex.CoordinateLines
 import Mathlib.MeasureTheory.Integral.Layercake
 import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
@@ -14,6 +15,8 @@ selection, so the cap does not depend on the chosen safety radius.
 -/
 
 set_option autoImplicit false
+
+open LeanProofs.IPRA.Analysis.Complex.CoordinateLines (horizontal_sub_norm vertical_sub_norm)
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OneSidedPoleAverage
 
@@ -166,13 +169,13 @@ theorem leftMajorant_dist_le {ι : Type*} (s : Finset ι) (α : ι → ℂ) (d :
 theorem leftMajorant_horizontal_change {ι : Type*} (s : Finset ι) (α : ι → ℂ) (d : ℝ)
     {η : ℝ} (hη : 0 < η) (t x y : ℝ) :
     |leftMajorant s α d η ⟨x,t⟩-leftMajorant s α d η ⟨y,t⟩| ≤ ((s.card : ℝ)/η^2)*|x-y| := by
-  simpa [Complex.norm_eq_sqrt_sq_add_sq, Real.sqrt_sq_eq_abs] using
+  simpa only [horizontal_sub_norm] using
     leftMajorant_dist_le s α d hη ⟨x,t⟩ ⟨y,t⟩
 
 theorem leftMajorant_vertical_change {ι : Type*} (s : Finset ι) (α : ι → ℂ) (d : ℝ)
     {η : ℝ} (hη : 0 < η) (x t u : ℝ) :
     |leftMajorant s α d η ⟨x,t⟩-leftMajorant s α d η ⟨x,u⟩| ≤ ((s.card : ℝ)/η^2)*|t-u| := by
-  simpa [Complex.norm_eq_sqrt_sq_add_sq, Real.sqrt_sq_eq_abs] using
+  simpa only [vertical_sub_norm] using
     leftMajorant_dist_le s α d hη ⟨x,t⟩ ⟨x,u⟩
 
 /-- The exact left abscissa mean of the regularized local majorant is at most (1400d).

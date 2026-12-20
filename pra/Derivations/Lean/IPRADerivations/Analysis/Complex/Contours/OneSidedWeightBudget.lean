@@ -18,7 +18,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OneSidedWeightBudget
 
 open MeasureTheory Set
-open QuarticTaylorContour (weight bins weight_nonneg)
+open QuarticTaylorContour (weight bins sum_signed_bins weight_nonneg)
 open scoped BigOperators
 
 /-- The logarithmic disk charge for the (j)th bin. -/
@@ -221,16 +221,7 @@ theorem weighted_bins_le (H J q : ℕ) (L : ℝ) (hq : 0 < q) (hH : 10 ≤ H)
 theorem weighted_signed_bins_le (H J q : ℕ) (L : ℝ) (hq : 0 < q) (hH : 10 ≤ H)
     (hL : 8 ≤ L) (hd : charge q H ≤ 3*L) (hlog : Real.log H ≤ L/2) :
     (∑ v ∈ bins J, weight H v.1*charge q v.1) ≤ (41/2)*L^2 := by
-  have he : (∑ v ∈ bins J, weight H v.1*charge q v.1) =
-      2*(∑ j ∈ Finset.range (J+1), weight H j*charge q j) := by
-    calc
-      _ = ∑ j ∈ Finset.range (J+1), ∑ _b ∈ (Finset.univ : Finset Bool), weight H j*charge q j :=
-        Finset.sum_product' _ _ (fun j _ => weight H j*charge q j)
-      _ = _ := by
-        rw [Finset.mul_sum]
-        refine Finset.sum_congr rfl fun j _ => ?_
-        simp only [Finset.sum_const,Finset.card_univ,Fintype.card_bool,nsmul_eq_mul,Nat.cast_ofNat]
-  rw [he]
+  simp only [sum_signed_bins, Finset.sum_add_distrib]
   linarith only [weighted_bins_le H J q L hq hH hL hd hlog]
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.OneSidedWeightBudget

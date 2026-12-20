@@ -1,5 +1,5 @@
+import IPRADerivations.Analysis.Complex.CoordinateLines
 import IPRADerivations.Analysis.Inequalities.NormedRingEstimates
-import Mathlib.Analysis.Complex.Basic
 
 /-! # Finite sums of reciprocal differences
 
@@ -68,8 +68,7 @@ theorem horizontal_clearance (x : ℝ) (offset : ℕ) {p : ℂ} {T η : ℝ} (h 
   simpa only [Complex.sub_im, Complex.add_im, Complex.natCast_im, _root_.add_zero] using
     Complex.abs_im_le_norm ((⟨x,T⟩ : ℂ)-(p+(offset : ℂ)))
 
-theorem horizontal_sub_norm (T x u : ℝ) : ‖(⟨x,T⟩ : ℂ)-⟨u,T⟩‖ = |x-u| := by
-  simp [Complex.norm_eq_sqrt_sq_add_sq, Real.sqrt_sq_eq_abs]
+export LeanProofs.IPRA.Analysis.Complex.CoordinateLines (horizontal_sub_norm)
 
 end OneSidedPoleSums
 

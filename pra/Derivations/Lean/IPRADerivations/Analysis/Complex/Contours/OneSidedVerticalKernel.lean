@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Complex.CoordinateLines
 import IPRADerivations.Analysis.Complex.Contours.OneSidedHorizontalError
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Complex.Liouville
@@ -9,6 +10,8 @@ Cauchy's estimate then controls its variation along each interior line.
 -/
 
 set_option autoImplicit false
+
+open LeanProofs.IPRA.Analysis.Complex.CoordinateLines (vertical_sub_norm)
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedLeftContourKernel
 
@@ -44,8 +47,8 @@ theorem kernel_cap (y h : ℕ) (hy : 0 < y) (hh : 0 < h) (z : ℂ) (hl : (1 : �
       exact le_add_of_nonneg_right (by positivity)
 
 /-- Distance between queries on a fixed vertical line. -/
-theorem line_sub_norm (c t u : ℝ) : ‖(⟨c,t⟩ : ℂ)-⟨c,u⟩‖ = |t-u| := by
-  simp [Complex.norm_eq_sqrt_sq_add_sq, Real.sqrt_sq_eq_abs]
+theorem line_sub_norm (c t u : ℝ) : ‖(⟨c,t⟩ : ℂ)-⟨c,u⟩‖ = |t-u| :=
+  vertical_sub_norm c t u
 
 /-- Uniform change in the exact kernel when only the ordinate varies. -/
 theorem kernel_change (y h : ℕ) (hy : 0 < y) (hh : 0 < h) (c t u : ℝ)

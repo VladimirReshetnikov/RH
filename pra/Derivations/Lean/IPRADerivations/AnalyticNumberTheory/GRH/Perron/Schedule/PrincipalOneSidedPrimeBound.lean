@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Complex.CoordinateLines
 import IPRADerivations.AnalyticNumberTheory.GRH.Perron.Averages.PrincipalSelectedAverage
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.RightLine.PrincipalRightGridFormula
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Taylor.PrincipalTaylorDiskError
@@ -12,6 +13,8 @@ linear main term subtracted.
 -/
 
 set_option autoImplicit false
+
+open LeanProofs.IPRA.Analysis.Complex.CoordinateLines (continuous_vertical_line)
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalOneSidedPrimeBound
 
@@ -39,7 +42,7 @@ open OneSidedHorizontalError (smoothingKernel)
 open OneSidedLocalMajorant (phi)
 open OneSidedSplitPolynomial (splitPolynomial)
 open OneSidedRectangleResidues (crossed)
-open OneSidedLeftKernelBudget (continuous_phi_left)
+open OneSidedLocalMajorant (continuous_phi_comp)
 open OneSidedRightEdgeError (rightErrorStage)
 open OneSidedReportScale (reportL reportH reportJ report_scale_guards)
 open scoped Interval BigOperators
@@ -102,23 +105,6 @@ private theorem reported_bin_count (q J k : PTm n) (e : Fin n → ℕ)
   obtain ⟨hu,hl⟩ := report_disk_inputs q J k e hq hk j hj c rfl hheight
   exact bin_count_of_disk_inputs _ _ _ (termValue q e) j a picked hsub hbin hu hl
 
-private theorem continuous_principal_phi_left {ι : Type*} (s : Finset ι) (α : ι → ℂ)
-    (lead : ℂ) (c : ℝ) (hc : c < 1)
-    (hP : ∀ t : ℝ, (OneSidedSplitPolynomial.splitPolynomial s α lead).eval ⟨c,t⟩ ≠ 0) :
-    Continuous fun t : ℝ => phi s α lead 1 ⟨c,t⟩ := by
-  let w := fun t : ℝ => (⟨c,t⟩ : ℂ)
-  have hw : Continuous w :=
-    Complex.equivRealProdCLM.symm.continuous.comp (continuous_const.prodMk continuous_id)
-  have hrec : Continuous (fun t : ℝ => (1 : ℂ)/(w t-1)) := by
-    refine continuous_const.div (hw.sub continuous_const) (fun t => sub_ne_zero.mpr ?_)
-    intro he
-    exact (ne_of_lt hc) (congrArg Complex.re he)
-  have hphi (t : ℝ) : phi s α lead 1 (w t) = phi s α lead 0 (w t)+1/(w t-1) := by
-    simp only [phi,zero_div,AddZeroClass.add_zero]
-  change Continuous (fun t : ℝ => phi s α lead 1 (w t))
-  simp_rw [hphi]
-  exact (continuous_phi_left s α lead c hP).add hrec
-
 /-- The original 6500 square-root bound for the literal principal witness
 at either cutoff, conditional on the finite certified grid. -/
 theorem report_primePower_bound
@@ -153,7 +139,8 @@ theorem report_primePower_bound
   have hk : 3 ≤ termValue k e := precision_ge_three q J D s e
   have hAvg := smoothed_average_budget_of_selected ids α lead 1 modulus n₀ y (termValue L e)
     (termValue J e) (termValue Y e) hn hy hq hq₀ hL hY (reported_bin_count q J k e hq hk)
-    (fun c hc' hleft => continuous_principal_phi_left ids α lead c (by linarith [hc'.2]) hleft)
+    (fun c hc' hleft => continuous_phi_comp (continuous_vertical_line c) hleft
+      (.inr fun _ he => (show c < 1 by linarith [hc'.2]).ne (congrArg Complex.re he)))
     hselected
   rw [hY] at hAvg
   exact principal_unsmoothing_6500 (1 : DirichletCharacter ℂ (termValue q e)) y H (termValue L e)

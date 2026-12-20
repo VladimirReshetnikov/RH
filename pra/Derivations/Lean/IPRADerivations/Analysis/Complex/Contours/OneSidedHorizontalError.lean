@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Complex.CoordinateLines
 import IPRADerivations.Analysis.Complex.Contours.OneSidedLocalMajorant
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
@@ -7,6 +8,8 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 -/
 
 set_option autoImplicit false
+
+open LeanProofs.IPRA.Analysis.Complex.CoordinateLines (continuous_horizontal_line continuous_vertical_line)
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OneSidedHorizontalError
 
@@ -164,7 +167,7 @@ theorem norm_weighted_horizontal_le {y Y h J t c : ℝ}
   have ht0 : t ≠ 0 := abs_pos.1 (hJ.trans_le ht)
   have hK : Continuous (fun x : ℝ => smoothingKernel y Y h ⟨x,t⟩) :=
     continuous_smoothingKernel_comp (by linarith) (by linarith) hh
-      (Complex.equivRealProdCLM.symm.continuous.comp (continuous_id.prodMk continuous_const))
+      (continuous_horizontal_line t)
       (fun _ h => ht0 (congrArg Complex.im h))
       (fun _ h => ht0 (by simpa using congrArg Complex.im h))
   refine (intervalIntegral.norm_integral_le_integral_norm hchi).trans ?_
@@ -192,7 +195,7 @@ theorem euler_tail_le {y Y h T : ℝ} (hy : 1 ≤ y) (hyY : y ≤ Y)
   have hY0 : 0 < Y := by linarith
   have hK : Continuous (fun t => smoothingKernel y Y h (w t)) :=
     continuous_smoothingKernel_comp (by linarith) hY0 hh
-      (Complex.equivRealProdCLM.symm.continuous.comp (continuous_const.prodMk (continuous_const.mul continuous_id)))
+      ((continuous_vertical_line 2).comp (continuous_const.mul continuous_id))
       (fun _ hz => by have := congrArg Complex.re hz; norm_num [w] at this)
       (fun _ hz => by have := congrArg Complex.re hz; norm_num [w, Complex.add_re] at this)
   have hm : IntegrableOn (fun t => C*t ^ (-2 : ℝ)) (Ioi T) :=
@@ -214,21 +217,6 @@ theorem euler_tail_le {y Y h T : ℝ} (hy : 1 ≤ y) (hyY : y ≤ Y)
   rw [integral_const_mul, integral_Ioi_rpow_of_lt (by norm_num) hT]
   simp only [show (-2 : ℝ)+1 = -1 by norm_num, Real.rpow_neg_one, div_neg, div_one, neg_neg]
   dsimp [C]; ring
-
-private theorem continuous_phi_horizontal {ι : Type*} (s : Finset ι) (α : ι → ℂ)
-    (leading δ : ℂ) (hL : leading ≠ 0) (t : ℝ) (ht : t ≠ 0)
-    (hsep : ∀ i ∈ s, t ≠ (α i).im) :
-    Continuous (fun x : ℝ => phi s α leading δ ⟨x,t⟩) := by
-  let w := fun x : ℝ => (⟨x,t⟩ : ℂ)
-  have hw : Continuous w :=
-    Complex.equivRealProdCLM.symm.continuous.comp (continuous_id.prodMk continuous_const)
-  have hno (x : ℝ) (i : ι) (hi : i ∈ s) : w x ≠ α i := fun he => hsep i hi (congrArg Complex.im he)
-  change Continuous (fun x => phi s α leading δ (w x))
-  simp_rw [show ∀ x, phi s α leading δ (w x) = -(∑ i ∈ s, (w x-α i)⁻¹)+δ/(w x-1) from
-    fun x => by rw [phi, split_logDeriv _ _ _ _ hL (hno x)] ]
-  exact (continuous_finsetSum s fun i hi =>
-    (hw.sub continuous_const).inv₀ (fun x => sub_ne_zero.2 (hno x i hi))).neg.add
-      (continuous_const.div (hw.sub continuous_const) fun _ he => ht (congrArg Complex.im (sub_eq_zero.1 he)))
 
 /-- The selected horizontal logarithmic derivative norms, together with the
 two scalar Euler tail allowances, pay less than one at the report height. -/

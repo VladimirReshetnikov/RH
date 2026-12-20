@@ -35,25 +35,13 @@ theorem integral_phi_le_binCost {ι : Type*} [DecidableEq ι]
   let w := fun t : ℝ => (⟨x,t⟩ : ℂ)
   let d := Real.log (1600*(q : ℝ)*(j+8)^2)
   have hw : Continuous w := continuous_vertical_line x
-  have hno (t : ℝ) (i : ι) (hi : i ∈ s) : w t-α i ≠ 0 := by
-    have hb := Complex.abs_re_le_norm (w t-α i)
-    change |x-(α i).re| ≤ ‖w t-α i‖ at hb
-    exact norm_pos_iff.1 (hη.trans_le ((hsep i hi).trans hb))
-  have h1 (t : ℝ) : w t-1 ≠ 0 := by
-    intro eq
-    have he := congrArg Complex.re (sub_eq_zero.1 eq)
-    change x = 1 at he
-    have hX := hx.2
-    norm_num [he] at hX
   have hleading := leading_ne_zero_of_eval_ne_zero
     (norm_pos_iff.1 ((by norm_num : (0 : ℝ) < 1/8).trans_le hcenter))
-  have hΦ (t : ℝ) : phi s α leading δ (w t) =
-      -(∑ i ∈ s, (w t-α i)⁻¹)+δ/(w t-1) := by
-    rw [phi,split_logDeriv _ _ _ _ hleading (fun i hi => sub_ne_zero.1 (hno t i hi))]
-  have hΦc : Continuous (fun t => ‖phi s α leading δ (w t)‖) := by
-    simp_rw [hΦ]
-    refine ((continuous_finsetSum s fun i hi => (hw.sub continuous_const).inv₀
-      (fun t => hno t i hi)).neg.add (continuous_const.div (hw.sub continuous_const) h1)).norm
+  have hx1 : x < 1 := hx.2.trans_lt (by norm_num)
+  have hΦc : Continuous (fun t => ‖phi s α leading δ (w t)‖) :=
+    (continuous_phi_of_avoids hw hleading
+      (fun _ i hi he => (sub_ne_zero.mp (abs_pos.mp (hη.trans_le (hsep i hi)))) (congrArg Complex.re he))
+      (fun _ he => hx1.ne (congrArg Complex.re he))).norm
   have hmc : Continuous (fun t => leftMajorant picked α d η (w t)) :=
     (continuous_leftMajorant picked α d hη).comp hw
   refine intervalIntegral.integral_mono_on (by linarith) (hΦc.intervalIntegrable _ _) (hmc.intervalIntegrable _ _) ?_

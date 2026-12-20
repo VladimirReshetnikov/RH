@@ -15,13 +15,12 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue natural
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open OneSidedHorizontalMesh (horizontalDivisions)
-open OneSidedLeftMesh (abscissa abscissa_mem safetyRadius safetyRadius_pos binCost)
+open OneSidedLeftMesh (abscissa abscissa_mem safetyRadius safetyRadius_pos binCost_mono_charge)
 open OneSidedLocalMajorant (phi)
-open OneSidedPoleAverage (leftMajorant)
 open OneSidedRadiusChoice (radius_between radiusChoice)
 open OneSidedSelectedLeftBound (integral_phi_le_binCost)
 open OneSidedSplitPolynomial (splitPolynomial)
-open QuarticTaylorContour (bins bottom weight weight_nonneg)
+open QuarticTaylorContour (bins bottom sum_signed_bins weight weight_nonneg)
 open RetainedLeftBinMask (mask dataTable)
 open RetainedLeftCommonCharge (chargeBody chargeDenominator charge_body_at read_common_charge)
 open RetainedLeftComputedBinMask (radiusTable)
@@ -37,26 +36,6 @@ open StandardGaussianFiniteFolds (eval_numeral)
 open scoped BigOperators Interval
 
 variable {n : ℕ}
-
-private theorem binCost_mono_charge {ι : Type*} (P : Finset ι) (α : ι → ℂ) (u d E η x : ℝ)
-    (hη : 0 < η) (h : d ≤ E) : binCost P α u d η x ≤ binCost P α u E η x := by
-  let w := fun t : ℝ => (⟨x,t⟩ : ℂ)
-  have hw : Continuous w := Complex.equivRealProdCLM.symm.continuous.comp (continuous_const.prodMk continuous_id)
-  have cont (v : ℝ) : Continuous (fun t => leftMajorant P α v η (w t)) :=
-    continuous_const.add (continuous_finsetSum P fun i _ =>
-      (((hw.sub continuous_const).norm).max continuous_const).inv₀
-        (fun t => (hη.trans_le (le_max_right ‖w t-α i‖ η)).ne'))
-  refine intervalIntegral.integral_mono_on (by linarith) ((cont d).intervalIntegrable _ _) ((cont E).intervalIntegrable _ _) ?_
-  intro t _
-  unfold leftMajorant
-  gcongr
-
-private theorem sum_signed_bins (J : ℕ) (f : ℕ × Bool → ℝ) :
-    (∑ b ∈ bins J, f b) = ∑ j ∈ Finset.range (J+1), (f (j,true)+f (j,false)) := by
-  calc
-    _ = ∑ j ∈ Finset.range (J+1), ∑ top ∈ (Finset.univ : Finset Bool), f (j,top) :=
-      Finset.sum_product' _ _ (fun j top => f (j,top))
-    _ = _ := Finset.sum_congr rfl fun j _ => by simp
 
 /-- For the given computed mask tables and the same weighted score,
 the actual regularized logarithmic derivative pays the original signed
