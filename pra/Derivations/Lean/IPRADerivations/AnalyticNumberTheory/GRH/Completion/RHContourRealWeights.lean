@@ -19,7 +19,7 @@ open GaussianDominantPairAlgebra (radiusPoint)
 open GaussianPositiveRealArithmetic (positive positiveTerms positive_term positive_congr positive_multiply)
 open GaussianRationalFiniteSum (termsEqual)
 open GaussianRationalHorner (qmul subst_qmul)
-open GaussianRationalPowerAlgebra (qmul_commutative)
+open GaussianRationalPowerAlgebra (swap_last qmul_commutative)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open KernelExpWeights (sample_congr shiftComparison stepNumerator stepShift stepDenominator
   windowShift stage_kernel node_num_congr node_den_congr)
@@ -70,9 +70,6 @@ private theorem at_exponent (i t x a b : PTm n)
   (read g μ i t x).eqTrans (qmul_congr
     (sample_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) ha hb) (.eqRefl _))
 
-private theorem exchange (a b c : PTm n) :
-    Γ ⊢[PRAAx] qmul (qmul a b) c ≐ qmul (qmul a c) b := by ipra_gauss_eq
-
 theorem step (i t K s x : PTm n)
     (pos : Γ ⊢[PRAAx] positive (inst2 μ i x))
     (room : Γ ⊢[PRAAx] kernelUnsaturated g t x)
@@ -91,7 +88,7 @@ theorem step (i t K s x : PTm n)
   have e : Γ ⊢[PRAAx] truncatedExp (halfPoint (inst2 (argumentBody (stageGrid g)) i (pairT t x))) K ≐
       truncatedExp (halfPoint (argument g i x)) K := by
     ipra_rw [arg]
-  exact relative_congr after.eqSymm ((exchange _ _ _).eqTrans (qmul_congr before.eqSymm e.eqSymm))
+  exact relative_congr after.eqSymm ((swap_last _ _ _).eqTrans (qmul_congr before.eqSymm e.eqSymm))
     before.eqSymm (.eqRefl _) (relative_scale _ _ _ _ _ shift pos)
 
 theorem all_steps (M t K s x : PTm n)

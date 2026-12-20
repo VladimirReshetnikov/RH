@@ -13,6 +13,7 @@ open_ipra exports
 open LeanProofs.IPRA.Analysis.GaussianRationalPermutationSum
   (contract subst_contract boundedRange inverseLaw subst_boundedRange subst_inverseLaw)
 open LeanProofs.IPRA.Analysis
+open GaussianRationalPowerAlgebra (commute_nested)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalRowElimination (shape subst_shape)
 open GaussianRationalRankNullityCriterion (rank subst_rank)
@@ -44,12 +45,9 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 namespace RegularFrame
 
-private theorem interchange (a g x : PTm n) :
-    Γ ⊢[PRAAx] qmul a (qmul g x) ≐ qmul g (qmul a x) := by ipra_gauss_eq
-
 private theorem cancel (G a x : PTm n) (hg : Γ ⊢[PRAAx] le one G) :
     Γ ⊢[PRAAx] qmul (weight one one G) (qmul a (qmul (naturalPoint G) x)) ≐ qmul a x :=
-  (qmul_congr (.eqRefl _) ((interchange _ _ _).eqTrans
+  (qmul_congr (.eqRefl _) ((commute_nested _ _ _).eqTrans
     (natScale_as_product G (qmul a x)).eqSymm)).eqTrans
       (scaled_constant _ _ hg (qmul_canonical _ _))
 

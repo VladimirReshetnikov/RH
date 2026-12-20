@@ -33,7 +33,7 @@ open GaussianRationalSyntheticDivision (qmul_congr)
 
 variable {e d g : PTm n}
 
-open GaussianRationalPowerAlgebra (qmul_commutative)
+open GaussianRationalPowerAlgebra (commute_nested)
 open GaussianReciprocalHorner (qmul_associative)
 open SpreadNeighborDeterminantScaling (natural_mul)
 
@@ -44,11 +44,6 @@ ipra_subst ratio [subst_signed,subst_qmul]
 
 variable {z a b r s u v : PTm n}
 
-private theorem switch (a b c : PTm n) :
-    Γ ⊢[PRAAx] qmul a (qmul b c) ≐ qmul b (qmul a c) :=
-  (qmul_associative _ _ _).eqSymm.eqTrans
-    ((qmul_congr (qmul_commutative a b) (.eqRefl _)).eqTrans (qmul_associative _ _ _))
-
 theorem ratio_keep (t : PTm n) (h : Γ ⊢[PRAAx] ratio z a b r s) :
     Γ ⊢[PRAAx] ratio (qmul z (signed t zero)) a (b*t) r s := by
   refine (qmul_associative _ _ _).eqSymm.eqTrans ((qmul_congr h (.eqRefl _)).eqTrans
@@ -58,7 +53,7 @@ theorem ratio_keep (t : PTm n) (h : Γ ⊢[PRAAx] ratio z a b r s) :
 theorem ratio_flip (u v : PTm n) (h : Γ ⊢[PRAAx] ratio z a b r s) :
     Γ ⊢[PRAAx] ratio (qmul z (signed zero u)) (a*v) (b*(u*v)) s r := by
   refine (qmul_congr (natural_mul _ _).eqSymm (.eqRefl _)).eqTrans
-    ((qmul_associative _ _ _).eqTrans ((switch (signed a zero) (signed v zero) _).eqTrans ?_))
+    ((qmul_associative _ _ _).eqTrans ((commute_nested (signed a zero) (signed v zero) _).eqTrans ?_))
   refine (qmul_congr (.eqRefl _) ((qmul_associative _ _ _).eqSymm.eqTrans
     ((qmul_congr h (.eqRefl _)).eqTrans (signed_mul _ _ _ _)))).eqTrans
     ((signed_mul _ _ _ _).eqTrans ?_)
