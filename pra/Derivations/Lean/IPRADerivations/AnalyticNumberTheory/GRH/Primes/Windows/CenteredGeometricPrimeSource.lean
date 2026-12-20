@@ -14,7 +14,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CenteredGeometricPrimeSource
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
 open LeanProofs.IPRA.Analysis.Products (fact)
-open CenteredGeometricPrimeMoment (Data common hData hFamily kBody lBody momentScale negativeMoment positiveMoment)
+open CenteredGeometricPrimeMoment (Data totient common hData hFamily kBody lBody momentScale negativeMoment positiveMoment)
 open PrimeRemainderGeometricHinge
   (hingeBody hingeMatrix lastCutoff momentNumerator packedGrid packedPrimeHinge packed_denominator_at
     packed_horizon_at packed_order_at primeHinge primeRemainderHinge)
@@ -34,8 +34,6 @@ private def integerCount (data : Data) : PTm 1 := succ (lastCutoff data.grid dat
 and integer cutoff, before adding the outer geometric weight. -/
 def primeBody (data : Data) : PTm 2 :=
   unweightedRows (originalHinge data.grid data.horizon (hData data)) (integerCount data)
-
-private def totient (data : Data) (x : PTm n) : PTm n := phi (scalarAt data.arithmetic.modulus x)
 
 /-- The positive original row includes the totient-cleared prime
 coefficient and the credit from the signed stored center. -/

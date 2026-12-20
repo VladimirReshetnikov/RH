@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Geometry.GeometricBounds.GaussianNaturalPowerSeriesBounds
 import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.SignedGammaLiteralMomentReadback
 
@@ -108,11 +109,7 @@ theorem amplitude_row_cap (grid : Grid) (horizon : PTm 1) (f : PTm 2) (i x C : P
     (mul_le_mul_right _ (mul_le_mul_right _ hC))
     (weight_le_denominator _ _ _ hi)
 
-/-- The integer source cap is an object-language pointwise premise. -/
-def sourceBound (f : PTm 2) (N x C : PTm n) : Fm PTm n :=
-  .all (lt (var 0) (Syn.shift N) ⟶ le (inst2 f (var 0) (Syn.shift x)) (Syn.shift C))
-
-ipra_subst sourceBound [Syn.subst_shift, Syn.shift_subst]
+export GaussianNaturalPowerSeriesBounds (sourceBound subst_sourceBound)
 
 /-- The checked geometric amplitude bound can be fed directly to the
 normalization comparison on the actual signed gamma component. -/
@@ -121,18 +118,9 @@ theorem geometric_amplitude_bounded (grid : Grid) (horizon : PTm 1) (f : PTm 2) 
     Γ ⊢[PRAAx] termsBounded (amplitudeBody (geometricGrid grid horizon) f) (Grid.scalarAt horizon x) x
       (amplitudeCap grid horizon x C) one := by
   apply amplitude_bounded
-  refine .allI (.impI ?_)
-  let i : PTm (n+1) := var 0
-  let y := Syn.shift x
-  let T := Grid.scalarAt horizon y
-  let B := Syn.shift C
-  let Δ := lt i T :: Γ.map Fm.shift
-  have lifted : Γ.map Fm.shift ⊢[PRAAx] sourceBound f T y B := by
-    simpa only [T,y,B,Fm.shift,subst_sourceBound,Syn.shift,subst_scalarAt] using h.shift
-  have entry : Γ.map Fm.shift ⊢[PRAAx] lt i T ⟶ le (inst2 f i y) B := by
-    simpa [sourceBound] using lifted.allE i
-  have cap := amplitude_row_cap (Γ := Δ) grid horizon f i y B (le_of_lt Prf.hyp0)
-    (.impE entry.wk Prf.hyp0)
-  simpa only [Δ,i,T,y,B,Syn.shift,subst_scalarAt,subst_amplitudeCap] using cap
+  ipra_enter [hi] using [subst_scalarAt, subst_amplitudeCap]
+  have row := h.allOpen
+  simp only [Syn.shift, subst_scalarAt] at row
+  exact amplitude_row_cap grid horizon f _ _ _ (le_of_lt hi) (row.wk.impE hi)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SignedGammaGeometricAmplitudeBound

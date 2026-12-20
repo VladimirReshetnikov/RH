@@ -44,7 +44,7 @@ def hFamily (data : Data) := primeRemainderHinge data.grid data.horizon (hData d
 
 private def horizon (data : Data) (x : PTm n) := scalarAt data.horizon x
 private def cap (data : Data) (x : PTm n) := scalarAt (lastCutoff data.grid data.horizon) x
-private def totient (data : Data) (x : PTm n) := phi (scalarAt data.arithmetic.modulus x)
+def totient (data : Data) (x : PTm n) := phi (scalarAt data.arithmetic.modulus x)
 
 def common (data : Data) (x : PTm n) : PTm n :=
   let h := PrimeRemainderGeometricHinge.primeHinge data.grid data.horizon zero
@@ -248,11 +248,11 @@ theorem centered_weighted_recurrence (data : Data) (x P : PTm n)
     prime_remainder_weighted_recurrence data.grid data.horizon (hData data) x P budget hN hM hL hCheb
   have lEq : Γ ⊢[PRAAx] J*l+Z ≐ L := by
     dsimp only [J,l,Z,L,positiveMoment,recurrenceColumn,W,c,K]
-    simp only [g,Bool.not_false,Bool.false_eq_true,if_false]
+    simp only [g,Bool.not_false,Bool.false_eq_true,ite_false]
     ipra_ring
   have rEq : Γ ⊢[PRAAx] J*r+Z ≐ R := by
     dsimp only [J,r,Z,R,negativeMoment,recurrenceColumn,c,K]
-    simp only [g,Bool.not_true,if_true]
+    simp only [g,Bool.not_true,ite_true]
     ipra_ring
   have append {u U : PTm n} (s : Bool) (same : Γ ⊢[PRAAx] J*u+Z ≐ U) :
       Γ ⊢[PRAAx] J*(u+(g s*T)*C)+Z ≐ U+pay s :=

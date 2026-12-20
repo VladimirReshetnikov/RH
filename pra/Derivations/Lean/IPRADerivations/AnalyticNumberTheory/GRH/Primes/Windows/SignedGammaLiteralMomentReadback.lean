@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.SignedGammaGeometricNormalization
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.SignedGammaGeometricWeights
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.GaussianCommonDenominatorSum
@@ -23,7 +24,7 @@ open GaussianRationalHorner (qmul)
 open GaussianRationalReciprocal (power qone subst_power)
 open GaussianRationalMetric (bounded distanceBounded qsub)
 open GaussianRationalLowerBounds (lower)
-open GaussianDominantPairAlgebra (radiusPoint radius_bounded radius_congr radius_multiply radius_power subst_radiusPoint)
+open GaussianDominantPairAlgebra (radiusPoint radius_bounded radius_congr radius_power subst_radiusPoint)
 open GaussianCommonDenominatorSum (radiusBody radiusData radius_body_at radius_sum subst_radiusData)
 open GaussianRationalFiniteSum (sum termsEqual)
 open GaussianRationalSyntheticDivision (qmul_congr qsub_congr)
@@ -57,24 +58,8 @@ theorem amplitude_bounded (grid : Grid) (f : PTm 2) (N x W : PTm n)
     (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
       le (inst2 (amplitudeNumerator grid f) (var 0) (Syn.shift x)) (Syn.shift W))) :
     Γ ⊢[PRAAx] termsBounded (amplitudeBody grid f) N x W one := by
-  refine .allI (.impI ?_)
-  let i : PTm (n+1) := var 0
-  let y := Syn.shift x
-  let U := inst2 (amplitudeNumerator grid f) i y
-  let Δ := lt i (Syn.shift N) :: Γ.map Fm.shift
-  have reinsert :
-      (fun j => Syn.subst (Syn.inst i) (Syn.up (fun a : Fin n => (var a.succ : PTm (n+1))) j)) = var := by
-    funext j
-    refine Fin.cases ?_ (fun k => ?_) j
-    · simp [i]
-    · simp
-  have rule : Γ.map Fm.shift ⊢[PRAAx] lt i (Syn.shift N) ⟶ le U (Syn.shift W) := by
-    simpa only [Fm.shift,Fm.subst_all,Fm.subst_subst,reinsert,Fm.subst_id,i,U,y] using Prf.allE i h.shift
-  have cap : Δ ⊢[PRAAx] le U (Syn.shift W) := .impE rule.wk Prf.hyp0
-  have size : Δ ⊢[PRAAx] bounded (radiusPoint U one) (Syn.shift W) one :=
-    bounded_radius_mono_one cap (radius_bounded U one (le_refl one))
-  simpa only [Δ,amplitudeBody,U,i,y,inst2,subst_radiusPoint,Syn.shift,one,PTm.subst_succ,PTm.subst_zero]
-    using size
+  ipra_enter [hi] using [amplitudeBody, inst2, subst_radiusPoint]
+  exact bounded_radius_mono_one (h.allOpen.wk.impE hi) (radius_bounded _ one (le_refl one))
 
 private def integerMomentBody (grid : Grid) (f : PTm 2) : PTm 2 :=
   f*(pw (Grid.scalarAt grid.scale (var 1)) (Grid.scalarAt grid.order (var 1))*
@@ -113,8 +98,8 @@ private theorem literal_row (grid : Grid) (f : PTm 2) (p i : PTm n) :
     simpa only [X,a,s,x,k,amplitude_at] using
       (moment_at (Γ := Γ) (amplitudeBody grid f) p i k)
   exact row.eqTrans ((qmul_congr (.eqRefl _) pow).eqTrans
-    ((radius_multiply X one (pw i k) one (le_refl one) (le_refl one)).eqTrans
-      (radius_congr num (one_mul one))))
+    ((GaussianNaturalFraction.radius_scale_left X (pw i k) one (le_refl one)).eqTrans
+      (radius_congr num (.eqRefl _))))
 
 /-- The exact Gaussian moment of an unsigned column is the actual integer
 moment used in the signed gamma budget, placed on the real axis. -/
@@ -129,23 +114,12 @@ theorem component_readback (grid : Grid) (f : PTm 2) (p N : PTm n) :
   let L := pairT p k
   let R := radiusData one one x
   have eq : Γ ⊢[PRAAx] termsEqual A (radiusBody F) N L R := by
-    refine .allI (.impI ?_)
-    let i : PTm (n+1) := var 0
-    let p' := Syn.shift p
-    let X := fstT p'
-    let K := Grid.scalarAt grid.order X
-    let Δ := lt i (Syn.shift N) :: Γ.map Fm.shift
-    have e := literal_row (Γ := Δ) grid f p' i
-    have dst : Δ ⊢[PRAAx] inst2 (radiusBody F) i (radiusData one one X) ≐ radiusPoint (inst2 F i X) one :=
-      (radius_body_at F one one X i).eqTrans (radius_congr (one_mul _) (.eqRefl _))
-    have row : Δ ⊢[PRAAx] inst2 A i (pairT p' K) ≐ inst2 (radiusBody F) i (radiusData one one X) :=
-      e.eqTrans dst.eqSymm
-    simpa only [termsEqual,Δ,i,p',X,K,A,F,L,R,x,k,Syn.shift,subst_pairT,subst_radiusData,
-      subst_fstT,PTm.subst_succ,PTm.subst_zero,Grid.scalarAt,Syn.subst_subst] using row
-  have lift := GaussianRationalFiniteSum.sum_congr_bounded A (radiusBody F) N L R eq
-  have integer := (radius_sum (Γ := Γ) F one one x N (le_refl one)).eqTrans
-    (radius_congr (one_mul _) (.eqRefl _))
-  exact lift.eqTrans integer
+    ipra_enter [_hi] using [L, R, x, k, subst_pairT, subst_radiusData, subst_fstT, subst_scalarAt]
+    refine (literal_row grid f (Syn.shift p) (var 0)).eqTrans ?_
+    exact ((radius_body_at F one one (fstT (Syn.shift p)) (var 0)).eqTrans
+      (radius_congr (one_mul _) (.eqRefl _))).eqSymm
+  exact (GaussianRationalFiniteSum.sum_congr_bounded A (radiusBody F) N L R eq).eqTrans
+    ((radius_sum F one one x N (le_refl one)).eqTrans (radius_congr (one_mul _) (.eqRefl _)))
 
 /-- The actual geometric cutoff and grid weight agree in the rational
 moment and in the integer signed gamma sums. -/

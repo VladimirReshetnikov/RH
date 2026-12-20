@@ -1,3 +1,5 @@
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRationalDistributivity
+import IPRADerivations.Analysis.Geometry.GeometricBounds.GaussianNaturalPowerSeriesBounds
 import IPRADerivations.Analysis.Geometry.GeometricBounds.GaussianNaturalPowerSeries
 import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.Analysis.Exponential.Polynomials.GaussianRationalPolynomialExponential
@@ -17,9 +19,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CenteredGeometricPrimeModel
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
 open LeanProofs.IPRA.Analysis
-open GaussianNaturalPowerSeries (powerSeries power_series_add power_series_coefficients_congr)
+open GaussianNaturalPowerSeries (powerSeries power_series_coefficients_congr)
+open GaussianNaturalPowerSeriesBounds (power_series_add_scaled rescale_monomial scalarAt_mul scaledColumn scaledColumn_at)
 open LeanProofs.IPRA.Analysis.Products (fact)
-open CenteredGeometricPrimeMoment (Data common hData momentScale)
+open CenteredGeometricPrimeMoment (Data totient common hData momentScale)
 open CenteredGeometricPrimeSource (primeBody sourceNeg sourcePos source_neg_at source_pos_at)
 open GaussianRationalPolynomialExponential (factorial_positive)
 open GaussianCoefficientNameBounds (unit unit_positive)
@@ -36,14 +39,11 @@ open GaussianReciprocalHorner (qmul_associative)
 open PrimeRemainderGeometricHinge (lastCutoff primeHinge)
 open PrimeRemainderRationalFold (entryBody largeBaseAt normalizedSeries original_prime_series_terminal_error terminalCostBody)
 open SignedGammaGeometricAmplitudeBound (weightDenominator)
-open SignedGammaGeometricPowerSeries (nodeScale power_series_scale scaledColumn)
+open SignedGammaGeometricPowerSeries (nodeScale)
 open SignedGammaGeometricRowPayment (modelValue)
-open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
-open TerminalGainPrice (at_variable)
+open SignedGammaWindowSelection.Grid (scalarAt)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private def totient (data : Data) (x : PTm n) : PTm n := phi (scalarAt data.arithmetic.modulus x)
 
 private theorem common_at (data : Data) (x : PTm n) : scalarAt (common data (var 0)) x = common data x := by
   let a := (primeHinge data.grid data.horizon zero).largeBase
@@ -54,14 +54,6 @@ private theorem common_at (data : Data) (x : PTm n) : scalarAt (common data (var
 
 private theorem totient_at (data : Data) (x : PTm n) : scalarAt (totient data (var 0)) x = totient data x := by
   simp only [totient,phi,scalarAt,subst_ap2,Syn.subst_subst,Syn.subst_var]
-
-private theorem scalar_product (s t : PTm 1) (x : PTm n) : scalarAt (s*t) x = scalarAt s x*scalarAt t x :=
-  PTm.subst_mul (fun _ => x) s t
-
-private theorem scaled_add_at (s t : PTm 1) (f g : PTm 2) (i x : PTm n) :
-    inst2 (scaledColumn s f+scaledColumn t g) i x = scalarAt s x*inst2 f i x+scalarAt t x*inst2 g i x := by
-  simp only [inst2,scaledColumn,PTm.subst_add,PTm.subst_mul,subst_scalarAt,Syn.subst_var,
-    Matrix.cons_val_zero,Matrix.cons_val_one]
 
 /-- The original positive series separates the finite prime body and
 its constant center credit at any numerical base. -/
@@ -74,23 +66,18 @@ theorem source_positive_series (data : Data) (x z : PTm n) :
         (qmul (radiusPoint (B*T*scalarAt data.centerNeg x) one) (powerSeries one N x z)) := by
   intro N B T
   let s : PTm 1 := totient data (var 0)
-  let t : PTm 1 := common data (var 0)*s*scalarAt data.centerNeg (var 0)
+  let t : PTm 1 := common data (var 0)*s*data.centerNeg
   let f := primeBody data
   let g : PTm 2 := one
-  have read {k : ℕ} (y : PTm k) : scalarAt t y = common data y*totient data y*scalarAt data.centerNeg y := by
-    simp only [t,s,scalar_product,common_at,totient_at,at_variable]
   have source : Γ ⊢[PRAAx] powerSeries (sourcePos data) N x z ≐
       powerSeries (scaledColumn s f+scaledColumn t g) N x z := by
     apply power_series_coefficients_congr
     ipra_enter [index]
-    have ts {k : ℕ} (y : PTm k) : scalarAt s y = totient data y := totient_at data y
-    rw [scaled_add_at,read,ts]
-    simp only [g,inst2,PTm.subst_zero,PTm.subst_succ]
+    simp only [SumTactics.inst2_add,scaledColumn_at,t,s,g,scalarAt_mul,common_at,totient_at,SumTactics.inst2_one]
     exact (source_pos_at data (var 0) (Syn.shift x)).eqTrans
       (congrAdd (.eqRefl _) (Common.mul_one_right _).eqSymm)
-  have combine := source.eqTrans ((power_series_add (scaledColumn s f) (scaledColumn t g) N x z).eqTrans
-    (qadd_congr (power_series_scale s f N x z) (power_series_scale t g N x z)))
-  simpa only [s,read,totient_at,B,T] using combine
+  have combine := source.eqTrans (power_series_add_scaled s t f g N x z)
+  simpa only [s,t,scalarAt_mul,common_at,totient_at,B,T] using combine
 
 /-- The original negative series separates the index and constant
 powers with the original finite charge numerators. -/
@@ -102,30 +89,21 @@ theorem source_negative_series (data : Data) (x z : PTm n) :
       qadd (qmul (radiusPoint (B*scalarAt data.logSlope x) one) (powerSeries (var 0) N x z))
         (qmul (radiusPoint (B*T*scalarAt data.centerPos x) one) (powerSeries one N x z)) := by
   intro N B T
-  let s : PTm 1 := common data (var 0)*scalarAt data.logSlope (var 0)
-  let t : PTm 1 := common data (var 0)*totient data (var 0)*scalarAt data.centerPos (var 0)
+  let s : PTm 1 := common data (var 0)*data.logSlope
+  let t : PTm 1 := common data (var 0)*totient data (var 0)*data.centerPos
   let f : PTm 2 := var 0
   let g : PTm 2 := one
-  have read {k : ℕ} (y : PTm k) : scalarAt s y = common data y*scalarAt data.logSlope y := by
-    simp only [s,scalar_product,common_at,at_variable]
-  have carry {k : ℕ} (y : PTm k) : scalarAt t y = common data y*totient data y*scalarAt data.centerPos y := by
-    simp only [t,scalar_product,common_at,totient_at,at_variable]
   have source : Γ ⊢[PRAAx] powerSeries (sourceNeg data) N x z ≐
       powerSeries (scaledColumn s f+scaledColumn t g) N x z := by
     apply power_series_coefficients_congr
     ipra_enter [index]
-    rw [scaled_add_at,read,carry]
-    simp only [f,g,inst2,Syn.subst_var,Matrix.cons_val_zero,PTm.subst_zero,PTm.subst_succ]
-    let i : PTm (n+1) := var 0
-    let y := Syn.shift x
-    change (lt i (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx] inst2 (sourceNeg data) i y ≐
-      common data y*scalarAt data.logSlope y*i+common data y*totient data y*scalarAt data.centerPos y*one
-    have literal : (lt i (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx] inst2 (sourceNeg data) i y ≐
-        common data y*(scalarAt data.logSlope y*i+totient data y*scalarAt data.centerPos y) := source_neg_at data i y
-    exact literal.eqTrans (by ipra_ring)
-  have combine := source.eqTrans ((power_series_add (scaledColumn s f) (scaledColumn t g) N x z).eqTrans
-    (qadd_congr (power_series_scale s f N x z) (power_series_scale t g N x z)))
-  simpa only [read,carry,B,T] using combine
+    simp only [SumTactics.inst2_add,scaledColumn_at,t,s,f,g,scalarAt_mul,common_at,totient_at,
+      SumTactics.inst2_var0,SumTactics.inst2_one]
+    refine (source_neg_at data (var 0) (Syn.shift x)).eqTrans ?_
+    simp only [Syn.shift]
+    ipra_ring
+  have combine := source.eqTrans (power_series_add_scaled s t f g N x z)
+  simpa only [s,t,scalarAt_mul,common_at,totient_at,B,T] using combine
 
 /-- The common denominator of the actual finite prime, pole, and
 center rows before adding the outer geometric amplitude. -/
@@ -153,15 +131,6 @@ def normalizedModel (data : Data) (x z : PTm n) : PTm n :=
   let M := qmul (radiusPoint (scalarAt data.centerNeg x) F) G
   let C := qmul (radiusPoint (scalarAt data.centerPos x) F) G
   qsub (qadd P M) (qadd L C)
-
-private theorem rescale_monomial (A M D C R y : PTm n)
-    (hD : Γ ⊢[PRAAx] le one D) (hR : Γ ⊢[PRAAx] le one R)
-    (hA : Γ ⊢[PRAAx] A ≐ D*R) (hM : Γ ⊢[PRAAx] M ≐ C*R) :
-    Γ ⊢[PRAAx] qmul (radiusPoint one A) (qmul (radiusPoint M one) y) ≐ qmul (radiusPoint C D) y := by
-  have q := (radius_multiply one (D*R) (C*R) one (positive_product _ _ hD hR) (le_refl one)).eqTrans
-    ((radius_congr (one_mul _) (Common.mul_one_right _)).eqTrans (radius_rescale C D R hD hR))
-  exact (qmul_associative _ _ y).eqSymm.eqTrans
-    (qmul_congr ((qmul_congr (radius_congr (.eqRefl _) hA) (radius_congr hM (.eqRefl _))).eqTrans q) (.eqRefl y))
 
 /-- The actual signed model uses one explicit amplitude, cutoff scale,
 totient, and harmonic factorial. Removing that scale gives exactly
@@ -207,9 +176,9 @@ theorem original_model_normalized (data : Data) (x z : PTm n)
     rescale_monomial D (B*T*C) F C (B*T) G hF hBT
       (by unfold D sourceDenominator B T F; ipra_ring) (mul_comm _ _)
   have pos := (qmul_congr (.eqRefl U) (source_positive_series data x z)).eqTrans
-    ((GaussianRationalCoefficientScaling.qmul_add _ _ _).eqTrans (qadd_congr prime credit))
+    ((GaussianRationalDistributivity.qmul_add _ _ _).eqTrans (qadd_congr prime credit))
   have neg := (qmul_congr (.eqRefl U) (source_negative_series data x z)).eqTrans
-    ((GaussianRationalCoefficientScaling.qmul_add _ _ _).eqTrans (qadd_congr pole charge))
+    ((GaussianRationalDistributivity.qmul_add _ _ _).eqTrans (qadd_congr pole charge))
   exact (qmul_associative (radiusPoint one (A*D)) (nodeScale data.grid data.horizon x) (qsub p n)).eqSymm.eqTrans
     ((qmul_congr scale (.eqRefl _)).eqTrans ((multiplication_difference U p n).eqSymm.eqTrans (qsub_congr pos neg)))
 
