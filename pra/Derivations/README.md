@@ -44,7 +44,7 @@ Five scripts under [`tools/`](tools/) read the sources and the ledger as text. E
 | Script | What it reports |
 |---|---|
 | [`tools/name_clash.py`](tools/name_clash.py) | Fully qualified names declared in more than one module. Each such module compiles alone, but the umbrella cannot import both. |
-| [`tools/missing_imports.py`](tools/missing_imports.py) | Imports with no source file; imports of a file that git does not track; imports that match a module only up to letter case; import cycles; modules the umbrella does not reach. |
+| [`tools/missing_imports.py`](tools/missing_imports.py) | Missing or untracked imports, case mismatches, import cycles, modules outside the umbrella, and missing source files or private declarations named in `open private` commands. |
 | [`tools/holes.py`](tools/holes.py) | `sorry`, `admit` as a tactic, axiom declarations, `native_decide` and related constructs. |
 | [`tools/links.py`](tools/links.py) | Links from the ledger and the module catalogs to Lean files that no longer exist; with `--apply` it follows git's rename history and repairs them. |
 | [`tools/ledger_names.py`](tools/ledger_names.py) | Identifiers cited in the ledger that occur in no source file. |
