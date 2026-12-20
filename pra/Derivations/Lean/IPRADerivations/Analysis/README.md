@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-The **7,445 Lean modules** in this directory construct derivations in the object theory. Their module paths follow the 22 topic directories below (each with its own `README.md` and `MODULES.md` catalog), and their declarations use the `LeanProofs.IPRA.Analysis` namespace.
+The **7,446 Lean modules** in this directory construct derivations in the object theory. Their module paths follow the 23 topic directories below, and their declarations use the `LeanProofs.IPRA.Analysis` namespace.
 
 | Directory | Contents |
 | --- | --- |
@@ -10,6 +10,7 @@ The **7,445 Lean modules** in this directory construct derivations in the object
 | [Exponential](Exponential/README.md), [Logarithm](Logarithm/README.md), [Trigonometry](Trigonometry/README.md) | Elementary transcendental functions, series, and estimates. |
 | [Series](Series/README.md), [SpecialFunctions](SpecialFunctions/README.md) | Summation estimates and functions such as Lambert W. |
 | [Integration](Integration/README.md), [DifferentialEquations](DifferentialEquations/README.md) | Quadrature, integral constructions, and ODE certificates including [Euler polygons](DifferentialEquations/EulerPolygons/). |
+| [Complex](Complex/) | Blaschke factorization, finite Cauchy approximation and contour integrals. |
 | [Polynomials](Polynomials/README.md), [LinearAlgebra](LinearAlgebra/README.md) | Coefficient operations, root finding, elimination, determinants, and matrix estimates. |
 | [Geometry](Geometry/README.md), [Optimization](Optimization/README.md), [Inequalities](Inequalities/README.md) | Geometric estimates, convexity, and optimization. |
 | [RationalArithmetic](RationalArithmetic/README.md), [FiniteOperations](FiniteOperations/README.md) | Rational and Gaussian arithmetic and finite algebraic operations. |

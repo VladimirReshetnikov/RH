@@ -1,10 +1,11 @@
+import IPRADerivations.Analysis.RationalArithmetic.FiniteProducts.FactorOperations.RationalProductNonzero
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalMatrixAlgebra
 import IPRADerivations.Analysis.RationalArithmetic.FiniteProducts.Estimates.GaussianRationalFiniteUpperProduct
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.NaturalProducts
 import IPRADerivations.Core.InductTactics
 import IPRADerivations.Core.RewriteTactics
 
-/-! # Nonvanishing, size and local integrality of rational finite products -/
+/-! # Size and local integrality of rational finite products -/
 
 set_option autoImplicit false
 
@@ -17,7 +18,6 @@ open RationalScalarDeterminantGaussianEmbedding (product subst_product product_z
   product_embedding)
 open RationalArithmetic (multiply subst_multiply)
 open RationalNaturalProducts (multiply_shuffle)
-open RationalPrimeValuation (nonzero subst_nonzero nonzero_one nonzero_multiply)
 open RationalDeterminantPrimeIntegral (integral subst_integral integral_multiply)
 open RationalMatrixAlgebra (integral_one)
 open RationalGaussianEmbedding (embed subst_embed)
@@ -27,17 +27,6 @@ open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalFiniteUpperProduct (factorsBounded uniform_product_bound)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-theorem nonzero_product (f : PTm 2) (N x : PTm n)
-    (h : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶
-      nonzero (inst2 f (var 0) (Syn.shift x)))) :
-    Γ ⊢[PRAAx] nonzero (product f N x) := by
-  ipra_induct_upto N (le_QF _ _) using [subst_nonzero,subst_product]
-  · ipra_rw [product_zero] using [subst_nonzero]
-    exact nonzero_one
-  · ipra_step [ih,hi] using [subst_nonzero,subst_product]
-    ipra_rw [product_succ] using [subst_nonzero]
-    exact nonzero_multiply ih (h.allOpen.wk2.impE hi)
 
 theorem product_bound (f : PTm 2) (N x J : PTm n)
     (h : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶
@@ -63,7 +52,6 @@ theorem integral_pair (f : PTm 2) (p N x y : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     ipra_rw [product_succ,product_succ,multiply_shuffle] using [subst_integral,subst_multiply]
     exact integral_multiply _ _ _ hp ih (h.allOpen.wk2.impE hi)
 
-#print axioms nonzero_product
 #print axioms product_bound
 #print axioms integral_pair
 
