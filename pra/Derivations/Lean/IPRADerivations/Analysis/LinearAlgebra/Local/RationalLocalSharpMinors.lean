@@ -55,7 +55,7 @@ open RationalGaussianEmbedding
    embed_congr)
 open RationalArgmin (rationalEq subst_rationalEq rationalEq_congr)
 open RationalAlgebra (multiply_congr multiply_commutative multiply_associative)
-open RationalArithmetic (multiply subst_add subst_multiply subst_negative)
+open RationalArithmetic (multiply subst_multiply)
 open RationalDivision
   (multiply_one_right rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans rationalEq_recode
    rationalEq_multiply_congr rationalEq_multiply_one_left multiply_zero_left)
@@ -70,9 +70,9 @@ open RationalDeterminantPrimeFloor (integral_nonnegative)
 open RationalGaussianRealPart (realBody real_zero real_sum rational_sum_zero)
 open RationalRowSpanGaussianEmbedding (matrix subst_matrix matrix_lookup sum_congr)
 open GaussianRationalFiberVandermonde (table subst_table table_lookup)
-open GaussianRationalHorner (subst_qzero subst_qmul canonical)
+open GaussianRationalHorner (canonical)
 open GaussianRationalSyntheticDivision (qmul_congr)
-open GaussianRationalValueEquality (value_equal_of_code subst_valueEqual)
+open GaussianRationalValueEquality (value_equal_of_code)
 open GaussianScalarDeterminant (scalarDet subst_scalarDet scalarCellsEqual scalarRowEqual
   scalar_det_congr)
 open GaussianScalarRectangularDeterminant (rectangularProduct subst_rectangularProduct
@@ -90,7 +90,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRowCauchyBinet
   grouped_body_skipped rectangular_cauchy_binet_all)
 open RationalMatrixAlgebra
   (isEq subst_isEq isEq_congr isEq_of_eq isEq_of_ne isEq_self isLt subst_isLt isLt_of_lt isLt_of_le
-   isLt_cases condVal subst_condVal condVal_congr condVal_one condVal_zero cell_congr matMul_cell
+   isLt_cases condVal subst_condVal condVal_congr condVal_one condVal_zero cell_congr matMul_cell_ext
    matMul_cell_embedding matMul_cell_single integral_one integral_zero integral_congr identityMat
    subst_identityMat determinant_identityMat determinant_congr determinant_congr_matEq matEq matEqRow
    matEq_at matEq_refl matEq_symm matEq_trans subst_matEq matMul matMul_congr_left matMul_congr_right
@@ -109,7 +109,7 @@ open RationalLocalInversion
 open RationalLocalSmith
   (isDiagMat determinant_diag_val diagValSum subst_diagValSum toZ_diagValSum_zero toZ_diagValSum_succ)
 open RationalLocalLattice
-  (subst_rowBasis rowBasisCoord subst_rowBasisCoord rowBasisSpan subst_rowBasisSpan rowBasisCoord_integral
+  (rowBasisCoord subst_rowBasisCoord rowBasisSpan subst_rowBasisSpan rowBasisCoord_integral
    rowBasisSpan_integral rowBasis_span_eq)
 open RationalLocalDefect (integralRect_subMat matEq_hcat_subMat)
 open RationalLocalOptimalCarry (integralRect_transpose)
@@ -256,18 +256,11 @@ theorem matMul_rowSelectRect_left (B C b M K N w : PTm n) (hb : Γ ⊢[PRAAx] le
     Γ ⊢[PRAAx] matEq (rowSelectRect (matMul B C b K N) b M N w)
       (matMul (rowSelectRect B b M K w) C M K N) M N := by
   unfold matEq matEqRow
-  ipra_bind i hi, j hj with [hb] shifting [B, C, b, M, K, N, w]
-  have hrow := digit_lt_of_one_le b' w' i hb
-  refine rationalEq_of_eq ((rowSelectRect_at _ _ _ _ _ _ _ hi hj).eqTrans
-    ((matMul_cell B' C' b' K' N' _ j hrow hj).eqTrans
-      (.eqTrans ?_ (matMul_cell (rowSelectRect B' b' M' K' w') C' M' K' N' i j hi hj).eqSymm)))
-  unfold RationalRowSpanGaussianEmbedding.combinationAt
-  refine RationalFiniteSum.sum_ext _ _ _ _ _ ?_
-  unfold RationalFiniteSum.termwiseEq
-  ipra_enter [hk] with [hi] using [GaussianRationalRowSpan.subst_columnData]
-  exact rationalEq_of_eq ((RationalRowSpanGaussianEmbedding.column_body_at _ _ _ _).eqTrans
-    ((multiply_congr (rowSelectRect_at _ _ _ _ _ _ _ hi hk).eqSymm (.eqRefl _)).eqTrans
-      (RationalRowSpanGaussianEmbedding.column_body_at _ _ _ _).eqSymm))
+  ipra_bind i hi, j hj with [hb] shifting [b, w]
+  refine rationalEq_of_eq ((rowSelectRect_at _ _ _ _ _ _ _ hi hj).eqTrans ?_)
+  refine matMul_cell_ext (digit_lt_of_one_le b' w' i hb) hj hi hj ?_
+  ipra_enter [hk] with [hi] using [subst_rowSelectRect, subst_digit, subst_cell, subst_multiply]
+  exact multiply_congr (rowSelectRect_at _ _ _ _ _ _ _ hi hk).eqSymm (.eqRefl _)
 
 /-! ### Cauchy–Binet embedding and valuation floor for rational rectangular products -/
 
