@@ -18,8 +18,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 open GaussianRationalSyntheticBounds (natCode subst_natCode natCode_add natCode_represents)
 open RationalLocalInversion (scaleMat subst_scaleMat scaleMat_congr_matEq scaleMat_one scaleMat_at
-  scaleMat_mul_left scaleMat_mul_right scaleMat_scaleMat)
-open RationalDivision (rationalEq_of_eq rationalEq_refl reciprocal subst_reciprocal)
+  scaleMat_scaleMat)
+open RationalDivision (rationalEq_of_eq reciprocal)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open RationalArgmin (subst_rationalEq)
 open RationalAlgebra (multiply_commutative multiply_add add_congr)

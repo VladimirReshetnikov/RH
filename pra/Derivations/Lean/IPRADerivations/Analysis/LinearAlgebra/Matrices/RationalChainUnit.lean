@@ -20,7 +20,6 @@ open RationalDividedPowers (one_squared)
 open RationalDivision (divide_self subst_divide)
 open RationalGaussianEmbedding (scalarOne subst_scalarOne)
 open RationalPrimeValuation (nonzero_one)
-open RationalScalarPowerGaussianEmbedding (power)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

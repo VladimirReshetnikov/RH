@@ -26,7 +26,6 @@ open RationalMatrixAlgebra
 open RationalPrimeValuation (nonzero_one)
 open RationalPrimeValuationOrder (nonzero_of_rationalEq)
 open RationalProductValues (regular)
-open RationalScalarDeterminantGaussianEmbedding (determinant)
 open RationalScalarPowerGaussianEmbedding (power_succ power_zero)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

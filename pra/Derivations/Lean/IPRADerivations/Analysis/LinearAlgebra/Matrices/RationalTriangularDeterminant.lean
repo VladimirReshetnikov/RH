@@ -21,15 +21,14 @@ open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalFiberVandermonde (table table_lookup)
 open GaussianRationalFiniteProduct (product_congr_bounded)
 open GaussianRationalFiniteSum (termsEqual)
-open GaussianScalarDeterminant (scalarDet)
 open GaussianScalarTriangularDeterminant (belowZeros aboveZeros upper_triangular_det
   lower_triangular_det)
 open RationalArgmin (rationalEq)
 open RationalArithmetic (multiply subst_multiply)
-open RationalDivision (rationalEq_of_eq rationalEq_symm rationalEq_trans
-  rationalEq_multiply_congr rationalEq_multiply_zero_right rationalEq_multiply_one_left)
-open RationalGaussianEmbedding (scalarZero scalarOne embed embed_congr embed_equal embed_eq_iff
-  embed_zero subst_scalarZero subst_scalarOne)
+open RationalDivision (rationalEq_of_eq rationalEq_trans rationalEq_multiply_congr
+  rationalEq_multiply_zero_right rationalEq_multiply_one_left)
+open RationalGaussianEmbedding (scalarZero scalarOne embed_equal embed_eq_iff embed_zero
+  subst_scalarZero subst_scalarOne)
 open RationalPrimeValuation (nonzero subst_nonzero nonzero_one nonzero_multiply
   nonzero_iff_of_rationalEq)
 open RationalProductBounds (nonzero_product)

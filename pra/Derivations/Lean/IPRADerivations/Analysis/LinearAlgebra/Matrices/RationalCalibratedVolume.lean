@@ -20,8 +20,8 @@ open RationalChainVolume (scaledChain)
 open RationalDeterminantGramMatrix (determinant_transpose)
 open RationalDivision (divide divide_of_product divide_rationalEq_congr rationalEq_multiply_congr
   rationalEq_of_eq rationalEq_refl rationalEq_trans)
-open RationalLiftChainExchange (matProd ratProd subst_ratProd nonzero_ratProd detBody
-  determinant_matProd triProd subst_triProd triProd_regular triangleRegular)
+open RationalLiftChainExchange (ratProd subst_ratProd nonzero_ratProd detBody determinant_matProd
+  triProd subst_triProd triProd_regular triangleRegular)
 open RationalLiftChainExchange renaming inst1 → readAt, subst_inst1 → subst_readAt
 open RationalLocalInversion (determinant_scaleMat)
 open RationalMatrixAlgebra

@@ -20,7 +20,7 @@ open RationalArgmin (rationalEq subst_rationalEq)
 open RationalArithmetic (multiply subst_multiply)
 open RationalDividedPowers (one_squared power_rationalEq_congr scalar_one_power)
 open RationalDivision (multiply_one_left multiply_one_right multiply_rationalEq_congr
-  rationalEq_of_eq rationalEq_recode rationalEq_trans rationalEq_refl)
+  rationalEq_of_eq rationalEq_recode rationalEq_trans)
 open RationalGaussianEmbedding (scalarOne subst_scalarOne)
 open RationalLiftChainExchange (detBody inst2_detBody ratProd ratProd_congr_bounded
   triangleRegular triProd triProd_ones)

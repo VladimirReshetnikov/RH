@@ -17,7 +17,7 @@ set_option maxRecDepth 22000
 namespace LeanProofs.IPRA.Analysis.RationalCommutingTriangle
 
 open_ipra
-open GaussianRationalRowIndependence (transpose subst_transpose)
+open GaussianRationalRowIndependence (transpose)
 open GaussianRationalSyntheticBounds (natCode_multiply natCode_congr)
 open RationalArithmetic (multiply subst_multiply)
 open RationalChainVolume (Diagram invariant normalizedEntries squares)
