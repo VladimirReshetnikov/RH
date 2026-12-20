@@ -1105,14 +1105,16 @@ def termSetoid {S : Set (Fm CTm 0)} (max : Maximal ConsistentC S) : Setoid (CTm 
       trans := fun {x y z} h₁ h₂ =>
         max_closeC max (Γ := [x ≐ y, y ≐ z]) (by simp [UsesC, h₁, h₂]) (Prf.eqTrans Prf.hyp0 Prf.hyp1) }
 
-/-- Build a countable `PRAModel` from any maximal consistent Henkin extension `S`. -/
-noncomputable def modelOfHenkin {S : Set (Fm CTm 0)} (max : Maximal ConsistentC S)
+/-- The term model together with validity and the truth lemma at every finite arity. -/
+private noncomputable def henkinTermModel {S : Set (Fm CTm 0)} (max : Maximal ConsistentC S)
     (hwit : ∀ ψ : Fm CTm 1, Fm.ex ψ ∈ S → ∃ t : CTm 0, ψ.subst (Syn.inst t) ∈ S) :
-    { M : PRAModel // ∀ φ : Fm PTm 0, M.tm.Holds φ Fin.elim0 ↔ embedFm φ ∈ S } := by
+    let V := Quotient (termSetoid max)
+    { tm : TermModel PTm V //
+      (∀ {k : ℕ} {a : Fm PTm k}, PRAAx k a → ∀ e : Fin k → V, tm.Holds a e) ∧
+      (∀ {n : ℕ} (φ : Fm PTm n) (e : Fin n → V),
+        tm.Holds φ e ↔ (embedFm φ).subst (fun i => Quotient.out (e i)) ∈ S) } := by
   let st := termSetoid max
   let V := Quotient st
-  have hNonempty : Nonempty V := ⟨Quotient.mk st (.app PR.zero Fin.elim0)⟩
-  have hCountable : Countable V := Quotient.mk_surjective.countable
   have st_refl : ∀ t : CTm 0, (t ≐ t) ∈ S := fun t => st.iseqv.refl t
   let tmC : TermModel CTm V :=
     { eval := fun t e => Quotient.mk st (Syn.subst (fun i => Quotient.out (e i)) t)
@@ -1211,11 +1213,33 @@ noncomputable def modelOfHenkin {S : Set (Fm CTm 0)} (max : Maximal ConsistentC 
     refine tmC.sound (fun {m} {b} hb f => ?_) (Prf.axm (CPRAExt.pra ha)) e (fun _ hm => False.elim (List.not_mem_nil hm))
     rw [truth]
     exact max_closeC max (Γ := []) (by simp [UsesC]) (.ax hb (fun i => Quotient.out (f i)))
-  refine ⟨⟨V, hNonempty, hCountable, tm, hValid⟩, fun φ => ?_⟩
-  rw [holds_embed, truth]
+  exact ⟨tm, hValid, fun φ e => (holds_embed φ e).trans (truth (embedFm φ) e)⟩
+
+/-- Build a countable `PRAModel` from any maximal consistent Henkin extension `S`. -/
+noncomputable def modelOfHenkin {S : Set (Fm CTm 0)} (max : Maximal ConsistentC S)
+    (hwit : ∀ ψ : Fm CTm 1, Fm.ex ψ ∈ S → ∃ t : CTm 0, ψ.subst (Syn.inst t) ∈ S) :
+    { M : PRAModel // ∀ φ : Fm PTm 0, M.tm.Holds φ Fin.elim0 ↔ embedFm φ ∈ S } := by
+  let st := termSetoid max
+  let V := Quotient st
+  have hNonempty : Nonempty V := ⟨Quotient.mk st (.app PR.zero Fin.elim0)⟩
+  have hCountable : Countable V := Quotient.mk_surjective.countable
+  let model := henkinTermModel max hwit
+  refine ⟨⟨V, hNonempty, hCountable, model.val, model.property.1⟩, fun φ => ?_⟩
+  refine (model.property.2 φ Fin.elim0).trans ?_
   have hsub : ∀ σ : Fin 0 → CTm 0, (embedFm φ).subst σ = embedFm φ := fun σ => by
     rw [show σ = Syn.var from funext fun i => i.elim0, Fm.subst_id]
   rw [hsub]
+
+/-- Evaluate any open formula at the classes of closed terms using membership in the Henkin set. -/
+theorem modelOfHenkin_realized {S : Set (Fm CTm 0)} {n : ℕ} (mx : Maximal ConsistentC S)
+    (hwit : ∀ ψ : Fm CTm 1, Fm.ex ψ ∈ S → ∃ t : CTm 0, ψ.subst (Syn.inst t) ∈ S)
+    (φ : Fm PTm n) (σ : Fin n → CTm 0) :
+    (modelOfHenkin mx hwit).val.tm.Holds φ (fun i => Quotient.mk (termSetoid mx) (σ i)) ↔
+      (embedFm φ).subst σ ∈ S :=
+  ((henkinTermModel mx hwit).property.2 φ (fun i => Quotient.mk (termSetoid mx) (σ i))).trans
+    (s_subst_eq_iff mx (embedFm φ) fun i => Quotient.mk_out (s := termSetoid mx) (σ i))
+
+#print axioms modelOfHenkin_realized
 
 /-- Extend a consistent theory whose constants have a common bound to a maximal
 consistent theory with a closed witness for every existential formula it contains. -/
