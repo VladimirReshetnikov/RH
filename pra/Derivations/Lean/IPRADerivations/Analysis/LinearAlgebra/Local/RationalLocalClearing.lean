@@ -1,5 +1,7 @@
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalInversion
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalDeterminantPrimeFloor
+import IPRADerivations.Core.EvalTactics
+import IPRADerivations.Core.IntegerEquality
 import IPRADerivations.Core.SumSplit
 
 /-!
@@ -54,7 +56,7 @@ open RationalPrimeValuationOrder (clearExp subst_clearExp clearExp_integral
   zle_congr atLeast_multiply_integral atLeast_congr_bound nonzero_of_rationalEq)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
 open RationalLocalSmith (minNat subst_minNat minNat_le_left minNat_le_right minNat_eq_or isDiagMat
-  isDiagMat_intro diagValSum subst_diagValSum toZ_diagValSum_zero toZ_diagValSum_succ
+  isDiagMat_diagMat diagValSum subst_diagValSum toZ_diagValSum_zero toZ_diagValSum_succ
   nonzero_or_rationalEq_zero nonzero_multiply_iff determinant_diag_val)
 open RationalLocalInversion (diagInvVec diagInvVec_at diagInvMat subst_diagInvMat
   ratSmithL ratSmithLinv ratSmithR ratSmithRinv ratSmithS
@@ -236,63 +238,23 @@ ipra_subst clearCost [subst_ap2, subst_minNat, subst_pairT]
 private theorem clearCostBody_at (p A M N j : PTm n) :
     Γ ⊢[PRAAx] inst2 clearCostBody j (pairT p (pairT A (pairT M N))) ≐
       clearExp p (cell (ratSmithS p A M N) j j) := by
-  simp only [clearCostBody, inst2, subst_clearExp, subst_cell, subst_ratSmithS, subst_fstT,
-    subst_sndT, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  have hp' : Γ ⊢[PRAAx] fstT (pairT p (pairT A (pairT M N))) ≐ p := fst_pair _ _
-  have hA' : Γ ⊢[PRAAx] fstT (sndT (pairT p (pairT A (pairT M N)))) ≐ A :=
-    (congrFst (snd_pair _ _)).eqTrans (fst_pair _ _)
-  have hM' : Γ ⊢[PRAAx] fstT (sndT (sndT (pairT p (pairT A (pairT M N))))) ≐ M :=
-    (congrFst ((congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _))).eqTrans (fst_pair _ _)
-  have hN' : Γ ⊢[PRAAx] sndT (sndT (sndT (pairT p (pairT A (pairT M N))))) ≐ N :=
-    (congrSnd ((congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _)
-  ipra_congr (clearExp (var 0) (cell (ratSmithS (var 0) (var 1) (var 2) (var 3)) (var 4) (var 4)) : PTm 5)
-    with [hp', hA', hM', hN', (.eqRefl j : Γ ⊢[PRAAx] _)]
-    using [subst_clearExp, subst_cell, subst_ratSmithS]
+  ipra_eval [clearCostBody, subst_clearExp, subst_cell, subst_ratSmithS]
 
 private theorem clearCostDiagBody_at (p A M N j : PTm n) :
     Γ ⊢[PRAAx] inst2 clearCostDiagBody j (pairT p (pairT A (pairT M N))) ≐
       smithClearExpAt p A M N j := by
-  simp only [clearCostDiagBody, inst2, subst_smithClearExpAt, subst_fstT, subst_sndT,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  have hp' : Γ ⊢[PRAAx] fstT (pairT p (pairT A (pairT M N))) ≐ p := fst_pair _ _
-  have hA' : Γ ⊢[PRAAx] fstT (sndT (pairT p (pairT A (pairT M N)))) ≐ A :=
-    (congrFst (snd_pair _ _)).eqTrans (fst_pair _ _)
-  have hM' : Γ ⊢[PRAAx] fstT (sndT (sndT (pairT p (pairT A (pairT M N))))) ≐ M :=
-    (congrFst ((congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _))).eqTrans (fst_pair _ _)
-  have hN' : Γ ⊢[PRAAx] sndT (sndT (sndT (pairT p (pairT A (pairT M N))))) ≐ N :=
-    (congrSnd ((congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _)
-  ipra_congr (smithClearExpAt (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-    with [hp', hA', hM', hN', (.eqRefl j : Γ ⊢[PRAAx] _)]
-    using [subst_smithClearExpAt]
+  ipra_eval [clearCostDiagBody, subst_smithClearExpAt]
 
 private theorem clearCostDiagSum_eq {p A M N K : PTm n} (hK : Γ ⊢[PRAAx] le (minNat M N) K) :
     Γ ⊢[PRAAx] ap2 (sumF clearCostDiagBody) K (pairT p (pairT A (pairT M N))) ≐
       clearCost p A M N := by
-  have hcut := sum_cut_at clearCostDiagBody (x := pairT p (pairT A (pairT M N))) hK ?_
-  · refine hcut.eqTrans (sum_congr_bounded clearCostDiagBody clearCostBody
-      (pairT p (pairT A (pairT M N))) (pairT p (pairT A (pairT M N))) (minNat M N) ?_)
-    refine .allI (.impI ?_)
-    let p₁ := Syn.shift p
-    let A₁ := Syn.shift A
-    let M₁ := Syn.shift M
-    let N₁ := Syn.shift N
-    let Δ := lt (var 0) (minNat M₁ N₁) :: Γ.map Fm.shift
-    have hL : Δ ⊢[PRAAx] inst2 clearCostDiagBody (var 0) (pairT p₁ (pairT A₁ (pairT M₁ N₁))) ≐
-        clearExp p₁ (cell (ratSmithS p₁ A₁ M₁ N₁) (var 0) (var 0)) :=
-      (clearCostDiagBody_at p₁ A₁ M₁ N₁ (var 0)).eqTrans
-        (smithClearExpAt_lt (Prf.hyp0 : Δ ⊢[PRAAx] _))
-    have hR := clearCostBody_at (Γ := Δ) p₁ A₁ M₁ N₁ (var 0)
-    simpa only [Δ, p₁, A₁, M₁, N₁, Syn.shift, subst_pairT, subst_minNat] using hL.eqTrans hR.eqSymm
-  · refine .allI ?_
-    let p₁ := Syn.shift p
-    let A₁ := Syn.shift A
-    let M₁ := Syn.shift M
-    let N₁ := Syn.shift N
-    let j : PTm (n + 1) := minNat M₁ N₁ + var 0
-    have hj : Γ.map Fm.shift ⊢[PRAAx] le (minNat M₁ N₁) j := le_add_right _ _
-    have hres := (clearCostDiagBody_at (Γ := Γ.map Fm.shift) p₁ A₁ M₁ N₁ j).eqTrans
-      (smithClearExpAt_ge hj)
-    simpa only [p₁, A₁, M₁, N₁, j, Syn.shift, subst_pairT, subst_minNat] using hres
+  refine (sum_cut_at clearCostDiagBody hK ?_).eqTrans ?_
+  · ipra_enter [] using [subst_minNat, subst_pairT]
+    exact (clearCostDiagBody_at _ _ _ _ _).eqTrans (smithClearExpAt_ge (le_add_right _ _))
+  · unfold clearCost
+    ipra_sum_congr [hj] using [subst_minNat, subst_pairT]
+    exact (clearCostDiagBody_at _ _ _ _ _).eqTrans
+      ((smithClearExpAt_lt hj).eqTrans (clearCostBody_at _ _ _ _ _).eqSymm)
 
 private def clearDiagBody : PTm 2 :=
   let p : PTm 2 := fstT (var 1)
@@ -317,70 +279,32 @@ ipra_subst clearDiagInvMat [subst_diagInvMat, subst_clearDiagMat]
 
 theorem clearDiagVec_at (p A M N K j : PTm n) (hj : Γ ⊢[PRAAx] lt j K) :
     Γ ⊢[PRAAx] entry (clearDiagVec p A M N K) j ≐ ratio p (smithClearExpAt p A M N j) zero := by
-  have hdec := sequence_decode (x := pairT p (pairT A (pairT M N))) clearDiagBody hj
-  refine hdec.eqTrans ?_
-  simp only [clearDiagBody, inst2, subst_ratio, subst_smithClearExpAt, subst_fstT, subst_sndT,
-    ConciseIPRA.PTm.subst_zero, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  have hp' : Γ ⊢[PRAAx] fstT (pairT p (pairT A (pairT M N))) ≐ p := fst_pair _ _
-  have hA' : Γ ⊢[PRAAx] fstT (sndT (pairT p (pairT A (pairT M N)))) ≐ A :=
-    (congrFst (snd_pair _ _)).eqTrans (fst_pair _ _)
-  have hM' : Γ ⊢[PRAAx] fstT (sndT (sndT (pairT p (pairT A (pairT M N))))) ≐ M :=
-    (congrFst ((congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _))).eqTrans (fst_pair _ _)
-  have hN' : Γ ⊢[PRAAx] sndT (sndT (sndT (pairT p (pairT A (pairT M N))))) ≐ N :=
-    (congrSnd ((congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _)
-  ipra_congr (ratio (var 0) (smithClearExpAt (var 0) (var 1) (var 2) (var 3) (var 4)) zero : PTm 5)
-    with [hp', hA', hM', hN', (.eqRefl j : Γ ⊢[PRAAx] _)]
-    using [subst_ratio, subst_smithClearExpAt, ConciseIPRA.PTm.subst_zero]
+  refine (sequence_decode (x := pairT p (pairT A (pairT M N))) clearDiagBody hj).eqTrans ?_
+  ipra_eval [clearDiagBody, subst_ratio, subst_smithClearExpAt]
 
 theorem clearDiagMat_isDiag (p A M N K : PTm n) :
-    Γ ⊢[PRAAx] isDiagMat (clearDiagMat p A M N K) K := by
-  refine isDiagMat_intro (clearDiagMat p A M N K) K ?_
-  let K₂ := Syn.shift (Syn.shift K)
-  let p₂ := Syn.shift (Syn.shift p)
-  let A₂ := Syn.shift (Syn.shift A)
-  let M₂ := Syn.shift (Syn.shift M)
-  let N₂ := Syn.shift (Syn.shift N)
-  let Δ := neg (var 1 ≐ var 0) :: lt (var 0) K₂ :: lt (var 1) K₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have h0 : Δ ⊢[PRAAx] _ := diagMat_off K₂ (clearDiagVec p₂ A₂ M₂ N₂ K₂) (var 1) (var 0)
-    Prf.hyp1.wk Prf.hyp1 Prf.hyp0
-  simpa only [Δ, p₂, A₂, M₂, N₂, K₂, Syn.shift, clearDiagMat, subst_diagMat, subst_clearDiagVec] using
-    rationalEq_of_eq h0
+    Γ ⊢[PRAAx] isDiagMat (clearDiagMat p A M N K) K :=
+  isDiagMat_diagMat K (clearDiagVec p A M N K)
+
+private theorem clearDiagMat_diag (p A M N K j : PTm n) (hj : Γ ⊢[PRAAx] lt j K) :
+    Γ ⊢[PRAAx] cell (clearDiagMat p A M N K) j j ≐ ratio p (smithClearExpAt p A M N j) zero :=
+  (diagMat_diag _ _ _ _ hj hj (.eqRefl j)).eqTrans (clearDiagVec_at p A M N K j hj)
 
 theorem clearDiagMat_diag_nonzero (p A M N K : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
     Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift K) ⟶
       nonzero (cell (Syn.shift (clearDiagMat p A M N K)) (var 0) (var 0))) := by
-  refine .allI (.impI ?_)
-  let p₁ := Syn.shift p
-  let A₁ := Syn.shift A
-  let M₁ := Syn.shift M
-  let N₁ := Syn.shift N
-  let K₁ := Syn.shift K
-  let Δ := lt (var 0) K₁ :: Γ.map Fm.shift
-  have hp₁ : Δ ⊢[PRAAx] prime p₁ := by
-    simpa only [Δ, p₁, Fm.shift, AnalyticNumberTheory.Fermat.subst_prime, Syn.shift] using hp.shift.wk
-  have hdiag : Δ ⊢[PRAAx] _ := diagMat_diag K₁ (clearDiagVec p₁ A₁ M₁ N₁ K₁) (var 0) (var 0)
-    Prf.hyp0 Prf.hyp0 (.eqRefl (var 0))
-  have hvec : Δ ⊢[PRAAx] _ := clearDiagVec_at p₁ A₁ M₁ N₁ K₁ (var 0) Prf.hyp0
-  have hnz := (value_ratio p₁ (smithClearExpAt p₁ A₁ M₁ N₁ (var 0)) zero hp₁).andE₁
-  have hnzC := nonzero_of_rationalEq hnz (rationalEq_of_eq (hdiag.eqTrans hvec))
-  simpa only [Δ, p₁, A₁, M₁, N₁, K₁, Syn.shift, clearDiagMat, subst_diagMat, subst_clearDiagVec] using
-    hnzC
+  ipra_enter [hj] with [hp] using [AnalyticNumberTheory.Fermat.subst_prime,
+    subst_clearDiagMat, subst_cell, RationalPrimeValuation.subst_nonzero]
+  refine nonzero_of_rationalEq ?_ (rationalEq_of_eq (clearDiagMat_diag _ _ _ _ _ _ hj))
+  exact (value_ratio _ _ _ hp).andE₁
 
 theorem clearDiagMat_integral (p A M N K : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
     Γ ⊢[PRAAx] integralRect p (clearDiagMat p A M N K) K K := by
-  refine integralRect_diagMat p K (clearDiagVec p A M N K) hp (.allI (.impI ?_))
-  let p₁ := Syn.shift p
-  let A₁ := Syn.shift A
-  let M₁ := Syn.shift M
-  let N₁ := Syn.shift N
-  let K₁ := Syn.shift K
-  let Δ := lt (var 0) K₁ :: Γ.map Fm.shift
-  have hp₁ : Δ ⊢[PRAAx] prime p₁ := by
-    simpa only [Δ, p₁, Fm.shift, AnalyticNumberTheory.Fermat.subst_prime, Syn.shift] using hp.shift.wk
-  have hvec : Δ ⊢[PRAAx] _ := clearDiagVec_at p₁ A₁ M₁ N₁ K₁ (var 0) Prf.hyp0
-  have hint := integral_congr (.eqRefl p₁) hvec.eqSymm
-    (RationalPrimeValuationOrder.integral_ratio_zero p₁ (smithClearExpAt p₁ A₁ M₁ N₁ (var 0)) hp₁)
-  simpa only [Δ, p₁, A₁, M₁, N₁, K₁, Syn.shift, subst_clearDiagVec] using hint
+  refine integralRect_diagMat p K (clearDiagVec p A M N K) hp ?_
+  ipra_enter [hj] with [hp] using [AnalyticNumberTheory.Fermat.subst_prime,
+    subst_integral, subst_clearDiagVec, LeanProofs.IPRA.Foundations.MasterCertificate.subst_entry]
+  exact integral_congr (.eqRefl _) (clearDiagVec_at _ _ _ _ _ _ hj).eqSymm
+    (RationalPrimeValuationOrder.integral_ratio_zero _ _ hp)
 
 theorem clearDiagMat_mul_inv_right (p A M N K : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
     Γ ⊢[PRAAx] matEq (matMul (clearDiagMat p A M N K) (clearDiagInvMat p A M N K) K K K)
@@ -399,73 +323,32 @@ theorem clearDiagMat_det_val (p A M N K : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     Γ ⊢[PRAAx] nonzero (determinant (clearDiagMat p A M N K) K) ⋏
       ZT.eq (value p (determinant (clearDiagMat p A M N K) K)) (ZT.ofNat (clearCost p A M N)) := by
   let D := clearDiagMat p A M N K
+  let params := pairT p (pairT A (pairT M N))
   have hdv := determinant_diag_val p D K hp (clearDiagMat_isDiag p A M N K)
     (clearDiagMat_diag_nonzero p A M N K hp)
-  let p₁ := Syn.shift p
-  let A₁ := Syn.shift A
-  let M₁ := Syn.shift M
-  let N₁ := Syn.shift N
-  let K₁ := Syn.shift K
-  let D₁ := clearDiagMat p₁ A₁ M₁ N₁ K₁
-  let params₁ := pairT p₁ (pairT A₁ (pairT M₁ N₁))
-  let invFm : Fm PTm (n + 1) := le (var 0) K₁ ⟶
-    ZT.eq (diagValSum p₁ D₁ (var 0)) (ZT.ofNat (ap2 (sumF clearCostDiagBody) (var 0) params₁))
-  have hall : Γ ⊢[PRAAx] .all invFm := by
-    ipra_qfind (by trivial)
-      [invFm, D₁, params₁, p₁, A₁, M₁, N₁, K₁, Fm.subst_imp, subst_le, ZT.subst_eq, subst_diagValSum,
-       subst_clearDiagMat, ZT.subst_ofNat, subst_ap2, subst_pairT]
-    · refine .impI ?_
-      let Δ₀ := le zero K :: Γ
-      change Δ₀ ⊢[PRAAx] ZT.eq (diagValSum p D zero)
-        (ZT.ofNat (ap2 (sumF clearCostDiagBody) zero (pairT p (pairT A (pairT M N)))))
-      refine ZT.derive ?_
-      rw [toZ_diagValSum_zero, ZT.toZ_ofNat]
-      have hz := natEq (sum_zero clearCostDiagBody (pairT p (pairT A (pairT M N))) (Γ := Δ₀))
-      simp only [Q.mk_zero, map_zero] at hz ⊢
-      exact hz.symm
-    · refine .impI ?_
-      let Δ := le (succ (var 0)) K₁ :: invFm :: Γ.map Fm.shift
-      change Δ ⊢[PRAAx] ZT.eq (diagValSum p₁ D₁ (succ (var 0)))
-        (ZT.ofNat (ap2 (sumF clearCostDiagBody) (succ (var 0)) params₁))
-      have hp₁ : Δ ⊢[PRAAx] prime p₁ := by
-        simpa only [Δ, p₁, Fm.shift, AnalyticNumberTheory.Fermat.subst_prime, Syn.shift] using
-          hp.shift.wk.wk
-      have hlt : Δ ⊢[PRAAx] lt (var 0) K₁ := Prf.hyp0
-      have hih : Δ ⊢[PRAAx] ZT.eq (diagValSum p₁ D₁ (var 0))
-          (ZT.ofNat (ap2 (sumF clearCostDiagBody) (var 0) params₁)) :=
-        Prf.impE (Prf.hyp1 : Δ ⊢[PRAAx] _) (le_of_lt hlt)
-      have hcell : Δ ⊢[PRAAx] cell D₁ (var 0) (var 0) ≐
-          ratio p₁ (smithClearExpAt p₁ A₁ M₁ N₁ (var 0)) zero :=
-        (diagMat_diag K₁ (clearDiagVec p₁ A₁ M₁ N₁ K₁) (var 0) (var 0) hlt hlt (.eqRefl _)).eqTrans
-          (clearDiagVec_at p₁ A₁ M₁ N₁ K₁ (var 0) hlt)
-      have hvr := value_ratio p₁ (smithClearExpAt p₁ A₁ M₁ N₁ (var 0)) zero hp₁
-      have hcv := congr_value p₁ (cell D₁ (var 0) (var 0))
-        (ratio p₁ (smithClearExpAt p₁ A₁ M₁ N₁ (var 0)) zero) hp₁ hvr.andE₁
-        (rationalEq_of_eq hcell)
-      have hsumStep : Δ ⊢[PRAAx] ap2 (sumF clearCostDiagBody) (succ (var 0)) params₁ ≐
-          ap2 (sumF clearCostDiagBody) (var 0) params₁ + smithClearExpAt p₁ A₁ M₁ N₁ (var 0) :=
-        (sum_succ' clearCostDiagBody (var 0) params₁).eqTrans
-          (congrAdd (.eqRefl _) (clearCostDiagBody_at p₁ A₁ M₁ N₁ (var 0)))
-      refine ZT.derive ?_
-      have eIH := ZT.toZ_eq hih
-      have eCV := ZT.toZ_eq hcv.andE₂
-      have eVR := ZT.toZ_eq hvr.andE₂
-      have eSum := natEq hsumStep
-      rw [toZ_diagValSum_succ, eIH, ZT.toZ_ofNat, ZT.toZ_ofNat]
-      simp only [ZT.toZ, Q.mk_add, Q.mk_zero, map_add, map_zero] at eCV eVR eSum ⊢
-      linear_combination eCV + eVR - eSum
-  have hInst : Γ ⊢[PRAAx] le K K ⟶
-      ZT.eq (diagValSum p D K) (ZT.ofNat (ap2 (sumF clearCostDiagBody) K (pairT p (pairT A (pairT M N))))) := by
-    simpa only [invFm, D, D₁, params₁, p₁, A₁, M₁, N₁, K₁, Fm.subst_imp, subst_le, ZT.subst_eq,
-      subst_diagValSum, subst_clearDiagMat, ZT.subst_ofNat, subst_ap2, subst_pairT, Syn.subst_var,
-      Syn.inst_zero, Syn.subst_inst_shift] using hall.allE K
-  have hSumEq := Prf.impE hInst (le_refl K)
-  have hCut := clearCostDiagSum_eq (p := p) (A := A) (M := M) (N := N) hK
-  refine .andI hdv.andE₁ (ZT.derive ?_)
-  have eDV := ZT.toZ_eq hdv.andE₂
-  have eSE := ZT.toZ_eq hSumEq
-  have eCut := natEq hCut
-  rw [eDV, eSE, ZT.toZ_ofNat, ZT.toZ_ofNat, eCut]
+  have hcut := clearCostDiagSum_eq (p := p) (A := A) hK
+  refine .andI hdv.andE₁ (ZT.eq_trans hdv.andE₂ (ZT.eq_trans ?_ (ZT.ofNat_congr hcut)))
+  ipra_qfind_upto K with (ZT.eq (diagValSum (Syn.shift p) (Syn.shift D) (var 0))
+    (ZT.ofNat (ap2 (sumF clearCostDiagBody) (var 0) (Syn.shift params))))
+    [ZT.subst_eq, subst_diagValSum, ZT.subst_ofNat, subst_ap2, params]
+  · refine ZT.derive ?_
+    rw [toZ_diagValSum_zero, ZT.toZ_ofNat, natEq (sum_zero _ _), Q.mk_zero, map_zero]
+  · ipra_step [ih, hj] with [hp] using [D, params, subst_clearDiagMat, subst_pairT,
+      AnalyticNumberTheory.Fermat.subst_prime]
+    ipra_scope j _ Δ shifting [p, A, M, N, K]
+    have hc := clearDiagMat_diag p' A' M' N' K' j hj
+    have hv : Δ ⊢[PRAAx] ZT.eq (value p' (cell (clearDiagMat p' A' M' N' K') j j))
+        (ZT.ofNat (smithClearExpAt p' A' M' N' j)) :=
+      ZT.eq_trans (RationalPrimeValuation.value_eq_congr (.eqRefl p') hc)
+        (value_ratio _ _ _ hp).andE₂
+    have hs := (sum_succ' clearCostDiagBody j (pairT p' (pairT A' (pairT M' N'))) (Γ := Δ)).eqTrans
+      (congrAdd (.eqRefl _) (clearCostDiagBody_at p' A' M' N' j))
+    refine ZT.derive ?_
+    rw [toZ_diagValSum_succ]
+    refine (congrArg₂ (· + ·) (ZT.toZ_eq ih) (ZT.toZ_eq hv)).trans ?_
+    refine Eq.trans ?_ (ZT.toZ_eq (ZT.ofNat_congr hs)).symm
+    simp only [ZT.toZ_ofNat, Q.mk_add, map_add]
+    rfl
 
 theorem clearDiagInvMat_det_val (p A M N K : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hK : Γ ⊢[PRAAx] le (minNat M N) K) :
@@ -667,9 +550,8 @@ private theorem integral_clearDiagInv_entry (p A M N K i x : PTm n)
     (hprod : lt i (minNat M N) :: Γ ⊢[PRAAx] integral p
       (multiply (cell (ratSmithS p A M N) i i) x)) :
     Γ ⊢[PRAAx] integral p (multiply (entry (diagInvVec (clearDiagMat p A M N K) K) i) x) := by
-  have hd := (diagInvVec_at (clearDiagMat p A M N K) K i hi).eqTrans (reciprocal_congr
-    ((diagMat_diag K (clearDiagVec p A M N K) i i hi hi (.eqRefl _)).eqTrans
-      (clearDiagVec_at p A M N K i hi)))
+  have hd := (diagInvVec_at (clearDiagMat p A M N K) K i hi).eqTrans
+    (reciprocal_congr (clearDiagMat_diag p A M N K i hi))
   ipra_cases (lt_or_le i (minNat M N)) as h with [hp, hx, hd]
   · have e := hd.eqTrans (reciprocal_congr
       (ratio_congr (.eqRefl p) (smithClearExpAt_lt h) (.eqRefl _)))
