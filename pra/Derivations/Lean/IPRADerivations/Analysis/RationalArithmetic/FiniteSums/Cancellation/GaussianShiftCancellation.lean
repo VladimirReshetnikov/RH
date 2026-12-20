@@ -1,4 +1,7 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadClassBound
+import IPRADerivations.Analysis.Integration.RiemannSums.GaussianRealMeans
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.GaussianSummandLift
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.QSumTactics
+import IPRADerivations.Core.LogicTactics
 
 /-! Cancel a correlation row by averaging over shifts of its index.
 Each shift permutes the row, while the sum over shifts vanishes at
@@ -16,9 +19,9 @@ open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_right)
 open GaussianRationalFubini (row column rowFirst columnFirst)
 open GaussianRationalFiniteSum (sum sum_canonical)
 open GaussianRationalPermutationSum (mappedBody contract subst_contract permutation_sum)
-open GaussianRationalRiemannRefinement (constantBody constant_sum weight)
+open GaussianRationalRiemannRefinement (constantBody weight)
 open SpreadClassPairing (liftBody lift_at)
-open TwistThetaFejerWeightedErrors (scaled_constant)
+open GaussianRealMeans (average_columns)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -43,6 +46,16 @@ theorem shift_sum (X p q : PTm 2) (N j x : PTm n)
   · ipra_qsum_congr [hi]
     exact lift_at _ _ _ _
 
+theorem average_lines (X p q : PTm 2) (N J x : PTm n)
+    (hj : Γ ⊢[PRAAx] le one J)
+    (perms : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift J) ⟶
+      contract p q (Syn.shift N) (pairT (var 0) (Syn.shift x)))) :
+    Γ ⊢[PRAAx] qmul (weight one one J) (columnFirst (shifts X p) J N x) ≐ sum X N x := by
+  have rows : Γ ⊢[PRAAx] rowFirst (shifts X p) J N x ≐ sum constantBody J (sum X N x) := by
+    ipra_qsum_congr [ha] using [GaussianRationalFiniteSum.subst_sum]
+    exact shift_sum _ _ _ _ _ _ (perms.allOpen.wk.impE ha)
+  exact average_columns rows hj (sum_canonical _ _ _)
+
 def canceling (X p q : PTm 2) (N J x : PTm n) : Fm PTm n :=
   le one J ⋏
   .all (lt (var 0) (Syn.shift J) ⟶ contract p q (Syn.shift N) (pairT (var 0) (Syn.shift x))) ⋏
@@ -55,16 +68,11 @@ theorem cancel_row (X p q : PTm 2) (N J x : PTm n)
     Γ ⊢[PRAAx] sum X N x ≐ qzero := by
   unfold canceling at h
   ipra_rcases h as ⟨hj,perms,vanish⟩
-  have rows : Γ ⊢[PRAAx] rowFirst (shifts X p) J N x ≐ sum constantBody J (sum X N x) := by
-    ipra_qsum_congr [ha] using [GaussianRationalFiniteSum.subst_sum]
-    exact shift_sum _ _ _ _ _ _ (perms.allOpen.wk.impE ha)
   have cols : Γ ⊢[PRAAx] columnFirst (shifts X p) J N x ≐ qzero := by
     ipra_qsum_zero [hi]
     exact vanish.allOpen.wk.impE hi
-  have e := ((constant_sum _ _).eqSymm.eqTrans rows.eqSymm).eqTrans
-    ((GaussianRationalFubini.fubini _ _ _ _).eqTrans cols)
-  exact (scaled_constant _ _ hj (sum_canonical _ _ _)).eqSymm.eqTrans
-    ((qmul_congr (.eqRefl _) e).eqTrans (qmul_zero_right _))
+  exact (average_lines X p q N J x hj perms).eqSymm.eqTrans
+    ((qmul_congr (.eqRefl _) cols).eqTrans (qmul_zero_right _))
 
 #print axioms cancel_row
 

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadClassProductPrice
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Cancellation.GaussianPhaseProductBound
 
 /-! A pointwise shifted correlation with two varying phases needs
 only the charge for matching zero positions. The zero position of

@@ -38,7 +38,7 @@ private theorem cancel (G t : PTm n) (hg : Γ ⊢[PRAAx] le one G) :
     Γ ⊢[PRAAx] qmul (naturalPoint G)
       (qmul (GaussianRationalRiemannRefinement.weight one one G) (naturalPoint t)) ≐
         naturalPoint t := by
-  have c := TwistThetaFejerWeightedErrors.scaled_constant (naturalPoint t) G hg
+  have c := GaussianRealMeans.scaled_constant (naturalPoint t) G hg
     (GaussianRationalHorner.ofGaussian_canonical _ _ (le_refl _))
   refine Prf.eqTrans ?_ ((qmul_congr (.eqRefl _) (natScale_as_product G (naturalPoint t)).eqSymm).eqTrans c)
   ipra_gauss_eq

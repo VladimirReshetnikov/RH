@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadOriginalLevels
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadRamifiedBudget
+import IPRADerivations.Analysis.LinearAlgebra.DifferenceTensor.SpreadRamifiedDimension
 
 /-! Integer normalization of the two level losses. Scale the
 original translates by A = 8 b². With projection coefficients

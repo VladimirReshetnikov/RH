@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadClassRows
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadClassBound
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Cancellation.GaussianRowBounds
 
 /-! One integer count supplies the character part of both level tests.
 The denominator is shared by the two residue groups. The trace

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadRamifiedBudget
+import IPRADerivations.Analysis.LinearAlgebra.DifferenceTensor.SpreadRamifiedDimension
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.EffectiveIndexBound
 
 /-! On a free product of cyclic orbits, count the full grid and

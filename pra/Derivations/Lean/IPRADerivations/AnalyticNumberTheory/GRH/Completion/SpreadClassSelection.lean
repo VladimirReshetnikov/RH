@@ -14,10 +14,10 @@ open LeanProofs.IPRA.Analysis
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalFiniteSum (sum sum_canonical subst_sum)
 open GaussianRationalFubini (row rowFirst)
-open GaussianRationalRiemannRefinement (constantBody constant_sum)
+open GaussianRationalRiemannRefinement (constantBody)
 open SpreadClassPairing (term term_at orbit_at average central columns subst_fixed)
 open SpreadGramError (inner subst_inner)
-open TwistThetaFejerWeightedErrors (scaled_constant)
+open GaussianRealMeans (average_columns)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -62,9 +62,7 @@ theorem selected_pair (X Y p q r : PTm 2) (N H G x y : PTm n)
     have held := central_at _ _ _ _ _ _ _ _ hc (sel.allOpen.wk.impE hj)
     exact (pick_row _ _ _ _ _ _ _ _).eqTrans
       (SpreadClassPairing.invariant _ _ _ _ _ _ _ _ held.andE₁ held.andE₂)
-  have e := (GaussianRationalFubini.fubini _ _ _ _).eqSymm.eqTrans (rows.eqTrans (constant_sum _ _))
-  exact (columns _ _ _ _ _ _ _).eqTrans ((qmul_congr (.eqRefl _) e).eqTrans
-    (scaled_constant _ _ hh (sum_canonical _ _ _)))
+  exact (columns _ _ _ _ _ _ _).eqTrans (average_columns rows hh (sum_canonical _ _ _))
 
 #print axioms selected_pair
 

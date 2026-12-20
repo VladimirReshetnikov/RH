@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitBesselSquares
+import IPRADerivations.Analysis.LinearAlgebra.Gram.Frobenius.GaussianSquareValue
 
 /-! Clear the denominator of a pointwise metric estimate in
 the real order used by the finite energy calculation. -/
@@ -9,21 +9,14 @@ set_option maxHeartbeats 230000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadSplit.Bessel
 
 open_ipra exports
-open SpreadSingular (survivors subst_survivors)
-open SpreadDualVolume (dimension matrices subst_dimension subst_matrices)
 open LeanProofs.IPRA.Analysis
-open GaussianRationalHorner (qmul qadd subst_qmul subst_qadd represents represents_congr)
-open GaussianRationalMetric (bounded qsub subst_qsub qsub_canonical)
-open GaussianPositiveRealArithmetic (positive positive_congr positive_add positive_natural subst_positive)
-open GaussianRationalConjugation (point subst_point)
-open GaussianRationalNaturalScale (naturalPoint natural_point_represents subst_naturalPoint)
-open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianRationalSyntheticDivision (qmul_congr qadd_congr)
+open GaussianRationalHorner (qmul represents represents_congr)
+open GaussianRationalMetric (bounded qsub qsub_canonical)
+open GaussianPositiveRealArithmetic (positive)
+open GaussianRationalNaturalScale (naturalPoint natural_point_represents)
 open GaussianRationalL1 (rawGaussian rawDen raw_den_positive raw_represents)
-open GaussianRootAlgebra (re_scale im_scale re_one im_one equal_of_values)
+open GaussianRootAlgebra (re_mul im_mul re_sub im_sub re_scale im_scale re_one im_one equal_of_values)
 open ComplexLogarithmRemainder (eval_re_code eval_im_code normSq)
-open RationalGaussianEmbedding (embed_from_representation)
-open GaussianRootAlgebra (re_mul im_mul re_sub im_sub)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

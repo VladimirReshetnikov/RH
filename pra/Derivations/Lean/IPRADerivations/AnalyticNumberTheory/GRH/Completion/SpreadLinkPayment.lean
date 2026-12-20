@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadFixerReduction
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadTranslatedPayment
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadRamifiedBudget
+import IPRADerivations.Analysis.LinearAlgebra.DifferenceTensor.SpreadRamifiedDimension
 
 /-! The b⁻⁴ slack in the fixer estimate fits inside the extra unit
 of the rational second moment budget at the two-level scale. -/

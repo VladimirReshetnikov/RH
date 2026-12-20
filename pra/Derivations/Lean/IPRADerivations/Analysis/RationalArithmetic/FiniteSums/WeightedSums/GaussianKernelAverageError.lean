@@ -1,6 +1,7 @@
 import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.WeightedSums.GaussianRationalKernelMajorant
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaFejerNormalizedMean
+import IPRADerivations.Analysis.Integration.RiemannSums.GaussianRealMeans
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.QSumTactics
 
 /-! The average of the weighted errors is bounded by the actual kernel
 mass times the local error plus the uniform far allowance. -/

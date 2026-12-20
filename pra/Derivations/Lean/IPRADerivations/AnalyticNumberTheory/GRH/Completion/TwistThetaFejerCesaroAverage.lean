@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaFejerCesaro
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaFejerWeightedErrors
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.WeightedSums.GaussianKernelAverageError
 
 /-! Average a fixed head and a uniformly close finite suffix, preserving
 the exact offset in the original bilateral prefix reader. -/

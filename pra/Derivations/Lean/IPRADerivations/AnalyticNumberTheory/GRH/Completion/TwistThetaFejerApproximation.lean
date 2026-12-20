@@ -1,7 +1,7 @@
 import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Core.LogicTactics
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaFejerGridMass
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaFejerWeightedErrors
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.WeightedSums.GaussianKernelAverageError
 
 /-! A finite approximate identity for the original sampled Fejér kernel.
 The row premises express a uniform oscillation bound and either local

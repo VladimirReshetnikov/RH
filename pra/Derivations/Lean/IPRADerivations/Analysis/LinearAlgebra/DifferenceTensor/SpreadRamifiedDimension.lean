@@ -144,3 +144,23 @@ theorem dimensions (c z f b : PTm n)
 #print axioms projected_fraction
 
 end LeanProofs.IPRA.Analysis.SpreadRamifiedDimension
+
+namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadRamifiedBudget
+
+open_ipra
+
+variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+export LeanProofs.IPRA.Analysis.SpreadRamifiedDimension (loss positive accuracy)
+
+theorem ratio (E A d s : PTm n)
+    (room : Γ ⊢[PRAAx] le (num 80*(E+one)+num 3) (num 3*A))
+    (dim : Γ ⊢[PRAAx] le (A*d) (A*s+d)) :
+    Γ ⊢[PRAAx] le (num 16*(E+one)*(two*A+num 3)*d) ((num 32*(E+one)+num 3)*A*s) := by
+  have h := LeanProofs.IPRA.Analysis.SpreadRamifiedDimension.adjusted_ratio
+    (num 16*(E+one)) (num 3) A d s (le_congr (by ipra_ring) (.eqRefl _) room) dim
+  exact le_congr (.eqRefl _) (by ipra_ring) h
+
+#print axioms ratio
+
+end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadRamifiedBudget

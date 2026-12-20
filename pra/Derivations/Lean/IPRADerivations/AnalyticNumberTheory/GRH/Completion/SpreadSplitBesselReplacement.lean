@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitBesselCombination
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitBesselReadback
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborGaussRounded
 
 /-! Compare the selected linear combinations before and after
@@ -23,7 +24,7 @@ open SpreadClassPairing (combination combination_at entries)
 open SpreadGramError (inner mixed_at)
 open SpreadSingular (groupWord subst_groupWord)
 open SpreadDualVolume (upper subst_upper)
-open Dilation (subst_slot subst_phase)
+open SpreadSplit.Dilation (subst_slot subst_phase)
 open SpreadKrylov (subst_cut)
 open CharacterRootObservation (subst_rootSample)
 open GaussianScalarColumnSelection (cell_congr)

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadClassLinePrice
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Cancellation.GaussianLineBound
 
 /-! At a common denominator D, let T be D times the product of
 the two amplitudes. The averaged cost is at most (J-1)T when

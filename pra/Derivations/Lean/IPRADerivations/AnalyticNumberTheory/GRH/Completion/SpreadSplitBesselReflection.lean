@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitBesselBudget
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadClassHermitian
+import IPRADerivations.Analysis.LinearAlgebra.Gram.Frobenius.GaussianFrobeniusBound
 import IPRADerivations.Analysis.Names.Scaling.GaussianNamedNaturalScale
 
 /-! At scale 16d the two orientations of the Hermitian part
@@ -11,28 +12,14 @@ set_option maxHeartbeats 150000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadSplit.Bessel
 
 open_ipra exports
-open SpreadSingular (survivors subst_survivors)
-open SpreadDualVolume (dimension matrices subst_dimension subst_matrices)
 open LeanProofs.IPRA.Analysis
-open GaussianRationalHorner (qmul qadd subst_qmul subst_qadd canonical)
-open GaussianRationalMetric (bounded distanceBounded qsub subst_qsub subst_bounded)
-open GaussianPositiveRealArithmetic (positive positive_congr positive_add subst_positive)
-open GaussianRationalConjugation (point subst_point)
-open GaussianRationalNaturalScale (naturalPoint subst_naturalPoint)
-open GaussianRationalSyntheticDivision (qmul_congr qadd_congr)
-open GaussianRationalFiniteSum (sum sum_canonical)
-open SpreadGramError (centered quotient centered_at sub_congr subst_centered subst_quotient)
-open SpreadMatrixCompression renaming energy → massSq, subst_energy → subst_massSq
-open SpreadPairingFlat (slot data body expand body_at subst_slot subst_data)
-open SpreadClassMass (price add_prices pay subst_price)
-open SpreadProjectionPairing (gap sum_gap subst_gap)
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
+open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalReciprocal (bounded_product)
-open GaussianRationalDistanceOrder (distance_congr distance_symmetric)
+open GaussianRationalDistanceOrder (distance_symmetric)
 open GaussianRationalConjugation (point_distance)
 open GaussianRationalRoundedPower (distance_mul_left_one)
-open SpreadClassPairing (reflect hermitian hermitian_at combination coeff)
-open SpreadGramError (unitFraction)
+open SpreadClassPairing (reflect)
+open SpreadGramError (quotient unitFraction)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

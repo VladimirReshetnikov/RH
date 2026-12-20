@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitAction
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.SpreadSplitRestriction
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadClassCancellation
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Cancellation.GaussianShiftCancellation
 
 /-! Average over permutations whose parameter is independent of
 the summand data. The direction may depend on a failed test,
@@ -21,8 +21,8 @@ open GaussianRationalFiniteSum (sum sum_canonical subst_sum)
 open GaussianRationalPermutationSum (range_at inverse_at)
 open GaussianRationalHorner (qzero subst_qzero)
 open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_right)
-open GaussianRationalRiemannRefinement (constantBody constant_sum)
-open TwistThetaFejerWeightedErrors (scaled_constant)
+open GaussianRationalRiemannRefinement (constantBody)
+open GaussianRealMeans (average_columns)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -72,10 +72,8 @@ theorem orbit_zero (T P Q : PTm 2) (V p w t : PTm n) (hp : Γ ⊢[PRAAx] le one 
   have c : Γ ⊢[PRAAx] columnFirst (orbit T P) p V (pairT w t) ≐ qzero := by
     ipra_qsum_zero [hi]
     exact v.allOpen.wk.impE hi
-  have e := ((constant_sum _ _).eqSymm.eqTrans r.eqSymm).eqTrans
-    ((GaussianRationalFubini.fubini _ _ _ _).eqTrans c)
-  exact (scaled_constant _ _ hp (sum_canonical _ _ _)).eqSymm.eqTrans
-    ((qmul_congr (.eqRefl _) e).eqTrans (qmul_zero_right _))
+  exact (average_columns r hp (sum_canonical _ _ _)).eqSymm.eqTrans
+    ((qmul_congr (.eqRefl _) c).eqTrans (qmul_zero_right _))
 
 #print axioms orbit_row
 #print axioms orbit_zero

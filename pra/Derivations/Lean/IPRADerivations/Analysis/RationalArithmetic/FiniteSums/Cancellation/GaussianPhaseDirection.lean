@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadClassPhase
+import IPRADerivations.Core.InductTactics
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Cancellation.GaussianPhaseCancellation
 import IPRADerivations.AnalyticNumberTheory.Riemann.PrimeCriteria.PowerResidue
 
 /-! The zero of a phase along a unit direction is computed by

@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadClassRows
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadClassProduct
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Cancellation.GaussianRowBounds
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Cancellation.GaussianPhaseProduct
 
 /-! Charge only the correlations surviving a complete set of
 permutation shifts. Each shift has the original row sum, so an
@@ -16,32 +16,19 @@ open LeanProofs.IPRA.Analysis
 open GaussianRationalHorner (qmul)
 open GaussianRationalMetric (qsub)
 open GaussianRationalNaturalScale (naturalPoint)
-open GaussianPositiveRealArithmetic (positive positive_congr positive_add)
+open GaussianPositiveRealArithmetic (positive positive_congr)
 open GaussianRationalSyntheticDivision (qmul_congr qsub_congr)
-open GaussianRationalFiniteSum (sum sum_canonical)
+open GaussianRationalFiniteSum (sum)
 open GaussianRationalPermutationSum (contract)
-open GaussianRationalRiemannRefinement (constantBody constant_sum weight)
-open GaussianRationalFubini (column rowFirst columnFirst columnSumBody subst_column)
-open TwistThetaFejerWeightedErrors (scaled_constant)
+open GaussianRationalRiemannRefinement (weight)
+open GaussianRationalFubini (column columnFirst columnSumBody subst_column)
+open GaussianRealMeans (normalize)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem increase {a b D v : PTm n} (h : Γ ⊢[PRAAx] price a D v) (h' : Γ ⊢[PRAAx] le a b) :
-    Γ ⊢[PRAAx] price b D v := by
-  unfold price at *
-  refine positive_congr ?_ (positive_add _ _ (SpreadGramError.natural_order _ _ h') h)
-  ipra_gauss_eq
-
-theorem average_lines (X p q : PTm 2) (N J x : PTm n)
-    (hj : Γ ⊢[PRAAx] le one J)
-    (perms : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift J) ⟶
-      contract p q (Syn.shift N) (pairT (var 0) (Syn.shift x)))) :
-    Γ ⊢[PRAAx] qmul (weight one one J) (columnFirst (shifts X p) J N x) ≐ sum X N x := by
-  have rows : Γ ⊢[PRAAx] rowFirst (shifts X p) J N x ≐ sum constantBody J (sum X N x) := by
-    ipra_qsum_congr [ha] using [GaussianRationalFiniteSum.subst_sum]
-    exact shift_sum _ _ _ _ _ _ (perms.allOpen.wk.impE ha)
-  have e := (GaussianRationalFubini.fubini _ _ _ _).eqSymm.eqTrans (rows.eqTrans (constant_sum _ _))
-  exact (qmul_congr (.eqRefl _) e).eqTrans (scaled_constant _ _ hj (sum_canonical _ _ _))
+    Γ ⊢[PRAAx] price b D v :=
+  GaussianPositiveDifferences.positive_trans (GaussianPositiveDifferences.natural_order _ _ h') h
 
 theorem line_prices (X p q c : PTm 2) (N J x z D A : PTm n)
     (hj : Γ ⊢[PRAAx] le one J)

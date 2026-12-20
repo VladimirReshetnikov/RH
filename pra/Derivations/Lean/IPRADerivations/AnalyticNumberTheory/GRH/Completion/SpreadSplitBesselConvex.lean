@@ -10,32 +10,26 @@ set_option maxHeartbeats 300000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadSplit.Bessel
 
 open_ipra exports
-open SpreadSingular (survivors subst_survivors)
-open SpreadDualVolume (dimension matrices subst_dimension subst_matrices)
 open LeanProofs.IPRA.Analysis
-open GaussianRationalHorner (qmul qadd subst_qmul subst_qadd canonical)
-open GaussianRationalMetric (bounded distanceBounded qsub subst_qsub subst_bounded)
-open GaussianPositiveRealArithmetic (positive positive_congr positive_add subst_positive)
-open GaussianRationalConjugation (point subst_point)
-open GaussianRationalNaturalScale (naturalPoint subst_naturalPoint)
-open GaussianRationalSyntheticDivision (qmul_congr qadd_congr)
-open GaussianRationalFiniteSum (sum sum_canonical)
-open SpreadGramError (centered quotient centered_at sub_congr subst_centered subst_quotient)
-open SpreadMatrixCompression renaming energy → massSq, subst_energy → subst_massSq
-open SpreadPairingFlat (slot data body expand body_at subst_slot subst_data)
-open SpreadClassMass (price add_prices pay subst_price)
+open GaussianRationalHorner (qadd canonical)
+open GaussianRationalMetric (qsub)
+open GaussianPositiveRealArithmetic (positive positive_congr positive_add)
+open GaussianRationalConjugation (point_congr)
+open GaussianRationalNaturalScale (naturalPoint)
+open GaussianRationalSyntheticDivision (qmul_congr qadd_congr qsub_congr)
+open GaussianRationalFiniteSum (sum_canonical)
+open SpreadGramError (centered quotient centered_at subst_centered)
+open SpreadMatrixCompression renaming energy → massSq
+open SpreadPairingFlat (slot body expand)
+open SpreadClassMass (pay)
 open SpreadProjectionPairing (gap sum_gap subst_gap)
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalConjugation (point_congr point_sub point_add)
-open SpreadGramError (unitFraction)
-open GaussianRationalHorner (qmul_canonical)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 private theorem change_gap {a b c x y z : PTm n}
     (ha : Γ ⊢[PRAAx] a ≐ x) (hb : Γ ⊢[PRAAx] b ≐ y) (hc : Γ ⊢[PRAAx] c ≐ z) :
     Γ ⊢[PRAAx] gap a c c b ≐ gap x z z y :=
-  sub_congr (qadd_congr ha hb) (qadd_congr hc hc)
+  qsub_congr (qadd_congr ha hb) (qadd_congr hc hc)
 
 private theorem at_index (A B d t i : PTm n) (hd : Γ ⊢[PRAAx] le one d)
     (hi : Γ ⊢[PRAAx] lt i (d*d)) :

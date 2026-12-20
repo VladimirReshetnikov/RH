@@ -1,6 +1,7 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadClassBound
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.SpreadSingularCounts
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitAction
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadClassPrice
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Cancellation.GaussianCancellationBound
 
 /-! From bounds for the admissible bases to an estimate on the conjugacy average. -/
 

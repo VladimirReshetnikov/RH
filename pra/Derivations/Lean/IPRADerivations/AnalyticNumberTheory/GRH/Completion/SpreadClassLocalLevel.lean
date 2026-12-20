@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadClassBound
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadClassCharges
 
 /-! Obtain the normalized trace estimate at a single level prime

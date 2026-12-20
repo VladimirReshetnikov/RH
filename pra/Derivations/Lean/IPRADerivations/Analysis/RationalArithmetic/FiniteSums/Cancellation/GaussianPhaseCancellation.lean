@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadClassCancellation
+import IPRADerivations.Analysis.Polynomials.RootFinding.Reconstruction.MonicReduction.GaussianRationalMonicReconstruction
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Cancellation.GaussianShiftCancellation
 
 /-! Cancellation of a complete additive phase after averaging over
 the nonzero scalars. The value at the unique zero of the phase is

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadClassDirection
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Cancellation.GaussianPhaseDirection
 
 /-! If both additive phases vary on the line, their product need
 not cancel. Its sum is J times the first phase at the zero of

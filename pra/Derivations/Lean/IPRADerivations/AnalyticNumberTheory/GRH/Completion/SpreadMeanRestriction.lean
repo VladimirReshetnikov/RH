@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianPositiveDifferences
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadRestriction
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadClassTrace
 
@@ -14,7 +15,7 @@ open LeanProofs.IPRA.Analysis
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalHorner (canonical_congr qmul_canonical)
 open GaussianRationalMetric (qsub)
-open GaussianPositiveRealArithmetic (positive positive_congr positive_add)
+open GaussianPositiveRealArithmetic (positive positive_congr)
 open GaussianRationalNaturalScale (naturalPoint)
 open GaussianRationalRightMapRank (rightMap subst_rightMap)
 open GaussianTranslatedNonconstant (recode_congr recode_eq)
@@ -57,12 +58,6 @@ theorem selected (X Y p f g : PTm 2) (J M G x y z : PTm n)
   refine a.eqTrans (Prf.eqTrans ?_ (recode_congr (vector_entry _ _ _ _ _ hk hj)).eqSymm)
   exact (recode_eq _ (canonical_congr (average_at _ _ _ _ _) (qmul_canonical _ _))).eqSymm
 
-private theorem chain (a b c : PTm n)
-    (u : Γ ⊢[PRAAx] positive (qsub a b)) (v : Γ ⊢[PRAAx] positive (qsub b c)) :
-    Γ ⊢[PRAAx] positive (qsub a c) := by
-  refine positive_congr ?_ (positive_add _ _ u v)
-  ipra_gauss_eq
-
 theorem restrict_mean (X Y p q f g : PTm 2) (J M G x y u v z : PTm n)
     (h : Γ ⊢[PRAAx] inclusion f g J M z)
     (e : Γ ⊢[PRAAx] agrees (average X p) (average Y q) f J
@@ -71,7 +66,7 @@ theorem restrict_mean (X Y p q f g : PTm 2) (J M G x y u v z : PTm n)
     Γ ⊢[PRAAx] positive (qsub (naturalPoint two) (meanEnergy X p J G x y)) := by
   have rows := selected (average X p) Y q f g J M G _ (pairT u v) z h e
   have bound := restrict_rows _ _ _ _ _ _ (orthonormal f g J M z h) rows
-  exact chain _ _ _ total (positive_congr
+  exact GaussianPositiveDifferences.positive_trans total (positive_congr
     (sub_congr (vector_pair _ _ _ _ _) (vector_pair _ _ _ _ _)) bound)
 
 #print axioms restrict_mean

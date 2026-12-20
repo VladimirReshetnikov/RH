@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadClassPrice
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Cancellation.GaussianCancellationBound
 
 /-! Charge individual correlation rows in integer units with a common
 denominator. Rows canceled by shifts do not consume any units. -/
@@ -16,7 +16,7 @@ open GaussianPositiveRealArithmetic (positive positive_sum positive_congr positi
 open GaussianRationalNaturalScale (naturalPoint subst_naturalPoint)
 open GaussianRationalFiniteSum (sum sum_canonical)
 open GaussianRationalFubini (rowBody rowSumBody row_sum_at)
-open SpreadGramError (sub_congr)
+open GaussianRationalSyntheticDivision (qsub_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -43,7 +43,7 @@ theorem add_prices (X c : PTm 2) (G D z x : PTm n)
     ipra_qsum_congr [hi] using [subst_naturalPoint]
     rw [lift_at]
     exact margin_at _ _ _ _ _ _
-  refine positive_congr (e.eqTrans (sub_congr (count c G z) (.eqRefl _))) (positive_sum _ _ _ ?_)
+  refine positive_congr (e.eqTrans (qsub_congr (count c G z) (.eqRefl _))) (positive_sum _ _ _ ?_)
   unfold positiveTerms
   ipra_enter [hi]
   exact positive_congr (margin_at _ _ _ _ _ _).eqSymm (h.allOpen.wk.impE hi)

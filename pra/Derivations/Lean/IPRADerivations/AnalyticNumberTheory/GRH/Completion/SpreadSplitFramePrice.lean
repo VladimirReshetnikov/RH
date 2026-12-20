@@ -39,7 +39,7 @@ open GaussianRationalHorner (qmul_canonical)
 open GaussianRationalRiemannRefinement (weight)
 open GaussianRationalMetric (qsub)
 open GaussianPositiveRealArithmetic (positive positive_congr)
-open TwistThetaFejerWeightedErrors (scaled_constant)
+open GaussianRealMeans (scaled_constant)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadClassParallel
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Cancellation.GaussianParallelPhases
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGramNormalization
 
 /-! Rational kernel on one residue field. The amplitude is 1/(J-1),

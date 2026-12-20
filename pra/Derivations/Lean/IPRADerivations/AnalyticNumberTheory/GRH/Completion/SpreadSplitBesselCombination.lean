@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitBesselReadback
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadClassCombination
 
 /-! Propagate a uniform error through the coefficient pairing
 used in the Gram residual. Each of G terms costs at most K/D
@@ -10,8 +10,6 @@ set_option maxHeartbeats 320000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadSplit.Bessel
 
 open_ipra exports
-open SpreadSingular (survivors subst_survivors)
-open SpreadDualVolume (dimension matrices subst_dimension subst_matrices)
 open LeanProofs.IPRA.Analysis
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalDistanceOrder (distance_congr)

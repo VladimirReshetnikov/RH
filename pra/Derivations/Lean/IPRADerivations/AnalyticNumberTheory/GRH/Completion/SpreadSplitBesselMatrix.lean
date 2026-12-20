@@ -59,7 +59,7 @@ theorem trace (A d v : PTm n) (hd : Γ ⊢[PRAAx] le one d) (hv : Γ ⊢[PRAAx] 
     rw [diagonal_at]
     exact diagonal _ _ _ _ hi
   refine e.eqTrans ((constant_sum _ _).eqTrans ((natScale_as_product _ _).eqTrans ?_))
-  have t := TwistThetaFejerWeightedErrors.scaled_constant v d hd hv
+  have t := GaussianRealMeans.scaled_constant v d hd hv
   refine Prf.eqTrans ?_ ((qmul_congr (.eqRefl _) (natScale_as_product _ _).eqSymm).eqTrans t)
   unfold diagonalValue
   ipra_gauss_eq

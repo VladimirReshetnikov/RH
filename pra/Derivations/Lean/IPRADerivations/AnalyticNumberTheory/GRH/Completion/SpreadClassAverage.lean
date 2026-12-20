@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadClassPairing
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaFejerWeightedErrors
+import IPRADerivations.Analysis.Integration.RiemannSums.GaussianRealMeans
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.QSumTactics
 
 /-! Replace a character by the average over its conjugates inside
@@ -18,10 +18,10 @@ open GaussianRationalHorner (qmul subst_qmul)
 open GaussianRationalConjugation (point subst_point)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalFiniteSum (sum sum_canonical)
-open GaussianRationalFubini (rowFirst columnFirst column subst_column fubini)
+open GaussianRationalFubini (rowFirst columnFirst column subst_column)
 open GaussianRationalPermutationSum (contract subst_contract)
-open GaussianRationalRiemannRefinement (constantBody constant_sum weight subst_weight)
-open TwistThetaFejerWeightedErrors (scaled_constant)
+open GaussianRationalRiemannRefinement (constantBody weight subst_weight)
+open GaussianRealMeans (average_columns)
 open SpreadGramError (inner mixed_at subst_inner)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -67,9 +67,8 @@ theorem columns (X Y p : PTm 2) (N G x y : PTm n) :
 theorem average_pair (X Y p q : PTm 2) (N G x y : PTm n)
     (hG : Γ ⊢[PRAAx] le one G) (h : Γ ⊢[PRAAx] central X p q N G x y) :
     Γ ⊢[PRAAx] inner X (average Y p) N x (pairT G (pairT x y)) ≐ inner X Y N x y := by
-  have e := (GaussianRationalFubini.fubini _ _ _ _).eqSymm.eqTrans (rows X Y p q N G x y h)
-  exact (columns X Y p N G x y).eqTrans ((qmul_congr (.eqRefl _)
-    (e.eqTrans (constant_sum _ _))).eqTrans (scaled_constant _ _ hG (sum_canonical _ _ _)))
+  exact (columns X Y p N G x y).eqTrans
+    (average_columns (rows X Y p q N G x y h) hG (sum_canonical _ _ _))
 
 #print axioms average_pair
 

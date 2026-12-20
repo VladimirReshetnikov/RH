@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborGaussBalance
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborGaussProjection
 
 /-! A complete local test using the actual rounded sample table.
 On a retained frequency only the dimension and an injection of the
