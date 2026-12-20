@@ -1,3 +1,4 @@
+import IPRADerivations.Core.OffsetOrder
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalShortDifference
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalKernelTail
 
@@ -24,7 +25,6 @@ open RationalMatrixTraceAndProjectors (matSub matSub_at subst_matSub)
 open RationalOrthogonalBasis (colVec colVec_at subst_colVec)
 open RationalPositiveDefiniteInverse (quadForm)
 open RationalSymmetricFactorization (symmetric positivePivots)
-open private lt_one_eq_zero from IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {G X Y Z m r M T i : PTm n}
 
@@ -35,7 +35,7 @@ theorem scaled_difference_column {s : PTm n} (hi : Γ ⊢[PRAAx] lt i r)
   unfold matEq matEqRow
   ipra_enter [hj,hk] with [hi,eq] using
     [subst_matEq,subst_cell,subst_rationalEq,subst_colVec,subst_matSub,subst_scaleMat]
-  ipra_rw [lt_one_eq_zero hk] using [subst_cell,subst_rationalEq]
+  ipra_rw [Order.eq_zero_of_lt_one hk] using [subst_cell,subst_rationalEq]
   refine rationalEq_congr ((matSub_at _ _ _ _ _ _ hj hi).eqTrans ?_)
     ((scaleMat_at _ _ _ _ _ _ hj hi).eqTrans ?_) (matEq_at eq hj hi)
   · exact ((matSub_at _ _ _ _ _ _ hj (le_refl one)).eqTrans

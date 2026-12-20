@@ -1,3 +1,4 @@
+import IPRADerivations.Core.OffsetOrder
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalStarAlgebraTraceForm
 
 /-! # Select a fixed basis coordinate in a tensor product
@@ -12,8 +13,6 @@ set_option maxRecDepth 8000
 namespace LeanProofs.IPRA.Analysis.RationalSplitColumn
 
 open_ipra
-open private lt_one_eq_zero from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalStarAlgebraTraceForm
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open RationalArgmin (rationalEq rationalEq_congr subst_rationalEq)
 open RationalKroneckerProduct (matKron subst_matKron matKron_read matKron_id kron_lt_mul
@@ -48,7 +47,7 @@ theorem pick_column (hk : Γ ⊢[PRAAx] lt k m) (hj : Γ ⊢[PRAAx] lt j h) :
   unfold matEq matEqRow
   ipra_enter [hi,hz] with [hk,hj] using [subst_cell,subst_rationalEq,subst_pick,subst_stdCol,
     RationalStarAlgebraTraceForm.subst_colOfMat]
-  ipra_rw [lt_one_eq_zero hz] using [subst_rationalEq,subst_cell]
+  ipra_rw [Order.eq_zero_of_lt_one hz] using [subst_rationalEq,subst_cell]
   exact rationalEq_congr (colOfMat_at _ _ _ _ hi).eqSymm (colOfMat_at _ _ _ _ hi).eqSymm (pick_at hi hk hj)
 
 theorem pick_read {r : PTm n} (A : PTm n) (hi : Γ ⊢[PRAAx] lt i r) (hk : Γ ⊢[PRAAx] lt k m)

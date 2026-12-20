@@ -1,3 +1,4 @@
+import IPRADerivations.Core.OffsetOrder
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceTensorDescent
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceOrderField
 
@@ -18,8 +19,6 @@ open RationalBlockAlgebraDeterminant (isRatField)
 open RationalDivision (rationalEq_of_eq)
 open RationalMatrixAlgebra
 open RationalStarAlgebraTraceForm (stdCol matMul_stdCol colOfMat_at subst_colOfMat)
-open private lt_one_eq_zero from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalStarAlgebraTraceForm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {h p : PTm n}
 
@@ -28,7 +27,7 @@ theorem first_retraction (hh : Γ ⊢[PRAAx] le one h) :
   refine matEq_trans (matMul_stdCol _ _ _ _ hh) ?_
   unfold matEq matEqRow
   ipra_enter [hi,hj] with [hh] using [subst_cell,subst_colOfMat,subst_identityMat,subst_rationalEq]
-  ipra_rw [lt_one_eq_zero hi,lt_one_eq_zero hj] using [subst_rationalEq,subst_cell]
+  ipra_rw [Order.eq_zero_of_lt_one hi,Order.eq_zero_of_lt_one hj] using [subst_rationalEq,subst_cell]
   exact rationalEq_of_eq ((colOfMat_at _ _ _ _ (le_refl one)).eqTrans
     ((identityMat_diag _ _ _ hh hh (.eqRefl _)).eqTrans
       (identityMat_diag _ _ _ (le_refl one) (le_refl one) (.eqRefl _)).eqSymm))

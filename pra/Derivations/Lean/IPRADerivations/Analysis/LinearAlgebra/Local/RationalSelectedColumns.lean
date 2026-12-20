@@ -1,3 +1,4 @@
+import IPRADerivations.Core.OffsetOrder
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
 
 /-! # Integrality on columns selected by basis completion
@@ -24,7 +25,6 @@ open RationalMatrixAlgebra
 open RationalLocalInversion (scaleMat scaleMat_mul_right wellFormedRect_scaleMat)
 open RationalLocalDefect (matMul_subMat_cols)
 open RationalOrthogonalBasis (absorbIdxMatch subst_absorbIdxMatch colVec colVec_at subst_colVec)
-open private add_one_eq_succ add_lt_add_left from IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -39,7 +39,7 @@ private theorem product_column (A B L m N i j : PTm n)
     Γ ⊢[PRAAx] rationalEq (cell (matMul A B L m N) i j)
       (cell (matMul A (colVec B m j) L m one) i zero) := by
   have h := matMul_subMat_cols A B L m j one N
-    (le_congr (add_one_eq_succ j).eqSymm (.eqRefl _) hj)
+    (le_congr (succ_eq_add_one j) (.eqRefl _) hj)
   have eq := rationalEq_symm (matEq_at h hi (show Γ ⊢[PRAAx] lt zero one from le_refl one))
   ipra_rw [← colVec_at (matMul A B L m N) L j i hi] using [subst_rationalEq,subst_cell]
   exact eq
@@ -54,7 +54,7 @@ private theorem selected_entry {p A B W L m u idx c t i j : PTm n}
   have h := matMul_subMat_cols (Γ := Γ) A B L m u c (u+c) (le_refl _)
   have head := matEq_at h hi hj
   ipra_rw [subMat_at (matMul A B L m (u+c)) zero u L c i j hi hj,zero_add i] at head using [subst_rationalEq,subst_cell]
-  have left := product_column A B L m (u+c) i (u+j) hi (add_lt_add_left u hj)
+  have left := product_column A B L m (u+c) i (u+j) hi (Order.add_lt_add_left u hj)
   have mid := matEq_at (matMul_congr_right A L m one pick.andE₂) hi (show Γ ⊢[PRAAx] lt zero one from le_refl one)
   have last := product_column A W L m t i _ hi pick.andE₁
   exact integral_of_rationalEq hp (wellFormedRect_at (wellFormedRect_matMul _ _ _ _ _) hi hj)

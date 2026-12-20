@@ -1,3 +1,4 @@
+import IPRADerivations.Core.OffsetOrder
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceCyclotomicLast
 
 /-! # The exact geometric sum in a prime-power cyclotomic table -/
@@ -33,8 +34,6 @@ open RationalBlockTriangular (subst_zeroMat)
 open RationalMatrixValuation (regular_orbit regular_power)
 open RationalStarAlgebraTraceForm (inRegAlg matMul_stdCol colOfMat subst_colOfMat
   regRep_zero regRep_congr_matEq)
-open private lt_one_eq_zero from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalStarAlgebraTraceForm
 
 theorem cyclotomic_sum_cell (hs : Γ ⊢[PRAAx] le one s) (dim : Γ ⊢[PRAAx] h ≐ s*m)
     (hh : Γ ⊢[PRAAx] lt one h) (hi : Γ ⊢[PRAAx] lt i h) :
@@ -66,7 +65,7 @@ theorem cyclotomic_sum (hs : Γ ⊢[PRAAx] le one s) (dim : Γ ⊢[PRAAx] h ≐ 
   unfold matEq matEqRow
   ipra_enter [hi,hj] with [hs,dim,hh] using [subst_matEq,subst_rationalEq,subst_cell,subst_colOfMat,
     subst_zeroMat,subst_orbitSum,subst_power,subst_entry,subst_basis]
-  ipra_rw [lt_one_eq_zero hj] using [subst_rationalEq,subst_cell]
+  ipra_rw [Order.eq_zero_of_lt_one hj] using [subst_rationalEq,subst_cell]
   exact rationalEq_trans (rationalEq_of_eq (colOfMat_at _ _ _ _ hi))
     (rationalEq_trans (cyclotomic_sum_cell hs dim hh hi)
       (rationalEq_of_eq (zeroMat_at _ _ _ _ hi (le_refl one)).eqSymm))

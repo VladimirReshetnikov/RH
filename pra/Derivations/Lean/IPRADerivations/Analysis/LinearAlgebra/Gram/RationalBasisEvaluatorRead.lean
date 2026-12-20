@@ -1,3 +1,4 @@
+import IPRADerivations.Core.OffsetOrder
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalBasisEvaluatorVector
 
 /-! # A column as successive multiples of standard basis vectors
@@ -23,8 +24,6 @@ open RationalGaussianEmbedding (scalarZero)
 open RationalLocalInversion (scaleMat scaleMat_at subst_scaleMat)
 open RationalMatrixAlgebra
 open RationalStarAlgebraTraceForm (stdCol subst_stdCol stdCol_diag stdCol_off)
-open private lt_one_eq_zero from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalStarAlgebraTraceForm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {i h k : PTm n}
 
@@ -41,7 +40,7 @@ theorem initial_zero (z h : PTm n) :
     Γ ⊢[PRAAx] matEq (initial z h zero) (zeroMat h one) h one := by
   unfold matEq matEqRow
   ipra_enter [hi,hj] using [subst_rationalEq,subst_cell,subst_initial,subst_zeroMat]
-  ipra_rw [lt_one_eq_zero hj] using [subst_rationalEq,subst_cell]
+  ipra_rw [Order.eq_zero_of_lt_one hj] using [subst_rationalEq,subst_cell]
   exact rationalEq_of_eq ((initial_zero_at _ hi (zero_le _)).eqTrans
     (zeroMat_at _ _ _ _ hi (le_refl one)).eqSymm)
 
@@ -85,7 +84,7 @@ theorem initial_succ (z : PTm n) (hk : Γ ⊢[PRAAx] lt k h) :
   unfold matEq matEqRow
   ipra_enter [hi,hj] with [hk] using [subst_initial,subst_cell,subst_rationalEq,subst_matAdd,
     subst_scaleMat,subst_stdCol]
-  ipra_rw [lt_one_eq_zero hj] using [subst_rationalEq,subst_cell]
+  ipra_rw [Order.eq_zero_of_lt_one hj] using [subst_rationalEq,subst_cell]
   exact rationalEq_symm (initial_cell _ hk hi)
 
 #print axioms initial_succ

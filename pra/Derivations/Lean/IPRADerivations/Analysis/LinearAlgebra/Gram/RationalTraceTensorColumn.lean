@@ -1,3 +1,4 @@
+import IPRADerivations.Core.OffsetOrder
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceTensorRegular
 
 /-! # Factor a column of a Kronecker product as a tensor of vectors -/
@@ -19,8 +20,6 @@ open RationalKroneckerProduct (matKron subst_matKron matKron_at matKron_congr_ma
 open RationalMatrixAlgebra
 open RationalOrthogonalBasis (subMat_full)
 open RationalStarAlgebraTraceForm (regRep colOfMat subst_colOfMat colOfMat_at regRep_congr_matEq)
-open private lt_one_eq_zero from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalStarAlgebraTraceForm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {h k i j m p : PTm n}
 
@@ -43,7 +42,7 @@ theorem tensor_column (X Y m p : PTm n) (hi : Γ ⊢[PRAAx] lt i (h*k)) :
   unfold matEq matEqRow
   ipra_enter [hj,hz] with [hi] using [subst_cell,subst_rationalEq,subst_matKron,subst_colOfMat,
     subst_ap2]
-  ipra_rw [lt_one_eq_zero hz] using [subst_rationalEq,subst_cell]
+  ipra_rw [Order.eq_zero_of_lt_one hz] using [subst_rationalEq,subst_cell]
   exact rationalEq_of_eq (tensor_column_at _ _ hi hj)
 
 theorem tensor_vectors {x x' y y' : PTm n} (l : Γ ⊢[PRAAx] matEq x x' h one)

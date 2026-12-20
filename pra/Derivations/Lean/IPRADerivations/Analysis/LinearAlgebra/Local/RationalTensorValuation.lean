@@ -1,3 +1,4 @@
+import IPRADerivations.Core.Order
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalValuationClearing
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockSchur
 
@@ -17,7 +18,6 @@ open RationalDivision (rationalEq_refl)
 open RationalGaussianEmbedding (scalarOne)
 open RationalKroneckerProduct (matKron subst_matKron matKron_at kron_quo_lt lt_factor_right)
 open RationalLocalInversion (scaleMat_congr_matEq scaleMat_one)
-open private ipra_lt_mul_add from IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockSchur
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
@@ -56,7 +56,7 @@ theorem block_bound (hp : Γ ⊢[PRAAx] prime p)
   unfold bound boundRow
   ipra_enter [hr,hc] with [hp,a,hi,hj] using [subst_prime,subst_bound,subst_atLeast,subst_cell,subst_blk]
   exact floor_of_equal _ _ _ _ hp (rationalEq_of_eq (blk_at _ _ _ _ _ _ hr hc))
-    (cell_bound a (ipra_lt_mul_add hi hr) (ipra_lt_mul_add hj hc))
+    (cell_bound a (Order.mul_add_lt_mul hi hr) (Order.mul_add_lt_mul hj hc))
 
 theorem recover_factor (hp : Γ ⊢[PRAAx] prime p)
     (hi : Γ ⊢[PRAAx] lt i u) (hj : Γ ⊢[PRAAx] lt j v)

@@ -1,3 +1,4 @@
+import IPRADerivations.Core.OffsetOrder
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalOrbitFactor
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceRamifiedFactor
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceIntegralFrame
@@ -28,8 +29,6 @@ open RationalPrimeSumFloor (subst_atLeast)
 open RationalRowSampling (ones subst_ones)
 open RationalStarAlgebraTraceForm (stdCol subst_stdCol matMul_stdCol colOfMat_at subst_colOfMat)
 open private ones_at from IPRADerivations.Analysis.LinearAlgebra.Gram.RationalOnesSquare
-open private lt_one_eq_zero from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalStarAlgebraTraceForm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {p U S h i j : PTm n}
 
@@ -51,7 +50,7 @@ theorem ones_column (hj : Γ ⊢[PRAAx] lt j h) :
   unfold matEq matEqRow
   ipra_enter [hr,hc] with [hj] using [subst_cell,subst_colOfMat,subst_identityMat,subst_rationalEq,
     subst_ones]
-  ipra_rw [lt_one_eq_zero hr,lt_one_eq_zero hc] using [subst_rationalEq,subst_cell]
+  ipra_rw [Order.eq_zero_of_lt_one hr,Order.eq_zero_of_lt_one hc] using [subst_rationalEq,subst_cell]
   exact rationalEq_of_eq ((colOfMat_at _ _ _ _ (le_refl one)).eqTrans
     ((ones_at (le_refl one) hj).eqTrans
       (identityMat_diag _ _ _ (le_refl one) (le_refl one) (.eqRefl _)).eqSymm))

@@ -1,3 +1,4 @@
+import IPRADerivations.Core.OffsetOrder
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalKernelFamilyDifferences
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalColumnListImage
 
@@ -14,7 +15,6 @@ open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open RationalArgmin (rationalEq subst_rationalEq rationalEq_congr)
 open RationalBlockTriangular (zeroMat subst_zeroMat zeroMat_at)
 open RationalColumnList (pack subst_pack product)
-open private lt_one_eq_zero from IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
 open RationalIntegralBlocks (integerRect)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (matSub)
@@ -36,7 +36,7 @@ private theorem zero_column {A b : PTm n} (matrix : Γ ⊢[PRAAx] matEq A (zeroM
   unfold matEq matEqRow
   ipra_enter [hr,hc] with [matrix,hi] using
     [subst_matEq,subst_zeroMat,subst_colVec,subst_rationalEq,subst_cell]
-  have e := lt_one_eq_zero hc
+  have e := Order.eq_zero_of_lt_one hc
   ipra_rw [e] using [subst_cell,subst_rationalEq,subst_colVec,subst_zeroMat]
   exact rationalEq_congr (colVec_at _ _ _ _ hr).eqSymm
     ((zeroMat_at _ _ _ _ hr hi).eqTrans (zeroMat_at _ _ _ _ hr (le_refl one)).eqSymm)

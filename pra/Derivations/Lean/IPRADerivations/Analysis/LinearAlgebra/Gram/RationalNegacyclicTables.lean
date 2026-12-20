@@ -1,3 +1,4 @@
+import IPRADerivations.Core.OffsetOrder
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalNegacyclicPower
 
 /-! # Multiplication and conjugation tables for Xʰ + 1 -/
@@ -17,8 +18,6 @@ open RationalArgmin (subst_rationalEq)
 open RationalDivision (rationalEq_of_eq)
 open RationalMatrixAlgebra
 open RationalStarAlgebraTraceForm (colOfMat subst_colOfMat colOfMat_at stdCol matMul_stdCol)
-open private lt_one_eq_zero from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalStarAlgebraTraceForm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {i j h : PTm n}
 
@@ -71,7 +70,7 @@ theorem shift_col (t : PTm n) (hj : Γ ⊢[PRAAx] lt j h) :
   unfold matEq matEqRow
   ipra_enter [hi,hz] with [hj] using [subst_cell,subst_rationalEq,subst_colOfMat,
     subst_shiftMatrix,subst_power]
-  ipra_rw [lt_one_eq_zero hz] using [subst_rationalEq,subst_cell]
+  ipra_rw [Order.eq_zero_of_lt_one hz] using [subst_rationalEq,subst_cell]
   exact rationalEq_of_eq ((colOfMat_at _ _ _ _ hi).eqTrans (shift_at _ hi hj))
 
 theorem reflect_col (hj : Γ ⊢[PRAAx] lt j h) :
@@ -79,7 +78,7 @@ theorem reflect_col (hj : Γ ⊢[PRAAx] lt j h) :
   unfold matEq matEqRow
   ipra_enter [hi,hz] with [hj] using [subst_cell,subst_rationalEq,subst_colOfMat,
     subst_conjugation,subst_power,subst_inverseIndex]
-  ipra_rw [lt_one_eq_zero hz] using [subst_rationalEq,subst_cell]
+  ipra_rw [Order.eq_zero_of_lt_one hz] using [subst_rationalEq,subst_cell]
   exact rationalEq_of_eq ((colOfMat_at _ _ _ _ hi).eqTrans (reflect_at hi hj))
 
 #print axioms basis_at
