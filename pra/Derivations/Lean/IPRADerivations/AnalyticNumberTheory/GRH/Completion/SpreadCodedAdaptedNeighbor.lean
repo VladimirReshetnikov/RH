@@ -72,7 +72,7 @@ open RationalSupMetric (numeratorOf denominatorOf subst_numeratorOf subst_denomi
 open SourceCoefficientReductionSignedScalar (signed signed_congr signed_zero signed_one signed_mul)
 open SpreadCodedCyclotomicGramInverse
   (ordinaryCycForm towerAlpha towerBeta towerLattice iterModulus
-   ordinary_tower_discriminant_coprime_of_room)
+   tower_modulus_eq tower_modulus_positive ordinary_tower_discriminant_coprime_of_room)
 open SpreadCodedHermitianNewton (pull_congr)
 open SpreadCodedKroneckerDeterminant
   (isIntCell integerCells integerCells_at isIntCell_congr isIntCell_signed eq_signed_of_isIntCell
@@ -117,8 +117,7 @@ open SpreadCodedTraceFamily
 open SpreadMatrixTrace
   (same row read chain flip pre post assoc star reverse_product subst_same)
 open SpreadNeighborDeterminantDivisor (signed_balance)
-open SpreadNeighborOrdinaryConductor
-  (bases exponents conductor tower_conductor power_product tower_totient subst_conductor)
+open SpreadNeighborOrdinaryConductor (bases exponents tower_totient)
 open SpreadNeighborPullAdjoint (double_adjoint_at self_adjoint_pull self_adjoint_of_pull)
 open SpreadNeighborTraceForm (pull compose subst_pull)
 open SpreadOrthogonalProjector (adjoint gram adjoint_at subst_adjoint)
@@ -1365,21 +1364,8 @@ theorem tower_lattice_det_positive (s e : PTm n) :
     Γ ⊢[PRAAx] positive (scalarDet (towerLattice s e) N) := by
   intro q N
   let x0 := pairT s e
-  have hAlpha : Γ ⊢[PRAAx] inst1 towerAlpha x0 ≐ succ (succ (succ s)) := by
-    simp only [towerAlpha, inst1, PTm.subst_succ, subst_fstT, Syn.subst_var, Matrix.cons_val_zero]
-    exact congrSucc (congrSucc (congrSucc (fst_pair s e)))
-  have hBeta : Γ ⊢[PRAAx] inst1 towerBeta x0 ≐ succ e := by
-    simp only [towerBeta, inst1, PTm.subst_succ, subst_sndT, Syn.subst_var, Matrix.cons_val_zero]
-    exact congrSucc (snd_pair s e)
-  have hCond : Γ ⊢[PRAAx] conductor (inst1 towerAlpha x0) (inst1 towerBeta x0) ≐ q := by
-    refine Prf.eqTrans ?_ (tower_conductor s e).eqSymm
-    ipra_congr (conductor (var 0) (var 1) : PTm 2) with [hAlpha, hBeta] using [subst_conductor]
-  have hMod : Γ ⊢[PRAAx] iterModulus bases (exponents towerAlpha towerBeta) (num 5) x0 ≐ q :=
-    (power_product towerAlpha towerBeta x0).eqTrans hCond
-  have hQ : Γ ⊢[PRAAx] le one q :=
-    Common.one_le_mul _ _ (by ipra_le!)
-      (Common.one_le_mul _ _ (Common.one_le_mul _ _ (by ipra_le!) (one_le_pw (by ipra_le!) e))
-        (one_le_pw (by ipra_le!) s))
+  have hMod := tower_modulus_eq (Γ := Γ) s e
+  have hQ := tower_modulus_positive (Γ := Γ) s e
   have hb : Γ ⊢[PRAAx] le one (succ two * iterModulus bases (exponents towerAlpha towerBeta) (num 5) x0) :=
     Common.one_le_mul _ _ (by ipra_le!) (le_congr (.eqRefl one) hMod.eqSymm hQ)
   have hEx := tower_lattice_inverse_pair_exact (Γ := Γ) s e
@@ -1664,10 +1650,7 @@ theorem tower_to_adapted_neighbor_integer_box (s e U X B_H p k i j : PTm n)
   let M := num 3 * pw (num 3) e * pw two s
   let q := num 18480 * M
   let a := zabs (numeratorOf (fstT (cell X i j)))
-  have hM : Γ ⊢[PRAAx] le one M :=
-    Common.one_le_mul _ _ (Common.one_le_mul _ _ (by ipra_le!) (one_le_pw (by ipra_le!) e))
-      (one_le_pw (by ipra_le!) s)
-  have hQ : Γ ⊢[PRAAx] le one q := Common.one_le_mul _ _ (by ipra_le!) hM
+  have hQ : Γ ⊢[PRAAx] le one q := tower_modulus_positive s e
   have hPhi : Γ ⊢[PRAAx] phi q ≐ num 3840 * M := tower_totient s e
   have hRaw := tower_to_adapted_neighbor_integer_box_raw s e U X (B_H * phi q) p k i j
     hp hXcan hIntX hIso hi hj hDiagH hCapH
@@ -1729,10 +1712,7 @@ theorem adapted_neighbor_to_tower_integer_box (s e U V X B_AU p c k i j : PTm n)
   have hRaw := adapted_to_base_integer_box hEx.andE₁ hp hc hVU
     hEx.andE₂.andE₂.andE₂.andE₁ hEx.andE₂.andE₂.andE₂.andE₂.andE₁
     hEx.andE₂.andE₂.andE₂.andE₂.andE₂ hXcan hIntX hIso hi hj hDiagAU hCapAU hKBnd.andE₂.andE₁
-  have hM : Γ ⊢[PRAAx] le one M :=
-    Common.one_le_mul _ _ (Common.one_le_mul _ _ (by ipra_le!) (one_le_pw (by ipra_le!) e))
-      (one_le_pw (by ipra_le!) s)
-  have hQ : Γ ⊢[PRAAx] le one q := Common.one_le_mul _ _ (by ipra_le!) hM
+  have hQ : Γ ⊢[PRAAx] le one q := tower_modulus_positive s e
   have hPhi : Γ ⊢[PRAAx] phi q ≐ num 3840 * M := tower_totient s e
   have hLHS : Γ ⊢[PRAAx] c * c * (num 9239 * q) * (a * a) ≐ q * (c * c * num 9239 * (a * a)) := by
     ipra_ring

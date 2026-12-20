@@ -44,7 +44,7 @@ open GaussianScalarTriangularDeterminant
   (belowZeros belowRow subst_belowRow diagonalBody diagonalProduct diagonal_body_at upper_triangular_det)
 open GaussianTranslatedNonconstant (recode_congr recode_eq)
 open SpreadCodedCyclotomicGramInverse
-  (towerLattice towerAlpha towerBeta iterWidth ordinary_tower_discriminant_coprime_of_room)
+  (towerLattice towerAlpha towerBeta tower_dimension_eq ordinary_tower_discriminant_coprime_of_room)
 open SpreadCodedHermitianNewton (pull_congr)
 open SpreadCodedKroneckerDeterminant (detPos detNeg detDisc)
 open SpreadCodedLatticeGeometry
@@ -60,8 +60,7 @@ open SpreadCodedTowerHenselSeed
    general_lattice_inverse_pair towerLatticeInv henselLiftOfApprox
    tower_conductor_hensel_at_precision_of_room)
 open SpreadMatrixTrace (same read chain flip pre post subst_same)
-open SpreadNeighborOrdinaryConductor
-  (bases exponents bases_guard conductor tower_conductor degree_totient subst_conductor)
+open SpreadNeighborOrdinaryConductor (bases exponents bases_guard)
 open SpreadNeighborPullAdjoint (self_adjoint_pull)
 open SpreadNeighborTraceForm (pull compose)
 open SpreadOrthogonalProjector (adjoint)
@@ -441,22 +440,8 @@ theorem tower_lattice_self_adjoint (s e : PTm n) :
     let q := num 18480 * (num 3 * pw (num 3) e * pw two s)
     let N := two * phi q
     Γ ⊢[PRAAx] same (adjoint (towerLattice s e) N N) (towerLattice s e) N N := by
-  let q := num 18480 * (num 3 * pw (num 3) e * pw two s)
   let x0 := pairT s e
-  let N := two * phi q
-  have hAlpha : Γ ⊢[PRAAx] inst1 towerAlpha x0 ≐ succ (succ (succ s)) := by
-    simp only [towerAlpha, inst1, PTm.subst_succ, subst_fstT, Syn.subst_var, Matrix.cons_val_zero]
-    exact congrSucc (congrSucc (congrSucc (fst_pair s e)))
-  have hBeta : Γ ⊢[PRAAx] inst1 towerBeta x0 ≐ succ e := by
-    simp only [towerBeta, inst1, PTm.subst_succ, subst_sndT, Syn.subst_var, Matrix.cons_val_zero]
-    exact congrSucc (snd_pair s e)
-  have hCond : Γ ⊢[PRAAx] conductor (inst1 towerAlpha x0) (inst1 towerBeta x0) ≐ q := by
-    refine Prf.eqTrans ?_ (tower_conductor s e).eqSymm
-    ipra_congr (conductor (var 0) (var 1) : PTm 2) with [hAlpha, hBeta] using [subst_conductor]
-  have hPhi : Γ ⊢[PRAAx] phi (conductor (inst1 towerAlpha x0) (inst1 towerBeta x0)) ≐ phi q := by
-    ipra_congr (phi (var 0) : PTm 1) with [hCond] using [phi]
-  have hN : Γ ⊢[PRAAx] two * iterWidth bases (exponents towerAlpha towerBeta) (num 5) x0 ≐ N :=
-    congrMul (.eqRefl two) ((degree_totient towerAlpha towerBeta x0).eqTrans hPhi)
+  have hN := tower_dimension_eq (Γ := Γ) s e
   have hPair := general_lattice_inverse_pair (Γ := Γ) bases (exponents towerAlpha towerBeta) (num 5) x0
     (bases_guard (Γ := Γ) (num 5) x0)
   exact self_adjoint_congr_dim hN hPair.andE₂.andE₂.andE₂.andE₁

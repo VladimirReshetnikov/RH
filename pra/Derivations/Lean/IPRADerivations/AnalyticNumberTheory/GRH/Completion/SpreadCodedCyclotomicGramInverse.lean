@@ -59,9 +59,6 @@ open SpreadCodedKroneckerDeterminant (scalarCellsEqual_refl isIntCell integerRow
   block_kron_discriminant_coprime subst_isIntCell subst_integerRow subst_integerCells
   subst_kron subst_isKron subst_detPos subst_detNeg)
 
-open private one_le_pw from
-  IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianCyclotomicInverse
-
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem general_conductor_discriminant_coprime (P E : PTm 2) (L x p : PTm n)
@@ -136,12 +133,9 @@ theorem ordinary_conductor_discriminant_coprime (α β : PTm 1) (x p : PTm n)
   refine .impI (.impE hRaw.wk ?_)
   exact (rem_congr_left hDetEq.wk).eqTrans Prf.hyp0
 
-theorem ordinary_tower_discriminant_coprime_of_room (s e p : PTm n)
-    (hp : Γ ⊢[PRAAx] prime p)
-    (hRoom : Γ ⊢[PRAAx] le (succ (num 4 * phi (num 18480 * (num 3 * pw (num 3) e * pw two s)))) p) :
-    Γ ⊢[PRAAx] neg (rem (detDisc (towerLattice s e)
-      (two * phi (num 18480 * (num 3 * pw (num 3) e * pw two s)))) p ≐ zero) := by
-  let q := num 18480 * (num 3 * pw (num 3) e * pw two s)
+private theorem tower_conductor_at_pair (s e : PTm n) :
+    Γ ⊢[PRAAx] conductor (inst1 towerAlpha (pairT s e)) (inst1 towerBeta (pairT s e)) ≐
+      num 18480 * (num 3 * pw (num 3) e * pw two s) := by
   let x0 := pairT s e
   have hAlpha : Γ ⊢[PRAAx] inst1 towerAlpha x0 ≐ succ (succ (succ s)) := by
     simp only [towerAlpha, inst1, PTm.subst_succ, subst_fstT, Syn.subst_var, Matrix.cons_val_zero]
@@ -149,20 +143,59 @@ theorem ordinary_tower_discriminant_coprime_of_room (s e p : PTm n)
   have hBeta : Γ ⊢[PRAAx] inst1 towerBeta x0 ≐ succ e := by
     simp only [towerBeta, inst1, PTm.subst_succ, subst_sndT, Syn.subst_var, Matrix.cons_val_zero]
     exact congrSucc (snd_pair s e)
-  have hCond : Γ ⊢[PRAAx] conductor (inst1 towerAlpha x0) (inst1 towerBeta x0) ≐ q := by
-    refine Prf.eqTrans ?_ (tower_conductor s e).eqSymm
-    ipra_congr (conductor (var 0) (var 1) : PTm 2) with [hAlpha, hBeta]
-      using [SpreadNeighborOrdinaryConductor.subst_conductor]
-  have hPhi : Γ ⊢[PRAAx] phi (conductor (inst1 towerAlpha x0) (inst1 towerBeta x0)) ≐ phi q := by
-    ipra_congr (phi (var 0) : PTm 1) with [hCond] using [phi]
-  have he1 : Γ ⊢[PRAAx] le one (pw (num 3) e) := one_le_pw (by ipra_le!) e
-  have hs1 : Γ ⊢[PRAAx] le one (pw two s) := one_le_pw (by ipra_le!) s
-  have hProdPos : Γ ⊢[PRAAx] le (num 3) (num 3 * pw (num 3) e * pw two s) := by
-    have ha : Γ ⊢[PRAAx] le (num 3) (num 3 * pw (num 3) e) :=
-      le_congr (Common.mul_one_right (num 3)) (.eqRefl _) (mul_le_mul_left (num 3) he1)
-    have hb : Γ ⊢[PRAAx] le (num 3 * pw (num 3) e) (num 3 * pw (num 3) e * pw two s) :=
-      le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left _ hs1)
-    exact le_trans ha hb
+  refine Prf.eqTrans ?_ (tower_conductor s e).eqSymm
+  ipra_congr (conductor (var 0) (var 1) : PTm 2) with [hAlpha, hBeta]
+    using [SpreadNeighborOrdinaryConductor.subst_conductor]
+
+/-- Evaluate the iterated prime-power product at the tower exponents. -/
+theorem tower_modulus_eq (s e : PTm n) :
+    Γ ⊢[PRAAx] iterModulus bases (exponents towerAlpha towerBeta) (num 5) (pairT s e) ≐
+      num 18480 * (num 3 * pw (num 3) e * pw two s) :=
+  (power_product towerAlpha towerBeta (pairT s e)).eqTrans (tower_conductor_at_pair s e)
+
+/-- The cyclotomic factor has width equal to the totient of the tower modulus. -/
+theorem tower_width_eq (s e : PTm n) :
+    Γ ⊢[PRAAx] iterWidth bases (exponents towerAlpha towerBeta) (num 5) (pairT s e) ≐
+      phi (num 18480 * (num 3 * pw (num 3) e * pw two s)) := by
+  refine (degree_totient towerAlpha towerBeta (pairT s e)).eqTrans ?_
+  have hCond := tower_conductor_at_pair (Γ := Γ) s e
+  ipra_congr (phi (var 0) : PTm 1) with [hCond] using [phi]
+
+/-- The fixed rank-two block doubles the cyclotomic width. -/
+theorem tower_dimension_eq (s e : PTm n) :
+    Γ ⊢[PRAAx] two * iterWidth bases (exponents towerAlpha towerBeta) (num 5) (pairT s e) ≐
+      two * phi (num 18480 * (num 3 * pw (num 3) e * pw two s)) :=
+  congrMul (.eqRefl two) (tower_width_eq s e)
+
+/-- Scale of the integral inverse of the tower lattice. -/
+theorem tower_scale_eq (s e : PTm n) :
+    Γ ⊢[PRAAx] num 9239 * iterModulus bases (exponents towerAlpha towerBeta) (num 5) (pairT s e) ≐
+      num 9239 * (num 18480 * (num 3 * pw (num 3) e * pw two s)) :=
+  congrMul (.eqRefl (num 9239)) (tower_modulus_eq s e)
+
+private theorem tower_degree_lower (s e : PTm n) :
+    Γ ⊢[PRAAx] le (num 3) (num 3 * pw (num 3) e * pw two s) := by
+  have he1 : Γ ⊢[PRAAx] le one (pw (num 3) e) := pw_one_le (by ipra_le!) e
+  have hs1 : Γ ⊢[PRAAx] le one (pw two s) := pw_one_le Common.one_le_two s
+  have ha : Γ ⊢[PRAAx] le (num 3) (num 3 * pw (num 3) e) :=
+    le_congr (Common.mul_one_right (num 3)) (.eqRefl _) (mul_le_mul_left (num 3) he1)
+  have hb : Γ ⊢[PRAAx] le (num 3 * pw (num 3) e) (num 3 * pw (num 3) e * pw two s) :=
+    le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left _ hs1)
+  exact le_trans ha hb
+
+theorem tower_modulus_positive (s e : PTm n) :
+    Γ ⊢[PRAAx] le one (num 18480 * (num 3 * pw (num 3) e * pw two s)) :=
+  Common.one_le_mul _ _ (by ipra_le!) (le_trans (by ipra_le!) (tower_degree_lower s e))
+
+/-- The room bound excludes every prime factor of the modulus, the inverse scale
+and four times that scale, as required by the discriminant and Hensel arguments. -/
+theorem tower_coprime_of_room (s e p : PTm n)
+    (hp : Γ ⊢[PRAAx] prime p)
+    (hRoom : Γ ⊢[PRAAx] le (succ (num 4 * phi (num 18480 * (num 3 * pw (num 3) e * pw two s)))) p) :
+    let q := num 18480 * (num 3 * pw (num 3) e * pw two s)
+    Γ ⊢[PRAAx] neg (dvd p q) ⋏ (neg (dvd p (num 9239 * q)) ⋏ neg (dvd p (num 4 * (num 9239 * q)))) := by
+  intro q
+  have hProdPos := tower_degree_lower (Γ := Γ) s e
   have hPhiLow : Γ ⊢[PRAAx] le (num 11520) (phi q) := by
     have hMul : Γ ⊢[PRAAx] le (num 3840 * num 3) (num 3840 * (num 3 * pw (num 3) e * pw two s)) :=
       mul_le_mul_left (num 3840) hProdPos
@@ -173,6 +206,8 @@ theorem ordinary_tower_discriminant_coprime_of_room (s e p : PTm n)
       Order.succ_le_succ (mul_le_mul_left (num 4) hPhiLow)
     exact le_trans (le_congr (by ipra_ring : Γ ⊢[PRAAx] num 46081 ≐ succ (num 4 * num 11520)).eqSymm
       (.eqRefl _) hStep1) hRoom
+  have h4 : Γ ⊢[PRAAx] neg (rem (num 4) p ≐ zero) :=
+    not_dvd_of_lt (by ipra_le!) (lt_of_lt_of_le (Foundations.NumeralPrimes.num_lt (by norm_num)) hPFloor)
   have h9239 : Γ ⊢[PRAAx] neg (rem (num 9239) p ≐ zero) :=
     not_dvd_of_lt (by ipra_le!) (lt_of_lt_of_le (Foundations.NumeralPrimes.num_lt (by norm_num)) hPFloor)
   have h18480 : Γ ⊢[PRAAx] neg (rem (num 18480) p ≐ zero) :=
@@ -185,19 +220,33 @@ theorem ordinary_tower_discriminant_coprime_of_room (s e p : PTm n)
   have hPow2 := SpreadNeighborDeterminantDivisor.prime_to_power hp h2 s
   have hQNz : Γ ⊢[PRAAx] neg (rem q p ≐ zero) :=
     prime_not_dvd_mul hp h18480 (prime_not_dvd_mul hp (prime_not_dvd_mul hp h3 hPow3) hPow2)
-  have hCondNz : Γ ⊢[PRAAx] neg (rem (conductor (inst1 towerAlpha x0) (inst1 towerBeta x0)) p ≐ zero) := by
-    refine .impI (.impE hQNz.wk ?_)
-    exact (rem_congr_left hCond.wk.eqSymm).eqTrans Prf.hyp0
-  have hCop := ordinary_conductor_discriminant_coprime towerAlpha towerBeta x0 p hp h9239 hCondNz
-  have hDetEq : Γ ⊢[PRAAx] detDisc (towerLattice s e)
-        (two * phi (conductor (inst1 towerAlpha x0) (inst1 towerBeta x0))) ≐
-      detDisc (towerLattice s e) (two * phi q) :=
-    detDisc_congr (congrMul (.eqRefl two) hPhi)
-  refine .impI (.impE hCop.wk ?_)
-  exact (rem_congr_left hDetEq.wk).eqTrans Prf.hyp0
+  have hd := prime_not_dvd_mul hp h9239 hQNz
+  exact .andI hQNz (.andI hd (prime_not_dvd_mul hp h4 hd))
+
+theorem ordinary_tower_discriminant_coprime_of_room (s e p : PTm n)
+    (hp : Γ ⊢[PRAAx] prime p)
+    (hRoom : Γ ⊢[PRAAx] le (succ (num 4 * phi (num 18480 * (num 3 * pw (num 3) e * pw two s)))) p) :
+    Γ ⊢[PRAAx] neg (rem (detDisc (towerLattice s e)
+      (two * phi (num 18480 * (num 3 * pw (num 3) e * pw two s)))) p ≐ zero) := by
+  let x0 := pairT s e
+  have hCop := tower_coprime_of_room s e p hp hRoom
+  have hScale := tower_scale_eq (Γ := Γ) s e
+  have hNz : Γ ⊢[PRAAx] neg (dvd p (num 9239 * iterModulus bases (exponents towerAlpha towerBeta) (num 5) x0)) :=
+    .impI (hCop.andE₂.andE₁.wk.impE (dvd_congr (d := p) hScale.wk Prf.hyp0))
+  have hRaw := general_conductor_discriminant_coprime bases (exponents towerAlpha towerBeta)
+    (num 5) x0 p hp (bases_guard (num 5) x0) hNz
+  have hDet := detDisc_congr (K := towerLattice s e) (tower_dimension_eq (Γ := Γ) s e)
+  refine .impI (.impE hRaw.wk ?_)
+  exact dvd_congr (d := p) hDet.wk.eqSymm Prf.hyp0
 
 #print axioms general_conductor_discriminant_coprime
 #print axioms ordinary_conductor_discriminant_coprime
+#print axioms tower_modulus_eq
+#print axioms tower_width_eq
+#print axioms tower_dimension_eq
+#print axioms tower_scale_eq
+#print axioms tower_modulus_positive
+#print axioms tower_coprime_of_room
 #print axioms ordinary_tower_discriminant_coprime_of_room
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadCodedCyclotomicGramInverse

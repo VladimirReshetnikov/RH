@@ -43,27 +43,15 @@ open SpreadMatrixTrace (same chain pre flip)
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
 
 open GaussianRationalRightMapRank (rightMap)
-open SpreadNeighborOrdinaryConductor
-  (bases exponents bases_guard conductor tower_conductor degree_totient subst_conductor)
-open SpreadCodedCyclotomicGramInverse (towerAlpha towerBeta iterWidth)
+open SpreadNeighborOrdinaryConductor (bases exponents bases_guard)
+open SpreadCodedCyclotomicGramInverse (towerAlpha towerBeta iterWidth tower_dimension_eq)
 open SpreadCodedTowerHenselSeed
   (general_lattice_inverse_pair matIntegral_of_integerCells matIntegral_congr_dim)
 
 theorem tower_width (s e : PTm n) :
     Γ ⊢[PRAAx] two * iterWidth bases (exponents towerAlpha towerBeta) (num 5) (pairT s e)
-      ≐ width s e := by
-  let x := pairT s e
-  have a : Γ ⊢[PRAAx] inst1 towerAlpha x ≐ succ (succ (succ s)) := by
-    simp only [towerAlpha, inst1, PTm.subst_succ, subst_fstT, Syn.subst_var, Matrix.cons_val_zero]
-    exact congrSucc (congrSucc (congrSucc (fst_pair s e)))
-  have b : Γ ⊢[PRAAx] inst1 towerBeta x ≐ succ e := by
-    simp only [towerBeta, inst1, PTm.subst_succ, subst_sndT, Syn.subst_var, Matrix.cons_val_zero]
-    exact congrSucc (snd_pair s e)
-  have c : Γ ⊢[PRAAx] conductor (inst1 towerAlpha x) (inst1 towerBeta x) ≐ modulus s e := by
-    refine Prf.eqTrans ?_ (tower_conductor s e).eqSymm
-    ipra_congr (conductor (var 0) (var 1) : PTm 2) with [a, b] using [subst_conductor]
-  refine congrMul (.eqRefl two) ((degree_totient towerAlpha towerBeta x).eqTrans ?_)
-  ipra_congr (phi (var 0) : PTm 1) with [c] using [phi]
+      ≐ width s e :=
+  tower_dimension_eq s e
 
 theorem tower_integral (s e : PTm n) {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) :
     Γ ⊢[PRAAx] matIntegral p (towerLattice s e) (width s e) (width s e) := by

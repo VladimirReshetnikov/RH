@@ -63,7 +63,7 @@ open RationalGaussianEmbedding (embed_canonical)
 open RationalSupMetric (numeratorOf)
 open SpreadCodedCyclotomicGramInverse
   (iterWidth iterForm iter_spec ordinaryCycForm
-   towerAlpha towerBeta towerLattice)
+   towerAlpha towerBeta towerLattice tower_width_eq)
 open SpreadCodedHermitianNewton (pull_congr)
 open SpreadCodedKroneckerDeterminant
   (kron isKron kron_isKron kron_read isKron_at integerCells isIntCell subst_integerCells subst_integerRow
@@ -91,7 +91,7 @@ open SpreadCodedTowerHenselSeed
 open SpreadMatrixTrace
   (same row subst_same subst_row read flip chain pre post assoc reverse_product)
 open SpreadNeighborOrdinaryBlock (lt_two_cases block block00 block01 block10 block11 subst_block)
-open SpreadNeighborOrdinaryConductor (bases exponents bases_guard conductor tower_conductor)
+open SpreadNeighborOrdinaryConductor (bases exponents bases_guard)
 open SpreadNeighborTraceForm (pull subst_pull compose)
 open SpreadOrthogonalProjector (adjoint subst_adjoint adjoint_at)
 
@@ -1152,24 +1152,6 @@ theorem general_lattice_pull_omega (P E : PTm 2) (L x : PTm n)
         (two * w) (two * w) := by
   have hSpec := iter_spec P E L x hBases
   exact kron_block_pull_omega (canonicalCells_of_integerCells hSpec.andE₂.andE₂.andE₁)
-
-private theorem tower_width_eq (s e : PTm n) :
-    let q := num 18480 * (num 3 * pw (num 3) e * pw two s)
-    Γ ⊢[PRAAx] iterWidth bases (exponents towerAlpha towerBeta) (num 5) (pairT s e) ≐ phi q := by
-  intro q
-  have hAlpha : Γ ⊢[PRAAx] inst1 towerAlpha (pairT s e) ≐ succ (succ (succ s)) := by
-    simp only [towerAlpha, inst1, PTm.subst_succ, subst_fstT, Syn.subst_var, Matrix.cons_val_zero]
-    exact congrSucc (congrSucc (congrSucc (fst_pair s e)))
-  have hBeta : Γ ⊢[PRAAx] inst1 towerBeta (pairT s e) ≐ succ e := by
-    simp only [towerBeta, inst1, PTm.subst_succ, subst_sndT, Syn.subst_var, Matrix.cons_val_zero]
-    exact congrSucc (snd_pair s e)
-  have hCond : Γ ⊢[PRAAx] conductor (inst1 towerAlpha (pairT s e)) (inst1 towerBeta (pairT s e)) ≐ q := by
-    refine Prf.eqTrans ?_ (tower_conductor s e).eqSymm
-    ipra_congr (conductor (var 0) (var 1) : PTm 2) with [hAlpha, hBeta]
-      using [SpreadNeighborOrdinaryConductor.subst_conductor]
-  have hPhi : Γ ⊢[PRAAx] phi (conductor (inst1 towerAlpha (pairT s e)) (inst1 towerBeta (pairT s e))) ≐ phi q := by
-    ipra_congr (phi (var 0) : PTm 1) with [hCond] using [phi]
-  exact (SpreadNeighborOrdinaryConductor.degree_totient towerAlpha towerBeta (pairT s e)).eqTrans hPhi
 
 private theorem tower_lattice_kron_eq (s e : PTm n) :
     let q := num 18480 * (num 3 * pw (num 3) e * pw two s)

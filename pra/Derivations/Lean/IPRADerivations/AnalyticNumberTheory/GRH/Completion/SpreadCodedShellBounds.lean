@@ -61,7 +61,8 @@ open RationalNormalForm (denominator_positive positive_integer_cancel)
 open RationalRepresentations (represents_self)
 open RationalSupMetric (numeratorOf denominatorOf)
 open SpreadCodedCyclotomicGramInverse
-  (towerLattice towerAlpha towerBeta iterWidth iterModulus iterInvFrame iter_spec)
+  (towerLattice towerAlpha towerBeta iterWidth iterModulus iterInvFrame iter_spec
+   tower_dimension_eq tower_scale_eq)
 open SpreadCodedKroneckerDeterminant
   (kron isKron kron_isKron isKron_at integerCells isIntCell integerCells_at
    scalarCellsEqual_of_isKron gram_kron adjBlock adjBlock_gram adjPrimal
@@ -81,8 +82,7 @@ open SpreadCodedTowerHenselSeed
    qmul_naturalPoint_ofGaussian_oneCode point_naturalPoint point_ofGaussian_oneCode
    self_adjoint_congr_dim same_of_scalarCellsEqual same_congr_dim rightMap_scale_id_congr)
 open SpreadMatrixTrace (same read chain flip pre post assoc reverse_product subst_same)
-open SpreadNeighborOrdinaryConductor
-  (bases exponents bases_guard conductor tower_conductor degree_totient power_product subst_conductor)
+open SpreadNeighborOrdinaryConductor (bases exponents bases_guard)
 open SpreadNeighborPullAdjoint (self_adjoint_pull)
 open SpreadNeighborTraceForm (pull)
 open SpreadOrthogonalProjector (adjoint adjoint_at gram subst_adjoint subst_gram)
@@ -867,26 +867,6 @@ theorem general_lattice_isometry_bound (P E : PTm 2) (L x X G : PTm n) (i j : PT
   exact coded_isometry_entry_bound_of_gram_inv hPair.andE₁ hXcan hPair.andE₂.andE₂.andE₂.andE₁ hGram
     hPair.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂ hIso hi hj
 
-private theorem tower_dim_and_mod_eq (s e : PTm n) :
-    let q := num 18480 * (num 3 * pw (num 3) e * pw two s)
-    let x0 := pairT s e
-    (Γ ⊢[PRAAx] two * iterWidth bases (exponents towerAlpha towerBeta) (num 5) x0 ≐ two * phi q) ∧
-    (Γ ⊢[PRAAx] num 9239 * iterModulus bases (exponents towerAlpha towerBeta) (num 5) x0 ≐ num 9239 * q) := by
-  intro q x0
-  have hAlpha : Γ ⊢[PRAAx] inst1 towerAlpha x0 ≐ succ (succ (succ s)) := by
-    simp only [towerAlpha, inst1, PTm.subst_succ, subst_fstT, Syn.subst_var, Matrix.cons_val_zero]
-    exact congrSucc (congrSucc (congrSucc (fst_pair s e)))
-  have hBeta : Γ ⊢[PRAAx] inst1 towerBeta x0 ≐ succ e := by
-    simp only [towerBeta, inst1, PTm.subst_succ, subst_sndT, Syn.subst_var, Matrix.cons_val_zero]
-    exact congrSucc (snd_pair s e)
-  have hCond : Γ ⊢[PRAAx] conductor (inst1 towerAlpha x0) (inst1 towerBeta x0) ≐ q := by
-    refine Prf.eqTrans ?_ (tower_conductor s e).eqSymm
-    ipra_congr (conductor (var 0) (var 1) : PTm 2) with [hAlpha, hBeta] using [subst_conductor]
-  have hPhi : Γ ⊢[PRAAx] phi (conductor (inst1 towerAlpha x0) (inst1 towerBeta x0)) ≐ phi q := by
-    ipra_congr (phi (var 0) : PTm 1) with [hCond] using [phi]
-  exact ⟨congrMul (.eqRefl two) ((degree_totient towerAlpha towerBeta x0).eqTrans hPhi),
-    congrMul (.eqRefl (num 9239)) ((power_product towerAlpha towerBeta x0).eqTrans hCond)⟩
-
 theorem tower_lattice_inv_gram (s e : PTm n) :
     let q := num 18480 * (num 3 * pw (num 3) e * pw two s)
     let x0 := pairT s e
@@ -898,7 +878,7 @@ theorem tower_lattice_inv_gram (s e : PTm n) :
     let b := succ two * iterModulus bases (exponents towerAlpha towerBeta) (num 5) x0
     Γ ⊢[PRAAx] same A (gram F b N) N N := by
   intro q x0 N A F b
-  have hN := (tower_dim_and_mod_eq (Γ := Γ) s e).1
+  have hN := tower_dimension_eq (Γ := Γ) s e
   have hGram0 := general_lattice_inv_gram (Γ := Γ) bases (exponents towerAlpha towerBeta) (num 5) x0
     (bases_guard (Γ := Γ) (num 5) x0)
   have hGram1 := same_congr_dim hN hN hGram0
@@ -932,9 +912,8 @@ theorem tower_lattice_inverse_pair_exact (s e : PTm n) :
          (same A (gram F b N) N N ⋏
           same (rightMap A K N N N) (matScale (naturalPoint d) (matId N) N N) N N)))) := by
   intro q x0 K A N d F b
-  have hDims := tower_dim_and_mod_eq (Γ := Γ) s e
-  have hN := hDims.1
-  have hdFull := hDims.2
+  have hN := tower_dimension_eq (Γ := Γ) s e
+  have hdFull := tower_scale_eq (Γ := Γ) s e
   have hPair := general_lattice_inverse_pair (Γ := Γ) bases (exponents towerAlpha towerBeta) (num 5) x0
     (bases_guard (Γ := Γ) (num 5) x0)
   have hNatD : Γ ⊢[PRAAx]

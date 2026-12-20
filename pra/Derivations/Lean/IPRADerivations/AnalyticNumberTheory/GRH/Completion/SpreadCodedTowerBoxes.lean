@@ -66,6 +66,7 @@ open RationalSupMetric (numeratorOf denominatorOf)
 open SpreadCodedCyclotomicGramInverse
   (idMat scaleDiag primeBlock primeInv ppForm ppInv iterWidth iterModulus iterForm iterInv
    iter_spec primeBlock_at primeInv_at ordinaryLattice towerAlpha towerBeta towerLattice
+   tower_width_eq tower_dimension_eq tower_modulus_positive
    subst_idMat subst_scaleDiag subst_primeBlock subst_primeInv subst_ppForm subst_ppInv
    subst_iterWidth subst_iterForm subst_iterInv
    iterWidth_zero iterWidth_succ iterForm_zero iterForm_succ iterInv_zero iterInv_succ)
@@ -91,9 +92,7 @@ open SpreadCodedTowerHenselSeed
 open SpreadMatrixTrace (same read chain flip pre post assoc reverse_product subst_same)
 open SpreadNeighborOrdinaryBlock
   (lt_two_cases block block00 block11)
-open SpreadNeighborOrdinaryConductor
-  (bases exponents bases_guard conductor tower_conductor tower_totient
-   degree_totient power_product subst_conductor)
+open SpreadNeighborOrdinaryConductor (bases exponents bases_guard tower_totient)
 open SpreadNeighborTraceForm (pull)
 open SpreadOrthogonalProjector (adjoint)
 
@@ -502,26 +501,6 @@ theorem general_lattice_inv_diag_bound (P E : PTm 2) (L x i : PTm n)
     positive_congr (qsub_congr (.eqRefl _) hNatEq.eqSymm) (positive_qsub_naturalPoint_of_le hCapLe)
   exact .andI hNatEq (.andI hPosSub hCapLe)
 
-private theorem tower_width_and_mod_eq (s e : PTm n) :
-    let q := num 18480 * (num 3 * pw (num 3) e * pw two s)
-    let x0 := pairT s e
-    (Γ ⊢[PRAAx] iterWidth bases (exponents towerAlpha towerBeta) (num 5) x0 ≐ phi q) ∧
-    (Γ ⊢[PRAAx] two * iterWidth bases (exponents towerAlpha towerBeta) (num 5) x0 ≐ two * phi q) := by
-  intro q x0
-  have hAlpha : Γ ⊢[PRAAx] inst1 towerAlpha x0 ≐ succ (succ (succ s)) := by
-    simp only [towerAlpha, inst1, PTm.subst_succ, subst_fstT, Syn.subst_var, Matrix.cons_val_zero]
-    exact congrSucc (congrSucc (congrSucc (fst_pair s e)))
-  have hBeta : Γ ⊢[PRAAx] inst1 towerBeta x0 ≐ succ e := by
-    simp only [towerBeta, inst1, PTm.subst_succ, subst_sndT, Syn.subst_var, Matrix.cons_val_zero]
-    exact congrSucc (snd_pair s e)
-  have hCond : Γ ⊢[PRAAx] conductor (inst1 towerAlpha x0) (inst1 towerBeta x0) ≐ q := by
-    refine Prf.eqTrans ?_ (tower_conductor s e).eqSymm
-    ipra_congr (conductor (var 0) (var 1) : PTm 2) with [hAlpha, hBeta] using [subst_conductor]
-  have hPhi : Γ ⊢[PRAAx] phi (conductor (inst1 towerAlpha x0) (inst1 towerBeta x0)) ≐ phi q := by
-    ipra_congr (phi (var 0) : PTm 1) with [hCond] using [phi]
-  have hW := (degree_totient towerAlpha towerBeta x0).eqTrans hPhi
-  exact ⟨hW, congrMul (.eqRefl two) hW⟩
-
 private theorem pw_two_five : Γ ⊢[PRAAx] pw two (num 5 : PTm n) ≐ num 32 := by
   have h0 : Γ ⊢[PRAAx] pw two (zero : PTm n) ≐ one := pw_zero two
   have h1 : Γ ⊢[PRAAx] pw two (one : PTm n) ≐ two :=
@@ -543,14 +522,14 @@ theorem tower_lattice_diag_bound (s e j : PTm n)
       (positive (qsub (naturalPoint (num 4620 * phi q)) (cell K j j)) ⋏
        le (natVal (cell K j j)) (num 4620 * phi q)) := by
   intro q K
-  have hEqs := tower_width_and_mod_eq (Γ := Γ) s e
-  have hj' := lt_congr (.eqRefl j) hEqs.2.eqSymm hj
+  have hN := tower_dimension_eq (Γ := Γ) s e
+  have hj' := lt_congr (.eqRefl j) hN.eqSymm hj
   have hB := general_lattice_diag_bound bases (exponents towerAlpha towerBeta) (num 5) (pairT s e) j
     (bases_guard (num 5) (pairT s e)) hj'
   have hCapEq : Γ ⊢[PRAAx]
       num 4620 * iterWidth bases (exponents towerAlpha towerBeta) (num 5) (pairT s e) ≐
         num 4620 * phi q :=
-    congrMul (.eqRefl (num 4620)) hEqs.1
+    congrMul (.eqRefl (num 4620)) (tower_width_eq s e)
   exact .andI hB.andE₁
     (.andI (positive_congr (qsub_congr (natural_congr hCapEq) (.eqRefl _)) hB.andE₂.andE₁)
       (le_congr (.eqRefl _) hCapEq hB.andE₂.andE₂))
@@ -563,8 +542,8 @@ theorem tower_lattice_inv_diag_bound (s e i : PTm n)
       (positive (qsub (naturalPoint (num 147840)) (cell A i i)) ⋏
        le (natVal (cell A i i)) (num 147840)) := by
   intro A
-  have hEqs := tower_width_and_mod_eq (Γ := Γ) s e
-  have hi' := lt_congr (.eqRefl i) hEqs.2.eqSymm hi
+  have hN := tower_dimension_eq (Γ := Γ) s e
+  have hi' := lt_congr (.eqRefl i) hN.eqSymm hi
   have hB := general_lattice_inv_diag_bound bases (exponents towerAlpha towerBeta) (num 5) (pairT s e) i
     (bases_guard (num 5) (pairT s e)) hi'
   have hCapEq : Γ ⊢[PRAAx] num 4620 * pw two (num 5 : PTm n) ≐ num 147840 :=
@@ -715,10 +694,7 @@ private theorem scaled_const_box_of_tower_ineq {s e a scale : PTm n}
     Γ ⊢[PRAAx] lt a (num 124 * scale) := by
   let M := num 3 * pw (num 3) e * pw two s
   let q := num 18480 * M
-  have hM : Γ ⊢[PRAAx] le one M :=
-    Common.one_le_mul _ _ (Common.one_le_mul _ _ (by ipra_le!) (one_le_pw (by ipra_le!) e))
-      (one_le_pw (by ipra_le!) s)
-  have hC : Γ ⊢[PRAAx] le one q := Common.one_le_mul _ _ (by ipra_le!) hM
+  have hC : Γ ⊢[PRAAx] le one q := tower_modulus_positive s e
   have hPhi : Γ ⊢[PRAAx] phi q ≐ num 3840 * M := tower_totient s e
   have hLHS : Γ ⊢[PRAAx] num 9239 * q * (a * a) ≐ q * (num 9239 * (a * a)) := by ipra_ring
   have hRHS1 : Γ ⊢[PRAAx]
