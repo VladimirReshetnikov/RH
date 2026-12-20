@@ -265,6 +265,18 @@ theorem add_zero_left (a : PTm n) : Γ ⊢[PRAAx] add scalarZero a ≐ recode a 
 theorem add_zero_right (a : PTm n) : Γ ⊢[PRAAx] add a scalarZero ≐ recode a :=
   (add_commutative a scalarZero).eqTrans (add_zero_left a)
 
+/-- Adding zero preserves the represented rational, even for a noncanonical input code. -/
+theorem rationalEq_add_zero_left (a : PTm n) : Γ ⊢[PRAAx] rationalEq (add scalarZero a) a :=
+  rationalEq_trans (rationalEq_of_eq (add_zero_left a)) (rationalEq_recode a)
+
+theorem rationalEq_add_zero_right (a : PTm n) : Γ ⊢[PRAAx] rationalEq (add a scalarZero) a :=
+  rationalEq_trans (rationalEq_of_eq (add_zero_right a)) (rationalEq_recode a)
+
+theorem rationalEq_add_zero_zero {a b : PTm n}
+    (ha : Γ ⊢[PRAAx] rationalEq a scalarZero) (hb : Γ ⊢[PRAAx] rationalEq b scalarZero) :
+    Γ ⊢[PRAAx] rationalEq (add a b) scalarZero :=
+  rationalEq_trans (rationalEq_add_congr ha hb) (rationalEq_add_zero_left scalarZero)
+
 theorem subtract_zero_right (a : PTm n) : Γ ⊢[PRAAx] subtract a scalarZero ≐ recode a := by
   have neg0 : Γ ⊢[PRAAx] negative (scalarZero : PTm n) ≐ scalarZero := by
     refine canonical_equal _ _ _ _ _ _ (negative_guard _) (normalize_well_formed _ _ (le_refl one))
@@ -317,6 +329,23 @@ theorem multiply_zero_left (a : PTm n) : Γ ⊢[PRAAx] multiply scalarZero a ≐
 theorem multiply_zero_right (a : PTm n) : Γ ⊢[PRAAx] multiply a scalarZero ≐ scalarZero :=
   (multiply_commutative a scalarZero).eqTrans (multiply_zero_left a)
 
+/-- Rational multiplication normalizes its output, so either zero factor gives the zero code. -/
+theorem multiply_eq_zero_left {a b : PTm n} (ha : Γ ⊢[PRAAx] rationalEq a scalarZero) :
+    Γ ⊢[PRAAx] multiply a b ≐ scalarZero :=
+  (multiply_rationalEq_congr ha (rationalEq_refl b)).eqTrans (multiply_zero_left b)
+
+theorem multiply_eq_zero_right {a b : PTm n} (hb : Γ ⊢[PRAAx] rationalEq b scalarZero) :
+    Γ ⊢[PRAAx] multiply a b ≐ scalarZero :=
+  (multiply_commutative a b).eqTrans (multiply_eq_zero_left hb)
+
+theorem rationalEq_multiply_zero_left {a b : PTm n} (ha : Γ ⊢[PRAAx] rationalEq a scalarZero) :
+    Γ ⊢[PRAAx] rationalEq (multiply a b) scalarZero :=
+  rationalEq_of_eq (multiply_eq_zero_left ha)
+
+theorem rationalEq_multiply_zero_right {a b : PTm n} (hb : Γ ⊢[PRAAx] rationalEq b scalarZero) :
+    Γ ⊢[PRAAx] rationalEq (multiply a b) scalarZero :=
+  rationalEq_of_eq (multiply_eq_zero_right hb)
+
 theorem multiply_one_left (a : PTm n) : Γ ⊢[PRAAx] multiply scalarOne a ≐ recode a := by
   have hl := represents_multiply (Γ := Γ) scalarOne a _ _ _ _
     (normalize_preserves_value (ZT.ofNat one) one (le_refl one)) (represents_self a)
@@ -328,6 +357,12 @@ theorem multiply_one_left (a : PTm n) : Γ ⊢[PRAAx] multiply scalarOne a ≐ r
 
 theorem multiply_one_right (a : PTm n) : Γ ⊢[PRAAx] multiply a scalarOne ≐ recode a :=
   (multiply_commutative a scalarOne).eqTrans (multiply_one_left a)
+
+theorem rationalEq_multiply_one_left (a : PTm n) : Γ ⊢[PRAAx] rationalEq (multiply scalarOne a) a :=
+  rationalEq_trans (rationalEq_of_eq (multiply_one_left a)) (rationalEq_recode a)
+
+theorem rationalEq_multiply_one_right (a : PTm n) : Γ ⊢[PRAAx] rationalEq (multiply a scalarOne) a :=
+  rationalEq_trans (rationalEq_of_eq (multiply_one_right a)) (rationalEq_recode a)
 
 /-! ## Reciprocal and division identities -/
 
@@ -496,6 +531,15 @@ theorem positive_scaled_weight (a : PTm n) (h : Γ ⊢[PRAAx] positive a) :
 #print axioms add_rationalEq_congr
 #print axioms multiply_rationalEq_congr
 #print axioms subtract_rationalEq_congr
+#print axioms rationalEq_add_zero_left
+#print axioms rationalEq_add_zero_right
+#print axioms rationalEq_add_zero_zero
+#print axioms multiply_eq_zero_left
+#print axioms multiply_eq_zero_right
+#print axioms rationalEq_multiply_zero_left
+#print axioms rationalEq_multiply_zero_right
+#print axioms rationalEq_multiply_one_left
+#print axioms rationalEq_multiply_one_right
 #print axioms zabs_eq_zero_of_rationalEq_zero
 #print axioms rationalEq_zero_of_zabs_eq_zero
 #print axioms multiply_reciprocal_right
