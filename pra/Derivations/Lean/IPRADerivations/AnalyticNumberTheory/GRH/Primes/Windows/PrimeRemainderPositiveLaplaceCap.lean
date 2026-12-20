@@ -13,16 +13,15 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderPositiveLaplace
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit unit_positive subst_unit)
-open GaussianDominantPairAlgebra (radiusPoint radius_congr radiusNumerator radius_represents subst_radiusPoint)
+open GaussianDominantPairAlgebra (radiusPoint radius_congr subst_radiusPoint)
 open GaussianEulerIncompleteFactorialDenominator (radius_add_same radius_rescale)
 open GaussianPositiveExponentialOrder (radius_real_representation)
 open GaussianPositiveRealArithmetic (positiveTerms)
 open GaussianRationalFiniteSum (sum subst_sum)
 open GaussianRationalFubini (columnSumBody column_sum_at)
-open GaussianRationalHorner (qadd qzero canonical_unique ofGaussian_canonical zero_represents)
+open GaussianRationalHorner (qadd qzero)
 open GaussianRationalMetric (comparison_of_cleared)
 open GaussianRationalSyntheticBounds (add_monotone)
-open GaussianRationalSyntheticDivision (qzero_canonical)
 open PrimeRemainderPositiveLaplaceMoments (matrix shiftedPrefix moment_cutoff_order shifted_prefix_as_moments)
 open RationalArgmin (rationalLE rationalLE_congr transitive)
 open RationalGaussianRealPart (real_add)
@@ -50,9 +49,7 @@ private theorem inv_zero (B : PTm n) : Γ ⊢[PRAAx] dyadicRadius B zero ≐ qze
   have den : Γ ⊢[PRAAx] unit (zero : PTm n) ≐ one := pw_zero two
   have num : Γ ⊢[PRAAx] two*B*pred (unit zero) ≐ zero :=
     (congrMul (.eqRefl _) ((congrPred den).eqTrans (pred_succ zero))).eqTrans (mul_zero _)
-  exact (radius_congr num den).eqTrans (canonical_unique _ _ (radiusNumerator zero) one
-    (ofGaussian_canonical _ _ (le_refl one)) qzero_canonical (le_refl one)
-    (radius_represents zero one (le_refl one)) (zero_represents one))
+  exact radius_congr num den
 
 private theorem inv_step (B j : PTm n) :
     Γ ⊢[PRAAx] qadd (dyadicRadius B j) (radiusPoint B (unit j)) ≐ dyadicRadius B (succ j) := by

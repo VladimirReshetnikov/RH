@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRadiusBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRationalEntryFactors
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRationalEntryProjection
 
@@ -16,8 +17,9 @@ open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (wt)
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (Lam lamB)
 open CharacterRootPhaseCutoffs (phasePrecisionFloor)
 open GammaEulerMesh (factorial_positive)
-open GaussianCoefficientNameBounds (bounded_radius_mono unit unit_positive)
-open GaussianDominantPairAlgebra (radiusPoint radius_bounded radius_congr radius_multiply)
+open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianRadiusBounds (unit_radius)
+open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_multiply)
 open GaussianRationalDistanceOrder
   (distance_congr distance_radius_mono distance_radius_mono_den distance_symmetric distance_triangle_same norm_from_distance_same)
 open GaussianRationalHorner (positive_product qmul qmul_canonical)
@@ -48,10 +50,6 @@ open SignedGammaWindowSelection (Grid)
 open SignedGammaWindowSelection.Grid (scalarAt)
 
 variable {n m : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem unit_radius (U V : PTm n) (hV : Γ ⊢[PRAAx] le one V) (huv : Γ ⊢[PRAAx] le U V) :
-    Γ ⊢[PRAAx] bounded (radiusPoint U V) one one := bounded_radius_mono _ _ _ _ _ hV (le_refl one)
-    (le_congr (Common.mul_one_right U).eqSymm (one_mul V).eqSymm huv) (radius_bounded U V hV)
 
 /-- At a genuinely occupied row, join the literal positive power, the
 negative suffix factor, the harmonic factorials, and the switched character row. -/

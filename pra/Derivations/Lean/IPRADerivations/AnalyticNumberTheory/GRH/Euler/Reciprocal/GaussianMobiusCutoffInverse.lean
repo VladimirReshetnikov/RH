@@ -10,10 +10,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.GaussianMobiusCutoffInverse
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalHorner (qmul qadd qzero qmul_canonical subst_qmul canonical_unique ofGaussian_canonical zero_represents)
-open GaussianRationalSyntheticDivision (qone qmul_congr qadd_congr qzero_canonical qzero_add qmul_zero_left)
-open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_represents radius_congr radius_one subst_radiusPoint)
-open GaussianRationalFiniteSum (sum addBody inst2_addBody sum_add)
+open GaussianRationalHorner (qmul qadd qzero qmul_canonical subst_qmul)
+open GaussianRationalSyntheticDivision (qone qmul_congr qadd_congr qzero_add qmul_zero_left)
+open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_one subst_radiusPoint)
+open GaussianRationalFiniteSum (sum)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono_same)
 open GaussianRationalRiemannRefinement (termsDistance sum_distance)
@@ -49,9 +49,7 @@ private theorem delta_prefix (w : PTm 2) (x B X : PTm n) (hX : Γ ⊢[PRAAx] le 
     have hi : Δ ⊢[PRAAx] le one i := Prf.hyp0
     have hn : Δ ⊢[PRAAx] neg (succ i ≐ one) :=
       .impI (.impE (Common.ne_of_lt (Common.lt_succ_of_le hi)).wk Prf.hyp0.eqSymm)
-    have eq := (radius_congr (eqb_of_ne hn) (.eqRefl one)).eqTrans
-      (canonical_unique _ _ (radiusNumerator zero) one (ofGaussian_canonical _ _ (le_refl one))
-        qzero_canonical (le_refl one) (radius_represents zero one (le_refl one)) (zero_represents one))
+    have eq : Δ ⊢[PRAAx] radiusPoint _ one ≐ qzero := radius_congr (eqb_of_ne hn) (.eqRefl one)
     let a := inst2 w (succ i) (Syn.shift x)
     exact (delta_at (Γ := Δ) w (Syn.shift x) (Syn.shift B) i).eqTrans
       ((qmul_congr (.eqRefl a) eq).eqTrans ((GaussianRationalPowerAlgebra.qmul_commutative a qzero).eqTrans (qmul_zero_left a)))

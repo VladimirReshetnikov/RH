@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRadiusBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.WideCapTruncation
 import IPRADerivations.Analysis.Exponential.FiniteSeries.Products.GaussianScalarExponentialDiagonal
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianRationalMatrixFiniteSums
@@ -41,7 +42,7 @@ open LeanProofs.IPRA.Combinatorics.Vandermonde (gb_above)
 open LeanProofs.IPRA.Combinatorics.Binomial (binom)
 open LeanProofs.IPRA.Combinatorics.BinomialIdentities (binom_eq)
 open LeanProofs.IPRA.Combinatorics.Stirling (gle_of_le)
-open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_power subst_radiusPoint)
+open GaussianDominantPairAlgebra (radiusPoint radius_power subst_radiusPoint)
 open GaussianRationalHorner (qadd qmul qzero subst_qmul subst_qadd)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalReciprocal (power subst_power)
@@ -57,14 +58,11 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-! ### Rational points -/
 
-/-- Two rational points are equal when their cross products are. -/
-theorem radius_cross {A B C D : PTm n} (hB : Γ ⊢[PRAAx] le one B) (hD : Γ ⊢[PRAAx] le one D)
-    (h : Γ ⊢[PRAAx] A*D ≐ C*B) : Γ ⊢[PRAAx] radiusPoint A B ≐ radiusPoint C D := by
-  ipra_gauss_eq with [hB, hD, h] using [radiusPoint, GaussianDominantPairAlgebra.radiusNumerator]
+export GaussianRadiusBounds (radius_cross)
 
 /-- The rational point with numerator zero is zero. -/
-theorem radius_zero (B : PTm n) (hB : Γ ⊢[PRAAx] le one B) : Γ ⊢[PRAAx] radiusPoint zero B ≐ qzero := by
-  ipra_gauss_eq with [hB] using [radiusPoint, GaussianDominantPairAlgebra.radiusNumerator]
+theorem radius_zero (B : PTm n) (hB : Γ ⊢[PRAAx] le one B) : Γ ⊢[PRAAx] radiusPoint zero B ≐ qzero :=
+  GaussianRadiusBounds.zero_radius B hB
 
 /-! ### The chart point and the chart weights -/
 
@@ -92,7 +90,7 @@ theorem chart_point_split (v : PTm n) :
 /-- Above the diagonal the chart weight vanishes. -/
 theorem chart_weight_above (e i : PTm n) (h : Γ ⊢[PRAAx] le (succ e) i) : Γ ⊢[PRAAx] chartWeight e i ≐ qzero := by
   unfold chartWeight chartNumerator; ipra_rw [gb_above h]
-  exact (radius_congr (zero_mul _) (.eqRefl _)).eqTrans (radius_zero _ (by ipra_pow_le))
+  exact GaussianRadiusBounds.zero_of_numerator (zero_mul _) (by ipra_pow_le)
 
 /-! ### One summand of the binomial theorem -/
 

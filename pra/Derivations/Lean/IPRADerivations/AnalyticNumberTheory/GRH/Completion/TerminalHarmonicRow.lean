@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRadiusBounds
 import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.PrimeLogarithmTable
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderHarmonicEntryReadback
 import IPRADerivations.Analysis.Euler.Integration.Decay.Damping.GaussianEulerWeightedHalfDecay
@@ -18,7 +19,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalHarmonicRow
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB)
+open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (hB)
 open Products (fact)
 open GammaEulerMesh (factorial_positive)
 open GaussianDominantPairAlgebra (radiusPoint radius_congr)
@@ -27,9 +28,9 @@ open GaussianEulerWeightedHalfDecay (radius_embedding)
 open GaussianHarmonicIntervalPower (finite_power interval_self_zero interval_index_congr)
 open GaussianNameArithmetic (sum_distance)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono_same distance_triangle_same)
-open GaussianRationalHorner (qadd qzero)
+open GaussianRationalHorner (qzero)
 open GaussianRationalMetric (distanceBounded)
-open GaussianRationalNaturalScale (natScale_congr natScale_zero)
+open GaussianRationalNaturalScale (natScale_congr)
 open GaussianRationalPowerDifference (distance_refl_zero)
 open PrimeRemainderHarmonicBound (logNum)
 open PrimeRemainderHarmonicEntryReadback (nonnegative_interval_fraction)
@@ -51,10 +52,8 @@ ipra_subst close
 theorem initial (M L : PTm n) (hM : Γ ⊢[PRAAx] le one M) :
     Γ ⊢[PRAAx] close M L one zero zero := by
   have hF : Γ ⊢[PRAAx] le one (fact L) := factorial_positive L
-  have h : Γ ⊢[PRAAx] qzero ≐ radiusPoint zero (fact L) :=
-    (natScale_zero _).eqSymm.eqTrans ((scaled_radius zero one _ hF).eqTrans
-      (radius_congr (zero_mul one) (.eqRefl _)))
-  exact .andI (le_refl one) (distance_congr (interval_self_zero one M).eqSymm h
+  exact .andI (le_refl one) (distance_congr (interval_self_zero one M).eqSymm
+    (GaussianRadiusBounds.zero_radius _ hF).eqSymm
     (by ipra_ring) (.eqRefl _) (distance_refl_zero qzero M hM))
 
 theorem row (M L i e : PTm n) (hM : Γ ⊢[PRAAx] le one M)

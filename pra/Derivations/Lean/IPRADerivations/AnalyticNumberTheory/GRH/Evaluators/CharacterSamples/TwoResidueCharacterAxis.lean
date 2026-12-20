@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRadiusBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.ChangedLevel.Euler.ChangedLevelPrimePrefix
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.SmallModulusRealAxisMass
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.TwoResidueAxisMargin
@@ -12,10 +13,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwoResidueCharacterAxis
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalHorner (qadd qmul qzero ofGaussian_canonical canonical_unique zero_represents)
+open GaussianRationalHorner (qadd qmul qzero)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qmul_zero_right qzero_canonical qzero_add)
 open GaussianCoefficientNameBounds (unit unit_positive subst_unit)
-open GaussianDominantPairAlgebra (radiusPoint radius_represents radius_congr subst_radiusPoint)
+open GaussianDominantPairAlgebra (radiusPoint radius_congr subst_radiusPoint)
 open GaussianEulerIncompleteFactorialDenominator (radius_add_same)
 open GaussianRationalFiniteSum (sum subst_sum sum_index_congr)
 open GaussianRationalSumAlgebra (shuffle_four)
@@ -27,7 +28,7 @@ open CorrectedCharacterWeightedTail (body)
 open SmallModulusRealAxisMass (mass mass_zero mass_succ subst_mass)
 open RawCharacterPrunedSampling (shortPrefix)
 open GaussianRationalLowerBounds (lower lower_congr)
-open RetainedCharacterDyadicRadius (phaseClock sample_bound)
+open RetainedCharacterDyadicRadius (phaseClock)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- The literal prefix over one new period contains only the identity
@@ -58,11 +59,8 @@ ipra_subst law [subst_sum,subst_prefixData,subst_value,PTm.subst_mul,PTm.subst_n
 private theorem start (o c K p a b tp tn den : PTm n) : Γ ⊢[PRAAx] law q r zero o c K p a b tp tn den := by
   let x := prefixData (num q) o c K p a b tp tn den
   have hD := unit_positive (Γ := Γ) K
-  have z : Γ ⊢[PRAAx] radiusPoint zero (unit K) ≐ qzero :=
-    canonical_unique _ _ _ _ (ofGaussian_canonical _ _ hD) qzero_canonical hD
-      (radius_represents zero _ hD) (zero_represents _)
-  have az := (radius_congr (mass_zero (Γ := Γ) K a b (num q) one) (.eqRefl (unit K))).eqTrans z
-  have bz := (radius_congr (mass_zero (Γ := Γ) K a b (num q) (num r)) (.eqRefl (unit K))).eqTrans z
+  have az := GaussianRadiusBounds.zero_of_numerator (mass_zero K a b (num q) one) hD
+  have bz := GaussianRadiusBounds.zero_of_numerator (mass_zero K a b (num q) (num r)) hD
   have target := (qadd_congr az ((qmul_congr (.eqRefl (sample (num q) o c (num r))) bz).eqTrans (qmul_zero_right _))).eqTrans
     (qzero_add qzero qzero_canonical)
   exact (sum_index_congr body (zero_mul (num q)) (.eqRefl x)).eqTrans ((GaussianRationalFiniteSum.sum_zero body x).eqTrans target.eqSymm)

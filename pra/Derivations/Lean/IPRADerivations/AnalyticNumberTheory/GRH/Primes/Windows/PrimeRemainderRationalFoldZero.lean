@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRadiusBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRationalFold
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mangoldt.FactorialLambda
 
@@ -14,9 +15,9 @@ open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.AnalyticNumberTheory.FactorialLambda (lam_zero)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (wt)
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (Lam)
-open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_represents)
-open GaussianRationalHorner (canonical_unique ofGaussian_canonical positive_product qzero zero_represents)
-open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_right qzero_canonical)
+open GaussianDominantPairAlgebra (radiusPoint)
+open GaussianRationalHorner (positive_product qzero)
+open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_right)
 open PrimeRemainderGeometricHinge (arithmeticCoefficient hingeBody)
 open PrimeRemainderHarmonicBound (SmoothingData)
 open PrimeRemainderRationalFold (foldBody foldData fold_row_at largeBaseAt)
@@ -83,10 +84,8 @@ theorem original_fold_initial_zero (grid : Grid) (horizon U V : PTm 1) (data : S
       reweighted_zero (Γ := Δ) grid horizon U V data (Syn.shift x) (var 0)
   have hA : Γ ⊢[PRAAx] le one (largeBaseAt grid x) := pw_one_le (Common.one_le_succ (scalarAt grid.denominator x)) _
   have hD : Γ ⊢[PRAAx] le one D := pw_one_le (positive_product _ _ hV hA) N
-  have radiusZero : Γ ⊢[PRAAx] radiusPoint zero D ≐ qzero :=
-    canonical_unique _ _ _ D (ofGaussian_canonical _ _ hD) qzero_canonical hD
-      (radius_represents zero D hD) (zero_represents D)
   exact (fold_row_at g mass D N zero x).eqTrans
-    ((qmul_congr (.eqRefl mass) ((radius_congr zeroSum (.eqRefl D)).eqTrans radiusZero)).eqTrans (qmul_zero_right _))
+    ((qmul_congr (.eqRefl mass) (GaussianRadiusBounds.zero_of_numerator zeroSum hD)).eqTrans
+      (qmul_zero_right _))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderRationalFoldZero

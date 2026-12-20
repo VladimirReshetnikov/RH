@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRadiusBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderGeometricHinge
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderEulerWeightReadback
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderEntryFold
@@ -111,11 +112,8 @@ private theorem row_read (grid : Grid) (horizon : PTm 1) (data : SmoothingData) 
       (congrInst2 w hz (.eqRefl x)).eqTrans (coefficient_at_zero data x)
     have gate : Δ ⊢[PRAAx] clippedHinge grid horizon i x ≐ qzero := sel_zero (sg_le Prf.hyp0)
     have hD := hinge_denominator_positive (Γ := Δ) grid horizon x
-    have zeroRad : Δ ⊢[PRAAx] radiusPoint zero d ≐ qzero :=
-      (radius_congr (zero_mul d).eqSymm (one_mul d).eqSymm).eqTrans
-        ((GaussianEulerIncompleteFactorialDenominator.radius_rescale zero one d (le_refl _) hD).eqTrans
-          PrimeRemainderEulerWeightReadback.natural_zero)
-    have endL : Δ ⊢[PRAAx] radiusPoint (W*V) d ≐ qzero := (radius_congr (mul_eq_zero_of_left atZero) (.eqRefl d)).eqTrans zeroRad
+    have endL : Δ ⊢[PRAAx] radiusPoint (W*V) d ≐ qzero :=
+      GaussianRadiusBounds.zero_of_numerator (mul_eq_zero_of_left atZero) hD
     have endR := (qmul_congr ((PrimeRemainderEulerWeightReadback.natural_congr atZero).eqTrans
       PrimeRemainderEulerWeightReadback.natural_zero) gate).eqTrans (qmul_zero_left qzero)
     exact unpack.wk.eqTrans (endL.eqTrans endR.eqSymm)

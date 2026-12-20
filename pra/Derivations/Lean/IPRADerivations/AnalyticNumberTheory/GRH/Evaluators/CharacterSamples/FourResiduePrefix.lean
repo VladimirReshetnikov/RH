@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRadiusBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.FourResidueCharacterMass
 
 /-! Sum the actual four supported character rows in each complete
@@ -9,9 +10,9 @@ open LeanProofs.IPRA.Analysis
 open SmallModulusRealAxisMass (mass mass_zero mass_succ subst_mass)
 open FourResidueCharacterMass (value)
 open FourResidueAxisMargin (weighted)
-open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_represents)
+open GaussianDominantPairAlgebra (radiusPoint radius_congr)
 open GaussianCoefficientNameBounds (unit unit_positive subst_unit)
-open GaussianRationalHorner (qadd qmul qzero ofGaussian_canonical canonical_unique zero_represents)
+open GaussianRationalHorner (qadd qmul qzero)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qmul_zero_right qzero_add qzero_canonical)
 open GaussianRationalCoefficientScaling (qmul_add)
 open GaussianRationalFiniteSum (sum sum_index_congr add_shuffle)
@@ -66,10 +67,8 @@ private theorem start (q h y : ℕ) (o c K p a b tp tn den : PTm n) : Γ ⊢[PRA
   let D := unit K
   let z := sample Q o c
   have hd := unit_positive (Γ := Γ) K
-  have zz : Γ ⊢[PRAAx] radiusPoint zero D ≐ qzero :=
-    canonical_unique _ _ _ _ (ofGaussian_canonical _ _ hd) qzero_canonical hd (radius_represents zero D hd) (zero_represents _)
   have empty (r : PTm n) : Γ ⊢[PRAAx] radiusPoint (mass zero K a b Q r) D ≐ qzero :=
-    (radius_congr (mass_zero K a b Q r) (.eqRefl D)).eqTrans zz
+    GaussianRadiusBounds.zero_of_numerator (mass_zero K a b Q r) hd
   have other (r : PTm n) := (qmul_congr (.eqRefl (z r)) (empty r)).eqTrans (qmul_zero_right _)
   have both {v w : PTm n} (hv : Γ ⊢[PRAAx] v ≐ qzero) (hw : Γ ⊢[PRAAx] w ≐ qzero) :=
     (qadd_congr hv hw).eqTrans (qzero_add qzero qzero_canonical)

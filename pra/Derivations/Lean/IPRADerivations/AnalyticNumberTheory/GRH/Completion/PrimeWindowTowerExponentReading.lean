@@ -1,6 +1,8 @@
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
+import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Moduli.HarmonicDyadic
+import IPRADerivations.Analysis.RationalArithmetic.Distances.GaussianRadiusIntegerGap
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PrimeWindowTowerTailAbsorption
 import IPRADerivations.Core.InductTactics
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PrimeWindowTowerTransferRounding
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Nonprincipal.Bounds.NonprincipalHarmonicLogDyadicBound
 import IPRADerivations.Analysis.Euler.HarmonicLogarithms.Algebra.HarmonicCommonScale
 
@@ -42,27 +44,24 @@ set_option maxHeartbeats 1600000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowTowerExponentReading
 
 open_ipra
+open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicDyadic
+  (harmonicLogNumerator harmonic_log_numerator_mono harmonic_log_numerator_mul_bounds
+    harmonic_log_numerator_pow_bounds harmonic_dyadic_unit_bounds)
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Probability.Variance (ad_sq)
 open Products (fact)
-open ComplexLogarithmRemainder (eval_im_code eval_re_code normSq normSq_eval)
 open ComplexPhase (logSample)
 open GammaEulerConstantName (mesh mesh_positive)
 open GammaEulerMesh (factorial_positive)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianDominantPairAlgebra (radiusNumerator radiusPoint radius_represents represents_cross)
+open GaussianDominantPairAlgebra (radiusPoint)
 open GaussianGammaFiniteApproximantName (logF log_regular log_sample_at)
 open GaussianRationalDistanceOrder (distance_congr)
-open GaussianRationalHorner (positive_product qmul qmul_canonical represents_congr)
-open GaussianRationalMetric (bounded_to_cleared distanceBounded qnegative qnegative_canonical)
-open GaussianRootAlgebra (equal_of_values equal_re im_add im_mul im_neg im_scale re_add re_mul
-  re_neg re_scale)
+open GaussianRationalHorner (positive_product qmul)
+open GaussianRationalMetric (distanceBounded qnegative)
 open RawCharacterHarmonicExponentialReading (exponent_at meshClock)
 open RawCharacterNamedRationalPower (weightCoordinate)
 open HarmonicCommonScale (commonLogNumerator log_at_common_scale)
-open PrimeWindowTowerKernelCircleAlgebra (Rep)
 open PrimeWindowTowerTailAbsorption (tailExponent)
-open PrimeWindowTowerTransferRounding (coordinate_upper)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -76,25 +75,16 @@ theorem exponent_stage_lower (v t δ b : PTm n) : Γ ⊢[PRAAx] le v (exponentSt
   le_trans (le_add_right _ _) (le_trans (le_add_right _ _)
     (le_trans (le_add_right _ _) (le_add_right _ _)))
 
-private theorem negative_product (x z : PTm n) :
-    Γ ⊢[PRAAx] qmul (qmul (GaussianRationalHorner.ofGaussian
-        (ComplexLogarithmRemainder.code ⟨zero,one⟩ (ZT.ofNat zero)) one) x) z ≐
-      qnegative (qmul x z) := by
-  let m : Rep Γ := ⟨_, ComplexLogarithmRemainder.code ⟨zero,one⟩ (ZT.ofNat zero), one, le_refl one,
-    GaussianRationalHorner.ofGaussian_represents _ _ (le_refl one)⟩
-  let L : Rep Γ := (m.times (Rep.raw x)).times (Rep.raw z)
-  let R : Rep Γ := ((Rep.raw x).times (Rep.raw z)).minus
-  apply Rep.equal L R (qmul_canonical _ _) (qnegative_canonical _)
-  apply equal_of_values <;>
-    simp only [L, R, m, Rep.raw, Rep.times, Rep.minus, re_mul, im_mul, re_scale, im_scale, re_neg,
-      im_neg, eval_re_code, eval_im_code, ZT.toZ_ofNat] <;>
-    simp only [ZT.toZ] <;> ipra_simps <;> ring
-
 /-- **The sampled exponent is minus the sampled logarithm times the displacement.** -/
 theorem tail_exponent_reading (v t δ b : PTm n) :
     Γ ⊢[PRAAx] tailExponent v t δ b ≐
-      qnegative (qmul (logSample (exponentStage v t δ b) t) (radiusPoint δ b)) :=
-  (exponent_at _ t (weightCoordinate δ b)).eqTrans (negative_product _ _)
+      qnegative (qmul (logSample (exponentStage v t δ b) t) (radiusPoint δ b)) := by
+  refine (exponent_at _ t (weightCoordinate δ b)).eqTrans ?_
+  let x := logSample (exponentStage v t δ b) t
+  let z := radiusPoint δ b
+  change Γ ⊢[PRAAx] qmul (qmul (GaussianRationalHorner.ofGaussian
+    (ComplexLogarithmRemainder.code ⟨zero,one⟩ (ZT.ofNat zero)) one) x) z ≐ qnegative (qmul x z)
+  ipra_gauss_eq
 
 /-- The reading of the sampled exponent as a distance, with the radius `0/2^r`. -/
 theorem tail_exponent_enclosure (v t δ b r : PTm n) :
@@ -103,39 +93,8 @@ theorem tail_exponent_enclosure (v t δ b r : PTm n) :
   distance_congr (.eqRefl _) (tail_exponent_reading v t δ b) (.eqRefl _) (.eqRefl _)
     (GaussianRationalPowerDifference.distance_refl_zero _ _ (unit_positive r))
 
-/-! ## Fractions -/
-
-/-- Equal fractions have equal cross products. -/
-theorem fraction_cross (A B C D : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hD : Γ ⊢[PRAAx] le one D)
-    (h : Γ ⊢[PRAAx] radiusPoint A B ≐ radiusPoint C D) : Γ ⊢[PRAAx] A*D ≐ C*B := by
-  have e := equal_re (represents_cross (radiusPoint C D) (radiusNumerator A) (radiusNumerator C) B D
-    (represents_congr h (GaussianRootAlgebra.equal_refl _) (.eqRefl _) (radius_represents A B hB))
-    (radius_represents C D hD))
-  simp only [re_scale, radiusNumerator, eval_re_code, ZT.toZ_ofNat] at e
-  apply deriveNat; ipra_simps; linear_combination e
-
-/-- **The distance of two fractions as an inequality.** `|A/B - C/D| ≤ E/G` gives
-`A/B ≤ C/D + E/G`. -/
-theorem fraction_distance (A B C D E G : PTm n) (hB : Γ ⊢[PRAAx] le one B)
-    (hD : Γ ⊢[PRAAx] le one D) (hG : Γ ⊢[PRAAx] le one G)
-    (h : Γ ⊢[PRAAx] distanceBounded (radiusPoint A B) (radiusPoint C D) E G) :
-    Γ ⊢[PRAAx] le (G*(A*D)) (G*(C*B)+E*(B*D)) := by
-  let Df : Rep Γ := (Rep.fraction A B hB).plus (Rep.fraction C D hD).minus
-  have cleared := bounded_to_cleared _ Df.a Df.E E G Df.pos hG Df.rep h
-  have hn : Groth.ι (Q.mk Γ (normSq Df.a)) =
-      (Groth.ι (Q.mk Γ A)*Groth.ι (Q.mk Γ D)-Groth.ι (Q.mk Γ C)*Groth.ι (Q.mk Γ B))^2 := by
-    rw [normSq_eval]
-    simp only [Df, Rep.plus, Rep.minus, Rep.fraction, radiusNumerator, re_add, im_add, re_scale,
-      im_scale, re_neg, im_neg, eval_re_code, eval_im_code, ZT.toZ_ofNat]
-    ipra_simps; ring
-  have hE : Groth.ι (Q.mk Γ Df.E) = Groth.ι (Q.mk Γ B)*Groth.ι (Q.mk Γ D) := by
-    change Groth.ι (Q.mk Γ (B*D)) = _; ipra_simps
-  refine coordinate_upper (G*(A*D)) (G*(C*B)) zero (E*(B*D)) ?_
-  ipra_le sl cleared
-    using (have s := natEq (ad_sq (Γ := Γ) (G*(A*D)) (G*(C*B)))
-           rw [hn, hE]
-           ipra_simps
-           linear_combination -s)
+export GaussianRadiusBounds (fraction_cross)
+export GaussianRadiusIntegerGap (fraction_distance)
 
 /-! ## The sampled logarithm as a fraction -/
 

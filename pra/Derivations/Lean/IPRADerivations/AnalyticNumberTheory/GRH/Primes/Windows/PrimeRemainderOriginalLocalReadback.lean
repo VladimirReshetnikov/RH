@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRadiusBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderOriginalLocalTail
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderPhysicalLocalReadback
 import IPRADerivations.Analysis.Euler.Integration.Incomplete.IntegerValues.GaussianEulerIncompleteFactorialDenominator
@@ -13,8 +14,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderOriginalLocalRe
 open_ipra
 open LeanProofs.IPRA.Analysis
 open CountedDiskPrincipalPoleCollar (polePoint)
-open GaussianDominantPairAlgebra (radiusPoint radius_congr)
-open GaussianEulerIncompleteFactorialDenominator (radius_rescale)
+open GaussianDominantPairAlgebra (radiusPoint)
 open GaussianRationalHorner (evaluate positive_product qadd qmul qzero)
 open GaussianRationalHornerDerivative (prefixF)
 open GaussianRationalLowerBounds (lower)
@@ -55,14 +55,9 @@ private theorem quotient_congr {x x' y y' : PTm n}
     ipra_congr (GaussianRationalReciprocal.reciprocal (var 0) : PTm 1) with [hy]
       using [GaussianRationalReciprocal.subst_reciprocal])
 
-private theorem radius_zero (D : PTm n) (hD : Γ ⊢[PRAAx] le one D) :
-    Γ ⊢[PRAAx] radiusPoint zero D ≐ qzero :=
-  (radius_congr (zero_mul D).eqSymm (one_mul D).eqSymm).eqTrans
-    (radius_rescale zero one D (le_refl one) hD)
-
 private theorem origin_query (B a : PTm n) (ha : Γ ⊢[PRAAx] le one a) :
     Γ ⊢[PRAAx] normalizedSample B a zero ≐ qzero :=
-  (radius_congr (zero_mul B) (.eqRefl _)).eqTrans (radius_zero _ (pw_one_le ha (num 3)))
+  GaussianRadiusBounds.zero_of_numerator (zero_mul B) (pw_one_le ha (num 3))
 
 private theorem origin_vertex (J a : PTm n) (ha : Γ ⊢[PRAAx] le one a) :
     Γ ⊢[PRAAx] qadd (polePoint J) (radiusPoint zero (pw a (num 3))) ≐ polePoint J := by
@@ -72,7 +67,7 @@ private theorem origin_vertex (J a : PTm n) (ha : Γ ⊢[PRAAx] le one a) :
       (RationalNormalForm.normalize_well_formed _ _ (le_refl one))
   have hp : Γ ⊢[PRAAx] GaussianRationalHorner.canonical (polePoint J) :=
     GaussianRationalHorner.canonical_congr (PrimeRemainderChartCenter.pole_point_eq_vertex J) h
-  exact (qadd_congr (.eqRefl _) (radius_zero _ (pw_one_le ha (num 3)))).eqTrans
+  exact (qadd_congr (.eqRefl _) (GaussianRadiusBounds.zero_radius _ (pw_one_le ha (num 3)))).eqTrans
     (GaussianReciprocalHorner.qadd_zero_right _ hp)
 
 private theorem origin_observation (P Q C J B a : PTm n)

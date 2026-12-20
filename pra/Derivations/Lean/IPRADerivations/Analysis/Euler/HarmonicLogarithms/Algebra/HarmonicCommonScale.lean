@@ -23,8 +23,7 @@ open RationalCubeMidpoint (fraction fraction_represents)
 open RationalIntegerNormalization (normalize_preserves_value)
 open RationalNormalForm (normalize_well_formed)
 open RationalGaussianEmbedding (embed_congr)
-open GaussianDominantPairAlgebra (radiusPoint radius_congr subst_radiusPoint)
-open GaussianRationalFiniteSum (sum)
+open GaussianDominantPairAlgebra (radiusPoint)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" x:max => Groth.ι (IPRA.Q.mk Γ x)
@@ -69,28 +68,6 @@ theorem log_at_common_scale (l N J : PTm n)
     linear_combination -eq1+eq2+𝔞 (fact (Q*N))*sub
   exact (embed_congr rationalEq).eqTrans (GaussianNaturalFraction.radius_embedding A F f)
 
-def radiusBody (w : PTm 2) : PTm 2 :=
-  radiusPoint (inst2 w (var 0) (sndT (var 1))) (fstT (var 1))
-
-theorem radius_body_at (w : PTm 2) (F x d : PTm n) :
-    Γ ⊢[PRAAx] inst2 (radiusBody w) d (pairT F x) ≐ radiusPoint (inst2 w d x) F := by
-  change Γ ⊢[PRAAx] Syn.subst ![d,pairT F x]
-    (radiusPoint (inst2 w (var 0) (sndT (var 1))) (fstT (var 1))) ≐ _
-  simp only [subst_radiusPoint,subst_inst2,subst_fstT,subst_sndT,Syn.subst_var,
-    Matrix.cons_val_zero,Matrix.cons_val_one]
-  exact radius_congr (congrInst2 w (.eqRefl _) (snd_pair F x)) (fst_pair F x)
-
-/-- At a common positive denominator, the Gaussian sum is exactly the
-image of the natural numerator sum. -/
-theorem sum_at_common_scale (w : PTm 2) (N F x : PTm n) (hF : Γ ⊢[PRAAx] le one F) :
-    Γ ⊢[PRAAx] sum (radiusBody w) N (pairT F x) ≐ radiusPoint (ap2 (sumF w) N x) F := by
-  refine (GaussianRationalFiniteSum.sum_congr_bounded (radiusBody w) (GaussianCommonDenominatorSum.radiusBody w)
-    N (pairT F x) (GaussianCommonDenominatorSum.radiusData one F x) ?_).eqTrans
-    ((GaussianCommonDenominatorSum.radius_sum w one F x N hF).eqTrans (radius_congr (one_mul _) (.eqRefl _)))
-  ipra_enter [_hi] using [GaussianCommonDenominatorSum.subst_radiusData, subst_pairT]
-  let i : PTm (n+1) := var 0
-  exact (radius_body_at w (Syn.shift F) (Syn.shift x) i).eqTrans
-    ((radius_congr (one_mul (inst2 w i (Syn.shift x))).eqSymm (.eqRefl _)).eqTrans
-      (GaussianCommonDenominatorSum.radius_body_at w one (Syn.shift F) (Syn.shift x) i).eqSymm)
+export GaussianCommonDenominatorSum.Unscaled (radiusBody radius_body_at sum_at_common_scale)
 
 end LeanProofs.IPRA.Analysis.HarmonicCommonScale

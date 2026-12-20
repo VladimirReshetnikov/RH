@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRadiusBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderZerothPrimeMass
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderZerothTerminal
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderZerothMassScale
@@ -216,8 +217,7 @@ private theorem unoccupied_hinge_zero (data : Observation) (i x : PTm n)
     rw [integer_mass_at]
     exact (congrAp2 (sumF (PrimeRemainderGeometricHinge.hingeBody h)) size (.eqRefl y)).eqTrans atH
   have hd := hinge_denominator_positive (Γ := Γ) data.grid data.length x
-  have zeroRad : Γ ⊢[PRAAx] radiusPoint zero d ≐ qzero := by ipra_gauss_eq
-  exact (sel_one (sg_lt hi)).eqTrans ((radius_congr atN (.eqRefl _)).eqTrans zeroRad)
+  exact (sel_one (sg_lt hi)).eqTrans (GaussianRadiusBounds.zero_of_numerator atN hd)
 
 /-- Include the zero integer and the original inactive suffix sentinels
 in the same uniform terminal estimate. -/

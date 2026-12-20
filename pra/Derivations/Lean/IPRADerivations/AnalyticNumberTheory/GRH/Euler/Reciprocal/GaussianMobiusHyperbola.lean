@@ -12,10 +12,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.GaussianMobiusHyperbola
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Signum (sg_zero sg_succ)
-open GaussianRationalHorner (qmul qzero subst_qmul canonical_unique ofGaussian_canonical zero_represents)
-open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_left qzero_canonical)
+open GaussianRationalHorner (qmul qzero subst_qmul)
+open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_left)
 open GaussianReciprocalHorner (qmul_associative)
-open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_represents radius_congr radius_multiply subst_radiusPoint)
+open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_multiply subst_radiusPoint)
 open GaussianRationalFiniteSum (sum)
 open GaussianMobiusReciprocal (part mask_at factor pairBody pairTerm pair_body_at convolution)
 open RetainedGaussianDirichletHyperbola (cell cellBody cell_body_at factorBody positive_divisor_row_of_zero_first
@@ -57,9 +57,7 @@ theorem plain_at (w : PTm 2) (B x d : PTm n) :
 private theorem zero_term (pos : Bool) (w : PTm 2) (x B m : PTm n) :
     Γ ⊢[PRAAx] pairTerm pos w x B m zero ≐ qzero := by
   have z := (mask_at (Γ := Γ) pos B m zero).eqTrans (mul_eq_zero_of_left (mul_eq_zero_of_left sg_zero))
-  have f := (radius_congr z (.eqRefl one)).eqTrans (canonical_unique _ _ (radiusNumerator zero) one
-    (ofGaussian_canonical _ _ (le_refl one)) qzero_canonical (le_refl one)
-    (radius_represents zero one (le_refl one)) (zero_represents one))
+  have f : Γ ⊢[PRAAx] radiusPoint _ one ≐ qzero := radius_congr z (.eqRefl one)
   exact (qmul_congr f (.eqRefl _)).eqTrans (qmul_zero_left _)
 
 private theorem positive_cell (pos : Bool) (w : PTm 2) (x B m j : PTm n) :

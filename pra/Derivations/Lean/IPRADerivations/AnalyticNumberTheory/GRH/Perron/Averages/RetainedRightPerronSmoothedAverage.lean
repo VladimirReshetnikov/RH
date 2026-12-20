@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRadiusBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Perron.Schedule.RetainedRightPerronRamp
 import IPRADerivations.Analysis.Series.ReciprocalSquares.GaussianReciprocalSquareMixedTail
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianRationalMatrixFiniteSums
@@ -15,13 +16,13 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open ComplexQuarticDyadicTail (dyadic subst_dyadic)
 open GaussianCoefficientNameBounds (unit)
-open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_represents)
+open GaussianDominantPairAlgebra (radiusPoint)
 open GaussianInverseBinomialRows (negative_congr negative_product)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_radius_scale)
 open GaussianRationalFiniteProduct (offset_at)
 open GaussianRationalFiniteSum (sum sum_index_congr sum_canonical sum_multiply sum_shift_first
   multiplyBody multiply_body_at)
-open GaussianRationalHorner (canonical_unique ofGaussian_canonical qmul qzero zero_represents)
+open GaussianRationalHorner (qmul qzero)
 open GaussianRationalMatrixFiniteSums (negative_as_minusOne sum_zero_of_terms zeroTerms)
 open GaussianRationalMetric (bounded distanceBounded qnegative)
 open GaussianRationalPowerAlgebra (qmul_commutative)
@@ -30,7 +31,7 @@ open GaussianRationalReciprocal (bound_congr bounded_negative)
 open GaussianRationalRoundedPower (distance_mul_left)
 open GaussianRationalSumSegments (subst_segment)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qmul_zero_left qmul_zero_right qsub_congr
-  qzero_add qzero_canonical)
+  qzero_add)
 open GaussianReciprocalSquareMixedTail
   (rowNumerator rowDenominator subst_rowNumerator subst_rowDenominator rowsBounded mixed_tail_bound)
 open GaussianReciprocalHorner (qadd_zero_right qmul_associative)
@@ -110,13 +111,10 @@ theorem padded_ramp_eq_smoothed (body : PTm 2) (y h x X : PTm n)
       (ramp_body_at body (sh y) (sh h) (sh x) N')
     have late : Δ ⊢[PRAAx] le Y N' := le_trans (le_succ_self Y) (le_add_right _ _)
     have hh' : Δ ⊢[PRAAx] le one (sh h) := (Order.shift_one_le hh).wk
-    have radiusZero : Δ ⊢[PRAAx] radiusPoint zero (sh h) ≐ qzero :=
-      canonical_unique _ _ _ (sh h) (ofGaussian_canonical _ _ hh') qzero_canonical hh'
-        (radius_represents zero (sh h) hh') (zero_represents _)
     let c := inst2 body N' (sh x)
     have atZero : Δ ⊢[PRAAx] qmul (radiusPoint (rampNumerator (sh y) (sh h) N') (sh h)) c ≐ qzero :=
-      (qmul_congr ((radius_congr (ramp_zero_after (sh y) (sh h) N' late)
-        (.eqRefl (sh h))).eqTrans radiusZero) (.eqRefl c)).eqTrans (qmul_zero_left c)
+      (qmul_congr (GaussianRadiusBounds.zero_of_numerator (ramp_zero_after (sh y) (sh h) N' late) hh')
+        (.eqRefl c)).eqTrans (qmul_zero_left c)
     simpa only [Δ,zeroTerms,i,sh,Y,N',N,W,Syn.shift,subst_pairT,subst_windowData,PTm.subst_add,PTm.subst_succ]
       using read.eqTrans atZero
   have e := (sum_index_congr f eq (.eqRefl W)).eqTrans ((GaussianRationalMatrixFiniteSums.sum_split f N r W).eqTrans

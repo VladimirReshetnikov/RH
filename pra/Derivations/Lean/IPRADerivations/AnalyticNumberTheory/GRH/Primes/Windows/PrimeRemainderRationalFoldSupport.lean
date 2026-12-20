@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRadiusBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRationalFold
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderObservedEntryFold
 import IPRADerivations.Core.BinderTactics
@@ -12,12 +13,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderRationalFoldSup
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_represents)
+open GaussianDominantPairAlgebra (radiusPoint)
 open GaussianRationalFiniteSum (sum sum_canonical sum_index_congr)
-open GaussianRationalHorner (canonical_unique ofGaussian_canonical positive_product qzero subst_qzero
-  zero_represents)
-open GaussianRationalMatrixFiniteSums (sum_split sum_zero_of_terms zeroTerms)
-open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qmul_zero_right qzero_canonical)
+open GaussianRationalHorner (positive_product qzero subst_qzero)
+open GaussianRationalMatrixFiniteSums (sum_zero_of_terms zeroTerms)
+open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qmul_zero_right)
 open GaussianReciprocalHorner (qadd_zero_right)
 open PrimeRemainderGeometricHinge (crossing hingeBody lastCutoff negativeBody packed_horizon_at positiveBody sum_hinge_split)
 open PrimeRemainderHarmonicBound (SmoothingData)
@@ -108,12 +108,9 @@ theorem missed_fold_row_zero (grid : Grid) (horizon U V : PTm 1) (data : Smoothi
   have hA : Γ ⊢[PRAAx] le one (PrimeRemainderRationalFold.largeBaseAt grid x) :=
     pw_one_le (Common.one_le_succ (scalarAt grid.denominator x)) _
   have hD : Γ ⊢[PRAAx] le one D := pw_one_le (positive_product _ _ hV hA) N
-  have radiusZero : Γ ⊢[PRAAx] radiusPoint zero D ≐ qzero :=
-    canonical_unique _ _ _ D (ofGaussian_canonical _ _ hD) qzero_canonical hD
-      (radius_represents zero D hD) (zero_represents D)
-  have read := fold_row_at (Γ := Γ) g mass D N i x
-  exact read.eqTrans ((qmul_congr (.eqRefl mass) (radius_congr normalized (.eqRefl D))).eqTrans
-    ((qmul_congr (.eqRefl mass) radiusZero).eqTrans (qmul_zero_right _)))
+  exact (fold_row_at g mass D N i x).eqTrans
+    ((qmul_congr (.eqRefl mass) (GaussianRadiusBounds.zero_of_numerator normalized hD)).eqTrans
+      (qmul_zero_right _))
 
 private def zeroAfter (f : PTm 2) (X y : PTm n) : Fm PTm n :=
   .all (lt (Syn.shift X) (var 0) ⟶ inst2 f (var 0) (Syn.shift y) ≐ qzero)

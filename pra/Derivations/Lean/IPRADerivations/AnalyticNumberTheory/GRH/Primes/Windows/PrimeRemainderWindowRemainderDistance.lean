@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRadiusBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderWindowIntegerSmoothing
 import IPRADerivations.Core.OrderTactics
 
@@ -25,12 +26,13 @@ open GaussianEulerIncompleteFactorialDenominator (radius_add_same radius_rescale
 open GaussianFastValueCut (distance_difference)
 open GaussianNameArithmetic (sum_distance)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
-open GaussianRationalHorner (ofGaussian_canonical qadd qmul)
+open GaussianRadiusBounds (radius_sub_of_le)
+open GaussianRationalHorner (qadd qmul)
 open GaussianRationalMetric (distanceBounded qsub)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalPowerDifference (distance_refl_zero)
 open GaussianRationalRoundedPower (distance_mul_left_one)
-open GaussianRationalSyntheticDivision (qadd_congr qadd_sub_cancel qsub_congr)
+open GaussianRationalSyntheticDivision (qadd_congr qsub_congr)
 open GeometricPrimeCoefficientMass (coefficient_prefix_mass_bound)
 open PrimeRemainderGeometricHinge (arithmeticCoefficient lastCutoff)
 open PrimeRemainderHarmonicBound (logNum remainderDen remainderNeg remainderPos)
@@ -43,13 +45,6 @@ open RationalHarmonicInterval (horizon)
 open SignedGammaWindowSelection.Grid (scalarAt)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem radius_sub_of_le (A B D : PTm n)
-    (hle : Γ ⊢[PRAAx] le B A) (hD : Γ ⊢[PRAAx] le one D) :
-    Γ ⊢[PRAAx] qsub (radiusPoint A D) (radiusPoint B D) ≐ radiusPoint (monus A B) D :=
-  (qsub_congr (radius_congr (eq_add_of_le hle) (.eqRefl D)) (.eqRefl _)).eqTrans
-    ((qsub_congr (radius_add_same B (monus A B) D hD).eqSymm (.eqRefl _)).eqTrans
-      (qadd_sub_cancel _ _ (ofGaussian_canonical _ _ hD)))
 
 /-- The rational prime observation has an explicit floor error on
 the ordinary harmonic factorial, with all larger factors canceled. -/

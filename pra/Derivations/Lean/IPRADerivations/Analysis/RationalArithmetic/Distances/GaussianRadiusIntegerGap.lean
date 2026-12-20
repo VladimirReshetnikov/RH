@@ -1,4 +1,4 @@
-import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRadiusBounds
 import IPRADerivations.Analysis.RationalArithmetic.Distances.GaussianRationalDistanceOrder
 
 /-! Clear a Gaussian distance between two positive-axis points into the
@@ -7,38 +7,19 @@ two integer comparisons on their shared original denominator. -/
 set_option autoImplicit false
 set_option maxHeartbeats 700000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.GaussianRadiusIntegerGap
+namespace LeanProofs.IPRA.Analysis.GaussianRadiusIntegerGap
 
 open_ipra
-open LeanProofs.IPRA.Analysis
-open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_congr radius_represents radius_numerator_norm)
-open GaussianNaturalFraction (radius_add_same)
-open GaussianRationalHorner (positive_product ofGaussian_canonical)
-open GaussianRationalMetric (distanceBounded qsub bounded bounded_iff)
-open GaussianRationalSyntheticDivision (qsub_congr)
-open GaussianReciprocalHorner (qsub_add_cancel)
+open GaussianDominantPairAlgebra (radiusPoint radius_congr)
+open GaussianNaturalFraction (radius_rescale)
+open GaussianRadiusBounds (bound_to_cleared radius_sub_of_le)
+open GaussianRationalMetric (distanceBounded)
 open GaussianRationalReciprocal (bound_congr)
-open GaussianRationalDistanceOrder (distance_symmetric)
+open GaussianRationalDistanceOrder (distance_symmetric distance_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem bound_to_cleared (a F E D : PTm n) (hF : Γ ⊢[PRAAx] le one F) (hD : Γ ⊢[PRAAx] le one D)
-    (h : Γ ⊢[PRAAx] bounded (radiusPoint a F) E D) : Γ ⊢[PRAAx] le (D*a) (E*F) := by
-  have w := (bounded_iff (radiusPoint a F) (radiusNumerator a) F E D hF hD (radius_represents a F hF)).iffMp h
-  have lhs : Γ ⊢[PRAAx] (D*a)*(D*a) ≐ (D*D)*(a*a) := by ipra_ring
-  have rhs : Γ ⊢[PRAAx] (E*E)*(F*F) ≐ (E*F)*(E*F) := by ipra_ring
-  have square : Γ ⊢[PRAAx] le ((D*a)*(D*a)) ((E*F)*(E*F)) :=
-    le_congr (lhs.eqTrans (congrMul (.eqRefl (D*D)) (radius_numerator_norm a).eqSymm)).eqSymm rhs w
-  exact Common.le_of_sq_le square
-
-/-- A positive numerator gives a nonzero Gaussian point at every positive denominator. -/
-theorem radius_ne_zero (a b : PTm n) (ha : Γ ⊢[PRAAx] le one a) (hb : Γ ⊢[PRAAx] le one b) :
-    Γ ⊢[PRAAx] neg (radiusPoint a b ≐ GaussianRationalHorner.qzero) := by
-  ipra_enter [e] with [ha,hb]
-  have z := bound_congr e.eqSymm (.eqRefl _) (.eqRefl _)
-    (GaussianDominantPairAlgebra.radius_bounded zero one (le_refl one))
-  have h := bound_to_cleared a b zero one hb (le_refl one) z
-  exact lt_irrefl zero _ (le_trans ha (le_congr (one_mul a) (zero_mul b) h))
+export GaussianRadiusBounds (radius_ne_zero)
 
 /-- A distance bound at the original positive denominator controls the
 forward integer difference, with no square roots or rounding. -/
@@ -47,28 +28,32 @@ theorem radius_distance_monus (a b F E D : PTm n) (hF : Γ ⊢[PRAAx] le one F) 
     Γ ⊢[PRAAx] le (D*monus a b) (E*F) := by
   refine .orE (le_total a b) ?_ ?_
   · exact le_congr ((congrMul (.eqRefl D) Prf.hyp0).eqTrans (mul_zero D)).eqSymm (.eqRefl _) (zero_le _)
-  · let Δ := le b a :: Γ
-    let v := monus a b
-    have read : Δ ⊢[PRAAx] a ≐ v+b := (eq_add_of_le Prf.hyp0).eqTrans (add_comm _ _)
-    have head : Δ ⊢[PRAAx] radiusPoint a F ≐
-        GaussianRationalHorner.qadd (radiusPoint v F) (radiusPoint b F) :=
-      (radius_congr read (.eqRefl F)).eqTrans (radius_add_same v b F hF.wk).eqSymm
-    have diff : Δ ⊢[PRAAx] qsub (radiusPoint a F) (radiusPoint b F) ≐ radiusPoint v F :=
-      (qsub_congr head (.eqRefl _)).eqTrans (qsub_add_cancel _ _ (ofGaussian_canonical _ _ hF.wk))
-    exact bound_to_cleared v F E D hF.wk hD.wk (bound_congr diff (.eqRefl _) (.eqRefl _) h.wk)
+  · exact bound_to_cleared _ _ _ _ hF.wk hD.wk (bound_congr
+      (radius_sub_of_le a b F Prf.hyp0 hF.wk) (.eqRefl _) (.eqRefl _) h.wk)
+
+/-- **The distance of two fractions as an inequality.** `|A/B - C/D| ≤ E/G` gives
+`A/B ≤ C/D + E/G`. -/
+theorem fraction_distance (A B C D E G : PTm n) (hB : Γ ⊢[PRAAx] le one B)
+    (hD : Γ ⊢[PRAAx] le one D) (hG : Γ ⊢[PRAAx] le one G)
+    (h : Γ ⊢[PRAAx] distanceBounded (radiusPoint A B) (radiusPoint C D) E G) :
+    Γ ⊢[PRAAx] le (G*(A*D)) (G*(C*B)+E*(B*D)) := by
+  have near := distance_congr (radius_rescale A B D hB hD).eqSymm
+    ((radius_rescale C D B hD hB).eqSymm.eqTrans (radius_congr (.eqRefl _) (mul_comm D B)))
+    (.eqRefl E) (.eqRefl G) h
+  have gap := radius_distance_monus _ _ _ _ _ (Common.one_le_mul _ _ hB hD) hG near
+  have lhs := mul_le_mul_left G (Common.le_add_monus (Γ := Γ) (A*D) (C*B))
+  exact le_trans (le_congr (.eqRefl _) (mul_add G _ _) lhs) (add_le_add_left _ gap)
+
+#print axioms fraction_distance
 
 private theorem paid_direction (a b C F E D T : PTm n) (hC : Γ ⊢[PRAAx] le one C)
     (hF : Γ ⊢[PRAAx] le one F) (hD : Γ ⊢[PRAAx] le one D)
     (h : Γ ⊢[PRAAx] distanceBounded (radiusPoint (C*a) F) (radiusPoint (C*b) F) E D)
     (pay : Γ ⊢[PRAAx] le (E*F) (D*(C*T))) : Γ ⊢[PRAAx] le a (b+T) := by
-  have gap := le_trans (radius_distance_monus (C*a) (C*b) F E D hF hD h) pay
-  have lhs : Γ ⊢[PRAAx] le (D*(C*a)) (D*(C*b+monus (C*a) (C*b))) :=
-    mul_le_mul_left D (Common.le_add_monus (C*a) (C*b))
-  have exactRhs : Γ ⊢[PRAAx] le (D*(C*a)) (D*(C*b)+D*(C*T)) :=
-    le_trans (le_congr (.eqRefl _) (mul_add D _ _) lhs) (add_le_add_left (D*(C*b)) gap)
-  have factored : Γ ⊢[PRAAx] le ((D*C)*a) ((D*C)*(b+T)) :=
-    le_congr (by ipra_ring) (by ipra_ring) exactRhs
-  exact mul_le_cancel_at (Common.pos_of_one_le (positive_product D C hD hC)) factored
+  have gap := Common.mul_cancel_le hD
+    (le_trans (radius_distance_monus (C*a) (C*b) F E D hF hD h) pay)
+  exact Common.mul_cancel_le hC (le_congr (.eqRefl _) (mul_add C b T).eqSymm
+    (le_trans (Common.le_add_monus (C*a) (C*b)) (add_le_add_left (C*b) gap)))
 
 /-- The common positive multiplicity and denominator cancel from a
 paid distance bound, giving exactly the two signed natural inequalities. -/
@@ -80,4 +65,4 @@ theorem scaled_radius_gap (a b C F E D T : PTm n) (hC : Γ ⊢[PRAAx] le one C)
   .andI (paid_direction a b C F E D T hC hF hD h pay)
     (paid_direction b a C F E D T hC hF hD (distance_symmetric _ _ _ _ hD h) pay)
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.GaussianRadiusIntegerGap
+end LeanProofs.IPRA.Analysis.GaussianRadiusIntegerGap

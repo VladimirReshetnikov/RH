@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRadiusBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRationalFold
 
 /-! Moving the rational base of the original clipped entry fold preserves
@@ -10,7 +11,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderRationalEntryDi
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianCoefficientNameBounds (bounded_radius_mono)
+open GaussianRadiusBounds (unit_radius)
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded radius_congr radius_multiply)
 open GaussianFastValueCut (distance_difference_same)
 open GaussianNameArithmetic (product_distance)
@@ -33,11 +34,6 @@ open SignedGammaWindowSelection (Grid)
 open SignedGammaWindowSelection.Grid (scalarAt)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem unit_radius (U V : PTm n) (hV : Γ ⊢[PRAAx] le one V) (huv : Γ ⊢[PRAAx] le U V) :
-    Γ ⊢[PRAAx] bounded (radiusPoint U V) one one :=
-  bounded_radius_mono _ _ _ _ _ hV (le_refl one)
-    (le_congr (Common.mul_one_right U).eqSymm (one_mul V).eqSymm huv) (radius_bounded U V hV)
 
 private theorem column_rate (positive : Bool) (grid : Grid) (horizon U V : PTm 1)
     (data : SmoothingData) (x : PTm n) (hV : Γ ⊢[PRAAx] le one (scalarAt V (sndT x))) :

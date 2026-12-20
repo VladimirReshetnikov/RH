@@ -131,6 +131,7 @@ import IPRADerivations.Analysis.Exponential.FiniteSeries.ScalarSeries.Exponentia
 import IPRADerivations.Analysis.Barnes.FunctionalEquations.IntegerValues.BarnesInteger
 import IPRADerivations.Analysis.Barnes.Growth.BarnesIntegerGrowth
 import IPRADerivations.Analysis.Barnes.FunctionalEquations.IntegerValues.BarnesProducts
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRadiusBounds
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.SlackRemoval.RationalClosure
 import IPRADerivations.Analysis.Names.Approximation.DyadicCauchy
 import IPRADerivations.Analysis.FiniteOperations.FiniteSums.FourierFactors

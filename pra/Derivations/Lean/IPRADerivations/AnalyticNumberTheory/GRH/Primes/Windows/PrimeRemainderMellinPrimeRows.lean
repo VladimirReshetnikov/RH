@@ -1,6 +1,6 @@
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.GaussianCommonDenominatorSum
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderDyadicCutoffBound
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderMellinHinge
-import IPRADerivations.Analysis.Euler.Integration.Incomplete.IntegerValues.GaussianEulerIncompleteFactorialDenominator
 import IPRADerivations.Core.BinderTactics
 
 /-! Read the original natural prime numerator as a fixed-width
@@ -14,11 +14,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderMellinPrimeRows
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Analysis.Products (fact)
-open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_congr radius_multiply radius_represents subst_radiusPoint)
-open GaussianEulerIncompleteFactorialDenominator (radius_add_same radius_rescale)
-open GaussianRationalHorner (qmul qzero canonical_unique ofGaussian_canonical zero_represents positive_product)
-open GaussianRationalFiniteSum (sum subst_sum)
-open GaussianRationalSyntheticDivision (qzero_canonical qadd_congr)
+open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_multiply)
+open GaussianNaturalFraction (radius_rescale)
+open GaussianRationalHorner (qmul qzero positive_product)
+open GaussianRationalFiniteSum (sum)
 open PrimeRemainderHarmonicBound (SmoothingData)
 open PrimeRemainderGeometricHinge (arithmeticCoefficient)
 open PrimeRemainderRationalCutoffMonotonicity (body body_at parameters numerator)
@@ -28,40 +27,9 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem zero_radius (D : PTm n) (hd : Γ ⊢[PRAAx] le one D) :
     Γ ⊢[PRAAx] radiusPoint zero D ≐ qzero :=
-  canonical_unique _ _ (radiusNumerator zero) D (ofGaussian_canonical _ _ hd)
-    qzero_canonical hd (radius_represents zero D hd) (zero_represents D)
+  GaussianRadiusBounds.zero_radius D hd
 
-def normalizedBody (f : PTm 2) : PTm 2 :=
-  radiusPoint (inst2 f (var 0) (fstT (var 1))) (sndT (var 1))
-
-theorem normalized_body_at (f : PTm 2) (x D i : PTm n) : Γ ⊢[PRAAx]
-    inst2 (normalizedBody f) i (pairT x D) ≐ radiusPoint (inst2 f i x) D := by
-  have goal : inst2 (normalizedBody f) i (pairT x D) =
-      radiusPoint (inst2 f i (fstT (pairT x D))) (sndT (pairT x D)) := by
-    change Syn.subst ![i,pairT x D] (normalizedBody f) = _
-    simp only [normalizedBody,subst_radiusPoint,subst_inst2,subst_fstT,subst_sndT,
-      Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
-  rw [goal]
-  exact radius_congr (congrInst2 f (.eqRefl _) (fst_pair x D)) (snd_pair x D)
-
-/-- A literal natural sum at a fixed positive denominator is the
-Gaussian sum of its radius points at that denominator. -/
-theorem normalize_natural_sum (f : PTm 2) (N x D : PTm n) (hd : Γ ⊢[PRAAx] le one D) :
-    Γ ⊢[PRAAx] sum (normalizedBody f) N (pairT x D) ≐ radiusPoint (ap2 (sumF f) N x) D := by
-  let P : Fm PTm (n+1) := sum (normalizedBody f) (var 0) (pairT (Syn.shift x) (Syn.shift D)) ≐
-    radiusPoint (ap2 (sumF f) (var 0) (Syn.shift x)) (Syn.shift D)
-  ipra_qfind_at N with P [P,subst_sum,subst_radiusPoint]
-  · exact (GaussianRationalFiniteSum.sum_zero _ _).eqTrans
-      ((radius_congr (LeanProofs.IPRA.sum_zero f x) (.eqRefl D)).eqTrans (zero_radius D hd)).eqSymm
-  · let i : PTm (n+1) := var 0
-    let X := Syn.shift x
-    let E := Syn.shift D
-    let Δ := P :: Γ.map Fm.shift
-    have den : Δ ⊢[PRAAx] le one E := (Order.shift_one_le hd).wk
-    have prev : Δ ⊢[PRAAx] sum (normalizedBody f) i (pairT X E) ≐ radiusPoint (ap2 (sumF f) i X) E := Prf.hyp0
-    exact (GaussianRationalFiniteSum.sum_succ (normalizedBody f) i (pairT X E)).eqTrans
-      ((qadd_congr prev (normalized_body_at f X E i)).eqTrans
-        ((radius_add_same _ _ _ den).eqTrans (radius_congr (LeanProofs.IPRA.sum_succ f i X).eqSymm (.eqRefl _))))
+export GaussianCommonDenominatorSum (normalizedBody normalized_body_at normalize_natural_sum)
 
 /-- Pad the original natural prefix to one common cutoff. All newly
 included indices have exactly zero hinge. -/

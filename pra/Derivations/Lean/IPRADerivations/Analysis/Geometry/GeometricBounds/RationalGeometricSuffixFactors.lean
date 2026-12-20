@@ -1,4 +1,4 @@
-import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRadiusBounds
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRadiusLowerBounds
 import IPRADerivations.Analysis.Geometry.GeometricBounds.GaussianRationalFiniteGeometric
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRationalQuotientPerturbation
@@ -14,8 +14,8 @@ set_option maxHeartbeats 510000
 namespace LeanProofs.IPRA.Analysis.RationalGeometricSuffixFactors
 
 open_ipra
-open GaussianDominantPairAlgebra (radiusPoint radius_bounded radius_congr radius_multiply)
-open GaussianNaturalFraction (diagonal_point radius_add_same radius_reciprocal radius_rescale)
+open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_multiply)
+open GaussianNaturalFraction (diagonal_point radius_reciprocal)
 open GaussianFastValueCut (distance_difference_same)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalFiniteGeometric (geometricSum)
@@ -28,19 +28,12 @@ open GaussianRationalPowerDifference (distance_refl_zero)
 open GaussianRationalQuotientPerturbation (quotient quotient_distance)
 open GaussianRationalReciprocal (bound_congr power powerF qone reciprocal reciprocal_canonical)
 open GaussianRationalRoundedPower (multiplication_difference multiply_distance_bound)
-open GaussianRationalSyntheticDivision (qadd_sub_cancel qmul_congr qsub_congr)
+open GaussianRationalSyntheticDivision (qmul_congr qsub_congr)
 open GaussianReciprocalHorner (qmul_associative qmul_one_right)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem one_minus_ratio (U V : PTm n) (hV : Γ ⊢[PRAAx] le one V) (hle : Γ ⊢[PRAAx] le U V) :
-    Γ ⊢[PRAAx] qsub qone (radiusPoint U V) ≐ radiusPoint (monus V U) V := by
-  let X := radiusPoint U V
-  let G := radiusPoint (monus V U) V
-  have sum := (radius_add_same U (monus V U) V hV).eqTrans
-    ((radius_congr (eq_add_of_le hle).eqSymm (.eqRefl V)).eqTrans (diagonal_point V hV))
-  exact (qsub_congr sum.eqSymm (.eqRefl X)).eqTrans
-    (qadd_sub_cancel X G (ofGaussian_canonical _ _ hV))
+export GaussianRadiusBounds (unit_radius one_minus_ratio)
 
 /-- A geometric suffix after its original clipped entry has exactly
 the coefficient-weighted entry minus terminal value divided by the
@@ -86,7 +79,7 @@ theorem combined_gap (U V X Y : PTm n)
     Γ ⊢[PRAAx] monus (V*Y) (U*X) ≐ monus V U*Y+U*monus Y X := by
   apply Common.monus_of_eq
   exact (congrMul (eq_add_of_le huv) (.eqRefl Y)).eqTrans
-    ((by ipra_ring : Γ ⊢[PRAAx] (U+monus V U)*Y ≐ U*Y+monus V U*Y).eqTrans
+    ((add_mul U (monus V U) Y).eqTrans
       ((congrAdd (congrMul (.eqRefl U) (eq_add_of_le hxy)) (.eqRefl _)).eqTrans (by ipra_ring)))
 
 /-- The original common mass is at most the denominator of either
@@ -95,6 +88,12 @@ theorem gap_covers_common_mass (U V X Y : PTm n)
     (huv : Γ ⊢[PRAAx] le U V) (hxy : Γ ⊢[PRAAx] le X Y) :
     Γ ⊢[PRAAx] le (monus V U*Y) (monus (V*Y) (U*X)) :=
   le_congr (.eqRefl _) (combined_gap U V X Y huv hxy).eqSymm (le_add_right _ _)
+
+private theorem combined_gap_positive {U V X Y : PTm n} (hY : Γ ⊢[PRAAx] le one Y)
+    (huv : Γ ⊢[PRAAx] lt U V) (hxy : Γ ⊢[PRAAx] le X Y) :
+    Γ ⊢[PRAAx] le one (monus (V*Y) (U*X)) :=
+  le_trans (positive_product _ _ (Common.one_le_monus_of_lt U V huv) hY)
+    (gap_covers_common_mass U V X Y (le_of_lt huv) hxy)
 
 /-- Normalizing the combined-rate suffix by the same pure geometric
 mass gives the literal quotient of the two gaps. -/
@@ -105,12 +104,9 @@ theorem suffix_on_common_mass (U V X Y : PTm n)
     Γ ⊢[PRAAx] qmul (radiusPoint (monus V U) V) (radiusPoint (V*Y) G) ≐
       radiusPoint (monus V U*Y) G := by
   intro G
-  let A := monus V U*Y
-  have hA : Γ ⊢[PRAAx] le one A := positive_product _ _ (Common.one_le_monus_of_lt U V huv) hY
-  have hG : Γ ⊢[PRAAx] le one G := le_trans hA
-    (gap_covers_common_mass U V X Y (le_of_lt huv) hxy)
+  have hG := combined_gap_positive hY huv hxy
   exact (radius_multiply (monus V U) V (V*Y) G hV hG).eqTrans
-    ((radius_congr (by unfold A; ipra_ring) (mul_comm V G)).eqTrans (radius_rescale A G V hG hV))
+    (GaussianRadiusBounds.radius_cross (positive_product _ _ hV hG) hG (by ipra_ring))
 
 /-- The normalized positive suffix factor is one because its
 growth numerator and denominator are the same. -/
@@ -121,8 +117,7 @@ theorem positive_suffix_on_common_mass (U V Y : PTm n)
   let A := monus V U*Y
   have hA : Γ ⊢[PRAAx] le one A := positive_product _ _ (Common.one_le_monus_of_lt U V huv) hY
   have gap : Γ ⊢[PRAAx] monus (V*Y) (U*Y) ≐ A :=
-    (combined_gap U V Y Y (le_of_lt huv) (le_refl Y)).eqTrans
-      ((congrAdd (.eqRefl _) ((congrMul (.eqRefl _) (monus_self Y)).eqTrans (mul_zero U))).eqTrans (add_zero _))
+    Common.monus_of_eq ((congrMul (eq_add_of_le (le_of_lt huv)) (.eqRefl Y)).eqTrans (add_mul _ _ _))
   exact (suffix_on_common_mass U V Y Y hV hY huv (le_refl Y)).eqTrans
     ((radius_congr (.eqRefl A) gap).eqTrans (diagonal_point A hA))
 
@@ -130,14 +125,9 @@ theorem positive_suffix_on_common_mass (U V Y : PTm n)
 rational node where the node ratio is strictly below one. -/
 theorem negative_suffix_factor_bounded (U V X Y : PTm n)
     (hY : Γ ⊢[PRAAx] le one Y) (huv : Γ ⊢[PRAAx] lt U V) (hxy : Γ ⊢[PRAAx] le X Y) :
-    Γ ⊢[PRAAx] bounded (radiusPoint (monus V U*Y) (monus (V*Y) (U*X))) one one := by
-  let A := monus V U*Y
-  let G := monus (V*Y) (U*X)
-  have low : Γ ⊢[PRAAx] le A G := gap_covers_common_mass U V X Y (le_of_lt huv) hxy
-  have hA : Γ ⊢[PRAAx] le one A := positive_product _ _ (Common.one_le_monus_of_lt U V huv) hY
-  have hG := le_trans hA low
-  exact GaussianCoefficientNameBounds.bounded_radius_mono _ _ _ _ _ hG (le_refl one)
-    (le_congr (Common.mul_one_right A).eqSymm (one_mul G).eqSymm low) (radius_bounded A G hG)
+    Γ ⊢[PRAAx] bounded (radiusPoint (monus V U*Y) (monus (V*Y) (U*X))) one one :=
+  unit_radius _ _ (combined_gap_positive hY huv hxy)
+    (gap_covers_common_mass U V X Y (le_of_lt huv) hxy)
 
 private theorem combined_complement (U V X Y : PTm n)
     (hV : Γ ⊢[PRAAx] le one V) (hY : Γ ⊢[PRAAx] le one Y)
@@ -171,9 +161,7 @@ theorem negative_suffix_factor_quotient (U V X Y B : PTm n)
   let G := monus D (U*X)
   let w := radiusPoint D G
   have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ hV hY
-  have hG : Γ ⊢[PRAAx] le one G := le_trans
-    (positive_product _ _ (Common.one_le_monus_of_lt U V huv) hY)
-    (gap_covers_common_mass U V X Y (le_of_lt huv) hxy)
+  have hG := combined_gap_positive hY huv hxy
   have wb : Γ ⊢[PRAAx] qmul w b ≐ qone :=
     (qmul_congr (.eqRefl w) (combined_complement U V X Y hV hY (le_of_lt huv) hxy)).eqTrans
       (radius_reciprocal G D hG hD)
@@ -184,11 +172,6 @@ theorem negative_suffix_factor_quotient (U V X Y B : PTm n)
       ((qmul_congr (.eqRefl _) cancel).eqTrans (qmul_one_right w (ofGaussian_canonical _ _ hG)))
   exact (qmul_congr (one_minus_ratio U V hV (le_of_lt huv)) inv).eqTrans
     (suffix_on_common_mass U V X Y hV hY huv hxy)
-
-theorem unit_radius (A D : PTm n) (hD : Γ ⊢[PRAAx] le one D) (h : Γ ⊢[PRAAx] le A D) :
-    Γ ⊢[PRAAx] bounded (radiusPoint A D) one one :=
-  GaussianCoefficientNameBounds.bounded_radius_mono _ _ _ _ _ hD (le_refl one)
-    (le_congr (Common.mul_one_right A).eqSymm (one_mul D).eqSymm h) (radius_bounded A D hD)
 
 private theorem one_sub_distance (u v E H : PTm n) (hH : Γ ⊢[PRAAx] le one H)
     (near : Γ ⊢[PRAAx] distanceBounded u v E H) :

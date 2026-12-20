@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRadiusBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.KernelExpLog
 import IPRADerivations.Analysis.Gamma.EulerProducts.CanonicalProducts.Tails.GaussianGammaCanonicalTailExponential
 
@@ -188,8 +189,8 @@ theorem product_law (q N b J₀ J₁ W r B : PTm n) (hN : Γ ⊢[PRAAx] le one N
 
 /-! ### The kernel at the exponent zero -/
 
-theorem zero_radius (W : PTm n) (hW : Γ ⊢[PRAAx] le one W) : Γ ⊢[PRAAx] radiusPoint zero W ≐ qzero := by
-  ipra_gauss_eq with [hW] using [radiusPoint, GaussianDominantPairAlgebra.radiusNumerator]
+theorem zero_radius (W : PTm n) (hW : Γ ⊢[PRAAx] le one W) : Γ ⊢[PRAAx] radiusPoint zero W ≐ qzero :=
+  GaussianRadiusBounds.zero_radius W hW
 
 /-- `|κ(0) - 1| ≤ 2/2^q`. -/
 theorem rep_zero (q N b W : PTm n) (hN : Γ ⊢[PRAAx] le one N) (hb : Γ ⊢[PRAAx] le one b)
