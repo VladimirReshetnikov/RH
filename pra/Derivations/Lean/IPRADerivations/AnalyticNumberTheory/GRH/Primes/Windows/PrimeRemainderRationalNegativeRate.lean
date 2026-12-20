@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRadiusLowerBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRationalChargeAlignment
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRationalSuffixFactors
+import IPRADerivations.Analysis.Geometry.GeometricBounds.RationalGeometricSuffixFactors
 import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
 
 /-! The normalized negative prime suffix has the physical factor
@@ -36,7 +36,7 @@ open GaussianReciprocalHorner (qmul_associative qmul_one_right)
 open GaussianReconstructionRoots (difference_chain)
 open PrimeRemainderRationalChargeMass (gap_readback)
 open PrimeRemainderRationalRateGap (coarseGap nodeGapCost node_gap_against_physical)
-open PrimeRemainderRationalSuffixFactors (gap_covers_common_mass)
+open RationalGeometricSuffixFactors (gap_covers_common_mass)
 open PrimeRemainderZerothPoleComparison (radius_reciprocal)
 open SignedGammaExponentialRateStep (multiplier)
 open SignedGammaGeometricNormalization (geometric_sum_near_index)

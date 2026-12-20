@@ -26,7 +26,7 @@ open PrimeRemainderRationalColumnSuffix
   (columnCoefficient columnDenominatorBase columnNumeratorBase large_base_positive small_base_le)
 open PrimeRemainderRationalFold (entryValue)
 open PrimeRemainderRationalHinge (originalHinge)
-open PrimeRemainderRationalSuffixFactors
+open RationalGeometricSuffixFactors
   (gap_covers_common_mass negative_suffix_factor_bounded negative_suffix_factor_distance)
 open PrimeRemainderRationalTerminal (columnEntry)
 open SignedGammaWindowSelection (Grid)

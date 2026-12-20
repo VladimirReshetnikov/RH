@@ -1,4 +1,4 @@
-import IPRADerivations.Analysis.Euler.Integration.Incomplete.IntegerValues.GaussianEulerIncompleteFactorialDenominator
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.Analysis.RationalArithmetic.Distances.GaussianRationalDistanceOrder
 
 /-! Clear a Gaussian distance between two positive-axis points into the
@@ -12,7 +12,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.GaussianRadiusIntegerGap
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_congr radius_represents radius_numerator_norm)
-open GaussianEulerIncompleteFactorialDenominator (radius_add_same)
+open GaussianNaturalFraction (radius_add_same)
 open GaussianRationalHorner (positive_product ofGaussian_canonical)
 open GaussianRationalMetric (distanceBounded qsub bounded bounded_iff)
 open GaussianRationalSyntheticDivision (qsub_congr)
@@ -30,6 +30,15 @@ private theorem bound_to_cleared (a F E D : PTm n) (hF : Γ ⊢[PRAAx] le one F)
   have square : Γ ⊢[PRAAx] le ((D*a)*(D*a)) ((E*F)*(E*F)) :=
     le_congr (lhs.eqTrans (congrMul (.eqRefl (D*D)) (radius_numerator_norm a).eqSymm)).eqSymm rhs w
   exact Common.le_of_sq_le square
+
+/-- A positive numerator gives a nonzero Gaussian point at every positive denominator. -/
+theorem radius_ne_zero (a b : PTm n) (ha : Γ ⊢[PRAAx] le one a) (hb : Γ ⊢[PRAAx] le one b) :
+    Γ ⊢[PRAAx] neg (radiusPoint a b ≐ GaussianRationalHorner.qzero) := by
+  ipra_enter [e] with [ha,hb]
+  have z := bound_congr e.eqSymm (.eqRefl _) (.eqRefl _)
+    (GaussianDominantPairAlgebra.radius_bounded zero one (le_refl one))
+  have h := bound_to_cleared a b zero one hb (le_refl one) z
+  exact lt_irrefl zero _ (le_trans ha (le_congr (one_mul a) (zero_mul b) h))
 
 /-- A distance bound at the original positive denominator controls the
 forward integer difference, with no square roots or rounding. -/

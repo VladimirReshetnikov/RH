@@ -1,6 +1,6 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderPositiveLaplaceBarrierRefinement
 import IPRADerivations.Analysis.Geometry.Distances.GaussianEuclideanDistanceName
-import IPRADerivations.Analysis.Euler.Integration.Incomplete.IntegerValues.GaussianEulerIncompleteFactorialDenominator
 
 /-! The original bounded-search samples give a regular Gaussian name
 on the real axis, with a one-unit error against any finer sample. -/
@@ -15,7 +15,7 @@ open LeanProofs.IPRA.Analysis
 open ComplexLogarithmRemainder (normSq eval_re_code eval_im_code)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_represents radius_numerator_norm radius_congr)
-open GaussianEulerIncompleteFactorialDenominator (radius_rescale)
+open GaussianNaturalFraction (radius_rescale)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianRationalDistanceOrder (distance_congr distance_from_later_observations)
 open GaussianRationalMetric (distanceBounded bounded_difference_iff)

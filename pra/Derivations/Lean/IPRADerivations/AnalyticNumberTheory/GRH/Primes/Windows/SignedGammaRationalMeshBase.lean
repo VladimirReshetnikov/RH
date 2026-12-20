@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.SignedGammaExponentialRateStep
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.SignedGammaGeometricPowerSeries
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRationalSuffixFactors
+import IPRADerivations.Analysis.Geometry.GeometricBounds.RationalGeometricSuffixFactors
 import IPRADerivations.Analysis.Exponential.PositiveAxis.FiniteEstimates.GaussianPositiveExponentialProduct
 import IPRADerivations.Analysis.RationalArithmetic.Directions.GaussianRationalTravelScaling
 import IPRADerivations.Core.LogicTactics
@@ -34,7 +34,7 @@ open GaussianRationalReciprocal (power powerF qone reciprocal_canonical)
 open GaussianRationalSyntheticDivision (qmul_congr qsub_congr)
 open GaussianRationalTravelScaling (inverse_radius)
 open GaussianReciprocalHorner (qmul_one_right)
-open PrimeRemainderRationalSuffixFactors (combined_gap gap_covers_common_mass negative_suffix_factor_distance)
+open RationalGeometricSuffixFactors (combined_gap gap_covers_common_mass negative_suffix_factor_distance)
 open RationalGaussianEmbedding (axis_roundtrip embed_from_representation)
 open RationalSupMetric (denominatorOf)
 open SignedGammaExponentialRateStep (input multiplier)

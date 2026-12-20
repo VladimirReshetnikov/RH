@@ -1,4 +1,5 @@
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.WeightedSums.GaussianAbelBounds
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Samples.PrincipalMeanFreeTable
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Nonprincipal.Outer.NonprincipalOuterTaylorAbelWindow
 
@@ -133,7 +134,7 @@ theorem centered_window_tail_at (f : ℕ) (q H p J j L s : PTm n) (hq : Γ ⊢[P
   have tail := positive_variation_bound _ _ _ _ _ _ C one (le_refl _)
     (prefix_radius q H p J j L hq) (weight_windows_at f q H p J j L)
   have cap : Γ ⊢[PRAAx] bounded (embed (fraction C one)) C one :=
-    bound_congr (GaussianEulerWeightedHalfDecay.radius_embedding C one (le_refl _)).eqSymm (.eqRefl _) (.eqRefl _)
+    bound_congr (GaussianNaturalFraction.radius_embedding C one (le_refl _)).eqSymm (.eqRefl _) (.eqRefl _)
       (radius_bounded C one (le_refl _))
   have b : Γ ⊢[PRAAx] bounded r M U :=
     bounded_product_one_left hU cap (window_scaled_drop_bound_at f p J H L s hH)

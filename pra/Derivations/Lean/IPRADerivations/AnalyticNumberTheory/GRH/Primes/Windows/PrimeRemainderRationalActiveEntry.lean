@@ -40,7 +40,7 @@ open PrimeRemainderRationalEntryResidue (cleared_entry signed_entry_against_obse
 open PrimeRemainderRationalEntryRoot (sampledEntry)
 open PrimeRemainderRationalFold (entryValue)
 open PrimeRemainderRationalHinge (originalHinge)
-open PrimeRemainderRationalSuffixFactors (negative_suffix_factor_bounded)
+open RationalGeometricSuffixFactors (negative_suffix_factor_bounded)
 open PrimeRemainderSignedLocalMean (meanFactor)
 open PrimeRemainderVariableFiniteEuler (entryWeight)
 open RetainedCharacterColumnCancellation (relativeColumnPrecision)

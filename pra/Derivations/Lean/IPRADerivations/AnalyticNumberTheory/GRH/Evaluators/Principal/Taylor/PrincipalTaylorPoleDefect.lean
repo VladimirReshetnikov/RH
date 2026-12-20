@@ -28,7 +28,7 @@ open GaussianScalarExponentialDiagonal (coefficient coefficient_canonical)
 open PrincipalTaylorHarmonicIncrement (input jump signPoint literal_increment_split weighted_quadratic_drop_at)
 open PrincipalTaylorIncrementDiagonal (highPart)
 open PrincipalTaylorPoleLinear (weightedCoefficient coefficient_gain_at gain_paid_by_drop_at harmonic_linear_error)
-open PrincipalTaylorBoundaryWeight (bareBoundary boundary_weight_error)
+open AnchorBoundaryWeight (bareBoundary boundary_weight_error)
 open NonprincipalOuterLogIncrement (increment)
 open NonprincipalOuterGainDrop (dropNumerator dropDenominator numeratorAt denominatorAt
   denominator_positive_at dropNumeratorAt dropDenominatorAt drop_den_positive_at)

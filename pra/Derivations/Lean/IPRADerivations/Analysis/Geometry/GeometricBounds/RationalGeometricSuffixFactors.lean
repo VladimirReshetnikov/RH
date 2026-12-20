@@ -1,7 +1,6 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRadiusLowerBounds
 import IPRADerivations.Analysis.Geometry.GeometricBounds.GaussianRationalFiniteGeometric
-import IPRADerivations.Analysis.Euler.Integration.Incomplete.IntegerValues.GaussianEulerIncompleteFactorialDenominator
-import IPRADerivations.Analysis.RationalArithmetic.Directions.GaussianRationalTravelScaling
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRationalQuotientPerturbation
 import IPRADerivations.Analysis.Names.Order.GaussianFastValueCut
 import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianRationalInvertibleNorm
@@ -12,12 +11,11 @@ Both rates use the common mass of the unmodified node ratio. -/
 set_option autoImplicit false
 set_option maxHeartbeats 510000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderRationalSuffixFactors
+namespace LeanProofs.IPRA.Analysis.RationalGeometricSuffixFactors
 
 open_ipra
-open LeanProofs.IPRA.Analysis
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded radius_congr radius_multiply)
-open GaussianEulerIncompleteFactorialDenominator (radius_add_same radius_rescale)
+open GaussianNaturalFraction (diagonal_point radius_add_same radius_reciprocal radius_rescale)
 open GaussianFastValueCut (distance_difference_same)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalFiniteGeometric (geometricSum)
@@ -31,12 +29,11 @@ open GaussianRationalQuotientPerturbation (quotient quotient_distance)
 open GaussianRationalReciprocal (bound_congr power powerF qone reciprocal reciprocal_canonical)
 open GaussianRationalRoundedPower (multiplication_difference multiply_distance_bound)
 open GaussianRationalSyntheticDivision (qadd_sub_cancel qmul_congr qsub_congr)
-open GaussianRationalTravelScaling (diagonal_point inverse_radius)
 open GaussianReciprocalHorner (qmul_associative qmul_one_right)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem one_minus_ratio (U V : PTm n) (hV : Γ ⊢[PRAAx] le one V) (hle : Γ ⊢[PRAAx] le U V) :
+theorem one_minus_ratio (U V : PTm n) (hV : Γ ⊢[PRAAx] le one V) (hle : Γ ⊢[PRAAx] le U V) :
     Γ ⊢[PRAAx] qsub qone (radiusPoint U V) ≐ radiusPoint (monus V U) V := by
   let X := radiusPoint U V
   let G := radiusPoint (monus V U) V
@@ -67,7 +64,7 @@ theorem normalized_suffix (C U V j N : PTm n) (hV : Γ ⊢[PRAAx] le one V)
   have hg : Γ ⊢[PRAAx] le one g := Common.one_le_monus_of_lt U V huv
   have inverse : Γ ⊢[PRAAx] qmul z q ≐ qone :=
     (qmul_congr (.eqRefl z) (one_minus_ratio U V hV (le_of_lt huv))).eqTrans
-      (inverse_radius g V hg hV)
+      (radius_reciprocal g V hg hV)
   have scaled : Γ ⊢[PRAAx] qmul q P ≐ qmul A (qsub qone (power y L)) :=
     (commute_nested q c (qmul b s)).eqTrans
       ((qmul_congr (.eqRefl c) (commute_nested q b s)).eqTrans
@@ -179,7 +176,7 @@ theorem negative_suffix_factor_quotient (U V X Y B : PTm n)
     (gap_covers_common_mass U V X Y (le_of_lt huv) hxy)
   have wb : Γ ⊢[PRAAx] qmul w b ≐ qone :=
     (qmul_congr (.eqRefl w) (combined_complement U V X Y hV hY (le_of_lt huv) hxy)).eqTrans
-      (inverse_radius G D hG hD)
+      (radius_reciprocal G D hG hD)
   have cancel := reciprocal_identity_of_lower b one B (le_refl one) hB
     (combined_complement_lower U V X Y B hV hY hB (le_of_lt huv) hxy hgap)
   have inv : Γ ⊢[PRAAx] reciprocal b ≐ w :=
@@ -188,7 +185,7 @@ theorem negative_suffix_factor_quotient (U V X Y B : PTm n)
   exact (qmul_congr (one_minus_ratio U V hV (le_of_lt huv)) inv).eqTrans
     (suffix_on_common_mass U V X Y hV hY huv hxy)
 
-private theorem unit_radius (A D : PTm n) (hD : Γ ⊢[PRAAx] le one D) (h : Γ ⊢[PRAAx] le A D) :
+theorem unit_radius (A D : PTm n) (hD : Γ ⊢[PRAAx] le one D) (h : Γ ⊢[PRAAx] le A D) :
     Γ ⊢[PRAAx] bounded (radiusPoint A D) one one :=
   GaussianCoefficientNameBounds.bounded_radius_mono _ _ _ _ _ hD (le_refl one)
     (le_congr (Common.mul_one_right A).eqSymm (one_mul D).eqSymm h) (radius_bounded A D hD)
@@ -230,4 +227,4 @@ theorem negative_suffix_factor_distance (U V W Z X Y B D E H : PTm n)
     (congrAdd (.eqRefl _) (one_mul (B*D*E))) (.eqRefl H)
     (quotient_distance a c b d E E B D one H hB hD hH hlow hlow' hc nearNumerator nearDenominator)
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderRationalSuffixFactors
+end LeanProofs.IPRA.Analysis.RationalGeometricSuffixFactors

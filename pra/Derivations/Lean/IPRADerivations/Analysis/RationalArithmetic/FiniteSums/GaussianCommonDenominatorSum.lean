@@ -1,4 +1,4 @@
-import IPRADerivations.Analysis.Euler.Integration.Incomplete.IntegerValues.GaussianEulerIncompleteFactorialDenominator
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.GaussianRationalFiniteSum
 
 /-! For a shared positive denominator, Gaussian addition of scaled
@@ -12,7 +12,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.GaussianCommonDenominatorSum
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianDominantPairAlgebra (radiusPoint radiusNumerator subst_radiusPoint radius_congr radius_represents)
-open GaussianEulerIncompleteFactorialDenominator (radius_add_same)
+open GaussianNaturalFraction (radius_add_same)
 open GaussianRationalHorner (qzero canonical_unique ofGaussian_canonical zero_represents)
 open GaussianRationalSyntheticDivision (qzero_canonical qadd_congr)
 open GaussianRationalFiniteSum (sum subst_sum)
@@ -32,19 +32,14 @@ theorem radius_body_at (f : PTm 2) (a F x i : PTm n) :
   let y := radiusData a F x
   have r : Γ ⊢[PRAAx] sndT y ≐ pairT F x := snd_pair _ _
   have l : Γ ⊢[PRAAx] fstT y ≐ a := fst_pair _ _
-  simp only [radiusBody,inst2,subst_radiusPoint,subst_fstT,subst_sndT,Syn.subst_var,
-    Matrix.cons_val_zero,Matrix.cons_val_one,PTm.subst_mul,Syn.subst_subst]
-  have e : Syn.subst (fun j => Syn.subst ![i,y] (![var 0,sndT (sndT (var 1))] j)) f =
-      inst2 f i (sndT (sndT y)) := by
-    unfold inst2
-    congr 1
-    funext j
-    fin_cases j <;> simp
-  rw [e]
+  change Γ ⊢[PRAAx] Syn.subst ![i,y]
+    (radiusPoint (fstT (var 1)*inst2 f (var 0) (sndT (sndT (var 1)))) (fstT (sndT (var 1)))) ≐ _
+  simp only [subst_radiusPoint,subst_inst2,subst_fstT,subst_sndT,Syn.subst_var,
+    Matrix.cons_val_zero,Matrix.cons_val_one,PTm.subst_mul]
   exact radius_congr (congrMul l (congrInst2 f (.eqRefl i) ((congrSnd r).eqTrans (snd_pair _ _))))
     ((congrFst r).eqTrans (fst_pair _ _))
 
-private theorem zero_radius (F : PTm n) (hF : Γ ⊢[PRAAx] le one F) : Γ ⊢[PRAAx] radiusPoint zero F ≐ qzero :=
+theorem zero_radius (F : PTm n) (hF : Γ ⊢[PRAAx] le one F) : Γ ⊢[PRAAx] radiusPoint zero F ≐ qzero :=
   canonical_unique _ _ (radiusNumerator zero) F (ofGaussian_canonical _ _ hF) qzero_canonical hF
     (radius_represents zero F hF) (zero_represents F)
 

@@ -29,7 +29,7 @@ open NonprincipalOuterGainDyadicRate (gain_bound_at sum_drop_dyadic_bound_at blo
 open NonprincipalTaylorWideWeight (radiusNumerator radiusNumeratorAt)
 open PrincipalTaylorPoleDefect (boundary slope defect defect_drop_at)
 open PrincipalTaylorPoleLinear (weightedCoefficient coefficient_gain_at)
-open PrincipalTaylorBoundaryWeight (bareBoundary)
+open AnchorBoundaryWeight (bareBoundary)
 open PrincipalTaylorHarmonicIncrement (input)
 open GammaEulerConstantName (mesh mesh_positive)
 

@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRationalHinge
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRationalSuffixFactors
+import IPRADerivations.Analysis.Geometry.GeometricBounds.RationalGeometricSuffixFactors
 import IPRADerivations.Core.BinderTactics
 
 /-! Exact boundary values of the original clipped prime columns at a
@@ -29,7 +29,7 @@ open PrimeRemainderGeometricHinge
   (arithmeticCoefficient crossing crossing_le hingeBody negativeBody positiveBody sum_hinge_split)
 open PrimeRemainderHarmonicBound (SmoothingData)
 open PrimeRemainderRationalHinge (originalHinge reweight)
-open PrimeRemainderRationalSuffixFactors (normalized_suffix positive_suffix_on_common_mass suffix_on_common_mass)
+open RationalGeometricSuffixFactors (normalized_suffix positive_suffix_on_common_mass suffix_on_common_mass)
 open SignedGammaWindowSelection (Grid)
 open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 

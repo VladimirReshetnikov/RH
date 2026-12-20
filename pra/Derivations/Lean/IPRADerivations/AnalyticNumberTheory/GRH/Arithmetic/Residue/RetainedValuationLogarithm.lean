@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.AnalyticNumberTheory.GRH.Perron.Averages.RetainedPrimePowerDivisorLogScale
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Kernel.RetainedSampledIntegerLogarithm
 
@@ -160,7 +161,7 @@ private theorem row_at_common_scale (l m d : PTm n) (hd : Γ ⊢[PRAAx] le d m) 
     have hp := (prime_of_isP (Prf.hyp0 : Δ ⊢[PRAAx] isP d ≐ one)).andE₁
     have hlog := log_at_common_scale l d J (le_trans Common.one_le_two hp) (le_trans hd.wk (le_succ_self _))
     exact (natScale_congr (.eqRefl a) hlog).eqTrans
-      ((GaussianEulerIncompleteFactorialDenominator.scaled_radius a w F hF.wk).eqTrans
+      ((GaussianNaturalFraction.scaled_radius a w F hF.wk).eqTrans
         (radius_congr scaled.wk.eqSymm (.eqRefl _)))
 
 /-- The Gaussian weighted valuation sum reads the same exact original

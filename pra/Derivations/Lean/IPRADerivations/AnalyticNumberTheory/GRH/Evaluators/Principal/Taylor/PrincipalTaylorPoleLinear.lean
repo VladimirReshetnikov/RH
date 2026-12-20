@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Taylor.PrincipalTaylorBoundaryWeight
+import IPRADerivations.Analysis.RationalArithmetic.Powers.AnchorBoundaryWeight
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Taylor.PrincipalTaylorHarmonicIncrement
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Nonprincipal.Outer.NonprincipalOuterGainDyadicRate
 
@@ -26,7 +26,7 @@ open GaussianRationalHorner (qzero)
 open GaussianRationalPolynomialExponential (inverseFactorial factorial_positive)
 open GaussianScalarExponentialDiagonal (coefficient)
 open PrincipalTaylorHarmonicIncrement (input)
-open PrincipalTaylorBoundaryWeight (bareBoundary anchor_boundary)
+open AnchorBoundaryWeight (bareBoundary anchor_boundary)
 open NonprincipalOuterLogIncrement (increment increment_against_inverse)
 open NonprincipalOuterTaylorVariation (inverse_anchor_distance)
 open NonprincipalTaylorWideWeight (radiusNumerator radiusNumeratorAt contract_scaled_distance_at)

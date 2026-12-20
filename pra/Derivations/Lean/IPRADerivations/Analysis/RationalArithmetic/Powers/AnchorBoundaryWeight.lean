@@ -1,5 +1,5 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.Analysis.RationalArithmetic.Powers.PowerIncrement
-import IPRADerivations.Analysis.Euler.Integration.Incomplete.IntegerValues.GaussianEulerIncompleteFactorialDenominator
 
 /-! The original rational anchor power has a quadratic boundary
 increment after removing its linear term. -/
@@ -7,16 +7,15 @@ increment after removing its linear term. -/
 set_option autoImplicit false
 set_option maxHeartbeats 180000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalTaylorBoundaryWeight
+namespace LeanProofs.IPRA.Analysis.AnchorBoundaryWeight
 
 open_ipra
-open LeanProofs.IPRA.Analysis
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded radius_congr)
 open GaussianRationalHorner (ofGaussian_canonical positive_product qadd)
 open GaussianRationalMetric (bounded qsub)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalSyntheticDivision (qadd_sub_cancel qadd_congr qsub_congr)
-open GaussianEulerIncompleteFactorialDenominator (radius_add_same radius_rescale)
+open GaussianNaturalFraction (radius_add_same radius_rescale)
 open PowerIncrement (kd kd_le power_second)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -99,4 +98,4 @@ theorem boundary_weight_error (N i : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
   exact bound_congr code.eqSymm (.eqRefl _) (.eqRefl _)
     (GaussianCoefficientNameBounds.bounded_radius_mono _ _ _ _ _ hD hB pay (radius_bounded E D hD))
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalTaylorBoundaryWeight
+end LeanProofs.IPRA.Analysis.AnchorBoundaryWeight

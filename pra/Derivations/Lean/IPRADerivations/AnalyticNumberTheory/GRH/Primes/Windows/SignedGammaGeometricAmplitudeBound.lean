@@ -1,5 +1,5 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.SignedGammaLiteralMomentReadback
-import IPRADerivations.Analysis.Euler.Integration.Decay.Damping.GaussianEulerWeightedHalfDecay
 
 /-! The literal geometric numerator has an exact rational readback and
 a uniform common-denominator bound for every row below the chosen horizon. -/
@@ -16,7 +16,7 @@ open SignedGammaWindowSelection.Grid (subst_scalarAt)
 open SignedGammaGeometricWeights (geometricGrid weight)
 open SignedGammaLiteralMomentReadback (amplitudeNumerator amplitudeBody amplitude_bounded)
 open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_multiply radius_power subst_radiusPoint)
-open GaussianEulerWeightedHalfDecay (radius_rescale)
+open GaussianNaturalFraction (radius_rescale)
 open GaussianRationalReciprocal (power)
 open GaussianRationalHorner (qmul)
 open GaussianRationalSyntheticDivision (qmul_congr)

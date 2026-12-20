@@ -13,7 +13,6 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianExponentialReference (unit_monotone)
 open GaussianPolynomialForwardDifferenceGridError (rowBound)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
 open GaussianRationalHorner (qmul)
@@ -149,7 +148,7 @@ theorem row_bound_at_denominator (grid : Grid) (horizon : PTm 1) (fpos fneg f : 
   let C := (rowGain grid horizon p R Upos Uneg*E)*D
   have pay : Γ ⊢[PRAAx] le C (one*unit t) :=
     le_congr (.eqRefl C) (one_mul _).eqSymm
-      (le_trans (GaussianRootSchedule.binary_length_correct C).andE₁ (unit_monotone ht))
+      (le_trans (GaussianRootSchedule.binary_length_correct C).andE₁ (pw_le_pw_exp (Common.one_le_succ one) ht))
   exact row_bound_of_base_rows grid horizon fpos fneg f p y W R E (unit t) Upos Uneg one D
     hR (unit_positive t) hD hpos hneg hbase hmodel pay
 

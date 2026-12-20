@@ -1,6 +1,5 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Taylor.PrincipalTaylorPoleCorrection
-import IPRADerivations.Analysis.Euler.Integration.Incomplete.IntegerValues.GaussianEulerIncompleteFactorialDenominator
-import IPRADerivations.Analysis.Euler.Integration.Decay.Damping.GaussianEulerWeightedHalfDecay
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Convolution.Multiplicative
 
 /-! An aligned cutoff uses the same fresh-prime split for the finite
@@ -24,8 +23,7 @@ open GaussianRationalMetric (qsub)
 open GaussianReciprocalHorner (qmul_associative)
 open GaussianRationalPowerAlgebra (commute_nested qmul_commutative)
 open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_multiply)
-open GaussianEulerIncompleteFactorialDenominator (radius_add_same)
-open GaussianEulerWeightedHalfDecay (radius_rescale)
+open GaussianNaturalFraction (radius_add_same radius_rescale)
 open GaussianRationalCoefficientScaling (qmul_add)
 open RawExponentTableProgram (totientT)
 open PrincipalTaylorPoleCorrection (mean boundaryValue)

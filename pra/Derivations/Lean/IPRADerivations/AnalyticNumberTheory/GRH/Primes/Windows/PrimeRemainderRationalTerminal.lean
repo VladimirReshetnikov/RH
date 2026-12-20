@@ -30,7 +30,7 @@ open PrimeRemainderRationalColumnSuffix
   (columnBoundary columnCoefficient columnDenominatorBase columnNumeratorBase large_base_positive
     original_prime_clipped_on_common_mass small_base_le)
 open PrimeRemainderRationalHinge (originalHinge reweight)
-open PrimeRemainderRationalSuffixFactors (gap_covers_common_mass negative_suffix_factor_bounded)
+open RationalGeometricSuffixFactors (gap_covers_common_mass negative_suffix_factor_bounded)
 open SignedGammaWindowSelection (Grid)
 open SignedGammaWindowSelection.Grid (scalarAt)
 
