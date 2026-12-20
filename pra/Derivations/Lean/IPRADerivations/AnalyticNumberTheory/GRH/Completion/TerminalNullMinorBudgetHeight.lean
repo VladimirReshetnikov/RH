@@ -11,15 +11,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.MinorBudget
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open LeanProofs.ConciseIPRA
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalModelInstances (all_iff)
-open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -49,22 +43,20 @@ theorem charge_height (L I s h t V r : PTm n)
 
 variable {M : PRAModel} {x : M.V}
 
-theorem charge_site (a : FamilyNetwork 1) (g : Generated M x) (L I s t V r : PTm 1)
+theorem charge_site (a : FamilyNetwork 1) (L I s t V r : PTm 1)
     (size : bounded V r a.N ∈ theory M x)
     (rate : ∀ h : PTm 1, lt h a.N ∈ theory M x → le (L * entry t h) (I * frame a s h) ∈ theory M x)
     (num : ∀ h : PTm 1, lt h a.N ∈ theory M x →
       le (multiplicity V r h) (entry (entry a.counts s) h) ∈ theory M x) :
     le (L * localSum detBody t V r)
       (I * inst2 (oB networkMatrix) s (pairT a.N (net a))) ∈ theory M x := by
-  have bill := sum_le_model g (oB priceMatrix) (rowB networkMatrix) L I a.N
+  have bill := sum_le_model (oB priceMatrix) (rowB networkMatrix) L I a.N
     (pairT r (pairT t V)) (pairT s (net a)) (by
       intro h hh
-      have ctx := prepend (rate h hh) (prepend (num h hh) (by simp [Uses] : Uses (theory M x) []))
-      exact close (maximal M x) ctx (charge_height a L I s h t V r (item ctx 0) (item ctx 1)))
-  have ctx := prepend size (prepend bill (by simp [Uses] : Uses (theory M x) []))
-  exact close (maximal M x) ctx (le_congr
-    (congrMul (.eqRefl L) (regroup t V r a.N (item ctx 0)).eqSymm)
-    (congrMul (.eqRefl I) (oB_at networkMatrix s a.N (net a)).eqSymm) (item ctx 1))
+      exact of_derivation (ipra_uses [rate h hh, num h hh]) (charge_height a L I s h t V r Prf.hyp0 Prf.hyp1))
+  exact of_derivation (ipra_uses [size, bill]) (le_congr
+    (congrMul (.eqRefl L) (regroup t V r a.N Prf.hyp0).eqSymm)
+    (congrMul (.eqRefl I) (oB_at networkMatrix s a.N (net a)).eqSymm) Prf.hyp1)
 
 #print axioms frame_entry
 #print axioms charge_height

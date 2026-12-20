@@ -24,27 +24,17 @@ export LeanProofs.IPRA.Analysis.GradedExponential.OrderSlack
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalModelInstances (all_iff)
-open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
+open LeanProofs.IPRA.Foundations.MaximalContexts (item)
 open MinorSource (records)
-open MinorSite (count)
 open MinorAxis (setup)
 open Primes (prime)
-open RationalPrimeValuation (nonzero subst_nonzero subst_value)
-open Blend (realNonzero subst_realNonzero)
 local notation "ν" => RationalPrimeValuation.value
 
-variable {Γ : List (Fm PTm 1)}
 variable {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
 
-theorem mass_shift (g : Generated M x) (E V G C m b D I t W w : PTm 1)
+theorem mass_shift (E V G C m b D I t W w : PTm 1)
     (hp : prime a.p ∈ theory M x) (hb : le b a.N ∈ theory M x)
     (shape : setup (records a.records E V G C m a.Q b) a.records a.Q ∈ theory M x)
     (h : costs a V G C t W (theory M x)) (charge : le (fillingCharge a W V) w ∈ theory M x)
@@ -53,11 +43,10 @@ theorem mass_shift (g : Generated M x) (E V G C m b D I t W w : PTm 1)
     let T := records a.records E V G C m a.Q b
     zle (ν a.p (Blend.mass a T) + ZT.ofNat (quo d D)) (ZT.ofNat (a.shift D I d w)) ∈ theory M x := by
   intro T
-  have value := mass_price a g E V G C m b t W hp h
-  have cost := determinant_bound a g E V G C m b D I t hb shape rate num
-  have ctx := prepend hp (prepend hd (prepend cost (prepend charge (prepend value
-    (by simp [Uses] : Uses (theory M x) [])))))
-  exact close (maximal M x) ctx (reserve_value a.p a.J D I d w (detCost a t V) a.cost (Blend.mass a T)
+  have value := mass_price a E V G C m b t W hp h
+  have cost := determinant_bound a E V G C m b D I t hb shape rate num
+  have ctx := ipra_uses [hp, hd, cost, charge, value]
+  exact of_derivation ctx (reserve_value a.p a.J D I d w (detCost a t V) a.cost (Blend.mass a T)
     (fillingCharge a W V) (item ctx 0) (item ctx 1) (item ctx 2) (item ctx 3) (item ctx 4).andE₂)
 
 #print axioms mass_shift

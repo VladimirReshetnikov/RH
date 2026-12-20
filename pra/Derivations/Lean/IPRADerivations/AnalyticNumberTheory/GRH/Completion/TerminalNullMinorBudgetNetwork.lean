@@ -11,15 +11,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.MinorBudget
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open LeanProofs.ConciseIPRA
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalModelInstances (all_iff)
-open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
 open MinorSource (records)
 open MinorSite (count)
 open MinorAxis (setup)
@@ -42,24 +36,21 @@ def fitsCounts (V : PTm 1) (Ω : Set (Fm PTm 1)) : Prop :=
   ∀ s : PTm 1, lt s a.Q ∈ Ω → ∀ h : PTm 1, lt h a.N ∈ Ω →
     le (multiplicity (entry V s) (count a.records s) h) (entry (entry a.counts s) h) ∈ Ω
 
-theorem determinant_bound (g : Generated M x) (E V G C m b D I t : PTm 1)
+theorem determinant_bound (E V G C m b D I t : PTm 1)
     (hb : le b a.N ∈ theory M x)
     (shape : setup (records a.records E V G C m a.Q b) a.records a.Q ∈ theory M x)
     (rate : rates a D I t (theory M x)) (num : fitsCounts a V (theory M x)) :
     le (pw a.p a.J * D * detCost a t V) (I * a.cost) ∈ theory M x := by
   unfold detCost total FamilyNetwork.cost networkCosts
-  refine sum_le_model g (siteBody detBody) (oB networkMatrix) (pw a.p a.J * D) I a.Q
+  refine sum_le_model (siteBody detBody) (oB networkMatrix) (pw a.p a.J * D) I a.Q
     (pairT a.records (pairT t V)) (pairT a.N (net a)) ?_
   intro s hs
-  have nil : Uses (theory M x) [] := by simp [Uses]
-  have use := prepend shape (prepend hs (prepend hb nil))
-  have size := close (maximal M x) use (bounded_layout _ _ _ _ _ a.N
-    (records_layout a.records E V G C m a.Q b s (item use 0) (item use 1)) (item use 2))
-  have bill := charge_site a g (pw a.p a.J * D) I s (entry t s) (entry V s) (count a.records s)
+  have size := of_derivation (ipra_uses [shape, hs, hb]) (bounded_layout _ _ _ _ _ a.N
+    (records_layout a.records E V G C m a.Q b s Prf.hyp0 Prf.hyp1) Prf.hyp2)
+  have bill := charge_site a (pw a.p a.J * D) I s (entry t s) (entry V s) (count a.records s)
     size (rate s hs) (num s hs)
-  have ctx := prepend bill nil
-  exact close (maximal M x) ctx (le_congr
-    (congrMul (.eqRefl _) (site_at detBody a.records t V s).eqSymm) (.eqRefl _) (item ctx 0))
+  exact of_derivation (ipra_uses [bill]) (le_congr
+    (congrMul (.eqRefl _) (site_at detBody a.records t V s).eqSymm) (.eqRefl _) Prf.hyp0)
 
 #print axioms bounded_layout
 #print axioms determinant_bound

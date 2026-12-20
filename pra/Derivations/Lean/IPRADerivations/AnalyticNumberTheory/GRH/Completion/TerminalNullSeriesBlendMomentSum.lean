@@ -13,14 +13,14 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation Generated)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
 open RationalFiniteFubini (rowFirst columnFirst row_sum_at)
 open GaussianRationalFubini (column_entry)
 
 namespace FamilyNetwork
 variable {M : PRAModel} {x : M.V}
 
-theorem moment_sum (g : Generated M x) (W V T Q : PTm 2) (A : PTm 3) (r m t j : PTm 1)
+theorem moment_sum (W V T Q : PTm 2) (A : PTm 3) (r m t j : PTm 1)
     (data : ∀ i : PTm 1, lt i r ∈ theory M x →
       (inst3 (slotScalarMatrix V T) i j t ≐
         RationalFiniteFubini.row (TerminalJetChain.second Q A) i m t) ∈ theory M x) :
@@ -29,7 +29,7 @@ theorem moment_sum (g : Generated M x) (W V T Q : PTm 2) (A : PTm 3) (r m t j : 
   let K := TerminalJetChain.tensor W Q A
   have eq : (RationalFiniteFubini.column (TerminalJetChain.first W (slotScalarMatrix V T)) j r t ≐
       rowFirst K r m t) ∈ theory M x := by
-    refine sample_sum_eq g _ _ _ _ _ ?_
+    refine sample_sum_eq _ _ _ _ _ ?_
     intro i hi
     refine of_derivation (ipra_uses [data i hi]) ?_
     refine (column_entry _ _ _ _).eqTrans (Prf.eqTrans ?_

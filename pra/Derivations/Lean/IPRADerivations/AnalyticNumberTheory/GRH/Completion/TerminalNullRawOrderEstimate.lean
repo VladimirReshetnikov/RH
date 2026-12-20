@@ -10,35 +10,18 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.MinorBudget
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open LeanProofs.ConciseIPRA
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalModelInstances (all_iff)
+open TerminalModelGuard (theory)
 open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
 open MinorSource (records)
-open MinorSite (count)
 open MinorAxis (setup)
 open Primes (prime)
-open RationalPrimeValuation (nonzero subst_nonzero subst_value)
-open Blend (realNonzero subst_realNonzero)
-local notation "ν" => RationalPrimeValuation.value
+open RationalPrimeValuation (nonzero)
 
-open RationalArithmetic (multiply)
-open Blend (covers subst_covers)
-open RawOrder (multiplier)
-open MinorSource (family width sites targets)
+open MinorSource (family width)
 open ImageReadout (inputs)
 open MinorSubst (volume)
-open TerminalFillingTraceLabelCounts (traceHeightSum degreeCounts)
-open TerminalFillingKronecker (totalDegree)
-open GaussianRationalHorner (qzero)
-open Blend (size side nodes jets)
-
-variable {Γ : List (Fm PTm 1)}
 
 variable {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
 
@@ -70,7 +53,7 @@ theorem frame_derivative_estimate (g : Generated M x) (hp : prime a.p ∈ theory
   have data := power_costs a E V G m b (fees a D I) W hp shape ord
   exact Blend.polynomial_derivative_estimate a g hp D I K hI hs perm lim b hb ok i hi fits
     E V G C m w F shape (blocks_of_costs a V G C (fees a D I) W data) hq
-    (raw_rows_paid a g E V Z B m b D I W w hp hb shape base charge num K J F hs read)
+    (raw_rows_paid a E V Z B m b D I W w hp hb shape base charge num K J F hs read)
 
 #print axioms frame_derivative_estimate
 

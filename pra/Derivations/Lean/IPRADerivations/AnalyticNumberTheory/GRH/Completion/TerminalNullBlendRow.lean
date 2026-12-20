@@ -11,26 +11,15 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.Blend
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open RationalArithmetic (multiply subst_multiply)
-open RationalAlgebra (multiply_congr multiply_commutative)
-open RationalFiniteSum (sum subst_sum)
-open RationalFiniteFubini (row column subst_row subst_column)
-open GaussianRationalFubini (row_entry column_entry rowBody columnBody)
-open TerminalJetChain (first second first_at second_at sum_eq)
-open RationalFiniteFubini (rowFirst columnFirst row_sum_at column_sum_at fubini)
-open TerminalJetChain (tensor row_value column_value)
-open LeanProofs.ConciseIPRA
+open RationalArithmetic (multiply)
+open RationalAlgebra (multiply_congr)
+open RationalFiniteSum (sum)
+open TerminalJetChain (second)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalModelInstances (all_iff)
-open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
-open MinorSource (table subst_table fixed subst_fixed context weights family width sites targets addressed)
-open MinorAxis (setup)
-open MonomialValue (matrixCell subst_matrixCell)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
+open LeanProofs.IPRA.Foundations.MaximalContexts (item)
+open MinorSource (table)
 open TerminalFillingTraceLabelCounts (traceHeightSum)
-open ImageReadout (inputs scales)
 open MinorSubst (volume directionKernel subst_directionKernel pullbackEntry subst_pullbackEntry
   pullbackTerms pullback_terms_at sourcePullback direction_row_jet)
 open TerminalFillingTraceLabelCounts (degreeCounts)
@@ -38,11 +27,9 @@ open TerminalFillingKronecker (totalDegree)
 open TerminalJetDivisibility (exponents_at factorial_terms_at)
 open GaussianRationalSyntheticBounds (natCode)
 
-variable {Γ : List (Fm PTm 1)}
-
 variable {M : PRAModel} {x : M.V}
 
-theorem row_identity (g : Generated M x) (T D G C m Q b V r i : PTm 1)
+theorem row_identity (T D G C m Q b V r i : PTm 1)
     (Z W F : PTm 2) (J L : PTm 1) :
     let d := traceHeightSum V r r
     let N := slotCount Q b
@@ -54,15 +41,15 @@ theorem row_identity (g : Generated M x) (T D G C m Q b V r i : PTm 1)
       multiply (natCode (inst2 (slotFactor Q b V r) i (var 0)))
         (sum (blendBody W Y) L (var 0))) ∈ theory M x := by
   intro d N B Y A degree
-  refine row_match g _ _ _ _ _ _ _ _ ?_
+  refine row_match _ _ _ _ _ _ _ _ ?_
   intro t _ht
   let z := inst2 Z t (var 0 : PTm 1)
   let U := table T D z Q
-  have h := sample_row g B (MonomialValue.matrix U G C m Q b d) A i t J (fun j _ =>
-    close (maximal M x) (by simp [Uses] : Uses (theory M x) [])
+  have h := sample_row (M := M) (x := x) B (MonomialValue.matrix U G C m Q b d) A i t J (fun j _ =>
+    of_derivation .nil
       (sampled_at T D Q G C m b d Z i j t))
-  have ctx := prepend degree (prepend h (by simp [Uses] : Uses (theory M x) []))
-  apply close (maximal M x) ctx
+  have ctx := ipra_uses [degree, h]
+  refine of_derivation ctx ?_
   have read := MonomialValue.matrix_row U G C m Q b d i A J (var 0 : PTm 1)
     (by
       simp only [slot_inst]

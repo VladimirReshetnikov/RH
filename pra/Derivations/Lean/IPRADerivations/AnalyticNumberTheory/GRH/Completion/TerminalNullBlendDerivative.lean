@@ -11,41 +11,19 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.Blend
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open RationalArithmetic (multiply subst_multiply)
-open RationalAlgebra (multiply_congr multiply_commutative)
-open RationalFiniteSum (sum subst_sum)
-open RationalFiniteFubini (row column subst_row subst_column)
-open GaussianRationalFubini (row_entry column_entry rowBody columnBody)
-open TerminalJetChain (first second first_at second_at sum_eq)
-open RationalFiniteFubini (rowFirst columnFirst row_sum_at column_sum_at fubini)
-open TerminalJetChain (tensor row_value column_value)
-open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalModelInstances (all_iff)
+open TerminalModelGuard (theory)
 open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
-open MinorSource (table subst_table fixed subst_fixed context weights family width sites targets addressed)
+open MinorSource (family width)
 open MinorAxis (setup)
-open MonomialValue (matrixCell subst_matrixCell)
-open TerminalFillingTraceLabelCounts (traceHeightSum)
-open ImageReadout (inputs scales)
+open ImageReadout (inputs)
 open MinorSubst (volume directionKernel subst_directionKernel pullbackEntry subst_pullbackEntry
   pullbackTerms pullback_terms_at sourcePullback direction_row_jet)
-open TerminalFillingTraceLabelCounts (degreeCounts)
-open TerminalFillingKronecker (totalDegree)
-open TerminalJetDivisibility (exponents_at factorial_terms_at)
-open GaussianRationalSyntheticBounds (natCode)
-open MinorSource (records records_addressed)
+open MinorSource (records)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open RationalPrimeValuation (nonzero)
 open Primes (prime)
-open GaussianRationalHorner (qzero)
-open ImageReadout (record_layout)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-
-variable {Γ : List (Fm PTm 1)}
 
 variable {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
 
@@ -78,7 +56,7 @@ theorem grid_derivative_estimate (g : Generated M x) (hp : prime a.p ∈ theory 
   refine derivative_estimate a g hp D I K hI hs perm lim b hb ok i hi fits E B G C m w F shape hq ?_
   intro l hl t detected
   exact ⟨size a, nodes a, coefficients a T P b l (pw a.p u),
-    grid_accuracy a g T P b l (pw a.p u) hp hl nz, test l hl detected⟩
+    grid_accuracy a T P b l (pw a.p u) hp hl nz, test l hl detected⟩
 
 #print axioms grid_derivative_estimate
 

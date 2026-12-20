@@ -13,10 +13,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.Blend
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
 open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
 open Primes (prime)
 open MinorSource (family width records)
 open MinorAxis (setup)
@@ -28,8 +26,6 @@ open MinorSource (sites targets)
 open TerminalFillingTraceLabelCounts (traceHeightSum degreeCounts)
 open TerminalFillingKronecker (totalDegree)
 open GaussianRationalHorner (qzero)
-
-variable {Γ : List (Fm PTm 1)}
 
 variable {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
 
@@ -65,13 +61,13 @@ theorem polynomial_derivative_estimate (g : Generated M x) (hp : prime a.p ∈ t
     paidRows a T G C m b J u F (theory M x) →
     clearedEstimate a.p a.J D I K d (slotCost a.p a.Q b d) w a.fees (entry R i) ∈ theory M x := by
   intro T A r d U R J u localData hq read
-  have nz := mass_nonzero a g E B G C m b localData
+  have nz := mass_nonzero a E B G C m b localData
   refine grid_derivative_estimate a g hp D I K hI hs perm lim b hb ok i hi fits E B G C m w F shape nz hq ?_
   intro l _ _ _ e he live deg
   refine a.integral_powered _ _ _ _ ?_ ?_
-  · exact close (maximal M x) (by simp [Uses] : Uses (theory M x) [])
+  · exact of_derivation .nil
       (RationalFiniteSum.sum_well_formed _ _ _)
-  · exact weighted_integral a g T _ b l u _ hp nz (read e he live deg)
+  · exact weighted_integral a T _ b l u _ hp nz (read e he live deg)
 
 #print axioms polynomial_derivative_estimate
 

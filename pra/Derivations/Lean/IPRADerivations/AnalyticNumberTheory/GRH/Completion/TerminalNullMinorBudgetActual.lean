@@ -11,28 +11,17 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.MinorBudget
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalModelInstances (all_iff)
-open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory)
 open MinorSource (records)
-open MinorSite (count)
 open MinorAxis (setup)
 open Primes (prime)
-open RationalPrimeValuation (nonzero subst_nonzero subst_value)
-open Blend (realNonzero subst_realNonzero)
+open RationalPrimeValuation (nonzero)
 local notation "ν" => RationalPrimeValuation.value
-
-variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 variable {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
 
-theorem covered_frames (g : Generated M x) (E V A B m b D I W w : PTm 1)
+theorem covered_frames (E V A B m b D I W w : PTm 1)
     (hp : prime a.p ∈ theory M x) (hb : le b a.N ∈ theory M x)
     (shape : setup (records a.records E V (matrices a D I A) (powers a.p W a.Q b) m a.Q b)
       a.records a.Q ∈ theory M x)
@@ -54,7 +43,7 @@ theorem covered_frames (g : Generated M x) (E V A B m b D I W w : PTm 1)
   have ord := frame_orders a E V A B C m b D I hp hb shape base
   have h := power_costs a E V G m b (fees a D I) W hp shape ord
   exact ⟨blocks_of_costs a V G C (fees a D I) W h,
-    covered_records a g E V G C m b D I (fees a D I) W w hp hb shape h charge
+    covered_records a E V G C m b D I (fees a D I) W w hp hb shape h charge
       (frame_rates a D I hp scale.1) num K d l s q r e y X scale degree order raw price⟩
 
 #print axioms covered_frames

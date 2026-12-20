@@ -39,8 +39,8 @@ theorem weighted_jet (g : Generated M x) (T D I P b l u : PTm 1) (Y : PTm 2)
   obtain ⟨W,N,A,E,J,B,m,k,r,H,G,Z,C,U,data,pay⟩ := read
   let V := coefficients a T P b l (pw a.p u)
   obtain ⟨R,L,live,eq⟩ := a.sample_series_powered g D I P (size a) V W N A E J B m k r H G Z C U
-    hp hD (fun i hi => (data i hi).2) (shared_integral a g T P b l u _ _ hp nz pay)
-  have matchSum := sum_in_model g (blendBody V Y)
+    hp hD (fun i hi => (data i hi).2) (shared_integral a T P b l u _ _ hp nz pay)
+  have matchSum := sum_in_model (M := M) (x := x) (blendBody V Y)
     (blendBody V (sampleSeries a.p D I W N A J B m k r H)) (size a) (var 0) (var 0) (by
       intro i hi
       rw [blend_body_at, blend_body_at]

@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GeneratedModels.TermInduction
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSeriesBlendReduce
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSeriesBlendWidth
 
@@ -13,32 +14,29 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation Generated all_iff)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
+open LeanProofs.IPRA.Foundations.GeneratedModels.TermHull (bounded_pair_iff)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 
 namespace FamilyNetwork
 variable {M : PRAModel} {x : M.V}
 
 /-- Check the template agreement of a sample matrix one entry at a time. -/
-theorem matrix_agrees_of_cells (g : Generated M x) (f : PTm 3) (p R D r H t B : PTm 1)
+theorem matrix_agrees_of_cells (f : PTm 3) (p R D r H t B : PTm 1)
     (cell : ∀ i j : PTm 1, lt i r ∈ theory M x → lt j H ∈ theory M x →
       agreesWith p R D (inst3 f i j t) (entry B j) ∈ theory M x) :
     matrixAgrees f p R D r H t B ∈ theory M x := by
-  unfold matrixAgrees
-  rw [all_iff g]
-  simp only [Fm.subst_imp,subst_lt,subst_columnAgrees,subst_entry,Syn.subst_inst_shift,Syn.subst_var,Syn.inst_zero]
-  intro j hj
-  change columnAgrees f p R D r t j (entry B j) ∈ theory M x
-  unfold columnAgrees
-  rw [all_iff g]
-  simp only [Fm.subst_imp,subst_lt,subst_agreesWith,subst_inst3,Syn.subst_inst_shift,Syn.subst_var,Syn.inst_zero]
-  exact fun i hi => cell i j hi hj
+  rw [matrixAgrees, columnAgrees, bounded_pair_iff M x]
+  case q => exact trivial
+  simp only [subst_agreesWith, subst_inst3, subst_entry, Syn.subst_var, Syn.up_zero,
+    Syn.inst_zero, Syn.subst_up_shift, Syn.subst_inst_shift]
+  exact fun j i hj hi => cell i j hi hj
 
-theorem sample_agreement (g : Generated M x) (W V T : PTm 2) (p R D r H t B : PTm 1)
+theorem sample_agreement (W V T : PTm 2) (p R D r H t B : PTm 1)
     (aligned : ∀ i j : PTm 1, lt i r ∈ theory M x → lt j (inst2 T i t) ∈ theory M x →
       (blendFactor p R D (entry (inst2 V i t) j) ≐ blendFactor p R D (entry B j)) ∈ theory M x) :
     matrixAgrees (sampleMatrix W V T) p R D r H t B ∈ theory M x := by
-  refine matrix_agrees_of_cells g _ _ _ _ _ _ _ _ ?_
+  refine matrix_agrees_of_cells _ _ _ _ _ _ _ _ ?_
   intro i j hi _
   rw [sample_matrix_at]
   have h : (lt j (inst2 T i t) ⟶

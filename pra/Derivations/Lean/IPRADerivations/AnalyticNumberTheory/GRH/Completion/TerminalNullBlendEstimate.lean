@@ -11,32 +11,18 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.Blend
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open RationalArithmetic (multiply subst_multiply)
-open RationalAlgebra (multiply_congr multiply_commutative)
-open RationalFiniteSum (sum subst_sum)
-open RationalFiniteFubini (row column subst_row subst_column)
-open GaussianRationalFubini (row_entry column_entry rowBody columnBody)
-open TerminalJetChain (first second first_at second_at sum_eq)
-open RationalFiniteFubini (rowFirst columnFirst row_sum_at column_sum_at fubini)
-open TerminalJetChain (tensor row_value column_value)
-open LeanProofs.ConciseIPRA
+open RationalFiniteSum (sum)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalModelInstances (all_iff)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
 open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
-open MinorSource (table subst_table fixed subst_fixed context weights family width sites targets addressed)
+open MinorSource (family width sites targets)
 open MinorAxis (setup)
-open MonomialValue (matrixCell subst_matrixCell)
 open TerminalFillingTraceLabelCounts (traceHeightSum)
-open ImageReadout (inputs scales)
+open ImageReadout (inputs)
 open MinorSubst (volume directionKernel subst_directionKernel pullbackEntry subst_pullbackEntry
   pullbackTerms pullback_terms_at sourcePullback direction_row_jet)
 open TerminalFillingTraceLabelCounts (degreeCounts)
 open TerminalFillingKronecker (totalDegree)
-open TerminalJetDivisibility (exponents_at factorial_terms_at)
-open GaussianRationalSyntheticBounds (natCode)
 open MinorSource (records records_addressed)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open RationalPrimeValuation (nonzero)
@@ -44,8 +30,6 @@ open Primes (prime)
 open GaussianRationalHorner (qzero)
 open ImageReadout (record_layout)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-
-variable {Γ : List (Fm PTm 1)}
 
 variable {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
 
@@ -91,15 +75,14 @@ theorem derivative_estimate (g : Generated M x) (hp : prime a.p ∈ theory M x)
   intro T A r d U R J u H P hq test
   let S := sites T a.records a.Q
   let V := targets T a.records a.Q
-  have ctx := prepend shape (by simp [Uses] : Uses (theory M x) [])
-  have addr := close (maximal M x) ctx (records_addressed a.records E B G C m a.Q b)
+  have addr := of_derivation (M := M) (x := x) .nil (records_addressed a.records E B G C m a.Q b)
   refine a.ordinary_derivative_estimate g hp D I K hI hs perm lim b hb ok i hi fits
     S V r w A r U F hq (record_layout a T G C m b shape addr) ?_
   intro _ _ _ _ _ _ _ l hl _ detected
   obtain ⟨L,Z,W,live,action⟩ := test l hl detected
   refine ⟨_, accuracy a g T G C m L P b l (pw a.p u) J Z W hp ok shape addr live, ?_⟩
   intro e he nz deg
-  exact ⟨_, action e he nz deg, row_identity g T a.records G C m a.Q b V r e Z W F J L deg⟩
+  exact ⟨_, action e he nz deg, row_identity T a.records G C m a.Q b V r e Z W F J L deg⟩
 
 #print axioms derivative_estimate
 

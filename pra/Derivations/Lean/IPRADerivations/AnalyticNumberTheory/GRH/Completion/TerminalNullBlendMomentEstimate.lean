@@ -67,7 +67,7 @@ theorem network_derivative_estimate (g : Generated M x) (hp : prime a.p ∈ theo
     networkRows a T G C m b D I P J u F (theory M x) →
     clearedEstimate a.p a.J D I K d (slotCost a.p a.Q b d) w a.fees (entry R i) ∈ theory M x := by
   intro T A r d U R J u H P localData hq read
-  have nz := mass_nonzero a g E B G C m b localData
+  have nz := mass_nonzero a E B G C m b localData
   refine grid_derivative_estimate a g hp D I K hI hs perm lim b hb ok i hi fits E B G C m w F shape nz hq ?_
   intro l _ _ _ e he live deg
   exact weighted_jet a g T D I P b l u _ hp hs.1 nz (read e he live deg)

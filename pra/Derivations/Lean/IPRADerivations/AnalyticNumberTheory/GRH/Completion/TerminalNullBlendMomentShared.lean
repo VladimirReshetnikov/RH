@@ -13,9 +13,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.Blend
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open LeanProofs.IPRA.Foundations.GeneratedModels (theory Generated of_derivation)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open RationalPrimeValuation (nonzero)
 open Primes (prime)
@@ -35,13 +34,13 @@ def polynomialColumn (T u : PTm 1) (V : PTm 2) (s : PTm 1) (Ω : Set (Fm PTm 1))
 def polynomialSamples (T u : PTm 1) (V : PTm 2) (H : PTm 1) (Ω : Set (Fm PTm 1)) : Prop :=
   ∀ s : PTm 1, lt s H ∈ Ω → polynomialColumn a T u V s Ω
 
-theorem shared_integral (g : Generated M x) (T P b l u : PTm 1) (V : PTm 2) (H : PTm 1)
+theorem shared_integral (T P b l u : PTm 1) (V : PTm 2) (H : PTm 1)
     (hp : prime a.p ∈ theory M x) (nz : nonzero (mass a T) ∈ theory M x)
     (data : polynomialSamples a T u V H (theory M x)) :
     sharedIntegral (theory M x) a.p (coefficients a T P b l (pw a.p u)) V (size a) H := by
   intro s hs _live
   obtain ⟨R,L,B,E,eval,paid⟩ := data s hs
-  refine FamilyNetwork.moment_integral g _ _ _ B (powers a.Q (side a) R E) _ _ L _ s hp ?_ ?_
+  refine FamilyNetwork.moment_integral _ _ _ B (powers a.Q (side a) R E) _ _ L _ s hp ?_ ?_
   · intro i hi
     rw [sample_slot_scalar_at,fixed_width]
     exact of_derivation (ipra_uses [hs, eval i hi])

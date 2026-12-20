@@ -12,7 +12,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation Generated)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
 open RationalDeterminantPrimeIntegral (integral)
 open Primes (prime)
 
@@ -25,14 +25,14 @@ theorem width_bound (T : PTm 2) (r i : PTm 1) (hi : lt i r ∈ theory M x) :
     le (inst2 T i (var 0)) (blendWidth T r) ∈ theory M x := by
   exact of_derivation (ipra_uses [hi]) (sum_term_le T (x := var 0) Prf.hyp0)
 
-theorem blend_powered (g : Generated M x) (D I P : PTm 1) (W Y V T : PTm 2) (r : PTm 1)
+theorem blend_powered (D I P : PTm 1) (W Y V T : PTm 2) (r : PTm 1)
     (hp : prime a.p ∈ theory M x)
     (data : ∀ i : PTm 1, lt i r ∈ theory M x →
       (inst2 Y i (var 0) ≐ powerSum a.p (pw a.p a.J) D (inst2 V i (var 0)) (inst2 T i (var 0))) ∈ theory M x ∧
       a.powerRows D I (theory M x) P (inst2 V i (var 0)) (inst2 T i (var 0)) ∧
       integral a.p (inst2 W i (var 0)) ∈ theory M x) :
     a.poweredCoefficient D I (theory M x) P (RationalFiniteSum.sum (blendBody W Y) r (var 0)) := by
-  exact a.flat_powered g D I P W Y V T r (blendWidth T r) hp fun i hi =>
+  exact a.flat_powered D I P W Y V T r (blendWidth T r) hp fun i hi =>
     ⟨width_bound T r i hi,data i hi⟩
 
 #print axioms width_bound

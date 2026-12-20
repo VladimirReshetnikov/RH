@@ -15,28 +15,19 @@ export LeanProofs.IPRA.Analysis.GradedExponential
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalModelInstances (all_iff)
-open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
 open MinorSource (records)
-open MinorSite (count)
 open MinorAxis (setup)
 open Primes (prime)
-open RationalPrimeValuation (nonzero subst_nonzero subst_value)
-open Blend (realNonzero subst_realNonzero)
+open RationalPrimeValuation (nonzero)
 local notation "ν" => RationalPrimeValuation.value
 
 variable {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
 
 def fee (t W V : PTm 1) := detCost a t V + fillingCharge a W V
 
-theorem mass_bill (g : Generated M x) (E V G C m b D I t W w : PTm 1)
+theorem mass_bill (E V G C m b D I t W w : PTm 1)
     (hp : prime a.p ∈ theory M x) (hb : le b a.N ∈ theory M x)
     (shape : setup (records a.records E V G C m a.Q b) a.records a.Q ∈ theory M x)
     (h : costs a V G C t W (theory M x)) (charge : le (fillingCharge a W V) w ∈ theory M x)
@@ -46,12 +37,12 @@ theorem mass_bill (g : Generated M x) (E V G C m b D I t W w : PTm 1)
       zle (ν a.p (Blend.mass a T)) (ZT.ofNat (fee a t W V)) ∈ theory M x ∧
       le (pw a.p a.J * D * fee a t W V) (I * a.cost + pw a.p a.J * D * w) ∈ theory M x := by
   intro T
-  have value := mass_price a g E V G C m b t W hp h
-  have cost := determinant_bound a g E V G C m b D I t hb shape rate num
-  have ctx := prepend value (prepend cost (prepend charge (by simp [Uses] : Uses (theory M x) [])))
-  exact ⟨value.1,close (maximal M x) ctx
-    (le_congr (.eqRefl _) (item ctx 0).andE₂ (le_refl _)),
-    close (maximal M x) ctx (GradedExponential.combined_bound _ _ _ _ _ _ _ (item ctx 1) (item ctx 2))⟩
+  have value := mass_price a E V G C m b t W hp h
+  have cost := determinant_bound a E V G C m b D I t hb shape rate num
+  exact ⟨value.1,
+    of_derivation (ipra_uses [value]) (le_congr (.eqRefl _) Prf.hyp0.andE₂ (le_refl _)),
+    of_derivation (ipra_uses [cost, charge])
+      (GradedExponential.combined_bound _ _ _ _ _ _ _ Prf.hyp0 Prf.hyp1)⟩
 
 #print axioms mass_bill
 

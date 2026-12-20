@@ -11,39 +11,26 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.MinorMoment
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open Primes (prime)
-open GaussianRationalSyntheticBounds (natCode subst_natCode natCode_congr natCode_multiply)
-open RationalArithmetic (multiply subst_multiply)
-open RationalAlgebra (multiply_congr)
+open GaussianRationalSyntheticBounds (natCode)
 open HeckeColengthResidueSums (coordinateBody)
-open MinorLift (transform)
-open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalModelInstances (all_iff)
-open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
-
-variable {n : ℕ} {Γ : List (Fm PTm n)}
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
 
 variable {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
 
 def transformed (H k l X : PTm 1) :=
   combination a.p a.degree a.S H (a.commonFactor H k) (pw a.p a.J) X (codeCount a) l
 
-theorem response_value (g : Generated M x) (H k l X : PTm 1) (hp : prime a.p ∈ theory M x) :
+theorem response_value (H k l X : PTm 1) (hp : prime a.p ∈ theory M x) :
     (response a H k l X ≐ natCode (transformed a H k l X)) ∈ theory M x := by
   have eq : (response a H k l X ≐ RationalFiniteSum.sum (natCode (coordinateBody amount twisted))
       (codeCount a) (pairT (output a H k X) l)) ∈ theory M x := by
-    refine Blend.sum_in_model g _ _ _ _ _ ?_
+    refine Blend.sum_in_model _ _ _ _ _ ?_
     intro i hi
-    have ctx := prepend hp (prepend hi (by simp [Uses] : Uses (theory M x) []))
-    exact close (maximal M x) ctx (response_at a H k l X i (item ctx 0) (item ctx 1))
-  have ctx := prepend eq (by simp [Uses] : Uses (theory M x) [])
-  exact close (maximal M x) ctx ((item ctx 0).eqTrans (RationalSumConstants.sum_nat_codes _ _ _))
+    exact of_derivation (ipra_uses [hp, hi]) (response_at a H k l X i Prf.hyp0 Prf.hyp1)
+  exact of_derivation (ipra_uses [eq]) (Prf.hyp0.eqTrans (RationalSumConstants.sum_nat_codes _ _ _))
 
 def inserted (H X : PTm 1) :=
   input (pw a.p (succ H)) a.degree (pw a.p a.J) X (codeCount a)

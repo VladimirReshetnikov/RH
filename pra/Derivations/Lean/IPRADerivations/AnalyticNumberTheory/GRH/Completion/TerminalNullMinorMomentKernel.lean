@@ -41,7 +41,7 @@ theorem record_detection (g : Generated M x) (R V G C m P k u X i : PTm 1)
       nonzero (weighted a T P k l (pw a.p u) X) ∈ theory M x ∧
       sDivisible a.p (u + succ (succ P))
         (multiply (Blend.mass a T) (weighted a T P k l (pw a.p u) X)) ∉ theory M x :=
-  weighted_detection a g _ P k u X i hp hk ok (Blend.mass_nonzero a g R V G C m k blocks) hi live
+  weighted_detection a g _ P k u X i hp hk ok (Blend.mass_nonzero a R V G C m k blocks) hi live
 
 theorem record_kernel (g : Generated M x) (R V G C m P k u X : PTm 1)
     (hp : prime a.p ∈ theory M x) (hk : le k a.N ∈ theory M x)

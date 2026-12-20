@@ -13,14 +13,14 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation Generated)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
 open RationalDeterminantPrimeIntegral (integral integral_multiply)
 open Primes (prime)
 
 namespace FamilyNetwork
 variable {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
 
-theorem flat_powered (g : Generated M x) (D I P : PTm 1) (W Y V T : PTm 2) (r H : PTm 1)
+theorem flat_powered (D I P : PTm 1) (W Y V T : PTm 2) (r H : PTm 1)
     (hp : prime a.p ∈ theory M x)
     (data : ∀ i : PTm 1, lt i r ∈ theory M x →
       le (inst2 T i (var 0)) H ∈ theory M x ∧
@@ -29,7 +29,7 @@ theorem flat_powered (g : Generated M x) (D I P : PTm 1) (W Y V T : PTm 2) (r H 
       integral a.p (inst2 W i (var 0)) ∈ theory M x) :
     a.poweredCoefficient D I (theory M x) P (RationalFiniteSum.sum (blendBody W Y) r (var 0)) := by
   refine ⟨flatRecords W V T r H (var 0),r*H,a.flat_rows D I P W V T r H (var 0) hp ?_ ?_,
-    flat_sum g W Y V T _ _ _ r H (var 0) ?_⟩
+    flat_sum W Y V T _ _ _ r H (var 0) ?_⟩
   · intro i j hi hj
     exact ((data i hi).2.2.1 j hj).2
   · intro i j hi hj

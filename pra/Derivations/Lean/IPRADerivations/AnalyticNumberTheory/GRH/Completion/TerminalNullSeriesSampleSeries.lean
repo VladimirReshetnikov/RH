@@ -13,22 +13,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open RationalArithmetic (multiply)
 open TerminalJetExponential (coefficients)
-open TerminalFillingKronecker (labelRange)
-open GaussianRationalFubini (column_entry)
-open RationalGaussianEmbedding (scalarZero subst_scalarZero)
-open LeanProofs.ConciseIPRA
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalModelInstances (all_iff)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
 open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
-open RationalDeterminantPrimeIntegral (integral integral_multiply)
 open Primes (prime)
-open private integral_congr from IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalDeterminantPrimeIntegral
 
 namespace FamilyNetwork
 variable {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
@@ -51,17 +40,15 @@ theorem sample_series_powered (g : Generated M x) (D I P L : PTm 1) (weights W :
   let R := succ (H*N+k)
   let V := pw a.p a.J
   let Y := sampleProgram a.p V D I W N A J B m R k r H G Z C U
-  refine a.shared_powered g D I P weights _ Y L (seriesCount a.p N J m R H)
+  refine a.shared_powered D I P weights _ Y L (seriesCount a.p N J m R H)
     (sharedBasis a.p V D I N J m R k H G Z C) hp ?_ (sample_program_shared a.p V D I W N A J B m R k r H G Z C U L) check
   intro i hi
   unfold Y
   rw [sample_series_at,sample_program_at]
-  have nil : Uses (theory M x) [] := by simp [Uses]
-  have bounds := close (maximal M x) nil (automatic_stride H N k)
+  have bounds := of_derivation (M := M) (x := x) .nil (automatic_stride H N k)
   obtain ⟨ha,he,hw,coords⟩ := data i hi
-  have row := a.sample_records_sum g D I _ N _ E J _ m R k r H P G Z C (inst2 U i (var 0))
+  exact a.sample_records_sum g D I _ N _ E J _ m R k r H P G Z C (inst2 U i (var 0))
     hp hD ha he hw bounds.1 bounds.2 coords
-  exact row
 
 #print axioms sample_series_powered
 

@@ -47,7 +47,7 @@ theorem record_column (g : Generated M x) (X V G C m P k u b j : PTm 1) (E : PTm
       sDivisible a.p (u + succ (succ P)) (clearedColumn a T P k l (pw a.p u) b j E) ∉ theory M x := by
   intro T A
   have nil : Uses (theory M x) [] := by simp [Uses]
-  have nz := Blend.mass_nonzero a g X V G C m k blocks
+  have nz := Blend.mass_nonzero a X V G C m k blocks
   have use := prepend hb (prepend hB nil)
   have h := close (maximal M x) use
     (radix_range b (inst2 E j (var 0)) a.Q _ (item use 0) (item use 1))

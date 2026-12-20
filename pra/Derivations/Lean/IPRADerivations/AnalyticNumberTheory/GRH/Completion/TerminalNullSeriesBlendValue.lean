@@ -13,12 +13,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation Generated)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
 
 namespace FamilyNetwork
 variable {M : PRAModel} {x : M.V}
 
-theorem flat_sum (g : Generated M x) (W Y V T : PTm 2) (p R D r H t : PTm 1)
+theorem flat_sum (W Y V T : PTm 2) (p R D r H t : PTm 1)
     (data : ∀ i : PTm 1, lt i r ∈ theory M x →
       le (inst2 T i t) H ∈ theory M x ∧
       (inst2 Y i t ≐ powerSum p R D (inst2 V i t) (inst2 T i t)) ∈ theory M x) :
@@ -27,7 +27,7 @@ theorem flat_sum (g : Generated M x) (W Y V T : PTm 2) (p R D r H t : PTm 1)
   let u := powerData p R D t
   have h : (RationalFiniteSum.sum (blendBody W Y) r t ≐
       RationalFiniteFubini.rowFirst (termMatrix f) r H u) ∈ theory M x := by
-    refine sample_sum_eq g _ _ _ _ _ ?_
+    refine sample_sum_eq _ _ _ _ _ ?_
     intro i hi
     obtain ⟨ht,read⟩ := data i hi
     refine of_derivation (ipra_uses [ht, read]) ?_

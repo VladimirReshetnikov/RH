@@ -11,35 +11,17 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.MinorBudget
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalModelInstances (all_iff)
-open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory)
 open MinorSource (records)
-open MinorSite (count)
 open MinorAxis (setup)
 open Primes (prime)
-open RationalPrimeValuation (nonzero subst_nonzero subst_value)
-open Blend (realNonzero subst_realNonzero)
-local notation "ν" => RationalPrimeValuation.value
 
-open RationalArithmetic (multiply)
-open Blend (covers subst_covers)
-open RawOrder (multiplier)
-open MinorSource (family width sites targets)
-open ImageReadout (inputs)
-open MinorSubst (volume)
+open MinorSource (width sites targets)
 open TerminalFillingTraceLabelCounts (traceHeightSum degreeCounts)
 open TerminalFillingKronecker (totalDegree)
 open GaussianRationalHorner (qzero)
 open Blend (size side nodes jets)
-
-variable {Γ : List (Fm PTm 1)}
 
 variable {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
 
@@ -61,7 +43,7 @@ def rawRows (T G C m b J D I f w : PTm 1) (F : PTm 2) (Ω : Set (Fm PTm 1)) : Pr
     (totalDegree (degreeCounts (succ d) i U) U ≐ d) ∈ Ω →
     rawPolynomial a D I d f w (jets T a.records G C m a.Q b d i (nodes a) F J) Ω
 
-theorem raw_rows_paid (g : Generated M x) (E V A B m b D I W w : PTm 1)
+theorem raw_rows_paid (E V A B m b D I W w : PTm 1)
     (hp : prime a.p ∈ theory M x) (hb : le b a.N ∈ theory M x)
     (shape : setup (records a.records E V (matrices a D I A) (powers a.p W a.Q b) m a.Q b)
       a.records a.Q ∈ theory M x)
@@ -78,7 +60,7 @@ theorem raw_rows_paid (g : Generated M x) (E V A B m b D I W w : PTm 1)
   obtain ⟨R,L,Z,U,ev,test⟩ := read i hi live deg
   refine ⟨R,L,Z,U,ev,?_⟩
   intro j hj
-  exact raw_term_covers a g E V A B m b D I W w hp hb shape base charge num K d _ scale (test j hj)
+  exact raw_term_covers a E V A B m b D I W w hp hb shape base charge num K d _ scale (test j hj)
 
 #print axioms raw_rows_paid
 

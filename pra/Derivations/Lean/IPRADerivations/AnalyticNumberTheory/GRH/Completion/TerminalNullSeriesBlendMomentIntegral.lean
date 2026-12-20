@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSeriesBlendMomentSum
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalKernelIntegral
 
 /-! Test integrality after applying the interpolation rule to each basis
 vector. The weights themselves may have denominators divisible by the prime. -/
@@ -12,17 +13,15 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation Generated all_iff)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory)
 open RationalArithmetic (multiply)
-open RationalFiniteFubini (column_sum_at columnSumBody)
-open RationalDeterminantPrimeIntegral (integral integralTerms integral_sum subst_integral)
-open RationalMatrixAlgebra (integral_congr)
+open RationalDeterminantPrimeIntegral (integral)
 open Primes (prime)
 
 namespace FamilyNetwork
 variable {M : PRAModel} {x : M.V}
 
-theorem moment_integral (g : Generated M x) (W V T Q : PTm 2) (A : PTm 3) (p r m t j : PTm 1)
+theorem moment_integral (W V T Q : PTm 2) (A : PTm 3) (p r m t j : PTm 1)
     (hp : prime p ∈ theory M x)
     (data : ∀ i : PTm 1, lt i r ∈ theory M x →
       (inst3 (slotScalarMatrix V T) i j t ≐
@@ -30,19 +29,9 @@ theorem moment_integral (g : Generated M x) (W V T Q : PTm 2) (A : PTm 3) (p r m
     (terms : ∀ l : PTm 1, lt l m ∈ theory M x →
        integral p (multiply (inst2 Q l t)
          (RationalFiniteFubini.column (TerminalJetChain.first W A) l r t)) ∈ theory M x) :
-    integral p (columnScalar (sampleMatrix W V T) r t j) ∈ theory M x := by
-  let K := TerminalJetChain.tensor W Q A
-  have h : integralTerms (columnSumBody K) p (pairT r t) m ∈ theory M x := by
-    unfold integralTerms
-    rw [all_iff g]
-    simp only [Fm.subst_imp,subst_lt,subst_integral,subst_inst2,Syn.subst_inst_shift,
-      Syn.subst_var,Syn.inst_zero]
-    intro l hl
-    exact of_derivation (ipra_uses [terms l hl]) (integral_congr (.eqRefl p)
-      ((column_sum_at K l r t).eqTrans (TerminalJetChain.column_value W Q A l r t)).eqSymm Prf.hyp0)
-  have eq := moment_sum g W V T Q A r m t j data
-  exact of_derivation (ipra_uses [hp, h, eq]) (integral_congr (.eqRefl p) Prf.hyp2.eqSymm
-    (integral_sum (columnSumBody K) p (pairT r t) m Prf.hyp0 Prf.hyp1))
+    integral p (columnScalar (sampleMatrix W V T) r t j) ∈ theory M x :=
+  RationalKernel.integral_of_weighted_columns W Q A p r m t hp
+    (moment_sum W V T Q A r m t j data) terms
 
 #print axioms moment_integral
 

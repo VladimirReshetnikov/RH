@@ -12,19 +12,13 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.MinorMoment
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open LeanProofs.ConciseIPRA
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalModelInstances (all_iff)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
 open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
+open LeanProofs.IPRA.Foundations.MaximalContexts (item)
 open Primes (prime)
 open SpreadCodedPAdicIntegrality (sDivisible sDivisible_congr)
-
-variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 variable {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
 
@@ -34,32 +28,27 @@ theorem detect_combination (g : Generated M x) (H k X i : PTm 1)
     (live : (rem (entry X i) (pw a.p (succ H)) ≐ zero) ∉ theory M x) :
     ∃ l : PTm 1, lt l a.degree ∈ theory M x ∧
       sDivisible a.p (succ H) (response a H k l X) ∉ theory M x := by
-  have nil : Uses (theory M x) [] := by simp [Uses]
-  have base := prepend hp (prepend hi nil)
-  have hF := close (maximal M x) base (a.positive (item base 0))
-  have addr := close (maximal M x) base (Order.mul_lt_mul_left
-    (pw_one_le (le_trans Common.one_le_two (item base 0).andE₁) a.J) (item base 1))
+  have hF := of_derivation (ipra_uses [hp]) (a.positive Prf.hyp0)
+  have addr := of_derivation (ipra_uses [hp, hi]) (Order.mul_lt_mul_left
+    (pw_one_le (le_trans Common.one_le_two Prf.hyp0.andE₁) a.J) Prf.hyp1)
   let Y := inserted a H X
   have active : (rem (entry Y (pw a.p a.J * i)) (pw a.p (succ H)) ≐ zero) ∉ theory M x := by
     intro bad
-    have ctx := prepend bad base
-    exact live (close (maximal M x) ctx ((inserted_at a H X i (item ctx 1) (item ctx 2)).eqSymm.eqTrans
-      (item ctx 0)))
+    exact live (of_derivation (ipra_uses [bad, hp, hi])
+      ((inserted_at a H X i Prf.hyp1 Prf.hyp2).eqSymm.eqTrans Prf.hyp0))
   have survivesY : ∃ l : PTm 1, lt l a.degree ∈ theory M x ∧
       (rem (entry (liftMul a.p a.degree a.S H (a.commonFactor H k) Y) l)
         (pw a.p (succ H)) ≐ zero) ∉ theory M x := by
     refine twist_product_witness g a.p a.degree a.S H (a.squares H) (a.exponents k)
       a.Q Y _ hp hF ?_ addr active
     intro s hs
-    have ctx := prepend hp (prepend hk (prepend hs (prepend (ok s hs).2.1 nil)))
-    exact close (maximal M x) ctx (a.twist_site H k s (item ctx 0) (item ctx 1) (item ctx 2) (item ctx 3))
+    exact of_derivation (ipra_uses [hp, hk, hs, (ok s hs).2.1])
+      (a.twist_site H k s Prf.hyp0 Prf.hyp1 Prf.hyp2 Prf.hyp3)
   obtain ⟨l,hl,hit⟩ := survivesY
   refine ⟨l,hl,?_⟩
   intro bad
-  have ctx := prepend hp (prepend hF (prepend hl (prepend bad (prepend
-    (response_value a g H k l X hp) nil))))
-  apply hit
-  apply close (maximal M x) ctx
+  have ctx := ipra_uses [hp, hF, hl, bad, response_value a H k l X hp]
+  refine hit (of_derivation ctx ?_)
   have eq := combine a.p a.degree a.S H (a.commonFactor H k) (pw a.p a.J) X (codeCount a) l
     (item ctx 0) (item ctx 1) (item ctx 2)
   have hd := sDivisible_congr a.p (succ H) (item ctx 4) (item ctx 3)
