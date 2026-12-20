@@ -108,6 +108,27 @@ substitute the indices and unpack the parameter. For example,
 `o + (i*k + j)` of row `i`, column `j` in a table of width `k` with offset `o`.
 See also the [tests](../../Checks/TableLookupTacticTests.lean).
 
+### What goes in a cell
+
+For a rational entry `(u − v) / d` with `d ≥ 1`, the signed numerator
+has positive and negative parts `u` and `v`.
+[`rationalCode`](../RationalArithmetic/Distances/Scalar/RationalSupMetric.lean)
+stores `pairT (pairT u v) (d − 1)`. The decoder adds one to the
+denominator field, so every read gives a positive denominator.
+The lemmas `rationalCode_numerator` and `rationalCode_denominator`
+prove the two readouts in iPRA.
+
+For example, `1/2` has code `pairT (pairT 1 0) 1 = 11` and `2/4`
+has code `pairT (pairT 2 0) 3 = 87`.
+[`rationalEq`](../Optimization/RationalArgmin.lean) compares the values
+by cross multiplication. Here both products equal four.
+
+A [Gaussian rational](../Polynomials/Horner/GaussianRationalHorner.lean)
+pairs the real and imaginary rational codes. For `1/2 − i/3`, the
+imaginary part has code `pairT (pairT 0 1) 2 = 10`, so the cell holds
+`pairT 11 10 = 452`. Packing the rows and reading `cell A i j` work
+the same way for all three kinds of entries.
+
 ### Bounds, shape and equality
 
 The decoder uses truncated subtraction. For example, `entry S(a,b) 2`
