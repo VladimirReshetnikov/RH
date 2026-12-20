@@ -1,7 +1,7 @@
 import IPRADerivations.Probability.Histogram
 import IPRADerivations.Probability.SignedParts
 import IPRADerivations.Core.BlockSum
-import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.EvalTactics
 
 /-!
 # Joint LOTUS and componentwise expectation
@@ -26,7 +26,7 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Probability.JointLotus
 
 open_ipra
-open LeanProofs.IPRA.Probability.Expectation (Ew inst2_mul' inst2_add')
+open LeanProofs.IPRA.Probability.Expectation (Ew inst2_mul')
 open LeanProofs.IPRA.Probability.Lotus (rB vB gσ inst2_gσ inst2_rB inst2_vB)
 open LeanProofs.IPRA.Probability.Histogram (lotus_bounded)
 open LeanProofs.IPRA.Probability.SignedParts (sbq inst2_sbq lcB wXB finite_linearity)
@@ -90,17 +90,15 @@ theorem inst2_eqb (f h : PTm 2) (i x : PTm n) : inst2 (eqb f h) i x = eqb (inst2
 abbrev cB : PTm 2 := sbq X₁ * fstT (var 1) + sbq X₂
 
 theorem cB_at (i K x : PTm n) : Γ ⊢[PRAAx] inst2 (cB X₁ X₂) i (pairT K x) ≐ inst2 X₁ i x * K + inst2 X₂ i x := by
-  rw [inst2_add', inst2_mul', inst2_sbq, inst2_sbq]
-  have e : inst2 (fstT (var 1) : PTm 2) i (pairT K x) = fstT (pairT K x) := by simp [inst2]
-  rw [e]
-  exact congrAdd (congrMul (congrInst2 X₁ (.eqRefl _) (snd_pair _ _)) (fst_pair _ _))
-    (congrInst2 X₂ (.eqRefl _) (snd_pair _ _))
+  rw [inst2]
+  simp [cB, sbq, subst_reindex2]
+  ipra_pair_simp
 
 /-- `g(X₁(i), X₂(i))`. -/
 def gX : PTm 2 := Syn.subst ![X₁, X₂, var 1] g
 
 theorem inst2_gX (i x : PTm n) : inst2 (gX X₁ X₂ g) i x = inst3 g (inst2 X₁ i x) (inst2 X₂ i x) x := by
-  simp only [inst2, inst3, gX, Syn.subst_subst]; congr 1; funext k; fin_cases k <;> rfl
+  simp [inst2, inst3, gX, subst_reindex3]
 
 /-- The joint weight body `w_i [X₁(i) = a] [X₂(i) = b]`, over `0 = i`, `1 = ⟨⟨a, b⟩, x⟩`. -/
 abbrev JB : PTm 2 := sbq w * (eqb (sbq X₁) (fstT (fstT (var 1))) * eqb (sbq X₂) (sndT (fstT (var 1))))
@@ -108,16 +106,9 @@ abbrev JB : PTm 2 := sbq w * (eqb (sbq X₁) (fstT (fstT (var 1))) * eqb (sbq X�
 theorem JB_at (i a b x : PTm n) :
     Γ ⊢[PRAAx] inst2 (JB w X₁ X₂) i (pairT (pairT a b) x) ≐
       inst2 w i x * (eqb (inst2 X₁ i x) a * eqb (inst2 X₂ i x) b) := by
-  rw [inst2_mul', inst2_mul', inst2_eqb, inst2_eqb, inst2_sbq, inst2_sbq, inst2_sbq]
-  have e1 : inst2 (fstT (fstT (var 1)) : PTm 2) i (pairT (pairT a b) x) = fstT (fstT (pairT (pairT a b) x)) := by
-    simp [inst2]
-  have e2 : inst2 (sndT (fstT (var 1)) : PTm 2) i (pairT (pairT a b) x) = sndT (fstT (pairT (pairT a b) x)) := by
-    simp [inst2]
-  rw [e1, e2]
-  have s : Γ ⊢[PRAAx] sndT (pairT (pairT a b) x) ≐ x := snd_pair _ _
-  exact congrMul (congrInst2 w (.eqRefl _) s) (congrMul
-    (congrEqb (congrInst2 X₁ (.eqRefl _) s) (fst_pair _ _).fstE)
-    (congrEqb (congrInst2 X₂ (.eqRefl _) s) (fst_pair _ _).sndE))
+  rw [inst2]
+  simp [JB, sbq, subst_reindex2]
+  ipra_pair_simp
 
 /-- `T(a, b, ⟨M, x⟩) = g(a, b, x) ∑_{i<M} w_i [X₁(i) = a] [X₂(i) = b]`. -/
 def TB : PTm 3 :=
@@ -127,10 +118,7 @@ def TB : PTm 3 :=
 theorem inst3_TB (a b y : PTm n) :
     inst3 (TB w X₁ X₂ g) a b y =
       inst3 g a b (sndT y) * ap2 (sumF (JB w X₁ X₂)) (fstT y) (pairT (pairT a b) (sndT y)) := by
-  simp only [inst3, TB, PTm.subst_mul, subst_ap2, subst_pairT, subst_fstT, subst_sndT, Syn.subst_subst,
-    Syn.subst_var]
-  congr 1
-  congr 1; funext k; fin_cases k <;> simp
+  simp [inst3, TB, subst_reindex3]
 
 /-- The inner sums agree: `∑_{i<M} w_i [X₁ K + X₂ = j] = ∑_{i<M} w_i [X₁ = ⌊j/K⌋] [X₂ = j mod K]`. -/
 theorem inner_eq {j M K x : PTm n} (hK : Γ ⊢[PRAAx] K ≐ succ (pred K))

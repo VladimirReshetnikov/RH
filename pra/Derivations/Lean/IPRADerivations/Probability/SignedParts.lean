@@ -77,13 +77,14 @@ theorem expect_parts (M x : PTm n) :
 /-- `thm:expect-parts`: `|E X| ≤ E|X|`, cleared: `|Ew P − Ew N| ≤ Ew(X⁺) + Ew(X⁻)`. -/
 theorem abs_expect_le (M x : PTm n) :
     Γ ⊢[PRAAx] le (ad (Ew w P M x) (Ew w N M x)) (Ew w (monus P N + monus N P) M x) := by
+  have ep := expect_parts (Γ := Γ) w P N M x
   refine .orE (le_total (Ew w P M x) (Ew w N M x)) ?_ ?_
-  · have ep := expect_parts (Γ := le (Ew w P M x) (Ew w N M x) :: Γ) w P N M x
-    have hle : (le (Ew w P M x) (Ew w N M x) :: Γ) ⊢[PRAAx] le (Ew w P M x) (Ew w N M x) := Prf.hyp0
-    ipra_le 2 * 𝔞 (Ew w (monus P N) M x) with natEq (Prf.andE₂ ep) - natEq (Prf.andE₁ ep) + natEq (eq_add_of_le hle) - natEq hle
-  · have ep := expect_parts (Γ := le (Ew w N M x) (Ew w P M x) :: Γ) w P N M x
-    have hle : (le (Ew w N M x) (Ew w P M x) :: Γ) ⊢[PRAAx] le (Ew w N M x) (Ew w P M x) := Prf.hyp0
-    ipra_le 2 * 𝔞 (Ew w (monus N P) M x) with natEq (Prf.andE₂ ep) + natEq (Prf.andE₁ ep) + natEq (eq_add_of_le hle) - natEq hle
+  · ipra_branch hle with [ep]
+    ipra_le 2 * 𝔞 (Ew w (monus P N) M x) with
+      natEq ep.andE₂ - natEq ep.andE₁ + natEq (eq_add_of_le hle) - natEq hle
+  · ipra_branch hle with [ep]
+    ipra_le 2 * 𝔞 (Ew w (monus N P) M x) with
+      natEq ep.andE₂ + natEq ep.andE₁ + natEq (eq_add_of_le hle) - natEq hle
 
 /-- `thm:nonneg`: `X = P − N ≥ 0` at every outcome gives `E X ≥ 0`, i.e. `Ew N ≤ Ew P`. -/
 theorem signed_nonneg {M x : PTm n}
@@ -127,7 +128,7 @@ variable (w a : PTm 2) (X : PTm 3)
 abbrev sbq (f : PTm 2) : PTm 2 := Syn.subst ![var 0, sndT (var 1)] f
 
 theorem inst2_sbq (f : PTm 2) (v z : PTm n) : inst2 (sbq f) v z = inst2 f v (sndT z) := by
-  simp only [inst2, sbq, Syn.subst_subst]; congr 1; funext k; fin_cases k <;> simp
+  simp [inst2, sbq, subst_reindex2]
 
 /-- `a(j, x) X(i, j, x)`, over `0 = i`, `1 = j`, `2 = x`. -/
 def lcB : PTm 3 := Syn.subst ![var 1, var 2] a * X

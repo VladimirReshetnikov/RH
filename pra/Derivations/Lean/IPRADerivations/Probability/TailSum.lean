@@ -1,3 +1,4 @@
+import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Probability.Independence
 
 /-!
@@ -71,23 +72,18 @@ theorem tstep (ihA : Γ ⊢[PRAAx] le x B ⟶ (tS B x ≐ x)) (ihB : Γ ⊢[PRAA
 
 end TailStep
 
-/-- Variables: `0 = B`, `1 = x`. -/
-private abbrev tlF : Fm PTm 2 :=
-  (le (var 1) (var 0) ⟶ (tS (var 0) (var 1) ≐ var 1)) ⋏ (le (var 0) (var 1) ⟶ (tS (var 0) (var 1) ≐ var 0))
-
-private theorem tl₀ : ([] : List (Fm PTm 2)) ⊢[PRAAx] tlF := by
-  ipra_ind (⟨⟨le_QF _ _, trivial⟩, ⟨le_QF _ _, trivial⟩⟩) [subst_le, subst_ap2]
-  · exact .andI (.impI ((sum_zero _ _).eqTrans ((monus_zero _).eqSymm.eqTrans Prf.hyp0).eqSymm))
-      (.impI (sum_zero _ _))
-  · exact tstep (Prf.andE₁ Prf.hyp0) (Prf.andE₂ Prf.hyp0)
-
 /-- `∑_{k<B} [x > k] = x` for `x ≤ B`. -/
 theorem tail_pt {B x : PTm n} (h : Γ ⊢[PRAAx] le x B) : Γ ⊢[PRAAx] ap2 (sumF gtB) B x ≐ x := by
-  have i := inst (Γ := Γ) tl₀ (![B, x] : Fin 2 → PTm n)
-  simp only [Fm.subst_and, Fm.subst_imp, Fm.subst_eq, subst_le, subst_ap2, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, ConciseIPRA.PTm.subst_zero,
-    ConciseIPRA.PTm.subst_succ] at i
-  exact Prf.impE (Prf.andE₁ i) h
+  have both : Γ ⊢[PRAAx] (le x B ⟶ (tS B x ≐ x)) ⋏ (le B x ⟶ (tS B x ≐ B)) := by
+    ipra_qfind_at B with
+      ((le (Syn.shift x) (var 0) ⟶ (tS (var 0) (Syn.shift x) ≐ Syn.shift x)) ⋏
+       (le (var 0) (Syn.shift x) ⟶ (tS (var 0) (Syn.shift x) ≐ var 0)))
+      (⟨⟨le_QF _ _, trivial⟩, ⟨le_QF _ _, trivial⟩⟩) [tS]
+    · exact .andI (.impI ((sum_zero _ _).eqTrans ((monus_zero _).eqSymm.eqTrans Prf.hyp0).eqSymm))
+        (.impI (sum_zero _ _))
+    · ipra_step [ih]
+      exact tstep ih.andE₁ ih.andE₂
+  exact both.andE₁.impE h
 
 /-! ## The tail-sum formula for an expectation -/
 
@@ -101,13 +97,7 @@ def tlA : PTm 3 :=
 
 theorem inst3_tlA (i k x : PTm n) :
     inst3 (tlA w X) i k x = inst2 w i x * geI (succ k) (inst2 X i x) := by
-  simp only [inst3, tlA, inst2, geI, PTm.subst_mul, PTm.subst_monus, Syn.subst_subst, Syn.subst_var,
-    ConciseIPRA.PTm.subst_succ]
-  congr 1
-  · congr 1; funext j; fin_cases j <;> rfl
-  · congr 1
-    · simp
-    · congr 1; congr 1; funext j; fin_cases j <;> rfl
+  simp [inst2, inst3, tlA, geI, one, subst_reindex2]
 
 /-- The row sum: `∑_{k<B} w_i [X_i > k] = w_i X_i` when `X_i ≤ B`. -/
 theorem tail_row {i B x : PTm n} (h : Γ ⊢[PRAAx] le (inst2 X i x) B) :

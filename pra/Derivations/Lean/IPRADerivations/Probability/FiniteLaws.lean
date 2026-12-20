@@ -1,3 +1,4 @@
+import IPRADerivations.Core.EvalTactics
 import IPRADerivations.Probability.ExpectationCorollaries
 
 /-!
@@ -24,7 +25,6 @@ namespace LeanProofs.IPRA.Probability.FiniteLaws
 open_ipra
 open LeanProofs.IPRA.Probability.Expectation (Ew Wt inst2_mul')
 open LeanProofs.IPRA.Probability.ExpectationCorollaries (zml cst exp_scale exp_const)
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -34,7 +34,7 @@ alias congrEqb' := Common.congrEqb
 abbrev sb (f : PTm 2) : PTm 2 := Syn.subst ![var 0, sndT (var 1)] f
 
 theorem inst2_sb (f : PTm 2) (i z : PTm n) : Syn.subst ![i, z] (sb f) = inst2 f i (sndT z) := by
-  simp only [inst2, sb, Syn.subst_subst]; congr 1; funext k; fin_cases k <;> simp
+  simp [inst2, sb, subst_reindex2]
 
 /-! ## Conditional cells -/
 
@@ -48,37 +48,25 @@ abbrev mB : PTm 2 := sb w * eqb (sb c) (fstT (var 1))
 abbrev sB : PTm 2 := sb w * (sb X * eqb (sb c) (fstT (var 1)))
 
 theorem mB_at (i j x : PTm n) : Γ ⊢[PRAAx] inst2 (mB w c) i (pairT j x) ≐ inst2 w i x * eqb (inst2 c i x) j := by
-  have e : inst2 (mB w c) i (pairT j x) = inst2 w i (sndT (pairT j x)) *
-      eqb (inst2 c i (sndT (pairT j x))) (fstT (pairT j x)) := by
-    simp only [inst2, mB, PTm.subst_mul, subst_eqb, inst2_sb, subst_fstT]; simp
-  rw [e]
-  exact congrMul (congrInst2 w (.eqRefl _) (snd_pair _ _)) (congrEqb' (congrInst2 c (.eqRefl _) (snd_pair _ _)) (fst_pair _ _))
+  rw [inst2]
+  simp [mB, sb, subst_reindex2]
+  ipra_pair_simp
 
 theorem sB_at (i j x : PTm n) : Γ ⊢[PRAAx] inst2 (sB w X c) i (pairT j x) ≐
     inst2 w i x * (inst2 X i x * eqb (inst2 c i x) j) := by
-  have e : inst2 (sB w X c) i (pairT j x) = inst2 w i (sndT (pairT j x)) *
-      (inst2 X i (sndT (pairT j x)) * eqb (inst2 c i (sndT (pairT j x))) (fstT (pairT j x))) := by
-    simp only [inst2, sB, PTm.subst_mul, subst_eqb, inst2_sb, subst_fstT]; simp
-  rw [e]
-  exact congrMul (congrInst2 w (.eqRefl _) (snd_pair _ _)) (congrMul (congrInst2 X (.eqRefl _) (snd_pair _ _))
-    (congrEqb' (congrInst2 c (.eqRefl _) (snd_pair _ _)) (fst_pair _ _)))
+  rw [inst2]
+  simp [sB, sb, subst_reindex2]
+  ipra_pair_simp
 
 /-- A cell of zero mass has zero weighted sum. -/
 theorem cell_zero {N j x : PTm n} (h : Γ ⊢[PRAAx] ap2 (sumF (mB w c)) N (pairT j x) ≐ zero) :
     Γ ⊢[PRAAx] ap2 (sumF (sB w X c)) N (pairT j x) ≐ zero := by
-  have h' : Γ.map Fm.shift ⊢[PRAAx] ap2 (sumF (mB w c)) (Syn.shift N) (pairT (Syn.shift j) (Syn.shift x)) ≐ zero := by
-    have e := h.shift
-    simp only [Fm.shift, Fm.subst_eq] at e
-    simpa [Syn.shift] using e
-  refine sum_zero_of_bounded _ _ _ (.allI (.impI ?_))
-  rw [shift_pairT]
-  let D : List (Fm PTm (n + 1)) := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-  have hz : D ⊢[PRAAx] inst2 (mB w c) (var 0) (pairT (Syn.shift j) (Syn.shift x)) ≐ zero :=
-    sum_zero_elim (mB w c) h'.wk Prf.hyp0
-  have m0 := (mB_at (Γ := D) w c _ _ _).eqSymm.eqTrans hz
+  refine sum_zero_of_bounded _ _ _ ?_
+  ipra_enter [hi] with [h]
+  have hm := (mB_at w c _ _ _).eqSymm.eqTrans (sum_zero_elim (mB w c) h hi)
   refine (sB_at w X c _ _ _).eqTrans ?_
-  refine .orE (zero_or_zero_of_mul m0) (zml Prf.hyp0 _) ?_
-  exact (congrMul (.eqRefl _) ((congrMul (.eqRefl _) Prf.hyp0).eqTrans (mul_zero _))).eqTrans (mul_zero _)
+  exact (congrMul (.eqRefl _) (mul_comm _ _)).eqTrans
+    ((mul_assoc _ _ _).eqSymm.eqTrans (zml hm _))
 
 /-- `thm:cell-characterization`: with `D_j = M_j + [M_j = 0] ≥ 1` and `h_j = S_j / D_j`,
 `h_j M_j = S_j`, i.e. `S_j M_j = S_j D_j`. -/
@@ -87,12 +75,12 @@ theorem cell_char (N j x : PTm n) :
       ap2 (sumF (sB w X c)) N (pairT j x) *
         (ap2 (sumF (mB w c)) N (pairT j x) + eqb (ap2 (sumF (mB w c)) N (pairT j x)) zero) := by
   refine .orE (zero_or_succ (ap2 (sumF (mB w c)) N (pairT j x))) ?_ ?_
-  · have s0 := cell_zero w X c (Prf.hyp0 : ((ap2 (sumF (mB w c)) N (pairT j x) ≐ zero) :: Γ) ⊢[PRAAx] _)
+  · ipra_branch h0
+    have s0 := cell_zero w X c h0
     exact (zml s0 _).eqTrans (zml s0 _).eqSymm
-  · have ne : ((ap2 (sumF (mB w c)) N (pairT j x) ≐ succ (pred (ap2 (sumF (mB w c)) N (pairT j x)))) :: Γ) ⊢[PRAAx]
-        neg (ap2 (sumF (mB w c)) N (pairT j x) ≐ zero) :=
-      .impI (succ_ne_zero' _ (Prf.hyp1.eqSymm.eqTrans Prf.hyp0))
-    exact congrMul (.eqRefl _) ((congrAdd (.eqRefl _) (eqb_of_ne ne)).eqTrans (add_zero _)).eqSymm
+  · ipra_branch hp
+    have hz := eqb_zero_of_gt (Common.one_le_of_pos hp)
+    exact congrMul (.eqRefl _) ((congrAdd (.eqRefl _) hz).eqTrans (add_zero _)).eqSymm
 
 end Cells
 
@@ -109,12 +97,7 @@ theorem bernoulli (w : PTm 2) (x : PTm n) :
     rw [inst2_mul', inst2_ind1]; exact (congrMul (.eqRefl _) e0).eqTrans (mul_zero _)
   have t1 : Γ ⊢[PRAAx] inst2 (w * eqb (var 0) one) one x ≐ inst2 w one x := by
     rw [inst2_mul', inst2_ind1]; exact (congrMul (.eqRefl _) e1).eqTrans (Expectation.mul_one' _)
-  have a := natEq t0; have b := natEq t1
-  refine .andI ?_ ?_
-  · ipra_lc natEq (sum_succ' (Γ := Γ) (w * eqb (var 0) one) one x) +
-      natEq (sum_succ' (Γ := Γ) (w * eqb (var 0) one) zero x) + natEq (sum_zero (Γ := Γ) (w * eqb (var 0) one) x) +
-      a + b
-  · ipra_lc natEq (sum_succ' (Γ := Γ) w one x) + natEq (sum_succ' (Γ := Γ) w zero x) + natEq (sum_zero (Γ := Γ) w x)
+  exact .andI ((sum_two_terms _ x).eqTrans ((congrAdd t0 t1).eqTrans (zero_add _))) (sum_two_terms w x)
 
 /-- `thm:center-mass`: for `c = p/q`, the cleared torque `∑ m_i (q x_i) − ∑ m_i p` vanishes exactly when
 `q S = p M`. -/
@@ -148,42 +131,27 @@ abbrev mnF : PR 2 := rec2 (Syn.subst ![zero, var 0] Y) (mnStep Y)
 abbrev Mn (K x : PTm n) : PTm n := ap2 (mnF Y) K x
 
 theorem mn_zero (x : PTm n) : Γ ⊢[PRAAx] Mn Y zero x ≐ inst2 Y zero x := by
-  have h := rec2_zero (Γ := Γ) (Syn.subst ![zero, var 0] Y) (mnStep Y) x
-  have e : Syn.subst ![x] (Syn.subst ![zero, var 0] Y) = inst2 Y zero x := by
-    simp only [inst2, Syn.subst_subst]; congr 1; funext k; fin_cases k <;> simp
-  rw [e] at h; exact h
+  ipra_eval [Mn, mnF]
 
 theorem mn_succ (k x : PTm n) :
     Γ ⊢[PRAAx] Mn Y (succ k) x ≐ monus (Mn Y k x) (monus (Mn Y k x) (inst2 Y (succ k) x)) := by
-  have h := rec2_succ (Γ := Γ) (Syn.subst ![zero, var 0] Y) (mnStep Y) k x
-  have e1 : Syn.subst ![k, ap2 (mnF Y) k x, x] (Syn.subst ![succ (var 0), var 2] Y) = inst2 Y (succ k) x := by
-    simp only [inst2, Syn.subst_subst]; congr 1; funext j; fin_cases j <;> simp
-  have e : Syn.subst ![k, ap2 (mnF Y) k x, x] (mnStep Y) = monus (Mn Y k x) (monus (Mn Y k x) (inst2 Y (succ k) x)) := by
-    simp only [mnStep, PTm.subst_monus, e1]; simp
-  rw [e] at h; exact h
-
-/-- Variables `0 = K`, `1 = t`, `2 = x`. -/
-private abbrev mlF : Fm PTm 3 := le (var 1) (var 0) ⟶ le (Mn Y (var 0) (var 2)) (inst2 Y (var 1) (var 2))
-
-private theorem ml₀ : ([] : List (Fm PTm 3)) ⊢[PRAAx] mlF Y := by
-  ipra_ind (⟨le_QF _ _, le_QF _ _⟩) [mlF, subst_le, subst_ap2, subst_inst2]
-  · refine .impI ?_
-    have t0 : (le (var 0) zero :: ([] : List (Fm PTm 2))) ⊢[PRAAx] var 0 ≐ zero := le_antisymm Prf.hyp0 (zero_le _)
-    exact le_congr (mn_zero Y _).eqSymm (congrInst2 Y t0.eqSymm (.eqRefl _)) (le_refl _)
-  · refine .impI ?_
-    refine le_congr (mn_succ Y _ _).eqSymm (.eqRefl _) ?_
-    refine .orE (lt_or_eq_of_le Prf.hyp0) ?_ ?_
-    · have h : (lt (var 1) (succ (var 0)) :: le (var 1) (succ (var 0)) :: [mlF Y]) ⊢[PRAAx] le (var 1 : PTm 3) (var 0) :=
-        (succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0
-      exact le_trans (min_le_left _ _) (.impE hyp2 h)
-    · exact le_congr (.eqRefl _) (congrInst2 Y Prf.hyp0.eqSymm (.eqRefl _)) (min_le_right _ _)
+  ipra_eval [Mn, mnF, mnStep]
 
 /-- `min_{t ≤ K} Y(t) ≤ Y(t)` for `t ≤ K`. -/
 theorem mn_le {K t x : PTm n} (h : Γ ⊢[PRAAx] le t K) : Γ ⊢[PRAAx] le (Mn Y K x) (inst2 Y t x) := by
-  have i := inst (Γ := Γ) (ml₀ Y) (![K, t, x] : Fin 3 → PTm n)
-  simp only [mlF, Fm.subst_imp, subst_le, subst_ap2, subst_inst2, Syn.subst_var, Matrix.cons_val_zero,
-    Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons, ConciseIPRA.PTm.subst_zero] at i
-  exact .impE i h
+  suffices Γ ⊢[PRAAx] le t K ⟶ le (Mn Y K x) (inst2 Y t x) from this.impE h
+  ipra_qfind_at K with (le (Syn.shift t) (var 0) ⟶
+    le (Mn Y (var 0) (Syn.shift x)) (inst2 Y (Syn.shift t) (Syn.shift x)))
+    (⟨le_QF _ _, le_QF _ _⟩) [Mn]
+  · ipra_enter [ht]
+    have t0 := le_antisymm ht (zero_le _)
+    exact le_congr (mn_zero Y _).eqSymm (congrInst2 Y t0.eqSymm (.eqRefl _)) (le_refl _)
+  · refine .impI ?_
+    ipra_step [ih, ht]
+    refine le_congr (mn_succ Y _ _).eqSymm (.eqRefl _) ?_
+    refine .orE (lt_or_eq_of_le ht) ?_ ?_
+    · exact le_trans (min_le_left _ _) (ih.wk.impE (Common.le_of_lt_succ Prf.hyp0))
+    · exact le_congr (.eqRefl _) (congrInst2 Y Prf.hyp0.eqSymm (.eqRefl _)) (min_le_right _ _)
 
 end Fatou
 
@@ -200,48 +168,28 @@ abbrev wmB : PTm 2 := Syn.subst ![var 0, sndT (sndT (var 1))] w *
 abbrev rB : PTm 2 := Syn.subst ![var 0, sndT (var 1)] w * Syn.subst ![fstT (var 1), var 0, sndT (var 1)] X
 
 theorem YB_at (t i N x : PTm n) : Γ ⊢[PRAAx] inst2 (YB X) t (pairT i (pairT N x)) ≐ inst3 X (N + t) i x := by
-  have e : inst2 (YB X) t (pairT i (pairT N x)) = inst3 X (fstT (sndT (pairT i (pairT N x))) + t)
-      (fstT (pairT i (pairT N x))) (sndT (sndT (pairT i (pairT N x)))) := by
-    simp only [inst2, inst3, YB, Syn.subst_subst]; congr 1; funext k; fin_cases k <;> simp
-  rw [e]
-  exact congrInst3 X (congrAdd (snd_pair _ _).fstE (.eqRefl _)) (fst_pair _ _)
-    (snd_pair _ _).sndE
+  rw [inst2]
+  simp [YB, subst_reindex3]
+  ipra_pair_simp
 
 theorem wmB_at (i L N x : PTm n) : Γ ⊢[PRAAx] inst2 (wmB w X) i (pairT L (pairT N x)) ≐
     inst2 w i x * Mn (YB X) L (pairT i (pairT N x)) := by
-  have e : inst2 (wmB w X) i (pairT L (pairT N x)) = inst2 w i (sndT (sndT (pairT L (pairT N x)))) *
-      ap2 (mnF (YB X)) (fstT (pairT L (pairT N x))) (pairT i (sndT (pairT L (pairT N x)))) := by
-    have hf : Syn.subst ![i, pairT L (pairT N x)] (Syn.subst ![var 0, sndT (sndT (var 1))] w) =
-        inst2 w i (sndT (sndT (pairT L (pairT N x)))) := by
-      simp only [inst2, Syn.subst_subst]; congr 1; funext k; fin_cases k <;> simp
-    simp only [inst2, wmB, PTm.subst_mul, hf]; simp
-  rw [e]
-  exact congrMul (congrInst2 w (.eqRefl _) (snd_pair _ _).sndE)
-    (congrAp2 (mnF (YB X)) (fst_pair _ _) (congrPairT (.eqRefl _) (snd_pair _ _)))
+  rw [inst2]
+  simp [wmB, subst_reindex2, Mn]
+  ipra_pair_simp
 
 theorem rB_at (i m x : PTm n) : Γ ⊢[PRAAx] inst2 (rB w X) i (pairT m x) ≐ inst2 w i x * inst3 X m i x := by
-  have e : inst2 (rB w X) i (pairT m x) = inst2 w i (sndT (pairT m x)) * inst3 X (fstT (pairT m x)) i (sndT (pairT m x)) := by
-    have hf : Syn.subst ![i, pairT m x] (Syn.subst ![var 0, sndT (var 1)] w) = inst2 w i (sndT (pairT m x)) := by
-      simp only [inst2, Syn.subst_subst]; congr 1; funext k; fin_cases k <;> simp
-    have hg : Syn.subst ![i, pairT m x] (Syn.subst ![fstT (var 1), var 0, sndT (var 1)] X) =
-        inst3 X (fstT (pairT m x)) i (sndT (pairT m x)) := by
-      simp only [inst3, Syn.subst_subst]; congr 1; funext k; fin_cases k <;> simp
-    simp only [inst2, rB, PTm.subst_mul] at hf hg ⊢
-    rw [hf, hg]
-  rw [e]
-  exact congrMul (congrInst2 w (.eqRefl _) (snd_pair _ _)) (congrInst3 X (fst_pair _ _) (.eqRefl _) (snd_pair _ _))
+  rw [inst2]
+  simp [rB, subst_reindex2, subst_reindex3]
+  ipra_pair_simp
 
 /-- `lem:finite-fatou`: `E[min_{N ≤ n ≤ N+L} X_n] ≤ E[X_{N+t}]` for every `t ≤ L`. -/
 theorem fatou {M L N t x : PTm n} (ht : Γ ⊢[PRAAx] le t L) :
     Γ ⊢[PRAAx] le (ap2 (sumF (wmB w X)) M (pairT L (pairT N x))) (ap2 (sumF (rB w X)) M (pairT (N + t) x)) := by
-  have ht' : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift t) (Syn.shift L) := by
-    have e := ht.shift
-    simp only [Fm.shift, subst_le] at e
-    simpa [Syn.shift] using e
-  refine sum_le_params _ _ _ _ _ (.allI (.impI ?_))
-  rw [shift_pairT, shift_pairT, shift_pairT, show Syn.shift (N + t) = Syn.shift N + Syn.shift t by simp [Syn.shift]]
+  refine sum_le_params _ _ _ _ _ ?_
+  ipra_enter [_hi] with [ht]
   refine le_congr (wmB_at w X _ _ _ _).eqSymm (rB_at w X _ _ _).eqSymm ?_
-  exact le_mul_mono (le_refl _) (le_congr (.eqRefl _) (YB_at X _ _ _ _) (mn_le (YB X) ht'.wk))
+  exact mul_le_mul_left _ (le_congr (.eqRefl _) (YB_at X _ _ _ _) (mn_le (YB X) ht))
 
 end Fatou2
 

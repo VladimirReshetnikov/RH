@@ -31,7 +31,7 @@ namespace LeanProofs.IPRA.Probability.Independence
 
 open_ipra
 open LeanProofs.IPRA.Probability.Expectation (Ew Wt inst2_mul' inst2_add')
-open LeanProofs.IPRA.Probability.Lotus (cmB inst2_cmB sum_const_mul)
+open LeanProofs.IPRA.Probability.Lotus (cmB inst2_cmB)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -113,10 +113,7 @@ theorem dsum_add (a b : PTm 3) (M N x : PTm n) :
 def pmB (f g : PTm 2) : PTm 3 := Syn.subst ![var 0, var 2] f * Syn.subst ![var 1, var 2] g
 
 theorem inst3_pmB (f g : PTm 2) (i j x : PTm n) : inst3 (pmB f g) i j x = inst2 f i x * inst2 g j x := by
-  simp only [inst3, pmB, inst2, PTm.subst_mul, Syn.subst_subst]
-  congr 1
-  · congr 1; funext k; fin_cases k <;> rfl
-  · congr 1; funext k; fin_cases k <;> rfl
+  simp [inst2, inst3, pmB, subst_reindex2]
 
 /-- A row of the product: `∑_{j<N} f(i) g(j) = f(i) · ∑_{j<N} g(j)`. -/
 theorem pm_row (f g : PTm 2) (i N x : PTm n) :
@@ -130,11 +127,10 @@ theorem pm_row (f g : PTm 2) (i N x : PTm n) :
 /-- `∑_{i<M} ∑_{j<N} f(i) g(j) = (∑_{i<M} f(i)) · (∑_{j<N} g(j))`. -/
 theorem sum_mul_sum (f g : PTm 2) (M N x : PTm n) :
     Γ ⊢[PRAAx] dsum (pmB f g) M N x ≐ ap2 (sumF f) M x * ap2 (sumF g) N x := by
-  have e : Γ ⊢[PRAAx] dsum (pmB f g) M N x ≐ ap2 (sumF (cmB f)) M (pairT (ap2 (sumF g) N x) x) := by
-    refine dsum_rows (pmB f g) (cmB f) M N x (pairT (ap2 (sumF g) N x) x) (.allI (.impI ?_))
-    rw [shift_pairT, shift_sum]
-    exact (pm_row f g _ _ _).eqTrans ((mul_comm _ _).eqTrans (cm_pt f _ _ _).eqSymm)
-  exact e.eqTrans ((sum_const_mul f M _ x).eqTrans (mul_comm _ _))
+  refine .eqTrans (sum_scale (oB (pmB f g)) f M (ap2 (sumF g) N x) x (pairT N x)
+    (.allI (.impI ?_))) (mul_comm _ _)
+  rw [shift_pairT, shift_sum]
+  exact (oB_at _ _ _ _).eqTrans ((pm_row f g _ _ _).eqTrans (mul_comm _ _))
 
 /-! ## The product law -/
 
@@ -169,10 +165,7 @@ theorem ind_cov_zero (M N x : PTm n) :
 def spB : PTm 3 := Syn.subst ![var 0, var 2] X + Syn.subst ![var 1, var 2] Y
 
 theorem inst3_spB (i j x : PTm n) : inst3 (spB X Y) i j x = inst2 X i x + inst2 Y j x := by
-  simp only [inst3, spB, inst2, PTm.subst_add, Syn.subst_subst]
-  congr 1
-  · congr 1; funext k; fin_cases k <;> rfl
-  · congr 1; funext k; fin_cases k <;> rfl
+  simp [inst2, inst3, spB, subst_reindex2]
 
 /-- The first moment of `Z = X + Y` on the product law: `S_Z = Ew(X) · V + W · Ev(Y)`. -/
 theorem ind_sum_first (M N x : PTm n) :

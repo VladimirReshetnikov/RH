@@ -1,3 +1,4 @@
+import IPRADerivations.Core.Reindex
 import IPRADerivations.Probability.Expectation
 import IPRADerivations.Core.Fubini
 
@@ -34,10 +35,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 def cmB (f : PTm 2) : PTm 2 := fstT (var 1) * Syn.subst ![var 0, sndT (var 1)] f
 
 theorem inst2_cmB (f : PTm 2) (j y : PTm n) : inst2 (cmB f) j y = fstT y * inst2 f j (sndT y) := by
-  simp only [inst2, cmB, PTm.subst_mul, Syn.subst_subst]
-  congr 1
-  · simp
-  · congr 1; funext k; fin_cases k <;> simp
+  simp [inst2, cmB, subst_reindex2]
 
 /-- `∑_{j<N} K · f(j, x) = K · ∑_{j<N} f(j, x)`. -/
 theorem sum_const_mul (f : PTm 2) (N K x : PTm n) :
@@ -64,19 +62,13 @@ def aB : PTm 3 :=
 
 theorem inst3_aB (i j x : PTm n) :
     inst3 (aB w σ g) i j x = inst2 w i x * (eqb (inst2 σ i x) j * inst2 g j x) := by
-  simp only [inst3, aB, inst2, PTm.subst_mul, subst_eqb, Syn.subst_subst, Syn.subst_var]
-  congr 1
-  · congr 1; funext k; fin_cases k <;> rfl
-  · congr 1
-    · congr 1; congr 1; funext k; fin_cases k <;> rfl
-    · congr 1; funext k; fin_cases k <;> rfl
+  simp [inst2, aB, inst3, subst_reindex2]
 
 /-- `g(σ(i, x), x)`. -/
 def gσ : PTm 2 := Syn.subst ![σ, var 1] g
 
 theorem inst2_gσ (i x : PTm n) : inst2 (gσ σ g) i x = inst2 g (inst2 σ i x) x := by
-  simp only [inst2, gσ, Syn.subst_subst]
-  congr 1; funext k; fin_cases k <;> rfl
+  simp [inst2, gσ, subst_reindex2]
 
 /-- `w(i, snd z) · [σ(i, snd z) = fst z]`: the pushforward summand for `j = fst z`. -/
 def vB : PTm 2 :=
@@ -84,10 +76,7 @@ def vB : PTm 2 :=
 
 theorem inst2_vB (i z : PTm n) :
     inst2 (vB w σ) i z = inst2 w i (sndT z) * eqb (inst2 σ i (sndT z)) (fstT z) := by
-  simp only [inst2, vB, PTm.subst_mul, subst_eqb, Syn.subst_subst, subst_fstT, subst_sndT, Syn.subst_var]
-  congr 1
-  · congr 1; funext k; fin_cases k <;> simp
-  · congr 1; congr 1; funext k; fin_cases k <;> simp
+  simp [inst2, vB, subst_reindex2]
 
 /-- `g(j, snd y) · v_j`, with `v_j = ∑_{i < fst y} w_i [σ(i) = j]`. -/
 def rB : PTm 2 :=
@@ -95,10 +84,7 @@ def rB : PTm 2 :=
 
 theorem inst2_rB (j y : PTm n) :
     inst2 (rB w σ g) j y = inst2 g j (sndT y) * ap2 (sumF (vB w σ)) (fstT y) (pairT j (sndT y)) := by
-  simp only [inst2, rB, PTm.subst_mul, subst_ap2, subst_pairT, subst_fstT, subst_sndT, Syn.subst_subst,
-    Syn.subst_var]
-  congr 1
-  congr 1; funext k; fin_cases k <;> simp
+  simp [inst2, rB, subst_reindex2]
 
 end Bodies
 
@@ -133,15 +119,10 @@ theorem col_point (i j x : PTm n) :
   rw [inst2_colB, inst2_cmB, inst2_vB]
   refine (congrInst3 _ (.eqRefl _) (fst_pair _ _) (snd_pair _ _)).eqTrans ?_
   rw [inst3_aB]
-  have e : Γ ⊢[PRAAx] fstT (pairT (inst2 g j x) (pairT j x)) *
-      (inst2 w i (sndT (sndT (pairT (inst2 g j x) (pairT j x)))) *
-        eqb (inst2 σ i (sndT (sndT (pairT (inst2 g j x) (pairT j x))))) (fstT (sndT (pairT (inst2 g j x) (pairT j x))))) ≐
-      inst2 g j x * (inst2 w i x * eqb (inst2 σ i x) j) :=
-    congrMul (fst_pair _ _) (congrMul
-      (congrInst2 w (.eqRefl _) (snd_pair _ _).sndE)
-      (congrEqb (congrInst2 σ (.eqRefl _) (snd_pair _ _).sndE)
-        (snd_pair _ _).fstE))
-  refine .eqTrans ?_ e.eqSymm
+  refine .eqTrans ?_ (congrMul (fst_pair _ _) (congrMul
+    (congrInst2 w (.eqRefl _) (snd_pair _ _).sndE)
+    (congrEqb (congrInst2 σ (.eqRefl _) (snd_pair _ _).sndE)
+      (snd_pair _ _).fstE))).eqSymm
   ipra_ring
 
 /-- The column sum: `∑_{i<M} a(i, j, x) = g(j) v_j`. -/
@@ -167,10 +148,10 @@ theorem lotus_bounded (w σ g : PTm 2) {N x M : PTm n}
     exact ((oB_at _ _ _ _).eqTrans (row_eval w σ g (Prf.impE hr.allOpen.wk Prf.hyp0))).eqSymm
   have e₂ : Γ ⊢[PRAAx] ap2 (sumF (pB (aB w σ g))) N (pairT M x) ≐ ap2 (sumF (rB w σ g)) N (pairT M x) := by
     refine sum_congr_bounded (pB (aB w σ g)) (rB w σ g) (pairT M x) (pairT M x) N (.allI (.impI ?_))
-    rw [inst2_pB, inst2_rB, shift_pairT]
-    exact (congrAp2 (sumF (colB (aB w σ g))) (fst_pair _ _) (congrPairT (.eqRefl _) (snd_pair _ _))).eqTrans
-      ((col_eval w σ g _ _ _).eqTrans (congrMul (congrInst2 g (.eqRefl _) (snd_pair _ _)).eqSymm
-        (congrAp2 (sumF (vB w σ)) (fst_pair _ _) (congrPairT (.eqRefl _) (snd_pair _ _))).eqSymm))
+    rw [inst2_rB, shift_pairT]
+    exact (pB_at _ _ _ _).eqTrans ((col_eval w σ g _ _ _).eqTrans
+      (congrMul (congrInst2 g (.eqRefl _) (snd_pair _ _))
+        (congrAp2 (sumF (vB w σ)) (fst_pair _ _) (congrPairT (.eqRefl _) (snd_pair _ _)))).eqSymm)
   exact e₁.eqTrans ((fubini (aB w σ g) M N x).eqTrans e₂)
 
 /-- `thm:finite-lotus`: `∑_{i<M} w_i g(σ(i)) = ∑_{j<N} g(j) v_j`, for `σ < N`. -/
@@ -188,21 +169,14 @@ theorem inst2_pvB (w σ : PTm 2) (j y : PTm n) :
 /-- `def:pushforward`: the pushforward weights have the same total, `∑_{j<N} v_j = ∑_{i<M} w_i`. -/
 theorem pushforward_total (w σ : PTm 2) {N x : PTm n} (hr : Γ ⊢[PRAAx] Permutation.rangeAll σ N x) (M : PTm n) :
     Γ ⊢[PRAAx] ap2 (sumF (pvB w σ)) N (pairT M x) ≐ ap2 (sumF w) M x := by
-  have l := lotus w σ (one : PTm 2) hr M
-  have e₁ : Γ ⊢[PRAAx] ap2 (sumF (w * gσ σ (one : PTm 2))) M x ≐ ap2 (sumF w) M x := by
-    refine sum_congr_bounded (w * gσ σ (one : PTm 2)) w x x M (.allI (.impI ?_))
-    rw [Expectation.inst2_mul', inst2_gσ]
-    have e : inst2 (one : PTm 2) (inst2 σ (var 0 : PTm (n + 1)) (Syn.shift x)) (Syn.shift x) = one := by
-      simp [inst2]
-    rw [e]
-    exact mul_one' _
-  have e₂ : Γ ⊢[PRAAx] ap2 (sumF (rB w σ (one : PTm 2))) N (pairT M x) ≐ ap2 (sumF (pvB w σ)) N (pairT M x) := by
-    refine sum_congr_bounded (rB w σ (one : PTm 2)) (pvB w σ) (pairT M x) (pairT M x) N (.allI (.impI ?_))
+  refine .eqTrans ?_ ((lotus w σ one hr M).eqSymm.eqTrans ?_)
+  · refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
     rw [inst2_rB, inst2_pvB]
-    have e : inst2 (one : PTm 2) (var 0 : PTm (n + 1)) (sndT (Syn.shift (pairT M x))) = one := by
-      simp [inst2]
-    rw [e]
-    exact one_mul _
-  exact e₂.eqSymm.eqTrans (l.eqSymm.eqTrans e₁)
+    simp [inst2, one]
+    exact (one_mul _).eqSymm
+  · refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
+    rw [Expectation.inst2_mul', inst2_gσ]
+    simp [inst2, one]
+    exact mul_one' _
 
 end LeanProofs.IPRA.Probability.Lotus

@@ -38,27 +38,27 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem inst2_fs (f : PTm 2) (j y : PTm n) :
     inst2 (Syn.subst ![fstT (var 1), sndT (var 1)] f) j y = inst2 f (fstT y) (sndT y) := by
-  simp only [inst2, Syn.subst_subst]; congr 1; funext k; fin_cases k <;> simp
+  ipra_eval
 
 theorem inst2_fs3 (M : PTm 3) (e : PTm 2) (j y : PTm n) :
     inst2 (Syn.subst ![e, fstT (var 1), sndT (var 1)] M) j y = inst3 M (inst2 e j y) (fstT y) (sndT y) := by
-  simp only [inst2, inst3, Syn.subst_subst]; congr 1; funext k; fin_cases k <;> simp
+  ipra_eval
 
 theorem inst2_s3 (M : PTm 3) (e : PTm 2) (t x : PTm n) :
     inst2 (Syn.subst ![e, var 0, var 1] M) t x = inst3 M (inst2 e t x) t x := by
-  simp only [inst2, inst3, Syn.subst_subst]; congr 1; funext k; fin_cases k <;> simp
+  ipra_eval
 
 /-- `f(i, snd y)`. -/
 def lw (f : PTm 2) : PTm 2 := Syn.subst ![var 0, sndT (var 1)] f
 
 theorem inst2_lw (f : PTm 2) (i y : PTm n) : inst2 (lw f) i y = inst2 f i (sndT y) := by
-  simp only [lw, inst2, Syn.subst_subst]; congr 1; funext k; fin_cases k <;> simp
+  ipra_eval [lw]
 
 /-- The three-variable body `f(j, ⟨t, x⟩)` at `(t, j, x)`. -/
 def lift (f : PTm 2) : PTm 3 := Syn.subst ![var 1, pairT (var 0) (var 2)] f
 
 theorem inst3_lift (f : PTm 2) (t j x : PTm n) : inst3 (lift f) t j x = inst2 f j (pairT t x) := by
-  simp only [inst3, inst2, lift, Syn.subst_subst]; congr 1; funext k; fin_cases k <;> simp
+  ipra_eval [lift]
 
 section Stopping
 
@@ -84,14 +84,12 @@ theorem ge_fs (j y : PTm n) :
 theorem aR_at (j t x : PTm n) :
     Γ ⊢[PRAAx] inst2 (aR w τ M) j (pairT t x) ≐ inst2 w t x * ge (succ j) (inst2 τ t x) * inst3 M (succ j) t x := by
   rw [aR, inst2_mul', inst2_mul', inst2_fs, ge_fs, inst2_fs3]
-  rw [show inst2 (succ (var 0) : PTm 2) j (pairT t x) = succ j by simp [inst2]]
-  ipra_congr! with [fst_pair t x, snd_pair t x]
+  ipra_pair_simp
 
 theorem bR_at (j t x : PTm n) :
     Γ ⊢[PRAAx] inst2 (bR w τ M) j (pairT t x) ≐ inst2 w t x * ge (succ j) (inst2 τ t x) * inst3 M j t x := by
   rw [bR, inst2_mul', inst2_mul', inst2_fs, ge_fs, inst2_fs3]
-  rw [show inst2 (var 0 : PTm 2) j (pairT t x) = j by simp [inst2]]
-  ipra_congr! with [fst_pair t x, snd_pair t x]
+  ipra_pair_simp
 
 /-! ## The finite table identity -/
 
@@ -102,7 +100,7 @@ private theorem mN_of_le {a b : PTm n} (h : Γ ⊢[PRAAx] le a b) : Γ ⊢[PRAAx
   (congrMonus (.eqRefl a) h).eqTrans (monus_zero a)
 
 private theorem mN_of_ge {a b : PTm n} (h : Γ ⊢[PRAAx] le b a) : Γ ⊢[PRAAx] mN a b ≐ b :=
-  (congrMonus (eq_add_of_le h) (.eqRefl _)).eqTrans (add_monus _ _)
+  Common.monus_monus_of_le h
 
 /-- The telescoping invariant at one outcome `t`. -/
 abbrev SInv (t N x : PTm n) : Fm PTm n :=
@@ -156,7 +154,7 @@ theorem row_eq (f : PTm 2) (t N x : PTm n) :
 
 theorem col_eq (f : PTm 2) (j T x : PTm n) :
     Γ ⊢[PRAAx] inst2 (pB (lift f)) j (pairT T x) ≐ ap2 (sumF (colB (lift f))) T (pairT j x) := by
-  rw [inst2_pB]; ipra_pair_simp
+  exact pB_at _ _ _ _
 
 /-- The summand of the martingale hypothesis: `colB (lift aR)` at `(t, ⟨j, x⟩)` is `w_t [τ_t > j] M_{j+1}(t)`. -/
 theorem colA_at (t j x : PTm n) :
