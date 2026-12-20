@@ -21,8 +21,8 @@ open RationalBlockTriangular (matMul_vcat_left matEq_vcatMat)
 open RationalDeterminantPrimeFloor (integral_nonnegative)
 open RationalIndependentColumns (right_of_equal_width)
 open RationalIntegralBlocks (integerRect integral_of_integer integer_of_rectTests rectTests)
-open RationalLocalClearing (clearCost colClearMat colClearMat_integral colClearMat_clears
-  colClearMat_det_val colClearMat_optimal)
+open RationalLocalClearing
+  (clearCost colClearMat_integral colClearMat_clears colClearMat_det_val colClearMat_optimal)
 open RationalLocalJacobi (det_val_split_mul)
 open RationalMatrixAlgebra
 open RationalPrimeValuation (value)
@@ -58,16 +58,14 @@ theorem integral_factor (hℓ : Γ ⊢[PRAAx] prime ℓ)
   let U := S B q p
   have stack := matEq_trans (matMul_vcat_left (identityMat p) B U p q p p)
     (matEq_vcatMat (matMul_id_left U p p) eq)
-  have left := matEq_trans (matMul_assoc R F U p (p+q) p p)
-    (matEq_trans (matMul_congr_right R p (p+q) p stack) inv)
+  have left := matEq_trans (matMul_replace_right R p stack) inv
   have right := right_of_equal_width (.eqRefl _) left
   have image := matEq_trans (matMul_vcat_left (Γ := Γ) (identityMat p) B T p q p k)
     (matEq_vcatMat (matMul_id_left T p k) (matEq_refl _ q k))
-  have read := matEq_trans (matMul_assoc R F T p (p+q) p k)
-    (matMul_congr_right R p (p+q) k image)
+  have read := matMul_replace_right R p image
   exact matEq_trans (matEq_symm (matMul_id_left T p k))
     (matEq_trans (matMul_congr_left T p p k (matEq_symm right))
-      (matEq_trans (matMul_assoc U _ T p p p k) (matMul_congr_right U p p k read)))
+      (matMul_replace_right U p read))
 
 theorem index (B q p : PTm n) (hℓ : Γ ⊢[PRAAx] prime ℓ) :
     Γ ⊢[PRAAx] ZT.eq (value ℓ (determinant (S B q p) p)) (ZT.ofNat (clearCost ℓ B q p)) := by

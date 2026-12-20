@@ -22,8 +22,7 @@ ipra_subst formScalar [RationalPositiveDefiniteInverse.subst_ratInv,subst_matMul
 
 theorem form_factor (T : PTm n) (nz : Γ ⊢[PRAAx] nonzero (determinant R h)) :
     Γ ⊢[PRAAx] matEq T (matMul R (formScalar R T h) h h h) h h :=
-  matEq_symm (matEq_trans (matEq_symm (matMul_assoc R (ratInv R h) T h h h h))
-    (matEq_trans (matMul_congr_left T h h h (ratInv_mul_right R h nz)) (matMul_id_left T h h)))
+  matEq_symm (matMul_inverse_pair_left T h (ratInv_mul_right R h nz))
 
 theorem form_commute (nz : Γ ⊢[PRAAx] nonzero (determinant R h))
     (a : Γ ⊢[PRAAx] matEq (matMul R X h h h) (matMul Z R h h h) h h)
@@ -33,13 +32,12 @@ theorem form_commute (nz : Γ ⊢[PRAAx] nonzero (determinant R h))
   intro W
   let L := ratInv R h
   have split := form_factor T nz
-  have left := matEq_trans (matMul_assoc L T X h h h h) (matMul_congr_right L h h h b)
+  have left := matMul_replace_right L h b
   have move := matEq_trans (matMul_congr_right Z h h h split)
-    (matEq_trans (matEq_symm (matMul_assoc Z R W h h h h)) (matMul_congr_left W h h h (matEq_symm a)))
-  have read := matEq_trans (matEq_symm (matMul_assoc L R X h h h h))
-    (matEq_trans (matMul_congr_left X h h h (ratInv_mul_left R h nz)) (matMul_id_left X h h))
+    (matMul_replace_left W h (matEq_symm a))
+  have read := matMul_inverse_pair_left X h (ratInv_mul_left R h nz)
   exact matEq_trans left (matEq_trans (matMul_congr_right L h h h move)
-    (matEq_trans (matEq_symm (matMul_assoc L _ W h h h h)) (matMul_congr_left W h h h read)))
+    (matMul_replace_left W h read))
 
 #print axioms form_commute
 

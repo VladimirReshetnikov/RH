@@ -30,8 +30,7 @@ theorem restrict
   have left := matEq_trans (matEq_symm (transpose_matMul C J q m q))
     (matEq_trans (transpose_congr_matEq cj) (transpose_identityMat q))
   exact matEq_trans (matMul_congr_right _ q m q (matEq_symm cs))
-    (matEq_trans (matEq_symm (matMul_assoc _ _ S q m q q))
-      (matEq_trans (matMul_congr_left S q q q left) (matMul_id_left S q q)))
+    (matMul_inverse_pair_left S q left)
 
 theorem fixed
     (nz : Γ ⊢[PRAAx] nonzero (determinant S q))
@@ -41,11 +40,9 @@ theorem fixed
   let D := transpose R m q
   have adj := matEq_trans (matEq_symm (transpose_congr_matEq cs))
     (matEq_trans (transpose_matMul _ S m q q) (matMul_congr_right _ q q m (transpose_transpose C q m)))
-  have recover := matEq_trans (matEq_symm (matMul_assoc D H D q m q m))
-    (matEq_trans (matMul_congr_left D q q m rh) (matMul_id_left D q m))
+  have recover := matMul_inverse_pair_left D m rh
   refine cancel_left (nonzero_of_rationalEq nz (determinant_transpose S q)) ?_
-  exact matEq_trans (matEq_symm (matMul_assoc _ C _ q q m m))
-    (matEq_trans (matMul_congr_left _ q m m (matEq_symm adj)) (matEq_trans recover adj))
+  exact matEq_trans (matMul_replace_left _ m (matEq_symm adj)) (matEq_trans recover adj)
 
 theorem project
     (pc : Γ ⊢[PRAAx] matEq (matMul (matMul P J b m q) C b q m) P b m)
@@ -57,8 +54,7 @@ theorem project
   let L := matMul P J b m q
   refine matEq_trans (matMul_assoc P H D b m q m) ?_
   refine matEq_trans (matMul_congr_left _ b m m (matEq_symm pc)) ?_
-  exact matEq_trans (matMul_assoc L C _ b q m m)
-    (matEq_trans (matMul_congr_right L b q m (fixed nz cs rh)) pc)
+  exact matEq_trans (matMul_replace_right L b (fixed nz cs rh)) pc
 
 #print axioms restrict
 #print axioms project

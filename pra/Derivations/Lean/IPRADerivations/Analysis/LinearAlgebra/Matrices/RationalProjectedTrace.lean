@@ -35,8 +35,7 @@ theorem map_fixed (idem : Γ ⊢[PRAAx] idempotent M m) :
     Γ ⊢[PRAAx] matEq (matMul (map M m m) M (rank M m m) m m) (map M m m) (rank M m m) m := by
   have e := read (Γ := Γ) M m m
   refine matEq_trans (matMul_congr_left M _ m m (matEq_symm e)) ?_
-  exact matEq_trans (matMul_assoc _ _ _ _ _ _ _)
-    (matEq_trans (matMul_congr_right _ _ _ _ idem) e)
+  exact matEq_trans (matMul_replace_right _ _ idem) e
 
 theorem projected_trace_eq (idem : Γ ⊢[PRAAx] idempotent M m)
     (comm : Γ ⊢[PRAAx] matEq (matMul M Q m m m) (matMul Q M m m m) m m) :
@@ -47,15 +46,13 @@ theorem projected_trace_eq (idem : Γ ⊢[PRAAx] idempotent M m)
   intro r B H
   have proj := (selected (Γ := Γ) M m m).andE₂.andE₂.andE₂
   have fix := map_fixed idem
-  have action := matEq_trans (matMul_assoc B Q M r m m m)
-    (matEq_trans (matMul_congr_right B r m m (matEq_symm comm))
-      (matEq_trans (matEq_symm (matMul_assoc B M Q r m m m))
-        (matMul_congr_left Q r m m fix)))
+  have action := matEq_trans (matMul_replace_right B r (matEq_symm comm))
+    (matEq_trans (matEq_symm (matMul_assoc B M Q r m m m))
+        (matMul_congr_left Q r m m fix))
   have expand := matEq_trans (matMul_congr_left Q m m m (matEq_symm proj))
     (matMul_assoc (matMul M H m m r) B Q m r m m)
   refine (matTrace_congr_matEq expand).eqTrans ((matTrace_mul_cyclic _ _ _ _).eqTrans ?_)
-  exact matTrace_congr_matEq (matEq_trans (matEq_symm (matMul_assoc _ M H r m m r))
-    (matMul_congr_left H r m r action))
+  exact matTrace_congr_matEq (matMul_replace_left H r action)
 
 theorem projected_trace (idem : Γ ⊢[PRAAx] idempotent M m)
     (comm : Γ ⊢[PRAAx] matEq (matMul M Q m m m) (matMul Q M m m m) m m)

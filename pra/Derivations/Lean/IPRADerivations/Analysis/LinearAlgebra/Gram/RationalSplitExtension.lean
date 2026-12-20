@@ -14,7 +14,7 @@ namespace LeanProofs.IPRA.Analysis.RationalFrameIndex
 
 open_ipra
 open RationalBlockMatrices (hcatMat vcatMat)
-open RationalBlockTriangular (zeroMat matMul_zero_right)
+open RationalBlockTriangular (matMul_zero_pair_right zeroMat)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (matSub matMul_sub_left matMul_sub_right matSub_congr_matEq
   matSub_self matSub_zero_right)
@@ -34,8 +34,7 @@ theorem kill_remove (Z a : PTm n)
     (xy : Γ ⊢[PRAAx] matEq (matMul X Y l d l) (identityMat l) l l) :
     Γ ⊢[PRAAx] matEq (matMul X (removeColumns Z Y X d a l) l d a) (zeroMat l a) l a := by
   let T := matMul X Z l d a
-  have back := matEq_trans (matEq_symm (matMul_assoc X Y T l d l a))
-    (matEq_trans (matMul_congr_left T _ _ _ xy) (matMul_id_left T l a))
+  have back := matMul_inverse_pair_left T a xy
   exact matEq_trans (matMul_sub_right _ _ _ l d a)
     (matEq_trans (matSub_congr_matEq (matEq_refl T l a) back) (matSub_self T l a))
 
@@ -59,12 +58,10 @@ theorem join_reader
       (identityMat (l+a)) (l+a) (l+a) := by
   let T := matMul W Y a d l
   refine join_inverse xy xz ?_ ?_
-  · have back := matEq_trans (matMul_assoc T X Y a l d l)
-      (matEq_trans (matMul_congr_right T _ _ _ xy) (matMul_id_right T a l))
+  · have back := matMul_inverse_pair_right T a xy
     exact matEq_trans (matMul_sub_left _ _ _ a d l)
       (matEq_trans (matSub_congr_matEq (matEq_refl T a l) back) (matSub_self T a l))
-  have zero := matEq_trans (matMul_assoc T X Z a l d a)
-    (matEq_trans (matMul_congr_right T _ _ _ xz) (matMul_zero_right _ _ _ _))
+  have zero := matMul_zero_pair_right T a xz
   exact matEq_trans (matMul_sub_left _ _ _ a d a)
     (matEq_trans (matSub_congr_matEq wz zero) (matSub_zero_right _ _ _))
 

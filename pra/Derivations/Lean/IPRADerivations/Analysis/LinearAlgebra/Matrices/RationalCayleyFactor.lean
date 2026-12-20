@@ -14,8 +14,9 @@ namespace LeanProofs.IPRA.Analysis.RationalCayley
 
 open_ipra
 open GaussianRationalRowIndependence (transpose subst_transpose)
-open RationalBlockTriangular (zeroMat subst_zeroMat matMul_zero_left matMul_zero_right
-  matAdd matAdd_congr_matEq matAdd_zero_right)
+open RationalBlockTriangular
+  (matMul_zero_pair_left matMul_zero_pair_right zeroMat subst_zeroMat matMul_zero_left matAdd
+   matAdd_congr_matEq matAdd_zero_right)
 open RationalLocalOptimalCarry (transpose_congr_matEq transpose_matMul)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (metricGram)
@@ -32,14 +33,12 @@ ipra_subst perpendicular [subst_matEq, subst_matMul, subst_transpose, subst_zero
 
 theorem factor_kills (nil : Γ ⊢[PRAAx] matEq (matMul U A w m w) (zeroMat w w) w w) :
     Γ ⊢[PRAAx] matEq (matMul (matMul A U m w m) A m m w) (zeroMat m w) m w :=
-  matEq_trans (matMul_assoc _ _ _ _ _ _ _)
-    (matEq_trans (matMul_congr_right A m w w nil) (matMul_zero_right _ _ _ _))
+  matMul_zero_pair_right A m nil
 
 theorem factor_square_zero (nil : Γ ⊢[PRAAx] matEq (matMul U A w m w) (zeroMat w w) w w) :
     let M := matMul A U m w m
     Γ ⊢[PRAAx] matEq (matMul M M m m m) (zeroMat m m) m m :=
-  matEq_trans (matEq_symm (matMul_assoc _ _ _ _ _ _ _))
-    (matEq_trans (matMul_congr_left U m w m (factor_kills nil)) (matMul_zero_left _ _ _ _))
+  matMul_zero_pair_left U m (factor_kills nil)
 
 theorem factor_perp (fac : Γ ⊢[PRAAx] matEq M (matMul A U m w m) m m)
     (perp : Γ ⊢[PRAAx] perpendicular G A X m w k) :
@@ -49,8 +48,7 @@ theorem factor_perp (fac : Γ ⊢[PRAAx] matEq M (matMul A U m w m) m m)
   have step := matEq_trans (matMul_congr_left G m m m eq)
     (matMul_assoc T (transpose A m w) G m w m m)
   exact matEq_trans (matMul_congr_left X m m k step)
-    (matEq_trans (matMul_assoc T _ X m w m k)
-      (matEq_trans (matMul_congr_right T m w k perp) (matMul_zero_right _ _ _ _)))
+    (matMul_zero_pair_right T m perp)
 
 theorem factor_isotropic (U : PTm n)
     (iso : Γ ⊢[PRAAx] matEq (metricGram G A m w) (zeroMat w w) w w) :

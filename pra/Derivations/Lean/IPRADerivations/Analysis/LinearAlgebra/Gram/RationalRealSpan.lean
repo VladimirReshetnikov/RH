@@ -30,9 +30,9 @@ theorem real_conjugate
     Γ ⊢[PRAAx] matEq (matMul A (matMul (matAdd (identityMat h) C h h) A h h h) h h h)
       (matSub C (identityMat h) h h) h h := by
   let I := identityMat h
-  have neg := matEq_trans (matEq_symm (matMul_assoc A A C h h h h))
-    (matEq_trans (matMul_congr_left C h h h sq) (matEq_trans (matMul_neg_left I C h h h)
-      (matNeg_congr_matEq (matMul_id_left C h h))))
+  have neg := matEq_trans (matMul_replace_left C h sq)
+    (matEq_trans (matMul_neg_left I C h h h)
+      (matNeg_congr_matEq (matMul_id_left C h h)))
   have aca := matEq_trans (matMul_congr_right A h h h swap)
     (matEq_trans (matMul_neg_right _ _ h h h) (matEq_trans (matNeg_congr_matEq neg)
       (matEq_symm (matEq_eq_matNeg_of_matAdd_zero (matAdd_neg_cancel C h h)))))
@@ -48,9 +48,8 @@ theorem real_span
     Γ ⊢[PRAAx] matEq (matMul (hcatMat J (matMul A J h h f) h f f)
       (vcatMat R (matNeg (matMul R A f h h) f h) f f h) h (f+f) h) (border two h) h h := by
   let I := identityMat h
-  have mid := matEq_trans (matEq_symm (matMul_assoc J R A h f h h)) (matMul_congr_left A h h h span)
-  have corr := matEq_trans (matMul_assoc A J _ h h f h)
-    (matEq_trans (matMul_congr_right A h h h mid) (real_conjugate sq swap))
+  have mid := matMul_replace_left A h span
+  have corr := matEq_trans (matMul_replace_right A h mid) (real_conjugate sq swap)
   refine matEq_trans (matMul_hcat_vcat _ _ _ _ h f f h) ?_
   refine matEq_trans (matAdd_congr_matEq span (matMul_neg_right _ _ h f h)) ?_
   refine matEq_trans (matSub_congr_matEq (matAdd_comm I C h h) corr) ?_

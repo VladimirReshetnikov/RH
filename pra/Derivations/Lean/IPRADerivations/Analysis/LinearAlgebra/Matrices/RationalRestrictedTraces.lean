@@ -48,21 +48,18 @@ theorem power_intertwine (j : PTm n)
   · ipra_step [ih] with [h] using [subst_matEq,subst_matMul,subst_power]
     ipra_scope i sh Δ
     ipra_rw [power_succ (sh U) (sh b) i,power_succ (sh T) (sh k) i] using [subst_matEq,subst_matMul]
-    exact matEq_trans (matMul_assoc _ _ _ _ _ _ _)
-      (matEq_trans (matMul_congr_right _ _ _ _ ih)
-        (matEq_trans (matEq_symm (matMul_assoc _ _ _ _ _ _ _))
-          (matEq_trans (matMul_congr_left _ _ _ _ h) (matMul_assoc _ _ _ _ _ _ _))))
+    exact matEq_trans (matMul_replace_right _ _ ih)
+      (matEq_trans (matEq_symm (matMul_assoc _ _ _ _ _ _ _))
+          (matEq_trans (matMul_congr_left _ _ _ _ h) (matMul_assoc _ _ _ _ _ _ _)))
 
 theorem restricted_trace (j : PTm n) (h : Γ ⊢[PRAAx] restricted U P V L T b k) :
     Γ ⊢[PRAAx] projectedTrace U P b j ≐ matTrace (power T k j) k := by
   let X := power U b j
   let Y := power T k j
   have e := matEq_trans (matMul_congr_right X b b b (matEq_symm h.andE₂.andE₂))
-    (matEq_trans (matEq_symm (matMul_assoc X V L b b k b))
-      (matMul_congr_left L b k b (power_intertwine j h.andE₁)))
+    (matMul_replace_left L b (power_intertwine j h.andE₁))
   refine (matTrace_congr_matEq e).eqTrans ((matTrace_mul_cyclic _ _ _ _).eqTrans ?_)
-  exact matTrace_congr_matEq (matEq_trans (matEq_symm (matMul_assoc L V Y k b k k))
-    (matEq_trans (matMul_congr_left Y k k k h.andE₂.andE₁) (matMul_id_left Y k k)))
+  exact matTrace_congr_matEq (matMul_inverse_pair_left Y k h.andE₂.andE₁)
 
 theorem restricted_dimension (h : Γ ⊢[PRAAx] restricted U P V L T b k) :
     Γ ⊢[PRAAx] matTrace P b ≐ natCode k :=

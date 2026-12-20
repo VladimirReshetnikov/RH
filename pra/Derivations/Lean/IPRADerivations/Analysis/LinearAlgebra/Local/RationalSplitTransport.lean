@@ -30,22 +30,18 @@ theorem adapted (h : Γ ⊢[PRAAx] splitting P K H A B D b m p q)
   let U := vcatMat A B p q m
   have cols := matEq_symm (matMul_hcat_right (Γ := Γ) W K H a m p q)
   have lx := matEq_trans (matMul_congr_right L m a (p+q) cols)
-    (matEq_trans (matEq_symm (matMul_assoc L W X m a m (p+q)))
-      (matEq_trans (matMul_congr_left X m m (p+q) inv) (matMul_id_left X m (p+q))))
+    (matMul_inverse_pair_left X (p+q) inv)
   refine .andI ?_ (.andI ?_ (integer_vcat ia ib))
-  · exact matEq_trans (matMul_assoc U L _ (p+q) m a (p+q))
-      (matEq_trans (matMul_congr_right U (p+q) m (p+q) lx) xy)
+  · exact matEq_trans (matMul_replace_right U (p+q) lx) xy
   exact matEq_trans (matMul_congr_left U a (p+q) m cols)
-    (matEq_trans (matMul_assoc W X U a m (p+q) m)
-      (matEq_trans (matMul_congr_right W a m m yx) (matMul_id_right W a m)))
+    (matMul_inverse_pair_right W a yx)
 
 theorem adapted_kernel (h : Γ ⊢[PRAAx] splitting P K H A B D b m p q)
     (fac : Γ ⊢[PRAAx] matEq (matMul F W b a m) P b m) :
     Γ ⊢[PRAAx] matEq (matMul F (matMul W K a m p) b a p) (zeroMat b p) b p := by
   unfold splitting at h
   ipra_rcases h as ⟨_,_,_,_,_,pk,_⟩
-  exact matEq_trans (matEq_symm (matMul_assoc F W K b a m p))
-    (matEq_trans (matMul_congr_left K b m p fac) pk)
+  exact matEq_trans (matMul_replace_left K p fac) pk
 
 #print axioms adapted
 #print axioms adapted_kernel

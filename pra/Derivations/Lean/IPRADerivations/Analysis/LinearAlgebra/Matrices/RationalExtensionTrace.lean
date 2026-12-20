@@ -28,8 +28,7 @@ theorem trace_extension (T : PTm n)
     (ret : Γ ⊢[PRAAx] matEq (matMul L B r m r) (identityMat r) r r) :
     Γ ⊢[PRAAx] matTrace (extension B L T m r) m ≐ matTrace T r :=
   (matTrace_mul_cyclic _ _ _ _).eqTrans (matTrace_congr_matEq
-    (matEq_trans (matEq_symm (matMul_assoc L B T r m r r))
-      (matEq_trans (matMul_congr_left T r r r ret) (matMul_id_left T r r))))
+    (matMul_inverse_pair_left T r ret))
 
 theorem reader_intertwines
     (split : Γ ⊢[PRAAx] matEq (matMul B L m r m) E m m)
@@ -37,13 +36,12 @@ theorem reader_intertwines
     (comm : Γ ⊢[PRAAx] commutes E W m) :
     Γ ⊢[PRAAx] matEq (matMul L W r m m) (matMul (restrict B L W m r) L r r m) r m := by
   have back := matEq_trans (matMul_congr_right L r m m (matEq_symm split))
-    (matEq_trans (matEq_symm (matMul_assoc L B L r m r m))
-      (matEq_trans (matMul_congr_left L r r m ret) (matMul_id_left L r m)))
+    (matMul_inverse_pair_left L m ret)
   apply matEq_symm
   refine matEq_trans (matMul_assoc L _ L r m r m) ?_
-  refine matEq_trans (matMul_congr_right L r m m (matEq_trans (matMul_assoc W B L m m r m)
-    (matEq_trans (matMul_congr_right W m m m split) (matEq_symm comm)))) ?_
-  exact matEq_trans (matEq_symm (matMul_assoc L E W r m m m)) (matMul_congr_left W r m m back)
+  refine matEq_trans (matMul_congr_right L r m m (matEq_trans (matMul_replace_right W m split)
+    (matEq_symm comm))) ?_
+  exact matMul_replace_left W m back
 
 theorem compose_intertwiners {U V C k : PTm n}
     (left : Γ ⊢[PRAAx] matEq (matMul B V m r r) (matMul U B m m r) m r)

@@ -47,9 +47,9 @@ theorem energy_image (U : PTm n) (h : Γ ⊢[PRAAx] orthProjector (identityMat m
   intro Y
   have adj := matEq_trans (adjoint_id_metric Y m m) (transpose_matMul U P m m m) (Γ := Γ)
   have left := matEq_trans (matMul_congr_right Y _ _ _ (transpose_projector h))
-    (matEq_trans (matMul_assoc U P P m m m m) (matMul_congr_right U _ _ _ h.andE₁))
+    (matMul_replace_right U m h.andE₁)
   refine matEq_trans (matMul_congr_right Y _ _ _ adj) ?_
-  exact matEq_trans (matEq_symm (matMul_assoc _ _ _ _ _ _ _)) (matMul_congr_left _ _ _ _ left)
+  exact matMul_replace_left _ _ left
 
 theorem overlap_projector (U : PTm n) (h : Γ ⊢[PRAAx] orthProjector (identityMat m) P m) :
     Γ ⊢[PRAAx] overlap (identityMat m) (identityMat m) P (matMul U P m m m) m m ≐
@@ -64,7 +64,7 @@ theorem traceOverlap_le (U : PTm n)
     (sub : Γ ⊢[PRAAx] matEq (matMul K P m m m) P m m) :
     Γ ⊢[PRAAx] rationalLE (traceOverlap P U m) (traceOverlap K U m) := by
   let Y := matMul U K m m m
-  have right := matEq_trans (matMul_assoc U K P m m m m) (matMul_congr_right U _ _ _ sub)
+  have right := matMul_replace_right U m sub
   have e := overlap_compression K Y (sym m) (pivots m) (sym m) (pivots m) hp
   refine rationalLE_congr (Prf.eqTrans ?_ (overlap_projector U hp)) (overlap_projector U hk) e
   refine (overlap_eq _ _ (sym m) (pivots m) (sym m) (pivots m)).eqTrans ?_

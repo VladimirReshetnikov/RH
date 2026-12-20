@@ -18,10 +18,9 @@ open RationalIndependentColumns (metricLeft metric_right)
 open RationalLocalOptimalCarry (transpose_congr_matEq transpose_matMul)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (metricProjector metricGram metricProjector_mul_V)
-open RationalPositiveDefiniteInverse (ratInv ratInv_mul_right)
+open RationalPositiveDefiniteInverse (ratInv_mul_right)
 open RationalPrimeValuation (nonzero)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
-open RationalSplitColumn (dual)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {H V W X Y m k d : PTm n}
 
@@ -38,8 +37,7 @@ theorem absorb_target
       (matEq_trans (matMul_congr_left X m k d (metricProjector_mul_V _ _ _ _ nz)) inc))
   have e := metric_right (Γ := Γ) H W m d
   exact matEq_trans (matMul_congr_right P m m m (matEq_symm e))
-    (matEq_trans (matEq_symm (matMul_assoc P W L m m d m))
-      (matEq_trans (matMul_congr_left L m d m fixed) e))
+    (matEq_trans (matMul_replace_left L m fixed) e)
 
 theorem absorb_source
     (nz : Γ ⊢[PRAAx] nonzero (determinant (metricGram H V m k) k))
@@ -52,12 +50,10 @@ theorem absorb_source
   have tr := matEq_trans (transpose_congr_matEq (matEq_symm inc)) (transpose_matMul V X m k d)
   have rows := matEq_trans (matMul_congr_left H d m m tr) (matMul_assoc _ _ _ _ _ _ _)
   have e := matEq_trans (matMul_congr_left P d m m rows)
-    (matEq_trans (matMul_assoc T (dual H V m k) P d k m m)
-      (matEq_trans (matMul_congr_right T d k m (dual_fixed nz)) (matEq_symm rows)))
+    (matEq_trans (matMul_replace_right T d (dual_fixed nz)) (matEq_symm rows))
   have fac := projection_factors (Γ := Γ) H W m d
   exact matEq_trans (matMul_congr_left P m m m fac)
-    (matEq_trans (matMul_assoc _ _ _ _ _ _ _)
-      (matEq_trans (matMul_congr_right _ m d m e) (matEq_symm fac)))
+    (matEq_trans (matMul_replace_right _ m e) (matEq_symm fac))
 
 theorem same_projection
     (nv : Γ ⊢[PRAAx] nonzero (determinant (metricGram H V m k) k))
@@ -73,8 +69,7 @@ theorem change_generators
     (nx : Γ ⊢[PRAAx] nonzero (determinant X k)) :
     Γ ⊢[PRAAx] matEq (metricProjector H V m k)
       (metricProjector H (matMul V X m k k) m k) m m :=
-  same_projection nv nw (matEq_refl _ _ _) (matEq_trans (matMul_assoc V X (ratInv X k) m k k k)
-    (matEq_trans (matMul_congr_right V m k k (ratInv_mul_right X k nx)) (matMul_id_right V m k)))
+  same_projection nv nw (matEq_refl _ _ _) (matMul_inverse_pair_right V m (ratInv_mul_right X k nx))
 
 #print axioms same_projection
 #print axioms change_generators

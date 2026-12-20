@@ -11,8 +11,8 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.RationalBlockRank
 
 open_ipra
-open RationalBlockTriangular (matAdd subst_matAdd matAdd_assoc matAdd_congr_matEq
-  matAdd_zero_right matMul_zero_right zeroMat)
+open RationalBlockTriangular
+  (matMul_zero_pair_right matAdd subst_matAdd matAdd_assoc matAdd_congr_matEq matAdd_zero_right zeroMat)
 open RationalLocalExceptional (matMul_add_left matMul_add_right)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (matSub subst_matSub matMul_sub_left matMul_sub_right
@@ -30,8 +30,7 @@ theorem onImage_kernel (T : PTm n)
     (ker : Γ ⊢[PRAAx] matEq (matMul P Z m m h) (zeroMat m h) m h) :
     Γ ⊢[PRAAx] matEq (matMul (onImage T P m) Z m m h) Z m h := by
   let D := matSub T (identityMat m) m m
-  have vanish := matEq_trans (matMul_assoc D P Z m m m h)
-    (matEq_trans (matMul_congr_right D m m h ker) (matMul_zero_right m m h D))
+  have vanish := matMul_zero_pair_right D m ker
   exact matEq_trans (matMul_add_left _ _ Z m m h)
     (matEq_trans (matAdd_congr_matEq (matMul_id_left Z m h) vanish) (matAdd_zero_right Z m h))
 
@@ -49,11 +48,9 @@ theorem onImage_step
     matEq_trans (matMul_sub_left _ _ Z m m h)
       (matEq_trans (matSub_congr_matEq act (matEq_trans (matMul_id_left Z m h)
         (matEq_symm (matMul_id_right Z m h)))) (matEq_symm (matMul_sub_right Z W _ m h h)))
-  have fixed := matEq_trans (matEq_symm (matMul_assoc F Z E m m h h))
-    (matMul_congr_left E m h h (onImage_kernel T ker))
-  have extra := matEq_trans (matEq_symm (matMul_assoc F _ L m m h m))
-    (matEq_trans (matMul_congr_left L m h m (matEq_trans fixed (matEq_symm shift)))
-      (matMul_assoc D Z L m m h m))
+  have fixed := matMul_replace_left E h (onImage_kernel T ker)
+  have extra := matEq_trans (matMul_replace_left L m (matEq_trans fixed (matEq_symm shift)))
+    (matMul_assoc D Z L m m h m)
   have split := matEq_trans (matMul_congr_right D m m m upd) (matMul_add_right D P _ m m m)
   refine matEq_trans (matAdd_congr_matEq (matEq_refl _ m m) split)
     (matEq_trans (matEq_symm (matAdd_assoc _ _ _ m m)) (matEq_symm ?_))

@@ -15,8 +15,9 @@ open_ipra
 open GaussianRationalSyntheticBounds (natCode)
 open RationalAlgebra (add_congr)
 open RationalArithmetic (add)
-open RationalBlockTriangular (matAdd subst_matAdd matAdd_comm matAdd_congr_matEq
-  matMul_zero_left matAdd_zero_left matAdd_zero_right matMul_zero_right zeroMat)
+open RationalBlockTriangular
+  (matMul_zero_pair_left matMul_zero_pair_right matAdd subst_matAdd matAdd_comm matAdd_congr_matEq
+   matAdd_zero_left matAdd_zero_right zeroMat)
 open RationalLocalExceptional (matMul_add_left matMul_add_right)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (matSub subst_matSub matMul_sub_left matMul_sub_right matSub_congr_matEq
@@ -63,17 +64,15 @@ theorem extend_eq (A C J W m k h : PTm n) :
     (matSub_congr_matEq (matEq_symm (matMul_id_left X m h)) (matEq_symm (matMul_assoc A C X m k m h)))
   have diff := matEq_trans sub (matEq_symm (matMul_sub_left (identityMat m) P X m m h))
   refine matEq_trans (matMul_add_right A C _ m k m) (matAdd_congr_matEq (matEq_refl _ m m) ?_)
-  exact matEq_trans (matEq_symm (matMul_assoc A _ _ m k h m)) (matMul_congr_left _ m h m diff)
+  exact matMul_replace_left _ m diff
 
 theorem extend_fixed (J W h : PTm n)
     (old : Γ ⊢[PRAAx] matEq (matMul (matMul A C m k m) Y m m l) Y m l) :
     Γ ⊢[PRAAx] matEq (matMul (matMul A (extend A C J W m k h) m k m) Y m m l) Y m l := by
   let D := matSub (identityMat m) (matMul A C m k m) m m
   let Z := matMul D (matMul A J m k h) m m h
-  have vanish := matEq_trans (matMul_assoc W _ Y h m m l)
-    (matEq_trans (matMul_congr_right W h m l (zero_of_fixed old)) (matMul_zero_right h m l W))
-  have drop := matEq_trans (matMul_assoc Z _ Y m h m l)
-    (matEq_trans (matMul_congr_right Z m h l vanish) (matMul_zero_right m h l Z))
+  have vanish := matMul_zero_pair_right W h (zero_of_fixed old)
+  have drop := matMul_zero_pair_right Z m vanish
   refine matEq_trans (matMul_congr_left Y m m l (extend_eq A C J W m k h))
     (matEq_trans (matMul_add_left _ _ Y m m l) ?_)
   exact matEq_trans (matAdd_congr_matEq old drop) (matAdd_zero_right Y m l)
@@ -87,8 +86,7 @@ theorem residual_fixed (X h : PTm n)
   intro D Z
   have pd := matEq_trans (matMul_sub_right P (identityMat m) P m m m)
     (matEq_trans (matSub_congr_matEq (matMul_id_right P m m) idem) (matSub_self P m m))
-  have pz := matEq_trans (matEq_symm (matMul_assoc P D X m m m h))
-    (matEq_trans (matMul_congr_left X m m h pd) (matMul_zero_left m m h X))
+  have pz := matMul_zero_pair_left X h pd
   exact .andI pz (matEq_trans (matMul_sub_left (identityMat m) P Z m m h)
     (matEq_trans (matSub_congr_matEq (matMul_id_left Z m h) pz) (matSub_zero_right Z m h)))
 
@@ -96,8 +94,7 @@ private theorem update_fixed {Z L P' : PTm n}
     (upd : Γ ⊢[PRAAx] matEq P' (matAdd P (matMul Z L m h m) m m) m m)
     (inv : Γ ⊢[PRAAx] matEq (matMul L X h m h) (identityMat h) h h) :
     Γ ⊢[PRAAx] matEq (matMul P' X m m h) (matAdd (matMul P X m m h) Z m h) m h := by
-  have fix := matEq_trans (matMul_assoc Z L X m h m h)
-    (matEq_trans (matMul_congr_right Z m h h inv) (matMul_id_right Z m h))
+  have fix := matMul_inverse_pair_right Z m inv
   exact matEq_trans (matMul_congr_left X m m h upd)
     (matEq_trans (matMul_add_left _ _ X m m h) (matAdd_congr_matEq (matEq_refl _ m h) fix))
 
@@ -118,13 +115,11 @@ theorem extend_step
   have upd := extend_eq (Γ := Γ) A C J W m k h
   have lx := matEq_trans (matMul_assoc W D X h m m h) inv
   have res := residual_fixed X h idem
-  have lz := matEq_trans (matMul_assoc W D Z h m m h)
-    (matEq_trans (matMul_congr_right W h m h res.andE₂) inv)
+  have lz := matEq_trans (matMul_replace_right W h res.andE₂) inv
   refine .andI (matEq_trans (update_fixed upd lx) (split P X m h)) (.andI ?_ ?_)
   · have z := matEq_trans (update_fixed upd lz)
       (matEq_trans (matAdd_congr_matEq res.andE₁ (matEq_refl Z m h)) (matAdd_zero_left Z m h))
-    have keep := matEq_trans (matEq_symm (matMul_assoc P' Z L m m h m))
-      (matMul_congr_left L m h m z)
+    have keep := matMul_replace_left L m z
     exact matEq_trans (matMul_congr_right P' m m m upd)
       (matEq_trans (matMul_add_right P' P _ m m m)
         (matEq_trans (matAdd_congr_matEq (extend_fixed J W h idem) keep) (matEq_symm upd)))

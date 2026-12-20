@@ -42,8 +42,7 @@ theorem fixed_combination (Z p : PTm n)
   have proj := matEq_trans (matMul_assoc K D B d r d u) fixed
   refine matEq_trans (matEq_symm (matMul_assoc K D W d r d p)) ?_
   refine matEq_trans (matMul_congr_right _ d d p image) ?_
-  exact matEq_trans (matEq_symm (matMul_assoc _ B T d d u p))
-    (matEq_trans (matMul_congr_left T d u p proj) (matEq_symm image))
+  exact matEq_trans (matMul_replace_left T p proj) (matEq_symm image)
 
 theorem witnesses
     (id : Γ ⊢[PRAAx] integerRect D r d) (ij : Γ ⊢[PRAAx] integerRect J u r)
@@ -66,13 +65,11 @@ theorem witnesses
   intro T S G
   have iw := integer_add (integer_mul iu iz) (integer_mul ir iy)
   refine .andI (integer_mul id iw) (.andI (integer_mul ic ij) (.andI ?_ ?_))
-  · have back := matEq_trans (matMul_assoc F' K T c d r p)
-      (matMul_congr_right F' c d p (fixed_combination Z p fixed ul ry))
+  · have back := matMul_replace_right F' c (fixed_combination Z p fixed ul ry)
     exact matEq_trans hx (scaleMat_congr_matEq (rationalEq_refl _) (matEq_symm back))
   refine matEq_trans (matMul_assoc F' K A c d r r) ?_
   refine matEq_trans (matMul_congr_right F' c d r ka) ?_
-  exact matEq_trans (matEq_symm (matMul_assoc F' B J c d u r))
-    (matEq_trans (matMul_congr_left J c u r fb) (matMul_assoc Q C J c k u r))
+  exact matEq_trans (matMul_replace_left J r fb) (matMul_assoc Q C J c k u r)
 
 #print axioms fixed_combination
 #print axioms witnesses

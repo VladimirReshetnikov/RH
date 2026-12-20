@@ -29,12 +29,10 @@ theorem intersection
   let B := matMul P H b m r
   have recover := matEq_trans (matMul_congr_right B b r p (matMul_assoc D G K r b a p))
     (matEq_trans (matEq_symm (matMul_assoc B D _ b r b p)) fixed)
-  refine matEq_trans (matEq_symm (matMul_assoc G K S b a p p))
-    (matEq_trans (matMul_congr_left S b p p (matEq_symm recover)) ?_)
-  exact matEq_trans (matMul_assoc B _ S b r p p)
-    (matEq_trans (matMul_congr_right B b r p eq)
-      (matEq_trans (scaleMat_mul_left _ B R b r p)
-        (scaleMat_congr_matEq (rationalEq_refl _) (matMul_assoc P H R b m r p))))
+  refine matEq_trans (matMul_replace_left S p (matEq_symm recover)) ?_
+  exact matEq_trans (matMul_replace_right B b eq)
+    (matEq_trans (scaleMat_mul_left _ B R b r p)
+        (scaleMat_congr_matEq (rationalEq_refl _) (matMul_assoc P H R b m r p)))
 
 theorem fixed_of_scaled_image
     (eq : Γ ⊢[PRAAx] matEq K (scaleMat (natCode M) (matMul P Y b m p) b p) b p) :
@@ -48,8 +46,7 @@ theorem fixed_of_scaled_image
   have proj := matEq_trans (matMul_assoc B D P b r b m)
     (matEq_trans (matMul_congr_right B b r m (read (Γ := Γ) P b m))
       (selected P b m).andE₂.andE₂.andE₂)
-  have back := matEq_trans (matEq_symm (matMul_assoc L P Y b b m p))
-    (matMul_congr_left Y b m p proj)
+  have back := matMul_replace_left Y p proj
   exact matEq_trans (matMul_congr_right L b b p eq)
     (matEq_trans (scaleMat_mul_left _ L _ b b p)
       (matEq_trans (scaleMat_congr_matEq (rationalEq_refl _) back) (matEq_symm eq)))

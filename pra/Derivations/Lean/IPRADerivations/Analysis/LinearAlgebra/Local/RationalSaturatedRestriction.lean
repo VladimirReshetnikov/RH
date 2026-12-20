@@ -39,11 +39,9 @@ theorem recover
     (eq : Γ ⊢[PRAAx] matEq (matMul F X q a k) (scaleMat (natCode M) Y q k) q k) :
     let B := express F K D X Y q a p k M
     Γ ⊢[PRAAx] integerRect B p k ⋏ matEq (matMul (restricted F K q a p M) B a p k) X a k := by
-  have vals := matEq_trans (matMul_assoc F K _ q a p k)
-    (matEq_trans (matMul_congr_right _ q a k span) eq)
+  have vals := matEq_trans (matMul_replace_right F q span) eq
   have h := RationalScaledKernel.recover hm (integer_mul id ix) iy vals
-  exact .andI h.andE₁ (matEq_trans (matMul_assoc _ _ _ _ _ _ _)
-    (matEq_trans (matMul_congr_right K a p k h.andE₂) span))
+  exact .andI h.andE₁ (matEq_trans (matMul_replace_right K a h.andE₂) span)
 
 theorem span_coordinates {V L : PTm n}
     (left : Γ ⊢[PRAAx] matEq (matMul L V p a p) (identityMat p) p p)
@@ -55,8 +53,7 @@ theorem span_coordinates {V L : PTm n}
   have dx := matEq_trans (matMul_congr_right D p a k (matEq_symm eq))
     (matEq_symm (matMul_assoc D V C p a p k))
   exact matEq_trans (matMul_congr_right K a p k dx)
-    (matEq_trans (matEq_symm (matMul_assoc K _ C a p p k))
-      (matEq_trans (matMul_congr_left _ a p k proj) eq))
+    (matEq_trans (matMul_replace_left C k proj) eq)
 
 #print axioms recover
 #print axioms span_coordinates

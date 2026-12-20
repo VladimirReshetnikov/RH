@@ -15,8 +15,9 @@ open_ipra
 open RationalBlockAlgebraDeterminant (isRatField isBlockAlgMat isBlockAlgMat_sub)
 open RationalBlockMatrices (subMat vcatMat)
 open RationalBlockRank (kernel_field projection projection_fixed)
-open RationalBlockTriangular (zeroMat matMul_hcat_vcat matMul_zero_left matMul_zero_right
-  matAdd_congr_matEq matAdd_zero_left matAdd_comm)
+open RationalBlockTriangular
+  (matMul_zero_pair_left zeroMat matMul_hcat_vcat matMul_zero_right matAdd_congr_matEq matAdd_zero_left
+   matAdd_comm)
 open RationalIndependentColumns (kernel_head right_of_equal_width independent_of_image tail_span)
 open RationalJacobiProduct (project)
 open RationalLocalDefect (matEq_vcat_subMat)
@@ -43,8 +44,7 @@ theorem head_span (x : Cut n)
   have right := right_of_equal_width size inv
   have image := tail_span U V (x.head b) x.last x.inverse b b x.width m agree right
   have inj := independent_of_image P _ x.last _ b b m sp pp rank image
-  have src := matEq_trans (matEq_symm (matMul_assoc (x.basis b m) x.inverse X b (x.width+m) b r))
-    (matEq_trans (matMul_congr_left X b b r right) (matMul_id_left X b r))
+  have src := matMul_inverse_pair_left X r right
   exact kernel_head (W := x.head b) (X := x.last) (p := x.width) (q := m)
     src (x.head_zero agree) kill inj
 
@@ -56,8 +56,7 @@ theorem extra_zero (x : Cut n) (agree : Γ ⊢[PRAAx] x.agrees U V b) :
       (matEq_trans (matAdd_congr_matEq (matMul_zero_right b x.p x.q x.common)
         (matMul_id_right x.extra b x.q)) (matAdd_zero_left x.extra b x.q))
   exact matEq_trans (matMul_congr_right _ b b x.q (matEq_symm pick))
-    (matEq_trans (matEq_symm (matMul_assoc (matSub U V b b) (x.head b) S b b x.width x.q))
-      (matEq_trans (matMul_congr_left S b x.width x.q (x.head_zero agree)) (matMul_zero_left _ _ _ _)))
+    (matMul_zero_pair_left S x.q (x.head_zero agree))
 
 theorem extra_span (x : Cut n)
     (head : Γ ⊢[PRAAx] matEq (matMul (x.head b) (x.headCoords X b m r) b x.width r) X b r)
@@ -87,8 +86,7 @@ theorem projected_values (x : Cut n)
   have agree := data.andE₂.andE₂.andE₂.andE₁
   have kill := data.andE₂.andE₂.andE₂.andE₂.andE₁
   have fix := projection_fixed (x.extra_zero agree)
-  exact .andI (x.extra_span head kill) (matEq_trans (matMul_assoc G Z x.extra e b b x.q)
-    (matMul_congr_right G e b x.q fix))
+  exact .andI (x.extra_span head kill) (matMul_replace_right G e fix)
 
 #print axioms projected_values
 

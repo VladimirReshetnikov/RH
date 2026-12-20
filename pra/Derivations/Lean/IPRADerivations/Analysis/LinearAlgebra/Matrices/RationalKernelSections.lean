@@ -18,7 +18,7 @@ open_ipra
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open RationalBlockMatrices (vcatMat subst_vcatMat)
 open RationalBlockRank (selector stack_zero unstack_zero killsEach horizontal_zero zero_at_block)
-open RationalBlockTriangular (zeroMat matMul_zero_left subst_zeroMat)
+open RationalBlockTriangular (matMul_zero_pair_left zeroMat subst_zeroMat)
 open RationalInnerInverse (inverse kernel subst_kernel kernel_zero)
 open RationalKernelComplement (fixes_kernel)
 open RationalMatrixAlgebra
@@ -49,12 +49,10 @@ theorem generates (img : Γ ⊢[PRAAx] matEq (matMul E X m d t) Y m t)
     (b : Γ ⊢[PRAAx] matEq (matMul B Y k m t) (zeroMat k t) k t)
     (a : Γ ⊢[PRAAx] matEq (matMul T Y h m t) (zeroMat h t) h t) :
     Γ ⊢[PRAAx] matEq (matMul (block E B T m d k h) X m d t) Y m t := by
-  have z := stack_zero (matEq_trans (matMul_assoc B E X k m d t)
-      (matEq_trans (matMul_congr_right B k m t img) b))
-    (matEq_trans (matMul_assoc T E X h m d t)
-      (matEq_trans (matMul_congr_right T h m t img) a))
+  have z := stack_zero (matEq_trans (matMul_replace_right B k img) b)
+    (matEq_trans (matMul_replace_right T h img) a)
   have fix := fixes_kernel (inverse (system E B T m d k h) (k+h) d) z
-  exact matEq_trans (matMul_assoc _ _ _ _ _ _ _) (matEq_trans (matMul_congr_right E m d t fix) img)
+  exact matEq_trans (matMul_replace_right E m fix) img
 
 private def data (E B T m d k h : PTm n) :=
   pairT (pairT E B) (pairT T (pairT (pairT m d) (pairT k h)))
@@ -122,8 +120,7 @@ theorem on_section
       (.eqRefl _) (.eqRefl _) (.eqRefl _)) (.eqRefl _) (.eqRefl _) (.eqRefl _)
       (zero_at_block ok hi)
   exact matEq_trans (matMul_congr_right L r m t (matEq_symm (generates img b a)))
-    (matEq_trans (matEq_symm (matMul_assoc L U X r m d t))
-      (matEq_trans (matMul_congr_left X r d t z) (matMul_zero_left _ _ _ _)))
+    (matMul_zero_pair_left X t z)
 
 #print axioms generates
 #print axioms common

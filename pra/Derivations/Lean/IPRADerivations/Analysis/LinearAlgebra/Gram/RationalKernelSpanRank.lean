@@ -39,20 +39,16 @@ theorem kernel_span_rank
   let L := lower j k
   let V := matMul L Z k r (k+m)
   have ker := matEq_trans (matMul_congr_left Z _ _ _ (matEq_symm test))
-    (matEq_trans (matMul_assoc D X Z b d r (k+m))
-      (matEq_trans (matMul_congr_right _ _ _ _ span) kill))
+    (matEq_trans (matMul_replace_right D b span) kill)
   have tail := (hcat_vanish (matEq_trans
     (matEq_symm (matMul_hcat_right P (tailBlock U j k) C b r k m)) ker)).andE₁
-  have factor := matEq_trans (matMul_assoc X (tailBlock U j k) V d r k (k+m))
-    (matEq_trans (matMul_congr_right X _ _ _ (kernel_tail left tail ker)) span)
+  have factor := matEq_trans (matMul_replace_right X d (kernel_tail left tail ker)) span
   have read := matEq_trans (matMul_congr_right G _ _ _ (matEq_symm span))
-    (matEq_trans (matEq_symm (matMul_assoc G X Z r d r (k+m)))
-      (matEq_trans (matMul_congr_left Z _ _ _ inv) (matMul_id_left Z r (k+m))))
+    (matMul_inverse_pair_left Z (k+m) inv)
   have section₀ := matEq_trans (first_columns (Γ := Γ) Z r k m) (matEq_subMat_hcat_left _ _ _ _ _)
   exact rank_of_reader (rank_le factor)
-    (matEq_trans (matMul_assoc L G T k r d (k+m)) (matMul_congr_right L _ _ _ read))
-    (matEq_trans (matMul_assoc L Z (initial k m) k r (k+m) k)
-      (matEq_trans (matMul_congr_right L _ _ _ section₀) (bot _ _ j k k)))
+    (matMul_replace_right L k read)
+    (matEq_trans (matMul_replace_right L k section₀) (bot _ _ j k k))
 
 #print axioms kernel_span_rank
 

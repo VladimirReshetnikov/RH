@@ -44,8 +44,7 @@ theorem factor_of_equal_grams
   let L := metricLeft (identityMat r) T r r
   have lt := metric_left _ _ _ _ (sym r) (positivePivots_congr_matEq e hp)
   have tl := right_of_equal_width (.eqRefl r) lt
-  refine .andI ?_ (matEq_trans (matMul_assoc A L T m r r r)
-    (matEq_trans (matMul_congr_right A m r r lt) (matMul_id_right A m r)))
+  refine .andI ?_ (matMul_inverse_pair_right A m lt)
   have gram := matEq_trans (metricGram_right_factor (identityMat m) A L m r r)
     (matEq_trans (metricGram_congr_matEq e (matEq_refl L r r))
       (matEq_symm (metricGram_right_factor (identityMat r) T L r r r)))
@@ -63,8 +62,7 @@ theorem range_of_factor (hs : Γ ⊢[PRAAx] symmetric K m)
     (matEq_trans (matEq_symm (transpose_matMul K V m m r)) (transpose_congr_matEq fix))
   have coords := matEq_trans (matEq_symm fixed)
     (matEq_trans (matMul_congr_right _ _ _ _ (matEq_symm fac))
-      (matEq_trans (matEq_symm (matMul_assoc _ _ _ _ _ _ _))
-        (matEq_trans (matMul_congr_left _ _ _ _ iso) (matMul_id_left _ _ _))))
+      (matMul_inverse_pair_left _ _ iso))
   exact matEq_trans (matMul_congr_right V m r m coords) fac
 
 theorem isometry_of_gram
@@ -77,8 +75,7 @@ theorem isometry_of_gram
     Γ ⊢[PRAAx] matEq (matMul (transpose V m r) V r m r) (identityMat r) r r ⋏
       matEq (matMul V (transpose V m r) m r m) K m m := by
   have h := factor_of_equal_grams hp e
-  have range := matEq_trans (matEq_symm (matMul_assoc (isometry A T m r) T C m r r m))
-    (matEq_trans (matMul_congr_left C m r m h.andE₂) fac)
+  have range := matEq_trans (matMul_replace_left C m h.andE₂) fac
   exact .andI h.andE₁ (range_of_factor hs (fixes_right_mul _ _ fix) range h.andE₁)
 
 #print axioms isometry_of_gram

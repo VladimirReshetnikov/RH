@@ -12,18 +12,20 @@ namespace LeanProofs.IPRA.Analysis.RationalMatrixValuation
 
 open_ipra
 
-open RationalBlockTriangular (zeroMat matMul_zero_left matMul_zero_right matAdd_assoc matAdd_comm matAdd_congr_matEq)
-open RationalCyclicAction (commutes commute_mul flip)
+open RationalBlockTriangular
+  (matMul_zero_pair_left matMul_zero_pair_right zeroMat matMul_zero_left matAdd_assoc matAdd_comm
+   matAdd_congr_matEq)
+open RationalCyclicAction (commutes commute_mul)
 open RationalIndependentColumns (idempotent complement complement_killed commute_complement)
 open RationalLocalTiltingDescent (matSub_common_right matSub_sub_cancel)
 open RationalMatrixTraceAndProjectors (matSub matSub_congr_matEq matMul_sub_left matMul_sub_right
   matSub_zero_right)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
+open GaussianPolynomialDeterminantTerms (subst_cell)
 open RationalDivision (rationalEq_of_eq)
 open RationalMatrixAlgebra
-open RationalPrimeSumFloor (atLeast subst_atLeast floor_of_equal)
+open RationalPrimeSumFloor (subst_atLeast floor_of_equal)
 open RationalPrimeValuationOrder
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {A B m k r i j p : PTm n} {s t : ZT n}
@@ -76,8 +78,7 @@ theorem upper_eq
   · exact RationalIndependentColumns.fixes_product _ (RationalIndependentColumns.fixes_product _ e)
   · have killed := matEq_trans (matEq_symm (commute_complement (matEq_refl (matMul P P m m m) m m)))
       (complement_killed e)
-    exact matEq_trans (matMul_assoc _ _ _ _ _ _ _)
-      (matEq_trans (matMul_congr_right _ _ _ _ killed) (matMul_zero_right _ _ _ _))
+    exact matMul_zero_pair_right _ _ killed
 
 theorem lower_eq
     (e : Γ ⊢[PRAAx] idempotent P m) (ap : Γ ⊢[PRAAx] commutes A P m)
@@ -88,12 +89,11 @@ theorem lower_eq
   intro D U
   have comm := commute_mul (commute_mul (commute_complement ap) am) ap
   have fix : Γ ⊢[PRAAx] matEq (matMul D P m m m) D m m :=
-    matEq_trans (matMul_assoc _ _ _ _ _ _ _) (matMul_congr_right _ _ _ _ e)
+    matMul_replace_right _ _ e
   have kill : Γ ⊢[PRAAx] matEq (matMul P D m m m) (zeroMat m m) m m := by
     refine matEq_trans (matEq_symm (matMul_assoc _ _ _ _ _ _ _))
       (matEq_trans (matMul_congr_left _ _ _ _ ?_) (matMul_zero_left _ _ _ _))
-    exact matEq_trans (matEq_symm (matMul_assoc _ _ _ _ _ _ _))
-      (matEq_trans (matMul_congr_left _ _ _ _ (complement_killed e)) (matMul_zero_left _ _ _ _))
+    exact matMul_zero_pair_left _ _ (complement_killed e)
   apply matEq_symm
   refine matEq_trans (matSub_congr_matEq (matMul_sub_right _ _ _ _ _ _)
     (matMul_sub_left _ _ _ _ _ _)) ?_

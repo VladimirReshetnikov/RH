@@ -28,13 +28,11 @@ theorem inverse_intertwine (ha : Γ ⊢[PRAAx] fullColumns A r r)
   let L := leftInverse A r r
   let K := leftInverse U b b
   have hk := right_of_equal_width (.eqRefl _) (left_inverse U b b hu)
-  have eq := matEq_trans (matEq_symm (matMul_assoc L A Q r r r b))
-    (matEq_trans (matMul_congr_left Q r r b (left_inverse A r r ha)) (matMul_id_left Q r b))
-  have swap := matEq_trans (matMul_assoc L Q U r r b b)
-    (matEq_trans (matMul_congr_right L r r b (matEq_symm h)) eq)
+  have eq := matMul_inverse_pair_left Q b (left_inverse A r r ha)
+  have swap := matEq_trans (matMul_replace_right L r (matEq_symm h)) eq
   exact matEq_trans (matEq_symm (matMul_id_right (matMul L Q r r b) r b))
     (matEq_trans (matMul_congr_right _ r b b (matEq_symm hk))
-      (matEq_trans (matEq_symm (matMul_assoc _ U K r b b b)) (matMul_congr_left K r b b swap)))
+      (matMul_replace_left K b swap))
 
 /-- The selected rows and columns may change when the two operators
 move through the selectors. -/

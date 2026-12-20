@@ -66,7 +66,8 @@ open RationalLocalInversion
     scaleMat_scaleMat)
 open RationalLocalOptimalCarry (transpose_congr_matEq)
 open RationalMatrixAlgebra
-  (identityMat matEq matEq_refl matEq_symm matEq_trans matMul subst_matMul matMul_congr_left
+  (matMul_inverse_pair_left matMul_replace_left matMul_replace_right
+   identityMat matEq matEq_refl matEq_symm matEq_trans matMul subst_matMul matMul_congr_left
     matMul_congr_right matMul_assoc matMul_id_left matMul_id_right integralRect integralRect_matMul
     integralRect_identityMat determinant_congr determinant_congr_matEq determinant_matMul
     determinant_identityMat)
@@ -262,8 +263,7 @@ theorem rectMetricAdjoint_traceForm_eq_blockHermAdjoint (T G₁ G₂ A v₁ v₂
   have p3 : Γ ⊢[PRAAx] matEq
       (matMul (matMul Tinv At M₂ M₂ M₁) (matMul T₁ G₁ M₁ M₁ M₁) M₂ M₁ M₁)
       (matMul (matMul Tinv (matMul At T₁ M₂ M₁ M₁) M₂ M₂ M₁) G₁ M₂ M₁ M₁) M₂ M₁ :=
-    matEq_trans (matEq_symm (matMul_assoc (matMul Tinv At M₂ M₂ M₁) T₁ G₁ M₂ M₁ M₁ M₁))
-      (matMul_congr_left G₁ M₂ M₁ M₁ (matMul_assoc Tinv At T₁ M₂ M₂ M₁ M₁))
+    matMul_replace_left G₁ M₁ (matMul_assoc Tinv At T₁ M₂ M₂ M₁ M₁)
   exact matEq_trans p1 (matEq_trans p2 (matMul_congr_right G₂inv M₂ M₂ M₁ p3))
 
 theorem isBlockAlgMat_blockHermAdjoint (E uAlg C G₁ G₂ A v₁ v₂ h : PTm n)
@@ -384,9 +384,7 @@ theorem selfAdjoint_traceForm_iff_blockHermAdjoint_self (T G A v h : PTm n)
         matMul_assoc H (matMul (ratInv H m) (transpose A m m) m m m) H m m m m
       have a2 : (matEq (blockHermAdjoint T G G A v v h) A m m :: Γ) ⊢[PRAAx] _ :=
         matMul_congr_left H m m m
-          (matEq_trans (matEq_symm (matMul_assoc H (ratInv H m) (transpose A m m) m m m m))
-            (matEq_trans (matMul_congr_left (transpose A m m) m m m (ratInv_mul_right H m hHnz.wk))
-              (matMul_id_left (transpose A m m) m m)))
+          (matMul_inverse_pair_left (transpose A m m) m (ratInv_mul_right H m hHnz.wk))
       exact matEq_trans (matEq_symm a1) a2
     exact matEq_trans (matEq_symm h1) h2
 
@@ -482,9 +480,7 @@ theorem metricProjector_mul_adjoint_right (G₁ G₂ A M N : PTm n)
     Γ ⊢[PRAAx] matEq
       (matMul (metricProjector G₁ A M N) (matMul A (rectMetricAdjoint G₁ G₂ A M N) M N M) M M M)
       (matMul A (rectMetricAdjoint G₁ G₂ A M N) M N M) M M :=
-  matEq_trans
-    (matEq_symm (matMul_assoc (metricProjector G₁ A M N) A (rectMetricAdjoint G₁ G₂ A M N) M M N M))
-    (matMul_congr_left (rectMetricAdjoint G₁ G₂ A M N) M N M (metricProjector_mul_V G₁ A M N hGramNZ))
+  matMul_replace_left (rectMetricAdjoint G₁ G₂ A M N) M (metricProjector_mul_V G₁ A M N hGramNZ)
 
 /-- Quadratic projector envelope `2 D - D²` (`rh_global.tex` lines 102–109). -/
 def quadEnvelope (D m : PTm n) : PTm n :=
@@ -563,8 +559,7 @@ theorem matTrace_scaleMat_mul_sq_cyclic (A B s M N : PTm n) :
         (scaleMat_scaleMat s s (matMul Y Y N N N) N N))
   let BAB := matMul Y B N N M
   have hX2 : Γ ⊢[PRAAx] matEq (matMul X X M M M) (matMul A BAB M N M) M M :=
-    matEq_trans (matMul_assoc A B X M N M M)
-      (matMul_congr_right A M N M (matEq_symm (matMul_assoc B A B N M N M)))
+    matMul_replace_right A M (matEq_symm (matMul_assoc B A B N M N M))
   have hY2 : Γ ⊢[PRAAx] matEq (matMul BAB A N M N) (matMul Y Y N N N) N N :=
     matMul_assoc Y B A N N M N
   have hCyc : Γ ⊢[PRAAx] matTrace (matMul X X M M M) M ≐ matTrace (matMul Y Y N N N) N :=

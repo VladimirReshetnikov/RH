@@ -17,7 +17,7 @@ namespace LeanProofs.IPRA.Analysis.RationalTailSystem
 open_ipra
 open RationalBlockMatrices (subMat subst_subMat)
 open RationalBlockPartitions (upper lower subst_lower split_rows)
-open RationalBlockTriangular (zeroMat subst_zeroMat matMul_zero_left matMul_zero_right)
+open RationalBlockTriangular (matMul_zero_pair_right zeroMat subst_zeroMat matMul_zero_left)
 open RationalInnerInverse (kernel kernel_zero)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (matTrace subst_matTrace matTrace_congr_matEq
@@ -55,12 +55,10 @@ theorem common_shear_of_projections {A B P L d w : PTm n} (W : PTm n)
     (matEq_trans (matMul_congr_left W d (w+w) d ker) (matMul_zero_left _ _ _ _))
   have same := matEq_of_matSub_zero (matEq_trans (matEq_symm (joint_product A B X Y d w d))
     (matEq_trans (matMul_congr_right K d (w+w) d (matEq_symm (split_rows Z w w d))) nil))
-  refine .andI (matEq_trans (matEq_symm (matMul_assoc A X L d w d d))
-    (matEq_trans (matMul_congr_left L d d d same) (matMul_assoc B Y L d w d d))) (.andI ?_ ?_)
-  · exact matEq_trans (matMul_assoc X L A w d d w)
-      (matEq_trans (matMul_congr_right X w d w kills.andE₁) (matMul_zero_right _ _ _ _))
-  exact matEq_trans (matMul_assoc Y L B w d d w)
-    (matEq_trans (matMul_congr_right Y w d w kills.andE₂) (matMul_zero_right _ _ _ _))
+  refine .andI (matEq_trans (matMul_replace_left L d same)
+    (matMul_assoc B Y L d w d d)) (.andI ?_ ?_)
+  · exact matMul_zero_pair_right X w kills.andE₁
+  exact matMul_zero_pair_right Y w kills.andE₂
 
 theorem common_shear (A B W d w : PTm n) :
     let P := kernel (system B A d w w) d (w+w)

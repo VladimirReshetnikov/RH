@@ -18,15 +18,16 @@ namespace LeanProofs.IPRA.Analysis.RationalIntegralProjection
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
-open LeanProofs.IPRA.Foundations.MasterCertificate (sequence subst_entry)
-open RationalBlockProjection (permute permute_integer)
+open LeanProofs.IPRA.Foundations.MasterCertificate (subst_entry)
+open RationalBlockProjection (permute_integer)
 open RationalIndependentColumns (idempotent subst_idempotent)
 open RationalIntegralBlocks (integerRect integer_mul integer_trace)
 open RationalLocalClearing (integralWeights)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (matTrace matTrace_congr_matEq matTrace_mul_cyclic)
-open RationalProjectedEnergy (horizontal horizontal_action horizontal_selector leftAction subst_leftAction
-  action_at preserves subst_preserves preserves_at)
+open RationalProjectedEnergy
+  (horizontal_action horizontal_selector leftAction subst_leftAction action_at preserves subst_preserves
+   preserves_at)
 open RationalSupMetric (denominatorOf)
 open private integral_of_den_one from
   IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalDeterminantPrimeIntegral
@@ -46,16 +47,13 @@ theorem image_trace_eq (factor : Γ ⊢[PRAAx] matEq (matMul A B m d m) X m m)
   have split := (selected (Γ := Γ) A m d).andE₂.andE₂.andE₂
   have coords := read (Γ := Γ) A m d
   have RX := matEq_trans (matMul_congr_right R r m m (matEq_symm factor))
-    (matEq_trans (matEq_symm (matMul_assoc R A B r m d m)) (matMul_congr_left B r d m coords))
+    (matMul_replace_left B m coords)
   have fixed := matEq_trans (matMul_congr_right (matMul A H m d r) m r m RX)
-    (matEq_trans (matEq_symm (matMul_assoc _ L B m r d m))
-      (matEq_trans (matMul_congr_left B m d m split) factor))
-  have move := matEq_trans (matMul_assoc R X A r m m d)
-    (matEq_trans (matMul_congr_right R r m d action)
-      (matEq_trans (matEq_symm (matMul_assoc R A Q r m d d)) (matMul_congr_left Q r d d coords)))
+    (matEq_trans (matMul_replace_left B m split) factor)
+  have move := matEq_trans (matMul_replace_right R r action)
+    (matEq_trans (matEq_symm (matMul_assoc R A Q r m d d)) (matMul_congr_left Q r d d coords))
   refine (matTrace_congr_matEq fixed).eqSymm.eqTrans ((matTrace_mul_cyclic _ _ _ _).eqTrans ?_)
-  exact matTrace_congr_matEq (matEq_trans (matEq_symm (matMul_assoc _ A H r m d r))
-    (matMul_congr_left H r d r move))
+  exact matTrace_congr_matEq (matMul_replace_left H r move)
 
 theorem image_trace (factor : Γ ⊢[PRAAx] matEq (matMul A B m d m) X m m)
     (action : Γ ⊢[PRAAx] matEq (matMul X A m m d) (matMul A Q m d d) m d)
@@ -73,21 +71,18 @@ private theorem projected_action {Y : PTm n}
     (action : Γ ⊢[PRAAx] matEq (matMul Y A m m d) (matMul A Q m d d) m d) :
     Γ ⊢[PRAAx] matEq (matMul (matMul M Y m m m) (matMul M A m m d) m m d)
       (matMul (matMul M A m m d) Q m d d) m d := by
-  have fixed := matEq_trans (matMul_assoc M Y M m m m m)
-    (matEq_trans (matMul_congr_right M m m m (matEq_symm comm))
-      (matEq_trans (matEq_symm (matMul_assoc M M Y m m m m)) (matMul_congr_left Y m m m idem)))
+  have fixed := matEq_trans (matMul_replace_right M m (matEq_symm comm))
+    (matEq_trans (matEq_symm (matMul_assoc M M Y m m m m)) (matMul_congr_left Y m m m idem))
   refine matEq_trans (matEq_symm (matMul_assoc _ M A m m m d)) ?_
   refine matEq_trans (matMul_congr_left _ _ _ _ fixed) ?_
-  exact matEq_trans (matMul_assoc _ _ _ _ _ _ _)
-    (matEq_trans (matMul_congr_right _ _ _ _ action) (matEq_symm (matMul_assoc _ _ _ _ _ _ _)))
+  exact matEq_trans (matMul_replace_right _ _ action) (matEq_symm (matMul_assoc _ _ _ _ _ _ _))
 
 theorem action_trace (idem : Γ ⊢[PRAAx] idempotent M m)
     (comm : Γ ⊢[PRAAx] preserves U M N m x)
     (action : Γ ⊢[PRAAx] leftAction U p q N m x w) (hi : Γ ⊢[PRAAx] lt i N) :
     Γ ⊢[PRAAx] denominatorOf (matTrace (matMul M (inst2 U i x) m m m) m) ≐ one := by
   have h := projected_action idem (preserves_at comm hi) (horizontal_action (action_at action hi))
-  have factor := matEq_trans (matMul_assoc M (horizontal U m m N x) _ m m (N*m) m)
-    (matMul_congr_right M m m m (horizontal_selector U m m x hi))
+  have factor := matMul_replace_right M m (horizontal_selector U m m x hi)
   exact image_trace factor h (permute_integer _ _ _)
 
 theorem traceWeights_action (hp : Γ ⊢[PRAAx] prime ℓ) (idem : Γ ⊢[PRAAx] idempotent M m)

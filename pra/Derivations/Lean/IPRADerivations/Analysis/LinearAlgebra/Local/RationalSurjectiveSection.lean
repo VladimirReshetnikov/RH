@@ -23,8 +23,7 @@ variable {P X D B H b m q : PTm n}
 theorem reader_left (proj : Γ ⊢[PRAAx] projection P B H b m q)
     (eq : Γ ⊢[PRAAx] matEq (matMul D P q b m) B q m) :
     Γ ⊢[PRAAx] matEq (matMul D (matMul P H b m q) q b q) (identityMat q) q q :=
-  matEq_trans (matEq_symm (matMul_assoc D P H q b m q))
-    (matEq_trans (matMul_congr_left H q m q eq) proj.andE₂.andE₂.andE₁)
+  matEq_trans (matMul_replace_left H q eq) proj.andE₂.andE₂.andE₁
 
 theorem reader_inverse (right : Γ ⊢[PRAAx] matEq (matMul P X b m b) (identityMat b) b b)
     (proj : Γ ⊢[PRAAx] projection P B H b m q)
@@ -34,13 +33,11 @@ theorem reader_inverse (right : Γ ⊢[PRAAx] matEq (matMul P X b m b) (identity
       matEq (matMul T D b q b) (identityMat b) b b := by
   let T := matMul P H b m q
   have left := reader_left proj eq
-  have fix := matEq_trans (matMul_assoc T D P b q b m)
-    (matEq_trans (matMul_congr_right T b q m eq) proj.andE₂.andE₂.andE₂)
+  have fix := matEq_trans (matMul_replace_right T b eq) proj.andE₂.andE₂.andE₂
   let V := matMul T D b q b
   refine .andI left (matEq_trans (matEq_symm (matMul_id_right V b b)) ?_)
   exact matEq_trans (matMul_congr_right V b b b (matEq_symm right))
-    (matEq_trans (matEq_symm (matMul_assoc V P X b b m b))
-      (matEq_trans (matMul_congr_left X b m b fix) right))
+    (matEq_trans (matMul_replace_left X b fix) right)
 
 theorem surjective (right : Γ ⊢[PRAAx] matEq (matMul P X b m b) (identityMat b) b b) :
     Γ ⊢[PRAAx] rank P b m ≐ b ⋏ nonzero (determinant (matMul P (sectionOf P b m) b m b) b) := by

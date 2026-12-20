@@ -24,15 +24,13 @@ theorem projector_factors
     Γ ⊢[PRAAx] matEq (matMul Y R m q m) P m m ⋏
       matEq (matMul R Y q m q) (identityMat q) q q := by
   intro P R
-  have yr := matEq_trans (matEq_symm (matMul_assoc Y L C m q k m)) (matMul_congr_left C m k m ya)
+  have yr := matMul_replace_left C m ya
   have py := matEq_trans (matMul_congr_right P m m q (matEq_symm ay))
-    (matEq_trans (matEq_symm (matMul_assoc P A B m m k q))
-      (matEq_trans (matMul_congr_left B m k q fix) ay))
-  have dr := matEq_trans (matEq_symm (matMul_assoc D Y R q m q m))
-    (matEq_trans (matMul_congr_left R q q m inv) (matMul_id_left R q m))
+    (matEq_trans (matMul_replace_left B q fix) ay)
+  have dr := matMul_inverse_pair_left R m inv
   refine .andI yr (matEq_trans (matMul_congr_left Y q m q (matEq_symm dr)) ?_)
   exact matEq_trans (matMul_congr_left Y q m q (matMul_congr_right D q m m yr))
-    (matEq_trans (matMul_assoc D P Y q m m q) (matEq_trans (matMul_congr_right D q m q py) inv))
+    (matEq_trans (matMul_replace_right D q py) inv)
 
 theorem image_action
     (ay : Γ ⊢[PRAAx] matEq (matMul A B m k q) Y m q)

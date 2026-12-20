@@ -35,8 +35,7 @@ theorem remove_transport
       (matAdd (matMul S L d r w) (matMul (matMul T X d d d) W d d w) d w) d w) :
     Γ ⊢[PRAAx] matEq (matMul Y B d d w)
       (matAdd (matMul S L d r w) (matMul X W d d w) d w) d w := by
-  have std := matEq_trans (matEq_symm (matMul_assoc T S L d d r w))
-    (matMul_congr_left L d r w fixed)
+  have std := matMul_replace_left L w fixed
   refine cancel_left nz (matEq_trans (matEq_symm (matMul_assoc T Y B d d d w)) ?_)
   refine matEq_trans moved (matEq_symm (matEq_trans (matMul_add_right T _ _ d d w) ?_))
   exact matAdd_congr_matEq std (matEq_symm (matMul_assoc T X W d d d w))
@@ -46,9 +45,8 @@ theorem transported_kernel {F m : PTm n}
     (ker : Γ ⊢[PRAAx] matEq (matMul (matMul F X m d d) W m d w) (zeroMat m w) m w) :
     Γ ⊢[PRAAx] matEq (matMul F (matMul (matMul T X d d d) W d d w) m d w)
       (zeroMat m w) m w := by
-  have eq := matEq_trans (matEq_symm (matMul_assoc F T X m d d d)) (matMul_congr_left X m d d fixed)
-  exact matEq_trans (matEq_symm (matMul_assoc F _ W m d d w))
-    (matEq_trans (matMul_congr_left W m d w eq) ker)
+  have eq := matMul_replace_left X d fixed
+  exact matEq_trans (matMul_replace_left W w eq) ker
 
 #print axioms extension_standard
 #print axioms remove_transport

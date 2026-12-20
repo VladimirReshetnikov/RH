@@ -31,16 +31,12 @@ theorem full_image
     Γ ⊢[PRAAx] matEq (matMul (matMul W X a b r) (recover C X b r) a r b) W a b := by
   let T := matMul C X r b r
   let R := ratInv T r
-  have image := matEq_trans (matEq_symm (matMul_assoc B C X a r b r))
-    (matMul_congr_left X a b r fac)
-  have left := matEq_trans (matMul_assoc L B T r a r r)
-    (matEq_trans (matMul_congr_right L r a r image) ind)
+  have image := matMul_replace_left X r fac
+  have left := matEq_trans (matMul_replace_right L r image) ind
   have inv := ratInv_mul_right T r (nonzero_det_of_left_inverse _ _ _ left)
-  have read := matEq_trans (matEq_symm (matMul_assoc T R C r r r b))
-    (matEq_trans (matMul_congr_left C r r b inv) (matMul_id_left C r b))
+  have read := matMul_inverse_pair_left C b inv
   exact matEq_trans (matMul_congr_left _ a r b (matEq_symm image))
-    (matEq_trans (matMul_assoc B T _ a r r b)
-      (matEq_trans (matMul_congr_right B a r b read) fac))
+    (matEq_trans (matMul_replace_right B a read) fac)
 
 #print axioms full_image
 

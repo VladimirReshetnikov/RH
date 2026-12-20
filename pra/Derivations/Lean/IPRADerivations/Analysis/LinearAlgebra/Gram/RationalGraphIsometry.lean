@@ -12,7 +12,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.RationalMetricGraph
 
 open_ipra
-open RationalBlockTriangular (zeroMat matAdd matAdd_zero_right matAdd_congr_matEq matMul_zero_right)
+open RationalBlockTriangular (matMul_zero_pair_right zeroMat matAdd matAdd_zero_right matAdd_congr_matEq)
 open RationalDivision (rationalEq_symm rationalEq_trans)
 open RationalKernelProduct (cancel_left)
 open RationalLocalExceptional (matMul_add_left matMul_add_right)
@@ -35,10 +35,8 @@ theorem isometry
     (ker : Γ ⊢[PRAAx] matEq (matMul R X r d b) (zeroMat r b) r b) :
     Γ ⊢[PRAAx] matEq (metricGram G (matMul B X b d b) b b) H b b := by
   let P := forms G (matMul B X b d b) b b
-  have left := matEq_trans (matMul_assoc H A X b b d b)
-    (matEq_trans (matMul_congr_right H b b b sec) (matMul_id_right H b b))
-  have vanish := matEq_trans (matMul_assoc K R X b r d b)
-    (matEq_trans (matMul_congr_right K b r b ker) (matMul_zero_right b r b K))
+  have left := matMul_inverse_pair_right H b sec
+  have vanish := matMul_zero_pair_right K b ker
   have right := matEq_trans (matMul_congr_left X b d b row)
     (matEq_trans (matMul_add_left _ _ X b d b)
       (matEq_trans (matAdd_congr_matEq (matMul_assoc P B X b b d b) vanish) (matAdd_zero_right _ b b)))
@@ -59,9 +57,8 @@ theorem correction
   have prod := rationalEq_trans (rationalEq_symm (determinant_matMul P F b))
     (determinant_congr_matEq _ _ b iso)
   have np := ((nonzero_multiply_iff _ _).iffMp (nonzero_of_rationalEq nz prod)).andE₁
-  have solve := matEq_trans (matEq_symm (matMul_assoc P (ratInv P b) K b b b r))
-    (matEq_trans (matMul_congr_left K b b r (ratInv_mul_right P b np)) (matMul_id_left K b r))
-  have extra := matEq_trans (matEq_symm (matMul_assoc P D R b b r d)) (matMul_congr_left R b r d solve)
+  have solve := matMul_inverse_pair_left K r (ratInv_mul_right P b np)
+  have extra := matMul_replace_left R d solve
   refine cancel_left np (matEq_trans (matEq_symm (matMul_assoc P F A b b b d)) ?_)
   exact matEq_trans (matMul_congr_left A b b d iso) (matEq_trans row
     (matEq_symm (matEq_trans (matMul_add_right P B _ b b d) (matAdd_congr_matEq (matEq_refl _ b d) extra))))

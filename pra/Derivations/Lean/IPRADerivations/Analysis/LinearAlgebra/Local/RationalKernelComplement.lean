@@ -11,7 +11,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.RationalKernelComplement
 
 open_ipra
-open RationalBlockTriangular (matAdd zeroMat matMul_zero_right)
+open RationalBlockTriangular (matMul_zero_pair_right matAdd zeroMat)
 open RationalIntegralBlocks (integerRect integer_identity integer_mul integer_add integer_neg)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (matSub subst_matSub matMul_sub_left matMul_sub_right
@@ -36,23 +36,20 @@ theorem kill_left (bh : Γ ⊢[PRAAx] matEq (matMul B H q m q) (identityMat q) q
     Γ ⊢[PRAAx] matEq (matMul B (complement H B m q) q m m) (zeroMat q m) q m := by
   refine matEq_trans (matMul_sub_right B _ _ q m m) ?_
   refine matEq_trans (matSub_congr_matEq (matMul_id_right B q m) ?_) (matSub_self B q m)
-  exact matEq_trans (matEq_symm (matMul_assoc B H B q m q m))
-    (matEq_trans (matMul_congr_left B q q m bh) (matMul_id_left B q m))
+  exact matMul_inverse_pair_left B m bh
 
 theorem kill_right (bh : Γ ⊢[PRAAx] matEq (matMul B H q m q) (identityMat q) q q) :
     Γ ⊢[PRAAx] matEq (matMul (complement H B m q) H m m q) (zeroMat m q) m q := by
   refine matEq_trans (matMul_sub_left _ _ H m m q) ?_
   refine matEq_trans (matSub_congr_matEq (matMul_id_left H m q) ?_) (matSub_self H m q)
-  exact matEq_trans (matMul_assoc H B H m q m q)
-    (matEq_trans (matMul_congr_right H m q q bh) (matMul_id_right H m q))
+  exact matMul_inverse_pair_right H m bh
 
 theorem fixes_kernel (H : PTm n) {X k : PTm n}
     (bx : Γ ⊢[PRAAx] matEq (matMul B X q m k) (zeroMat q k) q k) :
     Γ ⊢[PRAAx] matEq (matMul (complement H B m q) X m m k) X m k := by
   refine matEq_trans (matMul_sub_left _ _ X m m k) ?_
   refine matEq_trans (matSub_congr_matEq (matMul_id_left X m k) ?_) (matSub_zero_right X m k)
-  exact matEq_trans (matMul_assoc H B X m q m k)
-    (matEq_trans (matMul_congr_right H m q k bx) (matMul_zero_right m q k H))
+  exact matMul_zero_pair_right H m bx
 
 theorem idem (bh : Γ ⊢[PRAAx] matEq (matMul B H q m q) (identityMat q) q q) :
     Γ ⊢[PRAAx] matEq (matMul (complement H B m q) (complement H B m q) m m m)

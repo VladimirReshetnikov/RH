@@ -26,9 +26,9 @@ theorem mixed_products {X Y L D q s : PTm n}
   have row := matEq_trans (transpose_congr_matEq (matEq_symm left)) (transpose_matMul U L q q s)
   have pair := matEq_trans (matMul_congr_left G s q q row) (matMul_assoc T _ G s q q q)
   have pull := matEq_trans (matMul_congr_left U s q q pair)
-    (matEq_trans (matMul_assoc T _ U s q q q) (matMul_congr_right T s q q iso))
+    (matMul_replace_right T s iso)
   exact matEq_trans (matMul_congr_right _ s q t (matEq_symm right))
-    (matEq_trans (matEq_symm (matMul_assoc _ U X s q q t)) (matMul_congr_left X s q t pull))
+    (matMul_replace_left X t pull)
 
 theorem head_pair (G R A J p b t : PTm n) :
     let q := p+(b+p)
@@ -38,8 +38,7 @@ theorem head_pair (G R A J p b t : PTm n) :
   have empty (d Y : PTm n) : Γ ⊢[PRAAx] matEq (matMul (transpose (zeroMat d p) d p) Y p d t)
       (zeroMat p t) p t :=
     matEq_trans (matMul_congr_left Y p d t (transpose_zeroMat d p)) (matMul_zero_left p d t Y)
-  refine matEq_trans (matMul_assoc _ _ _ p q q t)
-    (matEq_trans (matMul_congr_right _ p q t (metric_mul G R A J p b t)) ?_)
+  refine matEq_trans (matMul_replace_right _ p (metric_mul G R A J p b t)) ?_
   refine matEq_trans (transpose_product _ _ _ _ p (b+p) p t)
     (matEq_trans (matAdd_congr_matEq ?_ ?_) (matAdd_zero_right J p t))
   · exact matEq_trans (matMul_congr_left J p p t (transpose_identityMat p)) (matMul_id_left J p t)

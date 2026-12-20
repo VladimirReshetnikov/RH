@@ -31,13 +31,10 @@ theorem read_presentation
     (eq : Γ ⊢[PRAAx] matEq (matMul (matMul K A d a a) J d a m) L d m) :
     Γ ⊢[PRAAx] matEq (matMul (matMul (ratInv A a) D a a d) L a d m) J a m := by
   let R := matMul (ratInv A a) D a a d
-  have back := matEq_trans (matEq_symm (matMul_assoc D K A a d a a))
-    (matEq_trans (matMul_congr_left A _ _ _ left) (matMul_id_left A a a))
-  have inv := matEq_trans (matMul_assoc (ratInv A a) D (matMul K A d a a) a a d a)
-    (matEq_trans (matMul_congr_right _ _ _ _ back) (ratInv_mul_left _ _ nz))
+  have back := matMul_inverse_pair_left A a left
+  have inv := matEq_trans (matMul_replace_right (ratInv A a) a back) (ratInv_mul_left _ _ nz)
   exact matEq_trans (matMul_congr_right R _ _ _ (matEq_symm eq))
-    (matEq_trans (matEq_symm (matMul_assoc R _ J a d a m))
-      (matEq_trans (matMul_congr_left J _ _ _ inv) (matMul_id_left J a m)))
+    (matMul_inverse_pair_left J m inv)
 
 theorem presentation_index (il : Γ ⊢[PRAAx] integerRect L d m)
     (ik : Γ ⊢[PRAAx] integerRect K d a) (id' : Γ ⊢[PRAAx] integerRect D a d)
@@ -59,8 +56,7 @@ theorem presentation_index (il : Γ ⊢[PRAAx] integerRect L d m)
   have drop := (congrMul (.eqRefl (frameIndex L d m)) idx).eqTrans (Common.mul_one_right _)
   let H := matMul K A d a a
   have back := matEq_trans (matMul_congr_left V _ _ _ (matEq_symm eq))
-    (matEq_trans (matMul_assoc H J V d a m a)
-      (matEq_trans (matMul_congr_right H _ _ _ split) (matMul_id_right H d a)))
+    (matMul_inverse_pair_right H d split)
   have same := coordinate_magnitude ik id' ibasis ir left inv ia ib nz
     (matEq_trans (matEq_symm back) coords)
   exact .andI size (drop.eqSymm.eqTrans (prod.eqTrans same.eqSymm))

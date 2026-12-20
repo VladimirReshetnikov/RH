@@ -25,14 +25,14 @@ theorem graph_commute
     (cb : Γ ⊢[PRAAx] matEq (matMul B D b d d) (matMul C B b b d) b d)
     (cr : Γ ⊢[PRAAx] matEq (matMul R D r d d) (matMul T R r r d) r d) :
     Γ ⊢[PRAAx] matEq (matMul U C b b b) (matMul C U b b b) b b := by
-  have left := matEq_trans (matMul_assoc U C A b b b d)
-    (matEq_trans (matMul_congr_right U b b d (matEq_symm ca)) (matEq_symm (matMul_assoc U A D b b d d)))
-  have correction := matEq_trans (matMul_assoc K R D b r d d)
-    (matEq_trans (matMul_congr_right K b r d cr) (matEq_symm (matMul_assoc K T R b r r d)))
+  have left := matEq_trans (matMul_replace_right U b (matEq_symm ca))
+    (matEq_symm (matMul_assoc U A D b b d d))
+  have correction := matEq_trans (matMul_replace_right K b cr)
+    (matEq_symm (matMul_assoc K T R b r r d))
   have action := matEq_trans left (matEq_trans (matMul_congr_left D b d d graph)
     (matEq_trans (matMul_add_left _ _ D b d d) (matAdd_congr_matEq cb correction)))
-  exact matEq_trans (read_graph action sec ker) (matEq_trans (matMul_assoc C B Y b b d b)
-    (matMul_congr_right C b b b (matEq_symm (read_graph graph sec ker))))
+  exact matEq_trans (read_graph action sec ker) (matMul_replace_right C b
+    (matEq_symm (read_graph graph sec ker)))
 
 #print axioms graph_commute
 

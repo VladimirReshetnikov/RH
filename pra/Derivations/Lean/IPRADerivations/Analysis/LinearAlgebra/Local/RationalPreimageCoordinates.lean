@@ -48,8 +48,7 @@ theorem graph_coordinates {B : PTm n}
   refine matEq_trans (matMul_congr_right K (p+q) p k
     (matMul_congr_right R p (p+q) k (matEq_symm image))) ?_
   refine matEq_trans (matMul_congr_right K (p+q) p k (matEq_symm (matMul_assoc R F T p (p+q) p k))) ?_
-  exact matEq_trans (matEq_symm (matMul_assoc K _ T (p+q) p p k))
-    (matEq_trans (matMul_congr_left T (p+q) p k back) image)
+  exact matEq_trans (matMul_replace_left T k back) image
 
 theorem recover
     (it : Γ ⊢[PRAAx] integerRect T p k) (iz : Γ ⊢[PRAAx] integerRect Z q k)
@@ -60,15 +59,13 @@ theorem recover
       matEq (matMul (quotient A X q p) C q p k) Z q k := by
   intro C
   let L := ratInv A q
-  have bt := matEq_trans (matMul_assoc L X T q q p k)
-    (matEq_trans (matMul_congr_right L q q k eq) (matEq_trans (matEq_symm (matMul_assoc L A Z q q q k))
-      (matEq_trans (matMul_congr_left Z q q k (ratInv_mul_left A q na)) (matMul_id_left Z q k))))
+  have bt := matEq_trans (matMul_replace_right L q eq)
+    (matEq_trans (matEq_symm (matMul_assoc L A Z q q q k))
+      (matEq_trans (matMul_congr_left Z q q k (ratInv_mul_left A q na)) (matMul_id_left Z q k)))
   have h := graph_coordinates it iz bt
   refine .andI h.andE₁ (.andI ?_ ?_)
-  · exact matEq_trans (matMul_assoc (upper p q) _ C p (p+q) p k)
-      (matEq_trans (matMul_congr_right _ p (p+q) k h.andE₂) (top T Z p q k))
-  exact matEq_trans (matMul_assoc (lower p q) _ C q (p+q) p k)
-    (matEq_trans (matMul_congr_right _ q (p+q) k h.andE₂) (bot T Z p q k))
+  · exact matEq_trans (matMul_replace_right (upper p q) p h.andE₂) (top T Z p q k)
+  exact matEq_trans (matMul_replace_right (lower p q) q h.andE₂) (bot T Z p q k)
 
 #print axioms graph_coordinates
 #print axioms recover

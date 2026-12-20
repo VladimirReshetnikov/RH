@@ -27,8 +27,7 @@ theorem adjoint_isometry_left (nz : Γ ⊢[PRAAx] nonzero (determinant G m))
     Γ ⊢[PRAAx] matEq (matMul (rectMetricAdjoint G G U m m) U m m m) (identityMat m) m m := by
   refine matEq_trans (matMul_congr_left U m m m
     (matMul_assoc (ratInv G m) (transpose U m m) G m m m m)) ?_
-  exact matEq_trans (matMul_assoc _ _ _ _ _ _ _)
-    (matEq_trans (matMul_congr_right _ _ _ _ iso) (ratInv_mul_left G m nz))
+  exact matEq_trans (matMul_replace_right _ _ iso) (ratInv_mul_left G m nz)
 
 theorem adjoint_isometry_right (nz : Γ ⊢[PRAAx] nonzero (determinant G m))
     (iso : Γ ⊢[PRAAx] isMetricIsometry G U m) :
@@ -38,8 +37,7 @@ theorem adjoint_isometry_right (nz : Γ ⊢[PRAAx] nonzero (determinant G m))
   have e : Γ ⊢[PRAAx] matEq L (ratInv U m) m m := by
     refine matEq_trans (matEq_symm (matMul_id_right L m m))
       (matEq_trans (matMul_congr_right L m m m (matEq_symm r)) ?_)
-    exact matEq_trans (matEq_symm (matMul_assoc _ _ _ _ _ _ _))
-      (matEq_trans (matMul_congr_left _ _ _ _ (adjoint_isometry_left nz iso)) (matMul_id_left _ _ _))
+    exact matMul_inverse_pair_left _ _ (adjoint_isometry_left nz iso)
   exact matEq_trans (matMul_congr_right _ _ _ _ e) r
 
 theorem intertwining_adjoint (gn : Γ ⊢[PRAAx] nonzero (determinant G m))
@@ -54,11 +52,9 @@ theorem intertwining_adjoint (gn : Γ ⊢[PRAAx] nonzero (determinant G m))
   have h : Γ ⊢[PRAAx] matEq L (matMul (rectMetricAdjoint H H V s s) (matMul L U s m m) s s m) s m := by
     refine matEq_trans (matEq_symm (matMul_id_right L s m))
       (matEq_trans (matMul_congr_right L s m m (matEq_symm (adjoint_isometry_left gn iu))) ?_)
-    exact matEq_trans (matEq_symm (matMul_assoc _ _ _ _ _ _ _))
-      (matEq_trans (matMul_congr_left _ _ _ _ e) (matMul_assoc _ _ _ _ _ _ _))
+    exact matEq_trans (matMul_replace_left _ _ e) (matMul_assoc _ _ _ _ _ _ _)
   exact matEq_symm (matEq_trans (matMul_congr_right V s s m h)
-    (matEq_trans (matEq_symm (matMul_assoc _ _ _ _ _ _ _))
-      (matEq_trans (matMul_congr_left _ _ _ _ (adjoint_isometry_right hn iv)) (matMul_id_left _ _ _))))
+    (matMul_inverse_pair_left _ _ (adjoint_isometry_right hn iv)))
 
 #print axioms adjoint_isometry_left
 #print axioms adjoint_isometry_right

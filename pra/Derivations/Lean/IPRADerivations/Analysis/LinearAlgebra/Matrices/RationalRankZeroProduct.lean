@@ -16,7 +16,8 @@ set_option maxRecDepth 9500
 namespace LeanProofs.IPRA.Analysis.RationalIndependentColumns
 
 open_ipra
-open RationalBlockTriangular (zeroMat matMul_zero_left matMul_zero_right)
+open RationalBlockTriangular (matMul_zero_pair_right
+  zeroMat matMul_zero_left matMul_zero_right)
 open RationalIdentityMetric (sym pivots)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (matMul_sub_left matSub_congr_matEq matSub_zero_right
@@ -31,15 +32,13 @@ private theorem split_kernel {J C r : PTm n}
     (kill : Γ ⊢[PRAAx] matEq (matMul C W r m k) (zeroMat r k) r k) :
     Γ ⊢[PRAAx] le (r + selectedRank H W m k) m := by
   let E := matMul J C m r m
-  have fix := matEq_trans (matMul_assoc J C J m r m r)
-    (matEq_trans (matMul_congr_right J m r r read) (matMul_id_right J m r))
+  have fix := matMul_inverse_pair_right J m read
   have idem : Γ ⊢[PRAAx] idempotent E m :=
-    matEq_trans (matEq_symm (matMul_assoc E J C m m r m)) (matMul_congr_left C m r m fix)
+    matMul_replace_left C m fix
   have tr := (matTrace_mul_cyclic (Γ := Γ) J C m r).eqTrans
     ((matTrace_congr_matEq read).eqTrans (matTrace_id r))
   have eq := complement_count H E m r hs hp idem tr
-  have zero := matEq_trans (matMul_assoc J C W m r m k)
-    (matEq_trans (matMul_congr_right J m r k kill) (matMul_zero_right m r k J))
+  have zero := matMul_zero_pair_right J m kill
   have span := matEq_trans (matMul_sub_left (identityMat m) E W m m k)
     (matEq_trans (matSub_congr_matEq (matMul_id_left W m k) zero) (matSub_zero_right W m k))
   have bound : Γ ⊢[PRAAx] le (selectedRank H W m k) (selectedRank H (complement E m) m m) :=
@@ -55,10 +54,8 @@ theorem rank_add_of_zero_product
   let L := reader G A b m r
   let J := columnSelector G A b m r
   have sel := selected_factorization G A b m gs gp
-  have read := matEq_trans (matMul_assoc L A J r b m r)
-    (matEq_trans (matMul_congr_right L r b r sel.andE₁) sel.andE₂.andE₂)
-  exact split_kernel hs hp read (matEq_trans (matMul_assoc L A W r b m k)
-    (matEq_trans (matMul_congr_right L r b k kill) (matMul_zero_right r b k L)))
+  have read := matEq_trans (matMul_replace_right L r sel.andE₁) sel.andE₂.andE₂
+  exact split_kernel hs hp read (matMul_zero_pair_right L r kill)
 
 /-- Multiply by a zero matrix on each side to recover the two dimension bounds. -/
 theorem rank_dimensions (W k : PTm n)

@@ -40,16 +40,13 @@ theorem independent_of_image (G W X J a b m : PTm n)
   dsimp only at fac
   ipra_rw [rank] at fac using
     [subst_matEq,subst_matMul,subst_columnSelector,subst_coordinates,subst_reader,subst_identityMat]
-  have basis := matEq_trans (matEq_symm (matMul_assoc V J S a m b m))
-    (matEq_trans (matMul_congr_left S a b m span) fac.andE₁)
+  have basis := matEq_trans (matMul_replace_left S m span) fac.andE₁
   have align := matMul_assoc (Γ := Γ) R W X m a b m
   have right := matEq_trans (matMul_congr_left (matMul J S m b m) m m m align)
-    (matEq_trans (matMul_assoc R V _ m a m m)
-      (matEq_trans (matMul_congr_right R m a m basis) fac.andE₂.andE₂))
+    (matEq_trans (matMul_replace_right R m basis) fac.andE₂.andE₂)
   have left := right_of_equal_width (.eqRefl _) right
   have inv := ratInv_mul_left T m (nonzero_det_of_left_inverse _ _ _ left)
-  exact matEq_trans (matMul_assoc (ratInv T m) R V m m a m)
-    (matEq_trans (matMul_congr_right _ m m m (matEq_symm align)) inv)
+  exact matEq_trans (matMul_replace_right (ratInv T m) m (matEq_symm align)) inv
 
 #print axioms independent_of_image
 

@@ -31,11 +31,9 @@ theorem span
   have back := matEq_trans (matEq_symm (matMul_assoc W L X m m m k))
     (matEq_trans (matMul_congr_left X m m k (right_of_equal_width (.eqRefl _) inv))
       (matMul_id_left X m k))
-  have ker := matEq_trans (matMul_assoc F W _ b m m k)
-    (matEq_trans (matMul_congr_right F b m k back) fx)
+  have ker := matEq_trans (matMul_replace_right F b back) fx
   have coord := recover (construct (matMul F W b m m) b m) ker
-  exact matEq_trans (matMul_assoc W _ _ m m _ k)
-    (matEq_trans (matMul_congr_right W m m k coord) back)
+  exact matEq_trans (matMul_replace_right W m coord) back
 
 theorem onto
     (inv : Γ ⊢[PRAAx] matEq (matMul L W m m m) (identityMat m) m m)
@@ -44,8 +42,7 @@ theorem onto
     let c := choose F W b m m
     Γ ⊢[PRAAx] matEq (matMul (matMul G c.first k m c.p) (readHead F W L X b m k) k c.p k)
       (identityMat k) k k :=
-  matEq_trans (matMul_assoc G _ _ k m _ k)
-    (matEq_trans (matMul_congr_right G k m k (span inv fx)) gx)
+  matEq_trans (matMul_replace_right G k (span inv fx)) gx
 
 #print axioms span
 #print axioms onto

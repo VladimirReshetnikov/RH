@@ -16,7 +16,7 @@ open_ipra
 open GaussianRationalRowIndependence (transpose)
 open RationalBlockMatrices (vcatMat subst_vcatMat)
 open RationalBlockRank (stack_zero unstack_zero)
-open RationalBlockTriangular (zeroMat matMul_zero_left matMul_zero_right)
+open RationalBlockTriangular (matMul_zero_pair_left matMul_zero_pair_right zeroMat)
 open RationalInnerInverse (agrees inRows subst_inRows kernel kernel_zero rows_kill factor_zero on_kernel)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (metricProjector metricGram matMul_sub_right matSub_self
@@ -47,18 +47,15 @@ theorem dual_fixed (nz : Γ ⊢[PRAAx] nonzero (determinant (metricGram H V m k)
   have unit := matEq_trans (matEq_symm (matMul_assoc D V J k m k k))
     (ratInv_mul_right _ _ nz)
   exact matEq_trans (matMul_congr_right D k m m (projection_factors H V m k))
-    (matEq_trans (matEq_symm (matMul_assoc _ _ _ _ _ _ _))
-      (matEq_trans (matMul_congr_left D k k m unit) (matMul_id_left D k m)))
+    (matMul_inverse_pair_left D m unit)
 
 theorem projected_zero (H : PTm n)
     (bv : Γ ⊢[PRAAx] matEq (matMul B V b m k) (zeroMat b k) b k) :
     Γ ⊢[PRAAx] matEq (matMul B (metricProjector H V m k) b m m) (zeroMat b m) b m := by
   let J := ratInv (metricGram H V m k) k
-  have z := matEq_trans (matEq_symm (matMul_assoc B V J b m k k))
-    (matEq_trans (matMul_congr_left _ _ _ _ bv) (matMul_zero_left _ _ _ _))
+  have z := matMul_zero_pair_left J k bv
   exact matEq_trans (matMul_congr_right B b m m (projection_factors H V m k))
-    (matEq_trans (matEq_symm (matMul_assoc _ _ _ _ _ _ _))
-      (matEq_trans (matMul_congr_left _ _ _ _ z) (matMul_zero_left _ _ _ _)))
+    (matMul_zero_pair_left _ _ z)
 
 theorem extension_of_rows
     (nz : Γ ⊢[PRAAx] nonzero (determinant (metricGram H V m k) k))
@@ -70,10 +67,8 @@ theorem extension_of_rows
   let P := metricProjector H V m k
   let K := kernel B b m
   let Y := matMul P K m m m
-  have d := matEq_trans (matEq_symm (matMul_assoc D P K k m m m))
-    (matMul_congr_left K k m m (dual_fixed nz))
-  have b₀ := matEq_trans (matEq_symm (matMul_assoc B P K b m m m))
-    (matEq_trans (matMul_congr_left K b m m (projected_zero H bv)) (matMul_zero_left _ _ _ _))
+  have d := matMul_replace_left K m (dual_fixed nz)
+  have b₀ := matMul_zero_pair_left K m (projected_zero H bv)
   have z := stack_zero
     (matEq_trans (matMul_sub_right D Y K k m m)
       (matEq_trans (matSub_congr_matEq d (matEq_refl _ _ _)) (matSub_self _ _ _)))
@@ -91,11 +86,9 @@ theorem rows_of_extension
   let K := kernel X (k+b) m
   have z := unstack_zero (Γ := Γ) (A := dual H V m k) (B := B) (kernel_zero X (k+b) m)
   have p := matEq_trans (matMul_congr_left K m m m (projection_factors H V m k))
-    (matEq_trans (matMul_assoc _ _ _ _ _ _ _)
-      (matEq_trans (matMul_congr_right _ m k m z.andE₁) (matMul_zero_right _ _ _ _)))
+    (matMul_zero_pair_right _ m z.andE₁)
   exact factor_zero (matEq_trans (matEq_symm (on_kernel ok z.andE₂))
-    (matEq_trans (matMul_assoc _ _ _ _ _ _ _)
-      (matEq_trans (matMul_congr_right _ r m m p) (matMul_zero_right _ _ _ _))))
+    (matMul_zero_pair_right _ r p))
 
 #print axioms extension_of_rows
 #print axioms rows_of_extension

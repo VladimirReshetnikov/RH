@@ -15,14 +15,15 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.RationalCoupled
 
 open_ipra
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
+open GaussianPolynomialDeterminantTerms (subst_cell)
 open GaussianRationalSyntheticBounds (natCode natCode_congr subst_natCode)
 open RationalAlgebra (multiply_congr)
 open RationalArgmin (rationalEq subst_rationalEq)
 open RationalArithmetic (multiply add)
 open RationalBlockMatrices (hcatMat subst_hcatMat)
 open RationalBlockPartitions (upper subst_upper)
-open RationalBlockTriangular (matAdd matAdd_at subst_matAdd matAdd_congr_matEq
+open RationalBlockTriangular (matMul_zero_pair_right
+  matAdd matAdd_at subst_matAdd matAdd_congr_matEq
   matNeg matAdd_neg_cancel matEq_hcatMat matMul_zero_right zeroMat subst_zeroMat)
 open RationalBorderMetric (nonzero_of_abs)
 open RationalBorderScale (border subst_border border_abs)
@@ -72,8 +73,7 @@ private theorem proj_fixed (fixed : Γ ⊢[PRAAx] matEq (matMul C J h h f) J h f
     Γ ⊢[PRAAx] matEq (matMul (projection C h) J h h f) J h f := by
   have sub := matEq_trans (matMul_sub_left (identityMat h) C J h h f)
     (matEq_trans (matSub_congr_matEq (matMul_id_left J h f) fixed) (matSub_self J h f))
-  have kill := matEq_trans (matMul_assoc (halfId h) _ J h h h f)
-    (matEq_trans (matMul_congr_right _ h h f sub) (matMul_zero_right h h f _))
+  have kill := matMul_zero_pair_right (halfId h) h sub
   exact matEq_trans (matMul_sub_left _ _ J h h f)
     (matEq_trans (matSub_congr_matEq (matMul_id_left J h f) kill) (matSub_zero_right J h f))
 
@@ -86,10 +86,10 @@ private theorem proj_anti (anti : Γ ⊢[PRAAx] matEq (matMul C K h h f) (matNeg
   have diff := matEq_trans sub (matEq_trans (matAdd_congr_matEq
     (matEq_refl K h f) (matEq_symm neg)) (matEq_symm twice))
   have nz := nonzero_of_abs (pw_one_le (Γ := Γ) Common.one_le_two h) (border_abs two h)
-  have undo := matEq_trans (matMul_assoc (halfId h) _ K h h h f)
-    (matEq_trans (matMul_congr_right _ h h f diff) (matEq_trans
+  have undo := matEq_trans (matMul_replace_right (halfId h) h diff)
+    (matEq_trans
       (matEq_symm (matMul_assoc _ _ K h h h f)) (matEq_trans
-        (matMul_congr_left K h h f (ratInv_mul_left _ h nz)) (matMul_id_left K h f))))
+        (matMul_congr_left K h h f (ratInv_mul_left _ h nz)) (matMul_id_left K h f)))
   exact matEq_trans (matMul_sub_left _ _ K h h f)
     (matEq_trans (matSub_congr_matEq (matMul_id_left K h f) undo) (matSub_self K h f))
 
@@ -110,10 +110,8 @@ theorem real_basis (dim : Γ ⊢[PRAAx] h ≐ f+f)
       (matEq_hcatMat (matMul_id_right J h f) (matMul_zero_right h f f J)))
   ipra_rw [← dim] at basis using [subst_matEq,subst_matMul]
   refine .andI dim (.andI fixed (.andI ?_ nz))
-  refine matEq_trans (matEq_symm (matMul_assoc J (upper f f) (ratInv P h) h f h h))
-    (matEq_trans (matMul_congr_left _ h h h (matEq_symm basis)) ?_)
-  exact matEq_trans (matMul_assoc Q P (ratInv P h) h h h h)
-    (matEq_trans (matMul_congr_right Q h h h (ratInv_mul_right P h nz)) (matMul_id_right Q h h))
+  refine matEq_trans (matMul_replace_left (ratInv P h) h (matEq_symm basis)) ?_
+  exact matMul_inverse_pair_right Q h (ratInv_mul_right P h nz)
 
 #print axioms double_matrix
 #print axioms real_basis

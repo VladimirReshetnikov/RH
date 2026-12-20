@@ -9,19 +9,12 @@ set_option maxRecDepth 12000
 namespace LeanProofs.IPRA.Analysis.RationalSplitColumn
 
 open_ipra
-open GaussianRationalSyntheticBounds (natCode subst_natCode)
-open RationalBlockTriangular (matAdd subst_matAdd zeroMat subst_zeroMat)
-open RationalLocalInversion (scaleMat subst_scaleMat)
 open RationalMatrixAlgebra
-open RationalMatrixTraceAndProjectors (metricGram subst_metricGram)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-open RationalStarAlgebraTraceForm (stdCol subst_stdCol blockMetric subst_blockMetric)
 variable {K L X Y E u v h j z : PTm n}
 
-open GaussianRationalRowIndependence (transpose subst_transpose)
-open RationalLocalOptimalCarry (transpose_matMul transpose_congr_matEq transpose_transpose)
 variable {C A B T : PTm n}
 
 open OrbitMap (restrictAction subst_restrictAction)
@@ -51,12 +44,10 @@ theorem conjugate_cancel (A : PTm n) (nz : Γ ⊢[PRAAx] nonzero (determinant X 
     Γ ⊢[PRAAx] matEq (matMul (ratInv X q) (matMul (conjugateMap X A q) X q q q) q q q) A q q := by
   let B := matMul A (ratInv X q) q q q
   have left := ratInv_mul_left X q nz
-  have right := matEq_trans (matMul_assoc A (ratInv X q) X q q q q)
-    (matEq_trans (matMul_congr_right A q q q left) (matMul_id_right A q q))
-  have cut := matEq_trans (matMul_assoc X B X q q q q) (matMul_congr_right X q q q right)
+  have right := matMul_inverse_pair_right A q left
+  have cut := matMul_replace_right X q right
   exact matEq_trans (matMul_congr_right _ q q q cut)
-    (matEq_trans (matEq_symm (matMul_assoc _ X A q q q q))
-      (matEq_trans (matMul_congr_left A q q q left) (matMul_id_left A q q)))
+    (matMul_inverse_pair_left A q left)
 
 theorem transport_commutes (nz : Γ ⊢[PRAAx] nonzero (determinant X q))
     (ok : Γ ⊢[PRAAx] respects K K (conjugateMap X A q) q h) :

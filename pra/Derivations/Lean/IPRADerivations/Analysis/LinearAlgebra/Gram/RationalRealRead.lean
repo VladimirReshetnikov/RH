@@ -14,7 +14,8 @@ open_ipra
 open GaussianRationalSyntheticBounds (natCode)
 open RationalBlockMatrices (hcatMat vcatMat)
 open RationalBlockPartitions (block_rows)
-open RationalBlockTriangular (zeroMat matAdd matNeg matAdd_congr_matEq matAdd_neg_cancel
+open RationalBlockTriangular (matMul_zero_pair_right
+  zeroMat matAdd matNeg matAdd_congr_matEq matAdd_neg_cancel
   matAdd_zero_right matNeg_congr_matEq matEq_vcatMat matEq_hcatMat matMul_vcat_left matMul_zero_right)
 open RationalBorderScale (border)
 open RationalDivision (rationalEq_refl)
@@ -56,24 +57,21 @@ theorem real_read
   have top : Γ ⊢[PRAAx] matEq (matMul R J f h f) (border two f) f f := by
     have sum := matEq_trans (matMul_add_left (identityMat h) C J h h f)
       (matAdd_congr_matEq (matMul_id_left J h f) fix)
-    refine matEq_trans (matMul_assoc L _ J f h h f) (matEq_trans (matMul_congr_right L f h f sum) ?_)
+    refine matEq_trans (matMul_replace_right L f sum) ?_
     exact matEq_trans (matMul_add_right L J J f h f) (matEq_trans (matAdd_congr_matEq inv inv)
       (matEq_symm (double_matrix _ f f)))
   have upper : Γ ⊢[PRAAx] matEq (matMul R K f h f) (zeroMat f f) f f := by
     have sum := matEq_trans (matMul_add_left (identityMat h) C K h h f)
       (matEq_trans (matAdd_congr_matEq (matMul_id_left K h f) anti) (matAdd_neg_cancel K h f))
-    exact matEq_trans (matMul_assoc L _ K f h h f)
-      (matEq_trans (matMul_congr_right L f h f sum) (matMul_zero_right f h f L))
+    exact matMul_zero_pair_right L f sum
   have lower : Γ ⊢[PRAAx] matEq (matMul S J f h f) (zeroMat f f) f f := by
     refine matEq_trans (matMul_neg_left _ J f h f)
       (matEq_trans (matNeg_congr_matEq (matEq_trans (matMul_assoc R A J f h h f) upper)) ?_)
     exact matEq_symm (matEq_eq_matNeg_of_matAdd_zero (matAdd_zero_right _ f f))
   have bot : Γ ⊢[PRAAx] matEq (matMul S K f h f) (border two f) f f := by
-    have twice := matEq_trans (matEq_symm (matMul_assoc A A J h h h f))
-      (matEq_trans (matMul_congr_left J h h f sq)
-        (matEq_trans (matMul_neg_left _ J h h f) (matNeg_congr_matEq (matMul_id_left J h f))))
-    have val := matEq_trans (matMul_assoc R A K f h h f)
-      (matEq_trans (matMul_congr_right R f h f twice) (matMul_neg_right R J f h f))
+    have twice := matEq_trans (matMul_replace_left J f sq)
+      (matEq_trans (matMul_neg_left _ J h h f) (matNeg_congr_matEq (matMul_id_left J h f)))
+    have val := matEq_trans (matMul_replace_right R f twice) (matMul_neg_right R J f h f)
     refine matEq_trans (matMul_neg_left _ K f h f) (matEq_trans (matNeg_congr_matEq val) ?_)
     exact matEq_trans (matEq_symm (matEq_eq_matNeg_of_matAdd_zero (matAdd_neg_cancel _ f f))) top
   refine matEq_trans (matMul_vcat_left R S _ f f h (f+f)) (matEq_trans ?_ (matEq_symm (border_rows two f f)))

@@ -11,10 +11,9 @@ namespace LeanProofs.IPRA.Analysis.RationalSplitColumn
 
 open_ipra
 open GaussianRationalSyntheticBounds (natCode subst_natCode)
-open RationalBlockTriangular (matAdd subst_matAdd zeroMat subst_zeroMat)
+open RationalBlockTriangular (matAdd subst_matAdd)
 open RationalLocalInversion (scaleMat subst_scaleMat)
 open RationalMatrixAlgebra
-open RationalMatrixTraceAndProjectors (metricGram subst_metricGram)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -43,10 +42,8 @@ theorem cancel_product (l : Γ ⊢[PRAAx] nonzero (determinant L q))
     (x : Γ ⊢[PRAAx] nonzero (determinant X q)) :
     Γ ⊢[PRAAx] matEq (matMul (matMul (ratInv X q) (ratInv L q) q q q)
       (matMul L X q q q) q q q) (identityMat q) q q := by
-  have h := matEq_trans (matEq_symm (matMul_assoc (ratInv L q) L X q q q q))
-    (matEq_trans (matMul_congr_left X q q q (ratInv_mul_left L q l)) (matMul_id_left X q q))
-  exact matEq_trans (matMul_assoc _ _ _ q q q q)
-    (matEq_trans (matMul_congr_right _ q q q h) (ratInv_mul_left X q x))
+  have h := matMul_inverse_pair_left X q (ratInv_mul_left L q l)
+  exact matEq_trans (matMul_replace_right _ q h) (ratInv_mul_left X q x)
 
 theorem factor_level (l : Γ ⊢[PRAAx] special W L D M q)
     (x : Γ ⊢[PRAAx] nonzero (determinant X q))
@@ -57,8 +54,7 @@ theorem factor_level (l : Γ ⊢[PRAAx] special W L D M q)
   let K := matMul (ratInv X q) (ratInv L q) q q q
   have inv := cancel_product (special_nonzero l) x
   have recover := matEq_trans (matMul_congr_right K q q q (matEq_symm f))
-    (matEq_trans (matEq_symm (matMul_assoc K _ B q q q q))
-      (matEq_trans (matMul_congr_left B q q q inv) (matMul_id_left B q q)))
+    (matMul_inverse_pair_left B q inv)
   exact matEq_trans (matEq_symm recover) (level_cancel _ Y _ inv (left_level_difference l e))
 
 #print axioms factorStep_integral

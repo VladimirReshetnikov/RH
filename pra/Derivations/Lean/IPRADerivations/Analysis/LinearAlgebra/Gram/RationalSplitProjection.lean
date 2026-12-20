@@ -14,9 +14,7 @@ namespace LeanProofs.IPRA.Analysis.RationalFrameIndex
 
 open_ipra
 open RationalBlockMatrices (hcatMat vcatMat)
-open RationalBlockTriangular (zeroMat matMul_zero_right matMul_hcat_vcat matAdd_congr_matEq
-  matAdd_comm matEq_hcatMat)
-open RationalIntegralBlocks (integerRect integer_mul integer_hcat integer_vcat integer_add integer_neg)
+open RationalBlockTriangular (matMul_zero_pair_right matMul_hcat_vcat matAdd_congr_matEq matAdd_comm)
 open RationalIntegralProjection (rank sectionOf selected readMap read)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (matMul_sub_left matSub_congr_matEq matSub_self matAdd_sub_cancel)
@@ -41,16 +39,13 @@ theorem joined_split
   intro a
   let P := removeColumns L U R d m l
   let X := matMul R L l d m
-  have inv := matEq_trans (matMul_assoc R L Q l d m l)
-    (matEq_trans (matMul_congr_right R _ _ _ lift) left)
-  have back := matEq_trans (matMul_assoc U X Q d l m l)
-    (matEq_trans (matMul_congr_right U _ _ _ inv) (matMul_id_right U d l))
+  have inv := matEq_trans (matMul_replace_right R l lift) left
+  have back := matMul_inverse_pair_right U d inv
   have kill := matEq_trans (matMul_sub_left L (matMul U X d l m) Q d m l)
     (matEq_trans (matSub_congr_matEq lift back) (matSub_self U d l))
   refine join_section inv ?_ (selected P d m).andE₂.andE₂.andE₁
   exact matEq_trans (matMul_congr_left Q _ _ _ (matEq_symm (read P d m)))
-    (matEq_trans (matMul_assoc (readMap P d m) P Q a d m l)
-      (matEq_trans (matMul_congr_right _ _ _ _ kill) (matMul_zero_right _ _ _ _)))
+    (matMul_zero_pair_right (readMap P d m) a kill)
 
 theorem joined_recover (L U R d m l : PTm n) :
     let P := removeColumns L U R d m l

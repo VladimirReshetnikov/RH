@@ -20,9 +20,9 @@ open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open RationalFullRankSolver (fullColumns leftInverse left_inverse subst_leftInverse)
 open RationalIndependentColumns (right_of_equal_width)
-open RationalLocalLattice (rowBasis rowBasisCoord rowBasisSpan subst_rowBasisCoord
-  subst_rowBasisSpan subst_rowBasis rowBasisCoord_integral rowBasisSpan_integral row_basis_full
-  row_basis_inverse_integral width_le)
+open RationalLocalLattice
+  (rowBasis rowBasisCoord rowBasisSpan subst_rowBasisCoord subst_rowBasisSpan subst_rowBasis
+   rowBasisCoord_integral rowBasisSpan_integral row_basis_full row_basis_inverse_integral)
 open RationalLocalOptimalCarry (clearCost_congr_matEq)
 open RationalMatrixAlgebra
 open RationalPrimeValuation (nonzero value congr_value)
@@ -39,8 +39,7 @@ theorem cost_of_left_section (hp : Γ ⊢[PRAAx] prime p)
   let T := matMul C A k k d
   let K := matMul T B k d k
   have eq : Γ ⊢[PRAAx] matEq K C k k :=
-    matEq_trans (matMul_assoc C A B k k d k)
-      (matEq_trans (matMul_congr_right C k k k inv) (matMul_id_right C k k))
+    matMul_inverse_pair_right C k inv
   have det := congr_value p _ _ hp nz (determinant_congr_matEq K C k eq)
   have int := integralRect_matMul p T B k d k hp hc hb
   have act := integralRect_congr_matEq p _ _ k d hp (wellFormedRect_matMul K A k k d)
@@ -61,8 +60,7 @@ theorem target_cost (F d : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   let S := rowBasisSpan p F b d
   let Q := rowBasisCoord p V m k
   let R := matMul P S m b d
-  have inSpan := matEq_trans (matEq_symm (matMul_assoc V X S m k b d))
-    (matMul_congr_left S m b d span)
+  have inSpan := matMul_replace_left S d span
   have back := span_coordinates hp hv inSpan
   have eq := clearCost_congr_matEq p _ _ _ _ hp back
   exact le_antisymm (le_congr eq.eqSymm (.eqRefl _)
@@ -90,18 +88,14 @@ theorem target_section (hp : Γ ⊢[PRAAx] prime p)
   let S := rowBasisSpan p F m d
   let Q := rowBasisCoord p V m k
   have inv := right_of_equal_width (.eqRefl _) (left_inverse _ _ _ (row_basis_full hp hv))
-  have span := matEq_trans (matEq_symm (matMul_assoc F Y Z m d k k))
-    (matMul_congr_left Z m k k incl)
+  have span := matMul_replace_left Z k incl
   have back := matEq_symm (span_coordinates hp hf span)
-  have pw := matEq_trans (matEq_symm (matMul_assoc P V Z m m k k))
-    (matMul_congr_left Z m k k fix)
-  have act := matEq_trans (matMul_assoc P S T m m d k)
-    (matEq_trans (matMul_congr_right P m m k back) pw)
+  have pw := matMul_replace_left Z k fix
+  have act := matEq_trans (matMul_replace_right P m back) pw
   exact .andI (integralRect_matMul p _ W d m k hp (rowBasisCoord_integral p F m d hp hf)
       (row_basis_inverse_integral hp hv))
-    (matEq_trans (matMul_assoc Q (matMul P S m m d) T k m d k)
-      (matEq_trans (matMul_congr_right Q k m k act)
-        (matEq_trans (matEq_symm (matMul_assoc Q V Z k m k k)) inv)))
+    (matEq_trans (matMul_replace_right Q k act)
+      (matEq_trans (matEq_symm (matMul_assoc Q V Z k m k k)) inv))
 
 #print axioms cost_of_left_section
 #print axioms target_cost

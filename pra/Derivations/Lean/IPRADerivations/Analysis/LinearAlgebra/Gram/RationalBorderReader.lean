@@ -14,7 +14,7 @@ set_option maxRecDepth 15000
 namespace LeanProofs.IPRA.Analysis.RationalBorderMetric
 
 open_ipra
-open RationalBlockMatrices (hcatMat blockDiagMat)
+open RationalBlockMatrices (hcatMat)
 open RationalBlockPartitions (upper top)
 open RationalBlockTriangular (zeroMat matEq_vcatMat matMul_blockDiag_vcat matMul_hcat_vcat
   matAdd_zero_right matAdd_congr_matEq matMul_zero_right)
@@ -39,7 +39,7 @@ theorem border_columns (J C W P b p q : PTm n) :
       (matMul_zero_right q q p C)) (vcat_zero p q p))
   refine matEq_trans (matMul_add_left _ _ _ (p+q) (p+q) p)
     (matEq_trans (matAdd_congr_matEq ?_ nil) (matAdd_zero_right _ (p+q) p))
-  exact matEq_trans (matMul_assoc _ _ _ (p+q) b (p+q) p) (matMul_congr_right _ _ _ _ cols)
+  exact matMul_replace_right _ (p+q) cols
 
 def borderReader (J C W P b p q : PTm n) :=
   let H := bordered J C W P b p q
@@ -50,12 +50,10 @@ theorem border_reader (nz : Γ ⊢[PRAAx] nonzero (determinant (bordered J C W P
     Γ ⊢[PRAAx] matEq (matMul (borderReader J C W P b p q) W p b p) (identityMat p) p p := by
   let H := bordered J C W P b p q
   let D := ratInv H (p+q)
-  have back := matEq_trans (matEq_symm (matMul_assoc D H (initial p q) (p+q) (p+q) (p+q) p))
-    (matEq_trans (matMul_congr_left _ _ _ _ (ratInv_mul_left H (p+q) nz)) (matMul_id_left _ _ _))
+  have back := matMul_inverse_pair_left (initial p q) p (ratInv_mul_left H (p+q) nz)
   refine matEq_trans (matMul_assoc _ _ _ p (p+q) b p)
     (matEq_trans (matMul_congr_right _ _ _ _ ?_) (top _ (zeroMat q p) p q p))
-  exact matEq_trans (matMul_assoc D _ _ (p+q) (p+q) b p)
-    (matEq_trans (matMul_congr_right D _ _ _ (matEq_symm (border_columns J C W P b p q))) back)
+  exact matEq_trans (matMul_replace_right D (p+q) (matEq_symm (border_columns J C W P b p q))) back
 
 #print axioms border_columns
 #print axioms border_reader

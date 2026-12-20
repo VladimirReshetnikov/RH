@@ -43,15 +43,12 @@ private theorem blocks {B K T q p : PTm n}
     let V := matMul (lower p q) K q (p+q) p
     Γ ⊢[PRAAx] matEq (matMul B U q p p) V q p ⋏ nonzero (determinant U p) := by
   intro U V
-  have ut := matEq_trans (matMul_assoc (upper p q) K T p (p+q) p p)
-    (matEq_trans (matMul_congr_right _ p (p+q) p back) (top _ B p q p))
+  have ut := matEq_trans (matMul_replace_right (upper p q) p back) (top _ B p q p)
   have tu := right_of_equal_width (.eqRefl _) ut
-  have vt := matEq_trans (matMul_assoc (lower p q) K T q (p+q) p p)
-    (matEq_trans (matMul_congr_right _ q (p+q) p back) (bot _ B p q p))
+  have vt := matEq_trans (matMul_replace_right (lower p q) q back) (bot _ B p q p)
   refine .andI ?_ (nonzero_det_of_left_inverse T U p tu)
   exact matEq_trans (matMul_congr_left U q p p (matEq_symm vt))
-    (matEq_trans (matMul_assoc V T U q p p p)
-      (matEq_trans (matMul_congr_right V q p p tu) (matMul_id_right V q p)))
+    (matMul_inverse_pair_right V q tu)
 
 theorem spec (B q p : PTm n) :
     Γ ⊢[PRAAx] integerMatrix (S B q p) p ⋏ integerRect (Y B q p) q p ⋏

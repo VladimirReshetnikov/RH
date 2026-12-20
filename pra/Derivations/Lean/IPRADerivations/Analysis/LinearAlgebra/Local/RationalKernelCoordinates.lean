@@ -26,8 +26,7 @@ theorem cancel_left {G X Y m k : PTm n}
     (eq : Γ ⊢[PRAAx] matEq (matMul G X m m k) (matMul G Y m m k) m k) :
     Γ ⊢[PRAAx] matEq X Y m k := by
   have undo (Z : PTm n) : Γ ⊢[PRAAx] matEq (matMul (ratInv G m) (matMul G Z m m k) m m k) Z m k :=
-    matEq_trans (matEq_symm (matMul_assoc _ G Z m m m k))
-      (matEq_trans (matMul_congr_left Z m m k (ratInv_mul_left G m nz)) (matMul_id_left Z m k))
+    matMul_inverse_pair_left Z k (ratInv_mul_left G m nz)
   exact matEq_trans (matEq_symm (undo X))
     (matEq_trans (matMul_congr_right _ m m k eq) (undo Y))
 
@@ -40,10 +39,9 @@ theorem coordinates {U P A X p q k : PTm n}
   let Z := matMul U X p (p+q) k
   refine cancel_left nz (matEq_trans (matMul_vcat_left U P _ p q (p+q) k)
     (matEq_trans (matEq_vcatMat ?_ ?_) (matEq_symm (matMul_vcat_left U P X p q (p+q) k))))
-  · exact matEq_trans (matEq_symm (matMul_assoc U A Z p (p+q) p k))
-      (matEq_trans (matMul_congr_left Z p p k ua) (matMul_id_left Z p k))
-  exact matEq_trans (matEq_symm (matMul_assoc P A Z q (p+q) p k))
-    (matEq_trans (matMul_congr_left Z q p k pa) (matEq_trans (matMul_zero_left q p k Z) (matEq_symm px)))
+  · exact matMul_inverse_pair_left Z k ua
+  exact matEq_trans (matMul_replace_left Z k pa)
+    (matEq_trans (matMul_zero_left q p k Z) (matEq_symm px))
 
 theorem top_coordinates {S R Z B T p q k : PTm n}
     (eq : Γ ⊢[PRAAx] matEq (matMul (vcatMat S R p q p) Z (p+q) p k)

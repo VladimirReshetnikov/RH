@@ -14,33 +14,25 @@ namespace LeanProofs.IPRA.Analysis.RationalProjectedEnergy
 
 open_ipra
 open GaussianRationalSyntheticBounds (natCode subst_natCode natCode_nonnegative)
-open RationalArgmin (rationalLE subst_rationalLE rationalLE_congr transitive)
-open RationalArithmetic (multiply subst_multiply multiply_monotone)
+open RationalArgmin (rationalLE_congr transitive)
+open RationalArithmetic (multiply_monotone)
 open RationalMatrixAlgebra
-open RationalMatrixTraceAndProjectors (matTrace matSub subst_matSub subst_matTrace matTrace_congr_matEq)
-open RationalSymmetricFactorization (symmetric positivePivots subst_symmetric subst_positivePivots
-  symmetric_positive_nonzero)
-open RationalMetricTraceInequalities (orthProjector subst_orthProjector selfAdjoint subst_selfAdjoint
-  selfAdjoint_id rectMetricAdjoint subst_rectMetricAdjoint matrix_greedy_energy_upper)
+open RationalMatrixTraceAndProjectors (matTrace matSub subst_matSub subst_matTrace)
+open RationalSymmetricFactorization (symmetric positivePivots subst_symmetric subst_positivePivots)
+open RationalMetricTraceInequalities (orthProjector subst_orthProjector)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-open RationalMetricTraceInequalities (selfAdjoint_mul_adjoint_left rectMetricAdjoint_mul
-  hsNormSq_congr_matEq hsNormSq_left_projector_le)
-open RationalMatrixTraceAndProjectors (metricAdjoint_eq_of_self_adjoint)
+open RationalMetricTraceInequalities (hsNormSq_congr_matEq hsNormSq_left_projector_le)
 open private hsNormSq_right_projector_trace_eq from
   IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMetricTraceInequalities
-open RationalMetricTraceInequalities (hsNormSq hsNormSq_left_pythagoras hsNormSq_right_projector_le
-  selfAdjoint_sub selfAdjoint_add)
-open RationalArgmin (eq_le)
-open RationalDivision (rationalEq_of_eq subtract_congr)
+open RationalMetricTraceInequalities (hsNormSq_left_pythagoras)
 open GaussianRationalSyntheticBounds (natCode_congr)
 open RationalAlgebra (multiply_congr add_congr)
-open RationalEnergyComparison (complement_bound relax_lower split_lower)
 open RationalMatrixTraceAndProjectors (matSub_congr_matEq matMul_sub_left matMul_sub_right matSub_self
   matSub_zero_right)
-open RationalBlockTriangular (matMul_zero_left)
-open RationalDivision (rationalEq_symm multiply_rationalEq_congr rationalEq_refl)
+open RationalBlockTriangular (matMul_zero_pair_left)
+open RationalDivision (multiply_rationalEq_congr rationalEq_refl)
 open RationalAlgebra (multiply_add)
 open GaussianRationalSyntheticBounds (add_monotone natCode_add)
 
@@ -53,14 +45,13 @@ theorem split_product (R : PTm n) {G P m : PTm n}
       matEq (matMul E D m m m) E m m := by
   intro I D E
   have pp := pr.andE₁
-  have ppR := matEq_trans (matEq_symm (matMul_assoc P P R m m m m)) (matMul_congr_left R m m m pp)
+  have ppR := matMul_replace_left R m pp
   have kill := matEq_trans (matMul_sub_left I P P m m m)
     (matEq_trans (matSub_congr_matEq (matMul_id_left P m m) pp) (matSub_self P m m))
   refine .andI ?_ ?_
   · exact matEq_trans (matMul_sub_right P I _ m m m)
       (matEq_trans (matSub_congr_matEq (matEq_refl _ m m) ppR) (matEq_symm (matMul_sub_right P I R m m m)))
-  · have eq := matEq_trans (matEq_symm (matMul_assoc E P R m m m m))
-      (matEq_trans (matMul_congr_left R m m m kill) (matMul_zero_left _ _ _ R))
+  · have eq := matMul_zero_pair_left R m kill
     exact matEq_trans (matMul_sub_right E I _ m m m)
       (matEq_trans (matSub_congr_matEq (matMul_id_right E m m) eq) (matSub_zero_right E m m))
 
@@ -77,9 +68,8 @@ theorem discarded_product {G H P R A m s c u v : PTm n}
   let F := matSub I R m m
   let X := matMul D A m m s
   have halves := split_product R pr
-  have left := matEq_trans (matEq_symm (matMul_assoc P D A m m m s))
-    (matEq_trans (matMul_congr_left A m m s halves.andE₁) (matMul_assoc P F A m m m s))
-  have right := matEq_trans (matEq_symm (matMul_assoc E D A m m m s)) (matMul_congr_left A m m s halves.andE₂)
+  have left := matEq_trans (matMul_replace_left A s halves.andE₁) (matMul_assoc P F A m m m s)
+  have right := matMul_replace_left A s halves.andE₂
   have split := hsNormSq_left_pythagoras G H P X m s pr
   have eq := (multiply_rationalEq_congr (rationalEq_refl (natCode c)) split).eqTrans
     ((multiply_add _ _ _).eqTrans (add_congr

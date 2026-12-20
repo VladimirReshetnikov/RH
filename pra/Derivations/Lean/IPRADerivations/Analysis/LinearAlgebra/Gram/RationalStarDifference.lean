@@ -25,18 +25,16 @@ theorem algMul_assoc (alg : Γ ⊢[PRAAx] isRatAlg E a h) (x y z : PTm n) :
 
 theorem algMul_left_comm (comm : Γ ⊢[PRAAx] isCommRatAlg E a h) (x y z : PTm n) :
     Γ ⊢[PRAAx] matEq (algMul E h x (algMul E h y z)) (algMul E h y (algMul E h x z)) h one :=
-  matEq_trans (matEq_symm (matMul_assoc _ _ z h h h one))
-    (matEq_trans (matMul_congr_left z h h one (regRep_comm E a h x y comm))
-      (matMul_assoc _ _ z h h h one))
+  matEq_trans (matMul_replace_left z one (regRep_comm E a h x y comm))
+    (matMul_assoc _ _ z h h h one)
 
 theorem algStar_mul (star : Γ ⊢[PRAAx] isStarAlg E a C h) (x y : PTm n) :
     Γ ⊢[PRAAx] matEq (algStar C h (algMul E h x y))
       (algMul E h (algStar C h x) (algStar C h y)) h one := by
   let L := regRep E h x
-  have cancel := matEq_trans (matMul_assoc L C (algStar C h y) h h h one)
-    (matMul_congr_right L h h one (algStar_invol E a C h y star))
+  have cancel := matMul_replace_right L h (algStar_invol E a C h y star)
   exact matEq_symm (matEq_trans (matMul_congr_left _ h h one (regRep_algStar E a C h x star))
-    (matEq_trans (matMul_assoc C _ _ h h h one) (matMul_congr_right C h h one cancel)))
+    (matMul_replace_right C h cancel))
 
 theorem star_difference (star : Γ ⊢[PRAAx] isStarAlg E a C h) (u δ : PTm n) :
     Γ ⊢[PRAAx] matEq (algMul E h (matSub a (algMul E h (algStar C h u) u) h one)

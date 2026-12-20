@@ -36,20 +36,18 @@ theorem adjoint_pair_of_embedding (H : PTm n)
   have split := RationalIndependentColumns.induced_left_inverse G K J m r nz gram
   have read : Γ ⊢[PRAAx] matEq (matMul L Y r m s) X r s :=
     matEq_trans (matMul_congr_right L r m s (matEq_symm x))
-      (matEq_trans (matEq_symm (matMul_assoc L J X r m r s))
-        (matEq_trans (matMul_congr_left X r r s split) (matMul_id_left _ _ _)))
+      (matMul_inverse_pair_left X s split)
   have adj := matEq_trans (rectMetricAdjoint_congr_matEq (matEq_symm a))
     (rectMetricAdjoint_mul G K H J A m r s nz)
   exact matEq_trans (matMul_congr_left Y s m s adj)
-    (matEq_trans (matMul_assoc T L Y s r m s) (matMul_congr_right T s r s read))
+    (matMul_replace_right T s read)
 
 theorem map_translate
     (a : Γ ⊢[PRAAx] matEq (matMul J A m r s) B m s)
     (comm : Γ ⊢[PRAAx] matEq (matMul J X m r r) (matMul Y J m m r) m r) :
     Γ ⊢[PRAAx] matEq (matMul J (matMul X A r r s) m r s) (matMul Y B m m s) m s :=
-  matEq_trans (matEq_symm (matMul_assoc J X A m r r s))
-    (matEq_trans (matMul_congr_left A m r s comm)
-      (matEq_trans (matMul_assoc Y J A m m r s) (matMul_congr_right Y m m s a)))
+  matEq_trans (matMul_replace_left A s comm)
+    (matEq_trans (matMul_assoc Y J A m m r s) (matMul_congr_right Y m m s a))
 
 theorem orbit_term_of_embedding (U V : PTm 2) (y z g : PTm n)
     (gs : Γ ⊢[PRAAx] symmetric G m) (gp : Γ ⊢[PRAAx] positivePivots G m)

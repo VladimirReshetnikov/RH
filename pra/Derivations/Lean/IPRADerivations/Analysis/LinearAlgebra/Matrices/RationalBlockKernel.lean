@@ -15,7 +15,7 @@ open LeanProofs.IPRA.DiophantineNumberTheory.ProjectiveVectorUnique (mul_of_add)
 open GaussianRationalSyntheticBounds (natCode natCode_add)
 open RationalAlgebra (add_congr)
 open RationalBlockAlgebraDeterminant (isRatField isBlockAlgMat)
-open RationalBlockTriangular (zeroMat subst_zeroMat matMul_zero_right)
+open RationalBlockTriangular (matMul_zero_pair_right zeroMat subst_zeroMat)
 open RationalDivision (rationalEq_of_eq)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (matSub subst_matSub matMul_sub_left matMul_sub_right
@@ -45,8 +45,7 @@ theorem projection_fixed
     (kill : Γ ⊢[PRAAx] matEq (matMul A X (u*h) (v*h) p) (zeroMat (u*h) p) (u*h) p) :
     Γ ⊢[PRAAx] matEq (matMul (projection A u v h) X (v*h) (v*h) p) X (v*h) p := by
   let C := fstT (scan A u v h v)
-  have z := matEq_trans (matMul_assoc C A X (v*h) (u*h) (v*h) p)
-    (matEq_trans (matMul_congr_right C (v*h) (u*h) p kill) (matMul_zero_right _ _ _ _))
+  have z := matMul_zero_pair_right C (v*h) kill
   exact matEq_trans (matMul_sub_left _ _ X (v*h) (v*h) p)
     (matEq_trans (matSub_congr_matEq (matMul_id_left X (v*h) p) z) (matSub_zero_right _ _ _))
 
@@ -55,12 +54,10 @@ theorem trace_of_span {P m : PTm n}
     (fix : Γ ⊢[PRAAx] matEq (matMul P X m m p) X m p)
     (span : Γ ⊢[PRAAx] matEq (matMul X S m p m) P m m) :
     Γ ⊢[PRAAx] matTrace P m ≐ natCode p := by
-  have recover := matEq_trans (matEq_symm (matMul_assoc X S X m p m p))
-    (matEq_trans (matMul_congr_left X m m p span) fix)
+  have recover := matEq_trans (matMul_replace_left X p span) fix
   have sx := matEq_trans (matEq_symm (matMul_id_left (matMul S X p m p) p p))
     (matEq_trans (matMul_congr_left _ p p p (matEq_symm inv))
-      (matEq_trans (matMul_assoc L X _ p m p p)
-        (matEq_trans (matMul_congr_right L p m p recover) inv)))
+      (matEq_trans (matMul_replace_right L p recover) inv))
   exact (matTrace_congr_matEq span).eqSymm.eqTrans ((matTrace_mul_cyclic X S m p).eqTrans
     ((matTrace_congr_matEq sx).eqTrans (matTrace_id p)))
 

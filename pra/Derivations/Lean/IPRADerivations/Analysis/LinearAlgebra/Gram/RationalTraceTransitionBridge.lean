@@ -20,7 +20,7 @@ open RationalInnerInverse (compatible compatible_of_displacement kernel)
 open PairedDiscriminants (FrameLift)
 open RationalLocalExceptional (matMul_add_right)
 open RationalMatrixAlgebra
-open RationalPositiveDefiniteInverse (ratInv ratInv_mul_left)
+open RationalPositiveDefiniteInverse (ratInv_mul_left)
 open RationalPrimeValuation (nonzero)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
 open RationalSplitColumn (transition transition_right)
@@ -38,14 +38,11 @@ theorem pair_displacement
   let T := transition Y X d
   let B := matAdd (matMul Z R d r b) (matMul T A d d b) d b
   have eq : Γ ⊢[PRAAx] matEq (matMul Y B d d b) (matMul Y V d d b) d b := by
-    have first := matEq_trans (matEq_symm (matMul_assoc Y Z R d d r b))
-      (matMul_congr_left R d r b (restore_standard p h r ny))
-    have second := matEq_trans (matEq_symm (matMul_assoc Y T A d d d b))
-      (matMul_congr_left A d d b (transition_right X ny))
+    have first := matMul_replace_left R b (restore_standard p h r ny)
+    have second := matMul_replace_left A b (transition_right X ny)
     exact matEq_trans (matMul_add_right Y _ _ d d b)
       (matEq_trans (matAdd_congr_matEq first second) (matEq_symm after))
-  have undo (W : PTm n) := matEq_trans (matEq_symm (matMul_assoc (ratInv Y d) Y W d d d b))
-    (matEq_trans (matMul_congr_left W d d b (ratInv_mul_left Y d ny)) (matMul_id_left W d b))
+  have undo (W : PTm n) := matMul_inverse_pair_left W b (ratInv_mul_left Y d ny)
   have back := matEq_trans (matEq_symm (undo V))
     (matEq_trans (matMul_congr_right _ _ _ _ (matEq_symm eq)) (undo B))
   exact matEq_trans before (matEq_trans (matAdd_congr_matEq (matEq_refl _ _ _) back)

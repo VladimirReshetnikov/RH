@@ -13,7 +13,8 @@ set_option maxRecDepth 16000
 namespace LeanProofs.IPRA.Analysis.RationalFrameIndex
 
 open_ipra
-open RationalBlockTriangular (zeroMat matMul_zero_left)
+open RationalBlockTriangular (matMul_zero_pair_left
+  zeroMat matMul_zero_left)
 open RationalIntegralProjection (rank sectionOf selected reader_left read)
 open RationalKernelProduct (cancel_right)
 open RationalMatrixAlgebra
@@ -38,8 +39,7 @@ theorem kill_basis (kill : Γ ⊢[PRAAx] matEq (matMul D T b d k) (zeroMat b k) 
   intro r
   have sat := RationalSaturation.saturated (reader_left (selected (Γ := Γ) T d k) (read T d k))
   ipra_rcases sat as ⟨_,_,_,back,nz⟩
-  have killed := matEq_trans (matEq_symm (matMul_assoc D T (sectionOf T d k) b d k r))
-    (matEq_trans (matMul_congr_left _ _ _ _ kill) (matMul_zero_left _ _ _ _))
+  have killed := matMul_zero_pair_left (sectionOf T d k) r kill
   refine cancel_right nz (matEq_trans (matMul_assoc D _ _ b d r r) ?_)
   exact matEq_trans (matMul_congr_right D _ _ _ back)
     (matEq_trans killed (matEq_symm (matMul_zero_left _ _ _ _)))
@@ -49,9 +49,8 @@ theorem project_kernel (eq : Γ ⊢[PRAAx] matEq (matMul P A d m k) T d k) :
   let r := rank T d k
   let U := basis T d k
   let R := reader T d k
-  have value := matEq_trans (matMul_assoc R P A r d m k) (matMul_congr_right R _ _ _ eq)
-  have back := matEq_trans (matMul_assoc U _ A d r m k)
-    (matEq_trans (matMul_congr_right U _ _ _ value) (recover_basis _ _ _))
+  have value := matMul_replace_right R r eq
+  have back := matEq_trans (matMul_replace_right U d value) (recover_basis _ _ _)
   exact matEq_trans (matMul_sub_left _ _ _ d m k)
     (matEq_trans (matSub_congr_matEq eq back) (matSub_self _ d k))
 

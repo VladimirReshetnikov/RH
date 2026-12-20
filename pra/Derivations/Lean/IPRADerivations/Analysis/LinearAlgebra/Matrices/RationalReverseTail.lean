@@ -38,8 +38,7 @@ theorem reverse_tail
     matEq_trans (split_rows X j k k) (matEq_vcatMat (matEq_refl _ _ _) id)
   refine necessary (U := W) (X := matMul (tailBlock U j k) Y r k k) ?_
   exact matEq_trans (matMul_congr_right B _ _ _ (matEq_symm block))
-    (matEq_trans (matEq_symm (matMul_assoc B C Y d r k k))
-      (matEq_trans (matMul_congr_left Y _ _ _ (matEq_symm eq)) (matMul_assoc A _ Y d r k k)))
+    (matEq_trans (matMul_replace_left Y k (matEq_symm eq)) (matMul_assoc A _ Y d r k k))
 
 theorem reverse_of_kernel
     (eq : Γ ⊢[PRAAx] matEq (matMul A (tailBlock U j k) d (j+k) k) (matMul B C d (j+k) k) d k)
@@ -52,11 +51,9 @@ theorem reverse_of_kernel
   let D := matMul G B r d r
   have read := matEq_trans (matMul_assoc (Γ := Γ) G B C r d r k)
     (matEq_trans (matMul_congr_right G _ _ _ (matEq_symm eq))
-      (matEq_trans (matEq_symm (matMul_assoc G A _ r d r k))
-        (matEq_trans (matMul_congr_left _ _ _ _ inv) (matMul_id_left _ _ _))))
+      (matMul_inverse_pair_left _ k inv))
   refine reverse_tail eq (invertible_tail (L := matMul (lower j k) D k r r) left ker ?_)
-  exact matEq_trans (matMul_assoc _ D C k r r k)
-    (matEq_trans (matMul_congr_right _ _ _ _ read) (bot U (identityMat k) j k k))
+  exact matEq_trans (matMul_replace_right _ k read) (bot U (identityMat k) j k k)
 
 #print axioms reverse_tail
 #print axioms reverse_of_kernel

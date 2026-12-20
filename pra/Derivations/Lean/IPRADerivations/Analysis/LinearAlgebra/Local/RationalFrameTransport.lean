@@ -43,10 +43,8 @@ theorem kernel (fe : Γ ⊢[PRAAx] matEq (matMul F E b d a) G b a)
     (eq : Γ ⊢[PRAAx] matEq (matMul G X b a p)
       (scaleMat (natCode M) (matMul P Z b m p) b p) b p) :
     Γ ⊢[PRAAx] matEq (matMul F (lift E X U Z d a m p M) b d p) (zeroMat b p) b p := by
-  have left := matEq_trans (matEq_symm (matMul_assoc F E X b d a p))
-    (matEq_trans (matMul_congr_left X b a p fe) eq)
-  have right := matEq_trans (matEq_symm (matMul_assoc F U Z b d m p))
-    (matMul_congr_left Z b m p fu)
+  have left := matEq_trans (matMul_replace_left X p fe) eq
+  have right := matMul_replace_left Z p fu
   exact matEq_trans (matMul_sub_right F _ _ b d p)
     (matEq_trans (matSub_congr_matEq left (matEq_trans (scaleMat_mul_left _ F _ b d p)
       (scaleMat_congr_matEq (rationalEq_refl _) right))) (matSub_self _ b p))
@@ -58,8 +56,7 @@ theorem on_kernel (ft : Γ ⊢[PRAAx] matEq (matMul F' T b d d) F b d)
       (matMul F' (scaleMat (natCode M) (matMul R Y d d p) d p) b d p) b p := by
   have split := matEq_trans (matEq_symm (matMul_id_left Y d p))
     (matEq_trans (matMul_congr_left Y d d p id) (matMul_add_left _ _ Y d d p))
-  have vanish := matEq_trans (matEq_symm (matMul_assoc F' T Y b d d p))
-    (matEq_trans (matMul_congr_left Y b d p ft) fy)
+  have vanish := matEq_trans (matMul_replace_left Y p ft) fy
   refine matEq_trans (matMul_congr_right F' b d p split)
     (matEq_trans (matMul_add_right _ _ _ b d p) ?_)
   exact matEq_trans (matAdd_congr_matEq vanish
@@ -88,7 +85,7 @@ theorem image (ie : Γ ⊢[PRAAx] integerRect E d a) (iu : Γ ⊢[PRAAx] integer
   have split := matEq_trans (matEq_symm (matAdd_sub_cancel (matMul E X d a p) (scaleMat s A d p) d p))
     (matAdd_comm (Γ := Γ) Y _ d p)
   refine matEq_trans (matMul_congr_left X b a p (matEq_symm fe'))
-    (matEq_trans (matMul_assoc F' E X b d a p) (matEq_trans (matMul_congr_right F' b d p split) ?_))
+    (matEq_trans (matMul_replace_right F' b split) ?_)
   refine matEq_trans (matMul_add_right F' _ Y b d p)
     (matEq_trans (matAdd_congr_matEq (matEq_refl _ b p) (on_kernel ft id fy)) ?_)
   exact matEq_trans (matEq_symm (matMul_add_right F' _ _ b d p))

@@ -32,13 +32,10 @@ private theorem at_basis (alg : Γ ⊢[PRAAx] isCommRatAlg E a h)
   let L := evaluator E q h
   have scalar := inRegAlg_congr_matEq (regRep_stdCol E h j hj) (inRegAlg_regRep E a h _ alg.andE₁)
   have comm := reg_commute alg scalar block
-  have left := matEq_trans (matMul_assoc Q (evaluator E u h) P r m (m*h) m)
-    (matMul_congr_right Q r m m (evaluator_pick E u hj))
+  have left := matMul_replace_right Q r (evaluator_pick E u hj)
   refine matEq_trans left (matEq_trans (matEq_symm comm) (matEq_symm ?_))
-  refine matEq_trans (matMul_assoc L _ P r (r*h) (m*h) m)
-    (matEq_trans (matMul_congr_right L r (r*h) m (pick_product Q r m h j)) ?_)
-  exact matEq_trans (matEq_symm (matMul_assoc L (pick r h j) Q r (r*h) r m))
-    (matMul_congr_left Q r r m (evaluator_pick E q hj))
+  refine matEq_trans (matMul_replace_right L r (pick_product Q r m h j)) ?_
+  exact matMul_replace_left Q m (evaluator_pick E q hj)
 
 theorem evaluator_action (alg : Γ ⊢[PRAAx] isCommRatAlg E a h)
     (block : Γ ⊢[PRAAx] isBlockAlgMat E a q u h Q) :

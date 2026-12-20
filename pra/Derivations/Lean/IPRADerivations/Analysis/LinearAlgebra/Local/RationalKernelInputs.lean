@@ -19,7 +19,7 @@ namespace LeanProofs.IPRA.Analysis.RationalIntegralSplitting
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open RationalBlockLeftInverse (prefix_inverse)
-open RationalBlockTriangular (zeroMat matMul_zero_left)
+open RationalBlockTriangular (matMul_zero_pair_left zeroMat)
 open RationalFullRankSolver (fullColumns full_of_left_inverse leftInverse left_inverse)
 open RationalIndependentColumns (right_of_equal_width)
 open RationalIntegralBlocks (integral_of_integer)
@@ -50,8 +50,7 @@ theorem saturated_columns (hp : Γ ⊢[PRAAx] prime p)
   let T := leftInverse R d d
   have inv := right_of_equal_width (.eqRefl _) (left_inverse R d d (row_basis_full hp hf))
   exact matEq_trans (matMul_congr_left T m d d (rowBasis_span_eq p F m d hp (width_le hf)))
-    (matEq_trans (matMul_assoc S R T m d d d)
-      (matEq_trans (matMul_congr_right S m d d inv) (matMul_id_right S m d)))
+    (matMul_inverse_pair_right S m inv)
 
 theorem saturated_zero (hp : Γ ⊢[PRAAx] prime p)
     (hf : Γ ⊢[PRAAx] fullColumns F m d)
@@ -59,8 +58,7 @@ theorem saturated_zero (hp : Γ ⊢[PRAAx] prime p)
     Γ ⊢[PRAAx] matEq (matMul B (rowBasisSpan p F m d) b m d) (zeroMat b d) b d := by
   let T := leftInverse (rowBasis p F m d) d d
   exact matEq_trans (matMul_congr_right B b m d (matEq_symm (saturated_columns hp hf)))
-    (matEq_trans (matEq_symm (matMul_assoc B F T b m d d))
-      (matEq_trans (matMul_congr_left T b d d hb) (matMul_zero_left _ _ _ _)))
+    (matMul_zero_pair_left T d hb)
 
 theorem integral_on_kernel (hp : Γ ⊢[PRAAx] prime p)
     (ha : Γ ⊢[PRAAx] integralRect p (matMul A (head B b m) r m (nullity B b m)) r (nullity B b m))
@@ -73,8 +71,7 @@ theorem integral_on_kernel (hp : Γ ⊢[PRAAx] prime p)
   have split := construct (Γ := Γ) B b m
   have iw := integralRect_matMul _ _ _ _ _ _ hp
     (integral_of_integer hp split.andE₂.andE₂.andE₂.andE₁) hx
-  have prod := matEq_trans (matMul_assoc A F W r m d t)
-    (matMul_congr_right A r m t (recover split eq))
+  have prod := matMul_replace_right A r (recover split eq)
   exact integralRect_congr_matEq _ _ _ _ _ hp (wellFormedRect_matMul _ _ _ _ _) (matEq_symm prod)
     (integralRect_matMul _ _ _ _ _ _ hp ha iw)
 

@@ -13,13 +13,11 @@ set_option maxRecDepth 14000
 namespace LeanProofs.IPRA.Analysis.RationalCayley
 
 open_ipra
-open GaussianRationalRowIndependence (transpose)
-open RationalBlockTriangular (matAdd matAdd_congr_matEq transpose_identityMat)
+open RationalBlockTriangular (matAdd matAdd_congr_matEq)
 open RationalLocalExceptional (matMul_add_left matMul_add_right)
 open RationalMatrixAlgebra
-open RationalMatrixTraceAndProjectors (matSub matSub_congr_matEq matMul_sub_left
-  matMul_sub_right metricGram transpose_matAdd transpose_matSub)
-open RationalBlockTriangular (zeroMat matAdd_assoc matAdd_zero_right matAdd_comm)
+open RationalMatrixTraceAndProjectors (matSub matSub_congr_matEq matMul_sub_left metricGram)
+open RationalBlockTriangular (zeroMat matAdd_assoc matAdd_zero_right)
 open RationalCyclicAction (commutes commute_add commute_difference commute_id flip)
 open RationalMatrixTraceAndProjectors (matSub_zero_right matAdd_sub_cancel matSub_self)
 
@@ -65,8 +63,8 @@ theorem lift_inverse (mm : Γ ⊢[PRAAx] matEq (matMul M M m m m) (zeroMat m m) 
     (matAdd_congr_matEq (matMul_id_right D m m) (side_fixes nm mm))
   have cancel := matEq_trans (matAdd_assoc (Γ := Γ) I (matSub N M m m) M m m)
     (matAdd_congr_matEq (matEq_refl I m m) (matAdd_sub_cancel N M m m))
-  exact matEq_trans (matEq_symm (matMul_assoc D (matAdd I M m m) (matSub I N m m) m m m m))
-    (matEq_trans (matMul_congr_left _ _ _ _ (matEq_trans add cancel)) (opposite_inverse nn))
+  exact matEq_trans (matMul_replace_left (matSub I N m m) m (matEq_trans add cancel))
+    (opposite_inverse nn)
 
 theorem transform_isometry (f : Γ ⊢[PRAAx] adjoints G M N m)
     (g : Γ ⊢[PRAAx] adjoints G N M m)
@@ -87,17 +85,16 @@ theorem transform_apply (mm : Γ ⊢[PRAAx] matEq (matMul M M m m m) (zeroMat m 
   let U := matAdd I M m m
   have fixed := matEq_trans (matMul_sub_left I N X m m k)
     (matEq_trans (matSub_congr_matEq (matMul_id_left X m k) nx) (matSub_zero_right _ _ _))
-  have step := matEq_trans (matMul_assoc U (matSub I N m m) X m m m k)
-    (matEq_trans (matMul_congr_right U m m k fixed) (matEq_trans (matMul_add_left I M X m m k)
-      (matAdd_congr_matEq (matMul_id_left X m k) (matEq_refl Y m k))))
+  have step := matEq_trans (matMul_replace_right U m fixed)
+    (matEq_trans (matMul_add_left I M X m m k)
+      (matAdd_congr_matEq (matMul_id_left X m k) (matEq_refl Y m k)))
   have first := matEq_trans (side_apply M N X m k)
     (matAdd_congr_matEq (matEq_refl X m k)
       (matEq_trans (matSub_congr_matEq (matEq_refl Y m k) nx) (matSub_zero_right _ _ _)))
   have last := matEq_trans (matEq_symm (matMul_assoc (Γ := Γ) C M X m m m k))
     (matMul_congr_left X m m k (side_fixes mm nm))
-  exact matEq_trans (matMul_assoc C (lift M N m) X m m m k)
-    (matEq_trans (matMul_congr_right C m m k step)
-      (matEq_trans (matMul_add_right C X Y m m k) (matAdd_congr_matEq first last)))
+  exact matEq_trans (matMul_replace_right C m step)
+    (matEq_trans (matMul_add_right C X Y m m k) (matAdd_congr_matEq first last))
 
 #print axioms side_apply
 #print axioms side_fixes

@@ -44,8 +44,8 @@ theorem differences_integral (hp : Γ ⊢[PRAAx] prime p) (rank : Γ ⊢[PRAAx] 
     Γ ⊢[PRAAx] integralRect p (matMul F (differences T W s f) s s s) s s := by
   let P := product T s f
   have cost := integralRect_matMul _ _ _ _ _ _ hp (gauge_product hp rank h) start
-  have e := matEq_trans (matMul_assoc (matMul F P s s s) (leftInverse F s s) (matMul F W s s s) s s s s)
-    (matEq_trans (matMul_congr_right _ _ _ _ (recover_left F W s s s rank)) (matMul_assoc F P W s s s s))
+  have e := matEq_trans (matMul_replace_right (matMul F P s s s) s (recover_left F W s s s rank))
+    (matMul_assoc F P W s s s s)
   exact integralRect_congr_matEq _ _ _ _ _ hp (wellFormedRect_matMul _ _ _ _ _) (matEq_symm e) cost
 
 theorem differences_joint (W : PTm n) (comm : Γ ⊢[PRAAx] commuting T s f)
@@ -62,10 +62,8 @@ theorem differences_span (hd : Γ ⊢[PRAAx] le one d) (comm : Γ ⊢[PRAAx] com
   let P := product T s f
   let Y := matMul (sections T s d f) X s s k
   have right := right_of_equal_width (.eqRefl _) (left_inverse W s s full)
-  have e := matEq_trans (matEq_symm (matMul_assoc W (leftInverse W s s) Y s s s k))
-    (matEq_trans (matMul_congr_left _ _ _ _ right) (matMul_id_left Y s k))
-  exact matEq_trans (matMul_assoc P W _ s s s k)
-    (matEq_trans (matMul_congr_right P s s k e) (joint_section T s d f X k hd comm hx))
+  have e := matMul_inverse_pair_left Y k right
+  exact matEq_trans (matMul_replace_right P s e) (joint_section T s d f X k hd comm hx)
 
 #print axioms differences_cap
 #print axioms differences_integral
