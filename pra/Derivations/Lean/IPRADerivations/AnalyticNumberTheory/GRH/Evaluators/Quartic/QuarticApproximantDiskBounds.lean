@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.ComplexQuarticContinuedReading
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Nonprincipal.Bounds.NonprincipalApproximantDiskBounds
+import IPRADerivations.AnalyticNumberTheory.Zeta.NonprincipalApproximantDiskBounds
 
 /-!
 # Disk norm inputs for the one-sided quartic approximant

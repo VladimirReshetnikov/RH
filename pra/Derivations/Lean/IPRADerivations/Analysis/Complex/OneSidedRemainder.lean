@@ -1,5 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedSplitPolynomial
+import IPRADerivations.Analysis.Complex.OneSidedSplitPolynomial
 import IPRADerivations.Analysis.Complex.PositiveRealDerivative
+import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 
 /-!
@@ -28,10 +29,10 @@ private theorem coefficient_norm {ι : Type*} [DecidableEq ι] (s picked : Finse
     (houtside : ∀ i ∈ s, i ∉ picked → R ≤ ‖c-α i‖) {i : ι} (hi : i ∈ s) :
     ‖coefficient picked α c R i‖ ≤ R⁻¹ := by
   by_cases hm : i ∈ picked
-  · rw [coefficient, if_pos hm, norm_div, norm_neg, Complex.norm_conj, norm_pow,
+  · rw [coefficient, ite_eq_left hm, norm_div, norm_neg, Complex.norm_conj, norm_pow,
       Complex.norm_real, Real.norm_eq_abs, abs_of_pos hR, norm_sub_rev, div_le_iff₀ (pow_pos hR _)]
     exact (hinside i hm).trans_eq (by field_simp)
-  · rw [coefficient, if_neg hm, norm_inv]
+  · rw [coefficient, ite_eq_right hm, norm_inv]
     exact inv_anti₀ hR (houtside i hi hm)
 
 private theorem normalize_reflected {ι : Type*} [DecidableEq ι] (s picked : Finset ι) (α : ι → ℂ)
@@ -49,12 +50,12 @@ private theorem normalize_reflected {ι : Type*} [DecidableEq ι] (s picked : Fi
     refine Finset.prod_congr rfl fun i hi => ?_
     obtain ⟨hs, hn⟩ := Finset.mem_sdiff.1 hi
     have nz : c-α i ≠ 0 := norm_pos_iff.1 (hR.trans_le (houtside i hs hn))
-    dsimp [f, a, coefficient]; rw [if_neg hn]; field_simp; ring
+    dsimp [f, a, coefficient]; rw [ite_eq_right hn]; field_simp; ring
   have hInProduct : (∏ i ∈ picked, reflected c R (α i) w) =
       (∏ i ∈ picked, (R : ℂ)) * ∏ i ∈ picked, f i := by
     rw [← Finset.prod_mul_distrib]
     refine Finset.prod_congr rfl fun i hi => ?_
-    dsimp [f, a, coefficient, reflected]; rw [if_pos hi]; field_simp; ring
+    dsimp [f, a, coefficient, reflected]; rw [ite_eq_left hi]; field_simp; ring
   rw [reflectedProduct, reflectedProduct, hInProduct, hOutProduct]
   change _ = leading * (∏ i ∈ s \ picked, (c-α i)) *
     (∏ i ∈ picked, reflected c R (α i) c) * ∏ i ∈ s, f i
@@ -191,6 +192,16 @@ private theorem split_logDeriv_partition {ι : Type*} [DecidableEq ι]
     Finset.sum_sub_distrib, ← Finset.sum_sdiff hsub]
   abel
 
+theorem disk_log_ge_one (q j : ℕ) (hq : 0 < q) :
+    1 ≤ Real.log (1600*(q : ℝ)*(j+8)^2) := by
+  have hq1 : (1 : ℝ) ≤ q := by exact_mod_cast hq
+  have hj : (8 : ℝ) ≤ (j : ℝ)+8 := by linarith [Nat.cast_nonneg (α := ℝ) j]
+  have hsq : (64 : ℝ) ≤ ((j : ℝ)+8)^2 := by nlinarith
+  have hmul := mul_le_mul_of_nonneg_right hq1 (sq_nonneg ((j : ℝ)+8))
+  have hbig : (3 : ℝ) ≤ 1600*(q : ℝ)*(j+8)^2 := by linarith
+  apply (Real.le_log_iff_exp_le (by positivity)).2
+  exact Real.exp_one_lt_three.le.trans hbig
+
 /-- The exact (400d) estimate in the unit-bin range of the source. -/
 theorem remainder_400 {ι : Type*} [DecidableEq ι]
     (s picked : Finset ι) (α : ι → ℂ) (leading c : ℂ) (q j : ℕ) (hq : 0 < q)
@@ -204,10 +215,7 @@ theorem remainder_400 {ι : Type*} [DecidableEq ι]
       400*Real.log (1600*(q : ℝ)*(j+8)^2) := by
   have hR : 0 < R := by linarith
   let d := Real.log (1600 * (q : ℝ) * (j + 8) ^ 2)
-  have hd : 0 ≤ d := Real.log_nonneg (by
-    have hq' : (1 : ℝ) ≤ q := mod_cast hq
-    have hsq : (64 : ℝ) ≤ ((j : ℝ) + 8) ^ 2 := by nlinarith [Nat.cast_nonneg (α := ℝ) j]
-    nlinarith)
+  have hd : 0 ≤ d := zero_le_one.trans (disk_log_ge_one q j hq)
   have hlocal w (hw : w ∈ sphere c R) :
       ‖(splitPolynomial s α leading).eval w‖ ≤ 200 * (q : ℝ) * (j + 8) ^ 2 :=
     Complex.norm_le_of_forall_mem_frontier_norm_le isBounded_ball

@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.OneSidedLeftMesh
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedLocalMajorant
+import IPRADerivations.Analysis.Complex.Contours.OneSidedLeftMesh
+import IPRADerivations.Analysis.Complex.Contours.OneSidedLocalMajorant
 import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
@@ -19,12 +19,6 @@ open MeasureTheory Metric Set OneSidedSplitPolynomial OneSidedPoleAverage
 open OneSidedLocalMajorant OneSidedLeftMesh
 open scoped Interval BigOperators
 
-private theorem continuous_line (x : ℝ) : Continuous (fun t : ℝ => (⟨x,t⟩ : ℂ)) := by
-  have he (t : ℝ) : (⟨x,t⟩ : ℂ) = (x : ℂ)+(t : ℂ)*Complex.I := by
-    apply Complex.ext <;> simp [Complex.mul_re,Complex.mul_im]
-  simp_rw [he]
-  fun_prop
-
 /-- A unit bin on the retained line pays the actual norm of the regularized
 logarithmic derivative from the same bin cost used in mesh selection. -/
 theorem integral_phi_le_binCost {ι : Type*} [DecidableEq ι]
@@ -40,7 +34,7 @@ theorem integral_phi_le_binCost {ι : Type*} [DecidableEq ι]
       binCost picked α u (Real.log (1600*(q : ℝ)*(j+8)^2)) η x := by
   let w := fun t : ℝ => (⟨x,t⟩ : ℂ)
   let d := Real.log (1600*(q : ℝ)*(j+8)^2)
-  have hw : Continuous w := continuous_line x
+  have hw : Continuous w := continuous_vertical_line x
   have hno (t : ℝ) (i : ι) (hi : i ∈ s) : w t-α i ≠ 0 := by
     have hb := Complex.abs_re_le_norm (w t-α i)
     change |x-(α i).re| ≤ ‖w t-α i‖ at hb
@@ -63,9 +57,7 @@ theorem integral_phi_le_binCost {ι : Type*} [DecidableEq ι]
     refine ((continuous_finsetSum s fun i hi => (hw.sub continuous_const).inv₀
       (fun t => hno t i hi)).neg.add (continuous_const.div (hw.sub continuous_const) h1)).norm
   have hmc : Continuous (fun t => leftMajorant picked α d η (w t)) :=
-    continuous_const.add (continuous_finsetSum picked fun i _ =>
-      (((hw.sub continuous_const).norm).max continuous_const).inv₀
-        (fun t => (hη.trans_le (le_max_right ‖w t-α i‖ η)).ne'))
+    (continuous_leftMajorant picked α d hη).comp hw
   refine intervalIntegral.integral_mono_on (by linarith) (hΦc.intervalIntegrable _ _) (hmc.intervalIntegrable _ _) ?_
   intro t ht
   have hd : ‖w t-c‖ ≤ 233/128 := by
@@ -101,14 +93,8 @@ theorem select_weighted_phi_bound {ι β : Type*} [DecidableEq ι]
   dsimp only
   let N := meshDivisions s.card J Y
   let d := fun b => Real.log (1600*(q : ℝ)*(index b+8)^2)
-  have hd (b : β) (_ : b ∈ bins) : 1 ≤ d b := by
-    have q1 : (1 : ℝ) ≤ q := by exact_mod_cast hq
-    have j1 : (8 : ℝ) ≤ (index b : ℝ)+8 := by linarith [Nat.cast_nonneg (α := ℝ) (index b)]
-    have jb : (64 : ℝ) ≤ ((index b : ℝ)+8)^2 := by nlinarith
-    have qj := mul_le_mul_of_nonneg_right q1 (sq_nonneg ((index b : ℝ)+8))
-    have hlarge : (3 : ℝ) ≤ 1600*(q : ℝ)*(index b+8)^2 := by linarith
-    apply (Real.le_log_iff_exp_le (by positivity)).2
-    exact Real.exp_one_lt_three.le.trans hlarge
+  have hd (b : β) (_ : b ∈ bins) : 1 ≤ d b :=
+    OneSidedRemainder.disk_log_ge_one q (index b) hq
   have hn (b : β) (hb : b ∈ bins) : ((picked b).card : ℝ) ≤ 45*d b :=
     (contour_root_caps s (picked b) ∅ α leading (center b) q (index b) (hsub b hb)
       (Finset.empty_subset _) (fun i hi => (hinside b hb i hi).trans (hhi b hb).le)

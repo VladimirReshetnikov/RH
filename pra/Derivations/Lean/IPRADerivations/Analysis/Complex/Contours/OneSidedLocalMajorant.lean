@@ -1,13 +1,12 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedRemainder
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedPoleAverage
+import IPRADerivations.Analysis.Complex.OneSidedRemainder
+import IPRADerivations.Analysis.Complex.Contours.OneSidedPoleAverage
 
 /-!
-# The actual logarithmic derivative under the truncated left majorant
+# Truncating the poles of a regularized logarithmic derivative
 
-On a retained left line, horizontal root clearance implies the
-clearance of every point of the line. The truncated pole terms then
-equal the original absolute poles. The constant two pays for the
-principal-character pole at one.
+On a separated contour, each truncated pole agrees with its reciprocal
+distance. Distance at least `1/2` from one bounds the regularizer by two.
+Both estimates apply to the vertical and horizontal sides.
 -/
 
 set_option autoImplicit false
@@ -36,6 +35,29 @@ theorem unit_bin_distance {c z : ℂ} (hc : c.re = 2)
   rw [Complex.sq_norm,Complex.normSq_apply,Complex.sub_re,Complex.sub_im]
   nlinarith
 
+/-- Any bound by simple poles and a remainder gives the same truncated
+majorant wherever the poles and the point one have sufficient clearance. -/
+theorem phi_bounded_by_majorant {ι : Type*} {s picked : Finset ι} {α : ι → ℂ}
+    {leading δ z : ℂ} {d η : ℝ} (hsub : picked ⊆ s) (hδ : ‖δ‖ ≤ 1) (hη : 0 < η)
+    (hone : 1/2 ≤ ‖z-1‖) (hd : ∀ i ∈ s, η ≤ ‖z-α i‖)
+    (hlog : (∀ i ∈ s, z ≠ α i) →
+      ‖logDeriv (fun w => (splitPolynomial s α leading).eval w) z‖ ≤
+        850*d + ∑ i ∈ picked, ‖z-α i‖⁻¹) :
+    ‖phi s α leading δ z‖ ≤ leftMajorant picked α d η z := by
+  have hP := hlog fun i hi => sub_ne_zero.1 (norm_pos_iff.1 (hη.trans_le (hd i hi)))
+  have hreg : ‖δ/(z-1)‖ ≤ 2 := by
+    rw [norm_div]
+    exact (div_le_iff₀ (by linarith)).2 (by linarith)
+  have hsum :
+      (∑ i ∈ picked, truncatedPole (α i) η z) = ∑ i ∈ picked, ‖z-α i‖⁻¹ := by
+    refine Finset.sum_congr rfl fun i hi => ?_
+    rw [truncatedPole,max_eq_left (hd i (hsub hi))]
+  have hPhi := norm_add_le (-logDeriv (fun w => (splitPolynomial s α leading).eval w) z) (δ/(z-1))
+  rw [norm_neg] at hPhi
+  unfold phi leftMajorant
+  rw [hsum]
+  linarith
+
 /-- The local bound for the actual split polynomial and regularizer
 on a retained left side. The same truncated terms enter the checked
 weighted mesh cost. -/
@@ -49,27 +71,13 @@ theorem phi_bounded_by_left_majorant {ι : Type*} [DecidableEq ι]
     {z : ℂ} (hz : ‖z-c‖ ≤ 233/128) (hzLeft : z.re ≤ 3/8)
     (hδ : ‖δ‖ ≤ 1) (hη : 0 < η) (hsep : ∀ i ∈ s, η ≤ |z.re-(α i).re|) :
     ‖phi s α leading δ z‖ ≤ leftMajorant picked α (Real.log (1600*(q : ℝ)*(j+8)^2)) η z := by
-  have hd (i : ι) (hi : i ∈ s) : η ≤ ‖z-α i‖ := by
-    refine (hsep i hi).trans ?_
-    simpa only [Complex.sub_re] using Complex.abs_re_le_norm (z-α i)
-  have hno (i : ι) (hi : i ∈ s) : z ≠ α i := sub_ne_zero.1 (norm_pos_iff.1 (hη.trans_le (hd i hi)))
-  have hP := split_logDeriv_850 s picked α leading c q j hq hRlo hRhi hsub hinside houtside hbound hcenter hz hno
-  have hone : (5/8 : ℝ) ≤ ‖z-1‖ := by
-    have t := Complex.abs_re_le_norm (z-1)
+  refine phi_bounded_by_majorant hsub hδ hη ?_ ?_
+    (split_logDeriv_850 s picked α leading c q j hq hRlo hRhi hsub hinside houtside hbound hcenter hz)
+  · have t := Complex.abs_re_le_norm (z-1)
     rw [Complex.sub_re,Complex.one_re,abs_of_nonpos (by linarith)] at t
     linarith
-  have hreg : ‖δ/(z-1)‖ ≤ 2 := by
-    rw [norm_div]
-    apply (div_le_iff₀ (by linarith)).2
-    linarith
-  have hsum :
-      (∑ i ∈ picked, truncatedPole (α i) η z) = ∑ i ∈ picked, ‖z-α i‖⁻¹ := by
-    refine Finset.sum_congr rfl fun i hi => ?_
-    rw [truncatedPole,max_eq_left (hd i (hsub hi))]
-  have hPhi := norm_add_le (-logDeriv (fun w => (splitPolynomial s α leading).eval w) z) (δ/(z-1))
-  rw [norm_neg] at hPhi
-  unfold phi leftMajorant
-  rw [hsum]
-  linarith
+  · intro i hi
+    refine (hsep i hi).trans ?_
+    simpa only [Complex.sub_re] using Complex.abs_re_le_norm (z-α i)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.OneSidedLocalMajorant

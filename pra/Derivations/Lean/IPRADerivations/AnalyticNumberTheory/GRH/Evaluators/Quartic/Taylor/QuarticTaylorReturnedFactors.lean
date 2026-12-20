@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.Taylor.QuarticTaylorDiskProgram
 import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianCoefficientError
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedSplitPolynomial
+import IPRADerivations.Analysis.Complex.OneSidedSplitPolynomial
 
 /-!
 # Reading the actual translated root product

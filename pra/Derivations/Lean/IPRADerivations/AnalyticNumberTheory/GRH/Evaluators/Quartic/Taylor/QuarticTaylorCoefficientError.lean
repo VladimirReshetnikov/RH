@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.Taylor.QuarticTaylorCoefficientReading
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.QuarticDirichletCoefficients
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Polynomials.SplitPolynomialPerturbation
+import IPRADerivations.Analysis.Complex.SplitPolynomialPerturbation
 
 /-!
 # Quantitative correctness of the computed quartic Taylor coefficients

@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.Zeta.OrderedDirichletSeries
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedRadiusChoice
+import IPRADerivations.Analysis.Complex.Contours.OneSidedRadiusChoice
 import Mathlib.NumberTheory.LSeries.DirichletContinuation
 import Mathlib.NumberTheory.DirichletCharacter.Bounds
 
@@ -22,7 +22,7 @@ open OneSidedSplitPolynomial OneSidedRadiusChoice OneSidedLeftMesh OneSidedLocal
 private theorem term_norm_le {q : ℕ} (χ : DirichletCharacter ℂ q)
     {z : ℂ} (hz : 0 ≤ z.re) (k : ℕ) :
     ‖LSeries.term (χ ·) z (k+1)‖ ≤ 1 := by
-  rw [LSeries.norm_term_eq,if_neg (Nat.succ_ne_zero k)]
+  rw [LSeries.norm_term_eq,ite_eq_right (Nat.succ_ne_zero k)]
   have h := Real.one_le_rpow (show (1 : ℝ) ≤ ((k+1 : ℕ) : ℝ) by exact_mod_cast Nat.succ_pos k) hz
   exact (div_le_one (zero_lt_one.trans_le h)).2 ((χ.norm_le_one _).trans h)
 
@@ -59,7 +59,7 @@ theorem norm_on_positive_disk {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ 
 private theorem term_at_two_norm_le {q : ℕ} (χ : DirichletCharacter ℂ q)
     {z : ℂ} (hz : z.re = 2) {k : ℕ} (hk : 0 < k) :
     ‖LSeries.term (χ ·) z k‖ ≤ 1/(k : ℝ)^2 := by
-  rw [LSeries.norm_term_eq,if_neg hk.ne',hz,show (2 : ℝ) = (↑(2 : ℕ) : ℝ) by norm_num,Real.rpow_natCast]
+  rw [LSeries.norm_term_eq,ite_eq_right hk.ne',hz,show (2 : ℝ) = (↑(2 : ℕ) : ℝ) by norm_num,Real.rpow_natCast]
   exact div_le_div_of_nonneg_right (χ.norm_le_one _) (sq_nonneg _)
 
 private theorem translate_tail_sum (N : ℕ) :

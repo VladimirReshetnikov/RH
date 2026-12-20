@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.GaussianTaylorGrid
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Polynomials.SplitPolynomialPerturbation
+import IPRADerivations.Analysis.Complex.SplitPolynomialPerturbation
 
 /-!
 # Explicit root magnitude bound for a rounded Taylor polynomial

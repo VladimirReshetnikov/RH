@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Horizontal.RetainedHorizontalContourFoldReading
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedRectangleResidues
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Horizontal.OneSidedHorizontalMesh
+import IPRADerivations.Analysis.Complex.Contours.OneSidedRectangleResidues
+import IPRADerivations.Analysis.Complex.Contours.OneSidedHorizontalMesh
 import IPRADerivations.Foundations.BoundedSyntax
 
 /-! # Exact residue membership for the retained split roots -/

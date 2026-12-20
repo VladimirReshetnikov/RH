@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedPoleAverage
+import IPRADerivations.Analysis.Complex.Contours.OneSidedPoleAverage
 import Mathlib.MeasureTheory.Integral.Average
 
 /-!
@@ -167,22 +167,15 @@ private theorem truncatedPole_horizontal_change (a : ℂ) {η : ℝ} (hη : 0 < 
 noncomputable def binCost {ι : Type*} (roots : Finset ι) (α : ι → ℂ) (u d η c : ℝ) : ℝ :=
   ∫ t in u..(u+1), leftMajorant roots α d η ⟨c,t⟩
 
+theorem continuous_vertical_line (x : ℝ) : Continuous (fun t : ℝ => (⟨x,t⟩ : ℂ)) :=
+  Complex.equivRealProdCLM.symm.continuous.comp (continuous_const.prodMk continuous_id)
+
 private theorem binCost_change {ι : Type*} (roots : Finset ι) (α : ι → ℂ) (u d : ℝ) {η : ℝ}
     (hη : 0 < η) (c e : ℝ) :
     |binCost roots α u d η c-binCost roots α u d η e| ≤ ((roots.card : ℝ)/η^2)*|c-e| := by
   have hc (x : ℝ) : IntervalIntegrable (fun t : ℝ => leftMajorant roots α d η ⟨x,t⟩)
-      (volume : Measure ℝ) u (u+1) := by
-    apply Continuous.intervalIntegrable
-    have h (i : ι) : Continuous (fun t : ℝ => truncatedPole (α i) η ⟨x,t⟩) := by
-      unfold truncatedPole
-      have ht : Continuous (fun t : ℝ => (⟨x,t⟩ : ℂ)) := by
-        have eq (t : ℝ) : (⟨x,t⟩ : ℂ) = (x : ℂ)+(t : ℂ)*Complex.I := by
-          apply Complex.ext <;> simp [Complex.mul_re,Complex.mul_im]
-        simp_rw [eq]
-        fun_prop
-      exact (((ht.sub continuous_const).norm).max continuous_const).inv₀
-        (fun t => (hη.trans_le (le_max_right _ _)).ne')
-    exact continuous_const.add (continuous_finsetSum roots fun i _ => h i)
+      (volume : Measure ℝ) u (u+1) :=
+    ((continuous_leftMajorant roots α d hη).comp (continuous_vertical_line x)).intervalIntegrable _ _
   rw [binCost,binCost,← intervalIntegral.integral_sub (hc c) (hc e), ← Real.norm_eq_abs]
   have hbound (t : ℝ) :
       ‖leftMajorant roots α d η ⟨c,t⟩ - leftMajorant roots α d η ⟨e,t⟩‖ ≤

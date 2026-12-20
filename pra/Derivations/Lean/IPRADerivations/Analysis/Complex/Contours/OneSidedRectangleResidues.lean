@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.Complex.Contours.OneSidedRectanglePole
 import IPRADerivations.Analysis.Complex.Contours.OneSidedSquareWinding
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedLocalMajorant
+import IPRADerivations.Analysis.Complex.Contours.OneSidedLocalMajorant
 
 /-!
 # Signed contour identity for a split polynomial
@@ -36,7 +36,7 @@ theorem weighted_pole {a b c d : ℝ} (hab : a ≤ b) (hcd : c ≤ d)
       if p ∈ region a b c d then (2 : ℂ)*Real.pi*I*K p else 0 := by
   classical
   by_cases hr : p ∈ region a b c d
-  · rw [if_pos hr]
+  · rw [ite_eq_left hr]
     have hsDiff := (Complex.differentiableOn_dslope (hu.mem_nhds (hbox hr))).2 hK
     have hs0 := rectIntegral_eq_zero hab hcd (hsDiff.mono hbox)
     have hout := (interior_pole_eq_unit_square (interior_of_mem_of_not_boundary hr hp)).trans
@@ -56,7 +56,7 @@ theorem weighted_pole {a b c d : ℝ} (hab : a ≤ b) (hcd : c ≤ d)
     rw [rectIntegral_congr hab hcd hEq, rectIntegral_add hsd hpc, hs0, zero_add,
       rectIntegral_const_mul, hout]
     ring
-  · rw [if_neg hr]
+  · rw [ite_eq_right hr]
     apply rectIntegral_eq_zero hab hcd
     intro z hz
     have hne : z-p ≠ 0 := sub_ne_zero.mpr fun he => hr (he ▸ hz)

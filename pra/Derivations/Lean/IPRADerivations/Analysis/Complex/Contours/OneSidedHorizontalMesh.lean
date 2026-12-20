@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Horizontal.OneSidedHorizontalMean
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.OneSidedLeftMesh
+import IPRADerivations.Analysis.Complex.Contours.OneSidedHorizontalMean
+import IPRADerivations.Analysis.Complex.Contours.OneSidedLeftMesh
 
 /-!
 # One rational height for the two horizontal sides

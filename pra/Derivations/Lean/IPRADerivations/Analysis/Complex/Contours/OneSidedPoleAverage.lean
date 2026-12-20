@@ -170,7 +170,7 @@ theorem left_majorant_area_mean {ι : Type*} (s : Finset ι) (α : ι → ℂ) (
     (Finset.sum_le_sum fun i _ => pole_leftStrip_le u (α i) hη).trans_eq (by simp [nsmul_eq_mul])
   linarith
 
-private theorem continuous_leftMajorant {ι : Type*} (s : Finset ι) (α : ι → ℂ) (d : ℝ)
+theorem continuous_leftMajorant {ι : Type*} (s : Finset ι) (α : ι → ℂ) (d : ℝ)
     {η : ℝ} (hη : 0 < η) : Continuous (leftMajorant s α d η) :=
   continuous_const.add (continuous_finsetSum s fun i _ => truncatedPole_continuous (α i) hη)
 

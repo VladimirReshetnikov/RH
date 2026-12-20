@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedSplitPolynomial
+import IPRADerivations.Analysis.Complex.OneSidedSplitPolynomial
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Analysis.Polynomial.CauchyBound
 
@@ -97,7 +97,7 @@ theorem cauchyBound_le_of_coefficient_bounds (P : Polynomial ℂ) {D M : ℝ}
   have hsup : (Finset.range P.natDegree).sup (fun j => ‖P.coeff j‖₊) ≤ (⟨M, hM⟩ : ℝ≥0) :=
     Finset.sup_le_iff.2 fun j hj => hcoef j (Finset.mem_range.1 hj)
   have hlead' : 0 < ‖P.leadingCoeff‖ := (one_div_pos.2 hD).trans_le hlead
-  simp only [Polynomial.cauchyBound, NNReal.coe_add, NNReal.coe_div, coe_nnnorm, NNReal.coe_one]
+  simp only [Polynomial.cauchyBound, NNReal.coe_add, NNReal.coe_div, coe_nnNorm, NNReal.coe_one]
   refine _root_.add_le_add ((div_le_iff₀ hlead').2 ?_) le_rfl
   calc
     _ ≤ M := NNReal.coe_le_coe.2 hsup

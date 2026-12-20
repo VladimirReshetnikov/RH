@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedSelectedLeftBound
+import IPRADerivations.Analysis.Complex.Contours.OneSidedSelectedLeftBound
 
 /-!
 # Finite rational disk radii for the split contour polynomial
@@ -24,7 +24,7 @@ private theorem radius_injective (n : ℕ) : Function.Injective (radiusChoice n)
   intro i j h
   have hn : 0 < ((320*(n+2) : ℕ) : ℝ) := by positivity
   unfold radiusChoice at h
-  have he := (div_left_inj' hn.ne').1 h
+  have he := (div_left_inj₀ hn.ne').1 h
   push_cast at he
   exact_mod_cast (show (i : ℝ) = j by linarith)
 

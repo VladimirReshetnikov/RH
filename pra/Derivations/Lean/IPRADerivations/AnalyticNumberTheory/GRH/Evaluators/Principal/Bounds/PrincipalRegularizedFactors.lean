@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedPrincipalEulerFactors
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Nonprincipal.Bounds.NonprincipalApproximantDiskBounds
+import IPRADerivations.AnalyticNumberTheory.Zeta.NonprincipalApproximantDiskBounds
 import Mathlib.Data.Nat.Factorization.Basic
 
 /-!

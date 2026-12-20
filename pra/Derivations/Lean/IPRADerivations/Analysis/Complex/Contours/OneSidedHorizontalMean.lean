@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedLocalMajorant
+import IPRADerivations.Analysis.Complex.Contours.OneSidedLocalMajorant
 
 /-!
 # The horizontal mean in the one-sided contour argument
@@ -60,11 +60,8 @@ theorem majorant_area_mean {ι : Type*} (s : Finset ι) (α : ι → ℂ) (u : �
   linarith
 
 theorem continuous_majorant {ι : Type*} (s : Finset ι) (α : ι → ℂ) (d : ℝ)
-    {η : ℝ} (hη : 0 < η) : Continuous (leftMajorant s α d η) := by
-  refine continuous_const.add (continuous_finsetSum s fun i _ => ?_)
-  unfold truncatedPole
-  exact ((continuous_id.sub continuous_const).norm.max continuous_const).inv₀
-    (fun z => (hη.trans_le (le_max_right ‖z-α i‖ η)).ne')
+    {η : ℝ} (hη : 0 < η) : Continuous (leftMajorant s α d η) :=
+  continuous_leftMajorant s α d hη
 
 /-- Integrated bounded cost along the horizontal segment. -/
 noncomputable def horizontalCost {ι : Type*} (s : Finset ι) (α : ι → ℂ)
@@ -116,26 +113,12 @@ theorem phi_bounded_by_horizontal_majorant {ι : Type*} [DecidableEq ι]
     {z : ℂ} (hz : ‖z-c‖ ≤ 233/128) (hzTop : 1 ≤ |z.im|)
     (hδ : ‖δ‖ ≤ 1) (hη : 0 < η) (hsep : ∀ i ∈ s, η ≤ |z.im-(α i).im|) :
     ‖phi s α leading δ z‖ ≤ leftMajorant picked α (Real.log (1600*(q : ℝ)*(j+8)^2)) η z := by
-  have hd (i : ι) (hi : i ∈ s) : η ≤ ‖z-α i‖ := by
+  refine phi_bounded_by_majorant hsub hδ hη ?_ ?_
+    (split_logDeriv_850 s picked α leading c q j hq hRlo hRhi hsub hinside houtside hbound hcenter hz)
+  · refine le_trans (by norm_num : (1/2 : ℝ) ≤ 1) (hzTop.trans ?_)
+    simpa only [Complex.sub_im,Complex.one_im,sub_zero] using Complex.abs_im_le_norm (z-1)
+  · intro i hi
     refine (hsep i hi).trans ?_
     simpa only [Complex.sub_im] using Complex.abs_im_le_norm (z-α i)
-  have hno (i : ι) (hi : i ∈ s) : z ≠ α i :=
-    sub_ne_zero.1 (norm_pos_iff.1 (hη.trans_le (hd i hi)))
-  have hP := split_logDeriv_850 s picked α leading c q j hq hRlo hRhi hsub hinside houtside hbound hcenter hz hno
-  have hone : (1 : ℝ) ≤ ‖z-1‖ := by
-    refine hzTop.trans ?_
-    simpa only [Complex.sub_im,Complex.one_im,sub_zero] using Complex.abs_im_le_norm (z-1)
-  have hreg : ‖δ/(z-1)‖ ≤ 2 := by
-    rw [norm_div]
-    exact (div_le_iff₀ (by linarith)).2 (by linarith)
-  have hsum :
-      (∑ i ∈ picked, truncatedPole (α i) η z) = ∑ i ∈ picked, ‖z-α i‖⁻¹ := by
-    refine Finset.sum_congr rfl fun i hi => ?_
-    rw [truncatedPole,max_eq_left (hd i (hsub hi))]
-  have hPhi := norm_add_le (-logDeriv (fun w => (splitPolynomial s α leading).eval w) z) (δ/(z-1))
-  rw [norm_neg] at hPhi
-  unfold phi leftMajorant
-  rw [hsum]
-  linarith
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.OneSidedHorizontalMean
