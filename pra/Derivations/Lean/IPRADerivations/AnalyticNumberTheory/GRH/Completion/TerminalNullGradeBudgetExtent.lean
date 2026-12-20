@@ -11,20 +11,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.GradeBudget
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open LeanProofs.ConciseIPRA
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence sequence_decode)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalModelInstances (all_iff)
-open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend)
-local notation "ctx" => TerminalRateAccount.item
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
+local notation "ctx" => LeanProofs.IPRA.Foundations.MaximalContexts.item
 
 open TerminalFillingKronecker (totalDegree labelRange)
-
-variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 def sizes (p E F k : PTm 1) :=
   sequence (pw (Syn.shift p) (entry (Syn.shift E) (entry (Syn.shift F) (var 0))) + one) k (var 0)
@@ -38,7 +30,7 @@ theorem size_at {Δ : List (Fm PTm 1)} (p E F k j : PTm 1) (hj : Δ ⊢[PRAAx] l
 
 variable {M : PRAModel} {v : M.V} (a : FamilyNetwork 1)
 
-theorem mixed_extent (gen : Generated M v) (b F T X k : PTm 1)
+theorem mixed_extent (b F T X k : PTm 1)
     (perm : a.permutation ∈ theory M v) (hf : labelRange F k a.r ∈ theory M v)
     (cells : ∀ j : PTm 1, lt j k ∈ theory M v →
       let z := entry T j
@@ -48,18 +40,16 @@ theorem mixed_extent (gen : Generated M v) (b F T X k : PTm 1)
       (outerDegree (entry X j) a.N ≐ pw a.p (entry a.edges (entry F j))) ∈ theory M v) :
     (totalDegree (ledger (mixedSlots a b F T X) (slotCount a.Q b) (var 0) k) (slotCount a.Q b) ≐
       totalDegree (sizes a.p a.edges F k) k) ∈ theory M v := by
-  refine ledger_matches gen _ _ _ _ _ ?_
+  refine ledger_matches _ _ _ _ _ ?_
   intro j hj
   obtain ⟨hs,hg,hk,hi,active,degree⟩ := cells j hj
-  have z := prepend perm (prepend hs (prepend hf (prepend hj
-    (by simp [Uses] : Uses (theory M v) []))))
-  have ht := close (maximal M v) z (both_ends a _ _ (ctx z 0) (ctx z 1)
+  have z := ipra_uses [perm, hs, hf, hj]
+  have ht := of_derivation z (both_ends a _ _ (ctx z 0) (ctx z 1)
     (label_at _ _ _ _ (ctx z 2) (ctx z 3))).andE₁
-  have d := mixed_degree gen _ _ _ _ _ _ _ _ _ hs ht hi hg hk active
-  have u := prepend d (prepend degree z)
+  have d := mixed_degree _ _ _ _ _ _ _ _ _ hs ht hi hg hk active
   rw [slots_at]
-  exact close (maximal M v) u ((ctx u 0).eqTrans
-    ((congrAdd (ctx u 1) (.eqRefl _)).eqTrans (size_at _ _ _ _ _ (ctx u 5)).eqSymm))
+  exact of_derivation (ipra_uses [d, degree, hj]) (Prf.hyp0.eqTrans
+    ((congrAdd Prf.hyp1 (.eqRefl _)).eqTrans (size_at _ _ _ _ _ Prf.hyp2).eqSymm))
 
 #print axioms size_at
 #print axioms mixed_extent

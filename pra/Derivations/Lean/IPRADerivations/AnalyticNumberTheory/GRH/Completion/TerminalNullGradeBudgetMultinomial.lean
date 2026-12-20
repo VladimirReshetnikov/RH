@@ -12,23 +12,14 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.GradeBudget
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open LeanProofs.ConciseIPRA
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalModelInstances (all_iff)
-open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend)
-local notation "ctx" => TerminalRateAccount.item
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
 
 open MinorSource (records degree)
 open MinorAxis (setup)
 open TerminalFillingTraceLabelCounts (degreeCounts)
 open TerminalFillingKronecker (labelRange)
-
-variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 variable {M : PRAModel} {v : M.V} (a : FamilyNetwork 1)
 
@@ -69,7 +60,7 @@ theorem slots_at (b F T X j : PTm 1) :
     subst_partnerIndex,subst_dirRow,sample_read_shift,Syn.subst_var,Matrix.cons_val_zero]
   rfl
 
-theorem mixed_budget (gen : Generated M v) (D I F T X k E V G C m b e w : PTm 1)
+theorem mixed_budget (D I F T X k E V G C m b e w : PTm 1)
     (hb : le b a.N ∈ theory M v)
     (shape : setup (records a.records E V G C m a.Q b) a.records a.Q ∈ theory M v)
     (support : live (records a.records E V G C m a.Q b) a.records a.Q b e ∈ theory M v)
@@ -86,14 +77,13 @@ theorem mixed_budget (gen : Generated M v) (D I F T X k E V G C m b e w : PTm 1)
       (slotCount a.Q b) ∈ theory M v) :
     le (ap2 (sumF (mixedTerms a D I F T X)) k (var 0))
       (I * a.cost + (pw a.p a.J * D) * w) ∈ theory M v := by
-  refine ledger_budget_in_model a gen (mixedSlots a b F T X) _ (var 0) _ _ E V G C m b
+  refine ledger_budget_in_model a (mixedSlots a b F T X) _ (var 0) _ _ E V G C m b
     (charges a b) D I e w hb shape support num hw ?_ used
   intro j hj
   obtain ⟨hs,hg,hk,hi,active⟩ := cells j hj
-  have z := prepend hf (prepend hj (by simp [Uses] : Uses (theory M v) []))
-  have hu := close (maximal M v) z (label_at _ _ _ _ (ctx z 0) (ctx z 1))
+  have hu := of_derivation (ipra_uses [hf, hj]) (label_at _ _ _ _ Prf.hyp0 Prf.hyp1)
   rw [terms_at,slots_at]
-  exact mixed_bound a gen b D I _ _ _ _ _ _ hb perm hs hu hg hk hi active
+  exact mixed_bound a b D I _ _ _ _ _ _ hb perm hs hu hg hk hi active
 
 #print axioms terms_at
 #print axioms slots_at

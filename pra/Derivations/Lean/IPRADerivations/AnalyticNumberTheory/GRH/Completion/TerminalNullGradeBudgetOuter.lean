@@ -11,17 +11,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.GradeBudget
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open LeanProofs.ConciseIPRA
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalModelInstances (all_iff)
-open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend)
-local notation "ctx" => TerminalRateAccount.item
-
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
+local notation "ctx" => LeanProofs.IPRA.Foundations.MaximalContexts.item
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -42,7 +35,7 @@ def mixedGrade (D I s u C g j i : PTm 1) :=
 def mixedUsage (b s u C g j i : PTm 1) :=
   mixed a.Q b s (partner a u s) i C a.N g j
 
-theorem mixed_bound (gen : Generated M v) (b D I s u C g j i : PTm 1)
+theorem mixed_bound (b D I s u C g j i : PTm 1)
     (hb : le b a.N ∈ theory M v) (perm : a.permutation ∈ theory M v)
     (hs : lt s a.Q ∈ theory M v) (hu : lt u a.r ∈ theory M v)
     (hg : lt (succ g) b ∈ theory M v) (hj : lt j (succ g) ∈ theory M v)
@@ -51,19 +44,19 @@ theorem mixed_bound (gen : Generated M v) (b D I s u C g j i : PTm 1)
       (TerminalJetChain.charge (common a b D I) (mixedUsage a b s u C g j i) (slotCount a.Q b))
       ∈ theory M v := by
   let t := partner a u s
-  have z := prepend perm (prepend hs (prepend hu (by simp [Uses] : Uses (theory M v) [])))
-  have hm := close (maximal M v) z (both_ends a s u (ctx z 0) (ctx z 1) (ctx z 2)).andE₂.andE₁
-  have d := cross_bound gen patternBody sourceHeightBody sourceChargeBody (slotCount a.Q b)
-    (common a b D I) (patternData a.Q b s i C) I (pw a.p a.J * D)
+  have ends := of_derivation (ipra_uses [perm, hs, hu]) (both_ends a s u Prf.hyp0 Prf.hyp1 Prf.hyp2)
+  have hm := of_derivation (ipra_uses [ends]) Prf.hyp0.andE₂.andE₁
+  have d := cross_bound (M := M) (v := v) patternBody sourceHeightBody sourceChargeBody
+    (slotCount a.Q b) (common a b D I) (patternData a.Q b s i C) I (pw a.p a.J * D)
     (heightData a s t C i) (chargeData a s t C i) a.N
-    (fun h hh => height_bound a gen b D I s t C i h hb hs hi hh hm active)
-  have q := prepend d (prepend hb (prepend hg (prepend hj (prepend hi z))))
-  have r := both_ends a s u (ctx q 5) (ctx q 6) (ctx q 7)
+    (fun h hh => height_bound a b D I s t C i h hb hs hi hh hm active)
+  have q := ipra_uses [d, hb, hg, hj, hi, ends]
+  have r := ctx q 5
   have pay := direction_le a b (opposite a) D I t s g j i (ctx q 1) r.andE₁
     (ctx q 2) (ctx q 3) (ctx q 4) r.andE₂.andE₂
   have one := charge_one (common a b D I) (slotCount a.Q b) (index b t g j i)
     (column_slot_lt _ _ _ _ _ _ r.andE₁ (ctx q 2) (ctx q 3) (ctx q 4))
-  exact close (maximal M v) q (le_congr (separate _ _ _ _ _ _).eqSymm
+  exact of_derivation q (le_congr (separate _ _ _ _ _ _).eqSymm
     (charge_merge _ _ _ _).eqSymm (Common.add_le_add (ctx q 0)
       (le_congr (.eqRefl _) one.eqSymm pay)))
 

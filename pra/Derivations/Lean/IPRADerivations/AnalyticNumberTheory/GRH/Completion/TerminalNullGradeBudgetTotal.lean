@@ -11,16 +11,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.GradeBudget
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open LeanProofs.ConciseIPRA
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalModelInstances (all_iff)
-open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend)
-local notation "ctx" => TerminalRateAccount.item
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
+local notation "ctx" => LeanProofs.IPRA.Foundations.MaximalContexts.item
 
 open MinorSource (records degree)
 open MinorAxis (setup)
@@ -37,7 +31,7 @@ variable {M : PRAModel} {v : M.V} (a : FamilyNetwork 1)
 
 def charges (b : PTm 1) := tariffs a (opposite a) b
 
-theorem grid_budget (gen : Generated M v) (D I F T t N R Z k E V G C m b e w : PTm 1)
+theorem grid_budget (D I F T t N R Z k E V G C m b e w : PTm 1)
     (hb : le b a.N ∈ theory M v)
     (shape : setup (records a.records E V G C m a.Q b) a.records a.Q ∈ theory M v)
     (support : live (records a.records E V G C m a.Q b) a.records a.Q b e ∈ theory M v)
@@ -53,13 +47,12 @@ theorem grid_budget (gen : Generated M v) (D I F T t N R Z k E V G C m b e w : P
       (slotCount a.Q b) ∈ theory M v) :
     le (ap2 (sumF (takeGrade (a.gradeGrid D I F T t N) R Z)) k (var 0))
       (I * a.cost + (pw a.p a.J * D) * w) ∈ theory M v := by
-  refine ledger_budget_in_model a gen (takeSlots a b F T R Z) _ (var 0) _ _ E V G C m b
+  refine ledger_budget_in_model a (takeSlots a b F T R Z) _ (var 0) _ _ E V G C m b
     (charges a b) D I e w hb shape support num hw ?_ used
   intro j hj
   obtain ⟨hr,hz,hi,fit⟩ := cells j hj
-  have u := prepend hb (prepend perm (prepend hr (prepend hz (prepend hf
-    (prepend hi (prepend fit (by simp [Uses] : Uses (theory M v) [])))))))
-  exact close (maximal M v) u (grid_bound a b D I F T t N R Z j (ctx u 0) (ctx u 1)
+  have u := ipra_uses [hb, perm, hr, hz, hf, hi, fit]
+  exact of_derivation u (grid_bound a b D I F T t N R Z j (ctx u 0) (ctx u 1)
     (ctx u 2) (ctx u 3) (label_at _ _ _ _ (ctx u 4) (ctx u 2)) (ctx u 5) (ctx u 6))
 
 #print axioms label_at

@@ -4534,7 +4534,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullGradeBudgetUsage`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradeBudgetUsage.lean) | Recover the exact expense from the two combined exponent vectors. |
 | [`GRH/Completion/TerminalNullGradeBudgetLedger`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradeBudgetLedger.lean) | Sum the exponent vectors for a list of selections with repetitions. |
 | [`GRH/Completion/TerminalNullGradeBudgetSum`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradeBudgetSum.lean) | Bound the total requested grade by containment in a live exponent. |
-| [`GRH/Completion/TerminalNullGradeBudgetModel`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradeBudgetModel.lean) | Read paired usage and grade on a selected cell in a generated model. |
+| [`GRH/Completion/TerminalNullGradeBudgetModel`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradeBudgetModel.lean) | Read paired usage and grade on a selected cell at any model point. |
 | [`GRH/Completion/TerminalNullGradeBudgetGrid`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradeBudgetGrid.lean) | Sum the usage of the selected grid cells along a route. |
 | [`GRH/Completion/TerminalNullGradeBudgetTotal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradeBudgetTotal.lean) | Apply the exponent budget to a list of selected cells of the grade grid. |
 | [`GRH/Completion/TerminalNullGradeBudgetMixed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradeBudgetMixed.lean) | Represent repeated source exponents by point powers. |

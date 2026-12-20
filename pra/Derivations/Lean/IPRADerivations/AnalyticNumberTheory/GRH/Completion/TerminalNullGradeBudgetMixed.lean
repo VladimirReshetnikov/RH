@@ -11,17 +11,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.GradeBudget
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalModelInstances (all_iff)
-open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend)
-local notation "ctx" => TerminalRateAccount.item
-
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -55,18 +46,17 @@ theorem cross_sum (f g : PTm 2) (I L x y k : PTm n) :
 
 variable {M : PRAModel} {v : M.V}
 
-theorem cross_bound (gen : Generated M v) (r f g : PTm 2) (N C u I L x y k : PTm 1)
+theorem cross_bound (r f g : PTm 2) (N C u I L x y k : PTm 1)
     (h : ∀ i : PTm 1, lt i k ∈ theory M v →
       le (I * inst2 f i x + L * inst2 g i y)
         (TerminalJetChain.charge C (inst2 r i u) N) ∈ theory M v) :
     le (I * ap2 (sumF f) k x + L * ap2 (sumF g) k y)
       (TerminalJetChain.charge C (ledger r N u k) N) ∈ theory M v := by
-  have d := ledger_in_model gen r (crossBody f g) N C u (crossData I L x y) k (by
+  have d := ledger_in_model (M := M) (v := v) r (crossBody f g) N C u (crossData I L x y) k (by
     intro i hi
-    have a := prepend (h i hi) (by simp [Uses] : Uses (theory M v) [])
-    exact close (maximal M v) a (le_congr (cross_at _ _ _ _ _ _ _).eqSymm (.eqRefl _) (ctx a 0)))
-  have a := prepend d (by simp [Uses] : Uses (theory M v) [])
-  exact close (maximal M v) a (le_congr (cross_sum f g I L x y k) (.eqRefl _) (ctx a 0))
+    exact of_derivation (ipra_uses [h i hi])
+      (le_congr (cross_at _ _ _ _ _ _ _).eqSymm (.eqRefl _) Prf.hyp0))
+  exact of_derivation (ipra_uses [d]) (le_congr (cross_sum f g I L x y k) (.eqRefl _) Prf.hyp0)
 
 #print axioms cross_at
 #print axioms cross_sum

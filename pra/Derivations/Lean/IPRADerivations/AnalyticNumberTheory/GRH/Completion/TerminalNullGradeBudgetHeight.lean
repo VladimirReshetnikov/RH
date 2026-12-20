@@ -11,21 +11,14 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.GradeBudget
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open LeanProofs.ConciseIPRA
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalModelInstances (all_iff)
-open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend)
-local notation "ctx" => TerminalRateAccount.item
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
+local notation "ctx" => LeanProofs.IPRA.Foundations.MaximalContexts.item
 
-open TerminalFillingKronecker (totalDegree)
-open private degreeBody degree_body_at from IPRADerivations.Foundations.KroneckerSubstitution
+open private degreeBody from IPRADerivations.Foundations.KroneckerSubstitution
 open private priceBody from IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMultinomialPrice
-open TerminalNullChoice (marked neighborCharge)
+open TerminalNullChoice (marked)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -45,7 +38,7 @@ def heightData (s t C i : PTm 1) :=
 def chargeData (s t C i : PTm 1) :=
   sourceChargeData C (entry a.marks s) (entry a.marks t) i
 
-theorem height_bound (gen : Generated M v) (b D I s t C i h : PTm 1)
+theorem height_bound (b D I s t C i h : PTm 1)
     (hb : le b a.N ∈ theory M v) (hs : lt s a.Q ∈ theory M v)
     (hi : lt i b ∈ theory M v) (hh : lt h a.N ∈ theory M v)
     (hm : le (marked (entry a.marks t)) (marked (entry (opposite a) s)) ∈ theory M v)
@@ -57,20 +50,18 @@ theorem height_bound (gen : Generated M v) (b D I s t C i h : PTm 1)
   let H := extra a s t h i
   let A := entry C (succ h)
   let X := pairT A (pairT (word a s h) (zero * H))
-  have d := cross_bound gen fibreBody priceBody degreeBody (slotCount a.Q b) (common a b D I)
-    (fibreData a.Q b s h i A) I (pw a.p a.J * D * H) X A (succ h) (by
+  have d := cross_bound (M := M) (v := v) fibreBody priceBody degreeBody (slotCount a.Q b)
+    (common a b D I) (fibreData a.Q b s h i A) I (pw a.p a.J * D * H) X A (succ h) (by
       intro k hk
-      have u := prepend hb (prepend hs (prepend hi (prepend hk (prepend hm
-        (by simp [Uses] : Uses (theory M v) [])))))
-      rcases active h hh k hk with hh' | hz
-      · have z := prepend hh' u
-        exact close (maximal M v) z (ordinal_bound a b D I s t h i A k (ctx z 1)
-          (ctx z 2) (ctx z 3) (ctx z 4) (ctx z 5) (.inl (ctx z 0)))
-      · have z := prepend hz u
-        exact close (maximal M v) z (ordinal_bound a b D I s t h i A k (ctx z 1)
-          (ctx z 2) (ctx z 3) (ctx z 4) (ctx z 5) (.inr (ctx z 0))))
-  have z := prepend d (by simp [Uses] : Uses (theory M v) [])
-  refine close (maximal M v) z (le_congr ?_ (charge_congr _ _ (pattern_at _ _ _ _ _ _)).eqSymm (ctx z 0))
+      rcases active h hh k hk with test | test
+      all_goals
+        have u := ipra_uses [hb, hs, hi, hk, hm, test]
+        refine of_derivation u (ordinal_bound a b D I s t h i A k (ctx u 0)
+          (ctx u 1) (ctx u 2) (ctx u 3) (ctx u 4) ?_)
+      · exact .inl (ctx u 5)
+      · exact .inr (ctx u 5))
+  refine of_derivation (ipra_uses [d])
+    (le_congr ?_ (charge_congr _ _ (pattern_at _ _ _ _ _ _)).eqSymm Prf.hyp0)
   refine (swap_last _ _ _ _).eqTrans (congrAdd (congrMul (.eqRefl _) ?_) (congrMul (.eqRefl _) ?_))
   · exact (source_height_body_at a.p a.degree a.S a.m a.J a.N a.directions a.marks a.counts
       a.forward a.inverse a.edges a.r s t C i zero h).eqSymm
