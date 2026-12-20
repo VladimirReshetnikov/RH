@@ -42,11 +42,7 @@ theorem denominator_inverse (p k t : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     rem (denominatorOf t * PowerResidue.inv (denominatorOf t) (pw p k)) (pw p k) ≐ rem one (pw p k) := by
   have pos := Common.pos_of_one_le (RationalNormalForm.denominator_positive (Γ := Γ) t)
   have cop := Totient.coprime_pow pos (gcd_comm_one pos (gcd_prime hp ht)) k
-  ipra_cases (zero_or_succ k) as [hz,hs] with [hp,cop]
-  · have q := (congrAp2 powF hz (.eqRefl p)).eqTrans (pw_zero p)
-    exact (congrAp2 remF (.eqRefl _) q).eqTrans ((Euler.rem_one _).eqTrans
-      ((Euler.rem_one _).eqSymm.eqTrans (congrAp2 remF (.eqRefl _) q.eqSymm)))
-  exact PowerResidue.inv_spec (le_trans hp.andE₁ (le_base_pw (Common.one_le_of_pos hs))) cop
+  exact PowerResidue.inv_spec_of_pos (Common.pos_pw (Common.pos_of_two_le hp.andE₁) k) cop
 
 theorem scalar_residue (p k t : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (ht : Γ ⊢[PRAAx] integral p t) :

@@ -39,31 +39,31 @@ abbrev bC (D q : PTm n) : PTm n := eqb (gcd D q + bT D q * q) (bS D q * D)
 /-- The inverse of `D` modulo `q`. -/
 abbrev inv (D q : PTm n) : PTm n := bC D q * bS D q + monus one (bC D q) * (pred q * bS D q)
 
-theorem inv_spec {D q : PTm n} (hq : Γ ⊢[PRAAx] le two q) (hD : Γ ⊢[PRAAx] gcd D q ≐ one) :
+/-- The Bézout identity gives an inverse for every positive modulus, including one. -/
+theorem inv_spec_of_pos {D q : PTm n} (hp : Γ ⊢[PRAAx] q ≐ succ (pred q))
+    (hD : Γ ⊢[PRAAx] gcd D q ≐ one) :
     Γ ⊢[PRAAx] rem (D * inv D q) q ≐ rem one q := by
-  have hp := N_pos hq
   refine .orE (bezout_at D q) ?_ ?_
   · let C := (gcd D q + bT D q * q ≐ bS D q * D) :: Γ
-    have h1 : C ⊢[PRAAx] _ := Prf.hyp0
-    have c1 := eqb_of_eq h1
-    refine (congrAp2 remF (congrMul (.eqRefl _)
-      ((congrAdd ((congrMul c1 (.eqRefl _)).eqTrans (one_mul _))
-        (mul_eq_zero_of_left ((congrMonus (.eqRefl _) c1).eqTrans (monus_self _)))).eqTrans (add_zero _)))
-      (.eqRefl _)).eqTrans (rem_eq_of_eq hp.wk (k₁ := zero) (k₂ := bT D q)
-        (withEq h1 fun e₁ => withEq hD.wk fun e₂ => by apply deriveNat; ipra_simps; rw [e₂] at e₁; linear_combination -e₁))
+    have hit : C ⊢[PRAAx] bC D q ≐ one := eqb_of_eq Prf.hyp0
+    unfold inv
+    ipra_rw [hit,one_mul,monus_self,zero_mul,add_zero] using [rem]
+    refine rem_eq_of_eq hp.wk (k₁ := zero) (k₂ := bT D q) ?_
+    ipra_lc -natEq Prf.hyp0 + natEq hD.wk
   · let C := (gcd D q + bS D q * D ≐ bT D q * q) :: Γ
-    have h2 : C ⊢[PRAAx] _ := Prf.hyp0
-    have c0 : C ⊢[PRAAx] bC D q ≐ zero := eqb_of_ne (.impI (succ_ne_zero' _ (show _ ⊢[PRAAx] two ≐ zero from by
-      have f1 := natEq (Prf.hyp0 : ((gcd D q + bT D q * q ≐ bS D q * D) :: C) ⊢[PRAAx] _)
-      have f2 := natEq (h2.wk : ((gcd D q + bT D q * q ≐ bS D q * D) :: C) ⊢[PRAAx] _)
-      have f3 := natEq (hD.wk.wk : ((gcd D q + bT D q * q ≐ bS D q * D) :: C) ⊢[PRAAx] _)
-      apply deriveNat; ipra_simps; rw [f3] at f1 f2; linear_combination f1 + f2)))
-    refine (congrAp2 remF (congrMul (.eqRefl _)
-      ((congrAdd (mul_eq_zero_of_left c0)
-        ((congrMul ((congrMonus (.eqRefl _) c0).eqTrans (monus_zero _)) (.eqRefl _)).eqTrans (one_mul _))).eqTrans
-        (zero_add _))) (.eqRefl _)).eqTrans (rem_eq_of_eq hp.wk (k₁ := one) (k₂ := pred q * bT D q)
-      (withEq h2 fun e₁ => withEq hD.wk fun e₂ => withEq hp.wk fun e₃ => by
-        apply deriveNat; ipra_simps; rw [e₂] at e₁; linear_combination Groth.ι (Q.mk _ (pred q)) * e₁ + e₃))
+    have miss : C ⊢[PRAAx] bC D q ≐ zero := by
+      refine eqb_of_ne (.impI (succ_ne_zero' _ (show _ ⊢[PRAAx] two ≐ zero from ?_)))
+      ipra_lc natEq Prf.hyp0 + natEq Prf.hyp1 - 2 * natEq hD.wk.wk
+    unfold inv
+    ipra_rw [miss,zero_mul,monus_zero,one_mul,zero_add] using [rem]
+    refine rem_eq_of_eq hp.wk (k₁ := one) (k₂ := pred q * bT D q) ?_
+    ipra_lc 𝔞 (pred q) * (natEq Prf.hyp0 - natEq hD.wk) + natEq hp.wk
+
+theorem inv_spec {D q : PTm n} (hq : Γ ⊢[PRAAx] le two q) (hD : Γ ⊢[PRAAx] gcd D q ≐ one) :
+    Γ ⊢[PRAAx] rem (D * inv D q) q ≐ rem one q :=
+  inv_spec_of_pos (N_pos hq) hD
+
+#print axioms inv_spec_of_pos
 
 /-! ## The representative `b_d` -/
 
