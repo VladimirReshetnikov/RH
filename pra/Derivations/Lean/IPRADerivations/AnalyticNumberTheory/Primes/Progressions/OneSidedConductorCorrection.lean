@@ -140,11 +140,8 @@ theorem two_pow_deletedPrimes_card_le_quotient {d q : ℕ} [NeZero d] [NeZero q]
       rw [← Nat.primeFactors_mul (NeZero.ne d) hpos.ne', Nat.mul_div_cancel' hdq]
     rw [deletedPrimes, h, Finset.union_sdiff_left]
     exact Finset.sdiff_subset
-  calc
-    _ ≤ ∏ p ∈ deletedPrimes d q, p := Finset.pow_card_le_prod _ _ _ fun _ hp =>
-      (prime_of_mem_deletedPrimes hp).two_le
-    _ ≤ q/d := Nat.le_of_dvd hpos
-      ((Finset.prod_dvd_prod_of_subset _ _ _ hsub).trans (Nat.prod_primeFactors_dvd _))
+  exact (Nat.pow_le_pow_right Nat.zero_lt_two (Finset.card_le_card hsub)).trans
+    (EulerFactorBounds.two_pow_card_primeFactors_le hpos)
 
 theorem deletedPrimes_card_le_log {d q : ℕ} [NeZero d] [NeZero q] (hdq : d ∣ q) :
     (deletedPrimes d q).card ≤ Nat.log 2 (q/d) :=

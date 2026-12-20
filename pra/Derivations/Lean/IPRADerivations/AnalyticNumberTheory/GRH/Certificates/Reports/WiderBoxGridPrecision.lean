@@ -21,35 +21,9 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue natural
 open StandardGaussianFiniteFolds (eval_numeral)
 open ComplexQuarticBoxCover (InBox)
 open NonprincipalExponentCoefficient (TableMatches)
-open WiderBoxMargin (InWiderBox offset majorant majorant_pos precisionExponent resolution margin_le_two)
+open WiderBoxMargin (InWiderBox majorant majorant_pos precisionExponent resolution margin_le_two)
 open DirichletRightStripMargin (half_le_norm_LFunction_of_two_le
   half_le_norm_regularized_principal_of_two_le)
-
-private theorem upper_inputs (L H : ℕ) {z : ℂ} (hz : InWiderBox L H z) :
-    (1/8 : ℝ) ≤ z.re ∧ ‖z‖ ≤ (H : ℝ)+8 := by
-  have hδ : 0 ≤ WiderBoxMargin.offset L := by unfold WiderBoxMargin.offset; positivity
-  have hre : 1/2+WiderBoxMargin.offset L/2 ≤ z.re := hz.1
-  have hpos : 0 ≤ z.re := by linarith
-  have h := Complex.norm_le_abs_re_add_abs_im z
-  rw [abs_of_nonneg hpos] at h
-  constructor
-  · linarith
-  · linarith only [h,hz.2.1,hz.2.2]
-
-/-- The report's common magnitude majorant applies to the actual principal function. -/
-theorem principal_norm_le (q L H : ℕ) [NeZero q] {z : ℂ} (hz : InWiderBox L H z) :
-    ‖LFunctionTrivChar₁ q z‖ ≤ (majorant q H : ℝ) := by
-  obtain ⟨hre,hn⟩ := upper_inputs L H hz
-  simpa only [majorant,Nat.cast_mul,Nat.cast_add,Nat.cast_pow,Nat.cast_one,Nat.cast_ofNat] using
-    DirichletWiderBoxBounds.norm_principal_le q (Nat.cast_nonneg (α := ℝ) H) hre hn
-
-/-- The report's common magnitude majorant applies to every nonprincipal character. -/
-theorem nonprincipal_norm_le {q L H : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
-    (hχ : χ ≠ 1) {z : ℂ} (hz : InWiderBox L H z) :
-    ‖χ.LFunction z‖ ≤ (majorant q H : ℝ) := by
-  obtain ⟨hre,hn⟩ := upper_inputs L H hz
-  simpa only [majorant,Nat.cast_mul,Nat.cast_add,Nat.cast_pow,Nat.cast_one,Nat.cast_ofNat] using
-    DirichletWiderBoxBounds.norm_nonprincipal_le χ hχ (Nat.cast_nonneg (α := ℝ) H) hre hn
 
 private theorem precision_pos (q L H : ℕ) (hL : 0 < L) : 0 < precisionExponent q L H := by
   unfold precisionExponent
@@ -58,24 +32,6 @@ private theorem precision_pos (q L H : ℕ) (hL : 0 < L) : 0 < precisionExponent
     omega
   have h := Nat.clog_pos (by decide : 1 < 2) hb
   exact Nat.mul_pos (Nat.mul_pos (by decide) hL) h
-
-/-- Combine the dyadic `z.re ≤ 2` margin with the Euler lower bound at `2 ≤ z.re`. -/
-theorem full_margin_of_le_two (E : ℕ) (hE : 0 < E) (f : ℂ → ℂ)
-    (hEuler : ∀ w : ℂ, 2 ≤ w.re → 1/2 ≤ ‖f w‖)
-    {z : ℂ} (hle : z.re ≤ 2 → ((2 : ℝ)^E)⁻¹ ≤ ‖f z‖) :
-    2 / ((2^(E+1) : ℕ) : ℝ) ≤ ‖f z‖ := by
-  have hm : (2 : ℝ) / ((2^(E+1) : ℕ) : ℝ) = ((2 : ℝ)^E)⁻¹ := by
-    rw [Nat.cast_pow, Nat.cast_ofNat, pow_succ]
-    have hp : (2 : ℝ)^E ≠ 0 := by positivity
-    field_simp
-  rw [hm]
-  rcases _root_.le_total z.re 2 with h | h
-  · exact hle h
-  · refine _root_.le_trans ?_ (hEuler z h)
-    rw [← one_div]
-    have hb : (2 : ℝ)^1 ≤ (2 : ℝ)^E :=
-      pow_le_pow_right₀ (by norm_num) (Nat.succ_le_of_lt hE)
-    exact one_div_le_one_div_of_le (by norm_num) (by simpa only [_root_.pow_one] using hb)
 
 /-- The principal grid at resolution `2^(E+1)` passes given a `2^(-E)` margin on `z.re ≤ 2`. -/
 theorem principal_gridCertified_of_margin (q J L H E : ℕ) [NeZero q] (hL : 0 < L) (hE : 0 < E)

@@ -1,5 +1,7 @@
+import IPRADerivations.Analysis.Complex.SplitPolynomialPerturbation
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Gaussian.GaussianEulerCorrectionUnitSamples
-import IPRADerivations.AnalyticNumberTheory.GRH.Certificates.Reports.InflatedReportBoxMargin
+import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.QuadraticRightBoxGrid
+import IPRADerivations.AnalyticNumberTheory.Zeta.RegularizedProductMargin
 import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianCoefficientError
 
 /-!
@@ -22,15 +24,13 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue natural
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open StandardArithmetic
 open StandardEuclideanReading (eval_eqb)
-open StandardGaussian (readGaussian readGaussian_congr)
+open StandardGaussian (readGaussian readGaussian_congr readInteger_nat read_qone)
 open StandardGaussianFiniteFolds (eval_numeral read_product read_eq_of_value_eq)
 open StandardGaussianCoefficientError (read_qsub read_rationalLE_iff)
 open QuadraticRightBoxGrid (normSquare read_normSquare read_normalize)
-open StandardGaussian (readInteger_nat)
 open GaussianRationalMetric (bounded squaredTolerance)
 open GaussianEulerCorrectionUnitSamples
   (unitSample unit_sample_of_bound unitSamples unit_samples_at unitCorrection)
-open ComplexPhaseReading (read_qone)
 open GaussianEulerCorrection
 open InflatedReportBoxMargin (levelFactors regularizedFactor regularizedFactor_changeLevel)
 open scoped BigOperators
@@ -64,14 +64,14 @@ theorem read_factor (Q p z : PTm n) (a : Fin n → ℕ) :
   · have bit := (read_mask Q p a).2 h
     have value := eval_eq_single a (A := inst2 eB p Q ≐ one) bit
       (factor_active (Γ := [inst2 eB p Q ≐ one]) Q p z Prf.hyp0)
-    rw [if_pos h, read_eq_of_value_eq a value, read_qsub, hone]
+    rw [ite_eq_left h, read_eq_of_value_eq a value, read_qsub, hone]
   · have bit : termValue (inst2 eB p Q) a = 0 := by
       rcases naturalTerms_sound (mask_cases (Γ := []) Q p) a (by simp) with hz | ho
       · exact hz
       · exact (h ((read_mask Q p a).1 ho)).elim
     have value := eval_eq_single a (A := inst2 eB p Q ≐ zero) bit
       (factor_inactive (Γ := [inst2 eB p Q ≐ zero]) Q p z Prf.hyp0)
-    rw [if_neg h, read_eq_of_value_eq a value, hone]
+    rw [ite_eq_right h, read_eq_of_value_eq a value, hone]
 
 /-- The exact standard value of the computed fold, with no evaluation of
 the local samples assumed. -/
@@ -91,53 +91,6 @@ theorem read_correction (Q Z : PTm n) (a : Fin n → ℕ) (hQ : 0 < termValue Q 
   refine Finset.prod_congr rfl fun p _ => ?_
   rw [readGaussian_congr a (factor_at Q Z (num p)), read_factor, eval_numeral]
 
-private theorem bounded_products_error (S : Finset ℕ) (f g : ℕ → ℂ) (B : ℕ → ℝ)
-    (ε : ℝ) (hε : 0 ≤ ε) (hb : ∀ p ∈ S, 1 ≤ B p)
-    (hf : ∀ p ∈ S, ‖f p‖ ≤ B p) (hg : ∀ p ∈ S, ‖g p‖ ≤ B p)
-    (he : ∀ p ∈ S, ‖f p - g p‖ ≤ ε) :
-    ‖(∏ p ∈ S, f p) - ∏ p ∈ S, g p‖ ≤ (S.card : ℝ) * ε * ∏ p ∈ S, B p := by
-  classical
-  induction S using Finset.induction_on with
-  | empty => simp
-  | @insert p S hp ih =>
-    have below {j : ℕ} (hj : j ∈ S) : j ∈ insert p S := Finset.mem_insert_of_mem hj
-    have tail := ih (fun _ hj => hb _ (below hj)) (fun _ hj => hf _ (below hj))
-      (fun _ hj => hg _ (below hj)) (fun _ hj => he _ (below hj))
-    have rightNorm : ‖∏ j ∈ S, g j‖ ≤ ∏ j ∈ S, B j := by
-      rw [norm_prod]
-      exact Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) (fun j hj => hg j (below hj))
-    have rightNonneg : 0 ≤ ∏ j ∈ S, B j := (norm_nonneg _).trans rightNorm
-    have here := Finset.mem_insert_self p S
-    rw [Finset.prod_insert hp, Finset.prod_insert hp, Finset.prod_insert hp, Finset.card_insert_of_notMem hp,
-      Nat.cast_add, Nat.cast_one]
-    calc
-      _ = ‖f p * ((∏ j ∈ S, f j) - ∏ j ∈ S, g j) + (f p - g p) * ∏ j ∈ S, g j‖ := by
-        congr 1
-        ring
-      _ ≤ ‖f p‖ * ‖(∏ j ∈ S, f j) - ∏ j ∈ S, g j‖ + ‖f p - g p‖ * ‖∏ j ∈ S, g j‖ := by
-        simpa only [norm_mul] using norm_add_le
-          (f p * ((∏ j ∈ S, f j) - ∏ j ∈ S, g j)) ((f p - g p) * ∏ j ∈ S, g j)
-      _ ≤ B p * ((S.card : ℝ) * ε * ∏ j ∈ S, B j) + ε * ∏ j ∈ S, B j :=
-        _root_.add_le_add (mul_le_mul (hf p here) tail (norm_nonneg _) (_root_.le_trans zero_le_one (hb p here)))
-          (mul_le_mul (he p here) rightNorm (norm_nonneg _) hε)
-      _ ≤ _ := by
-        have cap : ε * (∏ j ∈ S, B j) ≤ B p * (ε * ∏ j ∈ S, B j) := by
-          simpa only [_root_.one_mul] using
-            mul_le_mul_of_nonneg_right (hb p here) (mul_nonneg hε rightNonneg)
-        linarith only [cap]
-
-private theorem local_dirichlet_norm {q p : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
-    (hp : Nat.Prime p) {z : ℂ} (hz : 0 < z.re) :
-    ‖χ (p : ZMod q) * (p : ℂ)^(-z)‖ ≤ 1 := by
-  have hp₀ : (0 : ℝ) < p := by exact_mod_cast hp.pos
-  have hp₁ : (1 : ℝ) < p := by exact_mod_cast hp.one_lt
-  have hpow : ‖(p : ℂ)^(-z)‖ ≤ 1 := by
-    rw [← Complex.ofReal_natCast, Complex.norm_cpow_eq_rpow_re_of_pos hp₀, Complex.neg_re]
-    exact (Real.rpow_lt_one_of_one_lt_of_neg hp₁ (neg_lt_zero.2 hz)).le
-  rw [norm_mul]
-  simpa only [_root_.mul_one] using
-    mul_le_mul (χ.norm_le_one (p : ZMod q)) hpow (norm_nonneg _) (by norm_num : (0 : ℝ) ≤ 1)
-
 /-- Local errors on the live input samples give an error for the actual
 Euler product. The product of the prime radii is at most the modulus. -/
 theorem correction_error {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (Q Z : PTm n)
@@ -150,23 +103,15 @@ theorem correction_error {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (Q
       ((termValue Q a).primeFactors.card : ℝ) * ε * termValue Q a := by
   rw [read_correction Q Z a hQ, levelFactors]
   have hp (p : ℕ) (h : p ∈ (termValue Q a).primeFactors) := Nat.prime_of_mem_primeFactors h
-  have primeRadius (p : ℕ) (h : p ∈ (termValue Q a).primeFactors) : (2 : ℝ) ≤ p := by
-    exact_mod_cast (hp p h).two_le
-  have bound := bounded_products_error (termValue Q a).primeFactors
+  have bound := SplitPolynomialPerturbation.norm_prod_sub_prod_le (termValue Q a).primeFactors
     (fun p => 1 - readGaussian (entry Z (num p)) a) (fun p => 1 - χ (p : ZMod q) * (p : ℂ)^(-z))
-    (fun p => (p : ℝ)) ε hε
-    (fun p h => by exact_mod_cast (hp p h).one_lt.le)
-    (fun p h => (norm_sub_le _ _).trans (by rw [norm_one]; linarith [localBounds p h, primeRadius p h]))
-    (fun p h => (norm_sub_le _ _).trans (by
-      rw [norm_one]
-      linarith [local_dirichlet_norm χ (hp p h) hz, primeRadius p h]))
-    (fun p h => by
-      rw [show (1 - readGaussian (entry Z (num p)) a) - (1 - χ (p : ZMod q) * (p : ℂ)^(-z)) =
-        χ (p : ZMod q) * (p : ℂ)^(-z) - readGaussian (entry Z (num p)) a by ring, norm_sub_rev]
-      exact localErrors p h)
-  refine bound.trans (mul_le_mul_of_nonneg_left ?_ (mul_nonneg (Nat.cast_nonneg _) hε))
-  rw [← Nat.cast_prod]
-  exact_mod_cast Nat.le_of_dvd hQ (Nat.prod_primeFactors_dvd _)
+    (U := 2) (by norm_num) hε
+    (fun p h => (norm_sub_le _ _).trans (by rw [norm_one]; linarith only [localBounds p h]))
+    (fun p h => EulerFactorBounds.norm_euler_factor_le_two (hp p h).pos (χ.norm_le_one _) hz.le)
+    (fun p h => by rw [sub_sub_sub_cancel_left, norm_sub_rev]; exact localErrors p h)
+  exact bound.trans (mul_le_mul_of_nonneg_left
+    (by exact_mod_cast EulerFactorBounds.two_pow_card_primeFactors_le hQ)
+    (mul_nonneg (Nat.cast_nonneg _) hε))
 
 /-- This is the changed-level comparison with the exact original
 regularized factors and the computed correction. -/
@@ -203,27 +148,6 @@ private theorem read_unit_samples_of_bound (Q Z : PTm n) (a : Fin n → ℕ) (p 
   exact (read_eq_of_value_eq a (eval_eq_single a guard (unit_samples_at Q Z (num p) Prf.hyp0))).trans
     (read_unit_sample_of_bound _ a hx)
 
-private theorem local_dirichlet_norm_reserve {q p : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
-    (hp : Nat.Prime p) {z : ℂ} (hz : (1 / 8 : ℝ) ≤ z.re) :
-    ‖χ (p : ZMod q) * (p : ℂ)^(-z)‖ ≤ 15 / 16 := by
-  have two_le_p : (2 : ℝ) ≤ p := by exact_mod_cast hp.two_le
-  have hp₀ : (0 : ℝ) < p := by exact_mod_cast hp.pos
-  have hp₁ : (1 : ℝ) < p := by exact_mod_cast hp.one_lt
-  have two_power : (2 : ℝ)^(-(1 / 8) : ℝ) ≤ 15 / 16 := by
-    apply le_of_pow_le_pow_left₀ (n := 8) (by decide) (by norm_num)
-    calc
-      ((2 : ℝ)^(-(1 / 8) : ℝ))^8 = (2 : ℝ)^(-1 : ℝ) := by
-        rw [← Real.rpow_natCast _ 8, ← Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 2)]
-        norm_num
-      _ ≤ _ := by rw [Real.rpow_neg (by norm_num : (0 : ℝ) ≤ 2), Real.rpow_one]; norm_num
-  have power : ‖(p : ℂ)^(-z)‖ ≤ 15 / 16 := by
-    rw [← Complex.ofReal_natCast, Complex.norm_cpow_eq_rpow_re_of_pos hp₀, Complex.neg_re]
-    exact ((Real.rpow_le_rpow_left_iff hp₁).2 (by linarith only [hz])).trans
-      ((Real.rpow_le_rpow_of_nonpos (by norm_num : (0 : ℝ) < 2) two_le_p (by norm_num)).trans two_power)
-  rw [norm_mul]
-  simpa only [_root_.one_mul] using
-    mul_le_mul (χ.norm_le_one (p : ZMod q)) power (norm_nonneg _) (by norm_num : (0 : ℝ) ≤ 1)
-
 /-- On the report's larger half-plane, one sixteenth of local error
 preserves every selected observation under the unit-radius test. The
 actual capped correction therefore satisfies the same regularized
@@ -246,7 +170,9 @@ theorem unit_regularized_change_level_error {q : ℕ} [NeZero q] (χ : Dirichlet
       _ ≤ ‖obs - exactValue‖ + ‖exactValue‖ := norm_add_le _ _
       _ ≤ 1 := by
         dsimp only [obs, exactValue]
-        linarith only [localErrors p hp, local_dirichlet_norm_reserve χ (Nat.prime_of_mem_primeFactors hp) hz, hsmall]
+        have hterm := EulerFactorBounds.norm_local_term_le (Nat.prime_of_mem_primeFactors hp).one_lt
+          (χ.norm_le_one (p : ZMod q)) hz
+        linarith only [localErrors p hp, hterm, hsmall]
   have read (p : ℕ) (hp : p ∈ (termValue Q a).primeFactors) :
       readGaussian (entry (unitSamples Q Z) (num p)) a = readGaussian (entry Z (num p)) a :=
     read_unit_samples_of_bound Q Z a p
