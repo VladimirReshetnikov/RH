@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GeneratedModels.Derivations
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullLiftDualBudgetGradedSelectors
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullReplayStripPowers
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullWideJetPrices
@@ -16,42 +17,17 @@ open LeanProofs.IPRA.Analysis
 
 export RationalPrimeDivisibility (integral_of_cleared_agreement)
 
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open Primes (prime)
-open MinorAxis (setup)
-open MinorSource (records sites targets width)
-open MinorSubst (volume)
-open TerminalFillingTraceLabelCounts (traceHeightSum)
-open HeckeColengthResidueSums (scalarVector scalar_vector_at scalar_vector_coordinates)
-open GaussianRationalHorner (qmul)
-open SourceEvaluation (determinantSum fillings extent)
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
+open LeanProofs.IPRA.Foundations.GeneratedModels (Generated theory of_derivation)
+open LeanProofs.IPRA.Foundations.MaximalContexts (item)
 open TerminalJetExponential (scales)
-open RationalPrimeValuation (nonzero)
-open TerminalFillingTraceLabelCounts (degreeCounts)
-open TerminalFillingKronecker (totalDegree)
-open TerminalJetDivisibility (coefficient)
-open GaussianRationalHorner (qzero)
-open ReplayLinear (network gridWidth localAgreement dualTest)
 open RationalDeterminantPrimeIntegral (integral)
-open LiftDual (dualMatrix flipMatrix subst_flipMatrix adjoint_flip pairing)
-open ReplayLinear (commonOrder axis duality dualColumn multiplicity substitution)
-open MinorSubst (degreeWord subst_degreeWord)
+open ReplayLinear (commonOrder)
 open GaussianRationalSyntheticBounds (natCode)
 open RationalArithmetic (multiply)
-open LeanProofs.IPRA.Foundations.MasterCertificate (sequence)
-open VectorJet (rowVector)
-open ReplayLinear (needed grade_allowance tariffsAt)
-open SiteRead (unitInput tableBounds fullNetwork full_network fullLabels)
-open GradeBudget (enough histogram filling)
 open ReplayLinear (edgePowers edge_powers_integral common_scale_order)
-open RationalArithmetic (multiply_guard)
 open Products (fact)
 
 variable {Γ : List (Fm PTm 1)}
@@ -78,10 +54,10 @@ theorem matches_integral (g : Generated M x) (P b d U J D I C z : PTm 1) (G : PT
   obtain ⟨V,T,rows,eq⟩ := h
   let F := jetFunctional d U G
   have paid := edge_powers_integral a g P b D I C V T hp hI hs hb perm lim rows
-  have ctx := prepend hp (prepend hz (prepend paid (prepend eq (by simp [Uses] : Uses (theory M x) []))))
+  have ctx := ipra_uses [hp, hz, paid, eq]
   let pos {Δ : List (Fm PTm 1)} : Δ ⊢[PRAAx] le one (clearing d U J G) := Common.one_le_mul _ _ (VectorJet.common_positive (Γ := Δ) F J (var 0))
     (LeanProofs.IPRA.Probability.SortingBound.fact_pos d)
-  apply close (maximal M x) ctx
+  apply of_derivation ctx
   refine integral_of_cleared_agreement a.p (clearing d U J G) z (powerSum a.p (pw a.p a.J) D V T)
     (item ctx 0) pos (item ctx 1) (item ctx 2) ?_
   exact SpreadCodedPAdicIntegrality.sDivisible_congr_exp _ _

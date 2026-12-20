@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GeneratedModels.Derivations
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullLiftDualBudgetTransport
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSiteReadEstimate
 
@@ -11,37 +12,20 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftDual
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open Primes (prime)
 open MinorAxis (setup)
 open MinorSource (records sites targets width)
 open MinorSubst (volume)
 open TerminalFillingTraceLabelCounts (traceHeightSum)
-open HeckeColengthResidueSums (scalarVector scalar_vector_at scalar_vector_coordinates)
-open GaussianRationalHorner (qmul)
-open SourceEvaluation (determinantSum fillings extent)
+open SourceEvaluation (fillings extent)
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
+open LeanProofs.IPRA.Foundations.GeneratedModels (Generated theory of_derivation)
 open TerminalJetExponential (scales)
 open RationalPrimeValuation (nonzero)
-open TerminalFillingTraceLabelCounts (degreeCounts)
-open TerminalFillingKronecker (totalDegree)
-open TerminalJetDivisibility (coefficient)
-open GaussianRationalHorner (qzero)
-open ReplayLinear (network gridWidth localAgreement dualTest)
-open RationalDeterminantPrimeIntegral (integral)
-open LiftDual (dualMatrix flipMatrix subst_flipMatrix adjoint_flip pairing)
-open ReplayLinear (commonOrder axis duality dualColumn multiplicity substitution)
-open MinorSubst (degreeWord subst_degreeWord)
-open GaussianRationalSyntheticBounds (natCode)
-open RationalArithmetic (multiply)
-open LeanProofs.IPRA.Foundations.MasterCertificate (sequence)
-open VectorJet (rowVector)
+open ReplayLinear (network gridWidth)
+open ReplayLinear (substitution)
 open ReplayLinear (grid_room agreement_of_local replay_tests multiplier)
 open SiteRead (unitInput local_agreement labels)
 
@@ -86,19 +70,18 @@ theorem budget_estimate_at (E V G Z W w : PTm 1) (L : PTm 2)
   let M₀ := network a (succ P) W b X
   let Z₀ := multiplier a (succ P) b W V u
   let B := ReplayLinear.twist a.p a.degree a.S (succ P) Z₀ (substitution a (succ P) b d M₀ U)
-  have nil : Uses (theory M x) [] := by simp [Uses]
-  have layout := close (maximal M x) (prepend shape nil)
-    (ReplaySource.stacked_layout a.records E V G Z a.m a.Q b (item (prepend shape nil) 0))
-  have ctx := prepend high nil
-  have room := close (maximal M x) ctx (lt_of_lt_of_le (grid_room a b T d) (item ctx 0))
-  have wide : le (extent a T d) J ∈ theory M x := close (maximal M x) ctx
-    (le_trans (le_add_right _ _) (item ctx 0))
-  have enough := close (maximal M x) nil (le_succ_self P)
+  have layout := of_derivation (ipra_uses [shape])
+    (ReplaySource.stacked_layout a.records E V G Z a.m a.Q b Prf.hyp0)
+  have ctx := ipra_uses [high]
+  have room := of_derivation ctx (lt_of_lt_of_le (grid_room a b T d) Prf.hyp0)
+  have wide : le (extent a T d) J ∈ theory M x := of_derivation ctx
+    (le_trans (le_add_right _ _) Prf.hyp0)
+  have enough : le P (succ P) ∈ theory M x := of_derivation .nil (le_succ_self P)
   have eq := agreement_of_local a g P b E V G Z X d hp ok shape
     (local_agreement a g P E V G Z b d hp hb ok lab shape)
   refine VectorGrid.derivative_estimate a g hp D I C hI hs perm lim b hb ok i hi fits
     S Y r w A r U L hq layout J wide ⟨B,?_,?_⟩
-  · have low := close (maximal M x) nil
+  · have low := of_derivation (M := M) (x := x) .nil
       (le_trans (VectorGrid.depth_lower (succ H + guardDigits a.p F J) J zero)
         (le_trans (le_add_left _ H) (le_succ_self P)))
     exact replay_tests a g _ P W b X E V G Z u J hp hb shape (MinorSite.valid_in_model a g ok)
@@ -128,9 +111,8 @@ theorem budget_estimate (E V G Z W w : PTm 1) (L : PTm 2)
     scaledRows a (theory M x) (succ P) (network a (succ P) W b (unitInput a b)) U b S Y r J (pw a.p (monus u f)) L →
     clearedEstimate a.p a.J D I C d (slotCost a.p a.Q b d) w a.fees (entry R i) ∈ theory M x := by
   intro T S Y r d A U R F u H J P f
-  have nil : Uses (theory M x) [] := by simp [Uses]
   exact budget_estimate_at a g hp D I C hI hs perm lim b hb ok i hi fits E V G Z W w L lab shape J
-    (close (maximal M x) nil (le_refl J))
+    (of_derivation .nil (le_refl J))
 
 #print axioms budget_estimate_at
 #print axioms budget_estimate

@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GeneratedModels.Derivations
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullLiftDualBudgetGraded
 
 /-! Use the fixed network tariff and the individual residual frame grades in the derivative estimate. -/
@@ -10,40 +11,21 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftDual
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open Primes (prime)
-open MinorAxis (setup)
 open MinorSource (records sites targets width)
 open MinorSubst (volume)
 open TerminalFillingTraceLabelCounts (traceHeightSum)
-open HeckeColengthResidueSums (scalarVector scalar_vector_at scalar_vector_coordinates)
-open GaussianRationalHorner (qmul)
-open SourceEvaluation (determinantSum fillings extent)
+open SourceEvaluation (fillings)
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
+open LeanProofs.IPRA.Foundations.GeneratedModels (Generated theory of_derivation)
 open TerminalJetExponential (scales)
 open RationalPrimeValuation (nonzero)
-open TerminalFillingTraceLabelCounts (degreeCounts)
-open TerminalFillingKronecker (totalDegree)
-open TerminalJetDivisibility (coefficient)
-open GaussianRationalHorner (qzero)
-open ReplayLinear (network gridWidth localAgreement dualTest)
-open RationalDeterminantPrimeIntegral (integral)
-open LiftDual (dualMatrix flipMatrix subst_flipMatrix adjoint_flip pairing)
-open ReplayLinear (commonOrder axis duality dualColumn multiplicity substitution)
-open MinorSubst (degreeWord subst_degreeWord)
-open GaussianRationalSyntheticBounds (natCode)
-open RationalArithmetic (multiply)
-open LeanProofs.IPRA.Foundations.MasterCertificate (sequence)
-open VectorJet (rowVector)
-open ReplayLinear (needed grade_allowance tariffsAt)
-open SiteRead (unitInput tableBounds fullNetwork full_network fullLabels)
-open GradeBudget (enough histogram filling)
+open ReplayLinear (gridWidth)
+open ReplayLinear (tariffsAt)
+open SiteRead (tableBounds fullNetwork full_network fullLabels)
+open GradeBudget (enough histogram)
 
 variable {Γ : List (Fm PTm 1)}
 
@@ -79,9 +61,8 @@ theorem graded_selector_at (g : Generated M x) (hp : prime a.p ∈ theory M x)
     clearedEstimate A.p A.J D I C d (slotCost A.p A.Q b d) w A.fees (entry R i) ∈ theory M x := by
   intro A W E T S Y r d U R F H P high hi fits num charge hq it
   obtain ⟨ok,lab,shape⟩ := full_network a V b G Z columns hb
-  have ctx := prepend charge (by simp [Uses] : Uses (theory M x) [])
   have paid : le (MinorBudget.total MinorBudget.chargeBody A.records W V A.Q) (A.shift D I d w)
-      ∈ theory M x := close (maximal M x) ctx (le_trans (item ctx 0) (le_add_left _ _))
+      ∈ theory M x := of_derivation (ipra_uses [charge]) (le_trans Prf.hyp0 (le_add_left _ _))
   exact budget_estimate_at A g hp D I C hI hs perm lim b hb ok i hi fits E V G Z W w L lab shape J high paid hq
     (reserve_graded A (succ P) E V G Z b J D I w L hp hs.1 hb shape num charge it)
 
@@ -112,9 +93,8 @@ theorem graded_selector (g : Generated M x) (hp : prime a.p ∈ theory M x)
     gradedRows A (theory M x) (succ P) b S Y r J D I L →
     clearedEstimate A.p A.J D I C d (slotCost A.p A.Q b d) w A.fees (entry R i) ∈ theory M x := by
   intro A W E T S Y r d U R F H J P
-  have nil : Uses (theory M x) [] := by simp [Uses]
   exact graded_selector_at a g hp D I C hI hs perm lim b hb i V G Z w L columns J
-    (close (maximal M x) nil (le_refl J))
+    (of_derivation .nil (le_refl J))
 
 #print axioms graded_selector_at
 #print axioms graded_selector

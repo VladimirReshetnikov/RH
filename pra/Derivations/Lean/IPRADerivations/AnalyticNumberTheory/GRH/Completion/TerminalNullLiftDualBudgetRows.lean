@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GeneratedModels.Derivations
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullLiftDualBudgetIdentity
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullLiftDualPaidTheory
 
@@ -11,33 +12,20 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftDual
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open Primes (prime)
-open MinorAxis (setup)
-open MinorSource (records sites targets width)
-open MinorSubst (volume)
 open TerminalFillingTraceLabelCounts (traceHeightSum)
-open HeckeColengthResidueSums (scalarVector scalar_vector_at scalar_vector_coordinates)
-open GaussianRationalHorner (qmul)
-open SourceEvaluation (determinantSum fillings extent)
+open HeckeColengthResidueSums (scalarVector)
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
-open TerminalJetExponential (scales)
-open RationalPrimeValuation (nonzero)
+open LeanProofs.IPRA.Foundations.GeneratedModels (Generated theory of_derivation)
+open LeanProofs.IPRA.Foundations.MaximalContexts (item)
 open TerminalFillingTraceLabelCounts (degreeCounts)
 open TerminalFillingKronecker (totalDegree)
 open TerminalJetDivisibility (coefficient)
 open GaussianRationalHorner (qzero)
-open ReplayLinear (network gridWidth localAgreement dualTest)
 open RationalDeterminantPrimeIntegral (integral)
-open LiftDual (dualMatrix flipMatrix subst_flipMatrix adjoint_flip pairing)
-open ReplayLinear (commonOrder axis duality dualColumn multiplicity twist substitution)
-open MinorSubst (degreeWord subst_degreeWord)
+open LiftDual (dualMatrix pairing)
+open ReplayLinear (commonOrder multiplicity substitution)
 open GaussianRationalSyntheticBounds (natCode)
 open RationalArithmetic (multiply)
 open LeanProofs.IPRA.Foundations.MasterCertificate (sequence)
@@ -75,12 +63,11 @@ theorem scaled_row (g : Generated M x) (H P R U b S V r J c i : PTm 1) (G : PTm 
   have z := paid_column_zero g a.p a.degree d U i J c G (dualMatrix a P R U b d) hp
     (it i hi live degree)
   have nz : neg (coefficient (slotFilling b S V r) r d i ≐ qzero) ∈ theory M x := live
-  have ctx := prepend hp (prepend layout (prepend nz (prepend degree (prepend wide (prepend enough
-    (prepend z (by simp [Uses] : Uses (theory M x) [])))))))
+  have ctx := ipra_uses [hp, layout, nz, degree, wide, enough, z]
   have radix := Blend.slot_radix a.Q b S V r i (item ctx 1) (item ctx 2)
   have word := MinorSubst.digit_word d N i radix.andE₁ radix.andE₂
   have hk := ReplayLinear.common_order_room a.p d U N i J H P T (item ctx 3) (item ctx 4) (item ctx 5)
-  exact close (maximal M x) ctx
+  exact of_derivation ctx
     (paid_identity a.p a.degree a.S P R d U N i J c G (item ctx 0) (a.positive (item ctx 0)) hk word (item ctx 6))
 
 #print axioms scaled_row

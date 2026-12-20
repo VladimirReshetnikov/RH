@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GeneratedModels.Derivations
 import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.ScaleCancellation
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullLiftDualBudgetSelectors
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullReplayStripAllowance
@@ -13,40 +14,27 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftDual
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open Primes (prime)
 open MinorAxis (setup)
 open MinorSource (records sites targets width)
 open MinorSubst (volume)
 open TerminalFillingTraceLabelCounts (traceHeightSum)
-open HeckeColengthResidueSums (scalarVector scalar_vector_at scalar_vector_coordinates)
-open GaussianRationalHorner (qmul)
-open SourceEvaluation (determinantSum fillings extent)
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
-open TerminalJetExponential (scales)
-open RationalPrimeValuation (nonzero)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
+open LeanProofs.IPRA.Foundations.MaximalContexts (item)
 open TerminalFillingTraceLabelCounts (degreeCounts)
 open TerminalFillingKronecker (totalDegree)
 open TerminalJetDivisibility (coefficient)
 open GaussianRationalHorner (qzero)
-open ReplayLinear (network gridWidth localAgreement dualTest)
+open ReplayLinear (network)
 open RationalDeterminantPrimeIntegral (integral)
-open LiftDual (dualMatrix flipMatrix subst_flipMatrix adjoint_flip pairing)
-open ReplayLinear (commonOrder axis duality dualColumn multiplicity substitution)
-open MinorSubst (degreeWord subst_degreeWord)
+open LiftDual (dualMatrix pairing)
 open GaussianRationalSyntheticBounds (natCode)
 open RationalArithmetic (multiply)
-open LeanProofs.IPRA.Foundations.MasterCertificate (sequence)
-open VectorJet (rowVector)
 open ReplayLinear (needed grade_allowance tariffsAt)
-open SiteRead (unitInput tableBounds fullNetwork full_network fullLabels)
-open GradeBudget (enough histogram filling)
+open SiteRead (unitInput)
+open GradeBudget (enough histogram)
 
 variable {Γ : List (Fm PTm 1)}
 
@@ -83,11 +71,10 @@ theorem reserve_graded (P E V G Z b J D I w : PTm 1) (L : PTm 2)
     scaledRows a (theory M x) P R (volume a.Q b a.m) b S Y r J (pw a.p (monus (a.shift D I d w) f)) L := by
   intro W T S Y r d R f it i hi live degree l hl
   have nz : neg (coefficient (slotFilling b S Y r) r d i ≐ qzero) ∈ theory M x := live
-  have u := prepend hp (prepend hd (prepend hb (prepend shape (prepend num (prepend hf (prepend nz
-    (prepend (it i hi live degree l hl) (by simp [Uses] : Uses (theory M x) []))))))))
+  have u := ipra_uses [hp, hd, hb, shape, num, hf, nz, it i hi live degree l hl]
   have bound := grade_allowance a E V G Z a.m b D I i w (item u 0) (item u 1) (item u 2) (item u 3)
     (item u 4) (item u 5) (item u 6)
-  exact close (maximal M x) u
+  exact of_derivation u
     (RationalPrimeDivisibility.integral_raise a.p (needed a b D I d i) (monus (a.shift D I d w) f) _ (item u 0) bound (item u 7))
 
 #print axioms reserve_graded
