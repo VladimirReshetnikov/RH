@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.GeneratedRealCharacterTable
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterHalfTurnReadback
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.HalfTurnReadback
+import IPRADerivations.AnalyticNumberTheory.GRH.ChangedLevel.Characters.ChangedLevelCharacterSamples
 import IPRADerivations.Core.OrderTactics
 import IPRADerivations.Core.LogicTactics
 import IPRADerivations.Core.RewriteTactics
@@ -27,7 +28,7 @@ open GeneratedRealCharacterTable (digit digit_exponent exponent_bound)
 open GeneratedRealSignBits (positive negative signs_zero signs_one signs_negative)
 open CharacterRootObservation (rootSample rootSample_canonical subst_rootSample)
 open CharacterHalfTurnReadback (halfTurnClock half_turn_near_negative_one)
-open ChangedLevelPrimeIdentity (root_at_zero)
+open CharacterCyclicRootMultiplication (root_at_zero)
 open StandardGaussianFiniteFolds (naturalPoint)
 open NonprincipalExponentCoefficient (subst_naturalPoint)
 open GaussianRationalHorner (qmul qzero canonical_unique ofGaussian_canonical ofGaussian_represents zero_represents)

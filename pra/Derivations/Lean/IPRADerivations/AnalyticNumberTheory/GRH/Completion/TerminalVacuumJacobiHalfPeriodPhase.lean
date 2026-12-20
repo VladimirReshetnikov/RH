@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterHalfTurnReadback
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.HalfTurnReadback
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumJacobiLatticeRows
 import IPRADerivations.Core.AlgebraTactics
 
@@ -57,7 +57,7 @@ theorem wave_opposite (j : PTm n) :
     Γ ⊢[PRAAx] ZT.eq (wave two Z0 (mode true two Z0 j)) (-(wave two Z0 (mode false two Z0 j))) := by
   apply ZT.derive
   simp only [wave,halfIndex,ZT.toZ_add,ZT.toZ_mul,ZT.toZ_ofNat,ZT.toZ_neg,
-    ZT.toZ_eq (mode_at false j),ZT.toZ_eq (mode_at true j),stepIndex,if_true,Bool.false_eq_true,if_false]
+    ZT.toZ_eq (mode_at false j),ZT.toZ_eq (mode_at true j),stepIndex, ite_true, Bool.false_eq_true, ite_false]
   ipra_simps
   ring
 
@@ -69,7 +69,7 @@ theorem opposite_turn (j : PTm n) :
   apply ZT.derive
   have opposite := ZT.toZ_eq (wave_opposite (Γ := Γ) j)
   simp only [phaseIndex,opposite,halfIndex,phaseOrder,ZT.toZ_add,ZT.toZ_sub,ZT.toZ_mul,ZT.toZ_ofNat,
-    ZT.toZ_eq (mode_at false j),ZT.toZ_eq (mode_at true j),stepIndex,if_true,Bool.false_eq_true,if_false]
+    ZT.toZ_eq (mode_at false j),ZT.toZ_eq (mode_at true j),stepIndex, ite_true, Bool.false_eq_true, ite_false]
   ipra_simps
   ring
 

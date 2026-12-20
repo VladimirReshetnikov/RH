@@ -98,16 +98,12 @@ theorem normalization (f u i : PTm 2) (P D N x A t p : PTm n)
     let j : PTm (n+1) := var 0
     let k := inst2 i (succ j) (S x)
     let Δ := lt j (S N) :: Γ.map Fm.shift
-    have drop (a : PTm n) : Syn.subst (Syn.inst j)
-        (Syn.subst (Syn.up (fun k : Fin n => var k.succ)) (Syn.subst (fun k : Fin n => var k.succ) a)) = S a :=
-      (congrArg (Syn.subst (Syn.inst j)) (Syn.subst_up_shift (fun k : Fin n => var k.succ) a)).trans
-        (Syn.subst_inst_shift j (S a))
     have active : Δ ⊢[PRAAx] lt k (S D) ⋏
         le one (rem (entry (inst2 f (succ j) (S x)) k) (S P)) := by
-      ipra_elim valid at j with [index] using [Δ,S,k,j,rem,subst_entry,Syn.shift,drop,one]
+      ipra_elim valid at j with [index] using [Δ, S, k, j, rem, subst_entry, Syn.shift, Syn.subst_subst, one]
     have unitAt : Δ ⊢[PRAAx] bounded (inst2 u (succ j) (S x)) (S A) one := by
       rw [← inst2_shiftBody]
-      ipra_elim units at j with [index] using [Δ,S,j,Syn.shift,GaussianRationalMetric.subst_bounded,one,drop]
+      ipra_elim units at j with [index] using [Δ, S, j, Syn.shift, GaussianRationalMetric.subst_bounded, one, Syn.subst_subst]
     have small := paid (S P) (S D) (inst2 f (succ j) (S x)) k (S t) (S p) hP active.andE₁ active.andE₂ hp
     rw [inst2_shiftBody]
     exact bound_congr (term_at f u (S p) (S P) (S D) (succ j) (S x)).eqSymm (one_mul (S A)) (.eqRefl _)

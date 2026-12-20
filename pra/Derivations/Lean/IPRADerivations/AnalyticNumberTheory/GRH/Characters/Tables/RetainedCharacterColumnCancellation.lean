@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RetainedCharacterColumnReindex
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RetainedCharacterColumnSeparation
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterCyclicRootMultiplication
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.CyclicRootMultiplication
 import IPRADerivations.Core.LogicTactics
 import IPRADerivations.Core.OrderTactics
 

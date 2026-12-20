@@ -1,7 +1,7 @@
 import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Core.EvalTactics
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.WeightedSums.GaussianRationalFrequencyEnergy
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterAdditiveGram
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.AdditiveGram
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaGaussFrequency
 
 /-! Exact expansion of the original primitive quadratic twist energy as a

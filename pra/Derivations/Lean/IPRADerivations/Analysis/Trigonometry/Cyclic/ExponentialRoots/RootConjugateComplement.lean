@@ -1,10 +1,9 @@
 import IPRADerivations.Core.OrderTactics
 import IPRADerivations.Core.LogicTactics
-import IPRADerivations.AnalyticNumberTheory.GRH.ChangedLevel.Euler.ChangedLevelPrimeIdentity
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterCyclicRootMultiplication
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.CyclicRootMultiplication
 import IPRADerivations.DiophantineNumberTheory.ModularCertificate
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterRootComplement
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterRootUnitReserve
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.RootComplement
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.RootUnitReserve
 import IPRADerivations.Core.RewriteTactics
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
 import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
@@ -30,8 +29,7 @@ open GaussianRationalMetric (bounded distanceBounded qsub qsub_canonical)
 open GaussianRationalPowerDifference (bounded_sum_same)
 open GaussianRationalReciprocal (qone bound_congr bounded_product_one_left)
 open GaussianRationalRoundedPower (multiplication_difference distance_mul_left_one)
-open ChangedLevelPrimeIdentity (root_at_zero)
-open CharacterCyclicRootMultiplication (cyclic_root_product cyclicProductBudget)
+open CharacterCyclicRootMultiplication (cyclic_root_product cyclicProductBudget root_at_zero)
 open CharacterRootComplement (complementProductBudget complementary_root_product)
 open CharacterRootObservation (rootSample)
 open CharacterRootPhaseCutoffs (phasePrecisionFloor productBudget)

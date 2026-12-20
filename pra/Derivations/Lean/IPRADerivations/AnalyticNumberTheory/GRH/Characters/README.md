@@ -2,15 +2,17 @@
 
 Back to [`GRH/README.md`](../README.md) and [`AnalyticNumberTheory/README.md`](../../README.md).
 
-This family contains **93 Lean modules**. Finite character tables, exact exponent codes, generated retained ordinals, Machin phase arithmetic, sampled roots, and quantitative separation.
+This family contains **75 Lean modules**. Finite character tables, exact exponent codes, retained ordinals, and precision bounds for sampled character values.
 
 ## Subdirectories
 
 | Subdirectory | Lean files | Focus |
 |---|---:|---|
 | `Arithmetic/` | 18 | Character group arithmetic, orthogonality, and exact exponent codes. See also the [group algebra](../../../Algebra/GroupAlgebra/README.md). |
-| `Phases/` | 23 | Machin phase arithmetic, root-of-unity sampling, and phase separation bounds. |
+| `Phases/` | 5 | Apply [full-turn periodicity](Phases/RetainedCharacterFullTurn.lean) and [dyadic radius bounds](Phases/RetainedCharacterDyadicRadius.lean) to retained character values. |
 | `Tables/` | 52 | Generated character tables, retained-character ordinals, and cardinality (`RetainedCharacterCardinality`). |
+
+The [shared trigonometry library](../../../Analysis/Trigonometry/README.md) proves the Machin formula estimates, cyclic root identities, and separation bounds used here.
 
 ## Catalog and status
 

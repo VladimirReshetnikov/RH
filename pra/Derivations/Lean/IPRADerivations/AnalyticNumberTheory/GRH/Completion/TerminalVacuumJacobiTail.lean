@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterRootWrappedProduct
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.RootWrappedProduct
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumJacobiWaveRange
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumJacobiWindow
 import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierPeriodizationTail

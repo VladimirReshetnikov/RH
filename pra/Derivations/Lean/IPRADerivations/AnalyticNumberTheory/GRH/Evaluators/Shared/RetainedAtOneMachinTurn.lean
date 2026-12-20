@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.RetainedMachinQuarterCenter
+import IPRADerivations.Analysis.Trigonometry.Arctangent.Machin.MachinQuarterCenter
 import IPRADerivations.Analysis.Trigonometry.Arctangent.PartialSums.ArctangentAtOneCenter
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Residues.RetainedInteriorSquareObservation
 import IPRADerivations.Analysis.Exponential.Names.LocalEstimates.GaussianNamedExponentialQuarterUniqueness

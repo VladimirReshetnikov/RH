@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumJacobiSigmaDerivativeRows
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumJacobiSigmaRelativeTail
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterRootUnitReserve
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.RootUnitReserve
 import IPRADerivations.Core.BinderTactics
 
 /-! Both literal angular columns of the half-period derivative use
@@ -41,7 +41,7 @@ namespace LocalSubst
 ipra_subst rawAngle [subst_holomorphicIndex,subst_rotation,subst_mode,ZT.subst_ofNat,two,one]
 @[simp] theorem subst_angle {m : ℕ} (σ : Fin n → PTm m) (back : Bool) (p j : PTm n) :
     Syn.subst σ (angle back p j) = angle back (Syn.subst σ p) (Syn.subst σ j) := by
-  cases back <;> simp only [angle,Bool.false_eq_true,if_false,if_true,subst_rawAngle,GaussianRationalMetric.subst_qnegative]
+  cases back <;> simp only [angle,Bool.false_eq_true, ite_false, ite_true, subst_rawAngle,GaussianRationalMetric.subst_qnegative]
 end LocalSubst
 
 theorem body_at (back : Bool) (p j : PTm n) :

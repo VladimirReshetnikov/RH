@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterRootWrappedProduct
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.RootWrappedProduct
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumSignedPhaseMod
 import IPRADerivations.Analysis.Trigonometry.Arctangent.Machin.MachinFullTurnPeriod
 

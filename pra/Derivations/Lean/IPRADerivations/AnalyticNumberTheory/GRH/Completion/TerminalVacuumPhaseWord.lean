@@ -68,7 +68,7 @@ private theorem root_congr (p P : PTm n) {i j : PTm n} (eq : Γ ⊢[PRAAx] i ≐
 private theorem zero_reference (p P w r : PTm n) (hP : Γ ⊢[PRAAx] le one P) :
     Γ ⊢[PRAAx] reference p P zero w r ≐ GaussianRationalReciprocal.qone := by
   have eq := (congrAp2 (Γ := Γ) remF (sum_zero exponentBody (data P w r)) (.eqRefl P)).eqTrans (rem_zero P)
-  exact (root_congr p P eq).eqTrans (ChangedLevelPrimeIdentity.root_at_zero p P hP)
+  exact (root_congr p P eq).eqTrans (CharacterCyclicRootMultiplication.root_at_zero p P hP)
 
 private theorem step_allowance (D : PTm n) :
     Γ ⊢[PRAAx] le (cap*allowance D+cyclicProductBudget) (allowance (succ D)) := by

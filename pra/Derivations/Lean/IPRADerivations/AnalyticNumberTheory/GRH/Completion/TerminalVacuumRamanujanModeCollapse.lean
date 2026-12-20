@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumRamanujanModeMatrix
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterAdditiveCycleCancellation
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.AdditiveCycleCancellation
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaGaussParseval
 
 /-! At a primitive target phase the modeled projector has a single

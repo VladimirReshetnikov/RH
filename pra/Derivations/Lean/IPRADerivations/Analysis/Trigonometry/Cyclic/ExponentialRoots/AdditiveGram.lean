@@ -2,8 +2,8 @@ import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Core.EvalTactics
 import IPRADerivations.Core.OrderTactics
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.QSumTactics
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterAdditiveCycleCancellation
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterRootConjugateComplement
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.AdditiveCycleCancellation
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.RootConjugateComplement
 import IPRADerivations.Core.RewriteTactics
 
 /-! Finite Fourier orthogonality of the actual sampled additive phases. -/

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterRootWrappedProduct
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.CyclicRootMultiplication
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.RetainedCharacterCycle
 
 /-!
@@ -11,44 +11,33 @@ cycle cancellation theorem.
 
 set_option autoImplicit false
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedCharacterFullTurn
+namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH
 
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open GeneratedExponentTables (block count)
 open NonprincipalTaylorCoefficientProgram (valuePrecision)
-open CharacterRootObservation (rootSample subst_rootSample)
-open CharacterRootPhaseCutoffs (phasePrecisionFloor subst_phasePrecisionFloor productBudget)
+open CharacterRootObservation (rootSample)
+open CharacterRootPhaseCutoffs (phasePrecisionFloor productBudget)
 open CharacterRootWrappedProduct (wrapBudget root_sample_product_mod)
 open RetainedCharacterCycle (rootProductBound selectedRoot selectedExponent_range cycleSum packetCycle_bound)
-open GaussianRationalReciprocal (qone subst_qone)
-open GaussianRationalMetric (bounded distanceBounded qsub subst_distanceBounded)
+open GaussianRationalReciprocal (qone)
+open GaussianRationalMetric (bounded distanceBounded qsub)
 open GaussianRationalLowerBounds (lower)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+namespace RetainedCharacterFullTurn
 
 theorem root_products_of_full_turn (p h e t A : PTm n)
     (hh : Γ ⊢[PRAAx] le one h) (he : Γ ⊢[PRAAx] lt e h)
     (hp : Γ ⊢[PRAAx] le (phasePrecisionFloor t) p)
     (hturn : Γ ⊢[PRAAx] distanceBounded (rootSample p h h) qone A (pw two t)) :
     Γ ⊢[PRAAx] rootProductBound p h e (wrapBudget A) (pw two t) := by
-  have hP : Γ.map Fm.shift ⊢[PRAAx] le (phasePrecisionFloor (Syn.shift t)) (Syn.shift p) := by
-    simpa only [Fm.shift, subst_le, subst_phasePrecisionFloor, Syn.shift] using hp.shift
-  have turn : Γ.map Fm.shift ⊢[PRAAx]
-      distanceBounded (rootSample (Syn.shift p) (Syn.shift h) (Syn.shift h)) qone
-        (Syn.shift A) (pw two (Syn.shift t)) := by
-    simpa only [Fm.shift, subst_distanceBounded, subst_rootSample, subst_qone, pw, subst_ap2,
-      two, one, ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ, Syn.shift] using hturn.shift
-  have hH : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift h) := by
-    simpa only [Syn.shift, one, ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ] using
-      Order.shift_le hh
-  refine .allI (.impI ?_)
-  simpa only [Syn.shift, wrapBudget, productBudget, LeanProofs.IPRA.PTm.subst_add,
-    LeanProofs.IPRA.PTm.subst_mul, LeanProofs.IPRA.PTm.subst_num, pw, subst_ap2, two, one,
-    ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ] using
-    root_sample_product_mod (Syn.shift p) (Syn.shift h) (Syn.shift e) (var 0) (Syn.shift t)
-      (Syn.shift A) hH.wk (Order.shift_lt he).wk Prf.hyp0 hP.wk turn.wk
+  ipra_enter [hr] with [hh, he, hp, hturn] using [wrapBudget, productBudget, pw, two, one]
+  exact root_sample_product_mod (Syn.shift p) (Syn.shift h) (Syn.shift e) (var 0) (Syn.shift t)
+    (Syn.shift A) hh he hr hp hturn
 
 /-- One full-turn estimate and one separation estimate suffice for
 the original retained cycle at any adequate sampling precision. -/
@@ -82,4 +71,40 @@ theorem scheduled_cycle_bound_from_full_turn (q a J s j t A B : PTm n)
       (q*wrapBudget A*B) (pw two t) :=
   cycle_bound_from_full_turn q a (valuePrecision q J s j) t A B hq ha hB hp hturn apart
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedCharacterFullTurn
+end RetainedCharacterFullTurn
+
+namespace CharacterCyclicRootMultiplication
+
+open CharacterMachinFullTurnPeriod (full_turn_sample_bound)
+open RetainedCharacterFullTurn (cycle_bound_from_full_turn)
+
+/-- At adequate sampling precision the selected-root separation is
+the only remaining root estimate for the actual cycle. -/
+theorem cycle_bound_of_separation (q a p t B : PTm n)
+    (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (ha : Γ ⊢[PRAAx] lt a (count q))
+    (hB : Γ ⊢[PRAAx] le one B)
+    (hp : Γ ⊢[PRAAx] le (phasePrecisionFloor t) p)
+    (apart : Γ ⊢[PRAAx] lower (qsub (selectedRoot q a p) qone) one B) :
+    let T := entry (block q) a
+    Γ ⊢[PRAAx] bounded (cycleSum (sndT T) q (fstT T) p)
+      (q*cyclicProductBudget*B) (pw two t) := by
+  have erange := selectedExponent_range q a hq ha
+  have hh := le_trans erange.andE₁ (le_of_lt erange.andE₂)
+  exact cycle_bound_from_full_turn q a p t _ B hq ha hB hp
+    (full_turn_sample_bound _ _ t hh hp) apart
+
+/-- At adequate sampling precision the selected-root separation is
+the only remaining root estimate for the actual scheduled cycle. -/
+theorem scheduled_cycle_bound_of_separation (q a J s j t B : PTm n)
+    (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (ha : Γ ⊢[PRAAx] lt a (count q))
+    (hB : Γ ⊢[PRAAx] le one B)
+    (hp : Γ ⊢[PRAAx] le (phasePrecisionFloor t) (valuePrecision q J s j))
+    (apart : Γ ⊢[PRAAx] lower (qsub (selectedRoot q a (valuePrecision q J s j)) qone) one B) :
+    let T := entry (block q) a
+    Γ ⊢[PRAAx] bounded (cycleSum (sndT T) q (fstT T) (valuePrecision q J s j))
+      (q*cyclicProductBudget*B) (pw two t) :=
+  cycle_bound_of_separation q a (valuePrecision q J s j) t B hq ha hB hp apart
+
+end CharacterCyclicRootMultiplication
+
+end LeanProofs.IPRA.AnalyticNumberTheory.GRH

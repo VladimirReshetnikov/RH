@@ -1,5 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterCyclicRootMultiplication
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterRootReferenceSeparation
+import IPRADerivations.Analysis.Trigonometry.Arctangent.Machin.MachinFullTurnPeriod
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.RootWrappedProduct
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.RootReferenceSeparation
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianBudgets.GaussianRationalRelativeTwoTerm
 
 /-! The actual two complementary samples multiply approximately to one. -/

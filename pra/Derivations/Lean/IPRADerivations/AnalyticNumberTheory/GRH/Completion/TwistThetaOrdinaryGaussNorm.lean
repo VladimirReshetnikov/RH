@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaOrdinaryGaussPhase
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterAdditiveCycleCancellation
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.AdditiveCycleCancellation
 import IPRADerivations.Analysis.Polynomials.Coefficients.GaussianRationalCoefficientScaling
 import IPRADerivations.Analysis.Euler.Integration.Decay.GaussianEulerDecayOrder
 
@@ -13,12 +13,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaOrdinaryGaussNorm
 open_ipra
 open LeanProofs.IPRA.Analysis
 open CharacterAdditiveCycleCancellation (additiveCycle nonidentity_additive_cycle_bound)
-open CharacterCyclicRootMultiplication (cyclicProductBudget)
+open CharacterCyclicRootMultiplication (cyclicProductBudget root_at_zero)
 open CharacterRootConjugateComplement (innerProductBudget)
 open CharacterRootObservation (rootSample subst_rootSample rootSample_canonical)
 open CharacterRootPhaseCutoffs (phasePrecisionFloor)
 open CharacterRootSeparation (separationPrecision separationDenominator)
-open ChangedLevelPrimeIdentity (root_at_zero)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianEuclideanDistanceName (fraction)
 open GaussianRationalCoefficientScaling (qmul_add)
@@ -56,7 +55,7 @@ private theorem complete_signed_increment (A : PTm n) :
         (normalize_preserves_value _ _ (le_refl one)) (normalize_preserves_value _ _ (le_refl one)))
       (normalize_preserves_value _ _ (le_refl one)) (by ipra_le 0) (le_refl one) (ZT.derive ?_)
     simp only [ZT.toZ_mul, ZT.toZ_add, ZT.toZ_ofNat]
-    try dsimp only [a, b, ZT.toZ, ZT.ofNat]
+    dsimp only [a, b, ZT.toZ, ZT.ofNat]
     ipra_simps
     ring
   have bOne : Γ ⊢[PRAAx] embed (normalize b one) ≐ qone := embed_one

@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumJacobiOriginSchedule
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumJacobiDyadicDecay
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterRootUnitReserve
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.RootUnitReserve
 
 /-! Normalizer tail rows have a dyadic bound at a paid Gaussian clock.
 The exact observed root norm uses its independent native phase clock. -/

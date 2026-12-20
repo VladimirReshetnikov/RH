@@ -1,6 +1,6 @@
 import IPRADerivations.Core.BinderTactics
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RetainedCharacterColumnSeparation
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterRootUnitReserve
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.RootUnitReserve
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaGaussPairEnergy
 
 /-! The literal primitive twist coefficients vanish off the units and

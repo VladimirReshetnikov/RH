@@ -46,10 +46,6 @@ private theorem summands_from_tail (u : PTm 2) (M x A : PTm n)
   let S (a : PTm n) := Syn.shift a
   let i : PTm (n+1) := var 0
   let Δ := lt i (S M) :: Γ.map Fm.shift
-  have drop (a : PTm n) : Syn.subst (Syn.inst (pred i))
-      (Syn.subst (Syn.up (fun k : Fin n => var k.succ)) (Syn.subst (fun k : Fin n => var k.succ) a)) = S a :=
-    (congrArg (Syn.subst (Syn.inst (pred i))) (Syn.subst_up_shift (fun k : Fin n => var k.succ) a)).trans
-      (Syn.subst_inst_shift (pred i) (S a))
   refine .orE (zero_or_succ i) ?_ ?_
   · exact bound_congr ((congrInst2 u Prf.hyp0 (.eqRefl (S x))).eqTrans origin.wk).eqSymm
       (.eqRefl _) (.eqRefl _) (bounded_radius_mono_one hA.wk qone_bounded)
@@ -57,7 +53,7 @@ private theorem summands_from_tail (u : PTm 2) (M x A : PTm n)
       Order.le_of_lt_succ (lt_congr Prf.hyp0 count.wk hi.wk)
     have rest : (i ≐ succ (pred i)) :: Δ ⊢[PRAAx] bounded (inst2 (shiftBody u) (pred i) (S x)) (S A) one := by
       have tail := cap.wk (ψ := i ≐ succ (pred i))
-      ipra_elim tail at (pred i) with [live] using [Δ,S,i,Syn.shift,drop,PTm.subst_pred,subst_bounded,one]
+      ipra_elim tail at (pred i) with [live] using [Δ, S, i, Syn.shift, Syn.subst_subst, PTm.subst_pred, subst_bounded, one]
     rw [inst2_shiftBody] at rest
     exact bound_congr (congrInst2 u (Prf.hyp0 : (i ≐ succ (pred i)) :: Δ ⊢[PRAAx] i ≐ succ (pred i)).eqSymm
       (.eqRefl (S x))) (.eqRefl _) (.eqRefl _) rest

@@ -2,8 +2,8 @@ import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRationalLowerOrder
 import IPRADerivations.Analysis.Trigonometry.Cyclic.Chords.GaussianCyclicRootChord
 import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.GaussianRationalFejerKernel
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterAdditivePrefixCancellation
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterRootComplement
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.AdditivePrefixCancellation
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.RootComplement
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaMachinFourierPhase
 
 /-! The Fejér kernel on the original sampled additive phases is positive,

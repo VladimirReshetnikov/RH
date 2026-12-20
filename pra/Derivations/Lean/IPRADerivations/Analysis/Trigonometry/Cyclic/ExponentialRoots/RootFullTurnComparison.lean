@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.Trigonometry.Arctangent.Machin.MachinFullTurnName
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterRootReferenceSeparation
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.RootReferenceSeparation
 import IPRADerivations.Analysis.Names.FiniteOperations.Products.Bounds.GaussianBoundedConstantProductName
 
 /-! Reduce the reference angle errors to one cross-equivalence at the full turn. -/

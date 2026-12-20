@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterCyclicRootMultiplication
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterRootSeparation
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.CyclicRootMultiplication
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.CyclicRootSeparation
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumCyclotomicPowers
 import IPRADerivations.Analysis.Names.Arithmetic.GaussianBoundedInverseApartness
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics

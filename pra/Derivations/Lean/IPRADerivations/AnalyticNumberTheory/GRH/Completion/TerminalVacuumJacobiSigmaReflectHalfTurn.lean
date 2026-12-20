@@ -1,6 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumJacobiSigmaPeriodAngle
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterHalfTurnReadback
-import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.HalfTurnReadback
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumJacobiNamedPhaseAdd
 
 /-! The order-two phase at residue one is the native additive inverse of one. -/
 
@@ -19,8 +18,8 @@ open GaussianNameEquivalence (crossEquivalent)
 open GaussianNameRingLaws (equivalent_of_envelope negativeF negativeData subst_negativeData
   negative_at negative_fast oneF one_at one_fast)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_triangle_same)
-open GaussianRationalMetric (distanceBounded qnegative qsub qsub_canonical)
-open GaussianRationalSyntheticDivision (qone qsub_congr)
+open GaussianRationalMetric (distanceBounded qnegative qnegative_canonical qsub_canonical)
+open GaussianRationalSyntheticDivision (qone qsub_congr qzero_add)
 open GaussianValueNormalizerExtensionality (rawDiagonal)
 open TerminalVacuumJacobiNamedPhaseAdd (data name subst_data)
 open TerminalVacuumJacobiPhaseName (nameF against_name)
@@ -31,27 +30,24 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 private theorem neg_at (j : PTm n) :
     Γ ⊢[PRAAx] ap2 (negativeF oneF) j (negativeData zero) ≐ qnegative qone :=
   (negative_at oneF zero j).eqTrans ((recode_fixed _ (qsub_canonical _ _)).eqTrans
-    ((qsub_congr (.eqRefl _) (one_at _ _)).eqTrans (by ipra_gauss_eq)))
+    ((qsub_congr (.eqRefl _) (one_at _ _)).eqTrans (qzero_add _ (qnegative_canonical _))))
 
 private theorem diagonal (j : PTm n) :
     Γ ⊢[PRAAx] distanceBounded (ap2 nameF j (data two (ZT.ofNat one)))
       (ap2 (negativeF oneF) j (negativeData zero)) (productBudget+one) (unit j) := by
   let p := halfTurnClock two j
   have h := Common.one_le_two (Γ := Γ)
-  have hp : Γ ⊢[PRAAx] le (phasePrecisionFloor j) p := by
-    unfold p halfTurnClock phasePrecisionFloor
-    ipra_le!
+  have hp : Γ ⊢[PRAAx] le (phasePrecisionFloor j) p :=
+    add_le_add_right _ (le_trans (le_add_right j _) (le_add_right _ _))
   have atOne := (remainder_nat two one h).eqTrans
-    (div_mod_unique_at (Common.pos_of_one_le h) (show Γ ⊢[PRAAx] one ≐ two*zero+one by ipra_ring)
-      (by ipra_le! : Γ ⊢[PRAAx] lt one two)).andE₂
+    (Division.div_mod_of_lt (x := one) (Common.pos_of_one_le h) (le_refl two)).andE₂
   have same : Γ ⊢[PRAAx] ap2 nameF j (data two (ZT.ofNat one)) ≐
       ap2 nameF j (TerminalVacuumJacobiPhaseName.data two one) := by
     apply congrAp2 nameF (.eqRefl _)
     unfold data
-    ipra_congr (TerminalVacuumJacobiPhaseName.data (var 0) (var 1) : PTm 2)
-      with [.eqRefl two,atOne] using [TerminalVacuumJacobiPhaseName.subst_data]
+    ipra_rw [atOne] using [TerminalVacuumJacobiPhaseName.subst_data]
   have read := against_name p two one j j h h hp (le_refl j)
-  have near := half_turn_near_negative_one p two one j h (le_refl _) (by ipra_le!) (by ipra_ring) (le_refl _)
+  have near := half_turn_near_negative_one p two one j h (le_refl _) (le_refl two) (by ipra_ring) (le_refl _)
   have hE := unit_positive (Γ := Γ) j
   exact distance_congr same.eqSymm (neg_at j).eqSymm (.eqRefl _) (.eqRefl _)
     (distance_triangle_same _ _ _ _ _ _ hE (distance_symmetric _ _ _ _ hE read) near)

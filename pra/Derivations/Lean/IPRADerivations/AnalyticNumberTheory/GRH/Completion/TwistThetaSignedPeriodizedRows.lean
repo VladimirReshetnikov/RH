@@ -1,6 +1,6 @@
 import IPRADerivations.Core.AlgebraTactics
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaPeriodizedFourierFold
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterAdditiveGram
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.AdditiveGram
 
 /-! The flattened periodized coefficient has the usual signed Fourier
 phase at each literal spatial grid point. -/

@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierPhaseConjugation
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterRootConjugateComplement
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.RootConjugateComplement
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaUnwrappedFourierPhase
 
 /-! The original additive root samples and both signed rational

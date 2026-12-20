@@ -1,7 +1,5 @@
-import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
-import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.QSumTactics
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterAdditiveCycleCancellation
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.AdditiveCycleCancellation
 
 /-! The actual prefixSum of sampled additive phases obeys the finite
 geometric identity with an explicit accumulated root-product error. -/
@@ -12,10 +10,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CharacterAdditivePrefixCancel
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open ChangedLevelPrimeIdentity (root_at_zero)
-open CharacterAdditiveCycleCancellation (body data rotated_row row_at subst_data)
-open CharacterCyclicRootMultiplication (cyclicProductBudget)
-open CharacterRootObservation (rootSample subst_rootSample)
+open CharacterAdditiveCycleCancellation (body data rotated_rows row_at)
+open CharacterCyclicRootMultiplication (cyclicProductBudget root_at_zero)
+open CharacterRootObservation (rootSample)
 open CharacterRootPhaseCutoffs (phasePrecisionFloor)
 open CharacterRootWrappedProduct (root_sample_bounded)
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
@@ -33,7 +30,7 @@ open GaussianRationalSumAlgebra (qadd_swap_tail)
 open GaussianRationalSyntheticDivision (qsub_congr)
 open GaussianReciprocalHorner (qadd_commutative qmul_one_right qsub_add_cancel)
 open MetricTactics (bounded_difference_same)
-open QSumTactics (qsum_distance_bounded)
+open GaussianRationalRiemannRefinement (sum_distance)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -53,13 +50,8 @@ theorem prefix_telescope (p P k M s : PTm n)
   let w₀ := inst2 body zero x
   let w₁ := inst2 body M x
   have hU := unit_positive (Γ := Γ) s
-  have rows := qsum_distance_bounded (multiplyBody body) (shiftBody body) M (pairT z x) x
-    cyclicProductBudget (unit s) hU (by
-      ipra_enter [_live] with [hP, hp] using [z, x, subst_data, subst_rootSample, subst_pairT, subst_ap2, unit, pw,
-        cyclicProductBudget, CharacterRootWrappedProduct.wrapBudget, CharacterRootPhaseCutoffs.productBudget,
-        PTm.subst_num, phasePrecisionFloor]
-      let sh (u : PTm n) := Syn.shift u
-      exact rotated_row (sh p) (sh P) (sh k) (var 0) (sh s) hP hp)
+  have rows := sum_distance (multiplyBody body) (shiftBody body) M (pairT z x) x
+    cyclicProductBudget (unit s) hU (rotated_rows p P k M s hP hp)
   have shifted := distance_congr (sum_multiply body z M x) (.eqRefl Y) (.eqRefl _) (.eqRefl _) rows
   have shiftDifference := difference_distance (qmul z S) Y S S (M*cyclicProductBudget) zero (unit s) hU
     shifted (distance_refl_zero S (unit s) hU)
@@ -72,9 +64,9 @@ theorem prefix_telescope (p P k M s : PTm n)
     (qsub_add_cancel Y w₀ (sum_canonical _ _ _)).eqSymm.eqTrans (qsub_congr endpoints (.eqRefl w₀))
   have swap : Γ ⊢[PRAAx] qsub (qsub (qadd S w₁) w₀) S ≐ qsub (qsub (qadd S w₁) S) w₀ :=
     qadd_swap_tail (qadd S w₁) (qnegative w₀) (qnegative S)
-  have at₀ : Γ ⊢[PRAAx] w₀ ≐ qone :=
-    (row_at p P k zero).eqTrans ((by ipra_rw [mul_zero, rem_zero] : Γ ⊢[PRAAx]
-      rootSample p P (rem (k*zero) P) ≐ rootSample p P zero).eqTrans (root_at_zero p P hP))
+  have at₀ : Γ ⊢[PRAAx] w₀ ≐ qone := by
+    refine (row_at p P k zero).eqTrans ?_
+    ipra_rw [mul_zero, rem_zero, root_at_zero p P hP]
   have at₁ : Γ ⊢[PRAAx] w₁ ≐ endpoint := row_at p P k M
   have clean := canonical_congr at₁ (CharacterRootObservation.rootSample_canonical p P (rem (k*M) P))
   have finish : Γ ⊢[PRAAx] qsub Y S ≐ qsub endpoint qone :=

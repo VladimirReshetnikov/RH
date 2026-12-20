@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.Trigonometry.Pi.MachinSampleReal
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterRootQuarterSeparation
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.RootQuarterSeparation
 
 /-!
 # The literal root sampler is separated from one on the first half-turn

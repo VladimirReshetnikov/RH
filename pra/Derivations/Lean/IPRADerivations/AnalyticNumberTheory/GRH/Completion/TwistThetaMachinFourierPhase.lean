@@ -1,5 +1,5 @@
 import IPRADerivations.Core.EvalTactics
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterRootFullTurnComparison
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.RootFullTurnComparison
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.RetainedAtOneMachinTurn
 import IPRADerivations.Analysis.Trigonometry.Arctangent.PartialSums.GaussianArctangentPartialUnitEndpoint
 import IPRADerivations.Analysis.Trigonometry.Arctangent.Turns.GaussianArctangentExponentialPeriod

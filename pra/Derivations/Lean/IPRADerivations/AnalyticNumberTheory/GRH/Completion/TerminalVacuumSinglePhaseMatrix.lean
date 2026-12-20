@@ -87,12 +87,8 @@ theorem distance (f u : PTm 2) (p P D N M x A s : PTm n)
   let S (a : PTm n) := Syn.shift a
   let i : PTm (n+1) := var 0
   let Δ := lt i (S N) :: Γ.map Fm.shift
-  have drop (a : PTm n) : Syn.subst (Syn.inst i)
-      (Syn.subst (Syn.up (fun k : Fin n => var k.succ)) (Syn.subst (fun k : Fin n => var k.succ) a)) = S a :=
-    (congrArg (Syn.subst (Syn.inst i)) (Syn.subst_up_shift (fun k : Fin n => var k.succ) a)).trans
-      (Syn.subst_inst_shift i (S a))
   have weight : Δ ⊢[PRAAx] bounded (inst2 u i (S x)) (S A) one := by
-    ipra_elim amp at i with [hi] using [Δ,S,i,Syn.shift,drop,subst_bounded,one]
+    ipra_elim amp at i with [hi] using [Δ, S, i, Syn.shift, Syn.subst_subst, subst_bounded, one]
   rw [← GaussianRationalFubini.row_sum_body_at,← GaussianRationalFubini.row_sum_body_at]
   exact distance_congr (row_sum_at (TerminalVacuumTorusMatrix.matrix f u) i (S M) (data (S p) (S P) (S D) (S x))).eqSymm
     (row_sum_at (body f u) i (S M) (data (S p) (S P) (S D) (S x))).eqSymm (.eqRefl _) (.eqRefl _)

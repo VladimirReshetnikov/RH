@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RetainedCharacterColumn
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RetainedCharacterSeparator
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterRootSeparation
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.CyclicRootSeparation
 
 /-! The original retained column contains an observation uniformly
 separated from one at every nonidentity unit. -/

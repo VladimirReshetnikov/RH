@@ -1,6 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterRootFirstHalfSeparation
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterCyclicRootMultiplication
-import IPRADerivations.AnalyticNumberTheory.GRH.ChangedLevel.Euler.ChangedLevelPrimeIdentity
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.RootFirstHalfSeparation
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.CyclicRootMultiplication
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRationalSquareCancellation
 
 /-! The original Machin root at exactly half a turn converges to the
@@ -29,8 +28,7 @@ open CharacterRootPhaseCutoffs (phasePrecisionFloor)
 open CharacterRootQuarterSeparation (halfTurnDenominator halfTurnPrecision)
 open CharacterRootQuarterFactors (separationFactor)
 open CharacterRootFirstHalfSeparation (root_sample_first_half_lower)
-open CharacterCyclicRootMultiplication (cyclicProductBudget cyclic_root_product)
-open ChangedLevelPrimeIdentity (root_at_zero)
+open CharacterCyclicRootMultiplication (cyclicProductBudget cyclic_root_product root_at_zero)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

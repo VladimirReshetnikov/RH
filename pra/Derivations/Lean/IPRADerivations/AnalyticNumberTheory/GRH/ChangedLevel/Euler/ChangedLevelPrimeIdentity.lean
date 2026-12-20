@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.ChangedLevel.Euler.ChangedLevelPrimeFactor
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.CyclicRootMultiplication
 import IPRADerivations.Analysis.Beta.Endpoints.Upper.GaussianBetaUpperPowerCancellation
 import IPRADerivations.Analysis.Gamma.EulerProducts.CanonicalProducts.Tails.GaussianGammaCanonicalTailExponential
 
@@ -24,11 +25,11 @@ open ChangedLevelPrimeFactor (primeSample)
 open ChangedLevelExponentPacketValidity (sourceDigit_read)
 open GeneratedExponentTables (block block_entry count retained_validity)
 open RawExponentTableProgram (totientT)
-open CharacterRootObservation (rootSample phaseInput)
-open ComplexLogarithmRemainder (code scale oneCode zeroCode subst_scale)
+open CharacterRootObservation (rootSample)
+open ComplexLogarithmRemainder (scale oneCode subst_scale)
 open StandardGaussianFiniteFolds (naturalPoint)
-open GaussianRationalHorner (qmul qzero ofGaussian ofGaussian_congr ofGaussian_canonical ofGaussian_represents
-  zero_represents canonical_unique)
+open GaussianRationalHorner (qmul qzero ofGaussian_congr ofGaussian_canonical ofGaussian_represents
+  canonical_unique)
 open GaussianRationalSyntheticDivision (qzero_canonical qone_canonical qmul_congr qmul_zero_left)
 open GaussianRationalReciprocal (qone qone_represents_scaled)
 open GaussianReciprocalHorner (qmul_one_right)
@@ -37,20 +38,9 @@ open GaussianGammaCanonicalTailExponential (scalar_zero_point)
 open GaussianRationalPolynomialExponential (scalarBody)
 open GaussianRationalFiniteSum (sum_index_congr)
 
-variable {n : ℕ} {Γ : List (Fm PTm n)}
+export CharacterCyclicRootMultiplication (root_at_zero)
 
-theorem root_at_zero (p h : PTm n) (hh : Γ ⊢[PRAAx] le one h) :
-    Γ ⊢[PRAAx] rootSample p h zero ≐ qone := by
-  have numerator : Γ ⊢[PRAAx] code (ZT.ofNat zero) (ZT.ofNat (two*zero)) ≐ (zeroCode : PTm n) := by
-    change Γ ⊢[PRAAx] code (ZT.ofNat zero) (ZT.ofNat (two*zero)) ≐ code (ZT.ofNat zero) (ZT.ofNat zero)
-    ipra_congr (code (ZT.ofNat zero) (ZT.ofNat (var 0)) : PTm 1) with [mul_zero two] using [ZT.subst,ZT.ofNat]
-  have zeroFraction : Γ ⊢[PRAAx] ofGaussian (code (ZT.ofNat zero) (ZT.ofNat (two*zero))) h ≐ qzero :=
-    (ofGaussian_congr numerator (.eqRefl h)).eqTrans
-      (canonical_unique _ _ _ _ (ofGaussian_canonical _ _ hh) qzero_canonical hh
-        (ofGaussian_represents _ _ hh) (zero_represents h))
-  have zeroPhase : Γ ⊢[PRAAx] phaseInput p h zero ≐ qzero :=
-    (qmul_congr zeroFraction (.eqRefl _)).eqTrans (qmul_zero_left _)
-  exact (sum_index_congr scalarBody (.eqRefl _) zeroPhase).eqTrans (scalar_zero_point _)
+variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- The original generated character sample at the identity is exactly one. -/
 theorem character_sample_one (q ordinal c : PTm n)

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterAdditiveCycleCancellation
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.AdditiveCycleCancellation
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.GaussianRationalTupleExpansion
 import IPRADerivations.Analysis.Gamma.EulerProducts.Factorials.GaussianGammaFactorialValues
 import IPRADerivations.Core.InductTactics
@@ -137,12 +137,8 @@ theorem diagonal (p P D w : PTm n) (hP : Γ ⊢[PRAAx] le one P)
   let S (a : PTm n) := Syn.shift a
   let i : PTm (n+1) := var 0
   let Δ := lt i (S D) :: Γ.map Fm.shift
-  have drop (a : PTm n) : Syn.subst (Syn.inst i)
-      (Syn.subst (Syn.up (fun k : Fin n => var k.succ)) (Syn.subst (fun k : Fin n => var k.succ) a)) = S a :=
-    (congrArg (Syn.subst (Syn.inst i)) (Syn.subst_up_shift (fun k : Fin n => var k.succ) a)).trans
-      (Syn.subst_inst_shift i (S a))
   have z : Δ ⊢[PRAAx] rem (entry (S w) i) (S P) ≐ zero := by
-    ipra_elim hz at i with [index] using [Δ,S,i,Syn.shift,rem,subst_entry,drop]
+    ipra_elim hz at i with [index] using [Δ, S, i, Syn.shift, rem, subst_entry, Syn.subst_subst]
   exact (axis_at (S p) (S P) (S w) i).eqTrans
     (identity_additive_cycle (S p) (S P) (entry (S w) i) hP z)
 

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterRootWrappedProduct
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.RootWrappedProduct
 import IPRADerivations.Analysis.Names.Arithmetic.GaussianNameArithmetic
 
 /-! Compare a literal root with the fourth power of its quarter-angle sample. -/

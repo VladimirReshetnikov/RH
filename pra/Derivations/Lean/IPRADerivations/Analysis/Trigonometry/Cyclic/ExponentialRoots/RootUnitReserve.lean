@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.RootPhaseCutoffs
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterRootWrappedProduct
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.RootWrappedProduct
 import IPRADerivations.Analysis.Trigonometry.Pi.MachinSampleReal
 import IPRADerivations.Analysis.Exponential.Names.Identities.GaussianExponentialRealPart
 import IPRADerivations.Analysis.Gamma.EulerProducts.CanonicalProducts.Tails.GaussianGammaCanonicalTailExponential

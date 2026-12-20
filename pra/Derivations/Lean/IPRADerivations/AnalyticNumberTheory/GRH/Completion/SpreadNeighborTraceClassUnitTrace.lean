@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.RootOffset
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumCyclotomicCompactTrace
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassUnitSieve
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassTranslate
@@ -50,16 +51,6 @@ theorem sampled_power (p k t : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     Γ ⊢[PRAAx] distanceBounded (powerTrace p q k) (traceProduct q k zero) one (unit t) :=
   distance_congr (power_trace_eq p q k hq).eqSymm
    ((signed_difference _ _).eqTrans (unit_parts k hq).eqSymm) (.eqRefl _) (.eqRefl _) (observed_at p q k t hq late)
-
-def offset (q i j : PTm n) := i+pred q*j
-ipra_subst offset
-
-theorem offset_wrap (i j : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
-    Γ ⊢[PRAAx] rem (offset q i j+j) q ≐ rem i q := by
-  have v := Common.pos_of_one_le hq
-  refine (congrAp2 remF ?_ (.eqRefl q)).eqTrans (rem_add_mul' (q:=j) v)
-  unfold offset
-  ipra_rw [v,pred_succ]; ipra_ring
 
 theorem read_scan (i j : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] cell (form (factorScan (factorCount q) q)) (rem i q) (rem j q) ≐ traceProduct q i j := by

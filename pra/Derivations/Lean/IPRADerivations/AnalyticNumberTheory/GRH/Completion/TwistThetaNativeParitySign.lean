@@ -1,6 +1,6 @@
 import IPRADerivations.Core.LogicTactics
 import IPRADerivations.Core.EvalTactics
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterHalfTurnReadback
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.HalfTurnReadback
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RetainedCharacterColumnSeparation
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaClassReflection
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaGaussQuadraticFrequency

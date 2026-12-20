@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitDiagonalPhase
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterAdditiveCycleCancellation
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.AdditiveCycleCancellation
 
 /-! The actual root samples have a small finite cycle error.
 Subtract that error at residue one. This keeps the value at
@@ -52,7 +52,7 @@ theorem modulus_at (p N s u : PTm n) :
 theorem sample_zero (p q : PTm n) (hp : Γ ⊢[PRAAx] le one p) :
     Γ ⊢[PRAAx] sample q p zero ≐ naturalPoint one := by
   have ne := Common.ne_of_lt (show Γ ⊢[PRAAx] lt (zero : PTm n) one from le_refl _)
-  refine (qsub_congr ((ChangedLevelPrimeIdentity.root_at_zero q p hp).eqTrans natural_point_one.eqSymm)
+  refine (qsub_congr ((CharacterCyclicRootMultiplication.root_at_zero q p hp).eqTrans natural_point_one.eqSymm)
     (spike_miss _ _ _ ne)).eqTrans ?_
   unfold naturalPoint
   ipra_gauss_eq

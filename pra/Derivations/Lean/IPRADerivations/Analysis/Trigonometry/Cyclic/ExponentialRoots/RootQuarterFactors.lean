@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterRootQuarterPhaseBound
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.RootQuarterPhaseBound
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRationalSquareCancellation
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianDeterminantSignTransport
 
@@ -127,7 +127,7 @@ private theorem negative_imaginary_represents :
   represents_congr (.eqRefl _) (by
     apply equal_of_values <;>
       simp only [re_neg, im_neg, imaginaryCode, eval_re_code, eval_im_code, ZT.toZ_neg, ZT.toZ_ofNat];
-      try (ipra_simps; ring)) (.eqRefl _)
+      ipra_simps; ring) (.eqRefl _)
     (qnegative_represents _ _ _ (ofGaussian_represents imaginaryCode one (le_refl one)))
 
 def separationFactor : PTm n := (num 16*num 16)*(num 16*num 16)

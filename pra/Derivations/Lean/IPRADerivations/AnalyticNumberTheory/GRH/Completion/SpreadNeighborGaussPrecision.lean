@@ -1,5 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterAdditiveCycleCancellation
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterRootUnitReserve
+import IPRADerivations.Core.OrderTactics
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.AdditiveCycleCancellation
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.RootUnitReserve
 import IPRADerivations.Analysis.RationalArithmetic.Grids.GaussianRationalSquareGrid
 
 /-! A single character-root precision for all residues at one

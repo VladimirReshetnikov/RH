@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterRootQuarterFactors
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterRootQuarterProduct
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.RootQuarterFactors
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.RootQuarterProduct
 
 /-!
 # Quantitative separation of the literal root sampler on a half-turn

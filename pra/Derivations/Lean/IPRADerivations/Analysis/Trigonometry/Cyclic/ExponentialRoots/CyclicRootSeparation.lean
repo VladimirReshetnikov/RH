@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.Trigonometry.Pi.MachinSampleReal
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterRootComplement
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterRootQuarterSeparation
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.RootComplement
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.RootQuarterSeparation
 
 /-! An explicit separation clock for the literal nonidentity root samples. -/
 

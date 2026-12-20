@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterRootSeparation
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.CyclicRootSeparation
+import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.RetainedCharacterFullTurn
 
 /-! A modulus-wide clock for the actual sampled retained character cycle. -/
 
