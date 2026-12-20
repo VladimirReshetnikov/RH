@@ -22598,6 +22598,9 @@ import IPRADerivations.Foundations.SubstitutionRetraction
 import IPRADerivations.Foundations.SealingVariants
 import IPRADerivations.Foundations.NegativeTranslation
 import IPRADerivations.Foundations.ModelCompleteness
+import IPRADerivations.Foundations.GeneratedModels.TermInduction
+import IPRADerivations.Foundations.GeneratedModels.TermHull
+import IPRADerivations.Foundations.GeneratedModels.Restriction
 import IPRADerivations.Foundations.Henkin.Parameter
 import IPRADerivations.Foundations.Henkin.Threshold
 import IPRADerivations.Foundations.MaximalContexts.General
