@@ -1,6 +1,6 @@
 import IPRADerivations.Core.Order
 
-/-! # Strict bounds for translated indices
+/-! # Bounds for translated indices
 
 Translate and cancel a common offset, then recover a bounded index by
 truncated subtraction. These rules apply to finite coproducts and matrix blocks.
@@ -11,11 +11,19 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Order
 
 open LeanProofs.ConciseIPRA
-open ConciseIPRA.PTm (succ)
+open ConciseIPRA.PTm (zero succ)
 open PTm (monus)
 open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+theorem le_of_eq {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) : Γ ⊢[PRAAx] le a b :=
+  le_congr h.eqSymm (.eqRefl b) (le_refl b)
+
+/-- The only natural index below one is zero. -/
+theorem eq_zero_of_lt_one {a : PTm n} (h : Γ ⊢[PRAAx] lt a (succ zero)) :
+    Γ ⊢[PRAAx] a ≐ zero :=
+  le_antisymm (le_of_lt_succ h) (zero_le a)
 
 theorem lt_trans {a b c : PTm n} (hab : Γ ⊢[PRAAx] lt a b) (hbc : Γ ⊢[PRAAx] lt b c) :
     Γ ⊢[PRAAx] lt a c :=
@@ -43,6 +51,14 @@ theorem monus_lt_of_le_of_lt_add {p q i : PTm n}
     Γ ⊢[PRAAx] lt (monus i p) q :=
   lt_of_add_lt_add_left (lt_congr (eq_add_of_le hp) (.eqRefl _) hi)
 
+/-- The block starting at `r * h` fits inside `u` consecutive blocks of width `h`. -/
+theorem mul_add_le_mul_of_lt {r u h : PTm n} (hr : Γ ⊢[PRAAx] lt r u) :
+    Γ ⊢[PRAAx] le (r * h + h) (u * h) :=
+  le_congr (succ_mul r h) (.eqRefl _) (mul_le_mul_right h hr)
+
+#print axioms le_of_eq
+#print axioms mul_add_le_mul_of_lt
+#print axioms eq_zero_of_lt_one
 #print axioms lt_trans
 #print axioms lt_add_right
 #print axioms add_lt_add_left
