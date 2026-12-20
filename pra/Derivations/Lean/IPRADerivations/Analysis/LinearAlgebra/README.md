@@ -82,6 +82,11 @@ See also the [tests](../../Checks/TableLookupTacticTests.lean).
 
 The decoder uses truncated subtraction. For example, `entry S(a,b) 2`
 drops `2 ∸ 3 = 0` entries from the stack, so it reads `b` again.
+More generally, [`OrdinaryRing.entry_past`](../../Algebra/DividedPowers/KummerLadderTopFacts.lean)
+proves in iPRA that for a nonempty generated sequence of length `N`,
+all indices `i ≥ N` return the entry at `N−1`. For a matrix, this applies
+to the outer sequence of rows and to each row separately.
+
 Use [`shape A M N`](../Polynomials/Elimination/RowReduction/GaussianRationalRowElimination.lean)
 when you need to assert that the stored row count is `M` and each row
 has length `N`.
