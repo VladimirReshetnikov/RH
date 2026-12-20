@@ -21,6 +21,17 @@ def Uses (S : Set (Fm PTm n)) (Δ : List (Fm PTm n)) : Prop :=
 theorem prepend {Ω : Set (Fm PTm n)} {a : Fm PTm n} (ha : a ∈ Ω) (h : Uses Ω Γ) : Uses Ω (a :: Γ) := by
   simpa only [Uses,List.forall_mem_cons] using And.intro ha h
 
+theorem Uses.nil {n : ℕ} {Ω : Set (Fm PTm n)} : Uses Ω [] :=
+  fun _ h => nomatch h
+
+/-- Collect membership proofs in order, so that the first premise is hypothesis zero.
+The result is a proof of Uses for the list of the supplied formulas. -/
+macro "ipra_uses " "[" hs:term,* "]" : term => do
+  let mut proof ← `(LeanProofs.IPRA.Foundations.MaximalContexts.Uses.nil)
+  for h in hs.getElems.toList.reverse do
+    proof ← `(LeanProofs.IPRA.Foundations.MaximalContexts.prepend $h $proof)
+  return proof
+
 theorem item {Ω : Set (Fm PTm n)} (_ : Uses Ω Γ) (i : Fin Γ.length) : Γ ⊢[PRAAx] Γ.get i :=
   .hyp (List.get_mem _ _)
 

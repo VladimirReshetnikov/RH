@@ -12,8 +12,6 @@ open_ipra
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 
-variable {Γ : List (Fm PTm 1)}
-
 variable {M : PRAModel} {x : M.V}
 
 private theorem instance_at (φ : Fm PTm 2) (t : PTm 1) :
@@ -27,10 +25,15 @@ private theorem instance_at (φ : Fm PTm 2) (t : PTm 1) :
     · simp [M.tm.eval_var]
   rw [eq]
 
+/-- Universal elimination at a named element does not require generation. -/
+theorem all_instance {φ : Fm PTm 2} (h : Fm.all φ ∈ theory M x) (t : PTm 1) :
+    φ.subst (Syn.inst t) ∈ theory M x :=
+  (instance_at φ t).mpr (h _)
+
 theorem all_iff (g : Generated M x) (φ : Fm PTm 2) :
     Fm.all φ ∈ theory M x ↔ ∀ t : PTm 1, φ.subst (Syn.inst t) ∈ theory M x := by
   constructor
-  · exact fun h t => (instance_at _ _).mpr (h _)
+  · exact all_instance
   · intro h y
     obtain ⟨t,rfl⟩ := g y
     exact (instance_at φ t).mp (h t)

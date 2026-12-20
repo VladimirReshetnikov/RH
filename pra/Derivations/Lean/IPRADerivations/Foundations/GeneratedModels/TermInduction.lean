@@ -1,5 +1,5 @@
 import IPRADerivations.Core.ClockedDescent
-import IPRADerivations.Foundations.MaximalContexts.Model
+import IPRADerivations.Foundations.MaximalContexts.Instances
 import IPRADerivations.Foundations.MaximalContexts.Search
 
 /-! Quantifier-free induction along the values of unary terms at a point.
@@ -14,7 +14,7 @@ namespace LeanProofs.IPRA.Foundations.GeneratedModels.TermHull
 open_ipra
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
-open LeanProofs.IPRA.Foundations.MaximalContexts (all_of_instances close Uses)
+open LeanProofs.IPRA.Foundations.MaximalContexts (all_of_instances close)
 
 private theorem represent {k : ℕ} (φ : Fm PTm k) (q : φ.QF) :
     ∃ A : BFm k, ∀ (M : PRAModel) (e : Fin k → M.V), M.tm.Holds (formula A) e ↔ M.tm.Holds φ e := by
@@ -47,6 +47,23 @@ theorem bounded (M : PRAModel) (x : M.V) (φ : Fm PTm 2) (q : φ.QF) (N : PTm 1)
   intro y hy
   exact (eq M _).mp (all y hy)
 
+/-- For a bounded quantifier with quantifier-free body, the named instances suffice
+at any point, even when some elements have no name. -/
+theorem bounded_iff (M : PRAModel) (x : M.V) (φ : Fm PTm 2) (q : φ.QF) (N : PTm 1) :
+    Fm.all (lt (var 0) (Syn.shift N) ⟶ φ) ∈ theory M x ↔
+      ∀ i : PTm 1, lt i N ∈ theory M x → φ.subst (Syn.inst i) ∈ theory M x := by
+  refine ⟨fun h i => ?_, bounded M x φ q N⟩
+  have inst := all_instance h i
+  rw [Fm.subst_imp, subst_lt, Syn.subst_inst_shift, Syn.subst_var, Syn.inst_zero] at inst
+  exact inst
+
+/-- A failed bounded test has a counterexample named by a term. -/
+theorem counterexample_iff (M : PRAModel) (x : M.V) (φ : Fm PTm 2) (q : φ.QF) (N : PTm 1) :
+    Fm.all (lt (var 0) (Syn.shift N) ⟶ φ) ∉ theory M x ↔
+      ∃ i : PTm 1, lt i N ∈ theory M x ∧ φ.subst (Syn.inst i) ∉ theory M x := by
+  rw [bounded_iff M x φ q N, not_forall]
+  exact exists_congr fun _ => Classical.not_imp
+
 theorem subst_qf {k l : ℕ} {a : Fm PTm k} (h : a.QF) (σ : Fin k → PTm l) :
     (a.subst σ).QF := ClockedDescent.subst_QF' h σ
 
@@ -68,11 +85,12 @@ theorem term_induction (M : PRAModel) (x : M.V) (φ : Fm PTm 2) (q : φ.QF)
     exact step i)
   let stepBelow := Fm.all (lt (var 0) (Syn.shift N) ⟶ φ ⟶ next φ)
   have d : [φ.subst (Syn.inst zero), stepBelow] ⊢[PRAAx] stepBelow := Prf.hyp1
-  refine close (maximal M x) (Γ := [φ.subst (Syn.inst zero), stepBelow])
-    (by simp [Uses, stepBelow, base, all]) (qfIndUpTo N q Prf.hyp0 ?_)
+  refine close (maximal M x) (ipra_uses [base, all]) (qfIndUpTo N q Prf.hyp0 ?_)
   exact .impI ((d.allOpen.wk.wk.impE Prf.hyp0).impE Prf.hyp1)
 
 #print axioms bounded
+#print axioms bounded_iff
+#print axioms counterexample_iff
 #print axioms subst_qf
 #print axioms next_at
 #print axioms term_induction
