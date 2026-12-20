@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Horizontal.RetainedHorizontalCostSample
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Right.RetainedRightContourQuadrature
+import IPRADerivations.Analysis.Complex.Contours.OneSidedPoleQuadrature
 
 /-! # Explicit quadrature error for the original horizontal marked cost -/
 
@@ -17,9 +17,9 @@ open GaussianRationalMetric (qsub)
 open RetainedHorizontalCostSample (reportPoint roundedNumerator report_sample_error)
 open RetainedSelectedMeshSchedule (safetyDenominator)
 open RetainedRectangleRootSelection (physicalRoot)
-open RetainedRightContourQuadrature (equal_mesh_error)
+open OneSidedPoleQuadrature (horizontal_majorant_mesh)
 open OneSidedPoleAverage (leftMajorant truncatedPole)
-open OneSidedHorizontalMean (horizontalCost continuous_majorant)
+open OneSidedHorizontalMean (horizontalCost)
 open OneSidedHorizontalMesh (height horizontalDivisions)
 open OneSidedLeftMesh (safetyRadius safetyRadius_pos)
 open StandardGaussianFiniteFolds (eval_numeral)
@@ -27,50 +27,6 @@ open Set MeasureTheory
 open scoped BigOperators Interval
 
 variable {n : ℕ}
-
-private theorem horizontal_pole_change (a : ℂ) {η : ℝ} (hη : 0 < η) (x y t : ℝ) :
-    |truncatedPole a η ⟨x,t⟩-truncatedPole a η ⟨y,t⟩| ≤ |x-y|/η^2 := by
-  have line : (⟨x,t⟩ : ℂ)-(⟨y,t⟩ : ℂ) = ((x-y : ℝ) : ℂ) := by apply Complex.ext <;> simp
-  simpa only [line, Complex.norm_real, Real.norm_eq_abs] using
-    OneSidedPoleAverage.truncatedPole_dist_le a hη ⟨x,t⟩ ⟨y,t⟩
-
-private theorem horizontal_majorant_change {ι : Type*} (P : Finset ι) (α : ι → ℂ)
-    (d η t : ℝ) (hη : 0 < η) (x y : ℝ) :
-    |leftMajorant P α d η ⟨x,t⟩-leftMajorant P α d η ⟨y,t⟩| ≤
-      ((P.card : ℝ)/η^2)*|x-y| := by
-  simp only [leftMajorant,add_sub_add_left_eq_sub,← Finset.sum_sub_distrib]
-  have first := Finset.abs_sum_le_sum_abs
-    (fun i => truncatedPole (α i) η ⟨x,t⟩-truncatedPole (α i) η ⟨y,t⟩) P
-  refine first.trans ((Finset.sum_le_sum (fun i _ => horizontal_pole_change (α i) hη x y t)).trans ?_)
-  simp only [Finset.sum_const, nsmul_eq_mul]
-  ring_nf
-  exact le_rfl
-
-private theorem horizontal_majorant_mesh {ι : Type*} (P : Finset ι) (α : ι → ℂ)
-    (d η t : ℝ) (hη : 0 < η) (Q : ℕ) (hQ : 0 < Q) :
-    let δ : ℝ := 7/(4*(Q : ℝ))
-    |horizontalCost P α d η t -
-      δ*∑ i ∈ Finset.range Q, leftMajorant P α d η ⟨1/4+(i : ℝ)*δ,t⟩| ≤
-      (Q : ℝ)*((P.card : ℝ)/η^2)*δ^2 := by
-  intro δ
-  let F := fun x : ℝ => leftMajorant P α d η ⟨x,t⟩
-  have qpos : (0 : ℝ) < Q := Nat.cast_pos.mpr hQ
-  have positive : 0 ≤ δ := by dsimp only [δ]; positivity
-  have endpoint : (1/4 : ℝ)+(Q : ℝ)*δ = 2 := by
-    dsimp only [δ]
-    field_simp [qpos.ne']; norm_num
-  have line : Continuous (fun x : ℝ => (⟨x,t⟩ : ℂ)) :=
-    Complex.equivRealProdCLM.symm.continuous.comp (continuous_id.prodMk continuous_const)
-  have fc : Continuous F := (continuous_majorant P α d hη).comp line
-  have gc : Continuous (fun x => ((F x : ℝ) : ℂ)) := Complex.continuous_ofReal.comp fc
-  have lip := horizontal_majorant_change P α d η t hη
-  have v := equal_mesh_error (fun x => ((F x : ℝ) : ℂ)) (1/4) δ ((P.card : ℝ)/η^2) Q
-    positive gc.continuousOn (fun x _ y _ => by
-      simpa only [← Complex.ofReal_sub,Complex.norm_real,Real.norm_eq_abs] using lip x y) (by positivity)
-  rw [endpoint, intervalIntegral.integral_ofReal] at v
-  simp_rw [← Complex.ofReal_mul, ← Complex.ofReal_sum, ← Complex.ofReal_sub,
-    Complex.norm_real,Real.norm_eq_abs, ← Finset.mul_sum] at v
-  exact v
 
 /-- The original integral differs from the rounded row cost only by the
 explicit mesh and sample rounding errors. The height and safety radius

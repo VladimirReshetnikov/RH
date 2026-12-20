@@ -163,12 +163,6 @@ theorem low_cost_abscissa {ι : Type*} (s : Finset ι) (α : ι → ℂ) (f : �
   obtain ⟨i,hi,hs,hf'⟩ := low_cost_abscissa_with_error s α f hM hC hf hf0 hmean hlip hN hsep
   exact ⟨i,hi,hs,by linarith⟩
 
-private theorem truncatedPole_horizontal_change (a : ℂ) {η : ℝ} (hη : 0 < η) (c d t : ℝ) :
-    |truncatedPole a η ⟨c,t⟩ - truncatedPole a η ⟨d,t⟩| ≤ |c-d|/η^2 := by
-  have hz : (⟨c,t⟩ : ℂ)-(⟨d,t⟩ : ℂ) = ((c-d : ℝ) : ℂ) := by apply Complex.ext <;> simp
-  simpa only [hz, Complex.norm_real, Real.norm_eq_abs] using
-    truncatedPole_dist_le a hη ⟨c,t⟩ ⟨d,t⟩
-
 /-- Integrated cost from a single unit bin at the given real abscissa. -/
 noncomputable def binCost {ι : Type*} (roots : Finset ι) (α : ι → ℂ) (u d η c : ℝ) : ℝ :=
   ∫ t in u..(u+1), leftMajorant roots α d η ⟨c,t⟩
@@ -186,14 +180,8 @@ private theorem binCost_change {ι : Type*} (roots : Finset ι) (α : ι → ℂ
   have hbound (t : ℝ) :
       ‖leftMajorant roots α d η ⟨c,t⟩ - leftMajorant roots α d η ⟨e,t⟩‖ ≤
         (roots.card : ℝ)/η^2*|c-e| := by
-    simp only [leftMajorant,add_sub_add_left_eq_sub,← Finset.sum_sub_distrib]
-    calc
-      _ ≤ ∑ i ∈ roots, ‖truncatedPole (α i) η ⟨c,t⟩ - truncatedPole (α i) η ⟨e,t⟩‖ :=
-        norm_sum_le _ _
-      _ ≤ ∑ _i ∈ roots, |c-e|/η^2 := Finset.sum_le_sum fun i _ => by
-        rw [Real.norm_eq_abs]
-        exact truncatedPole_horizontal_change (α i) hη c e t
-      _ = _ := by simp [nsmul_eq_mul]; ring
+    rw [Real.norm_eq_abs]
+    exact leftMajorant_horizontal_change roots α d hη t c e
   simpa only [add_sub_cancel_left,abs_one,mul_one] using
     intervalIntegral.norm_integral_le_of_norm_le_const (a := u) (b := u+1) fun t _ => hbound t
 

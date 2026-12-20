@@ -174,6 +174,7 @@ import IPRADerivations.Analysis.Barnes.Vigneras.GaussianBarnesVignerasAdjacentOb
 import IPRADerivations.Analysis.Barnes.Vigneras.GaussianBarnesVignerasThirdJetFloor
 import IPRADerivations.Analysis.Polynomials.RootFinding.RealRoots.PolynomialRootName
 import IPRADerivations.Analysis.Polynomials.RootFinding.RealRoots.PolynomialRootUniqueness
+import IPRADerivations.Analysis.Integration.Quadrature.EqualMesh
 import IPRADerivations.Analysis.Integration.Quadrature.TrapezoidAffine
 import IPRADerivations.Analysis.SpecialFunctions.Hypergeometric.HypergeometricTerm
 import IPRADerivations.Analysis.FiniteOperations.FiniteDifferences.FiniteCalculus
@@ -3236,6 +3237,7 @@ import IPRADerivations.Analysis.Complex.Contours.OneSidedLeftKernelBudget
 import IPRADerivations.Analysis.Complex.Contours.OneSidedLeftMesh
 import IPRADerivations.Analysis.Complex.Contours.OneSidedLocalMajorant
 import IPRADerivations.Analysis.Complex.Contours.OneSidedPoleAverage
+import IPRADerivations.Analysis.Complex.Contours.OneSidedPoleQuadrature
 import IPRADerivations.Analysis.Complex.Contours.OneSidedPoleSums
 import IPRADerivations.Analysis.Complex.Contours.OneSidedRadiusChoice
 import IPRADerivations.Analysis.Complex.Contours.OneSidedRectangleIntegral

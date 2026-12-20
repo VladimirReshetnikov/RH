@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftPoleGridReading
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Right.RetainedRightContourQuadrature
+import IPRADerivations.Analysis.Complex.Contours.OneSidedPoleQuadrature
 
 /-!
 # Original signed unit-bin quadrature
@@ -26,10 +26,9 @@ open RetainedSelectedMeshSchedule (reportHeightDivisions read_report_divisions)
 open RetainedHorizontalPassingMark (valueRounding)
 open RetainedLeftPoleGrid (poleAt)
 open RetainedLeftPoleGridReading (ordinate read_rounded_pole)
-open RetainedRightContourQuadrature (equal_mesh_error)
+open OneSidedPoleQuadrature (bin_mesh_error)
 open OneSidedLeftMesh (safetyRadius safetyRadius_pos abscissa binCost)
-open OneSidedHorizontalMean (continuous_majorant)
-open OneSidedHorizontalMesh (horizontalDivisions truncatedPole_vertical_change)
+open OneSidedHorizontalMesh (horizontalDivisions)
 open OneSidedPoleAverage (leftMajorant truncatedPole)
 open StandardArithmetic (eval_succ)
 open StandardGaussianFiniteFolds (eval_numeral)
@@ -37,66 +36,6 @@ open MeasureTheory Set
 open scoped BigOperators Interval
 
 variable {n : ℕ}
-
-private theorem majorant_vertical_change {ι : Type*} (P : Finset ι) (α : ι → ℂ)
-    (d η x : ℝ) (hη : 0 < η) (t u : ℝ) :
-    |leftMajorant P α d η ⟨x,t⟩-leftMajorant P α d η ⟨x,u⟩| ≤
-      ((P.card : ℝ)/η^2)*|t-u| := by
-  simp only [leftMajorant, add_sub_add_left_eq_sub, ← Finset.sum_sub_distrib]
-  have normBound := Finset.abs_sum_le_sum_abs
-    (fun i => truncatedPole (α i) η ⟨x,t⟩-truncatedPole (α i) η ⟨x,u⟩) P
-  refine normBound.trans ((Finset.sum_le_sum fun i _ => truncatedPole_vertical_change (α i) hη x t u).trans ?_)
-  simp only [Finset.sum_const, nsmul_eq_mul]
-  ring_nf
-  exact le_rfl
-
-private theorem bin_mesh_error {ι : Type*} (P : Finset ι) (α : ι → ℂ) (d η x : ℝ)
-    (j Q : ℕ) (top : Bool) (hη : 0 < η) (hQ : 0 < Q) :
-    let δ : ℝ := 1/(Q : ℝ)
-    |binCost P α (bottom (j,top)) d η x -
-      δ*∑ i ∈ Finset.range Q, leftMajorant P α d η ⟨x,ordinate j Q i top⟩| ≤
-      (Q : ℝ)*((P.card : ℝ)/η^2)*δ^2 := by
-  intro δ
-  let F := fun t : ℝ => leftMajorant P α d η ⟨x,t⟩
-  let G := fun t : ℝ => F (if top then t else -t)
-  let q : ℝ := Q
-  have qpos : 0 < q := Nat.cast_pos.mpr hQ
-  have dpos : 0 ≤ δ := by dsimp only [δ]; positivity
-  have endpoint : (j : ℝ)+q*δ = j+1 := by
-    dsimp only [q, δ]
-    field_simp [qpos.ne']
-  have continuousLine : Continuous (fun t : ℝ => (⟨x,t⟩ : ℂ)) :=
-    Complex.equivRealProdCLM.symm.continuous.comp (continuous_const.prodMk continuous_id)
-  have fc : Continuous F := (continuous_majorant P α d hη).comp continuousLine
-  have gc : Continuous G := by
-    cases top
-    · exact fc.comp continuous_neg
-    · exact fc
-  have lip (t u : ℝ) : |G t-G u| ≤ ((P.card : ℝ)/η^2)*|t-u| := by
-    cases top
-    · simpa only [G, F, Bool.false_eq_true, if_false, neg_sub_neg, abs_sub_comm u t] using
-        majorant_vertical_change P α d η x hη (-t) (-u)
-    · exact majorant_vertical_change P α d η x hη t u
-  have integral : (∫ t : ℝ in (j : ℝ)..(j+1), G t) = binCost P α (bottom (j,top)) d η x := by
-    cases top
-    · change (∫ t : ℝ in (j : ℝ)..(j+1), F (-t)) = ∫ t : ℝ in (-(j : ℝ)-1)..(-(j : ℝ)-1+1), F t
-      rw [intervalIntegral.integral_comp_neg, show -(j : ℝ)-1+1 = -(j : ℝ) by ring]
-      congr 1
-      ring
-    · rfl
-  have node (i : ℕ) : G ((j : ℝ)+(i : ℝ)*δ) = F (ordinate j Q i top) := by
-    simp only [G, ordinate, δ, one_div, div_eq_mul_inv, _root_.one_mul]
-  have normCast (t u : ℝ) : ‖(t : ℂ)-(u : ℂ)‖ = |t-u| := by
-    rw [← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs]
-  have error := equal_mesh_error (fun t => ((G t : ℝ) : ℂ)) (j : ℝ) δ ((P.card : ℝ)/η^2) Q dpos
-    (Complex.continuous_ofReal.comp gc).continuousOn (fun t _ u _ =>
-      (normCast (G t) (G u)).le.trans (lip t u)) (div_nonneg (Nat.cast_nonneg _) (sq_nonneg η))
-  change ‖(∫ t : ℝ in (j : ℝ)..((j : ℝ)+q*δ), ((G t : ℝ) : ℂ)) -
-    ∑ i ∈ Finset.range Q, (δ : ℂ)*((G ((j : ℝ)+(i : ℝ)*δ) : ℝ) : ℂ)‖ ≤ _ at error
-  rw [endpoint, intervalIntegral.integral_ofReal] at error
-  simp_rw [node, ← Complex.ofReal_mul, ← Complex.ofReal_sum, ← Complex.ofReal_sub,
-    Complex.norm_real, Real.norm_eq_abs, ← Finset.mul_sum, integral] at error
-  exact error
 
 /-- The finite rounded score for the signed bin estimates the literal
 regularized majorant integral at the original abscissa. The root mask

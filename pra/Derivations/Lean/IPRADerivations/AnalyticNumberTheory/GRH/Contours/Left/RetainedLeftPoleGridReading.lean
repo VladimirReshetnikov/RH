@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Complex.Contours.OneSidedPoleQuadrature
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftPoleGrid
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.Taylor.QuarticTaylorContour
 
@@ -32,42 +33,11 @@ open StandardGaussianFiniteFolds (eval_numeral)
 open StandardGaussian (readGaussian)
 open StandardGaussianCoefficientError (read_qsub)
 open QuarticTaylorApproximation (anchor)
-open QuarticTaylorContour (bottom)
 open OneSidedLeftMesh (abscissa safetyRadius)
 open OneSidedPoleAverage (truncatedPole)
 open Set
 
 variable {n : ℕ}
-
-noncomputable def ordinate (j Q i : ℕ) (top : Bool) : ℝ :=
-  let t := (j : ℝ)+(i : ℝ)/Q
-  if top then t else -t
-
-/-- Upper nodes start from the lower endpoint. Lower nodes start from
-the upper endpoint and run in the opposite direction. -/
-theorem ordinate_eq_bin_endpoint (j Q i : ℕ) (top : Bool) :
-    ordinate j Q i top =
-      if top then bottom (j,top)+(i : ℝ)/Q else (bottom (j,top)+1)-(i : ℝ)/Q := by
-  cases top <;> simp only [ordinate, bottom, Bool.false_eq_true, if_false, if_true]
-  · ring
-
-theorem ordinate_mem_bin (j Q i : ℕ) (top : Bool) (hQ : 0 < Q) (hi : i ≤ Q) :
-    ordinate j Q i top ∈ Icc (bottom (j,top)) (bottom (j,top)+1) := by
-  have Qpos : (0 : ℝ) < Q := Nat.cast_pos.mpr hQ
-  have hi0 : (0 : ℝ) ≤ i := Nat.cast_nonneg i
-  have hi1 : (i : ℝ) ≤ Q := Nat.cast_le.mpr hi
-  have nonnegative : 0 ≤ (i : ℝ)/Q := div_nonneg hi0 Qpos.le
-  have atMostOne : (i : ℝ)/Q ≤ 1 := by simpa using (div_le_iff₀ Qpos).2 (by simpa using hi1)
-  rw [ordinate_eq_bin_endpoint]
-  cases top <;> simp only [Bool.false_eq_true, if_false, if_true, mem_Icc] <;> constructor <;> linarith
-
-/-- The two extremal sample indices read back as the actual bin endpoints. -/
-theorem ordinate_endpoints (j Q : ℕ) (top : Bool) (hQ : 0 < Q) :
-    (ordinate j Q 0 top = if top then bottom (j,top) else bottom (j,top)+1) ∧
-      (ordinate j Q Q top = if top then bottom (j,top)+1 else bottom (j,top)) := by
-  have hQr : (Q : ℝ) ≠ 0 := (Nat.cast_pos.mpr hQ : (0 : ℝ) < Q).ne'
-  rw [ordinate_eq_bin_endpoint, ordinate_eq_bin_endpoint]
-  cases top <;> simp [hQr]
 
 private theorem read_height_positive (R : PTm n) (e : Fin n → ℕ) :
     0 < termValue (reportHeightDivisions R) e := by
@@ -107,7 +77,7 @@ theorem read_grid_point (J j R N a i : PTm n) (top : Bool) (e : Fin n → ℕ)
   congr 1
   apply Complex.ext
   · exact x
-  · cases top <;> simp only [Bool.false_eq_true, if_false, if_true, horizontalPoint,
+  · cases top <;> simp only [Bool.false_eq_true, ite_false, ite_true, horizontalPoint,
       ComplexQuarticTableReading.imaginaryArgument, ordinate, eval_zero, Nat.cast_zero,
       zero_sub, sub_zero, neg_div, t, Q]
 

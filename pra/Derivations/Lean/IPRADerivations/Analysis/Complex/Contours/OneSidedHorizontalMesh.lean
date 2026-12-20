@@ -21,9 +21,7 @@ private theorem continuous_horizontal_line (t : ℝ) :
 
 theorem truncatedPole_vertical_change (a : ℂ) {η : ℝ} (hη : 0 < η) (x t u : ℝ) :
     |truncatedPole a η ⟨x,t⟩ - truncatedPole a η ⟨x,u⟩| ≤ |t-u|/η^2 := by
-  have hz : (⟨x,t⟩ : ℂ)-(⟨x,u⟩ : ℂ) = ((t-u : ℝ) : ℂ)*Complex.I := by
-    apply Complex.ext <;> simp [Complex.mul_re, Complex.mul_im]
-  simpa only [hz, norm_mul, Complex.norm_I, mul_one, Complex.norm_real, Real.norm_eq_abs] using
+  simpa [Complex.norm_eq_sqrt_sq_add_sq, Real.sqrt_sq_eq_abs] using
     truncatedPole_dist_le a hη ⟨x,t⟩ ⟨x,u⟩
 
 theorem horizontalCost_change {ι : Type*} (roots : Finset ι) (α : ι → ℂ) (d : ℝ) {η : ℝ}
@@ -36,9 +34,8 @@ theorem horizontalCost_change {ι : Type*} (roots : Finset ι) (α : ι → ℂ)
   rw [horizontalCost, horizontalCost, ← intervalIntegral.integral_sub (hc t) (hc u), ← Real.norm_eq_abs]
   refine (intervalIntegral.norm_integral_le_of_norm_le_const (C := (roots.card : ℝ)/η^2*|t-u|)
     (a := (1/4 : ℝ)) (b := 2) fun x _ => by
-    simp only [leftMajorant, add_sub_add_left_eq_sub, ← Finset.sum_sub_distrib]
-    exact (norm_sum_le _ _).trans ((Finset.sum_le_sum (g := fun _ => |t-u|/η^2) fun i _ => by
-      rw [Real.norm_eq_abs]; exact truncatedPole_vertical_change (α i) hη x t u).trans_eq (by simp [nsmul_eq_mul]; ring))).trans_eq
+    rw [Real.norm_eq_abs]
+    exact leftMajorant_vertical_change roots α d hη x t u).trans_eq
     (by norm_num; ring)
 
 theorem continuous_horizontalCost {ι : Type*} (roots : Finset ι) (α : ι → ℂ)

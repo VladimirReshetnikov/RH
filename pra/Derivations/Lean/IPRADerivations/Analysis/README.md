@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-These **7,508 Lean modules** cover 23 topics. Most construct derivations in the object theory under `LeanProofs.IPRA.Analysis`. The [complex analysis](Complex/) files also prove standard-model results in Lean and retain their original namespaces for compatibility.
+These **7,510 Lean modules** cover 23 topics. Most construct derivations in the object theory under `LeanProofs.IPRA.Analysis`. The [complex analysis](Complex/) files also prove standard-model results in Lean and retain their original namespaces for compatibility.
 
 | Directory | Contents |
 | --- | --- |
@@ -44,7 +44,7 @@ These **7,508 Lean modules** cover 23 topics. Most construct derivations in the 
 | Euler lower bounds | [bounds from η to one](Euler/PositiveAxis/LowerBounds/EtaToOne/), [low-time estimates](Euler/PositiveAxis/LowerBounds/LowTime/), [power comparisons](Euler/PositiveAxis/LowerBounds/Powers/), [lower tails](Euler/PositiveAxis/LowerBounds/Tails/), [integrand bounds](Euler/PositiveAxis/LowerBounds/Integrands/) |
 | Euler power charts | [Image grids](Euler/PositiveAxis/PowerCharts/ImageGrids/), [endpoint schedules](Euler/PositiveAxis/PowerCharts/Endpoints/), and [logarithms and rational powers](Euler/PositiveAxis/PowerCharts/Logarithms/) |
 | Euler unit substitution | [lattices](Euler/PositiveAxis/UnitSubstitution/Lattices/), [panel comparisons](Euler/PositiveAxis/UnitSubstitution/Panels/), [densities](Euler/PositiveAxis/UnitSubstitution/Densities/), [endpoints](Euler/PositiveAxis/UnitSubstitution/Endpoints/) |
-| Integration methods | [Riemann sums](Integration/RiemannSums/), [compact grids](Integration/CompactGrids/) with [splits](Integration/CompactGrids/Splits/) and [comparisons](Integration/CompactGrids/Comparisons/), [partitions](Integration/Partitions/), and [quadrature](Integration/Quadrature/) including [square substitution](Integration/Quadrature/SquareSubstitution/) |
+| Integration methods | [Left endpoint quadrature](Integration/Quadrature/EqualMesh.lean) with [pole estimates](Complex/Contours/OneSidedPoleQuadrature.lean), [Riemann sums](Integration/RiemannSums/), [compact grids](Integration/CompactGrids/) with [splits](Integration/CompactGrids/Splits/) and [comparisons](Integration/CompactGrids/Comparisons/), [partitions](Integration/Partitions/), and [quadrature](Integration/Quadrature/) including [square substitution](Integration/Quadrature/SquareSubstitution/) |
 | Gaussian moments | [Even moments](Integration/Moments/Even/), [odd moments](Integration/Moments/Odd/), and [monomial decay](Integration/Moments/Decay/) |
 | Finite operations | [Finite differences](FiniteOperations/FiniteDifferences/), [finite sums](FiniteOperations/FiniteSums/), [finite products](FiniteOperations/FiniteProducts/), and [periodic grids](FiniteOperations/PeriodicGrids/) |
 | Series | [Bernoulli bounds and increments](Series/Bernoulli/) and [telescoping series](Series/Telescoping/) |

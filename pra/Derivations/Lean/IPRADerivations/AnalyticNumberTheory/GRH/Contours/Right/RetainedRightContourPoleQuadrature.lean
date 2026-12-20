@@ -45,10 +45,7 @@ theorem sampled_window_poles_error {ι : Type*} (p y h S H U : PTm n) (e : Fin n
     hclear t (by simpa only [T, u, s, neg_div] using ht)
   have hlip (t : ℝ) (ht : t ∈ Icc (-T) T) (v : ℝ) (hv : v ∈ Icc (-T) T) : ‖F t-F v‖ ≤ L*|t-v| :=
     weighted_pole_sum_change roots α _ _ hy hh η t v hη (clear t ht) (clear v hv)
-  have hc : ContinuousOn F (Icc (-T) T) :=
-    (lipschitzOnWith_iff_dist_le_mul (K := ⟨L, hL⟩).2 fun t ht v hv => by
-      change dist (F t) (F v) ≤ L*dist t v; simpa only [dist_eq_norm, Real.norm_eq_abs] using hlip t ht v hv).continuousOn
-  exact sampled_window_error p y h S H U e g B L hy hh hS hU hL hc hlip
+  exact sampled_window_error p y h S H U e g B L hy hh hS hU hL hlip
     (fun t ht => pole_sum_cap roots α η t hη (clear t ht))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedRightContourPoleQuadrature

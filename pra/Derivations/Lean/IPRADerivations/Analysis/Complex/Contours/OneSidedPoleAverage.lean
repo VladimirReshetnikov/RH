@@ -153,6 +153,28 @@ The constant two pays for the extra principal pole when it is present. -/
 noncomputable def leftMajorant {ι : Type*} (s : Finset ι) (α : ι → ℂ) (d η : ℝ) (z : ℂ) : ℝ :=
   (850*d+2) + ∑ i ∈ s, truncatedPole (α i) η z
 
+/-- Summing the pole estimates gives a uniform bound on the change of
+the majorant, independently of its constant term. -/
+theorem leftMajorant_dist_le {ι : Type*} (s : Finset ι) (α : ι → ℂ) (d : ℝ)
+    {η : ℝ} (hη : 0 < η) (z w : ℂ) :
+    |leftMajorant s α d η z-leftMajorant s α d η w| ≤ ((s.card : ℝ)/η^2)*‖z-w‖ := by
+  simp only [leftMajorant, add_sub_add_left_eq_sub, ← Finset.sum_sub_distrib]
+  refine (Finset.abs_sum_le_sum_abs _ _).trans
+    ((Finset.sum_le_sum fun i _ => truncatedPole_dist_le (α i) hη z w).trans_eq ?_)
+  rw [Finset.sum_const, nsmul_eq_mul, ← mul_div_assoc, div_mul_eq_mul_div]
+
+theorem leftMajorant_horizontal_change {ι : Type*} (s : Finset ι) (α : ι → ℂ) (d : ℝ)
+    {η : ℝ} (hη : 0 < η) (t x y : ℝ) :
+    |leftMajorant s α d η ⟨x,t⟩-leftMajorant s α d η ⟨y,t⟩| ≤ ((s.card : ℝ)/η^2)*|x-y| := by
+  simpa [Complex.norm_eq_sqrt_sq_add_sq, Real.sqrt_sq_eq_abs] using
+    leftMajorant_dist_le s α d hη ⟨x,t⟩ ⟨y,t⟩
+
+theorem leftMajorant_vertical_change {ι : Type*} (s : Finset ι) (α : ι → ℂ) (d : ℝ)
+    {η : ℝ} (hη : 0 < η) (x t u : ℝ) :
+    |leftMajorant s α d η ⟨x,t⟩-leftMajorant s α d η ⟨x,u⟩| ≤ ((s.card : ℝ)/η^2)*|t-u| := by
+  simpa [Complex.norm_eq_sqrt_sq_add_sq, Real.sqrt_sq_eq_abs] using
+    leftMajorant_dist_le s α d hη ⟨x,t⟩ ⟨x,u⟩
+
 /-- The exact left abscissa mean of the regularized local majorant is at most (1400d).
 The local disk argument supplies the (850d) remainder and the root count (45d). -/
 theorem left_majorant_area_mean {ι : Type*} (s : Finset ι) (α : ι → ℂ) (u : ℝ) {d η : ℝ}

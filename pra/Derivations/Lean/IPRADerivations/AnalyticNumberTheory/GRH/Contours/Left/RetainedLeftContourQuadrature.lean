@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Integration.Quadrature.EqualMesh
 import IPRADerivations.Analysis.Complex.Contours.OneSidedPoleSums
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftContourFold
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.RetainedSelectedSignedContour
@@ -12,7 +13,8 @@ open Set MeasureTheory
 open OneSidedHorizontalError (smoothingKernel)
 open RetainedLeftContourKernel (kernelCap kernelSlope kernel_cap kernel_change rowWeight row_weight_error)
 open RetainedLeftContourFold (leftPoleSum quotientSample read_left_quotient mesh_point_eq)
-open RetainedRightContourQuadrature (windowNode equal_mesh_error)
+open RetainedRightContourQuadrature (windowNode)
+open LeanProofs.IPRA.Analysis.EqualMesh (sampled_error)
 open LeanProofs.IPRA.Analysis.NormedRingEstimates (norm_mul_sub_mul_le_of_change)
 open RetainedSelectedSignedContour (leftIntegral)
 open RetainedRectangleRootSelection (physicalRoot meshDenominator leftNumerator heightNumerator read_selected_mesh)
@@ -97,35 +99,24 @@ theorem left_quotient_error (p y h q ordinal J k S L U H : PTm n) (e : Fin n →
     rw [_root_.mul_assoc,_root_.mul_assoc,← mul_sub,norm_mul,Complex.norm_I,_root_.one_mul]
     exact norm_mul_sub_mul_le_of_change (kernel_change y₀ h₀ hy hh c t v hc) (slope t v)
       (amp t) (kernel_cap y₀ h₀ hy hh ⟨c,v⟩ (by linarith [hc.1]) hc₂)
-  have cont : ContinuousOn F (Icc (-height) height) :=
-    (lipschitzOnWith_iff_dist_le_mul (K := ⟨C,hC⟩).2 fun t _ v _ => by
-      change dist (F t) (F v) ≤ C*dist t v
-      simpa only [dist_eq_norm,Real.norm_eq_abs] using lip t v).continuousOn
   have last : -height+((2*u : ℕ) : ℝ)*δ = height := by simp only [height,δ,Nat.cast_mul,Nat.cast_ofNat]; ring
   have node_eq (j : ℕ) : -height+(j : ℝ)*δ = node j := by dsimp only [height,δ,node,windowNode]; ring
-  have mesh := equal_mesh_error F (-height) δ C (2*u) (by positivity) (by rw [last]; exact cont)
-    (fun t _ v _ => lip t v) hC
-  rw [last] at mesh; simp_rw [node_eq] at mesh
-  let ideal := ∑ j ∈ Finset.range (2*u), (δ : ℂ)*F (node j)
-  let sampled := ∑ j ∈ Finset.range (2*u), readGaussian (rowWeight p y h S L U (num j)) e*g (node j)
-  have sampleErr : ‖ideal-sampled‖ ≤ ((2*u : ℕ) : ℝ)*E*B := by
-    dsimp only [ideal,sampled]; rw [← Finset.sum_sub_distrib]
-    refine (norm_sum_le _ _).trans ((Finset.sum_le_card_nsmul _ _ (E*B) fun j _ => ?_).trans_eq
-      (by rw [Finset.card_range,nsmul_eq_mul]; ring))
-    rw [show (δ : ℂ)*F (node j)-readGaussian (rowWeight p y h S L U (num j)) e*g (node j) =
-        ((Complex.I/(s : ℂ))*K (node j)-readGaussian (rowWeight p y h S L U (num j)) e)*g (node j) by
-      simp only [F,δ,Complex.ofReal_div,Complex.ofReal_one,Complex.ofReal_natCast]; ring, norm_mul]
-    exact mul_le_mul (by
-      simpa only [eval_numeral,mesh_point_eq,E,K,node,s,u,c,Y,y₀,h₀] using
-        row_weight_error p y h S L U (num j) e hy hh hS hL hc.1) (amp _) (norm_nonneg _) (by dsimp only [E]; positivity)
+  let weight := fun j => readGaussian (rowWeight p y h S L U (num j)) e
+  have row (j : ℕ) (_ : j < 2*u) :
+      ‖(δ : ℂ)*(Complex.I*K (node j))-weight j‖ ≤ E := by
+    rw [← _root_.mul_assoc, show (δ : ℂ)*Complex.I = Complex.I/(s : ℂ) by
+      simp only [δ, Complex.ofReal_div, Complex.ofReal_one, Complex.ofReal_natCast]; ring]
+    simpa only [eval_numeral,mesh_point_eq,E,K,node,s,u,c,Y,y₀,h₀,weight] using
+      row_weight_error p y h S L U (num j) e hy hh hS hL hc.1
+  have quad := sampled_error (fun t => Complex.I*K t) g weight node (by positivity : 0 ≤ δ)
+    last node_eq hC (fun t _ v _ => lip t v) (fun t _ => amp t) row
   have read := read_left_quotient p y h q ordinal J k S L U H e valid hq ho hH hk hs hS fun i hi he =>
     not_le_of_gt hη (by simpa only [he,sub_self,abs_zero] using hclear i hi)
-  change readGaussian (quotientSample p y h q ordinal J k S L U) e = sampled at read
+  change readGaussian (quotientSample p y h q ordinal J k S L U) e =
+    ∑ j ∈ Finset.range (2*u), weight j*g (node j) at read
   dsimp only; rw [read]
-  exact ((show ‖(∫ t in -height..height, F t)-sampled‖ ≤ ‖(∫ t in -height..height, F t)-ideal‖+‖ideal-sampled‖ by
-    simpa only [dist_eq_norm] using dist_triangle (∫ t in -height..height, F t) ideal sampled).trans
-    (add_le_add mesh sampleErr)).trans_eq (by
-      simp only [errorBudget,s,u,d,Y,y₀,h₀,B,C,E,δ,Nat.cast_mul,Nat.cast_ofNat]; ring)
+  exact quad.trans_eq (by
+    simp only [errorBudget,s,u,d,Y,y₀,h₀,B,C,E,δ,Nat.cast_mul,Nat.cast_ofNat]; ring)
 
 /-- At the original selected report indices, use the common mesh of the
 other three edges and keep their exact split root occurrences. -/

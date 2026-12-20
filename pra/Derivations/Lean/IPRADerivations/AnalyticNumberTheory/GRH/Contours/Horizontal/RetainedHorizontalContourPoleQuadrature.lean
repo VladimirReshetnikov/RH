@@ -103,10 +103,7 @@ theorem sampled_horizontal_poles_error (p y h R J S L a b : PTm n) (e : Fin n �
     norm_mul_sub_mul_le_of_change
       (kernel_change _ _ hy t x u ht' ⟨hleft.trans hx.1, hx.2⟩ ⟨hleft.trans hu.1, hu.2⟩)
       (pole_change R J a b S e x u η hη hex) (hg x hx) (kernel_cap _ _ hy t u ht' hu.2)
-  exact sampled_horizontal_error p y h S L a b e g P C hy hh hS hL ht hC
-    ((lipschitzOnWith_iff_dist_le_mul (K := ⟨C, hC⟩).2 fun x hx u hu => by
-      change dist (F x) (F u) ≤ C*dist x u; simpa only [dist_eq_norm, Real.norm_eq_abs] using lip x hx u hu).continuousOn)
-    lip hg
+  exact sampled_horizontal_error p y h S L a b e g P C hy hh hS hL ht hC lip hg
 
 /-- The actual horizontal quotient fold approximates the smoothing
 integral of the returned pole sum. The signed height clearance pays both
