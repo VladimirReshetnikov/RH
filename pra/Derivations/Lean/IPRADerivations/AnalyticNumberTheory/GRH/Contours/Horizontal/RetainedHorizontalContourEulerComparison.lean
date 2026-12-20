@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Complex.Contours.OneSidedHorizontalError
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Horizontal.RetainedHorizontalContourPoleQuadrature
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.RightLine.RetainedRightContourEulerComparison
 
@@ -8,7 +9,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedHorizontalContourEulerComparison
 
 open MeasureTheory Set DirichletCharacter
-open OneSidedHorizontalError (smoothingKernel)
+open OneSidedHorizontalError (smoothingKernel smoothingKernel_right)
 open OneSidedSplitPolynomial (splitPolynomial eval_splitPolynomial split_logDeriv)
 open RetainedHorizontalContourPoleQuadrature (kernelCap kernel_cap)
 open QuarticTaylorApproximation (anchor innerRadius mem_inner_disk_of_rectangle)
@@ -92,7 +93,7 @@ theorem horizontal_comparison_of_margins {q : ℕ} [NeZero q] {ι : Type*}
       fun x hx => norm_pos_iff.1 (hμ.trans_le (hF x hx))).neg.congr fun x _ => by
       simp [f,horizontalLogDerivative,neg_div,z]
   have hK : ContinuousOn K (Icc c 2) :=
-    (QuarticTaylorContourResidues.smoothingKernel_right _ _ _ (by exact_mod_cast hy)
+    (smoothingKernel_right _ _ _ (by exact_mod_cast hy)
       (by exact_mod_cast Nat.add_pos_left hy h) (by exact_mod_cast hh)).continuousOn.comp
       hz.continuousOn fun x hx => by change 0 < x; linarith [hc₀.trans hx.1]
   have herr (x : ℝ) (hx : x ∈ Icc c 2) :

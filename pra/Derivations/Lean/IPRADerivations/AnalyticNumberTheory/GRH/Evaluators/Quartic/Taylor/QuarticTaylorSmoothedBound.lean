@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedSelectedAverage
+import IPRADerivations.AnalyticNumberTheory.Perron.OneSidedSelectedAverage
+import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Right.OneSidedRightEdgeError
 
 /-!
 # The selected quartic rectangle bounds the smoothed prime count
@@ -24,7 +25,6 @@ open QuarticTaylorReturnedFactors (reportPolynomial)
 open QuarticTaylorRightScan (precision)
 open QuarticTaylorContour (report_contour weight bins bottom eval_ne_zero_of_lower)
 open QuarticCharacterReading (character)
-open ComplexQuarticTableReading (character_ne_principal)
 open ComplexQuarticBoxCover (GridCertified)
 open OneSidedLeftMesh (abscissa meshDivisions safetyRadius)
 open OneSidedHorizontalMesh (height horizontalDivisions)
@@ -80,12 +80,12 @@ theorem report_smoothed_average_bound
   intro s k R ids α lead χ
   let jMax := termValue J e
   let M := horizontalDivisions ids.card
-  letI : NeZero (4*termValue m e+1) := ⟨hm.ne_zero⟩
+  let : NeZero (4*termValue m e+1) := ⟨hm.ne_zero⟩
   obtain ⟨a,ha,b,hb,hc',hT,_,hhs,hleft,hhoriz,hright,hcut,hleft_cost,hhoriz_cost⟩ :=
     report_contour m J L rightHeight D s e H (termValue Y e) hm hL hD hJ hlo hhi hc
   have hTH : height jMax M b ≤ (termValue rightHeight e : ℝ) := hT.2.trans (by exact_mod_cast hlo)
   exact ⟨a,ha,b,hb,hc',hT,hcut,hleft,hhs,hleft_cost,
-    selected_smoothed_average_of_contour χ (character_ne_principal _ hm) ids α lead
+    selected_smoothed_average_of_contour χ ids α lead
       y (termValue Y e) H hy hH hY hJ hc' hT hheight hhs hleft hhoriz
       (fun t ht => eval_ne_zero_of_lower hD (hright t ht).1) hhoriz_cost
       fun hy₀ hh₀ hY' hT₀ => report_right_error m J L rightHeight D Y e hy₀ hh₀ hY' hT₀ hT.2 hTH hm hL hD hhi hc⟩

@@ -1,7 +1,8 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Nonprincipal.Taylor.NonprincipalExponentRightBox
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.QuadraticContourInputs
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.QuadraticTaylorRightContour
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedSelectedAverage
+import IPRADerivations.AnalyticNumberTheory.Perron.OneSidedSelectedAverage
+import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Right.OneSidedRightEdgeError
 
 /-!
 # The nonprincipal average on the selected report rectangle
@@ -21,7 +22,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
 open scoped BigOperators Interval
 open QuarticTaylorApproximation (anchor innerRadius left_disk_mem_inner_disk)
 open QuarticTaylorContour (bins bottom weight inBox_two eval_ne_zero_of_lower
-  leading_ne_zero_of_eval_ne_zero splitPolynomial_left_ne_zero splitPolynomial_horiz_ne_zero
+  splitPolynomial_left_ne_zero splitPolynomial_horiz_ne_zero
   root_re_lt_of_inBox_ne_zero)
 open NonprincipalExponentCoefficient (TableMatches)
 open NonprincipalExponentRightBox (GridCertified log_derivative_error_of_certified_box)
@@ -30,7 +31,7 @@ open QuarticSplitLogDerivative (comparisonPrecision comparisonCost comparison_pa
 open OneSidedRightEdgeError (rightErrorStage right_error_of_pointwise)
 open OneSidedSelectedAverage (selected_smoothed_average_of_contour)
 open OneSidedRectangleResidues (crossed)
-open OneSidedSplitPolynomial (splitPolynomial)
+open OneSidedSplitPolynomial (splitPolynomial leading_ne_zero_of_eval_ne_zero)
 open OneSidedLocalMajorant (phi)
 open OneSidedLeftMesh (abscissa meshDivisions safetyRadius)
 open OneSidedHorizontalMesh (height horizontalDivisions)

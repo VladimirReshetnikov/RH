@@ -1,5 +1,5 @@
+import IPRADerivations.Analysis.Complex.Contours.OneSidedHorizontalError
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Horizontal.RetainedHorizontalContourKernelReading
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.Taylor.QuarticTaylorContourResidues
 
 /-! # Literal kernel weights and uniform estimates on the left edge -/
 
@@ -8,8 +8,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedLeftContourKernel
 
 open Complex Set Metric
-open OneSidedHorizontalError (smoothingKernel)
-open QuarticTaylorContourResidues (smoothingKernel_right)
+open OneSidedHorizontalError (smoothingKernel smoothingKernel_right)
 
 /-- Kernel amplitude on the strip with real part at least `1/8`. -/
 noncomputable def kernelCap (y h : ℕ) : ℝ :=

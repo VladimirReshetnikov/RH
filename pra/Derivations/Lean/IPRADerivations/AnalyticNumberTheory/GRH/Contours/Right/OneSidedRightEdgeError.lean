@@ -1,7 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.Perron.OneSidedPerronInversion
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.Taylor.QuarticTaylorContour
 import IPRADerivations.Analysis.Complex.Contours.OneSidedHorizontalError
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 /-!
 # The paid right edge for the one-sided quartic contour
@@ -30,42 +29,15 @@ open QuarticTaylorRightContour (certified_log_derivative)
 open QuarticTaylorContour (cutoff_lt_two)
 open QuarticCharacterReading (character)
 open ComplexQuarticBoxCover (GridCertified)
-open OneSidedPerronInversion (eulerPoint eulerPoint_re eulerPoint_im eulerPoint_ne_zero eulerPoint_add_one_ne_zero)
+open OneSidedPerronInversion (eulerPoint eulerPoint_re eulerPoint_im)
 open OneSidedHorizontalError (smoothingKernel)
 open OneSidedLocalMajorant (phi)
 open scoped Interval
 
 /-- The quadratic kernel bound from its averaged power formula. -/
 theorem kernel_norm_right {y Y h : ℝ} (hy : 0 < y) (hh : 0 < h) (hY : Y = y+h) (t : ℝ) :
-    ‖smoothingKernel y Y h (eulerPoint t)‖ ≤ Y^2 := by
-  let z := eulerPoint t
-  have hz : z.re = 2 := eulerPoint_re t
-  have hyY : y ≤ Y := by linarith
-  have hz₀ : z ≠ 0 := eulerPoint_ne_zero t
-  have hz₁ : z+1 ≠ 0 := eulerPoint_add_one_ne_zero t
-  have hh₀ : (h : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hh.ne'
-  have hEq :
-      smoothingKernel y Y h z = (∫ v : ℝ in y..Y, (v : ℂ)^z)/((h : ℂ)*z) := by
-    rw [integral_cpow (r := z) (Or.inl (by rw [hz]; norm_num)), smoothingKernel]
-    field_simp [hh₀,hz₀,hz₁]
-  have hI : ‖∫ v : ℝ in y..Y, (v : ℂ)^z‖ ≤ Y^2*|Y-y| := by
-    apply intervalIntegral.norm_integral_le_of_norm_le_const
-    intro v hv
-    rw [uIoc_of_le hyY] at hv
-    rw [Complex.norm_cpow_eq_rpow_re_of_pos (hy.trans hv.1),hz,
-      show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
-    exact pow_le_pow_left₀ (hy.trans hv.1).le hv.2 2
-  have hnorm : 1 ≤ ‖z‖ := by
-    have hp := Complex.abs_re_le_norm z
-    rw [hz,abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)] at hp
-    linarith
-  rw [hEq,norm_div,norm_mul,Complex.norm_real,Real.norm_eq_abs,abs_of_pos hh]
-  apply (div_le_iff₀ (mul_pos hh (norm_pos_iff.2 hz₀))).2
-  have hd : |Y-y| = h := by rw [abs_of_nonneg (sub_nonneg.2 hyY)]; linarith
-  rw [hd] at hI
-  have hp : Y^2*h*1 ≤ Y^2*h*‖z‖ :=
-    mul_le_mul_of_nonneg_left hnorm (mul_nonneg (sq_nonneg Y) hh.le)
-  nlinarith only [hI, hp]
+    ‖smoothingKernel y Y h (eulerPoint t)‖ ≤ Y^2 :=
+  OneSidedHorizontalError.norm_smoothingKernel_le_right hy hh hY (eulerPoint_re t)
 
 variable {n : ℕ}
 

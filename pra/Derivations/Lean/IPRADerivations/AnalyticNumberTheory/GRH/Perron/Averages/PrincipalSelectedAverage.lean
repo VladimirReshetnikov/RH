@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.PrincipalContourInputs
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.RightLine.PrincipalRightPrecision
+import IPRADerivations.Analysis.Complex.Contours.OneSidedRectangleResidues
 
 /-!
 # The centered principal average on the selected report rectangle
@@ -19,18 +20,17 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
 open scoped BigOperators Interval
 open QuarticTaylorApproximation (anchor innerRadius)
 open QuarticTaylorContour (bins bottom weight inBox_two eval_ne_zero_of_lower
-  leading_ne_zero_of_eval_ne_zero splitPolynomial_left_ne_zero splitPolynomial_horiz_ne_zero
-  im_ne_of_safetyRadius root_re_lt_of_inBox_ne_zero)
-open QuarticTaylorContourResidues (boundary_ne_zero_of_edges)
+  splitPolynomial_left_ne_zero splitPolynomial_horiz_ne_zero
+  root_re_lt_of_inBox_ne_zero)
 open PrincipalRightRationalGrid (GridCertified)
 open PrincipalRightPrecision (precision precision_ge_three scheduled_log_derivative)
 open PrincipalContourInputs (select_principal_lines principal_right_payment)
 open OneSidedRightEdgeError (rightErrorStage)
 open OneSidedPrincipalAverageBudget (principal_centered_average_bound)
-open OneSidedRectangleResidues (crossed)
-open OneSidedSplitPolynomial (splitPolynomial)
+open OneSidedRectangleResidues (crossed boundary_ne_zero_of_edges)
+open OneSidedSplitPolynomial (splitPolynomial leading_ne_zero_of_eval_ne_zero)
 open OneSidedLocalMajorant (phi)
-open OneSidedLeftMesh (abscissa meshDivisions safetyRadius)
+open OneSidedLeftMesh (abscissa meshDivisions safetyRadius im_ne_of_safetyRadius)
 open OneSidedHorizontalMesh (height horizontalDivisions)
 open OneSidedHorizontalError (smoothingKernel)
 open OneSidedPerronInversion (eulerPoint eulerPoint_re eulerPoint_im)

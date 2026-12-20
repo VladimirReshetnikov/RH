@@ -1,5 +1,8 @@
 import IPRADerivations.AnalyticNumberTheory.Perron.OneSidedUnsmoothing
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.Taylor.QuarticTaylorContourResidues
+import IPRADerivations.Analysis.Complex.Contours.OneSidedHorizontalError
+import IPRADerivations.Analysis.Complex.Contours.OneSidedRectangleResidues
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
+import Mathlib.Topology.Algebra.Polynomial
 import Mathlib.NumberTheory.LSeries.Nonvanishing
 
 /-!
@@ -21,8 +24,7 @@ open OneSidedRectangleIntegral
 open OneSidedRectangleResidues (crossed weighted_pole split_weighted_residues)
 open OneSidedSplitPolynomial (splitPolynomial)
 open OneSidedLocalMajorant (phi)
-open OneSidedHorizontalError (smoothingKernel)
-open QuarticTaylorContourResidues (smoothingKernel_right)
+open OneSidedHorizontalError (smoothingKernel smoothingKernel_right)
 open OneSidedPrimeAverage (finitePrimePowerStep euler_smoothed_stepAverage_exact)
 open OneSidedUnsmoothing (unsmoothing_bound)
 open scoped BigOperators Interval
@@ -141,7 +143,7 @@ theorem split_principal_smoothing_residues {ι : Type*} (s : Finset ι) (α : ι
     (show σ < 1 by linarith [hσ.2]) (by norm_num : (1 : ℝ) < 2)
     (neg_lt_zero.mpr hT) hT
     (isOpen_lt continuous_const continuous_re) hbox
-    (smoothingKernel_right y (y+h) h hy (by linarith) hh) hP
+    (smoothingKernel_right y (y+h) h hy (add_pos hy hh) hh) hP
   rwa [smoothingKernel_at_one y h hh] at hform
 
 /-- Removing the average adds the original cutoff error and half the

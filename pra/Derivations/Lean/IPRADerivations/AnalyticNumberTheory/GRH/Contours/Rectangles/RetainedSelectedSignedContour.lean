@@ -1,7 +1,7 @@
+import IPRADerivations.Analysis.Complex.Contours.OneSidedHorizontalError
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.RetainedRectangleResidueSampling
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Horizontal.RetainedHorizontalContourEulerComparison
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Right.RetainedRightContourIntegration
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.Taylor.QuarticTaylorContourResidues
 
 /-! # Signed assembly of the returned-root quadrature on the selected rectangle -/
 
@@ -13,8 +13,7 @@ open Complex MeasureTheory Set
 open OneSidedRectangleIntegral (EdgesIntegrable boundary boundary_subset region rectIntegral
   edgesIntegrable_of_continuousOn_boundary rectIntegral_sum)
 open OneSidedRectangleResidues (crossed weighted_pole)
-open QuarticTaylorContourResidues (smoothingKernel_right)
-open OneSidedHorizontalError (smoothingKernel)
+open OneSidedHorizontalError (smoothingKernel smoothingKernel_right)
 open RetainedHorizontalContourEulerComparison (horizontalIntegral horizontalPoles)
 open scoped Interval BigOperators
 

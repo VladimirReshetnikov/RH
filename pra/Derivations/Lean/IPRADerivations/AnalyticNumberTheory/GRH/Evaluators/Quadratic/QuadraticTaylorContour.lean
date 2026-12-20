@@ -24,7 +24,8 @@ open QuadraticTaylorRightContour (precision read_precision certified_log_derivat
 open QuadraticCharacterReading (character)
 open QuadraticRightBoxGrid (GridCertified)
 open QuarticTaylorContour (bins bottom weight inBox_two eval_ne_zero_of_lower
-  leading_ne_zero_of_eval_ne_zero splitPolynomial_left_ne_zero splitPolynomial_horiz_ne_zero)
+  splitPolynomial_left_ne_zero splitPolynomial_horiz_ne_zero)
+open OneSidedSplitPolynomial (leading_ne_zero_of_eval_ne_zero)
 open OneSidedLeftMesh (abscissa meshDivisions safetyRadius)
 open OneSidedHorizontalMesh (height horizontalDivisions)
 open OneSidedLocalMajorant (phi)
@@ -73,7 +74,7 @@ theorem report_contour (q J L rightHeight D s : PTm n) (e : Fin n → ℕ) (H Y 
           2800*(∑ v ∈ bins jMax, weight H v.1*d v.1) ∧
       (∫ x in (1/4)..2, ‖phi ids α leadingValue 0 ⟨x,T⟩‖)+
         (∫ x in (1/4)..2, ‖phi ids α leadingValue 0 ⟨x,-T⟩‖) ≤ 7200*d jMax := by
-  letI : NeZero (termValue q e) := ⟨hq.ne_zero⟩
+  let : NeZero (termValue q e) := ⟨hq.ne_zero⟩
   let k := precision q J D s
   let R := reportRoots q J k
   let ids := Finset.range (termValue (length R) e)

@@ -45,10 +45,8 @@ theorem integral_phi_le_binCost {ι : Type*} [DecidableEq ι]
     change x = 1 at he
     have hX := hx.2
     norm_num [he] at hX
-  have hleading : leading ≠ 0 := by
-    intro eq
-    simp [eval_splitPolynomial,eq] at hcenter
-    linarith
+  have hleading := leading_ne_zero_of_eval_ne_zero
+    (norm_pos_iff.1 ((by norm_num : (0 : ℝ) < 1/8).trans_le hcenter))
   have hΦ (t : ℝ) : phi s α leading δ (w t) =
       -(∑ i ∈ s, (w t-α i)⁻¹)+δ/(w t-1) := by
     rw [phi,split_logDeriv _ _ _ _ hleading (fun i hi => sub_ne_zero.1 (hno t i hi))]

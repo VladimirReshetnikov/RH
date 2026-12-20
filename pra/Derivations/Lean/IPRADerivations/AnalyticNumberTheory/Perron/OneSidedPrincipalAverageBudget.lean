@@ -1,7 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedPrincipalPole
+import IPRADerivations.AnalyticNumberTheory.Perron.OneSidedPrincipalPole
 import IPRADerivations.AnalyticNumberTheory.Perron.OneSidedPrimeAverage
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Right.OneSidedRightEdgeError
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.Taylor.QuarticTaylorContourResidues
 import IPRADerivations.AnalyticNumberTheory.Zeta.OneSidedPrincipalEulerTail
 import IPRADerivations.AnalyticNumberTheory.Perron.OneSidedSignedAverage
 
@@ -26,8 +24,7 @@ open OneSidedSplitPolynomial (splitPolynomial)
 open OneSidedLocalMajorant (phi)
 open OneSidedPrincipalPole (logDeriv_principal_euler_line split_principal_smoothing_residues
   principal_unsmoothing_bound)
-open OneSidedRightEdgeError (kernel_norm_right)
-open OneSidedHorizontalError (smoothingKernel)
+open OneSidedHorizontalError (smoothingKernel norm_smoothingKernel_le_right)
 open OneSidedEulerLine (integrable_euler_negLogDeriv
   intervalIntegrable_euler_phi)
 open OneSidedPrincipalEulerTail (principal_horizontal_with_euler_tails)
@@ -122,7 +119,8 @@ theorem principal_centered_average_bound
         dsimp only [g,f]
         ring
       rw [hE,norm_mul,principal_right_difference q s α lead t,norm_neg]
-      exact mul_le_mul hm (kernel_norm_right hy₀ hh₀ hY' t) (norm_nonneg _) ((norm_nonneg _).trans hm)
+      exact mul_le_mul hm (norm_smoothingKernel_le_right hy₀ hh₀ hY' (eulerPoint_re t))
+        (norm_nonneg _) ((norm_nonneg _).trans hm)
     refine (intervalIntegral.norm_integral_le_of_norm_le_const hpoint).trans_lt ?_
     rw [show |T-(-T)| = 2*T by rw [abs_of_nonneg (by linarith)]; ring]
     exact hpay

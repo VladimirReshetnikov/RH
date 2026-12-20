@@ -40,10 +40,8 @@ theorem integral_phi_le_horizontalCost {ι : Type*} [DecidableEq ι]
     have hb := Complex.abs_im_le_norm (w x-1)
     rw [Complex.sub_im,Complex.one_im,sub_zero] at hb
     exact norm_pos_iff.1 ((zero_lt_one.trans_le htop).trans_le hb)
-  have hleading : leading ≠ 0 := by
-    intro eq
-    simp [eval_splitPolynomial,eq] at hcenter
-    linarith
+  have hleading := leading_ne_zero_of_eval_ne_zero
+    (norm_pos_iff.1 ((by norm_num : (0 : ℝ) < 1/8).trans_le hcenter))
   have hΦ (x : ℝ) : phi s α leading δ (w x) =
       -(∑ i ∈ s, (w x-α i)⁻¹)+δ/(w x-1) := by
     rw [phi,split_logDeriv _ _ _ _ hleading (fun i hi => sub_ne_zero.1 (hno x i hi))]

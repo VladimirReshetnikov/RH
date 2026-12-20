@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.Complex.Contours.OneSidedLocalMajorant
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 /-!
 # Kernel and error budget for the one-sided horizontal edges
@@ -15,6 +16,56 @@ open scoped Interval
 /-- Smoothing kernel for averaging the prime-power count from (y) to (Y). -/
 noncomputable def smoothingKernel (y Y h : ℝ) (z : ℂ) : ℂ :=
   (((Y : ℂ)^(z+1))-((y : ℂ)^(z+1)))/((h : ℂ)*z*(z+1))
+
+/-- The kernel is holomorphic away from its two denominator poles. -/
+theorem differentiableAt_smoothingKernel {y Y h : ℝ} (hy : y ≠ 0) (hY : Y ≠ 0) (hh : h ≠ 0)
+    {z : ℂ} (hz : z ≠ 0) (hz₁ : z+1 ≠ 0) :
+    DifferentiableAt ℂ (smoothingKernel y Y h) z := by
+  have hpow (x : ℝ) (hx : x ≠ 0) : Differentiable ℂ (fun w : ℂ => (x : ℂ)^(w+1)) :=
+    (differentiable_id.add_const (1 : ℂ)).const_cpow (Or.inl (Complex.ofReal_ne_zero.mpr hx))
+  have hden : Differentiable ℂ (fun w : ℂ => (h : ℂ)*w*(w+1)) :=
+    ((differentiable_const (h : ℂ)).mul differentiable_id).mul
+      (differentiable_id.add_const (1 : ℂ))
+  exact (((hpow Y hY).sub (hpow y hy)) z).div (hden z)
+    (mul_ne_zero (mul_ne_zero (Complex.ofReal_ne_zero.mpr hh) hz) hz₁)
+
+/-- The open right half-plane avoids both denominator poles. -/
+theorem smoothingKernel_right (y Y h : ℝ) (hy : 0 < y) (hY : 0 < Y) (hh : 0 < h) :
+    DifferentiableOn ℂ (smoothingKernel y Y h) {z : ℂ | 0 < z.re} := by
+  intro z hz
+  change 0 < z.re at hz
+  have hz₁ : 0 < (z+1).re := by rw [Complex.add_re, Complex.one_re]; exact add_pos hz zero_lt_one
+  exact (differentiableAt_smoothingKernel hy.ne' hY.ne' hh.ne'
+    (Complex.ne_zero_of_re_pos hz) (Complex.ne_zero_of_re_pos hz₁)).differentiableWithinAt
+
+/-- Averaging powers on a positive interval costs at most the power at
+the upper endpoint when the exponent has nonnegative real part. -/
+theorem norm_smoothingKernel_le_endpoint {y h : ℝ} (hy : 0 < y) (hh : 0 < h)
+    {z : ℂ} (hz : 0 ≤ z.re) :
+    ‖smoothingKernel y (y+h) h z‖ ≤ (y+h)^z.re / ‖z‖ := by
+  have hI : ‖∫ v : ℝ in y..(y+h), (v : ℂ)^z‖ ≤ (y+h)^z.re*h := by
+    simpa [abs_of_pos hh] using intervalIntegral.norm_integral_le_of_norm_le_const (a := y) (b := y+h)
+      (C := (y+h)^z.re) (f := fun v : ℝ => (v : ℂ)^z) fun v hv => by
+        rw [uIoc_of_le (le_add_of_nonneg_right hh.le)] at hv
+        rw [Complex.norm_cpow_eq_rpow_re_of_pos (hy.trans hv.1)]
+        exact Real.rpow_le_rpow (hy.trans hv.1).le hv.2 hz
+  rw [show smoothingKernel y (y+h) h z = (∫ v : ℝ in y..(y+h), (v : ℂ)^z)/((h : ℂ)*z) by
+      rw [smoothingKernel, integral_cpow (Or.inl (show -1 < z.re by linarith)),
+        _root_.div_div, _root_.mul_comm (z+1) _],
+    norm_div, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hh]
+  refine (div_le_div_of_nonneg_right hI (by positivity)).trans_eq ?_
+  rw [← _root_.div_div, mul_div_cancel_right₀ _ hh.ne']
+
+/-- On the vertical line of real part two, the kernel is bounded by the
+square of the upper endpoint, uniformly in the height. -/
+theorem norm_smoothingKernel_le_right {y Y h : ℝ} (hy : 0 < y) (hh : 0 < h) (hY : Y = y+h)
+    {z : ℂ} (hz : z.re = 2) : ‖smoothingKernel y Y h z‖ ≤ Y^2 := by
+  subst Y
+  have h₁ : 1 ≤ z.re := by rw [hz]; norm_num
+  have hn := h₁.trans ((le_abs_self _).trans (Complex.abs_re_le_norm z))
+  refine (norm_smoothingKernel_le_endpoint hy hh (zero_le_one.trans h₁)).trans ?_
+  rw [hz, Real.rpow_two]
+  exact div_le_self (sq_nonneg _) hn
 
 /-- The report's kernel bound applies to either horizontal edge and
 also to every point of the right line beyond the chosen height. -/
@@ -89,12 +140,10 @@ theorem horizontal_error_budget {q J Y h : ℝ} (hq : 1 ≤ q) (hJ : 1 ≤ J)
 
 private theorem continuous_smoothingKernel_comp {y Y h : ℝ} (hy : 0 < y) (hY : 0 < Y) (hh : 0 < h)
     {w : ℝ → ℂ} (hw : Continuous w) (h0 : ∀ x, w x ≠ 0) (h1 : ∀ x, w x+1 ≠ 0) :
-    Continuous (fun x => smoothingKernel y Y h (w x)) := by
-  have hp (a : ℝ) (ha : 0 < a) : Continuous (fun x => (a : ℂ)^(w x+1)) := by
-    simp_rw [Complex.cpow_def_of_ne_zero (Complex.ofReal_ne_zero.2 ha.ne')]
-    exact Complex.continuous_exp.comp (continuous_const.mul (hw.add continuous_const))
-  exact ((hp Y hY).sub (hp y hy)).div ((continuous_const.mul hw).mul (hw.add continuous_const))
-    (fun x => mul_ne_zero (mul_ne_zero (Complex.ofReal_ne_zero.2 hh.ne') (h0 x)) (h1 x))
+    Continuous (fun x => smoothingKernel y Y h (w x)) :=
+  continuous_iff_continuousAt.2 fun x =>
+    (differentiableAt_smoothingKernel hy.ne' hY.ne' hh.ne' (h0 x) (h1 x)).continuousAt.comp
+      hw.continuousAt
 
 theorem norm_weighted_horizontal_le {y Y h J t c : ℝ}
     (hy : 1 ≤ y) (hyY : y ≤ Y) (hh : 0 < h) (hJ : 0 < J) (ht : J ≤ |t|)

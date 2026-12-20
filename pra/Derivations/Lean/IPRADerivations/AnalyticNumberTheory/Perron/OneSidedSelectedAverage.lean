@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.Zeta.OneSidedEulerLine
 import IPRADerivations.AnalyticNumberTheory.Perron.OneSidedPrimeAverage
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Right.OneSidedRightEdgeError
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.Taylor.QuarticTaylorContourResidues
+import IPRADerivations.Analysis.Complex.Contours.OneSidedLeftMesh
+import IPRADerivations.Analysis.Complex.Contours.OneSidedRectangleResidues
 import IPRADerivations.AnalyticNumberTheory.Perron.OneSidedSignedAverage
 
 /-!
@@ -15,20 +15,17 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OneSidedSelectedAverage
 open Complex MeasureTheory Set
 open OneSidedPerronInversion (eulerPoint_eq eulerPoint)
 open OneSidedRectangleIntegral (rectIntegral)
-open OneSidedSplitPolynomial (splitPolynomial)
-open OneSidedRectangleResidues (crossed)
+open OneSidedSplitPolynomial (splitPolynomial leading_ne_zero_of_eval_ne_zero)
+open OneSidedRectangleResidues (crossed split_report_signed_residues)
 open OneSidedHorizontalError (smoothingKernel)
 open OneSidedEulerLine (integrable_euler_negLogDeriv
   intervalIntegrable_euler_phi split_horizontal_with_euler_tails)
-open QuarticTaylorContour (leading_ne_zero_of_eval_ne_zero im_ne_of_safetyRadius)
-open QuarticTaylorContourResidues (split_report_signed_residues)
-open OneSidedLeftMesh (safetyRadius)
+open OneSidedLeftMesh (safetyRadius im_ne_of_safetyRadius)
 open OneSidedLocalMajorant (phi)
 open OneSidedPrimeAverage (finitePrimePowerStep euler_smoothed_stepAverage_exact integrable_euler_smoothingKernel)
 open OneSidedSignedAverage (signed_integral_budget)
 open scoped Interval BigOperators
 
--- Preserve the nonprincipal hypothesis for callers of the original estimate.
 /-- Combine the signed and numerical contour inputs for the selected
 rectangle with the exact prime-power average. -/
 theorem selected_smoothed_average_bound {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
@@ -51,12 +48,7 @@ theorem selected_smoothed_average_bound {q : ℕ} [NeZero q] (χ : DirichletChar
     ‖(∫ v : ℝ in (y : ℝ)..(Y : ℝ), finitePrimePowerStep χ Y v)/(h : ℂ)‖ ≤
       (∑ i ∈ crossed ids α c 2 (-T) T, ‖K (α i)‖)+
         (‖∫ t in -T..T, phi ids α lead 0 ⟨c,t⟩*K ⟨c,t⟩‖ + 2)/(2*Real.pi) := by
-  let F := χ.LFunction
-  let K := smoothingKernel y Y h
-  let f := fun t : ℝ => K (eulerPoint t)*(-deriv F (eulerPoint t)/F (eulerPoint t))
-  let g := fun z : ℂ => phi ids α lead 0 z*K z
-  let res := ∑ i ∈ crossed ids α c 2 (-T) T, K (α i)
-  intro F₀ K₀ f₀ g₀ res₀ hsign hrerr
+  intro F K f g res hsign hrerr
   have hy' : (1 : ℝ) ≤ y := by exact_mod_cast hy
   have hyY' : (y : ℝ) ≤ Y := by exact_mod_cast hyY
   have hy₀ : (0 : ℝ) < y := zero_lt_one.trans_le hy'
@@ -120,18 +112,9 @@ theorem selected_smoothed_average_of_contour {q : ℕ} [NeZero q] (χ : Dirichle
   have hc₂ : c ≤ 2 := by linarith [hc'.2]
   have hlead : lead ≠ 0 := leading_ne_zero_of_eval_ne_zero (hleft 0)
   have hsign := split_report_signed_residues ids α lead hc' hT₀ hy₀ hY₀ hh₀ hleft hhoriz hrightP
-  have hrerr' : ‖∫ t in -T..T,
-      phi ids α lead 0 (eulerPoint t)*smoothingKernel y Y H (eulerPoint t) -
-        smoothingKernel y Y H (eulerPoint t)*(-deriv χ.LFunction (eulerPoint t)/χ.LFunction (eulerPoint t))‖ < 1 := by
-    have hp (t : ℝ) :
-        phi ids α lead 0 (eulerPoint t)*smoothingKernel y Y H (eulerPoint t) -
-          smoothingKernel y Y H (eulerPoint t)*(-deriv χ.LFunction (eulerPoint t)/χ.LFunction (eulerPoint t)) =
-        (phi ids α lead 0 (eulerPoint t)+deriv χ.LFunction (eulerPoint t)/χ.LFunction (eulerPoint t))*
-          smoothingKernel y Y H (eulerPoint t) := by
-      simp only [div_eq_mul_inv]; ring
-    simp_rw [hp]
-    exact hrerr hy₀ hh₀ hY' hT₀
-  exact selected_smoothed_average_bound χ ids α lead hlead y Y H
-    hy hyY hh' hJ' hT.1 hc'.1 hc₂ hheight (im_ne_of_safetyRadius hhs) hn hrightP hsign hrerr'
+  refine selected_smoothed_average_bound χ ids α lead hlead y Y H
+    hy hyY hh' hJ' hT.1 hc'.1 hc₂ hheight (im_ne_of_safetyRadius hhs) hn hrightP hsign ?_
+  simp only [neg_div, mul_neg, sub_neg_eq_add]
+  simpa only [_root_.add_mul, _root_.mul_add, _root_.mul_comm] using hrerr hy₀ hh₀ hY' hT₀
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.OneSidedSelectedAverage

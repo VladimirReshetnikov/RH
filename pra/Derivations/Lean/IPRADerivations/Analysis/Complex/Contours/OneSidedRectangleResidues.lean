@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.Complex.Contours.OneSidedRectanglePole
 import IPRADerivations.Analysis.Complex.Contours.OneSidedSquareWinding
-import IPRADerivations.Analysis.Complex.Contours.OneSidedLocalMajorant
+import IPRADerivations.Analysis.Complex.Contours.OneSidedHorizontalError
 
 /-!
 # Signed contour identity for a split polynomial
@@ -19,6 +19,7 @@ open Classical Complex Set MeasureTheory
 open OneSidedRectangleIntegral OneSidedRectanglePole OneSidedSquareWinding
 open OneSidedSplitPolynomial
 open OneSidedLocalMajorant (phi)
+open OneSidedHorizontalError (smoothingKernel smoothingKernel_right)
 open scoped Interval BigOperators
 
 private theorem inverse_continuousOn_boundary {a b c d : ℝ} {p : ℂ}
@@ -86,11 +87,8 @@ theorem split_weighted_residues {ι : Type*} (s : Finset ι) (α : ι → ℂ) (
     rectIntegral (fun z => phi s α leading 0 z*K z) a b c d =
       -((2 : ℂ)*Real.pi*I)*(∑ i ∈ crossed s α a b c d, K (α i)) := by
   classical
-  have hl : leading ≠ 0 := by
-    intro h
-    have hh : (⟨a,c⟩ : ℂ) ∈ boundary a b c d := by
-      simp [boundary, mem_reProdIm, hab]
-    exact hP _ hh (by rw [eval_splitPolynomial, h, MulZeroClass.zero_mul])
+  have hl := leading_ne_zero_of_eval_ne_zero
+    (hP ⟨a,c⟩ (by simp [boundary, mem_reProdIm, hab]))
   have hp (i : ι) (hi : i ∈ s) := factor_ne_on_boundary s α leading hP i hi
   have heq : EqOn (fun z => phi s α leading 0 z*K z)
       (fun z => -(∑ i ∈ s, K z*(z-α i)⁻¹)) (boundary a b c d) := by
@@ -109,5 +107,39 @@ theorem split_weighted_residues {ι : Type*} (s : Finset ι) (α : ι → ℂ) (
     exact Finset.sum_congr rfl fun i hi => weighted_pole hab hcd hu hbox hK (α i) (hp i hi)
   rw [hsum, ← Finset.sum_filter]
   simp only [crossed, ← Finset.mul_sum, neg_mul]
+
+theorem boundary_ne_zero_of_edges {P : Polynomial ℂ} {c T : ℝ}
+    (hleft : ∀ t : ℝ, P.eval ⟨c,t⟩ ≠ 0)
+    (hhoriz : ∀ x : ℝ, P.eval ⟨x,T⟩ ≠ 0 ∧ P.eval ⟨x,-T⟩ ≠ 0)
+    (hright : ∀ t : ℝ, |t| ≤ T → P.eval ⟨2,t⟩ ≠ 0) :
+    ∀ z ∈ boundary c 2 (-T) T, P.eval z ≠ 0 := by
+  intro z hz
+  simp only [boundary,mem_union,mem_reProdIm,mem_insert_iff,mem_singleton_iff] at hz
+  have he : (⟨z.re,z.im⟩ : ℂ) = z := Complex.ext rfl rfl
+  rw [← he]
+  rcases hz with ⟨_, hbot | htop⟩ | ⟨hL | hR, him⟩
+  · rw [hbot]; exact (hhoriz z.re).2
+  · rw [htop]; exact (hhoriz z.re).1
+  · rw [hL]; exact hleft z.im
+  · rw [hR]; exact hright z.im (abs_le.2 him)
+
+/-- The kernel residue identity on the report rectangle applies to any
+split whose polynomial is nonzero along the selected edges. -/
+theorem split_report_signed_residues {ι : Type*} (ids : Finset ι) (α : ι → ℂ) (lead : ℂ)
+    {σ T y Y h : ℝ} (hσ : σ ∈ Icc (1/4 : ℝ) (3/8)) (hT : 0 ≤ T)
+    (hy : 0 < y) (hY : 0 < Y) (hh : 0 < h)
+    (hleft : ∀ t : ℝ, (splitPolynomial ids α lead).eval ⟨σ,t⟩ ≠ 0)
+    (hhoriz : ∀ x : ℝ, (splitPolynomial ids α lead).eval ⟨x,T⟩ ≠ 0 ∧
+      (splitPolynomial ids α lead).eval ⟨x,-T⟩ ≠ 0)
+    (hright : ∀ t : ℝ, |t| ≤ T →
+      (splitPolynomial ids α lead).eval ⟨2,t⟩ ≠ 0) :
+    let K := smoothingKernel y Y h
+    rectIntegral (fun z => phi ids α lead 0 z*K z) σ 2 (-T) T =
+      -((2 : ℂ)*Real.pi*I)*(∑ i ∈ crossed ids α σ 2 (-T) T, K (α i)) := by
+  have hbox : region σ 2 (-T) T ⊆ {z : ℂ | 0 < z.re} := fun _ hz =>
+    (by norm_num : (0 : ℝ) < 1/4).trans_le (hσ.1.trans (mem_reProdIm.1 hz).1.1)
+  exact split_weighted_residues ids α lead (hσ.2.trans (by norm_num)) (neg_le_self hT)
+    (isOpen_lt continuous_const continuous_re) hbox (smoothingKernel_right y Y h hy hY hh)
+    (boundary_ne_zero_of_edges hleft hhoriz hright)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.OneSidedRectangleResidues

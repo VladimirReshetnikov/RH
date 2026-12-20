@@ -48,11 +48,8 @@ theorem eval_ne_zero_of_lower {P : Polynomial ℂ} {z : ℂ} {D : ℕ} (hD : 0 <
   have hpos : (0 : ℝ) < D := by exact_mod_cast hD
   exact (not_le_of_gt (one_div_pos.2 (mul_pos (by norm_num) hpos))) hm
 
-theorem leading_ne_zero_of_eval_ne_zero {ι : Type*} {s : Finset ι} {α : ι → ℂ} {lead z : ℂ}
-    (hz : (OneSidedSplitPolynomial.splitPolynomial s α lead).eval z ≠ 0) : lead ≠ 0 := by
-  intro he
-  apply hz
-  rw [eval_splitPolynomial,he,MulZeroClass.zero_mul]
+export OneSidedSplitPolynomial (leading_ne_zero_of_eval_ne_zero)
+export OneSidedLeftMesh (im_ne_of_safetyRadius)
 
 theorem splitPolynomial_left_ne_zero {ι : Type*} {s : Finset ι} {α : ι → ℂ} {lead : ℂ}
     (hlead : lead ≠ 0) {c : ℝ} (hleft : ∀ i ∈ s, safetyRadius s.card < |c-(α i).re|) (t : ℝ) :
@@ -73,12 +70,6 @@ theorem splitPolynomial_horiz_ne_zero {ι : Type*} {s : Finset ι} {α : ι → 
   have hp := (safetyRadius_pos s.card).trans (hsep i hi)
   rw [him,_root_.sub_self,abs_zero] at hp
   exact (_root_.lt_irrefl (0 : ℝ)) hp
-
-theorem im_ne_of_safetyRadius {ι : Type*} {s : Finset ι} {α : ι → ℂ} {T : ℝ}
-    (hhs : ∀ i ∈ s, safetyRadius s.card < |T-(α i).im| ∧ safetyRadius s.card < |-T-(α i).im|) :
-    ∀ i ∈ s, T ≠ (α i).im ∧ -T ≠ (α i).im := fun i hi =>
-  ⟨sub_ne_zero.1 (abs_pos.1 ((safetyRadius_pos _).trans (hhs i hi).1)),
-    sub_ne_zero.1 (abs_pos.1 ((safetyRadius_pos _).trans (hhs i hi).2))⟩
 
 theorem root_re_lt_of_inBox_ne_zero {ι : Type*} {s : Finset ι} {α : ι → ℂ} {lead : ℂ}
     {L rightHeight : ℕ} {T : ℝ} (hheight : T ≤ (rightHeight : ℝ))

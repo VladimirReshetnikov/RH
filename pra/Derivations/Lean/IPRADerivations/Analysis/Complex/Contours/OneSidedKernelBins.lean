@@ -12,9 +12,8 @@ set_option autoImplicit false
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OneSidedKernelBins
 
-open Set MeasureTheory OneSidedHorizontalError
+open Set OneSidedHorizontalError
 open QuarticTaylorContour (weight bottom weight_nonneg)
-open scoped Interval
 
 private theorem smoothing_ratio {y h : ℝ} (hy : 100 ≤ y) (hh : 0 < h)
     (hsmall : h ≤ (11/10)*Real.sqrt y) :
@@ -56,19 +55,10 @@ theorem norm_smoothingKernel_le_first {y h : ℝ} {z : ℂ}
     (hy : 100 ≤ y) (hh : 0 < h) (hsmall : h ≤ (11/10)*Real.sqrt y)
     (hre : 1/4 ≤ z.re) (hre' : z.re ≤ 9/16) :
     ‖smoothingKernel y (y+h) h z‖ ≤ 2*y^z.re/‖z‖ := by
-  have hy0 : 0 < y := by linarith
-  have hI : ‖∫ v : ℝ in y..(y+h), (v : ℂ)^z‖ ≤ 2*y^z.re*h := by
-    simpa [abs_of_pos hh] using intervalIntegral.norm_integral_le_of_norm_le_const (a := y) (b := y+h)
-      (C := 2*y^z.re) (f := fun v : ℝ => (v : ℂ)^z) fun v hv => by
-        rw [uIoc_of_le (by linarith)] at hv
-        rw [Complex.norm_cpow_eq_rpow_re_of_pos (hy0.trans hv.1)]
-        exact (Real.rpow_le_rpow (hy0.trans hv.1).le hv.2 (by linarith)).trans
-          (smoothing_endpoint_rpow_le hy hh hsmall (by linarith))
-  have hz : 0 < ‖z‖ := (by norm_num : (0 : ℝ) < 1/4).trans_le (re_lower_norm hre).1
-  rw [show smoothingKernel y (y+h) h z = (∫ v : ℝ in y..(y+h), (v : ℂ)^z)/((h : ℂ)*z) by
-      rw [smoothingKernel, integral_cpow (Or.inl (show -1 < z.re by linarith)), _root_.div_div, _root_.mul_comm (z+1) _],
-    norm_div, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hh]
-  exact (div_le_div_of_nonneg_right hI (by positivity)).trans_eq (by field_simp)
+  refine (norm_smoothingKernel_le_endpoint (show 0 < y by linarith) hh
+    (show 0 ≤ z.re by linarith)).trans ?_
+  exact div_le_div_of_nonneg_right
+    (smoothing_endpoint_rpow_le hy hh hsmall (show z.re ≤ 2 by linarith)) (norm_nonneg _)
 
 /-- Bounding the endpoint powers separately pays both pole distances and
 makes the height dependence inverse square. -/

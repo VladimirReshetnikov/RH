@@ -38,6 +38,11 @@ theorem eval_splitPolynomial {ι : Type*} (s : Finset ι) (α : ι → ℂ) (lea
     (splitPolynomial s α leading).eval z = leading * ∏ i ∈ s, (z - α i) := by
   simp [splitPolynomial,eval_prod]
 
+theorem leading_ne_zero_of_eval_ne_zero {ι : Type*} {s : Finset ι} {α : ι → ℂ} {lead z : ℂ}
+    (hz : (splitPolynomial s α lead).eval z ≠ 0) : lead ≠ 0 := by
+  rw [eval_splitPolynomial] at hz
+  exact left_ne_zero_of_mul hz
+
 /-- Each listed root contributes its actual pole to the logarithmic derivative. -/
 theorem split_logDeriv {ι : Type*} (s : Finset ι) (α : ι → ℂ) (leading z : ℂ)
     (hlead : leading ≠ 0) (hz : ∀ i ∈ s, z ≠ α i) :

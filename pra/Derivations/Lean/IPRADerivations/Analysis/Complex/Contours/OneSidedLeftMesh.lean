@@ -27,6 +27,12 @@ theorem safetyRadius_pos (n : ℕ) : 0 < safetyRadius n := by
   unfold safetyRadius
   positivity
 
+theorem im_ne_of_safetyRadius {ι : Type*} {s : Finset ι} {α : ι → ℂ} {T : ℝ}
+    (hhs : ∀ i ∈ s, safetyRadius s.card < |T-(α i).im| ∧ safetyRadius s.card < |-T-(α i).im|) :
+    ∀ i ∈ s, T ≠ (α i).im ∧ -T ≠ (α i).im := fun i hi =>
+  ⟨sub_ne_zero.1 (abs_pos.1 ((safetyRadius_pos _).trans (hhs i hi).1)),
+    sub_ne_zero.1 (abs_pos.1 ((safetyRadius_pos _).trans (hhs i hi).2))⟩
+
 private noncomputable def excluded {ι : Type*} (s : Finset ι) (α : ι → ℂ) : Set ℝ :=
   ⋃ i ∈ s, Icc ((α i).re-2*safetyRadius s.card) ((α i).re+2*safetyRadius s.card)
 
