@@ -1,7 +1,7 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryDominantCutoff
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryEventualRows
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryScalarModels
 
-/-! It suffices to find samples when the cutoff exceeds every term in the query. Compactness extracts a bound depending on the query, then the interval transfer absorbs it into the initial index. -/
+/-! Calibrated samples give the required scalar estimate in each generated
+model. The scalar criterion then supplies a uniform bound. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1340000
@@ -12,21 +12,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open NearRowsCofinal (cutoffCoordinate)
 open OrdinaryInvolutionQueryRule.Request (movingOrder)
 open RHEndpointUnit (cutoff)
-open ScalarElevenCofinal (scalarAtCutoff11 near_bound_of_scalar11)
-open TerminalContext (Uses close nearRow)
 open TerminalLatticeSample (Calibrated)
-open TerminalModelGuard (theory maximal retained)
-open TerminalModelHull (hull point generated reflect)
-open TerminalModelNumerals (Generated)
-open TerminalRateAccount (Sample)
-open TerminalModelNumerals (nonstandardSamples numeral_surjective)
-open SignedGammaWindowSelection.Grid (scalarAt)
-open TerminalModelHull (truth)
-
-variable {Γ : List (Fm PTm 1)}
+open TerminalModelGuard (theory)
+open TerminalModelNumerals (Generated nonstandardSamples)
 
 def cofinalSamples (y : PTm 1) : Prop :=
   let r := (ordinary y).actual cutoff y
@@ -35,16 +25,9 @@ def cofinalSamples (y : PTm 1) : Prop :=
     Nonempty (Calibrated r.movingInputs (movingOrder r.tailOrder) (theory M x))
 
 theorem eventual_of_cofinal (y : PTm 1) (h : cofinalSamples y) :
-    ∃ k, eventualNear y k := by
-  let r := (ordinary y).actual cutoff y
-  let t := r.tailOrder
-  letI : Inhabited (PTm 1) := ⟨zero⟩
-  refine TerminalHenkin.uniform (r.cofinalGuard t) (nearRow r.movingInputs (movingOrder t))
-    cutoffCoordinate queryBound directed (retained r t) (.qf (le_QF _ _)) ?_
-  intro M x guard high
-  have dom : dominates M x := high
-  exact row_from_hull y M x guard (h (hull M x) (point M x) (generated M x) dom.down
-    (TerminalModelHull.guard M x r t guard))
+    ∃ k, eventualNear y k :=
+  eventual_of_scalar_models y fun M x gen dom guard =>
+    scalar_of_point y M x guard (h M x gen dom guard)
 
 theorem rh_of_cofinal_samples (first : cofinalSamples cutoff)
     (second : cofinalSamples (two*cutoff)) :

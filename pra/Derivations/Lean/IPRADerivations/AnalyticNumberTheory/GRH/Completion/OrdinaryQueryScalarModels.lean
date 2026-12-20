@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryCofinalSamples
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryDominantCutoff
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryEventualRows
 
 /-! A scalar estimate at a model-dependent positive scale suffices. Compactness on generated hulls supplies the two eventual rows without a uniform choice of height data. -/
 
@@ -16,11 +17,9 @@ open OrdinaryInvolutionQueryRule.Request (movingOrder)
 open RHEndpointUnit (cutoff)
 open ScalarElevenCofinal (scalarAtCutoff11)
 open TerminalContext (nearRow near_of_scalar)
-open TerminalModelGuard (theory maximal retained)
+open TerminalModelGuard (maximal retained)
 open TerminalModelHull (hull point generated reflect)
 open TerminalModelNumerals (Generated)
-
-variable {Γ : List (Fm PTm 1)}
 
 def scalarModels (y : PTm 1) : Prop :=
   let r := (ordinary y).actual cutoff y
