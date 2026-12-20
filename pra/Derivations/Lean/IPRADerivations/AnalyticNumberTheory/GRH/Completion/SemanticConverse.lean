@@ -71,9 +71,7 @@ function and every nonprincipal character modulo `q` are nonzero on the box with
 height `reportJ q y + 8`. No restriction on `m` or `n` is needed. -/
 theorem report_boxes_zero_free_of_dirichlet_grh (h : UsualDirichletGRH) (m n : ℕ) :
     ReportBoxesZeroFree m n := by
-  intro q hq
-  letI : NeZero q := ⟨(Nat.pos_of_mem_divisors hq).ne'⟩
-  intro y _
+  intro q hq _ y _
   have hL : 0 < reportL n := Nat.succ_pos _
   exact ⟨fun z hz => regularized_principal_ne_zero_of_dirichlet_grh h q (half_lt_re_of_inBox hL hz),
     fun χ hχ z hz => h q χ z (half_lt_re_of_inBox hL hz) (Or.inl hχ)⟩

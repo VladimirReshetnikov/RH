@@ -26,7 +26,7 @@ open RationalPrimeValuation (nonzero)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
 open RationalLocalInversion (scaleMat scaleMat_mul_left scaleMat_congr_matEq)
 open RationalBlockAlgebraLiftExchange (quadEnvelope_trace_le_projector_global
-  quadEnvelope_trace_eq_gram_error_general selfAdjoint_mul_adjoint_right)
+  quadEnvelope_trace_eq_gram_error_general)
 open RationalOrthogonalBasis (le_of_natCode_le)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

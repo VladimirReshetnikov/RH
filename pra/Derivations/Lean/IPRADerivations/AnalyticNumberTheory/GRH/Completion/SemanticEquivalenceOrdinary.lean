@@ -56,9 +56,7 @@ def ZeroFreeAt (m : ℕ) : Prop :=
 
 /-- The zero-free report boxes of the modulus `m` from `ZeroFreeAt m`. -/
 theorem report_boxes_zero_free {m : ℕ} (h : ZeroFreeAt m) (n : ℕ) : ReportBoxesZeroFree m n := by
-  intro q hq
-  letI : NeZero q := ⟨(Nat.pos_of_mem_divisors hq).ne'⟩
-  intro y _
+  intro q hq _ y _
   have hL : 0 < reportL n := Nat.succ_pos _
   refine ⟨fun z hz => ?_, fun χ hχ z hz => h q hq χ z (half_lt_re_of_inBox hL hz) (Or.inl hχ)⟩
   have hre := half_lt_re_of_inBox hL hz

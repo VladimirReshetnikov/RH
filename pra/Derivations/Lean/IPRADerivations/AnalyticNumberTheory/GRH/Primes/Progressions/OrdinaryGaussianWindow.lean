@@ -63,8 +63,8 @@ theorem window_at_crossing (n₀ y : PTm n) (A P V W : PTm (n+1)) :
   intro T J r D Y hp hv ha hy hw
   have ht : rootContext Γ n₀ y one ⊢[PRAAx] le one T := by
     unfold T Syn.shift reportLT
-    rw [QuarticTaylorBudgets.subst_strictBinaryLength]
-    exact QuarticTaylorBudgets.strictBinaryLength_positive _
+    rw [Foundations.StrictBinaryLength.subst_strictBinaryLength]
+    exact Foundations.StrictBinaryLength.strictBinaryLength_positive _
   exact window_rate A P V W T D _ Y (raw_den_positive r) hp hv ht ha Prf.hyp0 hy hw
 
 #print axioms window_rate
