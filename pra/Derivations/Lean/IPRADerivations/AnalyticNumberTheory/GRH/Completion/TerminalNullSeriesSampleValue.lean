@@ -13,18 +13,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
 open_ipra
 open LeanProofs.IPRA.Foundations.SequenceProducts
 open LeanProofs.IPRA.Analysis
-open RationalPrimeValuation (nonzero subst_nonzero value_multiply value_of_representation subst_value)
-open RationalArithmetic (multiply subst_multiply)
-open RationalGaussianEmbedding (scalarOne subst_scalarOne)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_ofNat)
-open PolynomialBisection (zle_add zle_congr zle_refl)
+open RationalPrimeValuation (subst_value)
+open RationalArithmetic (multiply)
 open Primes (prime)
-open Valuation (val)
-open ValuationMul (val_one val_congr)
+open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val)
 local notation "ν" => RationalPrimeValuation.value
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open TerminalFillingKronecker (totalDegree)
-open RationalIntegerNormalization (normalize subst_normalize)
 open TerminalJetExponential (scalar scalar_value)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

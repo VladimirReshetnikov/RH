@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GeneratedModels.Derivations
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullAccuracyEstimate
 
 /-! Compare the projected coefficient before applying any derivative weights. Reserve enough digits for the entire table of denominators. -/
@@ -9,43 +10,16 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.FamilyNetwork
 
 open_ipra
+open LeanProofs.IPRA.Foundations.GeneratedModels (of_derivation)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open TerminalModelGuard (theory maximal)
-open TerminalModelInstances (all_iff)
-open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
-open HeckeColengthResidueSums (weightedVector weighted_vector_at coordinateBody coordinate_body_at)
-open HeckeColengthPackedMinor (width)
+open TerminalModelGuard (theory)
+open TerminalRateAccount (item)
 open Primes (prime)
-open Valuation (val)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs)
-open TerminalJetExponential (scales)
-open RationalSupMetric (numeratorOf denominatorOf)
-open RationalPrimeValuation (nonzero)
-open TerminalSourceFamilyTable (horizon)
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit)
-open Primes (prime)
-open Fermat (subst_prime)
-open Valuation (pw_pos')
-open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr zabs_ofNat)
-open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_mul')
-open RationalSupMetric (denominatorOf numeratorOf)
-open RationalArithmetic (add negative multiply represents subst_add subst_negative subst_multiply)
-open RationalRepresentations (represents_self represents_add represents_multiply represents_negative)
-open RationalAlgebra (add_congr negative_congr multiply_congr add_shuffle negative_add multiply_add
-  multiply_negative multiply_associative multiply_commutative)
-open RationalNormalForm (denominator_positive absolute_scale_right)
-open SpreadCodedPAdicIntegrality (sDivisible subst_sDivisible sDivisible_add sDivisible_congr
-  sDivisible_of_represents sDivisible_normalize sDivisible_multiply sDivisible_zero_exp
-  sDivisible_congr_exp)
+open RationalArithmetic (multiply)
+open SpreadCodedPAdicIntegrality (sDivisible_congr_exp)
 open RationalIntegerNormalization (normalize)
-open RationalSupMetric (rowDenominator)
-open TerminalFillingTraceLabelCounts (traceHeightSum)
 
 variable {Γ : List (Fm PTm 1)}
 
@@ -64,8 +38,8 @@ theorem sufficient_precision (hp : prime a.p ∈ theory M x) (H b l S V r : PTm 
     (h : a.coefficientAccuracy (theory M x) (H + guardDigits a.p F J) b l S V r K Z J c) :
     a.weightedAccuracy (theory M x) H (H + guardDigits a.p F J) b l S V r K Z F J c := by
   intro j hj
-  have ctx := prepend hp (prepend hj (prepend (h j hj) (by simp [Uses] : Uses (theory M x) [])))
-  apply close (maximal M x) ctx
+  have ctx := ipra_uses [hp, hj, h j hj]
+  apply of_derivation ctx
   refine weight_agreement a.p H (guardDigits a.p F J) _ _ _ (item ctx 0)
     (guard_covers _ _ _ _ (item ctx 1)) ?_
   exact sDivisible_congr_exp _ _ (succ_add _ _).eqSymm (item ctx 2)

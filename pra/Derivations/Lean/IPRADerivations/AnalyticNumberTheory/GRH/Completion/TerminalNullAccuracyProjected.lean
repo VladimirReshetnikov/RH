@@ -12,39 +12,13 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open TerminalModelGuard (theory maximal)
-open TerminalModelInstances (all_iff)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open TerminalModelGuard (theory)
 open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
-open HeckeColengthResidueSums (weightedVector weighted_vector_at coordinateBody coordinate_body_at)
-open HeckeColengthPackedMinor (width)
 open Primes (prime)
-open Valuation (val)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open TerminalJetExponential (scales)
-open RationalSupMetric (numeratorOf denominatorOf)
 open RationalPrimeValuation (nonzero)
-open TerminalSourceFamilyTable (horizon)
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit)
-open Primes (prime)
-open Fermat (subst_prime)
-open Valuation (pw_pos')
-open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr zabs_ofNat)
-open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_mul')
-open RationalSupMetric (denominatorOf numeratorOf)
-open RationalArithmetic (add negative multiply represents subst_add subst_negative subst_multiply)
-open RationalRepresentations (represents_self represents_add represents_multiply represents_negative)
-open RationalAlgebra (add_congr negative_congr multiply_congr add_shuffle negative_add multiply_add
-  multiply_negative multiply_associative multiply_commutative)
-open RationalNormalForm (denominator_positive absolute_scale_right)
-open SpreadCodedPAdicIntegrality (sDivisible subst_sDivisible sDivisible_add sDivisible_congr
-  sDivisible_of_represents sDivisible_normalize sDivisible_multiply sDivisible_zero_exp
-  sDivisible_congr_exp)
-open RationalIntegerNormalization (normalize)
-open RationalSupMetric (rowDenominator)
 open TerminalFillingTraceLabelCounts (traceHeightSum)
 
 variable {Γ : List (Fm PTm 1)}
