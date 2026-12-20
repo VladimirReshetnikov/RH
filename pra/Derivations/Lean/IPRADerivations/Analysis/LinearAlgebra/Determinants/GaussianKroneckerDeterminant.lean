@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalMultiples
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianDeterminantDivisors
 import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianLatticeGeometry
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.GaussianRationalBlockSums
@@ -17,6 +18,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadCodedKroneckerDetermina
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+open GaussianNaturalMultiples (signed_natural)
 open RationalSupMetric (numeratorOf denominatorOf subst_denominatorOf)
 open RationalNormalForm (denominator_positive)
 open RationalIntegerNormalization (integerCode normalize normalize_integer)
@@ -34,8 +36,7 @@ open GaussianRationalConjugation (point point_congr point_canonical point_mul po
   subst_point)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianReciprocalHorner (qmul_associative qmul_one_right)
-open GaussianRationalNaturalScale (naturalPoint natural_point_zero natural_point_one
-  natural_point_add natural_point_mul subst_naturalPoint)
+open GaussianRationalNaturalScale (naturalPoint natural_point_mul subst_naturalPoint)
 open GaussianTranslatedNonconstant (recode_eq recode_congr recode_canonical)
 open GaussianRationalL1 (rawDen raw_represents raw_den_positive)
 open GaussianRationalValueEquality (valueEqual value_equal_of_code value_equal_refl
@@ -54,9 +55,8 @@ open GaussianScalarDeterminantMultiplication (scalar_det_multiply)
 open GaussianScalarRectangularDeterminant (rectangularProduct rectangular_product_lookup)
 open GaussianScalarDiagonalDeterminant (diagonal diagonal_lookup)
 open GaussianRationalLagrangeCardinals (delta_equal delta_unequal)
-open SourceCoefficientReductionSignedScalar (signed signed_congr signed_congr_parts
-  signed_zero signed_one signed_add signed_mul signed_canonical code_numerator
-  code_denominator recode_code subst_signed)
+open SourceCoefficientReductionSignedScalar (signed signed_congr signed_zero signed_one signed_add
+  signed_mul signed_canonical code_numerator code_denominator recode_code)
 open SpreadOrthogonalProjector (adjoint gram adjoint_at subst_adjoint subst_gram)
 open SpreadMatrixTrace (same read subst_same)
 open SpreadNeighborDeterminantDivisor (signed_balance scalar_product_det prime_to_scalar)
@@ -79,15 +79,6 @@ private theorem norm_positive (q : PTm n) : Γ ⊢[PRAAx] positive (qmul q (poin
     (positive_embed _
       (GaussianRationalL1.nonnegative_of_representation _ _ _ (Common.one_le_mul _ _ hd hd)
         (qnormSq_represents _ _ _ hd (raw_represents _))))
-
-private theorem natural_signed (a : PTm n) : Γ ⊢[PRAAx] naturalPoint a ≐ signed a zero := by
-  ipra_induct a using [subst_naturalPoint, subst_signed]
-  · exact natural_point_zero.eqTrans signed_zero.eqSymm
-  · ipra_step [ih] using [subst_naturalPoint, subst_signed]
-    ipra_rw [succ_eq_add_one (var 0 : PTm (n + 1))] using [subst_signed, subst_naturalPoint]
-    exact (natural_point_add (var 0) one).eqSymm.eqTrans
-      ((qadd_congr ih (natural_point_one.eqTrans signed_one.eqSymm)).eqTrans
-        ((signed_add _ _ _ _).eqTrans (signed_congr (by ipra_ring))))
 
 private theorem qmul_middle_swap (a b c d : PTm n) :
     Γ ⊢[PRAAx] qmul (qmul a b) (qmul c d) ≐ qmul (qmul a c) (qmul b d) := by
@@ -179,7 +170,7 @@ theorem eq_signed_of_isIntCell {q : PTm n} (hq : Γ ⊢[PRAAx] isIntCell q) :
   hq.andE₂.eqTrans (embed_signed_of_den_one hq.andE₁)
 
 theorem isIntCell_natural (a : PTm n) : Γ ⊢[PRAAx] isIntCell (naturalPoint a) :=
-  isIntCell_congr (natural_signed a).eqSymm (isIntCell_signed a zero)
+  isIntCell_congr (signed_natural a) (isIntCell_signed a zero)
 
 theorem isIntCell_qzero : Γ ⊢[PRAAx] isIntCell (qzero : PTm n) :=
   isIntCell_congr signed_zero (isIntCell_signed zero zero)
@@ -421,7 +412,7 @@ theorem positive_det_of_product_pos {R B m N : PTm n}
     have hDiff : Δ ⊢[PRAAx] aPos + zero ≐ d + aNeg :=
       (add_zero _).eqTrans ((eq_add_of_le Prf.hyp0).eqTrans (add_comm _ _))
     have hNat : Δ ⊢[PRAAx] signed aPos aNeg ≐ naturalPoint d :=
-      (signed_congr hDiff).eqTrans (natural_signed d).eqSymm
+      (signed_congr hDiff).eqTrans (signed_natural d)
     exact positive_congr (hdR.wk.eqTrans hNat).eqSymm (positive_natural d)
 
 theorem prime_to_detDisc {R B m N p : PTm n}

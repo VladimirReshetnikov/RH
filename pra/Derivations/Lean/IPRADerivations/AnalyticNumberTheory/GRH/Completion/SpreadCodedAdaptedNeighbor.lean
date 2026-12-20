@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalMultiples
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadCodedTraceFamily
 
 /-!
@@ -27,6 +28,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadCodedAdaptedNeighbor
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+open GaussianNaturalMultiples (signed_natural)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr zabs_ofNat subst_zabs)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime
   (dvd_of_eq' eq_of_dvd' dvd_trans' dvd_mul' gcd_greatest')
@@ -48,14 +50,12 @@ open GaussianRationalHorner
    subst_qzero subst_qadd subst_qmul)
 open GaussianRationalLagrangeCardinals (delta_equal delta_unequal)
 open GaussianRationalMetric (qsub qsub_canonical qnegative subst_qsub subst_qnegative)
-open GaussianRationalNaturalScale
-  (naturalPoint natural_point_zero natural_point_one natural_point_add natural_point_mul
-   natural_point_represents subst_naturalPoint)
+open GaussianRationalNaturalScale (naturalPoint natural_point_mul natural_point_represents
+  subst_naturalPoint)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalRightMapRank (rightMap subst_rightMap)
-open GaussianRationalSyntheticDivision
-  (qone qone_canonical qzero_canonical qmul_congr qsub_congr qadd_congr
-   qmul_zero_left qmul_zero_right subst_qone)
+open GaussianRationalSyntheticDivision (qone qone_canonical qzero_canonical qmul_congr qsub_congr
+  qmul_zero_left qmul_zero_right subst_qone)
 open GaussianReciprocalHorner (qmul_associative qmul_one_right qadd_zero_right)
 open GaussianRootAlgebra
   (equal equal_of_values equal_refl re_mul im_mul re_scale im_scale re_one im_one)
@@ -69,7 +69,7 @@ open RationalNormalForm
   (wellFormed denominator_positive positive_integer_cancel well_formed_unique
    normalize_well_formed normalize_fixed_point)
 open RationalSupMetric (numeratorOf denominatorOf subst_numeratorOf subst_denominatorOf)
-open SourceCoefficientReductionSignedScalar (signed signed_congr signed_zero signed_one signed_mul)
+open SourceCoefficientReductionSignedScalar (signed signed_congr signed_mul)
 open SpreadCodedCyclotomicGramInverse
   (ordinaryCycForm towerAlpha towerBeta towerLattice iterModulus
    tower_modulus_eq tower_modulus_positive ordinary_tower_discriminant_coprime_of_room)
@@ -131,17 +131,6 @@ section GlobalIntegrality
 private theorem natural_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) :
     Γ ⊢[PRAAx] naturalPoint a ≐ naturalPoint b := by
   ipra_congr (naturalPoint (var 0) : PTm 1) with [h] using [subst_naturalPoint]
-
-private theorem natural_signed (a : PTm n) : Γ ⊢[PRAAx] naturalPoint a ≐ signed a zero := by
-  ipra_induct a using [subst_naturalPoint, SourceCoefficientReductionSignedScalar.subst_signed]
-  · exact natural_point_zero.eqTrans signed_zero.eqSymm
-  · ipra_step [ih] using [subst_naturalPoint, SourceCoefficientReductionSignedScalar.subst_signed]
-    ipra_rw [succ_eq_add_one (var 0 : PTm (n + 1))]
-      using [SourceCoefficientReductionSignedScalar.subst_signed, subst_naturalPoint]
-    exact (natural_point_add (var 0) one).eqSymm.eqTrans
-      ((qadd_congr ih (natural_point_one.eqTrans signed_one.eqSymm)).eqTrans
-        ((SourceCoefficientReductionSignedScalar.signed_add _ _ _ _).eqTrans
-          (signed_congr (by ipra_ring))))
 
 private theorem integerCells_congr_same {A B m : PTm n}
     (hSame : Γ ⊢[PRAAx] same A B m m) (hB : Γ ⊢[PRAAx] integerCells B m) :
@@ -827,7 +816,7 @@ private theorem detDisc_of_scalarDet_eq_naturalPoint {A m N : PTm n}
   have hInt : Γ ⊢[PRAAx] isIntCell (scalarDet A N) :=
     isIntCell_congr h.eqSymm (isIntCell_natural m)
   have hSigned : Γ ⊢[PRAAx] signed m zero ≐ signed x.pos x.neg :=
-    (natural_signed m).eqSymm.eqTrans (h.eqSymm.eqTrans (eq_signed_of_isIntCell hInt))
+    (signed_natural m).eqTrans (h.eqSymm.eqTrans (eq_signed_of_isIntCell hInt))
   have hBal : Γ ⊢[PRAAx] m + x.neg ≐ x.pos + zero := signed_balance hSigned
   have hLe : Γ ⊢[PRAAx] le x.neg x.pos :=
     le_congr (.eqRefl x.neg) ((add_comm x.neg m).eqTrans (hBal.eqTrans (add_zero x.pos)))
@@ -855,7 +844,7 @@ theorem adapted_split_neighbor_detDisc_eq {G U p k N : PTm n}
   let u := scalarDet U N
   have hUintDet := isIntCell_scalarDet hUint
   have hGdetNat : Γ ⊢[PRAAx] scalarDet G N ≐ naturalPoint (detDisc G N) :=
-    (scalarDet_nonneg_signed hGint hGpos).eqTrans (natural_signed _).eqSymm
+    (scalarDet_nonneg_signed hGint hGpos).eqTrans (signed_natural _)
   have hDetNat : Γ ⊢[PRAAx]
       scalarDet (adaptedSplitForm G U p k N) N ≐ naturalPoint (uAbs * uAbs * detDisc G N) :=
     (adapted_split_neighbor_det_eq G U p k N hp hk).eqTrans
@@ -1325,7 +1314,7 @@ private theorem positive_det_of_scaled_inv_pos {G A d N : PTm n}
   let dA := detDisc A N
   have hdG := scalarDet_integer hG
   have hdA := scalarDet_nonneg_signed hA hPosA
-  have hDetProd := (natural_signed (pw d N)).eqSymm.eqTrans
+  have hDetProd := (signed_natural (pw d N)).eqTrans
     ((scalarDet_matScale_id d N).eqSymm.eqTrans
       ((scalarDet_of_same _ _ N hAG).eqSymm.eqTrans
         ((scalarDet_rightMap A G N).eqTrans (qmul_congr hdA hdG))))
@@ -1355,7 +1344,7 @@ private theorem positive_det_of_scaled_inv_pos {G A d N : PTm n}
     have hDiff : Δ ⊢[PRAAx] gPos + zero ≐ k + gNeg :=
       (add_zero _).eqTrans ((eq_add_of_le Prf.hyp0).eqTrans (add_comm _ _))
     have hNat : Δ ⊢[PRAAx] signed gPos gNeg ≐ naturalPoint k :=
-      (signed_congr hDiff).eqTrans (natural_signed k).eqSymm
+      (signed_congr hDiff).eqTrans (signed_natural k)
     exact positive_congr (hdG.wk.eqTrans hNat).eqSymm (positive_naturalPoint k)
 
 theorem tower_lattice_det_positive (s e : PTm n) :

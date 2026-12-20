@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalMultiples
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.NonzeroResidue
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianKroneckerDeterminant
 import IPRADerivations.Analysis.Polynomials.Coefficients.GaussianRationalCoefficientScaling
@@ -17,6 +18,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadCodedCyclotomicGramInve
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+open GaussianNaturalMultiples (signed_natural)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_one sel_zero)
@@ -31,9 +33,9 @@ open GaussianReciprocalHorner (qmul_associative qmul_one_right qadd_zero_right q
 open GaussianRationalSumAlgebra (qadd_associative)
 open GaussianRationalCoefficientScaling (qmul_add)
 open GaussianRationalNaturalScale (naturalPoint natural_point_zero natural_point_one
-  natural_point_add natural_point_mul subst_naturalPoint)
-open SourceCoefficientReductionSignedScalar (signed signed_congr signed_congr_parts
-  signed_zero signed_one signed_add signed_neg signed_canonical subst_signed)
+  natural_point_mul subst_naturalPoint)
+open SourceCoefficientReductionSignedScalar (signed signed_congr signed_congr_parts signed_zero
+  signed_one signed_add signed_neg signed_canonical)
 open GaussianRationalFiberVandermonde (table table_lookup subst_table delta subst_delta
   delta_canonical)
 open GaussianRationalLagrangeCardinals (delta_equal delta_unequal)
@@ -67,18 +69,9 @@ def scaleDiag (t : PTm n) : PTm n := diagonal (naturalPoint t) t t
 ipra_subst idMat [subst_diagonal, subst_qone]
 ipra_subst scaleDiag [subst_diagonal, subst_naturalPoint]
 
-private theorem natural_signed (a : PTm n) : Γ ⊢[PRAAx] naturalPoint a ≐ signed a zero := by
-  ipra_induct a using [subst_naturalPoint, subst_signed]
-  · exact natural_point_zero.eqTrans signed_zero.eqSymm
-  · ipra_step [ih] using [subst_naturalPoint, subst_signed]
-    ipra_rw [succ_eq_add_one (var 0 : PTm (n + 1))] using [subst_signed, subst_naturalPoint]
-    exact (natural_point_add (var 0) one).eqSymm.eqTrans
-      ((qadd_congr ih (natural_point_one.eqTrans signed_one.eqSymm)).eqTrans
-        ((signed_add _ _ _ _).eqTrans (signed_congr (by ipra_ring))))
-
 private theorem natural_point_canonical (a : PTm n) :
     Γ ⊢[PRAAx] canonical (naturalPoint a) :=
-  canonical_congr (natural_signed a) (signed_canonical a zero)
+  canonical_congr (signed_natural a).eqSymm (signed_canonical a zero)
 
 private theorem qmul_one_left (q : PTm n) (hq : Γ ⊢[PRAAx] canonical q) :
     Γ ⊢[PRAAx] qmul qone q ≐ q :=
@@ -258,12 +251,12 @@ theorem scaleDiag_mul_id (t : PTm n) :
 private theorem neg_natural_succ (v : PTm n) :
     Γ ⊢[PRAAx] qadd (qnegative (naturalPoint v)) (qnegative qone) ≐
       qnegative (naturalPoint (succ v)) := by
-  have hL := qnegative_congr (natural_signed (Γ := Γ) v)
+  have hL := qnegative_congr (signed_natural (Γ := Γ) v).eqSymm
   have hR := qnegative_congr (signed_one (Γ := Γ)).eqSymm
   refine (qadd_congr (hL.eqTrans (signed_neg _ _)) (hR.eqTrans (signed_neg _ _))).eqTrans ?_
   refine (signed_add zero v zero one).eqTrans ?_
   refine (signed_congr_parts (zero_add zero) (succ_eq_add_one v).eqSymm).eqTrans ?_
-  exact (signed_neg (succ v) zero).eqSymm.eqTrans (qnegative_congr (natural_signed _).eqSymm)
+  exact (signed_neg (succ v) zero).eqSymm.eqTrans (qnegative_congr (signed_natural _))
 
 theorem sum_const_neg_one (m x : PTm n) :
     Γ ⊢[PRAAx] GaussianRationalFiniteSum.sum (qnegative qone : PTm 2) m x ≐
@@ -359,13 +352,13 @@ theorem primeBlock_canonical {p i j : PTm n} (hi : Γ ⊢[PRAAx] lt i (pred p))
 
 private theorem natural_sub_one {p : PTm n} (hPos : Γ ⊢[PRAAx] p ≐ succ (pred p)) :
     Γ ⊢[PRAAx] qadd (naturalPoint p) (qnegative qone) ≐ naturalPoint (pred p) := by
-  refine (qadd_congr (natural_signed p)
+  refine (qadd_congr (signed_natural p).eqSymm
       ((qnegative_congr (signed_one (Γ := Γ)).eqSymm).eqTrans (signed_neg _ _))).eqTrans ?_
   refine (signed_add p zero zero one).eqTrans ?_
   have hBal : Γ ⊢[PRAAx] (p + zero) + zero ≐ pred p + (zero + one) :=
     (add_zero _).eqTrans ((add_zero p).eqTrans ((hPos.eqTrans (succ_eq_add_one (pred p))).eqTrans
       (congrAdd (.eqRefl _) (zero_add one).eqSymm)))
-  exact (signed_congr hBal).eqTrans (natural_signed _).eqSymm
+  exact (signed_congr hBal).eqTrans (signed_natural _)
 
 theorem primeBlock_cell_eq_sub {p i j : PTm n} (hp : Γ ⊢[PRAAx] le two p)
     (hi : Γ ⊢[PRAAx] lt i (pred p)) (hj : Γ ⊢[PRAAx] lt j (pred p)) :

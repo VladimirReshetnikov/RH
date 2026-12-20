@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalMultiples
 import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianSignedScalar
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianScalarDeterminantMultiplication
 import IPRADerivations.DiophantineNumberTheory.Coprime
@@ -25,18 +26,17 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborDeterminantDivi
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
+open GaussianNaturalMultiples (signed_natural)
 open GaussianRationalHorner (qmul)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianScalarDeterminant (scalarDet scalarCellsEqual scalar_det_congr)
 open GaussianScalarDiagonalDeterminant (diagonal diagonal_det)
 open GaussianRationalReciprocal (power power_zero power_succ subst_power)
-open GaussianRationalNaturalScale (naturalPoint subst_naturalPoint natural_point_mul natural_point_one
-  natural_point_add natural_point_zero)
-open GaussianRationalSyntheticDivision (qadd_congr)
+open GaussianRationalNaturalScale (naturalPoint subst_naturalPoint natural_point_mul
+  natural_point_one)
 open GaussianRationalMatrixFiniteSums (matrixProduct)
 open GaussianScalarDeterminantMultiplication (scalar_det_multiply)
-open SourceCoefficientReductionSignedScalar (signed subst_signed recode_code signed_mul signed_congr_parts
-  signed_zero signed_one signed_add signed_congr)
+open SourceCoefficientReductionSignedScalar (signed recode_code signed_mul signed_congr_parts)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_mul' dvd_sub' eq_one_of_coprime_dvd)
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (coprime_pow)
 
@@ -125,15 +125,6 @@ private theorem natural_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) :
     Γ ⊢[PRAAx] naturalPoint a ≐ naturalPoint b := by
   ipra_congr (naturalPoint (var 0) : PTm 1) with [h] using [subst_naturalPoint]
 
-private theorem natural_signed (a : PTm n) : Γ ⊢[PRAAx] naturalPoint a ≐ signed a zero := by
-  ipra_induct a using [subst_naturalPoint,subst_signed]
-  · exact natural_point_zero.eqTrans signed_zero.eqSymm
-  · ipra_step [ih] using [subst_naturalPoint,subst_signed]
-    ipra_rw [succ_eq_add_one (var 0 : PTm (n+1))] using [subst_signed,subst_naturalPoint]
-    exact (natural_point_add (var 0) one).eqSymm.eqTrans
-      ((qadd_congr ih (natural_point_one.eqTrans signed_one.eqSymm)).eqTrans
-        ((signed_add _ _ _ _).eqTrans (signed_congr (by ipra_ring))))
-
 /-- The power of a natural point is the natural point of the power. -/
 theorem natural_power (N m : PTm n) :
     Γ ⊢[PRAAx] power (naturalPoint N) m ≐ naturalPoint (pw N m) := by
@@ -148,7 +139,7 @@ theorem scalar_product_det
     (h : Γ ⊢[PRAAx] scalarCellsEqual (matrixProduct R B m) (diagonal (naturalPoint N) m m) m) :
     Γ ⊢[PRAAx] scalarDet (matrixProduct R B m) m ≐ signed (pw N m) zero :=
   (scalar_det_congr _ _ m h).eqTrans ((diagonal_det (naturalPoint N) m m (le_refl m)).eqTrans
-    ((natural_power N m).eqTrans (natural_signed _)))
+    ((natural_power N m).eqTrans (signed_natural _).eqSymm))
 
 /-- A prime that does not divide `N` divides no power of `N`. -/
 theorem prime_to_power (hp : Γ ⊢[PRAAx] prime p) (hN : Γ ⊢[PRAAx] neg (rem N p ≐ zero)) (m : PTm n) :
@@ -190,7 +181,7 @@ theorem weak_inverse_balance {C : PTm n} (hD : Γ ⊢[PRAAx] le one D)
       ((qmul_congr dC dB).eqTrans (signed_mul D zero c e))) dC).eqTrans (signed_mul _ _ D zero))
   have scalar : Γ ⊢[PRAAx] scalarDet (diagonal (naturalPoint N) m m) m ≐ signed (pw N m) zero :=
     (diagonal_det (naturalPoint N) m m (le_refl m)).eqTrans
-      ((natural_power N m).eqTrans (natural_signed _))
+      ((natural_power N m).eqTrans (signed_natural _).eqSymm)
   have right : Γ ⊢[PRAAx] scalarDet (matrixProduct (diagonal (naturalPoint N) m m) C m) m ≐
       signed (pw N m*D + zero*zero) (pw N m*zero + zero*D) :=
     (scalar_det_multiply _ C m).eqTrans ((qmul_congr scalar dC).eqTrans (signed_mul _ zero D zero))
