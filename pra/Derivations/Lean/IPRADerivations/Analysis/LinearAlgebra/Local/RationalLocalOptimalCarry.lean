@@ -74,14 +74,14 @@ open RationalLocalInversion (scaleMat subst_scaleMat scaleMat_congr_matEq scaleM
 open RationalLocalClearing (clearCost subst_clearCost colClearMat subst_colClearMat
   colClearMat_integral colClearMat_det_val colClearMat_clears colClearMat_optimal
   rowClearMat rowClearMat_integral rowClearMat_det_val rowClearMat_clears
-  clearCost_le_det_val_of_left_integral)
+  clearCost_le_det_val_of_left_integral clearCost_le_of_integral_factor)
 open RationalLocalLattice (rowBasisCoord rowBasisSpan rowBasis rowLatticeVal hasFullColRank
   rowBasisCoord_integral rowBasisSpan_integral rowBasis_span_eq rowBasis_det_val
-  fullColRank_of_witness rowLatticeVal_le_of_integral_comb auxClearCost filteredRowCost
+  fullColRank_of_witness rowLatticeVal_le_of_integral_comb auxClearCost auxClearCost_eq_clearCost_TZ filteredRowCost
   subst_filteredRowCost filteredRowBasisCoord filteredRowBasis subst_filteredRowBasis
   filteredRowBasisCoord_integral filteredRowBasis_eq_coord_T filteredRowBasis_clears_aux
   filteredRowBasis_det_val filteredRowBasis_universal_factor
-  filteredRowCost_le_of_filtered_rows filteredRowCost_antitone stackColTransform
+  filteredRowCost_antitone stackColTransform
   determinant_scaleMat_ratio_val determinant_blockDiag_scale_id_val
   integralMatrix_product_of_matMul matMul_hcat_right matMul_hcat_blockDiag
   matMul_rowEmbedTop_vcat rowEmbedTop rowEmbedTop_integral)
@@ -246,20 +246,12 @@ theorem transpose_matMul (A B M K N : PTm n) :
 theorem clearCost_congr_matEq (p A B M N : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (h : Γ ⊢[PRAAx] matEq A B M N) :
     Γ ⊢[PRAAx] clearCost p A M N ≐ clearCost p B M N := by
-  have leq (X Y : PTm n) (hXY : Γ ⊢[PRAAx] matEq X Y M N) :
-      Γ ⊢[PRAAx] le (clearCost p X M N) (clearCost p Y M N) := by
-    let K := colClearMat p Y M N
-    have hKInt := colClearMat_integral p Y M N hp
-    have hKVal := colClearMat_det_val p Y M N hp
-    have hKClears := colClearMat_clears p Y M N hp
-    have hProdEq := matMul_congr_left K M N N hXY
-    have hProdInt := integralRect_congr_matEq p (matMul X K M N N) (matMul Y K M N N) M N hp
-      (wellFormedRect_matMul X K M N N) hProdEq hKClears
-    have hOpt := colClearMat_optimal p X K M N hp hKInt hKVal.andE₁ hProdInt
-    have hz : Γ ⊢[PRAAx] zle (ZT.ofNat (clearCost p X M N)) (ZT.ofNat (clearCost p Y M N)) :=
-      zle_congr (ZT.eq_refl _) hKVal.andE₂ hOpt
-    exact le_congr (LeanProofs.IPRA.add_zero _) (LeanProofs.IPRA.add_zero _) hz
-  exact LeanProofs.IPRA.le_antisymm (leq A B h) (leq B A (matEq_symm h))
+  have integral := integralRect_identityMat p M hp
+  exact LeanProofs.IPRA.le_antisymm
+    (clearCost_le_of_integral_factor hp integral
+      (matEq_trans h (matEq_symm (RationalMatrixAlgebra.matMul_id_left B M N))))
+    (clearCost_le_of_integral_factor hp integral
+      (matEq_trans (matEq_symm h) (matEq_symm (RationalMatrixAlgebra.matMul_id_left A M N))))
 
 /-- `clearCost` is invariant under matrix transpose. -/
 theorem clearCost_transpose (p A M N : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
@@ -289,7 +281,7 @@ theorem clearCost_transpose (p A M N : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
     have hz : Γ ⊢[PRAAx] zle (ZT.ofNat (clearCost p (transpose X R C) C R))
         (ZT.ofNat (clearCost p X R C)) :=
       zle_congr (ZT.eq_refl _) (ZT.eq_trans hLTVal.andE₂ hLVal.andE₂) hOpt
-    exact le_congr (LeanProofs.IPRA.add_zero _) (LeanProofs.IPRA.add_zero _) hz
+    exact ZT.le_of_ofNat_le hz
   have h1 := half A M N
   have h2 := LeanProofs.IPRA.le_congr (clearCost_congr_matEq p (transpose (transpose A M N) N M) A M N
       hp (transpose_transpose A M N)) (.eqRefl _) (half (transpose A M N) N M)
@@ -407,21 +399,24 @@ theorem rowLatticeVal_congr_matEq (p T1 T2 M N : PTm n)
     (hrank1 : Γ ⊢[PRAAx] hasFullColRank p T1 M N) :
     Γ ⊢[PRAAx] hasFullColRank p T2 M N ⋏
       ZT.eq (rowLatticeVal p T1 M N) (rowLatticeVal p T2 M N) := by
-  have half (A B : PTm n) (hAB : Γ ⊢[PRAAx] matEq A B M N)
-      (hrankA : Γ ⊢[PRAAx] hasFullColRank p A M N) :
-      Γ ⊢[PRAAx] hasFullColRank p B M N ⋏
-        zle (rowLatticeVal p B M N) (rowLatticeVal p A M N) := by
-    let C := rowBasisCoord p A M N
-    have hCInt := rowBasisCoord_integral p A M N hp hNM
-    have hADet := rowBasis_det_val p A M N hp hNM hrankA
-    have hProdEq := matMul_congr_right C N M N hAB
-    have hProdDet := det_val_of_matEq hp (matEq_symm hProdEq) hADet.andE₁
-    have hBound := rowLatticeVal_le_of_integral_comb p B C M N hp hNM hCInt hProdDet.andE₁
-    refine .andI hBound.andE₁ (zle_congr (ZT.eq_refl _) ?_ hBound.andE₂)
-    exact ZT.eq_trans hProdDet.andE₂ hADet.andE₂
+  have half (A B : PTm n) (h : Γ ⊢[PRAAx] matEq A B M N)
+      (rank : Γ ⊢[PRAAx] hasFullColRank p A M N) :=
+    RationalLocalLattice.rowLatticeVal_antitone p A B (identityMat M) M M N hp hNM hNM
+      (integralRect_identityMat p M hp)
+      (matEq_trans h (matEq_symm (RationalMatrixAlgebra.matMul_id_left B M N))) rank
   have f12 := half T1 T2 heq hrank1
   have f21 := half T2 T1 (matEq_symm heq) f12.andE₁
   exact .andI f12.andE₁ (zle_antisymm f21.andE₂ f12.andE₂)
+
+/-- The auxiliary cost depends only on the product of the two matrices.
+The row menu need not have full column rank. -/
+theorem auxClearCost_congr_product {p T Z T' Z' M N c : PTm n}
+    (hp : Γ ⊢[PRAAx] prime p) (hNM : Γ ⊢[PRAAx] le N M)
+    (h : Γ ⊢[PRAAx] matEq (matMul T Z M N c) (matMul T' Z' M N c) M c) :
+    Γ ⊢[PRAAx] auxClearCost p T Z M N c ≐ auxClearCost p T' Z' M N c :=
+  (auxClearCost_eq_clearCost_TZ p T Z M N c hp hNM).eqTrans
+    ((clearCost_congr_matEq p _ _ M c hp h).eqTrans
+      (auxClearCost_eq_clearCost_TZ p T' Z' M N c hp hNM).eqSymm)
 
 /-- `filteredRowCost` and `hasFullColRank` are invariant under rectangular `matEq`. -/
 theorem filteredRowCost_congr_matEq (p T1 T2 Z1 Z2 M N c : PTm n)
@@ -430,34 +425,10 @@ theorem filteredRowCost_congr_matEq (p T1 T2 Z1 Z2 M N c : PTm n)
     (hrank1 : Γ ⊢[PRAAx] hasFullColRank p T1 M N) :
     Γ ⊢[PRAAx] hasFullColRank p T2 M N ⋏
       ZT.eq (filteredRowCost p T1 Z1 M N c) (filteredRowCost p T2 Z2 M N c) := by
-  have half (A1 A2 B1 B2 : PTm n)
-      (hA : Γ ⊢[PRAAx] matEq A1 A2 M N) (hB : Γ ⊢[PRAAx] matEq B1 B2 N c)
-      (hrankA : Γ ⊢[PRAAx] hasFullColRank p A1 M N) :
-      Γ ⊢[PRAAx] hasFullColRank p A2 M N ⋏
-        zle (filteredRowCost p A2 B2 M N c) (filteredRowCost p A1 B1 M N c) := by
-    let C := filteredRowBasisCoord p A1 B1 M N c
-    let D := filteredRowBasis p A1 B1 M N c
-    have hCInt := filteredRowBasisCoord_integral p A1 B1 M N c hp hNM
-    have hDDet := filteredRowBasis_det_val p A1 B1 M N c hp hNM hrankA
-    have hDeq : Γ ⊢[PRAAx] matEq D (matMul C A1 N M N) N N :=
-      filteredRowBasis_eq_coord_T (Γ := Γ) p A1 B1 M N c
-    have hDClears := filteredRowBasis_clears_aux p A1 B1 M N c hp
-    have hCT2_eq : Γ ⊢[PRAAx] matEq (matMul C A2 N M N) D N N :=
-      matEq_trans (matMul_congr_right C N M N (matEq_symm hA)) (matEq_symm hDeq)
-    have hCT2Det := det_val_of_matEq hp hCT2_eq hDDet.andE₁
-    have hCT2Z2_eq : Γ ⊢[PRAAx] matEq (matMul (matMul C A2 N M N) B2 N N c)
-        (matMul D B1 N N c) N c :=
-      matEq_trans (matMul_congr_left B2 N N c hCT2_eq) (matMul_congr_right D N N c (matEq_symm hB))
-    have hCT2Z2_int := integralRect_congr_matEq p (matMul (matMul C A2 N M N) B2 N N c)
-      (matMul D B1 N N c) N c hp (wellFormedRect_matMul (matMul C A2 N M N) B2 N N c)
-      hCT2Z2_eq hDClears
-    have hBound := filteredRowCost_le_of_filtered_rows p A2 B2 C M N c hp hNM hCInt hCT2Z2_int
-      hCT2Det.andE₁
-    refine .andI hBound.andE₁ (zle_congr (ZT.eq_refl _) ?_ hBound.andE₂)
-    exact ZT.eq_trans hCT2Det.andE₂ hDDet.andE₂
-  have f12 := half T1 T2 Z1 Z2 hT hZ hrank1
-  have f21 := half T2 T1 Z2 Z1 (matEq_symm hT) (matEq_symm hZ) f12.andE₁
-  exact .andI f12.andE₁ (zle_antisymm f21.andE₂ f12.andE₂)
+  have rows := rowLatticeVal_congr_matEq p T1 T2 M N hp hNM hT hrank1
+  have aux := auxClearCost_congr_product hp hNM (RationalMatrixAlgebra.matEq_matMul hT hZ)
+  refine .andI rows.andE₁ (ZT.derive ?_)
+  simp only [filteredRowCost, ZT.toZ_add, ZT.toZ_eq rows.andE₂, ZT.toZ_eq (ZT.ofNat_congr aux)]
 
 /-- Right-multiplying `T` (`M × N`) by an invertible `N × N` matrix `E` shifts `rowLatticeVal`
 by `value p (determinant E N)`. -/
@@ -520,6 +491,17 @@ theorem rowLatticeVal_mul_right (p T E M N : PTm n)
     · apply ZT.derive; simp only [ZT.toZ_add, ZT.toZ_sub]; ring
   exact .andI hrankTE (zle_antisymm h1 h2)
 
+/-- `auxClearCost` is invariant under the coordinate change `T ↦ T · E`, `Z ↦ E⁻¹ · Z`. -/
+theorem auxClearCost_mul_right_inv (p T E Z M N c : PTm n)
+    (hp : Γ ⊢[PRAAx] prime p) (hNM : Γ ⊢[PRAAx] le N M)
+    (_hrank : Γ ⊢[PRAAx] hasFullColRank p T M N)
+    (hdetE : Γ ⊢[PRAAx] nonzero (determinant E N)) :
+    Γ ⊢[PRAAx] auxClearCost p (matMul T E M N N) (matMul (ratSmithInv p E N) Z N N c) M N c ≐
+      auxClearCost p T Z M N c := by
+  have inv := ratSmithInv_mul_right p E N hp hdetE
+  exact auxClearCost_congr_product hp hNM
+    (matMul_replace_right T M (matMul_inverse_pair_left Z c inv))
+
 /-- Under `T ↦ T · E`, `Z ↦ E⁻¹ · Z`, `filteredRowCost` shifts by `value p (determinant E N)`. -/
 theorem filteredRowCost_mul_right_inv (p T E Z M N c : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hNM : Γ ⊢[PRAAx] le N M)
@@ -528,104 +510,11 @@ theorem filteredRowCost_mul_right_inv (p T E Z M N c : PTm n)
     Γ ⊢[PRAAx] hasFullColRank p (matMul T E M N N) M N ⋏
       ZT.eq (filteredRowCost p (matMul T E M N N) (matMul (ratSmithInv p E N) Z N N c) M N c)
         (filteredRowCost p T Z M N c + value p (determinant E N)) := by
-  let TE := matMul T E M N N
-  let Einv := ratSmithInv p E N
-  let Z' := matMul Einv Z N N c
-  let C := filteredRowBasisCoord p T Z M N c
-  let D := filteredRowBasis p T Z M N c
-  have hCInt := filteredRowBasisCoord_integral p T Z M N c hp hNM
-  have hDeq : Γ ⊢[PRAAx] matEq D (matMul C T N M N) N N :=
-    filteredRowBasis_eq_coord_T p T Z M N c
-  have hDClears := filteredRowBasis_clears_aux p T Z M N c hp
-  have hDDet := filteredRowBasis_det_val p T Z M N c hp hNM hrank
-  have hCTEEq : Γ ⊢[PRAAx] matEq (matMul C TE N M N) (matMul D E N N N) N N :=
-    matMul_replace_left E N (matEq_symm hDeq)
-  have hDEVal := det_val_mul_right hp hDDet.andE₁ hdetE
-  have hCTEVal := det_val_of_matEq hp hCTEEq hDEVal.andE₁
-  have hCTEZ'_eq : Γ ⊢[PRAAx] matEq (matMul (matMul C TE N M N) Z' N N c)
-      (matMul D Z N N c) N c := by
-    have h1 := matMul_congr_left Z' N N c hCTEEq
-    have h2 : Γ ⊢[PRAAx] matEq (matMul (matMul D E N N N) Z' N N c)
-        (matMul D (matMul E Z' N N c) N N c) N c :=
-      matMul_assoc (Γ := Γ) D E Z' N N N c
-    have h3 : Γ ⊢[PRAAx] matEq (matMul E Z' N N c) Z N c :=
-      matMul_inverse_pair_left Z c (ratSmithInv_mul_right p E N hp hdetE)
-    exact ipra_chain matEq_trans [h1, h2, matMul_congr_right D N N c h3]
-  have hCTEZ'_int := integralRect_congr_matEq p (matMul (matMul C TE N M N) Z' N N c)
-    (matMul D Z N N c) N c hp (wellFormedRect_matMul (matMul C TE N M N) Z' N N c)
-    hCTEZ'_eq hDClears
-  have hUpper := filteredRowCost_le_of_filtered_rows p TE Z' C M N c hp hNM hCInt hCTEZ'_int
-    hCTEVal.andE₁
-  have hrankTE := hUpper.andE₁
-  let C' := filteredRowBasisCoord p TE Z' M N c
-  let D' := filteredRowBasis p TE Z' M N c
-  have hC'Int := filteredRowBasisCoord_integral p TE Z' M N c hp hNM
-  have hD'eq : Γ ⊢[PRAAx] matEq D' (matMul C' TE N M N) N N :=
-    filteredRowBasis_eq_coord_T (Γ := Γ) p TE Z' M N c
-  have hD'Clears := filteredRowBasis_clears_aux p TE Z' M N c hp
-  have hD'Det := filteredRowBasis_det_val p TE Z' M N c hp hNM hrankTE
-  have hEinvVal := ratSmithInv_det_val p E N hp hdetE
-  have hTEInv_eq : Γ ⊢[PRAAx] matEq (matMul TE Einv M N N) T M N :=
-    matMul_inverse_pair_right T M (ratSmithInv_mul_right p E N hp hdetE)
-  have hC'T_eq : Γ ⊢[PRAAx] matEq (matMul C' T N M N) (matMul D' Einv N N N) N N :=
-    matEq_trans (matMul_congr_right C' N M N (matEq_symm hTEInv_eq))
-      (matMul_replace_left Einv N (matEq_symm hD'eq))
-  have hD'InvVal := det_val_mul_right hp hD'Det.andE₁ hEinvVal.andE₁
-  have hC'TVal := det_val_of_matEq hp hC'T_eq hD'InvVal.andE₁
-  have hC'TZ_eq : Γ ⊢[PRAAx] matEq (matMul (matMul C' T N M N) Z N N c)
-      (matMul D' Z' N N c) N c :=
-    matEq_trans (matMul_congr_left Z N N c hC'T_eq) (matMul_assoc D' Einv Z N N N c)
-  have hC'TZ_int := integralRect_congr_matEq p (matMul (matMul C' T N M N) Z N N c)
-    (matMul D' Z' N N c) N c hp (wellFormedRect_matMul (matMul C' T N M N) Z N N c)
-    hC'TZ_eq hD'Clears
-  have hLower := filteredRowCost_le_of_filtered_rows p T Z C' M N c hp hNM hC'Int hC'TZ_int
-    hC'TVal.andE₁
-  have h1 : Γ ⊢[PRAAx] zle (filteredRowCost p TE Z' M N c)
-      (filteredRowCost p T Z M N c + value p (determinant E N)) := by
-    refine zle_congr (ZT.eq_refl _) ?_ hUpper.andE₂
-    apply ZT.derive
-    have e1 := ZT.toZ_eq hCTEVal.andE₂
-    have e2 := ZT.toZ_eq hDEVal.andE₂
-    have e3 := ZT.toZ_eq hDDet.andE₂
-    dsimp only [D, TE, Z'] at e1 e2 e3 ⊢
-    simp only [ZT.toZ_add] at e2 ⊢
-    rw [e1, e2, e3]
-  have h2 : Γ ⊢[PRAAx] zle (filteredRowCost p T Z M N c + value p (determinant E N))
-      (filteredRowCost p TE Z' M N c) := by
-    have h2' : Γ ⊢[PRAAx] zle (filteredRowCost p T Z M N c)
-        (filteredRowCost p TE Z' M N c - value p (determinant E N)) := by
-      refine zle_congr (ZT.eq_refl _) ?_ hLower.andE₂
-      apply ZT.derive
-      have e1 := ZT.toZ_eq hC'TVal.andE₂
-      have e2 := ZT.toZ_eq hD'InvVal.andE₂
-      have e3 := ZT.toZ_eq hD'Det.andE₂
-      have e4 := ZT.toZ_eq hEinvVal.andE₂
-      dsimp only [D', TE, Z'] at e1 e2 e3 e4 ⊢
-      simp only [ZT.toZ_add, ZT.toZ_neg, ZT.toZ_sub] at e2 e4 ⊢
-      rw [e1, e2, e3, e4]
-      ring
-    refine zle_congr (ZT.eq_refl _) ?_ (zle_add h2' (zle_refl (value p (determinant E N))))
-    apply ZT.derive; simp only [ZT.toZ_add, ZT.toZ_sub]; ring
-  exact .andI hrankTE (zle_antisymm h1 h2)
-
-/-- `auxClearCost` is invariant under the coordinate change `T ↦ T · E`, `Z ↦ E⁻¹ · Z`. -/
-theorem auxClearCost_mul_right_inv (p T E Z M N c : PTm n)
-    (hp : Γ ⊢[PRAAx] prime p) (hNM : Γ ⊢[PRAAx] le N M)
-    (hrank : Γ ⊢[PRAAx] hasFullColRank p T M N)
-    (hdetE : Γ ⊢[PRAAx] nonzero (determinant E N)) :
-    Γ ⊢[PRAAx] auxClearCost p (matMul T E M N N) (matMul (ratSmithInv p E N) Z N N c) M N c ≐
-      auxClearCost p T Z M N c := by
-  have hRL := rowLatticeVal_mul_right p T E M N hp hNM hrank hdetE
-  have hFC := filteredRowCost_mul_right_inv p T E Z M N c hp hNM hrank hdetE
-  refine ZT.ofNat_inj (ZT.derive ?_)
-  have eRL := ZT.toZ_eq hRL.andE₂
-  have eFC := ZT.toZ_eq hFC.andE₂
-  change ZT.toZ Γ (rowLatticeVal p (matMul T E M N N) M N +
-      ZT.ofNat (auxClearCost p (matMul T E M N N) (matMul (ratSmithInv p E N) Z N N c) M N c)) =
-    ZT.toZ Γ (rowLatticeVal p T M N + ZT.ofNat (auxClearCost p T Z M N c) +
-      value p (determinant E N)) at eFC
-  simp only [ZT.toZ_add] at eRL eFC
-  linear_combination eFC - eRL
+  have rows := rowLatticeVal_mul_right p T E M N hp hNM hrank hdetE
+  have aux := auxClearCost_mul_right_inv p T E Z M N c hp hNM hrank hdetE
+  refine .andI rows.andE₁ (ZT.derive ?_)
+  simp only [filteredRowCost, ZT.toZ_add, ZT.toZ_eq rows.andE₂, ZT.toZ_eq (ZT.ofNat_congr aux)]
+  ring
 
 /-- Metric coordinate-change invariance (`rh_price.tex` §3.1): under `T₁ = T · E`,
 `E · Z₁ = Z`, and `H₁ = Eᵀ H₀ E`, the defect gap `2 * filteredRowCost - v_p(det H)` is unchanged. -/
@@ -690,42 +579,20 @@ theorem auxClearCost_le_mul_of_scaled_integral (p T Z M N c b : PTm n)
     (hTZ : Γ ⊢[PRAAx] integralRect p (scaleMat (ratio p b zero) (matMul T Z M N c) M c) M c) :
     Γ ⊢[PRAAx] le (auxClearCost p T Z M N c) (c * b) := by
   let s := ratio p b zero
-  let C := rowBasisCoord p T M N
-  let R := rowBasis p T M N
   let U := scaleMat s (identityMat c) c c
-  have hCInt := rowBasisCoord_integral p T M N hp hNM
-  have hIdInt := integralRect_identityMat p c hp
-  have hSInt : Γ ⊢[PRAAx] integral p s := RationalPrimeValuationOrder.integral_ratio_zero p b hp
-  have hUInt : Γ ⊢[PRAAx] integralRect p U c c := integralRect_scaleMat p s (identityMat c) c c hp hSInt hIdInt
+  let A := matMul T Z M N c
+  have hUInt := integralRect_scaleMat p s (identityMat c) c c hp
+    (RationalPrimeValuationOrder.integral_ratio_zero p b hp) (integralRect_identityMat p c hp)
   have hIdDet := value_one p hp
-  have hIdNz := nonzero_of_rationalEq hIdDet.andE₁ (determinant_identityMat c)
   have hIdVal := congr_value p (determinant (identityMat c) c) scalarOne hp hIdDet.andE₁
     (determinant_identityMat c)
-  have hUVal := determinant_scaleMat_ratio_val p (identityMat c) c b zero hp hIdNz
-  have hC_sTZ_int : Γ ⊢[PRAAx] integralRect p
-      (matMul C (scaleMat s (matMul T Z M N c) M c) N M c) N c :=
-    integralRect_matMul p C (scaleMat s (matMul T Z M N c) M c) N M c hp hCInt hTZ
-  have hProdEq : Γ ⊢[PRAAx] matEq (matMul (matMul R Z N N c) U N c c)
-      (matMul C (scaleMat s (matMul T Z M N c) M c) N M c) N c := by
-    have h1 : Γ ⊢[PRAAx] matEq (matMul (matMul R Z N N c) (scaleMat s (identityMat c) c c) N c c)
-        (scaleMat s (matMul (matMul R Z N N c) (identityMat c) N c c) N c) N c :=
-      scaleMat_mul_left s (matMul R Z N N c) (identityMat c) N c c
-    have h2 : Γ ⊢[PRAAx] matEq (scaleMat s (matMul (matMul R Z N N c) (identityMat c) N c c) N c)
-        (scaleMat s (matMul R Z N N c) N c) N c :=
-      scaleMat_congr_matEq (rationalEq_refl _) (matMul_id_right (matMul R Z N N c) N c)
-    have h3 : Γ ⊢[PRAAx] matEq (scaleMat s (matMul R Z N N c) N c)
-        (scaleMat s (matMul C (matMul T Z M N c) N M c) N c) N c :=
-      scaleMat_congr_matEq (rationalEq_refl _) (matMul_assoc C T Z N M N c)
-    have h4 : Γ ⊢[PRAAx] matEq (scaleMat s (matMul C (matMul T Z M N c) N M c) N c)
-        (matMul C (scaleMat s (matMul T Z M N c) M c) N M c) N c :=
-      matEq_symm (scaleMat_mul_left s C (matMul T Z M N c) N M c)
-    exact ipra_chain matEq_trans [h1, h2, h3, h4]
-  have hRZ_U_int : Γ ⊢[PRAAx] integralRect p (matMul (matMul R Z N N c) U N c c) N c :=
-    integralRect_congr_matEq p (matMul (matMul R Z N N c) U N c c)
-      (matMul C (scaleMat s (matMul T Z M N c) M c) N M c) N c hp
-      (wellFormedRect_matMul (matMul R Z N N c) U N c c) hProdEq hC_sTZ_int
-  have hOpt := colClearMat_optimal p (matMul R Z N N c) U N c hp hUInt hUVal.andE₁ hRZ_U_int
-  have hz : Γ ⊢[PRAAx] zle (ZT.ofNat (auxClearCost p T Z M N c)) (ZT.ofNat (c * b)) := by
+  have hUVal := determinant_scaleMat_ratio_val p (identityMat c) c b zero hp hIdVal.andE₁
+  have hProdEq : Γ ⊢[PRAAx] matEq (matMul A U M c c) (scaleMat s A M c) M c :=
+    matEq_trans (scaleMat_mul_left s A (identityMat c) M c c)
+      (scaleMat_congr_matEq (rationalEq_refl _) (matMul_id_right A M c))
+  have hInt := integralRect_congr_matEq p _ _ M c hp (wellFormedRect_matMul A U M c c) hProdEq hTZ
+  have hOpt := colClearMat_optimal p A U M c hp hUInt hUVal.andE₁ hInt
+  have hz : Γ ⊢[PRAAx] zle (ZT.ofNat (clearCost p A M c)) (ZT.ofNat (c * b)) := by
     refine zle_congr (ZT.eq_refl _) ?_ hOpt
     apply ZT.derive
     have eU := ZT.toZ_eq hUVal.andE₂
@@ -735,7 +602,8 @@ theorem auxClearCost_le_mul_of_scaled_integral (p T Z M N c b : PTm n)
     rw [eU, ZT.toZ_add, ZT.toZ_mul, eId, eOne]
     simp only [ZT.ofNat, ZT.toZ, Q.mk_zero, map_zero, Q.mk_mul, map_mul, sub_zero]
     ring
-  exact le_congr (LeanProofs.IPRA.add_zero _) (LeanProofs.IPRA.add_zero _) hz
+  have bound := ZT.le_of_ofNat_le hz
+  exact le_congr (auxClearCost_eq_clearCost_TZ p T Z M N c hp hNM).eqSymm (.eqRefl _) bound
 
 /-- Single-block dominance (`rh_price.tex` §3.1, `(lm:eq:dominance)`): if `T_xi` embeds
 `p`-integrally into `T_all`, `H_xi = T_xiᵀ G T_xi` is nonsingular with `p`-integral `G`,
@@ -756,7 +624,7 @@ theorem single_block_dominance (p T_xi T_all E G Z M1 M2 N c b : PTm n)
   have hAnti := filteredRowCost_antitone p T_xi T_all Z E M1 M2 N c hp hN1 hN2 hE heq hQuad.andE₁
   have hAux := auxClearCost_le_mul_of_scaled_integral p T_xi Z M1 N c b hp hN1 hTZ
   have hAuxZ : Γ ⊢[PRAAx] zle (ZT.ofNat (auxClearCost p T_xi Z M1 N c)) (ZT.ofNat (c * b)) :=
-    le_congr (LeanProofs.IPRA.add_zero _).eqSymm (LeanProofs.IPRA.add_zero _).eqSymm hAux
+    ZT.ofNat_le hAux
   have hTwoAux := zt_zle_two_mul hAuxZ
   have hTwoAnti := zt_zle_two_mul hAnti.andE₂
   have hSum : Γ ⊢[PRAAx] zle
@@ -901,44 +769,12 @@ theorem filteredCarryCost_le_optCarryCost (p T Y Z M u c : PTm n) (k : ZT n)
   let N := u + c
   let s := ratio p k.neg k.pos
   let C := filteredRowBasisCoord p T Z M N c
-  let D := filteredRowBasis p T Z M N c
-  let U0 := optCarryMat p (matMul T Y M N u) M u k
-  have hCInt := filteredRowBasisCoord_integral p T Z M N c hp hNM
-  have hU0Int := optCarryMat_integral p (matMul T Y M N u) M u k hp
-  have hU0Val := optCarryMat_det_val p (matMul T Y M N u) M u k hp
-  have hU0Clears := optCarryMat_clears p (matMul T Y M N u) M u k hp
-  have hProdInt : Γ ⊢[PRAAx] integralRect p
-      (matMul C (scaleMat s (matMul (matMul T Y M N u) U0 M u u) M u) N M u) N u :=
-    integralRect_matMul p C (scaleMat s (matMul (matMul T Y M N u) U0 M u u) M u) N M u
-      hp hCInt hU0Clears
-  have hProdEq : Γ ⊢[PRAAx] matEq
-      (scaleMat s (matMul (matMul D Y N N u) U0 N u u) N u)
-      (matMul C (scaleMat s (matMul (matMul T Y M N u) U0 M u u) M u) N M u) N u := by
-    have hD : Γ ⊢[PRAAx] matEq D (matMul C T N M N) N N :=
-      filteredRowBasis_eq_coord_T (Γ := Γ) p T Z M N c
-    have h1 : Γ ⊢[PRAAx] matEq (matMul (matMul D Y N N u) U0 N u u)
-        (matMul C (matMul (matMul T Y M N u) U0 M u u) N M u) N u := by
-      have ha : Γ ⊢[PRAAx] matEq (matMul (matMul D Y N N u) U0 N u u)
-          (matMul (matMul (matMul C T N M N) Y N N u) U0 N u u) N u :=
-        matMul_congr_left U0 N u u (matMul_congr_left Y N N u hD)
-      have hb : Γ ⊢[PRAAx] matEq (matMul (matMul (matMul C T N M N) Y N N u) U0 N u u)
-          (matMul (matMul C (matMul T Y M N u) N M u) U0 N u u) N u :=
-        matMul_congr_left U0 N u u (matMul_assoc C T Y N M N u)
-      have hc : Γ ⊢[PRAAx] matEq (matMul (matMul C (matMul T Y M N u) N M u) U0 N u u)
-          (matMul C (matMul (matMul T Y M N u) U0 M u u) N M u) N u :=
-        matMul_assoc C (matMul T Y M N u) U0 N M u u
-      exact matEq_trans ha (matEq_trans hb hc)
-    exact matEq_trans (scaleMat_congr_matEq (rationalEq_refl _) h1)
-      (matEq_symm (scaleMat_mul_left s C (matMul (matMul T Y M N u) U0 M u u) N M u))
-  have hCleared := integralRect_congr_matEq p
-    (scaleMat s (matMul (matMul D Y N N u) U0 N u u) N u)
-    (matMul C (scaleMat s (matMul (matMul T Y M N u) U0 M u u) M u) N M u) N u hp
-    (wellFormedRect_scaleMat s (matMul (matMul D Y N N u) U0 N u u) N u) hProdEq hProdInt
-  have hOpt := optCarryCost_optimal p (matMul D Y N N u) U0 N u k hp hU0Int hU0Val.andE₁ hCleared
-  have hz : Γ ⊢[PRAAx] zle (ZT.ofNat (filteredCarryCost p T Y Z M u c k))
-      (ZT.ofNat (optCarryCost p (matMul T Y M N u) M u k)) :=
-    zle_congr (ZT.eq_refl _) hU0Val.andE₂ hOpt
-  exact le_congr (LeanProofs.IPRA.add_zero _) (LeanProofs.IPRA.add_zero _) hz
+  have proj := matEq_trans
+    (matMul_congr_left Y N N u (filteredRowBasis_eq_coord_T (Γ := Γ) p T Z M N c))
+    (matMul_assoc C T Y N M N u)
+  exact clearCost_le_of_integral_factor hp (filteredRowBasisCoord_integral p T Z M N c hp hNM)
+    (matEq_trans (scaleMat_congr_matEq (rationalEq_refl s) proj)
+      (matEq_symm (scaleMat_mul_left s C (matMul T Y M N u) N M u)))
 
 /-- Without any external `hGain` assumption, the canonical filtered stack transform
 `(filteredRowBasis · [Y | Z]) · stackColTransform (filteredCarryMat)` is `p`-integral. -/
@@ -1202,6 +1038,7 @@ theorem filteredStackGain_vcat_ge_top (p T1 T2 Y Z M1 M2 u c : PTm n) (k : ZT n)
 #print axioms determinant_quadForm_ge_two_rowLatticeVal
 #print axioms ratSmithInv_det_val
 #print axioms rowLatticeVal_congr_matEq
+#print axioms auxClearCost_congr_product
 #print axioms filteredRowCost_congr_matEq
 #print axioms rowLatticeVal_mul_right
 #print axioms filteredRowCost_mul_right_inv

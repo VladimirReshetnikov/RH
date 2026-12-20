@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixProducts
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalLifting
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalExceptional
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalDefect
@@ -50,28 +51,21 @@ open RationalSymmetricFactorization (symmetric positivePivots scaledFactor pivot
   symmetric_positive_nonzero)
 open RationalGramDiagonal (metric)
 open RationalDivision (rationalEq_of_eq)
-open RationalMatrixAlgebra (identityMat integralRect integralRect_congr_matEq integralRect_matMul
-  wellFormedRect wellFormedRect_matMul matEq matEq_refl matEq_symm matEq_trans matEq_congr
-  subst_matEq matMul subst_matMul matMul_congr_left matMul_congr_right matMul_assoc
-  matMul_id_left matMul_id_right determinant_congr_matEq determinant_matMul)
+open RationalMatrixAlgebra (identityMat integralRect integralRect_congr_matEq wellFormedRect_matMul
+  matEq matEq_symm matEq_trans matMul matMul_replace_left matMul_replace_right
+  matMul_inverse_pair_left determinant_congr_matEq)
 open RationalBlockMatrices (subMat subst_subMat hcatMat subst_hcatMat vcatMat subst_vcatMat)
-open RationalBlockTriangular (zeroMat)
-open RationalPrimeValuation (nonzero subst_nonzero value subst_value ratio subst_ratio
-  congr_value value_multiply)
-open RationalPrimeValuationOrder (zle_refl zle_trans zle_congr zle_add zle_antisymm
-  nonzero_of_rationalEq)
-open RationalLocalInversion (scaleMat subst_scaleMat scaleMat_congr_matEq scaleMat_mul_left
-  wellFormedRect_scaleMat ratSmithInv ratSmithInv_mul_right ratSmithInv_mul_left
-  localSmithInv)
+open RationalPrimeValuation (nonzero subst_nonzero value subst_value ratio subst_ratio congr_value)
+open RationalPrimeValuationOrder (zle_refl zle_trans zle_congr)
+open RationalLocalInversion (scaleMat scaleMat_congr_matEq scaleMat_mul_left
+  ratSmithInv ratSmithInv_mul_right localSmithInv)
 open RationalLocalLattice (rowLatticeVal subst_rowLatticeVal hasFullColRank subst_hasFullColRank
   auxClearCost filteredRowCost subst_filteredRowCost filteredRowBasisCoord
   filteredRowBasis filteredRowBasisCoord_integral filteredRowBasis_eq_coord_T
   filteredRowBasis_clears_aux filteredRowBasis_universal_factor)
-open RationalLocalOptimalCarry (transpose_matMul rowLatticeVal_congr_matEq
-  filteredRowCost_congr_matEq filteredCost_metric_change_invariance_auto single_block_dominance
-  filteredCarryMat filteredCarryCost subst_filteredCarryCost filteredStackGain
-  subst_filteredStackGain optCarryMat optCarryCost optCarryMat_integral optCarryMat_det_val
-  optCarryMat_clears optCarryCost_optimal filtered_stack_gram_floor)
+open RationalLocalOptimalCarry (filteredCost_metric_change_invariance_auto
+  single_block_dominance filteredCarryCost subst_filteredCarryCost filteredStackGain
+  filtered_stack_gram_floor)
 open RationalLocalDefect (fixedGainStackMat subst_fixedGainStackMat fixedGainStackMat_val_eq
   matEq_hcat_subMat)
 open RationalLocalExceptional (pDivRect)
@@ -404,6 +398,44 @@ theorem gram_floor_of_single_block_dominance
 
 /-! ## Section 2: Filtered Carry & Metric Coordinate-Change Invariance -/
 
+/-- Transport the same row coordinates along equal products with both
+column blocks. The filtered rows for the first presentation then factor
+through the filtered basis for the second by an integral matrix. -/
+private theorem filteredCarryCost_le_of_products {p T Y Z T' Y' Z' M u c : PTm n} (k : ZT n)
+    (hp : Γ ⊢[PRAAx] prime p) (hNM : Γ ⊢[PRAAx] le (u + c) M)
+    (hY : Γ ⊢[PRAAx] matEq (matMul T Y M (u + c) u) (matMul T' Y' M (u + c) u) M u)
+    (hZ : Γ ⊢[PRAAx] matEq (matMul T Z M (u + c) c) (matMul T' Z' M (u + c) c) M c) :
+    Γ ⊢[PRAAx] le (filteredCarryCost p T Y Z M u c k) (filteredCarryCost p T' Y' Z' M u c k) := by
+  let N := u + c
+  let C := filteredRowBasisCoord p T Z M N c
+  let D := filteredRowBasis p T Z M N c
+  let D' := filteredRowBasis p T' Z' M N c
+  have hD := filteredRowBasis_eq_coord_T (Γ := Γ) p T Z M N c
+  have image {X X' r : PTm n}
+      (h : Γ ⊢[PRAAx] matEq (matMul T X M N r) (matMul T' X' M N r) M r) :
+      Γ ⊢[PRAAx] matEq (matMul (matMul C T' N M N) X' N N r) (matMul D X N N r) N r :=
+    matEq_trans (matMul_replace_right C N (matEq_symm h))
+      (matMul_replace_left X r (matEq_symm hD))
+  have aux := integralRect_congr_matEq p _ _ N c hp (wellFormedRect_matMul _ _ _ _ _)
+    (image hZ) (filteredRowBasis_clears_aux p T Z M N c hp)
+  have fac := filteredRowBasis_universal_factor p T' Z' C N M N c hp hNM
+    (filteredRowBasisCoord_integral p T Z M N c hp hNM) aux
+  have prod := matEq_trans (matMul_replace_left Y' u (matEq_symm fac.andE₂)) (image hY)
+  let s := ratio p k.neg k.pos
+  have scaled := matEq_trans (scaleMat_mul_left s _ (matMul D' Y' N N u) N N u)
+    (scaleMat_congr_matEq (rationalEq_of_eq (.eqRefl s)) prod)
+  exact RationalLocalClearing.clearCost_le_of_integral_factor hp fac.andE₁ (matEq_symm scaled)
+
+/-- The two products determine the filtered carry cost. In particular, the
+presentations need not come with a change of basis or a rank hypothesis. -/
+theorem filteredCarryCost_eq_of_products {p T Y Z T' Y' Z' M u c : PTm n} (k : ZT n)
+    (hp : Γ ⊢[PRAAx] prime p) (hNM : Γ ⊢[PRAAx] le (u + c) M)
+    (hY : Γ ⊢[PRAAx] matEq (matMul T Y M (u + c) u) (matMul T' Y' M (u + c) u) M u)
+    (hZ : Γ ⊢[PRAAx] matEq (matMul T Z M (u + c) c) (matMul T' Z' M (u + c) c) M c) :
+    Γ ⊢[PRAAx] filteredCarryCost p T Y Z M u c k ≐ filteredCarryCost p T' Y' Z' M u c k :=
+  le_antisymm (filteredCarryCost_le_of_products k hp hNM hY hZ)
+    (filteredCarryCost_le_of_products k hp hNM (matEq_symm hY) (matEq_symm hZ))
+
 /-- Exact invariance of `filteredCarryCost` under invertible right target change `E : (u+c) × (u+c)`:
 `T ↦ T · E`, `Y ↦ E⁻¹ · Y`, `Z ↦ E⁻¹ · Z`. -/
 theorem filteredCarryCost_mul_right_inv (p T E Y Z M u c : PTm n) (k : ZT n)
@@ -416,157 +448,10 @@ theorem filteredCarryCost_mul_right_inv (p T E Y Z M u c : PTm n) (k : ZT n)
     let Z1 := matMul Einv Z N N c
     Γ ⊢[PRAAx] filteredCarryCost p T1 Y1 Z1 M u c k ≐ filteredCarryCost p T Y Z M u c k := by
   intro N Einv T1 Y1 Z1
-  let s := ratio p k.neg k.pos
-  let D := filteredRowBasis p T Z M N c
-  let C := filteredRowBasisCoord p T Z M N c
-  let D1 := filteredRowBasis p T1 Z1 M N c
-  let C1 := filteredRowBasisCoord p T1 Z1 M N c
-  have hEEinv : Γ ⊢[PRAAx] matEq (matMul E Einv N N N) (identityMat N) N N :=
-    ratSmithInv_mul_right p E N hp hdetE
-  have hEinvE : Γ ⊢[PRAAx] matEq (matMul Einv E N N N) (identityMat N) N N :=
-    ratSmithInv_mul_left p E N hp hdetE
-  -- Direction 1: `filteredCarryCost T Y Z ≤ filteredCarryCost T1 Y1 Z1`.
-  have hCInt : Γ ⊢[PRAAx] integralRect p C N M :=
-    filteredRowBasisCoord_integral p T Z M N c hp hNM
-  have hCT1_eq : Γ ⊢[PRAAx] matEq (matMul C T1 N M N) (matMul D E N N N) N N := by
-    have h1 : Γ ⊢[PRAAx] matEq (matMul D E N N N) (matMul (matMul C T N M N) E N N N) N N :=
-      matMul_congr_left E N N N (filteredRowBasis_eq_coord_T p T Z M N c)
-    have h2 : Γ ⊢[PRAAx] matEq (matMul (matMul C T N M N) E N N N) (matMul C T1 N M N) N N :=
-      matMul_assoc (Γ := Γ) C T E N M N N
-    exact matEq_symm (matEq_trans h1 h2)
-  have hCT1Z1_eq : Γ ⊢[PRAAx] matEq (matMul (matMul C T1 N M N) Z1 N N c) (matMul D Z N N c) N c := by
-    have h1 : Γ ⊢[PRAAx] matEq (matMul (matMul C T1 N M N) Z1 N N c) (matMul (matMul D E N N N) Z1 N N c) N c :=
-      matMul_congr_left Z1 N N c hCT1_eq
-    have h2 : Γ ⊢[PRAAx] matEq (matMul (matMul D E N N N) Z1 N N c) (matMul D (matMul E Z1 N N c) N N c) N c :=
-      matMul_assoc (Γ := Γ) D E Z1 N N N c
-    have h3 : Γ ⊢[PRAAx] matEq (matMul E Z1 N N c) Z N c :=
-      matEq_trans (matEq_symm (matMul_assoc (Γ := Γ) E Einv Z N N N c))
-        (matEq_trans (matMul_congr_left Z N N c hEEinv)
-          (RationalMatrixAlgebra.matMul_id_left Z N c))
-    exact matEq_trans h1 (matEq_trans h2 (matMul_congr_right D N N c h3))
-  have hCT1Z1_int : Γ ⊢[PRAAx] integralRect p (matMul (matMul C T1 N M N) Z1 N N c) N c :=
-    integralRect_congr_matEq p (matMul (matMul C T1 N M N) Z1 N N c) (matMul D Z N N c) N c hp
-      (wellFormedRect_matMul (matMul C T1 N M N) Z1 N N c)
-      hCT1Z1_eq (filteredRowBasis_clears_aux p T Z M N c hp)
-  let Q1 := subMat (matMul C (RationalLocalInversion.ratSmithLinv p T1 M N) N M M) zero zero N N
-  let Q1mat := matMul (matMul Q1 (RationalLocalInversion.ratSmithLinv p
-      (matMul (RationalLocalLattice.rowBasis p T1 M N) Z1 N N c) N c) N N N)
-    (RationalLocalClearing.clearDiagInvMat p
-      (matMul (RationalLocalLattice.rowBasis p T1 M N) Z1 N N c) N c N) N N N
-  have hFac1 : Γ ⊢[PRAAx] integralRect p Q1mat N N ⋏
-      matEq (matMul C T1 N M N) (matMul Q1mat D1 N N N) N N :=
-    filteredRowBasis_universal_factor p T1 Z1 C N M N c hp hNM hCInt hCT1Z1_int
-  have hDE_Q1 : Γ ⊢[PRAAx] matEq (matMul D E N N N) (matMul Q1mat D1 N N N) N N :=
-    matEq_trans (matEq_symm hCT1_eq) hFac1.andE₂
-  have hDY_Q1 : Γ ⊢[PRAAx] matEq (matMul D Y N N u) (matMul Q1mat (matMul D1 Y1 N N u) N N u) N u := by
-    have hEY1_Y : Γ ⊢[PRAAx] matEq (matMul E Y1 N N u) Y N u :=
-      matEq_trans (matEq_symm (matMul_assoc (Γ := Γ) E Einv Y N N N u))
-        (matEq_trans (matMul_congr_left Y N N u hEEinv)
-          (RationalMatrixAlgebra.matMul_id_left Y N u))
-    have h1 : Γ ⊢[PRAAx] matEq (matMul D Y N N u) (matMul D (matMul E Y1 N N u) N N u) N u :=
-      matMul_congr_right D N N u (matEq_symm hEY1_Y)
-    have h2 : Γ ⊢[PRAAx] matEq (matMul D (matMul E Y1 N N u) N N u) (matMul (matMul D E N N N) Y1 N N u) N u :=
-      matEq_symm (matMul_assoc (Γ := Γ) D E Y1 N N N u)
-    have h3 : Γ ⊢[PRAAx] matEq (matMul (matMul D E N N N) Y1 N N u) (matMul (matMul Q1mat D1 N N N) Y1 N N u) N u :=
-      matMul_congr_left Y1 N N u hDE_Q1
-    have h4 : Γ ⊢[PRAAx] matEq (matMul (matMul Q1mat D1 N N N) Y1 N N u) (matMul Q1mat (matMul D1 Y1 N N u) N N u) N u :=
-      matMul_assoc (Γ := Γ) Q1mat D1 Y1 N N N u
-    exact matEq_trans h1 (matEq_trans h2 (matEq_trans h3 h4))
-  let U1 := filteredCarryMat p T1 Y1 Z1 M u c k
-  have hU1Int := optCarryMat_integral p (matMul D1 Y1 N N u) N u k hp
-  have hU1Val := optCarryMat_det_val p (matMul D1 Y1 N N u) N u k hp
-  have hU1Clears := optCarryMat_clears p (matMul D1 Y1 N N u) N u k hp
-  have hDYU1_eq : Γ ⊢[PRAAx] matEq (scaleMat s (matMul (matMul D Y N N u) U1 N u u) N u)
-      (matMul Q1mat (scaleMat s (matMul (matMul D1 Y1 N N u) U1 N u u) N u) N N u) N u := by
-    have h1 : Γ ⊢[PRAAx] matEq (matMul (matMul D Y N N u) U1 N u u)
-        (matMul (matMul Q1mat (matMul D1 Y1 N N u) N N u) U1 N u u) N u :=
-      matMul_congr_left U1 N u u hDY_Q1
-    have h2 : Γ ⊢[PRAAx] matEq (matMul (matMul Q1mat (matMul D1 Y1 N N u) N N u) U1 N u u)
-        (matMul Q1mat (matMul (matMul D1 Y1 N N u) U1 N u u) N N u) N u :=
-      matMul_assoc (Γ := Γ) Q1mat (matMul D1 Y1 N N u) U1 N N u u
-    exact matEq_trans (scaleMat_congr_matEq (rationalEq_of_eq (.eqRefl s)) (matEq_trans h1 h2))
-      (matEq_symm (scaleMat_mul_left s Q1mat (matMul (matMul D1 Y1 N N u) U1 N u u) N N u))
-  have hDYU1_int : Γ ⊢[PRAAx] integralRect p
-      (scaleMat s (matMul (matMul D Y N N u) U1 N u u) N u) N u :=
-    integralRect_congr_matEq p
-      (scaleMat s (matMul (matMul D Y N N u) U1 N u u) N u)
-      (matMul Q1mat (scaleMat s (matMul (matMul D1 Y1 N N u) U1 N u u) N u) N N u)
-      N u hp (wellFormedRect_scaleMat s (matMul (matMul D Y N N u) U1 N u u) N u) hDYU1_eq
-      (integralRect_matMul p Q1mat (scaleMat s (matMul (matMul D1 Y1 N N u) U1 N u u) N u)
-        N N u hp hFac1.andE₁ hU1Clears)
-  have hOpt1 := optCarryCost_optimal p (matMul D Y N N u) U1 N u k hp hU1Int hU1Val.andE₁ hDYU1_int
-  have hLe1 : Γ ⊢[PRAAx] le (filteredCarryCost p T Y Z M u c k) (filteredCarryCost p T1 Y1 Z1 M u c k) := by
-    have hz : Γ ⊢[PRAAx] zle (ZT.ofNat (filteredCarryCost p T Y Z M u c k))
-        (ZT.ofNat (filteredCarryCost p T1 Y1 Z1 M u c k)) :=
-      zle_congr (ZT.eq_refl _) hU1Val.andE₂ hOpt1
-    exact le_congr (LeanProofs.IPRA.add_zero _) (LeanProofs.IPRA.add_zero _) hz
-  -- Direction 2: `filteredCarryCost T1 Y1 Z1 ≤ filteredCarryCost T Y Z`.
-  have hC1Int : Γ ⊢[PRAAx] integralRect p C1 N M :=
-    filteredRowBasisCoord_integral p T1 Z1 M N c hp hNM
-  have hT_eq_T1Einv : Γ ⊢[PRAAx] matEq T (matMul T1 Einv M N N) M N :=
-    matEq_symm (matEq_trans (matMul_assoc (Γ := Γ) T E Einv M N N N)
-      (matEq_trans (matMul_congr_right T M N N hEEinv) (matMul_id_right T M N)))
-  have hC1T_eq : Γ ⊢[PRAAx] matEq (matMul C1 T N M N) (matMul D1 Einv N N N) N N := by
-    have h1 : Γ ⊢[PRAAx] matEq (matMul C1 T N M N) (matMul C1 (matMul T1 Einv M N N) N M N) N N :=
-      matMul_congr_right C1 N M N hT_eq_T1Einv
-    have h2 : Γ ⊢[PRAAx] matEq (matMul C1 (matMul T1 Einv M N N) N M N) (matMul (matMul C1 T1 N M N) Einv N N N) N N :=
-      matEq_symm (matMul_assoc (Γ := Γ) C1 T1 Einv N M N N)
-    have h3 : Γ ⊢[PRAAx] matEq (matMul (matMul C1 T1 N M N) Einv N N N) (matMul D1 Einv N N N) N N :=
-      matMul_congr_left Einv N N N (matEq_symm (filteredRowBasis_eq_coord_T p T1 Z1 M N c))
-    exact matEq_trans h1 (matEq_trans h2 h3)
-  have hC1TZ_eq : Γ ⊢[PRAAx] matEq (matMul (matMul C1 T N M N) Z N N c) (matMul D1 Z1 N N c) N c :=
-    matEq_trans (matMul_congr_left Z N N c hC1T_eq) (matMul_assoc (Γ := Γ) D1 Einv Z N N N c)
-  have hC1TZ_int : Γ ⊢[PRAAx] integralRect p (matMul (matMul C1 T N M N) Z N N c) N c :=
-    integralRect_congr_matEq p (matMul (matMul C1 T N M N) Z N N c) (matMul D1 Z1 N N c) N c hp
-      (wellFormedRect_matMul (matMul C1 T N M N) Z N N c)
-      hC1TZ_eq (filteredRowBasis_clears_aux p T1 Z1 M N c hp)
-  let Q20 := subMat (matMul C1 (RationalLocalInversion.ratSmithLinv p T M N) N M M) zero zero N N
-  let Q2mat := matMul (matMul Q20 (RationalLocalInversion.ratSmithLinv p
-      (matMul (RationalLocalLattice.rowBasis p T M N) Z N N c) N c) N N N)
-    (RationalLocalClearing.clearDiagInvMat p
-      (matMul (RationalLocalLattice.rowBasis p T M N) Z N N c) N c N) N N N
-  have hFac2 : Γ ⊢[PRAAx] integralRect p Q2mat N N ⋏
-      matEq (matMul C1 T N M N) (matMul Q2mat D N N N) N N :=
-    filteredRowBasis_universal_factor p T Z C1 N M N c hp hNM hC1Int hC1TZ_int
-  have hD1Einv_Q2 : Γ ⊢[PRAAx] matEq (matMul D1 Einv N N N) (matMul Q2mat D N N N) N N :=
-    matEq_trans (matEq_symm hC1T_eq) hFac2.andE₂
-  have hD1Y1_Q2 : Γ ⊢[PRAAx] matEq (matMul D1 Y1 N N u) (matMul Q2mat (matMul D Y N N u) N N u) N u := by
-    have h1 : Γ ⊢[PRAAx] matEq (matMul D1 Y1 N N u) (matMul (matMul D1 Einv N N N) Y N N u) N u :=
-      matEq_symm (matMul_assoc (Γ := Γ) D1 Einv Y N N N u)
-    have h2 : Γ ⊢[PRAAx] matEq (matMul (matMul D1 Einv N N N) Y N N u) (matMul (matMul Q2mat D N N N) Y N N u) N u :=
-      matMul_congr_left Y N N u hD1Einv_Q2
-    have h3 : Γ ⊢[PRAAx] matEq (matMul (matMul Q2mat D N N N) Y N N u) (matMul Q2mat (matMul D Y N N u) N N u) N u :=
-      matMul_assoc (Γ := Γ) Q2mat D Y N N N u
-    exact matEq_trans h1 (matEq_trans h2 h3)
-  let U0 := filteredCarryMat p T Y Z M u c k
-  have hU0Int := optCarryMat_integral p (matMul D Y N N u) N u k hp
-  have hU0Val := optCarryMat_det_val p (matMul D Y N N u) N u k hp
-  have hU0Clears := optCarryMat_clears p (matMul D Y N N u) N u k hp
-  have hD1Y1U0_eq : Γ ⊢[PRAAx] matEq (scaleMat s (matMul (matMul D1 Y1 N N u) U0 N u u) N u)
-      (matMul Q2mat (scaleMat s (matMul (matMul D Y N N u) U0 N u u) N u) N N u) N u := by
-    have h1 : Γ ⊢[PRAAx] matEq (matMul (matMul D1 Y1 N N u) U0 N u u)
-        (matMul (matMul Q2mat (matMul D Y N N u) N N u) U0 N u u) N u :=
-      matMul_congr_left U0 N u u hD1Y1_Q2
-    have h2 : Γ ⊢[PRAAx] matEq (matMul (matMul Q2mat (matMul D Y N N u) N N u) U0 N u u)
-        (matMul Q2mat (matMul (matMul D Y N N u) U0 N u u) N N u) N u :=
-      matMul_assoc (Γ := Γ) Q2mat (matMul D Y N N u) U0 N N u u
-    exact matEq_trans (scaleMat_congr_matEq (rationalEq_of_eq (.eqRefl s)) (matEq_trans h1 h2))
-      (matEq_symm (scaleMat_mul_left s Q2mat (matMul (matMul D Y N N u) U0 N u u) N N u))
-  have hD1Y1U0_int : Γ ⊢[PRAAx] integralRect p
-      (scaleMat s (matMul (matMul D1 Y1 N N u) U0 N u u) N u) N u :=
-    integralRect_congr_matEq p
-      (scaleMat s (matMul (matMul D1 Y1 N N u) U0 N u u) N u)
-      (matMul Q2mat (scaleMat s (matMul (matMul D Y N N u) U0 N u u) N u) N N u)
-      N u hp (wellFormedRect_scaleMat s (matMul (matMul D1 Y1 N N u) U0 N u u) N u) hD1Y1U0_eq
-      (integralRect_matMul p Q2mat (scaleMat s (matMul (matMul D Y N N u) U0 N u u) N u)
-        N N u hp hFac2.andE₁ hU0Clears)
-  have hOpt2 := optCarryCost_optimal p (matMul D1 Y1 N N u) U0 N u k hp hU0Int hU0Val.andE₁ hD1Y1U0_int
-  have hLe2 : Γ ⊢[PRAAx] le (filteredCarryCost p T1 Y1 Z1 M u c k) (filteredCarryCost p T Y Z M u c k) := by
-    have hz : Γ ⊢[PRAAx] zle (ZT.ofNat (filteredCarryCost p T1 Y1 Z1 M u c k))
-        (ZT.ofNat (filteredCarryCost p T Y Z M u c k)) :=
-      zle_congr (ZT.eq_refl _) hU0Val.andE₂ hOpt2
-    exact le_congr (LeanProofs.IPRA.add_zero _) (LeanProofs.IPRA.add_zero _) hz
-  exact le_antisymm hLe2 hLe1
+  have inv := ratSmithInv_mul_right p E N hp hdetE
+  have hY := matMul_replace_right T M (matMul_inverse_pair_left Y u inv)
+  have hZ := matMul_replace_right T M (matMul_inverse_pair_left Z c inv)
+  exact filteredCarryCost_eq_of_products k hp hNM hY hZ
 
 /-- **Full target-coordinate invariance of the Gram stack gain**:
 under any invertible `E : (u+c) × (u+c)`, `T₁ = T · E`, `Y₁ = E⁻¹ · Y`, `Z₁ = E⁻¹ · Z`,
@@ -754,6 +639,7 @@ theorem gram_floor_of_multilevel_lift
 #print axioms gram_floor_of_row_menu
 #print axioms gram_floor_of_fixed_gain_stack
 #print axioms gram_floor_of_single_block_dominance
+#print axioms filteredCarryCost_eq_of_products
 #print axioms filteredCarryCost_mul_right_inv
 #print axioms filteredStackGain_metric_invariance
 #print axioms gram_floor_of_cholesky_diag_metric

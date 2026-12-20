@@ -30,7 +30,7 @@ theorem cost_integral (p A m k : PTm n)
     (matMul_id_right A m k) int
   have price := colClearMat_optimal p A _ m k hp (integralRect_identityMat p k hp) unit.andE₁ clear
   have z := zle_congr rfl ((ZT.toZ_eq unit.andE₂).trans (ZT.toZ_eq oneVal.andE₂)) price
-  exact le_antisymm (le_congr (add_zero _) (add_zero _) z) (zero_le _)
+  exact le_antisymm (ZT.le_of_ofNat_le z) (zero_le _)
 
 theorem cost_integral_right (p A B m k r : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (int : Γ ⊢[PRAAx] integralRect p B k r) :
@@ -42,18 +42,12 @@ theorem cost_integral_right (p A B m k r : PTm n)
     (integralRect_matMul p _ B m k r hp (rowClearMat_clears p A m k hp) int)
   have opt := clearCost_le_det_val_of_left_integral p _ K m r hp
     (rowClearMat_integral p A m k hp) det.andE₁ clear
-  exact le_congr (add_zero _) (add_zero _) (zle_congr rfl (ZT.toZ_eq det.andE₂) opt)
+  exact ZT.le_of_ofNat_le (zle_congr rfl (ZT.toZ_eq det.andE₂) opt)
 
 theorem cost_integral_left (p A B m k r : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (int : Γ ⊢[PRAAx] integralRect p A m k) :
-    Γ ⊢[PRAAx] le (clearCost p (matMul A B m k r) m r) (clearCost p B k r) := by
-  let K := colClearMat p B k r
-  have det := colClearMat_det_val p B k r hp
-  have clear := integralRect_congr_matEq p _ _ m r hp (wellFormedRect_matMul _ K m r r)
-    (matMul_assoc A B K m k r r)
-    (integralRect_matMul p A _ m k r hp int (colClearMat_clears p B k r hp))
-  have opt := colClearMat_optimal p _ K m r hp (colClearMat_integral p B k r hp) det.andE₁ clear
-  exact le_congr (add_zero _) (add_zero _) (zle_congr rfl (ZT.toZ_eq det.andE₂) opt)
+    Γ ⊢[PRAAx] le (clearCost p (matMul A B m k r) m r) (clearCost p B k r) :=
+  clearCost_le_of_integral_factor hp int (matEq_refl (matMul A B m k r) m r)
 
 theorem cost_product (p A B m k r : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
     Γ ⊢[PRAAx] le (clearCost p (matMul A B m k r) m r) (clearCost p A m k + clearCost p B k r) := by
@@ -78,7 +72,7 @@ theorem cost_product (p A B m k r : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
       (ZT.ofNat (clearCost p A m k + clearCost p B k r)) := by
     ipra_zle zsl opt + sl cost with -ZT.toZ_eq det.andE₂ - ZT.toZ_eq prod.andE₂ -
       ZT.toZ_eq left.andE₂ - ZT.toZ_eq right.andE₂
-  exact le_congr (add_zero _) (add_zero _) h
+  exact ZT.le_of_ofNat_le h
 
 #print axioms cost_integral
 #print axioms cost_product

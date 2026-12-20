@@ -1924,6 +1924,20 @@ For a symmetric metric with positive pivots, the
 
 ## p-Local Smith normal form, lattices, and optimal carry
 
+For a prime `p`, taking `p`-integral linear combinations of the rows
+cannot increase the cost of clearing the columns. The lemma
+[`clearCost_le_of_integral_factor`](Local/RationalLocalClearing.lean)
+takes an entrywise equality `A = L B` and a proof that `L` is `p`-integral.
+
+This comparison lets us change coordinates without comparing basis codes.
+For fixed dimensions and `N ≤ M`, the
+[auxiliary clearing cost](Local/RationalLocalOptimalCarry.lean)
+of an `M × N` matrix `T` and a block `Z` depends only on `T Z`.
+For `N = u + c`, blocks `Y` and `Z` of widths `u` and `c`, and a fixed scale,
+[`filteredCarryCost_eq_of_products`](Local/RationalLocalGramBridge.lean)
+only needs entrywise equality of `T Y` and `T Z` with the corresponding
+products for the other presentation. Both statements allow deficient rank.
+
 - [`Local/RationalPrimeValuationOrder.lean`](Local/RationalPrimeValuationOrder.lean) — prime-valuation order, clearing exponents `clearExp`, and minimum-valuation scans.
 - [`Local/RationalMatrixAlgebra.lean`](Local/RationalMatrixAlgebra.lean) — rectangular matrix product, entrywise `matEq`, determinant multiplicativity, and `p`-local unimodularity.
 - [`Local/RationalElementaryMatrices.lean`](Local/RationalElementaryMatrices.lean) — elementary row/column swap and shear matrices and unimodularity.

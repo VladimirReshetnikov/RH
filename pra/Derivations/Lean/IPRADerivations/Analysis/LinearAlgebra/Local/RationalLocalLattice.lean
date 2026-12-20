@@ -38,61 +38,53 @@ namespace LeanProofs.IPRA.Analysis.RationalLocalLattice
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalHorner (qzero subst_qzero qadd subst_qadd qmul canonical subst_canonical)
-open GaussianRationalSyntheticDivision (qzero_canonical qzero_add qadd_congr qmul_congr
-  qmul_zero_right)
+open GaussianRationalHorner (qzero subst_qzero subst_qadd subst_canonical)
+open GaussianRationalSyntheticDivision (qzero_add qadd_congr qmul_congr qmul_zero_right)
 open GaussianReciprocalHorner (qadd_zero_right)
 open GaussianRationalMatrixFiniteSums (sum_zero_of_terms scalarDot subst_scalarDot scalarBody scalarData
   subst_scalarData scalar_body_at)
 open RationalRowSpanGaussianEmbedding (matrix subst_matrix matrix_lookup)
-open RationalGaussianEmbedding (scalarZero scalarOne embed subst_embed embed_eq_iff embed_congr
-  embed_equal embed_zero)
-open RationalAlgebra (multiply_congr multiply_commutative)
+open RationalGaussianEmbedding (scalarZero subst_embed embed_eq_iff embed_congr embed_equal embed_zero)
 open RationalArgmin (rationalEq subst_rationalEq)
 open RationalArithmetic (multiply subst_multiply)
 open RationalDeterminantPrimeFloor (integral_nonnegative two_sided_floor)
-open RationalDeterminantPrimeIntegral (integral integralMatrix integral_multiply subst_integral)
-open RationalDeterminantGramMatrix (gramMatrix subst_gramMatrix gram_matrix_floor gram_matrix_value)
-open RationalDivision (rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans
-  rationalEq_recode rationalEq_multiply_congr multiply_zero_left multiply_zero_right
-  multiply_one_right)
-open RationalMatrixAlgebra (condVal condVal_one condVal_zero subst_condVal subst_succ_eq_shift
-  cell_congr matEq matEq_intro matEq_at matEq_refl matEq_symm matEq_trans subst_matEq
-  matMul matMul_congr_left matMul_congr_right matMul_assoc matMul_id_left matMul_id_right
-  matMul_cell_embedding matMul_square_cell matEq_matMul_product subst_matMul
-  addShiftBody addShiftBody_at qsum_split qsum_congr qsum_canonical
-  wellFormed_congr wellFormedRect wellFormedRect_intro wellFormedRect_at wellFormedRect_matMul
-  integralRect integralRect_intro integralRect_at integralRect_congr_matEq integralRect_matMul
-  integralRect_identityMat integralMatrix_of_integralRect integral_congr subst_integralRect
-  identityMat subst_identityMat
-  unimodular unimodular_det_unit determinant_congr_matEq determinant_matMul
-  determinant_identityMat)
+open RationalDeterminantPrimeIntegral (integral integralMatrix subst_integral)
+open RationalDeterminantGramMatrix (gramMatrix subst_gramMatrix gram_matrix_floor)
+open RationalDivision
+  (rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans rationalEq_recode
+   rationalEq_multiply_congr multiply_one_right)
+open RationalMatrixAlgebra
+  (subst_condVal cell_congr matEq matEq_intro matEq_at matEq_symm matEq_trans subst_matEq matMul
+   matMul_congr_left matMul_congr_right matMul_assoc matMul_id_left matMul_id_right matMul_cell_embedding
+   matMul_square_cell matEq_matMul_product subst_matMul addShiftBody addShiftBody_at qsum_split qsum_congr
+   qsum_canonical wellFormed_congr wellFormedRect wellFormedRect_intro wellFormedRect_at
+   wellFormedRect_matMul integralRect integralRect_intro integralRect_at integralRect_congr_matEq
+   integralRect_matMul integralRect_identityMat integralMatrix_of_integralRect integral_congr
+   subst_integralRect identityMat subst_identityMat unimodular_det_unit determinant_congr_matEq
+   determinant_matMul determinant_identityMat)
 open RationalMatrixProductDeterminant (product subst_product)
-open RationalBlockMatrices (subMat subst_subMat subMat_at hcatMat subst_hcatMat hcatMat_left
-  hcatMat_right integralRect_hcatMat vcatMat subst_vcatMat vcatMat_top vcatMat_bot
-  integralRect_vcatMat blockDiagMat subst_blockDiagMat blockDiagMat_tl blockDiagMat_tr
-  blockDiagMat_bl blockDiagMat_br integralRect_blockDiagMat determinant_blockDiag)
+open RationalBlockMatrices
+  (subMat subst_subMat subMat_at hcatMat subst_hcatMat hcatMat_left hcatMat_right integralRect_hcatMat
+   vcatMat subst_vcatMat vcatMat_top blockDiagMat subst_blockDiagMat blockDiagMat_tl blockDiagMat_tr
+   blockDiagMat_bl blockDiagMat_br determinant_blockDiag)
 open RationalPrimeValuation (value_eq_congr nonzero subst_nonzero value subst_value ratio subst_ratio
   value_ratio value_power congr_value value_multiply)
-open RationalPrimeValuationOrder (value_one zle_refl zle_trans zle_congr zle_add
-  nonzero_of_rationalEq)
+open RationalPrimeValuationOrder (zle_refl zle_congr zle_add nonzero_of_rationalEq)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 open RationalScalarPowerGaussianEmbedding (power subst_power)
-open RationalSupMetric (numeratorOf denominatorOf subst_numeratorOf subst_denominatorOf)
-open RationalLocalSmith (minNat subst_minNat minNat_le_left minNat_le_right
-  isDiagMat isDiagMat_intro subst_isDiagMat diagValBody diagValSum subst_diagValSum
-  toZ_diagValSum_zero toZ_diagValSum_succ nonzero_multiply_iff determinant_diag_val
-  diagProd diagProd_nonzero_iff)
-open RationalLocalInversion (scaleMat subst_scaleMat scaleMat_congr_matEq scaleMat_mul_left
-  integralRect_scaleMat determinant_scaleMat ratSmithL ratSmithLinv ratSmithR ratSmithRinv
-  ratSmithS subst_ratSmithL subst_ratSmithLinv subst_ratSmithR subst_ratSmithRinv subst_ratSmithS
-  rat_local_smith_unimodular_left rat_local_smith_unimodular_right
-  rat_local_smith_factorization rat_local_smith_off_diag_zero)
-open RationalLocalClearing (isRectDiagMat isRectDiagMat_at isRectDiagMat_ratSmithS
-  clearCost subst_clearCost colClearMat subst_colClearMat rowClearMat subst_rowClearMat
-  colClearMat_integral colClearMat_det_val colClearMat_clears colClearMat_optimal
-  rowClearMat_integral rowClearMat_det_val rowClearMat_clears rowClearMat_universal_factor
-  clearDiagInvMat subst_clearDiagInvMat)
+open RationalSupMetric (subst_numeratorOf subst_denominatorOf)
+open RationalLocalSmith
+  (subst_minNat isDiagMat isDiagMat_intro subst_isDiagMat diagValSum subst_diagValSum toZ_diagValSum_zero
+   toZ_diagValSum_succ nonzero_multiply_iff determinant_diag_val diagProd_nonzero_iff)
+open RationalLocalInversion
+  (scaleMat subst_scaleMat scaleMat_congr_matEq scaleMat_mul_left determinant_scaleMat ratSmithL
+   ratSmithLinv ratSmithR ratSmithRinv ratSmithS subst_ratSmithL subst_ratSmithLinv subst_ratSmithR
+   subst_ratSmithRinv subst_ratSmithS rat_local_smith_unimodular_left rat_local_smith_unimodular_right
+   rat_local_smith_factorization rat_local_smith_off_diag_zero)
+open RationalLocalClearing
+  (isRectDiagMat_at isRectDiagMat_ratSmithS clearCost subst_clearCost colClearMat subst_colClearMat
+   rowClearMat subst_rowClearMat rowClearMat_integral rowClearMat_det_val rowClearMat_clears
+   rowClearMat_universal_factor clearDiagInvMat subst_clearDiagInvMat)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -1177,49 +1169,14 @@ ipra_subst filteredRowBasis [subst_matMul, subst_rowClearMat, subst_rowBasis]
 theorem auxClearCost_eq_clearCost_TZ (p T Z M N c : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hNM : Γ ⊢[PRAAx] le N M) :
     Γ ⊢[PRAAx] auxClearCost p T Z M N c ≐ clearCost p (matMul T Z M N c) M c := by
-  let D0 := rowBasis p T M N
-  let DZ := matMul D0 Z N N c
-  let TZ := matMul T Z M N c
-  let V1 := colClearMat p DZ N c
-  let V2 := colClearMat p TZ M c
-  have hV1Int := colClearMat_integral p DZ N c hp
-  have hV1Det := colClearMat_det_val p DZ N c hp
-  have hV1Clr := colClearMat_clears p DZ N c hp
-  have hV2Int := colClearMat_integral p TZ M c hp
-  have hV2Det := colClearMat_det_val p TZ M c hp
-  have hV2Clr := colClearMat_clears p TZ M c hp
-  have hTZ_V1_eq : Γ ⊢[PRAAx] matEq (matMul TZ V1 M c c)
-      (matMul (rowBasisSpan p T M N) (matMul DZ V1 N c c) M N c) M c := by
-    have q1 : Γ ⊢[PRAAx] _ := matMul_congr_left V1 M c c
-      (matMul_congr_left Z M N c (rowBasis_span_eq p T M N hp hNM))
-    have q2 : Γ ⊢[PRAAx] _ := matMul_congr_left V1 M c c
-      (matMul_assoc (rowBasisSpan p T M N) D0 Z M N N c)
-    have q3 : Γ ⊢[PRAAx] _ := matMul_assoc (rowBasisSpan p T M N) DZ V1 M N c c
-    exact matEq_trans q1 (matEq_trans q2 q3)
-  have hTZ_V1_int : Γ ⊢[PRAAx] integralRect p (matMul TZ V1 M c c) M c :=
-    integralRect_congr_matEq p _ _ M c hp (wellFormedRect_matMul _ _ _ _ _) hTZ_V1_eq
-      (integralRect_matMul p (rowBasisSpan p T M N) (matMul DZ V1 N c c) M N c hp
-        (rowBasisSpan_integral p T M N hp hNM) hV1Clr)
-  have hle1 : Γ ⊢[PRAAx] zle (ZT.ofNat (clearCost p TZ M c)) (ZT.ofNat (auxClearCost p T Z M N c)) :=
-    zle_congr (.eqRefl _) hV1Det.andE₂
-      (colClearMat_optimal p TZ V1 M c hp hV1Int hV1Det.andE₁ hTZ_V1_int)
-  have hDZ_V2_eq : Γ ⊢[PRAAx] matEq (matMul DZ V2 N c c)
-      (matMul (rowBasisCoord p T M N) (matMul TZ V2 M c c) N M c) N c := by
-    have q1 : Γ ⊢[PRAAx] _ := matMul_congr_left V2 N c c
+  apply le_antisymm
+  · exact RationalLocalClearing.clearCost_le_of_integral_factor hp
+      (rowBasisCoord_integral p T M N hp hNM)
       (matMul_assoc (rowBasisCoord p T M N) T Z N M N c)
-    exact matEq_trans q1 (matMul_assoc (rowBasisCoord p T M N) TZ V2 N M c c)
-  have hDZ_V2_int : Γ ⊢[PRAAx] integralRect p (matMul DZ V2 N c c) N c :=
-    integralRect_congr_matEq p _ _ N c hp (wellFormedRect_matMul _ _ _ _ _) hDZ_V2_eq
-      (integralRect_matMul p (rowBasisCoord p T M N) (matMul TZ V2 M c c) N M c hp
-        (rowBasisCoord_integral p T M N hp hNM) hV2Clr)
-  have hle2 : Γ ⊢[PRAAx] zle (ZT.ofNat (auxClearCost p T Z M N c)) (ZT.ofNat (clearCost p TZ M c)) :=
-    zle_congr (.eqRefl _) hV2Det.andE₂
-      (colClearMat_optimal p DZ V2 N c hp hV2Int hV2Det.andE₁ hDZ_V2_int)
-  have hn1 : Γ ⊢[PRAAx] le (clearCost p TZ M c) (auxClearCost p T Z M N c) :=
-    le_congr (add_zero _) (add_zero _) hle1
-  have hn2 : Γ ⊢[PRAAx] le (auxClearCost p T Z M N c) (clearCost p TZ M c) :=
-    le_congr (add_zero _) (add_zero _) hle2
-  exact le_antisymm hn2 hn1
+  · exact RationalLocalClearing.clearCost_le_of_integral_factor hp
+      (rowBasisSpan_integral p T M N hp hNM)
+      (matEq_trans (matMul_congr_left Z M N c (rowBasis_span_eq p T M N hp hNM))
+        (matMul_assoc (rowBasisSpan p T M N) (rowBasis p T M N) Z M N N c))
 
 theorem filteredRowBasisCoord_integral (p T Z M N c : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hNM : Γ ⊢[PRAAx] le N M) :

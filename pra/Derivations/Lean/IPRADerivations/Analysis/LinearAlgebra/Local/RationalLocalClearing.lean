@@ -643,6 +643,21 @@ theorem colClearMat_optimal (p A U M N : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (atLeast_congr_bound (colClearMat_det_val p A M N hp).andE₂.eqSymm (.impI (zle_refl _)))
     (determinant_integral p Q N hp (integralMatrix_of_integralRect hfac.andE₁))
 
+/-- An integral row combination cannot increase the cost of clearing
+columns. Equality of the resulting entries suffices, even when the
+matrix codes differ. -/
+theorem clearCost_le_of_integral_factor {p A B L M K N : PTm n}
+    (hp : Γ ⊢[PRAAx] prime p) (hL : Γ ⊢[PRAAx] integralRect p L M K)
+    (h : Γ ⊢[PRAAx] matEq A (matMul L B M K N) M N) :
+    Γ ⊢[PRAAx] le (clearCost p A M N) (clearCost p B K N) := by
+  let U := colClearMat p B K N
+  have det := colClearMat_det_val p B K N hp
+  have eq := matEq_trans (matMul_congr_left U M N N h) (matMul_assoc L B U M K N N)
+  have cleared := integralRect_congr_matEq p _ _ M N hp (wellFormedRect_matMul A U M N N) eq
+    (integralRect_matMul p L _ M K N hp hL (colClearMat_clears p B K N hp))
+  have opt := colClearMat_optimal p A U M N hp (colClearMat_integral p B K N hp) det.andE₁ cleared
+  exact ZT.le_of_ofNat_le (zle_congr (ZT.eq_refl _) det.andE₂ opt)
+
 theorem rowClearMat_universal_factor (p A K P M N : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hK : Γ ⊢[PRAAx] integralRect p K P M)
     (hKA : Γ ⊢[PRAAx] integralRect p (matMul K A P M N) P N) :
@@ -699,6 +714,7 @@ theorem clearCost_le_det_val_of_left_integral (p A K M N : PTm n) (hp : Γ ⊢[P
 #print axioms colClearMat_clears
 #print axioms colClearMat_universal_factor
 #print axioms colClearMat_optimal
+#print axioms clearCost_le_of_integral_factor
 #print axioms rowClearMat_integral
 #print axioms rowClearMat_det_val
 #print axioms rowClearMat_clears
