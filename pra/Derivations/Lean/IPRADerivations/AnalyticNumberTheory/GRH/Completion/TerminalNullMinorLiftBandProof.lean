@@ -1,7 +1,9 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMinorLiftBand
+import IPRADerivations.Core.ShiftInstantiation
+import IPRADerivations.Foundations.GeneratedModels.Derivations
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMinorLiftCoordinate
 
-/-! The table comparison also holds under an arbitrary proof context.
-It is a substitution identity and does not need the generated-model assumption. -/
+/-! Read the actual product of retained vectors as a product over the
+site table used by the coordinate projection theorem. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 2000000
@@ -10,20 +12,18 @@ set_option maxRecDepth 7200
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.MinorLift
 
 open_ipra
-open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
+open LeanProofs.IPRA.Foundations.MasterCertificate (subst_entry)
+open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
 
-variable {n : ℕ} {Γ : List (Fm PTm n)}
+export LeanProofs.IPRA.Instantiation (substitute_slot)
 
-theorem substitute_slot (z : PTm 1) : inst1 z (var 1 : PTm 2) = Syn.shift z := by
-  unfold inst1 Syn.shift
-  congr 1
-  funext i
-  fin_cases i
-  rfl
+variable (a : FamilyNetwork 1)
 
-theorem band_identity {Δ : List (Fm PTm 1)} (a : FamilyNetwork 1) (H v : PTm 1) :
+def vectors (H v : PTm 1) :=
+  table a.p a.degree H a.J a.spacing a.records a.fullBase v a.Q
+
+theorem band_identity {Δ : List (Fm PTm 1)} (H v : PTm 1) :
     Δ ⊢[PRAAx] bandProduct a.p a.degree a.S H (vectors a H v) a.Q ≐ a.retainedProduct H v := by
   apply HeckeColengthResidueAlgebra.product_fold_congr_bounded bandEntry (a.retainedBody H v)
   unfold vectors
@@ -33,7 +33,11 @@ theorem band_identity {Δ : List (Fm PTm 1)} (a : FamilyNetwork 1) (H v : PTm 1)
   simp only [substitute_slot,Syn.shift]
   exact table_at _ _ _ _ _ _ _ _ _ _ hs
 
-#print axioms substitute_slot
+theorem retained_band {M : PRAModel} {x : M.V} (H v : PTm 1) :
+    (bandProduct a.p a.degree a.S H (vectors a H v) a.Q ≐ a.retainedProduct H v) ∈ theory M x :=
+  of_derivation .nil (band_identity a H v)
+
 #print axioms band_identity
+#print axioms retained_band
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.MinorLift
