@@ -5,6 +5,7 @@ import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.GaussianPeriodicSu
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.ComplexQuarticShellTail
 import IPRADerivations.Core.RewriteTactics
 import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 
 /-! Subtract the exact coprime density from the original principal
 unit table. Every complete period is then zero in the object theory. -/
@@ -20,16 +21,15 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Totient (totBody inst2_tot)
 open LeanProofs.IPRA.Probability.Variance (ad)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode sequence_length subst_sequence)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open GaussianRationalHorner (qzero)
+open GaussianRationalHorner (qzero represents_congr)
 open GaussianRationalMetric (qsub bounded)
 open GaussianRationalReciprocal (bound_congr bounded_difference_one)
 open GaussianRationalSyntheticDivision (qsub_congr qadd_congr qmul_congr)
 open GaussianRationalFiniteSum (sum)
 open GaussianRationalQuadratureDifference (differenceBody difference_body_at finite_sum_difference)
 open GaussianRationalRiemannRefinement (constantBody constant_entry constant_sum)
-open GaussianRationalNaturalScale (natScale_as_product natural_point_represents)
-open GaussianRationalHorner (canonical_unique represents_congr ofGaussian_canonical)
-open GaussianRootAlgebra (equal equal_of_values re_scale im_scale re_one im_one)
+open GaussianRationalNaturalScale (natScale_as_product)
+open GaussianRootAlgebra (equal equal_of_values)
 open GaussianCoefficientNormOrder (qsub_self)
 open GaussianCoefficientNameBounds (bounded_radius_mono_one)
 open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_congr radius_represents radius_bounded
@@ -153,16 +153,12 @@ private theorem centered_numerator_bound (q m : PTm n) (hmq : Γ ⊢[PRAAx] le m
     have e := natEq (eq_add_of_le h)
     have z := natEq h
     ipra_le sl neg.wk using
-      try dsimp only [ad]
-      try ipra_simps
       linear_combination 4*e - 4*z
   · let Δ := le (m*M) (q*k) :: Γ
     have h : Δ ⊢[PRAAx] le (m*M) (q*k) := Prf.hyp0
     have e := natEq (eq_add_of_le h)
     have z := natEq h
     ipra_le sl pos.wk using
-      try dsimp only [ad]
-      try ipra_simps
       linear_combination 4*e - 4*z
 
 
@@ -181,17 +177,8 @@ theorem centered_entry (q i : PTm n) (hi : Γ ⊢[PRAAx] lt i q) :
   simp only [row_body_at,constant_entry] at e
   exact r.eqTrans (e.eqTrans (qsub_congr (unit_entry q i hi) (.eqRefl _)))
 
-theorem natural_radius (a : PTm n) : Γ ⊢[PRAAx] GaussianRationalNaturalScale.naturalPoint a ≐ radiusPoint a one := by
-  have eq : Γ ⊢[PRAAx] equal (ComplexLogarithmRemainder.scale a ComplexLogarithmRemainder.oneCode) (radiusNumerator a) := by
-    apply equal_of_values
-    all_goals
-      simp only [radiusNumerator,re_scale,im_scale,re_one,im_one,
-        ComplexLogarithmRemainder.eval_re_code,ComplexLogarithmRemainder.eval_im_code,ZT.toZ_ofNat]
-      try ipra_simps
-      ring
-  exact canonical_unique _ _ _ one (ofGaussian_canonical _ _ (le_refl _))
-    (ofGaussian_canonical _ _ (le_refl _)) (le_refl _)
-    (represents_congr (.eqRefl _) eq (.eqRefl _) (natural_point_represents a)) (radius_represents a one (le_refl _))
+theorem natural_radius (a : PTm n) : Γ ⊢[PRAAx] GaussianRationalNaturalScale.naturalPoint a ≐ radiusPoint a one :=
+  GaussianNaturalFraction.natural_radius a
 
 private theorem density_sum (q : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] sum constantBody q (mean q) ≐ radiusPoint (totientT q) one := by

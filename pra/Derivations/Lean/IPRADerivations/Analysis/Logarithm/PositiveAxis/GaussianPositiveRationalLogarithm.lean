@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.Analysis.Exponential.IntegerPowers.GaussianRobinMeshExponential
 
 /-!
@@ -21,9 +22,9 @@ open GaussianGammaCanonicalExponent (constantF constant_regular)
 open GaussianNameArithmetic (addF addData add_fast)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans)
 open GaussianEuclideanDistanceName (pointCN)
-open GaussianRationalHorner (ofGaussian qmul represents canonical_unique represents_congr)
-open GaussianRationalNaturalScale (naturalPoint natural_point_represents)
-open ComplexLogarithmRemainder (oneCode scale)
+open GaussianRationalHorner (qmul)
+open GaussianRationalNaturalScale (naturalPoint)
+open GaussianDominantPairAlgebra (radiusPoint radius_multiply radius_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -32,7 +33,6 @@ def negativeF : PR 2 := GaussianGammaFiniteApproximantName.logExponentF
 def logF : PR 2 := addF baseF negativeF
 def data (a b : PTm n) : PTm n := addData a (GaussianGammaEulerShift.negativeLogData b)
 def source (a b : PTm n) : Fm PTm n := le one a ⋏ le one b
-def fraction (a b : PTm n) : PTm n := ofGaussian (scale a oneCode) b
 def radius (a b : PTm n) : PTm n := GaussianNameBounds.U logF (data a b)
 def expF : PR 2 := GaussianRadiusExponentialName.nameF logF
 def expData (a b : PTm n) : PTm n := GaussianRadiusExponentialName.data (radius a b) (data a b)
@@ -40,7 +40,6 @@ def sample (p a b : PTm n) : PTm n := ap2 logF p (data a b)
 
 ipra_subst data [GaussianGammaEulerShift.negativeLogData]
 ipra_subst source
-ipra_subst fraction
 ipra_subst radius
 ipra_subst expData
 ipra_subst sample
@@ -75,18 +74,11 @@ theorem exponential_regular (a b : PTm n) (h : Γ ⊢[PRAAx] source a b) :
 
 theorem fraction_product (a b : PTm n) (hb : Γ ⊢[PRAAx] le one b) : Γ ⊢[PRAAx]
     qmul (naturalPoint a) (GaussianGammaEulerShiftLimit.reciprocalPoint b) ≐ fraction a b := by
-  have raw := GaussianRationalHorner.qmul_represents (naturalPoint a)
-    (GaussianGammaEulerShiftLimit.reciprocalPoint b) (scale a oneCode) oneCode one b (le_refl one) hb
-    (natural_point_represents a) (GaussianRationalHorner.ofGaussian_represents _ _ hb)
-  have same : Γ ⊢[PRAAx] GaussianRootAlgebra.equal
-      (ComplexLogarithmRemainder.mul (scale a oneCode) oneCode) (scale a oneCode) := by
-    apply GaussianRootAlgebra.equal_of_values <;>
-      simp only [GaussianRootAlgebra.re_mul,GaussianRootAlgebra.im_mul,GaussianRootAlgebra.re_scale,
-        GaussianRootAlgebra.im_scale,GaussianRootAlgebra.re_one,GaussianRootAlgebra.im_one] <;> ring
-  exact canonical_unique _ _ _ b (GaussianRationalHorner.qmul_canonical _ _)
-    (GaussianRationalHorner.ofGaussian_canonical _ _ hb) hb
-    (represents_congr (.eqRefl _) same (one_mul b) raw)
-    (GaussianRationalHorner.ofGaussian_represents _ _ hb)
+  refine (GaussianRationalSyntheticDivision.qmul_congr
+    (GaussianNaturalFraction.natural_radius a) (.eqRefl (radiusPoint one b))).eqTrans ?_
+  exact (radius_multiply a one one b (le_refl one) hb).eqTrans
+    ((radius_congr (Common.mul_one_right a) (one_mul b)).eqTrans
+      (GaussianNaturalFraction.fraction_is_radius_point a b hb).eqSymm)
 
 theorem exponential_fraction (a b : PTm n) (h : Γ ⊢[PRAAx] source a b) :
     Γ ⊢[PRAAx] crossEquivalent expF constantF (expData a b) (fraction a b) := by
@@ -175,14 +167,6 @@ theorem original_positive_rational_logarithm_exponential_closed : ([] : List (Fm
 theorem actual_positive_rational_logarithm_exponential_regular_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 2
     (source (var 0) (var 1) ⟶ pointCN expF (expData (var 0) (var 1))) :=
   closeUniv 2 (.impI (exponential_regular _ _ Prf.hyp0))
-
-theorem scalar_represents (a b : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
-    Γ ⊢[PRAAx] RationalArithmetic.represents (fstT (fraction a b)) (ZT.ofNat a) b := by
-  apply GaussianRationalHorner.scalar_congr (.eqRefl _) ?_ (.eqRefl _)
-    (GaussianRationalHorner.ofGaussian_represents (ComplexLogarithmRemainder.scale a ComplexLogarithmRemainder.oneCode) b hb).andE₁
-  apply ZT.derive
-  simp only [GaussianRootAlgebra.re_scale,GaussianRootAlgebra.re_one,ZT.toZ_ofNat]
-  ring
 
 theorem sample_congr (p b : PTm n) {a c : PTm n} (he : Γ ⊢[PRAAx] a ≐ c) :
     Γ ⊢[PRAAx] sample p a b ≐ sample p c b :=

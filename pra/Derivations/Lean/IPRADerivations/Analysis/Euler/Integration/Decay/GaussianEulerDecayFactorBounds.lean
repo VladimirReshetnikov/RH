@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.Analysis.Euler.Integration.GaussianEulerIntegrandName
 import IPRADerivations.Analysis.Exponential.IntegerPowers.GaussianNaturalExponentialDyadicBound
 import IPRADerivations.Analysis.Exponential.PositiveAxis.FiniteEstimates.GaussianPositiveRationalExponentialDecay
@@ -24,8 +25,8 @@ open GaussianPositiveRationalExponentialDecay
     named_negative_is_reciprocal actual_positive_input exact_reciprocal_weighted_decay doubled_monomial)
 open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
 open GaussianRationalPolynomialExponential (scalarBody)
-open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_represents radius_bounded radius_power)
-open GaussianRationalHorner (canonical_unique represents_congr qmul qmul_canonical qzero)
+open GaussianDominantPairAlgebra (radiusPoint radius_bounded radius_power)
+open GaussianRationalHorner (qmul qmul_canonical qzero)
 open GaussianRationalMetric (bounded qnegative qsub)
 open GaussianRationalReciprocal (reciprocal power bound_congr bounded_product_one bounded_sum)
 open GaussianRationalSyntheticDivision (qsub_congr qmul_congr qzero_add)
@@ -33,26 +34,9 @@ open GaussianNameEquivalence (crossEquivalent cross_symm cross_trans cross_diago
 open GaussianNameRingLaws (negativeF negativeData negative_at negative_fast)
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
 open GaussianRationalNaturalScale (naturalPoint)
-open GaussianRootAlgebra (equal_of_values)
 open Products (fact)
-open ComplexLogarithmRemainder (scale oneCode)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-theorem fraction_is_radius_point (a b : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
-    Γ ⊢[PRAAx] GaussianPositiveRationalLogarithm.fraction a b ≐ radiusPoint a b := by
-  apply canonical_unique _ _ (radiusNumerator a) b
-    (GaussianRationalHorner.ofGaussian_canonical _ _ hb) (GaussianRationalHorner.ofGaussian_canonical _ _ hb) hb
-    (hrv := radius_represents a b hb)
-  apply represents_congr (.eqRefl _) _ (.eqRefl _)
-    (GaussianRationalHorner.ofGaussian_represents (scale a oneCode) b hb)
-  apply equal_of_values
-  all_goals
-    try simp only [radiusNumerator, GaussianRootAlgebra.re_scale, GaussianRootAlgebra.im_scale,
-      GaussianRootAlgebra.re_one, GaussianRootAlgebra.im_one, ComplexLogarithmRemainder.eval_re_code,
-      ComplexLogarithmRemainder.eval_im_code, ZT.toZ_ofNat]
-    try ipra_simps
-    ring
 
 theorem negative_constant_at (a b p : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
     Γ ⊢[PRAAx] ap2 (negativeF constantF) p (negativeData (radiusPoint a b)) ≐ decayPoint a b := by

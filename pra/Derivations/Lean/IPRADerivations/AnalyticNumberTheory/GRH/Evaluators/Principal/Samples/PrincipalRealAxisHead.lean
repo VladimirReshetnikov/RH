@@ -2,6 +2,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.RawC
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Taylor.PrincipalTaylorCommonRowError
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.RetainedHarmonicCommonScale
 import IPRADerivations.AnalyticNumberTheory.Riemann.PrimeCriteria.PowerResidue
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 
 /-! The original principal Dirichlet prefix on the real axis is a
 nonnegative dyadic fraction. Its first summand is exactly one, even at
@@ -17,12 +18,11 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.BoundedSyntax (pack subst_pack projections projections_pack)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (at1 at1_subst)
 open LeanProofs.IPRA.DiophantineNumberTheory.QuarticStep (congrGcd)
-open ComplexLogarithmRemainder (oneCode zeroCode scale)
-open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_represents radius_multiply radius_congr)
-open GaussianRationalHorner (qzero ofGaussian_canonical ofGaussian_represents canonical_unique
-  represents_congr zero_represents)
+open ComplexLogarithmRemainder (zeroCode)
+open GaussianDominantPairAlgebra (radiusPoint radius_multiply radius_congr)
+open GaussianRationalHorner (qzero ofGaussian_canonical canonical_unique represents_congr zero_represents)
 open GaussianRationalSyntheticDivision (qone qzero_canonical qmul_congr qmul_zero_right)
-open GaussianRootAlgebra (equal_of_values re_neg im_neg re_one im_one re_zero im_zero re_scale im_scale)
+open GaussianRootAlgebra (equal_of_values re_neg im_neg re_zero im_zero)
 open GaussianCoefficientNameBounds (unit unit_positive subst_unit)
 open GaussianRationalPolynomialExponential (scalarBody)
 open ComplexQuarticVariation (weight weightedPhase)
@@ -42,13 +42,12 @@ theorem phase_one (p N tp tn den : PTm n) (hd : Γ ⊢[PRAAx] le one den) (h : �
   have val : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (ComplexLogarithmRemainder.neg (ComplexPhase.numerator tp tn)) zeroCode := by
     apply equal_of_values
     · simp only [re_neg,ComplexPhase.numerator,ComplexLogarithmRemainder.eval_re_code,re_zero,ZT.toZ_ofNat]
-      try ipra_simps
+      ipra_simps
       ring
     · rw [im_neg,im_zero]
       unfold ComplexPhase.numerator
       rw [ComplexLogarithmRemainder.eval_im_code]
       simp only [ZT.toZ]
-      try ipra_simps
       linear_combination -natEq h
   have cz : Γ ⊢[PRAAx] ComplexPhase.coefficient tp tn den ≐ qzero :=
     canonical_unique _ _ _ den (GaussianRationalMetric.qnegative_canonical _) qzero_canonical hd
@@ -63,21 +62,10 @@ theorem phase_one (p N tp tn den : PTm n) (hd : Γ ⊢[PRAAx] le one den) (h : �
 
 theorem real_weight (K p a b tp tn den N : PTm n) (hd : Γ ⊢[PRAAx] le one den) (h : Γ ⊢[PRAAx] tp ≐ tn) :
     Γ ⊢[PRAAx] weightedPhase K p a b tp tn den N ≐ radiusPoint (rootWeight K a b N) (unit K) := by
-  let W := rootWeight K a b N
   have hD := unit_positive (Γ := Γ) K
-  have val : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (scale W oneCode) (radiusNumerator W) := by
-    apply equal_of_values
-    · simp only [radiusNumerator,re_scale,re_one,ComplexLogarithmRemainder.eval_re_code,ZT.toZ_ofNat]
-      try ipra_simps
-      ring
-    · simp only [radiusNumerator,im_scale,im_one,ComplexLogarithmRemainder.eval_im_code,ZT.toZ_ofNat]
-      try ipra_simps
-      ring
-  have e : Γ ⊢[PRAAx] weight K a b N ≐ radiusPoint W (unit K) :=
-    canonical_unique _ _ _ _ (ofGaussian_canonical _ _ hD) (ofGaussian_canonical _ _ hD) hD
-      (represents_congr (.eqRefl _) val (.eqRefl _) (ofGaussian_represents _ _ hD)) (radius_represents W (unit K) hD)
-  exact (qmul_congr (.eqRefl _) (phase_one p N tp tn den hd h)).eqTrans
-    ((GaussianReciprocalHorner.qmul_one_right _ (ofGaussian_canonical _ _ hD)).eqTrans e)
+  exact (qmul_congr (.eqRefl (weight K a b N)) (phase_one p N tp tn den hd h)).eqTrans
+    ((GaussianReciprocalHorner.qmul_one_right _ (ofGaussian_canonical _ _ hD)).eqTrans
+      (GaussianNaturalFraction.fraction_is_radius_point (rootWeight K a b N) (unit K) hD))
 
 private def field (k : Fin 4) (x : PTm n) : PTm n := at1 (projections 4 k) x
 

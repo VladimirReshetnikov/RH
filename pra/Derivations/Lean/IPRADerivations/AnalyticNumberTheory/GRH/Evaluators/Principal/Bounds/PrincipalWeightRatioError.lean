@@ -2,6 +2,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Bounds.Prin
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Bounds.PrincipalZetaBoundaryCell
 import IPRADerivations.Analysis.Exponential.Names.LocalEstimates.GaussianNamedExponentialLinearRate
 import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 
 /-! A second-order defect for the literal adjacent ratio name. Its
 input precision is already paid by the normalized product clock. -/
@@ -13,6 +14,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalWeightRatioError
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+open GaussianNaturalFraction (fraction_is_radius_point)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalHorner (qadd qmul qmul_canonical positive_product)
 open GaussianRationalMetric (bounded distanceBounded)
@@ -30,21 +32,6 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 local notation "ratioLogF" => GaussianPositiveRationalLogarithm.logF
 local notation "ratioLogData" => GaussianPositiveRationalLogarithm.data
-
-private theorem fraction_one (H : PTm n) (hH : Γ ⊢[PRAAx] le one H) :
-    Γ ⊢[PRAAx] GaussianPositiveRationalLogarithm.fraction one H ≐ radiusPoint one H := by
-  let z : PTm n := ComplexLogarithmRemainder.scale one ComplexLogarithmRemainder.oneCode
-  let w : PTm n := ComplexLogarithmRemainder.oneCode
-  have same : Γ ⊢[PRAAx] GaussianRootAlgebra.equal z w := by
-    apply GaussianRootAlgebra.equal_of_values <;>
-      simp only [z, w, GaussianRootAlgebra.re_scale,
-        GaussianRootAlgebra.im_scale, GaussianRootAlgebra.re_one, GaussianRootAlgebra.im_one] <;>
-      ipra_simps <;> ring
-  exact GaussianRationalHorner.canonical_unique _ _ w H
-    (GaussianRationalHorner.ofGaussian_canonical z H hH) (GaussianRationalHorner.ofGaussian_canonical w H hH) hH
-    (GaussianRationalHorner.represents_congr (.eqRefl _) same (.eqRefl _)
-      (GaussianRationalHorner.ofGaussian_represents z H hH))
-    (GaussianRationalHorner.ofGaussian_represents w H hH)
 
 private theorem product_sample (H s B p : PTm n) :
     let r := GaussianBoundedConstantProductName.clock p (amplification H B)
@@ -65,7 +52,7 @@ theorem exponent_error (H s B p : PTm n) (hH : Γ ⊢[PRAAx] le one H)
     le_trans (le_add_right (H*H) B) (le_trans hL (GaussianFastValueCut.query_budget L p))
   have rhs : Γ ⊢[PRAAx] qmul s (GaussianPositiveRationalLogarithm.fraction one H) ≐
       qmul (radiusPoint one H) s :=
-    (GaussianRationalSyntheticDivision.qmul_congr (.eqRefl s) (fraction_one H hH)).eqTrans
+    (GaussianRationalSyntheticDivision.qmul_congr (.eqRefl s) (fraction_is_radius_point one H hH)).eqTrans
       (GaussianRationalPowerAlgebra.qmul_commutative _ _)
   ipra_dist_congr (distance_mul_left_one hHH hs (paid_adjacent_log_remainder H r hH paid))
     with [product_sample H s B p, rhs]
@@ -157,7 +144,7 @@ theorem exponent_error_sharp (H s B p : PTm n)
   have h := distance_mul_left_one hD hs log
   have rhs : Γ ⊢[PRAAx] qmul s (GaussianPositiveRationalLogarithm.fraction one H) ≐
       qmul (radiusPoint one H) s :=
-    (GaussianRationalSyntheticDivision.qmul_congr (.eqRefl s) (fraction_one H hH)).eqTrans
+    (GaussianRationalSyntheticDivision.qmul_congr (.eqRefl s) (fraction_is_radius_point one H hH)).eqTrans
       (GaussianRationalPowerAlgebra.qmul_commutative _ _)
   ipra_dist_congr h with [product_sample H s B p, rhs]
 
