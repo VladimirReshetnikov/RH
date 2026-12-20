@@ -25,7 +25,8 @@ open GaussianRationalSyntheticDivision (qadd_congr qmul_congr)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalCoefficientScaling (qmul_add)
 open GaussianRationalMetric (bounded distanceBounded)
-open GaussianRationalReciprocal (bounded_product_one bound_congr)
+open GaussianRationalReciprocal (bounded_product_one bounded_product bound_congr)
+open GaussianCoefficientNameBounds (bounded_radius_mono)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalPolynomialExponential (scalarSum)
 open GaussianScalarExponentialProductTail (rectangleCutoff actual_scalar_product_dyadic)
@@ -65,20 +66,29 @@ theorem phaseInput_add (p h r s : PTm n) (hh : Γ ⊢[PRAAx] le one h) :
     ((qmul_add P a b).eqSymm.eqTrans
       ((qmul_commutative P (qadd a b)).eqTrans (qmul_congr (phaseSlope_add h r s hh) (.eqRefl P))))
 
-private theorem phaseSlope_bounded (h r M : PTm n)
-    (hh : Γ ⊢[PRAAx] le one h) (hr : Γ ⊢[PRAAx] le r (M*h)) :
-    Γ ⊢[PRAAx] bounded (phaseSlope h r) (two*M) one := by
+private theorem phaseSlope_radius (h r : PTm n) (hh : Γ ⊢[PRAAx] le one h) :
+    Γ ⊢[PRAAx] bounded (phaseSlope h r) (two*r) h := by
   have hn : Γ ⊢[PRAAx] normSq (phaseNumerator r) ≐ (two*r)*(two*r) := by
     apply deriveNat
-    simp only [phaseNumerator,normSq_code,ZT.toZ_ofNat]
+    simp only [phaseNumerator, normSq_code, ZT.toZ_ofNat]
     ipra_simps
     ring
-  have hNum : Γ ⊢[PRAAx] le (two*r) ((two*M)*h) :=
-    le_congr (.eqRefl _) (mul_assoc two M h).eqSymm (mul_le_mul_left two hr)
-  exact GaussianRationalMetric.bounded_of_cleared (phaseSlope h r) (phaseNumerator r)
-    h (two*M) one hh (le_refl one) (ofGaussian_represents _ _ hh)
-    (le_congr ((congrMul (one_mul one) hn).eqTrans (one_mul _)).eqSymm
-      (by ipra_ring) (le_mul_mono hNum hNum))
+  exact GaussianRationalMetric.bounded_of_cleared _ _ _ _ _ hh hh (ofGaussian_represents _ _ hh)
+    (le_congr (congrMul (.eqRefl _) hn.eqSymm) (mul_comm _ _) (le_refl _))
+
+private theorem phaseSlope_bounded (h r M : PTm n)
+    (hh : Γ ⊢[PRAAx] le one h) (hr : Γ ⊢[PRAAx] le r (M*h)) :
+    Γ ⊢[PRAAx] bounded (phaseSlope h r) (two*M) one :=
+  bounded_radius_mono _ _ _ _ _ hh (le_refl _)
+    (le_congr (by ipra_ring) (mul_assoc two M h).eqSymm (mul_le_mul_left two hr))
+    (phaseSlope_radius h r hh)
+
+/-- A radius `A/B` for the finite π sample gives radius `2r A/(h B)`
+for the phase at exponent `r` and positive order `h`. -/
+theorem phaseInput_radius (p h r A B : PTm n) (hh : Γ ⊢[PRAAx] le one h)
+    (hB : Γ ⊢[PRAAx] le one B) (hPi : Γ ⊢[PRAAx] bounded (piSample (p+num 3)) A B) :
+    Γ ⊢[PRAAx] bounded (phaseInput p h r) ((two*r)*A) (h*B) :=
+  bounded_product _ _ _ _ _ _ hh hB (phaseSlope_radius h r hh) hPi
 
 /-- If the exponent is at most M times the order, the literal phase
 has radius 8M under the Machin radius bound. -/
@@ -239,24 +249,12 @@ closed disk of radius 15/16. -/
 theorem quarterPhase_bounded (p h r : PTm n)
     (hh : Γ ⊢[PRAAx] le one h) (hr : Γ ⊢[PRAAx] le (two*r) h) :
     Γ ⊢[PRAAx] bounded (phaseInput p (num 4*h) r) (num 15) (num 16) := by
-  let a := phaseNumerator r
-  let E := num 4*h
   have h4 : Γ ⊢[PRAAx] le one (num 4) := Common.one_le_succ (num 3)
-  have hE := GaussianRationalHorner.positive_product _ _ h4 hh
-  have hn : Γ ⊢[PRAAx] normSq a ≐ (two*r)*(two*r) := by
-    apply deriveNat
-    simp only [a,phaseNumerator,normSq_code,ZT.toZ_ofNat]
-    ipra_simps
-    ring
-  have scaled := mul_le_mul_left (num 4) hr
-  have hSlope : Γ ⊢[PRAAx] bounded (phaseSlope E r) one (num 4) :=
-    GaussianRationalMetric.bounded_of_cleared _ a E one (num 4) hE h4
-      (ofGaussian_represents _ _ hE)
-      (le_congr ((by ipra_ring :
-         Γ ⊢[PRAAx] ((num 4*(two*r))*(num 4*(two*r))) ≐ (num 4*num 4)*((two*r)*(two*r))).eqTrans
-         (congrMul (.eqRefl _) hn.eqSymm)) (by dsimp only [E]; ipra_ring) (le_mul_mono scaled scaled))
-  exact bound_congr (.eqRefl _) (one_mul _) (by ipra_ring)
-    (GaussianRationalReciprocal.bounded_product _ _ _ _ _ _ h4 h4 hSlope
-      (CharacterPiRadius.piSample_bounded_tight (p+num 3)))
+  have hE := Common.one_le_mul _ _ h4 hh
+  have b := phaseInput_radius p _ r _ _ hE h4 (CharacterPiRadius.piSample_bounded_tight (p+num 3))
+  exact bounded_radius_mono _ _ _ _ _ (Common.one_le_mul _ _ hE h4) (Common.one_le_succ (num 15))
+    (le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_left (num 15*num 16) hr)) b
+
+#print axioms phaseInput_radius
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CharacterRootPhaseArithmetic

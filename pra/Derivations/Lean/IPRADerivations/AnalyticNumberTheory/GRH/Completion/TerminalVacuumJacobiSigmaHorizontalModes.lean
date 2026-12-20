@@ -71,13 +71,13 @@ theorem offsets (N : PTm n) (b : ZT n)
       (offset true N b one ≐ N*odd one) := by
   have e := multiple N b hN hb
   have c : Γ ⊢[PRAAx] ZT.eq (wave N b (mode true N b zero)) (-ZT.ofNat N) := by
-    simp only [mode,stepIndex,if_true]
+    simp only [mode,stepIndex,ite_true]
     ipra_lc [wave,halfIndex] 2*ZT.toZ_eq e
   have x : Γ ⊢[PRAAx] ZT.eq (wave N b (mode false N b zero)) (ZT.ofNat N) := by
-    simp only [mode,stepIndex,Bool.false_eq_true,if_false]
+    simp only [mode,stepIndex,Bool.false_eq_true,ite_false]
     ipra_lc [wave,halfIndex] 2*ZT.toZ_eq e
   have y : Γ ⊢[PRAAx] ZT.eq (wave N b (mode true N b one)) (-ZT.ofNat (N*odd one)) := by
-    simp only [mode,stepIndex,if_true]
+    simp only [mode,stepIndex,ite_true]
     ipra_lc [wave,halfIndex,odd] 2*ZT.toZ_eq e
   exact .andI ((zabs_congr (ZT.toZ_eq c)).eqTrans ((zabs_neg _).eqTrans (zabs_ofNat _)))
     (.andI ((zabs_congr (ZT.toZ_eq x)).eqTrans (zabs_ofNat _))

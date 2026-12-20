@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumJacobiSigmaVerticalLaw
+import IPRADerivations.Core.OrderTactics
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.RootPhaseArithmetic
 import IPRADerivations.Analysis.Exponential.Estimates.GaussianExponentialLinearRemainder
 
 /-! For an angular difference of at most a sixth of a turn, the root at a quarter of that angle is within 4/9 of one at every finite clock. -/
@@ -10,43 +11,24 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalVacuumJacobiSigmaHori
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
-open GaussianRationalLowerBounds (lower lower_congr product_lower)
-open GaussianRationalMetric (bounded distanceBounded qsub)
-open GaussianRationalHorner (qmul qadd qmul_canonical ofGaussian_represents)
-open GaussianRationalReciprocal (bounded_product bound_congr)
+open GaussianCoefficientNameBounds (bounded_radius_mono)
+open GaussianRationalMetric (bounded distanceBounded)
+open GaussianRationalHorner (qadd qmul_canonical)
+open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalDistanceOrder (distance_congr distance_triangle_same distance_radius_mono)
 open GaussianRationalSyntheticDivision (qone qadd_sub_cancel)
-open GaussianDominantPairAlgebra (radiusPoint)
 open CharacterRootObservation (rootSample phaseInput)
-open CharacterRootPhaseArithmetic (phaseInput_scale_order)
-open CharacterRootUnitReserve (root_sample_unit_reserve)
-open CharacterRootPhaseCutoffs (phasePrecisionFloor productBudget rootSample_product_nonwrapped_of_order)
-open TerminalVacuumJacobiSigmaBandPhase (phase_bound)
-open TerminalVacuumJacobiOriginFloor (phaseClock)
-open ComplexLogarithmRemainder (normSq normSq_code)
-open private phaseNumerator phaseSlope from IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterRootPhaseArithmetic
+open CharacterRootPhaseArithmetic (phaseInput_radius)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem input (p h r : PTm n)
     (hh : Γ ⊢[PRAAx] le one h) (hr : Γ ⊢[PRAAx] le (num 6*r) h) :
     Γ ⊢[PRAAx] bounded (phaseInput p (num 4*h) r) one (num 3) := by
-  let E := num 4*h
   have hE := Common.one_le_mul (num 4) _ (by ipra_le!) hh
-  have hn : Γ ⊢[PRAAx] normSq (phaseNumerator r) ≐ (two*r)*(two*r) := by
-    apply deriveNat
-    rw [phaseNumerator,normSq_code]
-    simp only [ZT.toZ_ofNat]
-    ipra_simps
-    ring
-  have hs : Γ ⊢[PRAAx] bounded (phaseSlope E r) (two*r) E :=
-    GaussianRationalMetric.bounded_of_cleared _ _ _ _ _ hE hE
-      (ofGaussian_represents _ _ hE)
-      (le_congr (congrMul (.eqRefl _) hn.eqSymm) (mul_comm _ _) (le_refl _))
-  have pi := CharacterPiRadius.piSample_bounded (Γ := Γ) (p+num 3)
+  have b := phaseInput_radius p _ r _ _ hE (le_refl _) (CharacterPiRadius.piSample_bounded (p+num 3))
   exact bounded_radius_mono _ _ _ _ _ (Common.one_le_mul _ _ hE (le_refl _)) (by ipra_le!)
-    (by ipra_le 4*sl hr) (bounded_product _ _ _ _ _ _ hE (le_refl _) hs pi)
+    (by ipra_le 4*sl hr) b
 
 theorem chord (p h r : PTm n)
     (hh : Γ ⊢[PRAAx] le one h) (hr : Γ ⊢[PRAAx] le (num 6*r) h) :

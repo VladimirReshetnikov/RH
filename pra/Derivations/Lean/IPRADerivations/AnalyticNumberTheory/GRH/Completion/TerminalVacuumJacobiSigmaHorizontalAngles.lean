@@ -61,7 +61,7 @@ theorem difference (B : PTm n) (a b : ZT n)
     Γ ⊢[PRAAx] ZT.eq (index false B a b-index true B a b)
       (ZT.ofNat (num 16*(two*B))*halfAddress B a) := by
   have e := multiple (two*B) b (Common.one_le_mul _ _ Common.one_le_two hB) hb
-  simp only [index,mode,stepIndex,Bool.false_eq_true,if_false,if_true]
+  simp only [index,mode,stepIndex,Bool.false_eq_true,ite_false,ite_true]
   ipra_lc [phaseIndex,wave,halfIndex] 16*𝔞 B*ZT.toZ_eq e
 
 theorem align (B : PTm n) (a b : ZT n)

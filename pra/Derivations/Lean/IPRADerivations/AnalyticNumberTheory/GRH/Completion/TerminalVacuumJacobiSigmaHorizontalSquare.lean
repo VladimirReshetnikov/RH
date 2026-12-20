@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumJacobiSigmaHorizontalQuarter
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumJacobiSigmaVerticalLaw
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.RootQuarterPhase
 
 /-! Read a half-angle square at the original observation precision. This also gives a 9/10 bound on the half-angle chord for exponents up to a sixth of a turn. -/
 
@@ -9,20 +10,15 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalVacuumJacobiSigmaHori
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
-open GaussianRationalLowerBounds (lower lower_congr product_lower)
+open GaussianCoefficientNameBounds (unit_positive bounded_radius_mono)
 open GaussianRationalMetric (bounded distanceBounded qsub)
-open GaussianRationalHorner (qmul qadd qmul_canonical ofGaussian_represents)
+open GaussianRationalHorner (qmul qadd)
 open GaussianRationalReciprocal (bounded_product bound_congr)
 open GaussianRationalDistanceOrder (distance_congr distance_triangle_same distance_radius_mono)
-open GaussianRationalSyntheticDivision (qone qadd_sub_cancel)
-open GaussianDominantPairAlgebra (radiusPoint)
-open CharacterRootObservation (rootSample phaseInput)
-open CharacterRootPhaseArithmetic (phaseInput_scale_order)
+open GaussianRationalSyntheticDivision (qone)
+open CharacterRootObservation (rootSample)
 open CharacterRootUnitReserve (root_sample_unit_reserve)
 open CharacterRootPhaseCutoffs (phasePrecisionFloor productBudget rootSample_product_nonwrapped_of_order)
-open TerminalVacuumJacobiSigmaBandPhase (phase_bound)
-open TerminalVacuumJacobiOriginFloor (phaseClock)
 open CharacterRootObservation (subst_rootSample)
 open CharacterRootPhaseArithmetic (rootSample_scale_order)
 open GaussianRationalDistanceOrder (distance_symmetric)
