@@ -1,6 +1,7 @@
 import IPRADerivations.Analysis.Gamma.NegativeAxis.Derivatives.StepQuotients.GaussianGammaNegativeIntervalInverseStepQuotient
 import IPRADerivations.Analysis.Names.FiniteOperations.Sums.GaussianNamedAddRate
 import IPRADerivations.Analysis.Names.Rates.Transport.GaussianNamedRateRadius
+import IPRADerivations.Analysis.Names.Approximation.GaussianSampleBounds
 
 /-!
 # Original Gamma unit-step derivative on every negative interval
@@ -16,9 +17,10 @@ set_option maxHeartbeats 1800000
 namespace LeanProofs.IPRA.Analysis.GaussianGammaNegativeIntervalDerivativeRate
 
 open_ipra
+open GaussianSampleBounds (constant_samples)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianEuclideanDistanceName (pointCN)
-open GaussianGammaCanonicalExponent (constantF constant_regular constant_at)
+open GaussianGammaCanonicalExponent (constantF constant_regular)
 open GaussianGammaNegativeCriticalCorrection (guard)
 open GaussianGammaNegativeCriticalEndpoints (shifted_source)
 open GaussianGammaNegativeIntervalInverseRecurrence (inverse correctionFactor)
@@ -88,13 +90,6 @@ private theorem uniform_bound (F G : PR 2) (x y A B : PTm n)
   simpa only [sampleBound,sh,Syn.shift,PTm.subst_add,GaussianNameBounds.subst_U,three,
     ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
     uniform_bound_at F G (sh x) (sh y) (sh A) (sh B) (var 0) bs aS ys rs
-
-private theorem constant_samples (x M : PTm n) (h : Γ ⊢[PRAAx] bounded x M one) :
-    Γ ⊢[PRAAx] sampleBound constantF x M := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] bounded (Syn.shift x) (Syn.shift M) one :=
-    by simpa [Fm.shift,Syn.shift,one] using h.shift
-  refine .allI ?_
-  exact bound_congr (constant_at (var 0) (Syn.shift x)).eqSymm (.eqRefl _) (.eqRefl _) hs
 
 theorem derivative_part_rate (p a b N D : PTm n) (h : Γ ⊢[PRAAx] guard a b)
     (hE : Γ ⊢[PRAAx] le (minimumDenominator p (b+a) b) D)

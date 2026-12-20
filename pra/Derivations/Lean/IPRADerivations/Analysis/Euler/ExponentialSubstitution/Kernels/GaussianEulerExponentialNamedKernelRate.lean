@@ -4,6 +4,7 @@ import IPRADerivations.Analysis.Names.FiniteOperations.Products.Bounds.GaussianN
 import IPRADerivations.Analysis.Names.Rates.Perturbations.GaussianNamedDifferenceRate
 import IPRADerivations.Analysis.Names.Rates.Transport.GaussianNamedRateTransport
 import IPRADerivations.Analysis.Gamma.EulerProducts.FiniteHeads.GaussianGammaEulerHead
+import IPRADerivations.Analysis.Names.Approximation.GaussianSampleBounds
 
 /-!
 # Actual exponential substitution kernel on a common input disk
@@ -21,7 +22,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerExponentialNamedKernelRate
 open_ipra
 open GaussianRationalPowerDifference (bounded_sum_one)
 open GaussianEulerExponentialSubstitutionNamedKernel
-open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
+open GaussianGammaCanonicalExponent (constantF constant_regular)
 open GaussianRationalHorner (ofGaussian positive_product)
 open GaussianRationalMetric (bounded qnegative distanceBounded)
 open GaussianRationalReciprocal (bound_congr bounded_product bounded_negative)
@@ -111,11 +112,8 @@ theorem linear_rate (f g : PR 2) (z R B S x y A D : PTm n)
     independentRate (linearF f) (linearF g) (linearData f z B x) (linearData g z B y) (R*A) D := by
   have hf := h.andE₂.andE₁.andE₁
   have hg := h.andE₂.andE₁.andE₂
-  have constantBound : Γ ⊢[PRAAx] GaussianNamedMultiplyRate.sampleBound constantF (ofGaussian z B) R := by
-    ipra_enter with [bs := h.andE₁.andE₁, zs := h.andE₁.andE₂]
-    simpa only [GaussianNamedMultiplyRate.sampleBound,GaussianRationalHorner.subst_ofGaussian,Syn.shift] using
-      bound_congr (constant_at (var 0) (ofGaussian (Syn.shift z) (Syn.shift B))).eqSymm (.eqRefl _) (.eqRefl _)
-        (GaussianGammaEulerHead.fraction_disk (Syn.shift z) (Syn.shift R) (Syn.shift B) bs zs)
+  have constantBound := GaussianSampleBounds.constant_samples (ofGaussian z B) R
+    (GaussianGammaEulerHead.fraction_disk z R B h.andE₁.andE₁ h.andE₁.andE₂)
   have raw := GaussianNamedMultiplyRate.independent_rate constantF f constantF g
     (ofGaussian z B) x (ofGaussian z B) y zero one A D S R (le_refl one) h.andE₂.andE₂.andE₁
     (constant_regular _) hf.andE₁ (constant_regular _) hg.andE₁ hf.andE₂ constantBound

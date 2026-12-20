@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.Barnes.Taylor.FirstDerivative.FiniteFactors.GaussianBarnesCanonicalHeadPolynomialDerivative
 import IPRADerivations.Analysis.Names.Rates.DifferenceQuotients.DerivativeRates.GaussianNativeDerivativeQuotientQuadratic
+import IPRADerivations.Analysis.Names.Approximation.GaussianSampleBounds
 
 /-!
 # Named quotient for the original finite Barnes base powers
@@ -15,6 +16,7 @@ set_option maxHeartbeats 1250000
 namespace LeanProofs.IPRA.Analysis.GaussianBarnesCanonicalHeadPolynomialQuotient
 
 open_ipra
+open GaussianSampleBounds (constant_samples)
 open ComplexLogarithmRemainder (add)
 open GaussianBarnesCanonicalBaseProductShift (powerProduct)
 open GaussianBarnesCanonicalHeadPolynomialDerivative (input valueCap slopeCap errorGain powerSlope increment linear step_bound)
@@ -129,14 +131,9 @@ theorem continuity (z h R B H N : PTm n) (hs : Γ ⊢[PRAAx] input z h R B H)
     (powerProduct (add z h) B N) (powerProduct z B N) (continuityGain R N*H) B :=
   GaussianNamedAddRate.constant_rate _ _ _ _ hs.andE₁ (rational_continuity z h R B H N hs hHB)
 
-private theorem constant_sample_bound (x M : PTm n) (hx : Γ ⊢[PRAAx] bounded x M one) :
-    Γ ⊢[PRAAx] sampleBound constantF x M := by
-  ipra_enter with [hx' := hx] using [one]
-  exact bound_congr (constant_at _ _).eqSymm (.eqRefl _) (.eqRefl _) hx'
-
 theorem value_sample_bound (z R B N : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     (hz : Γ ⊢[PRAAx] ComplexLogarithmRemainder.bounded z (R*B)) : Γ ⊢[PRAAx]
     sampleBound constantF (powerProduct z B N) (valueCap R N) :=
-  constant_sample_bound _ _ (GaussianBarnesCanonicalHeadPolynomialDerivative.value_bound z R B N hB hz)
+  constant_samples _ _ (GaussianBarnesCanonicalHeadPolynomialDerivative.value_bound z R B N hB hz)
 
 end LeanProofs.IPRA.Analysis.GaussianBarnesCanonicalHeadPolynomialQuotient

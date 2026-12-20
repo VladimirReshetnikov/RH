@@ -1,6 +1,9 @@
 import IPRADerivations.Analysis.Names.Rates.DifferenceQuotients.NamedIncrements.GaussianNamedIncrementDifferenceQuotient
 import IPRADerivations.Analysis.Names.Rates.Reciprocals.GaussianNamedReciprocalFrozenRate
-import IPRADerivations.Analysis.Euler.PowerScaling.Named.Parameters.GaussianEulerNamedPowerScalingPowerFrozen
+import IPRADerivations.Analysis.Names.Rates.Perturbations.GaussianNamedDifferenceRate
+import IPRADerivations.Analysis.Names.Rates.Transport.GaussianNamedRateRadius
+import IPRADerivations.Analysis.Exponential.Names.Evaluators.GaussianExponentialReference
+import IPRADerivations.Analysis.Names.Approximation.GaussianSampleBounds
 
 /-!
 # Compare an original named increment quotient with a decoded native quotient
@@ -20,8 +23,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianNamedIncrementQuotientFrozenRate
 open_ipra
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianEuclideanDistanceName (pointCN)
-open GaussianEulerNamedPowerScalingPowerFrozen (constant_bound)
-open GaussianGammaCanonicalExponent (constantF constant_regular)
+open GaussianBoundedConstantProductName (constantF constant_regular)
 open GaussianNameBounds (U all_samples_bounded)
 open GaussianNameReciprocal (anchor R R_positive modulus)
 open GaussianNamedInverseRate (independentRate)
@@ -118,7 +120,7 @@ theorem independent_rate (F G L M K : PR 2) (x y u v z a k A C E : PTm n)
   have inv := GaussianNameReciprocal.name_fast K a z hK.andE₁ hK.andE₂
   have hb : Γ ⊢[PRAAx] sampleBound (Diff F G) (dd x y) S := all_samples_bounded _ _ dcn
   have hc : Γ ⊢[PRAAx] sampleBound constantF h (R a) :=
-    constant_bound h (R a) (GaussianNamedReciprocalFrozenRate.frozen_inverse_bound K a z k hK hk)
+    GaussianSampleBounds.constant_samples h (R a) (GaussianNamedReciprocalFrozenRate.frozen_inverse_bound K a z k hK hk)
   exact GaussianNamedMultiplyRate.independent_rate (Rec K) (Diff F G) constantF (Diff L M) (rd a z) (dd x y)
     h (dd u v) (modulus a) (unit k) (A+C) E S (R a) (unit_positive k) hE inv dcn (constant_regular h) ecn hb hc
     (GaussianNamedReciprocalFrozenRate.frozen_rate K a z k hK hk)

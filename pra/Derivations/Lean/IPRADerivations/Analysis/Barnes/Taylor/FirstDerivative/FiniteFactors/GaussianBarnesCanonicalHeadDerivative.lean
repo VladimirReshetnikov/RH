@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.Barnes.Taylor.FirstDerivative.FiniteFactors.GaussianBarnesCanonicalHeadDerivativeJoin
 import IPRADerivations.Analysis.Barnes.Taylor.FirstDerivative.FiniteFactors.GaussianBarnesCanonicalHeadCorrectionExponentialDerivative
+import IPRADerivations.Analysis.Names.Approximation.GaussianSampleBounds
 
 /-!
 # Uniform derivative quotient of the original kept Barnes head
@@ -22,11 +23,10 @@ open GaussianBarnesCanonicalHeadCorrectionExponentialDerivative
   (derivative_regular errorNumerator exponentialBound exponential_samples incrementGain)
 open GaussianBarnesCanonicalHeadDerivativeJoin (derivativeF derivativeData)
 open GaussianBarnesCanonicalHeadExponentialFactors (exponentData)
-open GaussianGammaCanonicalExponent (constantF constant_at)
+open GaussianGammaCanonicalExponent (constantF)
 open GaussianL1 (norm1)
 open GaussianNamedInverseRate (independentRate)
 open GaussianNamedMultiplyRate (sampleBound)
-open GaussianRationalMetric (bounded)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "F" => GaussianBarnesCanonicalHeadCorrectionExponentialDerivative.exponentialF
@@ -61,15 +61,8 @@ def input (z h R B N : PTm n) : Fm PTm n :=
 theorem correction_derivative_samples (z R B N : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     (hz : Γ ⊢[PRAAx] ComplexLogarithmRemainder.bounded z (R*B)) : Γ ⊢[PRAAx]
     sampleBound D (dd z B N) (correctionDerivativeCap R N) := by
-  have hb : Γ ⊢[PRAAx] sampleBound constantF (Slope z B N) (N*(R+one)) := by
-    ipra_enter with [b := hB, h := hz] using [one]
-    let sh (x : PTm n) := Syn.shift x
-    let Δ := Γ.map Fm.shift
-    have core := GaussianBarnesCanonicalHeadCorrectionExponentialDerivative.slope_bound (sh z) (sh B) (sh N) (sh R) b h
-    have sample : Δ ⊢[PRAAx] bounded (ap2 constantF (var 0) (Slope (sh z) (sh B) (sh N))) (sh N*(sh R+one)) one :=
-      GaussianRationalReciprocal.bound_congr (constant_at _ _).eqSymm (.eqRefl _) (.eqRefl _) core
-    simpa only [sampleBound,Syn.shift,sh,Δ,GaussianBarnesCanonicalHeadCorrectionDerivative.subst_slope,
-      PTm.subst_mul,PTm.subst_add,one,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using sample
+  have hb := GaussianSampleBounds.constant_samples (Slope z B N) (N*(R+one))
+    (GaussianBarnesCanonicalHeadCorrectionExponentialDerivative.slope_bound z B N R hB hz)
   exact GaussianNamedBoundedProductObservation.sample_bounds F constantF (exponentData z B N) (Slope z B N) _ _
     (exponential_samples z B N R hB hz) hb
 

@@ -17,38 +17,27 @@ set_option maxHeartbeats 1500000
 namespace LeanProofs.IPRA.Analysis.GaussianGammaNegativeIntervalCenterVariation
 
 open_ipra
-open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
+open GaussianGammaCanonicalExponent (constantF constant_regular)
 open GaussianGammaMinimumSignedStep (centerNumerator centerDenominator increment)
 open GaussianGammaNegativeCriticalCorrection (guard)
 open GaussianGammaNegativeIntervalChordStep (quotientData quotient_input exact_increment increment_distance)
 open GaussianGammaNegativeIntervalChordInverse (poleMargin)
 open GaussianGammaNegativeIntervalChordRate (chordWeight cost original_derivative_rate)
 open GaussianGammaNegativeIntervalGammaSign (signedF signedData)
-open GaussianGammaNegativeIntervalProductSign (signUnit)
+open GaussianGammaNegativeIntervalProductSign (signUnit sign_samples)
 open GaussianGammaReciprocalInverse (gammaF)
 open GaussianNameBounds (all_samples_bounded)
 open GaussianNameRingLaws (zeroF)
 open GaussianNamedInverseRate (independentRate)
-open GaussianNamedMultiplyRate (sampleBound)
 open GaussianRationalHorner (ofGaussian positive_product)
 open GaussianRationalMetric (bounded)
-open GaussianRationalPowerAlgebra (unit_bounded unit_power norm_one)
 open GaussianRationalReciprocal (bound_congr)
-open GaussianRationalSyntheticDivision (qone)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "QF" => GaussianNamedDifferenceQuotient.nameF gammaF gammaF
 local notation "T" => GaussianGammaNegativeIntervalDerivativeTarget.nameF
 local notation "td" => GaussianGammaNegativeIntervalDerivativeTarget.data
 local notation "gd" => GaussianGammaNegativeIntervalNative.data
-
-private theorem sign_samples (N : PTm n) : Γ ⊢[PRAAx] sampleBound constantF (signUnit (succ N)) one := by
-  refine .allI ?_
-  have fixed : Γ.map Fm.shift ⊢[PRAAx] bounded (signUnit (succ (Syn.shift N))) one one :=
-    unit_bounded _ (unit_power _ _ ((GaussianRationalRelativeTwoTerm.norm_negative qone).eqTrans norm_one))
-  simpa only [sampleBound,Syn.shift,GaussianGammaNegativeIntervalProductSign.subst_signUnit,
-    ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
-    bound_congr (constant_at (var 0) (signUnit (succ (Syn.shift N)))).eqSymm (.eqRefl _) (.eqRefl _) fixed
 
 theorem original_center_rate (p a c b N K C z : PTm n) (ha : Γ ⊢[PRAAx] guard a b) (hc : Γ ⊢[PRAAx] guard c b)
     (apart : Γ ⊢[PRAAx] lt a c ⋎ lt c a) (hma : Γ ⊢[PRAAx] poleMargin a b K) (hmc : Γ ⊢[PRAAx] poleMargin c b K)
@@ -95,7 +84,7 @@ theorem signed_center_rate (p a c b N K C z : PTm n) (ha : Γ ⊢[PRAAx] guard a
   have hs := constant_regular (Γ := Γ) s
   have rate := GaussianNamedMultiplyRate.independent_rate constantF gammaF constantF gammaF s x s y
     zero one C' (W*U) (GaussianNameBounds.U gammaF x) one (le_refl one) hd hs hx hs hy
-    (all_samples_bounded gammaF x hx) (sign_samples N)
+    (all_samples_bounded gammaF x hx) (sign_samples (succ N))
     (GaussianNamedAddRate.self_rate constantF s hs) (original_center_rate p a c b N K C z ha hc apart hma hmc residual)
   exact GaussianNamedDifferenceRate.rate_parameters_congr signedF signedF _ _ _ _ _ _
     (by dsimp only [GaussianNamedMultiplyRate.leadingNumerator,C']; ipra_ring)

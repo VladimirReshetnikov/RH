@@ -1,6 +1,7 @@
 import IPRADerivations.Analysis.Barnes.Taylor.Coefficients.ProductCoefficients.GaussianBarnesCanonicalTaylorProductCoefficientName
 import IPRADerivations.Analysis.Names.Scaling.GaussianNamedNaturalScale
 import IPRADerivations.Analysis.Names.Rates.Transport.GaussianNamedUniformRateClosure
+import IPRADerivations.Analysis.Names.Approximation.GaussianSampleBounds
 
 /-!
 # Factorially scaled Barnes Taylor coefficients with the original scalar
@@ -24,7 +25,7 @@ open GaussianBarnesCanonicalTaylorProductCoefficientCauchy (productCoefficient)
 open GaussianBarnesCanonicalTaylorProductCoefficientName (ready)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianEuclideanDistanceName (pointCN)
-open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
+open GaussianGammaCanonicalExponent (constantF constant_regular)
 open GaussianNameArithmetic (multiplyF multiplyData multiply_fast)
 open GaussianNameBounds (U all_samples_bounded)
 open GaussianNameEquivalence (cross_refl cross_symm)
@@ -58,11 +59,8 @@ def finiteData (G : PR 2) (y q z R B r M e : PTm n) : PTm n :=
 def errorNumerator (z R B M e A : PTm n) : PTm n :=
   productBudget A (fact e) (U coefficientF (coefficientData z R B M e)) (U E (baseData z R B))
 
-private theorem natural_constant_bound (i : PTm n) : Γ ⊢[PRAAx] sampleBound C (naturalPoint i) i := by
-  refine .allI ?_
-  simpa [sampleBound,Syn.shift] using
-    GaussianRationalReciprocal.bound_congr (constant_at (var 0) (naturalPoint (Syn.shift i))).eqSymm (.eqRefl _) (.eqRefl _)
-      (GaussianNamedNaturalScale.natural_point_bound (Syn.shift i))
+private theorem natural_constant_bound (i : PTm n) : Γ ⊢[PRAAx] sampleBound C (naturalPoint i) i :=
+  GaussianSampleBounds.constant_samples (naturalPoint i) i (GaussianNamedNaturalScale.natural_point_bound i)
 
 theorem coefficient_regular (z R B M e : PTm n) (hz : Γ ⊢[PRAAx] source z R B) (he : Γ ⊢[PRAAx] le e (previous M)) :
     Γ ⊢[PRAAx] pointCN coefficientF (coefficientData z R B M e) :=

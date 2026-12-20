@@ -3,6 +3,7 @@ import IPRADerivations.Analysis.Euler.Integration.Decay.Damping.GaussianEulerDam
 import IPRADerivations.Analysis.Inequalities.NonnegativeArithmetic.GaussianRationalNonnegativeFractions
 import IPRADerivations.Analysis.Exponential.Estimates.GaussianRationalExponentialTangent
 import IPRADerivations.Analysis.Stirling.Bounds.Multiplicative.GaussianStirlingMultiplicativeBoundsLog
+import IPRADerivations.Analysis.Names.Approximation.GaussianSampleBounds
 
 /-!
 # Sign and separation of the original rising product on each negative interval
@@ -32,9 +33,9 @@ open GaussianRationalMatrixFiniteSums (minusOne negative_as_minusOne)
 open GaussianRationalMetric (qnegative_canonical qnegative_represents)
 open GaussianRationalNonnegativeFractions (fraction_nonnegative)
 open GaussianRationalNonnegativeProducts (nonnegative)
-open GaussianRationalPowerAlgebra (qmul_shuffle)
+open GaussianRationalPowerAlgebra (qmul_shuffle unit_bounded unit_power norm_one)
 open GaussianRationalReciprocal (power power_zero power_succ)
-open GaussianRationalSyntheticDivision (qone_canonical qmul_congr)
+open GaussianRationalSyntheticDivision (qone qone_canonical qmul_congr)
 open GaussianReciprocalHorner (qmul_one_right qmul_associative)
 open GaussianRootAlgebra (equal_of_values re_add im_add re_neg im_neg re_scale im_scale re_one im_one)
 open GaussianStirlingGammaLogarithm (arg)
@@ -60,6 +61,13 @@ ipra_subst signUnit [minusOne]
 ipra_subst signedProduct
 
 ipra_subst lowerPoint
+
+theorem sign_unit_bound (j : PTm n) : Γ ⊢[PRAAx] GaussianRationalMetric.bounded (signUnit j) one one :=
+  unit_bounded _ (unit_power minusOne j ((GaussianRationalRelativeTwoTerm.norm_negative qone).eqTrans norm_one))
+
+theorem sign_samples (j : PTm n) : Γ ⊢[PRAAx]
+    GaussianNamedMultiplyRate.sampleBound GaussianGammaCanonicalExponent.constantF (signUnit j) one :=
+  GaussianSampleBounds.constant_samples (signUnit j) one (sign_unit_bound j)
 
 private theorem magnitude_zero (a b : PTm n) : Γ ⊢[PRAAx] magnitude a b zero ≐ one :=
   prod_zero magnitudeBody (pairT a b)

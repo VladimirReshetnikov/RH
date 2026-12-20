@@ -2,6 +2,7 @@ import IPRADerivations.Analysis.Euler.CompactExhaustion.ParameterBounds.Gaussian
 import IPRADerivations.Analysis.Euler.Integration.Parameters.GaussianEulerIntegrandParameterContinuity
 import IPRADerivations.Analysis.Names.FiniteOperations.Sums.GaussianNamedAddRate
 import IPRADerivations.Analysis.Names.FiniteOperations.Products.Bounds.GaussianNamedMultiplyRate
+import IPRADerivations.Analysis.Names.Approximation.GaussianSampleBounds
 
 /-!
 # Parameter continuity of the original Euler power
@@ -20,7 +21,7 @@ open_ipra
 open GaussianCompactLogarithmBounds (domain)
 open GaussianEulerExponentCompactBounds (source)
 open GaussianEulerIntegrandName (coefficient powerF powerData powerExponentF powerExponentData powerRadius)
-open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
+open GaussianGammaCanonicalExponent (constantF constant_regular)
 open GaussianNamedInverseRate (independentRate)
 open GaussianNamedMultiplyRate (sampleBound leadingNumerator leadingDenominator)
 open GaussianRationalHorner (ofGaussian)
@@ -59,16 +60,9 @@ private theorem logarithm_samples (a b E T : PTm n) (hE : Γ ⊢[PRAAx] le one E
     GaussianCompactLogarithmBounds.sample_bound (var 0) (sh a) (sh b) (sh E) (sh T) he hs
 
 private theorem coefficient_samples (z R B E : PTm n) (hz : Γ ⊢[PRAAx] source z R B E) :
-    Γ ⊢[PRAAx] sampleBound constantF (coefficient z B) (R+one) := by
-  let sh (v : PTm n) := Syn.shift v
-  have hs : Γ.map Fm.shift ⊢[PRAAx] source (sh z) (sh R) (sh B) (sh E) := by
-    simpa [Fm.shift,Syn.shift,sh] using hz.shift
-  refine .allI ?_
-  have k := GaussianEulerIntegrandName.coefficient_bound (sh z) (sh R) (sh B) hs.andE₁ hs.andE₂.andE₂
-  simpa only [sampleBound,Syn.shift,sh,GaussianEulerIntegrandName.subst_coefficient,
-    PTm.subst_add,one,PTm.subst_succ,PTm.subst_zero] using
-    GaussianRationalReciprocal.bound_congr (constant_at (var 0) (coefficient (sh z) (sh B))).eqSymm
-      (.eqRefl _) (.eqRefl _) k
+    Γ ⊢[PRAAx] sampleBound constantF (coefficient z B) (R+one) :=
+  GaussianSampleBounds.constant_samples (coefficient z B) (R+one)
+    (GaussianEulerIntegrandName.coefficient_bound z R B hz.andE₁ hz.andE₂.andE₂)
 
 theorem exponent_rate (z w R B D E T a b H N : PTm n) (h : Γ ⊢[PRAAx] input z w R B D E T a b H N) :
     Γ ⊢[PRAAx] independentRate powerExponentF powerExponentF (powerExponentData z B a b) (powerExponentData w D a b)

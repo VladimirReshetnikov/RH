@@ -3,6 +3,7 @@ import IPRADerivations.Analysis.Euler.PowerScaling.Named.Parameters.GaussianEule
 import IPRADerivations.Analysis.Euler.PowerScaling.Quadrature.GaussianEulerPowerScalingFrozenIntegrand
 import IPRADerivations.Analysis.Names.Rates.Transport.GaussianNamedRateRadius
 import IPRADerivations.Analysis.Names.FiniteOperations.Products.Bounds.GaussianNamedMultiplyRate
+import IPRADerivations.Analysis.Names.Approximation.GaussianSampleBounds
 
 /-!
 # The named inverse scale power at frozen parameters
@@ -32,7 +33,7 @@ open GaussianNamedMultiplyRate (sampleBound)
 open GaussianNameBounds (U all_samples_bounded)
 open GaussianRationalMetric (bounded)
 open GaussianRationalHorner (positive_product)
-open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
+open GaussianGammaCanonicalExponent (constantF constant_regular)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_radius_mono)
 open GaussianRationalReciprocal (bound_congr)
@@ -63,10 +64,8 @@ theorem multiply_same_denominator (F G H K : PR 2) (x y u v A C D M R : PTm n)
     (le_of_eq_add (d := zero) (by unfold GaussianNamedMultiplyRate.leadingNumerator; ipra_ring)) h
 
 theorem constant_bound (w M : PTm n) (hw : Γ ⊢[PRAAx] bounded w M one) :
-    Γ ⊢[PRAAx] sampleBound constantF w M := by
-  ipra_enter with [h := hw]
-  simpa only [sampleBound,Syn.shift] using
-    bound_congr (constant_at (var 0) (Syn.shift w)).eqSymm (.eqRefl _) (.eqRefl _) h
+    Γ ⊢[PRAAx] sampleBound constantF w M :=
+  GaussianSampleBounds.constant_samples w M hw
 
 private theorem frozen_observation_bound (F G : PR 2) (x y s q : PTm n)
     (hf : Γ ⊢[PRAAx] pointCN F x) (hr : Γ ⊢[PRAAx] independentRate F G x y one (unit s)) :

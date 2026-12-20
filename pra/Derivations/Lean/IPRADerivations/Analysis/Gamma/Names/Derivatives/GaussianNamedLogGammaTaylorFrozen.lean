@@ -3,6 +3,7 @@ import IPRADerivations.Analysis.Gamma.Digamma.LogGammaDerivative.GaussianLogGamm
 import IPRADerivations.Analysis.Names.FiniteOperations.Products.Bounds.GaussianNamedMultiplyRate
 import IPRADerivations.Analysis.Exponential.PositiveAxis.NamedValues.GaussianSignedNameExponentialOrder
 import IPRADerivations.Analysis.Names.FiniteOperations.Sums.GaussianNamedSumDifference
+import IPRADerivations.Analysis.Names.Approximation.GaussianSampleBounds
 
 /-!
 # Freezing the first-order term of the named log-Gamma expansion
@@ -19,10 +20,11 @@ set_option maxHeartbeats 650000
 namespace LeanProofs.IPRA.Analysis.GaussianNamedLogGammaTaylorFrozen
 
 open_ipra
+open GaussianSampleBounds (constant_samples)
 open GaussianCoefficientNameBounds (bounded_radius_mono_one unit unit_positive)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianExponentialReference (unit_monotone)
-open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
+open GaussianGammaCanonicalExponent (constantF constant_regular)
 open GaussianLogGammaEulerCommonDenominator (commonImag commonReal common_arguments common_sources left_represents right_represents)
 open GaussianLogGammaEulerDigammaContinuity (canonical_fraction_lipschitz)
 open GaussianLogGammaEulerNamedDigamma (rationalMap)
@@ -102,12 +104,6 @@ private theorem difference_frozen_rate (f g : PR 2) (x y s k : PTm n)
     (cross_refl _ _ (GaussianNamedDifference.name_regular _ _ _ _ hg hf))
     (cross_symm _ _ _ _ (constant_difference r q))
 
-private theorem constant_sample_bound (a R : PTm n) (h : Γ ⊢[PRAAx] bounded a R one) :
-    Γ ⊢[PRAAx] GaussianNamedMultiplyRate.sampleBound constantF a R := by
-  ipra_enter with [hs := h] using [GaussianRationalMetric.subst_bounded, one, ConciseIPRA.PTm.subst_succ,
-    ConciseIPRA.PTm.subst_zero]
-  exact GaussianRationalReciprocal.bound_congr (constant_at (var 0) (Syn.shift a)).eqSymm (.eqRefl _) (.eqRefl _) hs
-
 private theorem sampled_step_bound (f g : PR 2) (x y M R k : PTm n)
     (hf : Γ ⊢[PRAAx] source f x M R) (hg : Γ ⊢[PRAAx] source g y M R) :
     Γ ⊢[PRAAx] bounded (qsub (ap2 g k y) (ap2 f k x)) (two*R) one := by
@@ -183,7 +179,7 @@ theorem frozen_rate (f g : PR 2) (x y M R s k : PTm n)
     GaussianNamedRateTransport.transport _ _ _ _ _ _ _ _ one D hD rhs (cross_refl _ _ hp) rigid
   have product := GaussianNamedMultiplyRate.independent_rate (diffF g f) (psiF f) constantF seriesF
     (diffData y x) d u v two D one D L (two*R) hD hD hleft hp (constant_regular u) hv
-    (all_samples_bounded _ _ hp) (constant_sample_bound u _ (sampled_step_bound f g x y M R k hf hg))
+    (all_samples_bounded _ _ hp) (constant_samples u _ (sampled_step_bound f g x y M R k hf hg))
     (difference_frozen_rate f g x y s k hf.andE₁.andE₁ hg.andE₁.andE₁ hsk) slope
   have reduce := GaussianNamedRateRadius.weaken _ _ _ _
     (GaussianNamedMultiplyRate.leadingNumerator two D one D L (two*R))

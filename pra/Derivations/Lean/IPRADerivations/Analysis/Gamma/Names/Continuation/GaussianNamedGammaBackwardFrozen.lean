@@ -2,6 +2,7 @@ import IPRADerivations.Analysis.Gamma.FunctionalEquations.Recurrence.GaussianNam
 import IPRADerivations.Analysis.Gamma.Names.GaussianNamedGammaLateInput
 import IPRADerivations.Analysis.Names.FiniteOperations.Products.Bounds.GaussianNamedMultiplyRate
 import IPRADerivations.Analysis.Names.Rates.Transport.GaussianNamedRateRadius
+import IPRADerivations.Analysis.Names.Approximation.GaussianSampleBounds
 
 /-!
 # Rounds for the backward Gamma construction at exact native inputs
@@ -19,6 +20,7 @@ set_option maxHeartbeats 1200000
 namespace LeanProofs.IPRA.Analysis.GaussianNamedGammaBackwardFrozen
 
 open_ipra
+open GaussianSampleBounds (constant_samples)
 open GaussianNamedGammaBackwardShift (source minusOneF minusOneData negativeOne reciprocalF reciprocalData
   minus_one_at reciprocal_input nameF data)
 open GaussianNamedRightHalfPlane (numerator denominator radius threshold)
@@ -28,15 +30,14 @@ open GaussianNameBounds (U all_samples_bounded)
 open GaussianNameReciprocal (R anchor lower R_positive)
 open GaussianRationalHorner (ofGaussian canonical ofGaussian_represents ofGaussian_canonical canonical_unique
   qzero qadd_represents qadd_canonical represents_congr positive_product)
-open GaussianRationalMetric (bounded qsub_represents)
-open GaussianRationalReciprocal (qone qone_represents_scaled reciprocal bound_congr)
+open GaussianRationalMetric (qsub_represents)
+open GaussianRationalReciprocal (qone qone_represents_scaled reciprocal)
 open ComplexLogarithmRemainder (scale oneCode zeroCode)
 open GaussianRootAlgebra (sub)
 open GaussianNameArithmetic (multiplyF multiplyData)
 open GaussianNameEquivalence (cross_refl)
-open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
+open GaussianGammaCanonicalExponent (constantF constant_regular)
 open GaussianNamedInverseRate (independentRate)
-open GaussianNamedMultiplyRate (sampleBound)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianFastValueCut (exponent query_budget)
 open GaussianExponentialReference (unit_monotone)
@@ -117,12 +118,6 @@ theorem original_native_lower (f : PR 2) (k x A a : PTm n) (hs : Γ ⊢[PRAAx] s
   GaussianNameReciprocal.lower_congr (minus_one_fraction f k x) (.eqRefl _)
     (GaussianNamedReciprocalFrozenRate.late_lower _ _ _ _ (reciprocal_input f x A a hs) hk)
 
-private theorem constant_bound (w M : PTm n) (hw : Γ ⊢[PRAAx] bounded w M one) :
-    Γ ⊢[PRAAx] sampleBound constantF w M := by
-  ipra_enter with [h := hw]
-  simpa only [sampleBound,Syn.shift] using
-    bound_congr (constant_at (var 0) (Syn.shift w)).eqSymm (.eqRefl _) (.eqRefl _) h
-
 theorem original_positive_quotient_rate (f : PR 2) (s k x A a : PTm n)
     (hs : Γ ⊢[PRAAx] source f x A a)
     (hk : Γ ⊢[PRAAx] le (freezeClock f s x A a) k) :
@@ -156,7 +151,7 @@ theorem original_positive_quotient_rate (f : PR 2) (s k x A a : PTm n)
   have hD := unit_positive (Γ := Γ) t
   have product := GaussianNamedMultiplyRate.independent_rate I G constantF gammaF i g j v
     one (unit t) one (unit t) (U G g) (R a) hD hD hI hG (constant_regular _) regular
-    (all_samples_bounded G g hG) (constant_bound j (R a) bound) paid positiveRate
+    (all_samples_bounded G g hG) (constant_samples j (R a) bound) paid positiveRate
   have budget : Γ ⊢[PRAAx] le ((U G g+R a)*unit s) (unit t) := query_budget (U G g+R a) s
   exact GaussianNamedRateRadius.weaken _ _ _ _ _ _ _ _ (positive_product _ _ hD hD) (unit_positive s)
     (le_congr (by unfold GaussianNamedMultiplyRate.leadingNumerator; ipra_ring) (by ipra_ring)

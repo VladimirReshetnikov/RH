@@ -1,6 +1,7 @@
 import IPRADerivations.Analysis.Names.Rates.DifferenceQuotients.GaussianNamedDifferenceQuotient
 import IPRADerivations.Analysis.Names.Rates.Perturbations.GaussianNamedDifferenceRate
 import IPRADerivations.Analysis.Names.FiniteOperations.Products.Bounds.GaussianNamedMultiplyRate
+import IPRADerivations.Analysis.Names.Approximation.GaussianSampleBounds
 
 /-!
 # Independent rates for original named rational quotients
@@ -17,14 +18,12 @@ namespace LeanProofs.IPRA.Analysis.GaussianNamedDifferenceQuotientRate
 
 open_ipra
 open GaussianEuclideanDistanceName (pointCN)
-open GaussianBoundedConstantProductName (constantF constant_at constant_regular)
-open GaussianNameBounds (U sample_bound subst_U)
+open GaussianBoundedConstantProductName (constantF constant_regular)
+open GaussianNameBounds (U)
 open GaussianNameArithmetic (multiplyF multiplyData)
 open GaussianNamedDifferenceQuotient (nameF data inverse separated inverse_bound)
 open GaussianNamedDifferenceRate (source leadingNumerator leadingDenominator rate_parameters_congr)
 open GaussianNamedInverseRate (independentRate)
-open GaussianNamedMultiplyRate (sampleBound)
-open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalMetric (bounded)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -47,20 +46,8 @@ theorem quotient_rate (F G H K : PR 2) (x y u v h D A B C E : PTm n)
     GaussianNamedDifference.name_regular H K u v hr.andE₂.andE₂.andE₁.andE₁ hr.andE₂.andE₂.andE₁.andE₂
   have hc := constant_regular (Γ := Γ) c
   have hW := GaussianNamedDifferenceRate.denominator_positive B E hr.andE₁.andE₁ hr.andE₁.andE₂
-  have jc : Γ ⊢[PRAAx] sampleBound J X R := by
-    refine .allI ?_
-    have hJs : Γ.map Fm.shift ⊢[PRAAx] pointCN J (Syn.shift X) :=
-      by simpa only [Fm.shift,Syn.shift,GaussianEuclideanDistanceName.subst_pointCN] using hJ.shift
-    change Γ.map Fm.shift ⊢[PRAAx] bounded (ap2 J (var 0) (Syn.shift X)) (Syn.shift R) one
-    rw [show Syn.shift R = U J (Syn.shift X) from subst_U _ J X]
-    exact sample_bound J (Syn.shift X) (var 0) hJs
-  have cc : Γ ⊢[PRAAx] sampleBound constantF c D := by
-    refine .allI ?_
-    have hcBound : Γ ⊢[PRAAx] bounded c D one := inverse_bound h D hs
-    have base := hcBound.shift
-    have bs : Γ.map Fm.shift ⊢[PRAAx] GaussianRationalMetric.bounded (Syn.shift c) (Syn.shift D) one := by
-      simpa only [Fm.shift,Syn.shift,GaussianRationalMetric.subst_bounded,one,PTm.subst_succ,PTm.subst_zero] using base
-    exact bound_congr (constant_at (var 0) (Syn.shift c)).eqSymm (.eqRefl _) (.eqRefl _) bs
+  have jc := GaussianNamedMultiplyRate.actual_name_bound J X hJ
+  have cc := GaussianSampleBounds.constant_samples c D (inverse_bound h D hs)
   have diff : Γ ⊢[PRAAx] independentRate J L X Y N W :=
     GaussianNamedDifferenceRate.original_rate F G H K x y u v A B C E hr
   have product := GaussianNamedMultiplyRate.independent_rate constantF J constantF L c X c Y

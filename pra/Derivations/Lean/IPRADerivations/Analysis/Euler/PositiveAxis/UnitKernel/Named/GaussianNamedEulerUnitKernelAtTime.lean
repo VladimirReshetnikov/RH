@@ -1,6 +1,7 @@
 import IPRADerivations.Analysis.Euler.PositiveAxis.UnitTime.Named.GaussianNamedEulerUnitOuterLogRate
 import IPRADerivations.Analysis.Euler.PositiveAxis.UnitKernel.Named.GaussianNamedEulerUnitKernelFrozenRate
 import IPRADerivations.Analysis.Euler.CompactExhaustion.ParameterBounds.GaussianEulerCompactPowerMajorant
+import IPRADerivations.Analysis.Names.Approximation.GaussianSampleBounds
 
 /-!
 # The genuine named unit kernel at a known rational logarithmic time
@@ -20,7 +21,7 @@ open_ipra
 open GaussianNamedEulerUnitKernel (nameF data lipschitz encodedData)
 open GaussianEulerIntegrandName (coefficient powerF powerData powerExponentF powerExponentData powerRadius)
 open GaussianUnitIntervalInputDecoding (numerator denominator)
-open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
+open GaussianGammaCanonicalExponent (constantF constant_regular)
 open GaussianNameEquivalence (crossEquivalent)
 open GaussianRationalMetric (distanceBounded)
 open GaussianCoefficientNameBounds (unit unit_positive)
@@ -38,14 +39,9 @@ ipra_subst source
 ipra_subst budget
 
 private theorem coefficient_samples (z R B E : PTm n) (h : Γ ⊢[PRAAx] GaussianEulerExponentCompactBounds.source z R B E) :
-    Γ ⊢[PRAAx] GaussianNamedMultiplyRate.sampleBound constantF (coefficient z B) (R+one) := by
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] GaussianEulerExponentCompactBounds.source (Syn.shift z) (Syn.shift R) (Syn.shift B) (Syn.shift E) :=
-    by simpa [Fm.shift,Syn.shift] using h.shift
-  simpa only [GaussianNamedMultiplyRate.sampleBound,GaussianEulerIntegrandName.subst_coefficient,PTm.subst_add,
-    ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero,Syn.shift] using
-    GaussianRationalReciprocal.bound_congr (constant_at (var 0) (coefficient (Syn.shift z) (Syn.shift B))).eqSymm
-      (.eqRefl _) (.eqRefl _) (GaussianEulerIntegrandName.coefficient_bound _ _ _ hs.andE₁ hs.andE₂.andE₂)
+    Γ ⊢[PRAAx] GaussianNamedMultiplyRate.sampleBound constantF (coefficient z B) (R+one) :=
+  GaussianSampleBounds.constant_samples (coefficient z B) (R+one)
+    (GaussianEulerIntegrandName.coefficient_bound z R B h.andE₁ h.andE₂.andE₂)
 
 private theorem frozen_log_samples (c d E : PTm n) (h : Γ ⊢[PRAAx] GaussianEulerUnitCompactTimeBounds.source c d E) :
     Γ ⊢[PRAAx] GaussianNamedMultiplyRate.sampleBound GaussianEulerUnitLogarithmicComposition.nameF

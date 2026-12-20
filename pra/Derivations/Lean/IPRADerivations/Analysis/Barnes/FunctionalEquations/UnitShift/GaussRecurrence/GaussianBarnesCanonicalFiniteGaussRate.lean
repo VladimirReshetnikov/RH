@@ -4,6 +4,7 @@ import IPRADerivations.Analysis.Barnes.TailControl.GaussianBarnesCanonicalUnifor
 import IPRADerivations.Analysis.Gamma.EulerProducts.Approximants.Inverse.GaussianGammaEulerInverseConvergence
 import IPRADerivations.Analysis.Names.FiniteOperations.Products.Bounds.GaussianNamedMultiplyRate
 import IPRADerivations.Analysis.Names.FiniteOperations.Sums.GaussianNamedAddRate
+import IPRADerivations.Analysis.Names.Approximation.GaussianSampleBounds
 
 /-!
 # Uniform rates for the two sides of the original finite Barnes identity
@@ -25,7 +26,7 @@ open GaussianBarnesCanonicalProduct (literalData literal_regular)
 open GaussianBarnesCanonicalValue (prefixF)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianEuclideanDistanceName (pointCN)
-open GaussianGammaCanonicalExponent (constantF constant_regular constant_at)
+open GaussianGammaCanonicalExponent (constantF constant_regular)
 open GaussianGammaAdjacentCutoff (multiply_cross)
 open GaussianGammaEulerHeadLower (translated)
 open GaussianGammaFiniteApproximantName (qF qData q_regular exponential_input)
@@ -114,14 +115,9 @@ private theorem base_error (z S B K : PTm n) (h : Γ ⊢[PRAAx] source (translat
   exact bound_congr (qadd_sub_cancel qone (ofGaussian w D) (ofGaussian_canonical _ _ hd)).eqSymm (.eqRefl _) (.eqRefl _) b
 
 private theorem base_cap (z S B K : PTm n) (hw : Γ ⊢[PRAAx] source (translated z B one) S B)
-    (hK : Γ ⊢[PRAAx] le one K) : Γ ⊢[PRAAx] sampleBound C (C1 z B K) (S+one) := by
-  let w := translated z B one
-  have b := GaussianBarnesCanonicalFactor.base_bound w S B K (.andI hw.andE₁ (.andI hK hw.andE₂))
-  refine .allI ?_
-  let Δ := Γ.map Fm.shift
-  have h : Δ ⊢[PRAAx] bounded (Syn.shift (C1 z B K)) (Syn.shift (S+one)) one := by
-    simpa [GaussianBarnesCanonicalFiniteGaussIdentity.base,Fm.shift,Syn.shift,w,Δ,one] using b.shift
-  simpa [sampleBound,Syn.shift,Δ,one] using bound_congr (constant_at (var 0) (Syn.shift (C1 z B K))).eqSymm (.eqRefl _) (.eqRefl _) h
+    (hK : Γ ⊢[PRAAx] le one K) : Γ ⊢[PRAAx] sampleBound C (C1 z B K) (S+one) :=
+  GaussianSampleBounds.constant_samples (C1 z B K) (S+one)
+    (GaussianBarnesCanonicalFactor.base_bound (translated z B one) S B K (.andI hw.andE₁ (.andI hK hw.andE₂)))
 
 private theorem regular_exponent (z S B K : PTm n)
     (hs : Γ ⊢[PRAAx] GaussianBarnesCanonicalTerminalRemainder.source (translated z B one) S B K) :

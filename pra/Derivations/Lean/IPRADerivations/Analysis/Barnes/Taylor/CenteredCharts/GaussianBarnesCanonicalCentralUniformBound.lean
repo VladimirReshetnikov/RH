@@ -5,6 +5,7 @@ import IPRADerivations.Analysis.FiniteOperations.FiniteSums.GaussianUniformFinit
 import IPRADerivations.Analysis.Names.FiniteOperations.Sums.Observations.GaussianNamedBoundedSumObservation
 import IPRADerivations.Analysis.Names.Approximation.GaussianSampleRadius
 import IPRADerivations.Analysis.Exponential.Estimates.Magnitude.GaussianExponentialSampleBounds
+import IPRADerivations.Analysis.Names.Approximation.GaussianSampleBounds
 
 /-!
 # Disk-uniform bounds for the original Barnes central exponential
@@ -20,14 +21,14 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianBarnesCanonicalCentralUniformBound
 
 open_ipra
+open GaussianSampleBounds (constant_samples widen_samples)
 open GaussianBarnesCanonicalCorrectionShift (total body parameters body_at subst_parameters)
 open GaussianBarnesCanonicalDiskBound (prefactorRadius radius_le)
 open GaussianBarnesCanonicalFactor (exponentRadius correction_bound)
 open GaussianBarnesCanonicalLogCofinal (source)
 open GaussianBarnesCanonicalLogSchedule (initial)
 open GaussianBarnesCanonicalSingleExponential (prefactorExponentData prefixF prefixData exponentF exponentData)
-open GaussianCoefficientNameBounds (bounded_radius_mono_one)
-open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
+open GaussianGammaCanonicalExponent (constantF constant_regular)
 open GaussianGammaFiniteApproximantName (exponentialInputData exponential_input)
 open GaussianNameBounds (U)
 open GaussianNamedMultiplyRate (sampleBound sample_bound_at)
@@ -62,19 +63,6 @@ theorem correction_total_bound (z R B N : PTm n) (hz : Γ ⊢[PRAAx] source z R 
   simpa only [Δ,a,Syn.shift,subst_parameters,exponentRadius,LeanProofs.IPRA.PTm.subst_add,LeanProofs.IPRA.PTm.subst_mul,
     one,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
     bound_congr (body_at (var 0) (a z) (a B)).eqSymm (.eqRefl _) (.eqRefl _) row
-
-private theorem constant_samples (x A : PTm n) (h : Γ ⊢[PRAAx] bounded x A one) :
-    Γ ⊢[PRAAx] sampleBound constantF x A := by
-  ipra_enter with [hs := h] using [one]
-  simpa only [sampleBound,Syn.shift] using bound_congr (constant_at (var 0) (Syn.shift x)).eqSymm
-    (.eqRefl _) (.eqRefl _) hs
-
-private theorem widen_samples (f : PR 2) (x A C : PTm n) (hA : Γ ⊢[PRAAx] le A C)
-    (h : Γ ⊢[PRAAx] sampleBound f x A) : Γ ⊢[PRAAx] sampleBound f x C := by
-  ipra_enter with [hs := h, hAs := hA]
-  let a (v : PTm n) := Syn.shift v
-  simpa only [sampleBound,a,Syn.shift] using
-    bounded_radius_mono_one hAs (sample_bound_at f (a x) (a A) (var 0) hs)
 
 theorem prefix_argument_samples (z R B : PTm n) (hz : Γ ⊢[PRAAx] source z R B) : Γ ⊢[PRAAx]
     sampleBound prefixF (prefixData z R B) (prefixArgumentCap R) := by

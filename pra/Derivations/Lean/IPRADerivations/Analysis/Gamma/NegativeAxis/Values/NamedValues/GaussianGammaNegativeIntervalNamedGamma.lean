@@ -22,24 +22,19 @@ namespace LeanProofs.IPRA.Analysis.GaussianGammaNegativeIntervalNamedGamma
 open_ipra
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianEuclideanDistanceName (pointCN)
-open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
+open GaussianGammaCanonicalExponent (constantF constant_regular)
 open GaussianGammaFiniteApproximantName (exponentialInputData)
 open GaussianGammaNegativeIntervalNamedInput (sampleNumerator sampleDenominator frozen_guard)
 open GaussianGammaNegativeIntervalNamedLog (clock data encodedData nameF name_regular name_real)
 open GaussianGammaNegativeIntervalNamedSign (valueF valueData value_involution value_regular)
-open GaussianGammaNegativeIntervalProductSign (signUnit)
+open GaussianGammaNegativeIntervalProductSign (signUnit sign_samples)
 open GaussianGammaReciprocalInverse (gammaF)
 open GaussianNameBounds (U all_samples_bounded)
 open GaussianNameEquivalence (cross_refl cross_symm)
 open GaussianNameRingLaws (three)
 open GaussianNamedEulerUnitTime (source)
 open GaussianNamedInverseRate (independentRate)
-open GaussianNamedMultiplyRate (sampleBound)
 open GaussianRadiusExponentialLipschitzRate (factor)
-open GaussianRationalMetric (bounded)
-open GaussianRationalPowerAlgebra (unit_bounded unit_power norm_one)
-open GaussianRationalReciprocal (bound_congr)
-open GaussianRationalSyntheticDivision (qone)
 open GaussianStirlingLogDuplication (exponential_regular)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -85,14 +80,6 @@ theorem signed_frozen_rate (f : PR 2) (s k x E N : PTm n) (hs : Γ ⊢[PRAAx] so
     (cross_refl _ _ (signed_regular f x E N hs))
     (cross_symm _ _ _ _ (GaussianGammaNegativeIntervalLogAbsolute.original_exponential a b N h))
 
-private theorem sign_samples (N : PTm n) : Γ ⊢[PRAAx] sampleBound constantF (signUnit (succ N)) one := by
-  refine .allI ?_
-  have fixed : Γ.map Fm.shift ⊢[PRAAx] bounded (signUnit (succ (Syn.shift N))) one one :=
-    unit_bounded _ (unit_power _ _ ((GaussianRationalRelativeTwoTerm.norm_negative qone).eqTrans norm_one))
-  simpa only [sampleBound,Syn.shift,GaussianGammaNegativeIntervalProductSign.subst_signUnit,
-    ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
-    bound_congr (constant_at (var 0) (signUnit (succ (Syn.shift N)))).eqSymm (.eqRefl _) (.eqRefl _) fixed
-
 theorem actual_frozen_rate (f : PR 2) (s k x E N : PTm n) (hs : Γ ⊢[PRAAx] source f x E)
     (late : Γ ⊢[PRAAx] le (clock s E N) k) : Γ ⊢[PRAAx]
     independentRate (actualF f) gammaF (actualData f x E N) (gd (sampleNumerator f k x) (sampleDenominator f k x) N)
@@ -110,7 +97,7 @@ theorem actual_frozen_rate (f : PR 2) (s k x E N : PTm n) (hs : Γ ⊢[PRAAx] so
   have hc := constant_regular (Γ := Γ) c
   have rate := GaussianNamedMultiplyRate.independent_rate constantF (signedF f) constantF S c u c v
     zero one A (unit s) (U (signedF f) u) one (le_refl one) (unit_positive s) hc hu hc hv
-    (all_samples_bounded (signedF f) u hu) (sign_samples N) (GaussianNamedAddRate.self_rate constantF c hc)
+    (all_samples_bounded (signedF f) u hu) (sign_samples (succ N)) (GaussianNamedAddRate.self_rate constantF c hc)
     (signed_frozen_rate f s k x E N hs late)
   have reduced := GaussianNamedDifferenceRate.rate_parameters_congr (actualF f) (valueF S)
     (actualData f x E N) (valueData S N v) _ _ A (unit s)

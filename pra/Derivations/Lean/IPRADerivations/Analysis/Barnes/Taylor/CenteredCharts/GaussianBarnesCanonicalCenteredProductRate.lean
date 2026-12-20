@@ -1,6 +1,7 @@
 import IPRADerivations.Analysis.Barnes.Taylor.CenteredCharts.GaussianBarnesCanonicalCenteredExponentialShift
 import IPRADerivations.Analysis.Barnes.Taylor.FirstDerivative.FiniteFactors.GaussianBarnesCanonicalHeadPolynomialDerivative
 import IPRADerivations.Analysis.Names.FiniteOperations.Products.Bounds.GaussianNamedMultiplyRate
+import IPRADerivations.Analysis.Names.Approximation.GaussianSampleBounds
 
 /-!
 # Transport an exponential increment estimate to the original Barnes value
@@ -16,13 +17,14 @@ set_option maxHeartbeats 950000
 namespace LeanProofs.IPRA.Analysis.GaussianBarnesCanonicalCenteredProductRate
 
 open_ipra
+open GaussianSampleBounds (constant_samples)
 open ComplexLogarithmRemainder (add)
 open GaussianBarnesCanonicalLogCofinal (source)
 open GaussianBarnesCanonicalLogSchedule (initial)
 open GaussianBarnesCanonicalCenteredExponentialShift (baseData valueData head base_regular value_regular shifted_value)
 open GaussianBarnesCanonicalSingleExponential (exponentF)
 open GaussianEuclideanDistanceName (pointCN)
-open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
+open GaussianGammaCanonicalExponent (constantF constant_regular)
 open GaussianNameArithmetic (multiplyF multiplyData multiply_fast)
 open GaussianNameBounds (U all_samples_bounded)
 open GaussianNameEquivalence (cross_refl)
@@ -66,14 +68,6 @@ theorem head_bound (z h R B : PTm n) (hw : Γ ⊢[PRAAx] source (add z h) R B) :
     (.eqRefl _) (.eqRefl _)
     (GaussianBarnesCanonicalHeadPolynomialDerivative.value_bound (add z h) R B (initial R) hw.andE₁ hw.andE₂)
 
-private theorem constant_bound (v M : PTm n) (h : Γ ⊢[PRAAx] bounded v M one) :
-    Γ ⊢[PRAAx] sampleBound C v M := by
-  refine .allI ?_
-  have s : Γ.map Fm.shift ⊢[PRAAx] bounded (Syn.shift v) (Syn.shift M) one :=
-    by simpa [Fm.shift,Syn.shift] using h.shift
-  simpa only [sampleBound,Syn.shift] using
-    bound_congr (constant_at (var 0) (Syn.shift v)).eqSymm (.eqRefl _) (.eqRefl _) s
-
 private theorem multiply_left_rate (f g k : PR 2) (x y u M A D : PTm n)
     (hf : Γ ⊢[PRAAx] pointCN f x) (hg : Γ ⊢[PRAAx] pointCN g y) (hk : Γ ⊢[PRAAx] pointCN k u)
     (hm : Γ ⊢[PRAAx] sampleBound f x M) (hd : Γ ⊢[PRAAx] le one D)
@@ -104,7 +98,7 @@ theorem rate (g : PR 2) (z h R B v A D : PTm n)
   have mid := multiply_left_rate Y I g x y v (U Y x) A D hx hy hg (all_samples_bounded _ _ hx) hd hr
   have outer := multiply_left_rate C (multiplyF Y I) (multiplyF Y g) u
     (multiplyData Y I x y) (multiplyData Y g x v) (headCap R) (U Y x*A) D hu
-    (multiply_fast _ _ _ _ hx hy) (multiply_fast _ _ _ _ hx hg) (constant_bound u _ (head_bound z h R B hw)) hd mid
+    (multiply_fast _ _ _ _ hx hy) (multiply_fast _ _ _ _ hx hg) (constant_samples u _ (head_bound z h R B hw)) hd mid
   have combined : Γ ⊢[PRAAx] independentRate (nameF I) (nameF g) (data I z h R B y)
       (data g z h R B v) (gain z R B*A) D :=
     rate_parameters_congr _ _ _ _ _ _ _ _

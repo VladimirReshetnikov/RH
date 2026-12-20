@@ -6,6 +6,7 @@ import IPRADerivations.Analysis.Logarithm.PositiveAxis.NamedValues.GaussianNamed
 import IPRADerivations.Analysis.Names.Rates.Transport.GaussianNamedRateRadius
 import IPRADerivations.Analysis.Names.FiniteOperations.Sums.GaussianNamedAddRate
 import IPRADerivations.Analysis.Euler.PositiveAxis.UnitTime.Bounds.GaussianEulerUnitCompactTimeBounds
+import IPRADerivations.Analysis.Names.Approximation.GaussianSampleBounds
 
 /-!
 # A uniform modulus for the original negative log-Gamma
@@ -22,8 +23,9 @@ set_option maxHeartbeats 1900000
 namespace LeanProofs.IPRA.Analysis.GaussianGammaNegativeIntervalNamedLogVariation
 
 open_ipra
+open GaussianSampleBounds (constant_samples)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
+open GaussianGammaCanonicalExponent (constantF constant_regular)
 open GaussianGammaNegativeCriticalCorrection (guard)
 open GaussianGammaNegativeIntervalGammaSign (signedF signedData)
 open GaussianGammaNegativeIntervalInverseBound (literal_inverse bound_from_margin)
@@ -31,7 +33,7 @@ open GaussianGammaNegativeIntervalInverseRecurrence (inverse liftedF liftedData 
 open GaussianGammaNegativeIntervalLogAbsolute (nameF nameData)
 open GaussianGammaNegativeIntervalLogAbsoluteRetiming (inputF inputData input_cross log_cross positive_source)
 open GaussianGammaNegativeIntervalNamedLogTerminal (terminalModulus modulus_later terminal_rate)
-open GaussianGammaNegativeIntervalProductSign (signUnit)
+open GaussianGammaNegativeIntervalProductSign (signUnit sign_samples)
 open GaussianGammaNegativeIntervalUniformBounds (positive_bound)
 open GaussianGammaNegativeProductDerivativeInverseRate (inverseGapCost original_inverse_gap_bound)
 open GaussianGammaReciprocalInverse (gammaF)
@@ -42,9 +44,6 @@ open GaussianPositiveRationalLogarithm (fraction)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
 open GaussianRationalHorner (positive_product qmul_canonical)
 open GaussianRationalMetric (bounded distanceBounded)
-open GaussianRationalPowerAlgebra (unit_bounded unit_power norm_one)
-open GaussianRationalReciprocal (bound_congr)
-open GaussianRationalSyntheticDivision (qone)
 open GaussianStirlingGammaLogarithm (gammaData gamma_regular)
 open GaussianStirlingRationalTelescopers (fraction_same)
 
@@ -71,16 +70,6 @@ private theorem inverse_bound (a b E N : PTm n) (h : Γ ⊢[PRAAx] window a b E)
     (le_congr (.eqRefl _) (by ipra_ring)
       (LeanProofs.IPRA.AnalyticNumberTheory.PhiLower.le_mul_mono h.andE₂.andE₂.andE₁
         (GaussianEulerUnitCompactTimeBounds.gap_margin a b E h)))
-
-private theorem constant_samples (x H : PTm n) (h : Γ ⊢[PRAAx] bounded x H one) :
-    Γ ⊢[PRAAx] sampleBound C x H := by
-  let Δ := Γ.map Fm.shift
-  let X := Syn.shift x
-  let K := Syn.shift H
-  have hs : Δ ⊢[PRAAx] bounded X K one := by simpa [Δ,X,K,Fm.shift,Syn.shift,one] using h.shift
-  refine .allI ?_
-  simpa only [sampleBound,Syn.shift,Δ,X,K] using
-    bound_congr (constant_at (var 0) X).eqSymm (.eqRefl _) (.eqRefl _) hs
 
 private theorem terminal_samples (a b : PTm n) (h : Γ ⊢[PRAAx] guard a b) :
     Γ ⊢[PRAAx] sampleBound G (gammaData (b+a) b) GaussianGammaDigammaLocationProduct.gammaCap := by
@@ -132,10 +121,6 @@ private theorem original_gamma_rate (s a c b E N : PTm n)
   exact GaussianNamedRateTransport.transport liftedF liftedF G G _ _ _ _ _ _ hu flat
     (original_inverse_product a b N ha.andE₁) (original_inverse_product c b N hc.andE₁)
 
-private theorem sign_samples (N : PTm n) : Γ ⊢[PRAAx] sampleBound C (signUnit (succ N)) one :=
-  constant_samples (signUnit (succ N)) one
-    (unit_bounded _ (unit_power _ _ ((GaussianRationalRelativeTwoTerm.norm_negative qone).eqTrans norm_one)))
-
 private theorem signed_rate (s a c b E N : PTm n)
     (ha : Γ ⊢[PRAAx] window a b E) (hc : Γ ⊢[PRAAx] window c b E)
     (hIn : Γ ⊢[PRAAx] distanceBounded (fraction a b) (fraction c b) one (unit (terminalModulus s))) :
@@ -151,7 +136,7 @@ private theorem signed_rate (s a c b E N : PTm n)
   have hu := unit_positive (Γ := Γ) s
   have rate := GaussianNamedMultiplyRate.independent_rate C G C G S x S y zero one A U
     (GaussianNameBounds.U G x) one (le_refl one) hu hs hx hs hy
-    (GaussianNameBounds.all_samples_bounded G x hx) (sign_samples N)
+    (GaussianNameBounds.all_samples_bounded G x hx) (sign_samples (succ N))
     (GaussianNamedAddRate.self_rate C S hs) (original_gamma_rate s a c b E N ha hc hIn)
   exact GaussianNamedDifferenceRate.rate_parameters_congr signedF signedF _ _ _ _ _ _
     (by unfold leadingNumerator; ipra_ring) (by unfold leadingDenominator; ipra_ring) rate

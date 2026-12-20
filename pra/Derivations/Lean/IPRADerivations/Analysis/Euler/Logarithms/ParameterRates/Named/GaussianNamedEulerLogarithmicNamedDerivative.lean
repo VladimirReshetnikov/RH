@@ -6,6 +6,7 @@ import IPRADerivations.Analysis.Names.Rates.Reciprocals.GaussianNamedReciprocalF
 import IPRADerivations.Analysis.Names.Rates.Perturbations.GaussianNamedDifferenceRate
 import IPRADerivations.Analysis.Names.FiniteOperations.Products.Bounds.GaussianNamedMultiplyRate
 import IPRADerivations.Analysis.Names.Rates.Transport.GaussianNamedRateRadius
+import IPRADerivations.Analysis.Names.Approximation.GaussianSampleBounds
 
 /-!
 # Logarithmic Euler differentiation along certified nonzero named increments
@@ -23,6 +24,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianNamedEulerLogarithmicNamedDerivative
 
 open_ipra
+open GaussianSampleBounds (constant_samples)
 open GaussianNamedRightHalfPlane (numerator denominator)
 open GaussianNamedGammaSmallIncrementInput (sumData)
 open GaussianNamedGammaIncrementInput (incrementF incrementData)
@@ -32,10 +34,8 @@ open GaussianExponentialSmallPerturbation (smallSamples small_samples_at)
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
 open GaussianExponentialReference (unit_monotone)
 open GaussianRationalHorner (positive_product)
-open GaussianRationalReciprocal (bound_congr)
-open GaussianRationalMetric (bounded)
 open GaussianEuclideanDistanceName (pointCN)
-open GaussianBoundedConstantProductName (constantF constant_at constant_regular)
+open GaussianBoundedConstantProductName (constantF constant_regular)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)
@@ -142,20 +142,6 @@ private theorem total_budget (p a M m t s k : PTm n)
   dsimp only [GaussianNamedMultiplyRate.leadingNumerator,GaussianNamedMultiplyRate.leadingDenominator]
   ipra_le 𝔞 S*sl first+𝔞 U*sl second
 
-private theorem constant_bound (v A : PTm n) (h : Γ ⊢[PRAAx] bounded v A one) :
-    Γ ⊢[PRAAx] GaussianNamedMultiplyRate.sampleBound constantF v A := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] bounded (Syn.shift v) (Syn.shift A) one :=
-    by simpa [Fm.shift,Syn.shift,one] using h.shift
-  refine .allI ?_
-  simpa [GaussianNamedMultiplyRate.sampleBound,Syn.shift] using
-    bound_congr (constant_at (var 0) (Syn.shift v)).eqSymm (.eqRefl _) (.eqRefl _) hs
-
-private theorem actual_name_bound (F : PR 2) (x : PTm n) (h : Γ ⊢[PRAAx] pointCN F x) :
-    Γ ⊢[PRAAx] GaussianNamedMultiplyRate.sampleBound F x (GaussianNameBounds.U F x) := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] pointCN F (Syn.shift x) := by simpa [Fm.shift,Syn.shift] using h.shift
-  refine .allI ?_
-  simpa [GaussianNamedMultiplyRate.sampleBound,Syn.shift] using GaussianNameBounds.sample_bound F (Syn.shift x) (var 0) hs
-
 theorem quotient_comparison (f K : PR 2) (p j x y A a : PTm n) (hs : Γ ⊢[PRAAx] source f K p j x y A a) :
     Γ ⊢[PRAAx] independentRate (quotientF f K)
       (GaussianNamedDifferenceQuotient.nameF (Named (incrementF f)) (Named f)) (quotientData f K j x y A a)
@@ -212,7 +198,8 @@ theorem quotient_comparison (f K : PR 2) (p j x y A a : PTm n) (hs : Γ ⊢[PRAA
   have cmp := GaussianNamedMultiplyRate.independent_rate (GaussianNameReciprocal.nameF K) (diffF N B)
     constantF (diffF L B) (GaussianNameReciprocal.nameData a y) (diffData X Y) inv (diffData W Y)
     V U (num 5) S M (R a) hU hS iCN dCN (constant_regular inv) eCN
-    (actual_name_bound _ _ dCN) (constant_bound inv (R a) (GaussianNamedReciprocalFrozenRate.frozen_inverse_bound K a y k recip late))
+    (GaussianNamedMultiplyRate.actual_name_bound _ _ dCN)
+    (constant_samples inv (R a) (GaussianNamedReciprocalFrozenRate.frozen_inverse_bound K a y k recip late))
     (GaussianNamedReciprocalFrozenRate.frozen_rate K a y k recip late) diff
   apply GaussianNamedRateRadius.weaken _ _ _ _ _ _ one T (positive_product _ _ hU hS) hT ?_ cmp
   exact le_congr (.eqRefl _) (by dsimp only [GaussianNamedMultiplyRate.leadingDenominator,U,S]; ipra_ring)

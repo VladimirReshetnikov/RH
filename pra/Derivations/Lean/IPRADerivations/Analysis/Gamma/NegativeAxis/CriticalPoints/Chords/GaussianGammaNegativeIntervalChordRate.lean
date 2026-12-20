@@ -1,6 +1,7 @@
 import IPRADerivations.Analysis.Gamma.NegativeAxis.CriticalPoints.Chords.GaussianGammaNegativeIntervalChordQuotient
 import IPRADerivations.Analysis.Names.FiniteOperations.Sums.GaussianNamedAddRate
 import IPRADerivations.Analysis.Names.Rates.Transport.GaussianNamedRateRadius
+import IPRADerivations.Analysis.Names.Approximation.GaussianSampleBounds
 
 /-!
 # Signed thin-chord derivative rate on a negative Gamma interval
@@ -17,10 +18,11 @@ set_option maxHeartbeats 1800000
 namespace LeanProofs.IPRA.Analysis.GaussianGammaNegativeIntervalChordRate
 
 open_ipra
+open GaussianSampleBounds (constant_samples)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianFactorBudget (power_positive)
-open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
+open GaussianGammaCanonicalExponent (constantF constant_regular)
 open GaussianGammaMinimumSignedStep (centerNumerator centerDenominator increment separated_norm weight)
 open GaussianGammaNegativeCriticalCorrection (guard)
 open GaussianGammaNegativeCriticalEndpoints (shifted_source)
@@ -34,12 +36,10 @@ open GaussianNameArithmetic (multiplyF multiplyData)
 open GaussianNameBounds (U all_samples_bounded)
 open GaussianNameEquivalence (cross_symm)
 open GaussianNamedInverseRate (independentRate)
-open GaussianNamedMultiplyRate (sampleBound)
 open GaussianNamedRateComposition (symmetric)
 open GaussianRationalDistanceOrder (distance_symmetric)
 open GaussianRationalHorner (positive_product)
-open GaussianRationalMetric (bounded distanceBounded)
-open GaussianRationalReciprocal (bound_congr)
+open GaussianRationalMetric (distanceBounded)
 open GaussianStirlingGammaLogarithm (gammaData gamma_regular)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -81,13 +81,6 @@ private theorem positive_domain (a c b : PTm n) (ha : Γ ⊢[PRAAx] guard a b) (
     Γ ⊢[PRAAx] GaussianGammaMinimumSignedStep.domain (b+a) (b+c) b two :=
   .andI (shifted_source a b ha) (.andI (shifted_source c b hc).andE₁
     (.andI (by ipra_le sl (le_of_lt ha.andE₂)) (by ipra_le sl (le_of_lt hc.andE₂))))
-
-private theorem constant_samples (x M : PTm n) (h : Γ ⊢[PRAAx] bounded x M one) :
-    Γ ⊢[PRAAx] sampleBound constantF x M := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] bounded (Syn.shift x) (Syn.shift M) one :=
-    by simpa [Fm.shift, Syn.shift, one] using h.shift
-  refine .allI ?_
-  exact bound_congr (constant_at (var 0) (Syn.shift x)).eqSymm (.eqRefl _) (.eqRefl _) hs
 
 private theorem derivative_part_rate (p a c b N K : PTm n) (ha : Γ ⊢[PRAAx] guard a b)
     (hc : Γ ⊢[PRAAx] guard c b) (apart : Γ ⊢[PRAAx] lt a c ⋎ lt c a)

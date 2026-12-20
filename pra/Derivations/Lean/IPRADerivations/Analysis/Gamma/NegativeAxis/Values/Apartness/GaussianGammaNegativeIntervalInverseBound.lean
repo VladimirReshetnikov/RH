@@ -24,13 +24,12 @@ open GaussianEulerDampedTimeRate (fraction_product)
 open GaussianFactorBudget (power_positive)
 open GaussianGammaNegativeCriticalCorrection (guard)
 open GaussianGammaNegativeIntervalNative (product local_margin)
-open GaussianGammaNegativeIntervalProductSign (signUnit signedProduct magnitude fraction_readback product_sign)
+open GaussianGammaNegativeIntervalProductSign (signUnit sign_unit_bound signedProduct magnitude fraction_readback product_sign)
 open GaussianGammaPoleMultiplier (multiplier actual_pole_multiplier_inverse)
 open GaussianPositiveRationalLogarithm (fraction)
 open GaussianRationalHorner (qmul ofGaussian_represents positive_product qmul_canonical)
-open GaussianRationalMatrixFiniteSums (minusOne)
 open GaussianRationalMetric (bounded bounded_of_cleared comparison_to_cleared)
-open GaussianRationalPowerAlgebra (qmul_commutative unit_bounded unit_power norm_one)
+open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalReciprocal (bounded_product_one bound_congr)
 open GaussianRationalSyntheticDivision (qone qmul_congr)
 open GaussianReciprocalHorner (qmul_associative)
@@ -49,9 +48,6 @@ theorem literal_inverse (a b N : PTm n) (h : Γ ⊢[PRAAx] guard a b) :
     Γ ⊢[PRAAx] qmul (product a b N) (multiplier (arg a) b (succ N)) ≐ qone :=
   actual_pole_multiplier_inverse (arg a) b one a b (succ N)
     (denominator_positive h) (le_refl one) (denominator_positive h) (local_margin a b h)
-
-private theorem sign_unit_bound (j : PTm n) : Γ ⊢[PRAAx] bounded (signUnit j) one one :=
-  unit_bounded _ (unit_power minusOne j ((GaussianRationalRelativeTwoTerm.norm_negative qone).eqTrans norm_one))
 
 private theorem fraction_bound (E C R : PTm n) (hc : Γ ⊢[PRAAx] le one C)
     (h : Γ ⊢[PRAAx] le E (R*C)) :
