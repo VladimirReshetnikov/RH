@@ -2,10 +2,11 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **548 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **549 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Main themes
 - [Standard numeral evaluation](StandardModel/StandardNumeralEvaluation.lean) reads numerals with `eval_num` and `eval_one`. Use `prove_eq_at_numerals` to turn equality at a fixed valuation into a closed iPRA derivation.
+- [Sequence lookup](StandardModel/StandardSequence.lean) gives the same value whenever the sequence code and index agree, even across environments of different arities.
 - [Signed floor division](SignedFloorOffset.lean) handles fixed charges. If a natural multiple of the quotient exceeds a nonnegative charge, the dividend is at least the denominator.
 
 - [Split a signed sum into independent coordinates](SignedSplit.lean).
@@ -106,7 +107,7 @@ This directory contains **548 Lean modules** providing cross-domain iPRA infrast
 | `Henkin/` | 2 | Naming a parameter and extracting a uniform threshold. |
 | `MaximalContexts/` | 10 | Consistency, closure, bounded search and model truth sets. |
 | `ObservationCut/` | 4 | Observation-cut closure, merging, nerve polarity, and path derivations. |
-| `StandardModel/` | 9 | [Strict binary length](StrictBinaryLength.lean) and its [interpretation](StandardModel/StandardBinaryLength.lean). Natural-number semantics and the standard initial segment in PRA models. |
+| `StandardModel/` | 10 | [Strict binary length](StrictBinaryLength.lean) and its [interpretation](StandardModel/StandardBinaryLength.lean). Natural-number semantics and the standard initial segment in PRA models. |
 | `Transport/` | 4 | Affine carry, object rewriting, pair bounds, and resonance transport. |
 
 ## Catalog and ledgers

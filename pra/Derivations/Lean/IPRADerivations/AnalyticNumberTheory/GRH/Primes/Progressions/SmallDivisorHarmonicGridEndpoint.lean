@@ -23,14 +23,14 @@ open LiteralCharacterBounds (PrincipalEvidence NonprincipalEvidence characterAtN
 open ComparatorHarmonicLogTransfer (HasSmallDivisorCharacterBounds reportSmallDivisorHarmonicSyntax
   prove_small_divisor_harmonic_at_numerals)
 open OneSidedReportScale (reportJ reportL)
-open OneSidedReportScaleTerms (reportJT reportLT read_reportJT read_reportLT)
+open OneSidedReportScaleTerms (read_reportJT read_reportLT)
 open ReportGridAcceptance (principalAt read_principalAt)
 open NonprincipalReportGridAcceptance (nonprincipalAt read_nonprincipalAt)
-open CountedGridResolutionTerm (resolutionT read_resolutionT)
+open CountedGridResolutionTerm (read_resolutionT)
 open WiderBoxCountedMargin (resolution resolution_pos)
 open NonprincipalExponentCoefficient (TableMatches)
 open NonprincipalExponentRightBox (GridCertified vertexGuard_iff)
-open NonprincipalExponentTaylorTable (computedApproximant)
+open NonprincipalExponentTaylorTable (computedApproximant pack)
 open PrincipalRightGridFormula (denominatorT samplingPrecisionT read_denominatorT read_samplingPrecisionT)
 open PrincipalRightBoxGrid (denominator meshBase first vertex)
 open PrincipalApproximantBounds (derivativeCap)
@@ -62,28 +62,31 @@ theorem gridAt_values (C q h J L H D : PTm k) (e : Fin k → ℕ)
     apply (vertexGuard_iff C q h J (samplingPrecisionT D) D S H (num i.val) (num j.val) e hD hS).2
     simpa only [S, read_denominatorT, eval_numeral] using p
 
-private theorem gridAt_congr_schedule (C q h J L H D J' L' H' D' : PTm k) (e : Fin k → ℕ)
+/-- The same table and schedule values give the same grid certificate,
+even in environments of different arities. -/
+theorem gridAt_congr {l : ℕ} {C q h J L H D : PTm k} {e : Fin k → ℕ}
+    {C' q' h' J' L' H' D' : PTm l} {e' : Fin l → ℕ}
     (hq : 0 < termValue q e) (hL : 0 < termValue L e) (hD : 0 < termValue D e)
-    (j : termValue J e = termValue J' e) (l : termValue L e = termValue L' e)
-    (a : termValue H e = termValue H' e) (d : termValue D e = termValue D' e) :
-    GridCertified C q h J L H D e ↔ GridCertified C q h J' L' H' D' e := by
+    (c : termValue C e = termValue C' e') (a : termValue q e = termValue q' e')
+    (b : termValue h e = termValue h' e') (j : termValue J e = termValue J' e')
+    (l₁ : termValue L e = termValue L' e') (r : termValue H e = termValue H' e')
+    (d : termValue D e = termValue D' e') :
+    GridCertified C q h J L H D e ↔ GridCertified C' q' h' J' L' H' D' e' := by
   have x := gridAt_values C q h J L H D e hq hL hD
-  have y := gridAt_values C q h J' L' H' D' e hq (l ▸ hL) (d ▸ hD)
+  have y := gridAt_values C' q' h' J' L' H' D' e' (a ▸ hq) (l₁ ▸ hL) (d ▸ hD)
   dsimp only at x y
   rw [x,y]
-  simp only [computedApproximant, read_samplingPrecisionT, j,l,a,d]
+  simp only [computedApproximant, pack, pairT, eval_add, eval_mul, read_samplingPrecisionT,
+    c, a, b, j, l₁, r, d]
 
 /-- A principal bit accepted at the scheduled resolution is the literal
 principal grid evidence used in the contour bound. -/
 theorem principalEvidence_of_report_acceptance (q n y : ℕ) (hq : 0 < q)
     (h : termValue (principalAt (num q) (num n) (num y) : PTm 0) Fin.elim0 = 1) :
     PrincipalEvidence q n y := by
-  let J := reportJ q y
-  let L := reportL n
-  have nq : 0 < termValue (num q : PTm 0) Fin.elim0 := by rwa [eval_numeral]
-  have cert := (read_principalAt (num q) (num n) (num y) Fin.elim0 nq).1 h
-  refine ⟨resolution q L (J+8), resolution_pos _ _ _, ?_⟩
-  simpa only [eval_numeral, J, L] using cert
+  have cert := read_principalAt (num q) (num n) (num y) Fin.elim0
+  simp only [eval_numeral] at cert
+  exact ⟨resolution q (reportL n) (reportJ q y+8), resolution_pos _ _ _, (cert hq).1 h⟩
 
 set_option maxRecDepth 1500 in
 /-- A nonprincipal bit provides the scheduled grid for the same matching
@@ -93,32 +96,19 @@ theorem nonprincipalEvidence_of_report_acceptance {q n y h : ℕ} (χ : Dirichle
     (hm : TableMatches C (num q) (num h) Fin.elim0 (characterAtNumeral χ))
     (hb : termValue (nonprincipalAt C (num q) (num h) (num n) (num y)) Fin.elim0 = 1) :
     NonprincipalEvidence χ n y := by
-  let e : Fin 0 → ℕ := Fin.elim0
-  let Q : PTm 0 := num q
-  let A : PTm 0 := num h
-  let J := reportJT Q (num y)
-  let L := reportLT (num n : PTm 0)
-  let H := J+num 8
-  let D := resolutionT Q L H
   let δ := resolution q (reportL n) (reportJ q y+8)
-  have qr : 0 < termValue Q e := by rwa [eval_numeral]
-  have jr : termValue J e = reportJ q y := by simp only [J, Q, read_reportJT, eval_numeral]
-  have lr : termValue L e = reportL n := by simp only [L, read_reportLT, eval_numeral]
-  have hr : termValue H e = reportJ q y+8 := by simp only [H, eval_add, eval_numeral, jr]
-  have dr : termValue D e = δ := by simp only [D, δ, Q, read_resolutionT, eval_numeral, lr, hr]
-  have hL : 0 < termValue L e := by rw [lr]; exact Nat.succ_pos _
-  have hδ : 0 < δ := resolution_pos _ _ _
-  have hD : 0 < termValue D e := by rwa [dr]
-  have cert := (read_nonprincipalAt C Q A (num n) (num y) e qr).1 hb
-  have sch := gridAt_congr_schedule C Q A J L H D (num (reportJ q y))
-    (num (reportL n)) (num (reportJ q y+8)) (num δ) e qr hL hD
-    (jr.trans (eval_numeral _ e).symm) (lr.trans (eval_numeral _ e).symm)
-    (hr.trans (eval_numeral _ e).symm) (dr.trans (eval_numeral _ e).symm)
-  refine ⟨C,h,δ,hh,hδ,hm,?_⟩
-  have hlit : 0 < termValue (num (reportL n) : PTm 0) e := (eval_numeral _ e).symm ▸ Nat.succ_pos _
-  have dlit : 0 < termValue (num δ : PTm 0) e := (eval_numeral _ e).symm ▸ hδ
-  exact (NonprincipalExponentGridFormula.holds_gridFormula_iff C Q A (num (reportJ q y)) (num (reportL n))
-    (num (reportJ q y+8)) (num δ) e qr hlit dlit).2 (sch.1 cert)
+  have qr : 0 < termValue (num q : PTm 0) Fin.elim0 := by rwa [eval_numeral]
+  have cert := (read_nonprincipalAt C (num q) (num h) (num n) (num y) Fin.elim0 qr).1 hb
+  refine ⟨C,h,δ,hh,resolution_pos _ _ _,hm,?_⟩
+  apply (NonprincipalExponentGridFormula.holds_gridFormula_iff C (num q) (num h) (num (reportJ q y))
+    (num (reportL n)) (num (reportJ q y+8)) (num δ) Fin.elim0 qr
+    (by rw [eval_numeral]; exact Nat.succ_pos _) (by rw [eval_numeral]; exact resolution_pos _ _ _)).2
+  refine (gridAt_congr qr ?_ ?_ rfl rfl rfl ?_ ?_ ?_ ?_).1 cert
+  · rw [read_reportLT]
+    exact Nat.succ_pos _
+  · rw [read_resolutionT]
+    exact resolution_pos _ _ _
+  all_goals simp only [δ, read_resolutionT, eval_add, read_reportJT, read_reportLT, eval_numeral]
 
 /-- Applying the full divisor-family contour receiver to each small
 modulus only uses evidence for small divisors of the original modulus. -/

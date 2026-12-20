@@ -34,29 +34,20 @@ theorem scans_accept_of_inflated_margin (d t : ℕ) {μ : ℝ} (hμ : 0 < μ)
     termValue (principalFamilyBitUpTo (num (d+1)) (num ((t+100).sqrt)) (num (t+100)) : PTm 0) Fin.elim0 = 1 ∧
     termValue (generatedBitUpTo (num (d+1)) (num ((t+100).sqrt)) (num (t+100)) : PTm 0) Fin.elim0 = 1 := by
   let Q := 18480*(d+1)
-  letI : NeZero Q := ⟨by dsimp only [Q]; omega⟩
+  let : NeZero Q := ⟨by dsimp only [Q]; omega⟩
   have hQ : d+1 ∣ Q := ⟨18480,by dsimp only [Q]; omega⟩
   let n := t+100
-  let e : Fin 0 → ℕ := Fin.elim0
-  let m : PTm 0 := num (d+1)
-  let U : PTm 0 := num n.sqrt
-  let N : PTm 0 := num n
-  have hm : 0 < termValue m e := by rw [show termValue m e = d+1 from eval_numeral _ _]; omega
   have hw := widerBoxesZeroFree_of_common_product (d+1) n Q hQ hμ h
-  refine ⟨(read_principalFamilyBitUpTo m U N e hm).2 ?_,
-    generated_accepts_of_wider_zero_free m U N e hm ?_⟩
+  have principal := read_principalFamilyBitUpTo (num (d+1)) (num n.sqrt) (num n) Fin.elim0
+  have generated := generated_accepts_of_wider_zero_free (num (d+1)) (num n.sqrt) (num n) Fin.elim0
+  simp only [eval_numeral] at principal generated
+  refine ⟨(principal (Nat.succ_pos _)).2 ?_, generated (Nat.succ_pos _) ?_⟩
   · intro q hq _ y hy
-    have hq' : q ∈ (d+1).divisors := by simpa only [m,eval_numeral] using hq
-    have hy' : y = n ∨ y = 2*n := by simpa only [N,eval_numeral] using hy
-    letI : NeZero q := ⟨(Nat.pos_of_mem_divisors hq').ne'⟩
-    have hc := WiderBoxCountedGridPrecision.principal_gridCertified q (reportJ q y) (reportL n)
-      (reportJ q y+8) (Nat.succ_pos _) (Nat.le_refl _) (hw q hq' y hy').1
-    simpa only [N,eval_numeral] using hc
+    let : NeZero q := ⟨(Nat.pos_of_mem_divisors hq).ne'⟩
+    exact WiderBoxCountedGridPrecision.principal_gridCertified q (reportJ q y) (reportL n)
+      (reportJ q y+8) (Nat.succ_pos _) (Nat.le_refl _) (hw q hq y hy).1
   · intro q hq _ χ hχ y hy
-    have hq' : q ∈ (d+1).divisors := by simpa only [m,eval_numeral] using hq
-    have hy' : y = n ∨ y = 2*n := by simpa only [N,eval_numeral] using hy
-    intro z hz
-    exact (hw q hq' y hy').2 χ hχ z (by simpa only [N,eval_numeral] using hz)
+    exact (hw q hq y hy).2 χ hχ
 
 /-- The same inflated margin supplies the closed harmonic derivation through
 the generated executable checks at the fixed input numerals. -/

@@ -1,4 +1,4 @@
-import IPRADerivations.Foundations.StandardModel.StandardArithmetic
+import IPRADerivations.Foundations.StandardModel.StandardSequence
 import IPRADerivations.Foundations.StandardModel.StandardNumeralEvaluation
 import IPRADerivations.Analysis.Polynomials.Determinants.GaussianPolynomialDeterminant
 import Mathlib.Data.List.OfFn
@@ -14,10 +14,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RuntimeDeterminantPermutation
 open_ipra
 open LeanProofs.ConciseIPRA (TermModel)
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms naturalTerms_sound)
-open StandardArithmetic (holds_le holds_lt eval_inst2 eval_pw eval_monus eval_succ eval_zero eval_quo eval_rem eval_var eval_shift)
+open StandardArithmetic (holds_le holds_lt eval_pw eval_monus eval_succ eval_zero eval_quo eval_rem eval_var eval_shift)
 open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_num)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminant (wordCode)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords
   (count words words_nonempty digit word tuple range distinct distinctFrom entriesEqual permutation retained_valid retained_bound
@@ -27,14 +27,7 @@ open scoped Fm
 
 variable {k : ℕ}
 
-def entryValue (p i : ℕ) : ℕ := termValue (entry (var 0 : PTm 2) (var 1)) ![p,i]
-
-theorem eval_entry (P i : PTm k) (e : Fin k → ℕ) :
-    termValue (entry P i) e = entryValue (termValue P e) (termValue i e) := by
-  have eq : inst2 (entry (var 0 : PTm 2) (var 1)) P i = entry P i := by
-    simp only [inst2,subst_entry,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
-  rw [← eq,eval_inst2]
-  rfl
+export LeanProofs.IPRA.Foundations.StandardSequence (entryValue eval_entry)
 
 private theorem tuple_iff (P m : PTm k) (e : Fin k → ℕ) :
     naturalTerms.Holds (tuple P m) e ↔
