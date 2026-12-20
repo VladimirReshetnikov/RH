@@ -1892,8 +1892,11 @@ the determinant is at most `L^r · M^(m-r)`. The proof compares
 determinants and uses no sum over matrix cells: the weighted adjoint is
 the transpose with its columns scaled, so the product rule, the scaling
 rule and the transpose rule give `(∏ w) · det(Y)²` on both sides. The
-bound itself is the [mixed Hadamard bound](Gram/RowGramMixedHadamard.lean)
-for weighted row tables.
+[mixed Hadamard bound](Gram/RowGramMixedHadamard.lean) follows from the
+[per-column inequality](Gram/RowGramColumnHadamard.lean). Give column
+`i` the cap `L` for `i < r` and `M` otherwise. The
+[product of these caps](../RationalArithmetic/FiniteProducts/FactorOperations/RationalTwoBlockProduct.lean)
+is exactly `L^r · M^(m-r)`, even when one group is empty.
 
 When the two caps are natural fractions `a/b` and `c/e`, the
 [same determinant](Gram/RationalGramBound.lean) satisfies
