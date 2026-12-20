@@ -27,41 +27,33 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open LeanProofs.IPRA.Foundations.MasterCertificate (sequence entry subst_sequence subst_entry
   sequence_decode)
-open GaussianPolynomialDeterminantTerms (cell subst_cell one_mul_canonical)
+open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalFiberVandermonde (table subst_table table_lookup)
-open GaussianRationalHorner (qzero)
-open GaussianRationalSyntheticDivision (qone qmul_congr qmul_zero_left qmul_zero_right)
-open GaussianReciprocalHorner (qmul_one_right)
-open GaussianRationalMatrixFiniteSums (scalarData subst_scalarData scalarBody scalar_body_at)
 open RationalAlgebra (add_congr multiply_congr negative_congr add_commutative multiply_commutative
   multiply_negative)
 open RationalArgmin (rationalEq)
 open RationalArithmetic (add multiply negative recode subst_add subst_multiply subst_negative)
 open RationalDeterminantPrimeIntegral (integral subst_integral integral_add integral_multiply
   integral_negative)
-open RationalDivision (divide divide_congr subst_divide subtract subtract_self
-  multiply_one_left multiply_one_right
-  multiply_divide_cancel rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans
-  rationalEq_recode add_rationalEq_congr multiply_rationalEq_congr negative_rationalEq_congr
-  rationalEq_zero_of_zabs_eq_zero
-  rationalEq_add_zero_right rationalEq_add_zero_zero rationalEq_multiply_zero_left
-  rationalEq_multiply_zero_right)
-open RationalGaussianEmbedding (scalarZero scalarOne embed embed_canonical embed_zero embed_one
-  embed_add embed_multiply embed_congr embed_eq_iff subst_scalarZero subst_scalarOne)
-open RationalMatrixAlgebra (isEq isLt condVal isEq_of_eq isEq_of_ne isEq_self isEq_congr
-  isLt_of_lt isLt_of_le isLt_congr isLt_cases condVal_one condVal_zero condVal_congr
-  subst_isEq subst_isLt subst_condVal subst_succ_eq_shift
-  matEq matEq_intro matEq_at matEq_refl matEq_symm matEq_trans matEq_congr subst_matEq
-  matMul matMul_congr matMul_congr_left matMul_congr_right matMul_assoc matMul_id_left matMul_id_right
-  matMul_cell_embedding subst_matMul
-  integralRect integralRect_intro integralRect_at integralRect_congr integralRect_congr_matEq
-  subst_integralRect
-  wellFormedRect wellFormedRect_intro wellFormedRect_at wellFormedRect_matMul
-  identityMat subst_identityMat identityMat_diag identityMat_off
-  unimodular subst_unimodular unimodular_identity unimodular_comp
-  integral_zero integral_one integral_of_rationalEq integral_congr)
-open RationalElementaryMatrices (swapIdx swapIdx_congr swapIdx_r swapIdx_s swapIdx_other swapIdx_lt
-  swapMat matMul_swap_left matMul_swap_right unimodular_swap negVec subst_negVec negVec_at)
+open RationalDivision
+  (divide divide_congr subst_divide subtract_self multiply_one_left multiply_one_right
+   multiply_divide_cancel rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans
+   rationalEq_recode add_rationalEq_congr multiply_rationalEq_congr negative_rationalEq_congr
+   rationalEq_zero_of_zabs_eq_zero rationalEq_add_zero_right rationalEq_add_zero_zero
+   rationalEq_multiply_zero_left rationalEq_multiply_zero_right)
+open RationalGaussianEmbedding (scalarZero scalarOne subst_scalarZero subst_scalarOne)
+open RationalMatrixAlgebra
+  (isEq isLt condVal isEq_of_eq isEq_of_ne isEq_congr isLt_of_lt isLt_of_le isLt_congr isLt_cases
+   condVal_one condVal_zero condVal_congr subst_isEq subst_isLt subst_condVal subst_succ_eq_shift matEq
+   matEq_intro matEq_symm matEq_trans subst_matEq matMul matMul_congr_left matMul_congr_right matMul_assoc
+   matMul_id_left matMul_id_right subst_matMul integralRect integralRect_intro integralRect_at
+   subst_integralRect wellFormedRect_at wellFormedRect_matMul identityMat subst_identityMat identityMat_diag
+   identityMat_off unimodular subst_unimodular unimodular_identity unimodular_comp integral_zero
+   integral_one integral_of_rationalEq integral_congr)
+open RationalElementaryMatrices
+  (swapIdx swapIdx_r swapIdx_s swapIdx_other swapIdx_lt swapMat matMul_swap_left matMul_swap_right
+   unimodular_swap negVec subst_negVec negVec_at matMul_copy_row matMul_copy_col matMul_add_row
+   matMul_add_col)
 open RationalBlockMatrices (subMat subst_subMat subMat_at)
 open RationalPrimeSumFloor (atLeast subst_atLeast)
 open RationalPrimeValuation (nonzero subst_nonzero value subst_value congr_value)
@@ -69,7 +61,6 @@ open RationalPrimeValuationOrder (zle_refl zle_congr atLeast_congr_bound
   atLeast_zero_of_integral atLeast_of_rationalEq_zero atLeast_add atLeast_multiply
   integral_divide_of_le minValPivotRow minValPivotCol subst_minValPivotRow subst_minValPivotCol
   minValPivot_at nonzero_of_rationalEq)
-open RationalRowSpanGaussianEmbedding (matrix subst_matrix matrix_lookup)
 open RationalSupMetric (numeratorOf subst_numeratorOf)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -267,115 +258,20 @@ theorem integralRect_colPivotElimMat (p M k v : PTm n)
 theorem matMul_colPivotElim_left_miss (A M N k v i j : PTm n)
     (hi : Γ ⊢[PRAAx] lt i M) (hj : Γ ⊢[PRAAx] lt j N) (hle : Γ ⊢[PRAAx] le i k) :
     Γ ⊢[PRAAx] rationalEq (cell (matMul (colPivotElimMat M k v) A M M N) i j) (cell A i j) := by
-  have hit : Γ ⊢[PRAAx] inst2 scalarBody i
-      (scalarData (matrix (colPivotElimMat M k v) M M) (matrix A M N) i j) ≐
-      embed (cell A i j) := by
-    have hbody := scalar_body_at (Γ := Γ) (matrix (colPivotElimMat M k v) M M) (matrix A M N) i j i
-    have hL := (matrix_lookup (colPivotElimMat M k v) M M i i hi hi).eqTrans
-      ((embed_congr (colPivotElimMat_diag M k v i i hi hi (.eqRefl i))).eqTrans embed_one)
-    have hA := matrix_lookup A M N i j hi hj
-    have hmul : Γ ⊢[PRAAx] GaussianRationalHorner.qmul qone (embed (cell A i j)) ≐ embed (cell A i j) :=
-      one_mul_canonical (Γ := Γ) (embed (cell A i j)) (embed_canonical (Γ := Γ) (cell A i j))
-    exact hbody.eqTrans ((qmul_congr hL hA).eqTrans hmul)
-  have hzero : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift M) ⟶ neg (var 0 ≐ Syn.shift i) ⟶
-      inst2 scalarBody (var 0)
-        (Syn.shift (scalarData (matrix (colPivotElimMat M k v) M M) (matrix A M N) i j)) ≐ qzero) := by
-    ipra_enter [ht]
-    refine .impI ?_
-    let A₁ := Syn.shift A
-    let M₁ := Syn.shift M
-    let N₁ := Syn.shift N
-    let k₁ := Syn.shift k
-    let v₁ := Syn.shift v
-    let i₁ := Syn.shift i
-    let j₁ := Syn.shift j
-    let t : PTm (n + 1) := var 0
-    let Δ := neg (t ≐ i₁) :: lt t M₁ :: Γ.map Fm.shift
-    have hi₁ : Δ ⊢[PRAAx] lt i₁ M₁ := by
-      simpa only [Δ, i₁, M₁, Fm.shift, subst_lt, Syn.shift] using hi.shift.wk.wk
-    have hle₁ : Δ ⊢[PRAAx] le i₁ k₁ := by
-      simpa only [Δ, i₁, k₁, Fm.shift, subst_le, Syn.shift] using hle.shift.wk.wk
-    have hne : Δ ⊢[PRAAx] neg (i₁ ≐ t) :=
-      .impI (.impE (Prf.hyp0 : Δ ⊢[PRAAx] neg (t ≐ i₁)).wk Prf.hyp0.eqSymm)
-    have hL : Δ ⊢[PRAAx] cell (matrix (colPivotElimMat M₁ k₁ v₁) M₁ M₁) i₁ t ≐ qzero :=
-      (matrix_lookup (colPivotElimMat M₁ k₁ v₁) M₁ M₁ i₁ t hi₁ Prf.hyp1).eqTrans
-        ((embed_congr (colPivotElimMat_miss M₁ k₁ v₁ i₁ t hi₁ Prf.hyp1 hne (.orI₁ hle₁))).eqTrans
-          embed_zero)
-    have hbody := scalar_body_at (Γ := Δ)
-      (matrix (colPivotElimMat M₁ k₁ v₁) M₁ M₁) (matrix A₁ M₁ N₁) i₁ j₁ t
-    have hmul : Δ ⊢[PRAAx] GaussianRationalHorner.qmul
-        (cell (matrix (colPivotElimMat M₁ k₁ v₁) M₁ M₁) i₁ t)
-        (cell (matrix A₁ M₁ N₁) t j₁) ≐ qzero :=
-      (qmul_congr hL (.eqRefl _)).eqTrans (qmul_zero_left _)
-    simpa only [Δ, A₁, M₁, N₁, k₁, v₁, i₁, j₁, t, Syn.shift] using hbody.eqTrans hmul
-  have hsum := RationalMatrixAlgebra.qsum_single_term scalarBody M i
-    (scalarData (matrix (colPivotElimMat M k v) M M) (matrix A M N) i j)
-    (embed (cell A i j)) hi (embed_canonical _) hit hzero
-  exact (embed_eq_iff _ _).iffMp
-    ((matMul_cell_embedding (colPivotElimMat M k v) A M M N i j hi hj).eqTrans hsum)
+  refine matMul_copy_row hi hj hi (colPivotElimMat_diag _ _ _ _ _ hi hi (.eqRefl _)) ?_
+  ipra_enter [hr, hne] with [hi, hle] using [subst_colPivotElimMat]
+  exact colPivotElimMat_miss _ _ _ _ _ hi hr (Order.ne_symm hne) (.orI₁ hle)
 
 theorem matMul_colPivotElim_left_hit (A M N k v i j : PTm n)
     (hk : Γ ⊢[PRAAx] lt k M) (hi : Γ ⊢[PRAAx] lt i M) (hj : Γ ⊢[PRAAx] lt j N)
     (hki : Γ ⊢[PRAAx] lt k i) :
     Γ ⊢[PRAAx] rationalEq (cell (matMul (colPivotElimMat M k v) A M M N) i j)
       (add (cell A i j) (multiply (entry v i) (cell A k j))) := by
-  have hne : Γ ⊢[PRAAx] neg (i ≐ k) :=
-    .impI (lt_irrefl k Fm.bot (lt_congr (.eqRefl k) Prf.hyp0 hki.wk))
-  have h1 : Γ ⊢[PRAAx] inst2 scalarBody i
-      (scalarData (matrix (colPivotElimMat M k v) M M) (matrix A M N) i j) ≐
-      embed (cell A i j) := by
-    have hbody := scalar_body_at (Γ := Γ) (matrix (colPivotElimMat M k v) M M) (matrix A M N) i j i
-    have hL := (matrix_lookup (colPivotElimMat M k v) M M i i hi hi).eqTrans
-      ((embed_congr (colPivotElimMat_diag M k v i i hi hi (.eqRefl i))).eqTrans embed_one)
-    have hA := matrix_lookup A M N i j hi hj
-    have hmul : Γ ⊢[PRAAx] GaussianRationalHorner.qmul qone (embed (cell A i j)) ≐ embed (cell A i j) :=
-      one_mul_canonical (Γ := Γ) (embed (cell A i j)) (embed_canonical (Γ := Γ) (cell A i j))
-    exact hbody.eqTrans ((qmul_congr hL hA).eqTrans hmul)
-  have h2 : Γ ⊢[PRAAx] inst2 scalarBody k
-      (scalarData (matrix (colPivotElimMat M k v) M M) (matrix A M N) i j) ≐
-      embed (multiply (entry v i) (cell A k j)) := by
-    have hbody := scalar_body_at (Γ := Γ) (matrix (colPivotElimMat M k v) M M) (matrix A M N) i j k
-    have hL := (matrix_lookup (colPivotElimMat M k v) M M i k hi hk).eqTrans
-      (embed_congr (colPivotElimMat_hit M k v i k hi hk hki (.eqRefl k)))
-    have hA := matrix_lookup A M N k j hk hj
-    exact hbody.eqTrans ((qmul_congr hL hA).eqTrans (embed_multiply (entry v i) (cell A k j)).eqSymm)
-  have hzero : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift M) ⟶ neg (var 0 ≐ Syn.shift i) ⟶
-      neg (var 0 ≐ Syn.shift k) ⟶
-      inst2 scalarBody (var 0)
-        (Syn.shift (scalarData (matrix (colPivotElimMat M k v) M M) (matrix A M N) i j)) ≐ qzero) := by
-    ipra_enter [ht]
-    refine .impI (.impI ?_)
-    let A₁ := Syn.shift A
-    let M₁ := Syn.shift M
-    let N₁ := Syn.shift N
-    let k₁ := Syn.shift k
-    let v₁ := Syn.shift v
-    let i₁ := Syn.shift i
-    let j₁ := Syn.shift j
-    let t : PTm (n + 1) := var 0
-    let Δ := neg (t ≐ k₁) :: neg (t ≐ i₁) :: lt t M₁ :: Γ.map Fm.shift
-    have hi₁ : Δ ⊢[PRAAx] lt i₁ M₁ := by
-      simpa only [Δ, i₁, M₁, Fm.shift, subst_lt, Syn.shift] using hi.shift.wk.wk.wk
-    have hne_it : Δ ⊢[PRAAx] neg (i₁ ≐ t) :=
-      .impI (.impE (Prf.hyp1 : Δ ⊢[PRAAx] neg (t ≐ i₁)).wk Prf.hyp0.eqSymm)
-    have hL : Δ ⊢[PRAAx] cell (matrix (colPivotElimMat M₁ k₁ v₁) M₁ M₁) i₁ t ≐ qzero :=
-      (matrix_lookup (colPivotElimMat M₁ k₁ v₁) M₁ M₁ i₁ t hi₁ Prf.hyp1.wk).eqTrans
-        ((embed_congr (colPivotElimMat_miss M₁ k₁ v₁ i₁ t hi₁ Prf.hyp1.wk hne_it
-          (.orI₂ Prf.hyp0))).eqTrans embed_zero)
-    have hbody := scalar_body_at (Γ := Δ)
-      (matrix (colPivotElimMat M₁ k₁ v₁) M₁ M₁) (matrix A₁ M₁ N₁) i₁ j₁ t
-    have hmul : Δ ⊢[PRAAx] GaussianRationalHorner.qmul
-        (cell (matrix (colPivotElimMat M₁ k₁ v₁) M₁ M₁) i₁ t)
-        (cell (matrix A₁ M₁ N₁) t j₁) ≐ qzero :=
-      (qmul_congr hL (.eqRefl _)).eqTrans (qmul_zero_left _)
-    simpa only [Δ, A₁, M₁, N₁, k₁, v₁, i₁, j₁, t, Syn.shift] using hbody.eqTrans hmul
-  have hsum := RationalMatrixAlgebra.qsum_two_terms scalarBody M i k
-    (scalarData (matrix (colPivotElimMat M k v) M M) (matrix A M N) i j)
-    (embed (cell A i j)) (embed (multiply (entry v i) (cell A k j)))
-    hi hk hne (embed_canonical _) (embed_canonical _) h1 h2 hzero
-  exact (embed_eq_iff _ _).iffMp
-    ((matMul_cell_embedding (colPivotElimMat M k v) A M M N i j hi hj).eqTrans
-      (hsum.eqTrans (embed_add _ _).eqSymm))
+  refine matMul_add_row hi hj hi hk (Order.ne_symm (Common.ne_of_lt hki))
+    (colPivotElimMat_diag _ _ _ _ _ hi hi (.eqRefl _))
+    (colPivotElimMat_hit _ _ _ _ _ hi hk hki (.eqRefl _)) ?_
+  ipra_enter [hr, hri, hrk] with [hi] using [subst_colPivotElimMat]
+  exact colPivotElimMat_miss _ _ _ _ _ hi hr (Order.ne_symm hri) (.orI₂ hrk)
 
 private theorem matMul_colPivotElim_cancel (M k u w : PTm n)
     (h : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift M) ⟶ lt (Syn.shift k) (var 0) ⟶
@@ -655,105 +551,20 @@ theorem integralRect_rowPivotElimMat (p N k v : PTm n)
 theorem matMul_rowPivotElim_right_miss (A M N k v i j : PTm n)
     (hi : Γ ⊢[PRAAx] lt i M) (hj : Γ ⊢[PRAAx] lt j N) (hle : Γ ⊢[PRAAx] le j k) :
     Γ ⊢[PRAAx] rationalEq (cell (matMul A (rowPivotElimMat N k v) M N N) i j) (cell A i j) := by
-  have hit : Γ ⊢[PRAAx] inst2 scalarBody j
-      (scalarData (matrix A M N) (matrix (rowPivotElimMat N k v) N N) i j) ≐
-      embed (cell A i j) := by
-    have hbody := scalar_body_at (Γ := Γ) (matrix A M N) (matrix (rowPivotElimMat N k v) N N) i j j
-    have hA := matrix_lookup A M N i j hi hj
-    have hR := (matrix_lookup (rowPivotElimMat N k v) N N j j hj hj).eqTrans
-      ((embed_congr (rowPivotElimMat_diag N k v j j hj hj (.eqRefl j))).eqTrans embed_one)
-    exact hbody.eqTrans ((qmul_congr hA hR).eqTrans (qmul_one_right _ (embed_canonical (Γ := Γ) _)))
-  have hzero : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶ neg (var 0 ≐ Syn.shift j) ⟶
-      inst2 scalarBody (var 0)
-        (Syn.shift (scalarData (matrix A M N) (matrix (rowPivotElimMat N k v) N N) i j)) ≐ qzero) := by
-    ipra_enter [ht]
-    refine .impI ?_
-    let A₁ := Syn.shift A
-    let M₁ := Syn.shift M
-    let N₁ := Syn.shift N
-    let k₁ := Syn.shift k
-    let v₁ := Syn.shift v
-    let i₁ := Syn.shift i
-    let j₁ := Syn.shift j
-    let t : PTm (n + 1) := var 0
-    let Δ := neg (t ≐ j₁) :: lt t N₁ :: Γ.map Fm.shift
-    have hj₁ : Δ ⊢[PRAAx] lt j₁ N₁ := by
-      simpa only [Δ, j₁, N₁, Fm.shift, subst_lt, Syn.shift] using hj.shift.wk.wk
-    have hle₁ : Δ ⊢[PRAAx] le j₁ k₁ := by
-      simpa only [Δ, j₁, k₁, Fm.shift, subst_le, Syn.shift] using hle.shift.wk.wk
-    have hR : Δ ⊢[PRAAx] cell (matrix (rowPivotElimMat N₁ k₁ v₁) N₁ N₁) t j₁ ≐ qzero :=
-      (matrix_lookup (rowPivotElimMat N₁ k₁ v₁) N₁ N₁ t j₁ Prf.hyp1 hj₁).eqTrans
-        ((embed_congr (rowPivotElimMat_miss N₁ k₁ v₁ t j₁ Prf.hyp1 hj₁ Prf.hyp0
-          (.orI₂ hle₁))).eqTrans embed_zero)
-    have hbody := scalar_body_at (Γ := Δ)
-      (matrix A₁ M₁ N₁) (matrix (rowPivotElimMat N₁ k₁ v₁) N₁ N₁) i₁ j₁ t
-    have hmul : Δ ⊢[PRAAx] GaussianRationalHorner.qmul (cell (matrix A₁ M₁ N₁) i₁ t)
-        (cell (matrix (rowPivotElimMat N₁ k₁ v₁) N₁ N₁) t j₁) ≐ qzero :=
-      (qmul_congr (.eqRefl _) hR).eqTrans (qmul_zero_right _)
-    simpa only [Δ, A₁, M₁, N₁, k₁, v₁, i₁, j₁, t, Syn.shift] using hbody.eqTrans hmul
-  have hsum := RationalMatrixAlgebra.qsum_single_term scalarBody N j
-    (scalarData (matrix A M N) (matrix (rowPivotElimMat N k v) N N) i j)
-    (embed (cell A i j)) hj (embed_canonical _) hit hzero
-  exact (embed_eq_iff _ _).iffMp
-    ((matMul_cell_embedding A (rowPivotElimMat N k v) M N N i j hi hj).eqTrans hsum)
+  refine matMul_copy_col hi hj hj (rowPivotElimMat_diag _ _ _ _ _ hj hj (.eqRefl _)) ?_
+  ipra_enter [hr, hne] with [hj, hle] using [subst_rowPivotElimMat]
+  exact rowPivotElimMat_miss _ _ _ _ _ hr hj hne (.orI₂ hle)
 
 theorem matMul_rowPivotElim_right_hit (A M N k v i j : PTm n)
     (hk : Γ ⊢[PRAAx] lt k N) (hi : Γ ⊢[PRAAx] lt i M) (hj : Γ ⊢[PRAAx] lt j N)
     (hkj : Γ ⊢[PRAAx] lt k j) :
     Γ ⊢[PRAAx] rationalEq (cell (matMul A (rowPivotElimMat N k v) M N N) i j)
       (add (cell A i j) (multiply (cell A i k) (entry v j))) := by
-  have hne : Γ ⊢[PRAAx] neg (j ≐ k) :=
-    .impI (lt_irrefl k Fm.bot (lt_congr (.eqRefl k) Prf.hyp0 hkj.wk))
-  have h1 : Γ ⊢[PRAAx] inst2 scalarBody j
-      (scalarData (matrix A M N) (matrix (rowPivotElimMat N k v) N N) i j) ≐
-      embed (cell A i j) := by
-    have hbody := scalar_body_at (Γ := Γ) (matrix A M N) (matrix (rowPivotElimMat N k v) N N) i j j
-    have hA := matrix_lookup A M N i j hi hj
-    have hR := (matrix_lookup (rowPivotElimMat N k v) N N j j hj hj).eqTrans
-      ((embed_congr (rowPivotElimMat_diag N k v j j hj hj (.eqRefl j))).eqTrans embed_one)
-    exact hbody.eqTrans ((qmul_congr hA hR).eqTrans (qmul_one_right _ (embed_canonical (Γ := Γ) _)))
-  have h2 : Γ ⊢[PRAAx] inst2 scalarBody k
-      (scalarData (matrix A M N) (matrix (rowPivotElimMat N k v) N N) i j) ≐
-      embed (multiply (cell A i k) (entry v j)) := by
-    have hbody := scalar_body_at (Γ := Γ) (matrix A M N) (matrix (rowPivotElimMat N k v) N N) i j k
-    have hA := matrix_lookup A M N i k hi hk
-    have hR := (matrix_lookup (rowPivotElimMat N k v) N N k j hk hj).eqTrans
-      (embed_congr (rowPivotElimMat_hit N k v k j hk hj (.eqRefl k) hkj))
-    exact hbody.eqTrans ((qmul_congr hA hR).eqTrans (embed_multiply (cell A i k) (entry v j)).eqSymm)
-  have hzero : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶ neg (var 0 ≐ Syn.shift j) ⟶
-      neg (var 0 ≐ Syn.shift k) ⟶
-      inst2 scalarBody (var 0)
-        (Syn.shift (scalarData (matrix A M N) (matrix (rowPivotElimMat N k v) N N) i j)) ≐ qzero) := by
-    ipra_enter [ht]
-    refine .impI (.impI ?_)
-    let A₁ := Syn.shift A
-    let M₁ := Syn.shift M
-    let N₁ := Syn.shift N
-    let k₁ := Syn.shift k
-    let v₁ := Syn.shift v
-    let i₁ := Syn.shift i
-    let j₁ := Syn.shift j
-    let t : PTm (n + 1) := var 0
-    let Δ := neg (t ≐ k₁) :: neg (t ≐ j₁) :: lt t N₁ :: Γ.map Fm.shift
-    have hj₁ : Δ ⊢[PRAAx] lt j₁ N₁ := by
-      simpa only [Δ, j₁, N₁, Fm.shift, subst_lt, Syn.shift] using hj.shift.wk.wk.wk
-    have hR : Δ ⊢[PRAAx] cell (matrix (rowPivotElimMat N₁ k₁ v₁) N₁ N₁) t j₁ ≐ qzero :=
-      (matrix_lookup (rowPivotElimMat N₁ k₁ v₁) N₁ N₁ t j₁ Prf.hyp1.wk hj₁).eqTrans
-        ((embed_congr (rowPivotElimMat_miss N₁ k₁ v₁ t j₁ Prf.hyp1.wk hj₁ Prf.hyp1
-          (.orI₁ Prf.hyp0))).eqTrans embed_zero)
-    have hbody := scalar_body_at (Γ := Δ)
-      (matrix A₁ M₁ N₁) (matrix (rowPivotElimMat N₁ k₁ v₁) N₁ N₁) i₁ j₁ t
-    have hmul : Δ ⊢[PRAAx] GaussianRationalHorner.qmul (cell (matrix A₁ M₁ N₁) i₁ t)
-        (cell (matrix (rowPivotElimMat N₁ k₁ v₁) N₁ N₁) t j₁) ≐ qzero :=
-      (qmul_congr (.eqRefl _) hR).eqTrans (qmul_zero_right _)
-    simpa only [Δ, A₁, M₁, N₁, k₁, v₁, i₁, j₁, t, Syn.shift] using hbody.eqTrans hmul
-  have hsum := RationalMatrixAlgebra.qsum_two_terms scalarBody N j k
-    (scalarData (matrix A M N) (matrix (rowPivotElimMat N k v) N N) i j)
-    (embed (cell A i j)) (embed (multiply (cell A i k) (entry v j)))
-    hj hk hne (embed_canonical _) (embed_canonical _) h1 h2 hzero
-  exact (embed_eq_iff _ _).iffMp
-    ((matMul_cell_embedding A (rowPivotElimMat N k v) M N N i j hi hj).eqTrans
-      (hsum.eqTrans (embed_add _ _).eqSymm))
+  refine matMul_add_col hi hj hj hk (Order.ne_symm (Common.ne_of_lt hkj))
+    (rowPivotElimMat_diag _ _ _ _ _ hj hj (.eqRefl _))
+    (rowPivotElimMat_hit _ _ _ _ _ hk hj (.eqRefl _) hkj) ?_
+  ipra_enter [hr, hrj, hrk] with [hj] using [subst_rowPivotElimMat]
+  exact rowPivotElimMat_miss _ _ _ _ _ hr hj hrj (.orI₁ hrk)
 
 private theorem matMul_rowPivotElim_cancel (N k u w : PTm n)
     (h : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶ lt (Syn.shift k) (var 0) ⟶

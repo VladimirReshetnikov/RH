@@ -42,7 +42,7 @@ open RationalRowSpanGaussianEmbedding
     combination_embedding columnBody)
 open RationalGaussianEmbedding
   (scalarZero scalarOne embed subst_embed embed_eq_iff embed_congr embed_equal embed_zero
-    embed_one embed_multiply embed_canonical)
+    embed_one embed_add embed_multiply embed_canonical)
 open GaussianScalarDeterminant (scalarRowEqual scalarCellsEqual subst_scalarCellsEqual scalar_det_congr)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant determinant_embedding)
 open RationalMatrixProductDeterminant (product subst_product product_cell determinant_product)
@@ -914,6 +914,32 @@ theorem matMul_cell_single {A B M N K i j k : PTm n}
   unfold RationalSumSingle.supportedAt
   ipra_enter [hr, hne] using [GaussianRationalRowSpan.subst_columnData, subst_entry, subst_inst2]
   exact (matMul_term _ _ _ _ _).eqTrans ((off.allOpen.wk.wk.impE hr).impE hne)
+
+private theorem embedded_product_term {A B M K N i j k : PTm n}
+    (hi : Γ ⊢[PRAAx] lt i M) (hk : Γ ⊢[PRAAx] lt k K) (hj : Γ ⊢[PRAAx] lt j N) :
+    Γ ⊢[PRAAx] inst2 scalarBody k (scalarData (matrix A M K) (matrix B K N) i j) ≐
+      embed (multiply (cell A i k) (cell B k j)) :=
+  (scalar_body_at _ _ _ _ _).eqTrans
+    ((qmul_congr (matrix_lookup _ _ _ _ _ hi hk) (matrix_lookup _ _ _ _ _ hk hj)).eqTrans
+      (embed_multiply _ _).eqSymm)
+
+/-- Evaluate a product entry with two possible nonzero summands, in either order. -/
+theorem matMul_cell_pair {A B M K N i j a b : PTm n}
+    (hi : Γ ⊢[PRAAx] lt i M) (hj : Γ ⊢[PRAAx] lt j N)
+    (ha : Γ ⊢[PRAAx] lt a K) (hb : Γ ⊢[PRAAx] lt b K) (hne : Γ ⊢[PRAAx] neg (a ≐ b))
+    (off : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift K) ⟶ neg (var 0 ≐ Syn.shift a) ⟶
+      neg (var 0 ≐ Syn.shift b) ⟶
+      multiply (cell (Syn.shift A) (Syn.shift i) (var 0)) (cell (Syn.shift B) (var 0) (Syn.shift j)) ≐ scalarZero)) :
+    Γ ⊢[PRAAx] rationalEq (cell (matMul A B M K N) i j)
+      (RationalArithmetic.add (multiply (cell A i a) (cell B a j)) (multiply (cell A i b) (cell B b j))) := by
+  refine (embed_eq_iff _ _).iffMp ((matMul_cell_embedding _ _ _ _ _ _ _ hi hj).eqTrans
+    (Prf.eqTrans ?_ (embed_add _ _).eqSymm))
+  unfold scalarDot
+  refine qsum_two_terms scalarBody K a b _ _ _ ha hb hne (embed_canonical _) (embed_canonical _)
+    (embedded_product_term hi ha hj) (embedded_product_term hi hb hj) ?_
+  ipra_enter [hk, hka, hkb] with [hi, hj] using [subst_scalarData, subst_matrix, subst_qzero, subst_inst2]
+  refine (embedded_product_term hi hk hj).eqTrans ?_
+  exact (embed_congr (((off.allOpen.wk.wk.wk.impE hk).impE hka).impE hkb)).eqTrans embed_zero
 
 theorem matMul_id_left (A M N : PTm n) :
     Γ ⊢[PRAAx] matEq (matMul (identityMat M) A M M N) A M N := by

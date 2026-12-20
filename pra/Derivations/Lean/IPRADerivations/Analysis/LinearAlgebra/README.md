@@ -155,6 +155,20 @@ matrix with blocks `U` and `V` gives `[YU ZV]`. The
 [proof](Local/RationalLocalLattice.lean) uses the prefix for columns of
 `YU` and the suffix for columns of `ZV`.
 
+### Sparse rows and columns
+
+When only one or two terms can contribute to a dot product, use
+[`matMul_cell_single`](Local/RationalMatrixAlgebra.lean) or
+[`matMul_cell_pair`](Local/RationalMatrixAlgebra.lean). For two
+indices, prove they are distinct and that all other summands vanish.
+The two selected entries can themselves be zero.
+
+For example, a row with entries `1` at `a` and `c` at `b` and zeros elsewhere
+selects row `a` plus `c` times row `b` from the right factor.
+Use [`matMul_add_row`](Local/RationalElementaryMatrices.lean) for this operation or `matMul_copy_row` for a unit row.
+The column versions apply on the right. The
+[pivot proofs](Local/RationalPivotElimination.lean) use both versions.
+
 ### Splitting a rectangle into blocks
 
 A slice `subMat A r c m n` starts at row `r` and column `c` and has size
