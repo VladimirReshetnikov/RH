@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.ValuationBounds
 import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.NaturalAgreement
+import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalPrimeFactors
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalPrimeIntegralSum
 import IPRADerivations.Core.OrderTactics
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.GcdFiber
@@ -20,6 +21,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory
 open Primes (prime)
 open GaussianRationalSyntheticBounds (natCode natCode_represents)
 open RationalArithmetic (multiply multiply_guard)
+open RationalPrimeValuation (nonzero)
 open RationalNormalForm (wellFormed)
 open RationalRepresentations (represents_multiply represents_self)
 open RationalAlgebra (multiply_associative multiply_add multiply_negative add_congr)
@@ -59,6 +61,28 @@ theorem scaled_reflect (p u k z x : PTm n) (hp : Γ ⊢[PRAAx] prime p)
 
 #print axioms cancel_power
 #print axioms scaled_reflect
+
+/-- Scaling a natural code by p^u preserves failure of divisibility at the shifted exponent. -/
+theorem preserve_obstruction (p u K z w t : PTm n)
+    (hp : Γ ⊢[PRAAx] prime p) (hz : Γ ⊢[PRAAx] z ≐ natCode (pw p u * t))
+    (h : Γ ⊢[PRAAx] w ≐ natCode t)
+    (live : Γ ⊢[PRAAx] neg (sDivisible p K w)) :
+    Γ ⊢[PRAAx] neg (sDivisible p (u+K) z) := by
+  refine .impI (live.wk.impE (sDivisible_congr p K h.wk.eqSymm (.andI (nat_integral p t hp.wk) ?_)))
+  exact dvd_congr (natural_size t).eqSymm (scaled_reflect p u K z t hp.wk hz.wk Prf.hyp0)
+
+/-- If a product represents this scaled code, each factor is nonzero. Retain the
+divisibility obstruction on the product together with the right factor's nonvanishing. -/
+theorem unscale_sum (p u K x r w t : PTm n)
+    (hp : Γ ⊢[PRAAx] prime p) (hz : Γ ⊢[PRAAx] multiply r x ≐ natCode (pw p u * t))
+    (h : Γ ⊢[PRAAx] w ≐ natCode t)
+    (live : Γ ⊢[PRAAx] neg (sDivisible p K w)) :
+    Γ ⊢[PRAAx] nonzero x ⋏ neg (sDivisible p (u+K) (multiply r x)) := by
+  have ne := preserve_obstruction p u K _ w t hp hz h live
+  exact .andI (RationalPrimeFactors.factors r x (natural_nonzero _ _ _ _ hp hz ne)).andE₂ ne
+
+#print axioms preserve_obstruction
+#print axioms unscale_sum
 
 theorem cancel_divisible_power (p k v z : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hz : Γ ⊢[PRAAx] wellFormed z)

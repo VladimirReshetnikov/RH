@@ -1,5 +1,5 @@
 import IPRADerivations.Foundations.GeneratedModels.Derivations
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMinorMomentUnscale
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMinorMomentDetection
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullBlendMass
 
 /-! For actual network records, the original block hypotheses give
@@ -14,7 +14,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.MinorMoment
 
 open_ipra
 open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
-open LeanProofs.IPRA.Foundations.MaximalContexts (item)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open SpreadCodedPAdicIntegrality (sDivisible)
@@ -38,15 +37,13 @@ theorem record_column (X V G C m P k u b j : PTm 1) (E : PTm 2)
       sDivisible a.p (u + succ (succ P)) (clearedColumn a T P k l (pw a.p u) b j E) ∉ theory M x := by
   intro T A
   have nz := Blend.mass_nonzero a X V G C m k blocks
-  have use := ipra_uses [hb, hB]
-  have h := of_derivation use
-    (radix_range b (inst2 E j (var 0)) a.Q _ (item use 0) (item use 1))
+  have h := of_derivation (ipra_uses [hb, hB])
+    (radix_range b (inst2 E j (var 0)) a.Q _ Prf.hyp0 Prf.hyp1)
   obtain ⟨l,hl,live⟩ := column_survives a T P k u b j E hp hk ok nz h
   have ne : neg (sDivisible a.p (u + succ (succ P))
     (clearedColumn a T P k l (pw a.p u) b j E)) ∈ theory M x := live
-  have ctx := ipra_uses [hp, nz, h, ne]
-  exact ⟨l,hl,of_derivation ctx (unscale a T P k l (pw a.p u) b j _ E
-    (item ctx 0) (item ctx 1) (item ctx 2) (item ctx 3)),live⟩
+  exact ⟨l,hl,of_derivation (ipra_uses [hp, nz, h, ne])
+    (unscale a T P k l (pw a.p u) b j _ E Prf.hyp0 Prf.hyp1 Prf.hyp2 Prf.hyp3),live⟩
 
 #print axioms record_column
 
