@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.BoundedInductTactic
 import IPRADerivations.Algebra.QuadraticTowerMultiplicationNegative
 import IPRADerivations.Algebra.QuadraticTowerSignCoherence
 import IPRADerivations.Algebra.QuadraticIntegerSignDispatch
@@ -131,7 +132,6 @@ theorem dispatch_negative (s t u : PTm n) (hs : Γ ⊢[PRAAx] lt s (succ two)) (
       · ipra_branch hne with [hs, ht, hu, hsn, htn]
         exact dispatch_negative_opposite s t u hs ht hu hsn htn hne
 
-
 theorem ground_negative (q : PTm n) : Γ ⊢[PRAAx]
     QuadraticTowerSignTable.groundTag (RationalArithmetic.negative q) ≐ opposite (QuadraticTowerSignTable.groundTag q) :=
   (QuadraticTowerSignTable.ground_tag_native _).eqTrans
@@ -164,19 +164,10 @@ ipra_subst rowLaw
   simp only [Syn.shift,QuadraticTowerArrayCodec.subst_horizon,Syn.subst_subst]
 ipra_subst localLaw [Syn.subst_shift, Syn.shift_subst]
 
-def rowSyntax (h B D S b u : PTm n) : BFm n := .imp (QuadraticTowerMultiplicationHeight.radicandsSyntax D h b)
-  (.imp (QuadraticTowerMultiplicationHeight.heightSyntax h (word h b u) b)
-    (.eq (read h B S (negated h (word h b u))) (opposite (read h B S (word h b u)))))
-def heightRowsSyntax (h B D S b : PTm n) : BFm n := .all (horizon h b)
-  (rowSyntax (Syn.shift h) (Syn.shift B) (Syn.shift D) (Syn.shift S) (Syn.shift b) (var 0))
-def localSyntax (h B D S : PTm n) : BFm n := .all (succ B)
-  (heightRowsSyntax (Syn.shift h) (Syn.shift B) (Syn.shift D) (Syn.shift S) (var 0))
-theorem row_formula (h B D S b u : PTm n) : formula (rowSyntax h B D S b u) = rowLaw h B D S b u := by
-  simp [rowSyntax,rowLaw,formula,QuadraticTowerMultiplicationHeight.radicands_formula,QuadraticTowerMultiplicationHeight.height_formula]
-theorem height_rows_formula (h B D S b : PTm n) : formula (heightRowsSyntax h B D S b) = atHeight h B D S b := by
-  simp [heightRowsSyntax,atHeight,formula,row_formula]
-theorem local_formula (h B D S : PTm n) : formula (localSyntax h B D S) = localLaw h B D S := by
-  simp [localSyntax,localLaw,formula,height_rows_formula]
+ipra_bounded rowLaw (h B D S b u) as rowSyntax row_formula
+  using [QuadraticTowerMultiplicationHeight.radicands_formula,QuadraticTowerMultiplicationHeight.height_formula]
+ipra_bounded atHeight (h B D S b) as heightRowsSyntax height_rows_formula using [row_formula]
+ipra_bounded localLaw (h B D S) as localSyntax local_formula using [height_rows_formula]
 
 theorem local_at (h B D S b u : PTm n) (hL : Γ ⊢[PRAAx] localLaw h B D S)
     (hb : Γ ⊢[PRAAx] le b B) (hu : Γ ⊢[PRAAx] lt u (horizon h b))
@@ -195,7 +186,6 @@ theorem read_negative (h B D S b A : PTm n) (hL : Γ ⊢[PRAAx] localLaw h B D S
   exact (QuadraticTowerSignCoherence.read_values_proper h B S _ _
     (QuadraticTowerCoefficientArithmetic.negated_proper h _ A av)).eqSymm.eqTrans
       (middle.eqTrans (opposite_congr (QuadraticTowerSignCoherence.read_values_proper h B S _ A av)))
-
 
 theorem negated_normalized (h A : PTm n) : Γ ⊢[PRAAx] negated h (normalized h A) ≐ negated h A :=
   (QuadraticTowerArrayNormalization.normalized_negated h (normalized h A)).eqSymm.eqTrans
@@ -327,7 +317,6 @@ theorem query_positive_iff (h B D A b : PTm n) (hb : Γ ⊢[PRAAx] le b B)
   · exact (opposite_involution _ (QuadraticTowerSignTable.query_bound _ _ _ _)).eqSymm.eqTrans
       ((opposite_congr ((query_negative h B D A b hb.wk hD.wk ha.wk).eqSymm.eqTrans Prf.hyp0)).eqTrans opposite_one)
   · exact (query_negative h B D A b hb.wk hD.wk ha.wk).eqTrans ((opposite_congr Prf.hyp0).eqTrans opposite_two)
-
 
 def source (h B D A b : PTm n) : Fm PTm n := le b B ⋏ (radicandsHeight D h b ⋏ arrayHeight h A b)
 ipra_subst source

@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.BoundedInductTactic
 import IPRADerivations.Algebra.QuadraticTowerGrowth
 import IPRADerivations.Foundations.BoundedSyntaxInduction
 import IPRADerivations.Core.BinderTactics
@@ -136,32 +137,12 @@ ipra_subst atWord [Syn.subst_shift, Syn.shift_subst, shift_horizon]
 ipra_subst atHeight [Syn.subst_shift, Syn.shift_subst, shift_horizon]
 ipra_subst localLaw [Syn.subst_shift, Syn.shift_subst]
 
-def heightSyntax (h A b : PTm n) : BFm n := .all (width h) (.and
-  (.le (Foundations.GapDecision.zabs (RationalSupMetric.numeratorOf (entry (Syn.shift A) (var 0)))) (Syn.shift b))
-  (.le (RationalSupMetric.denominatorOf (entry (Syn.shift A) (var 0))) (Syn.shift b)))
-def radicandsSyntax (D h b : PTm n) : BFm n := .all h
-  (heightSyntax (var 0) (entry (Syn.shift D) (var 0)) (Syn.shift b))
-def rowSyntax (h B D T b u v : PTm n) : BFm n := .imp (radicandsSyntax D h b)
-  (.imp (heightSyntax h (word h B u) b) (.imp (heightSyntax h (word h B v) b)
-    (heightSyntax h (entry T (rowIndex h B u v)) (growth (path h) b))))
-def wordSyntax (h B D T b u : PTm n) : BFm n := .all (QuadraticTowerArrayCodec.horizon h B)
-  (rowSyntax (Syn.shift h) (Syn.shift B) (Syn.shift D) (Syn.shift T) (Syn.shift b) (Syn.shift u) (var 0))
-def heightRowsSyntax (h B D T b : PTm n) : BFm n := .all (QuadraticTowerArrayCodec.horizon h B)
-  (wordSyntax (Syn.shift h) (Syn.shift B) (Syn.shift D) (Syn.shift T) (Syn.shift b) (var 0))
-def localSyntax (h B D T : PTm n) : BFm n := .all (succ B)
-  (heightRowsSyntax (Syn.shift h) (Syn.shift B) (Syn.shift D) (Syn.shift T) (var 0))
-theorem height_formula (h A b : PTm n) : formula (heightSyntax h A b) = arrayHeight h A b := by
-  simp [heightSyntax,arrayHeight,formula,height,BFm.le,le,Syn.shift]
-theorem radicands_formula (D h b : PTm n) : formula (radicandsSyntax D h b) = radicandsHeight D h b := by
-  simp [radicandsSyntax,radicandsHeight,formula,height_formula]
-theorem row_formula (h B D T b u v : PTm n) : formula (rowSyntax h B D T b u v) = rowLaw h B D T b u v := by
-  simp [rowSyntax,rowLaw,formula,radicands_formula,height_formula]
-theorem word_formula (h B D T b u : PTm n) : formula (wordSyntax h B D T b u) = atWord h B D T b u := by
-  simp [wordSyntax,atWord,formula,row_formula]
-theorem height_rows_formula (h B D T b : PTm n) : formula (heightRowsSyntax h B D T b) = atHeight h B D T b := by
-  simp [heightRowsSyntax,atHeight,formula,word_formula]
-theorem local_formula (h B D T : PTm n) : formula (localSyntax h B D T) = localLaw h B D T := by
-  simp [localSyntax,localLaw,formula,height_rows_formula,Syn.shift]
+ipra_bounded arrayHeight (h A b) as heightSyntax height_formula
+ipra_bounded radicandsHeight (D h b) as radicandsSyntax radicands_formula using [height_formula]
+ipra_bounded rowLaw (h B D T b u v) as rowSyntax row_formula using [radicands_formula,height_formula]
+ipra_bounded atWord (h B D T b u) as wordSyntax word_formula using [row_formula]
+ipra_bounded atHeight (h B D T b) as heightRowsSyntax height_rows_formula using [word_formula]
+ipra_bounded localLaw (h B D T) as localSyntax local_formula using [height_rows_formula]
 
 theorem local_at (h B D T b u v : PTm n) (hL : Γ ⊢[PRAAx] localLaw h B D T)
     (hb : Γ ⊢[PRAAx] le b B) (hu : Γ ⊢[PRAAx] lt u (QuadraticTowerArrayCodec.horizon h B))

@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.BoundedInductTactic
 import IPRADerivations.Foundations.SequenceComposition
 import IPRADerivations.Foundations.BoundedSyntaxInduction
 
@@ -21,7 +22,7 @@ namespace LeanProofs.IPRA.Algebra.QuadraticTowerCoefficients
 open_ipra
 open LeanProofs.IPRA.Foundations.MasterCertificate (sequence entry sequence_length sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length append append_length entry_congr)
-open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
+open LeanProofs.IPRA.Foundations.BoundedSyntax (formula)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -82,11 +83,8 @@ theorem second_bound (x : PTm n) : Γ ⊢[PRAAx] le (sndT x) x := le_trans (monu
 
 def sizeLaw (h K : PTm n) : Fm PTm n := .all (lt (var 0) (Syn.shift K) ⟶
   length (coefficients (Syn.shift h) (Syn.shift K) (var 0)) ≐ width (Syn.shift h))
-def sizeSyntax (h K : PTm n) : BFm n := .all K
-  (.eq (length (coefficients (Syn.shift h) (Syn.shift K) (var 0))) (width (Syn.shift h)))
+ipra_bounded sizeLaw (h K) as sizeSyntax size_formula
 ipra_subst sizeLaw [Syn.subst_shift, Syn.shift_subst]
-theorem size_formula (h K : PTm n) : formula (sizeSyntax h K) = sizeLaw h K := by
-  simp [sizeSyntax,sizeLaw,formula]
 theorem size_at (h K x : PTm n) (hs : Γ ⊢[PRAAx] sizeLaw h K) (hx : Γ ⊢[PRAAx] lt x K) : Γ ⊢[PRAAx]
     length (coefficients h K x) ≐ width h :=
   .impE (by simpa using hs.allE x) hx
@@ -117,11 +115,8 @@ theorem coefficients_length (h K x : PTm n) (hx : Γ ⊢[PRAAx] lt x K) : Γ ⊢
 def coherent (h K L : PTm n) : Fm PTm n := .all (lt (var 0) (Syn.shift K) ⟶
   lt (var 0) (Syn.shift L) ⟶ coefficients (Syn.shift h) (Syn.shift K) (var 0) ≐
     coefficients (Syn.shift h) (Syn.shift L) (var 0))
-def coherentSyntax (h K L : PTm n) : BFm n := .all K (.imp (.lt (var 0) (Syn.shift L))
-  (.eq (coefficients (Syn.shift h) (Syn.shift K) (var 0)) (coefficients (Syn.shift h) (Syn.shift L) (var 0))))
+ipra_bounded coherent (h K L) as coherentSyntax coherent_formula
 ipra_subst coherent [Syn.subst_shift, Syn.shift_subst]
-theorem coherent_formula (h K L : PTm n) : formula (coherentSyntax h K L) = coherent h K L := by
-  simp [coherentSyntax,coherent,formula,BFm.lt,BFm.le,lt,le]
 theorem coherent_at (h K L x : PTm n) (ih : Γ ⊢[PRAAx] coherent h K L)
     (hx : Γ ⊢[PRAAx] lt x K) (hy : Γ ⊢[PRAAx] lt x L) : Γ ⊢[PRAAx]
     coefficients h K x ≐ coefficients h L x :=

@@ -49,6 +49,26 @@ private def hiddenBounded {n : ℕ} (a : PTm n) : Fm PTm n :=
 
 end Helpers
 
+/-! ## Bounded syntax and its interpretation from a single predicate -/
+
+ipra_bounded nestedBound (N M) as nestedCode nested_formula
+ipra_bounded hasWitness (B) as witnessCode witness_formula
+
+private def combined {n : ℕ} (N M : PTm n) := nestedBound N M ⋏ hasWitness (N + M)
+ipra_bounded combined (N M) as combinedCode combined_formula using [nested_formula,witness_formula]
+
+private example {n : ℕ} (N M : PTm n) :
+    combinedCode N M = BFm.and (nestedCode N M) (witnessCode (N + M)) := rfl
+
+private example {n : ℕ} (N M : PTm n) :
+    LeanProofs.IPRA.Foundations.BoundedSyntax.formula (nestedCode N M) = nestedBound N M :=
+  nested_formula N M
+
+private example {n : ℕ} (N : PTm n) : BFm n := by
+  fail_if_success ipra_reify (Fm.all (var 0 ≐ Syn.shift N)) using []
+  fail_if_success ipra_reify (hasWitness N) using [nestedCode]
+  exact witnessCode N
+
 /-! ## `ipra_binduct` and `ipra_binduct_upto` positive checks -/
 
 -- 1. Simple bounded `.all` invariant with `ipra_binduct N` and `ipra_step [ih]`

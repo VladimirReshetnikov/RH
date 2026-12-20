@@ -103,6 +103,29 @@ This directory contains **556 Lean modules** providing cross-domain iPRA infrast
 - **Proof frameworks & compilers:** finite-demand scheduling and backward demand (`BackwardDemand`), FIBER/contract/module calculi (`FiberCompiler`, `TermCompiler`), setoid interpretations (`SetoidInterpretation`), and realizer graphs (`RealizerGraph`).
 - **Representation obstructions (metatheorems):** e.g., `UniversalEvaluatorObstruction`, `FiniteUseSignObstruction`.
 
+## Deriving bounded syntax
+
+When a predicate has arguments of type `PTm n`, use
+[`ipra_bounded`](BoundedInductTactic.lean) to construct a bounded syntax tree
+and its interpretation proof together. The
+[tests](../Checks/BoundedInductTacticTests.lean) include a bounded universal
+quantifier and an existential witness.
+
+```lean
+ipra_bounded nestedBound (N M) as nestedCode nested_formula
+ipra_bounded hasWitness (B) as witnessCode witness_formula
+
+private def combined {n : ℕ} (N M : PTm n) := nestedBound N M ⋏ hasWitness (N + M)
+ipra_bounded combined (N M) as combinedCode combined_formula using [nested_formula, witness_formula]
+```
+
+The last command defines `combinedCode N M : BFm n` and proves
+`formula (combinedCode N M) = combined N M`. The optional `using` list
+lets the new tree call existing codes for subformulas. Each supplied
+theorem must have the form `formula (code xs) = P xs` with the same
+parameters in the same order. For a single decidability proof,
+`ipra_bdec` can construct the syntax internally.
+
 ## Subdirectories
 
 | Subdirectory | Files | Focus |

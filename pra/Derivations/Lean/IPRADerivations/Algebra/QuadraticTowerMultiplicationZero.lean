@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.BoundedInductTactic
 import IPRADerivations.Algebra.QuadraticTowerMultiplicationCoherence
 import IPRADerivations.Algebra.QuadraticTowerScalarArrays
 
@@ -132,22 +133,10 @@ ipra_subst rowLaw
 ipra_subst atHeight [Syn.subst_shift, Syn.shift_subst, QuadraticTowerMultiplicationHeight.shift_horizon]
 ipra_subst localLaw [Syn.subst_shift, Syn.shift_subst]
 
-def rowSyntax (h B D T b u : PTm n) : BFm n := .imp (.le one b)
-  (.imp (QuadraticTowerMultiplicationHeight.radicandsSyntax D h b)
-    (.imp (QuadraticTowerMultiplicationHeight.heightSyntax h (word h b u) b)
-      (.and (.eq (lookup h B T (word h b u) (zeroArray h)) (zeroArray h))
-        (.eq (lookup h B T (zeroArray h) (word h b u)) (zeroArray h)))))
-def heightRowsSyntax (h B D T b : PTm n) : BFm n := .all (horizon h b)
-  (rowSyntax (Syn.shift h) (Syn.shift B) (Syn.shift D) (Syn.shift T) (Syn.shift b) (var 0))
-def localSyntax (h B D T : PTm n) : BFm n := .all (succ B)
-  (heightRowsSyntax (Syn.shift h) (Syn.shift B) (Syn.shift D) (Syn.shift T) (var 0))
-theorem row_formula (h B D T b u : PTm n) : formula (rowSyntax h B D T b u) = rowLaw h B D T b u := by
-  simp [rowSyntax,rowLaw,formula,QuadraticTowerMultiplicationHeight.radicands_formula,
-    QuadraticTowerMultiplicationHeight.height_formula,BFm.le,le]
-theorem height_rows_formula (h B D T b : PTm n) : formula (heightRowsSyntax h B D T b) = atHeight h B D T b := by
-  simp [heightRowsSyntax,atHeight,formula,row_formula]
-theorem local_formula (h B D T : PTm n) : formula (localSyntax h B D T) = localLaw h B D T := by
-  simp [localSyntax,localLaw,formula,height_rows_formula,Syn.shift]
+ipra_bounded rowLaw (h B D T b u) as rowSyntax row_formula
+  using [QuadraticTowerMultiplicationHeight.radicands_formula,QuadraticTowerMultiplicationHeight.height_formula]
+ipra_bounded atHeight (h B D T b) as heightRowsSyntax height_rows_formula using [row_formula]
+ipra_bounded localLaw (h B D T) as localSyntax local_formula using [height_rows_formula]
 
 theorem values_refl (h A : PTm n) : Γ ⊢[PRAAx] QuadraticTowerCoefficientArithmetic.equalValues h A A :=
   .allI (.impI (.eqRefl _))

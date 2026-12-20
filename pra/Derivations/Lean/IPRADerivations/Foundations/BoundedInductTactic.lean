@@ -16,6 +16,8 @@ matching `formula A = P` automatically:
   through base and step subgoals (compatible with `ipra_step [ih]`);
 * `ipra_binduct_upto N (A)? (using [l₁, …])?`: bounded counterpart up to `N`, compatible
   with `ipra_step [ih, hlt]`;
+* `ipra_bounded P (x y) as code spec` derives the bounded syntax and
+  its interpretation theorem directly from a named object formula.
 * `ipra_bdec (A)? (using [l₁, …])?`: close `Γ ⊢[PRAAx] φ ⋎ neg φ` by synthesizing
   (or using supplied) `A : BFm n`, proving `formula A = φ`, and applying `bdec_of_eq`.
 -/
@@ -702,11 +704,16 @@ private partial def synthBoundedBody (isAll : Bool) (k k1 : Expr) (body : Expr) 
   let qName := if isAll then ".all" else ".ex"
   throwError "expected bounded `{qName}` body, got `{body}`"
 
-private partial def synthBFm (k : Expr) (P : Expr) : StateT (Array Name) MetaM Expr := do
+private partial def synthBFm (k : Expr) (P : Expr) (codes : NameMap Name := {}) :
+    StateT (Array Name) MetaM Expr := do
+  let recurse := fun k P => synthBFm k P codes
   let P ← instantiateMVars P
   if let some val ← unfoldLocalLet? P then
-    return ← synthBFm k val
+    return ← recurse k val
   let args := P.getAppArgs
+  if let some head := P.getAppFn.constName? then
+    if let some code := codes.find? head then
+      return ← mkAppOptM code (args.map some)
   match P.getAppFn.constName? with
   | some ``LeanProofs.ConciseIPRA.Fm.eq =>
     if args.size < 2 then throwError "unexpected `Fm.eq` arity in `{P}`"
@@ -726,17 +733,17 @@ private partial def synthBFm (k : Expr) (P : Expr) : StateT (Array Name) MetaM E
   | some ``LeanProofs.IPRA.neg =>
     if args.size < 1 then throwError "unexpected `neg` arity in `{P}`"
     let φ := args.back!
-    let A ← synthBFm k φ
+    let A ← recurse k φ
     mkAppOptM ``LeanProofs.IPRA.Foundations.BoundedSyntax.BFm.not #[some k, some A]
   | some ``LeanProofs.ConciseIPRA.Fm.and =>
     if args.size < 2 then throwError "unexpected `Fm.and` arity in `{P}`"
-    let A ← synthBFm k args[args.size - 2]!
-    let B ← synthBFm k args[args.size - 1]!
+    let A ← recurse k args[args.size - 2]!
+    let B ← recurse k args[args.size - 1]!
     mkAppOptM ``LeanProofs.IPRA.Foundations.BoundedSyntax.BFm.and #[some k, some A, some B]
   | some ``LeanProofs.ConciseIPRA.Fm.or =>
     if args.size < 2 then throwError "unexpected `Fm.or` arity in `{P}`"
-    let A ← synthBFm k args[args.size - 2]!
-    let B ← synthBFm k args[args.size - 1]!
+    let A ← recurse k args[args.size - 2]!
+    let B ← recurse k args[args.size - 1]!
     mkAppOptM ``LeanProofs.IPRA.Foundations.BoundedSyntax.BFm.or #[some k, some A, some B]
   | some ``LeanProofs.ConciseIPRA.Fm.imp =>
     if args.size < 2 then throwError "unexpected `Fm.imp` arity in `{P}`"
@@ -744,17 +751,17 @@ private partial def synthBFm (k : Expr) (P : Expr) : StateT (Array Name) MetaM E
     let ψ := args[args.size - 1]!
     let ψW ← whnfR ψ
     if ψW.getAppFn.constName? == some ``LeanProofs.ConciseIPRA.Fm.bot then
-      let A ← synthBFm k φ
+      let A ← recurse k φ
       mkAppOptM ``LeanProofs.IPRA.Foundations.BoundedSyntax.BFm.not #[some k, some A]
     else
-      let A ← synthBFm k φ
-      let B ← synthBFm k ψ
+      let A ← recurse k φ
+      let B ← recurse k ψ
       mkAppOptM ``LeanProofs.IPRA.Foundations.BoundedSyntax.BFm.imp #[some k, some A, some B]
   | some ``LeanProofs.ConciseIPRA.Fm.shift =>
     if args.size < 1 then throwError "unexpected `Fm.shift` arity in `{P}`"
     let φ := args.back!
     let some kPrev ← getFmArity? φ | throwError "expected `Fm PTm _`, got `{φ}`"
-    let B ← synthBFm kPrev φ
+    let B ← recurse kPrev φ
     let σ ← mkShiftMap kPrev k
     mkAppOptM ``LeanProofs.IPRA.Foundations.BoundedSyntax.BFm.subst #[some kPrev, some k, some B, some σ]
   | some ``LeanProofs.ConciseIPRA.Fm.subst =>
@@ -762,27 +769,27 @@ private partial def synthBFm (k : Expr) (P : Expr) : StateT (Array Name) MetaM E
     let φ := args[args.size - 2]!
     let σ := args[args.size - 1]!
     let some kPrev ← getFmArity? φ | throwError "expected `Fm PTm _`, got `{φ}`"
-    let B ← synthBFm kPrev φ
+    let B ← recurse kPrev φ
     mkAppOptM ``LeanProofs.IPRA.Foundations.BoundedSyntax.BFm.subst #[some kPrev, some k, some B, some σ]
   | some ``LeanProofs.ConciseIPRA.Fm.all =>
     if args.size < 1 then throwError "unexpected `Fm.all` arity in `{P}`"
     let body := args.back!
     let k1 ← mkAdd1 k
     let (b, inner) ← synthBoundedBody true k k1 body
-    let A ← synthBFm k1 inner
+    let A ← recurse k1 inner
     mkAppOptM ``LeanProofs.IPRA.Foundations.BoundedSyntax.BFm.all #[some k, some b, some A]
   | some ``LeanProofs.ConciseIPRA.Fm.ex =>
     if args.size < 1 then throwError "unexpected `Fm.ex` arity in `{P}`"
     let body := args.back!
     let k1 ← mkAdd1 k
     let (b, inner) ← synthBoundedBody false k k1 body
-    let A ← synthBFm k1 inner
+    let A ← recurse k1 inner
     mkAppOptM ``LeanProofs.IPRA.Foundations.BoundedSyntax.BFm.ex #[some k, some b, some A]
   | some fnName =>
     recordUnfolded fnName
     if let some P' ← Meta.unfoldDefinition? P then
       if P' != P then
-        return ← synthBFm k P'
+        return ← recurse k P'
     throwError "cannot synthesize bounded syntax `BFm` for formula `{P}`"
   | none =>
     throwError "cannot synthesize bounded syntax `BFm` for non-constant formula `{P}`"
@@ -981,6 +988,57 @@ def runBDec (bfmTerm? : Option Term)
     let refineTerm ← mkAppOptM ``bdec_of_eq #[some n, some Γ, some bfmExpr, some phi, some hFEqExpr]
     goal.apply refineTerm
   setGoals (newGoals ++ rest.drop 1)
+
+/-- A hint has the form `formula (code xs) = P xs`. The two applications
+must take the same parameters, in the same order, including the arity. -/
+private def codeHint (id : Ident) : MetaM (Name × Name) := do
+  let th ← Lean.resolveGlobalConstNoOverloadCore id.getId
+  let err := m!"ipra_bounded expects `formula (code xs) = P xs` at {id}"
+  forallTelescope (← getConstInfo th).type fun xs ty => do
+    let some (_, lhs, rhs) := ty.eq? | throwError err
+    unless lhs.isAppOfArity ``LeanProofs.IPRA.Foundations.BoundedSyntax.formula 2 do throwError err
+    let code := lhs.appArg!
+    let some predName := rhs.getAppFn.constName? | throwError err
+    let some codeName := code.getAppFn.constName? | throwError err
+    unless code.getAppArgs == xs && rhs.getAppArgs == xs do throwError err
+    return (predName, codeName)
+
+/-- `ipra_reify φ using [spec]` constructs bounded syntax for `φ` or proves its
+interpretation, reusing the previously checked code named in `spec`. -/
+elab "ipra_reify " p:term " using " "[" hints:ident,* "]" : tactic => withMainContext do
+  let goal ← getMainGoal
+  let phi ← instantiateMVars (← elabTerm p none)
+  let some n ← getFmArity? phi | throwError "ipra_reify expects an object formula"
+  let mut codes : NameMap Name := {}
+  let mut rules : Array (TSyntax ``Lean.Parser.Tactic.simpLemma) := #[]
+  for h in hints.getElems do
+    let (predName, codeName) ← codeHint h
+    codes := codes.insert predName codeName
+    rules := rules.push (← `(Lean.Parser.Tactic.simpLemma| $h:term))
+  let (A, defs) ← (synthBFm n phi codes).run #[]
+  if (← goal.getType).isEq then
+    let lhs ← mkAppM ``LeanProofs.IPRA.Foundations.BoundedSyntax.formula #[A]
+    let pf ← proveFormulaEqMVar goal (← mkEq lhs phi) defs rules "ipra_reify"
+    closeMainGoal `ipra_reify pf
+  else
+    closeMainGoal `ipra_reify A
+
+/-- `ipra_bounded P (x y) as code spec` generates `code x y : BFm n`
+and `spec x y : formula (code x y) = P x y` for parameters in `PTm n`.
+`using [spec₁, …]` preserves calls to the corresponding subformulas. -/
+syntax "ipra_bounded " ident " (" ident+ ")" " as " ident ident (" using " "[" ident,* "]")? : command
+
+macro_rules
+  | `(ipra_bounded $p ($xs*) as $code $spec $[using [$hs,*]]?) => do
+    let binders ← xs.mapM fun x => `(bracketedBinder| ($x : LeanProofs.ConciseIPRA.PTm n))
+    let args : Array Term := xs.map fun x => ⟨x.raw⟩
+    let hints : Array Ident := match hs with | some ids => ids.getElems | none => #[]
+    `(
+      def $code {n : ℕ} $binders* : LeanProofs.IPRA.Foundations.BoundedSyntax.BFm n := by
+        ipra_reify ($p $args*) using [$hints,*]
+      theorem $spec {n : ℕ} $binders* :
+          LeanProofs.IPRA.Foundations.BoundedSyntax.formula ($code $args*) = $p $args* := by
+        ipra_reify ($p $args*) using [$hints,*])
 
 end LeanProofs.IPRA.Foundations.BoundedInductTactic
 
