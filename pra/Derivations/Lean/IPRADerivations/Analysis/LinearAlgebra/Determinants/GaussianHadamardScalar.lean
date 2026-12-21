@@ -23,10 +23,9 @@ open RationalRepresentations (represents_multiply)
 open RationalGaussianEmbedding
   (scalarZero scalarOne scalar_zero_represents embed embed_multiply embed_one embed_canonical
     rational_equal_of_embed scalar_recode_equal)
-open RationalScalarPowerGaussianEmbedding (power powerF power_zero power_succ power_canonical power_embedding)
+open RationalScalarPowerGaussianEmbedding (power powerF power_succ power_canonical power_embedding)
 open GaussianPositiveRealArithmetic (sign numerator natural_representation)
 open GaussianRationalL1 (nonnegative_of_representation nonnegative_of_lower)
-open GaussianRationalHorner (scalar_congr)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianPolynomialDeterminantTerms (one_mul_canonical)
 open RationalNormalForm (wellFormed normalize_fixed_point normalize_well_formed)
@@ -67,37 +66,8 @@ theorem cancel_positive_rational_factor (c a b N E : PTm n)
   exact transitive (eq_le (scalar_one_mul a).eqSymm)
     (transitive (rationalLE_congr (twice a) (twice b) lower) (eq_le (scalar_one_mul b)))
 
-private def powerRepresentation (q A B k : PTm n) : Fm PTm n :=
-  represents (power q k) (ZT.ofNat (pw A k)) (pw B k)
-
-ipra_subst powerRepresentation [ZT.subst_ofNat, pw]
-
-private theorem power_representation_step (q A B k : PTm n)
-    (hq : Γ ⊢[PRAAx] represents q (ZT.ofNat A) B) (ih : Γ ⊢[PRAAx] powerRepresentation q A B k) :
-    Γ ⊢[PRAAx] powerRepresentation q A B (succ k) := by
-  have rep := represents_multiply _ _ _ _ _ _ ih hq
-  apply scalar_congr (power_succ q k).eqSymm (h := rep)
-  · apply ZT.derive
-    simp only [ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_mul, map_mul, natEq (pw_succ (Γ := Γ) A k)]
-  · exact (pw_succ B k).eqSymm
-
-/-- A natural raw fraction supplies the exact numerator and denominator
-powers of the original rational power program. -/
-theorem rational_power_representation (q A B k : PTm n)
-    (hq : Γ ⊢[PRAAx] represents q (ZT.ofNat A) B) :
-    Γ ⊢[PRAAx] represents (power q k) (ZT.ofNat (pw A k)) (pw B k) := by
-  change Γ ⊢[PRAAx] powerRepresentation q A B k
-  have hs : Γ.map Fm.shift ⊢[PRAAx]
-      represents (Syn.shift q) (ZT.ofNat (Syn.shift A)) (Syn.shift B) := by
-    simpa only [Fm.shift, Syn.shift, RationalArithmetic.subst_represents, ZT.subst_ofNat] using hq.shift
-  have all : Γ ⊢[PRAAx] .all (powerRepresentation (Syn.shift q) (Syn.shift A) (Syn.shift B) (var 0)) := by
-    ipra_qfind [subst_powerRepresentation]
-    · apply scalar_congr (power_zero q).eqSymm (h := scalar_one_rep)
-      · apply ZT.derive
-        simp only [ZT.toZ_ofNat, natEq (pw_zero (Γ := Γ) A)]
-      · exact (pw_zero B).eqSymm
-    · exact power_representation_step _ _ _ _ hs.wk Prf.hyp0
-  simpa only [subst_powerRepresentation, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using all.allE k
+export LeanProofs.IPRA.Analysis.RationalScalarPowerGaussianEmbedding
+  (rational_power_representation subst_powerRepresentation)
 
 /-- A nonnegative numerator stays nonnegative under the original
 rational power program. -/

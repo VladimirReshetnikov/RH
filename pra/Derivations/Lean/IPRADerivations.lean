@@ -88,6 +88,7 @@ import IPRADerivations.Algebra.CubeRootTwo
 import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Chebyshev
 import IPRADerivations.Analysis.FiniteOperations.FiniteProducts.Products
 import IPRADerivations.Analysis.RationalArithmetic.Powers.AnchorBoundaryWeight
+import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianNormPowerDenominator
 import IPRADerivations.Analysis.RationalArithmetic.Powers.Pochhammer
 import IPRADerivations.Analysis.RationalArithmetic.Powers.PochhammerBounds
 import IPRADerivations.Analysis.SpecialFunctions.Hypergeometric.HypergeometricRatio

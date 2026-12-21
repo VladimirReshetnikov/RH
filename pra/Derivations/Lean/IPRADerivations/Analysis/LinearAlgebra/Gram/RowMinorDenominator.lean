@@ -21,7 +21,6 @@ open LeanProofs.IPRA.Analysis.GaussianScalarDeterminantDenominator
     tableCommonDen table_common_den_positive table_cells_have_den
     tableLcmDen table_lcm_den_positive table_cells_have_lcm_den)
 open LeanProofs.IPRA.Analysis.GaussianScalarDeterminant (scalarDet)
-open LeanProofs.IPRA.Analysis.GaussianRationalL1 (rawDen)
 open LeanProofs.IPRA.Analysis.GaussianRationalRowElimination (shape)
 open LeanProofs.IPRA.Analysis.GaussianRationalRankNullityCriterion (rank)
 open LeanProofs.IPRA.Analysis.GaussianRationalRowIndependence (transpose)
@@ -51,63 +50,41 @@ theorem minor_raw_bound_positive (E N : PTm n) (hE : Γ ⊢[PRAAx] le one E) :
 private theorem selected_cells_have_den (A b N u E : PTm n) (hb : Γ ⊢[PRAAx] le one b)
     (hE : Γ ⊢[PRAAx] le one E) (h : Γ ⊢[PRAAx] cellsHaveDen A b N E) :
     Γ ⊢[PRAAx] cellsHaveDen (rowMinor A (digitRows b N u) N) N N E := by
-  refine .allI (.impI (.allI (.impI ?_)))
-  let A' := Syn.shift (Syn.shift A)
+  ipra_enter [hi,hj] with [hb,hE,h] using [subst_rowMinor,subst_digitRows,subst_cellsHaveDen]
   let b' := Syn.shift (Syn.shift b)
-  let N' := Syn.shift (Syn.shift N)
   let u' := Syn.shift (Syn.shift u)
-  let E' := Syn.shift (Syn.shift E)
-  let Δ := lt (var 0) N' :: List.map Fm.shift (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift)
-  have hb' : Δ ⊢[PRAAx] le one b' := (Order.shift_one_le (Order.shift_one_le hb).wk).wk
-  have hE' : Δ ⊢[PRAAx] le one E' := (Order.shift_one_le (Order.shift_one_le hE).wk).wk
-  have hi : Δ ⊢[PRAAx] lt (var 1) N' :=
-    (Order.shift_lt (Γ := _ :: Γ.map Fm.shift) (a := var 0) (b := Syn.shift N) Prf.hyp0).wk
-  have hj : Δ ⊢[PRAAx] lt (var 0) N' := Prf.hyp0
-  have cells : Δ ⊢[PRAAx] cellsHaveDen A' b' N' E' := by
-    simpa only [Δ, A', b', N', E', Fm.shift, Syn.shift, subst_cellsHaveDen, List.map_cons] using
-      h.shift.wk.shift.wk
-  let r := LeanProofs.IPRA.Foundations.MasterCertificate.entry (digitRows b' N' u') (var 1)
-  have hr : Δ ⊢[PRAAx] lt r b' :=
-    lt_congr (digit_rows_at b' u' hi).eqSymm (.eqRefl _) (Prf.andE₂ (div_mod_at (x := quo u' (pw b' (var 1))) (Common.pos_of_one_le hb')))
-  have den := recode_has_den _ E' hE' (cell_has_den_at A' b' N' E' r (var 0) cells hr hj)
-  simpa only [Δ, A', b', N', E', u', Syn.shift, subst_rowMinor, subst_digitRows, Syn.subst_var,
-    Fin.succ_zero_eq_one] using
-    has_den_congr (row_minor_at A' (digitRows b' N' u') hi hj).eqSymm (.eqRefl _) den
+  have hr := lt_congr (digit_rows_at b' u' hi).eqSymm (.eqRefl _)
+    (div_mod_at (x := quo u' (pw b' (var 1))) (Common.pos_of_one_le hb)).andE₂
+  exact has_den_congr (row_minor_at _ _ hi hj).eqSymm (.eqRefl _)
+    (recode_has_den _ _ hE (cell_has_den_at _ _ _ _ _ _ h hr hj))
+
+/-- Each digit is reduced modulo the positive row count, so any word
+selects rows whose determinant is cleared by the same power. -/
+theorem selected_minor_has_den (A b N u E : PTm n) (hb : Γ ⊢[PRAAx] le one b)
+    (hE : Γ ⊢[PRAAx] le one E) (h : Γ ⊢[PRAAx] cellsHaveDen A b N E) :
+    Γ ⊢[PRAAx] hasDen (scalarDet (rowMinor A (digitRows b N u) N) N) (pw E N) :=
+  determinant_has_den _ _ _ hE (selected_cells_have_den A b N u E hb hE h)
+
+theorem selected_minor_has_lcm_den (A b N u : PTm n) (hA : Γ ⊢[PRAAx] shape A b N)
+    (hb : Γ ⊢[PRAAx] le one b) :
+    Γ ⊢[PRAAx] hasDen (scalarDet (rowMinor A (digitRows b N u) N) N) (pw (tableLcmDen A) N) :=
+  selected_minor_has_den A b N u _ hb (table_lcm_den_positive A) (table_cells_have_lcm_den A b N hA)
+
+#print axioms selected_minor_has_lcm_den
 
 /-- The common entry denominator contributes one power per column to each actual minor. -/
 theorem minor_common_denominator_of_cells (A b N E : PTm n) (hb : Γ ⊢[PRAAx] le one b)
     (hE : Γ ⊢[PRAAx] le one E) (h : Γ ⊢[PRAAx] cellsHaveDen A b N E) :
     Γ ⊢[PRAAx] minorCommonDenominator A b N (pw E N) := by
-  refine .allI (.impI ?_)
-  let A' := Syn.shift A
-  let b' := Syn.shift b
-  let N' := Syn.shift N
-  let E' := Syn.shift E
-  let Δ := lt (var 0) (Syn.shift (pw b N)) :: Γ.map Fm.shift
-  have cells : Δ ⊢[PRAAx] cellsHaveDen A' b' N' E' := by
-    simpa only [Δ, A', b', N', E', Fm.shift, Syn.shift, subst_cellsHaveDen] using h.shift.wk
-  have hE' : Δ ⊢[PRAAx] le one E' := (Order.shift_one_le hE).wk
-  have minor := selected_cells_have_den A' b' N' (var 0) E' (Order.shift_one_le hb).wk hE' cells
-  change Δ ⊢[PRAAx] hasDen (scalarDet (rowMinor A' (digitRows b' N' (var 0)) N') N') (Syn.shift (pw E N))
-  simpa only [N', E', pw, Syn.shift, subst_ap2] using
-    determinant_has_den (rowMinor A' (digitRows b' N' (var 0)) N') N' E' hE' minor
+  ipra_enter [_hu] with [hb,hE,h] using [subst_cellsHaveDen,pw]
+  exact selected_minor_has_den _ _ _ (var 0) _ hb hE h
 
 /-- One common cell denominator supplies a raw denominator bound for every actual minor. -/
 theorem minor_denominator_bound_of_cells (A b N E : PTm n) (hb : Γ ⊢[PRAAx] le one b)
     (hE : Γ ⊢[PRAAx] le one E) (h : Γ ⊢[PRAAx] cellsHaveDen A b N E) :
     Γ ⊢[PRAAx] minorDenominatorBound A b N (minorRawBound E N) := by
-  have common := minor_common_denominator_of_cells A b N E hb hE h
-  refine .allI (.impI ?_)
-  let A' := Syn.shift A
-  let b' := Syn.shift b
-  let N' := Syn.shift N
-  let Δ := lt (var 0) (Syn.shift (pw b N)) :: Γ.map Fm.shift
-  let d := scalarDet (rowMinor A' (digitRows b' N' (var 0)) N') N'
-  have det : Δ ⊢[PRAAx] hasDen d (Syn.shift (pw E N)) := Prf.impE common.allOpen.wk Prf.hyp0
-  have pos : Δ ⊢[PRAAx] le one (Syn.shift (pw E N)) := (Order.shift_one_le (pw_one_le hE N)).wk
-  refine .impI ?_
-  change _ ⊢[PRAAx] le (rawDen d) (Syn.shift (minorRawBound E N))
-  simpa only [Δ, minorRawBound, Syn.shift, PTm.subst_mul] using (raw_den_le_square d _ pos det).wk
+  ipra_enter [_hu,_hs] with [hb,hE,h] using [subst_cellsHaveDen,minorRawBound,pw]
+  exact raw_den_le_square _ _ (pw_one_le hE _) (selected_minor_has_den _ _ _ (var 0) _ hb hE h)
 
 /-- The finite ambient determinant bound using a single common denominator
 of the actual restricted cells. -/

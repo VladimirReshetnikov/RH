@@ -214,6 +214,15 @@ two levels. For a signed cell, use `pairT cap cap` when each of its
 positive and negative parts is at most `cap`. Adding one to the
 result gives the exclusive search bound `signedTableSearchBound`.
 
+### Denominators of selected minors
+
+For a matrix with `b > 0` rows and `N` columns, each digit of a
+row-selection word is reduced modulo `b`. Every word therefore selects
+`N` valid rows, including words with repeated digits. If `E > 0` clears
+the real and imaginary parts of all entries, then `E^N` clears both
+parts of the selected determinant. See
+[`selected_minor_has_den` and `selected_minor_has_lcm_den`](Gram/RowMinorDenominator.lean).
+
 ### Comparing two product entries
 
 In [`RationalMatrixAlgebra`](Local/RationalMatrixAlgebra.lean),

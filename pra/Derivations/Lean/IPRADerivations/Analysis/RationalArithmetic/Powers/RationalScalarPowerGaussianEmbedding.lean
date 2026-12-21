@@ -14,6 +14,10 @@ namespace LeanProofs.IPRA.Analysis.RationalScalarPowerGaussianEmbedding
 
 open_ipra
 open RationalGaussianEmbedding (embed scalarOne)
+open GaussianRationalHorner (scalar_congr)
+open RationalArithmetic (represents)
+open RationalRepresentations (represents_multiply)
+open RationalSupMetric (denominatorOf)
 open RationalPolynomialGaussianEmbedding (embed_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -42,19 +46,60 @@ theorem power_canonical (z k : PTm n) : Γ ⊢[PRAAx] RationalNormalForm.wellFor
       ((congrAp2 powerF Prf.hyp0 (.eqRefl z)).eqTrans (power_succ z _))
       (RationalArithmetic.multiply_guard _ _)
 
+private def powerRepresentation (q A B k : PTm n) : Fm PTm n :=
+  represents (power q k) (ZT.ofNat (pw A k)) (pw B k)
+
+ipra_subst powerRepresentation [ZT.subst_ofNat, pw]
+
+private theorem power_representation_step (q A B k : PTm n)
+    (hq : Γ ⊢[PRAAx] represents q (ZT.ofNat A) B) (ih : Γ ⊢[PRAAx] powerRepresentation q A B k) :
+    Γ ⊢[PRAAx] powerRepresentation q A B (succ k) := by
+  have rep := represents_multiply _ _ _ _ _ _ ih hq
+  apply scalar_congr (power_succ q k).eqSymm (h := rep)
+  · apply ZT.derive
+    simp only [ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_mul, map_mul, natEq (pw_succ (Γ := Γ) A k)]
+  · exact (pw_succ B k).eqSymm
+
+/-- A natural raw fraction supplies the exact numerator and denominator
+powers of the original rational power program. -/
+theorem rational_power_representation (q A B k : PTm n)
+    (hq : Γ ⊢[PRAAx] represents q (ZT.ofNat A) B) :
+    Γ ⊢[PRAAx] represents (power q k) (ZT.ofNat (pw A k)) (pw B k) := by
+  change Γ ⊢[PRAAx] powerRepresentation q A B k
+  ipra_qfind_at k with (powerRepresentation (Syn.shift q) (Syn.shift A) (Syn.shift B) (var 0))
+    [subst_powerRepresentation]
+  · have unit : Γ ⊢[PRAAx] represents (scalarOne : PTm n) (ZT.ofNat one) one :=
+      RationalIntegerNormalization.normalize_preserves_value _ _ (le_refl one)
+    apply scalar_congr (power_zero q).eqSymm (h := unit)
+    · apply ZT.derive
+      simp only [ZT.toZ_ofNat, natEq (pw_zero (Γ := Γ) A)]
+    · exact (pw_zero B).eqSymm
+  · ipra_step [ih] with [hq] using [subst_powerRepresentation, RationalArithmetic.subst_represents, ZT.subst_ofNat]
+    exact power_representation_step _ _ _ _ hq ih
+
+/-- The reduced denominator divides the corresponding power of any
+denominator in a natural numerator representation of the base. -/
+theorem power_denominator_dvd (q A B k : PTm n)
+    (hq : Γ ⊢[PRAAx] represents q (ZT.ofNat A) B) :
+    Γ ⊢[PRAAx] dvd (denominatorOf (power q k)) (pw B k) :=
+  RationalNormalForm.denominator_dvd (power q k) (pw B k) (ZT.ofNat (pw A k)) (power_canonical q k)
+    (rational_power_representation q A B k hq)
+
+#print axioms rational_power_representation
+#print axioms power_denominator_dvd
+
 def law (z k : PTm n) : Fm PTm n := embed (power z k) ≐ GaussianRationalReciprocal.power (embed z) k
 
 ipra_subst law
 
 theorem power_embedding (z k : PTm n) : Γ ⊢[PRAAx] law z k := by
-  have all : Γ ⊢[PRAAx] .all (law (Syn.shift z) (var 0)) := by
-    ipra_qfind [subst_law]
-    · exact (embed_congr (power_zero z)).eqTrans
-        (RationalGaussianEmbedding.embed_one.eqTrans (GaussianRationalReciprocal.power_zero _).eqSymm)
-    · exact (embed_congr (power_succ _ _)).eqTrans ((RationalGaussianEmbedding.embed_multiply _ _).eqTrans
-        ((GaussianRationalSyntheticDivision.qmul_congr Prf.hyp0 (.eqRefl _)).eqTrans
-          (GaussianRationalReciprocal.power_succ _ _).eqSymm))
-  simpa only [subst_law,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE k
+  ipra_qfind_at k with (law (Syn.shift z) (var 0)) [subst_law]
+  · exact (embed_congr (power_zero z)).eqTrans
+      (RationalGaussianEmbedding.embed_one.eqTrans (GaussianRationalReciprocal.power_zero _).eqSymm)
+  · ipra_step [ih] using [subst_law]
+    exact (embed_congr (power_succ _ _)).eqTrans ((RationalGaussianEmbedding.embed_multiply _ _).eqTrans
+      ((GaussianRationalSyntheticDivision.qmul_congr ih (.eqRefl _)).eqTrans
+        (GaussianRationalReciprocal.power_succ _ _).eqSymm))
 
 theorem power_equality (z k v : PTm n) : Γ ⊢[PRAAx] Fm.iff
     (RationalArgmin.rationalEq (power z k) v) (GaussianRationalReciprocal.power (embed z) k ≐ embed v) := by
