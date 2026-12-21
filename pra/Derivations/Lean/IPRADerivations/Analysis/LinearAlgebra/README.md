@@ -447,6 +447,15 @@ requires integrality of the coefficients with `k < i < m`. These are
 the only coefficients that can enter the matrix. The same lemma applies
 to row and column elimination.
 
+For a rectangular matrix, suppose the off-diagonal entries in every row
+or column before `k` are zero. With a nonzero pivot at `(k,k)`, first
+clear the column below the pivot. The column is now zero everywhere
+else, so adding its multiples to later columns can change only row `k`.
+The lemmas [`pivot_row_unchanged` and `pivot_prefix_next`](Local/RationalPivotElimination.lean)
+use this observation to extend the zero pattern through `k`.
+[Gaussian elimination](Local/RationalLocalExceptional.lean) uses the same
+fact to preserve unit diagonal entries and divisibility off the diagonal.
+
 ### Splitting a rectangle into blocks
 
 A slice `subMat A r c m n` starts at row `r` and column `c` and has size

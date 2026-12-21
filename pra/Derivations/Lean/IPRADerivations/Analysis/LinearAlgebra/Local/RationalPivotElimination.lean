@@ -1,3 +1,4 @@
+import IPRADerivations.Core.Chain
 import IPRADerivations.Core.OffsetOrder
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalBlockMatrices
 
@@ -35,11 +36,12 @@ open RationalArgmin (rationalEq subst_rationalEq)
 open RationalArithmetic (add multiply negative recode subst_multiply subst_negative)
 open RationalDeterminantPrimeIntegral (integral subst_integral integral_add integral_multiply
   integral_negative)
-open RationalDivision (divide divide_congr subst_divide subtract_self multiply_divide_cancel
-  rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans rationalEq_recode add_rationalEq_congr
-  multiply_rationalEq_congr negative_rationalEq_congr rationalEq_zero_of_zabs_eq_zero
-  rationalEq_add_zero_right rationalEq_add_zero_zero rationalEq_multiply_zero_left
-  rationalEq_multiply_zero_right)
+open RationalDivision
+  (rationalEq_add_congr rationalEq_multiply_congr divide divide_congr subst_divide subtract_self
+   multiply_divide_cancel rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans
+   rationalEq_recode add_rationalEq_congr negative_rationalEq_congr rationalEq_zero_of_zabs_eq_zero
+   rationalEq_add_zero_right rationalEq_add_zero_zero rationalEq_multiply_zero_left
+   rationalEq_multiply_zero_right)
 open RationalGaussianEmbedding (scalarZero scalarOne subst_scalarOne subst_scalarZero)
 open RationalMatrixAlgebra
   (isEq isLt condVal isEq_of_eq isEq_of_ne isLt_of_lt isLt_of_le isLt_cases condVal_one condVal_zero
@@ -122,17 +124,9 @@ private theorem rationalEq_add_neg_div_mul_left (a d : PTm n) (hd : Γ ⊢[PRAAx
 
 private theorem rationalEq_add_mul_neg_div_right (a d : PTm n) (hd : Γ ⊢[PRAAx] nonzero d) :
     Γ ⊢[PRAAx] rationalEq (add a (multiply d (negative (divide a d)))) scalarZero := by
-  have c2 : Γ ⊢[PRAAx] multiply d (negative (divide a d)) ≐ negative (multiply d (divide a d)) :=
-    multiply_negative (Γ := Γ) d (divide a d)
-  have c3 : Γ ⊢[PRAAx] negative (multiply d (divide a d)) ≐ negative (multiply (divide a d) d) :=
-    negative_congr (multiply_commutative (Γ := Γ) d (divide a d))
-  have c4 : Γ ⊢[PRAAx] negative (multiply (divide a d) d) ≐ negative (recode a) :=
-    negative_congr (multiply_divide_cancel (Γ := Γ) a d hd)
-  have c5 : Γ ⊢[PRAAx] negative (recode a) ≐ negative a := rationalEq_neg_recode a
-  have hmul : Γ ⊢[PRAAx] multiply d (negative (divide a d)) ≐ negative a :=
-    c2.eqTrans (c3.eqTrans (c4.eqTrans c5))
-  have hsub : Γ ⊢[PRAAx] add a (negative a) ≐ scalarZero := subtract_self (Γ := Γ) a
-  exact rationalEq_of_eq ((add_congr (.eqRefl a) hmul).eqTrans hsub)
+  exact rationalEq_trans (rationalEq_of_eq
+    (add_congr (.eqRefl a) (multiply_commutative d (negative (divide a d)))))
+    (rationalEq_add_neg_div_mul_left a d hd)
 
 /-! ## Section 1A: Pivot-index Frobenius elimination matrices -/
 
@@ -984,6 +978,132 @@ private theorem smithAfterSwap_pref_zero (p M N k S i j : PTm n)
     exact rationalEq_trans hb.wk
       (rationalEq_trans (rationalEq_of_eq (cell_congr (.eqRefl S) (.eqRefl _) hswj)) hS0)
 
+/-! ## Clearing one pivot of a rectangular matrix
+
+Both Smith reduction and local diagonalization use the same two elimination
+steps. The old prefix and a nonzero pivot suffice for the cell identities.
+-/
+
+private theorem pivot_col_prefix {M N S k i j : PTm n}
+    (hPref : Γ ⊢[PRAAx] smithPrefixZero M N S k)
+    (hi : Γ ⊢[PRAAx] lt i M) (hj : Γ ⊢[PRAAx] lt j N)
+    (hpf : Γ ⊢[PRAAx] lt i k ⋎ lt j k) (hne : Γ ⊢[PRAAx] neg (i ≐ j)) :
+    let EL := colPivotElimMat M k (colElimVec S k M)
+    Γ ⊢[PRAAx] rationalEq (cell (matMul EL S M M N) i j) scalarZero := by
+  intro EL
+  have hij := smithPrefixZero_at hPref hi hj hpf hne
+  ipra_cases (lt_or_le k i) as [active, idle] with [hPref, hi, hj, hpf, hij]
+  · have hk := Order.lt_trans active hi
+    have hjk : _ ⊢[PRAAx] lt j k :=
+      .orE hpf (.botE _ (lt_irrefl k Fm.bot (Order.lt_trans active.wk Prf.hyp0))) Prf.hyp0
+    have hkj := smithPrefixZero_at hPref hk hj (.orI₂ hjk) (Order.ne_symm (Common.ne_of_lt hjk))
+    exact rationalEq_trans (matMul_colPivotElim_left_hit S M N k (colElimVec S k M) i j hk hi hj active)
+      (rationalEq_add_zero_zero hij (rationalEq_multiply_zero_right hkj))
+  · exact rationalEq_trans (matMul_colPivotElim_left_miss S M N k (colElimVec S k M) i j hi hj idle) hij
+
+/-- All off-diagonal entries in the pivot column vanish, including those above the pivot. -/
+private theorem pivot_col_zero {M N S k i : PTm n}
+    (hnz : Γ ⊢[PRAAx] nonzero (cell S k k)) (hPref : Γ ⊢[PRAAx] smithPrefixZero M N S k)
+    (hkM : Γ ⊢[PRAAx] lt k M) (hkN : Γ ⊢[PRAAx] lt k N)
+    (hi : Γ ⊢[PRAAx] lt i M) (hne : Γ ⊢[PRAAx] neg (i ≐ k)) :
+    let EL := colPivotElimMat M k (colElimVec S k M)
+    Γ ⊢[PRAAx] rationalEq (cell (matMul EL S M M N) i k) scalarZero := by
+  intro EL
+  ipra_cases (lt_or_le k i) as [active, idle] with [hnz, hPref, hkM, hkN, hi, hne]
+  · have e := multiply_congr (colElimVec_at S k M i hi) (.eqRefl (cell S k k))
+    exact ipra_chain rationalEq_trans [
+      matMul_colPivotElim_left_hit S M N k (colElimVec S k M) i k hkM hi hkN active,
+      rationalEq_of_eq (add_congr (.eqRefl (cell S i k)) e),
+      rationalEq_add_neg_div_mul_left (cell S i k) (cell S k k) hnz]
+  · have before : _ ⊢[PRAAx] lt i k :=
+      .orE (lt_or_eq_of_le idle) Prf.hyp0 (.botE _ (hne.wk.impE Prf.hyp0))
+    exact pivot_col_prefix hPref hi hkN (.orI₁ before) hne
+
+/-- After the column has been cleared, right multiplication can change only cells
+on the pivot row strictly to the right of the pivot. -/
+theorem pivot_row_unchanged {M N S k i j : PTm n}
+    (hnz : Γ ⊢[PRAAx] nonzero (cell S k k)) (hPref : Γ ⊢[PRAAx] smithPrefixZero M N S k)
+    (hkM : Γ ⊢[PRAAx] lt k M) (hkN : Γ ⊢[PRAAx] lt k N)
+    (hi : Γ ⊢[PRAAx] lt i M) (hj : Γ ⊢[PRAAx] lt j N)
+    (keep : Γ ⊢[PRAAx] lt k j ⟶ neg (i ≐ k)) :
+    let C := matMul (colPivotElimMat M k (colElimVec S k M)) S M M N
+    let ER := rowPivotElimMat N k (rowElimVec S k N)
+    Γ ⊢[PRAAx] rationalEq (cell (matMul C ER M N N) i j) (cell C i j) := by
+  intro C ER
+  ipra_cases (lt_or_le k j) as [active, idle] with [hnz, hPref, hkM, hkN, hi, hj, keep]
+  · have zeroCol := pivot_col_zero hnz hPref hkM hkN hi (keep.impE active)
+    exact rationalEq_trans (matMul_rowPivotElim_right_hit C M N k (rowElimVec S k N) i j hkN hi hj active)
+      (add_rationalEq_zero_right (rationalEq_multiply_zero_left zeroCol))
+  · exact matMul_rowPivotElim_right_miss C M N k (rowElimVec S k N) i j hi hj idle
+
+private theorem pivot_prefix_at {M N S k i j : PTm n}
+    (hnz : Γ ⊢[PRAAx] nonzero (cell S k k)) (hPref : Γ ⊢[PRAAx] smithPrefixZero M N S k)
+    (hkM : Γ ⊢[PRAAx] lt k M) (hkN : Γ ⊢[PRAAx] lt k N)
+    (hi : Γ ⊢[PRAAx] lt i M) (hj : Γ ⊢[PRAAx] lt j N)
+    (hpf : Γ ⊢[PRAAx] lt i (succ k) ⋎ lt j (succ k)) (hne : Γ ⊢[PRAAx] neg (i ≐ j)) :
+    let C := matMul (colPivotElimMat M k (colElimVec S k M)) S M M N
+    let ER := rowPivotElimMat N k (rowElimVec S k N)
+    Γ ⊢[PRAAx] rationalEq (cell (matMul C ER M N N) i j) scalarZero := by
+  intro C ER
+  ipra_cases (lt_or_le k j) as [active, idle] with [hnz, hPref, hkM, hkN, hi, hj, hpf, hne]
+  · have hik : _ ⊢[PRAAx] le i k := Order.le_of_lt_succ
+      (.orE hpf Prf.hyp0 (.botE _ (lt_irrefl k Fm.bot
+        (lt_of_lt_of_le active.wk (Order.le_of_lt_succ Prf.hyp0)))))
+    ipra_cases (lt_or_eq_of_le hik) as [before, pivot] with [hnz, hPref, hkM, hkN, hi, hj, hne, active, hik]
+    · exact rationalEq_trans (pivot_row_unchanged hnz hPref hkM hkN hi hj (.impI (Common.ne_of_lt before).wk))
+        (pivot_col_prefix hPref hi hj (.orI₁ before) hne)
+    · have row := matMul_rowPivotElim_right_hit C M N k (rowElimVec S k N) i j hkN hi hj active
+      have hj0 := rationalEq_trans
+        (matMul_colPivotElim_left_miss S M N k (colElimVec S k M) i j hi hj hik)
+        (rationalEq_of_eq (cell_congr (.eqRefl S) pivot (.eqRefl j)))
+      have hk0 := rationalEq_trans
+        (matMul_colPivotElim_left_miss S M N k (colElimVec S k M) i k hi hkN hik)
+        (rationalEq_of_eq (cell_congr (.eqRefl S) pivot (.eqRefl k)))
+      have correction := rationalEq_multiply_congr hk0 (rationalEq_of_eq (rowElimVec_at S k N j hj))
+      exact ipra_chain rationalEq_trans [row, rationalEq_add_congr hj0 correction,
+        rationalEq_add_mul_neg_div_right (cell S k j) (cell S k k) hnz]
+  · refine rationalEq_trans (matMul_rowPivotElim_right_miss C M N k (rowElimVec S k N) i j hi hj idle) ?_
+    ipra_cases (lt_or_eq_of_le idle) as [before, pivot] with [hnz, hPref, hkM, hkN, hi, hj, hne]
+    · exact pivot_col_prefix hPref hi hj (.orI₂ before) hne
+    · refine rationalEq_trans (rationalEq_of_eq (cell_congr (.eqRefl C) (.eqRefl i) pivot)) ?_
+      exact pivot_col_zero hnz hPref hkM hkN hi (.impI (hne.wk.impE (Prf.hyp0.eqTrans pivot.wk.eqSymm)))
+
+/-- A nonzero pivot extends the diagonal prefix of a rectangular matrix by one. -/
+theorem pivot_prefix_next {M N S k : PTm n}
+    (hnz : Γ ⊢[PRAAx] nonzero (cell S k k)) (hPref : Γ ⊢[PRAAx] smithPrefixZero M N S k)
+    (hkM : Γ ⊢[PRAAx] lt k M) (hkN : Γ ⊢[PRAAx] lt k N) :
+    let C := matMul (colPivotElimMat M k (colElimVec S k M)) S M M N
+    let ER := rowPivotElimMat N k (rowElimVec S k N)
+    Γ ⊢[PRAAx] smithPrefixZero M N (matMul C ER M N N) (succ k) := by
+  intro C ER
+  unfold smithPrefixZero
+  ipra_enter [hi, hj, hpf, hne] with [hnz, hPref, hkM, hkN] using
+    [C, ER, subst_matMul, subst_colPivotElimMat, subst_rowPivotElimMat,
+      subst_colElimVec, subst_rowElimVec, subst_smithPrefixZero, subst_cell,
+      RationalPrimeValuation.subst_nonzero, PTm.subst_succ, Fin.succ_zero_eq_one]
+  exact pivot_prefix_at hnz hPref hkM hkN hi hj hpf hne
+
+#print axioms pivot_row_unchanged
+#print axioms pivot_prefix_next
+
+private theorem smithAfterSwap_prefix {p M N k S : PTm n}
+    (hPref : Γ ⊢[PRAAx] smithPrefixZero M N S k)
+    (h1 : Γ ⊢[PRAAx] hasPivotBit p M N k S ≐ one) :
+    Γ ⊢[PRAAx] smithPrefixZero M N (smithAfterSwap p M N k S) k := by
+  unfold smithPrefixZero
+  ipra_enter [hi, hj, hpf, hne] with [hPref, h1] using
+    [subst_smithAfterSwap, subst_smithPrefixZero, subst_hasPivotBit, one, PTm.subst_succ, PTm.subst_zero,
+      Fin.succ_zero_eq_one]
+  exact smithAfterSwap_pref_zero _ _ _ _ _ _ _ hPref h1 hi hj hpf hne
+
+private theorem smithNextS_prefix {p M N k S : PTm n}
+    (hPref : Γ ⊢[PRAAx] smithPrefixZero M N S k)
+    (h1 : Γ ⊢[PRAAx] hasPivotBit p M N k S ≐ one) :
+    Γ ⊢[PRAAx] smithPrefixZero M N (smithNextS p M N k S) (succ k) := by
+  have he := hasPivotBit_one_elim p M N k S h1
+  exact pivot_prefix_next (smithAfterSwap_kk_nonzero p M N k S h1)
+    (smithAfterSwap_prefix hPref h1) he.andE₁ he.andE₂.andE₁
+
 private theorem smithAfterCol_int_at (p M N k S i j : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hInt : Γ ⊢[PRAAx] integralRect p S M N)
     (h1 : Γ ⊢[PRAAx] hasPivotBit p M N k S ≐ one)
@@ -1014,52 +1134,6 @@ private theorem smithAfterCol_int_at (p M N k S i j : PTm n)
       (smithColElimV p M N k S) i j hi.wk hj.wk Prf.hyp0
     exact integral_of_rationalEq hp.wk hw.wk hCeq
       (smithAfterSwap_int_at p M N k S i j hp.wk hInt.wk h1.wk hi.wk hj.wk)
-
-private theorem smithAfterCol_zero_at (p M N k S i j : PTm n)
-    (hPref : Γ ⊢[PRAAx] smithPrefixZero M N S k)
-    (h1 : Γ ⊢[PRAAx] hasPivotBit p M N k S ≐ one)
-    (hi : Γ ⊢[PRAAx] lt i M) (hj : Γ ⊢[PRAAx] lt j N)
-    (hpf_old : Γ ⊢[PRAAx] lt i k ⋎ lt j k) (hne : Γ ⊢[PRAAx] neg (i ≐ j)) :
-    Γ ⊢[PRAAx] rationalEq (cell (smithAfterCol p M N k S) i j) scalarZero := by
-  have he := hasPivotBit_one_elim p M N k S h1
-  have hkM := he.andE₁
-  refine .orE (lt_or_le k i) ?_ ?_
-  · let Δ := lt k i :: Γ
-    have hCeq : Δ ⊢[PRAAx] _ := matMul_colPivotElim_left_hit (smithAfterSwap p M N k S) M N k
-      (smithColElimV p M N k S) i j hkM.wk hi.wk hj.wk Prf.hyp0
-    have hjlt : Δ ⊢[PRAAx] lt j k :=
-      .orE hpf_old.wk (.botE _ (lt_irrefl k Fm.bot (Order.lt_trans Prf.hyp0.wk Prf.hyp0))) Prf.hyp0
-    have hne_kj : Δ ⊢[PRAAx] neg (k ≐ j) :=
-      .impI (lt_irrefl j Fm.bot (lt_congr (.eqRefl j) Prf.hyp0 hjlt.wk))
-    have hBij0 := smithAfterSwap_pref_zero p M N k S i j hPref.wk h1.wk hi.wk hj.wk
-      (.orI₂ hjlt) hne.wk
-    have hBkj0 := smithAfterSwap_pref_zero p M N k S k j hPref.wk h1.wk hkM.wk hj.wk
-      (.orI₂ hjlt) hne_kj
-    exact rationalEq_trans hCeq (rationalEq_add_zero_zero hBij0 (rationalEq_multiply_zero_right hBkj0))
-  · let Δ2 := le i k :: Γ
-    have hCeq : Δ2 ⊢[PRAAx] _ := matMul_colPivotElim_left_miss (smithAfterSwap p M N k S) M N k
-      (smithColElimV p M N k S) i j hi.wk hj.wk Prf.hyp0
-    have hBij0 : Δ2 ⊢[PRAAx] _ := smithAfterSwap_pref_zero p M N k S i j (hPref.wk : Δ2 ⊢[PRAAx] _)
-      h1.wk hi.wk hj.wk hpf_old.wk hne.wk
-    exact rationalEq_trans hCeq hBij0
-
-private theorem smithAfterCol_colk_zero (p M N k S i j : PTm n)
-    (h1 : Γ ⊢[PRAAx] hasPivotBit p M N k S ≐ one)
-    (hi : Γ ⊢[PRAAx] lt i M) (hj : Γ ⊢[PRAAx] lt j N)
-    (hki : Γ ⊢[PRAAx] lt k i) (hjk : Γ ⊢[PRAAx] j ≐ k) :
-    Γ ⊢[PRAAx] rationalEq (cell (smithAfterCol p M N k S) i j) scalarZero := by
-  have he := hasPivotBit_one_elim p M N k S h1
-  have hkM := he.andE₁
-  have hCeq := matMul_colPivotElim_left_hit (smithAfterSwap p M N k S) M N k
-    (smithColElimV p M N k S) i j hkM hi hj hki
-  have hB_kk := smithAfterSwap_kk_nonzero p M N k S h1
-  let B := smithAfterSwap p M N k S
-  have hv_eq := colElimVec_at B k M i hi
-  have hB_kj := cell_congr (.eqRefl B) (.eqRefl k) hjk
-  have hB_ij := cell_congr (.eqRefl B) (.eqRefl i) hjk
-  have hcancel := rationalEq_add_neg_div_mul_left (cell B i k) (cell B k k) hB_kk
-  have heq_comb := add_congr hB_ij (multiply_congr hv_eq hB_kj)
-  exact rationalEq_trans hCeq (rationalEq_trans (rationalEq_of_eq heq_comb) hcancel)
 
 private theorem smithNextS_int_at (p M N k S i j : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hInt : Γ ⊢[PRAAx] integralRect p S M N)
@@ -1093,80 +1167,6 @@ private theorem smithNextS_int_at (p M N k S i j : PTm n)
       (smithRowElimV p M N k S) i j hi.wk hj.wk Prf.hyp0
     exact integral_of_rationalEq hp.wk hwS.wk hSeq
       (smithAfterCol_int_at p M N k S i j (hp.wk : Δ2 ⊢[PRAAx] _) hInt.wk h1.wk hi.wk hj.wk)
-
-private theorem smithNextS_pref_zero (p M N k S i j : PTm n)
-    (hPref : Γ ⊢[PRAAx] smithPrefixZero M N S k)
-    (h1 : Γ ⊢[PRAAx] hasPivotBit p M N k S ≐ one)
-    (hi : Γ ⊢[PRAAx] lt i M) (hj : Γ ⊢[PRAAx] lt j N)
-    (hpf : Γ ⊢[PRAAx] lt i (succ k) ⋎ lt j (succ k)) (hne : Γ ⊢[PRAAx] neg (i ≐ j)) :
-    Γ ⊢[PRAAx] rationalEq (cell (smithNextS p M N k S) i j) scalarZero := by
-  have he := hasPivotBit_one_elim p M N k S h1
-  have hkN := he.andE₂.andE₁
-  let B := smithAfterSwap p M N k S
-  let v := smithColElimV p M N k S
-  let C := smithAfterCol p M N k S
-  let w := smithRowElimV p M N k S
-  refine .orE (lt_or_le k j) ?_ ?_
-  · have hSeq := matMul_rowPivotElim_right_hit C M N k w i j hkN.wk hi.wk hj.wk Prf.hyp0
-    refine .orE (lt_or_le i k) ?_ ?_
-    · let Δ1 := lt i k :: lt k j :: Γ
-      have hik1 : Δ1 ⊢[PRAAx] lt i k := Prf.hyp0
-      have hC_ij0 : Δ1 ⊢[PRAAx] rationalEq (cell C i j) scalarZero :=
-        smithAfterCol_zero_at p M N k S i j hPref.wk.wk h1.wk.wk hi.wk.wk hj.wk.wk
-          (.orI₁ hik1) hne.wk.wk
-      have hne_ik : Δ1 ⊢[PRAAx] neg (i ≐ k) :=
-        .impI (lt_irrefl i Fm.bot (lt_congr (.eqRefl i) Prf.hyp0.eqSymm hik1.wk))
-      have hC_ik0 : Δ1 ⊢[PRAAx] rationalEq (cell C i k) scalarZero :=
-        smithAfterCol_zero_at p M N k S i k hPref.wk.wk h1.wk.wk hi.wk.wk hkN.wk.wk
-          (.orI₁ hik1) hne_ik
-      exact rationalEq_trans hSeq.wk (rationalEq_add_zero_zero hC_ij0 (rationalEq_multiply_zero_left hC_ik0))
-    · have hik_succ : (le k i :: lt k j :: Γ) ⊢[PRAAx] lt i (succ k) := by
-        refine .orE hpf.wk.wk Prf.hyp0 ?_
-        exact .botE _ (lt_irrefl k Fm.bot (lt_of_lt_of_le Prf.hyp1.wk (Order.le_of_lt_succ Prf.hyp0)))
-      refine .orE (Order.lt_succ_cases hik_succ) ?_ ?_
-      · exact .botE _ (lt_irrefl i Fm.bot (lt_of_lt_of_le Prf.hyp0 Prf.hyp1))
-      · let Δik := ((i ≐ k) :: le k i :: lt k j :: Γ)
-        have hik_le : Δik ⊢[PRAAx] le i k := le_congr Prf.hyp0.eqSymm (.eqRefl k) (le_refl k)
-        have hC_ij := rationalEq_trans
-          (matMul_colPivotElim_left_miss B M N k v i j hi.wk.wk.wk hj.wk.wk.wk hik_le)
-          (rationalEq_of_eq (cell_congr (.eqRefl B) (Prf.hyp0 : Δik ⊢[PRAAx] i ≐ k) (.eqRefl j)))
-        have hC_ik := rationalEq_trans
-          (matMul_colPivotElim_left_miss B M N k v i k hi.wk.wk.wk hkN.wk.wk.wk hik_le)
-          (rationalEq_of_eq (cell_congr (.eqRefl B) (Prf.hyp0 : Δik ⊢[PRAAx] i ≐ k) (.eqRefl k)))
-        have hw_eq : Δik ⊢[PRAAx] _ := rowElimVec_at B k N j hj.wk.wk.wk
-        have hmul := multiply_rationalEq_congr hC_ik (rationalEq_of_eq hw_eq)
-        have hadd := add_rationalEq_congr hC_ij (rationalEq_of_eq hmul)
-        have hcancel := rationalEq_add_mul_neg_div_right (cell B k j) (cell B k k)
-          (smithAfterSwap_kk_nonzero p M N k S (h1.wk.wk.wk : Δik ⊢[PRAAx] _))
-        exact rationalEq_trans hSeq.wk.wk (rationalEq_trans (rationalEq_of_eq hadd) hcancel)
-  · have hSeq := matMul_rowPivotElim_right_miss C M N k w i j hi.wk hj.wk Prf.hyp0
-    refine .orE (lt_or_le j k) ?_ ?_
-    · let Δj := lt j k :: le j k :: Γ
-      have hjk1 : Δj ⊢[PRAAx] lt j k := Prf.hyp0
-      have hC_ij0 : Δj ⊢[PRAAx] rationalEq (cell C i j) scalarZero :=
-        smithAfterCol_zero_at p M N k S i j hPref.wk.wk h1.wk.wk hi.wk.wk hj.wk.wk
-          (.orI₂ hjk1) hne.wk.wk
-      exact rationalEq_trans hSeq.wk hC_ij0
-    · let Δjk := (le k j :: le j k :: Γ)
-      have hj_eq : Δjk ⊢[PRAAx] j ≐ k := le_antisymm Prf.hyp1 Prf.hyp0
-      have hne_ik : Δjk ⊢[PRAAx] neg (i ≐ k) :=
-        .impI (.impE hne.wk.wk.wk (Prf.hyp0.eqTrans hj_eq.wk.eqSymm))
-      refine .orE (lt_or_le i k) ?_ ?_
-      · let Δi := lt i k :: Δjk
-        have hik1 : Δi ⊢[PRAAx] lt i k := Prf.hyp0
-        have hC_ij0 : Δi ⊢[PRAAx] rationalEq (cell C i j) scalarZero :=
-          smithAfterCol_zero_at p M N k S i j hPref.wk.wk.wk h1.wk.wk.wk
-            hi.wk.wk.wk hj.wk.wk.wk (.orI₁ hik1) hne.wk.wk.wk
-        exact rationalEq_trans hSeq.wk.wk hC_ij0
-      · refine .orE (eq_or_ne i k) ?_ ?_
-        · exact .botE _ (.impE hne_ik.wk.wk Prf.hyp0)
-        · let Δgt := neg (i ≐ k) :: le k i :: Δjk
-          have hki : Δgt ⊢[PRAAx] lt k i :=
-            .orE (lt_or_le k i) Prf.hyp0 (.botE _ (.impE Prf.hyp1 (le_antisymm Prf.hyp0 Prf.hyp1.wk)))
-          have hC_ij0 : Δgt ⊢[PRAAx] rationalEq (cell C i j) scalarZero :=
-            smithAfterCol_colk_zero p M N k S i j h1.wk.wk.wk.wk
-              hi.wk.wk.wk.wk hj.wk.wk.wk.wk hki hj_eq.wk.wk
-          exact rationalEq_trans hSeq.wk.wk.wk hC_ij0
 
 private theorem smithAfterSwap_div_lt (p M N k S t a b : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hDiv : Γ ⊢[PRAAx] smithDivChain p M N S k)
@@ -1340,6 +1340,7 @@ private theorem smithNextS_div_eq (p M N k S t i j : PTm n)
   have hNotZero : Γ ⊢[PRAAx] rationalEq (cell NextS t t) scalarZero ⟶
       rationalEq (cell NextS i j) scalarZero :=
     .impI (.botE _ (RationalPrimeValuationOrder.not_nonzero_of_rationalEq_zero Prf.hyp0 hS'_tt_nz.wk))
+  have nextPrefix := smithNextS_prefix hPref h1
   have hBdBase : Γ ⊢[PRAAx] atLeast p (value p (cell B k k)) (cell NextS i j) := by
     refine .orE (eq_or_ne i k) ?_ ?_
     · refine .orE (eq_or_ne j k) ?_ ?_
@@ -1349,7 +1350,7 @@ private theorem smithNextS_div_eq (p M N k S t i j : PTm n)
       · have hne_ij : (neg (j ≐ k) :: (i ≐ k) :: Γ) ⊢[PRAAx] neg (i ≐ j) :=
           .impI (Prf.impE (Prf.hyp1 : ((i ≐ j) :: neg (j ≐ k) :: (i ≐ k) :: Γ) ⊢[PRAAx] neg (j ≐ k))
             (Prf.hyp0.eqSymm.eqTrans Prf.hyp1.wk))
-        have hz := smithNextS_pref_zero p M N k S i j hPref.wk.wk h1.wk.wk hi.wk.wk hj.wk.wk
+        have hz := smithPrefixZero_at nextPrefix.wk.wk hi.wk.wk hj.wk.wk
           (.orI₁ (Order.lt_succ_of_le (le_congr Prf.hyp1.eqSymm (.eqRefl _) (le_refl k)))) hne_ij
         exact atLeast_of_rationalEq_zero _ _ _ hz
     · have hki' : (neg (i ≐ k) :: Γ) ⊢[PRAAx] lt k i :=
@@ -1358,17 +1359,13 @@ private theorem smithNextS_div_eq (p M N k S t i j : PTm n)
       · have hne_ij : ((j ≐ k) :: neg (i ≐ k) :: Γ) ⊢[PRAAx] neg (i ≐ j) :=
           .impI (Prf.impE (Prf.hyp1 : ((j ≐ k) :: neg (i ≐ k) :: Γ) ⊢[PRAAx] neg (i ≐ k)).wk
             (Prf.hyp0.eqTrans (Prf.hyp1 : ((i ≐ j) :: (j ≐ k) :: neg (i ≐ k) :: Γ) ⊢[PRAAx] j ≐ k)))
-        have hz := smithNextS_pref_zero p M N k S i j hPref.wk.wk h1.wk.wk hi.wk.wk hj.wk.wk
+        have hz := smithPrefixZero_at nextPrefix.wk.wk hi.wk.wk hj.wk.wk
           (.orI₂ (Order.lt_succ_of_le (le_congr Prf.hyp0.eqSymm (.eqRefl _) (le_refl k)))) hne_ij
         exact atLeast_of_rationalEq_zero _ _ _ hz
       · let Δgt := neg (j ≐ k) :: neg (i ≐ k) :: Γ
-        have hkj' : Δgt ⊢[PRAAx] lt k j :=
-          .orE (lt_or_le k j) Prf.hyp0 (.botE _ (.impE Prf.hyp1 (le_antisymm Prf.hyp0 hkj.wk.wk.wk)))
-        have hC_ik0 : Δgt ⊢[PRAAx] _ := smithAfterCol_colk_zero p M N k S i k
-          (h1.wk.wk : Δgt ⊢[PRAAx] _) hi.wk.wk hkN.wk.wk hki'.wk (.eqRefl k)
-        have hSeq : Δgt ⊢[PRAAx] _ := matMul_rowPivotElim_right_hit C M N k w i j
-          (hkN.wk.wk : Δgt ⊢[PRAAx] _) hi.wk.wk hj.wk.wk hkj'
-        have hSC := rationalEq_trans hSeq (add_rationalEq_zero_right (rationalEq_multiply_zero_left hC_ik0))
+        have hSC : Δgt ⊢[PRAAx] rationalEq (cell NextS i j) (cell C i j) :=
+          pivot_row_unchanged hB_kk.wk.wk (smithAfterSwap_prefix hPref h1).wk.wk
+            hkM.wk.wk hkN.wk.wk hi.wk.wk hj.wk.wk (.impI Prf.hyp1.wk)
         have hCeq : Δgt ⊢[PRAAx] _ := matMul_colPivotElim_left_hit B M N k v i j
           (hkM.wk.wk : Δgt ⊢[PRAAx] _) hi.wk.wk hj.wk.wk hki'.wk
         have hb_ij : Δgt ⊢[PRAAx] _ := smithAfterSwap_tail_min p M N k S i j
@@ -1528,10 +1525,8 @@ private theorem smithOneStep_one_branch (p A M N k st : PTm n)
     ipra_enter [hi, hj] with [hp, hInt, h1] using
       [S', S, AnalyticNumberTheory.Fermat.subst_prime, Fin.succ_zero_eq_one]
     exact smithNextS_int_at _ _ _ _ _ _ _ hp hInt h1 hi hj
-  have hPref' : Γ ⊢[PRAAx] smithPrefixZero M N S' (succ k) := by
-    unfold smithPrefixZero
-    ipra_enter [hi, hj, hpf, hne] with [hPref, h1] using [S', S, Fin.succ_zero_eq_one]
-    exact smithNextS_pref_zero _ _ _ _ _ _ _ hPref h1 hi hj hpf hne
+  have hPref' : Γ ⊢[PRAAx] smithPrefixZero M N S' (succ k) :=
+    smithNextS_prefix hPref h1
   have hDiv' : Γ ⊢[PRAAx] smithDivChain p M N S' (succ k) := by
     unfold smithDivChain
     ipra_enter [ht, hi, hj, hti, htj] with [hp, hPref, hDiv, h1] using
