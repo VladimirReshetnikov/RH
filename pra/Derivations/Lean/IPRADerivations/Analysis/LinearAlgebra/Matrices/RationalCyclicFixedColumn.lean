@@ -21,7 +21,7 @@ open RationalBlockTriangular (matAdd matAdd_at matAdd_congr_matEq)
 open RationalColumnComposition (first equal)
 open RationalDivision (rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans
   rationalEq_add_congr rationalEq_recode add_zero_left)
-open RationalGaussianEmbedding (embed embed_eq_iff embed_zero embed_congr scalarZero)
+open RationalGaussianEmbedding (embed embed_eq_iff embed_zero scalarZero)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (matAdd_sub_cancel)
 open RationalNullColumn (column deficient subst_column subst_deficient vanishes)
@@ -29,7 +29,7 @@ open RationalPositiveDefiniteInverse (ratInv ratInv_mul_right)
 open RationalPrimeValuation (nonzero)
 open RationalRowSpanGaussianEmbedding (matrix_lookup)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
-open RationalSquareComposition (lift mul lift_product get subst_lift subst_mul)
+open RationalSquareComposition (lift mul subst_lift subst_mul)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {A B m i : PTm n}
 
@@ -44,10 +44,8 @@ theorem fixed_invertible (e : Γ ⊢[PRAAx] matEq (matMul A B m m m) B m m)
 
 private theorem product_cell (A B : PTm n) (hi : Γ ⊢[PRAAx] lt i m) :
     Γ ⊢[PRAAx] embed (cell (matMul A B m m m) i zero) ≐
-      cell (mul (lift A m) (lift B m) m) i zero := by
-  have hm := le_trans (Common.one_le_succ _) hi
-  exact (embed_congr (matMul_square_cell A B _ _ _ hi hm)).eqTrans
-    ((matrix_lookup _ _ _ _ _ hi hm).eqSymm.eqTrans (get (lift_product A B m) hi hm))
+      cell (mul (lift A m) (lift B m) m) i zero :=
+  matMul_cell_rightMap A B m m m i zero hi (le_trans (Common.one_le_succ _) hi)
 
 private theorem fixed_at (hi : Γ ⊢[PRAAx] lt i m)
     (h : Γ ⊢[PRAAx] rationalEq (cell (matMul (difference A m) B m m m) i zero) scalarZero) :

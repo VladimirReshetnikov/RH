@@ -77,7 +77,7 @@ open RationalLocalLattice (rowBasisCoord rowBasisSpan rowBasis rowLatticeVal has
   filteredRowBasis_det_val filteredRowBasis_universal_factor
   filteredRowCost_antitone stackColTransform
   determinant_scaleMat_ratio_val determinant_blockDiag_scale_id_val
-  integralMatrix_product_of_matMul matMul_hcat_right matMul_hcat_blockDiag
+  matMul_hcat_right matMul_hcat_blockDiag
   matMul_rowEmbedTop_vcat rowEmbedTop rowEmbedTop_integral)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
 
@@ -630,7 +630,7 @@ theorem filtered_stack_transform_integral (p T Y Z M u c : PTm n) (k : ZT n)
     (hcatMat (matMul (matMul D Y N N u) (scaleMat s U u u) N u u)
       (matMul (matMul D Z N N c) (identityMat c) N c c) N u c) N N hp
     (wellFormedRect_matMul (matMul D B N N N) V N N N) hDBV_eq hHcat
-  exact integralMatrix_product_of_matMul p D B V N hp hDBV_int
+  exact hDBV_int
 
 /-- Unconditional determinant floor for `B = [Y | Z]` using `filteredCarryMat`. -/
 theorem filtered_stack_det_floor (p T Y Z M u c : PTm n) (k : ZT n)

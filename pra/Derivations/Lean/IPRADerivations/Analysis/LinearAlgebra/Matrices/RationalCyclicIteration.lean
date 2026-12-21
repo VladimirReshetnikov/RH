@@ -52,7 +52,6 @@ theorem iterate_power (A m i : PTm n) :
     exact unit_identity _
   · ipra_step [ih] using [subst_power,subst_iterate,subst_matEq,subst_scalarOne]
     ipra_rw [advance,power_succ] using [subst_matEq]
-    refine matEq_trans (matEq_symm (matEq_matMul_product _ _ _)) ?_
     refine matEq_trans (matMul_congr_left _ _ _ _ ih) ?_
     exact matEq_symm (commute_power _ (matEq_refl _ _ _))
 

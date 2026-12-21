@@ -28,8 +28,8 @@ together with literal canonical determinant-code preservation and signed `stackF
    - `(Y')ᵀ W Y'` and `Yᵀ H₀ Y` agree cell by cell (`sameCells`) and have literally
      identical canonical runtime determinant codes
      (`determinant (gramMatrix W Y' m) m ≐ determinant (gramMatrix H₀ Y m) m`).
-   - `(D_p' Y') V_p` and `(D_p Y) V_p` agree literally cell by cell on `m × m`, so
-     `integralMatrix p` and `integerMatrix` are strictly equivalent without extra guards.
+   - The entire table codes of `(D_p' Y') V_p` and `(D_p Y) V_p` agree by
+     `transformed_replay_code`. Substitution preserves `integralMatrix p` and `integerMatrix`.
 
 3. **Exact Prime-Valuation Shifts (`j_p = ∑_{i < m} v_p(b_i)`) and Fee Invariance**:
    When `U` is unit upper-triangular (or `U = Lᵀ` with `L` unit lower-triangular),
@@ -62,35 +62,34 @@ open RationalAlgebra (multiply_congr positive_product)
 open RationalArgmin (rationalEq subst_rationalEq)
 open RationalArithmetic (multiply subst_multiply)
 open RationalDeterminantGramMatrix (gramMatrix subst_gramMatrix gram_matrix_value gram_matrix_floor)
-open RationalDeterminantPrimeIntegral (integral subst_integral integralMatrix subst_integralMatrix
-  integralRow subst_integralRow integerMatrix subst_integerMatrix integerRow subst_integerRow)
+open RationalDeterminantPrimeIntegral (integralMatrix subst_integralMatrix
+  integerMatrix subst_integerMatrix)
 open RationalDivision (rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans
   rationalEq_multiply_congr rationalEq_multiply_zero_left rationalEq_multiply_zero_right)
 open RationalGaussianEmbedding (scalarZero scalarOne subst_scalarZero subst_scalarOne
   rational_cross)
 open RationalGramBound (ratio ratio_represents)
-open RationalGramCertificate (sameCells cell_at subst_sameCells)
+open RationalGramCertificate (sameCells)
 open RationalGramDiagonal (weightList metric positiveWeights weight_read certified metric_nonzero
   subst_metric subst_weightList subst_positiveWeights subst_certified)
 open RationalIntegerNormalization (subst_normalize)
 open RationalMatrixAlgebra
   (diagMat subst_diagMat diagMat_diag diagMat_off matMul_diag_left matMul_diag_right matEq matEq_intro
-   matEq_symm matEq_trans subst_matEq matMul subst_matMul matEq_matMul matMul_congr_left matMul_congr_right
-   matEq_matMul_product determinant_congr_matEq determinant_matMul determinant_identityMat wellFormed_congr
-   wellFormedRect wellFormedRect_intro wellFormedRect_at)
-open RationalMatrixProductDeterminant (product subst_product product_cell determinant_product)
+   matEq_symm matEq_trans subst_matEq matMul subst_matMul matEq_refl matMul_congr_left matMul_congr_right
+   determinant_congr_matEq determinant_matMul determinant_identityMat
+   wellFormedRect wellFormedRect_matMul cell_code product_code)
+open RationalMatrixProductDeterminant (product subst_product determinant_product)
 open RationalMonicSplitPlaceComparison (diagonal subst_diagonal nonzeroEntries subst_nonzeroEntries
   diagonalValuation diagonal_determinant_valuation)
 open RationalNormalForm (wellFormed well_formed_unique normalize_well_formed)
 open RationalPositiveDefiniteInverse (ratInv subst_ratInv ratInv_mul_right ratInv_mul_left
-  ratInv_nonzero_det sameCells_to_matEq metric_eq_diagMat)
+  ratInv_nonzero_det metric_eq_diagMat)
 open RationalPrimeValuation (nonzero subst_nonzero value subst_value value_of_representation
   congr_value value_multiply nonzero_one nonzero_multiply nonzero_iff_of_representation)
 open RationalPrimeValuationOrder (nonzero_of_rationalEq value_one)
 open RationalRepresentations (represents_multiply)
-open RationalRowSpanGaussianEmbedding (columnBody)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant signedBody)
-open RationalSupMetric (numeratorOf denominatorOf subst_denominatorOf)
+open RationalSupMetric (numeratorOf denominatorOf)
 open RationalTriangularDeterminant
   (upperTriangular upperTriangularRow lowerTriangular nonzeroDiagonal unitDiagonal rowScale row_scale_cell
    row_scale_upper_triangular row_scale_upper_triangular_nonzero unit_upper_triangular_determinant
@@ -438,15 +437,12 @@ theorem determinant_code_eq_of_rationalEq {A B m : PTm n}
 theorem determinant_code_eq_of_sameCells {A B m : PTm n}
     (h : Γ ⊢[PRAAx] sameCells A B m) :
     Γ ⊢[PRAAx] determinant A m ≐ determinant B m :=
-  determinant_code_eq_of_rationalEq (determinant_congr_matEq A B m (sameCells_to_matEq h))
+  determinant_code_eq_of_rationalEq (determinant_congr_matEq A B m h)
 
 /-- Every square matrix product `product A B m` has canonical `wellFormed` entries on `m × m`. -/
 theorem wellFormedRect_product (A B m : PTm n) :
-    Γ ⊢[PRAAx] wellFormedRect (product A B m) m m := by
-  refine wellFormedRect_intro _ _ _ ?_
-  simp only [Syn.shift, subst_product]
-  exact wellFormed_congr (product_cell _ _ _ (var 1) (var 0) Prf.hyp1 Prf.hyp0)
-    (RationalFiniteSum.sum_well_formed columnBody _ _)
+    Γ ⊢[PRAAx] wellFormedRect (product A B m) m m :=
+  wellFormedRect_matMul A B m m m
 
 /-- Two `product` matrices that agree up to `sameCells` have *literally equal* cell codes
 `cell (product A B m) i j ≐ cell (product C D m) i j` for all `i, j < m`. -/
@@ -454,44 +450,7 @@ theorem product_cell_code_eq {A B C D m i j : PTm n}
     (h : Γ ⊢[PRAAx] sameCells (product A B m) (product C D m) m)
     (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j m) :
     Γ ⊢[PRAAx] cell (product A B m) i j ≐ cell (product C D m) i j :=
-  well_formed_unique _ _
-    (wellFormedRect_at (wellFormedRect_product A B m) hi hj)
-    (wellFormedRect_at (wellFormedRect_product C D m) hi hj)
-    (rational_cross _ _ (cell_at _ _ m i j h hi hj))
-
-private theorem integralMatrix_of_product_sameCells (p A B C D m : PTm n)
-    (h : Γ ⊢[PRAAx] sameCells (product A B m) (product C D m) m)
-    (hCD : Γ ⊢[PRAAx] integralMatrix p (product C D m) m) :
-    Γ ⊢[PRAAx] integralMatrix p (product A B m) m := by
-  unfold integralMatrix integralRow
-  ipra_enter [hi, hj] with [hs := h, hCD' := hCD]
-    using [subst_sameCells, subst_integralMatrix, subst_integral, subst_cell, subst_product]
-  let s2 (t : PTm n) := Syn.subst (fun i => var i.succ) (Syn.subst (fun i => var i.succ) t)
-  let Δ := lt (var 0) (s2 m) :: lt (var 1) (s2 m) :: Γ.map (Fm.shift ∘ Fm.shift)
-  have ceq := product_cell_code_eq hs hi hj
-  have row : Δ ⊢[PRAAx] integralRow (s2 p) (product (s2 C) (s2 D) (s2 m)) (s2 m) (var 1) := by
-    ipra_elim hCD' at (var 1) with [hi] using [integralMatrix, subst_integralRow]
-  have cellInt : Δ ⊢[PRAAx] integral (s2 p) (cell (product (s2 C) (s2 D) (s2 m)) (var 1) (var 0)) := by
-    ipra_elim row at (var 0) with [hj] using [integralRow, subst_integral, subst_cell]
-  exact RationalMatrixAlgebra.integral_congr (.eqRefl _) ceq.eqSymm cellInt
-
-private theorem integerMatrix_of_product_sameCells (A B C D m : PTm n)
-    (h : Γ ⊢[PRAAx] sameCells (product A B m) (product C D m) m)
-    (hCD : Γ ⊢[PRAAx] integerMatrix (product C D m) m) :
-    Γ ⊢[PRAAx] integerMatrix (product A B m) m := by
-  unfold integerMatrix integerRow
-  ipra_enter [hi, hj] with [hs := h, hCD' := hCD]
-    using [subst_sameCells, subst_integerMatrix, subst_denominatorOf, subst_cell, subst_product,
-      subst_one']
-  let s2 (t : PTm n) := Syn.subst (fun i => var i.succ) (Syn.subst (fun i => var i.succ) t)
-  let Δ := lt (var 0) (s2 m) :: lt (var 1) (s2 m) :: Γ.map (Fm.shift ∘ Fm.shift)
-  have ceq := product_cell_code_eq hs hi hj
-  have row : Δ ⊢[PRAAx] integerRow (product (s2 C) (s2 D) (s2 m)) (s2 m) (var 1) := by
-    ipra_elim hCD' at (var 1) with [hi] using [integerMatrix, subst_integerRow]
-  have cellDen : Δ ⊢[PRAAx]
-      denominatorOf (cell (product (s2 C) (s2 D) (s2 m)) (var 1) (var 0)) ≐ one := by
-    ipra_elim row at (var 0) with [hj] using [integerRow, subst_denominatorOf, subst_cell, one]
-  exact (RationalMatrixAlgebra.denominatorOf_congr ceq).eqTrans cellDen
+  cell_code (wellFormedRect_product A B m) (wellFormedRect_product C D m) h hi hj
 
 /-- **Transformed Gram Identity (`(Y')ᵀ W Y' = Yᵀ H₀ Y`)**:
 Whenever `sameCells H₀ (gramMatrix W C m) m` (in particular `sameCells H₀ (certified w C m x) m`
@@ -500,7 +459,7 @@ for `W = metric w m x`), `Y' = transformedColumns C Y m` satisfies
 theorem transformed_gram_sameCells (H0 W C Y m : PTm n)
     (hCert : Γ ⊢[PRAAx] sameCells H0 (gramMatrix W C m) m) :
     Γ ⊢[PRAAx] sameCells (gramMatrix W (transformedColumns C Y m) m) (gramMatrix H0 Y m) m :=
-  gramMatrix_pullback (matEq_symm (matEq_matMul_product C Y m)) (matEq_symm hCert)
+  gramMatrix_pullback (matEq_refl (matMul C Y m m m) m m) (matEq_symm hCert)
 
 /-- Literal canonical determinant-code equality
 `determinant (gramMatrix W (transformedColumns C Y m) m) m ≐ determinant (gramMatrix H₀ Y m) m`. -/
@@ -516,10 +475,8 @@ theorem transformed_witness_columns_sameCells (Dp C Y m : PTm n)
     Γ ⊢[PRAAx] sameCells
       (product (transformedWitness Dp C m) (transformedColumns C Y m) m)
       (product Dp Y m) m := by
-  refine ipra_chain matEq_trans [
-    matEq_symm (matEq_matMul_product (transformedWitness Dp C m) (transformedColumns C Y m) m),
-    matEq_matMul (matEq_symm (matEq_matMul_product Dp (ratInv C m) m))
-      (matEq_symm (matEq_matMul_product C Y m)), ?_, matEq_matMul_product Dp Y m]
+  change Γ ⊢[PRAAx] matEq
+    (matMul (matMul Dp (ratInv C m) m m m) (matMul C Y m m m) m m m) (matMul Dp Y m m m) m m
   ipra_mat_mul [ratInv_mul_left C m hC]
 
 /-- **Replayed Entry Invariance (`(D_p' Y') V_p = (D_p Y) V_p`)**:
@@ -528,13 +485,17 @@ theorem transformed_replay_sameCells (Dp C Y Vp m : PTm n)
     (hC : Γ ⊢[PRAAx] nonzero (determinant C m)) :
     Γ ⊢[PRAAx] sameCells
       (product (product (transformedWitness Dp C m) (transformedColumns C Y m) m) Vp m)
-      (product (product Dp Y m) Vp m) m := by
-  let P' := product (transformedWitness Dp C m) (transformedColumns C Y m) m
-  let P := product Dp Y m
-  have hP : Γ ⊢[PRAAx] matEq P' P m m :=
-    transformed_witness_columns_sameCells Dp C Y m hC
-  exact ipra_chain matEq_trans [matEq_symm (matEq_matMul_product P' Vp m),
-    matMul_congr_left Vp m m m hP, matEq_matMul_product P Vp m]
+      (product (product Dp Y m) Vp m) m :=
+  matMul_congr_left Vp m m m (transformed_witness_columns_sameCells Dp C Y m hC)
+
+/-- The two replays produce the identical table code, including its shape. -/
+theorem transformed_replay_code (Dp C Y Vp m : PTm n)
+    (hC : Γ ⊢[PRAAx] nonzero (determinant C m)) :
+    Γ ⊢[PRAAx] product (product (transformedWitness Dp C m) (transformedColumns C Y m) m) Vp m ≐
+      product (product Dp Y m) Vp m :=
+  product_code (a := m) (b := m) (transformed_replay_sameCells Dp C Y Vp m hC)
+
+#print axioms transformed_replay_code
 
 /-- Literal cellwise code equality `cell ((D_p' Y') V_p) i j ≐ cell ((D_p Y) V_p) i j` for `i, j < m`. -/
 theorem transformed_replay_cell_eq (Dp C Y Vp m i j : PTm n)
@@ -552,13 +513,8 @@ theorem transformed_replay_integral_iff (p Dp C Y Vp m : PTm n)
       (integralMatrix p
         (product (product (transformedWitness Dp C m) (transformedColumns C Y m) m) Vp m) m)
       (integralMatrix p (product (product Dp Y m) Vp m) m) := by
-  have hs := transformed_replay_sameCells Dp C Y Vp m hC
-  have hsSymm : Γ ⊢[PRAAx] sameCells (product (product Dp Y m) Vp m)
-      (product (product (transformedWitness Dp C m) (transformedColumns C Y m) m) Vp m) m :=
-    matEq_symm hs
-  exact .andI
-    (.impI (integralMatrix_of_product_sameCells p _ _ _ _ m hsSymm.wk Prf.hyp0))
-    (.impI (integralMatrix_of_product_sameCells p _ _ _ _ m hs.wk Prf.hyp0))
+  ipra_rw [transformed_replay_code Dp C Y Vp m hC] using [Fm.iff, subst_integralMatrix]
+  exact Prf.iffRefl _
 
 /-- Exact equivalence of `integerMatrix` on replayed entries `(D_p' Y') V_p` and `(D_p Y) V_p`. -/
 theorem transformed_replay_integer_iff (Dp C Y Vp m : PTm n)
@@ -567,13 +523,8 @@ theorem transformed_replay_integer_iff (Dp C Y Vp m : PTm n)
       (integerMatrix
         (product (product (transformedWitness Dp C m) (transformedColumns C Y m) m) Vp m) m)
       (integerMatrix (product (product Dp Y m) Vp m) m) := by
-  have hs := transformed_replay_sameCells Dp C Y Vp m hC
-  have hsSymm : Γ ⊢[PRAAx] sameCells (product (product Dp Y m) Vp m)
-      (product (product (transformedWitness Dp C m) (transformedColumns C Y m) m) Vp m) m :=
-    matEq_symm hs
-  exact .andI
-    (.impI (integerMatrix_of_product_sameCells _ _ _ _ m hsSymm.wk Prf.hyp0))
-    (.impI (integerMatrix_of_product_sameCells _ _ _ _ m hs.wk Prf.hyp0))
+  ipra_rw [transformed_replay_code Dp C Y Vp m hC] using [Fm.iff, subst_integerMatrix]
+  exact Prf.iffRefl _
 
 /-! ## Section 3: Exact Prime-Valuation Shifts (`j_p = ∑_{i < m} v_p(b_i)`) and Fee Invariance -/
 
@@ -650,7 +601,7 @@ theorem certified_metric_valuation_shift (p H0 W C m : PTm n) (hp : Γ ⊢[PRAAx
         (value p (determinant H0 m) - ZT.ofNat two * value p (determinant C m)) := by
   have hGram := gram_matrix_value p W C m hp hW hC
   have hEq := congr_value p (determinant H0 m) (determinant (gramMatrix W C m) m) hp hGram.andE₁
-    (determinant_congr_matEq H0 (gramMatrix W C m) m (sameCells_to_matEq hCert))
+    (determinant_congr_matEq H0 (gramMatrix W C m) m hCert)
   refine .andI hEq.andE₁ (ZT.derive ?_)
   have e1 := ZT.toZ_eq hEq.andE₂
   have e2 := ZT.toZ_eq hGram.andE₂

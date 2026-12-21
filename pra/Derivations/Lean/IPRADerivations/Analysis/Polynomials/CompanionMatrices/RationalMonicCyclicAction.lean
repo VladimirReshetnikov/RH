@@ -45,14 +45,11 @@ theorem product_action (hm : Γ ⊢[PRAAx] le one m) (len : Γ ⊢[PRAAx] length
       (matMul (multiplicationMatrix F G m) (multiplicationMatrix F H m) m m m) m m := by
   let A := multiplicationMatrix F G m
   let B := multiplicationMatrix F H m
-  let C := multiplicationMatrix F (productRemainder F G H m) m
   have rep := represented F (productRemainder F G H m) m hm hf (product_remainder_shape F G H m)
   have s := trans rep (RationalMonicAction.product F G H m hm len hf)
   have t := trans (lift_product A B m)
     (compose (represented F G m hm hf hg) (represented F H m hm hf hh))
-  have v := matEq_of_lift (A := C) (B := RationalMatrixProductDeterminant.product A B m)
-    (m := m) (trans s (symm t))
-  exact matEq_trans v (matEq_symm (matEq_matMul_product A B m))
+  exact matEq_of_lift (trans s (symm t))
 
 theorem power_action (i : PTm n) (hm : Γ ⊢[PRAAx] le one m)
     (len : Γ ⊢[PRAAx] length F ≐ m)

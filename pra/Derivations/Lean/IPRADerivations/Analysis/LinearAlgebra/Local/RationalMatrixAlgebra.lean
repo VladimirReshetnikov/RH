@@ -35,7 +35,7 @@ open GaussianReciprocalHorner (qadd_zero_right qmul_one_right qadd_commutative)
 open GaussianRationalSumAlgebra (qadd_associative)
 open GaussianRationalFiniteSum (sum subst_sum)
 open GaussianRationalMatrixFiniteSums
-  (scalarDot subst_scalarDot subst_matrixProduct scalarBody scalarData subst_scalarData scalar_body_at)
+  (scalarDot subst_scalarDot scalarBody scalarData subst_scalarData scalar_body_at)
 open RationalRowSpanGaussianEmbedding
   (matrix subst_matrix matrix_lookup combinationAt subst_combinationAt columnBody)
 open RationalGaussianEmbedding
@@ -539,11 +539,11 @@ theorem matMul_square (A B m : PTm n) : Γ ⊢[PRAAx] matMul A B m m m ≐ produ
 @[deprecated_arg hi _hi (since := "2026-12-21"), deprecated_arg hj _hj (since := "2026-12-21")]
 theorem matMul_square_cell (A B m i j : PTm n) (_hi : Γ ⊢[PRAAx] lt i m) (_hj : Γ ⊢[PRAAx] lt j m) :
     Γ ⊢[PRAAx] cell (matMul A B m m m) i j ≐ cell (product A B m) i j :=
-  cell_congr (matMul_square A B m) (.eqRefl _) (.eqRefl _)
+  .eqRefl _
 
 theorem matEq_matMul_product (A B m : PTm n) :
     Γ ⊢[PRAAx] matEq (matMul A B m m m) (product A B m) m m :=
-  matEq_of_eq (matMul_square A B m)
+  matEq_refl _ m m
 
 theorem scalar_dot_congr_cells (A A' B B' N i j : PTm n)
     (hA : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶

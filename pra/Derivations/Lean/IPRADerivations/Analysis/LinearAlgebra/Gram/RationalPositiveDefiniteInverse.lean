@@ -68,8 +68,7 @@ open RationalDivision
 open RationalFiniteSum (sum subst_sum term sum_ext canonical_equal termwiseEq)
 open RationalGaussianEmbedding (scalarZero scalarOne subst_scalarZero subst_scalarOne)
 open RationalGramCertificate (sameCells)
-open RationalGramDiagonal (metric positiveWeights weightList weight_read certified
-  subst_metric subst_weightList subst_certified)
+open RationalGramDiagonal (metric positiveWeights weightList weight_read subst_metric subst_weightList)
 open RationalLocalExceptional (matInv_unique)
 open RationalLocalInversion
   (diagInvVec diagInvVec_at diagInvMat subst_diagInvMat matMul_diag_diagInv_right ratSmithInv
@@ -81,7 +80,7 @@ open RationalMatrixAlgebra
    identityMat subst_identityMat diagMat subst_diagMat diagMat_diag diagMat_off matMul_diag_left matEq
    matEq_intro matEq_at matEq_refl matEq_symm matEq_trans subst_matEq matMul subst_matMul matMul_cell
    matMul_cell_single matEq_matMul matMul_congr_left matMul_congr_right matMul_assoc matMul_id_left
-   matEq_matMul_product determinant_congr_matEq determinant_matMul determinant_identityMat)
+   determinant_congr_matEq determinant_matMul determinant_identityMat)
 open RationalNonnegativeFiniteSums (product_nonnegative)
 open RationalPrimeValuation
   (nonzero subst_nonzero nonzero_multiply nonzero_right nonzero_iff_of_rationalEq)
@@ -294,16 +293,8 @@ theorem pd_factor_matEq (H m : PTm n) (hSym : Γ ⊢[PRAAx] symmetric H m)
     (hPos : Γ ⊢[PRAAx] positivePivots H m) :
     let L := scaledFactor H m
     let D := metric pivotWeight m (pairT H m)
-    Γ ⊢[PRAAx] matEq H (matMul (matMul (transpose L m m) D m m m) L m m m) m m := by
-  intro L D
-  have hCert := sameCells_to_matEq (symmetric_positive_certificate H m hSym hPos)
-  let P₁ := RationalMatrixProductDeterminant.product (transpose L m m) D m
-  have hp1 : Γ ⊢[PRAAx] matEq (matMul (transpose L m m) D m m m) P₁ m m :=
-    matEq_matMul_product (transpose L m m) D m
-  have hp2 : Γ ⊢[PRAAx] matEq (matMul P₁ L m m m) (certified pivotWeight L m (pairT H m)) m m :=
-    matEq_matMul_product P₁ L m
-  have hMul := matEq_trans (matMul_congr_left L m m m hp1) hp2
-  exact matEq_trans hCert (matEq_symm hMul)
+    Γ ⊢[PRAAx] matEq H (matMul (matMul (transpose L m m) D m m m) L m m m) m m :=
+  symmetric_positive_certificate H m hSym hPos
 
 private theorem transpose_inverse_right (L m : PTm n)
     (h : Γ ⊢[PRAAx] nonzero (determinant L m)) :

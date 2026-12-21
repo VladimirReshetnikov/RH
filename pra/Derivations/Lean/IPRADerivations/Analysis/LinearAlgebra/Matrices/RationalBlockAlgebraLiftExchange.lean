@@ -110,7 +110,7 @@ open RationalPrimeValuation
   (nonzero subst_nonzero value congr_value value_multiply nonzero_one nonzero_multiply
     nonzero_right nonzero_power nonzero_iff_of_rationalEq)
 open RationalPrimeValuationOrder (nonzero_of_rationalEq)
-open RationalLocalLattice (hasFullColRank rowLatticeVal integralMatrix_product_of_matMul)
+open RationalLocalLattice (hasFullColRank rowLatticeVal)
 open RationalLocalOptimalCarry (determinant_quadForm_ge_two_rowLatticeVal)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -1176,7 +1176,6 @@ theorem val_algNorm_two_sided_floor (p E uAlg D B V v h : PTm n) (t e gain : ZT 
     (he : Γ ⊢[PRAAx] zle (value p (algNorm E h (blockAlgDetCoords uAlg V v h))) (e - gain)) :
     Γ ⊢[PRAAx] zle (gain - e - t) (value p (algNorm E h (blockAlgDetCoords uAlg B v h))) := by
   let m := v * h
-  have hIntProd := integralMatrix_product_of_matMul p D B V m hp hInt
   have hDv := val_determinant_eq_val_algNorm p E uAlg D v h hp hF hh hD_alg hD_nz
   have hBv := val_determinant_eq_val_algNorm p E uAlg B v h hp hF hh hB_alg hB_nz
   have hVv := val_determinant_eq_val_algNorm p E uAlg V v h hp hF hh hV_alg hV_nz
@@ -1185,7 +1184,7 @@ theorem val_algNorm_two_sided_floor (p E uAlg D B V v h : PTm n) (t e gain : ZT 
   have he' : Γ ⊢[PRAAx] zle (value p (determinant V m)) (e - gain) := by
     ipra_zle zsl he with -ZT.toZ_eq hVv.andE₂
   have hFloor := RationalDeterminantPrimeFloor.two_sided_floor p D B V m t e gain hp
-    hD_nz hB_nz hV_nz hIntProd ht' he'
+    hD_nz hB_nz hV_nz hInt ht' he'
   ipra_zle zsl hFloor with -ZT.toZ_eq hBv.andE₂
 
 theorem val_algNorm_traceForm_gram_floor (p E uAlg T₀ H D B V v h : PTm n)
@@ -1211,7 +1210,6 @@ theorem val_algNorm_traceForm_gram_floor (p E uAlg T₀ H D B V v h : PTm n)
       (value p (algNorm E h (blockAlgDetCoords uAlg H v h)) +
         ZT.ofNat two * value p (algNorm E h (blockAlgDetCoords uAlg B v h))) := by
   let m := v * h
-  have hIntProd := integralMatrix_product_of_matMul p D B V m hp hInt
   have hDv := val_determinant_eq_val_algNorm p E uAlg D v h hp hF hh hD_alg hD_nz
   have hVv := val_determinant_eq_val_algNorm p E uAlg V v h hp hF hh hV_alg hV_nz
   have hTH := val_determinant_traceForm_blockAlgMat p E uAlg T₀ H v h hp hF hh hT₀ hH_alg hH_nz
@@ -1226,7 +1224,7 @@ theorem val_algNorm_traceForm_gram_floor (p E uAlg T₀ H D B V v h : PTm n)
     ipra_zle zsl he with -ZT.toZ_eq hVv.andE₂
   have hFloor := gram_matrix_floor p (traceForm T₀ H v h) D B V m
     (ZT.ofNat v * value p (determinant T₀ h) + g) t e gain hp hTH.andE₁ hD_nz hB_nz hV_nz
-    hIntProd hg' ht' he'
+    hInt hg' ht' he'
   ipra_zle [two] zsl hFloor with -ZT.toZ_eq hGram.andE₂
 
 theorem val_algNorm_traceForm_pullback_floor (p E uAlg C H D B V v h : PTm n)

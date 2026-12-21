@@ -53,12 +53,11 @@ open RationalDivision
 open RationalMatrixAlgebra
   (cell_congr matEq matEqRow matEq_intro matEq_at matEq_symm matEq_trans subst_matEq matMul
    matMul_congr_left matMul_congr_right matMul_assoc matMul_id_left matMul_id_right matMul_cell_ext
-   matMul_cell_prefix matMul_cell_suffix matMul_square_cell matEq_matMul_product subst_matMul
-   wellFormed_congr wellFormedRect wellFormedRect_intro wellFormedRect_at wellFormedRect_matMul integralRect
+   matMul_cell_prefix matMul_cell_suffix subst_matMul wellFormedRect_matMul integralRect
    integralRect_intro integralRect_at integralRect_congr_matEq integralRect_matMul integralRect_identityMat
    integralMatrix_of_integralRect integral_congr subst_integralRect identityMat subst_identityMat identityMat_at
    unimodular_det_unit determinant_congr_matEq determinant_matMul determinant_identityMat)
-open RationalMatrixProductDeterminant (product subst_product)
+open RationalMatrixProductDeterminant (product)
 open RationalBlockMatrices
   (subMat subst_subMat subMat_at hcatMat subst_hcatMat hcatMat_left hcatMat_right integralRect_hcatMat
    vcatMat subst_vcatMat vcatMat_top blockDiagMat subst_blockDiagMat blockDiagMat_tl blockDiagMat_tr
@@ -336,27 +335,13 @@ theorem determinant_blockDiag_scale_id_val (p U u c : PTm n) (k : ZT n)
   simp only [ZT.toZ]
   ring
 
-theorem integralMatrix_product_of_matMul (p D B V m : PTm n) (hp : Γ ⊢[PRAAx] prime p)
+/-- The square and rectangular integrality tests use the same product code.
+The primality argument is retained for compatibility. -/
+@[deprecated_arg hp _hp (since := "2026-12-21")]
+theorem integralMatrix_product_of_matMul (p D B V m : PTm n) (_hp : Γ ⊢[PRAAx] prime p)
     (h : Γ ⊢[PRAAx] integralRect p (matMul (matMul D B m m m) V m m m) m m) :
-    Γ ⊢[PRAAx] integralMatrix p (product (product D B m) V m) m := by
-  have hwfProd : ∀ (X Y : PTm n), Γ ⊢[PRAAx] wellFormedRect (product X Y m) m m := by
-    intro X Y
-    refine wellFormedRect_intro (product X Y m) m m ?_
-    let X₂ := Syn.shift (Syn.shift X)
-    let Y₂ := Syn.shift (Syn.shift Y)
-    let m₂ := Syn.shift (Syn.shift m)
-    let Δ := lt (var 0) m₂ :: lt (var 1) m₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-    have hcell := matMul_square_cell (Γ := Δ) X₂ Y₂ m₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-    have hwf : Δ ⊢[PRAAx] RationalNormalForm.wellFormed (cell (matMul X₂ Y₂ m₂ m₂ m₂) (var 1) (var 0)) :=
-      wellFormedRect_at (wellFormedRect_matMul (Γ := Δ) X₂ Y₂ m₂ m₂ m₂) Prf.hyp1 Prf.hyp0
-    simpa only [Δ, X₂, Y₂, m₂, Syn.shift, subst_product] using wellFormed_congr hcell.eqSymm hwf
-  have heq : Γ ⊢[PRAAx] matEq (product (product D B m) V m)
-      (matMul (matMul D B m m m) V m m m) m m :=
-    matEq_symm (matEq_trans (matMul_congr_left V m m m (matEq_matMul_product D B m))
-      (matEq_matMul_product (product D B m) V m))
-  exact integralMatrix_of_integralRect
-    (integralRect_congr_matEq p (product (product D B m) V m)
-      (matMul (matMul D B m m m) V m m m) m m hp (hwfProd (product D B m) V) heq h)
+    Γ ⊢[PRAAx] integralMatrix p (product (product D B m) V m) m :=
+  h
 
 /-! ## Section 2: `p`-local row lattice basis, minimal valuation `μ_p(T)`, and monotonicity -/
 
@@ -909,7 +894,7 @@ theorem stack_transform_integral (p T Y Z U M u c : PTm n) (k : ZT n) (hp : Γ �
     exact matEq_trans q1 q2
   have hDBVint : Γ ⊢[PRAAx] integralRect p (matMul (matMul D B N N N) V N N N) N N :=
     integralRect_congr_matEq p _ _ N N hp (wellFormedRect_matMul _ _ _ _ _) hDBVeq hHcatInt
-  exact integralMatrix_product_of_matMul p D B V N hp hDBVint
+  exact hDBVint
 
 theorem stack_det_floor (p T Y Z U M u c : PTm n) (k e : ZT n) (hp : Γ ⊢[PRAAx] prime p)
     (hNM : Γ ⊢[PRAAx] le (u + c) M) (hrank : Γ ⊢[PRAAx] hasFullColRank p T M (u + c))
