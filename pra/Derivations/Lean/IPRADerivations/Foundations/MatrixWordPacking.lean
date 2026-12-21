@@ -71,8 +71,7 @@ theorem matrix_word_digit (cell : PTm 3) (q D M x i j l : PTm k)
     ring
   have hDigit : Γ ⊢[PRAAx] digit q (matrixWord cell q D M x) (l + D*(j + M*i)) ≐
       digit q (matrixWord cell q D M x) addr := by
-    ipra_congr (digit (var 0) (var 1) (var 2) : PTm 3)
-      with [.eqRefl q, .eqRefl _, hAddr]
+    ipra_congr_app digit [.eqRefl q, .eqRefl _, hAddr]
   have hAddrBound : Γ ⊢[PRAAx] lt addr (M*M*D) := pair_lt (pair_lt hi hj) hl
   have hCode := ev_curry (coordinateBody cell) (Common.pos_of_one_le hq) hAddrBound (addressData M D x)
   refine hDigit.eqTrans (hCode.eqTrans (congrAp2 remF ?_ (.eqRefl q)))

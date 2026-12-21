@@ -26,8 +26,7 @@ def column (f : ZB) (A : PTm 3) (M j x y : PTm n) :=
 def rows (f : ZB) (A : PTm 3) (M N x y : PTm n) :=
   (weighted f (oB A)).sum M (pairT x (pairT N y))
 
-ipra_subst column [ZB.subst_sum]
-ipra_subst rows [ZB.subst_sum]
+ipra_subst [column, rows] [ZB.subst_sum]
 
 theorem weighted_at (f : ZB) (g : PTm 2) (i x y : PTm n) :
     ZT.toZ Γ ((weighted f g).val i (pairT x y)) =

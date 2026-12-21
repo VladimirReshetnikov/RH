@@ -82,8 +82,7 @@ def valid (X : Interface) (c q p : PTm n) : Fm PTm n :=
 def related (X : Interface) (c c' q p : PTm n) : Fm PTm n :=
   ap4 X.related (ap3 X.observe c q p) (ap3 X.observe c' q p) q p ≐ one
 
-ipra_subst valid
-ipra_subst related
+ipra_subst [valid, related]
 
 theorem valid_congr (X : Interface) {c c' q q' p p' : PTm n}
     (hc : Γ ⊢[PRAAx] c ≐ c') (hq : Γ ⊢[PRAAx] q ≐ q') (hp : Γ ⊢[PRAAx] p ≐ p')

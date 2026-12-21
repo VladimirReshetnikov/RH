@@ -166,9 +166,7 @@ def submaster (D : Code) (C i q p : PTm n) : PTm n :=
   slice C (prefixSum (inner D) (outer D q p) p i) (length (block (inner D) (outer D q p) p i))
 def run (D : Code) (i C q p : PTm n) : PTm n := RealizerLoop.run (loopCode D) i (masters D C q p) q p
 
-ipra_subst outer
-ipra_subst demands
-ipra_subst submaster
+ipra_subst [outer, demands, submaster]
 
 theorem demand_at (D : Code) (q p : PTm n) : Γ ⊢[PRAAx] ap2 (demandF D) q p ≐ demands D q p :=
   RealizerGraph.Code.seqDemand_at (RealizerMasterInterface.code (inner D)) (loopRawCode D) q p

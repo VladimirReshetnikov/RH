@@ -29,9 +29,8 @@ def groupBudgets (f : PTm 3) (P K p B m : PTm n) : Fm PTm n :=
     le (length (group f (Syn.shift P) (Syn.shift K) (Syn.shift p) (var 0)))
       (Syn.shift m * entry (Syn.shift B) (var 0)))
 
-ipra_subst budgetSum
-ipra_subst scaledSum
-ipra_subst groupBudgets [Syn.subst_shift, Syn.shift_subst]
+ipra_subst [budgetSum, scaledSum]
+ipra_subst groupBudgets
 
 theorem entry_body_at (B i : PTm n) : inst2 body i B = entry B i := by simp [body,inst2]
 theorem scaled_body_at (B m i : PTm n) : Γ ⊢[PRAAx] inst2 scaledBody i (pairT m B) ≐ m * entry B i := by

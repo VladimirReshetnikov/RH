@@ -33,8 +33,7 @@ def rowData (A B N x z : PTm n) :=
 def rowsData (A B N z : PTm n) :=
   pairT (pw B N) (pairT (params A B N) z)
 
-ipra_subst rowData [subst_params]
-ipra_subst rowsData [subst_params]
+ipra_subst [rowData, rowsData] [subst_params]
 
 theorem mapped_at (f : PTm 2) (k w z : PTm n) :
     Γ ⊢[PRAAx] inst2 (mapped f) k (pairT w z) ≐ inst2 f (inst2 combine k w) z := by

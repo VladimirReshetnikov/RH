@@ -33,9 +33,8 @@ def separates (K A B : PTm 2) (N x u v : PTm n) :=
   Fm.all (lt (var 0) (Syn.shift N) ⟶ neg (inst2 K (var 0) (Syn.shift x) ≐ zero) ⟶
     separatesFrom K A B (Syn.shift N) (Syn.shift x) (Syn.shift u) (Syn.shift v) (var 0))
 
-ipra_subst sends [Syn.shift_subst,Syn.subst_shift]
-ipra_subst separatesFrom [Syn.shift_subst,Syn.subst_shift]
-ipra_subst separates [Syn.shift_subst,Syn.subst_shift,subst_separatesFrom]
+ipra_subst [sends, separatesFrom]
+ipra_subst separates
 
 theorem sends_at (h : Γ ⊢[PRAAx] sends K L A N P x y u)
     (hi : Γ ⊢[PRAAx] lt i N) (a : Γ ⊢[PRAAx] neg (inst2 K i x ≐ zero)) :

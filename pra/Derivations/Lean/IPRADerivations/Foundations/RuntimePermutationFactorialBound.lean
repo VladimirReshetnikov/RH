@@ -28,9 +28,7 @@ def packing (m r : PTm n) : PTm n := packed m (retained m r)
 def packingBody : PTm 2 := packing (var 1) (var 0)
 def packingF : PR 2 := PTm.toPR packingBody
 def factorial (m : PTm n) : PTm n := ap2 factF m zero
-ipra_subst retained
-ipra_subst packing
-ipra_subst factorial
+ipra_subst [retained, packing, factorial]
 theorem packing_at (m r : PTm n) : Γ ⊢[PRAAx] ap2 packingF r m ≐ packing m r := by
   simpa [packingF,packingBody,ap2] using toPR_eq (Γ := Γ) packingBody ![r,m]
 theorem retained_bound (m r : PTm n) (hr : Γ ⊢[PRAAx] lt r (count (succ m))) : Γ ⊢[PRAAx] lt (retained m r) (horizon (succ m)) :=
@@ -73,8 +71,7 @@ theorem count_factorial_bound (m : PTm n) : Γ ⊢[PRAAx] le (count m) (factoria
 def output (m : PTm n) : PTm n := pairT (count m) (factorial m)
 def outputF : PR 1 := PTm.toPR (output (var 0))
 def run (m : PTm n) : PTm n := ap1 outputF m
-ipra_subst output
-ipra_subst run
+ipra_subst [output, run]
 theorem program_at (m : PTm n) : Γ ⊢[PRAAx] run m ≐ output m := by
   simpa [run,outputF,ap1] using toPR_eq (Γ := Γ) (output (var 0) : PTm 1) ![m]
 theorem returned_count (m : PTm n) : Γ ⊢[PRAAx] fstT (run m) ≐ count m := Prf.fstE (program_at m)

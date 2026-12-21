@@ -44,17 +44,9 @@ def fiberCount (f : PR 2) (L p g : PTm n) : PTm n := memberCount f L p (key f L 
 def groupOf (f : PR 2) (L p i : PTm n) : PTm n :=
   FilteredEnumeration.rank (repBody f) (first f L p i) (data L p)
 
-ipra_subst key
-ipra_subst data
-ipra_subst matchData
+ipra_subst [key, data, matchData]
 ipra_subst firstValue [wit, mu]
-ipra_subst first
-ipra_subst groupCount
-ipra_subst representatives
-ipra_subst representative
-ipra_subst members
-ipra_subst memberCount
-ipra_subst fiber
+ipra_subst [first, groupCount, representatives, representative, members, memberCount, fiber]
 ipra_subst fiberCount
 ipra_subst groupOf [FilteredEnumeration.rank]
 
@@ -341,10 +333,7 @@ def output (f : PR 2) (L p : PTm n) : PTm n :=
   pairT (representatives f L p) (pairT (fiberLists f L p) (pairT (sizes f L p) (partitionTotal f L p)))
 def outputF (f : PR 2) : PR 2 := PTm.toPR (output f (var 0) (var 1))
 def run (f : PR 2) (L p : PTm n) : PTm n := ap2 (outputF f) L p
-ipra_subst fiberLists
-ipra_subst sizes
-ipra_subst output
-ipra_subst run
+ipra_subst [fiberLists, sizes, output, run]
 theorem fiber_congr (f : PR 2) {L L' p p' g g' : PTm n}
     (hL : Γ ⊢[PRAAx] L ≐ L') (hp : Γ ⊢[PRAAx] p ≐ p') (hg : Γ ⊢[PRAAx] g ≐ g') :
     Γ ⊢[PRAAx] fiber f L p g ≐ fiber f L' p' g' := by

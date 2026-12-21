@@ -67,19 +67,8 @@ def selectedCode (u v h : PTm n) : PTm n := sndT (run u v h)
 def codeBound (u v h : PTm n) : PTm n := CodedViableChain.codeBound compatibility (data u v h)
 def outputBound (u v h : PTm n) : PTm n := ViableChainSelection.returnBound compatibility (data u v h)
 
-ipra_subst data
-ipra_subst inputNumerator
-ipra_subst inputDenominator
-ipra_subst horizon
-ipra_subst zeroBit
-ipra_subst edgeDefect
-ipra_subst gridLabel
-ipra_subst observation
-ipra_subst bound
-ipra_subst localTest
-ipra_subst edgeTest
-ipra_subst witnessAt
-ipra_subst witnessCode
+ipra_subst [data, inputNumerator, inputDenominator, horizon, zeroBit, edgeDefect, gridLabel]
+ipra_subst [observation, bound, localTest, edgeTest, witnessAt, witnessCode]
 
 theorem numerator_at (u v h : PTm n) : Γ ⊢[PRAAx] inputNumerator (data u v h) ≐ u := fst_pair _ _
 theorem denominator_at (u v h : PTm n) : Γ ⊢[PRAAx] inputDenominator (data u v h) ≐ v :=
@@ -128,7 +117,7 @@ theorem witness_edge (i p : PTm n) (hv : Γ ⊢[PRAAx] le one (inputDenominator 
   have e : Γ ⊢[PRAAx] edgeDefect (gridLabel i (witnessAt i p) p) (gridLabel (succ i) (witnessAt (succ i) p) p) ≐
       edgeDefect (SquareRootRelationalCandidates.candidate (inputNumerator p) (inputDenominator p) i)
         (SquareRootRelationalCandidates.candidate (inputNumerator p) (inputDenominator p) (succ i)) := by
-    ipra_congr (edgeDefect (var 0) (var 1) : PTm 2) with [witness_label i p hv, witness_label (succ i) p hv]
+    ipra_congr_app edgeDefect [witness_label i p hv, witness_label (succ i) p hv]
   exact e.eqTrans (edge_of_compatible _ _ (SquareRootRelationalCandidates.candidate_compatible _ _ _ hv))
 
 theorem witness_lookup (p i : PTm n) (hi : Γ ⊢[PRAAx] le i (horizon p)) : Γ ⊢[PRAAx]
@@ -224,13 +213,7 @@ def programF : PR 3 := PTm.toPR (run (var 0) (var 1) (var 2))
 def observationF : PR 4 := PTm.toPR (selectedObservation (var 0) (var 1) (var 2) (var 3))
 def boundF : PR 3 := PTm.toPR (outputBound (var 0) (var 1) (var 2))
 
-ipra_subst flag
-ipra_subst run
-ipra_subst selectedCode
-ipra_subst codeBound
-ipra_subst outputBound
-ipra_subst selectedIndex
-ipra_subst selectedObservation
+ipra_subst [flag, run, selectedCode, codeBound, outputBound, selectedIndex, selectedObservation]
 
 theorem program_at (u v h : PTm n) : Γ ⊢[PRAAx] ap3 programF u v h ≐ run u v h := by
   simpa [programF,ap3] using toPR_eq (Γ := Γ) (run (var 0) (var 1) (var 2) : PTm 3) ![u,v,h]

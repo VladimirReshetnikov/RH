@@ -28,8 +28,7 @@ def sameList (X Y k : PTm n) := Fm.all (lt (var 0) (Syn.shift k) ⟶
 def sameCells (X Y h k : PTm n) := Fm.all (lt (var 0) (Syn.shift h) ⟶
   sameList (entry (Syn.shift X) (var 0)) (entry (Syn.shift Y) (var 0)) (Syn.shift k))
 
-ipra_subst sameList [Syn.subst_shift,Syn.shift_subst]
-ipra_subst sameCells [Syn.subst_shift,Syn.shift_subst]
+ipra_subst [sameList, sameCells]
 
 theorem list_ext (f g : PTm 2) (k x y : PTm n)
     (h : Γ ⊢[PRAAx] sameList (sequence f k x) (sequence g k y) k) :

@@ -40,10 +40,7 @@ def boundProgramF (K : PTm 2) : PR 2 := PTm.toPR (codeBound K (var 0) (var 1))
 ipra_subst data
 ipra_subst count [rank]
 ipra_subst sel [BoundedReflection.wit]
-ipra_subst list
-ipra_subst run
-ipra_subst boundStack
-ipra_subst codeBound
+ipra_subst [list, run, boundStack, codeBound]
 
 theorem sel_congr (K : PTm 2) {r r' P P' p p' : PTm n}
     (hr : Γ ⊢[PRAAx] r ≐ r') (hP : Γ ⊢[PRAAx] P ≐ P') (hp : Γ ⊢[PRAAx] p ≐ p') : Γ ⊢[PRAAx]

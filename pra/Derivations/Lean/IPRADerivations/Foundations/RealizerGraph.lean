@@ -90,8 +90,7 @@ theorem Code.of_compose {X Y Z : Interface} (R : Realizer X Y) (S : Realizer Y Z
 def bit (test : PR 2) (q p : PTm n) : PTm n := eqb (ap2 test q p) one
 def pick (b a c : PTm n) : PTm n := monus one b * a + b * c
 
-ipra_subst bit
-ipra_subst pick
+ipra_subst [bit, pick]
 
 theorem bit_cases (test : PR 2) (q p : PTm n) :
     Γ ⊢[PRAAx] (bit test q p ≐ zero) ⋎ (bit test q p ≐ one) := eqb_cases _ _

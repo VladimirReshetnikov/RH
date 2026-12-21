@@ -39,8 +39,7 @@ theorem decode_at (b e N i : PTm n) (hi : Γ ⊢[PRAAx] lt i N) :
   refine (sequence_decode digitBody hi).eqTrans ?_
   simp only [digitBody, inst2, dg, pw, subst_ap2, subst_fstT, subst_sndT, Syn.subst_var,
     Matrix.cons_val_zero, Matrix.cons_val_one]
-  ipra_congr (dg (var 0) (var 1) (var 2) : PTm 3)
-    with [fst_pair b e, .eqRefl i, snd_pair b e] using [dg, pw, subst_ap2, subst_pairT]
+  ipra_congr_app dg [fst_pair b e, .eqRefl i, snd_pair b e] using [dg, pw, subst_ap2, subst_pairT]
 
 def word (T U e k : PTm n) :=
   let A := decode (succ T) e U

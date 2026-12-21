@@ -39,9 +39,7 @@ def readDigit (f : PR 2) : PTm 2 :=
 def high (A B N z : PTm n) := code (readDigit quoF) N (pairT (pairT A B) z) A
 def low (A B N z : PTm n) := code (readDigit remF) N (pairT (pairT A B) z) B
 
-ipra_subst join [subst_code]
-ipra_subst high [subst_code]
-ipra_subst low [subst_code]
+ipra_subst [join, high, low] [subst_code]
 
 theorem joinDigit_at (A B x y i : PTm n) :
     Γ ⊢[PRAAx] inst2 joinDigit i (pairT (pairT A B) (pairT x y)) ≐

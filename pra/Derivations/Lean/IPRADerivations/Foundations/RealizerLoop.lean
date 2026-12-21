@@ -174,8 +174,7 @@ def run (D : Code) (j C q p : PTm n) : PTm n :=
 def transformTerm (D : Code) (C q p : PTm n) : PTm n := run D (ap2 D.fuel q p) C q p
 def transformF (D : Code) : PR 3 := PTm.toPR (transformTerm D (var 0) (var 1) (var 2))
 
-ipra_subst run
-ipra_subst transformTerm
+ipra_subst [run, transformTerm]
 
 theorem run_zero (D : Code) (C q p : PTm n) : Γ ⊢[PRAAx] run D zero C q p ≐ ap2 D.initial q p := by
   have h := TraceReflection.run_zero (Δ := Γ) (init := initTerm D) (step := stepTerm D) (pairT C (pairT q p))
@@ -262,9 +261,7 @@ def masterOf (u : PTm n) : PTm n := fstT u
 def queryOf (u : PTm n) : PTm n := fstT (sndT u)
 def parameterOf (u : PTm n) : PTm n := sndT (sndT u)
 
-ipra_subst masterOf
-ipra_subst queryOf
-ipra_subst parameterOf
+ipra_subst [masterOf, queryOf, parameterOf]
 
 def external (X : Interface) (D : Code) (C q p : PTm n) : Fm PTm n :=
   queryAt D.guard q p ⋏ queryAt (allOf (residuals D)) q p ⋏ masterValid X (demands D q p) C p

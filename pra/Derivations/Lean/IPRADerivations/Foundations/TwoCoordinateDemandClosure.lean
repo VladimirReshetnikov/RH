@@ -38,9 +38,7 @@ def operator : PTm 2 := update (fstT (var 1)) (sndT (var 1)) (var 0)
 
 @[simp] theorem subst_two {m : ℕ} (σ : Fin n → PTm m) : Syn.subst σ (two : PTm n) = two := by simp [two]
 ipra_subst clip
-ipra_subst value
-ipra_subst vector
-ipra_subst update
+ipra_subst [value, vector, update]
 
 theorem clip_le (B x : PTm n) : Γ ⊢[PRAAx] le (clip B x) B := ChainViability.monus_le _ _
 theorem clip_of_above (B x : PTm n) (h : Γ ⊢[PRAAx] le B x) : Γ ⊢[PRAAx] clip B x ≐ B :=
@@ -55,11 +53,11 @@ theorem clip_mono (B x y : PTm n) (h : Γ ⊢[PRAAx] le x y) : Γ ⊢[PRAAx] le 
 
 theorem vector_congr {a b c d : PTm n} (h : Γ ⊢[PRAAx] a ≐ c) (k : Γ ⊢[PRAAx] b ≐ d) :
     Γ ⊢[PRAAx] vector a b ≐ vector c d := by
-  ipra_congr (vector (var 0) (var 1)) with [h, k] using [subst_vector]
+  ipra_congr_app vector [h, k] using [subst_vector]
 theorem update_congr {B C v B' C' v' : PTm n}
     (hB : Γ ⊢[PRAAx] B ≐ B') (hC : Γ ⊢[PRAAx] C ≐ C') (hv : Γ ⊢[PRAAx] v ≐ v') :
     Γ ⊢[PRAAx] update B C v ≐ update B' C' v' := by
-  ipra_congr (update (var 0) (var 1) (var 2)) with [hB, hC, hv] using [subst_update]
+  ipra_congr_app update [hB, hC, hv] using [subst_update]
 theorem value_at (a b i : PTm n) : Γ ⊢[PRAAx] inst2 vectorBody i (pairT a b) ≐ value a b i := by
   ipra_eval [vectorBody]
 theorem vector_lookup (a b i : PTm n) (hi : Γ ⊢[PRAAx] lt i two) :
@@ -113,9 +111,7 @@ def orbit (B C k : PTm n) : PTm n := iterate operator k two (pairT B C)
 def result (B C : PTm n) : PTm n := orbit B C (B+C)
 def resultF : PR 2 := PTm.toPR (result (var 0) (var 1))
 def run (B C : PTm n) : PTm n := ap2 resultF B C
-ipra_subst orbit
-ipra_subst result
-ipra_subst run
+ipra_subst [orbit, result, run]
 
 theorem rank_stage (B C : PTm n) : Γ ⊢[PRAAx]
     iterate operator (rank two (vector B C)) two (pairT B C) ≐ result B C :=

@@ -61,13 +61,9 @@ def hasChain (I : Instance) (a p : PTm n) : Fm PTm n := .ex
     (admissibleCode I (var 0) (Syn.shift p) ⋏ entry (var 0) zero ≐ Syn.shift a))
 
 ipra_subst viableStart
-ipra_subst localCode [Syn.subst_shift, Syn.shift_subst]
-ipra_subst edgeCode [Syn.subst_shift, Syn.shift_subst]
-ipra_subst admissibleCode
-ipra_subst chainCode
-ipra_subst boundStack
-ipra_subst codeBound
-ipra_subst hasChain [Syn.subst_shift, Syn.shift_subst]
+ipra_subst [localCode, edgeCode]
+ipra_subst [admissibleCode, chainCode, boundStack, codeBound]
+ipra_subst hasChain
 
 theorem g_values (I : Instance) (i a b p : PTm n) (hab : Γ ⊢[PRAAx] a ≐ b) :
     Γ ⊢[PRAAx] I.g i a p ≐ I.g i b p :=

@@ -114,8 +114,7 @@ def demands (q : PTm n) : PTm n := sequence (var 1) one q
 def demandF : PR 2 := PTm.toPR (demands (var 0) : PTm 2)
 def transform (X : Interface) (C q p : PTm n) : PTm n := ap3 X.observe (entry C zero) q p
 def transformF (X : Interface) : PR 3 := PTm.toPR (transform X (var 0) (var 1) (var 2))
-ipra_subst demands
-ipra_subst transform
+ipra_subst [demands, transform]
 theorem demand_at (q p : PTm n) : Γ ⊢[PRAAx] ap2 demandF q p ≐ demands q := by
   simpa [demandF,ap2] using toPR_eq (Γ := Γ) (demands (var 0) : PTm 2) ![q,p]
 theorem demand_length (q : PTm n) : Γ ⊢[PRAAx] length (demands q) ≐ one := MasterCertificate.sequence_length _ _ _
@@ -259,8 +258,7 @@ theorem sum_output_validity (v q p : PTm n) : Γ ⊢[PRAAx]
 def sumMaster (q : PTm n) : PTm n := sequence (var 1) (length (demands q)) q
 def sumRun (q p : PTm n) : PTm n := ap3 (transformF sumInput) (sumMaster q) q p
 def sumRunF : PR 2 := PTm.toPR (sumRun (var 0) (var 1))
-ipra_subst sumMaster
-ipra_subst sumRun
+ipra_subst [sumMaster, sumRun]
 theorem sum_master_valid (q p : PTm n) : Γ ⊢[PRAAx] masterValid sumInput (demands q) (sumMaster q) p := by
   apply canonical_master
   ipra_enter [hi] using [subst_demands]

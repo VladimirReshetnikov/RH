@@ -138,7 +138,7 @@ private theorem count_body_at (X q i : PTm n) :
     Γ ⊢[PRAAx] inst2 countBody i (pairT q X) ≐ countLabel X q i := by
   simp only [countBody, inst2, subst_countLabel, subst_fstT, subst_sndT, Syn.subst_var,
     Matrix.cons_val_zero, Matrix.cons_val_one]
-  ipra_congr (countLabel (var 0) (var 1) (var 2) : PTm 3) with [snd_pair q X, fst_pair q X, .eqRefl i]
+  ipra_congr_app countLabel [snd_pair q X, fst_pair q X, .eqRefl i]
 
 /-- Read a digit of the histogram as the actual count computed from the
 label word. -/
@@ -157,7 +157,7 @@ common variable-label bound. -/
 def labelRange (S q N : PTm n) : Fm PTm n :=
   .all (lt (var 0) (Syn.shift q) ⟶ lt (entry (Syn.shift S) (var 0)) (Syn.shift N))
 
-ipra_subst labelRange [Syn.subst_shift, Syn.shift_subst, subst_lt, subst_entry]
+ipra_subst labelRange
 
 private theorem weighted_choice_histogram (g : PTm 2) (S b q N : PTm n)
     (h : Γ ⊢[PRAAx] labelRange S q N) :

@@ -69,8 +69,7 @@ theorem preimage_left (m w i : PTm n) (hw : Γ ⊢[PRAAx] lt w (horizon m))
 def inverseBody : PTm 2 := preimage (sndT (var 1)) (fstT (var 1)) (var 0)
 def inverseTuple (m w : PTm n) : PTm n := sequence inverseBody m (RuntimePermutationWords.data m w)
 def inverse (m w : PTm n) : PTm n := encode (inverseTuple m w) m
-ipra_subst inverseTuple
-ipra_subst inverse
+ipra_subst [inverseTuple, inverse]
 
 theorem inverse_body_at (m w i : PTm n) : Γ ⊢[PRAAx]
     inst2 inverseBody i (RuntimePermutationWords.data m w) ≐ preimage m w i := by
@@ -142,7 +141,7 @@ theorem inverse_valid (m w : PTm n) (hw : Γ ⊢[PRAAx] lt w (horizon m))
 
 theorem inverse_congr {m m' w w' : PTm n} (hm : Γ ⊢[PRAAx] m ≐ m') (hw : Γ ⊢[PRAAx] w ≐ w') :
     Γ ⊢[PRAAx] inverse m w ≐ inverse m' w' := by
-  ipra_congr (inverse (var 0) (var 1) : PTm 2) with [hm, hw]
+  ipra_congr_app inverse [hm, hw]
 
 theorem inverse_involution (m w : PTm n) (hw : Γ ⊢[PRAAx] lt w (horizon m))
     (hp : Γ ⊢[PRAAx] permutationBit m w ≐ one) : Γ ⊢[PRAAx] inverse m (inverse m w) ≐ w := by

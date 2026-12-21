@@ -51,20 +51,15 @@ def groupBounds (f : PTm 3) (P M p L : PTm n) : Fm PTm n := .all
   (lt (var 0) (Syn.shift M) ⟶ le (groupSize f (Syn.shift P) (Syn.shift M) (Syn.shift p) (var 0)) (Syn.shift L))
 
 ipra_subst assigned [wit, Search.mu]
-ipra_subst label
-ipra_subst data
+ipra_subst [label, data]
 @[simp] theorem subst_fields {k : ℕ} (σ : Fin n → PTm k) (q : PTm n) (i : Fin 3) :
     Syn.subst σ (fields q i) = fields (Syn.subst σ q) i := by fin_cases i <;> simp [fields]
 @[simp] theorem subst_groupData {k : ℕ} (σ : Fin n → PTm k) (P M p g : PTm n) :
     Syn.subst σ (groupData P M p g) = groupData (Syn.subst σ P) (Syn.subst σ M) (Syn.subst σ p) (Syn.subst σ g) := by simp [groupData]
 ipra_subst groupSize
-ipra_subst indices
-ipra_subst group
-ipra_subst total
+ipra_subst [indices, group, total]
 ipra_subst incidence [Signum.sg]
-ipra_subst hasCover [Syn.subst_shift, Syn.shift_subst]
-ipra_subst cover [Syn.subst_shift, Syn.shift_subst]
-ipra_subst groupBounds [Syn.subst_shift, Syn.shift_subst]
+ipra_subst [hasCover, cover, groupBounds]
 
 theorem fields_at (P M p : PTm n) (j : Fin 3) : Γ ⊢[PRAAx] fields (data P M p) j ≐ ![P,M,p] j :=
   pairVectorField_eq 2 ![P,M,p] (.eqRefl _) j
@@ -299,8 +294,7 @@ def outputF (f : PTm 3) : PR 3 := PTm.toPR (output f (var 0) (var 1) (var 2))
 def run (f : PTm 3) (P M p : PTm n) : PTm n := app (outputF f) ![P,M,p]
 
 ipra_subst groups
-ipra_subst sizes
-ipra_subst output
+ipra_subst [sizes, output]
 @[simp] theorem subst_run {k : ℕ} (σ : Fin n → PTm k) (f : PTm 3) (P M p : PTm n) :
     Syn.subst σ (run f P M p) = run f (Syn.subst σ P) (Syn.subst σ M) (Syn.subst σ p) := by
   simp only [run,ConciseIPRA.PTm.subst_app]

@@ -30,9 +30,8 @@ def small (r : PTm 2) (x m S : PTm n) :=
   Fm.all (lt (var 0) (Syn.shift m) ⟶ le (inst2 r (var 0) (Syn.shift x)) (Syn.shift S))
 
 ipra_subst count [Pl]
-ipra_subst digit
-ipra_subst edge
-ipra_subst small [Syn.subst_shift,Syn.shift_subst]
+ipra_subst [digit, edge]
+ipra_subst small
 
 theorem valid (r : PTm 2) (x p j : PTm n) (hr : Γ ⊢[PRAAx] le one (inst2 r j x)) :
     Γ ⊢[PRAAx] lt (digit r x p j) (inst2 r j x) :=

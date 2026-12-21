@@ -32,17 +32,14 @@ def rankSwap (m j t : PTm n) : PTm n := RuntimePermutationWords.position
   (swapTuple (RuntimePermutationWords.word m (entry (RuntimePermutationWords.words m) t)) m j) m
 
 ipra_subst tau [sel]
-ipra_subst tupleData
-ipra_subst swapTuple
-ipra_subst swapWord
-ipra_subst rankSwap
+ipra_subst [tupleData, swapTuple, swapWord, rankSwap]
 
 alias different_of_lt := Common.ne_of_lt
 theorem different_symm {a b : PTm n} (h : Γ ⊢[PRAAx] neg (a ≐ b)) : Γ ⊢[PRAAx] neg (b ≐ a) :=
   Order.ne_symm h
 theorem tau_congr {j j' i i' : PTm n} (hj : Γ ⊢[PRAAx] j ≐ j') (hi : Γ ⊢[PRAAx] i ≐ i') :
     Γ ⊢[PRAAx] tau j i ≐ tau j' i' := by
-  ipra_congr (tau (var 0) (var 1) : PTm 2) with [hj, hi]
+  ipra_congr_app tau [hj, hi]
 theorem tau_left (j : PTm n) : Γ ⊢[PRAAx] tau j j ≐ succ j := sel_one (eqb_of_eq (.eqRefl _))
 theorem tau_right (j : PTm n) : Γ ⊢[PRAAx] tau j (succ j) ≐ j :=
   (sel_zero (eqb_of_ne (different_symm (different_of_lt (le_refl (succ j)))))).eqTrans
@@ -125,11 +122,11 @@ theorem swapped_digit (m w j i : PTm n) (hj : Γ ⊢[PRAAx] lt (succ j) m) (hi :
 theorem digit_congr {m m' w w' i i' : PTm n} (hm : Γ ⊢[PRAAx] m ≐ m')
     (hw : Γ ⊢[PRAAx] w ≐ w') (hi : Γ ⊢[PRAAx] i ≐ i') : Γ ⊢[PRAAx]
     RuntimePermutationWords.digit m w i ≐ RuntimePermutationWords.digit m' w' i' := by
-  ipra_congr (RuntimePermutationWords.digit (var 0) (var 1) (var 2) : PTm 3) with [hm, hw, hi]
+  ipra_congr_app RuntimePermutationWords.digit [hm, hw, hi]
 theorem swapWord_congr {m m' w w' j j' : PTm n} (hm : Γ ⊢[PRAAx] m ≐ m')
     (hw : Γ ⊢[PRAAx] w ≐ w') (hj : Γ ⊢[PRAAx] j ≐ j') : Γ ⊢[PRAAx]
     swapWord m w j ≐ swapWord m' w' j' := by
-  ipra_congr (swapWord (var 0) (var 1) (var 2) : PTm 3) with [hm, hw, hj]
+  ipra_congr_app swapWord [hm, hw, hj]
 theorem swapped_permutation (m w j : PTm n) (h : Γ ⊢[PRAAx] RuntimePermutationWords.permutation m w)
     (hj : Γ ⊢[PRAAx] lt (succ j) m) : Γ ⊢[PRAAx] RuntimePermutationWords.permutation m (swapWord m w j) :=
   RuntimePermutationWords.encoded_tuple _ _ (tuple_preserved _ _ _ h hj)
@@ -311,7 +308,7 @@ theorem inversion_congr {m m' w w' i i' l l' : PTm n}
     (hm : Γ ⊢[PRAAx] m ≐ m') (hw : Γ ⊢[PRAAx] w ≐ w')
     (hi : Γ ⊢[PRAAx] i ≐ i') (hl : Γ ⊢[PRAAx] l ≐ l') : Γ ⊢[PRAAx]
     RuntimePermutationWords.inversionBit m w i l ≐ RuntimePermutationWords.inversionBit m' w' i' l' := by
-  ipra_congr (RuntimePermutationWords.inversionBit (var 0) (var 1) (var 2) (var 3) : PTm 4) with [hm, hw, hi, hl]
+  ipra_congr_app RuntimePermutationWords.inversionBit [hm, hw, hi, hl]
 theorem inversion_zero_position (m w i l : PTm n) (h : Γ ⊢[PRAAx] le l i) : Γ ⊢[PRAAx]
     RuntimePermutationWords.inversionBit m w i l ≐ zero :=
   .orE (RuntimePermutationWords.inversion_cases _ _ _ _) Prf.hyp0
@@ -407,8 +404,7 @@ def rowEqual (g h : PTm 3) (m p q i : PTm n) : Fm PTm n := .all
 def tableEqual (g h : PTm 3) (m p q : PTm n) : Fm PTm n := .all
   (lt (var 0) (Syn.shift m) ⟶ rowEqual g h (Syn.shift m) (Syn.shift p) (Syn.shift q) (var 0))
 ipra_subst doubleSum
-ipra_subst rowEqual [Syn.subst_shift, Syn.shift_subst]
-ipra_subst tableEqual [Syn.subst_shift, Syn.shift_subst]
+ipra_subst [rowEqual, tableEqual]
 theorem row_equal_at (g h : PTm 3) (m p q i l : PTm n) (he : Γ ⊢[PRAAx] rowEqual g h m p q i)
     (hl : Γ ⊢[PRAAx] lt l m) : Γ ⊢[PRAAx] inst3 g i l p ≐ inst3 h i l q := by
   ipra_elim he at l with [hl] using [rowEqual]
@@ -786,10 +782,7 @@ def rankOutput (m j t : PTm n) : PTm n := pairT (rankSwap m j t)
     (RuntimePermutationWords.parity m (entry (RuntimePermutationWords.words m) (rankSwap m j t))))
 def rankOutputF : PR 3 := PTm.toPR (rankOutput (var 0) (var 1) (var 2))
 def rankRun (m j t : PTm n) : PTm n := ap3 rankOutputF m j t
-ipra_subst wordOutput
-ipra_subst wordRun
-ipra_subst rankOutput
-ipra_subst rankRun
+ipra_subst [wordOutput, wordRun, rankOutput, rankRun]
 theorem word_program_at (m w j : PTm n) : Γ ⊢[PRAAx] wordRun m w j ≐ wordOutput m w j := by
   simpa [wordRun,wordOutputF,ap3] using toPR_eq (Γ := Γ) (wordOutput (var 0) (var 1) (var 2)) ![m,w,j]
 theorem rank_program_at (m j t : PTm n) : Γ ⊢[PRAAx] rankRun m j t ≐ rankOutput m j t := by

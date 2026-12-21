@@ -334,9 +334,7 @@ def runCapsule (f : PTm 2) (A : BFm 2) (N x q : PTm n) : PTm n := ap3 (capsuleF 
 def selection (A : BFm 2) (W q : PTm n) : PTm n := pairT (leastIndex A W q) (chosen A W q)
 def selectionF (A : BFm 2) : PR 2 := PTm.toPR (selection A (var 0) (var 1))
 def runSelection (A : BFm 2) (W q : PTm n) : PTm n := ap2 (selectionF A) W q
-ipra_subst check
-ipra_subst capsule
-ipra_subst selection
+ipra_subst [check, capsule, selection]
 theorem capsule_program (f : PTm 2) (A : BFm 2) (N x q : PTm n) : Γ ⊢[PRAAx]
     runCapsule f A N x q ≐ capsule f A N x q := by
   simpa [runCapsule,capsuleF,ap3] using toPR_eq (Γ := Γ) (capsule f A (var 0) (var 1) (var 2)) ![N,x,q]

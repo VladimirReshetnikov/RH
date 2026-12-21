@@ -46,11 +46,7 @@ def relationTerm (Y Z : Interface) (o o' q p : PTm n) : PTm n :=
   eqb (pairT (ap4 Y.related (fstT o) (fstT o') (fstT q) p)
     (ap4 Z.related (sndT o) (sndT o') (sndT q) p)) (pairT one one)
 
-ipra_subst queryTerm
-ipra_subst boundTerm
-ipra_subst verifyTerm
-ipra_subst observeTerm
-ipra_subst relationTerm
+ipra_subst [queryTerm, boundTerm, verifyTerm, observeTerm, relationTerm]
 
 def product (Y Z : Interface) : Interface where
   query := PTm.toPR (queryTerm Y Z (var 0) (var 1))
@@ -277,10 +273,7 @@ def transformTerm {X Y Z : Interface} (R : Realizer X Y) (S : Realizer X Z) (C q
 def transformF {X Y Z : Interface} (R : Realizer X Y) (S : Realizer X Z) : PR 3 :=
   PTm.toPR (transformTerm R S (var 0) (var 1) (var 2))
 
-ipra_subst demandTerm
-ipra_subst leftMaster
-ipra_subst rightMaster
-ipra_subst transformTerm
+ipra_subst [demandTerm, leftMaster, rightMaster, transformTerm]
 
 theorem demand_at {X Y Z : Interface} (R : Realizer X Y) (S : Realizer X Z) (q p : PTm n) :
     Γ ⊢[PRAAx] ap2 (demandF R S) q p ≐ demandTerm R S q p := by
@@ -440,8 +433,7 @@ def rightDemandF (companion : PR 2) : PR 2 := PTm.toPR (rightDemandTerm companio
 def leftTransformF : PR 3 := PTm.toPR (fstT (entry (var 0) zero))
 def rightTransformF : PR 3 := PTm.toPR (sndT (entry (var 0) zero))
 
-ipra_subst leftDemandTerm
-ipra_subst rightDemandTerm
+ipra_subst [leftDemandTerm, rightDemandTerm]
 
 theorem leftDemand_at (companion : PR 2) (q p : PTm n) :
     Γ ⊢[PRAAx] ap2 (leftDemandF companion) q p ≐ leftDemandTerm companion q p := by

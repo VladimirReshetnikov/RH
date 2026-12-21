@@ -39,8 +39,7 @@ def row (f : PTm 3) (b x r : PTm n) : PTm n := sequence (rowBody f) b (pairT r x
 def tableBody (f : PTm 3) : PTm 2 := row f (fstT (var 1)) (sndT (var 1)) (var 0)
 def table (f : PTm 3) (a b x : PTm n) : PTm n := sequence (tableBody f) a (pairT b x)
 
-ipra_subst row
-ipra_subst table
+ipra_subst [row, table]
 
 theorem row_body_at (f : PTm 3) (x r j : PTm n) : Γ ⊢[PRAAx]
     inst2 (rowBody f) j (pairT r x) ≐ Syn.subst ![r,j,x] f := by
@@ -80,7 +79,7 @@ theorem table_lookup (f : PTm 3) (a b x r j : PTm n)
 
 def scalarShape (T a b : PTm n) : Fm PTm n := (length T ≐ a) ⋏ .all
   (lt (var 0) (Syn.shift a) ⟶ length (entry (Syn.shift T) (var 0)) ≐ Syn.shift b)
-ipra_subst scalarShape [Syn.subst_shift, Syn.shift_subst]
+ipra_subst scalarShape
 theorem table_scalar_shape (f : PTm 3) (a b x : PTm n) : Γ ⊢[PRAAx] scalarShape (table f a b x) a b := by
   refine .andI (table_length _ _ _ _) ?_
   ipra_enter [hr]

@@ -33,9 +33,8 @@ def distinctKeys (K key : PTm 2) (N x : PTm n) :=
   Fm.all (lt (var 0) (Syn.shift N) ⟶ neg (inst2 K (var 0) (Syn.shift x) ≐ zero) ⟶
     distinctFrom K key (Syn.shift N) (Syn.shift x) (var 0))
 
-ipra_subst boundedKeys [Syn.subst_shift,Syn.shift_subst]
-ipra_subst distinctFrom [Syn.subst_shift,Syn.shift_subst]
-ipra_subst distinctKeys [Syn.subst_shift,Syn.shift_subst,subst_distinctFrom]
+ipra_subst [boundedKeys, distinctFrom]
+ipra_subst distinctKeys
 
 theorem key_lt (ran : Γ ⊢[PRAAx] boundedKeys K key N R x)
     (hi : Γ ⊢[PRAAx] lt i N) (ai : Γ ⊢[PRAAx] neg (inst2 K i x ≐ zero)) :

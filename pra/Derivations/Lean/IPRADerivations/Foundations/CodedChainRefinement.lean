@@ -60,10 +60,8 @@ def edgeEvidence (I : Instance) (T : PTm 4) (p : PTm n) : Fm PTm n := .all
 def evidence (I : Instance) (G : PTm 3) (T : PTm 4) (p : PTm n) : Fm PTm n :=
   localEvidence I G p ⋏ edgeEvidence I T p
 
-ipra_subst localComparison [sg]
-ipra_subst edgeComparison [sg]
-ipra_subst localEvidence [Syn.subst_shift, Syn.shift_subst]
-ipra_subst edgeEvidence [Syn.subst_shift, Syn.shift_subst]
+ipra_subst [localComparison, edgeComparison] [sg]
+ipra_subst [localEvidence, edgeEvidence]
 ipra_subst evidence
 
 /-- The only Boolean normalization used in refinement is derived from raw

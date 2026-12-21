@@ -32,9 +32,8 @@ def uniform (E A D : PTm 3) (N h z : PTm n) :=
     outward E A D (Syn.shift N) (Syn.shift h) (Syn.shift z) (var 0) ⋏
     inward E A D (Syn.shift N) (Syn.shift h) (Syn.shift z) (var 0))
 
-ipra_subst outward [Syn.subst_shift,Syn.shift_subst,subst_inst3]
-ipra_subst inward [Syn.subst_shift,Syn.shift_subst,subst_inst3]
-ipra_subst uniform [Syn.subst_shift,Syn.shift_subst,subst_laws,subst_outward,subst_inward]
+ipra_subst [outward, inward]
+ipra_subst uniform
 
 theorem uniform_at (u : Γ ⊢[PRAAx] uniform E A D N h z) (hr : Γ ⊢[PRAAx] lt r N) :
     Γ ⊢[PRAAx] outward E A D N h z r ⋏ inward E A D N h z r := by

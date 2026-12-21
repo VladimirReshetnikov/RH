@@ -37,9 +37,7 @@ def deletedRank (m w : PTm n) : PTm n := RuntimePermutationWords.position (delet
 ipra_subst data
 ipra_subst maximumPosition [BoundedReflection.wit]
 ipra_subst slot [sel, Signum.sg]
-ipra_subst deletedValue
-ipra_subst deleted
-ipra_subst deletedWord
+ipra_subst [deletedValue, deleted, deletedWord]
 ipra_subst deletedRank [RuntimePermutationWords.position]
 
 theorem max_test_at (m w i : PTm n) : Γ ⊢[PRAAx] inst2 maxTest i (data m w) ≐ eqb m (digit (succ m) w i) := by
@@ -155,7 +153,7 @@ def recovered (m p d k : PTm n) : PTm n := sel (eqb k p) m
 ipra_subst recovered [sel, Signum.sg]
 theorem recovered_congr {m p p' d d' k : PTm n} (hp : Γ ⊢[PRAAx] p ≐ p') (hd : Γ ⊢[PRAAx] d ≐ d') : Γ ⊢[PRAAx]
     recovered m p d k ≐ recovered m p' d' k := by
-  ipra_congr (recovered (var 0) (var 1) (var 2) (var 3) : PTm 4) with [.eqRefl m, hp, hd, .eqRefl k]
+  ipra_congr_app recovered [.eqRefl m, hp, hd, .eqRefl k]
 theorem recovered_correct (m w k : PTm n) (hw : Γ ⊢[PRAAx] lt w (horizon (succ m)))
     (hp : Γ ⊢[PRAAx] permutationBit (succ m) w ≐ one) (hk : Γ ⊢[PRAAx] lt k (succ m)) : Γ ⊢[PRAAx]
     recovered m (maximumPosition m w) (deletedWord m w) k ≐ digit (succ m) w k := by

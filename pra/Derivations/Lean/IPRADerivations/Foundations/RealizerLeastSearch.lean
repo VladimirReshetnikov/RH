@@ -49,9 +49,7 @@ def testBody (X : Interface) (D : Code) : PTm 2 :=
 def selected (X : Interface) (D : Code) (C q p : PTm n) : PTm n :=
   BooleanizationCorollaries.first (testBody X D) (ap2 D.bound q p) (data C q p)
 
-ipra_subst demands
-ipra_subst data
-ipra_subst test
+ipra_subst [demands, data, test]
 @[simp] theorem subst_accepted {m : ℕ} (σ : Fin n → PTm m) (X : Interface) (D : Code) (C q p i : PTm n) :
     (accepted X D C q p i).subst σ = accepted X D (Syn.subst σ C) (Syn.subst σ q) (Syn.subst σ p) (Syn.subst σ i) := by
   unfold accepted
@@ -250,8 +248,7 @@ def output (X : Interface) (D : Code) : Interface where
   observe := PTm.toPR (sndT (var 0) : PTm 3)
   related := PTm.toPR (eqb (var 0) (var 1) : PTm 4)
 
-ipra_subst result
-ipra_subst boundTerm
+ipra_subst [result, boundTerm]
 theorem transform_at (X : Interface) (D : Code) (C q p : PTm n) : Γ ⊢[PRAAx]
     ap3 (transformF X D) C q p ≐ result X D C q p := by
   simpa [transformF,ap3] using toPR_eq (Γ := Γ) (result X D (var 0) (var 1) (var 2)) ![C,q,p]

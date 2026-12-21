@@ -56,7 +56,7 @@ theorem unpack_spec (m z : PTm n) (hz : Γ ⊢[PRAAx] lt z (grid m)) : Γ ⊢[PR
   RuntimePermutationWords.listed _ _ (inserted_tuple _ _ _ (column_bound m z hz) (minor_valid m z))
 
 theorem packed_congr (m : PTm n) {u v : PTm n} (h : Γ ⊢[PRAAx] u ≐ v) : Γ ⊢[PRAAx] packed m u ≐ packed m v := by
-  ipra_congr (packed (var 0) (var 1) : PTm 2) with [.eqRefl m, h]
+  ipra_congr_app packed [.eqRefl m, h]
 
 theorem pack_unpack (m z : PTm n) (hz : Γ ⊢[PRAAx] lt z (grid m)) : Γ ⊢[PRAAx] ap2 packingF (unpackRank m z) m ≐ z := by
   let p := column m z

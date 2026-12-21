@@ -68,18 +68,8 @@ ipra_subst fraction
 @[simp] theorem subst_zeroCode {m : ℕ} (σ : Fin n → PTm m) :
     Syn.subst σ (zeroCode : PTm n) = (zeroCode : PTm m) := by simp [zeroCode]
 ipra_subst decodeFraction
-ipra_subst safeEntry
-ipra_subst graphRow
-ipra_subst weightDatum
-ipra_subst weight
-ipra_subst localError
-ipra_subst data
-ipra_subst productData
-ipra_subst incoming
-ipra_subst next
-ipra_subst singleton
-ipra_subst row
-ipra_subst node
+ipra_subst [safeEntry, graphRow, weightDatum, weight, localError, data, productData, incoming]
+ipra_subst [next, singleton, row, node]
 
 theorem safeEntry_present (L i : PTm n) (hi : Γ ⊢[PRAAx] lt i (length L)) : Γ ⊢[PRAAx]
     safeEntry L i ≐ entry L i :=
@@ -96,7 +86,7 @@ theorem fraction_well_formed (p q : PTm n) (hq : Γ ⊢[PRAAx] le one q) : Γ �
   Analysis.RationalNormalForm.normalize_well_formed _ _ hq
 theorem fraction_congr {p p' q q' : PTm n} (hp : Γ ⊢[PRAAx] p ≐ p') (hq : Γ ⊢[PRAAx] q ≐ q') : Γ ⊢[PRAAx]
     fraction p q ≐ fraction p' q' := by
-  ipra_congr (fraction (var 0) (var 1) : PTm 2) with [hp, hq]
+  ipra_congr_app fraction [hp, hq]
 theorem decode_represents (c : PTm n) : Γ ⊢[PRAAx]
     represents (decodeFraction c) (ZT.ofNat (fstT c)) (succ (sndT c)) :=
   fraction_represents _ _ (zero_lt_succ _)
@@ -113,7 +103,7 @@ theorem singleton_zero (c : PTm n) : Γ ⊢[PRAAx] entry (singleton c) zero ≐ 
     MasterCertificate.sequence_decode (var 1 : PTm 2) (x := c) (le_refl one)
 theorem singleton_congr {c d : PTm n} (h : Γ ⊢[PRAAx] c ≐ d) : Γ ⊢[PRAAx]
     singleton c ≐ singleton d := by
-  ipra_congr (singleton (var 0) : PTm 1) with [h]
+  ipra_congr_app singleton [h]
 
 theorem next_at (G Eta v R : PTm n) : Γ ⊢[PRAAx] ap4 nextF G Eta v R ≐ next G Eta v R := by
   simpa [nextF,ap4] using toPR_eq (Γ := Γ) (next (var 0) (var 1) (var 2) (var 3) : PTm 4) ![G,Eta,v,R]
@@ -156,7 +146,7 @@ theorem next_congr {G G' Eta Eta' v v' R R' : PTm n}
     (hG : Γ ⊢[PRAAx] G ≐ G') (hEta : Γ ⊢[PRAAx] Eta ≐ Eta')
     (hv : Γ ⊢[PRAAx] v ≐ v') (hR : Γ ⊢[PRAAx] R ≐ R') : Γ ⊢[PRAAx]
     next G Eta v R ≐ next G' Eta' v' R' := by
-  ipra_congr (next (var 0) (var 1) (var 2) (var 3) : PTm 4) with [hG, hEta, hv, hR]
+  ipra_congr_app next [hG, hEta, hv, hR]
 theorem node_index_congr {v w : PTm n} (G Eta : PTm n) (h : Γ ⊢[PRAAx] v ≐ w) : Γ ⊢[PRAAx]
     node G Eta v ≐ node G Eta w :=
   next_congr (.eqRefl _) (.eqRefl _) h (congrAp2 rowF h (.eqRefl _))
@@ -189,7 +179,7 @@ theorem weight_at (G v w : PTm n) : Γ ⊢[PRAAx] ap3 weightF G v w ≐ weight G
 theorem weight_congr {G G' v v' w w' : PTm n} (hG : Γ ⊢[PRAAx] G ≐ G')
     (hv : Γ ⊢[PRAAx] v ≐ v') (hw : Γ ⊢[PRAAx] w ≐ w') : Γ ⊢[PRAAx]
     weight G v w ≐ weight G' v' w' := by
-  ipra_congr (weight (var 0) (var 1) (var 2) : PTm 3) with [hG, hv, hw]
+  ipra_congr_app weight [hG, hv, hw]
 
 theorem weighted_at (G v R w : PTm n) : Γ ⊢[PRAAx]
     Analysis.RationalFiniteSum.term weightedBody w (productData G v R) ≐
@@ -282,7 +272,7 @@ def nonnegativeTerms (A : PTm 2) (N x : PTm n) : Fm PTm n :=
   .all (lt (var 0) (Syn.shift N) ⟶ rationalLE zeroCode (Analysis.RationalFiniteSum.term A (var 0) (Syn.shift x)))
 def sumNonnegativeLaw (A : PTm 2) (N x r : PTm n) : Fm PTm n :=
   le r N ⟶ rationalLE zeroCode (sum A r x)
-ipra_subst nonnegativeTerms [Syn.subst_shift, Syn.shift_subst]
+ipra_subst nonnegativeTerms
 ipra_subst sumNonnegativeLaw
 
 theorem sum_nonnegative (A : PTm 2) (N x : PTm n) (h : Γ ⊢[PRAAx] nonnegativeTerms A N x) : Γ ⊢[PRAAx]
@@ -372,7 +362,7 @@ theorem safeEntry_zero (i : PTm n) : Γ ⊢[PRAAx] safeEntry zero i ≐ zero :=
   safeEntry_absent _ _ (le_congr zero_fst.eqSymm (.eqRefl _) (zero_le _))
 theorem safeEntry_congr {L L' i i' : PTm n} (hL : Γ ⊢[PRAAx] L ≐ L') (hi : Γ ⊢[PRAAx] i ≐ i') : Γ ⊢[PRAAx]
     safeEntry L i ≐ safeEntry L' i' := by
-  ipra_congr (safeEntry (var 0) (var 1) : PTm 2) with [hL, hi]
+  ipra_congr_app safeEntry [hL, hi]
 theorem decode_congr {c d : PTm n} (h : Γ ⊢[PRAAx] c ≐ d) : Γ ⊢[PRAAx] decodeFraction c ≐ decodeFraction d :=
   fraction_congr (congrFst h) (congrSucc (congrSnd h))
 theorem missing_row_weight (G v w : PTm n) (h : Γ ⊢[PRAAx] le (length G) v) : Γ ⊢[PRAAx]

@@ -42,12 +42,8 @@ def hasChain (I : Instance) (p : PTm n) : Fm PTm n := .ex
   (lt (var 0) (codeBound I (Syn.shift p)) ⋏ admissibleCode I (var 0) (Syn.shift p))
 
 ipra_subst flag [BoundedReflection.exB]
-ipra_subst selected
-ipra_subst rawChain
-ipra_subst payload
-ipra_subst output
-ipra_subst returnBound
-ipra_subst hasChain [Syn.subst_shift, Syn.shift_subst]
+ipra_subst [selected, rawChain, payload, output, returnBound]
+ipra_subst hasChain
 
 theorem initial_at (I : Instance) (a p : PTm n) : inst2 (initialBody I) a p = I.V (I.h p) a p := by
   simp [initialBody,inst2]

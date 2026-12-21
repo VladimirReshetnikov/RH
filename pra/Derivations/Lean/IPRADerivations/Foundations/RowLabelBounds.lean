@@ -22,8 +22,7 @@ def rowLabelsBelowAt (V m N a : PTm n) : Fm PTm n :=
 def rowLabelsBelow (V m N : PTm n) : Fm PTm n :=
   .all (lt (var 0) (Syn.shift m) ⟶ rowLabelsBelowAt (Syn.shift V) (Syn.shift m) (Syn.shift N) (var 0))
 
-ipra_subst rowLabelsBelowAt [subst_up_shift']
-ipra_subst rowLabelsBelow [subst_up_shift']
+ipra_subst [rowLabelsBelowAt, rowLabelsBelow] [subst_up_shift']
 
 theorem row_labels_below_at (V m N a k : PTm n) (h : Γ ⊢[PRAAx] rowLabelsBelow V m N)
     (ha : Γ ⊢[PRAAx] lt a m) (hk : Γ ⊢[PRAAx] lt k m) : Γ ⊢[PRAAx] lt (pairT (entry V a) k) N := by

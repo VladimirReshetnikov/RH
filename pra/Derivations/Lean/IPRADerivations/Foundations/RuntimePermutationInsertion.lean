@@ -38,11 +38,11 @@ ipra_subst insertedWord
 
 theorem slot_congr {p q i j : PTm n} (hp : Γ ⊢[PRAAx] p ≐ q) (hi : Γ ⊢[PRAAx] i ≐ j) :
     Γ ⊢[PRAAx] slot p i ≐ slot q j := by
-  ipra_congr (slot (var 0) (var 1) : PTm 2) with [hp, hi]
+  ipra_congr_app slot [hp, hi]
 
 theorem compressed_congr (p : PTm n) {i j : PTm n} (h : Γ ⊢[PRAAx] i ≐ j) :
     Γ ⊢[PRAAx] compressed p i ≐ compressed p j := by
-  ipra_congr (compressed (var 0) (var 1) : PTm 2) with [.eqRefl p, h]
+  ipra_congr_app compressed [.eqRefl p, h]
 
 theorem recovered_at (m p d k : PTm n) (h : Γ ⊢[PRAAx] k ≐ p) : Γ ⊢[PRAAx] recovered m p d k ≐ m :=
   sel_one (eqb_of_eq h)

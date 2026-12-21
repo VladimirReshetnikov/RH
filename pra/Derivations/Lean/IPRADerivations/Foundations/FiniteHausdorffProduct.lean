@@ -59,8 +59,7 @@ theorem product_length (S S' : PTm n) :
 
 theorem product_value_at (S S' i : PTm n) :
     Γ ⊢[PRAAx] inst2 productBody i (pairT S S') ≐ productValue S S' i := by
-  ipra_congr (productValue (var 0) (var 1) (var 2) : PTm 3)
-    with [fst_pair S S', snd_pair S S', .eqRefl i] using [inst2, productBody]
+  ipra_congr_app productValue [fst_pair S S', snd_pair S S', .eqRefl i] using [inst2, productBody]
 
 /-- Every actual in-range product-list lookup decodes to its component entries. -/
 theorem product_lookup {S S' i : PTm n}

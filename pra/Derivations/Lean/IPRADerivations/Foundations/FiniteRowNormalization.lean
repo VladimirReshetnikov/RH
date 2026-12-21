@@ -48,9 +48,8 @@ def scaledData (d m x : PTm n) : PTm n := pairT d (pairT m x)
 def scaledBody (a : PTm 3) : PTm 3 :=
   scaledEntry a (fstT (var 2)) (fstT (sndT (var 2))) (var 0) (var 1) (sndT (sndT (var 2)))
 
-ipra_subst rowTotal
-ipra_subst totalProduct
-ipra_subst rowTotalsPositive [subst_rowTotal, Syn.subst_shift, Syn.shift_subst]
+ipra_subst [rowTotal, totalProduct]
+ipra_subst rowTotalsPositive
 ipra_subst columnProduct
 ipra_subst scaledEntry [subst_inst3, subst_ap2, subst_totalProduct, subst_rowTotal, PTm.subst_mul]
 ipra_subst scaledData

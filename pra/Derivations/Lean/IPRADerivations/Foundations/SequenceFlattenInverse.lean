@@ -79,7 +79,7 @@ theorem flatten_indices (outer i : PTm n) (hi : Γ ⊢[PRAAx] lt i (length (flat
     refine .orE (zero_or_succ q) ?_ Prf.hyp0
     have emptyPrefix : ((q ≐ zero) :: Γ) ⊢[PRAAx] flattenedPrefix outer q ≐ zero := by
       have read : ((q ≐ zero) :: Γ) ⊢[PRAAx] flattenedPrefix outer q ≐ flattenedPrefix outer zero := by
-        ipra_congr (flattenedPrefix (var 0) (var 1) : PTm 2) with [.eqRefl outer, Prf.hyp0]
+        ipra_congr_app flattenedPrefix [.eqRefl outer, Prf.hyp0]
       exact read.eqTrans (flattened_prefix_zero outer)
     exact lt_zero_absurd _ (lt_congr (.eqRefl _) emptyPrefix accepted.wk)
   have bLive : Γ ⊢[PRAAx] lt b N := Order.le_of_lt_succ (lt_congr qSucc (.eqRefl _) qLive)
@@ -90,7 +90,7 @@ theorem flatten_indices (outer i : PTm n) (hi : Γ ⊢[PRAAx] lt i (length (flat
     exact .botE _ (.impE rejected.wk ((crossing_body_at outer i b).eqTrans Prf.hyp0))
   have prefixEq : Γ ⊢[PRAAx] flattenedPrefix outer q ≐ flattenedPrefix outer b + length (entry outer b) := by
     have read : Γ ⊢[PRAAx] flattenedPrefix outer q ≐ flattenedPrefix outer (succ b) := by
-      ipra_congr (flattenedPrefix (var 0) (var 1) : PTm 2) with [.eqRefl outer, qSucc]
+      ipra_congr_app flattenedPrefix [.eqRefl outer, qSucc]
     exact read.eqTrans (flattened_prefix_succ outer b)
   have upper := lt_congr (.eqRefl _) prefixEq accepted
   exact bLive.andI ((offset_lt lower upper).andI (eq_add_of_le lower))
@@ -142,7 +142,7 @@ theorem flatten_coordinates_unique (outer j k a b : PTm n)
     · exact lt_irrefl _ _ (lt_congr (.eqRefl _) he.wk.wk
         (flatten_position_lt_of_block_lt outer k j b a Prf.hyp0 hb.wk.wk))
   have hprefix : Γ ⊢[PRAAx] flattenedPrefix outer k ≐ flattenedPrefix outer j := by
-    ipra_congr (flattenedPrefix (var 0) (var 1) : PTm 2) with [.eqRefl outer, hjk.eqSymm]
+    ipra_congr_app flattenedPrefix [.eqRefl outer, hjk.eqSymm]
   have he' := he.eqTrans (congrAdd hprefix (.eqRefl b))
   exact .andI hjk ((add_monus' a (flattenedPrefix outer j)).eqSymm.eqTrans
     (Common.monus_of_eq he'))
@@ -161,7 +161,7 @@ theorem flatten_address_iff (outer i j a : PTm n) :
     have ha := h.andE₂.andE₂
     have read := flatten_indices outer i h.andE₁
     have hb : Δ ⊢[PRAAx] flattenedPrefix outer (flattenBlock outer i) ≐ flattenedPrefix outer j := by
-      ipra_congr (flattenedPrefix (var 0) (var 1) : PTm 2) with [.eqRefl outer, hj.eqSymm]
+      ipra_congr_app flattenedPrefix [.eqRefl outer, hj.eqSymm]
     refine .andI (lt_congr hj.eqSymm (.eqRefl _) read.andE₁) (.andI ?_ ?_)
     · exact lt_congr ha.eqSymm (congrFst (entry_congr (.eqRefl outer) hj.eqSymm)) read.andE₂.andE₁
     · exact read.andE₂.andE₂.eqTrans (congrAdd hb ha.eqSymm)

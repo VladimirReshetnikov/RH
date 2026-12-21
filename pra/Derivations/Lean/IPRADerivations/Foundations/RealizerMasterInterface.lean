@@ -40,8 +40,7 @@ def bundle (X : Interface) (inner : PR 2) : Interface where
   observe := PTm.toPR (var 0 : PTm 3)
   related := BoundedSyntax.bitF (relationFormula X inner)
 
-ipra_subst boundTerm
-ipra_subst verifyTerm
+ipra_subst [boundTerm, verifyTerm]
 
 theorem query_at (X : Interface) (inner : PR 2) (q p : PTm n) : Γ ⊢[PRAAx]
     ap2 (bundle X inner).query q p ≐ one := by

@@ -65,8 +65,7 @@ ipra_subst remaining
     Syn.subst σ (data i a p) = data (Syn.subst σ i) (Syn.subst σ a) (Syn.subst σ p) := by simp [data]
 ipra_subst suffixCode
 ipra_subst viableSuffixStart
-ipra_subst localSuffix [Syn.subst_shift, Syn.shift_subst]
-ipra_subst edgeSuffix [Syn.subst_shift, Syn.shift_subst]
+ipra_subst [localSuffix, edgeSuffix]
 ipra_subst admissibleSuffix
 @[simp] theorem subst_boundStack {m : ℕ} (σ : Fin n → PTm m) (I : Instance) (r i p : PTm n) :
     Syn.subst σ (boundStack I r i p) = boundStack I (Syn.subst σ r) (Syn.subst σ i) (Syn.subst σ p) := by
@@ -74,7 +73,7 @@ ipra_subst admissibleSuffix
   congr 1; funext j; fin_cases j <;> rfl
 @[simp] theorem subst_codeBound {m : ℕ} (σ : Fin n → PTm m) (I : Instance) (i p : PTm n) :
     Syn.subst σ (codeBound I i p) = codeBound I (Syn.subst σ i) (Syn.subst σ p) := by simp [codeBound]
-ipra_subst hasSuffix [Syn.subst_shift, Syn.shift_subst]
+ipra_subst hasSuffix
 
 theorem suffix_zero (I : Instance) (i a p : PTm n) : Γ ⊢[PRAAx] suffixChain I zero i a p ≐ a := by
   simpa only [suffixChain, suffixF, Syn.subst_var, Matrix.cons_val_one, Matrix.cons_val_zero]

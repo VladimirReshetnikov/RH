@@ -39,15 +39,9 @@ def fuel (m : PTm n) : PTm n := succ (m*m)
 def final (m w : PTm n) : PTm n := state m w (fuel m)
 def identityCode (m : PTm n) : PTm n := RuntimePermutationWords.encode (RuntimePermutationWords.identity m) m
 
-ipra_subst descentBit
-ipra_subst active
-ipra_subst inactive
-ipra_subst descentIndex
+ipra_subst [descentBit, active, inactive, descentIndex]
 ipra_subst sortStep [sel]
-ipra_subst state
-ipra_subst fuel
-ipra_subst final
-ipra_subst identityCode
+ipra_subst [state, fuel, final, identityCode]
 
 theorem descent_at (m w i : PTm n) : Γ ⊢[PRAAx] descentBit m w i ≐
     BoundedSyntax.bit (descentSyntax (var 0) (var 1) (var 2)) ![m,w,i] :=
@@ -68,7 +62,7 @@ theorem descent_body_at (m w i : PTm n) : Γ ⊢[PRAAx]
     inst2 descentBody i (RuntimePermutationWords.data m w) ≐ descentBit m w i := by
   simp only [descentBody,inst2,subst_descentBit,subst_fstT,subst_sndT,Syn.subst_var,
     Matrix.cons_val_zero,Matrix.cons_val_one,RuntimePermutationWords.data]
-  ipra_congr (descentBit (var 0) (var 1) (var 2) : PTm 3) with [snd_pair _ _, fst_pair _ _, .eqRefl i]
+  ipra_congr_app descentBit [snd_pair _ _, fst_pair _ _, .eqRefl i]
 theorem active_cases (m w : PTm n) : Γ ⊢[PRAAx] (active m w ≐ zero) ⋎ (active m w ≐ one) := BoundedReflection.ex_cases _ _ _
 theorem inactive_of_active_zero (m w : PTm n) (h : Γ ⊢[PRAAx] active m w ≐ zero) :
     Γ ⊢[PRAAx] inactive m w ≐ one := (congrMonus (.eqRefl _) h).eqTrans (monus_zero _)
@@ -113,7 +107,7 @@ theorem active_inversion_drop (m w : PTm n) (h : Γ ⊢[PRAAx] active m w ≐ on
     have hr := RuntimeAdjacentPermutationSwap.new_pair_lt m w (descentIndex m w) (.andE₁ df) h1
     exact lt_irrefl _ _ (lt_of_lt_of_le hr (le_of_lt (.andE₂ df)))
   have se : Γ ⊢[PRAAx] RuntimePermutationWords.inversions m (sortStep m w) ≐ RuntimePermutationWords.inversions m (RuntimeAdjacentPermutationSwap.swapWord m w (descentIndex m w)) := by
-    ipra_congr (RuntimePermutationWords.inversions (var 0) (var 1) : PTm 2) with [.eqRefl m, step_active _ _ h]
+    ipra_congr_app RuntimePermutationWords.inversions [.eqRefl m, step_active _ _ h]
   exact (congrAdd se ho.eqSymm).eqTrans ((RuntimeAdjacentPermutationSwap.inversion_balance _ _ _ (.andE₁ df)).eqTrans
     ((congrAdd (.eqRefl _) hz).eqTrans (add_zero _)))
 
@@ -151,10 +145,10 @@ theorem state_succ (m w j : PTm n) : Γ ⊢[PRAAx] state m w (succ j) ≐ sortSt
 
 theorem inactive_congr {m m' w w' : PTm n} (hm : Γ ⊢[PRAAx] m ≐ m') (hw : Γ ⊢[PRAAx] w ≐ w') :
     Γ ⊢[PRAAx] inactive m w ≐ inactive m' w' := by
-  ipra_congr (inactive (var 0) (var 1) : PTm 2) with [hm, hw]
+  ipra_congr_app inactive [hm, hw]
 theorem inversions_congr {m m' w w' : PTm n} (hm : Γ ⊢[PRAAx] m ≐ m') (hw : Γ ⊢[PRAAx] w ≐ w') :
     Γ ⊢[PRAAx] RuntimePermutationWords.inversions m w ≐ RuntimePermutationWords.inversions m' w' := by
-  ipra_congr (RuntimePermutationWords.inversions (var 0) (var 1) : PTm 2) with [hm, hw]
+  ipra_congr_app RuntimePermutationWords.inversions [hm, hw]
 theorem checker_congr {m m' w w' : PTm n} (hm : Γ ⊢[PRAAx] m ≐ m') (hw : Γ ⊢[PRAAx] w ≐ w') :
     Γ ⊢[PRAAx] RuntimePermutationWords.permutationBit m w ≐ RuntimePermutationWords.permutationBit m' w' := by
   simpa [RuntimePermutationWords.permutationBit] using congrAp2 RuntimePermutationWords.checkerF hm hw
@@ -245,8 +239,7 @@ def sorted (m w : PTm n) : Fm PTm n := .all
 def strictSorted (m w : PTm n) : Fm PTm n := .all
   (lt (succ (var 0)) (Syn.shift m) ⟶ lt (RuntimePermutationWords.digit (Syn.shift m) (Syn.shift w) (var 0))
     (RuntimePermutationWords.digit (Syn.shift m) (Syn.shift w) (succ (var 0))))
-ipra_subst sorted [Syn.subst_shift, Syn.shift_subst]
-ipra_subst strictSorted [Syn.subst_shift, Syn.shift_subst]
+ipra_subst [sorted, strictSorted]
 theorem sorted_at (m w i : PTm n) (h : Γ ⊢[PRAAx] sorted m w) (hi : Γ ⊢[PRAAx] lt (succ i) m) :
     Γ ⊢[PRAAx] le (RuntimePermutationWords.digit m w i) (RuntimePermutationWords.digit m w (succ i)) := by
   ipra_elim h at i with [hi] using [sorted]
@@ -330,9 +323,7 @@ def tieBit (m w i : PTm n) : PTm n := app tieF ![m,w,i]
 def tieBody : PTm 2 := tieBit (sndT (var 1)) (fstT (var 1)) (var 0)
 def tieExists (m w : PTm n) : PTm n := BoundedReflection.exB tieBody m (RuntimePermutationWords.data m w)
 def tieIndex (m w : PTm n) : PTm n := BoundedReflection.wit tieBody m (RuntimePermutationWords.data m w)
-ipra_subst tieBit
-ipra_subst tieExists
-ipra_subst tieIndex
+ipra_subst [tieBit, tieExists, tieIndex]
 theorem tie_at (m w i : PTm n) : Γ ⊢[PRAAx] tieBit m w i ≐
     BoundedSyntax.bit (tieSyntax (var 0) (var 1) (var 2)) ![m,w,i] := BoundedSyntax.program_correct _ _
 theorem tie_reflection (m w i : PTm n) : Γ ⊢[PRAAx] Fm.iff (tieBit m w i ≐ one)
@@ -350,7 +341,7 @@ theorem tie_cases (m w i : PTm n) : Γ ⊢[PRAAx] (tieBit m w i ≐ zero) ⋎ (t
 theorem tie_body_at (m w i : PTm n) : Γ ⊢[PRAAx] inst2 tieBody i (RuntimePermutationWords.data m w) ≐ tieBit m w i := by
   simp only [tieBody,inst2,subst_tieBit,subst_fstT,subst_sndT,Syn.subst_var,
     Matrix.cons_val_zero,Matrix.cons_val_one,RuntimePermutationWords.data]
-  ipra_congr (tieBit (var 0) (var 1) (var 2) : PTm 3) with [snd_pair _ _, fst_pair _ _, .eqRefl i]
+  ipra_congr_app tieBit [snd_pair _ _, fst_pair _ _, .eqRefl i]
 theorem tie_exists_cases (m w : PTm n) : Γ ⊢[PRAAx] (tieExists m w ≐ zero) ⋎ (tieExists m w ≐ one) :=
   BoundedReflection.ex_cases _ _ _
 theorem tie_found (m w : PTm n) (h : Γ ⊢[PRAAx] tieExists m w ≐ one) : Γ ⊢[PRAAx]
@@ -386,7 +377,7 @@ theorem nonpermutation_final_tie (m w : PTm n) (hw : Γ ⊢[PRAAx] lt w (Runtime
 
 theorem sortStep_congr {m m' w w' : PTm n} (hm : Γ ⊢[PRAAx] m ≐ m') (hw : Γ ⊢[PRAAx] w ≐ w') :
     Γ ⊢[PRAAx] sortStep m w ≐ sortStep m' w' := by
-  ipra_congr (sortStep (var 0) (var 1) : PTm 2) with [hm, hw]
+  ipra_congr_app sortStep [hm, hw]
 theorem state_from_inactive (m w j : PTm n) (h : Γ ⊢[PRAAx] inactive m w ≐ one) :
     Γ ⊢[PRAAx] state m w j ≐ w := by
   ipra_qfind_at j with (state (Syn.shift m) (Syn.shift w) (var 0) ≐ Syn.shift w)
@@ -433,8 +424,7 @@ def output (m w : PTm n) : PTm n := pairT (final m w)
         (pairT (RuntimePermutationWords.inversions m (final m w)) (pairT (tieIndex m (final m w)) (fuel m))))))
 def outputF : PR 2 := PTm.toPR (output (var 0) (var 1))
 def run (m w : PTm n) : PTm n := ap2 outputF m w
-ipra_subst output
-ipra_subst run
+ipra_subst [output, run]
 theorem program_at (m w : PTm n) : Γ ⊢[PRAAx] run m w ≐ output m w := by
   simpa [run,outputF,ap2] using toPR_eq (Γ := Γ) (output (var 0) (var 1)) ![m,w]
 

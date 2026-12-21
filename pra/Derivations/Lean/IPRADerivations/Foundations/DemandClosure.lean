@@ -362,7 +362,7 @@ theorem zeros_le (r a : PTm n) : Γ ⊢[PRAAx] ordered r (zeros r) a := by
 
 private theorem zeros_congr {r r' : PTm n} (hr : Γ ⊢[PRAAx] r ≐ r') :
     Γ ⊢[PRAAx] zeros r ≐ zeros r' := by
-  ipra_congr (zeros (var 0) : PTm 1) with [hr]
+  ipra_congr_app zeros [hr]
 
 /-- One increasing demand update. The operator has arguments `(vector, data)`. -/
 def next (F : PTm 2) (r a x : PTm n) : PTm n := join r a (inst2 F a x)

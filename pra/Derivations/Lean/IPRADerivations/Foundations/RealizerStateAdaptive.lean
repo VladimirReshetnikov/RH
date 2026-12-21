@@ -70,8 +70,7 @@ def blockCode (D : Code) : RealizerBlockLoop.Code where
   invariant := D.invariant
   stabilityInvariant := D.stabilityInvariant
 
-ipra_subst selectedSlot
-ipra_subst candidate
+ipra_subst [selectedSlot, candidate]
 @[simp] theorem subst_localStep {m : ℕ} (σ : Fin n → PTm m) (D : Code) (i s c q p : PTm n) :
     Syn.subst σ (localStep D i s c q p) = localStep D (Syn.subst σ i) (Syn.subst σ s) (Syn.subst σ c) (Syn.subst σ q) (Syn.subst σ p) := by
   simp only [localStep,ConciseIPRA.PTm.subst_app]

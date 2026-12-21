@@ -57,14 +57,7 @@ ipra_subst unit
     Syn.subst σ (three : PTm n) = (three : PTm m) := by simp [three]
 ipra_subst cutoff
 ipra_subst candidate [SquareRootNames.jn]
-ipra_subst target
-ipra_subst budget
-ipra_subst localCondition
-ipra_subst defect
-ipra_subst compatible
-ipra_subst point
-ipra_subst inputValue
-ipra_subst errorValue
+ipra_subst [target, budget, localCondition, defect, compatible, point, inputValue, errorValue]
 ipra_subst rationalResidual
 
 theorem unit_positive (k : PTm n) : Γ ⊢[PRAAx] le one (unit k) :=
@@ -209,16 +202,13 @@ def listBound (u v k : PTm n) : PTm n :=
 def position (u v k j : PTm n) : PTm n := FilteredEnumeration.rank retainedBody j (data u v k)
 def observed (u v k r : PTm n) : PTm n := point (entry (candidateList u v k) r) k
 
-ipra_subst data
-ipra_subst count
-ipra_subst candidateList
-ipra_subst listBound
+ipra_subst [data, count, candidateList, listBound]
 ipra_subst position [FilteredEnumeration.rank]
 ipra_subst observed
 
 theorem point_congr {j j' k k' : PTm n} (hj : Γ ⊢[PRAAx] j ≐ j') (hk : Γ ⊢[PRAAx] k ≐ k') : Γ ⊢[PRAAx]
     point j k ≐ point j' k' := by
-  ipra_congr (point (var 0) (var 1) : PTm 2) with [hj, hk]
+  ipra_congr_app point [hj, hk]
 
 theorem defect_body_at (u v k j : PTm n) : Γ ⊢[PRAAx]
     inst2 defectBody j (data u v k) ≐ defect u v k j := by

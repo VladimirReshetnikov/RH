@@ -42,15 +42,8 @@ def distinct (P m : PTm n) : Fm PTm n := .all
   (lt (var 0) (Syn.shift m) ⟶ distinctFrom (Syn.shift P) (var 0))
 def tuple (P m : PTm n) : Fm PTm n := length P ≐ m ⋏ (range P m ⋏ distinct P m)
 
-ipra_subst data
-ipra_subst horizon
-ipra_subst digit
-ipra_subst word
-ipra_subst encode
-ipra_subst entriesEqual [Syn.subst_shift, Syn.shift_subst]
-ipra_subst range [Syn.subst_shift, Syn.shift_subst]
-ipra_subst distinctFrom [Syn.subst_shift, Syn.shift_subst]
-ipra_subst distinct [Syn.subst_shift, Syn.shift_subst]
+ipra_subst [data, horizon, digit, word, encode]
+ipra_subst [entriesEqual, range, distinctFrom, distinct]
 ipra_subst tuple
 
 theorem radix_at (m w i : PTm n) : Γ ⊢[PRAAx] inst2 radixBody i (data m w) ≐ m := by
@@ -198,8 +191,7 @@ def permutation (m w : PTm n) : Fm PTm n := tuple (word m w) m
 def permutationSyntax (m w : PTm n) : BFm n := tupleSyntax (word m w) m
 def checkerF : PR 2 := LeanProofs.IPRA.Foundations.BoundedSyntax.bitF (permutationSyntax (var 0) (var 1))
 def permutationBit (m w : PTm n) : PTm n := ap2 checkerF m w
-ipra_subst permutation
-ipra_subst permutationBit
+ipra_subst [permutation, permutationBit]
 theorem checker_at (m w : PTm n) : Γ ⊢[PRAAx] permutationBit m w ≐
     LeanProofs.IPRA.Foundations.BoundedSyntax.bit (permutationSyntax (var 0) (var 1)) ![m,w] := by
   simpa only [permutationBit,checkerF,ap2] using
@@ -224,8 +216,7 @@ def count (m : PTm n) : PTm n := FilteredEnumerationCode.count keepBody (horizon
 def words (m : PTm n) : PTm n := FilteredEnumerationCode.list keepBody (horizon m) m
 def position (P m : PTm n) : PTm n := FilteredEnumeration.rank keepBody (encode P m) m
 def codeBound (m : PTm n) : PTm n := FilteredEnumerationCode.codeBound keepBody (horizon m) m
-ipra_subst count
-ipra_subst words
+ipra_subst [count, words]
 ipra_subst position [FilteredEnumeration.rank]
 ipra_subst codeBound
 theorem keep_at (m w : PTm n) : inst2 keepBody w m = permutationBit m w := by simp [keepBody,inst2]
@@ -317,8 +308,7 @@ def parity (m w : PTm n) : PTm n := par (inversions m w)
 @[simp] theorem subst_rowPrefix {l : ℕ} (σ : Fin n → PTm l) (m w i t : PTm n) :
     Syn.subst σ (rowPrefix m w i t) = rowPrefix (Syn.subst σ m) (Syn.subst σ w) (Syn.subst σ i) (Syn.subst σ t) := by simp [rowPrefix]
 ipra_subst inversionPrefix
-ipra_subst inversions
-ipra_subst parity
+ipra_subst [inversions, parity]
 theorem inversion_at (m w i j : PTm n) : Γ ⊢[PRAAx] inversionBit m w i j ≐
     LeanProofs.IPRA.Foundations.BoundedSyntax.bit (inversionSyntax (var 0) (var 1) (var 2) (var 3)) ![m,w,i,j] := by
   simpa only [inversionBit,inversionF] using
@@ -376,8 +366,7 @@ def output (m w : PTm n) : PTm n := pairT (words m) (pairT (count m) (pairT (wor
 def outputF : PR 2 := PTm.toPR (output (var 0) (var 1))
 def run (m w : PTm n) : PTm n := ap2 outputF m w
 def boundF : PR 1 := PTm.toPR (codeBound (var 0))
-ipra_subst output
-ipra_subst run
+ipra_subst [output, run]
 theorem program_at (m w : PTm n) : Γ ⊢[PRAAx] run m w ≐ output m w := by
   simpa [run,outputF,ap2] using toPR_eq (Γ := Γ) (output (var 0) (var 1)) ![m,w]
 theorem bound_program_at (m : PTm n) : Γ ⊢[PRAAx] ap1 boundF m ≐ codeBound m := by
