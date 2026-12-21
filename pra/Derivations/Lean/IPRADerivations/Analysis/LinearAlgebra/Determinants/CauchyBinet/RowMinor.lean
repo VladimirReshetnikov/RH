@@ -51,6 +51,12 @@ def rowMinor (A P N : PTm n) : PTm n := rowSelectionTable A P N N
 
 ipra_subst rowMinor [subst_rowSelectionTable]
 
+/-- Determinant of the rows chosen by the `m` base-`b` digits of `u`,
+in digit order. This term is defined for every word. -/
+def minorDet (A b m u : PTm n) : PTm n := scalarDet (rowMinor A (digitRows b m u) m) m
+
+ipra_subst minorDet [subst_scalarDet, subst_rowMinor, subst_digitRows]
+
 /-- A selected cell reads the actual row and column of the presented table. -/
 theorem row_selection_at (A P : PTm n) {R N i j : PTm n}
     (hi : Γ ⊢[PRAAx] lt i R) (hj : Γ ⊢[PRAAx] lt j N) :
@@ -287,3 +293,11 @@ theorem represented_minor_nonzero (c : PTm 2) {A y j : PTm n}
   exact .impI (.impE original.wk (ordered.wk.iffMpr (conjugate.wk.eqTrans Prf.hyp0)))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRowMinor
+
+namespace LeanProofs.IPRA.Analysis.GaussianRowMinor
+
+export LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRowMinor
+  (rowSelectionTable rowMinor minorDet subst_rowSelectionTable subst_rowMinor subst_minorDet
+    row_selection_at row_minor_at row_minor_zero_of_duplicate distinct_of_minor_nonzero)
+
+end LeanProofs.IPRA.Analysis.GaussianRowMinor

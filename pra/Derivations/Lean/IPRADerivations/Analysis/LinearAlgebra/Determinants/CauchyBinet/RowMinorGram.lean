@@ -17,19 +17,18 @@ open LeanProofs.IPRA.Analysis
 open GaussianPolynomialDeterminantTerms (cell)
 open GaussianRationalConjugation (point point_congr)
 open GaussianRationalFiberVandermonde (table table_lookup subst_table)
-open GaussianRationalFiniteSum (sum_congr_bounded)
 open GaussianRationalHorner (qmul qzero subst_qzero)
 open GaussianRationalMatrixFiniteSums (scalarBody scalarData scalar_body_at subst_scalarData)
 open GaussianRationalNaturalScale (naturalPoint)
 open GaussianRationalRightMapRank (right_map_cell)
 open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_right)
-open GaussianScalarDeterminant (scalarDet subst_scalarDet)
+open GaussianScalarDeterminant (scalarDet)
 open GaussianScalarDeterminantTranspose (scalar_det_transpose)
 open GaussianScalarRectangularDeterminant (rectangularProduct orderedData subst_orderedData)
 open RationalArithmetic (select select_zero select_one subst_select)
 open TerminalRowCauchyBinet (groupedBody groupedSum grouped_body_kept grouped_body_skipped rectangular_cauchy_binet)
 open TerminalRowIncreasing (increasingWordBit increasing_rows_bit_cases subst_increasingWordBit)
-open TerminalRowMinor (rowMinor subst_rowMinor)
+open TerminalRowMinor (rowMinor minorDet subst_minorDet)
 open TerminalRowMultiplicity (digitRows subst_digitRows)
 open TerminalRowOrdering (rowProduct subst_rowProduct)
 open TerminalRowWeightedGram (weightedGram weightedAdjoint subst_weightedAdjoint weighted_adjoint_at)
@@ -40,10 +39,11 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 def crossGram (w : PTm 2) (A B b N x : PTm n) : PTm n :=
   rectangularProduct (weightedAdjoint w A b N x) B b N
 
+/-- The exterior table assigns zero to every word that is not strictly increasing. -/
 private def minorValue (A b N u : PTm n) : PTm n :=
-  select (increasingWordBit b N u) qzero (scalarDet (rowMinor A (digitRows b N u) N) N)
+  select (increasingWordBit b N u) qzero (minorDet A b N u)
 
-ipra_subst minorValue [subst_select, subst_increasingWordBit, subst_qzero, subst_scalarDet, subst_rowMinor, subst_digitRows]
+ipra_subst minorValue [subst_select, subst_increasingWordBit, subst_qzero, subst_minorDet]
 
 private def minorPairData (A B b N : PTm n) : PTm n := pairT (pairT A B) (pairT b N)
 
@@ -96,7 +96,7 @@ private theorem mixed_minor_term (w : PTm 2) (A B b N x u : PTm n) (hb : Γ ⊢[
       inst2 groupedBody u (orderedData (weightedAdjoint w A b N x) B b N) := by
   intro wgt
   let P := digitRows b N u
-  let right := scalarDet (rowMinor B P N) N
+  let right := minorDet B b N u
   refine .orE (increasing_rows_bit_cases P N) ?_ ?_
   · have skip := grouped_body_skipped (Γ := (increasingWordBit b N u ≐ zero) :: Γ) (weightedAdjoint w A b N x) B b N u Prf.hyp0
     exact ((qmul_congr (.eqRefl _) (select_zero _ _ _ Prf.hyp0)).eqTrans (qmul_zero_right _)).eqTrans skip.eqSymm

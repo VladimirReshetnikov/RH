@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **3,047 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Analytic linear algebra over rationals and Gaussian rationals: cofactors, scalar determinants, Gram/Hadamard estimates, `p`-local Smith normal form, lattices, and optimal carry, and matrix finite sums/estimates.
+This directory contains **3,051 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Analytic linear algebra over rationals and Gaussian rationals: cofactors, scalar determinants, Gram/Hadamard estimates, `p`-local Smith normal form, lattices, and optimal carry, and matrix finite sums/estimates.
 
 [Composition of rational matrices](Matrices/RationalSquareComposition.lean)
 preserves [equality of columns](Matrices/RationalColumnComposition.lean).
@@ -214,7 +214,17 @@ two levels. For a signed cell, use `pairT cap cap` when each of its
 positive and negative parts is at most `cap`. Adding one to the
 result gives the exclusive search bound `signedTableSearchBound`.
 
-### Denominators of selected minors
+### Selected row minors and their denominators
+
+Open `LeanProofs.IPRA.Analysis.GaussianRowMinor` to use the row selection,
+support and denominator lemmas.
+[`minorDet A b N j`](Determinants/CauchyBinet/RowMinor.lean) takes the
+determinant of the rows specified by the `N` base-`b` digits of `j`.
+The [support bit](Determinants/CauchyBinet/RowMinorSupport.lean) accepts
+exactly the strictly increasing words with nonzero determinant.
+For a table of full column rank, the
+[Cauchy–Binet search](Determinants/CauchyBinet/RowMinorFullRank.lean)
+finds such a word below `b^N`.
 
 For a matrix with `b > 0` rows and `N` columns, each digit of a
 row-selection word is reduced modulo `b`. Every word therefore selects
@@ -222,6 +232,8 @@ row-selection word is reduced modulo `b`. Every word therefore selects
 the real and imaginary parts of all entries, then `E^N` clears both
 parts of the selected determinant. See
 [`selected_minor_has_den` and `selected_minor_has_lcm_den`](Gram/RowMinorDenominator.lean).
+The [finite height bound](Determinants/CauchyBinet/RowMinorGaussianHeight.lean)
+uses the same determinant and the prime valuations of its squared norm.
 
 ### Comparing two product entries
 
@@ -647,7 +659,7 @@ the ring `Groth (Q Γ)` into an iPRA derivation of that conjunction.
 | Subdirectory | Lean files | Focus |
 |---|---:|---|
 | `Cofactors/` | 14 | Minor determinants, clearing, bounds, and cofactor annihilator vectors. |
-| `Determinants/` | 103 | [Prove local integrality of a Gaussian determinant from its entries](Determinants/GaussianDeterminantPrimeIntegral.lean). Laplace/last-row expansions, special matrices, and determinant sign transport. |
+| `Determinants/` | 107 | [Prove local integrality of a Gaussian determinant from its entries](Determinants/GaussianDeterminantPrimeIntegral.lean). Laplace/last-row expansions, special matrices, and determinant sign transport. |
 | `DifferenceTensor/` | 44 | Signed tensor differences on finite grids, line sums, entry bounds, Gaussian denominator clearing and full column rank. |
 | `Fillings/` | 41 | [Check column selections below their respective heights](Fillings/BoundedValidity.lean). Selected minors, their polynomial expansions and the Cauchy–Binet formula for products with varying column heights. |
 | `Gram/` | 1,574 | [Read squared magnitudes at a given denominator](Gram/Frobenius/GaussianSquareReading.lean). [Bound the Frobenius norm from entrywise estimates](Gram/Frobenius/GaussianFrobeniusBound.lean). Gram determinants, Hadamard bounds, pivot schedules, weighted covolumes, universal rational inverse `H⁻¹ = L⁻¹ D⁻¹ (L⁻¹)ᵀ`, root-free weighted & metric Cauchy–Schwarz, dual-coordinate short-vector box bounds (`RationalPositiveDefiniteInverse`), and general logarithmic Gram determinant bounds (`RationalGramLogBound`), and exact Gram-factor column & witness transformation with literal determinant-code preservation and `stackFee` invariance (`RationalGramTransformFee`). |

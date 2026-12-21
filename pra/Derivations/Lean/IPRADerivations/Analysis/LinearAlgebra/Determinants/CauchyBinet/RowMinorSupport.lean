@@ -14,16 +14,15 @@ weight is included in the determinant support sum.
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRowMinorSupport
 
 open_ipra exports
-open LeanProofs.IPRA.Analysis.GaussianScalarDeterminant (scalarDet)
 open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero)
 open LeanProofs.IPRA.Foundations.RuntimePermutationFactorialBound (factorial)
-open LeanProofs.IPRA.Foundations.BoundedReflection (one_ne_zero)
+open LeanProofs.IPRA.Foundations.BackwardViability (left_of_mul_one)
 open TerminalRowMultiplicity (digitRows subst_digitRows rankedWord rowBase rowLength choiceRows choiceBound)
 open TerminalRowIncreasing (increasingRows increasingWordBit subst_increasingWordBit increasing_rows_bit_cases
   increasing_word_bit_reflection ranked_word_increasing_bit)
 open TerminalRowGrouping (distinctChoices distinct_choices_at canonicalWeight represented
   represented_cases representativePreimage represented_preimage representativeWeightB representative_weight_at)
-open TerminalRowMinor (rowMinor minorNonzeroBit subst_minorNonzeroBit
+open TerminalRowMinor (minorDet minorNonzeroBit subst_minorNonzeroBit
   minor_nonzero_reflection nonvanishingChoices subst_nonvanishingChoices represented_minor_nonzero
   distinct_choices_of_nonvanishing)
 open TerminalRowOrdering (rowProduct)
@@ -40,28 +39,35 @@ def minorSupportBit (A b N j : PTm n) : PTm n :=
 
 ipra_subst minorSupportBit [subst_increasingWordBit, subst_minorNonzeroBit, subst_digitRows]
 
+theorem support_of_increasing_nonzero {A b N j : PTm n}
+    (hi : Γ ⊢[PRAAx] increasingWordBit b N j ≐ one) (hn : Γ ⊢[PRAAx] neg (minorDet A b N j ≐ qzero)) :
+    Γ ⊢[PRAAx] minorSupportBit A b N j ≐ one :=
+  (congrMul hi ((minor_nonzero_reflection A (digitRows b N j) N).iffMpr hn)).eqTrans (one_mul one)
+
 /-- The test recognizes exactly the increasing words with nonzero minor. -/
 theorem minor_support_reflection (A b N j : PTm n) :
     Γ ⊢[PRAAx] Fm.iff (minorSupportBit A b N j ≐ one)
       (increasingRows (digitRows b N j) N ⋏
-        neg (scalarDet (rowMinor A (digitRows b N j) N) N ≐ qzero)) := by
+        neg (minorDet A b N j ≐ qzero)) := by
   let inc := increasingWordBit b N j
   let nz := minorNonzeroBit A (digitRows b N j) N
   let Δ := (minorSupportBit A b N j ≐ one) :: Γ
   have product : Δ ⊢[PRAAx] inc * nz ≐ one := Prf.hyp0
   have increasing : Δ ⊢[PRAAx] inc ≐ one :=
-    .orE (increasing_rows_bit_cases (digitRows b N j) N)
-      (one_ne_zero _ (product.wk.eqSymm.eqTrans (mul_eq_zero_of_left Prf.hyp0))) Prf.hyp0
+    left_of_mul_one (increasing_rows_bit_cases (digitRows b N j) N) product
   have nonzero : Δ ⊢[PRAAx] nz ≐ one :=
     (one_mul nz).eqSymm.eqTrans ((congrMul increasing.eqSymm (.eqRefl _)).eqTrans product)
   refine .andI (.impI (.andI ?_ ?_)) (.impI ?_)
   · exact .impE (increasing_word_bit_reflection b N j).andE₁ increasing
   · exact (minor_nonzero_reflection A (digitRows b N j) N).iffMp nonzero
   have both : _ :: Γ ⊢[PRAAx] increasingRows (digitRows b N j) N ⋏
-      neg (scalarDet (rowMinor A (digitRows b N j) N) N ≐ qzero) := Prf.hyp0
-  have left := Prf.impE (increasing_word_bit_reflection b N j).andE₂ both.andE₁
-  have right := (minor_nonzero_reflection A (digitRows b N j) N).iffMpr both.andE₂
-  exact (congrMul left right).eqTrans (one_mul one)
+      neg (minorDet A b N j ≐ qzero) := Prf.hyp0
+  exact support_of_increasing_nonzero
+    (.impE (increasing_word_bit_reflection b N j).andE₂ both.andE₁) both.andE₂
+
+theorem minor_nonzero_of_support {A b N j : PTm n} (hs : Γ ⊢[PRAAx] minorSupportBit A b N j ≐ one) :
+    Γ ⊢[PRAAx] neg (minorDet A b N j ≐ qzero) :=
+  ((minor_support_reflection A b N j).iffMp hs).andE₂
 
 private theorem represented_support (c : PTm 2) {A y j : PTm n}
     (hb : Γ ⊢[PRAAx] le one (rowBase y)) (hd : Γ ⊢[PRAAx] distinctChoices c y)
@@ -172,3 +178,11 @@ theorem extension_product_le_minor_support_of_nonvanishing (valid : PTm 3) (w bo
     (distinct_choices_of_nonvanishing (selectionMask valid) hn) hn
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRowMinorSupport
+
+namespace LeanProofs.IPRA.Analysis.GaussianRowMinor
+
+export LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRowMinorSupport
+  (minorSupportBit subst_minorSupportBit minor_support_reflection support_of_increasing_nonzero
+    minor_nonzero_of_support)
+
+end LeanProofs.IPRA.Analysis.GaussianRowMinor

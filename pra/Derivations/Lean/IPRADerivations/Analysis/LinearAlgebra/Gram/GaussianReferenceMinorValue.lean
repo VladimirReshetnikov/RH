@@ -14,7 +14,6 @@ open GaussianRationalMatrixFiniteSums (scalarData)
 open GaussianRationalHorner (scalar_congr)
 open GaussianRationalL1 (rawGaussian rawDen raw_represents raw_den_positive)
 open GaussianRationalMetric (comparison_of_cleared qnormSq qnormSq_represents)
-open GaussianScalarDeterminant (scalarDet)
 open ComplexLogarithmRemainder (normSq)
 open RationalArgmin (rationalLE transitive)
 open RationalGaussianEmbedding (native)
@@ -23,7 +22,7 @@ open TerminalRowWeightedCauchyBinet (weightedBody weighted_body_represents)
 open TerminalRowGramPivotOrder (determinantValue)
 open TerminalRowMultiplicity (digitRows)
 open TerminalRowIncreasing (increasingWordBit)
-open TerminalRowMinor (rowMinor)
+export TerminalRowMinor (minorDet)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -34,8 +33,6 @@ theorem row_product_one (P m x : PTm n) : Γ ⊢[PRAAx] rowProduct one P m x ≐
     refine (row_product_succ one _ _ _).eqTrans ((congrMul ih ?_).eqTrans (one_mul one))
     simp only [inst2,one,PTm.subst_succ,PTm.subst_zero]
     exact .eqRefl _
-
-def minorDet (A b m u : PTm n) := scalarDet (rowMinor A (digitRows b m u) m) m
 
 theorem minor_le_gram (A b m u : PTm n) (hb : Γ ⊢[PRAAx] le one b)
     (hu : Γ ⊢[PRAAx] lt u (pw b m)) (inc : Γ ⊢[PRAAx] increasingWordBit b m u ≐ one) :
@@ -63,6 +60,7 @@ end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalReferenceGram
 namespace LeanProofs.IPRA.Analysis.GaussianReferenceGram
 
 export LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalReferenceGram
-  (row_product_one minorDet minor_le_gram)
+  (row_product_one minor_le_gram)
+export LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRowMinor (minorDet)
 
 end LeanProofs.IPRA.Analysis.GaussianReferenceGram

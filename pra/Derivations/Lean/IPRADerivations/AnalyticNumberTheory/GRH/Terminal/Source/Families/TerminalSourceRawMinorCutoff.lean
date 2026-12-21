@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianNormPowerDenominator
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Families.TerminalSourceRawRestrictedMinor
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Bordering.TerminalMinorGaussianHeight
+import IPRADerivations.Analysis.LinearAlgebra.Determinants.CauchyBinet.RowMinorGaussianHeight
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RowMinorDenominator
 
 /-!
@@ -15,12 +15,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalSourceRawMinorCutoff
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
-open GaussianRationalCommonDenominator (hasDen)
 open GaussianRationalMetric (qnormSq)
 open GaussianRationalPivotRowBasis (pivotRows)
 open GaussianRationalRankNullityCriterion (rank)
 open GaussianRationalRightMapRank (rightMap right_map_shape)
-open GaussianRationalRowElimination (shape)
 open GaussianRationalRowIndependence (transpose)
 open GaussianScalarDeterminantDenominator (tableLcmDen table_lcm_den_positive)
 open RationalScalarPowerGaussianEmbedding (power)
@@ -43,12 +41,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 export LeanProofs.IPRA.Analysis.GaussianNormPowerDenominator (norm_power_denominator_cutoff)
 
-/-- A live minor is cleared at the actual table's lcm to the number of columns. -/
-@[deprecated_arg hj _hj (since := "2026-12-21")]
-theorem supported_minor_has_lcm_den (A R N j : PTm n) (hA : Γ ⊢[PRAAx] shape A R N)
-    (hR : Γ ⊢[PRAAx] le one R) (_hj : Γ ⊢[PRAAx] lt j (pw R N)) :
-    Γ ⊢[PRAAx] hasDen (retainedMinor A R N j) (pw (tableLcmDen A) N) :=
-  selected_minor_has_lcm_den A R N j hA hR
+export TerminalRowMinorDenominator (supported_minor_has_lcm_den)
 
 /-- The selected source minor supplies the literal denominator cutoff on the exact restricted matrix. -/
 theorem raw_source_minor_norm_cutoff (D U P r c S : PTm n)

@@ -36,8 +36,9 @@ open TerminalRowSpanWeight (validityData)
 open TerminalRowVaryingSupport (supportProduct omega_product_le_terminal_support)
 open TerminalRowMultiplicity (digitRows subst_digitRows rowBase rowLength)
 open TerminalRowIncreasing (increasingWordBit increasing_rows_bit_cases)
-open TerminalRowMinor (rowMinor minorNonzeroBit minor_nonzero_reflection)
-open TerminalRowMinorSupport (minorSupportBit subst_minorSupportBit minorSupportWeightB support_weight_at)
+open TerminalRowMinor (minorDet minorNonzeroBit)
+open TerminalRowMinorSupport
+  (minorSupportBit subst_minorSupportBit minorSupportWeightB support_weight_at support_of_increasing_nonzero)
 open TerminalRowExtensionBound (selectionData)
 open TerminalRowOrdering (rowProduct)
 open TerminalRowWeightedGram (weightedGram)
@@ -48,19 +49,16 @@ set_option autoImplicit false
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private def minorValue (A b N u : PTm n) : PTm n :=
-  scalarDet (rowMinor A (digitRows b N u) N) N
-
 /-- Only increasing, nonzero minors need satisfy the common raw denominator bound. -/
 def minorDenominatorBound (A b N D : PTm n) : Fm PTm n :=
   .all (lt (var 0) (Syn.shift (pw b N)) ⟶
     (minorSupportBit (Syn.shift A) (Syn.shift b) (Syn.shift N) (var 0) ≐ one) ⟶
-    le (rawDen (minorValue (Syn.shift A) (Syn.shift b) (Syn.shift N) (var 0))) (Syn.shift D))
+    le (rawDen (minorDet (Syn.shift A) (Syn.shift b) (Syn.shift N) (var 0))) (Syn.shift D))
 
 /-- Each bounded word evaluates to an actual minor represented at the same positive scale. -/
 def minorCommonDenominator (A b N E : PTm n) : Fm PTm n :=
   .all (lt (var 0) (Syn.shift (pw b N)) ⟶
-    hasDen (minorValue (Syn.shift A) (Syn.shift b) (Syn.shift N) (var 0)) (Syn.shift E))
+    hasDen (minorDet (Syn.shift A) (Syn.shift b) (Syn.shift N) (var 0)) (Syn.shift E))
 
 /-- The same once-counted natural support used in the terminal extension estimate. -/
 def supportMass (w : PTm 2) (A b N x : PTm n) : PTm n :=
@@ -150,11 +148,11 @@ private def supportFractionSummand (w : PTm 2) (A b N x D u : PTm n) : Fm PTm n 
 
 private theorem support_fraction_le_summand (w : PTm 2) (A b N x D u g e : PTm n)
     (hD : Γ ⊢[PRAAx] le one D) (he : Γ ⊢[PRAAx] le one e)
-    (hRep : Γ ⊢[PRAAx] represents (minorValue A b N u) g e)
+    (hRep : Γ ⊢[PRAAx] represents (minorDet A b N u) g e)
     (hBound : Γ ⊢[PRAAx] (minorSupportBit A b N u ≐ one) ⟶ le e D) :
     Γ ⊢[PRAAx] supportFractionSummand w A b N x D u := by
   let P := digitRows b N u
-  let d := minorValue A b N u
+  let d := minorDet A b N u
   let c := rowProduct w P N x
   let k := normSq g
   let a := inst2 (minorSupportWeightB w) u (pairT A (selectionData b N x))
@@ -182,9 +180,7 @@ private theorem support_fraction_le_summand (w : PTm 2) (A b N x D u g e : PTm n
         (aEq.wk.wk.eqTrans (mul_eq_zero_of_right (mul_eq_zero_of_right hzero)))
     · let Δ := neg (d ≐ qzero) :: (increasingWordBit b N u ≐ one) :: Γ
       have hne : Δ ⊢[PRAAx] neg (d ≐ qzero) := Prf.hyp0
-      have nz := (minor_nonzero_reflection A P N).iffMpr hne
-      have kept : Δ ⊢[PRAAx] minorSupportBit A b N u ≐ one :=
-        (congrMul on.wk nz).eqTrans (one_mul one)
+      have kept := support_of_increasing_nonzero on.wk hne
       have ha : Δ ⊢[PRAAx] a ≐ c :=
         aEq.wk.wk.eqTrans ((congrMul (.eqRefl _) kept).eqTrans (by ipra_ring))
       have den := Prf.impE hBound.wk.wk kept

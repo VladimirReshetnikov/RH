@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Bordering.TerminalMinorInertPrimeValuation
+import IPRADerivations.Analysis.LinearAlgebra.Determinants.CauchyBinet.RowMinorInertPrimeValuation
 import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianRationalRamifiedPrimeNorm
 
 /-!
@@ -12,12 +12,11 @@ correction. This charges the prime with residue degree one.
 
 set_option autoImplicit false
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalMinorRamifiedPrimeValuation
+namespace LeanProofs.IPRA.Analysis.GaussianRowMinorRamifiedPrimeValuation
 
 open_ipra
-open TerminalMinorInertPrimeValuation (retainedMinor)
-open TerminalRowMinorSupport (minorSupportBit minor_support_reflection)
-open LeanProofs.IPRA.Analysis
+open GaussianRowMinorInertPrimeValuation (retainedMinor)
+open LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRowMinorSupport (minorSupportBit minor_nonzero_of_support)
 open RationalPrimeValuation (nonzero value place_factor_of_value inverse_place_factor_of_value)
 open GaussianScalarDeterminant (scalar_det_canonical)
 open GaussianRationalMetric (qnormSq)
@@ -33,7 +32,7 @@ theorem retained_minor_valuation (A b N j : PTm n) (hs : Γ ⊢[PRAAx] minorSupp
     let q := retainedMinor A b N j
     Γ ⊢[PRAAx] nonzero (qnormSq q) ⋏ ZT.eq (value two (qnormSq q)) (coefficientValuation q) :=
   squared_norm_valuation (retainedMinor A b N j) (scalar_det_canonical _ _)
-    ((minor_support_reflection A b N j).iffMp hs).andE₂
+    (minor_nonzero_of_support hs)
 
 theorem retained_minor_place_factors (A b N j : PTm n) (hs : Γ ⊢[PRAAx] minorSupportBit A b N j ≐ one) :
     let q := retainedMinor A b N j
@@ -50,5 +49,12 @@ theorem retained_minor_valuation_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ
       let q := retainedMinor (var 0) (var 1) (var 2) (var 3)
       nonzero (qnormSq q) ⋏ ZT.eq (value two (qnormSq q)) (coefficientValuation q)) :=
   closeUniv 4 (.impI (retained_minor_valuation _ _ _ _ Prf.hyp0))
+
+end LeanProofs.IPRA.Analysis.GaussianRowMinorRamifiedPrimeValuation
+
+namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalMinorRamifiedPrimeValuation
+
+export LeanProofs.IPRA.Analysis.GaussianRowMinorRamifiedPrimeValuation
+  (retained_minor_valuation retained_minor_place_factors retained_minor_valuation_closed)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalMinorRamifiedPrimeValuation

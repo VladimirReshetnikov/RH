@@ -16,11 +16,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRowMinorDenominator
 open_ipra exports
 open LeanProofs.IPRA.Analysis.GaussianRationalCommonDenominator
   (hasDen has_den_congr recode_has_den raw_den_le_square)
+open LeanProofs.IPRA.Analysis.GaussianScalarDeterminant (scalarDet)
 open LeanProofs.IPRA.Analysis.GaussianScalarDeterminantDenominator
   (cellsHaveDen subst_cellsHaveDen cell_has_den_at determinant_has_den
     tableCommonDen table_common_den_positive table_cells_have_den
     tableLcmDen table_lcm_den_positive table_cells_have_lcm_den)
-open LeanProofs.IPRA.Analysis.GaussianScalarDeterminant (scalarDet)
 open LeanProofs.IPRA.Analysis.GaussianRationalRowElimination (shape)
 open LeanProofs.IPRA.Analysis.GaussianRationalRankNullityCriterion (rank)
 open LeanProofs.IPRA.Analysis.GaussianRationalRowIndependence (transpose)
@@ -29,7 +29,7 @@ open LeanProofs.IPRA.Analysis.RationalArgmin (rationalLE)
 open LeanProofs.IPRA.Analysis.RationalIntegerNormalization (normalize)
 open LeanProofs.IPRA.Foundations.RuntimePermutationFactorialBound (factorial)
 open TerminalRowMultiplicity (digitRows subst_digitRows digit_rows_at)
-open TerminalRowMinor (rowMinor subst_rowMinor row_minor_at)
+open TerminalRowMinor (rowMinor subst_rowMinor row_minor_at minorDet)
 open TerminalRowGramDenominatorBound (minorDenominatorBound minorCommonDenominator)
 open TerminalRowCoordinateSupport (ambientOmegaProduct)
 open TerminalRowSubspaceGram
@@ -54,7 +54,7 @@ private theorem selected_cells_have_den (A b N u E : PTm n) (hb : Γ ⊢[PRAAx] 
   let b' := Syn.shift (Syn.shift b)
   let u' := Syn.shift (Syn.shift u)
   have hr := lt_congr (digit_rows_at b' u' hi).eqSymm (.eqRefl _)
-    (div_mod_at (x := quo u' (pw b' (var 1))) (Common.pos_of_one_le hb)).andE₂
+    (Foundations.FiniteSetExponential.dg_lt (Common.pos_of_one_le hb) (var 1) u')
   exact has_den_congr (row_minor_at _ _ hi hj).eqSymm (.eqRefl _)
     (recode_has_den _ _ hE (cell_has_den_at _ _ _ _ _ _ h hr hj))
 
@@ -62,13 +62,20 @@ private theorem selected_cells_have_den (A b N u E : PTm n) (hb : Γ ⊢[PRAAx] 
 selects rows whose determinant is cleared by the same power. -/
 theorem selected_minor_has_den (A b N u E : PTm n) (hb : Γ ⊢[PRAAx] le one b)
     (hE : Γ ⊢[PRAAx] le one E) (h : Γ ⊢[PRAAx] cellsHaveDen A b N E) :
-    Γ ⊢[PRAAx] hasDen (scalarDet (rowMinor A (digitRows b N u) N) N) (pw E N) :=
+    Γ ⊢[PRAAx] hasDen (minorDet A b N u) (pw E N) :=
   determinant_has_den _ _ _ hE (selected_cells_have_den A b N u E hb hE h)
 
 theorem selected_minor_has_lcm_den (A b N u : PTm n) (hA : Γ ⊢[PRAAx] shape A b N)
     (hb : Γ ⊢[PRAAx] le one b) :
-    Γ ⊢[PRAAx] hasDen (scalarDet (rowMinor A (digitRows b N u) N) N) (pw (tableLcmDen A) N) :=
+    Γ ⊢[PRAAx] hasDen (minorDet A b N u) (pw (tableLcmDen A) N) :=
   selected_minor_has_den A b N u _ hb (table_lcm_den_positive A) (table_cells_have_lcm_den A b N hA)
+
+/-- Compatibility form with a redundant word bound. Use `selected_minor_has_lcm_den` for arbitrary words. -/
+@[deprecated_arg hj _hj (since := "2026-12-21")]
+theorem supported_minor_has_lcm_den (A R N j : PTm n) (hA : Γ ⊢[PRAAx] shape A R N)
+    (hR : Γ ⊢[PRAAx] le one R) (_hj : Γ ⊢[PRAAx] lt j (pw R N)) :
+    Γ ⊢[PRAAx] hasDen (minorDet A R N j) (pw (tableLcmDen A) N) :=
+  selected_minor_has_lcm_den A R N j hA hR
 
 #print axioms selected_minor_has_lcm_den
 
@@ -152,3 +159,10 @@ theorem ambient_product_fraction_le_subspace_gram_computed_lcm
     (table_lcm_den_positive _) (table_cells_have_lcm_den _ b N (right_map_shape B (transpose W N V) b V N))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRowMinorDenominator
+
+namespace LeanProofs.IPRA.Analysis.GaussianRowMinor
+
+export LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRowMinorDenominator
+  (selected_minor_has_den selected_minor_has_lcm_den)
+
+end LeanProofs.IPRA.Analysis.GaussianRowMinor
