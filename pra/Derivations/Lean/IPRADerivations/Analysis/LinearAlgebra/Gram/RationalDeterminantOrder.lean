@@ -15,12 +15,12 @@ set_option maxRecDepth 7800
 namespace LeanProofs.IPRA.Analysis.RationalDeterminantOrder
 
 open_ipra
+open RationalGramPullback (metricGram_right_inverse)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open RationalArgmin (rationalLE subst_rationalLE)
 open RationalDivision (rationalEq_of_eq rationalEq_trans rationalEq_symm)
 open RationalAlgebra (multiply_commutative)
 open RationalPrimeValuation (nonzero)
-open RationalArithmetic (multiply)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (metricGram)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
@@ -32,7 +32,6 @@ open RationalPositiveDefiniteInverse (cancel_positive_rationalLE
   pd_factor_matEq pd_metric_isDiag rationalLE_of_rationalEq)
 open RationalOrthogonalBasis (matEq_gramMatrix_metricGram
   positive_square_of_nonzero)
-open RationalLiftChainExchange (metricGram_congr_matEq metricGram_right_factor metricGram_id_basis)
 open RationalLocalSmith (isDiagMat determinant_diag_eq_prod)
 open RationalPositiveDefiniteHadamard (gramDiagonalCaps symmetric_positive_gram_hadamard)
 open RationalDeterminantGramMatrix (gramMatrix determinant_gram)
@@ -68,9 +67,7 @@ theorem diagonalize (ss : Γ ⊢[PRAAx] symmetric S m) (ps : Γ ⊢[PRAAx] posit
   let Z := metric pivotWeight m (pairT S m)
   have fac : Γ ⊢[PRAAx] matEq S (metricGram Z L m m) m m := pd_factor_matEq S m ss ps
   have inv := ratInv_mul_right L m (positive_pivots_factor_nonzero _ _ ss ps)
-  exact matEq_trans (metricGram_congr_matEq fac (matEq_refl _ m m))
-    (matEq_trans (matEq_symm (metricGram_right_factor Z L (basis S m) m m m))
-      (matEq_trans (metricGram_congr_matEq (matEq_refl Z m m) inv) (metricGram_id_basis Z m)))
+  exact metricGram_right_inverse inv (matEq_symm fac)
 
 /-- The comparison works in any invertible basis B diagonalizing S. -/
 theorem determinant_le_of_diagonal_basis {B Z : PTm n}

@@ -16,6 +16,7 @@ set_option maxRecDepth 14000
 namespace LeanProofs.IPRA.Analysis.RationalCayley
 
 open_ipra
+open RationalGramPullback (metricGram_right_factor metricGram_right_inverse)
 open GaussianRationalRowIndependence (transpose)
 open RationalBlockTriangular (matAdd matAdd_congr_matEq transpose_identityMat)
 open RationalLocalExceptional (matMul_add_left matMul_add_right)
@@ -23,7 +24,6 @@ open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (matSub matSub_congr_matEq matMul_sub_left
   matMul_sub_right metricGram transpose_matAdd transpose_matSub)
 open RationalCyclicAction (commutes commute_add commute_id commute_difference flip)
-open RationalLiftChainExchange (metricGram_right_factor metricGram_congr_matEq metricGram_id_basis)
 open private matSub_anti from IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalTiltingDescent
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {G M N C D R m : PTm n}
@@ -68,10 +68,8 @@ theorem isometry (f : Γ ⊢[PRAAx] adjoints G M N m)
     (inv : Γ ⊢[PRAAx] matEq (matMul (side N M m) R m m m) (identityMat m) m m) :
     Γ ⊢[PRAAx] matEq (metricGram G (matMul (side M N m) R m m m) m m) G m m := by
   have gram := equal_gram (side_adjoint f g) (side_adjoint g f) (side_commute M N m)
-  refine matEq_trans (metricGram_right_factor G _ R m m m) ?_
-  refine matEq_trans (metricGram_congr_matEq gram (matEq_refl R m m)) ?_
-  exact matEq_trans (matEq_symm (metricGram_right_factor G _ R m m m))
-    (matEq_trans (metricGram_congr_matEq (matEq_refl G m m) inv) (metricGram_id_basis G m))
+  exact matEq_trans (metricGram_right_factor G (side M N m) R m m m)
+    (metricGram_right_inverse inv (matEq_symm gram))
 
 #print axioms side_adjoint
 #print axioms side_commute

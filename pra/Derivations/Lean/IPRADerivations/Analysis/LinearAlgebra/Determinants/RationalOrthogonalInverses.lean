@@ -13,13 +13,12 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis
 
 open_ipra
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open RationalGramPullback (metricGram_id_basis metricGram_right_inverse)
+open LeanProofs.IPRA.Foundations.MasterCertificate (subst_entry)
 open RationalFullRankSolver (fullColumns full_of_left_inverse leftInverse subst_leftInverse left_inverse)
 open RationalIndependentColumns (right_of_equal_width)
-open RationalLiftChainExchange (metricGram_id_basis metricGram_congr_matEq)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (metricGram subst_metricGram)
-open RationalMetricPairing (pairing_isometry)
 open GaussianRationalRowIndependence (transpose)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {G H V m N : PTm n}
@@ -27,11 +26,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)} {G H V m N : PTm n}
 theorem RationalFullRankSolver.left_inverse_isometry
     (rank : Γ ⊢[PRAAx] fullColumns V m m)
     (iso : Γ ⊢[PRAAx] matEq (metricGram G V m m) H m m) :
-    Γ ⊢[PRAAx] matEq (metricGram H (leftInverse V m m) m m) G m m := by
-  let L := leftInverse V m m
-  have right := right_of_equal_width (.eqRefl _) (left_inverse _ _ _ rank)
-  exact matEq_trans (pairing_isometry G H V L L m m m iso)
-    (matEq_trans (metricGram_congr_matEq (matEq_refl G m m) right) (metricGram_id_basis G m))
+    Γ ⊢[PRAAx] matEq (metricGram H (leftInverse V m m) m m) G m m :=
+  metricGram_right_inverse (right_of_equal_width (.eqRefl _) (left_inverse _ _ _ rank)) iso
 
 theorem RationalFullRankSolver.left_inverse_orthogonal
     (iso : Γ ⊢[PRAAx] matEq (metricGram (identityMat m) V m m) (identityMat m) m m) :

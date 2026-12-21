@@ -38,7 +38,8 @@ namespace LeanProofs.IPRA.Analysis.RationalLocalOptimalCarry
 open_ipra
 export RationalMatrixTranspose
   (wellFormedRect_transpose integralRect_transpose transpose_congr_matEq transpose_transpose transpose_matMul)
-open RationalGramPullback (metricGram_congr_matEq metricGram_right_factor matEq_gramMatrix_metricGram)
+open RationalGramPullback (metricGram_pullback metricGram_nonzero_factors metricGram_value)
+open RationalMatrixTraceAndProjectors (metricGram)
 open RationalDeterminantValuation (det_val_of_matEq det_val_mul_right det_val_split_mul)
 open LeanProofs.IPRA (two one)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
@@ -48,7 +49,7 @@ open RationalGaussianEmbedding (scalarOne embed embed_congr embed_multiply)
 open RationalAlgebra (multiply_commutative)
 open RationalArgmin (rationalEq)
 open RationalArithmetic (multiply)
-open RationalDeterminantGramMatrix (determinant_transpose gramMatrix gram_matrix_floor gram_matrix_value)
+open RationalDeterminantGramMatrix (determinant_transpose gramMatrix gram_matrix_floor)
 open RationalDeterminantPrimeFloor (integral_nonnegative two_sided_floor)
 open RationalDeterminantPrimeIntegral (integral integralMatrix)
 open RationalDivision (rationalEq_refl rationalEq_symm rationalEq_trans)
@@ -158,44 +159,27 @@ theorem determinant_quadForm_ge_two_rowLatticeVal (p G T M N : PTm n)
         (value p (determinant (matMul (matMul (transpose T M N) G N M M) T N M N) N)) := by
   let S := rowBasisSpan p T M N
   let R := rowBasis p T M N
-  let Q := matMul (matMul (transpose T M N) G N M M) T N M N
-  let K := matMul (matMul (transpose S M N) G N M M) S N M N
+  let K := metricGram G S M N
   have hSpan := rowBasis_span_eq p T M N hp hNM
   have hSInt := rowBasisSpan_integral p T M N hp hNM
-  have hQ_eq : Γ ⊢[PRAAx] matEq Q (matMul (matMul (transpose R N N) K N N N) R N N N) N N :=
-    matEq_trans (metricGram_congr_matEq (matEq_refl G M M) hSpan)
-      (metricGram_right_factor G S R M N N)
-  have hSplit1 := det_val_split_mul hp hQ_eq hdet
-  have hNzRK := hSplit1.andE₁
-  have hNzR := hSplit1.andE₂.andE₁
-  have hSplit2 := det_val_split_mul hp (matEq_refl (matMul (transpose R N N) K N N N) N N) hNzRK
-  have hrank : Γ ⊢[PRAAx] hasFullColRank p T M N :=
-    fullColRank_of_witness p T (rowBasisCoord p T M N) M N hp hNM
-      (rowBasisCoord_integral p T M N hp hNM) hNzR
+  have pull := metricGram_pullback (W := G) hSpan (matEq_refl K N N)
+  have eq := det_val_of_matEq hp (matEq_symm pull) hdet
+  have nz := metricGram_nonzero_factors eq.andE₁
+  have hrank := fullColRank_of_witness p T (rowBasisCoord p T M N) M N hp hNM
+    (rowBasisCoord_integral p T M N hp hNM) nz.andE₂
   have hRVal := (rowBasis_det_val p T M N hp hNM hrank).andE₂
-  have hRTVal := congr_value p (determinant (transpose R N N) N) (determinant R N) hp hNzR
-    (determinant_transpose R N)
+  have gram := metricGram_value p K R N hp nz.andE₁ nz.andE₂
   have hKInt : Γ ⊢[PRAAx] integralRect p K N N :=
     integralRect_matMul p (matMul (transpose S M N) G N M M) S N M N hp
       (integralRect_matMul p (transpose S M N) G N M M hp
         (integralRect_transpose p S M N hSInt) hG) hSInt
   have hKNonneg : Γ ⊢[PRAAx] zle (ZT.ofNat zero) (value p (determinant K N)) :=
     integral_nonnegative p K N hp (integralMatrix_of_integralRect hKInt)
-  have hSumLe : Γ ⊢[PRAAx] zle (rowLatticeVal p T M N + rowLatticeVal p T M N)
-      (value p (determinant Q N)) := by
-    refine zle_congr ?_ ?_ (zle_add (zle_refl (rowLatticeVal p T M N + rowLatticeVal p T M N)) hKNonneg)
-    · apply ZT.derive
-      simp only [ZT.toZ_add, ZT.toZ_ofNat, LeanProofs.IPRA.Q.mk_zero, map_zero]
-      ring
-    · apply ZT.derive
-      have eQ := ZT.toZ_eq hSplit1.andE₂.andE₂
-      have eRK := ZT.toZ_eq hSplit2.andE₂.andE₂
-      have eR := ZT.toZ_eq hRVal
-      have eRT := ZT.toZ_eq hRTVal.andE₂
-      simp only [ZT.toZ_add] at eQ eRK ⊢
-      rw [eQ, eRK, eRT, eR]
-      ring
-  exact .andI hrank (zle_congr (ZT.eq_symm (zt_two_mul_add (rowLatticeVal p T M N))) (ZT.eq_refl _) hSumLe)
+  refine .andI hrank (zle_congr ?_ (ZT.eq_trans (ZT.eq_symm gram.andE₂) eq.andE₂)
+    (zle_add hKNonneg (zle_refl (ZT.ofNat two * value p (determinant R N)))))
+  refine ZT.derive ?_
+  simp only [ZT.toZ_add, ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_zero, map_zero, _root_.zero_add]
+  simp only [R, ZT.toZ_eq hRVal]
 
 /-! ## Section 2: Coordinate-change invariance and single-block dominance -/
 
@@ -370,9 +354,8 @@ theorem filteredCost_metric_change_invariance (p H0 H1 T T1 Z Z1 E M N c : PTm n
   have hInv := filteredRowCost_mul_right_inv p T E Z M N c hp hNM hrank hdetE
   have hCong := filteredRowCost_congr_matEq p (matMul T E M N N) T1 (matMul Einv Z N N c) Z1 M N c
     hp hNM (matEq_symm hT) hZ1_eq hInv.andE₁
-  have gram := gram_matrix_value p H0 E N hp hH0 hdetE
-  have hH1Val := det_val_of_matEq hp
-    (matEq_trans hH (matEq_symm (matEq_gramMatrix_metricGram H0 E N))) gram.andE₁
+  have gram := metricGram_value p H0 E N hp hH0 hdetE
+  have hH1Val := det_val_of_matEq hp hH gram.andE₁
   refine .andI hCong.andE₁ (.andI hH1Val.andE₁ (ZT.derive ?_))
   have cost := ZT.eq_trans (ZT.eq_symm hCong.andE₂) hInv.andE₂
   have volume := ZT.eq_trans hH1Val.andE₂ gram.andE₂

@@ -17,11 +17,11 @@ set_option maxRecDepth 17000
 namespace LeanProofs.IPRA.Analysis.RationalIsometricFactor
 
 open_ipra
+open RationalGramPullback (metricGram_right_factor metricGram_right_inverse)
 open GaussianRationalRowIndependence (transpose)
 open RationalIdentityMetric (sym)
 open RationalIndependentColumns (metricLeft subst_metricLeft metric_left
   right_of_equal_width fixes_right_mul)
-open RationalLiftChainExchange (metricGram_congr_matEq metricGram_right_factor metricGram_id_basis)
 open RationalLocalOptimalCarry (transpose_congr_matEq transpose_matMul)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (metricGram)
@@ -45,12 +45,9 @@ theorem factor_of_equal_grams
   have lt := metric_left _ _ _ _ (sym r) (positivePivots_congr_matEq e hp)
   have tl := right_of_equal_width (.eqRefl r) lt
   refine .andI ?_ (matMul_inverse_pair_right A m lt)
-  have gram := matEq_trans (metricGram_right_factor (identityMat m) A L m r r)
-    (matEq_trans (metricGram_congr_matEq e (matEq_refl L r r))
-      (matEq_symm (metricGram_right_factor (identityMat r) T L r r r)))
   refine matEq_trans (matEq_symm (matMul_congr_left _ _ _ _ (matMul_id_right _ _ _))) ?_
-  exact matEq_trans gram (matEq_trans (metricGram_congr_matEq (matEq_refl _ _ _) tl)
-    (metricGram_id_basis _ _))
+  exact matEq_trans (metricGram_right_factor (identityMat m) A L m r r)
+    (metricGram_right_inverse tl (matEq_symm e))
 
 theorem range_of_factor (hs : Γ ⊢[PRAAx] symmetric K m)
     (fix : Γ ⊢[PRAAx] matEq (matMul K V m m r) V m r)

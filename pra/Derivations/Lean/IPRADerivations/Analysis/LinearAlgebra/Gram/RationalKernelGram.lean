@@ -10,12 +10,12 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.RationalKernelGram
 
 open_ipra
+open RationalGramPullback (metricGram_right_factor metricGram_pullback)
 open GaussianRationalRowIndependence (transpose)
 open RationalBlockTriangular
   (matMul_zero_pair_left matMul_zero_pair_right matAdd matAdd_congr_matEq matAdd_zero_right matMul_zero_left
    transpose_zeroMat zeroMat)
 open RationalDeterminantOrder (metricGram_add_metric)
-open RationalLiftChainExchange (metricGram_congr_matEq metricGram_right_factor)
 open RationalLocalOptimalCarry (transpose_matMul transpose_congr_matEq)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (metricGram)
@@ -42,9 +42,7 @@ theorem kernel_gram {H Out W J R L b j : PTm n}
       (matAdd (metricGram J R j c) (matAdd (matMul (transpose Q d c) L c d c)
         (matMul (transpose L d c) Q c d c) c c) c c) c c) :
     Γ ⊢[PRAAx] matEq (metricGram H W b p) (metricGram J (matMul R V j c p) j p) p p := by
-  refine matEq_trans (metricGram_congr_matEq (matEq_refl H b b) (matEq_symm out))
-    (matEq_trans (metricGram_right_factor H Out V b c p) ?_)
-  refine matEq_trans (metricGram_congr_matEq eq (matEq_refl V c p))
+  refine matEq_trans (metricGram_pullback (matEq_symm out) eq)
     (matEq_trans (metricGram_add_metric _ _ V c p) ?_)
   exact matEq_trans (matAdd_congr_matEq (matEq_refl _ p p) (correction_zero L ker))
     (matEq_trans (matAdd_zero_right _ p p) (matEq_symm (metricGram_right_factor J R V j c p)))

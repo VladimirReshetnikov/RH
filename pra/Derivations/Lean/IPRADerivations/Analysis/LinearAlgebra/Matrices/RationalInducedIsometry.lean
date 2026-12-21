@@ -1,5 +1,4 @@
-import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalColumnTransport
-import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalLiftChainExchange
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGramPullback
 
 /-! # Transfer of metric preservation along a linear map
 
@@ -11,9 +10,9 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.RationalIndependentColumns
 
 open_ipra
+open RationalGramPullback (metricGram_congr_matEq metricGram_right_factor metricGram_pullback)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (metricGram)
-open RationalLiftChainExchange (metricGram_congr_matEq)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {G H F E T V b k : PTm n}
 
@@ -26,9 +25,7 @@ theorem isometry_congr (g : Γ ⊢[PRAAx] matEq G H k k)
 theorem induced_isometry (act : Γ ⊢[PRAAx] matEq (matMul F T b k k) (matMul E F b b k) b k)
     (iso : Γ ⊢[PRAAx] matEq (metricGram G E b b) G b b) :
     Γ ⊢[PRAAx] matEq (metricGram (metricGram G F b k) T k k) (metricGram G F b k) k k :=
-  matEq_trans (matEq_symm (gram_product G F T b k k))
-    (matEq_trans (metricGram_congr_matEq (matEq_refl G b b) act)
-      (matEq_trans (gram_product G E F b b k) (metricGram_congr_matEq iso (matEq_refl F b k))))
+  matEq_trans (matEq_symm (metricGram_right_factor G F T b k k)) (metricGram_pullback act iso)
 
 #print axioms isometry_congr
 #print axioms induced_isometry

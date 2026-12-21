@@ -1,7 +1,7 @@
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGraphModel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGraphRelation
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalIsometricTransport
-import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalLiftChainExchange
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGramPullback
 
 /-! # Nonsingular charts and their compositions with ambient isometries -/
 
@@ -10,11 +10,11 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.RationalMetricGraph.Coordinates
 
 open_ipra
+open RationalGramPullback (metricGram_pullback)
 open RationalBlockTriangular (matMul_vcat_left matEq_vcatMat)
-open RationalLiftChainExchange (metricGram_congr_matEq)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (metricGram subst_metricGram)
-open RationalMetricPairing (isometry_nonzero pairing_isometry)
+open RationalMetricPairing (isometry_nonzero)
 open RationalPrimeValuation (nonzero)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
 
@@ -38,10 +38,8 @@ theorem compose_gram (x : Coordinates n)
     (gram : Γ ⊢[PRAAx] matEq (metricGram (model J C p h r) (x.chart p h d r) (p+h+(r+r)) d) G d d)
     (iso : Γ ⊢[PRAAx] matEq (metricGram G F d d) G d d) :
     Γ ⊢[PRAAx] matEq (metricGram (model J C p h r) ((x.compose F p h d r).chart p h d r)
-      (p+h+(r+r)) d) G d d := by
-  let m := p+h+(r+r)
-  refine matEq_trans (metricGram_congr_matEq (matEq_refl _ m m) (x.chart_compose F p h d r)) ?_
-  exact matEq_trans (matEq_symm (pairing_isometry _ G _ F F m d d gram)) iso
+      (p+h+(r+r)) d) G d d :=
+  matEq_trans (metricGram_pullback (x.chart_compose F p h d r) gram) iso
 
 theorem compose_nonzero (x : Coordinates n) (dim : Γ ⊢[PRAAx] d ≐ p+h+(r+r))
     (gram : Γ ⊢[PRAAx] matEq (metricGram (model J C p h r) (x.chart p h d r) (p+h+(r+r)) d) G d d)

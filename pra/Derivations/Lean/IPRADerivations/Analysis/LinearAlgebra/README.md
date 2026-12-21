@@ -268,6 +268,12 @@ proves the identity
 (V B)ᵀ G (V B) = Bᵀ (Vᵀ G V) B.
 ```
 
+For `C` of shape `m × r`, suppose that `Cᵀ W C = H`. If `C Y = I`, then
+[`metricGram_right_inverse`](Gram/RationalGramPullback.lean) gives
+`Yᵀ H Y = W` by applying the identity to the columns of `Y`. A right inverse
+suffices, even if `C` is rectangular. An [intertwining equation](Matrices/RationalInducedIsometry.lean)
+similarly transfers an isometry to the induced form.
+
 The square determinant code `gramMatrix G V m` uses a different product
 operation. [`matEq_gramMatrix_metricGram`](Gram/RationalGramPullback.lean)
 shows that the two constructions agree cell by cell when `r = m`.
@@ -276,6 +282,14 @@ proofs of `Z = C Y` and `H = Cᵀ W C` and gives `Zᵀ W Z = Yᵀ H Y`.
 This lets the [scaled frame](Gram/RationalGramTransformFee.lean) and
 [local change of basis](Local/RationalLocalLifting.lean) proofs use
 their own codes for the transformed columns and metric.
+
+For a square `B`, [`determinant_metricGram`](Gram/RationalGramPullback.lean)
+gives `det(Bᵀ H B) = det(B)² det(H)`. If the left side is nonzero,
+[`metricGram_nonzero_factors`](Gram/RationalGramPullback.lean) gives both
+nonsingularity proofs. With a prime `p`, [`metricGram_value`](Gram/RationalGramPullback.lean)
+then computes the valuation as `vₚ(det H) + 2 vₚ(det B)`. The
+[row-lattice bound](Local/RationalLocalOptimalCarry.lean) applies this
+to a row basis and uses integrality to bound the first summand below by zero.
 
 ### Transposes and subtraction
 

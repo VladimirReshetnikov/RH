@@ -13,9 +13,9 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.RationalIndependentColumns
 
 open_ipra
+open RationalGramPullback (metricGram_right_inverse)
 open RationalFullRankSolver (fullColumns leftInverse subst_leftInverse left_inverse)
-open RationalLiftChainExchange (metricGram_right_factor metricGram_congr_matEq
-  metricGram_id_basis metricGram_scale_metric)
+open RationalLiftChainExchange (metricGram_scale_metric)
 open RationalLocalInversion (scaleMat)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (metricGram subst_metricGram metricGram_symmetric)
@@ -31,8 +31,7 @@ ipra_subst measuredMetric [subst_metricGram,subst_leftInverse]
 theorem gram_of_left_inverse (G : PTm n)
     (inv : Γ ⊢[PRAAx] matEq (matMul A R m L m) (identityMat m) m m) :
     Γ ⊢[PRAAx] matEq (metricGram (metricGram G A m L) R L m) G m m :=
-  matEq_trans (matEq_symm (metricGram_right_factor G A R m L m))
-    (matEq_trans (metricGram_congr_matEq (matEq_refl _ _ _) inv) (metricGram_id_basis G m))
+  metricGram_right_inverse inv (matEq_refl (metricGram G A m L) L L)
 
 theorem measured_gram (G : PTm n) (rank : Γ ⊢[PRAAx] fullColumns R L m) :
     Γ ⊢[PRAAx] matEq (metricGram (measuredMetric G R L m) R L m) G m m :=

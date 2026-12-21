@@ -12,12 +12,12 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.RationalMetricGraph
 
 open_ipra
+open RationalGramPullback (metricGram_right_inverse)
 open GaussianRationalSyntheticBounds (natCode)
 open RationalBorderMetric (nonzero_of_abs)
 open RationalBorderScale (border border_abs)
 open RationalDivision (rationalEq_refl)
-open RationalLiftChainExchange (metricGram_scale_basis metricGram_id_basis
-  metricGram_congr_matEq metricGram_right_factor)
+open RationalLiftChainExchange (metricGram_scale_basis metricGram_id_basis)
 open RationalLocalInversion (scaleMat scaleMat_scaleMat scaleMat_congr_matEq)
 open RationalMatrixAlgebra
 open RationalOrthogonalBasis (positivePivots_metricGram_of_leftInv positivePivots_congr_matEq)
@@ -40,10 +40,7 @@ theorem positive_of_scale (hn : Γ ⊢[PRAAx] le one N) (st : Γ ⊢[PRAAx] symm
   have gram := matEq_trans (metricGram_scale_basis (Γ := Γ) T s (identityMat h) h h)
     (matEq_trans (scaleMat_congr_matEq (rationalEq_refl _) (metricGram_id_basis T h))
       (matEq_symm (scaleMat_scaleMat s s T h h)))
-  refine positivePivots_congr_matEq ?_ pos
-  refine matEq_trans (metricGram_congr_matEq (matEq_symm gram) (matEq_refl X h h)) ?_
-  exact matEq_trans (matEq_symm (metricGram_right_factor T B X h h h))
-    (matEq_trans (metricGram_congr_matEq (matEq_refl T h h) inv) (metricGram_id_basis T h))
+  exact positivePivots_congr_matEq (metricGram_right_inverse inv gram) pos
 
 #print axioms positive_of_scale
 

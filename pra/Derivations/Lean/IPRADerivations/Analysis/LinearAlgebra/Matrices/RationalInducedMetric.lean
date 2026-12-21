@@ -13,15 +13,15 @@ set_option maxRecDepth 6900
 namespace LeanProofs.IPRA.Analysis.RationalIndependentColumns
 
 open_ipra
+open RationalGramPullback (metricGram_mul)
 open GaussianRationalRowIndependence (transpose)
 open GaussianRationalSyntheticBounds (natCode)
 open RationalMatrixAlgebra
-open RationalMatrixTraceAndProjectors (metricGram metricGram_symmetric metricProjector
-  matTrace matTrace_mul_cyclic matTrace_congr_matEq matTrace_id)
+open RationalMatrixTraceAndProjectors
+  (metricGram metricProjector matTrace matTrace_mul_cyclic matTrace_congr_matEq matTrace_id)
 open RationalMetricTraceInequalities (rectMetricAdjoint isMetricIsometry)
 open RationalPrimeValuation (nonzero)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
-open RationalSymmetricFactorization (symmetric positivePivots symmetric_positive_nonzero)
 open RationalPositiveDefiniteInverse (ratInv ratInv_mul_left)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -44,8 +44,7 @@ theorem induced_left_inverse (G H A m s : PTm n)
 
 theorem translate_gram (G U A m s : PTm n) (iso : Γ ⊢[PRAAx] isMetricIsometry G U m) :
     Γ ⊢[PRAAx] matEq (metricGram G (matMul U A m m s) m s) (metricGram G A m s) s s :=
-  matEq_trans (gram_product G U A m m s)
-    (matMul_congr_left A s m s (matMul_congr_right (transpose A m s) s m m iso))
+  metricGram_mul (W := G) (C := U) A s iso
 
 theorem energy_trace (G H A m s : PTm n)
     (nz : Γ ⊢[PRAAx] nonzero (determinant H s))

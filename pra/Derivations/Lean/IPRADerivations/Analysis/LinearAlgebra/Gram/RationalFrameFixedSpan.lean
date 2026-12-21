@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalExceptional
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameFactorMetric
 
 /-! # A common fixed space is closed under sums of column spans -/

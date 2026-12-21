@@ -1,4 +1,4 @@
-import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalLiftChainExchange
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGramPullback
 
 /-! # Transport of metrics and fixed columns through a factorization -/
 
@@ -7,7 +7,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.RationalSplitColumn
 
 open_ipra
-open RationalLiftChainExchange (metricGram_congr_matEq metricGram_right_factor)
+open RationalGramPullback (metricGram_mul metricGram_pullback)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (metricGram)
 
@@ -19,11 +19,8 @@ theorem factor_metric {W G H L X Y B q : PTm n}
     (y : Γ ⊢[PRAAx] matEq (metricGram W Y q q) H q q)
     (f : Γ ⊢[PRAAx] matEq (matMul (matMul L X q q q) B q q q) Y q q) :
     Γ ⊢[PRAAx] matEq (metricGram G B q q) H q q := by
-  have left := matEq_trans (metricGram_right_factor W L X q q q)
-    (matEq_trans (metricGram_congr_matEq l (matEq_refl X q q)) x)
-  exact matEq_trans (metricGram_congr_matEq (matEq_symm left) (matEq_refl B q q))
-    (matEq_trans (matEq_symm (metricGram_right_factor W _ B q q q))
-      (matEq_trans (metricGram_congr_matEq (matEq_refl W q q) f) y))
+  have left := matEq_trans (metricGram_mul X q l) x
+  exact matEq_trans (matEq_symm (metricGram_pullback (matEq_symm f) left)) y
 
 theorem factor_fixed {B X T Z q t r : PTm n}
     (h : Γ ⊢[PRAAx] matEq (matMul B X q q t) X q t)

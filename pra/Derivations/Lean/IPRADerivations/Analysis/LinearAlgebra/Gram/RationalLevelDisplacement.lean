@@ -10,11 +10,11 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.RationalLatticeBox
 
 open_ipra
+open RationalGramPullback (metricGram_mul)
 open GaussianRationalSyntheticBounds (natCode subst_natCode)
 open RationalArgmin (rationalEq)
 open RationalBlockTriangular (matAdd matAdd_comm matAdd_congr_matEq subst_matAdd)
 open RationalDeterminantPrimeIntegral (integerMatrix subst_integerMatrix)
-open RationalLiftChainExchange (metricGram_right_factor metricGram_congr_matEq)
 open RationalLocalExceptional (matMul_add_left)
 open RationalLocalInversion (scaleMat subst_scaleMat scaleMat_mul_right)
 open RationalMatrixAlgebra
@@ -44,8 +44,7 @@ theorem displacement (X : PTm n) (h : Γ ⊢[PRAAx] levelIsometry G U A M m) :
 theorem preserved_length (X : PTm n) (h : Γ ⊢[PRAAx] levelIsometry G U A M m) :
     Γ ⊢[PRAAx] rationalEq (quadForm G (matMul U X m m one) m) (quadForm G X m) := by
   have hi : Γ ⊢[PRAAx] lt zero one := le_refl one
-  exact matEq_at (matEq_trans (metricGram_right_factor G U X m m one)
-    (metricGram_congr_matEq h.andE₂.andE₂ (matEq_refl X m one))) hi hi
+  exact matEq_at (metricGram_mul X one h.andE₂.andE₂) hi hi
 
 #print axioms displacement
 #print axioms preserved_length
