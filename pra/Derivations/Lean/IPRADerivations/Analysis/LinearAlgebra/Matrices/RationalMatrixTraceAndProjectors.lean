@@ -663,7 +663,7 @@ private theorem metricGram_basis_diag (G V m r j : PTm n) (hj : Γ ⊢[PRAAx] lt
   refine rationalEq_trans ?_ (bilinearForm_stdBasisVec (metricGram G V m r) r j j hj hj)
   unfold quadForm bilinearForm metricGram
   refine matEq_at ?_ zero_lt_one zero_lt_one
-  ipra_mat_mul [transpose_matMul (Γ := Γ) V (stdBasisVec r j) m r one]
+  ipra_mat_mul [transpose_matMul V (stdBasisVec r j) m r one]
 
 theorem matTrace_metric_gram_nonneg (G V m r : PTm n)
     (hGsym : Γ ⊢[PRAAx] symmetric G m) (hGpos : Γ ⊢[PRAAx] positivePivots G m) :
@@ -868,7 +868,7 @@ theorem adjoint_pair_mul {G₁ G₂ G₃ A B U V M K N : PTm n}
     (hB : Γ ⊢[PRAAx] matEq (matMul G₃ V N N K) (matMul (transpose B K N) G₂ N K K) N K) :
     Γ ⊢[PRAAx] matEq (matMul G₃ (matMul V U N K M) N N M)
       (matMul (transpose (matMul A B M K N) M N) G₁ N M M) N M := by
-  ipra_mat_mul [hB, hA, transpose_matMul (Γ := Γ) A B M K N]
+  ipra_mat_mul [hB, hA, transpose_matMul A B M K N]
 
 /-- A supplied adjoint of the first factor suffices to reverse a product. -/
 theorem rectMetricAdjoint_mul_of_pair (G₁ G₂ G₃ A B U M K N : PTm n)
@@ -876,7 +876,7 @@ theorem rectMetricAdjoint_mul_of_pair (G₁ G₂ G₃ A B U M K N : PTm n)
     Γ ⊢[PRAAx] matEq (rectMetricAdjoint G₁ G₃ (matMul A B M K N) M N)
       (matMul (rectMetricAdjoint G₂ G₃ B K N) U N K M) N M := by
   unfold rectMetricAdjoint
-  ipra_mat_mul [transpose_matMul (Γ := Γ) A B M K N, h]
+  ipra_mat_mul [transpose_matMul A B M K N, h]
 
 theorem rectMetricAdjoint_invol (G₁ G₂ A M N : PTm n)
     (hG₁sym : Γ ⊢[PRAAx] symmetric G₁ M) (hG₁nz : Γ ⊢[PRAAx] nonzero (determinant G₁ M))
@@ -974,7 +974,7 @@ theorem hsNormSq_nonneg_of_psd (G₁ G₂ A M N : PTm n)
   have hSplit : Γ ⊢[PRAAx] matEq
       (matMul (rectMetricAdjoint G₁ G₂ A M N) A N M N) (matMul L₂inv P₂ N N N) N N := by
     dsimp only [rectMetricAdjoint, P₂, C]
-    ipra_mat_mul [hG₂inv, transpose_matMul (Γ := Γ) A L₂inv M N N]
+    ipra_mat_mul [hG₂inv, transpose_matMul A L₂inv M N N]
   have hCyc : Γ ⊢[PRAAx] matTrace (matMul L₂inv P₂ N N N) N ≐
       matTrace (matMul P₂ L₂inv N N N) N :=
     matTrace_mul_cyclic L₂inv P₂ N N
@@ -1126,7 +1126,7 @@ theorem metricGram_pythagoras (G P A M N : PTm n)
       Γ ⊢[PRAAx] matEq (matMul L (matMul R A M M N) N M N)
         (metricGram G (matMul R A M M N) M N) N N := by
     dsimp only [L, metricGram]
-    ipra_mat_mul [transpose_matMul (Γ := Γ) R A M M N, matEq_symm hR.andE₂, hR.andE₁]
+    ipra_mat_mul [transpose_matMul R A M M N, matEq_symm hR.andE₂, hR.andE₁]
   exact ipra_chain matEq_trans [matMul_congr_right L N M N split, matMul_add_right L _ _ N M N,
     matAdd_congr_matEq (project P hP) (project Q (orthProjector_complement hP))]
 

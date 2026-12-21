@@ -391,7 +391,7 @@ theorem trace_gram_swap (A V B m r : PTm n) :
   · dsimp only [T, U, metricGram]
     ipra_mat_mul
   dsimp only [T, U, metricGram]
-  ipra_mat_mul [transpose_transpose (Γ := Γ) V m r]
+  ipra_mat_mul [transpose_transpose V m r]
 
 /-- Each pivot weight multiplies a nonnegative diagonal entry of the second factor. -/
 theorem trace_pivot_metric_nonneg {A B m : PTm n}
@@ -665,7 +665,7 @@ theorem swapMat_conj_ratInv (A m r s : PTm n)
   have hNz := nonzero_of_rationalEq hAnz (swapMat_conj_det A m r s hr hs)
   refine matInv_unique _ _ _ m (ratInv_mul_left _ m hNz) ?_
   unfold metricGram
-  ipra_mat_mul [transpose_swapMat (Γ := Γ) m r s, swapMat_mul_self m r s hr hs,
+  ipra_mat_mul [transpose_swapMat m r s, swapMat_mul_self m r s hr hs,
     ratInv_mul_right A m hAnz]
 
 theorem swapMat_conj_at (A m r s i j : PTm n)

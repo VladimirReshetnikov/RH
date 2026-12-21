@@ -28,7 +28,7 @@ theorem dual_action (W r : PTm n)
     (adj : Γ ⊢[PRAAx] matEq (matMul H P m m m) (matMul (transpose P m m) H m m m) m m) :
     Γ ⊢[PRAAx] matEq (matMul (dual H W m r) P r m m) (dual H (matMul P W m m r) m r) r m := by
   dsimp only [dual]
-  ipra_mat_mul [adj, transpose_matMul (Γ := Γ) P W m m r]
+  ipra_mat_mul [adj, transpose_matMul P W m m r]
 
 theorem dual_agrees (sym : Γ ⊢[PRAAx] matEq (transpose H m m) H m m)
     (adj : Γ ⊢[PRAAx] matEq (matMul H P m m m) (matMul (transpose P m m) H m m m) m m)
@@ -62,7 +62,7 @@ theorem stable_dual_agrees (sym : Γ ⊢[PRAAx] matEq (transpose H m m) H m m)
       (constraints H V E T m k d h N) r (N*d) m := by
   refine dual_agrees (Z := matMul F X d d r) sym adj fix hi img test ?_ ?_
   · ipra_mat_mul [matEq_symm image_stable, img]
-  · ipra_mat_mul [kernel_stable, test, matMul_zero_right (Γ := Γ) h h r L]
+  · ipra_mat_mul [kernel_stable, test, matMul_zero_right h h r L]
 
 #print axioms dual_agrees
 #print axioms stable_dual_agrees

@@ -416,9 +416,9 @@ theorem rectMetricAdjoint_intertwine (G₁ G₂ A M N : PTm n)
   have hG₂invT : Γ ⊢[PRAAx] matEq (transpose (ratInv G₂ N) N N) (ratInv G₂ N) N N :=
     symmetric_to_matEq_transpose (ratInv_symmetric G₂ N hG₂sym hG₂nz)
   dsimp only [rectMetricAdjoint]
-  ipra_mat_mul [transpose_matMul (Γ := Γ) (matMul (ratInv G₂ N) (transpose A M N) N N M) G₁ N M M,
-    transpose_matMul (Γ := Γ) (ratInv G₂ N) (transpose A M N) N N M,
-    transpose_transpose (Γ := Γ) A M N, hG₁T, hG₂invT, ratInv_mul_left G₂ N hG₂nz]
+  ipra_mat_mul [transpose_matMul (matMul (ratInv G₂ N) (transpose A M N) N N M) G₁ N M M,
+    transpose_matMul (ratInv G₂ N) (transpose A M N) N N M,
+    transpose_transpose A M N, hG₁T, hG₂invT, ratInv_mul_left G₂ N hG₂nz]
 
 /-- Operator-level square adjoint relation `μ · D · Ladj = κ · LadjNext · Dnext` together with
 intertwining `Gcurr · Lnext = LadjNextᵀ · Gnext` yields the cleared metric Square Adjoint law
@@ -836,8 +836,8 @@ theorem matProd_intertwine_rect (A B : PTm 2) (d₁ d₂ : PTm 1) (E N x : PTm n
       Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
   · simp only [LHS, RHS, dx₁, dx₂, x₁, E₁, subst_matEq, subst_matMul, subst_matProd, subst_inst1,
       Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
-    ipra_mat_mul [matEq_of_eq (M := inst1 d₁ x) (N := inst1 d₁ x) (matProd_zero (Γ := Γ) A d₁ x),
-      matEq_of_eq (M := inst1 d₂ x) (N := inst1 d₂ x) (matProd_zero (Γ := Γ) B d₂ x)]
+    ipra_mat_mul [matEq_of_eq (M := inst1 d₁ x) (N := inst1 d₁ x) (matProd_zero A d₁ x),
+      matEq_of_eq (M := inst1 d₂ x) (N := inst1 d₂ x) (matProd_zero B d₂ x)]
   · simp only [LHS, RHS, dx₁, dx₂, x₁, E₁, subst_matEq, subst_matMul, subst_matProd, subst_inst1,
       Syn.subst_var, Syn.repl_zero, subst_repl_shift]
     let j : PTm (n + 1) := var 0
@@ -1039,7 +1039,7 @@ theorem nodeBasis_succ (T : LiftTriangle) (i k x : PTm n) :
         (T.dimAt i (succ k) x) (T.dimAt i k x) (T.d₀At x))
       (T.dimAt i (succ k) x) (T.d₀At x) := by
   unfold nodeBasis
-  ipra_mat_mul [chainMat_succ_matEq (Γ := Γ) T i k x]
+  ipra_mat_mul [chainMat_succ_matEq T i k x]
 
 theorem nodeBasis_zero (T : LiftTriangle) (i x : PTm n) :
     Γ ⊢[PRAAx] matEq (nodeBasis T i zero x) (T.JAt i x) (T.dimAt i zero x) (T.d₀At x) := by
@@ -1740,9 +1740,9 @@ theorem chainCommutes_ind (T : LiftTriangle) (m x i k : PTm n)
       (scaledMatEq_mul_right (chainMat T i₁ (succ t) x₁) (T.dimAt i₁ zero x₁) hSq)
       (rationalEq_of_eq (rowProd_succ T.lam i₁ t x₁))
       (rationalEq_symm (rationalEq_of_eq (rowProd_succ T.alpha i₁ t x₁))) ?_ ?_ ?_
-    · ipra_mat_mul [chainMat_succ_matEq (Γ := Δ₀) T (succ i₁) t x₁]
+    · ipra_mat_mul [chainMat_succ_matEq T (succ i₁) t x₁]
     · ipra_mat_mul
-    · ipra_mat_mul [chainMat_succ_matEq (Γ := Δ₀) T i₁ (succ t) x₁]
+    · ipra_mat_mul [chainMat_succ_matEq T i₁ (succ t) x₁]
 
 /-- Cleared chain adjointness along row `i`:
 `rowMu(i, k) · G(i, k+1) · X(i, k+1) · J(i) = rowKappa(i, k) · D(i, k)ᵀ · G(i+1, k) · X(i+1, k) · J(i+1)`. -/
@@ -1873,9 +1873,9 @@ theorem chainAdjoint_ind (T : LiftTriangle) (m x i k : PTm n)
       (scaledMatEq_mul_right (nodeBasis T (succ i₁) t x₁) (T.d₀At x₁) hSA)
       (rationalEq_of_eq (rowProd_succ T.mu i₁ t x₁))
       (rationalEq_symm (rationalEq_of_eq (rowProd_succ T.kappa i₁ t x₁))) ?_ ?_ ?_
-    · ipra_mat_mul [nodeBasis_succ (Γ := Δ₀) T i₁ (succ t) x₁, hIn]
+    · ipra_mat_mul [nodeBasis_succ T i₁ (succ t) x₁, hIn]
     · ipra_mat_mul
-    · ipra_mat_mul [nodeBasis_succ (Γ := Δ₀) T (succ i₁) t x₁]
+    · ipra_mat_mul [nodeBasis_succ T (succ i₁) t x₁]
 
 /-! ## Section 3: Row-to-Row Gram Step, Stem Self-Adjointness, and Triangle Exchange -/
 
@@ -2126,7 +2126,7 @@ theorem gram_triangle_exchange_at (T : LiftTriangle) (m x k₀ : PTm n)
         (rationalEq_of_eq (multiply_shuffle _ _ _ _)))
     refine scaledMatEq_compose hStep (scaledMatEq_mul_left St d0 hIH)
       hLHS_sc hRHS_sc (matEq_refl _ _ _) (matEq_refl _ _ _) ?_
-    ipra_mat_expr [transpose_congr_matEq (stemProd_shift (Γ := Δ) T i k'₂ x₂')]
+    ipra_mat_expr [transpose_congr_matEq (stemProd_shift T i k'₂ x₂')]
 
 theorem gram_triangle_exchange_all (T : LiftTriangle) (m x : PTm n)
     (hValid : Γ ⊢[PRAAx] LiftTriangleValid T m x) :

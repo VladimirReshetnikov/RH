@@ -440,7 +440,7 @@ theorem quadForm_metricGram (H V w m u : PTm n) :
       (quadForm H (matMul V w m u one) m) := by
   unfold quadForm bilinearForm metricGram
   refine matEq_at ?_ zero_lt_one zero_lt_one
-  ipra_mat_mul [transpose_matMul (Γ := Γ) V w m u one]
+  ipra_mat_mul [transpose_matMul V w m u one]
 
 theorem quadForm_zeroMat (m v : PTm n) :
     Γ ⊢[PRAAx] rationalEq (quadForm (zeroMat m m) v m) scalarZero := by

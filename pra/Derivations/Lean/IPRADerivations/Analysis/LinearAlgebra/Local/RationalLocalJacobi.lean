@@ -74,7 +74,7 @@ open RationalBlockTriangular
    subst_blockLowerTri blockUpperTri subst_blockUpperTri determinant_blockLowerTri
    determinant_blockLowerTri_id_left determinant_blockUpperTri determinant_transpose transpose_zeroMat
    transpose_identityMat transpose_vcatMat transpose_hcatMat shiftPermMat_unimodular)
-open RationalBlockPartitions (blocks subst_blocks subst_dot block_rows interchange)
+open RationalBlockPartitions (blocks subst_blocks block_rows interchange)
 open RationalMatrixTraceAndProjectors
   (matSub subst_matSub matSub_congr_matEq matSub_zero_right matSub_self matMul_sub_left)
 open RationalLocalSmith (nonzero_multiply_iff)
@@ -1505,8 +1505,8 @@ theorem exists_mulVec_eq_of_orthogonal (p J Jinv F n' l X σ τ b : PTm n)
   have hQTX : Γ ⊢[PRAAx] matEq (matMul (matMul (transpose Q π σ) J σ π π) X σ π b)
       (matMul r X σ π b) σ b := by
     dsimp only [Q]
-    ipra_mat_mul [transpose_matMul (Γ := Γ) Jinv (transpose r σ π) π π σ,
-      transpose_transpose (Γ := Γ) r σ π, hJinvSym, hJinvJ]
+    ipra_mat_mul [transpose_matMul Jinv (transpose r σ π) π π σ,
+      transpose_transpose r σ π, hJinvSym, hJinvJ]
   have hBTJX : Γ ⊢[PRAAx] matEq (matMul (matMul (transpose B π π) J π π π) X π π b)
       (vcatMat (matMul r X σ π b) (zeroMat τ b) σ τ b) π b := by
     have b1 : Γ ⊢[PRAAx] _ := matMul_congr_left X π π b
@@ -1518,8 +1518,8 @@ theorem exists_mulVec_eq_of_orthogonal (p J Jinv F n' l X σ τ b : PTm n)
   have hJinvPT : Γ ⊢[PRAAx] matEq (matMul Jinv (transpose P σ π) π π σ) Fprim π σ := by
     have sym : Γ ⊢[PRAAx] matEq (transpose J π π) J π π := hJsym
     dsimp only [P]
-    ipra_mat_mul [transpose_matMul (Γ := Γ) (transpose Fprim π σ) J σ π π,
-      transpose_transpose (Γ := Γ) Fprim π σ, sym, hJinvJ]
+    ipra_mat_mul [transpose_matMul (transpose Fprim π σ) J σ π π,
+      transpose_transpose Fprim π σ, sym, hJinvJ]
   have hFirst : Γ ⊢[PRAAx] matEq (matMul Fprim (matMul r X σ π b) π σ b) X π b := by
     have t1 : Γ ⊢[PRAAx] matEq (transpose (matMul B B' π π π) π π)
         (matMul (hcatMat (transpose P σ π) (transpose L2 τ π) π σ τ) (transpose B π π) π π π) π π :=

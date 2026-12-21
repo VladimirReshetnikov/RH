@@ -48,7 +48,7 @@ theorem pair_line (nz : Γ ⊢[PRAAx] nonzero (determinant H b))
   have span : Γ ⊢[PRAAx] matEq W (matMul Z D b h k) b k := by
     refine forms_injective nz ?_
     dsimp only [forms] at row wr ⊢
-    ipra_mat_mul [wr, selected_rows (Γ := Γ) H Z D b h k, tr, row, ratInv_mul_left S h ns]
+    ipra_mat_mul [wr, selected_rows H Z D b h k, tr, row, ratInv_mul_left S h ns]
   ipra_mat_mul [span, unit]
 
 #print axioms forms_injective

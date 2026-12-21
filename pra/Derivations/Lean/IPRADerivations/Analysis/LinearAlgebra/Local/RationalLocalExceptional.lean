@@ -96,7 +96,7 @@ open RationalMatrixAlgebra
    determinant_matMul)
 open RationalBlockMatrices
   (subMat subst_subMat subMat_at hcatMat subst_hcatMat integralRect_hcatMat vcatMat subst_vcatMat
-   integralRect_vcatMat subst_blockDiagMat)
+   integralRect_vcatMat)
 open RationalBlockTriangular
   (matMul_zero_pair_right
    zeroMat subst_zeroMat zeroMat_at matNeg subst_matNeg matNeg_at integralRect_matNeg matNeg_congr_matEq
@@ -2018,7 +2018,7 @@ private theorem retract_smith_PV_and_RetQ1 (p Q0 P0 B' N R K u0 r : PTm n)
     ipra_mat_mul [hfac, hUL.andE₂.andE₂.andE₂]
   have hPV : Γ ⊢[PRAAx] matEq (matMul P0 V R N r) (zeroMat R r) R r := by
     have hPLinvS : Γ ⊢[PRAAx] matEq (matMul (matMul P0 Linv R N N) S R N K) (zeroMat R K) R K := by
-      ipra_mat_mul [matEq_symm hB'R, hPB'0, matMul_zero_left (Γ := Γ) R K K Rmat]
+      ipra_mat_mul [matEq_symm hB'R, hPB'0, matMul_zero_left R K K Rmat]
     have hPVSub : Γ ⊢[PRAAx] matEq (matMul P0 V R N r)
         (subMat (matMul P0 Linv R N N) zero zero R r) R r :=
       matMul_subMat_cols P0 Linv R N zero r N

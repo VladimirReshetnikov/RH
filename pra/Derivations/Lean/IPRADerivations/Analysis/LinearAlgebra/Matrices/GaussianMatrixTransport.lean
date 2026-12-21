@@ -188,7 +188,7 @@ theorem pull_gram {M : PTm n} (B : PTm n) (h : Γ ⊢[PRAAx] same A (gram F M N)
   change Γ ⊢[PRAAx] same A (rightMap (adjoint F M N) F N M N) N N at h
   change Γ ⊢[PRAAx] same (rightMap (adjoint B N N) (rightMap A B N N N) N N N)
     (rightMap (adjoint (rightMap F B M N N) M N) (rightMap F B M N N) N M N) N N
-  ipra_gauss_mat_mul [h, reverse_product (Γ := Γ) F B M N N]
+  ipra_gauss_mat_mul [h, reverse_product F B M N N]
 
 /-- Pull commutation back along a split injection, even in unequal dimensions. -/
 theorem commute_of_split {M Ω Ω' Z D : PTm n}

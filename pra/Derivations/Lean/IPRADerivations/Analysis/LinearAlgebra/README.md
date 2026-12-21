@@ -255,6 +255,11 @@ substitute adjacent factors anywhere in a product. For instance, in
 ipra_mat_mul [ha, hb, hx]
 ```
 
+The rational and Gaussian [matrix product tactics](Matrices/MatrixProductTactic.lean)
+infer the proof context from the goal. For example, `ipra_mat_mul
+[transpose_transpose A m k]` rewrites a double transpose inside a product
+even under a new assumption. A rule must still hold in the current context.
+
 The tactic works in a quotient of codes with the specified dimensions.
 Two codes represent the same class precisely when `Γ` proves their
 entrywise rational equality. The tactic appends a variable right factor

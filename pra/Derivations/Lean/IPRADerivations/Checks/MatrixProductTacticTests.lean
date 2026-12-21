@@ -52,6 +52,18 @@ open RationalBlockTriangular (zeroMat)
 open RationalLocalOptimalCarry (transpose_congr_matEq)
 open RationalMatrixTraceAndProjectors (matSub)
 
+-- The context is a list expression, with no local variable of that type.
+example (φ : Fm PTm n) :
+    φ :: Γ ⊢[PRAAx] matEq (matMul (transpose (transpose A m k) k m) B m k r)
+      (matMul A B m k r) m r := by
+  ipra_mat_mul [RationalMatrixTranspose.transpose_transpose A m k]
+
+-- The local context can also be introduced inside the proof.
+example (φ : Fm PTm n) : let Δ := φ :: Γ
+    Δ ⊢[PRAAx] matEq (transpose (transpose A m k) k m) A m k := by
+  intro Δ
+  ipra_mat_mul [RationalMatrixTranspose.transpose_transpose A m k]
+
 -- Reverse the order of two distinct rectangular factors by transposing the hypothesis.
 example (_other : Γ ⊢[PRAAx] matEq (matMul A C m k r) (zeroMat m r) m r)
     (h : Γ ⊢[PRAAx] matEq (matMul A B m k r) (zeroMat m r) m r) :

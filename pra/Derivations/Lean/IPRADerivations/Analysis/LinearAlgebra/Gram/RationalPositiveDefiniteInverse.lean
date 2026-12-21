@@ -848,7 +848,7 @@ private theorem bilinearForm_cholesky_dot (H L D u v m : PTm n)
       (matMul (matMul (transpose u m one) (matMul (matMul (transpose L m m) D m m m) L m m m) one m m) v one m one)
       (matMul (transpose Lu m one) (matMul D Lv m m one) one m one) one one := by
     dsimp only [Lu, Lv]
-    ipra_mat_mul [transpose_matMul (Γ := Γ) L u m m one]
+    ipra_mat_mul [transpose_matMul L u m m one]
   exact rationalEq_trans h1 (matEq_at h2 zero_lt_one zero_lt_one)
 
 private theorem dual_dot_invariant (L u v m : PTm n) (hLnz : Γ ⊢[PRAAx] nonzero (determinant L m)) :
@@ -862,7 +862,7 @@ private theorem dual_dot_invariant (L u v m : PTm n) (hLnz : Γ ⊢[PRAAx] nonze
   have hMat : Γ ⊢[PRAAx] matEq (matMul (transpose Lu m one) v2 one m one)
       (matMul (transpose u m one) v one m one) one one := by
     dsimp only [Lu, v2, LinvT, Linv]
-    ipra_mat_mul [transpose_matMul (Γ := Γ) L u m m one, transpose_inverse_right L m hLnz]
+    ipra_mat_mul [transpose_matMul L u m m one, transpose_inverse_right L m hLnz]
   exact matEq_at hMat zero_lt_one zero_lt_one
 
 -- Coordinate term helpers on `(k, pairT (pairT u v) W)`:
@@ -1044,8 +1044,8 @@ private theorem inv_bilinearForm_eq_diag_dot (H v m : PTm n)
       (matMul (matMul (transpose v m one) (matMul (matMul Linv Dinv m m m) (transpose Linv m m) m m m) one m m) v one m one)
       (matMul (transpose v'' m one) (matMul Dinv v'' m m one) one m one) one one := by
     dsimp only [v'']
-    ipra_mat_mul [transpose_matMul (Γ := Γ) (transpose Linv m m) v m m one,
-      transpose_transpose (Γ := Γ) Linv m m]
+    ipra_mat_mul [transpose_matMul (transpose Linv m m) v m m one,
+      transpose_transpose Linv m m]
   exact rationalEq_trans h1 (matEq_at h2 zero_lt_one zero_lt_one)
 
 private theorem inv_diag_dotForm_eq_weightedDivSq (H u v m : PTm n)

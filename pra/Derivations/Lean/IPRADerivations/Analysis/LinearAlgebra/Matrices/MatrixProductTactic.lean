@@ -1,3 +1,4 @@
+import IPRADerivations.Core.SequentMeta
 import Lean.Elab.Tactic
 
 /-! # Rewriting adjacent matrix factors inside a product
@@ -18,10 +19,15 @@ then substitute the supplied equations. Optional cleanup laws simplify
 the result of a substitution, for example a product containing zero. -/
 def prove (post : Term) (reduce : TSyntax `tactic) (laws facts : Array Term)
     (afterRules : Array Term := #[]) : TacticM Unit := focus do
+  -- A context-free rule such as transpose_transpose cannot infer its
+  -- sequent from its matrix arguments. Give post the goal's context
+  -- before elaborating the supplied rule, including inside binders.
+  let (_, Γ, _) ← SequentMeta.parsePrfGoal (← getMainGoal)
+  let ctx ← withMainContext do Term.exprToSyntax Γ
   let mut ids : Array Ident := #[]
   for h in facts do
     let i := mkIdent (← mkFreshUserName `matrix_rule)
-    evalTactic (← `(tactic| have $i := $post $h))
+    evalTactic (← `(tactic| have $i := $post (Γ := $ctx) $h))
     ids := ids.push i
   evalTactic reduce
   evalTactic (← `(tactic| intro))

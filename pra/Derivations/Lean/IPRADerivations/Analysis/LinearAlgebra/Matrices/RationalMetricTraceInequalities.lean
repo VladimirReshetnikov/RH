@@ -257,7 +257,7 @@ theorem hsInner_symm (G₁ G₂ A B M N : PTm n)
   have hT : Γ ⊢[PRAAx] matEq (transpose (matMul U B N M N) N N)
       (matMul C (ratInv G₂ N) N N N) N N := by
     dsimp only [C, U]
-    ipra_mat_mul [transpose_matMul (Γ := Γ) (rectMetricAdjoint G₁ G₂ A M N) B N M N,
+    ipra_mat_mul [transpose_matMul (rectMetricAdjoint G₁ G₂ A M N) B N M N,
       flip, ratInv_mul_right G₂ N hG₂nz]
   have hR : Γ ⊢[PRAAx] matEq (matMul (ratInv G₂ N) C N N N)
       (matMul (rectMetricAdjoint G₁ G₂ B M N) A N M N) N N := by
@@ -292,7 +292,7 @@ theorem hsNormSq_unitary_left (G₁ G₂ U A M N : PTm n)
     Γ ⊢[PRAAx] hsNormSq G₁ G₂ (matMul U A M M N) M N ≐ hsNormSq G₁ G₂ A M N := by
   unfold hsNormSq hsInner rectMetricAdjoint
   apply matTrace_congr_matEq
-  ipra_mat_mul [transpose_matMul (Γ := Γ) U A M M N, hU]
+  ipra_mat_mul [transpose_matMul U A M M N, hU]
 
 /-- The squared norm is the trace of the Gram matrix weighted by the inverse metric. -/
 theorem hsNormSq_eq_metricGram (G₁ G₂ A M N : PTm n) :

@@ -27,7 +27,7 @@ theorem coded_isometry_refl (T N : PTm n)
     (hT : Γ ⊢[PRAAx] canonicalCells T N N) :
     Γ ⊢[PRAAx] same (pull T (matId N) N) T N N := by
   unfold pull
-  ipra_gauss_mat_mul [adjoint_id (Γ := Γ) N]
+  ipra_gauss_mat_mul [adjoint_id N]
 
 theorem coded_isometry_trans (T T1 T2 X Y N : PTm n)
     (h1 : Γ ⊢[PRAAx] same (pull T X N) T1 N N)

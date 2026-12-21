@@ -60,12 +60,12 @@ theorem metricGram_right_factor (G M B m r s : PTm n) :
     Γ ⊢[PRAAx] matEq (metricGram G (matMul M B m r s) m s)
       (metricGram (metricGram G M m r) B r s) s s := by
   dsimp only [metricGram]
-  ipra_mat_mul [transpose_matMul (Γ := Γ) M B m r s]
+  ipra_mat_mul [transpose_matMul M B m r s]
 
 theorem metricGram_id_basis (G m : PTm n) :
     Γ ⊢[PRAAx] matEq (metricGram G (identityMat m) m m) G m m := by
   dsimp only [metricGram]
-  ipra_mat_mul [transpose_identityMat (Γ := Γ) m]
+  ipra_mat_mul [transpose_identityMat m]
 
 /-- A pullback identity holds after evaluating on any family of columns. -/
 theorem metricGram_mul {W C H m r : PTm n} (Y k : PTm n)
