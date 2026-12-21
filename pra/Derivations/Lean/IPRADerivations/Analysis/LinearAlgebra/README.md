@@ -357,6 +357,28 @@ semidefinite, so their sum proves `B⁻¹ ⪯ A⁻¹`. The proof of
 [`loewnerLe_ratInv`](Matrices/RationalLoewnerAndFischer.lean) uses
 `posSemiDef_metricGram` twice and `posSemiDef_matAdd` once.
 
+### Why the Schur product preserves nonnegativity
+
+Write `A ∘ B` for entrywise multiplication. If `A` is symmetric, set
+`D = diag(u)` and write the quadratic form as a trace.
+
+```text
+uᵀ (A ∘ B) u = tr((A ∘ B) u uᵀ)
+              = tr(B ((u uᵀ) ∘ Aᵀ))
+              = tr((Dᵀ A D) B)
+```
+
+The middle equality holds for rectangular factors of compatible sizes.
+Both sides sum the same products of three entries. The last step uses
+symmetry of `A` and cyclicity of the trace. See
+[`quadForm_matHadamard`](Matrices/RationalSchurProductAndOppenheim.lean).
+
+If both quadratic forms are nonnegative, so is the form of `Dᵀ A D`.
+This matrix is symmetric, so
+[`trace_mul_posSemiDef_nonneg`](Matrices/RationalSpectralAndTraceBounds.lean)
+applies. In particular, the [Schur product theorem](Matrices/RationalSchurProductAndOppenheim.lean)
+only requires symmetry of the first factor.
+
 ### How a Schur complement gives Oppenheim’s inequality
 
 Split a symmetric matrix `M` into two block rows and columns, with the
