@@ -14,20 +14,15 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalLatticeMixed
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs)
-open Primes (prime)
 open GaussianPolynomialDeterminantTerms (cell)
-open GaussianRationalMetric (bounded distanceBounded)
-open GaussianRationalDistanceOrder (distance_congr distance_triangle_same distance_symmetric)
-open RationalGaussianEmbedding (embed embed_congr)
+open GaussianRationalMetric (bounded)
+open RationalGaussianEmbedding (embed)
 open RationalSupMetric (numeratorOf denominatorOf)
-open RationalDeterminantPrimeIntegral (integral)
-open RationalMatrixProductDeterminant (product product_cell product_cell_embedding)
+open RationalMatrixProductDeterminant (product_cell)
 open TerminalGeneratorCoefficients (small column)
 open TerminalTraceRecovery (trace hankel)
 open TerminalInverseColumn (read)
-open TerminalLatticeChart (tracks)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 open LeanProofs.IPRA.Foundations.GapDecision (zabs_sq)
 open ComplexLogarithmRemainder (normSq normSq_eval)
@@ -81,9 +76,7 @@ private theorem factor_bound (T Z m i j : PTm n) (hi : Γ ⊢[PRAAx] lt i m)
     (hj : Γ ⊢[PRAAx] lt j m) :
     Γ ⊢[PRAAx] le (denominatorOf (RationalFiniteSum.term columnBody j
       (columnData Z (entry (hankel T m) i) zero))) (denominatorOf (RationalFiniteSum.term coefficient j Z)) := by
-  have e : Γ ⊢[PRAAx] cell (hankel T m) i j ≐ trace T (i+j) := by
-    refine (GaussianRationalFiberVandermonde.table_lookup TerminalTraceRecovery.hankelBody m m T i j hi hj).eqTrans ?_
-    ipra_eval [TerminalTraceRecovery.hankelBody]
+  have e := IntegerHankel.at_hankel T m i j hi hj
   have f := (column_body_at Z (entry (hankel T m) i) zero j).eqTrans
     (RationalAlgebra.multiply_congr e (.eqRefl _))
   have c : Γ ⊢[PRAAx] RationalFiniteSum.term coefficient j Z ≐ cell Z j zero := by

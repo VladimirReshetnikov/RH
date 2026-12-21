@@ -12,11 +12,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalLatticeMixed
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open Primes (prime)
 open GaussianPolynomialDeterminantTerms (cell)
-open RationalSupMetric (numeratorOf denominatorOf)
-open RationalArithmetic (multiply subst_multiply)
-open RationalDeterminantPrimeIntegral (integral)
+open RationalSupMetric (denominatorOf)
+open RationalArithmetic (subst_multiply)
 open RationalIntegerNormalization (normalize positive_form)
 open RationalArgmin (denominator_positive)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_of_eq' eq_of_dvd')
@@ -42,9 +40,7 @@ private theorem factor_dvd (T Z m i j : PTm n) (hi : Γ ⊢[PRAAx] lt i m)
     (hj : Γ ⊢[PRAAx] lt j m) :
     Γ ⊢[PRAAx] dvd (denominatorOf (term columnBody j (columnData Z (entry (hankel T m) i) zero)))
       (denominatorOf (term coefficient j Z)) := by
-  have e : Γ ⊢[PRAAx] cell (hankel T m) i j ≐ trace T (i+j) := by
-    refine (GaussianRationalFiberVandermonde.table_lookup TerminalTraceRecovery.hankelBody m m T i j hi hj).eqTrans ?_
-    ipra_eval [TerminalTraceRecovery.hankelBody]
+  have e := IntegerHankel.at_hankel T m i j hi hj
   have f := (column_body_at Z (entry (hankel T m) i) zero j).eqTrans
     (RationalAlgebra.multiply_congr e (.eqRefl _))
   have c : Γ ⊢[PRAAx] term coefficient j Z ≐ cell Z j zero := by
