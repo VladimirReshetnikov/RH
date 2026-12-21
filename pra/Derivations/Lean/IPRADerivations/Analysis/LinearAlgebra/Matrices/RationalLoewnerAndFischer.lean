@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCoordinateEmbedding
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.NaturalProducts
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixExpressions
 import IPRADerivations.Foundations.BoundedInduction
@@ -67,7 +68,6 @@ open RationalBlockMatrices (subMat subst_subMat subMat_at vcatMat blockDiagMat s
 open RationalBlockTriangular (zeroMat matAdd subst_matAdd matAdd_congr_matEq subst_zeroMat)
 open RationalKroneckerProduct (determinant_zero)
 open RationalLocalInversion (scaleMat subst_scaleMat scaleMat_at determinant_scaleMat)
-open RationalLocalLattice (subMat_zero_at)
 open RationalLocalDefect (matEq_subMat matEq_vcat_subMat)
 open RationalBlockSchur (blockSchur subst_blockSchur determinant_blockSchur blk subst_blk)
 open RationalSymmetricFactorization
@@ -85,13 +85,13 @@ open RationalOrthogonalBasis
    positivePivots_bordered_mp positivePivots_bordered_mpr positive_congr positive_nonneg
    positive_of_rationalEq positive_of_le_pos positive_left_of_mul_pos subMat_residual_eq_blockSchur
    subMat_full symmetric_congr_matEq)
+open RationalCoordinateProjection (restriction)
 open RationalPositiveDefiniteEquivalence
-  (posSemiDef_congr_matEq posSemiDef_metricGram posSemiDef posDef loewnerLe subst_posSemiDef
-   subst_posDef subst_loewnerLe posSemiDef_at posDef_at loewnerLe_at quadForm_congr_dim
-   quadForm_congr_matEq quadForm_matAdd_metric quadForm_matSub_metric quadForm_scaleMat
-   quadForm_metricGram quadForm_stdBasisVec quadForm_vcat_zero_bot quadForm_vcat_zero_top
-   subMat_bot_left_eq_transpose quadForm_schur_split quadForm_schurLift positivePivots_of_posDef
-   posDef_of_positivePivots posDef_iff_positivePivots posSemiDef_of_positivePivots
+  (metricGram_restriction interval_restriction posSemiDef_congr_matEq posSemiDef_metricGram posSemiDef
+   posDef loewnerLe subst_posSemiDef subst_posDef subst_loewnerLe posSemiDef_at posDef_at loewnerLe_at
+   quadForm_congr_matEq quadForm_matAdd_metric quadForm_matSub_metric quadForm_scaleMat quadForm_metricGram
+   quadForm_stdBasisVec subMat_bot_left_eq_transpose quadForm_schur_split quadForm_schurLift
+   positivePivots_of_posDef posDef_of_positivePivots posDef_iff_positivePivots posSemiDef_of_positivePivots
    symmetric_principal_subMat symmetric_matAdd symmetric_matSub positivePivots_principal_subMat
    positivePivots_ratInv schurShiftVec quadForm_zeroMat quadForm_blockDiagMat quadForm_congr_vec
    schurLiftVec)
@@ -499,67 +499,22 @@ theorem loewnerLe_metricGram (A B V m u : PTm n)
     (hLe : Γ ⊢[PRAAx] loewnerLe A B m) :
     Γ ⊢[PRAAx] loewnerLe (metricGram A V m u) (metricGram B V m u) u := by
   unfold loewnerLe
-  refine .allI ?_
-  let A₁ := Syn.shift A; let B₁ := Syn.shift B
-  let V₁ := Syn.shift V; let m₁ := Syn.shift m; let u₁ := Syn.shift u
-  have hLe₁ : (Γ.map Fm.shift) ⊢[PRAAx] loewnerLe A₁ B₁ m₁ := by
-    simpa only [A₁, B₁, m₁, Fm.shift, Syn.shift, subst_loewnerLe] using hLe.shift
-  have hAt := loewnerLe_at (v := matMul V₁ (var 0) m₁ u₁ one) hLe₁
-  simpa only [A₁, B₁, V₁, m₁, u₁, Syn.shift, subst_metricGram] using
-    rationalLE_of_rationalEq (rationalEq_symm (quadForm_metricGram A₁ V₁ (var 0) m₁ u₁))
-      (rationalEq_symm (quadForm_metricGram B₁ V₁ (var 0) m₁ u₁)) hAt
+  ipra_enter with [hLe] using [subst_metricGram, subst_loewnerLe]
+  exact rationalLE_of_rationalEq (rationalEq_symm (quadForm_metricGram _ _ _ _ _))
+    (rationalEq_symm (quadForm_metricGram _ _ _ _ _)) (loewnerLe_at hLe)
 
-private def principalVec (r k m y : PTm n) : PTm n :=
-  let tail := PTm.monus m (r + k)
-  vcatMat (zeroMat r one) (vcatMat y (zeroMat tail one) k tail one) r (k + tail) one
-
-private theorem quadForm_principalVec (M y r k m : PTm n) (hrk : Γ ⊢[PRAAx] le (r + k) m) :
-    Γ ⊢[PRAAx] rationalEq (quadForm M (principalVec r k m y) m) (quadForm (subMat M r r k k) y k) := by
-  let tail := PTm.monus m (r + k)
-  let wMid := vcatMat y (zeroMat tail one) k tail one
-  have hm_eq : Γ ⊢[PRAAx] r + (k + tail) ≐ m :=
-    (add_assoc r k tail).eqSymm.eqTrans (eq_add_of_le hrk).eqSymm
-  have q1 := rationalEq_of_eq (quadForm_congr_dim (H := M) (u := principalVec r k m y) hm_eq.eqSymm)
-  have q2 : Γ ⊢[PRAAx] rationalEq (quadForm M (principalVec r k m y) (r + (k + tail)))
-      (quadForm (subMat M r r (k + tail) (k + tail)) wMid (k + tail)) :=
-    quadForm_vcat_zero_top M wMid r (k + tail)
-  have q3 : Γ ⊢[PRAAx] rationalEq (quadForm (subMat M r r (k + tail) (k + tail)) wMid (k + tail))
-      (quadForm (subMat (subMat M r r (k + tail) (k + tail)) zero zero k k) y k) :=
-    quadForm_vcat_zero_bot (subMat M r r (k + tail) (k + tail)) y k tail
-  have hSub : Γ ⊢[PRAAx] matEq (subMat (subMat M r r (k + tail) (k + tail)) zero zero k k)
-      (subMat M r r k k) k k := by
-    refine matEq_intro _ _ k k ?_
-    let M₂ := Syn.shift (Syn.shift M); let r₂ := Syn.shift (Syn.shift r)
-    let k₂ := Syn.shift (Syn.shift k); let t₂ := Syn.shift (Syn.shift tail)
-    let i : PTm (n + 2) := var 1; let j : PTm (n + 2) := var 0
-    let Δ := lt j k₂ :: lt i k₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-    have hi : Δ ⊢[PRAAx] lt i k₂ := Prf.hyp1
-    have hj : Δ ⊢[PRAAx] lt j k₂ := Prf.hyp0
-    have hikt : Δ ⊢[PRAAx] lt i (k₂ + t₂) := le_trans hi (le_add_right k₂ t₂)
-    have hjkt : Δ ⊢[PRAAx] lt j (k₂ + t₂) := le_trans hj (le_add_right k₂ t₂)
-    have e1 : Δ ⊢[PRAAx] _ := subMat_zero_at (subMat M₂ r₂ r₂ (k₂ + t₂) (k₂ + t₂)) k₂ k₂ i j hi hj
-    have e2 : Δ ⊢[PRAAx] _ := subMat_at M₂ r₂ r₂ (k₂ + t₂) (k₂ + t₂) i j hikt hjkt
-    have e3 : Δ ⊢[PRAAx] _ := subMat_at M₂ r₂ r₂ k₂ k₂ i j hi hj
-    simpa only [Δ, M₂, r₂, k₂, t₂, i, j, Syn.shift, subst_subMat, subst_zero', PTm.subst_add] using
-      rationalEq_of_eq ((e1.eqTrans e2).eqTrans e3.eqSymm)
-  exact ipra_chain rationalEq_trans [q1, q2, q3, quadForm_congr_matEq hSub]
+/-- The Loewner order is preserved under a common coordinate restriction. -/
+theorem loewnerLe_restriction (p : PTm 2) (k z : PTm n) {A B m : PTm n}
+    (hLe : Γ ⊢[PRAAx] loewnerLe A B m) :
+    Γ ⊢[PRAAx] loewnerLe (restriction p A k m z) (restriction p B k m z) k :=
+  loewnerLe_congr_matEq (metricGram_restriction p A k m z) (metricGram_restriction p B k m z)
+    (loewnerLe_metricGram A B _ m k hLe)
 
 theorem loewnerLe_principal_subMat (A B r k m : PTm n)
     (hrk : Γ ⊢[PRAAx] le (r + k) m) (hLe : Γ ⊢[PRAAx] loewnerLe A B m) :
-    Γ ⊢[PRAAx] loewnerLe (subMat A r r k k) (subMat B r r k k) k := by
-  unfold loewnerLe
-  refine .allI ?_
-  let A₁ := Syn.shift A; let B₁ := Syn.shift B
-  let r₁ := Syn.shift r; let k₁ := Syn.shift k; let m₁ := Syn.shift m
-  have hrk₁ : (Γ.map Fm.shift) ⊢[PRAAx] le (r₁ + k₁) m₁ := by
-    simpa only [r₁, k₁, m₁, Fm.shift, Syn.shift, subst_le, PTm.subst_add] using hrk.shift
-  have hLe₁ : (Γ.map Fm.shift) ⊢[PRAAx] loewnerLe A₁ B₁ m₁ := by
-    simpa only [A₁, B₁, m₁, Fm.shift, Syn.shift, subst_loewnerLe] using hLe.shift
-  have qA := quadForm_principalVec A₁ (var 0) r₁ k₁ m₁ hrk₁
-  have qB := quadForm_principalVec B₁ (var 0) r₁ k₁ m₁ hrk₁
-  have hAt := loewnerLe_at (v := principalVec r₁ k₁ m₁ (var 0)) hLe₁
-  simpa only [A₁, B₁, r₁, k₁, Syn.shift, subst_subMat] using
-    rationalLE_of_rationalEq qA qB hAt
+    Γ ⊢[PRAAx] loewnerLe (subMat A r r k k) (subMat B r r k k) k :=
+  loewnerLe_congr_matEq (interval_restriction A hrk).andE₂ (interval_restriction B hrk).andE₂
+    (loewnerLe_restriction _ k r hLe)
 
 theorem positivePivots_of_loewnerLe (A B m : PTm n)
     (hAsym : Γ ⊢[PRAAx] symmetric A m) (hBsym : Γ ⊢[PRAAx] symmetric B m)
@@ -1138,6 +1093,7 @@ theorem hermitian_block_hadamard_of_pivots (T G v h : PTm n)
 #print axioms loewnerLe_scaleMat
 #print axioms loewnerLe_add
 #print axioms loewnerLe_metricGram
+#print axioms loewnerLe_restriction
 #print axioms loewnerLe_principal_subMat
 #print axioms positivePivots_of_loewnerLe
 #print axioms symmetric_blockSchur

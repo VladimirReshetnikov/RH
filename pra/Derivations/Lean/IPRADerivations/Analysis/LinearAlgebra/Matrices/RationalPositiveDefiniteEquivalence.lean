@@ -1,3 +1,6 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalBlockPositive
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalIdentityMetric
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCoordinateEmbedding
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockPartitions
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixQuotient
 import IPRADerivations.Foundations.BoundedInduction
@@ -31,8 +34,8 @@ General rational linear algebra module (outside `GRH/`):
    or Gram matrices (`positivePivots_matAdd_psd`, `positivePivots_matAdd`,
    `positivePivots_add_metricGram`), identity/diagonal matrices (`positivePivots_of_isDiagMat`,
    `positivePivots_identityMat`, `positivePivots_diagMat`), block-diagonal matrices
-   (`positivePivots_blockDiagMat`), arbitrary principal submatrices
-   (`positivePivots_principal_subMat`), rational matrix inverses (`positivePivots_ratInv`),
+   (`positivePivots_blockDiagMat`), principal submatrices selected by any index embedding
+   (`positivePivots_restriction`, `positivePivots_principal_subMat`), rational matrix inverses (`positivePivots_ratInv`),
    injective Gram pullbacks (`positivePivots_metricGram_of_inj`), Kronecker products
    (`positivePivots_matKron`), and `*`-algebra trace metrics (`positivePivots_blockMetric`,
    `positivePivots_weightedTraceMetric`).
@@ -46,7 +49,7 @@ set_option maxHeartbeats 1000000
 namespace LeanProofs.IPRA.Analysis.RationalPositiveDefiniteEquivalence
 
 open_ipra
-open RationalRepresentationOrder (scalar_one_positive scalar_one_nonzero positive_natCode_of_pos)
+open RationalRepresentationOrder (scalar_one_nonzero)
 open LeanProofs.IPRA.Order (zero_lt_one)
 open LeanProofs.IPRA (one subst_repl_shift)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
@@ -55,14 +58,16 @@ open GaussianRationalRowIndependence (transpose transpose_lookup subst_transpose
 open RationalArgmin (rationalEq rationalLE subst_rationalEq subst_rationalLE reflexive)
 open RationalAlgebra (add_associative add_commutative negative_involution)
 open RationalArithmetic (add multiply negative)
-open RationalDivision (positive subst_positive
-  rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans rationalEq_recode
-  rationalEq_add_congr rationalEq_multiply_congr negative_rationalEq_congr
-  add_zero_left add_zero_right multiply_zero_left multiply_zero_right)
+open RationalDivision
+  (positive subst_positive rationalEq_multiply_zero_left rationalEq_multiply_zero_right rationalEq_of_eq
+   rationalEq_refl rationalEq_symm rationalEq_trans rationalEq_recode rationalEq_add_congr
+   rationalEq_multiply_congr negative_rationalEq_congr add_zero_left add_zero_right)
 open RationalGaussianEmbedding (scalarZero scalarOne subst_scalarZero subst_scalarOne)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
+open LeanProofs.IPRA.Combinatorics.FiniteRetraction (embeds subst_embeds)
+open RationalCoordinateProjection (rows columns restriction subst_restriction restriction_at rows_columns)
 open RationalMatrixAlgebra
-  (matMul_inverse_pair_left cell_congr condVal_one identityMat subst_identityMat identityMat_diag diagMat
+  (matEqRow matMul_inverse_pair_left cell_congr condVal_one identityMat subst_identityMat diagMat
    subst_diagMat diagMat_diag matEq subst_matEq matEq_intro matEq_at matEq_refl matEq_symm matEq_trans
    matMul subst_matMul matEq_matMul matMul_congr_left matMul_congr_right matMul_assoc matMul_id_left
    matMul_id_right)
@@ -84,15 +89,13 @@ open RationalKroneckerProduct (matKron matKron_at kron_quo_lt lt_factor_right
 open RationalLocalInversion (scaleMat subst_scaleMat scaleMat_at
   scaleMat_mul_left scaleMat_mul_right)
 open RationalLocalLattice (subMat_zero_at matMul_hcat_right)
-open RationalLocalDefect (matEq_vcat_subMat)
 open RationalLocalExceptional (matMul_add_left matMul_add_right matMul_neg_left matMul_neg_right)
 open RationalLocalOptimalCarry (transpose_congr_matEq transpose_transpose transpose_matMul)
-open RationalLocalSmith (isDiagMat isDiagMat_intro isDiagMat_at isDiagMat_identityMat isDiagMat_diagMat)
-open RationalSymmetricFactorization (symmetric subst_symmetric symmetric_at
-  positivePivots subst_positivePivots symmetric_positive_nonzero scaledFactor
-  pivotWeight positive_pivots_weights positive_pivots_factor_nonzero)
-open RationalGramDiagonal (metric subst_metric positiveWeights subst_positiveWeights
-  weightList weight_read)
+open RationalLocalSmith (isDiagMat subst_isDiagMat isDiagMat_at isDiagMat_diagMat)
+open RationalSymmetricFactorization
+  (pivot subst_pivot symmetric subst_symmetric symmetric_at positivePivots subst_positivePivots
+   symmetric_positive_nonzero scaledFactor pivotWeight positive_pivots_factor_nonzero)
+open RationalGramDiagonal (metric subst_metric subst_positiveWeights)
 open RationalPositiveDefiniteInverse
   (ratInv subst_ratInv ratInv_mul_right ratInv_symmetric symmetric_to_matEq_transpose
    symmetric_of_matEq_transpose bilinearForm subst_bilinearForm quadForm subst_quadForm
@@ -1028,72 +1031,15 @@ theorem positivePivots_matAdd (A B m : PTm n)
 theorem positivePivots_add_metricGram (D G C b m : PTm n)
     (hDsym : Γ ⊢[PRAAx] symmetric D m) (hDpos : Γ ⊢[PRAAx] positivePivots D m)
     (hGsym : Γ ⊢[PRAAx] symmetric G b) (hGpos : Γ ⊢[PRAAx] positivePivots G b) :
-    Γ ⊢[PRAAx] positivePivots (matAdd D (metricGram G C b m) m m) m := by
-  have hMGsym : Γ ⊢[PRAAx] symmetric (metricGram G C b m) m := metricGram_symmetric G C b m hGsym
-  have hMGpsd : Γ ⊢[PRAAx] posSemiDef (metricGram G C b m) m := by
-    unfold posSemiDef
-    refine .allI ?_
-    let v : PTm (n + 1) := var 0
-    let G₁ := Syn.shift G; let C₁ := Syn.shift C; let b₁ := Syn.shift b; let m₁ := Syn.shift m
-    have hGsym₁ : (Γ.map Fm.shift) ⊢[PRAAx] symmetric G₁ b₁ := by
-      simpa only [G₁, b₁, Fm.shift, Syn.shift, subst_symmetric] using hGsym.shift
-    have hGpos₁ : (Γ.map Fm.shift) ⊢[PRAAx] positivePivots G₁ b₁ := by
-      simpa only [G₁, b₁, Fm.shift, Syn.shift, subst_positivePivots] using hGpos.shift
-    have hQ : (Γ.map Fm.shift) ⊢[PRAAx] rationalEq
-        (quadForm (metricGram G₁ C₁ b₁ m₁) v m₁) (quadForm G₁ (matMul C₁ v b₁ m₁ one) b₁) :=
-      quadForm_metricGram G₁ C₁ v b₁ m₁
-    have hRes := rationalLE_of_rationalEq_right (rationalEq_symm hQ)
-      (quadForm_nonneg G₁ (matMul C₁ v b₁ m₁ one) b₁ hGsym₁ hGpos₁)
-    simpa only [G₁, C₁, b₁, m₁, v, Syn.shift, subst_metricGram] using hRes
-  exact positivePivots_matAdd_psd D (metricGram G C b m) m hDsym hDpos hMGsym hMGpsd
+    Γ ⊢[PRAAx] positivePivots (matAdd D (metricGram G C b m) m m) m :=
+  positivePivots_matAdd_psd D _ m hDsym hDpos (metricGram_symmetric _ _ _ _ hGsym)
+    (posSemiDef_metricGram _ _ _ _ (posSemiDef_of_positivePivots G b hGsym hGpos))
 
 theorem positivePivots_blockDiagMat (A B p q : PTm n)
     (hAsym : Γ ⊢[PRAAx] symmetric A p) (hApos : Γ ⊢[PRAAx] positivePivots A p)
     (hBsym : Γ ⊢[PRAAx] symmetric B q) (hBpos : Γ ⊢[PRAAx] positivePivots B q) :
-    Γ ⊢[PRAAx] positivePivots (blockDiagMat A B p q) (p + q) := by
-  have hSym' := symmetric_blockDiagMat A B p q hAsym hBsym
-  refine positivePivots_of_posDef (blockDiagMat A B p q) (p + q) hSym' (.allI ?_)
-  let w : PTm (n + 1) := var 0
-  let A₁ := Syn.shift A; let B₁ := Syn.shift B; let p₁ := Syn.shift p; let q₁ := Syn.shift q
-  let x := subMat w zero zero p₁ one
-  let y := subMat w p₁ zero q₁ one
-  have hAsym₁ : (Γ.map Fm.shift) ⊢[PRAAx] symmetric A₁ p₁ := by
-    simpa only [A₁, p₁, Fm.shift, Syn.shift, subst_symmetric] using hAsym.shift
-  have hApos₁ : (Γ.map Fm.shift) ⊢[PRAAx] positivePivots A₁ p₁ := by
-    simpa only [A₁, p₁, Fm.shift, Syn.shift, subst_positivePivots] using hApos.shift
-  have hBsym₁ : (Γ.map Fm.shift) ⊢[PRAAx] symmetric B₁ q₁ := by
-    simpa only [B₁, q₁, Fm.shift, Syn.shift, subst_symmetric] using hBsym.shift
-  have hBpos₁ : (Γ.map Fm.shift) ⊢[PRAAx] positivePivots B₁ q₁ := by
-    simpa only [B₁, q₁, Fm.shift, Syn.shift, subst_positivePivots] using hBpos.shift
-  have hwVcat : (Γ.map Fm.shift) ⊢[PRAAx] matEq w (vcatMat x y p₁ q₁ one) (p₁ + q₁) one :=
-    matEq_vcat_subMat w p₁ q₁ one
-  have hQeq : (Γ.map Fm.shift) ⊢[PRAAx] rationalEq
-      (quadForm (Syn.shift (blockDiagMat A B p q)) w (Syn.shift (p + q)))
-      (add (quadForm A₁ x p₁) (quadForm B₁ y q₁)) := by
-    simpa only [A₁, B₁, p₁, q₁, Syn.shift, subst_blockDiagMat, PTm.subst_add] using
-      rationalEq_trans (quadForm_congr_vec (H := blockDiagMat A₁ B₁ p₁ q₁) hwVcat)
-        (quadForm_blockDiagMat A₁ B₁ x y p₁ q₁)
-  have hAnn : (Γ.map Fm.shift) ⊢[PRAAx] rationalLE scalarZero (quadForm A₁ x p₁) :=
-    quadForm_nonneg A₁ x p₁ hAsym₁ hApos₁
-  have hBnn : (Γ.map Fm.shift) ⊢[PRAAx] rationalLE scalarZero (quadForm B₁ y q₁) :=
-    quadForm_nonneg B₁ y q₁ hBsym₁ hBpos₁
-  refine .orE (posDef_at (posDef_of_positivePivots A₁ p₁ hAsym₁ hApos₁) (v := x)) ?_ ?_
-  · refine .orE (posDef_at (posDef_of_positivePivots B₁ q₁ hBsym₁.wk hBpos₁.wk) (v := y)) ?_ ?_
-    · refine .orI₁ ?_
-      have hx0 := matEq_zeroMat_of_vecZero (Γ := vecZero y q₁ :: vecZero x p₁ :: Γ.map Fm.shift)
-        Prf.hyp1
-      have hy0 := matEq_zeroMat_of_vecZero (Γ := vecZero y q₁ :: vecZero x p₁ :: Γ.map Fm.shift)
-        Prf.hyp0
-      have hv0 := matEq_trans (matEq_vcatMat hx0 hy0)
-        (RationalBlockPartitions.vcatMat_zeroMat p₁ q₁ one)
-      have hvz := vecZero_congr_matEq (matEq_symm (matEq_trans hwVcat.wk.wk hv0)) (vecZero_zeroMat _)
-      simpa only [p₁, q₁, Syn.shift, PTm.subst_add] using hvz
-    · refine .orI₂ ?_
-      exact positive_of_rationalEq (positive_add_nonneg_left hAnn.wk.wk Prf.hyp0)
-        (rationalEq_symm hQeq.wk.wk)
-  · refine .orI₂ ?_
-    exact positive_of_rationalEq (positive_add_nonneg Prf.hyp0 hBnn.wk)
-      (rationalEq_symm hQeq.wk)
+    Γ ⊢[PRAAx] positivePivots (blockDiagMat A B p q) (p + q) :=
+  RationalBorderMetric.positive_block hAsym hApos hBsym hBpos
 
 theorem symmetric_of_isDiagMat (D m : PTm n) (hDiag : Γ ⊢[PRAAx] isDiagMat D m) :
     Γ ⊢[PRAAx] symmetric D m := by
@@ -1105,145 +1051,29 @@ theorem symmetric_of_isDiagMat (D m : PTm n) (hDiag : Γ ⊢[PRAAx] isDiagMat D 
   · exact rationalEq_trans (isDiagMat_at hDiag hi hj hne)
       (rationalEq_symm (isDiagMat_at hDiag hj hi (Order.ne_symm hne)))
 
+/-- Earlier Schur steps leave the current diagonal entry of a diagonal matrix unchanged. -/
+theorem pivot_of_isDiagMat {D m j : PTm n} (h : Γ ⊢[PRAAx] isDiagMat D m)
+    (hj : Γ ⊢[PRAAx] lt j m) :
+    Γ ⊢[PRAAx] rationalEq (pivot D m j) (cell D j j) := by
+  refine RationalIdentityMetric.pivot_of_zero_above hj ?_
+  unfold RationalIdentityMetric.zeroAbove
+  ipra_enter [hi] with [h, hj] using [subst_isDiagMat, subst_cell, subst_rationalEq, subst_scalarZero]
+  exact isDiagMat_at h (Order.lt_trans hi hj) hj (Common.ne_of_lt hi)
+
 theorem positivePivots_of_isDiagMat (D m : PTm n)
     (hDiag : Γ ⊢[PRAAx] isDiagMat D m)
     (hPosDiag : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m) ⟶
       positive (cell (Syn.shift D) (var 0) (var 0)))) :
     Γ ⊢[PRAAx] positivePivots D m := by
-  let D₁ := Syn.shift D; let m₁ := Syn.shift m
-  let invFm : Fm PTm (n + 1) :=
-    le (var 0) m₁ ⟶ positivePivots (subMat D₁ zero zero (var 0) (var 0)) (var 0)
-  have hall : Γ ⊢[PRAAx] .all invFm := by
-    ipra_binduct_all
-    · dsimp only [invFm, D₁, m₁]
-      simp only [Fm.subst_imp, subst_le, subst_positivePivots, subst_subMat, PTm.subst_zero,
-        Syn.subst_var, Syn.inst_zero, subst_inst_shift]
-      exact .impI (positivePivots_zero _)
-    · dsimp only [invFm, D₁, m₁]
-      simp only [Fm.subst_imp, subst_le, subst_positivePivots, subst_subMat, PTm.subst_zero,
-        subst_repl_shift, PTm.subst_succ, Syn.subst_var]
-      refine .impI ?_
-      let t : PTm (n + 1) := var 0
-      let Δ := lt t m₁ :: invFm :: Γ.map Fm.shift
-      have ht : Δ ⊢[PRAAx] lt t m₁ := Prf.hyp0
-      have ih : Δ ⊢[PRAAx] positivePivots (subMat D₁ zero zero t t) t :=
-        Prf.hyp1.impE (le_of_lt ht)
-      have hDiag₀ : (Γ.map Fm.shift) ⊢[PRAAx] isDiagMat D₁ m₁ := by
-        simpa only [D₁, m₁, Fm.shift, Syn.shift, RationalLocalSmith.subst_isDiagMat] using hDiag.shift
-      have hDiag₁ : Δ ⊢[PRAAx] isDiagMat D₁ m₁ := hDiag₀.wk.wk
-      have hSym₁ : Δ ⊢[PRAAx] symmetric D₁ m₁ := symmetric_of_isDiagMat D₁ m₁ hDiag₁
-      have hPosD₀ : (Γ.map Fm.shift) ⊢[PRAAx] .all (lt (var 0) (Syn.shift m₁) ⟶
-          positive (cell (Syn.shift D₁) (var 0) (var 0))) := by
-        simpa only [D₁, m₁, Fm.shift, Syn.shift, Fm.subst_all, Fm.subst_imp, subst_lt,
-          subst_positive, subst_cell, Syn.subst_var, up_var_zero, subst_up_shift_var,
-          Syn.subst_shift, Syn.shift_subst] using hPosDiag.shift
-      have hPosD₁ : Δ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m₁) ⟶
-          positive (cell (Syn.shift D₁) (var 0) (var 0))) := hPosD₀.wk.wk
-      have hDtPos : Δ ⊢[PRAAx] positive (cell D₁ t t) := by
-        have he := hPosD₁.allE t
-        simp only [Fm.subst_imp, subst_lt, subst_positive, subst_cell, Syn.subst_var,
-          Syn.inst_zero, subst_inst_shift] at he
-        exact he.impE ht
-      have ht1_le : Δ ⊢[PRAAx] le (t + one) m₁ :=
-        le_congr (succ_eq_add_one t) (.eqRefl m₁) ht
-      have ht1_eq : Δ ⊢[PRAAx] t + one ≐ succ t := (succ_eq_add_one t).eqSymm
-      let A := subMat D₁ zero zero t t
-      let B := subMat D₁ t t one one
-      have hAsym : Δ ⊢[PRAAx] symmetric A t :=
-        symmetric_principal_subMat (r := zero) (k := t) (m := m₁)
-          (le_congr (zero_add t).eqSymm (.eqRefl m₁) (le_of_lt ht)) hSym₁
-      have hBsym : Δ ⊢[PRAAx] symmetric B one :=
-        symmetric_principal_subMat (r := t) (k := one) (m := m₁) ht1_le hSym₁
-      have hB00 : Δ ⊢[PRAAx] cell B zero zero ≐ cell D₁ t t :=
-        (subMat_at D₁ t t one one zero zero zero_lt_one zero_lt_one).eqTrans
-          (cell_congr (.eqRefl D₁) (add_zero t) (add_zero t))
-      have hBpos : Δ ⊢[PRAAx] positivePivots B one :=
-        (positivePivots_one_iff B).iffMpr (positive_congr hB00.eqSymm hDtPos)
-      have hBlockPos : Δ ⊢[PRAAx] positivePivots (blockDiagMat A B t one) (t + one) :=
-        positivePivots_blockDiagMat A B t one hAsym ih hBsym hBpos
-      have hSplitEq : Δ ⊢[PRAAx] matEq (blockDiagMat A B t one)
-          (subMat D₁ zero zero (t + one) (t + one)) (t + one) (t + one) := by
-        refine matEq_intro _ _ (t + one) (t + one) ?_
-        let D₃ := Syn.shift (Syn.shift D₁); let m₃ := Syn.shift (Syn.shift m₁)
-        let t₃ := Syn.shift (Syn.shift t); let o₃ := Syn.shift (Syn.shift (one : PTm (n + 1)))
-        let A₂ := subMat D₃ zero zero t₃ t₃; let B₂ := subMat D₃ t₃ t₃ o₃ o₃
-        let i : PTm (n + 3) := var 1; let j : PTm (n + 3) := var 0
-        let Δ₂ := lt j (t₃ + o₃) :: lt i (t₃ + o₃) :: Δ.map (Fm.shift ∘ Fm.shift)
-        have hDiag₃ : Δ₂ ⊢[PRAAx] isDiagMat D₃ m₃ := by
-          have h0 : (Δ.map (Fm.shift ∘ Fm.shift)) ⊢[PRAAx] isDiagMat D₃ m₃ := by
-            simpa only [D₃, m₃, List.map_map, Function.comp_apply, Fm.shift, Syn.shift,
-              RationalLocalSmith.subst_isDiagMat] using hDiag₁.shift.shift
-          exact h0.wk.wk
-        have ht₃ : Δ₂ ⊢[PRAAx] le (t₃ + o₃) m₃ := by
-          have h0 : (Δ.map (Fm.shift ∘ Fm.shift)) ⊢[PRAAx] le (t₃ + o₃) m₃ := by
-            simpa only [t₃, o₃, m₃, List.map_map, Function.comp_apply, Fm.shift, Syn.shift,
-              subst_le, PTm.subst_add] using ht1_le.shift.shift
-          exact h0.wk.wk
-        have hiM : Δ₂ ⊢[PRAAx] lt i m₃ := le_trans Prf.hyp1 ht₃
-        have hjM : Δ₂ ⊢[PRAAx] lt j m₃ := le_trans Prf.hyp0 ht₃
-        have eq : Δ₂ ⊢[PRAAx]
-            rationalEq (cell (blockDiagMat A₂ B₂ t₃ o₃) i j)
-              (cell (subMat D₃ zero zero (t₃ + o₃) (t₃ + o₃)) i j) := by
-          have hSubR : Δ₂ ⊢[PRAAx] _ := subMat_zero_at D₃ (t₃ + o₃) (t₃ + o₃) i j Prf.hyp1 Prf.hyp0
-          refine .orE (lt_or_le i t₃) ?_ ?_
-          · refine .orE (lt_or_le j t₃) ?_ ?_
-            · have e1 : (lt j t₃ :: lt i t₃ :: Δ₂) ⊢[PRAAx] _ :=
-                blockDiagMat_tl A₂ B₂ t₃ o₃ i j Prf.hyp0.wk Prf.hyp0
-              have e2 : (lt j t₃ :: lt i t₃ :: Δ₂) ⊢[PRAAx] _ :=
-                subMat_zero_at D₃ t₃ t₃ i j Prf.hyp0.wk Prf.hyp0
-              exact rationalEq_of_eq ((e1.eqTrans e2).eqTrans hSubR.wk.wk.eqSymm)
-            · have hne : (le t₃ j :: lt i t₃ :: Δ₂) ⊢[PRAAx] neg (i ≐ j) := by
-                refine .impI ?_
-                have hlt : ((i ≐ j) :: le t₃ j :: lt i t₃ :: Δ₂) ⊢[PRAAx] lt j j :=
-                  le_trans (lt_congr Prf.hyp0 (.eqRefl t₃) Prf.hyp0.wk.wk) Prf.hyp0.wk
-                exact lt_irrefl j _ hlt
-              have hz := isDiagMat_at hDiag₃.wk.wk hiM.wk.wk hjM.wk.wk hne
-              exact rationalEq_trans
-                (rationalEq_of_eq (blockDiagMat_tr A₂ B₂ t₃ o₃ i j Prf.hyp0.wk Prf.hyp0
-                  Prf.hyp0.wk.wk))
-                (rationalEq_trans (rationalEq_symm hz) (rationalEq_of_eq hSubR.wk.wk.eqSymm))
-          · refine .orE (lt_or_le j t₃) ?_ ?_
-            · have hne : (lt j t₃ :: le t₃ i :: Δ₂) ⊢[PRAAx] neg (i ≐ j) := by
-                refine .impI ?_
-                have hlt : ((i ≐ j) :: lt j t₃ :: le t₃ i :: Δ₂) ⊢[PRAAx] lt i i :=
-                  le_trans (lt_congr Prf.hyp0.eqSymm (.eqRefl t₃) Prf.hyp0.wk) Prf.hyp0.wk.wk
-                exact lt_irrefl i _ hlt
-              have hz := isDiagMat_at hDiag₃.wk.wk hiM.wk.wk hjM.wk.wk hne
-              exact rationalEq_trans
-                (rationalEq_of_eq (blockDiagMat_bl A₂ B₂ t₃ o₃ i j Prf.hyp0.wk
-                  Prf.hyp1.wk.wk Prf.hyp0))
-                (rationalEq_trans (rationalEq_symm hz) (rationalEq_of_eq hSubR.wk.wk.eqSymm))
-            · have hi1 : (le t₃ j :: le t₃ i :: Δ₂) ⊢[PRAAx] lt (PTm.monus i t₃) o₃ :=
-                Order.monus_lt_of_le_of_lt_add Prf.hyp0.wk Prf.hyp1.wk.wk
-              have hj1 : (le t₃ j :: le t₃ i :: Δ₂) ⊢[PRAAx] lt (PTm.monus j t₃) o₃ :=
-                Order.monus_lt_of_le_of_lt_add Prf.hyp0 Prf.hyp0.wk.wk
-              have e1 : (le t₃ j :: le t₃ i :: Δ₂) ⊢[PRAAx] _ :=
-                blockDiagMat_br A₂ B₂ t₃ o₃ i j Prf.hyp0.wk Prf.hyp1.wk.wk Prf.hyp0 Prf.hyp0.wk.wk
-              have e2 := subMat_at D₃ t₃ t₃ o₃ o₃ (PTm.monus i t₃) (PTm.monus j t₃) hi1 hj1
-              have e3 := cell_congr (.eqRefl D₃)
-                (eq_add_of_le (Γ := le t₃ j :: le t₃ i :: Δ₂) Prf.hyp0.wk).eqSymm
-                (eq_add_of_le (Γ := le t₃ j :: le t₃ i :: Δ₂) Prf.hyp0).eqSymm
-              exact rationalEq_of_eq ((e1.eqTrans (e2.eqTrans e3)).eqTrans hSubR.wk.wk.eqSymm)
-        simpa only [Δ₂, A₂, B₂, D₃, m₃, t₃, o₃, A, B, i, j, Syn.shift, subst_blockDiagMat,
-          subst_subMat, PTm.subst_zero, PTm.subst_add] using eq
-      have hPosT1 := positivePivots_congr_matEq hSplitEq hBlockPos
-      have hEqMat : Δ ⊢[PRAAx] subMat D₁ zero zero (t + one) (t + one) ≐
-          subMat D₁ zero zero (succ t) (succ t) := by
-        ipra_congr (subMat (var 0) zero zero (var 1) (var 1) : PTm 2) with [.eqRefl D₁, ht1_eq]
-          using [subst_subMat, PTm.subst_zero]
-      exact positivePivots_congr hEqMat ht1_eq hPosT1
-  have hm := hall.allE m
-  simp only [invFm, D₁, m₁, Fm.subst_imp, subst_le, subst_positivePivots, subst_subMat,
-    PTm.subst_zero, Syn.subst_var, Syn.inst_zero, subst_inst_shift] at hm
-  exact positivePivots_congr_matEq (subMat_full D m m) (hm.impE (le_refl m))
+  unfold positivePivots
+  ipra_enter [hj] with [hDiag] using [subst_isDiagMat, subst_positive, subst_pivot]
+  exact positive_of_rationalEq (hPosDiag.allOpen.wk.impE hj) (rationalEq_symm (pivot_of_isDiagMat hDiag hj))
 
 theorem symmetric_identityMat (m : PTm n) : Γ ⊢[PRAAx] symmetric (identityMat m) m :=
-  symmetric_of_isDiagMat (identityMat m) m (isDiagMat_identityMat m)
+  RationalIdentityMetric.sym m
 
-theorem positivePivots_identityMat (m : PTm n) : Γ ⊢[PRAAx] positivePivots (identityMat m) m := by
-  refine positivePivots_of_isDiagMat (identityMat m) m (isDiagMat_identityMat m) ?_
-  ipra_enter [hi] using [subst_identityMat]
-  exact positive_congr (identityMat_diag _ _ _ hi hi (.eqRefl _)).eqSymm scalar_one_positive
+theorem positivePivots_identityMat (m : PTm n) : Γ ⊢[PRAAx] positivePivots (identityMat m) m :=
+  RationalIdentityMetric.pivots m
 
 theorem symmetric_diagMat (m d : PTm n) : Γ ⊢[PRAAx] symmetric (diagMat m d) m :=
   symmetric_of_isDiagMat (diagMat m d) m (isDiagMat_diagMat m d)
@@ -1256,88 +1086,48 @@ theorem positivePivots_diagMat (m d : PTm n)
   ipra_enter [hi] using [subst_diagMat]
   exact positive_congr (diagMat_diag _ _ _ _ hi hi (.eqRefl _)).eqSymm (hd.allOpen.wk.impE hi)
 
+/-- Selecting the same coordinates on both sides is a Gram pullback by the insertion matrix. -/
+theorem metricGram_restriction (p : PTm 2) (H k m z : PTm n) :
+    Γ ⊢[PRAAx] matEq (metricGram H (columns p k m z) m k) (restriction p H k m z) k k :=
+  matMul_congr_left _ k m k
+    (matMul_congr_left H k m m (transpose_transpose (rows p k m z) k m))
+
+/-- A restriction preserves nonnegativity even when the selected indices repeat. -/
+theorem posSemiDef_restriction (p : PTm 2) (k z : PTm n) {H m : PTm n}
+    (h : Γ ⊢[PRAAx] posSemiDef H m) : Γ ⊢[PRAAx] posSemiDef (restriction p H k m z) k :=
+  posSemiDef_congr_matEq (metricGram_restriction p H k m z) (posSemiDef_metricGram _ _ _ _ h)
+
+/-- Any list of indices with a left inverse selects a positive definite principal submatrix. -/
+theorem positivePivots_restriction {p q : PTm 2} {H k m z : PTm n}
+    (h : Γ ⊢[PRAAx] embeds p q k m z)
+    (hSym : Γ ⊢[PRAAx] symmetric H m) (hPos : Γ ⊢[PRAAx] positivePivots H m) :
+    Γ ⊢[PRAAx] positivePivots (restriction p H k m z) k :=
+  positivePivots_congr_matEq (metricGram_restriction p H k m z)
+    (RationalOrthogonalBasis.positivePivots_metricGram_of_leftInv H _ _ m k hSym hPos (rows_columns h))
+
+/-- Restricting to the coordinates `r + i` gives the contiguous principal block starting at `r`. -/
+theorem interval_restriction (H : PTm n) {r k m : PTm n} (hrk : Γ ⊢[PRAAx] le (r + k) m) :
+    Γ ⊢[PRAAx] embeds (var 1 + var 0) (PTm.monus (var 0) (var 1)) k m r ⋏
+      matEq (restriction (var 1 + var 0) H k m r) (subMat H r r k k) k k := by
+  have h : Γ ⊢[PRAAx] embeds (var 1 + var 0) (PTm.monus (var 0) (var 1)) k m r := by
+    unfold embeds
+    ipra_enter [hi] with [hrk] using [inst2, Syn.subst_var, PTm.subst_add, PTm.subst_monus,
+      Matrix.cons_val_zero, Matrix.cons_val_one]
+    exact .andI (lt_of_lt_of_le (Order.add_lt_add_left _ hi) hrk) (add_monus' _ _)
+  refine .andI h ?_
+  unfold matEq matEqRow
+  ipra_enter [hi, hj] with [h] using [subst_embeds, subst_restriction, subst_subMat, subst_rationalEq, subst_cell]
+  refine rationalEq_trans (restriction_at _ h hi hj) (rationalEq_of_eq ?_)
+  simp only [inst2, PTm.subst_add, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
+  exact (subMat_at _ _ _ _ _ _ _ hi hj).eqSymm
+
 theorem positivePivots_principal_subMat (H r k m : PTm n)
     (hrk : Γ ⊢[PRAAx] le (r + k) m)
     (hSym : Γ ⊢[PRAAx] symmetric H m)
     (hPos : Γ ⊢[PRAAx] positivePivots H m) :
     Γ ⊢[PRAAx] positivePivots (subMat H r r k k) k := by
-  have hSsym := symmetric_principal_subMat hrk hSym
-  refine positivePivots_of_posDef (subMat H r r k k) k hSsym (.allI ?_)
-  let x : PTm (n + 1) := var 0
-  let H₁ := Syn.shift H; let r₁ := Syn.shift r; let k₁ := Syn.shift k; let m₁ := Syn.shift m
-  let Δ := Γ.map Fm.shift
-  have hrk₁ : Δ ⊢[PRAAx] le (r₁ + k₁) m₁ := by
-    simpa only [Δ, r₁, k₁, m₁, Fm.shift, Syn.shift, subst_le, PTm.subst_add] using hrk.shift
-  have hSym₁ : Δ ⊢[PRAAx] symmetric H₁ m₁ := by
-    simpa only [Δ, H₁, m₁, Fm.shift, Syn.shift, subst_symmetric] using hSym.shift
-  have hPos₁ : Δ ⊢[PRAAx] positivePivots H₁ m₁ := by
-    simpa only [Δ, H₁, m₁, Fm.shift, Syn.shift, subst_positivePivots] using hPos.shift
-  let tail := PTm.monus m₁ (r₁ + k₁)
-  let wMid := vcatMat x (zeroMat tail one) k₁ tail one
-  let w := vcatMat (zeroMat r₁ one) wMid r₁ (k₁ + tail) one
-  have hm_eq : Δ ⊢[PRAAx] r₁ + (k₁ + tail) ≐ m₁ :=
-    (add_assoc r₁ k₁ tail).eqSymm.eqTrans (eq_add_of_le hrk₁).eqSymm
-  have hSubEq : Δ ⊢[PRAAx] matEq (subMat (subMat H₁ r₁ r₁ (k₁ + tail) (k₁ + tail)) zero zero k₁ k₁)
-      (subMat H₁ r₁ r₁ k₁ k₁) k₁ k₁ := by
-    refine matEq_intro _ _ k₁ k₁ ?_
-    let H₃ := Syn.shift (Syn.shift H₁); let r₃ := Syn.shift (Syn.shift r₁)
-    let k₃ := Syn.shift (Syn.shift k₁); let m₃ := Syn.shift (Syn.shift m₁)
-    let tail₃ := Syn.shift (Syn.shift tail)
-    let i : PTm (n + 3) := var 1; let j : PTm (n + 3) := var 0
-    let Δ₂ := lt j k₃ :: lt i k₃ :: Δ.map (Fm.shift ∘ Fm.shift)
-    have hkt : Δ₂ ⊢[PRAAx] lt i (k₃ + tail₃) := Order.lt_add_right tail₃ Prf.hyp1
-    have hjt : Δ₂ ⊢[PRAAx] lt j (k₃ + tail₃) := Order.lt_add_right tail₃ Prf.hyp0
-    have e1 : Δ₂ ⊢[PRAAx] _ := subMat_zero_at (subMat H₃ r₃ r₃ (k₃ + tail₃) (k₃ + tail₃))
-      k₃ k₃ i j Prf.hyp1 Prf.hyp0
-    have e2 := subMat_at H₃ r₃ r₃ (k₃ + tail₃) (k₃ + tail₃) i j hkt hjt
-    have e3 : Δ₂ ⊢[PRAAx] _ := subMat_at H₃ r₃ r₃ k₃ k₃ i j Prf.hyp1 Prf.hyp0
-    simpa only [Δ₂, H₃, r₃, k₃, m₃, tail₃, tail, i, j, Syn.shift, subst_subMat,
-      PTm.subst_zero, PTm.subst_add] using rationalEq_of_eq (e1.eqTrans (e2.eqTrans e3.eqSymm))
-  have hQeq : Δ ⊢[PRAAx] rationalEq (quadForm H₁ w m₁)
-      (quadForm (Syn.shift (subMat H r r k k)) x k₁) := by
-    simpa only [H₁, r₁, k₁, Syn.shift, subst_subMat] using
-      rationalEq_trans (rationalEq_of_eq (quadForm_congr_dim (H := H₁) (u := w) hm_eq.eqSymm))
-        (ipra_chain rationalEq_trans [quadForm_vcat_zero_top H₁ wMid r₁ (k₁ + tail),
-          quadForm_vcat_zero_bot (subMat H₁ r₁ r₁ (k₁ + tail) (k₁ + tail)) x k₁ tail,
-          quadForm_congr_matEq hSubEq])
-  refine .orE (posDef_at (posDef_of_positivePivots H₁ m₁ hSym₁ hPos₁) (v := w)) ?_ ?_
-  · refine .orI₁ ?_
-    unfold vecZero
-    refine .allI (.impI ?_)
-    let i : PTm (n + 2) := var 0
-    let Δ₂ := lt i (Syn.shift k₁) :: (vecZero w m₁ :: Δ).map Fm.shift
-    have hi : Δ₂ ⊢[PRAAx] lt i (Syn.shift k₁) := Prf.hyp0
-    have hrk₂₀ : ((vecZero w m₁ :: Δ).map Fm.shift) ⊢[PRAAx]
-        le (Syn.shift r₁ + Syn.shift k₁) (Syn.shift m₁) := by
-      simpa only [Fm.shift, Syn.shift, subst_le, PTm.subst_add] using hrk₁.wk.shift
-    have hrk₂ : Δ₂ ⊢[PRAAx] le (Syn.shift r₁ + Syn.shift k₁) (Syn.shift m₁) := hrk₂₀.wk
-    have hri_lt : Δ₂ ⊢[PRAAx] lt (Syn.shift r₁ + i) (Syn.shift m₁) :=
-      le_trans (Order.add_lt_add_left (Syn.shift r₁) hi) hrk₂
-    have hri_kt : Δ₂ ⊢[PRAAx] lt (Syn.shift r₁ + i) (Syn.shift r₁ + (Syn.shift k₁ + Syn.shift tail)) := by
-      have hm2a : (vecZero w m₁ :: Δ) ⊢[PRAAx] r₁ + (k₁ + tail) ≐ m₁ := hm_eq.wk
-      have hm2₀ : ((vecZero w m₁ :: Δ).map Fm.shift) ⊢[PRAAx]
-          Syn.shift r₁ + (Syn.shift k₁ + Syn.shift tail) ≐ Syn.shift m₁ := by
-        simpa only [Fm.shift, Syn.shift, Fm.subst_eq, PTm.subst_add] using hm2a.shift
-      exact lt_congr (.eqRefl _) hm2₀.wk.eqSymm hri_lt
-    have hw₂₀ : ((vecZero w m₁ :: Δ).map Fm.shift) ⊢[PRAAx] vecZero (Syn.shift w) (Syn.shift m₁) := by
-      simpa only [Fm.shift, Syn.shift, subst_vecZero] using
-        (Prf.hyp0 : (vecZero w m₁ :: Δ) ⊢[PRAAx] vecZero w m₁).shift
-    have hw₂ : Δ₂ ⊢[PRAAx] vecZero (Syn.shift w) (Syn.shift m₁) := hw₂₀.wk
-    have hCell : Δ₂ ⊢[PRAAx] cell (Syn.shift w) (Syn.shift r₁ + i) zero ≐ cell (Syn.shift x) i zero := by
-      have e1 : Δ₂ ⊢[PRAAx] _ := vcatMat_bot (zeroMat (Syn.shift r₁) one) (Syn.shift wMid)
-        (Syn.shift r₁) (Syn.shift k₁ + Syn.shift tail) one (Syn.shift r₁ + i) zero
-        (le_add_right (Syn.shift r₁) i) hri_kt zero_lt_one
-      have hm1 : Δ₂ ⊢[PRAAx] PTm.monus (Syn.shift r₁ + i) (Syn.shift r₁) ≐ i :=
-        add_left_cancel ((eq_add_of_le (le_add_right (Syn.shift r₁) i)).eqSymm)
-      have e2 : Δ₂ ⊢[PRAAx] _ := vcatMat_top (Syn.shift x) (zeroMat (Syn.shift tail) one)
-        (Syn.shift k₁) (Syn.shift tail) one i zero hi zero_lt_one
-      have e2' : Δ₂ ⊢[PRAAx] cell (Syn.shift wMid) i zero ≐ cell (Syn.shift x) i zero := by
-        simpa only [wMid, tail, Syn.shift, subst_vcatMat, subst_zeroMat, subst_one'] using e2
-      simpa only [Δ₂, w, wMid, tail, Fm.shift, Syn.shift, subst_vcatMat, subst_zeroMat,
-        PTm.subst_add, PTm.subst_monus, subst_one'] using
-        e1.eqTrans ((cell_congr (.eqRefl _) hm1 (.eqRefl zero)).eqTrans e2')
-    exact rationalEq_trans (rationalEq_of_eq hCell.eqSymm) (vecZero_at hw₂ hri_lt)
-  · refine .orI₂ (positive_of_rationalEq Prf.hyp0 hQeq.wk)
+  have block := interval_restriction H hrk
+  exact positivePivots_congr_matEq block.andE₂ (positivePivots_restriction block.andE₁ hSym hPos)
 
 theorem positivePivots_ratInv (H m : PTm n)
     (hSym : Γ ⊢[PRAAx] symmetric H m)
@@ -1357,120 +1147,40 @@ theorem positivePivots_metricGram_of_inj (H V m u : PTm n)
     (hInj : Γ ⊢[PRAAx] .all (vecZero (matMul (Syn.shift V) (var 0) (Syn.shift m) (Syn.shift u) one)
       (Syn.shift m) ⟶ vecZero (var 0) (Syn.shift u))) :
     Γ ⊢[PRAAx] positivePivots (metricGram H V m u) u := by
-  have hMGsym := metricGram_symmetric H V m u hSym
-  refine positivePivots_of_posDef (metricGram H V m u) u hMGsym (.allI ?_)
-  let w : PTm (n + 1) := var 0
-  let H₁ := Syn.shift H; let V₁ := Syn.shift V; let m₁ := Syn.shift m; let u₁ := Syn.shift u
-  let Δ := Γ.map Fm.shift
-  have hSym₁ : Δ ⊢[PRAAx] symmetric H₁ m₁ := by
-    simpa only [Δ, H₁, m₁, Fm.shift, Syn.shift, subst_symmetric] using hSym.shift
-  have hPos₁ : Δ ⊢[PRAAx] positivePivots H₁ m₁ := by
-    simpa only [Δ, H₁, m₁, Fm.shift, Syn.shift, subst_positivePivots] using hPos.shift
-  have hInjAll : Δ ⊢[PRAAx] .all (vecZero (matMul (Syn.shift V₁) (var 0) (Syn.shift m₁)
-      (Syn.shift u₁) one) (Syn.shift m₁) ⟶ vecZero (var 0) (Syn.shift u₁)) := by
-    simpa only [Δ, V₁, m₁, u₁, Fm.shift, Syn.shift, Fm.subst_all, Fm.subst_imp, subst_vecZero,
-      subst_matMul, Syn.subst_var, up_var_zero, subst_up_shift_var, Syn.subst_shift,
-      Syn.shift_subst, subst_one'] using hInj.shift
-  have hInj₁ : Δ ⊢[PRAAx] vecZero (matMul V₁ w m₁ u₁ one) m₁ ⟶ vecZero w u₁ := by
-    have he := hInjAll.allE w
-    simpa only [w, Fm.subst_imp, subst_vecZero, subst_matMul, Syn.subst_var, Syn.inst_zero,
-      subst_inst_shift, subst_one'] using he
-  have hQeq : Δ ⊢[PRAAx] rationalEq (quadForm (Syn.shift (metricGram H V m u)) w u₁)
-      (quadForm H₁ (matMul V₁ w m₁ u₁ one) m₁) := by
-    simpa only [H₁, V₁, m₁, u₁, Syn.shift, subst_metricGram] using quadForm_metricGram H₁ V₁ w m₁ u₁
-  refine .orE (posDef_at (posDef_of_positivePivots H₁ m₁ hSym₁ hPos₁) (v := matMul V₁ w m₁ u₁ one))
-    (.orI₁ (Prf.impE hInj₁.wk Prf.hyp0))
-    (.orI₂ (positive_of_rationalEq Prf.hyp0 (rationalEq_symm hQeq.wk)))
+  refine positivePivots_of_posDef _ _ (metricGram_symmetric _ _ _ _ hSym) ?_
+  unfold posDef
+  ipra_enter with [hSym, hPos] using [subst_symmetric, subst_positivePivots, subst_metricGram]
+  ipra_scope w _ _ shifting [H, V, m, u]
+  have hQ := quadForm_metricGram (Γ := Γ.map Fm.shift) H' V' w m' u'
+  refine .orE (posDef_at (posDef_of_positivePivots _ _ hSym hPos) (v := matMul V' w m' u' one)) ?_ ?_
+  · exact .orI₁ (hInj.allOpen.wk.impE Prf.hyp0)
+  exact .orI₂ (positive_of_rationalEq Prf.hyp0 (rationalEq_symm hQ.wk))
 
-private theorem isDiagMat_matKron (DA DB m₁ m₂ : PTm n)
+/-- Off-diagonal Kronecker entries vanish as soon as the quotients or the remainders differ. -/
+theorem isDiagMat_matKron (DA DB m₁ m₂ : PTm n)
     (hDA : Γ ⊢[PRAAx] isDiagMat DA m₁) (hDB : Γ ⊢[PRAAx] isDiagMat DB m₂) :
     Γ ⊢[PRAAx] isDiagMat (matKron DA DB m₁ m₁ m₂ m₂) (m₁ * m₂) := by
-  refine isDiagMat_intro _ _ ?_
-  let DA₂ := Syn.shift (Syn.shift DA); let DB₂ := Syn.shift (Syn.shift DB)
-  let m₁₂ := Syn.shift (Syn.shift m₁); let m₂₂ := Syn.shift (Syn.shift m₂)
-  let r : PTm (n + 2) := var 1; let c : PTm (n + 2) := var 0
-  let Δ := neg (r ≐ c) :: lt c (m₁₂ * m₂₂) :: lt r (m₁₂ * m₂₂) :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hr : Δ ⊢[PRAAx] lt r (m₁₂ * m₂₂) := Prf.hyp1.wk
-  have hc : Δ ⊢[PRAAx] lt c (m₁₂ * m₂₂) := Prf.hyp0.wk
-  have hDA₀ : (Γ.map (Fm.shift ∘ Fm.shift)) ⊢[PRAAx] isDiagMat DA₂ m₁₂ := by
-    simpa only [DA₂, m₁₂, List.map_map, Function.comp_apply, Fm.shift, Syn.shift,
-      RationalLocalSmith.subst_isDiagMat] using hDA.shift.shift
-  have hDA₂ : Δ ⊢[PRAAx] isDiagMat DA₂ m₁₂ := hDA₀.wk.wk.wk
-  have hDB₀ : (Γ.map (Fm.shift ∘ Fm.shift)) ⊢[PRAAx] isDiagMat DB₂ m₂₂ := by
-    simpa only [DB₂, m₂₂, List.map_map, Function.comp_apply, Fm.shift, Syn.shift,
-      RationalLocalSmith.subst_isDiagMat] using hDB.shift.shift
-  have hDB₂ : Δ ⊢[PRAAx] isDiagMat DB₂ m₂₂ := hDB₀.wk.wk.wk
-  have hm2_succ := lt_factor_right hr
-  have hr_dm := div_mod_at (x := r) hm2_succ
-  have hc_dm := div_mod_at (x := c) hm2_succ
-  have hqr : Δ ⊢[PRAAx] lt (quo r m₂₂) m₁₂ := kron_quo_lt hr
-  have hqc : Δ ⊢[PRAAx] lt (quo c m₂₂) m₁₂ := kron_quo_lt hc
-  have hk : Δ ⊢[PRAAx] _ := matKron_at DA₂ DB₂ m₁₂ m₁₂ m₂₂ m₂₂ r c hr hc
-  have hZero : Δ ⊢[PRAAx] rationalEq (cell (matKron DA₂ DB₂ m₁₂ m₁₂ m₂₂ m₂₂) r c) scalarZero := by
-    refine .orE (eq_or_ne (quo r m₂₂) (quo c m₂₂)) ?_ ?_
-    · refine .orE (eq_or_ne (rem r m₂₂) (rem c m₂₂)) ?_ ?_
-      · let Δbad := (rem r m₂₂ ≐ rem c m₂₂) :: (quo r m₂₂ ≐ quo c m₂₂) :: Δ
-        have hrc : Δbad ⊢[PRAAx] r ≐ c :=
-          hr_dm.andE₁.wk.wk.eqTrans
-            ((congrAdd (congrMul (.eqRefl m₂₂) Prf.hyp1) Prf.hyp0).eqTrans hc_dm.andE₁.wk.wk.eqSymm)
-        exact .botE _ ((Prf.hyp0 : Δ ⊢[PRAAx] neg (r ≐ c)).wk.wk.impE hrc)
-      · have hzB : (neg (rem r m₂₂ ≐ rem c m₂₂) :: (quo r m₂₂ ≐ quo c m₂₂) :: Δ) ⊢[PRAAx] _ :=
-          isDiagMat_at hDB₂.wk.wk hr_dm.andE₂.wk.wk hc_dm.andE₂.wk.wk Prf.hyp0
-        exact ipra_chain rationalEq_trans [rationalEq_of_eq hk.wk.wk,
-          rationalEq_multiply_congr (rationalEq_refl _) hzB,
-          rationalEq_of_eq (multiply_zero_right _)]
-    · have hzA : (neg (quo r m₂₂ ≐ quo c m₂₂) :: Δ) ⊢[PRAAx] _ :=
-        isDiagMat_at hDA₂.wk hqr.wk hqc.wk Prf.hyp0
-      exact ipra_chain rationalEq_trans [rationalEq_of_eq hk.wk,
-        rationalEq_multiply_congr hzA (rationalEq_refl _), rationalEq_of_eq (multiply_zero_left _)]
-  simpa only [Δ, DA₂, DB₂, m₁₂, m₂₂, r, c, Syn.shift, RationalKroneckerProduct.subst_matKron,
-    PTm.subst_mul] using hZero
+  unfold isDiagMat
+  ipra_enter [hr, hc, hne] with [hDA, hDB] using [subst_isDiagMat, RationalKroneckerProduct.subst_matKron,
+    subst_cell, subst_rationalEq, subst_scalarZero, PTm.subst_mul]
+  ipra_scope [r, c] _ _ shifting [m₂]
+  refine rationalEq_trans (rationalEq_of_eq (matKron_at _ _ _ _ _ _ _ _ hr hc)) ?_
+  refine .orE (eq_or_ne (quo r m₂') (quo c m₂')) ?_ ?_
+  · have a := div_mod_at (x := r) (lt_factor_right hr)
+    have b := div_mod_at (x := c) (lt_factor_right hc)
+    refine rationalEq_multiply_zero_right (isDiagMat_at hDB.wk a.andE₂.wk b.andE₂.wk (.impI ?_))
+    exact hne.wk.wk.impE (ipra_chain [a.andE₁.wk.wk, congrAdd (congrMul (.eqRefl _) Prf.hyp1) Prf.hyp0,
+      b.andE₁.wk.wk.eqSymm])
+  exact rationalEq_multiply_zero_left (isDiagMat_at hDA.wk (kron_quo_lt hr.wk) (kron_quo_lt hc.wk) Prf.hyp0)
 
-private theorem posDiag_matKron (DA DB m₁ m₂ : PTm n)
-    (hDA_pos : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m₁) ⟶
-      positive (cell (Syn.shift DA) (var 0) (var 0))))
-    (hDB_pos : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m₂) ⟶
-      positive (cell (Syn.shift DB) (var 0) (var 0)))) :
-    Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift (m₁ * m₂)) ⟶
-      positive (cell (Syn.shift (matKron DA DB m₁ m₁ m₂ m₂)) (var 0) (var 0))) := by
-  refine .allI (.impI ?_)
-  let r : PTm (n + 1) := var 0
-  let DA₁ := Syn.shift DA; let DB₁ := Syn.shift DB
-  let m₁' := Syn.shift m₁; let m₂' := Syn.shift m₂
-  let Δ := lt r (m₁' * m₂') :: Γ.map Fm.shift
-  have hr : Δ ⊢[PRAAx] lt r (m₁' * m₂') := Prf.hyp0
-  have hr_dm := div_mod_at (x := r) (lt_factor_right hr)
-  have hqr := kron_quo_lt hr
-  have hk : Δ ⊢[PRAAx] _ := matKron_at DA₁ DB₁ m₁' m₁' m₂' m₂' r r hr hr
-  have hAall₀ : (Γ.map Fm.shift) ⊢[PRAAx] .all (lt (var 0) (Syn.shift m₁') ⟶
-      positive (cell (Syn.shift DA₁) (var 0) (var 0))) := by
-    simpa only [DA₁, m₁', Fm.shift, Syn.shift, Fm.subst_all, Fm.subst_imp,
-      subst_lt, subst_positive, subst_cell, Syn.subst_var, up_var_zero, subst_up_shift_var,
-      Syn.subst_shift, Syn.shift_subst] using hDA_pos.shift
-  have hAall : Δ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m₁') ⟶
-      positive (cell (Syn.shift DA₁) (var 0) (var 0))) := hAall₀.wk
-  have hBall₀ : (Γ.map Fm.shift) ⊢[PRAAx] .all (lt (var 0) (Syn.shift m₂') ⟶
-      positive (cell (Syn.shift DB₁) (var 0) (var 0))) := by
-    simpa only [DB₁, m₂', Fm.shift, Syn.shift, Fm.subst_all, Fm.subst_imp,
-      subst_lt, subst_positive, subst_cell, Syn.subst_var, up_var_zero, subst_up_shift_var,
-      Syn.subst_shift, Syn.shift_subst] using hDB_pos.shift
-  have hBall : Δ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m₂') ⟶
-      positive (cell (Syn.shift DB₁) (var 0) (var 0))) := hBall₀.wk
-  have hPA := (hAall.allE (quo r m₂')).impE (by
-    simpa only [Fm.subst_imp, subst_lt, subst_positive, subst_cell, Syn.subst_var,
-      Syn.inst_zero, subst_inst_shift] using hqr)
-  have hPB := (hBall.allE (rem r m₂')).impE (by
-    simpa only [Fm.subst_imp, subst_lt, subst_positive, subst_cell, Syn.subst_var,
-      Syn.inst_zero, subst_inst_shift] using hr_dm.andE₂)
-  have hPA' : Δ ⊢[PRAAx] positive (cell DA₁ (quo r m₂') (quo r m₂')) := by
-    simpa only [Fm.subst_imp, subst_lt, subst_positive, subst_cell, Syn.subst_var,
-      Syn.inst_zero, subst_inst_shift] using hPA
-  have hPB' : Δ ⊢[PRAAx] positive (cell DB₁ (rem r m₂') (rem r m₂')) := by
-    simpa only [Fm.subst_imp, subst_lt, subst_positive, subst_cell, Syn.subst_var,
-      Syn.inst_zero, subst_inst_shift] using hPB
-  have hProd := positive_congr hk.eqSymm (positive_mul hPA' hPB')
-  simpa only [Δ, DA₁, DB₁, m₁', m₂', r, Syn.shift,
-    RationalKroneckerProduct.subst_matKron, PTm.subst_mul] using hProd
+/-- The diagonal of the pivot metric consists of the positive pivot weights. -/
+theorem pivot_metric_positive {H m i : PTm n} (h : Γ ⊢[PRAAx] positivePivots H m)
+    (hi : Γ ⊢[PRAAx] lt i m) :
+    Γ ⊢[PRAAx] positive (cell (metric pivotWeight m (pairT H m)) i i) := by
+  refine positive_of_rationalEq (RationalPositiveDefiniteInverse.weight_at_positive H m i h hi)
+    (rationalEq_symm ?_)
+  exact rationalEq_trans (matEq_at (metric_eq_diagMat pivotWeight m (pairT H m)) hi hi)
+    (rationalEq_of_eq (diagMat_diag _ _ _ _ hi hi (.eqRefl _)))
 
 theorem positivePivots_matKron (A B m₁ m₂ : PTm n)
     (hAsym : Γ ⊢[PRAAx] symmetric A m₁) (hApos : Γ ⊢[PRAAx] positivePivots A m₁)
@@ -1483,54 +1193,15 @@ theorem positivePivots_matKron (A B m₁ m₂ : PTm n)
   have hLnz := nonzero_determinant_matKron LA LB m₁ m₂ hLAnz hLBnz
   have hDA_isDiag := pd_metric_isDiag (Γ := Γ) A m₁
   have hDB_isDiag := pd_metric_isDiag (Γ := Γ) B m₂
-  have hPWa := positive_pivots_weights A m₁ hApos
-  have hPWb := positive_pivots_weights B m₂ hBpos
-  have hDA_pos : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m₁) ⟶
-      positive (cell (Syn.shift DA) (var 0) (var 0))) := by
-    refine .allI (.impI ?_)
-    let i : PTm (n + 1) := var 0
-    let A₁ := Syn.shift A; let m₁' := Syn.shift m₁
-    let Δ := lt i m₁' :: Γ.map Fm.shift
-    have hPWa₀ : (Γ.map Fm.shift) ⊢[PRAAx] positiveWeights pivotWeight m₁' (pairT A₁ m₁') := by
-      simpa only [A₁, m₁', Fm.shift, Syn.shift, subst_positiveWeights, subst_pairT] using hPWa.shift
-    have hPWa₁ : Δ ⊢[PRAAx] positiveWeights pivotWeight m₁' (pairT A₁ m₁') := hPWa₀.wk
-    have hw1 : Δ ⊢[PRAAx] lt i m₁' ⟶ le one (inst2 pivotWeight i (pairT A₁ m₁')) := by
-      have he := hPWa₁.allE i
-      simpa only [positiveWeights, Fm.subst_imp, subst_lt, subst_le,
-        subst_inst2, subst_pairT, Syn.subst_var, Syn.inst_zero,
-        subst_inst_shift, subst_one'] using he
-    have hw_le := hw1.impE Prf.hyp0
-    have hEq : Δ ⊢[PRAAx] _ := rationalEq_trans
-      (matEq_at (metric_eq_diagMat pivotWeight m₁' (pairT A₁ m₁')) Prf.hyp0 Prf.hyp0)
-      (rationalEq_of_eq ((diagMat_diag m₁' (weightList pivotWeight m₁' (pairT A₁ m₁')) i i
-        Prf.hyp0 Prf.hyp0 (.eqRefl i)).eqTrans (weight_read pivotWeight m₁' (pairT A₁ m₁') i Prf.hyp0)))
-    have hRes := positive_of_rationalEq (positive_natCode_of_pos hw_le) (rationalEq_symm hEq)
-    simpa only [Δ, DA, A₁, m₁', i, Syn.shift, subst_metric, subst_pairT] using hRes
-  have hDB_pos : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m₂) ⟶
-      positive (cell (Syn.shift DB) (var 0) (var 0))) := by
-    refine .allI (.impI ?_)
-    let j : PTm (n + 1) := var 0
-    let B₁ := Syn.shift B; let m₂' := Syn.shift m₂
-    let Δ := lt j m₂' :: Γ.map Fm.shift
-    have hPWb₀ : (Γ.map Fm.shift) ⊢[PRAAx] positiveWeights pivotWeight m₂' (pairT B₁ m₂') := by
-      simpa only [B₁, m₂', Fm.shift, Syn.shift, subst_positiveWeights, subst_pairT] using hPWb.shift
-    have hPWb₁ : Δ ⊢[PRAAx] positiveWeights pivotWeight m₂' (pairT B₁ m₂') := hPWb₀.wk
-    have hw1 : Δ ⊢[PRAAx] lt j m₂' ⟶ le one (inst2 pivotWeight j (pairT B₁ m₂')) := by
-      have he := hPWb₁.allE j
-      simpa only [positiveWeights, Fm.subst_imp, subst_lt, subst_le,
-        subst_inst2, subst_pairT, Syn.subst_var, Syn.inst_zero,
-        subst_inst_shift, subst_one'] using he
-    have hw_le := hw1.impE Prf.hyp0
-    have hEq : Δ ⊢[PRAAx] _ := rationalEq_trans
-      (matEq_at (metric_eq_diagMat pivotWeight m₂' (pairT B₁ m₂')) Prf.hyp0 Prf.hyp0)
-      (rationalEq_of_eq ((diagMat_diag m₂' (weightList pivotWeight m₂' (pairT B₁ m₂')) j j
-        Prf.hyp0 Prf.hyp0 (.eqRefl j)).eqTrans (weight_read pivotWeight m₂' (pairT B₁ m₂') j Prf.hyp0)))
-    have hRes := positive_of_rationalEq (positive_natCode_of_pos hw_le) (rationalEq_symm hEq)
-    simpa only [Δ, DB, B₁, m₂', j, Syn.shift, subst_metric, subst_pairT] using hRes
   let DK := matKron DA DB m₁ m₁ m₂ m₂
   have hDK_diag := isDiagMat_matKron DA DB m₁ m₂ hDA_isDiag hDB_isDiag
-  have hDK_posDiag := posDiag_matKron DA DB m₁ m₂ hDA_pos hDB_pos
-  have hDKpos := positivePivots_of_isDiagMat DK (m₁ * m₂) hDK_diag hDK_posDiag
+  have hDKpos : Γ ⊢[PRAAx] positivePivots DK (m₁ * m₂) := by
+    refine positivePivots_of_isDiagMat DK _ hDK_diag ?_
+    ipra_enter [hr] with [hApos, hBpos] using [DK, DA, DB, subst_metric, subst_pairT,
+      RationalKroneckerProduct.subst_matKron, PTm.subst_mul, subst_positivePivots]
+    refine positive_congr (matKron_at _ _ _ _ _ _ _ _ hr hr).eqSymm ?_
+    exact positive_mul (pivot_metric_positive hApos (kron_quo_lt hr))
+      (pivot_metric_positive hBpos (div_mod_at (x := var 0) (lt_factor_right hr)).andE₂)
   have hDKsym := symmetric_of_isDiagMat DK (m₁ * m₂) hDK_diag
   have hGramPos := positivePivots_gramMatrix_of_nonzero_det DK (matKron LA LB m₁ m₁ m₂ m₂)
     (m₁ * m₂) hDKsym hDKpos hLnz
@@ -1621,14 +1292,21 @@ theorem positivePivots_weightedTraceMetric (w T v h : PTm n)
 #print axioms positivePivots_add_metricGram
 #print axioms positivePivots_blockDiagMat
 #print axioms symmetric_of_isDiagMat
+#print axioms pivot_of_isDiagMat
 #print axioms positivePivots_of_isDiagMat
 #print axioms positivePivots_identityMat
 #print axioms symmetric_identityMat
 #print axioms symmetric_diagMat
 #print axioms positivePivots_diagMat
+#print axioms metricGram_restriction
+#print axioms posSemiDef_restriction
+#print axioms positivePivots_restriction
+#print axioms interval_restriction
 #print axioms positivePivots_principal_subMat
 #print axioms positivePivots_ratInv
 #print axioms positivePivots_metricGram_of_inj
+#print axioms isDiagMat_matKron
+#print axioms pivot_metric_positive
 #print axioms positivePivots_matKron
 #print axioms positivePivots_blockMetric
 #print axioms positivePivots_weightedTraceMetric

@@ -356,6 +356,24 @@ then computes the valuation as `vₚ(det H) + 2 vₚ(det B)`. The
 [row-lattice bound](Local/RationalLocalOptimalCarry.lean) applies this
 to a row basis and uses integrality to bound the first summand below by zero.
 
+### Selecting principal submatrices
+
+Given an index program `p`, select the corresponding rows of the identity
+and let `V` be their transpose. The [coordinate restriction](Matrices/RationalCoordinateEmbedding.lean)
+of `H` is `Vᵀ H V`. This explains the different hypotheses of the
+[positivity rules](Matrices/RationalPositiveDefiniteEquivalence.lean).
+
+* `posSemiDef_restriction` allows repeated indices. The restricted form at
+  `x` evaluates the original form at `V x`. The same argument gives
+  [`loewnerLe_restriction`](Matrices/RationalLoewnerAndFischer.lean).
+* `positivePivots_restriction` needs an embedding. A program that decodes
+  each selected index proves that the columns of `V` are distinct basis
+  vectors. Then `Vᵀ V = I`, so `V x` is nonzero whenever `x` is nonzero.
+
+For a contiguous block of length `k` starting at `r`, the program is
+`i ↦ r + i` and the decoder uses truncated subtraction by `r`.
+The bound `r + k ≤ m` suffices, including for an empty block.
+
 ### Why inversion reverses the Loewner order
 
 For symmetric invertible matrices `A` and `B`, set `X = A⁻¹`, `Y = B⁻¹`
