@@ -15,14 +15,12 @@ namespace LeanProofs.IPRA.Analysis.RationalCayley
 open_ipra
 open GaussianRationalRowIndependence (transpose)
 open GaussianRationalSyntheticBounds (natCode)
-open RationalBlockTriangular (matAdd matAdd_assoc matAdd_congr_matEq zeroMat matMul_zero_right)
-open RationalDivision (reciprocal rationalEq_refl)
-open RationalLocalExceptional (scaleMat_add)
-open RationalLocalInversion (scaleMat scaleMat_mul_left scaleMat_mul_right scaleMat_eq_mul_left
-  scaleMat_congr_matEq scaleMat_one)
+open RationalBlockTriangular (matAdd matAdd_assoc matAdd_congr_matEq zeroMat)
+open RationalDivision (reciprocal)
+open RationalLocalInversion (scaleMat)
 open RationalMatrixAlgebra
-open RationalMatrixTraceAndProjectors (metricGram metricAdjoint transpose_scaleMat)
-open RationalNaturalScaling (divide_scale scale_succ)
+open RationalMatrixTraceAndProjectors (metricGram metricAdjoint)
+open RationalNaturalScaling (divide_scale)
 open RationalPrimeValuation (nonzero)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
 open RationalSymmetricFactorization (symmetric)
@@ -38,39 +36,28 @@ theorem half_twice (M X m k : PTm n) :
     let Y := matMul (half M m) X m m k
     Γ ⊢[PRAAx] matEq (matAdd Y Y m k) (matMul M X m m k) m k := by
   intro Y
-  let Z := matMul M X m m k
-  let s : PTm n := reciprocal (natCode two)
-  have e := scaleMat_mul_right (Γ := Γ) s M X m m k
-  have dbl := matEq_trans (matAdd_congr_matEq (matEq_symm (scaleMat_one (Γ := Γ) Z m k))
-    (matEq_refl Z m k)) (scale_succ one Z m k)
-  exact matEq_trans (matAdd_congr_matEq e e) (matEq_trans (matEq_symm (scaleMat_add s Z Z m k))
-    (matEq_trans (scaleMat_congr_matEq (rationalEq_refl s) dbl)
-      (divide_scale two Z m k Common.one_le_two)))
-
-private theorem scaled_null (s : PTm n) (z : Γ ⊢[PRAAx] matEq X (zeroMat m k) m k) :
-    Γ ⊢[PRAAx] matEq (scaleMat s X m k) (zeroMat m k) m k :=
-  matEq_trans (scaleMat_congr_matEq (rationalEq_refl s) z)
-    (matEq_trans (scaleMat_eq_mul_left _ _ _ _) (matMul_zero_right _ _ _ _))
+  refine matEq_trans ?_ (divide_scale two (matMul M X m m k) m k Common.one_le_two)
+  dsimp only [Y, half]
+  ipra_mat_expr [RationalNaturalScaling.scale_two (matMul M X m m k) m k]
 
 private theorem half_null {A : PTm n}
     (z : Γ ⊢[PRAAx] matEq (matMul A M m m m) (zeroMat m m) m m) :
-    Γ ⊢[PRAAx] matEq (matMul A (half M m) m m m) (zeroMat m m) m m :=
-  matEq_trans (scaleMat_mul_left _ _ _ _ _ _) (scaled_null _ z)
+    Γ ⊢[PRAAx] matEq (matMul A (half M m) m m m) (zeroMat m m) m m := by
+  unfold half
+  ipra_mat_expr [z]
 
 theorem half_square_zero (mm : Γ ⊢[PRAAx] matEq (matMul M M m m m) (zeroMat m m) m m) :
-    Γ ⊢[PRAAx] matEq (matMul (half M m) (half M m) m m m) (zeroMat m m) m m :=
-  half_null (matEq_trans (scaleMat_mul_right _ _ _ _ _ _) (scaled_null _ mm))
+    Γ ⊢[PRAAx] matEq (matMul (half M m) (half M m) m m m) (zeroMat m m) m m := by
+  unfold half
+  ipra_mat_expr [mm]
 
 theorem half_perp
     (perp : Γ ⊢[PRAAx] matEq (matMul (matMul (transpose M m m) G m m m) X m m k)
       (zeroMat m k) m k) :
     Γ ⊢[PRAAx] matEq (matMul (matMul (transpose (half M m) m m) G m m m) X m m k)
       (zeroMat m k) m k := by
-  let s : PTm n := reciprocal (natCode two)
-  have step := matEq_trans (matMul_congr_left G m m m (transpose_scaleMat (Γ := Γ) s M m m))
-    (scaleMat_mul_right _ _ _ _ _ _)
-  exact matEq_trans (matMul_congr_left X m m k step)
-    (matEq_trans (scaleMat_mul_right _ _ _ _ _ _) (scaled_null s perp))
+  unfold half
+  ipra_mat_expr [perp]
 
 theorem shear_isometry (sym : Γ ⊢[PRAAx] symmetric G m)
     (nz : Γ ⊢[PRAAx] nonzero (determinant G m))

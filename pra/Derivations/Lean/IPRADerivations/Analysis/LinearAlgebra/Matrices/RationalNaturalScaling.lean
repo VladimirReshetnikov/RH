@@ -58,6 +58,11 @@ theorem scale_succ (i A m k : PTm n) :
   exact matEq_trans (scalar_add (natCode i) (natCode one) A m k)
     (scaleMat_congr_matEq (rationalEq_of_eq (natCode_add i one)) (matEq_refl _ _ _))
 
+theorem scale_two (A m k : PTm n) :
+    Γ ⊢[PRAAx] matEq (scaleMat (natCode two) A m k) (matAdd A A m k) m k :=
+  matEq_trans (matEq_symm (scale_succ one A m k))
+    (matAdd_congr_matEq (scaleMat_one A m k) (matEq_refl A m k))
+
 theorem nat_nonzero (i : PTm n) (hi : Γ ⊢[PRAAx] le one i) :
     Γ ⊢[PRAAx] nonzero (natCode i) :=
   (nonzero_iff_of_representation (le_refl one) (natCode_represents i)).iffMpr

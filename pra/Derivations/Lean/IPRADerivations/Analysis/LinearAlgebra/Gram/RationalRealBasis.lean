@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalNaturalScaling
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalRealRestriction
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalBorderComplement
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalCongruenceRows
@@ -15,28 +16,22 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.RationalCoupled
 
 open_ipra
-open GaussianPolynomialDeterminantTerms (subst_cell)
-open GaussianRationalSyntheticBounds (natCode natCode_congr subst_natCode)
-open RationalAlgebra (multiply_congr)
-open RationalArgmin (rationalEq subst_rationalEq)
-open RationalArithmetic (multiply add)
+open GaussianRationalSyntheticBounds (natCode subst_natCode)
+open RationalArgmin (subst_rationalEq)
 open RationalBlockMatrices (hcatMat subst_hcatMat)
 open RationalBlockPartitions (upper subst_upper)
-open RationalBlockTriangular (matMul_zero_pair_right
-  matAdd matAdd_at subst_matAdd matAdd_congr_matEq
-  matNeg matAdd_neg_cancel matEq_hcatMat matMul_zero_right zeroMat subst_zeroMat)
+open RationalBlockTriangular
+  (matMul_zero_pair_right matAdd subst_matAdd matAdd_congr_matEq matNeg matAdd_neg_cancel matEq_hcatMat
+   matMul_zero_right zeroMat subst_zeroMat)
 open RationalBorderMetric (nonzero_of_abs)
 open RationalBorderScale (border subst_border border_abs)
-open RationalDivision (rationalEq_trans rationalEq_add_congr rationalEq_of_eq
-  rationalEq_recode multiply_one_left)
 open RationalKernelProduct (scalar_rows)
 open RationalLocalDefect (matEq_eq_matNeg_of_matAdd_zero)
-open RationalLocalInversion (scaleMat scaleMat_at subst_scaleMat)
+open RationalLocalInversion (scaleMat subst_scaleMat)
 open RationalLocalLattice (matMul_hcat_right)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (matSub matSub_self matSub_zero_right matSub_congr_matEq
   matMul_sub_left)
-open RationalNaturalProducts (multiply_split_nat)
 open RationalPositiveDefiniteInverse (ratInv subst_ratInv ratInv_mul_left ratInv_mul_right)
 open RationalPrimeValuation (nonzero)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
@@ -53,18 +48,9 @@ def realReader (E h f J i : PTm n) :=
 ipra_subst halfId [subst_ratInv,subst_border]
 ipra_subst realReader [subst_matMul,subst_upper,subst_ratInv,subst_hcatMat,subst_regRep]
 
-private theorem double_scalar (x : PTm n) :
-    Γ ⊢[PRAAx] rationalEq (multiply (natCode two) x) (add x x) := by
-  have oneX := rationalEq_trans (rationalEq_of_eq (multiply_one_left (Γ := Γ) x)) (rationalEq_recode x)
-  refine rationalEq_trans (rationalEq_of_eq ?_) (rationalEq_add_congr oneX oneX)
-  exact (multiply_congr (natCode_congr (by ipra_ring)) (.eqRefl x)).eqTrans (multiply_split_nat x one one)
-
 theorem double_matrix (K h f : PTm n) :
     Γ ⊢[PRAAx] matEq (scaleMat (natCode two) K h f) (matAdd K K h f) h f := by
-  unfold matEq matEqRow
-  ipra_enter [hi,hj] using [subst_scaleMat,subst_natCode,subst_cell,subst_rationalEq,subst_matAdd]
-  exact rationalEq_trans (rationalEq_of_eq (scaleMat_at _ _ _ _ _ _ hi hj))
-    (rationalEq_trans (double_scalar _) (rationalEq_of_eq (matAdd_at _ _ _ _ _ _ hi hj).eqSymm))
+  exact RationalNaturalScaling.scale_two K h f
 
 private def projection (C h : PTm n) :=
   matSub (identityMat h) (matMul (halfId h) (matSub (identityMat h) C h h) h h h) h h

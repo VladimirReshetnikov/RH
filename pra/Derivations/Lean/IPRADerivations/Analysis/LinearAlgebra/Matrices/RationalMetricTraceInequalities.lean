@@ -43,23 +43,22 @@ open RationalAlgebra (add_congr multiply_congr negative_congr add_associative mu
   multiply_associative multiply_negative positive_product)
 open RationalArgmin
   (rationalLE rationalEq subst_rationalLE subst_rationalEq denominator_positive reflexive transitive)
-open RationalArithmetic (add multiply negative recode represents negative_value
-  order_of_representations multiply_monotone add_guard multiply_guard negative_guard recode_guard
-  recode_value subst_add subst_multiply subst_negative)
+open RationalArithmetic
+  (add multiply negative recode represents negative_value order_of_representations multiply_monotone
+   add_guard multiply_guard recode_guard recode_value subst_add subst_multiply subst_negative)
 open RationalRepresentations (represents_self represents_add represents_multiply represents_negative)
 open RationalBlockTriangular (zeroMat subst_zeroMat matNeg subst_matNeg matAdd subst_matAdd
   matAdd_congr_matEq matAdd_comm matMul_zero_left matMul_zero_right transpose_zeroMat)
 open RationalDivision
   (divide subtract rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans rationalEq_recode
    rationalEq_add_congr rationalEq_multiply_congr rationalEq_negative_congr add_zero_right multiply_one_left
-   multiply_one_right subst_divide subst_subtract subst_positive)
+   multiply_one_right subst_divide subst_subtract)
 open RationalFiniteSum (canonical_equal)
 open RationalGaussianEmbedding (scalarZero scalarOne subst_scalarZero subst_scalarOne)
 open RationalGramDiagonal (metric subst_metric)
-open RationalLocalExceptional (matMul_add_right matNeg_eq_scaleMat)
+open RationalLocalExceptional (matMul_add_right)
 open RationalLocalInversion
-  (scaleMat subst_scaleMat scaleMat_congr_matEq scaleMat_mul_left scaleMat_mul_right scaleMat_scaleMat
-   scaleMat_one)
+  (scaleMat subst_scaleMat scaleMat_congr_matEq scaleMat_mul_left scaleMat_mul_right scaleMat_one)
 open RationalLocalOptimalCarry (transpose_congr_matEq transpose_matMul)
 open RationalMatrixAlgebra (matMul_replace_right
   identityMat subst_identityMat matEq matEq_refl matEq_symm matEq_trans
@@ -359,74 +358,37 @@ theorem matTrace_linear_comb_sq (A B s t m : PTm n) :
           (multiply (multiply t t) (matTrace (matMul B B m m m) m)))) :=
   rationalEq_of_eq (matTrace_linear_comb_sq_eq A B s t m)
 
+/-- Negate the second matrix in the sum formula. Only the mixed trace changes sign. -/
+theorem matTrace_linear_sub_sq_eq (A B s t m : PTm n) :
+    Γ ⊢[PRAAx]
+      (matTrace (matMul (matSub (scaleMat s A m m) (scaleMat t B m m) m m)
+                        (matSub (scaleMat s A m m) (scaleMat t B m m) m m) m m m) m) ≐
+      (add (multiply (multiply s s) (matTrace (matMul A A m m m) m))
+        (add (negative (multiply (multiply (natCode two) (multiply s t)) (matTrace (matMul A B m m m) m)))
+          (multiply (multiply t t) (matTrace (matMul B B m m m) m)))) := by
+  have negated : Γ ⊢[PRAAx] matEq (matSub (scaleMat s A m m) (scaleMat t B m m) m m)
+      (matAdd (scaleMat s A m m) (scaleMat t (matNeg B m m) m m) m m) m m := by
+    ipra_mat_expr
+  have cross : Γ ⊢[PRAAx] matTrace (matMul A (matNeg B m m) m m m) m ≐
+      negative (matTrace (matMul A B m m m) m) :=
+    (matTrace_congr_matEq (RationalMatrixDistributivity.matMul_neg_right A B m m m)).eqTrans
+      (RationalMatrixTraceAndProjectors.matTrace_neg _ _)
+  have sq : Γ ⊢[PRAAx] matEq (matMul (matNeg B m m) (matNeg B m m) m m m) (matMul B B m m m) m m := by
+    ipra_mat_expr
+  refine (matTrace_congr_matEq (matEq_matMul negated negated)).eqTrans
+    ((matTrace_linear_comb_sq_eq A (matNeg B m m) s t m).eqTrans ?_)
+  exact add_congr (.eqRefl _) (add_congr
+    ((multiply_congr (.eqRefl _) cross).eqTrans (multiply_negative _ _))
+    (multiply_congr (.eqRefl _) (matTrace_congr_matEq sq)))
+
 theorem matTrace_linear_sub_sq (A B s t m : PTm n) :
     Γ ⊢[PRAAx] rationalEq
       (matTrace (matMul (matSub (scaleMat s A m m) (scaleMat t B m m) m m)
                         (matSub (scaleMat s A m m) (scaleMat t B m m) m m) m m m) m)
       (add (multiply (multiply s s) (matTrace (matMul A A m m m) m))
         (add (negative (multiply (multiply (natCode two) (multiply s t)) (matTrace (matMul A B m m m) m)))
-          (multiply (multiply t t) (matTrace (matMul B B m m m) m)))) := by
-  have hNegScale : Γ ⊢[PRAAx] matEq (matNeg (scaleMat t B m m) m m) (scaleMat (negative t) B m m) m m := by
-    have p1 : Γ ⊢[PRAAx] _ := matNeg_eq_scaleMat (scaleMat t B m m) m m
-    have p2 : Γ ⊢[PRAAx] _ := scaleMat_scaleMat (negative scalarOne) t B m m
-    have p3 : Γ ⊢[PRAAx] multiply (negative scalarOne) t ≐ negative (recode t) :=
-      (multiply_commutative (negative scalarOne) t).eqTrans
-        ((multiply_negative t scalarOne).eqTrans (negative_congr (multiply_one_right t)))
-    have p4 : Γ ⊢[PRAAx] rationalEq (negative (recode t)) (negative t) :=
-      rationalEq_negative_congr (rationalEq_recode t)
-    exact ipra_chain matEq_trans [p1, p2,
-      scaleMat_congr_matEq (rationalEq_trans (rationalEq_of_eq p3) p4) (matEq_refl B m m)]
-  have hMat : Γ ⊢[PRAAx] matEq
-      (matSub (scaleMat s A m m) (scaleMat t B m m) m m)
-      (matAdd (scaleMat s A m m) (scaleMat (negative t) B m m) m m) m m :=
-    matAdd_congr_matEq (matEq_refl _ m m) hNegScale
-  have h1 : Γ ⊢[PRAAx] matTrace (matMul (matSub (scaleMat s A m m) (scaleMat t B m m) m m)
-      (matSub (scaleMat s A m m) (scaleMat t B m m) m m) m m m) m ≐
-      matTrace (matMul (matAdd (scaleMat s A m m) (scaleMat (negative t) B m m) m m)
-        (matAdd (scaleMat s A m m) (scaleMat (negative t) B m m) m m) m m m) m :=
-    matTrace_congr_matEq (matEq_matMul hMat hMat)
-  have h2 : Γ ⊢[PRAAx] _ := matTrace_linear_comb_sq A B s (negative t) m
-  have hR : Γ ⊢[PRAAx] rationalEq
-      (add (multiply (multiply s s) (matTrace (matMul A A m m m) m))
-        (add (multiply (multiply (natCode two) (multiply s (negative t))) (matTrace (matMul A B m m m) m))
-          (multiply (multiply (negative t) (negative t)) (matTrace (matMul B B m m m) m))))
-      (add (multiply (multiply s s) (matTrace (matMul A A m m m) m))
-        (add (negative (multiply (multiply (natCode two) (multiply s t)) (matTrace (matMul A B m m m) m)))
-          (multiply (multiply t t) (matTrace (matMul B B m m m) m)))) := by
-    have e1 : Γ ⊢[PRAAx] multiply (multiply (natCode two) (multiply s (negative t)))
-        (matTrace (matMul A B m m m) m) ≐
-        negative (multiply (multiply (natCode two) (multiply s t)) (matTrace (matMul A B m m m) m)) := by
-      have r1 : Γ ⊢[PRAAx] _ := represents_multiply (multiply (natCode two) (multiply s (negative t)))
-        (matTrace (matMul A B m m m) m) _ _ _ _
-        (represents_multiply (natCode two) (multiply s (negative t)) _ _ _ _
-          (natCode_represents two)
-          (represents_multiply s (negative t) _ _ _ _ (represents_self s) (negative_value t)))
-        (represents_self _)
-      have r2 : Γ ⊢[PRAAx] _ := represents_negative _ _ _
-        (represents_multiply (multiply (natCode two) (multiply s t)) (matTrace (matMul A B m m m) m)
-          _ _ _ _ (represents_multiply (natCode two) (multiply s t) _ _ _ _
-            (natCode_represents two) (represents_multiply s t _ _ _ _ (represents_self s) (represents_self t)))
-          (represents_self _))
-      refine canonical_equal _ _ _ _ _ _ (multiply_guard _ _) (negative_guard _) r1 r2
-        (by ipra_pos with [denominator_positive (natCode two), denominator_positive s,
-          denominator_positive t, denominator_positive (matTrace (matMul A B m m m) m)])
-        (by ipra_pos with [denominator_positive (natCode two), denominator_positive s,
-          denominator_positive t, denominator_positive (matTrace (matMul A B m m m) m)]) ?_
-      apply ZT.derive
-      simp only [ZT.toZ_mul, ZT.toZ_neg, ZT.toZ_ofNat, Q.mk_mul, map_mul]
-      ring
-    have e2 : Γ ⊢[PRAAx] multiply (negative t) (negative t) ≐ multiply t t := by
-      have r1 : Γ ⊢[PRAAx] _ := represents_multiply (negative t) (negative t) _ _ _ _
-        (negative_value t) (negative_value t)
-      have r2 : Γ ⊢[PRAAx] _ := represents_multiply t t _ _ _ _ (represents_self t) (represents_self t)
-      refine canonical_equal _ _ _ _ _ _ (multiply_guard _ _) (multiply_guard _ _) r1 r2
-        (positive_product (denominator_positive t) (denominator_positive t))
-        (positive_product (denominator_positive t) (denominator_positive t)) ?_
-      apply ZT.derive
-      simp only [ZT.toZ_mul, ZT.toZ_neg, ZT.toZ_ofNat, Q.mk_mul, map_mul]
-      ring
-    exact rationalEq_of_eq (add_congr (.eqRefl _) (add_congr e1 (multiply_congr e2 (.eqRefl _))))
-  exact ipra_chain rationalEq_trans [rationalEq_of_eq h1, h2, hR]
+          (multiply (multiply t t) (matTrace (matMul B B m m m) m)))) :=
+  rationalEq_of_eq (matTrace_linear_sub_sq_eq A B s t m)
 
 /-- For a self-adjoint first factor the trace pairing is the Hilbert–Schmidt pairing. -/
 theorem matTrace_selfAdjoint_product_eq_hsInner (G A B m : PTm n)
@@ -527,15 +489,12 @@ private theorem trace_quad_diff_eq (Q₀ Pi D m : PTm n)
       (add (matTrace (matMul Q₀ Pi m m m) m)
         (negative (matTrace (matMul Q₀ twoD_sub_D2 m m m) m))) := by
   intro X twoD_sub_D2
-  -- First collect the two copies of D as matrices. Only one trace subtraction remains.
-  have twice : Γ ⊢[PRAAx] matEq (scaleMat (natCode two) D m m) (matAdd D D m m) m m :=
-    matEq_trans (matEq_symm (RationalNaturalScaling.scale_succ one D m m))
-      (matAdd_congr_matEq (scaleMat_one D m m) (matEq_refl D m m))
-  have sq : Γ ⊢[PRAAx] matEq (matMul X X m m m) (matSub Pi twoD_sub_D2 m m) m m := by
+  have residual : Γ ⊢[PRAAx] matEq (matMul X X m m m) (matSub Pi twoD_sub_D2 m m) m m := by
     dsimp only [X, twoD_sub_D2]
-    ipra_mat_expr [hPi2, hPiD, hDPi, twice]
-  exact rationalEq_of_eq ((matTrace_congr_matEq (matEq_trans (matMul_congr_right Q₀ m m m sq)
-    (matMul_sub_right Q₀ Pi twoD_sub_D2 m m m))).eqTrans (matTrace_sub _ _ m))
+    ipra_mat_expr [hPi2, hPiD, hDPi, RationalNaturalScaling.scale_two D m m]
+  exact rationalEq_of_eq ((matTrace_congr_matEq (matEq_trans
+    (matMul_congr_right Q₀ m m m residual) (matMul_sub_right Q₀ Pi twoD_sub_D2 m m m))).eqTrans
+    (matTrace_sub _ _ _))
 
 theorem trace_adjoint_mul_quad_le_projector (G₁ G₂ R Pi D M m : PTm n)
     (hG₁sym : Γ ⊢[PRAAx] symmetric G₁ M) (hG₁pos : Γ ⊢[PRAAx] positivePivots G₁ M)

@@ -13,11 +13,9 @@ open_ipra
 
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
-open RationalBlockTriangular (zeroMat matMul_zero_right)
-open RationalCyclicAction (power power_integral power_zero power_succ power_mul subst_power orbitSum
-  difference_integral subst_difference)
+open RationalCyclicAction
+  (power power_integral power_zero power_succ subst_power orbitSum difference_integral subst_difference)
 open RationalMatrixAlgebra
-open RationalMatrixTraceAndProjectors (matSub_congr_matEq)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {p U h : PTm n}
 
@@ -28,7 +26,6 @@ open RationalBlockTriangular (matAdd matAdd_assoc matAdd_comm matAdd_congr_matEq
 open RationalCyclicAction (orbit_succ orbit_zero subst_orbitSum)
 open RationalLocalInversion (subst_scaleMat)
 open RationalMatrixTraceAndProjectors (matAdd_sub_cancel)
-open RationalNaturalScaling (scale_zero scale_succ)
 
 theorem orbit_two (U h : PTm n) :
     Γ ⊢[PRAAx] matEq (orbitSum U h two) (matAdd (identityMat h) U h h) h h := by
@@ -41,11 +38,7 @@ theorem doubled (hp : Γ ⊢[PRAAx] prime two) (u : Γ ⊢[PRAAx] integralRect t
     Γ ⊢[PRAAx] bound two (matAdd U U h h) h h (ZT.ofNat one) := by
   have val := scaled_bound one hp u
   ipra_rw [pPow_one] at val using [subst_bound,subst_scaleMat]
-  have oneU := matEq_trans (matAdd_congr_matEq (scale_zero (Γ := Γ) U h h) (matEq_refl U h h))
-    (matAdd_zero_left _ _ _)
-  exact of_equal hp (matEq_trans (matAdd_congr_matEq
-    (matEq_trans (matEq_symm oneU) (scale_succ zero U h h)) (matEq_refl _ _ _))
-    (scale_succ one U h h)) val
+  exact of_equal hp (matEq_symm (RationalNaturalScaling.scale_two U h h)) val
 
 theorem orbit_pair (hp : Γ ⊢[PRAAx] prime two) (u : Γ ⊢[PRAAx] integralRect two U h h) :
     Γ ⊢[PRAAx] sameMod two (δ U h) (orbitSum U h two) h h := by
