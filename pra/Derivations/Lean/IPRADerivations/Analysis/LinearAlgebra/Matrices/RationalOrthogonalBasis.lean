@@ -45,6 +45,7 @@ set_option maxHeartbeats 800000
 namespace LeanProofs.IPRA.Analysis.RationalOrthogonalBasis
 
 open_ipra
+open RationalMatrixTranspose (transpose_diagMat)
 open RationalGaussianRealPart (rational_sum_zero)
 open LeanProofs.IPRA.Order (zero_lt_one)
 open LeanProofs.IPRA (one two)
@@ -69,7 +70,7 @@ open RationalRepresentations (represents_self represents_add)
 open RationalBlockTriangular
   (zeroMat subst_zeroMat zeroMat_at matNeg subst_matNeg matNeg_at matAdd subst_matAdd matAdd_at
    matAdd_congr_matEq matAdd_zero_left matAdd_zero_right matAdd_neg_cancel matAdd_comm matAdd_assoc
-   matEq_hcatMat matMul_zero_left matMul_zero_right matMul_vcat_left transpose_hcatMat)
+   matEq_hcatMat matMul_zero_left matMul_zero_right matMul_vcat_left transpose_hcatMat transpose_subMat)
 open RationalBlockMatrices
   (subMat subst_subMat subMat_at hcatMat subst_hcatMat hcatMat_left hcatMat_right vcatMat subst_vcatMat)
 open RationalBlockSchur (blockSchur subst_blockSchur)
@@ -92,7 +93,7 @@ open RationalGaussianRealPart (embedBody embed_sum)
 open RationalMatrixAlgebra
   (matMul_replace_left matMul_replace_right isLt condVal subst_isLt subst_condVal isLt_of_lt isLt_of_le
    isLt_congr condVal_one condVal_zero condVal_congr cell_congr identityMat subst_identityMat identityMat_at
-   identityMat_diag identityMat_off diagMat subst_diagMat diagMat_diag diagMat_off matMul_diag_left matEq
+   identityMat_diag identityMat_off diagMat subst_diagMat matMul_diag_left matEq
    subst_matEq matEq_intro matEq_at matEq_refl matEq_symm matEq_trans matEq_of_eq matEq_congr matMul
    subst_matMul matMul_cell_embedding matMul_cell_zero matMul_cell_single matEq_matMul matMul_congr_left
    matMul_congr_right matMul_assoc matMul_id_left matMul_id_right determinant_congr_matEq
@@ -541,82 +542,11 @@ private theorem subMat_matMul (A B r0 c0 R C M K N : PTm n)
 private theorem subMat_zero_zero_symmetric (M p q : PTm n)
     (hSym : Γ ⊢[PRAAx] symmetric M (p + q)) :
     Γ ⊢[PRAAx] symmetric (subMat M zero zero p p) p := by
-  refine symmetric_of_matEq_transpose (matEq_intro _ _ p p ?_)
-  let M₂ := Syn.shift (Syn.shift M)
-  let p₂ := Syn.shift (Syn.shift p)
-  let q₂ := Syn.shift (Syn.shift q)
-  let i : PTm (n + 2) := var 1
-  let j : PTm (n + 2) := var 0
-  let Δ := lt j p₂ :: lt i p₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hi : Δ ⊢[PRAAx] lt i p₂ := Prf.hyp1
-  have hj : Δ ⊢[PRAAx] lt j p₂ := Prf.hyp0
-  have hip : Δ ⊢[PRAAx] lt i (p₂ + q₂) := le_trans hi (le_add_right p₂ q₂)
-  have hjp : Δ ⊢[PRAAx] lt j (p₂ + q₂) := le_trans hj (le_add_right p₂ q₂)
-  have hSym₂ : Δ ⊢[PRAAx] symmetric M₂ (p₂ + q₂) := by
-    simpa only [Δ, M₂, p₂, q₂, Fm.shift, Syn.shift, List.map_map, Function.comp_apply,
-      subst_symmetric, PTm.subst_add] using hSym.shift.shift.wk.wk
-  have ht := transpose_lookup (subMat M₂ zero zero p₂ p₂) p₂ p₂ i j hi hj
-  have hs1 := subMat_zero_at M₂ p₂ p₂ j i hj hi
-  have hs2 := subMat_zero_at M₂ p₂ p₂ i j hi hj
-  have hMji := symmetric_at hSym₂ hjp hip
-  have hfin := rationalEq_trans (rationalEq_of_eq (ht.eqTrans hs1))
-    (rationalEq_trans hMji (rationalEq_of_eq hs2.eqSymm))
-  simpa only [Δ, M₂, p₂, Syn.shift, subst_transpose, subst_subMat, PTm.subst_zero] using hfin
-
-private theorem transpose_diagMat (p d : PTm n) :
-    Γ ⊢[PRAAx] matEq (transpose (diagMat p d) p p) (diagMat p d) p p := by
-  refine matEq_intro _ _ p p ?_
-  let p₂ := Syn.shift (Syn.shift p)
-  let d₂ := Syn.shift (Syn.shift d)
-  let i : PTm (n + 2) := var 1
-  let j : PTm (n + 2) := var 0
-  let Δ := lt j p₂ :: lt i p₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hi : Δ ⊢[PRAAx] lt i p₂ := Prf.hyp1
-  have hj : Δ ⊢[PRAAx] lt j p₂ := Prf.hyp0
-  have ht := transpose_lookup (diagMat p₂ d₂) p₂ p₂ i j hi hj
-  refine .orE (eq_or_ne i j) ?_ ?_
-  · have hD1 := diagMat_diag p₂ d₂ j i hj.wk hi.wk Prf.hyp0.eqSymm
-    have hD2 := diagMat_diag p₂ d₂ i j hi.wk hj.wk Prf.hyp0
-    have hE := Foundations.SequenceComposition.entry_congr (.eqRefl d₂)
-      (Prf.hyp0 : ((i ≐ j) :: Δ) ⊢[PRAAx] i ≐ j).eqSymm
-    have h1 := (ht.wk.eqTrans hD1).eqTrans (hE.eqTrans hD2.eqSymm)
-    simpa only [Δ, p₂, d₂, Syn.shift, subst_transpose, subst_diagMat] using rationalEq_of_eq h1
-  · have hne : (neg (i ≐ j) :: Δ) ⊢[PRAAx] neg (j ≐ i) :=
-      .impI (Prf.hyp1.impE Prf.hyp0.eqSymm)
-    have hD1 := diagMat_off p₂ d₂ j i hj.wk hi.wk hne
-    have hD2 := diagMat_off p₂ d₂ i j hi.wk hj.wk Prf.hyp0
-    have h1 := (ht.wk.eqTrans hD1).eqTrans hD2.eqSymm
-    simpa only [Δ, p₂, d₂, Syn.shift, subst_transpose, subst_diagMat] using rationalEq_of_eq h1
-
-private theorem transpose_subMat (A M N c0 C : PTm n)
-    (hC : Γ ⊢[PRAAx] le (c0 + C) N) :
-    Γ ⊢[PRAAx] matEq (subMat (transpose A M N) c0 zero C M)
-      (transpose (subMat A zero c0 M C) M C) C M := by
-  refine matEq_intro _ _ C M ?_
-  let A₂ := Syn.shift (Syn.shift A)
-  let M₂ := Syn.shift (Syn.shift M)
-  let N₂ := Syn.shift (Syn.shift N)
-  let c0₂ := Syn.shift (Syn.shift c0)
-  let C₂ := Syn.shift (Syn.shift C)
-  let i : PTm (n + 2) := var 1
-  let j : PTm (n + 2) := var 0
-  let Δ := lt j M₂ :: lt i C₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hi : Δ ⊢[PRAAx] lt i C₂ := Prf.hyp1
-  have hj : Δ ⊢[PRAAx] lt j M₂ := Prf.hyp0
-  have hC₂ : Δ ⊢[PRAAx] le (c0₂ + C₂) N₂ := by
-    simpa only [Δ, c0₂, C₂, N₂, Fm.shift, Syn.shift, List.map_map, Function.comp_apply,
-      subst_le, PTm.subst_add] using hC.shift.shift.wk.wk
-  have hci : Δ ⊢[PRAAx] lt (c0₂ + i) N₂ := le_trans (Order.add_lt_add_left c0₂ hi) hC₂
-  have hs1 := subMat_at (transpose A₂ M₂ N₂) c0₂ zero C₂ M₂ i j hi hj
-  have ht1 := transpose_lookup A₂ M₂ N₂ (c0₂ + i) (zero + j) hci
-    (le_congr (congrSucc (zero_add j).eqSymm) (.eqRefl M₂) hj)
-  have ht2 := transpose_lookup (subMat A₂ zero c0₂ M₂ C₂) M₂ C₂ i j hi hj
-  have hs2 := subMat_at A₂ zero c0₂ M₂ C₂ j i hj hi
-  have h1 := hs1.eqTrans (ht1.eqTrans (cell_congr (.eqRefl A₂) (zero_add j) (.eqRefl (c0₂ + i))))
-  have h2 := ht2.eqTrans (hs2.eqTrans (cell_congr (.eqRefl A₂) (zero_add j) (.eqRefl (c0₂ + i))))
-  have hfin := rationalEq_of_eq (h1.eqTrans h2.eqSymm)
-  simpa only [Δ, A₂, M₂, N₂, c0₂, C₂, Syn.shift, subst_subMat, subst_transpose,
-    PTm.subst_zero] using hfin
+  unfold symmetric RationalSymmetricFactorization.symmetricRow
+  ipra_enter [hi, hj] with [hSym]
+  refine rationalEq_trans (rationalEq_of_eq (subMat_zero_at _ _ _ _ _ hi hj)) ?_
+  exact rationalEq_trans (symmetric_at hSym (le_trans hi (le_add_right _ _)) (le_trans hj (le_add_right _ _)))
+    (rationalEq_of_eq (subMat_zero_at _ _ _ _ _ hj hi).eqSymm)
 
 private theorem pivot_subMat_prefix (M p q : PTm n)
     (hPosOr : Γ ⊢[PRAAx] positivePivots (subMat M zero zero p p) p ⋎ positivePivots M (p + q)) :

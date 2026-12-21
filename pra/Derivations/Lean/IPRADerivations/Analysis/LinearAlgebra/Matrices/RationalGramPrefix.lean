@@ -16,7 +16,8 @@ open RationalLocalDefect (matMul_subMat_rows)
 open RationalSymmetricFactorization (positivePivots)
 open RationalMatrixTraceAndProjectors (metricGram)
 open RationalOrthogonalBasis (positivePivots_congr positivePivots_congr_matEq)
-open private subMat_matMul transpose_subMat positivePivots_prefix_of_sum from
+open RationalBlockTriangular (transpose_subMat)
+open private subMat_matMul positivePivots_prefix_of_sum from
   IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

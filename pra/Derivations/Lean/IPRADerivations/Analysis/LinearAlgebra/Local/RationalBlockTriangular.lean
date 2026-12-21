@@ -305,16 +305,21 @@ theorem transpose_zeroMat (M N : PTm n) :
   refine rationalEq_of_eq ((transpose_lookup _ _ _ _ _ hi hj).eqTrans ?_)
   exact (zeroMat_at _ _ _ _ hj hi).eqTrans (zeroMat_at _ _ _ _ hi hj).eqSymm
 
-theorem transpose_identityMat (m : PTm n) :
-    Γ ⊢[PRAAx] matEq (transpose (identityMat m) m m) (identityMat m) m m := by
+export RationalMatrixTranspose (transpose_identityMat)
+
+/-- Restricting the columns before transposing selects the same rows afterwards. -/
+theorem transpose_subMat (A M N c0 C : PTm n)
+    (hC : Γ ⊢[PRAAx] le (c0 + C) N) :
+    Γ ⊢[PRAAx] matEq (subMat (transpose A M N) c0 zero C M)
+      (transpose (subMat A zero c0 M C) M C) C M := by
   unfold matEq matEqRow
-  ipra_enter [hi, hj] using [subst_cell, subst_rationalEq, subst_transpose, subst_identityMat]
-  ipra_scope [i, j] _ _
-  refine rationalEq_of_eq ((transpose_lookup _ _ _ _ _ hi hj).eqTrans ?_)
-  ipra_cases (eq_or_ne i j) as [he, hne] with [hi, hj]
-  · exact (identityMat_diag _ _ _ hj hi he.eqSymm).eqTrans (identityMat_diag _ _ _ hi hj he).eqSymm
-  · exact (identityMat_off _ _ _ hj hi (Order.ne_symm hne)).eqTrans
-      (identityMat_off _ _ _ hi hj hne).eqSymm
+  ipra_enter [hi, hj] with [hC]
+  ipra_scope [_, j] _ _ shifting [c0]
+  have row := le_trans (Order.add_lt_add_left c0' hi) hC
+  have col := le_congr (congrSucc (zero_add j).eqSymm) (.eqRefl _) hj
+  refine rationalEq_of_eq ((subMat_at _ _ _ _ _ _ _ hi hj).eqTrans ?_)
+  exact (transpose_lookup _ _ _ _ _ row col).eqTrans
+    ((transpose_lookup _ _ _ _ _ hi hj).eqTrans (subMat_at _ _ _ _ _ _ _ hj hi)).eqSymm
 
 theorem transpose_vcatMat (A B P Q N : PTm n) :
     Γ ⊢[PRAAx] matEq (transpose (vcatMat A B P Q N) (P + Q) N)
@@ -1466,7 +1471,7 @@ theorem determinant_blockUpperRight_zero_floor (r M p q : PTm n) (hr : Γ ⊢[PR
 #print axioms matMul_zero_left
 #print axioms matMul_zero_right
 #print axioms transpose_zeroMat
-#print axioms transpose_identityMat
+#print axioms transpose_subMat
 #print axioms transpose_vcatMat
 #print axioms transpose_hcatMat
 #print axioms transpose_blockDiagMat

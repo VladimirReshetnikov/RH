@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGramPullback
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixProducts
 import IPRADerivations.Core.Chain
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalLattice
@@ -11,7 +12,7 @@ theorems outside `GRH/`:
 
 - **Section 1 (Rectangular transpose laws, clearing congruence, and quadratic form floor)**:
   `qmul_embed_comm`, `wellFormedRect_transpose`, `integralRect_transpose`,
-  `transpose_congr_matEq`, `transpose_transpose`, `transpose_matMul`,
+  `transpose_congr_matEq`, `transpose_transpose` and `transpose_matMul` from `RationalMatrixTranspose`,
   `clearCost_congr_matEq`, `clearCost_transpose`, and
   `determinant_quadForm_ge_two_rowLatticeVal` (`2 * μ_p(T) ≤ v_p(det(Tᵀ G T))`).
 - **Section 2 (Coordinate-change invariance and single-block dominance)**:
@@ -35,37 +36,36 @@ set_option maxHeartbeats 800000
 namespace LeanProofs.IPRA.Analysis.RationalLocalOptimalCarry
 
 open_ipra
+export RationalMatrixTranspose
+  (wellFormedRect_transpose integralRect_transpose transpose_congr_matEq transpose_transpose transpose_matMul)
+open RationalGramPullback (metricGram_congr_matEq metricGram_right_factor matEq_gramMatrix_metricGram)
 open RationalDeterminantValuation (det_val_of_matEq det_val_mul_right det_val_split_mul)
 open LeanProofs.IPRA (two one)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
-open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
-open GaussianPolynomialDeterminantTerms (subst_cell)
 open GaussianRationalHorner (qmul)
-open GaussianRationalRowIndependence (transpose subst_transpose transpose_lookup)
+open GaussianRationalRowIndependence (transpose)
 open RationalGaussianEmbedding (scalarOne embed embed_congr embed_multiply)
 open RationalAlgebra (multiply_commutative)
-open RationalArgmin (rationalEq subst_rationalEq)
+open RationalArgmin (rationalEq)
 open RationalArithmetic (multiply)
-open RationalDeterminantGramMatrix (determinant_transpose gramMatrix gram_matrix_floor)
+open RationalDeterminantGramMatrix (determinant_transpose gramMatrix gram_matrix_floor gram_matrix_value)
 open RationalDeterminantPrimeFloor (integral_nonnegative two_sided_floor)
-open RationalDeterminantPrimeIntegral (integral subst_integral integralMatrix)
-open RationalDivision (rationalEq_refl rationalEq_symm rationalEq_trans rationalEq_of_eq)
+open RationalDeterminantPrimeIntegral (integral integralMatrix)
+open RationalDivision (rationalEq_refl rationalEq_symm rationalEq_trans)
 open RationalMatrixAlgebra (matMul_inverse_pair_left matMul_inverse_pair_right matMul_replace_left
-  matMul_replace_right wellFormedRect wellFormedRow wellFormedRect_at wellFormedRect_matMul
-  subst_wellFormedRect wellFormed_congr integralRect integralRectRow integralRect_at
-  integralRect_congr_matEq integralRect_matMul integralRect_identityMat integralMatrix_of_integralRect
-  subst_integralRect integral_congr matEq matEqRow matEq_at rationalEq_of_lookups matEq_refl matEq_symm
-  matEq_trans subst_matEq matMul matMul_congr_left matMul_congr_right matMul_assoc matMul_id_right
+  matMul_replace_right wellFormedRect_matMul integralRect integralRect_congr_matEq
+  integralRect_matMul integralRect_identityMat integralMatrix_of_integralRect
+  matEq matEq_refl matEq_symm matEq_trans matMul matMul_congr_left matMul_congr_right matMul_assoc matMul_id_right
   subst_matMul identityMat determinant_congr_matEq determinant_matMul determinant_identityMat)
 open RationalBlockMatrices (subMat hcatMat vcatMat integralRect_hcatMat)
-open RationalPrimeValuation (nonzero value subst_value ratio subst_ratio congr_value
+open RationalPrimeValuation (nonzero value ratio subst_ratio congr_value
   value_multiply)
 open RationalPrimeValuationOrder (value_one zle_refl zle_trans zle_congr zle_add zle_neg
   zle_antisymm nonzero_of_rationalEq)
 open RationalLocalSmith (nonzero_multiply_iff)
 open RationalLocalInversion (scaleMat subst_scaleMat scaleMat_congr_matEq scaleMat_mul_left
   scaleMat_mul_right integralRect_scaleMat wellFormedRect_scaleMat ratSmithInv
-  subst_ratSmithInv ratSmithInv_mul_right ratSmithInv_mul_left)
+  ratSmithInv_mul_right ratSmithInv_mul_left)
 open RationalLocalClearing (clearCost subst_clearCost colClearMat subst_colClearMat
   colClearMat_integral colClearMat_det_val colClearMat_clears colClearMat_optimal
   rowClearMat rowClearMat_integral rowClearMat_det_val rowClearMat_clears
@@ -101,51 +101,6 @@ theorem qmul_embed_comm (a b : PTm n) :
     Γ ⊢[PRAAx] qmul (embed a) (embed b) ≐ qmul (embed b) (embed a) :=
   (embed_multiply a b).eqSymm.eqTrans
     ((embed_congr (multiply_commutative a b)).eqTrans (embed_multiply b a))
-
-/-- Transposing a well-formed `M × N` matrix yields a well-formed `N × M` matrix. -/
-theorem wellFormedRect_transpose (A M N : PTm n)
-    (hA : Γ ⊢[PRAAx] wellFormedRect A M N) :
-    Γ ⊢[PRAAx] wellFormedRect (transpose A M N) N M := by
-  unfold wellFormedRect wellFormedRow
-  ipra_enter [hi, hj] with [hA] using
-    [subst_cell, subst_transpose, RationalNormalForm.subst_wellFormed, subst_wellFormedRect]
-  exact wellFormed_congr (transpose_lookup _ _ _ _ _ hi hj) (wellFormedRect_at hA hj hi)
-
-/-- Transposing a `p`-integral `M × N` matrix yields a `p`-integral `N × M` matrix. -/
-theorem integralRect_transpose (p A M N : PTm n)
-    (hA : Γ ⊢[PRAAx] integralRect p A M N) :
-    Γ ⊢[PRAAx] integralRect p (transpose A M N) N M := by
-  unfold integralRect integralRectRow
-  ipra_enter [hi, hj] with [hA] using [subst_cell, subst_transpose, subst_integral, subst_integralRect]
-  exact integral_congr (.eqRefl _) (transpose_lookup _ _ _ _ _ hi hj).eqSymm (integralRect_at hA hj hi)
-
-/-- Rectangular matrix equality is preserved by `transpose`. -/
-theorem transpose_congr_matEq {A B M N : PTm n} (h : Γ ⊢[PRAAx] matEq A B M N) :
-    Γ ⊢[PRAAx] matEq (transpose A M N) (transpose B M N) N M := by
-  unfold matEq matEqRow
-  ipra_enter [hi, hj] with [h] using [subst_cell, subst_transpose, subst_rationalEq, subst_matEq]
-  refine rationalEq_of_lookups (transpose_lookup _ _ _ _ _ hi hj) (transpose_lookup _ _ _ _ _ hi hj) ?_
-  exact matEq_at h hj hi
-
-/-- Double transpose recovers the original rectangular matrix entries. -/
-theorem transpose_transpose (A M N : PTm n) :
-    Γ ⊢[PRAAx] matEq (transpose (transpose A M N) N M) A M N := by
-  unfold matEq matEqRow
-  ipra_enter [hi, hj] using [subst_cell, subst_transpose, subst_rationalEq]
-  exact rationalEq_of_eq ((transpose_lookup _ _ _ _ _ hi hj).eqTrans (transpose_lookup _ _ _ _ _ hj hi))
-
-/-- Rectangular transpose reverses matrix multiplication: `(A · B)ᵀ = Bᵀ · Aᵀ`. -/
-theorem transpose_matMul (A B M K N : PTm n) :
-    Γ ⊢[PRAAx] matEq (transpose (matMul A B M K N) M N)
-      (matMul (transpose B K N) (transpose A M K) N K M) N M := by
-  unfold matEq matEqRow
-  ipra_enter [hi, hj] using [subst_cell, subst_rationalEq, subst_transpose, subst_matMul]
-  refine rationalEq_of_eq ((transpose_lookup _ _ _ _ _ hi hj).eqTrans ?_)
-  refine RationalMatrixAlgebra.matMul_cell_ext hj hi hi hj ?_
-  ipra_enter [hk] with [hi, hj] using [subst_cell, subst_transpose, RationalArithmetic.subst_multiply]
-  exact (multiply_commutative _ _).eqTrans
-    (RationalAlgebra.multiply_congr (transpose_lookup _ _ _ _ _ hi hk).eqSymm
-      (transpose_lookup _ _ _ _ _ hk hj).eqSymm)
 
 /-- `clearCost` is invariant under rectangular matrix equality `matEq`. -/
 theorem clearCost_congr_matEq (p A B M N : PTm n)
@@ -207,39 +162,13 @@ theorem determinant_quadForm_ge_two_rowLatticeVal (p G T M N : PTm n)
   let K := matMul (matMul (transpose S M N) G N M M) S N M N
   have hSpan := rowBasis_span_eq p T M N hp hNM
   have hSInt := rowBasisSpan_integral p T M N hp hNM
-  have hTTrans : Γ ⊢[PRAAx] matEq (transpose T M N)
-      (matMul (transpose R N N) (transpose S M N) N N M) N M :=
-    matEq_trans (transpose_congr_matEq hSpan) (transpose_matMul S R M N N)
-  have hQ_eq : Γ ⊢[PRAAx] matEq Q (matMul (matMul (transpose R N N) K N N N) R N N N) N N := by
-    have step1 : Γ ⊢[PRAAx] matEq Q
-        (matMul (matMul (matMul (transpose R N N) (transpose S M N) N N M) G N M M)
-          (matMul S R M N N) N M N) N N :=
-      matEq_trans (matMul_congr_left T N M N (matMul_congr_left G N M M hTTrans))
-        (matMul_congr_right (matMul (matMul (transpose R N N) (transpose S M N) N N M) G N M M)
-          N M N hSpan)
-    have step2 : Γ ⊢[PRAAx] matEq
-        (matMul (matMul (transpose R N N) (transpose S M N) N N M) G N M M)
-        (matMul (transpose R N N) (matMul (transpose S M N) G N M M) N N M) N M :=
-      matMul_assoc (transpose R N N) (transpose S M N) G N N M M
-    have step3 : Γ ⊢[PRAAx] matEq
-        (matMul (matMul (transpose R N N) (matMul (transpose S M N) G N M M) N N M)
-          (matMul S R M N N) N M N)
-        (matMul (matMul (matMul (transpose R N N) (matMul (transpose S M N) G N M M) N N M)
-          S N M N) R N N N) N N :=
-      matEq_symm (matMul_assoc
-        (matMul (transpose R N N) (matMul (transpose S M N) G N M M) N N M) S R N M N N)
-    have step4 : Γ ⊢[PRAAx] matEq
-        (matMul (matMul (transpose R N N) (matMul (transpose S M N) G N M M) N N M) S N M N)
-        (matMul (transpose R N N) K N N N) N N :=
-      matMul_assoc (transpose R N N) (matMul (transpose S M N) G N M M) S N N M N
-    exact ipra_chain matEq_trans [step1, matMul_congr_left (matMul S R M N N) N M N step2, step3,
-      matMul_congr_left R N N N step4]
+  have hQ_eq : Γ ⊢[PRAAx] matEq Q (matMul (matMul (transpose R N N) K N N N) R N N N) N N :=
+    matEq_trans (metricGram_congr_matEq (matEq_refl G M M) hSpan)
+      (metricGram_right_factor G S R M N N)
   have hSplit1 := det_val_split_mul hp hQ_eq hdet
   have hNzRK := hSplit1.andE₁
   have hNzR := hSplit1.andE₂.andE₁
   have hSplit2 := det_val_split_mul hp (matEq_refl (matMul (transpose R N N) K N N N) N N) hNzRK
-  have hNzRT := hSplit2.andE₁
-  have hNzK := hSplit2.andE₂.andE₁
   have hrank : Γ ⊢[PRAAx] hasFullColRank p T M N :=
     fullColRank_of_witness p T (rowBasisCoord p T M N) M N hp hNM
       (rowBasisCoord_integral p T M N hp hNM) hNzR
@@ -441,23 +370,14 @@ theorem filteredCost_metric_change_invariance (p H0 H1 T T1 Z Z1 E M N c : PTm n
   have hInv := filteredRowCost_mul_right_inv p T E Z M N c hp hNM hrank hdetE
   have hCong := filteredRowCost_congr_matEq p (matMul T E M N N) T1 (matMul Einv Z N N c) Z1 M N c
     hp hNM (matEq_symm hT) hZ1_eq hInv.andE₁
-  have hETVal := congr_value p (determinant (transpose E N N) N) (determinant E N) hp hdetE
-    (determinant_transpose E N)
-  have hETH0 := det_val_mul_right hp hETVal.andE₁ hH0
-  have hETH0E := det_val_mul_right hp hETH0.andE₁ hdetE
-  have hH1Val := det_val_of_matEq hp hH hETH0E.andE₁
+  have gram := gram_matrix_value p H0 E N hp hH0 hdetE
+  have hH1Val := det_val_of_matEq hp
+    (matEq_trans hH (matEq_symm (matEq_gramMatrix_metricGram H0 E N))) gram.andE₁
   refine .andI hCong.andE₁ (.andI hH1Val.andE₁ (ZT.derive ?_))
-  have eCong := ZT.toZ_eq hCong.andE₂
-  have eInv := ZT.toZ_eq hInv.andE₂
-  have eH1 := ZT.toZ_eq hH1Val.andE₂
-  have eETH0E := ZT.toZ_eq hETH0E.andE₂
-  have eETH0 := ZT.toZ_eq hETH0.andE₂
-  have eET := ZT.toZ_eq hETVal.andE₂
-  have eTwo : ZT.toZ Γ (ZT.ofNat two) = 2 := by
-    simp only [ZT.toZ_ofNat, two, one, Q.mk_succ, Q.mk_zero, map_add, map_one, map_zero]
-    ring
-  simp only [ZT.toZ_sub, ZT.toZ_mul, ZT.toZ_add, eTwo] at eCong eInv eH1 eETH0E eETH0 eET ⊢
-  linear_combination 2 * (eInv - eCong) - (eH1 + eETH0E + eETH0 + eET)
+  have cost := ZT.eq_trans (ZT.eq_symm hCong.andE₂) hInv.andE₂
+  have volume := ZT.eq_trans hH1Val.andE₂ gram.andE₂
+  simp only [ZT.toZ_sub, ZT.toZ_mul, ZT.toZ_eq cost, ZT.toZ_eq volume, ZT.toZ_add]
+  ring
 
 /-- Canonical automatic version of `filteredCost_metric_change_invariance` for
 `T₁ = T · E`, `Z₁ = E⁻¹ · Z`, `H₁ = Eᵀ H₀ E`. -/
@@ -933,11 +853,6 @@ theorem filteredStackGain_vcat_ge_top (p T1 T2 Y Z M1 M2 u c : PTm n) (k : ZT n)
     hrank1
 
 #print axioms qmul_embed_comm
-#print axioms wellFormedRect_transpose
-#print axioms integralRect_transpose
-#print axioms transpose_congr_matEq
-#print axioms transpose_transpose
-#print axioms transpose_matMul
 #print axioms clearCost_congr_matEq
 #print axioms clearCost_transpose
 #print axioms determinant_quadForm_ge_two_rowLatticeVal

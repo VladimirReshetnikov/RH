@@ -204,43 +204,19 @@ theorem matMul_sub_right (A B C M K N : PTm n) :
 theorem transpose_matAdd (A B M N : PTm n) :
     Γ ⊢[PRAAx] matEq (transpose (matAdd A B M N) M N)
       (matAdd (transpose A M N) (transpose B M N) N M) N M := by
-  refine matEq_intro (transpose (matAdd A B M N) M N)
-      (matAdd (transpose A M N) (transpose B M N) N M) N M ?_
-  let A₂ := Syn.shift (Syn.shift A)
-  let B₂ := Syn.shift (Syn.shift B)
-  let M₂ := Syn.shift (Syn.shift M)
-  let N₂ := Syn.shift (Syn.shift N)
-  let Δ := lt (var 0) M₂ :: lt (var 1) N₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have h1 : Δ ⊢[PRAAx] cell (transpose (matAdd A₂ B₂ M₂ N₂) M₂ N₂) (var 1) (var 0) ≐
-      add (cell A₂ (var 0) (var 1)) (cell B₂ (var 0) (var 1)) :=
-    (transpose_lookup (matAdd A₂ B₂ M₂ N₂) M₂ N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0).eqTrans
-      (matAdd_at A₂ B₂ M₂ N₂ (var 0) (var 1) Prf.hyp0 Prf.hyp1)
-  have h2 : Δ ⊢[PRAAx] cell (matAdd (transpose A₂ M₂ N₂) (transpose B₂ M₂ N₂) N₂ M₂) (var 1) (var 0) ≐
-      add (cell A₂ (var 0) (var 1)) (cell B₂ (var 0) (var 1)) :=
-    (matAdd_at (transpose A₂ M₂ N₂) (transpose B₂ M₂ N₂) N₂ M₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0).eqTrans
-      (add_congr
-        (transpose_lookup A₂ M₂ N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0)
-        (transpose_lookup B₂ M₂ N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0))
-  simpa only [Δ, A₂, B₂, M₂, N₂, Syn.shift, subst_transpose, subst_matAdd] using
-    rationalEq_of_eq (h1.eqTrans h2.eqSymm)
+  unfold matEq RationalMatrixAlgebra.matEqRow
+  ipra_enter [hi, hj]
+  refine rationalEq_of_eq ((transpose_lookup _ _ _ _ _ hi hj).eqTrans ?_)
+  refine (matAdd_at _ _ _ _ _ _ hj hi).eqTrans (.eqTrans ?_ (matAdd_at _ _ _ _ _ _ hi hj).eqSymm)
+  exact (add_congr (transpose_lookup _ _ _ _ _ hi hj) (transpose_lookup _ _ _ _ _ hi hj)).eqSymm
 
 theorem transpose_matNeg (A M N : PTm n) :
     Γ ⊢[PRAAx] matEq (transpose (matNeg A M N) M N) (matNeg (transpose A M N) N M) N M := by
-  refine matEq_intro (transpose (matNeg A M N) M N) (matNeg (transpose A M N) N M) N M ?_
-  let A₂ := Syn.shift (Syn.shift A)
-  let M₂ := Syn.shift (Syn.shift M)
-  let N₂ := Syn.shift (Syn.shift N)
-  let Δ := lt (var 0) M₂ :: lt (var 1) N₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have h1 : Δ ⊢[PRAAx] cell (transpose (matNeg A₂ M₂ N₂) M₂ N₂) (var 1) (var 0) ≐
-      negative (cell A₂ (var 0) (var 1)) :=
-    (transpose_lookup (matNeg A₂ M₂ N₂) M₂ N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0).eqTrans
-      (matNeg_at A₂ M₂ N₂ (var 0) (var 1) Prf.hyp0 Prf.hyp1)
-  have h2 : Δ ⊢[PRAAx] cell (matNeg (transpose A₂ M₂ N₂) N₂ M₂) (var 1) (var 0) ≐
-      negative (cell A₂ (var 0) (var 1)) :=
-    (matNeg_at (transpose A₂ M₂ N₂) N₂ M₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0).eqTrans
-      (negative_congr (transpose_lookup A₂ M₂ N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0))
-  simpa only [Δ, A₂, M₂, N₂, Syn.shift, subst_transpose, subst_matNeg] using
-    rationalEq_of_eq (h1.eqTrans h2.eqSymm)
+  unfold matEq RationalMatrixAlgebra.matEqRow
+  ipra_enter [hi, hj]
+  refine rationalEq_of_eq ((transpose_lookup _ _ _ _ _ hi hj).eqTrans ?_)
+  refine (matNeg_at _ _ _ _ _ hj hi).eqTrans (.eqTrans ?_ (matNeg_at _ _ _ _ _ hi hj).eqSymm)
+  exact (negative_congr (transpose_lookup _ _ _ _ _ hi hj)).eqSymm
 
 theorem transpose_matSub (A B M N : PTm n) :
     Γ ⊢[PRAAx] matEq (transpose (matSub A B M N) M N)
@@ -251,22 +227,11 @@ theorem transpose_matSub (A B M N : PTm n) :
 theorem transpose_scaleMat (s A M N : PTm n) :
     Γ ⊢[PRAAx] matEq (transpose (scaleMat s A M N) M N)
       (scaleMat s (transpose A M N) N M) N M := by
-  refine matEq_intro (transpose (scaleMat s A M N) M N) (scaleMat s (transpose A M N) N M) N M ?_
-  let s₂ := Syn.shift (Syn.shift s)
-  let A₂ := Syn.shift (Syn.shift A)
-  let M₂ := Syn.shift (Syn.shift M)
-  let N₂ := Syn.shift (Syn.shift N)
-  let Δ := lt (var 0) M₂ :: lt (var 1) N₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have h1 : Δ ⊢[PRAAx] cell (transpose (scaleMat s₂ A₂ M₂ N₂) M₂ N₂) (var 1) (var 0) ≐
-      multiply s₂ (cell A₂ (var 0) (var 1)) :=
-    (transpose_lookup (scaleMat s₂ A₂ M₂ N₂) M₂ N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0).eqTrans
-      (scaleMat_at s₂ A₂ M₂ N₂ (var 0) (var 1) Prf.hyp0 Prf.hyp1)
-  have h2 : Δ ⊢[PRAAx] cell (scaleMat s₂ (transpose A₂ M₂ N₂) N₂ M₂) (var 1) (var 0) ≐
-      multiply s₂ (cell A₂ (var 0) (var 1)) :=
-    (scaleMat_at s₂ (transpose A₂ M₂ N₂) N₂ M₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0).eqTrans
-      (multiply_congr (.eqRefl s₂) (transpose_lookup A₂ M₂ N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0))
-  simpa only [Δ, s₂, A₂, M₂, N₂, Syn.shift, subst_transpose, subst_scaleMat] using
-    rationalEq_of_eq (h1.eqTrans h2.eqSymm)
+  unfold matEq RationalMatrixAlgebra.matEqRow
+  ipra_enter [hi, hj]
+  refine rationalEq_of_eq ((transpose_lookup _ _ _ _ _ hi hj).eqTrans ?_)
+  refine (scaleMat_at _ _ _ _ _ _ hj hi).eqTrans (.eqTrans ?_ (scaleMat_at _ _ _ _ _ _ hi hj).eqSymm)
+  exact (multiply_congr (.eqRefl _) (transpose_lookup _ _ _ _ _ hi hj)).eqSymm
 
 /-! ## Section 2: Rational Matrix Trace (`matTrace`) and Rectangular Cyclicity -/
 

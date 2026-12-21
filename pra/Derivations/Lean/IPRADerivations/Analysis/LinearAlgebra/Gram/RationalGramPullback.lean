@@ -1,6 +1,6 @@
-import IPRADerivations.Analysis.LinearAlgebra.Local.RationalBlockTriangular
-import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalOptimalCarry
-import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixProducts
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixTranspose
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixQuotient
+import IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalDeterminantGramMatrix
 import IPRADerivations.Core.Chain
 
 /-!
@@ -19,7 +19,7 @@ namespace LeanProofs.IPRA.Analysis
 open_ipra
 open GaussianRationalRowIndependence (transpose subst_transpose)
 open RationalDeterminantGramMatrix (gramMatrix)
-open RationalLocalOptimalCarry (transpose_congr_matEq transpose_matMul)
+open RationalMatrixTranspose (transpose_congr_matEq transpose_matMul transpose_identityMat)
 open RationalMatrixAlgebra
   (matEq matEq_refl matEq_symm matEq_trans matMul subst_matMul matEq_matMul
    matEq_matMul_product matMul_congr_left identityMat)
@@ -57,7 +57,7 @@ theorem metricGram_right_factor (G M B m r s : PTm n) :
 theorem metricGram_id_basis (G m : PTm n) :
     Γ ⊢[PRAAx] matEq (metricGram G (identityMat m) m m) G m m := by
   dsimp only [metricGram]
-  ipra_mat_mul [RationalBlockTriangular.transpose_identityMat (Γ := Γ) m]
+  ipra_mat_mul [transpose_identityMat (Γ := Γ) m]
 
 /-- The square determinant and rectangular product conventions agree cell by cell. -/
 theorem matEq_gramMatrix_metricGram (G B m : PTm n) :

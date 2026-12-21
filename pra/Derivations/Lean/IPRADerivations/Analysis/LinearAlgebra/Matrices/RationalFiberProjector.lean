@@ -16,10 +16,9 @@ namespace LeanProofs.IPRA.Analysis.RationalFiberProjector
 
 open_ipra
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalSyntheticBounds (natCode natCode_congr)
+open GaussianRationalSyntheticBounds (natCode_congr)
 open RationalAlgebra (multiply_congr multiply_commutative)
 open RationalArgmin (rationalEq subst_rationalEq)
-open RationalArithmetic (multiply)
 open RationalCyclicAction (commutes flip)
 open RationalDivision (rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans
   multiply_rationalEq_congr multiply_zero_left multiply_zero_right multiply_one_left rationalEq_recode)
@@ -28,8 +27,7 @@ open RationalGramDiagonal (weightList weight_read subst_weightList)
 open RationalIndependentColumns (complement selectedProjector commutes_selected commute_complement)
 open RationalMatrixAlgebra
 open RationalMatrixFamilies (rowBody row_at supportedOn)
-open private transpose_diagMat from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
+open RationalMatrixTranspose (transpose_diagMat)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {A M N z w i j : PTm n} {row col : PTm 2}
 

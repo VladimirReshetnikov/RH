@@ -254,32 +254,7 @@ theorem diagonal_eq_diagMat (S m : PTm n) :
       exact rationalEq_of_eq ((hD.wk.eqTrans hc).eqTrans hd.eqSymm)
   simpa only [Δ, S₂, m₂, Syn.shift, subst_diagonal, subst_diagMat] using hres
 
-/-- Every diagonal matrix `diagMat m S` is symmetric under transpose. -/
-theorem transpose_diagMat (m S : PTm n) :
-    Γ ⊢[PRAAx] matEq (transpose (diagMat m S) m m) (diagMat m S) m m := by
-  refine matEq_intro _ _ _ _ ?_
-  let m₂ := Syn.shift (Syn.shift m)
-  let S₂ := Syn.shift (Syn.shift S)
-  let Δ := lt (var 0) m₂ :: lt (var 1) m₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hT := transpose_lookup (Γ := Δ) (diagMat m₂ S₂) m₂ m₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  have hres : Δ ⊢[PRAAx] rationalEq (cell (transpose (diagMat m₂ S₂) m₂ m₂) (var 1) (var 0))
-      (cell (diagMat m₂ S₂) (var 1) (var 0)) := by
-    refine .orE (eq_or_ne (var 1) (var 0)) ?_ ?_
-    · have hL := diagMat_diag (Γ := (var 1 ≐ var 0) :: Δ) m₂ S₂ (var 0) (var 1)
-        Prf.hyp0.wk Prf.hyp1.wk Prf.hyp0.eqSymm
-      have hR := diagMat_diag (Γ := (var 1 ≐ var 0) :: Δ) m₂ S₂ (var 1) (var 0)
-        Prf.hyp1.wk Prf.hyp0.wk Prf.hyp0
-      have hE : ((var 1 ≐ var 0) :: Δ) ⊢[PRAAx] entry S₂ (var 0) ≐ entry S₂ (var 1) :=
-        Foundations.SequenceComposition.entry_congr (.eqRefl S₂) Prf.hyp0.eqSymm
-      exact rationalEq_of_eq (((hT.wk.eqTrans hL).eqTrans hE).eqTrans hR.eqSymm)
-    · have hneSymm : (neg (var 1 ≐ var 0) :: Δ) ⊢[PRAAx] neg (var 0 ≐ var 1) :=
-        .impI (.impE (Prf.hyp0 : (neg (var 1 ≐ var 0) :: Δ) ⊢[PRAAx] _).wk Prf.hyp0.eqSymm)
-      have hL := diagMat_off (Γ := neg (var 1 ≐ var 0) :: Δ) m₂ S₂ (var 0) (var 1)
-        Prf.hyp0.wk Prf.hyp1.wk hneSymm
-      have hR := diagMat_off (Γ := neg (var 1 ≐ var 0) :: Δ) m₂ S₂ (var 1) (var 0)
-        Prf.hyp1.wk Prf.hyp0.wk Prf.hyp0
-      exact rationalEq_of_eq ((hT.wk.eqTrans hL).eqTrans hR.eqSymm)
-  simpa only [Δ, m₂, S₂, Syn.shift, subst_transpose, subst_diagMat] using hres
+export RationalMatrixTranspose (transpose_diagMat)
 
 /-- `scaledFrame b U m x` agrees cellwise with the matrix product `invScaleDiag b m x * U`. -/
 theorem scaledFrame_eq_matMul (b : PTm 2) (U m x : PTm n) :

@@ -16,7 +16,8 @@ open RationalLocalDefect (matMul_subMat_rows)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (metricGram)
 open RationalMetricPairing (pairing)
-open private subMat_matMul transpose_subMat from
+open RationalBlockTriangular (transpose_subMat)
+open private subMat_matMul from
   IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {e : PTm n}

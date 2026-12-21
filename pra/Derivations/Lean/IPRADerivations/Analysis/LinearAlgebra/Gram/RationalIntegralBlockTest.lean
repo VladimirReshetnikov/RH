@@ -9,11 +9,9 @@ namespace LeanProofs.IPRA.Analysis.RationalSelectedTests
 open_ipra
 open GaussianRationalRowIndependence (transpose)
 open RationalBlockMatrices (subMat)
-open RationalBlockTriangular (zeroMat matMul_zero_right)
+open RationalBlockTriangular (transpose_subMat zeroMat matMul_zero_right)
 open RationalLocalDefect (matMul_subMat_rows matEq_subMat)
 open RationalMatrixAlgebra
-open private transpose_subMat from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {H E X b e h p i : PTm n}
 

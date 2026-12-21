@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPermutationMatrix
-import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalOptimalCarry
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixTranspose
 import IPRADerivations.Combinatorics.FiniteRetraction
 
 /-! # Selection and insertion of a list of coordinates
@@ -19,7 +19,7 @@ open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalRowIndependence (transpose subst_transpose transpose_lookup)
 open RationalArgmin (rationalEq subst_rationalEq)
 open RationalDivision (rationalEq_of_eq rationalEq_trans)
-open RationalLocalOptimalCarry (transpose_matMul transpose_transpose)
+open RationalMatrixTranspose (transpose_matMul transpose_transpose)
 open RationalMatrixAlgebra
 open RationalPermutationMatrix (selectRows subst_selectRows select_at select_row)
 open RationalRowSpanGaussianEmbedding (combination_congr)

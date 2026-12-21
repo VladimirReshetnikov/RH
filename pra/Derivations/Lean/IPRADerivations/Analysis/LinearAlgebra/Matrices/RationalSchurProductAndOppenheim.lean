@@ -51,111 +51,84 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (sequence entry subst_sequenc
   sequence_decode)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalFiberVandermonde (table subst_table table_lookup)
-open GaussianRationalHorner (qzero qmul subst_qmul)
+open GaussianRationalHorner (qzero subst_qmul)
 open GaussianRationalMatrixFiniteSums (scalarDot scalarData scalarBody scalar_body_at)
 open GaussianRationalRowIndependence (transpose transpose_lookup subst_transpose)
 open GaussianRationalSyntheticBounds (natCode subst_natCode)
 open GaussianScalarColumnSelection (cell_congr)
-open RationalArgmin (rationalEq rationalLE subst_rationalEq subst_rationalLE
-  rationalLE_congr rationalEq_congr reflexive transitive antisymm eq_le)
+open RationalArgmin (rationalEq rationalLE subst_rationalEq subst_rationalLE reflexive transitive eq_le)
 open RationalAlgebra (add_congr multiply_congr negative_congr add_commutative add_associative
   multiply_commutative multiply_associative multiply_add multiply_negative positive_product)
 open RationalArithmetic (add multiply negative recode subst_add subst_multiply subst_negative)
-open RationalDivision (subtract subst_subtract subtract_congr divide subst_divide divide_congr
-  divide_rationalEq_congr reciprocal subst_reciprocal positive subst_positive
-  rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans rationalEq_recode
-  rationalEq_add_congr rationalEq_multiply_congr rationalEq_negative_congr
-  rationalEq_subtract_congr add_rationalEq_congr multiply_rationalEq_congr
-  add_zero_right add_subtract_cancel add_subtract_cancel_left
-  subtract_self subtract_zero_right multiply_zero_left multiply_zero_right
-  multiply_one_right positive_nonzero
-  rationalEq_add_zero_left rationalEq_multiply_one_left)
-open RationalFiniteSum (sum subst_sum term)
-open RationalGaussianEmbedding (scalarZero scalarOne embed subst_scalarZero subst_scalarOne
-  embed_congr embed_eq_iff embed_zero embed_multiply embed_canonical)
-open RationalNormalForm (wellFormed)
+open RationalDivision
+  (subtract subst_subtract divide subst_divide divide_congr divide_rationalEq_congr reciprocal
+   subst_reciprocal positive subst_positive rationalEq_of_eq rationalEq_refl rationalEq_symm
+   rationalEq_trans rationalEq_recode rationalEq_add_congr rationalEq_multiply_congr add_zero_right
+   add_subtract_cancel subtract_self subtract_zero_right multiply_zero_left multiply_zero_right
+   multiply_one_right positive_nonzero rationalEq_add_zero_left rationalEq_multiply_one_left)
+open RationalFiniteSum (subst_sum)
+open RationalGaussianEmbedding
+  (scalarZero scalarOne embed subst_scalarZero subst_scalarOne embed_eq_iff embed_multiply embed_canonical)
 open RationalPrimeValuation (nonzero subst_nonzero)
 open RationalPrimeValuationOrder (nonzero_of_rationalEq)
-open RationalScalarPowerGaussianEmbedding (power subst_power power_zero power_succ)
+open RationalScalarPowerGaussianEmbedding (power subst_power)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
-open RationalMatrixAlgebra (identityMat subst_identityMat identityMat_at identityMat_diag
-  identityMat_off diagMat subst_diagMat diagMat_at diagMat_diag diagMat_off
-  matMul_diag_left matMul_diag_right
-  matEq subst_matEq matEq_intro matEq_at matEq_refl matEq_symm matEq_trans matEq_of_eq
-  matMul subst_matMul matMul_cell_embedding matMul_congr matEq_matMul matMul_congr_left matMul_congr_right
-  matMul_assoc matMul_id_left matMul_id_right
-  determinant_congr determinant_congr_matEq determinant_matMul determinant_identityMat
-  qsum_single_term)
+open RationalMatrixAlgebra
+  (identityMat subst_identityMat identityMat_diag identityMat_off diagMat subst_diagMat matMul_diag_left
+   matMul_diag_right matEq subst_matEq matEq_intro matEq_at matEq_refl matEq_symm matEq_trans matEq_of_eq
+   matMul subst_matMul matMul_cell_embedding matEq_matMul matMul_congr_left matMul_id_left matMul_id_right
+   determinant_congr determinant_congr_matEq determinant_identityMat qsum_single_term)
 open RationalRowSpanGaussianEmbedding (matrix matrix_lookup subst_matrix)
-open RationalBlockMatrices (subMat subst_subMat subMat_at
-  hcatMat subst_hcatMat hcatMat_left hcatMat_right
-  vcatMat subst_vcatMat vcatMat_top vcatMat_bot
-  blockDiagMat subst_blockDiagMat blockDiagMat_tl blockDiagMat_tr blockDiagMat_bl blockDiagMat_br)
-open RationalBlockTriangular (zeroMat subst_zeroMat zeroMat_at matNeg subst_matNeg matNeg_at
-  matNeg_congr_matEq matAdd subst_matAdd matAdd_at matAdd_congr_matEq matAdd_zero_left
-  matAdd_zero_right matAdd_neg_cancel matAdd_comm matAdd_assoc
-  transpose_zeroMat transpose_identityMat matEq_vcatMat matEq_hcatMat determinant_transpose)
-open RationalLocalInversion (scaleMat subst_scaleMat scaleMat_at scaleMat_congr_matEq
-  scaleMat_mul_left scaleMat_mul_right scaleMat_scaleMat scaleMat_one determinant_scaleMat)
-open RationalLocalOptimalCarry (transpose_congr_matEq transpose_transpose transpose_matMul)
+open RationalBlockMatrices
+  (subMat subst_subMat subMat_at subst_hcatMat vcatMat subst_vcatMat blockDiagMat subst_blockDiagMat
+   blockDiagMat_tl blockDiagMat_tr blockDiagMat_bl blockDiagMat_br)
+open RationalBlockTriangular
+  (zeroMat subst_zeroMat zeroMat_at matNeg subst_matNeg matNeg_at matAdd subst_matAdd matAdd_at
+   matAdd_congr_matEq matAdd_comm transpose_zeroMat transpose_identityMat)
+open RationalLocalInversion (scaleMat subst_scaleMat scaleMat_at scaleMat_congr_matEq)
+open RationalLocalOptimalCarry (transpose_congr_matEq)
 open RationalLocalSmith (isDiagMat isDiagMat_intro)
 open RationalLocalDefect (subMat_congr_args
   matEq_subMat matEq_vcat_subMat)
-open RationalLocalExceptional (matMul_add_right matMul_add_left matNeg_eq_scaleMat
-  matMul_neg_left matMul_neg_right scaleMat_add scaleMat_neg)
-open RationalBlockSchur (blk subst_blk blk_at blk_congr_matEq blockSchur subst_blockSchur
-  blockSchur_congr_matEq determinant_blockSchur)
-open RationalKroneckerProduct (matKron subst_matKron matKron_at matKron_congr_matEq
-  matKron_add_left matKron_add_right matKron_sub_left matKron_sub_right
-  matKron_scale_left matKron_scale_right symmetric_matKron determinant_zero)
-open RationalSymmetricFactorization (symmetric subst_symmetric symmetric_at
-  positivePivots subst_positivePivots positive_pivots_nonzero
-  pivotWeight scaledFactor subst_scaledFactor
-  choleskyTerm subst_choleskyTerm choleskySum subst_choleskySum
-  cholesky_term_at cholesky_sum_identity sum_eq_zero_at
-  symmetric_positive_nonzero)
-open RationalMatrixTraceAndProjectors (matSub subst_matSub matSub_at matSub_congr_matEq
-  matSub_zero_right matSub_self matAdd_sub_cancel
-  matTrace subst_matTrace matTrace_congr_matEq
-  metricGram subst_metricGram metricGram_symmetric)
-open RationalPositiveDefiniteInverse (ratInv subst_ratInv ratInv_mul_left ratInv_mul_right
-  ratInv_congr_matEq ratInv_symmetric
-  symmetric_to_matEq_transpose symmetric_of_matEq_transpose
-  positive_nonneg positive_reciprocal positive_mul
-  rationalLE_of_rationalEq rationalLE_of_rationalEq_left rationalLE_of_rationalEq_right
-  rationalLE_add_nonneg rationalLE_mul_nonneg
-  bilinearForm subst_bilinearForm quadForm subst_quadForm stdBasisVec subst_stdBasisVec
-  quadForm_nonneg pd_diag_positive short_vector_coord_box_bound)
-open RationalOrthogonalBasis (positive_of_rationalEq positive_of_le_pos positive_congr
-  symmetric_congr_matEq positivePivots_zero positivePivots_congr_matEq subMat_full)
-open RationalPositiveDefiniteEquivalence (symmetric_identityMat quadForm_zeroMat
-  posSemiDef subst_posSemiDef posDef subst_posDef
-  loewnerLe subst_loewnerLe posSemiDef_at posDef_at loewnerLe_at
-  quadForm_congr_matEq quadForm_metricGram quadForm_stdBasisVec quadForm_zero_vec
-  quadForm_matAdd_metric quadForm_matSub_metric quadForm_scaleMat quadForm_blockDiagMat
-  quadForm_schur_split quadForm_schurLift schurShiftVec schurLiftVec
-  symmetric_principal_subMat symmetric_scaleMat symmetric_matAdd symmetric_matSub
-  symmetric_blockDiagMat symmetric_diagMat
-  posDef_of_positivePivots posSemiDef_of_positivePivots
-  positivePivots_scaleMat positivePivots_matAdd_psd positivePivots_identityMat
-  positivePivots_principal_subMat positivePivots_ratInv positivePivots_matKron
-  positivePivots_blockMetric positivePivots_weightedTraceMetric
-  positivePivots_of_isDiagMat)
-open RationalLoewnerAndFischer (determinant_one positive_right_of_mul_pos positive_power
-  rationalLE_mul_pos_left rationalLE_cancel_pos_left
-  loewnerLe_refl loewnerLe_trans loewnerLe_iff_posSemiDef_matSub loewnerLe_congr_matEq
-  loewnerLe_scaleMat loewnerLe_add positivePivots_of_loewnerLe
-  positive_determinant_of_positivePivots)
-open RationalStarAlgebraTraceForm (blockMetric subst_blockMetric traceForm subst_traceForm
-  weightedTraceMetric subst_weightedTraceMetric
-  traceForm_symmetric_of_hermitian determinant_traceForm determinant_traceForm_gram
-  weightedTraceMetric_gram_factor determinant_weightedTraceMetric ratInv_weightedTraceMetric)
-open RationalSpectralAndTraceBounds (posSemiDef_congr_matEq posSemiDef_metricGram
-  nonneg_of_add_pos_mul_nonneg posDef_trace_pos
-  diagProd subst_diagProd diagProd_zero diagProd_succ
-  hadamard_det_le_diag_prod rayleigh_lower_inv_trace rayleigh_lower_det_trace
-  changeOfBasis_entry_sq_le_det_trace det_le_trace_amgm
-  ratInv_trace_le_mul_trace_pow_div_det_mul ratInv_trace_le_mul_trace_pow_div_det)
+open RationalBlockSchur (subst_blk blockSchur subst_blockSchur determinant_blockSchur)
+open RationalKroneckerProduct
+  (matKron subst_matKron matKron_add_left matKron_add_right matKron_sub_left matKron_sub_right
+   matKron_scale_left matKron_scale_right symmetric_matKron determinant_zero)
+open RationalSymmetricFactorization
+  (symmetric subst_symmetric positivePivots subst_positivePivots pivotWeight scaledFactor subst_scaledFactor
+   choleskyTerm subst_choleskyTerm choleskySum subst_choleskySum cholesky_term_at cholesky_sum_identity
+   sum_eq_zero_at symmetric_positive_nonzero)
+open RationalMatrixTraceAndProjectors
+  (matSub subst_matSub matSub_at matSub_congr_matEq matTrace subst_matTrace metricGram subst_metricGram)
+open RationalPositiveDefiniteInverse
+  (ratInv subst_ratInv ratInv_congr_matEq ratInv_symmetric symmetric_to_matEq_transpose
+   symmetric_of_matEq_transpose positive_nonneg positive_reciprocal positive_mul rationalLE_of_rationalEq
+   rationalLE_of_rationalEq_left rationalLE_of_rationalEq_right rationalLE_add_nonneg rationalLE_mul_nonneg
+   bilinearForm subst_bilinearForm quadForm subst_quadForm subst_stdBasisVec quadForm_nonneg
+   pd_diag_positive)
+open RationalOrthogonalBasis
+  (positive_of_rationalEq symmetric_congr_matEq positivePivots_zero positivePivots_congr_matEq subMat_full)
+open RationalPositiveDefiniteEquivalence
+  (symmetric_identityMat quadForm_zeroMat posSemiDef subst_posSemiDef subst_posDef loewnerLe subst_loewnerLe
+   posSemiDef_at loewnerLe_at quadForm_congr_matEq quadForm_matAdd_metric quadForm_matSub_metric
+   quadForm_scaleMat quadForm_blockDiagMat quadForm_schur_split quadForm_schurLift schurShiftVec
+   schurLiftVec symmetric_principal_subMat symmetric_scaleMat symmetric_matAdd symmetric_matSub
+   symmetric_blockDiagMat symmetric_diagMat posSemiDef_of_positivePivots positivePivots_scaleMat
+   positivePivots_matAdd_psd positivePivots_identityMat positivePivots_principal_subMat
+   positivePivots_ratInv positivePivots_matKron positivePivots_weightedTraceMetric
+   positivePivots_of_isDiagMat)
+open RationalLoewnerAndFischer
+  (determinant_one positive_right_of_mul_pos positive_power rationalLE_mul_pos_left loewnerLe_trans
+   loewnerLe_iff_posSemiDef_matSub loewnerLe_congr_matEq positivePivots_of_loewnerLe
+   positive_determinant_of_positivePivots)
+open RationalStarAlgebraTraceForm
+  (subst_blockMetric traceForm subst_traceForm weightedTraceMetric subst_weightedTraceMetric
+   determinant_traceForm determinant_weightedTraceMetric)
+open RationalSpectralAndTraceBounds
+  (posSemiDef_congr_matEq posSemiDef_metricGram nonneg_of_add_pos_mul_nonneg posDef_trace_pos diagProd
+   subst_diagProd diagProd_zero diagProd_succ hadamard_det_le_diag_prod rayleigh_lower_inv_trace
+   rayleigh_lower_det_trace changeOfBasis_entry_sq_le_det_trace det_le_trace_amgm
+   ratInv_trace_le_mul_trace_pow_div_det)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -491,36 +464,6 @@ def diagFromColVec (u m : PTm n) : PTm n := diagMat m (colVecList u m)
 
 ipra_subst diagFromColVec [subst_diagMat, subst_colVecList]
 
-private theorem diagFromColVec_diag (u m i j : PTm n) (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j m)
-    (heq : Γ ⊢[PRAAx] i ≐ j) :
-    Γ ⊢[PRAAx] cell (diagFromColVec u m) i j ≐ cell u i zero :=
-  (diagMat_diag m (colVecList u m) i j hi hj heq).eqTrans (colVecList_at u m i hi)
-
-private theorem diagFromColVec_off (u m i j : PTm n) (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j m)
-    (hne : Γ ⊢[PRAAx] neg (i ≐ j)) :
-    Γ ⊢[PRAAx] cell (diagFromColVec u m) i j ≐ scalarZero :=
-  diagMat_off m (colVecList u m) i j hi hj hne
-
-private theorem transpose_diagFromColVec (u m : PTm n) :
-    Γ ⊢[PRAAx] matEq (transpose (diagFromColVec u m) m m) (diagFromColVec u m) m m := by
-  refine matEq_intro _ _ m m ?_
-  let u₂ := Syn.shift (Syn.shift u); let m₂ := Syn.shift (Syn.shift m)
-  let r : PTm (n + 2) := var 1; let c : PTm (n + 2) := var 0
-  let Δ := lt c m₂ :: lt r m₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hTr : Δ ⊢[PRAAx] _ := transpose_lookup (diagFromColVec u₂ m₂) m₂ m₂ r c Prf.hyp1 Prf.hyp0
-  have hCell : Δ ⊢[PRAAx] rationalEq (cell (diagFromColVec u₂ m₂) c r) (cell (diagFromColVec u₂ m₂) r c) := by
-    refine .orE (eq_or_ne c r) ?_ ?_
-    · have e1 : ((c ≐ r) :: Δ) ⊢[PRAAx] _ := diagFromColVec_diag u₂ m₂ c r Prf.hyp0.wk Prf.hyp1.wk Prf.hyp0
-      have e2 : ((c ≐ r) :: Δ) ⊢[PRAAx] _ := diagFromColVec_diag u₂ m₂ r c Prf.hyp1.wk Prf.hyp0.wk Prf.hyp0.eqSymm
-      exact rationalEq_of_eq (e1.eqTrans ((cell_congr (.eqRefl u₂) Prf.hyp0 (.eqRefl zero)).eqTrans e2.eqSymm))
-    · have hne2 : (neg (c ≐ r) :: Δ) ⊢[PRAAx] neg (r ≐ c) :=
-        .impI (.impE (Prf.hyp0 : (neg (c ≐ r) :: Δ) ⊢[PRAAx] neg (c ≐ r)).wk Prf.hyp0.eqSymm)
-      have e1 : (neg (c ≐ r) :: Δ) ⊢[PRAAx] _ := diagFromColVec_off u₂ m₂ c r Prf.hyp0.wk Prf.hyp1.wk Prf.hyp0
-      have e2 : (neg (c ≐ r) :: Δ) ⊢[PRAAx] _ := diagFromColVec_off u₂ m₂ r c Prf.hyp1.wk Prf.hyp0.wk hne2
-      exact rationalEq_of_eq (e1.eqTrans e2.eqSymm)
-  simpa only [Δ, u₂, m₂, r, c, Syn.shift, subst_transpose, subst_diagFromColVec] using
-    rationalEq_trans (rationalEq_of_eq hTr) hCell
-
 private theorem matMul_one_col_row_at (u v M N i j : PTm n)
     (hi : Γ ⊢[PRAAx] lt i M) (hj : Γ ⊢[PRAAx] lt j N) :
     Γ ⊢[PRAAx] rationalEq (cell (matMul u v M one N) i j) (multiply (cell u i zero) (cell v zero j)) := by
@@ -578,7 +521,8 @@ theorem matHadamard_rank1 (w u B m : PTm n) :
   let D₂ := diagFromColVec u₂ m₂
   have hDswap : Δ ⊢[PRAAx] matEq (metricGram B₂ D₂ m₂ m₂)
       (matMul (matMul D₂ B₂ m₂ m₂ m₂) D₂ m₂ m₂ m₂) m₂ m₂ :=
-    matMul_congr_left D₂ m₂ m₂ m₂ (matMul_congr_left B₂ m₂ m₂ m₂ (transpose_diagFromColVec u₂ m₂))
+    matMul_congr_left D₂ m₂ m₂ m₂ (matMul_congr_left B₂ m₂ m₂ m₂
+        (RationalMatrixTranspose.transpose_diagMat m₂ (colVecList u₂ m₂)))
   have hDR := matMul_diag_right (Γ := Δ) (matMul D₂ B₂ m₂ m₂ m₂) (colVecList u₂ m₂) m₂ m₂ i j hi hj
   have hDL := matMul_diag_left (Γ := Δ) (colVecList u₂ m₂) B₂ m₂ m₂ i j hi hj
   have hUi := colVecList_at (Γ := Δ) u₂ m₂ i hi

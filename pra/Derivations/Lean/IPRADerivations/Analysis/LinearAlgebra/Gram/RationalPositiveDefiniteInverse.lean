@@ -168,26 +168,18 @@ theorem ratInv_transpose (A m : PTm n) (hdet : Γ ⊢[PRAAx] nonzero (determinan
 
 theorem symmetric_to_matEq_transpose {H m : PTm n} (hSym : Γ ⊢[PRAAx] symmetric H m) :
     Γ ⊢[PRAAx] matEq (transpose H m m) H m m := by
-  refine matEq_intro (transpose H m m) H m m ?_
-  let H₂ := Syn.shift (Syn.shift H)
-  let m₂ := Syn.shift (Syn.shift m)
-  let Δ := lt (var 0) m₂ :: lt (var 1) m₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hSym₂ : Δ ⊢[PRAAx] symmetric H₂ m₂ := by
-    simpa only [Δ, H₂, m₂, Fm.shift, List.map_map, Function.comp_apply, subst_symmetric,
-      Syn.shift] using hSym.shift.shift.wk.wk
-  have hT := transpose_lookup (Γ := Δ) H₂ m₂ m₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  have hS := symmetric_at hSym₂ Prf.hyp0 Prf.hyp1
-  simpa only [Δ, H₂, m₂, Syn.shift, subst_transpose] using rationalEq_trans (rationalEq_of_eq hT) hS
+  unfold matEq RationalMatrixAlgebra.matEqRow
+  ipra_enter [hi, hj] with [hSym]
+  exact rationalEq_trans (rationalEq_of_eq (transpose_lookup _ _ _ _ _ hi hj))
+    (symmetric_at hSym hj hi)
 
 theorem symmetric_of_matEq_transpose {H m : PTm n}
     (h : Γ ⊢[PRAAx] matEq (transpose H m m) H m m) :
     Γ ⊢[PRAAx] symmetric H m := by
   unfold symmetric symmetricRow
-  ipra_enter [hi, hj] with [h' := h] using [subst_matEq, subst_transpose, subst_rationalEq, subst_cell]
-  let H₂ := Syn.shift (Syn.shift H)
-  let m₂ := Syn.shift (Syn.shift m)
-  have hT := transpose_lookup H₂ m₂ m₂ (var 1) (var 0) hi hj
-  exact rationalEq_trans (rationalEq_symm (matEq_at h' hi hj)) (rationalEq_of_eq hT)
+  ipra_enter [hi, hj] with [h]
+  exact rationalEq_trans (rationalEq_symm (matEq_at h hi hj))
+    (rationalEq_of_eq (transpose_lookup _ _ _ _ _ hi hj))
 
 theorem ratInv_symmetric (H m : PTm n) (hSym : Γ ⊢[PRAAx] symmetric H m)
     (hdet : Γ ⊢[PRAAx] nonzero (determinant H m)) :

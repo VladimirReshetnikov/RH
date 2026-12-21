@@ -22,8 +22,7 @@ open RationalFiberProjector (fibers intertwines)
 open RationalGramDiagonal (weightList weight_read subst_weightList)
 open RationalMatrixAlgebra
 open RationalMetricTraceInequalities (orthProjector orthProjector_product)
-open private transpose_diagMat from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
+open RationalMatrixTranspose (transpose_diagMat)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {N z A : PTm n} {w : PTm 2}
 

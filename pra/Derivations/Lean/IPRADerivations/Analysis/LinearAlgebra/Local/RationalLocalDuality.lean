@@ -84,8 +84,8 @@ open RationalMatrixAlgebra
    subst_up_shift subst_succ_eq_shift isEq subst_isEq isEq_congr isEq_cases eq_of_isEq_one isEq_of_ne
    isEq_self condVal subst_condVal condVal_congr condVal_one condVal_zero cell_congr matMul_cell_embedding
    qsum_single_term integral_one integral_zero identityMat subst_identityMat determinant_congr_matEq
-   determinant_matMul matEq matEq_intro matEq_at matEq_refl matEq_symm matEq_trans matEq_of_eq subst_matEq
-   matMul matEq_matMul matMul_congr_left matMul_congr_right matMul_assoc matMul_id_left matMul_id_right
+   determinant_matMul matEq matEq_at matEq_refl matEq_symm matEq_trans matEq_of_eq subst_matEq matMul
+   matEq_matMul matMul_congr_left matMul_congr_right matMul_assoc matMul_id_left matMul_id_right
    subst_matMul wellFormedRect_matMul integralRect integralRect_intro integralRect_at
    integralRect_congr_matEq integral_congr integralRect_matMul integralRect_identityMat
    integralMatrix_of_integralRect subst_integralRect unimodular subst_unimodular unimodular_det_unit)
@@ -117,7 +117,7 @@ open RationalLocalExceptional
    matInv_unique adjMat subst_adjMat integralRect_adjMat)
 open RationalLocalOptimalCarry (integralRect_transpose transpose_congr_matEq transpose_transpose
   transpose_matMul)
-open GaussianRationalRowIndependence (transpose subst_transpose transpose_lookup)
+open GaussianRationalRowIndependence (transpose subst_transpose)
 open RationalLocalLifting (latticeInterBasis subst_latticeInterBasis latticeInter_val_add_sum_eq
   latticeInterFactor latticeInter_universal latticeInter_integral_and_subadd)
 open RationalLocalModuleLength
@@ -151,30 +151,8 @@ theorem matEq_ratSmithInv_localSmithInv (p A m : PTm n) (hp : Γ ⊢[PRAAx] prim
 
 theorem scaleMat_transpose (s A M N : PTm n) :
     Γ ⊢[PRAAx] matEq (transpose (scaleMat s A M N) M N)
-      (scaleMat s (transpose A M N) N M) N M := by
-  refine matEq_intro _ _ N M ?_
-  let s₂ := Syn.shift (Syn.shift s)
-  let A₂ := Syn.shift (Syn.shift A)
-  let M₂ := Syn.shift (Syn.shift M)
-  let N₂ := Syn.shift (Syn.shift N)
-  let Δ := lt (var 0) M₂ :: lt (var 1) N₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hL : Δ ⊢[PRAAx] cell (transpose (scaleMat s₂ A₂ M₂ N₂) M₂ N₂) (var 1) (var 0) ≐
-      cell (scaleMat s₂ A₂ M₂ N₂) (var 0) (var 1) :=
-    transpose_lookup (scaleMat s₂ A₂ M₂ N₂) M₂ N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  have hS : Δ ⊢[PRAAx] rationalEq (cell (scaleMat s₂ A₂ M₂ N₂) (var 0) (var 1))
-      (multiply s₂ (cell A₂ (var 0) (var 1))) :=
-    rationalEq_of_eq (scaleMat_at s₂ A₂ M₂ N₂ (var 0) (var 1) Prf.hyp0 Prf.hyp1)
-  have hR : Δ ⊢[PRAAx] rationalEq (cell (scaleMat s₂ (transpose A₂ M₂ N₂) N₂ M₂) (var 1) (var 0))
-      (multiply s₂ (cell (transpose A₂ M₂ N₂) (var 1) (var 0))) :=
-    rationalEq_of_eq (scaleMat_at s₂ (transpose A₂ M₂ N₂) N₂ M₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0)
-  have hT : Δ ⊢[PRAAx] cell (transpose A₂ M₂ N₂) (var 1) (var 0) ≐ cell A₂ (var 0) (var 1) :=
-    transpose_lookup A₂ M₂ N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  have hTot := rationalEq_trans (rationalEq_of_eq hL)
-    (ipra_chain rationalEq_trans [hS,
-      rationalEq_multiply_congr (rationalEq_refl s₂) (rationalEq_of_eq hT.eqSymm),
-      rationalEq_symm hR])
-  simpa only [Δ, s₂, A₂, M₂, N₂, Syn.shift, subst_transpose, subst_scaleMat, subst_cell,
-    Syn.subst_var] using hTot
+      (scaleMat s (transpose A M N) N M) N M :=
+  RationalMatrixTraceAndProjectors.transpose_scaleMat s A M N
 
 theorem peDivRect_transpose {p e E M N : PTm n} (hp : Γ ⊢[PRAAx] prime p)
     (h : Γ ⊢[PRAAx] peDivRect p e E M N) :

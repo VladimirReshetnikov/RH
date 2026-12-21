@@ -1,4 +1,4 @@
-import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalOptimalCarry
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixTranspose
 
 /-! # Transport of a self-adjoint action by an involution
 
@@ -11,7 +11,7 @@ namespace LeanProofs.IPRA.Analysis.RationalMetricGraph
 
 open_ipra
 open GaussianRationalRowIndependence (transpose)
-open RationalLocalOptimalCarry (transpose_congr_matEq transpose_matMul)
+open RationalMatrixTranspose (transpose_congr_matEq transpose_matMul)
 open RationalMatrixAlgebra
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {C X H h : PTm n}
