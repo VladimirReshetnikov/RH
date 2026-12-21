@@ -35,6 +35,14 @@ If both components of a Gaussian rational have common denominator
 shows that the reduced denominator of the `S`th power of this squared norm
 divides `(E²)^S`. This also covers the zeroth power.
 
+For a point in the disk of radius `R`, [coordinate bounds](Distances/GaussianRationalL1.lean)
+put both signed coordinates in the interval `[−R,R]`. On the
+[square grid](Grids/GaussianRationalSquareGrid.lean) of spacing `1/M`
+with `M > 0`, rounding each coordinate incurs an error at most `1/(2M)`.
+The theorem `native_error_half` adds their squares to give the bound
+`1/(2M²)` after clearing denominators. At a cell center both errors
+reach the half-step bound.
+
 [Nearest-integer rounding](Grids/GaussianRationalNearestInteger.lean)
 recovers a signed integer from a Gaussian rational within `1/4` of it.
 For reduced fractions with denominators `a` and `b`, the

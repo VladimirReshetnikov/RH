@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.RationalArithmetic.Representations.GaussianRationalValueEquality
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.RationalValueBounds
-import IPRADerivations.Analysis.RationalArithmetic.Directions.GaussianRationalDirectionNormalizer
+import IPRADerivations.Analysis.RationalArithmetic.Distances.GaussianRationalL1
 
 /-!
 # Coordinate bounds from the original Gaussian distance
@@ -15,14 +15,14 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianCoordinateRadius
 
 open_ipra
-open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr zabs_sq)
+open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr)
 open GaussianRationalHorner (represents)
 open GaussianRationalMetric (distanceBounded bounded_difference_iff)
 open GaussianRationalValueEquality
   (commonDen leftValue rightValue common_den_positive common_left_represents common_right_represents)
 open GaussianRootAlgebra (sub re_sub im_sub)
-open ComplexLogarithmRemainder (re im normSq normSq_eval)
-open RationalSupMetric (numeratorOf denominatorOf)
+open ComplexLogarithmRemainder (re im)
+open RationalSupMetric (denominatorOf)
 open RationalValueBounds (cross radius positive_cancel)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -56,25 +56,6 @@ theorem scalar_bound (a b E A B : PTm n) (u v : ZT n)
     ipra_lc 𝔞(B)*natEq (scaled_cross a b E u v ha hb)
   exact le_congr left.eqSymm (by ipra_ring)
     (mul_le_mul_right (denominatorOf a*denominatorOf b) h)
-
-theorem native_squared (z : PTm n) : Γ ⊢[PRAAx] normSq z ≐
-    zabs (re z)*zabs (re z)+zabs (im z)*zabs (im z) := by
-  apply deriveNat
-  rw [normSq_eval]
-  simp only [Q.mk_add, map_add]
-  rw [zabs_sq,zabs_sq]
-  ring
-
-theorem native_coordinates (z A B E : PTm n)
-    (h : Γ ⊢[PRAAx] le ((B*B)*normSq z) ((A*A)*(E*E))) :
-    Γ ⊢[PRAAx] le (B*zabs (re z)) (A*E) ⋏ le (B*zabs (im z)) (A*E) := by
-  have shape := native_squared (Γ := Γ) z
-  have hr := le_congr (.eqRefl _) shape.eqSymm (le_add_right (zabs (re z)*zabs (re z)) (zabs (im z)*zabs (im z)))
-  have hi := le_congr (.eqRefl _) shape.eqSymm (le_add_left (zabs (im z)*zabs (im z)) (zabs (re z)*zabs (re z)))
-  have h' := le_congr (mul_comm _ _) (.eqRefl _) h
-  exact .andI
-    (nat_sqrt_mono (le_congr (by ipra_ring) (by ipra_ring) (le_trans (mul_le_mul_right (B*B) hr) h')))
-    (nat_sqrt_mono (le_congr (by ipra_ring) (by ipra_ring) (le_trans (mul_le_mul_right (B*B) hi) h')))
 
 theorem coordinates_of_representations (q r a b E A B : PTm n)
     (hE : Γ ⊢[PRAAx] le one E) (hB : Γ ⊢[PRAAx] le one B)

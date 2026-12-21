@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.RationalEmbeddedRadius
 import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianIntegerReading
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRationalReciprocal
 import IPRADerivations.Foundations.GapDecision
@@ -14,14 +15,13 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadColumnBasis.Short
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_sq)
-open ComplexLogarithmRemainder (normSq normSq_code)
+open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open GaussianRationalL1 (raw_represents raw_den_positive)
 open GaussianTranslatedNonconstant (recode recode_represents)
 open GaussianRationalHorner (represents)
 open GaussianRationalMetric (bounded bounded_to_cleared bounded_of_cleared)
 open GaussianRationalReciprocal (bound_congr)
-open RationalGaussianEmbedding (native embed_from_representation)
+open RationalGaussianEmbedding (native embed_from_representation bounded_native_iff)
 open SourceCoefficientReductionIntegerReading (integerPos integerNeg integral integer_parts_of_reading)
 open SourceCoefficientReductionSignedScalar (signed code_numerator code_denominator)
 
@@ -32,19 +32,11 @@ private theorem signed_represents (p r : PTm n) :
   refine embed_from_representation (RationalIntegerNormalization.integerCode ⟨p, r⟩) ⟨p, r⟩ one (ZT.derive ?_)
   simp [ZT.toZ_eq (code_numerator (Γ := Γ) ⟨p, r⟩), natEq (code_denominator (Γ := Γ) ⟨p, r⟩)]
 
-private theorem native_square (z : ZT n) :
-    Γ ⊢[PRAAx] normSq (native z) ≐ zabs z * zabs z := by
-  apply deriveNat
-  rw [native, normSq_code, zabs_sq]
-  simp [ZT.toZ_ofNat, pow_two]
-
 theorem signed_bound_abs (p r A B : PTm n) (hb : Γ ⊢[PRAAx] le one B)
     (h : Γ ⊢[PRAAx] bounded (signed p r) A B) :
-    Γ ⊢[PRAAx] le (B * zabs (⟨p, r⟩ : ZT n)) A := by
-  have u := bounded_to_cleared (signed p r) (native ⟨p,r⟩) one A B (le_refl _) hb (signed_represents p r) h
-  apply Common.le_of_sq_le
-  exact le_congr ((congrMul (.eqRefl (B*B)) (native_square ⟨p,r⟩)).eqTrans (by ipra_ring))
-    (by ipra_ring) u
+    Γ ⊢[PRAAx] le (B * zabs (⟨p, r⟩ : ZT n)) A :=
+  le_congr (mul_comm _ _) (Common.mul_one_right _)
+    ((bounded_native_iff A (le_refl one) hb (signed_represents p r)).iffMp h)
 
 theorem bounded_recode (z A B : PTm n) (hb : Γ ⊢[PRAAx] le one B)
     (h : Γ ⊢[PRAAx] bounded z A B) : Γ ⊢[PRAAx] bounded (recode z) A B :=

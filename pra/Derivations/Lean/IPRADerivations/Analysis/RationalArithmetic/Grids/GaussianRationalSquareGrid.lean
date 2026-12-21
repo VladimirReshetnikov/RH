@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Distances.GaussianRationalL1
 import IPRADerivations.Analysis.RationalArithmetic.Grids.GaussianRationalGridRounding
 import IPRADerivations.Analysis.RationalArithmetic.Directions.GaussianRationalDirectionNormalizer
 import IPRADerivations.Foundations.MasterCertificate
@@ -12,7 +13,6 @@ witness is a computed index, not a supplied point or rounding law.
 -/
 
 set_option autoImplicit false
-set_option linter.unnecessarySeqFocus false
 
 namespace LeanProofs.IPRA.Analysis.GaussianRationalSquareGrid
 
@@ -22,13 +22,11 @@ open GaussianRationalHorner (ofGaussian represents represents_congr represents_r
 open GaussianRationalMetric (bounded distanceBounded)
 open ComplexLogarithmRemainder (code re im scale normSq)
 open GaussianRootAlgebra (sub re_sub im_sub re_scale im_scale)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_sq zabs_congr)
+open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_length sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
 
 def side (R M : PTm n) : PTm n := succ (two*R*M)
 def nativePoint (R M i j : PTm n) : PTm n :=
@@ -82,26 +80,19 @@ theorem original_norm_bound (R z : PTm n) (h : Γ ⊢[PRAAx] bounded z R one) : 
 
 theorem original_coordinates (R z : PTm n) (h : Γ ⊢[PRAAx] bounded z R one) : Γ ⊢[PRAAx]
     le (zabs (re (rawGaussian z))) (R*rawDen z) ⋏ le (zabs (im (rawGaussian z))) (R*rawDen z) := by
-  have norm := GaussianRationalDirectionNormalizer.norm_absolute (Γ := Γ) z
-  have original := original_norm_bound R z h
-  have left := le_congr (.eqRefl _) norm.eqSymm (le_add_right
-    (zabs (re (rawGaussian z))*zabs (re (rawGaussian z))) (zabs (im (rawGaussian z))*zabs (im (rawGaussian z))))
-  have right := le_congr (.eqRefl _) norm.eqSymm (le_add_left
-    (zabs (im (rawGaussian z))*zabs (im (rawGaussian z))) (zabs (re (rawGaussian z))*zabs (re (rawGaussian z))))
-  exact .andI (nat_sqrt_mono (le_trans left original)) (nat_sqrt_mono (le_trans right original))
+  have coords := GaussianCoordinateRadius.raw_coordinates z R one (le_refl one) h
+  exact .andI (le_congr (one_mul _) (.eqRefl _) coords.andE₁)
+    (le_congr (one_mul _) (.eqRefl _) coords.andE₂)
 
-theorem parts_absolute (a : ZT n) : Γ ⊢[PRAAx] zabs (ZT.ofNat a.pos-ZT.ofNat a.neg) ≐ zabs a := by
-  apply zabs_congr
-  simp only [ZT.toZ_sub,ZT.toZ_ofNat] <;> rfl
+theorem parts_absolute (a : ZT n) : Γ ⊢[PRAAx] zabs (ZT.ofNat a.pos-ZT.ofNat a.neg) ≐ zabs a :=
+  GaussianRationalGridRounding.signed_absolute a.pos a.neg
 
 theorem original_boxes (R z : PTm n) (h : Γ ⊢[PRAAx] bounded z R one) : Γ ⊢[PRAAx]
     GaussianRationalGridRounding.box (re (rawGaussian z)).pos (re (rawGaussian z)).neg (rawDen z) R ⋏
       GaussianRationalGridRounding.box (im (rawGaussian z)).pos (im (rawGaussian z)).neg (rawDen z) R := by
   have coord := original_coordinates R z h
-  exact .andI (GaussianRationalGridRounding.box_of_absolute _ _ _ _
-    (le_congr (parts_absolute _).eqSymm (.eqRefl _) (.andE₁ coord)))
-    (GaussianRationalGridRounding.box_of_absolute _ _ _ _
-      (le_congr (parts_absolute _).eqSymm (.eqRefl _) (.andE₂ coord)))
+  exact .andI (GaussianRationalGridRounding.box_of_signed _ _ _ coord.andE₁)
+    (GaussianRationalGridRounding.box_of_signed _ _ _ coord.andE₂)
 
 theorem nearest_coordinates (R M z : PTm n) (h : Γ ⊢[PRAAx] bounded z R one) : Γ ⊢[PRAAx]
     le (nearestX R M z) (two*R*M) ⋏ le (nearestY R M z) (two*R*M) := by
@@ -115,27 +106,32 @@ theorem native_error_norm (R M z : PTm n) : Γ ⊢[PRAAx]
         zabs (GaussianRationalGridRounding.error (re (rawGaussian z)).pos (re (rawGaussian z)).neg (rawDen z) R M)+
       zabs (GaussianRationalGridRounding.error (im (rawGaussian z)).pos (im (rawGaussian z)).neg (rawDen z) R M)*
         zabs (GaussianRationalGridRounding.error (im (rawGaussian z)).pos (im (rawGaussian z)).neg (rawDen z) R M) := by
-  have rx := zabs_sq (Γ := Γ) (GaussianRationalGridRounding.error (re (rawGaussian z)).pos (re (rawGaussian z)).neg (rawDen z) R M)
-  have ry := zabs_sq (Γ := Γ) (GaussianRationalGridRounding.error (im (rawGaussian z)).pos (im (rawGaussian z)).neg (rawDen z) R M)
-  apply deriveNat
-  simp only [ComplexLogarithmRemainder.normSq_eval,nativeError,re_sub,im_sub,re_scale,im_scale,nativePoint,
-    ComplexLogarithmRemainder.eval_re_code,ComplexLogarithmRemainder.eval_im_code,
-    GaussianRationalGridRounding.error,GaussianRationalGridRounding.coordinate] at rx ry ⊢
-  ipra_simps
-  rw [rx,ry]
-  simp only [nearestX,nearestY,ZT.toZ] at * <;> ring
+  apply GaussianCoordinateRadius.native_squared_of_values
+  · simp only [nativeError,re_sub,re_scale,nativePoint,ComplexLogarithmRemainder.eval_re_code,
+      GaussianRationalGridRounding.error,GaussianRationalGridRounding.coordinate,
+      nearestX,ZT.toZ_sub,ZT.toZ_mul,ZT.toZ_ofNat]
+    rfl
+  · simp only [nativeError,im_sub,im_scale,nativePoint,ComplexLogarithmRemainder.eval_im_code,
+      GaussianRationalGridRounding.error,GaussianRationalGridRounding.coordinate,
+      nearestY,ZT.toZ_sub,ZT.toZ_mul,ZT.toZ_ofNat]
+    rfl
 
-theorem native_error_bound (R M z : PTm n) (h : Γ ⊢[PRAAx] bounded z R one) : Γ ⊢[PRAAx]
-    le (normSq (nativeError R M z)) (rawDen z*rawDen z) := by
+/-- The squared error, measured in mesh units, is at most one half.
+Each of the two signed coordinates contributes at most one quarter. -/
+theorem native_error_half (R M z : PTm n) (h : Γ ⊢[PRAAx] bounded z R one) : Γ ⊢[PRAAx]
+    le (two*normSq (nativeError R M z)) (rawDen z*rawDen z) := by
   have boxes := original_boxes R z h
   have x := GaussianRationalGridRounding.error_square _ _ _ R M (raw_den_positive z) (.andE₁ boxes)
   have y := GaussianRationalGridRounding.error_square _ _ _ R M (raw_den_positive z) (.andE₂ boxes)
-  let X := zabs (GaussianRationalGridRounding.error (re (rawGaussian z)).pos (re (rawGaussian z)).neg (rawDen z) R M)
-  let Y := zabs (GaussianRationalGridRounding.error (im (rawGaussian z)).pos (im (rawGaussian z)).neg (rawDen z) R M)
-  apply RationalValueBounds.positive_cancel (le_succ_self one)
-  apply le_of_eq_add (d := monus (rawDen z*rawDen z) ((two*two)*(X*X))+
-    monus (rawDen z*rawDen z) ((two*two)*(Y*Y))+two*normSq (nativeError R M z))
-  ipra_lc [X, Y] natEq (eq_add_of_le x)+natEq (eq_add_of_le y)-4*natEq (native_error_norm (Γ := Γ) R M z)
+  apply Common.mul_cancel_le Common.one_le_two
+  refine le_congr ?_ (by ipra_ring) (add_le_add₂ x y)
+  exact (mul_add _ _ _).eqSymm.eqTrans
+    ((congrMul (.eqRefl _) (native_error_norm R M z).eqSymm).eqTrans (mul_assoc _ _ _))
+
+theorem native_error_bound (R M z : PTm n) (h : Γ ⊢[PRAAx] bounded z R one) : Γ ⊢[PRAAx]
+    le (normSq (nativeError R M z)) (rawDen z*rawDen z) :=
+  le_trans (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right _ Common.one_le_two))
+    (native_error_half R M z h)
 
 theorem nearest_difference_represents (R M z : PTm n) (hM : Γ ⊢[PRAAx] le one M) : Γ ⊢[PRAAx]
     represents (GaussianRationalMetric.qsub z (nearest R M z)) (nativeError R M z) (rawDen z*M) := by
@@ -198,24 +194,18 @@ theorem point_listed (R M i j : PTm n) (hi : Γ ⊢[PRAAx] lt i (side R M)) (hj 
 
 theorem coordinate_square (i K : PTm n) (hi : Γ ⊢[PRAAx] le i (two*K)) : Γ ⊢[PRAAx]
     le (zabs (ZT.ofNat i-ZT.ofNat K)*zabs (ZT.ofNat i-ZT.ofNat K)) (K*K) := by
-  have square := zabs_sq (Γ := Γ) (ZT.ofNat i-ZT.ofNat K)
-  have bound := natEq (eq_add_of_le hi)
-  apply le_of_eq_add (d := i*monus (two*K) i)
-  apply deriveNat
-  ipra_simps
-  rw [square]
-  linear_combination 𝔞(i)*bound
+  have h : Γ ⊢[PRAAx] le (zabs (ZT.ofNat i-ZT.ofNat K)) K :=
+    le_congr (GaussianRationalGridRounding.signed_absolute i K).eqSymm (.eqRefl _)
+      (LeanProofs.IPRA.Probability.MedianWeighted.ad_le_of
+        (le_congr (.eqRefl _) (by ipra_ring) hi) (le_add_left K i))
+  exact Common.mul_le_mul h h
+
 theorem native_point_norm (R M i j : PTm n) : Γ ⊢[PRAAx]
     normSq (nativePoint R M i j) ≐
       zabs (ZT.ofNat i-ZT.ofNat (R*M))*zabs (ZT.ofNat i-ZT.ofNat (R*M))+
-        zabs (ZT.ofNat j-ZT.ofNat (R*M))*zabs (ZT.ofNat j-ZT.ofNat (R*M)) := by
-  have rx := zabs_sq (Γ := Γ) (ZT.ofNat i-ZT.ofNat (R*M))
-  have ry := zabs_sq (Γ := Γ) (ZT.ofNat j-ZT.ofNat (R*M))
-  apply deriveNat
-  simp only [ComplexLogarithmRemainder.normSq_eval,nativePoint,ComplexLogarithmRemainder.eval_re_code,ComplexLogarithmRemainder.eval_im_code]
-  ipra_simps
-  rw [rx,ry]
-  ring
+        zabs (ZT.ofNat j-ZT.ofNat (R*M))*zabs (ZT.ofNat j-ZT.ofNat (R*M)) :=
+  GaussianCoordinateRadius.native_squared_of_values (nativePoint R M i j)
+    (ComplexLogarithmRemainder.eval_re_code _ _) (ComplexLogarithmRemainder.eval_im_code _ _)
 
 theorem point_bounded (R M i j : PTm n) (hM : Γ ⊢[PRAAx] le one M)
     (hi : Γ ⊢[PRAAx] lt i (side R M)) (hj : Γ ⊢[PRAAx] lt j (side R M)) : Γ ⊢[PRAAx] bounded (point R M i j) (two*R) one := by

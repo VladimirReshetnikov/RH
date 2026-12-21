@@ -18,6 +18,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianRationalGridRounding
 
 open_ipra
 open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_sq)
+open LeanProofs.IPRA.Probability.MedianWeighted (le_add_ad)
 open GaussianRationalHorner (positive_product)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -44,20 +45,39 @@ ipra_subst residual
 theorem shifted_identity (P Q D R : PTm n) (h : Γ ⊢[PRAAx] box P Q D R) : Γ ⊢[PRAAx]
     P+R*D ≐ Q+shifted P Q D R := eq_add_of_le (.andE₁ h)
 
+/-- Subtracting the translation from the stored index recovers the signed value. -/
+theorem shifted_eq (a : ZT n) (D R E : PTm n) (h : Γ ⊢[PRAAx] box a.pos a.neg D R)
+    (e : Γ ⊢[PRAAx] R*D ≐ E) :
+    Γ ⊢[PRAAx] ZT.eq a ⟨shifted a.pos a.neg D R,E⟩ :=
+  (congrAdd (.eqRefl a.pos) e.eqSymm).eqTrans ((shifted_identity _ _ _ _ h).eqTrans (add_comm _ _))
+
 theorem signed_absolute (P Q : PTm n) : Γ ⊢[PRAAx]
     zabs (ZT.ofNat P-ZT.ofNat Q) ≐ monus P Q+monus Q P := by
   change Γ ⊢[PRAAx] monus (P+zero) (zero+Q)+monus (zero+Q) (P+zero) ≐ _
   exact congrAdd (congrMonus (add_zero P) (zero_add Q)) (congrMonus (zero_add Q) (add_zero P))
 
+private theorem neg_bound (a : ZT n) : Γ ⊢[PRAAx] le a.neg (a.pos+zabs a) :=
+  le_congr (.eqRefl _) (congrAdd (.eqRefl _) (add_comm _ _)) (le_add_ad a.neg a.pos)
+
+theorem box_of_signed (a : ZT n) (D R : PTm n) (h : Γ ⊢[PRAAx] le (zabs a) (R*D)) :
+    Γ ⊢[PRAAx] box a.pos a.neg D R :=
+  .andI (le_trans (neg_bound a) (add_le_add_left _ h))
+    (le_trans (le_add_ad a.pos a.neg) (add_le_add_left _ h))
+
 theorem box_of_absolute (P Q D R : PTm n)
-    (h : Γ ⊢[PRAAx] le (zabs (ZT.ofNat P-ZT.ofNat Q)) (R*D)) : Γ ⊢[PRAAx] box P Q D R := by
-  have total := le_congr (signed_absolute P Q) (.eqRefl _) h
-  have pq := le_trans (le_add_right (monus P Q) (monus Q P)) total
-  have qp := le_trans (le_add_left (monus Q P) (monus P Q)) total
-  have q1 : Γ ⊢[PRAAx] le Q (monus Q P+P) := le_congr (.eqRefl _) (monus_max P Q) (le_add_left Q (monus P Q))
-  have p1 : Γ ⊢[PRAAx] le P (monus P Q+Q) := le_congr (.eqRefl _) (monus_max P Q).eqSymm (le_add_left P (monus Q P))
-  exact .andI (le_trans q1 (le_congr (.eqRefl _) (add_comm _ _) (add_le_add_right P qp)))
-    (le_trans p1 (le_congr (.eqRefl _) (add_comm _ _) (add_le_add_right Q pq)))
+    (h : Γ ⊢[PRAAx] le (zabs (ZT.ofNat P-ZT.ofNat Q)) (R*D)) : Γ ⊢[PRAAx] box P Q D R :=
+  box_of_signed ⟨P,Q⟩ D R (le_congr (signed_absolute P Q) (.eqRefl _) h)
+
+/-- Inside the middle half of a signed box, the translated index is at least
+half the distance from the lower endpoint to the center. -/
+theorem coordinate_box (a : ZT n) (D R : PTm n) (h : Γ ⊢[PRAAx] le (two*zabs a) (R*D)) :
+    Γ ⊢[PRAAx] box a.pos a.neg D R ⋏ le (R*D) (two*shifted a.pos a.neg D R) := by
+  have b := box_of_signed a D R
+    (le_trans (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (zabs a) Common.one_le_two)) h)
+  have q := neg_bound (Γ := Γ) a
+  refine .andI b ?_
+  apply le_of_eq_add (d := monus (R*D) (two*zabs a)+two*monus (a.pos+zabs a) a.neg)
+  ipra_lc natEq (eq_add_of_le h)+2*natEq (eq_add_of_le q)-2*natEq (shifted_identity _ _ _ _ b)
 
 theorem shifted_bound (P Q D R : PTm n) (h : Γ ⊢[PRAAx] box P Q D R) : Γ ⊢[PRAAx]
     le (shifted P Q D R) (two*R*D) := by

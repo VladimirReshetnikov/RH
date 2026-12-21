@@ -220,3 +220,47 @@ theorem rational_l1_program_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 1
     (ap1 outputF (var 0) ≐ output (var 0)) := closeUniv 1 (output_program _)
 
 end LeanProofs.IPRA.Analysis.GaussianRationalL1
+
+/-! ## Coordinate bounds from an arbitrary Euclidean radius -/
+
+namespace LeanProofs.IPRA.Analysis.GaussianCoordinateRadius
+
+open_ipra
+open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr)
+open ComplexLogarithmRemainder (re im normSq)
+open GaussianRationalL1 (rawDen rawGaussian raw_den_positive raw_represents)
+open GaussianRationalMetric (bounded bounded_to_cleared)
+
+variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+theorem native_squared (z : PTm n) : Γ ⊢[PRAAx] normSq z ≐
+    zabs (re z)*zabs (re z)+zabs (im z)*zabs (im z) :=
+  .eqRefl _
+
+/-- Read the Euclidean norm after identifying each signed coordinate by value. -/
+theorem native_squared_of_values (z : PTm n) {u v : ZT n}
+    (hr : ZT.toZ Γ (re z) = ZT.toZ Γ u) (hi : ZT.toZ Γ (im z) = ZT.toZ Γ v) :
+    Γ ⊢[PRAAx] normSq z ≐ zabs u*zabs u+zabs v*zabs v :=
+  congrAdd (congrMul (zabs_congr hr) (zabs_congr hr)) (congrMul (zabs_congr hi) (zabs_congr hi))
+
+theorem native_coordinates (z A B E : PTm n)
+    (h : Γ ⊢[PRAAx] le ((B*B)*normSq z) ((A*A)*(E*E))) :
+    Γ ⊢[PRAAx] le (B*zabs (re z)) (A*E) ⋏ le (B*zabs (im z)) (A*E) := by
+  have hr : Γ ⊢[PRAAx] le (zabs (re z)*zabs (re z)) (normSq z) := le_add_right _ _
+  have hi : Γ ⊢[PRAAx] le (zabs (im z)*zabs (im z)) (normSq z) := le_add_left _ _
+  exact .andI
+    (Common.le_of_sq_le (le_congr (by ipra_ring) (by ipra_ring) (le_trans (mul_le_mul_left (B*B) hr) h)))
+    (Common.le_of_sq_le (le_congr (by ipra_ring) (by ipra_ring) (le_trans (mul_le_mul_left (B*B) hi) h)))
+
+/-- Both coordinates of an arbitrary Gaussian rational inherit its radius,
+using the product of the two decoded denominators. -/
+theorem raw_coordinates (z A B : PTm n) (hB : Γ ⊢[PRAAx] le one B)
+    (h : Γ ⊢[PRAAx] bounded z A B) :
+    Γ ⊢[PRAAx] le (B*zabs (re (rawGaussian z))) (A*rawDen z) ⋏
+      le (B*zabs (im (rawGaussian z))) (A*rawDen z) :=
+  native_coordinates _ A B _ (bounded_to_cleared z _ _ A B (raw_den_positive z) hB (raw_represents z) h)
+
+#print axioms native_squared_of_values
+#print axioms raw_coordinates
+
+end LeanProofs.IPRA.Analysis.GaussianCoordinateRadius

@@ -21,14 +21,14 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.GaussianRationalDirectionNormalizer
 
 open_ipra
-open LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder (re im normSq normSq_eval scale)
+open LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder (re im normSq scale)
 open LeanProofs.IPRA.Analysis.GaussianRationalL1 (rawGaussian rawDen raw_den_positive raw_represents)
 open LeanProofs.IPRA.Analysis.GaussianIntegerCircleProjection (sign turn re_turn im_turn)
 open LeanProofs.IPRA.Analysis.GaussianRationalCircleParametrization (bit)
 open LeanProofs.IPRA.Algebra.CubeRootTwo (sg)
 open LeanProofs.IPRA.Analysis.GaussianEuclideanDistanceName (fraction fraction_represents)
 open LeanProofs.IPRA.Analysis.GaussianRationalHorner (positive_product)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs subst_zabs zabs_sq)
+open LeanProofs.IPRA.Foundations.GapDecision (zabs subst_zabs)
 open LeanProofs.IPRA.Foundations.DemandClosure (maximum maximum_left maximum_right)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 
@@ -141,12 +141,8 @@ theorem negative_bit_restore (a : ZT n) : ZT.toZ Γ (sign (negativeBit a))*𝔞(
     GaussianIntegerCircleProjection.sign_square _ (negative_bit_boolean a),_root_.one_mul]
 
 theorem norm_absolute (c : PTm n) : Γ ⊢[PRAAx]
-    norm c ≐ zabs (re (rawGaussian c))*zabs (re (rawGaussian c))+zabs (im (rawGaussian c))*zabs (im (rawGaussian c)) := by
-  apply deriveNat
-  rw [norm,normSq_eval]
-  simp only [Q.mk_add,map_add]
-  rw [zabs_sq,zabs_sq]
-  ring
+    norm c ≐ zabs (re (rawGaussian c))*zabs (re (rawGaussian c))+zabs (im (rawGaussian c))*zabs (im (rawGaussian c)) :=
+  .eqRefl _
 
 theorem M_lower (c : PTm n) : Γ ⊢[PRAAx] le (M c*M c) (norm c) := by
   refine .orE (le_total (zabs (re (rawGaussian c))) (zabs (im (rawGaussian c)))) ?_ ?_
