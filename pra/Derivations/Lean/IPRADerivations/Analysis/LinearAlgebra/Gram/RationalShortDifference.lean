@@ -20,7 +20,7 @@ open RationalMatrixAlgebra (matEq)
 open RationalMatrixTraceAndProjectors (matSub)
 open RationalPositiveDefiniteInverse (quadForm)
 open RationalSymmetricFactorization (symmetric positivePivots)
-open private matEq_zeroMat_of_vecZero from IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
+open RationalOrthogonalBasis (vecZero_matEq)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -35,7 +35,7 @@ theorem short_difference {G X Y Z m M T : PTm n}
   have gap := integral_gap sg pg ig iz
   have cap := difference_cap sg pg hx hy
   ipra_rcases gap as vanish | large with [eq,cap,small]
-  · exact matEq_zeroMat_of_vecZero vanish
+  · exact vecZero_matEq vanish
   exact lt_irrefl (num 4*T) _ (le_trans small (scaled_lower eq large cap))
 
 #print axioms short_difference

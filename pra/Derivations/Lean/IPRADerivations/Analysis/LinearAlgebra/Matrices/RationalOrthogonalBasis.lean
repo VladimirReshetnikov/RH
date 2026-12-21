@@ -69,9 +69,8 @@ open RationalArithmetic (add multiply negative recode represents order_of_repres
   subst_add subst_multiply subst_negative)
 open RationalRepresentations (represents_self represents_add)
 open RationalBlockTriangular
-  (zeroMat subst_zeroMat zeroMat_at subst_matNeg matAdd subst_matAdd matAdd_at matAdd_congr_matEq
-   matAdd_zero_right matAdd_assoc matEq_hcatMat
-   matMul_zero_right transpose_subMat)
+  (zeroMat subst_zeroMat zeroMat_at matAdd subst_matAdd matAdd_at matAdd_congr_matEq matAdd_zero_right
+   matAdd_assoc matEq_hcatMat matMul_zero_right transpose_subMat)
 open RationalBlockMatrices
   (subMat subst_subMat subMat_at hcatMat subst_hcatMat hcatMat_left hcatMat_right vcatMat subst_vcatMat)
 open RationalBlockSchur (blockSchur subst_blockSchur)
@@ -354,14 +353,6 @@ theorem vecZero_matEq {v m : PTm n} (hv : Γ ⊢[PRAAx] vecZero v m) :
   ipra_rw [Order.eq_zero_of_lt_one hj] using [subst_rationalEq, subst_cell]
   unfold vecZero at hv
   ipra_elim hv at (var 1) with [hi] using [subst_rationalEq, subst_cell, subst_scalarZero]
-
-private theorem matEq_zeroMat_of_vecZero {v m : PTm n}
-    (hv : Γ ⊢[PRAAx] vecZero v m) : Γ ⊢[PRAAx] matEq v (zeroMat m one) m one :=
-  vecZero_matEq hv
-
-private theorem matSub_add_cancel (A B M N : PTm n) :
-    Γ ⊢[PRAAx] matEq (matSub (matAdd A B M N) B M N) A M N := by
-  ipra_mat_expr
 
 theorem quadForm_zero_iff_vecZero (G v m : PTm n)
     (hSym : Γ ⊢[PRAAx] symmetric G m) (hPos : Γ ⊢[PRAAx] positivePivots G m) :

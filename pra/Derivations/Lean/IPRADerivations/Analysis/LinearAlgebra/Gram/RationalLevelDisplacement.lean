@@ -18,9 +18,9 @@ open RationalDeterminantPrimeIntegral (integerMatrix subst_integerMatrix)
 open RationalMatrixDistributivity (matMul_add_left)
 open RationalLocalInversion (scaleMat subst_scaleMat scaleMat_mul_right)
 open RationalMatrixAlgebra
-open RationalMatrixTraceAndProjectors (matSub matSub_congr_matEq metricGram subst_metricGram)
+open RationalMatrixTraceAndProjectors (matSub metricGram subst_metricGram)
 open RationalPositiveDefiniteInverse (quadForm)
-open private matSub_add_cancel from IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
+open RationalMatrixTraceAndProjectors (matSub_eq_of_add)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {G U A M m : PTm n}
 
@@ -38,8 +38,7 @@ theorem displacement (X : PTm n) (h : Γ ⊢[PRAAx] levelIsometry G U A M m) :
   have e := matEq_trans (matMul_congr_left X m m one h.andE₂.andE₁)
     (matEq_trans (matMul_add_left _ _ X m m one)
       (matAdd_congr_matEq (matMul_id_left X m one) (scaleMat_mul_right _ A X m m one)))
-  exact matEq_trans (matSub_congr_matEq (matEq_trans e (matAdd_comm _ _ m one))
-    (matEq_refl X m one)) (matSub_add_cancel _ X m one)
+  exact matSub_eq_of_add (matEq_trans e (matAdd_comm _ _ m one)) (matEq_refl X m one)
 
 theorem preserved_length (X : PTm n) (h : Γ ⊢[PRAAx] levelIsometry G U A M m) :
     Γ ⊢[PRAAx] rationalEq (quadForm G (matMul U X m m one) m) (quadForm G X m) := by

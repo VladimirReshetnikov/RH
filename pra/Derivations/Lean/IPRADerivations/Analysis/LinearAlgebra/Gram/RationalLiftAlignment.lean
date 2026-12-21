@@ -14,22 +14,21 @@ set_option maxRecDepth 9900
 namespace LeanProofs.IPRA.Analysis.RationalMetricPairing
 
 open_ipra
-open GaussianRationalRowIndependence (transpose subst_transpose)
-open RationalCosetCode (Family congruent subst_congruent witness subst_witness)
-open RationalDeterminantPrimeIntegral (integerMatrix subst_integerMatrix)
-open RationalIntegralAdjugate (weight subst_weight)
-open RationalIntegralBlocks (integerRect subst_integerRect integer_mul)
+open GaussianRationalRowIndependence (subst_transpose)
+open RationalCosetCode (subst_congruent subst_witness)
+open RationalDeterminantPrimeIntegral (subst_integerMatrix)
+open RationalIntegralAdjugate (subst_weight)
+open RationalIntegralBlocks (subst_integerRect)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (matSub subst_matSub)
-open RationalPrimeValuation (nonzero subst_nonzero)
-open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
+open RationalPrimeValuation (subst_nonzero)
+open RationalScalarDeterminantGaussianEmbedding (subst_determinant)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 variable {G X Y U V b p Q : PTm n}
 open RationalBlockTriangular (matAdd_comm)
-open RationalMatrixTraceAndProjectors (matMul_sub_right matMul_sub_left matSub_congr_matEq
-  matAdd_sub_cancel)
-open private matSub_add_cancel from IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
+open RationalMatrixTraceAndProjectors (matMul_sub_right matMul_sub_left matAdd_sub_cancel)
+open RationalMatrixTraceAndProjectors (matSub_eq_of_add)
 
 variable {P E F J r t : PTm n}
 
@@ -47,8 +46,7 @@ theorem shift_eq (hf : Γ ⊢[PRAAx] matEq (matMul P F p b t) (matMul U J p r t)
     (matEq_trans (matMul_congr_left J p r t he) (matMul_sub_left U V J p r t))
   have a := matEq_trans (matAdd_comm (Γ := Γ) B D p t) (matAdd_sub_cancel A B p t)
   exact matEq_trans (matMul_sub_right _ _ _ _ _ _)
-    (matEq_trans (matSub_congr_matEq (matEq_trans hf (matEq_symm a)) e)
-      (matSub_add_cancel B D p t))
+    (matSub_eq_of_add (matEq_trans hf (matEq_symm a)) e)
 
 #print axioms shift_eq
 

@@ -9,9 +9,9 @@ namespace LeanProofs.IPRA.Analysis.RationalSplitColumn
 open_ipra
 open RationalBlockTriangular (matAdd_comm)
 open RationalMatrixAlgebra
-open RationalMatrixTraceAndProjectors (matSub matMul_sub_right matSub_congr_matEq matAdd_sub_cancel)
+open RationalMatrixTraceAndProjectors (matSub matMul_sub_right matAdd_sub_cancel)
 open RationalMetricPairing (shiftLift)
-open private matSub_add_cancel from IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
+open RationalMatrixTraceAndProjectors (matSub_eq_of_add)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {P X A B Z J m d r N : PTm n}
 
@@ -29,7 +29,7 @@ theorem project_shift (right : Γ ⊢[PRAAx] matEq (matMul P X m d m) (identityM
     (matEq_trans (matMul_congr_left J m r N lift) (matEq_symm eq))
   have sum := matEq_trans (matAdd_comm (Γ := Γ) V D m N) (matAdd_sub_cancel U V m N)
   exact matEq_trans (matMul_sub_right P A _ m d N)
-    (matEq_trans (matSub_congr_matEq (matEq_symm sum) correction) (matSub_add_cancel V D m N))
+    (matSub_eq_of_add (matEq_symm sum) correction)
 
 #print axioms project_shift
 

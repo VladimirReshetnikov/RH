@@ -21,7 +21,7 @@ open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (metricGram subst_metricGram)
 open RationalOrthogonalBasis (colVec colVec_at metricGram_diag_eq_quadForm quadForm_zero_iff_vecZero)
 open RationalSymmetricFactorization (symmetric positivePivots subst_symmetric subst_positivePivots)
-open private matEq_zeroMat_of_vecZero from IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
+open RationalOrthogonalBasis (vecZero_matEq)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {G H A B X a b k m i j : PTm n}
 
@@ -32,7 +32,7 @@ private theorem entry_zero (sg : Γ ⊢[PRAAx] symmetric G a)
     Γ ⊢[PRAAx] rationalEq (cell A i j) (cell (zeroMat a k) i j) := by
   have diag := rationalEq_trans (rationalEq_symm (metricGram_diag_eq_quadForm G A a k j hj))
     (rationalEq_trans (matEq_at eq hj hj) (rationalEq_of_eq (zeroMat_at _ _ _ _ hj hj)))
-  have col := matEq_zeroMat_of_vecZero ((quadForm_zero_iff_vecZero G (colVec A a j) a sg pg).iffMp diag)
+  have col := vecZero_matEq ((quadForm_zero_iff_vecZero G (colVec A a j) a sg pg).iffMp diag)
   have ho : Γ ⊢[PRAAx] lt zero one := le_refl one
   exact rationalEq_trans (rationalEq_of_eq (colVec_at A a j i hi).eqSymm)
     (rationalEq_trans (matEq_at col hi ho)

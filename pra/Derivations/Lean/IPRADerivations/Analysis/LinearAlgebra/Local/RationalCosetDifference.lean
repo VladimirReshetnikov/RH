@@ -13,17 +13,16 @@ set_option maxRecDepth 9600
 namespace LeanProofs.IPRA.Analysis.RationalCosetCode
 
 open_ipra
-open RationalIntegralBlocks (integerRect subst_integerRect integer_mul integer_identity integer_add integer_neg)
+open RationalIntegralBlocks (subst_integerRect)
 open RationalMatrixAlgebra
 open RationalBlockTriangular (matAdd subst_matAdd matAdd_congr_matEq matAdd_assoc matAdd_comm)
-open RationalMatrixTraceAndProjectors (matSub subst_matSub matSub_congr_matEq matMul_sub_right)
-open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
-open RationalPrimeValuation (nonzero subst_nonzero)
-open RationalDeterminantPrimeIntegral (integerMatrix subst_integerMatrix)
+open RationalMatrixTraceAndProjectors (matSub subst_matSub matMul_sub_right)
+open RationalScalarDeterminantGaussianEmbedding (subst_determinant)
+open RationalPrimeValuation (subst_nonzero)
+open RationalDeterminantPrimeIntegral (subst_integerMatrix)
 
 open RationalMatrixTraceAndProjectors (matAdd_sub_cancel)
-open private matSub_add_cancel from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
+open RationalMatrixTraceAndProjectors (matSub_eq_of_add)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 variable {A B X Y S T W M p q k U V D r z : PTm n}
@@ -36,8 +35,7 @@ theorem common (hx : Γ ⊢[PRAAx] matEq X (matAdd A U p q) p q)
     (matEq_trans (matAdd_congr_matEq hy (matEq_refl L p q)) (matAdd_assoc A V L p q))
   have b := matEq_trans (matAdd_comm (Γ := Γ) V L p q) (matAdd_sub_cancel U V p q)
   have e := matEq_trans a (matEq_trans (matAdd_congr_matEq (matEq_refl A p q) b) (matEq_symm hx))
-  exact matEq_trans (matSub_congr_matEq (matEq_symm e) (matEq_refl Y p q))
-    (matSub_add_cancel L Y p q)
+  exact matSub_eq_of_add (matEq_symm e) (matEq_refl Y p q)
 
 theorem step_difference {i j : PTm n}
     (hx : Γ ⊢[PRAAx] matEq X (matAdd (term A i p) (matMul S U p p one) p one) p one)

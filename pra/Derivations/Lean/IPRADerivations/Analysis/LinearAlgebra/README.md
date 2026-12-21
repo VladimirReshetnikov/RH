@@ -944,6 +944,13 @@ to `[A A]`, giving `AB + AC`. The same module proves that transpose
 preserves sums and negation. Double negation restores each rational value
 even if the code of that value changes.
 
+For a known decomposition `X ≈ A + B` and `Y ≈ B`, use
+[`matSub_eq_of_add`](Matrices/RationalMatrixTraceAndProjectors.lean) to
+derive `X − Y ≈ A`. Here `≈` means entrywise equality, so the codes of
+`Y` and `B` may differ. The same module proves `matAdd_cancel_right`
+for cancelling a common summand and `matAdd_exchange` for regrouping
+`(A + B) + (C + D)` as `(A + C) + (B + D)`.
+
 [`ipra_mat_expr`](Matrices/RationalMatrixExpressions.lean) uses the same
 quotient. For each shape, the matrix classes form an additive commutative
 group. The tactic pushes transposes through products in reverse order,

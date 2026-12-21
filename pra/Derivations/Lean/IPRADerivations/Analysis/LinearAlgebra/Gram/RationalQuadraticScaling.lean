@@ -19,7 +19,7 @@ namespace LeanProofs.IPRA.Analysis.RationalLatticeBox
 
 open_ipra
 open GaussianRationalSyntheticBounds (natCode natCode_multiply natCode_nonnegative)
-open RationalArgmin (rationalLE rationalLE_congr)
+open RationalArgmin (rationalLE)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (matSub)
 open RationalLocalInversion (scaleMat)
@@ -27,7 +27,7 @@ open RationalPositiveDefiniteInverse (quadForm)
 open RationalOrthogonalBasis (vecZero le_of_natCode_le)
 open RationalArithmetic (multiply multiply_monotone)
 open RationalAlgebra (multiply_congr)
-open RationalBlockTriangular (zeroMat matMul_zero_right)
+open RationalBlockTriangular (matMul_zero_right)
 open RationalDivision (rationalEq_refl rationalEq_of_eq rationalEq_trans)
 open RationalKernelProduct (scalar_rows)
 open RationalLiftChainExchange (metricGram_congr_matEq metricGram_scale_basis)
@@ -35,7 +35,7 @@ open RationalLocalInversion (scaleMat_congr_matEq scaleMat_at)
 open RationalMetricPairing (matEq_of_matSub_zero)
 open RationalMatrixTraceAndProjectors (metricGram)
 open RationalPositiveDefiniteInverse (rationalLE_of_rationalEq_left)
-open private matEq_zeroMat_of_vecZero from IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
+open RationalOrthogonalBasis (vecZero_matEq)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {G X Y Z W m T q : PTm n}
 
@@ -62,7 +62,7 @@ theorem small_multiple (e : Γ ⊢[PRAAx] matEq (matSub X Y m one) (scaleMat (na
     (small : Γ ⊢[PRAAx] lt T (q*q)) :
     Γ ⊢[PRAAx] matEq X Y m one := by
   ipra_rcases gap as vanishes | large with [e,cap,small]
-  · have z := matEq_zeroMat_of_vecZero vanishes
+  · have z := vecZero_matEq vanishes
     have eq := matEq_trans e (scaleMat_congr_matEq (rationalEq_refl _) z)
     exact matEq_of_matSub_zero (matEq_trans eq
       (matEq_trans (matEq_symm (scalar_rows q _ one m)) (matMul_zero_right m m one _)))

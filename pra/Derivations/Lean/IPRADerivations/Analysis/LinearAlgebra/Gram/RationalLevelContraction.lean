@@ -11,14 +11,14 @@ set_option maxRecDepth 10600
 namespace LeanProofs.IPRA.Analysis.RationalLatticeBox
 
 open_ipra
-open GaussianRationalSyntheticBounds (natCode subst_natCode)
-open RationalArgmin (rationalEq rationalLE subst_rationalEq subst_rationalLE)
+open GaussianRationalSyntheticBounds (subst_natCode)
+open RationalArgmin (subst_rationalEq subst_rationalLE)
 open RationalBlockTriangular (zeroMat subst_zeroMat)
 open RationalDeterminantPrimeIntegral (integerMatrix subst_integerMatrix)
 open RationalIntegralBlocks (integerRect subst_integerRect integer_mul)
-open RationalLocalInversion (scaleMat subst_scaleMat)
+open RationalLocalInversion (subst_scaleMat)
 open RationalMatrixAlgebra
-open RationalPositiveDefiniteInverse (quadForm subst_quadForm)
+open RationalPositiveDefiniteInverse (subst_quadForm)
 open RationalSymmetricFactorization (symmetric positivePivots subst_symmetric subst_positivePivots)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {G U A M m X Y Z k T : PTm n}
@@ -27,7 +27,7 @@ open RationalArgmin (eq_le)
 open RationalDivision (rationalEq_trans)
 open RationalOrthogonalBasis (le_of_natCode_le)
 open RationalPositiveDefiniteInverse (rationalLE_of_rationalEq_left rationalLE_of_rationalEq_right)
-open private matEq_zeroMat_of_vecZero from IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
+open RationalOrthogonalBasis (vecZero_matEq)
 
 theorem contraction (sg : Γ ⊢[PRAAx] symmetric G m) (pg : Γ ⊢[PRAAx] positivePivots G m)
     (ig : Γ ⊢[PRAAx] integerMatrix G m) (h : Γ ⊢[PRAAx] levelIsometry G U A M m)
@@ -44,7 +44,7 @@ theorem length_zero (sg : Γ ⊢[PRAAx] symmetric G m) (pg : Γ ⊢[PRAAx] posit
     Γ ⊢[PRAAx] matEq X (zeroMat m one) m one := by
   have len := squaredLength_eq sg pg ig ix
   ipra_rcases integral_gap sg pg ig ix as nil | big with [e,len]
-  · exact matEq_zeroMat_of_vecZero nil
+  · exact vecZero_matEq nil
   have pos := le_of_natCode_le (rationalLE_of_rationalEq_right len big)
   exact lt_irrefl zero _ (le_trans pos e)
 

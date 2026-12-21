@@ -12,32 +12,24 @@ namespace LeanProofs.IPRA.Analysis.RationalMatrixAverages
 
 open_ipra
 open RationalDivision (subtract subst_subtract)
-open RationalBlockTriangular (matAdd subst_matAdd matAdd_assoc matAdd_comm matAdd_congr_matEq
-  matAdd_zero_left matAdd_zero_right matAdd_neg_cancel)
+open RationalBlockTriangular (matAdd subst_matAdd matAdd_congr_matEq matAdd_zero_left)
 open RationalDivision (rationalEq_of_eq rationalEq_recode rationalEq_trans add_subtract_cancel)
 open RationalGreedySubspaceSelection (matSum_zero matSum_succ subst_matSum)
-open RationalLocalInversion (scaleMat scaleMat_congr_matEq)
+open RationalLocalInversion (scaleMat_congr_matEq)
 open RationalMatrixAlgebra
-open RationalMatrixTraceAndProjectors (matSub matAdd_sub_cancel)
+open RationalMatrixTraceAndProjectors (matSub)
 open RationalNaturalScaling (scalar_add)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem add_pairs (A B C D m k : PTm n) :
     Γ ⊢[PRAAx] matEq (matAdd (matAdd A B m k) (matAdd C D m k) m k)
-      (matAdd (matAdd A C m k) (matAdd B D m k) m k) m k := by
-  refine matEq_trans (matAdd_assoc _ _ _ _ _) (matEq_trans ?_ (matEq_symm (matAdd_assoc _ _ _ _ _)))
-  refine matAdd_congr_matEq (matEq_refl _ _ _) ?_
-  exact matEq_trans (matEq_symm (matAdd_assoc _ _ _ _ _))
-    (matEq_trans (matAdd_congr_matEq (matAdd_comm _ _ _ _) (matEq_refl _ _ _))
-      (matAdd_assoc _ _ _ _ _))
+      (matAdd (matAdd A C m k) (matAdd B D m k) m k) m k :=
+  RationalMatrixTraceAndProjectors.matAdd_exchange A B C D m k
 
 theorem sub_of_sum {A B C m k : PTm n} (h : Γ ⊢[PRAAx] matEq (matAdd A B m k) C m k) :
-    Γ ⊢[PRAAx] matEq A (matSub C B m k) m k := by
-  refine matEq_symm (matEq_trans (matAdd_congr_matEq (matEq_symm h) (matEq_refl _ _ _)) ?_)
-  exact matEq_trans (matAdd_assoc _ _ _ _ _)
-    (matEq_trans (matAdd_congr_matEq (matEq_refl _ _ _) (matAdd_neg_cancel _ _ _))
-      (matAdd_zero_right _ _ _))
+    Γ ⊢[PRAAx] matEq A (matSub C B m k) m k :=
+  matEq_symm (RationalMatrixTraceAndProjectors.matSub_eq_of_add (matEq_symm h) (matEq_refl B m k))
 
 def difference (c e : PTm 2) : PTm 2 := subtract c e
 

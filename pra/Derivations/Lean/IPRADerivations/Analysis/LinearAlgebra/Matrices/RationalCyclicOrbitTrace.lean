@@ -15,15 +15,12 @@ namespace LeanProofs.IPRA.Analysis.RationalCyclicAction
 open_ipra
 open RationalMatrixAlgebra
 open RationalBlockTriangular
-open RationalMatrixTraceAndProjectors (matSub subst_matSub matSub_congr_matEq matSub_self
-  matAdd_sub_cancel matMul_sub_left matMul_sub_right)
-open RationalLocalExceptional (matMul_add_left matMul_add_right)
+open RationalMatrixTraceAndProjectors (subst_matSub matAdd_sub_cancel)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-open RationalIndependentColumns (idempotent subst_idempotent complement selectedRank
-  trace_of_retraction idempotent_trace fixes_right_mul product_idempotent loss_bound)
-open RationalMatrixTraceAndProjectors (matTrace matTrace_congr_matEq matTrace_id)
+open RationalIndependentColumns (subst_idempotent complement selectedRank idempotent_trace)
+open RationalMatrixTraceAndProjectors (matTrace matTrace_congr_matEq)
 open RationalSymmetricFactorization (symmetric positivePivots subst_symmetric subst_positivePivots)
 open GaussianRationalSyntheticBounds (natCode subst_natCode)
 
@@ -34,8 +31,7 @@ open RationalAlgebra (multiply_congr)
 open RationalArgmin (rationalLE rationalLE_congr)
 open GaussianRationalSyntheticBounds (natCode_multiply)
 open RationalOrthogonalBasis (le_of_natCode_le)
-open private matSub_add_cancel from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
+open RationalMatrixTraceAndProjectors (matAdd_cancel_right)
 
 theorem orbit_complement (A m i : PTm n) (hi : Γ ⊢[PRAAx] le one i) :
     Γ ⊢[PRAAx] matEq (orbitSum A m i) (scaleMat (natCode i) (complement (cut A m i) m) m m) m m := by
@@ -50,9 +46,7 @@ theorem orbit_complement (A m i : PTm n) (hi : Γ ⊢[PRAAx] le one i) :
   have y := matEq_trans (matEq_symm (scaleMat_add (Γ := Γ) s R C m m))
     (RationalLocalInversion.scaleMat_congr_matEq (RationalDivision.rationalEq_refl _)
       (matAdd_sub_cancel (identityMat m) C m m))
-  exact matEq_trans (matEq_symm (matSub_add_cancel _ B m m))
-    (matEq_trans (matSub_congr_matEq (matEq_trans x (matEq_symm y)) (matEq_refl _ _ _))
-      (matSub_add_cancel _ _ m m))
+  exact matAdd_cancel_right (matEq_trans x (matEq_symm y))
 
 theorem orbit_trace (G A m i : PTm n)
     (sym : Γ ⊢[PRAAx] symmetric G m) (piv : Γ ⊢[PRAAx] positivePivots G m)

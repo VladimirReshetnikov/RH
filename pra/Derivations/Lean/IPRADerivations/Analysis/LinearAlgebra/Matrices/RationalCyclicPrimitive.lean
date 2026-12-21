@@ -16,27 +16,21 @@ namespace LeanProofs.IPRA.Analysis.RationalCyclicAction
 open_ipra
 open RationalMatrixAlgebra
 open RationalBlockTriangular
-open RationalMatrixTraceAndProjectors (matSub subst_matSub matSub_congr_matEq matSub_self
-  matAdd_sub_cancel matMul_sub_left matMul_sub_right)
+open RationalMatrixTraceAndProjectors (subst_matSub)
 open RationalLocalExceptional (matMul_add_left matMul_add_right)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-open GaussianRationalSyntheticBounds (natCode subst_natCode natCode_add natCode_represents)
-open RationalLocalInversion (scaleMat subst_scaleMat scaleMat_congr_matEq scaleMat_one scaleMat_at
-  scaleMat_mul_left scaleMat_mul_right scaleMat_scaleMat)
-open RationalDivision (rationalEq_of_eq rationalEq_refl reciprocal subst_reciprocal)
+open GaussianRationalSyntheticBounds (natCode subst_natCode)
+open RationalLocalInversion
+  (scaleMat subst_scaleMat scaleMat_congr_matEq scaleMat_mul_left scaleMat_mul_right)
+open RationalDivision (rationalEq_refl reciprocal subst_reciprocal)
 open RationalNaturalScaling (scale_zero scale_succ divide_scale)
 
 theorem exchange (A B C D m k : PTm n) :
     Γ ⊢[PRAAx] matEq (matAdd (matAdd A B m k) (matAdd C D m k) m k)
-      (matAdd (matAdd A C m k) (matAdd B D m k) m k) m k := by
-  refine matEq_trans (matEq_symm (matAdd_assoc _ C D m k)) ?_
-  refine matEq_trans ?_ (matAdd_assoc _ B D m k)
-  refine matAdd_congr_matEq ?_ (matEq_refl _ _ _)
-  exact matEq_trans (matAdd_assoc _ _ _ m k)
-    (matEq_trans (matAdd_congr_matEq (matEq_refl _ _ _) (matAdd_comm _ _ _ _))
-      (matEq_symm (matAdd_assoc _ _ _ m k)))
+      (matAdd (matAdd A C m k) (matAdd B D m k) m k) m k :=
+  RationalMatrixTraceAndProjectors.matAdd_exchange A B C D m k
 
 theorem prefix_step (T m i : PTm n)
     (ih : Γ ⊢[PRAAx] matEq (matAdd (matMul (difference T m) (primitive T m i) m m m)

@@ -170,6 +170,26 @@ theorem matSub_anti (A B M N : PTm n) :
     Γ ⊢[PRAAx] matEq (matSub B A M N) (matNeg (matSub A B M N) M N) M N := by
   ipra_mat_expr
 
+theorem matAdd_exchange (A B C D m k : PTm n) :
+    Γ ⊢[PRAAx] matEq (matAdd (matAdd A B m k) (matAdd C D m k) m k)
+      (matAdd (matAdd A C m k) (matAdd B D m k) m k) m k := by
+  ipra_mat_expr
+
+theorem matSub_add_cancel (A B m k : PTm n) :
+    Γ ⊢[PRAAx] matEq (matSub (matAdd A B m k) B m k) A m k := by
+  ipra_mat_expr
+
+/-- Remove a known summand, allowing an equivalent representative of that summand. -/
+theorem matSub_eq_of_add {X Y A B m k : PTm n}
+    (sum : Γ ⊢[PRAAx] matEq X (matAdd A B m k) m k) (h : Γ ⊢[PRAAx] matEq Y B m k) :
+    Γ ⊢[PRAAx] matEq (matSub X Y m k) A m k :=
+  matEq_trans (matSub_congr_matEq sum h) (matSub_add_cancel A B m k)
+
+theorem matAdd_cancel_right {A B S m k : PTm n}
+    (h : Γ ⊢[PRAAx] matEq (matAdd A S m k) (matAdd B S m k) m k) :
+    Γ ⊢[PRAAx] matEq A B m k :=
+  matEq_trans (matEq_symm (matSub_add_cancel A S m k)) (matSub_eq_of_add h (matEq_refl S m k))
+
 theorem matAdd_sub_cancel (A B M N : PTm n) :
     Γ ⊢[PRAAx] matEq (matAdd (matSub A B M N) B M N) A M N := by
   ipra_mat_expr
@@ -1126,6 +1146,10 @@ theorem matTrace_self_adjoint_sq_nonneg (G A m : PTm n)
 #print axioms matSub_sub_cancel
 #print axioms matSub_common_right
 #print axioms matEq_of_matSub_zero
+#print axioms matAdd_exchange
+#print axioms matSub_add_cancel
+#print axioms matSub_eq_of_add
+#print axioms matAdd_cancel_right
 #print axioms matAdd_sub_cancel
 #print axioms matMul_sub_left
 #print axioms matMul_sub_right

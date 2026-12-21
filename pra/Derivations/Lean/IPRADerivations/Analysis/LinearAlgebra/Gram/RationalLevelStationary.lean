@@ -24,7 +24,7 @@ open RationalMatrixTraceAndProjectors (matSub matSub_congr_matEq matMul_sub_righ
 open RationalOrthogonalBasis (quadForm_zero_iff_vecZero)
 open RationalSplitColumn (dual fixed_products)
 open RationalSymmetricFactorization (symmetric positivePivots)
-open private matEq_zeroMat_of_vecZero from IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
+open RationalOrthogonalBasis (vecZero_matEq)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {G U A M m V X : PTm n}
 
@@ -47,7 +47,7 @@ theorem fixed_displacement (sg : Γ ⊢[PRAAx] symmetric G m)
     refine cancel_scale pos (matEq_trans (matEq_symm (scaleMat_mul_left _ L V one m one)) ?_)
     exact matEq_trans (matMul_congr_right L one m one (matEq_symm diff))
       (matEq_trans orth (matEq_symm (scale_zero _ one)))
-  apply matEq_zeroMat_of_vecZero
+  apply vecZero_matEq
   apply (quadForm_zero_iff_vecZero G V m sg pg).iffMp
   exact rationalEq_trans (matEq_at gram (le_refl one) (le_refl one))
     (rationalEq_of_eq (zeroMat_at _ _ _ _ (le_refl one) (le_refl one)))
