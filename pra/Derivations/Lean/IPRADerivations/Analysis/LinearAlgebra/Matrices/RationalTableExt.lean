@@ -1,7 +1,6 @@
 import IPRADerivations.Analysis.Polynomials.Elimination.Vandermonde.GaussianRationalFiberVandermonde
-import IPRADerivations.Analysis.Polynomials.Horner.MonicDivision.GaussianPolynomialMonicRemainderSpecialization
+import IPRADerivations.Foundations.SequenceEntries
 import IPRADerivations.Core.SpecializeTactic
-import IPRADerivations.Core.RewriteTactics
 
 /-! # Entrywise equality of rectangular table codes
 
@@ -15,7 +14,7 @@ namespace LeanProofs.IPRA.Analysis.RationalTableExt
 
 open_ipra
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence subst_entry)
-open GaussianPolynomialMonicRemainderSpecialization (sequences_equal_of_entries)
+open LeanProofs.IPRA.Foundations.SequenceComposition (sequence_eq_of_entries sequence_ext)
 open GaussianRationalFiberVandermonde (table table_row subst_table)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -32,17 +31,14 @@ ipra_subst sameCells [Syn.subst_shift,Syn.shift_subst]
 theorem list_ext (f g : PTm 2) (k x y : PTm n)
     (h : Γ ⊢[PRAAx] sameList (sequence f k x) (sequence g k y) k) :
     Γ ⊢[PRAAx] sequence f k x ≐ sequence g k y :=
-  sequences_equal_of_entries f g k x y h
+  sequence_eq_of_entries f g k x y h
 
 theorem row_ext (f g : PTm 3) (a b x y i : PTm n)
     (h : Γ ⊢[PRAAx] sameCells (table f a b x) (table g a b y) a b)
     (hi : Γ ⊢[PRAAx] lt i a) :
     Γ ⊢[PRAAx] entry (table f a b x) i ≐ entry (table g a b y) i := by
   ipra_specialize h at i as e with [hi] using [sameCells]
-  have u := table_row f a b x i hi
-  have v := table_row g a b y i hi
-  ipra_rw [u,v] at e
-  exact u.eqTrans ((list_ext _ _ _ _ _ e).eqTrans v.eqSymm)
+  exact sequence_ext _ _ b _ _ _ _ (table_row f a b x i hi) (table_row g a b y i hi) e
 
 theorem table_ext (f g : PTm 3) (a b x y : PTm n)
     (h : Γ ⊢[PRAAx] sameCells (table f a b x) (table g a b y) a b) :
