@@ -8,6 +8,7 @@ import IPRADerivations.Core.OrderCertificates
 Given a sequence of signed integer pairs, read the corresponding rational
 moment on each antidiagonal. For a recurrence of order `m` the coefficient
 matrix and the negated next column depend only on the first `2m` moments.
+A target column stores signed moments with a common denominator.
 Agreement here concerns the integer codes after conversion to rationals.
 -/
 
@@ -19,7 +20,7 @@ open_ipra
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.Table (cell table)
 open RationalArithmetic (negative)
-open RationalIntegerNormalization (integerCode)
+open RationalIntegerNormalization (integerCode normalize)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -32,9 +33,13 @@ def hankel (T m : PTm n) := table hankelBody m m T
 def tailBody : PTm 3 := negative (trace (fstT (var 2)) (var 0 + sndT (var 2)))
 def tail (T m : PTm n) := table tailBody m one (pairT T m)
 
+def targetBody : PTm 3 := normalize (signed (fstT (var 2)) (var 0)) (sndT (var 2))
+def target (V D m : PTm n) := table targetBody m one (pairT V D)
+
 ipra_subst trace [signed,ZT.subst]
 ipra_subst hankel
 ipra_subst tail
+ipra_subst target
 
 theorem at_hankel (T m i j : PTm n) (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j m) :
     Γ ⊢[PRAAx] cell (hankel T m) i j ≐ trace T (i+j) := by
@@ -43,6 +48,10 @@ theorem at_hankel (T m i j : PTm n) (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRA
 theorem at_tail (T m i j : PTm n) (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j one) :
     Γ ⊢[PRAAx] cell (tail T m) i j ≐ negative (trace T (i+m)) := by
   ipra_table hi hj [tailBody]
+
+theorem at_target (V D m i j : PTm n) (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j one) :
+    Γ ⊢[PRAAx] cell (target V D m) i j ≐ normalize (signed V i) D := by
+  ipra_table hi hj [targetBody, signed]
 
 def extendsTrace (T U m : PTm n) :=
   Fm.all (lt (var 0) (Syn.shift m + Syn.shift m) ⟶
@@ -67,6 +76,7 @@ theorem same_tail (T U m : PTm n) (h : Γ ⊢[PRAAx] extendsTrace T U m) :
 
 #print axioms at_hankel
 #print axioms at_tail
+#print axioms at_target
 #print axioms same_hankel
 #print axioms same_tail
 

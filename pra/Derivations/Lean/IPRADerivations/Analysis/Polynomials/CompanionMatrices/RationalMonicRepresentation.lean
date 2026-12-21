@@ -1,6 +1,5 @@
-import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianRationalTransposeRank
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalFirstColumnSolver
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCompanionMatrix
-import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalFullRankSolver
 import IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalMonicReadback
 
 /-! Read the inverse element of a finite monic algebra from the
@@ -14,21 +13,17 @@ namespace LeanProofs.IPRA.Analysis.RationalMonicRepresentation
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode subst_sequence)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open GaussianPolynomialDeterminantTerms (cell)
 open GaussianPolynomialMonicCompanion (rowShape subst_rowShape)
 open GaussianPolynomialMultiplicationMatrix (slot slot_range slot_complement)
 open GaussianRationalHorner (canonical_congr)
-open GaussianRationalMatrixFiniteSums (product_lookup)
 open GaussianRationalMonicReduction (singleton_lookup)
-open GaussianRationalRankNullityCriterion (rank)
-open GaussianRationalRightMapRank (right_map_cell)
 open GaussianRationalValueEquality (recode_equal_of_equal_values)
 open GaussianScalarColumnSelection (cell_congr)
 open GaussianScalarDeterminant (scalar_cell_at evaluated_canonical)
 open GaussianTranslatedNonconstant (recode_eq)
-open RationalGaussianEmbedding (embed embed_congr embed_canonical)
+open RationalGaussianEmbedding (embed_congr embed_canonical)
 open RationalMonicScalarNorm (multiplicationMatrix embeddedMatrix embedded_matrix_matches_polynomial)
 open RationalRowSpanGaussianEmbedding (matrix_lookup)
 open RationalScalarRows (rows row_at)
@@ -36,24 +31,19 @@ open RationalMonicAction (action)
 open RationalColumnComposition (first equal)
 open RationalCompanionMatrix (unit)
 open RationalSquareComposition (same sameRow lift mul)
-open RationalFullRankSolver (solve full equation)
+open RationalFullRankSolver (solve)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def body : PTm 2 := cell (fstT (var 1)) (slot (sndT (var 1)) (var 0)) zero
-def read (T m : PTm n) := sequence body m (pairT T m)
-def inverse (A m : PTm n) := read (solve A (unit m) m) m
-def regular (A m : PTm n) := rank (lift A m) m m ≐ m
+export LeanProofs.IPRA.Analysis.RationalFirstColumnSolver (body read regular subst_read subst_regular)
 
-ipra_subst read
+def inverse (A m : PTm n) := read (solve A (unit m) m) m
 ipra_subst inverse
-ipra_subst regular
 
 theorem read_at (T m i : PTm n) (hi : Γ ⊢[PRAAx] lt i m) :
-    Γ ⊢[PRAAx] cell (rows (read T m) m) i zero ≐ cell T (slot m i) zero := by
-  refine (entry_congr (row_at (read T m) m i hi) (.eqRefl zero)).eqTrans
-    ((singleton_lookup _).eqTrans ((sequence_decode body (x := pairT T m) hi).eqTrans ?_))
-  ipra_eval [body,slot]
+    Γ ⊢[PRAAx] cell (rows (read T m) m) i zero ≐ cell T (slot m i) zero :=
+  (entry_congr (row_at (read T m) m i hi) (.eqRefl zero)).eqTrans
+    ((singleton_lookup _).eqTrans (RationalFirstColumnSolver.read_entry T m i hi))
 
 private theorem first_at (F T m i : PTm n) (hi : Γ ⊢[PRAAx] lt i m) :
     Γ ⊢[PRAAx] cell (action F (rows (read T m) m) m) i zero ≐ cell (lift T m) i zero := by
@@ -88,13 +78,8 @@ theorem represented (F G m : PTm n) (hm : Γ ⊢[PRAAx] le one m)
   exact match_at _ _ _ _ _ hm hf hg hi hj
 
 theorem solved (A m : PTm n) (h : Γ ⊢[PRAAx] regular A m) :
-    Γ ⊢[PRAAx] same (mul (lift A m) (lift (solve A (unit m) m) m) m) (lift (unit m) m) m := by
-  have t : Γ ⊢[PRAAx] full A m := GaussianRationalTransposeRank.embedded A m h
-  unfold same sameRow
-  ipra_enter [hi,hj] with [t] using [RationalFullRankSolver.subst_full]
-  ipra_scope [i,j] sh Δ shifting [A,m]
-  exact (right_map_cell _ _ _ _ _ _ _ hi hj).eqTrans ((product_lookup _ _ _ _ _ hi hj).eqSymm.eqTrans
-    ((equation A' (unit m') m' i j t hi hj).eqSymm.eqTrans (matrix_lookup _ _ _ _ _ hi hj).eqSymm))
+    Γ ⊢[PRAAx] same (mul (lift A m) (lift (solve A (unit m) m) m) m) (lift (unit m) m) m :=
+  RationalFirstColumnSolver.solved A (unit m) m h
 
 #print axioms first_column
 #print axioms represented
