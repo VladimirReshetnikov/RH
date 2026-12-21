@@ -1,3 +1,4 @@
+import IPRADerivations.Core.EvalTactics
 import IPRADerivations.Combinatorics.FiniteRetraction
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCoordinateEmbedding
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockPartitions
@@ -61,19 +62,19 @@ open RationalArgmin (rationalEq rationalLE subst_rationalEq subst_rationalLE ref
 open RationalAlgebra
   (add_congr multiply_congr negative_congr multiply_commutative multiply_associative multiply_add
    multiply_negative positive_product)
-open RationalArithmetic (add multiply negative subst_add subst_multiply subst_negative)
+open RationalArithmetic (multiply subst_add subst_multiply subst_negative)
 open RationalDivision
-  (divide subst_divide divide_congr divide_rationalEq_congr subst_reciprocal positive subst_positive
-   rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans rationalEq_add_congr
-   rationalEq_multiply_congr multiply_zero_left positive_nonzero rationalEq_multiply_one_left)
+  (divide subst_divide divide_congr divide_rationalEq_congr positive subst_positive rationalEq_of_eq
+   rationalEq_refl rationalEq_symm rationalEq_trans rationalEq_add_congr rationalEq_multiply_congr
+   multiply_zero_left positive_nonzero rationalEq_multiply_one_left)
 open RationalGaussianEmbedding (scalarZero scalarOne subst_scalarZero subst_scalarOne)
 open RationalPrimeValuation (nonzero)
 open RationalScalarPowerGaussianEmbedding (power subst_power)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 open RationalMatrixAlgebra
   (matMul_cell_single matEqRow identityMat subst_identityMat diagMat subst_diagMat matMul_diag_left
-   matMul_diag_right matEq subst_matEq matEq_intro matEq_at matEq_refl matEq_symm matEq_trans matEq_of_eq
-   matMul subst_matMul matMul_congr_left determinant_congr determinant_congr_matEq determinant_identityMat)
+   matMul_diag_right matEq subst_matEq matEq_at matEq_refl matEq_symm matEq_trans matEq_of_eq matMul
+   subst_matMul matMul_congr_left determinant_congr determinant_congr_matEq determinant_identityMat)
 open RationalBlockMatrices (hcatMat subMat subst_subMat subMat_at blockDiagMat subst_blockDiagMat)
 open RationalBlockTriangular
   (zeroMat subst_zeroMat zeroMat_at matNeg subst_matNeg matNeg_at matAdd subst_matAdd matAdd_at
@@ -176,178 +177,108 @@ theorem matHadamard_congr {A A' B B' M M' N N' : PTm n}
 theorem matHadamard_at (A B M N i j : PTm n) (hi : Γ ⊢[PRAAx] lt i M) (hj : Γ ⊢[PRAAx] lt j N) :
     Γ ⊢[PRAAx] cell (matHadamard A B M N) i j ≐ multiply (cell A i j) (cell B i j) := by
   refine (table_lookup matHadamardBody M N (pairT A B) i j hi hj).eqTrans ?_
-  change Γ ⊢[PRAAx] inst3 matHadamardBody i j (pairT A B) ≐ _
-  simp only [matHadamardBody, inst3, subst_multiply, subst_cell, subst_fstT, subst_sndT,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-    Matrix.head_cons, Matrix.tail_cons]
-  exact multiply_congr (cell_congr (fst_pair A B) (.eqRefl i) (.eqRefl j))
-    (cell_congr (snd_pair A B) (.eqRefl i) (.eqRefl j))
+  ipra_eval [matHadamardBody, subst_multiply, subst_cell]
+
+-- Read one matrix expression from the outside in. Stop at an arbitrary factor.
+local macro "ipra_read_cell " hi:ident hj:ident : tactic =>
+  `(tactic| (repeat' with_reducible first
+    | apply Prf.eqTrans (matHadamard_at _ _ _ _ _ _ $hi $hj)
+      apply multiply_congr
+    | apply Prf.eqTrans (matAdd_at _ _ _ _ _ _ $hi $hj)
+      apply add_congr
+    | apply Prf.eqTrans (matNeg_at _ _ _ _ _ $hi $hj)
+      apply negative_congr
+    | apply Prf.eqTrans (scaleMat_at _ _ _ _ _ _ $hi $hj)
+      apply multiply_congr (.eqRefl _)
+    | exact zeroMat_at _ _ _ _ $hi $hj
+    | exact .eqRefl _))
+
+-- Apply the two entry computations to reduce the matrix law to a scalar identity.
+local macro "ipra_hadamard " hi:ident hj:ident " with " "[" hs:ipraCarry,* "]" : tactic =>
+  `(tactic| (
+    unfold matEq matEqRow
+    ipra_enter [$hi:ident, $hj:ident] with [$hs,*] using [subst_cell, subst_rationalEq, subst_matHadamard,
+      subst_matEq, subst_subMat, subst_matAdd, subst_matNeg, subst_scaleMat, subst_zeroMat, subst_transpose]
+    apply RationalArgmin.rationalEq_congr
+    · apply Prf.eqSymm
+      ipra_read_cell $hi $hj
+    · apply Prf.eqSymm
+      ipra_read_cell $hi $hj))
+
+local macro "ipra_hadamard_of " law:term:max : term => `(by
+  ipra_hadamard hi hj with []
+  exact rationalEq_of_eq $law)
 
 theorem matHadamard_congr_matEq {A A' B B' M N : PTm n}
     (hA : Γ ⊢[PRAAx] matEq A A' M N) (hB : Γ ⊢[PRAAx] matEq B B' M N) :
     Γ ⊢[PRAAx] matEq (matHadamard A B M N) (matHadamard A' B' M N) M N := by
-  refine matEq_intro _ _ M N ?_
-  let A₂ := Syn.shift (Syn.shift A); let A₂' := Syn.shift (Syn.shift A')
-  let B₂ := Syn.shift (Syn.shift B); let B₂' := Syn.shift (Syn.shift B')
-  let M₂ := Syn.shift (Syn.shift M); let N₂ := Syn.shift (Syn.shift N)
-  let Δ := lt (var 0) N₂ :: lt (var 1) M₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hA₂ : Δ ⊢[PRAAx] matEq A₂ A₂' M₂ N₂ := by
-    simpa only [Δ, A₂, A₂', M₂, N₂, Fm.shift, List.map_map, Function.comp_apply,
-      subst_matEq, Syn.shift] using hA.shift.shift.wk.wk
-  have hB₂ : Δ ⊢[PRAAx] matEq B₂ B₂' M₂ N₂ := by
-    simpa only [Δ, B₂, B₂', M₂, N₂, Fm.shift, List.map_map, Function.comp_apply,
-      subst_matEq, Syn.shift] using hB.shift.shift.wk.wk
-  have eL : Δ ⊢[PRAAx] _ := matHadamard_at A₂ B₂ M₂ N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  have eR : Δ ⊢[PRAAx] _ := matHadamard_at A₂' B₂' M₂ N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  have hm := rationalEq_multiply_congr (matEq_at hA₂ Prf.hyp1 Prf.hyp0) (matEq_at hB₂ Prf.hyp1 Prf.hyp0)
-  simpa only [Δ, A₂, A₂', B₂, B₂', M₂, N₂, Syn.shift, subst_matHadamard] using
-    rationalEq_trans (rationalEq_of_eq eL) (rationalEq_trans hm (rationalEq_of_eq eR.eqSymm))
+  ipra_hadamard hi hj with [hA,hB]
+  exact rationalEq_multiply_congr (matEq_at hA hi hj) (matEq_at hB hi hj)
 
 theorem matHadamard_comm (A B M N : PTm n) :
-    Γ ⊢[PRAAx] matEq (matHadamard A B M N) (matHadamard B A M N) M N := by
-  refine matEq_intro _ _ M N ?_
-  let A₂ := Syn.shift (Syn.shift A); let B₂ := Syn.shift (Syn.shift B)
-  let M₂ := Syn.shift (Syn.shift M); let N₂ := Syn.shift (Syn.shift N)
-  let Δ := lt (var 0) N₂ :: lt (var 1) M₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have eL := matHadamard_at (Γ := Δ) A₂ B₂ M₂ N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  have eR := matHadamard_at (Γ := Δ) B₂ A₂ M₂ N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  simpa only [Δ, A₂, B₂, M₂, N₂, Syn.shift, subst_matHadamard] using
-    rationalEq_of_eq ((eL.eqTrans (multiply_commutative _ _)).eqTrans eR.eqSymm)
+    Γ ⊢[PRAAx] matEq (matHadamard A B M N) (matHadamard B A M N) M N :=
+  ipra_hadamard_of (multiply_commutative _ _)
 
 theorem matHadamard_assoc (A B C M N : PTm n) :
     Γ ⊢[PRAAx] matEq (matHadamard (matHadamard A B M N) C M N)
-      (matHadamard A (matHadamard B C M N) M N) M N := by
-  refine matEq_intro _ _ M N ?_
-  let A₂ := Syn.shift (Syn.shift A); let B₂ := Syn.shift (Syn.shift B)
-  let C₂ := Syn.shift (Syn.shift C); let M₂ := Syn.shift (Syn.shift M); let N₂ := Syn.shift (Syn.shift N)
-  let r : PTm (n + 2) := var 1; let c : PTm (n + 2) := var 0
-  let Δ := lt c N₂ :: lt r M₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have eL1 := matHadamard_at (Γ := Δ) (matHadamard A₂ B₂ M₂ N₂) C₂ M₂ N₂ r c Prf.hyp1 Prf.hyp0
-  have eL2 := matHadamard_at (Γ := Δ) A₂ B₂ M₂ N₂ r c Prf.hyp1 Prf.hyp0
-  have eR1 := matHadamard_at (Γ := Δ) A₂ (matHadamard B₂ C₂ M₂ N₂) M₂ N₂ r c Prf.hyp1 Prf.hyp0
-  have eR2 := matHadamard_at (Γ := Δ) B₂ C₂ M₂ N₂ r c Prf.hyp1 Prf.hyp0
-  have eEq := (eL1.eqTrans (multiply_congr eL2 (.eqRefl _))).eqTrans
-    ((multiply_associative _ _ _).eqTrans ((multiply_congr (.eqRefl _) eR2.eqSymm).eqTrans eR1.eqSymm))
-  simpa only [Δ, A₂, B₂, C₂, M₂, N₂, r, c, Syn.shift, subst_matHadamard] using rationalEq_of_eq eEq
+      (matHadamard A (matHadamard B C M N) M N) M N :=
+  ipra_hadamard_of (multiply_associative _ _ _)
 
 theorem matHadamard_add_left (A₁ A₂ B M N : PTm n) :
     Γ ⊢[PRAAx] matEq (matHadamard (matAdd A₁ A₂ M N) B M N)
-      (matAdd (matHadamard A₁ B M N) (matHadamard A₂ B M N) M N) M N := by
-  refine matEq_intro _ _ M N ?_
-  let A₁' := Syn.shift (Syn.shift A₁); let A₂' := Syn.shift (Syn.shift A₂)
-  let B' := Syn.shift (Syn.shift B); let M' := Syn.shift (Syn.shift M); let N' := Syn.shift (Syn.shift N)
-  let r : PTm (n + 2) := var 1; let c : PTm (n + 2) := var 0
-  let Δ := lt c N' :: lt r M' :: Γ.map (Fm.shift ∘ Fm.shift)
-  have eL1 := matHadamard_at (Γ := Δ) (matAdd A₁' A₂' M' N') B' M' N' r c Prf.hyp1 Prf.hyp0
-  have eL2 := matAdd_at (Γ := Δ) A₁' A₂' M' N' r c Prf.hyp1 Prf.hyp0
-  have eR1 := matAdd_at (Γ := Δ) (matHadamard A₁' B' M' N') (matHadamard A₂' B' M' N') M' N' r c Prf.hyp1 Prf.hyp0
-  have eR2 := matHadamard_at (Γ := Δ) A₁' B' M' N' r c Prf.hyp1 Prf.hyp0
-  have eR3 := matHadamard_at (Γ := Δ) A₂' B' M' N' r c Prf.hyp1 Prf.hyp0
-  have eDist : Δ ⊢[PRAAx] multiply (add (cell A₁' r c) (cell A₂' r c)) (cell B' r c) ≐
-      add (multiply (cell A₁' r c) (cell B' r c)) (multiply (cell A₂' r c) (cell B' r c)) :=
-    (multiply_commutative _ _).eqTrans ((multiply_add (cell B' r c) _ _).eqTrans
-      (add_congr (multiply_commutative _ _) (multiply_commutative _ _)))
-  have eEq := (eL1.eqTrans (multiply_congr eL2 (.eqRefl _))).eqTrans
-    (eDist.eqTrans ((add_congr eR2.eqSymm eR3.eqSymm).eqTrans eR1.eqSymm))
-  simpa only [Δ, A₁', A₂', B', M', N', r, c, Syn.shift, subst_matHadamard, subst_matAdd] using
-    rationalEq_of_eq eEq
+      (matAdd (matHadamard A₁ B M N) (matHadamard A₂ B M N) M N) M N :=
+  ipra_hadamard_of (ipra_chain [multiply_commutative _ _, multiply_add _ _ _,
+    add_congr (multiply_commutative _ _) (multiply_commutative _ _)])
 
 theorem matHadamard_add_right (A B₁ B₂ M N : PTm n) :
     Γ ⊢[PRAAx] matEq (matHadamard A (matAdd B₁ B₂ M N) M N)
       (matAdd (matHadamard A B₁ M N) (matHadamard A B₂ M N) M N) M N :=
-  matEq_trans (matHadamard_comm A (matAdd B₁ B₂ M N) M N)
-    (matEq_trans (matHadamard_add_left B₁ B₂ A M N)
-      (matAdd_congr_matEq (matHadamard_comm B₁ A M N) (matHadamard_comm B₂ A M N)))
+  ipra_hadamard_of (multiply_add _ _ _)
 
 theorem matHadamard_neg_left (A B M N : PTm n) :
     Γ ⊢[PRAAx] matEq (matHadamard (matNeg A M N) B M N)
-      (matNeg (matHadamard A B M N) M N) M N := by
-  refine matEq_intro _ _ M N ?_
-  let A₂ := Syn.shift (Syn.shift A); let B₂ := Syn.shift (Syn.shift B)
-  let M₂ := Syn.shift (Syn.shift M); let N₂ := Syn.shift (Syn.shift N)
-  let r : PTm (n + 2) := var 1; let c : PTm (n + 2) := var 0
-  let Δ := lt c N₂ :: lt r M₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have eL := (matHadamard_at (Γ := Δ) (matNeg A₂ M₂ N₂) B₂ M₂ N₂ r c Prf.hyp1 Prf.hyp0).eqTrans
-    (multiply_congr (matNeg_at A₂ M₂ N₂ r c Prf.hyp1 Prf.hyp0) (.eqRefl _))
-  have eNeg : Δ ⊢[PRAAx] multiply (negative (cell A₂ r c)) (cell B₂ r c) ≐
-      negative (multiply (cell A₂ r c) (cell B₂ r c)) :=
-    (multiply_commutative _ _).eqTrans ((multiply_negative (cell B₂ r c) (cell A₂ r c)).eqTrans
-      (negative_congr (multiply_commutative _ _)))
-  have eR := (matNeg_at (Γ := Δ) (matHadamard A₂ B₂ M₂ N₂) M₂ N₂ r c Prf.hyp1 Prf.hyp0).eqTrans
-    (negative_congr (matHadamard_at A₂ B₂ M₂ N₂ r c Prf.hyp1 Prf.hyp0))
-  simpa only [Δ, A₂, B₂, M₂, N₂, r, c, Syn.shift, subst_matHadamard, subst_matNeg] using
-    rationalEq_of_eq ((eL.eqTrans eNeg).eqTrans eR.eqSymm)
+      (matNeg (matHadamard A B M N) M N) M N :=
+  ipra_hadamard_of (ipra_chain [multiply_commutative _ _, multiply_negative _ _,
+    negative_congr (multiply_commutative _ _)])
 
 theorem matHadamard_sub_left (A₁ A₂ B M N : PTm n) :
     Γ ⊢[PRAAx] matEq (matHadamard (matSub A₁ A₂ M N) B M N)
-      (matSub (matHadamard A₁ B M N) (matHadamard A₂ B M N) M N) M N := by
-  unfold matSub
-  exact matEq_trans (matHadamard_add_left A₁ (matNeg A₂ M N) B M N)
+      (matSub (matHadamard A₁ B M N) (matHadamard A₂ B M N) M N) M N :=
+  matEq_trans (matHadamard_add_left A₁ (matNeg A₂ M N) B M N)
     (matAdd_congr_matEq (matEq_refl _ M N) (matHadamard_neg_left A₂ B M N))
 
 theorem matHadamard_sub_right (A B₁ B₂ M N : PTm n) :
     Γ ⊢[PRAAx] matEq (matHadamard A (matSub B₁ B₂ M N) M N)
       (matSub (matHadamard A B₁ M N) (matHadamard A B₂ M N) M N) M N :=
-  matEq_trans (matHadamard_comm A (matSub B₁ B₂ M N) M N)
-    (matEq_trans (matHadamard_sub_left B₁ B₂ A M N)
-      (matSub_congr_matEq (matHadamard_comm B₁ A M N) (matHadamard_comm B₂ A M N)))
+  ipra_chain matEq_trans [matHadamard_comm A (matSub B₁ B₂ M N) M N, matHadamard_sub_left B₁ B₂ A M N,
+    matSub_congr_matEq (matHadamard_comm B₁ A M N) (matHadamard_comm B₂ A M N)]
 
 theorem matHadamard_scale_left (s A B M N : PTm n) :
     Γ ⊢[PRAAx] matEq (matHadamard (scaleMat s A M N) B M N)
-      (scaleMat s (matHadamard A B M N) M N) M N := by
-  refine matEq_intro _ _ M N ?_
-  let s₂ := Syn.shift (Syn.shift s)
-  let A₂ := Syn.shift (Syn.shift A); let B₂ := Syn.shift (Syn.shift B)
-  let M₂ := Syn.shift (Syn.shift M); let N₂ := Syn.shift (Syn.shift N)
-  let r : PTm (n + 2) := var 1; let c : PTm (n + 2) := var 0
-  let Δ := lt c N₂ :: lt r M₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have eL := (matHadamard_at (Γ := Δ) (scaleMat s₂ A₂ M₂ N₂) B₂ M₂ N₂ r c Prf.hyp1 Prf.hyp0).eqTrans
-    (multiply_congr (scaleMat_at s₂ A₂ M₂ N₂ r c Prf.hyp1 Prf.hyp0) (.eqRefl _))
-  have eR := (scaleMat_at (Γ := Δ) s₂ (matHadamard A₂ B₂ M₂ N₂) M₂ N₂ r c Prf.hyp1 Prf.hyp0).eqTrans
-    (multiply_congr (.eqRefl s₂) (matHadamard_at A₂ B₂ M₂ N₂ r c Prf.hyp1 Prf.hyp0))
-  simpa only [Δ, s₂, A₂, B₂, M₂, N₂, r, c, Syn.shift, subst_matHadamard, subst_scaleMat] using
-    rationalEq_of_eq ((eL.eqTrans (multiply_associative _ _ _)).eqTrans eR.eqSymm)
+      (scaleMat s (matHadamard A B M N) M N) M N :=
+  ipra_hadamard_of (multiply_associative _ _ _)
 
 theorem matHadamard_scale_right (s A B M N : PTm n) :
     Γ ⊢[PRAAx] matEq (matHadamard A (scaleMat s B M N) M N)
       (scaleMat s (matHadamard A B M N) M N) M N :=
-  matEq_trans (matHadamard_comm A (scaleMat s B M N) M N)
-    (matEq_trans (matHadamard_scale_left s B A M N)
-      (scaleMat_congr_matEq (rationalEq_refl s) (matHadamard_comm B A M N)))
+  ipra_chain matEq_trans [matHadamard_comm A (scaleMat s B M N) M N, matHadamard_scale_left s B A M N,
+    scaleMat_congr_matEq (rationalEq_refl s) (matHadamard_comm B A M N)]
 
 theorem matHadamard_zero_left (B M N : PTm n) :
-    Γ ⊢[PRAAx] matEq (matHadamard (zeroMat M N) B M N) (zeroMat M N) M N := by
-  refine matEq_intro _ _ M N ?_
-  let B₂ := Syn.shift (Syn.shift B); let M₂ := Syn.shift (Syn.shift M); let N₂ := Syn.shift (Syn.shift N)
-  let r : PTm (n + 2) := var 1; let c : PTm (n + 2) := var 0
-  let Δ := lt c N₂ :: lt r M₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have eL := (matHadamard_at (Γ := Δ) (zeroMat M₂ N₂) B₂ M₂ N₂ r c Prf.hyp1 Prf.hyp0).eqTrans
-    ((multiply_congr (zeroMat_at M₂ N₂ r c Prf.hyp1 Prf.hyp0) (.eqRefl _)).eqTrans
-      (multiply_zero_left _))
-  have eR := zeroMat_at (Γ := Δ) M₂ N₂ r c Prf.hyp1 Prf.hyp0
-  simpa only [Δ, B₂, M₂, N₂, r, c, Syn.shift, subst_matHadamard, subst_zeroMat] using
-    rationalEq_of_eq (eL.eqTrans eR.eqSymm)
+    Γ ⊢[PRAAx] matEq (matHadamard (zeroMat M N) B M N) (zeroMat M N) M N :=
+  ipra_hadamard_of (multiply_zero_left _)
 
 theorem matHadamard_zero_right (A M N : PTm n) :
     Γ ⊢[PRAAx] matEq (matHadamard A (zeroMat M N) M N) (zeroMat M N) M N :=
-  matEq_trans (matHadamard_comm A (zeroMat M N) M N) (matHadamard_zero_left A M N)
+  ipra_hadamard_of (RationalDivision.multiply_zero_right _)
 
 theorem transpose_matHadamard (A B M N : PTm n) :
     Γ ⊢[PRAAx] matEq (transpose (matHadamard A B M N) M N)
       (matHadamard (transpose A M N) (transpose B M N) N M) N M := by
-  refine matEq_intro _ _ N M ?_
-  let A₂ := Syn.shift (Syn.shift A); let B₂ := Syn.shift (Syn.shift B)
-  let M₂ := Syn.shift (Syn.shift M); let N₂ := Syn.shift (Syn.shift N)
-  let r : PTm (n + 2) := var 1; let c : PTm (n + 2) := var 0
-  let Δ := lt c M₂ :: lt r N₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have eL := (transpose_lookup (Γ := Δ) (matHadamard A₂ B₂ M₂ N₂) M₂ N₂ r c Prf.hyp1 Prf.hyp0).eqTrans
-    (matHadamard_at A₂ B₂ M₂ N₂ c r Prf.hyp0 Prf.hyp1)
-  have eR := (matHadamard_at (Γ := Δ) (transpose A₂ M₂ N₂) (transpose B₂ M₂ N₂) N₂ M₂ r c
-    Prf.hyp1 Prf.hyp0).eqTrans
-    (multiply_congr (transpose_lookup A₂ M₂ N₂ r c Prf.hyp1 Prf.hyp0)
-      (transpose_lookup B₂ M₂ N₂ r c Prf.hyp1 Prf.hyp0))
-  simpa only [Δ, A₂, B₂, M₂, N₂, r, c, Syn.shift, subst_transpose, subst_matHadamard] using
-    rationalEq_of_eq (eL.eqTrans eR.eqSymm)
+  ipra_hadamard hi hj with []
+  exact rationalEq_of_eq (ipra_chain [transpose_lookup _ _ _ _ _ hi hj,
+    matHadamard_at _ _ _ _ _ _ hj hi,
+    (multiply_congr (transpose_lookup _ _ _ _ _ hi hj) (transpose_lookup _ _ _ _ _ hi hj)).eqSymm])
 
 theorem symmetric_matHadamard (A B m : PTm n)
     (hA : Γ ⊢[PRAAx] symmetric A m) (hB : Γ ⊢[PRAAx] symmetric B m) :
@@ -360,16 +291,13 @@ theorem matHadamard_subMat (A B r c k l M N : PTm n)
     (hrk : Γ ⊢[PRAAx] le (r + k) M) (hcl : Γ ⊢[PRAAx] le (c + l) N) :
     Γ ⊢[PRAAx] matEq (subMat (matHadamard A B M N) r c k l)
       (matHadamard (subMat A r c k l) (subMat B r c k l) k l) k l := by
-  unfold matEq RationalMatrixAlgebra.matEqRow
-  ipra_enter [hi, hj] with [hrk, hcl] using
-    [subst_cell, subst_rationalEq, subst_subMat, subst_matHadamard]
-  refine rationalEq_of_eq ((subMat_at _ _ _ _ _ _ _ hi hj).eqTrans ?_)
-  refine .eqTrans (matHadamard_at _ _ _ _ _ _
-    (lt_of_lt_of_le (Order.add_lt_add_left _ hi) hrk)
-    (lt_of_lt_of_le (Order.add_lt_add_left _ hj) hcl)) ?_
-  refine .eqTrans ?_ (matHadamard_at _ _ _ _ _ _ hi hj).eqSymm
-  exact (multiply_congr (subMat_at _ _ _ _ _ _ _ hi hj)
-    (subMat_at _ _ _ _ _ _ _ hi hj)).eqSymm
+  ipra_hadamard hi hj with [hrk,hcl]
+  ipra_scope [i,j] _ _ shifting [r,c]
+  have hri := lt_of_lt_of_le (Order.add_lt_add_left r' hi) hrk
+  have hcj := lt_of_lt_of_le (Order.add_lt_add_left c' hj) hcl
+  exact rationalEq_of_eq (ipra_chain [subMat_at _ _ _ _ _ _ _ hi hj,
+    matHadamard_at _ _ _ _ _ _ hri hcj,
+    (multiply_congr (subMat_at _ _ _ _ _ _ _ hi hj) (subMat_at _ _ _ _ _ _ _ hi hj)).eqSymm])
 
 private theorem matHadamard_slice (X : PTm n) {M N A U i j a b : PTm n}
     (hi : Γ ⊢[PRAAx] le (i + a) M) (hj : Γ ⊢[PRAAx] le (j + b) N)
