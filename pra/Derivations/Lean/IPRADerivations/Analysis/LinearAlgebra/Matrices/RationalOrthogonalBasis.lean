@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPivotAgreement
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.RationalOrderLaws
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixDistributivity
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixProducts
@@ -100,9 +101,9 @@ open RationalMatrixAlgebra
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 open RationalSymmetricFactorization
   (symmetric subst_symmetric symmetric_at residual subst_residual residual_congr residual_zero residual_succ
-   residual_symmetric schurStep subst_schurStep schur_step_cell pivot subst_pivot positivePivots
-   subst_positivePivots positive_pivot_at positive_pivots_nonzero symmetric_positive_nonzero unitFactor
-   subst_unitFactor unit_factor_cell unit_factor_upper_triangular unit_factor_unit_diagonal)
+   residual_symmetric subst_schurStep schur_step_cell pivot subst_pivot positivePivots subst_positivePivots
+   positive_pivot_at positive_pivots_nonzero symmetric_positive_nonzero unitFactor subst_unitFactor
+   unit_factor_cell unit_factor_upper_triangular unit_factor_unit_diagonal)
 open RationalTriangularDeterminant (unit_upper_triangular_nonzero)
 open RationalPositiveDefiniteInverse
   (ratInv subst_ratInv ratInv_mul_left ratInv_mul_right ratInv_congr_matEq symmetric_of_matEq_transpose
@@ -230,78 +231,8 @@ theorem rationalLE_of_rationalEq_right {a b b' : PTm n}
 
 theorem positivePivots_congr_matEq {A B m : PTm n}
     (hAB : Γ ⊢[PRAAx] matEq A B m m) (hPos : Γ ⊢[PRAAx] positivePivots A m) :
-    Γ ⊢[PRAAx] positivePivots B m := by
-  let A₁ := Syn.shift A
-  let B₁ := Syn.shift B
-  let m₁ := Syn.shift m
-  let invFm : Fm PTm (n + 1) :=
-    le (var 0) m₁ ⟶ matEq (residual A₁ m₁ (var 0)) (residual B₁ m₁ (var 0)) m₁ m₁
-  have hall : Γ ⊢[PRAAx] .all invFm := by
-    ipra_binduct_all
-    · dsimp only [invFm, A₁, B₁, m₁]
-      ipra_ind_simp [subst_le, subst_matEq, subst_residual, subst_inst_shift]
-      refine .impI ?_
-      have h0A := residual_zero (Γ := le zero m :: Γ) A m
-      have h0B := residual_zero (Γ := le zero m :: Γ) B m
-      exact matEq_congr h0A.eqSymm h0B.eqSymm (.eqRefl m) (.eqRefl m) hAB.wk
-    · dsimp only [invFm, A₁, B₁, m₁]
-      ipra_ind_simp [subst_le, subst_matEq, subst_residual, subst_repl_shift]
-      refine .impI ?_
-      let t : PTm (n + 1) := var 0
-      let Δ := lt t m₁ :: invFm :: Γ.map Fm.shift
-      have ht : Δ ⊢[PRAAx] lt t m₁ := Prf.hyp0
-      have ih : Δ ⊢[PRAAx] matEq (residual A₁ m₁ t) (residual B₁ m₁ t) m₁ m₁ :=
-        Prf.hyp1.impE (le_of_lt ht)
-      have hPos₁ : Δ ⊢[PRAAx] positivePivots A₁ m₁ := by
-        simpa only [Δ, A₁, m₁, Fm.shift, Syn.shift, subst_positivePivots] using hPos.shift.wk.wk
-      have hpivNZ : Δ ⊢[PRAAx] nonzero (pivot A₁ m₁ t) := positive_nonzero (positive_pivot_at hPos₁ ht)
-      have hStepEq : Δ ⊢[PRAAx] matEq (schurStep (residual A₁ m₁ t) m₁ t)
-          (schurStep (residual B₁ m₁ t) m₁ t) m₁ m₁ := by
-        refine matEq_intro _ _ m₁ m₁ ?_
-        let A₃ := Syn.shift (Syn.shift A₁)
-        let B₃ := Syn.shift (Syn.shift B₁)
-        let m₃ := Syn.shift (Syn.shift m₁)
-        let t₃ := Syn.shift (Syn.shift t)
-        let i : PTm (n + 3) := var 1
-        let j : PTm (n + 3) := var 0
-        let Δ₂ := lt j m₃ :: lt i m₃ :: Δ.map (Fm.shift ∘ Fm.shift)
-        have hi : Δ₂ ⊢[PRAAx] lt i m₃ := Prf.hyp1
-        have hj : Δ₂ ⊢[PRAAx] lt j m₃ := Prf.hyp0
-        have ht₂ : Δ₂ ⊢[PRAAx] lt t₃ m₃ := by
-          simpa only [Δ₂, t₃, m₃, Fm.shift, Syn.shift, List.map_map, Function.comp_apply, subst_lt]
-            using ht.shift.shift.wk.wk
-        have ih₂ : Δ₂ ⊢[PRAAx] matEq (residual A₃ m₃ t₃) (residual B₃ m₃ t₃) m₃ m₃ := by
-          simpa only [Δ₂, A₃, B₃, m₃, t₃, Fm.shift, Syn.shift, List.map_map, Function.comp_apply,
-            subst_matEq, subst_residual] using ih.shift.shift.wk.wk
-        have hnz₂ : Δ₂ ⊢[PRAAx] nonzero (cell (residual A₃ m₃ t₃) t₃ t₃) := by
-          simpa only [Δ₂, A₃, m₃, t₃, pivot, Fm.shift, Syn.shift, List.map_map, Function.comp_apply,
-            subst_nonzero, subst_cell, subst_residual] using hpivNZ.shift.shift.wk.wk
-        have hSA := schur_step_cell (residual A₃ m₃ t₃) m₃ t₃ i j hi hj
-        have hSB := schur_step_cell (residual B₃ m₃ t₃) m₃ t₃ i j hi hj
-        have eij := matEq_at ih₂ hi hj
-        have eti := matEq_at ih₂ ht₂ hi
-        have etj := matEq_at ih₂ ht₂ hj
-        have ett := matEq_at ih₂ ht₂ ht₂
-        have hdiv := divide_rationalEq_congr hnz₂ (rationalEq_of_eq (multiply_rationalEq_congr eti etj)) ett
-        have hsub := subtract_rationalEq_congr eij hdiv
-        have hfin : Δ₂ ⊢[PRAAx] rationalEq (cell (schurStep (residual A₃ m₃ t₃) m₃ t₃) i j)
-            (cell (schurStep (residual B₃ m₃ t₃) m₃ t₃) i j) :=
-          rationalEq_of_eq (hSA.eqTrans (hsub.eqTrans hSB.eqSymm))
-        simpa only [Δ₂, A₃, B₃, m₃, t₃, Syn.shift, subst_schurStep, subst_residual] using hfin
-      have hsA := residual_succ (Γ := Δ) A₁ m₁ t
-      have hsB := residual_succ (Γ := Δ) B₁ m₁ t
-      exact matEq_congr hsA.eqSymm hsB.eqSymm (.eqRefl m₁) (.eqRefl m₁) hStepEq
-  unfold positivePivots
-  refine .allI (.impI ?_)
-  let k : PTm (n + 1) := var 0
-  let Δ := lt k m₁ :: Γ.map Fm.shift
-  have hk : Δ ⊢[PRAAx] lt k m₁ := Prf.hyp0
-  have hPos₁ : Δ ⊢[PRAAx] positivePivots A₁ m₁ := by
-    simpa only [Δ, A₁, m₁, Fm.shift, Syn.shift, subst_positivePivots] using hPos.shift.wk
-  have hpA := positive_pivot_at hPos₁ hk
-  have hAll₁ : Δ ⊢[PRAAx] invFm := (Prf.allOpen hall).wk
-  have hRes := hAll₁.impE (le_of_lt hk)
-  exact positive_of_rationalEq hpA (matEq_at hRes hk hk)
+    Γ ⊢[PRAAx] positivePivots B m :=
+  RationalPivotAgreement.positive_of_agreement (le_refl m) hAB hPos
 
 export RationalOrderLaws (le_of_natCode_le natCode_inj)
 
@@ -489,138 +420,18 @@ private theorem subMat_zero_zero_symmetric (M p q : PTm n)
   RationalPositiveDefiniteInverse.symmetric_principal
     (le_congr (zero_add p).eqSymm (.eqRefl _) (le_add_right p q)) hSym
 
-private theorem pivot_subMat_prefix (M p q : PTm n)
-    (hPosOr : Γ ⊢[PRAAx] positivePivots (subMat M zero zero p p) p ⋎ positivePivots M (p + q)) :
-    Γ ⊢[PRAAx]
-      .all (le (var 0) (Syn.shift p) ⟶
-        matEq (subMat (residual (Syn.shift M) (Syn.shift p + Syn.shift q) (var 0))
-            zero zero (Syn.shift p) (Syn.shift p))
-          (residual (subMat (Syn.shift M) zero zero (Syn.shift p) (Syn.shift p))
-            (Syn.shift p) (var 0))
-          (Syn.shift p) (Syn.shift p)) := by
-  let M₁ := Syn.shift M
-  let p₁ := Syn.shift p
-  let q₁ := Syn.shift q
-  let M11₁ := subMat M₁ zero zero p₁ p₁
-  let invFm : Fm PTm (n + 1) :=
-    le (var 0) p₁ ⟶
-      matEq (subMat (residual M₁ (p₁ + q₁) (var 0)) zero zero p₁ p₁)
-        (residual M11₁ p₁ (var 0)) p₁ p₁
-  ipra_binduct_all
-  · ipra_ind_simp [subst_le, subst_matEq, subst_subMat, subst_residual, subst_inst_shift]
-    refine .impI ?_
-    have h0M := residual_zero (Γ := le zero p :: Γ) M (p + q)
-    have h0S := residual_zero (Γ := le zero p :: Γ) (subMat M zero zero p p) p
-    exact matEq_congr (congrSubMat h0M.eqSymm) h0S.eqSymm (.eqRefl p) (.eqRefl p) (matEq_refl _ _ _)
-  · ipra_ind_simp [subst_le, subst_matEq, subst_subMat, subst_residual, subst_repl_shift]
-    refine .impI ?_
-    let t : PTm (n + 1) := var 0
-    let Δ := lt t p₁ :: invFm :: Γ.map Fm.shift
-    have ht : Δ ⊢[PRAAx] lt t p₁ := Prf.hyp0
-    have ih : Δ ⊢[PRAAx]
-        matEq (subMat (residual M₁ (p₁ + q₁) t) zero zero p₁ p₁) (residual M11₁ p₁ t) p₁ p₁ :=
-      Prf.hyp1.impE (le_of_lt ht)
-    have hOr₁ : Δ ⊢[PRAAx] positivePivots M11₁ p₁ ⋎ positivePivots M₁ (p₁ + q₁) := by
-      simpa only [Δ, M11₁, M₁, p₁, q₁, Fm.shift, Syn.shift, Fm.subst_or, subst_positivePivots,
-        subst_subMat, PTm.subst_zero, PTm.subst_add] using hPosOr.shift.wk.wk
-    have hnz : Δ ⊢[PRAAx] nonzero (cell (residual M11₁ p₁ t) t t) := by
-      refine .orE hOr₁ ?_ ?_
-      · exact positive_nonzero (positive_pivot_at Prf.hyp0 ht.wk)
-      · have hPosM : (positivePivots M₁ (p₁ + q₁) :: Δ) ⊢[PRAAx] positive (pivot M₁ (p₁ + q₁) t) :=
-          positive_pivot_at Prf.hyp0 (le_trans ht.wk (le_add_right p₁ q₁))
-        have hs0 := subMat_zero_at (Γ := positivePivots M₁ (p₁ + q₁) :: Δ)
-          (residual M₁ (p₁ + q₁) t) p₁ p₁ t t ht.wk ht.wk
-        have hEq := rationalEq_trans (rationalEq_of_eq hs0.eqSymm) (matEq_at ih.wk ht.wk ht.wk)
-        exact positive_nonzero (positive_of_rationalEq hPosM hEq)
-    have hStepEq : Δ ⊢[PRAAx]
-        matEq (subMat (schurStep (residual M₁ (p₁ + q₁) t) (p₁ + q₁) t) zero zero p₁ p₁)
-          (schurStep (residual M11₁ p₁ t) p₁ t) p₁ p₁ := by
-      refine matEq_intro _ _ p₁ p₁ ?_
-      let M₃ := Syn.shift (Syn.shift M₁)
-      let M11₃ := Syn.shift (Syn.shift M11₁)
-      let p₃ := Syn.shift (Syn.shift p₁)
-      let q₃ := Syn.shift (Syn.shift q₁)
-      let t₃ := Syn.shift (Syn.shift t)
-      let i : PTm (n + 3) := var 1
-      let j : PTm (n + 3) := var 0
-      let Δ₂ := lt j p₃ :: lt i p₃ :: Δ.map (Fm.shift ∘ Fm.shift)
-      have hi : Δ₂ ⊢[PRAAx] lt i p₃ := Prf.hyp1
-      have hj : Δ₂ ⊢[PRAAx] lt j p₃ := Prf.hyp0
-      have hiN : Δ₂ ⊢[PRAAx] lt i (p₃ + q₃) := le_trans hi (le_add_right p₃ q₃)
-      have hjN : Δ₂ ⊢[PRAAx] lt j (p₃ + q₃) := le_trans hj (le_add_right p₃ q₃)
-      have ht₂ : Δ₂ ⊢[PRAAx] lt t₃ p₃ := by
-        simpa only [Δ₂, t₃, p₃, Fm.shift, Syn.shift, List.map_map, Function.comp_apply, subst_lt]
-          using ht.shift.shift.wk.wk
-      have ih₂ : Δ₂ ⊢[PRAAx]
-          matEq (subMat (residual M₃ (p₃ + q₃) t₃) zero zero p₃ p₃) (residual M11₃ p₃ t₃) p₃ p₃ := by
-        simpa only [Δ₂, M₃, M11₃, p₃, q₃, t₃, Fm.shift, Syn.shift, List.map_map, Function.comp_apply,
-          subst_matEq, subst_subMat, subst_residual, PTm.subst_zero, PTm.subst_add] using
-          ih.shift.shift.wk.wk
-      have hnz₂ : Δ₂ ⊢[PRAAx] nonzero (cell (residual M11₃ p₃ t₃) t₃ t₃) := by
-        simpa only [Δ₂, M11₃, p₃, t₃, Fm.shift, Syn.shift, List.map_map, Function.comp_apply,
-          subst_nonzero, subst_cell, subst_residual] using hnz.shift.shift.wk.wk
-      have hSM := schur_step_cell (residual M₃ (p₃ + q₃) t₃) (p₃ + q₃) t₃ i j hiN hjN
-      have hSS := schur_step_cell (residual M11₃ p₃ t₃) p₃ t₃ i j hi hj
-      have hSubAt := subMat_zero_at (schurStep (residual M₃ (p₃ + q₃) t₃) (p₃ + q₃) t₃) p₃ p₃ i j hi hj
-      have eij := rationalEq_trans (rationalEq_of_eq (subMat_zero_at (residual M₃ (p₃ + q₃) t₃) p₃ p₃ i j hi hj).eqSymm)
-        (matEq_at ih₂ hi hj)
-      have eti := rationalEq_trans (rationalEq_of_eq (subMat_zero_at (residual M₃ (p₃ + q₃) t₃) p₃ p₃ t₃ i ht₂ hi).eqSymm)
-        (matEq_at ih₂ ht₂ hi)
-      have etj := rationalEq_trans (rationalEq_of_eq (subMat_zero_at (residual M₃ (p₃ + q₃) t₃) p₃ p₃ t₃ j ht₂ hj).eqSymm)
-        (matEq_at ih₂ ht₂ hj)
-      have ett := rationalEq_trans (rationalEq_of_eq (subMat_zero_at (residual M₃ (p₃ + q₃) t₃) p₃ p₃ t₃ t₃ ht₂ ht₂).eqSymm)
-        (matEq_at ih₂ ht₂ ht₂)
-      have hnzM := nonzero_of_rationalEq hnz₂ ett
-      have hdiv := divide_rationalEq_congr hnzM (rationalEq_of_eq (multiply_rationalEq_congr eti etj)) ett
-      have hsub := subtract_rationalEq_congr eij hdiv
-      have hfin : Δ₂ ⊢[PRAAx] rationalEq
-          (cell (subMat (schurStep (residual M₃ (p₃ + q₃) t₃) (p₃ + q₃) t₃) zero zero p₃ p₃) i j)
-          (cell (schurStep (residual M11₃ p₃ t₃) p₃ t₃) i j) :=
-        rationalEq_of_eq ((hSubAt.eqTrans hSM).eqTrans (hsub.eqTrans hSS.eqSymm))
-      simpa only [Δ₂, M₃, M11₃, p₃, q₃, t₃, Syn.shift, subst_subMat, subst_schurStep, subst_residual,
-        PTm.subst_zero, PTm.subst_add] using hfin
-    have hsM := residual_succ (Γ := Δ) M₁ (p₁ + q₁) t
-    have hsS := residual_succ (Γ := Δ) M11₁ p₁ t
-    exact matEq_congr (congrSubMat hsM.eqSymm) hsS.eqSymm (.eqRefl p₁) (.eqRefl p₁) hStepEq
-
-private theorem pivot_prefix_eq (M p q t : PTm n)
-    (hPosOr : Γ ⊢[PRAAx] positivePivots (subMat M zero zero p p) p ⋎ positivePivots M (p + q))
-    (ht : Γ ⊢[PRAAx] lt t p) :
-    Γ ⊢[PRAAx] rationalEq (pivot M (p + q) t) (pivot (subMat M zero zero p p) p t) := by
-  have hall := pivot_subMat_prefix M p q hPosOr
-  have hm := hall.allE t
-  simp only [Fm.subst_imp, subst_le, subst_matEq, subst_subMat, subst_residual,
-    subst_inst_shift, Syn.subst_var, Syn.inst_zero, PTm.subst_zero, PTm.subst_add] at hm
-  have hME := hm.impE (le_of_lt ht)
-  exact rationalEq_trans (rationalEq_of_eq (subMat_zero_at (residual M (p + q) t) p p t t ht ht).eqSymm)
-    (matEq_at hME ht ht)
-
 private theorem positivePivots_prefix_of_sum (M p q : PTm n)
     (hPos : Γ ⊢[PRAAx] positivePivots M (p + q)) :
-    Γ ⊢[PRAAx] positivePivots (subMat M zero zero p p) p := by
-  unfold positivePivots
-  refine .allI (.impI ?_)
-  let k : PTm (n + 1) := var 0
-  let M₁ := Syn.shift M
-  let p₁ := Syn.shift p
-  let q₁ := Syn.shift q
-  let Δ := lt k p₁ :: Γ.map Fm.shift
-  have hk : Δ ⊢[PRAAx] lt k p₁ := Prf.hyp0
-  have hPos₁ : Δ ⊢[PRAAx] positivePivots M₁ (p₁ + q₁) := by
-    simpa only [Δ, M₁, p₁, q₁, Fm.shift, Syn.shift, subst_positivePivots, PTm.subst_add] using
-      hPos.shift.wk
-  have hPivM := positive_pivot_at hPos₁ (le_trans hk (le_add_right p₁ q₁))
-  have hEq := pivot_prefix_eq M₁ p₁ q₁ k (.orI₂ hPos₁) hk
-  simpa only [Δ, M₁, p₁, k, Syn.shift, subst_subMat, PTm.subst_zero] using
-    positive_of_rationalEq hPivM hEq
+    Γ ⊢[PRAAx] positivePivots (subMat M zero zero p p) p :=
+  RationalPivotAgreement.positive_of_agreement (le_add_right p q) (RationalPivotAgreement.leading M p) hPos
 
 private theorem positive_pivot_sum_lt (M p q k : PTm n)
     (hPos1 : Γ ⊢[PRAAx] positivePivots (subMat M zero zero p p) p)
     (hk : Γ ⊢[PRAAx] lt k p) :
-    Γ ⊢[PRAAx] positive (pivot M (p + q) k) := by
-  have hPiv1 := positive_pivot_at hPos1 hk
-  have hEq := pivot_prefix_eq M p q k (.orI₁ hPos1) hk
-  exact positive_of_rationalEq hPiv1 (rationalEq_symm hEq)
+    Γ ⊢[PRAAx] positive (pivot M (p + q) k) :=
+  positive_of_rationalEq (positive_pivot_at hPos1 hk)
+    (rationalEq_symm (RationalPivotAgreement.pivot_eq (le_add_right p q) (RationalPivotAgreement.leading M p)
+      (.orI₂ (positive_pivots_nonzero _ _ hPos1)) hk))
 
 private theorem residual_zero_row_prefix (M p q : PTm n)
     (hSym : Γ ⊢[PRAAx] symmetric M (p + q))
@@ -1149,38 +960,24 @@ theorem subMat_residual_eq_blockSchur (M p q : PTm n)
         PTm.subst_add] using rationalEq_of_eq (hL.eqTrans hR.eqSymm)
     exact matEq_trans (matAdd_congr_matEq (matEq_symm hUD22) (matEq_refl _ _ _)) (matEq_trans hSplit hS)
   have hU1Unit : Γ ⊢[PRAAx] matEq U1 (unitFactor M11 p) p p := by
-    refine matEq_intro U1 (unitFactor M11 p) p p ?_
-    let M₂ := Syn.shift (Syn.shift M)
-    let p₂ := Syn.shift (Syn.shift p)
-    let q₂ := Syn.shift (Syn.shift q)
-    let i : PTm (n + 2) := var 1
-    let j : PTm (n + 2) := var 0
-    let Δ := lt j p₂ :: lt i p₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-    have hi : Δ ⊢[PRAAx] lt i p₂ := Prf.hyp1
-    have hj : Δ ⊢[PRAAx] lt j p₂ := Prf.hyp0
-    have hPos1₂ : Δ ⊢[PRAAx] positivePivots (subMat M₂ zero zero p₂ p₂) p₂ := by
-      simpa only [Δ, M₂, p₂, Fm.shift, Syn.shift, List.map_map, Function.comp_apply,
-        subst_positivePivots, subst_subMat, PTm.subst_zero] using hPos1.shift.shift.wk.wk
-    have hall := pivot_subMat_prefix M₂ p₂ q₂ (.orI₁ hPos1₂)
-    have hm := hall.allE i
-    simp only [Fm.subst_imp, subst_le, subst_matEq, subst_subMat, subst_residual,
-      subst_inst_shift, Syn.subst_var, Syn.inst_zero, PTm.subst_zero, PTm.subst_add] at hm
-    have hME := hm.impE (le_of_lt hi)
+    unfold matEq RationalMatrixAlgebra.matEqRow
+    ipra_enter [hi, hj] with [hPos1₂ := hPos1] using
+      [U1, U, M11, N, subst_positivePivots, subst_rationalEq, subst_cell, subst_subMat, subst_schurUnitRow,
+        subst_unitFactor]
+    ipra_scope [i, j] _ Δ shifting [M₂ := M, p₂ := p, q₂ := q]
+    have hME := RationalPivotAgreement.residual_eq (le_add_right p₂ q₂)
+      (RationalPivotAgreement.leading M₂ p₂) (.orI₂ (positive_pivots_nonzero _ _ hPos1₂)) (le_of_lt hi)
     have hsU := subMat_zero_at (schurUnitRow M₂ (p₂ + q₂) p₂) p₂ p₂ i j hi hj
     have huR := schurUnitRow_at M₂ (p₂ + q₂) p₂ i j hi (le_trans hj (le_add_right p₂ q₂))
-    have hRij := rationalEq_trans (rationalEq_of_eq (subMat_zero_at (residual M₂ (p₂ + q₂) i) p₂ p₂ i j hi hj).eqSymm)
-      (matEq_at hME hi hj)
-    have hPiv := rationalEq_trans (rationalEq_of_eq (subMat_zero_at (residual M₂ (p₂ + q₂) i) p₂ p₂ i i hi hi).eqSymm)
-      (matEq_at hME hi hi)
+    have hRij := matEq_at hME hi hj
+    have hPiv := matEq_at hME hi hi
     have hnz11 : Δ ⊢[PRAAx] nonzero (pivot (subMat M₂ zero zero p₂ p₂) p₂ i) :=
       positive_nonzero (positive_pivot_at hPos1₂ hi)
     have hnzM := nonzero_of_rationalEq hnz11 hPiv
     have hDiv := divide_rationalEq_congr hnzM hRij hPiv
     have hUF := unit_factor_cell (subMat M₂ zero zero p₂ p₂) p₂ i j hi hj
-    have hfin := rationalEq_trans (rationalEq_of_eq (hsU.eqTrans huR))
+    exact rationalEq_trans (rationalEq_of_eq (hsU.eqTrans huR))
       (rationalEq_trans hDiv (rationalEq_of_eq hUF.eqSymm))
-    simpa only [Δ, U1, U, M11, M₂, p₂, q₂, N, i, j, Syn.shift, subst_subMat, subst_schurUnitRow,
-      subst_unitFactor, PTm.subst_zero, PTm.subst_add] using hfin
   have hUF_NZ : Γ ⊢[PRAAx] nonzero (determinant (unitFactor M11 p) p) :=
     unit_upper_triangular_nonzero (unitFactor M11 p) p
       (unit_factor_upper_triangular M11 p hSym11 (positive_pivots_nonzero M11 p hPos1))
@@ -1222,97 +1019,13 @@ private theorem residual_subMat_tail (M p q : PTm n)
             (Syn.shift p) (Syn.shift p) (Syn.shift q) (Syn.shift q))
           (residual (blockSchur (Syn.shift M) (Syn.shift p) (Syn.shift q)) (Syn.shift q) (var 0))
           (Syn.shift q) (Syn.shift q)) := by
-  let M₁ := Syn.shift M
-  let p₁ := Syn.shift p
-  let q₁ := Syn.shift q
-  let N₁ := p₁ + q₁
-  let S₁ := blockSchur M₁ p₁ q₁
-  let invFm : Fm PTm (n + 1) :=
-    le (var 0) q₁ ⟶
-      matEq (subMat (residual M₁ N₁ (p₁ + var 0)) p₁ p₁ q₁ q₁) (residual S₁ q₁ (var 0)) q₁ q₁
-  ipra_binduct_all
-  · ipra_ind_simp [subst_le, subst_matEq, subst_subMat, subst_residual, subst_blockSchur, subst_inst_shift]
-    refine .impI ?_
-    have hBase := subMat_residual_eq_blockSchur (Γ := le zero q :: Γ) M p q hSym.wk hPos1.wk
-    have h0R := residual_zero (Γ := le zero q :: Γ) (blockSchur M p q) q
-    exact matEq_congr (congrSubMat (residual_congr (.eqRefl _) (.eqRefl _) (add_zero p).eqSymm))
-      h0R.eqSymm (.eqRefl q) (.eqRefl q) hBase
-  · ipra_ind_simp [subst_le, subst_matEq, subst_subMat, subst_residual, subst_blockSchur, subst_repl_shift]
-    refine .impI ?_
-    let s : PTm (n + 1) := var 0
-    let Δ := le (succ s) q₁ :: invFm :: Γ.map Fm.shift
-    have hs : Δ ⊢[PRAAx] lt s q₁ := Prf.hyp0
-    have ih : Δ ⊢[PRAAx]
-        matEq (subMat (residual M₁ N₁ (p₁ + s)) p₁ p₁ q₁ q₁) (residual S₁ q₁ s) q₁ q₁ :=
-      Prf.hyp1.impE (le_of_lt hs)
-    have hOr₁ : Δ ⊢[PRAAx] positivePivots S₁ q₁ ⋎ positivePivots M₁ N₁ := by
-      simpa only [Δ, S₁, M₁, N₁, p₁, q₁, Fm.shift, Syn.shift, Fm.subst_or, subst_positivePivots,
-        subst_blockSchur, PTm.subst_add] using hPosOr.shift.wk.wk
-    have hnz : Δ ⊢[PRAAx] nonzero (cell (residual S₁ q₁ s) s s) := by
-      refine .orE hOr₁ ?_ ?_
-      · exact positive_nonzero (positive_pivot_at Prf.hyp0 hs.wk)
-      · have hPosM : (positivePivots M₁ N₁ :: Δ) ⊢[PRAAx] positive (pivot M₁ N₁ (p₁ + s)) :=
-          positive_pivot_at Prf.hyp0 (Order.add_lt_add_left p₁ hs.wk)
-        have hs0 := subMat_at (Γ := positivePivots M₁ N₁ :: Δ)
-          (residual M₁ N₁ (p₁ + s)) p₁ p₁ q₁ q₁ s s hs.wk hs.wk
-        have hEq := rationalEq_trans (rationalEq_of_eq hs0.eqSymm) (matEq_at ih.wk hs.wk hs.wk)
-        exact positive_nonzero (positive_of_rationalEq hPosM hEq)
-    have hStepEq : Δ ⊢[PRAAx]
-        matEq (subMat (schurStep (residual M₁ N₁ (p₁ + s)) N₁ (p₁ + s)) p₁ p₁ q₁ q₁)
-          (schurStep (residual S₁ q₁ s) q₁ s) q₁ q₁ := by
-      refine matEq_intro _ _ q₁ q₁ ?_
-      let M₃ := Syn.shift (Syn.shift M₁)
-      let S₃ := Syn.shift (Syn.shift S₁)
-      let p₃ := Syn.shift (Syn.shift p₁)
-      let q₃ := Syn.shift (Syn.shift q₁)
-      let N₃ := p₃ + q₃
-      let s₃ := Syn.shift (Syn.shift s)
-      let i : PTm (n + 3) := var 1
-      let j : PTm (n + 3) := var 0
-      let Δ₂ := lt j q₃ :: lt i q₃ :: Δ.map (Fm.shift ∘ Fm.shift)
-      have hi : Δ₂ ⊢[PRAAx] lt i q₃ := Prf.hyp1
-      have hj : Δ₂ ⊢[PRAAx] lt j q₃ := Prf.hyp0
-      have hpi : Δ₂ ⊢[PRAAx] lt (p₃ + i) N₃ := Order.add_lt_add_left p₃ hi
-      have hpj : Δ₂ ⊢[PRAAx] lt (p₃ + j) N₃ := Order.add_lt_add_left p₃ hj
-      have hs₂ : Δ₂ ⊢[PRAAx] lt s₃ q₃ := by
-        simpa only [Δ₂, s₃, q₃, Fm.shift, Syn.shift, List.map_map, Function.comp_apply, subst_lt]
-          using hs.shift.shift.wk.wk
-      have ih₂ : Δ₂ ⊢[PRAAx]
-          matEq (subMat (residual M₃ N₃ (p₃ + s₃)) p₃ p₃ q₃ q₃) (residual S₃ q₃ s₃) q₃ q₃ := by
-        simpa only [Δ₂, M₃, S₃, N₃, N₁, p₃, q₃, s₃, Fm.shift, Syn.shift, List.map_map,
-          Function.comp_apply, subst_matEq, subst_subMat, subst_residual,
-          PTm.subst_add] using ih.shift.shift.wk.wk
-      have hnz₂ : Δ₂ ⊢[PRAAx] nonzero (cell (residual S₃ q₃ s₃) s₃ s₃) := by
-        simpa only [Δ₂, S₃, q₃, s₃, Fm.shift, Syn.shift, List.map_map, Function.comp_apply,
-          subst_nonzero, subst_cell, subst_residual] using hnz.shift.shift.wk.wk
-      have hSM := schur_step_cell (residual M₃ N₃ (p₃ + s₃)) N₃ (p₃ + s₃) (p₃ + i) (p₃ + j) hpi hpj
-      have hSS := schur_step_cell (residual S₃ q₃ s₃) q₃ s₃ i j hi hj
-      have hSubAt := subMat_at (schurStep (residual M₃ N₃ (p₃ + s₃)) N₃ (p₃ + s₃)) p₃ p₃ q₃ q₃ i j hi hj
-      have eij := rationalEq_trans
-        (rationalEq_of_eq (subMat_at (residual M₃ N₃ (p₃ + s₃)) p₃ p₃ q₃ q₃ i j hi hj).eqSymm)
-        (matEq_at ih₂ hi hj)
-      have eti := rationalEq_trans
-        (rationalEq_of_eq (subMat_at (residual M₃ N₃ (p₃ + s₃)) p₃ p₃ q₃ q₃ s₃ i hs₂ hi).eqSymm)
-        (matEq_at ih₂ hs₂ hi)
-      have etj := rationalEq_trans
-        (rationalEq_of_eq (subMat_at (residual M₃ N₃ (p₃ + s₃)) p₃ p₃ q₃ q₃ s₃ j hs₂ hj).eqSymm)
-        (matEq_at ih₂ hs₂ hj)
-      have ett := rationalEq_trans
-        (rationalEq_of_eq (subMat_at (residual M₃ N₃ (p₃ + s₃)) p₃ p₃ q₃ q₃ s₃ s₃ hs₂ hs₂).eqSymm)
-        (matEq_at ih₂ hs₂ hs₂)
-      have hnzM := nonzero_of_rationalEq hnz₂ ett
-      have hdiv := divide_rationalEq_congr hnzM (rationalEq_of_eq (multiply_rationalEq_congr eti etj)) ett
-      have hsub := subtract_rationalEq_congr eij hdiv
-      have hfin : Δ₂ ⊢[PRAAx] rationalEq
-          (cell (subMat (schurStep (residual M₃ N₃ (p₃ + s₃)) N₃ (p₃ + s₃)) p₃ p₃ q₃ q₃) i j)
-          (cell (schurStep (residual S₃ q₃ s₃) q₃ s₃) i j) :=
-        rationalEq_of_eq ((hSubAt.eqTrans hSM).eqTrans (hsub.eqTrans hSS.eqSymm))
-      simpa only [Δ₂, M₃, S₃, N₃, N₁, p₃, q₃, s₃, i, j, Syn.shift, subst_subMat, subst_schurStep,
-        subst_residual, PTm.subst_add] using hfin
-    have hpsEq : Δ ⊢[PRAAx] p₁ + succ s ≐ succ (p₁ + s) := add_succ p₁ s
-    have hsM := (residual_congr (.eqRefl M₁) (.eqRefl N₁) hpsEq).eqTrans (residual_succ M₁ N₁ (p₁ + s))
-    have hsS := residual_succ (Γ := Δ) S₁ q₁ s
-    exact matEq_congr (congrSubMat hsM.eqSymm) hsS.eqSymm (.eqRefl q₁) (.eqRefl q₁) hStepEq
+  have base := subMat_residual_eq_blockSchur M p q hSym hPos1
+  ipra_enter [hs] with [base, hPosOr] using [subst_matEq, subst_residual, subst_blockSchur, subst_subMat,
+    subst_positivePivots]
+  refine RationalPivotAgreement.residual_slice (le_refl _) base ?_ hs
+  exact hPosOr.orE (.orI₂ (positive_pivots_nonzero _ _ Prf.hyp0))
+    (.orI₁ (positive_pivots_nonzero _ _ Prf.hyp0))
+
 
 theorem positivePivots_bordered_mp (M p q : PTm n)
     (hSym : Γ ⊢[PRAAx] symmetric M (p + q))

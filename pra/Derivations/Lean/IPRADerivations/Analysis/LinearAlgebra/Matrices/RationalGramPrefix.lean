@@ -15,9 +15,8 @@ open RationalBlockMatrices (subMat)
 open RationalLocalDefect (matMul_subMat_rows)
 open RationalSymmetricFactorization (positivePivots)
 open RationalMatrixTraceAndProjectors (metricGram)
-open RationalOrthogonalBasis (positivePivots_congr positivePivots_congr_matEq)
 open RationalBlockTriangular (transpose_subMat)
-open private subMat_matMul positivePivots_prefix_of_sum from
+open private subMat_matMul from
   IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -44,9 +43,7 @@ theorem metric_gram_prefix (G V m r u : PTm n) (hu : Γ ⊢[PRAAx] le u r) :
 theorem positive_prefix (G V m r u : PTm n) (hu : Γ ⊢[PRAAx] le u r)
     (piv : Γ ⊢[PRAAx] positivePivots (metricGram G V m r) r) :
     Γ ⊢[PRAAx] positivePivots (metricGram G (subMat V zero zero m u) m u) u :=
-  positivePivots_congr_matEq (metric_gram_prefix G V m r u hu)
-    (positivePivots_prefix_of_sum _ u (PTm.monus r u)
-      (positivePivots_congr (.eqRefl _) (eq_add_of_le hu) piv))
+  RationalPivotAgreement.positive_of_block hu (metric_gram_prefix G V m r u hu) piv
 
 #print axioms metric_gram_block
 #print axioms positive_prefix
