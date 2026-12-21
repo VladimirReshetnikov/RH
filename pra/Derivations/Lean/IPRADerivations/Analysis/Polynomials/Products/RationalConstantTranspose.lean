@@ -1,5 +1,4 @@
-import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixScaling
-import IPRADerivations.Analysis.LinearAlgebra.Local.RationalMatrixAlgebra
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixScalingLaws
 import IPRADerivations.Analysis.Polynomials.Determinants.RationalEmbedding.RationalConstantMatrix
 import IPRADerivations.Analysis.Polynomials.Products.RationalSplitColumns
 import IPRADerivations.Analysis.Polynomials.Products.RationalWeightedDot
@@ -25,8 +24,8 @@ open RationalArithmetic (multiply)
 open RationalConstantMatrix (buffer buffer_evaluation)
 open RationalGaussianEmbedding (embed)
 open RationalIntegralColumns (weightedTail weightedRow)
-open RationalMatrixScaling (scaleMat scaleMat_at subst_scaleMat)
-open RationalMatrixAlgebra (integralRect subst_integralRect integralRect_at integral_congr)
+open RationalMatrixScaling (scaleMat subst_scaleMat integral_scale_at)
+open RationalMatrixAlgebra (integralRect subst_integralRect)
 open RationalPolynomialDot (value dot evaluation subst_value)
 open RationalRowSpanGaussianEmbedding (matrix matrix_lookup subst_matrix)
 open RationalWeightedDot (column tail_column weighted_dot)
@@ -76,8 +75,7 @@ theorem weighted_filling (d : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   ipra_enter [hi,hr,_lo] with [hp,hf] using [subst_prime,subst_integralRect,subst_scaleMat,
     subst_coefficients,subst_cell,subst_filling]
   ipra_rw [filling_at _ _ _ _ _ _ hr hi] using [subst_coefficients]
-  exact RationalWeightedLocal.constant _ hp
-    (integral_congr (.eqRefl _) (scaleMat_at _ _ _ _ _ _ hr hi) (integralRect_at hf hr hi))
+  exact RationalWeightedLocal.constant _ hp (integral_scale_at hf hr hi)
 
 theorem weighted_linear {A d r j a : PTm n} (hp : Γ ⊢[PRAAx] prime p)
     (hf : Γ ⊢[PRAAx] integralRect p (scaleMat w F b N) b N)

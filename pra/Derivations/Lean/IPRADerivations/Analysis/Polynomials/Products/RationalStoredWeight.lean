@@ -1,4 +1,4 @@
-import IPRADerivations.Analysis.LinearAlgebra.Local.RationalGraphMap
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixScalingLaws
 import IPRADerivations.Analysis.Polynomials.Products.RationalConstantSegment
 import IPRADerivations.Analysis.Polynomials.Products.RationalSplitColumns
 
@@ -16,7 +16,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.Foundations.SequenceComposition (stores length)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open GaussianPolynomialDeterminantTerms (cell)
-open RationalLocalInversion (scaleMat integral_scale_at)
+open RationalMatrixScaling (scaleMat integral_scale_at)
 open RationalMatrixAlgebra (integralRect)
 open RationalWeightedLocal (constant coefficients subst_coefficients)
 open TableAddress (addresses)

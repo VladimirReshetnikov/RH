@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalGraphIndex
-import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalInversion
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixScalingLaws
 
 /-! # Clearing rectangular images with one graph basis
 
@@ -13,22 +13,11 @@ namespace LeanProofs.IPRA.Analysis
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
-open GaussianPolynomialDeterminantTerms (cell)
-open RationalArithmetic (multiply)
-open RationalDeterminantPrimeIntegral (integral)
 open RationalDivision (rationalEq_refl)
-open RationalLocalInversion (scaleMat scaleMat_at scaleMat_congr_matEq scaleMat_mul_right
-  wellFormedRect_scaleMat)
+open RationalMatrixScaling (scaleMat scaleMat_congr_matEq scaleMat_mul_right wellFormedRect_scaleMat)
 open RationalMatrixAlgebra
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {p q E X h L k : PTm n}
-
-/-- Read the weighted entry directly, without a denominator assumption on q. -/
-theorem RationalLocalInversion.integral_scale_at {i j : PTm n}
-    (hint : Γ ⊢[PRAAx] integralRect p (scaleMat q X h k) h k)
-    (hi : Γ ⊢[PRAAx] lt i h) (hj : Γ ⊢[PRAAx] lt j k) :
-    Γ ⊢[PRAAx] integral p (multiply q (cell X i j)) :=
-  integral_congr (.eqRefl _) (scaleMat_at _ _ _ _ _ _ hi hj) (integralRect_at hint hi hj)
 
 namespace RationalGraphColumns
 
@@ -56,7 +45,6 @@ theorem scaled_map_clears_of_eq {W : PTm n} (hp : Γ ⊢[PRAAx] prime p)
     (scaleMat_congr_matEq (rationalEq_refl _) (matMul_congr_left _ _ _ _ eq))
     (scaled_map_clears W k hp hE)
 
-#print axioms RationalLocalInversion.integral_scale_at
 #print axioms scaled_map_clears_of_eq
 
 end RationalGraphColumns

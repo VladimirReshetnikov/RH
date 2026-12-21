@@ -1,17 +1,17 @@
-import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixScaling
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixScalingLaws
 import IPRADerivations.Core.Chain
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixQuotient
 import IPRADerivations.Core.IntegerBounds
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalSmith
 
 /-!
-# `p`-Local Matrix Scaling, Diagonal Inversion, Non-Integral Smith Reduction, and `GL_m(ℤ_(p))`
+# `p`-Local Diagonal Inversion, Non-Integral Smith Reduction, and `GL_m(ℤ_(p))`
 
 General `p`-local rational matrix inversion and denominator clearing outside `GRH/`:
 
-- Section 1: Matrix scalar multiplication `scaleMat`, scalar diagonal matrix
-  `scalarMat`, `determinant_scaleMat`, and diagonal reciprocal matrix
-  `diagInvMat` (`matMul_diag_diagInv_right/left`, `integralRect_diagInvMat`).
+- Section 1: Diagonal reciprocal matrix `diagInvMat`
+  (`matMul_diag_diagInv_right/left`, `integralRect_diagInvMat`).
+  Scalar multiplication and its determinant law come from `RationalMatrixScalingLaws`.
 - Section 2: Denominator clearing `clearMatExp`/`clearMat` (`integralRect_clearMat`)
   and full `p`-local Smith Normal Form for arbitrary (not necessarily `p`-integral)
   rational matrices `ratSmithS`, `ratSmithL`, `ratSmithLinv`, `ratSmithR`,
@@ -32,24 +32,22 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.Foundations.MasterCertificate (sequence entry subst_sequence subst_entry
   sequence_decode)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open RationalAlgebra (multiply_congr multiply_commutative multiply_associative)
+open RationalAlgebra (multiply_congr multiply_associative)
 open RationalArgmin (rationalEq subst_rationalEq)
-open RationalArithmetic (multiply subst_multiply multiply_guard)
-open RationalDeterminantPrimeIntegral (integral subst_integral integral_multiply denominator_valuation_zero)
+open RationalArithmetic (multiply subst_multiply)
+open RationalDeterminantPrimeIntegral (integral subst_integral denominator_valuation_zero)
 open RationalDivision
   (divide reciprocal reciprocal_guard reciprocal_nonzero multiply_reciprocal_right multiply_reciprocal_left
    multiply_one_left multiply_zero_left multiply_zero_right rationalEq_of_eq rationalEq_refl rationalEq_symm
    rationalEq_trans rationalEq_recode rationalEq_multiply_congr)
 open RationalGaussianEmbedding (scalarZero scalarOne subst_scalarZero subst_scalarOne)
 open RationalMatrixAlgebra
-  (subst_succ_eq_shift cell_congr matEq matEqRow matEq_intro matEq_at matEq_refl matEq_symm matEq_trans
-   subst_matEq rationalEq_of_lookups wellFormedRow integralRectRow matMul matMul_congr_left
-   matMul_congr_right matMul_assoc subst_matMul wellFormed_congr wellFormedRect subst_wellFormedRect
-   integralRect integralRect_intro integralRect_at integralRect_congr_matEq integralRect_matMul
-   integral_congr integral_zero subst_integralRect identityMat subst_identityMat identityMat_diag
-   identityMat_off diagMat subst_diagMat diagMat_diag diagMat_off integralRect_diagMat matMul_diag_left
-   matMul_diag_right unimodular subst_unimodular unimodular_det_unit determinant_congr_matEq
-   determinant_matMul)
+  (subst_succ_eq_shift cell_congr matEq matEq_intro matEq_refl matEq_symm matEq_trans subst_matEq
+   matMul matMul_congr_left subst_matMul integralRect integralRect_intro integralRect_at
+   integralRect_congr_matEq integralRect_matMul integral_congr integral_zero subst_integralRect
+   identityMat subst_identityMat identityMat_diag identityMat_off diagMat subst_diagMat diagMat_diag
+   diagMat_off integralRect_diagMat matMul_diag_left matMul_diag_right unimodular subst_unimodular
+   unimodular_det_unit)
 open RationalPrimeIntegralSum (integral_of_nonnegative)
 open RationalPrimeSumFloor (atLeast subst_atLeast scale_iff)
 open RationalPrimeValuation (nonzero nonzero_right subst_nonzero value subst_value ratio subst_ratio
@@ -58,7 +56,6 @@ open RationalPrimeValuationOrder
   (clearExp subst_clearExp clearExp_integral value_reciprocal atLeast_mono zle_refl zle_congr zle_add
    zle_neg not_nonzero_of_rationalEq_zero nonzero_of_rationalEq integral_divide_of_le)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
-open RationalScalarPowerGaussianEmbedding (power subst_power power_zero power_succ)
 open RationalSupMetric (subst_numeratorOf subst_denominatorOf)
 open RationalLocalSmith (minNat subst_minNat minNat_le_left minNat_le_right minNat_self
   smithS smithL smithLinv smithR smithRinv
@@ -66,175 +63,13 @@ open RationalLocalSmith (minNat subst_minNat minNat_le_left minNat_le_right minN
   local_smith_unimodular_left local_smith_unimodular_right local_smith_integral
   local_smith_factorization local_smith_off_diag_zero local_smith_diag_div
   isDiagMat isDiagMat_at isDiagMat_intro isDiagMat_smithS
-  diagProd diagProd_zero diagProd_succ subst_diagProd determinant_diag_eq_prod
   diagValBody diagValSum subst_diagValSum
   nonzero_or_rationalEq_zero
   local_smith_square_nonzero_iff local_smith_square_det_val)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-/-! ## Section 1: Matrix scaling and diagonal reciprocal matrices -/
-
-export LeanProofs.IPRA.Analysis.RationalMatrixScaling (scaleMat subst_scaleMat scaleMat_at)
-
-theorem wellFormedRect_scaleMat (s A M N : PTm n) :
-    Γ ⊢[PRAAx] wellFormedRect (scaleMat s A M N) M N := by
-  unfold wellFormedRect wellFormedRow
-  ipra_enter [hi, hj] using [subst_cell, RationalNormalForm.subst_wellFormed, subst_scaleMat]
-  exact wellFormed_congr (scaleMat_at _ _ _ _ _ _ hi hj) (multiply_guard _ _)
-
-theorem scaleMat_congr_matEq {s t A B M N : PTm n}
-    (hs : Γ ⊢[PRAAx] rationalEq s t) (hAB : Γ ⊢[PRAAx] matEq A B M N) :
-    Γ ⊢[PRAAx] matEq (scaleMat s A M N) (scaleMat t B M N) M N := by
-  unfold matEq matEqRow
-  ipra_enter [hi, hj] with [hs, hAB] using [subst_cell, subst_rationalEq, subst_scaleMat, subst_matEq]
-  refine rationalEq_of_lookups (scaleMat_at _ _ _ _ _ _ hi hj) (scaleMat_at _ _ _ _ _ _ hi hj) ?_
-  exact rationalEq_multiply_congr hs (matEq_at hAB hi hj)
-
-/-- Constant vector of length `m` whose entries equal `s`. -/
-def constVec (s m : PTm n) : PTm n := sequence (var 1) m s
-
-ipra_subst constVec [subst_sequence]
-
-theorem constVec_at (s m i : PTm n) (hi : Γ ⊢[PRAAx] lt i m) :
-    Γ ⊢[PRAAx] entry (constVec s m) i ≐ s := by
-  have h := sequence_decode (x := s) (var 1 : PTm 2) hi
-  simpa only [constVec, inst2, Syn.subst_var, Matrix.cons_val_one, Matrix.cons_val_zero] using h
-
-/-- Scalar `m × m` diagonal matrix `s · I_m`. -/
-def scalarMat (s m : PTm n) : PTm n := diagMat m (constVec s m)
-
-ipra_subst scalarMat
-
-theorem scaleMat_eq_mul_left (s A M N : PTm n) :
-    Γ ⊢[PRAAx] matEq (scaleMat s A M N) (matMul (scalarMat s M) A M M N) M N := by
-  unfold matEq matEqRow
-  ipra_enter [hi, hj] using [subst_cell, subst_rationalEq, subst_scaleMat, subst_matMul, subst_scalarMat]
-  refine rationalEq_trans (rationalEq_of_eq ((scaleMat_at _ _ _ _ _ _ hi hj).eqTrans ?_))
-    (rationalEq_symm (matMul_diag_left _ _ _ _ _ _ hi hj))
-  exact multiply_congr (constVec_at _ _ _ hi).eqSymm (.eqRefl _)
-
-theorem scaleMat_eq_mul_right (s A M N : PTm n) :
-    Γ ⊢[PRAAx] matEq (scaleMat s A M N) (matMul A (scalarMat s N) M N N) M N := by
-  unfold matEq matEqRow
-  ipra_enter [hi, hj] using [subst_cell, subst_rationalEq, subst_scaleMat, subst_matMul, subst_scalarMat]
-  refine rationalEq_trans (rationalEq_of_eq ((scaleMat_at _ _ _ _ _ _ hi hj).eqTrans ?_))
-    (rationalEq_symm (matMul_diag_right _ _ _ _ _ _ hi hj))
-  exact (multiply_commutative _ _).eqTrans (multiply_congr (.eqRefl _) (constVec_at _ _ _ hj).eqSymm)
-
-theorem scaleMat_mul_left (s L A M K N : PTm n) :
-    Γ ⊢[PRAAx] matEq (matMul L (scaleMat s A K N) M K N) (scaleMat s (matMul L A M K N) M N) M N := by
-  have h1 : Γ ⊢[PRAAx] _ := matMul_congr_right L M K N (scaleMat_eq_mul_right s A K N)
-  have h2 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_assoc L A (scalarMat s N) M K N N)
-  have h3 : Γ ⊢[PRAAx] _ := matEq_symm (scaleMat_eq_mul_right s (matMul L A M K N) M N)
-  exact matEq_trans h1 (matEq_trans h2 h3)
-
-theorem scaleMat_mul_right (s A R M K N : PTm n) :
-    Γ ⊢[PRAAx] matEq (matMul (scaleMat s A M K) R M K N) (scaleMat s (matMul A R M K N) M N) M N := by
-  have h1 : Γ ⊢[PRAAx] _ := matMul_congr_left R M K N (scaleMat_eq_mul_left s A M K)
-  have h2 : Γ ⊢[PRAAx] _ := matMul_assoc (scalarMat s M) A R M M K N
-  have h3 : Γ ⊢[PRAAx] _ := matEq_symm (scaleMat_eq_mul_left s (matMul A R M K N) M N)
-  exact matEq_trans h1 (matEq_trans h2 h3)
-
-theorem scaleMat_scaleMat (s t A M N : PTm n) :
-    Γ ⊢[PRAAx] matEq (scaleMat s (scaleMat t A M N) M N) (scaleMat (multiply s t) A M N) M N := by
-  unfold matEq matEqRow
-  ipra_enter [hi, hj] using [subst_cell, subst_rationalEq, subst_scaleMat, subst_multiply]
-  refine rationalEq_of_eq ((scaleMat_at _ _ _ _ _ _ hi hj).eqTrans ?_)
-  refine (multiply_congr (.eqRefl _) (scaleMat_at _ _ _ _ _ _ hi hj)).eqTrans ?_
-  exact ((scaleMat_at _ _ _ _ _ _ hi hj).eqTrans (multiply_associative _ _ _)).eqSymm
-
-theorem scaleMat_one (A M N : PTm n) :
-    Γ ⊢[PRAAx] matEq (scaleMat scalarOne A M N) A M N := by
-  unfold matEq matEqRow
-  ipra_enter [hi, hj] using [subst_cell, subst_rationalEq, subst_scaleMat, subst_scalarOne]
-  exact rationalEq_trans
-    (rationalEq_of_eq ((scaleMat_at _ _ _ _ _ _ hi hj).eqTrans (multiply_one_left _)))
-    (rationalEq_recode _)
-
-/-- Cancel a scale factor using any left inverse at the level of rational values. -/
-theorem scaleMat_cancel {c d A B m s : PTm n}
-    (hcd : Γ ⊢[PRAAx] rationalEq (multiply c d) scalarOne)
-    (eq : Γ ⊢[PRAAx] matEq A (scaleMat d B m s) m s) :
-    Γ ⊢[PRAAx] matEq (scaleMat c A m s) B m s :=
-  ipra_chain matEq_trans [scaleMat_congr_matEq (rationalEq_refl c) eq, scaleMat_scaleMat c d B m s,
-    scaleMat_congr_matEq hcd (matEq_refl B m s), scaleMat_one B m s]
-
-theorem scaleMat_reciprocal {c A B m s : PTm n} (hc : Γ ⊢[PRAAx] nonzero c)
-    (eq : Γ ⊢[PRAAx] matEq A (scaleMat (reciprocal c) B m s) m s) :
-    Γ ⊢[PRAAx] matEq (scaleMat c A m s) B m s :=
-  scaleMat_cancel (rationalEq_of_eq (multiply_reciprocal_right c hc)) eq
-
-theorem matEq_scaleMat_reciprocal {c A B m s : PTm n} (hc : Γ ⊢[PRAAx] nonzero c)
-    (eq : Γ ⊢[PRAAx] matEq (scaleMat c A m s) B m s) :
-    Γ ⊢[PRAAx] matEq A (scaleMat (reciprocal c) B m s) m s :=
-  matEq_symm (scaleMat_cancel (rationalEq_of_eq (multiply_reciprocal_left c hc)) (matEq_symm eq))
-
-theorem scaleMat_comm (s t A M N : PTm n) :
-    Γ ⊢[PRAAx] matEq (scaleMat s (scaleMat t A M N) M N) (scaleMat t (scaleMat s A M N) M N) M N :=
-  ipra_chain matEq_trans [scaleMat_scaleMat s t A M N,
-    scaleMat_congr_matEq (rationalEq_of_eq (multiply_commutative s t)) (matEq_refl A M N),
-    matEq_symm (scaleMat_scaleMat t s A M N)]
-
-theorem integralRect_scaleMat (p s A M N : PTm n)
-    (hp : Γ ⊢[PRAAx] prime p) (hs : Γ ⊢[PRAAx] integral p s)
-    (hA : Γ ⊢[PRAAx] integralRect p A M N) :
-    Γ ⊢[PRAAx] integralRect p (scaleMat s A M N) M N := by
-  unfold integralRect integralRectRow
-  ipra_enter [hi, hj] with [hp, hs, hA] using
-    [subst_cell, subst_scaleMat, subst_integral, subst_integralRect, AnalyticNumberTheory.Fermat.subst_prime]
-  exact integral_congr (.eqRefl _) (scaleMat_at _ _ _ _ _ _ hi hj).eqSymm
-    (integral_multiply _ _ _ hp hs (integralRect_at hA hi hj))
-
-theorem determinant_scalarMat (s m : PTm n) :
-    Γ ⊢[PRAAx] rationalEq (determinant (scalarMat s m) m) (power s m) := by
-  have hdiag : Γ ⊢[PRAAx] isDiagMat (scalarMat s m) m := by
-    refine isDiagMat_intro (scalarMat s m) m ?_
-    let s₂ := Syn.shift (Syn.shift s)
-    let m₂ := Syn.shift (Syn.shift m)
-    let Δ := neg (var 1 ≐ var 0) :: lt (var 0) m₂ :: lt (var 1) m₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-    have h0 : Δ ⊢[PRAAx] _ := diagMat_off m₂ (constVec s₂ m₂) (var 1) (var 0) Prf.hyp1.wk Prf.hyp1 Prf.hyp0
-    simpa only [Δ, s₂, m₂, Syn.shift, scalarMat, subst_diagMat, subst_constVec] using rationalEq_of_eq h0
-  have hdp := determinant_diag_eq_prod (scalarMat s m) m hdiag
-  let invFm := le (var 0) (Syn.shift m) ⟶
-    rationalEq (diagProd (scalarMat (Syn.shift s) (Syn.shift m)) (var 0)) (power (Syn.shift s) (var 0))
-  have hall : Γ ⊢[PRAAx] .all invFm := by
-    ipra_qfind (by trivial)
-      [invFm, Fm.subst_imp, subst_le, RationalArgmin.subst_rationalEq,
-       subst_diagProd, subst_scalarMat, subst_power]
-    · refine .impI ?_
-      exact rationalEq_of_eq ((diagProd_zero (scalarMat s m)).eqTrans (power_zero s).eqSymm)
-    · refine .impI ?_
-      let s₁ := Syn.shift s
-      let m₁ := Syn.shift m
-      let Δ := le (succ (var 0)) m₁ :: invFm :: Γ.map Fm.shift
-      have hlt : Δ ⊢[PRAAx] lt (var 0) m₁ := Prf.hyp0
-      have hih : Δ ⊢[PRAAx] rationalEq (diagProd (scalarMat s₁ m₁) (var 0)) (power s₁ (var 0)) :=
-        Prf.impE (Prf.hyp1 : Δ ⊢[PRAAx] _) (le_of_lt hlt)
-      have hcell : Δ ⊢[PRAAx] cell (scalarMat s₁ m₁) (var 0) (var 0) ≐ s₁ :=
-        (diagMat_diag m₁ (constVec s₁ m₁) (var 0) (var 0) hlt hlt (.eqRefl _)).eqTrans
-          (constVec_at s₁ m₁ (var 0) hlt)
-      have h1 : Δ ⊢[PRAAx] rationalEq (diagProd (scalarMat s₁ m₁) (succ (var 0)))
-          (multiply (diagProd (scalarMat s₁ m₁) (var 0)) (cell (scalarMat s₁ m₁) (var 0) (var 0))) :=
-        rationalEq_of_eq (diagProd_succ (scalarMat s₁ m₁) (var 0))
-      have h2 := rationalEq_multiply_congr hih (rationalEq_of_eq hcell)
-      have h3 : Δ ⊢[PRAAx] rationalEq (multiply (power s₁ (var 0)) s₁) (power s₁ (succ (var 0))) :=
-        rationalEq_of_eq (power_succ s₁ (var 0)).eqSymm
-      exact ipra_chain rationalEq_trans [h1, h2, h3]
-  have hInst : Γ ⊢[PRAAx] le m m ⟶ rationalEq (diagProd (scalarMat s m) m) (power s m) := by
-    simpa only [invFm, Fm.subst_imp, subst_le, RationalArgmin.subst_rationalEq,
-      subst_diagProd, subst_scalarMat, subst_power, Syn.subst_var, Syn.inst_zero,
-      Syn.subst_inst_shift] using hall.allE m
-  exact rationalEq_trans hdp (Prf.impE hInst (le_refl m))
-
-theorem determinant_scaleMat (s A m : PTm n) :
-    Γ ⊢[PRAAx] rationalEq (determinant (scaleMat s A m m) m)
-      (multiply (power s m) (determinant A m)) := by
-  have h1 : Γ ⊢[PRAAx] _ := determinant_congr_matEq (scaleMat s A m m) (matMul (scalarMat s m) A m m m) m
-    (scaleMat_eq_mul_left s A m m)
-  have h2 := determinant_matMul (Γ := Γ) (scalarMat s m) A m
-  have h3 : Γ ⊢[PRAAx] _ := rationalEq_multiply_congr (determinant_scalarMat s m) (rationalEq_refl (determinant A m))
-  exact ipra_chain rationalEq_trans [h1, h2, h3]
+/-! ## Section 1: Diagonal reciprocal matrices -/
 
 private def diagInvBody : PTm 2 :=
   reciprocal (cell (var 1) (var 0) (var 0))
@@ -882,11 +717,6 @@ theorem local_smith_inv_annihilator (p A m : PTm n)
     (matMul (matMul R (scaleMat dLast (diagInvMat S m) m m) m m m) L m m m) m m
     hp (wellFormedRect_scaleMat dLast (localSmithInv p A m) m m) hfac hFullInt
 
-#print axioms scaleMat_reciprocal
-#print axioms matEq_scaleMat_reciprocal
-#print axioms scaleMat_comm
-#print axioms scaleMat_eq_mul_left
-#print axioms determinant_scaleMat
 #print axioms matMul_diag_diagInv_right
 #print axioms integralRect_diagInvMat
 #print axioms integralRect_clearMat

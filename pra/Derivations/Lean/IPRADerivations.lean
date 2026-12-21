@@ -2784,6 +2784,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixExpressions
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixProducts
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixQuotient
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixScaling
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixScalingLaws
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalProductTable
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalScaledMatrixEq
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalWeightedPower

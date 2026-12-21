@@ -1,4 +1,4 @@
-import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalInversion
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixScalingLaws
 
 /-! # Local integrality of a product with scaled columns
 
@@ -12,7 +12,7 @@ namespace LeanProofs.IPRA.Analysis.RationalMatrixAlgebra
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
-open RationalLocalInversion (scaleMat scaleMat_mul_left scaleMat_mul_right)
+open RationalMatrixScaling (scaleMat scaleMat_mul_left scaleMat_mul_right)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {p c W B B' m s k k' : PTm n}
 

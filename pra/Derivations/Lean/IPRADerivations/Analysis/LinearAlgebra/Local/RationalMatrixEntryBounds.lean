@@ -1,6 +1,6 @@
 import IPRADerivations.Core.IntegerBounds
 import IPRADerivations.Core.IntegerEquality
-import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalInversion
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixScalingLaws
 
 /-! # Entrywise valuation bounds for rectangular rational matrices
 
@@ -23,7 +23,7 @@ open RationalAlgebra (multiply_commutative)
 open RationalDivision (reciprocal subst_reciprocal rationalEq_of_eq rationalEq_refl
   rationalEq_symm rationalEq_trans)
 open RationalDeterminantPrimeIntegral (subst_integral)
-open RationalLocalInversion (scaleMat subst_scaleMat scaleMat_at matEq_scaleMat_reciprocal
+open RationalMatrixScaling (scaleMat subst_scaleMat scaleMat_at matEq_scaleMat_reciprocal
   scaleMat_congr_matEq wellFormedRect_scaleMat scaleMat_comm)
 open RationalMatrixAlgebra (matEq matEq_at matEq_symm matEq_refl matEq_trans subst_matEq
   wellFormedRect subst_wellFormedRect wellFormedRect_at integralRect integralRectRow

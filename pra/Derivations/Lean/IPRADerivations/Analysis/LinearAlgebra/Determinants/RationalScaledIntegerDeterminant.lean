@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalIntegerDeterminantSquare
-import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalInversion
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixScalingLaws
 import IPRADerivations.Analysis.RationalArithmetic.Powers.RationalDividedPowers
 
 /-! # Squared determinant bound for a natural multiple of an integer matrix -/
@@ -14,7 +14,7 @@ open RationalAlgebra (multiply_congr)
 open RationalArgmin (rationalLE rationalLE_congr)
 open RationalArithmetic (multiply multiply_monotone)
 open RationalDivision (multiply_rationalEq_congr)
-open RationalLocalInversion (scaleMat determinant_scaleMat)
+open RationalMatrixScaling (scaleMat determinant_scaleMat)
 open RationalNaturalProducts (multiply_shuffle)
 open RationalPrimeValuation (nonzero)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
