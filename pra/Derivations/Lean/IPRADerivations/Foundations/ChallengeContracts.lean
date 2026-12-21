@@ -44,10 +44,6 @@ open_ipra exports
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}
 
-private theorem up_shift {m j : ℕ} (σ : Fin m → PTm j) (t : PTm m) :
-    Syn.subst (Syn.up σ) (Syn.shift t) = Syn.shift (Syn.subst σ t) := by
-  rw [Syn.subst_shift, Syn.shift_subst]; simp
-
 /-! ## Contracts -/
 
 /-- A contract: data `X(x)`, questions `U(u)` and a test `R(x, u)`. -/
@@ -91,7 +87,7 @@ def allCh (x : PTm k) : Fm PTm k := Fm.all (A.ch (var 0) ⟶ A.ans (Syn.shift x)
 @[simp] theorem subst_allCh {m : ℕ} (σ : Fin k → PTm m) (x : PTm k) :
     (A.allCh x).subst σ = A.allCh (Syn.subst σ x) := by
   simp only [allCh, Fm.subst_all, Fm.subst_imp, subst_ch, subst_ans, Syn.subst_var, Syn.up_zero,
-    up_shift]
+    Syn.subst_up_shift]
 
 /-- The realization assertion `∃x (X(x) ∧ ∀u (U(u) → R(x, u)))`. -/
 def Real : Fm PTm k := Fm.ex (A.wit (var 0) ⋏ A.allCh (var 0))

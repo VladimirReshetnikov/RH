@@ -18,6 +18,18 @@ open LeanProofs.ConciseIPRA
 open Syn
 open scoped Fm
 
+/-- Substitution under a binder after `Syn.shift` has been unfolded on both sides. -/
+theorem subst_up_shift_raw {n m : ℕ} (σ : Fin n → PTm m) (t : PTm n) :
+    Syn.subst (Syn.up σ) (Syn.subst (fun i => Syn.var i.succ) t) =
+      Syn.subst (fun i => Syn.var i.succ) (Syn.subst σ t) :=
+  Syn.subst_up_shift σ t
+
+/-- Recognize an unfolded weakening and leave the result in `Syn.shift` form. -/
+theorem subst_up_shift_fold {n m : ℕ} (σ : Fin n → PTm m) (t : PTm n) :
+    Syn.subst (Syn.up σ) (Syn.subst (fun i => Syn.var i.succ) t) =
+      Syn.shift (Syn.subst σ t) :=
+  Syn.subst_up_shift σ t
+
 /-- Weaken an integer term by one fresh de Bruijn variable (index `0`). -/
 def ztShift {n : ℕ} (u : ZT n) : ZT (n + 1) :=
   u.subst (fun i => Syn.var i.succ)

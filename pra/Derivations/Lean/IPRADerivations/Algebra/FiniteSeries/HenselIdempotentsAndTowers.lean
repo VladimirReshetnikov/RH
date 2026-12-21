@@ -34,18 +34,13 @@ set_option maxRecDepth 7400
 namespace LeanProofs.IPRA.Algebra.FiniteSeries
 
 open_ipra
+open LeanProofs.IPRA.InductTactics (subst_up_shift_raw)
 open Coefficients
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr sequence_congr_bounded)
 open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem subst_up_shift_raw {m k : ℕ} (σ : Fin m → PTm k) (x : PTm m) :
-    Syn.subst (Syn.up σ) (Syn.subst (fun i => var i.succ) x) =
-      Syn.subst (fun i => var i.succ) (Syn.subst σ x) := by
-  change Syn.subst (Syn.up σ) (Syn.shift x) = Syn.shift (Syn.subst σ x)
-  rw [Syn.subst_shift, Syn.shift_subst]; simp
 
 private theorem subst_inst_shift_raw {m : ℕ} (t x : PTm m) :
     Syn.subst (Syn.inst t) (Syn.subst (fun i => var i.succ) x) = x :=

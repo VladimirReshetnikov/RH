@@ -165,13 +165,7 @@ theorem equal_sphere_digits (f g h : PTm 2) (N x a b : PTm n)
 def digitsBelow (f : PTm 2) (N x H : PTm n) : Fm PTm n :=
   Fm.all (lt (var 0) (Syn.shift N) ⟶ lt (inst2 f (var 0) (Syn.shift x)) (Syn.shift H))
 
-private theorem shift_digits {f : PTm 2} {N x H : PTm n} (h : Γ ⊢[PRAAx] digitsBelow f N x H) :
-    Γ.map Fm.shift ⊢[PRAAx] digitsBelow f (Syn.shift N) (Syn.shift x) (Syn.shift H) := by
-  have lift (t : PTm n) :
-      Syn.subst (Syn.up (fun i : Fin n => var i.succ)) (Syn.shift t) = Syn.shift (Syn.shift t) :=
-    subst_up_shift_pal (fun i : Fin n => var i.succ) t
-  simpa only [digitsBelow,Fm.shift,Fm.subst_all,Fm.subst_imp,subst_lt,subst_inst2,Syn.subst_var,Syn.up_zero,lift]
-    using h.shift
+ipra_subst digitsBelow [subst_lt, subst_inst2, Syn.subst_up_shift]
 
 private theorem packed_weighted (f g : PTm 2) (N x B a b : PTm n) :
     Γ ⊢[PRAAx] packed (weightedBody f g) N (pairT a (pairT b x)) B ≐
@@ -229,13 +223,11 @@ private theorem equal_packed_digits (f g : PTm 2) (N x y B : PTm n)
     (same : Γ ⊢[PRAAx] packed f N x B ≐ packed g N y B) :
     Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
       inst2 f (var 0) (Syn.shift x) ≐ inst2 g (var 0) (Syn.shift y)) := by
-  refine .allI (.impI ?_)
-  have step : Γ.map Fm.shift ⊢[PRAAx] packed f (Syn.shift N) (Syn.shift x) (Syn.shift B) ≐
-      packed g (Syn.shift N) (Syn.shift y) (Syn.shift B) := by
-    simpa only [Syn.shift,LeanProofs.IPRA.Foundations.ConstantRadixPacking.subst_packed] using Order.shift_eq same
-  have a := packed_digit f (Syn.shift N) (Syn.shift x) (Syn.shift B) (var 0) (shift_digits u).wk Prf.hyp0
-  have b := packed_digit g (Syn.shift N) (Syn.shift y) (Syn.shift B) (var 0) (shift_digits w).wk Prf.hyp0
-  exact a.eqSymm.eqTrans ((congrAp2 remF (congrAp2 quoF step.wk (.eqRefl _)) (.eqRefl _)).eqTrans b)
+  ipra_enter [hi] with [u, w, same] using
+    [subst_digitsBelow, LeanProofs.IPRA.Foundations.ConstantRadixPacking.subst_packed]
+  have a := packed_digit f _ _ _ (var 0) u hi
+  have b := packed_digit g _ _ _ (var 0) w hi
+  exact a.eqSymm.eqTrans ((congrAp2 remF (congrAp2 quoF same (.eqRefl _)) (.eqRefl _)).eqTrans b)
 
 private theorem packed_eq_of_digits (f g : PTm 2) (N x B : PTm n)
     (same : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶

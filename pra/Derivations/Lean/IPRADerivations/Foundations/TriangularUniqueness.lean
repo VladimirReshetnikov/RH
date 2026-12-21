@@ -43,10 +43,6 @@ open LeanProofs.IPRA.Combinatorics.BinomialTransform (bgB)
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}
 
-private theorem up_shift {m j : ℕ} (σ : Fin m → PTm j) (t : PTm m) :
-    Syn.subst (Syn.up σ) (Syn.shift t) = Syn.shift (Syn.subst σ t) := by
-  rw [Syn.subst_shift, Syn.shift_subst]; simp
-
 /-! ## Agreement of two sequences on a prefix -/
 
 section Agree
@@ -66,7 +62,7 @@ def agree (N x : PTm k) : Fm PTm k :=
 
 @[simp] theorem subst_agree {m : ℕ} (σ : Fin k → PTm m) (N x : PTm k) :
     (agree y y' N x).subst σ = agree y y' (Syn.subst σ N) (Syn.subst σ x) := by
-  ipra_ind_simp [agree, Fm.subst_all, subst_lt, subst_inst2, Syn.up_zero, up_shift]
+  ipra_ind_simp [agree, Fm.subst_all, subst_lt, subst_inst2, Syn.up_zero, Syn.subst_up_shift]
 
 theorem shift_agree (N x : PTm k) :
     Fm.shift (agree y y' N x) = agree y y' (Syn.shift N) (Syn.shift x) := by

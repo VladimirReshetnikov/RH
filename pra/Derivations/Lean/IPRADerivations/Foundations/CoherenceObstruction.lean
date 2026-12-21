@@ -48,10 +48,6 @@ variable {k : ℕ} {Γ : List (Fm PTm k)}
 theorem two_pos : Γ ⊢[PRAAx] (two : PTm k) ≐ succ (pred two) :=
   pos_of_eq_succ (c := one) (.eqRefl _)
 
-private theorem up_shift {m j : ℕ} (σ : Fin m → PTm j) (t : PTm m) :
-    Syn.subst (Syn.up σ) (Syn.shift t) = Syn.shift (Syn.subst σ t) := by
-  rw [Syn.subst_shift, Syn.shift_subst]; simp
-
 /-- Persistence of a nonzero observation at the next step. -/
 structure Persist (o : PTm 2) : Prop where
   keep : ∀ {k : ℕ} {Γ : List (Fm PTm k)} {n e : PTm k},
@@ -70,7 +66,7 @@ def Adm (n c : PTm k) : Fm PTm k :=
 
 @[simp] theorem subst_Adm {m : ℕ} (σ : Fin k → PTm m) (n c : PTm k) :
     (Adm o n c).subst σ = Adm o (Syn.subst σ n) (Syn.subst σ c) := by
-  simp [Adm, up_shift]
+  simp [Adm, Syn.subst_up_shift]
 
 theorem shift_Adm (n c : PTm k) :
     Fm.shift (Adm o n c) = Adm o (Syn.shift n) (Syn.shift c) := by

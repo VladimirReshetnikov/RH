@@ -32,6 +32,7 @@ set_option maxRecDepth 7400
 namespace LeanProofs.IPRA.Algebra.FiniteSeries
 
 open_ipra
+open LeanProofs.IPRA.InductTactics (subst_up_shift_fold)
 open Coefficients
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
@@ -39,12 +40,6 @@ open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 variable [Coefficients] {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-! ## Section 0: Small Private Helpers -/
-
-omit [Coefficients] in
-private theorem prti_subst_up_shift {m k : ℕ} (σ : Fin m → PTm k) (t : PTm m) :
-    Syn.subst (Syn.up σ) (Syn.subst (fun i => Syn.var i.succ) t) = Syn.shift (Syn.subst σ t) := by
-  change Syn.subst (Syn.up σ) (Syn.shift t) = Syn.shift (Syn.subst σ t)
-  rw [Syn.subst_shift, Syn.shift_subst]; simp
 
 omit [Coefficients] in
 private theorem prti_lt_pred_of_lt (m D : PTm n) (hm : Γ ⊢[PRAAx] lt m D) :
@@ -269,7 +264,7 @@ theorem poly_towerEncode_mul_pow_trunc [ModularCoefficients] [UnitalCoefficients
               jetAct q' F' R' S' N' z' (entry c' r') ≐ jetZero q' F' N' := by
             have hinst : (lt m' r' :: lt m' (succ r') :: Δ) ⊢[PRAAx] _ := Prf.allE r' hkill.wk.wk
             simp only [Fm.subst_imp, Fm.subst_eq, subst_lt, subst_jetAct, subst_entry, subst_jetZero,
-              Syn.subst_var, Syn.inst_zero, prti_subst_up_shift, Syn.subst_inst_shift] at hinst
+              Syn.subst_var, Syn.inst_zero, subst_up_shift_fold, Syn.subst_inst_shift] at hinst
             exact hinst.impE hr'.wk.wk
           have hz_emb : (lt m' r' :: lt m' (succ r') :: Δ) ⊢[PRAAx]
               jetAct q' F' R' S' N' z'
@@ -1382,7 +1377,7 @@ theorem poly_ramified_kernel_lift [ModularCoefficients] [UnitalCoefficients]
         have hinst := Prf.allE j hcong
         simp only [Fm.subst_imp, Fm.subst_eq, subst_lt, subst_polySub, subst_entry, subst_jetAct,
           subst_polyTowerDecode, subst_polyRamifiedMod, PTm.subst_mul,
-          Syn.subst_var, Syn.inst_zero, prti_subst_up_shift, Syn.subst_inst_shift] at hinst
+          Syn.subst_var, Syn.inst_zero, subst_up_shift_fold, Syn.subst_inst_shift] at hinst
         exact (poly_towerVecSub_at q' F' N' D' v1' v2' j hjD).eqTrans (hinst.impE hj)
       have hz_emb : Δ ⊢[PRAAx]
           polyTowerEmbed q' F' R' S' N' G' d' W' a' (entry w' j) ≐

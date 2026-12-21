@@ -22,9 +22,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- Substitution identities express only capture-avoiding syntax. -/
 theorem up_shift {m : ℕ} (σ : Fin n → PTm m) (t : PTm n) :
-    Syn.subst (Syn.up σ) (Syn.shift t) = Syn.shift (Syn.subst σ t) := by
-  rw [Syn.subst_shift,Syn.shift_subst]
-  simp
+    Syn.subst (Syn.up σ) (Syn.shift t) = Syn.shift (Syn.subst σ t) :=
+  Syn.subst_up_shift σ t
 
 theorem shifted_shift_inst (s : PTm n) (t : PTm (n+1)) :
     Syn.subst (Syn.inst t) (Syn.subst (Syn.up (fun i => var i.succ)) (Syn.shift s)) = Syn.shift s := by

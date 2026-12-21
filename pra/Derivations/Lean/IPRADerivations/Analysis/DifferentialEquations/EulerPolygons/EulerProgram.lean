@@ -62,8 +62,8 @@ def zshift (u : ZT n) : ZT (n + 1) := u.subst fun i => var i.succ
   rw [subst_repl_shift, subst_repl_shift]; rfl
 
 theorem subst_up_shift {m : ℕ} (σ : Fin n → PTm m) (t : PTm n) :
-    Syn.subst (Syn.up σ) (Syn.shift t) = Syn.shift (Syn.subst σ t) := by
-  rw [Syn.subst_shift, Syn.shift_subst]; simp
+    Syn.subst (Syn.up σ) (Syn.shift t) = Syn.shift (Syn.subst σ t) :=
+  Syn.subst_up_shift σ t
 
 theorem subst_vec1 {m : ℕ} (σ : Fin n → PTm m) (a : PTm n) :
     (fun j => Syn.subst σ ((![a] : Fin 1 → PTm n) j)) = ![Syn.subst σ a] := by

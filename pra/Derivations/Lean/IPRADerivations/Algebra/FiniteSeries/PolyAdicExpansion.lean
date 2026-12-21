@@ -20,6 +20,7 @@ set_option maxRecDepth 7400
 namespace LeanProofs.IPRA.Algebra.FiniteSeries
 
 open_ipra
+open LeanProofs.IPRA.InductTactics (subst_up_shift_raw)
 open Coefficients
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
@@ -386,13 +387,6 @@ omit [Coefficients] in
 ipra_subst polyAdicEval [subst_jetSum, subst_polyAdicEvalData]
 
 omit [Coefficients] in
-private theorem pa_subst_up_shift {m k : ℕ} (σ : Fin m → PTm k) (t : PTm m) :
-    Syn.subst (Syn.up σ) (Syn.subst (fun i => var i.succ) t) =
-      Syn.subst (fun i => var i.succ) (Syn.subst σ t) := by
-  change Syn.subst (Syn.up σ) (Syn.shift t) = Syn.shift (Syn.subst σ t)
-  rw [Syn.subst_shift, Syn.shift_subst]; simp
-
-omit [Coefficients] in
 private theorem pa_inst2_congr (f : PTm 2) {a a' x x' : PTm n}
     (ha : Γ ⊢[PRAAx] a ≐ a') (hx : Γ ⊢[PRAAx] x ≐ x') :
     Γ ⊢[PRAAx] inst2 f a x ≐ inst2 f a' x' := by
@@ -540,10 +534,10 @@ private theorem poly_adic_eval_unique_back [ModularCoefficients] [UnitalCoeffici
       exact (poly_adic_eval_congr f q F R S N G (monus_zero k) (.eqRefl x)).eqTrans
         (hEq.eqTrans (poly_adic_eval_congr g q F R S N G (monus_zero k) (.eqRefl y)).eqSymm)
     · ipra_step [ih] with [hq, hF, hR, hG, hd, hk, hf, hg]
-        using [subst_polyAdicEval, PTm.subst_monus, subst_polyTrunc, subst_inst2, pa_subst_up_shift]
+        using [subst_polyAdicEval, PTm.subst_monus, subst_polyTrunc, subst_inst2, subst_up_shift_raw]
       ipra_scope t' sh Δ shifting [q, F, R, S, N, G, d, k, x, y]
       ipra_enter [ht'] with [ih, hq, hF, hR, hG, hd, hk, hf, hg]
-        using [subst_polyAdicEval, PTm.subst_monus, subst_polyTrunc, subst_inst2, pa_subst_up_shift]
+        using [subst_polyAdicEval, PTm.subst_monus, subst_polyTrunc, subst_inst2, subst_up_shift_raw]
       let m := monus k' (succ t')
       have hmsuc : _ ⊢[PRAAx] monus k' t' ≐ succ m := Common.monus_succ_of_lt ht'
       have hprev : _ ⊢[PRAAx] polyAdicEval f q' F' R' S' N' G' (succ m) x' ≐
@@ -597,7 +591,7 @@ theorem poly_adic_eval_unique [ModularCoefficients] [UnitalCoefficients]
     Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift k) ⟶
       inst2 f (var 0) (Syn.shift x) ≐ inst2 g (var 0) (Syn.shift y)) := by
   ipra_enter [hj] with [hq, hF, hR, hG, hd, hk, hf, hg, hEq]
-    using [subst_inst2, subst_polyAdicEval, subst_polyTrunc, pa_subst_up_shift]
+    using [subst_inst2, subst_polyAdicEval, subst_polyTrunc, subst_up_shift_raw]
   ipra_scope j sh Δ shifting [q, F, R, S, N, G, d, k, x, y]
   have hback := poly_adic_eval_unique_back f g q' F' R' S' N' G' d' k' x' y' (monus k' (succ j))
     hq hF hR hG hd hk hf hg hEq (Common.monus_le_self k' (succ j))

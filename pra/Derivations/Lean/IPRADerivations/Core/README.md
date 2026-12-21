@@ -32,6 +32,18 @@ carry proofs through every new assumption, including unnamed ones. A proof
 can use a local name for the context even when the goal spells it out.
 [These examples](../Checks/BinderTacticsTests.lean) cover both directions.
 
+### Substitution under a binder
+
+Use `Syn.subst_up_shift` to rewrite
+`Syn.subst (Syn.up σ) (Syn.shift t)` as `Syn.shift (Syn.subst σ t)`.
+This rule works for any term syntax. If the binder tactic has already
+expanded `Syn.shift t` to `Syn.subst (fun i => var i.succ) t`, use one
+of the explicit lemmas in [`InductTactics`](InductionSubstitution.lean).
+
+* `subst_up_shift_raw` keeps the result expanded.
+* `subst_up_shift_fold` writes the result with `Syn.shift` so a rule such
+  as `Syn.subst_inst_shift` can cancel the weakening at the next step.
+
 ## Chaining derivations
 
 [`ipra_chain`](Chain.lean) takes the steps of a proof in order. For equalities,

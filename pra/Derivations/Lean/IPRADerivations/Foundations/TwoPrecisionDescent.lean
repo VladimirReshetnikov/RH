@@ -48,10 +48,6 @@ private theorem subst_two' {m : ℕ} (σ : Fin n → PTm m) :
     Syn.subst σ (two : PTm n) = two := by
   simp only [two, one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
 
-private theorem subst_up_shift' {m : ℕ} (σ : Fin n → PTm m) (t : PTm n) :
-    Syn.subst (Syn.up σ) (Syn.shift t) = Syn.shift (Syn.subst σ t) := by
-  rw [Syn.subst_shift, Syn.shift_subst]; simp
-
 private theorem shift_ap2 (f : PR 2) (a b : PTm n) :
     Syn.shift (ap2 f a b) = ap2 f (Syn.shift a) (Syn.shift b) :=
   subst_ap2 _ f a b
@@ -75,7 +71,7 @@ def nondecreasingProfile (f : PTm 2) (e x : PTm n) : Fm PTm n :=
     (nondecreasingProfile f e x).subst σ =
       nondecreasingProfile f (Syn.subst σ e) (Syn.subst σ x) := by
   simp only [nondecreasingProfile, Fm.subst_all, Fm.subst_imp, subst_lt, subst_le,
-    subst_inst2, PTm.subst_succ, Syn.subst_var, Syn.up_zero, subst_up_shift']
+    subst_inst2, PTm.subst_succ, Syn.subst_var, Syn.up_zero, Syn.subst_up_shift]
 
 theorem nondecreasing_step {f : PTm 2} {e x t : PTm n}
     (hnd : Γ ⊢[PRAAx] nondecreasingProfile f e x) (ht : Γ ⊢[PRAAx] lt t e) :
@@ -547,7 +543,7 @@ theorem dyadic_blocks_lower (q : PTm 2) (t₀ B D x : PTm n)
         have hq' : Δ₂ ⊢[PRAAx] _ := hq_Δ.shift.wk
         simp only [Fm.shift, Fm.subst_all, Fm.subst_imp, subst_le, subst_lt, subst_inst2,
           PTm.subst_add, PTm.subst_mul, subst_ap2, subst_one', subst_two', Syn.subst_var,
-          Syn.up_zero, subst_up_shift'] at hq'
+          Syn.up_zero, Syn.subst_up_shift] at hq'
         have hidx := Prf.allE (Syn.shift pk + var 0) hq'
         simp only [Fm.subst_imp, subst_le, subst_lt, subst_inst2, subst_ap2, subst_two',
           PTm.subst_add, PTm.subst_mul, subst_one', Syn.subst_var, Syn.inst_zero,

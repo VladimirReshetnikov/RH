@@ -53,10 +53,8 @@ theorem allE_under {φ : Fm PTm (n + 1)} (H : Γ ⊢[PRAAx] Fm.all φ) (t : PTm 
 
 theorem subst_up_shift (t : PTm n) :
     Syn.subst (Syn.up fun i : Fin n => (Syn.var i.succ : PTm (n + 1))) (Syn.shift t) =
-      Syn.shift (Syn.shift t) := by
-  rw [Syn.subst_shift]
-  simp only [Syn.up_succ]
-  exact (Syn.shift_subst _ _).symm
+      Syn.shift (Syn.shift t) :=
+  Syn.subst_up_shift (fun i : Fin n => (Syn.var i.succ : PTm (n + 1))) t
 
 theorem shift_pair (a b : PTm n) : Syn.shift (pairT a b) = pairT (Syn.shift a) (Syn.shift b) := by
   simp [Syn.shift]

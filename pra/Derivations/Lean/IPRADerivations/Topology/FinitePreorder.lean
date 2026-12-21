@@ -41,8 +41,8 @@ theorem up_two {j k : ℕ} (σ : Fin (j + 2) → PTm k) : Syn.up σ 2 = Syn.shif
 theorem shift_var {k : ℕ} (i : Fin k) : Syn.shift (var i : PTm k) = var i.succ := by simp [Syn.shift]
 
 theorem subst_up_shift {j k : ℕ} (σ : Fin j → PTm k) (t : PTm j) :
-    Syn.subst (Syn.up σ) (Syn.shift t) = Syn.shift (Syn.subst σ t) := by
-  rw [Syn.subst_shift, Syn.shift_subst]; simp
+    Syn.subst (Syn.up σ) (Syn.shift t) = Syn.shift (Syn.subst σ t) :=
+  Syn.subst_up_shift σ t
 
 /-- `A(s, t)` for a formula `A` in two variables. -/
 abbrev App {m : ℕ} (A : Fm PTm 2) (s t : PTm m) : Fm PTm m := A.subst ![s, t]

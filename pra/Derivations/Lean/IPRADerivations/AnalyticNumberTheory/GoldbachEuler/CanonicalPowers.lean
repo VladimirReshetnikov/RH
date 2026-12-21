@@ -40,8 +40,8 @@ theorem RF_pos {r : PTm n} (h : Γ ⊢[PRAAx] RF r) : Γ ⊢[PRAAx] r ≐ succ (
   ipra_lc natEq (eq_add_of_le (Prf.andE₁ h))
 
 theorem subst_up_shift_rf {m : ℕ} (σ : Fin n → PTm m) (t : PTm n) :
-    Syn.subst (Syn.up σ) (Syn.shift t) = Syn.shift (Syn.subst σ t) := by
-  rw [Syn.subst_shift, Syn.shift_subst]; simp
+    Syn.subst (Syn.up σ) (Syn.shift t) = Syn.shift (Syn.subst σ t) :=
+  Syn.subst_up_shift σ t
 
 theorem subst_sh2 (r w d : PTm n) :
     Syn.subst (Syn.inst d) (Syn.subst (Syn.up (Syn.inst w)) (Syn.shift (Syn.shift r))) = r := by

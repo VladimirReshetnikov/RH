@@ -44,8 +44,8 @@ local notation "𝔟" t:max => Groth.ι (IPRA.Q.mk _ t)
 /-! ## Syntax -/
 
 theorem up_shift {m : ℕ} (σ : Fin n → PTm m) (t : PTm n) :
-    Syn.subst (Syn.up σ) (Syn.shift t) = Syn.shift (Syn.subst σ t) := by
-  simp [Syn.subst_shift, Syn.shift_subst]
+    Syn.subst (Syn.up σ) (Syn.shift t) = Syn.shift (Syn.subst σ t) :=
+  Syn.subst_up_shift σ t
 
 theorem shift_succ' (t : PTm n) : Syn.shift (succ t) = succ (Syn.shift t) := by simp [Syn.shift]
 

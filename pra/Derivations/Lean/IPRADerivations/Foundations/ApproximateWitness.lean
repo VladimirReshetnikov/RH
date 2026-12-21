@@ -228,27 +228,23 @@ def lowerEvaluation (net score residual : PTm 2) (K x error : PTm n) : Fm PTm n 
     le (inst2 residual (inst2 net (var 0) (Syn.shift x)) (Syn.shift x))
       (inst2 score (var 0) (Syn.shift x) + Syn.shift error))
 
-private theorem subst_under_binder {m : ℕ} (σ : Fin n → PTm m) (t : PTm n) :
-    Syn.subst (Syn.up σ) (Syn.shift t) = Syn.shift (Syn.subst σ t) := by
-  simp [Syn.subst_shift, Syn.shift_subst]
-
 @[simp] theorem subst_netDomain {m : ℕ} (domain : Fm PTm 2) (net : PTm 2)
     (K x : PTm n) (σ : Fin n → PTm m) :
     (netDomain domain net K x).subst σ = netDomain domain net (Syn.subst σ K) (Syn.subst σ x) := by
   simp only [netDomain, Fm.subst_all, Fm.subst_imp, subst_le, subst_domainAt,
-    subst_inst2, subst_under_binder, Syn.subst_var, Syn.up_zero]
+    subst_inst2, Syn.subst_up_shift, Syn.subst_var, Syn.up_zero]
 
 @[simp] theorem subst_upperEvaluation {m : ℕ} (net score residual : PTm 2)
     (K x error : PTm n) (σ : Fin n → PTm m) :
     (upperEvaluation net score residual K x error).subst σ =
       upperEvaluation net score residual (Syn.subst σ K) (Syn.subst σ x) (Syn.subst σ error) := by
-  ipra_ind_simp [upperEvaluation, Fm.subst_all, subst_le, subst_inst2, subst_under_binder, Syn.up_zero]
+  ipra_ind_simp [upperEvaluation, Fm.subst_all, subst_le, subst_inst2, Syn.subst_up_shift, Syn.up_zero]
 
 @[simp] theorem subst_lowerEvaluation {m : ℕ} (net score residual : PTm 2)
     (K x error : PTm n) (σ : Fin n → PTm m) :
     (lowerEvaluation net score residual K x error).subst σ =
       lowerEvaluation net score residual (Syn.subst σ K) (Syn.subst σ x) (Syn.subst σ error) := by
-  ipra_ind_simp [lowerEvaluation, Fm.subst_all, subst_le, subst_inst2, subst_under_binder, Syn.up_zero]
+  ipra_ind_simp [lowerEvaluation, Fm.subst_all, subst_le, subst_inst2, Syn.subst_up_shift, Syn.up_zero]
 
 /-- `thm:approx-witness`, with both evaluation-error contributions displayed.
 The coverage index, modulus and evaluation bounds are object-theory premises.

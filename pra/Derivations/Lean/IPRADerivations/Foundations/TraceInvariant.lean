@@ -61,8 +61,8 @@ end Run
 /-! ## Substitution lemmas under a binder -/
 
 theorem subst_up_shift' {m k : ℕ} (σ : Fin m → PTm k) (t : PTm m) :
-    Syn.subst (Syn.up σ) (Syn.shift t) = Syn.shift (Syn.subst σ t) := by
-  rw [Syn.subst_shift, Syn.shift_subst]; simp
+    Syn.subst (Syn.up σ) (Syn.shift t) = Syn.shift (Syn.subst σ t) :=
+  Syn.subst_up_shift σ t
 
 theorem subst_repl_shift' {m : ℕ} (s : PTm (m + 1)) (t : PTm m) :
     Syn.subst (Syn.repl s) (Syn.shift t) = Syn.shift t := by

@@ -61,8 +61,8 @@ theorem pass_at (i e y : PTm n) : Γ ⊢[PRAAx] inst2 (passB δ) i (pairT e y) �
 abbrev labT (M e y : PTm n) : PTm n := Search.mu (passB δ) M (pairT e y)
 
 theorem subst_up_shift_gr {m : ℕ} (σ : Fin n → PTm m) (t : PTm n) :
-    Syn.subst (Syn.up σ) (Syn.shift t) = Syn.shift (Syn.subst σ t) := by
-  rw [Syn.subst_shift, Syn.shift_subst]; simp
+    Syn.subst (Syn.up σ) (Syn.shift t) = Syn.shift (Syn.subst σ t) :=
+  Syn.subst_up_shift σ t
 
 theorem subst_sh2' (t i j : PTm n) :
     Syn.subst (Syn.inst j) (Syn.subst (Syn.up (Syn.inst i)) (Syn.shift (Syn.shift t))) = t := by

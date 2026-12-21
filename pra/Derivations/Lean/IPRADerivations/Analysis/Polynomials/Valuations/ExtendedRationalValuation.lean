@@ -44,6 +44,7 @@ set_option maxHeartbeats 1200000
 namespace LeanProofs.IPRA.Analysis.Polynomials.Valuations
 
 open_ipra
+open LeanProofs.IPRA.InductTactics (subst_up_shift_raw)
 open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
 open LeanProofs.IPRA.Search (mu mu_zero mu_succ search_spec)
 
@@ -177,12 +178,6 @@ private theorem erv_one_le_mul {a b : PTm n}
 private theorem erv_one_le_monus_of_lt {a b : PTm n} (h : Γ ⊢[PRAAx] lt a b) :
     Γ ⊢[PRAAx] le one (monus b a) :=
   Common.one_le_monus_of_lt a b h
-
-private theorem erv_subst_up_shift {m k : ℕ} (σ : Fin m → PTm k) (t : PTm m) :
-    Syn.subst (Syn.up σ) (Syn.subst (fun i => var i.succ) t) =
-      Syn.subst (fun i => var i.succ) (Syn.subst σ t) := by
-  change Syn.subst (Syn.up σ) (Syn.shift t) = Syn.shift (Syn.subst σ t)
-  rw [Syn.subst_shift, Syn.shift_subst]; simp
 
 private theorem erv_subst_inst_shift {m : ℕ} (a : PTm m) (t : PTm m) :
     Syn.subst (Syn.inst a) (Syn.subst (fun i => var i.succ) t) = t :=
@@ -1406,7 +1401,7 @@ private theorem valSum_lt_of_lt_succ (f g : PTm 2) (k x y : PTm n)
       have h_inst : Δ ⊢[PRAAx] lt (succ t) (succ (sh k)) ⟶
           valLT (inst2 f (succ t) x') (inst2 g (succ t) y') := by
         simpa only [Fm.subst_imp, subst_lt, PTm.subst_succ, subst_valLT, subst_inst2,
-          Syn.subst_var, Syn.inst_zero, erv_subst_up_shift, erv_subst_inst_shift,
+          Syn.subst_var, Syn.inst_zero, subst_up_shift_raw, erv_subst_inst_shift,
           Δ, sh, x', y', Syn.shift] using Prf.allE (succ t) h
       exact h_inst.impE hlt_k
     exact valLT_congr (valEq_symm (valEq_of_eq (valSum_succ f (succ t) x')))
@@ -1621,7 +1616,7 @@ theorem valSum_le_add_split (f g : PTm 2) (m x y c : PTm n)
     Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift m) ⟶
       valLE (inst2 f (var 0) (Syn.shift x)) (valAdd (inst2 g (var 0) (Syn.shift y)) (Syn.shift c))) := by
   ipra_enter [hj] with [hle, hfin, hsum] using
-    [subst_lt, subst_valIsFin, subst_valLE, subst_valAdd, subst_valSum, subst_inst2, erv_subst_up_shift]
+    [subst_lt, subst_valIsFin, subst_valLE, subst_valAdd, subst_valSum, subst_inst2, subst_up_shift_raw]
   ipra_scope j sh Δ shifting [m, x, y, c]
   have hsf := valSum_split_at f x' hj
   have hsg := valSum_split_at g y' hj

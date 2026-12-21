@@ -37,9 +37,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 @[simp] theorem up_two {m : ℕ} (σ : Fin (n+2) → PTm m) : Syn.up σ 2 = Syn.shift (σ 1) := Syn.up_succ σ 1
 @[simp] theorem up_shift {m : ℕ} (σ : Fin n → PTm m) (t : PTm n) :
-    Syn.subst (Syn.up σ) (Syn.shift t) = Syn.shift (Syn.subst σ t) := by
-  rw [Syn.subst_shift,Syn.shift_subst]
-  simp
+    Syn.subst (Syn.up σ) (Syn.shift t) = Syn.shift (Syn.subst σ t) :=
+  Syn.subst_up_shift σ t
 
 def strong (I : Instance) (G : PTm 3) (T : PTm 4) : Instance :=
   { G := G, T := T, B := I.B, hz := I.hz }

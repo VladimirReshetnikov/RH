@@ -81,6 +81,11 @@ theorem shift_subst (σ : Fin n → T m) (t : T n) :
     shift (subst σ t) = subst (fun i => shift (σ i)) t :=
   subst_subst _ _ _
 
+/-- Substituting under a binder commutes with weakening the term. -/
+theorem subst_up_shift (σ : Fin n → T m) (t : T n) :
+    subst (up σ) (shift t) = shift (subst σ t) := by
+  rw [subst_shift, shift_subst]; simp
+
 theorem up_comp (σ : Fin n → T m) (τ : Fin m → T k) :
     (fun i => subst (up τ) (up σ i)) = up (fun i => subst τ (σ i)) := by
   refine funext (Fin.cases ?_ fun j => ?_)

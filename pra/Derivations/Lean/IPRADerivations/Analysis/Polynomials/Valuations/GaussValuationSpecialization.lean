@@ -43,6 +43,7 @@ set_option maxHeartbeats 1200000
 namespace LeanProofs.IPRA.Analysis.Polynomials.Valuations
 
 open_ipra exports
+open LeanProofs.IPRA.InductTactics (subst_up_shift_raw)
 open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (prime_two)
@@ -56,16 +57,6 @@ open LeanProofs.IPRA.Probability.Variance (ad)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-! ## Section 0: Helper Bindings, Arithmetic Helpers & Generic Minimum -/
-
-private theorem gvs_subst_up_shift {m k : ℕ} (σ : Fin m → PTm k) (t : PTm m) :
-    Syn.subst (Syn.up σ) (Syn.subst (fun i => var i.succ) t) =
-      Syn.subst (fun i => var i.succ) (Syn.subst σ t) := by
-  change Syn.subst (Syn.up σ) (Syn.shift t) = Syn.shift (Syn.subst σ t)
-  rw [Syn.subst_shift, Syn.shift_subst]; simp
-
-private theorem gvs_subst_up_shift' {m k : ℕ} (σ : Fin m → PTm k) (t : PTm m) :
-    Syn.subst (Syn.up σ) (Syn.shift t) = Syn.shift (Syn.subst σ t) :=
-  gvs_subst_up_shift σ t
 
 private theorem gvs_subst_inst_shift {m : ℕ} (a : PTm m) (t : PTm m) :
     Syn.subst (Syn.inst a) (Syn.subst (fun i => var i.succ) t) = t :=
@@ -119,7 +110,7 @@ private theorem gvs_cast_fm {φ ψ : Fm PTm n} (heq : φ = ψ) (h : Γ ⊢[PRAAx
 private theorem gvs_subst_prime {k : ℕ} (σ : Fin n → PTm k) (p : PTm n) :
     (prime p).subst σ = prime (Syn.subst σ p) := by
   simp only [prime, two, one, Fm.subst_and, Fm.subst_all, Fm.subst_imp, subst_le, subst_lt,
-    gvs_subst_neg, subst_dvd, PTm.subst_succ, PTm.subst_zero, Syn.subst_var, gvs_up_zero, gvs_subst_up_shift']
+    gvs_subst_neg, subst_dvd, PTm.subst_succ, PTm.subst_zero, Syn.subst_var, gvs_up_zero, Syn.subst_up_shift]
 
 private theorem gvs_prime_shift {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) :
     Γ.map Fm.shift ⊢[PRAAx] prime (Syn.shift p) :=
@@ -274,7 +265,7 @@ theorem valMinOver_le (f : PTm 2) {i m : PTm n} (x : PTm n)
     · ipra_step [ih] using [subst_lt, subst_valLE, subst_inst2, subst_valMinOver]
       ipra_scope k sh Δ shifting [i, x]
       ipra_enter [hi'] with [ih] using [subst_lt, subst_valLE, subst_inst2, subst_valMinOver,
-        gvs_subst_up_shift]
+        subst_up_shift_raw]
       ipra_cases (Order.lt_succ_cases hi') as [hilt, hieq] with [ih]
       · have hsub := ih.impE hilt
         have hstep := valLE_trans (valMin_le_left (valMinOver f k x') (inst2 f k x')) hsub
@@ -289,10 +280,10 @@ theorem valMinOver_ge (f : PTm 2) {m v : PTm n} (x : PTm n)
     (hall : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift m) ⟶
       valLE (Syn.shift v) (inst2 f (var 0) (Syn.shift x)))) :
     Γ ⊢[PRAAx] valLE v (valMinOver f m x) := by
-  ipra_induct_upto m using [subst_valLE, subst_valMinOver, gvs_subst_up_shift]
+  ipra_induct_upto m using [subst_valLE, subst_valMinOver, subst_up_shift_raw]
   · exact valLE_congr (valEq_refl _) (valEq_symm (valEq_of_eq (valMinOver_zero f x)))
       (valLE_inf_right v valInf_isInf)
-  · ipra_step [ih, hi] using [subst_valLE, subst_valMinOver, gvs_subst_up_shift]
+  · ipra_step [ih, hi] using [subst_valLE, subst_valMinOver, subst_up_shift_raw]
     ipra_scope k sh Δ shifting [v, x]
     have hk := hall.allOpen.wk2.impE hi
     exact valLE_congr (valEq_refl v') (valEq_symm (valEq_of_eq (valMinOver_succ f k x')))
@@ -303,7 +294,7 @@ theorem valMinOver_eq_valArgmin (f : PTm 2) {m : PTm n} (x : PTm n)
     Γ ⊢[PRAAx] valEq (valMinOver f m x) (inst2 f (valArgmin f m x) x) := by
   refine .andI (valMinOver_le f x (valArgmin_lt f x hm)) ?_
   refine valMinOver_ge f x ?_
-  ipra_enter [hi] using [subst_valLE, subst_inst2, subst_valArgmin, gvs_subst_up_shift]
+  ipra_enter [hi] using [subst_valLE, subst_inst2, subst_valArgmin, subst_up_shift_raw]
   exact valArgmin_le f (Syn.shift x) hi
 
 theorem valMinOver_lt_of_all (f : PTm 2) {m v : PTm n} (x : PTm n)
@@ -328,7 +319,7 @@ theorem valMinOver_mono {f g : PTm 2} {m x y : PTm n}
       valLE (inst2 f (var 0) (Syn.shift x)) (inst2 g (var 0) (Syn.shift y)))) :
     Γ ⊢[PRAAx] valLE (valMinOver f m x) (valMinOver g m y) := by
   refine valMinOver_ge g y ?_
-  ipra_enter [hi] using [subst_valLE, subst_valMinOver, subst_inst2, gvs_subst_up_shift]
+  ipra_enter [hi] using [subst_valLE, subst_valMinOver, subst_inst2, subst_up_shift_raw]
   exact valLE_trans (valMinOver_le f (Syn.shift x) hi) (h.allOpen.wk.impE hi)
 
 theorem valMinOver_congr {f g : PTm 2} {m x y : PTm n}
@@ -336,9 +327,9 @@ theorem valMinOver_congr {f g : PTm 2} {m x y : PTm n}
       valEq (inst2 f (var 0) (Syn.shift x)) (inst2 g (var 0) (Syn.shift y)))) :
     Γ ⊢[PRAAx] valEq (valMinOver f m x) (valMinOver g m y) := by
   refine .andI (valMinOver_mono ?_) (valMinOver_mono ?_)
-  · ipra_enter [hi] using [subst_valLE, subst_inst2, gvs_subst_up_shift]
+  · ipra_enter [hi] using [subst_valLE, subst_inst2, subst_up_shift_raw]
     exact (h.allOpen.wk.impE hi).andE₁
-  · ipra_enter [hi] using [subst_valLE, subst_inst2, gvs_subst_up_shift]
+  · ipra_enter [hi] using [subst_valLE, subst_inst2, subst_up_shift_raw]
     exact (h.allOpen.wk.impE hi).andE₂
 
 theorem valMinOver_add_left (f g : PTm 2) {m : PTm n} (x y c : PTm n)
@@ -357,7 +348,7 @@ theorem valMinOver_add_left (f g : PTm 2) {m : PTm n} (x y c : PTm n)
       (valAdd_congr (valEq_refl c) (valEq_symm (valMinOver_eq_valArgmin f x hm)))
     exact valLE_congr (valEq_refl _) heq (valMinOver_le g y hm_lt)
   · refine valMinOver_ge g y ?_
-    ipra_enter [hi] using [subst_valLE, subst_valAdd, subst_valMinOver, subst_inst2, gvs_subst_up_shift]
+    ipra_enter [hi] using [subst_valLE, subst_valAdd, subst_valMinOver, subst_inst2, subst_up_shift_raw]
     have hmono := valAdd_mono (valLE_refl (Syn.shift c)) (valMinOver_le f (Syn.shift x) hi)
     exact valLE_congr (valEq_refl _) (valEq_symm (h.allOpen.wk.impE hi)) hmono
 
@@ -398,7 +389,7 @@ theorem valArgminLast_lt (g : PTm 2) {m : PTm n} (y : PTm n)
       exact .botE _ (lt_irrefl zero Fm.bot hm0)
     · ipra_step [ih] using [subst_le, subst_lt, subst_valArgminLast]
       ipra_scope k sh Δ shifting [y]
-      ipra_enter [hm'] with [ih] using [subst_le, subst_lt, subst_valArgminLast, gvs_subst_up_shift]
+      ipra_enter [hm'] with [ih] using [subst_le, subst_lt, subst_valArgminLast, subst_up_shift_raw]
       ipra_cases (zero_or_succ k) as [hk0, hks] with [ih]
       · have harg0 := (congrValArgminLast g hk0 (.eqRefl y')).eqTrans (valArgminLast_zero g y')
         have hlt_prev := lt_congr harg0.eqSymm (congrSucc hk0).eqSymm (gvs_lt_succ_self (zero : PTm _))
@@ -430,7 +421,7 @@ theorem valArgminLast_le (g : PTm 2) {i m : PTm n} (y : PTm n)
     · ipra_step [ih] using [subst_lt, subst_valLE, subst_inst2, subst_valArgminLast]
       ipra_scope k sh Δ shifting [i, y]
       ipra_enter [hi'] with [ih] using [subst_lt, subst_valLE, subst_inst2, subst_valArgminLast,
-        gvs_subst_up_shift]
+        subst_up_shift_raw]
       ipra_cases (valLE_or_valLT (inst2 g k y') (inst2 g (valArgminLast g k y') y'))
           as [hcur, hprev] with [ih, hi']
       · have he := (valArgminLast_succ g k y').eqTrans
@@ -463,7 +454,7 @@ theorem valArgminLast_strict_after (g : PTm 2) {i m : PTm n} (y : PTm n)
     · ipra_step [ih] using [subst_lt, subst_valLT, subst_inst2, subst_valArgminLast]
       ipra_scope k sh Δ shifting [i, y]
       ipra_enter [hb] with [ih] using [subst_lt, subst_valLT, subst_inst2, subst_valArgminLast,
-        gvs_subst_up_shift]
+        subst_up_shift_raw]
       have hgt' := hb.andE₁
       have hi' := hb.andE₂
       have hle_k := Order.le_of_lt_succ hi'
@@ -508,7 +499,7 @@ theorem valMinOver_eq_valArgminLast (g : PTm 2) {m : PTm n} (y : PTm n)
     Γ ⊢[PRAAx] valEq (valMinOver g m y) (inst2 g (valArgminLast g m y) y) := by
   refine .andI (valMinOver_le g y (valArgminLast_lt g y hm)) ?_
   refine valMinOver_ge g y ?_
-  ipra_enter [hi] using [subst_valLE, subst_inst2, subst_valArgminLast, gvs_subst_up_shift]
+  ipra_enter [hi] using [subst_valLE, subst_inst2, subst_valArgminLast, subst_up_shift_raw]
   exact valArgminLast_le g (Syn.shift y) hi
 
 /-! ## Section 1: Constructive Gauss Valuation, Extremal Indices & Segment Length -/
@@ -610,7 +601,7 @@ theorem gaussVal_ge (f : PTm 2) {m v : PTm n} (x sNum sDen : PTm n)
       valLE (Syn.shift v) (gaussWeight f (var 0) (Syn.shift x) (Syn.shift sNum) (Syn.shift sDen)))) :
     Γ ⊢[PRAAx] valLE v (gaussVal f m x sNum sDen) := by
   refine valMinOver_ge (gaussWeightBody f) (pairT x (pairT sNum sDen)) ?_
-  ipra_enter [hi] using [subst_valLE, subst_inst2, subst_pairT, gvs_subst_up_shift]
+  ipra_enter [hi] using [subst_valLE, subst_inst2, subst_pairT, subst_up_shift_raw]
   exact valLE_congr (valEq_refl _)
     (valEq_symm (valEq_of_eq (gaussWeightBody_eval f (var 0) (Syn.shift x) (Syn.shift sNum) (Syn.shift sDen))))
     (hall.allOpen.wk.impE hi)
@@ -743,20 +734,20 @@ theorem gaussVal_unique_min_eq (f : PTm 2) {j m : PTm n} (x sNum sDen : PTm n)
        ((gaussMaxIdx f m x sNum sDen ≐ j) ⋏ (gaussSegLen f m x sNum sDen ≐ zero))) := by
   have hge : Γ ⊢[PRAAx] valLE (gaussWeight f j x sNum sDen) (gaussVal f m x sNum sDen) := by
     refine gaussVal_ge f x sNum sDen ?_
-    ipra_enter [hi] using [subst_valLE, subst_gaussWeight, gvs_subst_up_shift]
+    ipra_enter [hi] using [subst_valLE, subst_gaussWeight, subst_up_shift_raw]
     ipra_cases (eq_or_ne (var 0) (Syn.shift j)) as [heq, hne] with [hi]
     · exact gvs_valLE_of_eq (gaussWeight_congr f heq.eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _))
     · exact valLE_of_valLT ((hstrict.allOpen.wk.wk.impE hi).impE hne)
   have hval := valEq_symm (.andI hge (gaussVal_le_weight f x sNum sDen hj))
   have hmin : Γ ⊢[PRAAx] gaussMinIdx f m x sNum sDen ≐ j := by
     refine gaussMinIdx_unique f x sNum sDen hj hge ?_
-    ipra_enter [hi] with [hj] using [subst_valLT, subst_gaussWeight, gvs_subst_up_shift, gvs_subst_up_shift']
+    ipra_enter [hi] with [hj] using [subst_valLT, subst_gaussWeight, subst_up_shift_raw, Syn.subst_up_shift]
     have hlt_m := gvs_lt_trans hi hj
     refine (hstrict.allOpen.wk.impE hlt_m).impE (.impI (gvs_with_hyp0 fun hveq =>
       lt_irrefl (var 0) _ (lt_congr (.eqRefl (var 0)) (Prf.eqSymm hveq) hi.wk)))
   have hmax : Γ ⊢[PRAAx] gaussMaxIdx f m x sNum sDen ≐ j := by
     refine gaussMaxIdx_unique f x sNum sDen hj hge ?_
-    ipra_enter [hgt] using [subst_valLT, subst_gaussWeight, gvs_subst_up_shift, gvs_subst_up_shift']
+    ipra_enter [hgt] using [subst_valLT, subst_gaussWeight, subst_up_shift_raw, Syn.subst_up_shift]
     refine .impI ?_
     refine gvs_with_hyp0 fun hlt_m => ?_
     refine (hstrict.allOpen.wk.wk.impE hlt_m).impE (.impI (gvs_with_hyp0 fun hveq =>
@@ -793,7 +784,7 @@ theorem gaussVal_mono_slope (f : PTm 2) (m x sNum₁ sDen₁ sNum₂ sDen₂ : P
     (hs : Γ ⊢[PRAAx] le (sNum₁ * sDen₂) (sNum₂ * sDen₁)) :
     Γ ⊢[PRAAx] valLE (gaussVal f m x sNum₁ sDen₁) (gaussVal f m x sNum₂ sDen₂) := by
   refine gaussVal_ge f x sNum₂ sDen₂ ?_
-  ipra_enter [hi] with [hd₁, hd₂, hs] using [subst_valLE, subst_gaussWeight, gvs_subst_up_shift]
+  ipra_enter [hi] with [hd₁, hd₂, hs] using [subst_valLE, subst_gaussWeight, subst_up_shift_raw]
   exact valLE_trans (gaussVal_le_weight f (Syn.shift x) (Syn.shift sNum₁) (Syn.shift sDen₁) hi)
     (gaussWeight_mono_slope f (var 0) (Syn.shift x) (Syn.shift sNum₁) (Syn.shift sDen₁)
       (Syn.shift sNum₂) (Syn.shift sDen₂) hd₁ hd₂ hs)
@@ -844,7 +835,7 @@ theorem gaussVal_shift_const (f g : PTm 2) {m : PTm n} (x y c sNum sDen : PTm n)
     Γ ⊢[PRAAx] valEq (gaussVal g m y sNum sDen) (valAdd c (gaussVal f m x sNum sDen)) := by
   refine valEq_trans (valMinOver_add_left (gaussWeightBody f) (gaussWeightBody g)
     (pairT x (pairT sNum sDen)) (pairT y (pairT sNum sDen)) c hm ?_) ?_
-  · ipra_enter [hi] using [subst_valEq, subst_valAdd, subst_inst2, subst_pairT, gvs_subst_up_shift]
+  · ipra_enter [hi] using [subst_valEq, subst_valAdd, subst_inst2, subst_pairT, subst_up_shift_raw]
     have hinst := h.allOpen.wk.impE hi
     have hadd := valAdd_congr hinst (valEq_refl (valFin (var 0 * Syn.shift sNum) (Syn.shift sDen)))
     have hassoc := valEq_trans hadd (valAdd_assoc (Syn.shift c) (inst2 f (var 0) (Syn.shift x)) _)
@@ -875,7 +866,7 @@ theorem gaussMinIdx_shift_const (f g : PTm 2) {m : PTm n} (x y c sNum sDen : PTm
     (valLE_congr (valEq_symm heq3) (valEq_symm hshift) (valLE_refl _)) ?_
   ipra_enter [hi] with [hm, hc, heq2] using [subst_valLT, subst_gaussWeight,
     subst_gaussMinIdx, subst_valAdd, subst_valIsFin, subst_valEq, subst_le,
-    gvs_subst_up_shift, gvs_subst_up_shift']
+    subst_up_shift_raw, Syn.subst_up_shift]
   have hlt_f := gaussMinIdx_strict_before f (Syn.shift x) (Syn.shift sNum) (Syn.shift sDen) hi
   have hlt_f' := valLT_congr (gaussVal_eq_minIdx f (Syn.shift x) (Syn.shift sNum) (Syn.shift sDen) hm)
     (valEq_refl (gaussWeight f (var 0) (Syn.shift x) (Syn.shift sNum) (Syn.shift sDen))) hlt_f
@@ -910,7 +901,7 @@ theorem gaussMaxIdx_shift_const (f g : PTm 2) {m : PTm n} (x y c sNum sDen : PTm
     (valLE_congr (valEq_symm heq3) (valEq_symm hshift) (valLE_refl _)) ?_
   ipra_enter [hgt] with [hm, hc, heq2] using [subst_valLT, subst_gaussWeight,
     subst_gaussMaxIdx, subst_valAdd, subst_valIsFin, subst_valEq, subst_le,
-    gvs_subst_up_shift, gvs_subst_up_shift']
+    subst_up_shift_raw, Syn.subst_up_shift]
   refine .impI ?_
   refine gvs_with_hyp0 fun hlt_m => ?_
   have hlt_f := gaussMaxIdx_strict_after f (Syn.shift x) (Syn.shift sNum) (Syn.shift sDen) hgt.wk hlt_m
@@ -1365,7 +1356,7 @@ private theorem gauss_cauchy_eq_at_pair (f g h : PTm 2) {j₁ j₂ m₁ m₂ : P
         (cauchyTermVal f g (var 0) (Syn.shift (j₁ + j₂)) (Syn.shift m₁) (Syn.shift m₂) (Syn.shift x) (Syn.shift y))) := by
     ipra_enter [hi] with [hvalid₁, hks_eq] using [subst_valLT, subst_cauchyTermVal,
       subst_valFin, subst_valEq, subst_valAdd, subst_inst2, PTm.subst_succ, PTm.subst_mul,
-      gvs_subst_up_shift, gvs_subst_up_shift']
+      subst_up_shift_raw, Syn.subst_up_shift]
     refine .impI ?_
     refine gvs_with_hyp0 fun hne => ?_
     have hopen := huniq_weight.allOpen.wk (ψ := lt (var 0) (succ (Syn.shift j₁ + Syn.shift j₂)))
@@ -1401,7 +1392,7 @@ private theorem gauss_cauchy_uniq_at_min (f g : PTm 2) {m₁ m₂ : PTm n}
   ipra_enter [hi] with [hd, hfin_f, hfin_g, hm₁, hm₂]
       using [subst_valLT, subst_valAdd, subst_gaussWeight, subst_cauchyTermVal,
         subst_valFin, PTm.subst_mul, PTm.subst_add, subst_gaussMinIdx,
-        gvs_subst_up_shift, gvs_subst_up_shift']
+        subst_up_shift_raw, Syn.subst_up_shift]
   refine .impI ?_
   refine gvs_with_hyp0 fun hne => ?_
   let k := Syn.shift j₁ + Syn.shift j₂
@@ -1478,7 +1469,7 @@ private theorem gauss_cauchy_uniq_at_max (f g : PTm 2) {m₁ m₂ : PTm n}
   ipra_enter [hi] with [hd, hfin_f, hfin_g, hm₁, hm₂]
       using [subst_valLT, subst_valAdd, subst_gaussWeight, subst_cauchyTermVal,
         subst_valFin, PTm.subst_mul, PTm.subst_add, subst_gaussMaxIdx,
-        gvs_subst_up_shift, gvs_subst_up_shift']
+        subst_up_shift_raw, Syn.subst_up_shift]
   refine .impI ?_
   refine gvs_with_hyp0 fun hne => ?_
   let k := Syn.shift j₁ + Syn.shift j₂
@@ -1587,7 +1578,7 @@ private theorem gauss_cauchy_k_eq_at (f g h : PTm 2) {j₁ j₂ m m₁ m₂ : PT
     simpa only [Fm.subst_imp, Fm.subst_all, subst_lt, PTm.subst_succ, gvs_subst_neg, Fm.subst_eq,
       subst_valLT, subst_valEq, subst_valAdd, subst_cauchyTermVal, subst_inst2, PTm.subst_monus,
       Syn.subst_var, Syn.inst_zero, gvs_up_zero, gvs_up_inst_one, gvs_up2_var1, gvs_up2_var2,
-      gvs_subst_inst_shift, gvs_subst_up_shift, gvs_subst_up_shift', Syn.shift] using Prf.allE k huniq
+      gvs_subst_inst_shift, subst_up_shift_raw, Syn.subst_up_shift, Syn.shift] using Prf.allE k huniq
   have hstep1 := hinst.impE hk_lt
   have hj₁_lt_k : Γ ⊢[PRAAx] lt j₁ (succ k) :=
     lt_of_le_of_lt (le_add_right j₁ j₂) (gvs_lt_succ_self k)
@@ -1599,7 +1590,7 @@ private theorem gauss_cauchy_k_eq_at (f g h : PTm 2) {j₁ j₂ m m₁ m₂ : PT
     simpa only [Fm.subst_imp, Fm.subst_all, subst_lt, PTm.subst_succ, gvs_subst_neg, Fm.subst_eq,
       subst_valLT, subst_valEq, subst_valAdd, subst_cauchyTermVal, subst_inst2, PTm.subst_monus,
       Syn.subst_var, Syn.inst_zero, gvs_up_zero, gvs_up_inst_one, gvs_subst_inst_shift,
-      gvs_subst_up_shift, gvs_subst_up_shift', Syn.shift] using Prf.allE j₁ hstep1
+      subst_up_shift_raw, Syn.subst_up_shift, Syn.shift] using Prf.allE j₁ hstep1
   have hj₂_sub : Γ ⊢[PRAAx] monus k j₁ ≐ j₂ :=
     (congrMonus (add_comm j₁ j₂) (.eqRefl j₁)).eqTrans (add_monus j₂ j₁)
   have hj₂_lt' : Γ ⊢[PRAAx] lt (monus k j₁) m₂ := lt_congr hj₂_sub.eqSymm (.eqRefl m₂) hj₂
@@ -1652,7 +1643,7 @@ theorem gaussVal_cauchy_eq (f g h : PTm 2) {m m₁ m₂ : PTm n}
       (gaussVal h m z sNum sDen) := by
     refine gaussVal_ge h z sNum sDen ?_
     ipra_enter [hi] with [hd] using [subst_valLE, subst_gaussVal, subst_gaussWeight,
-      subst_cauchyMin, subst_inst2, gvs_subst_up_shift]
+      subst_cauchyMin, subst_inst2, subst_up_shift_raw]
     exact gaussVal_cauchy_ge f g h (Syn.shift x) (Syn.shift y) (Syn.shift z)
       (Syn.shift sNum) (Syn.shift sDen) hd (hge.allOpen.wk.impE hi)
   have hle_k := valLE_trans (gaussVal_le_weight h z sNum sDen hk_lt)
@@ -1701,7 +1692,7 @@ theorem gaussMinIdx_cauchy_add (f g h : PTm 2) {m m₁ m₂ : PTm n}
   ipra_enter [hi] with [hd, hfin_f, hfin_g, hk_lt, hk_min, hval]
       using [subst_valLT, subst_gaussWeight, subst_gaussMinIdx, subst_gaussVal,
         subst_valAdd, subst_cauchyMin, subst_inst2, PTm.subst_add,
-        gvs_subst_up_shift, gvs_subst_up_shift']
+        subst_up_shift_raw, Syn.subst_up_shift]
   have hi_m := gvs_lt_trans hi hk_lt
   have hst := gaussVal_cauchy_strict_before f g h (Syn.shift x) (Syn.shift y) (Syn.shift z)
     (Syn.shift sNum) (Syn.shift sDen) hd hfin_f hfin_g hi (hge.allOpen.wk.impE hi_m)
@@ -1747,7 +1738,7 @@ theorem gaussMaxIdx_cauchy_add (f g h : PTm 2) {m m₁ m₂ : PTm n}
   ipra_enter [hgt] with [hd, hfin_f, hfin_g, hk_min, hval]
       using [subst_valLT, subst_gaussWeight, subst_gaussMaxIdx, subst_gaussVal,
         subst_valAdd, subst_cauchyMin, subst_inst2, PTm.subst_add,
-        gvs_subst_up_shift, gvs_subst_up_shift']
+        subst_up_shift_raw, Syn.subst_up_shift]
   refine .impI ?_
   refine gvs_with_hyp0 fun hgt_m => ?_
   have hst := gaussVal_cauchy_strict_after f g h (Syn.shift x) (Syn.shift y) (Syn.shift z)
@@ -1834,7 +1825,7 @@ theorem gaussVal_linear (c₀ c₁ sNum sDen : PTm n) (hd : Γ ⊢[PRAAx] le one
   refine .andI (valLE_min hl1 hl2) ?_
   refine gaussVal_ge gaussLinearBody (pairT c₀ c₁) sNum sDen ?_
   ipra_enter [hi] with [hw0, hw1] using [subst_valLE, subst_valMin, subst_valAdd,
-    subst_gaussWeight, gvs_subst_up_shift]
+    subst_gaussWeight, subst_up_shift_raw]
   ipra_cases (zero_or_succ (var 0)) as [hi0, his] with [hi, hw0, hw1]
   · have hcong := gaussWeight_congr gaussLinearBody hi0
       (.eqRefl (pairT (Syn.shift c₀) (Syn.shift c₁))) (.eqRefl (Syn.shift sNum)) (.eqRefl (Syn.shift sDen))
@@ -1856,7 +1847,7 @@ theorem gaussMinIdx_linear_zero (c₀ c₁ sNum sDen : PTm n) (hd : Γ ⊢[PRAAx
   have hle_val := valLE_congr (valEq_symm hw0) (valEq_symm (valEq_trans hval (valEq_of_eq (valMin_eq_left h)))) (valLE_refl c₀)
   refine gaussMinIdx_unique gaussLinearBody (pairT c₀ c₁) sNum sDen
     (gvs_lt_trans (gvs_lt_succ_self zero) (gvs_lt_succ_self one)) hle_val ?_
-  ipra_enter [hi] using [subst_valLT, gvs_subst_up_shift]
+  ipra_enter [hi] using [subst_valLT, subst_up_shift_raw]
   exact lt_zero_absurd _ hi
 
 theorem gaussMinIdx_linear_one (c₀ c₁ sNum sDen : PTm n) (hd : Γ ⊢[PRAAx] le one sDen)
@@ -1871,7 +1862,7 @@ theorem gaussMinIdx_linear_one (c₀ c₁ sNum sDen : PTm n) (hd : Γ ⊢[PRAAx]
   have hle_val := valLE_congr (valEq_symm hw1) (valEq_symm (valEq_trans hval (valEq_of_eq (valMin_eq_right h)))) (valLE_refl _)
   refine gaussMinIdx_unique gaussLinearBody (pairT c₀ c₁) sNum sDen (gvs_lt_succ_self one) hle_val ?_
   ipra_enter [hi] with [h, hw1, hw0] using [subst_valLT, subst_gaussWeight, subst_pairT,
-    gvs_subst_up_shift, gvs_subst_up_shift']
+    subst_up_shift_raw, Syn.subst_up_shift]
   have hi0 := le_antisymm (Order.le_of_lt_succ hi) (zero_le (var 0))
   have hcong := gaussWeight_congr gaussLinearBody hi0
     (.eqRefl (pairT (Syn.shift c₀) (Syn.shift c₁))) (.eqRefl (Syn.shift sNum)) (.eqRefl (Syn.shift sDen))
@@ -1891,7 +1882,7 @@ theorem gaussMaxIdx_linear_zero (c₀ c₁ sNum sDen : PTm n) (hd : Γ ⊢[PRAAx
   refine gaussMaxIdx_unique gaussLinearBody (pairT c₀ c₁) sNum sDen
     (gvs_lt_trans (gvs_lt_succ_self zero) (gvs_lt_succ_self one)) hle_val ?_
   ipra_enter [hgt] with [h, hw0, hw1] using [subst_valLT, subst_gaussWeight, subst_pairT,
-    gvs_subst_up_shift, gvs_subst_up_shift']
+    subst_up_shift_raw, Syn.subst_up_shift]
   refine .impI ?_
   refine gvs_with_hyp0 fun hlt_2 => ?_
   have hi1 := le_antisymm (Order.le_of_lt_succ hlt_2) hgt.wk
@@ -1907,7 +1898,7 @@ theorem gaussMaxIdx_linear_one (c₀ c₁ sNum sDen : PTm n) (hd : Γ ⊢[PRAAx]
   have hw1 := valAdd_congr (valEq_of_eq (gaussLinearBody_eval_one c₀ c₁)) (valEq_of_eq h1)
   have hle_val := valLE_congr (valEq_symm hw1) (valEq_symm (valEq_trans hval (valMin_valEq_right h))) (valLE_refl _)
   refine gaussMaxIdx_unique gaussLinearBody (pairT c₀ c₁) sNum sDen (gvs_lt_succ_self one) hle_val ?_
-  ipra_enter [hgt] using [subst_valLT, gvs_subst_up_shift]
+  ipra_enter [hgt] using [subst_valLT, subst_up_shift_raw]
   refine .impI ?_
   refine gvs_with_hyp0 fun hlt_2 => ?_
   exact .botE _ (lt_irrefl one _ (lt_of_lt_of_le hgt.wk (Order.le_of_lt_succ hlt_2)))
@@ -1923,7 +1914,7 @@ theorem gauss_specialize_ge (f term : PTm 2) {m : PTm n}
     Γ ⊢[PRAAx] valLE (gaussVal f m x sNum sDen) evalVal := by
   have hmin_le : Γ ⊢[PRAAx] valLE (gaussVal f m x sNum sDen) (valMinOver term m z) := by
     refine valMinOver_ge term z ?_
-    ipra_enter [hi] using [subst_valLE, subst_gaussVal, subst_inst2, gvs_subst_up_shift]
+    ipra_enter [hi] using [subst_valLE, subst_gaussVal, subst_inst2, subst_up_shift_raw]
     exact valLE_trans
       (gaussVal_le_weight f (Syn.shift x) (Syn.shift sNum) (Syn.shift sDen) hi)
       (hterms.allOpen.wk.impE hi)
@@ -1973,7 +1964,7 @@ theorem gauss_root_implies_slope_break (f term : PTm 2) {m : PTm n}
         Fm.all (lt (var 0) (Syn.shift m) ⟶ neg (var 0 ≐ Syn.shift j) ⟶
           valLT (inst2 term (Syn.shift j) (Syn.shift z)) (inst2 term (var 0) (Syn.shift z))) := by
       ipra_enter [hi] with [hm, hidx_eq, hj_eq_outer] using [subst_valLT, subst_inst2,
-        subst_gaussMinIdx, subst_gaussVal, subst_valAdd, gvs_subst_up_shift, gvs_subst_up_shift']
+        subst_gaussMinIdx, subst_gaussVal, subst_valAdd, subst_up_shift_raw, Syn.subst_up_shift]
       have hopen := hterms.allOpen.wk (ψ := lt (var 0) (Syn.shift m))
       simp only [List.map_cons, Fm.shift, Fm.subst_eq, subst_gaussSegLen, PTm.subst_zero, Syn.shift] at hopen
       have hi_eq := hopen.impE hi
@@ -2001,8 +1992,8 @@ theorem gauss_root_implies_slope_break (f term : PTm 2) {m : PTm n}
         valEq evalVal (inst2 term j z) := by
       simpa only [Fm.subst_imp, Fm.subst_all, subst_lt, gvs_subst_neg, Fm.subst_eq,
         subst_valLT, subst_valEq, subst_inst2, Syn.subst_var, Syn.inst_zero,
-        gvs_up_zero, gvs_up_inst_one, gvs_subst_inst_shift, gvs_subst_up_shift,
-        gvs_subst_up_shift', Syn.shift] using Prf.allE j huniq
+        gvs_up_zero, gvs_up_inst_one, gvs_subst_inst_shift, subst_up_shift_raw,
+        Syn.subst_up_shift, Syn.shift] using Prf.allE j huniq
     have heq_eval := (hinst.impE hj_lt).impE hall_strict
     have hj_term_fin : ((gaussSegLen f m x sNum sDen ≐ zero) :: Γ) ⊢[PRAAx]
         valIsFin (inst2 term j z) := by
@@ -2023,7 +2014,7 @@ theorem gauss_family_sum_le (G : PTm 2) (K y c : PTm n)
   have hle := valSum_mono G (var 1 : PTm 2) K y c (by
     simpa only [inst2, Syn.subst_var, Matrix.cons_val_one, Matrix.cons_val_zero, Matrix.head_cons] using h)
   have hconst := valSum_const (Γ := Γ) (var 1 : PTm 2) K c c (by
-    ipra_enter [hi] using [subst_valEq, subst_inst2, gvs_subst_up_shift]
+    ipra_enter [hi] using [subst_valEq, subst_inst2, subst_up_shift_raw]
     exact valEq_refl (Syn.shift c))
   exact valLE_trans hle hconst.andE₁
 
@@ -2047,10 +2038,10 @@ theorem gauss_family_sum_le_split_upper (G : PTm 2) {j K : PTm n} (y δ : PTm n)
   have himp : Γ ⊢[PRAAx] lt j K ⟶
       valLE (valSum G K y) (valAdd (inst2 G j y) (valNatMul (pred K) δ)) := by
     ipra_induct_upto K using [subst_lt, subst_valLE, subst_valSum, subst_valAdd,
-      subst_valNatMul, subst_inst2, PTm.subst_pred, gvs_subst_up_shift]
+      subst_valNatMul, subst_inst2, PTm.subst_pred, subst_up_shift_raw]
     · exact .impI (lt_zero_absurd _ Prf.hyp0)
     · ipra_step [ih, hk] with [hbound] using [subst_lt, subst_valLE, subst_valSum, subst_valAdd,
-        subst_valNatMul, subst_inst2, PTm.subst_pred, gvs_subst_up_shift, gvs_subst_up_shift']
+        subst_valNatMul, subst_inst2, PTm.subst_pred, subst_up_shift_raw, Syn.subst_up_shift]
       ipra_scope k sh Δ shifting [j, y, δ, K]
       refine .impI ?_
       refine gvs_with_hyp0 fun hj_lt_succ => ?_
@@ -2061,8 +2052,8 @@ theorem gauss_family_sum_le_split_upper (G : PTm 2) {j K : PTm n} (y δ : PTm n)
           valLE (inst2 G (var 0) (Syn.shift y')) (Syn.shift δ')) := hbound.wk
       have hsub_bd : (lt j' (succ k) :: Δ) ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift k) ⟶
           valLE (inst2 G (var 0) (Syn.shift y')) (Syn.shift δ')) := by
-        ipra_enter [hi] with [hk_w] using [subst_valLE, subst_inst2, gvs_subst_up_shift,
-          gvs_subst_up_shift']
+        ipra_enter [hi] with [hk_w] using [subst_valLE, subst_inst2, subst_up_shift_raw,
+          Syn.subst_up_shift]
         have hopen := hbound_w.allOpen.wk (ψ := lt (var 0) (Syn.shift k))
         simp only [List.map_cons, Fm.shift, subst_lt, PTm.subst_succ] at hopen
         exact hopen.impE (gvs_lt_trans hi hk_w)
@@ -2173,7 +2164,7 @@ theorem padicExtVal_pw {p : PTm n} (a k : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
     exact valEq_trans h0 (valEq_trans (padicExtVal_one (gvs_prime_ge_two hp))
       (valEq_symm (valEq_of_eq (valNatMul_zero (padicExtVal p a)))))
   · ipra_step [ih] with [hp] using [subst_valEq, subst_padicExtVal, subst_valNatMul,
-      gvs_subst_pw, gvs_subst_prime, gvs_subst_up_shift]
+      gvs_subst_pw, gvs_subst_prime, subst_up_shift_raw]
     ipra_scope t sh Δ shifting [p, a]
     have hpw := valEq_of_eq (padicExtVal_congr p' (pw_succ (Γ := Δ) a' t))
     have hmul := valEq_trans hpw (padicExtVal_mul (pw a' t) a' hp)
@@ -2723,7 +2714,7 @@ theorem zPadicExtVal_zSum_ge (f : PTm 2) (p m x : PTm n)
       zPadicExtVal_isInf (congrAdd (congrFst (zSum_zero f x)) (congrSnd (zSum_zero f x)).eqSymm)
     exact valLE_inf_right _ hinf0
   · ipra_step [ih] with [hp] using [subst_le, subst_valLE, subst_valMinOver, subst_pairT,
-      subst_zPadicExtVal, subst_zSum, gvs_subst_up_shift]
+      subst_zPadicExtVal, subst_zSum, subst_up_shift_raw]
     ipra_scope k sh Δ shifting [p, x]
     have hstep := zPadicExtVal_add_ge (zSum f k x') (inst2 f k x') hp
     have hsum_eq := congrZPadicExtVal (Γ := Δ) (.eqRefl p') (zSum_succ f k x')
@@ -2741,11 +2732,11 @@ theorem zPadicExtVal_zSum_unique (f : PTm 2) {j m : PTm n} (p x : PTm n)
   have himp : Γ ⊢[PRAAx] lt j m ⟶
       valEq (zPadicExtVal p (zSum f m x)) (zPadicExtVal p (inst2 f j x)) := by
     ipra_induct_upto m using [subst_lt, subst_valEq, subst_zPadicExtVal, subst_zSum,
-      subst_inst2, gvs_subst_up_shift]
+      subst_inst2, subst_up_shift_raw]
     · exact .impI (lt_zero_absurd _ Prf.hyp0)
     · ipra_step [ih, hk] with [hp, hp2, hstrict] using [subst_lt, gvs_subst_neg, Fm.subst_eq,
         subst_valLT, subst_valEq, subst_zPadicExtVal, subst_zSum, subst_inst2,
-        gvs_subst_prime, gvs_subst_up_shift, gvs_subst_up_shift']
+        gvs_subst_prime, subst_up_shift_raw, Syn.subst_up_shift]
       ipra_scope k sh Δ shifting [j, p, x, m]
       refine .impI ?_
       refine gvs_with_hyp0 fun hj_lt_succ => ?_
@@ -2879,7 +2870,7 @@ theorem zPolyEval_padic_ge (f : PTm 2) (p m x z : PTm n)
     (pairT p x) (pairT p (pairT x z)) (zPadicExtVal p (zPolyEval f m x z)) (val p (zCodeAbs z)) one ?_ ?_
   · ipra_enter [hi] with [hp, hz] using [subst_valLE, subst_gaussWeight, subst_inst2,
       subst_pairT, subst_val, subst_zCodeAbs, subst_le, gvs_subst_prime,
-      gvs_subst_up_shift, gvs_subst_up_shift']
+      subst_up_shift_raw, Syn.subst_up_shift]
     have ht := zPolyTerm_padic_eq f (var 0) (Syn.shift p) (Syn.shift x) (Syn.shift z) hp hz
     exact (valEq_trans (valEq_symm ht)
       (valEq_symm (valEq_of_eq (zCoeffValBody_eval (zPolyTermBody f) (var 0)
@@ -2908,7 +2899,7 @@ theorem zPolyEval_padic_eq_of_unique (f : PTm 2) {j m : PTm n} (p x z : PTm n)
     refine zPadicExtVal_zSum_unique (zPolyTermBody f) p (pairT x z) hp hj ?_
     ipra_enter [hi] with [hp, hz] using [subst_valLT, subst_zPadicExtVal, subst_inst2,
       subst_pairT, subst_le, subst_zCodeAbs, gvs_subst_prime,
-      gvs_subst_up_shift, gvs_subst_up_shift']
+      subst_up_shift_raw, Syn.subst_up_shift]
     refine .impI ?_
     refine gvs_with_hyp0 fun hne => ?_
     have hst := (hstrict.allOpen.wk.wk.impE hi.wk).impE hne
@@ -2929,12 +2920,12 @@ theorem zPolyEval_root_slope_break (f : PTm 2) {m : PTm n} (p x z : PTm n)
     (val p (zCodeAbs z)) one (zPadicExtVal_isInf hroot) hfin ?_ ?_
   · ipra_enter [hi] with [hp, hz] using [subst_valEq, subst_inst2, subst_pairT,
       subst_gaussWeight, subst_val, subst_zCodeAbs, subst_le, gvs_subst_prime,
-      gvs_subst_up_shift, gvs_subst_up_shift']
+      subst_up_shift_raw, Syn.subst_up_shift]
     exact valEq_trans
       (valEq_of_eq (zCoeffValBody_eval (zPolyTermBody f) (var 0) (Syn.shift p) (pairT (Syn.shift x) (Syn.shift z))))
       (zPolyTerm_padic_eq f (var 0) (Syn.shift p) (Syn.shift x) (Syn.shift z) hp hz)
   · ipra_enter [hi] with [hp] using [subst_valLT, subst_valEq, subst_inst2, subst_pairT,
-      subst_zPadicExtVal, subst_zPolyEval, gvs_subst_prime, gvs_subst_up_shift, gvs_subst_up_shift']
+      subst_zPadicExtVal, subst_zPolyEval, gvs_subst_prime, subst_up_shift_raw, Syn.subst_up_shift]
     refine .impI ?_
     refine gvs_with_hyp0 fun hall => ?_
     refine valEq_trans
@@ -3027,7 +3018,7 @@ theorem zPolyHomEval_padic_ge (f : PTm 2) (p m x zNum sDen : PTm n)
     (zPadicExtVal p (zPolyHomEval f m x zNum sDen)) (val p (zCodeAbs zNum)) one ?_ ?_
   · ipra_enter [hi] with [hp, hz, hs1, hscop] using [subst_valLE, subst_gaussWeight, subst_inst2,
       subst_pairT, subst_val, subst_zCodeAbs, subst_le, Fm.subst_eq, gvs_subst_prime,
-      gvs_subst_up_shift, gvs_subst_up_shift']
+      subst_up_shift_raw, Syn.subst_up_shift]
     have ht := zPolyHomTerm_padic_eq f (var 0) (Syn.shift m) (Syn.shift p) (Syn.shift x)
       (Syn.shift zNum) (Syn.shift sDen) hp hz hs1 hscop
     exact (valEq_trans (valEq_symm ht)
@@ -3059,7 +3050,7 @@ theorem zPolyHomEval_padic_eq_of_unique (f : PTm 2) {j m : PTm n} (p x zNum sDen
       (pairT x (pairT zNum (pairT sDen m))) hp hj ?_
     ipra_enter [hi] with [hp, hz, hs1, hscop] using [subst_valLT, subst_zPadicExtVal,
       subst_inst2, subst_pairT, subst_le, Fm.subst_eq, subst_val, subst_zCodeAbs,
-      gvs_subst_prime, gvs_subst_up_shift, gvs_subst_up_shift']
+      gvs_subst_prime, subst_up_shift_raw, Syn.subst_up_shift]
     refine .impI ?_
     refine gvs_with_hyp0 fun hne => ?_
     have hst := (hstrict.allOpen.wk.wk.impE hi.wk).impE hne
@@ -3084,14 +3075,14 @@ theorem zPolyHomEval_root_slope_break (f : PTm 2) {m : PTm n} (p x zNum sDen : P
     (val p (zCodeAbs zNum)) one (zPadicExtVal_isInf hroot) hfin ?_ ?_
   · ipra_enter [hi] with [hp, hz, hs1, hscop] using [subst_valEq, subst_inst2, subst_pairT,
       subst_gaussWeight, subst_val, subst_zCodeAbs, subst_le, Fm.subst_eq,
-      gvs_subst_prime, gvs_subst_up_shift, gvs_subst_up_shift']
+      gvs_subst_prime, subst_up_shift_raw, Syn.subst_up_shift]
     exact valEq_trans
       (valEq_of_eq (zCoeffValBody_eval (zPolyHomTermBody f) (var 0)
         (Syn.shift p) (pairT (Syn.shift x) (pairT (Syn.shift zNum) (pairT (Syn.shift sDen) (Syn.shift m))))))
       (zPolyHomTerm_padic_eq f (var 0) (Syn.shift m) (Syn.shift p) (Syn.shift x)
         (Syn.shift zNum) (Syn.shift sDen) hp hz hs1 hscop)
   · ipra_enter [hi] with [hp] using [subst_valLT, subst_valEq, subst_inst2, subst_pairT,
-      subst_zPadicExtVal, subst_zPolyHomEval, gvs_subst_prime, gvs_subst_up_shift, gvs_subst_up_shift']
+      subst_zPadicExtVal, subst_zPolyHomEval, gvs_subst_prime, subst_up_shift_raw, Syn.subst_up_shift]
     refine .impI ?_
     refine gvs_with_hyp0 fun hall => ?_
     refine valEq_trans
@@ -3223,7 +3214,7 @@ theorem zPolyCauchy_cauchy_ge (f g : PTm 2) (k m₁ m₂ p x y : PTm n)
         (pairT p (pairT k (pairT m₁ (pairT m₂ (pairT x y)))))) := by
     refine valMinOver_congr ?_
     ipra_enter [hi] with [hp] using [subst_valEq, subst_inst2, subst_pairT,
-      gvs_subst_prime, gvs_subst_up_shift, gvs_subst_up_shift']
+      gvs_subst_prime, subst_up_shift_raw, Syn.subst_up_shift]
     exact valEq_trans
       (valEq_of_eq (cauchyTermValBody_eval (zCoeffValBody f) (zCoeffValBody g) (var 0)
         (Syn.shift k) (Syn.shift m₁) (Syn.shift m₂) (pairT (Syn.shift p) (Syn.shift x)) (pairT (Syn.shift p) (Syn.shift y))))
@@ -3253,7 +3244,7 @@ private theorem zPolyCauchy_cauchy_hypotheses (f g : PTm 2) {m m₁ m₂ : PTm n
               (inst2 (zCoeffValBody g) (monus (var 1) (var 0)) (Syn.shift (Syn.shift (pairT p y)))))))) := by
   refine .andI ?_ ?_
   · ipra_enter [hi] with [hp] using [subst_valLE, subst_cauchyMin, subst_inst2, subst_pairT,
-      gvs_subst_prime, gvs_subst_up_shift, gvs_subst_up_shift']
+      gvs_subst_prime, subst_up_shift_raw, Syn.subst_up_shift]
     have hge := zPolyCauchy_cauchy_ge f g (var 0) (Syn.shift m₁) (Syn.shift m₂)
       (Syn.shift p) (Syn.shift x) (Syn.shift y) hp
     exact valLE_congr (valEq_refl _)
@@ -3264,10 +3255,10 @@ private theorem zPolyCauchy_cauchy_hypotheses (f g : PTm 2) {m m₁ m₂ : PTm n
       hge
   · ipra_enter [hk] with [hp] using [subst_valLT, subst_valEq, subst_valAdd, subst_cauchyTermVal,
       subst_inst2, subst_pairT, PTm.subst_succ, PTm.subst_monus, gvs_subst_neg,
-      gvs_subst_prime, gvs_subst_up_shift, gvs_subst_up_shift']
+      gvs_subst_prime, subst_up_shift_raw, Syn.subst_up_shift]
     ipra_enter [hj] with [hp] using [subst_valLT, subst_valEq, subst_valAdd, subst_cauchyTermVal,
       subst_inst2, subst_pairT, PTm.subst_succ, PTm.subst_monus, gvs_subst_neg,
-      gvs_subst_prime, gvs_subst_up_shift, gvs_subst_up_shift']
+      gvs_subst_prime, subst_up_shift_raw, Syn.subst_up_shift]
     refine .impI ?_; refine gvs_with_hyp0 fun hj_m1 => ?_
     refine .impI ?_; refine gvs_with_hyp0 fun hkj_m2 => ?_
     refine .impI ?_; refine gvs_with_hyp0 fun huniq_in => ?_

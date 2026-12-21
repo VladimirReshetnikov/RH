@@ -55,8 +55,8 @@ variable {n : ℕ}
 /-! ## Shifting derivations into a summation level -/
 
 theorem subst_up_shift' {m : ℕ} (σ : Fin n → PTm m) (t : PTm n) :
-    Syn.subst (Syn.up σ) (Syn.shift t) = Syn.shift (Syn.subst σ t) := by
-  rw [Syn.subst_shift, Syn.shift_subst]; simp
+    Syn.subst (Syn.up σ) (Syn.shift t) = Syn.shift (Syn.subst σ t) :=
+  Syn.subst_up_shift σ t
 
 theorem eq_lift {Γ : List (Fm PTm n)} {s t : PTm n} (h : Γ ⊢[PRAAx] s ≐ t) (ψ : Fm PTm (n + 1)) :
     (ψ :: Γ.map Fm.shift) ⊢[PRAAx] Syn.shift s ≐ Syn.shift t := by

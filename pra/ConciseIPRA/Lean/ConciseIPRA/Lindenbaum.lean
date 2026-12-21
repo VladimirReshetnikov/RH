@@ -27,10 +27,6 @@ namespace Syn
 
 variable {T : ℕ → Type} [Syn T] {n m : ℕ}
 
-theorem subst_up_shift (σ : Fin n → T m) (t : T n) :
-    subst (up σ) (shift t) = shift (subst σ t) := by
-  rw [subst_shift, shift_subst]; simp
-
 @[simp] theorem subst_repl_shift (s : T (n + 1)) (t : T n) :
     subst (repl s) (shift t) = shift t := by
   rw [subst_shift]; simp [shift]

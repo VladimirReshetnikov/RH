@@ -67,8 +67,8 @@ theorem cons_up_shift {m : ℕ} (ρ : Fin n → PTm m) :
   · simp [Syn.shift, Syn.subst_subst]
 
 theorem up_shift_shift {m : ℕ} (b : PTm m) :
-    Syn.subst (Syn.up (fun k => (Syn.var k.succ : PTm (m + 1)))) (Syn.shift b) = Syn.shift (Syn.shift b) := by
-  simp [Syn.shift, Syn.subst_subst]
+    Syn.subst (Syn.up (fun k => (Syn.var k.succ : PTm (m + 1)))) (Syn.shift b) = Syn.shift (Syn.shift b) :=
+  Syn.subst_up_shift (fun i : Fin m => (Syn.var i.succ : PTm (m + 1))) b
 
 theorem shift_var0 {m : ℕ} : Syn.shift (Syn.var 0 : PTm (m + 1)) = Syn.var 1 := by
   simp [Syn.shift]

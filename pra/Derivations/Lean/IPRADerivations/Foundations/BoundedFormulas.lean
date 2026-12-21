@@ -104,8 +104,8 @@ theorem inst2_body (A : BF) {m : ℕ} (i y : PTm m) : inst2 (body A) i y = bitAt
   simp
 
 theorem subst_up_shift' {m k : ℕ} (σ : Fin m → PTm k) (t : PTm m) :
-    Syn.subst (Syn.up σ) (Syn.shift t) = Syn.shift (Syn.subst σ t) := by
-  rw [Syn.subst_shift, Syn.shift_subst]; simp
+    Syn.subst (Syn.up σ) (Syn.shift t) = Syn.shift (Syn.subst σ t) :=
+  Syn.subst_up_shift σ t
 
 theorem fmAt_subst (A : BF) : ∀ {m k : ℕ} (σ : Fin m → PTm k) (y : PTm m),
     (fmAt A m y).subst σ = fmAt A k (Syn.subst σ y) := by
