@@ -202,6 +202,14 @@ private example {n : ℕ} {Γ : List (Fm PTm n)} (a b : PTm n) (hab : Γ ⊢[PRA
   have _ := hp
   exact congrAdd h' (.eqRefl zero)
 
+-- The first premise is underneath a context shift after entering the second binder.
+private example {n : ℕ} {Γ : List (Fm PTm n)} (A : Fm PTm n) (h : Γ ⊢[PRAAx] A)
+    (P : Fm PTm (n + 1)) (Q R : Fm PTm (n + 2)) :
+    Γ ⊢[PRAAx] Fm.all (P ⟶ Fm.all (Q ⟶ R ⟶
+      (Fm.shift P ⋏ Q ⋏ R ⋏ Fm.shift (Fm.shift A)))) := by
+  ipra_enter_only [hp, hq, hr] with [h]
+  exact .andI hp (.andI hq (.andI hr h))
+
 /-! ## `ipra_bind` pairs each new index with a premise. -/
 
 private example {n : ℕ} {Γ : List (Fm PTm n)} (a b : PTm n) (h : Γ ⊢[PRAAx] a ≐ b) :

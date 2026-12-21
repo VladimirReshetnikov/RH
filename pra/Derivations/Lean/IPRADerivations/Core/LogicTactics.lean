@@ -1157,7 +1157,9 @@ elab_rules : tactic
         let mut premises : Array Expr := #[]
         let mut tails : Array Expr := #[]
         for _ in [:numImps] do
-          let some (hd, tl) ← peelListCons? cur
+          -- An intervening quantifier wraps earlier premises in `List.map Fm.shift`.
+          -- Expose the cons just as `ipra_enter` does, keeping the goal untouched.
+          let some (hd, tl) ← peelListCons? (← whnf cur)
             | throwError "ipra_enter_only: expected `{numImps}` pushed premises in `{cur}`"
           premises := premises.push hd
           tails := tails.push tl
