@@ -1,3 +1,4 @@
+import IPRADerivations.Core.Rec2Tactic
 import IPRADerivations.Core.LogicTactics
 import IPRADerivations.Core.RewriteTactics
 import IPRADerivations.Core.SpecializeTactic
@@ -77,7 +78,7 @@ open RationalLocalOptimalCarry (transpose_congr_matEq transpose_matMul)
 open RationalMatrixAlgebra
   (matMul_inverse_pair_left matMul_replace_left matMul_replace_right
    isEq subst_isEq isLt subst_isLt condVal subst_condVal isEq_of_eq isEq_of_ne isLt_congr
-    isLt_of_lt isLt_of_le isLt_cases condVal_congr condVal_one condVal_zero cell_congr identityMat
+    isLt_of_lt isLt_of_le isLt_cases condVal_one condVal_zero cell_congr identityMat
     subst_identityMat matEq matEq_intro matEq_at matEq_refl matEq_symm matEq_trans matEq_of_eq
     subst_matEq matMul subst_matMul matEq_matMul matMul_congr_left matMul_congr_right matMul_assoc
     matMul_id_left matMul_id_right subst_up_shift determinant_congr determinant_congr_matEq
@@ -180,11 +181,6 @@ private theorem zabs_numerator_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) :
 private theorem eq_of_rationalEq_code {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) :
     Γ ⊢[PRAAx] rationalEq a b :=
   rationalEq_of_eq h
-
-private theorem zeroMat_congr {M M' N N' : PTm n}
-    (hM : Γ ⊢[PRAAx] M ≐ M') (hN : Γ ⊢[PRAAx] N ≐ N') :
-    Γ ⊢[PRAAx] zeroMat M N ≐ zeroMat M' N' := by
-  ipra_congr (zeroMat (var 0) (var 1) : PTm 2) with [hM, hN]
 
 private theorem forall_lt_lt (u v : PTm n) (P : Fm PTm (n + 2))
     (h : (lt (var 0) (Syn.shift (Syn.shift v)) :: lt (var 1) (Syn.shift (Syn.shift u)) ::
@@ -362,26 +358,13 @@ theorem firstBlockPivot_congr {A A' rem rem' h h' : PTm n}
 
 theorem firstBlockPivotScan_zero (A h : PTm n) :
     Γ ⊢[PRAAx] firstBlockPivotScan A h zero ≐ zero := by
-  simpa only [firstBlockPivotScan, pivotScanF, pivotScanBaseBody, PTm.subst_zero] using
-    rec2_zero (Γ := Γ) pivotScanBaseBody pivotScanStepBody (pairT A h)
+  ipra_rec2
 
 theorem firstBlockPivotScan_succ (A h k : PTm n) :
     Γ ⊢[PRAAx] firstBlockPivotScan A h (succ k) ≐
       condVal (isLt (firstBlockPivotScan A h k) k) (firstBlockPivotScan A h k)
         (condVal (isNonzero (determinant (blk A k zero h) h)) k (succ k)) := by
-  have hs := rec2_succ (Γ := Γ) pivotScanBaseBody pivotScanStepBody k (pairT A h)
-  simp only [pivotScanStepBody, subst_condVal, subst_isLt, subst_isNonzero, subst_determinant,
-    subst_blk, subst_fstT, subst_sndT, PTm.subst_succ, PTm.subst_zero, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
-    Matrix.tail_cons] at hs
-  refine hs.eqTrans ?_
-  change Γ ⊢[PRAAx] condVal (isLt (firstBlockPivotScan A h k) k) (firstBlockPivotScan A h k)
-      (condVal (isNonzero (determinant (blk (fstT (pairT A h)) k zero (sndT (pairT A h)))
-        (sndT (pairT A h)))) k (succ k)) ≐ _
-  exact condVal_congr (.eqRefl _) (.eqRefl _)
-    (condVal_congr (isNonzero_congr (determinant_congr
-      (blk_congr (fst_pair A h) (.eqRefl k) (.eqRefl zero) (snd_pair A h)) (snd_pair A h)))
-      (.eqRefl k) (.eqRefl (succ k)))
+  ipra_rec2 [subst_condVal, subst_isLt, subst_isNonzero, subst_determinant, subst_blk]
 
 private def pivotSpecFormula (A h m : PTm n) : Fm PTm n :=
   le (firstBlockPivotScan A h m) m ⋏
@@ -785,46 +768,12 @@ ipra_subst blkProdSum [subst_ap2, subst_pairT]
 
 private theorem blkProdSum_zero (A B r c h : PTm n) :
     Γ ⊢[PRAAx] blkProdSum A B r c h zero ≐ zeroMat h h := by
-  have hz := rec2_zero (Γ := Γ) blkProdSumBaseBody blkProdSumStepBody (pairT (pairT A B) (pairT (pairT r c) h))
-  simp only [blkProdSumBaseBody, subst_zeroMat, subst_sndT, Syn.subst_var] at hz
-  have hh := (congrSnd (snd_pair (Γ := Γ) (pairT A B) (pairT (pairT r c) h))).eqTrans (snd_pair (pairT r c) h)
-  exact hz.eqTrans (zeroMat_congr hh hh)
+  ipra_rec2 [subst_zeroMat]
 
 private theorem blkProdSum_succ (A B r c h k : PTm n) :
     Γ ⊢[PRAAx] blkProdSum A B r c h (succ k) ≐
       matAdd (blkProdSum A B r c h k) (matMul (blk A r k h) (blk B k c h) h h h) h h := by
-  have hs := rec2_succ (Γ := Γ) blkProdSumBaseBody blkProdSumStepBody k
-    (pairT (pairT A B) (pairT (pairT r c) h))
-  simp only [blkProdSumStepBody, subst_matAdd, subst_matMul, subst_blk, subst_fstT, subst_sndT,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-    Matrix.head_cons, Matrix.tail_cons] at hs
-  have hp1 := fst_pair (Γ := Γ) (pairT A B) (pairT (pairT r c) h)
-  have hp2 := snd_pair (Γ := Γ) (pairT A B) (pairT (pairT r c) h)
-  have hA := (congrFst hp1).eqTrans (fst_pair A B)
-  have hB := (congrSnd hp1).eqTrans (snd_pair A B)
-  have hrc := (congrFst hp2).eqTrans (fst_pair (pairT r c) h)
-  have hr := (congrFst hrc).eqTrans (fst_pair r c)
-  have hc := (congrSnd hrc).eqTrans (snd_pair r c)
-  have hh := (congrSnd hp2).eqTrans (snd_pair (pairT r c) h)
-  have he : Γ ⊢[PRAAx]
-      matAdd (blkProdSum A B r c h k)
-        (matMul (blk (fstT (fstT (pairT (pairT A B) (pairT (pairT r c) h))))
-            (fstT (fstT (sndT (pairT (pairT A B) (pairT (pairT r c) h))))) k
-            (sndT (sndT (pairT (pairT A B) (pairT (pairT r c) h)))))
-          (blk (sndT (fstT (pairT (pairT A B) (pairT (pairT r c) h)))) k
-            (sndT (fstT (sndT (pairT (pairT A B) (pairT (pairT r c) h)))))
-            (sndT (sndT (pairT (pairT A B) (pairT (pairT r c) h)))))
-          (sndT (sndT (pairT (pairT A B) (pairT (pairT r c) h))))
-          (sndT (sndT (pairT (pairT A B) (pairT (pairT r c) h))))
-          (sndT (sndT (pairT (pairT A B) (pairT (pairT r c) h)))))
-        (sndT (sndT (pairT (pairT A B) (pairT (pairT r c) h))))
-        (sndT (sndT (pairT (pairT A B) (pairT (pairT r c) h)))) ≐
-      matAdd (blkProdSum A B r c h k) (matMul (blk A r k h) (blk B k c h) h h h) h h := by
-    ipra_congr (matAdd (var 0) (matMul (blk (var 1) (var 3) (var 5) (var 6))
-      (blk (var 2) (var 5) (var 4) (var 6)) (var 6) (var 6) (var 6)) (var 6) (var 6) : PTm 7)
-      with [.eqRefl _, hA, hB, hr, hc, .eqRefl k, hh]
-      using [subst_matAdd, subst_matMul, subst_blk]
-  exact hs.eqTrans he
+  ipra_rec2 [subst_matAdd, subst_matMul, subst_blk]
 
 theorem isBlockAlgMat_matMul {E uAlg u w v h A B : PTm n}
     (hAlg : Γ ⊢[PRAAx] isRatAlg E uAlg h)
@@ -1431,33 +1380,12 @@ ipra_subst blockAlgDetCoords [subst_algCoords, subst_blockAlgDet]
 
 theorem blockElimState_zero (A v h : PTm n) :
     Γ ⊢[PRAAx] blockElimState A v h zero ≐ pairT A (identityMat h) := by
-  have hz := rec2_zero (Γ := Γ) blockElimBaseBody blockElimStepBody (pairT A (pairT v h))
-  simp only [blockElimBaseBody, subst_pairT, subst_fstT, subst_identityMat, subst_sndT,
-    Syn.subst_var] at hz
-  have h1 := fst_pair (Γ := Γ) A (pairT v h)
-  have h2 := (congrSnd (snd_pair (Γ := Γ) A (pairT v h))).eqTrans (snd_pair v h)
-  have hR : Γ ⊢[PRAAx] pairT (fstT (pairT A (pairT v h)))
-      (identityMat (sndT (sndT (pairT A (pairT v h))))) ≐ pairT A (identityMat h) := by
-    ipra_congr (pairT (var 0) (identityMat (var 1)) : PTm 2) with [h1, h2]
-      using [subst_pairT, subst_identityMat]
-  exact hz.eqTrans hR
+  ipra_rec2 [subst_identityMat]
 
 theorem blockElimState_succ (A v h k : PTm n) :
     Γ ⊢[PRAAx] blockElimState A v h (succ k) ≐
       blockElimStep k (blockElimState A v h k) v h := by
-  have hs := rec2_succ (Γ := Γ) blockElimBaseBody blockElimStepBody k (pairT A (pairT v h))
-  simp only [blockElimStepBody, subst_blockElimStep, subst_fstT, subst_sndT, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
-    Matrix.tail_cons] at hs
-  have hp2 := snd_pair (Γ := Γ) A (pairT v h)
-  have hv := (congrFst hp2).eqTrans (fst_pair v h)
-  have hh := (congrSnd hp2).eqTrans (snd_pair v h)
-  have he : Γ ⊢[PRAAx] blockElimStep k (blockElimState A v h k)
-      (fstT (sndT (pairT A (pairT v h)))) (sndT (sndT (pairT A (pairT v h)))) ≐
-      blockElimStep k (blockElimState A v h k) v h := by
-    ipra_congr (blockElimStep (var 0) (var 1) (var 2) (var 3) : PTm 4)
-      with [.eqRefl k, .eqRefl (blockElimState A v h k), hv, hh] using [subst_blockElimStep]
-  exact hs.eqTrans he
+  ipra_rec2 [subst_blockElimStep]
 
 theorem blockElimMat_zero (A v h : PTm n) :
     Γ ⊢[PRAAx] blockElimMat A v h zero ≐ A :=

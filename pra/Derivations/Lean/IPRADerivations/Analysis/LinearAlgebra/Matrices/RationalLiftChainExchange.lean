@@ -1,3 +1,4 @@
+import IPRADerivations.Core.Rec2Tactic
 import IPRADerivations.Analysis.RationalArithmetic.FiniteProducts.FactorOperations.RationalProductLaws
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixProducts
 import IPRADerivations.Core.Chain
@@ -494,18 +495,12 @@ ipra_subst matProd
 
 theorem matProd_zero (A : PTm 2) (d : PTm 1) (x : PTm n) :
     Γ ⊢[PRAAx] matProd A d zero x ≐ identityMat (inst1 d x) := by
-  simpa only [matProd, matProdF, subst_identityMat, inst1] using
-    rec2_zero (Γ := Γ) (identityMat d)
-      (matMul (inst2 A (var 0) (var 2)) (var 1) (inst1 d (var 2)) (inst1 d (var 2)) (inst1 d (var 2))) x
+  ipra_rec2 [subst_identityMat]
 
 theorem matProd_succ (A : PTm 2) (d : PTm 1) (k x : PTm n) :
     Γ ⊢[PRAAx] matProd A d (succ k) x ≐
       matMul (inst2 A k x) (matProd A d k x) (inst1 d x) (inst1 d x) (inst1 d x) := by
-  simpa only [matProd, matProdF, subst_matMul, subst_inst2, subst_inst1, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-    Matrix.head_cons, Matrix.tail_cons] using
-    rec2_succ (Γ := Γ) (identityMat d)
-      (matMul (inst2 A (var 0) (var 2)) (var 1) (inst1 d (var 2)) (inst1 d (var 2)) (inst1 d (var 2))) k x
+  ipra_rec2 [subst_matMul, subst_inst2, subst_inst1]
 
 theorem matProd_congr_bounded (A B : PTm 2) (d₁ d₂ : PTm 1) (N x y : PTm n)
     (hd : Γ ⊢[PRAAx] inst1 d₁ x ≐ inst1 d₂ y)
@@ -800,51 +795,13 @@ ipra_subst chainMat
 
 theorem chainMat_zero (T : LiftTriangle) (i x : PTm n) :
     Γ ⊢[PRAAx] chainMat T i zero x ≐ identityMat (T.dimAt i zero x) := by
-  have h := rec2_zero (Γ := Γ)
-    (identityMat (T.dimAt (fstT (var 0)) zero (sndT (var 0))))
-    (matMul (T.LAt (fstT (var 2)) (var 0) (sndT (var 2))) (var 1)
-      (T.dimAt (fstT (var 2)) (succ (var 0)) (sndT (var 2)))
-      (T.dimAt (fstT (var 2)) (var 0) (sndT (var 2)))
-      (T.dimAt (fstT (var 2)) zero (sndT (var 2)))) (pairT i x)
-  simp only [subst_identityMat, LiftTriangle.subst_dimAt, subst_fstT, subst_sndT,
-    PTm.subst_zero, Syn.subst_var, Matrix.cons_val_zero] at h
-  have hId := Prf.eqCongr (Γ := Γ) (identityMat (T.dimAt (var 0) zero (var 1)) : PTm 2)
-    (σ := ![fstT (pairT i x), sndT (pairT i x)]) (σ' := ![i, x])
-    (fun j => by fin_cases j; exact fst_pair i x; exact snd_pair i x)
-  simp only [subst_identityMat, LiftTriangle.subst_dimAt, PTm.subst_zero, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one] at hId
-  exact h.eqTrans hId
+  ipra_rec2 [subst_identityMat, LiftTriangle.subst_dimAt]
 
 theorem chainMat_succ (T : LiftTriangle) (i k x : PTm n) :
     Γ ⊢[PRAAx] chainMat T i (succ k) x ≐
       matMul (T.LAt i k x) (chainMat T i k x)
         (T.dimAt i (succ k) x) (T.dimAt i k x) (T.dimAt i zero x) := by
-  have h := rec2_succ (Γ := Γ)
-    (identityMat (T.dimAt (fstT (var 0)) zero (sndT (var 0))))
-    (matMul (T.LAt (fstT (var 2)) (var 0) (sndT (var 2))) (var 1)
-      (T.dimAt (fstT (var 2)) (succ (var 0)) (sndT (var 2)))
-      (T.dimAt (fstT (var 2)) (var 0) (sndT (var 2)))
-      (T.dimAt (fstT (var 2)) zero (sndT (var 2)))) k (pairT i x)
-  simp only [subst_matMul, LiftTriangle.subst_LAt, LiftTriangle.subst_dimAt, subst_fstT,
-    subst_sndT, PTm.subst_succ, PTm.subst_zero, Syn.subst_var, Matrix.cons_val_zero,
-    Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons] at h
-  let body : PTm 4 := matMul (T.LAt (var 0) (var 1) (var 2)) (var 3)
-    (T.dimAt (var 0) (succ (var 1)) (var 2))
-    (T.dimAt (var 0) (var 1) (var 2))
-    (T.dimAt (var 0) zero (var 2))
-  have hC := Prf.eqCongr (Γ := Γ) body
-    (σ := ![fstT (pairT i x), k, sndT (pairT i x), chainMat T i k x])
-    (σ' := ![i, k, x, chainMat T i k x])
-    (fun j => by
-      fin_cases j
-      · exact fst_pair i x
-      · exact .eqRefl k
-      · exact snd_pair i x
-      · exact .eqRefl (chainMat T i k x))
-  simp only [body, subst_matMul, LiftTriangle.subst_LAt, LiftTriangle.subst_dimAt,
-    PTm.subst_succ, PTm.subst_zero, Syn.subst_var, Matrix.cons_val_zero,
-    Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons] at hC
-  exact h.eqTrans hC
+  ipra_rec2 [subst_matMul, LiftTriangle.subst_LAt, LiftTriangle.subst_dimAt]
 
 theorem chainMat_congr {T : LiftTriangle} {i i' k k' x x' : PTm n}
     (hi : Γ ⊢[PRAAx] i ≐ i') (hk : Γ ⊢[PRAAx] k ≐ k') (hx : Γ ⊢[PRAAx] x ≐ x') :
