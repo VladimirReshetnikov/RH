@@ -1,3 +1,4 @@
+import IPRADerivations.Core.Rec2Tactic
 import IPRADerivations.Core.BindTactic
 import IPRADerivations.Algebra.FiniteSeries.PolyDerivative
 import IPRADerivations.Algebra.FiniteSeries.FrobeniusGram
@@ -163,20 +164,14 @@ theorem poly_compMod_congr (q F R S N G d : PTm n) {P P' A A' m m' : PTm n}
 
 theorem poly_compMod_zero (q F R S N G d P A : PTm n) :
     Γ ⊢[PRAAx] polyCompMod q F R S N G d P A zero ≐ jetZero q F N := by
-  refine (rec2_zero polyCompModBase polyCompModStep _).eqTrans ?_
-  change Γ ⊢[PRAAx] inst1 polyCompModBase (polyCompModData q F R S N G d P A) ≐ _
-  ipra_eval [inst1, polyCompModBase, polyCompModData, subst_jetZero]
+  ipra_rec2 [polyCompModData, subst_jetZero]
 
 theorem poly_compMod_succ (q F R S N G d P A m : PTm n) :
     Γ ⊢[PRAAx] polyCompMod q F R S N G d P A (succ m) ≐
       polyMod q F R S N G d
         (jetAdd q F N (polyCompMod q F R S N G d P A m)
           (jetAct q F R S N (entry P m) (polyModPow q F R S N G d A m))) := by
-  refine (rec2_succ polyCompModBase polyCompModStep m _).eqTrans ?_
-  change Γ ⊢[PRAAx] inst3 polyCompModStep m (polyCompMod q F R S N G d P A m)
-    (polyCompModData q F R S N G d P A) ≐ _
-  ipra_eval [polyCompModStep, polyCompModData, subst_polyMod, subst_jetAdd,
-    subst_jetAct, subst_entry, subst_polyModPow]
+  ipra_rec2 [polyCompModData, subst_polyMod, subst_jetAdd, subst_jetAct, subst_entry, subst_polyModPow]
 
 theorem poly_compMod_trunc [ModularCoefficients] [UnitalCoefficients]
     (q F R S N G d P A m : PTm n)
@@ -1062,19 +1057,14 @@ theorem poly_compMod_firstQuot_congr (q F R S N G d : PTm n) {P P' A A' H H' m m
 
 theorem poly_compMod_firstQuot_zero (q F R S N G d P A H : PTm n) :
     Γ ⊢[PRAAx] polyCompModFirstQuot q F R S N G d P A H zero ≐ jetZero q F N := by
-  refine (rec2_zero pcCompFirstStart pcCompFirstStep _).eqTrans ?_
-  change Γ ⊢[PRAAx] inst1 pcCompFirstStart (polyCompModQuotData q F R S N G d P A H) ≐ _
-  ipra_eval [inst1, pcCompFirstStart, polyCompModQuotData, subst_jetZero]
+  ipra_rec2 [polyCompModQuotData, subst_jetZero]
 
 theorem poly_compMod_firstQuot_succ (q F R S N G d P A H m : PTm n) :
     Γ ⊢[PRAAx] polyCompModFirstQuot q F R S N G d P A H (succ m) ≐
       polyMod q F R S N G d
         (jetAdd q F N (polyCompModFirstQuot q F R S N G d P A H m)
           (jetAct q F R S N (entry P m) (polyModPowFirstQuot q F R S N G d A H m))) := by
-  refine (rec2_succ pcCompFirstStart pcCompFirstStep m _).eqTrans ?_
-  change Γ ⊢[PRAAx] inst3 pcCompFirstStep m (polyCompModFirstQuot q F R S N G d P A H m)
-    (polyCompModQuotData q F R S N G d P A H) ≐ _
-  ipra_eval [pcCompFirstStep, polyCompModQuotData, subst_polyMod, subst_jetAdd,
+  ipra_rec2 [polyCompModQuotData, subst_polyMod, subst_jetAdd,
     subst_jetAct, subst_entry, subst_polyModPowFirstQuot]
 
 theorem poly_compMod_firstQuot_trunc [ModularCoefficients] [UnitalCoefficients]
@@ -1152,19 +1142,14 @@ theorem poly_compMod_taylorQuot_congr (q F R S N G d : PTm n) {P P' A A' H H' m 
 
 theorem poly_compMod_taylorQuot_zero (q F R S N G d P A H : PTm n) :
     Γ ⊢[PRAAx] polyCompModTaylorQuot q F R S N G d P A H zero ≐ jetZero q F N := by
-  refine (rec2_zero pcCompTaylorStart pcCompTaylorStep _).eqTrans ?_
-  change Γ ⊢[PRAAx] inst1 pcCompTaylorStart (polyCompModQuotData q F R S N G d P A H) ≐ _
-  ipra_eval [inst1, pcCompTaylorStart, polyCompModQuotData, subst_jetZero]
+  ipra_rec2 [polyCompModQuotData, subst_jetZero]
 
 theorem poly_compMod_taylorQuot_succ (q F R S N G d P A H m : PTm n) :
     Γ ⊢[PRAAx] polyCompModTaylorQuot q F R S N G d P A H (succ m) ≐
       polyMod q F R S N G d
         (jetAdd q F N (polyCompModTaylorQuot q F R S N G d P A H m)
           (jetAct q F R S N (entry P m) (polyModPowTaylorQuot q F R S N G d A H m))) := by
-  refine (rec2_succ pcCompTaylorStart pcCompTaylorStep m _).eqTrans ?_
-  change Γ ⊢[PRAAx] inst3 pcCompTaylorStep m (polyCompModTaylorQuot q F R S N G d P A H m)
-    (polyCompModQuotData q F R S N G d P A H) ≐ _
-  ipra_eval [pcCompTaylorStep, polyCompModQuotData, subst_polyMod, subst_jetAdd,
+  ipra_rec2 [polyCompModQuotData, subst_polyMod, subst_jetAdd,
     subst_jetAct, subst_entry, subst_polyModPowTaylorQuot]
 
 theorem poly_compMod_taylorQuot_trunc [ModularCoefficients] [UnitalCoefficients]

@@ -1,3 +1,4 @@
+import IPRADerivations.Core.Rec2Tactic
 import IPRADerivations.Core.BindTactic
 import IPRADerivations.Algebra.FiniteSeries.PolyQuotientRing
 import IPRADerivations.Algebra.FiniteSeries.FrobeniusScale
@@ -996,9 +997,7 @@ theorem poly_modPow_firstQuot_congr (q F R S N G d : PTm n) {A A' H H' k k' : PT
 
 theorem poly_modPow_firstQuot_zero (q F R S N G d A H : PTm n) :
     Γ ⊢[PRAAx] polyModPowFirstQuot q F R S N G d A H zero ≐ jetZero q F N := by
-  refine (rec2_zero pmPowFirstStart pmPowFirstStep _).eqTrans ?_
-  change Γ ⊢[PRAAx] inst1 pmPowFirstStart (polyModPowQuotData q F R S N G d A H) ≐ _
-  ipra_eval [inst1, pmPowFirstStart, polyModPowQuotData, subst_jetZero]
+  ipra_rec2 [polyModPowQuotData, subst_jetZero]
 
 theorem poly_modPow_firstQuot_succ (q F R S N G d A H k : PTm n) :
     Γ ⊢[PRAAx] polyModPowFirstQuot q F R S N G d A H (succ k) ≐
@@ -1006,11 +1005,7 @@ theorem poly_modPow_firstQuot_succ (q F R S N G d A H k : PTm n) :
         (jetAdd q F N
           (polyModPow q F R S N G d (jetAdd q F N A H) k)
           (polyModMul q F R S N G d (polyModPowFirstQuot q F R S N G d A H k) A)) := by
-  refine (rec2_succ pmPowFirstStart pmPowFirstStep k _).eqTrans ?_
-  change Γ ⊢[PRAAx] inst3 pmPowFirstStep k (polyModPowFirstQuot q F R S N G d A H k)
-    (polyModPowQuotData q F R S N G d A H) ≐ _
-  ipra_eval [pmPowFirstStep, polyModPowQuotData, subst_polyMod, subst_jetAdd,
-    subst_polyModPow, subst_polyModMul]
+  ipra_rec2 [polyModPowQuotData, subst_polyMod, subst_jetAdd, subst_polyModPow, subst_polyModMul]
 
 theorem poly_modPow_firstQuot_trunc [ModularCoefficients] [UnitalCoefficients]
     (q F R S N G d A H k : PTm n)
@@ -1173,9 +1168,7 @@ theorem poly_modPow_taylorQuot_congr (q F R S N G d : PTm n) {A A' H H' k k' : P
 
 theorem poly_modPow_taylorQuot_zero (q F R S N G d A H : PTm n) :
     Γ ⊢[PRAAx] polyModPowTaylorQuot q F R S N G d A H zero ≐ jetZero q F N := by
-  refine (rec2_zero pmPowTaylorStart pmPowTaylorStep _).eqTrans ?_
-  change Γ ⊢[PRAAx] inst1 pmPowTaylorStart (polyModPowQuotData q F R S N G d A H) ≐ _
-  ipra_eval [inst1, pmPowTaylorStart, polyModPowQuotData, subst_jetZero]
+  ipra_rec2 [polyModPowQuotData, subst_jetZero]
 
 theorem poly_modPow_taylorQuot_succ (q F R S N G d A H k : PTm n) :
     Γ ⊢[PRAAx] polyModPowTaylorQuot q F R S N G d A H (succ k) ≐
@@ -1183,10 +1176,7 @@ theorem poly_modPow_taylorQuot_succ (q F R S N G d A H k : PTm n) :
         (jetAdd q F N
           (polyModPowFirstQuot q F R S N G d A H k)
           (polyModMul q F R S N G d (polyModPowTaylorQuot q F R S N G d A H k) A)) := by
-  refine (rec2_succ pmPowTaylorStart pmPowTaylorStep k _).eqTrans ?_
-  change Γ ⊢[PRAAx] inst3 pmPowTaylorStep k (polyModPowTaylorQuot q F R S N G d A H k)
-    (polyModPowQuotData q F R S N G d A H) ≐ _
-  ipra_eval [pmPowTaylorStep, polyModPowQuotData, subst_polyMod, subst_jetAdd,
+  ipra_rec2 [polyModPowQuotData, subst_polyMod, subst_jetAdd,
     subst_polyModPowFirstQuot, subst_polyModMul]
 
 theorem poly_modPow_taylorQuot_trunc [ModularCoefficients] [UnitalCoefficients]

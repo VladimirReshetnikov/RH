@@ -1,3 +1,4 @@
+import IPRADerivations.Core.Rec2Tactic
 import IPRADerivations.Core.BindTactic
 import IPRADerivations.Algebra.FiniteSeries.PolyRamifiedTower
 
@@ -1176,21 +1177,14 @@ ipra_subst polyRamifiedKernelLow [subst_ap2, subst_polyTowerKernelLowData]
 
 theorem poly_ramifiedKernelLow_zero (q F R S N G d f0 a W V0 D I H : PTm n) :
     Γ ⊢[PRAAx] polyRamifiedKernelLow q F R S N G d f0 a W V0 D I H zero ≐ jetZero q F N := by
-  refine (rec2_zero polyTowerKernelLowStart polyTowerKernelLowStep _).eqTrans ?_
-  change Γ ⊢[PRAAx] inst1 polyTowerKernelLowStart
-    (polyTowerKernelLowData q F R S N G d f0 a W V0 D I H) ≐ _
-  ipra_eval [inst1, polyTowerKernelLowStart, polyTowerKernelLowData, subst_jetZero]
+  ipra_rec2 [polyTowerKernelLowData, subst_jetZero]
 
 theorem poly_ramifiedKernelLow_succ (q F R S N G d f0 a W V0 D I H m : PTm n) :
     Γ ⊢[PRAAx] polyRamifiedKernelLow q F R S N G d f0 a W V0 D I H (succ m) ≐
       jetAdd q F N (polyRamifiedKernelLow q F R S N G d f0 a W V0 D I H m)
         (polyModMul q F R S N G d (polyModPow q F R S N G d f0 (monus D I + m))
           (polyModMul q F R S N G d V0 (polyTowerEmbed q F R S N G d W a (entry H m)))) := by
-  refine (rec2_succ polyTowerKernelLowStart polyTowerKernelLowStep m _).eqTrans ?_
-  change Γ ⊢[PRAAx] inst3 polyTowerKernelLowStep m
-    (polyRamifiedKernelLow q F R S N G d f0 a W V0 D I H m)
-    (polyTowerKernelLowData q F R S N G d f0 a W V0 D I H) ≐ _
-  ipra_eval [polyTowerKernelLowStep, polyTowerKernelLowData, subst_jetAdd, subst_polyModMul,
+  ipra_rec2 [polyTowerKernelLowData, subst_jetAdd, subst_polyModMul,
     subst_polyModPow, subst_polyTowerEmbed, subst_entry, PTm.subst_monus]
 
 theorem poly_ramifiedKernelLow_trunc [ModularCoefficients] [UnitalCoefficients]
@@ -1258,21 +1252,14 @@ ipra_subst polyRamifiedKernelHigh [subst_ap2, subst_polyTowerKernelHighData]
 
 theorem poly_ramifiedKernelHigh_zero (q F R S N G d f0 a W I w : PTm n) :
     Γ ⊢[PRAAx] polyRamifiedKernelHigh q F R S N G d f0 a W I w zero ≐ jetZero q F N := by
-  refine (rec2_zero polyTowerKernelHighStart polyTowerKernelHighStep _).eqTrans ?_
-  change Γ ⊢[PRAAx] inst1 polyTowerKernelHighStart
-    (polyTowerKernelHighData q F R S N G d f0 a W I w) ≐ _
-  ipra_eval [inst1, polyTowerKernelHighStart, polyTowerKernelHighData, subst_jetZero]
+  ipra_rec2 [polyTowerKernelHighData, subst_jetZero]
 
 theorem poly_ramifiedKernelHigh_succ (q F R S N G d f0 a W I w m : PTm n) :
     Γ ⊢[PRAAx] polyRamifiedKernelHigh q F R S N G d f0 a W I w (succ m) ≐
       jetAdd q F N (polyRamifiedKernelHigh q F R S N G d f0 a W I w m)
         (polyModMul q F R S N G d (polyTowerEmbed q F R S N G d W a (entry w (I + m)))
           (polyModPow q F R S N G d f0 m)) := by
-  refine (rec2_succ polyTowerKernelHighStart polyTowerKernelHighStep m _).eqTrans ?_
-  change Γ ⊢[PRAAx] inst3 polyTowerKernelHighStep m
-    (polyRamifiedKernelHigh q F R S N G d f0 a W I w m)
-    (polyTowerKernelHighData q F R S N G d f0 a W I w) ≐ _
-  ipra_eval [polyTowerKernelHighStep, polyTowerKernelHighData, subst_jetAdd, subst_polyModMul,
+  ipra_rec2 [polyTowerKernelHighData, subst_jetAdd, subst_polyModMul,
     subst_polyTowerEmbed, subst_polyModPow, subst_entry]
 
 theorem poly_ramifiedKernelHigh_trunc [ModularCoefficients] [UnitalCoefficients]
@@ -1741,18 +1728,13 @@ theorem poly_towerEvalSum_congr (q F R S a : PTm n) {w w' y y' c c' m m' : PTm n
 
 theorem poly_towerEvalSum_zero (q F R S w a y c : PTm n) :
     Γ ⊢[PRAAx] polyTowerEvalSum q F R S w a y c zero ≐ coeffZero q F := by
-  refine (rec2_zero polyTowerEvalSumStart polyTowerEvalSumStep _).eqTrans ?_
-  change Γ ⊢[PRAAx] inst1 polyTowerEvalSumStart (polyTowerEvalSumData q F R S w a y c) ≐ _
-  ipra_eval [inst1, polyTowerEvalSumStart, polyTowerEvalSumData, subst_coeffZero]
+  ipra_rec2 [polyTowerEvalSumData, subst_coeffZero]
 
 theorem poly_towerEvalSum_succ (q F R S w a y c m : PTm n) :
     Γ ⊢[PRAAx] polyTowerEvalSum q F R S w a y c (succ m) ≐
       coeffAdd q F (polyTowerEvalSum q F R S w a y c m)
         (coeffMul q F R S (towerEval q F R S w a (entry c m)) (coeffPower q F R S y m)) := by
-  refine (rec2_succ polyTowerEvalSumStart polyTowerEvalSumStep m _).eqTrans ?_
-  change Γ ⊢[PRAAx] inst3 polyTowerEvalSumStep m (polyTowerEvalSum q F R S w a y c m)
-    (polyTowerEvalSumData q F R S w a y c) ≐ _
-  ipra_eval [polyTowerEvalSumStep, polyTowerEvalSumData, subst_coeffAdd, subst_coeffMul,
+  ipra_rec2 [polyTowerEvalSumData, subst_coeffAdd, subst_coeffMul,
     subst_towerEval, subst_entry, subst_coeffPower]
 
 /-- Scalar root-evaluation transport for `polyTowerEncode`:

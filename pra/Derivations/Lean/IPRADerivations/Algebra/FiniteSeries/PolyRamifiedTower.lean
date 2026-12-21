@@ -1,3 +1,4 @@
+import IPRADerivations.Core.Rec2Tactic
 import IPRADerivations.Foundations.PowerTactics
 import IPRADerivations.Algebra.FiniteSeries.PolyHenselRootLift
 
@@ -997,20 +998,14 @@ theorem poly_towerEncode_congr (q F R S N G d f0 a : PTm n) {W W' c c' m m' : PT
 
 theorem poly_towerEncode_zero (q F R S N G d f0 a W c : PTm n) :
     Γ ⊢[PRAAx] polyTowerEncode q F R S N G d f0 a W c zero ≐ jetZero q F N := by
-  refine (rec2_zero polyTowerEncodeStart polyTowerEncodeStep _).eqTrans ?_
-  change Γ ⊢[PRAAx] inst1 polyTowerEncodeStart (polyTowerEncodeData q F R S N G d f0 a W c) ≐ _
-  ipra_eval [inst1, polyTowerEncodeStart, polyTowerEncodeData, subst_jetZero]
+  ipra_rec2 [polyTowerEncodeData, subst_jetZero]
 
 theorem poly_towerEncode_succ (q F R S N G d f0 a W c m : PTm n) :
     Γ ⊢[PRAAx] polyTowerEncode q F R S N G d f0 a W c (succ m) ≐
       jetAdd q F N (polyTowerEncode q F R S N G d f0 a W c m)
         (polyModMul q F R S N G d (polyTowerEmbed q F R S N G d W a (entry c m))
           (polyModPow q F R S N G d f0 m)) := by
-  refine (rec2_succ polyTowerEncodeStart polyTowerEncodeStep m _).eqTrans ?_
-  change Γ ⊢[PRAAx] inst3 polyTowerEncodeStep m
-    (polyTowerEncode q F R S N G d f0 a W c m)
-    (polyTowerEncodeData q F R S N G d f0 a W c) ≐ _
-  ipra_eval [polyTowerEncodeStep, polyTowerEncodeData, subst_jetAdd, subst_polyModMul,
+  ipra_rec2 [polyTowerEncodeData, subst_jetAdd, subst_polyModMul,
     subst_polyTowerEmbed, subst_polyModPow, subst_entry]
 
 theorem poly_towerEncode_trunc [ModularCoefficients] [UnitalCoefficients]
@@ -1655,18 +1650,12 @@ theorem poly_towerSweepRem_congr (q F R S N G d f0 a : PTm n) {W W' C C' P P' j 
 
 theorem poly_towerSweepRem_zero (q F R S N G d f0 a W C P : PTm n) :
     Γ ⊢[PRAAx] polyTowerSweepRem q F R S N G d f0 a W C P zero ≐ polyMod q F R S N G d P := by
-  refine (rec2_zero polyTowerSweepStart polyTowerSweepStep _).eqTrans ?_
-  change Γ ⊢[PRAAx] inst1 polyTowerSweepStart (polyTowerSweepData q F R S N G d f0 a W C P) ≐ _
-  ipra_eval [inst1, polyTowerSweepStart, polyTowerSweepData, subst_polyMod]
+  ipra_rec2 [polyTowerSweepData, subst_polyMod]
 
 theorem poly_towerSweepRem_succ (q F R S N G d f0 a W C P j : PTm n) :
     Γ ⊢[PRAAx] polyTowerSweepRem q F R S N G d f0 a W C P (succ j) ≐
       polyTowerStepNext q F R S N G d f0 a W C (polyTowerSweepRem q F R S N G d f0 a W C P j) := by
-  refine (rec2_succ polyTowerSweepStart polyTowerSweepStep j _).eqTrans ?_
-  change Γ ⊢[PRAAx] inst3 polyTowerSweepStep j
-    (polyTowerSweepRem q F R S N G d f0 a W C P j)
-    (polyTowerSweepData q F R S N G d f0 a W C P) ≐ _
-  ipra_eval [polyTowerSweepStep, polyTowerSweepData, subst_polyTowerStepNext]
+  ipra_rec2 [polyTowerSweepData, subst_polyTowerStepNext]
 
 theorem poly_towerSweepRem_trunc [ModularCoefficients] [UnitalCoefficients]
     (q F R S N G d f0 a W C P j : PTm n)
@@ -1987,10 +1976,7 @@ theorem poly_towerDecodeRem_congr (q F R S N G d f0 a z D : PTm n)
 private theorem prt_decodePair_zero (q F R S N G d f0 a z U0 W C P D : PTm n) :
     Γ ⊢[PRAAx] polyTowerDecodePair q F R S N G d f0 a z U0 W C P D zero ≐
       pairT (polyTowerVecZero q F N D) (polyMod q F R S N G d P) := by
-  refine (rec2_zero polyTowerDecodeStart polyTowerDecodeStep _).eqTrans ?_
-  change Γ ⊢[PRAAx] inst1 polyTowerDecodeStart
-    (polyTowerDecodeData q F R S N G d f0 a z U0 W C P D) ≐ _
-  ipra_eval [inst1, polyTowerDecodeStart, polyTowerDecodeData, subst_polyTowerVecZero, subst_polyMod]
+  ipra_rec2 [polyTowerDecodeData, subst_polyTowerVecZero, subst_polyMod]
 
 private theorem prt_decodePair_succ (q F R S N G d f0 a z U0 W C P D s : PTm n) :
     let acc := polyTowerDecode q F R S N G d f0 a z U0 W C P D s
@@ -2001,11 +1987,7 @@ private theorem prt_decodePair_succ (q F R S N G d f0 a z U0 W C P D s : PTm n) 
       pairT (polyTowerVecAdd q F N D acc
         (polyTowerVecAct q F R S N (coeffPower q F R S z s) D sv))
         (polyModMul q F R S N G d U0 sr) := by
-  refine (rec2_succ polyTowerDecodeStart polyTowerDecodeStep s _).eqTrans ?_
-  change Γ ⊢[PRAAx] inst3 polyTowerDecodeStep s
-    (polyTowerDecodePair q F R S N G d f0 a z U0 W C P D s)
-    (polyTowerDecodeData q F R S N G d f0 a z U0 W C P D) ≐ _
-  ipra_eval [polyTowerDecodeStep, polyTowerDecodeData, subst_polyTowerVecAdd,
+  ipra_rec2 [polyTowerDecodeData, subst_polyTowerVecAdd,
     subst_polyTowerVecAct, subst_coeffPower, subst_polyTowerSweepVec, subst_polyTowerSweepRem,
     subst_polyModMul, polyTowerDecode, polyTowerDecodeRem]
 

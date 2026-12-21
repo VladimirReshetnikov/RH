@@ -1,3 +1,4 @@
+import IPRADerivations.Core.Rec2Tactic
 import IPRADerivations.Algebra.FiniteSeries.PolyComposition
 import IPRADerivations.Algebra.FiniteSeries.TaylorDilation
 
@@ -42,7 +43,6 @@ namespace LeanProofs.IPRA.Algebra.FiniteSeries
 open_ipra
 open Coefficients
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr sequence_congr_bounded)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_of_eq')
 
 variable [Coefficients] {n : ℕ} {Γ : List (Fm PTm n)}
@@ -178,18 +178,13 @@ theorem poly_modGeoSum_congr (q F R S N G d : PTm n) {B B' t t' : PTm n}
 
 theorem poly_modGeoSum_zero (q F R S N G d B : PTm n) :
     Γ ⊢[PRAAx] polyModGeoSum q F R S N G d B zero ≐ jetZero q F N := by
-  refine (rec2_zero polyModGeoStart polyModGeoStep _).eqTrans ?_
-  change Γ ⊢[PRAAx] inst1 polyModGeoStart (polyModGeoData q F R S N G d B) ≐ _
-  ipra_eval [inst1, polyModGeoStart, polyModGeoData, subst_jetZero]
+  ipra_rec2 [polyModGeoData, subst_jetZero]
 
 theorem poly_modGeoSum_succ (q F R S N G d B k : PTm n) :
     Γ ⊢[PRAAx] polyModGeoSum q F R S N G d B (succ k) ≐
       polyMod q F R S N G d
         (jetAdd q F N (polyModGeoSum q F R S N G d B k) (polyModPow q F R S N G d B k)) := by
-  refine (rec2_succ polyModGeoStart polyModGeoStep k _).eqTrans ?_
-  change Γ ⊢[PRAAx] inst3 polyModGeoStep k (polyModGeoSum q F R S N G d B k)
-    (polyModGeoData q F R S N G d B) ≐ _
-  ipra_eval [polyModGeoStep, polyModGeoData, subst_polyMod, subst_jetAdd, subst_polyModPow]
+  ipra_rec2 [polyModGeoData, subst_polyMod, subst_jetAdd, subst_polyModPow]
 
 theorem poly_modGeoSum_trunc [ModularCoefficients] [UnitalCoefficients]
     (q F R S N G d B t : PTm n)
@@ -506,9 +501,7 @@ ipra_subst polyNewtonInv [subst_polyNewtonPair]
 
 private theorem poly_newtonPair_zero (q F R S N G d P m w0 u0 : PTm n) :
     Γ ⊢[PRAAx] polyNewtonPair q F R S N G d P m w0 u0 zero ≐ pairT w0 u0 := by
-  refine (rec2_zero polyNewtonStart polyNewtonStep _).eqTrans ?_
-  change Γ ⊢[PRAAx] inst1 polyNewtonStart (polyNewtonParam q F R S N G d P m w0 u0) ≐ _
-  ipra_eval [inst1, polyNewtonStart, polyNewtonParam]
+  ipra_rec2 [polyNewtonParam]
 
 private theorem poly_newtonPair_succ (q F R S N G d P m w0 u0 s : PTm n) :
     Γ ⊢[PRAAx] polyNewtonPair q F R S N G d P m w0 u0 (succ s) ≐
@@ -517,11 +510,7 @@ private theorem poly_newtonPair_succ (q F R S N G d P m w0 u0 s : PTm n) :
           (polyNewtonRoot q F R S N G d P m w0 u0 s) (polyNewtonInv q F R S N G d P m w0 u0 s))
         (polyNewtonNextInv q F R S N G d P m
           (polyNewtonRoot q F R S N G d P m w0 u0 s) (polyNewtonInv q F R S N G d P m w0 u0 s)) := by
-  refine (rec2_succ polyNewtonStart polyNewtonStep s _).eqTrans ?_
-  change Γ ⊢[PRAAx] inst3 polyNewtonStep s (polyNewtonPair q F R S N G d P m w0 u0 s)
-    (polyNewtonParam q F R S N G d P m w0 u0) ≐ _
-  ipra_eval [polyNewtonStep, polyNewtonParam, polyNewtonData,
-    subst_polyNewtonNextRoot, subst_polyNewtonNextInv]
+  ipra_rec2 [polyNewtonParam, polyNewtonData, subst_polyNewtonNextRoot, subst_polyNewtonNextInv]
 
 theorem poly_newtonNextRoot_congr (q F R S N G d P m : PTm n) {w w' u u' : PTm n}
     (hw : Γ ⊢[PRAAx] w ≐ w') (hu : Γ ⊢[PRAAx] u ≐ u') :
@@ -891,10 +880,7 @@ ipra_subst polyNewtonWitZp [subst_polyNewtonCert]
 private theorem poly_newtonCert_zero (q F R S N G d P m z w0 u0 a0 b0 : PTm n) :
     Γ ⊢[PRAAx] polyNewtonCert q F R S N G d P m z w0 u0 a0 b0 zero ≐
       pairT a0 (pairT b0 (pairT (jetZero q F N) (jetUnit q F R S N))) := by
-  refine (rec2_zero polyNewtonCertStart polyNewtonCertStep _).eqTrans ?_
-  change Γ ⊢[PRAAx] inst1 polyNewtonCertStart
-    (polyNewtonCertData q F R S N G d P m z w0 u0 a0 b0) ≐ _
-  ipra_eval [inst1, polyNewtonCertStart, polyNewtonCertData]
+  ipra_rec2 [polyNewtonCertData]
 
 private theorem poly_newtonCert_succ (q F R S N G d P m z w0 u0 a0 b0 s : PTm n) :
     let ws := polyNewtonRoot q F R S N G d P m w0 u0 s
@@ -919,11 +905,7 @@ private theorem poly_newtonCert_succ (q F R S N G d P m z w0 u0 a0 b0 s : PTm n)
     let zp1 := polyModMul q F R S N G d zp zk
     Γ ⊢[PRAAx] polyNewtonCert q F R S N G d P m z w0 u0 a0 b0 (succ s) ≐
       pairT a1 (pairT b1 (pairT c1 zp1)) := by
-  refine (rec2_succ polyNewtonCertStart polyNewtonCertStep s _).eqTrans ?_
-  change Γ ⊢[PRAAx] inst3 polyNewtonCertStep s
-    (polyNewtonCert q F R S N G d P m z w0 u0 a0 b0 s)
-    (polyNewtonCertData q F R S N G d P m z w0 u0 a0 b0) ≐ _
-  ipra_eval [polyNewtonCertStep, polyNewtonCertData, polyNewtonData,
+  ipra_rec2 [polyNewtonCertData, polyNewtonData,
     subst_jetAdd, subst_polyMod, subst_polyModMul, subst_polyNeg, subst_polyCompMod,
     subst_polyDeriv, subst_polyCompModTaylorQuot, subst_polyCompModFirstQuot,
     subst_polyNewtonRoot, subst_polyNewtonInv]
