@@ -140,8 +140,11 @@ theorem index (j : PTm n) (hl : Γ ⊢[PRAAx] lt l r) :
 ```
 
 For a computed entry, [`ipra_table hi hj [body]`](Matrices/TableLookupTactic.lean)
-applies `table_lookup` with the two bound proofs and uses `ipra_eval` to
-substitute the indices and unpack the parameter. For example,
+applies `table_lookup` with the two bound proofs and uses `ipra_eval!` to
+substitute the indices and unpack the parameter. If the parameter is
+known to equal a pair by a derivation `h`, use
+`ipra_table hi hj [body] with [h]`. This also unpacks arguments
+inside a symbolic binary or ternary program. For example,
 [`TableAddress.address_at`](Matrices/TableAddress.lean) reads the address
 `o + (i*k + j)` of row `i`, column `j` in a table of width `k` with offset `o`.
 See also the [tests](../../Checks/TableLookupTacticTests.lean).

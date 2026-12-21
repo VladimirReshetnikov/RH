@@ -41,6 +41,24 @@ example (f : PTm 2) (x y z : PTm n) (hi : Γ ⊢[PRAAx] lt i M) (hj : Γ ⊢[PRA
   ipra_table hi hj [nested, subst_inst2]
   exact h
 
+-- A known pair may be supplied in either orientation, with no extra definitions.
+example (s a b : PTm n) (hi : Γ ⊢[PRAAx] lt i M) (hj : Γ ⊢[PRAAx] lt j N)
+    (hs : Γ ⊢[PRAAx] pairT a b ≐ s) :
+    Γ ⊢[PRAAx] cell (table (sndT (var 2)) M N s) i j ≐ b := by
+  ipra_table hi hj with [hs]
+
+-- Both the outer ternary program and its binary argument stay symbolic.
+private def composed (g : PTm 3) (f : PTm 2) : PTm 3 :=
+  inst3 g (inst2 f (var 0) (fstT (var 2))) (var 1) (sndT (var 2))
+
+theorem composed_at (g : PTm 3) (f : PTm 2) (s a b : PTm n)
+    (hi : Γ ⊢[PRAAx] lt i M) (hj : Γ ⊢[PRAAx] lt j N) (hs : Γ ⊢[PRAAx] s ≐ pairT a b) :
+    Γ ⊢[PRAAx] cell (table (composed g f) M N s) i j ≐ inst3 g (inst2 f i a) j b := by
+  fail_if_success (ipra_table hi hj [composed, subst_inst2, subst_inst3]; done)
+  ipra_table hi hj [composed, subst_inst2, subst_inst3] with [hs]
+
+#print axioms composed_at
+
 -- Different generators can encode exactly the same table.
 example (x y : PTm n) (h : Γ ⊢[PRAAx] x ≐ y) :
     Γ ⊢[PRAAx] table (fstT (var 2)) M N (pairT x y) ≐ table (var 2) M N y := by
