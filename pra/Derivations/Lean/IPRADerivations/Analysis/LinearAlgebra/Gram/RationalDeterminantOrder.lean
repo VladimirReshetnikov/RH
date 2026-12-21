@@ -15,11 +15,10 @@ set_option maxRecDepth 7800
 namespace LeanProofs.IPRA.Analysis.RationalDeterminantOrder
 
 open_ipra
-open RationalGramPullback (metricGram_right_inverse)
+open RationalGramPullback (metricGram_right_inverse determinant_metricGram)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open RationalArgmin (rationalLE subst_rationalLE)
-open RationalDivision (rationalEq_of_eq rationalEq_trans rationalEq_symm)
-open RationalAlgebra (multiply_commutative)
+open RationalDivision (rationalEq_trans rationalEq_symm)
 open RationalPrimeValuation (nonzero)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (metricGram)
@@ -30,11 +29,9 @@ open RationalGramDiagonal (metric)
 open RationalPositiveDefiniteInverse (cancel_positive_rationalLE
   ratInv subst_ratInv ratInv_nonzero_det ratInv_mul_right
   pd_factor_matEq pd_metric_isDiag rationalLE_of_rationalEq)
-open RationalOrthogonalBasis (matEq_gramMatrix_metricGram
-  positive_square_of_nonzero)
+open RationalOrthogonalBasis (positive_square_of_nonzero)
 open RationalLocalSmith (isDiagMat determinant_diag_eq_prod)
 open RationalPositiveDefiniteHadamard (gramDiagonalCaps symmetric_positive_gram_hadamard)
-open RationalDeterminantGramMatrix (gramMatrix determinant_gram)
 open RationalTriangularDeterminant (diagCellBody)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -53,12 +50,11 @@ theorem diagLe_at {i : PTm n} (h : Γ ⊢[PRAAx] diagLe D S m) (hi : Γ ⊢[PRAA
     Γ ⊢[PRAAx] rationalLE (cell D i i) (cell S i i) := by
   ipra_elim h at i with [hi] using [diagLe,subst_cell,subst_rationalLE]
 
-private theorem caps {D' S' : PTm n} (hd : Γ ⊢[PRAAx] matEq D D' m m)
-    (hs : Γ ⊢[PRAAx] matEq S S' m m) (h : Γ ⊢[PRAAx] diagLe D S m) :
-    Γ ⊢[PRAAx] gramDiagonalCaps diagCellBody D' m S' := by
+private theorem caps {S' : PTm n} (hs : Γ ⊢[PRAAx] matEq S S' m m) (h : Γ ⊢[PRAAx] diagLe D S m) :
+    Γ ⊢[PRAAx] gramDiagonalCaps diagCellBody D m S' := by
   unfold gramDiagonalCaps
-  ipra_enter [hi] with [hd,hs,h] using [subst_matEq,subst_diagLe,subst_cell,subst_rationalLE,subst_inst2]
-  have le := rationalLE_of_rationalEq (matEq_at hd hi hi) (matEq_at hs hi hi) (diagLe_at h hi)
+  ipra_enter [hi] with [hs,h] using [subst_matEq,subst_diagLe,subst_cell,subst_rationalLE,subst_inst2]
+  have le := RationalPositiveDefiniteInverse.rationalLE_of_rationalEq_right (matEq_at hs hi hi) (diagLe_at h hi)
   simpa only [diagCellBody,inst2,subst_cell,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one] using le
 
 theorem diagonalize (ss : Γ ⊢[PRAAx] symmetric S m) (ps : Γ ⊢[PRAAx] positivePivots S m) :
@@ -76,16 +72,11 @@ theorem determinant_le_of_diagonal_basis {B Z : PTm n}
     (eq : Γ ⊢[PRAAx] matEq (metricGram S B m m) Z m m) (dz : Γ ⊢[PRAAx] isDiagMat Z m)
     (diag : Γ ⊢[PRAAx] diagLe (metricGram D B m m) (metricGram S B m m) m) :
     Γ ⊢[PRAAx] rationalLE (determinant D m) (determinant S m) := by
-  have bound := symmetric_positive_gram_hadamard diagCellBody D B m Z sd pd
-    (caps (matEq_symm (matEq_gramMatrix_metricGram D B m)) eq diag)
-  have top := matEq_trans (matEq_gramMatrix_metricGram S B m) eq
-  have prod := rationalEq_trans (determinant_congr_matEq _ _ _ top) (determinant_diag_eq_prod _ _ dz)
-  have h : Γ ⊢[PRAAx] rationalLE (determinant (gramMatrix D B m) m) (determinant (gramMatrix S B m) m) :=
-    RationalPositiveDefiniteInverse.rationalLE_of_rationalEq_right (rationalEq_symm prod) bound.andE₂
+  have bound := symmetric_positive_gram_hadamard diagCellBody D B m Z sd pd (caps eq diag)
+  have prod := rationalEq_trans (determinant_congr_matEq _ _ _ eq) (determinant_diag_eq_prod _ _ dz)
+  have h := RationalPositiveDefiniteInverse.rationalLE_of_rationalEq_right (rationalEq_symm prod) bound.andE₂
   apply cancel_positive_rationalLE (positive_square_of_nonzero nz)
-  exact rationalLE_of_rationalEq
-    (rationalEq_trans (determinant_gram _ _ _) (rationalEq_of_eq (multiply_commutative _ _)))
-    (rationalEq_trans (determinant_gram _ _ _) (rationalEq_of_eq (multiply_commutative _ _))) h
+  exact rationalLE_of_rationalEq (determinant_metricGram D B m) (determinant_metricGram S B m) h
 
 theorem determinant_le (sd : Γ ⊢[PRAAx] symmetric D m) (pd : Γ ⊢[PRAAx] positivePivots D m)
     (ss : Γ ⊢[PRAAx] symmetric S m) (ps : Γ ⊢[PRAAx] positivePivots S m)

@@ -354,7 +354,7 @@ theorem invScale_metric_sandwich (a b : PTm 2) (m x : PTm n)
         (rationalEq_of_eq (diagMat_off m' W i j hi hj miss))))
       (rationalEq_of_eq (diagMat_off m' P i j hi hj miss).eqSymm)
 
-open RationalGramPullback (matEq_gramMatrix_metricGram gramMatrix_pullback)
+open RationalGramPullback (gramMatrix_pullback)
 
 /-- **Scaled-Frame Certificate Identity (`Cᵀ W C = Uᵀ diag(a_i / b_i) U`)**:
 For `1 ≤ b_i` (`i < m`), `W = metric (abWeight a b) m x`, and `C = scaledFrame b U m x`,
@@ -367,11 +367,9 @@ theorem scaled_frame_certificate (a b : PTm 2) (U m x : PTm n)
   let W := metric (abWeight a b) m x
   let D := invScaleDiag b m x
   have self : Γ ⊢[PRAAx] matEq (transpose D m m) D m m := transpose_diagMat m (invScaleList b m x)
-  have pull : Γ ⊢[PRAAx] matEq (gramMatrix W D m) (pivotRatioDiag a b m x) m m := by
-    refine ipra_chain matEq_trans [matEq_gramMatrix_metricGram W D m, ?_, invScale_metric_sandwich a b m x hb]
-    unfold RationalMatrixTraceAndProjectors.metricGram
-    ipra_mat_mul [self]
-  exact gramMatrix_pullback (scaledFrame_eq_matMul b U m x) pull
+  exact gramMatrix_pullback (scaledFrame_eq_matMul b U m x)
+    (matEq_trans (matMul_congr_left D m m m (matMul_congr_left W m m m self))
+      (invScale_metric_sandwich a b m x hb))
 
 /-- If `H₀` agrees cellwise with `Uᵀ diag(a_i / b_i) U`, then `H₀` is certified by the natural
 weights `a_i * b_i` and the row-scaled frame `C = scaledFrame b U m x`. -/

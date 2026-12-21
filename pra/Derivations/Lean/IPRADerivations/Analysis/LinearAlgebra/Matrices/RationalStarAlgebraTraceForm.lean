@@ -2717,12 +2717,9 @@ theorem weightedTraceMetric_gram_factor (w T D C v h : PTm n)
     (hT : Γ ⊢[PRAAx] matEq T (gramMatrix D C h) h h) :
     Γ ⊢[PRAAx] matEq (weightedTraceMetric w T v h)
       (gramMatrix (matKron (diagMat v w) D v v h h) (matKron (identityMat v) C v v h h) (v * h))
-      (v * h) (v * h) := by
-  have hDiag : Γ ⊢[PRAAx] matEq (diagMat v w) (gramMatrix (diagMat v w) (identityMat v) v) v v :=
-    matEq_symm (matEq_trans
-      (RationalGramPullback.matEq_gramMatrix_metricGram (diagMat v w) (identityMat v) v)
-      (RationalGramPullback.metricGram_id_basis (diagMat v w) v))
-  exact matEq_trans (matKron_congr_matEq hDiag hT)
+      (v * h) (v * h) :=
+  matEq_trans
+    (matKron_congr_matEq (matEq_symm (RationalGramPullback.metricGram_id_basis (diagMat v w) v)) hT)
     (matEq_symm (gramMatrix_matKron (diagMat v w) D (identityMat v) C v h))
 
 theorem determinant_weightedTraceMetric (w T v h : PTm n) :

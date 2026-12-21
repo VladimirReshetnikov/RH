@@ -95,7 +95,7 @@ open RationalLocalSmith (isDiagMat subst_isDiagMat isDiagMat_at isDiagMat_diagMa
 open RationalSymmetricFactorization
   (pivot subst_pivot symmetric subst_symmetric symmetric_at positivePivots subst_positivePivots
    symmetric_positive_nonzero scaledFactor pivotWeight positive_pivots_factor_nonzero)
-open RationalGramDiagonal (metric subst_metric subst_positiveWeights)
+open RationalGramDiagonal (metric subst_metric)
 open RationalPositiveDefiniteInverse
   (ratInv subst_ratInv ratInv_mul_right ratInv_symmetric symmetric_to_matEq_transpose
    symmetric_of_matEq_transpose bilinearForm subst_bilinearForm quadForm subst_quadForm
@@ -108,7 +108,7 @@ open RationalMatrixTraceAndProjectors
 open RationalOrthogonalBasis
   (vecZero subst_vecZero positivePivots_zero positivePivots_congr positivePivots_congr_matEq
    positivePivots_one_iff positivePivots_bordered_mp positive_of_rationalEq positive_of_le_pos
-   positive_congr quadForm_pos_or_vecZero subMat_full matEq_gramMatrix_metricGram
+   positive_congr quadForm_pos_or_vecZero subMat_full
    positivePivots_gramMatrix_of_nonzero_det)
 open RationalStarAlgebraTraceForm (blockMetric weightedTraceMetric)
 open RationalPrimeValuation (nonzero)
@@ -1205,17 +1205,9 @@ theorem positivePivots_matKron (A B m₁ m₂ : PTm n)
   have hDKsym := symmetric_of_isDiagMat DK (m₁ * m₂) hDK_diag
   have hGramPos := positivePivots_gramMatrix_of_nonzero_det DK (matKron LA LB m₁ m₁ m₂ m₂)
     (m₁ * m₂) hDKsym hDKpos hLnz
-  have hMG_A : Γ ⊢[PRAAx] matEq A (metricGram DA LA m₁ m₁) m₁ m₁ :=
-    pd_factor_matEq A m₁ hAsym hApos
-  have hMG_B : Γ ⊢[PRAAx] matEq B (metricGram DB LB m₂ m₂) m₂ m₂ :=
-    pd_factor_matEq B m₂ hBsym hBpos
-  have hFullEq : Γ ⊢[PRAAx] matEq
-      (RationalDeterminantGramMatrix.gramMatrix DK (matKron LA LB m₁ m₁ m₂ m₂) (m₁ * m₂))
-      (matKron A B m₁ m₁ m₂ m₂) (m₁ * m₂) (m₁ * m₂) := matEq_trans
-    (matEq_gramMatrix_metricGram DK (matKron LA LB m₁ m₁ m₂ m₂) (m₁ * m₂))
-    (matEq_trans (metricGram_matKron DA DB LA LB m₁ m₁ m₂ m₂)
-      (matKron_congr_matEq (matEq_symm hMG_A) (matEq_symm hMG_B)))
-  exact positivePivots_congr_matEq hFullEq hGramPos
+  have factors := matKron_congr_matEq (pd_factor_matEq A m₁ hAsym hApos) (pd_factor_matEq B m₂ hBsym hBpos)
+  exact positivePivots_congr_matEq
+    (matEq_trans (metricGram_matKron DA DB LA LB m₁ m₁ m₂ m₂) (matEq_symm factors)) hGramPos
 
 theorem positivePivots_blockMetric (T v h : PTm n)
     (hTsym : Γ ⊢[PRAAx] symmetric T h) (hTpos : Γ ⊢[PRAAx] positivePivots T h) :

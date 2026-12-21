@@ -23,10 +23,9 @@ open RationalKroneckerProduct (matKron subst_matKron matKron_congr_matEq metricG
 open RationalLiftChainExchange (metricGram_congr_matEq metricGram_id_basis metricGram_right_factor)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (metricGram subst_metricGram)
-open RationalOrthogonalBasis (matEq_gramMatrix_metricGram)
-open RationalPositiveDefiniteInverse (sameCells_to_matEq)
+open RationalPositiveDefiniteInverse (pd_factor_matEq)
 open RationalSymmetricFactorization (pivotWeight scaledFactor subst_scaledFactor
-  symmetric positivePivots symmetric_positive_certificate)
+  symmetric positivePivots)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {H m i : PTm n}
 
@@ -63,12 +62,10 @@ theorem frame_gram (hs : Γ ⊢[PRAAx] symmetric H m) (hp : Γ ⊢[PRAAx] positi
     let k := m*num 4
     Γ ⊢[PRAAx] matEq (metricGram (identityMat k) (frame H m) k k)
       (matKron H (identityMat (num 4)) m m (num 4) (num 4)) k k := by
-  have h := matEq_trans (sameCells_to_matEq (symmetric_positive_certificate H m hs hp))
-    (matEq_gramMatrix_metricGram _ _ _)
   refine matEq_trans (metricGram_right_factor _ _ _ _ _ _)
     (matEq_trans (metricGram_congr_matEq (diagonalFrame_gram _ _ _) (matEq_refl _ _ _)) ?_)
   exact matEq_trans (metricGram_matKron _ _ _ _ _ _ _ _)
-    (matKron_congr_matEq (matEq_symm h) (metricGram_id_basis _ _))
+    (matKron_congr_matEq (matEq_symm (pd_factor_matEq H m hs hp)) (metricGram_id_basis _ _))
 
 #print axioms diagonalFrame_gram
 #print axioms frame_gram

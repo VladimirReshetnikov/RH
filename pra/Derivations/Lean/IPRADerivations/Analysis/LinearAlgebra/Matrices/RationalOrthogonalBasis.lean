@@ -1999,8 +1999,7 @@ theorem positivePivots_gramMatrix_of_nonzero_det (G B m : PTm n)
     (hGsym : Γ ⊢[PRAAx] symmetric G m) (hGpos : Γ ⊢[PRAAx] positivePivots G m)
     (hBnz : Γ ⊢[PRAAx] nonzero (determinant B m)) :
     Γ ⊢[PRAAx] positivePivots (gramMatrix G B m) m :=
-  positivePivots_congr_matEq (matEq_symm (matEq_gramMatrix_metricGram G B m))
-    (positivePivots_metricGram_of_leftInv G (ratInv B m) B m m hGsym hGpos (ratInv_mul_left B m hBnz))
+  positivePivots_metricGram_of_leftInv G (ratInv B m) B m m hGsym hGpos (ratInv_mul_left B m hBnz)
 
 /-! ## Section 2: `G`-Orthogonal Projector Uniqueness and Subspace Algebra -/
 
@@ -3588,9 +3587,7 @@ theorem completeBasis_gram_positivePivots (G V₀ m r₀ : PTm n)
     (hGsym : Γ ⊢[PRAAx] symmetric G m) (hGpos : Γ ⊢[PRAAx] positivePivots G m)
     (hPos0 : Γ ⊢[PRAAx] positivePivots (metricGram G V₀ m r₀) r₀) :
     Γ ⊢[PRAAx] positivePivots (gramMatrix G (completeBasis G V₀ m r₀) m) m :=
-  positivePivots_congr_matEq
-    (matEq_symm (matEq_gramMatrix_metricGram G (completeBasis G V₀ m r₀) m))
-    (completeBasis_rank_eq_m G V₀ m r₀ hGsym hGpos hPos0).andE₂.andE₂.andE₁
+  (completeBasis_rank_eq_m G V₀ m r₀ hGsym hGpos hPos0).andE₂.andE₂.andE₁
 
 /-- The completed auxiliary basis `completeBasis G V₀ m r₀` has nonzero determinant. -/
 theorem completeBasis_nonzero_det (G V₀ m r₀ : PTm n)
@@ -3598,10 +3595,9 @@ theorem completeBasis_nonzero_det (G V₀ m r₀ : PTm n)
     (hPos0 : Γ ⊢[PRAAx] positivePivots (metricGram G V₀ m r₀) r₀) :
     Γ ⊢[PRAAx] nonzero (determinant (completeBasis G V₀ m r₀) m) := by
   let B := completeBasis G V₀ m r₀
-  have hPosBm := (completeBasis_rank_eq_m G V₀ m r₀ hGsym hGpos hPos0).andE₂.andE₂.andE₁
-  have hMetNZ : Γ ⊢[PRAAx] nonzero (determinant (metricGram G B m m) m) :=
-    symmetric_positive_nonzero (metricGram G B m m) m (metricGram_symmetric G B m m hGsym) hPosBm
-  exact (metricGram_nonzero_factors hMetNZ).andE₂
+  have pos := completeBasis_gram_positivePivots G V₀ m r₀ hGsym hGpos hPos0
+  have nz := symmetric_positive_nonzero (metricGram G B m m) m (metricGram_symmetric G B m m hGsym) pos
+  exact (metricGram_nonzero_factors nz).andE₂
 
 /-- Packed two-cohort parameters `(r₀, ((a₁, d₁), (a₂, d₂)))` for `GramLogBound` column bounds. -/
 def twoCohortParam (r₀ a₁ d₁ a₂ d₂ : PTm n) : PTm n :=
@@ -3755,9 +3751,7 @@ theorem completeBasis_diag_caps_two_cohort (G V₀ m r₀ a₁ d₁ a₂ d₂ : 
   have hSub : Δ ⊢[PRAAx] matEq (subMat B₁ zero zero m₁ r₀₁) V₀₁ m₁ r₀₁ := hRK.andE₂.andE₂.andE₂.andE₁
   have hIdx : Δ ⊢[PRAAx] absorbIdxMatch B₁ (identityMat m₁) m₁ r₀₁ idx₁ gain₁ m₁ :=
     hRK.andE₂.andE₂.andE₂.andE₂
-  have hDiagEq : Δ ⊢[PRAAx] rationalEq (cell (gramMatrix G₁ B₁ m₁) i i) (quadForm G₁ (colVec B₁ m₁ i) m₁) :=
-    rationalEq_trans (matEq_at (matEq_gramMatrix_metricGram G₁ B₁ m₁) hi hi)
-      (metricGram_diag_eq_quadForm G₁ B₁ m₁ m₁ i hi)
+  have hDiagEq := metricGram_diag_eq_quadForm G₁ B₁ m₁ m₁ i hi
   refine .orE (lt_or_le i r₀₁) ?_ ?_
   · let Δ₁ := lt i r₀₁ :: Δ
     have hiR₀ : Δ₁ ⊢[PRAAx] lt i r₀₁ := Prf.hyp0
