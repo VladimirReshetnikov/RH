@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.TableEntries
 import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadMatrixTrace
 import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadProjectorSymmetry
 
@@ -13,6 +14,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadMatrixTrace
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
+open LeanProofs.IPRA.Foundations.MasterCertificate (subst_entry)
+open LeanProofs.IPRA.Foundations.Table (sameCells sameList sameCells_at coordinateTable coordinate_eq_iff)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalConjugation (point_congr)
 open GaussianRationalMatrixFiniteSums (scalar_body_at subst_scalarData)
@@ -34,26 +37,27 @@ ipra_subst same [Syn.subst_shift,Syn.shift_subst]
 
 variable {A B C M N : PTm n}
 
+private theorem same_eq : same A B M N = sameCells A B M N := by
+  simp only [same, row, sameCells, sameList, cell, Syn.shift, subst_entry]
+
 theorem read (h : Γ ⊢[PRAAx] same A B M N) {i j : PTm n}
     (hi : Γ ⊢[PRAAx] lt i M) (hj : Γ ⊢[PRAAx] lt j N) :
     Γ ⊢[PRAAx] cell A i j ≐ cell B i j := by
-  have r : Γ ⊢[PRAAx] row A B N i := by ipra_elim h at i with [hi] using [same,subst_row]
-  ipra_elim r at j with [hj] using [row,subst_cell]
+  rw [same_eq] at h
+  exact sameCells_at h hi hj
 
-theorem flip (h : Γ ⊢[PRAAx] same A B M N) : Γ ⊢[PRAAx] same B A M N := by
-  unfold same
-  ipra_enter [hi] with [h] using [subst_same]
-  unfold row
-  ipra_enter [hj] with [hi,h] using [subst_same]
-  exact (read h hi hj).eqSymm
+theorem same_iff_coordinates (A B M N : PTm n) : Γ ⊢[PRAAx]
+    Fm.iff (coordinateTable A M N ≐ coordinateTable B M N) (same A B M N) := by
+  rw [same_eq]
+  exact coordinate_eq_iff _ _ _ _
+
+theorem flip (h : Γ ⊢[PRAAx] same A B M N) : Γ ⊢[PRAAx] same B A M N :=
+  (same_iff_coordinates _ _ _ _).iffMp ((same_iff_coordinates _ _ _ _).iffMpr h).eqSymm
 
 theorem chain (h : Γ ⊢[PRAAx] same A B M N) (g : Γ ⊢[PRAAx] same B C M N) :
-    Γ ⊢[PRAAx] same A C M N := by
-  unfold same
-  ipra_enter [hi] with [h,g] using [subst_same]
-  unfold row
-  ipra_enter [hj] with [hi,h,g] using [subst_same]
-  exact (read h hi hj).eqTrans (read g hi hj)
+    Γ ⊢[PRAAx] same A C M N :=
+  (same_iff_coordinates _ _ _ _).iffMp (((same_iff_coordinates _ _ _ _).iffMpr h).eqTrans
+    ((same_iff_coordinates _ _ _ _).iffMpr g))
 
 theorem trace_eq (h : Γ ⊢[PRAAx] same A B M M) : Γ ⊢[PRAAx] tr A M ≐ tr B M := by
   refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_

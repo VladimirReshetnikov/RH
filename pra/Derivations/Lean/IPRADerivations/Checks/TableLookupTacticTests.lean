@@ -62,8 +62,10 @@ example (x : PTm n) : Γ ⊢[PRAAx] x ≐ x := by
 
 -- Even matching lengths and all in-range entries do not determine an
 -- arbitrary code. A row may retain a tail beyond its declared length.
-open LeanProofs.IPRA.Foundations.Table (scalarShape)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry drop_zero)
+open LeanProofs.IPRA.Foundations.Table (scalarShape coordinateTable coordinate_eq_iff)
+open LeanProofs.IPRA.Foundations.MasterCertificate
+  (entry drop_zero sequence sequence_decode stack_succ stack_zero)
+open LeanProofs.IPRA.Foundations.Table (coordinate_at coordinate_row_at)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr length)
 open RationalTableExt (sameCells sameList)
 
@@ -83,16 +85,32 @@ private theorem raw_shape (t : PTm n) : Γ ⊢[PRAAx] scalarShape (raw t) one on
   ipra_enter [hi] using [raw, box, subst_pairT]
   exact (congrFst (read_box _ _ _)).eqTrans (fst_pair _ _)
 
+private theorem single_code (f : PTm 2) (x a : PTm n)
+    (h : Γ ⊢[PRAAx] entry (sequence f one x) zero ≐ a) :
+    Γ ⊢[PRAAx] sequence f one x ≐ box a zero := by
+  have first := (sequence_decode f (x := x) (show Γ ⊢[PRAAx] lt zero one from le_refl one)).eqSymm.eqTrans h
+  exact Common.congrPairT (.eqRefl one)
+    ((stack_succ f zero x).eqTrans (Common.congrPairT first (stack_zero f x)))
+
+-- Rebuilding the one-by-one rectangle erases the unused tail for every `t`.
+example (t : PTm n) : Γ ⊢[PRAAx] coordinateTable (raw t) one one ≐ raw zero := by
+  have row := coordinate_row_at (raw t) one one zero (Γ := Γ) (le_refl one)
+  have cell0 := coordinate_at (raw t) one one (i := zero) (j := zero) (Γ := Γ) (le_refl one) (le_refl one)
+  refine single_code _ _ _ (row.eqTrans (single_code _ _ _ ?_))
+  exact (entry_congr row.eqSymm (.eqRefl _)).eqTrans (cell0.eqTrans (read_raw t _ _))
+
 -- The two codes are 962 and 50 respectively.
 example : Γ ⊢[PRAAx] scalarShape (raw one) one one ⋏ scalarShape (raw zero) one one ⋏
-    sameCells (raw one) (raw zero) one one ⋏ neg (raw one ≐ raw zero) := by
-  refine .andI (raw_shape one) (.andI (raw_shape zero) (.andI ?_ ?_))
-  · unfold sameCells sameList
+    sameCells (raw one) (raw zero) one one ⋏
+    coordinateTable (raw one) one one ≐ coordinateTable (raw zero) one one ⋏ neg (raw one ≐ raw zero) := by
+  have cells : Γ ⊢[PRAAx] sameCells (raw one) (raw zero) one one := by
+    unfold sameCells sameList
     ipra_enter [hi, hj] using [raw, box, subst_pairT]
     exact (read_raw one _ _).eqTrans (read_raw zero _ _).eqSymm
-  · refine .impI ?_
-    have h : (raw one ≐ raw zero) :: Γ ⊢[PRAAx] raw one ≐ raw zero := .hyp0
-    have rows := (pair_components (pair_components h).andE₂).andE₁
-    exact succ_ne_zero (pair_components (pair_components rows).andE₂).andE₂
+  refine .andI (raw_shape one) (.andI (raw_shape zero)
+    (.andI cells (.andI ((coordinate_eq_iff _ _ _ _).iffMpr cells) (.impI ?_))))
+  have h : (raw one ≐ raw zero) :: Γ ⊢[PRAAx] raw one ≐ raw zero := .hyp0
+  have rows := (pair_components (pair_components h).andE₂).andE₁
+  exact succ_ne_zero (pair_components (pair_components rows).andE₂).andE₂
 
 end LeanProofs.IPRA.Analysis.TableLookupTests

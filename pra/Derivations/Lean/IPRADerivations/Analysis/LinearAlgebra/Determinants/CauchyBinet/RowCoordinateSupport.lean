@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.TableEntries
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.CauchyBinet.RowVaryingSupport
 import IPRADerivations.Analysis.RationalArithmetic.Spans.RankAndAnnihilators.GaussianRationalPrefixSpanRankBound
 import IPRADerivations.Core.BinderTactics
@@ -16,8 +17,8 @@ open_ipra exports
 open TerminalRowRejectedMask
   (rejectedMask subst_rejectedMask rejected_mask_rows_member rejected_mask_bound rejected_mask_omission_at)
 open TerminalRowSupportMinimum
-  (maskedRows subst_maskedRows retained_cases masked_row_retained masked_row_omitted zero_row_at
-    eligible masked_rows_shape omega subst_omega omittedBody omitted_body_at omittedWeight omega_le_omitted)
+  (maskedRows subst_maskedRows retained_cases masked_row_retained masked_row_omitted zero_row_at eligible
+   masked_rows_shape omega subst_omega omittedBody omitted_body_at omega_le_omitted)
 open TerminalRowMinor (rowSelectionTable)
 open TerminalRowMultiplicity (digitRows)
 open TerminalRowSpanWeight (validityData)
@@ -26,8 +27,6 @@ open TerminalRowRankInduction (path_extension_product_bound)
 open TerminalRowExtensionBound (selectionData)
 open TerminalRowMinorSupport (minorSupportWeightB)
 open LeanProofs.IPRA.Foundations.RuntimePermutationFactorialBound (factorial)
-open LeanProofs.IPRA.Analysis.GaussianRationalFiberVandermonde
-  (table table_lookup table_row table_length table_row_length subst_table row subst_row)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
 open LeanProofs.IPRA.Analysis.GaussianRationalRowElimination (shape)
 open LeanProofs.IPRA.Analysis.GaussianRationalRowSpan (subst_membership membership_at)
@@ -44,35 +43,12 @@ set_option autoImplicit false
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private def coordinateBody : PTm 3 := cell (var 2) (var 0) (var 1)
-
-/-- The table obtained by keeping the first `N` columns of the ambient rows. -/
-def coordinateTable (B b N : PTm n) : PTm n := table coordinateBody b N B
-
-ipra_subst coordinateTable [subst_table]
-
-/-- The corresponding row program produces just the selected coordinates. -/
-def coordinateRow (B i N : PTm n) : PTm n := row coordinateBody N B i
-
-ipra_subst coordinateRow [subst_row]
-
-/-- A row of the first-coordinate table is the checked coordinate row. -/
-theorem coordinate_row_at (B b N i : PTm n) (hi : Γ ⊢[PRAAx] lt i b) :
-    Γ ⊢[PRAAx] entry (coordinateTable B b N) i ≐ coordinateRow B i N :=
-  table_row coordinateBody b N B i hi
-
-/-- The coordinate presentation reads the unmodified ambient cell. -/
-theorem coordinate_at (B b N : PTm n) {i j : PTm n}
-    (hi : Γ ⊢[PRAAx] lt i b) (hj : Γ ⊢[PRAAx] lt j N) :
-    Γ ⊢[PRAAx] cell (coordinateTable B b N) i j ≐ cell B i j := by
-  refine (table_lookup coordinateBody b N B i j hi hj).eqTrans ?_
-  simp only [coordinateBody, subst_cell, Syn.subst_var, Matrix.cons_val_zero,
-    Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
-  exact .eqRefl _
+export LeanProofs.IPRA.Foundations.Table
+  (coordinateTable subst_coordinateTable coordinateRow subst_coordinateRow coordinate_row_at coordinate_at)
 
 /-- The first-coordinate cut is always of the declared rectangular shape. -/
 theorem coordinate_shape (B b N : PTm n) : Γ ⊢[PRAAx] shape (coordinateTable B b N) b N :=
-  .andI (table_length _ _ _ _) (by ipra_enter [hi]; exact table_row_length _ _ _ _ (var 0) hi)
+  LeanProofs.IPRA.Foundations.Table.coordinate_shape B b N
 
 private theorem masked_coordinate_at (B b V N m : PTm n) {i j : PTm n}
     (hNV : Γ ⊢[PRAAx] le N V) (hi : Γ ⊢[PRAAx] lt i b) (hj : Γ ⊢[PRAAx] lt j N) :

@@ -178,9 +178,25 @@ The [test](../../Checks/TableLookupTacticTests.lean) proves in iPRA that
 the two matrices agree on every cell in the rectangle and have distinct
 codes. The table constructor always ends each stack with zero.
 
+For arbitrary input codes, [`coordinateTable A M N`](../../Foundations/TableEntries.lean)
+reads the specified rectangle and packs it into a fresh table. Import
+`IPRADerivations.Foundations.TableEntries` and open
+`LeanProofs.IPRA.Foundations.Table`. The theorem `coordinate_eq_iff` gives
+
+```lean
+Γ ⊢[PRAAx] Fm.iff (coordinateTable A M N ≐ coordinateTable B M N)
+  (sameCells A B M N)
+```
+
+The input codes need no shape assumptions. Copying the one-cell
+rectangle above sends both `962` and `50` to `50`. The test proves the
+same result for any unused tail on that row. Copying a generated table
+at its own dimensions preserves its code (`coordinate_of_table`), so
+repeating the copy does nothing (`coordinate_idempotent`).
+
 For two tables *generated* at the same dimensions, equality of the
 entry codes does imply equality of the full codes. The hypothesis of
-[`RationalTableExt.table_ext`](Matrices/RationalTableExt.lean) is
+[`RationalTableExt.table_ext`](../../Foundations/TableEntries.lean) is
 
 ```lean
 Γ ⊢[PRAAx] sameCells (table f m k x) (table g m k y) m k
@@ -190,7 +206,7 @@ It gives `Γ ⊢[PRAAx] table f m k x ≐ table g m k y`. The programs
 `f` and `g` and their parameters can differ. Rational equality alone leaves
 the choice of numerator and denominator open.
 
-Use `ipra_table_ext [hi, hj]` to apply this theorem and introduce the
+Use [`ipra_table_ext [hi, hj]`](Matrices/RationalTableExt.lean) to apply this theorem and introduce the
 two indices and their bounds. For example,
 [`sum_code_eq`](Matrices/RationalMatrixSumCode.lean) carries a hypothesis
 `h` under both binders and finishes with the corresponding entry lemma.
@@ -2225,7 +2241,7 @@ to estimates on the pairings of individual summands.
 [masked matrices](Matrices/RationalMaskedMatrix.lean).
 [Grouped pairings](Matrices/RationalGroupedPairing.lean) use this
 partition to construct the two factors.
-[Table extensionality](Matrices/RationalTableExt.lean) upgrades
+[Table extensionality](../../Foundations/TableEntries.lean) upgrades
 [entrywise agreement of summands](Matrices/RationalMatrixSumCode.lean)
 to equality of the matrix sum codes. [Rows](Matrices/RationalRectangularRows.lean)
 and [rectangular products](Matrices/RationalRectangularProduct.lean)
