@@ -34,7 +34,7 @@ open GaussianRationalCoefficientScaling (qmul_add)
 open GaussianRationalNaturalScale (naturalPoint natural_point_zero natural_point_one subst_naturalPoint)
 open SourceCoefficientReductionSignedScalar
   (signed_congr signed_congr_parts signed_zero signed_one signed_add signed_neg signed_canonical)
-open GaussianRationalFiberVandermonde (table table_lookup subst_table delta subst_delta
+open GaussianRationalFiberVandermonde (table subst_table delta subst_delta
   delta_canonical)
 open GaussianRationalLagrangeCardinals (delta_equal delta_unequal)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
@@ -197,30 +197,17 @@ theorem primeBlock_at (p i j : PTm n) (hi : Γ ⊢[PRAAx] lt i (pred p))
     (hj : Γ ⊢[PRAAx] lt j (pred p)) :
     Γ ⊢[PRAAx] cell (primeBlock p) i j ≐
       sel (eqb i j) (naturalPoint (pred p)) (qnegative qone) := by
-  refine (table_lookup primeBlockBody (pred p) (pred p) p i j hi hj).eqTrans ?_
-  simp only [primeBlockBody, sel, PTm.subst_add, PTm.subst_mul, PTm.subst_monus, one,
-    ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, subst_eqb, subst_naturalPoint,
-    PTm.subst_pred, subst_qnegative, subst_qone, Syn.subst_var, Matrix.cons_val_zero,
-    Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
-  exact .eqRefl _
+  ipra_table hi hj [primeBlockBody, sel, one, subst_naturalPoint, subst_qnegative, subst_qone]
 
 theorem primeInv_at (p i j : PTm n) (hi : Γ ⊢[PRAAx] lt i (pred p))
     (hj : Γ ⊢[PRAAx] lt j (pred p)) :
     Γ ⊢[PRAAx] cell (primeInv p) i j ≐ qadd (delta i j) qone := by
-  refine (table_lookup primeInvBody (pred p) (pred p) zero i j hi hj).eqTrans ?_
-  simp only [primeInvBody, subst_qadd, subst_delta, subst_qone, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one]
-  exact .eqRefl _
+  ipra_table hi hj [primeInvBody, subst_qadd, subst_delta, subst_qone]
 
 theorem primeInvFrame_at (p r c : PTm n) (hr : Γ ⊢[PRAAx] lt r p)
     (hc : Γ ⊢[PRAAx] lt c (pred p)) :
     Γ ⊢[PRAAx] cell (primeInvFrame p) r c ≐ sel (eqb r (pred p)) qone (delta r c) := by
-  refine (table_lookup primeInvFrameBody p (pred p) (pred p) r c hr hc).eqTrans ?_
-  simp only [primeInvFrameBody, sel, PTm.subst_add, PTm.subst_mul, PTm.subst_monus, one,
-    ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, subst_eqb, subst_qone, subst_delta,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-    Matrix.head_cons, Matrix.tail_cons]
-  exact .eqRefl _
+  ipra_table hr hc [primeInvFrameBody, sel, one, subst_qone, subst_delta]
 
 theorem integerCells_primeBlock (p : PTm n) :
     Γ ⊢[PRAAx] integerCells (primeBlock p) (pred p) := by

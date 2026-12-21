@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.TableLookupTactic
 import IPRADerivations.Analysis.RationalArithmetic.Spans.RankAndAnnihilators.GaussianRationalOriginalSpanRank
 import IPRADerivations.Analysis.RationalArithmetic.Spans.RankAndAnnihilators.GaussianRationalRightMapComposition
 import IPRADerivations.Analysis.RationalArithmetic.Spans.RankAndAnnihilators.GaussianRationalRowIndependence
@@ -14,7 +15,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianRationalFullRowInverse
 open_ipra exports
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalSyntheticDivision (qmul_congr)
-open GaussianRationalFiberVandermonde (delta subst_delta delta_canonical table subst_table table_lookup)
+open GaussianRationalFiberVandermonde (delta subst_delta delta_canonical table subst_table)
 open GaussianRationalMatrixFiniteSums (scalarDot subst_scalarData scalar_body_at deltaSum delta_body_at)
 open GaussianRationalLagrangeCardinals (delta_symm)
 open GaussianRationalRightMapComposition (right_map_assoc_at)
@@ -60,13 +61,7 @@ private theorem inverse_at (A N L k j : PTm n) (hk : Γ ⊢[PRAAx] lt k L)
     (hj : Γ ⊢[PRAAx] lt j N) :
     Γ ⊢[PRAAx] cell (inverse A N L) k j ≐
       entry (weights (transpose A N L) L N (unitColumn N j)) k := by
-  refine (table_lookup inverseBody L N (pairT (transpose A N L) (pairT L N)) k j hk hj).eqTrans ?_
-  simp only [inverseBody,subst_entry,subst_weights,subst_unitColumn,subst_fstT,subst_sndT,Syn.subst_var,
-    Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two]
-  have hD := snd_pair (Γ := Γ) (transpose A N L) (pairT L N)
-  ipra_congr (entry (weights (var 0) (var 1) (var 2) (unitColumn (var 2) (var 3))) (var 4) : PTm 5)
-    with [fst_pair (transpose A N L) (pairT L N), (congrFst hD).eqTrans (fst_pair L N),
-      (congrSnd hD).eqTrans (snd_pair L N), .eqRefl j, .eqRefl k]
+  ipra_table hk hj [inverseBody, subst_entry, subst_weights, subst_unitColumn]
 
 private theorem dot_weights (A N L i j : PTm n)
     (hi : Γ ⊢[PRAAx] lt i N) (hj : Γ ⊢[PRAAx] lt j N) :

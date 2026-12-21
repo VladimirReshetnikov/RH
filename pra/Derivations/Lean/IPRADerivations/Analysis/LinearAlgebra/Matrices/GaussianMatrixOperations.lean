@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.TableLookupTactic
 import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianPullbackAdjoint
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.SpecialMatrices.GaussianScalarIdentityDeterminant
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
@@ -19,19 +20,18 @@ open LeanProofs.IPRA.Foundations.BoundedReflection (allB all_cases all_elim all_
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalConjugation (point point_add point_sub point_mul point_zero point_one point_congr
   point_canonical subst_point)
-open GaussianRationalFiberVandermonde (table subst_table table_lookup delta delta_canonical subst_delta)
-open GaussianRationalHorner (qzero qadd qmul canonical qadd_canonical qmul_canonical subst_qadd subst_qmul)
+open GaussianRationalFiberVandermonde (table subst_table delta delta_canonical subst_delta)
+open GaussianRationalHorner (qadd qmul canonical qadd_canonical qmul_canonical subst_qadd subst_qmul)
 open GaussianRationalLagrangeCardinals (delta_equal delta_unequal)
-open GaussianRationalMatrixFiniteSums (scalarBody scalarData scalar_body_at subst_scalarData)
+open GaussianRationalMatrixFiniteSums (scalar_body_at subst_scalarData)
 open GaussianRationalMetric (qsub subst_qsub qsub_canonical)
 open GaussianRationalRightInverseRank (identityCells identityRow subst_identityRow subst_identityCells identity_dot)
 open GaussianRationalRightMapComposition (columnVector column_vector_at dot_column)
 open GaussianRationalRightMapRank (rightMap right_map_cell subst_rightMap)
-open GaussianRationalSyntheticDivision (qone qone_canonical qzero_canonical qadd_congr qmul_congr qsub_congr)
-open GaussianScalarColumnSelection (cell_congr)
+open GaussianRationalSyntheticDivision (qone qadd_congr qmul_congr qsub_congr)
 open GaussianScalarIdentityDeterminant (identityTable subst_identityTable identity_lookup)
 open GaussianTranslatedNonconstant (recode recode_congr recode_eq)
-open SpreadMatrixTrace (same row subst_same subst_row read flip chain pre post assoc star reverse_product)
+open SpreadMatrixTrace (same row subst_same subst_row read flip chain pre post assoc reverse_product)
 open SpreadOrthogonalProjector (adjoint subst_adjoint adjoint_at involution)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -89,26 +89,15 @@ theorem same_refl (A M N : PTm n) : Γ ⊢[PRAAx] same A A M N := by
 
 theorem matAdd_at (A B M N i j : PTm n) (hi : Γ ⊢[PRAAx] lt i M) (hj : Γ ⊢[PRAAx] lt j N) :
     Γ ⊢[PRAAx] cell (matAdd A B M N) i j ≐ qadd (cell A i j) (cell B i j) := by
-  refine (table_lookup matAddBody M N (pairT A B) i j hi hj).eqTrans ?_
-  simp only [matAddBody,subst_qadd,subst_cell,subst_fstT,subst_sndT,Syn.subst_var,
-    Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons]
-  exact qadd_congr (cell_congr (fst_pair _ _) (.eqRefl _) (.eqRefl _))
-    (cell_congr (snd_pair _ _) (.eqRefl _) (.eqRefl _))
+  ipra_table hi hj [matAddBody, subst_qadd, subst_cell]
 
 theorem matSub_at (A B M N i j : PTm n) (hi : Γ ⊢[PRAAx] lt i M) (hj : Γ ⊢[PRAAx] lt j N) :
     Γ ⊢[PRAAx] cell (matSub A B M N) i j ≐ qsub (cell A i j) (cell B i j) := by
-  refine (table_lookup matSubBody M N (pairT A B) i j hi hj).eqTrans ?_
-  simp only [matSubBody,subst_qsub,subst_cell,subst_fstT,subst_sndT,Syn.subst_var,
-    Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons]
-  exact qsub_congr (cell_congr (fst_pair _ _) (.eqRefl _) (.eqRefl _))
-    (cell_congr (snd_pair _ _) (.eqRefl _) (.eqRefl _))
+  ipra_table hi hj [matSubBody, subst_qsub, subst_cell]
 
 theorem matScale_at (c A M N i j : PTm n) (hi : Γ ⊢[PRAAx] lt i M) (hj : Γ ⊢[PRAAx] lt j N) :
     Γ ⊢[PRAAx] cell (matScale c A M N) i j ≐ qmul c (cell A i j) := by
-  refine (table_lookup matScaleBody M N (pairT c A) i j hi hj).eqTrans ?_
-  simp only [matScaleBody,subst_qmul,subst_cell,subst_fstT,subst_sndT,Syn.subst_var,
-    Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons]
-  exact qmul_congr (fst_pair _ _) (cell_congr (snd_pair _ _) (.eqRefl _) (.eqRefl _))
+  ipra_table hi hj [matScaleBody, subst_qmul, subst_cell]
 
 theorem matId_at (N i j : PTm n) (hi : Γ ⊢[PRAAx] lt i N) (hj : Γ ⊢[PRAAx] lt j N) :
     Γ ⊢[PRAAx] cell (matId N) i j ≐ delta i j :=

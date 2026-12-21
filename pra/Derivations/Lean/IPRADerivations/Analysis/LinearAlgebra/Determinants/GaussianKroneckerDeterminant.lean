@@ -42,7 +42,7 @@ open GaussianRationalValueEquality
   (valueEqual value_equal_of_code value_equal_refl recode_equal_of_equal_values qmul_right_recode_equal)
 open GaussianRationalFiniteSum (multiply_body_at sum_multiply)
 open GaussianRationalBlockSums (block_body_at sum_blocks)
-open GaussianRationalFiberVandermonde (table table_lookup subst_table)
+open GaussianRationalFiberVandermonde (table subst_table)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalRightMapRank (rightMap right_map_cell subst_rightMap)
 open GaussianRationalMatrixFiniteSums
@@ -123,10 +123,7 @@ ipra_subst reTable [subst_table]
 private theorem reTable_at (A m i j : PTm n) (hi : Γ ⊢[PRAAx] lt i m)
     (hj : Γ ⊢[PRAAx] lt j m) :
     Γ ⊢[PRAAx] cell (reTable A m) i j ≐ fstT (cell A i j) := by
-  refine (table_lookup _ m m A i j hi hj).eqTrans ?_
-  simp only [subst_fstT, subst_cell, Syn.subst_var, Matrix.cons_val_zero,
-    Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
-  exact .eqRefl _
+  ipra_table hi hj [subst_cell]
 
 theorem isIntCell_scalarDet {A m : PTm n} (h : Γ ⊢[PRAAx] integerCells A m) :
     Γ ⊢[PRAAx] isIntCell (scalarDet A m) := by
@@ -329,23 +326,6 @@ private theorem kron_lt_mul {i1 m1 i2 m2 : PTm n}
     Γ ⊢[PRAAx] lt (m2 * i1 + i2) (m1 * m2) :=
   lt_congr (congrAdd (mul_comm i1 m2) (.eqRefl i2)) (.eqRefl _) (Order.mul_add_lt_mul hi1 hi2)
 
-private theorem kron_body_at (A B m2 n2 r c : PTm n) :
-    Γ ⊢[PRAAx] inst3 kronBody r c (pairT (pairT A B) (pairT m2 n2)) ≐
-      kronProduct A B m2 n2 r c := by
-  have h1 := fst_pair (Γ := Γ) (pairT A B) (pairT m2 n2)
-  have h2 := snd_pair (Γ := Γ) (pairT A B) (pairT m2 n2)
-  have hA := (congrFst h1).eqTrans (fst_pair A B)
-  have hB := (congrSnd h1).eqTrans (snd_pair A B)
-  have hm2 := (congrFst h2).eqTrans (fst_pair m2 n2)
-  have hn2 := (congrSnd h2).eqTrans (snd_pair m2 n2)
-  simp only [inst3, kronBody, subst_kronProduct, subst_fstT, subst_sndT, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
-  exact qmul_congr
-    (by ipra_congr (cell (var 0) (quo (var 1) (var 2)) (quo (var 3) (var 4)) : PTm 5)
-      with [hA, .eqRefl r, hm2, .eqRefl c, hn2] using [subst_cell, subst_ap2])
-    (by ipra_congr (cell (var 0) (rem (var 1) (var 2)) (rem (var 3) (var 4)) : PTm 5)
-      with [hB, .eqRefl r, hm2, .eqRefl c, hn2] using [subst_cell, subst_ap2])
-
 theorem kron_read (A B m1 n1 m2 n2 i1 i2 j1 j2 : PTm n)
     (hi1 : Γ ⊢[PRAAx] lt i1 m1) (hi2 : Γ ⊢[PRAAx] lt i2 m2)
     (hj1 : Γ ⊢[PRAAx] lt j1 n1) (hj2 : Γ ⊢[PRAAx] lt j2 n2) :
@@ -353,17 +333,14 @@ theorem kron_read (A B m1 n1 m2 n2 i1 i2 j1 j2 : PTm n)
       qmul (cell A i1 j1) (cell B i2 j2) := by
   have hr := kron_lt_mul hi1 hi2
   have hc := kron_lt_mul hj1 hj2
-  have hLook := (table_lookup kronBody (m1 * m2) (n1 * n2) (pairT (pairT A B) (pairT m2 n2))
-    (m2 * i1 + i2) (n2 * j1 + j2) hr hc).eqTrans (kron_body_at A B m2 n2 _ _)
+  have hLook : Γ ⊢[PRAAx] cell (kron A B m1 n1 m2 n2) (m2 * i1 + i2) (n2 * j1 + j2) ≐
+      kronProduct A B m2 n2 (m2 * i1 + i2) (n2 * j1 + j2) := by
+    ipra_table hr hc [kronBody, subst_kronProduct]
   have hQR := div_mod_unique_at (succ_pred_of_lt hi2) (.eqRefl (m2 * i1 + i2)) hi2
   have hQC := div_mod_unique_at (succ_pred_of_lt hj2) (.eqRefl (n2 * j1 + j2)) hj2
-  have hA : Γ ⊢[PRAAx] cell A (quo (m2 * i1 + i2) m2) (quo (n2 * j1 + j2) n2) ≐ cell A i1 j1 := by
-    ipra_congr (cell (var 0) (var 1) (var 2) : PTm 3)
-      with [.eqRefl A, hQR.andE₁, hQC.andE₁] using [subst_cell]
-  have hB : Γ ⊢[PRAAx] cell B (rem (m2 * i1 + i2) m2) (rem (n2 * j1 + j2) n2) ≐ cell B i2 j2 := by
-    ipra_congr (cell (var 0) (var 1) (var 2) : PTm 3)
-      with [.eqRefl B, hQR.andE₂, hQC.andE₂] using [subst_cell]
-  exact hLook.eqTrans (qmul_congr hA hB)
+  exact hLook.eqTrans (qmul_congr
+    (GaussianScalarColumnSelection.cell_congr (.eqRefl A) hQR.andE₁ hQC.andE₁)
+    (GaussianScalarColumnSelection.cell_congr (.eqRefl B) hQR.andE₂ hQC.andE₂))
 
 theorem kron_isKron (A B m1 n1 m2 n2 : PTm n) :
     Γ ⊢[PRAAx] isKron (kron A B m1 n1 m2 n2) A B m1 n1 m2 n2 := by

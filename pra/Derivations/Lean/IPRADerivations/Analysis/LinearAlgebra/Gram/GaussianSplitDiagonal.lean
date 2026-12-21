@@ -26,7 +26,7 @@ open GaussianRationalConjugation (point_mul point_involution_canonical point poi
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalNaturalScale (naturalPoint)
 open GaussianTranslatedNonconstant (recode_eq)
-open GaussianRationalFiberVandermonde (table table_lookup subst_table)
+open GaussianRationalFiberVandermonde (table subst_table)
 open GaussianRationalLagrangeCardinals (delta_equal delta_unequal)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalRightMapRank (rightMap right_map_cell subst_rightMap)
@@ -64,14 +64,7 @@ ipra_subst diagSplit [subst_table, subst_pairT]
 theorem diagSplit_at (a b d k N i j : PTm n)
     (hi : Γ ⊢[PRAAx] lt i N) (hj : Γ ⊢[PRAAx] lt j N) :
     Γ ⊢[PRAAx] cell (diagSplit a b d k N) i j ≐ splitDiagEntry a b d k i j := by
-  refine (table_lookup diagSplitBody N N (pairT a (pairT b (pairT d k))) i j hi hj).eqTrans ?_
-  simp only [diagSplitBody, subst_splitDiagEntry, subst_fstT, subst_sndT, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
-  ipra_congr (splitDiagEntry (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : PTm 6)
-    with [fst_pair a _, (congrFst (snd_pair a _)).eqTrans (fst_pair b _),
-      (congrFst ((congrSnd (snd_pair a _)).eqTrans (snd_pair b _))).eqTrans (fst_pair d k),
-      (congrSnd ((congrSnd (snd_pair a _)).eqTrans (snd_pair b _))).eqTrans (snd_pair d k),
-      .eqRefl i, .eqRefl j] using [subst_splitDiagEntry]
+  ipra_table hi hj [diagSplitBody, subst_splitDiagEntry]
 
 theorem splitDiagVal_lt (a b d k i : PTm n) (h : Γ ⊢[PRAAx] lt i k) :
     Γ ⊢[PRAAx] splitDiagVal a b d k i ≐ a :=
