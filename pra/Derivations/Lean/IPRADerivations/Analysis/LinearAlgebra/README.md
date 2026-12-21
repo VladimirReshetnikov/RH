@@ -563,14 +563,19 @@ For `C` of shape `m × r`, suppose that `Cᵀ W C = H`. If `C Y = I`, then
 suffices, even if `C` is rectangular. An [intertwining equation](Matrices/RationalInducedIsometry.lean)
 similarly transfers an isometry to the induced form.
 
-The square determinant code `gramMatrix G V m` uses a different product
-operation. [`matEq_gramMatrix_metricGram`](Gram/RationalGramPullback.lean)
-shows that the two constructions agree cell by cell when `r = m`.
-The [square version](Gram/RationalGramPullback.lean) accepts entrywise
-proofs of `Z = C Y` and `H = Cᵀ W C` and gives `Zᵀ W Z = Yᵀ H Y`.
-This lets the [scaled frame](Gram/RationalGramTransformFee.lean) and
-[local change of basis](Local/RationalLocalLifting.lean) proofs use
-their own codes for the transformed columns and metric.
+The determinant library's `gramMatrix G V m` is [definitionally equal](Gram/RationalGramPullback.lean)
+to `metricGram G V m m`. Lean can therefore use a theorem about one
+directly for the other. In particular, the square pullback theorem
+is the rectangular theorem with all dimensions set to `m`.
+
+For rectangular matrices, [`metricGram_pullback_code`](Gram/RationalGramPullback.lean)
+takes entrywise proofs of `Z = C Y` and `Cᵀ W C = H` and proves equality
+of the **table codes** of `Zᵀ W Z` and `Yᵀ H Y` in iPRA. The two products
+can have different inner dimensions. They generate normalized entries
+in the same table shape, so the [product code theorem](Matrices/RationalMatrixProductCode.lean)
+applies. See the [scaled frame](Gram/RationalGramTransformFee.lean)
+and [local change of basis](Local/RationalLocalLifting.lean) proofs for
+uses of the entrywise result.
 
 For a square `B`, [`determinant_metricGram`](Gram/RationalGramPullback.lean)
 gives `det(Bᵀ H B) = det(B)² det(H)`. If the left side is nonzero,
