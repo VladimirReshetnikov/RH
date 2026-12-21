@@ -2150,17 +2150,10 @@ theorem algTrace_star (E u C h x : PTm n) (hS : Γ ⊢[PRAAx] isStarAlg E u C h)
 
 theorem algNorm_star (E u C h x : PTm n) (hS : Γ ⊢[PRAAx] isStarAlg E u C h) :
     Γ ⊢[PRAAx] rationalEq (algNorm E h (algStar C h x)) (algNorm E h x) := by
-  have hDet1 := rationalEq_trans (determinant_congr_matEq _ _ h (regRep_algStar E u C h x hS))
-    (rationalEq_trans (determinant_matMul C (matMul (regRep E h x) C h h h) h)
-      (rationalEq_multiply_congr (rationalEq_refl _) (determinant_matMul (regRep E h x) C h)))
-  have hSwap := rationalEq_trans hDet1
-    (rationalEq_trans (rationalEq_of_eq ((multiply_associative _ _ _).eqSymm.eqTrans
-      (multiply_congr (multiply_commutative (determinant C h) (determinant (regRep E h x) h)) (.eqRefl _)) |>.eqTrans
-      (multiply_associative _ _ _)))
-      (rationalEq_multiply_congr (rationalEq_refl _)
-        (ipra_chain rationalEq_trans [rationalEq_symm (determinant_matMul C C h),
-          determinant_congr_matEq _ _ h (isStarAlg_invol_C hS), determinant_identityMat h])))
-  exact rationalEq_trans hSwap (rationalEq_multiply_one_right (algNorm E h x))
+  refine rationalEq_trans (determinant_congr_matEq _ _ h (regRep_algStar E u C h x hS)) ?_
+  exact rationalEq_trans
+    (determinant_congr_matEq _ _ h (matEq_symm (matMul_assoc C (regRep E h x) C h h h h)))
+    (RationalMatrixAlgebra.determinant_conj_inv C C (regRep E h x) h (isStarAlg_invol_C hS))
 
 /-- Table body for `basisTraceGram E C h`: `(i, j, (E, C, h)) ↦ tr(L(col_i C) · E_j)`. -/
 def basisTraceGramBody : PTm 3 :=
@@ -2573,30 +2566,26 @@ theorem starAdjoint_eq_rectMetricAdjoint (T B u v h : PTm n)
     matEq_trans (ratInv_matKron (identityMat v) T v h hIdNZ hT)
       (matKron_congr_matEq (ratInv_identityMat v) (matEq_refl (ratInv T h) h h))
   unfold starAdjoint rectMetricAdjoint
-  have h1 := matMul_congr_left (Γ := Γ)
-    (matMul (transpose B (u * h) (v * h)) (blockMetric T u h) (v * h) (u * h) (u * h))
-    (v * h) (v * h) (u * h) (matEq_symm hInv)
-  have h2 := matEq_symm (matMul_assoc (Γ := Γ)
-    (ratInv (blockMetric T v h) (v * h)) (transpose B (u * h) (v * h)) (blockMetric T u h)
-    (v * h) (v * h) (u * h) (u * h))
-  exact matEq_trans h1 h2
+  ipra_mat_mul [hInv]
+
+/-- A one-sided inverse of a block metric is obtained by repeating the
+same one-sided inverse on each diagonal block. -/
+theorem blockMetric_inverse_pair (v : PTm n) {T U h : PTm n}
+    (inv : Γ ⊢[PRAAx] matEq (matMul T U h h h) (identityMat h) h h) :
+    Γ ⊢[PRAAx] matEq (matMul (blockMetric T v h) (blockMetric U v h) (v * h) (v * h) (v * h))
+      (identityMat (v * h)) (v * h) (v * h) :=
+  matEq_trans (matMul_matKron (identityMat v) T (identityMat v) U v v v h h h)
+    (matEq_trans (matKron_congr_matEq (matMul_id_left (identityMat v) v v) inv)
+      (matKron_id v h))
+
+#print axioms blockMetric_inverse_pair
 
 theorem blockMetric_mul_starAdjoint (T B u v h : PTm n)
     (hT : Γ ⊢[PRAAx] nonzero (determinant T h)) :
     Γ ⊢[PRAAx] matEq (matMul (blockMetric T v h) (starAdjoint T B u v h) (v * h) (v * h) (u * h))
       (matMul (transpose B (u * h) (v * h)) (blockMetric T u h) (v * h) (u * h) (u * h))
       (v * h) (u * h) := by
-  have hIdNZ : Γ ⊢[PRAAx] nonzero (determinant (identityMat v) v) :=
-    nonzero_of_rationalEq scalar_one_nonzero (determinant_identityMat v)
-  have hKronId : Γ ⊢[PRAAx] matEq
-      (matMul (blockMetric T v h) (matKron (identityMat v) (ratInv T h) v v h h) (v * h) (v * h) (v * h))
-      (identityMat (v * h)) (v * h) (v * h) :=
-    matEq_trans (matMul_matKron (identityMat v) T (identityMat v) (ratInv T h) v v v h h h)
-      (matEq_trans (matKron_congr_matEq (matMul_id_left (identityMat v) v v) (ratInv_mul_right T h hT))
-        (matKron_id v h))
-  let M := matMul (transpose B (u * h) (v * h)) (blockMetric T u h) (v * h) (u * h) (u * h)
-  unfold starAdjoint
-  exact matMul_inverse_pair_left M (u * h) hKronId
+  exact matMul_inverse_pair_left _ (u * h) (blockMetric_inverse_pair v (ratInv_mul_right T h hT))
 
 theorem blk_starAdjoint (T B u v h r c : PTm n)
     (hr : Γ ⊢[PRAAx] lt r v) (hc : Γ ⊢[PRAAx] lt c u) :
@@ -2647,51 +2636,21 @@ theorem traceForm_symmetric_of_hermitian (T G v h : PTm n)
           (Syn.shift (Syn.shift h)) (Syn.shift (Syn.shift h)) (Syn.shift (Syn.shift h)))
         (Syn.shift (Syn.shift h)) (Syn.shift (Syn.shift h))))) :
     Γ ⊢[PRAAx] symmetric (traceForm T G v h) (v * h) := by
-  refine symmetric_of_matEq_transpose (matEq_of_blk _ _ v v h (.allI (.impI (.allI (.impI ?_)))))
-  let T₂ := Syn.shift (Syn.shift T); let G₂ := Syn.shift (Syn.shift G)
-  let v₂ := Syn.shift (Syn.shift v); let h₂ := Syn.shift (Syn.shift h)
-  let r : PTm (n + 2) := var 1; let c : PTm (n + 2) := var 0
-  let Δ := lt c v₂ :: lt r v₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hr : Δ ⊢[PRAAx] lt r v₂ := Prf.hyp1
-  have hc : Δ ⊢[PRAAx] lt c v₂ := Prf.hyp0
-  have hTsym₂ : Δ ⊢[PRAAx] matEq (transpose T₂ h₂ h₂) T₂ h₂ h₂ := by
-    have hS : Δ ⊢[PRAAx] symmetric T₂ h₂ := by
-      simpa only [Δ, T₂, h₂, Fm.shift, List.map_map, Function.comp_apply, subst_symmetric, Syn.shift] using
-        hTsym.shift.shift.wk.wk
-    exact symmetric_to_matEq_transpose hS
-  have hHerm₂ : Δ ⊢[PRAAx] matEq (matMul T₂ (blk G₂ r c h₂) h₂ h₂ h₂)
-      (matMul (transpose (blk G₂ c r h₂) h₂ h₂) T₂ h₂ h₂ h₂) h₂ h₂ := by
-    have h1 := hHerm.shift.shift
-    simp only [Fm.shift, Fm.subst_all, Fm.subst_imp, subst_lt, subst_matEq, subst_matMul,
-      subst_transpose, subst_blk, Syn.subst_var, up_var_zero, up2_var_one,
-      subst_up_shift, subst_up2_shift2] at h1
-    have h2 : Δ ⊢[PRAAx] lt r v₂ ⟶ .all (lt (var 0) (Syn.shift v₂) ⟶
-        matEq (matMul (Syn.shift T₂) (blk (Syn.shift G₂) (Syn.shift r) (var 0) (Syn.shift h₂))
-            (Syn.shift h₂) (Syn.shift h₂) (Syn.shift h₂))
-          (matMul (transpose (blk (Syn.shift G₂) (var 0) (Syn.shift r) (Syn.shift h₂))
-              (Syn.shift h₂) (Syn.shift h₂))
-            (Syn.shift T₂) (Syn.shift h₂) (Syn.shift h₂) (Syn.shift h₂))
-          (Syn.shift h₂) (Syn.shift h₂)) := by
-      have h1a := h1.allE r
-      simp only [Fm.subst_all, Fm.subst_imp, subst_lt, subst_matEq, subst_matMul, subst_transpose,
-        subst_blk, Syn.subst_var, up_var_zero, subst_up_shift, Syn.inst_zero, Syn.subst_inst_shift,
-        up_inst_var_one] at h1a
-      simpa only [Δ, T₂, G₂, v₂, h₂, r, Fm.shift, List.map_map, Function.comp_apply, Syn.shift] using h1a.wk.wk
-    have h3 := (h2.impE hr).allE c
-    simp only [Fm.subst_imp, subst_lt, subst_matEq, subst_matMul, subst_transpose, subst_blk,
-      Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at h3
-    exact h3.impE hc
-  have hL : Δ ⊢[PRAAx] matEq (blk (transpose (traceForm T₂ G₂ v₂ h₂) (v₂ * h₂) (v₂ * h₂)) r c h₂)
-      (matMul (transpose (blk G₂ c r h₂) h₂ h₂) T₂ h₂ h₂ h₂) h₂ h₂ :=
-    ipra_chain matEq_trans [blk_transpose (traceForm T₂ G₂ v₂ h₂) v₂ v₂ h₂ r c hr hc,
-      transpose_congr_matEq (blk_traceForm T₂ G₂ v₂ h₂ c r hc hr),
-      transpose_matMul T₂ (blk G₂ c r h₂) h₂ h₂ h₂,
-      matMul_congr_right (transpose (blk G₂ c r h₂) h₂ h₂) h₂ h₂ h₂ hTsym₂]
-  have hR := blk_traceForm T₂ G₂ v₂ h₂ r c hr hc
-  simpa only [Δ, T₂, G₂, v₂, h₂, r, c, Fm.shift, List.map_cons, List.map_map, Function.comp_apply,
-    subst_lt, subst_matEq, subst_blk, subst_transpose, subst_traceForm, PTm.subst_mul,
-    Syn.subst_var, fin_succ_zero_eq_one, Syn.shift] using
-    ipra_chain matEq_trans [hL, matEq_symm hHerm₂, matEq_symm hR]
+  refine symmetric_of_matEq_transpose (matEq_of_blk _ _ v v h ?_)
+  ipra_enter [hr, hc] with [hTsym] using [subst_symmetric, subst_traceForm, subst_transpose,
+    fin_succ_zero_eq_one]
+  ipra_scope [r, c] _ Δ shifting [T, G, v, h]
+  have herm : Δ ⊢[PRAAx] matEq (matMul T' (blk G' r c h') h' h' h')
+      (matMul (transpose (blk G' c r h') h' h') T' h' h' h') h' h' := by
+    simpa only [Δ, r, c, T', G', v', h', Fm.shift, Syn.shift, List.map_cons, List.map_map,
+      Function.comp_apply, Syn.subst_var, subst_lt, fin_succ_zero_eq_one] using
+      (hHerm.allOpen.wk.impE Prf.hyp0).allOpen.wk.impE Prf.hyp0
+  exact ipra_chain matEq_trans [
+    blk_transpose (traceForm T' G' v' h') v' v' h' r c hr hc,
+    transpose_congr_matEq (blk_traceForm T' G' v' h' c r hc hr),
+    transpose_matMul T' (blk G' c r h') h' h' h',
+    matMul_congr_right _ _ _ _ (symmetric_to_matEq_transpose hTsym),
+    matEq_symm herm, matEq_symm (blk_traceForm T' G' v' h' r c hr hc)]
 
 /-- General pullback of `traceForm`: if `Yᵀ (I_v ⊗ T) = (I_w ⊗ T) B*`, then
 `Yᵀ H₀(G) Y = H₀(B* G Y)`. -/
@@ -2703,16 +2662,7 @@ theorem traceForm_pullback (T G Y Bstar v w h : PTm n)
       (traceForm T (matMul Bstar (matMul G Y (v * h) (v * h) (w * h)) (w * h) (v * h) (w * h)) w h)
       (w * h) (w * h) := by
   unfold metricGram traceForm
-  have p1 := matMul_congr_left (Γ := Γ) Y (w * h) (v * h) (w * h)
-    (matEq_symm (matMul_assoc (transpose Y (v * h) (w * h)) (blockMetric T v h) G (w * h) (v * h) (v * h) (v * h)))
-  have p2 := matMul_congr_left Y (w * h) (v * h) (w * h) (matMul_congr_left G (w * h) (v * h) (v * h) hAdj)
-  have p3 := matMul_congr_left (Γ := Γ) Y (w * h) (v * h) (w * h)
-    (matMul_assoc (blockMetric T w h) Bstar G (w * h) (w * h) (v * h) (v * h))
-  have p4 := matMul_assoc (Γ := Γ) (blockMetric T w h) (matMul Bstar G (w * h) (v * h) (v * h)) Y
-    (w * h) (w * h) (v * h) (w * h)
-  have p5 := matMul_congr_right (Γ := Γ) (blockMetric T w h) (w * h) (w * h) (w * h)
-    (matMul_assoc Bstar G Y (w * h) (v * h) (v * h) (w * h))
-  exact ipra_chain matEq_trans [p1, p2, p3, p4, p5]
+  ipra_mat_mul [hAdj]
 
 /-- Pullback identity instantiated with the canonical `∗`-adjoint `B* = starAdjoint T Y v w h`. -/
 theorem traceForm_pullback_starAdjoint (T G Y v w h : PTm n)

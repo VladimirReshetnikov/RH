@@ -64,7 +64,7 @@ open GaussianRationalFiniteSum (sum subst_sum)
 open RationalGaussianEmbedding
   (scalarZero scalarOne embed subst_embed embed_congr embed_eq_iff embed_zero embed_add)
 open RationalArithmetic (multiply negative subst_multiply)
-open RationalAlgebra (multiply_congr multiply_commutative multiply_associative)
+open RationalAlgebra (multiply_associative)
 open RationalArgmin (rationalEq subst_rationalEq)
 open RationalDivision
   (rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans rationalEq_multiply_congr
@@ -94,8 +94,7 @@ open RationalSymmetricFactorization (symmetric)
 open RationalMatrixTraceAndProjectors
   (matSub subst_matSub metricGram metricProjector metricGram_symmetric)
 open RationalKroneckerProduct
-  (matKron subst_matKron matKron_congr_matEq matKron_id transpose_matKron matMul_matKron
-    determinant_matKron ratInv_matKron determinant_zero)
+  (matKron subst_matKron matKron_congr_matEq transpose_matKron determinant_matKron determinant_zero)
 open RationalBlockSchur
   (blockSwapMat subst_blockSwapMat blockSwapMat_invol determinant_blockSwapMat_eq
     determinant_blockSwapMat_ne blockSchur subst_blockSchur blk subst_blk blk_congr blk_congr_matEq
@@ -110,14 +109,15 @@ open RationalStarAlgebraTraceForm
     inRegAlg_congr_matEq inRegAlg_regRep inRegAlg_zero inRegAlg_id inRegAlg_add inRegAlg_scale
     inRegAlg_neg inRegAlg_sub inRegAlg_mul inRegAlg_ratInv algStar subst_algStar isStarAlg
     subst_isStarAlg basisTraceGram subst_basisTraceGram basisTraceGram_symmetric
-    basisTraceGram_adjoint_regRep blockMetric subst_blockMetric traceForm starAdjoint
+    basisTraceGram_adjoint_regRep blockMetric subst_blockMetric blockMetric_inverse_pair
+    blockMetric_mul_starAdjoint traceForm starAdjoint
     subst_starAdjoint blk_mul_blockMetric_left blk_mul_blockMetric_right blk_starAdjoint_regRep
     traceForm_symmetric_of_hermitian traceForm_pullback_starAdjoint determinant_blockMetric_nonzero
     determinant_traceForm determinant_traceForm_gram)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 open RationalScalarPowerGaussianEmbedding (power)
 open RationalPrimeValuation
-  (nonzero subst_nonzero value congr_value value_multiply value_power nonzero_one nonzero_multiply)
+  (nonzero subst_nonzero value congr_value value_multiply value_power nonzero_multiply)
 open RationalPrimeValuationOrder (nonzero_of_rationalEq)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -1319,19 +1319,10 @@ theorem isBlockHermitian_pullback (E uAlg C v w h G Y : PTm n)
     have p1 := matMul_congr_right (transpose S (w * h) (w * h)) (w * h) (w * h) (w * h) (matEq_symm hBMsym)
     have p2 := matEq_symm (transpose_matMul (Γ := Γ) (blockMetric T₀ w h) S (w * h) (w * h) (w * h))
     exact matEq_trans p1 (matEq_trans p2 hSymMat)
-  have hKronId : Γ ⊢[PRAAx] matEq
-      (matMul (matKron (identityMat w) (ratInv T₀ h) w w h h) (blockMetric T₀ w h) (w * h) (w * h) (w * h))
-      (identityMat (w * h)) (w * h) (w * h) :=
-    matEq_trans (matMul_matKron (identityMat w) (ratInv T₀ h) (identityMat w) T₀ w w w h h h)
-      (matEq_trans (matKron_congr_matEq (matMul_id_left (identityMat w) w w) (ratInv_mul_left T₀ h hT))
-        (matKron_id w h))
   have hSelf : Γ ⊢[PRAAx] matEq (starAdjoint T₀ S w w h) S (w * h) (w * h) := by
     unfold starAdjoint
-    have p1 := matMul_congr_right (matKron (identityMat w) (ratInv T₀ h) w w h h) (w * h) (w * h) (w * h) hTS
-    have p2 := matEq_symm (matMul_assoc (Γ := Γ) (matKron (identityMat w) (ratInv T₀ h) w w h h)
-      (blockMetric T₀ w h) S (w * h) (w * h) (w * h) (w * h))
-    exact ipra_chain matEq_trans [p1, p2, matMul_congr_left S (w * h) (w * h) (w * h) hKronId,
-      matMul_id_left S (w * h) (w * h)]
+    refine matEq_trans (matMul_congr_right _ _ _ _ hTS) ?_
+    exact matMul_inverse_pair_left S _ (blockMetric_inverse_pair w (ratInv_mul_left T₀ h hT))
   exact isBlockHermitian_of_starAdjoint_self E uAlg C w h S hS hT hSAlg hSelf
 
 /-- `K`-linearity of the trace-form orthogonal projector onto `col(Y)`:
@@ -1357,49 +1348,12 @@ theorem metricProjector_traceForm_eq_starAdjoint (T G Y v w h : PTm n)
     (rationalEq_trans (determinant_congr_matEq _ _ (w * h) hPull)
       (determinant_matMul (blockMetric T w h) S (w * h))))
   have hKinv2 := ratInv_matMul (blockMetric T w h) S (w * h) hBMnz hS
-  have hIdNZ : Γ ⊢[PRAAx] nonzero (determinant (identityMat w) w) :=
-    nonzero_of_rationalEq nonzero_one (determinant_identityMat w)
-  have hIdInv : Γ ⊢[PRAAx] matEq (ratInv (identityMat w) w) (identityMat w) w w :=
-    RationalLocalExceptional.matInv_unique (identityMat w) (ratInv (identityMat w) w) (identityMat w) w
-      (ratInv_mul_left (identityMat w) w hIdNZ) (matMul_id_left (identityMat w) w w)
-  have hBMInv : Γ ⊢[PRAAx] matEq (ratInv (blockMetric T w h) (w * h))
-      (matKron (identityMat w) (ratInv T h) w w h h) (w * h) (w * h) :=
-    matEq_trans (ratInv_matKron (identityMat w) T w h hIdNZ hT)
-      (matKron_congr_matEq hIdInv (matEq_refl (ratInv T h) h h))
-  have hKinv : Γ ⊢[PRAAx] matEq (ratInv K (w * h))
-      (matMul (ratInv S (w * h)) (matKron (identityMat w) (ratInv T h) w w h h) (w * h) (w * h) (w * h))
-      (w * h) (w * h) :=
-    ipra_chain matEq_trans [hKinv1, hKinv2,
-      matMul_congr_right (ratInv S (w * h)) (w * h) (w * h) (w * h) hBMInv]
+  have hKinv := matEq_trans hKinv1 hKinv2
+  -- The middle block metric cancels against its inverse after pulling Yᵀ across.
+  dsimp only [K, S, traceForm] at hKinv
   unfold metricProjector traceForm
-  let Tinvw := matKron (identityMat w) (ratInv T h) w w h h
-  let Yt := transpose Y (v * h) (w * h)
-  let TG := matMul (blockMetric T v h) G (v * h) (v * h) (v * h)
-  have p1 := matMul_congr_left (Γ := Γ) TG (v * h) (v * h) (v * h)
-    (matMul_congr_left Yt (v * h) (w * h) (v * h) (matMul_congr_right Y (v * h) (w * h) (w * h) hKinv))
-  have p2 := matMul_congr_left (Γ := Γ) TG (v * h) (v * h) (v * h)
-    (matMul_congr_left Yt (v * h) (w * h) (v * h)
-      (matEq_symm (matMul_assoc Y (ratInv S (w * h)) Tinvw (v * h) (w * h) (w * h) (w * h))))
-  have p3 := matMul_congr_left (Γ := Γ) TG (v * h) (v * h) (v * h)
-    (matMul_assoc (matMul Y (ratInv S (w * h)) (v * h) (w * h) (w * h)) Tinvw Yt (v * h) (w * h) (w * h) (v * h))
-  have p4 := matEq_symm (matMul_assoc (Γ := Γ)
-    (matMul (matMul Y (ratInv S (w * h)) (v * h) (w * h) (w * h)) (matMul Tinvw Yt (w * h) (w * h) (v * h))
-      (v * h) (w * h) (v * h))
-    (blockMetric T v h) G (v * h) (v * h) (v * h) (v * h))
-  have p5 := matMul_congr_left (Γ := Γ) G (v * h) (v * h) (v * h)
-    (matMul_assoc (matMul Y (ratInv S (w * h)) (v * h) (w * h) (w * h)) (matMul Tinvw Yt (w * h) (w * h) (v * h))
-      (blockMetric T v h) (v * h) (w * h) (v * h) (v * h))
-  have p6 := matMul_assoc (Γ := Γ) (matMul Y (ratInv S (w * h)) (v * h) (w * h) (w * h))
-    (matMul (matMul Tinvw Yt (w * h) (w * h) (v * h)) (blockMetric T v h) (w * h) (v * h) (v * h)) G
-    (v * h) (w * h) (v * h) (v * h)
-  have hMid : Γ ⊢[PRAAx] matEq
-      (matMul (matMul Tinvw Yt (w * h) (w * h) (v * h)) (blockMetric T v h) (w * h) (v * h) (v * h))
-      (starAdjoint T Y v w h) (w * h) (v * h) := by
-    unfold starAdjoint
-    exact matMul_assoc Tinvw Yt (blockMetric T v h) (w * h) (w * h) (v * h) (v * h)
-  have p7 := matMul_congr_right (Γ := Γ) (matMul Y (ratInv S (w * h)) (v * h) (w * h) (w * h))
-    (v * h) (w * h) (v * h) (matMul_congr_left G (w * h) (v * h) (v * h) hMid)
-  exact ipra_chain matEq_trans [p1, p2, p3, p4, p5, p6, p7]
+  ipra_mat_mul [hKinv, matEq_symm (blockMetric_mul_starAdjoint T Y v w h hT),
+    ratInv_mul_left (blockMetric T w h) (w * h) hBMnz]
 
 theorem isBlockAlgMat_metricProjector_traceForm (E uAlg C G Y v w h : PTm n)
     (hS : Γ ⊢[PRAAx] isStarAlg E uAlg C h)
@@ -1939,37 +1893,14 @@ theorem determinant_blockAlgMat_matKron (M E x v h : PTm n) :
 theorem determinant_starAdjoint (T B v h : PTm n)
     (hT : Γ ⊢[PRAAx] nonzero (determinant T h)) :
     Γ ⊢[PRAAx] rationalEq (determinant (starAdjoint T B v v h) (v * h)) (determinant B (v * h)) := by
-  have hKronId : Γ ⊢[PRAAx] matEq
-      (matMul (matKron (identityMat v) (ratInv T h) v v h h) (blockMetric T v h) (v * h) (v * h) (v * h))
-      (identityMat (v * h)) (v * h) (v * h) :=
-    matEq_trans (matMul_matKron (identityMat v) (ratInv T h) (identityMat v) T v v v h h h)
-      (matEq_trans (matKron_congr_matEq (matMul_id_left (identityMat v) v v) (ratInv_mul_left T h hT))
-        (matKron_id v h))
-  have hDetCancel : Γ ⊢[PRAAx] rationalEq
-      (multiply (determinant (matKron (identityMat v) (ratInv T h) v v h h) (v * h))
-        (determinant (blockMetric T v h) (v * h))) scalarOne :=
-    ipra_chain rationalEq_trans [rationalEq_symm (determinant_matMul _ (blockMetric T v h) (v * h)),
-      determinant_congr_matEq _ _ (v * h) hKronId, determinant_identityMat (v * h)]
-  have hDetStar : Γ ⊢[PRAAx] rationalEq (determinant (starAdjoint T B v v h) (v * h))
-      (multiply (determinant (matKron (identityMat v) (ratInv T h) v v h h) (v * h))
-        (multiply (determinant B (v * h)) (determinant (blockMetric T v h) (v * h)))) := by
-    unfold starAdjoint
-    exact rationalEq_trans (determinant_matMul (matKron (identityMat v) (ratInv T h) v v h h) _ (v * h))
-      (rationalEq_multiply_congr (rationalEq_refl _)
-        (rationalEq_trans (determinant_matMul (transpose B (v * h) (v * h)) (blockMetric T v h) (v * h))
-          (rationalEq_multiply_congr (determinant_transpose B (v * h)) (rationalEq_refl _))))
-  have hRearr : Γ ⊢[PRAAx] rationalEq
-      (multiply (determinant (matKron (identityMat v) (ratInv T h) v v h h) (v * h))
-        (multiply (determinant B (v * h)) (determinant (blockMetric T v h) (v * h))))
-      (multiply (determinant B (v * h))
-        (multiply (determinant (matKron (identityMat v) (ratInv T h) v v h h) (v * h))
-          (determinant (blockMetric T v h) (v * h)))) := by
-    refine rationalEq_of_eq ((multiply_associative _ _ _).eqSymm.eqTrans
-      ((multiply_congr (multiply_commutative _ (determinant B (v * h))) (.eqRefl _)).eqTrans
-        (multiply_associative _ _ _)))
-  exact ipra_chain rationalEq_trans [hDetStar, hRearr,
-    rationalEq_multiply_congr (rationalEq_refl _) hDetCancel,
-    rationalEq_multiply_one_right (determinant B (v * h))]
+  let L := blockMetric (ratInv T h) v h
+  let R := blockMetric T v h
+  let X := transpose B (v * h) (v * h)
+  have inv := blockMetric_inverse_pair v (ratInv_mul_left T h hT)
+  exact ipra_chain rationalEq_trans [
+    determinant_congr_matEq _ _ _ (matEq_symm (matMul_assoc L X R (v * h) (v * h) (v * h) (v * h))),
+    RationalMatrixAlgebra.determinant_conj_inv L R X (v * h) inv,
+    determinant_transpose B (v * h)]
 
 theorem algNorm_blockAlgDet_starAdjoint (E uAlg C T B v h : PTm n)
     (hF : Γ ⊢[PRAAx] isRatField E uAlg h)

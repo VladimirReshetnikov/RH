@@ -400,6 +400,25 @@ so its determinant is one. Each outer factor contributes the determinant
 of its nonidentity block. The [product rule](Matrices/RationalMatrixProducts.lean)
 therefore gives `det A · det B`, including when a block is singular or empty.
 
+### Reading an inverse diagonal entry
+
+For a nonsingular matrix `A`, multiply entry `(i,i)` of its inverse by
+`det A`. The result is the determinant of the matrix obtained by deleting
+row and column `i`. The proof of
+[`det_mul_ratInv_diag`](Matrices/RationalSpectralAndTraceBounds.lean)
+swaps index `i` with the last index on both axes, then applies
+[Jacobi’s complementary minor identity](Local/RationalLocalJacobi.lean)
+with a final block of size one. The complementary block may be singular.
+For example, the matrix with rows `[0,1]` and `[1,0]` is its own inverse
+and both principal cofactors are zero.
+
+### Repeating a metric on diagonal blocks
+
+If `TU = I`, then `(I ⊗ T)(I ⊗ U) = I` by
+[`blockMetric_inverse_pair`](Matrices/RationalStarAlgebraTraceForm.lean).
+The [determinant of a block adjoint](Matrices/RationalBlockAlgebraDeterminant.lean)
+then follows from invariance under conjugation and transpose.
+
 ### Determinants in local Smith normal form
 
 Suppose `S = L A R` is diagonal and the determinants of `L` and `R` are
