@@ -885,14 +885,7 @@ private theorem schurUnitRow_at (M N p k c : PTm n)
     (hk : Γ ⊢[PRAAx] lt k p) (hc : Γ ⊢[PRAAx] lt c N) :
     Γ ⊢[PRAAx] cell (schurUnitRow M N p) k c ≐
       divide (cell (residual M N k) k c) (pivot M N k) := by
-  refine (table_lookup _ p N (pairT M N) k c hk hc).eqTrans ?_
-  simp only [inst3, subst_divide, subst_cell, subst_residual, subst_pivot, subst_fstT, subst_sndT,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-    Matrix.head_cons, Matrix.tail_cons]
-  ipra_congr (divide (cell (residual (var 0) (var 1) (var 2)) (var 2) (var 3))
-      (pivot (var 0) (var 1) (var 2)) : PTm 4)
-    with [fst_pair M N, snd_pair M N, .eqRefl k, .eqRefl c]
-    using [subst_divide, subst_cell, subst_residual, subst_pivot]
+  ipra_table hk hc [subst_divide, subst_cell, subst_residual, subst_pivot]
 
 private def pivotSeq (M N p : PTm n) : PTm n :=
   sequence (pivot (fstT (var 1)) (sndT (var 1)) (var 0)) p (pairT M N)

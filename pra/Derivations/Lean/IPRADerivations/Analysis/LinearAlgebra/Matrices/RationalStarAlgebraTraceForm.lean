@@ -57,7 +57,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalFiberVandermonde (table subst_table table_lookup)
+open GaussianRationalFiberVandermonde (table subst_table)
 open GaussianRationalRowIndependence (transpose subst_transpose transpose_lookup)
 open RationalRowSpanGaussianEmbedding (matrix subst_matrix matrix_lookup)
 open GaussianRationalMatrixFiniteSums
@@ -432,15 +432,7 @@ theorem regRep_congr {E E' h h' x x' : PTm n}
 
 theorem regRep_at (E h x i j : PTm n) (hi : Γ ⊢[PRAAx] lt i h) (hj : Γ ⊢[PRAAx] lt j h) :
     Γ ⊢[PRAAx] cell (regRep E h x) i j ≐ regRepCell E h x i j := by
-  have ht := table_lookup (Γ := Γ) regRepTableBody h h (pairT E (pairT h x)) i j hi hj
-  have h1 := fst_pair (Γ := Γ) E (pairT h x)
-  have h2 := snd_pair (Γ := Γ) E (pairT h x)
-  have hh := (congrFst h2).eqTrans (fst_pair h x)
-  have hx := (congrSnd h2).eqTrans (snd_pair h x)
-  simp only [regRepTableBody, subst_regRepCell, subst_fstT, subst_sndT, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
-    Matrix.tail_cons] at ht
-  exact ht.eqTrans (regRepCell_congr h1 hh hx (.eqRefl i) (.eqRefl j))
+  ipra_table hi hj [regRepTableBody, subst_regRepCell]
 
 theorem regRep_congr_matEq {E h x y : PTm n} (hxy : Γ ⊢[PRAAx] matEq x y h one) :
     Γ ⊢[PRAAx] matEq (regRep E h x) (regRep E h y) h h := by
@@ -2175,18 +2167,8 @@ theorem basisTraceGram_at (E C h i j : PTm n)
     (hi : Γ ⊢[PRAAx] lt i h) (hj : Γ ⊢[PRAAx] lt j h) :
     Γ ⊢[PRAAx] cell (basisTraceGram E C h) i j ≐
       matTrace (matMul (regRep E h (colOfMat C i h)) (entry E j) h h h) h := by
-  have ht := table_lookup (Γ := Γ) basisTraceGramBody h h (pairT E (pairT C h)) i j hi hj
-  have h1 := fst_pair (Γ := Γ) E (pairT C h)
-  have h2 := snd_pair (Γ := Γ) E (pairT C h)
-  have hC := (congrFst h2).eqTrans (fst_pair C h)
-  have hh := (congrSnd h2).eqTrans (snd_pair C h)
-  simp only [basisTraceGramBody, subst_matTrace, subst_matMul, subst_regRep, subst_colOfMat,
-    subst_entry, subst_fstT, subst_sndT, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-    Matrix.head_cons, Matrix.tail_cons] at ht
-  exact ht.eqTrans (matTrace_congr
-    (matMul_congr (regRep_congr h1 hh (colOfMat_congr hC (.eqRefl i) hh))
-      (entry_congr h1 (.eqRefl j)) hh hh hh) hh)
+  ipra_table hi hj [basisTraceGramBody, subst_matTrace, subst_matMul, subst_regRep, subst_colOfMat,
+    subst_entry]
 
 /-- The basis trace Gram matrix `T_{i,j} = tr(e_i* e_j)` is symmetric: `T_{i,j} = T_{j,i}`. -/
 theorem basisTraceGram_symmetric (E u C h : PTm n) (hS : Γ ⊢[PRAAx] isStarAlg E u C h) :

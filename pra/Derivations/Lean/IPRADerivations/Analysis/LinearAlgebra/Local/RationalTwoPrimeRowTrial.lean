@@ -68,7 +68,7 @@ open LeanProofs.IPRA.Foundations.SignedNetBudget (valuationFee stackFee valuatio
   weightedNatZB)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalFiberVandermonde (table subst_table table_lookup)
-open RationalGaussianEmbedding (scalarZero scalarOne)
+open RationalGaussianEmbedding (scalarZero scalarOne subst_scalarZero subst_scalarOne)
 open RationalAlgebra (positive_product)
 open RationalArgmin (rationalEq subst_rationalEq)
 open RationalArithmetic (add multiply represents value_equality)
@@ -305,11 +305,7 @@ ipra_subst mat1x2 [subst_table, subst_pairT, PTm.subst_succ, ConciseIPRA.PTm.sub
 theorem mat1x2_at (a00 a01 i j : PTm n)
     (hi : Γ ⊢[PRAAx] lt i one) (hj : Γ ⊢[PRAAx] lt j two) :
     Γ ⊢[PRAAx] cell (mat1x2 a00 a01) i j ≐ condVal (isEq j zero) a00 a01 := by
-  refine (table_lookup mat1x2Body one two (pairT a00 a01) i j hi hj).eqTrans ?_
-  simp only [mat1x2Body, inst3, subst_condVal, subst_isEq, subst_fstT, subst_sndT,
-    ConciseIPRA.PTm.subst_zero, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.cons_val_two]
-  exact condVal_congr (.eqRefl _) (fst_pair a00 a01) (snd_pair a00 a01)
+  ipra_table hi hj [mat1x2Body, subst_condVal, subst_isEq]
 
 /-- Explicit `2 × 1` rational column matrix `((a00), (a10))`. -/
 private def mat2x1Body : PTm 3 :=
@@ -321,11 +317,7 @@ def mat2x1 (a00 a10 : PTm n) : PTm n :=
 theorem mat2x1_at (a00 a10 i j : PTm n)
     (hi : Γ ⊢[PRAAx] lt i two) (hj : Γ ⊢[PRAAx] lt j one) :
     Γ ⊢[PRAAx] cell (mat2x1 a00 a10) i j ≐ condVal (isEq i zero) a00 a10 := by
-  refine (table_lookup mat2x1Body two one (pairT a00 a10) i j hi hj).eqTrans ?_
-  simp only [mat2x1Body, inst3, subst_condVal, subst_isEq, subst_fstT, subst_sndT,
-    ConciseIPRA.PTm.subst_zero, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.cons_val_two]
-  exact condVal_congr (.eqRefl _) (fst_pair a00 a10) (snd_pair a00 a10)
+  ipra_table hi hj [mat2x1Body, subst_condVal, subst_isEq]
 
 /-- Explicit `2 × 2` rational matrix `((a00, a01), (a10, a11))` by rows. -/
 private def mat2x2Body : PTm 3 :=
@@ -344,17 +336,7 @@ theorem mat2x2_at (a00 a01 a10 a11 i j : PTm n)
       condVal (isEq i zero)
         (condVal (isEq j zero) a00 a01)
         (condVal (isEq j zero) a10 a11) := by
-  refine (table_lookup mat2x2Body two two (pairT (pairT a00 a01) (pairT a10 a11)) i j hi hj).eqTrans ?_
-  simp only [mat2x2Body, inst3, subst_condVal, subst_isEq, subst_fstT, subst_sndT,
-    ConciseIPRA.PTm.subst_zero, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.cons_val_two]
-  have r0 := fst_pair (Γ := Γ) (pairT a00 a01) (pairT a10 a11)
-  have r1 := snd_pair (Γ := Γ) (pairT a00 a01) (pairT a10 a11)
-  exact condVal_congr (.eqRefl _)
-    (condVal_congr (.eqRefl _) ((congrFst r0).eqTrans (fst_pair a00 a01))
-      ((congrSnd r0).eqTrans (snd_pair a00 a01)))
-    (condVal_congr (.eqRefl _) ((congrFst r1).eqTrans (fst_pair a10 a11))
-      ((congrSnd r1).eqTrans (snd_pair a10 a11)))
+  ipra_table hi hj [mat2x2Body, subst_condVal, subst_isEq]
 
 theorem mat2x2_00 (a00 a01 a10 a11 : PTm n) :
     Γ ⊢[PRAAx] cell (mat2x2 a00 a01 a10 a11) zero zero ≐ a00 :=
@@ -1262,11 +1244,7 @@ private theorem C1_select_at {i j k : PTm n}
     (hi : Γ ⊢[PRAAx] lt i two) (hj : Γ ⊢[PRAAx] lt j (two + one))
     (pick : Γ ⊢[PRAAx] condVal (isEq i zero) zero two ≐ k) :
     Γ ⊢[PRAAx] cell C1_select i j ≐ condVal (isEq j k) scalarOne scalarZero := by
-  refine (table_lookup C1_selectBody two (two + one) zero i j hi hj).eqTrans ?_
-  simp only [C1_selectBody, inst3, subst_condVal, subst_isEq,
-    RationalGaussianEmbedding.subst_scalarOne, RationalGaussianEmbedding.subst_scalarZero,
-    PTm.subst_succ, ConciseIPRA.PTm.subst_zero, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two]
+  ipra_table hi hj [C1_selectBody, subst_condVal, subst_isEq, subst_scalarOne, subst_scalarZero]
   ipra_rcases eq_or_ne i zero as h | h with [pick]
   · have flag := isEq_of_eq h
     exact (condVal_one flag).eqTrans

@@ -39,12 +39,11 @@ namespace LeanProofs.IPRA.Analysis.RationalLocalSharpMinors
 open_ipra
 open RationalDeterminantValuation (det_val_split_mul)
 open LeanProofs.IPRA
-  (one two inst2 inst3 subst_inst2 subst_inst3 pw pw_zero pw_succ zero_or_succ zero_mul one_mul zero_le)
+  (one two inst2 subst_inst2 subst_inst3 pw pw_zero pw_succ zero_or_succ zero_mul one_mul zero_le)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs subst_zabs)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.RuntimeAdjacentPermutationSwap (digit_congr)
 open LeanProofs.IPRA.Foundations.BackwardViability (mul_bit left_of_mul_one right_of_mul_one)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit)
 open LeanProofs.IPRA.Foundations.BooleanizationCorollaries (first first_le first_found first_before)
@@ -69,7 +68,7 @@ open RationalPrimeSumFloor (atLeast subst_atLeast floor_of_equal sum_floor)
 open RationalDeterminantPrimeFloor (integral_nonnegative)
 open RationalGaussianRealPart (realBody real_zero real_sum rational_sum_zero)
 open RationalRowSpanGaussianEmbedding (matrix subst_matrix matrix_lookup sum_congr)
-open GaussianRationalFiberVandermonde (table subst_table table_lookup)
+open GaussianRationalFiberVandermonde (table subst_table)
 open GaussianRationalHorner (canonical)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalValueEquality (value_equal_of_code)
@@ -90,14 +89,14 @@ open LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRowCauchyBinet
   (groupedSum subst_groupedSum groupedBody grouped_body_kept
   grouped_body_skipped rectangular_cauchy_binet_all)
 open RationalMatrixAlgebra
-  (isEq subst_isEq isEq_congr isEq_of_eq isEq_of_ne isEq_self isLt subst_isLt isLt_of_lt isLt_of_le
-   isLt_cases condVal subst_condVal condVal_congr condVal_one condVal_zero cell_congr matMul_cell_ext
-   matrix_matMul matMul_cell_single integral_choice integral_one integral_zero integral_congr identityMat
-   subst_identityMat determinant_identityMat determinant_congr determinant_congr_matEq matEq matEqRow
-   matEq_at matEq_refl matEq_symm matEq_trans subst_matEq matMul matMul_congr_left matMul_congr_right
-   matMul_assoc matMul_id_right subst_matMul wellFormedRect_matMul wellFormedRect_at integral_of_rationalEq
-   integralRect integralRectRow integralRect_at integralRect_congr_matEq integralRect_matMul
-   integralRect_identityMat integralMatrix_of_integralRect subst_integralRect)
+  (isEq subst_isEq isEq_of_eq isEq_of_ne isEq_self isLt subst_isLt isLt_of_lt isLt_of_le isLt_cases condVal
+   subst_condVal condVal_one condVal_zero cell_congr matMul_cell_ext matrix_matMul matMul_cell_single
+   integral_choice integral_one integral_zero integral_congr identityMat subst_identityMat
+   determinant_identityMat determinant_congr determinant_congr_matEq matEq matEqRow matEq_at matEq_refl
+   matEq_symm matEq_trans subst_matEq matMul matMul_congr_left matMul_congr_right matMul_assoc
+   matMul_id_right subst_matMul wellFormedRect_matMul wellFormedRect_at integral_of_rationalEq integralRect
+   integralRectRow integralRect_at integralRect_congr_matEq integralRect_matMul integralRect_identityMat
+   integralMatrix_of_integralRect subst_integralRect)
 open RationalBlockMatrices
   (vcatMat subst_vcatMat vcatMat_bot integralRect_vcatMat hcatMat subst_hcatMat subMat subst_subMat)
 open RationalBlockTriangular
@@ -188,12 +187,7 @@ ipra_subst colSelectMat [subst_table, subst_pairT]
 
 theorem colSelectMat_at (A b r w i j : PTm n) (hi : Γ ⊢[PRAAx] lt i r) (hj : Γ ⊢[PRAAx] lt j r) :
     Γ ⊢[PRAAx] cell (colSelectMat A b r w) i j ≐ cell A i (digit b w j) := by
-  refine (table_lookup colSelectBody r r (pairT A (pairT b w)) i j hi hj).eqTrans ?_
-  simp only [colSelectBody, inst3, subst_cell, subst_digit, subst_fstT, subst_sndT, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
-    Matrix.tail_cons]
-  exact cell_congr (fst_pair _ _) (.eqRefl i)
-    (digit_congr (snd_pair _ _).fstE (snd_pair _ _).sndE (.eqRefl j))
+  ipra_table hi hj [colSelectBody, subst_cell, subst_digit]
 
 theorem integralRect_colSelectMat (p A b r w : PTm n) (hb : Γ ⊢[PRAAx] le one b)
     (hA : Γ ⊢[PRAAx] integralRect p A r b) :
@@ -220,12 +214,7 @@ ipra_subst rowSelectRect [subst_table, subst_pairT]
 theorem rowSelectRect_at (B b M N w i j : PTm n) (hi : Γ ⊢[PRAAx] lt i M)
     (hj : Γ ⊢[PRAAx] lt j N) :
     Γ ⊢[PRAAx] cell (rowSelectRect B b M N w) i j ≐ cell B (digit b w i) j := by
-  refine (table_lookup rowSelectBody M N (pairT B (pairT b w)) i j hi hj).eqTrans ?_
-  simp only [rowSelectBody, inst3, subst_cell, subst_digit, subst_fstT, subst_sndT, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
-    Matrix.tail_cons]
-  exact cell_congr (fst_pair _ _)
-    (digit_congr (snd_pair _ _).fstE (snd_pair _ _).sndE (.eqRefl i)) (.eqRefl j)
+  ipra_table hi hj [rowSelectBody, subst_cell, subst_digit]
 
 theorem rowSelectMat_at (B b r w i j : PTm n) (hi : Γ ⊢[PRAAx] lt i r) (hj : Γ ⊢[PRAAx] lt j r) :
     Γ ⊢[PRAAx] cell (rowSelectMat B b r w) i j ≐ cell B (digit b w i) j :=
@@ -729,12 +718,7 @@ theorem singleRowDiagMat_at (s idx r i j : PTm n)
     (hi : Γ ⊢[PRAAx] lt i r) (hj : Γ ⊢[PRAAx] lt j r) :
     Γ ⊢[PRAAx] cell (singleRowDiagMat s idx r) i j ≐
       condVal (isEq i j) (condVal (isEq i idx) s scalarOne) scalarZero := by
-  refine (table_lookup singleRowDiagBody r r (pairT s idx) i j hi hj).eqTrans ?_
-  simp only [singleRowDiagBody, inst3, subst_condVal, subst_isEq, subst_fstT, subst_sndT,
-    subst_scalarOne, subst_scalarZero, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
-  exact condVal_congr (.eqRefl _) (condVal_congr (isEq_congr (.eqRefl i) (snd_pair _ _))
-    (fst_pair _ _) (.eqRefl _)) (.eqRefl _)
+  ipra_table hi hj [singleRowDiagBody, subst_condVal, subst_isEq, subst_scalarOne, subst_scalarZero]
 
 theorem singleRowDiagMat_diag_idx (s idx r : PTm n) (hidx : Γ ⊢[PRAAx] lt idx r) :
     Γ ⊢[PRAAx] cell (singleRowDiagMat s idx r) idx idx ≐ s :=

@@ -39,7 +39,7 @@ open LeanProofs.IPRA.Order (zero_lt_one)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (prime_two)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalFiberVandermonde (table table_lookup subst_table)
+open GaussianRationalFiberVandermonde (table subst_table)
 open GaussianRationalRowIndependence (transpose transpose_lookup subst_transpose)
 open RationalAlgebra
   (multiply_congr add_commutative multiply_commutative multiply_associative multiply_add)
@@ -650,10 +650,7 @@ theorem bilinearForm_congr_matEq {H₁ H₂ u v m : PTm n}
 
 theorem stdBasisVec_at (m i r : PTm n) (hr : Γ ⊢[PRAAx] lt r m) :
     Γ ⊢[PRAAx] cell (stdBasisVec m i) r zero ≐ condVal (isEq r i) scalarOne scalarZero := by
-  refine (table_lookup _ m one i r zero hr zero_lt_one).eqTrans ?_
-  simp only [inst3, subst_condVal, subst_isEq, subst_scalarOne, subst_scalarZero, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two]
-  exact .eqRefl _
+  ipra_table hr zero_lt_one [subst_condVal, subst_isEq, subst_scalarOne, subst_scalarZero]
 
 private theorem dotForm_congr_vec {u₁ u₂ v₁ v₂ m : PTm n}
     (hu : Γ ⊢[PRAAx] matEq u₁ u₂ m one) (hv : Γ ⊢[PRAAx] matEq v₁ v₂ m one) :

@@ -28,7 +28,7 @@ open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open LeanProofs.IPRA.Foundations.MasterCertificate (sequence entry subst_sequence subst_entry
   sequence_decode)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalFiberVandermonde (table subst_table table_lookup)
+open GaussianRationalFiberVandermonde (table subst_table)
 open RationalAlgebra (add_congr multiply_congr negative_congr add_commutative multiply_commutative
   multiply_negative)
 open RationalArgmin (rationalEq subst_rationalEq)
@@ -40,15 +40,14 @@ open RationalDivision (divide divide_congr subst_divide subtract_self multiply_d
   multiply_rationalEq_congr negative_rationalEq_congr rationalEq_zero_of_zabs_eq_zero
   rationalEq_add_zero_right rationalEq_add_zero_zero rationalEq_multiply_zero_left
   rationalEq_multiply_zero_right)
-open RationalGaussianEmbedding (scalarZero scalarOne subst_scalarOne)
+open RationalGaussianEmbedding (scalarZero scalarOne subst_scalarOne subst_scalarZero)
 open RationalMatrixAlgebra
-  (isEq isLt condVal isEq_of_eq isEq_of_ne isEq_congr isLt_of_lt isLt_of_le isLt_congr isLt_cases
-   condVal_one condVal_zero condVal_congr subst_isEq subst_isLt subst_condVal matEq matEqRow matEq_symm
-   matEq_trans subst_matEq matMul matMul_congr_left matMul_congr_right matMul_assoc matMul_id_left
-   matMul_id_right subst_matMul integralRect integral_choice integralRectRow integralRect_at
-   subst_integralRect wellFormedRect_at wellFormedRect_matMul identityMat subst_identityMat identityMat_off
-   unimodular subst_unimodular unimodular_identity unimodular_comp integral_one integral_of_rationalEq
-   integral_congr)
+  (isEq isLt condVal isEq_of_eq isEq_of_ne isLt_of_lt isLt_of_le isLt_cases condVal_one condVal_zero
+   subst_isEq subst_isLt subst_condVal matEq matEqRow matEq_symm matEq_trans subst_matEq matMul
+   matMul_congr_left matMul_congr_right matMul_assoc matMul_id_left matMul_id_right subst_matMul
+   integralRect integral_choice integralRectRow integralRect_at subst_integralRect wellFormedRect_at
+   wellFormedRect_matMul identityMat subst_identityMat identityMat_off unimodular subst_unimodular
+   unimodular_identity unimodular_comp integral_one integral_of_rationalEq integral_congr)
 open RationalElementaryMatrices (integralAfter subst_integralAfter integral_pivot_coeff
   identity_cell_of_cases shear_cancel_at integralAfter_negVec oppositeAfter
   subst_oppositeAfter oppositeAfter_at oppositeAfter_negVec_left oppositeAfter_negVec_right swapIdx
@@ -153,15 +152,8 @@ theorem colPivotElimMat_at (M k v i j : PTm n) (hi : Γ ⊢[PRAAx] lt i M)
     Γ ⊢[PRAAx] cell (colPivotElimMat M k v) i j ≐
       condVal (isEq i j) scalarOne
         (condVal (isLt k i * isEq j k) (entry v i) scalarZero) := by
-  refine (table_lookup colPivotElimBody M M (pairT k v) i j hi hj).eqTrans ?_
-  simp only [colPivotElimBody, inst3, subst_condVal, subst_isEq, subst_isLt, PTm.subst_mul,
-    subst_fstT, subst_sndT, subst_entry, RationalGaussianEmbedding.subst_scalarOne,
-    RationalGaussianEmbedding.subst_scalarZero, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two]
-  exact condVal_congr (.eqRefl _) (.eqRefl _)
-    (condVal_congr
-      (congrMul (isLt_congr (fst_pair k v) (.eqRefl i)) (isEq_congr (.eqRefl j) (fst_pair k v)))
-      (entry_congr (snd_pair k v) (.eqRefl i)) (.eqRefl _))
+  ipra_table hi hj [colPivotElimBody, subst_condVal, subst_isEq, subst_isLt, subst_entry, subst_scalarOne,
+    subst_scalarZero]
 
 theorem colPivotElimMat_diag (M k v i j : PTm n) (hi : Γ ⊢[PRAAx] lt i M)
     (hj : Γ ⊢[PRAAx] lt j M) (hij : Γ ⊢[PRAAx] i ≐ j) :
@@ -275,15 +267,8 @@ theorem rowPivotElimMat_at (N k v i j : PTm n) (hi : Γ ⊢[PRAAx] lt i N)
     Γ ⊢[PRAAx] cell (rowPivotElimMat N k v) i j ≐
       condVal (isEq i j) scalarOne
         (condVal (isLt k j * isEq i k) (entry v j) scalarZero) := by
-  refine (table_lookup rowPivotElimBody N N (pairT k v) i j hi hj).eqTrans ?_
-  simp only [rowPivotElimBody, inst3, subst_condVal, subst_isEq, subst_isLt, PTm.subst_mul,
-    subst_fstT, subst_sndT, subst_entry, RationalGaussianEmbedding.subst_scalarOne,
-    RationalGaussianEmbedding.subst_scalarZero, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two]
-  exact condVal_congr (.eqRefl _) (.eqRefl _)
-    (condVal_congr
-      (congrMul (isLt_congr (fst_pair k v) (.eqRefl j)) (isEq_congr (.eqRefl i) (fst_pair k v)))
-      (entry_congr (snd_pair k v) (.eqRefl j)) (.eqRefl _))
+  ipra_table hi hj [rowPivotElimBody, subst_condVal, subst_isEq, subst_isLt, subst_entry, subst_scalarOne,
+    subst_scalarZero]
 
 theorem rowPivotElimMat_diag (N k v i j : PTm n) (hi : Γ ⊢[PRAAx] lt i N)
     (hj : Γ ⊢[PRAAx] lt j N) (hij : Γ ⊢[PRAAx] i ≐ j) :

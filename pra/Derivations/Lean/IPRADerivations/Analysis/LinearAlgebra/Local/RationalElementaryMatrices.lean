@@ -18,8 +18,8 @@ open_ipra
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence
   sequence_decode)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalFiberVandermonde (table subst_table table_lookup)
-open RationalGaussianEmbedding (scalarZero scalarOne)
+open GaussianRationalFiberVandermonde (table subst_table)
+open RationalGaussianEmbedding (scalarZero scalarOne subst_scalarZero subst_scalarOne)
 open RationalDeterminantPrimeIntegral (integral subst_integral)
 open RationalArgmin (rationalEq subst_rationalEq)
 open RationalDivision (rationalEq_trans rationalEq_of_eq subtract_self multiply_zero_right
@@ -158,12 +158,7 @@ ipra_subst swapMat [subst_table, subst_pairT]
 
 theorem swapMat_at (m r s i j : PTm n) (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j m) :
     Γ ⊢[PRAAx] cell (swapMat m r s) i j ≐ condVal (isEq (swapIdx r s i) j) scalarOne scalarZero := by
-  refine (table_lookup swapBody m m (pairT r s) i j hi hj).eqTrans ?_
-  simp only [swapBody, inst3, subst_condVal, subst_isEq, subst_swapIdx, subst_fstT, subst_sndT,
-    RationalGaussianEmbedding.subst_scalarOne, RationalGaussianEmbedding.subst_scalarZero,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two]
-  exact condVal_congr (isEq_congr (swapIdx_congr (fst_pair r s) (snd_pair r s) (.eqRefl i)) (.eqRefl j))
-    (.eqRefl _) (.eqRefl _)
+  ipra_table hi hj [swapBody, subst_condVal, subst_isEq, subst_swapIdx, subst_scalarOne, subst_scalarZero]
 
 theorem swapMat_hit (m r s i j : PTm n) (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j m)
     (he : Γ ⊢[PRAAx] swapIdx r s i ≐ j) :
@@ -233,15 +228,7 @@ theorem rowElimMat_at (m dst src c i j : PTm n) (hi : Γ ⊢[PRAAx] lt i m)
     (hj : Γ ⊢[PRAAx] lt j m) :
     Γ ⊢[PRAAx] cell (rowElimMat m dst src c) i j ≐
       condVal (isEq i j) scalarOne (condVal (isEq i dst * isEq j src) c scalarZero) := by
-  refine (table_lookup rowElimBody m m (pairT dst (pairT src c)) i j hi hj).eqTrans ?_
-  simp only [rowElimBody, inst3, subst_condVal, subst_isEq, PTm.subst_mul, subst_fstT, subst_sndT,
-    RationalGaussianEmbedding.subst_scalarOne, RationalGaussianEmbedding.subst_scalarZero,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two]
-  have hd : Γ ⊢[PRAAx] fstT (pairT dst (pairT src c)) ≐ dst := fst_pair _ _
-  have hs := (snd_pair (Γ := Γ) dst (pairT src c)).fstE
-  have hc := (snd_pair (Γ := Γ) dst (pairT src c)).sndE
-  exact condVal_congr (.eqRefl _) (.eqRefl _)
-    (condVal_congr (congrMul (isEq_congr (.eqRefl i) hd) (isEq_congr (.eqRefl j) hs)) hc (.eqRefl _))
+  ipra_table hi hj [rowElimBody, subst_condVal, subst_isEq, subst_scalarOne, subst_scalarZero]
 
 theorem rowElimMat_diag (m dst src c i j : PTm n) (hi : Γ ⊢[PRAAx] lt i m)
     (hj : Γ ⊢[PRAAx] lt j m) (hij : Γ ⊢[PRAAx] i ≐ j) :
@@ -497,12 +484,8 @@ theorem firstColElimMat_at (m v i j : PTm n) (hi : Γ ⊢[PRAAx] lt i m)
     (hj : Γ ⊢[PRAAx] lt j m) :
     Γ ⊢[PRAAx] cell (firstColElimMat m v) i j ≐
       condVal (isEq i j) scalarOne (condVal (isLt zero i * isEq j zero) (entry v i) scalarZero) := by
-  refine (table_lookup firstColElimBody m m v i j hi hj).eqTrans ?_
-  simp only [firstColElimBody, inst3, subst_condVal, subst_isEq, subst_isLt, PTm.subst_mul,
-    ConciseIPRA.PTm.subst_zero, subst_entry, RationalGaussianEmbedding.subst_scalarOne,
-    RationalGaussianEmbedding.subst_scalarZero, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two]
-  exact .eqRefl _
+  ipra_table hi hj [firstColElimBody, subst_condVal, subst_isEq, subst_isLt, subst_entry, subst_scalarOne,
+    subst_scalarZero]
 
 theorem firstColElimMat_diag (m v i j : PTm n) (hi : Γ ⊢[PRAAx] lt i m)
     (hj : Γ ⊢[PRAAx] lt j m) (hij : Γ ⊢[PRAAx] i ≐ j) :
@@ -574,12 +557,8 @@ theorem firstRowElimMat_at (m v i j : PTm n) (hi : Γ ⊢[PRAAx] lt i m)
     (hj : Γ ⊢[PRAAx] lt j m) :
     Γ ⊢[PRAAx] cell (firstRowElimMat m v) i j ≐
       condVal (isEq i j) scalarOne (condVal (isEq i zero * isLt zero j) (entry v j) scalarZero) := by
-  refine (table_lookup firstRowElimBody m m v i j hi hj).eqTrans ?_
-  simp only [firstRowElimBody, inst3, subst_condVal, subst_isEq, subst_isLt, PTm.subst_mul,
-    ConciseIPRA.PTm.subst_zero, subst_entry, RationalGaussianEmbedding.subst_scalarOne,
-    RationalGaussianEmbedding.subst_scalarZero, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two]
-  exact .eqRefl _
+  ipra_table hi hj [firstRowElimBody, subst_condVal, subst_isEq, subst_isLt, subst_entry, subst_scalarOne,
+    subst_scalarZero]
 
 theorem firstRowElimMat_diag (m v i j : PTm n) (hi : Γ ⊢[PRAAx] lt i m)
     (hj : Γ ⊢[PRAAx] lt j m) (hij : Γ ⊢[PRAAx] i ≐ j) :

@@ -40,10 +40,9 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open RationalTriangularDeterminant
   (lowerTriangular lowerTriangularRow unitDiagonal unit_lower_triangular_determinant)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalHorner (subst_qzero subst_qmul)
 open GaussianRationalRowIndependence (transpose subst_transpose transpose_lookup)
 open GaussianRationalValueEquality (equal_values_of_recode_equal)
-open GaussianScalarDeterminant (subst_scalarDet scalarCellsEqual scalarRowEqual scalar_det_congr)
+open GaussianScalarDeterminant (scalarCellsEqual scalarRowEqual scalar_det_congr)
 open GaussianScalarDeterminantTranspose (scalar_det_transpose)
 open GaussianTranslatedNonconstant (recode_congr)
 open RationalAlgebra (add_congr multiply_congr add_commutative add_associative)
@@ -54,9 +53,9 @@ open RationalBlockMatrices
   (subMat subst_subMat subMat_at hcatMat subst_hcatMat hcatMat_left hcatMat_right integralRect_hcatMat
    vcatMat subst_vcatMat vcatMat_top vcatMat_bot integralRect_vcatMat blockDiagMat subst_blockDiagMat
    blockDiagMat_tl blockDiagMat_tr blockDiagMat_bl blockDiagMat_br determinant_blockDiag_id_left
-   determinant_blockDiag_id_right subst_shiftPermIdx shiftPermIdx_lt_bound shiftPermIdx_invol shiftPermMat
-   subst_shiftPermMat shiftPermMat_at shiftPermInvMat subst_shiftPermInvMat shiftPermInvMat_at
-   matMul_shiftPerm_left shiftPerm_inv)
+   determinant_blockDiag_id_right shiftPermIdx_lt_bound shiftPermIdx_invol shiftPermMat subst_shiftPermMat
+   shiftPermMat_at shiftPermInvMat subst_shiftPermInvMat shiftPermInvMat_at matMul_shiftPerm_left
+   shiftPerm_inv)
 open RationalDeterminantPrimeFloor (integral_nonnegative)
 open RationalDeterminantPrimeIntegral (integral_add integral_negative subst_integral)
 open RationalDivision
@@ -70,8 +69,8 @@ open RationalMatrixTranspose (matEq_of_transpose transpose_congr_matEq transpose
 open RationalLocalSmith (isDiagMat diagValSum nonzero_multiply_iff determinant_diag_val)
 open RationalMatrixAlgebra
   (matMul_inverse_pair_left integralRect_identityMat identityMat_at condVal_congr
-   determinant_of_factorization matEq_matMul matMul_replace_left matMul_replace_right subst_condVal
-   cell_congr matEq matEqRow matEq_at matEq_refl matEq_symm matEq_trans subst_matEq rationalEq_of_lookups
+   determinant_of_factorization matEq_matMul matMul_replace_left matMul_replace_right cell_congr matEq
+   matEqRow matEq_at matEq_refl matEq_symm matEq_trans subst_matEq rationalEq_of_lookups
    wellFormed_scalarZero integral_zero matMul matMul_congr_right matMul_id_left matMul_id_right matMul_cell
    matMul_cell_zero subst_matMul wellFormed_congr wellFormedRect wellFormedRow integralRect integralRectRow
    integralRect_at integral_congr subst_integralRect identityMat subst_identityMat identityMat_diag
@@ -95,9 +94,7 @@ ipra_subst zeroMat [GaussianRationalFiberVandermonde.subst_table, subst_scalarZe
 
 theorem zeroMat_at (M N i j : PTm n) (hi : Γ ⊢[PRAAx] lt i M) (hj : Γ ⊢[PRAAx] lt j N) :
     Γ ⊢[PRAAx] cell (zeroMat M N) i j ≐ scalarZero := by
-  refine (GaussianRationalFiberVandermonde.table_lookup (scalarZero : PTm 3) M N zero i j hi hj).eqTrans ?_
-  rw [subst_scalarZero]
-  exact .eqRefl scalarZero
+  ipra_table hi hj [subst_scalarZero]
 
 theorem wellFormedRect_zeroMat (M N : PTm n) : Γ ⊢[PRAAx] wellFormedRect (zeroMat M N) M N := by
   unfold wellFormedRect wellFormedRow
@@ -122,10 +119,7 @@ ipra_subst matNeg [GaussianRationalFiberVandermonde.subst_table]
 
 theorem matNeg_at (A M N i j : PTm n) (hi : Γ ⊢[PRAAx] lt i M) (hj : Γ ⊢[PRAAx] lt j N) :
     Γ ⊢[PRAAx] cell (matNeg A M N) i j ≐ negative (cell A i j) := by
-  refine (GaussianRationalFiberVandermonde.table_lookup matNegBody M N A i j hi hj).eqTrans ?_
-  simp only [matNegBody, subst_negative, subst_cell, Syn.subst_var, Matrix.cons_val_zero,
-    Matrix.cons_val_one, Matrix.cons_val_two]
-  exact .eqRefl _
+  ipra_table hi hj [matNegBody, subst_negative, subst_cell]
 
 theorem matNeg_congr_matEq {A B M N : PTm n} (h : Γ ⊢[PRAAx] matEq A B M N) :
     Γ ⊢[PRAAx] matEq (matNeg A M N) (matNeg B M N) M N := by
@@ -158,11 +152,7 @@ ipra_subst matAdd [GaussianRationalFiberVandermonde.subst_table, subst_pairT]
 
 theorem matAdd_at (A B M N i j : PTm n) (hi : Γ ⊢[PRAAx] lt i M) (hj : Γ ⊢[PRAAx] lt j N) :
     Γ ⊢[PRAAx] cell (matAdd A B M N) i j ≐ add (cell A i j) (cell B i j) := by
-  refine (GaussianRationalFiberVandermonde.table_lookup matAddBody M N (pairT A B) i j hi hj).eqTrans ?_
-  simp only [matAddBody, subst_add, subst_cell, subst_fstT, subst_sndT, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two]
-  exact add_congr (cell_congr (fst_pair A B) (.eqRefl i) (.eqRefl j))
-    (cell_congr (snd_pair A B) (.eqRefl i) (.eqRefl j))
+  ipra_table hi hj [matAddBody, subst_add, subst_cell]
 
 theorem matAdd_congr_matEq {A A' B B' M N : PTm n}
     (hA : Γ ⊢[PRAAx] matEq A A' M N) (hB : Γ ⊢[PRAAx] matEq B B' M N) :

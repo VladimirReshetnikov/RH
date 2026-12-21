@@ -24,11 +24,12 @@ namespace LeanProofs.IPRA.Analysis.RationalBlockMatrices
 
 open_ipra
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalFiberVandermonde (table subst_table table_lookup)
+open GaussianRationalFiberVandermonde (table subst_table)
 open GaussianRationalHorner (subst_qzero)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open RationalRowSpanGaussianEmbedding (matrix subst_matrix matrix_lookup)
-open RationalGaussianEmbedding (scalarZero scalarOne embed embed_eq_iff embed_congr embed_zero embed_multiply)
+open RationalGaussianEmbedding (scalarZero scalarOne embed embed_eq_iff embed_congr embed_zero
+  embed_multiply subst_scalarZero subst_scalarOne)
 open GaussianScalarDeterminant (scalarCellsEqual scalar_det_congr)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant determinant_embedding)
 open RationalDeterminantPrimeIntegral (subst_integral)
@@ -55,12 +56,7 @@ ipra_subst subMat [subst_table, subst_pairT]
 theorem subMat_at (A r0 c0 M N i j : PTm n)
     (hi : Γ ⊢[PRAAx] lt i M) (hj : Γ ⊢[PRAAx] lt j N) :
     Γ ⊢[PRAAx] cell (subMat A r0 c0 M N) i j ≐ cell A (r0 + i) (c0 + j) := by
-  refine (table_lookup subBody M N (pairT A (pairT r0 c0)) i j hi hj).eqTrans ?_
-  simp only [subBody, inst3, subst_cell, subst_fstT, subst_sndT, PTm.subst_add, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two]
-  exact cell_congr (fst_pair A (pairT r0 c0))
-    (congrAdd ((congrFst (snd_pair A (pairT r0 c0))).eqTrans (fst_pair r0 c0)) (.eqRefl i))
-    (congrAdd ((congrSnd (snd_pair A (pairT r0 c0))).eqTrans (snd_pair r0 c0)) (.eqRefl j))
+  ipra_table hi hj [subBody, subst_cell]
 
 def tailMat (A M N : PTm n) : PTm n := subMat A one one M N
 
@@ -90,14 +86,7 @@ theorem extendDiag1_at (d B M N i j : PTm n) (hi : Γ ⊢[PRAAx] lt i (succ M))
     Γ ⊢[PRAAx] cell (extendDiag1 d B M N) i j ≐
       condVal (isEq i zero) (condVal (isEq j zero) d scalarZero)
         (condVal (isEq j zero) scalarZero (cell B (pred i) (pred j))) := by
-  refine (table_lookup extendDiag1Body (succ M) (succ N) (pairT d B) i j hi hj).eqTrans ?_
-  simp only [extendDiag1Body, inst3, subst_condVal, subst_isEq, ConciseIPRA.PTm.subst_zero,
-    subst_fstT, subst_sndT, RationalGaussianEmbedding.subst_scalarZero, subst_cell, PTm.subst_pred,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two]
-  exact condVal_congr (.eqRefl _)
-    (condVal_congr (.eqRefl _) (fst_pair d B) (.eqRefl _))
-    (condVal_congr (.eqRefl _) (.eqRefl _)
-      (cell_congr (snd_pair d B) (.eqRefl _) (.eqRefl _)))
+  ipra_table hi hj [extendDiag1Body, subst_condVal, subst_isEq, subst_scalarZero, subst_cell]
 
 theorem extendDiag1_zero_zero (d B M N : PTm n) :
     Γ ⊢[PRAAx] cell (extendDiag1 d B M N) zero zero ≐ d :=
@@ -410,15 +399,7 @@ theorem hcatMat_at (A B M P Q i j : PTm n)
     (hi : Γ ⊢[PRAAx] lt i M) (hj : Γ ⊢[PRAAx] lt j (P + Q)) :
     Γ ⊢[PRAAx] cell (hcatMat A B M P Q) i j ≐
       condVal (isLt j P) (cell A i j) (cell B i (monus j P)) := by
-  refine (table_lookup hcatBody M (P + Q) (pairT P (pairT A B)) i j hi hj).eqTrans ?_
-  simp only [hcatBody, inst3, subst_condVal, subst_isLt, subst_cell, subst_fstT, subst_sndT,
-    PTm.subst_monus, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two]
-  have hP := fst_pair (Γ := Γ) P (pairT A B)
-  have hA := (congrFst (snd_pair (Γ := Γ) P (pairT A B))).eqTrans (fst_pair A B)
-  have hB := (congrSnd (snd_pair (Γ := Γ) P (pairT A B))).eqTrans (snd_pair A B)
-  exact condVal_congr (isLt_congr (.eqRefl j) hP)
-    (cell_congr hA (.eqRefl i) (.eqRefl j))
-    (cell_congr hB (.eqRefl i) (congrMonus (.eqRefl j) hP))
+  ipra_table hi hj [hcatBody, subst_condVal, subst_isLt, subst_cell]
 
 theorem hcatMat_left (A B M P Q i j : PTm n)
     (hi : Γ ⊢[PRAAx] lt i M) (hj : Γ ⊢[PRAAx] lt j P) :
@@ -455,15 +436,7 @@ theorem vcatMat_at (A B P Q N i j : PTm n)
     (hi : Γ ⊢[PRAAx] lt i (P + Q)) (hj : Γ ⊢[PRAAx] lt j N) :
     Γ ⊢[PRAAx] cell (vcatMat A B P Q N) i j ≐
       condVal (isLt i P) (cell A i j) (cell B (monus i P) j) := by
-  refine (table_lookup vcatBody (P + Q) N (pairT P (pairT A B)) i j hi hj).eqTrans ?_
-  simp only [vcatBody, inst3, subst_condVal, subst_isLt, subst_cell, subst_fstT, subst_sndT,
-    PTm.subst_monus, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two]
-  have hP := fst_pair (Γ := Γ) P (pairT A B)
-  have hA := (congrFst (snd_pair (Γ := Γ) P (pairT A B))).eqTrans (fst_pair A B)
-  have hB := (congrSnd (snd_pair (Γ := Γ) P (pairT A B))).eqTrans (snd_pair A B)
-  exact condVal_congr (isLt_congr (.eqRefl i) hP)
-    (cell_congr hA (.eqRefl i) (.eqRefl j))
-    (cell_congr hB (congrMonus (.eqRefl i) hP) (.eqRefl j))
+  ipra_table hi hj [vcatBody, subst_condVal, subst_isLt, subst_cell]
 
 theorem vcatMat_top (A B P Q N i j : PTm n)
     (hi : Γ ⊢[PRAAx] lt i P) (hj : Γ ⊢[PRAAx] lt j N) :
@@ -504,17 +477,7 @@ theorem blockDiagMat_at (A B p q i j : PTm n)
     Γ ⊢[PRAAx] cell (blockDiagMat A B p q) i j ≐
       condVal (isLt i p) (condVal (isLt j p) (cell A i j) scalarZero)
         (condVal (isLt j p) scalarZero (cell B (monus i p) (monus j p))) := by
-  refine (table_lookup blockDiagBody (p + q) (p + q) (pairT p (pairT A B)) i j hi hj).eqTrans ?_
-  simp only [blockDiagBody, inst3, subst_condVal, subst_isLt, subst_cell, subst_fstT, subst_sndT,
-    PTm.subst_monus, RationalGaussianEmbedding.subst_scalarZero, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two]
-  have hp := fst_pair (Γ := Γ) p (pairT A B)
-  have hA := (congrFst (snd_pair (Γ := Γ) p (pairT A B))).eqTrans (fst_pair A B)
-  have hB := (congrSnd (snd_pair (Γ := Γ) p (pairT A B))).eqTrans (snd_pair A B)
-  exact condVal_congr (isLt_congr (.eqRefl i) hp)
-    (condVal_congr (isLt_congr (.eqRefl j) hp) (cell_congr hA (.eqRefl i) (.eqRefl j)) (.eqRefl _))
-    (condVal_congr (isLt_congr (.eqRefl j) hp) (.eqRefl _)
-      (cell_congr hB (congrMonus (.eqRefl i) hp) (congrMonus (.eqRefl j) hp)))
+  ipra_table hi hj [blockDiagBody, subst_condVal, subst_isLt, subst_cell, subst_scalarZero]
 
 theorem blockDiagMat_tl (A B p q i j : PTm n)
     (hi : Γ ⊢[PRAAx] lt i p) (hj : Γ ⊢[PRAAx] lt j p) :
@@ -756,23 +719,15 @@ theorem shiftPermMat_at (p q i j : PTm n)
     (hi : Γ ⊢[PRAAx] lt i (p + q)) (hj : Γ ⊢[PRAAx] lt j (p + q)) :
     Γ ⊢[PRAAx] cell (shiftPermMat p q) i j ≐
       condVal (isEq (shiftPermIdx p q i) j) scalarOne scalarZero := by
-  refine (table_lookup shiftPermBody (p + q) (p + q) (pairT p q) i j hi hj).eqTrans ?_
-  simp only [shiftPermBody, inst3, subst_condVal, subst_isEq, subst_shiftPermIdx, subst_fstT, subst_sndT,
-    RationalGaussianEmbedding.subst_scalarOne, RationalGaussianEmbedding.subst_scalarZero,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two]
-  exact condVal_congr (isEq_congr (shiftPermIdx_congr (fst_pair p q) (snd_pair p q) (.eqRefl i)) (.eqRefl j))
-    (.eqRefl _) (.eqRefl _)
+  ipra_table hi hj [shiftPermBody, subst_condVal, subst_isEq, subst_shiftPermIdx, subst_scalarOne,
+    subst_scalarZero]
 
 theorem shiftPermInvMat_at (p q i j : PTm n)
     (hi : Γ ⊢[PRAAx] lt i (p + q)) (hj : Γ ⊢[PRAAx] lt j (p + q)) :
     Γ ⊢[PRAAx] cell (shiftPermInvMat p q) i j ≐
       condVal (isEq i (shiftPermIdx p q j)) scalarOne scalarZero := by
-  refine (table_lookup shiftPermInvBody (p + q) (p + q) (pairT p q) i j hi hj).eqTrans ?_
-  simp only [shiftPermInvBody, inst3, subst_condVal, subst_isEq, subst_shiftPermIdx, subst_fstT, subst_sndT,
-    RationalGaussianEmbedding.subst_scalarOne, RationalGaussianEmbedding.subst_scalarZero,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two]
-  exact condVal_congr (isEq_congr (.eqRefl i) (shiftPermIdx_congr (fst_pair p q) (snd_pair p q) (.eqRefl j)))
-    (.eqRefl _) (.eqRefl _)
+  ipra_table hi hj [shiftPermInvBody, subst_condVal, subst_isEq, subst_shiftPermIdx, subst_scalarOne,
+    subst_scalarZero]
 
 theorem matMul_shiftPerm_left (A p q N i j : PTm n)
     (hi : Γ ⊢[PRAAx] lt i (p + q)) (hj : Γ ⊢[PRAAx] lt j N) :

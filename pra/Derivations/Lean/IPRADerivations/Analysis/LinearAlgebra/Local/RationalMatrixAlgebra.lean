@@ -26,7 +26,7 @@ namespace LeanProofs.IPRA.Analysis.RationalMatrixAlgebra
 open_ipra
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalFiberVandermonde (table subst_table table_lookup)
+open GaussianRationalFiberVandermonde (table subst_table)
 open GaussianRationalHorner
   (qzero subst_qzero qadd subst_qadd qmul subst_qmul canonical subst_canonical canonical_congr
    qadd_canonical)
@@ -38,9 +38,8 @@ open GaussianRationalMatrixFiniteSums
   (scalarDot subst_scalarDot scalarBody scalarData subst_scalarData scalar_body_at)
 open RationalRowSpanGaussianEmbedding
   (matrix subst_matrix matrix_lookup combinationAt subst_combinationAt columnBody)
-open RationalGaussianEmbedding
-  (scalarZero scalarOne embed subst_embed embed_eq_iff embed_congr embed_equal embed_zero
-    embed_one embed_add embed_multiply embed_canonical)
+open RationalGaussianEmbedding (scalarZero scalarOne embed subst_embed embed_eq_iff embed_congr embed_equal
+  embed_zero embed_one embed_add embed_multiply embed_canonical subst_scalarZero subst_scalarOne)
 open GaussianScalarDeterminant (scalarRowEqual scalarCellsEqual subst_scalarCellsEqual)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant determinant_embedding)
 open RationalMatrixProductDeterminant (product subst_product determinant_product)
@@ -781,11 +780,7 @@ ipra_subst identityMat [subst_table]
 
 theorem identityMat_at (m i j : PTm n) (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j m) :
     Γ ⊢[PRAAx] cell (identityMat m) i j ≐ condVal (isEq i j) scalarOne scalarZero := by
-  refine (table_lookup identityBody m m zero i j hi hj).eqTrans ?_
-  simp only [identityBody, inst3, subst_condVal, subst_isEq,
-    RationalGaussianEmbedding.subst_scalarOne, RationalGaussianEmbedding.subst_scalarZero,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  exact .eqRefl _
+  ipra_table hi hj [identityBody, subst_condVal, subst_isEq, subst_scalarOne, subst_scalarZero]
 
 theorem identityMat_diag (m i j : PTm n) (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j m)
     (he : Γ ⊢[PRAAx] i ≐ j) :
@@ -1013,11 +1008,7 @@ ipra_subst diagMat [subst_table]
 
 theorem diagMat_at (m d i j : PTm n) (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j m) :
     Γ ⊢[PRAAx] cell (diagMat m d) i j ≐ condVal (isEq i j) (entry d i) scalarZero := by
-  refine (table_lookup diagBody m m d i j hi hj).eqTrans ?_
-  simp only [diagBody, inst3, subst_condVal, subst_isEq, subst_entry,
-    RationalGaussianEmbedding.subst_scalarZero, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two]
-  exact .eqRefl _
+  ipra_table hi hj [diagBody, subst_condVal, subst_isEq, subst_entry, subst_scalarZero]
 
 theorem diagMat_diag (m d i j : PTm n) (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j m)
     (he : Γ ⊢[PRAAx] i ≐ j) :

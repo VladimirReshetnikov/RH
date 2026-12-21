@@ -33,45 +33,40 @@ open LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRowWeightedGram
   (weightedAdjoint weighted_adjoint_at weightedGram subst_weightedAdjoint)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalConjugation (point point_congr point_embed subst_point)
-open GaussianRationalFiberVandermonde (table table_lookup subst_table)
+open GaussianRationalFiberVandermonde (table subst_table)
 open GaussianRationalHorner (qzero qmul qmul_canonical subst_qmul)
-open GaussianRationalMatrixFiniteSums (matrixProduct scalarDot scalarData scalarBody
-  scalar_body_at product_lookup subst_scalarData)
-open GaussianRationalMonicReconstruction (spike spikeBody spikeData spikeSum spike_body_at
-  spike_hit spike_miss spike_sum active_on)
+open GaussianRationalMatrixFiniteSums
+  (scalarDot scalarData scalarBody scalar_body_at product_lookup subst_scalarData)
+open GaussianRationalMonicReconstruction
+  (spike spikeBody spikeData spike_body_at spike_hit spike_miss spike_sum active_on)
 open GaussianRationalNaturalScale (naturalPoint subst_naturalPoint)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalRowIndependence (transpose transpose_lookup subst_transpose)
-open GaussianRationalSyntheticBounds (natCode subst_natCode natCode_represents)
+open GaussianRationalSyntheticBounds (natCode subst_natCode)
 open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_right)
 open GaussianScalarColumnSelection (cell_congr)
-open RationalAlgebra (add_congr add_associative add_commutative multiply_congr
-  multiply_associative multiply_commutative positive_product)
+open RationalAlgebra (add_congr add_associative multiply_congr multiply_commutative positive_product)
 open RationalArgmin (rationalEq subst_rationalEq denominator_positive)
-open RationalArithmetic (add multiply negative recode add_value multiply_value recode_value
-  add_guard multiply_guard recode_guard product_denominator_positive subst_add subst_multiply)
-open RationalDivision (subtract divide positive subst_subtract subst_divide subst_positive
-  rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans rationalEq_recode
-  recode_eq_of_rationalEq add_rationalEq_congr multiply_rationalEq_congr subtract_rationalEq_congr
-  rationalEq_add_congr rationalEq_multiply_congr rationalEq_subtract_congr
-  add_subtract_cancel_left subtract_self subtract_zero_right
-  rationalEq_add_zero_left rationalEq_add_zero_right multiply_eq_zero_left rationalEq_multiply_zero_left
-  multiply_zero_right multiply_one_left multiply_one_right
-  multiply_reciprocal_right divide_self divide_multiply_right
-  mul_divide_mul_cancel positive_nonzero positive_scaled_weight)
+open RationalArithmetic (add multiply recode multiply_guard subst_add subst_multiply)
+open RationalDivision
+  (subtract divide positive subst_subtract subst_divide subst_positive rationalEq_of_eq rationalEq_refl
+   rationalEq_symm rationalEq_trans rationalEq_recode add_rationalEq_congr multiply_rationalEq_congr
+   subtract_rationalEq_congr rationalEq_add_congr add_subtract_cancel_left subtract_self
+   rationalEq_add_zero_left rationalEq_add_zero_right multiply_eq_zero_left rationalEq_multiply_zero_left
+   multiply_one_right divide_self divide_multiply_right mul_divide_mul_cancel positive_nonzero
+   positive_scaled_weight)
 open RationalFiniteSum (canonical_equal)
-open RationalGaussianEmbedding (scalarZero embed embed_congr embed_equal embed_eq_iff
-  embed_zero embed_multiply embed_canonical subst_scalarZero subst_scalarOne subst_embed
-  scalar_recode_equal)
+open RationalGaussianEmbedding
+  (scalarZero embed embed_congr embed_eq_iff embed_zero embed_multiply subst_scalarZero subst_scalarOne
+   subst_embed)
 open RationalGramCertificate (sameCells sameRow factored_nonzero subst_sameCells subst_sameRow)
 open RationalGramDiagonal (weightList metric positiveWeights certified weight_entry
   subst_positiveWeights subst_certified subst_metric subst_weightList)
 open RationalGramHadamard (weight weight_at)
 open RationalMatrixProductDeterminant (product_cell_embedding subst_product)
-open RationalNormalForm (wellFormed normalize_well_formed normalize_fixed_point)
-open RationalPrimeValuation (nonzero subst_nonzero value_multiply nonzero_iff_of_rationalEq)
+open RationalPrimeValuation (nonzero subst_nonzero nonzero_iff_of_rationalEq)
 open RationalRepresentationOrder (scalar_one_nonzero)
-open RationalRepresentations (represents_self represents_add represents_multiply)
+open RationalRepresentations (represents_self represents_multiply)
 open RationalRowSpanGaussianEmbedding (matrix matrix_lookup subst_matrix)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
 open RationalSupMetric (numeratorOf denominatorOf subst_numeratorOf subst_denominatorOf)
@@ -167,16 +162,7 @@ theorem schur_step_cell (R m k i j : PTm n)
     Γ ⊢[PRAAx] cell (schurStep R m k) i j ≐
       subtract (cell R i j)
         (divide (multiply (cell R k i) (cell R k j)) (cell R k k)) := by
-  refine (table_lookup schurStepBody m m (pairT R k) i j hi hj).eqTrans ?_
-  change Γ ⊢[PRAAx] inst3 schurStepBody i j (pairT R k) ≐ _
-  simp only [schurStepBody, inst3, subst_subtract, subst_divide, subst_multiply, subst_cell,
-    subst_fstT, subst_sndT, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
-  ipra_congr (subtract (cell (var 0) (var 1) (var 2))
-    (divide (multiply (cell (var 0) (var 3) (var 1)) (cell (var 0) (var 3) (var 2)))
-      (cell (var 0) (var 3) (var 3))) : PTm 4)
-    with [fst_pair R k, .eqRefl i, .eqRefl j, snd_pair R k]
-    using [subst_subtract, subst_divide, subst_multiply, subst_cell]
+  ipra_table hi hj [schurStepBody, subst_subtract, subst_divide, subst_multiply, subst_cell]
 
 private def resBaseBody : PTm 1 := fstT (var 0)
 private def resStepBody : PTm 3 := schurStep (var 1) (sndT (var 2)) (var 0)
@@ -481,15 +467,7 @@ theorem unit_factor_cell (H m r c : PTm n)
     (hr : Γ ⊢[PRAAx] lt r m) (hc : Γ ⊢[PRAAx] lt c m) :
     Γ ⊢[PRAAx] cell (unitFactor H m) r c ≐
       divide (cell (residual H m r) r c) (pivot H m r) := by
-  refine (table_lookup unitFactorBody m m (pairT H m) r c hr hc).eqTrans ?_
-  change Γ ⊢[PRAAx] inst3 unitFactorBody r c (pairT H m) ≐ _
-  simp only [unitFactorBody, inst3, subst_divide, subst_cell, subst_residual, subst_pivot,
-    subst_fstT, subst_sndT, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
-  ipra_congr (divide (cell (residual (var 0) (var 1) (var 2)) (var 2) (var 3))
-    (pivot (var 0) (var 1) (var 2)) : PTm 4)
-    with [fst_pair H m, snd_pair H m, .eqRefl r, .eqRefl c]
-    using [subst_divide, subst_cell, subst_residual, subst_pivot]
+  ipra_table hr hc [unitFactorBody, subst_divide, subst_cell, subst_residual, subst_pivot]
 
 /-- `unitFactor H m` is upper triangular (`U_{r, c} = 0` for `c < r < m`). -/
 theorem unit_factor_upper_triangular (H m : PTm n)
