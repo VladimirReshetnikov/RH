@@ -625,7 +625,8 @@ elab_rules : tactic
         setGoals (rem ++ orig.drop 1)
 
 /-- Supply a witness for an object-language existential and simplify the
-instantiated body. Add substitution lemmas for local predicates with
+instantiated body, leaving it unchanged if there are no matching rules.
+Add substitution lemmas for local predicates with
 `ipra_witness w using [subst_predicate]`. -/
 syntax "ipra_witness " term (" using " "[" Lean.Parser.Tactic.simpLemma,* "]")? : tactic
 
@@ -634,7 +635,11 @@ macro_rules
     let extra := (ls.map (·.getElems)).getD #[]
     `(tactic|
       (apply LeanProofs.ConciseIPRA.Prf.exI $w
-       ipra_ind_simp [LeanProofs.ConciseIPRA.Fm.subst_bot,
+       ipra_ind_simp -failIfUnchanged [
+         LeanProofs.ConciseIPRA.Fm.subst_bot,
+         LeanProofs.ConciseIPRA.Fm.subst_all, LeanProofs.ConciseIPRA.Fm.subst_ex,
+         LeanProofs.ConciseIPRA.Syn.up_zero, LeanProofs.ConciseIPRA.Syn.up_one,
+         LeanProofs.ConciseIPRA.Syn.up_succ, LeanProofs.ConciseIPRA.Syn.subst_up_shift,
          LeanProofs.ConciseIPRA.Syn.subst_inst_shift,
          LeanProofs.IPRA.InductTactics.subst_inst_shift_raw,
          LeanProofs.IPRA.InductTactics.fmShift_subst_inst, $extra,*]))

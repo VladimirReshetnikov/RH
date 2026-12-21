@@ -36,21 +36,13 @@ open ConciseIPRA.PTm (succ)
 end LeanProofs.IPRA
 
 /-- The substitution lemmas shared by `ipra_ind` and `ipra_qfind`. -/
-syntax "ipra_ind_simp" (" [" Lean.Parser.Tactic.simpLemma,* "]")? : tactic
+syntax "ipra_ind_simp" Lean.Parser.Tactic.optConfig (" [" Lean.Parser.Tactic.simpLemma,* "]")? : tactic
 
+open Lean.Parser.Tactic in
 macro_rules
-  | `(tactic| ipra_ind_simp) =>
-    `(tactic| simp only [LeanProofs.ConciseIPRA.Fm.subst_eq, LeanProofs.ConciseIPRA.Fm.subst_imp,
-        LeanProofs.ConciseIPRA.Fm.subst_and, LeanProofs.ConciseIPRA.Fm.subst_or,
-        LeanProofs.IPRA.PTm.subst_add, LeanProofs.IPRA.PTm.subst_mul, LeanProofs.IPRA.PTm.subst_monus,
-        LeanProofs.IPRA.PTm.subst_pred, LeanProofs.IPRA.PTm.subst_num,
-        LeanProofs.ConciseIPRA.PTm.subst_zero, LeanProofs.ConciseIPRA.PTm.subst_succ,
-        LeanProofs.ConciseIPRA.Syn.subst_var, LeanProofs.ConciseIPRA.Syn.inst_zero,
-        LeanProofs.ConciseIPRA.Syn.inst_one, LeanProofs.IPRA.inst_two, LeanProofs.IPRA.inst_three,
-        LeanProofs.IPRA.inst_four, LeanProofs.ConciseIPRA.Syn.repl_zero, LeanProofs.IPRA.repl_one,
-        LeanProofs.IPRA.repl_two, LeanProofs.IPRA.repl_three, LeanProofs.IPRA.repl_four])
-  | `(tactic| ipra_ind_simp [$ls,*]) =>
-    `(tactic| simp only [$ls,*, LeanProofs.ConciseIPRA.Fm.subst_eq, LeanProofs.ConciseIPRA.Fm.subst_imp,
+  | `(tactic| ipra_ind_simp $cfg:optConfig $[[$ls,*]]?) => do
+    let extra := (ls.map (·.getElems)).getD #[]
+    `(tactic| simp $cfg:optConfig only [$extra,*, LeanProofs.ConciseIPRA.Fm.subst_eq, LeanProofs.ConciseIPRA.Fm.subst_imp,
         LeanProofs.ConciseIPRA.Fm.subst_and, LeanProofs.ConciseIPRA.Fm.subst_or,
         LeanProofs.IPRA.PTm.subst_add, LeanProofs.IPRA.PTm.subst_mul, LeanProofs.IPRA.PTm.subst_monus,
         LeanProofs.IPRA.PTm.subst_pred, LeanProofs.IPRA.PTm.subst_num,

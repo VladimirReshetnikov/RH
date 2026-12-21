@@ -10,7 +10,7 @@ Standalone positive and negative checks covering:
 * `ipra_sum_congr`, `ipra_sum_zero`, and `ipra_prod_congr`;
 * `ipra_cases` (`as [h1, h2]` and shared `as h` with carried hypotheses);
 * `ipra_elims` (multi-binder `.all` instantiation with `.imp` premises);
-* `ipra_witness` with a shifted term, an unfolded shift and a shifted formula,
+* `ipra_witness` with shifted terms, arbitrary formulas and nested quantifiers,
 * negative `fail_if_success` checks.
 -/
 
@@ -228,6 +228,26 @@ private example {n : ℕ} {Γ : List (Fm PTm n)} (φ : Fm PTm n) (h : Γ ⊢[PRA
     Γ ⊢[PRAAx] Fm.ex (Fm.shift φ) := by
   ipra_witness zero
   exact h
+
+-- An opaque body may have no substitution redex. In that case the
+-- instantiated formula itself is the goal.
+private example {n : ℕ} {Γ : List (Fm PTm n)} (w : PTm n) (φ : Fm PTm (n + 1))
+    (h : Γ ⊢[PRAAx] φ.subst (Syn.inst w)) : Γ ⊢[PRAAx] Fm.ex φ := by
+  ipra_witness w
+  fail_if_success ipra_ind_simp
+  exact h
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (w : PTm n) :
+    Γ ⊢[PRAAx] Fm.ex (Fm.ex (var 1 ≐ var 0)) := by
+  ipra_witness w
+  ipra_witness w
+  exact .eqRefl w
+
+-- Lift the witness under the universal binder without capturing the fresh variable.
+private example {n : ℕ} {Γ : List (Fm PTm n)} (w : PTm n) :
+    Γ ⊢[PRAAx] Fm.ex (Fm.all (var 1 ≐ Syn.shift (Syn.shift w))) := by
+  ipra_witness w
+  exact .allI (.eqRefl (Syn.shift w))
 
 /-! ## `ipra_obtain` checks -/
 

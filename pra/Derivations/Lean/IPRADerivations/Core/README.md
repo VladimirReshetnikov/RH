@@ -49,7 +49,9 @@ of the explicit lemmas in [`InductTactics`](InductionSubstitution.lean).
 ### Supplying an existential witness
 
 [`ipra_witness`](InductTactics.lean) applies `Prf.exI` and simplifies
-the resulting substitution. For example, give `t` as the witness for
+the resulting substitution, including under another quantifier. If
+the body is an arbitrary formula `φ`, the goal is simply
+`Γ ⊢[PRAAx] φ.subst (Syn.inst t)`. For example, give `t` as the witness for
 an existential equality and prove the remaining equality by reflexivity.
 
 ```lean
