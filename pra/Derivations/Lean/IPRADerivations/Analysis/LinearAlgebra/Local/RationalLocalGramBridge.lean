@@ -46,7 +46,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open GaussianPolynomialDeterminantTerms (cell)
 open GaussianRationalRowIndependence (transpose subst_transpose)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
-open RationalDeterminantGramMatrix (gramMatrix subst_gramMatrix gram_matrix_value)
+open RationalDeterminantGramMatrix (gramMatrix subst_gramMatrix gram_matrix_nonzero gram_matrix_value)
 open RationalSymmetricFactorization (symmetric positivePivots scaledFactor pivotWeight
   symmetric_positive_nonzero)
 open RationalGramDiagonal (metric)
@@ -291,7 +291,7 @@ theorem gram_floor_of_filtered_gain (p H B T M m u c : PTm n) (k g bnd : ZT n)
     gram_floor_of_filtered_gain_split p H B T M u c k g bnd hp
       hNM' hrank' hH'.andE₁ hB'.andE₁ hg' hbnd'
   have hGnz : Γ ⊢[PRAAx] nonzero (determinant (gramMatrix H B m) m) :=
-    (gram_matrix_value p H B m hp hH hB).andE₁
+    gram_matrix_nonzero hH hB
   have hGeq : Γ ⊢[PRAAx] ZT.eq
       (value p (determinant (gramMatrix H B N) N))
       (value p (determinant (gramMatrix H B m) m)) :=

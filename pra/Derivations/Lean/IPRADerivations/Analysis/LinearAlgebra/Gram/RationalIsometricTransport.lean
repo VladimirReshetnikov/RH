@@ -13,8 +13,6 @@ set_option maxRecDepth 8000
 namespace LeanProofs.IPRA.Analysis.RationalMetricPairing
 
 open_ipra
-open GaussianRationalRowIndependence (transpose)
-open RationalLocalSmith (nonzero_multiply_iff)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (metricGram matSub)
 open RationalPositiveDefiniteInverse (ratInv subst_ratInv ratInv_mul_right)
@@ -33,11 +31,8 @@ ipra_subst transport [subst_ratInv,subst_matMul]
 theorem isometry_nonzero (nz : Γ ⊢[PRAAx] nonzero (determinant H b))
     (hu : Γ ⊢[PRAAx] matEq (metricGram G U b b) H b b) :
     Γ ⊢[PRAAx] nonzero (determinant U b) := by
-  have det := determinant_congr_matEq _ _ _ hu
-  have nz := nonzero_of_rationalEq nz det
-  have prod := determinant_matMul (Γ := Γ) (matMul (transpose U b b) G b b b) U b
-  have h := nonzero_of_rationalEq nz (RationalDivision.rationalEq_symm prod)
-  exact ((nonzero_multiply_iff _ _).iffMp h).andE₂
+  have gram := nonzero_of_rationalEq nz (determinant_congr_matEq _ _ b hu)
+  exact (RationalGramPullback.metricGram_nonzero_factors gram).andE₂
 
 theorem transport_image (V Y m : PTm n)
     (sh : Γ ⊢[PRAAx] symmetric H b) (ph : Γ ⊢[PRAAx] positivePivots H b)

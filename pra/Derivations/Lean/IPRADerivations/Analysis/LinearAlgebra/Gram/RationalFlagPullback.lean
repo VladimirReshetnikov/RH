@@ -15,12 +15,10 @@ set_option maxRecDepth 25000
 namespace LeanProofs.IPRA.Analysis.RationalTailSystem
 
 open_ipra
-open GaussianRationalRowIndependence (transpose)
 open RationalBlockAlgebraDeterminant
 open RationalBlockTriangular (zeroMat)
 open RationalCayley (perpendicular perpendicular_pair)
 open RationalDivision (rationalEq_symm)
-open RationalLiftChainExchange (metricGram_right_factor metricGram_congr_matEq)
 open RationalLocalSmith (nonzero_multiply_iff)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (metricGram)
@@ -51,10 +49,7 @@ private theorem middle_nonzero {H : PTm n} (nz : Γ ⊢[PRAAx] nonzero (determin
     (iso : Γ ⊢[PRAAx] matEq (metricGram G X d d) H d d) :
     Γ ⊢[PRAAx] nonzero (determinant G d) := by
   have gram := nonzero_of_rationalEq nz (determinant_congr_matEq _ _ d iso)
-  have left := ((nonzero_multiply_iff _ _).iffMp (nonzero_of_rationalEq gram
-    (rationalEq_symm (determinant_matMul (matMul (transpose X d d) G d d d) X d)))).andE₁
-  exact ((nonzero_multiply_iff _ _).iffMp (nonzero_of_rationalEq left
-    (rationalEq_symm (determinant_matMul (transpose X d d) G d)))).andE₂
+  exact (RationalGramPullback.metricGram_nonzero_factors gram).andE₁
 
 theorem pullback_nonsingular (trace : Γ ⊢[PRAAx] nonzero (determinant T h))
     (nz : Γ ⊢[PRAAx] nonzero (determinant G (u*h))) :
@@ -63,8 +58,7 @@ theorem pullback_nonsingular (trace : Γ ⊢[PRAAx] nonzero (determinant T h))
     (Γ ⊢[PRAAx] matEq (metricGram H (matMul D X m m m) m m) H m m) →
     (Γ ⊢[PRAAx] nonzero (determinant (pulledForm T G D u h) m)) := by
   intro m H iso
-  have step := matEq_trans (metricGram_right_factor H D X m m m)
-    (metricGram_congr_matEq (traceForm_pullback_starAdjoint T G D u u h trace) (matEq_refl X m m))
+  have step := RationalGramPullback.metricGram_mul X m (traceForm_pullback_starAdjoint T G D u u h trace)
   have ok := middle_nonzero (trace_nonsingular trace nz) (matEq_trans (matEq_symm step) iso)
   exact ((nonzero_multiply_iff _ _).iffMp (nonzero_of_rationalEq ok
     (rationalEq_symm (determinant_traceForm T (pulledForm T G D u h) u h)))).andE₂

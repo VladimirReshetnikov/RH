@@ -11,10 +11,8 @@ namespace LeanProofs.IPRA.Analysis.RationalMetricGraph
 
 open_ipra
 open GaussianRationalL1 (scalarAbs scalar_abs_represents)
-open GaussianRationalRowIndependence (transpose)
 open RationalArgmin (rationalEq rationalLE denominator_positive eq_le)
 open RationalArithmetic (multiply)
-open RationalBlockTriangular (determinant_transpose)
 open RationalDivision (rationalEq_symm rationalEq_trans rationalEq_multiply_congr rationalEq_refl)
 open RationalPrimeValuation (nonzero nonzero_multiply nonzero_mul_iff nonzero_iff_of_rationalEq)
 open RationalMatrixAlgebra
@@ -36,9 +34,10 @@ theorem abs_eq_of_square_eq (eq : Γ ⊢[PRAAx] rationalEq (multiply x x) (multi
 
 theorem gram_square (X d : PTm n) : Γ ⊢[PRAAx] rationalEq (determinant (metricGram (identityMat d) X d d) d)
     (multiply (determinant X d) (determinant X d)) := by
-  have gram := matMul_congr_left X d d d (matMul_id_right (Γ := Γ) (transpose X d d) d d)
-  exact rationalEq_trans (determinant_congr_matEq _ _ d gram) (rationalEq_trans
-    (determinant_matMul _ X d) (rationalEq_multiply_congr (determinant_transpose X d) (rationalEq_refl _)))
+  exact ipra_chain rationalEq_trans [
+    RationalGramPullback.determinant_metricGram (identityMat d) X d,
+    rationalEq_multiply_congr (rationalEq_refl _) (determinant_identityMat d),
+    RationalDivision.rationalEq_multiply_one_right _]
 
 theorem square_of_gram (eq : Γ ⊢[PRAAx] matEq (metricGram (identityMat d) A d d)
     (metricGram (identityMat d) B d d) d d) :

@@ -116,7 +116,7 @@ open RationalLocalDefect
    ratSmithL_mul_bot_zero filteredKernelMat filtered_stack_defect_eq)
 open RationalLocalExceptional (matNeg_eq_scaleMat pDivRect nearId_add_unimodular
   natVal subst_natVal rowLatticeVal_eq_diagValSum_smithS)
-open RationalDeterminantGramMatrix (gramMatrix subst_gramMatrix gram_matrix_value)
+open RationalDeterminantGramMatrix (gramMatrix subst_gramMatrix gram_matrix_nonzero gram_matrix_value)
 open RationalTriangularDeterminant
   (row_scale_cell row_scale_upper_triangular diagonalProduct subst_diagonalProduct
    upper_triangular_determinant diagCellBody)
@@ -125,7 +125,6 @@ open RationalSymmetricFactorization
   (symmetric positivePivots unitFactor scaledFactor unit_factor_upper_triangular subst_scaledFactor pivot
    pivotWeight pivotScale positive_pivots_weights symmetric_positive_certificate positive_pivots_nonzero
    nonzero_pivot_at unit_factor_cell pivot_scale_at)
-open GaussianRationalRowIndependence (subst_transpose)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -1931,7 +1930,7 @@ theorem metricTransform_local_invariance (p T H B U Uinv M N : PTm n)
     have undo : Γ ⊢[PRAAx] matEq (matMul Uinv B' N N N) B N N :=
       matMul_inverse_pair_left B N hU.andE₂.andE₂.andE₂
     exact matEq_symm (gramMatrix_pullback (matEq_symm undo) (matEq_refl H' N N))
-  have hGnz := (gram_matrix_value p H B N hp hH hB).andE₁
+  have hGnz := gram_matrix_nonzero hH hB
   have hG' := det_val_of_matEq hp hGramEq hGnz
   have hPrice : Γ ⊢[PRAAx] ZT.eq (value p (determinant B' N) - rowLatticeVal p T' M N)
       (value p (determinant B N) - rowLatticeVal p T M N) := by

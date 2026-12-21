@@ -22,10 +22,9 @@ open RationalAbsoluteProduct (abs_mul abs_congr abs_split)
 open RationalArgmin (rationalEq)
 open RationalDeterminantPrimeIntegral (integerMatrix determinant_denominator_one)
 open RationalDivision (rationalEq_trans rationalEq_symm rationalEq_of_eq
-  rationalEq_multiply_congr rationalEq_recode multiply_one_left)
+  rationalEq_multiply_congr rationalEq_refl rationalEq_multiply_one_left)
 open RationalGramFactors (disc)
 open RationalIntegerNormalization (normalize subst_normalize)
-open RationalLiftChainExchange (metricGram_congr_matEq metricGram_id_basis determinant_metricGram_right_factor)
 open RationalMatrixAlgebra
 open RationalOrthogonalBasis (natCode_inj)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
@@ -64,14 +63,11 @@ theorem abs_gram (H W L b : PTm n)
     (inv : Γ ⊢[PRAAx] matEq (matMul W L b b b) (identityMat b) b b) :
     Γ ⊢[PRAAx] rationalEq (scalarAbs (disc H W b b)) (scalarAbs (determinant H b)) := by
   have w := abs_det W L b iw il inv
-  have gram := metricGram_congr_matEq (matEq_refl (Γ := Γ) H b b) (matEq_symm (matMul_id_left W b b))
-  have split := abs_split (rationalEq_trans (determinant_congr_matEq _ _ b gram)
-    (determinant_metricGram_right_factor H (identityMat b) W b b))
-  have base := abs_congr (determinant_congr_matEq _ _ b (metricGram_id_basis (Γ := Γ) H b))
+  have split := abs_split (RationalGramPullback.determinant_metricGram (Γ := Γ) H W b)
   have sq := rationalEq_trans (rationalEq_multiply_congr w w)
     (rationalEq_of_eq ((natCode_multiply one one).eqTrans (natCode_congr (one_mul one))))
-  exact rationalEq_trans split (rationalEq_trans (rationalEq_multiply_congr sq base)
-    (rationalEq_trans (rationalEq_of_eq (multiply_one_left _)) (rationalEq_recode _)))
+  exact rationalEq_trans split (rationalEq_trans (rationalEq_multiply_congr sq (rationalEq_refl _))
+    (rationalEq_multiply_one_left _))
 
 #print axioms abs_det
 #print axioms abs_gram

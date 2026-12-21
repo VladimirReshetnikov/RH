@@ -20,10 +20,8 @@ namespace LeanProofs.IPRA.Analysis.RationalLiftCompression
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalHadamardScalar (rational_power_product)
 open GaussianRationalL1 (scalarAbs scalar_abs_represents)
-open GaussianRationalRowIndependence (transpose)
 open RationalArgmin (rationalLE rationalEq rationalLE_congr denominator_positive)
 open RationalArithmetic (multiply)
-open RationalDeterminantGramMatrix (determinant_gram)
 open RationalDivision (positive positive_represents rationalEq_symm rationalEq_trans rationalEq_of_eq
   rationalEq_multiply_congr multiply_zero_right)
 open RationalLocalInversion (scaleMat)
@@ -48,9 +46,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)} {G C x k : PTm n}
 theorem determinant_metricGram (G C k : PTm n) :
     Γ ⊢[PRAAx] rationalEq (determinant (metricGram G C k k) k)
       (multiply (determinant G k) (multiply (determinant C k) (determinant C k))) :=
-  rationalEq_trans (determinant_congr_matEq _ _ _
-    (matEq_trans (matMul_congr_left C k k k (matEq_matMul_product (transpose C k k) G k))
-      (matEq_matMul_product _ _ _))) (determinant_gram G C k)
+  rationalEq_trans (RationalGramPullback.determinant_metricGram G C k)
+    (rationalEq_of_eq (RationalAlgebra.multiply_commutative _ _))
 
 theorem determinant_square_le (gs : Γ ⊢[PRAAx] symmetric G k)
     (gp : Γ ⊢[PRAAx] positivePivots G k)

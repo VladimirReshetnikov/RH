@@ -551,13 +551,9 @@ theorem jacobi_perp_discriminant (p J Jinv F n' l P c σ τ ρ : PTm n)
   let dG := determinant (borderedGram J F P c π σ ρ) (σ + ρ)
   let dc := determinant (scaleMat (reciprocal c) (identityMat ρ) ρ ρ) ρ
   let dP := determinant (perpMat J P n' c π τ ρ) τ
-  have hPerpEq : Γ ⊢[PRAAx] rationalEq dP (multiply (multiply dB dH) dB) := by
-    have hTriDet := jacobi_basis_tri_eq J Jinv F a r n' P c σ τ ρ hJJinv hPQ hPn
-    have hMul := rationalEq_trans (determinant_matMul (Γ := Γ) (matMul (transpose B π π) H π π π) B π)
-      (rationalEq_multiply_congr (determinant_matMul (Γ := Γ) (transpose B π π) H π) (rationalEq_refl dB))
-    have hT : Γ ⊢[PRAAx] _ := rationalEq_multiply_congr (rationalEq_multiply_congr (determinant_transpose B π)
-      (rationalEq_refl dH)) (rationalEq_refl dB)
-    exact ipra_chain rationalEq_trans [rationalEq_symm hTriDet, hMul, hT]
+  have hTriDet : Γ ⊢[PRAAx] rationalEq
+      (determinant (RationalMatrixTraceAndProjectors.metricGram H B π π) π) dP :=
+    jacobi_basis_tri_eq J Jinv F a r n' P c σ τ ρ hJJinv hPQ hPn
   have hHEq : Γ ⊢[PRAAx] rationalEq dH (multiply dJ (multiply (multiply da dG) (multiply da dc))) := by
     have hJDet := determinant_matMul (Γ := Γ) J (matAdd (identityMat π) (matMul X Y π (σ + ρ) π) π π) π
     have hSyl := rationalEq_symm (sylvester (Γ := Γ) Y X (σ + ρ) π)
@@ -595,13 +591,11 @@ theorem jacobi_perp_discriminant (p J Jinv F n' l P c σ τ ρ : PTm n)
     have v_rhsH := value_multiply p dJ (multiply (multiply da dG) (multiply da dc)) hp' vJ.andE₁ v_mid.andE₁
     have vH := congr_value p dH (multiply dJ (multiply (multiply da dG) (multiply da dc))) hp'
       v_rhsH.andE₁ hHEq.wk
-    have v_dB_dH := value_multiply p dB dH hp' vB.andE₁ vH.andE₁
-    have v_rhsP := value_multiply p (multiply dB dH) dB hp' v_dB_dH.andE₁ vB.andE₁
-    have vP := congr_value p dP (multiply (multiply dB dH) dB) hp' v_rhsP.andE₁ hPerpEq.wk
+    have gram := RationalGramPullback.metricGram_value p H B π hp' vH.andE₁ vB.andE₁
+    have vP := congr_value p dP _ hp' gram.andE₁ (rationalEq_symm hTriDet.wk)
     refine .andI vP.andE₁ (ZT.derive ?_)
-    have eP := ZT.toZ_eq vP.andE₂
-    have eRP := ZT.toZ_eq v_rhsP.andE₂
-    have eBH := ZT.toZ_eq v_dB_dH.andE₂
+    have eP : ZT.toZ Δ (value p dP) = ZT.toZ Δ (value p dH + ZT.ofNat two * value p dB) :=
+      (ZT.toZ_eq vP.andE₂).trans (ZT.toZ_eq gram.andE₂)
     have eH := ZT.toZ_eq vH.andE₂
     have eRH := ZT.toZ_eq v_rhsH.andE₂
     have eMid := ZT.toZ_eq v_mid.andE₂
@@ -616,21 +610,18 @@ theorem jacobi_perp_discriminant (p J Jinv F n' l P c σ τ ρ : PTm n)
       simp only [two, one, LeanProofs.IPRA.Q.mk_succ, LeanProofs.IPRA.Q.mk_zero,
         map_add, map_one, map_zero]
       ring
-    dsimp only [Δ] at eP eRP eBH eH eRH eMid e1 e2 eB eJ ea edc ec ⊢
+    dsimp only [Δ] at eP eH eRH eMid e1 e2 eB eJ ea edc ec ⊢
     simp only [ZT.toZ_add, ZT.toZ_mul, ZT.toZ_neg, ZT.toZ_ofNat,
-      LeanProofs.IPRA.Q.mk_zero, map_zero] at eP eRP eBH eH eRH eMid e1 e2 eB eJ ea edc ec ⊢
-    rw [eP, eRP, eBH, eH, eRH, eMid, e1, e2, eB, eJ, ea, edc, ec, eTwo]
+      LeanProofs.IPRA.Q.mk_zero, map_zero] at eP eH eRH eMid e1 e2 eB eJ ea edc ec ⊢
+    rw [eP, eH, eRH, eMid, e1, e2, eB, eJ, ea, edc, ec, eTwo]
     ring
   have hToG : Γ ⊢[PRAAx] nonzero dP ⟶
       nonzero dG ⋏ ZT.eq (value p dP + (ZT.ofNat two * colSatVal p F π σ + ZT.ofNat ρ * value p c)) (value p dG) := by
     refine .impI ?_
     let Δ := nonzero dP :: Γ
-    have hPprod : Δ ⊢[PRAAx] nonzero (multiply (multiply dB dH) dB) :=
-      nonzero_of_rationalEq Prf.hyp0 (rationalEq_symm hPerpEq.wk)
-    have hBdH : Δ ⊢[PRAAx] nonzero (multiply dB dH) :=
-      ((nonzero_multiply_iff (multiply dB dH) dB).iffMp hPprod).andE₁
     have hHnz : Δ ⊢[PRAAx] nonzero dH :=
-      ((nonzero_multiply_iff dB dH).iffMp hBdH).andE₂
+      (RationalGramPullback.metricGram_nonzero_factors
+        (nonzero_of_rationalEq Prf.hyp0 hTriDet.wk)).andE₁
     have hHprod : Δ ⊢[PRAAx] nonzero (multiply dJ (multiply (multiply da dG) (multiply da dc))) :=
       nonzero_of_rationalEq hHnz (rationalEq_symm hHEq.wk)
     have hMidnz : Δ ⊢[PRAAx] nonzero (multiply (multiply da dG) (multiply da dc)) :=

@@ -384,25 +384,9 @@ theorem metricGram_scale_basis (G s V m r : PTm n) :
 theorem determinant_metricGram_right_factor (G M B m r : PTm n) :
     Γ ⊢[PRAAx] rationalEq (determinant (metricGram G (matMul M B m r r) m r) r)
       (multiply (multiply (determinant B r) (determinant B r))
-        (determinant (metricGram G M m r) r)) := by
-  have hM : Γ ⊢[PRAAx] _ := metricGram_right_factor G M B m r r
-  have d1 := determinant_congr_matEq _ _ r hM
-  have d2 := determinant_matMul (Γ := Γ) (matMul (transpose B r r) (metricGram G M m r) r r r) B r
-  have d3 := determinant_matMul (Γ := Γ) (transpose B r r) (metricGram G M m r) r
-  have dT := determinant_transpose (Γ := Γ) B r
-  have d4 := rationalEq_multiply_congr
-    (rationalEq_multiply_congr dT (rationalEq_refl (determinant (metricGram G M m r) r)))
-    (rationalEq_refl (determinant B r))
-  have d5 := rationalEq_trans (rationalEq_trans d1 d2)
-    (rationalEq_multiply_congr d3 (rationalEq_refl (determinant B r)))
-  have d6 := rationalEq_trans d5 d4
-  have assoc1 := rationalEq_of_eq (Γ := Γ) (multiply_associative (determinant B r)
-    (determinant (metricGram G M m r) r) (determinant B r))
-  have comm := rationalEq_multiply_congr (rationalEq_refl (determinant B r))
-    (rationalEq_multiply_comm (Γ := Γ) (determinant (metricGram G M m r) r) (determinant B r))
-  have assoc2 := rationalEq_symm (rationalEq_of_eq (Γ := Γ) (multiply_associative (determinant B r)
-    (determinant B r) (determinant (metricGram G M m r) r)))
-  exact ipra_chain rationalEq_trans [d6, assoc1, comm, assoc2]
+        (determinant (metricGram G M m r) r)) :=
+  rationalEq_trans (determinant_congr_matEq _ _ r (metricGram_right_factor G M B m r r))
+    (RationalGramPullback.determinant_metricGram (metricGram G M m r) B r)
 
 /-- Signed prime-valuation identity for `det((M B)ᵀ G (M B)) = (det B)² · det(Mᵀ G M)`. -/
 theorem val_determinant_metricGram_right_factor (p G M B m r : PTm n)
@@ -412,15 +396,12 @@ theorem val_determinant_metricGram_right_factor (p G M B m r : PTm n)
     Γ ⊢[PRAAx] nonzero (determinant (metricGram G (matMul M B m r r) m r) r) ⋏
       ZT.eq (value p (determinant (metricGram G (matMul M B m r r) m r) r))
         (ZT.ofNat two * value p (determinant B r) + value p (determinant (metricGram G M m r) r)) := by
-  have hBB := value_multiply p (determinant B r) (determinant B r) hp hB hB
-  have hProd := value_multiply p (multiply (determinant B r) (determinant B r))
-    (determinant (metricGram G M m r) r) hp hBB.andE₁ hGM
-  have hc := congr_value p _ _ hp hProd.andE₁ (determinant_metricGram_right_factor G M B m r)
+  have gram := RationalGramPullback.metricGram_value p (metricGram G M m r) B r hp hGM hB
+  have hc := congr_value p _ _ hp gram.andE₁
+    (determinant_congr_matEq _ _ r (metricGram_right_factor G M B m r r))
   refine .andI hc.andE₁ (ZT.derive ?_)
-  rw [ZT.toZ_eq hc.andE₂, ZT.toZ_eq hProd.andE₂]
+  rw [ZT.toZ_eq hc.andE₂, ZT.toZ_eq gram.andE₂]
   simp only [ZT.toZ_add]
-  rw [ZT.toZ_eq hBB.andE₂, ZT.toZ_add]
-  simp only [two, one, ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_succ, Q.mk_zero, map_add, map_zero, map_one]
   ring
 
 /-- The rectangular metric adjoint automatically satisfies `(A*)ᵀ · G₂ = G₁ · A`

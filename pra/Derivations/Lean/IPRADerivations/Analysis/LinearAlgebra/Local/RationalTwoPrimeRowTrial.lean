@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalClearingProduct
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalGramBridge
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTriangularDeterminant
 import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalRepresentations
@@ -55,7 +56,7 @@ open_ipra
 open LeanProofs.IPRA (one two)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val)
-open LeanProofs.IPRA.AnalyticNumberTheory.ValuationMul (val_congr val_unique val_one)
+open LeanProofs.IPRA.AnalyticNumberTheory.ValuationMul (val_congr val_unique)
 open LeanProofs.IPRA.Foundations.BackwardViability (bit_of_lt_two)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_ofNat)
@@ -66,18 +67,17 @@ open LeanProofs.IPRA.Foundations.SignedNetBudget (valuationFee stackFee valuatio
   weightedNatZB)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalFiberVandermonde (table subst_table table_lookup)
-open GaussianRationalRowIndependence (transpose)
 open RationalGaussianEmbedding (scalarZero scalarOne)
 open RationalAlgebra (positive_product)
 open RationalArgmin (rationalEq subst_rationalEq)
 open RationalArithmetic (add multiply represents value_equality)
-open RationalDeterminantGramMatrix (gramMatrix gram_matrix_value determinant_transpose)
+open RationalDeterminantGramMatrix (gramMatrix gram_matrix_value gram_matrix_nonzero determinant_gram)
 open RationalDeterminantPrimeIntegral (integral subst_integral integral_normalize
   denominator_valuation_zero)
 open RationalDivision (rationalEq_refl rationalEq_symm rationalEq_trans rationalEq_of_eq
-  rationalEq_multiply_congr rationalEq_add_congr add_rationalEq_congr multiply_one_left)
+  rationalEq_multiply_congr rationalEq_add_congr add_rationalEq_congr multiply_one_left rationalEq_multiply_one_left)
 open RationalIntegerNormalization (normalize normalize_preserves_value subst_normalize)
-open RationalPrimeValuation (nonzero value ratio value_ratio value_of_representation congr_value
+open RationalPrimeValuation (nonzero nonzero_one value ratio value_ratio value_of_representation congr_value
   value_multiply)
 open RationalPrimeValuationOrder (zle_refl zle_congr nonzero_of_rationalEq)
 open RationalRepresentations (represents_add represents_multiply)
@@ -103,7 +103,7 @@ open RationalLocalLattice (hasFullColRank filteredRowCost filteredRowBasisCoord 
   filteredRowBasisCoord_integral filteredRowBasis_eq_coord_T filteredRowBasis_clears_aux
   filteredRowBasis_universal_factor filteredRowCost_eq_of_basis integralRect_subMat_zero
   matMul_hcat_right)
-open RationalLocalOptimalCarry (optCarryCost optCarryCost_optimal filteredCarryMat filteredCarryCost
+open RationalLocalOptimalCarry (filteredCarryMat filteredCarryCost
   filteredCarryCost_le_optCarryCost filteredStackGain optCarryMat_det_val optCarryMat_clears)
 open RationalLocalGramBridge (gram_floor_of_filtered_gain)
 
@@ -708,55 +708,23 @@ theorem B0_determinant_eq :
 private theorem value_H0_zero (p : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
     Γ ⊢[PRAAx] nonzero (determinant H0 two) ⋏
       ZT.eq (value p (determinant H0 two)) (ZT.ofNat zero) := by
-  have h1 := value_of_representation p scalarOne one (ZT.ofNat one) hp
-    (le_congr (.eqRefl one) (zabs_ofNat one).eqSymm (le_refl one))
-    (le_refl one) (normalize_preserves_value (ZT.ofNat one) one (le_refl one))
-  have num0 : Γ ⊢[PRAAx] val p (zabs (ZT.ofNat one)) ≐ zero :=
-    (val_congr p (zabs_ofNat one)).eqTrans (val_one hp.andE₁)
-  have den0 : Γ ⊢[PRAAx] val p one ≐ zero := val_one hp.andE₁
-  have hOne0 : Γ ⊢[PRAAx] ZT.eq (value p scalarOne) (ZT.ofNat zero) :=
-    ZT.derive ((ZT.toZ_eq h1.andE₂).trans (ZT.toZ_eq (ZT.eq_of_parts num0 den0)))
-  have hc := congr_value p (determinant H0 two) scalarOne hp h1.andE₁ (determinant_identityMat two)
-  exact .andI hc.andE₁ (ZT.derive ((ZT.toZ_eq hc.andE₂).trans (ZT.toZ_eq hOne0)))
+  have unit := RationalPrimeValuationOrder.value_one p hp
+  have hc := congr_value p (determinant H0 two) scalarOne hp unit.andE₁ (determinant_identityMat two)
+  exact .andI hc.andE₁ (ZT.eq_trans hc.andE₂ unit.andE₂)
 
 /-- Exact Gram determinant `Q₀ = det(B₀ᵀ H₀ B₀) = 81/49` (`(9*9) / (7*7)`), `nonzero Q₀`. -/
 theorem Q0_determinant_eq :
     Γ ⊢[PRAAx] nonzero Q0 ⋏
       rationalEq Q0 (nfrac (num 9 * num 9) (num 7 * num 7)) := by
   have hB0 := B0_determinant_eq (Γ := Γ)
-  have hH0nz := (value_H0_zero (Γ := Γ) (num 2) prime_2).andE₁
-  have hQnz : Γ ⊢[PRAAx] nonzero Q0 :=
-    (gram_matrix_value (num 2) H0 B0 two prime_2 hH0nz hB0.andE₁).andE₁
-  have hGramEq : Γ ⊢[PRAAx] matEq (gramMatrix H0 B0 two)
-      (matMul (transpose B0 two two) B0 two two two) two two := by
-    have p1 : Γ ⊢[PRAAx] matEq (gramMatrix H0 B0 two)
-        (matMul (matMul (transpose B0 two two) H0 two two two) B0 two two two) two two :=
-      matEq_trans
-        (matEq_symm (RationalMatrixAlgebra.matEq_matMul_product _ B0 two))
-        (matMul_congr_left B0 two two two
-          (matEq_symm (RationalMatrixAlgebra.matEq_matMul_product (transpose B0 two two) H0 two)))
-    exact matEq_trans p1 (matMul_congr_left B0 two two two
-      (matMul_id_right (transpose B0 two two) two two))
-  have hBtDet : Γ ⊢[PRAAx] rationalEq (determinant (transpose B0 two two) two)
-      (nfrac (num 9) (num 7)) :=
-    rationalEq_trans (determinant_transpose B0 two) hB0.andE₂
-  have h7pos : Γ ⊢[PRAAx] le one (num 7) := num_le (a := 1) (b := 7) (by decide)
-  have hSq : Γ ⊢[PRAAx] rationalEq (multiply (nfrac (num 9) (num 7)) (nfrac (num 9) (num 7)))
-      (nfrac (num 9 * num 9) (num 7 * num 7)) :=
-    rationalEq_of_represents
-      (represents_multiply _ _ _ _ _ _ (rep_qfrac_int 9 7 (by decide)) (rep_qfrac_int 9 7 (by decide)))
-      (normalize_preserves_value (ZT.ofNat (num 9 * num 9)) (num 7 * num 7)
-        (positive_product h7pos h7pos))
-      (positive_product h7pos h7pos) (positive_product h7pos h7pos)
-      (ZT.derive (by
-        simp only [ZT.toZ_mul, ZT.toZ_ofNat, LeanProofs.IPRA.Q.mk_mul, map_mul,
-          toZ_zOfInt, groth_num]
-        push_cast; ring))
-  have hQeq : Γ ⊢[PRAAx] rationalEq Q0 (nfrac (num 9 * num 9) (num 7 * num 7)) :=
-    rationalEq_trans (determinant_congr_matEq _ _ two hGramEq)
-      (rationalEq_trans (determinant_matMul (transpose B0 two two) B0 two)
-        (rationalEq_trans (rationalEq_multiply_congr hBtDet hB0.andE₂) hSq))
-  exact .andI hQnz hQeq
+  have unit := determinant_identityMat (Γ := Γ) two
+  have h7 : Γ ⊢[PRAAx] le one (num 7) := num_le (a := 1) (b := 7) (by decide)
+  refine .andI (gram_matrix_nonzero (nonzero_of_rationalEq nonzero_one unit) hB0.andE₁) ?_
+  exact ipra_chain rationalEq_trans [
+    determinant_gram H0 B0 two,
+    rationalEq_multiply_congr unit (rationalEq_multiply_congr hB0.andE₂ hB0.andE₂),
+    rationalEq_multiply_one_left _,
+    rationalEq_of_eq (RationalNonnegativePowers.fraction_multiply (num 9) (num 7) (num 9) (num 7) h7 h7)]
 
 /-- Exact multi-prime valuations of `det B₀ = 9/7` and `Q₀ = 81/49` across
 `p ∈ {2, 3, 5, 7}` (including the unsupported denominator prime `p = 7` where `v_7(Q₀) = -2`). -/
@@ -957,35 +925,9 @@ private theorem filteredCarryCost_zero_of_scaled_TY_integral
     (hScaled : Γ ⊢[PRAAx] integralRect p
       (scaleMat (ratio p k.neg k.pos) (matMul T Y M (one + one) one) M one) M one) :
     Γ ⊢[PRAAx] filteredCarryCost p T Y Z M one one k ≐ zero := by
-  let A := matMul T Y M (one + one) one
-  let s := ratio p k.neg k.pos
-  have hIdInt := integralRect_identityMat p one hp
-  have hId1 : Γ ⊢[PRAAx] nonzero (determinant (identityMat one) one) ⋏
-      ZT.eq (value p (determinant (identityMat one) one)) (ZT.ofNat zero) := by
-    have h1 := value_of_representation p scalarOne one (ZT.ofNat one) hp
-      (le_congr (.eqRefl one) (zabs_ofNat one).eqSymm (le_refl one))
-      (le_refl one) (normalize_preserves_value (ZT.ofNat one) one (le_refl one))
-    have num0 : Γ ⊢[PRAAx] val p (zabs (ZT.ofNat one)) ≐ zero :=
-      (val_congr p (zabs_ofNat one)).eqTrans (val_one hp.andE₁)
-    have den0 : Γ ⊢[PRAAx] val p one ≐ zero := val_one hp.andE₁
-    have hOne0 : Γ ⊢[PRAAx] ZT.eq (value p scalarOne) (ZT.ofNat zero) :=
-      ZT.derive ((ZT.toZ_eq h1.andE₂).trans (ZT.toZ_eq (ZT.eq_of_parts num0 den0)))
-    have hc := congr_value p (determinant (identityMat one) one) scalarOne hp
-      h1.andE₁ (determinant_identityMat one)
-    exact .andI hc.andE₁ (ZT.derive ((ZT.toZ_eq hc.andE₂).trans (ZT.toZ_eq hOne0)))
-  have hAId : Γ ⊢[PRAAx] integralRect p (scaleMat s (matMul A (identityMat one) M one one) M one) M one :=
-    integralRect_congr_matEq p _ (scaleMat s A M one) M one hp
-      (wellFormedRect_scaleMat s _ M one)
-      (RationalLocalInversion.scaleMat_congr_matEq (rationalEq_refl s) (matMul_id_right A M one))
-      hScaled
-  have hOptLe0 : Γ ⊢[PRAAx] zle (ZT.ofNat (optCarryCost p A M one k)) (ZT.ofNat zero) :=
-    zle_congr (ZT.derive rfl) hId1.andE₂
-      (optCarryCost_optimal p A (identityMat one) M one k hp hIdInt hId1.andE₁ hAId)
-  have hNatLe0 : Γ ⊢[PRAAx] le (optCarryCost p A M one k) zero :=
-    le_congr (add_zero _) (add_zero _) hOptLe0
-  exact le_antisymm
-    (le_trans (filteredCarryCost_le_optCarryCost p T Y Z M one one k hp hNM) hNatLe0)
-    (zero_le _)
+  have cost := RationalLocalClearing.cost_integral p _ M one hp hScaled
+  exact le_antisymm (le_trans (filteredCarryCost_le_optCarryCost p T Y Z M one one k hp hNM)
+    (Common.le_of_eq_zero cost)) (zero_le _)
 
 private theorem gain_minus_carry_le_row_val
     (p T Y Z E M : PTm n) (k v0 : ZT n) (hp : Γ ⊢[PRAAx] prime p)

@@ -17,10 +17,9 @@ open_ipra
 open RationalArgmin (rationalEq)
 open RationalArithmetic (multiply)
 open RationalBlockTriangular (zeroMat)
-open RationalDivision (rationalEq_symm rationalEq_trans rationalEq_refl rationalEq_multiply_congr)
+open RationalDivision (rationalEq_trans)
 open RationalGramFactors (disc)
 open RationalKernelGram (kernel_gram)
-open RationalLiftChainExchange (metricGram_congr_matEq metricGram_id_basis determinant_metricGram_right_factor)
 open RationalMatrixAlgebra
 open RationalMetricPairing (isometry_nonzero)
 open RationalPrimeValuation (nonzero nonzero_multiply)
@@ -32,12 +31,8 @@ variable {A B R L V H b a d : PTm n}
 
 theorem disc_square (H X b : PTm n) :
     Γ ⊢[PRAAx] rationalEq (disc H X b b)
-      (multiply (multiply (determinant X b) (determinant X b)) (determinant H b)) := by
-  have gram := metricGram_congr_matEq (matEq_refl (Γ := Γ) H b b) (matEq_symm (matMul_id_left X b b))
-  refine rationalEq_trans (determinant_congr_matEq _ _ b gram)
-    (rationalEq_trans (determinant_metricGram_right_factor H (identityMat b) X b b) ?_)
-  exact rationalEq_multiply_congr (rationalEq_refl _)
-    (determinant_congr_matEq _ _ b (metricGram_id_basis H b))
+      (multiply (multiply (determinant X b) (determinant X b)) (determinant H b)) :=
+  RationalGramPullback.determinant_metricGram H X b
 
 theorem lift_gram (bal : Γ ⊢[PRAAx] balance H H A B R L b d a)
     (ker : Γ ⊢[PRAAx] matEq (matMul R V a d b) (zeroMat a b) a b)

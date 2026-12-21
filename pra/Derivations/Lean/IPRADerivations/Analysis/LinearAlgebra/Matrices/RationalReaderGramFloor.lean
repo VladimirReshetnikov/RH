@@ -19,15 +19,15 @@ namespace LeanProofs.IPRA.Analysis.RationalLocalClearing
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open GaussianRationalRowIndependence (transpose)
-open RationalDeterminantGramMatrix (gramMatrix gram_matrix_value)
+open RationalGramPullback (metricGram_value)
 open RationalDeterminantPrimeFloor (integral_nonnegative)
 open RationalFullRankSolver (fullColumns gram_of_rank)
 open RationalGreedySubspaceSelection (greedyBasis greedyRank)
 open RationalIndependentColumns (greedy_full)
 open RationalLocalInversion (scaleMat scaleMat_mul_left determinant_scaleMat)
-open RationalLocalOptimalCarry (integralRect_transpose transpose_matMul)
+open RationalLocalOptimalCarry (integralRect_transpose)
 open RationalMatrixAlgebra
-open RationalMatrixTraceAndProjectors (metricGram_symmetric)
+open RationalMatrixTraceAndProjectors (metricGram metricGram_symmetric)
 open RationalMatrixValuation (optimalScale integral_optimalScale optimalScale_value measured_prefix)
 open RationalPrimeValuation (nonzero value value_multiply value_power congr_value)
 open RationalPrimeValuationOrder (nonzero_of_rationalEq)
@@ -52,14 +52,11 @@ theorem gram_floor_of_clear (hp : Γ ⊢[PRAAx] prime p)
   intro q
   let H := matMul (transpose B m r) B r m r
   let T := matMul B K m r r
-  let X := transpose K r r
-  have eq : Γ ⊢[PRAAx] matEq (matMul (transpose T m r) T r m r) (gramMatrix H K r) r r := by
-    refine matEq_trans (matMul_congr_left T r m r (transpose_matMul B K m r r)) ?_
-    refine matEq_trans (matEq_symm (matMul_assoc _ B K r m r r)) ?_
-    refine matEq_trans (matMul_congr_left K r r r (matMul_assoc X _ B r r m r)) ?_
-    exact matEq_trans (matMul_congr_left K r r r (matEq_matMul_product X H r))
-      (matEq_matMul_product _ K r)
-  have g := gram_matrix_value p H K r hp (gram_nonzero rank) nz
+  have bare (V : PTm n) : Γ ⊢[PRAAx] matEq (metricGram (identityMat m) V m r)
+      (matMul (transpose V m r) V r m r) r r :=
+    matMul_congr_left V r m r (matMul_id_right _ _ _)
+  have eq := matEq_trans (matEq_symm (bare T)) (RationalGramPullback.metricGram_mul K r (bare B))
+  have g := metricGram_value p H K r hp (gram_nonzero rank) nz
   have v := congr_value p _ _ hp g.andE₁ (determinant_congr_matEq _ _ _ eq)
   have floor := integral_nonnegative p _ _ hp (integralMatrix_of_integralRect
     (integralRect_matMul _ _ _ _ _ _ hp (integralRect_transpose _ _ _ _ cleared) cleared))
