@@ -1,19 +1,26 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalTraceRecovery
+import IPRADerivations.Core.OrderTactics
+import IPRADerivations.Core.InductTactics
 import IPRADerivations.Analysis.RationalArithmetic.Grids.GaussianRationalGridRounding
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.RationalGaussianEmbedding
+import IPRADerivations.Analysis.RationalArithmetic.Distances.GaussianRationalDistanceOrder
 
-/-! Recover a signed integer from a Gaussian trace estimate within
-one quarter. The rounding box uses the observed numerator itself,
-so no a priori height bound is required by this step. -/
+/-! # Nearest integer from a Gaussian rational
+
+An estimate within a quarter of a signed integer suffices to recover
+that integer. The rounding box uses the observed numerator, so a
+separate height bound is unnecessary. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 350000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalTraceRounding
+namespace LeanProofs.IPRA.Analysis.GaussianRationalNearestInteger
 
 open_ipra
-open LeanProofs.IPRA.Analysis
+open GaussianRationalDistanceOrder (distance_congr distance_radius_mono_den distance_triangle_same distance_radius_mono)
+open RationalGaussianEmbedding (embed_congr)
+open RationalIntegerNormalization (integerCode normalize_integer integerCode_congr)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_scale zabs_tri zabs_neg)
-open ComplexLogarithmRemainder (re im normSq eval_re_code)
+open ComplexLogarithmRemainder (re im eval_re_code)
 open GaussianRationalGridRounding (coordinate error error_square box)
 open GaussianRationalL1 (rawDen rawGaussian raw_den_positive raw_represents)
 open GaussianRationalMetric (distanceBounded bounded_difference_iff)
@@ -83,6 +90,48 @@ theorem quarter (z : PTm n) (a : ZT n)
     zabs (im (GaussianRootAlgebra.sub y u)))) _ at bound
   ipra_le sl bound + 16*sl hi
 
-#print axioms quarter
+def nearInteger (z D : PTm n) := Fm.ex (distanceBounded (Syn.shift z)
+  (embed (normalize ⟨fstT (var 0),sndT (var 0)⟩ one)) one (Syn.shift D))
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalTraceRounding
+ipra_subst nearInteger [Syn.subst_shift,Syn.shift_subst,ZT.subst]
+
+theorem round_at (z D : PTm n) (a : ZT n) (hD : Γ ⊢[PRAAx] le (num 4) D)
+    (h : Γ ⊢[PRAAx] distanceBounded z (embed (normalize a one)) one D) :
+    Γ ⊢[PRAAx] distanceBounded z (embed (integerCode (nearest z))) one D := by
+  have e := quarter z a (distance_radius_mono_den (by ipra_pos) hD h)
+  have u := normalize_integer (Γ := Γ) a a one (le_refl one)
+    (ZT.derive (by simp only [ZT.toZ_mul,ZT.toZ_ofNat]; ipra_simps; ring))
+  exact distance_congr (.eqRefl _) (embed_congr (u.eqTrans (integerCode_congr e).eqSymm))
+    (.eqRefl _) (.eqRefl _) h
+
+theorem round_integer (z D : PTm n) (hD : Γ ⊢[PRAAx] le (num 4) D)
+    (h : Γ ⊢[PRAAx] nearInteger z D) :
+    Γ ⊢[PRAAx] distanceBounded z (embed (integerCode (nearest z))) one D := by
+  unfold nearInteger at h
+  ipra_obtain a := h with [hD]
+  exact round_at _ _ ⟨fstT (var 0),sndT (var 0)⟩ hD a
+
+theorem closer (x y A D : PTm n) (hd : Γ ⊢[PRAAx] le one D)
+    (e : Γ ⊢[PRAAx] distanceBounded x y A ((A+one)*D))
+    (h : Γ ⊢[PRAAx] nearInteger y ((A+one)*D)) :
+    Γ ⊢[PRAAx] nearInteger x D := by
+  have hr := Common.one_le_mul (A+one) D (le_add_left _ _) hd
+  unfold nearInteger at h
+  ipra_obtain w := h with [hr,hd,e]
+  have v := distance_triangle_same _ _ _ _ _ _ hr e w
+  have b := distance_radius_mono _ _ _ _ one _ hr hd (by ipra_le 0) v
+  refine .exI (var 0) ?_
+  simpa [one,ZT.subst] using b
+
+theorem shrink (z d D : PTm n) (hd : Γ ⊢[PRAAx] le one d) (h : Γ ⊢[PRAAx] le d D)
+    (w : Γ ⊢[PRAAx] nearInteger z D) : Γ ⊢[PRAAx] nearInteger z d := by
+  unfold nearInteger at w
+  ipra_obtain a := w with [hd,h]
+  have b := distance_radius_mono_den hd h a
+  refine .exI (var 0) ?_
+  simpa [one,ZT.subst] using b
+
+#print axioms quarter
+#print axioms round_integer
+
+end LeanProofs.IPRA.Analysis.GaussianRationalNearestInteger

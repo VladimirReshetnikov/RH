@@ -14,24 +14,22 @@ open LeanProofs.IPRA.Analysis
 open GaussianPolynomialDeterminantTerms (cell)
 open GaussianPolynomialMonicCompanion (rowShape subst_rowShape)
 open GaussianRationalMetric (distanceBounded)
-open GaussianRationalDistanceOrder (distance_congr distance_triangle_same)
-open RationalGaussianEmbedding (embed embed_congr)
+open GaussianRationalDistanceOrder (distance_congr)
+open RationalGaussianEmbedding (embed)
 open TerminalCrossScalar (rows subst_rows)
 open TerminalLatticeMixed (action numerical)
-open TerminalLatticeCyclic (subst_moments)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-open TerminalLatticeMixed (subst_requestAt subst_numerical)
+open TerminalLatticeMixed (subst_numerical)
 
-open TerminalLatticeMixed (scaled charged subst_sampleAt)
-open RationalDeterminantPrimeIntegral (subst_integral)
+open TerminalLatticeMixed (scaled charged)
 open RationalSupMetric (denominatorOf)
 open TerminalLatticeJoint (charged_target)
 
-open TerminalLatticeChart (nearInteger round_integer)
+open TerminalLatticeChart (nearInteger)
 open TerminalTraceRounding (nearest)
-open RationalIntegerNormalization (normalize_integer integerCode normalize_unit_denominator)
+open RationalIntegerNormalization (integerCode normalize_unit_denominator)
 open RationalArithmetic (multiply multiply_guard)
 open GaussianRationalDistanceOrder (distance_radius_mono_den)
 open TerminalLatticeMixed (weightAt)
@@ -47,18 +45,10 @@ theorem rounded_exact (x z R D : PTm n)
   have hr := le_trans (RationalArgmin.denominator_positive _) d
   have h : Γ ⊢[PRAAx] le (num 4) (linearGap R) :=
     le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_left (one+one) (Order.succ_le_succ hr))
-  let a := nearest z
-  have q := normalize_integer (Γ := Γ) a a one (le_refl one)
-    (ZT.derive (by simp only [ZT.toZ_mul,ZT.toZ_ofNat]; ipra_simps; ring))
-  have u := normalize_unit_denominator (Γ := Γ) a
   have r := Common.one_le_mul (Γ := Γ) _ _ (le_add_left one one) (Common.one_le_succ R)
-  have b := distance_triangle_same _ _ _ _ _ _ r
-    (distance_radius_mono_den r (le_trans (linear_paid R hr) hd) e) (round_integer z _ h w)
-  refine Prf.eqTrans ?_ q
-  exact TerminalLatticeMixed.unique _ _ _ _ hx (RationalNormalForm.normalize_well_formed _ _ (le_refl _))
-    (distance_congr (.eqRefl _) (embed_congr q.eqSymm) (.eqRefl _) (.eqRefl _) b)
-    (lt_of_le_of_lt (mul_le_mul_left _ (Common.mul_le_mul d (le_congr u.eqSymm (.eqRefl _) (le_refl one))))
-      (by unfold lt; ipra_le sl (zero_le one)))
+  refine GaussianScaledProximity.recover _ _ _ _ hx h ?_
+    (distance_radius_mono_den r (le_trans (linear_paid R hr) hd) e) w
+  exact lt_of_le_of_lt (mul_le_mul_left _ d) (by unfold linearGap lt; ipra_le sl (zero_le one))
 
 theorem rounded_charge (x c j J z R D : PTm n)
     (hr : Γ ⊢[PRAAx] le (denominatorOf (charged c x j)) R)

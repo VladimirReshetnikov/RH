@@ -1,5 +1,4 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeChartMixedBudget
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeChartMixedGap
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeChartDepth
 
 /-! Proximity to a rational with denominator prime to p at the
@@ -14,20 +13,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalLatticeMixed
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open Primes (prime)
-open GaussianPolynomialDeterminantTerms (cell)
-open GaussianRationalMetric (bounded distanceBounded)
-open GaussianRationalDistanceOrder (distance_congr distance_triangle_same distance_symmetric)
-open RationalGaussianEmbedding (embed embed_congr)
-open RationalSupMetric (numeratorOf denominatorOf)
 open RationalDeterminantPrimeIntegral (integral)
-open RationalMatrixProductDeterminant (product product_cell product_cell_embedding)
-open TerminalGeneratorCoefficients (small column)
-open TerminalTraceRecovery (trace hankel)
-open TerminalInverseColumn (read)
+open RationalMatrixProductDeterminant (product product_cell)
+open TerminalGeneratorCoefficients (column)
+open TerminalTraceRecovery (hankel)
 open TerminalLatticeChart (tracks)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

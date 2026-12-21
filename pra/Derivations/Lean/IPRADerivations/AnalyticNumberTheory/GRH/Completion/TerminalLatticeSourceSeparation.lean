@@ -13,22 +13,13 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalLatticeSource
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open GaussianPolynomialDeterminantTerms (cell)
-open GaussianPolynomialMonicCompanion (rowShape subst_rowShape)
-open GaussianRationalMetric (bounded distanceBounded)
-open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_triangle_same distance_radius_mono)
-open RationalGaussianEmbedding (embed embed_congr scalarOne)
-open TerminalCrossScalar (rows shaped subst_rows)
-open TerminalGeneratorHankel (images)
-open TerminalLatticeMixed (orbit action coordinates matched joint_error joint exactMoment height numerical)
-open TerminalLatticeCyclic (moments subst_moments)
+open GaussianRationalMetric (distanceBounded)
+open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_radius_mono)
+open RationalGaussianEmbedding (embed)
+open TerminalLatticeMixed (coordinates joint)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-open TerminalLatticeMixed (requestAt subst_requestAt subst_numerical testedTable
-  samples samples_of_table)
 
 open TerminalLatticeMixed (spacing cofactor scaled charged enough weightAt factored)
 open TerminalLatticeChart (nearInteger)
@@ -36,7 +27,7 @@ open Primes (prime)
 open RationalDeterminantPrimeIntegral (integral)
 open RationalSupMetric (denominatorOf)
 open GaussianRationalDistanceOrder (distance_radius_mono_den)
-open Valuation (pw_val_pos cof_eq_succ_pred cof_not_dvd)
+open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (pw_val_pos cof_eq_succ_pred cof_not_dvd)
 open RationalGaussianEmbedding (embed_canonical embed_multiply)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianReciprocalHorner (qmul_associative)
@@ -46,13 +37,7 @@ def tolerance (R : PTm n) := (one+one)*spacingGap R
 ipra_subst spacingGap
 ipra_subst tolerance
 
-theorem shrink (z d D : PTm n) (hd : Γ ⊢[PRAAx] le one d) (h : Γ ⊢[PRAAx] le d D)
-    (w : Γ ⊢[PRAAx] nearInteger z D) : Γ ⊢[PRAAx] nearInteger z d := by
-  unfold nearInteger at w
-  ipra_obtain a := w with [hd,h]
-  have b := distance_radius_mono_den hd h a
-  refine .exI (var 0) ?_
-  simpa [one,ZT.subst] using b
+export LeanProofs.IPRA.Analysis.GaussianRationalNearestInteger (shrink)
 
 theorem unscale (p x y R D : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hx : Γ ⊢[PRAAx] RationalNormalForm.wellFormed x)

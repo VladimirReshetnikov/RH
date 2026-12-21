@@ -1,6 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeSampleAccuracy
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGeneratorProjection
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeChartMixedDivision
 
 /-! After division by the common scale, every reconstructed
 target is exactly the unscaled Horner evaluation. Consequently the
@@ -15,19 +14,13 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalLatticeSample
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
-open RationalGaussianEmbedding (embed embed_congr)
-open GaussianRationalMetric (bounded distanceBounded)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
-open GaussianRationalHorner (qmul)
-open TerminalLatticeCyclic (moments scale packet subst_moments subst_scale subst_packet)
-open TerminalTraceRecovery (vector subst_vector signed)
-open TerminalLatticeSource (integers subst_integers radius radius_one observed observed_data
-  observed_tracks traceCost subst_traceCost subst_observed)
-open TerminalLatticeCyclic (normalized labelled_recovery)
-open TerminalTraceGenerator (labels relation element)
-open TerminalTraceClock (comparison)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
+open GaussianRationalMetric (bounded)
+open TerminalLatticeCyclic (scale subst_moments subst_scale subst_packet)
+open TerminalTraceRecovery (subst_vector)
+open TerminalLatticeSource
+  (integers subst_integers radius observed observed_data subst_traceCost subst_observed)
 open TerminalLatticeCyclic (scale_positive)
 open TerminalGeneratorReadback (value)
 open TerminalGeneratorMixed (image factor subst_factor targets)

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeChartMixedDivision
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeChartRound
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeChartMixedOrbit
 
 /-! Compute the p-free part of the product of denominators of
@@ -14,24 +14,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalLatticeMixed
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open Primes (prime)
-open GaussianPolynomialDeterminantTerms (cell)
-open GaussianRationalMetric (bounded distanceBounded)
-open GaussianRationalDistanceOrder (distance_congr distance_triangle_same distance_symmetric)
-open RationalGaussianEmbedding (embed embed_congr)
-open RationalSupMetric (numeratorOf denominatorOf)
-open RationalDeterminantPrimeIntegral (integral)
-open RationalMatrixProductDeterminant (product product_cell product_cell_embedding)
-open TerminalGeneratorCoefficients (small column)
-open TerminalTraceRecovery (trace hankel)
-open TerminalInverseColumn (read)
-open TerminalLatticeChart (tracks)
+open RationalMatrixProductDeterminant (product)
+open TerminalGeneratorCoefficients (column)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-open Valuation (val pw_val_pos cof_eq_succ_pred cof_not_dvd)
+open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val pw_val_pos cof_eq_succ_pred cof_not_dvd)
 open TerminalLatticeChart (nearInteger)
 
 def cofactor (p R : PTm n) := quo R (pw p (val p R))

@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalTraceRounding
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalTraceRecovery
+import IPRADerivations.Analysis.RationalArithmetic.Grids.GaussianRationalNearestInteger
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.QSumTactics
 import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianPowers.GaussianRationalPowerDifference
 
@@ -10,6 +11,13 @@ source value. A common mesh controls all summands. -/
 set_option autoImplicit false
 set_option maxHeartbeats 380000
 
+namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalTraceRounding
+
+export LeanProofs.IPRA.Analysis.GaussianRationalNearestInteger
+  (rounded nearest subst_rounded subst_nearest half exact_integer quarter)
+
+end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalTraceRounding
+
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalTraceSamples
 
 open_ipra
@@ -18,7 +26,7 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_deco
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same)
 open GaussianRationalFiniteSum renaming sum → gsum
 open GaussianRationalHorner (qmul)
-open GaussianRationalMetric (bounded distanceBounded qsub)
+open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalPowerDifference
   (product_difference budget bounded_sum_same power_distance_bound bounded_power_integer)
 open GaussianRationalReciprocal (power bounded_product bound_congr)

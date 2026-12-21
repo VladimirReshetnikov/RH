@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.GaussianScaledProximity
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGeneratorReadback
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalTraceEvaluation
 
@@ -15,24 +16,19 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open ComplexLogarithmRemainder (oneCode normSq_one)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric)
 open GaussianRationalFiberVandermonde (W W_lookup weight_upper)
 open GaussianRationalFiniteSum (sum_multiply)
-open GaussianRationalHorner
-  (ofGaussian ofGaussian_represents qmul qmul_canonical qmul_represents canonical_unique represents_congr)
-open GaussianRationalMetric (distanceBounded bounded bounded_of_cleared)
+open GaussianRationalHorner (qmul)
+open GaussianRationalMetric (distanceBounded)
 open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianRationalReciprocal (power bound_congr bounded_product_one_left)
-open GaussianRationalRoundedPower (multiplication_difference)
+open GaussianRationalReciprocal (power)
+open GaussianRationalRoundedPower (multiply_distance_bound)
 open GaussianRationalRowElimination (rowDot dot_body_at)
 open GaussianRationalRowIndependence (transpose_lookup)
 open GaussianRationalSeparatedDeflation (separation)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianReciprocalHorner (qmul_associative)
-open GaussianRootAlgebra (equal_of_values re_mul im_mul re_one im_one)
-open RationalGaussianEmbedding (embed embed_canonical embed_from_representation)
-open RationalIntegerNormalization (normalize normalize_preserves_value)
 open TerminalGeneratorCoefficients (expected fits)
 open TerminalGeneratorHankel (images close)
 open TerminalGeneratorRank (denominator certified)
@@ -44,7 +40,8 @@ open TerminalTraceSamples (total body_at)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def factor (d : PTm n) := ofGaussian oneCode d
+export LeanProofs.IPRA.Analysis.GaussianScaledProximity (factor subst_factor unit divide)
+
 def imageBody : PTm 2 := qmul (factor (fstT (var 1))) (entry (sndT (var 1)) (var 0))
 def targets (U m : PTm n) := sequence imageBody m U
 
@@ -53,7 +50,6 @@ def mixed (A U m D : PTm n) := Fm.all (lt (var 0) (Syn.shift m) ⟶
     (TerminalTraceClock.observed (traces (Syn.shift A) (Syn.shift U) (Syn.shift m)) (var 0)) one
     (Syn.shift D))
 
-ipra_subst factor
 ipra_subst targets
 ipra_subst mixed [Syn.subst_shift,Syn.shift_subst]
 
@@ -61,20 +57,6 @@ theorem image (U m j : PTm n) (hj : Γ ⊢[PRAAx] lt j m) :
     Γ ⊢[PRAAx] entry (targets U m) j ≐ qmul (factor (fstT U)) (entry (sndT U) j) := by
   refine (sequence_decode imageBody (x := U) hj).eqTrans ?_
   ipra_eval [imageBody]
-
-theorem unit (d : PTm n) (hd : Γ ⊢[PRAAx] le one d) :
-    Γ ⊢[PRAAx] bounded (factor d) one one := by
-  refine bounded_of_cleared _ _ _ _ _ hd (le_refl one) (ofGaussian_represents _ _ hd) ?_
-  exact mul_le_mul_left _ (le_congr normSq_one.eqSymm (.eqRefl _) (Common.one_le_mul _ _ hd hd))
-
-theorem divide (d : PTm n) (a : ZT n) (hd : Γ ⊢[PRAAx] le one d) :
-    Γ ⊢[PRAAx] qmul (factor d) (embed (normalize a one)) ≐ embed (normalize a d) := by
-  refine canonical_unique _ _ _ _ (qmul_canonical _ _) (embed_canonical _) hd ?_
-    (embed_from_representation _ _ _ (normalize_preserves_value a d hd))
-  refine represents_congr (.eqRefl _) ?_ (Common.mul_one_right _)
-    (qmul_represents _ _ _ _ _ _ hd (le_refl one) (ofGaussian_represents _ _ hd)
-      (embed_from_representation _ _ _ (normalize_preserves_value a one (le_refl one))))
-  apply equal_of_values <;> simp only [re_mul,im_mul,re_one,im_one] <;> ring
 
 private theorem labelled (A U m i j : PTm n) (hj : Γ ⊢[PRAAx] lt j m) :
     Γ ⊢[PRAAx] inst2 TerminalTraceSamples.body j (pairT (labels A U m) i) ≐
@@ -107,11 +89,10 @@ theorem resolved (A U m D : PTm n) (ha : Γ ⊢[PRAAx] length A ≐ m)
   ipra_enter [hi] with [ha,hd,hD,rank,h]
   ipra_scope i sh Δ shifting [A,U,m]
   ipra_specialize h at i as b with [hi] using [mixed]
-  have t := bounded_product_one_left hD (unit _ hd) (distance_symmetric _ _ _ _ hD b)
+  have t := multiply_distance_bound _ _ _ _ _ hD (unit _ hd) (distance_symmetric _ _ _ _ hD b)
   have l := (at_polynomial (powers A' m') (traces A' U' m') (fstT U') m' i rank hi).eqTrans
     (divide _ (signed (traces A' U' m') i) hd).eqSymm
-  exact distance_congr l.eqSymm (moments A' U' m' i ha hi).eqSymm (one_mul one) (.eqRefl _)
-    (bound_congr (multiplication_difference _ _ _).eqSymm (.eqRefl _) (.eqRefl _) t)
+  exact distance_congr l.eqSymm (moments A' U' m' i ha hi).eqSymm (.eqRefl _) (.eqRefl _) t
 
 theorem at_sample (A U m H Q B D i z R : PTm n) (ha : Γ ⊢[PRAAx] length A ≐ m)
     (hH : Γ ⊢[PRAAx] le one H) (hQ : Γ ⊢[PRAAx] le one Q)

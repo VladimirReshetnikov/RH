@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeChartMoments
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.DeterminantTenRootCap
+import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.RationalProximity
 
 /-! Read the last summand as the leading monomial and compare the
 error with the spacing of the exact rational result. Only the signed
@@ -9,49 +9,39 @@ set_option autoImplicit false
 set_option maxHeartbeats 190000
 set_option maxRecDepth 7000
 
+namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalLatticeMixed
+
+export LeanProofs.IPRA.Analysis.RationalProximity
+  (difference denominator_bound unique nearby subst_nearby integral_of_nearby)
+
+end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalLatticeMixed
+
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalLatticeChart
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.GapDecision (zabs)
-open LeanProofs.IPRA.Signum (sg)
-open Primes (prime)
-open RationalPrimeValuation (nonzero value subst_nonzero subst_value)
-open RationalSupMetric (numeratorOf)
-open TerminalNewtonPrefix (subst_zle)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalFiberVandermonde (table table_lookup W W_lookup weight_upper)
-open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_triangle_same)
-open GaussianRationalHorner (qmul qadd qzero)
+open GaussianRationalFiberVandermonde (table)
+open GaussianRationalHorner (qadd)
 open GaussianRationalMatrixFiniteSums (scalarDot scalar_body_at)
-open GaussianRationalMetric (bounded distanceBounded qnegative)
-open GaussianRationalPowerAlgebra (power_add qmul_commutative)
-open GaussianRationalReciprocal (power bound_congr bounded_product_one_right)
+open GaussianRationalMetric (distanceBounded qnegative)
+open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalRightMapRank (right_map_cell)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open RationalGaussianEmbedding (embed embed_congr)
 open RationalRowSpanGaussianEmbedding (matrix matrix_lookup)
-open TerminalGeneratorCoefficients (column small coefficient_at)
-open TerminalGeneratorHankel (images close power_at)
-open TerminalGeneratorResidual (prediction)
-open TerminalIndexedMatrix (mul)
-open TerminalTraceGenerator (pure powers)
+open TerminalGeneratorCoefficients (column coefficient_at)
 open TerminalTraceRecovery (trace subst_trace modulus subst_modulus)
-open TerminalTraceSamples (total)
 
 open GaussianRationalSyntheticDivision (qadd_congr)
 open GaussianRationalMetric (qsub)
 open RationalArithmetic (guard_congr select_zero)
-open RationalGaussianEmbedding (scalarZero embed_one embed_canonical scalar_zero_represents)
+open RationalGaussianEmbedding (scalarZero embed_one embed_canonical)
 open RationalSupMetric (denominatorOf)
-open RationalArgmin (denominator_positive)
-open RationalNormalForm (normalize_well_formed)
 
 def discrepancy (T m t i : PTm n) :=
   cell (rect (window T m t) (monicColumn T m) m (succ m) one) i zero
@@ -90,26 +80,7 @@ theorem discrepancy_at (T m t i : PTm n) (hi : Γ ⊢[PRAAx] lt i m) :
     exact (scalar_body_at _ _ _ _ _).eqTrans ((qmul_congr e f).eqTrans
       (GaussianReciprocalHorner.qmul_one_right _ (embed_canonical _)))
 
-private theorem integer_zero (a : ZT n) (h : Γ ⊢[PRAAx] zabs a ≐ zero) :
-    ZT.toZ Γ a = 0 := by
-  have e := le_antisymm (a := a.pos) (b := a.neg) (Common.add_eq_zero_left h)
-    (Common.add_eq_zero_right h)
-  simp only [ZT.toZ,natEq e,sub_self]
-
-theorem exact_small (q B D : PTm n) (hq : Γ ⊢[PRAAx] RationalNormalForm.wellFormed q)
-    (h : Γ ⊢[PRAAx] bounded (embed q) B D) (pay : Γ ⊢[PRAAx] lt (B*denominatorOf q) D) :
-    Γ ⊢[PRAAx] q ≐ scalarZero := by
-  have u := DeterminantTenRootCap.cleared_bound q B D (le_trans (Common.one_le_succ _) pay) h
-  ipra_cases (lt_or_le zero (zabs (numeratorOf q))) as [pos,hz] with [hq,pay,u]
-  · apply lt_zero_absurd (i := zero) _
-    ipra_le sl u + sl pay + 𝔞 D*sl pos
-  · refine RationalFiniteSum.canonical_equal _ _ _ _ _ _ hq
-      (normalize_well_formed _ _ (le_refl one)) (RationalRepresentations.represents_self q)
-      (scalar_zero_represents one) (denominator_positive _) (le_refl one) ?_
-    apply ZT.derive
-    simp only [ZT.toZ_mul,ZT.toZ_ofNat,Q.mk_zero,map_zero,
-      integer_zero _ (le_antisymm hz (zero_le _))]
-    ring
+export LeanProofs.IPRA.Analysis.RationalProximity (exact_small)
 
 private theorem double_negative (x y : PTm n) :
     Γ ⊢[PRAAx] qsub x (qnegative y) ≐ qadd x y := by

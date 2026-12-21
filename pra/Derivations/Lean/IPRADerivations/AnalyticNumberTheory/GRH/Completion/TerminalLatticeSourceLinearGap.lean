@@ -12,18 +12,13 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalLatticeSource
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianPolynomialMonicCompanion (subst_rowShape)
 open GaussianRationalMetric (distanceBounded)
 open RationalGaussianEmbedding (embed)
-open TerminalCrossScalar (subst_rows)
-open TerminalLatticeCyclic (subst_moments)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-open TerminalLatticeMixed (subst_requestAt subst_numerical)
 
-open TerminalLatticeMixed (spacing cofactor scaled charged subst_sampleAt)
-open RationalDeterminantPrimeIntegral (subst_integral)
+open TerminalLatticeMixed (spacing cofactor scaled charged)
 open RationalSupMetric (denominatorOf)
 
 open TerminalLatticeChart (nearInteger)
@@ -42,20 +37,7 @@ theorem linear_paid (R : PTm n) (hr : Γ ⊢[PRAAx] le one R) :
   exact le_congr (one_mul _) (by ipra_ring)
     (mul_le_mul_right R hr)
 
-theorem integer_gap (x R : PTm n)
-    (hx : Γ ⊢[PRAAx] RationalNormalForm.wellFormed x)
-    (d : Γ ⊢[PRAAx] le (denominatorOf x) R)
-    (w : Γ ⊢[PRAAx] nearInteger (embed x) (succ R)) :
-    Γ ⊢[PRAAx] denominatorOf x ≐ one := by
-  unfold nearInteger at w
-  ipra_obtain h := w with [hx,d]
-  let a : ZT (n+1) := ⟨fstT (var 0),sndT (var 0)⟩
-  ipra_scope i sh Δ
-  have u := normalize_unit_denominator (Γ := Δ) a
-  have e := TerminalLatticeMixed.unique _ _ _ _ hx (RationalNormalForm.normalize_well_formed a one (le_refl _)) h
-    (Order.succ_le_succ (le_congr (.eqRefl _) (by ipra_ring)
-      (Common.mul_le_mul (le_refl one) (Common.mul_le_mul d (le_congr u.eqSymm (.eqRefl _) (le_refl one))))))
-  exact (congrSucc (congrSnd e)).eqTrans u
+export LeanProofs.IPRA.Analysis.GaussianScaledProximity (integer_gap)
 
 theorem linear_integer (x c j J z R D : PTm n)
     (hr : Γ ⊢[PRAAx] le (denominatorOf (charged c x j)) R)
