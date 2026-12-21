@@ -18,9 +18,9 @@ namespace LeanProofs.IPRA.Analysis.RationalMetricTraceInequalities
 open_ipra
 open LeanProofs.IPRA (one two)
 open GaussianRationalRowIndependence (transpose)
-open GaussianRationalSyntheticBounds (natCode add_monotone)
+open GaussianRationalSyntheticBounds (natCode)
 open RationalAlgebra (add_congr add_commutative multiply_congr multiply_commutative multiply_negative)
-open RationalArgmin (rationalLE rationalEq rationalLE_congr reflexive)
+open RationalArgmin (rationalLE rationalEq rationalLE_congr)
 open RationalArithmetic (add multiply negative recode)
 open RationalBlockTriangular (matAdd)
 open RationalDivision (positive subtract_self multiply_zero_right multiply_zero_left
@@ -34,8 +34,8 @@ open RationalMatrixDistributivity (matMul_add_right)
 open RationalMatrixTraceAndProjectors
   (matTrace_congr_matEq matTrace_add matTrace_scale matTrace_mul_cyclic matTrace_transpose)
 open RationalMatrixTranspose (transpose_matMul)
-open RationalPositiveDefiniteInverse (ratInv ratInv_mul_right rationalLE_of_rationalEq
-  cancel_positive_rationalLE rationalLE_of_rationalEq_right)
+open RationalOrderLaws (cancel_positive_rationalLE rationalLE_of_rationalEq_right)
+open RationalPositiveDefiniteInverse (ratInv ratInv_mul_right)
 open RationalPrimeValuation (nonzero)
 open RationalRepresentationOrder (positive_natCode_of_pos nonneg_num_of_rationalLE_zero rationalEq_zero_of_num_eq)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
@@ -101,16 +101,7 @@ theorem add_self_eq_mul_two (a : PTm n) :
     ((RationalNaturalProducts.multiply_split_nat a one one).eqTrans
       (RationalDivision.add_rationalEq_congr e e))).eqSymm
 
-/-- A nonnegative representative of the difference witnesses the order. -/
-theorem le_right_of_zero_le_sub_left {a b d : PTm n}
-    (hd : Γ ⊢[PRAAx] rationalEq d (add a (negative b)))
-    (h0 : Γ ⊢[PRAAx] rationalLE scalarZero d) :
-    Γ ⊢[PRAAx] rationalLE b a := by
-  have hAdd := add_monotone b b scalarZero (add a (negative b)) (reflexive b)
-    (rationalLE_of_rationalEq_right hd h0)
-  exact rationalLE_of_rationalEq (RationalDivision.rationalEq_add_zero_right b)
-    (rationalEq_trans (rationalEq_of_eq (RationalDivision.add_subtract_cancel_left b a))
-      (rationalEq_recode a)) hAdd
+export RationalOrderLaws (le_right_of_zero_le_sub_left)
 
 private def testSquare (a b p t : PTm n) :=
   add (multiply (negative p) (add (multiply (negative p) a) (multiply t p)))
@@ -150,7 +141,7 @@ private theorem positive_bound {a b p : PTm n}
     refine (add_congr ((multiply_congr (.eqRefl _) e).eqTrans (multiply_zero_right _))
       (multiply_congr (.eqRefl _) ?_)).eqTrans (add_zero_left _)
     exact (add_commutative _ _).eqTrans (add_congr (.eqRefl _) (neg_mul p p))
-  apply le_right_of_zero_le_sub_left (rationalEq_refl _)
+  apply (RationalOrderLaws.rationalLE_iff_zero_le_subtract _ _).iffMpr
   apply cancel_positive_rationalLE pos
   exact rationalLE_of_rationalEq_right
     (rationalEq_trans (rationalEq_of_eq eval) (rationalEq_recode _))

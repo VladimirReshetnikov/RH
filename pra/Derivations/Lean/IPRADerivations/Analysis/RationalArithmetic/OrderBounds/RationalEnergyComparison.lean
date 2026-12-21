@@ -1,4 +1,4 @@
-import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.RationalOrderLaws
 
 /-! # Eliminate a signed rational between two scaled natural bounds
 
@@ -16,7 +16,7 @@ open RationalArgmin (rationalLE rationalLE_congr reflexive transitive)
 open RationalArithmetic (multiply multiply_monotone)
 open RationalAlgebra (multiply_congr multiply_commutative multiply_associative multiply_add add_congr)
 open RationalDivision (subtract add_subtract_cancel rationalEq_trans rationalEq_of_eq rationalEq_recode)
-open RationalOrthogonalBasis (rationalLE_of_rationalEq_left le_of_natCode_le)
+open RationalOrderLaws (rationalLE_of_rationalEq_left le_of_natCode_le)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

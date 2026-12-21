@@ -9,15 +9,14 @@ set_option maxRecDepth 6800
 namespace LeanProofs.IPRA.Analysis.RationalEnergyComparison
 
 open_ipra
-open GaussianRationalSyntheticBounds (natCode natCode_add natCode_multiply natCode_nonnegative
-  natCode_order add_monotone)
+open GaussianRationalSyntheticBounds (natCode natCode_add natCode_multiply add_monotone)
 open RationalArgmin (rationalEq rationalLE rationalLE_congr reflexive transitive eq_le)
-open RationalArithmetic (add negative multiply multiply_monotone)
-open RationalAlgebra (multiply_congr multiply_commutative multiply_associative multiply_add add_congr
-  add_commutative add_associative)
-open RationalDivision (subtract subtract_self add_subtract_cancel_left rationalEq_trans
-  rationalEq_of_eq rationalEq_recode rationalEq_symm add_zero_left)
-open RationalOrthogonalBasis (rationalLE_of_rationalEq rationalLE_of_rationalEq_left)
+open RationalArithmetic (add negative multiply)
+open RationalAlgebra (multiply_congr multiply_add add_congr add_commutative add_associative)
+open RationalDivision
+  (subtract subtract_self add_subtract_cancel_left rationalEq_trans rationalEq_of_eq rationalEq_recode
+   add_zero_left)
+open RationalOrderLaws (rationalLE_of_rationalEq)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

@@ -35,7 +35,6 @@ open LeanProofs.IPRA.AlgebraTactics (zt_mul_le_cancel_nat_left)
 open RationalRepresentationOrder
   (nonneg_num_of_rationalLE_zero natCode_nonneg_rat represents_of_rationalEq nat_ratio_represents
    zle_of_rationalLE_repr zt_eq_of_rationalEq_repr)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open GaussianRationalRowIndependence (transpose subst_transpose)
 open GaussianRationalSyntheticBounds (natCode natCode_congr natCode_multiply natCode_represents
   add_monotone)
@@ -44,14 +43,14 @@ open RationalAlgebra (add_congr multiply_congr negative_congr add_associative mu
 open RationalArgmin
   (rationalLE rationalEq subst_rationalLE subst_rationalEq denominator_positive reflexive transitive)
 open RationalArithmetic
-  (add multiply negative recode represents negative_value order_of_representations multiply_monotone
-   add_guard multiply_guard recode_guard recode_value subst_add subst_multiply subst_negative)
+  (add multiply negative represents negative_value order_of_representations multiply_monotone
+   multiply_guard subst_add subst_multiply subst_negative)
 open RationalRepresentations (represents_self represents_add represents_multiply represents_negative)
 open RationalBlockTriangular (zeroMat subst_zeroMat matNeg subst_matNeg matAdd subst_matAdd
   matAdd_congr_matEq matAdd_comm matMul_zero_left matMul_zero_right transpose_zeroMat)
 open RationalDivision
   (divide subtract rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans rationalEq_recode
-   rationalEq_add_congr rationalEq_multiply_congr rationalEq_negative_congr add_zero_right multiply_one_left
+   rationalEq_add_congr rationalEq_multiply_congr rationalEq_negative_congr multiply_one_left
    multiply_one_right subst_divide subst_subtract)
 open RationalFiniteSum (canonical_equal)
 open RationalGaussianEmbedding (scalarZero scalarOne subst_scalarZero subst_scalarOne)
@@ -63,7 +62,7 @@ open RationalLocalOptimalCarry (transpose_congr_matEq transpose_matMul)
 open RationalMatrixAlgebra (matMul_replace_right
   identityMat subst_identityMat matEq matEq_refl matEq_symm matEq_trans
   subst_matEq matMul subst_matMul matEq_matMul matMul_congr_left matMul_congr_right matMul_assoc)
-open RationalNonnegativeFiniteSums (product_nonnegative)
+open RationalOrderLaws (rationalLE_of_add_nonneg sq_nonneg)
 open RationalPositiveDefiniteInverse
   (ratInv subst_ratInv rationalLE_of_rationalEq rationalLE_of_rationalEq_left
    rationalLE_of_rationalEq_right)
@@ -82,17 +81,6 @@ open RootFreeGreedyRank (orbit_step_gain trace_Z_sq_bound energy_upper_of_near_i
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-! ## Basic Helpers and Rational/ZT Bridges -/
-
-private theorem product_nonneg' {a b : PTm n}
-    (ha : Γ ⊢[PRAAx] rationalLE scalarZero a) (hb : Γ ⊢[PRAAx] rationalLE scalarZero b) :
-    Γ ⊢[PRAAx] rationalLE scalarZero (multiply a b) :=
-  product_nonnegative a b ha hb
-
-private theorem zero_or_nonzero (a : PTm n) :
-    Γ ⊢[PRAAx] rationalEq a scalarZero ⋎ nonzero a :=
-  .orE (zero_or_succ (zabs (numeratorOf a)))
-    (.orI₁ (RationalDivision.rationalEq_zero_of_zabs_eq_zero Prf.hyp0))
-    (.orI₂ (Order.zero_lt_of_eq_succ Prf.hyp0))
 
 private theorem regroup_quad_sum (a b c : PTm n) :
     Γ ⊢[PRAAx] add (add a b) (add b c) ≐ add a (add (multiply (natCode two) b) c) :=
@@ -206,14 +194,8 @@ theorem hsNormSq_left_projector_le (G₁ G₂ P A M N : PTm n)
   let Q := matSub (identityMat M) P M M
   have hQnn : Γ ⊢[PRAAx] rationalLE scalarZero (hsNormSq G₁ G₂ (matMul Q A M M N) M N) :=
     hsNormSq_nonneg G₁ G₂ (matMul Q A M M N) M N hG₁sym hG₁pos hG₂sym hG₂pos
-  have hLe : Γ ⊢[PRAAx] rationalLE (add (hsNormSq G₁ G₂ (matMul P A M M N) M N) scalarZero)
-      (add (hsNormSq G₁ G₂ (matMul P A M M N) M N) (hsNormSq G₁ G₂ (matMul Q A M M N) M N)) :=
-    add_monotone _ _ scalarZero _ (reflexive _) hQnn
-  have hP0 : Γ ⊢[PRAAx] rationalEq (add (hsNormSq G₁ G₂ (matMul P A M M N) M N) scalarZero)
-      (hsNormSq G₁ G₂ (matMul P A M M N) M N) :=
-    rationalEq_trans (rationalEq_of_eq (add_zero_right _)) (rationalEq_recode _)
-  exact rationalLE_of_rationalEq hP0
-    (rationalEq_symm (hsNormSq_left_pythagoras G₁ G₂ P A M N hP)) hLe
+  exact rationalLE_of_add_nonneg hQnn
+    (rationalEq_symm (hsNormSq_left_pythagoras G₁ G₂ P A M N hP))
 
 /-- Right multiplication by a self-adjoint matrix becomes left multiplication
 by that same matrix after taking adjoints. -/
@@ -257,14 +239,8 @@ theorem hsNormSq_right_projector_le (G₁ G₂ R A M N : PTm n)
   let Q := matSub (identityMat N) R N N
   have hQnn : Γ ⊢[PRAAx] rationalLE scalarZero (hsNormSq G₁ G₂ (matMul A Q M N N) M N) :=
     hsNormSq_nonneg G₁ G₂ (matMul A Q M N N) M N hG₁sym hG₁pos hG₂sym hG₂pos
-  have hLe : Γ ⊢[PRAAx] rationalLE (add (hsNormSq G₁ G₂ (matMul A R M N N) M N) scalarZero)
-      (add (hsNormSq G₁ G₂ (matMul A R M N N) M N) (hsNormSq G₁ G₂ (matMul A Q M N N) M N)) :=
-    add_monotone _ _ scalarZero _ (reflexive _) hQnn
-  have hP0 : Γ ⊢[PRAAx] rationalEq (add (hsNormSq G₁ G₂ (matMul A R M N N) M N) scalarZero)
-      (hsNormSq G₁ G₂ (matMul A R M N N) M N) :=
-    rationalEq_trans (rationalEq_of_eq (add_zero_right _)) (rationalEq_recode _)
-  exact rationalLE_of_rationalEq hP0
-    (rationalEq_symm (hsNormSq_right_pythagoras G₁ G₂ R A M N hG₁sym hG₁nz hG₂sym hG₂nz hR)) hLe
+  exact rationalLE_of_add_nonneg hQnn
+    (rationalEq_symm (hsNormSq_right_pythagoras G₁ G₂ R A M N hG₁sym hG₁nz hG₂sym hG₂nz hR))
 
 /-! ## Section 2: `G`-Self-Adjoint Algebra, Trace Cauchy–Schwarz & Compression -/
 
@@ -838,39 +814,14 @@ theorem matrix_greedy_complement_lower (G Z D m : PTm n)
     have rComm : Γ ⊢[PRAAx]
         add (multiply (natCode (num 40000)) tZZ) (add (multiply (natCode (num 400)) tZD) tD) ≐
         add (multiply (natCode (num 400)) tZD) (add tD (multiply (natCode (num 40000)) tZZ)) := by
-      have ra : Γ ⊢[PRAAx] _ := represents_add _ _ _ _ _ _
-        (represents_self (multiply (natCode (num 40000)) tZZ))
-        (represents_add _ _ _ _ _ _ (represents_self (multiply (natCode (num 400)) tZD)) (represents_self tD))
-      have rb : Γ ⊢[PRAAx] _ := represents_add _ _ _ _ _ _
-        (represents_self (multiply (natCode (num 400)) tZD))
-        (represents_add _ _ _ _ _ _ (represents_self tD) (represents_self (multiply (natCode (num 40000)) tZZ)))
-      refine canonical_equal _ _ _ _ _ _ (add_guard _ _) (add_guard _ _) ra rb
-        (by ipra_pos with [denominator_positive (multiply (natCode (num 40000)) tZZ),
-          denominator_positive (multiply (natCode (num 400)) tZD), denominator_positive tD])
-        (by ipra_pos with [denominator_positive (multiply (natCode (num 40000)) tZZ),
-          denominator_positive (multiply (natCode (num 400)) tZD), denominator_positive tD]) ?_
-      apply ZT.derive; simp only [ZT.toZ_add, ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_mul, map_mul]; ring
+      exact (RationalAlgebra.add_commutative _ _).eqTrans (add_associative _ _ _)
     exact rationalLE_of_rationalEq_right (rationalEq_trans rA (rationalEq_of_eq rComm)) hSqNN
   let rest := add (matTrace D m) (multiply (natCode (num 40000)) (matTrace (matMul Z Z m m m) m))
-  have hAdd := add_monotone (negative rest) (negative rest) scalarZero
-    (add (multiply (natCode (num 400)) (matTrace (matMul Z D m m m) m)) rest)
-    (reflexive _) hSumNN
-  have hL : Γ ⊢[PRAAx] rationalEq (add (negative rest) scalarZero) (negative rest) :=
-    rationalEq_trans (rationalEq_of_eq (add_zero_right _)) (rationalEq_recode _)
-  have hR : Γ ⊢[PRAAx] rationalEq
-      (add (negative rest) (add (multiply (natCode (num 400)) (matTrace (matMul Z D m m m) m)) rest))
-      (multiply (natCode (num 400)) (matTrace (matMul Z D m m m) m)) := by
-    let u := multiply (natCode (num 400)) (matTrace (matMul Z D m m m) m)
-    have r1 : Γ ⊢[PRAAx] _ := represents_add (negative rest) (add u rest) _ _ _ _
-      (negative_value rest) (represents_add u rest _ _ _ _ (represents_self u) (represents_self rest))
-    have e1 : Γ ⊢[PRAAx] add (negative rest) (add u rest) ≐ recode u := by
-      refine canonical_equal _ _ _ _ _ _ (add_guard _ _) (recode_guard u)
-        r1 (recode_value u)
-        (by ipra_pos with [denominator_positive rest, denominator_positive u])
-        (denominator_positive u) ?_
-      apply ZT.derive; simp only [ZT.toZ_add, ZT.toZ_neg, ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_mul, map_mul]; ring
-    exact rationalEq_trans (rationalEq_of_eq e1) (rationalEq_recode u)
-  exact rationalLE_of_rationalEq hL hR hAdd
+  let u := multiply (natCode (num 400)) (matTrace (matMul Z D m m m) m)
+  have hSub : Γ ⊢[PRAAx] subtract u (negative rest) ≐ add u rest :=
+    (add_congr (.eqRefl u) (RationalAlgebra.negative_involution rest)).eqTrans
+      (RationalDivision.add_recode_right u rest)
+  exact le_right_of_zero_le_sub_left (rationalEq_of_eq hSub.eqSymm) hSumNN
 
 private theorem hsNormSq_right_projector_trace_eq (G₁ G₂ P₀ R M m : PTm n)
     (hG₂nz : Γ ⊢[PRAAx] nonzero (determinant G₂ m))
@@ -998,13 +949,7 @@ theorem matrix_greedy_energy_upper (G A Ck Qproj b k s m : PTm n)
           (rationalEq_multiply_congr (rationalEq_refl _)
             (rationalEq_trans (rationalEq_of_eq (multiply_one_left b6inv)) (rationalEq_recode b6inv)))
           (rationalEq_of_eq (matTrace_mul_cyclic Delta Ck m m)))
-    have hB6Sq_nn : Γ ⊢[PRAAx] rationalLE scalarZero (multiply b6inv b6inv) := by
-      have h0 : Γ ⊢[PRAAx] rationalLE scalarZero b6inv := by
-        refine order_of_representations scalarZero b6inv (ZT.ofNat zero) (ZT.ofNat one) one (pw b (num 6))
-          (natCode_represents zero) hb6inv_rep (le_refl one) hb6 ?_
-        refine zle_of_comb (Groth.ι (Q.mk Γ one)) ?_ (nn_term one)
-        zsimp; simp only [ZT.toZ_ofNat, ZT.toZ_mul, Q.mk_zero, Q.mk_one, map_zero, map_one]; ring
-      exact product_nonneg' h0 h0
+    have hB6Sq_nn := sq_nonneg (Γ := Γ) b6inv
     have hT3_le : Γ ⊢[PRAAx] rationalLE
         (multiply (multiply b6inv b6inv) (matTrace (matMul Ck Ck m m m) m))
         (multiply (multiply b6inv b6inv) (natCode k)) :=

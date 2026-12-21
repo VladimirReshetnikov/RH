@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.RationalOrderLaws
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSymmetricFactorization
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGramColumnBound
 
@@ -20,7 +21,7 @@ namespace LeanProofs.IPRA.Analysis.RationalPositiveDefiniteHadamard
 open_ipra
 open GaussianPositiveRealArithmetic (sign)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalConjugation (point point_congr point_embed)
+open GaussianRationalConjugation (point_congr point_embed)
 open GaussianRationalFiniteSum (termsEqual)
 open GaussianRationalHorner (qmul)
 open GaussianRationalMatrixFiniteSums (product_lookup scalarBody scalarData scalarDot scalar_body_at
@@ -30,7 +31,6 @@ open GaussianRationalRightMapComposition (right_map_assoc_at)
 open GaussianRationalRightMapRank (rightMap right_map_cell subst_rightMap)
 open GaussianRationalRowIndependence (transpose transpose_lookup subst_transpose)
 open GaussianRationalSyntheticBounds (natCode)
-open GaussianScalarDeterminant (scalarDet)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRowGramChange (adjoint adjoint_at
   subst_adjoint weighted_gram_right_map_at)
@@ -54,6 +54,7 @@ open RationalGramDiagonal (certified subst_certified)
 open RationalGramFrame (framed subst_framed)
 open RationalIntegerNormalization (normalize_preserves_value)
 open RationalMatrixProductDeterminant (product_cell_embedding)
+open RationalOrderLaws (rationalLE_of_rationalEq_left rationalLE_of_rationalEq_right)
 open RationalPrimeValuation (nonzero)
 open RationalRowSpanGaussianEmbedding (matrix subst_matrix)
 open RationalScalarDeterminantGaussianEmbedding (determinant empty_determinant product_zero)
@@ -64,16 +65,6 @@ open RationalTriangularDeterminant (diagCellBody)
 open RowGramColumnHadamard (columnCaps column_weighted_gram_hadamard nonnegCaps)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem rationalLE_of_rationalEq_left {a a' b : PTm n}
-    (ha : Γ ⊢[PRAAx] rationalEq a a') (hb : Γ ⊢[PRAAx] rationalLE a b) :
-    Γ ⊢[PRAAx] rationalLE a' b :=
-  transitive (eq_le ha.eqSymm) hb
-
-private theorem rationalLE_of_rationalEq_right {a b b' : PTm n}
-    (hb : Γ ⊢[PRAAx] rationalEq b b') (ha : Γ ⊢[PRAAx] rationalLE a b) :
-    Γ ⊢[PRAAx] rationalLE a b' :=
-  transitive ha (eq_le hb)
 
 private theorem zero_le_one_rational : Γ ⊢[PRAAx] rationalLE (natCode zero) scalarOne := by
   have h0 : Γ ⊢[PRAAx] RationalArithmetic.represents (natCode zero) (ZT.ofNat zero) one :=

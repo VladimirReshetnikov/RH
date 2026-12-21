@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.PowerTactics
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.RationalAverageAllowance
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.RationalScaledUpper
 
@@ -15,7 +16,7 @@ namespace LeanProofs.IPRA.Analysis.RationalEnergyComparison
 open_ipra
 open GaussianRationalSyntheticBounds (natCode natCode_multiply natCode_add natCode_nonnegative
   add_monotone)
-open RationalAlgebra (multiply_congr multiply_add)
+open RationalAlgebra (multiply_add)
 open RationalArgmin (rationalLE rationalLE_congr transitive)
 open RationalArithmetic (add multiply multiply_monotone)
 open RationalNaturalProducts (multiply_interchange)

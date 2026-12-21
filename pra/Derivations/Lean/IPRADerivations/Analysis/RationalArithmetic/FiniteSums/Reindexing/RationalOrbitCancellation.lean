@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.RationalMeanCorrelation
 import IPRADerivations.Analysis.RationalArithmetic.FiniteProducts.PolynomialFactors.GaussianRationalLinearProduct
-import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalHilbertSchmidtZero
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.RationalOrderLaws
 
 /-! # A scalar correlation criterion for cancellation on every orbit
 
@@ -19,10 +19,9 @@ open RationalArithmetic (multiply multiply_guard subst_multiply)
 open RationalDivision (rationalEq_refl multiply_rationalEq_congr multiply_zero_right)
 open RationalFiniteSum (sum sum_succ sum_well_formed term)
 open RationalGaussianEmbedding (scalarZero)
-open RationalPositiveDefiniteInverse (sq_nonneg)
+open RationalOrderLaws (sq_nonneg sq_le_zero_implies_eq_zero)
 open GaussianRationalSyntheticBounds (natCode add_monotone)
 open GaussianRationalLinearProduct (scalar_add_zero scalar_zero_add)
-open private square_zero from IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalHilbertSchmidtZero
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {p q f : PTm 2} {i N K z y : PTm n}
 
@@ -60,7 +59,7 @@ theorem orbit_zero_of_correlations (h : Γ ⊢[PRAAx] invariant p q (total p f) 
     Γ ⊢[PRAAx] rationalEq (inst2 (total p f) i (args K z y)) scalarZero := by
   have e := (orbit_squares h).eqTrans ((multiply_rationalEq_congr (rationalEq_refl _) a).eqTrans
     (multiply_zero_right _))
-  exact square_zero (rationalLE_congr (.eqRefl _) e (square_le_squares _ _ hi))
+  exact sq_le_zero_implies_eq_zero (rationalLE_congr (.eqRefl _) e (square_le_squares _ _ hi))
 
 #print axioms square_le_squares
 #print axioms orbit_squares

@@ -1,4 +1,4 @@
-import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.RationalOrderLaws
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.RationalSumConstants
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.RationalReindexValues
 import IPRADerivations.Foundations.SignedSums
@@ -15,9 +15,9 @@ set_option maxRecDepth 8500
 namespace LeanProofs.IPRA.Analysis.RationalPermutationSum
 
 open_ipra
-open GaussianRationalSyntheticBounds (natCode natCode_congr subst_natCode)
+open GaussianRationalSyntheticBounds (natCode_congr subst_natCode)
 open RationalDivision (rationalEq_of_eq)
-open RationalOrthogonalBasis (natCode_inj)
+open RationalOrderLaws (natCode_inj)
 open RationalSumConstants (sum_nat_codes)
 open private pull pull_at from IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.RationalReindexValues
 

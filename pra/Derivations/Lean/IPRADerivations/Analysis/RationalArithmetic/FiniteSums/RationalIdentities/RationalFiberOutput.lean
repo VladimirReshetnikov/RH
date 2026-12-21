@@ -21,7 +21,7 @@ open RationalArithmetic (multiply subst_multiply)
 open RationalAlgebra (multiply_congr multiply_associative)
 open RationalDivision (multiply_rationalEq_congr rationalEq_refl)
 open RationalArgmin (rationalLE rationalEq rationalLE_congr subst_rationalLE transitive)
-open RationalOrthogonalBasis (le_of_natCode_le)
+open RationalOrderLaws (le_of_natCode_le)
 open RationalFiniteSum (sum)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

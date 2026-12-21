@@ -23,7 +23,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 theorem cancel_scale {d x y : PTm n} (hd : Γ ⊢[PRAAx] le one d)
     (h : Γ ⊢[PRAAx] rationalLE (multiply (natCode d) x) (multiply (natCode d) y)) :
     Γ ⊢[PRAAx] rationalLE x y :=
-  RationalPositiveDefiniteInverse.cancel_positive_rationalLE (positive_natCode_of_pos hd) h
+  RationalOrderLaws.cancel_positive_rationalLE (positive_natCode_of_pos hd) h
 
 theorem relax_lower {d c a s X : PTm n} (hd : Γ ⊢[PRAAx] le one d)
     (hc : Γ ⊢[PRAAx] le c d)

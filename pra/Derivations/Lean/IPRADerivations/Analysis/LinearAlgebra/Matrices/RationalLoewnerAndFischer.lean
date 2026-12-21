@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.RationalOrderLaws
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCoordinateEmbedding
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.NaturalProducts
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixExpressions
@@ -43,6 +44,7 @@ set_option maxHeartbeats 1000000
 namespace LeanProofs.IPRA.Analysis.RationalLoewnerAndFischer
 
 open_ipra
+open RationalOrderLaws (rationalLE_iff_zero_le_subtract)
 open RationalRepresentationOrder (scalar_one_positive nonneg_num_of_rationalLE_zero)
 open LeanProofs.IPRA.Order (zero_lt_one)
 open LeanProofs.IPRA (one inst2 subst_inst2 subst_repl_shift)
@@ -51,11 +53,11 @@ open GaussianRationalRowIndependence (transpose)
 open RationalArgmin
   (rationalEq rationalLE subst_rationalEq subst_rationalLE rationalLE_congr reflexive transitive)
 open RationalAlgebra (multiply_congr multiply_commutative multiply_monotone_right)
-open RationalArithmetic (add multiply negative subst_add subst_multiply subst_negative)
+open RationalArithmetic (multiply subst_multiply)
 open RationalDivision
   (subtract subst_subtract positive subst_positive rationalEq_of_eq rationalEq_symm rationalEq_trans
-   rationalEq_recode rationalEq_multiply_congr add_subtract_cancel add_zero_left add_zero_right
-   subtract_self multiply_one_left multiply_one_right positive_nonzero rationalEq_add_congr
+   rationalEq_recode rationalEq_multiply_congr add_zero_right
+   multiply_one_left multiply_one_right positive_nonzero rationalEq_add_congr
    rationalEq_refl rationalEq_add_zero_left)
 open RationalGaussianEmbedding (scalarZero scalarOne subst_scalarZero subst_scalarOne)
 open RationalScalarPowerGaussianEmbedding (power subst_power power_zero power_succ)
@@ -216,23 +218,6 @@ theorem rationalLE_cancel_pos_left {c a b : PTm n}
     (hc : Γ ⊢[PRAAx] positive c) (h : Γ ⊢[PRAAx] rationalLE (multiply c a) (multiply c b)) :
     Γ ⊢[PRAAx] rationalLE a b :=
   RationalPositiveDefiniteInverse.cancel_positive_rationalLE hc h
-
-private theorem rationalLE_iff_zero_le_subtract (a b : PTm n) :
-    Γ ⊢[PRAAx] Fm.iff (rationalLE a b) (rationalLE scalarZero (subtract b a)) := by
-  refine .andI (.impI ?_) (.impI ?_)
-  · let Δ := rationalLE a b :: Γ
-    have hAdd := rationalLE_add_nonneg (Prf.hyp0 : Δ ⊢[PRAAx] rationalLE a b) (reflexive (negative a))
-    have h0 : Δ ⊢[PRAAx] rationalEq (add a (negative a)) scalarZero :=
-      rationalEq_of_eq (subtract_self a)
-    exact rationalLE_of_rationalEq_left h0 hAdd
-  · let Δ := rationalLE scalarZero (subtract b a) :: Γ
-    have hAdd := rationalLE_add_nonneg (Prf.hyp0 : Δ ⊢[PRAAx] rationalLE scalarZero (subtract b a))
-      (reflexive a)
-    have hL : Δ ⊢[PRAAx] rationalEq (add scalarZero a) a :=
-      rationalEq_trans (rationalEq_of_eq (add_zero_left a)) (rationalEq_recode a)
-    have hR : Δ ⊢[PRAAx] rationalEq (add (subtract b a) a) b :=
-      rationalEq_trans (rationalEq_of_eq (add_subtract_cancel b a)) (rationalEq_recode b)
-    exact rationalLE_of_rationalEq hL hR hAdd
 
 /-! ## Section 1: Sylvester's Leading-Principal-Minor Criterion -/
 

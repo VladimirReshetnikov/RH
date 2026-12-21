@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.RationalOrderLaws
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixDistributivity
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixProducts
 import IPRADerivations.Core.Chain
@@ -58,12 +59,12 @@ open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalFiberVandermonde (table table_lookup subst_table)
 open GaussianRationalMatrixFiniteSums (scalarData scalarBody subst_scalarData scalar_body_at)
 open GaussianRationalRowIndependence (transpose transpose_lookup subst_transpose)
-open GaussianRationalSyntheticBounds (natCode subst_natCode natCode_represents add_monotone)
+open GaussianRationalSyntheticBounds (natCode subst_natCode)
 open RationalAlgebra
   (add_congr multiply_congr add_commutative add_associative multiply_commutative multiply_associative
    positive_product)
 open RationalArgmin
-  (rationalLE rationalEq subst_rationalLE subst_rationalEq reflexive antisymm transitive eq_le
+  (rationalLE rationalEq subst_rationalLE subst_rationalEq antisymm transitive eq_le
    rationalLE_congr rationalEq_congr)
 open RationalArithmetic (add multiply negative recode represents order_of_representations
   subst_add subst_multiply subst_negative)
@@ -83,7 +84,7 @@ open RationalDeterminantGramMatrix (gramMatrix subst_gramMatrix)
 open RationalDivision
   (divide subtract reciprocal positive subst_divide subst_subtract subst_reciprocal subst_positive
    rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans rationalEq_recode
-   subtract_rationalEq_congr add_zero_left add_zero_right add_subtract_cancel add_subtract_cancel_left
+   subtract_rationalEq_congr add_zero_left add_zero_right add_subtract_cancel
    subtract_self multiply_zero_left multiply_zero_right multiply_one_right divide_self divide_zero_left
    multiply_divide_cancel divide_multiply_right divide_congr add_rationalEq_congr multiply_rationalEq_congr
    subtract_rationalEq_congr positive_nonzero rationalEq_zero_of_zabs_eq_zero)
@@ -124,7 +125,7 @@ open RationalMetricTraceInequalities
    selfAdjoint_sub hsNormSq_nonneg matTrace_selfAdjoint_sq_eq_hsNormSq orthProjector_metricProjector
    matrix_greedy_energy_contraction)
 open RationalPrimeValuation (nonzero nonzero_left nonzero_multiply subst_nonzero)
-open RationalPrimeValuationOrder (nonzero_of_rationalEq not_nonzero_of_rationalEq_zero)
+open RationalNonzero (nonzero_of_rationalEq not_nonzero_of_rationalEq_zero)
 open RationalSupMetric (numeratorOf denominatorOf subst_numeratorOf subst_denominatorOf)
 open RationalFiniteSum (sum subst_sum term)
 
@@ -152,7 +153,7 @@ theorem positive_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b)
 
 theorem positive_nonneg {a : PTm n} (ha : Γ ⊢[PRAAx] positive a) :
     Γ ⊢[PRAAx] rationalLE scalarZero a :=
-  RationalPositiveDefiniteInverse.positive_nonneg ha
+  RationalOrderLaws.positive_nonneg ha
 
 theorem not_positive_of_le_zero {a : PTm n} {φ : Fm PTm n}
     (hle : Γ ⊢[PRAAx] rationalLE a scalarZero) (hp : Γ ⊢[PRAAx] positive a) :
@@ -167,7 +168,7 @@ theorem not_positive_of_rationalEq_zero {a : PTm n} {φ : Fm PTm n}
 theorem positive_of_nonneg_nonzero {a : PTm n}
     (hnn : Γ ⊢[PRAAx] rationalLE scalarZero a) (hnz : Γ ⊢[PRAAx] nonzero a) :
     Γ ⊢[PRAAx] positive a :=
-  RationalPositiveDefiniteInverse.positive_of_nonzero_nonneg hnz hnn
+  RationalOrderLaws.positive_of_nonzero_nonneg hnz hnn
 
 theorem positive_of_rationalEq {a b : PTm n}
     (ha : Γ ⊢[PRAAx] positive a) (h : Γ ⊢[PRAAx] rationalEq a b) :
@@ -178,12 +179,12 @@ theorem positive_of_rationalEq {a b : PTm n}
 theorem positive_of_le_pos {a b : PTm n}
     (ha : Γ ⊢[PRAAx] positive a) (hle : Γ ⊢[PRAAx] rationalLE a b) :
     Γ ⊢[PRAAx] positive b :=
-  .orE (RationalLocalSmith.nonzero_or_rationalEq_zero b)
+  .orE (RationalNonzero.nonzero_or_rationalEq_zero b)
     (positive_of_nonneg_nonzero (transitive (positive_nonneg ha) hle).wk Prf.hyp0)
     (not_positive_of_le_zero (transitive hle.wk (eq_le Prf.hyp0)) ha.wk)
 
 theorem square_nonneg (a : PTm n) : Γ ⊢[PRAAx] rationalLE scalarZero (multiply a a) :=
-  RationalPositiveDefiniteInverse.sq_nonneg a
+  RationalOrderLaws.sq_nonneg a
 
 theorem positive_square_of_nonzero {a : PTm n} (ha : Γ ⊢[PRAAx] nonzero a) :
     Γ ⊢[PRAAx] positive (multiply a a) :=
@@ -193,7 +194,7 @@ theorem positive_left_of_mul_pos {a b : PTm n}
     (hab : Γ ⊢[PRAAx] positive (multiply a b)) (hb : Γ ⊢[PRAAx] positive b) :
     Γ ⊢[PRAAx] positive a :=
   positive_of_nonneg_nonzero
-    (RationalPositiveDefiniteInverse.cancel_positive_rationalLE hb
+    (RationalOrderLaws.cancel_positive_rationalLE hb
       (rationalLE_congr (multiply_zero_right b).eqSymm (multiply_commutative a b)
         (positive_nonneg hab)))
     (nonzero_left (positive_nonzero hab))
@@ -252,17 +253,17 @@ theorem formula_matEqB {k : ℕ} (A B M N : PTm k) :
 theorem rationalLE_of_rationalEq {a a' b b' : PTm n}
     (ha : Γ ⊢[PRAAx] rationalEq a a') (hb : Γ ⊢[PRAAx] rationalEq b b')
     (hle : Γ ⊢[PRAAx] rationalLE a b) : Γ ⊢[PRAAx] rationalLE a' b' :=
-  RationalPositiveDefiniteInverse.rationalLE_of_rationalEq ha hb hle
+  RationalOrderLaws.rationalLE_of_rationalEq ha hb hle
 
 theorem rationalLE_of_rationalEq_left {a a' b : PTm n}
     (ha : Γ ⊢[PRAAx] rationalEq a a') (hle : Γ ⊢[PRAAx] rationalLE a b) :
     Γ ⊢[PRAAx] rationalLE a' b :=
-  RationalPositiveDefiniteInverse.rationalLE_of_rationalEq_left ha hle
+  RationalOrderLaws.rationalLE_of_rationalEq_left ha hle
 
 theorem rationalLE_of_rationalEq_right {a b b' : PTm n}
     (hb : Γ ⊢[PRAAx] rationalEq b b') (hle : Γ ⊢[PRAAx] rationalLE a b) :
     Γ ⊢[PRAAx] rationalLE a b' :=
-  RationalPositiveDefiniteInverse.rationalLE_of_rationalEq_right hb hle
+  RationalOrderLaws.rationalLE_of_rationalEq_right hb hle
 
 theorem positivePivots_congr_matEq {A B m : PTm n}
     (hAB : Γ ⊢[PRAAx] matEq A B m m) (hPos : Γ ⊢[PRAAx] positivePivots A m) :
@@ -339,15 +340,7 @@ theorem positivePivots_congr_matEq {A B m : PTm n}
   have hRes := hAll₁.impE (le_of_lt hk)
   exact positive_of_rationalEq hpA (matEq_at hRes hk hk)
 
-theorem le_of_natCode_le {r m : PTm n}
-    (h : Γ ⊢[PRAAx] rationalLE (natCode r) (natCode m)) : Γ ⊢[PRAAx] le r m :=
-  le_congr (LeanProofs.IPRA.one_mul r) (Common.mul_one_right m)
-    (GaussianRationalMetric.comparison_to_cleared _ _ r m one one
-      (natCode_represents r) (natCode_represents m) h)
-
-theorem natCode_inj {r m : PTm n}
-    (h : Γ ⊢[PRAAx] rationalEq (natCode r) (natCode m)) : Γ ⊢[PRAAx] r ≐ m :=
-  le_antisymm (le_of_natCode_le (eq_le h)) (le_of_natCode_le (eq_le (rationalEq_symm h)))
+export RationalOrderLaws (le_of_natCode_le natCode_inj)
 
 theorem metricGram_rank_le_dim (G V m r : PTm n)
     (hGsym : Γ ⊢[PRAAx] symmetric G m) (hGpos : Γ ⊢[PRAAx] positivePivots G m)
@@ -365,21 +358,8 @@ theorem metricGram_rank_le_dim (G V m r : PTm n)
     rationalLE_congr (.eqRefl _) hTrEq.eqSymm (hsNormSq_nonneg G G Q m m hGsym hGpos hGsym hGpos)
   have hSub : Γ ⊢[PRAAx] matTrace Q m ≐ subtract (natCode m) (natCode r) :=
     metricComplement_trace G V m r hGramNZ
-  have hDiffNN : Γ ⊢[PRAAx] rationalLE scalarZero (subtract (natCode m) (natCode r)) :=
-    rationalLE_congr (.eqRefl _) hSub hQnn
-  have hAdded : Γ ⊢[PRAAx] rationalLE (add (natCode r) scalarZero)
-      (add (natCode r) (subtract (natCode m) (natCode r))) :=
-    add_monotone (natCode r) (natCode r) scalarZero (subtract (natCode m) (natCode r))
-      (reflexive (natCode r)) hDiffNN
-  have hL : Γ ⊢[PRAAx] rationalEq (add (natCode r) scalarZero) (natCode r) :=
-    rationalEq_trans (rationalEq_of_eq (add_zero_right (natCode r)))
-      (rationalEq_recode (natCode r))
-  have hR : Γ ⊢[PRAAx] rationalEq (add (natCode r) (subtract (natCode m) (natCode r))) (natCode m) :=
-    rationalEq_trans (rationalEq_of_eq (add_subtract_cancel_left (natCode r) (natCode m)))
-      (rationalEq_recode (natCode m))
-  have hLeNat : Γ ⊢[PRAAx] rationalLE (natCode r) (natCode m) :=
-    rationalLE_of_rationalEq hL hR hAdded
-  exact le_of_natCode_le hLeNat
+  exact le_of_natCode_le ((RationalOrderLaws.rationalLE_iff_zero_le_subtract _ _).iffMpr
+    (rationalLE_congr (.eqRefl _) hSub hQnn))
 
 /-- Universal formula asserting all entries `v_{i,0}` (`i < m`) vanish rationally. -/
 def vecZero (v m : PTm n) : Fm PTm n :=

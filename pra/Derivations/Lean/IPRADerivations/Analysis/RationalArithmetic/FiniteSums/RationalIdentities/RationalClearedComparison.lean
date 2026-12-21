@@ -14,7 +14,7 @@ open RationalArithmetic (multiply add multiply_monotone)
 open RationalAlgebra (multiply_congr multiply_associative multiply_add add_congr)
 open RationalDivision (rationalEq_refl multiply_rationalEq_congr)
 open RationalNaturalProducts (multiply_interchange)
-open RationalOrthogonalBasis (le_of_natCode_le)
+open RationalOrderLaws (le_of_natCode_le)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
