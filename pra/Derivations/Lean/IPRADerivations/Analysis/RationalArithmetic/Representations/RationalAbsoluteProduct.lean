@@ -9,14 +9,16 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.RationalAbsoluteProduct
 
 open_ipra
-open LeanProofs.IPRA.Foundations.GapDecision (zabs_mul)
+open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_mul zabs_sq)
+open GaussianRationalSyntheticBounds (natCode natCode_order natCode_represents)
+open RationalPrimeValuation (nonzero)
 open GaussianRationalL1 (scalarAbs scalar_abs_represents)
 open GaussianRationalMetric (comparison_of_cleared)
-open RationalArgmin (rationalEq denominator_positive)
-open RationalArithmetic (multiply represents)
+open RationalArgmin (rationalLE rationalLE_congr rationalEq denominator_positive)
+open RationalArithmetic (multiply multiply_guard multiply_value represents)
 open RationalDivision (rationalEq_trans rationalEq_multiply_congr)
 open RationalRepresentations (represents_self represents_multiply)
-open RationalSupMetric (numeratorOf)
+open RationalSupMetric (numeratorOf denominatorOf)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -54,6 +56,31 @@ theorem abs_split {h a c y : PTm n}
 
 export GaussianRationalL1 (le_abs)
 
+/-- A rational with denominator one squares to the natural square of its
+absolute numerator, even if the original code is not normalized. -/
+theorem integer_square_exact {x : PTm n} (den : Γ ⊢[PRAAx] denominatorOf x ≐ one) :
+    Γ ⊢[PRAAx] multiply x x ≐ natCode (zabs (numeratorOf x) * zabs (numeratorOf x)) := by
+  have hd : Γ ⊢[PRAAx] RationalArithmetic.productDenominator x x ≐ one :=
+    (congrMul den den).eqTrans (one_mul one)
+  apply RationalFiniteSum.canonical_equal _ _ _ _ _ _ (multiply_guard _ _)
+    (RationalNormalForm.normalize_well_formed _ _ (le_refl one))
+    (multiply_value x x) (natCode_represents _) (RationalArithmetic.product_denominator_positive x x)
+    (le_refl one)
+  apply ZT.derive
+  simp only [ZT.toZ_mul, ZT.toZ_ofNat, zabs_sq, natEq hd]
+
+theorem integer_square_at (x : PTm n) {z : PTm n} (den : Γ ⊢[PRAAx] denominatorOf x ≐ one)
+    (low : Γ ⊢[PRAAx] le z (zabs (numeratorOf x)*zabs (numeratorOf x))) :
+    Γ ⊢[PRAAx] rationalLE (natCode z) (multiply x x) :=
+  rationalLE_congr (.eqRefl _) (integer_square_exact den).eqSymm (natCode_order _ _ low)
+
+theorem integer_square (x : PTm n) (den : Γ ⊢[PRAAx] denominatorOf x ≐ one)
+    (nz : Γ ⊢[PRAAx] nonzero x) :
+    Γ ⊢[PRAAx] rationalLE (natCode one) (multiply x x) :=
+  integer_square_at x den (Common.one_le_mul _ _ nz nz)
+
+#print axioms integer_square_exact
+#print axioms integer_square_at
 #print axioms abs_split
 #print axioms le_abs
 
