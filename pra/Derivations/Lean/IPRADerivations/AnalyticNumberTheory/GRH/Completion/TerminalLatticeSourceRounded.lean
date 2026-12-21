@@ -11,36 +11,31 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalLatticeSource
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianPolynomialDeterminantTerms (cell)
 open GaussianPolynomialMonicCompanion (rowShape subst_rowShape)
-open GaussianRationalMetric (bounded distanceBounded)
-open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_triangle_same distance_radius_mono)
-open RationalGaussianEmbedding (embed embed_congr scalarOne)
-open TerminalCrossScalar (rows shaped subst_rows)
-open TerminalGeneratorHankel (images)
-open TerminalLatticeMixed (orbit action coordinates matched joint_error joint exactMoment height numerical)
-open TerminalLatticeCyclic (moments subst_moments)
+open GaussianRationalMetric (distanceBounded)
+open GaussianRationalDistanceOrder (distance_congr distance_triangle_same)
+open RationalGaussianEmbedding (embed embed_congr)
+open TerminalCrossScalar (rows subst_rows)
+open TerminalLatticeMixed (action numerical)
+open TerminalLatticeCyclic (subst_moments)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-open TerminalLatticeMixed (requestAt subst_requestAt subst_numerical testedTable
-  samples samples_of_table)
+open TerminalLatticeMixed (subst_requestAt subst_numerical)
 
-open TerminalLatticeMixed (spacing cofactor scaled charged localRow price sampleAt subst_sampleAt)
-open Primes (prime)
-open RationalDeterminantPrimeIntegral (integral subst_integral)
+open TerminalLatticeMixed (scaled charged subst_sampleAt)
+open RationalDeterminantPrimeIntegral (subst_integral)
 open RationalSupMetric (denominatorOf)
 open TerminalLatticeJoint (charged_target)
 
 open TerminalLatticeChart (nearInteger round_integer)
 open TerminalTraceRounding (nearest)
-open RationalIntegerNormalization (normalize normalize_integer integerCode normalize_unit_denominator)
+open RationalIntegerNormalization (normalize_integer integerCode normalize_unit_denominator)
 open RationalArithmetic (multiply multiply_guard)
 open GaussianRationalDistanceOrder (distance_radius_mono_den)
 open TerminalLatticeMixed (weightAt)
-open private integral_factor from IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeChartSpacing
+open RationalSignedCommonDenominator (integer_mul_denominator_le)
 
 theorem rounded_exact (x z R D : PTm n)
     (hx : Γ ⊢[PRAAx] RationalNormalForm.wellFormed x)
@@ -73,7 +68,7 @@ theorem rounded_charge (x c j J z R D : PTm n)
     Γ ⊢[PRAAx] multiply (weightAt J c j) x ≐ integerCode (nearest z) := by
   refine (RationalAlgebra.multiply_associative _ _ _).eqTrans ?_
   exact rounded_exact _ _ _ _ (multiply_guard _ _)
-    (le_trans (integral_factor _ _ (normalize_unit_denominator _)) hr) hd
+    (le_trans (integer_mul_denominator_le _ _ (normalize_unit_denominator _)) hr) hd
     (distance_congr (RationalGaussianEmbedding.embed_multiply _ _).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _) e) w
 
 open TerminalLatticeMixed (multiplier factorAt)

@@ -13,7 +13,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalLatticeSample
 open_ipra
 open LeanProofs.IPRA.Analysis
 open Primes (prime)
-open Valuation (val pw_val_pos val_dvd)
+open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val pw_val_pos val_dvd)
 open RationalSupMetric (numeratorOf denominatorOf)
 open RationalArithmetic (multiply multiply_guard)
 open RationalIntegerNormalization (normalize positive_form normalize_preserves_value)
@@ -21,7 +21,7 @@ open RationalArgmin (denominator_positive)
 open RationalRepresentations (represents_multiply represents_self)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (eq_of_dvd' dvd_le')
 open TerminalLatticeMixed (cofactor)
-open private reduced_dvd from IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeChartMixedDivisor
+open RationalNormalForm (normalize_denominator_dvd)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -53,7 +53,7 @@ theorem cleared_divides (p R x : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     r (normalize_preserves_value _ _ t)
     (Common.one_le_mul _ _ (le_refl one) (denominator_positive x)) t
     (by ipra_lc [a,d] ZT.toZ Γ (numeratorOf x) * natEq e)
-  exact dvd_congr_left (congrSucc (congrSnd z.eqSymm)) (reduced_dvd a _ t)
+  exact dvd_congr_left (congrSucc (congrSnd z.eqSymm)) (normalize_denominator_dvd a _ t)
 
 #print axioms part_positive
 #print axioms part_bound

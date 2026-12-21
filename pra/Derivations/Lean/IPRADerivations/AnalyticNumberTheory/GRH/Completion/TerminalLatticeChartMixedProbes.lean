@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeJointTargets
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeChartMixedDivisor
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeChartMixedArithmetic
 
 /-! Use exact joint traces directly at the original determinant.
 Their local integrality both pays the cofactor test and supplies
@@ -14,13 +14,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalLatticeMixed
 open_ipra
 open LeanProofs.IPRA.Analysis
 open Primes (prime)
-open GaussianPolynomialDeterminantTerms (cell)
-open RationalSupMetric (numeratorOf denominatorOf)
-open RationalArithmetic (multiply subst_multiply)
-open RationalDeterminantPrimeIntegral (integral)
-open RationalIntegerNormalization (normalize positive_form)
-open RationalArgmin (denominator_positive)
-open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_of_eq' eq_of_dvd')
+open RationalArithmetic (subst_multiply)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

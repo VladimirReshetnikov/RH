@@ -13,21 +13,13 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalLatticeMixed
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open Primes (prime)
-open GaussianPolynomialDeterminantTerms (cell)
 open GaussianRationalMetric (bounded distanceBounded)
-open GaussianRationalDistanceOrder (distance_congr distance_triangle_same distance_symmetric)
+open GaussianRationalDistanceOrder (distance_triangle_same distance_symmetric)
 open RationalGaussianEmbedding (embed embed_congr)
-open RationalSupMetric (numeratorOf denominatorOf)
+open RationalSupMetric (denominatorOf)
 open RationalDeterminantPrimeIntegral (integral)
-open RationalMatrixProductDeterminant (product product_cell product_cell_embedding)
-open TerminalGeneratorCoefficients (small column)
-open TerminalTraceRecovery (trace hankel)
-open TerminalInverseColumn (read)
-open TerminalLatticeChart (tracks)
+open RationalMatrixProductDeterminant (product)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 open GaussianRationalMetric (qsub)
 open GaussianRationalSyntheticDivision (qadd_congr)
@@ -35,11 +27,11 @@ open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalValueEquality (recode_eq_iff_difference_zero)
 open GaussianTranslatedNonconstant (recode_eq)
 open RationalArithmetic (add_guard product_denominator_positive)
-open RationalGaussianEmbedding (embed_add embed_negative embed_canonical embed_zero scalarZero)
+open RationalGaussianEmbedding (embed_add embed_negative embed_canonical embed_zero)
 open RationalArgmin (denominator_positive)
 open RationalNormalForm (wellFormed)
 open RationalPolynomialBuffersGaussianEmbedding (canonical_equal_of_embedding)
-open private reduced from IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeChartSpacing
+open RationalNormalForm (normalize_denominator_le)
 
 def difference (x y : PTm n) := RationalArithmetic.add x (RationalArithmetic.negative y)
 
@@ -49,8 +41,8 @@ private theorem delta (x y : PTm n) :
 
 theorem denominator_bound (x y : PTm n) :
     Γ ⊢[PRAAx] le (denominatorOf (difference x y)) (denominatorOf x * denominatorOf y) :=
-  le_trans (reduced _ _ (product_denominator_positive x (RationalArithmetic.negative y)))
-    (mul_le_mul_left _ (reduced _ _ (denominator_positive y)))
+  le_trans (normalize_denominator_le _ _ (product_denominator_positive x (RationalArithmetic.negative y)))
+    (mul_le_mul_left _ (normalize_denominator_le _ _ (denominator_positive y)))
 
 theorem unique (x y M D : PTm n) (hx : Γ ⊢[PRAAx] wellFormed x) (hy : Γ ⊢[PRAAx] wellFormed y)
     (h : Γ ⊢[PRAAx] distanceBounded (embed x) (embed y) M D)

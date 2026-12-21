@@ -14,21 +14,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalLatticeMixed
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open Primes (prime)
-open GaussianPolynomialDeterminantTerms (cell)
-open GaussianRationalMetric (bounded distanceBounded)
-open GaussianRationalDistanceOrder (distance_congr distance_triangle_same distance_symmetric)
+open GaussianRationalMetric (distanceBounded)
+open GaussianRationalDistanceOrder (distance_congr)
 open RationalGaussianEmbedding (embed embed_congr)
-open RationalSupMetric (numeratorOf denominatorOf)
 open RationalDeterminantPrimeIntegral (integral)
-open RationalMatrixProductDeterminant (product product_cell product_cell_embedding)
-open TerminalGeneratorCoefficients (small column)
-open TerminalTraceRecovery (trace hankel)
-open TerminalInverseColumn (read)
-open TerminalLatticeChart (tracks)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 open GaussianRationalHorner (canonical qmul)
@@ -42,7 +32,7 @@ open RationalIntegerNormalization (normalize normalize_integer)
 open RationalNormalForm (normalize_well_formed)
 open TerminalGeneratorMixed (factor unit divide)
 open TerminalLatticeChart (nearInteger)
-open private reduced from IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeChartSpacing
+open RationalNormalForm (normalize_denominator_le)
 open RationalDeterminantPrimeIntegral (integral_normalize)
 
 def scaled (J z : PTm n) := qmul (embed (normalize (ZT.ofNat J) one)) z
@@ -71,7 +61,7 @@ theorem from_signed (p z J R D : PTm n) (a : ZT n)
   refine .exI (normalize a J) ?_
   simpa [RationalDeterminantPrimeIntegral.subst_integral,one] using
     Prf.andI (normalize_well_formed a J hJ) (Prf.andI (integral_normalize p J a hp hJ hu)
-      (Prf.andI (le_trans (reduced a J hJ) hr) u))
+      (Prf.andI (le_trans (normalize_denominator_le a J hJ) hr) u))
 
 theorem from_integer (p z J R D : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hJ : Γ ⊢[PRAAx] le one J)

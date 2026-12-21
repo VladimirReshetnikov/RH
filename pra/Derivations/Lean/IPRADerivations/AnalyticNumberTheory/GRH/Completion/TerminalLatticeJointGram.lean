@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeChartMixedDivisor
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeChartMixedArithmetic
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeJointIdentification
 
 /-! Apply the exact mixed trace identity to the Gram, gamma and
@@ -15,19 +15,17 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalLatticeJoint
 open_ipra exports
 open LeanProofs.IPRA.Analysis
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalFiberVandermonde (table table_lookup)
-open GaussianRationalRightMapRank (rightMap right_map_cell subst_rightMap)
-open Primes (prime)
-open SpreadCodedPAdicIntegrality (matIntegral matDivisible matDivisibleRow matDivisible_at
-  matIntegral_rightMap subst_matIntegral subst_matDivisible qDivisible qDivisible_congr)
-open SpreadMatrixTrace (same row read chain flip pre post assoc subst_same)
+open GaussianRationalFiberVandermonde (table)
+open GaussianRationalRightMapRank (subst_rightMap)
+open SpreadCodedPAdicIntegrality (subst_matIntegral subst_matDivisible)
+open SpreadMatrixTrace (same chain flip post subst_same)
 open RationalGaussianEmbedding (embed embed_congr)
 open TerminalIndexedMatrix (lift subst_lift)
 open TerminalIndexSplit (dilate subst_dilate)
 open TerminalLatticePolynomial (annihilator exactTraces mapped corrected adjusted factors subst_factors
   charge_map vector_root)
 open TerminalLatticeBlocks (seed repeatMatrix repeat_same repeat_adjusted repeat_annihilator scaled_model)
-open TerminalLatticeMixed (action charged exactMoment orbit)
+open TerminalLatticeMixed (action charged)
 open TerminalCorrectedElement (element shaped)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
 open GaussianPolynomialMonicCompanion (rowShape subst_rowShape)
