@@ -7,6 +7,7 @@ import IPRADerivations.Core.Pairing
 Standalone positive and negative regression checks covering:
 * `ipra_congr` with `Matrix.cons_val` at arities 0, 1, 5, 6, 11, 12, 13, 20 on
   position-sensitive (weighted) templates, both with `using` omitted and `using []`;
+* `ipra_congr_app` for function applications, argument order and arity mismatches.
 * wildcard `.eqRefl _` and all-metavar proof lists, inferred template arities,
   explicit `using` unfolding, symbolic `Fin` indices, hygiene against local `tm` / `step`,
   and legacy `vec*` helpers;
@@ -301,6 +302,27 @@ private example {n : ℕ} {Γ : List (Fm PTm n)} (a b c : PTm n) (bad : Nat)
   fail_if_success ipra_congr (var 0 * var 1 : PTm 2) with [h, .eqRefl c]
   fail_if_success ipra_congr (var 0 + var 1 : PTm 2) with [bad, .eqRefl c]
   ipra_congr (var 0 + var 1 : PTm 2) with [h, .eqRefl c]
+
+/-! ## `ipra_congr_app`: argument order, unchanged arguments and named templates -/
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (a b : PTm n)
+    (h : Γ ⊢[PRAAx] a ≐ b) :
+    Γ ⊢[PRAAx] opaqueF a ≐ opaqueF b := by
+  ipra_congr_app opaqueF [h]
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (a b c : PTm n)
+    (h : Γ ⊢[PRAAx] a ≐ b) :
+    Γ ⊢[PRAAx] manualF a c ≐ manualF b c := by
+  fail_if_success ipra_congr_app manualF [h] using [subst_manualF]
+  fail_if_success ipra_congr_app manualF [.eqRefl c, h] using [subst_manualF]
+  ipra_congr_app manualF [h, .eqRefl _] using [subst_manualF]
+
+-- In the original syntax a single identifier can already name an entire template.
+private example {n : ℕ} {Γ : List (Fm PTm n)} (a b c : PTm n)
+    (h : Γ ⊢[PRAAx] a ≐ b) :
+    Γ ⊢[PRAAx] (c + a) ≐ (c + b) := by
+  let body : PTm 2 := var 1 + var 0
+  ipra_congr body with [h, .eqRefl c] using [body]
 
 /-! ## `eqPairOf`, `eqSubstPairs`, `eqSubstPairs_of_eq` -/
 

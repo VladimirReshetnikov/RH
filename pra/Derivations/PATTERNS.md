@@ -148,9 +148,11 @@ The same few techniques carry these rules through a proof:
   (`ipra_zle z with e`, `ipra_absurd z with e` of
   [`Core/CertificateTactics`](Lean/IPRADerivations/Core/CertificateTactics.lean)). A module tags its own definitions with
   `attribute [local ipra_defs]` and these tactics see through them.
-- **Congruence by template.** That a defined term respects derived equations in its arguments is
-  `ipra_congr (f (var 0) (var 1) : PTm 2) with [ha, hb]`
-  ([`Core/CongruenceTactic`](Lean/IPRADerivations/Core/CongruenceTactic.lean)); `.eqRefl x` stands for an argument that does not change.
+- **Congruence in arguments.** Use `ipra_congr_app f [ha, hb]` to derive `f a b ≐ f a' b'` from
+  `ha : Γ ⊢ a ≐ a'` and `hb : Γ ⊢ b ≐ b'`. Use `.eqRefl b` for an unchanged argument and
+  `using [subst_f]` if the substitution lemma is missing from the simp set. For a repeated
+  argument, write the template explicitly, as in `ipra_congr (f (var 0) (var 0)) with [ha]`.
+  Both tactics are in [`Core/CongruenceTactic`](Lean/IPRADerivations/Core/CongruenceTactic.lean).
 - **Basic facts once.** Positivity, cancellation, `monus a b ≤ a`, congruence of pairing and of the equality test
   and similar facts are in the namespace `Common`
   ([`Core/CommonLemmas`](Lean/IPRADerivations/Core/CommonLemmas.lean)); a module-local name for one of them is an `alias`.

@@ -4,17 +4,19 @@ import IPRADerivations.Core.Basic
 # Congruence and equality transport in all arguments
 
 `Prf.eqCongr t h` derives `t[σ] ≐ t[σ']` from derivations `h i : Γ ⊢ σ i ≐ σ' i`, and `Prf.eqSubst φ σ σ' h`
-transports a formula derivation along the same equations. In use, the two substitutions are written out, the
-derivations are matched to the variables by a case split, and the substitutions are pushed back through the term or
-formula. `ipra_congr` and `ipra_eqSubsts` do this from the template and the list of derivations alone:
+transports a formula derivation along the same equations.
+The congruence tactics match each derivation to a variable and push both substitutions
+through the term or formula. For a function application, supply the equations in argument order.
 
     theorem f_congr (ha : Γ ⊢ a ≐ a') (hb : Γ ⊢ b ≐ b') : Γ ⊢ f a b ≐ f a' b' := by
-      ipra_congr (f (var 0) (var 1) : PTm 2) with [ha, hb]
+      ipra_congr_app f [ha, hb]
 
 * `EqPair Γ` and `eqPairOf h` pack a derived equation with its two sides, so that a vector of derivations determines
   both substitutions;
 * `eqCongrPairs t v` is `Prf.eqCongr` for such a vector;
 * `eqSubstPairs φ v h` and `eqSubstPairs_of_eq` specialize `Prf.eqSubst` to such a vector;
+* `ipra_congr_app f [h₀, …, h_{k−1}]` builds the template `f (var 0) … (var (k − 1))` in
+  argument order. For repeated, reordered or nested variables, use an explicit template.
 * `ipra_congr t with [h₀, …, h_{k−1}]` closes a goal `Γ ⊢ s ≐ s'` whose sides are `t` at the left and right sides
   of the `hᵢ`, up to `simp` using `Matrix.cons_val` at any arity (the lemmas `subst_f` that push substitutions
   through defined terms are simp lemmas); `ipra_congr t with [h₀, …] using [l₁, …]` adds simp lemmas, for
@@ -110,6 +112,18 @@ macro_rules
           let tm : LeanProofs.ConciseIPRA.PTm $k := $t
           simpa [tm, Matrix.cons_val, $extra,*] using
             LeanProofs.IPRA.eqCongrPairs tm ![$pairs,*]))
+
+/-- `ipra_congr_app f [ha, hb]` abbreviates `ipra_congr (f (var 0) (var 1)) with [ha, hb]`.
+Supply one derivation per argument, in order, including `.eqRefl x` for an unchanged argument. -/
+syntax "ipra_congr_app " ident " [" term,+ "]" (" using " "[" Lean.Parser.Tactic.simpLemma,* "]")? : tactic
+
+macro_rules
+  | `(tactic| ipra_congr_app $f:ident [$hs,*] $[using [$ls,*]]?) => do
+      let mut args : Array Lean.Term := #[]
+      for i in [:hs.getElems.size] do
+        let idx := Lean.Syntax.mkNumLit (toString i)
+        args := args.push (← `(LeanProofs.ConciseIPRA.Syn.var $idx))
+      `(tactic| ipra_congr ($f $args*) with [$hs,*] $[using [$ls,*]]?)
 
 /-- `ipra_eqSubsts φ with [h₀, …, h_{k−1}] from raw` transports `raw : Γ ⊢ φ[a₀, …]` to
 `Γ ⊢ φ[b₀, …]` along `hᵢ : Γ ⊢ aᵢ ≐ bᵢ`, for a formula template `φ : Fm PTm k` written with
