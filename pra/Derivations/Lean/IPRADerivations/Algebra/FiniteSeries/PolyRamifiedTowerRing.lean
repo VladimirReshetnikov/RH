@@ -1,3 +1,4 @@
+import IPRADerivations.Core.Rec2Tactic
 import IPRADerivations.Core.BindTactic
 import IPRADerivations.Algebra.FiniteSeries.PolyRamifiedTowerIso
 import IPRADerivations.Foundations.BoundedSyntaxInduction
@@ -543,19 +544,12 @@ ipra_subst polyTowerVecMulPowX [subst_ap2, subst_polyTowerVecMulPowXData]
 
 theorem poly_towerVecMulPowX_zero (q F R S N f0 a z u0 D c : PTm n) :
     Γ ⊢[PRAAx] polyTowerVecMulPowX q F R S N f0 a z u0 D c zero ≐ c := by
-  refine (rec2_zero polyTowerVecMulPowXStart polyTowerVecMulPowXStep _).eqTrans ?_
-  change Γ ⊢[PRAAx] inst1 polyTowerVecMulPowXStart
-    (polyTowerVecMulPowXData q F R S N f0 a z u0 D c) ≐ _
-  ipra_eval [inst1, polyTowerVecMulPowXStart, polyTowerVecMulPowXData]
+  ipra_rec2 [polyTowerVecMulPowXData]
 
 theorem poly_towerVecMulPowX_succ (q F R S N f0 a z u0 D c r : PTm n) :
     Γ ⊢[PRAAx] polyTowerVecMulPowX q F R S N f0 a z u0 D c (succ r) ≐
       polyTowerVecMulX q F R S N f0 a z u0 D (polyTowerVecMulPowX q F R S N f0 a z u0 D c r) := by
-  refine (rec2_succ polyTowerVecMulPowXStart polyTowerVecMulPowXStep r _).eqTrans ?_
-  change Γ ⊢[PRAAx] inst3 polyTowerVecMulPowXStep r
-    (polyTowerVecMulPowX q F R S N f0 a z u0 D c r)
-    (polyTowerVecMulPowXData q F R S N f0 a z u0 D c) ≐ _
-  ipra_eval [polyTowerVecMulPowXStep, polyTowerVecMulPowXData, subst_polyTowerVecMulX]
+  ipra_rec2 [polyTowerVecMulPowXData, subst_polyTowerVecMulX]
 
 theorem poly_towerVecMulPowX_trunc [ModularCoefficients] [UnitalCoefficients]
     (q F R S N f0 a z u0 D c r : PTm n)
@@ -692,21 +686,14 @@ ipra_subst polyTowerVecMul [subst_polyTowerVecMulLoop]
 theorem poly_towerVecMulLoop_zero (q F R S N f0 a z u0 D c1 c2 : PTm n) :
     Γ ⊢[PRAAx] polyTowerVecMulLoop q F R S N f0 a z u0 D c1 c2 zero ≐
       polyTowerVecZero q F N D := by
-  refine (rec2_zero polyTowerVecMulLoopStart polyTowerVecMulLoopStep _).eqTrans ?_
-  change Γ ⊢[PRAAx] inst1 polyTowerVecMulLoopStart
-    (polyTowerVecMulLoopData q F R S N f0 a z u0 D c1 c2) ≐ _
-  ipra_eval [inst1, polyTowerVecMulLoopStart, polyTowerVecMulLoopData, subst_polyTowerVecZero]
+  ipra_rec2 [polyTowerVecMulLoopData, subst_polyTowerVecZero]
 
 theorem poly_towerVecMulLoop_succ (q F R S N f0 a z u0 D c1 c2 r : PTm n) :
     Γ ⊢[PRAAx] polyTowerVecMulLoop q F R S N f0 a z u0 D c1 c2 (succ r) ≐
       polyTowerVecAdd q F N D (polyTowerVecMulLoop q F R S N f0 a z u0 D c1 c2 r)
         (polyTowerVecMulE q F R S N f0 a D (entry c2 r)
           (polyTowerVecMulPowX q F R S N f0 a z u0 D c1 r)) := by
-  refine (rec2_succ polyTowerVecMulLoopStart polyTowerVecMulLoopStep r _).eqTrans ?_
-  change Γ ⊢[PRAAx] inst3 polyTowerVecMulLoopStep r
-    (polyTowerVecMulLoop q F R S N f0 a z u0 D c1 c2 r)
-    (polyTowerVecMulLoopData q F R S N f0 a z u0 D c1 c2) ≐ _
-  ipra_eval [polyTowerVecMulLoopStep, polyTowerVecMulLoopData,
+  ipra_rec2 [polyTowerVecMulLoopData,
     subst_polyTowerVecAdd, subst_polyTowerVecMulE, subst_entry, subst_polyTowerVecMulPowX]
 
 theorem poly_towerVecMulLoop_trunc [ModularCoefficients] [UnitalCoefficients]
@@ -2100,10 +2087,7 @@ theorem poly_ramifiedIdealWitness_congr (q F R S N G d f0 z : PTm n) {A A' B B' 
 
 theorem poly_ramifiedIdealWitness_zero (q F R S N G d f0 z A B : PTm n) :
     Γ ⊢[PRAAx] polyRamifiedIdealWitness q F R S N G d f0 z A B zero ≐ jetZero q F N := by
-  refine (rec2_zero polyRamifiedIdealWitnessStart polyRamifiedIdealWitnessStep _).eqTrans ?_
-  change Γ ⊢[PRAAx] inst1 polyRamifiedIdealWitnessStart
-    (polyRamifiedIdealWitnessData q F R S N G d f0 z A B) ≐ _
-  ipra_eval [inst1, polyRamifiedIdealWitnessStart, polyRamifiedIdealWitnessData, subst_jetZero]
+  ipra_rec2 [polyRamifiedIdealWitnessData, subst_jetZero]
 
 theorem poly_ramifiedIdealWitness_succ (q F R S N G d f0 z A B m : PTm n) :
     Γ ⊢[PRAAx] polyRamifiedIdealWitness q F R S N G d f0 z A B (succ m) ≐
@@ -2112,12 +2096,7 @@ theorem poly_ramifiedIdealWitness_succ (q F R S N G d f0 z A B m : PTm n) :
           (jetAdd q F N (jetAct q F R S N z A) (polyModMul q F R S N G d f0 B)))
         (polyModMul q F R S N G d A
           (polyModMul q F R S N G d (polyModPow q F R S N G d f0 m) (polyModPow q F R S N G d B m))) := by
-  refine (rec2_succ polyRamifiedIdealWitnessStart polyRamifiedIdealWitnessStep m _).eqTrans ?_
-  change Γ ⊢[PRAAx] inst3 polyRamifiedIdealWitnessStep m
-    (polyRamifiedIdealWitness q F R S N G d f0 z A B m)
-    (polyRamifiedIdealWitnessData q F R S N G d f0 z A B) ≐ _
-  ipra_eval [polyRamifiedIdealWitnessStep, polyRamifiedIdealWitnessData,
-    subst_jetAdd, subst_polyModMul, subst_jetAct, subst_polyModPow]
+  ipra_rec2 [polyRamifiedIdealWitnessData, subst_jetAdd, subst_polyModMul, subst_jetAct, subst_polyModPow]
 
 theorem poly_ramifiedIdealWitness_trunc [ModularCoefficients] [UnitalCoefficients]
     (q F R S N G d f0 z A B m : PTm n)
@@ -2334,10 +2313,7 @@ theorem poly_ramifiedTailEncode_congr (q F R S N G d f0 a : PTm n) {W W' c c' m 
 
 theorem poly_ramifiedTailEncode_zero (q F R S N G d f0 a W c : PTm n) :
     Γ ⊢[PRAAx] polyRamifiedTailEncode q F R S N G d f0 a W c zero ≐ jetZero q F N := by
-  refine (rec2_zero polyRamifiedTailEncodeStart polyRamifiedTailEncodeStep _).eqTrans ?_
-  change Γ ⊢[PRAAx] inst1 polyRamifiedTailEncodeStart
-    (polyRamifiedTailEncodeData q F R S N G d f0 a W c) ≐ _
-  ipra_eval [inst1, polyRamifiedTailEncodeStart, polyRamifiedTailEncodeData, subst_jetZero]
+  ipra_rec2 [polyRamifiedTailEncodeData, subst_jetZero]
 
 theorem poly_ramifiedTailEncode_succ (q F R S N G d f0 a W c m : PTm n) :
     Γ ⊢[PRAAx] polyRamifiedTailEncode q F R S N G d f0 a W c (succ m) ≐
@@ -2346,11 +2322,7 @@ theorem poly_ramifiedTailEncode_succ (q F R S N G d f0 a W c m : PTm n) :
         (polyModMul q F R S N G d
           (polyTowerEmbed q F R S N G d W a (entry c (succ m)))
           (polyModPow q F R S N G d f0 m))) := by
-  refine (rec2_succ polyRamifiedTailEncodeStart polyRamifiedTailEncodeStep m _).eqTrans ?_
-  change Γ ⊢[PRAAx] inst3 polyRamifiedTailEncodeStep m
-    (polyRamifiedTailEncode q F R S N G d f0 a W c m)
-    (polyRamifiedTailEncodeData q F R S N G d f0 a W c) ≐ _
-  ipra_eval [polyRamifiedTailEncodeStep, polyRamifiedTailEncodeData,
+  ipra_rec2 [polyRamifiedTailEncodeData,
     subst_polyMod, subst_jetAdd, subst_polyModMul, subst_polyTowerEmbed,
     subst_entry, PTm.subst_succ, subst_polyModPow]
 

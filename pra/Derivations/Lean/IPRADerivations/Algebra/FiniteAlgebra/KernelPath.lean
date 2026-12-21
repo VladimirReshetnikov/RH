@@ -1,3 +1,4 @@
+import IPRADerivations.Core.Rec2Tactic
 import IPRADerivations.Algebra.FiniteAlgebra.KernelMatrix
 
 /-!
@@ -53,16 +54,13 @@ def kernelPathPrefix (T D W A V m : PTm k) : PTm k := ap2 pathF m (pathData T D 
 
 theorem kernel_path_prefix_zero (T D W A V : PTm k) :
     Γ ⊢[PRAAx] kernelPathPrefix T D W A V zero ≐ V := by
-  refine (rec2_zero startBody stepBody (pathData T D W A V)).eqTrans ?_
-  ipra_eval [startBody, pathData]
+  ipra_rec2 [pathData]
 
 /-- The open recurrence for the actual primitive-recursive kernel product. -/
 theorem kernel_path_prefix_succ (T D W A V m : PTm k) :
     Γ ⊢[PRAAx] kernelPathPrefix T D W A V (succ m) ≐
       kernelPathStep T D W A m (kernelPathPrefix T D W A V m) := by
-  refine (rec2_succ startBody stepBody m (pathData T D W A V)).eqTrans ?_
-  change Γ ⊢[PRAAx] inst3 stepBody m (kernelPathPrefix T D W A V m) (pathData T D W A V) ≐ _
-  ipra_eval [stepBody, pathData, subst_kernelPathStep]
+  ipra_rec2 [pathData, subst_kernelPathStep]
 
 /-- Every noninitial stage has its declared Weyl width. -/
 theorem kernel_path_prefix_succ_length (T D W A V m : PTm k) :

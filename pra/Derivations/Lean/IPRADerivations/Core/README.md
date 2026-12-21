@@ -64,6 +64,28 @@ with_reducible ipra_rw [ratProd_succ, RationalFiniteSum.sum_succ] using
 If a rule needs to see through an ordinary `def`, unfold that definition
 first or use the explicit arguments above with normal transparency.
 
+## Evaluating binary primitive recursion
+
+[`ipra_rec2`](Rec2Tactic.lean) reads the base and step programs from the
+left side of an equality and applies the defining equation for a zero or
+successor counter. Give the definitions and substitution lemmas that
+[`ipra_eval!`](EvalTactics.lean) needs to evaluate the result.
+
+```lean
+private def seed : PTm 1 := fstT (var 0)
+private def update : PTm 3 := var 1 + sndT (var 2) * var 0
+private def folded (a b j : PTm n) := ap2 (rec2 seed update) j (pairT a b)
+
+example (x y k : PTm n) :
+    Γ ⊢[PRAAx] folded x y (succ k) ≐ (folded x y k + y * k) := by
+  ipra_rec2 [update]
+```
+
+Use `with [h]` if the parameter is known to equal a pair. When the
+counter is a variable, establish its zero or successor form first.
+See the [regression tests](../Checks/Rec2TacticTests.lean) for both
+equations and an example with a remaining goal.
+
 ## Projections inside substitutions
 
 [`ipra_eval!`](EvalTactics.lean) also simplifies arguments passed to

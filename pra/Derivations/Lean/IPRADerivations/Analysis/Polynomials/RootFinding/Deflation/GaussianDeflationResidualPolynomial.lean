@@ -1,3 +1,4 @@
+import IPRADerivations.Core.Rec2Tactic
 import IPRADerivations.Core.RewriteTactics
 import IPRADerivations.Core.InductTactics
 import IPRADerivations.Core.OrderTactics
@@ -83,21 +84,11 @@ ipra_subst update
 ipra_subst fold
 
 theorem fold_zero (S R N : PTm n) : Γ ⊢[PRAAx] fold S R N zero ≐ zeros (succ N) := by
-  have base := rec2_zero (Γ := Γ) baseBody stepBody (data S R N)
-  simp only [baseBody, GaussianRationalPolynomialBuffers.subst_zeros, ConciseIPRA.PTm.subst_succ,
-    subst_sndT, Syn.subst_var, Matrix.cons_val_zero] at base
-  unfold fold foldF data
-  unfold data at base
-  ipra_rw [base, snd_pair _ _, snd_pair _ _]
+  ipra_rec2 [data, GaussianRationalPolynomialBuffers.subst_zeros]
 
 theorem fold_succ (S R N j : PTm n) :
     Γ ⊢[PRAAx] fold S R N (succ j) ≐ update S R N j (fold S R N j) := by
-  have step := rec2_succ (Γ := Γ) baseBody stepBody j (data S R N)
-  simp only [stepBody, subst_update, subst_fstT, subst_sndT, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons] at step
-  unfold fold foldF data
-  unfold data at step
-  ipra_rw [step, fst_pair _ _, snd_pair _ _, fst_pair _ _, snd_pair _ _]
+  ipra_rec2 [data, subst_update]
 
 theorem fold_length (S R N j : PTm n) : Γ ⊢[PRAAx] length (fold S R N j) ≐ succ N := by
   ipra_cases zero_or_succ j as [h0, hs]

@@ -4,6 +4,7 @@ import IPRADerivations.Core.Chain
 import IPRADerivations.Core.Conjunction
 import IPRADerivations.Core.IntegerFiniteSums
 import IPRADerivations.Core.PairedData
+import IPRADerivations.Core.Rec2Tactic
 import IPRADerivations.Core.Semiring
 import IPRADerivations.Core.Quotient
 import IPRADerivations.Core.Integers

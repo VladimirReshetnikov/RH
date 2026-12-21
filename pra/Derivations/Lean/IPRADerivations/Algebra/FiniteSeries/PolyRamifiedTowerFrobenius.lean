@@ -1,3 +1,4 @@
+import IPRADerivations.Core.Rec2Tactic
 import IPRADerivations.Core.BindTactic
 import IPRADerivations.Algebra.FiniteSeries.PolyRamifiedTowerCRT
 import IPRADerivations.Algebra.FiniteSeries.PrimeScalar
@@ -802,9 +803,7 @@ ipra_subst polyFrobIterWit [subst_ap2, subst_polyFrobIterData]
 
 private theorem poly_frobIterWit_zero (p F R S N G d f0 T v0 a : PTm n) :
     Γ ⊢[PRAAx] polyFrobIterWit p F R S N G d f0 T v0 a zero ≐ jetZero p F N := by
-  refine (rec2_zero polyFrobIterStart polyFrobIterStep _).eqTrans ?_
-  change Γ ⊢[PRAAx] inst1 polyFrobIterStart (polyFrobIterData p F R S N G d f0 T v0 a) ≐ _
-  ipra_eval [inst1, polyFrobIterStart, polyFrobIterData, subst_jetZero]
+  ipra_rec2 [polyFrobIterData, subst_jetZero]
 
 private theorem poly_frobIterWit_succ (p F R S N G d f0 T v0 a s : PTm n) :
     Γ ⊢[PRAAx] polyFrobIterWit p F R S N G d f0 T v0 a (succ s) ≐
@@ -812,11 +811,7 @@ private theorem poly_frobIterWit_succ (p F R S N G d f0 T v0 a s : PTm n) :
         (polyModMul p F R S N G d
           (polyModPow p F R S N G d f0 (pred (pw p a)))
           (polyModPow p F R S N G d (polyFrobIterWit p F R S N G d f0 T v0 a s) (pw p a))) := by
-  refine (rec2_succ polyFrobIterStart polyFrobIterStep s _).eqTrans ?_
-  change Γ ⊢[PRAAx] inst3 polyFrobIterStep s
-    (polyFrobIterWit p F R S N G d f0 T v0 a s) (polyFrobIterData p F R S N G d f0 T v0 a) ≐ _
-  ipra_eval [polyFrobIterStep, polyFrobIterData, subst_jetAdd, subst_polyModMul, subst_polyModPow,
-    PTm.subst_pred, pw]
+  ipra_rec2 [polyFrobIterData, subst_jetAdd, subst_polyModMul, subst_polyModPow, PTm.subst_pred, pw]
 
 /-- In `𝔽_p[T]/(f₀(T)^D)` with `D ≤ p^(a·s)` and `T^(p^a) ≡ T (mod f₀)`, `T^(p^(a·s))`
 coincides with the unique Hensel root of `f₀` starting from `(T, u0)`. -/
@@ -1298,20 +1293,14 @@ ipra_subst polyModPrimeIterWit [subst_ap2, subst_polyModPrimeIterData]
 
 private theorem poly_modPrimeIterWit_zero (q F R S N G d p r A B : PTm n) :
     Γ ⊢[PRAAx] polyModPrimeIterWit q F R S N G d p r A B zero ≐ polyMod q F R S N G d B := by
-  refine (rec2_zero polyModPrimeIterBase polyModPrimeIterStep _).eqTrans ?_
-  change Γ ⊢[PRAAx] inst1 polyModPrimeIterBase (polyModPrimeIterData q F R S N G d p r A B) ≐ _
-  ipra_eval [inst1, polyModPrimeIterBase, polyModPrimeIterData, subst_polyMod]
+  ipra_rec2 [polyModPrimeIterData, subst_polyMod]
 
 private theorem poly_modPrimeIterWit_succ (q F R S N G d p r A B k : PTm n) :
     Γ ⊢[PRAAx] polyModPrimeIterWit q F R S N G d p r A B (succ k) ≐
       polyModPrimeLiftWit q F R S N G d p (r + k)
         (polyModPow q F R S N G d A (pw p k))
         (polyModPrimeIterWit q F R S N G d p r A B k) := by
-  refine (rec2_succ polyModPrimeIterBase polyModPrimeIterStep k _).eqTrans ?_
-  change Γ ⊢[PRAAx] inst3 polyModPrimeIterStep k (polyModPrimeIterWit q F R S N G d p r A B k)
-    (polyModPrimeIterData q F R S N G d p r A B) ≐ _
-  ipra_eval [polyModPrimeIterStep, polyModPrimeIterData, subst_polyModPrimeLiftWit,
-    subst_polyModPow, PTm.subst_add, pw]
+  ipra_rec2 [polyModPrimeIterData, subst_polyModPrimeLiftWit, subst_polyModPow, PTm.subst_add, pw]
 
 private theorem poly_modPrimeIterWit_congr_s (q F R S N G d p r A B : PTm n) {s s' : PTm n}
     (hs : Γ ⊢[PRAAx] s ≐ s') :
@@ -1434,9 +1423,7 @@ ipra_subst polyModPrimeBaseWit [subst_ap2, subst_polyModPrimeBaseData]
 
 private theorem poly_modPrimeBaseWit_zero (q F R S N G d p A B : PTm n) :
     Γ ⊢[PRAAx] polyModPrimeBaseWit q F R S N G d p A B zero ≐ jetZero q F N := by
-  refine (rec2_zero polyModPrimeBaseStart polyModPrimeBaseStep _).eqTrans ?_
-  change Γ ⊢[PRAAx] inst1 polyModPrimeBaseStart (polyModPrimeBaseData q F R S N G d p A B) ≐ _
-  ipra_eval [inst1, polyModPrimeBaseStart, polyModPrimeBaseData, subst_jetZero]
+  ipra_rec2 [polyModPrimeBaseData, subst_jetZero]
 
 private theorem poly_modPrimeBaseWit_succ (q F R S N G d p A B k : PTm n) :
     Γ ⊢[PRAAx] polyModPrimeBaseWit q F R S N G d p A B (succ k) ≐
@@ -1446,10 +1433,7 @@ private theorem poly_modPrimeBaseWit_succ (q F R S N G d p A B k : PTm n) :
         (jetScale q F N p (polyModPrimeLiftWit q F R S N G d p one
           (jetAdd q F N (polyModPow q F R S N G d A (pw p k)) (polyModPow q F R S N G d B (pw p k)))
           (polyModPrimeBaseWit q F R S N G d p A B k))) := by
-  refine (rec2_succ polyModPrimeBaseStart polyModPrimeBaseStep k _).eqTrans ?_
-  change Γ ⊢[PRAAx] inst3 polyModPrimeBaseStep k (polyModPrimeBaseWit q F R S N G d p A B k)
-    (polyModPrimeBaseData q F R S N G d p A B) ≐ _
-  ipra_eval [polyModPrimeBaseStep, polyModPrimeBaseData, subst_jetAdd, subst_jetScale,
+  ipra_rec2 [polyModPrimeBaseData, subst_jetAdd, subst_jetScale,
     subst_polyModPrimeInnerWit, subst_polyModPrimeLiftWit, subst_polyModPow, pw]
 
 private theorem poly_modPrimeBaseWit_congr_m (q F R S N G d p A B : PTm n) {m m' : PTm n}

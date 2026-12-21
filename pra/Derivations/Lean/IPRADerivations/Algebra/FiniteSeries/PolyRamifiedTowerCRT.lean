@@ -1,3 +1,4 @@
+import IPRADerivations.Core.Rec2Tactic
 import IPRADerivations.Algebra.FiniteSeries.PolyRamifiedTowerRing
 import IPRADerivations.Algebra.FiniteSeries.HenselQuotientCRT
 import IPRADerivations.Algebra.FiniteSeries.ProductFactors
@@ -348,21 +349,14 @@ theorem poly_unitAddActPowWit_congr (q F R S N G d z : PTm n) {B B' m m' : PTm n
 
 theorem poly_unitAddActPowWit_zero (q F R S N G d z B : PTm n) :
     Γ ⊢[PRAAx] polyUnitAddActPowWit q F R S N G d z B zero ≐ jetZero q F N := by
-  refine (rec2_zero polyUnitAddActPowWitStart polyUnitAddActPowWitStep _).eqTrans ?_
-  change Γ ⊢[PRAAx] inst1 polyUnitAddActPowWitStart (polyUnitAddActPowWitData q F R S N G d z B) ≐ _
-  ipra_eval [inst1, polyUnitAddActPowWitStart, polyUnitAddActPowWitData, subst_jetZero]
+  ipra_rec2 [polyUnitAddActPowWitData, subst_jetZero]
 
 theorem poly_unitAddActPowWit_succ (q F R S N G d z B m : PTm n) :
     Γ ⊢[PRAAx] polyUnitAddActPowWit q F R S N G d z B (succ m) ≐
       polyMod q F R S N G d
         (jetAdd q F N (jetAdd q F N (polyUnitAddActPowWit q F R S N G d z B m) B)
           (jetAct q F R S N z (polyModMul q F R S N G d (polyUnitAddActPowWit q F R S N G d z B m) B))) := by
-  refine (rec2_succ polyUnitAddActPowWitStart polyUnitAddActPowWitStep m _).eqTrans ?_
-  change Γ ⊢[PRAAx] inst3 polyUnitAddActPowWitStep m
-    (polyUnitAddActPowWit q F R S N G d z B m)
-    (polyUnitAddActPowWitData q F R S N G d z B) ≐ _
-  ipra_eval [polyUnitAddActPowWitStep, polyUnitAddActPowWitData,
-    subst_polyMod, subst_jetAdd, subst_jetAct, subst_polyModMul]
+  ipra_rec2 [polyUnitAddActPowWitData, subst_polyMod, subst_jetAdd, subst_jetAct, subst_polyModMul]
 
 theorem poly_unitAddActPowWit_trunc [ModularCoefficients] [UnitalCoefficients]
     (q F R S N G d z B m : PTm n)
@@ -1453,18 +1447,13 @@ theorem poly_powSubActWit_congr (q F R S N : PTm n) {A A' B B' W W' m m' : PTm n
 
 theorem poly_powSubActWit_zero (q F R S N A B W : PTm n) :
     Γ ⊢[PRAAx] polyPowSubActWit q F R S N A B W zero ≐ jetZero q F N := by
-  refine (rec2_zero polyPowSubActBase polyPowSubActStep _).eqTrans ?_
-  change Γ ⊢[PRAAx] inst1 polyPowSubActBase (polyPowSubActData q F R S N A B W) ≐ _
-  ipra_eval [inst1, polyPowSubActBase, polyPowSubActData, subst_jetZero]
+  ipra_rec2 [polyPowSubActData, subst_jetZero]
 
 theorem poly_powSubActWit_succ (q F R S N A B W m : PTm n) :
     Γ ⊢[PRAAx] polyPowSubActWit q F R S N A B W (succ m) ≐
       jetAdd q F N (jetMul q F R S N (polyPowSubActWit q F R S N A B W m) A)
         (jetMul q F R S N (jetPower q F R S N B m) W) := by
-  refine (rec2_succ polyPowSubActBase polyPowSubActStep m _).eqTrans ?_
-  change Γ ⊢[PRAAx] inst3 polyPowSubActStep m (polyPowSubActWit q F R S N A B W m)
-    (polyPowSubActData q F R S N A B W) ≐ _
-  ipra_eval [polyPowSubActStep, polyPowSubActData, subst_jetAdd, subst_jetMul, subst_jetPower]
+  ipra_rec2 [polyPowSubActData, subst_jetAdd, subst_jetMul, subst_jetPower]
 
 theorem poly_sub_power_of_sub_act [ModularCoefficients] [UnitalCoefficients]
     (q F R S N A B z W m : PTm n)
