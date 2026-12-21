@@ -43,8 +43,18 @@ The theorem `native_error_half` adds their squares to give the bound
 `1/(2M²)` after clearing denominators. At a cell center both errors
 reach the half-step bound.
 
-[Nearest-integer rounding](Grids/GaussianRationalNearestInteger.lean)
-recovers a signed integer from a Gaussian rational within `1/4` of it.
+[Rounding](Grids/GaussianRationalNearestInteger.lean) the real part of a
+Gaussian rational `z` gives a closest integer. In `best_sq`, the squared
+imaginary component is the same for every candidate. The real comparison
+is a [nearest-multiple problem](../../Foundations/NearestMultiple.lean)
+after clearing the common denominator. For positive `D`, the theorem
+`nearInteger_check` decides whether **some** integer lies within `1/D` of
+`z` using a single comparison with the rounded value.
+
+A tie is harmless for this test. For instance, both 0 and 1 are within
+`1/2` of `1/2`. To recover a particular integer, `nearest_of_lt_half`
+requires a radius `M/B` with `2M < B`.
+
 For reduced fractions with denominators `a` and `b`, the
 [separation theorem](PrimeDivisibility/RationalProximity.lean) forces
 equality if the distance is strictly below `1/(a·b)`. The strict
@@ -56,10 +66,11 @@ uses a positive integer `J` coprime to a prime `p`. If `J·z` is within
 denominator is at most `J` and is prime to `p`, so the fraction is
 integral at `p`.
 
-The same file proves `recover` for an observation `z` within `M/D` of
-a reduced rational `x` of denominator `a`. If `D ≥ 4` and `z` lies
-within `1/D` of an integer, rounding `z` recovers `x` exactly whenever
-`(M+1)·a < D`. The proof uses the separation bound with `b = 1`.
+The same file proves `recover_of_gap` for an observation `z` within
+`M/D` of a reduced rational `x` of denominator `a`. If `z` lies within
+`1/D` of an integer and `(M+1)·a < D`, rounding `z` recovers `x` exactly.
+Indeed, the rounded value is within `(M+1)/D` of `x`, so the separation
+bound with `b = 1` applies.
 
 [Zero padding](FiniteSums/RationalIdentities/RationalZeroPadding.lean)
 preserves the code of a rational sum. Use `RationalSumZero.drop_tail`

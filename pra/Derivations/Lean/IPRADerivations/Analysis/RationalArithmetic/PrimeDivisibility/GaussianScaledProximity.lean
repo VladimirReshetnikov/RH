@@ -29,7 +29,7 @@ open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalHorner
   (canonical ofGaussian ofGaussian_represents qmul qmul_canonical qmul_represents canonical_unique represents_congr)
 open GaussianRationalMetric (distanceBounded bounded)
-open GaussianRationalNearestInteger (nearInteger round_integer nearest)
+open GaussianRationalNearestInteger (nearInteger attained nearest)
 open GaussianRationalDistanceOrder (distance_triangle_same)
 open RationalSignedInteger (normalize_one)
 open GaussianRationalRoundedPower (multiply_distance_bound)
@@ -89,10 +89,8 @@ theorem from_integer (p z J R D : PTm n)
     (hu : Γ ⊢[PRAAx] neg (dvd p J)) (hr : Γ ⊢[PRAAx] le J R)
     (hD : Γ ⊢[PRAAx] le one D) (hz : Γ ⊢[PRAAx] canonical z)
     (w : Γ ⊢[PRAAx] nearInteger (scaled J z) D) :
-    Γ ⊢[PRAAx] nearby p z R D := by
-  unfold nearInteger at w
-  ipra_obtain a := w with [hp,hJ,hu,hr,hD,hz] using [Fermat.subst_prime]
-  exact from_signed _ _ _ _ _ ⟨fstT (var 0),sndT (var 0)⟩ hp hJ hu hr hD hz a
+    Γ ⊢[PRAAx] nearby p z R D :=
+  from_signed _ _ _ _ _ _ hp hJ hu hr hD hz (attained w)
 
 theorem unique_integer {x M D : PTm n} (a : ZT n)
     (hx : Γ ⊢[PRAAx] RationalNormalForm.wellFormed x)
@@ -105,27 +103,28 @@ theorem unique_integer {x M D : PTm n} (a : ZT n)
 
 /-- If the sum of the error radii is less than the reciprocal denominator,
 rounding the observation recovers the original reduced rational exactly. -/
-theorem recover (x z M D : PTm n) (hx : Γ ⊢[PRAAx] RationalNormalForm.wellFormed x)
-    (hD : Γ ⊢[PRAAx] le (num 4) D)
+theorem recover_of_gap (x z M D : PTm n) (hx : Γ ⊢[PRAAx] RationalNormalForm.wellFormed x)
     (pay : Γ ⊢[PRAAx] lt ((M+one) * denominatorOf x) D)
     (e : Γ ⊢[PRAAx] distanceBounded (embed x) z M D) (w : Γ ⊢[PRAAx] nearInteger z D) :
     Γ ⊢[PRAAx] x ≐ RationalIntegerNormalization.integerCode (nearest z) := by
-  have b := distance_triangle_same _ _ _ _ _ _ (le_trans (Common.one_le_succ _) pay) e (round_integer z D hD w)
-  have q := normalize_one (Γ := Γ) (nearest z)
-  refine Prf.eqTrans ?_ q
-  exact unique_integer _ hx
-    (distance_congr (.eqRefl _) (RationalGaussianEmbedding.embed_congr q.eqSymm) (.eqRefl _) (.eqRefl _) b) pay
+  have b := distance_triangle_same _ _ _ _ _ _ (le_trans (Common.one_le_succ _) pay) e (attained w)
+  exact (unique_integer _ hx b pay).eqTrans (normalize_one _)
+
+@[deprecated_arg hD _hD (since := "2026-12-21")]
+theorem recover (x z M D : PTm n) (hx : Γ ⊢[PRAAx] RationalNormalForm.wellFormed x)
+    (_hD : Γ ⊢[PRAAx] le (num 4) D)
+    (pay : Γ ⊢[PRAAx] lt ((M+one) * denominatorOf x) D)
+    (e : Γ ⊢[PRAAx] distanceBounded (embed x) z M D) (w : Γ ⊢[PRAAx] nearInteger z D) :
+    Γ ⊢[PRAAx] x ≐ RationalIntegerNormalization.integerCode (nearest z) :=
+  recover_of_gap x z M D hx pay e w
 
 theorem integer_gap (x R : PTm n)
     (hx : Γ ⊢[PRAAx] RationalNormalForm.wellFormed x)
     (d : Γ ⊢[PRAAx] le (denominatorOf x) R)
     (w : Γ ⊢[PRAAx] nearInteger (embed x) (succ R)) :
     Γ ⊢[PRAAx] denominatorOf x ≐ one := by
-  unfold nearInteger at w
-  ipra_obtain h := w with [hx,d]
-  let a : ZT (n+1) := ⟨fstT (var 0),sndT (var 0)⟩
-  have e := unique_integer a hx h (Order.succ_le_succ (le_congr (one_mul _).eqSymm (.eqRefl _) d))
-  exact (congrSucc (congrSnd e)).eqTrans (normalize_unit_denominator a)
+  have e := unique_integer _ hx (attained w) (Order.succ_le_succ (le_congr (one_mul _).eqSymm (.eqRefl _) d))
+  exact (congrSucc (congrSnd e)).eqTrans (normalize_unit_denominator _)
 
 #print axioms recover
 #print axioms integer_gap

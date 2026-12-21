@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **561 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **562 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Main themes
 - [Standard numeral evaluation](StandardModel/StandardNumeralEvaluation.lean) reads numerals with `eval_num` and `eval_one`. Use `prove_eq_at_numerals` to turn equality at a fixed valuation into a closed iPRA derivation.
@@ -106,6 +106,14 @@ This directory contains **561 Lean modules** providing cross-domain iPRA infrast
 - **Signed sums, products, and arithmetic infrastructure:** [`BlockedSum`](BlockedSum.lean), [quotient coordinates](QuotientCoordinates.lean), [least representatives](BoundedClasses.lean), [consecutive class numbers](BoundedClassIndices.lean), [coordinates within classes](BoundedClassRows.lean), [partition a filtered set](FilteredPartition.lean), [compare filtered counts under a surjection](FilteredSurjection.lean), [invert a filtered bijection](FilteredInverse.lean), [opposite residues](OppositeResidues.lean), [integer rounding](SignedRounding.lean), [exact signed ceilings](SignedCeilings.lean), [signed floor/ceil and split gap](SignedFloor.lean), [scaled ceiling and combined rounding](SignedScaledCeiling.lean), [shifted floor comparison](SignedFloorComparison.lean), [natural upper bound on a signed floor](SignedFloorQuotient.lean), [recovering the masked positive mass](SignedFloorMass.lean), [two-precision descent and dyadic harmonic blocks](TwoPrecisionDescent.lean), [signed sums](SignedSums.lean), [accumulated rounding error](SignedWeightedRounding.lean), [linear combinations of signed sums](SignedWeightedSum.lean), [weighted column sums](SignedWeightedColumns.lean), [uniform signed columns](SignedUniformColumns.lean), [a prescribed signed column sum](SignedColumnEntry.lean), [bounds on paired inputs](PairingEnvelope.lean), [a common multiple of two positive lists](PositiveCommonMultiple.lean), [natural values in signed sums](SignedWeightedNatural.lean), [signed sum splitting, point isolation, scaling, and Fubini projections](SignedSumLemmas.lean), `DoubleSumScale`, `ProductPowers`, `InvolutionPairing`, `NumeralPrimes`, and general Chinese Remainder Theorem (`ChineseRemainder`, `CrtGeneral`, `CrtLcm`, `CrtCoprime`).
 - **Proof frameworks & compilers:** finite-demand scheduling and backward demand (`BackwardDemand`), FIBER/contract/module calculi (`FiberCompiler`, `TermCompiler`), setoid interpretations (`SetoidInterpretation`), and realizer graphs (`RealizerGraph`).
 - **Representation obstructions (metatheorems):** e.g., `UniversalEvaluatorObstruction`, `FiniteUseSignObstruction`.
+
+## Nearest multiples
+
+[NearestMultiple](NearestMultiple.lean) compares two integer multiples
+of a step `D`. An error at most `D/2` gives a minimizer. If one error is
+strictly smaller than `D/2`, every such minimizer has the same signed
+coefficient. See the [application to a rational mesh](../Analysis/RationalArithmetic/Grids/GaussianRationalGridRounding.lean)
+and [rounding to integers](../Analysis/RationalArithmetic/Grids/GaussianRationalNearestInteger.lean).
 
 ## Counting an initial segment
 

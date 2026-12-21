@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.NearestMultiple
 import IPRADerivations.Analysis.RationalArithmetic.Distances.GaussianRationalMetric
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Convolution.Multiplicative
 import IPRADerivations.Foundations.GapDecision
@@ -133,6 +134,19 @@ theorem error_square (P Q D R M : PTm n) (hD : Γ ⊢[PRAAx] le one D)
   rw [square]
   linear_combination -(𝔞(residual P Q D R M)-𝔞(D)+2*ZT.toZ Γ (error P Q D R M))*twice+
     𝔞(residual P Q D R M)*bound
+
+theorem half_step (P Q D R M : PTm n) (hD : Γ ⊢[PRAAx] le one D)
+    (h : Γ ⊢[PRAAx] box P Q D R) :
+    Γ ⊢[PRAAx] le (two*zabs (error P Q D R M)) D := by
+  apply Common.le_of_sq_le
+  exact le_congr (by ipra_ring) (.eqRefl _) (error_square _ _ _ _ _ hD h)
+
+/-- The chosen coordinate is at least as close as every integer index,
+including candidates outside the protected mesh. -/
+theorem best_coordinate (P Q D R M : PTm n) (a : ZT n) (hD : Γ ⊢[PRAAx] le one D)
+    (h : Γ ⊢[PRAAx] box P Q D R) : Γ ⊢[PRAAx] le (zabs (error P Q D R M))
+      (zabs (ZT.ofNat M*(ZT.ofNat P-ZT.ofNat Q)-ZT.ofNat D*a)) :=
+  Foundations.NearestMultiple.best (half_step P Q D R M hD h) a
 
 def output (P Q D R M : PTm n) : PTm n := pairT (index P Q D R M)
   (pairT (shifted P Q D R) (residual P Q D R M))
