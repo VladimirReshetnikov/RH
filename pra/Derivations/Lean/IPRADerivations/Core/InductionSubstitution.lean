@@ -30,6 +30,11 @@ theorem subst_up_shift_fold {n m : ℕ} (σ : Fin n → PTm m) (t : PTm n) :
       Syn.shift (Syn.subst σ t) :=
   Syn.subst_up_shift σ t
 
+/-- Cancel instantiation against a weakening that a binder tactic has unfolded. -/
+theorem subst_inst_shift_raw {n : ℕ} (u t : PTm n) :
+    Syn.subst (Syn.inst u) (Syn.subst (fun i => Syn.var i.succ) t) = t :=
+  Syn.subst_inst_shift u t
+
 /-- Weaken an integer term by one fresh de Bruijn variable (index `0`). -/
 def ztShift {n : ℕ} (u : ZT n) : ZT (n + 1) :=
   u.subst (fun i => Syn.var i.succ)

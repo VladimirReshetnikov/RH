@@ -34,17 +34,13 @@ set_option maxRecDepth 7400
 namespace LeanProofs.IPRA.Algebra.FiniteSeries
 
 open_ipra
-open LeanProofs.IPRA.InductTactics (subst_up_shift_raw)
+open LeanProofs.IPRA.InductTactics (subst_up_shift_raw subst_inst_shift_raw)
 open Coefficients
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr sequence_congr_bounded)
 open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem subst_inst_shift_raw {m : ℕ} (t x : PTm m) :
-    Syn.subst (Syn.inst t) (Syn.subst (fun i => var i.succ) x) = x :=
-  Syn.subst_inst_shift t x
 
 /-! ## Section 1: Characteristic-Free Hensel Idempotent Lifting & Peirce Decompositions -/
 

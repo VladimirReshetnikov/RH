@@ -656,12 +656,7 @@ theorem shaped_at (S : PR 2) (t j d x : PTm n) (h : Γ ⊢[PRAAx] shaped S d x)
     Γ ⊢[PRAAx] length (entry (sample S t x) j) ≐ d := by
   have a := Prf.allE t h
   simp [shaped, Syn.up, Syn.subst_shift, ← Syn.shift_subst] at a
-  have b := Prf.allE j a
-  simp at b
-  have hx : Syn.subst (Syn.inst j) (Syn.subst (fun a => var a.succ) x) = x := Syn.subst_inst_shift j x
-  have hd : Syn.subst (Syn.inst j) (Syn.subst (fun a => var a.succ) d) = d := Syn.subst_inst_shift j d
-  simp only [hx, hd] at b
-  exact .impE b hj
+  ipra_elim a at j with [hj] using [Syn.subst_subst]
 
 theorem point_length (S : PR 2) (r s i d x : PTm n)
     (hS : Γ ⊢[PRAAx] nonempty S x) (hshape : Γ ⊢[PRAAx] shaped S d x)

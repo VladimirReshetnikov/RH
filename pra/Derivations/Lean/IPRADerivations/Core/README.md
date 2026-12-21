@@ -43,6 +43,8 @@ of the explicit lemmas in [`InductTactics`](InductionSubstitution.lean).
 * `subst_up_shift_raw` keeps the result expanded.
 * `subst_up_shift_fold` writes the result with `Syn.shift` so a rule such
   as `Syn.subst_inst_shift` can cancel the weakening at the next step.
+* `subst_inst_shift_raw` cancels an instantiation against the expanded
+  weakening directly.
 
 ## Chaining derivations
 

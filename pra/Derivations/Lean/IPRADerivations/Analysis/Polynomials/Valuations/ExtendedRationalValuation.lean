@@ -44,7 +44,7 @@ set_option maxHeartbeats 1200000
 namespace LeanProofs.IPRA.Analysis.Polynomials.Valuations
 
 open_ipra
-open LeanProofs.IPRA.InductTactics (subst_up_shift_raw)
+open LeanProofs.IPRA.InductTactics (subst_up_shift_raw subst_inst_shift_raw)
 open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
 open LeanProofs.IPRA.Search (mu mu_zero mu_succ search_spec)
 
@@ -178,10 +178,6 @@ private theorem erv_one_le_mul {a b : PTm n}
 private theorem erv_one_le_monus_of_lt {a b : PTm n} (h : Γ ⊢[PRAAx] lt a b) :
     Γ ⊢[PRAAx] le one (monus b a) :=
   Common.one_le_monus_of_lt a b h
-
-private theorem erv_subst_inst_shift {m : ℕ} (a : PTm m) (t : PTm m) :
-    Syn.subst (Syn.inst a) (Syn.subst (fun i => var i.succ) t) = t :=
-  Syn.subst_inst_shift a t
 
 theorem valFin_isFin (num den : PTm n) : Γ ⊢[PRAAx] valIsFin (valFin num den) :=
   fst_pair zero _
@@ -1401,7 +1397,7 @@ private theorem valSum_lt_of_lt_succ (f g : PTm 2) (k x y : PTm n)
       have h_inst : Δ ⊢[PRAAx] lt (succ t) (succ (sh k)) ⟶
           valLT (inst2 f (succ t) x') (inst2 g (succ t) y') := by
         simpa only [Fm.subst_imp, subst_lt, PTm.subst_succ, subst_valLT, subst_inst2,
-          Syn.subst_var, Syn.inst_zero, subst_up_shift_raw, erv_subst_inst_shift,
+          Syn.subst_var, Syn.inst_zero, subst_up_shift_raw, subst_inst_shift_raw,
           Δ, sh, x', y', Syn.shift] using Prf.allE (succ t) h
       exact h_inst.impE hlt_k
     exact valLT_congr (valEq_symm (valEq_of_eq (valSum_succ f (succ t) x')))

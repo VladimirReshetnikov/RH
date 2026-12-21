@@ -66,9 +66,7 @@ theorem unique (sep : Γ ⊢[PRAAx] C.separates N x)
     (hi : Γ ⊢[PRAAx] lt i N) (hj : Γ ⊢[PRAAx] lt j N)
     (eq : Γ ⊢[PRAAx] inst2 C.key i x ≐ inst2 C.key j x) : Γ ⊢[PRAAx] i ≐ j := by
   ipra_specialize sep at i as u with [hi] using [separates,Syn.subst_shift,Syn.shift_subst]
-  have cancel (a : PTm n) : Syn.subst (Syn.inst j) (Syn.subst (fun i => var i.succ) a) = a :=
-    Syn.subst_inst_shift j a
-  ipra_elim u at j with [hj,eq] using [cancel]
+  ipra_elim u at j with [hj, eq] using [LeanProofs.IPRA.InductTactics.subst_inst_shift_raw]
 
 theorem fits_at (ran : Γ ⊢[PRAAx] C.ranges tag N x R b r f) (hi : Γ ⊢[PRAAx] lt i N) :
     Γ ⊢[PRAAx] C.fits i x R (pw b (frameExponent r (inst2 tag i x) f)) := by
