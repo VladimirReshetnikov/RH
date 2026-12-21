@@ -1,6 +1,7 @@
 import IPRADerivations.Foundations.ConstantRadixPacking
 import IPRADerivations.Core.BinderTactics
-import IPRADerivations.Core.SumPalindrome
+import IPRADerivations.Core.SumTactics
+import IPRADerivations.Core.EvalTactics
 import IPRADerivations.Probability.MedianWeighted
 import IPRADerivations.Core.RewriteTactics
 
@@ -22,72 +23,13 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
 
-private def firstScaled (f : PTm 2) : PTm 2 :=
-  fstT (var 1)*Syn.subst ![var 0, sndT (sndT (var 1))] f
-
-private def secondScaled (g : PTm 2) : PTm 2 :=
-  fstT (sndT (var 1))*Syn.subst ![var 0, sndT (sndT (var 1))] g
-
 private def weightedBody (f g : PTm 2) : PTm 2 :=
-  addBody (firstScaled f) (secondScaled g)
-
-private theorem first_scaled_at (f : PTm 2) (i a b x : PTm n) :
-    Γ ⊢[PRAAx] inst2 (firstScaled f) i (pairT a (pairT b x)) ≐ a*inst2 f i x := by
-  let y := pairT a (pairT b x)
-  have nested : inst2 (firstScaled f) i y = fstT y*inst2 f i (sndT (sndT y)) := by
-    simp [firstScaled,inst2,Syn.subst_subst]
-    congr 2
-    funext k
-    fin_cases k
-    · simp
-    · simp
-  rw [nested]
-  exact congrMul (fst_pair a (pairT b x)) (congrInst2 f (.eqRefl i) (snd_pair a (pairT b x)).sndE)
-
-private theorem second_scaled_at (g : PTm 2) (i a b x : PTm n) :
-    Γ ⊢[PRAAx] inst2 (secondScaled g) i (pairT a (pairT b x)) ≐ b*inst2 g i x := by
-  let y := pairT a (pairT b x)
-  have outer : Γ ⊢[PRAAx] sndT y ≐ pairT b x := snd_pair a (pairT b x)
-  have nested : inst2 (secondScaled g) i y = fstT (sndT y)*inst2 g i (sndT (sndT y)) := by
-    simp [secondScaled,inst2,Syn.subst_subst]
-    congr 2
-    funext k
-    fin_cases k
-    · simp
-    · simp
-  rw [nested]
-  exact congrMul outer.fstE (congrInst2 g (.eqRefl i) outer.sndE)
+  let σ : Fin 2 → PTm 2 := ![var 0, sndT (sndT (var 1))]
+  fstT (var 1)*Syn.subst σ f + fstT (sndT (var 1))*Syn.subst σ g
 
 private theorem weighted_body_at (f g : PTm 2) (i a b x : PTm n) :
     Γ ⊢[PRAAx] inst2 (weightedBody f g) i (pairT a (pairT b x)) ≐ a*inst2 f i x+b*inst2 g i x := by
-  simp only [weightedBody,inst2_addBody]
-  exact congrAdd (first_scaled_at f i a b x) (second_scaled_at g i a b x)
-
-private theorem weighted_sum (f g : PTm 2) (N a b x : PTm n) :
-    Γ ⊢[PRAAx] ap2 (sumF (weightedBody f g)) N (pairT a (pairT b x)) ≐
-      a*ap2 (sumF f) N x+b*ap2 (sumF g) N x := by
-  let y := pairT a (pairT b x)
-  have first := sum_scale_bounded (Γ := Γ) (firstScaled f) f N a x y (.allI (.impI (by
-    simp only [y,shift_pairT]
-    exact first_scaled_at _ _ _ _ _)))
-  have second := sum_scale_bounded (Γ := Γ) (secondScaled g) g N b x y (.allI (.impI (by
-    simp only [y,shift_pairT]
-    exact second_scaled_at _ _ _ _ _)))
-  exact (sum_add (firstScaled f) (secondScaled g) N y).eqTrans (congrAdd first second)
-
-private theorem sum_weighted_eq (f g h j : PTm 2) (N x y a b c d : PTm n)
-    (rows : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
-      Syn.shift a*inst2 f (var 0) (Syn.shift x)+Syn.shift b*inst2 g (var 0) (Syn.shift x) ≐
-        Syn.shift c*inst2 h (var 0) (Syn.shift y)+Syn.shift d*inst2 j (var 0) (Syn.shift y))) :
-    Γ ⊢[PRAAx] a*ap2 (sumF f) N x+b*ap2 (sumF g) N x ≐
-      c*ap2 (sumF h) N y+d*ap2 (sumF j) N y := by
-  let l := pairT a (pairT b x)
-  let r := pairT c (pairT d y)
-  have sum := sum_congr_bounded (weightedBody f g) (weightedBody h j) l r N (.allI (.impI (by
-    simp only [l,r,shift_pairT]
-    exact (weighted_body_at _ _ _ _ _ _).eqTrans
-      ((rows.allOpen.wk.impE Prf.hyp0).eqTrans (weighted_body_at _ _ _ _ _ _).eqSymm))))
-  exact (weighted_sum f g N a b x).eqSymm.eqTrans (sum.eqTrans (weighted_sum h j N c d y))
+  ipra_eval! [weightedBody]
 
 /-- The squared distance identity for one coordinate of the weighted
 mean in the Behrend construction. -/
@@ -126,10 +68,9 @@ theorem equal_sphere_digits (f g h : PTm 2) (N x a b : PTm n)
   let v := squaredLength g N x
   let w := squaredLength h N x
   have sum : Γ ⊢[PRAAx] a*b*T+(a+b)*(a+b)*v ≐ a*(a+b)*u+b*(a+b)*w := by
-    apply sum_weighted_eq du (g*g) (f*f) (h*h)
-    ipra_enter [hi] using [PTm.subst_add,PTm.subst_mul]
+    dsimp only [u,v,w,T,squaredLength]
+    ipra_sum_lin on N [hi]
     rw [distance_body_at]
-    simp only [inst2,PTm.subst_mul]
     exact weighted_mean_square _ _ _ _ _ (mean.allOpen.wk.impE hi)
   have cleared : Γ ⊢[PRAAx] a*b*T ≐ zero := by
     ipra_lc natEq sum + 𝔞 (a*(a+b)) * natEq left - 𝔞 (b*(a+b)) * natEq right
@@ -171,32 +112,10 @@ ipra_subst digitsBelow [subst_lt, subst_inst2, Syn.subst_up_shift]
 private theorem packed_weighted (f g : PTm 2) (N x B a b : PTm n) :
     Γ ⊢[PRAAx] packed (weightedBody f g) N (pairT a (pairT b x)) B ≐
       a*packed f N x B+b*packed g N x B := by
-  let d := weightedBody f g
-  let p := pairT a (pairT b x)
-  let left := weightedDigitBody d
-  have sum : Γ ⊢[PRAAx] one*ap2 (sumF left) N (pairT B p)+zero*ap2 (sumF left) N (pairT B p) ≐
-      a*ap2 (sumF (weightedDigitBody f)) N (pairT B x)+b*ap2 (sumF (weightedDigitBody g)) N (pairT B x) := by
-    apply sum_weighted_eq
-    ipra_enter [row] using [p,shift_pairT,PTm.subst_succ,PTm.subst_zero,PTm.subst_num]
-    let i : PTm (n+1) := var 0
-    let z := Syn.shift x
-    let C := Syn.shift B
-    let A := Syn.shift a
-    let D := Syn.shift b
-    let w := pairT A (pairT D z)
-    let Δ := lt i (Syn.shift N) :: Γ.map Fm.shift
-    have e := (weighted_digit_body_at (Γ := Δ) d i w C).eqTrans
-      (congrMul (weighted_body_at f g i A D z) (.eqRefl _))
-    have u := weighted_digit_body_at (Γ := Δ) f i z C
-    have v := weighted_digit_body_at (Γ := Δ) g i z C
-    ipra_rw [one_mul, zero_mul, add_zero, e, u, v]
-    dsimp only [A, D, Syn.shift]
-    ipra_ring
-  have head : Γ ⊢[PRAAx] packed d N p B ≐
-      one*ap2 (sumF left) N (pairT B p)+zero*ap2 (sumF left) N (pairT B p) := by
-    change Γ ⊢[PRAAx] ap2 (sumF left) N (pairT B p) ≐ _
-    ipra_ring
-  exact head.eqTrans sum
+  unfold packed
+  ipra_sum_lin on N [_row]
+  ipra_rw* [weighted_digit_body_at, weighted_body_at]
+  ipra_ring
 
 private theorem weighted_digits_below (f g : PTm 2) (N x H L a b : PTm n)
     (ha : Γ ⊢[PRAAx] le one a) (weights : Γ ⊢[PRAAx] le (a+b) L)
