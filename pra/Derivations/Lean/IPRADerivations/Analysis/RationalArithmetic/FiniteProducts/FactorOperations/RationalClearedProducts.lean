@@ -13,27 +13,23 @@ set_option maxHeartbeats 630000
 namespace LeanProofs.IPRA.Analysis.RationalScaledProducts
 
 open_ipra
-open LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalHadamardScalar (rational_power_product)
 open RationalAlgebra (multiply_associative multiply_commutative multiply_congr)
 open RationalArgmin (rationalEq)
 open RationalArithmetic (multiply)
-open RationalDivision (divide divide_of_product rationalEq_refl rationalEq_trans
-  rationalEq_of_eq rationalEq_multiply_congr)
-open RationalGaussianEmbedding (embed_equal rational_equal_of_embed)
+open RationalDivision
+  (divide divide_of_product rationalEq_trans rationalEq_of_eq rationalEq_multiply_congr)
+open RationalDividedPowers (distributed power_rationalEq_congr)
 open RationalJacobiScalar (cancel_left)
 open RationalPrimeValuation (nonzero nonzero_power)
-open RationalScalarDeterminantGaussianEmbedding (product)
-open RationalScalarPowerGaussianEmbedding (power power_embedding)
+open RationalFiniteProduct (product)
+open RationalScalarPowerGaussianEmbedding (power)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {L H B F k c q N x : PTm n} {A R D : PTm 2}
 
 theorem power_factor {u : PTm n} (k : PTm n)
     (eq : Γ ⊢[PRAAx] rationalEq H (multiply L u)) :
-    Γ ⊢[PRAAx] rationalEq (power H k) (multiply (power L k) (power u k)) := by
-  refine rationalEq_trans (rational_equal_of_embed _ _ ?_) (rationalEq_of_eq (rational_power_product L u k))
-  exact (power_embedding H k).eqTrans
-    ((congrAp2 GaussianRationalReciprocal.powerF (.eqRefl k) (embed_equal _ _ eq)).eqTrans
-      (power_embedding _ k).eqSymm)
+    Γ ⊢[PRAAx] rationalEq (power H k) (multiply (power L k) (power u k)) :=
+  rationalEq_of_eq ((power_rationalEq_congr k eq).eqTrans (distributed L u k))
 
 theorem cleared_product (hl : Γ ⊢[PRAAx] nonzero L) (hb : Γ ⊢[PRAAx] nonzero B)
     (ha : Γ ⊢[PRAAx] nonzero (product A N x))

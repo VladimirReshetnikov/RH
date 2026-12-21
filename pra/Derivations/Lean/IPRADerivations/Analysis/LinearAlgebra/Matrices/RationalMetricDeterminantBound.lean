@@ -1,4 +1,4 @@
-import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianHadamardScalar
+import IPRADerivations.Analysis.RationalArithmetic.Powers.RationalDividedPowers
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalDeterminantGramMatrix
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalStackVolume
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalLiftDeterminantBound
@@ -18,7 +18,6 @@ set_option maxRecDepth 15000
 namespace LeanProofs.IPRA.Analysis.RationalLiftCompression
 
 open_ipra
-open LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalHadamardScalar (rational_power_product)
 open GaussianRationalL1 (scalarAbs scalar_abs_represents)
 open RationalArgmin (rationalLE rationalEq rationalLE_congr denominator_positive)
 open RationalArithmetic (multiply)
@@ -58,7 +57,7 @@ theorem determinant_square_le (gs : Γ ⊢[PRAAx] symmetric G k)
   · have pos := positivePivots_metricGram_of_leftInv G (ratInv C k) C k k gs gp (ratInv_mul_left C k nz)
     have h := determinant_ratio_le gs gp (metricGram_symmetric G C k k gs) pos b
       (rationalEq_symm (determinant_metricGram G C k))
-    exact rationalLE_congr (.eqRefl _) (rational_power_product x x k) h.andE₂
+    exact rationalLE_congr (.eqRefl _) (RationalDividedPowers.distributed x x k) h.andE₂
   · have e := rationalEq_trans (rationalEq_multiply_congr z z) (rationalEq_of_eq (multiply_zero_right _))
     exact rationalLE_of_rationalEq_left (rationalEq_symm e) (sq_nonneg _)
 

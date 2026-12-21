@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Powers.RationalEqualPowers
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixProducts
 import IPRADerivations.Core.Chain
 import IPRADerivations.Core.OffsetOrder
@@ -97,7 +98,8 @@ open RationalKroneckerProduct
   (matKron subst_matKron matKron_read matKron_congr_matEq matKron_id matMul_matKron determinant_matKron
    lt_factor_right kron_quo_lt)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
-open RationalScalarPowerGaussianEmbedding (power subst_power power_zero power_succ)
+open RationalScalarPowerGaussianEmbedding (power)
+open RationalDividedPowers (power_rationalEq_congr scalar_one_power)
 open RationalPrimeValuation (nonzero subst_nonzero value subst_value congr_value value_multiply)
 open RationalPrimeValuationOrder (nonzero_of_rationalEq)
 
@@ -143,32 +145,6 @@ private theorem ratEq_neg_neg_one :
   ipra_chain rationalEq_trans [rationalEq_of_eq (multiply_negative (negative scalarOne) scalarOne),
     rationalEq_negative_congr (rationalEq_multiply_one_right (negative scalarOne)),
     rationalEq_of_eq (negative_involution scalarOne), rationalEq_recode scalarOne]
-
-private theorem power_congr_rat {a b : PTm n} (k : PTm n) (hab : Γ ⊢[PRAAx] rationalEq a b) :
-    Γ ⊢[PRAAx] rationalEq (power a k) (power b k) := by
-  have all : Γ ⊢[PRAAx] .all (rationalEq (power (Syn.shift a) (var 0)) (power (Syn.shift b) (var 0))) := by
-    ipra_qfind [subst_rationalEq, subst_power]
-    · exact rationalEq_of_eq ((power_zero a).eqTrans (power_zero b).eqSymm)
-    · let Δ := rationalEq (power (Syn.shift a) (var 0)) (power (Syn.shift b) (var 0)) :: Γ.map Fm.shift
-      have ha : Δ ⊢[PRAAx] _ := power_succ (Γ := Δ) (Syn.shift a) (var 0)
-      have hb : Δ ⊢[PRAAx] _ := power_succ (Γ := Δ) (Syn.shift b) (var 0)
-      have hab₁ : Δ ⊢[PRAAx] rationalEq (Syn.shift a) (Syn.shift b) := by
-        simpa only [Δ, Fm.shift, subst_rationalEq, Syn.shift] using hab.shift.wk
-      exact ipra_chain rationalEq_trans [rationalEq_of_eq ha,
-        rationalEq_multiply_congr Prf.hyp0 hab₁, rationalEq_of_eq hb.eqSymm]
-  simpa only [subst_rationalEq, subst_power, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using all.allE k
-
-private theorem ratEq_power_one (m : PTm n) :
-    Γ ⊢[PRAAx] rationalEq (power (scalarOne : PTm n) m) scalarOne := by
-  have all : Γ ⊢[PRAAx] .all (rationalEq (power scalarOne (var 0)) scalarOne) := by
-    ipra_qfind [subst_rationalEq, subst_power, subst_scalarOne]
-    · exact rationalEq_of_eq (power_zero scalarOne)
-    · have hp := power_succ (Γ := (rationalEq (power scalarOne (var 0)) scalarOne :: Γ.map Fm.shift))
-        scalarOne (var 0)
-      exact ipra_chain rationalEq_trans [rationalEq_of_eq hp,
-        rationalEq_multiply_congr Prf.hyp0 (rationalEq_refl scalarOne),
-        rationalEq_multiply_one_left scalarOne]
-  simpa only [subst_rationalEq, subst_power, subst_scalarOne, Syn.subst_var, Syn.inst_zero] using all.allE m
 
 private theorem ratEq_neg_add_cancel_triple :
     Γ ⊢[PRAAx] rationalEq
@@ -790,9 +766,9 @@ theorem blockSwapMat_invol (v h r s : PTm n)
 theorem determinant_blockSwapMat_eq (v h r s : PTm n) (hrs : Γ ⊢[PRAAx] r ≐ s) :
     Γ ⊢[PRAAx] rationalEq (determinant (blockSwapMat v h r s) (v * h)) scalarOne := by
   have hd := determinant_matKron (Γ := Γ) (swapMat v r s) (identityMat h) v h
-  have hS := rationalEq_trans (power_congr_rat h (determinant_swapMat_eq v r s hrs)) (ratEq_power_one h)
-  have hI := rationalEq_trans (power_congr_rat v (determinant_identityMat (Γ := Γ) h)) (ratEq_power_one v)
-  exact ipra_chain rationalEq_trans [hd, rationalEq_multiply_congr hS hI,
+  have hS := (power_rationalEq_congr h (determinant_swapMat_eq v r s hrs)).eqTrans (scalar_one_power h)
+  have hI := (power_rationalEq_congr v (determinant_identityMat (Γ := Γ) h)).eqTrans (scalar_one_power v)
+  exact ipra_chain rationalEq_trans [hd, rationalEq_of_eq (multiply_congr hS hI),
     rationalEq_multiply_one_right scalarOne]
 
 /-- When `r, s < v` and `r ≠ s`, `det(blockSwapMat v h r s) = (-1)^h`. -/
@@ -801,9 +777,9 @@ theorem determinant_blockSwapMat_ne (v h r s : PTm n)
     Γ ⊢[PRAAx] rationalEq (determinant (blockSwapMat v h r s) (v * h))
       (power (negative scalarOne) h) := by
   have hd := determinant_matKron (Γ := Γ) (swapMat v r s) (identityMat h) v h
-  have hS := power_congr_rat h (determinant_swapMat_ne v r s hr hs hne)
-  have hI := rationalEq_trans (power_congr_rat v (determinant_identityMat (Γ := Γ) h)) (ratEq_power_one v)
-  exact ipra_chain rationalEq_trans [hd, rationalEq_multiply_congr hS hI,
+  have hS := power_rationalEq_congr h (determinant_swapMat_ne v r s hr hs hne)
+  have hI := (power_rationalEq_congr v (determinant_identityMat (Γ := Γ) h)).eqTrans (scalar_one_power v)
+  exact ipra_chain rationalEq_trans [hd, rationalEq_of_eq (multiply_congr hS hI),
     rationalEq_multiply_one_right (power (negative scalarOne) h)]
 
 /-! ## Section 2: Universal `2 × 2` Block Schur Complement Determinant Theorem -/

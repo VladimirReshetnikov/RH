@@ -62,9 +62,9 @@ open RationalArgmin (rationalEq rationalLE subst_rationalEq subst_rationalLE ref
 open RationalAlgebra
   (add_congr multiply_congr negative_congr multiply_commutative multiply_associative multiply_add
    multiply_negative positive_product)
-open RationalArithmetic (multiply subst_add subst_multiply subst_negative)
+open RationalArithmetic (multiply subst_multiply)
 open RationalDivision
-  (divide subst_divide divide_congr divide_rationalEq_congr positive subst_positive rationalEq_of_eq
+  (divide subst_divide divide_rationalEq_congr positive subst_positive rationalEq_of_eq
    rationalEq_refl rationalEq_symm rationalEq_trans rationalEq_add_congr rationalEq_multiply_congr
    multiply_zero_left positive_nonzero rationalEq_multiply_one_left)
 open RationalGaussianEmbedding (scalarZero scalarOne subst_scalarZero subst_scalarOne)
@@ -73,7 +73,7 @@ open RationalScalarPowerGaussianEmbedding (power subst_power)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 open RationalMatrixAlgebra
   (matMul_cell_single matEqRow identityMat subst_identityMat diagMat subst_diagMat matMul_diag_left
-   matMul_diag_right matEq subst_matEq matEq_at matEq_refl matEq_symm matEq_trans matEq_of_eq matMul
+   matMul_diag_right matEq subst_matEq matEq_at matEq_refl matEq_symm matEq_trans matMul
    subst_matMul matMul_congr_left determinant_congr determinant_congr_matEq determinant_identityMat)
 open RationalBlockMatrices (hcatMat subMat subst_subMat subMat_at blockDiagMat subst_blockDiagMat)
 open RationalBlockTriangular
@@ -104,7 +104,7 @@ open RationalOrthogonalBasis
   (positivePivots_congr_matEq positive_of_rationalEq subMat_full positivePivots_one_iff
    positivePivots_bordered_mpr)
 open RationalPositiveDefiniteEquivalence
-  (symmetric_identityMat posSemiDef subst_posSemiDef loewnerLe posSemiDef_at quadForm_congr_matEq
+  (symmetric_identityMat posSemiDef subst_posSemiDef loewnerLe subst_loewnerLe posSemiDef_at quadForm_congr_matEq
    quadForm_matAdd_metric quadForm_scaleMat symmetric_principal_subMat symmetric_matSub
    symmetric_blockDiagMat symmetric_diagMat posSemiDef_of_positivePivots positivePivots_identityMat
    positivePivots_restriction positivePivots_principal_subMat positivePivots_matKron
@@ -112,8 +112,7 @@ open RationalPositiveDefiniteEquivalence
 open RationalLoewnerAndFischer
   (determinant_one positive_power rationalLE_mul_pos_left loewnerLe_trans loewnerLe_iff_posSemiDef_matSub
    loewnerLe_congr_matEq posSemiDef_of_loewnerLe positive_determinant_of_positivePivots loewnerLe_diag
-   symmetric_blockSchur blockDiagMat_blockSchur_le le_blockSchur_of_blockDiagMat_le symmetric_congr_dim
-   loewnerLe_congr_dim)
+   symmetric_blockSchur blockDiagMat_blockSchur_le le_blockSchur_of_blockDiagMat_le symmetric_congr_dim)
 open RationalFiniteSum (sum_ext termwiseEq)
 open RationalStarAlgebraTraceForm
   (matMul_cell_eq_ratSum matMulSumBody inst2_matMulSumBody traceForm subst_traceForm
@@ -820,55 +819,24 @@ theorem loewnerLe_matKron (A₁ B₁ A₂ B₂ m₁ m₂ : PTm n)
 
 /-! ## Section 5: `∗`-Algebra Trace-Form Spectral & Box Corollaries -/
 
-private theorem scaleMat_congr_full {s s' A A' M M' N N' : PTm n}
-    (hs : Γ ⊢[PRAAx] s ≐ s') (hA : Γ ⊢[PRAAx] A ≐ A')
-    (hM : Γ ⊢[PRAAx] M ≐ M') (hN : Γ ⊢[PRAAx] N ≐ N') :
-    Γ ⊢[PRAAx] scaleMat s A M N ≐ scaleMat s' A' M' N' := by
-  ipra_congr (scaleMat (var 0) (var 1) (var 2) (var 3) : PTm 4) with [hs, hA, hM, hN] using [subst_scaleMat]
-
-private theorem identityMat_congr {m₁ m₂ : PTm n} (hm : Γ ⊢[PRAAx] m₁ ≐ m₂) :
-    Γ ⊢[PRAAx] identityMat m₁ ≐ identityMat m₂ := by
-  ipra_congr (identityMat (var 0) : PTm 1) with [hm] using [subst_identityMat]
-
-private theorem matTrace_congr_all {A A' m m' : PTm n}
-    (hA : Γ ⊢[PRAAx] A ≐ A') (hm : Γ ⊢[PRAAx] m ≐ m') :
-    Γ ⊢[PRAAx] matTrace A m ≐ matTrace A' m' := by
-  ipra_congr (matTrace (var 0) (var 1) : PTm 2) with [hA, hm] using [subst_matTrace]
-
-private theorem power_congr_all {a a' k k' : PTm n}
-    (ha : Γ ⊢[PRAAx] a ≐ a') (hk : Γ ⊢[PRAAx] k ≐ k') :
-    Γ ⊢[PRAAx] power a k ≐ power a' k' := by
-  ipra_congr (power (var 0) (var 1) : PTm 2) with [ha, hk] using [subst_power]
-
-private theorem natCode_congr_all {a a' : PTm n} (ha : Γ ⊢[PRAAx] a ≐ a') :
-    Γ ⊢[PRAAx] natCode a ≐ natCode a' := by
-  ipra_congr (natCode (var 0) : PTm 1) with [ha] using [subst_natCode]
-
-private theorem rayleigh_lower_det_trace_of_pos (A m : PTm n)
+/-- The spectral lower bound in positive dimension, with the determinant
+written in any equivalent form. Both trace metrics below use this bound. -/
+private theorem rayleigh_lower_of_det_eq (A m d : PTm n)
     (hm : Γ ⊢[PRAAx] le one m) (hSym : Γ ⊢[PRAAx] symmetric A m)
-    (hPos : Γ ⊢[PRAAx] positivePivots A m) :
+    (hPos : Γ ⊢[PRAAx] positivePivots A m) (hDet : Γ ⊢[PRAAx] rationalEq (determinant A m) d) :
     Γ ⊢[PRAAx] loewnerLe
-      (scaleMat (divide (determinant A m) (multiply (natCode m) (power (matTrace A m) (pred m))))
-        (identityMat m) m m)
-      A m := by
-  have hmS := Common.pos_of_one_le hm
-  have hS := rayleigh_lower_det_trace A (pred m)
-    (symmetric_congr_dim hmS hSym) (positivePivots_congr_dim hmS hPos)
-  have eScal : Γ ⊢[PRAAx] divide (determinant A (succ (pred m)))
-      (multiply (natCode (succ (pred m))) (power (matTrace A (succ (pred m))) (pred m))) ≐
-      divide (determinant A m) (multiply (natCode m) (power (matTrace A m) (pred m))) :=
-    divide_congr (determinant_congr (.eqRefl A) hmS.eqSymm)
-      (multiply_congr (natCode_congr_all hmS.eqSymm)
-        (power_congr_all (matTrace_congr_all (.eqRefl A) hmS.eqSymm) (.eqRefl (pred m))))
-  have eSc : Γ ⊢[PRAAx]
-      scaleMat (divide (determinant A (succ (pred m)))
-        (multiply (natCode (succ (pred m))) (power (matTrace A (succ (pred m))) (pred m))))
-        (identityMat (succ (pred m))) (succ (pred m)) (succ (pred m)) ≐
-      scaleMat (divide (determinant A m) (multiply (natCode m) (power (matTrace A m) (pred m))))
-        (identityMat m) m m :=
-    scaleMat_congr_full eScal (identityMat_congr hmS.eqSymm) hmS.eqSymm hmS.eqSymm
-  exact loewnerLe_congr_matEq (matEq_of_eq (M := m) (N := m) eSc) (matEq_refl A m m)
-    (loewnerLe_congr_dim hmS.eqSymm hS)
+      (scaleMat (divide d (multiply (natCode m) (power (matTrace A m) (pred m))))
+        (identityMat m) m m) A m := by
+  have dim := Common.pos_of_one_le hm
+  have lower := rayleigh_lower_det_trace A (pred m)
+    (symmetric_congr_dim dim hSym) (positivePivots_congr_dim dim hPos)
+  with_reducible ipra_rw [← dim] at lower using [subst_loewnerLe, subst_scaleMat, subst_divide,
+    subst_determinant, subst_multiply, subst_natCode, subst_power, subst_matTrace, subst_identityMat]
+  have pos := positive_mul (positive_natCode_of_pos hm)
+    (positive_power _ (pred m) (posDef_trace_pos hm hSym hPos))
+  have eq := divide_rationalEq_congr (positive_nonzero pos) hDet (rationalEq_refl _)
+  exact loewnerLe_congr_matEq
+    (scaleMat_congr_matEq (rationalEq_of_eq eq) (matEq_refl _ _ _)) (matEq_refl _ _ _) lower
 
 /-- **Trace-form determinant AM–GM bound**:
 `(v h)^{v h} · det(T)^v · det(G) ≤ tr(H₀(G))^{v h}` for symmetric SPD `H₀(G) = traceForm T G v h`. -/
@@ -894,26 +862,8 @@ theorem traceForm_rayleigh_lower_det_trace (T G v h : PTm n)
       (multiply (natCode (v * h)) (power (matTrace H₀ (v * h)) (pred (v * h))))
     Γ ⊢[PRAAx] loewnerLe (scaleMat c (identityMat (v * h)) (v * h) (v * h)) H₀ (v * h) := by
   intro H₀ c
-  have hvh : Γ ⊢[PRAAx] le one (v * h) := positive_product hv hh
-  have hLow := rayleigh_lower_det_trace_of_pos H₀ (v * h) hvh hSym hPos
-  have hDet : Γ ⊢[PRAAx] rationalEq (determinant H₀ (v * h))
-      (multiply (power (determinant T h) v) (determinant G (v * h))) :=
-    determinant_traceForm T G v h
-  have hTrPos : Γ ⊢[PRAAx] positive (matTrace H₀ (v * h)) :=
-    posDef_trace_pos hvh hSym hPos
-  have hDenPos : Γ ⊢[PRAAx] positive
-      (multiply (natCode (v * h)) (power (matTrace H₀ (v * h)) (pred (v * h)))) :=
-    positive_mul (positive_natCode_of_pos hvh)
-      (positive_power (matTrace H₀ (v * h)) (pred (v * h)) hTrPos)
-  have hScalEq := divide_rationalEq_congr (positive_nonzero hDenPos) hDet (rationalEq_refl _)
-  have hMat : Γ ⊢[PRAAx] matEq
-      (scaleMat (divide (determinant H₀ (v * h))
-        (multiply (natCode (v * h)) (power (matTrace H₀ (v * h)) (pred (v * h)))))
-        (identityMat (v * h)) (v * h) (v * h))
-      (scaleMat c (identityMat (v * h)) (v * h) (v * h)) (v * h) (v * h) :=
-    matEq_of_eq (M := v * h) (N := v * h)
-      (scaleMat_congr_full hScalEq (.eqRefl _) (.eqRefl _) (.eqRefl _))
-  exact loewnerLe_congr_matEq hMat (matEq_refl H₀ (v * h) (v * h)) hLow
+  exact rayleigh_lower_of_det_eq H₀ (v * h) _ (positive_product hv hh) hSym hPos
+    (determinant_traceForm T G v h)
 
 /-- **Trace-form inverse-trace upper bound**:
 `tr((traceForm T G v h)⁻¹) ≤ ((vh) · tr(H₀)^{vh - 1}) / (det(T)^v · det(G))`
@@ -932,30 +882,11 @@ theorem traceForm_ratInv_trace_le_det_trace (T G v h : PTm n)
   have hSymS := symmetric_congr_dim hmS hSym
   have hPosS := positivePivots_congr_dim hmS hPos
   have hBnd := ratInv_trace_le_mul_trace_pow_div_det H₀ (pred (v * h)) hSymS hPosS
-  have eInv : Γ ⊢[PRAAx] ratInv H₀ (succ (pred (v * h))) ≐ ratInv H₀ (v * h) := by
-    ipra_congr (ratInv (var 0) (var 1) : PTm 2) with [.eqRefl H₀, hmS.eqSymm] using [subst_ratInv]
-  have hLHS : Γ ⊢[PRAAx] rationalEq
-      (matTrace (ratInv H₀ (succ (pred (v * h)))) (succ (pred (v * h))))
-      (matTrace (ratInv H₀ (v * h)) (v * h)) :=
-    rationalEq_of_eq (matTrace_congr_all eInv hmS.eqSymm)
-  have hDet : Γ ⊢[PRAAx] rationalEq (determinant H₀ (succ (pred (v * h))))
-      (multiply (power (determinant T h) v) (determinant G (v * h))) :=
-    rationalEq_trans (rationalEq_of_eq (determinant_congr (.eqRefl H₀) hmS.eqSymm))
-      (determinant_traceForm T G v h)
-  have hNum : Γ ⊢[PRAAx]
-      multiply (natCode (succ (pred (v * h)))) (power (matTrace H₀ (succ (pred (v * h)))) (pred (v * h))) ≐
-      multiply (natCode (v * h)) (power (matTrace H₀ (v * h)) (pred (v * h))) :=
-    multiply_congr (natCode_congr_all hmS.eqSymm)
-      (power_congr_all (matTrace_congr_all (.eqRefl H₀) hmS.eqSymm) (.eqRefl (pred (v * h))))
-  have hDetPos : Γ ⊢[PRAAx] positive (determinant H₀ (succ (pred (v * h)))) :=
-    positive_determinant_of_positivePivots H₀ (succ (pred (v * h))) hSymS hPosS
-  have hRHS : Γ ⊢[PRAAx] rationalEq
-      (divide (multiply (natCode (succ (pred (v * h)))) (power (matTrace H₀ (succ (pred (v * h)))) (pred (v * h))))
-        (determinant H₀ (succ (pred (v * h)))))
-      (divide (multiply (natCode (v * h)) (power (matTrace H₀ (v * h)) (pred (v * h))))
-        (multiply (power (determinant T h) v) (determinant G (v * h)))) :=
-    rationalEq_of_eq (divide_rationalEq_congr (positive_nonzero hDetPos) (rationalEq_of_eq hNum) hDet)
-  exact rationalLE_of_rationalEq_right hRHS (rationalLE_of_rationalEq_left hLHS hBnd)
+  with_reducible ipra_rw [← hmS] at hBnd using [subst_rationalLE, subst_matTrace, subst_ratInv,
+    subst_divide, subst_multiply, subst_natCode, subst_power, subst_determinant]
+  have hDetPos := positive_determinant_of_positivePivots H₀ (v * h) hSym hPos
+  exact rationalLE_of_rationalEq_right (rationalEq_of_eq (divide_rationalEq_congr
+    (positive_nonzero hDetPos) (rationalEq_refl _) (determinant_traceForm T G v h))) hBnd
 
 /-- **Trace-form change-of-basis entry bound**:
 `(det(T)^v · det(G)) · U_{i,k}² ≤ tr(H₀(G))^{vh - 1} · (Uᵀ H₀(G) U)_{k,k}`
@@ -976,25 +907,10 @@ theorem traceForm_changeOfBasis_entry_sq_le_det_trace (T G U v h r i k : PTm n)
   have hBnd := changeOfBasis_entry_sq_le_det_trace H₀ U (pred (v * h)) r i k
     (lt_congr (.eqRefl i) hmS hi) hk
     (symmetric_congr_dim hmS hSym) (positivePivots_congr_dim hmS hPos)
-  have hDet : Γ ⊢[PRAAx] rationalEq (determinant H₀ (succ (pred (v * h))))
-      (multiply (power (determinant T h) v) (determinant G (v * h))) :=
-    rationalEq_trans (rationalEq_of_eq (determinant_congr (.eqRefl H₀) hmS.eqSymm))
-      (determinant_traceForm T G v h)
-  have hLHS : Γ ⊢[PRAAx] rationalEq
-      (multiply (determinant H₀ (succ (pred (v * h)))) (multiply (cell U i k) (cell U i k)))
-      (multiply (multiply (power (determinant T h) v) (determinant G (v * h)))
-        (multiply (cell U i k) (cell U i k))) :=
-    rationalEq_multiply_congr hDet (rationalEq_refl _)
-  have eGram : Γ ⊢[PRAAx] metricGram H₀ U (succ (pred (v * h))) r ≐ metricGram H₀ U (v * h) r := by
-    ipra_congr (metricGram (var 0) (var 1) (var 2) (var 3) : PTm 4)
-      with [.eqRefl H₀, .eqRefl U, hmS.eqSymm, .eqRefl r] using [subst_metricGram]
-  have hCell : Γ ⊢[PRAAx] cell (metricGram H₀ U (succ (pred (v * h))) r) k k ≐
-      cell (metricGram H₀ U (v * h) r) k k :=
-    cell_congr eGram (.eqRefl k) (.eqRefl k)
-  have hRHS := rationalEq_of_eq (multiply_congr
-    (power_congr_all (matTrace_congr_all (.eqRefl H₀) hmS.eqSymm) (.eqRefl (pred (v * h))))
-    hCell)
-  exact rationalLE_of_rationalEq_right hRHS (rationalLE_of_rationalEq_left hLHS hBnd)
+  with_reducible ipra_rw [← hmS] at hBnd using [subst_rationalLE, subst_multiply, subst_determinant,
+    subst_cell, subst_power, subst_matTrace, subst_metricGram]
+  exact rationalLE_of_rationalEq_left
+    (rationalEq_multiply_congr (determinant_traceForm T G v h) (rationalEq_refl _)) hBnd
 
 /-- **Weighted trace-metric Rayleigh lower spectral bound**:
 `(det(diag(w))^h det(T)^v) / ((vh) · tr(weightedTraceMetric w T v h)^{vh - 1}) · I_{vh} ⪯ weightedTraceMetric w T v h`. -/
@@ -1012,25 +928,8 @@ theorem weightedTraceMetric_rayleigh_lower_det_trace (w T v h : PTm n)
     symmetric_matKron (diagMat v w) T v h (symmetric_diagMat v w) hTsym
   have hWpos : Γ ⊢[PRAAx] positivePivots W (v * h) :=
     positivePivots_weightedTraceMetric w T v h hw hTsym hTpos
-  have hLow := rayleigh_lower_det_trace_of_pos W (v * h) hvh hWsym hWpos
-  have hDet : Γ ⊢[PRAAx] rationalEq (determinant W (v * h))
-      (multiply (power (determinant (diagMat v w) v) h) (power (determinant T h) v)) :=
-    determinant_weightedTraceMetric w T v h
-  have hTrPos : Γ ⊢[PRAAx] positive (matTrace W (v * h)) :=
-    posDef_trace_pos hvh hWsym hWpos
-  have hDenPos : Γ ⊢[PRAAx] positive
-      (multiply (natCode (v * h)) (power (matTrace W (v * h)) (pred (v * h)))) :=
-    positive_mul (positive_natCode_of_pos hvh)
-      (positive_power (matTrace W (v * h)) (pred (v * h)) hTrPos)
-  have hScalEq := divide_rationalEq_congr (positive_nonzero hDenPos) hDet (rationalEq_refl _)
-  have hMat : Γ ⊢[PRAAx] matEq
-      (scaleMat (divide (determinant W (v * h))
-        (multiply (natCode (v * h)) (power (matTrace W (v * h)) (pred (v * h)))))
-        (identityMat (v * h)) (v * h) (v * h))
-      (scaleMat c (identityMat (v * h)) (v * h) (v * h)) (v * h) (v * h) :=
-    matEq_of_eq (M := v * h) (N := v * h)
-      (scaleMat_congr_full hScalEq (.eqRefl _) (.eqRefl _) (.eqRefl _))
-  exact loewnerLe_congr_matEq hMat (matEq_refl W (v * h) (v * h)) hLow
+  exact rayleigh_lower_of_det_eq W (v * h) _ hvh hWsym hWpos
+    (determinant_weightedTraceMetric w T v h)
 
 /-! ## Section 6: Axiom Audit -/
 

@@ -1,7 +1,7 @@
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSchurCompression
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalIdentityMetric
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSpectralAndTraceBounds
-import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianHadamardScalar
+import IPRADerivations.Analysis.RationalArithmetic.Powers.RationalDividedPowers
 
 /-! # Comparing a rectangular Euclidean Gram determinant with a metric one
 
@@ -16,7 +16,6 @@ set_option maxRecDepth 16000
 namespace LeanProofs.IPRA.Analysis.RationalSchurRatio
 
 open_ipra
-open LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalHadamardScalar (rational_power_add)
 open GaussianRationalRowIndependence (transpose)
 open RationalAlgebra (multiply_associative)
 open RationalArgmin (rationalEq rationalLE)
@@ -56,7 +55,7 @@ private theorem split_at (t : PTm n) (hr : Γ ⊢[PRAAx] le r m) :
     Γ ⊢[PRAAx] power t m ≐ multiply (power t r) (power t (monus m r)) := by
   have h : Γ ⊢[PRAAx] power t m ≐ power t (r+monus m r) := by
     ipra_congr (power (var 0) (var 1) : PTm 2) with [.eqRefl t,eq_add_of_le hr] using [subst_power]
-  exact h.eqTrans (rational_power_add _ _ _)
+  exact h.eqTrans (RationalDividedPowers.joined _ _ _)
 
 theorem euclidean (sg : Γ ⊢[PRAAx] symmetric G m) (pg : Γ ⊢[PRAAx] positivePivots G m)
     (hv : Γ ⊢[PRAAx] positivePivots (metricGram G V m r) r)

@@ -1,7 +1,6 @@
 import IPRADerivations.Analysis.RationalArithmetic.Powers.RationalEqualPowers
-import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianHadamardScalar
+import IPRADerivations.Analysis.RationalArithmetic.FiniteProducts.RationalFiniteProduct
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.NaturalProducts
-import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.ProductValues
 
 /-! # Finite products with a common scalar and exponent
 
@@ -16,7 +15,6 @@ set_option maxRecDepth 11000
 namespace LeanProofs.IPRA.Analysis.RationalScaledProducts
 
 open_ipra
-open LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalHadamardScalar (rational_power_product)
 open RationalAlgebra (multiply_associative multiply_congr)
 open RationalArgmin (rationalEq subst_rationalEq)
 open RationalArithmetic (multiply subst_multiply)
@@ -24,9 +22,9 @@ open RationalDivision (divide multiply_divide_cancel rationalEq_of_eq rationalEq
   rationalEq_recode multiply_rationalEq_congr)
 open RationalNaturalProducts (multiply_shuffle)
 open RationalPrimeValuation (nonzero)
-open RationalScalarDeterminantGaussianEmbedding (product subst_product product_zero product_succ)
+open RationalFiniteProduct (product subst_product product_zero product_succ)
 open RationalScalarPowerGaussianEmbedding (power subst_power power_zero power_succ powerF)
-open RationalDividedPowers (scalar_one_power)
+open RationalDividedPowers (distributed scalar_one_power)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {A B D : PTm 2} {q k N x : PTm n}
 
@@ -54,7 +52,7 @@ private theorem step (A B : PTm 2) (q k i x : PTm n) :
     (multiply_shuffle _ _ _ _).eqTrans
       (multiply_congr (product_succ A i x).eqSymm (power_succ q i).eqSymm)
   exact (multiply_shuffle _ _ _ _).eqTrans (multiply_congr
-    ((rational_power_product t a k).eqSymm.eqTrans (congrAp2 powerF (.eqRefl k) base))
+    ((distributed t a k).eqSymm.eqTrans (congrAp2 powerF (.eqRefl k) base))
     (product_succ B i x).eqSymm)
 
 theorem product_factors (h : Γ ⊢[PRAAx] factors A B D q k N x) :
@@ -80,7 +78,7 @@ theorem normalized_product (c : PTm n) (h : Γ ⊢[PRAAx] factors A B D q k N x)
     (multiply_associative s a _).eqSymm.eqTrans (multiply_rationalEq_congr
       (RationalDivision.rationalEq_trans (rationalEq_of_eq (multiply_divide_cancel c a nz))
         (rationalEq_recode c)) (rationalEq_refl _))
-  have split := (congrAp2 powerF (.eqRefl k) cancel.eqSymm).eqTrans (rational_power_product s b k)
+  have split := (congrAp2 powerF (.eqRefl k) cancel.eqSymm).eqTrans (distributed s b k)
   exact (multiply_congr split (.eqRefl _)).eqTrans ((multiply_associative _ _ _).eqTrans
     (multiply_congr (.eqRefl _) (product_factors h).eqSymm))
 
