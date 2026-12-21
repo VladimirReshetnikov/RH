@@ -1,6 +1,7 @@
+import IPRADerivations.Foundations.NumeralPowers
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumJacobiCentreShiftRate
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumJacobiCentreShiftRows
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumJacobiGeometricWindow
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.GaussianGeometricSumBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumJacobiComplexWindow
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumJacobiCentreShiftBound
 import IPRADerivations.DiophantineNumberTheory.SignedQuotientInterval
@@ -15,6 +16,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalVacuumJacobiCentreShi
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+open GaussianGeometricSumBounds (cappedDecay sum_capped_on)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs subst_zabs)
 open LeanProofs.IPRA.DiophantineNumberTheory.SignedEuclidean (quotient subst_quotient)
 open CharacterRootPhaseCutoffs (phasePrecisionFloor subst_phasePrecisionFloor)
@@ -32,7 +34,6 @@ open TerminalVacuumJacobiCentreShiftRate (row_rate)
 open TerminalVacuumJacobiCentreShiftRows (residualBody residualData subst_residualData residual_fold residual_at)
 open TerminalVacuumJacobiDerivativeRows (derivativeWindow)
 open TerminalVacuumJacobiGaugeWindow (holomorphicWindow)
-open TerminalVacuumJacobiGeometricWindow (cappedDecay sum_capped)
 open TerminalVacuumJacobiHorizontalRate (maxFrequency)
 open TerminalVacuumJacobiSnapshotWindow (subst_root subst_numerator subst_denominator)
 open TerminalVacuumJacobiVerticalArguments (displacement)
@@ -44,9 +45,6 @@ open TerminalVacuumJacobiVerticalWindow
   (pairError subst_pairError subst_extent subst_clockCost subst_maxFrequency)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem eighth_power (j : PTm n) : Γ ⊢[PRAAx] pw (num 8) j ≐ unit (num 3*j) :=
-  (congrAp2 powF (.eqRefl j) (pw_numeral 2 3).eqSymm).eqTrans (pw_pow two (num 3) j)
 
 /-- The actual complex Taylor remainder has an explicit cutoff-independent
 radius quadratic in the sum of the physical coordinate steps. -/
@@ -72,12 +70,6 @@ theorem fixed_window_rate (p q N d h H B K t u v : PTm n) (a b : ZT n)
   let y := residualData p q N c e H h Z a b (a+ZT.ofNat u) (b+ZT.ofNat v)
   let A := (num 64*pairError d B)*((u+v)*(u+v))
   let D := N*N
-  have h64 : Γ ⊢[PRAAx] le one (num 64) := by ipra_le!
-  have hPair : Γ ⊢[PRAAx] le one (pairError d B) :=
-    Common.one_le_mul _ _ Common.one_le_two (Common.one_le_succ _)
-  have hA : Γ ⊢[PRAAx] le one A :=
-    Common.one_le_mul _ _ (Common.one_le_mul _ _ h64 hPair)
-      (Common.one_le_mul _ _ step step)
   have hD := Common.one_le_mul _ _ hN hN
   have rows : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift K) ⟶
       cappedDecay residualBody (var 0) (Syn.shift y) (Syn.shift A) (Syn.shift D)) := by
@@ -99,8 +91,8 @@ theorem fixed_window_rate (p q N d h H B K t u v : PTm n) (a b : ZT n)
     have eq := residual_at (Γ := Δ) (sh p) (sh q) (sh N) c' e' (sh H) (sh h) Z' j a' b'
       (a'+ZT.ofNat (sh u)) (b'+ZT.ofNat (sh v))
     exact bound_congr eq.eqSymm (by unfold pairError sh Syn.shift; ipra_ring)
-      (congrMul (.eqRefl _) (eighth_power j).eqSymm) row
-  have folded := sum_capped residualBody K y A D hA hD rows
+      (congrMul (.eqRefl _) (pw_pow_numeral 2 3 j).eqSymm) row
+  have folded := sum_capped_on residualBody K y A D hD rows
   exact bound_congr (residual_fold p q N c e H h Z K a b (a+ZT.ofNat u) (b+ZT.ofNat v)).eqSymm
     (.eqRefl _) (.eqRefl _) folded
 

@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumJacobiDerivativeRows
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumJacobiFrequencyDecay
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumJacobiGeometricWindow
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.GaussianGeometricSumBounds
 import IPRADerivations.Core.LogicTactics
 
 /-! Absolute tail control for the actual signed first-moment Fourier
@@ -12,6 +12,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalVacuumJacobiDerivativ
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+open GaussianGeometricSumBounds (cappedDecay sum_capped_on)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
 open GaussianExponentialReference (unit_monotone)
@@ -25,7 +26,6 @@ open QSumTactics (qsum_split_of_eq)
 open TerminalVacuumJacobiDerivativeRows
 open TerminalVacuumJacobiFrequencyDecay (frequency frequency_upper)
 open TerminalVacuumJacobiGaugeDecay (sample_decay)
-open TerminalVacuumJacobiGeometricWindow (cappedDecay sum_capped)
 open TerminalVacuumJacobiHorizontalSlope (slope)
 open TerminalVacuumJacobiIndex (mode)
 open TerminalVacuumJacobiNativeSlope (signedSlope sign_cases slope_read)
@@ -99,10 +99,6 @@ theorem cutoff_tail (p q N c e H h B K L : PTm n) (a b : ZT n)
   let x := derivativeData p q N c e H h a b
   let A := two*derivativeCap B
   let D := unit (num 3*K)
-  have hA : Γ ⊢[PRAAx] le one A := by
-    unfold A derivativeCap
-    exact Common.one_le_mul _ _ (by ipra_le!) (Common.one_le_mul _ _ (Common.one_le_mul _ _ (by ipra_le!)
-      (Common.one_le_succ B)) (GaussianFactorBudget.power_positive _ _ (by ipra_le!)))
   have rows : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift L) ⟶
       cappedDecay (offB derivativeBody) (var 0) (Syn.shift (pairT K x)) (Syn.shift A) (Syn.shift D)) := by
     unfold cappedDecay
@@ -125,7 +121,7 @@ theorem cutoff_tail (p q N c e H h B K L : PTm n) (a b : ZT n)
         ((pw_add two _ _).eqTrans (congrMul (.eqRefl _) (by ipra_pow_eq)))
     change Δ ⊢[PRAAx] bounded (inst2 (offB derivativeBody) i (pairT (sh K) x')) (two*derivativeCap (sh B)) (unit (num 3*sh K)*pw (num 8) i)
     exact bound_congr reads.eqSymm (by ipra_ring) power rows
-  have tail := sum_capped (offB derivativeBody) L (pairT K x) A D hA (unit_positive _) rows
+  have tail := sum_capped_on (offB derivativeBody) L (pairT K x) A D (unit_positive _) rows
   have split := qsum_split_of_eq derivativeBody (Γ := Γ) (x := x) (.eqRefl (K+L))
   have suffix := sum_canonical (Γ := Γ) (offB derivativeBody) L (pairT K x)
   have read := (qsub_congr split (.eqRefl _)).eqTrans
