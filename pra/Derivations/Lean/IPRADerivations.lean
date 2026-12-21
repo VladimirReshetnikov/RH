@@ -2732,6 +2732,7 @@ import IPRADerivations.AnalyticNumberTheory.Primes.Bertrand.BertrandPostulate
 import IPRADerivations.Foundations.SequenceCaps
 import IPRADerivations.Foundations.SequenceLookupTactic
 import IPRADerivations.Foundations.SignedMagnitude
+import IPRADerivations.Foundations.SignedSequence
 import IPRADerivations.Foundations.SignedSums
 import IPRADerivations.Foundations.NaturalGram
 import IPRADerivations.Foundations.SignedGram
@@ -2772,6 +2773,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianRightMapCode
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.IntegerHankel
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.IntegerHankelDual
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.IntegerHankelRecovery
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.IntegerHankelSampling
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.MatrixProductTactic
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBitSelector
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalColumnBudget
@@ -16315,6 +16317,7 @@ import IPRADerivations.Analysis.Logarithm.FiniteSeries.Composition.GaussianFinit
 import IPRADerivations.Analysis.Logarithm.FiniteSeries.Composition.GaussianFiniteLogarithmBellIdentification
 import IPRADerivations.Analysis.Logarithm.FiniteSeries.Composition.GaussianFiniteLogarithmCompositionTail
 import IPRADerivations.Analysis.Names.Aggregation.AggregateEquality
+import IPRADerivations.Analysis.RationalArithmetic.Grids.GaussianRationalMomentSamples
 import IPRADerivations.Analysis.RationalArithmetic.Grids.RationalNearest
 import IPRADerivations.DiophantineNumberTheory.MinkowskiPigeonhole
 import IPRADerivations.DiophantineNumberTheory.SignedEuclidean

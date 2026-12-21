@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **563 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **564 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Reading a coded sequence
 

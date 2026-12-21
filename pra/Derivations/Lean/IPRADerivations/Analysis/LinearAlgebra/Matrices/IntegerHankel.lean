@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.SignedSequence
 import IPRADerivations.Analysis.RationalArithmetic.RationalAlgebra
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTableExt
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.TableLookupTactic
@@ -17,14 +18,14 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.IntegerHankel
 
 open_ipra
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.Table (cell table)
 open RationalArithmetic (negative)
 open RationalIntegerNormalization (integerCode normalize)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def signed (V i : PTm n) : ZT n := ⟨fstT (entry V i), sndT (entry V i)⟩
+export LeanProofs.IPRA.Foundations.SignedSequence (signed)
+
 def trace (T i : PTm n) := integerCode (signed T i)
 
 def hankelBody : PTm 3 := trace (var 2) (var 0 + var 1)

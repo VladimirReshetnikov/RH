@@ -13,16 +13,14 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_radius_mono_den distance_triangle_same)
 open GaussianRationalHorner (positive_product)
-open GaussianRationalMetric (distanceBounded)
 open RationalGaussianEmbedding (embed embed_congr)
-open RationalIntegerNormalization (integerCode_congr normalize_integer)
 open TerminalGeneratorBounds (height positive)
 open TerminalGeneratorImages (images caps marks)
 open TerminalGeneratorObservations (precision mesh digits comparisonRows reference samples sums)
 open TerminalTraceClock (observed comparison)
 open TerminalTraceGenerator (pure powers regular)
-open TerminalTraceRecovery (trace signed)
-open TerminalTraceSamples (close total)
+open TerminalTraceRecovery (trace)
+open TerminalTraceSamples (close)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -30,13 +28,8 @@ theorem read (A B T m H i : PTm n) (hH : Γ ⊢[PRAAx] le one H)
     (hi : Γ ⊢[PRAAx] lt i (m+m))
     (h : Γ ⊢[PRAAx] comparison (pure A m) (pure B m) T m (m+m) H one) :
     Γ ⊢[PRAAx] observed T i ≐ embed (trace (powers A m) i) := by
-  have e := TerminalTraceClock.read _ _ _ _ _ _ _ _ hH h (le_refl _) hi
-  refine embed_congr (Prf.eqTrans ?_ (integerCode_congr e).eqSymm)
-  apply normalize_integer _ _ _ (le_refl one)
-  apply ZT.derive
-  simp only [ZT.toZ_mul,ZT.toZ_ofNat]
-  ipra_simps
-  ring
+  have e := IntegerHankelSampling.sampled_prefix _ _ _ _ _ _ hH h
+  exact embed_congr ((RationalSignedInteger.normalize_one _).eqTrans (IntegerHankel.extend_at e hi).eqSymm)
 
 theorem near (A B T m H D : PTm n)
     (hH : Γ ⊢[PRAAx] le one H) (hD : Γ ⊢[PRAAx] le one D)
