@@ -1,4 +1,4 @@
-import IPRADerivations.Analysis.RationalArithmetic.Powers.RationalEqualPowers
+import IPRADerivations.Analysis.RationalArithmetic.FiniteProducts.FactorOperations.RationalProductPadding
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalChainSquares
 
 /-! # Chain scalars with unit square factors
@@ -14,9 +14,8 @@ set_option maxRecDepth 14000
 namespace LeanProofs.IPRA.Analysis
 
 open_ipra
-open RationalAlgebra (multiply_congr)
-open RationalDividedPowers (one_squared)
-open RationalDivision (divide_self subst_divide)
+open RationalDivision (divide_self subst_divide rationalEq_of_eq)
+open RationalProductLaws (ratProd_one_of_terms)
 open RationalGaussianEmbedding (scalarOne subst_scalarOne)
 open RationalPrimeValuation (nonzero_one)
 
@@ -24,35 +23,21 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 namespace RationalLiftChainExchange
 
-open private triBody inst2_triBody from
+open private rowBody triBody inst2_triBody from
   IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalLiftChainExchange
 
-theorem ratProd_ones (m x : PTm n) : Γ ⊢[PRAAx] ratProd scalarOne m x ≐ scalarOne := by
-  ipra_induct m using [subst_ratProd,subst_scalarOne]
-  · exact ratProd_zero _ _
-  · ipra_step [ih] using [subst_ratProd,subst_scalarOne]
-    refine (ratProd_succ _ _ _).eqTrans ?_
-    simp only [inst2,subst_scalarOne]
-    exact (multiply_congr ih (.eqRefl _)).eqTrans one_squared
+export RationalProductLaws (ratProd_ones)
 
 theorem rowProd_ones (i m x : PTm n) : Γ ⊢[PRAAx] rowProd scalarOne i m x ≐ scalarOne := by
-  ipra_induct m using [subst_rowProd,subst_scalarOne]
-  · exact rowProd_zero _ _ _
-  · ipra_step [ih] using [subst_rowProd,subst_scalarOne]
-    refine (rowProd_succ _ _ _ _).eqTrans ?_
-    simp only [inst3,subst_scalarOne]
-    exact (multiply_congr ih (.eqRefl _)).eqTrans one_squared
+  simpa only [rowProd, rowBody, inst3, subst_scalarOne] using ratProd_ones (Γ := Γ) m (pairT i x)
 
-private theorem partial_triangle (i m k x : PTm n) :
-    Γ ⊢[PRAAx] ratProd (triBody scalarOne) k (pairT i (pairT m x)) ≐ scalarOne := by
-  ipra_induct k using [subst_ratProd,subst_scalarOne]
-  · exact ratProd_zero _ _
-  · ipra_step [ih] using [subst_ratProd,subst_scalarOne]
-    refine (ratProd_succ _ _ _).eqTrans ((multiply_congr ih ?_).eqTrans one_squared)
-    exact (inst2_triBody _ _ _ _ _).eqTrans (rowProd_ones _ _ _)
+theorem triProd_ones (i m x : PTm n) : Γ ⊢[PRAAx] triProd scalarOne i m x ≐ scalarOne := by
+  refine ratProd_one_of_terms (triBody scalarOne) m (pairT i (pairT m x)) ?_
+  ipra_enter [_hi] using [subst_pairT]
+  exact rationalEq_of_eq ((inst2_triBody _ _ _ _ _).eqTrans (rowProd_ones _ _ _))
 
-theorem triProd_ones (i m x : PTm n) : Γ ⊢[PRAAx] triProd scalarOne i m x ≐ scalarOne :=
-  partial_triangle i m m x
+#print axioms rowProd_ones
+#print axioms triProd_ones
 
 end RationalLiftChainExchange
 
@@ -66,7 +51,6 @@ theorem scalar_one (m x : PTm n) : Γ ⊢[PRAAx] scalar scalarOne scalarOne m x 
   ipra_rw [triProd_ones,scalar_one_power] using [subst_divide]
   exact divide_self _ nonzero_one
 
-#print axioms RationalLiftChainExchange.ratProd_ones
 #print axioms scalar_one
 
 end RationalChainVolume

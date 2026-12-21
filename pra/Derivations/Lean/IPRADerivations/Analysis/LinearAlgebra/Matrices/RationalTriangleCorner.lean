@@ -21,7 +21,9 @@ open RationalGaussianEmbedding (scalarOne subst_scalarOne)
 open RationalMatrixAlgebra (condVal subst_condVal condVal_one condVal_zero isEq subst_isEq
   isEq_cases isEq_of_eq isEq_of_ne)
 open RationalPrimeValuation (nonzero subst_nonzero nonzero_one nonzero_multiply)
-open private triBody inst2_triBody from
+open RationalAlgebra (multiply_congr)
+open RationalProductLaws (ratProd_one_of_terms ratProd_cut_at)
+open private rowBody inst2_rowBody triBody inst2_triBody from
   IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalLiftChainExchange
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {Z : PTm 1} {C : PTm 3} {i j m x : PTm n}
@@ -66,31 +68,26 @@ theorem corner_regular (hz : Γ ⊢[PRAAx] nonzero (inst1 Z x))
 
 theorem corner_row (Z : PTm 1) (k x : PTm n) :
     Γ ⊢[PRAAx] rationalEq (rowProd (corner Z) zero (succ k) x) (inst1 Z x) := by
-  ipra_induct k (trivial) using [subst_rationalEq,subst_rowProd,subst_inst1]
-  · ipra_rw [rowProd_succ,rowProd_zero,corner_origin] using [subst_rationalEq,subst_multiply]
-    exact rationalEq_multiply_one_left _
-  · ipra_step [ih] using [subst_rationalEq,subst_rowProd,subst_inst1]
-    ipra_scope j sh Δ
-    have hp : Δ ⊢[PRAAx] le one (zero+succ j) :=
-      le_congr (.eqRefl _) (zero_add _).eqSymm (Common.one_le_succ _)
-    ipra_rw [rowProd_succ,corner_off Z (sh x) hp] using [subst_rationalEq,subst_multiply]
-    exact rationalEq_trans (rationalEq_multiply_one_right _) ih
+  refine rationalEq_trans (ratProd_cut_at (rowBody (corner Z)) (pairT zero x)
+    (Common.one_le_succ k) ?_) ?_
+  · ipra_enter [_hj, pos] using [subst_pairT]
+    exact rationalEq_of_eq ((inst2_rowBody _ _ _ _).eqTrans
+      (corner_off Z _ (le_trans pos (le_add_left _ _))))
+  · exact rationalEq_trans (rationalEq_of_eq ((rowProd_succ (corner Z) zero zero x).eqTrans
+      (multiply_congr (rowProd_zero _ _ _) (corner_origin Z x)))) (rationalEq_multiply_one_left _)
 
 private theorem later_row (Z : PTm 1) (m x : PTm n) (hi : Γ ⊢[PRAAx] le one i) :
-    Γ ⊢[PRAAx] rationalEq (rowProd (corner Z) i m x) scalarOne := by
-  refine rationalEq_trans (rowProd_eq (g := scalarOne) ?_) (rationalEq_of_eq (rowProd_ones _ _ _))
-  ipra_enter [_hj] with [hi] using [subst_scalarOne]
-  simp only [inst3,subst_scalarOne]
-  exact rationalEq_of_eq (corner_off Z _ (le_trans hi (le_add_right _ _)))
+    Γ ⊢[PRAAx] rowProd (corner Z) i m x ≐ scalarOne := by
+  refine ratProd_one_of_terms (rowBody (corner Z)) m (pairT i x) ?_
+  ipra_enter [_hj] with [hi] using [subst_pairT]
+  exact rationalEq_of_eq ((inst2_rowBody _ _ _ _).eqTrans
+    (corner_off Z _ (le_trans hi (le_add_right _ _))))
 
 theorem corner_tail (Z : PTm 1) (k x : PTm n) :
     Γ ⊢[PRAAx] rationalEq (triProd (corner Z) one k x) scalarOne := by
-  refine rationalEq_trans (ratProd_congr_bounded _ scalarOne k _ x ?_)
-    (rationalEq_of_eq (ratProd_ones k x))
+  refine rationalEq_of_eq (ratProd_one_of_terms (triBody (corner Z)) k (pairT one (pairT k x)) ?_)
   ipra_enter [_hj] using [subst_pairT]
-  refine rationalEq_trans (rationalEq_of_eq (inst2_triBody _ _ _ _ _)) ?_
-  simp only [inst2,subst_scalarOne]
-  exact later_row _ _ _ (le_add_right _ _)
+  exact rationalEq_of_eq ((inst2_triBody _ _ _ _ _).eqTrans (later_row _ _ _ (le_add_right _ _)))
 
 theorem corner_product (Z : PTm 1) (x : PTm n) (hm : Γ ⊢[PRAAx] le two m) :
     Γ ⊢[PRAAx] rationalEq (triProd (corner Z) zero m x) (inst1 Z x) := by
