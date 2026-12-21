@@ -1,3 +1,4 @@
+import IPRADerivations.Core.SignedLinearCombination
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGramPullback
 import IPRADerivations.Foundations.BoundedInductTactic
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixProducts
@@ -64,7 +65,7 @@ open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant empty_determinant
   product_zero product_succ)
 open RationalScalarPowerGaussianEmbedding (power subst_power power_zero power_succ)
-open RationalGaussianEmbedding (scalarOne subst_scalarZero subst_scalarOne)
+open RationalGaussianEmbedding (scalarOne subst_scalarOne)
 open RationalSupMetric (denominatorOf subst_denominatorOf)
 open RationalNormalForm (denominator_positive)
 open RationalAlgebra (multiply_congr)
@@ -216,13 +217,7 @@ private theorem neg_one_pow_val (p m : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
         (multiply (power (negative scalarOne) (var 0)) (negative scalarOne))
         hp₁ hvm.andE₁ (rationalEq_of_eq (power_succ (negative scalarOne) (var 0)))
       have heq : Δ ⊢[PRAAx] ZT.eq (value p₁ (power (negative scalarOne) (succ (var 0)))) (ZT.ofNat zero) := by
-        refine ZT.derive ?_
-        have e1 := ZT.toZ_eq hvc.andE₂
-        have e2 := ZT.toZ_eq hvm.andE₂
-        have e3 := ZT.toZ_eq ih.andE₂
-        have e4 := ZT.toZ_eq hneg0
-        simp only [ZT.toZ_add, ZT.toZ_ofNat, Q.mk_zero, map_zero] at e2 e3 e4 ⊢
-        linear_combination e1 + e2 + e3 + e4
+        ipra_zlc hvc.andE₂ + hvm.andE₂ + ih.andE₂ + hneg0
       simpa only [invFm, p₁, Fm.subst_and, subst_nonzero, ZT.subst_eq, subst_value,
         subst_power, subst_negative, subst_scalarOne, ZT.subst_ofNat, PTm.subst_zero,
         Syn.subst_var, Syn.repl_zero, subst_repl_shift, PTm.subst_succ] using
@@ -242,12 +237,8 @@ private theorem det_val_matNeg {p A m : PTm n} (hp : Γ ⊢[PRAAx] prime p)
   have hpow := neg_one_pow_val p m hp
   have hvm := value_multiply p (power (negative scalarOne) m) (determinant A m) hp hpow.andE₁ hA
   have hvc := congr_value p (determinant (matNeg A m m) m) _ hp hvm.andE₁ hdet
-  refine .andI hvc.andE₁ (ZT.derive ?_)
-  have e1 := ZT.toZ_eq hvc.andE₂
-  have e2 := ZT.toZ_eq hvm.andE₂
-  have e3 := ZT.toZ_eq hpow.andE₂
-  simp only [ZT.toZ_add, ZT.toZ_ofNat, Q.mk_zero, map_zero] at e2 e3 ⊢
-  linear_combination e1 + e2 + e3
+  refine .andI hvc.andE₁ ?_
+  ipra_zlc hvc.andE₂ + hvm.andE₂ + hpow.andE₂
 
 private theorem diagValSum_mono_subprefix (p A m k1 k2 : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hk12 : Γ ⊢[PRAAx] le k1 k2) (hk2m : Γ ⊢[PRAAx] le k2 m)
@@ -618,10 +609,7 @@ theorem focused_lifting_defect_budget (p T Y Z W M u c : PTm n) (hp : Γ ⊢[PRA
         ((value p (determinant B N) + filteredRowCost p T Z M N c) -
           value p (determinant (matMul K Z c N c) c))
         (rowLatticeVal p (matMul D Y N N u) N u) := by
-      refine ZT.derive ?_
-      have ef := ZT.toZ_eq hFilt.andE₂.andE₂.andE₂
-      simp only [ZT.toZ_sub, ZT.toZ_add] at ef ⊢
-      linear_combination ef
+      ipra_zlc hFilt.andE₂.andE₂.andE₂
     exact zle_congr (ZT.eq_refl _) hEqR hSum
   have hAnti := (rowLatticeVal_antitone p (matMul D Y N N u) (matMul T Y M N u)
       (RationalLocalLattice.filteredRowBasisCoord p T Z M N c) N M u hp
@@ -811,16 +799,9 @@ theorem latticeInter_val_add_sum_eq (p A B N : PTm n) (hp : Γ ⊢[PRAAx] prime 
   have hvmT := value_multiply p (determinant (rowBasis p S (N + N) N) N) (determinant (matNeg W N N) N)
     hp hSumDet.andE₁ hNegW.andE₁
   have hvcT := congr_value p (determinant M (N + N)) _ hp hvmT.andE₁ hTriDet
-  refine .andI hW_nz (.andI hSrank (ZT.derive ?_))
-  have eM := ZT.toZ_eq hM_val.andE₂
-  have eL := ZT.toZ_eq hLdet.andE₂
-  have eE := ZT.toZ_eq hAB_nz.andE₂
-  have ec := ZT.toZ_eq hvcT.andE₂
-  have em := ZT.toZ_eq hvmT.andE₂
-  have es := ZT.toZ_eq hSumDet.andE₂
-  have en := ZT.toZ_eq hNegW.andE₂
-  simp only [ZT.toZ_add, ZT.toZ_ofNat, Q.mk_zero, map_zero] at eM eL eE em ⊢
-  linear_combination eM + eL + eE - ec - em - es - en
+  refine .andI hW_nz (.andI hSrank ?_)
+  ipra_zlc hM_val.andE₂ + hLdet.andE₂ + hAB_nz.andE₂ -
+    hvcT.andE₂ - hvmT.andE₂ - hSumDet.andE₂ - hNegW.andE₂
 
 /-- Explicit left-factor witness `P` witnessing `C1 · A = C2 · B = P · (A ∩ B)`. -/
 def latticeInterFactor (p A B C1 C2 P N : PTm n) : PTm n :=
@@ -1454,18 +1435,9 @@ theorem rowLatticeVal_vcat_drop_of_tail_block (p T A M u c : PTm n) (hp : Γ ⊢
   have hMulR := rowLatticeVal_mul_right p W R (M + c) N hp (le_trans hNM (le_add_right M c)) hWrank hRdet.andE₁
   have hDrop : Γ ⊢[PRAAx] zle (rowLatticeVal p W (M + c) N) (diagValSum p S u + value p (determinant A2 c)) := by
     refine zle_congr ?_ ?_ hBound.andE₂
-    · refine ZT.derive ?_
-      have e1 := ZT.toZ_eq hMulR.andE₂
-      have e2 := ZT.toZ_eq hRdet.andE₂
-      simp only [ZT.toZ_add, ZT.toZ_ofNat, Q.mk_zero, map_zero] at e1 e2 ⊢
-      linear_combination e1 + e2
-    · refine ZT.derive ?_
-      have e1 := ZT.toZ_eq (det_val_of_matEq hp (matEq_symm hCR_eq) hTri_val.andE₁).andE₂
-      have e2 := ZT.toZ_eq hTri_val.andE₂
-      have e3 := ZT.toZ_eq hTri_vm.andE₂
-      have e4 := ZT.toZ_eq hS_top.andE₂
-      simp only [ZT.toZ_add] at e3 ⊢
-      linear_combination e1 + e2 + e3 + e4
+    · ipra_zlc hMulR.andE₂ + hRdet.andE₂
+    · ipra_zlc (det_val_of_matEq hp (matEq_symm hCR_eq) hTri_val.andE₁).andE₂ + hTri_val.andE₂ +
+        hTri_vm.andE₂ + hS_top.andE₂
   exact .andI hWrank hDrop
 
 /-- **Near-identity tail colength drop**: when `A2 := subMat (A · R) zero u c c` is
@@ -1490,11 +1462,7 @@ theorem rowLatticeVal_vcat_drop_of_nearId_tail (p T A P M u c : PTm n) (hp : Γ 
   have hA2Det := det_val_of_matEq hp hNearId hIdDet.andE₁
   have hTail := rowLatticeVal_vcat_drop_of_tail_block p T A M u c hp hNM hTInt hrankT hA2Det.andE₁
   have hR : Γ ⊢[PRAAx] ZT.eq (diagValSum p S u + value p (determinant A2 c)) (diagValSum p S u) := by
-    refine ZT.derive ?_
-    have e1 := ZT.toZ_eq hA2Det.andE₂
-    have e2 := ZT.toZ_eq hIdDet.andE₂
-    simp only [ZT.toZ_add, ZT.toZ_ofNat, Q.mk_zero, map_zero] at e2 ⊢
-    linear_combination e1 + e2
+    ipra_zlc hA2Det.andE₂ + hIdDet.andE₂
   exact .andI hTail.andE₁ (zle_congr (ZT.eq_refl _) hR hTail.andE₂)
 
 /-- **Multilevel layer-spanning colength drop (`≥ c · d`)**: if the last `c` Smith invariant
@@ -1528,10 +1496,7 @@ theorem rowLatticeVal_vcat_drop_ge_layer (p T A P M u c : PTm n) (d : ZT n) (hp 
   have hR : Γ ⊢[PRAAx] ZT.eq
       (diagValSum p S N + -(rowLatticeVal p (vcatMat T A M c N) (M + c) N))
       (rowLatticeVal p T M N - rowLatticeVal p (vcatMat T A M c N) (M + c) N) := by
-    refine ZT.derive ?_
-    have eS := ZT.toZ_eq hSmith.andE₁
-    simp only [ZT.toZ_add, ZT.toZ_neg, ZT.toZ_sub] at eS ⊢
-    linear_combination -eS
+    ipra_zlc -hSmith.andE₁
   exact .andI hDrop.andE₁ (zle_congr hL hR hAdd)
 
 /-! ## Section 4: Hadamard Metric Transform & Local Price Invariance -/
@@ -1570,26 +1535,13 @@ theorem metricTransform_local_invariance (p T H B U Uinv M N : PTm n)
   have hUinvDet := unimodular_det_unit p Uinv U N hp (unimodular_symm hU)
   have hTrank := rowLatticeVal_mul_right p T Uinv M N hp hNM hrank hUinvDet.andE₁
   have hTEq : Γ ⊢[PRAAx] ZT.eq (rowLatticeVal p T' M N) (rowLatticeVal p T M N) := by
-    refine ZT.derive ?_
-    have e1 := ZT.toZ_eq hTrank.andE₂
-    have e2 := ZT.toZ_eq hUinvDet.andE₂
-    simp only [ZT.toZ_add, ZT.toZ_ofNat, Q.mk_zero, map_zero] at e1 e2 ⊢
-    linear_combination e1 + e2
+    ipra_zlc hTrank.andE₂ + hUinvDet.andE₂
   have hBdet := det_val_mul_right hp hUdet.andE₁ hB
   have hBEq : Γ ⊢[PRAAx] ZT.eq (value p (determinant B' N)) (value p (determinant B N)) := by
-    refine ZT.derive ?_
-    have e1 := ZT.toZ_eq hBdet.andE₂
-    have e2 := ZT.toZ_eq hUdet.andE₂
-    simp only [ZT.toZ_add, ZT.toZ_ofNat, Q.mk_zero, map_zero] at e1 e2 ⊢
-    linear_combination e1 + e2
+    ipra_zlc hBdet.andE₂ + hUdet.andE₂
   have hHdet := gram_matrix_value p H Uinv N hp hH hUinvDet.andE₁
   have hHEq : Γ ⊢[PRAAx] ZT.eq (value p (determinant H' N)) (value p (determinant H N)) := by
-    refine ZT.derive ?_
-    have e1 := ZT.toZ_eq hHdet.andE₂
-    have e2 := ZT.toZ_eq hUinvDet.andE₂
-    simp only [ZT.toZ_add, ZT.toZ_mul, ZT.toZ_ofNat, two, one, Q.mk_succ, Q.mk_zero,
-      map_add, map_one, map_zero, _root_.zero_add] at e1 e2 ⊢
-    linear_combination e1 + 2 * e2
+    ipra_zlc [two, one] hHdet.andE₂ + 2 * hUinvDet.andE₂
   have hGramEq : Γ ⊢[PRAAx] matEq (gramMatrix H' B' N) (gramMatrix H B N) N N := by
     have undo : Γ ⊢[PRAAx] matEq (matMul Uinv B' N N N) B N N :=
       matMul_inverse_pair_left B N hU.andE₂.andE₂.andE₂
@@ -1768,13 +1720,7 @@ theorem symmetric_cholesky_det_shift (p H m : PTm n) (hp : Γ ⊢[PRAAx] prime p
   have hHval := det_val_of_matEq hp hH_eq hCval.andE₁
   have hHEq : Γ ⊢[PRAAx] ZT.eq (value p (determinant H m))
       (value p (determinant D m) - ZT.ofNat two * ZT.ofNat (pivotDenValSum p H m)) := by
-    refine ZT.derive ?_
-    have e1 := ZT.toZ_eq hHval.andE₂
-    have e2 := ZT.toZ_eq hCval.andE₂
-    have e3 := ZT.toZ_eq hLShiftEq
-    simp only [ZT.toZ_add, ZT.toZ_mul, ZT.toZ_sub, ZT.toZ_neg, ZT.toZ_ofNat, two, one,
-      Q.mk_succ, Q.mk_zero, map_add, map_one, map_zero, _root_.zero_add] at e2 e3 ⊢
-    linear_combination e1 + e2 + 2 * e3
+    ipra_zlc [two, one] hHval.andE₂ + hCval.andE₂ + 2 * hLShiftEq
   exact .andI hLDetVal.andE₁ (.andI hLShiftEq (.andI hHval.andE₁ (.andI hDnz hHEq)))
 
 /-- **Symmetric Cholesky metric transform invariance**: when the Cholesky factor `L := scaledFactor H m`
@@ -1818,18 +1764,9 @@ theorem symmetric_cholesky_metricTransform_invariance (p T H B M m : PTm n) (hp 
   have hInv := metricTransform_local_invariance p T H B L Linv M m hp hmM hUni hrank
     hShift.andE₂.andE₂.andE₁ hB
   have hSumZero : Γ ⊢[PRAAx] ZT.eq (ZT.ofNat (pivotDenValSum p H m)) (ZT.ofNat zero) := by
-    refine ZT.derive ?_
-    have e1 := ZT.toZ_eq hLZero
-    have e2 := ZT.toZ_eq hShift.andE₂.andE₁
-    simp only [L, ZT.toZ_neg, ZT.toZ_ofNat, Q.mk_zero, map_zero] at e1 e2 ⊢
-    linear_combination e2 - e1
+    ipra_zlc [L] hShift.andE₂.andE₁ - hLZero
   have hH_D_Eq : Γ ⊢[PRAAx] ZT.eq (value p (determinant H m)) (value p (determinant D m)) := by
-    refine ZT.derive ?_
-    have e1 := ZT.toZ_eq hShift.andE₂.andE₂.andE₂.andE₂
-    have e2 := ZT.toZ_eq hSumZero
-    simp only [ZT.toZ_sub, ZT.toZ_mul, ZT.toZ_ofNat, two, one, Q.mk_succ, Q.mk_zero,
-      map_add, map_one, map_zero, _root_.zero_add] at e1 e2 ⊢
-    linear_combination e1 - 2 * e2
+    ipra_zlc [two, one] hShift.andE₂.andE₂.andE₂.andE₂ - 2 * hSumZero
   have hCert : Γ ⊢[PRAAx] matEq H (gramMatrix D L m) m m :=
     symmetric_positive_certificate H m hSym hPos
   have hDB'Eq : Γ ⊢[PRAAx] matEq (gramMatrix D B' m) (gramMatrix H B m) m m := by

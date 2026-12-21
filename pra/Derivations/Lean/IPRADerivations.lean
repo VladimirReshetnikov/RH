@@ -10,6 +10,7 @@ import IPRADerivations.Core.Quotient
 import IPRADerivations.Core.Integers
 import IPRADerivations.Core.IntegerEquality
 import IPRADerivations.Core.ShiftInstantiation
+import IPRADerivations.Core.SignedLinearCombination
 import IPRADerivations.Core.Tactic
 import IPRADerivations.Core.LinearAlgebra
 import IPRADerivations.Core.Definitions

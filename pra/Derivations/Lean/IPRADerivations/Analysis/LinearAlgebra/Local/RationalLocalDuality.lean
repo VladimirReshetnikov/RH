@@ -1,3 +1,4 @@
+import IPRADerivations.Core.SignedLinearCombination
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixQuotient
 import IPRADerivations.Foundations.BoundedInductTactic
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixProducts
@@ -206,12 +207,9 @@ theorem peDivRect_det_unimodular (p e A B r : PTm n) (hp : Γ ⊢[PRAAx] prime p
     have hz : (nonzero s :: Γ) ⊢[PRAAx] zle (ZT.ofNat one) (ZT.ofNat e - value p d) :=
       zle_sub_add_iff (zle_congr (ZT.eq_symm hComm) (ZT.eq_refl (ZT.ofNat e)) hprec.wk)
     have hEq : (nonzero s :: Γ) ⊢[PRAAx] ZT.eq (value p s) (ZT.ofNat e - value p d) := by
-      refine ZT.derive ?_
-      have e1 := ZT.toZ_eq (hsVal.andE₂.wk : (nonzero s :: Γ) ⊢[PRAAx] _)
-      have e2 := ZT.toZ_eq (hPowProps.andE₂.andE₂.wk : (nonzero s :: Γ) ⊢[PRAAx] _)
-      have e3 := ZT.toZ_eq (hRecProps.andE₂.wk : (nonzero s :: Γ) ⊢[PRAAx] _)
-      simp only [ZT.toZ_sub, ZT.toZ_add, ZT.toZ_neg] at e1 e2 e3 ⊢
-      linear_combination e1 + e2 + e3
+      ipra_zlc (hsVal.andE₂.wk : (nonzero s :: Γ) ⊢[PRAAx] _) +
+        (hPowProps.andE₂.andE₂.wk : (nonzero s :: Γ) ⊢[PRAAx] _) +
+        (hRecProps.andE₂.wk : (nonzero s :: Γ) ⊢[PRAAx] _)
     exact zle_congr (ZT.eq_refl (ZT.ofNat one)) (ZT.eq_symm hEq) hz
   have hsInt : Γ ⊢[PRAAx] integral p s := by
     have hsAt0 : Γ ⊢[PRAAx] atLeast p (ZT.ofNat zero) s :=
@@ -271,13 +269,7 @@ theorem peDivRect_det_unimodular (p e A B r : PTm n) (hp : Γ ⊢[PRAAx] prime p
   have hIdDet := (unimodular_det_unit p (identityMat r) (identityMat r) r hp
     (RationalMatrixAlgebra.unimodular_identity p r hp)).andE₂
   have hDetAVal : Γ ⊢[PRAAx] ZT.eq (value p (determinant A r)) (value p (determinant B r)) := by
-    refine ZT.derive ?_
-    have e1 := ZT.toZ_eq hQDetZ
-    have e2 := ZT.toZ_eq hSplit.andE₂.andE₂
-    have e3 := ZT.toZ_eq hBinvDet.andE₂.andE₂
-    have e4 := ZT.toZ_eq hIdDet
-    simp only [ZT.toZ_add, ZT.toZ_ofNat, Q.mk_zero, map_zero] at e1 e2 e3 e4
-    linear_combination e1 - e2 + e3 - e4
+    ipra_zlc hQDetZ - hSplit.andE₂.andE₂ + hBinvDet.andE₂.andE₂ - hIdDet
   have hSubBA : Γ ⊢[PRAAx] subModLattice p B A r := by
     let Qinv := localSmithInv p Qmat r
     have hANz := hSplit.andE₁
@@ -301,10 +293,7 @@ theorem peDivRect_modLen_eq (p e A B r : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     have h1 : Γ ⊢[PRAAx] zle (ZT.ofNat (succ (natVal p (determinant B r)))) (ZT.ofNat e) :=
       ZT.ofNat_le hprec
     refine zle_congr ?_ (ZT.eq_refl (ZT.ofNat e)) h1
-    refine ZT.derive ?_
-    have ev := ZT.toZ_eq hvB
-    simp only [ZT.toZ_add, ZT.toZ_ofNat, one, Q.mk_succ, Q.mk_zero, map_add, map_zero] at ev ⊢
-    linear_combination ev
+    ipra_zlc [one] hvB
   have hUni := peDivRect_det_unimodular p e A B r hp hAInt hB.andE₁ hB.andE₂.andE₁ hzPrec hSub
   have hANz := hUni.andE₂.andE₁
   have hDetAEqB := hUni.andE₂.andE₂.andE₁
@@ -326,12 +315,8 @@ theorem peDivRect_modLen_eq (p e A B r : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   have hLA := toZ_modLen p A r e hp hA
   have hLB := toZ_modLen p B r e hp hB
   have hLenEq : Γ ⊢[PRAAx] modLen p A r e ≐ modLen p B r e := by
-    refine ZT.ofNat_inj (ZT.derive ?_)
-    have ea := ZT.toZ_eq hLA
-    have eb := ZT.toZ_eq hLB
-    have ed := ZT.toZ_eq hDetAEqB
-    simp only [ZT.toZ_sub] at ea eb
-    linear_combination ea - eb - ed
+    refine ZT.ofNat_inj ?_
+    ipra_zlc hLA - hLB - hDetAEqB
   exact .andI hA hLenEq
 
 /-! ## Section 1: Module-Lattice Intersection & Relative-Length Calculus -/
@@ -425,16 +410,9 @@ theorem modLen_inter_add_sum (p A B r e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   have hLSum := toZ_modLen p SumL r e hp hSum
   have hLA := toZ_modLen p A r e hp hA
   have hLB := toZ_modLen p B r e hp hB
-  refine ZT.ofNat_inj (ZT.derive ?_)
-  have eW := ZT.toZ_eq hLW
-  have eSum := ZT.toZ_eq hLSum
-  have eA := ZT.toZ_eq hLA
-  have eB := ZT.toZ_eq hLB
-  have eN := ZT.toZ_eq hNoether.andE₂.andE₂
-  have eSD := ZT.toZ_eq hSDet.andE₂
-  dsimp only [W, SumL, S, interModLattice, sumModLattice] at eW eSum eN eSD ⊢
-  simp only [ZT.toZ_sub, ZT.toZ_add, ZT.toZ_ofNat, Q.mk_add, map_add] at eW eSum eA eB eN ⊢
-  linear_combination eW + eSum - eA - eB - eN - eSD
+  refine ZT.ofNat_inj ?_
+  ipra_zlc [W, SumL, S, interModLattice, sumModLattice] hLW + hLSum -
+    hLA - hLB - hNoether.andE₂.andE₂ - hSDet.andE₂
 
 /-- Relative length `len(A / (A ∩ B)) = len(A) ∸ len(A ∩ B)` in `(ℤ_(p)/p^e)^r`. -/
 def relLen (p A B r e : PTm n) : PTm n :=
@@ -1152,12 +1130,7 @@ theorem modLen_dualModLattice (p L r e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   have hDetLInt := determinant_integral p L r hp (integralMatrix_of_integralRect hL.andE₁)
   have hNatL := natVal_eq_value p (determinant L r) hp hDetLInt hL.andE₂.andE₁
   have hZeq : Γ ⊢[PRAAx] ZT.eq (ZT.ofNat (modLen p D r e)) (value p (determinant L r)) := by
-    refine ZT.derive ?_
-    have eLD := ZT.toZ_eq hLD
-    have eDD := ZT.toZ_eq hDD
-    have eLL := ZT.toZ_eq hLL
-    simp only [ZT.toZ_sub] at eLD eLL
-    linear_combination eLD - eDD - eLL
+    ipra_zlc hLD - hDD - hLL
   have hNeq : Γ ⊢[PRAAx] modLen p D r e ≐ natVal p (determinant L r) :=
     ZT.ofNat_inj (ZT.eq_trans hZeq (ZT.eq_symm hNatL))
   exact .andI hNeq hZeq

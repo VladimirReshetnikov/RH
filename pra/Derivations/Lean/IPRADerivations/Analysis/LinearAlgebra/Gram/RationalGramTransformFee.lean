@@ -1,3 +1,4 @@
+import IPRADerivations.Core.SignedLinearCombination
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGramPullback
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixQuotient
 import IPRADerivations.Core.Chain
@@ -584,12 +585,8 @@ theorem transformed_witness_valuation (p Dp C m : PTm n) (hp : Γ ⊢[PRAAx] pri
   have hMul := value_multiply p (determinant Dp m) (determinant (ratInv C m) m) hp hDp hInv.andE₁
   have hProd := congr_value p (determinant (transformedWitness Dp C m) m) _ hp hMul.andE₁
     (determinant_product Dp (ratInv C m) m)
-  refine .andI hProd.andE₁ (ZT.derive ?_)
-  have e1 := ZT.toZ_eq hProd.andE₂
-  have e2 := ZT.toZ_eq hMul.andE₂
-  have e3 := ZT.toZ_eq hInv.andE₂
-  simp only [ZT.toZ_add, ZT.toZ_sub, ZT.toZ_neg] at e1 e2 e3 ⊢
-  linear_combination e1 + e2 + e3
+  refine .andI hProd.andE₁ ?_
+  ipra_zlc hProd.andE₂ + hMul.andE₂ + hInv.andE₂
 
 /-- Whenever `sameCells H₀ (gramMatrix W C m) m`, `v_p(det W) = v_p(det H₀) - 2 v_p(det C)`. -/
 theorem certified_metric_valuation_shift (p H0 W C m : PTm n) (hp : Γ ⊢[PRAAx] prime p)
@@ -602,11 +599,8 @@ theorem certified_metric_valuation_shift (p H0 W C m : PTm n) (hp : Γ ⊢[PRAAx
   have hGram := gram_matrix_value p W C m hp hW hC
   have hEq := congr_value p (determinant H0 m) (determinant (gramMatrix W C m) m) hp hGram.andE₁
     (determinant_congr_matEq H0 (gramMatrix W C m) m hCert)
-  refine .andI hEq.andE₁ (ZT.derive ?_)
-  have e1 := ZT.toZ_eq hEq.andE₂
-  have e2 := ZT.toZ_eq hGram.andE₂
-  simp only [ZT.toZ_add, ZT.toZ_sub, ZT.toZ_mul] at e1 e2 ⊢
-  linear_combination - e1 - e2
+  refine .andI hEq.andE₁ ?_
+  ipra_zlc -hEq.andE₂ - hGram.andE₂
 
 private theorem value_invScale (p B : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hB : Γ ⊢[PRAAx] le one B) :
@@ -715,11 +709,8 @@ theorem scaled_frame_inv_determinant_valuation (b : PTm 2) (p U m x : PTm n)
         (scaleValuationShift b p m x) := by
   have hC := scaled_frame_determinant_valuation b p U m x hp hb hTri hUnit
   have hInv := ratInv_determinant_valuation p (scaledFrame b U m x) m hp hC.andE₁
-  refine .andI hInv.andE₁ (ZT.derive ?_)
-  have e1 := ZT.toZ_eq hInv.andE₂
-  have e2 := ZT.toZ_eq hC.andE₂
-  simp only [ZT.toZ_neg] at e1 e2 ⊢
-  linear_combination e1 - e2
+  refine .andI hInv.andE₁ ?_
+  ipra_zlc hInv.andE₂ - hC.andE₂
 
 /-- Prime valuation of `det(D_p') = det(D_p C⁻¹)` equals `v_p(det D_p) + j_p`. -/
 theorem scaled_frame_witness_valuation (b : PTm 2) (p Dp U m x : PTm n)
@@ -731,11 +722,8 @@ theorem scaled_frame_witness_valuation (b : PTm 2) (p Dp U m x : PTm n)
         (value p (determinant Dp m) + scaleValuationShift b p m x) := by
   have hC := scaled_frame_determinant_valuation b p U m x hp hb hTri hUnit
   have hW := transformed_witness_valuation p Dp (scaledFrame b U m x) m hp hDp hC.andE₁
-  refine .andI hW.andE₁ (ZT.derive ?_)
-  have e1 := ZT.toZ_eq hW.andE₂
-  have e2 := ZT.toZ_eq hC.andE₂
-  simp only [ZT.toZ_add, ZT.toZ_sub, ZT.toZ_neg] at e1 e2 ⊢
-  linear_combination e1 - e2
+  refine .andI hW.andE₁ ?_
+  ipra_zlc hW.andE₂ - hC.andE₂
 
 /-- Prime valuation of `det W = det(diag(a_i b_i))` equals `v_p(det H₀) + 2 j_p`. -/
 theorem scaled_frame_weight_valuation (a b : PTm 2) (p H0 U m x : PTm n)

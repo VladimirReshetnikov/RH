@@ -39,6 +39,25 @@ refine ipra_chain le_trans [hab, ?_, hcd]
 The [regression tests](../Checks/LogicTacticsTests.lean) include nested
 chains and examples where the endpoints fail to match.
 
+## Combining signed equations
+
+Use [`ipra_zlc`](SignedLinearCombination.lean) when all the equations
+in a linear combination are `ZT.eq` proofs. A negative coefficient
+reverses the contribution of that equation. For example, if `h` proves
+`x = y` and `g` proves `u = v`, the following proof derives
+`x + x + v = y + y + u`.
+
+```lean
+example (h : Γ ⊢[PRAAx] ZT.eq x y) (g : Γ ⊢[PRAAx] ZT.eq u v) :
+    Γ ⊢[PRAAx] ZT.eq (x + x + v) (y + y + u) := by
+  ipra_zlc -g + 2 * h
+```
+
+Write coefficients on the left. An optional list such as `[twice]`
+unfolds local definitions. For a mix of natural and signed equations,
+[`ipra_lc`](LinearCombination.lean) accepts `natEq h` and `ZT.toZ_eq g`
+in the same expression.
+
 ## Rewriting recursive expressions
 
 [`ipra_rw`](RewriteTactics.lean) can infer the arguments of a rewrite rule.
