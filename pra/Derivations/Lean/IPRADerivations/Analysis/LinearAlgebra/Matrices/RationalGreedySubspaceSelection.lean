@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCompletedBasisLogBound
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixTraceTactic
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixProducts
 import IPRADerivations.Core.Chain

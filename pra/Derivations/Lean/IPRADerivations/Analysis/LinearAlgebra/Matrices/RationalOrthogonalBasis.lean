@@ -9,7 +9,6 @@ import IPRADerivations.Core.OffsetOrder
 import IPRADerivations.Core.ProdLemmas
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMetricTraceInequalities
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockSchur
-import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGramLogBound
 import IPRADerivations.Foundations.BoundedInduction
 
 /-!
@@ -17,7 +16,7 @@ import IPRADerivations.Foundations.BoundedInduction
 
 General rational linear algebra module (outside `GRH/`) providing root-free primitive-recursive
 Gram-orthogonal projection, column-block absorption, kernel-complement projectors, and full-rank
-auxiliary basis completion with Hadamard / `under` bounds:
+auxiliary basis completion.
 
 1. **Section 1 (Strict positive definiteness, bordered Gram pivots, and full-rank completion)**:
    proves strict positivity of quadratic forms (`quadForm_pos_of_nonzero_entry`,
@@ -35,11 +34,10 @@ auxiliary basis completion with Hadamard / `under` bounds:
    defines primitive-recursive `absorbCols`, `absorbBasis`, `absorbRank`, `absorbSel`,
    `absorbIdx`, `absorbGain`, and exact kernel-complement projector `kernelCompProj`, establishing
    `absorbCols_kernel_complement` and greedy energy contraction `absorbCols_residual_energy_le`.
-4. **Section 4 (Full-rank auxiliary basis completion and two-cohort Gram determinant bound)**:
-   defines `completeBasis` (`absorbBasis` on `identityMat m`), proving `completeBasis_rank_eq_m`,
-   `completeBasis_nonzero_det`, `completeBasis_gram_positivePivots`,
-   `completeBasis_diag_caps_two_cohort`, and `completeBasis_gram_log_under` via
-   `RationalGramLogBound.symmetric_positive_gram_under`.
+4. **Section 4 (Full-rank auxiliary basis completion)** defines `completeBasis` by absorbing
+   the identity matrix, proving `completeBasis_rank_eq_m`, `completeBasis_nonzero_det` and
+   `completeBasis_gram_positivePivots`. For the logarithmic bound on its Gram determinant,
+   see `RationalCompletedBasisLogBound`.
 -/
 
 set_option autoImplicit false
@@ -52,7 +50,7 @@ open_ipra
 open RationalMatrixTranspose (transpose_diagMat)
 open RationalGaussianRealPart (rational_sum_zero)
 open LeanProofs.IPRA.Order (zero_lt_one)
-open LeanProofs.IPRA (one two)
+open LeanProofs.IPRA (one)
 open RationalRepresentationOrder (scalar_one_nonzero)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs)
@@ -66,7 +64,7 @@ open RationalAlgebra
   (add_congr multiply_congr add_commutative add_associative multiply_commutative multiply_associative
    positive_product)
 open RationalArgmin
-  (rationalLE rationalEq subst_rationalLE subst_rationalEq rationalLE_congr rationalEq_congr)
+  (rationalLE rationalEq subst_rationalEq rationalLE_congr rationalEq_congr)
 open RationalArithmetic (add multiply negative recode represents order_of_representations
   subst_add subst_multiply subst_negative)
 open RationalRepresentations (represents_self represents_add)
@@ -81,7 +79,7 @@ open RationalLocalLattice (matMul_hcat_right subMat_zero_at)
 open RationalLocalDefect
   (subMat_matMul subMat_congr_args matEq_nested_subMat matEq_subMat matMul_subMat_rows matMul_subMat_cols)
 open RationalLocalOptimalCarry (transpose_congr_matEq transpose_matMul)
-open RationalDeterminantGramMatrix (gramMatrix subst_gramMatrix)
+open RationalDeterminantGramMatrix (gramMatrix)
 open RationalDivision
   (divide subtract reciprocal positive subst_divide subst_subtract subst_reciprocal subst_positive
    rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans rationalEq_recode
@@ -93,12 +91,12 @@ open RationalGaussianEmbedding
   (scalarZero scalarOne subst_scalarZero subst_scalarOne embed_congr embed_eq_iff embed_multiply)
 open RationalGaussianRealPart (embedBody embed_sum)
 open RationalMatrixAlgebra
-  (isLt condVal subst_isLt subst_condVal isLt_of_lt isLt_of_le isLt_congr condVal_one condVal_zero
-   condVal_congr cell_congr identityMat subst_identityMat identityMat_at identityMat_diag identityMat_off
-   diagMat subst_diagMat matMul_diag_left matEq subst_matEq matEq_intro matEq_at matEq_refl matEq_symm
-   matEq_trans matEq_of_eq matEq_congr matMul subst_matMul matMul_cell_embedding matMul_cell_zero
-   matMul_cell_single matEq_matMul matMul_congr_left matMul_congr_right matMul_assoc matMul_id_left
-   matMul_id_right determinant_congr_matEq)
+  (isLt condVal subst_isLt subst_condVal isLt_of_lt isLt_of_le condVal_one condVal_zero condVal_congr
+   cell_congr identityMat subst_identityMat identityMat_at identityMat_diag identityMat_off diagMat
+   subst_diagMat matMul_diag_left matEq subst_matEq matEq_intro matEq_at matEq_refl matEq_symm matEq_trans
+   matEq_of_eq matEq_congr matMul subst_matMul matMul_cell_embedding matMul_cell_zero matMul_cell_single
+   matEq_matMul matMul_congr_left matMul_congr_right matMul_assoc matMul_id_left matMul_id_right
+   determinant_congr_matEq)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 open RationalSymmetricFactorization
   (symmetric subst_symmetric symmetric_at residual subst_residual residual_congr residual_zero residual_succ
@@ -109,7 +107,7 @@ open RationalTriangularDeterminant (unit_upper_triangular_nonzero)
 open RationalPositiveDefiniteInverse
   (ratInv subst_ratInv ratInv_mul_left ratInv_mul_right ratInv_congr_matEq symmetric_of_matEq_transpose
    symmetric_to_matEq_transpose bilinearForm subst_bilinearForm quadForm subst_quadForm
-   short_vector_coord_box_bound stdBasisVec subst_stdBasisVec stdBasisVec_at bilinearForm_stdBasisVec
+   short_vector_coord_box_bound stdBasisVec subst_stdBasisVec stdBasisVec_at
    pd_diag_positive quadForm_congr_vec)
 open RationalMatrixDistributivity (matMul_add_left matMul_add_right)
 open RationalMatrixTraceAndProjectors
@@ -2951,7 +2949,7 @@ theorem absorbCols_residual_energy_le_vec (G₁ G₂ P₀ V₀ W u M m r₀ k : 
   exact rationalLE_of_rationalEq_right
     (RationalDivision.rationalEq_subtract_congr (rationalEq_refl _) hTrD) hLeD
 
-/-! ## Section 4: Full-Rank Auxiliary Basis Completion and Two-Cohort Gram Determinant Bound -/
+/-! ## Section 4: Full-Rank Auxiliary Basis Completion -/
 
 /-- Full-rank auxiliary basis completion obtained by absorbing `identityMat m` into `V₀` (`m × r₀`). -/
 def completeBasis (G V₀ m r₀ : PTm n) : PTm n :=
@@ -3105,274 +3103,5 @@ theorem completeBasis_nonzero_det (G V₀ m r₀ : PTm n)
   have pos := completeBasis_gram_positivePivots G V₀ m r₀ hGsym hGpos hPos0
   have nz := symmetric_positive_nonzero (metricGram G B m m) m (metricGram_symmetric G B m m hGsym) pos
   exact (metricGram_nonzero_factors nz).andE₂
-
-/-- Packed two-cohort parameters `(r₀, ((a₁, d₁), (a₂, d₂)))` for `GramLogBound` column bounds. -/
-def twoCohortParam (r₀ a₁ d₁ a₂ d₂ : PTm n) : PTm n :=
-  pairT r₀ (pairT (pairT a₁ d₁) (pairT a₂ d₂))
-
-ipra_subst twoCohortParam [subst_pairT]
-
-/-- Numerator body `i < r₀ ↦ a₁`, `r₀ ≤ i ↦ a₂` relative to `y = twoCohortParam r₀ a₁ d₁ a₂ d₂`. -/
-def twoCohortNumBody : PTm 2 :=
-  condVal (isLt (var 0) (fstT (var 1))) (fstT (fstT (sndT (var 1)))) (fstT (sndT (sndT (var 1))))
-
-/-- Denominator body `i < r₀ ↦ d₁`, `r₀ ≤ i ↦ d₂` relative to `y = twoCohortParam r₀ a₁ d₁ a₂ d₂`. -/
-def twoCohortDenBody : PTm 2 :=
-  condVal (isLt (var 0) (fstT (var 1))) (sndT (fstT (sndT (var 1)))) (sndT (sndT (sndT (var 1))))
-
-private theorem subst_ratio {k n : ℕ} (σ : Fin n → PTm k) (A B : PTm n) :
-    Syn.subst σ (RationalGramBound.ratio A B) =
-      RationalGramBound.ratio (Syn.subst σ A) (Syn.subst σ B) := by
-  unfold RationalGramBound.ratio
-  rw [RationalIntegerNormalization.subst_normalize]
-  simp only [ZT.subst, ZT.ofNat, PTm.subst_zero]
-
-private theorem inst2_ratioBody (a d : PTm 2) (i y : PTm n) :
-    inst2 (RationalGramColumnBound.ratioBody a d) i y =
-      RationalGramBound.ratio (inst2 a i y) (inst2 d i y) := by
-  unfold RationalGramColumnBound.ratioBody RationalGramBound.ratio
-  rw [inst2, RationalIntegerNormalization.subst_normalize]
-  simp only [ZT.ofNat, ZT.subst, subst_inst2, PTm.subst_zero,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-
-private theorem ratio_congr {A A' B B' : PTm n}
-    (hA : Γ ⊢[PRAAx] A ≐ A') (hB : Γ ⊢[PRAAx] B ≐ B') :
-    Γ ⊢[PRAAx] RationalGramBound.ratio A B ≐ RationalGramBound.ratio A' B' := by
-  ipra_congr (RationalGramBound.ratio (var 0) (var 1) : PTm 2)
-    with [hA, hB] using [subst_ratio]
-
-private theorem twoCohortNumBody_at (i r₀ a₁ d₁ a₂ d₂ : PTm n) :
-    Γ ⊢[PRAAx] inst2 twoCohortNumBody i (twoCohortParam r₀ a₁ d₁ a₂ d₂) ≐
-      condVal (isLt i r₀) a₁ a₂ := by
-  let y := twoCohortParam r₀ a₁ d₁ a₂ d₂
-  have hSimp : inst2 twoCohortNumBody i y =
-      condVal (isLt i (fstT y)) (fstT (fstT (sndT y))) (fstT (sndT (sndT y))) := by
-    simp only [twoCohortNumBody, inst2, subst_condVal, subst_isLt, subst_fstT, subst_sndT,
-      Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  rw [hSimp]
-  have hR0 : Γ ⊢[PRAAx] fstT y ≐ r₀ := fst_pair r₀ _
-  have hA1 : Γ ⊢[PRAAx] fstT (fstT (sndT y)) ≐ a₁ :=
-    (congrFst (congrFst (snd_pair r₀ _))).eqTrans ((congrFst (fst_pair _ _)).eqTrans (fst_pair a₁ d₁))
-  have hA2 : Γ ⊢[PRAAx] fstT (sndT (sndT y)) ≐ a₂ :=
-    (congrFst (congrSnd (snd_pair r₀ _))).eqTrans ((congrFst (snd_pair _ _)).eqTrans (fst_pair a₂ d₂))
-  exact condVal_congr (isLt_congr (.eqRefl i) hR0) hA1 hA2
-
-private theorem twoCohortDenBody_at (i r₀ a₁ d₁ a₂ d₂ : PTm n) :
-    Γ ⊢[PRAAx] inst2 twoCohortDenBody i (twoCohortParam r₀ a₁ d₁ a₂ d₂) ≐
-      condVal (isLt i r₀) d₁ d₂ := by
-  let y := twoCohortParam r₀ a₁ d₁ a₂ d₂
-  have hSimp : inst2 twoCohortDenBody i y =
-      condVal (isLt i (fstT y)) (sndT (fstT (sndT y))) (sndT (sndT (sndT y))) := by
-    simp only [twoCohortDenBody, inst2, subst_condVal, subst_isLt, subst_fstT, subst_sndT,
-      Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  rw [hSimp]
-  have hR0 : Γ ⊢[PRAAx] fstT y ≐ r₀ := fst_pair r₀ _
-  have hD1 : Γ ⊢[PRAAx] sndT (fstT (sndT y)) ≐ d₁ :=
-    (congrSnd (congrFst (snd_pair r₀ _))).eqTrans ((congrSnd (fst_pair _ _)).eqTrans (snd_pair a₁ d₁))
-  have hD2 : Γ ⊢[PRAAx] sndT (sndT (sndT y)) ≐ d₂ :=
-    (congrSnd (congrSnd (snd_pair r₀ _))).eqTrans ((congrSnd (snd_pair _ _)).eqTrans (snd_pair a₂ d₂))
-  exact condVal_congr (isLt_congr (.eqRefl i) hR0) hD1 hD2
-
-private theorem twoCohortNumBody_lt {i r₀ a₁ d₁ a₂ d₂ : PTm n}
-    (hi : Γ ⊢[PRAAx] lt i r₀) :
-    Γ ⊢[PRAAx] inst2 twoCohortNumBody i (twoCohortParam r₀ a₁ d₁ a₂ d₂) ≐ a₁ :=
-  (twoCohortNumBody_at i r₀ a₁ d₁ a₂ d₂).eqTrans (condVal_one (isLt_of_lt hi))
-
-private theorem twoCohortNumBody_ge {i r₀ a₁ d₁ a₂ d₂ : PTm n}
-    (hi : Γ ⊢[PRAAx] le r₀ i) :
-    Γ ⊢[PRAAx] inst2 twoCohortNumBody i (twoCohortParam r₀ a₁ d₁ a₂ d₂) ≐ a₂ :=
-  (twoCohortNumBody_at i r₀ a₁ d₁ a₂ d₂).eqTrans (condVal_zero (isLt_of_le hi))
-
-private theorem twoCohortDenBody_lt {i r₀ a₁ d₁ a₂ d₂ : PTm n}
-    (hi : Γ ⊢[PRAAx] lt i r₀) :
-    Γ ⊢[PRAAx] inst2 twoCohortDenBody i (twoCohortParam r₀ a₁ d₁ a₂ d₂) ≐ d₁ :=
-  (twoCohortDenBody_at i r₀ a₁ d₁ a₂ d₂).eqTrans (condVal_one (isLt_of_lt hi))
-
-private theorem twoCohortDenBody_ge {i r₀ a₁ d₁ a₂ d₂ : PTm n}
-    (hi : Γ ⊢[PRAAx] le r₀ i) :
-    Γ ⊢[PRAAx] inst2 twoCohortDenBody i (twoCohortParam r₀ a₁ d₁ a₂ d₂) ≐ d₂ :=
-  (twoCohortDenBody_at i r₀ a₁ d₁ a₂ d₂).eqTrans (condVal_zero (isLt_of_le hi))
-
-/-- Splitting a finite product `∏_{i < r₀ + g} f(i, y)` into two constant-value cohorts `v₁^{r₀} * v₂^g`. -/
-theorem natProd_split_const (f : PTm 2) (r₀ g v₁ v₂ y : PTm n)
-    (h1 : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift r₀) ⟶
-      inst2 f (var 0) (Syn.shift y) ≐ Syn.shift v₁))
-    (h2 : Γ ⊢[PRAAx] .all (le (Syn.shift r₀) (var 0) ⟶
-      inst2 f (var 0) (Syn.shift y) ≐ Syn.shift v₂)) :
-    Γ ⊢[PRAAx] RationalGramColumnBound.natProd f (r₀ + g) y ≐ pw v₁ r₀ * pw v₂ g := by
-  refine (prod_split_at f r₀ g y).eqTrans (congrMul (prod_const_of f r₀ v₁ y h1)
-    (prod_const_of (offB f) g v₂ (pairT r₀ y) ?_))
-  ipra_enter [_hi] with [h2] using [subst_pairT, subst_inst2, Syn.subst_subst]
-  ipra_scope i _ _ shifting [r₀, y]
-  refine (inst2_offB_pair f i r₀' y').eqTrans ?_
-  ipra_elim h2 at (r₀' + i) with [le_add_right r₀' i] using
-    [r₀', y', Syn.shift, subst_inst2, Syn.subst_subst]
-
-/-- Two-cohort diagonal entry bounds for `gramMatrix G (completeBasis G V₀ m r₀) m`. -/
-theorem completeBasis_diag_caps_two_cohort (G V₀ m r₀ a₁ d₁ a₂ d₂ : PTm n)
-    (hGsym : Γ ⊢[PRAAx] symmetric G m) (hGpos : Γ ⊢[PRAAx] positivePivots G m)
-    (hPos0 : Γ ⊢[PRAAx] positivePivots (metricGram G V₀ m r₀) r₀)
-    (hV₀Cap : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift r₀) ⟶
-      rationalLE (quadForm (Syn.shift G) (colVec (Syn.shift V₀) (Syn.shift m) (var 0)) (Syn.shift m))
-        (Syn.shift (RationalGramBound.ratio a₁ d₁))))
-    (hGCap : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m) ⟶
-      rationalLE (cell (Syn.shift G) (var 0) (var 0))
-        (Syn.shift (RationalGramBound.ratio a₂ d₂)))) :
-    Γ ⊢[PRAAx] RationalPositiveDefiniteHadamard.gramDiagonalCaps
-      (RationalGramColumnBound.ratioBody twoCohortNumBody twoCohortDenBody)
-      (gramMatrix G (completeBasis G V₀ m r₀) m) m
-      (twoCohortParam r₀ a₁ d₁ a₂ d₂) := by
-  unfold RationalPositiveDefiniteHadamard.gramDiagonalCaps
-  refine .allI (.impI ?_)
-  let G₁ := Syn.shift G
-  let V₀₁ := Syn.shift V₀
-  let m₁ := Syn.shift m
-  let r₀₁ := Syn.shift r₀
-  let a₁₁ := Syn.shift a₁
-  let d₁₁ := Syn.shift d₁
-  let a₂₁ := Syn.shift a₂
-  let d₂₁ := Syn.shift d₂
-  let B₁ := completeBasis G₁ V₀₁ m₁ r₀₁
-  let gain₁ := completeBasisGain G₁ V₀₁ m₁ r₀₁
-  let idx₁ := completeBasisIdx G₁ V₀₁ m₁ r₀₁
-  let y₁ := twoCohortParam r₀₁ a₁₁ d₁₁ a₂₁ d₂₁
-  let i : PTm (n + 1) := var 0
-  let Δ := lt i m₁ :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt i m₁ := Prf.hyp0
-  have hShiftSym : Syn.shift (gramMatrix G (completeBasis G V₀ m r₀) m) = gramMatrix G₁ B₁ m₁ := by
-    dsimp only [G₁, V₀₁, m₁, r₀₁, B₁]
-    simp only [Syn.shift, subst_gramMatrix, subst_completeBasis]
-  have hShiftParam : Syn.shift (twoCohortParam r₀ a₁ d₁ a₂ d₂) = y₁ := by
-    dsimp only [r₀₁, a₁₁, d₁₁, a₂₁, d₂₁, y₁]
-    simp only [Syn.shift, subst_twoCohortParam]
-  rw [hShiftSym, hShiftParam, inst2_ratioBody]
-  have hGsym₁ : Δ ⊢[PRAAx] symmetric G₁ m₁ := by
-    simpa only [Δ, G₁, m₁, Fm.shift, Syn.shift, subst_symmetric] using hGsym.shift.wk
-  have hGpos₁ : Δ ⊢[PRAAx] positivePivots G₁ m₁ := by
-    simpa only [Δ, G₁, m₁, Fm.shift, Syn.shift, subst_positivePivots] using hGpos.shift.wk
-  have hPos0₁ : Δ ⊢[PRAAx] positivePivots (metricGram G₁ V₀₁ m₁ r₀₁) r₀₁ := by
-    simpa only [Δ, G₁, V₀₁, m₁, r₀₁, Fm.shift, Syn.shift, subst_positivePivots,
-      subst_metricGram] using hPos0.shift.wk
-  have hRK := completeBasis_rank_eq_m G₁ V₀₁ m₁ r₀₁ hGsym₁ hGpos₁ hPos0₁
-  have hM : Δ ⊢[PRAAx] m₁ ≐ r₀₁ + gain₁ := hRK.andE₂.andE₁
-  have hSub : Δ ⊢[PRAAx] matEq (subMat B₁ zero zero m₁ r₀₁) V₀₁ m₁ r₀₁ := hRK.andE₂.andE₂.andE₂.andE₁
-  have hIdx : Δ ⊢[PRAAx] absorbIdxMatch B₁ (identityMat m₁) m₁ r₀₁ idx₁ gain₁ m₁ :=
-    hRK.andE₂.andE₂.andE₂.andE₂
-  have hDiagEq := metricGram_diag_eq_quadForm G₁ B₁ m₁ m₁ i hi
-  refine .orE (lt_or_le i r₀₁) ?_ ?_
-  · let Δ₁ := lt i r₀₁ :: Δ
-    have hiR₀ : Δ₁ ⊢[PRAAx] lt i r₀₁ := Prf.hyp0
-    have hColEq : Δ₁ ⊢[PRAAx] matEq (colVec B₁ m₁ i) (colVec V₀₁ m₁ i) m₁ one :=
-      colVec_eq_subMat_colVec hSub.wk hiR₀
-    have hQF : Δ₁ ⊢[PRAAx] rationalEq (cell (gramMatrix G₁ B₁ m₁) i i)
-        (quadForm G₁ (colVec V₀₁ m₁ i) m₁) :=
-      rationalEq_trans hDiagEq.wk (quadForm_congr_vec hColEq)
-    have hBound : Δ₁ ⊢[PRAAx] rationalLE (quadForm G₁ (colVec V₀₁ m₁ i) m₁)
-        (RationalGramBound.ratio a₁₁ d₁₁) := by
-      have hAll := ((hV₀Cap.allOpen.wk (ψ := lt i m₁)).wk (ψ := lt i r₀₁)).impE hiR₀
-      simpa only [Δ₁, Δ, G₁, V₀₁, m₁, r₀₁, a₁₁, d₁₁, i, Syn.shift, subst_ratio] using hAll
-    have hRatio : Δ₁ ⊢[PRAAx] RationalGramBound.ratio (inst2 twoCohortNumBody i y₁)
-        (inst2 twoCohortDenBody i y₁) ≐ RationalGramBound.ratio a₁₁ d₁₁ :=
-      ratio_congr (twoCohortNumBody_lt hiR₀) (twoCohortDenBody_lt hiR₀)
-    exact rationalLE_of_rationalEq (rationalEq_symm hQF) (rationalEq_of_eq hRatio.eqSymm) hBound
-  · let Δ₂ := le r₀₁ i :: Δ
-    have hge : Δ₂ ⊢[PRAAx] le r₀₁ i := Prf.hyp0
-    let s : PTm (n + 1) := PTm.monus i r₀₁
-    have hiSum : Δ₂ ⊢[PRAAx] lt i (r₀₁ + gain₁) := lt_congr (.eqRefl i) hM.wk hi.wk
-    have hsLt : Δ₂ ⊢[PRAAx] lt s gain₁ := Order.monus_lt_of_le_of_lt_add hge hiSum
-    have hiEq : Δ₂ ⊢[PRAAx] i ≐ r₀₁ + s := eq_add_of_le hge
-    have hAt : Δ₂ ⊢[PRAAx] lt (cell idx₁ zero s) m₁ ⋏
-        matEq (colVec B₁ m₁ (r₀₁ + s)) (colVec (identityMat m₁) m₁ (cell idx₁ zero s)) m₁ one := by
-      have ha := (hIdx.wk (ψ := le r₀₁ i)).allE s
-      simp only [absorbIdxMatch, Fm.subst_imp, subst_lt, Fm.subst_and, subst_cell,
-        subst_matEq, subst_colVec, Syn.subst_var, Syn.inst_zero, PTm.subst_zero,
-        PTm.subst_add, PTm.subst_succ, subst_inst_shift] at ha
-      exact ha.impE hsLt
-    let j : PTm (n + 1) := cell idx₁ zero s
-    have hjLt : Δ₂ ⊢[PRAAx] lt j m₁ := hAt.andE₁
-    have hColAdd : Δ₂ ⊢[PRAAx] matEq (colVec B₁ m₁ i) (colVec B₁ m₁ (r₀₁ + s)) m₁ one := by
-      apply matEq_of_eq
-      ipra_congr (colVec (var 0) (var 1) (var 2) : PTm 3)
-        with [.eqRefl B₁, .eqRefl m₁, hiEq] using [subst_colVec]
-    have hColStd : Δ₂ ⊢[PRAAx] matEq (colVec B₁ m₁ i) (stdBasisVec m₁ j) m₁ one :=
-      ipra_chain matEq_trans [hColAdd, hAt.andE₂, colVec_identityMat_eq_stdBasisVec m₁ j hjLt]
-    have hQeq : Δ₂ ⊢[PRAAx] rationalEq (cell (gramMatrix G₁ B₁ m₁) i i) (cell G₁ j j) :=
-      ipra_chain rationalEq_trans [hDiagEq.wk, quadForm_congr_vec hColStd,
-        bilinearForm_stdBasisVec G₁ m₁ j j hjLt hjLt]
-    have hBound : Δ₂ ⊢[PRAAx] rationalLE (cell G₁ j j) (RationalGramBound.ratio a₂₁ d₂₁) := by
-      have hGCapS : Δ₂ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m₁) ⟶
-          rationalLE (cell (Syn.shift G₁) (var 0) (var 0))
-            (Syn.shift (RationalGramBound.ratio a₂₁ d₂₁))) := by
-        simpa only [Δ₂, Δ, i, r₀₁, G₁, m₁, a₂₁, d₂₁, Fm.shift, Fm.subst_all, Fm.subst_imp,
-          subst_lt, subst_rationalLE, subst_cell, subst_ratio, Syn.subst_shift, Syn.up_zero,
-          Syn.up_succ, Syn.shift, Syn.subst_subst, Syn.subst_var] using
-          (hGCap.shift.wk (ψ := lt i m₁)).wk (ψ := le r₀₁ i)
-      have hAll := hGCapS.allE j
-      simp only [Fm.subst_imp, subst_lt, subst_rationalLE, subst_cell, Syn.subst_var,
-        Syn.inst_zero, subst_inst_shift] at hAll
-      exact hAll.impE hjLt
-    have hRatio : Δ₂ ⊢[PRAAx] RationalGramBound.ratio (inst2 twoCohortNumBody i y₁)
-        (inst2 twoCohortDenBody i y₁) ≐ RationalGramBound.ratio a₂₁ d₂₁ :=
-      ratio_congr (twoCohortNumBody_ge hge) (twoCohortDenBody_ge hge)
-    exact rationalLE_of_rationalEq (rationalEq_symm hQeq) (rationalEq_of_eq hRatio.eqSymm) hBound
-
-/-- Certified logarithmic Gram determinant bound (`D · log|det(Bᵀ G B)| ≤ γ` and `det B ≠ 0`) for
-the completed full-rank auxiliary basis `B = completeBasis G V₀ m r₀`, separating the initial `r₀`
-columns bounded by `a₁ / d₁` from the `m - r₀` fallback columns bounded by `a₂ / d₂`. -/
-theorem completeBasis_gram_log_under (G V₀ m r₀ a₁ d₁ a₂ d₂ D : PTm n) (α₁ α₂ γ : ZT n)
-    (hD : Γ ⊢[PRAAx] le one D)
-    (hGsym : Γ ⊢[PRAAx] symmetric G m) (hGpos : Γ ⊢[PRAAx] positivePivots G m)
-    (hPos0 : Γ ⊢[PRAAx] positivePivots (metricGram G V₀ m r₀) r₀)
-    (hV₀Cap : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift r₀) ⟶
-      rationalLE (quadForm (Syn.shift G) (colVec (Syn.shift V₀) (Syn.shift m) (var 0)) (Syn.shift m))
-        (Syn.shift (RationalGramBound.ratio a₁ d₁))))
-    (hGCap : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m) ⟶
-      rationalLE (cell (Syn.shift G) (var 0) (var 0))
-        (Syn.shift (RationalGramBound.ratio a₂ d₂))))
-    (hRate1 : Γ ⊢[PRAAx] RationalLogarithmRate.under a₁ d₁ D α₁)
-    (hRate2 : Γ ⊢[PRAAx] RationalLogarithmRate.under a₂ d₂ D α₂)
-    (hγ : Γ ⊢[PRAAx] zle (ZT.ofNat r₀ * α₁ + ZT.ofNat (PTm.monus m r₀) * α₂) γ) :
-    let B := completeBasis G V₀ m r₀
-    let Q := determinant (gramMatrix G B m) m
-    Γ ⊢[PRAAx] nonzero (determinant B m) ⋏ nonzero Q ⋏
-      RationalLogarithmRate.under (zabs (numeratorOf Q)) (denominatorOf Q) D γ := by
-  intro B Q
-  let y := twoCohortParam r₀ a₁ d₁ a₂ d₂
-  let gain := completeBasisGain G V₀ m r₀
-  have hBnz := completeBasis_nonzero_det G V₀ m r₀ hGsym hGpos hPos0
-  have hCaps := completeBasis_diag_caps_two_cohort G V₀ m r₀ a₁ d₁ a₂ d₂ hGsym hGpos hPos0 hV₀Cap hGCap
-  have hd : Γ ⊢[PRAAx] RationalGramColumnBound.positiveDens twoCohortDenBody m y := by
-    have hd₁ := hRate1.andE₁.andE₂
-    have hd₂ := hRate2.andE₁.andE₂
-    ipra_enter [_hi] with [hd₁, hd₂] using [y, subst_twoCohortParam]
-    refine .orE (lt_or_le (var 0) (Syn.shift r₀)) ?_ ?_
-    · exact le_congr (.eqRefl one) (twoCohortDenBody_lt Prf.hyp0).eqSymm hd₁.wk
-    · exact le_congr (.eqRefl one) (twoCohortDenBody_ge Prf.hyp0).eqSymm hd₂.wk
-  have hRK := completeBasis_rank_eq_m G V₀ m r₀ hGsym hGpos hPos0
-  have hM : Γ ⊢[PRAAx] m ≐ r₀ + gain := hRK.andE₂.andE₁
-  have hGainEq := (congrMonus hM (.eqRefl r₀)).eqTrans (add_monus' gain r₀)
-  have hNumEq := (congrAp2 (prodF twoCohortNumBody) hM (.eqRefl y)).eqTrans
-    (natProd_split_const twoCohortNumBody r₀ gain a₁ a₂ y
-      (by ipra_enter [hi] using [y, subst_twoCohortParam]; exact twoCohortNumBody_lt hi)
-      (by ipra_enter [hi] using [y, subst_twoCohortParam]; exact twoCohortNumBody_ge hi))
-  have hDenEq := (congrAp2 (prodF twoCohortDenBody) hM (.eqRefl y)).eqTrans
-    (natProd_split_const twoCohortDenBody r₀ gain d₁ d₂ y
-      (by ipra_enter [hi] using [y, subst_twoCohortParam]; exact twoCohortDenBody_lt hi)
-      (by ipra_enter [hi] using [y, subst_twoCohortParam]; exact twoCohortDenBody_ge hi))
-  have hP1 := RationalLogarithmRate.power r₀ hD hRate1
-  have hP2 := RationalLogarithmRate.power gain hD hRate2
-  have hProd := RationalLogarithmRate.product hD hP1 hP2
-  have hAlphaEq : Γ ⊢[PRAAx] ZT.eq (ZT.ofNat r₀ * α₁ + ZT.ofNat gain * α₂)
-      (ZT.ofNat r₀ * α₁ + ZT.ofNat (PTm.monus m r₀) * α₂) := by
-    have eg := natEq hGainEq
-    apply ZT.derive
-    simp only [ZT.toZ_add, ZT.toZ_mul, ZT.toZ_ofNat]
-    rw [eg]
-  have hRate := RationalLogarithmRate.under_congr hD hNumEq.eqSymm hDenEq.eqSymm (.eqRefl D) hAlphaEq hProd
-  have hGram := RationalGramLogBound.symmetric_positive_gram_under
-    twoCohortNumBody twoCohortDenBody G B m y D
-    (ZT.ofNat r₀ * α₁ + ZT.ofNat (PTm.monus m r₀) * α₂) γ
-    hD hGsym hGpos hBnz hd hCaps hRate hγ
-  exact .andI hBnz hGram
 
 end LeanProofs.IPRA.Analysis.RationalOrthogonalBasis

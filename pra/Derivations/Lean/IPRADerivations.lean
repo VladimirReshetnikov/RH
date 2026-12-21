@@ -5484,6 +5484,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianSplitDiagonal
 import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianSplitNeighborBounds
 import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianSplitNeighborIntegrality
 import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianSplitNeighborSupport
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCompletedBasisLogBound
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalEmbeddedProduct
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalActionScale
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalScaleTests
