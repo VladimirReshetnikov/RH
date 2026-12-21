@@ -32,9 +32,8 @@ ipra_subst permutedCells [Syn.subst_shift,Syn.shift_subst,subst_permutedRow]
 theorem permuted_at (a : Γ ⊢[PRAAx] permutedCells P A B h z)
     (hi : Γ ⊢[PRAAx] lt i h) (hj : Γ ⊢[PRAAx] lt j h) :
     Γ ⊢[PRAAx] rationalEq (cell A (inst2 P i z) (inst2 P j z)) (cell B i j) := by
-  have row : Γ ⊢[PRAAx] permutedRow P A B h z i := by
-    ipra_elim a at i with [hi] using [permutedCells,subst_permutedRow]
-  ipra_elim row at j with [hj] using [permutedRow,subst_rationalEq,subst_cell,subst_inst2]
+  ipra_elim a at i with [hi] using [permutedCells,subst_permutedRow]
+    at j with [hj] using [permutedRow,subst_rationalEq,subst_cell,subst_inst2]
 
 theorem contract_embeds (c : Γ ⊢[PRAAx] contract P Q h z) : Γ ⊢[PRAAx] embeds P Q h h z := by
   unfold embeds

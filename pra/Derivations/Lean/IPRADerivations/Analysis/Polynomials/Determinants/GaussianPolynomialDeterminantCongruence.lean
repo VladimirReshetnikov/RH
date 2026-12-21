@@ -38,8 +38,7 @@ ipra_subst matrixEntries [Syn.subst_shift, Syn.shift_subst]
 theorem matrix_entries_at (M P m L r j : PTm n) (h : Γ ⊢[PRAAx] matrixEntries M P m L)
     (hr : Γ ⊢[PRAAx] lt r m) (hj : Γ ⊢[PRAAx] lt j m) :
     Γ ⊢[PRAAx] entriesEqual (cell M r j) (cell P r j) (succ L) := by
-  have rows : Γ ⊢[PRAAx] rowEntries M P m L r := by ipra_elim h at r with [hr] using [matrixEntries]
-  ipra_elim rows at j with [hj] using [rowEntries]
+  ipra_elim h at r with [hr] using [matrixEntries] at j with [hj] using [rowEntries]
 
 theorem factor_entries (M P m L w j : PTm n) (h : Γ ⊢[PRAAx] matrixEntries M P m L)
     (hj : Γ ⊢[PRAAx] lt j m) : Γ ⊢[PRAAx] entriesEqual (factor M m w j) (factor P m w j) (succ L) :=

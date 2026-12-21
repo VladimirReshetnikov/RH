@@ -103,8 +103,7 @@ ipra_subst functionZeros [Syn.subst_shift, Syn.shift_subst]
 theorem point_distinct_at (L i j : PTm n) (h : Γ ⊢[PRAAx] pointDistinct L)
     (hi : Γ ⊢[PRAAx] lt i (length L)) (hj : Γ ⊢[PRAAx] lt j (length L)) (hij : Γ ⊢[PRAAx] lt i j) : Γ ⊢[PRAAx]
     neg (valueEqual (abscissa L j) (abscissa L i) ⋏ valueEqual (ordinate L j) (ordinate L i)) := by
-  have inner : Γ ⊢[PRAAx] pointDistinctFrom L i := by ipra_elim h at i with [hi] using [pointDistinct]
-  ipra_elim inner at j with [hj, hij] using [pointDistinctFrom, neg]
+  ipra_elim h at i with [hi] using [pointDistinct] at j with [hj, hij] using [pointDistinctFrom, neg]
 theorem curve_at (F m L i : PTm n) (h : Γ ⊢[PRAAx] curveZeros F m L)
     (hi : Γ ⊢[PRAAx] lt i (length L)) : Γ ⊢[PRAAx]
     evaluate (monicValues F m (abscissa L i)) (ordinate L i) ≐ qzero := by

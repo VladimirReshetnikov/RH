@@ -161,13 +161,11 @@ ipra_subst diagonalProduct
 theorem below_at (A m r j : PTm n) (h : Γ ⊢[PRAAx] belowZeros A m)
     (hr : Γ ⊢[PRAAx] lt r m) (hj : Γ ⊢[PRAAx] lt j m) (hjr : Γ ⊢[PRAAx] lt j r) :
     Γ ⊢[PRAAx] recode (cell A r j) ≐ qzero := by
-  have row : Γ ⊢[PRAAx] belowRow A m r := by ipra_elim h at r with [hr] using [belowZeros]
-  ipra_elim row at j with [hj, hjr] using [belowRow]
+  ipra_elim h at r with [hr] using [belowZeros] at j with [hj, hjr] using [belowRow]
 theorem above_at (A m r j : PTm n) (h : Γ ⊢[PRAAx] aboveZeros A m)
     (hr : Γ ⊢[PRAAx] lt r m) (hj : Γ ⊢[PRAAx] lt j m) (hrj : Γ ⊢[PRAAx] lt r j) :
     Γ ⊢[PRAAx] recode (cell A r j) ≐ qzero := by
-  have row : Γ ⊢[PRAAx] aboveRow A m r := by ipra_elim h at r with [hr] using [aboveZeros]
-  ipra_elim row at j with [hj, hrj] using [aboveRow]
+  ipra_elim h at r with [hr] using [aboveZeros] at j with [hj, hrj] using [aboveRow]
 
 theorem zero_factor_product (A m w j : PTm n) (hj : Γ ⊢[PRAAx] lt j m)
     (hZero : Γ ⊢[PRAAx] recode (cell A (digit m w j) j) ≐ qzero) : Γ ⊢[PRAAx] rawProduct A m w ≐ qzero := by

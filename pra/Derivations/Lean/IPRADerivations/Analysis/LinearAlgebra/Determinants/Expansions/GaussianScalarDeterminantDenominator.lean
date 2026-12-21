@@ -60,9 +60,7 @@ ipra_subst cellsHaveDen [subst_rowHasDen, Syn.subst_shift, Syn.shift_subst]
 
 theorem cell_has_den_at (A M N E i j : PTm n) (h : Γ ⊢[PRAAx] cellsHaveDen A M N E)
     (hi : Γ ⊢[PRAAx] lt i M) (hj : Γ ⊢[PRAAx] lt j N) : Γ ⊢[PRAAx] hasDen (cell A i j) E := by
-  have row : Γ ⊢[PRAAx] rowHasDen A N E i := by
-    ipra_elim h at i with [hi] using [cellsHaveDen]
-  ipra_elim row at j with [hj] using [rowHasDen]
+  ipra_elim h at i with [hi] using [cellsHaveDen] at j with [hj] using [rowHasDen]
 
 private theorem raw_product_has_den (A N w E : PTm n) (hE : Γ ⊢[PRAAx] le one E)
     (h : Γ ⊢[PRAAx] cellsHaveDen A N N E) : Γ ⊢[PRAAx] hasDen (rawProduct A N w) (pw E N) := by

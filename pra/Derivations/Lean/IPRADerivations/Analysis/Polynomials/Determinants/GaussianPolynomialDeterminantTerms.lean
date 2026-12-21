@@ -70,9 +70,7 @@ ipra_subst term
 theorem cell_length (M m L r j : PTm n) (h : Γ ⊢[PRAAx] tableShape M m L)
     (hr : Γ ⊢[PRAAx] lt r m) (hj : Γ ⊢[PRAAx] lt j m) : Γ ⊢[PRAAx]
     length (cell M r j) ≐ succ L := by
-  have row : Γ ⊢[PRAAx] rowCells M m L r := by
-    ipra_elim h.andE₂.andE₂ at r with [hr]
-  ipra_elim row at j with [hj] using [rowCells]
+  ipra_elim h.andE₂.andE₂ at r with [hr] at j with [hj] using [rowCells]
 
 theorem factor_length (M m L w j : PTm n) (h : Γ ⊢[PRAAx] tableShape M m L)
     (hj : Γ ⊢[PRAAx] lt j m) : Γ ⊢[PRAAx] length (factor M m w j) ≐ succ L :=

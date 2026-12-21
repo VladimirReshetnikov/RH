@@ -132,9 +132,7 @@ ipra_subst cellValuesEqual [Syn.subst_shift, Syn.shift_subst]
 theorem cell_value_at (M N m z y r j : PTm n) (h : Γ ⊢[PRAAx] cellValuesEqual M N m z y)
     (hr : Γ ⊢[PRAAx] lt r m) (hj : Γ ⊢[PRAAx] lt j m) : Γ ⊢[PRAAx]
     evaluate (cell M r j) z ≐ evaluate (cell N r j) y := by
-  have row : Γ ⊢[PRAAx] rowValuesEqual M N m r z y := by
-    ipra_elim h at r with [hr] using [cellValuesEqual]
-  ipra_elim row at j with [hj] using [rowValuesEqual]
+  ipra_elim h at r with [hr] using [cellValuesEqual] at j with [hj] using [rowValuesEqual]
 
 /-- The SAME original scalarProduct program observes only the bounded cells.
 No table shape is required until evaluation of the polynomial determinant. -/
@@ -187,9 +185,7 @@ ipra_subst scalarCellsEqual [Syn.subst_shift, Syn.shift_subst]
 theorem scalar_cell_at (A B m r j : PTm n) (h : Γ ⊢[PRAAx] scalarCellsEqual A B m)
     (hr : Γ ⊢[PRAAx] lt r m) (hj : Γ ⊢[PRAAx] lt j m) : Γ ⊢[PRAAx]
     GaussianRationalValueEquality.valueEqual (cell A r j) (cell B r j) := by
-  have row : Γ ⊢[PRAAx] scalarRowEqual A B m r := by
-    ipra_elim h at r with [hr] using [scalarCellsEqual]
-  ipra_elim row at j with [hj] using [scalarRowEqual]
+  ipra_elim h at r with [hr] using [scalarCellsEqual] at j with [hj] using [scalarRowEqual]
 
 theorem scalar_det_congr (A B m : PTm n) (h : Γ ⊢[PRAAx] scalarCellsEqual A B m) : Γ ⊢[PRAAx] scalarDet A m ≐ scalarDet B m := by
   refine determinant_evaluation_congr _ _ _ _ _ _ _ (constant_shape _ _) (constant_shape _ _) ?_

@@ -52,9 +52,7 @@ ipra_subst input
 theorem coefficient_at (a b : PR 3) (N x w i m : PTm n)
     (h : Γ ⊢[PRAAx] coefficientEquivalent a b N x w) (hi : Γ ⊢[PRAAx] le i N) : Γ ⊢[PRAAx]
     distanceBounded (ap3 a i m x) (ap3 b i m w) two (unit m) := by
-  have rule : Γ ⊢[PRAAx] coefficientDiagonal a b i x w := by
-    ipra_elim h at i with [hi] using [coefficientEquivalent]
-  ipra_elim rule at m using [coefficientDiagonal]
+  ipra_elim h at i with [hi] using [coefficientEquivalent] at m using [coefficientDiagonal]
 
 theorem coefficient_reflexive (a : PR 3) (N x : PTm n) : Γ ⊢[PRAAx]
     coefficientEquivalent a a N x x := by

@@ -756,9 +756,7 @@ ipra_subst zeroUpperRight [subst_zeroUpperRightRow, subst_lt, Syn.subst_shift, S
 theorem zeroUpperRight_at {M p q i j : PTm n} (h : Γ ⊢[PRAAx] zeroUpperRight M p q)
     (hi : Γ ⊢[PRAAx] lt i p) (hj : Γ ⊢[PRAAx] lt j q) :
     Γ ⊢[PRAAx] rationalEq (cell M i (p + j)) scalarZero := by
-  have row : Γ ⊢[PRAAx] zeroUpperRightRow M p q i := by
-    ipra_elim h at i with [hi] using [zeroUpperRight]
-  ipra_elim row at j with [hj] using [zeroUpperRightRow]
+  ipra_elim h at i with [hi] using [zeroUpperRight] at j with [hj] using [zeroUpperRightRow]
 
 theorem matEq_blockLowerTri_of_zeroUpperRight (M p q : PTm n)
     (hzero : Γ ⊢[PRAAx] zeroUpperRight M p q) :

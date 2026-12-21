@@ -47,9 +47,8 @@ theorem key_injective (sep : Γ ⊢[PRAAx] distinctKeys K key N x)
     (hj : Γ ⊢[PRAAx] lt j N) (aj : Γ ⊢[PRAAx] neg (inst2 K j x ≐ zero))
     (eq : Γ ⊢[PRAAx] inst2 key i x ≐ inst2 key j x) :
     Γ ⊢[PRAAx] i ≐ j := by
-  have row : Γ ⊢[PRAAx] distinctFrom K key N x i := by
-    ipra_elim sep at i with [hi,ai] using [distinctKeys,subst_distinctFrom,subst_inst2]
-  ipra_elim row at j with [hj,aj,eq] using [distinctFrom,subst_inst2]
+  ipra_elim sep at i with [hi,ai] using [distinctKeys,subst_distinctFrom,subst_inst2]
+    at j with [hj,aj,eq] using [distinctFrom,subst_inst2]
 
 private theorem no_violation (ran : Γ ⊢[PRAAx] boundedKeys K key N R x)
     (hi : Γ ⊢[PRAAx] lt i N) :

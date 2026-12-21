@@ -47,9 +47,8 @@ theorem separates_at (h : Γ ⊢[PRAAx] separates K A B N x u v)
     (hj : Γ ⊢[PRAAx] lt j N) (b : Γ ⊢[PRAAx] neg (inst2 K j x ≐ zero))
     (e : Γ ⊢[PRAAx] inst2 A i u ≐ inst2 A j u)
     (f : Γ ⊢[PRAAx] inst2 B i v ≐ inst2 B j v) : Γ ⊢[PRAAx] i ≐ j := by
-  have step : Γ ⊢[PRAAx] separatesFrom K A B N x u v i := by
-    ipra_elim h at i with [hi,a] using [separates,subst_separatesFrom,subst_inst2]
-  ipra_elim step at j with [hj,b,e,f] using [separatesFrom,subst_inst2]
+  ipra_elim h at i with [hi,a] using [separates,subst_separatesFrom,subst_inst2]
+    at j with [hj,b,e,f] using [separatesFrom,subst_inst2]
 
 private def first (K : PTm 2) : PTm 2 := inst2 K (var 0) (fstT (var 1))
 

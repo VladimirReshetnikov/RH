@@ -45,9 +45,7 @@ theorem join (h : Γ ⊢[PRAAx] laws E N z) (hi : Γ ⊢[PRAAx] lt i N)
     (a : Γ ⊢[PRAAx] inst3 E i k z ≐ zero) (b : Γ ⊢[PRAAx] inst3 E j k z ≐ zero) :
     Γ ⊢[PRAAx] inst3 E i j z ≐ zero := by
   have r := (laws_at h hi).andE₂
-  have c : Γ ⊢[PRAAx] common E N z i j := by
-    ipra_elim r at j with [hj] using [row,subst_common]
-  ipra_elim c at k with [hk,a,b] using [common,subst_inst3]
+  ipra_elim r at j with [hj] using [row,subst_common] at k with [hk,a,b] using [common,subst_inst3]
 
 def trial (E : PTm 3) : PTm 2 := inst3 E (var 0) (fstT (var 1)) (sndT (var 1))
 def least (E : PTm 3) (N z i : PTm n) := mu (trial E) N (pairT i z)

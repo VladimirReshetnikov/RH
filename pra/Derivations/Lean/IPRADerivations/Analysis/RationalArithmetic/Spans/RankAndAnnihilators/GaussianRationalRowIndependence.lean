@@ -88,8 +88,7 @@ theorem first_row_at (B v N j : PTm n) (h : Γ ⊢[PRAAx] firstRow B v N) (hj : 
 theorem later_rows_at (A B R N i j : PTm n) (h : Γ ⊢[PRAAx] laterRows A B R N)
     (hi : Γ ⊢[PRAAx] lt i R) (hj : Γ ⊢[PRAAx] lt j N) :
     Γ ⊢[PRAAx] cell B (succ i) j ≐ cell A i j := by
-  have row : Γ ⊢[PRAAx] laterRow A B i N := by ipra_elim h at i with [hi] using [laterRows]
-  ipra_elim row at j with [hj] using [laterRow]
+  ipra_elim h at i with [hi] using [laterRows] at j with [hj] using [laterRow]
 
 private def tailBody : PTm 2 := entry (var 1) (succ (var 0))
 private def tail (C R : PTm n) : PTm n := sequence tailBody R C

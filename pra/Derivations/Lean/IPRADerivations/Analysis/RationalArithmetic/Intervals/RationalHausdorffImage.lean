@@ -90,11 +90,8 @@ theorem localLaw_at (s t : Side) (f : PR 2) (S T d e A B x i j : PTm n)
     (h : Γ ⊢[PRAAx] localLaw s t f S T d e A B x)
     (hi : Γ ⊢[PRAAx] lt i (length (source s S T))) (hj : Γ ⊢[PRAAx] lt j (length (source t S T))) :
     Γ ⊢[PRAAx] localPair s t f S T d e A B x i j := by
-  have first : Γ ⊢[PRAAx] .all (lt (var 0) (length (source t (Syn.shift S) (Syn.shift T))) ⟶
-      localPair s t f (Syn.shift S) (Syn.shift T) (Syn.shift d) (Syn.shift e)
-        (Syn.shift A) (Syn.shift B) (Syn.shift x) (Syn.shift i) (var 0)) := by
-    ipra_elim h at i with [hi] using [localLaw, LeanProofs.IPRA.AnalyticNumberTheory.Fermat.subst_up_shift']
-  ipra_elim first at j with [hj]
+  ipra_elim h at i with [hi] using [localLaw, LeanProofs.IPRA.AnalyticNumberTheory.Fermat.subst_up_shift']
+    at j with [hj]
 
 /-- The reverse finite law is derived from symmetry, not another hypothesis. -/
 theorem reverse_law (f : PR 2) (S T d e A B x : PTm n) (h : Γ ⊢[PRAAx] finiteLaw f S T d e A B x) :

@@ -95,8 +95,7 @@ theorem entries_at (P Q m i : PTm n) (h : Γ ⊢[PRAAx] entriesEqual P Q m) (hi 
   ipra_elim h at i with [hi] using [entriesEqual]
 theorem distinct_at (P m i j : PTm n) (h : Γ ⊢[PRAAx] distinct P m)
     (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j i) : Γ ⊢[PRAAx] neg (entry P i ≐ entry P j) := by
-  have hfrom : Γ ⊢[PRAAx] distinctFrom P i := by ipra_elim h at i with [hi] using [distinct]
-  ipra_elim hfrom at j with [hj] using [distinctFrom, neg]
+  ipra_elim h at i with [hi] using [distinct] at j with [hj] using [distinctFrom, neg]
 
 theorem encode_bound (P m : PTm n) (h : Γ ⊢[PRAAx] range P m) : Γ ⊢[PRAAx] lt (encode P m) (horizon m) := by
   have all : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m) ⟶

@@ -46,9 +46,8 @@ ipra_subst zeroRows [Syn.subst_shift, Syn.shift_subst]
 
 theorem row_zero_at (E H R c r j : PTm n) (h : Γ ⊢[PRAAx] zeroRows E H R c) (hr : Γ ⊢[PRAAx] lt r R)
     (hu : Γ ⊢[PRAAx] unmarked H c r) (hj : Γ ⊢[PRAAx] lt j c) : Γ ⊢[PRAAx] pivot E r j ≐ qzero := by
-  have all : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift c) ⟶ pivot (Syn.shift E) (Syn.shift r) (var 0) ≐ qzero) := by
-    ipra_elim h at r with [hr, hu] using [zeroRows, Foundations.BoundedFormulas.subst_up_shift']
-  ipra_elim all at j with [hj]
+  ipra_elim h at r with [hr, hu] using [zeroRows, Foundations.BoundedFormulas.subst_up_shift']
+    at j with [hj]
 
 theorem unmarked_before (A R N c r : PTm n) (h : Γ ⊢[PRAAx] unmarked (history A R N (succ c)) (succ c) r) :
     Γ ⊢[PRAAx] unmarked (history A R N c) c r := by

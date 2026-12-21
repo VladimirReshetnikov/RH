@@ -65,8 +65,7 @@ ipra_subst cellsEqual [subst_up_shift']
 
 theorem cells_equal_at (E E' m r j : PTm n) (h : Γ ⊢[PRAAx] cellsEqual E E' m)
     (hr : Γ ⊢[PRAAx] lt r m) (hj : Γ ⊢[PRAAx] lt j m) : Γ ⊢[PRAAx] cell E r j ≐ cell E' r j := by
-  have rowEq : Γ ⊢[PRAAx] rowCellsEqual E E' m r := by ipra_elim h at r with [hr] using [cellsEqual]
-  ipra_elim rowEq at j with [hj] using [rowCellsEqual]
+  ipra_elim h at r with [hr] using [cellsEqual] at j with [hj] using [rowCellsEqual]
 
 theorem tables_equal (f g : PTm 3) (m k x y : PTm n)
     (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift m) ⟶

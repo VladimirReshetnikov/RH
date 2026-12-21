@@ -36,8 +36,7 @@ ipra_subst cellsEqual [Syn.subst_shift,Syn.shift_subst,subst_rowEqual]
 theorem cell_equal_at (A B m i j : PTm n) (h : Γ ⊢[PRAAx] cellsEqual A B m)
     (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j m) :
     Γ ⊢[PRAAx] cell A i j ≐ cell B i j := by
-  have r : Γ ⊢[PRAAx] rowEqual A B m i := by ipra_elim h at i with [hi] using [cellsEqual]
-  ipra_elim r at j with [hj] using [rowEqual]
+  ipra_elim h at i with [hi] using [cellsEqual] at j with [hj] using [rowEqual]
 
 theorem product_congr_at (A B C D m i j : PTm n)
     (left : Γ ⊢[PRAAx] cellsEqual A C m) (right : Γ ⊢[PRAAx] cellsEqual B D m)

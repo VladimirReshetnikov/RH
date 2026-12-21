@@ -21,7 +21,9 @@ This module provides:
   last named `.imp` premise), automatically shifting and weakening any carried
   outer derivations into the resulting context;
 * `ipra_elim h at t (with [p₁, ...])? (using [l₁, ...])?`: instantiate a
-  universally quantified derivation `h` at `t` and discharge premises;
+  universally quantified derivation `h` at `t` and discharge premises.
+  Repeat `at` for interleaved quantifiers and implications, for example
+  `ipra_elim h at i with [hi] at j with [hj]`;
 * `ipra_qfind_upto N with P (hQF)? [l₁, ...]?` and `ipra_qfind_at`: run
   (bounded) quantifier-free induction directly on a goal matching `P[N]`;
 * `ipra_step [hI, hlt] (with [h₁, ...])? (using [l₁, ...])?`: return an induction
@@ -280,30 +282,56 @@ elab_rules : tactic
           evalTactic (← `(tactic| simp (config := { failIfUnchanged := false })
             [$simpLemmas,*] at $[$locTerms]* ⊢))
 
-/-- `ipra_elim h at t (with [p₁, …])? (using [l₁, …])?`: instantiate a universally
-quantified derivation `h` at `t` and apply modus ponens with `[p₁, …]`. -/
-syntax "ipra_elim " term " at " term (" with " "[" term,* "]")?
-  (" using " "[" Lean.Parser.Tactic.simpLemma,* "]")? : tactic
+namespace LeanProofs.IPRA.BinderTactics
 
+open Lean
+
+/-- Apply the object-language premises in order. -/
+def applyPremises (proof : Term) (premises : Array Term) : MacroM Term := do
+  let mut result := proof
+  for p in premises do
+    result ← `(term| LeanProofs.ConciseIPRA.Prf.impE $result $p)
+  return result
+
+/-- Bind the result of one specialization. Keep the syntax for named
+specialization in its own module so that importing the binder tactics
+alone leaves `as` available as an identifier. -/
+def mkSpecialization (h t : Term) (name : Ident) (premises : Array Term)
+    (extra : Array (TSyntax ``Lean.Parser.Tactic.simpLemma)) : MacroM Lean.Syntax.Tactic := do
+  let step ← `(tactic| (
+    have $name := LeanProofs.ConciseIPRA.Prf.allE $t $h
+    simp -failIfUnchanged [LeanProofs.ConciseIPRA.Syn.inst_zero,
+      LeanProofs.ConciseIPRA.Syn.subst_inst_shift, $extra,*] at $name:ident))
+  if premises.isEmpty then return step
+  let result ← applyPremises name premises
+  `(tactic| ($step; replace $name := $result))
+
+end LeanProofs.IPRA.BinderTactics
+
+syntax ipraElimStep := " at " term (" with " "[" term,* "]")?
+  (" using " "[" Lean.Parser.Tactic.simpLemma,* "]")?
+
+/-- Instantiate one universal quantifier at each `at` and apply the corresponding
+premises before proceeding. Each step has its own optional substitution lemmas.
+For example, `ipra_elim h at i with [hi] at j with [hj]` uses a proof of
+`∀ i, P i → ∀ j, Q i j → R i j`. -/
+syntax "ipra_elim " term ipraElimStep+ : tactic
+
+open LeanProofs.IPRA.BinderTactics in
 macro_rules
-  | `(tactic| ipra_elim $h at $t $[with [$ps,*]]? $[using [$ls,*]]?) => do
-    let extra : Array (Lean.TSyntax ``Lean.Parser.Tactic.simpLemma) := match ls with
-      | some ls => ls.getElems
-      | none => #[]
+  | `(tactic| ipra_elim $h at $t $[with [$ps,*]]? $[using [$ls,*]]? $rest:ipraElimStep*) => do
+    let extra := (ls.map (·.getElems)).getD #[]
+    let premises := (ps.map (·.getElems)).getD #[]
+    if !rest.isEmpty then
+      let name ← `(ident| intermediate)
+      let step ← mkSpecialization h t name premises extra
+      return ← `(tactic| ($step; ipra_elim $name $rest:ipraElimStep*))
     let step ← `(tactic| simpa [LeanProofs.ConciseIPRA.Syn.inst_zero,
         LeanProofs.ConciseIPRA.Syn.subst_inst_shift, $extra,*]
         using LeanProofs.ConciseIPRA.Prf.allE $t $h)
-    match ps with
-    | none => return step
-    | some ps =>
-      let elems := ps.getElems
-      if elems.isEmpty then
-        return step
-      else
-        let mut acc : Lean.Term ← `(term| ?_)
-        for p in elems do
-          acc ← `(term| LeanProofs.ConciseIPRA.Prf.impE $acc $p)
-        `(tactic| (refine $acc; $step))
+    if premises.isEmpty then return step
+    let target ← applyPremises (← `(term| ?_)) premises
+    `(tactic| (refine $target; $step))
 
 /-- `ipra_qfind_upto N with P (hQF)? [l₁, …]?`: bounded quantifier-free induction matching `P[N]`. -/
 syntax "ipra_qfind_upto " term " with " term:max (" (" term ")")? (" [" Lean.Parser.Tactic.simpLemma,* "]")? : tactic

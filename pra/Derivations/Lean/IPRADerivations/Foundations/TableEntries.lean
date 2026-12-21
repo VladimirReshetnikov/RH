@@ -70,8 +70,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 theorem sameCells_at {A B M N i j : PTm n} (h : Γ ⊢[PRAAx] sameCells A B M N)
     (hi : Γ ⊢[PRAAx] lt i M) (hj : Γ ⊢[PRAAx] lt j N) :
     Γ ⊢[PRAAx] cell A i j ≐ cell B i j := by
-  ipra_specialize h at i as r with [hi] using [sameCells]
-  ipra_elim r at j with [hj] using [sameList, cell]
+  ipra_elim h at i with [hi] using [sameCells] at j with [hj] using [sameList, cell]
 
 private def coordinateBody : PTm 3 := cell (var 2) (var 0) (var 1)
 

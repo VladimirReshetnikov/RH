@@ -144,6 +144,40 @@ private example {n : ℕ} {Γ : List (Fm PTm n)} (t : PTm n)
     Γ ⊢[PRAAx] wrappedPred t t := by
   ipra_elim h at t using [wrappedPred]
 
+section RepeatedElimination
+
+variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+private example (a i j : PTm n)
+    (h : Γ ⊢[PRAAx] Fm.all ((var 0 ≐ Syn.shift a) ⟶
+      Fm.all ((var 0 ≐ var 1) ⟶ (var 1 ≐ var 0))))
+    (hi : Γ ⊢[PRAAx] i ≐ a) (hj : Γ ⊢[PRAAx] j ≐ i) :
+    Γ ⊢[PRAAx] i ≐ j := by
+  fail_if_success ipra_elim h at i at j with [hi, hj]
+  fail_if_success ipra_elim h at i with [hi] at j with [hi]
+  ipra_elim h at i with [hi] at j with [hj]
+
+private def inner (i : PTm n) : Fm PTm n := .all ((var 0 ≐ Syn.shift i) ⟶ (Syn.shift i ≐ var 0))
+private def outer (a : PTm n) : Fm PTm n := .all ((var 0 ≐ Syn.shift a) ⟶ inner (var 0))
+
+private theorem subst_inner {m : ℕ} (σ : Fin n → PTm m) (i : PTm n) :
+    (inner i).subst σ = inner (Syn.subst σ i) := by
+  simp [inner, Syn.subst_up_shift]
+
+private example (a i j : PTm n) (h : Γ ⊢[PRAAx] outer a)
+    (hi : Γ ⊢[PRAAx] i ≐ a) (hj : Γ ⊢[PRAAx] j ≐ i) :
+    Γ ⊢[PRAAx] i ≐ j := by
+  ipra_elim h at i with [hi] using [outer, subst_inner]
+    at j with [hj] using [inner]
+
+-- The generated proof must not capture the local term named `intermediate`.
+private example (intermediate : PTm n)
+    (h : Γ ⊢[PRAAx] Fm.all (Fm.all (Fm.all (var 0 ≐ var 0)))) :
+    Γ ⊢[PRAAx] intermediate ≐ intermediate := by
+  ipra_elim h at intermediate at intermediate at intermediate
+
+end RepeatedElimination
+
 /-! ## `ipra_qfind_upto` and `ipra_qfind_at` checks (including `(by trivial)` QF default) -/
 
 private example {n : ℕ} {Γ : List (Fm PTm n)} (N : PTm n) :

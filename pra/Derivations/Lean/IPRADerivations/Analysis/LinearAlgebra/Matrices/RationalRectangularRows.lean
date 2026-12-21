@@ -30,8 +30,8 @@ ipra_subst rows [subst_integralRow,Syn.subst_shift,Syn.shift_subst]
 
 theorem at_cell {p A M K i j : PTm n} (h : Γ ⊢[PRAAx] rows p A M K)
     (hi : Γ ⊢[PRAAx] lt i M) (hj : Γ ⊢[PRAAx] lt j K) : Γ ⊢[PRAAx] integral p (cell A i j) := by
-  ipra_specialize h at i as r with [hi] using [rows,subst_integralRow]
-  ipra_elim r at j with [hj] using [integralRow,subst_integral,subst_cell]
+  ipra_elim h at i with [hi] using [rows,subst_integralRow]
+    at j with [hj] using [integralRow,subst_integral,subst_cell]
 
 theorem compose (p A B M N K : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (a : Γ ⊢[PRAAx] rows p A M N) (b : Γ ⊢[PRAAx] rows p B N K) :

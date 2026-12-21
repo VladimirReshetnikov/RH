@@ -90,9 +90,8 @@ theorem matDivisible_at {p k A M N i j : PTm n}
     (h : Γ ⊢[PRAAx] matDivisible p k A M N)
     (hi : Γ ⊢[PRAAx] lt i M) (hj : Γ ⊢[PRAAx] lt j N) :
     Γ ⊢[PRAAx] qDivisible p k (cell A i j) := by
-  have r : Γ ⊢[PRAAx] matDivisibleRow p k A N i := by
-    ipra_elim h at i with [hi] using [matDivisible, subst_matDivisibleRow]
-  ipra_elim r at j with [hj] using [matDivisibleRow, subst_qDivisible, subst_cell]
+  ipra_elim h at i with [hi] using [matDivisible, subst_matDivisibleRow]
+    at j with [hj] using [matDivisibleRow, subst_qDivisible, subst_cell]
 
 theorem matDivisible_congr_exp {p j k A M N : PTm n} (hk : Γ ⊢[PRAAx] j ≐ k)
     (h : Γ ⊢[PRAAx] matDivisible p j A M N) : Γ ⊢[PRAAx] matDivisible p k A M N := by

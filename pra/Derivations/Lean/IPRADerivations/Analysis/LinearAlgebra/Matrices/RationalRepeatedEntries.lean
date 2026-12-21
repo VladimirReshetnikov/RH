@@ -48,9 +48,8 @@ theorem repeated_at (e : Γ ⊢[PRAAx] repeatedEntries p A L h R z)
     ipra_elim e at a with [ha] using [repeatedEntries,subst_repeatedFrom]
   have g : Γ ⊢[PRAAx] repeatedPair p A L R z a b := by
     ipra_elim f at b with [hb] using [repeatedFrom,subst_repeatedPair]
-  have u : Γ ⊢[PRAAx] repeatedRow p A L R z a b i := by
-    ipra_elim g at i with [hi] using [repeatedPair,subst_repeatedRow]
-  ipra_elim u at j with [hj] using [repeatedRow,subst_repeatedCell]
+  ipra_elim g at i with [hi] using [repeatedPair,subst_repeatedRow]
+    at j with [hj] using [repeatedRow,subst_repeatedCell]
 
 #print axioms repeated_at
 

@@ -45,14 +45,14 @@ ipra_subst auxiliary [subst_auxiliaryRow,Syn.subst_shift,Syn.shift_subst]
 theorem tail_at (a : Γ ⊢[PRAAx] tailColumns p A h k l d)
     (ht : Γ ⊢[PRAAx] lt t h) (hi : Γ ⊢[PRAAx] lt i l) (hj : Γ ⊢[PRAAx] le k i) :
     Γ ⊢[PRAAx] coefficients p (cell A t i) (succ d) := by
-  ipra_specialize a at t as b with [ht] using [tailColumns,subst_tailRow]
-  ipra_elim b at i with [hi,hj] using [tailRow,subst_coefficients,subst_cell]
+  ipra_elim a at t with [ht] using [tailColumns,subst_tailRow]
+    at i with [hi,hj] using [tailRow,subst_coefficients,subst_cell]
 
 theorem auxiliary_at (a : Γ ⊢[PRAAx] auxiliary p A X h k l d)
     (ht : Γ ⊢[PRAAx] lt t h) (hi : Γ ⊢[PRAAx] lt i l) (hj : Γ ⊢[PRAAx] le k i) :
     Γ ⊢[PRAAx] coefficients p (product (cell A t i) X d d) (succ (d+d)) := by
-  ipra_specialize a at t as b with [ht] using [auxiliary,subst_auxiliaryRow]
-  ipra_elim b at i with [hi,hj] using [auxiliaryRow,subst_coefficients,subst_product,subst_cell]
+  ipra_elim a at t with [ht] using [auxiliary,subst_auxiliaryRow]
+    at i with [hi,hj] using [auxiliaryRow,subst_coefficients,subst_product,subst_cell]
 
 theorem auxiliary_of_integral (hp : Γ ⊢[PRAAx] prime p)
     (ha : Γ ⊢[PRAAx] tailColumns p A h k l d)

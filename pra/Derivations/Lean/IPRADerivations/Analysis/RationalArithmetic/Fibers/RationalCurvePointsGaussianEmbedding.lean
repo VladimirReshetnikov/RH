@@ -73,8 +73,7 @@ ipra_subst functionZeros [Syn.subst_shift, Syn.shift_subst]
 theorem distinct_at (L i j : PTm n) (h : Γ ⊢[PRAAx] distinct L)
     (hi : Γ ⊢[PRAAx] lt i (length L)) (hj : Γ ⊢[PRAAx] lt j (length L)) (hij : Γ ⊢[PRAAx] lt i j) :
     Γ ⊢[PRAAx] neg (rationalEq (abscissa L j) (abscissa L i) ⋏ rationalEq (ordinate L j) (ordinate L i)) := by
-  have outer : Γ ⊢[PRAAx] distinctFrom L i := by ipra_elim h at i with [hi] using [distinct]
-  ipra_elim outer at j with [hj, hij] using [distinctFrom, neg]
+  ipra_elim h at i with [hi] using [distinct] at j with [hj, hij] using [distinctFrom, neg]
 
 private theorem rational_equal_of_embedded {u v a b : PTm n} (ha : Γ ⊢[PRAAx] a ≐ embed u) (hb : Γ ⊢[PRAAx] b ≐ embed v)
     (h : Γ ⊢[PRAAx] valueEqual a b) : Γ ⊢[PRAAx] rationalEq u v := by

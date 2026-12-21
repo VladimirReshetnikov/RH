@@ -56,8 +56,8 @@ ipra_subst weightedTail [subst_weightedRow,Syn.subst_shift,Syn.shift_subst]
 theorem weighted_at (src : Γ ⊢[PRAAx] weightedTail p a A h k l d)
     (ht : Γ ⊢[PRAAx] lt t h) (hi : Γ ⊢[PRAAx] lt i l) (hj : Γ ⊢[PRAAx] le k i) :
     Γ ⊢[PRAAx] RationalWeightedLocal.coefficients p a (cell A t i) (succ d) := by
-  ipra_specialize src at t as row with [ht] using [weightedTail,subst_weightedRow]
-  ipra_elim row at i with [hi,hj] using [weightedRow,RationalWeightedLocal.subst_coefficients,subst_cell]
+  ipra_elim src at t with [ht] using [weightedTail,subst_weightedRow]
+    at i with [hi,hj] using [weightedRow,RationalWeightedLocal.subst_coefficients,subst_cell]
 
 theorem auxiliary_of_weights (hp : Γ ⊢[PRAAx] prime p)
     (inv : Γ ⊢[PRAAx] multiply a b ≐ scalarOne)

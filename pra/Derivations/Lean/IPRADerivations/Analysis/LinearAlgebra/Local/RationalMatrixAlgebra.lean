@@ -466,8 +466,7 @@ ipra_subst matEq [Syn.subst_shift, Syn.shift_subst]
 theorem matEq_at {A B M N i j : PTm n} (h : Γ ⊢[PRAAx] matEq A B M N)
     (hi : Γ ⊢[PRAAx] lt i M) (hj : Γ ⊢[PRAAx] lt j N) :
     Γ ⊢[PRAAx] rationalEq (cell A i j) (cell B i j) := by
-  ipra_specialize h at i as row with [hi] using [matEq]
-  ipra_elim row at j with [hj] using [matEqRow]
+  ipra_elim h at i with [hi] using [matEq] at j with [hj] using [matEqRow]
 
 /-- To compare two entries, look up their codes and compare the represented rationals. -/
 theorem rationalEq_of_lookups {A B i j x y : PTm n}
@@ -673,9 +672,7 @@ ipra_subst wellFormedRect [Syn.subst_shift, Syn.shift_subst]
 theorem wellFormedRect_at {A M N i j : PTm n} (h : Γ ⊢[PRAAx] wellFormedRect A M N)
     (hi : Γ ⊢[PRAAx] lt i M) (hj : Γ ⊢[PRAAx] lt j N) :
     Γ ⊢[PRAAx] RationalNormalForm.wellFormed (cell A i j) := by
-  have row : Γ ⊢[PRAAx] wellFormedRow A N i := by
-    ipra_elim h at i with [hi] using [wellFormedRect]
-  ipra_elim row at j with [hj] using [wellFormedRow]
+  ipra_elim h at i with [hi] using [wellFormedRect] at j with [hj] using [wellFormedRow]
 
 theorem wellFormedRect_intro (A M N : PTm n)
     (h : (lt (var 0) (Syn.shift (Syn.shift N)) :: lt (var 1) (Syn.shift (Syn.shift M)) ::
@@ -707,9 +704,7 @@ ipra_subst integralRect [Syn.subst_shift, Syn.shift_subst]
 theorem integralRect_at {p A M N i j : PTm n} (h : Γ ⊢[PRAAx] integralRect p A M N)
     (hi : Γ ⊢[PRAAx] lt i M) (hj : Γ ⊢[PRAAx] lt j N) :
     Γ ⊢[PRAAx] integral p (cell A i j) := by
-  have row : Γ ⊢[PRAAx] integralRectRow p A N i := by
-    ipra_elim h at i with [hi] using [integralRect]
-  ipra_elim row at j with [hj] using [integralRectRow]
+  ipra_elim h at i with [hi] using [integralRect] at j with [hj] using [integralRectRow]
 
 theorem integralRect_intro (p A M N : PTm n)
     (h : (lt (var 0) (Syn.shift (Syn.shift N)) :: lt (var 1) (Syn.shift (Syn.shift M)) ::

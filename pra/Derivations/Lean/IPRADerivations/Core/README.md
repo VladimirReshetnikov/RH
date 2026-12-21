@@ -32,6 +32,21 @@ carry proofs through every new assumption, including unnamed ones. A proof
 can use a local name for the context even when the goal spells it out.
 [These examples](../Checks/BinderTacticsTests.lean) cover both directions.
 
+### Instantiating successive quantifiers
+
+For a derivation `h` of `∀ i, P i → ∀ j, Q i j → R i j`, supply each
+index and its premise in order.
+
+```lean
+ipra_elim h at i with [hi] at j with [hj]
+```
+
+Each `at` can take its own `using` list. For instance,
+[`sameCells_at`](../Foundations/TableEntries.lean) unfolds the table
+relation at the row index and the list relation at the column index.
+If the row proof will be used more than once, keep it with
+[`ipra_specialize`](SpecializeTactic.lean).
+
 ### Substitution under a binder
 
 Use `Syn.subst_up_shift` to rewrite

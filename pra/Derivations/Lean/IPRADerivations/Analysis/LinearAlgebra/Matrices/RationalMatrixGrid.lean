@@ -54,10 +54,9 @@ theorem gridEq_at (h : Γ ⊢[PRAAx] gridEq A B m N) (hi : Γ ⊢[PRAAx] lt i m)
     (ht : Γ ⊢[PRAAx] lt t (succ N)) :
     Γ ⊢[PRAAx] scalarDot (matrix A m (succ N)) (powerColumn (gridPoint t) (succ N)) (succ N) i zero ≐
       scalarDot (matrix B m (succ N)) (powerColumn (gridPoint t) (succ N)) (succ N) i zero := by
-  have row : Γ ⊢[PRAAx] gridEqRow A B m N i := by
-    ipra_elim h at i with [hi] using [gridEq,subst_gridEqRow]
-  ipra_elim row at t with [ht] using [gridEqRow,subst_scalarDot,subst_matrix,
-    subst_powerColumn,subst_gridPoint]
+  ipra_elim h at i with [hi] using [gridEq,subst_gridEqRow]
+    at t with [ht] using [gridEqRow,subst_scalarDot,subst_matrix,
+      subst_powerColumn,subst_gridPoint]
 
 theorem row_evaluation (C N i z : PTm n) :
     Γ ⊢[PRAAx] scalarDot C (powerColumn z (succ N)) (succ N) i zero ≐
