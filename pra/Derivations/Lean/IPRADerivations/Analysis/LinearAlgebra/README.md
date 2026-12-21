@@ -357,6 +357,25 @@ semidefinite, so their sum proves `B⁻¹ ⪯ A⁻¹`. The proof of
 [`loewnerLe_ratInv`](Matrices/RationalLoewnerAndFischer.lean) uses
 `posSemiDef_metricGram` twice and `posSemiDef_matAdd` once.
 
+### Passing from positive definite to semidefinite inputs
+
+Suppose a scalar test `f` is nonnegative on positive definite matrices,
+and `f(A + εI) = f(A) + ε f(I)` for a symmetric positive semidefinite
+matrix `A`. Then `f(A) ≥ 0`. The proof in
+[`nonneg_of_identity_perturbation`](Matrices/RationalSpectralAndTraceBounds.lean)
+uses a single rational choice. If `f(A) < 0`, set
+
+```text
+ε = −f(A) / (1 + f(I)).
+```
+
+Then `ε > 0`, so `A + εI` is positive definite. Yet its test value
+is `f(A) / (1 + f(I)) < 0`, a contradiction.
+
+The trace bound uses the test `X ↦ tr(X B)`. The
+[Kronecker product proof](Matrices/RationalSchurProductAndOppenheim.lean)
+applies the same rule twice to `vᵀ (X ⊗ Y) v`, varying one factor at a time.
+
 ### Why the Schur product preserves nonnegativity
 
 Write `A ∘ B` for entrywise multiplication. If `A` is symmetric, set

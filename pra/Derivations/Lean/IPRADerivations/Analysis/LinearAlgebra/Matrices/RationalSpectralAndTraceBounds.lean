@@ -16,6 +16,7 @@ General rational linear algebra module (outside `GRH/`) proving:
 1. **Section 1 — Rational Positivity Dichotomy, Epsilon Elimination & PSD/SPD Trace Calculus**:
    - `nonneg_or_neg_pos`, `not_nonneg_of_neg_pos`, `nonneg_of_add_pos_mul_nonneg`: rational
      trichotomy and exact epsilon-perturbation elimination (passing from `A + ε I ≻ 0` to `A ⪰ 0`).
+   - `nonneg_of_identity_perturbation` reduces a scalar inequality to positive definite inputs.
    - `posSemiDef_diag_nonneg`, `posSemiDef_trace_nonneg`, `posDef_trace_pos`,
      `diag_le_trace_of_posSemiDef`.
    - `trace_mul_posDef_posSemiDef_nonneg`, `trace_mul_posSemiDef_nonneg`: `0 ≤ tr(A B)` for PSD `A, B`.
@@ -417,40 +418,45 @@ theorem trace_mul_posDef_posSemiDef_nonneg {A B m : PTm n}
   exact rationalLE_congr (.eqRefl _) tr.eqSymm
     (trace_pivot_metric_nonneg hPosA (posSemiDef_metricGram B (transpose L m m) m m hPSDB))
 
-/-- If `A` and `B` are symmetric and PSD, then `0 ≤ tr(A B)`. -/
+/-- Extend a nonnegativity test from positive definite to positive semidefinite matrices.
+The only linearity requirement is `f (A + εI) = f A + ε f I`. We need the test in
+extended contexts because we choose a rational `ε` under the assumption `f A < 0`. -/
+theorem nonneg_of_identity_perturbation (f : PTm n → PTm n) {A m : PTm n}
+    (hSym : Γ ⊢[PRAAx] symmetric A m) (hPSD : Γ ⊢[PRAAx] posSemiDef A m)
+    (hRay : ∀ ε, Γ ⊢[PRAAx] rationalEq (f (matAdd A (scaleMat ε (identityMat m) m m) m m))
+      (add (f A) (multiply ε (f (identityMat m)))))
+    (hPos : ∀ Δ : List (Fm PTm n), Γ ⊆ Δ → ∀ X,
+      (Δ ⊢[PRAAx] symmetric X m) → (Δ ⊢[PRAAx] positivePivots X m) →
+      (Δ ⊢[PRAAx] rationalLE scalarZero (f X))) :
+    Γ ⊢[PRAAx] rationalLE scalarZero (f A) := by
+  have hI := hPos Γ (List.Subset.refl _) (identityMat m)
+    (symmetric_identityMat m) (positivePivots_identityMat m)
+  refine nonneg_of_add_pos_mul_nonneg hI ?_
+  intro ε hε
+  let Δ := positive (negative (f A)) :: Γ
+  let E := scaleMat ε (identityMat m) m m
+  have hE := positivePivots_scaleMat ε (identityMat m) m hε
+    (symmetric_identityMat m) (positivePivots_identityMat m)
+  have hES : Δ ⊢[PRAAx] symmetric E m := symmetric_scaleMat ε (identityMat m) m (symmetric_identityMat m)
+  have hQ := hPos Δ (List.subset_cons_self _ _) (matAdd A E m m)
+    (symmetric_matAdd A E m hSym.wk hES)
+    (positivePivots_congr_matEq (matAdd_comm E A m m)
+      (positivePivots_matAdd_psd E A m hES hE hSym.wk hPSD.wk))
+  exact rationalLE_of_rationalEq_right (hRay ε).wk hQ
+
+/-- If `A` is symmetric and both quadratic forms are nonnegative, then `0 ≤ tr(A B)`. -/
 theorem trace_mul_posSemiDef_nonneg {A B m : PTm n}
     (hSymA : Γ ⊢[PRAAx] symmetric A m) (hPSDA : Γ ⊢[PRAAx] posSemiDef A m)
     (hPSDB : Γ ⊢[PRAAx] posSemiDef B m) :
     Γ ⊢[PRAAx] rationalLE scalarZero (matTrace (matMul A B m m m) m) := by
-  refine nonneg_of_add_pos_mul_nonneg (posSemiDef_trace_nonneg hPSDB) ?_
-  intro ε hEps
-  let Δ := positive (negative (matTrace (matMul A B m m m) m)) :: Γ
-  let Aε := matAdd A (scaleMat ε (identityMat m) m m) m m
-  have hEpsI_sym : Δ ⊢[PRAAx] symmetric (scaleMat ε (identityMat m) m m) m :=
-    symmetric_scaleMat ε (identityMat m) m (symmetric_identityMat m)
-  have hEpsI_pos : Δ ⊢[PRAAx] positivePivots (scaleMat ε (identityMat m) m m) m :=
-    positivePivots_scaleMat ε (identityMat m) m hEps (symmetric_identityMat m) (positivePivots_identityMat m)
-  have hAε_sym : Δ ⊢[PRAAx] symmetric Aε m := symmetric_matAdd A _ m hSymA.wk hEpsI_sym
-  have hAε_pos : Δ ⊢[PRAAx] positivePivots Aε m :=
-    positivePivots_matAdd_psd (scaleMat ε (identityMat m) m m) A m hEpsI_sym hEpsI_pos hSymA.wk hPSDA.wk
-      |> positivePivots_congr_matEq (matAdd_comm (scaleMat ε (identityMat m) m m) A m m)
-  have hPosTr : Δ ⊢[PRAAx] rationalLE scalarZero (matTrace (matMul Aε B m m m) m) :=
-    trace_mul_posDef_posSemiDef_nonneg hAε_sym hAε_pos hPSDB.wk
-  have hMulEq : Δ ⊢[PRAAx] matEq (matMul Aε B m m m)
-      (matAdd (matMul A B m m m) (scaleMat ε B m m) m m) m m := by
-    have p1 : Δ ⊢[PRAAx] matEq (matMul Aε B m m m)
-        (matAdd (matMul A B m m m) (matMul (scaleMat ε (identityMat m) m m) B m m m) m m) m m :=
-      matMul_add_left A (scaleMat ε (identityMat m) m m) B m m m
-    have p2 : Δ ⊢[PRAAx] matEq (matMul (scaleMat ε (identityMat m) m m) B m m m)
-        (scaleMat ε B m m) m m :=
-      matEq_trans (scaleMat_mul_right ε (identityMat m) B m m m)
-        (scaleMat_congr_matEq (rationalEq_refl ε) (matMul_id_left B m m))
-    exact matEq_trans p1 (matAdd_congr_matEq (matEq_refl _ m m) p2)
-  have hTrEq : Δ ⊢[PRAAx] matTrace (matMul Aε B m m m) m ≐
-      add (matTrace (matMul A B m m m) m) (multiply ε (matTrace B m)) :=
-    (matTrace_congr_matEq hMulEq).eqTrans
-      ((matTrace_add _ _ m).eqTrans (add_congr (.eqRefl _) (matTrace_scale ε B m)))
-  exact rationalLE_of_rationalEq_right (rationalEq_of_eq hTrEq) hPosTr
+  refine nonneg_of_identity_perturbation (fun X => matTrace (matMul X B m m m) m) hSymA hPSDA ?_ ?_
+  · intro ε
+    have hMul := matEq_trans (matMul_add_left (Γ := Γ) A (scaleMat ε (identityMat m) m m) B m m m)
+      (matAdd_congr_matEq (matEq_refl _ m m) (scaleMat_mul_right ε (identityMat m) B m m m))
+    exact rationalEq_of_eq (ipra_chain [matTrace_congr_matEq hMul, matTrace_add _ _ m,
+      add_congr (.eqRefl _) (matTrace_scale ε _ m)])
+  intro Δ hΔ X hXS hXP
+  exact trace_mul_posDef_posSemiDef_nonneg hXS hXP (hPSDB.weaken hΔ)
 
 /-- Trace monotonicity against multiplication by a symmetric PSD matrix: if `0 ⪯ A` and `B ⪯ C`,
 then `tr(A B) ≤ tr(A C)`. -/
@@ -1911,6 +1917,7 @@ theorem ratInv_diag_le_trace_amgm_div_det (A m i : PTm n)
 #print axioms trace_gram_swap
 #print axioms trace_pivot_metric_nonneg
 #print axioms trace_mul_posDef_posSemiDef_nonneg
+#print axioms nonneg_of_identity_perturbation
 #print axioms trace_mul_posSemiDef_nonneg
 #print axioms loewnerLe_trace_mul_le
 #print axioms loewnerLe_trace_sq_le

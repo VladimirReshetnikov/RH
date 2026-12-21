@@ -26,7 +26,8 @@ General rational linear algebra module outside `GRH/`:
    deduces `oppenheim_det_ge_diagProd_det`, and derives `oppenheim_det_ge_det_mul_det`
    (`det A · det B ≤ det(A ∘ B)`).
 4. **Section 4 (Kronecker PSD & Loewner monotonicity)**:
-   lifts `positivePivots_matKron` by `ε`-perturbation (`nonneg_of_add_pos_mul_nonneg`) to
+   applies `quadForm_nonneg_of_identity_perturbation` to each argument of the Kronecker
+   product to lift `positivePivots_matKron` to
    general PSD Kronecker closure `posSemiDef_matKron` and Loewner monotonicity
    (`loewnerLe_matKron_left`, `loewnerLe_matKron_right`, `loewnerLe_matKron`).
 5. **Section 5 (`∗`-algebra trace-form spectral & box corollaries)**:
@@ -76,7 +77,7 @@ open RationalMatrixAlgebra
 open RationalBlockMatrices (hcatMat subMat subst_subMat subMat_at blockDiagMat subst_blockDiagMat)
 open RationalBlockTriangular
   (zeroMat subst_zeroMat zeroMat_at matNeg subst_matNeg matNeg_at matAdd subst_matAdd matAdd_at
-   matAdd_congr_matEq matAdd_comm transpose_zeroMat matEq_blockDiagMat)
+   matAdd_congr_matEq transpose_zeroMat matEq_blockDiagMat)
 open RationalLocalInversion (scaleMat subst_scaleMat scaleMat_at scaleMat_congr_matEq)
 open RationalLocalSmith (isDiagMat isDiagMat_intro)
 open RationalLocalDefect (subMat_congr_args matEq_subMat matEq_subMat_of_hcat
@@ -96,13 +97,12 @@ open RationalPositiveDefiniteInverse
    positive_nonneg positive_reciprocal positive_mul rationalLE_of_rationalEq rationalLE_of_rationalEq_left
    rationalLE_of_rationalEq_right rationalLE_mul_nonneg quadForm subst_quadForm pd_diag_positive)
 open RationalOrthogonalBasis
-  (positive_of_rationalEq positivePivots_zero positivePivots_congr_matEq subMat_full
-   positivePivots_one_iff positivePivots_bordered_mpr)
+  (positive_of_rationalEq positivePivots_zero subMat_full positivePivots_one_iff
+   positivePivots_bordered_mpr)
 open RationalPositiveDefiniteEquivalence
   (symmetric_identityMat posSemiDef subst_posSemiDef loewnerLe posSemiDef_at quadForm_congr_matEq
-   quadForm_matAdd_metric quadForm_scaleMat symmetric_principal_subMat symmetric_scaleMat symmetric_matAdd
-   symmetric_matSub symmetric_blockDiagMat symmetric_diagMat posSemiDef_of_positivePivots
-   positivePivots_scaleMat positivePivots_matAdd_psd positivePivots_identityMat
+   quadForm_matAdd_metric quadForm_scaleMat symmetric_principal_subMat symmetric_scaleMat symmetric_matSub
+   symmetric_blockDiagMat symmetric_diagMat posSemiDef_of_positivePivots positivePivots_identityMat
    positivePivots_principal_subMat positivePivots_ratInv positivePivots_matKron
    positivePivots_weightedTraceMetric positivePivots_of_isDiagMat)
 open RationalLoewnerAndFischer
@@ -116,7 +116,7 @@ open RationalStarAlgebraTraceForm
    weightedTraceMetric subst_weightedTraceMetric determinant_traceForm determinant_weightedTraceMetric)
 open RationalSpectralAndTraceBounds
   (trace_mul_outer trace_mul_posSemiDef_nonneg posSemiDef_congr_matEq posSemiDef_metricGram
-   nonneg_of_add_pos_mul_nonneg posDef_trace_pos diagProd
+   nonneg_of_identity_perturbation posDef_trace_pos diagProd
    subst_diagProd diagProd_zero diagProd_succ hadamard_det_le_diag_prod rayleigh_lower_inv_trace
    rayleigh_lower_det_trace changeOfBasis_entry_sq_le_det_trace det_le_trace_amgm
    ratInv_trace_le_mul_trace_pow_div_det)
@@ -845,61 +845,21 @@ theorem oppenheim_det_ge_det_mul_det (A B m : PTm n)
 
 /-! ## Section 4: Kronecker PSD Closure & Loewner Monotonicity -/
 
-private theorem posSemiDef_matKron_posDef_left (A B m₁ m₂ : PTm n)
-    (hSymA : Γ ⊢[PRAAx] symmetric A m₁) (hPosA : Γ ⊢[PRAAx] positivePivots A m₁)
-    (hSymB : Γ ⊢[PRAAx] symmetric B m₂) (hPSDB : Γ ⊢[PRAAx] posSemiDef B m₂) :
-    Γ ⊢[PRAAx] posSemiDef (matKron A B m₁ m₁ m₂ m₂) (m₁ * m₂) := by
-  unfold posSemiDef
-  refine .allI ?_
-  let A₁ := Syn.shift A; let B₁ := Syn.shift B; let m₁' := Syn.shift m₁; let m₂' := Syn.shift m₂
-  let v : PTm (n + 1) := var 0
-  let Δ := Γ.map Fm.shift
-  have hSymA₁ : Δ ⊢[PRAAx] symmetric A₁ m₁' := by
-    simpa only [Δ, A₁, m₁', Fm.shift, Syn.shift, subst_symmetric] using hSymA.shift
-  have hPosA₁ : Δ ⊢[PRAAx] positivePivots A₁ m₁' := by
-    simpa only [Δ, A₁, m₁', Fm.shift, Syn.shift, subst_positivePivots] using hPosA.shift
-  have hSymB₁ : Δ ⊢[PRAAx] symmetric B₁ m₂' := by
-    simpa only [Δ, B₁, m₂', Fm.shift, Syn.shift, subst_symmetric] using hSymB.shift
-  have hPSDB₁ : Δ ⊢[PRAAx] posSemiDef B₁ m₂' := by
-    simpa only [Δ, B₁, m₂', Fm.shift, Syn.shift, subst_posSemiDef] using hPSDB.shift
-  let K_AB := matKron A₁ B₁ m₁' m₁' m₂' m₂'
-  let K_AI := matKron A₁ (identityMat m₂') m₁' m₁' m₂' m₂'
-  let a := quadForm K_AB v (m₁' * m₂')
-  let c := quadForm K_AI v (m₁' * m₂')
-  have hKAIpos : Δ ⊢[PRAAx] positivePivots K_AI (m₁' * m₂') :=
-    positivePivots_matKron A₁ (identityMat m₂') m₁' m₂' hSymA₁ hPosA₁
-      (symmetric_identityMat m₂') (positivePivots_identityMat m₂')
-  have hc : Δ ⊢[PRAAx] rationalLE scalarZero c :=
-    posSemiDef_at (v := v) (posSemiDef_of_positivePivots K_AI (m₁' * m₂')
-      (symmetric_matKron A₁ (identityMat m₂') m₁' m₂' hSymA₁ (symmetric_identityMat m₂')) hKAIpos)
-  have hElim := nonneg_of_add_pos_mul_nonneg (a := a) (c := c) hc (fun ε hEps => by
-    let Δ' := positive (negative a) :: Δ
-    let B_eps := matAdd B₁ (scaleMat ε (identityMat m₂') m₂' m₂') m₂' m₂'
-    have hEpsSym : Δ' ⊢[PRAAx] symmetric (scaleMat ε (identityMat m₂') m₂' m₂') m₂' :=
-      symmetric_scaleMat ε (identityMat m₂') m₂' (symmetric_identityMat m₂')
-    have hEpsPos : Δ' ⊢[PRAAx] positivePivots (scaleMat ε (identityMat m₂') m₂' m₂') m₂' :=
-      positivePivots_scaleMat ε (identityMat m₂') m₂' hEps
-        (symmetric_identityMat m₂') (positivePivots_identityMat m₂')
-    have hBepsSym := symmetric_matAdd B₁ _ m₂' hSymB₁.wk hEpsSym
-    have hBepsPos := positivePivots_congr_matEq
-      (matAdd_comm (scaleMat ε (identityMat m₂') m₂' m₂') B₁ m₂' m₂')
-      (positivePivots_matAdd_psd (scaleMat ε (identityMat m₂') m₂' m₂') B₁ m₂'
-        hEpsSym hEpsPos hSymB₁.wk hPSDB₁.wk)
-    have hKronPos := positivePivots_matKron A₁ B_eps m₁' m₂' hSymA₁.wk hPosA₁.wk hBepsSym hBepsPos
-    have hKronSym := symmetric_matKron A₁ B_eps m₁' m₂' hSymA₁.wk hBepsSym
-    have hQnonneg := posSemiDef_at (v := v)
-      (posSemiDef_of_positivePivots (matKron A₁ B_eps m₁' m₁' m₂' m₂') (m₁' * m₂') hKronSym hKronPos)
-    have hMatEq : Δ' ⊢[PRAAx] matEq (matKron A₁ B_eps m₁' m₁' m₂' m₂')
-        (matAdd K_AB (scaleMat ε K_AI (m₁' * m₂') (m₁' * m₂')) (m₁' * m₂') (m₁' * m₂'))
-        (m₁' * m₂') (m₁' * m₂') :=
-      matEq_trans (matKron_add_right A₁ B₁ (scaleMat ε (identityMat m₂') m₂' m₂') m₁' m₁' m₂' m₂')
-        (matAdd_congr_matEq (matEq_refl K_AB _ _) (matKron_scale_right ε A₁ (identityMat m₂') m₁' m₁' m₂' m₂'))
-    have hQeq := rationalEq_trans (quadForm_congr_matEq (u := v) hMatEq)
-      (rationalEq_trans (quadForm_matAdd_metric K_AB (scaleMat ε K_AI _ _) v (m₁' * m₂'))
-        (rationalEq_add_congr (rationalEq_refl a) (quadForm_scaleMat ε K_AI v (m₁' * m₂'))))
-    exact rationalLE_of_rationalEq_right hQeq hQnonneg)
-  simpa only [Δ, K_AB, a, A₁, B₁, m₁', m₂', v, Syn.shift,
-    RationalKroneckerProduct.subst_matKron, PTm.subst_mul] using hElim
+/-- Apply the scalar perturbation test to a quadratic form of a matrix-valued map. -/
+theorem quadForm_nonneg_of_identity_perturbation (f : PTm n → PTm n) (k v : PTm n)
+    {A m : PTm n} (hSym : Γ ⊢[PRAAx] symmetric A m) (hPSD : Γ ⊢[PRAAx] posSemiDef A m)
+    (hRay : ∀ ε, Γ ⊢[PRAAx] matEq (f (matAdd A (scaleMat ε (identityMat m) m m) m m))
+      (matAdd (f A) (scaleMat ε (f (identityMat m)) k k) k k) k k)
+    (hPos : ∀ Δ : List (Fm PTm n), Γ ⊆ Δ → ∀ X,
+      (Δ ⊢[PRAAx] symmetric X m) → (Δ ⊢[PRAAx] positivePivots X m) →
+      (Δ ⊢[PRAAx] rationalLE scalarZero (quadForm (f X) v k))) :
+    Γ ⊢[PRAAx] rationalLE scalarZero (quadForm (f A) v k) := by
+  refine nonneg_of_identity_perturbation (fun X => quadForm (f X) v k) hSym hPSD ?_ hPos
+  intro ε
+  exact ipra_chain rationalEq_trans [
+    quadForm_congr_matEq (u := v) (hRay ε),
+    quadForm_matAdd_metric (f A) _ v k,
+    rationalEq_add_congr (rationalEq_refl _) (quadForm_scaleMat ε (f (identityMat m)) v k)]
 
 /-- **Kronecker Product PSD Closure**: for symmetric PSD `A` (`m₁ × m₁`) and symmetric PSD
 `B` (`m₂ × m₂`), `A ⊗ B` is symmetric PSD (`(m₁ * m₂) × (m₁ * m₂)`). -/
@@ -908,52 +868,24 @@ theorem posSemiDef_matKron (A B m₁ m₂ : PTm n)
     (hSymB : Γ ⊢[PRAAx] symmetric B m₂) (hPSDB : Γ ⊢[PRAAx] posSemiDef B m₂) :
     Γ ⊢[PRAAx] posSemiDef (matKron A B m₁ m₁ m₂ m₂) (m₁ * m₂) := by
   unfold posSemiDef
-  refine .allI ?_
-  let A₁ := Syn.shift A; let B₁ := Syn.shift B; let m₁' := Syn.shift m₁; let m₂' := Syn.shift m₂
-  let v : PTm (n + 1) := var 0
-  let Δ := Γ.map Fm.shift
-  have hSymA₁ : Δ ⊢[PRAAx] symmetric A₁ m₁' := by
-    simpa only [Δ, A₁, m₁', Fm.shift, Syn.shift, subst_symmetric] using hSymA.shift
-  have hPSDA₁ : Δ ⊢[PRAAx] posSemiDef A₁ m₁' := by
-    simpa only [Δ, A₁, m₁', Fm.shift, Syn.shift, subst_posSemiDef] using hPSDA.shift
-  have hSymB₁ : Δ ⊢[PRAAx] symmetric B₁ m₂' := by
-    simpa only [Δ, B₁, m₂', Fm.shift, Syn.shift, subst_symmetric] using hSymB.shift
-  have hPSDB₁ : Δ ⊢[PRAAx] posSemiDef B₁ m₂' := by
-    simpa only [Δ, B₁, m₂', Fm.shift, Syn.shift, subst_posSemiDef] using hPSDB.shift
-  let K_AB := matKron A₁ B₁ m₁' m₁' m₂' m₂'
-  let K_IB := matKron (identityMat m₁') B₁ m₁' m₁' m₂' m₂'
-  let a := quadForm K_AB v (m₁' * m₂')
-  let c := quadForm K_IB v (m₁' * m₂')
-  have hc : Δ ⊢[PRAAx] rationalLE scalarZero c :=
-    posSemiDef_at (v := v) (posSemiDef_matKron_posDef_left (identityMat m₁') B₁ m₁' m₂'
-      (symmetric_identityMat m₁') (positivePivots_identityMat m₁') hSymB₁ hPSDB₁)
-  have hElim := nonneg_of_add_pos_mul_nonneg (a := a) (c := c) hc (fun ε hEps => by
-    let Δ' := positive (negative a) :: Δ
-    let A_eps := matAdd A₁ (scaleMat ε (identityMat m₁') m₁' m₁') m₁' m₁'
-    have hEpsSym : Δ' ⊢[PRAAx] symmetric (scaleMat ε (identityMat m₁') m₁' m₁') m₁' :=
-      symmetric_scaleMat ε (identityMat m₁') m₁' (symmetric_identityMat m₁')
-    have hEpsPos : Δ' ⊢[PRAAx] positivePivots (scaleMat ε (identityMat m₁') m₁' m₁') m₁' :=
-      positivePivots_scaleMat ε (identityMat m₁') m₁' hEps
-        (symmetric_identityMat m₁') (positivePivots_identityMat m₁')
-    have hAepsSym := symmetric_matAdd A₁ _ m₁' hSymA₁.wk hEpsSym
-    have hAepsPos := positivePivots_congr_matEq
-      (matAdd_comm (scaleMat ε (identityMat m₁') m₁' m₁') A₁ m₁' m₁')
-      (positivePivots_matAdd_psd (scaleMat ε (identityMat m₁') m₁' m₁') A₁ m₁'
-        hEpsSym hEpsPos hSymA₁.wk hPSDA₁.wk)
-    have hKronPSD := posSemiDef_matKron_posDef_left A_eps B₁ m₁' m₂'
-      hAepsSym hAepsPos hSymB₁.wk hPSDB₁.wk
-    have hQnonneg := posSemiDef_at (v := v) hKronPSD
-    have hMatEq : Δ' ⊢[PRAAx] matEq (matKron A_eps B₁ m₁' m₁' m₂' m₂')
-        (matAdd K_AB (scaleMat ε K_IB (m₁' * m₂') (m₁' * m₂')) (m₁' * m₂') (m₁' * m₂'))
-        (m₁' * m₂') (m₁' * m₂') :=
-      matEq_trans (matKron_add_left A₁ (scaleMat ε (identityMat m₁') m₁' m₁') B₁ m₁' m₁' m₂' m₂')
-        (matAdd_congr_matEq (matEq_refl K_AB _ _) (matKron_scale_left ε (identityMat m₁') B₁ m₁' m₁' m₂' m₂'))
-    have hQeq := rationalEq_trans (quadForm_congr_matEq (u := v) hMatEq)
-      (rationalEq_trans (quadForm_matAdd_metric K_AB (scaleMat ε K_IB _ _) v (m₁' * m₂'))
-        (rationalEq_add_congr (rationalEq_refl a) (quadForm_scaleMat ε K_IB v (m₁' * m₂'))))
-    exact rationalLE_of_rationalEq_right hQeq hQnonneg)
-  simpa only [Δ, K_AB, a, A₁, B₁, m₁', m₂', v, Syn.shift,
-    RationalKroneckerProduct.subst_matKron, PTm.subst_mul] using hElim
+  ipra_enter with [hSymA, hPSDA, hSymB, hPSDB] using [subst_symmetric, subst_posSemiDef,
+    subst_matKron, PTm.subst_mul]
+  ipra_scope v _ _ shifting [A, B, p := m₁, q := m₂]
+  refine quadForm_nonneg_of_identity_perturbation (fun X => matKron X B' p p q q)
+    (p * q) v hSymA hPSDA ?_ ?_
+  · intro ε
+    exact matEq_trans (matKron_add_left A' (scaleMat ε (identityMat p) p p) B' p p q q)
+      (matAdd_congr_matEq (matEq_refl _ _ _) (matKron_scale_left ε (identityMat p) B' p p q q))
+  intro Δ hΔ X hXS hXP
+  refine quadForm_nonneg_of_identity_perturbation (fun Y => matKron X Y p p q q)
+    (p * q) v (hSymB.weaken hΔ) (hPSDB.weaken hΔ) ?_ ?_
+  · intro ε
+    exact matEq_trans (matKron_add_right X B' (scaleMat ε (identityMat q) q q) p p q q)
+      (matAdd_congr_matEq (matEq_refl _ _ _) (matKron_scale_right ε X (identityMat q) p p q q))
+  intro Θ hΘ Y hYS hYP
+  exact posSemiDef_at (v := v) (posSemiDef_of_positivePivots _ _
+    (symmetric_matKron X Y p q (hXS.weaken hΘ) hYS)
+    (positivePivots_matKron X Y p q (hXS.weaken hΘ) (hXP.weaken hΘ) hYS hYP))
 
 /-- Left Loewner monotonicity of the Kronecker product:
 `A ⪯ B` (symmetric) and `0 ⪯ C` (symmetric) ⇒ `A ⊗ C ⪯ B ⊗ C`. -/
@@ -962,11 +894,10 @@ theorem loewnerLe_matKron_left (A B C m₁ m₂ : PTm n)
     (hSymC : Γ ⊢[PRAAx] symmetric C m₂) (hPSDC : Γ ⊢[PRAAx] posSemiDef C m₂)
     (hLe : Γ ⊢[PRAAx] loewnerLe A B m₁) :
     Γ ⊢[PRAAx] loewnerLe (matKron A C m₁ m₁ m₂ m₂) (matKron B C m₁ m₁ m₂ m₂) (m₁ * m₂) := by
-  have hDiffSym := symmetric_matSub B A m₁ hSymB hSymA
-  have hDiffPSD := (loewnerLe_iff_posSemiDef_matSub A B m₁).iffMp hLe
-  have hKronPSD := posSemiDef_matKron (matSub B A m₁ m₁) C m₁ m₂ hDiffSym hDiffPSD hSymC hPSDC
-  exact loewnerLe_of_matSub_posSemiDef _ _ (m₁ * m₂)
-    (posSemiDef_congr_matEq (matKron_sub_left B A C m₁ m₁ m₂ m₂) hKronPSD)
+  refine loewnerLe_of_matSub_posSemiDef _ _ (m₁ * m₂) ?_
+  exact posSemiDef_congr_matEq (matKron_sub_left B A C m₁ m₁ m₂ m₂)
+    (posSemiDef_matKron _ C m₁ m₂ (symmetric_matSub B A m₁ hSymB hSymA)
+      ((loewnerLe_iff_posSemiDef_matSub A B m₁).iffMp hLe) hSymC hPSDC)
 
 /-- Right Loewner monotonicity of the Kronecker product:
 `0 ⪯ A` (symmetric) and `B ⪯ C` (symmetric) ⇒ `A ⊗ B ⪯ A ⊗ C`. -/
@@ -975,11 +906,10 @@ theorem loewnerLe_matKron_right (A B C m₁ m₂ : PTm n)
     (hSymB : Γ ⊢[PRAAx] symmetric B m₂) (hSymC : Γ ⊢[PRAAx] symmetric C m₂)
     (hLe : Γ ⊢[PRAAx] loewnerLe B C m₂) :
     Γ ⊢[PRAAx] loewnerLe (matKron A B m₁ m₁ m₂ m₂) (matKron A C m₁ m₁ m₂ m₂) (m₁ * m₂) := by
-  have hDiffSym := symmetric_matSub C B m₂ hSymC hSymB
-  have hDiffPSD := (loewnerLe_iff_posSemiDef_matSub B C m₂).iffMp hLe
-  have hKronPSD := posSemiDef_matKron A (matSub C B m₂ m₂) m₁ m₂ hSymA hPSDA hDiffSym hDiffPSD
-  exact loewnerLe_of_matSub_posSemiDef _ _ (m₁ * m₂)
-    (posSemiDef_congr_matEq (matKron_sub_right A C B m₁ m₁ m₂ m₂) hKronPSD)
+  refine loewnerLe_of_matSub_posSemiDef _ _ (m₁ * m₂) ?_
+  exact posSemiDef_congr_matEq (matKron_sub_right A C B m₁ m₁ m₂ m₂)
+    (posSemiDef_matKron A _ m₁ m₂ hSymA hPSDA (symmetric_matSub C B m₂ hSymC hSymB)
+      ((loewnerLe_iff_posSemiDef_matSub B C m₂).iffMp hLe))
 
 /-- Two-sided Loewner monotonicity of the Kronecker product:
 `0 ⪯ A₁ ⪯ B₁` and `0 ⪯ A₂ ⪯ B₂` ⇒ `A₁ ⊗ A₂ ⪯ B₁ ⊗ B₂`. -/
@@ -1245,6 +1175,7 @@ theorem weightedTraceMetric_rayleigh_lower_det_trace (w T v h : PTm n)
 #print axioms oppenheim_det_ge_det_diagProd
 #print axioms oppenheim_det_ge_diagProd_det
 #print axioms oppenheim_det_ge_det_mul_det
+#print axioms quadForm_nonneg_of_identity_perturbation
 #print axioms posSemiDef_matKron
 #print axioms loewnerLe_matKron_left
 #print axioms loewnerLe_matKron_right
