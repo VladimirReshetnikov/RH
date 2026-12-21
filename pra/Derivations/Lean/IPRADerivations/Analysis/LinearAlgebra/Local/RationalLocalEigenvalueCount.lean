@@ -18,6 +18,7 @@ General `p`-local linear algebra module (outside `GRH/`), formalizing the counti
   (`scalarOfNat_sub_unit_ne`), valuation-unit cancellation (`atLeast_of_mul_unit`), and the
   characteristic matrix `charMat a U m := a I_m - U`.
 - **Section 1**: Generic bounded bit-sum (`bitSum`), `idx`-th set-bit finder (`nthBitPos`),
+  the associated selector matrix (`bitSelector`),
   generic good-unit search (`firstGoodUnit`), bad-residue indicator (`badResidueBit`),
   prefix count (`badResidueCount`), and strictly increasing bad-residue enumeration
   (`nthBadResidue`).
@@ -87,6 +88,7 @@ open RationalMatrixAlgebra
    matEq_refl matEq_symm matEq_trans matEq_of_eq subst_matEq matMul matMul_congr_left matMul_congr_right
    matMul_assoc matMul_id_left matMul_id_right subst_matMul matMul_cell_embedding qsum_single_term diagMat
    subst_diagMat integralRect_diagMat matMul_diag_left matMul_diag_right integralRect integralRect_intro
+   integralRectRow integral_choice integral_zero integral_one
    integralRect_at integralRect_congr integralRect_congr_matEq integral_congr integralRect_matMul
    integralRect_identityMat integralMatrix_of_integralRect subst_integralRect unimodular)
 open RationalBlockMatrices (subMat subst_subMat subMat_at)
@@ -594,6 +596,55 @@ theorem nthBitPos_strict_mono (B : PTm 2) (param N idx₁ idx₂ : PTm n)
   have hbad : Δ ⊢[PRAAx] le idx₂ idx₁ :=
     le_congr hs2.andE₂.andE₁.wk hs1.andE₂.andE₁.wk hle
   exact .botE _ (lt_irrefl idx₁ Fm.bot (lt_of_lt_of_le h12.wk hbad))
+
+/-! ## Selection by set-bit positions -/
+
+private def bitSelectorBody (B : PTm 2) : PTm 3 :=
+  condVal (isEq (var 1) (nthBitPos B (fstT (var 2)) (sndT (var 2)) (var 0))) scalarOne scalarZero
+
+/-- For a binary input, row `a` is the coordinate row of the `a`-th set bit in the first `N` positions. -/
+def bitSelector (B : PTm 2) (param N : PTm n) : PTm n :=
+  table (bitSelectorBody B) (bitSum B param N) N (pairT param N)
+
+@[simp] theorem subst_bitSelector {l : ℕ} (σ : Fin n → PTm l) (B : PTm 2) (param N : PTm n) :
+    Syn.subst σ (bitSelector B param N) = bitSelector B (Syn.subst σ param) (Syn.subst σ N) := by
+  simp only [bitSelector, subst_table, subst_bitSum, subst_pairT]
+
+theorem bitSelector_at (B : PTm 2) (param N a j : PTm n)
+    (ha : Γ ⊢[PRAAx] lt a (bitSum B param N)) (hj : Γ ⊢[PRAAx] lt j N) :
+    Γ ⊢[PRAAx] cell (bitSelector B param N) a j ≐
+      condVal (isEq j (nthBitPos B param N a)) scalarOne scalarZero := by
+  refine (table_lookup (bitSelectorBody B) _ _ (pairT param N) _ _ ha hj).eqTrans ?_
+  ipra_eval [bitSelectorBody, subst_nthBitPos]
+
+theorem integralRect_bitSelector (B : PTm 2) (p param N : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
+    Γ ⊢[PRAAx] integralRect p (bitSelector B param N) (bitSum B param N) N := by
+  unfold integralRect integralRectRow
+  ipra_enter [ha, hj] with [hp] using [subst_cell, subst_integral, subst_bitSelector, subst_bitSum, subst_prime]
+  exact integral_congr (.eqRefl _) (bitSelector_at B _ _ _ _ ha hj).eqSymm
+    (integral_choice (integral_one _ hp) (integral_zero _ hp))
+
+/-- After right multiplication by the selector, reading the column at the
+selected position recovers column `a` of the original matrix.
+Counting earlier set bits recovers the index, so distinct indices select distinct positions. -/
+theorem matMul_bitSelector_at (B : PTm 2) (param A M N i a : PTm n)
+    (hbits : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶
+      (inst2 B (var 0) (Syn.shift param) ≐ zero) ⋎ (inst2 B (var 0) (Syn.shift param) ≐ one)))
+    (hi : Γ ⊢[PRAAx] lt i M) (ha : Γ ⊢[PRAAx] lt a (bitSum B param N)) :
+    Γ ⊢[PRAAx] rationalEq
+      (cell (matMul A (bitSelector B param N) M (bitSum B param N) N) i (nthBitPos B param N a))
+      (cell A i a) := by
+  have spec := nthBitPos_spec B param N a hbits ha
+  refine RationalElementaryMatrices.matMul_copy_col hi spec.andE₁ ha ?_ ?_
+  · exact (bitSelector_at B _ _ _ _ ha spec.andE₁).eqTrans (condVal_one (isEq_of_eq (.eqRefl _)))
+  ipra_enter [hb, hne] with [sa := spec, hbits] using
+    [subst_cell, subst_bitSelector, subst_bitSum, subst_nthBitPos, subst_inst2, Syn.subst_subst, Syn.up_succ]
+  have sb := nthBitPos_spec B _ _ _
+    (by simpa only [Syn.shift, Syn.subst_subst, Syn.subst_var, one] using hbits) hb
+  refine (bitSelector_at B _ _ _ _ hb sa.andE₁).eqTrans (condVal_zero (isEq_of_ne ?_))
+  refine .impI (hne.wk.impE ?_)
+  exact sb.andE₂.andE₁.wk.eqSymm.eqTrans
+    ((bitSum_congr B (.eqRefl _) Prf.hyp0.eqSymm).eqTrans sa.andE₂.andE₁.wk)
 
 private def goodUnitBase : PTm 1 := one
 private def goodUnitStep (B : PTm 2) : PTm 3 :=
@@ -2672,6 +2723,9 @@ theorem exists_good_unit_pair (p U₁ U₂ m : PTm n) (hp : Γ ⊢[PRAAx] prime 
 
 /-! ## Section 5: Axiom Audit -/
 
+#print axioms bitSelector_at
+#print axioms integralRect_bitSelector
+#print axioms matMul_bitSelector_at
 #print axioms scalarOfNat_sub_unit_ne
 #print axioms bad_residue_left_eigenvector
 #print axioms eigenMatrix_indep_mod_p

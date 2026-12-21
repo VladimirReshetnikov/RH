@@ -54,9 +54,7 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 open RationalScalarPowerGaussianEmbedding (power)
-open RationalGaussianEmbedding
-  (scalarZero scalarOne subst_scalarZero subst_scalarOne embed subst_embed embed_eq_iff embed_canonical
-   embed_zero embed_one embed_congr)
+open RationalGaussianEmbedding (scalarOne subst_scalarZero subst_scalarOne subst_embed)
 open RationalIntegerNormalization (normalize_preserves_value)
 open RationalNormalForm (normalize_well_formed well_formed_unique)
 open RationalRepresentations (represents_multiply)
@@ -73,22 +71,18 @@ open RationalPrimeValuationOrder
   (value_reciprocal atLeast_mono atLeast_zero_of_integral atLeast_multiply zle_refl zle_congr zle_add
    zle_sub_add_iff)
 open RationalPrimeSumFloor (floor_of_equal atLeast subst_atLeast)
-open GaussianRationalFiberVandermonde (table subst_table table_lookup)
-open GaussianRationalHorner (qzero)
-open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_right)
-open GaussianReciprocalHorner (qmul_one_right)
-open GaussianRationalMatrixFiniteSums (scalarBody scalarData subst_scalarData scalar_body_at)
-open RationalRowSpanGaussianEmbedding (matrix subst_matrix matrix_lookup)
+open GaussianRationalFiberVandermonde (subst_table)
+open GaussianRationalMatrixFiniteSums (subst_scalarData)
+open RationalRowSpanGaussianEmbedding (matrix subst_matrix)
 open RationalMatrixAlgebra
   (matMul_inverse_pair_left matMul_inverse_pair_right matMul_replace_left matMul_replace_right
    subst_up_shift subst_succ_eq_shift isEq subst_isEq isEq_congr isEq_cases eq_of_isEq_one isEq_of_ne
-   isEq_self condVal subst_condVal condVal_congr condVal_one condVal_zero cell_congr matMul_cell_embedding
-   qsum_single_term integral_one integral_zero identityMat subst_identityMat determinant_congr_matEq
+   isEq_self subst_condVal condVal_one cell_congr identityMat subst_identityMat determinant_congr_matEq
    determinant_matMul matEq matEq_at matEq_refl matEq_symm matEq_trans matEq_of_eq subst_matEq matMul
    matEq_matMul matMul_congr_left matMul_congr_right matMul_assoc matMul_id_left matMul_id_right
-   subst_matMul wellFormedRect_matMul integralRect integralRect_intro integralRect_at
-   integralRect_congr_matEq integral_congr integralRect_matMul integralRect_identityMat
-   integralMatrix_of_integralRect subst_integralRect unimodular subst_unimodular unimodular_det_unit)
+   subst_matMul wellFormedRect_matMul integralRect integralRect_at integralRect_congr_matEq
+   integralRect_matMul integralRect_identityMat integralMatrix_of_integralRect subst_integralRect unimodular
+   subst_unimodular unimodular_det_unit)
 open RationalBlockMatrices
   (vcatMat subst_vcatMat hcatMat subst_hcatMat integralRect_hcatMat hcatMat_left subMat subst_subMat)
 open RationalBlockTriangular
@@ -111,7 +105,8 @@ open RationalLocalLattice
 open RationalLocalDefect (integralRect_subMat matEq_hcat_subMat matMul_subMat_rows matEq_vcat_subMat)
 open RationalLocalClearing (isRectDiagMat subst_isRectDiagMat matMul_rectDiag_right_lt)
 open RationalLocalEigenvalueCount
-  (bitSum subst_bitSum nthBitPos subst_nthBitPos nthBitPos_spec nthBitPos_strict_mono)
+  (bitSum subst_bitSum nthBitPos nthBitPos_spec bitSelector subst_bitSelector integralRect_bitSelector
+   matMul_bitSelector_at)
 open RationalLocalExceptional
   (natVal subst_natVal matMul_add_left pDivRect subst_pDivRect pDivRect_intro nearId_add_unimodular
    matInv_unique adjMat subst_adjMat integralRect_adjMat)
@@ -1754,11 +1749,6 @@ private theorem natVal_congr {p p' x x' : PTm n}
     Γ ⊢[PRAAx] natVal p x ≐ natVal p' x' := by
   ipra_congr (natVal (var 0) (var 1) : PTm 2) with [hp, hx] using [subst_natVal]
 
-private theorem nthBitPos_congr (B : PTm 2) {param param' N N' idx idx' : PTm n}
-    (hp : Γ ⊢[PRAAx] param ≐ param') (hN : Γ ⊢[PRAAx] N ≐ N') (hi : Γ ⊢[PRAAx] idx ≐ idx') :
-    Γ ⊢[PRAAx] nthBitPos B param N idx ≐ nthBitPos B param' N' idx' := by
-  ipra_congr (nthBitPos B (var 0) (var 1) (var 2) : PTm 3) with [hp, hN, hi] using [subst_nthBitPos]
-
 private theorem inst2_smithOneBitBody (i p S : PTm n) :
     Γ ⊢[PRAAx] inst2 smithOneBitBody i (pairT p S) ≐ smithOneBit p S i := by
   simp only [smithOneBitBody, smithOneBit, inst2, subst_isEq, subst_natVal, subst_fstT,
@@ -1784,20 +1774,15 @@ def pTorsionRank (p T B r : PTm n) : PTm n :=
 ipra_subst pTorsionRank
   [subst_bitSum, subst_pairT, subst_smithS, subst_matMul, subst_interModLattice, subst_localSmithInv]
 
-private def pTorsionSelBody : PTm 3 :=
-  let row := var 0; let col := var 1
-  let param := fstT (var 2); let r := sndT (var 2)
-  condVal (isEq col (nthBitPos smithOneBitBody param r row)) scalarOne scalarZero
-
 /-- Constructive `(pTorsionRank × r)` `0/1` selector matrix picking rows where `natVal p S_{i,i} = 1`. -/
 def pTorsionSelMat (p T B r : PTm n) : PTm n :=
   let W := interModLattice p T B r
   let M := matMul W (localSmithInv p T r) r r r
   let S := smithS p M r r
-  table pTorsionSelBody (pTorsionRank p T B r) r (pairT (pairT p S) r)
+  bitSelector smithOneBitBody (pairT p S) r
 
 ipra_subst pTorsionSelMat
-  [subst_table, subst_pTorsionRank, subst_pairT, subst_smithS, subst_matMul, subst_interModLattice,
+  [subst_bitSelector, subst_pairT, subst_smithS, subst_matMul, subst_interModLattice,
    subst_localSmithInv]
 
 /-- Constructive `(pTorsionRank × r)` matrix of witness rows in `T` generating the `𝔽_p`-basis of
@@ -1842,47 +1827,9 @@ private theorem natVal_zero_or_one_of_le_one {p x : PTm n} (hp : Γ ⊢[PRAAx] p
 
 private theorem pTorsionSelMat_integral (p T B r : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
     Γ ⊢[PRAAx] integralRect p (pTorsionSelMat p T B r) (pTorsionRank p T B r) r := by
-  let d := pTorsionRank p T B r
-  let Wm := interModLattice p T B r
-  let M := matMul Wm (localSmithInv p T r) r r r
-  let S := smithS p M r r
-  let E := pTorsionSelMat p T B r
-  refine integralRect_intro p E d r ?_
-  let Δ := lt (var 0) (Syn.shift (Syn.shift r)) :: lt (var 1) (Syn.shift (Syn.shift d)) ::
-    Γ.map (Fm.shift ∘ Fm.shift)
-  let p₂ := Syn.shift (Syn.shift p)
-  let T₂ := Syn.shift (Syn.shift T)
-  let B₂ := Syn.shift (Syn.shift B)
-  let S₂ := Syn.shift (Syn.shift S)
-  let d₂ := Syn.shift (Syn.shift d)
-  let r₂ := Syn.shift (Syn.shift r)
-  let E₂ := Syn.shift (Syn.shift E)
-  have hp₂ : Δ ⊢[PRAAx] prime p₂ := by
-    simpa only [Δ, p₂, Fm.shift, List.map_map, Function.comp_def, subst_prime, Syn.shift] using
-      hp.shift.shift.wk.wk
-  have hE_def : E₂ = table pTorsionSelBody d₂ r₂ (pairT (pairT p₂ S₂) r₂) := by
-    simp only [E₂, E, d₂, d, r₂, p₂, T₂, B₂, S₂, M, Wm, S, Syn.shift, subst_pTorsionSelMat,
-      subst_pTorsionRank, subst_smithS, subst_matMul, subst_interModLattice, subst_localSmithInv]
-    rfl
-  have hLook := table_lookup (Γ := Δ) pTorsionSelBody d₂ r₂ (pairT (pairT p₂ S₂) r₂)
-    (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  rw [← hE_def] at hLook
-  let pos := nthBitPos smithOneBitBody (pairT p₂ S₂) r₂ (var 1)
-  have hCellEq : Δ ⊢[PRAAx] cell E₂ (var 1) (var 0) ≐
-      condVal (isEq (var 0) pos) scalarOne scalarZero := by
-    refine hLook.eqTrans ?_
-    simp only [pTorsionSelBody, Syn.subst_var, subst_condVal, subst_isEq, subst_nthBitPos,
-      subst_fstT, subst_sndT, subst_scalarOne, subst_scalarZero, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
-    exact condVal_congr
-      (isEq_congr (.eqRefl (var 0))
-        (nthBitPos_congr smithOneBitBody (fst_pair _ _) (snd_pair _ _) (.eqRefl (var 1))))
-      (.eqRefl scalarOne) (.eqRefl scalarZero)
-  refine .orE (isEq_cases (var 0) pos) ?_ ?_
-  · exact integral_congr (.eqRefl p₂) (hCellEq.wk.eqTrans (condVal_zero Prf.hyp0)).eqSymm
-      (integral_zero p₂ hp₂.wk)
-  · exact integral_congr (.eqRefl p₂) (hCellEq.wk.eqTrans (condVal_one Prf.hyp0)).eqSymm
-      (integral_one p₂ hp₂.wk)
+  let W := interModLattice p T B r
+  let M := matMul W (localSmithInv p T r) r r r
+  exact integralRect_bitSelector smithOneBitBody p (pairT p (smithS p M r r)) r hp
 
 private theorem pTorsion_smith_diag_01 (p T B r e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hT : Γ ⊢[PRAAx] isModLattice p T r e) (hB : Γ ⊢[PRAAx] isModLattice p B r e)
@@ -2324,115 +2271,13 @@ theorem pTorsion_smith_witness_indep (p T B c r e : PTm n) (hp : Γ ⊢[PRAAx] p
   have hCE_at1 : Δ ⊢[PRAAx] atLeast p₂ (ZT.ofNat one) (cell (matMul c₂ E₂ one d₂ r₂) zero pos) :=
     floor_of_equal _ _ _ _ hp₂ (rationalEq_trans hcEvS_at hvS_diag) hProdAt1
   have hCE_c : Δ ⊢[PRAAx] rationalEq (cell (matMul c₂ E₂ one d₂ r₂) zero pos) (cell c₂ zero a) := by
-    have hEmb := matMul_cell_embedding c₂ E₂ one d₂ r₂ zero pos (zero_lt_succ zero) hPosLt
-    have hE_def₂ : E₂ = table pTorsionSelBody d₂ r₂ (pairT (pairT p₂ S₂) r₂) := by
-      simp only [E₂, E, d₂, d, r₂, p₂, T₂, B₂, S₂, M, Wm, S, Syn.shift, subst_pTorsionSelMat,
-        subst_pTorsionRank, subst_smithS, subst_matMul, subst_interModLattice, subst_localSmithInv]
+    have hE_def₂ : E₂ = bitSelector smithOneBitBody (pairT p₂ S₂) r₂ := by
+      simp only [E₂, E, r₂, p₂, T₂, B₂, S₂, M, Wm, S, Syn.shift, subst_pTorsionSelMat,
+        subst_smithS, subst_matMul, subst_interModLattice, subst_localSmithInv]
       rfl
-    have hSingle : Δ ⊢[PRAAx] GaussianRationalFiniteSum.sum scalarBody d₂ (scalarData (matrix c₂ one d₂) (matrix E₂ d₂ r₂) zero pos) ≐
-        embed (cell c₂ zero a) := by
-      refine qsum_single_term scalarBody d₂ a
-        (scalarData (matrix c₂ one d₂) (matrix E₂ d₂ r₂) zero pos)
-        (embed (cell c₂ zero a)) Prf.hyp0 (embed_canonical _) ?_ ?_
-      · have hSBody := scalar_body_at (Γ := Δ) (matrix c₂ one d₂) (matrix E₂ d₂ r₂) zero pos a
-        have hMc := matrix_lookup (Γ := Δ) c₂ one d₂ zero a (zero_lt_succ zero) Prf.hyp0
-        have hME := matrix_lookup E₂ d₂ r₂ a pos Prf.hyp0 hPosLt
-        have hLookE := table_lookup (Γ := Δ) pTorsionSelBody d₂ r₂ (pairT (pairT p₂ S₂) r₂)
-          a pos Prf.hyp0 hPosLt
-        rw [← hE_def₂] at hLookE
-        have hEap : Δ ⊢[PRAAx] cell E₂ a pos ≐ scalarOne := by
-          refine hLookE.eqTrans ?_
-          simp only [pTorsionSelBody, Syn.subst_var, subst_condVal, subst_isEq, subst_nthBitPos,
-            subst_fstT, subst_sndT, subst_scalarOne, subst_scalarZero, Matrix.cons_val_zero,
-            Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
-          have hPosEq : Δ ⊢[PRAAx] nthBitPos smithOneBitBody (fstT (pairT (pairT p₂ S₂) r₂))
-              (sndT (pairT (pairT p₂ S₂) r₂)) a ≐ pos :=
-            nthBitPos_congr smithOneBitBody (fst_pair _ _) (snd_pair _ _) (.eqRefl a)
-          exact (condVal_congr (isEq_congr (.eqRefl pos) hPosEq) (.eqRefl scalarOne) (.eqRefl scalarZero)).eqTrans
-            (condVal_one (isEq_self pos))
-        have hEmbE : Δ ⊢[PRAAx] embed (cell E₂ a pos) ≐ GaussianRationalReciprocal.qone :=
-          (embed_congr hEap).eqTrans embed_one
-        exact hSBody.eqTrans ((qmul_congr hMc (hME.eqTrans hEmbE)).eqTrans
-          (qmul_one_right (embed (cell c₂ zero a)) (embed_canonical _)))
-      · refine .allI (.impI (.impI ?_))
-        let Δ₁ := neg (var 0 ≐ Syn.shift a) :: lt (var 0) (Syn.shift d₂) :: Δ.map Fm.shift
-        let b : PTm (n + 3) := var 0
-        let a' := Syn.shift a; let d₃ := Syn.shift d₂; let r₃ := Syn.shift r₂
-        let p₃ := Syn.shift p₂; let S₃ := Syn.shift S₂; let E₃ := Syn.shift E₂; let c₃ := Syn.shift c₂
-        let pos' := Syn.shift pos
-        have hpos' : pos' = nthBitPos smithOneBitBody (pairT p₃ S₃) r₃ a' := by
-          simp only [pos', pos, a', p₃, S₃, r₃, Syn.shift, subst_nthBitPos, subst_pairT]
-        let pos_b := nthBitPos smithOneBitBody (pairT p₃ S₃) r₃ b
-        have hBits₃ : Δ₁ ⊢[PRAAx] .all (lt (var 0) (Syn.shift r₃) ⟶
-            (inst2 smithOneBitBody (var 0) (Syn.shift (pairT p₃ S₃)) ≐ zero) ⋎
-            (inst2 smithOneBitBody (var 0) (Syn.shift (pairT p₃ S₃)) ≐ one)) :=
-          smithOneBitBody_cases p₃ S₃ r₃
-        have haLtBit₃ : Δ₁ ⊢[PRAAx] lt a' (bitSum smithOneBitBody (pairT p₃ S₃) r₃) := by
-          simpa only [a', p₃, S₃, r₃, Fm.shift, subst_lt, subst_bitSum, subst_pairT, Syn.shift] using
-            haLtBit.shift.wk.wk
-        have hbLtBit₃ : Δ₁ ⊢[PRAAx] lt b (bitSum smithOneBitBody (pairT p₃ S₃) r₃) := by
-          have hd_def₃ : d₃ = bitSum smithOneBitBody (pairT p₃ S₃) r₃ := by
-            simp only [d₃, hd_def₂, p₃, S₃, r₃, Syn.shift, subst_bitSum, subst_pairT]
-          rw [← hd_def₃]; exact Prf.hyp1
-        have hPosNe : Δ₁ ⊢[PRAAx] neg (pos' ≐ pos_b) := by
-          have lt_of_le_ne : ∀ {m : ℕ} {Δ₀ : List (Fm PTm m)} {x y : PTm m},
-              (Δ₀ ⊢[PRAAx] le x y) → (Δ₀ ⊢[PRAAx] neg (x ≐ y)) → (Δ₀ ⊢[PRAAx] lt x y) := by
-            intro m Δ₀ x y hle hne
-            have heqAdd := eq_add_of_le hle
-            refine .orE (zero_or_succ (PTm.monus y x)) ?_ ?_
-            · exact .botE _ (.impE hne.wk
-                (heqAdd.wk.eqTrans ((congrAdd (.eqRefl x) Prf.hyp0).eqTrans (add_zero x))).eqSymm)
-            · have hy_eq : ((PTm.monus y x ≐ succ (PTm.pred (PTm.monus y x))) :: Δ₀) ⊢[PRAAx]
-                  y ≐ succ (x + PTm.pred (PTm.monus y x)) :=
-                heqAdd.wk.eqTrans ((congrAdd (.eqRefl x) Prf.hyp0).eqTrans (add_succ x _))
-              exact le_congr (.eqRefl (succ x)) ((succ_add x _).eqTrans hy_eq.eqSymm) (le_add_right (succ x) _)
-          refine .orE (le_total b a') ?_ ?_
-          · have hlt_ba : (le b a' :: Δ₁) ⊢[PRAAx] lt b a' :=
-              lt_of_le_ne Prf.hyp0 (Prf.hyp1 : (le b a' :: Δ₁) ⊢[PRAAx] _)
-            have hMono := nthBitPos_strict_mono smithOneBitBody (pairT p₃ S₃) r₃ b a'
-              hBits₃.wk hlt_ba haLtBit₃.wk
-            rw [← hpos'] at hMono
-            exact .impI (lt_irrefl pos_b Fm.bot (lt_congr (.eqRefl pos_b) Prf.hyp0 hMono.wk))
-          · have hne_ab : Δ₁ ⊢[PRAAx] neg (a' ≐ b) := .impI (.impE Prf.hyp1 Prf.hyp0.eqSymm)
-            have hlt_ab : (le a' b :: Δ₁) ⊢[PRAAx] lt a' b := lt_of_le_ne Prf.hyp0 hne_ab.wk
-            have hMono := nthBitPos_strict_mono smithOneBitBody (pairT p₃ S₃) r₃ a' b
-              hBits₃.wk hlt_ab hbLtBit₃.wk
-            rw [← hpos'] at hMono
-            exact .impI (lt_irrefl pos_b Fm.bot (lt_congr Prf.hyp0 (.eqRefl pos_b) hMono.wk))
-        have hPosLt₃ : Δ₁ ⊢[PRAAx] lt pos' r₃ := by
-          simpa only [pos', r₃, Fm.shift, subst_lt, Syn.shift] using hPosLt.shift.wk.wk
-        have hE_def₃ : E₃ = table pTorsionSelBody d₃ r₃ (pairT (pairT p₃ S₃) r₃) := by
-          simp only [E₃, E₂, E, d₃, d₂, d, r₃, r₂, p₃, p₂, T₂, B₂, S₃, S₂, M, Wm, S, Syn.shift,
-            subst_pTorsionSelMat, subst_pTorsionRank, subst_smithS, subst_matMul,
-            subst_interModLattice, subst_localSmithInv]
-          rfl
-        have hLookE₃ := table_lookup (Γ := Δ₁) pTorsionSelBody d₃ r₃ (pairT (pairT p₃ S₃) r₃)
-          b pos' Prf.hyp1 hPosLt₃
-        rw [← hE_def₃] at hLookE₃
-        have hEbp0 : Δ₁ ⊢[PRAAx] cell E₃ b pos' ≐ scalarZero := by
-          refine hLookE₃.eqTrans ?_
-          simp only [pTorsionSelBody, Syn.subst_var, subst_condVal, subst_isEq, subst_nthBitPos,
-            subst_fstT, subst_sndT, subst_scalarOne, subst_scalarZero, Matrix.cons_val_zero,
-            Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
-          have hPosB : Δ₁ ⊢[PRAAx] nthBitPos smithOneBitBody (fstT (pairT (pairT p₃ S₃) r₃))
-              (sndT (pairT (pairT p₃ S₃) r₃)) b ≐ pos_b :=
-            nthBitPos_congr smithOneBitBody (fst_pair _ _) (snd_pair _ _) (.eqRefl b)
-          have hBitZ : Δ₁ ⊢[PRAAx] isEq pos' (nthBitPos smithOneBitBody
-              (fstT (pairT (pairT p₃ S₃) r₃)) (sndT (pairT (pairT p₃ S₃) r₃)) b) ≐ zero :=
-            (isEq_congr (.eqRefl pos') hPosB).eqTrans (isEq_of_ne hPosNe)
-          exact condVal_zero hBitZ
-        have hSBody₃ := scalar_body_at (Γ := Δ₁) (matrix c₃ one d₃) (matrix E₃ d₃ r₃) zero pos' b
-        have hMc₃ := matrix_lookup (Γ := Δ₁) c₃ one d₃ zero b (zero_lt_succ zero) Prf.hyp1
-        have hME₃ := matrix_lookup E₃ d₃ r₃ b pos' Prf.hyp1 hPosLt₃
-        have hEmb0 : Δ₁ ⊢[PRAAx] embed (cell E₃ b pos') ≐ qzero :=
-          (embed_congr hEbp0).eqTrans embed_zero
-        have hTerm0 : Δ₁ ⊢[PRAAx]
-            inst2 scalarBody b (scalarData (matrix c₃ one d₃) (matrix E₃ d₃ r₃) zero pos') ≐ qzero :=
-          hSBody₃.eqTrans ((qmul_congr hMc₃ (hME₃.eqTrans hEmb0)).eqTrans (qmul_zero_right _))
-        simpa only [Δ₁, b, pos', c₃, d₃, E₃, r₃, Syn.shift, subst_scalarData, subst_matrix,
-          PTm.subst_zero, subst_one] using hTerm0
-    exact (embed_eq_iff (cell (matMul c₂ E₂ one d₂ r₂) zero pos) (cell c₂ zero a)).iffMp
-      (hEmb.eqTrans hSingle)
+    rw [hE_def₂, hd_def₂]
+    exact matMul_bitSelector_at smithOneBitBody (pairT p₂ S₂) c₂ one r₂ zero a hBits
+      (zero_lt_succ zero) haLtBit
   have hciAt1 : Δ ⊢[PRAAx] atLeast p₂ (ZT.ofNat one) (cell c₂ i a) :=
     floor_of_equal _ _ _ _ hp₂ (rationalEq_trans (rationalEq_of_eq (cell_congr (.eqRefl c₂) hi0 (.eqRefl a)))
       (rationalEq_symm hCE_c)) hCE_at1
