@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalIntegerDeterminantSquare
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalInversion
-import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.NaturalProducts
+import IPRADerivations.Analysis.RationalArithmetic.Powers.RationalDividedPowers
 
 /-! # Squared determinant bound for a natural multiple of an integer matrix -/
 
@@ -18,17 +18,11 @@ open RationalLocalInversion (scaleMat determinant_scaleMat)
 open RationalNaturalProducts (multiply_shuffle)
 open RationalPrimeValuation (nonzero)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
-open RationalScalarPowerGaussianEmbedding (power subst_power power_zero power_succ)
+open RationalScalarPowerGaussianEmbedding (subst_power)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem power_natCode (M m : PTm n) :
-    Γ ⊢[PRAAx] power (natCode M) m ≐ natCode (pw M m) := by
-  ipra_induct m using [subst_power,subst_natCode]
-  · exact (power_zero _).eqTrans (natCode_congr (pw_zero _).eqSymm)
-  · ipra_step [ih] using [subst_power,subst_natCode]
-    exact (power_succ _ _).eqTrans ((multiply_congr ih (.eqRefl _)).eqTrans
-      ((natCode_multiply _ _).eqTrans (natCode_congr (pw_succ _ _).eqSymm)))
+export RationalDividedPowers (power_natCode)
 
 theorem scaled_det_square (M A m : PTm n) (int : Γ ⊢[PRAAx] integerMatrix A m)
     (nz : Γ ⊢[PRAAx] nonzero (determinant A m)) :

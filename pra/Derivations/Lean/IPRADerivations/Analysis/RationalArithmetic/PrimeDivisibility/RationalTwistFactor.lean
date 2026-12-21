@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.IntegralTail
-import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.ProductValues
+import IPRADerivations.Analysis.RationalArithmetic.FiniteProducts.FactorOperations.RationalProductNonzero
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.RationalNonzero
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianBudgets.GaussianRationalSyntheticBounds
 import IPRADerivations.Core.ProdLemmas
 
@@ -19,21 +20,20 @@ namespace LeanProofs.IPRA.Analysis.RationalTwistFactor
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.FactorVector (prime_dvd_pw)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (prime_two)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.ValuationMul (not_dvd_one)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs_ofNat)
 open GaussianRationalSyntheticBounds (natCode subst_natCode natCode_multiply natCode_congr)
 open RationalAlgebra (multiply_congr)
 open RationalArithmetic (multiply subst_multiply)
 open RationalDeterminantPrimeIntegral (integral subst_integral integral_normalize integral_product
   integral_multiply integralTerms)
 open RationalGaussianEmbedding (scalarOne)
-open RationalIntegerNormalization (normalize subst_normalize normalize_preserves_value)
-open RationalPrimeValuation (nonzero subst_nonzero value value_multiply value_of_representation
+open RationalIntegerNormalization (normalize subst_normalize)
+open RationalPrimeValuation (nonzero subst_nonzero value nonzero_multiply
   value_nonnegative_of_integral)
-open RationalProductValues (regular value_product)
-open RationalScalarDeterminantGaussianEmbedding (product subst_product product_zero)
+open RationalProductBounds (nonzero_product)
+open RationalNonzero (nonzero_fraction_of_pos)
+open RationalFiniteProduct (product subst_product product_zero)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {Q : PTm 2} {p q N x : PTm n}
 
@@ -66,28 +66,16 @@ ipra_subst twistFactor [subst_multiply,subst_natCode,subst_product,subst_pairT]
 
 theorem factor_at (q t j : PTm n) :
     Γ ⊢[PRAAx] inst2 factorBody j (pairT q t) ≐ factor q (t+j) := by
-  unfold factorBody
-  rw [inst2,subst_factor]
-  simp only [subst_fstT,subst_sndT,PTm.subst_add,Syn.subst_var,
-    Matrix.cons_val_zero,Matrix.cons_val_one]
-  ipra_rw [fst_pair,snd_pair] using [subst_factor]
+  ipra_eval! [factorBody, subst_factor]
 
 theorem place_at (Q : PTm 2) (x r t w : PTm n) :
     Γ ⊢[PRAAx] inst2 (placeBody Q) w (pairT x (pairT r t)) ≐ place (inst2 Q w x) r t := by
-  unfold placeBody
-  rw [inst2,subst_place]
-  simp only [subst_inst2,subst_fstT,subst_sndT,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
-  ipra_rw [fst_pair,snd_pair,fst_pair,snd_pair] using [subst_place,subst_inst2]
-
-private theorem nz_ratio {a d : PTm n} (ha : Γ ⊢[PRAAx] le one a)
-    (hd : Γ ⊢[PRAAx] le one d) : Γ ⊢[PRAAx] nonzero (normalize (ZT.ofNat a) d) :=
-  (value_of_representation _ _ _ _ prime_two
-    (le_congr (.eqRefl _) (zabs_ofNat _).eqSymm ha) hd (normalize_preserves_value _ _ hd)).andE₁
+  ipra_eval! [placeBody, subst_place, subst_inst2]
 
 theorem factor_nonzero (k : PTm n) (hq : Γ ⊢[PRAAx] le two q) :
     Γ ⊢[PRAAx] nonzero (factor q k) := by
   have h : Γ ⊢[PRAAx] le two (pw q (succ k)) := le_trans hq (le_base_pw (Common.one_le_succ k))
-  exact nz_ratio (Common.le_of_lt_succ (le_congr (.eqRefl two) (Common.pos_of_two_le h) h))
+  exact nonzero_fraction_of_pos (Common.le_of_lt_succ (le_congr (.eqRefl two) (Common.pos_of_two_le h) h))
     (le_trans Common.one_le_two h)
 
 theorem factor_integral (k : PTm n) (hp : Γ ⊢[PRAAx] prime p) (hq : Γ ⊢[PRAAx] le two q)
@@ -97,8 +85,7 @@ theorem factor_integral (k : PTm n) (hp : Γ ⊢[PRAAx] prime p) (hq : Γ ⊢[PR
 
 theorem place_nonzero (r t : PTm n) (hq : Γ ⊢[PRAAx] le two q) :
     Γ ⊢[PRAAx] nonzero (place q r t) := by
-  refine (value_product prime_two (f := factorBody) (N := r) (x := pairT q t) ?_).andE₁
-  unfold regular
+  refine nonzero_product factorBody r (pairT q t) ?_
   ipra_enter [_hi] with [hq] using [subst_pairT,two]
   ipra_rw [factor_at] using [subst_nonzero]
   exact factor_nonzero _ hq
@@ -123,10 +110,8 @@ theorem nonzero_twist (r t : PTm n) (hn : Γ ⊢[PRAAx] norms Q N x) :
     apply prod_one_le_bounded
     ipra_enter [hi]
     exact le_trans Common.one_le_two (hn.allOpen.wk.impE hi)
-  have d := nz_ratio (pw_one_le h (r*t)) (le_refl one)
-  refine (value_multiply _ _ _ prime_two d
-    (value_product prime_two (f := placeBody Q) (N := N) (x := pairT x (pairT r t)) ?_).andE₁).andE₁
-  unfold regular
+  have d := nonzero_fraction_of_pos (pw_one_le h (r*t)) (le_refl one)
+  refine nonzero_multiply d (nonzero_product (placeBody Q) N (pairT x (pairT r t)) ?_)
   ipra_enter [hi] using [subst_pairT]
   ipra_rw [place_at] using [subst_nonzero]
   exact place_nonzero _ _ (hn.allOpen.wk.impE hi)

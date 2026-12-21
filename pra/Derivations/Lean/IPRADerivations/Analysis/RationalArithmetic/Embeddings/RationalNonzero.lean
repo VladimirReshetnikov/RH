@@ -13,6 +13,7 @@ open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_ofNat)
 open GaussianRationalHorner (qzero)
 open RationalArgmin (rationalEq)
 open RationalGaussianEmbedding (embed scalarZero scalar_zero_represents zero_iff)
+open RationalIntegerNormalization (normalize normalize_preserves_value)
 open RationalPrimeValuation (nonzero nonzero_iff_of_rationalEq nonzero_iff_of_representation)
 open RationalSupMetric (numeratorOf)
 
@@ -39,6 +40,12 @@ theorem zero_iff_zabs (x : PTm n) :
     have hs : ZT.toZ Δ (numeratorOf scalarZero) = 0 := by linear_combination -sz
     rw [hs, ZT.toZ, natEq parts]
     ring
+
+theorem nonzero_fraction_of_pos {a d : PTm n}
+    (ha : Γ ⊢[PRAAx] le one a) (hd : Γ ⊢[PRAAx] le one d) :
+    Γ ⊢[PRAAx] nonzero (normalize (ZT.ofNat a) d) :=
+  (nonzero_iff_of_representation hd (normalize_preserves_value _ _ hd)).iffMpr
+    (le_congr (.eqRefl _) (zabs_ofNat _).eqSymm ha)
 
 theorem not_nonzero_of_zabs_eq_zero {x : PTm n} {φ : Fm PTm n}
     (hz : Γ ⊢[PRAAx] zabs (numeratorOf x) ≐ zero) (hnz : Γ ⊢[PRAAx] nonzero x) : Γ ⊢[PRAAx] φ :=

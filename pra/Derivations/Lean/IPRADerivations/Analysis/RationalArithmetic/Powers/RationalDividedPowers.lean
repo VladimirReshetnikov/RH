@@ -14,8 +14,9 @@ set_option maxRecDepth 7800
 namespace LeanProofs.IPRA.Analysis.RationalDividedPowers
 
 open_ipra
+open GaussianRationalSyntheticBounds (natCode subst_natCode natCode_multiply natCode_congr)
 open RationalArithmetic (multiply subst_multiply)
-open RationalAlgebra (multiply_congr multiply_associative multiply_commutative)
+open RationalAlgebra (multiply_congr multiply_associative)
 open RationalIntegerNormalization (normalize subst_normalize)
 open Products (fact)
 open RationalScalarPowerGaussianEmbedding (power power_zero power_succ power_canonical subst_power)
@@ -32,6 +33,14 @@ ipra_subst dividedPower [fact]
 
 theorem one_squared : Γ ⊢[PRAAx] multiply (scalarOne : PTm n) scalarOne ≐ scalarOne :=
   multiply_one_right _ (normalize_well_formed _ _ (le_refl one))
+
+theorem power_natCode (M m : PTm n) :
+    Γ ⊢[PRAAx] power (natCode M) m ≐ natCode (pw M m) := by
+  ipra_induct m using [subst_power, subst_natCode]
+  · exact (power_zero _).eqTrans (natCode_congr (pw_zero _).eqSymm)
+  · ipra_step [ih] using [subst_power, subst_natCode]
+    exact (power_succ _ _).eqTrans ((multiply_congr ih (.eqRefl _)).eqTrans
+      ((natCode_multiply _ _).eqTrans (natCode_congr (pw_succ _ _).eqSymm)))
 
 theorem joined (x i j : PTm n) :
     Γ ⊢[PRAAx] power x (i+j) ≐ multiply (power x i) (power x j) := by

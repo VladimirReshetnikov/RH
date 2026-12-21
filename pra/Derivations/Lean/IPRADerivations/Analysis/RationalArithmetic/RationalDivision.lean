@@ -1,3 +1,4 @@
+import IPRADerivations.Core.Chain
 import IPRADerivations.Analysis.RationalArithmetic.Embeddings.RationalNonzero
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.RationalOppositeSignProduct
 
@@ -31,7 +32,7 @@ open RationalFiniteSum (canonical_equal)
 open RationalGaussianEmbedding (scalarZero scalarOne scalar_recode_equal
   rational_equal_of_scalar_recode rational_cross)
 open RationalIntegerNormalization (normalize normalize_preserves_value subst_normalize)
-open RationalNormalForm (normalize_well_formed wellFormed)
+open RationalNormalForm (normalize_fixed_point normalize_well_formed wellFormed)
 open RationalPrimeValuation (nonzero nonzero_iff_of_rationalEq nonzero_iff_of_representation)
 open RationalRepresentations (represents_self represents_add represents_multiply)
 open RationalSupMetric (numeratorOf denominatorOf subst_numeratorOf subst_denominatorOf)
@@ -349,6 +350,19 @@ theorem multiply_reciprocal_right (a : PTm n) (ha : Γ ⊢[PRAAx] nonzero a) :
 theorem multiply_reciprocal_left (a : PTm n) (ha : Γ ⊢[PRAAx] nonzero a) :
     Γ ⊢[PRAAx] multiply (reciprocal a) a ≐ scalarOne :=
   (multiply_commutative (reciprocal a) a).eqTrans (multiply_reciprocal_right a ha)
+
+/-- A left inverse determines the reciprocal, up to normalization
+of the supplied inverse. No separate nonzero premise is needed. -/
+theorem reciprocal_of_mul_eq_one {a b : PTm n}
+    (h : Γ ⊢[PRAAx] multiply b a ≐ scalarOne) :
+    Γ ⊢[PRAAx] reciprocal a ≐ recode b := by
+  have ha := RationalPrimeValuation.nonzero_right
+    (RationalPrimeValuation.nonzero_congr h.eqSymm RationalPrimeValuation.nonzero_one)
+  exact ipra_chain [
+    (normalize_fixed_point _ (reciprocal_guard a)).eqSymm,
+    (multiply_one_left _).eqSymm, multiply_congr h.eqSymm (.eqRefl _),
+    multiply_associative _ _ _, multiply_congr (.eqRefl _) (multiply_reciprocal_right a ha),
+    multiply_one_right b]
 
 theorem divide_self (a : PTm n) (ha : Γ ⊢[PRAAx] nonzero a) :
     Γ ⊢[PRAAx] divide a a ≐ scalarOne :=
