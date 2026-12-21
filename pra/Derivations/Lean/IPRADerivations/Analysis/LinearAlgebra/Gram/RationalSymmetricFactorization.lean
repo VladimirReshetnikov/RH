@@ -2,7 +2,6 @@ import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities
 import IPRADerivations.Analysis.RationalArithmetic.RationalDivision
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTriangularDeterminant
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGramCertificate
-import IPRADerivations.Analysis.Polynomials.RootFinding.Reconstruction.MonicReduction.GaussianRationalMonicReconstruction
 import IPRADerivations.Foundations.BoundedSyntaxInduction
 
 /-! # Schur-complement `Uᵀ D U` factorization of positive-definite symmetric matrices
@@ -28,22 +27,15 @@ namespace LeanProofs.IPRA.Analysis.RationalSymmetricFactorization
 open_ipra
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs subst_zabs)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRowWeightedGram
   (weightedAdjoint weighted_adjoint_at weightedGram subst_weightedAdjoint)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalConjugation (point point_congr point_embed subst_point)
+open GaussianRationalConjugation (point_congr point_embed)
 open GaussianRationalFiberVandermonde (table subst_table)
-open GaussianRationalHorner (qzero qmul qmul_canonical subst_qmul)
-open GaussianRationalMatrixFiniteSums
-  (scalarDot scalarData scalarBody scalar_body_at product_lookup subst_scalarData)
-open GaussianRationalMonicReconstruction
-  (spike spikeBody spikeData spike_body_at spike_hit spike_miss spike_sum active_on)
-open GaussianRationalNaturalScale (naturalPoint subst_naturalPoint)
-open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianRationalRowIndependence (transpose transpose_lookup subst_transpose)
+open GaussianRationalMatrixFiniteSums (scalar_body_at subst_scalarData)
+open GaussianRationalRightMapRank (right_map_cell)
 open GaussianRationalSyntheticBounds (natCode subst_natCode)
-open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_right)
+open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianScalarColumnSelection (cell_congr)
 open RationalAlgebra (add_congr add_associative multiply_congr multiply_commutative positive_product)
 open RationalArgmin (rationalEq subst_rationalEq denominator_positive)
@@ -57,13 +49,11 @@ open RationalDivision
    positive_scaled_weight)
 open RationalFiniteSum (canonical_equal)
 open RationalGaussianEmbedding
-  (scalarZero embed embed_congr embed_eq_iff embed_zero embed_multiply subst_scalarZero subst_scalarOne
+  (scalarZero embed embed_congr embed_eq_iff embed_multiply subst_scalarZero subst_scalarOne
    subst_embed)
-open RationalGramCertificate (sameCells sameRow factored_nonzero subst_sameCells subst_sameRow)
-open RationalGramDiagonal (weightList metric positiveWeights certified weight_entry
-  subst_positiveWeights subst_certified subst_metric subst_weightList)
-open RationalGramHadamard (weight weight_at)
-open RationalMatrixProductDeterminant (product_cell_embedding subst_product)
+open RationalGramCertificate (sameCells sameRow factored_nonzero)
+open RationalGramDiagonal (positiveWeights certified subst_certified certified_matrix)
+open RationalGramFrame (cell_of_matrix_eq)
 open RationalPrimeValuation (nonzero subst_nonzero nonzero_iff_of_rationalEq)
 open RationalRepresentationOrder (scalar_one_nonzero)
 open RationalRepresentations (represents_self represents_multiply)
@@ -71,11 +61,8 @@ open RationalRowSpanGaussianEmbedding (matrix matrix_lookup subst_matrix)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
 open RationalSupMetric (numeratorOf denominatorOf subst_numeratorOf subst_denominatorOf)
 open RationalTriangularDeterminant (upperTriangular upperTriangularRow unitDiagonal nonzeroDiagonal
-  rowScale row_scale_cell row_scale_upper_triangular_nonzero subst_upperTriangular subst_unitDiagonal
-  subst_nonzeroDiagonal subst_rowScale)
+  rowScale row_scale_cell row_scale_upper_triangular_nonzero subst_rowScale)
 
-open private diagonalEntry diagonal_cell from
-  IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalMonicSplitPlaceComparison
 open private natural_point_embed from IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramDiagonal
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -98,9 +85,7 @@ ipra_subst symmetric [subst_symmetricRow, Syn.subst_shift, Syn.shift_subst]
 theorem symmetric_at {H m i j : PTm n} (h : Γ ⊢[PRAAx] symmetric H m)
     (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j m) :
     Γ ⊢[PRAAx] rationalEq (cell H i j) (cell H j i) := by
-  have row : Γ ⊢[PRAAx] symmetricRow H m i := by
-    ipra_elim h at i with [hi] using [symmetric]
-  ipra_elim row at j with [hj] using [symmetricRow]
+  ipra_elim h at i with [hi] using [symmetric] at j with [hj] using [symmetricRow]
 
 /-- Row `i` of `R` is zero across columns `< m`. -/
 def zeroRow (R m i : PTm n) : Fm PTm n :=
@@ -117,9 +102,7 @@ ipra_subst zeroPrefix [subst_zeroRow, Syn.subst_shift, Syn.shift_subst]
 theorem zero_prefix_at {R m t i j : PTm n} (h : Γ ⊢[PRAAx] zeroPrefix R m t)
     (hi : Γ ⊢[PRAAx] lt i t) (hj : Γ ⊢[PRAAx] lt j m) :
     Γ ⊢[PRAAx] rationalEq (cell R i j) scalarZero := by
-  have row : Γ ⊢[PRAAx] zeroRow R m i := by
-    ipra_elim h at i with [hi] using [zeroPrefix]
-  ipra_elim row at j with [hj] using [zeroRow]
+  ipra_elim h at i with [hi] using [zeroPrefix] at j with [hj] using [zeroRow]
 
 /-- Bounded-syntax representation of `rationalEq a b`. -/
 def rationalEqSyntax (a b : PTm n) : BFm n := .eq (RationalArgmin.left a b) (RationalArgmin.left b a)
@@ -155,7 +138,7 @@ ipra_subst schurStep [subst_table, subst_pairT]
 theorem schur_step_congr {R R' m m' k k' : PTm n}
     (hR : Γ ⊢[PRAAx] R ≐ R') (hm : Γ ⊢[PRAAx] m ≐ m') (hk : Γ ⊢[PRAAx] k ≐ k') :
     Γ ⊢[PRAAx] schurStep R m k ≐ schurStep R' m' k' := by
-  ipra_congr (schurStep (var 0) (var 1) (var 2) : PTm 3) with [hR, hm, hk]
+  ipra_congr_app schurStep [hR, hm, hk]
 
 theorem schur_step_cell (R m k i j : PTm n)
     (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j m) :
@@ -175,7 +158,7 @@ ipra_subst residual [subst_ap2, subst_pairT]
 theorem residual_congr {H H' m m' t t' : PTm n}
     (hH : Γ ⊢[PRAAx] H ≐ H') (hm : Γ ⊢[PRAAx] m ≐ m') (ht : Γ ⊢[PRAAx] t ≐ t') :
     Γ ⊢[PRAAx] residual H m t ≐ residual H' m' t' := by
-  ipra_congr (residual (var 0) (var 1) (var 2) : PTm 3) with [hH, hm, ht]
+  ipra_congr_app residual [hH, hm, ht]
 
 theorem residual_zero (H m : PTm n) : Γ ⊢[PRAAx] residual H m zero ≐ H := by
   have e := rec2_zero (Γ := Γ) resBaseBody resStepBody (pairT H m)
@@ -522,7 +505,7 @@ private theorem subst_pivotWeightVal {k : ℕ} (σ : Fin n → PTm k) (a : PTm n
 
 private theorem pivot_weight_val_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) :
     Γ ⊢[PRAAx] pivotWeightVal a ≐ pivotWeightVal b := by
-  ipra_congr (pivotWeightVal (var 0) : PTm 1) with [h] using [subst_pivotWeightVal]
+  ipra_congr_app pivotWeightVal [h] using [subst_pivotWeightVal]
 
 theorem pivot_weight_at (H m k : PTm n) :
     Γ ⊢[PRAAx] inst2 pivotWeight k (pairT H m) ≐
@@ -595,8 +578,7 @@ theorem cholesky_term_congr {H H' m m' i i' j j' k k' : PTm n}
     (hH : Γ ⊢[PRAAx] H ≐ H') (hm : Γ ⊢[PRAAx] m ≐ m') (hi : Γ ⊢[PRAAx] i ≐ i')
     (hj : Γ ⊢[PRAAx] j ≐ j') (hk : Γ ⊢[PRAAx] k ≐ k') :
     Γ ⊢[PRAAx] choleskyTerm H m i j k ≐ choleskyTerm H' m' i' j' k' := by
-  ipra_congr (choleskyTerm (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-    with [hH, hm, hi, hj, hk]
+  ipra_congr_app choleskyTerm [hH, hm, hi, hj, hk]
 
 /-- Body `(k, data) ↦ choleskyTerm H m i j k` for `RationalFiniteSum.sum`. -/
 def choleskyTermBody : PTm 2 :=
@@ -794,121 +776,40 @@ theorem cholesky_sum_identity (H m i j : PTm n)
 
 /-! ## Cellwise bridge to `certified` and `weightedGram` -/
 
-private theorem weight_list_lookup (w : PTm 2) (m x k : PTm n) (hk : Γ ⊢[PRAAx] lt k m) :
-    Γ ⊢[PRAAx] embed (entry (weightList w m x) k) ≐ naturalPoint (inst2 w k x) := by
-  have e := weight_entry w m x k hk
-  rw [weight_at] at e
-  exact e
-
-private theorem embed_left_metric_cell (w : PTm 2) (L m x i k : PTm n)
-    (hi : Γ ⊢[PRAAx] lt i m) (hk : Γ ⊢[PRAAx] lt k m) :
-    let P := RationalMatrixProductDeterminant.product (transpose L m m) (metric w m x) m
-    Γ ⊢[PRAAx] embed (cell P i k) ≐
-      qmul (naturalPoint (inst2 w k x)) (point (cell (matrix L m m) k i)) := by
-  intro P
-  let A := matrix L m m
-  let q := qmul (naturalPoint (inst2 w k x)) (point (cell A k i))
-  have hP := (product_cell_embedding (transpose L m m) (metric w m x) m i k hi hk).eqTrans
-    (product_lookup (matrix (transpose L m m) m m) (matrix (metric w m x) m m) m i k hi hk)
-  refine hP.eqTrans (Prf.eqTrans (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_)
-    ((spike_sum k q m (qmul_canonical _ _)).eqTrans (active_on k q m hk)))
-  ipra_enter [hr] with [hi' := hi, hk' := hk]
-    using [subst_scalarData, subst_matrix, subst_transpose, subst_metric]
-  let m' := Syn.shift m
-  let L' := Syn.shift L
-  let x' := Syn.shift x
-  let i' := Syn.shift i
-  let k' := Syn.shift k
-  let r' : PTm (n + 1) := var 0
-  let Δ := lt r' m' :: Γ.map Fm.shift
-  let A' := matrix L' m' m'
-  let S' := weightList w m' x'
-  let q' := qmul (naturalPoint (inst2 w k' x')) (point (cell A' k' i'))
-  have hqShift : Syn.shift q = q' := by
-    simp only [q, q', A, A', L', m', x', i', k', Syn.shift, subst_qmul, subst_naturalPoint,
-      subst_inst2, subst_point, subst_cell, subst_matrix]
-  have hScalar := scalar_body_at (Γ := Δ)
-    (matrix (transpose L' m' m') m' m') (matrix (metric w m' x') m' m') i' k' r'
-  have hLri := (matrix_lookup (transpose L' m' m') m' m' i' r' hi' hr).eqTrans
-    (embed_congr (transpose_lookup L' m' m' i' r' hi' hr))
-  have hDrk := (matrix_lookup (metric w m' x') m' m' r' k' hr hk').eqTrans
-    (embed_congr (diagonal_cell S' m' r' k' hr hk'))
-  have hRhs : Δ ⊢[PRAAx]
-      inst2 spikeBody r' (spikeData k' (Syn.shift q)) ≐ spike k' q' r' := by
-    rw [hqShift]
-    exact spike_body_at k' q' r'
-  refine hScalar.eqTrans (Prf.eqTrans ?_ hRhs.eqSymm)
-  refine .orE (eq_or_ne r' k') ?_ ?_
-  · have hEq : ((r' ≐ k') :: Δ) ⊢[PRAAx] r' ≐ k' := Prf.hyp0
-    have hL : ((r' ≐ k') :: Δ) ⊢[PRAAx]
-        cell (matrix (transpose L' m' m') m' m') i' r' ≐ embed (cell L' k' i') :=
-      hLri.wk.eqTrans (embed_congr (cell_congr (.eqRefl _) hEq (.eqRefl _)))
-    have hHitDiag : ((r' ≐ k') :: Δ) ⊢[PRAAx] diagonalEntry S' r' k' ≐ entry S' k' :=
-      (RationalArithmetic.select_one _ _ _ (eqb_of_eq hEq)).eqTrans
-        (LeanProofs.IPRA.Foundations.SequenceComposition.entry_congr (.eqRefl _) hEq)
-    have hW : ((r' ≐ k') :: Δ) ⊢[PRAAx]
-        cell (matrix (metric w m' x') m' m') r' k' ≐ naturalPoint (inst2 w k' x') :=
-      hDrk.wk.eqTrans ((embed_congr hHitDiag).eqTrans (weight_list_lookup w m' x' k' hk'.wk))
-    have hPt : ((r' ≐ k') :: Δ) ⊢[PRAAx] embed (cell L' k' i') ≐ point (cell A' k' i') :=
-      (point_embed (cell L' k' i')).eqSymm.eqTrans
-        (point_congr (matrix_lookup L' m' m' k' i' hk'.wk hi'.wk).eqSymm)
-    exact (qmul_congr (hL.eqTrans hPt) hW).eqTrans
-      ((qmul_commutative _ _).eqTrans (spike_hit k' q' r' hEq).eqSymm)
-  · have hNe : (neg (r' ≐ k') :: Δ) ⊢[PRAAx] neg (r' ≐ k') := Prf.hyp0
-    have hMissDiag : (neg (r' ≐ k') :: Δ) ⊢[PRAAx] diagonalEntry S' r' k' ≐ scalarZero :=
-      RationalArithmetic.select_zero _ _ _ (eqb_of_ne hNe)
-    have hZero : (neg (r' ≐ k') :: Δ) ⊢[PRAAx]
-        cell (matrix (metric w m' x') m' m') r' k' ≐ qzero :=
-      hDrk.wk.eqTrans ((embed_congr hMissDiag).eqTrans embed_zero)
-    exact (qmul_congr (.eqRefl _) hZero).eqTrans
-      ((qmul_zero_right _).eqTrans (spike_miss k' q' r' hNe).eqSymm)
-
 /-- Cellwise Gaussian identification: `(certified w L m x)_{i, j}` embeds literally to the
 weighted Gram cell `(weightedGram w (matrix L m m) m m x)_{i, j}` (`i, j < m`). -/
 theorem certified_cell_eq_weighted_gram (w : PTm 2) (L m x i j : PTm n)
     (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j m) :
     Γ ⊢[PRAAx] embed (cell (certified w L m x) i j) ≐
-      cell (weightedGram w (matrix L m m) m m x) i j := by
-  let P := RationalMatrixProductDeterminant.product (transpose L m m) (metric w m x) m
-  let A := matrix L m m
-  let W := weightedAdjoint w A m m x
-  have hCert : Γ ⊢[PRAAx]
-      embed (cell (certified w L m x) i j) ≐ scalarDot (matrix P m m) A m i j := by
-    have eqC : certified w L m x = RationalMatrixProductDeterminant.product P L m := by
-      simp [certified, RationalDeterminantGramMatrix.gramMatrix, P]
-    rw [eqC]
-    exact (product_cell_embedding P L m i j hi hj).eqTrans
-      (product_lookup (matrix P m m) A m i j hi hj)
-  have hWG : Γ ⊢[PRAAx]
-      cell (weightedGram w A m m x) i j ≐ scalarDot W A m i j :=
-    GaussianRationalRightMapRank.right_map_cell W A m m m i j hi hj
-  refine hCert.eqTrans (Prf.eqTrans ?_ hWG.eqSymm)
-  refine GaussianRationalFiniteSum.sum_congr_bounded _ _ m _ _ ?_
-  ipra_enter [hk] with [hi' := hi] using [subst_scalarData]
-  let m' := Syn.shift m
-  let L' := Syn.shift L
-  let x' := Syn.shift x
-  let i' := Syn.shift i
-  let j' := Syn.shift j
-  let k' : PTm (n + 1) := var 0
-  let P' := RationalMatrixProductDeterminant.product (transpose L' m' m') (metric w m' x') m'
-  let A' := matrix L' m' m'
-  let W' := weightedAdjoint w A' m' m' x'
-  have hPS : Syn.shift P = P' := by
-    simp only [P, P', L', m', x', Syn.shift, subst_product, subst_transpose, subst_metric]
-  have hAS : Syn.shift A = A' := by
-    simp only [A, A', L', m', Syn.shift, subst_matrix]
-  have hWS : Syn.shift W = W' := by
-    simp only [W, W', A, A', L', m', x', Syn.shift, subst_weightedAdjoint, subst_matrix]
-  dsimp only [Syn.shift] at hPS hAS hWS
-  rw [hPS, hAS, hWS]
-  have hL := (matrix_lookup P' m' m' i' k' hi' hk).eqTrans
-    ((embed_left_metric_cell w L' m' x' i' k' hi' hk).eqTrans
-      (weighted_adjoint_at w A' m' m' x' hi' hk).eqSymm)
-  exact (scalar_body_at (matrix P' m' m') A' i' j' k').eqTrans
-    ((qmul_congr hL (.eqRefl _)).eqTrans (scalar_body_at W' A' i' j' k').eqSymm)
+      cell (weightedGram w (matrix L m m) m m x) i j :=
+  cell_of_matrix_eq (certified_matrix w L m x) hi hj
 
 /-! ## Certificate and nonsingularity for arbitrary positive-pivot symmetric matrices -/
+
+/-- The Cholesky sum embeds termwise as the weighted inner product of two factor columns. -/
+private theorem cholesky_sum_embedding (H m i j : PTm n)
+    (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j m) :
+    let A := matrix (scaledFactor H m) m m
+    Γ ⊢[PRAAx] embed (choleskySum H m m i j) ≐ cell (weightedGram pivotWeight A m m (pairT H m)) i j := by
+  intro A
+  let W := weightedAdjoint pivotWeight A m m (pairT H m)
+  refine (RationalGaussianRealPart.embed_sum choleskyTermBody m (choleskyData H m i j)).eqTrans
+    (Prf.eqTrans ?_ (right_map_cell W A m m m i j hi hj).eqSymm)
+  refine GaussianRationalFiniteSum.sum_congr_bounded _ _ m _ _ ?_
+  ipra_bind k hk with [hi,hj] shifting [H,m,i,j] using [W, A, subst_scalarData,
+    subst_weightedAdjoint, subst_matrix, subst_scaledFactor, subst_pairT, subst_choleskyData]
+  let L := scaledFactor H' m'
+  let B := matrix L m' m'
+  let x := pairT H' m'
+  simp only [RationalGaussianRealPart.embedBody, inst2, subst_embed]
+  refine (embed_congr (cholesky_term_at H' m' i' j' k)).eqTrans ?_
+  unfold choleskyTerm
+  refine (embed_multiply _ _).eqTrans (Prf.eqTrans ?_
+    (scalar_body_at (weightedAdjoint pivotWeight B m' m' x) B i' j' k).eqSymm)
+  refine qmul_congr ((embed_multiply _ _).eqTrans ?_) (matrix_lookup L m' m' k j' hk hj).eqSymm
+  refine Prf.eqTrans ?_ (weighted_adjoint_at pivotWeight B m' m' x hi hk).eqSymm
+  exact qmul_congr (natural_point_embed _).eqSymm
+    ((point_embed _).eqSymm.eqTrans (point_congr (matrix_lookup L m' m' k i' hk hi).eqSymm))
 
 /-- Main constructive factorization theorem: any symmetric `m × m` rational matrix `H` with
 positive Schur-complement pivots satisfies `sameCells H (certified pivotWeight (scaledFactor H m) m (pairT H m)) m`. -/
@@ -916,72 +817,11 @@ theorem symmetric_positive_certificate (H m : PTm n)
     (hSym : Γ ⊢[PRAAx] symmetric H m) (hPos : Γ ⊢[PRAAx] positivePivots H m) :
     Γ ⊢[PRAAx] sameCells H (certified pivotWeight (scaledFactor H m) m (pairT H m)) m := by
   unfold sameCells sameRow
-  ipra_enter [hi, hj] with [hSym' := hSym, hPos' := hPos]
-    using [subst_symmetric, subst_positivePivots, subst_rationalEq, subst_cell, subst_certified,
-      subst_scaledFactor, subst_pairT]
-  let H' := Syn.shift (Syn.shift H)
-  let m' := Syn.shift (Syn.shift m)
-  let i' : PTm (n + 2) := var 1
-  let j' : PTm (n + 2) := var 0
-  let L' := scaledFactor H' m'
-  let x' := pairT H' m'
-  let A' := matrix L' m' m'
-  let W' := weightedAdjoint pivotWeight A' m' m' x'
-  let Δ := lt j' m' :: lt i' m' :: List.map (Fm.shift ∘ Fm.shift) Γ
-  have hCert := certified_cell_eq_weighted_gram pivotWeight L' m' x' i' j' hi hj
-  have hGram := GaussianRationalRightMapRank.right_map_cell W' A' m' m' m' i' j' hi hj
-  have hCholEmbed : Δ ⊢[PRAAx] embed (choleskySum H' m' m' i' j') ≐ scalarDot W' A' m' i' j' := by
-    refine (RationalGaussianRealPart.embed_sum choleskyTermBody m' (choleskyData H' m' i' j')).eqTrans ?_
-    refine GaussianRationalFiniteSum.sum_congr_bounded _ _ m' _ _ ?_
-    ipra_enter [hk] using [RationalGaussianRealPart.embedBody, subst_scalarData]
-    let H₂ := Syn.shift H'
-    let m₂ := Syn.shift m'
-    let i₂ := Syn.shift i'
-    let j₂ := Syn.shift j'
-    let k₂ : PTm (n + 3) := var 0
-    let Δ₂ := lt k₂ m₂ :: List.map Fm.shift Δ
-    let L₂ := scaledFactor H₂ m₂
-    let x₂ := pairT H₂ m₂
-    let A₂ := matrix L₂ m₂ m₂
-    let W₂ := weightedAdjoint pivotWeight A₂ m₂ m₂ x₂
-    have hi₂ : Δ₂ ⊢[PRAAx] lt i₂ m₂ := by
-      simpa only [Δ₂, Δ, i₂, m₂, i', j', m', Fm.shift, Syn.shift, subst_lt] using hi.shift.wk
-    have hj₂ : Δ₂ ⊢[PRAAx] lt j₂ m₂ := by
-      simpa only [Δ₂, Δ, j₂, m₂, i', j', m', Fm.shift, Syn.shift, subst_lt] using hj.shift.wk
-    have hWS₂ : Syn.shift W' = W₂ := by
-      simp only [W', W₂, A', A₂, L', L₂, H₂, m₂, x', x₂, Syn.shift, subst_weightedAdjoint,
-        subst_matrix, subst_scaledFactor, subst_pairT]
-    have hAS₂ : Syn.shift A' = A₂ := by
-      simp only [A', A₂, L', L₂, H₂, m₂, Syn.shift, subst_matrix, subst_scaledFactor]
-    dsimp only [Syn.shift] at hWS₂ hAS₂
-    rw [hWS₂, hAS₂]
-    have lhsAt : Δ₂ ⊢[PRAAx]
-        inst2 (RationalGaussianRealPart.embedBody choleskyTermBody) k₂ (choleskyData H₂ m₂ i₂ j₂) ≐
-          qmul (qmul (embed (natCode (inst2 pivotWeight k₂ x₂))) (embed (cell L₂ k₂ i₂)))
-            (embed (cell L₂ k₂ j₂)) := by
-      have eqB : inst2 (RationalGaussianRealPart.embedBody choleskyTermBody) k₂ (choleskyData H₂ m₂ i₂ j₂) =
-          embed (RationalFiniteSum.term choleskyTermBody k₂ (choleskyData H₂ m₂ i₂ j₂)) := by
-        simp [RationalGaussianRealPart.embedBody, RationalFiniteSum.term, inst2, subst_embed]
-      rw [eqB]
-      refine (embed_congr (cholesky_term_at H₂ m₂ i₂ j₂ k₂)).eqTrans ?_
-      unfold choleskyTerm
-      exact (embed_multiply _ _).eqTrans (qmul_congr (embed_multiply _ _) (.eqRefl _))
-    have wEq := (natural_point_embed (Γ := Δ₂) (inst2 pivotWeight k₂ x₂)).eqSymm
-    have l1Eq : Δ₂ ⊢[PRAAx] embed (cell L₂ k₂ i₂) ≐ point (cell A₂ k₂ i₂) :=
-      (point_embed (cell L₂ k₂ i₂)).eqSymm.eqTrans
-        (point_congr (matrix_lookup L₂ m₂ m₂ k₂ i₂ hk hi₂).eqSymm)
-    have l2Eq : Δ₂ ⊢[PRAAx] embed (cell L₂ k₂ j₂) ≐ cell A₂ k₂ j₂ :=
-      (matrix_lookup L₂ m₂ m₂ k₂ j₂ hk hj₂).eqSymm
-    have rhsAt : Δ₂ ⊢[PRAAx]
-        qmul (qmul (naturalPoint (inst2 pivotWeight k₂ x₂)) (point (cell A₂ k₂ i₂))) (cell A₂ k₂ j₂) ≐
-          inst2 scalarBody k₂ (scalarData W₂ A₂ i₂ j₂) :=
-      (qmul_congr (weighted_adjoint_at pivotWeight A₂ m₂ m₂ x₂ hi₂ hk).eqSymm (.eqRefl _)).eqTrans
-        (scalar_body_at W₂ A₂ i₂ j₂ k₂).eqSymm
-    exact lhsAt.eqTrans ((qmul_congr (qmul_congr wEq l1Eq) l2Eq).eqTrans rhsAt)
-  have hRatCert : Δ ⊢[PRAAx]
-      rationalEq (choleskySum H' m' m' i' j') (cell (certified pivotWeight L' m' x') i' j') :=
-    (embed_eq_iff _ _).iffMp (hCholEmbed.eqTrans (hCert.eqTrans hGram).eqSymm)
-  exact rationalEq_trans (rationalEq_symm (cholesky_sum_identity H' m' i' j' hSym' hPos' hi hj)) hRatCert
+  ipra_bind i hi, j hj with [hSym,hPos] shifting [H,m] using [subst_symmetric, subst_positivePivots,
+    subst_rationalEq, subst_cell, subst_certified, subst_scaledFactor, subst_pairT]
+  refine rationalEq_trans (rationalEq_symm (cholesky_sum_identity H' m' i j hSym hPos hi hj)) ?_
+  exact (embed_eq_iff _ _).iffMp ((cholesky_sum_embedding H' m' i j hi hj).eqTrans
+    (certified_cell_eq_weighted_gram pivotWeight (scaledFactor H' m') m' (pairT H' m') i j hi hj).eqSymm)
 
 /-- Any symmetric `m × m` rational matrix with positive Schur pivots is nonsingular. -/
 theorem symmetric_positive_nonzero (H m : PTm n)

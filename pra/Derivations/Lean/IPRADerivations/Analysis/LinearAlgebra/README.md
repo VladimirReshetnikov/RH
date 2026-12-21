@@ -2719,15 +2719,19 @@ When the two caps are natural fractions `a/b` and `c/e`, the
 `bounded (embed Q) (a^r · c^(m-r)) (b^r · e^(m-r))`. This is the form in
 which a product of scalar caps is priced by a sum of logarithms.
 
-The metric need not be diagonal. [A frame](Gram/RationalGramFrame.lean)
-is a table `A` of `b` rows with natural row weights whose weighted Gram
-determinant is `det H`. This is a presentation of the form as a weighted
-sum of squares of linear forms. Then `det(Yᵀ H Y)` is the weighted Gram
-determinant of the columns of `Y` read in the frame, and the two bounds
-hold with caps on the weighted squared norms of those framed columns.
-When `H` is the Gram matrix of the frame, these norms are the diagonal
-entries of `Yᵀ H Y`. The proof uses the
-[column change](Gram/RowGramChange.lean) of a weighted Gram table.
+For a general metric `H`, two hypotheses serve different purposes.
+To bound the determinant, it suffices to give [a frame](Gram/RationalGramFrame.lean)
+`A` with `b` rows and natural row weights whose weighted Gram determinant
+equals the embedded determinant of `H`. After the
+[column change](Gram/RowGramChange.lean) by `Y`, the weighted Gram
+determinant of `A Y` is the embedded determinant of `Yᵀ H Y`. Bounds on
+the weighted squared norms of the columns of `A Y` therefore apply.
+
+To recover the entries as well, assume the embedded table of `H` equals
+the weighted Gram table of `A`. Then `framed_gram_code` identifies the
+entire embedded table of `Yᵀ H Y` with the weighted Gram table of `A Y`.
+In particular, its diagonal entries are the weighted squared column norms.
+This argument works for rectangular frames.
 
 [Bounds on individual column entries control the Gram diagonal](Gram/SpreadBasisShortSquared.lean).
 [Pivot history](Gram/SpreadBasisPivots.lean) on [an appended table](Gram/SpreadBasisAppend.lean) uses [a spanning second block](Gram/SpreadBasisSpan.lean) to [choose a basis](Gram/SpreadBasisChoice.lean), [verify its projection](Gram/SpreadBasisProjection.lean) and [lift the selected columns](Gram/SpreadBasisLift.lean).
@@ -2747,12 +2751,13 @@ metric `Lᵀ D L` has the embedded `L` as a frame. Every positive definite
 rational form has this shape, and the bound for `det(Yᵀ Lᵀ D L Y)` needs
 caps on the weighted squared norms of the columns of `L Y` only.
 
-A metric given by its own table, for example a trace form, takes part
-through a [factorization certificate](Gram/RationalGramCertificate.lean):
-a matrix `L` and weights such that each cell of `H` equals the
-corresponding cell of `Lᵀ D L`. Tables with equal rational cells have the
-same determinant, so `H` has the frame `L`, and the bounds hold for
-`det(Yᵀ H Y)` with the code of `H` and every other matrix unchanged.
+A [factorization certificate](Gram/RationalGramCertificate.lean) supplies
+this stronger hypothesis for a metric given by its own table, such as a
+trace form. Suppose each entry of `H` has the same rational value as the
+corresponding entry of `Lᵀ D L`. The original rational codes can differ.
+The theorem `matrix_of_sameCells` proves equality of the embedded table
+codes. Applying `factored_gram_matrix` then gives the full weighted Gram
+representation for `Yᵀ H Y` with frame `L Y`.
 
 The bound can be used [without a logarithm](Gram/RationalGramCeiling.lean).
 Write `U/V` for the product of the two caps with their column counts. If

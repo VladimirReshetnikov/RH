@@ -589,7 +589,8 @@ theorem matMul_assoc (A B C M N K L : PTm n) :
 
 /-! ## Section 4: Determinants and `p`-Integrality -/
 
-private theorem scalarCellsEqual_of_code {A B : PTm n} (m : PTm n) (e : Γ ⊢[PRAAx] A ≐ B) :
+/-- Equality of the two table codes gives equality of their scalar entries at any size. -/
+theorem scalarCellsEqual_of_code {A B : PTm n} (m : PTm n) (e : Γ ⊢[PRAAx] A ≐ B) :
     Γ ⊢[PRAAx] scalarCellsEqual A B m := by
   unfold scalarCellsEqual scalarRowEqual
   ipra_enter [_hi,_hj] with [e] using [GaussianRationalValueEquality.subst_valueEqual]

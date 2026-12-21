@@ -10,7 +10,8 @@ squares of linear forms. The determinant of `Yᵀ H Y` is then the
 weighted Gram determinant of the columns of `Y` read in the frame, and
 Hadamard's bound caps it by the weighted squared norms of those columns.
 When `H` is the Gram matrix of the frame, these norms are the diagonal
-entries of `Yᵀ H Y`. The hypothesis here is on `det H` only. -/
+entries of `Yᵀ H Y`. The determinant bounds need only the weaker
+hypothesis on `det H`. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 450000
@@ -19,28 +20,33 @@ namespace LeanProofs.IPRA.Analysis.RationalGramFrame
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.GRH
+open GaussianPolynomialDeterminantTerms (cell)
 open GaussianPositiveRealArithmetic (sign)
 open GaussianRationalConjugation (point point_congr point_embed)
 open GaussianRationalHorner (qmul)
 open GaussianRationalMetric (bounded)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalRightMapRank (rightMap subst_rightMap)
+open GaussianRationalRowIndependence (transpose transpose_lookup subst_transpose)
+open GaussianRightMapCode (right_map_square right_map_congr right_map_compose)
+open GaussianScalarColumnSelection (cell_congr)
 open GaussianRationalSyntheticBounds (natCode)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianScalarDeterminant (scalarDet)
-open RationalArgmin (rationalLE rationalEq eq_le transitive)
+open RationalArgmin (rationalLE)
 open RationalArithmetic (multiply)
 open RationalDeterminantGramFloor (gramProduct)
 open RationalDeterminantGramMatrix (gramMatrix determinant_gram)
-open RationalGaussianEmbedding (embed embed_equal embed_multiply embed_eq_iff)
+open RationalGaussianEmbedding (embed embed_congr embed_equal embed_multiply)
 open RationalGramBound (ratio ratio_sign fraction_bounded)
-open RationalRowSpanGaussianEmbedding (matrix subst_matrix)
+open RationalGramHadamard (bound_of_weighted_det)
+open RationalMatrixProductDeterminant (product matrix_product)
+open RationalRowSpanGaussianEmbedding (matrix matrix_lookup subst_matrix)
 open RationalScalarDeterminantGaussianEmbedding (determinant determinant_embedding)
 open RationalScalarPowerGaussianEmbedding (power)
-open TerminalRowGramChange (weighted_gram_change_determinant)
-open TerminalRowGramHadamardReal (weighted_gram_real_nonnegative)
+open TerminalRowGramChange (adjoint subst_adjoint adjoint_at weighted_gram_right_map
+  weighted_gram_change_determinant)
 open TerminalRowGramMixedHadamard (shortColumns auxiliaryColumns mixed_weighted_gram_hadamard)
-open TerminalRowGramPivotOrder (determinantValue)
 open TerminalRowWeightedGram (weightedGram)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -48,6 +54,46 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-- The columns of the rational matrix `Y` read in the frame `A`. -/
 def framed (A Y b m : PTm n) : PTm n := rightMap A (matrix Y m m) b m m
 ipra_subst framed [subst_rightMap, subst_matrix]
+
+/-- Read a cell of a rational table from an equality of its embedded code. -/
+theorem cell_of_matrix_eq {H B b m i j : PTm n} (h : Γ ⊢[PRAAx] matrix H b m ≐ B)
+    (hi : Γ ⊢[PRAAx] lt i b) (hj : Γ ⊢[PRAAx] lt j m) :
+    Γ ⊢[PRAAx] embed (cell H i j) ≐ cell B i j :=
+  (matrix_lookup H b m i j hi hj).eqSymm.eqTrans (cell_congr h (.eqRefl i) (.eqRefl j))
+
+/-- Real entries are fixed by conjugation, so rational transpose embeds as adjoint. -/
+theorem matrix_transpose_adjoint (Y b m : PTm n) :
+    Γ ⊢[PRAAx] matrix (transpose Y b m) m b ≐ adjoint (matrix Y b m) b m := by
+  ipra_table_ext [hi,hj] using [subst_matrix, subst_adjoint, subst_transpose]
+  ipra_scope [i,j] _ _ shifting [Y,b,m]
+  exact (matrix_lookup _ _ _ _ _ hi hj).eqTrans
+    ((embed_congr (transpose_lookup Y' b' m' i j hi hj)).eqTrans
+      ((point_embed _).eqSymm.eqTrans
+        ((point_congr (matrix_lookup Y' b' m' j i hj hi).eqSymm).eqTrans
+          (adjoint_at _ _ _ _ _ hi hj).eqSymm)))
+
+private theorem matrix_product_map (A B m : PTm n) :
+    Γ ⊢[PRAAx] matrix (product A B m) m m ≐ rightMap (matrix A m m) (matrix B m m) m m m :=
+  (matrix_product A B m).eqTrans (right_map_square _ _ _).eqSymm
+
+/-- The embedding sends the complete rational Gram table to the Gaussian product `Y* H Y`. -/
+theorem matrix_gram (H Y m : PTm n) :
+    Γ ⊢[PRAAx] matrix (gramMatrix H Y m) m m ≐
+      rightMap (rightMap (adjoint (matrix Y m m) m m) (matrix H m m) m m m) (matrix Y m m) m m m :=
+  (matrix_product_map (product (transpose Y m m) H m) Y m).eqTrans
+    (right_map_congr m m m ((matrix_product_map (transpose Y m m) H m).eqTrans
+      (right_map_congr m m m (matrix_transpose_adjoint Y m m) (.eqRefl _))) (.eqRefl _))
+
+/-- A change of columns preserves the whole weighted Gram representation of a metric. -/
+theorem framed_gram_code (w : PTm 2) (A H Y b m x : PTm n)
+    (h : Γ ⊢[PRAAx] matrix H m m ≐ weightedGram w A b m x) :
+    Γ ⊢[PRAAx] matrix (gramMatrix H Y m) m m ≐ weightedGram w (framed A Y b m) b m x := by
+  let T := matrix Y m m
+  let C := adjoint T m m
+  refine (matrix_gram H Y m).eqTrans ?_
+  exact (right_map_congr m m m (right_map_congr m m m (.eqRefl C) h) (.eqRefl T)).eqTrans
+    ((right_map_compose C (weightedGram w A b m x) T m m m m).eqTrans
+      (weighted_gram_right_map w A T b m m x).eqSymm)
 
 /-- If `det H` is the weighted Gram determinant of the frame, then
 `det(Yᵀ H Y)` is the weighted Gram determinant of the framed columns. -/
@@ -77,16 +123,9 @@ theorem framed_hadamard (w : PTm 2) (A H Y b m r x L M : PTm n) (hb : Γ ⊢[PRA
     (aux : Γ ⊢[PRAAx] auxiliaryColumns w (framed A Y b m) b m r x M) :
     Γ ⊢[PRAAx] rationalLE (natCode zero) (determinant (gramMatrix H Y m) m) ⋏
       rationalLE (determinant (gramMatrix H Y m) m)
-        (multiply (power L r) (power M (monus m r))) := by
-  have real := weighted_gram_real_nonnegative w (framed A Y b m) b m x hb
-  have e : Γ ⊢[PRAAx] rationalEq (determinant (gramMatrix H Y m) m)
-      (determinantValue w (framed A Y b m) b m x) :=
-    (embed_eq_iff _ _).iffMp ((framed_determinant w A H Y b m x hH).eqTrans real.andE₁)
-  have back : Γ ⊢[PRAAx] rationalEq (determinantValue w (framed A Y b m) b m x)
-      (determinant (gramMatrix H Y m) m) := e.eqSymm
-  exact .andI (transitive real.andE₂ (eq_le back))
-    (transitive (eq_le e)
-      (mixed_weighted_gram_hadamard w (framed A Y b m) b m r x L M hr hL hM short aux))
+        (multiply (power L r) (power M (monus m r))) :=
+  bound_of_weighted_det hb (framed_determinant w A H Y b m x hH)
+    (mixed_weighted_gram_hadamard w (framed A Y b m) b m r x L M hr hL hM short aux)
 
 /-- The same bound as one natural fraction, for caps `a/b'` and `c/e`. -/
 theorem framed_bounded (w : PTm 2) (A H Y b m r x a b' c e : PTm n) (hb : Γ ⊢[PRAAx] le one b)
@@ -100,6 +139,10 @@ theorem framed_bounded (w : PTm 2) (A H Y b m r x a b' c e : PTm n) (hb : Γ ⊢
     (ratio_sign a b' hb') (ratio_sign c e he) short aux
   exact fraction_bounded _ a b' c e r (monus m r) hb' he h.andE₁ h.andE₂
 
+#print axioms cell_of_matrix_eq
+#print axioms matrix_transpose_adjoint
+#print axioms matrix_gram
+#print axioms framed_gram_code
 #print axioms framed_determinant
 #print axioms framed_hadamard
 #print axioms framed_bounded

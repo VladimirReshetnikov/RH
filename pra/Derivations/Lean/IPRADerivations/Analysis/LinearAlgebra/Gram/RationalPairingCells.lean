@@ -15,40 +15,31 @@ namespace LeanProofs.IPRA.Analysis.RationalMetricPairing
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.GRH
-open GaussianPolynomialDeterminantTerms (subst_cell)
-open GaussianRationalValueEquality (value_equal_of_code subst_valueEqual)
-open GaussianScalarDeterminant (scalarCellsEqual scalarRowEqual)
-open GaussianScalarRectangularDeterminant (subst_rectangularProduct)
-open RationalGaussianEmbedding (embed_equal)
-open RationalGramDiagonal (metric subst_metric)
-open RationalMatrixAlgebra
-open RationalMatrixTraceAndProjectors (metricGram subst_metricGram)
-open RationalRowSpanGaussianEmbedding (matrix subst_matrix matrix_lookup)
-open RationalWeightedPairing (weighted_pairing weighted_self)
+open GaussianRightMapCode (right_map_rectangular)
+open GaussianScalarDeterminant (scalarCellsEqual)
+open RationalGramDiagonal (metric)
+open RationalMatrixAlgebra (matEq matrix_eq_iff scalarCellsEqual_of_code)
+open RationalMatrixTraceAndProjectors (metricGram)
+open RationalRowSpanGaussianEmbedding (matrix)
+open RationalWeightedPairing (weighted_product)
 open TerminalRowMinorGram (crossGram)
-open TerminalRowWeightedGram (weightedGram subst_weightedGram subst_weightedAdjoint)
+open TerminalRowWeightedGram (weightedGram)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem pairing_cells (w : PTm 2) (A X Y b m x : PTm n)
     (eq : Γ ⊢[PRAAx] matEq A (pairing (metric w b x) X Y b m) m m) :
     Γ ⊢[PRAAx] scalarCellsEqual (matrix A m m)
-      (crossGram w (matrix X b m) (matrix Y b m) b m x) m := by
-  unfold crossGram
-  ipra_enter [hi,hj] with [eq] using [scalarCellsEqual,scalarRowEqual,subst_cell,
-    subst_valueEqual,subst_matrix,subst_rectangularProduct,subst_weightedAdjoint,
-    subst_matEq,subst_pairing,subst_metric]
-  exact value_equal_of_code ((matrix_lookup _ _ _ _ _ hi hj).eqTrans
-    ((embed_equal _ _ (matEq_at eq hi hj)).eqTrans (weighted_pairing w _ _ _ _ _ _ _ hi hj)))
+      (crossGram w (matrix X b m) (matrix Y b m) b m x) m :=
+  scalarCellsEqual_of_code m (((matrix_eq_iff _ _ _ _).iffMpr eq).eqTrans
+    ((weighted_product w X Y b m x).eqTrans (right_map_rectangular _ _ b m)))
 
 theorem gram_cells (w : PTm 2) (A X b m x : PTm n)
     (eq : Γ ⊢[PRAAx] matEq A (metricGram (metric w b x) X b m) m m) :
     Γ ⊢[PRAAx] scalarCellsEqual (matrix A m m)
-      (weightedGram w (matrix X b m) b m x) m := by
-  ipra_enter [hi,hj] with [eq] using [scalarCellsEqual,scalarRowEqual,subst_cell,
-    subst_valueEqual,subst_matrix,subst_weightedGram,subst_matEq,subst_metricGram,subst_metric]
-  exact value_equal_of_code ((matrix_lookup _ _ _ _ _ hi hj).eqTrans
-    ((embed_equal _ _ (matEq_at eq hi hj)).eqTrans (weighted_self w _ _ _ _ _ _ hi hj)))
+      (weightedGram w (matrix X b m) b m x) m :=
+  scalarCellsEqual_of_code m (((matrix_eq_iff _ _ _ _).iffMpr eq).eqTrans
+    (weighted_product w X X b m x))
 
 #print axioms pairing_cells
 #print axioms gram_cells

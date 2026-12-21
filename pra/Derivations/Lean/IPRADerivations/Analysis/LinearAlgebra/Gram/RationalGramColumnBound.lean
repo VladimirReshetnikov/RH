@@ -27,18 +27,18 @@ open GaussianRationalL1 (nonnegative_of_representation nonnegative_of_lower)
 open GaussianRationalMetric (bounded bounded_of_cleared comparison_to_cleared)
 open GaussianRationalSyntheticBounds (natCode)
 open GaussianScalarDeterminant (scalarDet)
-open RationalArgmin (rationalLE rationalEq eq_le transitive denominator_positive)
+open RationalArgmin (rationalLE denominator_positive)
 open RationalArithmetic (multiply represents)
 open RationalEmbeddedBound (cross_bound)
 open RationalDeterminantGramMatrix (gramMatrix gram_matrix_nonzero)
-open RationalGaussianEmbedding (embed embed_eq_iff embed_from_representation native
-  scalarZero scalarOne scalar_zero_represents)
+open RationalGaussianEmbedding (embed embed_from_representation native
+  scalarZero scalar_zero_represents)
 open RationalGramBound (ratio ratio_represents ratio_sign)
 open RationalGramCertificate (sameCells factored_frame factored_nonzero)
 open RationalGramDiagonal (positiveWeights certified certified_frame certified_nonzero)
 open RationalGramFrame (framed framed_determinant)
-open RationalGramHadamard (weight gram_value)
-open RationalIntegerNormalization (normalize normalize_preserves_value)
+open RationalGramHadamard (weight gram_determinant bound_of_weighted_det)
+open RationalIntegerNormalization (normalize_preserves_value)
 open RationalPrimeValuation (nonzero)
 open RationalRepresentations (represents_multiply)
 open RationalRowSpanGaussianEmbedding (matrix)
@@ -47,8 +47,6 @@ open RationalScalarDeterminantGaussianEmbedding (determinant product subst_produ
 open RationalSupMetric (numeratorOf denominatorOf)
 open RowGramColumnHadamard (columnCaps nonnegCaps diagonalProduct column_weighted_gram_hadamard
   diagonal_weighted_gram_hadamard)
-open TerminalRowGramHadamardReal (weighted_gram_real_nonnegative)
-open TerminalRowGramPivotOrder (determinantValue)
 open TerminalRowWeightedGram (weightedGram)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -62,16 +60,9 @@ theorem framed_column_hadamard (w c : PTm 2) (A H Y b m x y : PTm n)
     (hNN : Γ ⊢[PRAAx] nonnegCaps c m y)
     (hCaps : Γ ⊢[PRAAx] columnCaps w c (framed A Y b m) b m x y) :
     Γ ⊢[PRAAx] rationalLE (natCode zero) (determinant (gramMatrix H Y m) m) ⋏
-      rationalLE (determinant (gramMatrix H Y m) m) (product c m y) := by
-  have real := weighted_gram_real_nonnegative w (framed A Y b m) b m x hb
-  have e : Γ ⊢[PRAAx] rationalEq (determinant (gramMatrix H Y m) m)
-      (determinantValue w (framed A Y b m) b m x) :=
-    (embed_eq_iff _ _).iffMp ((framed_determinant w A H Y b m x hH).eqTrans real.andE₁)
-  have back : Γ ⊢[PRAAx] rationalEq (determinantValue w (framed A Y b m) b m x)
-      (determinant (gramMatrix H Y m) m) := e.eqSymm
-  exact .andI (transitive real.andE₂ (eq_le back))
-    (transitive (eq_le e)
-      (column_weighted_gram_hadamard w c (framed A Y b m) b m x y hNN hCaps))
+      rationalLE (determinant (gramMatrix H Y m) m) (product c m y) :=
+  bound_of_weighted_det hb (framed_determinant w A H Y b m x hH)
+    (column_weighted_gram_hadamard w c (framed A Y b m) b m x y hNN hCaps)
 
 /-- Per-column Hadamard bound in the coordinate case where `det H` is the weight product. -/
 theorem gram_column_hadamard (w c : PTm 2) (H Y m x y : PTm n)
@@ -80,15 +71,9 @@ theorem gram_column_hadamard (w c : PTm 2) (H Y m x y : PTm n)
     (hNN : Γ ⊢[PRAAx] nonnegCaps c m y)
     (hCaps : Γ ⊢[PRAAx] columnCaps w c (matrix Y m m) m m x y) :
     Γ ⊢[PRAAx] rationalLE (natCode zero) (determinant (gramMatrix H Y m) m) ⋏
-      rationalLE (determinant (gramMatrix H Y m) m) (product c m y) := by
-  have real := weighted_gram_real_nonnegative w (matrix Y m m) m m x hm
-  have e : Γ ⊢[PRAAx] rationalEq (determinant (gramMatrix H Y m) m)
-      (determinantValue w (matrix Y m m) m m x) := gram_value w H Y m x hm hH
-  have back : Γ ⊢[PRAAx] rationalEq (determinantValue w (matrix Y m m) m m x)
-      (determinant (gramMatrix H Y m) m) := e.eqSymm
-  exact .andI (transitive real.andE₂ (eq_le back))
-    (transitive (eq_le e)
-      (column_weighted_gram_hadamard w c (matrix Y m m) m m x y hNN hCaps))
+      rationalLE (determinant (gramMatrix H Y m) m) (product c m y) :=
+  bound_of_weighted_det hm (gram_determinant w H Y m x hH)
+    (column_weighted_gram_hadamard w c (matrix Y m m) m m x y hNN hCaps)
 
 /-- Per-column Hadamard bound for the certified metric `Lᵀ D₀ L`. -/
 theorem certified_column_hadamard (w c : PTm 2) (L Y m x y : PTm n)
@@ -116,16 +101,9 @@ theorem framed_diagonal_hadamard (w : PTm 2) (A H Y b m x : PTm n)
     (hb : Γ ⊢[PRAAx] le one b)
     (hH : Γ ⊢[PRAAx] embed (determinant H m) ≐ scalarDet (weightedGram w A b m x) m) :
     Γ ⊢[PRAAx] rationalLE (natCode zero) (determinant (gramMatrix H Y m) m) ⋏
-      rationalLE (determinant (gramMatrix H Y m) m) (diagonalProduct w (framed A Y b m) b m x) := by
-  have real := weighted_gram_real_nonnegative w (framed A Y b m) b m x hb
-  have e : Γ ⊢[PRAAx] rationalEq (determinant (gramMatrix H Y m) m)
-      (determinantValue w (framed A Y b m) b m x) :=
-    (embed_eq_iff _ _).iffMp ((framed_determinant w A H Y b m x hH).eqTrans real.andE₁)
-  have back : Γ ⊢[PRAAx] rationalEq (determinantValue w (framed A Y b m) b m x)
-      (determinant (gramMatrix H Y m) m) := e.eqSymm
-  exact .andI (transitive real.andE₂ (eq_le back))
-    (transitive (eq_le e)
-      (diagonal_weighted_gram_hadamard w (framed A Y b m) b m x))
+      rationalLE (determinant (gramMatrix H Y m) m) (diagonalProduct w (framed A Y b m) b m x) :=
+  bound_of_weighted_det hb (framed_determinant w A H Y b m x hH)
+    (diagonal_weighted_gram_hadamard w (framed A Y b m) b m x)
 
 /-- Exact-diagonal Hadamard bound for the certified metric `Lᵀ D₀ L`. -/
 theorem certified_diagonal_hadamard (w : PTm 2) (L Y m x : PTm n)

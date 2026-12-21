@@ -1,3 +1,5 @@
+import IPRADerivations.Core.BindTactic
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianScalarDotSupport
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGramFrame
 import IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalMonicSplitPlaceComparison
 import IPRADerivations.Analysis.RationalArithmetic.FiniteProducts.FactorOperations.RationalProductNonzero
@@ -24,6 +26,15 @@ open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.GRH
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence sequence_decode
   subst_sequence)
+open LeanProofs.IPRA.Foundations.Table (sameCells sameList)
+open GaussianPolynomialDeterminantTerms (cell)
+open GaussianRationalHorner (qmul)
+open GaussianRationalMatrixFiniteSums (scalar_dot_single)
+open GaussianRationalNaturalScale (naturalPoint)
+open GaussianRationalPowerAlgebra (qmul_commutative)
+open GaussianRationalRightMapRank (rightMap right_map_cell subst_rightMap)
+open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_right)
+open GaussianRightMapCode (table_eq_right_map right_map_congr)
 open GaussianRationalFiniteProduct (qprod product_congr_bounded)
 open GaussianRationalFiniteSum (termsEqual)
 open GaussianRationalMetric (bounded)
@@ -31,10 +42,11 @@ open GaussianRationalSyntheticBounds (natCode subst_natCode)
 open RationalArgmin (rationalLE)
 open RationalArithmetic (multiply)
 open RationalDeterminantGramMatrix (gramMatrix subst_gramMatrix gram_matrix_nonzero)
-open RationalGramFrame (framed framed_hadamard framed_bounded)
+open RationalGramFrame (framed framed_hadamard framed_bounded matrix_gram)
 open GaussianScalarDeterminant (scalarDet)
-open TerminalRowWeightedGram (weightedGram)
-open RationalGaussianEmbedding (embed embed_congr embed_equal)
+open TerminalRowGramChange (adjoint subst_adjoint adjoint_at)
+open TerminalRowWeightedGram (weightedGram weightedAdjoint subst_weightedAdjoint weighted_adjoint_at)
+open RationalGaussianEmbedding (embed embed_congr embed_equal embed_zero)
 open RationalGaussianRealPart (embedBody)
 open RationalGramBound (ratio gram_bounded)
 open RationalGramHadamard (weight weight_at gram_hadamard gram_determinant)
@@ -43,12 +55,12 @@ open RationalDivision (positive_nonzero rationalEq_of_eq)
 open RationalPrimeValuation (nonzero subst_nonzero nonzero_iff_of_rationalEq)
 open RationalProductBounds (nonzero_product)
 open RationalRepresentationOrder (positive_natCode_of_pos)
-open RationalRowSpanGaussianEmbedding (matrix)
+open RationalRowSpanGaussianEmbedding (matrix subst_matrix matrix_lookup)
 open RationalScalarDeterminantGaussianEmbedding (determinant product_embedding)
 open RationalScalarPowerGaussianEmbedding (power)
 open GaussianPositiveRealArithmetic (sign)
 open TerminalRowGramMixedHadamard (shortColumns auxiliaryColumns)
-open private factorBody from
+open private factorBody diagonalEntry diagonal_cell from
   IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalMonicSplitPlaceComparison
 open private natural_point_embed from IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramDiagonal
 
@@ -70,6 +82,40 @@ theorem weight_entry (w : PTm 2) (m x k : PTm n) (hk : Γ ⊢[PRAAx] lt k m) :
     Γ ⊢[PRAAx] embed (entry (weightList w m x) k) ≐ inst2 (weight w) k x := by
   rw [weight_at]
   exact (embed_congr (weight_read w m x k hk)).eqTrans (natural_point_embed _).eqSymm
+
+/-- Right multiplication by the diagonal metric scales column `k` by its weight.
+Only the summand at the output column survives. -/
+theorem right_map_metric_at (w : PTm 2) (A m b x i k : PTm n)
+    (hi : Γ ⊢[PRAAx] lt i m) (hk : Γ ⊢[PRAAx] lt k b) :
+    Γ ⊢[PRAAx] cell (rightMap A (matrix (metric w b x) b b) m b b) i k ≐
+      qmul (naturalPoint (inst2 w k x)) (cell A i k) := by
+  refine (right_map_cell A (matrix (metric w b x) b b) m b b i k hi hk).eqTrans ?_
+  refine (scalar_dot_single A (matrix (metric w b x) b b) k b i k hk ?_).eqTrans ?_
+  · ipra_enter [hr,ne] with [hk] using [subst_matrix, subst_metric]
+    ipra_scope r _ _ shifting [b,x,k]
+    have e := (diagonal_cell (weightList w b' x') b' r k' hr hk).eqTrans
+      (RationalArithmetic.select_zero _ _ _ (eqb_of_ne ne))
+    have z := (matrix_lookup (metric w b' x') b' b' r k' hr hk).eqTrans
+      ((embed_congr e).eqTrans embed_zero)
+    exact (qmul_congr (.eqRefl _) z).eqTrans (qmul_zero_right _)
+  · have d := (diagonal_cell (weightList w b x) b k k hk hk).eqTrans
+      (RationalArithmetic.select_one _ _ _ (eqb_of_eq (.eqRefl k)))
+    have e := weight_entry w b x k hk
+    rw [weight_at] at e
+    have v := (matrix_lookup (metric w b x) b b k k hk hk).eqTrans ((embed_congr d).eqTrans e)
+    exact (qmul_congr (.eqRefl _) v).eqTrans (qmul_commutative _ _)
+
+/-- Weighting the adjoint of a rectangular table is right multiplication by the diagonal metric. -/
+theorem weighted_adjoint_metric (w : PTm 2) (A b m x : PTm n) :
+    Γ ⊢[PRAAx] weightedAdjoint w A b m x ≐
+      rightMap (adjoint A b m) (matrix (metric w b x) b b) m b b := by
+  refine table_eq_right_map _ _ _ _ _ _ _ ?_
+  unfold sameCells sameList
+  ipra_bind i hi, k hk shifting [A,b,m,x]
+    using [subst_weightedAdjoint, subst_rightMap, subst_adjoint, subst_matrix, subst_metric]
+  exact (weighted_adjoint_at w A' b' m' x' hi hk).eqTrans
+    ((qmul_congr (.eqRefl _) (adjoint_at A' b' m' i k hi hk).eqSymm).eqTrans
+      (right_map_metric_at w (adjoint A' b' m') m' b' x' i k hi hk).eqSymm)
 
 /-- The determinant of the diagonal metric is the product of the weights. -/
 theorem metric_determinant (w : PTm 2) (m x : PTm n) :
@@ -123,6 +169,12 @@ theorem metric_nonzero (w : PTm 2) (m x : PTm n) (h : Γ ⊢[PRAAx] positiveWeig
 def certified (w : PTm 2) (L m x : PTm n) : PTm n := gramMatrix (metric w m x) L m
 ipra_subst certified [subst_gramMatrix, subst_metric]
 
+/-- The entire embedded code of `Lᵀ D L` is the weighted Gram table of `L`. -/
+theorem certified_matrix (w : PTm 2) (L m x : PTm n) :
+    Γ ⊢[PRAAx] matrix (certified w L m x) m m ≐ weightedGram w (matrix L m m) m m x :=
+  (matrix_gram (metric w m x) L m).eqTrans
+    (right_map_congr m m m (weighted_adjoint_metric w (matrix L m m) m m x).eqSymm (.eqRefl _))
+
 /-- The embedded matrix `L` is a frame for `Lᵀ D L`. -/
 theorem certified_frame (w : PTm 2) (L m x : PTm n) :
     Γ ⊢[PRAAx] embed (determinant (certified w L m x) m) ≐
@@ -157,6 +209,9 @@ theorem certified_bounded (w : PTm 2) (L Y m r x a b c e : PTm n) (hm : Γ ⊢[P
   framed_bounded w (matrix L m m) (certified w L m x) Y m m r x a b c e hm
     (certified_frame w L m x) hr hb he short aux
 
+#print axioms right_map_metric_at
+#print axioms weighted_adjoint_metric
+#print axioms certified_matrix
 #print axioms metric_determinant
 #print axioms certified_frame
 #print axioms certified_nonzero

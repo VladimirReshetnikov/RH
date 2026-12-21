@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.CrossGramCauchySchwarz
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPairingCells
 
 /-! # Determinants of rectangular pairings for a positive rational metric -/

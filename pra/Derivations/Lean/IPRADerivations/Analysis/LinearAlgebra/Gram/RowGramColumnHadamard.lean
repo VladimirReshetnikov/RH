@@ -71,6 +71,15 @@ private theorem one_mul_product (t : PTm 2) (N x : PTm n) :
     Γ ⊢[PRAAx] multiply scalarOne (product t N x) ≐ product t N x :=
   (multiply_commutative _ _).eqTrans (multiply_one_right _ (product_well_formed t N x))
 
+/-- A cap on a squared column norm is automatically nonnegative. -/
+theorem nonneg_of_column_caps {w c : PTm 2} {A b N x y : PTm n}
+    (h : Γ ⊢[PRAAx] columnCaps w c A b N x y) :
+    Γ ⊢[PRAAx] nonnegCaps c N y := by
+  unfold nonnegCaps
+  ipra_enter [hi] with [h] using [subst_columnCaps]
+  exact GaussianRationalL1.nonnegative_of_lower _ _ (pivot_sign w _ _ _ _)
+    (column_cap_at w c _ _ _ _ _ _ h hi)
+
 /-- Reversed cap body `c(N − (j + 1), y)` for data `pairT N y`. -/
 def revCapBody (c : PTm 2) : PTm 2 := inst2 c (monus (fstT (var 1)) (succ (var 0))) (sndT (var 1))
 
@@ -244,14 +253,14 @@ private theorem diag_body_at (w : PTm 2) (A b x i : PTm n) :
 /-- **Exact-diagonal Hadamard inequality**: `det(W) ≤ ∏_{i < N} W_{ii}` with no extra assumptions. -/
 theorem diagonal_weighted_gram_hadamard (w : PTm 2) (A b N x : PTm n) :
     Γ ⊢[PRAAx] rationalLE (determinantValue w A b N x) (diagonalProduct w A b N x) := by
-  refine column_weighted_gram_hadamard w (diagBody w) A b N x (pairT A (pairT b x)) ?_ ?_
-  · unfold nonnegCaps
-    ipra_enter [_hi] using [subst_pairT]
-    exact GaussianPositiveRealArithmetic.sign_congr (diag_body_at w _ _ _ _).eqSymm (pivot_sign w _ _ _ _)
-  · unfold columnCaps
+  have h : Γ ⊢[PRAAx] columnCaps w (diagBody w) A b N x (pairT A (pairT b x)) := by
+    unfold columnCaps
     ipra_enter [_hi] using [subst_pairT]
     exact eq_le (rationalEq_of_eq (diag_body_at w _ _ _ _).eqSymm)
+  exact column_weighted_gram_hadamard w (diagBody w) A b N x (pairT A (pairT b x))
+    (nonneg_of_column_caps h) h
 
+#print axioms nonneg_of_column_caps
 #print axioms column_weighted_gram_hadamard
 #print axioms diagonal_weighted_gram_hadamard
 

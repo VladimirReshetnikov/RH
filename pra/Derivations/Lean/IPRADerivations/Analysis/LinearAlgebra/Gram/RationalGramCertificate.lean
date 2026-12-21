@@ -17,19 +17,18 @@ namespace LeanProofs.IPRA.Analysis.RationalGramCertificate
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.GRH
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
+open GaussianPolynomialDeterminantTerms (cell)
 open GaussianPositiveRealArithmetic (sign)
 open GaussianRationalMetric (bounded)
 open GaussianRationalSyntheticBounds (natCode)
-open GaussianRationalValueEquality (value_equal_of_code subst_valueEqual)
-open GaussianScalarDeterminant (scalarDet scalarCellsEqual scalarRowEqual scalar_det_congr)
+open GaussianScalarDeterminant (scalarDet subst_scalarDet)
 open RationalArgmin (rationalLE rationalEq)
 open RationalArithmetic (multiply)
 open RationalDeterminantGramMatrix (gramMatrix)
 open RationalGaussianEmbedding (embed embed_equal embed_eq_iff)
 open RationalGramBound (ratio)
-open RationalGramDiagonal (positiveWeights certified certified_frame certified_nonzero)
-open RationalGramFrame (framed framed_hadamard framed_bounded)
+open RationalGramDiagonal (positiveWeights certified certified_matrix certified_frame certified_nonzero)
+open RationalGramFrame (framed framed_gram_code framed_hadamard framed_bounded)
 open RationalPrimeValuation (nonzero nonzero_iff_of_rationalEq)
 open RationalRowSpanGaussianEmbedding (matrix subst_matrix matrix_lookup)
 open RationalScalarDeterminantGaussianEmbedding (determinant determinant_embedding)
@@ -53,21 +52,30 @@ ipra_subst sameCells [Syn.subst_shift, Syn.shift_subst]
 theorem cell_at (A B m r j : PTm n) (h : Γ ⊢[PRAAx] sameCells A B m)
     (hr : Γ ⊢[PRAAx] lt r m) (hj : Γ ⊢[PRAAx] lt j m) :
     Γ ⊢[PRAAx] rationalEq (cell A r j) (cell B r j) := by
-  have row : Γ ⊢[PRAAx] sameRow A B m r := by
-    ipra_elim h at r with [hr] using [sameCells]
-  ipra_elim row at j with [hj] using [sameRow]
+  ipra_elim h at r with [hr] using [sameCells] at j with [hj] using [sameRow]
+
+/-- Equal rational values give identical codes after Gaussian embedding. -/
+theorem matrix_of_sameCells {A B m : PTm n} (h : Γ ⊢[PRAAx] sameCells A B m) :
+    Γ ⊢[PRAAx] matrix A m m ≐ matrix B m m := by
+  ipra_table_ext [hi,hj] with [h] using [subst_matrix, subst_sameCells]
+  exact (matrix_lookup _ _ _ _ _ hi hj).eqTrans
+    ((embed_equal _ _ (cell_at _ _ _ _ _ h hi hj)).eqTrans (matrix_lookup _ _ _ _ _ hi hj).eqSymm)
 
 /-- Tables with equal rational cells have the same determinant. -/
 theorem determinant_congr (A B m : PTm n) (h : Γ ⊢[PRAAx] sameCells A B m) :
     Γ ⊢[PRAAx] embed (determinant A m) ≐ embed (determinant B m) := by
-  have cells : Γ ⊢[PRAAx] scalarCellsEqual (matrix A m m) (matrix B m m) m := by
-    ipra_enter [hi, hj] with [hs := h] using [scalarCellsEqual, scalarRowEqual, subst_matrix,
-      subst_cell, subst_valueEqual, subst_sameCells]
-    exact value_equal_of_code ((matrix_lookup _ _ _ _ _ hi hj).eqTrans
-      ((embed_equal _ _ (cell_at _ _ _ _ _ hs hi hj)).eqTrans
-        (matrix_lookup _ _ _ _ _ hi hj).eqSymm))
-  exact (determinant_embedding A m).eqTrans
-    ((scalar_det_congr _ _ m cells).eqTrans (determinant_embedding B m).eqSymm)
+  refine (determinant_embedding A m).eqTrans (Prf.eqTrans ?_ (determinant_embedding B m).eqSymm)
+  ipra_rw [matrix_of_sameCells h] using [subst_scalarDet]
+
+theorem factored_matrix (w : PTm 2) (H L m x : PTm n)
+    (h : Γ ⊢[PRAAx] sameCells H (certified w L m x) m) :
+    Γ ⊢[PRAAx] matrix H m m ≐ weightedGram w (matrix L m m) m m x :=
+  (matrix_of_sameCells h).eqTrans (certified_matrix w L m x)
+
+theorem factored_gram_matrix (w : PTm 2) (H L Y m x : PTm n)
+    (h : Γ ⊢[PRAAx] sameCells H (certified w L m x) m) :
+    Γ ⊢[PRAAx] matrix (gramMatrix H Y m) m m ≐ weightedGram w (framed (matrix L m m) Y m m) m m x :=
+  framed_gram_code w (matrix L m m) H Y m m x (factored_matrix w H L m x h)
 
 /-- A certified metric has the frame `L`. -/
 theorem factored_frame (w : PTm 2) (H L m x : PTm n)
@@ -107,6 +115,9 @@ theorem factored_bounded (w : PTm 2) (H L Y m r x a b c e : PTm n) (hm : Γ ⊢[
   framed_bounded w (matrix L m m) H Y m m r x a b c e hm (factored_frame w H L m x h) hr hb he
     short aux
 
+#print axioms matrix_of_sameCells
+#print axioms factored_matrix
+#print axioms factored_gram_matrix
 #print axioms determinant_congr
 #print axioms factored_frame
 #print axioms factored_nonzero
