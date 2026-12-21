@@ -2036,6 +2036,10 @@ The Gaussian matrix library includes [cancellation](Matrices/GaussianMatrixCance
 [determinant divisors](Determinants/GaussianDeterminantDivisors.lean),
 [Kronecker determinants](Determinants/GaussianKroneckerDeterminant.lean)
 and [cyclotomic inverses](Gram/GaussianCyclotomicInverse.lean).
+The [finite-sum rules](Matrices/GaussianRationalMatrixFiniteSums.lean)
+`sum_add_of`, `sum_sub_of` and `sum_scale_of` allow each summand to use
+its own parameter. Applied to dot products, they give linearity of
+rectangular matrix multiplication in each argument.
 The mixed-product law for rectangular matrices gives both multiplication
 and Gram identities. [Kronecker operations](Matrices/GaussianKroneckerOperations.lean)
 also cover adjoints, identity matrices and comparison by four blocks.

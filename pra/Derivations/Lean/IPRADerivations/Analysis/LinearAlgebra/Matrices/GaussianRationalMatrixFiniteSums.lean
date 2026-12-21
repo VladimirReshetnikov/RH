@@ -25,11 +25,15 @@ open_ipra
 open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qadd qmul canonical)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision
   (qone qadd_congr qmul_congr qsub_congr qadd_sub_cancel)
-open LeanProofs.IPRA.Analysis.GaussianRationalMetric (bounded distanceBounded qnegative qnegative_canonical qnegative_represents)
+open LeanProofs.IPRA.Analysis.GaussianRationalMetric
+  (bounded distanceBounded qnegative qnegative_canonical qnegative_represents qsub)
 open GaussianRationalReciprocal (bound_congr)
 open LeanProofs.IPRA.Analysis.GaussianTranslatedNonconstant (recode recode_eq recode_represents)
-open LeanProofs.IPRA.Analysis.GaussianInverseBinomialRows (negative_congr negative_product)
-open LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum (sum sum_canonical sum_index_congr termsEqual)
+open LeanProofs.IPRA.Analysis.GaussianInverseBinomialRows
+  (negative_congr negative_product pairAddBody pair_add_at pair_sum_add)
+open LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum
+  (sum sum_canonical sum_index_congr termsEqual
+   sum_multiply multiplyBody multiply_body_at)
 open LeanProofs.IPRA.Analysis.GaussianRationalSumSegments (entriesEqual prefix_entries_congr)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode subst_sequence)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_congr)
@@ -189,6 +193,48 @@ theorem sum_negative (f : PTm 2) (N x : PTm n) : Γ ⊢[PRAAx]
         (GaussianRationalFiniteSum.multiply_body_at f minusOne (var 0) (Syn.shift x)).eqSymm
   exact (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ entries).eqTrans
     ((GaussianRationalFiniteSum.sum_multiply f minusOne N x).eqTrans (negative_as_minusOne _).eqSymm)
+
+/-! ## Linearity with independent parameters
+
+The three term programs can use different data. A pointwise identity
+on the summation range suffices, including for an empty sum. -/
+
+def subBody (t u : PTm 2) : PTm 2 := qsub t u
+
+@[simp] theorem inst2_subBody (t u : PTm 2) (i x : PTm n) :
+    inst2 (subBody t u) i x = qsub (inst2 t i x) (inst2 u i x) := by
+  simp [inst2,subBody]
+
+theorem sum_sub (t u : PTm 2) (m x : PTm n) :
+    Γ ⊢[PRAAx] sum (subBody t u) m x ≐ qsub (sum t m x) (sum u m x) :=
+  (GaussianRationalFiniteSum.sum_add t (negativeBody u) m x).eqTrans
+    (qadd_congr (.eqRefl _) (sum_negative u m x))
+
+theorem sum_add_of {v t u : PTm 2} {m z p q : PTm n}
+    (h : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m) ⟶
+      inst2 v (var 0) (Syn.shift z) ≐
+        qadd (inst2 t (var 0) (Syn.shift p)) (inst2 u (var 0) (Syn.shift q)))) :
+    Γ ⊢[PRAAx] sum v m z ≐ qadd (sum t m p) (sum u m q) := by
+  refine (GaussianRationalFiniteSum.sum_congr_bounded v (pairAddBody t u) m z (pairT p q) ?_).eqTrans (pair_sum_add t u m p q)
+  ipra_enter [hi]
+  exact (h.allOpen.wk.impE hi).eqTrans (pair_add_at t u _ _ _).eqSymm
+
+theorem sum_sub_of {v t u : PTm 2} {m z p q : PTm n}
+    (h : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m) ⟶
+      inst2 v (var 0) (Syn.shift z) ≐
+        qsub (inst2 t (var 0) (Syn.shift p)) (inst2 u (var 0) (Syn.shift q)))) :
+    Γ ⊢[PRAAx] sum v m z ≐ qsub (sum t m p) (sum u m q) := by
+  refine Prf.eqTrans ?_ (qadd_congr (.eqRefl (sum t m p)) (sum_negative u m q))
+  apply sum_add_of
+  simpa only [negative_body_at, qsub] using h
+
+theorem sum_scale_of {v t : PTm 2} {c m z p : PTm n}
+    (h : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m) ⟶
+      inst2 v (var 0) (Syn.shift z) ≐ qmul (Syn.shift c) (inst2 t (var 0) (Syn.shift p)))) :
+    Γ ⊢[PRAAx] sum v m z ≐ qmul c (sum t m p) := by
+  refine (GaussianRationalFiniteSum.sum_congr_bounded v (multiplyBody t) m z (pairT c p) ?_).eqTrans (sum_multiply t c m p)
+  ipra_enter [hi]
+  exact (h.allOpen.wk.impE hi).eqTrans (multiply_body_at t _ _ _).eqSymm
 
 /-- Four exact persistent fields: the two original tables, row and column. -/
 def scalarData (A B r j : PTm n) : PTm n := pairT A (pairT B (pairT r j))

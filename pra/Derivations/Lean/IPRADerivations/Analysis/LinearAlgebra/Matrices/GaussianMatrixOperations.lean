@@ -23,7 +23,7 @@ open GaussianRationalConjugation (point point_add point_sub point_mul point_zero
 open GaussianRationalFiberVandermonde (table subst_table delta delta_canonical subst_delta)
 open GaussianRationalHorner (qadd qmul canonical qadd_canonical qmul_canonical subst_qadd subst_qmul)
 open GaussianRationalLagrangeCardinals (delta_equal delta_unequal)
-open GaussianRationalMatrixFiniteSums (scalar_body_at subst_scalarData)
+open GaussianRationalMatrixFiniteSums (scalar_body_at subst_scalarData sum_add_of sum_sub_of sum_scale_of)
 open GaussianRationalMetric (qsub subst_qsub qsub_canonical)
 open GaussianRationalRightInverseRank (identityCells identityRow subst_identityRow subst_identityCells identity_dot)
 open GaussianRationalRightMapComposition (columnVector column_vector_at dot_column)
@@ -295,125 +295,9 @@ theorem matScale_one (A M N : PTm n) (hA : Γ ⊢[PRAAx] canonicalCells A M N) :
   have hc := canonical_at hA hi hj
   exact (matScale_at _ _ _ _ _ _ hi hj).eqTrans (by ipra_gauss_eq with [hc])
 
-/-! ## Finite Sum Helpers & RightMap Bilinearity -/
+/-! ## Bilinearity of rectangular products -/
 
-def subBody (t u : PTm 2) : PTm 2 := qsub t u
-
-@[simp] theorem inst2_subBody (t u : PTm 2) (i x : PTm n) :
-    inst2 (subBody t u) i x = qsub (inst2 t i x) (inst2 u i x) := by
-  simp [inst2,subBody]
-
-private def subLaw (t u : PTm 2) (m x : PTm n) : Fm PTm n :=
-  GaussianRationalFiniteSum.sum (subBody t u) m x ≐
-    qsub (GaussianRationalFiniteSum.sum t m x) (GaussianRationalFiniteSum.sum u m x)
-
-ipra_subst subLaw [GaussianRationalFiniteSum.subst_sum]
-
-private theorem sub_zero (t u : PTm 2) (x : PTm n) : Γ ⊢[PRAAx] subLaw t u zero x := by
-  refine (GaussianRationalFiniteSum.sum_zero _ _).eqTrans (Prf.eqTrans ?_
-    (qsub_congr (GaussianRationalFiniteSum.sum_zero t x) (GaussianRationalFiniteSum.sum_zero u x)).eqSymm)
-  ipra_gauss_eq
-
-private theorem sub_step (t u : PTm 2) (m x : PTm n) (h : Γ ⊢[PRAAx] subLaw t u m x) :
-    Γ ⊢[PRAAx] subLaw t u (succ m) x := by
-  have actual := GaussianRationalFiniteSum.sum_succ (Γ := Γ) (subBody t u) m x
-  rw [inst2_subBody] at actual
-  refine actual.eqTrans ((qadd_congr h (.eqRefl _)).eqTrans (Prf.eqTrans ?_
-    (qsub_congr (GaussianRationalFiniteSum.sum_succ t m x).eqSymm
-      (GaussianRationalFiniteSum.sum_succ u m x).eqSymm)))
-  ipra_gauss_eq
-
-theorem sum_sub (t u : PTm 2) (m x : PTm n) :
-    Γ ⊢[PRAAx] GaussianRationalFiniteSum.sum (subBody t u) m x ≐
-      qsub (GaussianRationalFiniteSum.sum t m x) (GaussianRationalFiniteSum.sum u m x) := by
-  have all : Γ ⊢[PRAAx] .all (subLaw t u (var 0) (Syn.shift x)) := by
-    ipra_qfind [subst_subLaw]
-    · exact sub_zero t u x
-    · exact sub_step t u _ _ Prf.hyp0
-  change Γ ⊢[PRAAx] subLaw t u m x
-  simpa only [subst_subLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE m
-
-private def fstDataBody (t : PTm 2) : PTm 2 := Syn.subst ![var 0, fstT (var 1)] t
-private def sndDataBody (t : PTm 2) : PTm 2 := Syn.subst ![var 0, sndT (var 1)] t
-
-private theorem inst2_fstDataBody (t : PTm 2) (i p q : PTm n) :
-    Γ ⊢[PRAAx] inst2 (fstDataBody t) i (pairT p q) ≐ inst2 t i p := by
-  have e : Syn.subst ![i, pairT p q] (Syn.subst ![var 0, fstT (var 1)] t) =
-      inst2 t i (fstT (pairT p q)) := by
-    simp only [inst2,Syn.subst_subst]
-    congr 1
-    funext j
-    fin_cases j <;> simp
-  rw [fstDataBody,inst2,e]
-  exact congrInst2 t (.eqRefl _) (fst_pair _ _)
-
-private theorem inst2_sndDataBody (t : PTm 2) (i p q : PTm n) :
-    Γ ⊢[PRAAx] inst2 (sndDataBody t) i (pairT p q) ≐ inst2 t i q := by
-  have e : Syn.subst ![i, pairT p q] (Syn.subst ![var 0, sndT (var 1)] t) =
-      inst2 t i (sndT (pairT p q)) := by
-    simp only [inst2,Syn.subst_subst]
-    congr 1
-    funext j
-    fin_cases j <;> simp
-  rw [sndDataBody,inst2,e]
-  exact congrInst2 t (.eqRefl _) (snd_pair _ _)
-
-private theorem sum_add_eq (v t u : PTm 2) (m z p q : PTm n)
-    (h : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m) ⟶
-      inst2 v (var 0) (Syn.shift z) ≐
-        qadd (inst2 t (var 0) (Syn.shift p)) (inst2 u (var 0) (Syn.shift q)))) :
-    Γ ⊢[PRAAx] GaussianRationalFiniteSum.sum v m z ≐
-      qadd (GaussianRationalFiniteSum.sum t m p) (GaussianRationalFiniteSum.sum u m q) := by
-  let L := fstDataBody t
-  let R := sndDataBody u
-  have h1 : Γ ⊢[PRAAx] GaussianRationalFiniteSum.sum v m z ≐
-      GaussianRationalFiniteSum.sum (GaussianRationalFiniteSum.addBody L R) m (pairT p q) := by
-    refine GaussianRationalFiniteSum.sum_congr_bounded v (GaussianRationalFiniteSum.addBody L R) m z (pairT p q) ?_
-    ipra_enter [hk]
-    have hAt := h.allOpen.wk.impE hk
-    exact hAt.eqTrans (qadd_congr (inst2_fstDataBody _ _ _ _).eqSymm (inst2_sndDataBody _ _ _ _).eqSymm)
-  have h2 : Γ ⊢[PRAAx] GaussianRationalFiniteSum.sum L m (pairT p q) ≐ GaussianRationalFiniteSum.sum t m p := by
-    refine GaussianRationalFiniteSum.sum_congr_bounded L t m (pairT p q) p ?_
-    ipra_enter [_hk]
-    exact inst2_fstDataBody _ _ _ _
-  have h3 : Γ ⊢[PRAAx] GaussianRationalFiniteSum.sum R m (pairT p q) ≐ GaussianRationalFiniteSum.sum u m q := by
-    refine GaussianRationalFiniteSum.sum_congr_bounded R u m (pairT p q) q ?_
-    ipra_enter [_hk]
-    exact inst2_sndDataBody _ _ _ _
-  exact h1.eqTrans ((GaussianRationalFiniteSum.sum_add L R m (pairT p q)).eqTrans (qadd_congr h2 h3))
-
-private theorem sum_sub_eq (v t u : PTm 2) (m z p q : PTm n)
-    (h : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m) ⟶
-      inst2 v (var 0) (Syn.shift z) ≐
-        qsub (inst2 t (var 0) (Syn.shift p)) (inst2 u (var 0) (Syn.shift q)))) :
-    Γ ⊢[PRAAx] GaussianRationalFiniteSum.sum v m z ≐
-      qsub (GaussianRationalFiniteSum.sum t m p) (GaussianRationalFiniteSum.sum u m q) := by
-  let L := fstDataBody t
-  let R := sndDataBody u
-  have h1 : Γ ⊢[PRAAx] GaussianRationalFiniteSum.sum v m z ≐
-      GaussianRationalFiniteSum.sum (subBody L R) m (pairT p q) := by
-    refine GaussianRationalFiniteSum.sum_congr_bounded v (subBody L R) m z (pairT p q) ?_
-    ipra_enter [hk]
-    have hAt := h.allOpen.wk.impE hk
-    exact hAt.eqTrans (qsub_congr (inst2_fstDataBody _ _ _ _).eqSymm (inst2_sndDataBody _ _ _ _).eqSymm)
-  have h2 : Γ ⊢[PRAAx] GaussianRationalFiniteSum.sum L m (pairT p q) ≐ GaussianRationalFiniteSum.sum t m p := by
-    refine GaussianRationalFiniteSum.sum_congr_bounded L t m (pairT p q) p ?_
-    ipra_enter [_hk]
-    exact inst2_fstDataBody _ _ _ _
-  have h3 : Γ ⊢[PRAAx] GaussianRationalFiniteSum.sum R m (pairT p q) ≐ GaussianRationalFiniteSum.sum u m q := by
-    refine GaussianRationalFiniteSum.sum_congr_bounded R u m (pairT p q) q ?_
-    ipra_enter [_hk]
-    exact inst2_sndDataBody _ _ _ _
-  exact h1.eqTrans ((sum_sub L R m (pairT p q)).eqTrans (qsub_congr h2 h3))
-
-private theorem sum_scale_eq (v t : PTm 2) (c m z p : PTm n)
-    (h : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m) ⟶
-      inst2 v (var 0) (Syn.shift z) ≐ qmul (Syn.shift c) (inst2 t (var 0) (Syn.shift p)))) :
-    Γ ⊢[PRAAx] GaussianRationalFiniteSum.sum v m z ≐ qmul c (GaussianRationalFiniteSum.sum t m p) := by
-  refine (GaussianRationalFiniteSum.sum_congr_bounded v (GaussianRationalFiniteSum.multiplyBody t)
-    m z (pairT c p) ?_).eqTrans (GaussianRationalFiniteSum.sum_multiply t c m p)
-  ipra_enter [hk]
-  exact (h.allOpen.wk.impE hk).eqTrans (GaussianRationalFiniteSum.multiply_body_at t _ _ _).eqSymm
+export LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums (subBody inst2_subBody sum_sub)
 
 theorem rightMap_add_left (A B X M N K : PTm n) :
     Γ ⊢[PRAAx] same (rightMap (matAdd A B M N) X M N K)
@@ -423,7 +307,7 @@ theorem rightMap_add_left (A B X M N K : PTm n) :
   refine (right_map_cell _ _ _ _ _ _ _ hi hj).eqTrans (Prf.eqTrans ?_
     ((qadd_congr (right_map_cell _ _ _ _ _ _ _ hi hj).eqSymm
       (right_map_cell _ _ _ _ _ _ _ hi hj).eqSymm).eqTrans (matAdd_at _ _ _ _ _ _ hi hj).eqSymm))
-  refine sum_add_eq _ _ _ _ _ _ _ ?_
+  refine sum_add_of ?_
   ipra_enter [hk] with [hi,hj] using [subst_scalarData,subst_matAdd]
   refine (scalar_body_at _ _ _ _ _).eqTrans ((qmul_congr (matAdd_at _ _ _ _ _ _ hi hk) (.eqRefl _)).eqTrans ?_)
   exact (by ipra_gauss_eq : _ ⊢[PRAAx] qmul (qadd (cell _ _ _) (cell _ _ _)) (cell _ _ _) ≐
@@ -438,7 +322,7 @@ theorem rightMap_add_right (X A B M N K : PTm n) :
   refine (right_map_cell _ _ _ _ _ _ _ hi hj).eqTrans (Prf.eqTrans ?_
     ((qadd_congr (right_map_cell _ _ _ _ _ _ _ hi hj).eqSymm
       (right_map_cell _ _ _ _ _ _ _ hi hj).eqSymm).eqTrans (matAdd_at _ _ _ _ _ _ hi hj).eqSymm))
-  refine sum_add_eq _ _ _ _ _ _ _ ?_
+  refine sum_add_of ?_
   ipra_enter [hk] with [hi,hj] using [subst_scalarData,subst_matAdd]
   refine (scalar_body_at _ _ _ _ _).eqTrans ((qmul_congr (.eqRefl _) (matAdd_at _ _ _ _ _ _ hk hj)).eqTrans ?_)
   exact (by ipra_gauss_eq : _ ⊢[PRAAx] qmul (cell _ _ _) (qadd (cell _ _ _) (cell _ _ _)) ≐
@@ -453,7 +337,7 @@ theorem rightMap_sub_left (A B X M N K : PTm n) :
   refine (right_map_cell _ _ _ _ _ _ _ hi hj).eqTrans (Prf.eqTrans ?_
     ((qsub_congr (right_map_cell _ _ _ _ _ _ _ hi hj).eqSymm
       (right_map_cell _ _ _ _ _ _ _ hi hj).eqSymm).eqTrans (matSub_at _ _ _ _ _ _ hi hj).eqSymm))
-  refine sum_sub_eq _ _ _ _ _ _ _ ?_
+  refine sum_sub_of ?_
   ipra_enter [hk] with [hi,hj] using [subst_scalarData,subst_matSub]
   refine (scalar_body_at _ _ _ _ _).eqTrans ((qmul_congr (matSub_at _ _ _ _ _ _ hi hk) (.eqRefl _)).eqTrans ?_)
   exact (by ipra_gauss_eq : _ ⊢[PRAAx] qmul (qsub (cell _ _ _) (cell _ _ _)) (cell _ _ _) ≐
@@ -468,7 +352,7 @@ theorem rightMap_sub_right (X A B M N K : PTm n) :
   refine (right_map_cell _ _ _ _ _ _ _ hi hj).eqTrans (Prf.eqTrans ?_
     ((qsub_congr (right_map_cell _ _ _ _ _ _ _ hi hj).eqSymm
       (right_map_cell _ _ _ _ _ _ _ hi hj).eqSymm).eqTrans (matSub_at _ _ _ _ _ _ hi hj).eqSymm))
-  refine sum_sub_eq _ _ _ _ _ _ _ ?_
+  refine sum_sub_of ?_
   ipra_enter [hk] with [hi,hj] using [subst_scalarData,subst_matSub]
   refine (scalar_body_at _ _ _ _ _).eqTrans ((qmul_congr (.eqRefl _) (matSub_at _ _ _ _ _ _ hk hj)).eqTrans ?_)
   exact (by ipra_gauss_eq : _ ⊢[PRAAx] qmul (cell _ _ _) (qsub (cell _ _ _) (cell _ _ _)) ≐
@@ -483,7 +367,7 @@ theorem rightMap_scale_left (c A X M N K : PTm n) :
   refine (right_map_cell _ _ _ _ _ _ _ hi hj).eqTrans (Prf.eqTrans ?_
     ((qmul_congr (.eqRefl _) (right_map_cell _ _ _ _ _ _ _ hi hj).eqSymm).eqTrans
       (matScale_at _ _ _ _ _ _ hi hj).eqSymm))
-  refine sum_scale_eq _ _ _ _ _ _ ?_
+  refine sum_scale_of ?_
   ipra_enter [hk] with [hi,hj] using [subst_scalarData,subst_matScale]
   refine (scalar_body_at _ _ _ _ _).eqTrans ((qmul_congr (matScale_at _ _ _ _ _ _ hi hk) (.eqRefl _)).eqTrans ?_)
   exact (by ipra_gauss_eq : _ ⊢[PRAAx] qmul (qmul _ (cell _ _ _)) (cell _ _ _) ≐
@@ -498,7 +382,7 @@ theorem rightMap_scale_right (c X A M N K : PTm n) :
   refine (right_map_cell _ _ _ _ _ _ _ hi hj).eqTrans (Prf.eqTrans ?_
     ((qmul_congr (.eqRefl _) (right_map_cell _ _ _ _ _ _ _ hi hj).eqSymm).eqTrans
       (matScale_at _ _ _ _ _ _ hi hj).eqSymm))
-  refine sum_scale_eq _ _ _ _ _ _ ?_
+  refine sum_scale_of ?_
   ipra_enter [hk] with [hi,hj] using [subst_scalarData,subst_matScale]
   refine (scalar_body_at _ _ _ _ _).eqTrans ((qmul_congr (.eqRefl _) (matScale_at _ _ _ _ _ _ hk hj)).eqTrans ?_)
   exact (by ipra_gauss_eq : _ ⊢[PRAAx] qmul (cell _ _ _) (qmul _ (cell _ _ _)) ≐
@@ -620,6 +504,7 @@ theorem self_adjoint_sandwich {A E N : PTm n}
   have step3 := post E N (chain (reverse_product A E N N N) (chain (post (adjoint A N N) N hE) (pre E N hA)))
   exact chain step1 (chain step2 (chain step3 (assoc E A E N N N N)))
 
+#print axioms sum_sub
 #print axioms rightMap_add_left
 #print axioms rightMap_sub_right
 #print axioms rightMap_scale_left
