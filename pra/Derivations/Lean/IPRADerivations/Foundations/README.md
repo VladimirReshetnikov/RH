@@ -2,7 +2,28 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **562 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **563 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+
+## Reading a coded sequence
+
+[`ipra_seq`](SequenceLookupTactic.lean) reads the entry on the left of an
+equality and evaluates the sequence body. Give the proof that the index
+is in range, then list the definitions and substitution lemmas needed to
+evaluate the body. The goal supplies the index, length and parameter.
+
+```lean
+private def body : PTm 2 := fstT (var 1) + var 0 * sndT (var 1)
+
+example (a d : PTm n) (hi : Γ ⊢[PRAAx] lt i N) :
+    Γ ⊢[PRAAx] entry (sequence body N (pairT a d)) i ≐ a + i*d := by
+  ipra_seq hi [body]
+```
+
+For a parameter `x` with `hx : Γ ⊢[PRAAx] x ≐ pairT a d`, use
+`ipra_seq hi [body] with [hx]`. The [tests](../Checks/SequenceLookupTacticTests.lean)
+also show how to finish a remaining equality after the lookup.
+Use [`ipra_table`](../Analysis/LinearAlgebra/Matrices/TableLookupTactic.lean)
+for a table indexed by a row and column.
 
 ## Main themes
 - [Standard numeral evaluation](StandardModel/StandardNumeralEvaluation.lean) reads numerals with `eval_num` and `eval_one`. Use `prove_eq_at_numerals` to turn equality at a fixed valuation into a closed iPRA derivation.

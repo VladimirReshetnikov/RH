@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingDiagramRows
-import IPRADerivations.Core.EvalTactics
+import IPRADerivations.Foundations.SequenceLookupTactic
 import IPRADerivations.Core.LogicTactics
 
 /-! Pair any two sequences of square matrices for the action on
@@ -12,12 +12,12 @@ namespace LeanProofs.IPRA.Analysis.GaussianFillingAction
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.GRH
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence)
 open GaussianRationalMatrixFiniteSums (scalarData scalarFields subst_scalarFields scalar_fields_at)
-open TerminalFillingProductAction (columnData subst_columnData dimension height subst_dimension subst_height
-  sameColumnShape fillingValid columnValid selection_transport retainedFillingCount subst_retainedFillingCount)
-open TerminalFillingDiagramRows (diagramRowValid subst_diagramRowValid diagram_row_at
-  decodedFilling subst_decodedFilling decoded_valid)
+open TerminalFillingProductAction
+  (columnData subst_columnData dimension height subst_dimension subst_height sameColumnShape fillingValid
+   selection_transport subst_retainedFillingCount)
+open TerminalFillingDiagramRows (diagramRowValid subst_diagramRowValid diagram_row_at subst_decodedFilling)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -41,8 +41,7 @@ variable (D A B P Q : PTm n) {d k : PTm n}
 
 theorem record_at (hk : Γ ⊢[PRAAx] lt k d) :
     Γ ⊢[PRAAx] entry (records D A B P Q d) k ≐ pack D A B P Q k := by
-  refine (sequence_decode body (x := pairT (pairT D (pairT A B)) (pairT P Q)) hk).eqTrans ?_
-  ipra_eval [body,subst_pack]
+  ipra_seq hk [body,subst_pack]
 
 theorem field_at (i : Fin 4) (hk : Γ ⊢[PRAAx] lt k d) :
     Γ ⊢[PRAAx] scalarFields (fstT (entry (records D A B P Q d) k)) i ≐

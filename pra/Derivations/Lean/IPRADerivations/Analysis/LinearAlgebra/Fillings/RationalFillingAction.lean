@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.SequenceLookupTactic
 import IPRADerivations.Analysis.LinearAlgebra.Fillings.GaussianFillingInverse
 import IPRADerivations.Analysis.LinearAlgebra.Fillings.GaussianFillingReal
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalGaussianProjection
@@ -13,14 +14,13 @@ namespace LeanProofs.IPRA.Analysis.RationalFillingAction
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.GRH
-open LeanProofs.IPRA.Foundations.MasterCertificate
-  (entry subst_entry sequence subst_sequence sequence_decode)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence)
 open TerminalFillingProductAction (dimension subst_dimension fillingValid subst_fillingValid
   retainedFillingCount subst_retainedFillingCount)
 open GaussianFillingAction (operator subst_operator realInputs subst_realInputs operator_real
   identities subst_identities composition subst_composition composeAt composition_at operator_inverse)
-open GaussianRationalRightInverseRank (identityCells subst_identityCells)
-open RationalRowSpanGaussianEmbedding (matrix subst_matrix matrix_lookup)
+open GaussianRationalRightInverseRank (subst_identityCells)
+open RationalRowSpanGaussianEmbedding (matrix subst_matrix)
 open RationalFullRankSolver (fullColumns subst_fullColumns leftInverse subst_leftInverse
   left_inverse embedded_identity)
 open RationalGaussianProduct (matrix_real project subst_project embeds embed_project project_full)
@@ -62,13 +62,11 @@ ipra_subst action
 
 theorem lift_at (D A : PTm n) {d k : PTm n} (hk : Γ ⊢[PRAAx] lt k d) :
     Γ ⊢[PRAAx] entry (lift D A d) k ≐ matrix (entry A k) (size D k) (size D k) := by
-  refine (sequence_decode matrixBody (x := pairT D A) hk).eqTrans ?_
-  ipra_eval [matrixBody,subst_matrix,subst_size,subst_entry]
+  ipra_seq hk [matrixBody,subst_matrix,subst_size,subst_entry]
 
 theorem inverse_at (D A : PTm n) {d k : PTm n} (hk : Γ ⊢[PRAAx] lt k d) :
     Γ ⊢[PRAAx] entry (inverse D A d) k ≐ leftInverse (entry A k) (size D k) (size D k) := by
-  refine (sequence_decode inverseBody (x := pairT D A) hk).eqTrans ?_
-  ipra_eval [inverseBody,subst_leftInverse,subst_size,subst_entry]
+  ipra_seq hk [inverseBody,subst_leftInverse,subst_size,subst_entry]
 
 theorem real_lift (D A d : PTm n) : Γ ⊢[PRAAx] realInputs D (lift D A d) d := by
   unfold realInputs

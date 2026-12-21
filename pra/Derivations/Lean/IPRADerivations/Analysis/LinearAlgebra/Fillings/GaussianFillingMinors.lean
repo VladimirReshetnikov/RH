@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.SequenceLookupTactic
 import IPRADerivations.Analysis.LinearAlgebra.Fillings.GaussianFillingRecords
 import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingMinorCongruence
 
@@ -11,12 +12,11 @@ namespace LeanProofs.IPRA.Analysis.GaussianFillingAction
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.GRH
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open GaussianRationalMatrixFiniteSums (scalarData scalarFields subst_scalarFields scalar_fields_at)
-open TerminalFillingProductAction (columnData subst_columnData dimension height subst_dimension subst_height
-  sameColumnShape fillingValid columnValid selection_transport retainedFillingCount subst_retainedFillingCount)
-open TerminalFillingDiagramRows (diagramRowValid subst_diagramRowValid diagram_row_at
-  decodedFilling subst_decodedFilling decoded_valid)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence)
+open GaussianRationalMatrixFiniteSums (subst_scalarFields)
+open TerminalFillingProductAction
+  (subst_columnData dimension height subst_dimension subst_height subst_retainedFillingCount)
+open TerminalFillingDiagramRows (subst_diagramRowValid subst_decodedFilling)
 
 open GaussianRationalFiniteProduct (qprod subst_qprod product_congr_bounded)
 open GaussianScalarDeterminant (scalarDet subst_scalarDet)
@@ -69,8 +69,7 @@ ipra_subst composition
 
 theorem composition_at (D A B : PTm n) {d k : PTm n} (hk : Γ ⊢[PRAAx] lt k d) :
     Γ ⊢[PRAAx] entry (composition D A B d) k ≐ composeAt D A B k := by
-  refine (sequence_decode composeBody (x := pairT D (pairT A B)) hk).eqTrans ?_
-  ipra_eval [composeBody,subst_composeAt]
+  ipra_seq hk [composeBody,subst_composeAt]
 
 private theorem compiled_factor (D A B P Q : PTm n) {d k : PTm n} (hk : Γ ⊢[PRAAx] lt k d) :
     Γ ⊢[PRAAx] inst2 productMinorBody k (records D A B P Q d) ≐

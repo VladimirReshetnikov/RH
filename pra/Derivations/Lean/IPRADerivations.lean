@@ -2729,6 +2729,7 @@ import IPRADerivations.AnalyticNumberTheory.Primes.Bertrand.BertrandGrowth
 import IPRADerivations.AnalyticNumberTheory.Primes.Bertrand.BertrandCertificate
 import IPRADerivations.AnalyticNumberTheory.Primes.Bertrand.BertrandPostulate
 import IPRADerivations.Foundations.SequenceCaps
+import IPRADerivations.Foundations.SequenceLookupTactic
 import IPRADerivations.Foundations.SignedMagnitude
 import IPRADerivations.Foundations.SignedSums
 import IPRADerivations.Foundations.NaturalGram

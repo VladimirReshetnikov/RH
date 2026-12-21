@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.SequenceLookupTactic
 import IPRADerivations.Analysis.LinearAlgebra.Fillings.RationalFillingAction
 import IPRADerivations.Analysis.LinearAlgebra.Fillings.GaussianFillingCongruence
 
@@ -12,16 +13,11 @@ namespace LeanProofs.IPRA.Analysis.RationalFillingAction
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.GRH
-open LeanProofs.IPRA.Foundations.MasterCertificate
-  (entry subst_entry sequence subst_sequence sequence_decode)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence)
 open TerminalFillingProductAction
   (subst_dimension fillingValid subst_fillingValid retainedFillingCount subst_retainedFillingCount)
-open GaussianFillingAction
-  (subst_operator subst_realInputs subst_identities composition subst_composition composeAt composition_at)
-open GaussianRationalRightInverseRank (subst_identityCells)
+open GaussianFillingAction (composition subst_composition composeAt composition_at)
 open RationalRowSpanGaussianEmbedding (matrix subst_matrix)
-open RationalFullRankSolver (subst_fullColumns subst_leftInverse)
-open RationalGaussianProduct (subst_project)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -45,8 +41,7 @@ theorem product_at (D C A : PTm n) {d k : PTm n} (hk : Γ ⊢[PRAAx] lt k d) :
     let b := size D k
     Γ ⊢[PRAAx] entry (product D C A d) k ≐ matMul (entry C k) (entry A k) b b b := by
   intro b
-  refine (sequence_decode body (x := pairT D (pairT C A)) hk).eqTrans ?_
-  ipra_eval [body,subst_matMul,subst_size,subst_entry]
+  ipra_seq hk [body,subst_matMul,subst_size,subst_entry]
 
 theorem matrix_product (C A b : PTm n) :
     Γ ⊢[PRAAx] scalarCellsEqual (rightMap (matrix C b b) (matrix A b b) b b b)

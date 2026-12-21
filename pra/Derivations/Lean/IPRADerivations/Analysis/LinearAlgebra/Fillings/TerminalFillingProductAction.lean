@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.SequenceLookupTactic
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.GaussianRationalBlockSums
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.GaussianRationalZeroTail
 import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingSelectedSpecialization
@@ -21,13 +22,11 @@ open LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums
 open LeanProofs.IPRA.Analysis.GaussianScalarRectangularDeterminant (orderedData subst_orderedData)
 open LeanProofs.IPRA.Analysis.GaussianScalarDeterminant (scalarDet subst_scalarDet)
 open LeanProofs.IPRA.Analysis.GaussianRationalRightMapRank (rightMap subst_rightMap)
-open LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum (sum_canonical)
 open LeanProofs.IPRA.Analysis.GaussianRationalFiniteProduct (qprod subst_qprod product_congr_bounded)
 open LeanProofs.IPRA.Analysis.GaussianRationalTupleExpansion (tupleSum expansion_total choiceBody choiceData
   subst_choiceData choiceProduct choice_body_at tupleBody tupleData tuple_body_at)
-open LeanProofs.IPRA.Analysis.GaussianRationalFubini (row subst_row rowSumBody row_entry row_sum_at row_succ)
-open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qadd_congr qmul_congr qmul_zero_left)
-open LeanProofs.IPRA.Analysis.GaussianReciprocalHorner (qadd_zero_right)
+open LeanProofs.IPRA.Analysis.GaussianRationalFubini (row subst_row rowSumBody row_entry row_sum_at)
+open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qmul_congr qmul_zero_left)
 open LeanProofs.IPRA.Analysis.RationalArithmetic (select subst_select select_one select_zero)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Signum (sg)
@@ -466,12 +465,7 @@ ipra_subst evaluatedLabelColumns [subst_sequence,subst_pairT]
 
 private theorem evaluated_label_column_at (F b d z i : PTm n) (hi : Γ ⊢[PRAAx] lt i d) :
     Γ ⊢[PRAAx] entry (evaluatedLabelColumns F b d z) i ≐ evaluatedLabelColumn (entry F i) b z := by
-  refine (sequence_decode evaluatedLabelBody hi (x := pairT F (pairT b z))).eqTrans ?_
-  simp only [evaluatedLabelBody,inst2,subst_evaluatedLabelColumn,subst_entry,subst_fstT,subst_sndT,
-    Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
-  have tail := snd_pair (Γ := Γ) F (pairT b z)
-  ipra_congr (evaluatedLabelColumn (entry (var 0) (var 1)) (var 2) (var 3) : PTm 4)
-    with [fst_pair F (pairT b z),.eqRefl i,tail.fstE,tail.sndE]
+  ipra_seq hi [evaluatedLabelBody, subst_evaluatedLabelColumn, subst_entry]
 
 theorem evaluated_field_at (F b d z i : PTm n) (k : Fin 4) (hi : Γ ⊢[PRAAx] lt i d) :
     Γ ⊢[PRAAx] scalarFields (fstT (entry (evaluatedLabelColumns F b d z) i)) k ≐
@@ -650,10 +644,9 @@ theorem evaluated_labels_radix_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 4
       fillingRadix (var 0) (var 2)) :=
   closeUniv 4 (evaluated_labels_radix _ _ _ _)
 
-open LeanProofs.IPRA.Foundations.BoundedReflection (allB all_fail all_cases all_elim)
+open LeanProofs.IPRA.Foundations.BoundedReflection (allB all_fail all_cases)
 open LeanProofs.IPRA.Search (mu)
-open LeanProofs.IPRA.Analysis.GaussianRationalBlockSums
-  (selectedPrefix maskedPrefix filtered_sum maskBody mask_zero mask_kept)
+open LeanProofs.IPRA.Analysis.GaussianRationalBlockSums (filtered_sum maskBody mask_zero mask_kept)
 open LeanProofs.IPRA.Foundations.FilteredEnumeration (rank sel sel_spec)
 open LeanProofs.IPRA.Analysis.GaussianRationalProductAlgebra (product_zero_at)
 

@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.SequenceLookupTactic
 import IPRADerivations.Analysis.LinearAlgebra.Fillings.GaussianFillingMinors
 import IPRADerivations.Analysis.LinearAlgebra.Fillings.GaussianLabelEvaluation
 
@@ -15,11 +16,11 @@ namespace LeanProofs.IPRA.Analysis.GaussianFillingAction
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.GRH
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open GaussianRationalMatrixFiniteSums (scalarFields subst_scalarFields)
 open GaussianRationalFiniteProduct (product_congr_bounded)
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
+open GaussianPolynomialDeterminantTerms (subst_cell)
 open GaussianScalarDeterminant (scalarDet subst_scalarDet scalar_det_congr scalarCellsEqual scalarRowEqual)
 open GaussianTranslatedNonconstant (recode_congr recode_eq recode_canonical)
 open GaussianRationalValueEquality (equal_values_of_recode_equal subst_valueEqual)
@@ -50,13 +51,11 @@ ipra_subst columns
 theorem matrices_at (D w d k : PTm n) (hk : Γ ⊢[PRAAx] lt k d) :
     Γ ⊢[PRAAx] entry (matrices D w d) k ≐
       evaluation w (scalarFields (fstT (entry D k)) 0) (dimension (entry D k)) := by
-  refine (sequence_decode matrixBody (x := pairT D w) hk).eqTrans ?_
-  ipra_eval [matrixBody,subst_evaluation,subst_scalarFields,subst_entry,subst_dimension]
+  ipra_seq hk [matrixBody,subst_evaluation,subst_scalarFields,subst_entry,subst_dimension]
 
 theorem columns_at (D d k : PTm n) (hk : Γ ⊢[PRAAx] lt k d) :
     Γ ⊢[PRAAx] entry (columns D d) k ≐ scalarFields (fstT (entry D k)) 3 := by
-  refine (sequence_decode columnBody (x := D) hk).eqTrans ?_
-  ipra_eval [columnBody,subst_scalarFields,subst_entry]
+  ipra_seq hk [columnBody,subst_scalarFields,subst_entry]
 
 theorem columns_valid (D d : PTm n) (hd : Γ ⊢[PRAAx] fillingValid D d) :
     Γ ⊢[PRAAx] diagramRowValid D (columns D d) d := by

@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.SequenceLookupTactic
 import IPRADerivations.Analysis.LinearAlgebra.Fillings.GaussianFillingTranspose
 import IPRADerivations.Analysis.LinearAlgebra.Fillings.RationalFillingAction
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixTraceAndProjectors
@@ -15,7 +16,7 @@ namespace LeanProofs.IPRA.Analysis.RationalFillingAction
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.GRH
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence sequence_decode)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence)
 open GaussianFillingAction (transposedInputs operator_transpose identities composition
   subst_composition composition_at composeAt operator_inverse)
 open GaussianPolynomialDeterminantTerms (subst_cell)
@@ -44,8 +45,7 @@ ipra_subst transposes
 
 theorem transposes_at (D A : PTm n) {d k : PTm n} (hk : Γ ⊢[PRAAx] lt k d) :
     Γ ⊢[PRAAx] entry (transposes D A d) k ≐ transpose (entry A k) (size D k) (size D k) := by
-  refine (sequence_decode transposeBody (x := pairT D A) hk).eqTrans ?_
-  ipra_eval [transposeBody,subst_transpose,subst_size,subst_entry]
+  ipra_seq hk [transposeBody,subst_transpose,subst_size,subst_entry]
 
 theorem matrix_transpose (A b : PTm n) :
     Γ ⊢[PRAAx] scalarCellsEqual (matrix (transpose A b b) b b) (transpose (matrix A b b) b b) b := by

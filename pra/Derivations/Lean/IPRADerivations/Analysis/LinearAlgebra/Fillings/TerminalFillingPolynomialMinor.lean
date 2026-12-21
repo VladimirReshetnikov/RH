@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.SequenceLookupTactic
 import IPRADerivations.Foundations.KroneckerSubstitution
 import IPRADerivations.Analysis.Polynomials.Interpolation.GaussianRationalGridCoefficientEquality
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianScalarDeterminant
@@ -30,13 +31,11 @@ open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms
     factor stage subst_stage stage_evaluation stage_length stage_canonical signPoint subst_signPoint sign_canonical)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminant (determinant determinant_length wordCode subst_wordCode coefficientTerm coefficient_leibniz coefficientSum coefficient_body_at)
 open LeanProofs.IPRA.Analysis.GaussianScalarDeterminant
-  (scalarDet scalarRowEqual scalarCellsEqual evaluatedTable subst_evaluatedTable
-    evaluated_lookup determinant_evaluation_specialization scalar_det_congr)
+  (scalarDet subst_evaluatedTable evaluated_lookup determinant_evaluation_specialization scalar_det_congr)
 open LeanProofs.IPRA.Analysis.GaussianRationalMonicReduction (evaluate_congr)
 open LeanProofs.IPRA.Analysis.GaussianRationalValueEquality (equal_values_of_recode_equal)
 open LeanProofs.IPRA.Analysis.GaussianTranslatedNonconstant (recode_congr recode_eq)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence subst_sequence sequence_length
-  sequence_decode)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence subst_sequence sequence_length)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit digit_bound count subst_count)
 open LeanProofs.IPRA.Analysis.GaussianRationalPowerAlgebra (power_add)
@@ -63,12 +62,8 @@ ipra_subst monomial [subst_sequence,subst_pairT,ConciseIPRA.PTm.subst_succ]
 private theorem monomial_at (e L i : PTm n) (hi : Γ ⊢[PRAAx] le i L) :
     Γ ⊢[PRAAx] entry (monomial e L) (monus L i) ≐ delta e i := by
   have h := Order.lt_succ_of_le (Common.monus_le_self (Γ := Γ) L i)
-  refine (sequence_decode monomialBody h (x := pairT e L)).eqTrans ?_
-  simp only [monomialBody,inst2,subst_delta,PTm.subst_monus,subst_fstT,subst_sndT,Syn.subst_var,
-    Matrix.cons_val_zero,Matrix.cons_val_one]
-  have he := fst_pair (Γ := Γ) e L
-  have ht := (congrMonus (snd_pair (Γ := Γ) e L) (.eqRefl (monus L i))).eqTrans (Common.monus_monus_of_le hi)
-  ipra_congr (delta (var 0) (var 1) : PTm 2) with [he, ht]
+  ipra_seq h [monomialBody, subst_delta, PTm.subst_monus]
+  ipra_rw [Common.monus_monus_of_le hi] using [subst_delta]
 
 private def powerBody : PTm 2 := power (var 1) (var 0)
 
@@ -440,12 +435,7 @@ ipra_subst selectedLabelWord [subst_sequence, subst_pairT]
 
 theorem selected_label_at (E m w q i : PTm n) (hi : Γ ⊢[PRAAx] lt i q) :
     Γ ⊢[PRAAx] entry (selectedLabelWord E m w q) i ≐ cell E (digit m w i) i := by
-  refine (sequence_decode selectedLabelBody hi).eqTrans ?_
-  simp only [selectedLabelBody, inst2, subst_cell, subst_digit, subst_fstT, subst_sndT, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one]
-  have tail := snd_pair (Γ := Γ) E (pairT m w)
-  ipra_congr (cell (var 0) (digit (var 1) (var 2) (var 3)) (var 3) : PTm 4)
-    with [fst_pair E (pairT m w), tail.fstE, tail.sndE, .eqRefl i]
+  ipra_seq hi [selectedLabelBody, subst_cell, subst_digit]
 
 /-- View the determinant term's actual address as the radix power
 sum of the computed selected-label word. -/

@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.SequenceLookupTactic
 import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingProductAction
 
 /-!
@@ -44,11 +45,7 @@ ipra_subst rowLabels [subst_sequence,subst_pairT]
 
 private theorem labels_at (D P d k : PTm n) (hk : Γ ⊢[PRAAx] lt k d) :
     Γ ⊢[PRAAx] entry (rowLabels D P d) k ≐ replaceRows (entry D k) (entry P k) := by
-  refine (sequence_decode labelBody hk (x := pairT D P)).eqTrans ?_
-  simp only [labelBody,inst2,subst_replaceRows,subst_entry,subst_fstT,subst_sndT,Syn.subst_var,
-    Matrix.cons_val_zero,Matrix.cons_val_one]
-  ipra_congr (replaceRows (entry (var 0) (var 2)) (entry (var 1) (var 2)) : PTm 3)
-    with [fst_pair D P,snd_pair D P,.eqRefl k]
+  ipra_seq hk [labelBody, subst_replaceRows, subst_entry]
 
 private theorem label_data_at (D P d k : PTm n) (hk : Γ ⊢[PRAAx] lt k d) :
     let c := entry D k
@@ -161,13 +158,7 @@ theorem decoded_filling_at (D d i k : PTm n) (hk : Γ ⊢[PRAAx] lt k d) :
     Γ ⊢[PRAAx] entry (decodedFilling D d i) k ≐
       digitRows (dimension (entry D k)) (height (entry D k))
         (digit (fillingRadix D d) (retainedFillingWord D d i) k) := by
-  refine (sequence_decode decodedBody hk (x := pairT D (pairT d i))).eqTrans ?_
-  change Γ ⊢[PRAAx] inst2 decodedBody k (pairT D (pairT d i)) ≐ decodedColumn D d i k
-  simp only [decodedBody,inst2,subst_decodedColumn,subst_fstT,subst_sndT,Syn.subst_var,
-    Matrix.cons_val_zero,Matrix.cons_val_one]
-  have tail := snd_pair (Γ := Γ) D (pairT d i)
-  ipra_congr (decodedColumn (var 0) (var 1) (var 2) (var 3) : PTm 4)
-    with [fst_pair D (pairT d i),tail.fstE,tail.sndE,.eqRefl k]
+  ipra_seq hk [decodedBody, subst_decodedColumn]
 
 theorem decoded_valid (D d i : PTm n)
     (hd : Γ ⊢[PRAAx] fillingValid D d) : Γ ⊢[PRAAx] diagramRowValid D (decodedFilling D d i) d := by
@@ -187,11 +178,7 @@ ipra_subst increasingFillings [subst_sequence,subst_retainedFillingCount,subst_p
 
 theorem increasing_filling_at (D d i : PTm n) (hi : Γ ⊢[PRAAx] lt i (retainedFillingCount D d)) :
     Γ ⊢[PRAAx] entry (increasingFillings D d) i ≐ decodedFilling D d i := by
-  refine (sequence_decode compactRowsBody hi (x := pairT D d)).eqTrans ?_
-  simp only [compactRowsBody,inst2,subst_decodedFilling,subst_fstT,subst_sndT,Syn.subst_var,
-    Matrix.cons_val_zero,Matrix.cons_val_one]
-  ipra_congr (decodedFilling (var 0) (var 1) (var 2) : PTm 3)
-    with [fst_pair D d,snd_pair D d,.eqRefl i]
+  ipra_seq hi [compactRowsBody, subst_decodedFilling]
 
 private def heightBody : PTm 2 := height (entry (var 1) (var 0))
 
@@ -219,12 +206,6 @@ ipra_subst diagramPolynomials [subst_sequence,subst_pairT]
 
 theorem diagram_polynomial_at (D P d s i : PTm n) (hi : Γ ⊢[PRAAx] lt i s) :
     Γ ⊢[PRAAx] entry (diagramPolynomials D P d s) i ≐ selectedLabelColumns (rowLabels D (entry P i) d) d := by
-  refine (sequence_decode polynomialRowsBody hi (x := pairT D (pairT P d))).eqTrans ?_
-  change Γ ⊢[PRAAx] inst2 polynomialRowsBody i (pairT D (pairT P d)) ≐ polynomialRow D (entry P i) d
-  simp only [polynomialRowsBody,inst2,subst_polynomialRow,subst_entry,subst_fstT,subst_sndT,Syn.subst_var,
-    Matrix.cons_val_zero,Matrix.cons_val_one]
-  have tail := snd_pair (Γ := Γ) D (pairT P d)
-  ipra_congr (polynomialRow (var 0) (entry (var 1) (var 2)) (var 3) : PTm 4)
-    with [fst_pair D (pairT P d),tail.fstE,.eqRefl i,tail.sndE]
+  ipra_seq hi [polynomialRowsBody, subst_polynomialRow, subst_entry]
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalFillingDiagramRows
