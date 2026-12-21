@@ -164,6 +164,29 @@ theorem value_multiply (p x y : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (congrAdd num (.eqRefl _)).eqTrans (congrAdd (.eqRefl _) den.eqSymm)
   exact .andI h.andE₁ (ZT.derive ((ZT.toZ_eq h.andE₂).trans (ZT.toZ_eq combined)))
 
+/-- Multiplication by a unit preserves nonzeroness and the valuation.
+Only the nonzero input or output needs to be known. -/
+theorem value_eq_of_unit_mul {p s x y : PTm n} (hp : Γ ⊢[PRAAx] prime p)
+    (hu : Γ ⊢[PRAAx] nonzero s ⋏ ZT.eq (value p s) (ZT.ofNat zero))
+    (e : Γ ⊢[PRAAx] rationalEq (multiply s x) y) :
+    Γ ⊢[PRAAx]
+      (nonzero y ⟶ nonzero x ⋏ ZT.eq (value p x) (value p y)) ⋏
+      (nonzero x ⟶ nonzero y ⋏ ZT.eq (value p x) (value p y)) := by
+  have back : Γ ⊢[PRAAx] nonzero y ⟶ nonzero x ⋏ ZT.eq (value p x) (value p y) := by
+    ipra_enter [hy] with [hp, hu, e]
+    have eq := congr_value p _ y hp hy e
+    have hx := nonzero_right eq.andE₁
+    have prod := value_multiply p s x hp hu.andE₁ hx
+    refine .andI hx (ZT.derive ?_)
+    rw [← ZT.toZ_eq eq.andE₂, ZT.toZ_eq prod.andE₂, ZT.toZ_add, ZT.toZ_eq hu.andE₂]
+    simp only [ZT.toZ_ofNat, Q.mk_zero, map_zero, _root_.zero_add]
+  refine .andI back ?_
+  ipra_enter [hx] with [hu, e, back]
+  have hy := (nonzero_iff_of_rationalEq e).iffMp (nonzero_multiply hu.andE₁ hx)
+  exact .andI hy (back.impE hy).andE₂
+
+#print axioms value_eq_of_unit_mul
+
 /-- The positive half in the finite rational prime product is the
 positive part of the same signed exponent. -/
 theorem place_factor_value (p x : PTm n) (hp : Γ ⊢[PRAAx] prime p) :

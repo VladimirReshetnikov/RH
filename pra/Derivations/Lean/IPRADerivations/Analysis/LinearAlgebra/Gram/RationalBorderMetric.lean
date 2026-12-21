@@ -8,8 +8,8 @@ namespace LeanProofs.IPRA.Analysis.RationalBorderMetric
 
 open_ipra
 open GaussianRationalRowIndependence (transpose subst_transpose)
-open RationalBlockMatrices (blockDiagMat vcatMat)
-open RationalBlockTriangular (matAdd matEq_blockDiagMat matMul_hcat_vcat
+open RationalBlockMatrices (blockDiagMat vcatMat hcatMat)
+open RationalBlockTriangular (matAdd matEq_blockDiagMat matMul_hcat_vcat transpose_hcatMat matMul_vcat_left
   transpose_vcatMat transpose_blockDiagMat)
 open RationalLocalLattice (matMul_hcat_blockDiag)
 open RationalMatrixAlgebra
@@ -17,6 +17,14 @@ open RationalPositiveDefiniteInverse (symmetric_of_matEq_transpose symmetric_to_
 open RationalSymmetricFactorization (symmetric)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+def pairRows (J X b m : PTm n) := matMul (transpose X b m) J m b b
+
+theorem pair_rows (J X Y b k p : PTm n) :
+    Γ ⊢[PRAAx] matEq (pairRows J (hcatMat X Y b k p) b (k+p))
+      (vcatMat (pairRows J X b k) (pairRows J Y b p) k p b) (k+p) b :=
+  matEq_trans (matMul_congr_left J _ _ _ (transpose_hcatMat X Y b k p))
+    (matMul_vcat_left _ _ J k p b b)
 
 /-- The p by q matrix of pairings between the columns of X and Y. -/
 def cross (H X Y b p q : PTm n) := matMul (matMul (transpose X b p) H p b b) Y p b q

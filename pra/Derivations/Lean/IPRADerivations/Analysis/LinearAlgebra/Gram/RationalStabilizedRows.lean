@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalBorderMetric
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalReaderDual
 
 /-! # Reading a stabilized frame in the order dual, isotropic, retained
@@ -13,12 +14,11 @@ namespace LeanProofs.IPRA.Analysis.RationalBorderMetric
 
 open_ipra
 open GaussianRationalL1 (scalarAbs)
-open GaussianRationalRowIndependence (transpose)
 open GaussianRationalSyntheticBounds (natCode)
 open RationalAbsoluteProduct (abs_congr)
 open RationalArgmin (rationalEq)
 open RationalBlockMatrices (blockDiagMat hcatMat vcatMat shiftPermMat determinant_blockDiag_id_right)
-open RationalBlockTriangular (transpose_hcatMat matMul_vcat_left matMul_blockDiag_vcat matEq_vcatMat
+open RationalBlockTriangular (matMul_blockDiag_vcat matEq_vcatMat
   transpose_shiftPermMat shiftPerm_inv_left)
 open RationalDivision (rationalEq_trans)
 open RationalLocalDefect (matEq_shiftPerm_vcat)
@@ -31,8 +31,6 @@ open RationalSymmetricFactorization (symmetric)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {J b : PTm n}
 
-def pairRows (J X b m : PTm n) := matMul (transpose X b m) J m b b
-
 def dualFirst (k p : PTm n) := blockDiagMat (shiftPermMat k k) (identityMat p) (k+k) p
 
 theorem dual_first_abs (k p : PTm n) :
@@ -40,12 +38,6 @@ theorem dual_first_abs (k p : PTm n) :
   rationalEq_trans (abs_congr (determinant_blockDiag_id_right _ (k+k) p))
     (abs_det _ _ (matEq_trans (matMul_congr_left _ _ _ _ (transpose_shiftPermMat k k))
       (shiftPerm_inv_left k k)))
-
-theorem pair_rows (J X Y b k p : PTm n) :
-    Γ ⊢[PRAAx] matEq (pairRows J (hcatMat X Y b k p) b (k+p))
-      (vcatMat (pairRows J X b k) (pairRows J Y b p) k p b) (k+p) b :=
-  matEq_trans (matMul_congr_left J _ _ _ (transpose_hcatMat X Y b k p))
-    (matMul_vcat_left _ _ J k p b b)
 
 theorem stabilized_rows (U W R k p : PTm n) (sj : Γ ⊢[PRAAx] symmetric J b)
     (nz : Γ ⊢[PRAAx] nonzero (determinant J b)) :

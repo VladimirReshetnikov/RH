@@ -1,4 +1,4 @@
-import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalStabilizedRows
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalBorderForm
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalBorderedColumns
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockPartitions
 
@@ -19,8 +19,7 @@ open RationalBlockPartitions (upper top)
 open RationalBlockTriangular (zeroMat matEq_vcatMat matMul_blockDiag_vcat matMul_hcat_vcat
   matAdd_zero_right matAdd_congr_matEq matMul_zero_right)
 open RationalBorderedColumns (initial)
-open RationalBorderPairing (vcat_zero)
-open RationalLocalExceptional (matMul_add_left)
+open RationalMatrixDistributivity (matMul_add_left)
 open RationalMatrixAlgebra
 open RationalPositiveDefiniteInverse (ratInv ratInv_mul_left)
 open RationalPrimeValuation (nonzero)
@@ -36,7 +35,7 @@ theorem border_columns (J C W P b p q : PTm n) :
       (matAdd_zero_right W b p))
   have nil := matEq_trans (matMul_blockDiag_vcat (Γ := Γ) (zeroMat p p) C (identityMat p)
     (zeroMat q p) p q p) (matEq_trans (matEq_vcatMat (matMul_id_right _ p p)
-      (matMul_zero_right q q p C)) (vcat_zero p q p))
+      (matMul_zero_right q q p C)) (RationalBlockPartitions.vcatMat_zeroMat p q p))
   refine matEq_trans (matMul_add_left _ _ _ (p+q) (p+q) p)
     (matEq_trans (matAdd_congr_matEq ?_ nil) (matAdd_zero_right _ (p+q) p))
   exact matMul_replace_right _ (p+q) cols

@@ -620,6 +620,19 @@ with a final block of size one. The complementary block may be singular.
 For example, the matrix with rows `[0,1]` and `[1,0]` is its own inverse
 and both principal cofactors are zero.
 
+### Recovering a left inverse from a bordered Gram matrix
+
+Let `X = [W P]` and `H = Xᵀ J X + diag(0, C)`. By
+[`bordered_blocks`](Gram/RationalBorderForm.lean), the border affects only
+the bottom right block. Thus the first columns of `H` are `Xᵀ J W`.
+If `H` is invertible, the first rows of `H⁻¹ Xᵀ J` form a left inverse
+of `W`. The proof [`border_reader`](Gram/RationalBorderReader.lean)
+works for an arbitrary border `C`, even when `J` is singular.
+
+The [local Jacobi proof](Local/RationalLocalJacobi.lean) specializes this
+to a scalar border and clears the denominators of the left inverse to
+certify full column rank at a prime.
+
 ### Repeating a metric on diagonal blocks
 
 If `TU = I`, then `(I ⊗ T)(I ⊗ U) = I` by

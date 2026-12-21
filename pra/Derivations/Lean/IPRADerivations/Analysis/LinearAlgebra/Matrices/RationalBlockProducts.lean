@@ -107,6 +107,46 @@ theorem product_inverse (X Y Z W A B C D p q r s : PTm n)
   ipra_chain matEq_trans [blocks_mul_blocks X Y Z W A B C D p q r s p q,
     matEq_blocks tl tr bl br, matEq_symm (identity_blocks p q)]
 
+open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
+open RationalBlockMatrices (blockDiagMat_mul integralRect_blockDiagMat subMat subst_subMat)
+open RationalBlockTriangular (matEq_blockDiagMat)
+open RationalLocalDefect
+  (matEq_identityMat_blockDiag matEq_hcat_subMat matEq_subMat matEq_subMat_hcat_left)
+
+private theorem blockDiag_inverse {A A' B B' a b : PTm n}
+    (hA : Γ ⊢[PRAAx] matEq (matMul A A' a a a) (identityMat a) a a)
+    (hB : Γ ⊢[PRAAx] matEq (matMul B B' b b b) (identityMat b) b b) :
+    Γ ⊢[PRAAx] matEq (matMul (blockDiagMat A B a b) (blockDiagMat A' B' a b) (a + b) (a + b) (a + b))
+      (identityMat (a + b)) (a + b) (a + b) :=
+  ipra_chain matEq_trans [blockDiagMat_mul A B A' B' a b, matEq_blockDiagMat hA hB,
+    matEq_symm (matEq_identityMat_blockDiag a b)]
+
+/-- A direct sum of two unimodular matrices is unimodular with the direct sum inverse. -/
+theorem unimodular_blockDiag {p A A' B B' a b : PTm n}
+    (hp : Γ ⊢[PRAAx] prime p) (hA : Γ ⊢[PRAAx] unimodular p A A' a) (hB : Γ ⊢[PRAAx] unimodular p B B' b) :
+    Γ ⊢[PRAAx] unimodular p (blockDiagMat A B a b) (blockDiagMat A' B' a b) (a + b) := by
+  unfold unimodular at hA hB
+  ipra_rcases hA as ⟨iA, iA', lA, rA⟩
+  ipra_rcases hB as ⟨iB, iB', lB, rB⟩
+  exact .andI (integralRect_blockDiagMat p A B a b hp iA iB)
+    (.andI (integralRect_blockDiagMat p A' B' a b hp iA' iB')
+      (.andI (blockDiag_inverse lA lB) (blockDiag_inverse rA rB)))
+
+/-- The first columns of a product with a block diagonal matrix use just the first block. -/
+theorem first_cols_mul_blockDiag (X A B M a b : PTm n) {N : PTm n} (e : Γ ⊢[PRAAx] a + b ≐ N) :
+    Γ ⊢[PRAAx] matEq (subMat (matMul X (blockDiagMat A B a b) M N N) zero zero M a)
+      (matMul (subMat X zero zero M a) A M a a) M a := by
+  ipra_rw [e.eqSymm] using [subst_matEq, subst_subMat, subst_matMul]
+  have hm := le_congr (zero_add M).eqSymm (.eqRefl M) (le_refl (Γ := Γ) M)
+  have ha := le_congr (zero_add a).eqSymm (.eqRefl _) (le_add_right (Γ := Γ) a b)
+  have split := matMul_congr_left (blockDiagMat A B a b) M (a + b) (a + b)
+    (matEq_hcat_subMat (Γ := Γ) X M a b)
+  have product := matEq_trans split (RationalLocalLattice.matMul_hcat_blockDiag _ _ A B M a b)
+  exact matEq_trans (matEq_subMat hm ha product) (matEq_subMat_hcat_left _ _ M a b)
+
+#print axioms unimodular_blockDiag
+#print axioms first_cols_mul_blockDiag
+
 #print axioms blocks_mul_blocks
 #print axioms blocks_mul_diag
 #print axioms lower_id_mul_blocks
