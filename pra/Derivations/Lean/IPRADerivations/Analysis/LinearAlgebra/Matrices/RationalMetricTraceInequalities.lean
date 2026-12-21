@@ -56,7 +56,7 @@ open RationalFiniteSum (canonical_equal)
 open RationalGaussianEmbedding (scalarZero scalarOne subst_scalarZero subst_scalarOne)
 open RationalGramDiagonal (metric subst_metric)
 open RationalIntegerNormalization (normalize_preserves_value)
-open RationalLocalExceptional (matMul_add_right matMul_add_left matNeg_eq_scaleMat)
+open RationalLocalExceptional (matMul_add_right matNeg_eq_scaleMat)
 open RationalLocalInversion
   (scaleMat subst_scaleMat scaleMat_congr_matEq scaleMat_mul_left scaleMat_mul_right scaleMat_scaleMat
    scaleMat_one)
@@ -203,10 +203,8 @@ theorem rectMetricAdjoint_sub (G₁ G₂ A B M N : PTm n) :
 theorem rectMetricAdjoint_scale (G₁ G₂ s A M N : PTm n) :
     Γ ⊢[PRAAx] matEq (rectMetricAdjoint G₁ G₂ (scaleMat s A M N) M N)
       (scaleMat s (rectMetricAdjoint G₁ G₂ A M N) N M) N M := by
-  have h1 : Γ ⊢[PRAAx] _ := matMul_congr_left G₁ N M M
-    (matEq_trans (matMul_congr_right (ratInv G₂ N) N N M (transpose_scaleMat s A M N))
-      (scaleMat_mul_left s (ratInv G₂ N) (transpose A M N) N N M))
-  exact matEq_trans h1 (scaleMat_mul_right s _ G₁ N M M)
+  unfold rectMetricAdjoint
+  ipra_mat_expr
 
 theorem hsInner_congr_matEq {G₁ G₂ A A' B B' M N : PTm n}
     (hA : Γ ⊢[PRAAx] matEq A A' M N) (hB : Γ ⊢[PRAAx] matEq B B' M N) :
@@ -216,10 +214,9 @@ theorem hsInner_congr_matEq {G₁ G₂ A A' B B' M N : PTm n}
 theorem hsInner_add_left (G₁ G₂ A₁ A₂ B M N : PTm n) :
     Γ ⊢[PRAAx] hsInner G₁ G₂ (matAdd A₁ A₂ M N) B M N ≐
       add (hsInner G₁ G₂ A₁ B M N) (hsInner G₁ G₂ A₂ B M N) := by
-  have h1 : Γ ⊢[PRAAx] _ := matTrace_congr_matEq
-    (matEq_trans (matMul_congr_left B N M N (rectMetricAdjoint_add G₁ G₂ A₁ A₂ M N))
-      (matMul_add_left (rectMetricAdjoint G₁ G₂ A₁ M N) (rectMetricAdjoint G₁ G₂ A₂ M N) B N M N))
-  exact h1.eqTrans (matTrace_add _ _ N)
+  unfold hsInner rectMetricAdjoint
+  refine (matTrace_congr_matEq ?_).eqTrans (matTrace_add _ _ N)
+  ipra_mat_expr
 
 theorem hsInner_add_right (G₁ G₂ A B₁ B₂ M N : PTm n) :
     Γ ⊢[PRAAx] hsInner G₁ G₂ A (matAdd B₁ B₂ M N) M N ≐
@@ -231,10 +228,9 @@ theorem hsInner_add_right (G₁ G₂ A B₁ B₂ M N : PTm n) :
 theorem hsInner_scale_left (G₁ G₂ s A B M N : PTm n) :
     Γ ⊢[PRAAx] hsInner G₁ G₂ (scaleMat s A M N) B M N ≐
       multiply s (hsInner G₁ G₂ A B M N) := by
-  have h1 : Γ ⊢[PRAAx] _ := matTrace_congr_matEq
-    (matEq_trans (matMul_congr_left B N M N (rectMetricAdjoint_scale G₁ G₂ s A M N))
-      (scaleMat_mul_right s (rectMetricAdjoint G₁ G₂ A M N) B N M N))
-  exact h1.eqTrans (matTrace_scale s _ N)
+  unfold hsInner rectMetricAdjoint
+  refine (matTrace_congr_matEq ?_).eqTrans (matTrace_scale s _ N)
+  ipra_mat_expr
 
 theorem hsInner_scale_right (G₁ G₂ s A B M N : PTm n) :
     Γ ⊢[PRAAx] hsInner G₁ G₂ A (scaleMat s B M N) M N ≐
@@ -439,72 +435,43 @@ theorem selfAdjoint_reverse_product {G A B C m : PTm n}
   ipra_chain matEq_trans [matEq_symm (rectMetricAdjoint_eq_of_pair hGnz (adjoint_pair_mul hA hB)),
     rectMetricAdjoint_congr_matEq hAB, rectMetricAdjoint_eq_of_pair hGnz hC]
 
+/-- Both factors may be rectangular. This identity is exact for trace codes. -/
+theorem matTrace_scaled_product (A B s t M N : PTm n) :
+    Γ ⊢[PRAAx] matTrace (matMul (scaleMat s A M N) (scaleMat t B N M) M N M) M ≐
+      multiply (multiply s t) (matTrace (matMul A B M N M) M) :=
+  (matTrace_congr_matEq (RationalActionScale.scale_product s t A B M N M)).eqTrans
+    (matTrace_scale _ _ _)
+
+theorem matTrace_linear_comb_sq_eq (A B s t m : PTm n) :
+    Γ ⊢[PRAAx]
+      (matTrace (matMul (matAdd (scaleMat s A m m) (scaleMat t B m m) m m)
+                        (matAdd (scaleMat s A m m) (scaleMat t B m m) m m) m m m) m) ≐
+      (add (multiply (multiply s s) (matTrace (matMul A A m m m) m))
+        (add (multiply (multiply (natCode two) (multiply s t)) (matTrace (matMul A B m m m) m))
+          (multiply (multiply t t) (matTrace (matMul B B m m m) m)))) := by
+  let S := scaleMat s A m m
+  let T := scaleMat t B m m
+  have expand : Γ ⊢[PRAAx] matEq (matMul (matAdd S T m m) (matAdd S T m m) m m m)
+      (matAdd (matAdd (matMul S S m m m) (matMul S T m m m) m m)
+        (matAdd (matMul T S m m m) (matMul T T m m m) m m) m m) m m := by
+    ipra_mat_expr
+  have cross := (matTrace_scaled_product (Γ := Γ) B A t s m m).eqTrans
+    (multiply_congr (multiply_commutative t s) (matTrace_mul_cyclic B A m m))
+  refine (matTrace_congr_matEq expand).eqTrans ((matTrace_add _ _ m).eqTrans ?_)
+  refine (add_congr (matTrace_add _ _ m) (matTrace_add _ _ m)).eqTrans ?_
+  refine (add_congr (add_congr (matTrace_scaled_product A A s s m m)
+    (matTrace_scaled_product A B s t m m)) (add_congr cross (matTrace_scaled_product B B t t m m))).eqTrans ?_
+  exact (regroup_quad_sum _ _ _).eqTrans (add_congr (.eqRefl _)
+    (add_congr (multiply_associative _ _ _).eqSymm (.eqRefl _)))
+
 theorem matTrace_linear_comb_sq (A B s t m : PTm n) :
     Γ ⊢[PRAAx] rationalEq
       (matTrace (matMul (matAdd (scaleMat s A m m) (scaleMat t B m m) m m)
                         (matAdd (scaleMat s A m m) (scaleMat t B m m) m m) m m m) m)
       (add (multiply (multiply s s) (matTrace (matMul A A m m m) m))
         (add (multiply (multiply (natCode two) (multiply s t)) (matTrace (matMul A B m m m) m))
-          (multiply (multiply t t) (matTrace (matMul B B m m m) m)))) := by
-  let S := scaleMat s A m m
-  let T := scaleMat t B m m
-  have hExpand : Γ ⊢[PRAAx] matTrace (matMul (matAdd S T m m) (matAdd S T m m) m m m) m ≐
-      add (add (matTrace (matMul S S m m m) m) (matTrace (matMul S T m m m) m))
-        (add (matTrace (matMul T S m m m) m) (matTrace (matMul T T m m m) m)) := by
-    have m1 : Γ ⊢[PRAAx] matEq (matMul (matAdd S T m m) (matAdd S T m m) m m m)
-        (matAdd (matAdd (matMul S S m m m) (matMul S T m m m) m m)
-          (matAdd (matMul T S m m m) (matMul T T m m m) m m) m m) m m :=
-      matEq_trans (matMul_add_left S T (matAdd S T m m) m m m)
-        (matAdd_congr_matEq (matMul_add_right S S T m m m) (matMul_add_right T S T m m m))
-    exact (matTrace_congr_matEq m1).eqTrans
-      ((matTrace_add _ _ m).eqTrans (add_congr (matTrace_add _ _ m) (matTrace_add _ _ m)))
-  have eSS : Γ ⊢[PRAAx] rationalEq (matTrace (matMul S S m m m) m)
-      (multiply (multiply s s) (matTrace (matMul A A m m m) m)) := by
-    have p1 : Γ ⊢[PRAAx] _ := matEq_trans (scaleMat_mul_right s A S m m m)
-      (matEq_trans (scaleMat_congr_matEq (rationalEq_refl s) (scaleMat_mul_left s A A m m m))
-        (scaleMat_scaleMat s s (matMul A A m m m) m m))
-    exact rationalEq_of_eq ((matTrace_congr_matEq p1).eqTrans (matTrace_scale _ _ m))
-  have eTT : Γ ⊢[PRAAx] rationalEq (matTrace (matMul T T m m m) m)
-      (multiply (multiply t t) (matTrace (matMul B B m m m) m)) := by
-    have p1 : Γ ⊢[PRAAx] _ := matEq_trans (scaleMat_mul_right t B T m m m)
-      (matEq_trans (scaleMat_congr_matEq (rationalEq_refl t) (scaleMat_mul_left t B B m m m))
-        (scaleMat_scaleMat t t (matMul B B m m m) m m))
-    exact rationalEq_of_eq ((matTrace_congr_matEq p1).eqTrans (matTrace_scale _ _ m))
-  have eST : Γ ⊢[PRAAx] rationalEq (matTrace (matMul S T m m m) m)
-      (multiply (multiply s t) (matTrace (matMul A B m m m) m)) := by
-    have p1 : Γ ⊢[PRAAx] _ := matEq_trans (scaleMat_mul_right s A T m m m)
-      (matEq_trans (scaleMat_congr_matEq (rationalEq_refl s) (scaleMat_mul_left t A B m m m))
-        (scaleMat_scaleMat s t (matMul A B m m m) m m))
-    exact rationalEq_of_eq ((matTrace_congr_matEq p1).eqTrans (matTrace_scale _ _ m))
-  have eTS : Γ ⊢[PRAAx] rationalEq (matTrace (matMul T S m m m) m)
-      (multiply (multiply s t) (matTrace (matMul A B m m m) m)) := by
-    have p1 : Γ ⊢[PRAAx] _ := matEq_trans (scaleMat_mul_right t B S m m m)
-      (matEq_trans (scaleMat_congr_matEq (rationalEq_refl t) (scaleMat_mul_left s B A m m m))
-        (scaleMat_scaleMat t s (matMul B A m m m) m m))
-    have tr1 : Γ ⊢[PRAAx] matTrace (scaleMat (multiply t s) (matMul B A m m m) m m) m ≐
-        multiply (multiply t s) (matTrace (matMul B A m m m) m) := matTrace_scale _ _ m
-    have tr2 : Γ ⊢[PRAAx] multiply (multiply t s) (matTrace (matMul B A m m m) m) ≐
-        multiply (multiply s t) (matTrace (matMul A B m m m) m) :=
-      multiply_congr (multiply_commutative t s) (matTrace_mul_cyclic B A m m)
-    exact rationalEq_of_eq (((matTrace_congr_matEq p1).eqTrans tr1).eqTrans tr2)
-  have hRegroup : Γ ⊢[PRAAx] rationalEq
-      (add (add (multiply (multiply s s) (matTrace (matMul A A m m m) m))
-                (multiply (multiply s t) (matTrace (matMul A B m m m) m)))
-           (add (multiply (multiply s t) (matTrace (matMul A B m m m) m))
-                (multiply (multiply t t) (matTrace (matMul B B m m m) m))))
-      (add (multiply (multiply s s) (matTrace (matMul A A m m m) m))
-        (add (multiply (multiply (natCode two) (multiply s t)) (matTrace (matMul A B m m m) m))
-          (multiply (multiply t t) (matTrace (matMul B B m m m) m)))) := by
-    have r1 : Γ ⊢[PRAAx] _ := regroup_quad_sum
-      (multiply (multiply s s) (matTrace (matMul A A m m m) m))
-      (multiply (multiply s t) (matTrace (matMul A B m m m) m))
-      (multiply (multiply t t) (matTrace (matMul B B m m m) m))
-    have r2 : Γ ⊢[PRAAx] multiply (natCode two) (multiply (multiply s t) (matTrace (matMul A B m m m) m)) ≐
-        multiply (multiply (natCode two) (multiply s t)) (matTrace (matMul A B m m m) m) :=
-      (multiply_associative (natCode two) (multiply s t) (matTrace (matMul A B m m m) m)).eqSymm
-    exact rationalEq_of_eq (r1.eqTrans (add_congr (.eqRefl _) (add_congr r2 (.eqRefl _))))
-  exact ipra_chain rationalEq_trans [rationalEq_of_eq hExpand,
-    rationalEq_add_congr (rationalEq_add_congr eSS eST) (rationalEq_add_congr eTS eTT), hRegroup]
+          (multiply (multiply t t) (matTrace (matMul B B m m m) m)))) :=
+  rationalEq_of_eq (matTrace_linear_comb_sq_eq A B s t m)
 
 theorem matTrace_linear_sub_sq (A B s t m : PTm n) :
     Γ ⊢[PRAAx] rationalEq

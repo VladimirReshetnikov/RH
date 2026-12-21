@@ -176,6 +176,13 @@ example (c : PTm n) : Γ ⊢[PRAAx] matEq
     (matMul (scaleMat c (transpose B k r) r k) (transpose A m k) r k m) r m := by
   ipra_mat_expr
 
+-- A negative replacement has to pass through the preceding factor.
+example (X : PTm n) (h : Γ ⊢[PRAAx] matEq (matMul B C k r s) (matNeg X k s) k s) :
+    Γ ⊢[PRAAx] matEq (matMul (matMul A B m k r) C m r s)
+      (matNeg (matMul A X m k s) m s) m s := by
+  fail_if_success ipra_mat_expr
+  ipra_mat_expr [h]
+
 -- A scalar identity can emerge in the middle of a product after rewriting.
 example (c : PTm n) (h : Γ ⊢[PRAAx] matEq (matMul B C k r k) (scalarMat c k) k k) :
     Γ ⊢[PRAAx] matEq (matMul (matMul A B m k r) (matMul C D r k s) m r s)

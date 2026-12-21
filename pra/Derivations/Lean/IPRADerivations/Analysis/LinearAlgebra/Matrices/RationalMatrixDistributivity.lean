@@ -167,3 +167,25 @@ theorem transpose_matNeg (A M N : PTm n) :
 #print axioms matInv_unique
 
 end LeanProofs.IPRA.Analysis.RationalMatrixDistributivity
+
+namespace LeanProofs.IPRA.Analysis.RationalActionScale
+
+open_ipra
+open RationalArithmetic (multiply)
+open RationalDivision (rationalEq_refl)
+open RationalMatrixAlgebra (matEq matEq_trans matMul)
+open RationalLocalInversion (scaleMat scaleMat_congr_matEq scaleMat_mul_left scaleMat_mul_right scaleMat_scaleMat)
+
+variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+/-- Multiplying two scaled rectangular factors scales their product by the product of the scalars. -/
+theorem scale_product (s t A B b k r : PTm n) :
+    Γ ⊢[PRAAx] matEq (matMul (scaleMat s A b k) (scaleMat t B k r) b k r)
+      (scaleMat (multiply s t) (matMul A B b k r) b r) b r :=
+  matEq_trans (scaleMat_mul_right _ _ _ _ _ _)
+    (matEq_trans (scaleMat_congr_matEq (rationalEq_refl _) (scaleMat_mul_left _ _ _ _ _ _))
+      (scaleMat_scaleMat _ _ _ _ _))
+
+#print axioms scale_product
+
+end LeanProofs.IPRA.Analysis.RationalActionScale

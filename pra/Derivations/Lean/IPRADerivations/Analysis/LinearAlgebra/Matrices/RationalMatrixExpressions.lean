@@ -224,13 +224,14 @@ syntax "ipra_mat_expr" (" [" term,+ "]")? : tactic
 
 elab_rules : tactic
   | `(tactic| ipra_mat_expr $[[$hs,*]]?) => do
-    let cleanup : Array Term := #[← `(rect_zero_mul), ← `(rect_mul_zero),
+    -- Replacing a product by a negative term can put a new sign between factors.
+    let cleanup : Array Term := #[← `(opposite_mul), ← `(mul_opposite), ← `(rect_zero_mul), ← `(rect_mul_zero),
       ← `(scaled_mul), ← `(mul_scaled), ← `(scaled_zero), ← `(scaled_sum), ← `(scaled_opposite)]
     let laws : Array Term := #[← `(view_mul), ← `(view_unit), ← `(view_transpose), ← `(view_sub),
       ← `(view_scale), ← `(view_scalar), ← `(transposed_scaled), ← `(view_add), ← `(view_neg),
       ← `(diff), ← `(sub_eq_add_neg), ← `(transposed_mul),
       ← `(transposed_add), ← `(transposed_neg), ← `(transposed_unit), ← `(transposed_zero),
-      ← `(transposed_twice), ← `(sum_mul), ← `(mul_sum), ← `(opposite_mul), ← `(mul_opposite),
+      ← `(transposed_twice), ← `(sum_mul), ← `(mul_sum),
       ← `(assoc), ← `(unit_mul)]
     MatrixProductTactic.prove (← `(post)) (← `(tactic| apply derive_of_post))
       (laws ++ cleanup) (hs.map (·.getElems) |>.getD #[]) cleanup
