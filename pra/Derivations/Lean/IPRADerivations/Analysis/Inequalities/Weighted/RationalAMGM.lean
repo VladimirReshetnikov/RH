@@ -29,7 +29,7 @@ open RationalFiniteSum (sum subst_sum term)
 open RationalGaussianEmbedding (scalarZero scalarOne)
 open RationalNonnegativeFiniteSums (sum_nonnegative nonnegativeRows_prefix subst_nonnegativeRows row_nonnegative)
 open RationalNormalForm (denominator_positive)
-open RationalPowerOrder (power_congr_term positive_natCode_pow)
+open RationalPowerOrder (positive_natCode_pow)
 open RationalRepresentationOrder (nonneg_part_represents)
 open RationalRepresentations (represents_add represents_multiply)
 open RationalScalarPowerGaussianEmbedding (power subst_power power_zero rational_power_representation)
@@ -97,8 +97,8 @@ theorem rational_amgm_list (f : PTm 2) (m x : PTm n)
     have hS := sum_nonnegative f k x' (nonnegativeRows_prefix (le_of_lt hi) hNN)
     have hv := row_nonnegative hNN hi
     have step := rational_amgm_step k (sum f k x') (term f k x') hS hv
-    refine rationalLE_congr (multiply_congr (.eqRefl _) (ratProd_succ f k x').eqSymm)
-      (power_congr_term (RationalFiniteSum.sum_succ f k x').eqSymm (.eqRefl _)) ?_
+    with_reducible ipra_rw [ratProd_succ, RationalFiniteSum.sum_succ] using
+      [subst_rationalLE, subst_multiply, subst_power]
     -- Multiply by the final row and then by (k+1)^(k+1). The common
     -- positive factor k^k cancels on both sides.
     have nextRow := RationalAlgebra.multiply_monotone_right _ _ _

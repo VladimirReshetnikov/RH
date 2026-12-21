@@ -39,6 +39,31 @@ refine ipra_chain le_trans [hab, ?_, hcd]
 The [regression tests](../Checks/LogicTacticsTests.lean) include nested
 chains and examples where the endpoints fail to match.
 
+## Rewriting recursive expressions
+
+[`ipra_rw`](RewriteTactics.lean) can infer the arguments of a rewrite rule.
+In a goal containing products, sums and powers, matching a rule can unfold
+several recursive definitions before finding its first occurrence. If a
+rewrite is slow, supply its arguments to narrow the search.
+
+```lean
+ipra_rw [ratProd_succ f k x, RationalFiniteSum.sum_succ f k x] using
+  [subst_rationalLE, subst_multiply, subst_power]
+```
+
+When the expressions already have the expected form, `with_reducible`
+lets the tactic infer the arguments while limiting which definitions it
+can unfold. The [rational AM–GM induction](../Analysis/Inequalities/Weighted/RationalAMGM.lean)
+uses this form to extend a list by one entry.
+
+```lean
+with_reducible ipra_rw [ratProd_succ, RationalFiniteSum.sum_succ] using
+  [subst_rationalLE, subst_multiply, subst_power]
+```
+
+If a rule needs to see through an ordinary `def`, unfold that definition
+first or use the explicit arguments above with normal transparency.
+
 ## Projections inside substitutions
 
 [`ipra_eval!`](EvalTactics.lean) also simplifies arguments passed to
