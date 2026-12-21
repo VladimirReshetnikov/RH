@@ -830,6 +830,14 @@ in that block, the [bordered matrix proof](Matrices/RationalOrthogonalBasis.lean
 uses the same induction to compare the remaining pivots with those of the
 Schur complement.
 
+For a symmetric form `G`, append columns `W` to an existing block `V`.
+If the Gram matrix of `V` is invertible, write `Q` for the complementary
+projector. Then [`blockSchur_metricGram_hcat`](Matrices/RationalOrthogonalBasis.lean)
+identifies the Schur complement of the enlarged Gram matrix with the
+Gram matrix of `Q W`. The theorem `gram_hcat_positivePivots_iff` tests
+positive pivots of the enlarged matrix by testing `V` and `Q W` separately.
+The single-column rule takes `W` of width one.
+
 ### Rotating factors under the trace
 
 Use [`ipra_mat_trace`](Matrices/RationalMatrixTraceTactic.lean) for
