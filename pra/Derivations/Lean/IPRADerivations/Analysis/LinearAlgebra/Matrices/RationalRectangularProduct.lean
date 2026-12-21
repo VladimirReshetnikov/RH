@@ -102,9 +102,7 @@ theorem of_same {p A B C D M N K L : PTm n}
 theorem table_ext (f : PTm 3) (m K x y : PTm n)
     (h : Γ ⊢[PRAAx] same (table f m K x) (table f m K y) m K) :
     Γ ⊢[PRAAx] table f m K x ≐ table f m K y := by
-  refine RationalTableExt.table_ext _ _ _ _ _ _ ?_
-  unfold RationalTableExt.sameCells RationalTableExt.sameList
-  ipra_enter [hi,hj] with [h] using [subst_same,GaussianRationalFiberVandermonde.subst_table]
+  ipra_table_ext [hi,hj] with [h] using [subst_same,GaussianRationalFiberVandermonde.subst_table]
   exact get h hi hj
 
 #print axioms table_ext

@@ -16,7 +16,6 @@ open RationalMatrixAlgebra (matEq_at)
 open RationalGreedySubspaceSelection (matSum matSum_at subst_matSum)
 open private matSumCellBody_at from
   IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalGreedySubspaceSelection
-open RationalTableExt (table_ext sameCells sameList)
 open RationalFiniteSum (sum_ext termwiseEq subst_term)
 open RationalArgmin (subst_rationalEq)
 open RationalDivision (rationalEq_trans rationalEq_of_eq)
@@ -38,11 +37,8 @@ private theorem sum_cell_eq (h : Γ ⊢[PRAAx] agrees U V N x y s)
 
 theorem sum_code_eq (h : Γ ⊢[PRAAx] agrees U V N x y s) :
     Γ ⊢[PRAAx] matSum U N x s ≐ matSum V N y s := by
-  have cells : Γ ⊢[PRAAx] sameCells (matSum U N x s) (matSum V N y s) s s := by
-    unfold sameCells sameList
-    ipra_enter [hi,hj] with [h] using [subst_agrees,subst_matSum]
-    exact sum_cell_eq h hi hj
-  exact table_ext _ _ _ _ _ _ cells
+  ipra_table_ext [hi,hj] with [h] using [subst_agrees,subst_matSum]
+  exact sum_cell_eq h hi hj
 
 #print axioms sum_code_eq
 

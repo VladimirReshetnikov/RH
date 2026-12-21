@@ -14,7 +14,6 @@ open_ipra
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (identity identity_lookup)
 open LeanProofs.IPRA.Foundations.MasterCertificate (subst_entry)
 open GaussianRationalFiberVandermonde (subst_table)
-open RationalTableExt (sameCells sameList table_ext)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {W B T : PTm n}
 
@@ -39,9 +38,7 @@ theorem identity_fixes (size : Γ ⊢[PRAAx] fstT W ≐ T) :
 
 theorem matrix_after (U h k : PTm n) (ok : Γ ⊢[PRAAx] fixesLookup W B) :
     Γ ⊢[PRAAx] matrix W (matrix B U h k) h k ≐ matrix W U h k := by
-  apply table_ext
-  unfold sameCells sameList
-  ipra_enter [hi,hj] with [ok] using [subst_matrix,subst_fixesLookup,subst_table,subst_entry]
+  ipra_table_ext [hi,hj] with [ok] using [subst_matrix,subst_fixesLookup,subst_table,subst_entry]
   ipra_scope [i,j] sh Δ shifting [W,B,U,h,k]
   have read := matrix_at B' U' h' k' i j hi hj
   refine (matrix_at _ _ _ _ _ _ hi hj).eqTrans (Prf.eqTrans ?_ (matrix_at _ _ _ _ _ _ hi hj).eqSymm)

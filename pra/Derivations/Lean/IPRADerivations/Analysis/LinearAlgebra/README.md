@@ -166,6 +166,13 @@ Neither comparison checks the stored dimensions. For example, two matrices
 with the same first column can agree on an `M × 1` rectangle even if only
 one has a second column.
 
+Even `shape` plus agreement on every cell can leave unused data in an
+arbitrary code. Write `P = pairT`. The rows `P(1,P(0,0)) = 2` and
+`P(1,P(0,1)) = 5` both have length one and sole entry zero. The decoder
+never reads the tail after that entry. Packing each as the only row gives
+two codes `P(1,P(2,0)) = 50` and `P(1,P(5,0)) = 962` of shape 1 × 1.
+The table constructor always ends each stack with zero.
+
 For two tables *generated* at the same dimensions, equality of the
 entry codes does imply equality of the full codes. The hypothesis of
 [`RationalTableExt.table_ext`](Matrices/RationalTableExt.lean) is
@@ -177,6 +184,16 @@ entry codes does imply equality of the full codes. The hypothesis of
 It gives `Γ ⊢[PRAAx] table f m k x ≐ table g m k y`. The programs
 `f` and `g` and their parameters can differ. Rational equality alone leaves
 the choice of numerator and denominator open.
+
+Use `ipra_table_ext [hi, hj]` to apply this theorem and introduce the
+two indices and their bounds. For example,
+[`sum_code_eq`](Matrices/RationalMatrixSumCode.lean) carries a hypothesis
+`h` under both binders and finishes with the corresponding entry lemma.
+
+```lean
+  ipra_table_ext [hi, hj] with [h] using [subst_agrees, subst_matSum]
+  exact sum_cell_eq h hi hj
+```
 
 In `RationalMatrixAlgebra`, `matMul_cell` identifies entry `(i,j)` of
 `matMul A B M N K` with the dot product of row `i` of `A` and column

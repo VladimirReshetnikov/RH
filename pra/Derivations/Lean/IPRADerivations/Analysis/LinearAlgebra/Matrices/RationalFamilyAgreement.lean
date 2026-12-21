@@ -19,7 +19,6 @@ open RationalMatrixAlgebra
 open RationalMatrixAverages (defectBody defectData defect_at subst_defectData)
 open RationalMatrixTraceAndProjectors (matSub_congr_matEq)
 open RationalMetricTraceInequalities (hsInner_congr_matEq)
-open RationalTableExt (table_ext sameCells sameList)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 variable {X Y V W : PTm 2} {N s x y v w : PTm n}
@@ -35,11 +34,8 @@ private theorem cross_cell (G H : PTm n) {i j : PTm n}
 theorem cross_agrees (G H : PTm n)
     (left : Γ ⊢[PRAAx] agrees X V N x v s) (right : Γ ⊢[PRAAx] agrees Y W N y w s) :
     Γ ⊢[PRAAx] cross X Y G H s N x y ≐ cross V W G H s N v w := by
-  have cells : Γ ⊢[PRAAx] sameCells (cross X Y G H s N x y) (cross V W G H s N v w) N N := by
-    unfold sameCells sameList
-    ipra_enter [hi,hj] with [left,right] using [subst_cross,subst_agrees]
-    exact cross_cell _ _ left right hi hj
-  exact table_ext _ _ _ _ _ _ cells
+  ipra_table_ext [hi,hj] with [left,right] using [subst_cross,subst_agrees]
+  exact cross_cell _ _ left right hi hj
 
 theorem defect_agrees (U : PTm 2) (L R m a : PTm n) (h : Γ ⊢[PRAAx] agrees X V N x v s) :
     Γ ⊢[PRAAx] agrees (defectBody U X) (defectBody U V) N

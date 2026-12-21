@@ -20,7 +20,6 @@ open RationalArgmin (rationalEq)
 open RationalGaussianEmbedding (scalar_recode_equal)
 open RationalGreedySubspaceSelection (matSum matSum_at subst_matSum)
 open RationalNormalForm (normalize_fixed_point)
-open RationalTableExt (table_ext sameCells sameList)
 open GaussianPolynomialDeterminantTerms (cell)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -42,11 +41,8 @@ private theorem cell_codes (h : Γ ⊢[PRAAx] matEq (matSum U N x s) (matSum V K
 
 theorem sum_code_of_matEq (h : Γ ⊢[PRAAx] matEq (matSum U N x s) (matSum V K y s) s s) :
     Γ ⊢[PRAAx] matSum U N x s ≐ matSum V K y s := by
-  have cells : Γ ⊢[PRAAx] sameCells (matSum U N x s) (matSum V K y s) s s := by
-    unfold sameCells sameList
-    ipra_enter [hi,hj] with [h] using [subst_matEq,subst_matSum]
-    exact cell_codes h hi hj
-  exact table_ext _ _ _ _ _ _ cells
+  ipra_table_ext [hi,hj] with [h] using [subst_matEq,subst_matSum]
+  exact cell_codes h hi hj
 
 theorem sum_code_of_cancellation (split : Γ ⊢[PRAAx] splits U V W N x y z s)
     (cancel : Γ ⊢[PRAAx] matEq (matSum W N z s) (zeroMat s s) s s) :

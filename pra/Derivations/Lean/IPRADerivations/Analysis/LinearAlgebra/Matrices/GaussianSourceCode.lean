@@ -13,16 +13,15 @@ set_option maxHeartbeats 680000
 namespace LeanProofs.IPRA.Analysis.RationalProjectedEnergy.Regular.Span
 
 open_ipra
-open GaussianMatrixEnergy (assemble_at subst_assemble imaginary imaginary_at subst_imaginary)
+open GaussianMatrixEnergy (assemble_at subst_assemble imaginary_at subst_imaginary)
 open GaussianPolynomialDeterminantTerms (cell)
 open RationalAlgebra (multiply_congr multiply_associative)
 open RationalArithmetic (multiply subst_multiply)
 open RationalDivision (reciprocal subst_reciprocal multiply_reciprocal_left
   multiply_one_left multiply_recode_right)
-open RationalGaussianProduct (project project_at subst_project)
+open RationalGaussianProduct (project_at subst_project)
 open RationalLocalInversion (scaleMat_at subst_scaleMat)
 open RationalPrimeValuation (nonzero subst_nonzero)
-open RationalTableExt (sameCells sameList table_ext)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {c N s i j : PTm n}
 
@@ -55,13 +54,8 @@ theorem normalized_twice_at (t W : PTm n) (hc : Γ ⊢[PRAAx] nonzero c)
 theorem normalized_compensate (t W N s : PTm n) (hc : Γ ⊢[PRAAx] nonzero c) :
     Γ ⊢[PRAAx] normalizedSource (multiply t (reciprocal c)) (normalizedSource c W N s) N s ≐
       normalizedSource t W N s := by
-  have e : Γ ⊢[PRAAx] sameCells
-      (normalizedSource (multiply t (reciprocal c)) (normalizedSource c W N s) N s)
-      (normalizedSource t W N s) N s := by
-    unfold sameCells sameList
-    ipra_enter [hi,hj] with [hc] using [subst_normalizedSource,subst_multiply,subst_reciprocal,subst_nonzero]
-    exact normalized_twice_at _ _ hc hi hj
-  exact table_ext _ _ _ _ _ _ e
+  ipra_table_ext [hi,hj] with [hc] using [subst_normalizedSource,subst_multiply,subst_reciprocal,subst_nonzero]
+  exact normalized_twice_at _ _ hc hi hj
 
 #print axioms normalized_at
 #print axioms normalized_compensate

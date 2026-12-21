@@ -52,6 +52,19 @@ theorem table_ext (f g : PTm 3) (a b x y : PTm n)
   ipra_enter [hi] with [h] using [subst_sameCells,subst_table]
   exact row_ext f g _ _ _ _ _ h hi
 
+/-- Reduce equality of two generated tables of the same dimensions to equality of their
+entry codes at an arbitrary in-range row and column. Use `with` to carry derivations
+and `using` for substitution lemmas as in `ipra_enter`. -/
+syntax "ipra_table_ext" " [" ident ", " ident "]" (" with " "[" ipraCarry,* "]")?
+  (" using " "[" Lean.Parser.Tactic.simpLemma,* "]")? : tactic
+
+macro_rules
+  | `(tactic| ipra_table_ext [$hi, $hj] $[with [$cs,*]]? $[using [$ls,*]]?) =>
+    `(tactic| (
+      refine table_ext _ _ _ _ _ _ ?_
+      unfold sameCells sameList
+      ipra_enter [$hi, $hj] $[with [$cs,*]]? $[using [$ls,*]]?))
+
 #print axioms list_ext
 #print axioms row_ext
 #print axioms table_ext

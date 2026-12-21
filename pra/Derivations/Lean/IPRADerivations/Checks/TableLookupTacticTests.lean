@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTableExt
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.TableLookupTactic
 
 /-! # Tests for reading entries of tables with symbolic dimensions -/
@@ -39,5 +40,24 @@ example (f : PTm 2) (x y z : PTm n) (hi : Γ ⊢[PRAAx] lt i M) (hj : Γ ⊢[PRA
     Γ ⊢[PRAAx] cell (table (nested f) M N (pairT x y)) i j ≐ z := by
   ipra_table hi hj [nested, subst_inst2]
   exact h
+
+-- Different generators can encode exactly the same table.
+example (x y : PTm n) (h : Γ ⊢[PRAAx] x ≐ y) :
+    Γ ⊢[PRAAx] table (fstT (var 2)) M N (pairT x y) ≐ table (var 2) M N y := by
+  ipra_table_ext [hi, hj] with [h] using [GaussianRationalFiberVandermonde.subst_table, subst_pairT]
+  refine Prf.eqTrans ?_ (GaussianRationalFiberVandermonde.table_lookup _ _ _ _ _ _ hi hj).eqSymm
+  refine (GaussianRationalFiberVandermonde.table_lookup _ _ _ _ _ _ hi hj).eqTrans ?_
+  simp only [subst_fstT, Syn.subst_var, Matrix.cons_val_two]
+  exact (fst_pair _ _).eqTrans h
+
+-- The shape and the two constructor witnesses are essential.
+example (x : PTm n) (h : Γ ⊢[PRAAx] table (var 2) M N x ≐ table (var 2) N M x) :
+    Γ ⊢[PRAAx] table (var 2) M N x ≐ table (var 2) N M x := by
+  fail_if_success ipra_table_ext [hi, hj]
+  exact h
+
+example (x : PTm n) : Γ ⊢[PRAAx] x ≐ x := by
+  fail_if_success ipra_table_ext [hi, hj]
+  exact .eqRefl x
 
 end LeanProofs.IPRA.Analysis.TableLookupTests

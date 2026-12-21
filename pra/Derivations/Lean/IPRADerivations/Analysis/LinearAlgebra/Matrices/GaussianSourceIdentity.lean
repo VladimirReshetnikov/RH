@@ -22,7 +22,6 @@ open RationalDivision (multiply_one_left)
 open RationalGaussianEmbedding (scalarOne subst_scalarOne embed_canonical)
 open RationalNormalForm (normalize_fixed_point)
 open RationalRowSpanGaussianEmbedding (matrix subst_matrix matrix_lookup)
-open RationalTableExt (sameCells sameList table_ext)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {W N s i j : PTm n}
 
@@ -38,12 +37,8 @@ theorem normalized_one_at (h : Γ ⊢[PRAAx] canonicalCells W N s)
 theorem normalized_one_table (F : PTm 3) (x N s : PTm n)
     (h : Γ ⊢[PRAAx] canonicalCells (GaussianRationalFiberVandermonde.table F N s x) N s) :
     Γ ⊢[PRAAx] normalizedSource scalarOne (GaussianRationalFiberVandermonde.table F N s x) N s ≐ GaussianRationalFiberVandermonde.table F N s x := by
-  have e : Γ ⊢[PRAAx] sameCells (normalizedSource scalarOne (GaussianRationalFiberVandermonde.table F N s x) N s)
-      (GaussianRationalFiberVandermonde.table F N s x) N s := by
-    unfold sameCells sameList
-    ipra_enter [hi,hj] with [h] using [subst_normalizedSource,subst_scalarOne,subst_canonicalCells,GaussianRationalFiberVandermonde.subst_table]
-    exact normalized_one_at h hi hj
-  exact table_ext _ _ _ _ _ _ e
+  ipra_table_ext [hi,hj] with [h] using [subst_normalizedSource,subst_scalarOne,subst_canonicalCells,GaussianRationalFiberVandermonde.subst_table]
+  exact normalized_one_at h hi hj
 
 theorem matrix_canonical (A N s : PTm n) :
     Γ ⊢[PRAAx] canonicalCells (matrix A N s) N s := by
