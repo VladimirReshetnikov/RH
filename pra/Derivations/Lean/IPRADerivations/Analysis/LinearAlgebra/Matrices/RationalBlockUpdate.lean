@@ -16,12 +16,11 @@ open GaussianRationalSyntheticBounds (natCode)
 open RationalAlgebra (add_congr)
 open RationalArithmetic (add)
 open RationalBlockTriangular
-  (matMul_zero_pair_left matMul_zero_pair_right matAdd subst_matAdd matAdd_comm matAdd_congr_matEq
-   matAdd_zero_left matAdd_zero_right zeroMat)
-open RationalLocalExceptional (matMul_add_left matMul_add_right)
+  (matAdd subst_matAdd matAdd_congr_matEq matAdd_zero_left matAdd_zero_right zeroMat)
+open RationalMatrixDistributivity (matMul_add_right)
 open RationalMatrixAlgebra
-open RationalMatrixTraceAndProjectors (matSub subst_matSub matMul_sub_left matMul_sub_right matSub_congr_matEq
-  matSub_zero_right matSub_self matAdd_sub_cancel matTrace matTrace_congr_matEq matTrace_mul_cyclic matTrace_add matTrace_id)
+open RationalMatrixTraceAndProjectors
+  (matSub subst_matSub matTrace matTrace_congr_matEq matTrace_mul_cyclic matTrace_add matTrace_id)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 variable {A C J W P X Y m k h l : PTm n}
@@ -36,10 +35,7 @@ ipra_subst extend [subst_matAdd,subst_matMul,subst_matSub,subst_identityMat]
 theorem split (P X m h : PTm n) :
     Γ ⊢[PRAAx] matEq (matAdd (matMul P X m m h)
       (matMul (matSub (identityMat m) P m m) X m m h) m h) X m h := by
-  have diff := matEq_trans (matMul_sub_left (Γ := Γ) (identityMat m) P X m m h)
-    (matSub_congr_matEq (matMul_id_left X m h) (matEq_refl _ m h))
-  exact matEq_trans (matAdd_comm _ _ m h)
-    (matEq_trans (matAdd_congr_matEq diff (matEq_refl _ m h)) (matAdd_sub_cancel X _ m h))
+  ipra_mat_expr
 
 theorem fixed_of_zero
     (z : Γ ⊢[PRAAx] matEq (matMul (matSub (identityMat m) P m m) X m m h) (zeroMat m h) m h) :
@@ -48,9 +44,8 @@ theorem fixed_of_zero
     (matEq_trans (matAdd_congr_matEq (matEq_refl _ m h) (matEq_symm z)) (split P X m h))
 
 theorem zero_of_fixed (old : Γ ⊢[PRAAx] matEq (matMul P X m m h) X m h) :
-    Γ ⊢[PRAAx] matEq (matMul (matSub (identityMat m) P m m) X m m h) (zeroMat m h) m h :=
-  matEq_trans (matMul_sub_left (identityMat m) P X m m h)
-    (matEq_trans (matSub_congr_matEq (matMul_id_left X m h) old) (matSub_self X m h))
+    Γ ⊢[PRAAx] matEq (matMul (matSub (identityMat m) P m m) X m m h) (zeroMat m h) m h := by
+  ipra_mat_expr [old]
 
 theorem extend_eq (A C J W m k h : PTm n) :
     let P := matMul A C m k m
@@ -60,22 +55,14 @@ theorem extend_eq (A C J W m k h : PTm n) :
     Γ ⊢[PRAAx] matEq (matMul A (extend A C J W m k h) m k m)
       (matAdd P (matMul Z (matMul W D h m m) m h m) m m) m m := by
   intro P D X Z
-  have sub := matEq_trans (matMul_sub_right (Γ := Γ) A J (matMul C X k m h) m k h)
-    (matSub_congr_matEq (matEq_symm (matMul_id_left X m h)) (matEq_symm (matMul_assoc A C X m k m h)))
-  have diff := matEq_trans sub (matEq_symm (matMul_sub_left (identityMat m) P X m m h))
-  refine matEq_trans (matMul_add_right A C _ m k m) (matAdd_congr_matEq (matEq_refl _ m m) ?_)
-  exact matMul_replace_left _ m diff
+  dsimp only [Z, D, X, P, extend]
+  ipra_mat_expr
 
 theorem extend_fixed (J W h : PTm n)
     (old : Γ ⊢[PRAAx] matEq (matMul (matMul A C m k m) Y m m l) Y m l) :
     Γ ⊢[PRAAx] matEq (matMul (matMul A (extend A C J W m k h) m k m) Y m m l) Y m l := by
-  let D := matSub (identityMat m) (matMul A C m k m) m m
-  let Z := matMul D (matMul A J m k h) m m h
-  have vanish := matMul_zero_pair_right W h (zero_of_fixed old)
-  have drop := matMul_zero_pair_right Z m vanish
-  refine matEq_trans (matMul_congr_left Y m m l (extend_eq A C J W m k h))
-    (matEq_trans (matMul_add_left _ _ Y m m l) ?_)
-  exact matEq_trans (matAdd_congr_matEq old drop) (matAdd_zero_right Y m l)
+  unfold extend
+  ipra_mat_expr [old]
 
 theorem residual_fixed (X h : PTm n)
     (idem : Γ ⊢[PRAAx] matEq (matMul P P m m m) P m m) :
@@ -84,19 +71,14 @@ theorem residual_fixed (X h : PTm n)
     Γ ⊢[PRAAx] matEq (matMul P Z m m h) (zeroMat m h) m h ⋏
       matEq (matMul D Z m m h) Z m h := by
   intro D Z
-  have pd := matEq_trans (matMul_sub_right P (identityMat m) P m m m)
-    (matEq_trans (matSub_congr_matEq (matMul_id_right P m m) idem) (matSub_self P m m))
-  have pz := matMul_zero_pair_left X h pd
-  exact .andI pz (matEq_trans (matMul_sub_left (identityMat m) P Z m m h)
-    (matEq_trans (matSub_congr_matEq (matMul_id_left Z m h) pz) (matSub_zero_right Z m h)))
+  dsimp only [Z, D]
+  refine .andI ?_ ?_ <;> ipra_mat_expr [idem]
 
 private theorem update_fixed {Z L P' : PTm n}
     (upd : Γ ⊢[PRAAx] matEq P' (matAdd P (matMul Z L m h m) m m) m m)
     (inv : Γ ⊢[PRAAx] matEq (matMul L X h m h) (identityMat h) h h) :
     Γ ⊢[PRAAx] matEq (matMul P' X m m h) (matAdd (matMul P X m m h) Z m h) m h := by
-  have fix := matMul_inverse_pair_right Z m inv
-  exact matEq_trans (matMul_congr_left X m m h upd)
-    (matEq_trans (matMul_add_left _ _ X m m h) (matAdd_congr_matEq (matEq_refl _ m h) fix))
+  ipra_mat_expr [upd, inv]
 
 theorem extend_step
     (idem : Γ ⊢[PRAAx] matEq (matMul (matMul A C m k m) (matMul A C m k m) m m m)

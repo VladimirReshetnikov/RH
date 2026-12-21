@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCyclicCommutation
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalLiftChainExchange
-import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalTiltingDescent
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixExpressions
 
 /-! # The Cayley transform of a difference of adjoints
 
@@ -18,13 +18,10 @@ namespace LeanProofs.IPRA.Analysis.RationalCayley
 open_ipra
 open RationalGramPullback (metricGram_right_factor metricGram_right_inverse)
 open GaussianRationalRowIndependence (transpose)
-open RationalBlockTriangular (matAdd matAdd_congr_matEq transpose_identityMat)
-open RationalLocalExceptional (matMul_add_left matMul_add_right)
+open RationalBlockTriangular (matAdd)
 open RationalMatrixAlgebra
-open RationalMatrixTraceAndProjectors (matSub matSub_congr_matEq matMul_sub_left
-  matMul_sub_right metricGram transpose_matAdd transpose_matSub)
-open RationalCyclicAction (commutes commute_add commute_id commute_difference flip)
-open private matSub_anti from IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalTiltingDescent
+open RationalMatrixTraceAndProjectors (matSub metricGram)
+open RationalCyclicAction (commutes)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {G M N C D R m : PTm n}
 
@@ -36,32 +33,23 @@ def side (M N m : PTm n) := matAdd (identityMat m) (matSub M N m m) m m
 theorem side_adjoint (f : Γ ⊢[PRAAx] adjoints G M N m)
     (g : Γ ⊢[PRAAx] adjoints G N M m) :
     Γ ⊢[PRAAx] adjoints G (side M N m) (side N M m) m := by
-  have diff := matEq_trans (matMul_congr_left G m m m (transpose_matSub (Γ := Γ) M N m m))
-    (matEq_trans (matMul_sub_left _ _ G m m m)
-      (matEq_trans (matSub_congr_matEq f g) (matEq_symm (matMul_sub_right G N M m m m))))
-  have unit := matEq_trans (matMul_congr_left G m m m (transpose_identityMat (Γ := Γ) m))
-    (matEq_trans (matMul_id_left G m m) (matEq_symm (matMul_id_right G m m)))
-  exact matEq_trans (matMul_congr_left G m m m (transpose_matAdd _ _ m m))
-    (matEq_trans (matMul_add_left _ _ G m m m)
-      (matEq_trans (matAdd_congr_matEq unit diff) (matEq_symm (matMul_add_right G _ _ m m m))))
+  unfold adjoints at f g ⊢
+  unfold side
+  ipra_mat_expr [f, g]
 
 theorem side_commute (M N m : PTm n) :
     Γ ⊢[PRAAx] commutes (side M N m) (side N M m) m := by
-  let S := matSub M N m m
-  let C := side M N m
-  have same : Γ ⊢[PRAAx] commutes S S m := matEq_refl _ _ _
-  have e := commute_difference (flip (commute_add (commute_id _ _) same))
-  have rev := matAdd_congr_matEq (matEq_refl (Γ := Γ) (identityMat m) m m) (matSub_anti M N m m)
-  exact matEq_trans (matMul_congr_right C m m m rev)
-    (matEq_trans e (matMul_congr_left C m m m (matEq_symm rev)))
+  unfold commutes side
+  ipra_mat_expr
 
 theorem equal_gram (f : Γ ⊢[PRAAx] adjoints G C D m)
     (g : Γ ⊢[PRAAx] adjoints G D C m)
     (e : Γ ⊢[PRAAx] commutes C D m) :
     Γ ⊢[PRAAx] matEq (metricGram G C m m) (metricGram G D m m) m m := by
-  have L := matEq_trans (matMul_congr_left C m m m f) (matMul_assoc G D C m m m m)
-  have H := matEq_trans (matMul_congr_left D m m m g) (matMul_assoc G C D m m m m)
-  exact matEq_trans L (matEq_trans (matMul_congr_right G m m m (matEq_symm e)) (matEq_symm H))
+  unfold adjoints at f g
+  unfold commutes at e
+  unfold metricGram
+  ipra_mat_mul [f, g, e]
 
 theorem isometry (f : Γ ⊢[PRAAx] adjoints G M N m)
     (g : Γ ⊢[PRAAx] adjoints G N M m)
