@@ -16,7 +16,7 @@ open RationalBlockMatrices (blockDiagMat subst_blockDiagMat hcatMat vcatMat subs
   blockDiagMat_tl blockDiagMat_tr blockDiagMat_bl blockDiagMat_br)
 open RationalBlockTriangular
   (zeroMat subst_zeroMat zeroMat_at matEq_hcatMat matEq_vcatMat matAdd_zero_left matAdd_zero_right
-   matAdd_congr_matEq matMul_zero_left matMul_hcat_vcat matMul_vcat_left)
+   matAdd_congr_matEq matMul_zero_left matMul_zero_right matMul_hcat_vcat matMul_vcat_left)
 open RationalLocalDefect (matEq_identityMat_blockDiag)
 open RationalLocalLattice (matMul_hcat_right)
 open RationalMatrixAlgebra
@@ -108,6 +108,31 @@ theorem interchange (A B C D p q r s : PTm n) :
   · exact matEq_trans (matMul_hcat_right _ _ _ p _ r s) (matEq_hcatMat (top A C p q r) (top B D p q s))
   exact matEq_trans (matMul_hcat_right _ _ _ q _ r s) (matEq_hcatMat (bot A C p q r) (bot B D p q s))
 
+/-- Vertical stacking of zero matrices equals a zero matrix. -/
+theorem vcatMat_zeroMat (p q N : PTm n) :
+    Γ ⊢[PRAAx] matEq (vcatMat (zeroMat p N) (zeroMat q N) p q N) (zeroMat (p + q) N) (p + q) N := by
+  have split := matMul_vcat_left (Γ := Γ) (zeroMat p zero) (zeroMat q zero) (zeroMat zero N) p q zero N
+  have both := matEq_vcatMat (matMul_zero_right (Γ := Γ) p zero N (zeroMat p zero))
+    (matMul_zero_right q zero N (zeroMat q zero))
+  exact matEq_trans (matEq_symm (matEq_trans split both)) (matMul_zero_right _ _ _ _)
+
+/-- Horizontal concatenation of zero matrices equals a zero matrix. -/
+theorem hcatMat_zeroMat (M p q : PTm n) :
+    Γ ⊢[PRAAx] matEq (hcatMat (zeroMat M p) (zeroMat M q) M p q) (zeroMat M (p + q)) M (p + q) := by
+  have split := matMul_hcat_right (Γ := Γ) (zeroMat M zero) (zeroMat zero p) (zeroMat zero q) M zero p q
+  have both := matEq_hcatMat (matMul_zero_left (Γ := Γ) M zero p (zeroMat zero p))
+    (matMul_zero_left M zero q (zeroMat zero q))
+  exact matEq_trans (matEq_symm (matEq_trans split both)) (matMul_zero_left _ _ _ _)
+
+/-- Block-diagonal assembly of zero matrices equals a zero matrix. -/
+theorem blockDiagMat_zeroMat (p q : PTm n) :
+    Γ ⊢[PRAAx] matEq (blockDiagMat (zeroMat p p) (zeroMat q q) p q) (zeroMat (p + q) (p + q)) (p + q) (p + q) :=
+  ipra_chain matEq_trans [block_rows (zeroMat p p) (zeroMat q q) p q,
+    matEq_vcatMat (hcatMat_zeroMat p p q) (hcatMat_zeroMat q p q), vcatMat_zeroMat p q (p + q)]
+
+#print axioms hcatMat_zeroMat
+#print axioms vcatMat_zeroMat
+#print axioms blockDiagMat_zeroMat
 #print axioms matEq_blocks
 #print axioms matEq_blocks_subMat
 #print axioms identity_blocks

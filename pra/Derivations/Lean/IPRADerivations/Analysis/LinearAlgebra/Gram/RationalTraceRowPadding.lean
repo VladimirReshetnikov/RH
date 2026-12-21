@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockAssociativity
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceRowDisplacement
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalCongruenceStack
 
@@ -16,7 +17,7 @@ open RationalBlockTriangular
 open RationalCongruenceStack (scale_vcat)
 open RationalIntegralBlocks (integerRect integer_vcat integer_zero)
 open RationalLocalInversion (scaleMat scaleMat_eq_mul_left)
-open RationalLocalJacobi (matAdd_vcatMat vcatMat_assoc vcatMat_zeroMat)
+open RationalBlockPartitions (matAdd_vcatMat vcatMat_assoc vcatMat_zeroMat)
 open RationalMatrixAlgebra
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

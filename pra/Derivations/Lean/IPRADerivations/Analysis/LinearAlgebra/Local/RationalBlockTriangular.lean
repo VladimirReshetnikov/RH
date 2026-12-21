@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixTranspose
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixProducts
 import IPRADerivations.Core.Chain
 import IPRADerivations.Core.LogicTactics
@@ -67,9 +68,9 @@ open RationalDivision (rationalEq_of_eq rationalEq_refl rationalEq_symm rational
 open RationalGaussianEmbedding (scalarZero scalarOne subst_scalarZero subst_scalarOne embed subst_embed
   embed_congr rational_equal_of_embed embed_zero embed_one embed_multiply)
 open RationalLocalLattice (matMul_hcat_right matMul_hcat_blockDiag)
-open RationalLocalOptimalCarry (transpose_congr_matEq transpose_transpose transpose_matMul)
+open RationalMatrixTranspose (matEq_of_transpose transpose_congr_matEq transpose_transpose transpose_matMul)
 open RationalLocalSmith (isDiagMat diagValSum nonzero_multiply_iff determinant_diag_val)
-open RationalMatrixAlgebra (matMul_replace_left matMul_replace_right condVal condVal_one condVal_zero
+open RationalMatrixAlgebra (matEq_matMul matMul_replace_left matMul_replace_right condVal condVal_one condVal_zero
   subst_condVal isEq isEq_of_eq isEq_of_ne cell_congr matEq matEqRow matEq_intro matEq_at matEq_refl
   matEq_symm matEq_trans subst_matEq rationalEq_of_lookups wellFormed_scalarZero integral_zero
   integral_one matMul matMul_congr matMul_congr_left matMul_congr_right matMul_id_left matMul_id_right
@@ -340,12 +341,10 @@ theorem transpose_vcatMat (A B P Q N : PTm n) :
 theorem transpose_hcatMat (A B M P Q : PTm n) :
     Γ ⊢[PRAAx] matEq (transpose (hcatMat A B M P Q) M (P + Q))
       (vcatMat (transpose A M P) (transpose B M Q) P Q M) (P + Q) M := by
-  -- Apply the vertical concatenation law to the transposed blocks.
-  refine matEq_trans (transpose_congr_matEq (matEq_hcatMat
-    (matEq_symm (transpose_transpose A M P)) (matEq_symm (transpose_transpose B M Q)))) ?_
-  refine matEq_trans (transpose_congr_matEq (matEq_symm
-    (transpose_vcatMat (transpose A M P) (transpose B M Q) P Q M))) ?_
-  exact transpose_transpose _ _ _
+  apply matEq_of_transpose
+  exact matEq_trans (transpose_transpose _ M (P+Q)) (matEq_symm
+    (matEq_trans (transpose_vcatMat _ _ P Q M)
+      (matEq_hcatMat (transpose_transpose A M P) (transpose_transpose B M Q))))
 
 theorem transpose_blockDiagMat (A B p q : PTm n) :
     Γ ⊢[PRAAx] matEq (transpose (blockDiagMat A B p q) (p + q) (p + q))
@@ -372,34 +371,22 @@ theorem transpose_blockDiagMat (A B p q : PTm n) :
 theorem matMul_vcat_left (A B C P Q K N : PTm n) :
     Γ ⊢[PRAAx] matEq (matMul (vcatMat A B P Q K) C (P + Q) K N)
       (vcatMat (matMul A C P K N) (matMul B C Q K N) P Q N) (P + Q) N := by
-  have h1 := transpose_matMul (Γ := Γ) (vcatMat A B P Q K) C (P + Q) K N
-  have h2 := matMul_congr_right (Γ := Γ) (transpose C K N) N K (P + Q) (transpose_vcatMat A B P Q K)
-  have h3 := matMul_hcat_right (Γ := Γ) (transpose C K N) (transpose A P K) (transpose B Q K) N K P Q
-  have h4 := matEq_hcatMat (Γ := Γ) (matEq_symm (transpose_matMul (Γ := Γ) A C P K N))
-    (matEq_symm (transpose_matMul (Γ := Γ) B C Q K N))
-  have h5 := matEq_symm (Γ := Γ) (transpose_vcatMat (matMul A C P K N) (matMul B C Q K N) P Q N)
-  have htEq := matEq_trans h1 (matEq_trans h2 (matEq_trans h3 (matEq_trans h4 h5)))
-  exact matEq_trans (matEq_symm (transpose_transpose (matMul (vcatMat A B P Q K) C (P + Q) K N) (P + Q) N))
-    (matEq_trans (transpose_congr_matEq htEq)
-      (transpose_transpose (vcatMat (matMul A C P K N) (matMul B C Q K N) P Q N) (P + Q) N))
+  apply matEq_of_transpose
+  exact ipra_chain matEq_trans [transpose_matMul _ C (P+Q) K N,
+    matMul_congr_right (transpose C K N) N K (P+Q) (transpose_vcatMat A B P Q K),
+    matMul_hcat_right _ _ _ N K P Q,
+    matEq_hcatMat (matEq_symm (transpose_matMul A C P K N)) (matEq_symm (transpose_matMul B C Q K N)),
+    matEq_symm (transpose_vcatMat _ _ P Q N)]
 
 theorem matMul_blockDiag_vcat (U V T1 T2 p q N : PTm n) :
     Γ ⊢[PRAAx] matEq (matMul (blockDiagMat U V p q) (vcatMat T1 T2 p q N) (p + q) (p + q) N)
       (vcatMat (matMul U T1 p p N) (matMul V T2 q q N) p q N) (p + q) N := by
-  have h1 := transpose_matMul (Γ := Γ) (blockDiagMat U V p q) (vcatMat T1 T2 p q N) (p + q) (p + q) N
-  have h2 := matMul_congr_left (Γ := Γ) (transpose (blockDiagMat U V p q) (p + q) (p + q)) N (p + q) (p + q)
-    (transpose_vcatMat T1 T2 p q N)
-  have h3 := matMul_congr_right (Γ := Γ) (hcatMat (transpose T1 p N) (transpose T2 q N) N p q) N (p + q) (p + q)
-    (transpose_blockDiagMat U V p q)
-  have h4 := matMul_hcat_blockDiag (Γ := Γ) (transpose T1 p N) (transpose T2 q N)
-    (transpose U p p) (transpose V q q) N p q
-  have h5 := matEq_hcatMat (Γ := Γ) (matEq_symm (transpose_matMul (Γ := Γ) U T1 p p N))
-    (matEq_symm (transpose_matMul (Γ := Γ) V T2 q q N))
-  have h6 := matEq_symm (Γ := Γ) (transpose_vcatMat (matMul U T1 p p N) (matMul V T2 q q N) p q N)
-  have htEq := matEq_trans h1 (matEq_trans h2 (matEq_trans h3 (matEq_trans h4 (matEq_trans h5 h6))))
-  exact matEq_trans (matEq_symm (transpose_transpose (matMul (blockDiagMat U V p q) (vcatMat T1 T2 p q N) (p + q) (p + q) N) (p + q) N))
-    (matEq_trans (transpose_congr_matEq htEq)
-      (transpose_transpose (vcatMat (matMul U T1 p p N) (matMul V T2 q q N) p q N) (p + q) N))
+  apply matEq_of_transpose
+  exact ipra_chain matEq_trans [transpose_matMul _ _ (p+q) (p+q) N,
+    matEq_matMul (transpose_vcatMat T1 T2 p q N) (transpose_blockDiagMat U V p q),
+    matMul_hcat_blockDiag _ _ _ _ N p q,
+    matEq_hcatMat (matEq_symm (transpose_matMul U T1 p p N)) (matEq_symm (transpose_matMul V T2 q q N)),
+    matEq_symm (transpose_vcatMat _ _ p q N)]
 
 theorem matMul_hcat_vcat (A1 A2 B1 B2 M p q N : PTm n) :
     Γ ⊢[PRAAx] matEq (matMul (hcatMat A1 A2 M p q) (vcatMat B1 B2 p q N) M (p + q) N)
@@ -563,11 +550,10 @@ theorem transpose_blockUpperTri (A C B p q : PTm n) :
 theorem transpose_blockLowerTri (A C B p q : PTm n) :
     Γ ⊢[PRAAx] matEq (transpose (blockLowerTri A C B p q) (p + q) (p + q))
       (blockUpperTri (transpose A p p) (transpose C q p) (transpose B q q) p q) (p + q) (p + q) := by
-  have hU := transpose_congr_matEq (transpose_blockUpperTri (Γ := Γ) (transpose A p p) (transpose C q p) (transpose B q q) p q)
-  have h1 := transpose_congr_matEq (matEq_blockLowerTri (transpose_transpose (Γ := Γ) A p p)
-    (transpose_transpose C q p) (transpose_transpose B q q))
-  have h2 := transpose_transpose (Γ := Γ) (blockUpperTri (transpose A p p) (transpose C q p) (transpose B q q) p q) (p + q) (p + q)
-  exact ipra_chain matEq_trans [matEq_symm h1, matEq_symm hU, h2]
+  apply matEq_of_transpose
+  exact matEq_trans (transpose_transpose _ (p+q) (p+q)) (matEq_symm
+    (matEq_trans (transpose_blockUpperTri _ _ _ p q)
+      (matEq_blockLowerTri (transpose_transpose A p p) (transpose_transpose C q p) (transpose_transpose B q q))))
 
 theorem matMul_blockDiag_blockLowerTri (U V A C B p q : PTm n) :
     Γ ⊢[PRAAx] matEq (matMul (blockDiagMat U V p q) (blockLowerTri A C B p q) (p + q) (p + q) (p + q))

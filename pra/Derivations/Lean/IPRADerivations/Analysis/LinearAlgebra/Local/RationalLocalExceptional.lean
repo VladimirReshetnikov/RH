@@ -126,7 +126,8 @@ open RationalLocalInversion
    diagInvMat subst_diagInvMat ratSmithInv subst_ratSmithInv ratSmithInv_mul_right ratSmithInv_mul_left
    localSmithInv subst_localSmithInv localSmithInv_mul_right unimodular_of_det_val_zero)
 open RationalLocalLattice
-  (subMat_zero_at zeroRowsFrom zeroRowsFrom_intro matMul_zeroTail_eq_leftCols matMul_hcat_right rowBasis
+  (subMat_zero_at matEq_subMat_identityMat zeroRowsFrom zeroRowsFrom_intro matMul_zeroTail_eq_leftCols
+   matMul_hcat_right rowBasis
    rowLatticeVal hasFullColRank rowLatticeVal_le_of_integral_comb rowBasis_det_val rowBasisCoord
    rowBasisCoord_integral)
 open RationalLocalDefect
@@ -142,27 +143,6 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 private theorem subst_one {l : ℕ} (σ : Fin n → PTm l) : Syn.subst σ (one : PTm n) = one := by
   simp only [one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
-
-private theorem matEq_subMat_identityMat (r M : PTm n) (hr : Γ ⊢[PRAAx] le r M) :
-    Γ ⊢[PRAAx] matEq (subMat (identityMat M) zero zero r r) (identityMat r) r r := by
-  refine matEq_intro _ _ r r ?_
-  let r₂ := Syn.shift (Syn.shift r)
-  let M₂ := Syn.shift (Syn.shift M)
-  let Δ := lt (var 0) r₂ :: lt (var 1) r₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hr₂ : Δ ⊢[PRAAx] le r₂ M₂ := by
-    simpa only [Δ, r₂, M₂, Fm.shift, List.map_map, Function.comp_apply, subst_le, Syn.shift] using
-      hr.shift.shift.wk.wk
-  have hiM : Δ ⊢[PRAAx] lt (var 1) M₂ := lt_of_lt_of_le Prf.hyp1 hr₂
-  have hjM : Δ ⊢[PRAAx] lt (var 0) M₂ := lt_of_lt_of_le Prf.hyp0 hr₂
-  have hsub : Δ ⊢[PRAAx] cell (subMat (identityMat M₂) zero zero r₂ r₂) (var 1) (var 0) ≐
-      cell (identityMat M₂) (var 1) (var 0) :=
-    subMat_zero_at (identityMat M₂) r₂ r₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  have hmid : Δ ⊢[PRAAx] cell (identityMat M₂) (var 1) (var 0) ≐
-      cell (identityMat r₂) (var 1) (var 0) :=
-    (identityMat_at M₂ (var 1) (var 0) hiM hjM).eqTrans
-      (identityMat_at r₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0).eqSymm
-  simpa only [Δ, r₂, M₂, Syn.shift, subst_subMat, subst_identityMat,
-    ConciseIPRA.PTm.subst_zero] using rationalEq_of_eq (hsub.eqTrans hmid)
 
 private theorem identityMat_diag' (m i : PTm n) (hi : Γ ⊢[PRAAx] lt i m) :
     Γ ⊢[PRAAx] cell (identityMat m) i i ≐ scalarOne :=

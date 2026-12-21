@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockPartitions
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMetricPairing
 
 /-! # Pairing two concatenated column families
@@ -15,7 +16,7 @@ open RationalArgmin (rationalEq)
 open RationalArithmetic (multiply)
 open RationalBlockMatrices (hcatMat vcatMat)
 open RationalBlockTriangular (zeroMat blockLowerTri determinant_blockLowerTri matEq_hcatMat
-  matEq_vcatMat transpose_hcatMat matMul_vcat_left matMul_zero_right matMul_zero_left)
+  matEq_vcatMat transpose_hcatMat matMul_vcat_left)
 open RationalDivision (rationalEq_trans)
 open RationalLocalLattice (matMul_hcat_right)
 open RationalMatrixAlgebra
@@ -50,20 +51,13 @@ theorem determinant_border (H X Y A B b p q : PTm n)
   rationalEq_trans (determinant_congr_matEq _ _ _ (pairing_lower H X Y A B b p q orth))
     (determinant_blockLowerTri _ _ _ p q)
 
-/-- The two zero blocks are products with a common zero matrix. -/
 theorem vcat_zero (p q r : PTm n) :
-    Γ ⊢[PRAAx] matEq (vcatMat (zeroMat p r) (zeroMat q r) p q r) (zeroMat (p+q) r) (p+q) r := by
-  have split := matMul_vcat_left (Γ := Γ) (zeroMat p zero) (zeroMat q zero) (zeroMat zero r) p q zero r
-  have both := matEq_vcatMat (matMul_zero_right (Γ := Γ) p zero r (zeroMat p zero))
-    (matMul_zero_right q zero r (zeroMat q zero))
-  exact matEq_trans (matEq_symm (matEq_trans split both)) (matMul_zero_right _ _ _ _)
+    Γ ⊢[PRAAx] matEq (vcatMat (zeroMat p r) (zeroMat q r) p q r) (zeroMat (p+q) r) (p+q) r :=
+  RationalBlockPartitions.vcatMat_zeroMat p q r
 
 theorem hcat_zero (r p q : PTm n) :
-    Γ ⊢[PRAAx] matEq (hcatMat (zeroMat r p) (zeroMat r q) r p q) (zeroMat r (p+q)) r (p+q) := by
-  have split := matMul_hcat_right (Γ := Γ) (zeroMat r zero) (zeroMat zero p) (zeroMat zero q) r zero p q
-  have both := matEq_hcatMat (matMul_zero_left (Γ := Γ) r zero p (zeroMat zero p))
-    (matMul_zero_left r zero q (zeroMat zero q))
-  exact matEq_trans (matEq_symm (matEq_trans split both)) (matMul_zero_left _ _ _ _)
+    Γ ⊢[PRAAx] matEq (hcatMat (zeroMat r p) (zeroMat r q) r p q) (zeroMat r (p+q)) r (p+q) :=
+  RationalBlockPartitions.hcatMat_zeroMat r p q
 
 theorem orthogonal_hcat_left (H X Y W b p q r : PTm n)
     (hx : Γ ⊢[PRAAx] matEq (matMul (matMul (transpose X b p) H p b b) W p b r) (zeroMat p r) p r)

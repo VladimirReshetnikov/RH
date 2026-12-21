@@ -19,8 +19,7 @@ open RationalOrthogonalBasis (positivePivots_metricGram_of_leftInv)
 open RationalSymmetricFactorization (symmetric positivePivots)
 open private subMat_matMul from
   IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
-open private matEq_subMat_identityMat from
-  IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalExceptional
+open RationalLocalLattice (matEq_subMat_identityMat)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

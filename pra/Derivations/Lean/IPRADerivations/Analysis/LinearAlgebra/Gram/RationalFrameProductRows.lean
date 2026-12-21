@@ -1,7 +1,7 @@
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixDistributivity
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMinorReader
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSharedFrameProducts
-import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalJacobi
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockProducts
 
 /-! # The two product maps on the signed isotropic lists
 
@@ -25,7 +25,7 @@ open RationalBorderScale (border)
 open RationalImageIntersection (directSum)
 open RationalKernelProduct (scalar_rows)
 open RationalMatrixDistributivity (matMul_neg_left matMul_neg_right matNeg_neg)
-open RationalLocalJacobi (matMul_vcat_hcat_blocks matEq_blocks)
+open RationalBlockPartitions (matMul_vcat_hcat_blocks matEq_blocks)
 open RationalMatrixAlgebra
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {F B p h r d : PTm n}

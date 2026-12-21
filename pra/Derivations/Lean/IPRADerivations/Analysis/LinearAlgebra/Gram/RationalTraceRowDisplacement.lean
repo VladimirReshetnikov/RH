@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceRowCongruence
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalImageTransport
-import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalJacobi
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockProducts
 
 /-! # Preserve a row congruence when the upper rows move by multiples of q
 
@@ -23,7 +23,7 @@ open RationalImageTransport (integer_scale)
 open RationalIntegralBlocks (integerRect integer_mul integer_add integer_neg)
 open RationalLocalExceptional (matMul_add_right matMul_neg_right)
 open RationalLocalInversion (scaleMat scaleMat_congr_matEq scaleMat_mul_right scaleMat_mul_left)
-open RationalLocalJacobi (matAdd_vcatMat)
+open RationalBlockPartitions (matAdd_vcatMat)
 open RationalMatrixAlgebra
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

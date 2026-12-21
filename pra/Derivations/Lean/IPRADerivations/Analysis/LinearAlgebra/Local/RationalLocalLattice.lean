@@ -54,7 +54,7 @@ open RationalMatrixAlgebra
    matMul_cell_prefix matMul_cell_suffix matMul_square_cell matEq_matMul_product subst_matMul
    wellFormed_congr wellFormedRect wellFormedRect_intro wellFormedRect_at wellFormedRect_matMul integralRect
    integralRect_intro integralRect_at integralRect_congr_matEq integralRect_matMul integralRect_identityMat
-   integralMatrix_of_integralRect integral_congr subst_integralRect identityMat subst_identityMat
+   integralMatrix_of_integralRect integral_congr subst_integralRect identityMat subst_identityMat identityMat_at
    unimodular_det_unit determinant_congr_matEq determinant_matMul determinant_identityMat)
 open RationalMatrixProductDeterminant (product subst_product)
 open RationalBlockMatrices
@@ -89,6 +89,14 @@ theorem subMat_zero_at (A M N i j : PTm n)
     Γ ⊢[PRAAx] cell (subMat A zero zero M N) i j ≐ cell A i j :=
   (subMat_at A zero zero M N i j hi hj).eqTrans
     (cell_congr (.eqRefl A) (LeanProofs.IPRA.zero_add i) (LeanProofs.IPRA.zero_add j))
+
+theorem matEq_subMat_identityMat (r M : PTm n) (hr : Γ ⊢[PRAAx] le r M) :
+    Γ ⊢[PRAAx] matEq (subMat (identityMat M) zero zero r r) (identityMat r) r r := by
+  unfold matEq matEqRow
+  ipra_enter [hi, hj] with [hr] using [subst_cell, subst_rationalEq, subst_subMat, subst_identityMat]
+  refine rationalEq_of_eq ((subMat_zero_at _ _ _ _ _ hi hj).eqTrans ?_)
+  exact (identityMat_at _ _ _ (lt_of_lt_of_le hi hr) (lt_of_lt_of_le hj hr)).eqTrans
+    (identityMat_at _ _ _ hi hj).eqSymm
 
 theorem integralRect_subMat_zero (p A M N M' N' : PTm n)
     (hM : Γ ⊢[PRAAx] le M M') (hN : Γ ⊢[PRAAx] le N N')

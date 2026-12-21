@@ -53,6 +53,13 @@ theorem transpose_transpose (A M N : PTm n) :
   ipra_enter [hi, hj]
   exact rationalEq_of_eq ((transpose_lookup _ _ _ _ _ hi hj).eqTrans (transpose_lookup _ _ _ _ _ hj hi))
 
+/-- An entrywise equality of transposes determines the original rectangular matrix. -/
+theorem matEq_of_transpose {A B M N : PTm n}
+    (eq : Γ ⊢[PRAAx] matEq (transpose A M N) (transpose B M N) N M) :
+    Γ ⊢[PRAAx] matEq A B M N :=
+  matEq_trans (matEq_symm (transpose_transpose A M N))
+    (matEq_trans (transpose_congr_matEq eq) (transpose_transpose B M N))
+
 /-- Rectangular transpose reverses matrix multiplication: `(A · B)ᵀ = Bᵀ · Aᵀ`. -/
 theorem transpose_matMul (A B M K N : PTm n) :
     Γ ⊢[PRAAx] matEq (transpose (matMul A B M K N) M N)
@@ -94,6 +101,7 @@ theorem transpose_diagMat (m S : PTm n) :
 #print axioms integralRect_transpose
 #print axioms transpose_congr_matEq
 #print axioms transpose_transpose
+#print axioms matEq_of_transpose
 #print axioms transpose_matMul
 #print axioms transpose_identityMat
 #print axioms transpose_diagMat

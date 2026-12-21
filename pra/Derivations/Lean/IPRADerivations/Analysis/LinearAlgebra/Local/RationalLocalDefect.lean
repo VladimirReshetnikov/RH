@@ -67,20 +67,20 @@ open RationalDivision
 open RationalDeterminantPrimeIntegral (integral subst_integral)
 open RationalDeterminantPrimeFloor (integral_nonnegative)
 open RationalPrimeIntegralSum (integral_of_nonnegative)
-open RationalMatrixAlgebra (matMul_inverse_pair_left matMul_replace_left matMul_replace_right cell_congr
-  isEq_self isEq_of_eq condVal_one condVal_zero identityMat subst_identityMat identityMat_at
-  identityMat_off diagMat_diag diagMat_off unimodular unimodular_det_unit wellFormedRect_matMul
-  integralRect integralRectRow integralRect_intro integralRect_at integralRect_congr_matEq
-  integralRect_matMul integralRect_identityMat integralMatrix_of_integralRect subst_integralRect
-  integral_congr integral_zero matEq matEqRow matEq_intro matEq_at matEq_refl matEq_symm matEq_trans
-  matEq_of_eq subst_matEq matMul matMul_congr matMul_congr_left matMul_congr_right matMul_assoc
-  matMul_id_left matMul_id_right subst_matMul determinant_congr determinant_congr_matEq
-  determinant_identityMat subst_succ_eq_shift)
+open RationalMatrixAlgebra
+  (matMul_inverse_pair_left matMul_replace_left matMul_replace_right cell_congr isEq_self condVal_one
+   condVal_zero identityMat subst_identityMat identityMat_at diagMat_diag diagMat_off unimodular
+   unimodular_det_unit wellFormedRect_matMul integralRect integralRectRow integralRect_intro integralRect_at
+   integralRect_congr_matEq integralRect_matMul integralRect_identityMat integralMatrix_of_integralRect
+   subst_integralRect integral_congr integral_zero matEq matEqRow matEq_intro matEq_at matEq_refl matEq_symm
+   matEq_trans matEq_of_eq subst_matEq matMul matMul_congr matMul_congr_left matMul_congr_right matMul_assoc
+   matMul_id_left matMul_id_right subst_matMul determinant_congr determinant_congr_matEq
+   determinant_identityMat subst_succ_eq_shift)
 open RationalBlockMatrices
   (subMat subst_subMat subMat_at hcatMat subst_hcatMat hcatMat_left hcatMat_right integralRect_hcatMat
    vcatMat subst_vcatMat vcatMat_top vcatMat_bot integralRect_vcatMat blockDiagMat subst_blockDiagMat
-   blockDiagMat_tl blockDiagMat_tr blockDiagMat_bl blockDiagMat_br shiftPermIdx subst_shiftPermIdx
-   shiftPermIdx_lt shiftPermIdx_ge shiftPermMat subst_shiftPermMat shiftPerm_inv matMul_shiftPerm_left)
+   shiftPermIdx subst_shiftPermIdx shiftPermIdx_lt shiftPermIdx_ge shiftPermMat subst_shiftPermMat
+   shiftPerm_inv matMul_shiftPerm_left)
 open RationalPrimeValuation (nonzero subst_nonzero value subst_value ratio subst_ratio
   value_ratio congr_value value_multiply)
 open RationalPrimeValuationOrder
@@ -332,81 +332,14 @@ theorem matEq_blockUpperTri_of_subMat_zero (M p q : PTm n)
 theorem matEq_identityMat_blockDiag (u c : PTm n) :
     Γ ⊢[PRAAx] matEq (identityMat (u + c)) (blockDiagMat (identityMat u) (identityMat c) u c)
       (u + c) (u + c) := by
-  refine matEq_intro (identityMat (u + c)) _ (u + c) (u + c) ?_
-  let u₂ := Syn.shift (Syn.shift u)
-  let c₂ := Syn.shift (Syn.shift c)
-  let Δ := lt (var 0) (u₂ + c₂) :: lt (var 1) (u₂ + c₂) :: Γ.map (Fm.shift ∘ Fm.shift)
-  have e : Δ ⊢[PRAAx] cell (identityMat (u₂ + c₂)) (var 1) (var 0) ≐
-      cell (blockDiagMat (identityMat u₂) (identityMat c₂) u₂ c₂) (var 1) (var 0) := by
-    refine .orE (lt_or_le (var 1) u₂) ?_ ?_
-    · refine .orE (lt_or_le (var 0) u₂) ?_ ?_
-      · let Δtl := lt (var 0) u₂ :: lt (var 1) u₂ :: Δ
-        have hL : Δtl ⊢[PRAAx] cell (identityMat (u₂ + c₂)) (var 1) (var 0) ≐
-            cell (identityMat u₂) (var 1) (var 0) := by
-          refine .orE (eq_or_ne (var 1) (var 0)) ?_ ?_
-          · exact (identityMat_diag' (u₂ + c₂) (var 1) Prf.hyp1.wk.wk.wk).eqTrans
-              (identityMat_diag' u₂ (var 1) Prf.hyp1.wk).eqSymm |> fun h =>
-                (cell_congr (.eqRefl (identityMat (u₂ + c₂))) (.eqRefl (var 1)) Prf.hyp0.eqSymm).eqTrans
-                  (h.eqTrans (cell_congr (.eqRefl (identityMat u₂)) (.eqRefl (var 1)) Prf.hyp0))
-          · exact (identityMat_off (u₂ + c₂) (var 1) (var 0) Prf.hyp1.wk.wk.wk Prf.hyp0.wk.wk.wk Prf.hyp0).eqTrans
-              (identityMat_off u₂ (var 1) (var 0) Prf.hyp1.wk Prf.hyp0.wk Prf.hyp0).eqSymm
-        have hR : Δtl ⊢[PRAAx] cell (blockDiagMat (identityMat u₂) (identityMat c₂) u₂ c₂) (var 1) (var 0) ≐
-            cell (identityMat u₂) (var 1) (var 0) :=
-          blockDiagMat_tl (identityMat u₂) (identityMat c₂) u₂ c₂ (var 1) (var 0) Prf.hyp0.wk Prf.hyp0
-        exact hL.eqTrans hR.eqSymm
-      · let Δtr := le u₂ (var 0) :: lt (var 1) u₂ :: Δ
-        have hne : Δtr ⊢[PRAAx] neg ((var 1 : PTm (n + 2)) ≐ var 0) :=
-          .impI (lt_irrefl (var 1) _ (lt_of_lt_of_le Prf.hyp0.wk.wk (le_congr (.eqRefl _) Prf.hyp0.eqSymm Prf.hyp0.wk)))
-        have hL : Δtr ⊢[PRAAx] cell (identityMat (u₂ + c₂)) (var 1) (var 0) ≐ scalarZero :=
-          identityMat_off (u₂ + c₂) (var 1) (var 0) Prf.hyp1.wk.wk Prf.hyp0.wk.wk hne
-        have hR : Δtr ⊢[PRAAx] cell (blockDiagMat (identityMat u₂) (identityMat c₂) u₂ c₂) (var 1) (var 0) ≐ scalarZero :=
-          blockDiagMat_tr (identityMat u₂) (identityMat c₂) u₂ c₂ (var 1) (var 0) Prf.hyp0.wk Prf.hyp0 Prf.hyp0.wk.wk
-        exact hL.eqTrans hR.eqSymm
-    · refine .orE (lt_or_le (var 0) u₂) ?_ ?_
-      · let Δbl := lt (var 0) u₂ :: le u₂ (var 1) :: Δ
-        have hne : Δbl ⊢[PRAAx] neg ((var 1 : PTm (n + 2)) ≐ var 0) :=
-          .impI (lt_irrefl (var 0) _ (lt_of_lt_of_le Prf.hyp0.wk (le_congr (.eqRefl _) Prf.hyp0 Prf.hyp0.wk.wk)))
-        have hL : Δbl ⊢[PRAAx] cell (identityMat (u₂ + c₂)) (var 1) (var 0) ≐ scalarZero :=
-          identityMat_off (u₂ + c₂) (var 1) (var 0) Prf.hyp1.wk.wk Prf.hyp0.wk.wk hne
-        have hR : Δbl ⊢[PRAAx] cell (blockDiagMat (identityMat u₂) (identityMat c₂) u₂ c₂) (var 1) (var 0) ≐ scalarZero :=
-          blockDiagMat_bl (identityMat u₂) (identityMat c₂) u₂ c₂ (var 1) (var 0) Prf.hyp0.wk Prf.hyp1.wk.wk Prf.hyp0
-        exact hL.eqTrans hR.eqSymm
-      · let Δbr := le u₂ (var 0) :: le u₂ (var 1) :: Δ
-        have hiq : Δbr ⊢[PRAAx] lt (PTm.monus (var 1) u₂) c₂ :=
-          Order.monus_lt_of_le_of_lt_add Prf.hyp0.wk Prf.hyp1.wk.wk
-        have hjq : Δbr ⊢[PRAAx] lt (PTm.monus (var 0) u₂) c₂ :=
-          Order.monus_lt_of_le_of_lt_add Prf.hyp0 Prf.hyp0.wk.wk
-        have hL : Δbr ⊢[PRAAx] cell (identityMat (u₂ + c₂)) (var 1) (var 0) ≐
-            cell (identityMat c₂) (PTm.monus (var 1) u₂) (PTm.monus (var 0) u₂) := by
-          refine .orE (eq_or_ne (var 1) (var 0)) ?_ ?_
-          · let Δe := ((var 1 : PTm (n + 2)) ≐ var 0) :: Δbr
-            have hmEq : Δe ⊢[PRAAx] PTm.monus (var 1) u₂ ≐ PTm.monus (var 0) u₂ :=
-              congrMonus Prf.hyp0 (.eqRefl u₂)
-            have h1 : Δe ⊢[PRAAx] cell (identityMat (u₂ + c₂)) (var 1) (var 0) ≐ scalarOne :=
-              (identityMat_at (u₂ + c₂) (var 1) (var 0) Prf.hyp1.wk.wk.wk Prf.hyp0.wk.wk.wk).eqTrans
-                (condVal_one (isEq_of_eq Prf.hyp0))
-            have h2 : Δe ⊢[PRAAx] cell (identityMat c₂) (PTm.monus (var 1) u₂) (PTm.monus (var 0) u₂) ≐ scalarOne :=
-              (identityMat_at c₂ _ _ hiq.wk hjq.wk).eqTrans (condVal_one (isEq_of_eq hmEq))
-            exact h1.eqTrans h2.eqSymm
-          · let Δn := neg ((var 1 : PTm (n + 2)) ≐ var 0) :: Δbr
-            have hneM : Δn ⊢[PRAAx] neg (PTm.monus (var 1) u₂ ≐ PTm.monus (var 0) u₂) := by
-              let Δn' := (PTm.monus (var 1) u₂ ≐ PTm.monus (var 0) u₂) :: Δn
-              refine .impI (.impE (Prf.hyp1 : Δn' ⊢[PRAAx] _) ?_)
-              exact (eq_add_of_le (Prf.hyp0.wk.wk.wk : Δn' ⊢[PRAAx] le u₂ (var 1))).eqTrans
-                ((congrAdd (.eqRefl u₂) (Prf.hyp0 : Δn' ⊢[PRAAx] _)).eqTrans
-                  (eq_add_of_le (Prf.hyp0.wk.wk : Δn' ⊢[PRAAx] le u₂ (var 0))).eqSymm)
-            have h1 : Δn ⊢[PRAAx] cell (identityMat (u₂ + c₂)) (var 1) (var 0) ≐ scalarZero :=
-              identityMat_off (u₂ + c₂) (var 1) (var 0) Prf.hyp1.wk.wk.wk Prf.hyp0.wk.wk.wk Prf.hyp0
-            have h2 : Δn ⊢[PRAAx] cell (identityMat c₂) (PTm.monus (var 1) u₂) (PTm.monus (var 0) u₂) ≐ scalarZero :=
-              identityMat_off c₂ _ _ hiq.wk hjq.wk hneM
-            exact h1.eqTrans h2.eqSymm
-        have hR : Δbr ⊢[PRAAx] cell (blockDiagMat (identityMat u₂) (identityMat c₂) u₂ c₂) (var 1) (var 0) ≐
-            cell (identityMat c₂) (PTm.monus (var 1) u₂) (PTm.monus (var 0) u₂) :=
-          blockDiagMat_br (identityMat u₂) (identityMat c₂) u₂ c₂ (var 1) (var 0)
-            Prf.hyp0.wk Prf.hyp1.wk.wk Prf.hyp0 Prf.hyp0.wk.wk
-        exact hL.eqTrans hR.eqSymm
-  simpa only [Δ, u₂, c₂, Syn.shift, subst_identityMat, subst_blockDiagMat, PTm.subst_add] using
-    rationalEq_of_eq e
+  let I := identityMat (u+c)
+  let D := blockDiagMat (identityMat u) (identityMat c) u c
+  have split := matEq_vcat_subMat (Γ := Γ) I u c (u+c)
+  -- Compute D I on its two row blocks.
+  exact matEq_symm (ipra_chain matEq_trans [matEq_symm (matMul_id_right D (u+c) (u+c)),
+    matMul_congr_right D (u+c) (u+c) (u+c) split,
+    RationalBlockTriangular.matMul_blockDiag_vcat (identityMat u) (identityMat c) _ _ u c (u+c),
+    matEq_vcatMat (matMul_id_left _ u (u+c)) (matMul_id_left _ c (u+c)), matEq_symm split])
 
 theorem matEq_eq_matNeg_of_matAdd_zero {A B M N : PTm n}
     (h : Γ ⊢[PRAAx] matEq (matAdd A B M N) (zeroMat M N) M N) :

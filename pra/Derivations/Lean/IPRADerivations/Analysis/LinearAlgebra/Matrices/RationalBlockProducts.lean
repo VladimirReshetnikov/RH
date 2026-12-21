@@ -15,7 +15,7 @@ open RationalBlockTriangular (matEq_hcatMat matEq_vcatMat matMul_hcat_vcat matMu
   matAdd subst_matAdd zeroMat blockLowerTri matAdd_congr_matEq matAdd_zero_right matMul_zero_left
   transpose_vcatMat transpose_hcatMat)
 open GaussianRationalRowIndependence (transpose)
-open RationalMatrixTranspose (transpose_congr_matEq transpose_transpose)
+open RationalMatrixTranspose (matEq_of_transpose)
 open RationalMatrixDistributivity (transpose_matAdd)
 open RationalLocalLattice (matMul_hcat_right matMul_hcat_blockDiag)
 open RationalMatrixAlgebra
@@ -90,8 +90,7 @@ theorem matAdd_vcatMat (A1 A2 B1 B2 p q N : PTm n) :
     matAdd_hcatMat _ _ _ _ N p q]
   have right := matEq_trans (transpose_vcatMat (Γ := Γ) _ _ p q N)
     (matEq_hcatMat (transpose_matAdd A1 B1 p N) (transpose_matAdd A2 B2 q N))
-  exact ipra_chain matEq_trans [matEq_symm (transpose_transpose _ (p+q) N),
-    transpose_congr_matEq (matEq_trans left (matEq_symm right)), transpose_transpose _ (p+q) N]
+  exact matEq_of_transpose (matEq_trans left (matEq_symm right))
 
 /-- Distributivity of `matAdd` over `blocks`. -/
 theorem blocks_add_blocks (A1 B1 C1 D1 A2 B2 C2 D2 p q r s : PTm n) :

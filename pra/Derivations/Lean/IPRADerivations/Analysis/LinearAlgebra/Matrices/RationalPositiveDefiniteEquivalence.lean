@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockPartitions
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixQuotient
 import IPRADerivations.Foundations.BoundedInduction
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalBorderMetric
@@ -1083,31 +1084,8 @@ theorem positivePivots_blockDiagMat (A B p q : PTm n)
         Prf.hyp1
       have hy0 := matEq_zeroMat_of_vecZero (Γ := vecZero y q₁ :: vecZero x p₁ :: Γ.map Fm.shift)
         Prf.hyp0
-      have hv0 : (vecZero y q₁ :: vecZero x p₁ :: Γ.map Fm.shift) ⊢[PRAAx]
-          matEq (vcatMat x y p₁ q₁ one) (zeroMat (p₁ + q₁) one) (p₁ + q₁) one := by
-        have h1 := matEq_vcatMat hx0 hy0
-        have h2 : (vecZero y q₁ :: vecZero x p₁ :: Γ.map Fm.shift) ⊢[PRAAx]
-            matEq (vcatMat (zeroMat p₁ one) (zeroMat q₁ one) p₁ q₁ one) (zeroMat (p₁ + q₁) one)
-              (p₁ + q₁) one := by
-          refine matEq_intro _ _ (p₁ + q₁) one ?_
-          let p₃ := Syn.shift (Syn.shift p₁); let q₃ := Syn.shift (Syn.shift q₁)
-          let o₃ := Syn.shift (Syn.shift (one : PTm (n + 1)))
-          let i : PTm (n + 3) := var 1; let j : PTm (n + 3) := var 0
-          let Δ₂ := lt j o₃ :: lt i (p₃ + q₃) ::
-            (vecZero y q₁ :: vecZero x p₁ :: Γ.map Fm.shift).map (Fm.shift ∘ Fm.shift)
-          have hzr : Δ₂ ⊢[PRAAx] _ := zeroMat_at (p₃ + q₃) o₃ i j Prf.hyp1 Prf.hyp0
-          have hzl : Δ₂ ⊢[PRAAx] cell (vcatMat (zeroMat p₃ o₃) (zeroMat q₃ o₃) p₃ q₃ o₃) i j ≐ scalarZero := by
-            refine .orE (lt_or_le i p₃) ?_ ?_
-            · exact (vcatMat_top (zeroMat p₃ o₃) (zeroMat q₃ o₃) p₃ q₃ o₃ i j
-                  Prf.hyp0 Prf.hyp0.wk).eqTrans
-                (zeroMat_at p₃ o₃ i j Prf.hyp0 Prf.hyp0.wk)
-            · exact (vcatMat_bot (zeroMat p₃ o₃) (zeroMat q₃ o₃) p₃ q₃ o₃ i j
-                  Prf.hyp0 Prf.hyp1.wk Prf.hyp0.wk).eqTrans
-                (zeroMat_at q₃ o₃ (PTm.monus i p₃) j (Order.monus_lt_of_le_of_lt_add Prf.hyp0 Prf.hyp1.wk)
-                  Prf.hyp0.wk)
-          simpa only [Δ₂, p₃, q₃, o₃, i, j, Syn.shift, subst_vcatMat, subst_zeroMat,
-            PTm.subst_add] using rationalEq_of_eq (hzl.eqTrans hzr.eqSymm)
-        exact matEq_trans h1 h2
+      have hv0 := matEq_trans (matEq_vcatMat hx0 hy0)
+        (RationalBlockPartitions.vcatMat_zeroMat p₁ q₁ one)
       have hvz := vecZero_congr_matEq (matEq_symm (matEq_trans hwVcat.wk.wk hv0)) (vecZero_zeroMat _)
       simpa only [p₁, q₁, Syn.shift, PTm.subst_add] using hvz
     · refine .orI₂ ?_
