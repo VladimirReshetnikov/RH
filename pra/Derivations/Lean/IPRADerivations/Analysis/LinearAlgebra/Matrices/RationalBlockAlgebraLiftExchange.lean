@@ -48,27 +48,24 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
 open GaussianRationalRowIndependence (transpose)
-open GaussianRationalSyntheticBounds (natCode subst_natCode natCode_represents natCode_add natCode_congr)
-open RationalArithmetic (add multiply negative recode add_guard)
+open GaussianRationalSyntheticBounds (natCode subst_natCode natCode_add natCode_congr)
+open RationalArithmetic (add multiply negative recode)
 open RationalAlgebra
   (add_congr multiply_congr add_commutative multiply_commutative multiply_associative
     add_associative)
-open RationalArgmin (rationalLE rationalEq denominator_positive)
+open RationalArgmin (rationalLE rationalEq)
 open RationalDivision
   (subtract reciprocal rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans
     rationalEq_recode rationalEq_multiply_congr subtract_self add_zero_right multiply_one_left
     multiply_reciprocal_left)
-open RationalRepresentations (represents_self represents_add represents_multiply represents_negative)
-open RationalFiniteSum (canonical_equal)
 open RationalLocalExceptional (matInv_unique)
 open RationalLocalInversion
-  (scaleMat subst_scaleMat scaleMat_congr_matEq scaleMat_mul_left scaleMat_mul_right
-    scaleMat_scaleMat)
+  (scaleMat subst_scaleMat scaleMat_congr_matEq scaleMat_mul_left)
 open RationalLocalOptimalCarry (transpose_congr_matEq)
 open RationalMatrixAlgebra
-  (matMul_inverse_pair_left matMul_replace_left matMul_replace_right
+  (matMul_inverse_pair_left matMul_replace_left
    identityMat matEq matEq_refl matEq_symm matEq_trans matMul subst_matMul matMul_congr_left
-    matMul_congr_right matMul_assoc matMul_id_left matMul_id_right integralRect integralRect_matMul
+    matMul_congr_right matMul_assoc matMul_id_left integralRect integralRect_matMul
     integralRect_identityMat determinant_congr determinant_congr_matEq determinant_matMul
     determinant_identityMat)
 open RationalDeterminantGramMatrix (gram_matrix_floor)
@@ -77,14 +74,15 @@ open RationalPositiveDefiniteInverse
     rationalLE_of_rationalEq)
 open RationalSymmetricFactorization (symmetric positivePivots)
 open RationalMatrixTraceAndProjectors
-  (matSub subst_matSub matSub_congr_matEq matMul_sub_left matMul_sub_right matTrace
+  (matSub subst_matSub matSub_congr_matEq matTrace
     matTrace_congr_matEq matTrace_id matTrace_scale matTrace_sub matTrace_mul_cyclic metricGram
     metricProjector metricComplementProjector metricProjector_mul_V metricProjector_self_adjoint
     metricProjector_trace metricAdjoint metricAdjoint_eq_of_self_adjoint)
 open RationalMetricTraceInequalities
   (rectMetricAdjoint rectMetricAdjoint_eq_metricAdjoint rectMetricAdjoint_congr_matEq
     rectMetricAdjoint_invol rectMetricAdjoint_mul selfAdjoint_id selfAdjoint_sub selfAdjoint_scale
-    orthProjector orthProjector_metricProjector orthProjector_complement trace_quad_le_projector)
+    orthProjector orthProjector_metricProjector orthProjector_complement trace_quad_le_projector
+    matTrace_scaled_product)
 open RationalKroneckerProduct
   (matKron matKron_congr_matEq matMul_congr_matEq ratInv_matKron integralRect_matKron)
 open RationalStarAlgebraTraceForm
@@ -533,43 +531,53 @@ theorem quadEnvelope_trace_le_projector_global (G Pi D m : PTm n)
     matTrace_congr_matEq (matMul_id_left Pi m m)
   exact rationalLE_of_rationalEq (rationalEq_of_eq eL) (rationalEq_of_eq eR) hQ
 
+/-- Scaling preserves equality of trace codes even for different dimensions. -/
+theorem matTrace_scale_congr (s : PTm n) {X Y M N : PTm n}
+    (h : Γ ⊢[PRAAx] matTrace X M ≐ matTrace Y N) :
+    Γ ⊢[PRAAx] matTrace (scaleMat s X M M) M ≐ matTrace (scaleMat s Y N N) N :=
+  (matTrace_scale s X M).eqTrans
+    ((multiply_congr (.eqRefl s) h).eqTrans (matTrace_scale s Y N).eqSymm)
+
 theorem matTrace_scaleMat_mul_cyclic (A B s M N : PTm n) :
     Γ ⊢[PRAAx] matTrace (scaleMat s (matMul A B M N M) M M) M ≐
       matTrace (scaleMat s (matMul B A N M N) N N) N :=
-  (matTrace_scale s (matMul A B M N M) M).eqTrans
-    ((multiply_congr (.eqRefl s) (matTrace_mul_cyclic A B M N)).eqTrans
-      (matTrace_scale s (matMul B A N M N) N).eqSymm)
+  matTrace_scale_congr s (matTrace_mul_cyclic A B M N)
 
 theorem matTrace_scaleMat_mul_sq_cyclic (A B s M N : PTm n) :
     Γ ⊢[PRAAx] matTrace
         (matMul (scaleMat s (matMul A B M N M) M M) (scaleMat s (matMul A B M N M) M M) M M M) M ≐
       matTrace
         (matMul (scaleMat s (matMul B A N M N) N N) (scaleMat s (matMul B A N M N) N N) N N N) N := by
-  let X := matMul A B M N M
-  let Y := matMul B A N M N
-  have hSX : Γ ⊢[PRAAx] matEq (matMul (scaleMat s X M M) (scaleMat s X M M) M M M)
-      (scaleMat (multiply s s) (matMul X X M M M) M M) M M :=
-    matEq_trans (scaleMat_mul_left s (scaleMat s X M M) X M M M)
-      (matEq_trans (scaleMat_congr_matEq (rationalEq_refl s) (scaleMat_mul_right s X X M M M))
-        (scaleMat_scaleMat s s (matMul X X M M M) M M))
-  have hSY : Γ ⊢[PRAAx] matEq (matMul (scaleMat s Y N N) (scaleMat s Y N N) N N N)
-      (scaleMat (multiply s s) (matMul Y Y N N N) N N) N N :=
-    matEq_trans (scaleMat_mul_left s (scaleMat s Y N N) Y N N N)
-      (matEq_trans (scaleMat_congr_matEq (rationalEq_refl s) (scaleMat_mul_right s Y Y N N N))
-        (scaleMat_scaleMat s s (matMul Y Y N N N) N N))
-  let BAB := matMul Y B N N M
-  have hX2 : Γ ⊢[PRAAx] matEq (matMul X X M M M) (matMul A BAB M N M) M M :=
-    matMul_replace_right A M (matEq_symm (matMul_assoc B A B N M N M))
-  have hY2 : Γ ⊢[PRAAx] matEq (matMul BAB A N M N) (matMul Y Y N N N) N N :=
-    matMul_assoc Y B A N N M N
-  have hCyc : Γ ⊢[PRAAx] matTrace (matMul X X M M M) M ≐ matTrace (matMul Y Y N N N) N :=
-    (matTrace_congr_matEq hX2).eqTrans
-      ((matTrace_mul_cyclic A BAB M N).eqTrans (matTrace_congr_matEq hY2))
-  exact (matTrace_congr_matEq hSX).eqTrans
-    ((matTrace_scale (multiply s s) (matMul X X M M M) M).eqTrans
-      ((multiply_congr (.eqRefl _) hCyc).eqTrans
-        ((matTrace_scale (multiply s s) (matMul Y Y N N N) N).eqSymm.eqTrans
-          (matTrace_congr_matEq (matEq_symm hSY)))))
+  refine (matTrace_scaled_product _ _ s s M M).eqTrans ?_
+  refine .eqTrans (multiply_congr (.eqRefl _) ?_) (matTrace_scaled_product _ _ s s N N).eqSymm
+  ipra_mat_trace
+
+/-- Complete the square before taking the trace. This holds for every square matrix. -/
+theorem quadEnvelope_eq_sub_square (G m : PTm n) :
+    let R := matSub G (identityMat m) m m
+    Γ ⊢[PRAAx] matEq (quadEnvelope G m)
+      (matSub (identityMat m) (matMul R R m m m) m m) m m := by
+  intro R
+  dsimp only [R, quadEnvelope]
+  ipra_mat_expr [RationalNaturalScaling.scale_two G m m]
+
+/-- Swap the rectangular factors in both traces of `2D - D²`, then complete the
+square in dimension `N`. The resulting normalized trace codes are equal. -/
+theorem quadEnvelope_trace_eq_gram_error (A B s M N : PTm n) :
+    let D := scaleMat s (matMul A B M N M) M M
+    let G_op := scaleMat s (matMul B A N M N) N N
+    Γ ⊢[PRAAx] matTrace (quadEnvelope D M) M ≐
+      subtract (natCode N)
+        (matTrace (matMul (matSub G_op (identityMat N) N N)
+          (matSub G_op (identityMat N) N N) N N N) N) := by
+  intro D G_op
+  have scaled := matTrace_scale_congr (natCode two)
+    (matTrace_scaleMat_mul_cyclic (Γ := Γ) A B s M N)
+  have swap : Γ ⊢[PRAAx] matTrace (quadEnvelope D M) M ≐ matTrace (quadEnvelope G_op N) N :=
+    (matTrace_sub _ _ M).eqTrans ((RationalDivision.subtract_congr scaled
+      (matTrace_scaleMat_mul_sq_cyclic A B s M N)).eqTrans (matTrace_sub _ _ N).eqSymm)
+  refine swap.eqTrans ((matTrace_congr_matEq (quadEnvelope_eq_sub_square G_op N)).eqTrans ?_)
+  exact (matTrace_sub _ _ N).eqTrans (RationalDivision.subtract_congr (matTrace_id N) (.eqRefl _))
 
 theorem quadEnvelope_trace_eq_gram_error_general (A B s M N : PTm n) :
     let D := scaleMat s (matMul A B M N M) M M
@@ -577,68 +585,11 @@ theorem quadEnvelope_trace_eq_gram_error_general (A B s M N : PTm n) :
     Γ ⊢[PRAAx] rationalEq (matTrace (quadEnvelope D M) M)
       (subtract (natCode N)
         (matTrace (matMul (matSub G_op (identityMat N) N N)
-          (matSub G_op (identityMat N) N N) N N N) N)) := by
-  intro D G_op
-  let t1 := matTrace G_op N
-  let t2 := matTrace (matMul G_op G_op N N N) N
-  let tN := natCode N
-  let Qdiff := matSub G_op (identityMat N) N N
-  have hLHS : Γ ⊢[PRAAx] matTrace (quadEnvelope D M) M ≐
-      subtract (multiply (natCode two) t1) t2 := by
-    have s1 : Γ ⊢[PRAAx] matTrace (quadEnvelope D M) M ≐
-        subtract (matTrace (scaleMat (natCode two) D M M) M) (matTrace (matMul D D M M M) M) :=
-      matTrace_sub (scaleMat (natCode two) D M M) (matMul D D M M M) M
-    have s2 : Γ ⊢[PRAAx] matTrace (scaleMat (natCode two) D M M) M ≐ multiply (natCode two) t1 :=
-      (matTrace_scale (natCode two) D M).eqTrans
-        (multiply_congr (.eqRefl (natCode two)) (matTrace_scaleMat_mul_cyclic A B s M N))
-    have s3 : Γ ⊢[PRAAx] matTrace (matMul D D M M M) M ≐ t2 :=
-      matTrace_scaleMat_mul_sq_cyclic A B s M N
-    exact s1.eqTrans (RationalDivision.subtract_congr s2 s3)
-  have hQdiff2 : Γ ⊢[PRAAx] matEq (matMul Qdiff Qdiff N N N)
-      (matSub (matSub (matMul G_op G_op N N N) G_op N N) (matSub G_op (identityMat N) N N) N N) N N := by
-    have d1 : Γ ⊢[PRAAx] _ := matMul_sub_right Qdiff G_op (identityMat N) N N N
-    have d2L : Γ ⊢[PRAAx] matEq (matMul Qdiff G_op N N N) (matSub (matMul G_op G_op N N N) G_op N N) N N :=
-      matEq_trans (matMul_sub_left G_op (identityMat N) G_op N N N)
-        (matSub_congr_matEq (matEq_refl (matMul G_op G_op N N N) N N) (matMul_id_left G_op N N))
-    have d2R : Γ ⊢[PRAAx] matEq (matMul Qdiff (identityMat N) N N N) (matSub G_op (identityMat N) N N) N N :=
-      matEq_trans (matMul_sub_left G_op (identityMat N) (identityMat N) N N N)
-        (matSub_congr_matEq (matMul_id_right G_op N N) (matMul_id_left (identityMat N) N N))
-    exact matEq_trans d1 (matSub_congr_matEq d2L d2R)
-  have hRHS_tr : Γ ⊢[PRAAx] matTrace (matMul Qdiff Qdiff N N N) N ≐
-      subtract (subtract t2 t1) (subtract t1 tN) := by
-    have tr1 : Γ ⊢[PRAAx] _ := matTrace_congr_matEq hQdiff2
-    have tr2 : Γ ⊢[PRAAx] _ :=
-      matTrace_sub (matSub (matMul G_op G_op N N N) G_op N N) (matSub G_op (identityMat N) N N) N
-    have tr3 : Γ ⊢[PRAAx] _ :=
-      RationalDivision.subtract_congr (matTrace_sub (Γ := Γ) (matMul G_op G_op N N N) G_op N)
-        ((matTrace_sub (Γ := Γ) G_op (identityMat N) N).eqTrans
-          (RationalDivision.subtract_congr (.eqRefl t1) (matTrace_id N)))
-    exact tr1.eqTrans (tr2.eqTrans tr3)
-  have hRHS : Γ ⊢[PRAAx] subtract tN (matTrace (matMul Qdiff Qdiff N N N) N) ≐
-      subtract tN (subtract (subtract t2 t1) (subtract t1 tN)) :=
-    RationalDivision.subtract_congr (.eqRefl tN) hRHS_tr
-  have hCan : Γ ⊢[PRAAx] subtract (multiply (natCode two) t1) t2 ≐
-      subtract tN (subtract (subtract t2 t1) (subtract t1 tN)) := by
-    have rt1 := represents_self (Γ := Γ) t1
-    have rt2 := represents_self (Γ := Γ) t2
-    have rtN := represents_self (Γ := Γ) tN
-    have rLHS := represents_add (multiply (natCode two) t1) (negative t2) _ _ _ _
-      (represents_multiply (natCode two) t1 _ _ _ _ (natCode_represents two) rt1)
-      (represents_negative t2 _ _ rt2)
-    have rDiff21 := represents_add t2 (negative t1) _ _ _ _ rt2 (represents_negative t1 _ _ rt1)
-    have rDiff1N := represents_add t1 (negative tN) _ _ _ _ rt1 (represents_negative tN _ _ rtN)
-    have rInner := represents_add (subtract t2 t1) (negative (subtract t1 tN)) _ _ _ _
-      rDiff21 (represents_negative _ _ _ rDiff1N)
-    have rRHS := represents_add tN (negative (subtract (subtract t2 t1) (subtract t1 tN))) _ _ _ _
-      rtN (represents_negative _ _ _ rInner)
-    refine canonical_equal _ _ _ _ _ _ (add_guard _ _) (add_guard _ _) rLHS rRHS
-      (by ipra_pos with [denominator_positive t1, denominator_positive t2, le_refl (one : PTm n)])
-      (by ipra_pos with [denominator_positive t1, denominator_positive t2, denominator_positive tN]) ?_
-    apply ZT.derive
-    simp only [two, one, ZT.toZ_add, ZT.toZ_neg, ZT.toZ_mul, ZT.toZ_ofNat,
-      Q.mk_mul, map_mul, Q.mk_succ, Q.mk_zero, map_add, map_one, map_zero]
-    ring
-  exact rationalEq_of_eq (hLHS.eqTrans (hCan.eqTrans hRHS.eqSymm))
+          (matSub G_op (identityMat N) N N) N N N) N)) :=
+  rationalEq_of_eq (quadEnvelope_trace_eq_gram_error A B s M N)
+
+#print axioms quadEnvelope_eq_sub_square
+#print axioms quadEnvelope_trace_eq_gram_error
 
 theorem metricProjector_quadEnvelope_rank_lower_bound (G₁ G₂ Q₀ A s M N : PTm n)
     (hG₁sym : Γ ⊢[PRAAx] symmetric G₁ M) (hG₁pos : Γ ⊢[PRAAx] positivePivots G₁ M)
