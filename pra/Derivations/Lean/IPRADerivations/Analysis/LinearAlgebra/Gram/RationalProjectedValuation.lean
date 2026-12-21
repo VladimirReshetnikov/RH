@@ -19,10 +19,9 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open GaussianRationalRowIndependence (transpose)
 open RationalArithmetic (multiply subst_multiply)
 open RationalLocalClearing (clearCost cost_integral_left restrictionCost cost_of_columns det_floor)
-open RationalLocalSmith (nonzero_multiply_iff)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (metricGram metricProjector)
-open RationalPrimeValuation (nonzero value value_multiply congr_value)
+open RationalPrimeValuation (nonzero nonzero_right value value_multiply congr_value)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {p H V X Y m k F B d : PTm n}
@@ -54,7 +53,7 @@ theorem value_projected :
       ZT.eq (value p (determinant (metricGram H V m k) k) + value p z)
         (value p (testProduct H V X Y m k)) := by
   have a := congr_value p _ _ hp t (determinant_projected X Y h)
-  have b := ((nonzero_multiply_iff _ _).iffMp a.andE₁).andE₂
+  have b := nonzero_right a.andE₁
   have c := value_multiply p _ _ hp h b
   refine .andI b ?_
   ipra_lc ZT.toZ_eq a.andE₂ - ZT.toZ_eq c.andE₂

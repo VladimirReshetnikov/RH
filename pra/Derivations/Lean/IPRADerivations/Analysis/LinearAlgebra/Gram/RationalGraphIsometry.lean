@@ -16,11 +16,10 @@ open RationalBlockTriangular (matMul_zero_pair_right zeroMat matAdd matAdd_zero_
 open RationalDivision (rationalEq_symm rationalEq_trans)
 open RationalKernelProduct (cancel_left)
 open RationalLocalExceptional (matMul_add_left matMul_add_right)
-open RationalLocalSmith (nonzero_multiply_iff)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (metricGram)
 open RationalPositiveDefiniteInverse (ratInv ratInv_mul_right)
-open RationalPrimeValuation (nonzero)
+open RationalPrimeValuation (nonzero nonzero_left)
 open RationalPrimeValuationOrder (nonzero_of_rationalEq)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
 open RationalSelectedTests (forms)
@@ -56,7 +55,7 @@ theorem correction
   have iso := isometry row sec ker
   have prod := rationalEq_trans (rationalEq_symm (determinant_matMul P F b))
     (determinant_congr_matEq _ _ b iso)
-  have np := ((nonzero_multiply_iff _ _).iffMp (nonzero_of_rationalEq nz prod)).andE₁
+  have np := nonzero_left (nonzero_of_rationalEq nz prod)
   have solve := matMul_inverse_pair_left K r (ratInv_mul_right P b np)
   have extra := matMul_replace_left R d solve
   refine cancel_left np (matEq_trans (matEq_symm (matMul_assoc P F A b b b d)) ?_)

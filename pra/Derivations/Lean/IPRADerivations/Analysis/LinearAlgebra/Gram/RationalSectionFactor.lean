@@ -15,9 +15,8 @@ open RationalDeterminantPrimeIntegral (integerMatrix)
 open RationalDivision (rationalEq_symm)
 open RationalIntegralBlocks (integerRect)
 open RationalIntegralProjection (rank sectionOf)
-open RationalLocalSmith (nonzero_multiply_iff)
 open RationalMatrixAlgebra
-open RationalPrimeValuation (nonzero)
+open RationalPrimeValuation (nonzero nonzero_left nonzero_right)
 open RationalPrimeValuationOrder (nonzero_of_rationalEq)
 open RationalSupMetric (denominatorOf)
 
@@ -37,11 +36,10 @@ theorem section_exact (ib : Γ ⊢[PRAAx] integerRect B d u)
   have size := frame_rank rows nz upper
   have fac := RationalFrameIndex.factor ib iy size
   have split := pair_factor (sectionOf R a d) fac.andE₂ rows
-  have prod := (nonzero_multiply_iff _ _).iffMp (nonzero_of_rationalEq nz (rationalEq_symm split))
-  have factors := (nonzero_multiply_iff _ _).iffMp prod.andE₁
+  have prod := nonzero_left (nonzero_of_rationalEq nz (rationalEq_symm split))
   have idx := (integral_basis ib size).andE₂.andE₂
-  exact .andI (le_congr (.eqRefl one) idx.eqSymm factors.andE₁)
-    (.andI factors.andE₂ (section_product_exact ib iy ig size rows nz))
+  exact .andI (le_congr (.eqRefl one) idx.eqSymm (nonzero_left prod))
+    (.andI (nonzero_right prod) (section_product_exact ib iy ig size rows nz))
 
 theorem section_factor (ib : Γ ⊢[PRAAx] integerRect B d u)
     (iy : Γ ⊢[PRAAx] integerRect Y u a) (ig : Γ ⊢[PRAAx] integerMatrix G d)

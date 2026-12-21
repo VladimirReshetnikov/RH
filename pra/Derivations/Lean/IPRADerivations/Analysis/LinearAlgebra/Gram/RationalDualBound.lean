@@ -20,10 +20,9 @@ open RationalArgmin (rationalEq rationalLE)
 open RationalArithmetic (multiply)
 open RationalBlockAlgebraDeterminant (isRatField isBlockAlgMat isBlockAlgMat_congr_matEq blockAlgDetCoords)
 open RationalDeterminantPrimeIntegral (integerMatrix)
-open RationalLocalSmith (nonzero_multiply_iff)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (metricGram)
-open RationalPrimeValuation (nonzero)
+open RationalPrimeValuation (nonzero nonzero_left)
 open RationalPrimeValuationOrder (nonzero_of_rationalEq)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
 open RationalStarAlgebraTraceForm (isStarAlg basisTraceGram traceForm algNorm)
@@ -59,7 +58,7 @@ theorem dual_bound (field : Γ ⊢[PRAAx] isRatField E a h)
     (.andI (remove_factor eq (determinant_power_big int nz) value) ?_)
   ipra_enter [pos] with [eq,value]
   have n := nonzero_of_scaled_abs (pw_one_le pos two) value
-  exact ((nonzero_multiply_iff _ _).iffMp (nonzero_of_rationalEq n eq)).andE₁
+  exact nonzero_left (nonzero_of_rationalEq n eq)
 
 #print axioms dual_bound
 

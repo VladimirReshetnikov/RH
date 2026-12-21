@@ -27,10 +27,9 @@ open RationalCyclicAction (power subst_power power_add power_mul orbitSum geomet
   period_multiple primitive prefix_identity orbit_zero_of_period)
 open RationalDivision (rationalEq_trans rationalEq_symm)
 open RationalLocalInversion (subst_scaleMat)
-open RationalLocalSmith (nonzero_multiply_iff)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (matSub_congr_matEq)
-open RationalPrimeValuation (nonzero congr_value)
+open RationalPrimeValuation (nonzero nonzero_left congr_value)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
 
 local notation "δ" => RationalCyclicAction.difference
@@ -61,7 +60,7 @@ theorem free_of_power (hp : Γ ⊢[PRAAx] prime p)
     (matSub_congr_matEq (matEq_refl (identityMat m) m m) eq)
   have a := congr_value _ _ _ hp free (rationalEq_trans
     (rationalEq_symm (determinant_matMul _ _ _)) (determinant_congr_matEq _ _ _ e))
-  exact ((nonzero_multiply_iff _ _).andE₁.impE a.andE₁).andE₁
+  exact nonzero_left a.andE₁
 
 theorem power_one_mod (hp : Γ ⊢[PRAAx] prime p)
     (per : Γ ⊢[PRAAx] matEq (power W m p) (identityMat m) m m)

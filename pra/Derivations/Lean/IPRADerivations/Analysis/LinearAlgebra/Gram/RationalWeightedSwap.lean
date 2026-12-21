@@ -19,7 +19,7 @@ open RationalLocalOptimalCarry (transpose_congr_matEq)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (transpose_matNeg)
 open RationalPairedBlocks (pairing_swap)
-open RationalPrimeValuation (nonzero nonzero_multiply nonzero_mul_iff)
+open RationalPrimeValuation (nonzero nonzero_multiply nonzero_right)
 open RationalPrimeValuationOrder (nonzero_of_rationalEq)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
 open RationalSymmetricFactorization (symmetric)
@@ -55,7 +55,7 @@ theorem weighted_swap
   have eq := rationalEq_trans (rationalEq_symm (determinant_matMul (Γ := Γ) W B j))
     (rationalEq_trans (swap_determinant sj first second) (determinant_matMul W A j))
   have prod := nonzero_of_rationalEq (nonzero_multiply weight nz) eq
-  exact ((nonzero_mul_iff _ _).iffMp prod).andE₂
+  exact nonzero_right prod
 
 #print axioms swap_transpose
 #print axioms swap_determinant

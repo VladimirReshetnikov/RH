@@ -21,10 +21,9 @@ open RationalCyclicAction (power subst_power power_zero power_succ commutes comm
 open RationalDeterminantPrimeFloor (integral_nonnegative)
 open RationalDivision (rationalEq_trans rationalEq_symm rationalEq_multiply_congr rationalEq_refl)
 open RationalLocalInversion (determinant_scaleMat)
-open RationalLocalModuleLength (pPow pPow_props pInvPow_props)
-open RationalLocalSmith (nonzero_multiply_iff)
+open RationalLocalModuleLength (pPow_props pInvPow_props)
 open RationalMatrixAlgebra
-open RationalPrimeValuation (nonzero value value_power value_multiply congr_value)
+open RationalPrimeValuation (nonzero nonzero_mul_iff value value_power value_multiply congr_value)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {p S T A m r k : PTm n}
@@ -67,9 +66,9 @@ theorem prime_multiple_values (hp : Γ ⊢[PRAAx] prime p)
   have h := RationalLocalJacobi.val_determinant_scaleMat_id _ _ m hp w.andE₁
   have e := congr_value _ _ _ hp h.andE₁ (rationalEq_trans (rationalEq_symm (determinant_matMul S T m))
     (determinant_congr_matEq _ _ _ st))
-  have nz := (nonzero_multiply_iff _ _).andE₁.impE e.andE₁
-  have v := value_multiply _ _ _ hp nz.andE₁ nz.andE₂
-  refine .andI nz.andE₁ (.andI nz.andE₂ (ZT.derive ?_))
+  ipra_rcases (nonzero_mul_iff _ _).iffMp e.andE₁ as ⟨hs, ht⟩
+  have v := value_multiply _ _ _ hp hs ht
+  refine .andI hs (.andI ht (ZT.derive ?_))
   rw [← ZT.toZ_eq v.andE₂, ZT.toZ_eq e.andE₂, ZT.toZ_eq h.andE₂, ZT.toZ_mul, ZT.toZ_eq w.andE₂]
   simp
 

@@ -19,11 +19,10 @@ open RationalBlockAlgebraDeterminant
 open RationalBlockTriangular (zeroMat)
 open RationalCayley (perpendicular perpendicular_pair)
 open RationalDivision (rationalEq_symm)
-open RationalLocalSmith (nonzero_multiply_iff)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (metricGram)
 open RationalPositiveDefiniteInverse (ratInv ratInv_mul_right)
-open RationalPrimeValuation (nonzero)
+open RationalPrimeValuation (nonzero nonzero_right)
 open RationalPrimeValuationOrder (nonzero_of_rationalEq)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
 open RationalStarAlgebraTraceForm
@@ -60,8 +59,8 @@ theorem pullback_nonsingular (trace : Γ ⊢[PRAAx] nonzero (determinant T h))
   intro m H iso
   have step := RationalGramPullback.metricGram_mul X m (traceForm_pullback_starAdjoint T G D u u h trace)
   have ok := middle_nonzero (trace_nonsingular trace nz) (matEq_trans (matEq_symm step) iso)
-  exact ((nonzero_multiply_iff _ _).iffMp (nonzero_of_rationalEq ok
-    (rationalEq_symm (determinant_traceForm T (pulledForm T G D u h) u h)))).andE₂
+  exact nonzero_right (nonzero_of_rationalEq ok
+    (rationalEq_symm (determinant_traceForm T (pulledForm T G D u h) u h)))
 
 /-- Direct agreement and sign cancellation give the same probes. -/
 inductive MotionEvidence (Γ : List (Fm PTm n)) (E a H A B u s h : PTm n) : Prop where

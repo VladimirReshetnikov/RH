@@ -20,11 +20,10 @@ open RationalArithmetic (multiply)
 open RationalBorderMetric (nonzero_of_abs)
 open RationalBorderScale (abs_natCode)
 open RationalDivision (rationalEq_trans rationalEq_multiply_congr rationalEq_refl)
-open RationalLocalSmith (nonzero_multiply_iff)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (metricGram)
 open RationalPositiveDefiniteInverse (ratInv ratInv_mul_right)
-open RationalPrimeValuation (nonzero)
+open RationalPrimeValuation (nonzero nonzero_right)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -35,7 +34,7 @@ theorem nonzero_of_scaled_abs {x : PTm n} (hc : Γ ⊢[PRAAx] le one c)
     Γ ⊢[PRAAx] nonzero x := by
   have clear := rationalEq_trans (abs_mul (Γ := Γ) (natCode d) x)
     (rationalEq_trans (rationalEq_multiply_congr (abs_natCode d) (rationalEq_refl _)) eq)
-  exact ((nonzero_multiply_iff _ _).iffMp (nonzero_of_abs hc clear)).andE₂
+  exact nonzero_right (nonzero_of_abs hc clear)
 
 theorem right_inverse_of_nonzero
     (nz : Γ ⊢[PRAAx] nonzero (determinant (metricGram H E b e) e)) :

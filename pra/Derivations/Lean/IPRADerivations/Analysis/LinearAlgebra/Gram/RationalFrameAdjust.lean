@@ -18,9 +18,8 @@ open RationalBorderScale (border)
 open RationalDivision (rationalEq_trans rationalEq_symm)
 open RationalKernelProduct (scalar_rows)
 open RationalLocalExceptional (matMul_neg_left)
-open RationalLocalSmith (nonzero_multiply_iff)
 open RationalMatrixAlgebra
-open RationalPrimeValuation (nonzero)
+open RationalPrimeValuation (nonzero nonzero_right)
 open RationalPrimeValuationOrder (nonzero_of_rationalEq)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
 
@@ -44,7 +43,7 @@ theorem adjust_nonzero (x : Coordinates n)
       (matMul (vcatMat x.constraint x.negPart r h d) Y (r+h) d (r+h)) (r+h)) := by
   have eq := determinant_congr_matEq _ _ _ (x.signed_adjustment (Γ := Γ) Y N h r d)
   have prod := nonzero_of_rationalEq nz (rationalEq_trans (rationalEq_symm (determinant_matMul _ _ _)) eq)
-  exact ((nonzero_multiply_iff _ _).iffMp prod).andE₂
+  exact nonzero_right prod
 
 #print axioms signed_adjustment
 #print axioms adjust_nonzero

@@ -22,11 +22,11 @@ open RationalDeterminantPrimeIntegral (integerMatrix)
 open RationalDivision (rationalEq_symm)
 open RationalIntegerNormalization (normalize)
 open RationalLocalInversion (scaleMat subst_scaleMat determinant_scaleMat)
-open RationalLocalSmith (nonzero_multiply_iff)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (metricGram matSub subst_matSub)
 open RationalMetricPairing
 open RationalOrthogonalBasis (positivePivots_metricGram_of_leftInv)
+open RationalPrimeValuation (nonzero_right)
 open RationalPrimeValuationOrder (nonzero_of_rationalEq)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
 open RationalSymmetricFactorization (symmetric positivePivots)
@@ -62,7 +62,7 @@ theorem isometry_complements
   have nz := difference_nondegenerate sh ph hu hv (transport_image V Y m sh ph hu) span ind
   have scaled := nonzero_of_rationalEq nz (determinant_congr_matEq _ _ _ eq)
   have prod := nonzero_of_rationalEq scaled (rationalEq_symm (determinant_scaleMat _ _ _))
-  exact .andI pos (.andI moved.andE₁ (.andI int (.andI ((nonzero_multiply_iff _ _).iffMp prod).andE₂
+  exact .andI pos (.andI moved.andE₁ (.andI int (.andI (nonzero_right prod)
     (.andI eq (.andI hx hy)))))
 
 #print axioms isometry_complements

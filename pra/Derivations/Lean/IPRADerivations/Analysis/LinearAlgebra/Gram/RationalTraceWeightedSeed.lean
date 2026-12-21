@@ -15,11 +15,10 @@ open RationalBlockMatrices (vcatMat blockDiagMat)
 open RationalBlockPartitions (upper)
 open RationalBlockTriangular (zeroMat matEq_vcatMat matMul_blockDiag_vcat matMul_zero_right)
 open RationalKernelProduct (cancel_left)
-open RationalLocalSmith (nonzero_multiply_iff)
 open RationalMatrixAlgebra
 open RationalMetricPairing (inverse_image)
 open RationalPositiveDefiniteInverse (ratInv)
-open RationalPrimeValuation (nonzero)
+open RationalPrimeValuation (nonzero nonzero_right)
 open RationalPrimeValuationOrder (nonzero_of_rationalEq)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
 open RationalStarAlgebraTraceForm (blockMetric)
@@ -57,8 +56,8 @@ theorem weighted_seed (x : Coordinates n) (dim : Γ ⊢[PRAAx] d ≐ p+h+(t*h+t*
   ipra_rw [← dim] at raw using [subst_matEq,subst_matMul]
   have eq : Γ ⊢[PRAAx] matEq (matMul U X d d d) (y.chart p h d r) d d := raw
   have prod := nonzero_of_rationalEq nz (determinant_congr_matEq _ _ d eq)
-  have old := ((nonzero_multiply_iff _ _).iffMp
-    (nonzero_of_rationalEq prod (RationalDivision.rationalEq_symm (determinant_matMul U X d)))).andE₂
+  have old := nonzero_right
+    (nonzero_of_rationalEq prod (RationalDivision.rationalEq_symm (determinant_matMul U X d)))
   have target := matEq_trans (weight_rows (Γ := Γ) W B (zeroMat r (r+h)) (upper r h) p h (t*h) (r+h))
     (matEq_vcatMat (matEq_refl _ _ _) (matEq_vcatMat (matMul_zero_right _ _ _ _) (matEq_refl _ _ _)))
   ipra_rw [← dim] at target using [subst_matEq,subst_matMul]

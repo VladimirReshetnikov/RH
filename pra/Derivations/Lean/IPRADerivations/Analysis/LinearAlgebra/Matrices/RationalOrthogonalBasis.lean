@@ -79,7 +79,6 @@ open RationalLocalLattice (matMul_hcat_right subMat_zero_at)
 open RationalLocalDefect
   (subMat_congr_args matEq_nested_subMat matEq_subMat matMul_subMat_rows matMul_subMat_cols)
 open RationalLocalOptimalCarry (transpose_congr_matEq transpose_transpose transpose_matMul)
-open RationalLocalSmith (nonzero_multiply_iff)
 open RationalDeterminantGramMatrix (gramMatrix subst_gramMatrix)
 open RationalDivision
   (divide subtract reciprocal positive subst_divide subst_subtract subst_reciprocal subst_positive
@@ -94,11 +93,10 @@ open RationalGaussianRealPart (embedBody embed_sum)
 open RationalMatrixAlgebra
   (matMul_replace_left matMul_replace_right isLt condVal subst_isLt subst_condVal isLt_of_lt isLt_of_le
    isLt_congr condVal_one condVal_zero condVal_congr cell_congr identityMat subst_identityMat identityMat_at
-   identityMat_diag identityMat_off diagMat subst_diagMat matMul_diag_left matEq
-   subst_matEq matEq_intro matEq_at matEq_refl matEq_symm matEq_trans matEq_of_eq matEq_congr matMul
-   subst_matMul matMul_cell_embedding matMul_cell_zero matMul_cell_single matEq_matMul matMul_congr_left
-   matMul_congr_right matMul_assoc matMul_id_left matMul_id_right determinant_congr_matEq
-   determinant_matMul)
+   identityMat_diag identityMat_off diagMat subst_diagMat matMul_diag_left matEq subst_matEq matEq_intro
+   matEq_at matEq_refl matEq_symm matEq_trans matEq_of_eq matEq_congr matMul subst_matMul
+   matMul_cell_embedding matMul_cell_zero matMul_cell_single matEq_matMul matMul_congr_left
+   matMul_congr_right matMul_assoc matMul_id_left matMul_id_right determinant_congr_matEq)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 open RationalSymmetricFactorization
   (symmetric subst_symmetric symmetric_at residual subst_residual residual_congr residual_zero residual_succ
@@ -125,7 +123,7 @@ open RationalMetricTraceInequalities
    subst_orthProjector selfAdjoint_congr_matEq selfAdjoint_reverse_product selfAdjoint_zero selfAdjoint_add
    selfAdjoint_sub hsNormSq_nonneg matTrace_selfAdjoint_sq_eq_hsNormSq orthProjector_metricProjector
    matrix_greedy_energy_contraction)
-open RationalPrimeValuation (nonzero subst_nonzero)
+open RationalPrimeValuation (nonzero nonzero_left nonzero_multiply subst_nonzero)
 open RationalPrimeValuationOrder (nonzero_of_rationalEq not_nonzero_of_rationalEq_zero)
 open RationalSupMetric (numeratorOf denominatorOf subst_numeratorOf subst_denominatorOf)
 open RationalFiniteSum (sum subst_sum term)
@@ -189,7 +187,7 @@ theorem square_nonneg (a : PTm n) : Γ ⊢[PRAAx] rationalLE scalarZero (multipl
 
 theorem positive_square_of_nonzero {a : PTm n} (ha : Γ ⊢[PRAAx] nonzero a) :
     Γ ⊢[PRAAx] positive (multiply a a) :=
-  positive_of_nonneg_nonzero (square_nonneg a) ((nonzero_multiply_iff a a).iffMpr (.andI ha ha))
+  positive_of_nonneg_nonzero (square_nonneg a) (nonzero_multiply ha ha)
 
 theorem positive_left_of_mul_pos {a b : PTm n}
     (hab : Γ ⊢[PRAAx] positive (multiply a b)) (hb : Γ ⊢[PRAAx] positive b) :
@@ -198,7 +196,7 @@ theorem positive_left_of_mul_pos {a b : PTm n}
     (RationalPositiveDefiniteInverse.cancel_positive_rationalLE hb
       (rationalLE_congr (multiply_zero_right b).eqSymm (multiply_commutative a b)
         (positive_nonneg hab)))
-    ((nonzero_multiply_iff a b).iffMp (positive_nonzero hab)).andE₁
+    (nonzero_left (positive_nonzero hab))
 
 theorem divide_rationalEq_congr {a a' b b' : PTm n}
     (hb : Γ ⊢[PRAAx] nonzero b)
@@ -1536,7 +1534,7 @@ theorem metricGram_congr_cols {G V m r r' : PTm n}
   ipra_congr (metricGram (var 0) (var 1) (var 2) (var 3) : PTm 4)
     with [.eqRefl G, .eqRefl V, .eqRefl m, hr] using [subst_metricGram]
 
-open RationalGramPullback (metricGram_congr_matEq)
+open RationalGramPullback (metricGram_congr_matEq metricGram_nonzero_factors)
 
 private theorem matEq_of_matSub_zero {A B M N : PTm n}
     (h : Γ ⊢[PRAAx] matEq (matSub A B M N) (zeroMat M N) M N) :
@@ -1870,15 +1868,7 @@ theorem orthResidualNormSq_zero_implies_in_span (G V w m r : PTm n)
 theorem metricProjector_eq_id_of_full_rank (G V m : PTm n)
     (hGramNZ : Γ ⊢[PRAAx] nonzero (determinant (metricGram G V m m) m)) :
     Γ ⊢[PRAAx] matEq (metricProjector G V m m) (identityMat m) m m := by
-  have hDet1 : Γ ⊢[PRAAx] rationalEq (determinant (metricGram G V m m) m)
-      (multiply (determinant (matMul (transpose V m m) G m m m) m) (determinant V m)) := by
-    unfold metricGram
-    exact determinant_matMul (matMul (transpose V m m) G m m m) V m
-  have hProdNZ : Γ ⊢[PRAAx]
-      nonzero (multiply (determinant (matMul (transpose V m m) G m m m) m) (determinant V m)) :=
-    nonzero_of_rationalEq hGramNZ (rationalEq_symm hDet1)
-  have hVnz : Γ ⊢[PRAAx] nonzero (determinant V m) :=
-    ((nonzero_multiply_iff _ _).iffMp hProdNZ).andE₂
+  have hVnz := (metricGram_nonzero_factors hGramNZ).andE₂
   have hPV : Γ ⊢[PRAAx] matEq (matMul (metricProjector G V m m) V m m m) V m m :=
     metricProjector_mul_V G V m m hGramNZ
   have hVInv := ratInv_mul_right V m hVnz
@@ -3611,18 +3601,7 @@ theorem completeBasis_nonzero_det (G V₀ m r₀ : PTm n)
   have hPosBm := (completeBasis_rank_eq_m G V₀ m r₀ hGsym hGpos hPos0).andE₂.andE₂.andE₁
   have hMetNZ : Γ ⊢[PRAAx] nonzero (determinant (metricGram G B m m) m) :=
     symmetric_positive_nonzero (metricGram G B m m) m (metricGram_symmetric G B m m hGsym) hPosBm
-  have hDetGram : Γ ⊢[PRAAx] rationalEq
-      (RationalDeterminantGramFloor.gramProduct G B m)
-      (determinant (metricGram G B m m) m) :=
-    rationalEq_trans
-      (rationalEq_symm (RationalDeterminantGramMatrix.determinant_gram G B m))
-      (determinant_congr_matEq _ _ m (matEq_gramMatrix_metricGram G B m))
-  have hProdNZ : Γ ⊢[PRAAx] nonzero (RationalDeterminantGramFloor.gramProduct G B m) :=
-    RationalPrimeValuationOrder.nonzero_of_rationalEq hMetNZ hDetGram
-  unfold RationalDeterminantGramFloor.gramProduct at hProdNZ
-  have hSqNZ := ((nonzero_multiply_iff (determinant G m)
-    (multiply (determinant B m) (determinant B m))).iffMp hProdNZ).andE₂
-  exact ((nonzero_multiply_iff (determinant B m) (determinant B m)).iffMp hSqNZ).andE₁
+  exact (metricGram_nonzero_factors hMetNZ).andE₂
 
 /-- Packed two-cohort parameters `(r₀, ((a₁, d₁), (a₂, d₂)))` for `GramLogBound` column bounds. -/
 def twoCohortParam (r₀ a₁ d₁ a₂ d₂ : PTm n) : PTm n :=

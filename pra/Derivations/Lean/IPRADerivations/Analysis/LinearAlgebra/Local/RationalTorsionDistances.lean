@@ -18,11 +18,10 @@ open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val)
 open RationalDivision (rationalEq_symm rationalEq_trans)
-open RationalLocalSmith (nonzero_multiply_iff)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (matSub subst_matSub matMul_sub_right matSub_congr_matEq)
 open RationalMatrixValuation (determinant_cyclic_power)
-open RationalPrimeValuation (nonzero value congr_value value_power value_multiply)
+open RationalPrimeValuation (nonzero nonzero_left value congr_value value_power value_multiply)
 open RationalPrimeValuationOrder (value_one zle_antisymm)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 
@@ -39,7 +38,7 @@ theorem period_unit (hp : Γ ⊢[PRAAx] prime p) (hn : Γ ⊢[PRAAx] le one N)
     [RationalArgmin.subst_rationalEq,subst_determinant,subst_power]
   have prod := congr_value _ _ _ hp one.andE₁
     (rationalEq_trans (rationalEq_symm (determinant_matMul _ _ _)) e)
-  have nz := ((nonzero_multiply_iff _ _).andE₁.impE prod.andE₁).andE₁
+  have nz := nonzero_left prod.andE₁
   have v := value_power _ _ N hp nz
   refine .andI nz (zle_antisymm (PolynomialBisection.zle_scale_cancel hn ?_)
     (PolynomialBisection.zle_scale_cancel hn ?_))

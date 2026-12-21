@@ -16,7 +16,7 @@ open GaussianRationalSyntheticBounds (natCode)
 open RationalArithmetic (multiply)
 open RationalCyclicAction (bound)
 open RationalGaussianEmbedding (embed_multiply exact_bound)
-open RationalLocalSmith (nonzero_multiply_iff)
+open RationalPrimeValuation (nonzero_multiply)
 open RationalRepresentations (represents_self)
 open RationalSupMetric (numeratorOf denominatorOf)
 
@@ -27,7 +27,7 @@ theorem under_multiply (hd : Γ ⊢[PRAAx] le one D)
     (hy : Γ ⊢[PRAAx] under (zabs (numeratorOf y)) (denominatorOf y) D b) :
     let q := multiply x y
     Γ ⊢[PRAAx] under (zabs (numeratorOf q)) (denominatorOf q) D (a+b) := by
-  have nz := (nonzero_multiply_iff (Γ := Γ) x y).iffMpr (.andI hx.andE₁.andE₁ hy.andE₁.andE₁)
+  have nz := nonzero_multiply (a := x) (b := y) hx.andE₁.andE₁ hy.andE₁.andE₁
   refine rational_under _ _ _ _ _ nz ?_ (product hd hx hy)
   ipra_rw [embed_multiply] using [subst_bounded]
   have dx := hx.andE₁.andE₂

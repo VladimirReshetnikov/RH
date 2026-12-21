@@ -18,9 +18,8 @@ open RationalBlockMatrices (subst_subMat)
 open RationalBlockSchur (blk subst_blk matEq_of_blk blk_zeroMat)
 open RationalBlockTriangular (zeroMat subst_zeroMat)
 open RationalDivision (rationalEq_symm rationalEq_trans)
-open RationalLocalSmith (nonzero_multiply_iff)
 open RationalMatrixAlgebra
-open RationalPrimeValuation (nonzero)
+open RationalPrimeValuation (nonzero nonzero_left)
 open RationalPrimeValuationOrder (nonzero_of_rationalEq)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 
@@ -46,7 +45,7 @@ private theorem zero_block (field : Γ ⊢[PRAAx] isRatField E a h)
   ipra_rcases isRatField_zero_or_nonzero_inRegAlg field (isBlockAlgMat_at ha (le_refl one) hj)
     as hit | nz with [prod,sing]
   · exact hit
-  have nb := ((nonzero_multiply_iff _ _).iffMp (nonzero_of_rationalEq nz (rationalEq_symm prod))).andE₁
+  have nb := nonzero_left (nonzero_of_rationalEq nz (rationalEq_symm prod))
   exact .botE _ ((Common.ne_of_lt (le_refl one)).impE (sing.eqSymm.eqTrans (isNonzero_one_of_nonzero nb)))
 
 theorem row_factor (field : Γ ⊢[PRAAx] isRatField E a h)
