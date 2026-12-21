@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixQuotient
 import IPRADerivations.Foundations.BoundedInductTactic
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixProducts
 import IPRADerivations.Core.Chain
@@ -93,10 +94,9 @@ open RationalLocalInversion
    localSmithInv_mul_right localSmithInv_mul_left unimodular_of_det_val_zero ratSmithInv
    ratSmithInv_mul_left)
 open RationalLocalSmith
-  (smithS smithL smithLinv smithR smithRinv subst_smithS subst_smithL subst_smithLinv
-   subst_smithR subst_smithRinv local_smith_unimodular_left local_smith_unimodular_right
-   local_smith_integral local_smith_factorization isDiagMat_smithS diagValSum subst_diagValSum
-   local_smith_square_nonzero_iff local_smith_square_det_val)
+  (smithS smithLinv smithR smithRinv subst_smithS subst_smithL subst_smithLinv subst_smithR subst_smithRinv
+   local_smith_unimodular_left local_smith_unimodular_right local_smith_integral local_smith_factorization
+   isDiagMat_smithS diagValSum subst_diagValSum local_smith_square_nonzero_iff local_smith_square_det_val)
 open RationalLocalLattice
   (rowBasisCoord subst_rowBasisCoord rowBasisSpan subst_rowBasisSpan rowBasisCoord_integral rowBasis_det_val
    integralRect_subMat_zero)
@@ -154,6 +154,13 @@ theorem peDivRect_transpose {p e E M N : PTm n} (hp : Γ ⊢[PRAAx] prime p)
     (transpose (scaleMat (pInvPow p e) E M N) M N) N M hp
     (wellFormedRect_scaleMat _ _ N M) (matEq_symm (scaleMat_transpose (pInvPow p e) E M N))
     (integralRect_transpose p (scaleMat (pInvPow p e) E M N) M N h)
+
+/-- Row orthogonality modulo `p^e` is symmetric, even for different row counts. -/
+theorem peDivRect_orth_symm {p e A B k m r : PTm n} (hp : Γ ⊢[PRAAx] prime p)
+    (h : Γ ⊢[PRAAx] peDivRect p e (matMul A (transpose B m r) k r m) k m) :
+    Γ ⊢[PRAAx] peDivRect p e (matMul B (transpose A k r) m r k) m k :=
+  peDivRect_congr_matEq hp (matEq_symm (matEq_trans (transpose_matMul A (transpose B m r) k r m)
+    (matMul_congr_left (transpose A k r) m r k (transpose_transpose B m r)))) (peDivRect_transpose hp h)
 
 private theorem matAdd_sub_right (B A M N : PTm n) :
     Γ ⊢[PRAAx] matEq (matAdd B (matSub A B M N) M N) A M N :=
@@ -285,18 +292,10 @@ theorem peDivRect_det_unimodular (p e A B r : PTm n) (hp : Γ ⊢[PRAAx] prime p
   have hSubBA : Γ ⊢[PRAAx] subModLattice p B A r := by
     let Qinv := localSmithInv p Qmat r
     have hANz := hSplit.andE₁
-    have hAinvEq : Γ ⊢[PRAAx] matEq (localSmithInv p A r) (matMul Binv Qinv r r r) r r := by
-      refine matInv_unique A (localSmithInv p A r) (matMul Binv Qinv r r r) r
-        (localSmithInv_mul_left p A r hp hAInt hANz) ?_
-      have s1 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_assoc A Binv Qinv r r r r)
-      have s2 := localSmithInv_mul_right p Qmat r hp hQUni.andE₁ hQDet.andE₁
-      exact matEq_trans s1 s2
     have hBAinvEq : Γ ⊢[PRAAx] matEq (matMul B (localSmithInv p A r) r r r) Qinv r r := by
-      have t1 := matMul_congr_right B r r r hAinvEq
-      have t2 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_assoc B Binv Qinv r r r r)
-      have t3 := matMul_congr_left Qinv r r r (localSmithInv_mul_right p B r hp hBInt hBNz)
-      have t4 : Γ ⊢[PRAAx] _ := matMul_id_left Qinv r r
-      exact ipra_chain matEq_trans [t1, t2, t3, t4]
+      refine matInv_unique Qmat _ Qinv r ?_ (localSmithInv_mul_right p Qmat r hp hQUni.andE₁ hQDet.andE₁)
+      dsimp only [Qmat, Binv]
+      ipra_mat_mul [localSmithInv_mul_left p A r hp hAInt hANz, localSmithInv_mul_right p B r hp hBInt hBNz]
     exact integralRect_congr_matEq p _ Qinv r r hp (wellFormedRect_matMul _ _ r r r)
       hBAinvEq hQUni.andE₂.andE₁
   exact .andI hQUni (.andI hSplit.andE₁ (.andI hDetAVal (.andI hQInt hSubBA)))
@@ -328,15 +327,10 @@ theorem peDivRect_modLen_eq (p e A B r : PTm n) (hp : Γ ⊢[PRAAx] prime p)
       integralRect_matMul p (scaleMat (pPow p e) Binv r r) (matMul B (localSmithInv p A r) r r r)
         r r r hp hB.andE₂.andE₂ hBA
     have hEq : Γ ⊢[PRAAx] matEq (scaleMat (pPow p e) (localSmithInv p A r) r r) M r r := by
-      have q1 : Γ ⊢[PRAAx] _ := scaleMat_mul_right (pPow p e) Binv (matMul B (localSmithInv p A r) r r r) r r r
-      have q2 : Γ ⊢[PRAAx] _ := scaleMat_congr_matEq (rationalEq_refl (pPow p e))
-        (matMul_assoc Binv B (localSmithInv p A r) r r r r)
-      have q3 : Γ ⊢[PRAAx] _ := scaleMat_congr_matEq (rationalEq_refl (pPow p e))
-        (matMul_congr_left (localSmithInv p A r) r r r
-          (localSmithInv_mul_left p B r hp hB.andE₁ hB.andE₂.andE₁))
-      have q4 : Γ ⊢[PRAAx] _ := scaleMat_congr_matEq (rationalEq_refl (pPow p e))
-        (matMul_id_left (localSmithInv p A r) r r)
-      exact matEq_symm (ipra_chain matEq_trans [q1, matEq_symm q2, q3, q4])
+      exact matEq_symm (matEq_trans
+        (scaleMat_mul_right (pPow p e) Binv (matMul B (localSmithInv p A r) r r r) r r r)
+        (scaleMat_congr_matEq (rationalEq_refl _) (matMul_inverse_pair_left (localSmithInv p A r) r
+          (localSmithInv_mul_left p B r hp hB.andE₁ hB.andE₂.andE₁))))
     exact integralRect_congr_matEq p (scaleMat (pPow p e) (localSmithInv p A r) r r) M r r hp
       (wellFormedRect_scaleMat (pPow p e) (localSmithInv p A r) r r) hEq hMInt
   have hA : Γ ⊢[PRAAx] isModLattice p A r e := .andI hAInt (.andI hANz hAInvInt)
@@ -369,14 +363,10 @@ theorem interModLattice_rect_universal (p A B V k r : PTm n) (hp : Γ ⊢[PRAAx]
   intro W
   let C1 := matMul V (localSmithInv p A r) k r r
   let C2 := matMul V (localSmithInv p B r) k r r
-  have hVFacA : Γ ⊢[PRAAx] matEq (matMul C1 A k r r) V k r := by
-    have q1 : Γ ⊢[PRAAx] _ := matMul_assoc V (localSmithInv p A r) A k r r r
-    have q2 := matMul_congr_right V k r r (localSmithInv_mul_left p A r hp hAInt hANz)
-    exact ipra_chain matEq_trans [q1, q2, matMul_id_right V k r]
-  have hVFacB : Γ ⊢[PRAAx] matEq (matMul C2 B k r r) V k r := by
-    have q1 : Γ ⊢[PRAAx] _ := matMul_assoc V (localSmithInv p B r) B k r r r
-    have q2 := matMul_congr_right V k r r (localSmithInv_mul_left p B r hp hBInt hBNz)
-    exact ipra_chain matEq_trans [q1, q2, matMul_id_right V k r]
+  have hVFacA : Γ ⊢[PRAAx] matEq (matMul C1 A k r r) V k r :=
+    matMul_inverse_pair_right V k (localSmithInv_mul_left p A r hp hAInt hANz)
+  have hVFacB : Γ ⊢[PRAAx] matEq (matMul C2 B k r r) V k r :=
+    matMul_inverse_pair_right V k (localSmithInv_mul_left p B r hp hBInt hBNz)
   have hC1C2 : Γ ⊢[PRAAx] matEq (matMul C1 A k r r) (matMul C2 B k r r) k r :=
     matEq_trans hVFacA (matEq_symm hVFacB)
   have hUniv := latticeInter_universal p A B C1 C2 k r hp hANz hBNz hVA hVB hC1C2
@@ -389,9 +379,7 @@ theorem interModLattice_rect_universal (p A B V k r : PTm n) (hp : Γ ⊢[PRAAx]
   have hWInt := hWSub.andE₁
   have hVWinv : Γ ⊢[PRAAx] matEq (matMul V (localSmithInv p W r) k r r) F k r := by
     have q1 := matMul_congr_left (localSmithInv p W r) k r r (matEq_trans (matEq_symm hVFacA) hC1AFW)
-    have q2 : Γ ⊢[PRAAx] _ := matMul_assoc F W (localSmithInv p W r) k r r r
-    have q3 := matMul_congr_right F k r r (localSmithInv_mul_right p W r hp hWInt hWNz)
-    exact ipra_chain matEq_trans [q1, q2, q3, matMul_id_right F k r]
+    exact matEq_trans q1 (matMul_inverse_pair_right F k (localSmithInv_mul_right p W r hp hWInt hWNz))
   exact integralRect_congr_matEq p _ F k r hp (wellFormedRect_matMul V _ k r r) hVWinv hFInt
 
 theorem isModLattice_interModLattice (p A B r e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
@@ -995,23 +983,11 @@ theorem relLen_preimage_eq (p B Φ T r m e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   have hIm12 : Γ ⊢[PRAAx] subModLattice p Im1 Im2 m := by
     have hBI := imLattice_contains_image p B Φ r m e hp hB.andE₁ hΦ
     let R1 := matMul (matMul B Φ r r m) (localSmithInv p I m) r m m
-    have hBΦEq : Γ ⊢[PRAAx] matEq (matMul B Φ r r m) (matMul R1 I r m m) r m := by
-      have q1 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_id_right (matMul B Φ r r m) r m)
-      have q2 : Γ ⊢[PRAAx] _ := matMul_congr_right (matMul B Φ r r m) r m m
-        (matEq_symm (localSmithInv_mul_left p I m hp hI.andE₁ hI.andE₂.andE₁))
-      have q3 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_assoc (matMul B Φ r r m) (localSmithInv p I m) I r m m m)
-      exact matEq_trans q1 (matEq_trans q2 q3)
     have hIm2C := imLattice_contains_image p I Qmap m m e hp hI.andE₁ hQInt
     have hEq : Γ ⊢[PRAAx] matEq (matMul (matMul B Pmap r r m) (localSmithInv p Im2 m) r m m)
         (matMul R1 (matMul (matMul I Qmap m m m) (localSmithInv p Im2 m) m m m) r m m) r m := by
-      have s1 : Γ ⊢[PRAAx] _ := matMul_congr_left (localSmithInv p Im2 m) r m m
-        (matEq_symm (matMul_assoc B Φ Qmap r r m m))
-      have s2 : Γ ⊢[PRAAx] _ := matMul_congr_left (localSmithInv p Im2 m) r m m
-        (matMul_congr_left Qmap r m m hBΦEq)
-      have s3 : Γ ⊢[PRAAx] _ := matMul_congr_left (localSmithInv p Im2 m) r m m
-        (matMul_assoc R1 I Qmap r m m m)
-      have s4 : Γ ⊢[PRAAx] _ := matMul_assoc R1 (matMul I Qmap m m m) (localSmithInv p Im2 m) r m m m
-      exact ipra_chain matEq_trans [s1, s2, s3, s4]
+      dsimp only [R1, Pmap, preimageMap, Qmap]
+      ipra_mat_mul [localSmithInv_mul_left p I m hp hI.andE₁ hI.andE₂.andE₁]
     have hMap := integralRect_congr_matEq p _ _ r m hp (wellFormedRect_matMul _ _ r m m) hEq
       (integralRect_matMul p R1 _ r m m hp hBI hIm2C)
     exact imLattice_universal p B Pmap Im2 r m e hp hIm2 hMap
@@ -1027,14 +1003,10 @@ theorem relLen_preimage_eq (p B Φ T r m e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     have hIm1C := imLattice_contains_image p B Pmap r m e hp hB.andE₁ hPInt
     have hPart1 : Γ ⊢[PRAAx] integralRect p
         (matMul (matMul (matMul (matMul C1 B m r r) Φ m r m) Qmap m m m) (localSmithInv p Im1 m) m m m) m m := by
-      have s0 : Γ ⊢[PRAAx] matEq (matMul (matMul (matMul C1 B m r r) Φ m r m) Qmap m m m)
-          (matMul C1 (matMul B Pmap r r m) m r m) m m :=
-        matEq_trans (matMul_assoc (matMul C1 B m r r) Φ Qmap m r m m)
-          (matMul_assoc C1 B Pmap m r r m)
-      have s1 : Γ ⊢[PRAAx] _ := matMul_congr_left (localSmithInv p Im1 m) m m m s0
-      have s2 : Γ ⊢[PRAAx] _ := matMul_assoc C1 (matMul B Pmap r r m) (localSmithInv p Im1 m) m r m m
-      exact integralRect_congr_matEq p _ _ m m hp (wellFormedRect_matMul _ _ m m m)
-        (matEq_trans s1 s2) (integralRect_matMul p C1 _ m r m hp hLift.andE₁ hIm1C)
+      refine integralRect_congr_matEq p _ _ m m hp (wellFormedRect_matMul _ _ m m m) ?_
+        (integralRect_matMul p C1 _ m r m hp hLift.andE₁ hIm1C)
+      dsimp only [Im1, Pmap, preimageMap, Qmap]
+      ipra_mat_mul
     have hPart2 : Γ ⊢[PRAAx] integralRect p
         (matMul (matMul D Qmap m m m) (localSmithInv p Im1 m) m m m) m m := by
       have hEQ := integralRect_matMul p E Qmap m m m hp hLift.andE₂ hQInt
@@ -1174,6 +1146,22 @@ theorem dualModLattice_det_val (p L r e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   rw [ZT.toZ_ofNat]
   linear_combination ed - es + ec + ev + ei - el
 
+/-- Pairing against the dual cancels the two powers of `p` and gives the transpose of
+the original coordinates. The rows of `A` need not form a basis. -/
+theorem dualModLattice_mul_scaled_transpose (p L A k r e : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
+    Γ ⊢[PRAAx] matEq
+      (matMul (dualModLattice p L r e) (scaleMat (pInvPow p e) (transpose A k r) r k) r r k)
+      (transpose (matMul A (localSmithInv p L r) k r r) k r) r k := by
+  let X := localSmithInv p L r
+  let Y := scaleMat (pPow p e) X r r
+  let c := pInvPow p e
+  exact ipra_chain matEq_trans [scaleMat_mul_left c (transpose Y r r) (transpose A k r) r r k,
+    scaleMat_congr_matEq (rationalEq_refl c) (matEq_symm (transpose_matMul A Y k r r)),
+    matEq_symm (scaleMat_transpose c (matMul A Y k r r) k r),
+    transpose_congr_matEq (matEq_trans
+      (scaleMat_congr_matEq (rationalEq_refl c) (scaleMat_mul_left (pPow p e) A X k r r))
+      (scaleMat_pInvPow_pPow p e (matMul A X k r r) k r hp))]
+
 theorem dualModLattice_inv (p L r e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hL : Γ ⊢[PRAAx] isModLattice p L r e) :
     Γ ⊢[PRAAx] matEq (localSmithInv p (dualModLattice p L r e) r)
@@ -1183,23 +1171,17 @@ theorem dualModLattice_inv (p L r e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   have hDInt : Γ ⊢[PRAAx] integralRect p D r r := integralRect_transpose p _ r r hL.andE₂.andE₂
   have hDNz := (dualModLattice_det_val p L r e hp hL).andE₁
   have hDT : Γ ⊢[PRAAx] matEq (matMul D Tgt r r r) (identityMat r) r r := by
-    have t1 : Γ ⊢[PRAAx] _ := transpose_matMul D Tgt r r r
-    have hTgtT : Γ ⊢[PRAAx] matEq (transpose Tgt r r) (scaleMat (pInvPow p e) L r r) r r :=
-      matEq_trans (scaleMat_transpose (pInvPow p e) (transpose L r r) r r)
-        (scaleMat_congr_matEq (rationalEq_refl _) (transpose_transpose L r r))
-    have hDT_T : Γ ⊢[PRAAx] matEq (transpose D r r) (scaleMat (pPow p e) (localSmithInv p L r) r r) r r :=
-      transpose_transpose (scaleMat (pPow p e) (localSmithInv p L r) r r) r r
-    have s1 := matEq_trans t1 (matEq_matMul hTgtT hDT_T)
-    have s2 : Γ ⊢[PRAAx] _ := scaleMat_mul_right (pInvPow p e) L (scaleMat (pPow p e) (localSmithInv p L r) r r) r r r
-    have s3 : Γ ⊢[PRAAx] _ := scaleMat_congr_matEq (rationalEq_refl (pInvPow p e))
-      (scaleMat_mul_left (pPow p e) L (localSmithInv p L r) r r r)
-    have s4 : Γ ⊢[PRAAx] _ := scaleMat_pInvPow_pPow p e (matMul L (localSmithInv p L r) r r r) r r hp
-    have sProd : Γ ⊢[PRAAx] matEq (transpose (matMul D Tgt r r r) r r) (identityMat r) r r :=
-      ipra_chain matEq_trans [s1, s2, s3, s4,
-        localSmithInv_mul_right p L r hp hL.andE₁ hL.andE₂.andE₁]
-    exact ipra_chain matEq_trans [matEq_symm (transpose_transpose (matMul D Tgt r r r) r r),
-      transpose_congr_matEq sProd, transpose_identityMat r]
+    exact ipra_chain matEq_trans [dualModLattice_mul_scaled_transpose p L L r r e hp,
+      transpose_congr_matEq (localSmithInv_mul_right p L r hp hL.andE₁ hL.andE₂.andE₁),
+      transpose_identityMat r]
   exact matInv_unique D (localSmithInv p D r) Tgt r (localSmithInv_mul_left p D r hp hDInt hDNz) hDT
+
+theorem dualModLattice_scaled_inv (p L r e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
+    (hL : Γ ⊢[PRAAx] isModLattice p L r e) :
+    Γ ⊢[PRAAx] matEq (scaleMat (pPow p e) (localSmithInv p (dualModLattice p L r e) r) r r)
+      (transpose L r r) r r :=
+  matEq_trans (scaleMat_congr_matEq (rationalEq_refl _) (dualModLattice_inv p L r e hp hL))
+    (scaleMat_pPow_pInvPow p e (transpose L r r) r r hp)
 
 theorem isModLattice_dualModLattice (p L r e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hL : Γ ⊢[PRAAx] isModLattice p L r e) :
@@ -1207,10 +1189,7 @@ theorem isModLattice_dualModLattice (p L r e : PTm n) (hp : Γ ⊢[PRAAx] prime 
   let D := dualModLattice p L r e
   have hDInt : Γ ⊢[PRAAx] integralRect p D r r := integralRect_transpose p _ r r hL.andE₂.andE₂
   have hDNz := (dualModLattice_det_val p L r e hp hL).andE₁
-  have hInv := dualModLattice_inv p L r e hp hL
-  have hSc : Γ ⊢[PRAAx] matEq (scaleMat (pPow p e) (localSmithInv p D r) r r) (transpose L r r) r r :=
-    matEq_trans (scaleMat_congr_matEq (rationalEq_refl (pPow p e)) hInv)
-      (scaleMat_pPow_pInvPow p e (transpose L r r) r r hp)
+  have hSc := dualModLattice_scaled_inv p L r e hp hL
   have hDInvInt := integralRect_congr_matEq p _ (transpose L r r) r r hp
     (wellFormedRect_scaleMat _ _ r r) hSc (integralRect_transpose p L r r hL.andE₁)
   exact .andI hDInt (.andI hDNz hDInvInt)
@@ -1240,11 +1219,7 @@ theorem modLen_dualModLattice (p L r e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
 theorem dualModLattice_invol (p L r e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hL : Γ ⊢[PRAAx] isModLattice p L r e) :
     Γ ⊢[PRAAx] matEq (dualModLattice p (dualModLattice p L r e) r e) L r r := by
-  let D := dualModLattice p L r e
-  have hInv := dualModLattice_inv p L r e hp hL
-  have hSc : Γ ⊢[PRAAx] matEq (scaleMat (pPow p e) (localSmithInv p D r) r r) (transpose L r r) r r :=
-    matEq_trans (scaleMat_congr_matEq (rationalEq_refl (pPow p e)) hInv)
-      (scaleMat_pPow_pInvPow p e (transpose L r r) r r hp)
+  have hSc := dualModLattice_scaled_inv p L r e hp hL
   exact matEq_trans (transpose_congr_matEq hSc) (transpose_transpose L r r)
 
 private theorem dualModLattice_sub_of_sub {p L₁ L₂ r e : PTm n} (hp : Γ ⊢[PRAAx] prime p)
@@ -1256,16 +1231,8 @@ private theorem dualModLattice_sub_of_sub {p L₁ L₂ r e : PTm n} (hp : Γ ⊢
   have hInv₁ := dualModLattice_inv p L₁ r e hp h₁
   have hT : Γ ⊢[PRAAx] matEq (matMul D₂ (localSmithInv p D₁ r) r r r)
       (transpose (matMul L₁ (localSmithInv p L₂ r) r r r) r r) r r := by
-    have s1 := matMul_congr_right D₂ r r r hInv₁
-    have s2 : Γ ⊢[PRAAx] _ := scaleMat_mul_left (pInvPow p e) D₂ (transpose L₁ r r) r r r
-    have s3 : Γ ⊢[PRAAx] _ := scaleMat_congr_matEq (rationalEq_refl (pInvPow p e))
-      (matEq_symm (transpose_matMul L₁ (scaleMat (pPow p e) (localSmithInv p L₂ r) r r) r r r))
-    have s4 : Γ ⊢[PRAAx] _ := matEq_symm (scaleMat_transpose (pInvPow p e)
-      (matMul L₁ (scaleMat (pPow p e) (localSmithInv p L₂ r) r r) r r r) r r)
-    have s5 : Γ ⊢[PRAAx] _ := transpose_congr_matEq (matEq_trans (scaleMat_congr_matEq (rationalEq_refl (pInvPow p e))
-        (scaleMat_mul_left (pPow p e) L₁ (localSmithInv p L₂ r) r r r))
-      (scaleMat_pInvPow_pPow p e (matMul L₁ (localSmithInv p L₂ r) r r r) r r hp))
-    exact ipra_chain matEq_trans [s1, s2, s3, s4, s5]
+    exact matEq_trans (matMul_congr_right D₂ r r r hInv₁)
+      (dualModLattice_mul_scaled_transpose p L₂ L₁ r r e hp)
   exact integralRect_congr_matEq p _ _ r r hp (wellFormedRect_matMul _ _ r r r) hT
     (integralRect_transpose p _ r r hsub)
 
@@ -1319,26 +1286,11 @@ theorem kerLattice_transpose_eq_dual_span (p A k r e : PTm n) (hp : Γ ⊢[PRAAx
     let P := scaleMat (pPow p e) (identityMat r) r r
     let V := vcatMat A P k r r
     let R1 := subMat (rowBasisSpan p V (k + r) r) zero zero k r
-    have hMulT : Γ ⊢[PRAAx] matEq (matMul A (transpose D r r) k r r) (scaleMat (pPow p e) R1 k r) k r := by
-      have s1 : Γ ⊢[PRAAx] _ := matMul_congr_right A k r r
-        (transpose_transpose (scaleMat (pPow p e) (localSmithInv p L r) r r) r r)
-      have s2 : Γ ⊢[PRAAx] _ := matMul_congr_left (scaleMat (pPow p e) (localSmithInv p L r) r r) k r r hSpan.andE₂
-      have s3 : Γ ⊢[PRAAx] _ := matMul_assoc R1 L (scaleMat (pPow p e) (localSmithInv p L r) r r) k r r r
-      have s4 : Γ ⊢[PRAAx] _ := matMul_congr_right R1 k r r (matEq_trans
-        (scaleMat_mul_left (pPow p e) L (localSmithInv p L r) r r r)
-        (scaleMat_congr_matEq (rationalEq_refl (pPow p e))
-          (localSmithInv_mul_right p L r hp hL.andE₁ hL.andE₂.andE₁)))
-      have s5 : Γ ⊢[PRAAx] _ := scaleMat_mul_left (pPow p e) R1 (identityMat r) k r r
-      have s6 : Γ ⊢[PRAAx] _ := scaleMat_congr_matEq (rationalEq_refl (pPow p e)) (matMul_id_right R1 k r)
-      exact ipra_chain matEq_trans [s1, s2, s3, s4, s5, s6]
-    have hPeA : Γ ⊢[PRAAx] peDivRect p e (matMul A (transpose D r r) k r r) k r :=
-      peDivRect_congr_matEq hp hMulT (peDivRect_scale_pPow hp hSpan.andE₁)
-    have hPeT := peDivRect_transpose hp hPeA
-    have hRevEq : Γ ⊢[PRAAx] matEq (matMul D (transpose A k r) r r k)
-        (transpose (matMul A (transpose D r r) k r r) k r) r k :=
-      matEq_symm (matEq_trans (transpose_matMul A (transpose D r r) k r r)
-        (matMul_congr_left (transpose A k r) r r k (transpose_transpose D r r)))
-    exact peDivRect_congr_matEq hp hRevEq hPeT
+    refine peDivRect_orth_symm hp ((dualModLattice_orth_iff p L A k r e hp).mp ?_)
+    exact integralRect_congr_matEq p _ R1 k r hp (wellFormedRect_matMul _ _ k r r)
+      (matEq_trans (matMul_congr_left (localSmithInv p L r) k r r hSpan.andE₂)
+        (matMul_inverse_pair_right R1 k (localSmithInv_mul_right p L r hp hL.andE₁ hL.andE₂.andE₁)))
+      hSpan.andE₁
   have hSubKD : Γ ⊢[PRAAx] subModLattice p K D r := by
     let P := scaleMat (pPow p e) (identityMat r) r r
     let V := vcatMat A P k r r
@@ -1361,11 +1313,7 @@ theorem kerLattice_transpose_eq_dual_span (p A k r e : PTm n) (hp : Γ ⊢[PRAAx
       exact matEq_trans q1 (matEq_trans q2 (matAdd_congr_matEq (matEq_refl (matMul C1 A r k r) r r) q3))
     have hAnn := kerLattice_annihilates p (identityMat r) (transpose A k r) r k e hp
       (integralRect_identityMat p r hp) hATInt
-    have hPeAK : Γ ⊢[PRAAx] peDivRect p e (matMul A (transpose K r r) k r r) k r := by
-      have t1 : Γ ⊢[PRAAx] _ := matMul_congr_left (transpose K r r) k r r
-        (matEq_symm (transpose_transpose A k r))
-      have t2 : Γ ⊢[PRAAx] _ := matEq_symm (transpose_matMul K (transpose A k r) r r k)
-      exact peDivRect_congr_matEq hp (matEq_trans t1 t2) (peDivRect_transpose hp hAnn)
+    have hPeAK := peDivRect_orth_symm hp hAnn
     have hPe1 : Γ ⊢[PRAAx] peDivRect p e (matMul (matMul C1 A r k r) (transpose K r r) r r r) r r :=
       peDivRect_congr_matEq hp (matMul_assoc C1 A (transpose K r r) r k r r)
         (peDivRect_matMul_left hp hC1Int hPeAK)
@@ -1377,18 +1325,9 @@ theorem kerLattice_transpose_eq_dual_span (p A k r e : PTm n) (hp : Γ ⊢[PRAAx
       have q1 : Γ ⊢[PRAAx] _ := matMul_congr_left (transpose K r r) r r r hLsplit
       have q2 : Γ ⊢[PRAAx] _ := matMul_add_left (matMul C1 A r k r) (scaleMat (pPow p e) C2 r r) (transpose K r r) r r r
       exact peDivRect_congr_matEq hp (matEq_trans q1 q2) (peDivRect_matAdd hp hPe1 hPe2)
-    have hPeKL : Γ ⊢[PRAAx] peDivRect p e (matMul K (transpose L r r) r r r) r r := by
-      have t1 : Γ ⊢[PRAAx] _ := transpose_matMul L (transpose K r r) r r r
-      have t2 : Γ ⊢[PRAAx] _ := matMul_congr_left (transpose L r r) r r r (transpose_transpose K r r)
-      exact peDivRect_congr_matEq hp (matEq_symm (matEq_trans t1 t2)) (peDivRect_transpose hp hPeLK)
-    have hInvD := dualModLattice_inv p L r e hp hL
-    have hFinalEq : Γ ⊢[PRAAx] matEq (matMul K (localSmithInv p D r) r r r)
-        (scaleMat (pInvPow p e) (matMul K (transpose L r r) r r r) r r) r r :=
-      matEq_trans (matMul_congr_right K r r r hInvD)
-        (scaleMat_mul_left (pInvPow p e) K (transpose L r r) r r r)
-    exact integralRect_congr_matEq p (matMul K (localSmithInv p D r) r r r)
-      (scaleMat (pInvPow p e) (matMul K (transpose L r r) r r r) r r) r r hp
-      (wellFormedRect_matMul K (localSmithInv p D r) r r r) hFinalEq hPeKL
+    refine (dualModLattice_orth_iff p D K r r e hp).mpr ?_
+    exact peDivRect_congr_matEq hp (matMul_congr_right K r r r
+      (transpose_congr_matEq (dualModLattice_invol p L r e hp hL))) (peDivRect_orth_symm hp hPeLK)
   have hLenEq : Γ ⊢[PRAAx] modLen p K r e ≐ modLen p D r e :=
     le_antisymm
       (modLen_le_of_subModLattice p K D r e hp hK hD hSubKD)
@@ -1863,14 +1802,14 @@ private theorem pTorsion_smith_diag_01 (p T B r e : PTm n) (hp : Γ ⊢[PRAAx] p
     simp only [ZT.toZ_sub, ZT.toZ_ofNat] at eLT eLW
     dsimp only [W] at eMT eLW hvRel
     linear_combination -eMT - eLT + eLW - hvRel
+  have hEqT : Γ ⊢[PRAAx] matEq (matMul (scaleMat (pPow p one) T r r) (localSmithInv p T r) r r r)
+      (scaleMat (pPow p one) (identityMat r) r r) r r :=
+    matEq_trans (scaleMat_mul_right (pPow p one) T (localSmithInv p T r) r r r)
+      (scaleMat_congr_matEq (rationalEq_refl _)
+        (localSmithInv_mul_right p T r hp hT.andE₁ hT.andE₂.andE₁))
   have hPTW : Γ ⊢[PRAAx] subModLattice p (scaleMat (pPow p one) T r r) W r := by
     refine interModLattice_universal p T B (scaleMat (pPow p one) T r r) r hp
       hT.andE₁ hT.andE₂.andE₁ hB.andE₁ hB.andE₂.andE₁ ?_ hKill
-    have hEqT : Γ ⊢[PRAAx] matEq (matMul (scaleMat (pPow p one) T r r) (localSmithInv p T r) r r r)
-        (scaleMat (pPow p one) (identityMat r) r r) r r :=
-      matEq_trans (scaleMat_mul_right (pPow p one) T (localSmithInv p T r) r r r)
-        (scaleMat_congr_matEq (rationalEq_refl _)
-          (localSmithInv_mul_right p T r hp hT.andE₁ hT.andE₂.andE₁))
     exact integralRect_congr_matEq p _ _ r r hp (wellFormedRect_matMul _ _ r r r) hEqT
       (integralRect_scaleMat p (pPow p one) (identityMat r) r r hp
         (pPow_props p one hp).andE₁ (integralRect_identityMat p r hp))
@@ -1884,55 +1823,21 @@ private theorem pTorsion_smith_diag_01 (p T B r e : PTm n) (hp : Γ ⊢[PRAAx] p
       hUL.andE₂.andE₁
   have hQ'SEq : Γ ⊢[PRAAx] matEq (matMul Q' S r r r) (scaleMat (pPow p one) (identityMat r) r r) r r := by
     have hQM_eq : Γ ⊢[PRAAx] matEq (matMul Q M r r r) (scaleMat (pPow p one) (identityMat r) r r) r r := by
-      have hQWT : Γ ⊢[PRAAx] matEq (matMul (matMul Q M r r r) T r r r)
-          (matMul (scaleMat (pPow p one) (identityMat r) r r) T r r r) r r := by
-        have h1 : Γ ⊢[PRAAx] matEq (matMul (matMul Q M r r r) T r r r) (matMul Q W r r r) r r :=
-          matMul_replace_right Q r (matEq_symm hWT)
-        have h2 : Γ ⊢[PRAAx] matEq (matMul Q W r r r) (scaleMat (pPow p one) T r r) r r :=
-          matEq_symm (subModLattice_factor hp hW.andE₁.andE₁ hW.andE₁.andE₂.andE₁)
-        have h3 : Γ ⊢[PRAAx] matEq (scaleMat (pPow p one) T r r)
-            (matMul (scaleMat (pPow p one) (identityMat r) r r) T r r r) r r :=
-          matEq_symm (matEq_trans (scaleMat_mul_right (pPow p one) (identityMat r) T r r r)
-            (scaleMat_congr_matEq (rationalEq_refl _) (matMul_id_left T r r)))
-        exact matEq_trans h1 (matEq_trans h2 h3)
-      have hMulTinv := matMul_congr_left (localSmithInv p T r) r r r hQWT
-      have hTTinv := localSmithInv_mul_right p T r hp hT.andE₁ hT.andE₂.andE₁
-      have hL : Γ ⊢[PRAAx] matEq (matMul (matMul (matMul Q M r r r) T r r r) (localSmithInv p T r) r r r)
-          (matMul Q M r r r) r r :=
-        matMul_inverse_pair_right (matMul Q M r r r) r hTTinv
-      have hR : Γ ⊢[PRAAx] matEq (matMul (matMul (scaleMat (pPow p one) (identityMat r) r r) T r r r)
-            (localSmithInv p T r) r r r)
-          (scaleMat (pPow p one) (identityMat r) r r) r r :=
-        matMul_inverse_pair_right _ r hTTinv
-      exact ipra_chain matEq_trans [matEq_symm hL, hMulTinv, hR]
-    have hFact := local_smith_factorization p M r r hp hMInt
-    have hLinvL : Γ ⊢[PRAAx] matEq (matMul (smithLinv p M r r) (smithL p M r r) r r r) (identityMat r) r r :=
-      hUL.andE₂.andE₂.andE₂
-    have hRinvR : Γ ⊢[PRAAx] matEq (matMul (smithRinv p M r r) (smithR p M r r) r r r) (identityMat r) r r :=
-      hUR.andE₂.andE₂.andE₂
-    have hLinvS : Γ ⊢[PRAAx] matEq (matMul (smithLinv p M r r) S r r r) (matMul M (smithR p M r r) r r r) r r :=
-      matEq_trans (matMul_congr_right (smithLinv p M r r) r r r hFact)
-        (matEq_trans (matEq_symm (matMul_assoc (smithLinv p M r r)
-            (matMul (smithL p M r r) M r r r) (smithR p M r r) r r r r))
-          (matMul_congr_left (smithR p M r r) r r r
-            (matEq_trans (matEq_symm (matMul_assoc (smithLinv p M r r) (smithL p M r r) M r r r r))
-              (matEq_trans (matMul_congr_left M r r r hLinvL) (matMul_id_left M r r)))))
-    have hStep1 : Γ ⊢[PRAAx] matEq (matMul Q' S r r r)
-        (matMul (matMul (smithRinv p M r r) (matMul Q M r r r) r r r) (smithR p M r r) r r r) r r :=
-      ipra_chain matEq_trans [matMul_replace_right (matMul (smithRinv p M r r) Q r r r) r hLinvS,
-        matEq_symm (matMul_assoc (matMul (smithRinv p M r r) Q r r r) M (smithR p M r r) r r r r),
-        matMul_congr_left (smithR p M r r) r r r (matMul_assoc (smithRinv p M r r) Q M r r r r)]
-    have hStep2 : Γ ⊢[PRAAx] matEq
-        (matMul (matMul (smithRinv p M r r) (matMul Q M r r r) r r r) (smithR p M r r) r r r)
-        (scaleMat (pPow p one) (identityMat r) r r) r r :=
-      matEq_trans
-        (matMul_congr_left (smithR p M r r) r r r
-          (ipra_chain matEq_trans [matMul_congr_right (smithRinv p M r r) r r r hQM_eq,
-            scaleMat_mul_left (pPow p one) (smithRinv p M r r) (identityMat r) r r r,
-            scaleMat_congr_matEq (rationalEq_refl _) (matMul_id_right (smithRinv p M r r) r r)]))
-        (matEq_trans (scaleMat_mul_right (pPow p one) (smithRinv p M r r) (smithR p M r r) r r r)
-          (scaleMat_congr_matEq (rationalEq_refl _) hRinvR))
-    exact matEq_trans hStep1 hStep2
+      refine matEq_trans ?_ hEqT
+      dsimp only [Q, M]
+      ipra_mat_mul [localSmithInv_mul_left p W r hp hW.andE₁.andE₁ hW.andE₁.andE₂.andE₁]
+    let R := smithR p M r r
+    let Ri := smithRinv p M r r
+    have hScale : Γ ⊢[PRAAx] matEq (matMul (scaleMat (pPow p one) (identityMat r) r r) R r r r)
+        (scaleMat (pPow p one) R r r) r r :=
+      matEq_trans (scaleMat_mul_right (pPow p one) (identityMat r) R r r r)
+        (scaleMat_congr_matEq (rationalEq_refl _) (matMul_id_left R r r))
+    -- Q' S = R⁻¹ Q L⁻¹ L M R = R⁻¹ (pI) R = pI.
+    refine matEq_trans ?_ (matEq_trans (scaleMat_mul_left (pPow p one) Ri R r r r)
+      (scaleMat_congr_matEq (rationalEq_refl _) hUR.andE₂.andE₂.andE₂))
+    dsimp only [R] at hScale
+    dsimp only [Q', S, Ri, R]
+    ipra_mat_mul [local_smith_factorization p M r r hp hMInt, hUL.andE₂.andE₂.andE₂, hQM_eq, hScale]
   have hSDiag : Γ ⊢[PRAAx] isRectDiagMat S r r := isDiagMat_smithS p M r hp hMInt
   have hSInt : Γ ⊢[PRAAx] integralRect p S r r := local_smith_integral p M r r hp hMInt
   have hSNzAll := (local_smith_square_nonzero_iff p M r hp hMInt).iffMp hMNz
@@ -2011,6 +1916,28 @@ private theorem pTorsion_smith_diag_01 (p T B r e : PTm n) (hp : Γ ⊢[PRAAx] p
       (ZT.eq_refl _) h0Add
   exact natVal_zero_or_one_of_le_one hp₁ hS_cell_int hSNz₁ hSLe1
 
+/-- Witness rows have integral coordinates in `T` independently of the annihilation hypothesis. -/
+private theorem pTorsionWitnessMat_coords (p T B r e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
+    (hT : Γ ⊢[PRAAx] isModLattice p T r e)
+    (hM : Γ ⊢[PRAAx] integralRect p (matMul (interModLattice p T B r) (localSmithInv p T r) r r r) r r) :
+    let M := matMul (interModLattice p T B r) (localSmithInv p T r) r r r
+    let d := pTorsionRank p T B r
+    let E := pTorsionSelMat p T B r
+    let W := pTorsionWitnessMat p T B r
+    Γ ⊢[PRAAx] matEq (matMul W (localSmithInv p T r) d r r) (matMul E (smithRinv p M r r) d r r) d r ⋏
+      integralRect p (matMul W (localSmithInv p T r) d r r) d r ⋏ integralRect p W d r := by
+  intro M d E W
+  have hSel := pTorsionSelMat_integral p T B r hp
+  have hR := (local_smith_unimodular_right p M r r hp hM).andE₂.andE₁
+  have hEq : Γ ⊢[PRAAx] matEq (matMul W (localSmithInv p T r) d r r) (matMul E (smithRinv p M r r) d r r) d r :=
+    matMul_replace_right E d (matMul_inverse_pair_right (smithRinv p M r r) r
+      (localSmithInv_mul_right p T r hp hT.andE₁ hT.andE₂.andE₁))
+  exact .andI hEq (.andI
+    (integralRect_congr_matEq p _ _ d r hp (wellFormedRect_matMul _ _ d r r) hEq
+      (integralRect_matMul p E (smithRinv p M r r) d r r hp hSel hR))
+    (integralRect_matMul p E (matMul (smithRinv p M r r) T r r r) d r r hp hSel
+      (integralRect_matMul p (smithRinv p M r r) T r r r hp hR hT.andE₁)))
+
 theorem pTorsion_smith_witness (p T B r e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hT : Γ ⊢[PRAAx] isModLattice p T r e) (hB : Γ ⊢[PRAAx] isModLattice p B r e)
     (hKill : Γ ⊢[PRAAx] subModLattice p (scaleMat (pPow p one) T r r) B r) :
@@ -2024,7 +1951,6 @@ theorem pTorsion_smith_witness (p T B r e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   let Wm := interModLattice p T B r
   let M := matMul Wm (localSmithInv p T r) r r r
   let S := smithS p M r r
-  let E := pTorsionSelMat p T B r
   let Wmat := pTorsionWitnessMat p T B r
   have hDiag := pTorsion_smith_diag_01 p T B r e hp hT hB hKill
   have hMInt : Γ ⊢[PRAAx] integralRect p M r r := hDiag.andE₁
@@ -2048,41 +1974,21 @@ theorem pTorsion_smith_witness (p T B r e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   have hd_eq : Γ ⊢[PRAAx] d ≐ relLen p T B r e := by
     apply ZT.ofNat_inj
     exact ZT.eq_trans (ZT.eq_symm hDiagSumEq) (ZT.eq_trans (ZT.eq_symm hSumDet) hDetRel)
-  have hSelInt : Γ ⊢[PRAAx] integralRect p E d r := pTorsionSelMat_integral p T B r hp
-  have hUR := local_smith_unimodular_right p M r r hp hMInt
-  have hRinvInt : Γ ⊢[PRAAx] integralRect p (smithRinv p M r r) r r := hUR.andE₂.andE₁
-  have hWmatInt : Γ ⊢[PRAAx] integralRect p Wmat d r :=
-    integralRect_matMul p E (matMul (smithRinv p M r r) T r r r) d r r hp hSelInt
-      (integralRect_matMul p (smithRinv p M r r) T r r r hp hRinvInt hT.andE₁)
-  have hWT_eq : Γ ⊢[PRAAx] matEq (matMul Wmat (localSmithInv p T r) d r r)
-      (matMul E (smithRinv p M r r) d r r) d r := by
-    have hTTinv := localSmithInv_mul_right p T r hp hT.andE₁ hT.andE₂.andE₁
-    exact matEq_trans
-      (matMul_assoc E (matMul (smithRinv p M r r) T r r r) (localSmithInv p T r) d r r r)
-      (matMul_congr_right E d r r
-        (matMul_inverse_pair_right (smithRinv p M r r) r hTTinv))
-  have hWTInt : Γ ⊢[PRAAx] integralRect p (matMul Wmat (localSmithInv p T r) d r r) d r :=
-    integralRect_congr_matEq p _ _ d r hp (wellFormedRect_matMul _ _ d r r) hWT_eq
-      (integralRect_matMul p E (smithRinv p M r r) d r r hp hSelInt hRinvInt)
+  have hCoords := pTorsionWitnessMat_coords p T B r e hp hT hMInt
+  have hWTInt := hCoords.andE₂.andE₁
   have hWB_eq : Γ ⊢[PRAAx] matEq
       (matMul (scaleMat (pPow p one) Wmat d r) (localSmithInv p B r) d r r)
       (matMul (matMul Wmat (localSmithInv p T r) d r r)
         (matMul (scaleMat (pPow p one) T r r) (localSmithInv p B r) r r r) d r r) d r := by
-    have hW_factor : Γ ⊢[PRAAx] matEq Wmat (matMul (matMul Wmat (localSmithInv p T r) d r r) T d r r) d r :=
-      matEq_symm (matMul_inverse_pair_right Wmat d
-        (localSmithInv_mul_left p T r hp hT.andE₁ hT.andE₂.andE₁))
-    have hpW : Γ ⊢[PRAAx] matEq (scaleMat (pPow p one) Wmat d r)
-        (matMul (matMul Wmat (localSmithInv p T r) d r r) (scaleMat (pPow p one) T r r) d r r) d r :=
-      matEq_trans (scaleMat_congr_matEq (rationalEq_refl _) hW_factor)
-        (matEq_symm (scaleMat_mul_left (pPow p one) (matMul Wmat (localSmithInv p T r) d r r) T d r r))
-    exact matEq_trans (matMul_congr_left (localSmithInv p B r) d r r hpW)
-      (matMul_assoc (matMul Wmat (localSmithInv p T r) d r r) (scaleMat (pPow p one) T r r)
-        (localSmithInv p B r) d r r r)
+    exact matEq_symm (matMul_replace_left (localSmithInv p B r) r
+      (matEq_trans (scaleMat_mul_left (pPow p one) (matMul Wmat (localSmithInv p T r) d r r) T d r r)
+        (scaleMat_congr_matEq (rationalEq_refl _) (matMul_inverse_pair_right Wmat d
+          (localSmithInv_mul_left p T r hp hT.andE₁ hT.andE₂.andE₁)))))
   have hWBInt : Γ ⊢[PRAAx] integralRect p
       (matMul (scaleMat (pPow p one) Wmat d r) (localSmithInv p B r) d r r) d r :=
     integralRect_congr_matEq p _ _ d r hp (wellFormedRect_matMul _ _ d r r) hWB_eq
       (integralRect_matMul p _ _ d r r hp hWTInt hKill)
-  exact .andI hd_eq (.andI hWmatInt (.andI hWTInt hWBInt))
+  exact .andI hd_eq (.andI hCoords.andE₂.andE₂ (.andI hWTInt hWBInt))
 
 theorem pTorsion_smith_witness_indep (p T B c r e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hT : Γ ⊢[PRAAx] isModLattice p T r e) (hB : Γ ⊢[PRAAx] isModLattice p B r e)
@@ -2107,17 +2013,8 @@ theorem pTorsion_smith_witness_indep (p T B c r e : PTm n) (hp : Γ ⊢[PRAAx] p
   have hSInt : Γ ⊢[PRAAx] integralRect p S r r := local_smith_integral p M r r hp hMInt
   have hSDiag : Γ ⊢[PRAAx] isRectDiagMat S r r := isDiagMat_smithS p M r hp hMInt
   have hSNzAll := (local_smith_square_nonzero_iff p M r hp hMInt).iffMp hMNz
-  have hSelInt : Γ ⊢[PRAAx] integralRect p E d r := pTorsionSelMat_integral p T B r hp
-  have hWT_eq : Γ ⊢[PRAAx] matEq (matMul Wmat (localSmithInv p T r) d r r)
-      (matMul E (smithRinv p M r r) d r r) d r := by
-    have hTTinv := localSmithInv_mul_right p T r hp hT.andE₁ hT.andE₂.andE₁
-    exact matEq_trans
-      (matMul_assoc E (matMul (smithRinv p M r r) T r r r) (localSmithInv p T r) d r r r)
-      (matMul_congr_right E d r r
-        (matMul_inverse_pair_right (smithRinv p M r r) r hTTinv))
-  have hWTInt : Γ ⊢[PRAAx] integralRect p (matMul Wmat (localSmithInv p T r) d r r) d r :=
-    integralRect_congr_matEq p _ _ d r hp (wellFormedRect_matMul _ _ d r r) hWT_eq
-      (integralRect_matMul p E (smithRinv p M r r) d r r hp hSelInt hUR.andE₂.andE₁)
+  have hCoords := pTorsionWitnessMat_coords p T B r e hp hT hMInt
+  have hWTInt := hCoords.andE₂.andE₁
   have hInT : Γ ⊢[PRAAx] integralRect p
       (matMul (matMul c Wmat one d r) (localSmithInv p T r) one r r) one r :=
     integralRect_congr_matEq p _ _ one r hp (wellFormedRect_matMul _ _ one r r)
@@ -2134,47 +2031,13 @@ theorem pTorsion_smith_witness_indep (p T B c r e : PTm n) (hp : Γ ⊢[PRAAx] p
     have huW : Γ ⊢[PRAAx] matEq (matMul u Wm one r r) (matMul c Wmat one d r) one r :=
       matMul_inverse_pair_right (matMul c Wmat one d r) one
         (localSmithInv_mul_left p Wm r hp hW.andE₁.andE₁ hW.andE₁.andE₂.andE₁)
-    let TR := matMul (localSmithInv p T r) (smithR p M r r) r r r
-    have hMulTR := matMul_congr_left TR one r r huW
-    have hLHS : Γ ⊢[PRAAx] matEq (matMul (matMul u Wm one r r) TR one r r) (matMul v S one r r) one r := by
-      have hWTR : Γ ⊢[PRAAx] matEq (matMul Wm TR r r r) (matMul M (smithR p M r r) r r r) r r :=
-        matEq_symm (matMul_assoc Wm (localSmithInv p T r) (smithR p M r r) r r r r)
-      have hFact := local_smith_factorization p M r r hp hMInt
-      have hLinvL := hUL.andE₂.andE₂.andE₂
-      have hMR_S : Γ ⊢[PRAAx] matEq (matMul u (matMul M (smithR p M r r) r r r) one r r)
-          (matMul v S one r r) one r := by
-        have h1 : Γ ⊢[PRAAx] matEq (matMul u (matMul M (smithR p M r r) r r r) one r r)
-            (matMul (matMul u (matMul (smithLinv p M r r) (smithL p M r r) r r r) one r r)
-              (matMul M (smithR p M r r) r r r) one r r) one r :=
-          matMul_congr_left _ one r r
-            (matEq_trans (matEq_symm (matMul_id_right u one r))
-              (matMul_congr_right u one r r (matEq_symm hLinvL)))
-        have h2 : Γ ⊢[PRAAx] matEq
-            (matMul (matMul u (matMul (smithLinv p M r r) (smithL p M r r) r r r) one r r)
-              (matMul M (smithR p M r r) r r r) one r r)
-            (matMul v (matMul (matMul (smithL p M r r) M r r r) (smithR p M r r) r r r) one r r) one r :=
-          matEq_trans
-            (matMul_congr_left _ one r r (matEq_symm (matMul_assoc u (smithLinv p M r r) (smithL p M r r) one r r r)))
-            (matMul_replace_right v one
-              (matEq_symm (matMul_assoc (smithL p M r r) M (smithR p M r r) r r r r)))
-        exact ipra_chain matEq_trans [h1, h2, matMul_congr_right v one r r (matEq_symm hFact)]
-      exact matEq_trans (matMul_replace_right u one hWTR) hMR_S
-    have hRHS : Γ ⊢[PRAAx] matEq (matMul (matMul c Wmat one d r) TR one r r) (matMul c E one d r) one r := by
-      have hTTinv := localSmithInv_mul_right p T r hp hT.andE₁ hT.andE₂.andE₁
-      have hRinvR := hUR.andE₂.andE₂.andE₂
-      have hBlock : Γ ⊢[PRAAx] matEq (matMul (matMul (smithRinv p M r r) T r r r) TR r r r)
-          (identityMat r) r r :=
-        matEq_trans (matMul_assoc (smithRinv p M r r) T TR r r r r)
-          (matEq_trans (matMul_congr_right (smithRinv p M r r) r r r
-              (matEq_trans (matEq_symm (matMul_assoc T (localSmithInv p T r) (smithR p M r r) r r r r))
-                (matEq_trans (matMul_congr_left (smithR p M r r) r r r hTTinv)
-                  (matMul_id_left (smithR p M r r) r r))))
-            hRinvR)
-      exact matEq_trans (matMul_assoc c Wmat TR one d r r)
-        (matEq_trans (matMul_congr_right c one d r
-            (matMul_inverse_pair_right E d hBlock))
-          (matEq_refl (matMul c E one d r) one r))
-    exact ipra_chain matEq_trans [matEq_symm hRHS, matEq_symm hMulTR, hLHS]
+    -- In coordinates of T, u M = c E R⁻¹. Multiplying by R gives v S = c E.
+    have huM : Γ ⊢[PRAAx] matEq (matMul u M one r r)
+        (matMul c (matMul E (smithRinv p M r r) d r r) one d r) one r :=
+      matEq_trans (matMul_replace_left (localSmithInv p T r) r huW)
+        (matMul_replace_right c one hCoords.andE₁)
+    dsimp only [v, S]
+    ipra_mat_mul [local_smith_factorization p M r r hp hMInt, hUL.andE₂.andE₂.andE₂, huM, hUR.andE₂.andE₂.andE₂]
   refine peDivRect_intro_atLeast p one c one d hp ?_
   let Δ := lt (var 0) (Syn.shift (Syn.shift d)) :: lt (var 1) (Syn.shift (Syn.shift one)) ::
     Γ.map (Fm.shift ∘ Fm.shift)
