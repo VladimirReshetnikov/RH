@@ -2,7 +2,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalProjectionImage
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalRestrictedDivisor
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.ValuationAdd
 import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.SignedPrimeExactDivisor
-import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.SignedPrimeProjection
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.SignedPrimeFiniteValues
 
 /-! # Heights of the actual determinants of projected test pairings
 
@@ -21,9 +21,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.SignedPrimeHeight
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianRationalRowIndependence (transpose)
-open GRH.SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
+open GRH.SignedGammaWindowSelection.Grid (scalarAt)
 open GRH.TerminalGainWeight (column)
-open PolynomialBisection (zle_congr zle_refl)
 open Primes (prime)
 open Products (fact)
 open RationalDeterminantPrimeIntegral (integral)
@@ -145,26 +144,9 @@ theorem height (A : Projection 2) {d : PTm 1} (hw : s.w = column M L)
     (price : Δ ⊢[PRAAx] under d one (s.U*fact L) (ZT.ofNat (s.c*β)))
     (test : Δ ⊢[PRAAx] A.tests m s.N d) :
     Δ ⊢[PRAAx] (finiteValues A.scalar).each s m (ZT.ofNat β) := by
-  apply Family.each_of_bound _ hw (valuation_price_exact hw hu hm hl price)
-  unfold Family.dominated Family.below
-  have pos : Δ ⊢[PRAAx] le one (scalarAt d (var 0)) := by
-    rw [GRH.TerminalGainPrice.at_variable]
-    exact price.andE₁.andE₁
-  ipra_enter [hi]
-  refine .andI ?_ ?_
-  · have zero_at : (finiteValues A.scalar).arch.val (var 0 : PTm 2) (var 1) = ZT.ofNat zero := by
-      change (⟨inst2 zero _ _,inst2 zero _ _⟩ : ZT 2) = _
-      simp [inst2,ZT.ofNat]
-    rw [zero_at]
-    exact zle_refl _
-  have t := test.allOpen.wk.impE hi
-  have positive := (pos.shift.wk (ψ := lt (var 0) (Syn.shift m))).shift
-  simp only [Fm.shift,subst_le,one,PTm.subst_succ,PTm.subst_zero,subst_scalarAt,Syn.subst_var] at positive
-  refine .allI (.impI (.impI ?_))
-  rw [valuation_at]
-  refine zle_congr (ZT.toZ_eq (finiteValues_at A.scalar (var 1) (var 0) (var 2))).symm rfl ?_
-  rw [scalar_at]
-  exact floor Prf.hyp0 positive.wk.wk ((t.allOpen.wk.wk.impE Prf.hyp1).impE Prf.hyp0)
+  refine finiteValues_each A.scalar m hw (valuation_price_exact hw hu hm hl price) ?_
+  rw [valuation_at,scalar_at]
+  exact floor Prf.hyp0 (row_lower m 1 price.andE₁.andE₁).wk2 (step_of_all (step1_of_all test))
 
 #print axioms checks_of_cost
 #print axioms checks_of_divisor

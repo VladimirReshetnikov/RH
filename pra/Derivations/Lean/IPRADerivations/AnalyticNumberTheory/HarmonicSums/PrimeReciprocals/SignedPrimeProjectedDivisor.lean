@@ -74,18 +74,9 @@ theorem projected_divisor (hw : s.w = column M L) (q : PTm 2) (m : PTm 1)
     Δ ⊢[PRAAx] (finiteValues q).each s m (ZT.ofNat β) := by
   refine projected_family hw q m (H := H) (V := V) (X := X) (Y := Y) (F := F) (B := B)
     (b := b) (k := k) (d := d) (valuation_price hw hd cap pay) ?_
-  refine .allI (.impI (.allI (.impI (.impI ?_))))
+  ipra_enter_only [_row,_range,isPrime]
   rw [valuation_at]
-  have t := tests.allOpen.wk.impE (Prf.hyp0 (φ := lt (var 0) (Syn.shift m)))
-  have shifted : Δ ⊢[PRAAx] le one (scalarAt D (var 0)) := by
-    rw [GRH.TerminalGainPrice.at_variable]
-    exact hd
-  refine projection_test Prf.hyp0 ?_ ((t.allOpen.wk.wk.impE Prf.hyp1).impE Prf.hyp0)
-  have hh := shifted.shift.wk (ψ := lt (var 0) (Syn.shift m))
-  have hh₂ := hh.shift
-  simp only [Fm.shift,subst_le,one,PTm.subst_succ,PTm.subst_zero,
-    GRH.SignedGammaWindowSelection.Grid.subst_scalarAt,Syn.subst_var] at hh₂
-  exact hh₂.wk.wk
+  exact projection_test isPrime (row_lower m 1 hd).wk2 (step_of_all (step1_of_all tests))
 
 #print axioms projection_test
 #print axioms projected_divisor

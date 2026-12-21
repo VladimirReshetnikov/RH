@@ -14,8 +14,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.SignedPrimeHeight
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GRH.SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
-open GRH.TerminalGainPrice (at_variable)
+open GRH.SignedGammaWindowSelection.Grid (scalarAt)
 open RationalPrimeValuation (value)
 open RationalProductValues (subst_pairedOrder)
 open Primes (prime)
@@ -91,19 +90,11 @@ theorem local_tests {Δ : List (Fm PTm 1)} {q p e c m N : PTm 1} {t : PTm 2}
     (hq : Δ ⊢[PRAAx] le two q) (hp : Δ ⊢[PRAAx] le two p)
     (h : Δ ⊢[PRAAx] d.tests t q p e m N c) :
     Δ ⊢[PRAAx] localAllowance t m N c (pairedOrder q p e) := by
-  have hq' : Δ ⊢[PRAAx] le two (scalarAt q (var 0)) := by rw [at_variable]; exact hq
-  have hp' : Δ ⊢[PRAAx] le two (scalarAt p (var 0)) := by rw [at_variable]; exact hp
   unfold localAllowance
-  ipra_enter [hj] with [hq',hp'] using [subst_scalarAt]
-  have row := h.allOpen.wk.impE hj
-  refine .allI (.impI (.impI ?_))
-  have guard := (row.allOpen.wk.wk.impE Prf.hyp1).impE Prf.hyp0
+  ipra_enter_only [_row,_range,isPrime]
   simp only [scalarAt,subst_pairedOrder]
-  refine d.read_bound Prf.hyp0 ?_ ?_ guard
-  · simpa only [Fm.shift,subst_le,scalarAt,Syn.subst_subst,Syn.subst_var,PTm.subst_succ,PTm.subst_zero,
-      two,one,show Fin.succ (1 : Fin 2) = 2 from rfl] using hq'.shift.wk.wk
-  · simpa only [Fm.shift,subst_le,scalarAt,Syn.subst_subst,Syn.subst_var,PTm.subst_succ,PTm.subst_zero,
-      two,one,show Fin.succ (1 : Fin 2) = 2 from rfl] using hp'.shift.wk.wk
+  exact d.read_bound isPrime (row_lower m 2 hq).wk2 (row_lower m 2 hp).wk2
+    (step_of_all (step1_of_all h))
 
 end Evaluation
 

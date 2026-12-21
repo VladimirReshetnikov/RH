@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.SignedPrimeDominance
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.SignedPrimeFiniteValues
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalProjectedValuation
 
 /-! # A common finite price for projected determinant pairings
@@ -16,45 +16,18 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.SignedPrimeHeight
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianRationalRowIndependence (transpose subst_transpose)
-open GRH.TerminalDeterminantProduct (weighted_value)
-open GRH.TerminalGainFold (weighted)
 open GRH.TerminalGainWeight (column)
 open Primes (prime)
-open PolynomialBisection (zle_congr zle_refl)
 open RationalArgmin (rationalEq subst_rationalEq)
 open RationalLocalClearing (restrictionCost subst_restrictionCost det_floor)
 open RationalMatrixAlgebra (matEq matMul integralRect subst_matEq subst_matMul subst_integralRect)
 open RationalMatrixTraceAndProjectors (metricProjector subst_metricProjector)
 open RationalMetricPairing (projected subst_projected projected_cost)
-open RationalPrimeValuation (nonzero value subst_nonzero subst_value congr_value)
+open RationalPrimeValuation (nonzero value subst_nonzero congr_value)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 open SignedBlocks (subst_zle)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-/-- Archimedean cost zero, finite cost the negative valuation of
-`q(i,(p,x))` at the prime p. -/
-def finiteValues (q : PTm 2) : Family :=
-  let h := value (fstT (var 1)) q
-  ⟨0,⟨h.neg,h.pos⟩,one⟩
-
-theorem finiteValues_at (q : PTm 2) (i p x : PTm n) :
-    let A := finiteValues q
-    Γ ⊢[PRAAx] ZT.eq ((weighted A.finite A.weight).val i (pairT p x))
-      (-(value p (inst2 q i (pairT p x)))) := by
-  intro A
-  have e : A.finite.val i (pairT p x) = -(value (fstT (pairT p x)) (inst2 q i (pairT p x))) := by
-    change (-(value (fstT (var 1)) q)).subst ![i,pairT p x] = _
-    simp only [ZT.subst_neg,subst_value,subst_fstT,Syn.subst_var,Matrix.cons_val_one,Matrix.cons_val_zero,inst2]
-  apply ZT.derive
-  rw [weighted_value,e]
-  have oneEq : inst2 A.weight i (pairT p x) = one := by simp [A,finiteValues,inst2]
-  rw [oneEq,ZT.toZ_mul,ZT.toZ_ofNat]
-  have read : Γ ⊢[PRAAx] ZT.eq (value (fstT (pairT p x)) (inst2 q i (pairT p x)))
-      (value p (inst2 q i (pairT p x))) := by
-    ipra_rw [fst_pair p x] using [ZT.subst_eq,subst_value]
-    exact ZT.derive rfl
-  simp only [ZT.toZ_neg,ZT.toZ_eq read,Q.mk_one,map_one,_root_.one_mul]
 
 def projectedTest (p y H V X Y F B b k d : PTm n) (cap : ZT n) :=
   let z := determinant (projected H V X Y b k) k
@@ -85,19 +58,8 @@ theorem projected_family (hw : s.w = column M L) (q : PTm 2) (m : PTm 1)
         projectedTest (var 0) (inst2 q (var 1) (pairT (var 0) (var 2)))
           H V X Y F B b k d (P.val (var 0) (var 2))))) :
     Δ ⊢[PRAAx] (finiteValues q).each s m β := by
-  apply Family.each_of_bound _ hw price
-  unfold Family.dominated Family.below
-  ipra_enter [hi]
-  refine .andI ?_ ?_
-  · have zero_at : (finiteValues q).arch.val (var 0 : PTm 2) (var 1) = ZT.ofNat zero := by
-      change (⟨inst2 zero _ _,inst2 zero _ _⟩ : ZT 2) = _
-      simp [inst2,ZT.ofNat]
-    rw [zero_at]
-    exact zle_refl _
-  have t := tests.allOpen.wk.impE hi
-  refine .allI (.impI (.impI ?_))
-  exact zle_congr (ZT.toZ_eq (finiteValues_at q (var 1) (var 0) (var 2))).symm rfl
-    (projected_bound Prf.hyp0 ((t.allOpen.wk.wk.impE Prf.hyp1).impE Prf.hyp0))
+  refine finiteValues_each q m hw price ?_
+  exact projected_bound Prf.hyp0 (step_of_all (step1_of_all tests))
 
 #print axioms projected_bound
 #print axioms projected_family

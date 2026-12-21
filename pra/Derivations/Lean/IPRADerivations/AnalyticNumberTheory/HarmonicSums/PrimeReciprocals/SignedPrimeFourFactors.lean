@@ -19,12 +19,12 @@ open GRH.TerminalDeterminantProduct (primeMajorant)
 open GRH.TerminalEmbeddingMean (total)
 open GRH.TerminalEmbeddingSource (fees_at)
 open GRH.TerminalGainFold (weighted)
-open GRH.TerminalGainPrice (at_variable)
+open GRH.TerminalGainPrice (at_shift)
 open GRH.SignedGammaWindowSelection.Grid (scalarAt)
 open PolynomialBisection (zle_congr)
 open Primes (prime)
 open RationalDivision (reciprocal subst_reciprocal)
-open RationalPrimeValuation (nonzero value)
+open RationalPrimeValuation (nonzero)
 open SignedBlocks (subst_zle)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -89,21 +89,16 @@ theorem factor_fees_at (A B C D : Family) (m : PTm 1) (p x : PTm n) :
 
 variable {Δ : List (Fm PTm 1)} {m N : PTm 1}
 
-private theorem scalar_shift (t : PTm 1) : scalarAt t (var 1 : PTm 2) = Syn.shift t := by
-  have h := congrArg Syn.shift (at_variable t)
-  simp only [Syn.shift,GRH.SignedGammaWindowSelection.Grid.subst_scalarAt,Syn.subst_var] at h
-  exact h
-
 theorem four_fees {A B C D Y : Family}
     (h : Δ ⊢[PRAAx] belowAtPrimes Y.finiteBody (factorBody A B C D) m N (var 0)) :
     Δ ⊢[PRAAx] primeMajorant (Y.feeSum m) (factorFees A B C D m) N := by
   unfold primeMajorant
   ipra_enter [hi,hp] with [h] using [subst_belowAtPrimes]
   unfold Family.feeSum
-  rw [fees_at,scalar_shift]
+  rw [fees_at,at_shift]
   have eq := factor_fees_at (Γ := prime (var 0) :: lt (var 0) (Syn.shift N) :: Δ.map Fm.shift)
     A B C D m (var 0) (var 1)
-  rw [scalar_shift] at eq
+  rw [at_shift] at eq
   exact zle_congr rfl eq.symm (sum_at_prime h hi hp)
 
 namespace Projection
@@ -123,14 +118,13 @@ theorem ratio_majorant (A : Projection 2) (a x u : PTm 2) {d : PTm 1}
         (finiteValues (A.residual u)) m) N := by
   apply four_fees
   unfold belowAtPrimes belowAt
-  ipra_enter [hi]
-  have t := image.allOpen.wk.impE hi
-  have n := guard.allOpen.wk.impE hi
-  refine .allI (.impI (.impI ?_))
-  have g := (n.allOpen.wk.wk.impE Prf.hyp1).impE Prf.hyp0
-  have h := (t.allOpen.wk.wk.impE Prf.hyp1).impE Prf.hyp0
-  have r := (four_factors Prf.hyp0 h g.andE₁ g.andE₂.andE₁ g.andE₂.andE₂).andE₂.andE₂
-  refine zle_congr ?_ ?_ r
+  ipra_enter_only [_row,_range,isPrime]
+  have g := step_of_all (step1_of_all guard)
+  have h := step_of_all (step1_of_all image)
+  have r := (four_factors isPrime h g.andE₁ g.andE₂.andE₁ g.andE₂.andE₂).andE₂.andE₂
+  refine zle_congr ?_ ?_ r <;>
+    simp only [show Syn.shift (var 0 : PTm 2) = var 1 from rfl,
+      show Syn.shift (Syn.shift (var 0 : PTm 1)) = var 2 from rfl]
   · rw [Family.finiteBody,ZT.toZ_eq (finiteValues_at _ _ _ _),ratio_at]
   · rw [factor_body_at]
     simp only [Family.finiteBody,ZT.toZ_add,ZT.toZ_mul,ZT.toZ_eq (finiteValues_at _ _ _ _),

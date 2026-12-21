@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.SignedPrimeProjection
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.SignedPrimeFiniteValues
 
 /-! # Monotonicity of sums of signed prime charges -/
 
@@ -7,7 +7,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.AnalyticNumberTheory.SignedPrimeHeight
 
 open_ipra
-open LeanProofs.IPRA.Analysis.PolynomialBisection (zle_congr zle_refl zle_scale)
+open LeanProofs.IPRA.Analysis.PolynomialBisection (zle_congr zle_refl zle_trans zle_add zle_scale)
 open GRH.SignedGammaWindowSelection.Grid (scalarAt)
 open GRH.TerminalDeterminantProduct (primeMajorant)
 
@@ -21,21 +21,17 @@ theorem prime_refl (A : ZB) (N : PTm 1) : Γ ⊢[PRAAx] primeMajorant A A N := b
 theorem prime_trans (h : Γ ⊢[PRAAx] primeMajorant A B N)
     (k : Γ ⊢[PRAAx] primeMajorant B C N) : Γ ⊢[PRAAx] primeMajorant A C N := by
   unfold primeMajorant
-  ipra_enter [hi,hp]
-  have h₁ := (h.allOpen.wk.wk.impE hi).impE hp
-  have h₂ := (k.allOpen.wk.wk.impE hi).impE hp
-  ipra_zle zsl h₁ + zsl h₂
+  ipra_enter [_hi,_hp]
+  exact zle_trans (step_of_all h) (step_of_all k)
 
 theorem prime_combine (u : PTm 1) (h : Γ ⊢[PRAAx] primeMajorant A B N)
     (k : Γ ⊢[PRAAx] primeMajorant C D N) :
     Γ ⊢[PRAAx] primeMajorant (combine A C u) (combine B D u) N := by
   unfold primeMajorant
-  ipra_enter [hi,hp]
-  have h₁ := (h.allOpen.wk.wk.impE hi).impE hp
-  have h₂ := (k.allOpen.wk.wk.impE hi).impE hp
+  ipra_enter [_hi,_hp]
   refine zle_congr (ZT.toZ_eq (combine_at A C u (var 0) (var 1))).symm
     (ZT.toZ_eq (combine_at B D u (var 0) (var 1))).symm ?_
-  ipra_zle zsl h₁ + 𝔞 (scalarAt u (var 1))*zsl h₂
+  exact zle_add (step_of_all h) (zle_scale _ (step_of_all k))
 
 theorem finite_arch (t : PTm 2) (m : PTm 1) :
     ZT.toZ Γ ((finiteValues t).archSum m) = 0 :=

@@ -17,8 +17,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.SignedPrimeHeight
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GRH.SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
-open GRH.TerminalGainPrice (at_variable)
+open GRH.SignedGammaWindowSelection.Grid (scalarAt)
 open Primes (prime)
 open RationalBlockTriangular (zeroMat)
 open RationalCenteredFrame (pred_positive)
@@ -99,21 +98,13 @@ theorem tests_of_observations {Δ : List (Fm PTm 1)} {q p c m N : PTm 1} {t : PT
     (hq : Δ ⊢[PRAAx] le two q) (hp : Δ ⊢[PRAAx] le two p)
     (h : Δ ⊢[PRAAx] d.observations U k t q p m N c) :
     Δ ⊢[PRAAx] d.tests t q p (num 4) m N c := by
-  have hq' : Δ ⊢[PRAAx] le two (scalarAt q (var 0)) := by rw [at_variable]; exact hq
-  have hp' : Δ ⊢[PRAAx] le two (scalarAt p (var 0)) := by rw [at_variable]; exact hp
   unfold tests
-  ipra_enter [hj] with [hq',hp'] using [subst_scalarAt]
-  have row := h.allOpen.wk.impE hj
-  refine .allI (.impI (.impI ?_))
-  have guard := (row.allOpen.wk.wk.impE Prf.hyp1).impE Prf.hyp0
+  ipra_enter_only [_row,_range,isPrime]
   rw [show scalarAt (num 4) (var 2 : PTm 3) = num 4 by simp only [scalarAt,PTm.subst_num]]
-  refine d.reads_of_observed (ℓ := var 0) (q := scalarAt q (var 2)) (p := scalarAt p (var 2))
+  exact d.reads_of_observed (ℓ := var 0) (q := scalarAt q (var 2)) (p := scalarAt p (var 2))
     (c := scalarAt c (var 2)) (j := var 1) (z := var 2)
-    (a := -value (var 0) (inst2 t (var 1) (pairT (var 0) (var 2)))) U k Prf.hyp0 ?_ ?_ guard
-  · simpa only [Fm.shift,subst_le,scalarAt,Syn.subst_subst,Syn.subst_var,PTm.subst_succ,PTm.subst_zero,
-      two,one,show Fin.succ (1 : Fin 2) = 2 from rfl] using hq'.shift.wk.wk
-  · simpa only [Fm.shift,subst_le,scalarAt,Syn.subst_subst,Syn.subst_var,PTm.subst_succ,PTm.subst_zero,
-      two,one,show Fin.succ (1 : Fin 2) = 2 from rfl] using hp'.shift.wk.wk
+    (a := -value (var 0) (inst2 t (var 1) (pairT (var 0) (var 2))))
+    U k isPrime (row_lower m 2 hq).wk2 (row_lower m 2 hp).wk2 (step_of_all (step1_of_all h))
 
 #print axioms reads_of_observed
 #print axioms discrete

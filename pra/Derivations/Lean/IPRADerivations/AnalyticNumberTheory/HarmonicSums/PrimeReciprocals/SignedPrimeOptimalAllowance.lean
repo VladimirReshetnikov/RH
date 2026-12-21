@@ -19,7 +19,6 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianRationalSyntheticBounds (natCode subst_natCode)
 open GRH.SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
-open GRH.TerminalGainPrice (at_variable)
 open PrimePowerDyadic (allowance allowance_value allowance_pos subst_allowance)
 open Primes (prime)
 open RationalDivision (reciprocal subst_reciprocal)
@@ -75,18 +74,11 @@ variable {Δ : List (Fm PTm 1)} {H : PTm 1}
 
 theorem repeat_allowance (m N c : PTm 1) (hh : Δ ⊢[PRAAx] le one H) :
     Δ ⊢[PRAAx] localAllowance (reciprocal (natCode (repeatTerm (allowance N H c c)))) m N c H := by
-  have high : Δ ⊢[PRAAx] le one (scalarAt H (var 0)) := by rw [at_variable]; exact hh
-  have read : Syn.shift (Syn.shift N) = scalarAt N (var 2) := by
-    have h := congrArg (fun a : PTm 1 => Syn.shift (Syn.shift a)) (at_variable N)
-    simp only [Syn.shift,subst_scalarAt,Syn.subst_var] at h
-    exact h.symm
   unfold localAllowance
-  ipra_enter [_hj] with [high] using [subst_scalarAt]
-  ipra_enter [hi,hp] with [high] using [subst_scalarAt]
-  unfold Syn.shift at read
-  rw [read] at hi hp high ⊢
+  rw [← scalarAt_two_shifts N]
+  ipra_enter_only [_row,within,isPrime]
   simp only [inst2,subst_reciprocal,subst_natCode]
-  apply optimal_allowance _ hp hi high
+  apply optimal_allowance _ isPrime within (row_lower m 1 hh).wk2
   simpa only [inst2,scalarAt,subst_allowance] using
     repeat_read (Γ := _) (allowance N H c c) (var 1) (var 0) (var 2 : PTm 3)
 
