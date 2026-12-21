@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixDistributivity
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGramPullback
 import IPRADerivations.Core.Chain
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixQuotient
@@ -201,22 +202,7 @@ theorem matMul_sub_right (A B C M K N : PTm n) :
     (matMul_neg_right A C M K N)
   exact matEq_trans p1 p2
 
-theorem transpose_matAdd (A B M N : PTm n) :
-    Γ ⊢[PRAAx] matEq (transpose (matAdd A B M N) M N)
-      (matAdd (transpose A M N) (transpose B M N) N M) N M := by
-  unfold matEq RationalMatrixAlgebra.matEqRow
-  ipra_enter [hi, hj]
-  refine rationalEq_of_eq ((transpose_lookup _ _ _ _ _ hi hj).eqTrans ?_)
-  refine (matAdd_at _ _ _ _ _ _ hj hi).eqTrans (.eqTrans ?_ (matAdd_at _ _ _ _ _ _ hi hj).eqSymm)
-  exact (add_congr (transpose_lookup _ _ _ _ _ hi hj) (transpose_lookup _ _ _ _ _ hi hj)).eqSymm
-
-theorem transpose_matNeg (A M N : PTm n) :
-    Γ ⊢[PRAAx] matEq (transpose (matNeg A M N) M N) (matNeg (transpose A M N) N M) N M := by
-  unfold matEq RationalMatrixAlgebra.matEqRow
-  ipra_enter [hi, hj]
-  refine rationalEq_of_eq ((transpose_lookup _ _ _ _ _ hi hj).eqTrans ?_)
-  refine (matNeg_at _ _ _ _ _ hj hi).eqTrans (.eqTrans ?_ (matNeg_at _ _ _ _ _ hi hj).eqSymm)
-  exact (negative_congr (transpose_lookup _ _ _ _ _ hi hj)).eqSymm
+export RationalMatrixDistributivity (transpose_matAdd transpose_matNeg)
 
 theorem transpose_matSub (A B M N : PTm n) :
     Γ ⊢[PRAAx] matEq (transpose (matSub A B M N) M N)

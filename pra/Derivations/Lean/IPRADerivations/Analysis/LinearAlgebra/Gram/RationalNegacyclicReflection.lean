@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixDistributivity
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalNegacyclicAlgebra
 
 /-! # Conjugation reflects the exponent and squares to the identity -/
@@ -11,11 +12,9 @@ namespace LeanProofs.IPRA.Analysis.RationalNegacyclic
 open_ipra
 
 open RationalBlockTriangular (matNeg subst_matNeg matNeg_congr_matEq)
-open RationalLocalExceptional (matMul_neg_right)
+open RationalMatrixDistributivity (matMul_neg_right matNeg_neg)
 open RationalMatrixAlgebra
 open RationalStarAlgebraTraceForm (colOfMat subst_colOfMat stdCol subst_stdCol matMul_stdCol)
-open private matNeg_neg from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {i j h t r u : PTm n}
 

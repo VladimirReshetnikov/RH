@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixDistributivity
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixProducts
 import IPRADerivations.Core.Chain
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixQuotient
@@ -59,8 +60,8 @@ open GaussianRationalMatrixFiniteSums (scalarData scalarBody subst_scalarData sc
 open GaussianRationalRowIndependence (transpose transpose_lookup subst_transpose)
 open GaussianRationalSyntheticBounds (natCode subst_natCode natCode_represents add_monotone)
 open RationalAlgebra
-  (add_congr multiply_congr negative_congr add_commutative add_associative multiply_commutative
-   multiply_associative negative_involution positive_product)
+  (add_congr multiply_congr add_commutative add_associative multiply_commutative multiply_associative
+   positive_product)
 open RationalArgmin
   (rationalLE rationalEq subst_rationalLE subst_rationalEq reflexive antisymm transitive eq_le
    rationalLE_congr rationalEq_congr)
@@ -68,9 +69,9 @@ open RationalArithmetic (add multiply negative recode represents order_of_repres
   subst_add subst_multiply subst_negative)
 open RationalRepresentations (represents_self represents_add)
 open RationalBlockTriangular
-  (zeroMat subst_zeroMat zeroMat_at matNeg subst_matNeg matNeg_at matAdd subst_matAdd matAdd_at
-   matAdd_congr_matEq matAdd_zero_left matAdd_zero_right matAdd_neg_cancel matAdd_comm matAdd_assoc
-   matEq_hcatMat matMul_zero_left matMul_zero_right matMul_vcat_left transpose_hcatMat transpose_subMat)
+  (zeroMat subst_zeroMat zeroMat_at matNeg subst_matNeg matAdd subst_matAdd matAdd_at matAdd_congr_matEq
+   matAdd_zero_left matAdd_zero_right matAdd_neg_cancel matAdd_comm matAdd_assoc matEq_hcatMat
+   matMul_zero_left matMul_zero_right matMul_vcat_left transpose_hcatMat transpose_subMat)
 open RationalBlockMatrices
   (subMat subst_subMat subMat_at hcatMat subst_hcatMat hcatMat_left hcatMat_right vcatMat subst_vcatMat)
 open RationalBlockSchur (blockSchur subst_blockSchur)
@@ -110,9 +111,10 @@ open RationalPositiveDefiniteInverse
    symmetric_to_matEq_transpose bilinearForm subst_bilinearForm quadForm subst_quadForm
    short_vector_coord_box_bound stdBasisVec subst_stdBasisVec stdBasisVec_at bilinearForm_stdBasisVec
    pd_diag_positive)
+open RationalMatrixDistributivity (matMul_add_left matMul_add_right)
 open RationalMatrixTraceAndProjectors
-  (matSub subst_matSub matSub_congr_matEq matSub_zero_right matSub_zero_left matSub_self matAdd_sub_cancel
-   matMul_sub_left matMul_sub_right matTrace subst_matTrace matTrace_congr_matEq matTrace_id matTrace_add
+  (matSub subst_matSub matSub_congr_matEq matSub_zero_right matSub_self matAdd_sub_cancel matMul_sub_left
+   matMul_sub_right matTrace subst_matTrace matTrace_congr_matEq matTrace_id matTrace_add
    matTrace_mul_cyclic metricGram subst_metricGram metricProjector subst_metricProjector
    metricComplementProjector subst_metricComplementProjector metricGram_symmetric metricProjector_mul_V
    metricComplement_idempotent metricComplement_self_adjoint metricProjector_complement_zero
@@ -2013,71 +2015,6 @@ theorem positivePivots_gramMatrix_of_nonzero_det (G B m : PTm n)
     (positivePivots_metricGram_of_leftInv G (ratInv B m) B m m hGsym hGpos (ratInv_mul_left B m hBnz))
 
 /-! ## Section 2: `G`-Orthogonal Projector Uniqueness and Subspace Algebra -/
-
-private theorem matNeg_neg (A M N : PTm n) :
-    Γ ⊢[PRAAx] matEq (matNeg (matNeg A M N) M N) A M N := by
-  refine matEq_intro _ _ M N ?_
-  let A₂ := Syn.shift (Syn.shift A)
-  let M₂ := Syn.shift (Syn.shift M)
-  let N₂ := Syn.shift (Syn.shift N)
-  let i : PTm (n + 2) := var 1
-  let j : PTm (n + 2) := var 0
-  let Δ := lt j N₂ :: lt i M₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hi : Δ ⊢[PRAAx] lt i M₂ := Prf.hyp1
-  have hj : Δ ⊢[PRAAx] lt j N₂ := Prf.hyp0
-  have eq := (matNeg_at (matNeg A₂ M₂ N₂) M₂ N₂ i j hi hj).eqTrans
-    ((negative_congr (matNeg_at A₂ M₂ N₂ i j hi hj)).eqTrans
-      (negative_involution (cell A₂ i j)))
-  simpa only [Δ, A₂, M₂, N₂, i, j, Syn.shift, subst_matNeg] using
-    rationalEq_trans (rationalEq_of_eq eq) (rationalEq_recode (cell A₂ i j))
-
-private theorem matMul_neg_right (A B M K N : PTm n) :
-    Γ ⊢[PRAAx] matEq (matMul A (matNeg B K N) M K N) (matNeg (matMul A B M K N) M N) M N := by
-  have hSubB := matSub_zero_left (Γ := Γ) B K N
-  have hSubAB := matSub_zero_left (Γ := Γ) (matMul A B M K N) M N
-  have h1 := matMul_congr_right A M K N (matEq_symm hSubB)
-  have h2 := matMul_sub_right (Γ := Γ) A (zeroMat K N) B M K N
-  have h3 := matSub_congr_matEq (matMul_zero_right (Γ := Γ) M K N A) (matEq_refl (Γ := Γ) (matMul A B M K N) M N)
-  exact ipra_chain matEq_trans [h1, h2, h3, hSubAB]
-
-private theorem matMul_neg_left (A B M K N : PTm n) :
-    Γ ⊢[PRAAx] matEq (matMul (matNeg A M K) B M K N) (matNeg (matMul A B M K N) M N) M N := by
-  have hSubA := matSub_zero_left (Γ := Γ) A M K
-  have hSubAB := matSub_zero_left (Γ := Γ) (matMul A B M K N) M N
-  have h1 := matMul_congr_left B M K N (matEq_symm hSubA)
-  have h2 := matMul_sub_left (Γ := Γ) (zeroMat M K) A B M K N
-  have h3 := matSub_congr_matEq (matMul_zero_left (Γ := Γ) M K N B) (matEq_refl (Γ := Γ) (matMul A B M K N) M N)
-  exact ipra_chain matEq_trans [h1, h2, h3, hSubAB]
-
-private theorem matMul_add_right (A B C M K N : PTm n) :
-    Γ ⊢[PRAAx] matEq (matMul A (matAdd B C K N) M K N)
-      (matAdd (matMul A B M K N) (matMul A C M K N) M N) M N := by
-  have hB : Γ ⊢[PRAAx] matEq (matAdd B C K N) (matSub B (matNeg C K N) K N) K N := by
-    unfold matSub
-    exact matEq_symm (matAdd_congr_matEq (matEq_refl B K N) (matNeg_neg C K N))
-  have h1 := matMul_congr_right A M K N hB
-  have h2 := matMul_sub_right (Γ := Γ) A B (matNeg C K N) M K N
-  have h3 := matSub_congr_matEq (matEq_refl (Γ := Γ) (matMul A B M K N) M N) (matMul_neg_right (Γ := Γ) A C M K N)
-  have h4 : Γ ⊢[PRAAx] matEq (matSub (matMul A B M K N) (matNeg (matMul A C M K N) M N) M N)
-      (matAdd (matMul A B M K N) (matMul A C M K N) M N) M N := by
-    unfold matSub
-    exact matAdd_congr_matEq (matEq_refl (matMul A B M K N) M N) (matNeg_neg (matMul A C M K N) M N)
-  exact ipra_chain matEq_trans [h1, h2, h3, h4]
-
-private theorem matMul_add_left (A B C M K N : PTm n) :
-    Γ ⊢[PRAAx] matEq (matMul (matAdd A B M K) C M K N)
-      (matAdd (matMul A C M K N) (matMul B C M K N) M N) M N := by
-  have hA : Γ ⊢[PRAAx] matEq (matAdd A B M K) (matSub A (matNeg B M K) M K) M K := by
-    unfold matSub
-    exact matEq_symm (matAdd_congr_matEq (matEq_refl A M K) (matNeg_neg B M K))
-  have h1 := matMul_congr_left C M K N hA
-  have h2 := matMul_sub_left (Γ := Γ) A (matNeg B M K) C M K N
-  have h3 := matSub_congr_matEq (matEq_refl (Γ := Γ) (matMul A C M K N) M N) (matMul_neg_left (Γ := Γ) B C M K N)
-  have h4 : Γ ⊢[PRAAx] matEq (matSub (matMul A C M K N) (matNeg (matMul B C M K N) M N) M N)
-      (matAdd (matMul A C M K N) (matMul B C M K N) M N) M N := by
-    unfold matSub
-    exact matAdd_congr_matEq (matEq_refl (matMul A C M K N) M N) (matNeg_neg (matMul B C M K N) M N)
-  exact ipra_chain matEq_trans [h1, h2, h3, h4]
 
 theorem orthProjector_congr_matEq {G P P' m : PTm n}
     (hPP' : Γ ⊢[PRAAx] matEq P P' m m) (hP : Γ ⊢[PRAAx] orthProjector G P m) :

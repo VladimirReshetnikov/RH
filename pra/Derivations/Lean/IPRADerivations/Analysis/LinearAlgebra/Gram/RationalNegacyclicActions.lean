@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixDistributivity
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalNegacyclicTables
 
 /-! # Action of the shifts and involution on signed powers -/
@@ -10,12 +11,10 @@ namespace LeanProofs.IPRA.Analysis.RationalNegacyclic
 
 open_ipra
 
-open RationalBlockTriangular (matNeg subst_matNeg matNeg_congr_matEq)
-open RationalLocalExceptional (matMul_neg_left matMul_neg_right)
+open RationalBlockTriangular (subst_matNeg matNeg_congr_matEq)
+open RationalMatrixDistributivity (matMul_neg_right matNeg_neg)
 open RationalMatrixAlgebra
-open RationalStarAlgebraTraceForm (colOfMat subst_colOfMat stdCol subst_stdCol matMul_stdCol)
-open private matNeg_neg from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
+open RationalStarAlgebraTraceForm (subst_colOfMat stdCol subst_stdCol matMul_stdCol)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {i j h t r u : PTm n}
 

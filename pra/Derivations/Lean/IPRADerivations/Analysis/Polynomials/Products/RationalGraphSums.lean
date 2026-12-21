@@ -1,4 +1,4 @@
-import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalExceptional
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixDistributivity
 import IPRADerivations.Analysis.Polynomials.Products.RationalCompressedWeights
 import IPRADerivations.Analysis.Polynomials.Products.RationalWeightedGraph
 
@@ -22,7 +22,7 @@ open GaussianPolynomialDeterminantTerms (subst_cell)
 open RationalBlockTriangular (matAdd subst_matAdd matAdd_congr_matEq integralRect_matAdd)
 open RationalDivision (rationalEq_refl rationalEq_of_eq)
 open RationalIntegralColumns (weightedTail weightedRow subst_weightedTail)
-open RationalLocalExceptional (matMul_add_left scaleMat_add)
+open RationalMatrixDistributivity (matMul_add_left scaleMat_add)
 open RationalLocalInversion (integral_scale_at wellFormedRect_scaleMat scaleMat_congr_matEq)
 open RationalMatrixAlgebra
 open RationalScalarRows (compressedTable)

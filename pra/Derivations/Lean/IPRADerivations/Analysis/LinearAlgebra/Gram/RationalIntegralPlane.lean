@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalUnimodularGram
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalIntegralInverse
-import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalExceptional
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixDistributivity
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockProducts
 
 /-! # Integral planes with a prescribed last block
@@ -23,13 +23,12 @@ open RationalBlockTriangular (zeroMat matNeg matMul_zero_left matMul_zero_right
 open RationalDeterminantPrimeIntegral (integerMatrix determinant_denominator_one)
 open RationalDivision (rationalEq_trans rationalEq_symm)
 open RationalIntegralBlocks (inversePair integer_zero integer_identity integer_neg integer_hcat integer_vcat)
-open RationalLocalExceptional (matMul_neg_left matMul_neg_right)
+open RationalMatrixDistributivity (matMul_neg_left matMul_neg_right matNeg_neg)
 open RationalMatrixAlgebra
 open RationalOrthogonalBasis (natCode_inj)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
 open RationalUnimodularGram (abs_det)
 open private abs_integer from IPRADerivations.Analysis.LinearAlgebra.Gram.RationalUnimodularGram
-open private matNeg_neg from IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {W V h : PTm n}
 

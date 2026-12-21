@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSkewSolution
-import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalExceptional
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixDistributivity
 
 /-! # Cancellation in the skew correction on prescribed columns -/
 
@@ -13,14 +13,13 @@ open_ipra
 open GaussianRationalRowIndependence (transpose subst_transpose)
 open RationalBlockTriangular (matAdd subst_matAdd matAdd_congr_matEq zeroMat subst_zeroMat)
 open RationalMatrixAlgebra
-open RationalMatrixTraceAndProjectors (matSub subst_matSub matSub_congr_matEq matMul_sub_left
-  transpose_matSub transpose_matAdd matSub_zero_right)
-open RationalLocalOptimalCarry (transpose_matMul transpose_transpose transpose_congr_matEq)
+open RationalMatrixTraceAndProjectors (subst_matSub matSub_congr_matEq matMul_sub_left matSub_zero_right)
+open RationalLocalOptimalCarry (transpose_matMul)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 variable {P X A D K B C p r : PTm n}
 open RationalBlockTriangular (matMul_zero_left matMul_zero_right)
-open RationalLocalExceptional (matMul_add_left matMul_add_right)
+open RationalMatrixDistributivity (matMul_add_left matMul_add_right)
 
 private theorem product {U : PTm n} (A X : PTm n)
     (act : Γ ⊢[PRAAx] matEq (matMul U P p p r) (matMul D K p r r) p r) :

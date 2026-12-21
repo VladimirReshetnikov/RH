@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalIntegralProduct
-import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalExceptional
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixDistributivity
 
 /-! # An integral section of the transpose from a split stack
 
@@ -18,7 +18,7 @@ open RationalBlockTriangular (matNeg subst_matNeg matMul_vcat_left matNeg_congr_
   matEq_vcatMat transpose_identityMat)
 open RationalIntegralBlocks (integerRect subst_integerRect integer_identity integer_mul
   integer_neg integer_vcat rectTests integral_of_integer integer_of_rectTests)
-open RationalLocalExceptional (matMul_neg_left)
+open RationalMatrixDistributivity (matMul_neg_left)
 open RationalLocalOptimalCarry (integralRect_transpose transpose_congr_matEq transpose_matMul)
 open RationalMatrixAlgebra
 

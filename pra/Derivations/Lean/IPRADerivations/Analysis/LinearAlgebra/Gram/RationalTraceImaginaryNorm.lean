@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixDistributivity
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceComplexGram
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalRealScalar
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockPivotLeft
@@ -23,13 +24,12 @@ open RationalBlockTriangular (matAdd subst_matAdd matNeg matNeg_congr_matEq tran
 open RationalBorderMetric (cross gram_two_squares)
 open RationalDivision (rationalEq_of_eq)
 open RationalLiftChainExchange (metricGram_id_basis)
-open RationalLocalExceptional (matMul_neg_left matMul_neg_right)
+open RationalMatrixDistributivity (matMul_neg_left matMul_neg_right matNeg_neg)
 open RationalLocalInversion (scaleMat subst_scaleMat scaleMat_congr_matEq)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (metricGram subst_metricGram)
 open RationalStarAlgebraTraceForm (isStarAlg basisTraceGram subst_basisTraceGram regRep subst_regRep inRegAlg_regRep
   basisTraceGram_adjoint_regRep regRep_congr_matEq regRep_neg)
-open private matNeg_neg from IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {E a C i h x y N : PTm n}
 

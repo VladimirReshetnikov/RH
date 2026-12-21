@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixDistributivity
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalKernelTail
 
 /-! # The leading square block and the negative of the last row
@@ -10,14 +11,13 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.RationalKernelTail
 
 open_ipra
+open RationalMatrixDistributivity (matNeg_neg)
 open RationalBlockMatrices (subMat subst_subMat vcatMat)
 open RationalBlockTriangular (matNeg subst_matNeg matEq_vcatMat)
 open RationalDeterminantPrimeIntegral (integerMatrix)
 open RationalIntegralBlocks (integerRect integer_neg)
 open RationalLocalDefect (matEq_vcat_subMat)
 open RationalMatrixAlgebra (matEq matEq_trans matEq_refl matEq_symm)
-open private matNeg_neg from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 variable {A p : PTm n}

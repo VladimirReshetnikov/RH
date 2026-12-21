@@ -1,4 +1,4 @@
-import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalExceptional
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixDistributivity
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameFactorMetric
 
 /-! # A common fixed space is closed under sums of column spans -/
@@ -10,7 +10,7 @@ namespace LeanProofs.IPRA.Analysis.RationalSplitColumn
 open_ipra
 open RationalBlockMatrices (hcatMat)
 open RationalBlockTriangular (matAdd matAdd_congr_matEq matEq_hcatMat)
-open RationalLocalExceptional (matMul_add_right)
+open RationalMatrixDistributivity (matMul_add_right)
 open RationalLocalLattice (matMul_hcat_right)
 open RationalMatrixAlgebra
 

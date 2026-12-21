@@ -1,4 +1,4 @@
-import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalExceptional
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixDistributivity
 
 /-! # Restriction of a frame decomposition to a kernel
 
@@ -11,7 +11,7 @@ namespace LeanProofs.IPRA.Analysis.RationalFrameTransport
 
 open_ipra
 open RationalBlockTriangular (matAdd zeroMat matMul_zero_right matAdd_congr_matEq matAdd_zero_right)
-open RationalLocalExceptional (matMul_add_left)
+open RationalMatrixDistributivity (matMul_add_left)
 open RationalMatrixAlgebra
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

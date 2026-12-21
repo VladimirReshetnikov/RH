@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalIntegralProduct
-import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalExceptional
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixDistributivity
 import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.NaturalAgreement
 
 /-! # Transporting columns through a factored block
@@ -19,7 +19,7 @@ open RationalBlockTriangular (matMul_hcat_vcat matAdd_congr_matEq)
 open RationalDeterminantPrimeIntegral (integerMatrix)
 open RationalIntegralBlocks (integerRect subst_integerRect integer_mul integer_vcat
   rectTests integral_of_integer integer_of_rectTests)
-open RationalLocalExceptional (matMul_add_left)
+open RationalMatrixDistributivity (matMul_add_left)
 open RationalLocalInversion (scaleMat subst_scaleMat scaleMat_mul_left integralRect_scaleMat)
 open RationalMatrixAlgebra
 open RationalPrimeDivisibility (nat_integral)

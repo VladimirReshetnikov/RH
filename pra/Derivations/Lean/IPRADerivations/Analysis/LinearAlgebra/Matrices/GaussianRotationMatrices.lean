@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixDistributivity
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianMatrixPartsAdjoint
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianRotationTests
 
@@ -19,11 +20,9 @@ open SpreadCodedMatrixAlgebra (matId subst_matId matSub subst_matSub)
 open SpreadOrthogonalProjector (adjoint subst_adjoint)
 open GaussianRationalRightMapRank (rightMap subst_rightMap)
 open RationalBlockTriangular (matAdd_congr_matEq matNeg_congr_matEq)
-open RationalLocalExceptional (matMul_neg_left)
+open RationalMatrixDistributivity (matMul_neg_left matNeg_neg)
 open RationalMatrixAlgebra
-open RationalMatrixTraceAndProjectors (matSub_congr_matEq)
 open RationalRealification (adjoint_id_metric realPart imagPart)
-open private matNeg_neg from IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {T Z X Y P Q : PTm 2}
   {m s k A B C D U V W t z x y p q J : PTm n}

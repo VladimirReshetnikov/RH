@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalIntegralProduct
-import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalExceptional
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixDistributivity
 
 /-! # Integral witnesses from a frame in a rational image
 
@@ -16,7 +16,7 @@ open GaussianRationalSyntheticBounds (natCode)
 open RationalBlockTriangular (matAdd subst_matAdd matAdd_congr_matEq)
 open RationalDivision (rationalEq_refl)
 open RationalIntegralBlocks (integerRect integer_mul integer_add)
-open RationalLocalExceptional (matMul_add_right)
+open RationalMatrixDistributivity (matMul_add_right)
 open RationalLocalInversion (scaleMat scaleMat_congr_matEq)
 open RationalMatrixAlgebra
 

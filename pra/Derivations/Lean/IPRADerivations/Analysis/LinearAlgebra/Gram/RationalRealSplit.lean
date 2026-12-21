@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSelectedFactorization
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalIdentityMetric
-import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalExceptional
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixDistributivity
 
 /-! # A basis of fixed columns from an involution
 
@@ -15,8 +15,8 @@ namespace LeanProofs.IPRA.Analysis.RationalCoupled
 
 open_ipra
 open RationalBlockTriangular (matAdd matNeg matAdd_congr_matEq matAdd_comm matNeg_congr_matEq)
-open RationalIndependentColumns (selectedRank selected_factorization columnSelector reader coordinates)
-open RationalLocalExceptional (matMul_add_right matMul_neg_left)
+open RationalIndependentColumns (selectedRank selected_factorization columnSelector reader)
+open RationalMatrixDistributivity (matMul_add_right matMul_neg_left)
 open RationalMatrixAlgebra
 open RationalOrthogonalBasis (absorbBasis)
 

@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixDistributivity
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceDualColumns
 
 /-! # An integral left inverse for the signed standard columns -/
@@ -11,12 +12,11 @@ namespace LeanProofs.IPRA.Analysis.RationalIntegralPlane
 open_ipra
 open RationalBlockMatrices (subst_subMat)
 open RationalBlockPartitions (bot lower)
-open RationalBlockTriangular (zeroMat matNeg subst_matNeg matNeg_congr_matEq)
+open RationalBlockTriangular (matNeg subst_matNeg matNeg_congr_matEq)
 open RationalIntegralBlocks (integerRect integer_identity integer_zero integer_hcat integer_mul integer_neg
   subst_integerRect)
-open RationalLocalExceptional (matMul_neg_left)
+open RationalMatrixDistributivity (matMul_neg_left matNeg_neg)
 open RationalMatrixAlgebra
-open private matNeg_neg from IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {p h r d : PTm n}
 

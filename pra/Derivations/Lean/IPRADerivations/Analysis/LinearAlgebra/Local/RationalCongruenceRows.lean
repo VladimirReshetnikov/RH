@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalBorderScale
-import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalExceptional
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixDistributivity
 
 /-! # Congruence equations as a kernel with extra coordinates
 
@@ -17,7 +17,7 @@ open RationalBlockTriangular (zeroMat matNeg matMul_hcat_vcat matMul_zero_right
   matAdd_congr_matEq matAdd_zero_left matAdd_neg_cancel)
 open RationalBorderScale (border)
 open RationalDivision (rationalEq_refl)
-open RationalLocalExceptional (matMul_neg_right)
+open RationalMatrixDistributivity (matMul_neg_right)
 open RationalLocalInversion (scaleMat scaleMat_mul_right scaleMat_congr_matEq)
 open RationalMatrixAlgebra
 

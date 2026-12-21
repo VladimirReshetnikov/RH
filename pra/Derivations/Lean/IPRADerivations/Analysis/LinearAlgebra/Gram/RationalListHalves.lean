@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixDistributivity
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSharedListRows
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSignedHalves
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBorderRestriction
@@ -16,14 +17,13 @@ namespace LeanProofs.IPRA.Analysis.RationalMetricGraph.Coordinates
 
 open_ipra
 open RationalBlockMatrices (hcatMat subMat)
-open RationalBlockTriangular (zeroMat matNeg matMul_hcat_vcat matAdd_congr_matEq
-  matAdd_zero_left matEq_hcatMat matNeg_congr_matEq matMul_zero_right)
+open RationalBlockTriangular
+  (matMul_hcat_vcat matAdd_congr_matEq matAdd_zero_left matEq_hcatMat matNeg_congr_matEq matMul_zero_right)
 open RationalBorderMetric (signedHalf firstHalf secondHalf)
 open RationalBorderedColumns (initial first_columns hcat_direct extend)
 open RationalLocalDefect (matEq_hcat_subMat matEq_subMat_hcat_left)
-open RationalLocalExceptional (matMul_neg_right matMul_neg_left)
+open RationalMatrixDistributivity (matMul_neg_right matMul_neg_left matNeg_neg)
 open RationalMatrixAlgebra
-open private matNeg_neg from IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {W P F X Y d j k h : PTm n}
 

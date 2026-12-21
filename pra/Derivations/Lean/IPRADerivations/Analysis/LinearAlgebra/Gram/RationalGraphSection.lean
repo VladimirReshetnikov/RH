@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSquareInverse
-import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalExceptional
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixDistributivity
 
 /-! # Reading a graph through a section in the constraint kernel
 
@@ -14,7 +14,7 @@ open_ipra
 open RationalBlockTriangular (matAdd zeroMat matMul_zero_left matMul_zero_right
   matAdd_congr_matEq matAdd_zero_right)
 open RationalIndependentColumns (right_of_equal_width)
-open RationalLocalExceptional (matMul_add_left)
+open RationalMatrixDistributivity (matMul_add_left)
 open RationalMatrixAlgebra
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

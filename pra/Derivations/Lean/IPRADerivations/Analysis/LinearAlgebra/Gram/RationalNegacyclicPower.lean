@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixDistributivity
 import IPRADerivations.Foundations.GuardedTotalization
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalOrderPairing
 
@@ -10,14 +11,13 @@ set_option maxRecDepth 22000
 namespace LeanProofs.IPRA.Analysis.RationalNegacyclic
 
 open_ipra
+open RationalMatrixDistributivity (matNeg_neg)
 
 open LeanProofs.IPRA.Foundations.BoundedFormulas (not_of_one not_of_zero)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_one sel_zero)
 open RationalBlockTriangular (matNeg subst_matNeg matNeg_congr_matEq)
 open RationalMatrixAlgebra
 open RationalStarAlgebraTraceForm (stdCol subst_stdCol)
-open private matNeg_neg from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {h j : PTm n}
 

@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixDistributivity
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMinorReader
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSharedFrameProducts
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalJacobi
@@ -23,10 +24,9 @@ open RationalBorderPairing (vcat_zero)
 open RationalBorderScale (border)
 open RationalImageIntersection (directSum)
 open RationalKernelProduct (scalar_rows)
-open RationalLocalExceptional (matMul_neg_left matMul_neg_right)
+open RationalMatrixDistributivity (matMul_neg_left matMul_neg_right matNeg_neg)
 open RationalLocalJacobi (matMul_vcat_hcat_blocks matEq_blocks)
 open RationalMatrixAlgebra
-open private matNeg_neg from IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {F B p h r d : PTm n}
 

@@ -1,4 +1,4 @@
-import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalExceptional
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixDistributivity
 
 /-! # Recover a matrix from two systems of linear coordinates
 
@@ -11,7 +11,7 @@ namespace LeanProofs.IPRA.Analysis.RationalMatrixAlgebra
 
 open_ipra
 open RationalBlockTriangular (matAdd matAdd_congr_matEq)
-open RationalLocalExceptional (matMul_add_left)
+open RationalMatrixDistributivity (matMul_add_left)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {H Q X T d s m A B N : PTm n}
 

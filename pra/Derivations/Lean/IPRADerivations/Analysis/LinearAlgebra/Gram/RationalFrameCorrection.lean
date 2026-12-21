@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixDistributivity
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameEvaluation
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalStackInclusion
 
@@ -14,6 +15,7 @@ set_option maxRecDepth 14000
 namespace LeanProofs.IPRA.Analysis.RationalMetricGraph.Coordinates
 
 open_ipra
+open RationalMatrixDistributivity (matNeg_neg)
 open RationalBlockMatrices (vcatMat blockDiagMat)
 open RationalBlockTriangular (matNeg matNeg_congr_matEq matMul_vcat_left matEq_vcatMat
   matMul_blockDiag_vcat zeroMat)
@@ -24,7 +26,6 @@ open RationalKernelProduct (cancel_left)
 open RationalMatrixAlgebra
 open RationalPrimeValuation (nonzero)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
-open private matNeg_neg from IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {G F B C r h d V m : PTm n}
 

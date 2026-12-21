@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixDistributivity
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalNegacyclicTrace
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalNegacyclicReflection
 
@@ -11,19 +12,16 @@ namespace LeanProofs.IPRA.Analysis.RationalNegacyclic
 
 open_ipra
 
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open GaussianPolynomialDeterminantTerms (cell)
 open GaussianRationalSyntheticBounds (natCode)
 open RationalArgmin (rationalEq)
 open RationalBlockTriangular (matNeg subst_matNeg matNeg_congr_matEq)
 open RationalDivision (rationalEq_trans rationalEq_of_eq)
 open RationalGaussianEmbedding (scalarZero)
-open RationalLocalExceptional (matMul_neg_left)
+open RationalMatrixDistributivity (matMul_neg_left matNeg_neg)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (matTrace subst_matTrace matTrace_congr_matEq matTrace_id)
 open RationalStarAlgebraTraceForm (basisTraceGram basisTraceGram_at)
-open private matNeg_neg from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {h i j t : PTm n}
 

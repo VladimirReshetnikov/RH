@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixDistributivity
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalNegacyclicComposition
 import IPRADerivations.DiophantineNumberTheory.ModularCertificate
 
@@ -15,10 +16,8 @@ namespace LeanProofs.IPRA.Analysis.RationalNegacyclic
 
 open_ipra
 open RationalBlockTriangular (matNeg_congr_matEq)
-open RationalLocalExceptional (matMul_neg_right)
+open RationalMatrixDistributivity (matMul_neg_right matNeg_neg)
 open RationalMatrixAlgebra
-open private matNeg_neg from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {h i j : PTm n}
 

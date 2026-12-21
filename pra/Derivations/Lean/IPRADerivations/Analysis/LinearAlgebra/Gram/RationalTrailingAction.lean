@@ -1,4 +1,4 @@
-import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalExceptional
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixDistributivity
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalDefect
 
 /-! # Transferring a solution through two maps
@@ -17,7 +17,7 @@ open RationalBlockTriangular (matNeg zeroMat matMul_hcat_vcat matAdd_congr_matEq
   matAdd_zero_left matMul_zero_right)
 open RationalDivision (rationalEq_refl)
 open RationalLocalDefect (matMul_subMat_rows matEq_subMat)
-open RationalLocalExceptional (matMul_neg_left)
+open RationalMatrixDistributivity (matMul_neg_left)
 open RationalLocalInversion (scaleMat scaleMat_mul_right scaleMat_congr_matEq)
 open RationalMatrixAlgebra
 

@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixDistributivity
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalNegacyclicStar
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMetricPairing
 
@@ -13,14 +14,12 @@ namespace LeanProofs.IPRA.Analysis.RationalNegacyclic
 open_ipra
 open GaussianRationalRowIndependence (transpose)
 open RationalBlockTriangular (matNeg matNeg_congr_matEq)
-open RationalLocalExceptional (matMul_neg_left)
+open RationalMatrixDistributivity (matMul_neg_left matNeg_neg)
 open RationalLocalOptimalCarry (transpose_congr_matEq)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (metricGram)
 open RationalStarAlgebraTraceForm (basisTraceGram subst_basisTraceGram basisTraceGram_adjoint_regRep
   stdCol matMul_stdCol regRep_congr_matEq regRep_stdCol)
-open private matNeg_neg from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {i h : PTm n}
 

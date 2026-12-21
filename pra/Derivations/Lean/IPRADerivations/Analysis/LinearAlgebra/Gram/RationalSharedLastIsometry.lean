@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixDistributivity
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceRetainedWeight
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalBorderGram
 
@@ -15,6 +16,7 @@ set_option maxRecDepth 17000
 namespace LeanProofs.IPRA.Analysis
 
 open_ipra
+open RationalMatrixDistributivity (matNeg_neg)
 open RationalGramPullback (metricGram_id_basis metricGram_pullback)
 open GaussianRationalSyntheticBounds (natCode)
 open RationalBlockMatrices (vcatMat)
@@ -25,7 +27,6 @@ open RationalLocalInversion (scaleMat)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (metricGram)
 open RationalMetricPairing (transported_gram)
-open private matNeg_neg from IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {J D F B X Y V d p r h s N T : PTm n}
 

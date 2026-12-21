@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixDistributivity
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSharedListRows
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPerpendicularColumns
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceFrameRows
@@ -18,7 +19,7 @@ open RationalBlockTriangular (zeroMat matNeg_congr_matEq matAdd_zero_left)
 open RationalBorderMetric (pairRows row_perp)
 open RationalCayley (perpendicular)
 open RationalLocalDefect (matEq_eq_matNeg_of_matAdd_zero)
-open RationalLocalExceptional (matMul_neg_right)
+open RationalMatrixDistributivity (matMul_neg_right matNeg_neg)
 open RationalLocalInversion (scaleMat)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (metricGram)
@@ -26,7 +27,6 @@ open RationalMetricGraph (Coordinates trace_symmetric scale_symmetric)
 open RationalMetricGraph.Coordinates (chart_symmetric)
 open RationalStarAlgebraTraceForm (traceForm)
 open RationalSymmetricFactorization (symmetric)
-open private matNeg_neg from IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
 open RationalOrthogonalBasis (subMat_full)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {F J L d p r g h P T N s u : PTm n}

@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixDistributivity
 import IPRADerivations.Foundations.AntitoneBits
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixProducts
 import IPRADerivations.Core.Chain
@@ -17,9 +18,6 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalDeterminantValuation
 General `p`-local linear algebra module outside `GRH/` supplying the finite local
 linear algebra mechanisms from `rh_price.tex` (§§359–378) and `rh_reference.tex` (§66):
 
-- **Section 0 (Matrix ring distributivity & inverse uniqueness)**:
-  `matMul_add_right`, `matMul_add_left`, `matNeg_eq_scaleMat`, `matMul_neg_left`,
-  `matMul_neg_right`, `scaleMat_add`, `scaleMat_neg`, `matInv_unique`.
 - **Section 1 (`p`-unit perturbation & near-identity unimodularity)**:
   `unit_add_atLeast_one`, `unit_sub_atLeast_one`, `unitDiagOffPDiv`, `gaussDiagOneStep`,
   `gaussDiagState`, `unitDiagOffPDiv_det_unit`, `unitDiagOffPDiv_unimodular`,
@@ -49,8 +47,8 @@ namespace LeanProofs.IPRA.Analysis.RationalLocalExceptional
 open_ipra
 open RationalDeterminantValuation (det_val_split_mul)
 open LeanProofs.IPRA
-  (one two inst2 subst_inst2 congrInst2 sumF sum_zero sum_succ' sum_congr_bounded sum_add addBody
-   inst2_addBody term_le_sum sum_le_params sum_zero_of_bounded)
+  (one inst2 subst_inst2 congrInst2 sumF sum_zero sum_succ' sum_congr_bounded sum_add addBody inst2_addBody
+   term_le_sum sum_le_params sum_zero_of_bounded)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs subst_zabs)
@@ -62,8 +60,8 @@ open RationalGaussianEmbedding
    embed_multiply)
 open RationalSupMetric (numeratorOf subst_numeratorOf)
 open RationalAlgebra
-  (add_congr add_associative multiply_congr multiply_commutative multiply_associative multiply_add
-   multiply_negative negative_congr)
+  (add_congr add_associative multiply_congr multiply_commutative multiply_associative multiply_negative
+   negative_congr)
 open RationalArgmin (rationalEq subst_rationalEq)
 open RationalArithmetic (add multiply negative recode subst_add subst_multiply subst_negative)
 open RationalDivision
@@ -170,17 +168,8 @@ private theorem identityMat_diag' (m i : PTm n) (hi : Γ ⊢[PRAAx] lt i m) :
     Γ ⊢[PRAAx] cell (identityMat m) i i ≐ scalarOne :=
   (identityMat_at m i i hi hi).eqTrans (condVal_one (isEq_self i))
 
-private theorem ratEq_mul_neg_one_left (x : PTm n) :
-    Γ ⊢[PRAAx] rationalEq (negative x) (multiply (negative scalarOne) x) := by
-  have h1 : Γ ⊢[PRAAx] rationalEq (multiply (negative scalarOne) x) (negative (recode x)) :=
-    rationalEq_of_eq ((multiply_commutative (negative scalarOne) x).eqTrans
-      ((multiply_negative x scalarOne).eqTrans (negative_congr (multiply_one_right x))))
-  exact rationalEq_trans (rationalEq_negative_congr (rationalEq_symm (rationalEq_recode x)))
-    (rationalEq_symm h1)
-
 private theorem ratEq_neg_zero : Γ ⊢[PRAAx] rationalEq (negative (scalarZero : PTm n)) scalarZero :=
-  rationalEq_trans (ratEq_mul_neg_one_left scalarZero)
-    (rationalEq_of_eq (multiply_zero_right (negative scalarOne)))
+  rationalEq_of_eq ((RationalAlgebra.negative_minus_multiply scalarZero).eqTrans (multiply_zero_right _))
 
 private theorem ratEq_add_neg_self (x : PTm n) :
     Γ ⊢[PRAAx] rationalEq (add x (negative x)) scalarZero :=
@@ -221,126 +210,9 @@ private theorem nzBit_pos' {m : PTm n} (h : Γ ⊢[PRAAx] le one m) :
     Γ ⊢[PRAAx] nzBit m ≐ one :=
   (congrMonus (.eqRefl one) h).eqTrans (monus_zero one)
 
-/-! ## Section 0: Matrix Ring Distributivity & Inverse Uniqueness -/
-
-/-- Right-distributivity of matrix multiplication over matrix addition: `A (B + C) = A B + A C`. -/
-theorem matMul_add_right (A B C M K N : PTm n) :
-    Γ ⊢[PRAAx] matEq (matMul A (matAdd B C K N) M K N)
-      (matAdd (matMul A B M K N) (matMul A C M K N) M N) M N := by
-  let IK := identityMat K
-  have hBC : Γ ⊢[PRAAx] matEq (matAdd B C K N)
-      (matMul (hcatMat IK IK K K K) (vcatMat B C K K N) K (K + K) N) K N :=
-    matEq_symm (matEq_trans (matMul_hcat_vcat IK IK B C K K K N)
-      (matAdd_congr_matEq (matMul_id_left B K N) (matMul_id_left C K N)))
-  have hA_hcat : Γ ⊢[PRAAx] matEq (matMul A (hcatMat IK IK K K K) M K (K + K))
-      (hcatMat A A M K K) M (K + K) :=
-    matEq_trans (matMul_hcat_right A IK IK M K K K)
-      (matEq_hcatMat (matMul_id_right A M K) (matMul_id_right A M K))
-  have p1 : Γ ⊢[PRAAx] _ := matMul_congr_right A M K N hBC
-  have p2 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_assoc A (hcatMat IK IK K K K) (vcatMat B C K K N) M K (K + K) N)
-  have p3 : Γ ⊢[PRAAx] _ := matMul_congr_left (vcatMat B C K K N) M (K + K) N hA_hcat
-  have p4 : Γ ⊢[PRAAx] _ := matMul_hcat_vcat A A B C M K K N
-  exact ipra_chain matEq_trans [p1, p2, p3, p4]
-
-/-- Left-distributivity of matrix multiplication over matrix addition: `(A + B) C = A C + B C`. -/
-theorem matMul_add_left (A B C M K N : PTm n) :
-    Γ ⊢[PRAAx] matEq (matMul (matAdd A B M K) C M K N)
-      (matAdd (matMul A C M K N) (matMul B C M K N) M N) M N := by
-  let IK := identityMat K
-  have hAB : Γ ⊢[PRAAx] matEq (matAdd A B M K)
-      (matMul (hcatMat A B M K K) (vcatMat IK IK K K K) M (K + K) K) M K :=
-    matEq_symm (matEq_trans (matMul_hcat_vcat A B IK IK M K K K)
-      (matAdd_congr_matEq (matMul_id_right A M K) (matMul_id_right B M K)))
-  have hC_vcat : Γ ⊢[PRAAx] matEq (matMul (vcatMat IK IK K K K) C (K + K) K N)
-      (vcatMat C C K K N) (K + K) N :=
-    matEq_trans (matMul_vcat_left IK IK C K K K N)
-      (matEq_vcatMat (matMul_id_left C K N) (matMul_id_left C K N))
-  have p1 : Γ ⊢[PRAAx] _ := matMul_congr_left C M K N hAB
-  have p2 : Γ ⊢[PRAAx] _ := matMul_assoc (hcatMat A B M K K) (vcatMat IK IK K K K) C M (K + K) K N
-  have p3 : Γ ⊢[PRAAx] _ := matMul_congr_right (hcatMat A B M K K) M (K + K) N hC_vcat
-  have p4 : Γ ⊢[PRAAx] _ := matMul_hcat_vcat A B C C M K K N
-  exact ipra_chain matEq_trans [p1, p2, p3, p4]
-
-/-- Matrix negation equals scaling by `-1`. -/
-theorem matNeg_eq_scaleMat (A M N : PTm n) :
-    Γ ⊢[PRAAx] matEq (matNeg A M N) (scaleMat (negative scalarOne) A M N) M N := by
-  refine matEq_intro (matNeg A M N) (scaleMat (negative scalarOne) A M N) M N ?_
-  let A₂ := Syn.shift (Syn.shift A)
-  let M₂ := Syn.shift (Syn.shift M)
-  let N₂ := Syn.shift (Syn.shift N)
-  let Δ := lt (var 0) N₂ :: lt (var 1) M₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hL : Δ ⊢[PRAAx] cell (matNeg A₂ M₂ N₂) (var 1) (var 0) ≐
-      negative (cell A₂ (var 1) (var 0)) :=
-    matNeg_at A₂ M₂ N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  have hR : Δ ⊢[PRAAx] cell (scaleMat (negative scalarOne) A₂ M₂ N₂) (var 1) (var 0) ≐
-      multiply (negative scalarOne) (cell A₂ (var 1) (var 0)) :=
-    scaleMat_at (negative scalarOne) A₂ M₂ N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  have hres := rationalEq_trans (rationalEq_of_eq hL)
-    (rationalEq_trans (ratEq_mul_neg_one_left (cell A₂ (var 1) (var 0))) (rationalEq_of_eq hR.eqSymm))
-  simpa only [Δ, A₂, M₂, N₂, Syn.shift, subst_matNeg, subst_scaleMat, subst_negative,
-    subst_scalarOne] using hres
-
-/-- Left-multiplication commutes with matrix negation: `(-A) B = -(A B)`. -/
-theorem matMul_neg_left (A B M K N : PTm n) :
-    Γ ⊢[PRAAx] matEq (matMul (matNeg A M K) B M K N) (matNeg (matMul A B M K N) M N) M N := by
-  have p1 : Γ ⊢[PRAAx] _ := matMul_congr_left B M K N (matNeg_eq_scaleMat A M K)
-  have p2 : Γ ⊢[PRAAx] _ := scaleMat_mul_right (negative scalarOne) A B M K N
-  have p3 : Γ ⊢[PRAAx] _ := matEq_symm (matNeg_eq_scaleMat (matMul A B M K N) M N)
-  exact matEq_trans p1 (matEq_trans p2 p3)
-
-/-- Right-multiplication commutes with matrix negation: `A (-B) = -(A B)`. -/
-theorem matMul_neg_right (A B M K N : PTm n) :
-    Γ ⊢[PRAAx] matEq (matMul A (matNeg B K N) M K N) (matNeg (matMul A B M K N) M N) M N := by
-  have p1 : Γ ⊢[PRAAx] _ := matMul_congr_right A M K N (matNeg_eq_scaleMat B K N)
-  have p2 : Γ ⊢[PRAAx] _ := scaleMat_mul_left (negative scalarOne) A B M K N
-  have p3 : Γ ⊢[PRAAx] _ := matEq_symm (matNeg_eq_scaleMat (matMul A B M K N) M N)
-  exact matEq_trans p1 (matEq_trans p2 p3)
-
-/-- Scalar multiplication distributes over matrix addition: `s (A + B) = s A + s B`. -/
-theorem scaleMat_add (s A B M N : PTm n) :
-    Γ ⊢[PRAAx] matEq (scaleMat s (matAdd A B M N) M N)
-      (matAdd (scaleMat s A M N) (scaleMat s B M N) M N) M N := by
-  refine matEq_intro _ _ M N ?_
-  let s₂ := Syn.shift (Syn.shift s)
-  let A₂ := Syn.shift (Syn.shift A)
-  let B₂ := Syn.shift (Syn.shift B)
-  let M₂ := Syn.shift (Syn.shift M)
-  let N₂ := Syn.shift (Syn.shift N)
-  let Δ := lt (var 0) N₂ :: lt (var 1) M₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have h1 : Δ ⊢[PRAAx] _ := scaleMat_at s₂ (matAdd A₂ B₂ M₂ N₂) M₂ N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  have h2 : Δ ⊢[PRAAx] _ := multiply_congr (.eqRefl s₂)
-    (matAdd_at A₂ B₂ M₂ N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0)
-  have h3 := multiply_add (Γ := Δ) s₂ (cell A₂ (var 1) (var 0)) (cell B₂ (var 1) (var 0))
-  have h4 : Δ ⊢[PRAAx] _ := add_congr
-    (scaleMat_at s₂ A₂ M₂ N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0).eqSymm
-    (scaleMat_at s₂ B₂ M₂ N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0).eqSymm
-  have h5 : Δ ⊢[PRAAx] _ := (matAdd_at (scaleMat s₂ A₂ M₂ N₂) (scaleMat s₂ B₂ M₂ N₂) M₂ N₂
-    (var 1) (var 0) Prf.hyp1 Prf.hyp0).eqSymm
-  simpa only [Δ, s₂, A₂, B₂, M₂, N₂, Syn.shift, subst_scaleMat, subst_matAdd] using
-    rationalEq_of_eq (h1.eqTrans (h2.eqTrans (h3.eqTrans (h4.eqTrans h5))))
-
-/-- Scalar multiplication commutes with matrix negation: `s (-A) = -(s A)`. -/
-theorem scaleMat_neg (s A M N : PTm n) :
-    Γ ⊢[PRAAx] matEq (scaleMat s (matNeg A M N) M N) (matNeg (scaleMat s A M N) M N) M N := by
-  have p1 : Γ ⊢[PRAAx] _ := scaleMat_congr_matEq (rationalEq_refl s) (matNeg_eq_scaleMat A M N)
-  have p2 : Γ ⊢[PRAAx] _ := scaleMat_scaleMat s (negative scalarOne) A M N
-  have p3 : Γ ⊢[PRAAx] _ := scaleMat_congr_matEq
-    (rationalEq_of_eq (multiply_commutative s (negative scalarOne))) (matEq_refl A M N)
-  have p4 : Γ ⊢[PRAAx] _ := matEq_symm (scaleMat_scaleMat (negative scalarOne) s A M N)
-  have p5 : Γ ⊢[PRAAx] _ := matEq_symm (matNeg_eq_scaleMat (scaleMat s A M N) M N)
-  exact ipra_chain matEq_trans [p1, p2, p3, p4, p5]
-
-/-- Uniqueness of two-sided matrix inverses: if `B A = I` and `A C = I`, then `B = C`. -/
-theorem matInv_unique (A B C m : PTm n)
-    (hBA : Γ ⊢[PRAAx] matEq (matMul B A m m m) (identityMat m) m m)
-    (hAC : Γ ⊢[PRAAx] matEq (matMul A C m m m) (identityMat m) m m) :
-    Γ ⊢[PRAAx] matEq B C m m := by
-  have p1 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_id_right B m m)
-  have p2 : Γ ⊢[PRAAx] _ := matMul_congr_right B m m m (matEq_symm hAC)
-  have p3 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_assoc B A C m m m m)
-  have p4 : Γ ⊢[PRAAx] _ := matMul_congr_left C m m m hBA
-  have p5 : Γ ⊢[PRAAx] _ := matMul_id_left C m m
-  exact ipra_chain matEq_trans [p1, p2, p3, p4, p5]
+export RationalMatrixDistributivity
+  (matMul_add_right matMul_add_left matNeg_eq_scaleMat matMul_neg_left matMul_neg_right
+   scaleMat_add scaleMat_neg matInv_unique)
 
 /-! ## Section 1: `p`-Unit Perturbation, Gauss/Schur Diagonalization, and Near-Inverse Inversion -/
 
@@ -3320,14 +3192,6 @@ theorem symmProj_den_iff_adj_div (p C H N m a : PTm n) (hp : Γ ⊢[PRAAx] prime
 
 /-! ## Section 5: Axiom Checks -/
 
-#print axioms matMul_add_right
-#print axioms matMul_add_left
-#print axioms matNeg_eq_scaleMat
-#print axioms matMul_neg_left
-#print axioms matMul_neg_right
-#print axioms scaleMat_add
-#print axioms scaleMat_neg
-#print axioms matInv_unique
 #print axioms unit_add_atLeast_one
 #print axioms unit_sub_atLeast_one
 #print axioms subst_unitDiagOffPDiv

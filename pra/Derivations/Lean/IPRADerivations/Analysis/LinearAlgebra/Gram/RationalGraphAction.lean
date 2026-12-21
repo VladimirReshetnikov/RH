@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalColumnShear
-import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalExceptional
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixDistributivity
 
 /-! # Applying a graph relation to lifted columns
 
@@ -16,7 +16,7 @@ open RationalBlockMatrices (hcatMat)
 open RationalBlockTriangular (matAdd matNeg zeroMat matMul_zero_right matEq_hcatMat
   matAdd_congr_matEq matAdd_zero_right)
 open RationalColumnShear (add_hcat)
-open RationalLocalExceptional (matMul_add_left)
+open RationalMatrixDistributivity (matMul_add_left)
 open RationalLocalLattice (matMul_hcat_right)
 open RationalMatrixAlgebra
 

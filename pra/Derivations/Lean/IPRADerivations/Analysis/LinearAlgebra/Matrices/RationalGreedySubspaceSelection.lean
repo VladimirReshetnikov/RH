@@ -5,7 +5,7 @@ import IPRADerivations.Core.EvalTactics
 import IPRADerivations.Core.OffsetOrder
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalEnergyBudget
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalIndependentColumns
-import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalExceptional
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixDistributivity
 import IPRADerivations.Foundations.ApproximateWitness
 
 /-!
@@ -63,11 +63,10 @@ open RationalPrimeValuation (nonzero)
 open RationalSupMetric (numeratorOf denominatorOf)
 open GaussianRationalRowIndependence (transpose subst_transpose)
 open RationalBlockTriangular
-  (zeroMat subst_zeroMat zeroMat_at subst_matNeg matAdd subst_matAdd matAdd_at matAdd_congr_matEq
-   matAdd_zero_left)
-open RationalBlockMatrices (subMat subst_subMat subMat_at subst_hcatMat)
+  (zeroMat subst_zeroMat zeroMat_at matAdd subst_matAdd matAdd_at matAdd_congr_matEq matAdd_zero_left)
+open RationalBlockMatrices (subMat subst_subMat subMat_at)
 open RationalLocalDefect (matMul_subMat_cols)
-open RationalLocalExceptional (matMul_add_right)
+open RationalMatrixDistributivity (matMul_add_right)
 open RationalLocalOptimalCarry (transpose_congr_matEq transpose_matMul)
 open RationalLocalInversion
   (scaleMat subst_scaleMat scaleMat_congr_matEq scaleMat_one scaleMat_mul_left scaleMat_mul_right)
@@ -79,14 +78,14 @@ open RationalDivision
    multiply_zero_left multiply_one_left multiply_one_right multiply_reciprocal_left positive_nonzero)
 open RationalGaussianEmbedding (scalarZero scalarOne subst_scalarZero subst_scalarOne)
 open RationalMatrixAlgebra
-  (matMul_replace_left subst_isEq subst_isLt subst_condVal cell_congr identityMat subst_identityMat matEq
-   subst_matEq matEq_intro matEq_at matEq_refl matEq_symm matEq_trans matEq_of_eq matEq_congr matMul
-   subst_matMul matEq_matMul matMul_congr_left matMul_congr_right matMul_assoc matMul_id_left)
+  (matMul_replace_left cell_congr identityMat subst_identityMat matEq subst_matEq matEq_intro matEq_at
+   matEq_refl matEq_symm matEq_trans matEq_of_eq matEq_congr matMul subst_matMul matEq_matMul
+   matMul_congr_left matMul_congr_right matMul_assoc matMul_id_left)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 open RationalSymmetricFactorization (symmetric subst_symmetric positivePivots
   subst_positivePivots symmetric_positive_nonzero)
 open RationalPositiveDefiniteInverse
-  (ratInv subst_ratInv bilinearForm subst_bilinearForm quadForm subst_quadForm subst_stdBasisVec)
+  (ratInv subst_ratInv bilinearForm subst_bilinearForm quadForm subst_quadForm)
 open RationalMatrixTraceAndProjectors
   (matSub subst_matSub matSub_congr_matEq matSub_zero_right matMul_sub_left matMul_sub_right matTrace
    subst_matTrace matTrace_congr_matEq matTrace_zero matTrace_id matTrace_sub matTrace_add matTrace_scale
@@ -105,11 +104,11 @@ open RationalMetricTraceInequalities
 open RationalOrthogonalBasis
   (rationalLE_of_rationalEq rationalLE_of_rationalEq_left rationalLE_of_rationalEq_right matEq_zero_cols
    positivePivots_zero le_of_natCode_le colVec subst_colVec colVec_at colVec_congr_matEq subMat_full
-   orthProjector_absorb_right_of_left orthProjector_sub_of_absorb subst_const1x1 metricProjector_zero_cols
-   absorbBasis subst_absorbBasis absorbRank subst_absorbRank kernelCompBasis subst_kernelCompBasis
-   absorbGain subst_absorbGain absorbGain_le_cols absorbIdx subst_absorbIdx kernelCompProj
-   subst_kernelCompProj absorbIdxMatch subst_absorbIdxMatch absorbCols_kernel_complement completeBasis
-   subst_completeBasis completeBasis_gram_log_under)
+   orthProjector_absorb_right_of_left orthProjector_sub_of_absorb metricProjector_zero_cols absorbBasis
+   subst_absorbBasis absorbRank subst_absorbRank kernelCompBasis subst_kernelCompBasis absorbGain
+   subst_absorbGain absorbGain_le_cols absorbIdx subst_absorbIdx kernelCompProj subst_kernelCompProj
+   absorbIdxMatch subst_absorbIdxMatch absorbCols_kernel_complement completeBasis subst_completeBasis
+   completeBasis_gram_log_under)
 open RationalGramBound (ratio)
 open RationalLogarithmRate (under subst_under)
 open GeometricSequenceDecay (rankSequence spreadGain)

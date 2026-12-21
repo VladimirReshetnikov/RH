@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalCongruenceStack
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalStackPartition
-import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalExceptional
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixDistributivity
 
 /-! # Including an extended congruence kernel in the previous kernel -/
 
@@ -11,7 +11,7 @@ namespace LeanProofs.IPRA.Analysis.RationalCongruenceStack
 open_ipra
 open RationalBlockMatrices (vcatMat)
 open RationalBlockTriangular (matNeg matEq_vcatMat matMul_vcat_left)
-open RationalLocalExceptional (matNeg_eq_scaleMat matMul_neg_left)
+open RationalMatrixDistributivity (matNeg_eq_scaleMat matMul_neg_left)
 open RationalMatrixAlgebra
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalLiftChainExchange
-import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalExceptional
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixDistributivity
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalDeterminantPrimeIntegral
 
 /-! # Displacements and lengths under a level isometry -/
@@ -15,7 +15,7 @@ open GaussianRationalSyntheticBounds (natCode subst_natCode)
 open RationalArgmin (rationalEq)
 open RationalBlockTriangular (matAdd matAdd_comm matAdd_congr_matEq subst_matAdd)
 open RationalDeterminantPrimeIntegral (integerMatrix subst_integerMatrix)
-open RationalLocalExceptional (matMul_add_left)
+open RationalMatrixDistributivity (matMul_add_left)
 open RationalLocalInversion (scaleMat subst_scaleMat scaleMat_mul_right)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (matSub matSub_congr_matEq metricGram subst_metricGram)
