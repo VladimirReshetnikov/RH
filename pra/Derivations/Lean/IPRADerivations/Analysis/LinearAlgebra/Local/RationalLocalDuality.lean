@@ -94,9 +94,9 @@ open RationalLocalInversion
    localSmithInv_mul_right localSmithInv_mul_left unimodular_of_det_val_zero ratSmithInv
    ratSmithInv_mul_left)
 open RationalLocalSmith
-  (smithS smithLinv smithRinv subst_smithS subst_smithLinv subst_smithR subst_smithRinv
-   local_smith_unimodular_left local_smith_unimodular_right local_smith_integral local_smith_factorization
-   isDiagMat_smithS diagValSum subst_diagValSum local_smith_square_nonzero_iff local_smith_square_det_val)
+  (smithS smithLinv smithRinv subst_smithS subst_smithLinv subst_smithRinv local_smith_unimodular_left
+   local_smith_unimodular_right local_smith_integral local_smith_factorization isDiagMat_smithS diagValSum
+   subst_diagValSum local_smith_square_nonzero_iff local_smith_square_det_val)
 open RationalLocalLattice
   (rowBasisCoord subst_rowBasisCoord rowBasisSpan subst_rowBasisSpan rowBasisCoord_integral rowBasis_det_val
    integralRect_subMat_zero)
@@ -118,7 +118,8 @@ open RationalLocalModuleLength
    natVal_eq_value peDivRect subst_peDivRect peDivRect_congr_matEq peDivRect_matAdd peDivRect_matMul_left
    peDivRect_scale_pPow peDivRect_at peDivRect_intro_atLeast isModLattice subst_isModLattice isModLattice_id
    modLen subst_modLen toZ_modLen subModLattice subst_subModLattice subModLattice_factor subModLattice_refl
-   subModLattice_trans subModLattice_congr_matEq subModLattice_of_scale_id subModLattice_to_id
+   subModLattice_trans subModLattice_congr_left subModLattice_scale subModLattice_congr_matEq
+   integralRect_pPow_identity subModLattice_of_scale_id subModLattice_to_id
    modLen_le_of_subModLattice spanModLattice subst_spanModLattice isModLattice_spanModLattice
    spanModLattice_contains_rows sumModLattice subst_sumModLattice isModLattice_sumModLattice
    subModLattice_sum_left subModLattice_sum_right sumModLattice_universal imLattice subst_imLattice
@@ -149,11 +150,9 @@ theorem scaleMat_transpose (s A M N : PTm n) :
 
 theorem peDivRect_transpose {p e E M N : PTm n} (hp : Γ ⊢[PRAAx] prime p)
     (h : Γ ⊢[PRAAx] peDivRect p e E M N) :
-    Γ ⊢[PRAAx] peDivRect p e (transpose E M N) N M :=
-  integralRect_congr_matEq p (scaleMat (pInvPow p e) (transpose E M N) N M)
-    (transpose (scaleMat (pInvPow p e) E M N) M N) N M hp
-    (wellFormedRect_scaleMat _ _ N M) (matEq_symm (scaleMat_transpose (pInvPow p e) E M N))
-    (integralRect_transpose p (scaleMat (pInvPow p e) E M N) M N h)
+    Γ ⊢[PRAAx] peDivRect p e (transpose E M N) N M := by
+  unfold peDivRect at h ⊢
+  ipra_mat_integral using matEq_symm (scaleMat_transpose (pInvPow p e) E M N)
 
 /-- Row orthogonality modulo `p^e` is symmetric, even for different row counts. -/
 theorem peDivRect_orth_symm {p e A B k m r : PTm n} (hp : Γ ⊢[PRAAx] prime p)
@@ -1137,13 +1136,9 @@ theorem dualModLattice_scaled_inv (p L r e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
 theorem isModLattice_dualModLattice (p L r e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hL : Γ ⊢[PRAAx] isModLattice p L r e) :
     Γ ⊢[PRAAx] isModLattice p (dualModLattice p L r e) r e := by
-  let D := dualModLattice p L r e
-  have hDInt : Γ ⊢[PRAAx] integralRect p D r r := integralRect_transpose p _ r r hL.andE₂.andE₂
-  have hDNz := (dualModLattice_det_val p L r e hp hL).andE₁
-  have hSc := dualModLattice_scaled_inv p L r e hp hL
-  have hDInvInt := integralRect_congr_matEq p _ (transpose L r r) r r hp
-    (wellFormedRect_scaleMat _ _ r r) hSc (integralRect_transpose p L r r hL.andE₁)
-  exact .andI hDInt (.andI hDNz hDInvInt)
+  refine .andI (integralRect_transpose p _ r r hL.andE₂.andE₂)
+    (.andI (dualModLattice_det_val p L r e hp hL).andE₁ ?_)
+  ipra_mat_integral [hL.andE₁] using dualModLattice_scaled_inv p L r e hp hL
 
 theorem modLen_dualModLattice (p L r e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hL : Γ ⊢[PRAAx] isModLattice p L r e) :
@@ -1413,15 +1408,26 @@ private theorem pPow_congr {p p' e e' : PTm n}
     Γ ⊢[PRAAx] pPow p e ≐ pPow p' e' := by
   ipra_congr (pPow (var 0) (var 1) : PTm 2) with [hp, he] using [subst_pPow]
 
-private theorem scaleMat_mul_pPow_one {p C k r : PTm n} (_hp : Γ ⊢[PRAAx] prime p)
-    {a : PTm n} (b : PTm n) (hEq : Γ ⊢[PRAAx] a + b ≐ succ a) :
-    Γ ⊢[PRAAx] matEq (scaleMat (pPow p (succ a)) C k r)
-      (scaleMat (pPow p b) (scaleMat (pPow p a) C k r) k r) k r := by
-  have hMul : Γ ⊢[PRAAx] multiply (pPow p b) (pPow p a) ≐ pPow p (succ a) :=
-    (pPow_add p b a).eqTrans (pPow_congr (.eqRefl p) ((add_comm b a).eqTrans hEq))
-  exact matEq_trans
-    (scaleMat_congr_matEq (rationalEq_of_eq hMul.eqSymm) (matEq_refl C k r))
-    (matEq_symm (scaleMat_scaleMat (pPow p b) (pPow p a) C k r))
+private theorem scaleMat_pPow_add (p X r : PTm n) {a b t : PTm n}
+    (sum : Γ ⊢[PRAAx] a + b ≐ t) :
+    Γ ⊢[PRAAx] matEq (scaleMat (pPow p a) (scaleMat (pPow p b) X r r) r r)
+      (scaleMat (pPow p t) X r r) r r :=
+  matEq_trans (scaleMat_scaleMat _ _ _ _ _) (scaleMat_congr_matEq
+    (rationalEq_of_eq ((pPow_add p a b).eqTrans (pPow_congr (.eqRefl p) sum))) (matEq_refl X r r))
+
+/-- In an integrality test on a product, move a scalar identity onto the rows at its left.
+Neither the scalar nor the factors have to be integral separately. -/
+theorem integralRect_mul_scaled_identity_iff (s C D k r m : PTm n) {p : PTm n}
+    (hp : Γ ⊢[PRAAx] prime p) :
+    (Γ ⊢[PRAAx] integralRect p (matMul (matMul C (scaleMat s (identityMat r) r r) k r r) D k r m) k m) ↔
+      (Γ ⊢[PRAAx] integralRect p (matMul (scaleMat s C k r) D k r m) k m) := by
+  have eq : Γ ⊢[PRAAx] matEq (matMul (matMul C (scaleMat s (identityMat r) r r) k r r) D k r m)
+      (matMul (scaleMat s C k r) D k r m) k m := by ipra_mat_expr
+  constructor
+  · intro h
+    ipra_mat_integral using matEq_symm eq
+  · intro h
+    ipra_mat_integral using eq
 
 /-- Constructive `p^t`-torsion preimage inside `A` relative to `B`:
 the basis matrix of `{ x ∈ A | p^t · x ∈ B } (mod p^e)`. -/
@@ -1433,119 +1439,72 @@ ipra_subst pPowTorsionPreimage [subst_preimageModLattice, subst_scaleMat, subst_
 theorem isModLattice_pPowTorsionPreimage (p A B t r e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hA : Γ ⊢[PRAAx] isModLattice p A r e) (hB : Γ ⊢[PRAAx] isModLattice p B r e) :
     Γ ⊢[PRAAx] isModLattice p (pPowTorsionPreimage p A B t r e) r e ⋏
-      subModLattice p (pPowTorsionPreimage p A B t r e) A r := by
-  have hPhi : Γ ⊢[PRAAx] integralRect p (scaleMat (pPow p t) (identityMat r) r r) r r :=
-    integralRect_scaleMat p (pPow p t) (identityMat r) r r hp
-      (pPow_props p t hp).andE₁ (integralRect_identityMat p r hp)
-  exact isModLattice_preimageModLattice p A (scaleMat (pPow p t) (identityMat r) r r) B r r e
-    hp hA hB hPhi
+      subModLattice p (pPowTorsionPreimage p A B t r e) A r :=
+  isModLattice_preimageModLattice p A (scaleMat (pPow p t) (identityMat r) r r) B r r e
+    hp hA hB (integralRect_pPow_identity p r t hp)
 
 theorem pPowTorsionPreimage_maps_into (p A B t r e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hA : Γ ⊢[PRAAx] isModLattice p A r e) (hB : Γ ⊢[PRAAx] isModLattice p B r e) :
-    Γ ⊢[PRAAx] subModLattice p (scaleMat (pPow p t) (pPowTorsionPreimage p A B t r e) r r) B r := by
-  let T := pPowTorsionPreimage p A B t r e
-  have hPhi : Γ ⊢[PRAAx] integralRect p (scaleMat (pPow p t) (identityMat r) r r) r r :=
-    integralRect_scaleMat p (pPow p t) (identityMat r) r r hp
-      (pPow_props p t hp).andE₁ (integralRect_identityMat p r hp)
-  have hMaps := preimageModLattice_maps_into p A (scaleMat (pPow p t) (identityMat r) r r) B r r e
-    hp hA hB hPhi
-  have hEqL : Γ ⊢[PRAAx] matEq (scaleMat (pPow p t) T r r)
-      (matMul T (scaleMat (pPow p t) (identityMat r) r r) r r r) r r :=
-    matEq_symm (matEq_trans (scaleMat_mul_left (pPow p t) T (identityMat r) r r r)
-      (scaleMat_congr_matEq (rationalEq_refl _) (matMul_id_right T r r)))
-  exact integralRect_congr_matEq p _ _ r r hp (wellFormedRect_matMul _ _ r r r)
-    (matMul_congr_left (localSmithInv p B r) r r r hEqL) hMaps
+    Γ ⊢[PRAAx] subModLattice p (scaleMat (pPow p t) (pPowTorsionPreimage p A B t r e) r r) B r :=
+  (integralRect_mul_scaled_identity_iff (pPow p t) (pPowTorsionPreimage p A B t r e)
+    (localSmithInv p B r) r r r hp).mp
+    (preimageModLattice_maps_into p A (scaleMat (pPow p t) (identityMat r) r r) B r r e
+      hp hA hB (integralRect_pPow_identity p r t hp))
 
 theorem pPowTorsionPreimage_universal (p A B C t k r e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hA : Γ ⊢[PRAAx] isModLattice p A r e) (hB : Γ ⊢[PRAAx] isModLattice p B r e)
     (hCInt : Γ ⊢[PRAAx] integralRect p C k r)
     (hCA : Γ ⊢[PRAAx] integralRect p (matMul C (localSmithInv p A r) k r r) k r)
     (hCB : Γ ⊢[PRAAx] integralRect p (matMul (scaleMat (pPow p t) C k r) (localSmithInv p B r) k r r) k r) :
-    Γ ⊢[PRAAx] integralRect p (matMul C (localSmithInv p (pPowTorsionPreimage p A B t r e) r) k r r) k r := by
-  have hPhi : Γ ⊢[PRAAx] integralRect p (scaleMat (pPow p t) (identityMat r) r r) r r :=
-    integralRect_scaleMat p (pPow p t) (identityMat r) r r hp
-      (pPow_props p t hp).andE₁ (integralRect_identityMat p r hp)
-  have hEq : Γ ⊢[PRAAx] matEq (matMul C (scaleMat (pPow p t) (identityMat r) r r) k r r)
-      (scaleMat (pPow p t) C k r) k r :=
-    matEq_trans (scaleMat_mul_left (pPow p t) C (identityMat r) k r r)
-      (scaleMat_congr_matEq (rationalEq_refl _) (matMul_id_right C k r))
-  have hMap : Γ ⊢[PRAAx] integralRect p (matMul (matMul C (scaleMat (pPow p t) (identityMat r) r r) k r r)
-      (localSmithInv p B r) k r r) k r :=
-    integralRect_congr_matEq p _ _ k r hp (wellFormedRect_matMul _ _ k r r)
-      (matMul_congr_left (localSmithInv p B r) k r r hEq) hCB
-  exact preimageModLattice_universal p A C (scaleMat (pPow p t) (identityMat r) r r) B k r r e
-    hp hA hB hPhi hCInt hCA hMap
+    Γ ⊢[PRAAx] integralRect p (matMul C (localSmithInv p (pPowTorsionPreimage p A B t r e) r) k r r) k r :=
+  preimageModLattice_universal p A C (scaleMat (pPow p t) (identityMat r) r r) B k r r e
+    hp hA hB (integralRect_pPow_identity p r t hp) hCInt hCA
+    ((integralRect_mul_scaled_identity_iff (pPow p t) C (localSmithInv p B r) k r r hp).mpr hCB)
 
 theorem pPowTorsionPreimage_zero (p A B r e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hA : Γ ⊢[PRAAx] isModLattice p A r e) (hB : Γ ⊢[PRAAx] isModLattice p B r e) :
     Γ ⊢[PRAAx] subModLattice p (pPowTorsionPreimage p A B zero r e) B r ⋏
       subModLattice p (interModLattice p A B r) (pPowTorsionPreimage p A B zero r e) r := by
-  let T0 := pPowTorsionPreimage p A B zero r e
-  have hMaps := pPowTorsionPreimage_maps_into p A B zero r e hp hA hB
-  have hp0 : Γ ⊢[PRAAx] rationalEq (pPow p zero) scalarOne := rationalEq_of_eq (pPow_zero p)
-  have hEq1 : Γ ⊢[PRAAx] matEq T0 (scaleMat (pPow p zero) T0 r r) r r :=
-    matEq_symm (matEq_trans (scaleMat_congr_matEq hp0 (matEq_refl T0 r r)) (scaleMat_one T0 r r))
-  have hSub1 : Γ ⊢[PRAAx] subModLattice p T0 B r :=
-    integralRect_congr_matEq p _ _ r r hp (wellFormedRect_matMul _ _ r r r)
-      (matMul_congr_left (localSmithInv p B r) r r r hEq1) hMaps
-  let W := interModLattice p A B r
+  have unit (X : PTm n) : Γ ⊢[PRAAx] matEq (scaleMat (pPow p zero) X r r) X r r :=
+    matEq_trans (scaleMat_congr_matEq (rationalEq_of_eq (pPow_zero p)) (matEq_refl X r r))
+      (scaleMat_one X r r)
   have hW := isModLattice_interModLattice p A B r e hp hA hB
-  have hEq2 : Γ ⊢[PRAAx] matEq (scaleMat (pPow p zero) W r r) W r r :=
-    matEq_trans (scaleMat_congr_matEq hp0 (matEq_refl W r r)) (scaleMat_one W r r)
-  have hWB' : Γ ⊢[PRAAx] integralRect p (matMul (scaleMat (pPow p zero) W r r) (localSmithInv p B r) r r r) r r :=
-    integralRect_congr_matEq p _ _ r r hp (wellFormedRect_matMul _ _ r r r)
-      (matMul_congr_left (localSmithInv p B r) r r r hEq2) hW.andE₂.andE₂
-  have hSub2 : Γ ⊢[PRAAx] subModLattice p W T0 r :=
-    pPowTorsionPreimage_universal p A B W zero r r e hp hA hB hW.andE₁.andE₁ hW.andE₂.andE₁ hWB'
-  exact .andI hSub1 hSub2
+  refine .andI (subModLattice_congr_left hp (matEq_symm (unit _))
+    (pPowTorsionPreimage_maps_into p A B zero r e hp hA hB)) ?_
+  exact pPowTorsionPreimage_universal p A B (interModLattice p A B r) zero r r e hp hA hB
+    hW.andE₁.andE₁ hW.andE₂.andE₁ (subModLattice_congr_left hp (unit _) hW.andE₂.andE₂)
+
+/-- If `a + b = t`, the `a`-torsion preimage lies in the `t`-torsion preimage,
+and multiplication by `p^b` sends the latter back into the former. -/
+theorem pPowTorsionPreimage_of_add (p A B a b t r e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
+    (hA : Γ ⊢[PRAAx] isModLattice p A r e) (hB : Γ ⊢[PRAAx] isModLattice p B r e)
+    (sum : Γ ⊢[PRAAx] a + b ≐ t) :
+    Γ ⊢[PRAAx] subModLattice p (pPowTorsionPreimage p A B a r e)
+        (pPowTorsionPreimage p A B t r e) r ⋏
+      subModLattice p (scaleMat (pPow p b) (pPowTorsionPreimage p A B t r e) r r)
+        (pPowTorsionPreimage p A B a r e) r := by
+  let Ta := pPowTorsionPreimage p A B a r e
+  let Tt := pPowTorsionPreimage p A B t r e
+  have ha := isModLattice_pPowTorsionPreimage p A B a r e hp hA hB
+  have ht := isModLattice_pPowTorsionPreimage p A B t r e hp hA hB
+  have hb := (pPow_props p b hp).andE₁
+  refine .andI ?_ ?_
+  · refine pPowTorsionPreimage_universal p A B Ta t r r e hp hA hB ha.andE₁.andE₁ ha.andE₂ ?_
+    exact subModLattice_congr_left hp (matEq_symm (scaleMat_pPow_add p Ta r ((add_comm b a).eqTrans sum)))
+      (subModLattice_scale hp hb (pPowTorsionPreimage_maps_into p A B a r e hp hA hB))
+  · refine pPowTorsionPreimage_universal p A B (scaleMat (pPow p b) Tt r r) a r r e hp hA hB ?_
+      (subModLattice_scale hp hb ht.andE₂) ?_
+    · ipra_mat_integral [ht.andE₁.andE₁]
+    · exact subModLattice_congr_left hp (scaleMat_pPow_add p Tt r sum)
+        (pPowTorsionPreimage_maps_into p A B t r e hp hA hB)
 
 theorem pPowTorsionPreimage_step_sub (p A B t r e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hA : Γ ⊢[PRAAx] isModLattice p A r e) (hB : Γ ⊢[PRAAx] isModLattice p B r e) :
     Γ ⊢[PRAAx] subModLattice p (pPowTorsionPreimage p A B t r e)
         (pPowTorsionPreimage p A B (succ t) r e) r ⋏
       subModLattice p (scaleMat (pPow p one) (pPowTorsionPreimage p A B (succ t) r e) r r)
-        (pPowTorsionPreimage p A B t r e) r := by
-  let Tt := pPowTorsionPreimage p A B t r e
-  let Ts := pPowTorsionPreimage p A B (succ t) r e
-  have hTt := isModLattice_pPowTorsionPreimage p A B t r e hp hA hB
-  have hTs := isModLattice_pPowTorsionPreimage p A B (succ t) r e hp hA hB
-  have hp1 : Γ ⊢[PRAAx] integral p (pPow p one) := (pPow_props p one hp).andE₁
-  have ht1 : Γ ⊢[PRAAx] t + one ≐ succ t := (add_succ t zero).eqTrans (congrSucc (add_zero t))
-  have hStep : Γ ⊢[PRAAx] subModLattice p Tt Ts r := by
-    have hMaps := pPowTorsionPreimage_maps_into p A B t r e hp hA hB
-    have hScaled : Γ ⊢[PRAAx] integralRect p (scaleMat (pPow p one)
-        (matMul (scaleMat (pPow p t) Tt r r) (localSmithInv p B r) r r r) r r) r r :=
-      integralRect_scaleMat p (pPow p one) _ r r hp hp1 hMaps
-    have hEqA : Γ ⊢[PRAAx] matEq
-        (matMul (scaleMat (pPow p (succ t)) Tt r r) (localSmithInv p B r) r r r)
-        (scaleMat (pPow p one) (matMul (scaleMat (pPow p t) Tt r r) (localSmithInv p B r) r r r) r r) r r :=
-      matEq_trans
-        (matMul_congr_left (localSmithInv p B r) r r r (scaleMat_mul_pPow_one hp one ht1))
-        (scaleMat_mul_right (pPow p one) (scaleMat (pPow p t) Tt r r) (localSmithInv p B r) r r r)
-    exact pPowTorsionPreimage_universal p A B Tt (succ t) r r e hp hA hB
-      hTt.andE₁.andE₁ hTt.andE₂
-      (integralRect_congr_matEq p _ _ r r hp (wellFormedRect_matMul _ _ r r r) hEqA hScaled)
-  have hDown : Γ ⊢[PRAAx] subModLattice p (scaleMat (pPow p one) Ts r r) Tt r := by
-    let P1Ts := scaleMat (pPow p one) Ts r r
-    have hP1Int : Γ ⊢[PRAAx] integralRect p P1Ts r r :=
-      integralRect_scaleMat p (pPow p one) Ts r r hp hp1 hTs.andE₁.andE₁
-    have hP1A : Γ ⊢[PRAAx] integralRect p (matMul P1Ts (localSmithInv p A r) r r r) r r :=
-      integralRect_congr_matEq p _ _ r r hp (wellFormedRect_matMul _ _ r r r)
-        (scaleMat_mul_right (pPow p one) Ts (localSmithInv p A r) r r r)
-        (integralRect_scaleMat p (pPow p one) _ r r hp hp1 hTs.andE₂)
-    have hMapsS := pPowTorsionPreimage_maps_into p A B (succ t) r e hp hA hB
-    have hMul : Γ ⊢[PRAAx] multiply (pPow p t) (pPow p one) ≐ pPow p (succ t) :=
-      (pPow_add p t one).eqTrans (pPow_congr (.eqRefl p) ht1)
-    have hEqB : Γ ⊢[PRAAx] matEq
-        (matMul (scaleMat (pPow p t) P1Ts r r) (localSmithInv p B r) r r r)
-        (matMul (scaleMat (pPow p (succ t)) Ts r r) (localSmithInv p B r) r r r) r r :=
-      matMul_congr_left (localSmithInv p B r) r r r
-        (matEq_trans (scaleMat_scaleMat (pPow p t) (pPow p one) Ts r r)
-          (scaleMat_congr_matEq (rationalEq_of_eq hMul) (matEq_refl Ts r r)))
-    exact pPowTorsionPreimage_universal p A B P1Ts t r r e hp hA hB
-      hP1Int hP1A
-      (integralRect_congr_matEq p _ _ r r hp (wellFormedRect_matMul _ _ r r r) hEqB hMapsS)
-  exact .andI hStep hDown
+        (pPowTorsionPreimage p A B t r e) r :=
+  pPowTorsionPreimage_of_add p A B t one (succ t) r e hp hA hB (succ_eq_add_one t).eqSymm
 
 theorem pPowTorsionPreimage_top (p A B t r e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hA : Γ ⊢[PRAAx] isModLattice p A r e) (hB : Γ ⊢[PRAAx] isModLattice p B r e)
@@ -1554,56 +1513,41 @@ theorem pPowTorsionPreimage_top (p A B t r e : PTm n) (hp : Γ ⊢[PRAAx] prime 
   pPowTorsionPreimage_universal p A B A t r r e hp hA hB
     hA.andE₁ (subModLattice_refl hp hA.andE₁ hA.andE₂.andE₁) hKill
 
+/-- The length gained in any `b` successive layers is bounded by the length
+of the first `b` layers relative to `B`. Use multiplication by `p^a` on the rows. -/
+theorem relLen_pPowTorsionPreimage_of_add (p A B a b t r e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
+    (hA : Γ ⊢[PRAAx] isModLattice p A r e) (hB : Γ ⊢[PRAAx] isModLattice p B r e)
+    (sum : Γ ⊢[PRAAx] a + b ≐ t) :
+    Γ ⊢[PRAAx] le (relLen p (pPowTorsionPreimage p A B t r e)
+        (pPowTorsionPreimage p A B a r e) r e)
+      (relLen p (pPowTorsionPreimage p A B b r e) B r e) := by
+  let Tt := pPowTorsionPreimage p A B t r e
+  let Ta := pPowTorsionPreimage p A B a r e
+  let Tb := pPowTorsionPreimage p A B b r e
+  let Φ := scaleMat (pPow p a) (identityMat r) r r
+  have ht := isModLattice_pPowTorsionPreimage p A B t r e hp hA hB
+  have ha := isModLattice_pPowTorsionPreimage p A B a r e hp hA hB
+  have hb := isModLattice_pPowTorsionPreimage p A B b r e hp hA hB
+  have hΦ := integralRect_pPow_identity p r a hp
+  refine relLen_le_of_mapsTo p Tt Ta Tb B Φ r r e hp ht.andE₁ ha.andE₁ hb.andE₁ hB hΦ ?_ ?_
+  · refine imLattice_universal p Tt Φ Tb r r e hp hb.andE₁ ?_
+    exact (integralRect_mul_scaled_identity_iff (pPow p a) Tt (localSmithInv p Tb r) r r r hp).mpr
+      (pPowTorsionPreimage_of_add p A B b a t r e hp hA hB ((add_comm b a).eqTrans sum)).andE₂
+  · let P := preimageModLattice p Tt Φ B r r e
+    have hP := isModLattice_preimageModLattice p Tt Φ B r r e hp ht.andE₁ hB hΦ
+    exact preimageModLattice_universal p A P Φ B r r r e hp hA hB hΦ hP.andE₁.andE₁
+      (subModLattice_trans hp ht.andE₁.andE₁ ht.andE₁.andE₂.andE₁ hP.andE₂ ht.andE₂)
+      (preimageModLattice_maps_into p Tt Φ B r r e hp ht.andE₁ hB hΦ)
+
+#print axioms pPowTorsionPreimage_of_add
+#print axioms relLen_pPowTorsionPreimage_of_add
+
 theorem relLen_pPowTorsionPreimage_step (p A B t r e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hA : Γ ⊢[PRAAx] isModLattice p A r e) (hB : Γ ⊢[PRAAx] isModLattice p B r e) :
     Γ ⊢[PRAAx] le (relLen p (pPowTorsionPreimage p A B (succ t) r e)
         (pPowTorsionPreimage p A B t r e) r e)
-      (relLen p (pPowTorsionPreimage p A B one r e) B r e) := by
-  let Ts := pPowTorsionPreimage p A B (succ t) r e
-  let Tt := pPowTorsionPreimage p A B t r e
-  let T1 := pPowTorsionPreimage p A B one r e
-  let Φ := scaleMat (pPow p t) (identityMat r) r r
-  have hTs := isModLattice_pPowTorsionPreimage p A B (succ t) r e hp hA hB
-  have hTt := isModLattice_pPowTorsionPreimage p A B t r e hp hA hB
-  have hT1 := isModLattice_pPowTorsionPreimage p A B one r e hp hA hB
-  have hPhi : Γ ⊢[PRAAx] integralRect p Φ r r :=
-    integralRect_scaleMat p (pPow p t) (identityMat r) r r hp
-      (pPow_props p t hp).andE₁ (integralRect_identityMat p r hp)
-  have hMaps : Γ ⊢[PRAAx] subModLattice p (imLattice p Ts Φ r r e) T1 r := by
-    refine imLattice_universal p Ts Φ T1 r r e hp hT1.andE₁ ?_
-    have hTsPhi : Γ ⊢[PRAAx] matEq (matMul Ts Φ r r r) (scaleMat (pPow p t) Ts r r) r r :=
-      matEq_trans (scaleMat_mul_left (pPow p t) Ts (identityMat r) r r r)
-        (scaleMat_congr_matEq (rationalEq_refl _) (matMul_id_right Ts r r))
-    have hPtTsInt : Γ ⊢[PRAAx] integralRect p (scaleMat (pPow p t) Ts r r) r r :=
-      integralRect_scaleMat p (pPow p t) Ts r r hp (pPow_props p t hp).andE₁ hTs.andE₁.andE₁
-    have hPtTsA : Γ ⊢[PRAAx] integralRect p (matMul (scaleMat (pPow p t) Ts r r) (localSmithInv p A r) r r r) r r :=
-      integralRect_congr_matEq p _ _ r r hp (wellFormedRect_matMul _ _ r r r)
-        (scaleMat_mul_right (pPow p t) Ts (localSmithInv p A r) r r r)
-        (integralRect_scaleMat p (pPow p t) _ r r hp (pPow_props p t hp).andE₁ hTs.andE₂)
-    have ht1 : Γ ⊢[PRAAx] t + one ≐ succ t := (add_succ t zero).eqTrans (congrSucc (add_zero t))
-    have hPtTsB : Γ ⊢[PRAAx] integralRect p (matMul (scaleMat (pPow p one) (scaleMat (pPow p t) Ts r r) r r)
-        (localSmithInv p B r) r r r) r r :=
-      integralRect_congr_matEq p _ _ r r hp (wellFormedRect_matMul _ _ r r r)
-        (matMul_congr_left (localSmithInv p B r) r r r (matEq_symm (scaleMat_mul_pPow_one hp one ht1)))
-        (pPowTorsionPreimage_maps_into p A B (succ t) r e hp hA hB)
-    have hToT1 := pPowTorsionPreimage_universal p A B (scaleMat (pPow p t) Ts r r) one r r e
-      hp hA hB hPtTsInt hPtTsA hPtTsB
-    exact integralRect_congr_matEq p _ _ r r hp (wellFormedRect_matMul _ _ r r r)
-      (matMul_congr_left (localSmithInv p T1 r) r r r hTsPhi) hToT1
-  have hBack : Γ ⊢[PRAAx] subModLattice p (preimageModLattice p Ts Φ B r r e) Tt r := by
-    let P := preimageModLattice p Ts Φ B r r e
-    have hP := isModLattice_preimageModLattice p Ts Φ B r r e hp hTs.andE₁ hB hPhi
-    have hMapsP := preimageModLattice_maps_into p Ts Φ B r r e hp hTs.andE₁ hB hPhi
-    have hPA : Γ ⊢[PRAAx] subModLattice p P A r :=
-      subModLattice_trans hp hTs.andE₁.andE₁ hTs.andE₁.andE₂.andE₁ hP.andE₂ hTs.andE₂
-    have hPPhi : Γ ⊢[PRAAx] matEq (scaleMat (pPow p t) P r r) (matMul P Φ r r r) r r :=
-      matEq_symm (matEq_trans (scaleMat_mul_left (pPow p t) P (identityMat r) r r r)
-        (scaleMat_congr_matEq (rationalEq_refl _) (matMul_id_right P r r)))
-    have hPB : Γ ⊢[PRAAx] integralRect p (matMul (scaleMat (pPow p t) P r r) (localSmithInv p B r) r r r) r r :=
-      integralRect_congr_matEq p _ _ r r hp (wellFormedRect_matMul _ _ r r r)
-        (matMul_congr_left (localSmithInv p B r) r r r hPPhi) hMapsP
-    exact pPowTorsionPreimage_universal p A B P t r r e hp hA hB hP.andE₁.andE₁ hPA hPB
-  exact relLen_le_of_mapsTo p Ts Tt T1 B Φ r r e hp hTs.andE₁ hTt.andE₁ hT1.andE₁ hB hPhi hMaps hBack
+      (relLen p (pPowTorsionPreimage p A B one r e) B r e) :=
+  relLen_pPowTorsionPreimage_of_add p A B t one (succ t) r e hp hA hB (succ_eq_add_one t).eqSymm
 
 theorem relLen_pPowTorsionPreimage_le (p A B t r e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hA : Γ ⊢[PRAAx] isModLattice p A r e) (hB : Γ ⊢[PRAAx] isModLattice p B r e) :
