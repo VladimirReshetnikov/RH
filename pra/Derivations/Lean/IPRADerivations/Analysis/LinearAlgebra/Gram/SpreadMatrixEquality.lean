@@ -64,6 +64,14 @@ theorem trace_eq (h : Γ ⊢[PRAAx] same A B M M) : Γ ⊢[PRAAx] tr A M ≐ tr 
   rw [diagonal_at,diagonal_at]
   exact read h hi hi
 
+/-- A Gaussian product is a generated table. Equality of its entries
+determines its code, even when the two inner dimensions differ. -/
+theorem right_map_code {D K L : PTm n}
+    (h : Γ ⊢[PRAAx] same (rightMap A B M N K) (rightMap C D M L K) M K) :
+    Γ ⊢[PRAAx] rightMap A B M N K ≐ rightMap C D M L K := by
+  rw [same_eq] at h
+  exact GaussianRightMapCode.right_map_ext h
+
 /-- Equal entries on both input rectangles give equal product codes. -/
 theorem product_eq {D K : PTm n} (h : Γ ⊢[PRAAx] same A B M N)
     (g : Γ ⊢[PRAAx] same C D N K) : Γ ⊢[PRAAx] rightMap A C M N K ≐ rightMap B D M N K := by

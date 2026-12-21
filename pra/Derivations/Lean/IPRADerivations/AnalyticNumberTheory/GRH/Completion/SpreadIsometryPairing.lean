@@ -18,17 +18,12 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalFiberVandermonde (delta subst_delta)
-open GaussianRationalSyntheticDivision (qmul_congr)
-open GaussianRationalSyntheticCoefficientValues (qmul_recode_left qmul_recode_right)
-open GaussianTranslatedNonconstant (recode subst_recode recode_congr)
-open GaussianRationalMatrixFiniteSums (scalar_body_at subst_scalarData)
-open GaussianRationalRightMapRank (rightMap right_map_cell subst_rightMap)
+open GaussianTranslatedNonconstant (recode subst_recode recode_congr recode_eq recode_canonical)
+open GaussianRationalRightMapRank (rightMap)
 open GaussianRationalRightInverseRank (identityCells identityRow subst_identityRow
   subst_identityCells)
-open GaussianRationalRightMapComposition (left_inverse_map_at)
 open SpreadOrthogonalProjector (adjoint subst_adjoint)
-open SpreadMatrixTrace (tr same subst_same chain pre post flip trace_eq assoc star
-  reverse_product cyclic read)
+open SpreadMatrixTrace (tr same subst_same chain pre post trace_eq assoc star reverse_product cyclic read)
 open SpreadProjectionPairing (pairing)
 open SpreadMatrixCompression (energy)
 open SpreadNeighborTraceForm (pull)
@@ -58,33 +53,16 @@ theorem identity_of_same {T S N : PTm n} (e : Γ ⊢[PRAAx] same T S N N)
 
 theorem absorb_left (X B M N K : PTm n) :
     Γ ⊢[PRAAx] same (rightMap (adjoint (adjoint X M N) N M) B M N K) (rightMap X B M N K) M K := by
-  unfold same
-  ipra_enter [hi] using [subst_rightMap,subst_adjoint]
-  unfold SpreadMatrixTrace.row
-  ipra_enter [hj] with [hi] using [subst_rightMap,subst_adjoint]
-  refine (right_map_cell _ _ _ _ _ _ _ hi hj).eqTrans (Prf.eqTrans ?_
-    (right_map_cell _ _ _ _ _ _ _ hi hj).eqSymm)
-  refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
-  ipra_enter [hk] with [hi] using [subst_rightMap,subst_adjoint,subst_scalarData]
-  refine (scalar_body_at _ _ _ _ _).eqTrans (Prf.eqTrans ?_ (scalar_body_at _ _ _ _ _).eqSymm)
-  exact (qmul_congr (double_adjoint_at _ _ _ _ _ hi hk) (.eqRefl _)).eqTrans
-    (qmul_recode_left _ _)
+  apply SpreadNeighborCancellation.after
+  unfold SpreadNeighborCancellation.equal SpreadNeighborCancellation.row
+  ipra_enter [hi,hj] using [subst_adjoint,subst_cell,subst_recode]
+  exact (recode_congr (double_adjoint_at _ _ _ _ _ hi hj)).eqTrans (recode_eq _ (recode_canonical _))
 
 theorem restored {Q F K M : PTm n} (h : Γ ⊢[PRAAx] identityCells (rightMap Q F M K M) M)
     (T X L N : PTm n) :
     Γ ⊢[PRAAx] same (rightMap T (rightMap Q (rightMap F X K M N) M K N) L M N)
-      (rightMap T X L M N) L N := by
-  unfold same
-  ipra_enter [hi] with [h] using [subst_rightMap,subst_identityCells]
-  unfold SpreadMatrixTrace.row
-  ipra_enter [hj] with [hi,h] using [subst_rightMap,subst_identityCells]
-  refine (right_map_cell _ _ _ _ _ _ _ hi hj).eqTrans (Prf.eqTrans ?_
-    (right_map_cell _ _ _ _ _ _ _ hi hj).eqSymm)
-  refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
-  ipra_enter [hk] with [hj,h] using [subst_rightMap,subst_identityCells,subst_scalarData]
-  refine (scalar_body_at _ _ _ _ _).eqTrans (Prf.eqTrans ?_ (scalar_body_at _ _ _ _ _).eqSymm)
-  exact (qmul_congr (.eqRefl _) (left_inverse_map_at _ _ _ _ _ _ _ _ h hk hj)).eqTrans
-    (qmul_recode_right _ _)
+      (rightMap T X L M N) L N :=
+  SpreadNeighborTraceForm.restored_rect h T X L N
 
 theorem pairing_isometry (U A B K M N : PTm n)
     (h : Γ ⊢[PRAAx] identityCells (rightMap (adjoint U K M) U M K M) M) :

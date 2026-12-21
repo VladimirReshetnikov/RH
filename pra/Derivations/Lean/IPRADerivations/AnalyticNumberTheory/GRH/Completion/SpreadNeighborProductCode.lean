@@ -11,14 +11,13 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborProductCode
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (sequence subst_sequence sequence_decode entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr sequence_congr_bounded)
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalRightMapRank (rightMap subst_rightMap right_map_row_at)
-open GaussianRationalRowSpan (rowCombination subst_combinationData)
+open LeanProofs.IPRA.Foundations.MasterCertificate (sequence subst_sequence entry)
+open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr sequence_eq_of_entries)
+open GaussianPolynomialDeterminantTerms (subst_cell)
+open GaussianRationalRightMapRank (rightMap subst_rightMap)
 open GaussianTranslatedNonconstant (recode_eq)
 open SpreadOrthogonalProjector (product_canonical)
-open SpreadMatrixTrace (same subst_same read)
+open SpreadMatrixTrace (same right_map_code)
 open SpreadNeighborCancellation (equal subst_equal at_entry)
 open SpreadNeighborInverseBound (normalize)
 open SpreadNeighborLattice (inverse)
@@ -31,26 +30,20 @@ theorem packed (A B : PTm 2) (N x y : PTm n)
       entry (sequence A (Syn.shift N) (Syn.shift x)) (var 0) ≐
       entry (sequence B (Syn.shift N) (Syn.shift y)) (var 0))) :
     Γ ⊢[PRAAx] sequence A N x ≐ sequence B N y := by
-  apply sequence_congr_bounded
-  ipra_enter [hi]
-  exact (sequence_decode A hi).eqSymm.eqTrans ((h.allOpen.wk.impE hi).eqTrans (sequence_decode B hi))
+  apply sequence_eq_of_entries
+  simpa only [Syn.shift, subst_sequence] using h
 
 variable {A B U V N i Y : PTm n}
 
+@[deprecated_arg hi _hi (since := "2026-12-21")]
 theorem row (h : Γ ⊢[PRAAx] same (rightMap A B N N N) (rightMap U V N N N) N N)
-    (hi : Γ ⊢[PRAAx] lt i N) :
-    Γ ⊢[PRAAx] entry (rightMap A B N N N) i ≐ entry (rightMap U V N N N) i := by
-  refine (right_map_row_at _ _ _ _ _ _ hi).eqTrans
-    (.eqTrans (packed _ _ _ _ _ ?_) (right_map_row_at _ _ _ _ _ _ hi).eqSymm)
-  ipra_enter [hj] with [h,hi] using [subst_same,subst_rightMap,subst_entry,subst_sequence,subst_combinationData]
-  exact (entry_congr (right_map_row_at _ _ _ _ _ _ hi) (.eqRefl _)).eqSymm.eqTrans
-    ((read h hi hj).eqTrans (entry_congr (right_map_row_at _ _ _ _ _ _ hi) (.eqRefl _)))
+    (_hi : Γ ⊢[PRAAx] lt i N) :
+    Γ ⊢[PRAAx] entry (rightMap A B N N N) i ≐ entry (rightMap U V N N N) i :=
+  entry_congr (right_map_code h) (.eqRefl i)
 
 theorem identical (h : Γ ⊢[PRAAx] same (rightMap A B N N N) (rightMap U V N N N) N N) :
-    Γ ⊢[PRAAx] rightMap A B N N N ≐ rightMap U V N N N := by
-  refine packed _ _ _ _ _ ?_
-  ipra_enter [hi] with [h] using [subst_same,subst_rightMap,subst_entry,subst_sequence]
-  exact row h hi
+    Γ ⊢[PRAAx] rightMap A B N N N ≐ rightMap U V N N N :=
+  right_map_code h
 
 theorem recoded (h : Γ ⊢[PRAAx] equal (rightMap A B N N N) (rightMap U V N N N) N N) :
     Γ ⊢[PRAAx] rightMap A B N N N ≐ rightMap U V N N N := by

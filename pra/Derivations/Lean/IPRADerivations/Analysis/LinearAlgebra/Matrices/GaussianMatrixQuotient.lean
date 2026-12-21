@@ -112,9 +112,7 @@ determines the entire code, even when the inner dimensions differ. -/
 theorem product_code {A B C D : PTm n}
     (h : Γ ⊢[PRAAx] same (rightMap A B M N K) (rightMap C D M P K) M K) :
     Γ ⊢[PRAAx] rightMap A B M N K ≐ rightMap C D M P K :=
-  (GaussianRightMapCode.coordinate_right_map A B M N K).eqSymm.eqTrans
-    (((SpreadMatrixTrace.same_iff_coordinates _ _ _ _).iffMpr h).eqTrans
-      (GaussianRightMapCode.coordinate_right_map C D M P K))
+  SpreadMatrixTrace.right_map_code h
 
 open Lean Elab Tactic
 
