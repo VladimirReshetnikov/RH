@@ -1,3 +1,4 @@
+import IPRADerivations.Core.PredecessorBounds
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Cancellation.GaussianParallelPhases
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGramNormalization
 
@@ -15,9 +16,9 @@ open LeanProofs.IPRA.Analysis
 open GaussianRationalHorner (qmul qzero)
 open GaussianRationalMetric (qsub)
 open GaussianRationalNaturalScale (naturalPoint natScale_as_product)
-open GaussianRationalSyntheticDivision (qsub_congr qmul_congr)
+open GaussianRationalSyntheticDivision (qsub_congr)
 open GaussianRationalMonicReconstruction (spike_hit spike_miss)
-open GaussianRationalConjugation (point point_zero point_mul point_sub point_congr)
+open GaussianRationalConjugation (point point_zero point_sub point_congr)
 open SpreadGramError (unitFraction subst_unitFraction real_fraction real_natural)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -27,9 +28,8 @@ def unitPhase (J u v : PTm n) := phase J u (unitFraction (pred J)) v
 ipra_subst unitPhase
 
 theorem pred_pos {J : PTm n} (hj : Γ ⊢[PRAAx] le two J) :
-    Γ ⊢[PRAAx] le one (pred J) := by
-  have e := Common.pos_of_two_le hj
-  ipra_le! with [hj,e]
+    Γ ⊢[PRAAx] le one (pred J) :=
+  Common.one_le_pred hj
 
 theorem unit_clear (t : PTm n) (ht : Γ ⊢[PRAAx] le one t) :
     Γ ⊢[PRAAx] qmul (naturalPoint (t*t)) (qmul (unitFraction t) (unitFraction t)) ≐ naturalPoint one := by

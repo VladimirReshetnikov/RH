@@ -1,3 +1,4 @@
+import IPRADerivations.Core.PredecessorBounds
 import IPRADerivations.Foundations.SquareRootNames
 import IPRADerivations.Foundations.FilteredEnumerationCode
 import IPRADerivations.Analysis.Geometry.Distances.GaussianEuclideanDistanceName
@@ -24,7 +25,7 @@ namespace LeanProofs.IPRA.Foundations.SquareRootRelationalCandidates
 open_ipra exports
 open LeanProofs.IPRA.Analysis.RationalIntegerNormalization (positive_form)
 open LeanProofs.IPRA.Analysis.GaussianDescentClockArithmetic (ceiling ceiling_lower)
-open LeanProofs.IPRA.Foundations.MasterCertificate (sequence entry stack)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -71,10 +72,8 @@ theorem unit_positive (k : PTm n) : Γ ⊢[PRAAx] le one (unit k) :=
 theorem unit_succ (k : PTm n) : Γ ⊢[PRAAx] unit (succ k) ≐ two*unit k :=
   (pw_succ two k).eqTrans (mul_comm _ _)
 
-theorem predecessor_le (j : PTm n) : Γ ⊢[PRAAx] le (pred j) j := by
-  refine .orE (zero_or_succ j) ?_ ?_
-  · exact le_congr ((congrPred Prf.hyp0).eqTrans pred_zero).eqSymm Prf.hyp0.eqSymm (le_refl zero)
-  · exact le_congr (.eqRefl _) Prf.hyp0.eqSymm (le_succ_self _)
+theorem predecessor_le (j : PTm n) : Γ ⊢[PRAAx] le (pred j) j :=
+  Common.predecessor_le j
 theorem le_predecessor_succ (j : PTm n) : Γ ⊢[PRAAx] le j (succ (pred j)) := by
   refine .orE (zero_or_succ j) ?_ ?_
   · exact le_congr Prf.hyp0.eqSymm (.eqRefl _) (zero_le _)

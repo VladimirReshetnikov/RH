@@ -1,3 +1,4 @@
+import IPRADerivations.Core.PredecessorBounds
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCenteredProjection
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRepeatedIdentity
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalFourSquareFactor
@@ -17,7 +18,6 @@ open_ipra
 open GaussianRationalRowIndependence (transpose subst_transpose)
 open GaussianRationalSyntheticBounds (natCode subst_natCode natCode_congr)
 open RationalBlockMatrices (hcatMat)
-open RationalDeterminantOrder (allOnes)
 open RationalDivision (reciprocal subst_reciprocal rationalEq_refl rationalEq_of_eq)
 open RationalKroneckerProduct (matKron subst_matKron matMul_congr_matEq matKron_scale_left
   matKron_sub_left matKron_id)
@@ -31,10 +31,8 @@ open RationalQuaternion (factor subst_factor factor_gram)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {d m s q : PTm n}
 
-theorem pred_positive (hq : Γ ⊢[PRAAx] le two q) : Γ ⊢[PRAAx] le one (pred q) := by
-  have e := Common.pos_of_two_le hq
-  exact le_of_add_le_add_right (c := one)
-    (le_congr (succ_eq_add_one one) (e.eqTrans (succ_eq_add_one _)) hq)
+theorem pred_positive (hq : Γ ⊢[PRAAx] le two q) : Γ ⊢[PRAAx] le one (pred q) :=
+  Common.one_le_pred hq
 
 theorem row_width (d : PTm n) (e : Γ ⊢[PRAAx] q ≐ succ s) :
     Γ ⊢[PRAAx] d+s*d ≐ q*d := by

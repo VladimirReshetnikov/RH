@@ -1,3 +1,4 @@
+import IPRADerivations.Core.PredecessorBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.ChartRecentringGuard
 
 /-!
@@ -108,12 +109,6 @@ theorem half_degree_closed (cap : PTm 2) (g : Grid) (ℓ : PTm 1) (t k x : PTm n
 
 private theorem five_succ : Γ ⊢[PRAAx] (num 5 : PTm n) ≐ succ (num 4) := .eqRefl _
 
-private theorem succ_pred_le (q : PTm n) : Γ ⊢[PRAAx] le (succ (pred q)) (succ q) := by
-  refine .orE (zero_or_succ q) ?_ ?_
-  · have h : ((q ≐ zero) :: Γ) ⊢[PRAAx] q ≐ zero := Prf.hyp0
-    exact le_congr (congrSucc ((congrPred h).eqTrans pred_zero)).eqSymm (congrSucc h).eqSymm (le_refl (succ zero))
-  · exact le_congr Prf.hyp0 (.eqRefl _) (le_succ_self q)
-
 /-- `d - d' + 1 ≥ 16 R + s + 1`, written without subtraction: `16 R + s + 1 + d' ≤ d + 1`. -/
 theorem degree_gap (cap : PTm 2) (g : Grid) (ℓ : PTm 1) (t k x : PTm n) :
     Γ ⊢[PRAAx] le (num 16*taylorRadius cap g t k x+nodePrecision ℓ k (inst3 degreeProgram (succ t) k x) x+one+
@@ -122,7 +117,7 @@ theorem degree_gap (cap : PTm 2) (g : Grid) (ℓ : PTm 1) (t k x : PTm n) :
   have hd := degree_succ (Γ := Γ) cap (taylorSlack cap g ℓ) t k x
   unfold halfDegree at hd; rw [taylor_slack_at] at hd; unfold slackOffset at hd
   rw [degree_at (succ t) k x]; unfold taylorRadius nodePrecision
-  ipra_le! with [hd, succ_pred_le (Γ := Γ) (quo k (num 5)), Division.mul_quo_le (Γ := Γ) (x := k) five_succ]
+  ipra_le! with [hd, Common.succ_pred_le (Γ := Γ) (quo k (num 5)), Division.mul_quo_le (Γ := Γ) (x := k) five_succ]
 
 /-- `X + j ≤ a` gives `X ≤ a ∸ j`. -/
 theorem le_monus_of_add_le {X j a : PTm n} (h : Γ ⊢[PRAAx] le (X+j) a) : Γ ⊢[PRAAx] le X (monus a j) :=

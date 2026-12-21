@@ -1,3 +1,4 @@
+import IPRADerivations.Core.PredecessorBounds
 import IPRADerivations.Analysis.Polynomials.Translation.ChartRecentringHead
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.WideCapTruncation
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.ActualScheduleAssembly
@@ -151,11 +152,6 @@ theorem stage_overlap (weight argument : PTm 2) (M N d d' I y y' C B p k : PTm n
 
 private theorem five_succ : Γ ⊢[PRAAx] (num 5 : PTm n) ≐ succ (num 4) := .eqRefl _
 
-private theorem succ_pred_le (q : PTm n) : Γ ⊢[PRAAx] le (succ (pred q)) (succ q) := by
-  refine .orE (zero_or_succ q) ?_ ?_
-  · have h : ((q ≐ zero) :: Γ) ⊢[PRAAx] q ≐ zero := Prf.hyp0; ipra_rw [h, pred_zero]; exact le_refl _
-  · exact le_congr Prf.hyp0 (.eqRefl _) (le_succ_self q)
-
 /-- On the concrete schedule, with `m` the half degree, `p = D(t,k,x)`, `d = Dg(t,p,x)` and
 `d' = Dg(t+1,k,x)`: `m ≤ d`, `8m ≤ p`, `4d ≤ p` and `5(d'+1) ≤ m+1`. -/
 theorem schedule_orders (cap : PTm 2) (extra : PTm 3) (t k x : PTm n) :
@@ -170,7 +166,7 @@ theorem schedule_orders (cap : PTm 2) (extra : PTm 3) (t k x : PTm n) :
   have hm1 : Γ ⊢[PRAAx] le one m := by dsimp only [m]; unfold halfDegree tail ActualLaplaceStep.stepTail; ipra_le!
   have h5 : Γ ⊢[PRAAx] le (num 5*succ d') (succ m) := by
     show Γ ⊢[PRAAx] le (num 5*succ (inst3 degreeProgram (succ t) k x)) (succ m); rw [degree_at]
-    have ha := succ_pred_le (Γ := Γ) (quo k (num 5))
+    have ha := Common.succ_pred_le (Γ := Γ) (quo k (num 5))
     have hb := Division.mul_quo_le (Γ := Γ) (x := k) five_succ
     dsimp only [m]; unfold halfDegree tail ActualLaplaceStep.stepTail; ipra_le! with [ha, hb]
   exact .andI (Common.le_of_lt_succ (by ipra_le! with [hd, hm1]))

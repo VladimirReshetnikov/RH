@@ -1,3 +1,4 @@
+import IPRADerivations.Core.PredecessorBounds
 import IPRADerivations.Analysis.Polynomials.CompanionMatrices.GaussianPolynomialMonicCompanion
 import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianPowers.GaussianRationalPowerExpansion
 import IPRADerivations.Foundations.BoundedSyntaxInduction
@@ -19,9 +20,8 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.GaussianPolynomialMultiplicationMatrix
 
 open_ipra
-open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qadd qmul canonical evaluate horner hornerF)
-open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision
-  (qone qadd_congr qmul_congr canonicalCoefficients canonical_coefficient_at)
+open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qmul canonical evaluate hornerF)
+open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qone qmul_congr canonicalCoefficients)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialMonicCompanion
   (normalizedRow rowShape row_shape_at normalized_length normalized_canonical normalized_evaluation
     companion companion_length actual_row_length actual_row_canonical values values_length values_lookup
@@ -81,7 +81,7 @@ theorem stage_succ (F G m a c j : PTm n) : Γ ⊢[PRAAx]
     rec2_succ_app initial advanceF
       ![fstT (var 2),fstT (sndT (sndT (var 2))),fstT (sndT (sndT (sndT (var 2)))),
         sndT (sndT (sndT (sndT (var 2)))),var 0,var 1]
-      j d _ (by funext i; fin_cases i <;> simp <;> rfl)
+      j d _ (by funext i; fin_cases i <;> simp; rfl)
   have f := pairVectorField_eq (Γ := Γ) 4 ![F,G,m,a,c] (z := d) (.eqRefl _)
   refine e.eqTrans (.eqTrans (congrApp advanceF (fun i => by
     fin_cases i; exact f 0; exact f 2; exact f 3; exact f 4; exact .eqRefl _; exact .eqRefl _)) (advance_program _ _ _ _ _ _))
@@ -238,8 +238,9 @@ ipra_subst padding
 ipra_subst matrixEntry
 
 theorem index_le_pred (m j : PTm n) (hm : Γ ⊢[PRAAx] le one m) (hj : Γ ⊢[PRAAx] lt j m) : Γ ⊢[PRAAx]
-    le j (pred m) := (succ_monus_succ _ _).eqSymm.eqTrans
-      (le_congr (.eqRefl _) (RationalIntegerNormalization.positive_form hm) hj)
+    le j (pred m) :=
+  Common.le_of_lt_succ (le_congr (.eqRefl _) (Common.pos_of_one_le hm) hj)
+
 theorem slot_pred (m r : PTm n) (hm : Γ ⊢[PRAAx] le one m) : Γ ⊢[PRAAx]
     slot m r ≐ monus (pred m) r :=
   (congrMonus (RationalIntegerNormalization.positive_form hm) (.eqRefl _)).eqTrans (succ_monus_succ _ _)
@@ -416,7 +417,7 @@ theorem pairing_stage_evaluation (F G m a c j x y : PTm n)
     refine .allI (.impI ?_)
     have e := (pairing_power_term (Syn.shift F) (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift c)
       (Syn.shift j) (Syn.shift x) (Syn.shift y) (var 0) ms.wk js.wk Prf.hyp0).eqTrans
-        (GaussianRationalPowerExpansion.terms_lookup _ _ _ _ (index_le_pred _ _ ms.wk Prf.hyp0)).eqSymm
+        (GaussianRationalPowerExpansion.terms_lookup _ _ _ _ (Common.le_pred_of_lt Prf.hyp0)).eqSymm
     simpa only [Syn.shift,subst_pairingTerms,subst_matrix,GaussianRationalPowerExpansion.subst_terms,
       GaussianPolynomialMonicCompanion.subst_values,subst_stage,LeanProofs.IPRA.PTm.subst_pred] using e
   have shape : Γ ⊢[PRAAx] length (values (stage F G m a c j) m x) ≐ succ (pred m) :=

@@ -1,3 +1,4 @@
+import IPRADerivations.Core.PredecessorBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.WindowLogPole
 
 /-!
@@ -106,16 +107,10 @@ theorem radius_le_top (cap : PTm 2) (extra : PTm 3) (g : Grid) (t T P x : PTm n)
 
 private theorem five_succ : Γ ⊢[PRAAx] (num 5 : PTm n) ≐ succ (num 4) := .eqRefl _
 
-private theorem succ_pred_le (q : PTm n) : Γ ⊢[PRAAx] le (succ (pred q)) (succ q) := by
-  refine .orE (zero_or_succ q) ?_ ?_
-  · have h : ((q ≐ zero) :: Γ) ⊢[PRAAx] q ≐ zero := Prf.hyp0
-    exact le_congr (congrSucc ((congrPred h).eqTrans pred_zero)).eqSymm (congrSucc h).eqSymm (le_refl (succ zero))
-  · exact le_congr Prf.hyp0 (.eqRefl _) (le_succ_self q)
-
 /-- `k ≤ H` gives `s ≤ 2H + ℓ(x) + 4` for `s = (k+3) + (d'+1) + ℓ(x)`, `d' = ⌊k/5⌋ ∸ 1`. -/
 theorem precision_le_top (ℓ : PTm 1) (t k H x : PTm n) (hk : Γ ⊢[PRAAx] le k H) :
     Γ ⊢[PRAAx] le (nodePrecision ℓ k (inst3 degreeProgram (succ t) k x) x) (two*H+capAt ℓ x+num 4) := by
-  have ha := succ_pred_le (Γ := Γ) (quo k (num 5))
+  have ha := Common.succ_pred_le (Γ := Γ) (quo k (num 5))
   have hb := Division.mul_quo_le (Γ := Γ) (x := k) five_succ
   rw [degree_at]
   unfold nodePrecision
@@ -133,7 +128,7 @@ theorem order_guard (cap : PTm 2) (g : Grid) (ℓ : PTm 1) (t k x : PTm n)
   unfold halfDegree at hd
   rw [taylor_slack_at] at hd
   unfold slackOffset at hd
-  have ha := succ_pred_le (Γ := Γ) (quo k (num 5))
+  have ha := Common.succ_pred_le (Γ := Γ) (quo k (num 5))
   have hb := Division.mul_quo_le (Γ := Γ) (x := k) five_succ
   have h9 : Γ ⊢[PRAAx] le (num 9) (quo k (num 5)) :=
     Division.le_quo_of_mul_le five_succ (le_congr (by ipra_ring) (.eqRefl _) hk)

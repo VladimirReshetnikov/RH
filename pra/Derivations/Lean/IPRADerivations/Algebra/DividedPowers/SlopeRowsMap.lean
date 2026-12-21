@@ -1,3 +1,4 @@
+import IPRADerivations.Core.PredecessorBounds
 import IPRADerivations.Algebra.DividedPowers.TranslatedSlopeRows
 import IPRADerivations.Algebra.DividedPowers.CurveThetaWeightsMap
 import IPRADerivations.Algebra.FiniteSeries.HenselRootsAndUnits
@@ -30,8 +31,7 @@ namespace LeanProofs.IPRA.Algebra.DividedPowers.Cleared
 
 open_ipra
 open LeanProofs.IPRA.Algebra.FiniteSeries
-open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence subst_sequence sequence_decode)
+open LeanProofs.IPRA.Foundations.MasterCertificate (sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open LeanProofs.IPRA.Analysis.RationalArithmetic (select select_zero select_one)
 open Coefficients OrdinaryRing
@@ -39,11 +39,8 @@ open Coefficients OrdinaryRing
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 private theorem pred_le_of_lt_succ {j d : PTm n} (h : Γ ⊢[PRAAx] lt j (succ d)) :
-    Γ ⊢[PRAAx] le (pred j) d := by
-  refine le_trans ?_ (Common.le_of_lt_succ h)
-  refine .orE (zero_or_succ j) ?_ ?_
-  · exact le_congr ((congrPred Prf.hyp0).eqTrans pred_zero).eqSymm Prf.hyp0.eqSymm (le_refl zero)
-  · exact le_congr (.eqRefl _) Prf.hyp0.eqSymm (le_succ_self _)
+    Γ ⊢[PRAAx] le (pred j) d :=
+  le_trans (Common.predecessor_le j) (Common.le_of_lt_succ h)
 
 /-- A map commutes with a selection by an equality test, given the images of the two
 alternatives. -/

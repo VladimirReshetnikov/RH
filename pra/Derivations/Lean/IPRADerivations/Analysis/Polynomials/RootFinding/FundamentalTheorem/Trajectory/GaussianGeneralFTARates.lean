@@ -1,3 +1,4 @@
+import IPRADerivations.Core.PredecessorBounds
 import IPRADerivations.Analysis.Polynomials.RootFinding.FundamentalTheorem.Trajectory.GaussianGeneralFTAConstants
 import IPRADerivations.Algebra.FTABounds
 
@@ -19,7 +20,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianGeneralFTARates
 
 open_ipra
 open LeanProofs.IPRA.Analysis.GaussianGeneralFTAConstants
-  (D qDen qNum q QDen QNum K rhoNum rho qDen_positive QDen_positive QDen_lower K_positive K_lower)
+  (qDen qNum q QDen QNum K rhoNum rho qDen_positive QDen_positive QDen_lower K_positive K_lower)
 open LeanProofs.IPRA.Analysis.GaussianEuclideanDistanceName (fraction fraction_represents fraction_order)
 open LeanProofs.IPRA.Analysis.RationalNonnegativePowers (power denominator_positive)
 open LeanProofs.IPRA.Analysis.RationalArgmin (rationalLE)
@@ -34,11 +35,10 @@ theorem predecessor_form (M : PTm n) (hM : Γ ⊢[PRAAx] le one M) : Γ ⊢[PRAA
   (RationalIntegerNormalization.positive_form hM).eqTrans (succ_eq_add_one _)
 
 theorem predecessor_positive (M : PTm n) (hM : Γ ⊢[PRAAx] le two M) : Γ ⊢[PRAAx] le one (pred M) :=
-  (succ_monus_succ one (pred M)).eqSymm.eqTrans
-    (le_congr (.eqRefl _) (RationalIntegerNormalization.positive_form (le_trans (le_succ_self one) hM)) hM)
+  Common.one_le_pred hM
 
 theorem predecessor_below (M : PTm n) (hM : Γ ⊢[PRAAx] le one M) : Γ ⊢[PRAAx] lt (pred M) M :=
-  le_congr (.eqRefl _) (RationalIntegerNormalization.positive_form hM).eqSymm (le_refl (succ (pred M)))
+  Common.pred_lt (Common.pos_of_one_le hM)
 
 theorem qDen_lower (N : PTm n) : Γ ⊢[PRAAx] le two (qDen N) := by
   have four : Γ ⊢[PRAAx] le two (two*two) :=

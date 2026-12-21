@@ -1,3 +1,4 @@
+import IPRADerivations.Core.PredecessorBounds
 import IPRADerivations.Analysis.Gamma.Convexity.GaussianGammaNativeLogConvexity
 import IPRADerivations.Analysis.Stirling.GammaLogarithm.GaussianStirlingGammaLogRescale
 import IPRADerivations.Analysis.Stirling.Bounds.Logarithmic.GaussianStirlingGlobalBoundsShiftArguments
@@ -63,10 +64,8 @@ theorem scale_cross (i j x y : PTm n) (eq : Γ ⊢[PRAAx] i ≐ j)
   exact GaussianGammaAdjacentCutoff.multiply_cross _ _ _ _ _ _ _ _
     (constant_regular _) (constant_regular _) hx hy (constant_data_cross _ _ e) hxy
 
-theorem pred_positive (i : PTm n) (hi : Γ ⊢[PRAAx] le two i) : Γ ⊢[PRAAx] le one (pred i) := by
-  have j : Γ ⊢[PRAAx] le one i := le_trans RationalAlgebra.two_positive hi
-  have e := natEq (pos_of_one_le j)
-  ipra_le sl hi using linear_combination -e
+theorem pred_positive (i : PTm n) (hi : Γ ⊢[PRAAx] le two i) : Γ ⊢[PRAAx] le one (pred i) :=
+  Common.one_le_pred hi
 
 def upperScaled (i r b : PTm n) : Fm PTm n :=
   realOrder G (addF G G) (gd b (logGammaData (shiftedNumerator i r b) b))

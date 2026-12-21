@@ -1,3 +1,4 @@
+import IPRADerivations.Core.PredecessorBounds
 import IPRADerivations.Foundations.ApproximateWitness
 import IPRADerivations.Foundations.FiniteQueryDemand
 import IPRADerivations.Foundations.SequenceComposition
@@ -78,9 +79,8 @@ theorem score_at (d : PR 3) (z T p i : PTm n) :
 alias positive_length := Common.pos_of_one_le
 
 theorem index_le_pred {i L : PTm n} (hi : Γ ⊢[PRAAx] lt i L) :
-    Γ ⊢[PRAAx] le i (pred L) := by
-  have pos : Γ ⊢[PRAAx] le one L := le_trans (Common.one_le_succ i) hi
-  exact Order.le_of_lt_succ (lt_congr (.eqRefl i) (positive_length pos) hi)
+    Γ ⊢[PRAAx] le i (pred L) :=
+  Common.le_pred_of_lt hi
 
 theorem index_lt {i L : PTm n} (hL : Γ ⊢[PRAAx] le one L)
     (hi : Γ ⊢[PRAAx] le i (pred L)) : Γ ⊢[PRAAx] lt i L :=

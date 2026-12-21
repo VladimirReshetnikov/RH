@@ -1,3 +1,4 @@
+import IPRADerivations.Core.PredecessorBounds
 import IPRADerivations.Analysis.Polynomials.RootFinding.Deflation.FactorTransport.GaussianFactorBudget
 import IPRADerivations.Analysis.Inequalities.NonnegativeArithmetic.RationalNonnegativePowers
 
@@ -59,10 +60,8 @@ theorem denominator_succ (C K j : PTm n) : Γ ⊢[PRAAx]
   simpa [denominator,denominatorF,denominatorStep,ap3,pw] using h
 
 theorem factor_lower (C K j : PTm n) : Γ ⊢[PRAAx] le (pw K j) (factor C K j) := le_add_right _ _
-theorem predecessor_le (K : PTm n) : Γ ⊢[PRAAx] le (pred K) K := by
-  refine .orE (zero_or_succ K) ?_ ?_
-  · exact le_congr ((congrPred Prf.hyp0).eqTrans pred_zero).eqSymm Prf.hyp0.eqSymm (le_refl zero)
-  · exact le_congr (.eqRefl _) Prf.hyp0.eqSymm (le_succ_self (pred K))
+theorem predecessor_le (K : PTm n) : Γ ⊢[PRAAx] le (pred K) K :=
+  Common.predecessor_le K
 theorem factor_upper (C K j : PTm n) : Γ ⊢[PRAAx] le (factor C K j) (pw K j*(one+C)) :=
   le_congr (.eqRefl _) (by ipra_ring)
     (add_le_add₂ (le_refl _) (le_congr (mul_comm _ _) (mul_comm _ _)
