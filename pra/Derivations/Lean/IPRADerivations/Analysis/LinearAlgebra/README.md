@@ -777,12 +777,23 @@ preserves sums and negation. Double negation restores each rational value
 even if the code of that value changes.
 
 [`ipra_mat_expr`](Matrices/RationalMatrixExpressions.lean) uses the same
-quotient. It pushes transposes through products in reverse order and
-distributes multiplication over differences. For example, if `h` proves
-`BA = I`, then `ipra_mat_expr [h]` proves `(I − AB)A = 0` by reducing
-the left side to `A − A(BA)` and then to `A − A`. The matrices can be
-rectangular. Pass `transpose_congr_matEq h` when the calculation needs
-the transpose of the hypothesis.
+quotient. For each shape, the matrix classes form an additive commutative
+group. The tactic pushes transposes through products in reverse order,
+distributes multiplication over sums and differences, and rewrites products
+using the supplied hypotheses. Mathlib's `abel1` then collects like terms.
+Equality in this quotient gives a derivation of `matEq` in the original
+iPRA context.
+
+For example, if `h` proves `BA = I`, then `ipra_mat_expr [h]` proves
+`(I − AB)A = 0` by reducing the left side to `A − A(BA)` and then to
+`A − A`. The matrices can be rectangular. Pass `transpose_congr_matEq h`
+when the calculation needs the transpose of the hypothesis.
+
+The order of factors matters. For square matrices, expanding
+`(A + B)(A − B)` produces the cross terms `BA − AB`. The
+[regression tests](../../Checks/MatrixProductTacticTests.lean) check that
+the tactic can cancel them when supplied with `AB = BA` and rejects the
+same step without that hypothesis.
 
 In [`gram_retract`](Local/RationalLocalJacobiRetraction.lean), write
 `R = I − UDᵀJ`. To prove `(RX)ᵀJ(RY) = XᵀJY`, the tactic uses

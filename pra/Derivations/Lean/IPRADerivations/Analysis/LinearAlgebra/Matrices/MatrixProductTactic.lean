@@ -18,7 +18,8 @@ open Lean Elab Tactic
 then substitute the supplied equations. Optional cleanup laws simplify
 the result of a substitution, for example a product containing zero. -/
 def prove (post : Term) (reduce : TSyntax `tactic) (laws facts : Array Term)
-    (afterRules : Array Term := #[]) : TacticM Unit := focus do
+    (afterRules : Array Term := #[]) (discharge : Option (TSyntax `tactic) := none) :
+    TacticM Unit := focus do
   -- A context-free rule such as transpose_transpose cannot infer its
   -- sequent from its matrix arguments. Give post the goal's context
   -- before elaborating the supplied rule, including inside binders.
@@ -47,6 +48,9 @@ def prove (post : Term) (reduce : TSyntax `tactic) (laws facts : Array Term)
     saved.restore
     evalTactic (← `(tactic| simp +zetaDelta -failIfUnchanged only [$norm,*] at $ids* ⊢))
     finish
+    if let some solve := discharge then
+      unless (← getGoals).isEmpty do
+        evalTactic (← `(tactic| $solve:tactic))
     done
 
 end LeanProofs.IPRA.Analysis.MatrixProductTactic

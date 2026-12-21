@@ -129,7 +129,7 @@ example (h : Γ ⊢[PRAAx] matEq (matMul B C m m m) (matMul C B m m m) m m) :
   ipra_mat_trace [h]
 
 open GaussianRationalRowIndependence (transpose)
-open RationalBlockTriangular (zeroMat)
+open RationalBlockTriangular (zeroMat matAdd matNeg)
 open RationalLocalOptimalCarry (transpose_congr_matEq)
 open RationalMatrixTraceAndProjectors (matSub)
 
@@ -151,6 +151,22 @@ example (_other : Γ ⊢[PRAAx] matEq (matMul A C m k r) (zeroMat m r) m r)
     Γ ⊢[PRAAx] matEq (matMul (transpose B k r) (transpose A m k) r k m) (zeroMat r m) r m := by
   fail_if_success ipra_mat_expr [transpose_congr_matEq _other]
   ipra_mat_expr [transpose_congr_matEq h]
+
+-- The additive group may rearrange terms, never factors within a product.
+example : Γ ⊢[PRAAx] matEq
+    (matSub (matMul (matAdd A B m k) C m k r) (matMul A C m k r) m r)
+    (matMul B C m k r) m r := by
+  ipra_mat_expr
+
+example (h : Γ ⊢[PRAAx] matEq (matMul A B m m m) (matMul B A m m m) m m) :
+    Γ ⊢[PRAAx] matEq (matMul (matAdd A B m m) (matSub A B m m) m m m)
+      (matSub (matMul A A m m m) (matMul B B m m m) m m) m m := by
+  fail_if_success ipra_mat_expr
+  ipra_mat_expr [h]
+
+example : Γ ⊢[PRAAx] matEq (transpose (matAdd (matNeg A m k) (matSub A B m k) m k) m k)
+    (matNeg (transpose B m k) k m) k m := by
+  ipra_mat_expr
 
 -- A split injection is killed by the complementary projector.
 example (h : Γ ⊢[PRAAx] matEq (matMul B A k m k) (identityMat k) k k) :

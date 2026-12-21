@@ -1,4 +1,4 @@
-import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixDistributivity
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixExpressions
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGramPullback
 import IPRADerivations.Core.Chain
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixQuotient
@@ -48,9 +48,9 @@ open RationalAlgebra (add_congr multiply_congr negative_congr multiply_commutati
 open RationalArgmin (rationalLE rationalEq reflexive)
 open RationalArithmetic (add multiply negative recode multiply_guard negative_guard subst_add
   subst_multiply subst_negative)
-open RationalBlockTriangular (zeroMat subst_zeroMat zeroMat_at matMul_zero_left matNeg subst_matNeg matNeg_at
-  matNeg_congr_matEq matAdd subst_matAdd matAdd_at matAdd_congr_matEq matAdd_zero_left
-  matAdd_zero_right matAdd_neg_cancel matAdd_comm matAdd_assoc transpose_identityMat)
+open RationalBlockTriangular
+  (zeroMat subst_zeroMat zeroMat_at matMul_zero_left matNeg subst_matNeg matNeg_at matNeg_congr_matEq matAdd
+   subst_matAdd matAdd_at matAdd_congr_matEq matAdd_comm transpose_identityMat)
 open RationalDivision (subtract subst_subtract rationalEq_of_eq rationalEq_symm rationalEq_trans
   rationalEq_recode recode_eq_of_rationalEq rationalEq_negative_congr add_zero_right multiply_zero_left
   multiply_one_left multiply_one_right positive positive_nonzero)
@@ -66,9 +66,9 @@ open RationalLocalExceptional (matMul_add_right matMul_add_left matNeg_eq_scaleM
 open RationalLocalInversion (scaleMat subst_scaleMat scaleMat_at)
 open RationalLocalOptimalCarry (transpose_congr_matEq transpose_transpose transpose_matMul)
 open RationalMatrixAlgebra
-  (cell_congr identityMat subst_identityMat identityMat_diag matMul_diag_left matEq matEq_intro matEq_at
-   matEq_refl matEq_symm matEq_trans subst_matEq matMul subst_matMul matMul_cell_embedding matEq_matMul
-   matMul_congr_left matMul_congr_right matMul_assoc matMul_id_left matMul_id_right)
+  (cell_congr identityMat subst_identityMat identityMat_diag matMul_diag_left matEq matEq_at matEq_symm
+   matEq_trans subst_matEq matMul subst_matMul matMul_cell_embedding matEq_matMul matMul_congr_left
+   matMul_congr_right matMul_assoc matMul_id_left matMul_id_right)
 open RationalNonnegativeFiniteSums (sum_nonnegative product_nonnegative)
 open RationalFiniteCauchySchwarz (nonnegativeRows)
 open RationalNormalForm (normalize_well_formed normalize_fixed_point wellFormed)
@@ -121,11 +121,6 @@ private theorem neg_scalarOne_mul (x : PTm n) :
 
 /-! ## Section 1: Matrix Subtraction and Transpose Linearity -/
 
-/-- Matrix difference `A - B := A + (-B)` of two `M × N` rational matrices. -/
-def matSub (A B M N : PTm n) : PTm n := matAdd A (matNeg B M N) M N
-
-ipra_subst matSub [subst_matAdd, subst_matNeg]
-
 theorem matSub_congr {A A' B B' M M' N N' : PTm n}
     (hA : Γ ⊢[PRAAx] A ≐ A') (hB : Γ ⊢[PRAAx] B ≐ B')
     (hM : Γ ⊢[PRAAx] M ≐ M') (hN : Γ ⊢[PRAAx] N ≐ N') :
@@ -148,67 +143,36 @@ theorem matSub_congr_matEq {A A' B B' M N : PTm n}
 
 theorem matSub_zero_right (A M N : PTm n) :
     Γ ⊢[PRAAx] matEq (matSub A (zeroMat M N) M N) A M N := by
-  refine matEq_intro (matSub A (zeroMat M N) M N) A M N ?_
-  let A₂ := Syn.shift (Syn.shift A)
-  let M₂ := Syn.shift (Syn.shift M)
-  let N₂ := Syn.shift (Syn.shift N)
-  let Δ := lt (var 0) N₂ :: lt (var 1) M₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hSub : Δ ⊢[PRAAx] cell (matSub A₂ (zeroMat M₂ N₂) M₂ N₂) (var 1) (var 0) ≐
-      subtract (cell A₂ (var 1) (var 0)) (cell (zeroMat M₂ N₂) (var 1) (var 0)) :=
-    matSub_at A₂ (zeroMat M₂ N₂) M₂ N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  have hZ : Δ ⊢[PRAAx] cell (zeroMat M₂ N₂) (var 1) (var 0) ≐ scalarZero :=
-    zeroMat_at M₂ N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  have hSubZero : Δ ⊢[PRAAx] rationalEq (subtract (cell A₂ (var 1) (var 0)) scalarZero)
-      (cell A₂ (var 1) (var 0)) :=
-    rationalEq_trans (rationalEq_of_eq (RationalDivision.subtract_zero_right _)) (rationalEq_recode _)
-  have hRes : Δ ⊢[PRAAx] rationalEq (cell (matSub A₂ (zeroMat M₂ N₂) M₂ N₂) (var 1) (var 0))
-      (cell A₂ (var 1) (var 0)) :=
-    rationalEq_trans (rationalEq_of_eq (hSub.eqTrans (RationalDivision.subtract_congr (.eqRefl _) hZ)))
-      hSubZero
-  simpa only [Δ, A₂, M₂, N₂, Syn.shift, subst_matSub, subst_zeroMat] using hRes
+  ipra_mat_expr
 
 theorem matSub_zero_left (A M N : PTm n) :
-    Γ ⊢[PRAAx] matEq (matSub (zeroMat M N) A M N) (matNeg A M N) M N :=
-  matAdd_zero_left (matNeg A M N) M N
+    Γ ⊢[PRAAx] matEq (matSub (zeroMat M N) A M N) (matNeg A M N) M N := by
+  ipra_mat_expr
 
 theorem matSub_self (A M N : PTm n) :
-    Γ ⊢[PRAAx] matEq (matSub A A M N) (zeroMat M N) M N :=
-  matAdd_neg_cancel A M N
+    Γ ⊢[PRAAx] matEq (matSub A A M N) (zeroMat M N) M N := by
+  ipra_mat_expr
 
 theorem matAdd_sub_cancel (A B M N : PTm n) :
     Γ ⊢[PRAAx] matEq (matAdd (matSub A B M N) B M N) A M N := by
-  have p1 : Γ ⊢[PRAAx] matEq (matAdd (matSub A B M N) B M N)
-      (matAdd A (matAdd (matNeg B M N) B M N) M N) M N :=
-    matAdd_assoc A (matNeg B M N) B M N
-  have p2 : Γ ⊢[PRAAx] matEq (matAdd (matNeg B M N) B M N) (zeroMat M N) M N :=
-    matEq_trans (matAdd_comm (matNeg B M N) B M N) (matAdd_neg_cancel B M N)
-  have p3 : Γ ⊢[PRAAx] matEq (matAdd A (matAdd (matNeg B M N) B M N) M N) A M N :=
-    matEq_trans (matAdd_congr_matEq (matEq_refl A M N) p2) (matAdd_zero_right A M N)
-  exact matEq_trans p1 p3
+  ipra_mat_expr
 
 theorem matMul_sub_left (A B C M K N : PTm n) :
     Γ ⊢[PRAAx] matEq (matMul (matSub A B M K) C M K N)
       (matSub (matMul A C M K N) (matMul B C M K N) M N) M N := by
-  have p1 : Γ ⊢[PRAAx] _ := matMul_add_left A (matNeg B M K) C M K N
-  have p2 : Γ ⊢[PRAAx] _ := matAdd_congr_matEq (matEq_refl (matMul A C M K N) M N)
-    (matMul_neg_left B C M K N)
-  exact matEq_trans p1 p2
+  ipra_mat_expr
 
 theorem matMul_sub_right (A B C M K N : PTm n) :
     Γ ⊢[PRAAx] matEq (matMul A (matSub B C K N) M K N)
       (matSub (matMul A B M K N) (matMul A C M K N) M N) M N := by
-  have p1 : Γ ⊢[PRAAx] _ := matMul_add_right A B (matNeg C K N) M K N
-  have p2 : Γ ⊢[PRAAx] _ := matAdd_congr_matEq (matEq_refl (matMul A B M K N) M N)
-    (matMul_neg_right A C M K N)
-  exact matEq_trans p1 p2
+  ipra_mat_expr
 
 export RationalMatrixDistributivity (transpose_matAdd transpose_matNeg)
 
 theorem transpose_matSub (A B M N : PTm n) :
     Γ ⊢[PRAAx] matEq (transpose (matSub A B M N) M N)
-      (matSub (transpose A M N) (transpose B M N) N M) N M :=
-  matEq_trans (transpose_matAdd A (matNeg B M N) M N)
-    (matAdd_congr_matEq (matEq_refl _ N M) (transpose_matNeg B M N))
+      (matSub (transpose A M N) (transpose B M N) N M) N M := by
+  ipra_mat_expr
 
 theorem transpose_scaleMat (s A M N : PTm n) :
     Γ ⊢[PRAAx] matEq (transpose (scaleMat s A M N) M N)
