@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicProgramCofactor
+import IPRADerivations.Foundations.SequenceEntries
 
 /-!
 # Zero remainder from a factorization of `X^(k+1) − 1`
@@ -11,8 +12,6 @@ is literally the list of `e` zero codes.
 
 Proved, for arbitrary terms:
 
-* `sequence_ext`: two lists that are equal to `sequence` codes of the same length and have equal
-  entries below that length are equal codes;
 * `decomposition_point`, `remainder_entries`: if `X^(k+1) − 1 = W·C` at every point, the computed
   quotient and remainder and the pair `(C, 0)` decompose the same polynomial modulo `W`, so the
   computed remainder has the coefficients of `zeros e`
@@ -36,25 +35,14 @@ open GaussianRationalMonicReduction (reducedQuotient reducedRemainder reduction_
 open GaussianRationalMonicRemainderUniqueness (sameDecomposition remainder_coefficients_unique_lengths)
 open GaussianRationalPolynomialBuffers (zeros zeros_length zeros_evaluation)
 open GaussianPowerFactorMonicQuotient (zeroRemainder)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr sequence_congr_bounded)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 
 local notation "binomial" => GaussianRationalPowerMinusOne.polynomial
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-/-! ### Equal lists -/
-
-/-- **List extensionality for generated lists.** -/
-theorem sequence_ext (f g : PTm 2) (N x y A B : PTm n)
-    (hA : Γ ⊢[PRAAx] A ≐ sequence f N x) (hB : Γ ⊢[PRAAx] B ≐ sequence g N y)
-    (h : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶
-      entry (Syn.shift A) (var 0) ≐ entry (Syn.shift B) (var 0))) :
-    Γ ⊢[PRAAx] A ≐ B :=
-  hA.eqTrans ((sequence_congr_bounded f g N x y (by
-    have rule := h.allOpen; ipra_enter [hi] with [hA, hB]
-    exact (sequence_decode f hi).eqSymm.eqTrans ((entry_congr hA.eqSymm (.eqRefl _)).eqTrans
-      ((Prf.impE rule.wk hi).eqTrans ((entry_congr hB (.eqRefl _)).eqTrans (sequence_decode g hi)))))).eqTrans hB.eqSymm)
+export LeanProofs.IPRA.Foundations.SequenceComposition (sequence_ext)
 
 /-! ### The two decompositions -/
 

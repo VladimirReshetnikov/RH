@@ -3,6 +3,7 @@ import IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalMonicExact
 import IPRADerivations.Analysis.Polynomials.Horner.GaussianRationalEulerDerivative
 import IPRADerivations.Analysis.Polynomials.Horner.MonicDivision.RationalScalarRows
 import IPRADerivations.Core.EvalTactics
+import IPRADerivations.Foundations.SequenceEntries
 
 /-! Compute the descending rational coefficients of X C′, including
 the leading monic term of C and the vanishing constant coefficient.
@@ -16,10 +17,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalEulerRows
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode sequence_length)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length)
+open LeanProofs.IPRA.Foundations.SequenceComposition (sequence_eq_of_entries)
 open GaussianExponentialRealPartMajorant (embed_natural)
 open GaussianPolynomialMonicCompanion (monic_head monic_tail values_lookup)
-open GaussianPolynomialMonicRemainderSpecialization (sequences_equal_of_entries)
 open GaussianRationalEulerDerivative (eulerCoefficients euler_coefficient)
 open GaussianRationalNaturalScale (natScale_as_product)
 open GaussianRationalSyntheticBounds (natCode)
@@ -69,7 +69,7 @@ theorem lookup (P m i : PTm n) (hi : Γ ⊢[PRAAx] lt i (succ m)) :
 
 theorem euler (P m : PTm n) : Γ ⊢[PRAAx] scalarRows (table P m) (succ m) ≐
     eulerCoefficients (polynomial (rows P m) m) m := by
-  apply sequences_equal_of_entries
+  apply sequence_eq_of_entries
   ipra_enter [hi] using [RationalScalarRows.subst_rows]
   exact lookup _ _ _ hi
 

@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalMonicUnitQuotient
 import IPRADerivations.Analysis.Polynomials.Products.RationalWeightedNormalization
+import IPRADerivations.Foundations.SequenceEntries
 
 /-! # Reading the original coefficients from normalized scalar rows
 
@@ -14,7 +15,7 @@ namespace LeanProofs.IPRA.Analysis.RationalScalarRows
 
 open_ipra
 open LeanProofs.IPRA.Foundations.MasterCertificate (sequence_length)
-open GaussianPolynomialMonicRemainderSpecialization (sequences_equal_of_entries)
+open LeanProofs.IPRA.Foundations.SequenceComposition (sequence_eq_of_entries)
 open GaussianRationalHorner (evaluate)
 open GaussianRationalMonicReduction (evaluate_congr)
 open RationalGaussianEmbedding (embed embed_congr embed_recode scalarOne)
@@ -28,13 +29,13 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem read_rows (A m : PTm n) :
     Γ ⊢[PRAAx] coefficients A m ≐ scalarRows (rows A m) m := by
-  apply sequences_equal_of_entries
+  apply sequence_eq_of_entries
   ipra_enter [hi] using [subst_coefficients,subst_rows,subst_scalarRows]
   exact (coefficient_lookup _ _ _ hi).eqTrans (read _ _ _ hi).eqSymm
 
 theorem coefficients_normalized (P m : PTm n) :
     Γ ⊢[PRAAx] coefficients (normalized P m) m ≐ coefficients P m := by
-  apply sequences_equal_of_entries
+  apply sequence_eq_of_entries
   ipra_enter [hi] using [subst_coefficients,subst_normalized]
   exact (coefficient_lookup _ _ _ hi).eqTrans ((embed_congr (normalized_at _ _ _ hi)).eqTrans
     ((embed_recode _).eqTrans (coefficient_lookup _ _ _ hi).eqSymm))

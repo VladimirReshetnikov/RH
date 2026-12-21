@@ -1,6 +1,7 @@
 import IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalMonicEulerQuotient
 import IPRADerivations.Analysis.Polynomials.Representation.GaussianEmbedding.RationalCartesianPolynomial
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianQuadraticResidual
+import IPRADerivations.Foundations.SequenceEntries
 
 /-! A concrete presentation of the Gaussian rationals by X² + 1
 and the substitution X ↦ −X. The distance from the conjugate of
@@ -13,11 +14,9 @@ set_option maxRecDepth 12000
 namespace LeanProofs.IPRA.Analysis.RationalGaussianQuadratic
 
 open_ipra
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence_length)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
+open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr sequence_eq_of_entries)
 open GaussianArctangentCayleyValues (imaginaryPoint)
 open GaussianInverseBinomialRows (negative_product negative_congr)
-open GaussianPolynomialMonicRemainderSpecialization (sequences_equal_of_entries)
 open GaussianRationalCartesian (pair_zero square residual_conjugation)
 open GaussianRationalConjugation (point point_congr)
 open GaussianRationalDistanceOrder (distance_congr)
@@ -31,12 +30,12 @@ open GaussianRationalSyntheticDivision (qone qadd_congr qmul_congr)
 open GaussianReciprocalHorner (qadd_zero_right)
 open RationalArithmetic (negative)
 open RationalCartesianPolynomial (linear leading constant value linear_value)
-open RationalGaussianEmbedding (scalarZero scalarOne embed embed_congr embed_zero embed_one
-  embed_negative subst_embed)
+open RationalGaussianEmbedding
+  (scalarZero scalarOne embed_congr embed_zero embed_one embed_negative subst_embed)
 open RationalMonicDomain (quadratic_value)
 open RationalMonicEulerQuotient (original)
 open RationalPolynomialGaussianEmbedding (coefficients coefficient_lookup subst_coefficients)
-open RationalScalarRows (rows cell_at)
+open RationalScalarRows (cell_at)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -73,7 +72,7 @@ theorem zero_coefficients {P : PTm n}
     (h : Γ ⊢[PRAAx] evaluate (coefficients P two) imaginaryPoint ≐ qzero) :
     Γ ⊢[PRAAx] coefficients P two ≐ zeros two := by
   have hz := pair_zero ((value P _).eqSymm.eqTrans h)
-  apply sequences_equal_of_entries
+  apply sequence_eq_of_entries
   ipra_enter [hi] with [hz] using [subst_coefficients,subst_zeros,subst_embed]
   refine (coefficient_lookup _ _ _ hi).eqTrans (Prf.eqTrans ?_ (zeros_lookup _ _ hi).eqSymm)
   ipra_cases lt_or_eq_of_le (Common.le_of_lt_succ hi) as [a,b] with [hz]

@@ -2,8 +2,8 @@ import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Foundations.SequenceComposition
 
 /-! Two constructed sequences of the same length agree if their
-decoded entries agree throughout that length. The conclusion uses
-the actual sequence constructor on both sides. -/
+decoded entries agree throughout that length. Each code must be constructed, either
+by definition or by a proved equality to a sequence. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1100000
@@ -40,6 +40,25 @@ theorem sequence_eq_of_entries (f g : PTm 2) (N x y : PTm n)
   simp only [Syn.shift,subst_sequence] at eq
   exact (sequence_decode f hi).eqSymm.eqTrans (eq.eqTrans (sequence_decode g hi))
 
+/-- The same criterion for named codes. Both construction witnesses are
+equalities in the object theory, so no definitional reduction of the codes is required. -/
+theorem sequence_ext (f g : PTm 2) (N x y A B : PTm n)
+    (hA : Γ ⊢[PRAAx] A ≐ sequence f N x) (hB : Γ ⊢[PRAAx] B ≐ sequence g N y)
+    (h : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶
+      entry (Syn.shift A) (var 0) ≐ entry (Syn.shift B) (var 0))) :
+    Γ ⊢[PRAAx] A ≐ B := by
+  refine hA.eqTrans ((sequence_eq_of_entries f g N x y ?_).eqTrans hB.eqSymm)
+  ipra_enter [hi] with [hA, hB]
+  exact (entry_congr hA.eqSymm (.eqRefl _)).eqTrans
+    ((h.allOpen.wk.impE hi).eqTrans (entry_congr hB (.eqRefl _)))
+
+/-- Binder form of the same criterion when the proof starts in the extended context. -/
+theorem sequence_equal_from_entries (A C : PTm 2) (N x y : PTm n)
+    (h : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx]
+      entry (Syn.shift (sequence A N x)) (var 0) ≐ entry (Syn.shift (sequence C N y)) (var 0)) :
+    Γ ⊢[PRAAx] sequence A N x ≐ sequence C N y :=
+  sequence_eq_of_entries A C N x y (.allI (.impI h))
+
 /-- Two vectors constructed at the same width have equal codes when
 their live entries agree. -/
 theorem packed_vectors_eq_of_entries (D A B : PTm n)
@@ -53,6 +72,8 @@ theorem packed_vectors_eq_of_entries (D A B : PTm n)
   exact sequence_eq_of_entries f g D x y h
 
 #print axioms sequence_eq_of_entries
+#print axioms sequence_ext
+#print axioms sequence_equal_from_entries
 #print axioms packed_vectors_eq_of_entries
 
 end LeanProofs.IPRA.Foundations.SequenceComposition

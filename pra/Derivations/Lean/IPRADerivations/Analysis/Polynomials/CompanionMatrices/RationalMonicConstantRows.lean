@@ -1,6 +1,7 @@
 import IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalMonicConstant
 import IPRADerivations.Analysis.Polynomials.RootFinding.Reconstruction.MonicReduction.RationalConstantRemainder
 import IPRADerivations.Analysis.Polynomials.Horner.MonicDivision.RationalMonicScalarRemainderSpecialization
+import IPRADerivations.Foundations.SequenceEntries
 
 /-! # Recognizing constant remainders
 
@@ -15,9 +16,8 @@ namespace LeanProofs.IPRA.Analysis.RationalMonicConstantRows
 
 open_ipra
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr sequence_ext)
 open GaussianPolynomialDeterminantTerms (one_mul_canonical)
-open GaussianPolynomialMonicRemainderSpecialization (sequences_equal_of_entries)
 open GaussianRationalHorner (evaluate)
 open GaussianRationalLagrangeCardinals (delta_equal delta_unequal)
 open GaussianRationalMonicReduction (constant constant_length singleton singleton_length singleton_lookup
@@ -46,11 +46,7 @@ theorem constructed (f g : PTm 2) (A B m k x y : PTm n)
     (e : Γ ⊢[PRAAx] k ≐ m) (h : Γ ⊢[PRAAx] coincides A B m) :
     Γ ⊢[PRAAx] A ≐ B := by
   ipra_rw [e] at b
-  refine a.eqTrans (Prf.eqTrans (sequences_equal_of_entries f g m x y ?_) b.eqSymm)
-  ipra_enter [hi] with [a,b]
-  ipra_scope i sh Δ
-  have at_i := h.allOpen.wk.impE hi
-  exact (entry_congr a.eqSymm (.eqRefl i)).eqTrans (at_i.eqTrans (entry_congr b (.eqRefl i)))
+  exact sequence_ext f g m x y A B a b h
 
 theorem stored (f : PTm 2) (A m x c : PTm n) (hm : Γ ⊢[PRAAx] le one m)
     (a : Γ ⊢[PRAAx] A ≐ sequence f m x) (h : Γ ⊢[PRAAx] coincides A (constant c m) m) :

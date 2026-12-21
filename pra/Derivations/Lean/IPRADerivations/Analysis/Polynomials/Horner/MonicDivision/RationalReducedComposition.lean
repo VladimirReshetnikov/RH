@@ -1,6 +1,7 @@
 import IPRADerivations.Analysis.Polynomials.Horner.RationalPolynomialComposition
 import IPRADerivations.Analysis.Polynomials.Horner.MonicDivision.RationalScalarCompression
 import IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalMonicConstantRows
+import IPRADerivations.Foundations.SequenceEntries
 
 /-! Compute the class of P(C) in the monic quotient. The output
 is a rational coefficient list of width m and can be inserted
@@ -15,7 +16,7 @@ namespace LeanProofs.IPRA.Analysis.RationalReducedComposition
 open_ipra
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode sequence_length)
 open GaussianPolynomialDeterminantTerms (cell)
-open GaussianPolynomialMonicRemainderSpecialization (sequences_equal_of_entries)
+open LeanProofs.IPRA.Foundations.SequenceComposition (sequence_eq_of_entries)
 open GaussianRationalMonicReduction (reducedRemainder)
 open RationalGaussianEmbedding (embed_congr)
 open RationalMonicScalarRemainderSpecialization (scalarRows subst_scalarRows scalar_remainder)
@@ -41,7 +42,7 @@ theorem strip_at (A m i : PTm n) (hi : Γ ⊢[PRAAx] lt i m) :
 
 theorem strip_coeffs (A m : PTm n) :
     Γ ⊢[PRAAx] coeffs (strip A m) m ≐ scalarRows A m := by
-  apply sequences_equal_of_entries
+  apply sequence_eq_of_entries
   ipra_enter [hi] using [subst_scalarRows,subst_coeffs,subst_strip]
   exact (coefficient_lookup _ _ _ hi).eqTrans
     ((embed_congr (strip_at _ _ _ hi)).eqTrans (row_value _ _ _ hi).eqSymm)

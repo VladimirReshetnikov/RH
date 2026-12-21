@@ -39,12 +39,12 @@ theorem entry_congr {a b i j : PTm n} (hab : Γ ⊢[PRAAx] a ≐ b) (hij : Γ �
   simpa only [MasterCertificate.subst_entry, Syn.subst_var, Matrix.cons_val_zero,
     Matrix.cons_val_one] using h
 
-/-- Two sequences constructed at the same length are equal when their source entries agree
+/-- Two reverse stacks constructed at the same length are equal when their source entries agree
 below that length. -/
-theorem sequence_congr_bounded (f g : PTm 2) (N x y : PTm n)
+theorem stack_congr_bounded (f g : PTm 2) (N x y : PTm n)
     (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
       (inst2 f (var 0) (Syn.shift x) ≐ inst2 g (var 0) (Syn.shift y)))) :
-    Γ ⊢[PRAAx] sequence f N x ≐ sequence g N y := by
+    Γ ⊢[PRAAx] stack f N x ≐ stack g N y := by
   let P : Fm PTm (n + 1) := stack f (var 0) (Syn.shift x) ≐ stack g (var 0) (Syn.shift y)
   have atN : Γ ⊢[PRAAx] P.subst (Syn.inst N) := by
     refine qfIndUpTo N trivial ?_ ?_
@@ -54,8 +54,18 @@ theorem sequence_congr_bounded (f g : PTm 2) (N x y : PTm n)
       refine .impI ((stack_succ f (var 0) (Syn.shift x)).eqTrans ?_)
       exact (Common.congrPairT (.impE h.allOpen.wk.wk Prf.hyp0) Prf.hyp1).eqTrans
         (stack_succ g (var 0) (Syn.shift y)).eqSymm
-  refine Common.congrPairT (.eqRefl N) ?_
   simpa only [P, Fm.subst_eq, subst_ap2, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using atN
+
+/-- Two sequences constructed at the same length are equal when their source entries agree
+below that length. -/
+theorem sequence_congr_bounded (f g : PTm 2) (N x y : PTm n)
+    (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
+      (inst2 f (var 0) (Syn.shift x) ≐ inst2 g (var 0) (Syn.shift y)))) :
+    Γ ⊢[PRAAx] sequence f N x ≐ sequence g N y :=
+  Common.congrPairT (.eqRefl N) (stack_congr_bounded f g N x y h)
+
+#print axioms stack_congr_bounded
+#print axioms sequence_congr_bounded
 
 def appendValue (a b i : PTm n) : PTm n :=
   sg (monus (length a) i) * entry a i +

@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.Barnes.Taylor.Grids.Cofinal.GaussianBarnesCanonicalCofinalTaylorGridObservations
 import IPRADerivations.Analysis.Polynomials.FiniteDifferences.Grids.GaussianPolynomialForwardDifferenceGridIncrement
+import IPRADerivations.Foundations.SequenceEntries
 
 /-!
 # Exact adjacent windows of the original cofinal Barnes observation grid
@@ -16,9 +17,8 @@ open_ipra
 open ComplexLogarithmRemainder (add code im re scale)
 open GaussianBarnesCanonicalCofinalTaylorGridObservations (cofinal_at cofinalData cofinalGrid)
 open GaussianPolynomialForwardDifferenceGridIncrement (slice slice_at)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open LeanProofs.IPRA.Foundations.SequenceEquality (agree sequence_equal)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -68,15 +68,7 @@ theorem native_shift (z h j : PTm n) :
   exact (add_scaled z h (one+j)).eqTrans
     ((code_congr _ _ _ _ real.1 real.2 imag.1 imag.2).eqTrans (add_scaled (add z h) h j).eqSymm)
 
-theorem sequence_equal_from_entries (A C : PTm 2) (N x y : PTm n)
-    (h : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx]
-      entry (Syn.shift (sequence A N x)) (var 0) ≐ entry (Syn.shift (sequence C N y)) (var 0)) :
-    Γ ⊢[PRAAx] sequence A N x ≐ sequence C N y := by
-  have atIndex : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx]
-      entry (sequence A (Syn.shift N) (Syn.shift x)) (var 0) ≐
-        entry (sequence C (Syn.shift N) (Syn.shift y)) (var 0) := by simpa [Syn.shift] using h
-  exact sequence_equal A C N x y (.allI (.impI
-    ((sequence_decode A Prf.hyp0).eqSymm.eqTrans (atIndex.eqTrans (sequence_decode C Prf.hyp0)))))
+export LeanProofs.IPRA.Foundations.SequenceComposition (sequence_equal_from_entries)
 
 theorem first_window (t z h R B e : PTm n) :
     Γ ⊢[PRAAx] slice (cofinalGrid t z h R B (succ e)) zero (succ e) ≐ cofinalGrid t z h R B e := by

@@ -1,4 +1,5 @@
 import IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalMonicNoFixedPoint
+import IPRADerivations.Foundations.SequenceEntries
 
 /-! # Detecting torsion by the coefficient list
 
@@ -16,10 +17,9 @@ namespace LeanProofs.IPRA.Analysis.RationalMonicCyclicAction
 
 open_ipra
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_congr)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_congr sequence_eq_of_entries)
 open GaussianPolynomialDeterminantTerms (cell)
 open GaussianPolynomialMonicCompanion (rowShape subst_rowShape)
-open GaussianPolynomialMonicRemainderSpecialization (sequences_equal_of_entries)
 open GaussianPolynomialMultiplicationMatrix (slot slot_range)
 open RationalCyclicAction (difference power matEq_of_lift)
 open RationalGaussianEmbedding (embed embed_eq_iff scalarOne subst_scalarOne)
@@ -54,7 +54,7 @@ theorem faithful (hm : Γ ⊢[PRAAx] le one m)
     (hh : Γ ⊢[PRAAx] rowShape H m zero)
     (h : Γ ⊢[PRAAx] matEq (multiplicationMatrix F G m) (multiplicationMatrix F H m) m m) :
     Γ ⊢[PRAAx] scalarRows G m ≐ scalarRows H m := by
-  apply sequences_equal_of_entries
+  apply sequence_eq_of_entries
   ipra_enter [hi] with [hm,hf,hg,hh,h] using
     [subst_scalarRows,subst_rowShape,subst_matEq,subst_multiplicationMatrix]
   have e := (embed_eq_iff _ _).iffMpr (matEq_at h (slot_range _ _ hi) hm)

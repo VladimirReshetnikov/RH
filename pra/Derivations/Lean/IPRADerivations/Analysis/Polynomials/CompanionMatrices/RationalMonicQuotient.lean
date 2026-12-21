@@ -3,6 +3,7 @@ import IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalMonicScala
 import IPRADerivations.Analysis.Polynomials.Horner.MonicDivision.RationalScalarCompression
 import IPRADerivations.Analysis.Polynomials.Products.RationalWeightedNormalization
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.QSumTactics
+import IPRADerivations.Foundations.SequenceEntries
 
 /-! # Division in a rational monic quotient
 
@@ -18,10 +19,9 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.Analysis.RationalMonicQuotient
 
 open_ipra
-open LeanProofs.IPRA.Foundations.SequenceComposition (length)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length sequence_eq_of_entries)
 open GaussianPolynomialDeterminantTerms (cell)
 open GaussianPolynomialMonicCompanion (rowShape)
-open GaussianPolynomialMonicRemainderSpecialization (sequences_equal_of_entries)
 open GaussianPolynomialMultiplicationMatrix (slot slot_range slot_complement)
 open GaussianRationalHorner (qzero)
 open GaussianRationalMatrixFiniteSums (product_lookup scalarDot scalar_body_at)
@@ -35,7 +35,7 @@ open RationalMonicAction (action actions subst_action)
 open RationalMonicReadback (first_cell)
 open RationalMonicRepresentation (read regular represented first_column)
 open RationalMonicScalarNorm (multiplicationMatrix)
-open RationalMonicScalarRemainderSpecialization (scalarRows subst_scalarRows)
+open RationalMonicScalarRemainderSpecialization (subst_scalarRows)
 open RationalMonicSplitProduct (productRemainder)
 open RationalPolynomialBuffersGaussianEmbedding (normalized subst_normalized normalized_at normalized_idempotent)
 open RationalRowSpanGaussianEmbedding (matrix_lookup)
@@ -57,7 +57,7 @@ theorem fixed (F A B m : PTm n) :
 theorem normalized_action (F C m : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
     Γ ⊢[PRAAx] same (action F (rows (normalized C m) m) m) (action F (rows C m) m) m := by
   apply actions _ _ _ _ hm
-  apply sequences_equal_of_entries
+  apply sequence_eq_of_entries
   ipra_enter [hi] using [subst_scalarRows,subst_rows,subst_normalized]
   exact (RationalScalarRows.read _ _ _ hi).eqTrans ((embed_congr (normalized_at _ _ _ hi)).eqTrans
     ((embed_recode _).eqTrans (RationalScalarRows.read _ _ _ hi).eqSymm))
@@ -66,7 +66,7 @@ theorem same_of_first (F A B m : PTm n) (hm : Γ ⊢[PRAAx] le one m)
     (h : Γ ⊢[PRAAx] first (action F A m) (action F B m) m) :
     Γ ⊢[PRAAx] same (action F A m) (action F B m) m := by
   apply actions _ _ _ _ hm
-  apply sequences_equal_of_entries
+  apply sequence_eq_of_entries
   ipra_enter [hi] with [h] using [subst_scalarRows,subst_action]
   ipra_scope i sh Δ shifting [F,A,B,m]
   have e := at_first h (slot_range m' i hi)

@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalMonicCancellation
 import IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalMonicScalarAction
+import IPRADerivations.Foundations.SequenceEntries
 
 /-! # Compute flat coefficients for products and quotients
 
@@ -16,17 +17,16 @@ namespace LeanProofs.IPRA.Analysis.RationalMonicAction
 open_ipra
 open LeanProofs.IPRA.Foundations.MasterCertificate
   (entry sequence sequence_decode subst_sequence)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length sequence_eq_of_entries)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianPolynomialMonicCompanion (rowShape)
-open GaussianPolynomialMonicRemainderSpecialization (sequences_equal_of_entries)
 open RationalGaussianEmbedding (embed_congr)
 open RationalMonicCancellation (undo_action)
 open RationalMonicCommutation (commute)
 open RationalMonicInverseCheck (witness)
 open RationalMonicRepresentation (regular)
 open RationalMonicScalarNorm (multiplicationMatrix)
-open RationalMonicScalarRemainderSpecialization (scalarRows subst_scalarRows)
+open RationalMonicScalarRemainderSpecialization (subst_scalarRows)
 open RationalMonicSplitProduct (productRemainder)
 open RationalScalarRows (rows read read_cell subst_rows)
 open RationalSquareComposition (mul same compose refl assoc)
@@ -46,7 +46,7 @@ theorem flat_at (X m i : PTm n) (hi : Γ ⊢[PRAAx] lt i m) :
 theorem flat_action (F X m : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
     Γ ⊢[PRAAx] same (action F (rows (flat X m) m) m) (action F X m) m := by
   apply actions _ _ _ _ hm
-  apply sequences_equal_of_entries
+  apply sequence_eq_of_entries
   ipra_enter [hi] using [subst_scalarRows,subst_rows,subst_flat]
   exact (read _ _ _ hi).eqTrans
     ((embed_congr (flat_at _ _ _ hi)).eqTrans (read_cell _ _ _ hi).eqSymm)

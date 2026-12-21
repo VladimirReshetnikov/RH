@@ -1,31 +1,25 @@
-import IPRADerivations.Foundations.MasterCertificate
-import IPRADerivations.Core.CongruenceTactic
-import IPRADerivations.Core.CommonLemmas
-import IPRADerivations.Core.Header
-import IPRADerivations.Core.BoundedSums
+import IPRADerivations.Foundations.SequenceComposition
 
 /-!
 # Literal equality of sequences constructed by the checked stack program
 
 Two fixed primitive-recursive sequence bodies, possibly at different
 persistent parameters, construct the same natural-number code when every
-in-range body value agrees. A guarded QF induction proves equality of their
-actual reverse stacks. The bounded pointwise contract stays in the fixed
-context; no induction on a quantified formula is used.
+in-range body value agrees. The shared induction in
+`SequenceComposition.stack_congr_bounded` compares their reverse stacks.
+Its induction formula is quantifier-free. The pointwise agreement
+hypothesis stays in the fixed context.
 
-This theorem concerns the actual `MasterCertificate.sequence` constructor.
-It does not assert extensionality of arbitrary or malformed sequence codes.
+This criterion applies to codes built by `MasterCertificate.sequence`.
 -/
 
 namespace LeanProofs.IPRA.Foundations.SequenceEquality
 
 open_ipra exports
 open LeanProofs.IPRA.Foundations.MasterCertificate
-  (stack stack_zero stack_succ sequence)
+  (stack sequence)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private alias pair_congr := Common.congrPairT
 
 def agree (A B : PTm 2) (N x y : PTm n) : Fm PTm n :=
   .all (lt (var 0) (Syn.shift N) ⟶ (inst2 A (var 0) (Syn.shift x) ≐ inst2 B (var 0) (Syn.shift y)))
@@ -44,24 +38,12 @@ theorem agree_at (A B : PTm 2) (N x y i : PTm n) (h : Γ ⊢[PRAAx] agree A B N 
   exact .impE rule hi
 
 theorem stack_equal (A B : PTm 2) (N x y : PTm n) (h : Γ ⊢[PRAAx] agree A B N x y) :
-    Γ ⊢[PRAAx] stack A N x ≐ stack B N y := by
-  let P : Fm PTm (n + 1) := stack A (var 0) (Syn.shift x) ≐ stack B (var 0) (Syn.shift y)
-  have atBound : Γ ⊢[PRAAx] P.subst (Syn.inst N) := by
-    refine qfIndUpTo N trivial ?_ ?_
-    · simpa only [P,Fm.subst_eq,subst_stack,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift]
-        using (stack_zero (Γ := Γ) A x).eqTrans (stack_zero B y).eqSymm
-    · ipra_ind_simp [P, subst_stack, subst_repl_shift]
-      refine .impI ?_
-      let Δ := lt (var 0) (Syn.shift N) :: P :: Γ.map Fm.shift
-      have contract : Γ.map Fm.shift ⊢[PRAAx] agree A B (Syn.shift N) (Syn.shift x) (Syn.shift y) := by
-        simpa only [Fm.shift,subst_agree,Syn.shift] using h.shift
-      have head := agree_at A B (Syn.shift N) (Syn.shift x) (Syn.shift y) (var 0)
-        contract.wk.wk (Prf.hyp0 : Δ ⊢[PRAAx] _)
-      exact (stack_succ A _ _).eqTrans ((pair_congr head Prf.hyp1).eqTrans (stack_succ B _ _).eqSymm)
-  simpa only [P,Fm.subst_eq,subst_stack,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using atBound
+    Γ ⊢[PRAAx] stack A N x ≐ stack B N y :=
+  SequenceComposition.stack_congr_bounded A B N x y h
 
 theorem sequence_equal (A B : PTm 2) (N x y : PTm n) (h : Γ ⊢[PRAAx] agree A B N x y) :
-    Γ ⊢[PRAAx] sequence A N x ≐ sequence B N y := pair_congr (.eqRefl _) (stack_equal A B N x y h)
+    Γ ⊢[PRAAx] sequence A N x ≐ sequence B N y :=
+  SequenceComposition.sequence_congr_bounded A B N x y h
 
 theorem constructed_sequence_equality (A B : PTm 2) :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 3

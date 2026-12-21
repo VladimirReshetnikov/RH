@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalFullRank
 import IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalMonicConstantWeight
+import IPRADerivations.Foundations.SequenceEntries
 
 /-! # Exact coefficients of the monic quotient by one
 
@@ -16,10 +17,9 @@ namespace LeanProofs.IPRA.Analysis.RationalMonicQuotient
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (prime_two)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length sequence_eq_of_entries)
 open GaussianPolynomialMonicCompanion (rowShape)
-open GaussianPolynomialMonicRemainderSpecialization (sequences_equal_of_entries)
-open GaussianPolynomialMultiplicationMatrix (slot slot_range)
+open GaussianPolynomialMultiplicationMatrix (slot_range)
 open GaussianRationalHorner (evaluate)
 open GaussianRationalMonicReduction (constant_evaluation evaluate_congr)
 open GaussianRationalPowerAlgebra (qmul_commutative)
@@ -57,7 +57,7 @@ private theorem recover_table {T : PTm n}
     (h : Γ ⊢[PRAAx] same (action F A m)
       (mul (diagonal (embed scalarOne) m m) (action F (rows T m) m) m) m) :
     Γ ⊢[PRAAx] coefficients T m ≐ scalarRows A m := by
-  apply sequences_equal_of_entries
+  apply sequence_eq_of_entries
   ipra_enter [hi] with [h] using [subst_same,subst_action,subst_mul,subst_rows,subst_diagonal,
     subst_embed,subst_scalarOne,subst_scalarRows,subst_coefficients]
   exact recover h hi

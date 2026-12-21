@@ -93,7 +93,8 @@ This directory contains **558 Lean modules** providing cross-domain iPRA infrast
 - [Sequence code bounds](SequenceCaps.lean) show that extending a sequence can only increase its code. A uniform cap on the entries bounds the whole code by a constant sequence of any greater or equal length.
 - [Sequence bounds](SequenceBounds.lean) bound both pair projections and every decoded entry by the code.
 - [Sequence products](SequenceProducts.lean) multiply decoded entries and detect nonzero factors. [Power blocks](PowerBlocks.lean) split blocks of length pʲ into a prefix and a last entry for any positive base.
-- [Sequence equality](SequenceEntries.lean) compares two equal-length sequences built by the sequence constructor through their decoded entries. The same criterion works for packed vectors whose entry programs are given by existence proofs.
+- [Sequence equality](SequenceEntries.lean) compares two generated sequences of the same length. Use `sequence_eq_of_entries` for two constructor applications, `sequence_ext` for named codes with iPRA proofs of how they were built, and `sequence_equal_from_entries` when the index binder is already open. The criterion also works for packed vectors whose entry programs are given by existence proofs.
+- If you already have equality of the generating programs at each valid index, [`stack_congr_bounded` and `sequence_congr_bounded`](SequenceComposition.lean) apply directly. [`SequenceEquality.agree`](SequenceEquality.lean) packages this hypothesis as a formula.
 - [Extend an index table](SequenceIdentityExtension.lean) by fixing every position beyond its prefix.
 - [Stored segments](SequenceSegments.lean) retain their entries under appending and prepending.
 - [Weighted counts](WeightedCounts.lean) compute weighted degrees of exponent vectors and their values on sums and single coordinates.

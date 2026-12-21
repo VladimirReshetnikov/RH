@@ -1,6 +1,7 @@
 import IPRADerivations.Analysis.Polynomials.Horner.MonicDivision.GaussianPolynomialMonicHornerReduction
 import IPRADerivations.Analysis.Polynomials.RootFinding.Reconstruction.MonicReduction.GaussianRationalMonicReconstruction
 import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Foundations.SequenceEntries
 
 /-! # Coefficientwise specialization of the existing bivariate monic remainder -/
 
@@ -10,8 +11,8 @@ namespace LeanProofs.IPRA.Analysis.GaussianPolynomialMonicRemainderSpecializatio
 
 open_ipra
 open GaussianPolynomialMonicCompanion
-  (values valuesBody values_length values_lookup values_congr subst_values monicValues subst_monicValues
-    companion specialized_entry rowShape subst_rowShape row_shape_at)
+  (values values_length values_lookup values_congr subst_values monicValues subst_monicValues companion
+   specialized_entry rowShape subst_rowShape row_shape_at)
 open GaussianPolynomialMonicHornerReduction
   (advance stage subst_stage stage_zero stage_succ stage_shape zeroRows zero_rows_lookup width)
 open GaussianPolynomialConstantInjection (evaluation_before_last evaluation_last_at)
@@ -22,27 +23,19 @@ open GaussianRationalPolynomialBuffers (zeros zeros_lookup zeros_evaluation adde
 open GaussianRationalSyntheticDivision (qadd_congr)
 open GaussianRationalMonicReconstruction (constant_congr constant_padded spike_hit spike_miss different_of_lt)
 open GaussianRationalLinearProduct (padded_inside)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_congr sequence_congr_bounded)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence subst_entry)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_congr sequence_eq_of_entries)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem sequences_equal_of_entries (f g : PTm 2) (N x y : PTm n)
     (rows : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶
       entry (Syn.shift (sequence f N x)) (var 0) ≐ entry (Syn.shift (sequence g N y)) (var 0))) :
-    Γ ⊢[PRAAx] sequence f N x ≐ sequence g N y := by
-  apply sequence_congr_bounded f g N x y
-  ipra_enter [hi]
-  let i : PTm (n+1) := var 0
-  let Δ := lt i (Syn.shift N) :: Γ.map Fm.shift
-  have row : Δ ⊢[PRAAx] entry (sequence f (Syn.shift N) (Syn.shift x)) i ≐
-      entry (sequence g (Syn.shift N) (Syn.shift y)) i := by
-    simpa only [Δ, i, Syn.shift, Foundations.MasterCertificate.subst_sequence] using rows.allOpen.wk.impE hi
-  exact (sequence_decode f (x := Syn.shift x) hi).eqSymm.eqTrans
-    (row.eqTrans (sequence_decode g (x := Syn.shift y) hi))
+    Γ ⊢[PRAAx] sequence f N x ≐ sequence g N y :=
+  sequence_eq_of_entries f g N x y rows
 
 private theorem zero_values (m a x : PTm n) : Γ ⊢[PRAAx] values (zeroRows m a) m x ≐ zeros m := by
-  apply sequences_equal_of_entries
+  apply sequence_eq_of_entries
   ipra_enter [hi] using [subst_values, GaussianPolynomialMonicHornerReduction.subst_zeroRows,
     GaussianRationalPolynomialBuffers.subst_zeros, subst_entry]
   let sh := fun t : PTm n => Syn.shift t
@@ -96,7 +89,7 @@ private theorem advance_values (F H R m a c j x : PTm n) (hm : Γ ⊢[PRAAx] le 
     (hIn : Γ ⊢[PRAAx] length (entry H j) ≐ succ a) :
     Γ ⊢[PRAAx] values (advance F H m a c j R) m x ≐
       remainderNext (monicValues F m x) (values R m x) m (evaluate (entry H j) x) := by
-  apply sequences_equal_of_entries
+  apply sequence_eq_of_entries
   ipra_enter [hi] with [hm, hF, hR, hIn]
     using [subst_rowShape, GaussianPolynomialMonicHornerReduction.subst_advance, GaussianPolynomialMonicHornerReduction.subst_width,
       subst_values, subst_monicValues, subst_remainderNext, subst_length, subst_entry]

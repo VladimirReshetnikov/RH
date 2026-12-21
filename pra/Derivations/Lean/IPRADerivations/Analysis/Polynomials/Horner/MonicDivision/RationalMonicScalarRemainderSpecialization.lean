@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.Polynomials.Horner.MonicDivision.GaussianPolynomialMonicRemainderSpecialization
 import IPRADerivations.Analysis.Polynomials.Horner.MonicDivision.RationalPolynomialMonicHornerReductionGaussianEmbedding
+import IPRADerivations.Foundations.SequenceEntries
 
 /-! # Read the original rational single-width remainder as scalar coefficients -/
 
@@ -10,7 +11,8 @@ namespace LeanProofs.IPRA.Analysis.RationalMonicScalarRemainderSpecialization
 open_ipra
 open GaussianPolynomialMonicCompanion (values values_lookup subst_values monicValues rowShape row_shape_at
   subst_rowShape)
-open GaussianPolynomialMonicRemainderSpecialization (sequences_equal_of_entries specialize_stage)
+open GaussianPolynomialMonicRemainderSpecialization (specialize_stage)
+open LeanProofs.IPRA.Foundations.SequenceComposition (sequence_eq_of_entries)
 open GaussianRationalMonicReduction (reducedRemainder)
 open RationalGaussianEmbedding (embed scalarZero subst_embed)
 open RationalPolynomialMonicCompanionGaussianEmbedding (rowsEmbedded row_embedded_at subst_rowsEmbedded)
@@ -31,7 +33,7 @@ theorem embedded_values_eq (A B m c x : PTm n)
     (hA : Γ ⊢[PRAAx] rowShape A m c) (hB : Γ ⊢[PRAAx] rowShape B m c)
     (embedded : Γ ⊢[PRAAx] rowsEmbedded A B m c) :
     Γ ⊢[PRAAx] values (matrix A m (succ c)) m (embed x) ≐ values B m (embed x) := by
-  apply sequences_equal_of_entries
+  apply sequence_eq_of_entries
   ipra_enter [hi] with [hA, hB, embedded]
     using [subst_values, subst_matrix, subst_embed, subst_rowShape, subst_rowsEmbedded, Foundations.MasterCertificate.subst_entry]
   let sh := fun t : PTm n => Syn.shift t

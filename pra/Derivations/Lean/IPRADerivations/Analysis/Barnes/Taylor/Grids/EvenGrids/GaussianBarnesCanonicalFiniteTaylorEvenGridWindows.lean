@@ -1,6 +1,7 @@
 import IPRADerivations.Analysis.Barnes.Taylor.Grids.MixedGrids.GaussianBarnesCanonicalFiniteTaylorMixedGridPolynomial
 import IPRADerivations.Analysis.Barnes.Taylor.Grids.Cofinal.GaussianBarnesCanonicalCofinalTaylorGridReturn
 import IPRADerivations.Analysis.Barnes.CanonicalProducts.FiniteProducts.GaussianBarnesCanonicalFiniteProperness
+import IPRADerivations.Foundations.SequenceEntries
 
 /-!
 # Adjacent two-sided windows of the fixed Barnes grid
@@ -19,7 +20,7 @@ open ComplexLogarithmRemainder (add bounded normSq scale)
 open GaussianBarnesCanonicalCofinalTaylorGridObservations (deadline)
 open GaussianBarnesCanonicalCofinalTaylorGridReturn (returnCenter return_node_sources
   return_point_fraction_equal deadline_double_payment)
-open GaussianBarnesCanonicalCofinalTaylorGridWindows (native_shift sequence_equal_from_entries)
+open GaussianBarnesCanonicalCofinalTaylorGridWindows (native_shift)
 open GaussianBarnesCanonicalFiniteTaylorEvenGridComparison (observed)
 open GaussianBarnesCanonicalFiniteTaylorGrid (literalData)
 open GaussianBarnesCanonicalFiniteTaylorGridObservations (literal_at literalGrid)
@@ -33,7 +34,7 @@ open GaussianRationalDistanceOrder (distance_congr distance_symmetric)
 open GaussianRationalHorner (ofGaussian positive_product)
 open GaussianRationalMetric (distanceBounded)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
+open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr sequence_equal_from_entries)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
