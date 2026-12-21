@@ -9,15 +9,12 @@ set_option maxRecDepth 6300
 namespace LeanProofs.IPRA.Analysis.RationalIndependentColumns
 
 open_ipra
-open GaussianRationalSyntheticBounds (natCode natCode_add)
+open GaussianRationalSyntheticBounds (natCode)
 open RationalMatrixAlgebra
-open RationalBlockTriangular (zeroMat matAdd matAdd_zero_right matAdd_congr_matEq)
-open RationalMatrixTraceAndProjectors (matSub matMul_sub_left matMul_sub_right matSub_congr_matEq
-  matSub_self matSub_zero_right matAdd_sub_cancel matTrace matTrace_add matTrace_id matTrace_congr_matEq)
+open RationalBlockTriangular (zeroMat)
+open RationalMatrixTraceAndProjectors
+  (idempotent_complement matSub matAdd_sub_cancel matTrace matTrace_add matTrace_congr_matEq)
 open RationalSymmetricFactorization (symmetric positivePivots)
-open RationalOrthogonalBasis (natCode_inj)
-open RationalDivision (rationalEq_of_eq)
-open RationalAlgebra (add_congr)
 open RationalLocalExceptional (matMul_add_right)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -38,30 +35,24 @@ theorem idempotent_trace (G E m : PTm n)
 
 theorem complement_killed {E m : PTm n} (h : Γ ⊢[PRAAx] idempotent E m) :
     Γ ⊢[PRAAx] matEq (matMul E (complement E m) m m m) (zeroMat m m) m m :=
-  matEq_trans (matMul_sub_right _ _ _ _ _ _)
-    (matEq_trans (matSub_congr_matEq (matMul_id_right E m m) h) (matSub_self _ _ _))
+  (idempotent_complement h).andE₂.andE₁
 
 theorem complement_idempotent {E m : PTm n} (h : Γ ⊢[PRAAx] idempotent E m) :
     Γ ⊢[PRAAx] idempotent (complement E m) m :=
-  matEq_trans (matMul_sub_left _ _ _ _ _ _)
-    (matEq_trans (matSub_congr_matEq (matMul_id_left _ _ _) (complement_killed h)) (matSub_zero_right _ _ _))
+  (idempotent_complement h).andE₁
 
 theorem commute_complement {E F m : PTm n}
     (e : Γ ⊢[PRAAx] matEq (matMul E F m m m) (matMul F E m m m) m m) :
     Γ ⊢[PRAAx] matEq (matMul E (complement F m) m m m) (matMul (complement F m) E m m m) m m := by
-  refine matEq_trans (matMul_sub_right _ _ _ _ _ _) ?_
-  refine matEq_trans ?_ (matEq_symm (matMul_sub_left _ _ _ _ _ _))
-  exact matSub_congr_matEq (matEq_trans (matMul_id_right _ _ _) (matEq_symm (matMul_id_left _ _ _))) e
+  unfold complement
+  ipra_mat_expr [e]
 
 theorem product_idempotent {E F m : PTm n}
     (h : Γ ⊢[PRAAx] idempotent E m) (g : Γ ⊢[PRAAx] idempotent F m)
     (e : Γ ⊢[PRAAx] matEq (matMul E F m m m) (matMul F E m m m) m m) :
     Γ ⊢[PRAAx] idempotent (matMul E F m m m) m := by
-  have eq := matEq_trans (matMul_congr_left F m m m (matEq_symm e))
-    (matEq_trans (matMul_assoc E F F m m m m) (matMul_congr_right E m m m g))
-  refine matEq_trans (matMul_assoc E F _ m m m m) ?_
-  refine matEq_trans (matMul_congr_right E m m m (matEq_trans (matEq_symm (matMul_assoc _ _ _ _ _ _ _)) eq)) ?_
-  exact matEq_trans (matEq_symm (matMul_assoc E E F m m m m)) (matMul_congr_left _ _ _ _ h)
+  unfold idempotent at h g ⊢
+  ipra_mat_mul [matEq_symm e, h, g]
 
 theorem split_trace (E F m : PTm n) :
     Γ ⊢[PRAAx] RationalArithmetic.add (matTrace (matMul E (complement F m) m m m) m)

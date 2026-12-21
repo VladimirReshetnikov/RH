@@ -49,8 +49,8 @@ open RationalArgmin (rationalLE rationalEq reflexive)
 open RationalArithmetic (add multiply negative recode multiply_guard negative_guard subst_add
   subst_multiply subst_negative)
 open RationalBlockTriangular
-  (zeroMat subst_zeroMat zeroMat_at matMul_zero_left matNeg subst_matNeg matNeg_at matNeg_congr_matEq matAdd
-   subst_matAdd matAdd_at matAdd_congr_matEq matAdd_comm transpose_identityMat)
+  (zeroMat subst_zeroMat zeroMat_at matNeg subst_matNeg matNeg_at matNeg_congr_matEq matAdd subst_matAdd
+   matAdd_at matAdd_congr_matEq)
 open RationalDivision (subtract subst_subtract rationalEq_of_eq rationalEq_symm rationalEq_trans
   rationalEq_recode recode_eq_of_rationalEq rationalEq_negative_congr add_zero_right multiply_zero_left
   multiply_one_left multiply_one_right positive positive_nonzero)
@@ -61,14 +61,13 @@ open RationalGaussianEmbedding (scalarZero scalarOne embed embed_congr embed_eq_
   subst_scalarZero subst_scalarOne subst_embed)
 open RationalGaussianRealPart (embedBody embed_sum)
 open RationalGramDiagonal (metric weightList subst_metric subst_weightList)
-open RationalLocalExceptional (matMul_add_right matMul_add_left matNeg_eq_scaleMat matMul_neg_left
-  matMul_neg_right)
+open RationalLocalExceptional (matNeg_eq_scaleMat)
 open RationalLocalInversion (scaleMat subst_scaleMat scaleMat_at)
 open RationalLocalOptimalCarry (transpose_congr_matEq transpose_transpose transpose_matMul)
 open RationalMatrixAlgebra
   (cell_congr identityMat subst_identityMat identityMat_diag matMul_diag_left matEq matEq_at matEq_symm
    matEq_trans subst_matEq matMul subst_matMul matMul_cell_embedding matEq_matMul matMul_congr_left
-   matMul_congr_right matMul_assoc matMul_id_left matMul_id_right)
+   matMul_congr_right matMul_assoc)
 open RationalNonnegativeFiniteSums (sum_nonnegative product_nonnegative)
 open RationalFiniteCauchySchwarz (nonnegativeRows)
 open RationalNormalForm (normalize_well_formed normalize_fixed_point wellFormed)
@@ -606,20 +605,9 @@ ipra_subst metricComplementProjector [subst_matSub, subst_identityMat, subst_met
 
 theorem metricGram_symmetric (G V m r : PTm n) (hGsym : Γ ⊢[PRAAx] symmetric G m) :
     Γ ⊢[PRAAx] symmetric (metricGram G V m r) r := by
-  have hGT : Γ ⊢[PRAAx] matEq (transpose G m m) G m m := symmetric_to_matEq_transpose hGsym
-  have p1 : Γ ⊢[PRAAx] matEq (transpose (metricGram G V m r) r r)
-      (matMul (transpose V m r) (transpose (matMul (transpose V m r) G r m m) r m) r m r) r r :=
-    transpose_matMul (matMul (transpose V m r) G r m m) V r m r
-  have p2 : Γ ⊢[PRAAx] matEq (transpose (matMul (transpose V m r) G r m m) r m)
-      (matMul G V m m r) m r :=
-    matEq_trans (transpose_matMul (transpose V m r) G r m m)
-      (matEq_matMul hGT (transpose_transpose V m r))
-  have p3 : Γ ⊢[PRAAx] matEq
-      (matMul (transpose V m r) (matMul G V m m r) r m r)
-      (metricGram G V m r) r r :=
-    matEq_symm (matMul_assoc (transpose V m r) G V r m m r)
-  exact RationalPositiveDefiniteInverse.symmetric_of_matEq_transpose
-    (ipra_chain matEq_trans [p1, matMul_congr_right (transpose V m r) r m r p2, p3])
+  apply RationalPositiveDefiniteInverse.symmetric_of_matEq_transpose
+  unfold metricGram
+  ipra_mat_expr [symmetric_to_matEq_transpose hGsym]
 
 private theorem metricGram_basis_diag (G V m r j : PTm n) (hj : Γ ⊢[PRAAx] lt j r) :
     Γ ⊢[PRAAx] rationalEq (quadForm G (matMul V (stdBasisVec r j) m r one) m)
@@ -682,10 +670,8 @@ The map can have any number of rows. -/
 theorem matMul_metricProjector_zero (G : PTm n) {P V k m r : PTm n}
     (h : Γ ⊢[PRAAx] matEq (matMul P V k m r) (zeroMat k r) k r) :
     Γ ⊢[PRAAx] matEq (matMul P (metricProjector G V m r) k m m) (zeroMat k m) k m := by
-  let T := matMul (ratInv (metricGram G V m r) r) (matMul (transpose V m r) G r m m) r r m
-  refine matEq_trans ?_ (matMul_zero_left k r m T)
   unfold metricProjector
-  ipra_mat_mul [h]
+  ipra_mat_expr [h]
 
 theorem metricProjector_idempotent (G V m r : PTm n)
     (hGramNZ : Γ ⊢[PRAAx] nonzero (determinant (metricGram G V m r) r)) :
@@ -693,58 +679,37 @@ theorem metricProjector_idempotent (G V m r : PTm n)
     Γ ⊢[PRAAx] matEq (matMul P P m m m) P m m :=
   metricProjector_fixed_by G (metricProjector_mul_V G V m r hGramNZ)
 
+/-- For any idempotent, its complement is idempotent and the two products vanish.
+This needs neither a metric nor a choice of basis. -/
+theorem idempotent_complement {P m : PTm n}
+    (h : Γ ⊢[PRAAx] matEq (matMul P P m m m) P m m) :
+    let Q := matSub (identityMat m) P m m
+    Γ ⊢[PRAAx] matEq (matMul Q Q m m m) Q m m ⋏
+      matEq (matMul P Q m m m) (zeroMat m m) m m ⋏
+      matEq (matMul Q P m m m) (zeroMat m m) m m := by
+  intro Q
+  dsimp only [Q]
+  refine .andI ?_ (.andI ?_ ?_) <;> ipra_mat_expr [h]
+
 theorem metricProjector_complement_zero (G V m r : PTm n)
     (hGramNZ : Γ ⊢[PRAAx] nonzero (determinant (metricGram G V m r) r)) :
     let P := metricProjector G V m r
     let Q := metricComplementProjector G V m r
     Γ ⊢[PRAAx] matEq (matMul P Q m m m) (zeroMat m m) m m ⋏
-      matEq (matMul Q P m m m) (zeroMat m m) m m := by
-  intro P Q
-  have hId := metricProjector_idempotent G V m r hGramNZ
-  have hPQ : Γ ⊢[PRAAx] matEq (matMul P Q m m m) (zeroMat m m) m m := by
-    have d1 : Γ ⊢[PRAAx] matEq (matMul P Q m m m)
-        (matSub (matMul P (identityMat m) m m m) (matMul P P m m m) m m) m m :=
-      matMul_sub_right P (identityMat m) P m m m
-    have d2 : Γ ⊢[PRAAx] matEq (matSub (matMul P (identityMat m) m m m) (matMul P P m m m) m m)
-        (matSub P P m m) m m :=
-      matSub_congr_matEq (matMul_id_right P m m) hId
-    exact ipra_chain matEq_trans [d1, d2, matSub_self P m m]
-  have hQP : Γ ⊢[PRAAx] matEq (matMul Q P m m m) (zeroMat m m) m m := by
-    have d1 : Γ ⊢[PRAAx] matEq (matMul Q P m m m)
-        (matSub (matMul (identityMat m) P m m m) (matMul P P m m m) m m) m m :=
-      matMul_sub_left (identityMat m) P P m m m
-    have d2 : Γ ⊢[PRAAx] matEq (matSub (matMul (identityMat m) P m m m) (matMul P P m m m) m m)
-        (matSub P P m m) m m :=
-      matSub_congr_matEq (matMul_id_left P m m) hId
-    exact ipra_chain matEq_trans [d1, d2, matSub_self P m m]
-  exact .andI hPQ hQP
+      matEq (matMul Q P m m m) (zeroMat m m) m m :=
+  (idempotent_complement (metricProjector_idempotent G V m r hGramNZ)).andE₂
 
 theorem metricComplement_idempotent (G V m r : PTm n)
     (hGramNZ : Γ ⊢[PRAAx] nonzero (determinant (metricGram G V m r) r)) :
     let Q := metricComplementProjector G V m r
-    Γ ⊢[PRAAx] matEq (matMul Q Q m m m) Q m m := by
-  intro Q
-  let P := metricProjector G V m r
-  have hQP0 := (metricProjector_complement_zero G V m r hGramNZ).andE₂
-  have d1 : Γ ⊢[PRAAx] matEq (matMul Q Q m m m)
-      (matSub (matMul Q (identityMat m) m m m) (matMul Q P m m m) m m) m m :=
-    matMul_sub_right Q (identityMat m) P m m m
-  have d2 : Γ ⊢[PRAAx] matEq (matSub (matMul Q (identityMat m) m m m) (matMul Q P m m m) m m)
-      (matSub Q (zeroMat m m) m m) m m :=
-    matSub_congr_matEq (matMul_id_right Q m m) hQP0
-  exact ipra_chain matEq_trans [d1, d2, matSub_zero_right Q m m]
+    Γ ⊢[PRAAx] matEq (matMul Q Q m m m) Q m m :=
+  (idempotent_complement (metricProjector_idempotent G V m r hGramNZ)).andE₁
 
 theorem metricComplement_mul_V (G V m r : PTm n)
     (hGramNZ : Γ ⊢[PRAAx] nonzero (determinant (metricGram G V m r) r)) :
     Γ ⊢[PRAAx] matEq (matMul (metricComplementProjector G V m r) V m m r) (zeroMat m r) m r := by
-  let P := metricProjector G V m r
-  have d1 : Γ ⊢[PRAAx] matEq (matMul (metricComplementProjector G V m r) V m m r)
-      (matSub (matMul (identityMat m) V m m r) (matMul P V m m r) m r) m r :=
-    matMul_sub_left (identityMat m) P V m m r
-  have d2 : Γ ⊢[PRAAx] matEq (matSub (matMul (identityMat m) V m m r) (matMul P V m m r) m r)
-      (matSub V V m r) m r :=
-    matSub_congr_matEq (matMul_id_left V m r) (metricProjector_mul_V G V m r hGramNZ)
-  exact ipra_chain matEq_trans [d1, d2, matSub_self V m r]
+  unfold metricComplementProjector
+  ipra_mat_expr [metricProjector_mul_V G V m r hGramNZ]
 
 theorem metricProjector_self_adjoint (G V m r : PTm n)
     (hGsym : Γ ⊢[PRAAx] symmetric G m)
@@ -752,28 +717,9 @@ theorem metricProjector_self_adjoint (G V m r : PTm n)
     let P := metricProjector G V m r
     Γ ⊢[PRAAx] matEq (matMul G P m m m) (matMul (transpose P m m) G m m m) m m := by
   intro P
-  let K := metricGram G V m r
-  let Kinv := ratInv K r
-  have hKsym : Γ ⊢[PRAAx] symmetric K r := metricGram_symmetric G V m r hGsym
-  have hKinvSym : Γ ⊢[PRAAx] matEq (transpose Kinv r r) Kinv r r :=
-    symmetric_to_matEq_transpose (ratInv_symmetric K r hKsym hGramNZ)
-  have hGT : Γ ⊢[PRAAx] matEq (transpose G m m) G m m := symmetric_to_matEq_transpose hGsym
-  let M := matMul (matMul V Kinv m r r) (transpose V m r) m r m
-  have hMT : Γ ⊢[PRAAx] matEq (transpose M m m) M m m := by
-    have t1 : Γ ⊢[PRAAx] matEq (transpose M m m)
-        (matMul V (transpose (matMul V Kinv m r r) m r) m r m) m m :=
-      matEq_trans (transpose_matMul (matMul V Kinv m r r) (transpose V m r) m r m)
-        (matMul_congr_left _ m r m (transpose_transpose V m r))
-    have t2 : Γ ⊢[PRAAx] matEq (transpose (matMul V Kinv m r r) m r)
-        (matMul Kinv (transpose V m r) r r m) r m :=
-      matEq_trans (transpose_matMul V Kinv m r r) (matMul_congr_left (transpose V m r) r r m hKinvSym)
-    have t3 : Γ ⊢[PRAAx] matEq (matMul V (matMul Kinv (transpose V m r) r r m) m r m) M m m :=
-      matEq_symm (matMul_assoc V Kinv (transpose V m r) m r r m)
-    exact ipra_chain matEq_trans [t1, matMul_congr_right V m r m t2, t3]
-  have hPT : Γ ⊢[PRAAx] matEq (transpose P m m) (matMul G M m m m) m m :=
-    matEq_trans (transpose_matMul M G m m m) (matEq_matMul hGT hMT)
-  exact matEq_symm (matEq_trans (matMul_congr_left G m m m hPT)
-    (matMul_assoc G M G m m m m))
+  have sym := ratInv_symmetric (metricGram G V m r) r (metricGram_symmetric G V m r hGsym) hGramNZ
+  dsimp only [P, metricProjector]
+  ipra_mat_expr [symmetric_to_matEq_transpose hGsym, symmetric_to_matEq_transpose sym]
 
 end RationalMatrixTraceAndProjectors
 
@@ -871,28 +817,20 @@ theorem rectMetricAdjoint_mul (G₁ G₂ G₃ A B M K N : PTm n)
       (matMul (rectMetricAdjoint G₂ G₃ B K N) (rectMetricAdjoint G₁ G₂ A M K) N K M) N M :=
   rectMetricAdjoint_mul_of_pair G₁ G₂ G₃ A B _ M K N (rectMetricAdjoint_pair G₁ G₂ A M K hG₂nz)
 
-theorem selfAdjoint_id (G m : PTm n) : Γ ⊢[PRAAx] selfAdjoint G (identityMat m) m :=
-  matEq_trans (matMul_id_right G m m)
-    (matEq_symm (matEq_trans (matMul_congr_left G m m m (transpose_identityMat m)) (matMul_id_left G m m)))
+theorem selfAdjoint_id (G m : PTm n) : Γ ⊢[PRAAx] selfAdjoint G (identityMat m) m := by
+  unfold selfAdjoint
+  ipra_mat_expr
 
 theorem selfAdjoint_add {G A B m : PTm n}
     (hA : Γ ⊢[PRAAx] selfAdjoint G A m) (hB : Γ ⊢[PRAAx] selfAdjoint G B m) :
     Γ ⊢[PRAAx] selfAdjoint G (matAdd A B m m) m := by
-  have p1 : Γ ⊢[PRAAx] _ := matMul_add_right G A B m m m
-  have p2 : Γ ⊢[PRAAx] _ := matAdd_congr_matEq hA hB
-  have p3 : Γ ⊢[PRAAx] _ := matEq_symm (matEq_trans
-    (matMul_congr_left G m m m (transpose_matAdd A B m m))
-    (matMul_add_left (transpose A m m) (transpose B m m) G m m m))
-  exact matEq_trans p1 (matEq_trans p2 p3)
+  unfold selfAdjoint at hA hB ⊢
+  ipra_mat_expr [hA, hB]
 
 theorem selfAdjoint_neg {G A m : PTm n} (hA : Γ ⊢[PRAAx] selfAdjoint G A m) :
     Γ ⊢[PRAAx] selfAdjoint G (matNeg A m m) m := by
-  have p1 : Γ ⊢[PRAAx] _ := matMul_neg_right G A m m m
-  have p2 : Γ ⊢[PRAAx] _ := matNeg_congr_matEq hA
-  have p3 : Γ ⊢[PRAAx] _ := matEq_symm (matEq_trans
-    (matMul_congr_left G m m m (transpose_matNeg A m m))
-    (matMul_neg_left (transpose A m m) G m m m))
-  exact matEq_trans p1 (matEq_trans p2 p3)
+  unfold selfAdjoint at hA ⊢
+  ipra_mat_expr [hA]
 
 theorem selfAdjoint_sub {G A B m : PTm n}
     (hA : Γ ⊢[PRAAx] selfAdjoint G A m) (hB : Γ ⊢[PRAAx] selfAdjoint G B m) :
@@ -901,19 +839,8 @@ theorem selfAdjoint_sub {G A B m : PTm n}
 
 theorem orthProjector_complement {G P m : PTm n}
     (hP : Γ ⊢[PRAAx] orthProjector G P m) :
-    Γ ⊢[PRAAx] orthProjector G (matSub (identityMat m) P m m) m := by
-  let Q := matSub (identityMat m) P m m
-  have hP2 := hP.andE₁
-  have hPSA := hP.andE₂
-  have hQP0 : Γ ⊢[PRAAx] matEq (matMul Q P m m m) (zeroMat m m) m m :=
-    ipra_chain matEq_trans [matMul_sub_left (identityMat m) P P m m m,
-      matSub_congr_matEq (matMul_id_left P m m) hP2, matSub_self P m m]
-  have hQ2 : Γ ⊢[PRAAx] matEq (matMul Q Q m m m) Q m m :=
-    ipra_chain matEq_trans [matMul_sub_right Q (identityMat m) P m m m,
-      matSub_congr_matEq (matMul_id_right Q m m) hQP0, matSub_zero_right Q m m]
-  have hQSA : Γ ⊢[PRAAx] selfAdjoint G Q m :=
-    selfAdjoint_sub (selfAdjoint_id G m) hPSA
-  exact .andI hQ2 hQSA
+    Γ ⊢[PRAAx] orthProjector G (matSub (identityMat m) P m m) m :=
+  .andI (idempotent_complement hP.andE₁).andE₁ (selfAdjoint_sub (selfAdjoint_id G m) hP.andE₂)
 
 theorem orthProjector_metricProjector (G V m r : PTm n)
     (hGsym : Γ ⊢[PRAAx] symmetric G m)
@@ -1087,8 +1014,7 @@ theorem metricComplement_trace (G V m r : PTm n)
   (matTrace_sub (identityMat m) (metricProjector G V m r) m).eqTrans
     (RationalDivision.subtract_congr (matTrace_id m) (metricProjector_trace G V m r hGramNZ))
 
-/-- Splitting just the right factor of `Aᵀ G A` suffices. For either projector
-`R`, self-adjointness and idempotence give `Aᵀ G R A = (R A)ᵀ G (R A)`. -/
+/-- Expand both Gram matrices and use `Pᵀ G = G P` and `P² = P` to cancel the cross terms. -/
 theorem metricGram_pythagoras (G P A M N : PTm n)
     (hP : Γ ⊢[PRAAx] orthProjector G P M) :
     let Q := matSub (identityMat M) P M M
@@ -1096,19 +1022,8 @@ theorem metricGram_pythagoras (G P A M N : PTm n)
       (matAdd (metricGram G (matMul P A M M N) M N)
               (metricGram G (matMul Q A M M N) M N) N N) N N := by
   intro Q
-  let L := matMul (transpose A M N) G N M M
-  have split : Γ ⊢[PRAAx] matEq A (matAdd (matMul P A M M N) (matMul Q A M M N) M N) M N := by
-    have sum : Γ ⊢[PRAAx] matEq (matAdd P Q M M) (identityMat M) M M :=
-      matEq_trans (matAdd_comm P Q M M) (matAdd_sub_cancel (identityMat M) P M M)
-    exact ipra_chain matEq_trans [matEq_symm (matMul_id_left A M N),
-      matMul_congr_left A M M N (matEq_symm sum), matMul_add_left P Q A M M N]
-  have project (R : PTm n) (hR : Γ ⊢[PRAAx] orthProjector G R M) :
-      Γ ⊢[PRAAx] matEq (matMul L (matMul R A M M N) N M N)
-        (metricGram G (matMul R A M M N) M N) N N := by
-    dsimp only [L, metricGram]
-    ipra_mat_mul [transpose_matMul R A M M N, matEq_symm hR.andE₂, hR.andE₁]
-  exact ipra_chain matEq_trans [matMul_congr_right L N M N split, matMul_add_right L _ _ N M N,
-    matAdd_congr_matEq (project P hP) (project Q (orthProjector_complement hP))]
+  dsimp only [Q, metricGram]
+  ipra_mat_expr [matEq_symm hP.andE₂, hP.andE₁]
 
 /-- **Metric Pythagoras identity**: for any `m × 1` vector `u`, writing `p = P u` and `q = Q u`,
 `uᵀ G u = pᵀ G p + qᵀ G q`. -/
@@ -1204,6 +1119,7 @@ theorem matTrace_self_adjoint_sq_nonneg (G A m : PTm n)
 #print axioms metricProjector_fixed_by
 #print axioms matMul_metricProjector_zero
 #print axioms metricProjector_idempotent
+#print axioms idempotent_complement
 #print axioms metricComplement_idempotent
 #print axioms metricProjector_complement_zero
 #print axioms metricComplement_mul_V

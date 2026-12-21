@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalNaturalScaling
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixTraceTactic
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixProducts
 import IPRADerivations.Core.Chain
@@ -55,8 +56,7 @@ open RationalFiniteSum (canonical_equal)
 open RationalGaussianEmbedding (scalarZero scalarOne subst_scalarZero subst_scalarOne)
 open RationalGramDiagonal (metric subst_metric)
 open RationalIntegerNormalization (normalize_preserves_value)
-open RationalLocalExceptional (matMul_add_right matMul_add_left matNeg_eq_scaleMat matMul_neg_left
-  matMul_neg_right)
+open RationalLocalExceptional (matMul_add_right matMul_add_left matNeg_eq_scaleMat)
 open RationalLocalInversion
   (scaleMat subst_scaleMat scaleMat_congr_matEq scaleMat_mul_left scaleMat_mul_right scaleMat_scaleMat
    scaleMat_one)
@@ -68,11 +68,11 @@ open RationalNonnegativeFiniteSums (product_nonnegative)
 open RationalPositiveDefiniteInverse (cancel_positive_rationalLE ratInv subst_ratInv ratInv_mul_right
   positive_nonneg rationalLE_of_rationalEq rationalLE_of_rationalEq_left
   rationalLE_of_rationalEq_right)
-open RationalMatrixTraceAndProjectors (matSub subst_matSub matSub_congr_matEq matAdd_sub_cancel
-  matMul_sub_left matMul_sub_right transpose_matAdd transpose_matNeg transpose_scaleMat matTrace
-  subst_matTrace matTrace_congr_matEq matTrace_add matTrace_scale matTrace_sub matTrace_transpose
-  matTrace_mul_cyclic metricGram metricGram_pythagoras subst_metricGram metricAdjoint
-  subst_metricAdjoint matTrace_self_adjoint_sq_nonneg)
+open RationalMatrixTraceAndProjectors
+  (matSub subst_matSub matSub_congr_matEq matAdd_sub_cancel matMul_sub_left matMul_sub_right
+   transpose_scaleMat matTrace subst_matTrace matTrace_congr_matEq matTrace_add matTrace_scale matTrace_sub
+   matTrace_transpose matTrace_mul_cyclic metricGram metricGram_pythagoras subst_metricGram metricAdjoint
+   subst_metricAdjoint matTrace_self_adjoint_sq_nonneg)
 open RationalPrimeValuation (nonzero nonzero_multiply)
 open RationalPrimeValuationOrder (not_nonzero_of_rationalEq_zero)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
@@ -185,18 +185,14 @@ theorem rectMetricAdjoint_congr_matEq {G₁ G₂ A A' M N : PTm n}
 theorem rectMetricAdjoint_add (G₁ G₂ A B M N : PTm n) :
     Γ ⊢[PRAAx] matEq (rectMetricAdjoint G₁ G₂ (matAdd A B M N) M N)
       (matAdd (rectMetricAdjoint G₁ G₂ A M N) (rectMetricAdjoint G₁ G₂ B M N) N M) N M := by
-  have h1 : Γ ⊢[PRAAx] _ := matMul_congr_left G₁ N M M
-    (matEq_trans (matMul_congr_right (ratInv G₂ N) N N M (transpose_matAdd A B M N))
-      (matMul_add_right (ratInv G₂ N) (transpose A M N) (transpose B M N) N N M))
-  exact matEq_trans h1 (matMul_add_left _ _ G₁ N M M)
+  unfold rectMetricAdjoint
+  ipra_mat_expr
 
 theorem rectMetricAdjoint_neg (G₁ G₂ A M N : PTm n) :
     Γ ⊢[PRAAx] matEq (rectMetricAdjoint G₁ G₂ (matNeg A M N) M N)
       (matNeg (rectMetricAdjoint G₁ G₂ A M N) N M) N M := by
-  have h1 : Γ ⊢[PRAAx] _ := matMul_congr_left G₁ N M M
-    (matEq_trans (matMul_congr_right (ratInv G₂ N) N N M (transpose_matNeg A M N))
-      (matMul_neg_right (ratInv G₂ N) (transpose A M N) N N M))
-  exact matEq_trans h1 (matMul_neg_left _ G₁ N M M)
+  unfold rectMetricAdjoint
+  ipra_mat_expr
 
 theorem rectMetricAdjoint_sub (G₁ G₂ A B M N : PTm n) :
     Γ ⊢[PRAAx] matEq (rectMetricAdjoint G₁ G₂ (matSub A B M N) M N)
@@ -814,63 +810,15 @@ private theorem trace_quad_diff_eq (Q₀ Pi D m : PTm n)
       (add (matTrace (matMul Q₀ Pi m m m) m)
         (negative (matTrace (matMul Q₀ twoD_sub_D2 m m m) m))) := by
   intro X twoD_sub_D2
-  have hX2 : Γ ⊢[PRAAx] matEq (matMul X X m m m)
-      (matSub (matSub Pi D m m) (matSub D (matMul D D m m m) m m) m m) m m := by
-    have s1 : Γ ⊢[PRAAx] _ := matMul_sub_left Pi D X m m m
-    have sPi : Γ ⊢[PRAAx] matEq (matMul Pi X m m m) (matSub Pi D m m) m m :=
-      matEq_trans (matMul_sub_right Pi Pi D m m m) (matSub_congr_matEq hPi2 hPiD)
-    have sD : Γ ⊢[PRAAx] matEq (matMul D X m m m) (matSub D (matMul D D m m m) m m) m m :=
-      matEq_trans (matMul_sub_right D Pi D m m m)
-        (matSub_congr_matEq hDPi (matEq_refl (matMul D D m m m) m m))
-    exact matEq_trans s1 (matSub_congr_matEq sPi sD)
-  have hLHS : Γ ⊢[PRAAx] matTrace (matMul Q₀ (matMul X X m m m) m m m) m ≐
-      add (add (matTrace (matMul Q₀ Pi m m m) m) (negative (matTrace (matMul Q₀ D m m m) m)))
-        (negative (add (matTrace (matMul Q₀ D m m m) m)
-          (negative (matTrace (matMul Q₀ (matMul D D m m m) m m m) m)))) := by
-    have p1 : Γ ⊢[PRAAx] _ := matEq_trans (matMul_congr_right Q₀ m m m hX2)
-      (matMul_sub_right Q₀ (matSub Pi D m m) (matSub D (matMul D D m m m) m m) m m m)
-    have p2 : Γ ⊢[PRAAx] _ := matSub_congr_matEq
-      (matMul_sub_right Q₀ Pi D m m m)
-      (matMul_sub_right Q₀ D (matMul D D m m m) m m m)
-    exact (matTrace_congr_matEq (matEq_trans p1 p2)).eqTrans
-      ((matTrace_sub _ _ m).eqTrans (add_congr (matTrace_sub _ _ m) (negative_congr (matTrace_sub _ _ m))))
-  have hRHS_tr : Γ ⊢[PRAAx] matTrace (matMul Q₀ twoD_sub_D2 m m m) m ≐
-      add (multiply (natCode two) (matTrace (matMul Q₀ D m m m) m))
-        (negative (matTrace (matMul Q₀ (matMul D D m m m) m m m) m)) := by
-    have q1 : Γ ⊢[PRAAx] _ := matMul_sub_right Q₀ (scaleMat (natCode two) D m m) (matMul D D m m m) m m m
-    have q2 : Γ ⊢[PRAAx] _ := matSub_congr_matEq
-      (scaleMat_mul_left (natCode two) Q₀ D m m m)
-      (matEq_refl (matMul Q₀ (matMul D D m m m) m m m) m m)
-    exact (matTrace_congr_matEq (matEq_trans q1 q2)).eqTrans
-      ((matTrace_sub _ _ m).eqTrans (add_congr (matTrace_scale (natCode two) _ m) (.eqRefl _)))
-  have hScalars : Γ ⊢[PRAAx]
-      add (add (matTrace (matMul Q₀ Pi m m m) m) (negative (matTrace (matMul Q₀ D m m m) m)))
-        (negative (add (matTrace (matMul Q₀ D m m m) m)
-          (negative (matTrace (matMul Q₀ (matMul D D m m m) m m m) m)))) ≐
-      add (matTrace (matMul Q₀ Pi m m m) m)
-        (negative (add (multiply (natCode two) (matTrace (matMul Q₀ D m m m) m))
-          (negative (matTrace (matMul Q₀ (matMul D D m m m) m m m) m)))) := by
-    let tP := matTrace (matMul Q₀ Pi m m m) m
-    let tD := matTrace (matMul Q₀ D m m m) m
-    let tD2 := matTrace (matMul Q₀ (matMul D D m m m) m m m) m
-    have r1 : Γ ⊢[PRAAx] _ := represents_add _ _ _ _ _ _
-      (represents_add _ _ _ _ _ _ (represents_self tP) (negative_value tD))
-      (represents_negative _ _ _ (represents_add _ _ _ _ _ _ (represents_self tD) (negative_value tD2)))
-    have r2 : Γ ⊢[PRAAx] _ := represents_add _ _ _ _ _ _ (represents_self tP)
-      (represents_negative _ _ _
-        (represents_add _ _ _ _ _ _
-          (represents_multiply (natCode two) tD _ _ _ _ (natCode_represents two) (represents_self tD))
-          (negative_value tD2)))
-    refine canonical_equal _ _ _ _ _ _ (add_guard _ _) (add_guard _ _) r1 r2
-      (by ipra_pos with [denominator_positive tP, denominator_positive tD, denominator_positive tD2])
-      (by ipra_pos with [denominator_positive tP, denominator_positive tD, denominator_positive tD2,
-        le_refl (one : PTm n)]) ?_
-    apply ZT.derive
-    simp only [two, one, ZT.toZ_add, ZT.toZ_neg, ZT.toZ_mul, ZT.toZ_ofNat,
-      Q.mk_mul, map_mul, Q.mk_succ, Q.mk_zero, map_add, map_one, map_zero]
-    ring
-  exact rationalEq_of_eq (hLHS.eqTrans (hScalars.eqTrans
-    (add_congr (.eqRefl _) (negative_congr hRHS_tr.eqSymm))))
+  -- First collect the two copies of D as matrices. Only one trace subtraction remains.
+  have twice : Γ ⊢[PRAAx] matEq (scaleMat (natCode two) D m m) (matAdd D D m m) m m :=
+    matEq_trans (matEq_symm (RationalNaturalScaling.scale_succ one D m m))
+      (matAdd_congr_matEq (scaleMat_one D m m) (matEq_refl D m m))
+  have sq : Γ ⊢[PRAAx] matEq (matMul X X m m m) (matSub Pi twoD_sub_D2 m m) m m := by
+    dsimp only [X, twoD_sub_D2]
+    ipra_mat_expr [hPi2, hPiD, hDPi, twice]
+  exact rationalEq_of_eq ((matTrace_congr_matEq (matEq_trans (matMul_congr_right Q₀ m m m sq)
+    (matMul_sub_right Q₀ Pi twoD_sub_D2 m m m))).eqTrans (matTrace_sub _ _ m))
 
 private theorem le_right_of_zero_le_sub_left {a b d : PTm n}
     (hd : Γ ⊢[PRAAx] rationalEq d (add a (negative b)))
