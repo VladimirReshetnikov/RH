@@ -49,6 +49,36 @@ theorem integralRect_subMat (p A r0 c0 M N M' N' : PTm n)
   exact integralRect_at hA (lt_of_lt_of_le (Order.add_lt_add_left _ hi) hM)
     (lt_of_lt_of_le (Order.add_lt_add_left _ hj) hN)
 
+/-- Both row blocks of an integral matrix are integral, even for an empty block. -/
+theorem integralRect_splitRows {p A M K N : PTm n}
+    (h : Γ ⊢[PRAAx] integralRect p A (M + K) N) :
+    Γ ⊢[PRAAx] integralRect p (subMat A zero zero M N) M N ⋏
+      integralRect p (subMat A M zero K N) K N :=
+  .andI (RationalLocalLattice.integralRect_subMat_zero p A M N (M + K) N
+      (le_add_right M K) (le_refl N) h)
+    (integralRect_subMat p A M zero K N (M + K) N (le_refl _) (Order.le_of_eq (zero_add N)) h)
+
+/-- Cut an integral matrix at a column boundary. -/
+theorem integralRect_splitCols {p A M N K : PTm n}
+    (h : Γ ⊢[PRAAx] integralRect p A M (N + K)) :
+    Γ ⊢[PRAAx] integralRect p (subMat A zero zero M N) M N ⋏
+      integralRect p (subMat A zero N M K) M K :=
+  .andI (RationalLocalLattice.integralRect_subMat_zero p A M N M (N + K)
+      (le_refl M) (le_add_right N K) h)
+    (integralRect_subMat p A zero N M K M (N + K) (Order.le_of_eq (zero_add M)) (le_refl _) h)
+
+/-- Three contiguous column blocks, with offsets into the original matrix. -/
+theorem integralRect_splitCols3 {p A M N U K : PTm n}
+    (h : Γ ⊢[PRAAx] integralRect p A M (N + (U + K))) :
+    Γ ⊢[PRAAx] integralRect p (subMat A zero zero M N) M N ⋏
+      integralRect p (subMat A zero N M U) M U ⋏
+      integralRect p (subMat A zero (N + U) M K) M K :=
+  .andI (integralRect_splitCols h).andE₁ (.andI
+    (integralRect_subMat p A zero N M U M (N + (U + K)) (Order.le_of_eq (zero_add M))
+      (add_le_add_left N (le_add_right U K)) h)
+    (integralRect_subMat p A zero (N + U) M K M (N + (U + K))
+      (Order.le_of_eq (zero_add M)) (Order.le_of_eq (add_assoc N U K)) h))
+
 theorem matEq_subMat {A B r0 c0 M N M' N' : PTm n}
     (hM : Γ ⊢[PRAAx] le (r0 + M) M') (hN : Γ ⊢[PRAAx] le (c0 + N) N')
     (hAB : Γ ⊢[PRAAx] matEq A B M' N') :
@@ -317,6 +347,9 @@ theorem matEq_eq_matNeg_of_matAdd_zero {A B M N : PTm n}
 
 #print axioms subMat_congr_args
 #print axioms integralRect_subMat
+#print axioms integralRect_splitRows
+#print axioms integralRect_splitCols
+#print axioms integralRect_splitCols3
 #print axioms matEq_subMat
 #print axioms matEq_nested_subMat
 #print axioms matEq_subMat_vcat_top

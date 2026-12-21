@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalMatrixIntegralityTactic
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockPartitions
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixDistributivity
 import IPRADerivations.Core.SignedLinearCombination
@@ -70,15 +71,15 @@ open RationalDeterminantPrimeFloor (integral_nonnegative)
 open RationalPrimeIntegralSum (integral_of_nonnegative)
 open RationalMatrixAlgebra
   (matMul_replace_left matMul_replace_right condVal_zero identityMat subst_identityMat diagMat_diag
-   diagMat_off unimodular unimodular_det_unit wellFormedRect_matMul integralRect integralRect_intro
-   integralRect_congr_matEq integralRect_matMul integralRect_identityMat integralMatrix_of_integralRect
-   subst_integralRect integral_congr integral_zero matEq matEq_refl matEq_symm matEq_trans matEq_of_eq
-   subst_matEq matMul matMul_congr matMul_congr_left matMul_congr_right matMul_assoc matMul_id_left
-   matMul_id_right subst_matMul determinant_congr_matEq determinant_identityMat subst_succ_eq_shift)
+   diagMat_off unimodular unimodular_det_unit integralRect integralRect_intro integralRect_congr_matEq
+   integralRect_matMul integralRect_identityMat integralMatrix_of_integralRect subst_integralRect
+   integral_congr integral_zero matEq matEq_refl matEq_symm matEq_trans matEq_of_eq subst_matEq matMul
+   matMul_congr matMul_congr_left matMul_congr_right matMul_assoc matMul_id_left matMul_id_right
+   subst_matMul determinant_congr_matEq determinant_identityMat subst_succ_eq_shift)
 open RationalBlockPartitions (product_row_upper product_row_id extendRows integralRect_extendRows extendRows_vcat)
 open RationalBlockMatrices
-  (subMat subst_subMat hcatMat subst_hcatMat integralRect_hcatMat vcatMat subst_vcatMat integralRect_vcatMat
-   subst_blockDiagMat subst_shiftPermIdx shiftPermMat subst_shiftPermMat)
+  (subMat subst_subMat hcatMat subst_hcatMat integralRect_hcatMat vcatMat subst_vcatMat shiftPermMat
+   subst_shiftPermMat)
 open RationalPrimeValuation (nonzero nonzero_mul_iff subst_nonzero value subst_value ratio subst_ratio
   value_ratio congr_value value_multiply)
 open RationalPrimeValuationOrder
@@ -110,10 +111,9 @@ open RationalLocalOptimalCarry
    subst_filteredCarryCost filteredStackGain subst_filteredStackGain optCarryMat_integral
    optCarryMat_det_val optCarryMat_clears optCarryCost_optimal filteredStackGain_monotone)
 open RationalBlockTriangular
-  (zeroMat subst_zeroMat integralRect_zeroMat matNeg subst_matNeg integralRect_matNeg matAdd subst_matAdd
-   matAdd_zero_right matAdd_neg_cancel matEq_hcatMat matEq_vcatMat matMul_zero_left matMul_vcat_left
-   blockLowerTri blockUpperTri determinant_blockLowerTri determinant_blockUpperTri
-   integralRect_shiftPermMat)
+  (zeroMat subst_zeroMat matNeg subst_matNeg matAdd subst_matAdd matAdd_zero_right matAdd_neg_cancel
+   matEq_hcatMat matEq_vcatMat matMul_zero_left matMul_vcat_left blockLowerTri blockUpperTri
+   determinant_blockLowerTri determinant_blockUpperTri integralRect_shiftPermMat)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -280,13 +280,7 @@ theorem rowLatticeVal_vcat_id_top (p A M N : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   have hCInt := rowBasisCoord_integral p V (N + M) N hp hNM
   let S1 := subMat S zero zero N N
   let S2 := subMat S N zero M N
-  have hS1Int : Γ ⊢[PRAAx] integralRect p S1 N N :=
-    integralRect_subMat p S zero zero N N (N + M) N
-      (le_congr (zero_add N).eqSymm (.eqRefl _) hNM)
-      (le_congr (zero_add N).eqSymm (.eqRefl _) (le_refl N)) hSInt
-  have hS2Int : Γ ⊢[PRAAx] integralRect p S2 M N :=
-    integralRect_subMat p S N zero M N (N + M) N
-      (le_refl (N + M)) (le_congr (zero_add N).eqSymm (.eqRefl _) (le_refl N)) hSInt
+  ipra_rcases integralRect_splitRows hSInt as ⟨hS1Int, hS2Int⟩
   have hS1B_eq : Γ ⊢[PRAAx] matEq (matMul S1 B N N N) (identityMat N) N N := by
     have p1 : Γ ⊢[PRAAx] _ := matMul_subMat_rows S B zero N (N + M) N N
       (le_congr (zero_add N).eqSymm (.eqRefl _) hNM)
@@ -311,8 +305,8 @@ theorem rowLatticeVal_vcat_id_top (p A M N : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     have hA_eq : Γ ⊢[PRAAx] matEq A (matMul S2 B M N N) M N := matEq_trans q1 (matEq_trans q2 q3)
     exact matEq_trans (matMul_congr_left S1 M N N hA_eq)
       (RationalMatrixAlgebra.matMul_inverse_pair_right S2 M hBS1_eq)
-  have hAS1_int : Γ ⊢[PRAAx] integralRect p (matMul A S1 M N N) M N :=
-    integralRect_congr_matEq p _ _ M N hp (wellFormedRect_matMul A S1 M N N) hAS1_eq hS2Int
+  have hAS1_int : Γ ⊢[PRAAx] integralRect p (matMul A S1 M N N) M N := by
+    ipra_mat_integral using hAS1_eq
   have hOpt := colClearMat_optimal p A S1 M N hp hS1Int hnzS1 hAS1_int
   have hUpper : Γ ⊢[PRAAx] zle (rowLatticeVal p V (N + M) N) (-(ZT.ofNat (clearCost p A M N))) :=
     zle_congr (by ipra_zlc -hS1Val) (ZT.eq_refl _) (zle_neg hOpt)
@@ -324,14 +318,12 @@ theorem rowLatticeVal_vcat_id_top (p A M N : PTm n) (hp : Γ ⊢[PRAAx] prime p)
       (vcatMat U0 (matMul A U0 M N N) N M N) (N + M) N :=
     matEq_trans (matMul_vcat_left (identityMat N) A U0 N M N N)
       (matEq_vcatMat (matMul_id_left U0 N N) (matEq_refl _ M N))
-  have hVU0_int : Γ ⊢[PRAAx] integralRect p (matMul V U0 (N + M) N N) (N + M) N :=
-    integralRect_congr_matEq p _ _ (N + M) N hp (wellFormedRect_matMul V U0 (N + M) N N) hVU0_eq
-      (integralRect_vcatMat p U0 (matMul A U0 M N N) N M N hU0Int hU0Clr)
+  have hVU0_int : Γ ⊢[PRAAx] integralRect p (matMul V U0 (N + M) N N) (N + M) N := by
+    ipra_mat_integral using hVU0_eq
   have hBU0_eq : Γ ⊢[PRAAx] matEq (matMul B U0 N N N) (matMul C (matMul V U0 (N + M) N N) N (N + M) N) N N :=
     matMul_assoc C V U0 N (N + M) N N
-  have hBU0_int : Γ ⊢[PRAAx] integralRect p (matMul B U0 N N N) N N :=
-    integralRect_congr_matEq p _ _ N N hp (wellFormedRect_matMul B U0 N N N) hBU0_eq
-      (integralRect_matMul p C (matMul V U0 (N + M) N N) N (N + M) N hp hCInt hVU0_int)
+  have hBU0_int : Γ ⊢[PRAAx] integralRect p (matMul B U0 N N N) N N := by
+    ipra_mat_integral using hBU0_eq
   have hBU0_val := det_val_mul_right hp hBdet.andE₁ hU0Det.andE₁
   have hBU0_nonneg := integral_nonnegative p (matMul B U0 N N N) N hp
     (integralMatrix_of_integralRect hBU0_int)
@@ -887,17 +879,14 @@ theorem filtered_stack_defect_eq (p T Y Z M u c : PTm n) (hp : Γ ⊢[PRAAx] pri
   have hDdet := filteredRowBasis_det_val p T Z M N c hp hNM hrankT
   have hSq := square_left_block_defect p D Y Z u c hp hDdet.andE₁ hB
   let L := ratSmithL p (matMul D Y N N u) N u
-  have hLsubInt : Γ ⊢[PRAAx] integralRect p (subMat L u zero c N) c N :=
-    integralRect_subMat p L u zero c N N N (le_refl (u + c))
-      (le_congr (zero_add N).eqSymm (.eqRefl _) (le_refl N))
-      (rat_local_smith_unimodular_left p (matMul D Y N N u) N u hp).andE₁
+  have hLInt := (rat_local_smith_unimodular_left p (matMul D Y N N u) N u hp).andE₁
+  have hLsubInt := (integralRect_splitRows (M := u) (K := c) hLInt).andE₂
   have hDZint := filteredRowBasis_clears_aux p T Z M N c hp
   have hKZ_eq : Γ ⊢[PRAAx] matEq (matMul (filteredKernelMat p T Y Z M u c) Z c N c)
       (matMul (subMat L u zero c N) (matMul D Z N N c) c N c) c c :=
     matMul_assoc (subMat L u zero c N) D Z c N N c
-  have hKZ_int : Γ ⊢[PRAAx] integralRect p (matMul (filteredKernelMat p T Y Z M u c) Z c N c) c c :=
-    integralRect_congr_matEq p _ _ c c hp (wellFormedRect_matMul _ Z c N c) hKZ_eq
-      (integralRect_matMul p (subMat L u zero c N) (matMul D Z N N c) c N c hp hLsubInt hDZint)
+  have hKZ_int : Γ ⊢[PRAAx] integralRect p (matMul (filteredKernelMat p T Y Z M u c) Z c N c) c c := by
+    ipra_mat_integral using hKZ_eq
   have hKZ_nonneg := integral_nonnegative p (matMul (filteredKernelMat p T Y Z M u c) Z c N c) c hp
     (integralMatrix_of_integralRect hKZ_int)
   refine .andI hSq.andE₁ (.andI hSq.andE₂.andE₁ (.andI hKZ_nonneg ?_))
@@ -1120,14 +1109,9 @@ theorem quotientStackMat_val_eq (p T Y Z M u c : PTm n) (hp : Γ ⊢[PRAAx] prim
   let Cup := vcatMat Ctop Cbot u c (N + c)
   have hKYInt := rowBasisCoord_integral p DY N u hp (le_add_right u c)
   have hDZInt := filteredRowBasis_clears_aux p T Z M N c hp
-  have hC1Int : Γ ⊢[PRAAx] integralRect p C1 u N := integralRect_matMul p KY Wclr u N N hp hKYInt hWInt
-  have hC2Int : Γ ⊢[PRAAx] integralRect p C2 u c :=
-    integralRect_matNeg p (matMul KY DZ u N c) u c hp
-      (integralRect_matMul p KY DZ u N c hp hKYInt hDZInt)
   have hCbotInt := rowBasisCoord_integral p VZ (N + c) c hp (le_add_left c N)
-  have hCupInt : Γ ⊢[PRAAx] integralRect p Cup N (N + c) :=
-    integralRect_vcatMat p Ctop Cbot u c (N + c)
-      (integralRect_hcatMat p C1 C2 u N c hC1Int hC2Int) hCbotInt
+  have hCupInt : Γ ⊢[PRAAx] integralRect p Cup N (N + c) := by
+    ipra_mat_integral
   have hC1RY : Γ ⊢[PRAAx] matEq (matMul C1 RY u N u) (rowBasis p DY N u) u u :=
     matMul_replace_right KY u (matEq_symm (matMul_assoc Wclr R Y N N N u))
   have hC1RZ : Γ ⊢[PRAAx] matEq (matMul C1 RZ u N c) (matMul KY DZ u N c) u c :=
@@ -1207,20 +1191,8 @@ theorem quotientStackMat_val_eq (p T Y Z M u c : PTm n) (hp : Γ ⊢[PRAAx] prim
   let CMb := subMat CM u zero c (N + c)
   let Q1t := subMat CMt zero zero u N
   let Q2t := subMat CMt zero N u c
-  have hCMtInt : Γ ⊢[PRAAx] integralRect p CMt u (N + c) :=
-    integralRect_subMat p CM zero zero u (N + c) N (N + c)
-      (le_congr (zero_add u).eqSymm (.eqRefl _) (le_add_right u c))
-      (le_congr (zero_add (N + c)).eqSymm (.eqRefl _) (le_refl (N + c))) hCMInt
-  have hCMbInt : Γ ⊢[PRAAx] integralRect p CMb c (N + c) :=
-    integralRect_subMat p CM u zero c (N + c) N (N + c) (le_refl (u + c))
-      (le_congr (zero_add (N + c)).eqSymm (.eqRefl _) (le_refl (N + c))) hCMInt
-  have hQ1tInt : Γ ⊢[PRAAx] integralRect p Q1t u N :=
-    integralRect_subMat p CMt zero zero u N u (N + c)
-      (le_congr (zero_add u).eqSymm (.eqRefl _) (le_refl u))
-      (le_congr (zero_add N).eqSymm (.eqRefl _) (le_add_right N c)) hCMtInt
-  have hQ2tInt : Γ ⊢[PRAAx] integralRect p Q2t u c :=
-    integralRect_subMat p CMt zero N u c u (N + c)
-      (le_congr (zero_add u).eqSymm (.eqRefl _) (le_refl u)) (le_refl (N + c)) hCMtInt
+  ipra_rcases integralRect_splitRows (M := u) (K := c) hCMInt as ⟨hCMtInt, hCMbInt⟩
+  ipra_rcases integralRect_splitCols hCMtInt as ⟨hQ1tInt, hQ2tInt⟩
   have hCMt_split : Γ ⊢[PRAAx] matEq CMt (hcatMat Q1t Q2t u N c) u (N + c) :=
     matEq_hcat_subMat CMt u N c
   have hCMt_JR : Γ ⊢[PRAAx] matEq (matMul CMt J_R u (N + c) N)
@@ -1236,17 +1208,14 @@ theorem quotientStackMat_val_eq (p T Y Z M u c : PTm n) (hp : Γ ⊢[PRAAx] prim
   have hAtl_eq : Γ ⊢[PRAAx] matEq Atl (matMul Q1t RY u N u) u u := topBlocks.andE₁
   have hQ1tRZQ2_zero : Γ ⊢[PRAAx] matEq (matAdd (matMul Q1t RZ u N c) Q2t u c) (zeroMat u c) u c :=
     matEq_trans (matEq_symm topBlocks.andE₂) hMJ_tr_zero
-  have hQ1tRZ_int : Γ ⊢[PRAAx] integralRect p (matMul Q1t RZ u N c) u c :=
-    integralRect_congr_matEq p _ _ u c hp (wellFormedRect_matMul Q1t RZ u N c)
-      (matEq_eq_matNeg_of_matAdd_zero hQ1tRZQ2_zero)
-      (integralRect_matNeg p Q2t u c hp hQ2tInt)
+  have hQ1tRZ_int : Γ ⊢[PRAAx] integralRect p (matMul Q1t RZ u N c) u c := by
+    ipra_mat_integral using (matEq_eq_matNeg_of_matAdd_zero hQ1tRZQ2_zero)
   let CT := matMul Q1t (rowBasisCoord p T M N) u N M
   have hCTInt : Γ ⊢[PRAAx] integralRect p CT u M := integralRect_matMul p Q1t _ u N M hp hQ1tInt hCInt
   have hCT_eq : Γ ⊢[PRAAx] matEq (matMul CT T u M N) (matMul Q1t R u N N) u N :=
     matMul_assoc Q1t (rowBasisCoord p T M N) T u N M N
-  have hCTZInt : Γ ⊢[PRAAx] integralRect p (matMul (matMul CT T u M N) Z u N c) u c :=
-    integralRect_congr_matEq p _ _ u c hp (wellFormedRect_matMul (matMul CT T u M N) Z u N c)
-      (matEq_trans (matMul_congr_left Z u N c hCT_eq) (matMul_assoc Q1t R Z u N N c)) hQ1tRZ_int
+  have hCTZInt : Γ ⊢[PRAAx] integralRect p (matMul (matMul CT T u M N) Z u N c) u c := by
+    ipra_mat_integral using matEq_trans (matMul_congr_left Z u N c hCT_eq) (matMul_assoc Q1t R Z u N N c)
   have hFiltFac := filteredRowBasis_universal_factor p T Z CT u M N c hp hNM hCTInt hCTZInt
   let D0 := rowBasis p T M N
   let Q0 := subMat (matMul CT (ratSmithLinv p T M N) u M M) zero zero u N
@@ -1337,13 +1306,7 @@ theorem fixedGainStackMat_val_eq (p T Y Z M u c : PTm n) (k : ZT n) (hp : Γ ⊢
   let Kk1 := subMat Kk zero zero u N
   let Kk2 := subMat Kk zero N u u
   have hKkInt := rowBasisCoord_integral p TkDY (N + u) u hp (le_add_left u N)
-  have hKk1Int : Γ ⊢[PRAAx] integralRect p Kk1 u N :=
-    integralRect_subMat p Kk zero zero u N u (N + u)
-      (le_congr (zero_add u).eqSymm (.eqRefl _) (le_refl u))
-      (le_congr (zero_add N).eqSymm (.eqRefl _) (le_add_right N u)) hKkInt
-  have hKk2Int : Γ ⊢[PRAAx] integralRect p Kk2 u u :=
-    integralRect_subMat p Kk zero N u u u (N + u)
-      (le_congr (zero_add u).eqSymm (.eqRefl _) (le_refl u)) (le_refl (N + u)) hKkInt
+  ipra_rcases integralRect_splitCols hKkInt as ⟨hKk1Int, hKk2Int⟩
   let C1 := matMul Kk1 Wclr u N N
   let C2R := matNeg (matMul Kk1 DZ u N c) u c
   let Ctop := hcatMat C1 (hcatMat Kk2 C2R u u c) u N (u + c)
@@ -1352,24 +1315,10 @@ theorem fixedGainStackMat_val_eq (p T Y Z M u c : PTm n) (k : ZT n) (hp : Γ ⊢
   let Cb2 := subMat Cbot0 zero N c c
   let Cbot := hcatMat Cb1 (hcatMat (zeroMat c u) Cb2 c u c) c N (u + c)
   let Cup := vcatMat Ctop Cbot u c (N + N)
-  have hC1Int : Γ ⊢[PRAAx] integralRect p C1 u N := integralRect_matMul p Kk1 Wclr u N N hp hKk1Int hWInt
-  have hC2RInt : Γ ⊢[PRAAx] integralRect p C2R u c :=
-    integralRect_matNeg p (matMul Kk1 DZ u N c) u c hp
-      (integralRect_matMul p Kk1 DZ u N c hp hKk1Int hDZInt)
   have hCbot0Int := rowBasisCoord_integral p VZ (N + c) c hp (le_add_left c N)
-  have hCb1Int : Γ ⊢[PRAAx] integralRect p Cb1 c N :=
-    integralRect_subMat p Cbot0 zero zero c N c (N + c)
-      (le_congr (zero_add c).eqSymm (.eqRefl _) (le_refl c))
-      (le_congr (zero_add N).eqSymm (.eqRefl _) (le_add_right N c)) hCbot0Int
-  have hCb2Int : Γ ⊢[PRAAx] integralRect p Cb2 c c :=
-    integralRect_subMat p Cbot0 zero N c c c (N + c)
-      (le_congr (zero_add c).eqSymm (.eqRefl _) (le_refl c)) (le_refl (N + c)) hCbot0Int
-  have hCupInt : Γ ⊢[PRAAx] integralRect p Cup N (N + N) :=
-    integralRect_vcatMat p Ctop Cbot u c (N + N)
-      (integralRect_hcatMat p C1 (hcatMat Kk2 C2R u u c) u N (u + c) hC1Int
-        (integralRect_hcatMat p Kk2 C2R u u c hKk2Int hC2RInt))
-      (integralRect_hcatMat p Cb1 (hcatMat (zeroMat c u) Cb2 c u c) c N (u + c) hCb1Int
-        (integralRect_hcatMat p (zeroMat c u) Cb2 c u c (integralRect_zeroMat p c u hp) hCb2Int))
+  ipra_rcases integralRect_splitCols hCbot0Int as ⟨hCb1Int, hCb2Int⟩
+  have hCupInt : Γ ⊢[PRAAx] integralRect p Cup N (N + N) := by
+    ipra_mat_integral
   have hCtop_Jk : Γ ⊢[PRAAx] matEq (matMul Ctop Jk_R u (N + N) N)
       (hcatMat (rowBasis p TkDY (N + u) u) (zeroMat u c) u u c) u N := by
     have p1 : Γ ⊢[PRAAx] _ := matMul_hcat_vcat_id_right C1 Kk2 C2R (scaleMat s RY N u) RZ u N u c
@@ -1447,25 +1396,8 @@ theorem fixedGainStackMat_val_eq (p T Y Z M u c : PTm n) (k : ZT n) (hp : Γ ⊢
   let Q1t := subMat CMt zero zero u N
   let Q2tL := subMat CMt zero N u u
   let Q2tR := subMat CMt zero (N + u) u c
-  have hCMtInt : Γ ⊢[PRAAx] integralRect p CMt u (N + N) :=
-    integralRect_subMat p CM zero zero u (N + N) N (N + N)
-      (le_congr (zero_add u).eqSymm (.eqRefl _) (le_add_right u c))
-      (le_congr (zero_add (N + N)).eqSymm (.eqRefl _) (le_refl (N + N))) hCMInt
-  have hCMbInt : Γ ⊢[PRAAx] integralRect p CMb c (N + N) :=
-    integralRect_subMat p CM u zero c (N + N) N (N + N) (le_refl (u + c))
-      (le_congr (zero_add (N + N)).eqSymm (.eqRefl _) (le_refl (N + N))) hCMInt
-  have hQ1tInt : Γ ⊢[PRAAx] integralRect p Q1t u N :=
-    integralRect_subMat p CMt zero zero u N u (N + N)
-      (le_congr (zero_add u).eqSymm (.eqRefl _) (le_refl u))
-      (le_congr (zero_add N).eqSymm (.eqRefl _) (le_add_right N N)) hCMtInt
-  have hQ2tLInt : Γ ⊢[PRAAx] integralRect p Q2tL u u :=
-    integralRect_subMat p CMt zero N u u u (N + N)
-      (le_congr (zero_add u).eqSymm (.eqRefl _) (le_refl u))
-      (add_le_add_left _ (le_add_right u c)) hCMtInt
-  have hQ2tRInt : Γ ⊢[PRAAx] integralRect p Q2tR u c :=
-    integralRect_subMat p CMt zero (N + u) u c u (N + N)
-      (le_congr (zero_add u).eqSymm (.eqRefl _) (le_refl u))
-      (le_congr (add_assoc N u c).eqSymm (.eqRefl _) (le_refl (N + N))) hCMtInt
+  ipra_rcases integralRect_splitRows (M := u) (K := c) hCMInt as ⟨hCMtInt, hCMbInt⟩
+  ipra_rcases integralRect_splitCols3 (U := u) (K := c) hCMtInt as ⟨hQ1tInt, hQ2tLInt, hQ2tRInt⟩
   have hCMt_split : Γ ⊢[PRAAx] _ := matEq_hcat3_subMat CMt u N u c
   have hCMt_Jk : Γ ⊢[PRAAx] matEq (matMul CMt Jk_R u (N + N) N)
       (hcatMat (matAdd (matMul Q1t (scaleMat s RY N u) u N u) Q2tL u u)
@@ -1481,17 +1413,14 @@ theorem fixedGainStackMat_val_eq (p T Y Z M u c : PTm n) (k : ZT n) (hp : Γ ⊢
   have hAtl_eq : Γ ⊢[PRAAx] matEq Atl (matAdd (matMul Q1t (scaleMat s RY N u) u N u) Q2tL u u) u u := topBlocks.andE₁
   have hQ1tRZ_zero : Γ ⊢[PRAAx] matEq (matAdd (matMul Q1t RZ u N c) Q2tR u c) (zeroMat u c) u c :=
     matEq_trans (matEq_symm topBlocks.andE₂) hMJ_tr_zero
-  have hQ1tRZ_int : Γ ⊢[PRAAx] integralRect p (matMul Q1t RZ u N c) u c :=
-    integralRect_congr_matEq p _ _ u c hp (wellFormedRect_matMul Q1t RZ u N c)
-      (matEq_eq_matNeg_of_matAdd_zero hQ1tRZ_zero)
-      (integralRect_matNeg p Q2tR u c hp hQ2tRInt)
+  have hQ1tRZ_int : Γ ⊢[PRAAx] integralRect p (matMul Q1t RZ u N c) u c := by
+    ipra_mat_integral using (matEq_eq_matNeg_of_matAdd_zero hQ1tRZ_zero)
   let CT := matMul Q1t (rowBasisCoord p T M N) u N M
   have hCTInt : Γ ⊢[PRAAx] integralRect p CT u M := integralRect_matMul p Q1t _ u N M hp hQ1tInt hCInt
   have hCT_eq : Γ ⊢[PRAAx] matEq (matMul CT T u M N) (matMul Q1t R u N N) u N :=
     matMul_assoc Q1t (rowBasisCoord p T M N) T u N M N
-  have hCTZInt : Γ ⊢[PRAAx] integralRect p (matMul (matMul CT T u M N) Z u N c) u c :=
-    integralRect_congr_matEq p _ _ u c hp (wellFormedRect_matMul (matMul CT T u M N) Z u N c)
-      (matEq_trans (matMul_congr_left Z u N c hCT_eq) (matMul_assoc Q1t R Z u N N c)) hQ1tRZ_int
+  have hCTZInt : Γ ⊢[PRAAx] integralRect p (matMul (matMul CT T u M N) Z u N c) u c := by
+    ipra_mat_integral using matEq_trans (matMul_congr_left Z u N c hCT_eq) (matMul_assoc Q1t R Z u N N c)
   have hFiltFac := filteredRowBasis_universal_factor p T Z CT u M N c hp hNM hCTInt hCTZInt
   let D0 := rowBasis p T M N
   let Q0 := subMat (matMul CT (ratSmithLinv p T M N) u M M) zero zero u N
@@ -1522,16 +1451,8 @@ theorem fixedGainStackMat_val_eq (p T Y Z M u c : PTm n) (k : ZT n) (hp : Γ ⊢
   let Qb2L := subMat CMb zero N c u
   let Qb2R := subMat CMb zero (N + u) c c
   let CG := hcatMat Qb1 Qb2R c N c
-  have hQb1Int : Γ ⊢[PRAAx] integralRect p Qb1 c N :=
-    integralRect_subMat p CMb zero zero c N c (N + N)
-      (le_congr (zero_add c).eqSymm (.eqRefl _) (le_refl c))
-      (le_congr (zero_add N).eqSymm (.eqRefl _) (le_add_right N N)) hCMbInt
-  have hQb2RInt : Γ ⊢[PRAAx] integralRect p Qb2R c c :=
-    integralRect_subMat p CMb zero (N + u) c c c (N + N)
-      (le_congr (zero_add c).eqSymm (.eqRefl _) (le_refl c))
-      (le_congr (add_assoc N u c).eqSymm (.eqRefl _) (le_refl (N + N))) hCMbInt
-  have hCGInt : Γ ⊢[PRAAx] integralRect p CG c (N + c) :=
-    integralRect_hcatMat p Qb1 Qb2R c N c hQb1Int hQb2RInt
+  ipra_rcases integralRect_splitCols3 (U := u) (K := c) hCMbInt as ⟨hQb1Int, _, hQb2RInt⟩
+  have hCGInt : Γ ⊢[PRAAx] integralRect p CG c (N + c) := by ipra_mat_integral
   have hBotRows : Γ ⊢[PRAAx] matEq (subMat MJ u zero c N) (matMul CMb Jk_R c (N + N) N) c N :=
     matEq_trans (matEq_subMat (le_refl (u + c))
       (le_congr (zero_add N).eqSymm (.eqRefl _) (le_refl N)) hMJ_CM)

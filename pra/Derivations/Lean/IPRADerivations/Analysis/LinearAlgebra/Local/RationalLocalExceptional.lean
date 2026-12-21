@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalMatrixIntegralityTactic
 import IPRADerivations.Core.SignedLinearCombination
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockPartitions
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixDistributivity
@@ -93,8 +94,7 @@ open RationalMatrixAlgebra
    matMul_id_right matMul_diag_right matMul_cell_embedding qsum_single_term subst_matMul
    determinant_congr_matEq)
 open RationalBlockMatrices
-  (subMat subst_subMat subMat_at hcatMat subst_hcatMat integralRect_hcatMat vcatMat subst_vcatMat
-   integralRect_vcatMat)
+  (subMat subst_subMat subMat_at hcatMat subst_hcatMat vcatMat subst_vcatMat)
 open RationalBlockTriangular
   (matMul_zero_pair_right
    zeroMat subst_zeroMat zeroMat_at matNeg subst_matNeg matNeg_at integralRect_matNeg matNeg_congr_matEq
@@ -124,12 +124,13 @@ open RationalLocalInversion
    diagInvMat subst_diagInvMat ratSmithInv subst_ratSmithInv ratSmithInv_mul_right ratSmithInv_mul_left
    localSmithInv subst_localSmithInv localSmithInv_mul_right unimodular_of_det_val_zero)
 open RationalLocalLattice
-  (subMat_zero_at matEq_subMat_identityMat zeroRowsFrom zeroRowsFrom_intro matMul_zeroTail_eq_leftCols
+  (subMat_zero_at integralRect_subMat_zero matEq_subMat_zero matEq_subMat_identityMat
+   zeroRowsFrom zeroRowsFrom_intro matMul_zeroTail_eq_leftCols
    matMul_hcat_right rowBasis
    rowLatticeVal hasFullColRank rowLatticeVal_le_of_integral_comb rowBasis_det_val rowBasisCoord
    rowBasisCoord_integral det_val_le_of_integral_left_factor)
 open RationalLocalDefect
-  (integralRect_subMat matEq_subMat matEq_vcat_subMat matEq_hcat_subMat matMul_subMat_rows
+  (integralRect_subMat matEq_vcat_subMat matEq_hcat_subMat matMul_subMat_rows
    matMul_subMat_cols)
 open GaussianRationalRowIndependence (transpose subst_transpose)
 open GaussianRationalMatrixFiniteSums (scalarData scalarBody scalarDot scalar_body_at)
@@ -1196,21 +1197,6 @@ theorem exact_factor_of_near_inverse (p G C D a u₀ w L N : PTm n)
 
 /-! ## Section 2: Elementary-Divisor Retraction and Exceptional-Prime Exact Inclusion -/
 
-private theorem integralRect_subMat_zero (p A M N M' N' : PTm n)
-    (hM : Γ ⊢[PRAAx] le M M') (hN : Γ ⊢[PRAAx] le N N')
-    (hA : Γ ⊢[PRAAx] integralRect p A M' N') :
-    Γ ⊢[PRAAx] integralRect p (subMat A zero zero M N) M N :=
-  integralRect_subMat p A zero zero M N M' N'
-    (le_congr (zero_add M).eqSymm (.eqRefl M') hM)
-    (le_congr (zero_add N).eqSymm (.eqRefl N') hN) hA
-
-private theorem matEq_subMat_zero {A B : PTm n} (M N M' N' : PTm n)
-    (hM : Γ ⊢[PRAAx] le M M') (hN : Γ ⊢[PRAAx] le N N')
-    (hAB : Γ ⊢[PRAAx] matEq A B M' N') :
-    Γ ⊢[PRAAx] matEq (subMat A zero zero M N) (subMat B zero zero M N) M N :=
-  matEq_subMat (le_congr (zero_add M).eqSymm (.eqRefl M') hM)
-    (le_congr (zero_add N).eqSymm (.eqRefl N') hN) hAB
-
 private theorem eq_zero_of_mul_nonzero {a b : PTm n} (hb : Γ ⊢[PRAAx] nonzero b)
     (h : Γ ⊢[PRAAx] rationalEq (multiply a b) scalarZero) :
     Γ ⊢[PRAAx] rationalEq a scalarZero := by
@@ -1242,10 +1228,9 @@ ipra_subst projCompl [subst_matAdd, subst_matNeg, subst_matMul]
 theorem projCompl_integral (p Q0 P0 B0 N R K : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hQ : Γ ⊢[PRAAx] integralRect p Q0 N R) (hP : Γ ⊢[PRAAx] integralRect p P0 R N)
     (hB : Γ ⊢[PRAAx] integralRect p B0 N K) :
-    Γ ⊢[PRAAx] integralRect p (projCompl Q0 P0 B0 N R K) N K :=
-  integralRect_matAdd p B0 _ N K hp hB
-    (integralRect_matNeg p _ N K hp (integralRect_matMul p Q0 (matMul P0 B0 R N K) N R K hp hQ
-      (integralRect_matMul p P0 B0 R N K hp hP hB)))
+    Γ ⊢[PRAAx] integralRect p (projCompl Q0 P0 B0 N R K) N K := by
+  unfold projCompl
+  ipra_mat_integral
 
 /-- When `P₀ · Q₀ = I_R`, `P₀ · projCompl Q₀ P₀ B₀ = 0`. -/
 theorem projCompl_left_zero (Q0 P0 B0 N R K : PTm n)
@@ -2094,8 +2079,8 @@ private theorem retract_smith_PV_and_RetQ1 (p Q0 P0 B' N R K u0 r : PTm n)
         (le_congr (zero_add r).eqSymm (.eqRefl N) hrN)
       have q2 : Γ ⊢[PRAAx] _ := matMul_subMat_cols L Linv N N zero r N
         (le_congr (zero_add r).eqSymm (.eqRefl N) hrN)
-      have q3 : Γ ⊢[PRAAx] _ := matEq_subMat_zero r r N r hrN (le_refl r)
-        (matEq_trans q2 (matEq_subMat_zero N r N N (le_refl N) hrN hLLinv))
+      have q3 : Γ ⊢[PRAAx] _ := matEq_subMat_zero hrN (le_refl r)
+        (matEq_trans q2 (matEq_subMat_zero (le_refl N) hrN hLLinv))
       have hsubSub : Γ ⊢[PRAAx] matEq (subMat (subMat (identityMat N) zero zero N r) zero zero r r)
           (identityMat r) r r := by
         refine matEq_trans (matEq_intro _ (subMat (identityMat N) zero zero r r) r r ?_)
@@ -2150,7 +2135,7 @@ private theorem retract_smith_edgeEq (p B' N K u0 r : PTm n)
     have q2 : Γ ⊢[PRAAx] _ := matMul_congr_left D N r r
       (matMul_subMat_cols B' Rmat N K zero r K (le_congr (zero_add r).eqSymm (.eqRefl K) hrK))
     have q3 : Γ ⊢[PRAAx] _ := matMul_congr_left D N r r
-      (matEq_subMat_zero N r N K (le_refl N) hrK hB'R)
+      (matEq_subMat_zero (le_refl N) hrK hB'R)
     exact matEq_trans q1 (matEq_trans q2 q3)
   refine matEq_trans ?_ (matEq_symm hB'Edge)
   refine matEq_intro _ _ N r ?_
@@ -2279,12 +2264,8 @@ theorem retract_smith_decompose (p Q0 P0 B0 N R K u0 : PTm n)
   have hVInt : Γ ⊢[PRAAx] integralRect p V N r :=
     integralRect_subMat_zero p Linv N r N N (le_refl N) hrN hLinvInt
   have hRetInt : Γ ⊢[PRAAx] integralRect p Ret (R + r) N := by
-    refine integralRect_vcatMat p P0 _ R r N hP ?_
-    exact integralRect_matMul p (subMat L zero zero r N)
-      (matAdd (identityMat N) (matNeg (matMul Q0 P0 N R N) N N) N N) r N N hp
-      (integralRect_subMat_zero p L r N N N hrN (le_refl N) hLInt)
-      (integralRect_matAdd p (identityMat N) _ N N hp (integralRect_identityMat p N hp)
-        (integralRect_matNeg p _ N N hp (integralRect_matMul p Q0 P0 N R N hp hQ hP)))
+    dsimp only [Ret, retractMat]
+    ipra_mat_integral [integralRect_subMat_zero p L r N N N hrN (le_refl N) hLInt]
   have hCtopInt : Γ ⊢[PRAAx] integralRect p Ctop r K :=
     integralRect_subMat_zero p (matMul S Rinv N K K) r K N K hrN (le_refl K)
       (integralRect_matMul p S Rinv N K K hp hSInt hRinvInt)
@@ -2380,26 +2361,12 @@ theorem exceptional_prime_exact_inclusion (p A Q0 P0 B0 D0 a u0 w N R K : PTm n)
       integralRect p C' (R + r) K ⋏
       matEq (scaleMat a (identityMat K) K K) (matMul G C' K (R + r) K) K K := by
   intro B' r V Ret Ctop E Edge Q1 G C D C'
-  have hDec := retract_smith_decompose p Q0 P0 B0 N R K u0 hp hu huInt hQ hP hB hPQ
-  have hr := hDec.andE₁
-  have hVInt := hDec.andE₂.andE₁
-  have hRetInt := hDec.andE₂.andE₂.andE₁
-  have hCtopInt := hDec.andE₂.andE₂.andE₂.andE₁
-  have hEInt := hDec.andE₂.andE₂.andE₂.andE₂.andE₁
-  have hEdgeInt := hDec.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
-  have hRetQ1 := hDec.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
-  have hB0Decomp := hDec.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
-  have hEdgeEq := hDec.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂
-  have hQ1Int : Γ ⊢[PRAAx] integralRect p Q1 N (R + r) :=
-    integralRect_hcatMat p Q0 V N R r hQ hVInt
-  have hGInt : Γ ⊢[PRAAx] integralRect p G K (R + r) :=
-    integralRect_matMul p A Q1 K N (R + r) hp hA hQ1Int
-  have hCInt : Γ ⊢[PRAAx] integralRect p C (R + r) K :=
-    integralRect_vcatMat p (matMul P0 B0 R N K) Ctop R r K
-      (integralRect_matMul p P0 B0 R N K hp hP hB) hCtopInt
-  have hDInt : Γ ⊢[PRAAx] integralRect p D K K :=
-    integralRect_matAdd p (matMul A E K N K) D0 K K hp
-      (integralRect_matMul p A E K N K hp hA hEInt) hD0
+  ipra_rcases retract_smith_decompose p Q0 P0 B0 N R K u0 hp hu huInt hQ hP hB hPQ as
+    ⟨hr, hVInt, hRetInt, hCtopInt, hEInt, hEdgeInt, _, hRetQ1, hB0Decomp, hEdgeEq⟩
+  have hQ1Int : Γ ⊢[PRAAx] integralRect p Q1 N (R + r) := by ipra_mat_integral
+  have hGInt : Γ ⊢[PRAAx] integralRect p G K (R + r) := by ipra_mat_integral
+  have hCInt : Γ ⊢[PRAAx] integralRect p C (R + r) K := by ipra_mat_integral
+  have hDInt : Γ ⊢[PRAAx] integralRect p D K K := by ipra_mat_integral
   have hSplit : Γ ⊢[PRAAx] matEq (scaleMat a (identityMat K) K K)
       (matAdd (matMul G C K (R + r) K) (scaleMat u0 D K K) K K) K K := by
     have q1 : Γ ⊢[PRAAx] _ := matMul_congr_right A K N K hB0Decomp
@@ -2668,7 +2635,7 @@ theorem rowLatticeVal_eq_diagValSum_smithS (p T M N : PTm n)
   have hLB_sub : Γ ⊢[PRAAx] matEq (matMul Ltop T N M N) B N N := by
     have q1 := matMul_subMat_rows L T zero N M M N (le_congr (zero_add N).eqSymm (.eqRefl M) hNM)
     have q2 := matMul_subMat_rows S Rinv zero N M N N (le_congr (zero_add N).eqSymm (.eqRefl M) hNM)
-    have q3 := matEq_subMat_zero N N M N hNM (le_refl N) hLT
+    have q3 := matEq_subMat_zero hNM (le_refl N) hLT
     exact ipra_chain matEq_trans [q1, q3, matEq_symm q2]
   have hzS : Γ ⊢[PRAAx] zeroRowsFrom S N M N := by
     refine zeroRowsFrom_intro S N M N ?_

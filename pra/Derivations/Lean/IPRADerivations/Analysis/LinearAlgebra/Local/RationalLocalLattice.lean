@@ -51,12 +51,12 @@ open RationalDivision
   (rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans rationalEq_recode
    rationalEq_multiply_congr multiply_one_right)
 open RationalMatrixAlgebra
-  (cell_congr matEq matEqRow matEq_intro matEq_at matEq_symm matEq_trans subst_matEq matMul
-   matMul_congr_left matMul_congr_right matMul_assoc matMul_id_left matMul_id_right matMul_cell_ext
-   matMul_cell_prefix matMul_cell_suffix subst_matMul wellFormedRect_matMul integralRect
-   integralRect_intro integralRect_at integralRect_congr_matEq integralRect_matMul integralRect_identityMat
-   integralMatrix_of_integralRect integral_congr subst_integralRect identityMat subst_identityMat identityMat_at
-   unimodular_det_unit determinant_congr_matEq determinant_matMul determinant_identityMat)
+  (cell_congr matEq matEqRow matEq_at matEq_symm matEq_trans subst_matEq matMul matMul_congr_left
+   matMul_congr_right matMul_assoc matMul_id_left matMul_id_right matMul_cell_ext matMul_cell_prefix
+   matMul_cell_suffix subst_matMul wellFormedRect_matMul integralRect integralRect_at
+   integralRect_congr_matEq integralRect_matMul integralRect_identityMat integralMatrix_of_integralRect
+   integral_congr subst_integralRect identityMat subst_identityMat identityMat_at unimodular_det_unit
+   determinant_congr_matEq determinant_matMul determinant_identityMat)
 open RationalMatrixProductDeterminant (product)
 open RationalBlockMatrices
   (subMat subst_subMat subMat_at hcatMat subst_hcatMat hcatMat_left hcatMat_right integralRect_hcatMat
@@ -103,61 +103,22 @@ theorem integralRect_subMat_zero (p A M N M' N' : PTm n)
     (hM : Γ ⊢[PRAAx] le M M') (hN : Γ ⊢[PRAAx] le N N')
     (hA : Γ ⊢[PRAAx] integralRect p A M' N') :
     Γ ⊢[PRAAx] integralRect p (subMat A zero zero M N) M N := by
-  refine integralRect_intro p (subMat A zero zero M N) M N ?_
-  let p₂ := Syn.shift (Syn.shift p)
-  let A₂ := Syn.shift (Syn.shift A)
-  let M₂ := Syn.shift (Syn.shift M)
-  let N₂ := Syn.shift (Syn.shift N)
-  let M'₂ := Syn.shift (Syn.shift M')
-  let N'₂ := Syn.shift (Syn.shift N')
-  let Δ := lt (var 0) N₂ :: lt (var 1) M₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hM₂ : Δ ⊢[PRAAx] le M₂ M'₂ := by
-    simpa only [Δ, M₂, M'₂, Fm.shift, List.map_map, Function.comp_apply, subst_le, Syn.shift] using
-      hM.shift.shift.wk.wk
-  have hN₂ : Δ ⊢[PRAAx] le N₂ N'₂ := by
-    simpa only [Δ, N₂, N'₂, Fm.shift, List.map_map, Function.comp_apply, subst_le, Syn.shift] using
-      hN.shift.shift.wk.wk
-  have hA₂ : Δ ⊢[PRAAx] integralRect p₂ A₂ M'₂ N'₂ := by
-    simpa only [Δ, p₂, A₂, M'₂, N'₂, Fm.shift, List.map_map, Function.comp_apply,
-      subst_integralRect, Syn.shift] using hA.shift.shift.wk.wk
-  have hi' : Δ ⊢[PRAAx] lt (var 1) M'₂ := lt_of_lt_of_le Prf.hyp1 hM₂
-  have hj' : Δ ⊢[PRAAx] lt (var 0) N'₂ := lt_of_lt_of_le Prf.hyp0 hN₂
-  have hc : Δ ⊢[PRAAx] cell (subMat A₂ zero zero M₂ N₂) (var 1) (var 0) ≐ cell A₂ (var 1) (var 0) :=
-    subMat_zero_at (Γ := Δ) A₂ M₂ N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  have hint := integral_congr (.eqRefl p₂) hc.eqSymm (integralRect_at hA₂ hi' hj')
-  simpa only [Δ, p₂, A₂, M₂, N₂, Syn.shift, subst_subMat, ConciseIPRA.PTm.subst_zero] using hint
+  unfold integralRect RationalMatrixAlgebra.integralRectRow
+  ipra_enter [hi, hj] with [hM, hN, hA] using
+    [subst_integral, subst_integralRect, subst_cell, subst_subMat]
+  refine integral_congr (.eqRefl _) (subMat_zero_at _ _ _ _ _ hi hj).eqSymm ?_
+  exact integralRect_at hA (lt_of_lt_of_le hi hM) (lt_of_lt_of_le hj hN)
 
 theorem matEq_subMat_zero {A B M N M' N' : PTm n}
     (hM : Γ ⊢[PRAAx] le M M') (hN : Γ ⊢[PRAAx] le N N')
     (hAB : Γ ⊢[PRAAx] matEq A B M' N') :
     Γ ⊢[PRAAx] matEq (subMat A zero zero M N) (subMat B zero zero M N) M N := by
-  refine matEq_intro (subMat A zero zero M N) (subMat B zero zero M N) M N ?_
-  let A₂ := Syn.shift (Syn.shift A)
-  let B₂ := Syn.shift (Syn.shift B)
-  let M₂ := Syn.shift (Syn.shift M)
-  let N₂ := Syn.shift (Syn.shift N)
-  let M'₂ := Syn.shift (Syn.shift M')
-  let N'₂ := Syn.shift (Syn.shift N')
-  let Δ := lt (var 0) N₂ :: lt (var 1) M₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hM₂ : Δ ⊢[PRAAx] le M₂ M'₂ := by
-    simpa only [Δ, M₂, M'₂, Fm.shift, List.map_map, Function.comp_apply, subst_le, Syn.shift] using
-      hM.shift.shift.wk.wk
-  have hN₂ : Δ ⊢[PRAAx] le N₂ N'₂ := by
-    simpa only [Δ, N₂, N'₂, Fm.shift, List.map_map, Function.comp_apply, subst_le, Syn.shift] using
-      hN.shift.shift.wk.wk
-  have hAB₂ : Δ ⊢[PRAAx] matEq A₂ B₂ M'₂ N'₂ := by
-    simpa only [Δ, A₂, B₂, M'₂, N'₂, Fm.shift, List.map_map, Function.comp_apply,
-      subst_matEq, Syn.shift] using hAB.shift.shift.wk.wk
-  have hi' : Δ ⊢[PRAAx] lt (var 1) M'₂ := lt_of_lt_of_le Prf.hyp1 hM₂
-  have hj' : Δ ⊢[PRAAx] lt (var 0) N'₂ := lt_of_lt_of_le Prf.hyp0 hN₂
-  have hL : Δ ⊢[PRAAx] rationalEq (cell (subMat A₂ zero zero M₂ N₂) (var 1) (var 0))
-      (cell A₂ (var 1) (var 0)) :=
-    rationalEq_of_eq (subMat_zero_at (Γ := Δ) A₂ M₂ N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0)
-  have hR : Δ ⊢[PRAAx] rationalEq (cell B₂ (var 1) (var 0))
-      (cell (subMat B₂ zero zero M₂ N₂) (var 1) (var 0)) :=
-    rationalEq_of_eq (subMat_zero_at (Γ := Δ) B₂ M₂ N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0).eqSymm
-  have hres := rationalEq_trans hL (rationalEq_trans (matEq_at hAB₂ hi' hj') hR)
-  simpa only [Δ, A₂, B₂, M₂, N₂, Syn.shift, subst_subMat, ConciseIPRA.PTm.subst_zero] using hres
+  unfold matEq matEqRow
+  ipra_enter [hi, hj] with [hM, hN, hAB] using
+    [subst_matEq, subst_rationalEq, subst_cell, subst_subMat]
+  refine RationalMatrixAlgebra.rationalEq_of_lookups (subMat_zero_at _ _ _ _ _ hi hj)
+    (subMat_zero_at _ _ _ _ _ hi hj) ?_
+  exact matEq_at hAB (lt_of_lt_of_le hi hM) (lt_of_lt_of_le hj hN)
 
 /-- Slicing the row range of the left factor restricts exactly the same rows
 of the product. No bound on the entries or positivity of the dimensions is needed. -/
