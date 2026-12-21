@@ -48,7 +48,7 @@ open RationalAlgebra (add_congr multiply_congr negative_congr multiply_commutati
 open RationalArgmin (rationalLE rationalEq reflexive)
 open RationalArithmetic (add multiply negative recode multiply_guard negative_guard subst_add
   subst_multiply subst_negative)
-open RationalBlockTriangular (zeroMat subst_zeroMat zeroMat_at matNeg subst_matNeg matNeg_at
+open RationalBlockTriangular (zeroMat subst_zeroMat zeroMat_at matMul_zero_left matNeg subst_matNeg matNeg_at
   matNeg_congr_matEq matAdd subst_matAdd matAdd_at matAdd_congr_matEq matAdd_zero_left
   matAdd_zero_right matAdd_neg_cancel matAdd_comm matAdd_assoc transpose_identityMat)
 open RationalDivision (subtract subst_subtract rationalEq_of_eq rationalEq_symm rationalEq_trans
@@ -704,14 +704,30 @@ theorem metricProjector_mul_V (G V m r : PTm n)
   unfold metricGram at cancel ⊢
   ipra_mat_mul [cancel]
 
+/-- A map that fixes every column of `V` fixes its metric projector on the left.
+The factorization through `V` alone suffices, even when its Gram matrix is singular. -/
+theorem metricProjector_fixed_by (G : PTm n) {P V m r : PTm n}
+    (h : Γ ⊢[PRAAx] matEq (matMul P V m m r) V m r) :
+    Γ ⊢[PRAAx] matEq (matMul P (metricProjector G V m r) m m m)
+      (metricProjector G V m r) m m := by
+  unfold metricProjector
+  ipra_mat_mul [h]
+
+/-- A map annihilating every column of `V` annihilates its metric projector.
+The map can have any number of rows. -/
+theorem matMul_metricProjector_zero (G : PTm n) {P V k m r : PTm n}
+    (h : Γ ⊢[PRAAx] matEq (matMul P V k m r) (zeroMat k r) k r) :
+    Γ ⊢[PRAAx] matEq (matMul P (metricProjector G V m r) k m m) (zeroMat k m) k m := by
+  let T := matMul (ratInv (metricGram G V m r) r) (matMul (transpose V m r) G r m m) r r m
+  refine matEq_trans ?_ (matMul_zero_left k r m T)
+  unfold metricProjector
+  ipra_mat_mul [h]
+
 theorem metricProjector_idempotent (G V m r : PTm n)
     (hGramNZ : Γ ⊢[PRAAx] nonzero (determinant (metricGram G V m r) r)) :
     let P := metricProjector G V m r
-    Γ ⊢[PRAAx] matEq (matMul P P m m m) P m m := by
-  intro P
-  have hPV := metricProjector_mul_V G V m r hGramNZ
-  dsimp only [P, metricProjector] at hPV ⊢
-  ipra_mat_mul [hPV]
+    Γ ⊢[PRAAx] matEq (matMul P P m m m) P m m :=
+  metricProjector_fixed_by G (metricProjector_mul_V G V m r hGramNZ)
 
 theorem metricProjector_complement_zero (G V m r : PTm n)
     (hGramNZ : Γ ⊢[PRAAx] nonzero (determinant (metricGram G V m r) r)) :
@@ -1221,6 +1237,8 @@ theorem matTrace_self_adjoint_sq_nonneg (G A m : PTm n)
 #print axioms matTrace_metric_gram_nonneg
 #print axioms metricGram_symmetric
 #print axioms metricProjector_mul_V
+#print axioms metricProjector_fixed_by
+#print axioms matMul_metricProjector_zero
 #print axioms metricProjector_idempotent
 #print axioms metricComplement_idempotent
 #print axioms metricProjector_complement_zero

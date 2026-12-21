@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixTraceTactic
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalHilbertSchmidtBound
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.RationalSquaredBounds
@@ -15,7 +16,6 @@ set_option maxRecDepth 15000
 namespace LeanProofs.IPRA.Analysis.RationalMetricTraceInequalities
 
 open_ipra
-open GaussianPolynomialDeterminantTerms (cell)
 open GaussianRationalRowIndependence (transpose)
 open RationalAlgebra (multiply_congr)
 open RationalArgmin (rationalLE rationalEq rationalLE_congr transitive reflexive subst_rationalLE)
@@ -27,7 +27,7 @@ open RationalLocalInversion (scaleMat scaleMat_at scaleMat_mul_left scaleMat_mul
 open RationalLocalOptimalCarry (transpose_matMul transpose_transpose)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (metricAdjoint_eq_of_self_adjoint matTrace_congr_matEq
-  matTrace_mul_cyclic matTrace_sub matTrace_scale matSub_at matSub subst_matSub matSub_congr_matEq
+  matTrace matTrace_sub matTrace_scale matSub_at matSub subst_matSub matSub_congr_matEq
   matMul_sub_left matMul_sub_right)
 open RationalNaturalProducts (multiply_interchange multiply_shuffle)
 open RationalOrthogonalBasis (matTrace_one matMul_1x1_at)
@@ -47,15 +47,10 @@ private theorem rank_one_adjoint (v : PTm n) (gs : Γ ⊢[PRAAx] symmetric G m)
     let Q := matMul v u m one m
     Γ ⊢[PRAAx] matEq (rectMetricAdjoint G G Q m m) Q m m := by
   intro u Q
-  have e : Γ ⊢[PRAAx] matEq (transpose u one m) (matMul G v m m one) m one :=
-    matEq_trans (transpose_matMul _ _ _ _ _) (matEq_trans
-      (matMul_congr_left _ _ _ _ (symmetric_to_matEq_transpose gs))
-      (matMul_congr_right _ _ _ _ (transpose_transpose v m one)))
   apply metricAdjoint_eq_of_self_adjoint G Q m (symmetric_positive_nonzero G m gs gp)
-  apply matEq_symm
-  refine matEq_trans (matMul_congr_left G m m m (transpose_matMul v u m one m)) ?_
-  refine matEq_trans (matMul_assoc _ _ _ _ _ _ _) ?_
-  exact matEq_trans (matMul_congr_left u _ _ _ e) (matMul_assoc _ _ _ _ _ _ _)
+  dsimp only [Q, u]
+  ipra_mat_mul [transpose_matMul v u m one m, transpose_matMul (transpose v m one) G one m m,
+    symmetric_to_matEq_transpose gs, transpose_transpose v m one]
 
 /-- A matrix with scaled squared Hilbert–Schmidt norm at most one has
 the corresponding quadratic form bound on every vector. -/
@@ -67,25 +62,21 @@ theorem quadForm_hs_bound (v : PTm n) (gs : Γ ⊢[PRAAx] symmetric G m)
   let Q := matMul v u m one m
   let a := quadForm G v m
   have adj := rank_one_adjoint v gs gp
+  let x := matMul u v one m one
   have norm : Γ ⊢[PRAAx] rationalEq (hsNormSq G G Q m m) (multiply a a) := by
-    refine rationalEq_trans (rationalEq_of_eq
-      (matTrace_congr_matEq (matMul_congr_left Q m m m adj))) ?_
-    refine rationalEq_trans (rationalEq_of_eq (matTrace_congr_matEq
-      (matMul_assoc v u Q m one m m))) ?_
-    refine rationalEq_trans (rationalEq_of_eq (matTrace_mul_cyclic _ _ _ _)) ?_
-    refine rationalEq_trans (rationalEq_of_eq (matTrace_congr_matEq
-      (matMul_assoc u Q v one m m one))) ?_
-    refine rationalEq_trans (rationalEq_of_eq (matTrace_congr_matEq
-      (matEq_trans (matMul_congr_right u one m one (matMul_assoc v u v m one m one))
-        (matEq_symm (matMul_assoc _ _ _ _ _ _ _))))) ?_
-    exact rationalEq_trans (matTrace_one _) (matMul_1x1_at _ _)
+    have tr : Γ ⊢[PRAAx] matTrace (matMul x x one one one) one ≐ hsNormSq G G Q m m := by
+      dsimp only [hsNormSq, hsInner, x, u, Q]
+      ipra_mat_trace [adj]
+    exact rationalEq_trans (rationalEq_of_eq tr.eqSymm)
+      (rationalEq_trans (matTrace_one _) (matMul_1x1_at x x))
   have inner : Γ ⊢[PRAAx] rationalEq (hsInner G G Q D m m)
       (quadForm (matMul G D m m m) v m) := by
-    refine rationalEq_trans (rationalEq_of_eq (matTrace_congr_matEq
-      (matEq_trans (matMul_congr_left D m m m adj) (matMul_assoc v u D m one m m)))) ?_
-    refine rationalEq_trans (rationalEq_of_eq (matTrace_mul_cyclic _ _ _ _)) ?_
-    exact rationalEq_trans (rationalEq_of_eq (matTrace_congr_matEq
-      (matMul_congr_left v one m one (matMul_assoc _ _ _ _ _ _ _)))) (matTrace_one _)
+    have tr : Γ ⊢[PRAAx] matTrace
+        (matMul (matMul (transpose v m one) (matMul G D m m m) one m m) v one m one) one ≐
+        hsInner G G Q D m m := by
+      dsimp only [hsInner, Q, u]
+      ipra_mat_trace [adj]
+    exact rationalEq_trans (rationalEq_of_eq tr.eqSymm) (matTrace_one _)
   have h := rationalLE_congr (multiply_rationalEq_congr inner inner)
     (multiply_rationalEq_congr norm (rationalEq_refl _))
     (hs_cauchy_schwarz G G Q D m m gs gp gs gp)

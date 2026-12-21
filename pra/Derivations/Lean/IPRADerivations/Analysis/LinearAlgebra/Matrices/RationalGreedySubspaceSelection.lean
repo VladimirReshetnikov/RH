@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixTraceTactic
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixProducts
 import IPRADerivations.Core.Chain
 import IPRADerivations.Foundations.BoundedInductTactic
@@ -61,7 +62,6 @@ open RationalArithmetic
 open RationalRepresentations (represents_self represents_add represents_multiply represents_negative)
 open RationalPrimeValuation (nonzero)
 open RationalSupMetric (numeratorOf denominatorOf)
-open GaussianRationalRowIndependence (transpose subst_transpose)
 open RationalBlockTriangular
   (zeroMat subst_zeroMat zeroMat_at matAdd subst_matAdd matAdd_at matAdd_congr_matEq matAdd_zero_left)
 open RationalBlockMatrices (subMat subst_subMat subMat_at)
@@ -84,13 +84,12 @@ open RationalMatrixAlgebra
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 open RationalSymmetricFactorization (symmetric subst_symmetric positivePivots
   subst_positivePivots symmetric_positive_nonzero)
-open RationalPositiveDefiniteInverse
-  (ratInv subst_ratInv bilinearForm subst_bilinearForm quadForm subst_quadForm)
+open RationalPositiveDefiniteInverse (bilinearForm subst_bilinearForm quadForm subst_quadForm)
 open RationalMatrixTraceAndProjectors
   (matSub subst_matSub matSub_congr_matEq matSub_zero_right matMul_sub_left matMul_sub_right matTrace
    subst_matTrace matTrace_congr_matEq matTrace_zero matTrace_id matTrace_sub matTrace_add matTrace_scale
    matTrace_mul_cyclic metricGram subst_metricGram metricProjector subst_metricProjector
-   metricGram_symmetric metricProjector_trace)
+   metricGram_symmetric metricProjector_trace metricProjector_fixed_by)
 open RationalMetricTraceInequalities
   (rectMetricAdjoint subst_rectMetricAdjoint hsInner subst_hsInner hsNormSq subst_hsNormSq isMetricIsometry
    subst_isMetricIsometry subst_selfAdjoint orthProjector subst_orthProjector rectMetricAdjoint_congr_matEq
@@ -852,28 +851,8 @@ theorem absorb_in_subspace (G Pamb V₀ W m r₀ k : PTm n)
       simp only [Pamb₁, V₁, m₁, r₁, Syn.shift, subst_matMul]
     rw [hMulShift]
     exact hStep
-  have hPambPV : Γ ⊢[PRAAx] matEq (matMul Pamb (metricProjector G V m r) m m m)
-      (metricProjector G V m r) m m := by
-    unfold metricProjector
-    have q2 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_assoc Pamb V (ratInv (metricGram G V m r) r) m m r r)
-    have q3 : Γ ⊢[PRAAx] _ := matMul_congr_left (ratInv (metricGram G V m r) r) m r r hPambV
-    have p2 : Γ ⊢[PRAAx] _ := matMul_assoc Pamb (matMul V (ratInv (metricGram G V m r) r) m r r) (transpose V m r) m m r m
-    have p3 : Γ ⊢[PRAAx] _ := matMul_assoc Pamb (matMul (matMul V (ratInv (metricGram G V m r) r) m r r)
-      (transpose V m r) m r m) G m m m m
-    exact matEq_trans (matEq_symm p3)
-      (matMul_congr_left G m m m
-        (matEq_trans (matEq_symm p2) (matMul_congr_left (transpose V m r) m r m (matEq_trans q2 q3))))
-  have hPambPV₀ : Γ ⊢[PRAAx] matEq (matMul Pamb (metricProjector G V₀ m r₀) m m m)
-      (metricProjector G V₀ m r₀) m m := by
-    unfold metricProjector
-    have q2 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_assoc Pamb V₀ (ratInv (metricGram G V₀ m r₀) r₀) m m r₀ r₀)
-    have q3 : Γ ⊢[PRAAx] _ := matMul_congr_left (ratInv (metricGram G V₀ m r₀) r₀) m r₀ r₀ hPambV₀
-    have p2 : Γ ⊢[PRAAx] _ := matMul_assoc Pamb (matMul V₀ (ratInv (metricGram G V₀ m r₀) r₀) m r₀ r₀) (transpose V₀ m r₀) m m r₀ m
-    have p3 : Γ ⊢[PRAAx] _ := matMul_assoc Pamb (matMul (matMul V₀ (ratInv (metricGram G V₀ m r₀) r₀) m r₀ r₀)
-      (transpose V₀ m r₀) m r₀ m) G m m m m
-    exact matEq_trans (matEq_symm p3)
-      (matMul_congr_left G m m m
-        (matEq_trans (matEq_symm p2) (matMul_congr_left (transpose V₀ m r₀) m r₀ m (matEq_trans q2 q3))))
+  have hPambPV := metricProjector_fixed_by G hPambV
+  have hPambPV₀ := metricProjector_fixed_by G hPambV₀
   have hPambC : Γ ⊢[PRAAx] matEq (matMul Pamb C m m m) C m m := by
     have s1 : Γ ⊢[PRAAx] _ := matMul_congr_right Pamb m m m hCeq
     have s2 : Γ ⊢[PRAAx] _ := matMul_sub_right Pamb (metricProjector G V m r) (metricProjector G V₀ m r₀) m m m
@@ -1034,16 +1013,7 @@ theorem greedyBlocks_invariant (W : PTm 2) (G Pamb N m k y t : PTm n)
   have hGramNZ := symmetric_positive_nonzero (metricGram G V m r) r
     (metricGram_symmetric G V m r hGsym) hPosV
   have hP := orthProjector_metricProjector G V m r hGsym hGramNZ
-  have hPambP : Γ ⊢[PRAAx] matEq (matMul Pamb P m m m) P m m := by
-    unfold P metricProjector
-    have q2 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_assoc Pamb V (ratInv (metricGram G V m r) r) m m r r)
-    have q3 : Γ ⊢[PRAAx] _ := matMul_congr_left (ratInv (metricGram G V m r) r) m r r hPambV
-    have p2 : Γ ⊢[PRAAx] _ := matMul_assoc Pamb (matMul V (ratInv (metricGram G V m r) r) m r r) (transpose V m r) m m r m
-    have p3 : Γ ⊢[PRAAx] _ := matMul_assoc Pamb (matMul (matMul V (ratInv (metricGram G V m r) r) m r r)
-      (transpose V m r) m r m) G m m m m
-    exact matEq_trans (matEq_symm p3)
-      (matMul_congr_left G m m m
-        (matEq_trans (matEq_symm p2) (matMul_congr_left (transpose V m r) m r m (matEq_trans q2 q3))))
+  have hPambP := metricProjector_fixed_by G hPambV
   have hPPamb := orthProjector_absorb_right_of_left G Pamb P m hGsym hGpos hPamb hP hPambP
   have hTrP := metricProjector_trace G V m r hGramNZ
   exact .andI hPosV (.andI hPambV (.andI hP (.andI hPambP (.andI hPPamb hTrP))))
@@ -1319,36 +1289,13 @@ theorem kernelCompProj_sub_complement (G Pamb V₀ W m r₀ k : PTm n)
       simp only [C₁, Vw₁, m₁, rw₁, Syn.shift, subst_matMul]
     rw [hDShift, hCShift]
     exact hStep
-  have hDPVw : Γ ⊢[PRAAx] matEq (matMul D (metricProjector G Vw m rw) m m m)
-      (matMul C (metricProjector G Vw m rw) m m m) m m := by
-    unfold metricProjector
-    have p1D : Γ ⊢[PRAAx] _ := matMul_assoc D (matMul Vw (ratInv (metricGram G Vw m rw) rw) m rw rw) (transpose Vw m rw) m m rw m
-    have p2D : Γ ⊢[PRAAx] _ := matMul_assoc D (matMul (matMul Vw (ratInv (metricGram G Vw m rw) rw) m rw rw) (transpose Vw m rw) m rw m) G m m m m
-    have p1C : Γ ⊢[PRAAx] _ := matMul_assoc C (matMul Vw (ratInv (metricGram G Vw m rw) rw) m rw rw) (transpose Vw m rw) m m rw m
-    have p2C : Γ ⊢[PRAAx] _ := matMul_assoc C (matMul (matMul Vw (ratInv (metricGram G Vw m rw) rw) m rw rw) (transpose Vw m rw) m rw m) G m m m m
-    have qD : Γ ⊢[PRAAx] _ := matEq_symm (matMul_assoc D Vw (ratInv (metricGram G Vw m rw) rw) m m rw rw)
-    have qC : Γ ⊢[PRAAx] _ := matEq_symm (matMul_assoc C Vw (ratInv (metricGram G Vw m rw) rw) m m rw rw)
-    have qMid : Γ ⊢[PRAAx] _ := matMul_congr_left (ratInv (metricGram G Vw m rw) rw) m rw rw hDVw
-    have mid : Γ ⊢[PRAAx] _ := matEq_trans qD (matEq_trans qMid (matEq_symm qC))
-    exact matEq_trans (matEq_symm p2D)
-      (matEq_trans (matMul_congr_left G m m m (ipra_chain matEq_trans [matEq_symm p1D,
-        matMul_congr_left (transpose Vw m rw) m rw m mid, p1C])) p2C)
-  have hDQW : Γ ⊢[PRAAx] matEq (matMul D QW m m m) (matMul C QW m m m) m m :=
-    ipra_chain matEq_trans [matMul_congr_right D m m m (matEq_symm hPVw_eq), hDPVw,
-      matMul_congr_right C m m m hPVw_eq]
+  have hDQW : Γ ⊢[PRAAx] matEq (matMul D QW m m m) (matMul C QW m m m) m m := by
+    unfold metricProjector at hPVw_eq
+    ipra_mat_mul [matEq_symm hPVw_eq, hDVw]
   have hHsQW : Γ ⊢[PRAAx] hsNormSq G G (matMul QW C m m m) m m ≐ matTrace (matMul C QW m m m) m := by
     unfold hsNormSq hsInner
     have hAdj := rectMetricAdjoint_eq_of_pair hGnz (adjoint_pair_mul hQW_orth.andE₂ hC.andE₂)
-    have hProd1 := matEq_trans (matMul_congr_left (matMul QW C m m m) m m m hAdj)
-      (matMul_assoc C QW (matMul QW C m m m) m m m m)
-    have hQ2 := matMul_replace_left C m hQW_orth.andE₁
-    have hProd2 := matEq_trans hProd1
-      (matEq_trans (matMul_congr_right C m m m hQ2)
-        (matEq_symm (matMul_assoc C QW C m m m m)))
-    have hTr1 := matTrace_congr_matEq hProd2
-    have hCyc := matTrace_mul_cyclic (Γ := Γ) (matMul C QW m m m) C m m
-    have hTr2 := matTrace_congr_matEq (matMul_replace_left QW m hC.andE₁)
-    exact (hTr1.eqTrans hCyc).eqTrans hTr2
+    ipra_mat_trace [hAdj, hQW_orth.andE₁, hC.andE₁]
   have hHsLe := hsNormSq_left_projector_le G G QW C m m hGsym hGpos hGsym hGpos hQW_orth
   have hHsC : Γ ⊢[PRAAx] hsNormSq G G C m m ≐ natCode gain :=
     ((matTrace_selfAdjoint_sq_eq_hsNormSq G C m hGnz hC.andE₂).eqSymm.eqTrans
@@ -2123,16 +2070,8 @@ private theorem quadForm_isometry {G U v m : PTm n}
     (hU : Γ ⊢[PRAAx] isMetricIsometry G U m) :
     Γ ⊢[PRAAx] rationalEq (quadForm G (matMul U v m m one) m) (quadForm G v m) := by
   unfold quadForm bilinearForm
-  have a1 : Γ ⊢[PRAAx] _ := matMul_congr_left G one m m (transpose_matMul U v m m one)
-  have a2 : Γ ⊢[PRAAx] _ := matMul_assoc (transpose v m one) (transpose U m m) G one m m m
-  have a3 : Γ ⊢[PRAAx] _ := matMul_congr_left (matMul U v m m one) one m one (matEq_trans a1 a2)
-  have a4 : Γ ⊢[PRAAx] _ := matMul_assoc (transpose v m one)
-    (matMul (transpose U m m) G m m m) (matMul U v m m one) one m m one
-  have a5 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_assoc (matMul (transpose U m m) G m m m) U v m m m one)
-  have a6 : Γ ⊢[PRAAx] _ := matMul_congr_left v m m one hU
-  have a7 : Γ ⊢[PRAAx] _ := matMul_congr_right (transpose v m one) one m one (matEq_trans a5 a6)
-  have a8 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_assoc (transpose v m one) G v one m m one)
-  exact matEq_at (ipra_chain matEq_trans [a3, a4, a7, a8]) zero_lt_one zero_lt_one
+  refine matEq_at ?_ zero_lt_one zero_lt_one
+  ipra_mat_mul [transpose_matMul U v m m one, hU]
 
 /-- Exact trace energy identity for a `G`-orthogonal projector `D` and translate `W`:
 `tr(D W W^*) = ‖D W‖²_{G, G0}`. -/
@@ -2142,25 +2081,8 @@ theorem matTrace_translateEnergy_eq_hsNormSq (G G0 D W m s : PTm n)
     Γ ⊢[PRAAx] matTrace (matMul D (matMul W (rectMetricAdjoint G G0 W m s) m s m) m m m) m ≐
       hsNormSq G G0 (matMul D W m m s) m s := by
   unfold hsNormSq hsInner
-  have hAdj1 := rectMetricAdjoint_mul G G G0 D W m m s hGnz
-  have hDadj := rectMetricAdjoint_eq_of_pair hGnz hD.andE₂
-  have hAdj := matEq_trans hAdj1 (matMul_congr_right (rectMetricAdjoint G G0 W m s) s m m hDadj)
-  have p1 : Γ ⊢[PRAAx] _ := matMul_congr_left (matMul D W m m s) s m s hAdj
-  have p2 : Γ ⊢[PRAAx] _ := matMul_assoc (rectMetricAdjoint G G0 W m s) D (matMul D W m m s) s m m s
-  have p3 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_assoc D D W m m m s)
-  have p4 : Γ ⊢[PRAAx] _ := matMul_congr_left W m m s hD.andE₁
-  have p5 : Γ ⊢[PRAAx] _ := matMul_congr_right (rectMetricAdjoint G G0 W m s) s m s (matEq_trans p3 p4)
-  have hL : Γ ⊢[PRAAx] matTrace (matMul (rectMetricAdjoint G G0 (matMul D W m m s) m s)
-      (matMul D W m m s) s m s) s ≐
-      matTrace (matMul (rectMetricAdjoint G G0 W m s) (matMul D W m m s) s m s) s :=
-    matTrace_congr_matEq (matEq_trans p1 (matEq_trans p2 p5))
-  have hCyc : Γ ⊢[PRAAx] matTrace (matMul (rectMetricAdjoint G G0 W m s) (matMul D W m m s) s m s) s ≐
-      matTrace (matMul (matMul D W m m s) (rectMetricAdjoint G G0 W m s) m s m) m :=
-    matTrace_mul_cyclic (rectMetricAdjoint G G0 W m s) (matMul D W m m s) s m
-  have hR : Γ ⊢[PRAAx] matTrace (matMul (matMul D W m m s) (rectMetricAdjoint G G0 W m s) m s m) m ≐
-      matTrace (matMul D (matMul W (rectMetricAdjoint G G0 W m s) m s m) m m m) m :=
-    matTrace_congr_matEq (matMul_assoc D W (rectMetricAdjoint G G0 W m s) m m s m)
-  exact ((hL.eqTrans hCyc).eqTrans hR).eqSymm
+  ipra_mat_trace [rectMetricAdjoint_mul G G G0 D W m m s hGnz,
+    rectMetricAdjoint_eq_of_pair hGnz hD.andE₂, hD.andE₁]
 
 /-- **Source-domain rank-matching projector `C_k` for step absorption**:
 given `W` inside `Pamb` and `Kc = kernelCompBasis G V₀ W m r₀ s` (`gain = absorbGain`),
@@ -2220,24 +2142,11 @@ theorem source_kernel_complement_projector (G G0 Pamb V0 W m r0 s : PTm n)
     have hTsub := subMat_full (Γ := Γ) T s gain
     have h1 := matEq_trans (matMul_congr_left (subMat T zero zero s gain) s s gain (matEq_symm hV_Ck)) hVSub
     exact ipra_chain matEq_trans [matMul_congr_right Ck s s gain (matEq_symm hTsub), h1, hTsub]
-  let R := matMul (matMul (ratInv (metricGram G Kc m gain) gain) (transpose Kc m gain) gain gain m) G gain m m
-  have hCR : Γ ⊢[PRAAx] matEq C (matMul Kc R m gain m) m m := by
-    unfold C kernelCompProj metricProjector R Kc gain
-    have p1 : Γ ⊢[PRAAx] _ := matMul_assoc Kc (ratInv (metricGram G Kc m gain) gain)
-      (transpose Kc m gain) m gain gain m
-    have p2 : Γ ⊢[PRAAx] _ := matMul_congr_left G m m m p1
-    have p3 : Γ ⊢[PRAAx] _ := matMul_assoc Kc
-      (matMul (ratInv (metricGram G Kc m gain) gain) (transpose Kc m gain) gain gain m) G m gain m m
-    exact matEq_trans p2 p3
-  have hWCR : Γ ⊢[PRAAx] matEq (matMul (rectMetricAdjoint G G0 W m s) C s m m)
-      (matMul T R s gain m) s m :=
-    matEq_trans (matMul_congr_right (rectMetricAdjoint G G0 W m s) s m m hCR)
-      (matEq_symm (matMul_assoc (rectMetricAdjoint G G0 W m s) Kc R s m gain m))
-  have hCkTR : Γ ⊢[PRAAx] matEq (matMul Ck (matMul T R s gain m) s s m) (matMul T R s gain m) s m :=
-    matMul_replace_left R m hCkT
   have hCkWC : Γ ⊢[PRAAx] matEq (matMul Ck (matMul (rectMetricAdjoint G G0 W m s) C s m m) s s m)
-      (matMul (rectMetricAdjoint G G0 W m s) C s m m) s m :=
-    ipra_chain matEq_trans [matMul_congr_right Ck s s m hWCR, hCkTR, matEq_symm hWCR]
+      (matMul (rectMetricAdjoint G G0 W m s) C s m m) s m := by
+    unfold C kernelCompProj metricProjector
+    dsimp only [T, Kc, gain] at hCkT
+    ipra_mat_mul [hCkT]
   have hAdjEq := rectMetricAdjoint_congr_matEq (G₁ := G0) (G₂ := G) hCkWC
   have hW := adjoint_pair_flip hGsym hG0sym (rectMetricAdjoint_pair G G0 W m s hG0nz)
   have hAdjR := rectMetricAdjoint_eq_of_pair hGnz (adjoint_pair_mul hW hC_orth.andE₂)
@@ -2283,18 +2192,7 @@ theorem translate_energy_le_source_projector (G G0 Pamb V0 U P0 m r0 s : PTm n)
   have hGramNZ := symmetric_positive_nonzero (metricGram G V0 m r0) r0
     (metricGram_symmetric G V0 m r0 hGsym) hPos0
   have hPV0_orth := orthProjector_metricProjector G V0 m r0 hGsym hGramNZ
-  have hPambPV0 : Γ ⊢[PRAAx] matEq (matMul Pamb (metricProjector G V0 m r0) m m m)
-      (metricProjector G V0 m r0) m m := by
-    unfold metricProjector
-    have q2 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_assoc Pamb V0 (ratInv (metricGram G V0 m r0) r0) m m r0 r0)
-    have q3 : Γ ⊢[PRAAx] _ := matMul_congr_left (ratInv (metricGram G V0 m r0) r0) m r0 r0 hPambV0
-    have p2 : Γ ⊢[PRAAx] _ := matMul_assoc Pamb (matMul V0 (ratInv (metricGram G V0 m r0) r0) m r0 r0)
-      (transpose V0 m r0) m m r0 m
-    have p3 : Γ ⊢[PRAAx] _ := matMul_assoc Pamb
-      (matMul (matMul V0 (ratInv (metricGram G V0 m r0) r0) m r0 r0) (transpose V0 m r0) m r0 m) G m m m m
-    exact matEq_trans (matEq_symm p3)
-      (matMul_congr_left G m m m
-        (matEq_trans (matEq_symm p2) (matMul_congr_left (transpose V0 m r0) m r0 m (matEq_trans q2 q3))))
+  have hPambPV0 := metricProjector_fixed_by G hPambV0
   have hD_orth : Γ ⊢[PRAAx] orthProjector G D m :=
     (orthProjector_sub_of_absorb G Pamb (metricProjector G V0 m r0) m
       hGsym hGpos hPamb hPV0_orth hPambPV0).andE₁
@@ -2320,21 +2218,8 @@ theorem translate_energy_le_source_projector (G G0 Pamb V0 U P0 m r0 s : PTm n)
   have eSrc : Γ ⊢[PRAAx] hsNormSq G G0 (matMul P0 Ck m s s) m s ≐
       matTrace (matMul Ck (matMul (rectMetricAdjoint G G0 P0 m s) P0 s m s) s s s) s := by
     unfold hsNormSq hsInner
-    have p1 : Γ ⊢[PRAAx] _ := rectMetricAdjoint_mul G G0 G0 P0 Ck m s s hG0nz
-    have pCk := rectMetricAdjoint_eq_of_pair hG0nz hCk_orth.andE₂
-    have pAdj : Γ ⊢[PRAAx] matEq (rectMetricAdjoint G G0 (matMul P0 Ck m s s) m s)
-        (matMul Ck (rectMetricAdjoint G G0 P0 m s) s s m) s m :=
-      matEq_trans p1 (matMul_congr_left (rectMetricAdjoint G G0 P0 m s) s s m pCk)
-    have q1 : Γ ⊢[PRAAx] _ := matMul_congr_left (matMul P0 Ck m s s) s m s pAdj
-    have q2 : Γ ⊢[PRAAx] _ := matMul_assoc Ck (rectMetricAdjoint G G0 P0 m s) (matMul P0 Ck m s s) s s m s
-    have q3 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_assoc (rectMetricAdjoint G G0 P0 m s) P0 Ck s m s s)
-    have q4 : Γ ⊢[PRAAx] _ := matMul_congr_right Ck s s s q3
-    have q5 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_assoc Ck (matMul (rectMetricAdjoint G G0 P0 m s) P0 s m s) Ck s s s s)
-    have hT1 := matTrace_congr_matEq (matEq_trans q1 (matEq_trans q2 (matEq_trans q4 q5)))
-    have hCyc := matTrace_mul_cyclic (Γ := Γ) (matMul Ck (matMul (rectMetricAdjoint G G0 P0 m s) P0 s m s) s s s) Ck s s
-    have hT2 := matTrace_congr_matEq (matMul_replace_left (matMul (rectMetricAdjoint G G0 P0 m s) P0 s m s) s
-      hCk_orth.andE₁)
-    exact (hT1.eqTrans hCyc).eqTrans hT2
+    ipra_mat_trace [RationalMetricTraceInequalities.rectMetricAdjoint_mul_selfAdjoint
+      G G0 P0 Ck m s hG0nz hCk_orth.andE₂, hCk_orth.andE₁]
   exact rationalLE_of_rationalEq
     (rationalEq_of_eq (eEnergy.eqTrans eNorm1).eqSymm)
     (rationalEq_of_eq ((eNorm2.eqTrans eIso).eqTrans eSrc))
@@ -2407,18 +2292,7 @@ theorem greedy_199_200_step_gain_of_budget (U : PTm 2)
     (metricGram_symmetric G V0 m r0 hGsym) hPos0
   have hPV0_orth := orthProjector_metricProjector G V0 m r0 hGsym hGramNZ
   have hTrPV0 := rationalEq_of_eq (metricProjector_trace G V0 m r0 hGramNZ)
-  have hPambPV0 : Γ ⊢[PRAAx] matEq (matMul Pamb (metricProjector G V0 m r0) m m m)
-      (metricProjector G V0 m r0) m m := by
-    unfold metricProjector
-    have q2 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_assoc Pamb V0 (ratInv (metricGram G V0 m r0) r0) m m r0 r0)
-    have q3 : Γ ⊢[PRAAx] _ := matMul_congr_left (ratInv (metricGram G V0 m r0) r0) m r0 r0 hPambV0
-    have p2 : Γ ⊢[PRAAx] _ := matMul_assoc Pamb (matMul V0 (ratInv (metricGram G V0 m r0) r0) m r0 r0)
-      (transpose V0 m r0) m m r0 m
-    have p3 : Γ ⊢[PRAAx] _ := matMul_assoc Pamb
-      (matMul (matMul V0 (ratInv (metricGram G V0 m r0) r0) m r0 r0) (transpose V0 m r0) m r0 m) G m m m m
-    exact matEq_trans (matEq_symm p3)
-      (matMul_congr_left G m m m
-        (matEq_trans (matEq_symm p2) (matMul_congr_left (transpose V0 m r0) m r0 m (matEq_trans q2 q3))))
+  have hPambPV0 := metricProjector_fixed_by G hPambV0
   let D := matSub Pamb (metricProjector G V0 m r0) m m
   have hComp := projector_complement_rank G Pamb (metricProjector G V0 m r0) v r0 m
     hGsym hGpos hPamb hPV0_orth hPambPV0 hTrPamb hTrPV0

@@ -310,6 +310,23 @@ then computes the valuation as `vₚ(det H) + 2 vₚ(det B)`. The
 [row-lattice bound](Local/RationalLocalOptimalCarry.lean) applies this
 to a row basis and uses integrality to bound the first summand below by zero.
 
+### Working with a metric projector
+
+The [projector formula](Matrices/RationalMatrixTraceAndProjectors.lean)
+is `Π = V (Vᵀ G V)⁻¹ Vᵀ G`. Its leftmost factor is `V`. Two consequences
+hold even without an invertibility hypothesis on the Gram matrix.
+
+* `metricProjector_fixed_by G h` derives `P Π = Π` from `h : P V = V`.
+* `matMul_metricProjector_zero G h` derives `P Π = 0` from `h : P V = 0`.
+  Here `P` can be rectangular.
+
+For an invertible Gram matrix, `metricProjector_mul_V` gives `Π V = V`.
+Taking `P = Π` in the first rule proves idempotence. The
+[orthogonal basis](Matrices/RationalOrthogonalBasis.lean) proofs also use
+the rule on a block of columns, and the
+[greedy selection](Matrices/RationalGreedySubspaceSelection.lean) proofs
+use it to show that an ambient projector fixes the selected projector.
+
 ### Rotating factors under the trace
 
 Use [`ipra_mat_trace`](Matrices/RationalMatrixTraceTactic.lean) for

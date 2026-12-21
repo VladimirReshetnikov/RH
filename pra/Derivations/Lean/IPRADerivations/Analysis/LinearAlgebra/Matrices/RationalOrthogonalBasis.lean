@@ -117,6 +117,7 @@ open RationalMatrixTraceAndProjectors
    matMul_sub_right matTrace subst_matTrace matTrace_congr_matEq matTrace_id matTrace_add
    matTrace_mul_cyclic metricGram subst_metricGram metricProjector subst_metricProjector
    metricComplementProjector subst_metricComplementProjector metricGram_symmetric metricProjector_mul_V
+   metricProjector_fixed_by matMul_metricProjector_zero
    metricComplement_idempotent metricComplement_self_adjoint metricProjector_complement_zero
    metricProjector_trace metricComplement_trace)
 open RationalMetricTraceInequalities
@@ -1659,10 +1660,7 @@ private theorem metricProjector_eq_explicit (G V m r : PTm n) :
       (matMul V (matMul (ratInv (metricGram G V m r) r) (matMul (transpose V m r) G r m m) r r m) m r m)
       m m := by
   unfold metricProjector
-  let M := metricGram G V m r
-  have a1 := matMul_assoc (Γ := Γ) (matMul V (ratInv M r) m r r) (transpose V m r) G m r m m
-  have a2 := matMul_assoc (Γ := Γ) V (ratInv M r) (matMul (transpose V m r) G r m m) m r r m
-  exact matEq_trans a1 a2
+  ipra_mat_mul
 
 theorem blockSchur_metricGram_appendCol (G V w m r : PTm n)
     (hGsym : Γ ⊢[PRAAx] symmetric G m)
@@ -2070,6 +2068,17 @@ theorem orthProjector_sub_of_absorb (G P Q m : PTm n)
   have hRSA : Γ ⊢[PRAAx] selfAdjoint G R m := selfAdjoint_sub hP.andE₂ hQ.andE₂
   exact .andI (.andI hR2 hRSA) (.andI hRQ hQR)
 
+/-- A map fixing all columns fixes every contiguous block of columns. -/
+theorem matMul_fixed_cols {P V W m ncols j k : PTm n}
+    (h : Γ ⊢[PRAAx] matEq (matMul P V m m ncols) V m ncols)
+    (bound : Γ ⊢[PRAAx] le (j + k) ncols)
+    (cols : Γ ⊢[PRAAx] matEq (subMat V zero j m k) W m k) :
+    Γ ⊢[PRAAx] matEq (matMul P W m m k) W m k := by
+  have rows : Γ ⊢[PRAAx] le (zero + m) m :=
+    le_congr (zero_add m).eqSymm (.eqRefl m) (le_refl m)
+  exact ipra_chain matEq_trans [matMul_congr_right P m m k (matEq_symm cols),
+    matMul_subMat_cols P V m m j k ncols bound, matEq_subMat rows bound h, cols]
+
 theorem metricProjector_prefix_absorb (G V1 V2 m p q : PTm n)
     (hGram12NZ : Γ ⊢[PRAAx] nonzero (determinant (metricGram G (hcatMat V1 V2 m p q) m (p + q)) (p + q))) :
     Γ ⊢[PRAAx] matEq
@@ -2081,21 +2090,7 @@ theorem metricProjector_prefix_absorb (G V1 V2 m p q : PTm n)
     metricProjector_mul_V G V m (p + q) hGram12NZ
   have hzp : Γ ⊢[PRAAx] le (zero + p) (p + q) :=
     le_congr (zero_add p).eqSymm (.eqRefl (p + q)) (le_add_right p q)
-  have hzm : Γ ⊢[PRAAx] le (zero + m) m :=
-    le_congr (zero_add m).eqSymm (.eqRefl m) (le_refl m)
-  have hV1Sub : Γ ⊢[PRAAx] matEq (subMat V zero zero m p) V1 m p :=
-    subMat_hcat_left V1 V2 m p q
-  have hPV1 : Γ ⊢[PRAAx] matEq (matMul P12 V1 m m p) V1 m p := by
-    have s1 := matMul_congr_right P12 m m p (matEq_symm hV1Sub)
-    have s2 := matMul_subMat_cols P12 V m m zero p (p + q) hzp
-    have s3 := matEq_subMat hzm hzp hPV
-    exact ipra_chain matEq_trans [s1, s2, s3, hV1Sub]
-  let Tail := matMul (ratInv (metricGram G V1 m p) p) (matMul (transpose V1 m p) G p m m) p p m
-  have hP1 := metricProjector_eq_explicit (Γ := Γ) G V1 m p
-  have a1 := matMul_congr_right P12 m m m hP1
-  have a2 := matEq_symm (matMul_assoc (Γ := Γ) P12 V1 Tail m m p m)
-  have a3 := matMul_congr_left Tail m p m hPV1
-  exact ipra_chain matEq_trans [a1, a2, a3, matEq_symm hP1]
+  exact metricProjector_fixed_by G (matMul_fixed_cols hPV hzp (subMat_hcat_left V1 V2 m p q))
 
 theorem metricProjector_suffix_absorb (G V1 V2 m p q : PTm n)
     (hGram12NZ : Γ ⊢[PRAAx] nonzero (determinant (metricGram G (hcatMat V1 V2 m p q) m (p + q)) (p + q))) :
@@ -2107,21 +2102,7 @@ theorem metricProjector_suffix_absorb (G V1 V2 m p q : PTm n)
   have hPV : Γ ⊢[PRAAx] matEq (matMul P12 V m m (p + q)) V m (p + q) :=
     metricProjector_mul_V G V m (p + q) hGram12NZ
   have hpq : Γ ⊢[PRAAx] le (p + q) (p + q) := le_refl (p + q)
-  have hzm : Γ ⊢[PRAAx] le (zero + m) m :=
-    le_congr (zero_add m).eqSymm (.eqRefl m) (le_refl m)
-  have hV2Sub : Γ ⊢[PRAAx] matEq (subMat V zero p m q) V2 m q :=
-    subMat_hcat_right V1 V2 m p q
-  have hPV2 : Γ ⊢[PRAAx] matEq (matMul P12 V2 m m q) V2 m q := by
-    have s1 := matMul_congr_right P12 m m q (matEq_symm hV2Sub)
-    have s2 := matMul_subMat_cols P12 V m m p q (p + q) hpq
-    have s3 := matEq_subMat hzm hpq hPV
-    exact ipra_chain matEq_trans [s1, s2, s3, hV2Sub]
-  let Tail := matMul (ratInv (metricGram G V2 m q) q) (matMul (transpose V2 m q) G q m m) q q m
-  have hP2 := metricProjector_eq_explicit (Γ := Γ) G V2 m q
-  have a1 := matMul_congr_right P12 m m m hP2
-  have a2 := matEq_symm (matMul_assoc (Γ := Γ) P12 V2 Tail m m q m)
-  have a3 := matMul_congr_left Tail m q m hPV2
-  exact ipra_chain matEq_trans [a1, a2, a3, matEq_symm hP2]
+  exact metricProjector_fixed_by G (matMul_fixed_cols hPV hpq (subMat_hcat_right V1 V2 m p q))
 
 theorem orthProjector_zero_comm (G P Q m : PTm n)
     (hGsym : Γ ⊢[PRAAx] symmetric G m) (hGpos : Γ ⊢[PRAAx] positivePivots G m)
@@ -2256,12 +2237,7 @@ theorem metricProjector_appendCol_eq_add (G V w m r : PTm n)
     unfold u orthResidual
     exact matEq_trans (matEq_symm (matMul_assoc (Γ := Γ) PV (metricComplementProjector G V m r) w m m m one))
       (matEq_trans (matMul_congr_left w m m one hPQ0) (matMul_zero_left m m one w))
-  have hPVPu0 : Γ ⊢[PRAAx] matEq (matMul PV Pu m m m) (zeroMat m m) m m := by
-    let Tu := matMul (ratInv (metricGram G u m one) one) (matMul (transpose u m one) G one m m) one one m
-    have h1 := matMul_congr_right PV m m m (metricProjector_eq_explicit (Γ := Γ) G u m one)
-    have h2 := matEq_symm (matMul_assoc (Γ := Γ) PV u Tu m m one m)
-    have h3 := matMul_congr_left Tu m one m hPVu0
-    exact ipra_chain matEq_trans [h1, h2, h3, matMul_zero_left m one m Tu]
+  have hPVPu0 := matMul_metricProjector_zero G hPVu0
   have hPuPV0 : Γ ⊢[PRAAx] matEq (matMul Pu PV m m m) (zeroMat m m) m m :=
     orthProjector_zero_comm G PV Pu m hGsym hGpos hPV hPu hPVPu0
   have hSumProj : Γ ⊢[PRAAx] orthProjector G (matAdd PV Pu m m) m :=
@@ -2296,25 +2272,12 @@ theorem metricProjector_appendCol_eq_add (G V w m r : PTm n)
   have hSumV' : Γ ⊢[PRAAx] matEq (matMul (matAdd PV Pu m m) V' m m (r + one)) V' m (r + one) :=
     matEq_trans (matMul_hcat_right (matAdd PV Pu m m) V w m m r one)
       (matEq_hcatMat hSumV hSumw)
-  have hLeftAbsorb : Γ ⊢[PRAAx] matEq (matMul (matAdd PV Pu m m) PV'sum m m m) PV'sum m m := by
-    let TV' := matMul (ratInv (metricGram G V' m (r + one)) (r + one))
-      (matMul (transpose V' m (r + one)) G (r + one) m m) (r + one) (r + one) m
-    have e1 := matMul_congr_right (matAdd PV Pu m m) m m m (metricProjector_eq_explicit (Γ := Γ) G V' m (r + one))
-    have e2 := matEq_symm (matMul_assoc (Γ := Γ) (matAdd PV Pu m m) V' TV' m m (r + one) m)
-    have e3 := matMul_congr_left TV' m (r + one) m hSumV'
-    exact matEq_trans e1 (matEq_trans e2 (matEq_trans e3 (matEq_symm (metricProjector_eq_explicit (Γ := Γ) G V' m (r + one)))))
-  -- Direction 2: `PV'sum * (PV + Pu) ≈ PV + Pu`:
+  have hLeftAbsorb := metricProjector_fixed_by G hSumV'
+  -- The extended projector fixes both summands.
   have hPV'PV : Γ ⊢[PRAAx] matEq (matMul PV'sum PV m m m) PV m m :=
     metricProjector_prefix_absorb G V w m r one hV'NZ
-  have hPV'w : Γ ⊢[PRAAx] matEq (matMul PV'sum w m m one) w m one := by
-    have hV'mul := metricProjector_mul_V G V' m (r + one) hV'NZ
-    have hzm : Γ ⊢[PRAAx] le (zero + m) m := le_congr (zero_add m).eqSymm (.eqRefl m) (le_refl m)
-    have hr1 : Γ ⊢[PRAAx] le (r + one) (r + one) := le_refl (r + one)
-    have hSubW : Γ ⊢[PRAAx] matEq (subMat V' zero r m one) w m one := subMat_hcat_right V w m r one
-    have s1 := matMul_congr_right PV'sum m m one (matEq_symm hSubW)
-    have s2 := matMul_subMat_cols PV'sum V' m m r one (r + one) hr1
-    have s3 := matEq_subMat hzm hr1 hV'mul
-    exact ipra_chain matEq_trans [s1, s2, s3, hSubW]
+  have hPV'w := matMul_fixed_cols (metricProjector_mul_V G V' m (r + one) hV'NZ)
+    (le_refl (r + one)) (subMat_hcat_right V w m r one)
   have hPV'u : Γ ⊢[PRAAx] matEq (matMul PV'sum u m m one) u m one := by
     have huSub : Γ ⊢[PRAAx] matEq u (matSub w (matMul PV w m m one) m one) m one := by
       unfold u orthResidual metricComplementProjector PV
@@ -2325,12 +2288,7 @@ theorem metricProjector_appendCol_eq_add (G V w m r : PTm n)
     have s3 := matEq_trans (matEq_symm (matMul_assoc (Γ := Γ) PV'sum PV w m m m one))
       (matMul_congr_left w m m one hPV'PV)
     exact ipra_chain matEq_trans [s1, s2, matSub_congr_matEq hPV'w s3, matEq_symm huSub]
-  have hPV'Pu : Γ ⊢[PRAAx] matEq (matMul PV'sum Pu m m m) Pu m m := by
-    let Tu := matMul (ratInv (metricGram G u m one) one) (matMul (transpose u m one) G one m m) one one m
-    have e1 := matMul_congr_right PV'sum m m m (metricProjector_eq_explicit (Γ := Γ) G u m one)
-    have e2 := matEq_symm (matMul_assoc (Γ := Γ) PV'sum u Tu m m one m)
-    have e3 := matMul_congr_left Tu m one m hPV'u
-    exact matEq_trans e1 (matEq_trans e2 (matEq_trans e3 (matEq_symm (metricProjector_eq_explicit (Γ := Γ) G u m one))))
+  have hPV'Pu := metricProjector_fixed_by G hPV'u
   have hRightAbsorb : Γ ⊢[PRAAx] matEq (matMul PV'sum (matAdd PV Pu m m) m m m) (matAdd PV Pu m m) m m :=
     matEq_trans (matMul_add_right (Γ := Γ) PV'sum PV Pu m m m) (matAdd_congr_matEq hPV'PV hPV'Pu)
   have hEqSum := orthProjector_eq_of_mutual_absorb G (matAdd PV Pu m m) PV'sum m
@@ -2957,14 +2915,9 @@ private theorem absorbCols_invariant (G V₀ W m r₀ k : PTm n)
           metricProjector_congr_cols (succ_eq_add_one r)
         have hPV'sum_V' : ΔP ⊢[PRAAx] matEq (matMul (metricProjector G₁ V' m₁ (r + one)) V' m₁ m₁ (r + one))
             V' m₁ (r + one) := metricProjector_mul_V G₁ V' m₁ (r + one) hV'sumNZ
-        have hPV'w : ΔP ⊢[PRAAx] matEq (matMul (metricProjector G₁ V' m₁ r') w m₁ m₁ one) w m₁ one := by
-          have hzm : ΔP ⊢[PRAAx] le (zero + m₁) m₁ := le_congr (zero_add m₁).eqSymm (.eqRefl m₁) (le_refl m₁)
-          have hr1 : ΔP ⊢[PRAAx] le (r + one) (r + one) := le_refl (r + one)
-          have hSubW : ΔP ⊢[PRAAx] matEq (subMat V' zero r m₁ one) w m₁ one := subMat_hcat_right V w m₁ r one
-          have s1 := matEq_matMul (matEq_of_eq (M := m₁) (N := m₁) hPV'sum_eq) (matEq_symm hSubW)
-          have s2 := matMul_subMat_cols (metricProjector G₁ V' m₁ (r + one)) V' m₁ m₁ r one (r + one) hr1
-          have s3 := matEq_subMat hzm hr1 hPV'sum_V'
-          exact ipra_chain matEq_trans [s1, s2, s3, hSubW]
+        have hPV'w : ΔP ⊢[PRAAx] matEq (matMul (metricProjector G₁ V' m₁ r') w m₁ m₁ one) w m₁ one :=
+          matEq_trans (matMul_congr_left w m₁ m₁ one (matEq_of_eq hPV'sum_eq))
+            (matMul_fixed_cols hPV'sum_V' (le_refl (r + one)) (subMat_hcat_right V w m₁ r one))
         have hPV'PV : ΔP ⊢[PRAAx] matEq (matMul (metricProjector G₁ V' m₁ r') (metricProjector G₁ V m₁ r) m₁ m₁ m₁)
             (metricProjector G₁ V m₁ r) m₁ m₁ :=
           matEq_trans (matMul_congr_left _ m₁ m₁ m₁ (matEq_of_eq hPV'sum_eq))
@@ -2998,14 +2951,7 @@ private theorem absorbCols_invariant (G V₀ W m r₀ k : PTm n)
         have hc7 : ΔP ⊢[PRAAx] matEq
             (matMul (metricProjector G₁ V₀₁ m₁ r₀₁) (metricProjector G₁ K' m₁ gain') m₁ m₁ m₁)
             (zeroMat m₁ m₁) m₁ m₁ := by
-          let Tu := matMul (ratInv (metricGram G₁ u m₁ one) one)
-            (matMul (transpose u m₁ one) G₁ one m₁ m₁) one one m₁
-          have hPV0Pu0 : ΔP ⊢[PRAAx] matEq
-              (matMul (metricProjector G₁ V₀₁ m₁ r₀₁) (metricProjector G₁ u m₁ one) m₁ m₁ m₁)
-              (zeroMat m₁ m₁) m₁ m₁ :=
-            matEq_trans (matMul_congr_right _ m₁ m₁ m₁ (metricProjector_eq_explicit (Γ := ΔP) G₁ u m₁ one))
-              (matEq_trans (matEq_symm (matMul_assoc (Γ := ΔP) (metricProjector G₁ V₀₁ m₁ r₀₁) u Tu m₁ m₁ one m₁))
-                (matEq_trans (matMul_congr_left Tu m₁ one m₁ hPV0u0) (matMul_zero_left m₁ one m₁ Tu)))
+          have hPV0Pu0 := matMul_metricProjector_zero G₁ hPV0u0
           exact matEq_trans (matMul_congr_right _ m₁ m₁ m₁ hc6PK')
             (matEq_trans (matMul_add_right (Γ := ΔP) (metricProjector G₁ V₀₁ m₁ r₀₁)
               (metricProjector G₁ K m₁ gain) (metricProjector G₁ u m₁ one) m₁ m₁ m₁)

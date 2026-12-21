@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixTraceTactic
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalProjectedEnergy
 
 /-! # Pairwise energy of two maps
@@ -13,24 +14,20 @@ set_option maxRecDepth 6400
 namespace LeanProofs.IPRA.Analysis.RationalProjectedEnergy
 
 open_ipra
-open GaussianRationalSyntheticBounds (natCode subst_natCode natCode_nonnegative)
 open RationalArgmin (rationalLE subst_rationalLE rationalLE_congr transitive)
-open RationalArithmetic (multiply subst_multiply multiply_monotone)
 open RationalMatrixAlgebra
-open RationalMatrixTraceAndProjectors (matTrace matSub subst_matSub subst_matTrace matTrace_congr_matEq)
+open RationalMatrixTraceAndProjectors (matTrace subst_matTrace)
 open RationalSymmetricFactorization (symmetric positivePivots subst_symmetric subst_positivePivots
   symmetric_positive_nonzero)
-open RationalMetricTraceInequalities (orthProjector subst_orthProjector selfAdjoint subst_selfAdjoint
-  selfAdjoint_id rectMetricAdjoint subst_rectMetricAdjoint matrix_greedy_energy_upper)
+open RationalMetricTraceInequalities
+  (orthProjector subst_orthProjector rectMetricAdjoint subst_rectMetricAdjoint)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-open RationalMetricTraceInequalities (selfAdjoint_mul_adjoint_left rectMetricAdjoint_mul
-  hsNormSq_congr_matEq hsNormSq_left_projector_le)
-open RationalMatrixTraceAndProjectors (metricAdjoint_eq_of_self_adjoint)
+open RationalMetricTraceInequalities (rectMetricAdjoint_mul hsNormSq_congr_matEq)
 
 open RationalMatrixTraceAndProjectors (matTrace_mul_cyclic)
-open RationalMetricTraceInequalities (hsNormSq hsNormSq_right_projector_le rectMetricAdjoint_invol)
+open RationalMetricTraceInequalities (hsNormSq hsInner hsNormSq_right_projector_le rectMetricAdjoint_invol)
 
 def energy (G H X m s : PTm n) := matMul X (rectMetricAdjoint G H X m s) m s m
 
@@ -46,19 +43,11 @@ theorem overlap_eq (X Y : PTm n) {G H m s : PTm n}
     (hs : Γ ⊢[PRAAx] symmetric H s) (hp : Γ ⊢[PRAAx] positivePivots H s) :
     Γ ⊢[PRAAx] overlap G H X Y m s ≐
       hsNormSq H H (matMul (rectMetricAdjoint G H X m s) Y s m s) s s := by
-  let D := rectMetricAdjoint G H X m s
-  let E := rectMetricAdjoint G H Y m s
-  let A := energy G H X m s
   have gn := symmetric_positive_nonzero G m gs gp
   have hn := symmetric_positive_nonzero H s hs hp
-  have adj := matEq_trans (rectMetricAdjoint_mul H G H D Y s m s gn)
-    (matMul_congr_right E s m s (rectMetricAdjoint_invol G H X m s gs gn hs hn))
-  refine (matTrace_congr_matEq (matEq_symm (matMul_assoc A Y E m m s m))).eqTrans ?_
-  refine (matTrace_mul_cyclic (matMul A Y m m s) E m s).eqTrans ?_
-  apply matTrace_congr_matEq
-  refine matEq_trans (matMul_congr_right E s m s (matMul_assoc X D Y m s m s)) ?_
-  exact matEq_trans (matEq_symm (matMul_assoc E X _ s m s s))
-    (matMul_congr_left _ s s s (matEq_symm adj))
+  unfold overlap energy hsNormSq hsInner
+  ipra_mat_trace [rectMetricAdjoint_mul H G H (rectMetricAdjoint G H X m s) Y s m s gn,
+    rectMetricAdjoint_invol G H X m s gs gn hs hn]
 
 theorem overlap_right (X Y : PTm n) {G H Q m s : PTm n}
     (gs : Γ ⊢[PRAAx] symmetric G m) (gp : Γ ⊢[PRAAx] positivePivots G m)
