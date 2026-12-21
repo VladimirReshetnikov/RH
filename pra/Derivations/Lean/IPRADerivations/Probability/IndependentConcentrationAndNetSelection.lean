@@ -359,24 +359,7 @@ def singleMgfBody (w Y : PTm 2) : PTm 2 :=
 theorem singleMgfBody_at (w Y : PTm 2) (a BS qS R c x : PTm n) :
     Γ ⊢[PRAAx] inst2 (singleMgfBody w Y) a (pairT (pairT BS qS) (pairT (pairT R c) x)) ≐
       inst2 w a x * (pw BS (R * inst2 Y a x) * pw qS (monus (R * c) (R * inst2 Y a x))) := by
-  let par := pairT (pairT BS qS) (pairT (pairT R c) x)
-  have h0 : inst2 (singleMgfBody w Y) a par =
-      inst2 w a (sndT (sndT par)) *
-        (pw (fstT (fstT par)) (fstT (fstT (sndT par)) * inst2 Y a (sndT (sndT par))) *
-          pw (sndT (fstT par))
-            (monus (fstT (fstT (sndT par)) * sndT (fstT (sndT par)))
-              (fstT (fstT (sndT par)) * inst2 Y a (sndT (sndT par))))) := by
-    simp [singleMgfBody, pw, inst2, Syn.subst_subst, subst_vecCons, subst_vecEmpty, vecFun_singleton]
-  rw [h0]
-  have ex : Γ ⊢[PRAAx] sndT (sndT par) ≐ x := (snd_pair _ _).sndE
-  have eBS : Γ ⊢[PRAAx] fstT (fstT par) ≐ BS := (fst_pair _ _).fstE
-  have eqS : Γ ⊢[PRAAx] sndT (fstT par) ≐ qS := (fst_pair _ _).sndE
-  have eR : Γ ⊢[PRAAx] fstT (fstT (sndT par)) ≐ R := (snd_pair _ _).fstE.fstE
-  have ec : Γ ⊢[PRAAx] sndT (fstT (sndT par)) ≐ c := (snd_pair _ _).fstE.sndE
-  have eY : Γ ⊢[PRAAx] inst2 Y a (sndT (sndT par)) ≐ inst2 Y a x := congrInst2 Y (.eqRefl a) ex
-  exact congrMul (congrInst2 w (.eqRefl a) ex)
-    (congrMul (congrAp2 powF (congrMul eR eY) eBS)
-      (congrAp2 powF (congrMonus (congrMul eR ec) (congrMul eR eY)) eqS))
+  ipra_eval! [singleMgfBody, pw]
 
 /-- Write the weighted secant in terms of the mass and the first moment. -/
 private theorem weighted_secant (w y c q B R D : PTm n)
@@ -515,16 +498,7 @@ def nonidDigitBody (f : PTm 3) : PTm 2 :=
 
 theorem nonidDigitBody_at (f : PTm 3) (j t M x : PTm n) :
     Γ ⊢[PRAAx] inst2 (nonidDigitBody f) j (pairT t (pairT M x)) ≐ inst3 f j (dg M j t) x := by
-  have hrw : inst2 (nonidDigitBody f) j (pairT t (pairT M x)) =
-      inst3 f j (dg (fstT (sndT (pairT t (pairT M x)))) j (fstT (pairT t (pairT M x))))
-        (sndT (sndT (pairT t (pairT M x)))) := by
-    simp [nonidDigitBody, inst2, inst3, Syn.subst_subst, subst_vecCons, subst_vecEmpty, vecFun_singleton]
-  rw [hrw]
-  have hM : Γ ⊢[PRAAx] fstT (sndT (pairT t (pairT M x))) ≐ M := (snd_pair _ _).fstE
-  have ht : Γ ⊢[PRAAx] fstT (pairT t (pairT M x)) ≐ t := fst_pair _ _
-  have hx : Γ ⊢[PRAAx] sndT (sndT (pairT t (pairT M x))) ≐ x := (snd_pair _ _).sndE
-  exact congrInst3 f (.eqRefl j)
-    (congrAp2 remF (congrAp2 quoF ht (congrAp2 powF (.eqRefl j) hM)) hM) hx
+  ipra_eval! [nonidDigitBody, dg, rem, quo, pw]
 
 theorem nonid_low_congr (f : PTm 3) {M a u r x : PTm n} (hM : Γ ⊢[PRAAx] M ≐ succ (pred M)) :
     Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift r) ⟶
@@ -579,11 +553,7 @@ def coordOutcomeBody (g : PTm 3) : PTm 2 :=
 
 theorem coordOutcomeBody_at (g : PTm 3) (a j x : PTm n) :
     Γ ⊢[PRAAx] inst2 (coordOutcomeBody g) a (pairT j x) ≐ inst3 g j a x := by
-  have hrw : inst2 (coordOutcomeBody g) a (pairT j x) =
-      inst3 g (fstT (pairT j x)) a (sndT (pairT j x)) := by
-    simp [coordOutcomeBody, inst2, inst3, Syn.subst_subst, subst_vecCons, subst_vecEmpty, vecFun_singleton]
-  rw [hrw]
-  exact congrInst3 g (fst_pair j x) (.eqRefl a) (snd_pair j x)
+  ipra_eval! [coordOutcomeBody]
 
 /-- Per-coordinate sum `∑_{a < M} g(j, a, x)` viewed over `0 = j`, `1 = ⟨M, x⟩`. -/
 def coordSumBody (g : PTm 3) : PTm 2 :=
@@ -592,11 +562,7 @@ def coordSumBody (g : PTm 3) : PTm 2 :=
 theorem coordSumBody_at (g : PTm 3) (j M x : PTm n) :
     Γ ⊢[PRAAx] inst2 (coordSumBody g) j (pairT M x) ≐
       ap2 (sumF (coordOutcomeBody g)) M (pairT j x) := by
-  have hrw : inst2 (coordSumBody g) j (pairT M x) =
-      ap2 (sumF (coordOutcomeBody g)) (fstT (pairT M x)) (pairT j (sndT (pairT M x))) := by
-    simp [coordSumBody, inst2]
-  rw [hrw]
-  exact congrAp2 (sumF (coordOutcomeBody g)) (fst_pair M x) (congrPairT (.eqRefl j) (snd_pair M x))
+  ipra_eval [coordSumBody]
 
 /-- Outcome-level weighted observable `P_r(t) · ∏_{j < r} F(j, dg_j t, x)` over `0 = t`, `1 = ⟨r, ⟨M, x⟩⟩`. -/
 def nonidWeightedProdBody (w F : PTm 3) : PTm 2 :=
@@ -606,14 +572,7 @@ def nonidWeightedProdBody (w F : PTm 3) : PTm 2 :=
 theorem nonidWeightedProdBody_at (w F : PTm 3) (t r M x : PTm n) :
     Γ ⊢[PRAAx] inst2 (nonidWeightedProdBody w F) t (pairT r (pairT M x)) ≐
       nonidWeight w r t M x * nonidProdObs F r t M x := by
-  have hrw : inst2 (nonidWeightedProdBody w F) t (pairT r (pairT M x)) =
-      ap2 (prodF (nonidDigitBody w)) (fstT (pairT r (pairT M x))) (pairT t (sndT (pairT r (pairT M x)))) *
-      ap2 (prodF (nonidDigitBody F)) (fstT (pairT r (pairT M x))) (pairT t (sndT (pairT r (pairT M x)))) := by
-    simp [nonidWeightedProdBody, inst2]
-  rw [hrw]
-  exact congrMul
-    (congrAp2 (prodF (nonidDigitBody w)) (fst_pair _ _) (congrPairT (.eqRefl t) (snd_pair _ _)))
-    (congrAp2 (prodF (nonidDigitBody F)) (fst_pair _ _) (congrPairT (.eqRefl t) (snd_pair _ _)))
+  ipra_eval [nonidWeightedProdBody]
 
 /-- Fix the last digit and factor the corresponding two weights out of its block. -/
 private theorem nonid_product_block (w F : PTm 3) (a k M x : PTm n)
@@ -680,12 +639,7 @@ def nonidWeightBody (w : PTm 3) : PTm 2 :=
 
 theorem nonidWeightBody_at (w : PTm 3) (t r M x : PTm n) :
     Γ ⊢[PRAAx] inst2 (nonidWeightBody w) t (pairT r (pairT M x)) ≐ nonidWeight w r t M x := by
-  have hrw : inst2 (nonidWeightBody w) t (pairT r (pairT M x)) =
-      ap2 (prodF (nonidDigitBody w)) (fstT (pairT r (pairT M x)))
-        (pairT t (sndT (pairT r (pairT M x)))) := by
-    simp [nonidWeightBody, inst2]
-  rw [hrw]
-  exact congrAp2 (prodF (nonidDigitBody w)) (fst_pair _ _) (congrPairT (.eqRefl t) (snd_pair _ _))
+  ipra_eval [nonidWeightBody]
 
 /-- `∑_{t < M^r} P_r(t) ≐ ∏_{j < r} W_j` whenever `1 ≤ M`. -/
 theorem nonid_product_total (w : PTm 3) (r M x : PTm n) (hM1 : Γ ⊢[PRAAx] le one M) :
@@ -750,23 +704,7 @@ def coordMgfObs (Y : PTm 3) (c : PTm 2) : PTm 3 :=
 theorem coordMgfObs_at (Y : PTm 3) (c : PTm 2) (j a BS qS R x : PTm n) :
     Γ ⊢[PRAAx] inst3 (coordMgfObs Y c) j a (pairT (pairT BS qS) (pairT R x)) ≐
       pw BS (R * inst3 Y j a x) * pw qS (monus (R * inst2 c j x) (R * inst3 Y j a x)) := by
-  let par := pairT (pairT BS qS) (pairT R x)
-  have h0 : inst3 (coordMgfObs Y c) j a par =
-      pw (fstT (fstT par)) (fstT (sndT par) * inst3 Y j a (sndT (sndT par))) *
-      pw (sndT (fstT par))
-        (monus (fstT (sndT par) * inst2 c j (sndT (sndT par)))
-          (fstT (sndT par) * inst3 Y j a (sndT (sndT par)))) := by
-    simp [coordMgfObs, pw, inst2, inst3, Syn.subst_subst, subst_vecCons, subst_vecEmpty, vecFun_singleton]
-  rw [h0]
-  have eBS : Γ ⊢[PRAAx] fstT (fstT par) ≐ BS := (fst_pair _ _).fstE
-  have eqS : Γ ⊢[PRAAx] sndT (fstT par) ≐ qS := (fst_pair _ _).sndE
-  have eR : Γ ⊢[PRAAx] fstT (sndT par) ≐ R := (snd_pair _ _).fstE
-  have ex : Γ ⊢[PRAAx] sndT (sndT par) ≐ x := (snd_pair _ _).sndE
-  have eY : Γ ⊢[PRAAx] inst3 Y j a (sndT (sndT par)) ≐ inst3 Y j a x := congrInst3 Y (.eqRefl j) (.eqRefl a) ex
-  have ec : Γ ⊢[PRAAx] inst2 c j (sndT (sndT par)) ≐ inst2 c j x := congrInst2 c (.eqRefl j) ex
-  exact congrMul
-    (congrAp2 powF (congrMul eR eY) eBS)
-    (congrAp2 powF (congrMonus (congrMul eR ec) (congrMul eR eY)) eqS)
+  ipra_eval! [coordMgfObs, pw]
 
 /-- Lift a 3-variable family `w(j, a, x)` to ignore MGF auxiliary parameters:
 `liftParam3 w (j, a, ⟨_, ⟨_, x⟩⟩) = w(j, a, x)`. -/
@@ -775,11 +713,7 @@ def liftParam3 (w : PTm 3) : PTm 3 :=
 
 theorem liftParam3_at (w : PTm 3) (j a u v x : PTm n) :
     Γ ⊢[PRAAx] inst3 (liftParam3 w) j a (pairT u (pairT v x)) ≐ inst3 w j a x := by
-  have hrw : inst3 (liftParam3 w) j a (pairT u (pairT v x)) =
-      inst3 w j a (sndT (sndT (pairT u (pairT v x)))) := by
-    simp [liftParam3, inst3, Syn.subst_subst, subst_vecCons, subst_vecEmpty, vecFun_singleton]
-  rw [hrw]
-  exact congrInst3 w (.eqRefl j) (.eqRefl a) (snd_pair _ _).sndE
+  ipra_eval! [liftParam3]
 
 /-- Per-coordinate ceiling mean + quadratic Bernstein proxy body
 `mb_j = ceilDiv (R · S_j) W_j + ceilDiv (L₀ · p · S_j · c_j) W_j`,
@@ -807,33 +741,7 @@ theorem coordMeanProxyBody_at (w Y : PTm 3) (c : PTm 2) (j p q L₀ M x : PTm n)
     Γ ⊢[PRAAx] inst2 (coordMeanProxyBody w Y c) j (pairT (pairT p q) (pairT L₀ (pairT M x))) ≐
       ceilDiv (R * Sj) Wj + ceilDiv (L₀ * p * Sj * cj) Wj := by
   intro Wj Sj cj R
-  let par := pairT (pairT p q) (pairT L₀ (pairT M x))
-  have ep : Γ ⊢[PRAAx] fstT (fstT par) ≐ p := (fst_pair _ _).fstE
-  have eq : Γ ⊢[PRAAx] sndT (fstT par) ≐ q := (fst_pair _ _).sndE
-  have eL : Γ ⊢[PRAAx] fstT (sndT par) ≐ L₀ := (snd_pair _ _).fstE
-  have eM : Γ ⊢[PRAAx] fstT (sndT (sndT par)) ≐ M := (snd_pair _ _).sndE.fstE
-  have ex : Γ ⊢[PRAAx] sndT (sndT (sndT par)) ≐ x := (snd_pair _ _).sndE.sndE
-  have eR : Γ ⊢[PRAAx] sndT (fstT par) * fstT (sndT par) ≐ R := congrMul eq eL
-  have eWj : Γ ⊢[PRAAx] ap2 (sumF (coordOutcomeBody w)) (fstT (sndT (sndT par)))
-      (pairT j (sndT (sndT (sndT par)))) ≐ Wj :=
-    congrAp2 (sumF (coordOutcomeBody w)) eM (congrPairT (.eqRefl j) ex)
-  have eSj : Γ ⊢[PRAAx] ap2 (sumF (coordOutcomeBody (w * Y))) (fstT (sndT (sndT par)))
-      (pairT j (sndT (sndT (sndT par)))) ≐ Sj :=
-    congrAp2 (sumF (coordOutcomeBody (w * Y))) eM (congrPairT (.eqRefl j) ex)
-  have ecj : Γ ⊢[PRAAx] inst2 c j (sndT (sndT (sndT par))) ≐ cj := congrInst2 c (.eqRefl j) ex
-  have hrw : inst2 (coordMeanProxyBody w Y c) j par =
-      ceilDiv ((sndT (fstT par) * fstT (sndT par)) *
-        ap2 (sumF (coordOutcomeBody (w * Y))) (fstT (sndT (sndT par))) (pairT j (sndT (sndT (sndT par)))))
-        (ap2 (sumF (coordOutcomeBody w)) (fstT (sndT (sndT par))) (pairT j (sndT (sndT (sndT par))))) +
-      ceilDiv (fstT (sndT par) * fstT (fstT par) *
-        ap2 (sumF (coordOutcomeBody (w * Y))) (fstT (sndT (sndT par))) (pairT j (sndT (sndT (sndT par)))) *
-        inst2 c j (sndT (sndT (sndT par))))
-        (ap2 (sumF (coordOutcomeBody w)) (fstT (sndT (sndT par))) (pairT j (sndT (sndT (sndT par))))) := by
-    simp [coordMeanProxyBody, ceilDiv, quo, inst2, Syn.subst_subst, subst_vecCons, subst_vecEmpty, vecFun_singleton]
-  rw [hrw]
-  exact congrAdd
-    (congrAp2 quoF (congrAdd (congrMul eR eSj) (congrPred eWj)) eWj)
-    (congrAp2 quoF (congrAdd (congrMul (congrMul (congrMul eL ep) eSj) ecj) (congrPred eWj)) eWj)
+  ipra_eval! [coordMeanProxyBody, ceilDiv, quo]
 
 /-- **Product MGF bound across `r` non-identical independent coordinates**:
 under `1 ≤ M`, `1 ≤ q`, `1 ≤ L₀`, `1 ≤ W_j`, `p · c(j) ≤ q`, and `0 ≤ Y(j, a) ≤ c(j)` for all
@@ -1215,25 +1123,7 @@ def upwardTailBody (w Y : PTm 3) : PTm 2 :=
 theorem upwardTailBody_at (w Y : PTm 3) (t thresh R r M x : PTm n) :
     Γ ⊢[PRAAx] inst2 (upwardTailBody w Y) t (pairT (pairT thresh R) (pairT r (pairT M x))) ≐
       nonidWeight w r t M x * leInd thresh (R * nonidSumObs Y r t M x) := by
-  let par := pairT (pairT thresh R) (pairT r (pairT M x))
-  have hrw : inst2 (upwardTailBody w Y) t par =
-      ap2 (prodF (nonidDigitBody w)) (fstT (sndT par)) (pairT t (sndT (sndT par))) *
-      leInd (fstT (fstT par))
-        (sndT (fstT par) * ap2 (sumF (nonidDigitBody Y)) (fstT (sndT par)) (pairT t (sndT (sndT par)))) := by
-    simp [upwardTailBody, leInd, sg, inst2]
-  rw [hrw]
-  have eth : Γ ⊢[PRAAx] fstT (fstT par) ≐ thresh := (fst_pair _ _).fstE
-  have eR : Γ ⊢[PRAAx] sndT (fstT par) ≐ R := (fst_pair _ _).sndE
-  have er : Γ ⊢[PRAAx] fstT (sndT par) ≐ r := (snd_pair _ _).fstE
-  have emx : Γ ⊢[PRAAx] sndT (sndT par) ≐ pairT M x := (snd_pair _ _).sndE
-  have eW : Γ ⊢[PRAAx] ap2 (prodF (nonidDigitBody w)) (fstT (sndT par)) (pairT t (sndT (sndT par))) ≐
-      nonidWeight w r t M x :=
-    congrAp2 (prodF (nonidDigitBody w)) er (congrPairT (.eqRefl t) emx)
-  have eS : Γ ⊢[PRAAx] ap2 (sumF (nonidDigitBody Y)) (fstT (sndT par)) (pairT t (sndT (sndT par))) ≐
-      nonidSumObs Y r t M x :=
-    congrAp2 (sumF (nonidDigitBody Y)) er (congrPairT (.eqRefl t) emx)
-  exact congrMul eW
-    (congrMonus (.eqRefl one) (Common.congrSg (congrMonus eth (congrMul eR eS))))
+  ipra_eval [upwardTailBody, leInd, sg]
 
 /-- Adding auxiliary MGF parameters leaves the original product weight unchanged. -/
 private theorem nonidWeight_lift (w : PTm 3) (r t M u v x : PTm n) :
@@ -1416,30 +1306,7 @@ def downwardTailBody (w X : PTm 3) (c : PTm 2) : PTm 2 :=
 theorem downwardTailBody_at (w X : PTm 3) (c : PTm 2) (t drop R r M x : PTm n) :
     Γ ⊢[PRAAx] inst2 (downwardTailBody w X c) t (pairT (pairT drop R) (pairT r (pairT M x))) ≐
       nonidWeight w r t M x * leInd (R * nonidSumObs X r t M x + drop) (R * ap2 (sumF c) r x) := by
-  let par := pairT (pairT drop R) (pairT r (pairT M x))
-  have hrw : inst2 (downwardTailBody w X c) t par =
-      ap2 (prodF (nonidDigitBody w)) (fstT (sndT par)) (pairT t (sndT (sndT par))) *
-      leInd (sndT (fstT par) * ap2 (sumF (nonidDigitBody X)) (fstT (sndT par)) (pairT t (sndT (sndT par))) +
-          fstT (fstT par))
-        (sndT (fstT par) * ap2 (sumF c) (fstT (sndT par)) (sndT (sndT (sndT par)))) := by
-    simp [downwardTailBody, leInd, sg, inst2]
-  rw [hrw]
-  have edr : Γ ⊢[PRAAx] fstT (fstT par) ≐ drop := (fst_pair _ _).fstE
-  have eR : Γ ⊢[PRAAx] sndT (fstT par) ≐ R := (fst_pair _ _).sndE
-  have er : Γ ⊢[PRAAx] fstT (sndT par) ≐ r := (snd_pair _ _).fstE
-  have emx : Γ ⊢[PRAAx] sndT (sndT par) ≐ pairT M x := (snd_pair _ _).sndE
-  have ex : Γ ⊢[PRAAx] sndT (sndT (sndT par)) ≐ x := (snd_pair _ _).sndE.sndE
-  have eW : Γ ⊢[PRAAx] ap2 (prodF (nonidDigitBody w)) (fstT (sndT par)) (pairT t (sndT (sndT par))) ≐
-      nonidWeight w r t M x :=
-    congrAp2 (prodF (nonidDigitBody w)) er (congrPairT (.eqRefl t) emx)
-  have eS : Γ ⊢[PRAAx] ap2 (sumF (nonidDigitBody X)) (fstT (sndT par)) (pairT t (sndT (sndT par))) ≐
-      nonidSumObs X r t M x :=
-    congrAp2 (sumF (nonidDigitBody X)) er (congrPairT (.eqRefl t) emx)
-  have eC : Γ ⊢[PRAAx] ap2 (sumF c) (fstT (sndT par)) (sndT (sndT (sndT par))) ≐ ap2 (sumF c) r x :=
-    congrAp2 (sumF c) er ex
-  exact congrMul eW
-    (congrMonus (.eqRefl one)
-      (Common.congrSg (congrMonus (congrAdd (congrMul eR eS) edr) (congrMul eR eC))))
+  ipra_eval [downwardTailBody, leInd, sg]
 
 /-- **`exp`-Free `2^{-K}` Downward Exponential Bernstein–Hoeffding Concentration**:
 for non-identically distributed independent `0 ≤ X(j, a) ≤ c(j)` (`j < r, a < M`), flipping
@@ -1827,24 +1694,7 @@ def trimmedCellBody (a b : PTm 2) : PTm 2 :=
 theorem trimmedCellBody_at (a b : PTm 2) (i m τ vp x : PTm n) :
     Γ ⊢[PRAAx] inst2 (trimmedCellBody a b) i (pairT (pairT m τ) (pairT vp x)) ≐
       inBandInd (inst2 a i x + m * τ) (monus (inst2 b i x) (m * τ)) vp := by
-  let par := pairT (pairT m τ) (pairT vp x)
-  have hrw : inst2 (trimmedCellBody a b) i par =
-      inBandInd (inst2 a i (sndT (sndT par)) + fstT (fstT par) * sndT (fstT par))
-        (monus (inst2 b i (sndT (sndT par))) (fstT (fstT par) * sndT (fstT par)))
-        (fstT (sndT par)) := by
-    simp [trimmedCellBody, inBandInd, leInd, sg, one, inst2, Syn.subst_subst,
-      subst_vecCons, subst_vecEmpty, vecFun_singleton]
-  rw [hrw]
-  have em : Γ ⊢[PRAAx] fstT (fstT par) ≐ m := (fst_pair _ _).fstE
-  have eτ : Γ ⊢[PRAAx] sndT (fstT par) ≐ τ := (fst_pair _ _).sndE
-  have ev : Γ ⊢[PRAAx] fstT (sndT par) ≐ vp := (snd_pair _ _).fstE
-  have ex : Γ ⊢[PRAAx] sndT (sndT par) ≐ x := (snd_pair _ _).sndE
-  have eai : Γ ⊢[PRAAx] inst2 a i (sndT (sndT par)) ≐ inst2 a i x := congrInst2 a (.eqRefl i) ex
-  have ebi : Γ ⊢[PRAAx] inst2 b i (sndT (sndT par)) ≐ inst2 b i x := congrInst2 b (.eqRefl i) ex
-  have emt : Γ ⊢[PRAAx] fstT (fstT par) * sndT (fstT par) ≐ m * τ := congrMul em eτ
-  exact congrMul
-    (congrMonus (.eqRefl one) (Common.congrSg (congrMonus (congrAdd eai emt) ev)))
-    (congrMonus (.eqRefl one) (Common.congrSg (congrMonus ev (congrMonus ebi emt))))
+  ipra_eval! [trimmedCellBody, inBandInd, leInd, sg, one]
 
 /-- Weighted band-count observable across `P_cnt` primes/samples and `I_cnt` lifted cells:
 `trimmedBandSum w v a b (m, τ, s, P_cnt, I_cnt, x) = ∑_{p < P_cnt} w(p, x) · sg(∑_{i < I_cnt} inBand_m(i, v(p, s, x)))`,
@@ -1871,21 +1721,7 @@ private theorem trimmedPrimeBody_at (w : PTm 2) (v : PTm 3) (a b : PTm 2)
         (pairT (pairT m τ) (pairT s (pairT Icnt x))) ≐
       inst2 w p x * sg (ap2 (sumF (trimmedCellBody a b)) Icnt
         (pairT (pairT m τ) (pairT (inst3 v p s x) x))) := by
-  let pm := pairT (pairT m τ) (pairT s (pairT Icnt x))
-  have hrw : inst2 (trimmedPrimeBody w v a b) p pm =
-      inst2 w p (sndT (sndT (sndT pm))) *
-      sg (ap2 (sumF (trimmedCellBody a b)) (fstT (sndT (sndT pm)))
-        (pairT (fstT pm) (pairT (inst3 v p (fstT (sndT pm)) (sndT (sndT (sndT pm))))
-          (sndT (sndT (sndT pm)))))) := by
-    simp [trimmedPrimeBody, sg, inst2, inst3, Syn.subst_subst, subst_vecCons, subst_vecEmpty, vecFun_singleton]
-  rw [hrw]
-  have emt : Γ ⊢[PRAAx] fstT pm ≐ pairT m τ := fst_pair _ _
-  have es : Γ ⊢[PRAAx] fstT (sndT pm) ≐ s := (snd_pair _ _).fstE
-  have eIc : Γ ⊢[PRAAx] fstT (sndT (sndT pm)) ≐ Icnt := (snd_pair _ _).sndE.fstE
-  have ex : Γ ⊢[PRAAx] sndT (sndT (sndT pm)) ≐ x := (snd_pair _ _).sndE.sndE
-  exact congrMul (congrInst2 w (.eqRefl p) ex)
-    (Common.congrSg (congrAp2 (sumF (trimmedCellBody a b)) eIc
-      (congrPairT emt (congrPairT (congrInst3 v (.eqRefl p) es ex) ex))))
+  ipra_eval! [trimmedPrimeBody, sg]
 
 private theorem sg_mono {u v : PTm n} (h : Γ ⊢[PRAAx] le u v) :
     Γ ⊢[PRAAx] le (sg u) (sg v) := by

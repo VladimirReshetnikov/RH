@@ -33,7 +33,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.Ramanujan
 open_ipra exports
 open CoprimeMask (coefficient subst_coefficient positiveMobius negativeMobius divisorBody divisor_at)
 open ComplementaryDivisors (count both both_at duality multiple_mask gcd_mask)
-open ShiftedDivisors (modSub subst_modSub modSub_lt rem_idem dvd_modSub_zero_iff shiftedCount shiftedBoth_at shifted_duality)
+open ShiftedDivisors (modSub subst_modSub dvd_modSub_zero_iff shiftedCount shiftedBoth_at shifted_duality)
 open LeanProofs.IPRA.AnalyticNumberTheory.GRH.ChangedLevelUnitLift (liftUnit lift_unit)
 open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (muP muN)
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi totBody inst2_tot)
@@ -181,16 +181,7 @@ def shiftRevB (b : PTm 2) : PTm 2 :=
 
 theorem shiftRevB_at (b : PTm 2) (P c y u : PTm n) :
     Γ ⊢[PRAAx] inst2 (shiftRevB b) u (pairT (pairT P c) y) ≐ inst2 b (modSub P c u) y := by
-  let z := pairT (pairT P c) y
-  have eq_b : inst2 (shiftRevB b) u z =
-      inst2 b (modSub (fstT (fstT z)) (sndT (fstT z)) u) (sndT z) := by
-    simp only [shiftRevB, inst2, Syn.subst_subst]
-    congr 1; funext j; fin_cases j <;> simp [subst_modSub]
-  rw [eq_b]
-  have hP : Γ ⊢[PRAAx] fstT (fstT z) ≐ P := (congrFst (fst_pair (pairT P c) y)).eqTrans (fst_pair P c)
-  have hc : Γ ⊢[PRAAx] sndT (fstT z) ≐ c := (congrSnd (fst_pair (pairT P c) y)).eqTrans (snd_pair P c)
-  have hy : Γ ⊢[PRAAx] sndT z ≐ y := snd_pair (pairT P c) y
-  exact congrInst2 b (congrAp2 remF (congrAdd hc (congrMonus hP (congrAp2 remF (.eqRefl u) hP))) hP) hy
+  ipra_eval! [shiftRevB, subst_modSub]
 
 /-- Signed body `(u, ⟨⟨P, c⟩, y⟩) ↦ g(modSub P c u, y)`. -/
 def shiftRevZB (g : ZB) : ZB := ⟨shiftRevB g.pos, shiftRevB g.neg⟩
@@ -318,21 +309,7 @@ private def step1Matrix (side : Bool) : PTm 3 :=
 private theorem step1Matrix_at (side : Bool) (u k g₀ G q₀ : PTm n) :
     Γ ⊢[PRAAx] inst3 (step1Matrix side) u k (pairT (pairT g₀ G) q₀) ≐
       coefficient (mobius side) q₀ k * (eqb (rem (g₀ * u) G) zero * eqb (rem u k) zero) := by
-  let z := pairT (pairT g₀ G) q₀
-  change Γ ⊢[PRAAx] Syn.subst ![u, k, z] (step1Matrix side) ≐ _
-  simp only [step1Matrix, PTm.subst_mul, subst_coefficient, subst_eqb, subst_rem,
-    subst_fstT, subst_sndT, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.cons_val_two, PTm.subst_zero]
-  have hg₀ : Γ ⊢[PRAAx] fstT (fstT z) ≐ g₀ := (congrFst (fst_pair (pairT g₀ G) q₀)).eqTrans (fst_pair g₀ G)
-  have hG : Γ ⊢[PRAAx] sndT (fstT z) ≐ G := (congrSnd (fst_pair (pairT g₀ G) q₀)).eqTrans (snd_pair g₀ G)
-  have hq₀ : Γ ⊢[PRAAx] sndT z ≐ q₀ := snd_pair (pairT g₀ G) q₀
-  have hc : Γ ⊢[PRAAx] coefficient (mobius side) (sndT z) k ≐ coefficient (mobius side) q₀ k := by
-    unfold coefficient
-    have hinst : Γ ⊢[PRAAx] inst2 (mobius side) k (succ (sndT z)) ≐ inst2 (mobius side) k (succ q₀) :=
-      congrInst2 (mobius side) (.eqRefl k) (congrSucc hq₀)
-    exact congrMul (congrMul (.eqRefl _) (Common.congrEqb (congrAp2 remF hq₀ (.eqRefl k)) (.eqRefl zero))) hinst
-  exact congrMul hc (congrMul
-    (Common.congrEqb (congrAp2 remF (congrMul hg₀ (.eqRefl u)) hG) (.eqRefl zero)) (.eqRefl _))
+  ipra_eval [step1Matrix, subst_coefficient, subst_rem]
 
 private theorem dot_mulMask_part (side : Bool) {P g₀ q₀ G L : PTm n}
     (hp : Γ ⊢[PRAAx] P ≐ succ (pred P))
@@ -485,7 +462,7 @@ theorem sum_multiples_divisor {P g₀ q₀ G L : PTm n}
     rw [z0]
     have h_pos := side_row true
     have h_neg := side_row false
-    dsimp only [mobius, if_true, Bool.false_eq_true, if_false] at h_pos h_neg
+    dsimp only [mobius, ite_true, Bool.false_eq_true, ite_false] at h_pos h_neg
     ipra_lc natEq h_pos - natEq h_neg +
       𝔞 (eqb (rem (S g₀ * u) (S G)) zero) * natEq hres - natEq hgmt
   have hsum_gauss : Γ ⊢[PRAAx] ap2 (sumF gMaskTot) q₀ z3 ≐ eqb (rem L q₀) zero * phi q₀ := by
@@ -554,26 +531,7 @@ private def shiftedMatrix (side : Bool) : PTm 3 :=
 private theorem shiftedMatrix_at (side : Bool) (u e P c : PTm n) :
     Γ ⊢[PRAAx] inst3 (shiftedMatrix side) u e (pairT P c) ≐
       weight true side P e * eqb (rem (modSub P c u) (quo P e)) zero := by
-  change Γ ⊢[PRAAx] Syn.subst ![u, e, pairT P c] (shiftedMatrix side) ≐ _
-  simp only [shiftedMatrix, PTm.subst_mul, subst_weight, subst_eqb, subst_rem, subst_quo,
-    subst_modSub, subst_fstT, subst_sndT, Syn.subst_var, Matrix.cons_val_zero,
-    Matrix.cons_val_one, Matrix.cons_val_two, PTm.subst_zero]
-  have hP := fst_pair (Γ := Γ) P c
-  have hc := snd_pair (Γ := Γ) P c
-  have hw : Γ ⊢[PRAAx] weight true side (fstT (pairT P c)) e ≐ weight true side P e := by
-    dsimp only [weight, if_true]
-    unfold coefficient
-    have hi : Γ ⊢[PRAAx] inst2 (mobius side) e (succ (fstT (pairT P c))) ≐ inst2 (mobius side) e (succ P) :=
-      congrInst2 (mobius side) (.eqRefl e) (congrSucc hP)
-    exact congrMul (congrMul (congrMul (.eqRefl _) (Common.congrEqb (congrAp2 remF hP (.eqRefl e)) (.eqRefl zero))) hi)
-      (congrAp2 quoF hP (.eqRefl e))
-  have hm : Γ ⊢[PRAAx]
-      eqb (rem (modSub (fstT (pairT P c)) (sndT (pairT P c)) u) (quo (fstT (pairT P c)) e)) zero ≐
-        eqb (rem (modSub P c u) (quo P e)) zero :=
-    Common.congrEqb (congrAp2 remF
-      (congrAp2 remF (congrAdd hc (congrMonus hP (congrAp2 remF (.eqRefl u) hP))) hP)
-      (congrAp2 quoF hP (.eqRefl e))) (.eqRefl zero)
-  exact congrMul hw hm
+  ipra_eval [shiftedMatrix, subst_weight, subst_rem, subst_quo, subst_modSub]
 
 private theorem shifted_dual_row (side : Bool) (u P c : PTm n) :
     Γ ⊢[PRAAx] inst2 (shiftRevB (part side (var 1) (var 0))) u (pairT (pairT P c) P) ≐
@@ -590,7 +548,7 @@ private theorem shifted_dual_row (side : Bool) (u P c : PTm n) :
   refine (row_at _ _ _ _).eqTrans ((shiftedMatrix_at side (S u) e (S P) (S c)).eqTrans ?_)
   refine Prf.eqTrans ?_ (row_at (matrix true side) (modSub (S P) (S c) (S u)) e (S P)).eqSymm
   rw [matrix_at]
-  dsimp only [period, if_true]
+  dsimp only [period, ite_true]
   exact .eqRefl _
 
 /-- Indicator `(v, ⟨d₁, P⟩) ↦ [d₁ ∣ v] · [gcd(v, P) = 1]`. -/
@@ -616,24 +574,7 @@ private def step2ZB3 : ZB3 :=
 private theorem step2Term_at (s₁ s₂ : Bool) (v d₂ d₁ P q₀ : PTm n) :
     Γ ⊢[PRAAx] inst3 (step2Term s₁ s₂) v d₂ (pairT (pairT d₁ P) q₀) ≐
       eqb (rem v d₁) zero * coefficient (mobius s₁) P d₂ * eqb (rem v d₂) zero * part s₂ q₀ v := by
-  let z := pairT (pairT d₁ P) q₀
-  change Γ ⊢[PRAAx] Syn.subst ![v, d₂, z] (step2Term s₁ s₂) ≐ _
-  simp only [step2Term, PTm.subst_mul, subst_eqb, subst_rem, subst_coefficient,
-    subst_part, subst_fstT, subst_sndT, Syn.subst_var, Matrix.cons_val_zero,
-    Matrix.cons_val_one, Matrix.cons_val_two, PTm.subst_zero]
-  have hd₁ : Γ ⊢[PRAAx] fstT (fstT z) ≐ d₁ := (congrFst (fst_pair (pairT d₁ P) q₀)).eqTrans (fst_pair d₁ P)
-  have hP : Γ ⊢[PRAAx] sndT (fstT z) ≐ P := (congrSnd (fst_pair (pairT d₁ P) q₀)).eqTrans (snd_pair d₁ P)
-  have hq₀ : Γ ⊢[PRAAx] sndT z ≐ q₀ := snd_pair (pairT d₁ P) q₀
-  have hc : Γ ⊢[PRAAx] coefficient (mobius s₁) (sndT (fstT z)) d₂ ≐ coefficient (mobius s₁) P d₂ := by
-    unfold coefficient
-    have hi : Γ ⊢[PRAAx] inst2 (mobius s₁) d₂ (succ (sndT (fstT z))) ≐ inst2 (mobius s₁) d₂ (succ P) :=
-      congrInst2 (mobius s₁) (.eqRefl d₂) (congrSucc hP)
-    exact congrMul (congrMul (.eqRefl _) (Common.congrEqb (congrAp2 remF hP (.eqRefl d₂)) (.eqRefl zero))) hi
-  have hp : Γ ⊢[PRAAx] part s₂ (sndT z) v ≐ part s₂ q₀ v := by
-    unfold part
-    exact congrAp2 _ (congrSucc hq₀) (congrPairT hq₀ (.eqRefl v))
-  exact congrMul (congrMul (congrMul
-    (Common.congrEqb (congrAp2 remF (.eqRefl v) hd₁) (.eqRefl zero)) hc) (.eqRefl _)) hp
+  ipra_eval [step2Term, subst_rem, subst_coefficient, subst_part]
 
 private theorem step2ZB3_val (v d₂ d₁ P q₀ : PTm n) :
     ZT.toZ Γ (step2ZB3.val v d₂ (pairT (pairT d₁ P) q₀)) =
@@ -656,31 +597,14 @@ private theorem step2ZB3_val (v d₂ d₁ P q₀ : PTm n) :
 private theorem toZ_scaleZB_ofNat (c : ZB) (k i y : PTm n) :
     ZT.toZ Γ ((ZB.scaleZB c).val i (pairT (pairT k zero) y)) =
       Groth.ι (Q.mk Γ k) * ZT.toZ Γ (c.val i y) := by
-  let z := pairT (pairT k zero) y
-  have ha : Γ ⊢[PRAAx] fstT (fstT z) ≐ k :=
-    (congrFst (fst_pair (pairT k zero) y)).eqTrans (fst_pair k zero)
-  have hb : Γ ⊢[PRAAx] sndT (fstT z) ≐ zero :=
-    (congrSnd (fst_pair (pairT k zero) y)).eqTrans (snd_pair k zero)
-  have hy : Γ ⊢[PRAAx] sndT z ≐ y := snd_pair (pairT k zero) y
-  have hpart : ∀ f g : PTm 2, Γ ⊢[PRAAx]
-      inst2 (addBody (fstT (fstT (var 1)) * sndB f) (sndT (fstT (var 1)) * sndB g)) i z ≐
-        k * inst2 f i y + zero * inst2 g i y := by
-    intro f g
-    rw [inst2_addBody]
-    have em1 : inst2 (fstT (fstT (var 1)) * sndB f) i z =
-        inst2 (fstT (fstT (var 1))) i z * inst2 (sndB f) i z := by simp [inst2]
-    have em2 : inst2 (sndT (fstT (var 1)) * sndB g) i z =
-        inst2 (sndT (fstT (var 1))) i z * inst2 (sndB g) i z := by simp [inst2]
-    rw [em1, em2, inst2_sndB, inst2_sndB]
-    have ea : inst2 (fstT (fstT (var 1))) i z = fstT (fstT z) := by simp [inst2]
-    have eb : inst2 (sndT (fstT (var 1))) i z = sndT (fstT z) := by simp [inst2]
-    rw [ea, eb]
-    exact congrAdd (congrMul ha (congrInst2 f (.eqRefl i) hy))
-      (congrMul hb (congrInst2 g (.eqRefl i) hy))
-  rw [ZB.toZ_val, ZB.toZ_val]
-  dsimp only [ZB.scaleZB]
-  rw [natEq (hpart c.pos c.neg), natEq (hpart c.neg c.pos)]
-  simp only [Q.mk_add, Q.mk_mul, Q.mk_zero, map_add, map_mul, map_zero]; ring
+  have component (f g : PTm 2) : Γ ⊢[PRAAx]
+      inst2 (addBody (fstT (fstT (var 1)) * sndB f) (sndT (fstT (var 1)) * sndB g))
+        i (pairT (pairT k zero) y) ≐ k * inst2 f i y + zero * inst2 g i y := by
+    ipra_eval! [addBody, sndB]
+  have h : Γ ⊢[PRAAx] ZT.eq ((ZB.scaleZB c).val i (pairT (pairT k zero) y))
+      (ZT.ofNat k * c.val i y) :=
+    ZT.eq_of_parts (component c.pos c.neg) (component c.neg c.pos)
+  rw [ZT.toZ_eq h, ZT.toZ_mul, ZT.toZ_ofNat]
 
 /-- Master shifted subgroup convolution identity:
 `φ(q₀) · F₁ · ∑_{u < P} [F₁ ∣ u] · C_P(modSub P c u) = P · ∑_{v < P} [d₁ ∣ v] · [gcd(v, P) = 1] · C_{q₀}(v)`
@@ -1217,30 +1141,7 @@ private def idemZB3 : ZB3 :=
 private theorem idemTerm_at (s₁ s₂ : Bool) (u d₁ P c : PTm n) :
     Γ ⊢[PRAAx] inst3 (idemTerm s₁ s₂) u d₁ (pairT P c) ≐
       weight true s₁ P d₁ * eqb (rem u (quo P d₁)) zero * part s₂ P (modSub P c u) := by
-  change Γ ⊢[PRAAx] Syn.subst ![u, d₁, pairT P c] (idemTerm s₁ s₂) ≐ _
-  simp only [idemTerm, PTm.subst_mul, subst_weight, subst_eqb, subst_rem, subst_quo,
-    subst_part, subst_modSub, subst_fstT, subst_sndT, Syn.subst_var, Matrix.cons_val_zero,
-    Matrix.cons_val_one, Matrix.cons_val_two, PTm.subst_zero]
-  have hP := fst_pair (Γ := Γ) P c
-  have hc := snd_pair (Γ := Γ) P c
-  have hw : Γ ⊢[PRAAx] weight true s₁ (fstT (pairT P c)) d₁ ≐ weight true s₁ P d₁ := by
-    dsimp only [weight, if_true]
-    unfold coefficient
-    have hi : Γ ⊢[PRAAx] inst2 (mobius s₁) d₁ (succ (fstT (pairT P c))) ≐ inst2 (mobius s₁) d₁ (succ P) :=
-      congrInst2 (mobius s₁) (.eqRefl d₁) (congrSucc hP)
-    exact congrMul (congrMul (congrMul (.eqRefl _)
-      (Common.congrEqb (congrAp2 remF hP (.eqRefl d₁)) (.eqRefl zero))) hi)
-      (congrAp2 quoF hP (.eqRefl d₁))
-  have hm : Γ ⊢[PRAAx] eqb (rem u (quo (fstT (pairT P c)) d₁)) zero ≐
-      eqb (rem u (quo P d₁)) zero :=
-    Common.congrEqb (congrAp2 remF (.eqRefl u) (congrAp2 quoF hP (.eqRefl d₁))) (.eqRefl zero)
-  have hms : Γ ⊢[PRAAx] modSub (fstT (pairT P c)) (sndT (pairT P c)) u ≐ modSub P c u :=
-    congrAp2 remF (congrAdd hc (congrMonus hP (congrAp2 remF (.eqRefl u) hP))) hP
-  have hp : Γ ⊢[PRAAx] part s₂ (fstT (pairT P c)) (modSub (fstT (pairT P c)) (sndT (pairT P c)) u) ≐
-      part s₂ P (modSub P c u) := by
-    unfold part
-    exact congrAp2 _ (congrSucc hP) (congrPairT hP hms)
-  exact congrMul (congrMul hw hm) hp
+  ipra_eval [idemTerm, subst_weight, subst_rem, subst_quo, subst_part, subst_modSub]
 
 private theorem idemZB3_val (u d₁ P c : PTm n) :
     ZT.toZ Γ (idemZB3.val u d₁ (pairT P c)) =
@@ -1331,14 +1232,14 @@ theorem projector_idempotent {P : PTm n} (hp : Γ ⊢[PRAAx] le one P) (c : PTm 
       have hmuP1 : Γ ⊢[PRAAx] muP (succ P) one ≐ one := hb1.andE₁.eqTrans hmp1
       have hmuN1 : Γ ⊢[PRAAx] muN (succ P) one ≐ zero := hb1.andE₂.eqTrans hmn1
       have hwt : Γ ⊢[PRAAx] weight true true P one ≐ P := by
-        dsimp only [weight, if_true]
+        dsimp only [weight, ite_true]
         unfold coefficient
         have hi : inst2 (mobius true) one (succ P) = muP (succ P) one := by
           simp [mobius, positiveMobius, inst2]
         rw [hi]
         exact (congrMul (congrMul (congrMul hsg1 hrem1) hmuP1) hquo1).eqTrans (by ipra_ring)
       have hwf : Γ ⊢[PRAAx] weight true false P one ≐ zero := by
-        dsimp only [weight, if_true]
+        dsimp only [weight, ite_true]
         unfold coefficient
         have hi : inst2 (mobius false) one (succ P) = muN (succ P) one := by
           simp [mobius, negativeMobius, inst2]
@@ -1460,32 +1361,7 @@ private theorem fiberTerm_at (s₁ s₂ : Bool) (u e g M P c : PTm n) :
       coefficient (mobius s₁) M e *
         (eqb (rem u g) zero * eqb (rem (quo u g) e) zero) *
         part s₂ P (modSub P c u) := by
-  let z := pairT (pairT g M) (pairT P c)
-  change Γ ⊢[PRAAx] Syn.subst ![u, e, z] (fiberTerm s₁ s₂) ≐ _
-  simp only [fiberTerm, PTm.subst_mul, subst_coefficient, subst_eqb, subst_rem, subst_quo,
-    subst_part, subst_modSub, subst_fstT, subst_sndT, Syn.subst_var, Matrix.cons_val_zero,
-    Matrix.cons_val_one, Matrix.cons_val_two, PTm.subst_zero]
-  have hg : Γ ⊢[PRAAx] fstT (fstT z) ≐ g := (congrFst (fst_pair _ _)).eqTrans (fst_pair g M)
-  have hM : Γ ⊢[PRAAx] sndT (fstT z) ≐ M := (congrSnd (fst_pair _ _)).eqTrans (snd_pair g M)
-  have hP : Γ ⊢[PRAAx] fstT (sndT z) ≐ P := (congrFst (snd_pair _ _)).eqTrans (fst_pair P c)
-  have hc : Γ ⊢[PRAAx] sndT (sndT z) ≐ c := (congrSnd (snd_pair _ _)).eqTrans (snd_pair P c)
-  have hcf : Γ ⊢[PRAAx] coefficient (mobius s₁) (sndT (fstT z)) e ≐ coefficient (mobius s₁) M e := by
-    unfold coefficient
-    have hi : Γ ⊢[PRAAx] inst2 (mobius s₁) e (succ (sndT (fstT z))) ≐ inst2 (mobius s₁) e (succ M) :=
-      congrInst2 (mobius s₁) (.eqRefl e) (congrSucc hM)
-    exact congrMul (congrMul (.eqRefl _) (Common.congrEqb (congrAp2 remF hM (.eqRefl e)) (.eqRefl zero))) hi
-  have hm1 : Γ ⊢[PRAAx] eqb (rem u (fstT (fstT z))) zero ≐ eqb (rem u g) zero :=
-    Common.congrEqb (congrAp2 remF (.eqRefl u) hg) (.eqRefl zero)
-  have hm2 : Γ ⊢[PRAAx] eqb (rem (quo u (fstT (fstT z))) e) zero ≐
-      eqb (rem (quo u g) e) zero :=
-    Common.congrEqb (congrAp2 remF (congrAp2 quoF (.eqRefl u) hg) (.eqRefl e)) (.eqRefl zero)
-  have hms : Γ ⊢[PRAAx] modSub (fstT (sndT z)) (sndT (sndT z)) u ≐ modSub P c u :=
-    congrAp2 remF (congrAdd hc (congrMonus hP (congrAp2 remF (.eqRefl u) hP))) hP
-  have hp : Γ ⊢[PRAAx] part s₂ (fstT (sndT z)) (modSub (fstT (sndT z)) (sndT (sndT z)) u) ≐
-      part s₂ P (modSub P c u) := by
-    unfold part
-    exact congrAp2 _ (congrSucc hP) (congrPairT hP hms)
-  exact congrMul (congrMul hcf (congrMul hm1 hm2)) hp
+  ipra_eval [fiberTerm, subst_coefficient, subst_rem, subst_quo, subst_part, subst_modSub]
 
 private theorem fiberZB3_val (u e g M P c : PTm n) :
     ZT.toZ Γ (fiberZB3.val u e (pairT (pairT g M) (pairT P c))) =
@@ -1856,8 +1732,6 @@ private theorem divisorReadoutBody_val (Y : ZB) (P y g : PTm n) :
         ZT.toZ Γ (Y.val (rem g P) y) *
         ZT.toZ Γ (signed (quo P g) one) := by
   let z := pairT P y
-  have hP := fst_pair (Γ := Γ) P y
-  have hy := snd_pair (Γ := Γ) P y
   have hval_eq : (divisorReadoutBody Y).val g z =
       ZT.ofNat (sg g * eqb (rem (fstT z) g) zero) *
         Y.val (rem g (fstT z)) (sndT z) *
@@ -1867,18 +1741,11 @@ private theorem divisorReadoutBody_val (Y : ZB) (P y g : PTm n) :
       PTm.subst_mul, subst_sg_local, subst_eqb, subst_rem, subst_quo, subst_fstT, subst_sndT,
       Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, PTm.subst_zero,
       one, ConciseIPRA.PTm.subst_succ]
-  rw [hval_eq, ZT.toZ_mul, ZT.toZ_mul, ZT.toZ_ofNat]
-  have hm : Γ ⊢[PRAAx] sg g * eqb (rem (fstT z) g) zero ≐ sg g * eqb (rem P g) zero :=
-    congrMul (.eqRefl _) (Common.congrEqb (congrAp2 remF hP (.eqRefl g)) (.eqRefl zero))
-  have hy_eq : Γ ⊢[PRAAx] ZT.eq (Y.val (rem g (fstT z)) (sndT z)) (Y.val (rem g P) y) :=
-    ZT.eq_of_parts
-      (congrInst2 Y.pos (congrAp2 remF (.eqRefl g) hP) hy)
-      (congrInst2 Y.neg (congrAp2 remF (.eqRefl g) hP) hy)
-  have hs_eq : Γ ⊢[PRAAx] ZT.eq (signed (quo (fstT z) g) one) (signed (quo P g) one) :=
-    ZT.eq_of_parts
-      (congrAp2 _ (congrSucc (congrAp2 quoF hP (.eqRefl g))) (congrPairT (congrAp2 quoF hP (.eqRefl g)) (.eqRefl one)))
-      (congrAp2 _ (congrSucc (congrAp2 quoF hP (.eqRefl g))) (congrPairT (congrAp2 quoF hP (.eqRefl g)) (.eqRefl one)))
-  rw [natEq hm, ZT.toZ_eq hy_eq, ZT.toZ_eq hs_eq]
+  have h : Γ ⊢[PRAAx] ZT.eq ((divisorReadoutBody Y).val g z)
+      (ZT.ofNat (sg g * eqb (rem P g) zero) * Y.val (rem g P) y * signed (quo P g) one) := by
+    rw [hval_eq]
+    apply ZT.eq_of_parts <;> ipra_pair_simp
+  rw [ZT.toZ_eq h, ZT.toZ_mul, ZT.toZ_mul, ZT.toZ_ofNat]
 
 /-- `(u, g, ⟨⟨P, c⟩, y⟩) ↦ [gcd(u, P) = g] * Y_s₁(g mod P, y) * part s₂ P (modSub P c u)`. -/
 private def readoutTerm (Y : ZB) (s₁ s₂ : Bool) : PTm 3 :=
@@ -1898,23 +1765,7 @@ private theorem readoutTerm_at (Y : ZB) (s₁ s₂ : Bool) (u g P c y : PTm n) :
       eqb (gcd u P) g *
         inst2 (if s₁ then Y.pos else Y.neg) (rem g P) y *
         part s₂ P (modSub P c u) := by
-  let z := pairT (pairT P c) y
-  change Γ ⊢[PRAAx] Syn.subst ![u, g, z] (readoutTerm Y s₁ s₂) ≐ _
-  simp only [readoutTerm, PTm.subst_mul, subst_eqb, subst_gcd, subst_inst2,
-    subst_rem, subst_part, subst_modSub, subst_fstT, subst_sndT,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two]
-  have hP : Γ ⊢[PRAAx] fstT (fstT z) ≐ P := (congrFst (fst_pair (pairT P c) y)).eqTrans (fst_pair P c)
-  have hc : Γ ⊢[PRAAx] sndT (fstT z) ≐ c := (congrSnd (fst_pair (pairT P c) y)).eqTrans (snd_pair P c)
-  have hy : Γ ⊢[PRAAx] sndT z ≐ y := snd_pair (pairT P c) y
-  have hm := Common.congrEqb (DiophantineNumberTheory.QuarticStep.congrGcd (.eqRefl u) hP) (.eqRefl g)
-  have hy_part := congrInst2 (if s₁ then Y.pos else Y.neg) (congrAp2 remF (.eqRefl g) hP) hy
-  have hms : Γ ⊢[PRAAx] modSub (fstT (fstT z)) (sndT (fstT z)) u ≐ modSub P c u :=
-    congrAp2 remF (congrAdd hc (congrMonus hP (congrAp2 remF (.eqRefl u) hP))) hP
-  have hp : Γ ⊢[PRAAx] part s₂ (fstT (fstT z)) (modSub (fstT (fstT z)) (sndT (fstT z)) u) ≐
-      part s₂ P (modSub P c u) := by
-    unfold part
-    exact congrAp2 _ (congrSucc hP) (congrPairT hP hms)
-  exact congrMul (congrMul hm hy_part) hp
+  ipra_eval! [readoutTerm, subst_gcd, subst_inst2, subst_rem, subst_part, subst_modSub]
 
 private theorem readoutZB3_val (Y : ZB) (u g P c y : PTm n) :
     ZT.toZ Γ ((readoutZB3 Y).val u g (pairT (pairT P c) y)) =
@@ -1930,7 +1781,7 @@ private theorem readoutZB3_val (Y : ZB) (u g P c y : PTm n) :
   simp only [Q.mk_add, map_add]
   rw [natEq (readoutTerm_at Y true true u g P c y), natEq (readoutTerm_at Y false false u g P c y),
     natEq (readoutTerm_at Y true false u g P c y), natEq (readoutTerm_at Y false true u g P c y)]
-  simp only [if_true, Bool.false_eq_true, if_false, ZT.toZ, ZB.val, signed, Q.mk_mul, map_mul]
+  simp only [ite_true, Bool.false_eq_true, ite_false, ZT.toZ, ZB.val, signed, Q.mk_mul, map_mul]
   ring
 
 /-- Explicit Möbius-divisor scalar readout for a unit-invariant signed vector `Y` modulo `P`:
