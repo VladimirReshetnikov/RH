@@ -1,3 +1,5 @@
+import IPRADerivations.Core.Rec2Tactic
+import IPRADerivations.Foundations.SequenceLookupTactic
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalMatrixIntegralityTactic
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBitSelector
 import IPRADerivations.Core.Chain
@@ -39,17 +41,16 @@ namespace LeanProofs.IPRA.Analysis.RationalLocalEigenvalueCount
 
 open_ipra
 open RationalMatrixTraceAndProjectors (matSub_anti)
-open LeanProofs.IPRA (one two inst2 inst3 subst_inst2 rec2_zero rec2_succ)
+open LeanProofs.IPRA (one two inst2 subst_inst2)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val)
 open LeanProofs.IPRA.AnalyticNumberTheory.FactorVector (subst_val)
 open LeanProofs.IPRA.AnalyticNumberTheory.ValuationMul (val_congr val_one val_zero_of_not_dvd)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs subst_zabs zabs_ofNat zabs_neg)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence
-  sequence_decode)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalFiberVandermonde (table subst_table table_lookup)
+open GaussianRationalFiberVandermonde (table subst_table)
 open GaussianRationalHorner (qzero scalar_congr)
 open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_left)
 open GaussianRationalSyntheticBounds (natCode subst_natCode natCode_represents)
@@ -63,7 +64,7 @@ open RationalSupMetric (numeratorOf denominatorOf subst_numeratorOf subst_denomi
 open RationalArgmin (rationalEq subst_rationalEq)
 open RationalAlgebra
   (add_congr multiply_congr multiply_associative multiply_commutative multiply_add multiply_negative)
-open RationalArithmetic (multiply negative subst_add subst_multiply subst_negative)
+open RationalArithmetic (multiply negative subst_multiply subst_negative)
 open RationalDivision
   (divide subtract subtract_congr reciprocal subst_reciprocal multiply_reciprocal_right multiply_one_right
    multiply_zero_right subtract_self subtract_zero_right rationalEq_of_eq rationalEq_refl rationalEq_symm
@@ -81,14 +82,14 @@ open RationalPrimeValuationOrder
   (not_dvd_one_of_prime value_one atLeast_mono atLeast_zero_of_integral atLeast_of_rationalEq_zero
    atLeast_multiply atLeast_divide zle_refl zle_congr zle_antisymm)
 open RationalMatrixAlgebra
-  (isEq subst_isEq isEq_congr isEq_cases isEq_of_eq isEq_of_ne isLt subst_isLt isLt_cases isLt_of_lt
-   isLt_of_le condVal subst_condVal condVal_congr condVal_one condVal_zero cell_congr subst_succ_eq_shift
-   subst_up_shift identityMat subst_identityMat identityMat_diag identityMat_off matEq matEq_intro matEq_at
-   matEq_refl matEq_symm matEq_trans matEq_of_eq subst_matEq matMul matMul_congr_left matMul_congr_right
-   matMul_assoc matMul_id_left matMul_id_right subst_matMul matMul_cell_embedding qsum_single_term diagMat
-   subst_diagMat integralRect_diagMat matMul_diag_left matMul_diag_right integralRect integralRect_intro
-   integralRect_at integralRect_congr integralRect_congr_matEq integral_congr integralRect_matMul
-   integralRect_identityMat integralMatrix_of_integralRect subst_integralRect unimodular)
+  (isEq subst_isEq isEq_cases isEq_of_eq isEq_of_ne isLt subst_isLt isLt_cases isLt_of_lt isLt_of_le condVal
+   subst_condVal condVal_one condVal_zero cell_congr subst_succ_eq_shift subst_up_shift identityMat
+   subst_identityMat identityMat_diag identityMat_off matEq matEq_intro matEq_at matEq_refl matEq_symm
+   matEq_trans matEq_of_eq subst_matEq matMul matMul_congr_left matMul_congr_right matMul_assoc
+   matMul_id_left matMul_id_right subst_matMul matMul_cell_embedding qsum_single_term diagMat subst_diagMat
+   integralRect_diagMat matMul_diag_left matMul_diag_right integralRect integralRect_intro integralRect_at
+   integralRect_congr integralRect_congr_matEq integral_congr integralRect_matMul integralRect_identityMat
+   integralMatrix_of_integralRect subst_integralRect unimodular)
 open RationalBlockMatrices (subMat subst_subMat subMat_at)
 open RationalBlockTriangular
   (zeroMat subst_zeroMat zeroMat_at matNeg subst_matNeg integralRect_matNeg matAdd subst_matAdd
@@ -437,20 +438,9 @@ def badResidueBody : PTm 2 :=
 def badResidueParam (p U m : PTm n) : PTm n := pairT p (pairT U m)
 ipra_subst badResidueParam [subst_pairT]
 
-private theorem badResidueParam_unpack (p U m : PTm n) :
-    Γ ⊢[PRAAx] fstT (badResidueParam p U m) ≐ p ⋏
-      fstT (sndT (badResidueParam p U m)) ≐ U ⋏
-      sndT (sndT (badResidueParam p U m)) ≐ m := by
-  have s1 : Γ ⊢[PRAAx] sndT (badResidueParam p U m) ≐ pairT U m := snd_pair p (pairT U m)
-  exact .andI (fst_pair p _)
-    (.andI ((congrFst s1).eqTrans (fst_pair U m)) ((congrSnd s1).eqTrans (snd_pair U m)))
-
 theorem badResidueBody_at (p U m a : PTm n) :
     Γ ⊢[PRAAx] inst2 badResidueBody a (badResidueParam p U m) ≐ badResidueBit p U m a := by
-  have u := badResidueParam_unpack (Γ := Γ) p U m
-  simp only [badResidueBody, inst2, subst_badResidueBit, subst_fstT, subst_sndT, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one]
-  exact badResidueBit_congr u.andE₁ u.andE₂.andE₁ u.andE₂.andE₂ (.eqRefl a)
+  ipra_eval [badResidueBody, badResidueParam, subst_badResidueBit]
 
 /-- Number of bad residues `a < N` for `charMat a U m` modulo `p`. -/
 def badResidueCount (p U m N : PTm n) : PTm n :=
@@ -969,39 +959,12 @@ private theorem peDivRect_scale_integral {p e s A M N : PTm n} (hp : Γ ⊢[PRAA
   exact integralRect_congr_matEq p _ _ M N hp (wellFormedRect_scaleMat _ _ M N) heq
     (integralRect_scaleMat p s (scaleMat (pInvPow p e) A M N) M N hp hs hA)
 
-private theorem nthBadResidue_congr {p p' U U' m m' N N' idx idx' : PTm n}
-    (hp : Γ ⊢[PRAAx] p ≐ p') (hU : Γ ⊢[PRAAx] U ≐ U')
-    (hm : Γ ⊢[PRAAx] m ≐ m') (hN : Γ ⊢[PRAAx] N ≐ N') (hidx : Γ ⊢[PRAAx] idx ≐ idx') :
-    Γ ⊢[PRAAx] nthBadResidue p U m N idx ≐ nthBadResidue p' U' m' N' idx' := by
-  ipra_congr (nthBadResidue (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-    with [hp, hU, hm, hN, hidx] using [subst_nthBadResidue]
-
-private theorem eigenRow_congr {p p' a a' U U' m m' : PTm n}
-    (hp : Γ ⊢[PRAAx] p ≐ p') (ha : Γ ⊢[PRAAx] a ≐ a')
-    (hU : Γ ⊢[PRAAx] U ≐ U') (hm : Γ ⊢[PRAAx] m ≐ m') :
-    Γ ⊢[PRAAx] eigenRow p a U m ≐ eigenRow p' a' U' m' := by
-  ipra_congr (eigenRow (var 0) (var 1) (var 2) (var 3) : PTm 4)
-    with [hp, ha, hU, hm] using [subst_eigenRow]
-
 /-! ### Stacking bad-residue left eigenvectors and intertwining mod `p` -/
 
 private def eigenMatParam (p U m N : PTm n) : PTm n :=
   pairT p (pairT U (pairT m N))
 
 ipra_subst eigenMatParam [subst_pairT]
-
-private theorem eigenMatParam_unpack (p U m N : PTm n) :
-    let param := eigenMatParam p U m N
-    Γ ⊢[PRAAx] fstT param ≐ p ⋏ fstT (sndT param) ≐ U ⋏
-      fstT (sndT (sndT param)) ≐ m ⋏ sndT (sndT (sndT param)) ≐ N := by
-  intro param
-  have hp : Γ ⊢[PRAAx] fstT param ≐ p := fst_pair p _
-  have hs1 : Γ ⊢[PRAAx] sndT param ≐ pairT U (pairT m N) := snd_pair p _
-  have hU : Γ ⊢[PRAAx] fstT (sndT param) ≐ U := (congrFst hs1).eqTrans (fst_pair U _)
-  have hs2 : Γ ⊢[PRAAx] sndT (sndT param) ≐ pairT m N := (congrSnd hs1).eqTrans (snd_pair U _)
-  have hm : Γ ⊢[PRAAx] fstT (sndT (sndT param)) ≐ m := (congrFst hs2).eqTrans (fst_pair m N)
-  have hN : Γ ⊢[PRAAx] sndT (sndT (sndT param)) ≐ N := (congrSnd hs2).eqTrans (snd_pair m N)
-  exact .andI hp (.andI hU (.andI hm hN))
 
 private def eigenMatBody : PTm 3 :=
   let i := var 0; let j := var 1; let param := var 2
@@ -1021,17 +984,7 @@ theorem eigenMatrix_at (p U m N i j : PTm n)
     (hi : Γ ⊢[PRAAx] lt i (badResidueCount p U m N)) (hj : Γ ⊢[PRAAx] lt j m) :
     Γ ⊢[PRAAx] cell (eigenMatrix p U m N) i j ≐
       cell (eigenRow p (nthBadResidue p U m N i) U m) zero j := by
-  refine (table_lookup eigenMatBody (badResidueCount p U m N) m (eigenMatParam p U m N) i j hi hj).eqTrans ?_
-  have un := eigenMatParam_unpack (Γ := Γ) p U m N
-  have hp := un.andE₁
-  have hU := un.andE₂.andE₁
-  have hm := un.andE₂.andE₂.andE₁
-  have hN := un.andE₂.andE₂.andE₂
-  simp only [eigenMatBody, inst3, subst_cell, subst_eigenRow, subst_nthBadResidue,
-    subst_fstT, subst_sndT, PTm.subst_zero, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two]
-  exact cell_congr (eigenRow_congr hp (nthBadResidue_congr hp hU hm hN (.eqRefl i)) hU hm)
-    (.eqRefl zero) (.eqRefl j)
+  ipra_table hi hj [eigenMatBody, eigenMatParam, subst_cell, subst_eigenRow, subst_nthBadResidue]
 
 theorem integralRect_eigenMatrix (p U m N : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hU : Γ ⊢[PRAAx] integralRect p U m m) (hm : Γ ⊢[PRAAx] lt zero m) :
@@ -1105,15 +1058,7 @@ theorem eigenValVec_at (p U m N i : PTm n)
     (hi : Γ ⊢[PRAAx] lt i (badResidueCount p U m N)) :
     Γ ⊢[PRAAx] entry (eigenValVec p U m N) i ≐
       scalarOfNat (nthBadResidue p U m N i) := by
-  refine (sequence_decode eigenValVecBody hi).eqTrans ?_
-  have un := eigenMatParam_unpack (Γ := Γ) p U m N
-  have hp := un.andE₁
-  have hU := un.andE₂.andE₁
-  have hm := un.andE₂.andE₂.andE₁
-  have hN := un.andE₂.andE₂.andE₂
-  simp only [eigenValVecBody, inst2, subst_scalarOfNat, subst_nthBadResidue, subst_fstT, subst_sndT,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  exact scalarOfNat_congr (nthBadResidue_congr hp hU hm hN (.eqRefl i))
+  ipra_seq hi [eigenValVecBody, eigenMatParam, subst_scalarOfNat, subst_nthBadResidue]
 
 theorem integralRect_eigenDiagMat (p U m N : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
     Γ ⊢[PRAAx] integralRect p (eigenDiagMat p U m N) (badResidueCount p U m N)
@@ -1203,44 +1148,10 @@ private def filterParam (p U m N i c : PTm n) : PTm n :=
 
 ipra_subst filterParam [subst_pairT]
 
-private theorem filterParam_unpack (p U m N i c : PTm n) :
-    let param := filterParam p U m N i c
-    Γ ⊢[PRAAx] fstT (fstT param) ≐ p ⋏ sndT (fstT param) ≐ U ⋏
-      fstT (fstT (sndT param)) ≐ m ⋏ sndT (fstT (sndT param)) ≐ N ⋏
-      fstT (sndT (sndT param)) ≐ i ⋏ sndT (sndT (sndT param)) ≐ c := by
-  intro param
-  have hL : Γ ⊢[PRAAx] fstT param ≐ pairT p U := fst_pair _ _
-  have hR : Γ ⊢[PRAAx] sndT param ≐ pairT (pairT m N) (pairT i c) := snd_pair _ _
-  have hp : Γ ⊢[PRAAx] fstT (fstT param) ≐ p := (congrFst hL).eqTrans (fst_pair p U)
-  have hU : Γ ⊢[PRAAx] sndT (fstT param) ≐ U := (congrSnd hL).eqTrans (snd_pair p U)
-  have hmN : Γ ⊢[PRAAx] fstT (sndT param) ≐ pairT m N := (congrFst hR).eqTrans (fst_pair _ _)
-  have hic : Γ ⊢[PRAAx] sndT (sndT param) ≐ pairT i c := (congrSnd hR).eqTrans (snd_pair _ _)
-  have hm : Γ ⊢[PRAAx] fstT (fstT (sndT param)) ≐ m := (congrFst hmN).eqTrans (fst_pair m N)
-  have hN : Γ ⊢[PRAAx] sndT (fstT (sndT param)) ≐ N := (congrSnd hmN).eqTrans (snd_pair m N)
-  have hi : Γ ⊢[PRAAx] fstT (sndT (sndT param)) ≐ i := (congrFst hic).eqTrans (fst_pair i c)
-  have hc : Γ ⊢[PRAAx] sndT (sndT (sndT param)) ≐ c := (congrSnd hic).eqTrans (snd_pair i c)
-  exact .andI hp (.andI hU (.andI hm (.andI hN (.andI hi hc))))
-
 private def filterUnitParam (p U m N i : PTm n) : PTm n :=
   pairT (pairT p U) (pairT (pairT m N) i)
 
 ipra_subst filterUnitParam [subst_pairT]
-
-private theorem filterUnitParam_unpack (p U m N i : PTm n) :
-    let param := filterUnitParam p U m N i
-    Γ ⊢[PRAAx] fstT (fstT param) ≐ p ⋏ sndT (fstT param) ≐ U ⋏
-      fstT (fstT (sndT param)) ≐ m ⋏ sndT (fstT (sndT param)) ≐ N ⋏
-      sndT (sndT param) ≐ i := by
-  intro param
-  have hL : Γ ⊢[PRAAx] fstT param ≐ pairT p U := fst_pair _ _
-  have hR : Γ ⊢[PRAAx] sndT param ≐ pairT (pairT m N) i := snd_pair _ _
-  have hp : Γ ⊢[PRAAx] fstT (fstT param) ≐ p := (congrFst hL).eqTrans (fst_pair p U)
-  have hU : Γ ⊢[PRAAx] sndT (fstT param) ≐ U := (congrSnd hL).eqTrans (snd_pair p U)
-  have hmN : Γ ⊢[PRAAx] fstT (sndT param) ≐ pairT m N := (congrFst hR).eqTrans (fst_pair _ _)
-  have hm : Γ ⊢[PRAAx] fstT (fstT (sndT param)) ≐ m := (congrFst hmN).eqTrans (fst_pair m N)
-  have hN : Γ ⊢[PRAAx] sndT (fstT (sndT param)) ≐ N := (congrSnd hmN).eqTrans (snd_pair m N)
-  have hi : Γ ⊢[PRAAx] sndT (sndT param) ≐ i := (congrSnd hR).eqTrans (snd_pair _ _)
-  exact .andI hp (.andI hU (.andI hm (.andI hN hi)))
 
 private def filterRowBase : PTm 1 := sndT (sndT (sndT (var 0)))
 
@@ -1264,10 +1175,7 @@ ipra_subst filterRowPrefix [subst_ap2, subst_filterParam]
 
 private theorem filterRowPrefix_zero (p U m N i c : PTm n) :
     Γ ⊢[PRAAx] filterRowPrefix p U m N i c zero ≐ c := by
-  have un := filterParam_unpack (Γ := Γ) p U m N i c
-  refine (rec2_zero (Γ := Γ) filterRowBase filterRowStep (filterParam p U m N i c)).eqTrans ?_
-  simpa only [filterRowBase, subst_sndT, Syn.subst_var, Matrix.cons_val_zero] using
-    un.andE₂.andE₂.andE₂.andE₂.andE₂
+  ipra_rec2 [filterParam]
 
 private theorem filterRowPrefix_succ (p U m N i c t : PTm n) :
     Γ ⊢[PRAAx] filterRowPrefix p U m N i c (succ t) ≐
@@ -1278,31 +1186,9 @@ private theorem filterRowPrefix_succ (p U m N i c t : PTm n) :
           (scaleMat (scalarOfNat (nthBadResidue p U m N t)) (filterRowPrefix p U m N i c t) one
             (badResidueCount p U m N))
           one (badResidueCount p U m N)) := by
-  have un := filterParam_unpack (Γ := Γ) p U m N i c
-  have hp := un.andE₁
-  have hU := un.andE₂.andE₁
-  have hm := un.andE₂.andE₂.andE₁
-  have hN := un.andE₂.andE₂.andE₂.andE₁
-  have hi := un.andE₂.andE₂.andE₂.andE₂.andE₁
-  have hrec : Γ ⊢[PRAAx] filterRowPrefix p U m N i c (succ t) ≐
-      Syn.subst ![t, filterRowPrefix p U m N i c t, filterParam p U m N i c] filterRowStep :=
-    rec2_succ (Γ := Γ) filterRowBase filterRowStep t (filterParam p U m N i c)
-  refine hrec.eqTrans ?_
-  simp only [filterRowStep, subst_condVal, subst_isEq, subst_matSub, subst_matMul,
-    subst_eigenDiagMat, subst_scaleMat, subst_scalarOfNat, subst_nthBadResidue, subst_badResidueCount,
-    subst_fstT, subst_sndT, subst_one, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two]
-  refine condVal_congr (isEq_congr (.eqRefl t) hi) (.eqRefl _) ?_
-  ipra_congr
-    (matSub (matMul (var 5) (eigenDiagMat (var 0) (var 1) (var 2) (var 3)) one
-        (badResidueCount (var 0) (var 1) (var 2) (var 3))
-        (badResidueCount (var 0) (var 1) (var 2) (var 3)))
-      (scaleMat (scalarOfNat (nthBadResidue (var 0) (var 1) (var 2) (var 3) (var 4))) (var 5) one
-        (badResidueCount (var 0) (var 1) (var 2) (var 3)))
-      one (badResidueCount (var 0) (var 1) (var 2) (var 3)) : PTm 6)
-    with [hp, hU, hm, hN, .eqRefl t, .eqRefl (filterRowPrefix p U m N i c t)]
-    using [subst_matSub, subst_matMul, subst_eigenDiagMat, subst_scaleMat, subst_scalarOfNat,
-      subst_nthBadResidue, subst_badResidueCount, subst_one]
+  ipra_rec2 [filterParam, subst_condVal, subst_isEq, subst_matSub,
+    subst_matMul, subst_eigenDiagMat, subst_scaleMat, subst_scalarOfNat, subst_nthBadResidue,
+    subst_badResidueCount, subst_one]
 
 private def filterUnitBase : PTm 1 := scalarOne
 
@@ -1323,38 +1209,16 @@ def filterUnitPrefix (p U m N i t : PTm n) : PTm n :=
 ipra_subst filterUnitPrefix [subst_ap2, subst_filterUnitParam]
 
 private theorem filterUnitPrefix_zero (p U m N i : PTm n) :
-    Γ ⊢[PRAAx] filterUnitPrefix p U m N i zero ≐ scalarOne :=
-  (rec2_zero (Γ := Γ) filterUnitBase filterUnitStep (filterUnitParam p U m N i)).eqTrans (by
-    simp only [filterUnitBase, subst_scalarOne]; exact .eqRefl scalarOne)
-
-private theorem subst_subtract {l : ℕ} (σ : Fin n → PTm l) (a b : PTm n) :
-    Syn.subst σ (subtract a b) = subtract (Syn.subst σ a) (Syn.subst σ b) := by
-  simp only [subtract, subst_add, subst_negative]
+    Γ ⊢[PRAAx] filterUnitPrefix p U m N i zero ≐ scalarOne := by
+  ipra_rec2 [subst_scalarOne]
 
 private theorem filterUnitPrefix_succ (p U m N i t : PTm n) :
     Γ ⊢[PRAAx] filterUnitPrefix p U m N i (succ t) ≐
       condVal (isEq t i) (filterUnitPrefix p U m N i t)
         (multiply (filterUnitPrefix p U m N i t)
           (subtract (scalarOfNat (nthBadResidue p U m N i)) (scalarOfNat (nthBadResidue p U m N t)))) := by
-  have un := filterUnitParam_unpack (Γ := Γ) p U m N i
-  have hp := un.andE₁
-  have hU := un.andE₂.andE₁
-  have hm := un.andE₂.andE₂.andE₁
-  have hN := un.andE₂.andE₂.andE₂.andE₁
-  have hi := un.andE₂.andE₂.andE₂.andE₂
-  have hrec : Γ ⊢[PRAAx] filterUnitPrefix p U m N i (succ t) ≐
-      Syn.subst ![t, filterUnitPrefix p U m N i t, filterUnitParam p U m N i] filterUnitStep :=
-    rec2_succ (Γ := Γ) filterUnitBase filterUnitStep t (filterUnitParam p U m N i)
-  refine hrec.eqTrans ?_
-  simp only [filterUnitStep, subst_condVal, subst_isEq, subst_multiply, subst_subtract,
-    subst_scalarOfNat, subst_nthBadResidue, subst_fstT, subst_sndT, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two]
-  refine condVal_congr (isEq_congr (.eqRefl t) hi) (.eqRefl _) ?_
-  ipra_congr
-    (multiply (var 5) (subtract (scalarOfNat (nthBadResidue (var 0) (var 1) (var 2) (var 3) (var 4)))
-      (scalarOfNat (nthBadResidue (var 0) (var 1) (var 2) (var 3) (var 6)))) : PTm 7)
-    with [hp, hU, hm, hN, hi, .eqRefl (filterUnitPrefix p U m N i t), .eqRefl t]
-    using [subst_multiply, subst_subtract, subst_scalarOfNat, subst_nthBadResidue]
+  ipra_rec2 [filterUnitParam, subst_condVal, subst_isEq,
+    subst_multiply, RationalDivision.subst_subtract, subst_scalarOfNat, subst_nthBadResidue]
 
 private theorem filterRowStep_cell_eq (p U m N w t j : PTm n)
     (hj : Γ ⊢[PRAAx] lt j (badResidueCount p U m N)) :
@@ -1517,8 +1381,8 @@ private theorem filterRow_step_props (p U m N c i t : PTm n)
         exact floor_of_equal _ _ _ _ hpA hCellReq.wk hMono
       · let ΔB := le t₁ (var 0) :: Δ₁
         have heqt : ΔB ⊢[PRAAx] var 0 ≐ t₁ := le_antisymm hle_t.wk Prf.hyp0
-        have haEq : ΔB ⊢[PRAAx] nthBadResidue p₁ U₁ m₁ N₁ (var 0) ≐ nthBadResidue p₁ U₁ m₁ N₁ t₁ :=
-          nthBadResidue_congr (.eqRefl p₁) (.eqRefl U₁) (.eqRefl m₁) (.eqRefl N₁) heqt
+        have haEq : ΔB ⊢[PRAAx] nthBadResidue p₁ U₁ m₁ N₁ (var 0) ≐ nthBadResidue p₁ U₁ m₁ N₁ t₁ := by
+          ipra_rw [heqt] using [subst_nthBadResidue]
         have hDiffZ : ΔB ⊢[PRAAx] subtract (scalarOfNat (nthBadResidue p₁ U₁ m₁ N₁ (var 0)))
             (scalarOfNat (nthBadResidue p₁ U₁ m₁ N₁ t₁)) ≐ scalarZero :=
           (subtract_congr (scalarOfNat_congr haEq) (.eqRefl _)).eqTrans (subtract_self _)
@@ -2087,28 +1951,13 @@ def pairBadParam (p U₁ U₂ m : PTm n) : PTm n := pairT (pairT p U₁) (pairT 
 
 ipra_subst pairBadParam [subst_pairT]
 
-private theorem pairBadParam_unpack (p U₁ U₂ m : PTm n) :
-    let param := pairBadParam p U₁ U₂ m
-    Γ ⊢[PRAAx] fstT (fstT param) ≐ p ⋏ sndT (fstT param) ≐ U₁ ⋏
-      fstT (sndT param) ≐ U₂ ⋏ sndT (sndT param) ≐ m := by
-  intro param
-  have hL : Γ ⊢[PRAAx] fstT param ≐ pairT p U₁ := fst_pair _ _
-  have hR : Γ ⊢[PRAAx] sndT param ≐ pairT U₂ m := snd_pair _ _
-  exact .andI ((congrFst hL).eqTrans (fst_pair p U₁))
-    (.andI ((congrSnd hL).eqTrans (snd_pair p U₁))
-      (.andI ((congrFst hR).eqTrans (fst_pair U₂ m)) ((congrSnd hR).eqTrans (snd_pair U₂ m))))
-
 private def pairBadBody : PTm 2 :=
   let a := var 0; let param := var 1
   pairBadBit (fstT (fstT param)) (sndT (fstT param)) (fstT (sndT param)) (sndT (sndT param)) a
 
 theorem pairBadBody_at (p U₁ U₂ m a : PTm n) :
     Γ ⊢[PRAAx] inst2 pairBadBody a (pairBadParam p U₁ U₂ m) ≐ pairBadBit p U₁ U₂ m a := by
-  have un := pairBadParam_unpack (Γ := Γ) p U₁ U₂ m
-  simp only [pairBadBody, inst2, subst_pairBadBit, subst_fstT, subst_sndT, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one]
-  exact pairBadBit_congr un.andE₁ un.andE₂.andE₁ un.andE₂.andE₂.andE₁ un.andE₂.andE₂.andE₂
-    (.eqRefl a)
+  ipra_eval [pairBadBody, pairBadParam, subst_pairBadBit]
 
 private def pairSumLeFm (p U₁ U₂ m t : PTm n) : Fm PTm n :=
   le (bitSum pairBadBody (pairBadParam p U₁ U₂ m) t)

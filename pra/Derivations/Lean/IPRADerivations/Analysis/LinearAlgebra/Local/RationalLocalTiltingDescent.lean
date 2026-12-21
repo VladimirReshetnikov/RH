@@ -273,26 +273,6 @@ def tiltSumParam (p B Eγ Eφ r m e : PTm n) : PTm n :=
 
 ipra_subst tiltSumParam [subst_pairT]
 
-private theorem tiltSumParam_unpack (p B Eγ Eφ r m e : PTm n) :
-    let q := tiltSumParam p B Eγ Eφ r m e
-    Γ ⊢[PRAAx] fstT (fstT (fstT q)) ≐ p ⋏ sndT (fstT (fstT q)) ≐ B ⋏
-      fstT (sndT (fstT q)) ≐ Eγ ⋏ sndT (sndT (fstT q)) ≐ Eφ ⋏
-      fstT (fstT (sndT q)) ≐ r ⋏ sndT (fstT (sndT q)) ≐ m ⋏ sndT (sndT q) ≐ e := by
-  intro q
-  have hL : Γ ⊢[PRAAx] fstT q ≐ pairT (pairT p B) (pairT Eγ Eφ) := fst_pair _ _
-  have hR : Γ ⊢[PRAAx] sndT q ≐ pairT (pairT r m) e := snd_pair _ _
-  have hLL : Γ ⊢[PRAAx] fstT (fstT q) ≐ pairT p B := (congrFst hL).eqTrans (fst_pair _ _)
-  have hLR : Γ ⊢[PRAAx] sndT (fstT q) ≐ pairT Eγ Eφ := (congrSnd hL).eqTrans (snd_pair _ _)
-  have hRL : Γ ⊢[PRAAx] fstT (sndT q) ≐ pairT r m := (congrFst hR).eqTrans (fst_pair _ _)
-  have hp_ : Γ ⊢[PRAAx] fstT (fstT (fstT q)) ≐ p := (congrFst hLL).eqTrans (fst_pair p B)
-  have hB_ : Γ ⊢[PRAAx] sndT (fstT (fstT q)) ≐ B := (congrSnd hLL).eqTrans (snd_pair p B)
-  have hEγ_ : Γ ⊢[PRAAx] fstT (sndT (fstT q)) ≐ Eγ := (congrFst hLR).eqTrans (fst_pair Eγ Eφ)
-  have hEφ_ : Γ ⊢[PRAAx] sndT (sndT (fstT q)) ≐ Eφ := (congrSnd hLR).eqTrans (snd_pair Eγ Eφ)
-  have hr_ : Γ ⊢[PRAAx] fstT (fstT (sndT q)) ≐ r := (congrFst hRL).eqTrans (fst_pair r m)
-  have hm_ : Γ ⊢[PRAAx] sndT (fstT (sndT q)) ≐ m := (congrSnd hRL).eqTrans (snd_pair r m)
-  have he_ : Γ ⊢[PRAAx] sndT (sndT q) ≐ e := (congrSnd hR).eqTrans (snd_pair _ e)
-  exact .andI hp_ (.andI hB_ (.andI hEγ_ (.andI hEφ_ (.andI hr_ (.andI hm_ he_)))))
-
 private def tiltKerBody : PTm 2 :=
   let a := var 0
   let q := var 1
@@ -304,21 +284,7 @@ private def tiltKerBody : PTm 2 :=
 theorem tiltKerBody_at (p B Eγ Eφ r m e a : PTm n) :
     Γ ⊢[PRAAx] inst2 tiltKerBody a (tiltSumParam p B Eγ Eφ r m e) ≐
       kerLattice p B (tiltMap a Eγ Eφ r m) r m e := by
-  have u := tiltSumParam_unpack (Γ := Γ) p B Eγ Eφ r m e
-  have htm : Γ ⊢[PRAAx]
-      tiltMap a (fstT (sndT (fstT (tiltSumParam p B Eγ Eφ r m e))))
-        (sndT (sndT (fstT (tiltSumParam p B Eγ Eφ r m e))))
-        (fstT (fstT (sndT (tiltSumParam p B Eγ Eφ r m e))))
-        (sndT (fstT (sndT (tiltSumParam p B Eγ Eφ r m e)))) ≐
-      tiltMap a Eγ Eφ r m :=
-    tiltMap_congr (.eqRefl a) u.andE₂.andE₂.andE₁ u.andE₂.andE₂.andE₂.andE₁
-      u.andE₂.andE₂.andE₂.andE₂.andE₁ u.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
-  simp only [tiltKerBody, inst2, subst_kerLattice, subst_tiltMap, subst_scalarOfNat,
-    subst_fstT, subst_sndT, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  ipra_congr (kerLattice (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : PTm 6)
-    with [u.andE₁, u.andE₂.andE₁, htm, u.andE₂.andE₂.andE₂.andE₂.andE₁,
-      u.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁, u.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂]
-    using [subst_kerLattice]
+  ipra_eval [tiltKerBody, tiltSumParam, subst_kerLattice, subst_tiltMap]
 
 /-- Tilting sum lattice `∑_{a < p} ker(B, a I_r · Eγ - Eφ)` stabilized inside `ℤ_(p)^r`. -/
 def tiltingSumLattice (p B Eγ Eφ r m e : PTm n) : PTm n :=
