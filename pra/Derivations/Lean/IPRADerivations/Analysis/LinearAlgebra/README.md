@@ -73,6 +73,16 @@ Then the matrix with rows `[a,b]` and `[c,d]` has code
 The general [accessor](../Polynomials/Determinants/GaussianPolynomialDeterminantTerms.lean)
 is `cell A i j := entry (entry A i) j`.
 
+The [two-by-two constructor](Matrices/RationalTwoByTwo.lean) calls
+`sequence` with length two to build each pair. The theorem
+`RationalTwoByTwo.square_code` proves the formula for `A` above in iPRA.
+For a single read, use `at00`, `at01`, `at10` or `at11`. For instance,
+
+```lean
+example (a b c d : PTm n) : Γ ⊢[PRAAx] cell (square a b c d) one zero ≐ c :=
+  at10 a b c d
+```
+
 For a numerical example, take the entries to be literal natural numbers.
 The [pairing function](../../Core/Pairing.lean) is `pairT a b = (a+b)²+a`.
 The rows `[1,0]` and `[0,1]` have codes `38` and `18`, respectively.
@@ -155,6 +165,18 @@ specified rectangle. [`matEq`](Local/RationalMatrixAlgebra.lean) uses
 Neither comparison checks the stored dimensions. For example, two matrices
 with the same first column can agree on an `M × 1` rectangle even if only
 one has a second column.
+
+For two tables *generated* at the same dimensions, equality of the
+entry codes does imply equality of the full codes. The hypothesis of
+[`RationalTableExt.table_ext`](Matrices/RationalTableExt.lean) is
+
+```lean
+Γ ⊢[PRAAx] sameCells (table f m k x) (table g m k y) m k
+```
+
+It gives `Γ ⊢[PRAAx] table f m k x ≐ table g m k y`. The programs
+`f` and `g` and their parameters can differ. Rational equality alone leaves
+the choice of numerator and denominator open.
 
 In `RationalMatrixAlgebra`, `matMul_cell` identifies entry `(i,j)` of
 `matMul A B M N K` with the dot product of row `i` of `A` and column

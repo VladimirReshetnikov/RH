@@ -1,3 +1,5 @@
+import IPRADerivations.Core.EvalTactics
+import IPRADerivations.Core.Fubini
 import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianSmallTables
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBasisAction
 
@@ -12,7 +14,8 @@ namespace LeanProofs.IPRA.Analysis.RationalTwoByTwo
 open_ipra
 
 open LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadMatrixTrace (same subst_same read)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
+open LeanProofs.IPRA.Foundations.MasterCertificate
+  (entry subst_entry sequence subst_sequence sequence_decode stack_zero stack_succ)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open RationalArgmin (subst_rationalEq)
@@ -30,15 +33,33 @@ def square (a b c d : PTm n) := pair (pair a b) (pair c d)
 ipra_subst pair [subst_sequence,subst_pairT]
 ipra_subst square [subst_pair]
 
-theorem first (a b : PTm n) : Γ ⊢[PRAAx] entry (pair a b) zero ≐ a := by
-  refine (sequence_decode _ (show Γ ⊢[PRAAx] lt zero two from Common.one_le_two)).eqTrans ?_
-  simp only [inst2,subst_select,subst_fstT,subst_sndT,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
-  exact (select_zero _ _ _ (.eqRefl _)).eqTrans (fst_pair a b)
+private theorem pick (a b i : PTm n) :
+    Γ ⊢[PRAAx] inst2 (select (var 0) (fstT (var 1)) (sndT (var 1))) i (pairT a b) ≐ select i a b := by
+  ipra_eval [subst_select]
 
-theorem second (a b : PTm n) : Γ ⊢[PRAAx] entry (pair a b) one ≐ b := by
-  refine (sequence_decode _ (show Γ ⊢[PRAAx] lt one two from le_refl two)).eqTrans ?_
-  simp only [inst2,subst_select,subst_fstT,subst_sndT,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
-  exact (select_one _ _ _ (.eqRefl _)).eqTrans (snd_pair a b)
+theorem first (a b : PTm n) : Γ ⊢[PRAAx] entry (pair a b) zero ≐ a :=
+  (sequence_decode _ (show Γ ⊢[PRAAx] lt zero two from Common.one_le_two)).eqTrans
+    ((pick a b zero).eqTrans (select_zero _ _ _ (.eqRefl _)))
+
+theorem second (a b : PTm n) : Γ ⊢[PRAAx] entry (pair a b) one ≐ b :=
+  (sequence_decode _ (show Γ ⊢[PRAAx] lt one two from le_refl two)).eqTrans
+    ((pick a b one).eqTrans (select_one _ _ _ (.eqRefl _)))
+
+/-- The first field stores the length. The stack stores the last entry first. -/
+theorem pair_code (a b : PTm n) : Γ ⊢[PRAAx] pair a b ≐ pairT two (pairT b (pairT a zero)) := by
+  let f : PTm 2 := select (var 0) (fstT (var 1)) (sndT (var 1))
+  let x := pairT a b
+  refine congrPairT (.eqRefl two) ((stack_succ f one x).eqTrans (congrPairT ?_ ?_))
+  · exact (pick a b one).eqTrans (select_one _ _ _ (.eqRefl _))
+  exact (stack_succ f zero x).eqTrans (congrPairT
+    ((pick a b zero).eqTrans (select_zero _ _ _ (.eqRefl _))) (stack_zero f x))
+
+/-- The entire two-by-two matrix is one code, including both row codes. -/
+theorem square_code (a b c d : PTm n) :
+    let S := fun u v : PTm n => pairT two (pairT v (pairT u zero))
+    Γ ⊢[PRAAx] square a b c d ≐ S (S a b) (S c d) :=
+  (pair_code (pair a b) (pair c d)).eqTrans
+    (congrPairT (.eqRefl two) (congrPairT (pair_code c d) (congrPairT (pair_code a b) (.eqRefl zero))))
 
 theorem at00 (a b c d : PTm n) : Γ ⊢[PRAAx] cell (square a b c d) zero zero ≐ a :=
   (entry_congr (first _ _) (.eqRefl _)).eqTrans (first a b)
@@ -65,6 +86,8 @@ theorem of_entries (h00 : Γ ⊢[PRAAx] cell A zero zero ≐ cell B zero zero)
     Γ ⊢[PRAAx] matEq A B two two :=
   of_same (GaussianSmallTables.same_of_cells h00 h01 h10 h11)
 
+#print axioms pair_code
+#print axioms square_code
 #print axioms at00
 #print axioms at11
 #print axioms of_entries
