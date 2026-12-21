@@ -836,6 +836,16 @@ the rule on a block of columns, and the
 [greedy selection](Matrices/RationalGreedySubspaceSelection.lean) proofs
 use it to show that an ambient projector fixes the selected projector.
 
+Suppose `G` is positive definite and the current columns `V` have
+positive Gram pivots. Append a column `w` and let `u = w − Π w`.
+If `uᵀ G u` is positive,
+[`metricProjector_appendCol_of_residual`](Matrices/RationalOrthogonalBasis.lean)
+shows that the enlarged Gram matrix has positive pivots. Its projector
+`P` is the sum of `Π` and the projector onto `u`. The same proof gives
+`P Π = Π` and `P w = w`, so the basis induction can keep every column
+fixed by `Π` and add `w`. The theorem accepts any vector code that
+represents the residual, including `w` itself when `Π w = 0`.
+
 ### Restarting Schur elimination
 
 Suppose the first `p` updates have been performed on a matrix `A`.

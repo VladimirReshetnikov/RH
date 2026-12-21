@@ -24,15 +24,15 @@ open RationalBlockMatrices (subMat subst_subMat subMat_at)
 open RationalMatrixAlgebra
 open RationalLocalInversion (scaleMat scaleMat_mul_right wellFormedRect_scaleMat)
 open RationalLocalDefect (matMul_subMat_cols)
-open RationalOrthogonalBasis (absorbIdxMatch subst_absorbIdxMatch colVec colVec_at subst_colVec)
+open RationalOrthogonalBasis (absorbIdxMatch subst_absorbIdxMatch colVec colVec_at)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem selected_at {B W m u idx c t j : PTm n}
     (sel : Γ ⊢[PRAAx] absorbIdxMatch B W m u idx c t) (hj : Γ ⊢[PRAAx] lt j c) :
     Γ ⊢[PRAAx] lt (cell idx zero j) t ⋏
-      matEq (colVec B m (u+j)) (colVec W m (cell idx zero j)) m one := by
-  ipra_elim sel at j with [hj] using [absorbIdxMatch,subst_cell,subst_colVec,subst_matEq]
+      matEq (colVec B m (u+j)) (colVec W m (cell idx zero j)) m one :=
+  RationalOrthogonalBasis.absorbIdxMatch_at sel hj
 
 private theorem product_column (A B L m N i j : PTm n)
     (hi : Γ ⊢[PRAAx] lt i L) (hj : Γ ⊢[PRAAx] lt j N) :

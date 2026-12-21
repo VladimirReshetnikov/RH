@@ -18,14 +18,12 @@ open GaussianPolynomialDeterminantTerms (cell)
 open GaussianRationalSyntheticBounds (natCode natCode_order)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (metricGram subst_metricGram)
-open RationalBlockMatrices (subMat_at)
-open RationalOrthogonalBasis (colVec)
-open RationalGramPrefix (metric_gram_block)
+open RationalOrthogonalBasis (colVec metricGram_cell_code)
 open RationalSignedEnergy (entryBound rowBound signedColumn signed_quadratic)
 open RationalArithmetic (multiply)
 open RationalGaussianEmbedding (scalarZero subst_scalarZero)
 open RationalSymmetricFactorization (symmetric positivePivots subst_symmetric subst_positivePivots)
-open RationalDivision (rationalEq_of_eq rationalEq_trans rationalEq_symm rationalEq_multiply_congr)
+open RationalDivision (rationalEq_of_eq rationalEq_symm rationalEq_multiply_congr)
 open RationalArgmin (rationalEq rationalLE subst_rationalLE transitive reflexive)
 open RationalPositiveDefiniteInverse (quadForm bilinearForm metric_cauchy_schwarz
   rationalLE_mul_nonneg rationalLE_of_rationalEq_left)
@@ -37,14 +35,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 theorem gram_entry (G U L m i j : PTm n)
     (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j m) :
     Γ ⊢[PRAAx] rationalEq (cell (metricGram G U L m) i j)
-      (bilinearForm G (colVec U L i) (colVec U L j) L) := by
-  have block := metric_gram_block G U L m i j one one
-    (le_congr (succ_eq_add_one i) (.eqRefl _) hi)
-    (le_congr (succ_eq_add_one j) (.eqRefl _) hj)
-  have pos : Γ ⊢[PRAAx] lt zero one := le_refl one
-  have eq := (subMat_at (metricGram G U L m) i j one one zero zero pos pos).eqTrans
-    (cell_congr (.eqRefl _) (add_zero _) (add_zero _))
-  exact rationalEq_trans (rationalEq_of_eq eq.eqSymm) (matEq_at block pos pos)
+      (bilinearForm G (colVec U L i) (colVec U L j) L) :=
+  rationalEq_of_eq (metricGram_cell_code G U L m i j hi hj)
 
 theorem gram_bound (G U L m a : PTm n)
     (sym : Γ ⊢[PRAAx] symmetric G L) (piv : Γ ⊢[PRAAx] positivePivots G L)

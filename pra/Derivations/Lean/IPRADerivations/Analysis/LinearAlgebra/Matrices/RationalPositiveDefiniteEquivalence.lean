@@ -201,57 +201,23 @@ theorem loewnerLe_at {A B v m : PTm n} (h : Γ ⊢[PRAAx] loewnerLe A B m) :
 
 theorem vecZero_at {v m i : PTm n} (hv : Γ ⊢[PRAAx] vecZero v m) (hi : Γ ⊢[PRAAx] lt i m) :
     Γ ⊢[PRAAx] rationalEq (cell v i zero) scalarZero := by
-  have he := hv.allE i
-  simp only [Fm.subst_imp, subst_lt, subst_rationalEq, subst_cell, subst_scalarZero,
-    PTm.subst_zero, Syn.subst_var, Syn.inst_zero, subst_inst_shift] at he
-  exact he.impE hi
+  ipra_elim hv at i with [hi] using [vecZero, subst_rationalEq, subst_cell, subst_scalarZero]
 
 theorem vecZero_congr_matEq {u v m : PTm n}
     (huv : Γ ⊢[PRAAx] matEq u v m one) (hu : Γ ⊢[PRAAx] vecZero u m) :
     Γ ⊢[PRAAx] vecZero v m := by
   unfold vecZero
-  refine .allI (.impI ?_)
-  let i : PTm (n + 1) := var 0
-  let u₁ := Syn.shift u; let v₁ := Syn.shift v; let m₁ := Syn.shift m
-  let Δ := lt i m₁ :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt i m₁ := Prf.hyp0
-  have huv0 : (Γ.map Fm.shift) ⊢[PRAAx] matEq u₁ v₁ m₁ one := by
-    simpa only [u₁, v₁, m₁, Fm.shift, Syn.shift, subst_matEq, subst_one'] using huv.shift
-  have hu0 : (Γ.map Fm.shift) ⊢[PRAAx] vecZero u₁ m₁ := by
-    simpa only [u₁, m₁, Fm.shift, Syn.shift, subst_vecZero] using hu.shift
-  exact rationalEq_trans (rationalEq_symm (matEq_at huv0.wk hi zero_lt_one)) (vecZero_at hu0.wk hi)
+  ipra_enter [hi] with [huv, hu] using [subst_matEq, subst_vecZero, subst_one']
+  exact rationalEq_trans (rationalEq_symm (matEq_at huv hi zero_lt_one)) (vecZero_at hu hi)
 
 theorem vecZero_zeroMat (m : PTm n) : Γ ⊢[PRAAx] vecZero (zeroMat m one) m := by
   unfold vecZero
-  refine .allI (.impI ?_)
-  let i : PTm (n + 1) := var 0
-  let m₁ := Syn.shift m
-  let Δ := lt i m₁ :: Γ.map Fm.shift
-  have hz : Δ ⊢[PRAAx] cell (zeroMat m₁ one) i zero ≐ scalarZero :=
-    zeroMat_at m₁ one i zero Prf.hyp0 zero_lt_one
-  simpa only [Δ, m₁, i, Syn.shift, subst_zeroMat, subst_one'] using rationalEq_of_eq hz
+  ipra_enter [hi] using [subst_zeroMat, subst_one']
+  exact rationalEq_of_eq (zeroMat_at _ _ _ _ hi zero_lt_one)
 
 theorem matEq_zeroMat_of_vecZero {v m : PTm n} (hv : Γ ⊢[PRAAx] vecZero v m) :
-    Γ ⊢[PRAAx] matEq v (zeroMat m one) m one := by
-  refine matEq_intro v (zeroMat m one) m one ?_
-  let v₂ := Syn.shift (Syn.shift v)
-  let m₂ := Syn.shift (Syn.shift m)
-  let o₂ := Syn.shift (Syn.shift (one : PTm n))
-  let i : PTm (n + 2) := var 1; let j : PTm (n + 2) := var 0
-  let Δ := lt j o₂ :: lt i m₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hv₂ : Δ ⊢[PRAAx] vecZero v₂ m₂ := by
-    simpa only [Δ, v₂, m₂, Fm.shift, Syn.shift, List.map_map, Function.comp_apply,
-      subst_vecZero] using hv.shift.shift.wk.wk
-  have hj0 : Δ ⊢[PRAAx] j ≐ zero := by
-    have hlt1 : Δ ⊢[PRAAx] lt j one := by
-      simpa only [Δ, o₂, shift_one_eq] using Prf.hyp0
-    exact Order.eq_zero_of_lt_one hlt1
-  have hat := vecZero_at hv₂ (Prf.hyp1 : Δ ⊢[PRAAx] lt i m₂)
-  have hz : Δ ⊢[PRAAx] cell (zeroMat m₂ o₂) i j ≐ scalarZero :=
-    zeroMat_at m₂ o₂ i j Prf.hyp1 Prf.hyp0
-  have heq := rationalEq_trans (rationalEq_of_eq (cell_congr (.eqRefl v₂) (.eqRefl i) hj0))
-    (rationalEq_trans hat (rationalEq_of_eq hz.eqSymm))
-  simpa only [Δ, v₂, m₂, o₂, i, j, Syn.shift, subst_zeroMat] using heq
+    Γ ⊢[PRAAx] matEq v (zeroMat m one) m one :=
+  RationalOrthogonalBasis.vecZero_matEq hv
 
 theorem posDef_of_nonzero_entry {H v m i : PTm n}
     (h : Γ ⊢[PRAAx] posDef H m) (hi : Γ ⊢[PRAAx] lt i m) (hnz : Γ ⊢[PRAAx] nonzero (cell v i zero)) :
