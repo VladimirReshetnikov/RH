@@ -178,23 +178,11 @@ theorem swapMat_miss (m r s i j : PTm n) (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ �
 theorem integralRect_swapMat (p m r s : PTm n)
     (hp : Γ ⊢[PRAAx] AnalyticNumberTheory.Primes.prime p) :
     Γ ⊢[PRAAx] integralRect p (swapMat m r s) m m := by
-  refine integralRect_intro p (swapMat m r s) m m ?_
-  simp only [Syn.shift, subst_swapMat]
-  let p₂ := Syn.shift (Syn.shift p)
-  let m₂ := Syn.shift (Syn.shift m)
-  let r₂ := Syn.shift (Syn.shift r)
-  let s₂ := Syn.shift (Syn.shift s)
-  let Δ := lt (var 0) m₂ :: lt (var 1) m₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hp₂ : Δ ⊢[PRAAx] AnalyticNumberTheory.Primes.prime p₂ := by
-    simpa only [Δ, p₂, Fm.shift, Function.comp_apply, List.map_map,
-      AnalyticNumberTheory.Fermat.subst_prime, Syn.shift] using hp.shift.shift.wk.wk
-  refine .orE (eq_or_ne (swapIdx r₂ s₂ (var 1)) (var 0)) ?_ ?_
-  · exact integral_congr (.eqRefl p₂)
-      (swapMat_hit m₂ r₂ s₂ (var 1) (var 0) Prf.hyp1.wk Prf.hyp0.wk Prf.hyp0).eqSymm
-      (integral_one p₂ hp₂.wk)
-  · exact integral_congr (.eqRefl p₂)
-      (swapMat_miss m₂ r₂ s₂ (var 1) (var 0) Prf.hyp1.wk Prf.hyp0.wk Prf.hyp0).eqSymm
-      (integral_zero p₂ hp₂.wk)
+  unfold integralRect integralRectRow
+  ipra_enter [hi, hj] with [hp] using
+    [subst_cell, subst_integral, subst_swapMat, AnalyticNumberTheory.Fermat.subst_prime]
+  exact integral_congr (.eqRefl _) (swapMat_at _ _ _ _ _ hi hj).eqSymm
+    (integral_choice (integral_one _ hp) (integral_zero _ hp))
 
 theorem matMul_swap_left (A M N r s i j : PTm n) (hr : Γ ⊢[PRAAx] lt r M)
     (hs : Γ ⊢[PRAAx] lt s M) (hi : Γ ⊢[PRAAx] lt i M) (hj : Γ ⊢[PRAAx] lt j N) :
@@ -218,30 +206,14 @@ theorem unimodular_swap (p m r s : PTm n)
     (hr : Γ ⊢[PRAAx] lt r m) (hs : Γ ⊢[PRAAx] lt s m) :
     Γ ⊢[PRAAx] unimodular p (swapMat m r s) (swapMat m r s) m := by
   have hmul : Γ ⊢[PRAAx] matEq (matMul (swapMat m r s) (swapMat m r s) m m m) (identityMat m) m m := by
-    refine matEq_intro _ _ _ _ ?_
-    simp only [Syn.shift, subst_matMul, subst_swapMat, subst_identityMat]
-    let m₂ := Syn.shift (Syn.shift m)
-    let r₂ := Syn.shift (Syn.shift r)
-    let s₂ := Syn.shift (Syn.shift s)
-    let Δ := lt (var 0) m₂ :: lt (var 1) m₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-    have hr₂ : Δ ⊢[PRAAx] lt r₂ m₂ := by
-      simpa only [Δ, r₂, m₂, Fm.shift, Function.comp_apply, List.map_map, subst_lt,
-        Syn.shift] using hr.shift.shift.wk.wk
-    have hs₂ : Δ ⊢[PRAAx] lt s₂ m₂ := by
-      simpa only [Δ, s₂, m₂, Fm.shift, Function.comp_apply, List.map_map, subst_lt,
-        Syn.shift] using hs.shift.shift.wk.wk
-    have hi : Δ ⊢[PRAAx] lt (var 1) m₂ := Prf.hyp1
-    have hj : Δ ⊢[PRAAx] lt (var 0) m₂ := Prf.hyp0
-    have hsw : Δ ⊢[PRAAx] rationalEq (cell (matMul (swapMat m₂ r₂ s₂) (swapMat m₂ r₂ s₂) m₂ m₂ m₂)
-        (var 1) (var 0)) (cell (swapMat m₂ r₂ s₂) (swapIdx r₂ s₂ (var 1)) (var 0)) :=
-      matMul_swap_left (swapMat m₂ r₂ s₂) m₂ m₂ r₂ s₂ (var 1) (var 0) hr₂ hs₂ hi hj
-    have hc : Δ ⊢[PRAAx] lt (swapIdx r₂ s₂ (var 1)) m₂ := swapIdx_lt r₂ s₂ (var 1) m₂ hr₂ hs₂ hi
-    have eqc : Δ ⊢[PRAAx] cell (swapMat m₂ r₂ s₂) (swapIdx r₂ s₂ (var 1)) (var 0) ≐
-        cell (identityMat m₂) (var 1) (var 0) :=
-      (swapMat_at m₂ r₂ s₂ (swapIdx r₂ s₂ (var 1)) (var 0) hc hj).eqTrans
-        ((condVal_congr (isEq_congr (swapIdx_invol r₂ s₂ (var 1)) (.eqRefl (var 0)))
-          (.eqRefl _) (.eqRefl _)).eqTrans (identityMat_at m₂ (var 1) (var 0) hi hj).eqSymm)
-    exact rationalEq_trans hsw (rationalEq_of_eq eqc)
+    unfold matEq matEqRow
+    ipra_enter [hi, hj] with [hr, hs] using
+      [subst_matMul, subst_swapMat, subst_identityMat, subst_cell, subst_rationalEq]
+    refine rationalEq_trans (matMul_swap_left _ _ _ _ _ _ _ hr hs hi hj) (rationalEq_of_eq ?_)
+    have hc := swapIdx_lt _ _ _ _ hr hs hi
+    exact (swapMat_at _ _ _ _ _ hc hj).eqTrans
+      ((condVal_congr (isEq_congr (swapIdx_invol _ _ _) (.eqRefl _))
+        (.eqRefl _) (.eqRefl _)).eqTrans (identityMat_at _ _ _ hi hj).eqSymm)
   exact .andI (integralRect_swapMat p m r s hp)
     (.andI (integralRect_swapMat p m r s hp) (.andI hmul hmul))
 
@@ -296,39 +268,30 @@ theorem rowElimMat_off_miss (m dst src c i j : PTm n) (hi : Γ ⊢[PRAAx] lt i m
     · exact (congrMul (.eqRefl _) (isEq_of_ne Prf.hyp0)).eqTrans (mul_zero _)
   exact b0.eqTrans (condVal_zero bZero)
 
+/-- An inactive coefficient need not be integral. The flag controls
+whether it can occur at all, and the equality selects its position. -/
+private theorem integral_guarded_choice {p flag i j a b : PTm n}
+    (ha : Γ ⊢[PRAAx] (flag ≐ zero) ⋎ ((flag ≐ one) ⋏ integral p a))
+    (hb : Γ ⊢[PRAAx] integral p b) :
+    Γ ⊢[PRAAx] integral p (condVal (flag * isEq i j) a b) := by
+  ipra_cases ha as [off, active] with [hb]
+  · exact integral_congr (.eqRefl _)
+      (condVal_zero ((congrMul off (.eqRefl _)).eqTrans (zero_mul _))).eqSymm hb
+  · exact integral_congr (.eqRefl _)
+      (condVal_congr ((congrMul active.andE₁ (.eqRefl _)).eqTrans (one_mul _))
+        (.eqRefl _) (.eqRefl _)).eqSymm (integral_choice active.andE₂ hb)
+
 theorem integralRect_rowElimMat (p m dst src c : PTm n)
     (hp : Γ ⊢[PRAAx] AnalyticNumberTheory.Primes.prime p)
     (hc : Γ ⊢[PRAAx] integral p c) :
     Γ ⊢[PRAAx] integralRect p (rowElimMat m dst src c) m m := by
-  refine integralRect_intro p (rowElimMat m dst src c) m m ?_
-  simp only [Syn.shift, subst_rowElimMat]
-  let p₂ := Syn.shift (Syn.shift p)
-  let m₂ := Syn.shift (Syn.shift m)
-  let d₂ := Syn.shift (Syn.shift dst)
-  let s₂ := Syn.shift (Syn.shift src)
-  let c₂ := Syn.shift (Syn.shift c)
-  let Δ := lt (var 0) m₂ :: lt (var 1) m₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hp₂ : Δ ⊢[PRAAx] AnalyticNumberTheory.Primes.prime p₂ := by
-    simpa only [Δ, p₂, Fm.shift, Function.comp_apply, List.map_map,
-      AnalyticNumberTheory.Fermat.subst_prime, Syn.shift] using hp.shift.shift.wk.wk
-  have hc₂ : Δ ⊢[PRAAx] integral p₂ c₂ := by
-    simpa only [Δ, p₂, c₂, Fm.shift, Function.comp_apply, List.map_map,
-      subst_integral, Syn.shift] using hc.shift.shift.wk.wk
-  refine .orE (eq_or_ne (var 1) (var 0)) ?_ ?_
-  · exact integral_congr (.eqRefl p₂)
-      (rowElimMat_diag m₂ d₂ s₂ c₂ (var 1) (var 0) Prf.hyp1.wk Prf.hyp0.wk Prf.hyp0).eqSymm
-      (integral_one p₂ hp₂.wk)
-  · refine .orE (eq_or_ne (var 1) d₂) ?_ ?_
-    · refine .orE (eq_or_ne (var 0) s₂) ?_ ?_
-      · exact integral_congr (.eqRefl p₂)
-          (rowElimMat_off_hit m₂ d₂ s₂ c₂ (var 1) (var 0) Prf.hyp1.wk.wk.wk Prf.hyp0.wk.wk.wk
-            Prf.hyp1.wk Prf.hyp1 Prf.hyp0).eqSymm hc₂.wk.wk.wk
-      · exact integral_congr (.eqRefl p₂)
-          (rowElimMat_off_miss m₂ d₂ s₂ c₂ (var 1) (var 0) Prf.hyp1.wk.wk.wk Prf.hyp0.wk.wk.wk
-            Prf.hyp1.wk (.orI₂ Prf.hyp0)).eqSymm (integral_zero p₂ hp₂.wk.wk.wk)
-    · exact integral_congr (.eqRefl p₂)
-        (rowElimMat_off_miss m₂ d₂ s₂ c₂ (var 1) (var 0) Prf.hyp1.wk.wk Prf.hyp0.wk.wk
-          Prf.hyp1 (.orI₁ Prf.hyp0)).eqSymm (integral_zero p₂ hp₂.wk.wk)
+  unfold integralRect integralRectRow
+  ipra_enter [hi, hj] with [hp, hc] using
+    [subst_cell, subst_integral, subst_rowElimMat, AnalyticNumberTheory.Fermat.subst_prime]
+  ipra_scope [i, _] _ _ shifting [dst]
+  refine integral_congr (.eqRefl _) (rowElimMat_at _ _ _ _ _ _ hi hj).eqSymm
+    (integral_choice (integral_one _ hp) (integral_guarded_choice ?_ (integral_zero _ hp)))
+  exact .orE (isEq_cases i dst') (.orI₁ Prf.hyp0) (.orI₂ (.andI Prf.hyp0 hc.wk))
 
 theorem matMul_rowElim_left_hit (A M N dst src c i j : PTm n)
     (hdst : Γ ⊢[PRAAx] lt dst M) (hsrc : Γ ⊢[PRAAx] lt src M)
@@ -480,6 +443,22 @@ ipra_subst integralAfter [subst_integral, subst_entry, subst_up_shift]
 ipra_subst oppositeAfter [subst_rationalEq, RationalArithmetic.subst_add, subst_entry,
   RationalGaussianEmbedding.subst_scalarZero, subst_up_shift]
 
+theorem integralAfter_at {p m k v i : PTm n}
+    (h : Γ ⊢[PRAAx] integralAfter p m k v) (hi : Γ ⊢[PRAAx] lt i m) (hki : Γ ⊢[PRAAx] lt k i) :
+    Γ ⊢[PRAAx] integral p (entry v i) := by
+  ipra_elim h at i with [hi, hki] using [integralAfter, subst_integral, subst_entry]
+
+/-- Each off-diagonal coefficient of a pivot shear is integral. The same
+rule covers a row or column, including a pivot in position zero. -/
+theorem integral_pivot_coeff {p m k v i j : PTm n}
+    (hp : Γ ⊢[PRAAx] AnalyticNumberTheory.Primes.prime p)
+    (hv : Γ ⊢[PRAAx] integralAfter p m k v) (hi : Γ ⊢[PRAAx] lt i m) :
+    Γ ⊢[PRAAx] integral p (condVal (isLt k i * isEq j k) (entry v i) scalarZero) := by
+  refine integral_guarded_choice ?_ (integral_zero _ hp)
+  ipra_cases (lt_or_le k i) as [active, idle] with [hv, hi]
+  · exact .orI₂ (.andI (isLt_of_lt active) (integralAfter_at hv hi active))
+  · exact .orI₁ (isLt_of_le idle)
+
 theorem oppositeAfter_at {m k u w i : PTm n}
     (h : Γ ⊢[PRAAx] oppositeAfter m k u w) (hi : Γ ⊢[PRAAx] lt i m) (hki : Γ ⊢[PRAAx] lt k i) :
     Γ ⊢[PRAAx] rationalEq (add (entry u i) (entry w i)) scalarZero := by
@@ -557,46 +536,14 @@ theorem integralRect_firstColElimMat (p m v : PTm n)
     (hv : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m) ⟶ lt zero (var 0) ⟶
       integral (Syn.shift p) (entry (Syn.shift v) (var 0)))) :
     Γ ⊢[PRAAx] integralRect p (firstColElimMat m v) m m := by
-  refine integralRect_intro p (firstColElimMat m v) m m ?_
-  simp only [Syn.shift, subst_firstColElimMat]
-  let p₂ := Syn.shift (Syn.shift p)
-  let m₂ := Syn.shift (Syn.shift m)
-  let v₂ := Syn.shift (Syn.shift v)
-  let Δ := lt (var 0) m₂ :: lt (var 1) m₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hp₂ : Δ ⊢[PRAAx] AnalyticNumberTheory.Primes.prime p₂ := by
-    simpa only [Δ, p₂, Fm.shift, Function.comp_apply, List.map_map,
-      AnalyticNumberTheory.Fermat.subst_prime, Syn.shift] using hp.shift.shift.wk.wk
-  have hv₂ : Δ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m₂) ⟶ lt zero (var 0) ⟶
-      integral (Syn.shift p₂) (entry (Syn.shift v₂) (var 0))) := by
-    simpa only [Δ, p₂, m₂, v₂, Fm.shift, Function.comp_apply, List.map_map, Fm.subst_all,
-      Fm.subst_imp, subst_lt, ConciseIPRA.PTm.subst_zero, subst_integral, subst_entry,
-      Syn.subst_var, Syn.up_zero, subst_up_shift, subst_succ_eq_shift] using hv.shift.shift.wk.wk
-  refine .orE (eq_or_ne (var 1) (var 0)) ?_ ?_
-  · exact integral_congr (.eqRefl p₂)
-      (firstColElimMat_diag m₂ v₂ (var 1) (var 0) Prf.hyp1.wk Prf.hyp0.wk Prf.hyp0).eqSymm
-      (integral_one p₂ hp₂.wk)
-  · refine .orE (eq_or_ne (var 1) zero) ?_ ?_
-    · exact integral_congr (.eqRefl p₂)
-        (firstColElimMat_off_zero m₂ v₂ (var 1) (var 0) Prf.hyp1.wk.wk Prf.hyp0.wk.wk
-          Prf.hyp1 (.orI₁ Prf.hyp0)).eqSymm (integral_zero p₂ hp₂.wk.wk)
-    · refine .orE (eq_or_ne (var 0) zero) ?_ ?_
-      · have hipos : ((var 0 ≐ zero) :: neg (var 1 ≐ zero) :: neg (var 1 ≐ var 0) :: Δ) ⊢[PRAAx]
-            lt zero (var 1) :=
-          Order.lt_of_le_of_ne (zero_le (var 1))
-            (.impI (.impE Prf.hyp1.wk Prf.hyp0.eqSymm))
-        have hint : ((var 0 ≐ zero) :: neg (var 1 ≐ zero) :: neg (var 1 ≐ var 0) :: Δ) ⊢[PRAAx]
-            integral p₂ (entry v₂ (var 1)) := by
-          have ru : Δ ⊢[PRAAx] lt (var 1) m₂ ⟶ lt zero (var 1) ⟶
-              integral p₂ (entry v₂ (var 1)) := by
-            simpa only [Fm.subst_imp, subst_lt, ConciseIPRA.PTm.subst_zero, subst_integral, subst_entry,
-              Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using hv₂.allE (var 1)
-          exact (ru.wk.wk.wk.impE Prf.hyp1.wk.wk.wk).impE hipos
-        exact integral_congr (.eqRefl p₂)
-          (firstColElimMat_succ_zero m₂ v₂ (var 1) (var 0) Prf.hyp1.wk.wk.wk Prf.hyp0.wk.wk.wk
-            hipos Prf.hyp0).eqSymm hint
-      · exact integral_congr (.eqRefl p₂)
-          (firstColElimMat_off_zero m₂ v₂ (var 1) (var 0) Prf.hyp1.wk.wk.wk Prf.hyp0.wk.wk.wk
-            Prf.hyp1.wk (.orI₂ Prf.hyp0)).eqSymm (integral_zero p₂ hp₂.wk.wk.wk)
+  have coeff : Γ ⊢[PRAAx] integralAfter p m zero v := by
+    simpa only [integralAfter, Syn.shift, ConciseIPRA.PTm.subst_zero] using hv
+  unfold integralRect integralRectRow
+  ipra_enter [hi, hj] with [hp, coeff] using
+    [subst_cell, subst_integral, subst_firstColElimMat, subst_integralAfter,
+      AnalyticNumberTheory.Fermat.subst_prime]
+  exact integral_congr (.eqRefl _) (firstColElimMat_at _ _ _ _ hi hj).eqSymm
+    (integral_choice (integral_one _ hp) (integral_pivot_coeff hp coeff hi))
 
 theorem matMul_firstColElim_left_zero (A M N v j : PTm n) (hM : Γ ⊢[PRAAx] lt zero M)
     (hj : Γ ⊢[PRAAx] lt j N) :
@@ -666,46 +613,17 @@ theorem integralRect_firstRowElimMat (p m v : PTm n)
     (hv : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m) ⟶ lt zero (var 0) ⟶
       integral (Syn.shift p) (entry (Syn.shift v) (var 0)))) :
     Γ ⊢[PRAAx] integralRect p (firstRowElimMat m v) m m := by
-  refine integralRect_intro p (firstRowElimMat m v) m m ?_
-  simp only [Syn.shift, subst_firstRowElimMat]
-  let p₂ := Syn.shift (Syn.shift p)
-  let m₂ := Syn.shift (Syn.shift m)
-  let v₂ := Syn.shift (Syn.shift v)
-  let Δ := lt (var 0) m₂ :: lt (var 1) m₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hp₂ : Δ ⊢[PRAAx] AnalyticNumberTheory.Primes.prime p₂ := by
-    simpa only [Δ, p₂, Fm.shift, Function.comp_apply, List.map_map,
-      AnalyticNumberTheory.Fermat.subst_prime, Syn.shift] using hp.shift.shift.wk.wk
-  have hv₂ : Δ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m₂) ⟶ lt zero (var 0) ⟶
-      integral (Syn.shift p₂) (entry (Syn.shift v₂) (var 0))) := by
-    simpa only [Δ, p₂, m₂, v₂, Fm.shift, Function.comp_apply, List.map_map, Fm.subst_all,
-      Fm.subst_imp, subst_lt, ConciseIPRA.PTm.subst_zero, subst_integral, subst_entry,
-      Syn.subst_var, Syn.up_zero, subst_up_shift, subst_succ_eq_shift] using hv.shift.shift.wk.wk
-  refine .orE (eq_or_ne (var 1) (var 0)) ?_ ?_
-  · exact integral_congr (.eqRefl p₂)
-      (firstRowElimMat_diag m₂ v₂ (var 1) (var 0) Prf.hyp1.wk Prf.hyp0.wk Prf.hyp0).eqSymm
-      (integral_one p₂ hp₂.wk)
-  · refine .orE (eq_or_ne (var 0) zero) ?_ ?_
-    · exact integral_congr (.eqRefl p₂)
-        (firstRowElimMat_off_zero m₂ v₂ (var 1) (var 0) Prf.hyp1.wk.wk Prf.hyp0.wk.wk
-          Prf.hyp1 (.orI₂ Prf.hyp0)).eqSymm (integral_zero p₂ hp₂.wk.wk)
-    · refine .orE (eq_or_ne (var 1) zero) ?_ ?_
-      · have hjpos : ((var 1 ≐ zero) :: neg (var 0 ≐ zero) :: neg (var 1 ≐ var 0) :: Δ) ⊢[PRAAx]
-            lt zero (var 0) :=
-          Order.lt_of_le_of_ne (zero_le (var 0))
-            (.impI (.impE Prf.hyp1.wk Prf.hyp0.eqSymm))
-        have hint : ((var 1 ≐ zero) :: neg (var 0 ≐ zero) :: neg (var 1 ≐ var 0) :: Δ) ⊢[PRAAx]
-            integral p₂ (entry v₂ (var 0)) := by
-          have ru : Δ ⊢[PRAAx] lt (var 0) m₂ ⟶ lt zero (var 0) ⟶
-              integral p₂ (entry v₂ (var 0)) := by
-            simpa only [Fm.subst_imp, subst_lt, ConciseIPRA.PTm.subst_zero, subst_integral, subst_entry,
-              Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using hv₂.allE (var 0)
-          exact (ru.wk.wk.wk.impE Prf.hyp0.wk.wk.wk).impE hjpos
-        exact integral_congr (.eqRefl p₂)
-          (firstRowElimMat_zero_succ m₂ v₂ (var 1) (var 0) Prf.hyp1.wk.wk.wk Prf.hyp0.wk.wk.wk
-            Prf.hyp0 hjpos).eqSymm hint
-      · exact integral_congr (.eqRefl p₂)
-          (firstRowElimMat_off_zero m₂ v₂ (var 1) (var 0) Prf.hyp1.wk.wk.wk Prf.hyp0.wk.wk.wk
-            Prf.hyp1.wk (.orI₁ Prf.hyp0)).eqSymm (integral_zero p₂ hp₂.wk.wk.wk)
+  have coeff : Γ ⊢[PRAAx] integralAfter p m zero v := by
+    simpa only [integralAfter, Syn.shift, ConciseIPRA.PTm.subst_zero] using hv
+  unfold integralRect integralRectRow
+  ipra_enter [hi, hj] with [hp, coeff] using
+    [subst_cell, subst_integral, subst_firstRowElimMat, subst_integralAfter,
+      AnalyticNumberTheory.Fermat.subst_prime]
+  refine integral_congr (.eqRefl _) (firstRowElimMat_at _ _ _ _ hi hj).eqSymm
+    (integral_choice (integral_one _ hp) ?_)
+  -- The first-row constructor puts the equality test before the order test.
+  exact integral_congr (.eqRefl _) (condVal_congr (mul_comm _ _) (.eqRefl _) (.eqRefl _))
+    (integral_pivot_coeff hp coeff hj)
 
 theorem matMul_firstRowElim_right_zero (A M N v i : PTm n) (hi : Γ ⊢[PRAAx] lt i M)
     (hN : Γ ⊢[PRAAx] lt zero N) :
@@ -838,6 +756,7 @@ theorem unimodular_firstRowElim (p m v : PTm n)
 #print axioms matMul_colElim_right_miss
 #print axioms unimodular_rowElim
 #print axioms unimodular_colElim
+#print axioms integral_pivot_coeff
 #print axioms matMul_firstColElim_left_zero
 #print axioms matMul_firstColElim_left_pos
 #print axioms matMul_firstRowElim_right_zero

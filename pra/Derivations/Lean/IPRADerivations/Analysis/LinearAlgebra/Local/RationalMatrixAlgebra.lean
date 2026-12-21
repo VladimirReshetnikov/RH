@@ -666,6 +666,14 @@ theorem integral_one (p : PTm n) (hp : Γ ⊢[PRAAx] AnalyticNumberTheory.Primes
     Γ ⊢[PRAAx] integral p scalarOne :=
   integral_normalize p one (ZT.ofNat one) hp (le_refl one) (not_dvd_one_of_prime hp)
 
+/-- An equality test between indices preserves integrality of both alternatives. -/
+theorem integral_choice {p i j a b : PTm n}
+    (ha : Γ ⊢[PRAAx] integral p a) (hb : Γ ⊢[PRAAx] integral p b) :
+    Γ ⊢[PRAAx] integral p (condVal (isEq i j) a b) :=
+  .orE (eq_or_ne i j)
+    (integral_congr (.eqRefl _) (condVal_one (isEq_of_eq Prf.hyp0)).eqSymm ha.wk)
+    (integral_congr (.eqRefl _) (condVal_zero (isEq_of_ne Prf.hyp0)).eqSymm hb.wk)
+
 theorem integral_of_rationalEq {p x y : PTm n}
     (hp : Γ ⊢[PRAAx] AnalyticNumberTheory.Primes.prime p)
     (hx : Γ ⊢[PRAAx] RationalNormalForm.wellFormed x)
@@ -815,10 +823,8 @@ theorem integralRect_identityMat (p m : PTm n)
   unfold integralRect integralRectRow
   ipra_enter [hi, hj] with [hp] using
     [subst_cell, subst_integral, subst_identityMat, AnalyticNumberTheory.Fermat.subst_prime]
-  ipra_scope [i, j] _ _
-  ipra_cases (eq_or_ne i j) as [he, hne] with [hp, hi, hj]
-  · exact integral_congr (.eqRefl _) (identityMat_diag _ _ _ hi hj he).eqSymm (integral_one _ hp)
-  · exact integral_congr (.eqRefl _) (identityMat_off _ _ _ hi hj hne).eqSymm (integral_zero _ hp)
+  exact integral_congr (.eqRefl _) (identityMat_at _ _ _ hi hj).eqSymm
+    (integral_choice (integral_one _ hp) (integral_zero _ hp))
 
 theorem wellFormedRect_identityMat (m : PTm n) :
     Γ ⊢[PRAAx] wellFormedRect (identityMat m) m m := by
@@ -1041,11 +1047,9 @@ theorem integralRect_diagMat (p m d : PTm n)
   ipra_enter [hi, hj] with [hp, hd] using
     [subst_cell, subst_integral, subst_entry, subst_diagMat, subst_up_shift,
       AnalyticNumberTheory.Fermat.subst_prime]
-  ipra_scope [i, j] _ _
-  ipra_cases (eq_or_ne i j) as [he, hne] with [hp, hd, hi, hj]
-  · refine integral_congr (.eqRefl _) (diagMat_diag _ _ _ _ hi hj he).eqSymm ?_
-    ipra_elim hd at (var 1) with [hi] using [subst_entry, subst_integral, Syn.subst_subst]
-  · exact integral_congr (.eqRefl _) (diagMat_off _ _ _ _ hi hj hne).eqSymm (integral_zero _ hp)
+  refine integral_congr (.eqRefl _) (diagMat_at _ _ _ _ hi hj).eqSymm
+    (integral_choice ?_ (integral_zero _ hp))
+  ipra_elim hd at (var 1) with [hi] using [subst_entry, subst_integral, Syn.subst_subst]
 
 theorem matMul_diag_left (d A M N i j : PTm n) (hi : Γ ⊢[PRAAx] lt i M) (hj : Γ ⊢[PRAAx] lt j N) :
     Γ ⊢[PRAAx] rationalEq (cell (matMul (diagMat M d) A M M N) i j) (multiply (entry d i) (cell A i j)) := by
@@ -1164,6 +1168,7 @@ theorem unimodular_congr (p A A' B B' m : PTm n)
 #print axioms matMul_assoc
 #print axioms determinant_congr_matEq
 #print axioms determinant_matMul
+#print axioms integral_choice
 #print axioms integralRect_matMul
 #print axioms matMul_cell_zero
 #print axioms matMul_cell_single

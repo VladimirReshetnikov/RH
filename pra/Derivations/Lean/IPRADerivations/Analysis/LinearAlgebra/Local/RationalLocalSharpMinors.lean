@@ -91,7 +91,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRowCauchyBinet
 open RationalMatrixAlgebra
   (isEq subst_isEq isEq_congr isEq_of_eq isEq_of_ne isEq_self isLt subst_isLt isLt_of_lt isLt_of_le
    isLt_cases condVal subst_condVal condVal_congr condVal_one condVal_zero cell_congr matMul_cell_ext
-   matMul_cell_embedding matMul_cell_single integral_one integral_zero integral_congr identityMat
+   matMul_cell_embedding matMul_cell_single integral_choice integral_one integral_zero integral_congr identityMat
    subst_identityMat determinant_identityMat determinant_congr determinant_congr_matEq matEq matEqRow
    matEq_at matEq_refl matEq_symm matEq_trans subst_matEq matMul matMul_congr_left matMul_congr_right
    matMul_assoc matMul_id_right subst_matMul wellFormedRect_matMul wellFormedRect_at integral_of_rationalEq
@@ -769,14 +769,9 @@ theorem integralRect_singleRowDiagMat (p s idx r : PTm n) (hp : Γ ⊢[PRAAx] pr
     (hs : Γ ⊢[PRAAx] integral p s) :
     Γ ⊢[PRAAx] integralRect p (singleRowDiagMat s idx r) r r := by
   unfold integralRect integralRectRow
-  ipra_bind i hi, j hj with [hp, hs] shifting [idx]
-  refine integral_congr (.eqRefl _) (singleRowDiagMat_at _ _ _ _ _ hi hj).eqSymm ?_
-  ipra_rcases eq_or_ne i j as diag | off with [hp, hs]
-  · refine integral_congr (.eqRefl _) (condVal_one (isEq_of_eq diag)).eqSymm ?_
-    ipra_rcases eq_or_ne i idx' as hit | miss with [hp, hs]
-    · exact integral_congr (.eqRefl _) (condVal_one (isEq_of_eq hit)).eqSymm hs
-    · exact integral_congr (.eqRefl _) (condVal_zero (isEq_of_ne miss)).eqSymm (integral_one _ hp)
-  · exact integral_congr (.eqRefl _) (condVal_zero (isEq_of_ne off)).eqSymm (integral_zero _ hp)
+  ipra_enter [hi, hj] with [hp, hs]
+  exact integral_congr (.eqRefl _) (singleRowDiagMat_at _ _ _ _ _ hi hj).eqSymm
+    (integral_choice (integral_choice hs (integral_one _ hp)) (integral_zero _ hp))
 
 private theorem diagValSum_step_one {p D i : PTm n} (hp : Γ ⊢[PRAAx] prime p)
     (h : Γ ⊢[PRAAx] cell D i i ≐ scalarOne) :

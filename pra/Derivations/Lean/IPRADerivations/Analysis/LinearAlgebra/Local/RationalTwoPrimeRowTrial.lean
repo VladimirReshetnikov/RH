@@ -91,7 +91,7 @@ open RationalMatrixAlgebra (condVal condVal_one condVal_zero condVal_congr subst
   matMul matMul_congr_left matMul_congr_right matMul_assoc matMul_id_left matMul_id_right
   matMul_cell matMul_cell_single wellFormedRect_matMul wellFormedRect_at integral_of_rationalEq
   integralRect integralRectRow integralRect_at integralRect_congr_matEq integralRect_matMul
-  integralRect_identityMat integral_congr
+  integralRect_identityMat integral_congr integral_choice
   identityMat identityMat_diag identityMat_off determinant_congr_matEq determinant_matMul
   determinant_identityMat)
 open RationalBlockMatrices (subMat subMat_at hcatMat integralRect_hcatMat vcatMat vcatMat_top
@@ -381,13 +381,6 @@ theorem mat2x2_11 (a00 a01 a10 a11 : PTm n) :
     (num_lt (a := 1) (b := 2) (by decide))).eqTrans
     ((condVal_zero (isEq_of_ne (num_ne (a := 1) (b := 0) (by decide)))).eqTrans
       (condVal_zero (isEq_of_ne (num_ne (a := 1) (b := 0) (by decide)))))
-
-private theorem integral_choice {p i j a b : PTm n}
-    (ha : Γ ⊢[PRAAx] integral p a) (hb : Γ ⊢[PRAAx] integral p b) :
-    Γ ⊢[PRAAx] integral p (condVal (isEq i j) a b) :=
-  .orE (eq_or_ne i j)
-    (integral_congr (.eqRefl _) (condVal_one (isEq_of_eq Prf.hyp0)).eqSymm ha.wk)
-    (integral_congr (.eqRefl _) (condVal_zero (isEq_of_ne Prf.hyp0)).eqSymm hb.wk)
 
 theorem integralRect_mat2x2 (p a00 a01 a10 a11 : PTm n)
     (h00 : Γ ⊢[PRAAx] integral p a00) (h01 : Γ ⊢[PRAAx] integral p a01)

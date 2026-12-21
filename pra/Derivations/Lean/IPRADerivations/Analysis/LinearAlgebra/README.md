@@ -265,6 +265,14 @@ Use [`matMul_add_row`](Local/RationalElementaryMatrices.lean) for this operation
 The column versions apply on the right. The
 [pivot proofs](Local/RationalPivotElimination.lean) use both versions.
 
+To show that a matrix entry is integral at a prime `p`, use
+[`integral_choice`](Local/RationalMatrixAlgebra.lean) when an equality
+test chooses between two integral values. For elimination at pivot `k`,
+[`integral_pivot_coeff`](Local/RationalElementaryMatrices.lean) only
+requires integrality of the coefficients with `k < i < m`. These are
+the only coefficients that can enter the matrix. The same lemma applies
+to row and column elimination.
+
 ### Splitting a rectangle into blocks
 
 A slice `subMat A r c m n` starts at row `r` and column `c` and has size
