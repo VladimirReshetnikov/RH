@@ -37,7 +37,7 @@ namespace LeanProofs.IPRA.Analysis.RationalLocalModuleLength
 
 open_ipra
 open RationalDeterminantValuation (det_val_of_matEq det_val_mul_right det_val_split_mul)
-open LeanProofs.IPRA (one two inst2 subst_inst2 congrInst2 sumF sum_zero sum_succ rec2_zero rec2_succ)
+open LeanProofs.IPRA (one two inst2 subst_inst2 sumF sum_zero sum_succ rec2_zero rec2_succ)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs subst_zabs)
@@ -66,23 +66,23 @@ open RationalPrimeValuationOrder
   (nonzero_of_rationalEq value_reciprocal atLeast_mono atLeast_zero_of_integral atLeast_of_rationalEq_zero
    integral_divide_of_atLeast integral_ratio_zero zle_refl zle_congr zle_add zle_neg zle_antisymm)
 open RationalMatrixAlgebra
-  (matMul_inverse_pair_left matMul_inverse_pair_right
-   isLt subst_isLt isLt_of_lt isLt_of_le condVal subst_condVal condVal_one condVal_zero cell_congr
-   subst_succ_eq_shift subst_up_shift identityMat subst_identityMat identityMat_diag identityMat_off
-   determinant_congr_matEq matEq matEq_intro matEq_at matEq_refl matEq_symm matEq_trans matEq_of_eq
-   subst_matEq matMul matMul_congr_left matMul_congr_right matMul_assoc matMul_id_left matMul_id_right
-   subst_matMul matMul_cell_single diagMat subst_diagMat diagMat_diag diagMat_off integralRect_diagMat
-   matMul_diag_left matMul_diag_right wellFormedRect wellFormedRect_at wellFormedRect_matMul integralRect
-   integralRect_intro integralRect_at integralRect_congr_matEq integral_congr integral_zero integral_one
-   integral_of_rationalEq integralRect_matMul integralRect_identityMat integralMatrix_of_integralRect
-   subst_integralRect unimodular_symm unimodular_det_unit)
+  (matMul_inverse_pair_left matMul_inverse_pair_right matMul_assoc_code matEq_matMul isLt subst_isLt
+   isLt_of_lt isLt_of_le condVal subst_condVal condVal_one condVal_zero cell_congr subst_succ_eq_shift subst_up_shift
+   identityMat subst_identityMat identityMat_diag identityMat_off determinant_congr_matEq matEq matEq_intro
+   matEq_at matEq_refl matEq_symm matEq_trans subst_matEq matMul matMul_congr_left matMul_congr_right
+   matMul_assoc matMul_id_left matMul_id_right subst_matMul matMul_cell_single diagMat subst_diagMat
+   diagMat_diag diagMat_off integralRect_diagMat matMul_diag_left matMul_diag_right wellFormedRect
+   wellFormedRect_at wellFormedRect_matMul integralRect integralRect_intro integralRect_at
+   integralRect_congr_matEq integral_congr integral_zero integral_one integral_of_rationalEq
+   integralRect_matMul integralRect_identityMat integralMatrix_of_integralRect subst_integralRect
+   unimodular_symm unimodular_det_unit)
 open RationalBlockMatrices
   (subMat subst_subMat hcatMat subst_hcatMat integralRect_hcatMat vcatMat subst_vcatMat
    integralRect_vcatMat)
 open RationalBlockTriangular
   (zeroMat subst_zeroMat zeroMat_at integralRect_zeroMat matNeg subst_matNeg integralRect_matNeg matAdd
-   subst_matAdd matAdd_at integralRect_matAdd matAdd_congr_matEq matAdd_zero_left matAdd_zero_right
-   matMul_zero_left matMul_hcat_vcat matMul_vcat_left matEq_vcatMat)
+   subst_matAdd matAdd_at integralRect_matAdd matAdd_congr_matEq matAdd_zero_left matMul_zero_left
+   matMul_hcat_vcat matMul_vcat_left matEq_vcatMat)
 open RationalMatrixTraceAndProjectors (matSub subst_matSub matSub_at matSub_congr_matEq)
 open RationalLocalSmith
   (minNat subst_minNat minNat_le_left minNat_le_right minNat_eq_or smithS smithL
@@ -96,10 +96,10 @@ open RationalLocalInversion
    localSmithInv_mul_right localSmithInv_mul_left diagInvVec subst_diagInvVec diagInvVec_at diagInvMat
    subst_diagInvMat matMul_diag_diagInv_right matMul_diag_diagInv_left)
 open RationalLocalLattice
-  (subMat_zero_at integralRect_subMat_zero matEq_subMat_zero determinant_scaleMat_ratio_val matMul_topRows
-   rowBasisCoord subst_rowBasisCoord rowBasisSpan subst_rowBasisSpan rowBasis subst_rowBasis hasFullColRank
-   subst_hasFullColRank rowBasisCoord_integral rowBasisSpan_integral rowBasis_span_eq rowBasis_det_val
-   fullColRank_of_witness rowLatticeVal_le_of_integral_comb)
+  (subMat_zero_at integralRect_subMat_zero determinant_scaleMat_ratio_val rowBasisCoord subst_rowBasisCoord
+   rowBasisSpan subst_rowBasisSpan rowBasis subst_rowBasis hasFullColRank subst_hasFullColRank
+   rowBasisCoord_integral rowBasisSpan_integral rowBasis_span_eq rowBasis_det_val fullColRank_of_witness
+   rowLatticeVal_le_of_integral_comb)
 open RationalLocalDefect (integralRect_subMat matEq_subMat matEq_hcat_subMat matMul_subMat_rows)
 open RationalLocalExceptional (matNeg_eq_scaleMat matMul_add_left natVal subst_natVal)
 
@@ -375,22 +375,23 @@ def isModLattice (p B r e : PTm n) : Fm PTm n :=
   simp only [isModLattice, Fm.subst_and, subst_integralRect, subst_nonzero, subst_determinant,
     subst_scaleMat, subst_pPow, subst_localSmithInv]
 
+/-- A right inverse agrees with the inverse computed from the Smith factors. -/
+theorem localSmithInv_eq_of_right_inverse {p A B r : PTm n} (hp : Γ ⊢[PRAAx] prime p)
+    (hA : Γ ⊢[PRAAx] integralRect p A r r) (hnz : Γ ⊢[PRAAx] nonzero (determinant A r))
+    (h : Γ ⊢[PRAAx] matEq (matMul A B r r r) (identityMat r) r r) :
+    Γ ⊢[PRAAx] matEq (localSmithInv p A r) B r r :=
+  matEq_trans (matEq_symm (matMul_inverse_pair_right (localSmithInv p A r) r h))
+    (matEq_trans (matMul_assoc _ _ _ r r r r)
+      (matMul_inverse_pair_left B r (localSmithInv_mul_left p A r hp hA hnz)))
+
 private theorem localSmithInv_congr_matEq {p B₁ B₂ r : PTm n} (hp : Γ ⊢[PRAAx] prime p)
     (hB₁ : Γ ⊢[PRAAx] integralRect p B₁ r r) (hNz₁ : Γ ⊢[PRAAx] nonzero (determinant B₁ r))
     (hB₂ : Γ ⊢[PRAAx] integralRect p B₂ r r) (hNz₂ : Γ ⊢[PRAAx] nonzero (determinant B₂ r))
     (heq : Γ ⊢[PRAAx] matEq B₁ B₂ r r) :
     Γ ⊢[PRAAx] matEq (localSmithInv p B₁ r) (localSmithInv p B₂ r) r r := by
-  let inv₁ := localSmithInv p B₁ r
-  let inv₂ := localSmithInv p B₂ r
-  have h1L := localSmithInv_mul_left p B₁ r hp hB₁ hNz₁
-  have h2R := localSmithInv_mul_right p B₂ r hp hB₂ hNz₂
-  have p1 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_id_right inv₁ r r)
-  have p2 : Γ ⊢[PRAAx] _ := matMul_congr_right inv₁ r r r (matEq_symm h2R)
-  have p3 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_assoc inv₁ B₂ inv₂ r r r r)
-  have p4 : Γ ⊢[PRAAx] _ := matMul_congr_left inv₂ r r r (matMul_congr_right inv₁ r r r (matEq_symm heq))
-  have p5 : Γ ⊢[PRAAx] _ := matMul_congr_left inv₂ r r r h1L
-  have p6 : Γ ⊢[PRAAx] _ := matMul_id_left inv₂ r r
-  exact ipra_chain matEq_trans [p1, p2, p3, p4, p5, p6]
+  exact localSmithInv_eq_of_right_inverse hp hB₁ hNz₁
+    (matEq_trans (matMul_congr_left (localSmithInv p B₂ r) r r r heq)
+      (localSmithInv_mul_right p B₂ r hp hB₂ hNz₂))
 
 theorem isModLattice_congr_matEq {p B₁ B₂ r e : PTm n} (hp : Γ ⊢[PRAAx] prime p)
     (hB₁ : Γ ⊢[PRAAx] isModLattice p B₁ r e) (hw₂ : Γ ⊢[PRAAx] wellFormedRect B₂ r r)
@@ -417,19 +418,12 @@ theorem isModLattice_scale_id (p r e : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
     (RationalMatrixAlgebra.unimodular_identity p r hp)).andE₁
   have hBNz := (determinant_scaleMat_ratio_val p (identityMat r) r e zero hp hIdNz).andE₁
   have hInvEq : Γ ⊢[PRAAx] matEq (localSmithInv p B r) (scaleMat (pInvPow p e) (identityMat r) r r) r r := by
-    let inv := localSmithInv p B r
     let J := scaleMat (pInvPow p e) (identityMat r) r r
-    have hBJ : Γ ⊢[PRAAx] matEq (matMul B J r r r) (identityMat r) r r := by
-      have q1 : Γ ⊢[PRAAx] _ := scaleMat_mul_left (pInvPow p e) B (identityMat r) r r r
-      have q2 : Γ ⊢[PRAAx] _ := scaleMat_congr_matEq (rationalEq_refl (pInvPow p e)) (matMul_id_right B r r)
-      have q3 := scaleMat_pInvPow_pPow p e (identityMat r) r r hp
-      exact matEq_trans q1 (matEq_trans q2 q3)
-    have hBinv := localSmithInv_mul_left p B r hp hBInt hBNz
-    have p1 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_id_right inv r r)
-    have p2 : Γ ⊢[PRAAx] _ := matMul_congr_right inv r r r (matEq_symm hBJ)
-    have p3 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_assoc inv B J r r r r)
-    have p4 : Γ ⊢[PRAAx] _ := matMul_congr_left J r r r hBinv
-    exact ipra_chain matEq_trans [p1, p2, p3, p4, matMul_id_left J r r]
+    have hBJ : Γ ⊢[PRAAx] matEq (matMul B J r r r) (identityMat r) r r :=
+      ipra_chain matEq_trans [scaleMat_mul_left _ B _ r r r,
+        scaleMat_congr_matEq (rationalEq_refl _) (matMul_id_right B r r),
+        scaleMat_pInvPow_pPow p e _ r r hp]
+    exact localSmithInv_eq_of_right_inverse hp hBInt hBNz hBJ
   have hInvInt : Γ ⊢[PRAAx] integralRect p (scaleMat (pPow p e) (localSmithInv p B r) r r) r r := by
     have heq := matEq_trans
       (scaleMat_congr_matEq (rationalEq_refl (pPow p e)) hInvEq)
@@ -581,24 +575,26 @@ def subModLattice (p B₁ B₂ r : PTm n) : Fm PTm n :=
       subModLattice (Syn.subst σ p) (Syn.subst σ B₁) (Syn.subst σ B₂) (Syn.subst σ r) := by
   simp only [subModLattice, subst_integralRect, subst_matMul, subst_localSmithInv]
 
+/-- Rectangular integral coordinates can be read off from any factorization
+through a nonsingular integral basis. -/
+theorem integralRect_inv_of_factor {p A B X k r : PTm n} (hp : Γ ⊢[PRAAx] prime p)
+    (hB : Γ ⊢[PRAAx] integralRect p B r r) (hnz : Γ ⊢[PRAAx] nonzero (determinant B r))
+    (hX : Γ ⊢[PRAAx] integralRect p X k r) (hf : Γ ⊢[PRAAx] matEq A (matMul X B k r r) k r) :
+    Γ ⊢[PRAAx] integralRect p (matMul A (localSmithInv p B r) k r r) k r :=
+  integralRect_congr_matEq p _ X k r hp (wellFormedRect_matMul _ _ k r r)
+    (matEq_trans (matMul_congr_left (localSmithInv p B r) k r r hf)
+      (matMul_inverse_pair_right X k (localSmithInv_mul_right p B r hp hB hnz))) hX
+
 theorem subModLattice_of_factor {p B₁ B₂ X r : PTm n} (hp : Γ ⊢[PRAAx] prime p)
     (hB₂Int : Γ ⊢[PRAAx] integralRect p B₂ r r) (hB₂Nz : Γ ⊢[PRAAx] nonzero (determinant B₂ r))
     (hX : Γ ⊢[PRAAx] integralRect p X r r) (hfac : Γ ⊢[PRAAx] matEq B₁ (matMul X B₂ r r r) r r) :
     Γ ⊢[PRAAx] subModLattice p B₁ B₂ r := by
-  have heq : Γ ⊢[PRAAx] matEq (matMul B₁ (localSmithInv p B₂ r) r r r) X r r := by
-    have q1 := matMul_congr_left (localSmithInv p B₂ r) r r r hfac
-    have q2 : Γ ⊢[PRAAx] _ := matMul_assoc X B₂ (localSmithInv p B₂ r) r r r r
-    have q3 := matMul_congr_right X r r r (localSmithInv_mul_right p B₂ r hp hB₂Int hB₂Nz)
-    exact ipra_chain matEq_trans [q1, q2, q3, matMul_id_right X r r]
-  exact integralRect_congr_matEq p _ X r r hp (wellFormedRect_matMul _ _ r r r) heq hX
+  exact integralRect_inv_of_factor hp hB₂Int hB₂Nz hX hfac
 
 theorem subModLattice_factor {p B₁ B₂ r : PTm n} (hp : Γ ⊢[PRAAx] prime p)
     (hB₂Int : Γ ⊢[PRAAx] integralRect p B₂ r r) (hB₂Nz : Γ ⊢[PRAAx] nonzero (determinant B₂ r)) :
     Γ ⊢[PRAAx] matEq B₁ (matMul (matMul B₁ (localSmithInv p B₂ r) r r r) B₂ r r r) r r := by
-  have q1 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_id_right B₁ r r)
-  have q2 := matMul_congr_right B₁ r r r (matEq_symm (localSmithInv_mul_left p B₂ r hp hB₂Int hB₂Nz))
-  have q3 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_assoc B₁ (localSmithInv p B₂ r) B₂ r r r r)
-  exact matEq_trans q1 (matEq_trans q2 q3)
+  exact matEq_symm (matMul_inverse_pair_right B₁ r (localSmithInv_mul_left p B₂ r hp hB₂Int hB₂Nz))
 
 theorem subModLattice_refl {p B r : PTm n} (hp : Γ ⊢[PRAAx] prime p)
     (hBInt : Γ ⊢[PRAAx] integralRect p B r r) (hBNz : Γ ⊢[PRAAx] nonzero (determinant B r)) :
@@ -611,16 +607,12 @@ theorem subModLattice_trans {p B₁ B₂ B₃ r : PTm n} (hp : Γ ⊢[PRAAx] pri
     (hB₂Int : Γ ⊢[PRAAx] integralRect p B₂ r r) (hB₂Nz : Γ ⊢[PRAAx] nonzero (determinant B₂ r))
     (h12 : Γ ⊢[PRAAx] subModLattice p B₁ B₂ r) (h23 : Γ ⊢[PRAAx] subModLattice p B₂ B₃ r) :
     Γ ⊢[PRAAx] subModLattice p B₁ B₃ r := by
-  let X12 := matMul B₁ (localSmithInv p B₂ r) r r r
-  let X23 := matMul B₂ (localSmithInv p B₃ r) r r r
-  have heq : Γ ⊢[PRAAx] matEq (matMul B₁ (localSmithInv p B₃ r) r r r)
-      (matMul X12 X23 r r r) r r := by
-    have q1 := matMul_congr_left (localSmithInv p B₃ r) r r r
-      (subModLattice_factor (B₁ := B₁) hp hB₂Int hB₂Nz)
-    have q2 : Γ ⊢[PRAAx] _ := matMul_assoc X12 B₂ (localSmithInv p B₃ r) r r r r
-    exact matEq_trans q1 q2
-  exact integralRect_congr_matEq p _ (matMul X12 X23 r r r) r r hp
-    (wellFormedRect_matMul _ _ r r r) heq (integralRect_matMul p X12 X23 r r r hp h12 h23)
+  let X := matMul B₁ (localSmithInv p B₂ r) r r r
+  let Y := matMul B₂ (localSmithInv p B₃ r) r r r
+  exact integralRect_congr_matEq p _ (matMul X Y r r r) r r hp (wellFormedRect_matMul _ _ r r r)
+    (matEq_trans (matMul_congr_left _ r r r (subModLattice_factor hp hB₂Int hB₂Nz))
+      (matMul_assoc _ _ _ r r r r))
+    (integralRect_matMul p X Y r r r hp h12 h23)
 
 theorem subModLattice_congr_matEq {p A₁ A₂ B₁ B₂ r : PTm n} (hp : Γ ⊢[PRAAx] prime p)
     (hB₁Int : Γ ⊢[PRAAx] integralRect p B₁ r r) (hB₁Nz : Γ ⊢[PRAAx] nonzero (determinant B₁ r))
@@ -631,18 +623,28 @@ theorem subModLattice_congr_matEq {p A₁ A₂ B₁ B₂ r : PTm n} (hp : Γ ⊢
   have hInv := localSmithInv_congr_matEq hp hB₁Int hB₁Nz hB₂Int hB₂Nz hB
   exact integralRect_congr_matEq p (matMul A₂ (localSmithInv p B₂ r) r r r)
     (matMul A₁ (localSmithInv p B₁ r) r r r) r r hp (wellFormedRect_matMul _ _ r r r)
-    (matEq_trans (matMul_congr_left (localSmithInv p B₂ r) r r r (matEq_symm hA))
-      (matMul_congr_right A₁ r r r (matEq_symm hInv))) hsub
+    (matEq_matMul (matEq_symm hA) (matEq_symm hInv)) hsub
+
+private theorem scaled_identity_mul (x A M N : PTm n) :
+    Γ ⊢[PRAAx] matEq (matMul (scaleMat x (identityMat M) M M) A M M N)
+      (scaleMat x A M N) M N :=
+  matEq_trans (scaleMat_mul_right x (identityMat M) A M M N)
+    (scaleMat_congr_matEq (rationalEq_refl x) (matMul_id_left A M N))
 
 theorem subModLattice_of_scale_id {p B r e : PTm n} (hp : Γ ⊢[PRAAx] prime p)
     (hB : Γ ⊢[PRAAx] isModLattice p B r e) :
     Γ ⊢[PRAAx] subModLattice p (scaleMat (pPow p e) (identityMat r) r r) B r := by
-  have heq : Γ ⊢[PRAAx] matEq
-      (matMul (scaleMat (pPow p e) (identityMat r) r r) (localSmithInv p B r) r r r)
-      (scaleMat (pPow p e) (localSmithInv p B r) r r) r r :=
-    matEq_trans (scaleMat_mul_right (pPow p e) (identityMat r) (localSmithInv p B r) r r r)
-      (scaleMat_congr_matEq (rationalEq_refl _) (matMul_id_left (localSmithInv p B r) r r))
-  exact integralRect_congr_matEq p _ _ r r hp (wellFormedRect_matMul _ _ r r r) heq hB.andE₂.andE₂
+  exact integralRect_congr_matEq p _ _ r r hp (wellFormedRect_matMul _ _ r r r)
+    (scaled_identity_mul (pPow p e) (localSmithInv p B r) r r) hB.andE₂.andE₂
+
+/-- An integral basis is a module lattice as soon as it is nonsingular
+and its row lattice contains the stabilizing lattice. -/
+theorem isModLattice_of_scale_id {p B r e : PTm n} (hp : Γ ⊢[PRAAx] prime p)
+    (hB : Γ ⊢[PRAAx] integralRect p B r r) (hnz : Γ ⊢[PRAAx] nonzero (determinant B r))
+    (h : Γ ⊢[PRAAx] subModLattice p (scaleMat (pPow p e) (identityMat r) r r) B r) :
+    Γ ⊢[PRAAx] isModLattice p B r e :=
+  .andI hB (.andI hnz (integralRect_congr_matEq p _ _ r r hp (wellFormedRect_scaleMat _ _ r r)
+    (matEq_symm (scaled_identity_mul (pPow p e) (localSmithInv p B r) r r)) h))
 
 theorem subModLattice_to_id {p B r : PTm n} (hp : Γ ⊢[PRAAx] prime p)
     (hBInt : Γ ⊢[PRAAx] integralRect p B r r) :
@@ -672,6 +674,50 @@ theorem modLen_le_of_subModLattice (p B₁ B₂ r e : PTm n) (hp : Γ ⊢[PRAAx]
   exact ZT.le_of_ofNat_le (zle_congr (ZT.eq_symm hL1) (ZT.eq_symm hL2)
     (zle_add (zle_refl (ZT.ofNat (r * e))) (zle_neg hValLe)))
 
+/-- The coordinates of a block of rows are the same block of the span
+matrix. No independence hypothesis on the rows is needed. -/
+theorem rowBasis_block_factor {p S A M r d k : PTm n} (hp : Γ ⊢[PRAAx] prime p)
+    (hM : Γ ⊢[PRAAx] le r M) (hd : Γ ⊢[PRAAx] le (d + k) M)
+    (hA : Γ ⊢[PRAAx] matEq (subMat S d zero k r) A k r) :
+    let X := subMat (rowBasisSpan p S M r) d zero k r
+    Γ ⊢[PRAAx] integralRect p X k r ⋏ matEq A (matMul X (rowBasis p S M r) k r r) k r := by
+  intro X
+  have hr : Γ ⊢[PRAAx] le (zero + r) r := le_congr (zero_add r).eqSymm (.eqRefl _) (le_refl r)
+  exact .andI
+    (integralRect_subMat p _ d zero k r M r hd hr (rowBasisSpan_integral p S M r hp hM))
+    (ipra_chain matEq_trans [matEq_symm hA,
+      matEq_subMat hd hr (rowBasis_span_eq p S M r hp hM),
+      matEq_symm (matMul_subMat_rows _ _ d k M r r hd)])
+
+/-- A single square block spanning a module lattice suffices. Its
+factorization through the row basis gives both nonsingularity and
+containment of the stabilizing lattice. -/
+theorem isModLattice_rowBasis_of_block {p S A M r d e : PTm n} (hp : Γ ⊢[PRAAx] prime p)
+    (hM : Γ ⊢[PRAAx] le r M) (hd : Γ ⊢[PRAAx] le (d + r) M)
+    (hS : Γ ⊢[PRAAx] integralRect p S M r) (hA : Γ ⊢[PRAAx] isModLattice p A r e)
+    (h : Γ ⊢[PRAAx] matEq (subMat S d zero r r) A r r) :
+    Γ ⊢[PRAAx] isModLattice p (rowBasis p S M r) r e := by
+  have coords := rowBasis_block_factor hp hM hd h
+  have nz := (det_val_split_mul hp coords.andE₂ hA.andE₂.andE₁).andE₂.andE₁
+  have int := integralRect_matMul p _ S r M r hp (rowBasisCoord_integral p S M r hp hM) hS
+  have sub := subModLattice_of_factor hp int nz coords.andE₁ coords.andE₂
+  exact isModLattice_of_scale_id hp int nz (subModLattice_trans hp hA.andE₁ hA.andE₂.andE₁
+    (subModLattice_of_scale_id hp hA) sub)
+
+/-- A map taking the rows of both blocks into integral vectors has the
+same property on the row basis of their stack. -/
+theorem rowBasis_vcat_map_integral {p A B X a b r m : PTm n} (hp : Γ ⊢[PRAAx] prime p)
+    (hr : Γ ⊢[PRAAx] le r (a + b))
+    (hA : Γ ⊢[PRAAx] integralRect p (matMul A X a r m) a m)
+    (hB : Γ ⊢[PRAAx] integralRect p (matMul B X b r m) b m) :
+    Γ ⊢[PRAAx] integralRect p
+      (matMul (rowBasis p (vcatMat A B a b r) (a + b) r) X r r m) r m := by
+  unfold rowBasis
+  ipra_rw [matMul_assoc_code] using [subst_integralRect]
+  refine integralRect_matMul _ _ _ _ _ _ hp (rowBasisCoord_integral _ _ _ _ hp hr) ?_
+  exact integralRect_congr_matEq p _ _ (a + b) m hp (wellFormedRect_matMul _ _ _ _ _)
+    (matMul_vcat_left A B X a b r m) (integralRect_vcatMat p _ _ a b m hA hB)
+
 /-- Span of the `k` rows of `G` (`k × r`) stabilized by `p^e ℤ_(p)^r`, yielding an `r × r`
 module lattice basis in `ℤ_(p)^r`. -/
 def spanModLattice (p G k r e : PTm n) : PTm n :=
@@ -693,105 +739,31 @@ theorem spanModLattice_fullColRank (p G k r e : PTm n) (hp : Γ ⊢[PRAAx] prime
     have p2 : Γ ⊢[PRAAx] _ := matAdd_congr_matEq (matMul_zero_left r k r G)
       (matMul_id_left (scaleMat (pPow p e) (identityMat r) r r) r r)
     exact ipra_chain matEq_trans [p1, p2, matAdd_zero_left _ r r]
-  have hIdNz := (unimodular_det_unit p (identityMat r) (identityMat r) r hp
-    (RationalMatrixAlgebra.unimodular_identity p r hp)).andE₁
-  have hScNz : Γ ⊢[PRAAx] nonzero (determinant (scaleMat (pPow p e) (identityMat r) r r) r) :=
-    (determinant_scaleMat_ratio_val p (identityMat r) r e zero hp hIdNz).andE₁
-  have hCSNz := (det_val_of_matEq hp hCS hScNz).andE₁
-  exact fullColRank_of_witness p S C (k + r) r hp (le_add_left r k) hCInt hCSNz
+  have hScNz := (isModLattice_scale_id p r e hp).andE₂.andE₁
+  exact fullColRank_of_witness p S C (k + r) r hp (le_add_left r k) hCInt
+    (det_val_of_matEq hp hCS hScNz).andE₁
 
 theorem isModLattice_spanModLattice (p G k r e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hG : Γ ⊢[PRAAx] integralRect p G k r) :
     Γ ⊢[PRAAx] isModLattice p (spanModLattice p G k r e) r e := by
-  let P := scaleMat (pPow p e) (identityMat r) r r
-  let S := vcatMat G P k r r
-  let L := rowBasis p S (k + r) r
-  have hkr : Γ ⊢[PRAAx] le r (k + r) := le_add_left r k
-  have hPInt : Γ ⊢[PRAAx] integralRect p P r r :=
-    integralRect_scaleMat p (pPow p e) (identityMat r) r r hp
-      (pPow_props p e hp).andE₁ (integralRect_identityMat p r hp)
-  have hSInt : Γ ⊢[PRAAx] integralRect p S (k + r) r := integralRect_vcatMat p G P k r r hG hPInt
-  have hCoordInt := rowBasisCoord_integral p S (k + r) r hp hkr
-  have hLInt : Γ ⊢[PRAAx] integralRect p L r r := integralRect_matMul p _ S r (k + r) r hp hCoordInt hSInt
-  have hLNz := (rowBasis_det_val p S (k + r) r hp hkr (spanModLattice_fullColRank p G k r e hp)).andE₁
-  have hSpanEq := rowBasis_span_eq p S (k + r) r hp hkr
-  have hSpanInt := rowBasisSpan_integral p S (k + r) r hp hkr
-  let R2 := subMat (rowBasisSpan p S (k + r) r) k zero r r
-  have hR2Int : Γ ⊢[PRAAx] integralRect p R2 r r :=
-    integralRect_subMat p (rowBasisSpan p S (k + r) r) k zero r r (k + r) r
-      (le_refl (k + r)) (le_congr (zero_add r).eqSymm (.eqRefl _) (le_refl r)) hSpanInt
-  have hPL : Γ ⊢[PRAAx] matEq P (matMul R2 L r r r) r r := by
-    have q1 := matEq_subMat (r0 := k) (c0 := zero) (M := r) (N := r) (M' := k + r) (N' := r)
-      (le_refl (k + r)) (le_congr (zero_add r).eqSymm (.eqRefl _) (le_refl r)) hSpanEq
-    have q2 : Γ ⊢[PRAAx] _ := RationalLocalDefect.matEq_subMat_vcat_bot G P k r r
-    have q3 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_subMat_rows (rowBasisSpan p S (k + r) r) L k r (k + r) r r
-      (le_refl (k + r)))
-    exact ipra_chain matEq_trans [matEq_symm q2, q1, q3]
-  have hInvEq : Γ ⊢[PRAAx] matEq (scaleMat (pPow p e) (localSmithInv p L r) r r) R2 r r := by
-    let Linv := localSmithInv p L r
-    have q1 : Γ ⊢[PRAAx] _ := scaleMat_congr_matEq (rationalEq_refl (pPow p e))
-      (matEq_symm (matMul_id_left Linv r r))
-    have q2 : Γ ⊢[PRAAx] _ := matEq_symm (scaleMat_mul_right (pPow p e) (identityMat r) Linv r r r)
-    have q3 := matMul_congr_left Linv r r r hPL
-    have q4 : Γ ⊢[PRAAx] _ := matMul_assoc R2 L Linv r r r r
-    have q5 := matMul_congr_right R2 r r r (localSmithInv_mul_right p L r hp hLInt hLNz)
-    exact ipra_chain matEq_trans [q1, q2, q3, q4, q5, matMul_id_right R2 r r]
-  have hInvInt : Γ ⊢[PRAAx] integralRect p (scaleMat (pPow p e) (localSmithInv p L r) r r) r r :=
-    integralRect_congr_matEq p _ R2 r r hp (wellFormedRect_scaleMat _ _ r r) hInvEq hR2Int
-  exact .andI hLInt (.andI hLNz hInvInt)
+  have scaled := isModLattice_scale_id p r e hp
+  exact isModLattice_rowBasis_of_block hp (le_add_left r k) (le_refl (k + r))
+    (integralRect_vcatMat p G _ k r r hG scaled.andE₁) scaled
+    (RationalLocalDefect.matEq_subMat_vcat_bot G _ k r r)
 
 theorem spanModLattice_contains_rows (p G k r e : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
     let R1 := subMat (rowBasisSpan p (vcatMat G (scaleMat (pPow p e) (identityMat r) r r) k r r) (k + r) r)
       zero zero k r
     Γ ⊢[PRAAx] integralRect p R1 k r ⋏ matEq G (matMul R1 (spanModLattice p G k r e) k r r) k r := by
-  intro R1
-  let S := vcatMat G (scaleMat (pPow p e) (identityMat r) r r) k r r
-  let L := rowBasis p S (k + r) r
-  have hkr : Γ ⊢[PRAAx] le r (k + r) := le_add_left r k
-  have hSpanInt := rowBasisSpan_integral p S (k + r) r hp hkr
-  have hR1Int : Γ ⊢[PRAAx] integralRect p R1 k r :=
-    integralRect_subMat_zero p (rowBasisSpan p S (k + r) r) k r (k + r) r
-      (le_add_right k r) (le_refl r) hSpanInt
-  have hSpanEq := rowBasis_span_eq p S (k + r) r hp hkr
-  have hGeq : Γ ⊢[PRAAx] matEq G (matMul R1 L k r r) k r := by
-    have q1 := matEq_subMat_zero (le_add_right k r) (le_refl r) hSpanEq
-    have q2 : Γ ⊢[PRAAx] _ := RationalLocalDefect.matEq_subMat_vcat_top G
-      (scaleMat (pPow p e) (identityMat r) r r) k r r
-    have q3 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_topRows (rowBasisSpan p S (k + r) r) L k (k + r) r r
-      (le_add_right k r))
-    exact ipra_chain matEq_trans [matEq_symm q2, q1, q3]
-  exact .andI hR1Int hGeq
+  have top := le_congr (zero_add k).eqSymm (.eqRefl _) (le_add_right (Γ := Γ) k r)
+  exact rowBasis_block_factor hp (le_add_left r k) top
+    (RationalLocalDefect.matEq_subMat_vcat_top G (scaleMat (pPow p e) (identityMat r) r r) k r r)
 
 theorem spanModLattice_universal (p G B k r e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hB : Γ ⊢[PRAAx] isModLattice p B r e)
     (hG : Γ ⊢[PRAAx] integralRect p (matMul G (localSmithInv p B r) k r r) k r) :
     Γ ⊢[PRAAx] subModLattice p (spanModLattice p G k r e) B r := by
-  let P := scaleMat (pPow p e) (identityMat r) r r
-  let S := vcatMat G P k r r
-  let Binv := localSmithInv p B r
-  let X1 := matMul G Binv k r r
-  let X2 := scaleMat (pPow p e) Binv r r
-  let X := vcatMat X1 X2 k r r
-  have hXInt : Γ ⊢[PRAAx] integralRect p X (k + r) r := integralRect_vcatMat p X1 X2 k r r hG hB.andE₂.andE₂
-  have hPB : Γ ⊢[PRAAx] matEq P (matMul X2 B r r r) r r := by
-    have q3 := scaleMat_congr_matEq (rationalEq_refl (pPow p e))
-      (localSmithInv_mul_left p B r hp hB.andE₁ hB.andE₂.andE₁)
-    have q4 : Γ ⊢[PRAAx] _ := scaleMat_mul_right (pPow p e) Binv B r r r
-    exact matEq_trans (matEq_symm q3) (matEq_symm q4)
-  have hGB : Γ ⊢[PRAAx] matEq G (matMul X1 B k r r) k r := by
-    have q1 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_id_right G k r)
-    have q2 := matMul_congr_right G k r r (matEq_symm (localSmithInv_mul_left p B r hp hB.andE₁ hB.andE₂.andE₁))
-    have q3 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_assoc G Binv B k r r r)
-    exact matEq_trans q1 (matEq_trans q2 q3)
-  have hSB : Γ ⊢[PRAAx] matEq S (matMul X B (k + r) r r) (k + r) r :=
-    matEq_trans (matEq_vcatMat hGB hPB) (matEq_symm (matMul_vcat_left X1 X2 B k r r r))
-  have hCoord := rowBasisCoord_integral p S (k + r) r hp (le_add_left r k)
-  let C := matMul (rowBasisCoord p S (k + r) r) X r (k + r) r
-  have hCInt : Γ ⊢[PRAAx] integralRect p C r r := integralRect_matMul p _ X r (k + r) r hp hCoord hXInt
-  have hSpanFac : Γ ⊢[PRAAx] matEq (spanModLattice p G k r e) (matMul C B r r r) r r :=
-    matEq_trans (matMul_congr_right (rowBasisCoord p S (k + r) r) r (k + r) r hSB)
-      (matEq_symm (matMul_assoc (rowBasisCoord p S (k + r) r) X B r (k + r) r r))
-  exact subModLattice_of_factor hp hB.andE₁ hB.andE₂.andE₁ hCInt hSpanFac
+  exact rowBasis_vcat_map_integral hp (le_add_left r k) hG (subModLattice_of_scale_id hp hB)
 
 /-- Sum of two `r`-dimensional `p`-local row lattices. -/
 def sumModLattice (p B₁ B₂ r : PTm n) : PTm n :=
@@ -802,120 +774,35 @@ ipra_subst sumModLattice [subst_rowBasis, subst_vcatMat]
 theorem isModLattice_sumModLattice (p B₁ B₂ r e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (h₁ : Γ ⊢[PRAAx] isModLattice p B₁ r e) (h₂ : Γ ⊢[PRAAx] integralRect p B₂ r r) :
     Γ ⊢[PRAAx] isModLattice p (sumModLattice p B₁ B₂ r) r e := by
-  let S := vcatMat B₁ B₂ r r r
-  let L := sumModLattice p B₁ B₂ r
-  have hrr : Γ ⊢[PRAAx] le r (r + r) := le_add_right r r
-  have hSInt : Γ ⊢[PRAAx] integralRect p S (r + r) r := integralRect_vcatMat p B₁ B₂ r r r h₁.andE₁ h₂
-  have hCoordInt := rowBasisCoord_integral p S (r + r) r hp hrr
-  have hLInt : Γ ⊢[PRAAx] integralRect p L r r := integralRect_matMul p _ S r (r + r) r hp hCoordInt hSInt
-  have hSrank : Γ ⊢[PRAAx] hasFullColRank p S (r + r) r := by
-    let C := hcatMat (identityMat r) (zeroMat r r) r r r
-    have hCInt : Γ ⊢[PRAAx] integralRect p C r (r + r) :=
-      integralRect_hcatMat p (identityMat r) (zeroMat r r) r r r
-        (integralRect_identityMat p r hp) (integralRect_zeroMat p r r hp)
-    have hCS : Γ ⊢[PRAAx] matEq (matMul C S r (r + r) r) B₁ r r := by
-      have p1 : Γ ⊢[PRAAx] _ := matMul_hcat_vcat (identityMat r) (zeroMat r r) B₁ B₂ r r r r
-      have p2 : Γ ⊢[PRAAx] _ := matAdd_congr_matEq (matMul_id_left B₁ r r) (matMul_zero_left r r r B₂)
-      exact ipra_chain matEq_trans [p1, p2, matAdd_zero_right B₁ r r]
-    have hCSNz := (det_val_of_matEq hp hCS h₁.andE₂.andE₁).andE₁
-    exact fullColRank_of_witness p S C (r + r) r hp hrr hCInt hCSNz
-  have hLNz := (rowBasis_det_val p S (r + r) r hp hrr hSrank).andE₁
-  have hSpanInt := rowBasisSpan_integral p S (r + r) r hp hrr
-  let R1 := subMat (rowBasisSpan p S (r + r) r) zero zero r r
-  have hR1Int : Γ ⊢[PRAAx] integralRect p R1 r r :=
-    integralRect_subMat_zero p (rowBasisSpan p S (r + r) r) r r (r + r) r hrr (le_refl r) hSpanInt
-  have hSpanEq := rowBasis_span_eq p S (r + r) r hp hrr
-  have hB1L : Γ ⊢[PRAAx] matEq B₁ (matMul R1 L r r r) r r := by
-    have q1 := matEq_subMat_zero hrr (le_refl r) hSpanEq
-    have q2 : Γ ⊢[PRAAx] _ := RationalLocalDefect.matEq_subMat_vcat_top B₁ B₂ r r r
-    have q3 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_topRows (rowBasisSpan p S (r + r) r) L r (r + r) r r hrr)
-    exact ipra_chain matEq_trans [matEq_symm q2, q1, q3]
-  let B1inv := localSmithInv p B₁ r
-  let Q := matMul (scaleMat (pPow p e) B1inv r r) R1 r r r
-  have hQInt : Γ ⊢[PRAAx] integralRect p Q r r :=
-    integralRect_matMul p _ R1 r r r hp h₁.andE₂.andE₂ hR1Int
-  have hInvEq : Γ ⊢[PRAAx] matEq (scaleMat (pPow p e) (localSmithInv p L r) r r) Q r r := by
-    let Linv := localSmithInv p L r
-    have s0 : Γ ⊢[PRAAx] _ := scaleMat_congr_matEq (rationalEq_refl (pPow p e))
-      (matEq_symm (matMul_id_left Linv r r))
-    have s1 := scaleMat_congr_matEq (rationalEq_refl (pPow p e))
-      (matMul_congr_left Linv r r r (matEq_symm (localSmithInv_mul_left p B₁ r hp h₁.andE₁ h₁.andE₂.andE₁)))
-    have s2 : Γ ⊢[PRAAx] _ := scaleMat_congr_matEq (rationalEq_refl (pPow p e))
-      (matMul_assoc B1inv B₁ Linv r r r r)
-    have s3 := scaleMat_congr_matEq (rationalEq_refl (pPow p e))
-      (matMul_congr_right B1inv r r r
-        (matMul_congr_left Linv r r r hB1L))
-    have s4 := scaleMat_congr_matEq (rationalEq_refl (pPow p e))
-      (matMul_congr_right B1inv r r r
-        (matMul_inverse_pair_right R1 r (localSmithInv_mul_right p L r hp hLInt hLNz)))
-    have s5 : Γ ⊢[PRAAx] _ := matEq_symm (scaleMat_mul_right (pPow p e) B1inv R1 r r r)
-    exact ipra_chain matEq_trans [s0, s1, s2, s3, s4, s5]
-  have hInvInt : Γ ⊢[PRAAx] integralRect p (scaleMat (pPow p e) (localSmithInv p L r) r r) r r :=
-    integralRect_congr_matEq p _ Q r r hp (wellFormedRect_scaleMat _ _ r r) hInvEq hQInt
-  exact .andI hLInt (.andI hLNz hInvInt)
+  have top := le_congr (zero_add r).eqSymm (.eqRefl _) (le_add_right (Γ := Γ) r r)
+  exact isModLattice_rowBasis_of_block hp (le_add_right r r) top
+    (integralRect_vcatMat p B₁ B₂ r r r h₁.andE₁ h₂) h₁
+    (RationalLocalDefect.matEq_subMat_vcat_top B₁ B₂ r r r)
 
 theorem subModLattice_sum_left (p B₁ B₂ r e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (h₁ : Γ ⊢[PRAAx] isModLattice p B₁ r e) (h₂ : Γ ⊢[PRAAx] integralRect p B₂ r r) :
     Γ ⊢[PRAAx] subModLattice p B₁ (sumModLattice p B₁ B₂ r) r := by
-  let S := vcatMat B₁ B₂ r r r
-  let L := sumModLattice p B₁ B₂ r
-  have hrr : Γ ⊢[PRAAx] le r (r + r) := le_add_right r r
   have hL := isModLattice_sumModLattice p B₁ B₂ r e hp h₁ h₂
-  have hSpanInt := rowBasisSpan_integral p S (r + r) r hp hrr
-  let R1 := subMat (rowBasisSpan p S (r + r) r) zero zero r r
-  have hR1Int : Γ ⊢[PRAAx] integralRect p R1 r r :=
-    integralRect_subMat_zero p (rowBasisSpan p S (r + r) r) r r (r + r) r hrr (le_refl r) hSpanInt
-  have hSpanEq := rowBasis_span_eq p S (r + r) r hp hrr
-  have hEq : Γ ⊢[PRAAx] matEq B₁ (matMul R1 L r r r) r r := by
-    have q1 := matEq_subMat_zero hrr (le_refl r) hSpanEq
-    have q2 : Γ ⊢[PRAAx] _ := RationalLocalDefect.matEq_subMat_vcat_top B₁ B₂ r r r
-    have q3 := matEq_symm (matMul_topRows (rowBasisSpan p S (r + r) r) L r (r + r) r r hrr)
-    exact ipra_chain matEq_trans [matEq_symm q2, q1, q3]
-  exact subModLattice_of_factor hp hL.andE₁ hL.andE₂.andE₁ hR1Int hEq
+  have top := le_congr (zero_add r).eqSymm (.eqRefl _) (le_add_right (Γ := Γ) r r)
+  have h := rowBasis_block_factor hp (le_add_right r r) top
+    (RationalLocalDefect.matEq_subMat_vcat_top B₁ B₂ r r r)
+  exact subModLattice_of_factor hp hL.andE₁ hL.andE₂.andE₁ h.andE₁ h.andE₂
 
 theorem subModLattice_sum_right (p B₁ B₂ r e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (h₁ : Γ ⊢[PRAAx] isModLattice p B₁ r e) (h₂ : Γ ⊢[PRAAx] integralRect p B₂ r r) :
     Γ ⊢[PRAAx] subModLattice p B₂ (sumModLattice p B₁ B₂ r) r := by
-  let S := vcatMat B₁ B₂ r r r
-  let L := sumModLattice p B₁ B₂ r
-  have hrr : Γ ⊢[PRAAx] le r (r + r) := le_add_right r r
   have hL := isModLattice_sumModLattice p B₁ B₂ r e hp h₁ h₂
-  have hSpanInt := rowBasisSpan_integral p S (r + r) r hp hrr
-  let R2 := subMat (rowBasisSpan p S (r + r) r) r zero r r
-  have hR2Int : Γ ⊢[PRAAx] integralRect p R2 r r :=
-    integralRect_subMat p (rowBasisSpan p S (r + r) r) r zero r r (r + r) r
-      (le_refl (r + r)) (le_congr (zero_add r).eqSymm (.eqRefl _) (le_refl r)) hSpanInt
-  have hSpanEq := rowBasis_span_eq p S (r + r) r hp hrr
-  have hEq : Γ ⊢[PRAAx] matEq B₂ (matMul R2 L r r r) r r := by
-    have q1 := matEq_subMat (r0 := r) (c0 := zero) (M := r) (N := r) (M' := r + r) (N' := r)
-      (le_refl (r + r)) (le_congr (zero_add r).eqSymm (.eqRefl _) (le_refl r)) hSpanEq
-    have q2 : Γ ⊢[PRAAx] _ := RationalLocalDefect.matEq_subMat_vcat_bot B₁ B₂ r r r
-    have q3 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_subMat_rows (rowBasisSpan p S (r + r) r) L r r (r + r) r r (le_refl (r + r)))
-    exact ipra_chain matEq_trans [matEq_symm q2, q1, q3]
-  exact subModLattice_of_factor hp hL.andE₁ hL.andE₂.andE₁ hR2Int hEq
+  have h := rowBasis_block_factor hp (le_add_right r r) (le_refl (r + r))
+    (RationalLocalDefect.matEq_subMat_vcat_bot B₁ B₂ r r r)
+  exact subModLattice_of_factor hp hL.andE₁ hL.andE₂.andE₁ h.andE₁ h.andE₂
 
+/-- The two assumptions on the target lattice are retained for compatibility.
+The general map lemma works even for a singular target. -/
 theorem sumModLattice_universal (p B₁ B₂ B r : PTm n) (hp : Γ ⊢[PRAAx] prime p)
-    (hBInt : Γ ⊢[PRAAx] integralRect p B r r) (hBNz : Γ ⊢[PRAAx] nonzero (determinant B r))
+    (_hBInt : Γ ⊢[PRAAx] integralRect p B r r) (_hBNz : Γ ⊢[PRAAx] nonzero (determinant B r))
     (h1 : Γ ⊢[PRAAx] subModLattice p B₁ B r) (h2 : Γ ⊢[PRAAx] subModLattice p B₂ B r) :
-    Γ ⊢[PRAAx] subModLattice p (sumModLattice p B₁ B₂ r) B r := by
-  let S := vcatMat B₁ B₂ r r r
-  let Binv := localSmithInv p B r
-  let X1 := matMul B₁ Binv r r r
-  let X2 := matMul B₂ Binv r r r
-  let X := vcatMat X1 X2 r r r
-  have hXInt : Γ ⊢[PRAAx] integralRect p X (r + r) r := integralRect_vcatMat p X1 X2 r r r h1 h2
-  have hSB : Γ ⊢[PRAAx] matEq S (matMul X B (r + r) r r) (r + r) r :=
-    matEq_trans
-      (matEq_vcatMat (subModLattice_factor (B₁ := B₁) hp hBInt hBNz)
-        (subModLattice_factor (B₁ := B₂) hp hBInt hBNz))
-      (matEq_symm (matMul_vcat_left X1 X2 B r r r r))
-  have hCoord := rowBasisCoord_integral p S (r + r) r hp (le_add_right r r)
-  let C := matMul (rowBasisCoord p S (r + r) r) X r (r + r) r
-  have hCInt : Γ ⊢[PRAAx] integralRect p C r r := integralRect_matMul p _ X r (r + r) r hp hCoord hXInt
-  have hFac : Γ ⊢[PRAAx] matEq (sumModLattice p B₁ B₂ r) (matMul C B r r r) r r :=
-    matEq_trans (matMul_congr_right (rowBasisCoord p S (r + r) r) r (r + r) r hSB)
-      (matEq_symm (matMul_assoc (rowBasisCoord p S (r + r) r) X B r (r + r) r r))
-  exact subModLattice_of_factor hp hBInt hBNz hCInt hFac
+    Γ ⊢[PRAAx] subModLattice p (sumModLattice p B₁ B₂ r) B r :=
+  rowBasis_vcat_map_integral hp (le_add_right r r) h1 h2
 
 private def sumSeqBase : PTm 1 :=
   let p := fstT (var 0)
@@ -944,100 +831,27 @@ theorem subst_sumModLatticeSeq {l : ℕ} (σ : Fin n → PTm l) (F : PTm 2) (p r
 private theorem sumModLatticeSeq_zero (F : PTm 2) (p r e param : PTm n) :
     Γ ⊢[PRAAx] sumModLatticeSeq F p r e zero param ≐
       scaleMat (pPow p e) (identityMat r) r r := by
-  let arg := pairT p (pairT r (pairT e param))
-  have e0 := rec2_zero (Γ := Γ) sumSeqBase (sumSeqStep F) arg
-  simp only [sumSeqBase, subst_scaleMat, subst_pPow, subst_identityMat, subst_fstT, subst_sndT,
-    Syn.subst_var] at e0
-  have hp : Γ ⊢[PRAAx] fstT arg ≐ p := fst_pair _ _
-  have hr : Γ ⊢[PRAAx] fstT (sndT arg) ≐ r :=
-    (congrFst (snd_pair p _)).eqTrans (fst_pair _ _)
-  have he : Γ ⊢[PRAAx] fstT (sndT (sndT arg)) ≐ e :=
-    (congrFst ((congrSnd (snd_pair p _)).eqTrans (snd_pair r _))).eqTrans (fst_pair _ _)
-  exact e0.eqTrans (by
-    ipra_congr (scaleMat (pPow (var 0) (var 2)) (identityMat (var 1)) (var 1) (var 1) : PTm 3)
-      with [hp, hr, he] using [subst_scaleMat, subst_pPow, subst_identityMat])
+  refine (rec2_zero sumSeqBase (sumSeqStep F) (pairT p (pairT r (pairT e param)))).eqTrans ?_
+  ipra_eval [sumSeqBase, subst_scaleMat, subst_pPow, subst_identityMat]
 
 private theorem sumModLatticeSeq_succ (F : PTm 2) (p r e j param : PTm n) :
     Γ ⊢[PRAAx] sumModLatticeSeq F p r e (succ j) param ≐
       sumModLattice p (sumModLatticeSeq F p r e j param) (inst2 F j param) r := by
-  let arg := pairT p (pairT r (pairT e param))
-  have e1 := rec2_succ (Γ := Γ) sumSeqBase (sumSeqStep F) j arg
-  simp only [sumSeqStep, subst_sumModLattice, subst_inst2, subst_fstT, subst_sndT,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-    Matrix.head_cons, Matrix.tail_cons] at e1
-  have hp : Γ ⊢[PRAAx] fstT arg ≐ p := fst_pair _ _
-  have hr : Γ ⊢[PRAAx] fstT (sndT arg) ≐ r :=
-    (congrFst (snd_pair p _)).eqTrans (fst_pair _ _)
-  have hparam : Γ ⊢[PRAAx] sndT (sndT (sndT arg)) ≐ param :=
-    (congrSnd ((congrSnd (snd_pair p _)).eqTrans (snd_pair r _))).eqTrans (snd_pair e _)
-  change Γ ⊢[PRAAx] sumModLatticeSeq F p r e (succ j) param ≐
-      sumModLattice (fstT arg) (sumModLatticeSeq F p r e j param)
-        (Syn.subst ![j, sndT (sndT (sndT arg))] F) (fstT (sndT arg)) at e1
-  have hF : Γ ⊢[PRAAx] Syn.subst ![j, sndT (sndT (sndT arg))] F ≐ inst2 F j param := by
-    have hσ : ∀ i : Fin 2, Γ ⊢[PRAAx] (![j, sndT (sndT (sndT arg))] : Fin 2 → PTm n) i ≐
-        ![j, param] i := by
-      intro i; fin_cases i
-      · exact .eqRefl j
-      · exact hparam
-    exact Prf.eqCongr F hσ
-  exact e1.eqTrans (by
-    ipra_congr (sumModLattice (var 0) (var 1) (var 2) (var 3) : PTm 4)
-      with [hp, .eqRefl _, hF, hr] using [subst_sumModLattice])
+  refine (rec2_succ sumSeqBase (sumSeqStep F) j (pairT p (pairT r (pairT e param)))).eqTrans ?_
+  ipra_eval! [sumSeqStep, subst_sumModLattice, subst_inst2, sumModLatticeSeq]
 
 private theorem sumModLatticeSeq_prefix_isModLattice (F : PTm 2) (p r e t M param : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (ht : Γ ⊢[PRAAx] le t M)
     (hAll : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift M) ⟶
       integralRect (Syn.shift p) (inst2 F (var 0) (Syn.shift param)) (Syn.shift r) (Syn.shift r))) :
     Γ ⊢[PRAAx] isModLattice p (sumModLatticeSeq F p r e t param) r e := by
-  let p₁ := Syn.shift p; let r₁ := Syn.shift r; let e₁ := Syn.shift e
-  let M₁ := Syn.shift M; let param₁ := Syn.shift param
-  let S₁ (t : PTm (n + 1)) := sumModLatticeSeq F p₁ r₁ e₁ t param₁
-  let invFm : Fm PTm (n + 1) :=
-    le (var 0) M₁ ⟶ isModLattice p₁ (S₁ (var 0)) r₁ e₁
-  have hall : Γ ⊢[PRAAx] .all invFm := by
-    ipra_binduct_all
-    · refine .impI ?_
-      have hp0 : (le zero M :: Γ) ⊢[PRAAx] prime p := hp.wk
-      have h0 := sumModLatticeSeq_zero (Γ := le zero M :: Γ) F p r e param
-      have hSc := isModLattice_scale_id (Γ := le zero M :: Γ) p r e hp0
-      have hM0 : (le zero M :: Γ) ⊢[PRAAx] isModLattice p (sumModLatticeSeq F p r e zero param) r e := by
-        ipra_eqSubsts (isModLattice (var 0) (var 1) (var 2) (var 3) : Fm PTm 4)
-          with [.eqRefl p, h0.eqSymm, .eqRefl r, .eqRefl e] from hSc using [subst_isModLattice]
-      simpa only [invFm, S₁, p₁, r₁, e₁, M₁, param₁, Fm.subst_imp, subst_le, subst_isModLattice,
-        subst_sumModLatticeSeq, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift,
-        PTm.subst_zero] using hM0
-    · refine .impI ?_
-      let Δ := le (succ (var 0)) M₁ :: invFm :: Γ.map Fm.shift
-      have hlt : Δ ⊢[PRAAx] lt (var 0) M₁ := Prf.hyp0
-      have hih : Δ ⊢[PRAAx] isModLattice p₁ (S₁ (var 0)) r₁ e₁ :=
-        Prf.impE (Prf.hyp1 : Δ ⊢[PRAAx] _) (le_of_lt hlt)
-      have hp₁ : Δ ⊢[PRAAx] prime p₁ := by
-        simpa only [Δ, p₁, Fm.shift, List.map_map, Function.comp_apply, subst_prime, Syn.shift] using
-          hp.shift.wk.wk
-      have hAll₁ : Δ ⊢[PRAAx] .all (lt (var 0) (Syn.shift M₁) ⟶
-          integralRect (Syn.shift p₁) (inst2 F (var 0) (Syn.shift param₁))
-            (Syn.shift r₁) (Syn.shift r₁)) := by
-        simpa only [Δ, p₁, r₁, M₁, param₁, Fm.shift, List.map_map, Function.comp_apply,
-          Fm.subst_all, Fm.subst_imp, subst_lt, subst_integralRect, subst_inst2, Syn.subst_var,
-          Syn.up_zero, subst_up_shift, subst_succ_eq_shift] using hAll.shift.wk.wk
-      have hFi : Δ ⊢[PRAAx] integralRect p₁ (inst2 F (var 0) param₁) r₁ r₁ := by
-        have eInst : Δ ⊢[PRAAx] lt (var 0) M₁ ⟶
-            integralRect p₁ (inst2 F (var 0) param₁) r₁ r₁ := by
-          simpa only [Fm.subst_imp, subst_lt, subst_integralRect, subst_inst2,
-            Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using hAll₁.allE (var 0)
-        exact Prf.impE eInst hlt
-      have hSum := isModLattice_sumModLattice p₁ (S₁ (var 0)) (inst2 F (var 0) param₁) r₁ e₁ hp₁ hih hFi
-      have hSucc := sumModLatticeSeq_succ (Γ := Δ) F p₁ r₁ e₁ (var 0) param₁
-      have hRes : Δ ⊢[PRAAx] isModLattice p₁ (S₁ (succ (var 0))) r₁ e₁ := by
-        ipra_eqSubsts (isModLattice (var 0) (var 1) (var 2) (var 3) : Fm PTm 4)
-          with [.eqRefl p₁, hSucc.eqSymm, .eqRefl r₁, .eqRefl e₁] from hSum using [subst_isModLattice]
-      simpa only [invFm, S₁, p₁, r₁, e₁, M₁, param₁, Fm.subst_imp, subst_le, subst_isModLattice,
-        subst_sumModLatticeSeq, Syn.subst_var, Syn.repl_zero, subst_repl_shift,
-        PTm.subst_succ] using hRes
-  have hi : Γ ⊢[PRAAx] le t M ⟶ isModLattice p (sumModLatticeSeq F p r e t param) r e := by
-    simpa only [invFm, S₁, p₁, r₁, e₁, M₁, param₁, Fm.subst_imp, subst_le, subst_isModLattice,
-      subst_sumModLatticeSeq, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using hall.allE t
-  exact Prf.impE hi ht
+  ipra_binduct_upto t using [subst_isModLattice, subst_sumModLatticeSeq]
+  · ipra_rw [sumModLatticeSeq_zero] using [subst_isModLattice]
+    exact isModLattice_scale_id p r e hp
+  · ipra_step [ih, hi] with [hp, ht] using [subst_prime, subst_isModLattice, subst_sumModLatticeSeq]
+    have hFi := (Prf.allOpen hAll).wk2.impE (lt_of_lt_of_le hi ht)
+    ipra_rw [sumModLatticeSeq_succ] using [subst_isModLattice]
+    exact isModLattice_sumModLattice _ _ _ _ _ hp ih hFi
 
 theorem isModLattice_sumModLatticeSeq (F : PTm 2) (p r e M param : PTm n)
     (hp : Γ ⊢[PRAAx] prime p)
@@ -1045,6 +859,30 @@ theorem isModLattice_sumModLatticeSeq (F : PTm 2) (p r e M param : PTm n)
       integralRect (Syn.shift p) (inst2 F (var 0) (Syn.shift param)) (Syn.shift r) (Syn.shift r))) :
     Γ ⊢[PRAAx] isModLattice p (sumModLatticeSeq F p r e M param) r e :=
   sumModLatticeSeq_prefix_isModLattice F p r e M M param hp (le_refl M) hAll
+
+private theorem sumModLatticeSeq_contains (F : PTm 2) (p r e M param i : PTm n)
+    (hp : Γ ⊢[PRAAx] prime p)
+    (hAll : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift M) ⟶
+      integralRect (Syn.shift p) (inst2 F (var 0) (Syn.shift param)) (Syn.shift r) (Syn.shift r))) :
+    Γ ⊢[PRAAx] lt i M ⟶ subModLattice p (inst2 F i param) (sumModLatticeSeq F p r e M param) r := by
+  ipra_binduct_upto M using [subst_subModLattice, subst_inst2, subst_sumModLatticeSeq]
+  · exact .impI (lt_zero_absurd _ Prf.hyp0)
+  · ipra_step [ih, hj] with [hp, shifted := hAll] using
+      [subst_prime, subst_integralRect, subst_inst2, subst_subModLattice,
+       subst_sumModLatticeSeq]
+    simp only [subst_succ_eq_shift, subst_up_shift] at shifted
+    have prev := sumModLatticeSeq_prefix_isModLattice F _ _ (Syn.shift e) _ _ _ hp (le_of_lt hj) shifted
+    have hFi := (Prf.allOpen hAll).wk2.impE hj
+    have left := subModLattice_sum_left _ _ _ _ _ hp prev hFi
+    have right := subModLattice_sum_right _ _ _ _ _ hp prev hFi
+    ipra_enter [hi] with [hp, prev, ih, left, right]
+    ipra_rw [sumModLatticeSeq_succ] using [subst_subModLattice]
+    refine .orE (lt_or_eq_of_le (Order.le_of_lt_succ hi)) ?_ ?_
+    · exact subModLattice_trans hp.wk prev.wk.andE₁ prev.wk.andE₂.andE₁
+        (ih.wk.impE Prf.hyp0) left.wk
+    · ipra_branch he with [right]
+      ipra_rw [he] using [subst_subModLattice, subst_inst2]
+      exact right
 
 theorem subModLattice_sumModLatticeSeq_at (F : PTm 2) (p r e M param : PTm n)
     (hp : Γ ⊢[PRAAx] prime p)
@@ -1054,148 +892,36 @@ theorem subModLattice_sumModLatticeSeq_at (F : PTm 2) (p r e M param : PTm n)
       subModLattice (Syn.shift p) (inst2 F (var 0) (Syn.shift param))
         (sumModLatticeSeq F (Syn.shift p) (Syn.shift r) (Syn.shift e)
           (Syn.shift M) (Syn.shift param)) (Syn.shift r)) := by
-  refine .allI (.impI ?_)
-  let p₁ := Syn.shift p; let r₁ := Syn.shift r; let e₁ := Syn.shift e
-  let M₁ := Syn.shift M; let param₁ := Syn.shift param
-  let Δi := lt (var 0) M₁ :: Γ.map Fm.shift
-  let i₀ : PTm (n + 1) := var 0
-  let Aᵢ := inst2 F i₀ param₁
-  let p₂ := Syn.shift p₁; let r₂ := Syn.shift r₁; let e₂ := Syn.shift e₁
-  let M₂ := Syn.shift M₁; let param₂ := Syn.shift param₁; let i₂ := Syn.shift i₀
-  let covFm : Fm PTm (n + 2) :=
-    le (succ i₂) (var 0) ⟶ le (var 0) M₂ ⟶
-      subModLattice p₂ (inst2 F i₂ param₂) (sumModLatticeSeq F p₂ r₂ e₂ (var 0) param₂) r₂
-  have hp₁ : Δi ⊢[PRAAx] prime p₁ := by
-    simpa only [Δi, p₁, Fm.shift, subst_prime, Syn.shift] using hp.shift.wk
-  have hAll₁ : Δi ⊢[PRAAx] .all (lt (var 0) (Syn.shift M₁) ⟶
-      integralRect (Syn.shift p₁) (inst2 F (var 0) (Syn.shift param₁)) (Syn.shift r₁) (Syn.shift r₁)) := by
-    simpa only [Δi, p₁, r₁, M₁, param₁, Fm.shift, Fm.subst_all, Fm.subst_imp, subst_lt,
-      subst_integralRect, subst_inst2, Syn.subst_var, Syn.up_zero, subst_up_shift,
-      subst_succ_eq_shift] using hAll.shift.wk
-  have hCovAll : Δi ⊢[PRAAx] .all covFm := by
-    ipra_binduct_all
-    · refine .impI (.impI ?_)
-      have hBot : (le zero M₁ :: le (succ i₀) zero :: Δi) ⊢[PRAAx]
-          subModLattice p₁ Aᵢ (sumModLatticeSeq F p₁ r₁ e₁ zero param₁) r₁ :=
-        lt_zero_absurd _ Prf.hyp0.wk
-      simpa only [covFm, Aᵢ, i₀, p₂, r₂, e₂, M₂, param₂, i₂, Fm.subst_imp, subst_le,
-        subst_subModLattice, subst_inst2, subst_sumModLatticeSeq, PTm.subst_succ,
-        PTm.subst_zero, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using hBot
-    · refine .impI (.impI ?_)
-      let Δt := le (succ (var 0)) M₂ :: le (succ i₂) (succ (var 0)) :: covFm :: Δi.map Fm.shift
-      have htk : Δt ⊢[PRAAx] lt (var 0) M₂ := Prf.hyp0
-      have hisucc : Δt ⊢[PRAAx] le i₂ (var 0) :=
-        le_of_add_le_add_right (le_congr (succ_eq_add_one i₂) (succ_eq_add_one (var 0)) Prf.hyp1)
-      have hp₂ : Δt ⊢[PRAAx] prime p₂ := by
-        simpa only [Δt, p₂, Fm.shift, List.map_map, Function.comp_apply, subst_prime, Syn.shift] using
-          hp₁.shift.wk.wk.wk
-      have hAll₂ : Δt ⊢[PRAAx] .all (lt (var 0) (Syn.shift M₂) ⟶
-          integralRect (Syn.shift p₂) (inst2 F (var 0) (Syn.shift param₂))
-            (Syn.shift r₂) (Syn.shift r₂)) := by
-        simpa only [Δt, p₂, r₂, M₂, param₂, Fm.shift, List.map_map, Function.comp_apply,
-          Fm.subst_all, Fm.subst_imp, subst_lt, subst_integralRect, subst_inst2,
-          Syn.subst_var, Syn.up_zero, subst_up_shift, subst_succ_eq_shift] using hAll₁.shift.wk.wk.wk
-      have hPrev : Δt ⊢[PRAAx] isModLattice p₂ (sumModLatticeSeq F p₂ r₂ e₂ (var 0) param₂) r₂ e₂ :=
-        sumModLatticeSeq_prefix_isModLattice F p₂ r₂ e₂ (var 0) M₂ param₂ hp₂ (le_of_lt htk) hAll₂
-      have hFt : Δt ⊢[PRAAx] integralRect p₂ (inst2 F (var 0) param₂) r₂ r₂ := by
-        have eInst : Δt ⊢[PRAAx] lt (var 0) M₂ ⟶
-            integralRect p₂ (inst2 F (var 0) param₂) r₂ r₂ := by
-          simpa only [Fm.subst_imp, subst_lt, subst_integralRect, subst_inst2,
-            Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using hAll₂.allE (var 0)
-        exact Prf.impE eInst htk
-      have hSucc := sumModLatticeSeq_succ (Γ := Δt) F p₂ r₂ e₂ (var 0) param₂
-      have hSumLat := isModLattice_sumModLattice p₂
-        (sumModLatticeSeq F p₂ r₂ e₂ (var 0) param₂) (inst2 F (var 0) param₂) r₂ e₂ hp₂ hPrev hFt
-      have hRes : Δt ⊢[PRAAx] subModLattice p₂ (inst2 F i₂ param₂)
-          (sumModLatticeSeq F p₂ r₂ e₂ (succ (var 0)) param₂) r₂ := by
-        refine .orE (lt_or_eq_of_le hisucc) ?_ ?_
-        · let Δlt := lt i₂ (var 0) :: Δt
-          have hIH : Δlt ⊢[PRAAx]
-              subModLattice p₂ (inst2 F i₂ param₂) (sumModLatticeSeq F p₂ r₂ e₂ (var 0) param₂) r₂ :=
-            Prf.impE (Prf.impE (Prf.hyp1.wk.wk : Δlt ⊢[PRAAx] _) Prf.hyp0) (le_of_lt htk.wk)
-          have hL := subModLattice_sum_left p₂ (sumModLatticeSeq F p₂ r₂ e₂ (var 0) param₂)
-            (inst2 F (var 0) param₂) r₂ e₂ (hp₂.wk : Δlt ⊢[PRAAx] _) (hPrev.wk : Δlt ⊢[PRAAx] _)
-            (hFt.wk : Δlt ⊢[PRAAx] _)
-          have hT := subModLattice_trans (hp₂.wk : Δlt ⊢[PRAAx] _) hPrev.wk.andE₁ hPrev.wk.andE₂.andE₁ hIH hL
-          exact (by
-            ipra_eqSubsts (subModLattice (var 0) (var 1) (var 2) (var 3) : Fm PTm 4)
-              with [.eqRefl p₂, .eqRefl _, hSucc.wk.eqSymm, .eqRefl r₂] from hT
-              using [subst_subModLattice])
-        · let Δeq := (i₂ ≐ var 0) :: Δt
-          have hEqF : Δeq ⊢[PRAAx] inst2 F i₂ param₂ ≐ inst2 F (var 0) param₂ :=
-            congrInst2 F Prf.hyp0 (.eqRefl param₂)
-          have hR := subModLattice_sum_right p₂ (sumModLatticeSeq F p₂ r₂ e₂ (var 0) param₂)
-            (inst2 F (var 0) param₂) r₂ e₂ (hp₂.wk : Δeq ⊢[PRAAx] _) (hPrev.wk : Δeq ⊢[PRAAx] _)
-            (hFt.wk : Δeq ⊢[PRAAx] _)
-          ipra_eqSubsts (subModLattice (var 0) (var 1) (var 2) (var 3) : Fm PTm 4)
-            with [.eqRefl p₂, hEqF.eqSymm, hSucc.wk.eqSymm, .eqRefl r₂] from hR
-            using [subst_subModLattice]
-      simpa only [covFm, p₂, r₂, e₂, M₂, param₂, i₂, Fm.subst_imp, subst_le, subst_subModLattice,
-        subst_inst2, subst_sumModLatticeSeq, Syn.subst_var, Syn.repl_zero, subst_repl_shift,
-        PTm.subst_succ] using hRes
-  have hit : Δi ⊢[PRAAx] le (succ i₀) M₁ ⟶ le M₁ M₁ ⟶
-      subModLattice p₁ Aᵢ (sumModLatticeSeq F p₁ r₁ e₁ M₁ param₁) r₁ := by
-    simpa only [covFm, Aᵢ, i₀, p₂, r₂, e₂, M₂, param₂, i₂, Fm.subst_imp, subst_le,
-      subst_subModLattice, subst_inst2, subst_sumModLatticeSeq, PTm.subst_succ, Syn.subst_var,
-      Syn.inst_zero, Syn.subst_inst_shift] using hCovAll.allE M₁
-  exact Prf.impE (Prf.impE hit Prf.hyp0) (le_refl M₁)
+  ipra_enter [hi] with [hp, hAll] using [subst_prime, subst_integralRect, subst_inst2]
+  simp only [subst_succ_eq_shift, subst_up_shift] at hAll
+  exact (sumModLatticeSeq_contains F _ _ (Syn.shift e) _ _ (var 0) hp hAll).impE hi
+
+/-- A linear map integral on the stabilizer and on every summand is
+integral on the entire sum. The summands can be singular. -/
+theorem sumModLatticeSeq_map_integral (F : PTm 2) (p X r m e M param : PTm n)
+    (hp : Γ ⊢[PRAAx] prime p)
+    (h0 : Γ ⊢[PRAAx] integralRect p (matMul (scaleMat (pPow p e) (identityMat r) r r) X r r m) r m)
+    (hAll : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift M) ⟶ integralRect (Syn.shift p)
+      (matMul (inst2 F (var 0) (Syn.shift param)) (Syn.shift X) (Syn.shift r) (Syn.shift r) (Syn.shift m))
+      (Syn.shift r) (Syn.shift m))) :
+    Γ ⊢[PRAAx] integralRect p (matMul (sumModLatticeSeq F p r e M param) X r r m) r m := by
+  ipra_binduct_upto M using [subst_integralRect, subst_matMul, subst_sumModLatticeSeq]
+  · ipra_rw [sumModLatticeSeq_zero] using [subst_integralRect, subst_matMul]
+    exact h0
+  · ipra_step [ih, hi] with [hp] using
+      [subst_prime, subst_integralRect, subst_matMul, subst_sumModLatticeSeq]
+    have hFi := (Prf.allOpen hAll).wk2.impE hi
+    ipra_rw [sumModLatticeSeq_succ] using [subst_integralRect, subst_matMul]
+    exact rowBasis_vcat_map_integral hp (le_add_right _ _) ih hFi
 
 theorem sumModLatticeSeq_universal (F : PTm 2) (p B r e M param : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hB : Γ ⊢[PRAAx] isModLattice p B r e)
     (hAll : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift M) ⟶
       subModLattice (Syn.shift p) (inst2 F (var 0) (Syn.shift param)) (Syn.shift B) (Syn.shift r))) :
     Γ ⊢[PRAAx] subModLattice p (sumModLatticeSeq F p r e M param) B r := by
-  let p₁ := Syn.shift p; let B₁ := Syn.shift B; let r₁ := Syn.shift r
-  let e₁ := Syn.shift e; let M₁ := Syn.shift M; let param₁ := Syn.shift param
-  let S₁ (t : PTm (n + 1)) := sumModLatticeSeq F p₁ r₁ e₁ t param₁
-  let invFm : Fm PTm (n + 1) := le (var 0) M₁ ⟶ subModLattice p₁ (S₁ (var 0)) B₁ r₁
-  have hall : Γ ⊢[PRAAx] .all invFm := by
-    ipra_binduct_all
-    · refine .impI ?_
-      have hp0 : (le zero M :: Γ) ⊢[PRAAx] prime p := hp.wk
-      have h0 := sumModLatticeSeq_zero (Γ := le zero M :: Γ) F p r e param
-      have hSc := subModLattice_of_scale_id hp0 hB.wk
-      have hRes := subModLattice_congr_matEq hp0 hB.wk.andE₁ hB.wk.andE₂.andE₁
-        hB.wk.andE₁ hB.wk.andE₂.andE₁ (matEq_of_eq h0.eqSymm) (matEq_refl B r r) hSc
-      simpa only [invFm, S₁, p₁, B₁, r₁, e₁, M₁, param₁, Fm.subst_imp, subst_le,
-        subst_subModLattice, subst_sumModLatticeSeq, Syn.subst_var, Syn.inst_zero,
-        Syn.subst_inst_shift, PTm.subst_zero] using hRes
-    · refine .impI ?_
-      let Δ := le (succ (var 0)) M₁ :: invFm :: Γ.map Fm.shift
-      have hlt : Δ ⊢[PRAAx] lt (var 0) M₁ := Prf.hyp0
-      have hih : Δ ⊢[PRAAx] subModLattice p₁ (S₁ (var 0)) B₁ r₁ :=
-        Prf.impE (Prf.hyp1 : Δ ⊢[PRAAx] _) (le_of_lt hlt)
-      have hp₁ : Δ ⊢[PRAAx] prime p₁ := by
-        simpa only [Δ, p₁, Fm.shift, List.map_map, Function.comp_apply, subst_prime, Syn.shift] using
-          hp.shift.wk.wk
-      have hB₁ : Δ ⊢[PRAAx] isModLattice p₁ B₁ r₁ e₁ := by
-        simpa only [Δ, p₁, B₁, r₁, e₁, Fm.shift, List.map_map, Function.comp_apply,
-          subst_isModLattice, Syn.shift] using hB.shift.wk.wk
-      have hAll₁ : Δ ⊢[PRAAx] .all (lt (var 0) (Syn.shift M₁) ⟶
-          subModLattice (Syn.shift p₁) (inst2 F (var 0) (Syn.shift param₁))
-            (Syn.shift B₁) (Syn.shift r₁)) := by
-        simpa only [Δ, p₁, B₁, r₁, M₁, param₁, Fm.shift, List.map_map, Function.comp_apply,
-          Fm.subst_all, Fm.subst_imp, subst_lt, subst_subModLattice, subst_inst2,
-          Syn.subst_var, Syn.up_zero, subst_up_shift, subst_succ_eq_shift] using hAll.shift.wk.wk
-      have hFi : Δ ⊢[PRAAx] subModLattice p₁ (inst2 F (var 0) param₁) B₁ r₁ := by
-        have eInst : Δ ⊢[PRAAx] lt (var 0) M₁ ⟶
-            subModLattice p₁ (inst2 F (var 0) param₁) B₁ r₁ := by
-          simpa only [Fm.subst_imp, subst_lt, subst_subModLattice, subst_inst2,
-            Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using hAll₁.allE (var 0)
-        exact Prf.impE eInst hlt
-      have hSum := sumModLattice_universal p₁ (S₁ (var 0)) (inst2 F (var 0) param₁) B₁ r₁ hp₁
-        hB₁.andE₁ hB₁.andE₂.andE₁ hih hFi
-      have hSucc := sumModLatticeSeq_succ (Γ := Δ) F p₁ r₁ e₁ (var 0) param₁
-      have hRes := subModLattice_congr_matEq hp₁ hB₁.andE₁ hB₁.andE₂.andE₁
-        hB₁.andE₁ hB₁.andE₂.andE₁ (matEq_of_eq hSucc.eqSymm) (matEq_refl B₁ r₁ r₁) hSum
-      simpa only [invFm, S₁, p₁, B₁, r₁, e₁, M₁, param₁, Fm.subst_imp, subst_le,
-        subst_subModLattice, subst_sumModLatticeSeq, Syn.subst_var, Syn.repl_zero,
-        subst_repl_shift, PTm.subst_succ] using hRes
-  have hit : Γ ⊢[PRAAx] le M M ⟶ subModLattice p (sumModLatticeSeq F p r e M param) B r := by
-    simpa only [invFm, S₁, p₁, B₁, r₁, e₁, M₁, param₁, Fm.subst_imp, subst_le,
-      subst_subModLattice, subst_sumModLatticeSeq, Syn.subst_var, Syn.inst_zero,
-      Syn.subst_inst_shift] using hall.allE M
-  exact Prf.impE hit (le_refl M)
+  refine sumModLatticeSeq_map_integral F p (localSmithInv p B r) r r e M param hp
+    (subModLattice_of_scale_id hp hB) ?_
+  simpa only [Syn.shift, subst_localSmithInv, subModLattice] using hAll
 
 theorem sumModLatticeSeq_map_closed (F : PTm 2) (p Eφ L r m e M param : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hL : Γ ⊢[PRAAx] isModLattice p L m e)
@@ -1209,133 +935,17 @@ theorem sumModLatticeSeq_map_closed (F : PTm 2) (p Eφ L r m e M param : PTm n)
         (Syn.shift r) (Syn.shift m))) :
     Γ ⊢[PRAAx] integralRect p
       (matMul (matMul (sumModLatticeSeq F p r e M param) Eφ r r m) (localSmithInv p L m) r m m) r m := by
-  let p₁ := Syn.shift p; let E₁ := Syn.shift Eφ; let L₁ := Syn.shift L
-  let r₁ := Syn.shift r; let m₁ := Syn.shift m; let e₁ := Syn.shift e
-  let M₁ := Syn.shift M; let param₁ := Syn.shift param
-  let S₁ (t : PTm (n + 1)) := sumModLatticeSeq F p₁ r₁ e₁ t param₁
-  let invFm : Fm PTm (n + 1) :=
-    le (var 0) M₁ ⟶
-      integralRect p₁ (matMul (matMul (S₁ (var 0)) E₁ r₁ r₁ m₁) (localSmithInv p₁ L₁ m₁) r₁ m₁ m₁) r₁ m₁
-  have hall : Γ ⊢[PRAAx] .all invFm := by
-    ipra_binduct_all
-    · refine .impI ?_
-      have hp0 : (le zero M :: Γ) ⊢[PRAAx] prime p := hp.wk
-      have h0 := sumModLatticeSeq_zero (Γ := le zero M :: Γ) F p r e param
-      have heq : (le zero M :: Γ) ⊢[PRAAx] matEq
-          (matMul (matMul (sumModLatticeSeq F p r e zero param) Eφ r r m) (localSmithInv p L m) r m m)
-          (matMul Eφ (scaleMat (pPow p e) (localSmithInv p L m) m m) r m m) r m := by
-        have q1 := matMul_congr_left (localSmithInv p L m) r m m
-          (matMul_congr_left Eφ r r m (matEq_of_eq h0))
-        have q2 : (le zero M :: Γ) ⊢[PRAAx] _ := matMul_congr_left (localSmithInv p L m) r m m
-          (scaleMat_mul_right (pPow p e) (identityMat r) Eφ r r m)
-        have q3 : (le zero M :: Γ) ⊢[PRAAx] _ := matMul_congr_left (localSmithInv p L m) r m m
-          (scaleMat_congr_matEq (rationalEq_refl (pPow p e)) (matMul_id_left Eφ r m))
-        have q4 : (le zero M :: Γ) ⊢[PRAAx] _ := scaleMat_mul_right (pPow p e) Eφ (localSmithInv p L m) r m m
-        have q5 : (le zero M :: Γ) ⊢[PRAAx] _ := matEq_symm (scaleMat_mul_left (pPow p e) Eφ (localSmithInv p L m) r m m)
-        exact ipra_chain matEq_trans [q1, q2, q3, q4, q5]
-      have hBaseInt : (le zero M :: Γ) ⊢[PRAAx] integralRect p
-          (matMul (matMul (sumModLatticeSeq F p r e zero param) Eφ r r m) (localSmithInv p L m) r m m) r m :=
-        integralRect_congr_matEq p _ _ r m hp0 (wellFormedRect_matMul _ _ r m m) heq
-          (integralRect_matMul p Eφ (scaleMat (pPow p e) (localSmithInv p L m) m m)
-            r m m hp0 hEφ.wk hL.wk.andE₂.andE₂)
-      simpa only [invFm, S₁, p₁, E₁, L₁, r₁, m₁, e₁, M₁, param₁, Fm.subst_imp, subst_le,
-        subst_integralRect, subst_matMul, subst_sumModLatticeSeq, subst_localSmithInv,
-        Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift, PTm.subst_zero] using hBaseInt
-    · refine .impI ?_
-      let Δ := le (succ (var 0)) M₁ :: invFm :: Γ.map Fm.shift
-      have hlt : Δ ⊢[PRAAx] lt (var 0) M₁ := Prf.hyp0
-      have hih : Δ ⊢[PRAAx] integralRect p₁
-          (matMul (matMul (S₁ (var 0)) E₁ r₁ r₁ m₁) (localSmithInv p₁ L₁ m₁) r₁ m₁ m₁) r₁ m₁ :=
-        Prf.impE (Prf.hyp1 : Δ ⊢[PRAAx] _) (le_of_lt hlt)
-      have hp₁ : Δ ⊢[PRAAx] prime p₁ := by
-        simpa only [Δ, p₁, Fm.shift, List.map_map, Function.comp_apply, subst_prime, Syn.shift] using
-          hp.shift.wk.wk
-      have hMap₁ : Δ ⊢[PRAAx] .all (lt (var 0) (Syn.shift M₁) ⟶
-          integralRect (Syn.shift p₁)
-            (matMul (matMul (inst2 F (var 0) (Syn.shift param₁)) (Syn.shift E₁)
-              (Syn.shift r₁) (Syn.shift r₁) (Syn.shift m₁))
-              (localSmithInv (Syn.shift p₁) (Syn.shift L₁) (Syn.shift m₁))
-              (Syn.shift r₁) (Syn.shift m₁) (Syn.shift m₁))
-            (Syn.shift r₁) (Syn.shift m₁)) := by
-        simpa only [Δ, p₁, E₁, L₁, r₁, m₁, M₁, param₁, Fm.shift, List.map_map, Function.comp_apply,
-          Fm.subst_all, Fm.subst_imp, subst_lt, subst_integralRect, subst_matMul, subst_inst2,
-          subst_localSmithInv, Syn.subst_var, Syn.up_zero, subst_up_shift, subst_succ_eq_shift] using
-          hMap.shift.wk.wk
-      have hFt : Δ ⊢[PRAAx] integralRect p₁
-          (matMul (matMul (inst2 F (var 0) param₁) E₁ r₁ r₁ m₁) (localSmithInv p₁ L₁ m₁) r₁ m₁ m₁)
-          r₁ m₁ := by
-        have eInst : Δ ⊢[PRAAx] lt (var 0) M₁ ⟶ integralRect p₁
-            (matMul (matMul (inst2 F (var 0) param₁) E₁ r₁ r₁ m₁) (localSmithInv p₁ L₁ m₁) r₁ m₁ m₁)
-            r₁ m₁ := by
-          simpa only [Fm.subst_imp, subst_lt, subst_integralRect, subst_matMul, subst_inst2,
-            subst_localSmithInv, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using
-            hMap₁.allE (var 0)
-        exact Prf.impE eInst hlt
-      let V := vcatMat (S₁ (var 0)) (inst2 F (var 0) param₁) r₁ r₁ r₁
-      let Kmat := rowBasisCoord p₁ V (r₁ + r₁) r₁
-      let C1 := subMat Kmat zero zero r₁ r₁
-      let C2 := subMat Kmat zero r₁ r₁ r₁
-      have hrr : Δ ⊢[PRAAx] le r₁ (r₁ + r₁) := le_add_right r₁ r₁
-      have hKInt : Δ ⊢[PRAAx] integralRect p₁ Kmat r₁ (r₁ + r₁) :=
-        rowBasisCoord_integral p₁ V (r₁ + r₁) r₁ hp₁ hrr
-      have hC1Int : Δ ⊢[PRAAx] integralRect p₁ C1 r₁ r₁ :=
-        integralRect_subMat_zero p₁ Kmat r₁ r₁ r₁ (r₁ + r₁) (le_refl r₁) hrr hKInt
-      have hC2Int : Δ ⊢[PRAAx] integralRect p₁ C2 r₁ r₁ :=
-        integralRect_subMat p₁ Kmat zero r₁ r₁ r₁ r₁ (r₁ + r₁)
-          (le_congr (zero_add r₁).eqSymm (.eqRefl _) (le_refl r₁)) (le_refl (r₁ + r₁)) hKInt
-      have hKsplit : Δ ⊢[PRAAx] matEq Kmat (hcatMat C1 C2 r₁ r₁ r₁) r₁ (r₁ + r₁) :=
-        matEq_hcat_subMat Kmat r₁ r₁ r₁
-      have hSumSplit : Δ ⊢[PRAAx] matEq (sumModLattice p₁ (S₁ (var 0)) (inst2 F (var 0) param₁) r₁)
-          (matAdd (matMul C1 (S₁ (var 0)) r₁ r₁ r₁)
-            (matMul C2 (inst2 F (var 0) param₁) r₁ r₁ r₁) r₁ r₁) r₁ r₁ :=
-        matEq_trans (matMul_congr_left V r₁ (r₁ + r₁) r₁ hKsplit)
-          (matMul_hcat_vcat C1 C2 (S₁ (var 0)) (inst2 F (var 0) param₁) r₁ r₁ r₁ r₁)
-      have hSucc := sumModLatticeSeq_succ (Γ := Δ) F p₁ r₁ e₁ (var 0) param₁
-      let Linv := localSmithInv p₁ L₁ m₁
-      let A1 := matMul C1 (matMul (matMul (S₁ (var 0)) E₁ r₁ r₁ m₁) Linv r₁ m₁ m₁) r₁ r₁ m₁
-      let A2 := matMul C2 (matMul (matMul (inst2 F (var 0) param₁) E₁ r₁ r₁ m₁) Linv r₁ m₁ m₁) r₁ r₁ m₁
-      have hAddEq : Δ ⊢[PRAAx] matEq
-          (matMul (matMul (S₁ (succ (var 0))) E₁ r₁ r₁ m₁) Linv r₁ m₁ m₁)
-          (matAdd A1 A2 r₁ m₁) r₁ m₁ := by
-        have p1 := matMul_congr_left Linv r₁ m₁ m₁
-          (matMul_congr_left E₁ r₁ r₁ m₁ (matEq_trans (matEq_of_eq hSucc) hSumSplit))
-        have p2 : Δ ⊢[PRAAx] _ := matMul_congr_left Linv r₁ m₁ m₁
-          (matMul_add_left (matMul C1 (S₁ (var 0)) r₁ r₁ r₁)
-            (matMul C2 (inst2 F (var 0) param₁) r₁ r₁ r₁) E₁ r₁ r₁ m₁)
-        have p3 : Δ ⊢[PRAAx] _ := matMul_add_left
-          (matMul (matMul C1 (S₁ (var 0)) r₁ r₁ r₁) E₁ r₁ r₁ m₁)
-          (matMul (matMul C2 (inst2 F (var 0) param₁) r₁ r₁ r₁) E₁ r₁ r₁ m₁)
-          Linv r₁ m₁ m₁
-        have pL : Δ ⊢[PRAAx] matEq
-            (matMul (matMul (matMul C1 (S₁ (var 0)) r₁ r₁ r₁) E₁ r₁ r₁ m₁) Linv r₁ m₁ m₁) A1 r₁ m₁ :=
-          matEq_trans
-            (matMul_congr_left Linv r₁ m₁ m₁ (matMul_assoc C1 (S₁ (var 0)) E₁ r₁ r₁ r₁ m₁))
-            (matMul_assoc C1 (matMul (S₁ (var 0)) E₁ r₁ r₁ m₁) Linv r₁ r₁ m₁ m₁)
-        have pR : Δ ⊢[PRAAx] matEq
-            (matMul (matMul (matMul C2 (inst2 F (var 0) param₁) r₁ r₁ r₁) E₁ r₁ r₁ m₁) Linv r₁ m₁ m₁)
-            A2 r₁ m₁ :=
-          matEq_trans
-            (matMul_congr_left Linv r₁ m₁ m₁
-              (matMul_assoc C2 (inst2 F (var 0) param₁) E₁ r₁ r₁ r₁ m₁))
-            (matMul_assoc C2 (matMul (inst2 F (var 0) param₁) E₁ r₁ r₁ m₁) Linv r₁ r₁ m₁ m₁)
-        exact ipra_chain matEq_trans [p1, p2, p3, matAdd_congr_matEq pL pR]
-      have hStepInt : Δ ⊢[PRAAx] integralRect p₁
-          (matMul (matMul (S₁ (succ (var 0))) E₁ r₁ r₁ m₁) Linv r₁ m₁ m₁) r₁ m₁ :=
-        integralRect_congr_matEq p₁ _ (matAdd A1 A2 r₁ m₁) r₁ m₁ hp₁
-          (wellFormedRect_matMul _ _ r₁ m₁ m₁) hAddEq
-          (integralRect_matAdd p₁ A1 A2 r₁ m₁ hp₁
-            (integralRect_matMul p₁ C1 _ r₁ r₁ m₁ hp₁ hC1Int hih)
-            (integralRect_matMul p₁ C2 _ r₁ r₁ m₁ hp₁ hC2Int hFt))
-      simpa only [invFm, S₁, p₁, E₁, L₁, r₁, m₁, e₁, M₁, param₁, Linv, Fm.subst_imp, subst_le,
-        subst_integralRect, subst_matMul, subst_sumModLatticeSeq, subst_localSmithInv,
-        Syn.subst_var, Syn.repl_zero, subst_repl_shift, PTm.subst_succ] using hStepInt
-  have hit : Γ ⊢[PRAAx] le M M ⟶
-      integralRect p (matMul (matMul (sumModLatticeSeq F p r e M param) Eφ r r m)
-        (localSmithInv p L m) r m m) r m := by
-    simpa only [invFm, S₁, p₁, E₁, L₁, r₁, m₁, e₁, M₁, param₁, Fm.subst_imp, subst_le,
-      subst_integralRect, subst_matMul, subst_sumModLatticeSeq, subst_localSmithInv,
-      Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using hall.allE M
-  exact Prf.impE hit (le_refl M)
+  let X := matMul Eφ (localSmithInv p L m) r m m
+  ipra_rw [matMul_assoc_code] using [subst_integralRect]
+  refine sumModLatticeSeq_map_integral F p X r m e M param hp ?_ ?_
+  · have eq : Γ ⊢[PRAAx] _ := matEq_trans (scaled_identity_mul (pPow p e) X r m)
+      (matEq_symm (scaleMat_mul_left (pPow p e) Eφ (localSmithInv p L m) r m m))
+    exact integralRect_congr_matEq p _ _ r m hp (wellFormedRect_matMul _ _ r r m) eq
+      (integralRect_matMul p _ _ r m m hp hEφ hL.andE₂.andE₂)
+  · ipra_enter [hi] using [X, subst_matMul, subst_localSmithInv]
+    have h := (Prf.allOpen hMap).wk.impE hi
+    ipra_rw [matMul_assoc_code] at h using [subst_integralRect]
+    exact h
 
 /-! ## Section 2: `imLattice`, `kerLattice`, Exact Length Additivity, and Tilting Target Lattice -/
 
@@ -1437,18 +1047,9 @@ theorem imLattice_contains_image (p B Φ r m e : PTm n) (hp : Γ ⊢[PRAAx] prim
     (hB : Γ ⊢[PRAAx] integralRect p B r r) (hΦ : Γ ⊢[PRAAx] integralRect p Φ r m) :
     Γ ⊢[PRAAx] integralRect p
       (matMul (matMul B Φ r r m) (localSmithInv p (imLattice p B Φ r m e) m) r m m) r m := by
-  let A := matMul B Φ r r m
-  let L := imLattice p B Φ r m e
   have hL := isModLattice_imLattice p B Φ r m e hp hB hΦ
-  have hSpan := spanModLattice_contains_rows p A r m e hp
-  let R1 := subMat (rowBasisSpan p (vcatMat A (scaleMat (pPow p e) (identityMat m) m m) r m m) (r + m) m)
-    zero zero r m
-  have heq : Γ ⊢[PRAAx] matEq (matMul A (localSmithInv p L m) r m m) R1 r m := by
-    have q1 := matMul_congr_left (localSmithInv p L m) r m m hSpan.andE₂
-    have q2 : Γ ⊢[PRAAx] _ := matMul_assoc R1 L (localSmithInv p L m) r m m m
-    have q3 := matMul_congr_right R1 r m m (localSmithInv_mul_right p L m hp hL.andE₁ hL.andE₂.andE₁)
-    exact ipra_chain matEq_trans [q1, q2, q3, matMul_id_right R1 r m]
-  exact integralRect_congr_matEq p _ R1 r m hp (wellFormedRect_matMul _ _ r m m) heq hSpan.andE₁
+  have h := spanModLattice_contains_rows p (matMul B Φ r r m) r m e hp
+  exact integralRect_inv_of_factor hp hL.andE₁ hL.andE₂.andE₁ h.andE₁ h.andE₂
 
 theorem imLattice_lift_coord (p B Φ r m e : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
     Γ ⊢[PRAAx] integralRect p (imLiftCoord p B Φ r m e) m r ⋏
@@ -2435,26 +2036,12 @@ theorem kerLattice_universal (p B Φ C k r m e : PTm n) (hp : Γ ⊢[PRAAx] prim
 theorem isModLattice_kerLattice (p B Φ r m e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hB : Γ ⊢[PRAAx] isModLattice p B r e) (hΦ : Γ ⊢[PRAAx] integralRect p Φ r m) :
     Γ ⊢[PRAAx] isModLattice p (kerLattice p B Φ r m e) r e := by
-  let K := kerLattice p B Φ r m e
-  have hKInt := kerLattice_integral p B Φ r m e hp hB.andE₁ hΦ
-  have hKNz := (kerLattice_det_val p B Φ r m e hp hB.andE₁ hB.andE₂.andE₁ hΦ).andE₁
   let P := scaleMat (pPow p e) (identityMat r) r r
-  have hPInt : Γ ⊢[PRAAx] integralRect p P r r :=
-    integralRect_scaleMat p (pPow p e) (identityMat r) r r hp (pPow_props p e hp).andE₁
-      (integralRect_identityMat p r hp)
-  have hAnn : Γ ⊢[PRAAx] peDivRect p e (matMul P Φ r r m) r m := by
-    have heq : Γ ⊢[PRAAx] _ := matEq_trans (scaleMat_mul_right (pPow p e) (identityMat r) Φ r r m)
-      (scaleMat_congr_matEq (rationalEq_refl (pPow p e)) (matMul_id_left Φ r m))
-    exact peDivRect_congr_matEq hp heq (peDivRect_scale_pPow hp hΦ)
-  have hPK : Γ ⊢[PRAAx] integralRect p (matMul P (localSmithInv p K r) r r r) r r :=
-    kerLattice_universal p B Φ P r r m e hp hB hΦ hPInt
-      (subModLattice_of_scale_id hp hB) hAnn
-  have heq : Γ ⊢[PRAAx] matEq (scaleMat (pPow p e) (localSmithInv p K r) r r)
-      (matMul P (localSmithInv p K r) r r r) r r :=
-    matEq_symm (matEq_trans (scaleMat_mul_right (pPow p e) (identityMat r) (localSmithInv p K r) r r r)
-      (scaleMat_congr_matEq (rationalEq_refl (pPow p e)) (matMul_id_left (localSmithInv p K r) r r)))
-  exact .andI hKInt (.andI hKNz
-    (integralRect_congr_matEq p _ _ r r hp (wellFormedRect_scaleMat _ _ r r) heq hPK))
+  refine isModLattice_of_scale_id hp (kerLattice_integral p B Φ r m e hp hB.andE₁ hΦ)
+    (kerLattice_det_val p B Φ r m e hp hB.andE₁ hB.andE₂.andE₁ hΦ).andE₁ ?_
+  exact kerLattice_universal p B Φ P r r m e hp hB hΦ
+    (isModLattice_scale_id p r e hp).andE₁ (subModLattice_of_scale_id hp hB)
+    (peDivRect_congr_matEq hp (scaled_identity_mul (pPow p e) Φ r m) (peDivRect_scale_pPow hp hΦ))
 
 theorem kerLattice_mono (p B₁ B₂ Φ r m e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hB₁ : Γ ⊢[PRAAx] isModLattice p B₁ r e) (hB₂ : Γ ⊢[PRAAx] isModLattice p B₂ r e)
