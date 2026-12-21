@@ -11,9 +11,10 @@ set_option maxRecDepth 9200
 namespace LeanProofs.IPRA.Analysis.RationalSplitColumn
 
 open_ipra
+open RationalGramPullback (metricGram_pullback)
 open RationalMatrixAlgebra
-open RationalPositiveDefiniteInverse (ratInv subst_ratInv ratInv_mul_left ratInv_mul_right)
-open RationalPrimeValuation (nonzero subst_nonzero)
+open RationalPositiveDefiniteInverse (ratInv subst_ratInv ratInv_mul_left)
+open RationalPrimeValuation (subst_nonzero)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -24,7 +25,6 @@ open RationalDivision (rationalEq_trans rationalEq_symm rationalEq_refl rational
   rationalEq_recode multiply_one_left rationalEq_of_eq)
 open RationalGaussianEmbedding (scalarOne)
 open RationalIntegralBlocks (integer_mul integer_add integer_neg)
-open RationalLiftChainExchange (metricGram_right_factor metricGram_congr_matEq)
 open RationalMatrixTraceAndProjectors (metricGram matSub subst_matSub)
 
 def transitionStep (U A B q : PTm n) :=
@@ -44,11 +44,9 @@ theorem transition_det (l : Γ ⊢[PRAAx] special W U A M q) (r : Γ ⊢[PRAAx] 
 
 theorem transition_metric (l : Γ ⊢[PRAAx] special W U A M q) (r : Γ ⊢[PRAAx] special W V B M q) :
     Γ ⊢[PRAAx] matEq (metricGram W (transition U V q) q q) W q q := by
-  let X := transition U V q
   have e := transition_right V (special_nonzero l)
-  refine matEq_trans (matEq_symm (metricGram_congr_matEq l.andE₂.andE₂.andE₂ (matEq_refl X q q))) ?_
-  exact matEq_trans (matEq_symm (metricGram_right_factor W U X q q q))
-    (matEq_trans (metricGram_congr_matEq (matEq_refl W q q) e) r.andE₂.andE₂.andE₂)
+  exact matEq_trans (matEq_symm (metricGram_pullback (matEq_symm e) l.andE₂.andE₂.andE₂))
+    r.andE₂.andE₂.andE₂
 
 theorem special_transition (l : Γ ⊢[PRAAx] special W U A M q) (r : Γ ⊢[PRAAx] special W V B M q) :
     Γ ⊢[PRAAx] special W (transition U V q) (transitionStep U A B q) M q := by

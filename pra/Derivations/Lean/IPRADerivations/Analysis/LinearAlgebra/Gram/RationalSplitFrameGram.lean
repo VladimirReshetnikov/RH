@@ -10,23 +10,22 @@ set_option maxRecDepth 12000
 namespace LeanProofs.IPRA.Analysis.RationalSplitColumn
 
 open_ipra
-open GaussianRationalSyntheticBounds (natCode subst_natCode)
-open RationalBlockTriangular (matAdd subst_matAdd zeroMat subst_zeroMat)
-open RationalLocalInversion (scaleMat subst_scaleMat)
+open RationalGramPullback (metricGram_id_basis metricGram_pullback)
+open GaussianRationalSyntheticBounds (subst_natCode)
+open RationalBlockTriangular (subst_matAdd zeroMat subst_zeroMat)
+open RationalLocalInversion (subst_scaleMat)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (metricGram subst_metricGram)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-open RationalBlockPartitions (upper lower subst_upper subst_lower bot split_rows)
+open RationalBlockPartitions (upper subst_upper subst_lower)
 open RationalBlockTriangular (matEq_vcatMat matAdd_congr_matEq)
-open RationalIntegralBlocks (integerRect integer_mul integer_identity integer_zero integer_hcat integer_vcat)
 
 variable {G H U A M p b : PTm n}
 
 open RationalBlockTriangular (matMul_zero_left matMul_zero_right transpose_zeroMat
   matAdd_zero_left matAdd_zero_right)
-open RationalLiftChainExchange (metricGram_congr_matEq metricGram_right_factor metricGram_id_basis)
 
 def firstBlock (U X p b t : PTm n) :=
   let q := p+(b+p)
@@ -62,13 +61,10 @@ theorem midBlock_gram
       (metric H p b) (p+(b+p)) (p+(b+p)))
     (fix : Γ ⊢[PRAAx] matEq (matMul U (headIn p b) (p+(b+p)) (p+(b+p)) p) (headIn p b) (p+(b+p)) p) :
     Γ ⊢[PRAAx] matEq (metricGram G (midBlock U p b) b b) H b b := by
-  let q := p+(b+p)
   let X := bodyIn p b
   have body := fixed_image (zeroMat p b) (identityMat b) (zeroMat p b) b iso fix
   refine matEq_trans (matEq_symm (gram_zero_last G (firstBlock U X p b b) _ p b b)) ?_
-  refine matEq_trans (metricGram_congr_matEq (matEq_refl _ q q) (matEq_symm body))
-    (matEq_trans (metricGram_right_factor _ U X q q b) ?_)
-  exact matEq_trans (metricGram_congr_matEq iso (matEq_refl X q b))
+  exact matEq_trans (metricGram_pullback (matEq_symm body) iso)
     (matEq_trans (gram_zero_last H _ _ p b b) (metricGram_id_basis H b))
 
 #print axioms fixed_image

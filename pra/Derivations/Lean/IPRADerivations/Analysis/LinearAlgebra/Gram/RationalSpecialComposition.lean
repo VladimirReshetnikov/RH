@@ -7,11 +7,11 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.RationalSplitColumn
 
 open_ipra
+open RationalGramPullback (metricGram_mul)
 open RationalArgmin (rationalEq)
 open RationalDivision (rationalEq_trans rationalEq_multiply_congr rationalEq_of_eq
   multiply_one_left rationalEq_recode)
 open RationalGaussianEmbedding (scalarOne)
-open RationalLiftChainExchange (metricGram_right_factor metricGram_congr_matEq)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (metricGram)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
@@ -27,8 +27,7 @@ theorem special_invariants (l : Γ ⊢[PRAAx] special W U A M q)
   refine .andI (rationalEq_trans (determinant_matMul U V q) ?_) ?_
   · exact rationalEq_trans (rationalEq_multiply_congr lu.andE₁ rv.andE₁)
       (rationalEq_trans (rationalEq_of_eq (multiply_one_left scalarOne)) (rationalEq_recode _))
-  exact matEq_trans (metricGram_right_factor W U V q q q)
-    (matEq_trans (metricGram_congr_matEq lu.andE₂ (matEq_refl V q q)) rv.andE₂)
+  exact matEq_trans (metricGram_mul V q lu.andE₂) rv.andE₂
 
 theorem fixed_product (l : Γ ⊢[PRAAx] matEq (matMul U X q q s) X q s)
     (r : Γ ⊢[PRAAx] matEq (matMul V X q q s) X q s) :

@@ -14,14 +14,13 @@ set_option maxRecDepth 17000
 namespace LeanProofs.IPRA.Analysis
 
 open_ipra
+open RationalGramPullback (metricGram_right_inverse)
 open GaussianRationalSyntheticBounds (natCode)
 open RationalBlockMatrices (vcatMat)
 open RationalBorderMetric (pairRows)
-open RationalLiftChainExchange (metricGram_congr_matEq metricGram_id_basis)
 open RationalLocalInversion (scaleMat)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (metricGram)
-open RationalMetricPairing (pairing_isometry)
 open RationalPositiveDefiniteInverse (ratInv ratInv_mul_left ratInv_mul_right)
 open RationalPrimeValuation (nonzero)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
@@ -32,9 +31,7 @@ theorem RationalMetricPairing.inverse_isometry
     (nz : Γ ⊢[PRAAx] nonzero (determinant Y d))
     (iso : Γ ⊢[PRAAx] matEq (metricGram G Y d d) J d d) :
     Γ ⊢[PRAAx] matEq (metricGram J (ratInv Y d) d d) G d d :=
-  matEq_trans (pairing_isometry G J Y (ratInv Y d) (ratInv Y d) d d d iso)
-    (matEq_trans (metricGram_congr_matEq (matEq_refl G d d) (ratInv_mul_right Y d nz))
-      (metricGram_id_basis G d))
+  metricGram_right_inverse (ratInv_mul_right Y d nz) iso
 
 namespace RationalMetricGraph.Coordinates
 

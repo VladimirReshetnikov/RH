@@ -15,16 +15,16 @@ set_option maxRecDepth 17000
 namespace LeanProofs.IPRA.Analysis
 
 open_ipra
+open RationalGramPullback (metricGram_id_basis metricGram_pullback)
 open GaussianRationalSyntheticBounds (natCode)
 open RationalBlockMatrices (vcatMat)
 open RationalBlockPartitions (bot)
-open RationalBlockTriangular (matNeg matNeg_congr_matEq transpose_identityMat)
+open RationalBlockTriangular (matNeg matNeg_congr_matEq)
 open RationalBorderMetric (endBlock pairRows)
-open RationalLiftChainExchange (metricGram_congr_matEq metricGram_right_factor)
 open RationalLocalInversion (scaleMat)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (metricGram)
-open RationalMetricPairing (pairing_isometry)
+open RationalMetricPairing (transported_gram)
 open private matNeg_neg from IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {J D F B X Y V d p r h s N T : PTm n}
@@ -33,11 +33,8 @@ namespace RationalBorderMetric
 
 theorem final_coordinates (C R V r h m : PTm n) :
     Γ ⊢[PRAAx] matEq (metricGram (endBlock C r h) (vcatMat R V r h m) (r+h) m)
-      (metricGram C V h m) m m := by
-  let Z := vcatMat R V r h m
-  have eq := metricGram_congr_matEq (matEq_symm (tail_gram (Γ := Γ) C r h)) (matEq_refl Z (r+h) m)
-  exact matEq_trans eq (matEq_trans (matEq_symm (metricGram_right_factor C _ Z h (r+h) m))
-    (metricGram_congr_matEq (matEq_refl _ _ _) (bot R V r h m)))
+      (metricGram C V h m) m m :=
+  matEq_symm (metricGram_pullback (matEq_symm (bot R V r h m)) (tail_gram C r h))
 
 theorem shared_final_gram {C U m : PTm n}
     (gram : Γ ⊢[PRAAx] matEq (metricGram J F d (r+h))
@@ -47,15 +44,12 @@ theorem shared_final_gram {C U m : PTm n}
     (last : Γ ⊢[PRAAx] matEq (matMul B (vcatMat Y U r h m) d (r+h) m)
       (matMul F (vcatMat X V r h m) d (r+h) m) d m) :
     Γ ⊢[PRAAx] matEq (metricGram C V h m) (metricGram C U h m) m m := by
-  have eval (A P W : PTm n)
-      (g : Γ ⊢[PRAAx] matEq (metricGram J A d (r+h))
-        (matNeg (endBlock C r h) (r+h) (r+h)) (r+h) (r+h)) :=
-    matEq_trans (metricGram_right_factor J A (vcatMat P W r h m) d (r+h) m) (matEq_trans
-      (metricGram_congr_matEq g (matEq_refl (vcatMat P W r h m) (r+h) m)) (matEq_trans
-        (RationalMetricGraph.Coordinates.negative_gram _ _ (r+h) m)
-        (matNeg_congr_matEq (final_coordinates C P W r h m))))
-  have move := metricGram_congr_matEq (matEq_refl J d d) (matEq_symm last)
-  have neg := matEq_trans (matEq_symm (eval F X V gram)) (matEq_trans move (eval B Y U back))
+  have common := transported_gram J _ B F _ _ d (r+h) m back gram last
+  have eval (P W : PTm n) :=
+    matEq_trans (RationalMetricGraph.Coordinates.negative_gram (Γ := Γ)
+        (endBlock C r h) (vcatMat P W r h m) (r+h) m)
+      (matNeg_congr_matEq (final_coordinates C P W r h m))
+  have neg := matEq_trans (matEq_symm (eval X V)) (matEq_trans common (eval Y U))
   exact matEq_trans (matEq_symm (matNeg_neg _ m m))
     (matEq_trans (matNeg_congr_matEq neg) (matNeg_neg _ m m))
 
@@ -67,12 +61,8 @@ theorem shared_final_form {C : PTm n}
     (last : Γ ⊢[PRAAx] matEq (matMul B (vcatMat Y (identityMat h) r h h) d (r+h) h)
       (matMul F (vcatMat X V r h h) d (r+h) h) d h) :
     Γ ⊢[PRAAx] matEq (metricGram C V h h) C h h := by
-  have back := matEq_trans (pairing_isometry J J D B B d d (r+h) iso)
-    (matEq_trans (metricGram_congr_matEq (matEq_refl J d d) map) gram)
-  have unit := matEq_trans (matMul_congr_left C h h h (transpose_identityMat (Γ := Γ) h))
-    (matMul_id_left C h h)
-  have finish := matEq_trans (matMul_congr_left (identityMat h) h h h unit) (matMul_id_right C h h)
-  exact matEq_trans (shared_final_gram gram back last) finish
+  have back := matEq_trans (matEq_symm (metricGram_pullback (matEq_symm map) iso)) gram
+  exact matEq_trans (shared_final_gram gram back last) (metricGram_id_basis C h)
 
 end RationalBorderMetric
 

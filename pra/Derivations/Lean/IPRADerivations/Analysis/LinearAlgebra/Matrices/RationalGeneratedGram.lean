@@ -15,6 +15,7 @@ set_option maxRecDepth 18000
 namespace LeanProofs.IPRA.Analysis
 
 open_ipra
+open RationalGramPullback (metricGram_pullback)
 open GaussianMatrixEnergy (realified columnGram)
 open RationalArithmetic (multiply)
 open RationalDivision (rationalEq_refl)
@@ -48,11 +49,9 @@ theorem generated_gram (X k : PTm n)
   let V := matMul e.basis e.originalColumns e.rows e.target k
   have read : Γ ⊢[PRAAx] matEq (matMul (shuffle a.N m) V (a.N*m) e.rows k) X (a.N*m) k :=
     matEq_trans (matMul_congr_right _ _ _ _ e.recover) (read_generator X k a.d a.f hq hp hm)
-  have gram := gram_product (Γ := Γ) (identityMat (a.N*m)) (shuffle a.N m) V (a.N*m) e.rows k
-  have eq := matEq_trans gram (metricGram_congr_matEq (shuffle_gram (a.laws hq hp).andE₁ hm)
-    (matEq_refl V e.rows k))
-  exact matEq_trans (matEq_symm (gram_product (identityMat e.rows) e.basis e.originalColumns
-    e.rows e.target k)) (matEq_trans (matEq_symm eq) (metricGram_congr_matEq (matEq_refl _ _ _) read))
+  have eq := metricGram_pullback (matEq_symm read) (shuffle_gram (a.laws hq hp).andE₁ hm)
+  exact matEq_symm (matEq_trans eq (gram_product (identityMat e.rows) e.basis e.originalColumns
+    e.rows e.target k))
 
 theorem normalized_gram (c : PTm n)
     (hq : Γ ⊢[PRAAx] le two a.q) (hp : Γ ⊢[PRAAx] le two a.p)
