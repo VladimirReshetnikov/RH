@@ -1,3 +1,5 @@
+import IPRADerivations.Combinatorics.FiniteRetraction
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCoordinateEmbedding
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockPartitions
 import IPRADerivations.Core.OffsetOrder
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSpectralAndTraceBounds
@@ -16,8 +18,8 @@ General rational linear algebra module outside `GRH/`:
 2. **Section 2 (Schur Product Theorem)**:
    factors a rank-one product through a diagonal matrix (`matHadamard_outer`). The trace
    identity `quadForm_matHadamard` reduces positivity to `trace_mul_posSemiDef_nonneg`,
-   allowing a nonsymmetric second factor. The strict positive definite case uses
-   `rayleigh_lower_inv_trace` and `isDiagMat`. These bounds give
+   allowing a nonsymmetric second factor. For strict positivity, restrict the Kronecker
+   product to the paired coordinates `(i,i)`. These bounds give
    Loewner monotonicity (`loewnerLe_matHadamard_left`, `loewnerLe_matHadamard_right`,
    `loewnerLe_matHadamard`).
 3. **Section 3 (Oppenheim's Inequality)**:
@@ -59,66 +61,66 @@ open RationalArgmin (rationalEq rationalLE subst_rationalEq subst_rationalLE ref
 open RationalAlgebra
   (add_congr multiply_congr negative_congr multiply_commutative multiply_associative multiply_add
    multiply_negative positive_product)
-open RationalArithmetic (add multiply negative recode subst_add subst_multiply subst_negative)
+open RationalArithmetic (add multiply negative subst_add subst_multiply subst_negative)
 open RationalDivision
-  (divide subst_divide divide_congr divide_rationalEq_congr reciprocal subst_reciprocal positive
-   subst_positive rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans rationalEq_recode
-   rationalEq_add_congr rationalEq_multiply_congr multiply_zero_left multiply_zero_right multiply_one_right
-   positive_nonzero rationalEq_multiply_one_left)
+  (divide subst_divide divide_congr divide_rationalEq_congr subst_reciprocal positive subst_positive
+   rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans rationalEq_add_congr
+   rationalEq_multiply_congr multiply_zero_left positive_nonzero rationalEq_multiply_one_left)
 open RationalGaussianEmbedding (scalarZero scalarOne subst_scalarZero subst_scalarOne)
 open RationalPrimeValuation (nonzero)
 open RationalScalarPowerGaussianEmbedding (power subst_power)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 open RationalMatrixAlgebra
-  (matMul_cell_single matEqRow identityMat subst_identityMat identityMat_diag identityMat_off diagMat
-   subst_diagMat matMul_diag_left matMul_diag_right matEq subst_matEq matEq_intro matEq_at matEq_refl
-   matEq_symm matEq_trans matEq_of_eq matMul subst_matMul matMul_congr_left determinant_congr
-   determinant_congr_matEq determinant_identityMat)
+  (matMul_cell_single matEqRow identityMat subst_identityMat diagMat subst_diagMat matMul_diag_left
+   matMul_diag_right matEq subst_matEq matEq_intro matEq_at matEq_refl matEq_symm matEq_trans matEq_of_eq
+   matMul subst_matMul matMul_congr_left determinant_congr determinant_congr_matEq determinant_identityMat)
 open RationalBlockMatrices (hcatMat subMat subst_subMat subMat_at blockDiagMat subst_blockDiagMat)
 open RationalBlockTriangular
   (zeroMat subst_zeroMat zeroMat_at matNeg subst_matNeg matNeg_at matAdd subst_matAdd matAdd_at
    matAdd_congr_matEq transpose_zeroMat matEq_blockDiagMat)
 open RationalLocalInversion (scaleMat subst_scaleMat scaleMat_at scaleMat_congr_matEq)
-open RationalLocalSmith (isDiagMat isDiagMat_intro)
 open RationalLocalDefect (subMat_congr_args matEq_subMat matEq_subMat_of_hcat
   matEq_subMat_vcat_top matEq_subMat_vcat_bot)
 open RationalBlockPartitions (blocks matEq_blocks matEq_blocks_subMat block_rows)
 open RationalBlockSchur (blockSchur determinant_blockSchur)
+open LeanProofs.IPRA.Combinatorics.FiniteRetraction (embeds)
+open RationalCoordinateProjection (restriction subst_restriction restriction_at)
 open RationalKroneckerProduct
-  (matKron subst_matKron matKron_add_left matKron_add_right matKron_sub_left matKron_sub_right
-   matKron_scale_left matKron_scale_right symmetric_matKron determinant_zero)
+  (kron_lt_mul matKron_read matKron subst_matKron matKron_add_left matKron_add_right
+   matKron_sub_left matKron_sub_right
+   matKron_scale_left matKron_scale_right
+   symmetric_matKron determinant_zero)
 open RationalSymmetricFactorization
   (symmetric subst_symmetric positivePivots subst_positivePivots symmetric_positive_nonzero)
 open RationalMatrixTraceAndProjectors
   (metricGram_symmetric matTrace_congr_matEq matTrace_mul_cyclic diagSumBody inst2_diagSumBody
    matSub matSub_congr_matEq matTrace subst_matTrace metricGram subst_metricGram)
 open RationalPositiveDefiniteInverse
-  (ratInv subst_ratInv ratInv_symmetric symmetric_to_matEq_transpose symmetric_of_matEq_transpose
-   positive_nonneg positive_reciprocal positive_mul rationalLE_of_rationalEq rationalLE_of_rationalEq_left
-   rationalLE_of_rationalEq_right rationalLE_mul_nonneg quadForm subst_quadForm pd_diag_positive)
+  (ratInv subst_ratInv symmetric_to_matEq_transpose symmetric_of_matEq_transpose positive_nonneg
+   positive_mul rationalLE_of_rationalEq rationalLE_of_rationalEq_left rationalLE_of_rationalEq_right
+   rationalLE_mul_nonneg quadForm subst_quadForm pd_diag_positive)
 open RationalOrthogonalBasis
-  (positive_of_rationalEq positivePivots_zero subMat_full positivePivots_one_iff
+  (positivePivots_congr_matEq positive_of_rationalEq subMat_full positivePivots_one_iff
    positivePivots_bordered_mpr)
 open RationalPositiveDefiniteEquivalence
   (symmetric_identityMat posSemiDef subst_posSemiDef loewnerLe posSemiDef_at quadForm_congr_matEq
-   quadForm_matAdd_metric quadForm_scaleMat symmetric_principal_subMat symmetric_scaleMat symmetric_matSub
+   quadForm_matAdd_metric quadForm_scaleMat symmetric_principal_subMat symmetric_matSub
    symmetric_blockDiagMat symmetric_diagMat posSemiDef_of_positivePivots positivePivots_identityMat
-   positivePivots_principal_subMat positivePivots_ratInv positivePivots_matKron
-   positivePivots_weightedTraceMetric positivePivots_of_isDiagMat)
+   positivePivots_restriction positivePivots_principal_subMat positivePivots_matKron
+   positivePivots_weightedTraceMetric)
 open RationalLoewnerAndFischer
-  (determinant_one positive_power rationalLE_mul_pos_left loewnerLe_trans
-   loewnerLe_iff_posSemiDef_matSub loewnerLe_congr_matEq positivePivots_of_loewnerLe
-   posSemiDef_of_loewnerLe positive_determinant_of_positivePivots loewnerLe_diag symmetric_blockSchur
-   blockDiagMat_blockSchur_le le_blockSchur_of_blockDiagMat_le symmetric_congr_dim loewnerLe_congr_dim)
+  (determinant_one positive_power rationalLE_mul_pos_left loewnerLe_trans loewnerLe_iff_posSemiDef_matSub
+   loewnerLe_congr_matEq posSemiDef_of_loewnerLe positive_determinant_of_positivePivots loewnerLe_diag
+   symmetric_blockSchur blockDiagMat_blockSchur_le le_blockSchur_of_blockDiagMat_le symmetric_congr_dim
+   loewnerLe_congr_dim)
 open RationalFiniteSum (sum_ext termwiseEq)
 open RationalStarAlgebraTraceForm
   (matMul_cell_eq_ratSum matMulSumBody inst2_matMulSumBody traceForm subst_traceForm
    weightedTraceMetric subst_weightedTraceMetric determinant_traceForm determinant_weightedTraceMetric)
 open RationalSpectralAndTraceBounds
   (trace_mul_outer trace_mul_posSemiDef_nonneg posSemiDef_congr_matEq posSemiDef_metricGram
-   nonneg_of_identity_perturbation posDef_trace_pos diagProd
-   subst_diagProd diagProd_zero diagProd_succ hadamard_det_le_diag_prod rayleigh_lower_inv_trace
-   rayleigh_lower_det_trace changeOfBasis_entry_sq_le_det_trace det_le_trace_amgm
+   nonneg_of_identity_perturbation posDef_trace_pos diagProd subst_diagProd diagProd_zero diagProd_succ
+   hadamard_det_le_diag_prod rayleigh_lower_det_trace changeOfBasis_entry_sq_le_det_trace det_le_trace_amgm
    ratInv_trace_le_mul_trace_pow_div_det)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -526,80 +528,44 @@ theorem posSemiDef_matHadamard_of_posDef_left (A B m : PTm n)
     Γ ⊢[PRAAx] posSemiDef (matHadamard A B m m) m :=
   posSemiDef_matHadamard A B m hSymA (posSemiDef_of_positivePivots A m hSymA hPosA) hPSDB
 
-private theorem positivePivots_diag_pos_hadamard (c B m : PTm n)
-    (hc : Γ ⊢[PRAAx] positive c) (hSymB : Γ ⊢[PRAAx] symmetric B m)
-    (hPosB : Γ ⊢[PRAAx] positivePivots B m) :
-    Γ ⊢[PRAAx] positivePivots (matHadamard (scaleMat c (identityMat m) m m) B m m) m := by
-  let D := matHadamard (scaleMat c (identityMat m) m m) B m m
-  have hDiag : Γ ⊢[PRAAx] isDiagMat D m := by
-    refine isDiagMat_intro D m ?_
-    let c₂ := Syn.shift (Syn.shift c); let B₂ := Syn.shift (Syn.shift B); let m₂ := Syn.shift (Syn.shift m)
-    let r : PTm (n + 2) := var 1; let j : PTm (n + 2) := var 0
-    let Δ := neg (r ≐ j) :: lt j m₂ :: lt r m₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-    have e1 := matHadamard_at (Γ := Δ) (scaleMat c₂ (identityMat m₂) m₂ m₂) B₂ m₂ m₂ r j Prf.hyp1.wk Prf.hyp0.wk
-    have e2 := scaleMat_at (Γ := Δ) c₂ (identityMat m₂) m₂ m₂ r j Prf.hyp1.wk Prf.hyp0.wk
-    have e3 := identityMat_off (Γ := Δ) m₂ r j Prf.hyp1.wk Prf.hyp0.wk Prf.hyp0
-    have eZero := e1.eqTrans ((multiply_congr (e2.eqTrans ((multiply_congr (.eqRefl c₂) e3).eqTrans
-      (multiply_zero_right c₂))) (.eqRefl _)).eqTrans (multiply_zero_left _))
-    simpa only [Δ, D, c₂, B₂, m₂, r, j, Syn.shift, subst_matHadamard, subst_scaleMat, subst_identityMat]
-      using rationalEq_of_eq eZero
-  have hPosDiag : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m) ⟶
-      positive (cell (Syn.shift D) (var 0) (var 0))) := by
-    refine .allI (.impI ?_)
-    let i : PTm (n + 1) := var 0
-    let c₁ := Syn.shift c; let B₁ := Syn.shift B; let m₁ := Syn.shift m
-    let Δ := lt i m₁ :: Γ.map Fm.shift
-    have hc₁ : Δ ⊢[PRAAx] positive c₁ := by
-      simpa only [Δ, c₁, Fm.shift, Syn.shift, subst_positive] using hc.shift.wk
-    have hSym₁ : Δ ⊢[PRAAx] symmetric B₁ m₁ := by
-      simpa only [Δ, B₁, m₁, Fm.shift, Syn.shift, subst_symmetric] using hSymB.shift.wk
-    have hPos₁ : Δ ⊢[PRAAx] positivePivots B₁ m₁ := by
-      simpa only [Δ, B₁, m₁, Fm.shift, Syn.shift, subst_positivePivots] using hPosB.shift.wk
-    have hbPos := (pd_diag_positive B₁ m₁ i hSym₁ hPos₁ Prf.hyp0).andE₁
-    have e1 := matHadamard_at (Γ := Δ) (scaleMat c₁ (identityMat m₁) m₁ m₁) B₁ m₁ m₁ i i Prf.hyp0 Prf.hyp0
-    have e2 := scaleMat_at (Γ := Δ) c₁ (identityMat m₁) m₁ m₁ i i Prf.hyp0 Prf.hyp0
-    have e3 := identityMat_diag (Γ := Δ) m₁ i i Prf.hyp0 Prf.hyp0 (.eqRefl i)
-    have hEq : Δ ⊢[PRAAx] rationalEq (cell (Syn.shift D) i i) (multiply c₁ (cell B₁ i i)) := by
-      have e3' := e2.eqTrans ((multiply_congr (.eqRefl c₁) e3).eqTrans (multiply_one_right c₁))
-      have h1 : Δ ⊢[PRAAx] rationalEq (cell (Syn.shift D) i i) (multiply (recode c₁) (cell B₁ i i)) := by
-        simpa only [D, c₁, B₁, m₁, Syn.shift, subst_matHadamard, subst_scaleMat, subst_identityMat] using
-          rationalEq_of_eq (e1.eqTrans (multiply_congr e3' (.eqRefl _)))
-      exact rationalEq_trans h1
-        (rationalEq_multiply_congr (rationalEq_recode c₁) (rationalEq_refl _))
-    exact positive_of_rationalEq (positive_mul hc₁ hbPos) (rationalEq_symm hEq)
-  exact positivePivots_of_isDiagMat D m hDiag hPosDiag
+/-- Position of the pair (i,i) in the square indexed in row-major order. -/
+def kronDiagonal : PTm 2 := var 1 * var 0 + var 0
 
-/-- **Schur Product Theorem (SPD × SPD → SPD)**:
-if `A` and `B` are symmetric SPD (`positivePivots`), then `A ∘ B` is symmetric SPD. -/
+theorem kronDiagonal_at (i m : PTm n) : inst2 kronDiagonal i m = m * i + i := by
+  simp [kronDiagonal, inst2]
+
+/-- Recover the coordinate by taking the remainder. The bound on i supplies positivity of m. -/
+theorem kronDiagonal_embeds (m : PTm n) :
+    Γ ⊢[PRAAx] embeds kronDiagonal (rem (var 0) (var 1)) m (m * m) m := by
+  unfold embeds
+  ipra_enter [hi] using [kronDiagonal_at, PTm.subst_mul]
+  ipra_scope i _ _ shifting [m]
+  have hm := Common.pos_of_one_le (le_trans (Common.one_le_succ i) hi)
+  refine .andI (kron_lt_mul hi hi) ?_
+  simpa [inst2, rem, i, m', Syn.shift] using (div_mod_unique_at hm (.eqRefl (m' * i + i)) hi).andE₂
+
+/-- The Hadamard product is the principal submatrix of the Kronecker product
+indexed by the diagonal pairs. This identity is independent of positivity. -/
+theorem matHadamard_restriction (A B m : PTm n) :
+    Γ ⊢[PRAAx] matEq (restriction kronDiagonal (matKron A B m m m m) m (m * m) m)
+      (matHadamard A B m m) m m := by
+  unfold matEq matEqRow
+  ipra_enter [hi, hj] using [subst_cell, subst_rationalEq, subst_matKron, subst_restriction,
+    subst_matHadamard, PTm.subst_mul]
+  refine rationalEq_trans (restriction_at _ (kronDiagonal_embeds _) hi hj) (rationalEq_of_eq ?_)
+  rw [kronDiagonal_at, kronDiagonal_at]
+  exact (matKron_read _ _ _ _ _ _ _ _ _ _ hi hi hj hj).eqTrans
+    (matHadamard_at _ _ _ _ _ _ hi hj).eqSymm
+
+/-- Restriction of a positive definite Kronecker product proves the strict Schur product theorem. -/
 theorem positivePivots_matHadamard (A B m : PTm n)
     (hSymA : Γ ⊢[PRAAx] symmetric A m) (hPosA : Γ ⊢[PRAAx] positivePivots A m)
     (hSymB : Γ ⊢[PRAAx] symmetric B m) (hPosB : Γ ⊢[PRAAx] positivePivots B m) :
-    Γ ⊢[PRAAx] positivePivots (matHadamard A B m m) m := by
-  refine .orE (zero_or_succ m) ?_ ?_
-  · exact positivePivots_congr_dim (Prf.hyp0 : ((m ≐ zero) :: Γ) ⊢[PRAAx] m ≐ zero).eqSymm
-      (positivePivots_zero _)
-  · let Δ := (m ≐ succ (pred m)) :: Γ
-    have hm : Δ ⊢[PRAAx] le one m :=
-      le_congr (.eqRefl one) Prf.hyp0.eqSymm (Order.succ_le_succ (zero_le _))
-    have hLow := rayleigh_lower_inv_trace A m hm hSymA.wk hPosA.wk
-    let c := reciprocal (matTrace (ratInv A m) m)
-    have hInvSym : Δ ⊢[PRAAx] _ := ratInv_symmetric A m hSymA.wk (symmetric_positive_nonzero A m hSymA.wk hPosA.wk)
-    have hInvPos : Δ ⊢[PRAAx] _ := positivePivots_ratInv A m hSymA.wk hPosA.wk
-    have hc : Δ ⊢[PRAAx] positive c :=
-      positive_reciprocal (posDef_trace_pos hm hInvSym hInvPos)
-    have hDiffPSD : Δ ⊢[PRAAx] posSemiDef (matSub A (scaleMat c (identityMat m) m m) m m) m :=
-      (loewnerLe_iff_posSemiDef_matSub _ A m).iffMp hLow
-    have hDiffSym : Δ ⊢[PRAAx] symmetric (matSub A (scaleMat c (identityMat m) m m) m m) m :=
-      symmetric_matSub A _ m hSymA.wk (symmetric_scaleMat c (identityMat m) m (symmetric_identityMat m))
-    have hHadPSD := posSemiDef_congr_matEq
-      (matHadamard_sub_left A (scaleMat c (identityMat m) m m) B m m)
-      (posSemiDef_matHadamard _ B m hDiffSym hDiffPSD (posSemiDef_of_positivePivots B m hSymB.wk hPosB.wk))
-    have hLe := loewnerLe_of_matSub_posSemiDef _ _ m hHadPSD
-    have hDiagSym : Δ ⊢[PRAAx] _ := symmetric_matHadamard (scaleMat c (identityMat m) m m) B m
-      (symmetric_scaleMat c (identityMat m) m (symmetric_identityMat m)) hSymB.wk
-    have hDiagPos := positivePivots_diag_pos_hadamard c B m hc hSymB.wk hPosB.wk
-    exact positivePivots_of_loewnerLe _ _ m hDiagSym (symmetric_matHadamard A B m hSymA.wk hSymB.wk)
-      hDiagPos hLe
+    Γ ⊢[PRAAx] positivePivots (matHadamard A B m m) m :=
+  positivePivots_congr_matEq (matHadamard_restriction A B m)
+    (positivePivots_restriction (kronDiagonal_embeds m)
+      (symmetric_matKron A B m m hSymA hSymB)
+      (positivePivots_matKron A B m m hSymA hPosA hSymB hPosB))
 
 /-- Left Loewner monotonicity of the Hadamard product:
 if `A ⪯ B` (for symmetric `A, B`) and `0 ⪯ C` (symmetric), then `A ∘ C ⪯ B ∘ C`. -/
@@ -1167,6 +1133,9 @@ theorem weightedTraceMetric_rayleigh_lower_det_trace (w T v h : PTm n)
 #print axioms posSemiDef_matHadamard_rank1
 #print axioms posSemiDef_matHadamard_of_posDef_left
 #print axioms posSemiDef_matHadamard
+#print axioms kronDiagonal_at
+#print axioms kronDiagonal_embeds
+#print axioms matHadamard_restriction
 #print axioms positivePivots_matHadamard
 #print axioms loewnerLe_matHadamard_left
 #print axioms loewnerLe_matHadamard_right

@@ -432,6 +432,20 @@ This matrix is symmetric, so
 applies. In particular, the [Schur product theorem](Matrices/RationalSchurProductAndOppenheim.lean)
 only requires symmetry of the first factor.
 
+For the **positive definite** case, take both factors symmetric positive
+definite. Their Kronecker product is positive definite. Select the rows
+and columns with indices `m i + i` for `0 ≤ i < m`. For example, when
+`m = 3` these indices are `0, 4, 8`. The selected entry is
+
+```text
+(A ⊗ B)[m i + i, m j + j] = A[i,j] B[i,j].
+```
+
+The [restriction identity](Matrices/RationalSchurProductAndOppenheim.lean)
+`matHadamard_restriction` holds for arbitrary square matrices.
+The decoder in `kronDiagonal_embeds` takes the remainder modulo `m`.
+Thus the selection preserves strict positivity by `positivePivots_restriction`.
+
 ### How a Schur complement gives Oppenheim’s inequality
 
 Split a symmetric matrix `M` into two block rows and columns, with the
