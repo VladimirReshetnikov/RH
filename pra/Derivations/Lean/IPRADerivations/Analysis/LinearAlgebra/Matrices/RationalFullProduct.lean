@@ -19,11 +19,8 @@ theorem left_inverse_mul
     (ha : Γ ⊢[PRAAx] matEq (matMul U A b m b) (identityMat b) b b)
     (hb : Γ ⊢[PRAAx] matEq (matMul V B k b k) (identityMat k) k k) :
     Γ ⊢[PRAAx] matEq (matMul (matMul V U k b m) (matMul A B m b k) k m k)
-      (identityMat k) k k := by
-  have cancel := matEq_trans (matEq_symm (matMul_assoc U A B b m b k))
-    (matEq_trans (matMul_congr_left B b b k ha) (matMul_id_left B b k))
-  exact matEq_trans (matMul_assoc _ _ _ _ _ _ _)
-    (matEq_trans (matMul_congr_right V k b k cancel) hb)
+      (identityMat k) k k :=
+  matMul_left_inverse ha hb
 
 theorem full_columns_mul (ha : Γ ⊢[PRAAx] fullColumns A m b) (hb : Γ ⊢[PRAAx] fullColumns B b k) :
     Γ ⊢[PRAAx] fullColumns (matMul A B m b k) m k :=

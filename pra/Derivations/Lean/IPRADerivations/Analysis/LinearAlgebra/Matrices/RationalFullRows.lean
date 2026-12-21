@@ -21,7 +21,7 @@ open RationalLocalOptimalCarry (transpose_congr_matEq transpose_transpose transp
 open RationalBlockTriangular (transpose_identityMat)
 open RationalKroneckerProduct (matKron product_id_right matKron_congr_matEq matKron_id)
 open RationalRowSpanGaussianEmbedding (matrix matrix_shape subst_matrix)
-open RationalGaussianEmbedding (embed embed_equal embed_congr embed_one embed_zero)
+open RationalGaussianEmbedding (embed_equal)
 open GaussianRationalRowIndependence (transpose subst_transpose)
 open GaussianRationalRightMapRank (rightMap subst_rightMap right_map_shape)
 open GaussianRationalRightInverseRank (identityCells identityRow)
@@ -29,9 +29,8 @@ open GaussianRationalRightMapComposition (left_map_preserves_null)
 open GaussianRationalRankKernelComparison (rank_le_rank_of_null_inclusion)
 open GaussianRationalRankNullityCriterion (rank_bound)
 open GaussianRationalTransposeRank (identity_rank)
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalFiberVandermonde (delta delta_canonical subst_delta)
-open GaussianRationalLagrangeCardinals (delta_equal delta_unequal)
+open GaussianPolynomialDeterminantTerms (subst_cell)
+open GaussianRationalFiberVandermonde (delta_canonical subst_delta)
 open GaussianTranslatedNonconstant (recode_congr recode_eq subst_recode)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -53,22 +52,13 @@ theorem right_inverse (V b s : PTm n) (h : Γ ⊢[PRAAx] fullColumns (transpose 
   matEq_trans (matMul_congr_left _ b s b (matEq_symm (transpose_transpose V b s)))
     (transpose_inverse (left_inverse _ _ _ h))
 
-private theorem identity_entry {i j : PTm n}
-    (hi : Γ ⊢[PRAAx] lt i b) (hj : Γ ⊢[PRAAx] lt j b) :
-    Γ ⊢[PRAAx] embed (cell (identityMat b) i j) ≐ delta i j := by
-  ipra_cases (eq_or_ne i j) as [eq,ne] with [hi,hj]
-  · exact (embed_congr (identityMat_diag b i j hi hj eq)).eqTrans
-      (embed_one.eqTrans (delta_equal i j eq).eqSymm)
-  · exact (embed_congr (identityMat_off b i j hi hj ne)).eqTrans
-      (embed_zero.eqTrans (delta_unequal i j ne).eqSymm)
-
 theorem embedded_identity
     (h : Γ ⊢[PRAAx] matEq (matMul V R b s b) (identityMat b) b b) :
     Γ ⊢[PRAAx] identityCells (rightMap (matrix V b s) (matrix R s b) b s b) b := by
   unfold identityCells identityRow
   ipra_enter [hi,hj] with [h] using [subst_matEq,subst_matMul,subst_identityMat,subst_cell,
     subst_recode,subst_delta,subst_rightMap,subst_matrix]
-  have entry := (embed_equal _ _ (matEq_at h hi hj)).eqTrans (identity_entry hi hj)
+  have entry := (embed_equal _ _ (matEq_at h hi hj)).eqTrans (embed_identity_entry hi hj)
   have prod := (matMul_cell_rightMap _ _ _ _ _ _ _ hi hj).eqSymm.eqTrans entry
   exact (recode_congr prod).eqTrans (recode_eq _ (delta_canonical _ _))
 

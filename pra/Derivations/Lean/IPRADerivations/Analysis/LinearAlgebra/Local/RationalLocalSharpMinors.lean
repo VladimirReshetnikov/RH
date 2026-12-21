@@ -75,8 +75,9 @@ open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalValueEquality (value_equal_of_code)
 open GaussianScalarDeterminant (scalarDet subst_scalarDet scalarCellsEqual scalarRowEqual
   scalar_det_congr)
+open GaussianRightMapCode (right_map_rectangular)
 open GaussianScalarRectangularDeterminant (rectangularProduct subst_rectangularProduct
-  rectangular_product_lookup selectedColumns subst_selectedColumns selected_columns_lookup
+  selectedColumns subst_selectedColumns selected_columns_lookup
   orderedData subst_orderedData)
 open LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRowMultiplicity
   (digitRows subst_digitRows digit_rows_at)
@@ -91,7 +92,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRowCauchyBinet
 open RationalMatrixAlgebra
   (isEq subst_isEq isEq_congr isEq_of_eq isEq_of_ne isEq_self isLt subst_isLt isLt_of_lt isLt_of_le
    isLt_cases condVal subst_condVal condVal_congr condVal_one condVal_zero cell_congr matMul_cell_ext
-   matMul_cell_embedding matMul_cell_single integral_choice integral_one integral_zero integral_congr identityMat
+   matrix_matMul matMul_cell_single integral_choice integral_one integral_zero integral_congr identityMat
    subst_identityMat determinant_identityMat determinant_congr determinant_congr_matEq matEq matEqRow
    matEq_at matEq_refl matEq_symm matEq_trans subst_matEq matMul matMul_congr_left matMul_congr_right
    matMul_assoc matMul_id_right subst_matMul wellFormedRect_matMul wellFormedRect_at integral_of_rationalEq
@@ -318,23 +319,9 @@ theorem scalarDet_rowMinor_eq (B b r w : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
 theorem scalarDet_rectangularProduct_eq (A B b r : PTm n) :
     Γ ⊢[PRAAx] scalarDet (rectangularProduct (matrix A r b) (matrix B b r) b r) r ≐
       embed (determinant (matMul A B r b r) r) := by
-  have hCells : Γ ⊢[PRAAx]
-      scalarCellsEqual (rectangularProduct (matrix A r b) (matrix B b r) b r)
-        (matrix (matMul A B r b r) r r) r := by
-    unfold scalarCellsEqual scalarRowEqual
-    ipra_enter [hi, hj]
-    let A₂ := Syn.shift (Syn.shift A)
-    let B₂ := Syn.shift (Syn.shift B)
-    let b₂ := Syn.shift (Syn.shift b)
-    let r₂ := Syn.shift (Syn.shift r)
-    have hCode : _ ⊢[PRAAx]
-        cell (rectangularProduct (matrix A₂ r₂ b₂) (matrix B₂ b₂ r₂) b₂ r₂) (var 1) (var 0) ≐
-        cell (matrix (matMul A₂ B₂ r₂ b₂ r₂) r₂ r₂) (var 1) (var 0) :=
-      (rectangular_product_lookup (matrix A₂ r₂ b₂) (matrix B₂ b₂ r₂) b₂ r₂ (var 1) (var 0) hi hj).eqTrans
-        ((matMul_cell_embedding A₂ B₂ r₂ b₂ r₂ (var 1) (var 0) hi hj).eqSymm.eqTrans
-          (matrix_lookup (matMul A₂ B₂ r₂ b₂ r₂) r₂ r₂ (var 1) (var 0) hi hj).eqSymm)
-    exact value_equal_of_code hCode
-  exact (scalar_det_congr _ _ r hCells).eqTrans (determinant_embedding (matMul A B r b r) r).eqSymm
+  refine Prf.eqTrans ?_ (determinant_embedding (matMul A B r b r) r).eqSymm
+  have h := (matrix_matMul (Γ := Γ) A B r b r).eqTrans (right_map_rectangular _ _ b r)
+  ipra_congr (scalarDet (var 0) (var 1) : PTm 2) with [h.eqSymm, .eqRefl r] using [subst_scalarDet]
 
 theorem determinant_matMul_cauchy_binet_real (A B b r : PTm n) :
     Γ ⊢[PRAAx] rationalEq (determinant (matMul A B r b r) r)

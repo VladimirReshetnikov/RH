@@ -27,7 +27,6 @@ open RationalArgmin (subst_rationalEq)
 open RationalGaussianEmbedding (embed embed_canonical rational_equal_of_embed)
 open RationalMatrixAlgebra
 open RationalRowSpanGaussianEmbedding (subst_matrix)
-open private identity_entry from IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalFullRows
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {Z b k U i j : PTm n}
 
@@ -55,7 +54,7 @@ theorem section_of_identity (h : Γ ⊢[PRAAx] integralCells Z b k)
   apply rational_equal_of_embed
   exact (recode_eq _ (embed_canonical _)).eqSymm.eqTrans
     ((recode_congr (signed_product (sh U) h hi hj)).eqTrans
-      ((identity_at _ _ _ _ inv hi hj).eqTrans (identity_entry hi hj).eqSymm))
+      ((identity_at _ _ _ _ inv hi hj).eqTrans (embed_identity_entry hi hj).eqSymm))
 
 #print axioms signed_product
 #print axioms section_of_identity

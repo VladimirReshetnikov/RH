@@ -16,39 +16,35 @@ set_option maxRecDepth 19000
 namespace LeanProofs.IPRA.Analysis
 
 open_ipra
-open GaussianRationalMatrixFiniteSums (matrixProduct subst_matrixProduct product_lookup)
+open GaussianRationalMatrixFiniteSums (matrixProduct subst_matrixProduct)
 open GaussianRationalMatrixTrace (trace subst_trace)
-open GaussianRationalRightMapRank (right_map_cell)
-open GaussianScalarIdentityDeterminant (identityTable subst_identityTable identity_lookup)
+open GaussianScalarIdentityDeterminant (identityTable subst_identityTable)
 open RationalArgmin (rationalEq subst_rationalEq)
 open RationalGaussianEmbedding (embed subst_embed embed_equal)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (diagSumBody matTrace subst_matTrace)
-open RationalRowSpanGaussianEmbedding (matrix matrix_lookup subst_matrix)
+open RationalRowSpanGaussianEmbedding (matrix subst_matrix)
 open RationalScalarDeterminantGaussianEmbedding (determinant determinant_equality_iff)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {A B T U m : PTm n}
 
 namespace RationalGaussianProduct
 
-open private identity_entry from IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalFullRows
 
-theorem standard (A m k : PTm n) : Γ ⊢[PRAAx] embeds A (matrix A m k) m k := by
-  unfold embeds embedRow
-  ipra_enter [hi,hj] using [subst_matrix]
-  exact (matrix_lookup _ _ _ _ _ hi hj).eqSymm
+private theorem of_table {A m k x : PTm n} {f : PTm 3}
+    (h : Γ ⊢[PRAAx] matrix A m k ≐ Foundations.Table.table f m k x) :
+    Γ ⊢[PRAAx] embeds A (Foundations.Table.table f m k x) m k :=
+  (embeds_iff _ _ _ _).iffMp (h.eqTrans (Foundations.Table.coordinate_of_table _ _ _ _).eqSymm)
 
-theorem unit (m : PTm n) : Γ ⊢[PRAAx] embeds (identityMat m) (identityTable m) m m := by
-  unfold embeds embedRow
-  ipra_enter [hi,hj] using [subst_identityMat,subst_identityTable]
-  exact (identity_entry hi hj).eqTrans (identity_lookup _ _ _ hi hj).eqSymm
+theorem standard (A m k : PTm n) : Γ ⊢[PRAAx] embeds A (matrix A m k) m k :=
+  of_table (.eqRefl _)
+
+theorem unit (m : PTm n) : Γ ⊢[PRAAx] embeds (identityMat m) (identityTable m) m m :=
+  of_table (matrix_identityMat m)
 
 theorem square_product (ha : Γ ⊢[PRAAx] embeds A T m m) (hb : Γ ⊢[PRAAx] embeds B U m m) :
-    Γ ⊢[PRAAx] embeds (matMul A B m m m) (matrixProduct T U m) m m := by
-  unfold embeds embedRow
-  ipra_enter [hi,hj] with [ha,hb] using [subst_matMul,subst_matrixProduct]
-  exact (product_cell ha hb hi hj).eqTrans
-    ((right_map_cell _ _ _ _ _ _ _ hi hj).eqTrans (product_lookup _ _ _ _ _ hi hj).eqSymm)
+    Γ ⊢[PRAAx] embeds (matMul A B m m m) (matrixProduct T U m) m m :=
+  of_table ((product_code ha hb).eqTrans (GaussianRightMapCode.right_map_square T U m))
 
 theorem powers (j : PTm n) (ha : Γ ⊢[PRAAx] embeds A T m m) :
     Γ ⊢[PRAAx] embeds (RationalCyclicAction.power A m j)

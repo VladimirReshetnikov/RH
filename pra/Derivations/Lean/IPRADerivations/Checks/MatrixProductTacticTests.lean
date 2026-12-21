@@ -13,6 +13,39 @@ open RationalMatrixAlgebra
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {A B C D E m k r s t : PTm n}
 
+section
+open LeanProofs.IPRA.Foundations.Table (table table_lookup)
+open RationalRowSpanGaussianEmbedding (matrix)
+
+/- Two constant tables of 1/2 and 2/4 have distinct raw codes on a
+nonempty rectangle, but give identical Gaussian embeddings. -/
+private def halfCode : PTm n := pairT (pairT one zero) one
+private def quartersCode : PTm n := pairT (pairT (succ one) zero) (succ (succ one))
+
+private theorem halves : Γ ⊢[PRAAx] RationalArgmin.rationalEq halfCode quartersCode := by
+  unfold RationalArgmin.rationalEq RationalArgmin.left RationalSupMetric.numeratorOf
+    RationalSupMetric.denominatorOf halfCode quartersCode
+  ipra_pair_simp
+  ipra_ring
+
+example (hm : Γ ⊢[PRAAx] lt zero m) (hk : Γ ⊢[PRAAx] lt zero k) : Γ ⊢[PRAAx]
+    neg (table (var 2) m k halfCode ≐ table (var 2) m k quartersCode) ⋏
+    matrix (table (var 2) m k halfCode) m k ≐ matrix (table (var 2) m k quartersCode) m k := by
+  refine .andI ?_ ((matrix_eq_iff _ _ _ _).iffMpr ?_)
+  · ipra_enter [h] with [hm,hk]
+    have hcodes : _ ⊢[PRAAx] halfCode ≐ quartersCode :=
+      (table_lookup (var 2) m k halfCode zero zero hm hk).eqSymm.eqTrans
+        ((cell_congr h (.eqRefl _) (.eqRefl _)).eqTrans
+          (table_lookup (var 2) m k quartersCode zero zero hm hk))
+    have e := (pair_components (pair_components hcodes).andE₁).andE₁
+    exact succ_ne_zero (succ_inj e.eqSymm)
+  · unfold matEq matEqRow
+    ipra_enter [hi,hj] using [halfCode, quartersCode]
+    exact rationalEq_of_lookups (table_lookup (var 2) _ _ _ _ _ hi hj)
+      (table_lookup (var 2) _ _ _ _ _ hi hj) halves
+
+end
+
 -- The three dimensions can be different.
 example : Γ ⊢[PRAAx] matEq
     (matMul (matMul (identityMat m) A m m k) (matMul B (identityMat r) k r r) m k r)

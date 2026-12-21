@@ -47,6 +47,13 @@ theorem product_code (eq : Γ ⊢[PRAAx] matEq (matMul A B m a k) (matMul C D m 
     Γ ⊢[PRAAx] matMul A B m a k ≐ matMul C D m b k :=
   table_code (wellFormedRect_matMul _ _ _ _ _) (wellFormedRect_matMul _ _ _ _ _) eq
 
+/-- Associativity holds for the literal generated product codes, with no
+assumptions on the inputs or dimensions. -/
+theorem matMul_assoc_code (A B C M N K L : PTm n) : Γ ⊢[PRAAx]
+    matMul (matMul A B M N K) C M K L ≐ matMul A (matMul B C N K L) M N L :=
+  product_code (matMul_assoc A B C M N K L)
+
+#print axioms matMul_assoc_code
 #print axioms table_code
 #print axioms product_code
 

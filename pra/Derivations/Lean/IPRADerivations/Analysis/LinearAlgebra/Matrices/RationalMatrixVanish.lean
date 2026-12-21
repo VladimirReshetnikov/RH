@@ -3,7 +3,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixSumSplit
 
 /-! # Proving that all rows of a matrix family vanish
 
-Matrix equality is stable under double negation, entry by entry.
+The embedded matrix codes decide rational matrix equality.
 Thus an argument that rules out nonzero contributions suffices. -/
 
 set_option autoImplicit false
@@ -13,27 +13,17 @@ set_option maxRecDepth 14000
 namespace LeanProofs.IPRA.Analysis
 
 open_ipra
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open RationalArgmin (left rationalEq subst_rationalEq)
+open GaussianPolynomialDeterminantTerms (subst_cell)
+open RationalArgmin (subst_rationalEq)
 open RationalBlockTriangular (zeroMat subst_zeroMat matAdd_zero_left matAdd_congr_matEq)
 open RationalGreedySubspaceSelection (matSum matSum_zero matSum_succ subst_matSum)
 open RationalMatrixAlgebra
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {A B s m : PTm n}
 
-private theorem entry {i j : PTm n} (h : Γ ⊢[PRAAx] neg (neg (matEq A B s m)))
-    (hi : Γ ⊢[PRAAx] lt i s) (hj : Γ ⊢[PRAAx] lt j m) :
-    Γ ⊢[PRAAx] rationalEq (cell A i j) (cell B i j) := by
-  ipra_rcases eq_or_ne (left (cell A i j) (cell B i j)) (left (cell B i j) (cell A i j))
-    as ok | bad with [h,hi,hj]
-  · exact ok
-  exact .botE _ (h.impE (.impI (bad.wk.impE (matEq_at Prf.hyp0 hi.wk hj.wk))))
-
 theorem RationalMatrixAlgebra.matEq_of_double_neg (h : Γ ⊢[PRAAx] neg (neg (matEq A B s m))) :
-    Γ ⊢[PRAAx] matEq A B s m := by
-  unfold matEq matEqRow
-  ipra_enter [hi,hj] with [h] using [neg,subst_matEq,subst_rationalEq,subst_cell]
-  exact entry h hi hj
+    Γ ⊢[PRAAx] matEq A B s m :=
+  .orE (matEq_decidable A B s m) Prf.hyp0 (.botE _ (h.wk.impE Prf.hyp0))
 
 namespace RationalMatrixFamilies
 

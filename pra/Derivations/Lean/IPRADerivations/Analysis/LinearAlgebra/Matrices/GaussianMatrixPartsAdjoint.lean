@@ -22,11 +22,10 @@ open RationalArithmetic (negative)
 open RationalBlockTriangular (zeroMat subst_zeroMat zeroMat_at matNeg matNeg_at subst_matNeg)
 open RationalDivision (subtract add_zero_left rationalEq_of_eq rationalEq_trans rationalEq_symm
   rationalEq_recode rationalEq_add_congr rationalEq_negative_congr)
-open RationalGaussianEmbedding (scalarZero embed_zero)
+open RationalGaussianEmbedding (embed_zero)
 open RationalGaussianRealPart (real_zero)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (matSub matSub_at subst_matSub)
-open private identity_entry from IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalFullRows
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {T U A B C D m s i j : PTm n}
 
@@ -45,7 +44,7 @@ theorem parts_id (s : PTm n) :
   unfold parts columnParts
   ipra_enter [hj,hi] using [subst_rationalEq,subst_cell,subst_fstT,subst_sndT,
     SpreadCodedMatrixAlgebra.subst_matId,subst_identityMat,subst_zeroMat]
-  have e := (SpreadCodedMatrixAlgebra.matId_at _ _ _ hi hj).eqTrans (identity_entry hi hj).eqSymm
+  have e := (SpreadCodedMatrixAlgebra.matId_at _ _ _ hi hj).eqTrans (embed_identity_entry hi hj).eqSymm
   exact .andI (rationalEq_symm (rationalEq_trans
     (rationalEq_of_eq ((congrFst e).eqTrans (fst_pair _ _))) (rationalEq_recode _)))
     (rationalEq_of_eq ((zeroMat_at _ _ _ _ hi hj).eqTrans

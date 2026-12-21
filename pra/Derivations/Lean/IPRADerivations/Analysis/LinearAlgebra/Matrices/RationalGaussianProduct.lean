@@ -13,15 +13,16 @@ namespace LeanProofs.IPRA.Analysis.RationalGaussianProduct
 
 open_ipra
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalRightMapRank (rightMap right_map_cell subst_rightMap)
+open LeanProofs.IPRA.Foundations.Table (coordinateTable coordinate_at subst_coordinateTable)
+open GaussianRightMapCode (coordinate_right_map right_map_congr right_map_copy)
+open GaussianRationalRightMapRank (rightMap subst_rightMap)
 open GaussianRationalRightInverseRank (identityCells identityRow subst_identityCells)
 open GaussianRationalFiberVandermonde (delta_canonical)
 open GaussianTranslatedNonconstant (recode_congr recode_eq)
 open RationalGaussianEmbedding (embed embed_equal embed_eq_iff embed_canonical subst_embed)
 open RationalArgmin (rationalEq)
 open RationalMatrixAlgebra
-open RationalRowSpanGaussianEmbedding (matrix_lookup subst_matrix)
-open private identity_entry from IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalFullRows
+open RationalRowSpanGaussianEmbedding (matrix matrix_lookup subst_matrix)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 variable {A B T U m k s i j : PTm n}
@@ -39,25 +40,39 @@ ipra_subst embeds [Syn.subst_shift, Syn.shift_subst]
 
 theorem at_cell (h : Γ ⊢[PRAAx] embeds A T m k) (hi : Γ ⊢[PRAAx] lt i m)
     (hj : Γ ⊢[PRAAx] lt j k) : Γ ⊢[PRAAx] embed (cell A i j) ≐ cell T i j := by
-  have row : Γ ⊢[PRAAx] embedRow A T k i := by ipra_elim h at i with [hi] using [embeds]
+  ipra_specialize h at i as row with [hi] using [embeds]
   ipra_elim row at j with [hj] using [embedRow]
+
+/-- Only the chosen Gaussian rectangle participates in the embedding. -/
+theorem embeds_iff (A T m k : PTm n) : Γ ⊢[PRAAx]
+    Fm.iff (matrix A m k ≐ coordinateTable T m k) (embeds A T m k) := by
+  refine .andI ?_ ?_
+  · ipra_enter [h]
+    unfold embeds embedRow
+    ipra_enter [hi,hj] with [h] using [subst_matrix, subst_coordinateTable]
+    exact (matrix_lookup _ _ _ _ _ hi hj).eqSymm.eqTrans
+      ((cell_congr h (.eqRefl _) (.eqRefl _)).eqTrans (coordinate_at _ _ _ hi hj))
+  · ipra_enter [h]
+    ipra_table_ext [hi,hj] with [h] using [subst_embeds, subst_matrix, subst_coordinateTable]
+    exact (matrix_lookup _ _ _ _ _ hi hj).eqTrans
+      ((at_cell h hi hj).eqTrans (coordinate_at _ _ _ hi hj).eqSymm)
+
+/-- Arbitrary representatives give exactly the same product code. -/
+theorem product_code (ha : Γ ⊢[PRAAx] embeds A T m k) (hb : Γ ⊢[PRAAx] embeds B U k s) :
+    Γ ⊢[PRAAx] matrix (matMul A B m k s) m s ≐ rightMap T U m k s :=
+  (matrix_matMul A B m k s).eqTrans
+    ((right_map_congr m k s ((embeds_iff _ _ _ _).iffMpr ha)
+      ((embeds_iff _ _ _ _).iffMpr hb)).eqTrans (right_map_copy _ _ _ _ _))
 
 theorem product_cell (ha : Γ ⊢[PRAAx] embeds A T m k) (hb : Γ ⊢[PRAAx] embeds B U k s)
     (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j s) :
     Γ ⊢[PRAAx] embed (cell (matMul A B m k s) i j) ≐ cell (rightMap T U m k s) i j := by
-  refine (matMul_cell_embedding _ _ _ _ _ _ _ hi hj).eqTrans
-    (Prf.eqTrans ?_ (right_map_cell _ _ _ _ _ _ _ hi hj).eqSymm)
-  refine scalar_dot_congr_cells _ _ _ _ _ _ _ ?_ ?_
-  · ipra_enter [ht] with [ha, hi] using [subst_matrix]
-    exact (matrix_lookup _ _ _ _ _ hi ht).eqTrans (at_cell ha hi ht)
-  · ipra_enter [ht] with [hb, hj] using [subst_matrix]
-    exact (matrix_lookup _ _ _ _ _ ht hj).eqTrans (at_cell hb ht hj)
+  exact (matrix_lookup _ _ _ _ _ hi hj).eqSymm.eqTrans
+    (cell_congr (product_code ha hb) (.eqRefl _) (.eqRefl _))
 
 theorem product (ha : Γ ⊢[PRAAx] embeds A T m k) (hb : Γ ⊢[PRAAx] embeds B U k s) :
     Γ ⊢[PRAAx] embeds (matMul A B m k s) (rightMap T U m k s) m s := by
-  unfold embeds embedRow
-  ipra_enter [hi, hj] with [ha, hb] using [subst_matMul, subst_rightMap]
-  exact product_cell ha hb hi hj
+  exact (embeds_iff _ _ _ _).iffMp ((product_code ha hb).eqTrans (coordinate_right_map _ _ _ _ _).eqSymm)
 
 /-- Gaussian identity certificates use recoded entries. Embeddings already
 have canonical codes, so the certificate reflects rational equality. -/
@@ -65,7 +80,7 @@ theorem identity_at (ha : Γ ⊢[PRAAx] embeds A T m m) (h : Γ ⊢[PRAAx] ident
     (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j m) :
     Γ ⊢[PRAAx] rationalEq (cell A i j) (cell (identityMat m) i j) := by
   refine (embed_eq_iff _ _).iffMp ((recode_eq _ (embed_canonical _)).eqSymm.eqTrans
-    ((recode_congr (at_cell ha hi hj)).eqTrans (Prf.eqTrans ?_ (identity_entry hi hj).eqSymm)))
+    ((recode_congr (at_cell ha hi hj)).eqTrans (Prf.eqTrans ?_ (embed_identity_entry hi hj).eqSymm)))
   have row : Γ ⊢[PRAAx] identityRow T m i := by ipra_elim h at i with [hi] using [identityCells]
   ipra_elim row at j with [hj] using [identityRow]
 
@@ -80,7 +95,7 @@ theorem embedded_identity (ha : Γ ⊢[PRAAx] embeds A T m m)
   unfold identityCells identityRow
   ipra_enter [hi, hj] with [ha, h] using [subst_identityMat]
   have eq := (at_cell ha hi hj).eqSymm.eqTrans
-    ((embed_equal _ _ (matEq_at h hi hj)).eqTrans (identity_entry hi hj))
+    ((embed_equal _ _ (matEq_at h hi hj)).eqTrans (embed_identity_entry hi hj))
   exact (recode_congr eq).eqTrans (recode_eq _ (delta_canonical _ _))
 
 theorem right_inverse (ha : Γ ⊢[PRAAx] embeds A T m k) (hb : Γ ⊢[PRAAx] embeds B U k m)

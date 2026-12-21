@@ -25,7 +25,7 @@ open GaussianRationalValueEquality (value_equal_of_code subst_valueEqual)
 open GaussianReciprocalHorner (qmul_one_right)
 open GaussianScalarDeterminant (scalarDet scalarCellsEqual scalarRowEqual scalar_det_congr)
 open RationalGaussianEmbedding (embed embed_congr embed_canonical subst_embed)
-open RationalMatrixAlgebra (matMul matEq matEq_at)
+open RationalMatrixAlgebra (matMul matEq matrix_eq_iff)
 open RationalNormalForm (normalize_fixed_point)
 open RationalRowSpanGaussianEmbedding (matrix matrix_lookup subst_matrix)
 open RationalScalarDeterminantGaussianEmbedding (determinant determinant_well_formed determinant_real_part)
@@ -68,9 +68,8 @@ theorem determinant_exact (h : Γ ⊢[PRAAx] embeds A T m m) :
 
 theorem transfer (h : Γ ⊢[PRAAx] embeds A T m k) (eq : Γ ⊢[PRAAx] matEq A B m k) :
     Γ ⊢[PRAAx] embeds B T m k := by
-  unfold embeds embedRow
-  ipra_enter [hi,hj] with [h,eq] using [subst_embeds,subst_cell,subst_embed,RationalMatrixAlgebra.subst_matEq]
-  exact (RationalGaussianEmbedding.embed_equal _ _ (matEq_at eq hi hj)).eqSymm.eqTrans (at_cell h hi hj)
+  exact (embeds_iff _ _ _ _).iffMp
+    (((matrix_eq_iff _ _ _ _).iffMpr eq).eqSymm.eqTrans ((embeds_iff _ _ _ _).iffMpr h))
 
 theorem determinant_gram (x : PTm n) (h : Γ ⊢[PRAAx] embeds A T m k) :
     Γ ⊢[PRAAx] determinantValue one T m k x ≐ determinant (matMul (transpose A m k) A k m k) k :=

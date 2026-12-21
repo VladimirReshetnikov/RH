@@ -14,24 +14,20 @@ open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.GRH
 open LeanProofs.IPRA.Foundations.MasterCertificate
   (entry subst_entry sequence subst_sequence sequence_decode)
-open TerminalFillingProductAction (dimension subst_dimension fillingValid subst_fillingValid
-  retainedFillingCount subst_retainedFillingCount)
-open GaussianFillingAction (operator subst_operator realInputs subst_realInputs operator_real
-  identities subst_identities composition subst_composition composeAt composition_at operator_inverse)
-open GaussianRationalRightInverseRank (identityCells subst_identityCells)
-open RationalRowSpanGaussianEmbedding (matrix subst_matrix matrix_lookup)
-open RationalFullRankSolver (fullColumns subst_fullColumns leftInverse subst_leftInverse
-  left_inverse embedded_identity)
-open RationalGaussianProduct (matrix_real project subst_project embeds embed_project project_full)
-open TerminalRealPivotRows (subst_realMatrix)
+open TerminalFillingProductAction
+  (subst_dimension fillingValid subst_fillingValid retainedFillingCount subst_retainedFillingCount)
+open GaussianFillingAction
+  (subst_operator subst_realInputs subst_identities composition subst_composition composeAt composition_at)
+open GaussianRationalRightInverseRank (subst_identityCells)
+open RationalRowSpanGaussianEmbedding (matrix subst_matrix)
+open RationalFullRankSolver (subst_fullColumns subst_leftInverse)
+open RationalGaussianProduct (subst_project)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 open GaussianFillingAction (sameValues operator_mul operator_equal)
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianScalarDeterminant (scalarCellsEqual subst_scalarCellsEqual scalarRowEqual)
-open GaussianRationalValueEquality (equal_values_of_recode_equal subst_valueEqual)
-open GaussianTranslatedNonconstant (recode_congr)
+open GaussianPolynomialDeterminantTerms (subst_cell)
+open GaussianScalarDeterminant (scalarCellsEqual subst_scalarCellsEqual)
 open GaussianRationalRightMapRank (rightMap subst_rightMap)
 open RationalArgmin (subst_rationalEq)
 open RationalGaussianEmbedding (rational_equal_of_embed)
@@ -55,12 +51,8 @@ theorem product_at (D C A : PTm n) {d k : PTm n} (hk : Γ ⊢[PRAAx] lt k d) :
 theorem matrix_product (C A b : PTm n) :
     Γ ⊢[PRAAx] scalarCellsEqual (rightMap (matrix C b b) (matrix A b b) b b b)
       (matrix (matMul C A b b b) b b) b := by
-  unfold scalarCellsEqual scalarRowEqual
-  ipra_enter [hi,hj] using [subst_valueEqual,subst_cell,subst_rightMap,subst_matrix,subst_matMul]
-  ipra_scope [i,j] sh Δ shifting [C,A,b]
-  have e := (matrix_lookup (matMul C' A' b' b' b') _ _ _ _ hi hj).eqTrans
-    (matMul_cell_rightMap _ _ _ _ _ _ _ hi hj)
-  exact equal_values_of_recode_equal _ _ (recode_congr e.eqSymm)
+  ipra_rw [← matrix_matMul C A b b b] using [subst_scalarCellsEqual]
+  exact scalarCellsEqual_of_matEq _ _ _ (matEq_refl _ _ _)
 
 theorem lift_product (D C A d : PTm n) :
     Γ ⊢[PRAAx] sameValues D (composition D (lift D C d) (lift D A d) d)
