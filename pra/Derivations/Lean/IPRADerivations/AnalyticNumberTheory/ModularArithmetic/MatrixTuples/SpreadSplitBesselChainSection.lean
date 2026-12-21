@@ -18,9 +18,10 @@ open_ipra
 open LeanProofs.IPRA.Combinatorics.WeightedTests.ResiduePivot.Coded
 open SpreadDualVolume (dimension subst_dimension)
 open SpreadKrylov (cut_before cut_after)
-open SpreadSingular (within subst_within avoidsBlock subst_cell insert_left_fixed insert_right_fixed
-  tracePair pair_congr trace_congr product_assoc product_congr code_product cyclic build_lt)
-open Dilation (chain_value)
+open SpreadSingular
+  (within subst_within avoidsBlock subst_cell insert_left_fixed insert_right_fixed pair_congr trace_congr
+   product_assoc product_congr code_product cyclic build_lt)
+open SpreadSplit.Dilation (chain_value)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {q r k f i j g h : PTm n}
 

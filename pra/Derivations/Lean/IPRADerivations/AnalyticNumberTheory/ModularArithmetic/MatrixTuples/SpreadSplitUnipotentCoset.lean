@@ -10,7 +10,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadSplit.Bessel.Rows
 open_ipra
 open LeanProofs.IPRA.Combinatorics.WeightedTests.ResiduePivot.Coded
 open SpreadDualVolume (dimension upper)
-open Dilation (slot)
+open SpreadSplit.Dilation (slot)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {q r k f g h : PTm n}
 

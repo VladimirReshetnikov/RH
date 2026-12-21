@@ -23,7 +23,7 @@ open LeanProofs.IPRA.Foundations.FilteredEnumerationCode (count subst_count)
 open Simultaneous.Samples (pick subst_pick)
 open SpreadDualVolume (dimension upper subst_dimension subst_upper)
 open SpreadSingular (field subst_field affine subst_affine valid_of_belongs)
-open Dilation (block slot subst_block subst_slot at_slot)
+open SpreadSplit.Dilation (block slot subst_block subst_slot at_slot)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {q r k f i g : PTm n}
 

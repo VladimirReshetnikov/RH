@@ -16,7 +16,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadSplit.Bessel
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Combinatorics.WeightedTests.ResiduePivot.Coded
-open Dilation (slot subst_slot subst_phase)
+open SpreadSplit.Dilation (slot subst_slot subst_phase)
 open GaussianRationalHorner (qzero)
 open SpreadClassMass (unitPhase subst_unitPhase)
 open SpreadDualVolume (dimension upper)

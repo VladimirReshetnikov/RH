@@ -12,16 +12,16 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadSplit.Bessel
 
 open_ipra exports
 open SpreadSingular (survivors subst_survivors)
-open SpreadDualVolume (dimension matrices subst_dimension subst_matrices)
+open SpreadDualVolume (dimension subst_dimension subst_matrices)
 open LeanProofs.IPRA.Analysis
-open SpreadSingular (nonempty field groupWord subst_groupWord)
-open SpreadKrylov (cut subst_cut)
+open SpreadSingular (field subst_groupWord)
+open SpreadKrylov (subst_cut)
 open SpreadClassPairing (meanEnergy)
 open GaussianRationalMetric (qsub)
 open GaussianRationalSyntheticDivision (qsub_congr)
 open GaussianPositiveRealArithmetic (positive positive_congr)
 open GaussianRationalNaturalScale (naturalPoint)
-open Dilation (key raw rawAt phase response subst_response)
+open SpreadSplit.Dilation (raw rawAt response subst_response)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

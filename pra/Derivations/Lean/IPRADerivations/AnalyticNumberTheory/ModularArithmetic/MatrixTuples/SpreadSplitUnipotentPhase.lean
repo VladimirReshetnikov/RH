@@ -19,7 +19,7 @@ open_ipra
 open LeanProofs.IPRA.Combinatorics.WeightedTests.ResiduePivot.Coded
 open SpreadDualVolume (dimension)
 open SpreadSingular (tracePair pair_congr product_congr backStep_identity code_identity code_product)
-open Dilation (slot phase at_slot)
+open SpreadSplit.Dilation (phase at_slot)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {q r k f g h : PTm n}
 

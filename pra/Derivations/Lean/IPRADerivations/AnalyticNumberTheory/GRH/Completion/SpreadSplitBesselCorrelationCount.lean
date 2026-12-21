@@ -30,7 +30,7 @@ open SpreadClassMass (unit_real subst_table)
 open SpreadDualVolume (dimension subst_dimension upper)
 open SpreadKrylov (cut_before cut_after)
 open SpreadSingular (survivors)
-open Dilation (key subst_key slot)
+open SpreadSplit.Dilation (key subst_key slot)
 open SpreadSingular (groupWord)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

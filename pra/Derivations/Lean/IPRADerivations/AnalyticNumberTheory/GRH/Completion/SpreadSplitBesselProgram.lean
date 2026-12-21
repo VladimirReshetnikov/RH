@@ -10,16 +10,15 @@ set_option maxHeartbeats 360000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadSplit.Bessel
 
 open_ipra exports
-open SpreadSingular (survivors subst_survivors)
-open SpreadDualVolume (dimension matrices subst_dimension subst_matrices)
+open SpreadSingular (subst_survivors)
+open SpreadDualVolume (dimension subst_dimension subst_matrices)
 open LeanProofs.IPRA.Analysis
 open SpreadSingular (groupWord subst_groupWord)
 open SpreadDualVolume (upper subst_upper)
-open Dilation (raw rawAt phase slot response subst_slot subst_phase subst_response)
-open SpreadKrylov (cut cut_before cut_after subst_cut)
-open GaussianRationalHorner (qzero canonical)
+open SpreadSplit.Dilation (slot response subst_slot subst_phase subst_response)
+open SpreadKrylov (cut_before cut_after subst_cut)
+open GaussianRationalHorner (canonical)
 open GaussianRationalMetric (qsub_canonical)
-open SpreadClassPairing (character character_at)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

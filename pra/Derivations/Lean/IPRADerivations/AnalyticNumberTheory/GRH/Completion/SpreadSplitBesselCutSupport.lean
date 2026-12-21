@@ -18,7 +18,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Combinatorics.WeightedTests.ResiduePivot.Coded
 open Simultaneous (factorRank factorModulus factor_lt subst_factorRank)
-open Dilation (slot)
+open SpreadSplit.Dilation (slot)
 open GaussianMatrixEnergy (retainedSupport)
 open RationalAlgebra (multiply_congr)
 open RationalCoordinateProjection (orthogonal_of_symmetric)

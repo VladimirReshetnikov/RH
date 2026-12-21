@@ -17,13 +17,13 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadSplit.Bessel
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Combinatorics.WeightedTests.ResiduePivot.Coded
-open Dilation (key subst_key)
+open SpreadSplit.Dilation (key subst_key)
 open RationalAlgebra (multiply_congr)
 open RationalArithmetic (multiply subst_multiply)
 open RationalGaussianRealPart (realBody)
 open RationalSignedPairing (correlations)
 open SpreadDualVolume (dimension subst_dimension)
-open SpreadSingular (field groupProduct groupFactor subst_groupFactor correlations_groupProduct)
+open SpreadSingular (field groupProduct subst_groupFactor correlations_groupProduct)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {q p r k f : PTm n}
 

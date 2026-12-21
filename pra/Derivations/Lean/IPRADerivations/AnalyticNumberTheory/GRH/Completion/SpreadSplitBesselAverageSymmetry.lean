@@ -13,8 +13,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadSplit.Bessel
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Combinatorics.WeightedTests.ResiduePivot.Coded
-open Simultaneous (factorRank factor_lt factor_zero factor_move permutation subst_factorRank)
-open Dilation (slot)
+open Simultaneous (factor_lt factor_zero factor_move permutation subst_factorRank)
+open SpreadSplit.Dilation (slot)
 open RationalAlgebra (multiply_congr)
 open RationalArgmin (subst_rationalEq)
 open RationalDivision (rationalEq_of_eq)
@@ -23,7 +23,7 @@ open RationalSymmetricFactorization (symmetric)
 open SpreadClassMass (unit_hit unit_miss)
 open SpreadDualVolume (dimension upper subst_dimension)
 open SpreadSingular (field subst_field factor_field toGroup)
-open Rows (rankPhase pure pure_partner phase_partner_zero pure_of_slot slot_of_pure)
+open Rows (rankPhase pure pure_partner phase_partner_zero pure_of_slot)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {q p r k f g h : PTm n}
 

@@ -24,7 +24,7 @@ open RationalDivision (rationalEq_of_eq)
 open RationalMatrixTraceAndProjectors (constantDiagonal subst_constantDiagonal trace_constant subst_matTrace)
 open RationalProjectedEnergy (ProjectionData)
 open GaussianRationalHorner (qzero subst_qzero)
-open Dilation (slot phase subst_slot subst_phase)
+open SpreadSplit.Dilation (slot phase subst_slot subst_phase)
 open SpreadClassPairing (character)
 open SpreadKrylov (cut subst_cut)
 open SpreadDualVolume (dimension upper subst_dimension subst_upper)
@@ -52,7 +52,7 @@ theorem subst_diagonalValueAt {m : ℕ} (σ : Fin n → PTm m) (reference : Bool
       diagonalValueAt reference (Syn.subst σ p) (Syn.subst σ r) (Syn.subst σ k) (Syn.subst σ f)
         (Syn.subst σ a) (Syn.subst σ i) := by
   cases reference <;> simp only [diagonalValueAt,subst_fstT,subst_rationalAt,subst_sampledAt,
-    Bool.false_eq_true,if_false,if_true]
+    Bool.false_eq_true,ite_false,ite_true]
 
 def diagonalTest (side reference : Bool) (B : PTm 2) (q p r k f s x a : PTm n) :=
   let d := dimension (Syn.shift r) (Syn.shift k)

@@ -17,17 +17,17 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadSplit.Bessel
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Combinatorics.WeightedTests.ResiduePivot.Coded
-open Simultaneous (factorRank factor_zero)
-open Dilation (slot phase subst_slot subst_phase)
+open Simultaneous (factor_zero)
+open SpreadSplit.Dilation (phase subst_slot subst_phase)
 open GaussianMatrixEnergy (identityRow identityRow_zero identity_diagonal realified subst_realified
   subst_withRealDiagonal)
 open GaussianRationalNaturalScale (natural_point_one)
 open GaussianRationalSyntheticDivision (qone)
 open RationalMatrixAlgebra (identityMat matEq subst_matEq)
 open SpreadClassMass (unit_hit subst_unitPhase)
-open SpreadDualVolume (dimension upper)
+open SpreadDualVolume (dimension)
 open SpreadKrylov (cut_before subst_cut)
-open SpreadSingular (field toGroup toGroup_read subst_toGroup groupFactor factor_field subst_groupWord)
+open SpreadSingular (field toGroup toGroup_read subst_toGroup groupFactor factor_field)
 open Rows (rankPhase phase_zero slot_of_pure pure_zero)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {q p r k f : PTm n}

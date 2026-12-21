@@ -18,7 +18,7 @@ open LeanProofs.IPRA.Combinatorics.WeightedTests.ResiduePivot.Coded
 open SpreadDualVolume (dimension upper subst_dimension subst_upper)
 open SpreadSingular (cell volume affine subst_cell subst_affine add_cell identity_cell
   cells_ext cellsAgree add_lt)
-open Dilation (block read slot subst_block subst_read subst_slot at_slot)
+open SpreadSplit.Dilation (block read slot subst_block subst_read subst_slot at_slot)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {q r k f i j l u x g : PTm n}
 

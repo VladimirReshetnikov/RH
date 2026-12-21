@@ -10,27 +10,19 @@ set_option maxHeartbeats 300000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadSplit.Bessel
 
 open_ipra exports
-open SpreadSingular (survivors subst_survivors field nonempty)
-open SpreadDualVolume (dimension subst_dimension)
+open SpreadSingular (subst_survivors)
+open SpreadDualVolume (subst_dimension)
 open LeanProofs.IPRA.Analysis
-open SpreadLevelScale (coefficient)
-open SpreadClassPairing (character character_at coeff hermitian_star model_trace symmetrize)
-open SpreadGramError (inner subst_inner sub_congr subst_centered)
-open SpreadMatrixTrace (tr subst_tr)
+open SpreadClassPairing (character)
+open SpreadGramError (subst_inner)
+open SpreadMatrixTrace (subst_tr)
 open GaussianRationalNaturalScale (naturalPoint subst_naturalPoint)
-open GaussianRationalHorner (qadd qmul subst_qadd subst_qmul)
-open GaussianRationalConjugation (point subst_point)
+open GaussianRationalHorner (subst_qadd subst_qmul)
+open GaussianRationalConjugation (subst_point)
 open GaussianRationalMetric (qsub subst_qsub)
-open GaussianPositiveRealArithmetic (positive positive_add positive_multiply positive_natural
-  positive_congr subst_positive)
-open SpreadMatrixCompression (subst_energy)
-open SpreadClassPairing (average average_at orbit_at)
-open SpreadClassMass (matchesAt inner_eq pick pick_at repack repack_at
-  selected_pair pred_pos)
-open Dilation (selector key select_at subst_key)
-open GaussianRationalSyntheticDivision (qmul_congr)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
-open GaussianRationalMetric (bounded distanceBounded subst_bounded subst_distanceBounded)
+open GaussianPositiveRealArithmetic (positive_add positive_congr subst_positive)
+open SpreadSplit.Dilation (subst_key)
+open GaussianRationalMetric (distanceBounded subst_bounded subst_distanceBounded)
 open GaussianRationalConjugation (point_bound)
 open GaussianRationalRoundedPower (distance_mul_left_one)
 open SpreadGramError (mixed_at)

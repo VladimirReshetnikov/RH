@@ -11,25 +11,19 @@ set_option maxHeartbeats 460000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadSplit.Bessel
 
 open_ipra exports
-open SpreadSingular (survivors subst_survivors field nonempty)
+open SpreadSingular (survivors subst_survivors)
 open SpreadDualVolume (dimension subst_dimension)
 open LeanProofs.IPRA.Analysis
-open SpreadLevelScale (coefficient)
-open SpreadClassPairing (character character_at coeff hermitian_star model_trace symmetrize)
-open SpreadGramError (inner subst_inner sub_congr subst_centered)
-open SpreadMatrixTrace (tr subst_tr)
-open GaussianRationalNaturalScale (naturalPoint subst_naturalPoint)
-open GaussianRationalHorner (qadd qmul subst_qadd subst_qmul)
-open GaussianRationalConjugation (point subst_point)
-open GaussianRationalMetric (qsub subst_qsub)
-open GaussianPositiveRealArithmetic (positive positive_add positive_multiply positive_natural
-  positive_congr subst_positive)
-open SpreadMatrixCompression (subst_energy)
-open SpreadClassPairing (average average_at orbit_at)
-open SpreadClassMass (matchesAt inner_eq pick pick_at repack repack_at
-  selected_pair pred_pos)
-open Dilation (selector key select_at subst_key)
-open GaussianRationalSyntheticDivision (qmul_congr)
+open SpreadClassPairing (coeff)
+open SpreadGramError (subst_inner)
+open SpreadMatrixTrace (subst_tr)
+open GaussianRationalNaturalScale (subst_naturalPoint)
+open GaussianRationalHorner (subst_qadd subst_qmul)
+open GaussianRationalConjugation (subst_point)
+open GaussianRationalMetric (subst_qsub)
+open GaussianPositiveRealArithmetic (subst_positive)
+open SpreadClassMass (inner_eq)
+open SpreadSplit.Dilation (selector key subst_key)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

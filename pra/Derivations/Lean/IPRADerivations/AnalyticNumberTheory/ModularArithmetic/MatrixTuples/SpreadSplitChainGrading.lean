@@ -17,7 +17,7 @@ open_ipra exports
 open SpreadSingular (cell subst_cell increasing backStep)
 open SpreadDualVolume (dimension upper subst_dimension subst_upper)
 open SpreadKrylov (cut_before cut_after)
-open Dilation (block subst_block chain_value)
+open SpreadSplit.Dilation (block subst_block chain_value)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {p r k s i j l u : PTm n}
 
