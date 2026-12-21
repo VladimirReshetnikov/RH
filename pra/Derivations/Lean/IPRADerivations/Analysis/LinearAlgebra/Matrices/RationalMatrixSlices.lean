@@ -90,6 +90,19 @@ theorem matEq_subMat {A B r0 c0 M N M' N' : PTm n}
   exact matEq_at hAB (lt_of_lt_of_le (Order.add_lt_add_left _ hi) hM)
     (lt_of_lt_of_le (Order.add_lt_add_left _ hj) hN)
 
+open GaussianRationalRowIndependence (transpose transpose_lookup subst_transpose)
+
+/-- Transpose interchanges the two intervals of a slice. Both tables copy
+the original entries exactly, including unreduced fractions. -/
+theorem subMat_transpose_code {A M N r c u v : PTm n}
+    (hr : Γ ⊢[PRAAx] le (r + u) M) (hc : Γ ⊢[PRAAx] le (c + v) N) :
+    Γ ⊢[PRAAx] subMat (transpose A M N) c r v u ≐ transpose (subMat A r c u v) u v := by
+  ipra_table_ext [hi, hj] with [hr, hc] using [subst_subMat, subst_transpose]
+  exact (subMat_at _ _ _ _ _ _ _ hi hj).eqTrans
+    ((transpose_lookup _ _ _ _ _ (lt_of_lt_of_le (Order.add_lt_add_left _ hi) hc)
+      (lt_of_lt_of_le (Order.add_lt_add_left _ hj) hr)).eqTrans
+      ((transpose_lookup _ _ _ _ _ hi hj).eqTrans (subMat_at _ _ _ _ _ _ _ hj hi)).eqSymm)
+
 /-- Taking a slice of a slice adds the row and column offsets. -/
 theorem matEq_nested_subMat (A r0 c0 M N r1 c1 m k : PTm n)
     (hm : Γ ⊢[PRAAx] le (r1 + m) M) (hn : Γ ⊢[PRAAx] le (c1 + k) N) :

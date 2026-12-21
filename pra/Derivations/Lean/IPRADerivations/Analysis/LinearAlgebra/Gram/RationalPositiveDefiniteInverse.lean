@@ -174,6 +174,21 @@ theorem symmetric_of_matEq_transpose {H m : PTm n}
   exact rationalEq_trans (rationalEq_symm (matEq_at h hi hj))
     (rationalEq_of_eq (transpose_lookup _ _ _ _ _ hi hj))
 
+open RationalBlockMatrices (subMat)
+
+/-- Reflect any pair of intervals in a symmetric matrix, including overlapping ones. -/
+theorem symmetric_block {H m i j r c : PTm n}
+    (hi : Γ ⊢[PRAAx] le (i + r) m) (hj : Γ ⊢[PRAAx] le (j + c) m)
+    (hs : Γ ⊢[PRAAx] symmetric H m) :
+    Γ ⊢[PRAAx] matEq (subMat H i j r c) (transpose (subMat H j i c r) c r) r c :=
+  matEq_trans (RationalLocalDefect.matEq_subMat hi hj (matEq_symm (symmetric_to_matEq_transpose hs)))
+    (RationalMatrixAlgebra.matEq_of_eq (RationalLocalDefect.subMat_transpose_code hj hi))
+
+theorem symmetric_principal {H m i r : PTm n}
+    (hi : Γ ⊢[PRAAx] le (i + r) m) (hs : Γ ⊢[PRAAx] symmetric H m) :
+    Γ ⊢[PRAAx] symmetric (subMat H i i r r) r :=
+  symmetric_of_matEq_transpose (matEq_symm (symmetric_block hi hi hs))
+
 theorem ratInv_symmetric (H m : PTm n) (hSym : Γ ⊢[PRAAx] symmetric H m)
     (hdet : Γ ⊢[PRAAx] nonzero (determinant H m)) :
     Γ ⊢[PRAAx] symmetric (ratInv H m) m := by

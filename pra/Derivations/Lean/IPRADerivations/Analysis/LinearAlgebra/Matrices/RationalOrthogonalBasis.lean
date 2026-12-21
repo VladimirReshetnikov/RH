@@ -78,7 +78,7 @@ open RationalBlockSchur (blockSchur subst_blockSchur)
 open RationalLocalLattice (matMul_hcat_right subMat_zero_at)
 open RationalLocalDefect
   (subMat_congr_args matEq_nested_subMat matEq_subMat matMul_subMat_rows matMul_subMat_cols)
-open RationalLocalOptimalCarry (transpose_congr_matEq transpose_transpose transpose_matMul)
+open RationalLocalOptimalCarry (transpose_congr_matEq transpose_matMul)
 open RationalDeterminantGramMatrix (gramMatrix subst_gramMatrix)
 open RationalDivision
   (divide subtract reciprocal positive subst_divide subst_subtract subst_reciprocal subst_positive
@@ -485,12 +485,9 @@ private theorem subMat_matMul (A B r0 c0 R C M K N : PTm n)
 
 private theorem subMat_zero_zero_symmetric (M p q : PTm n)
     (hSym : Γ ⊢[PRAAx] symmetric M (p + q)) :
-    Γ ⊢[PRAAx] symmetric (subMat M zero zero p p) p := by
-  unfold symmetric RationalSymmetricFactorization.symmetricRow
-  ipra_enter [hi, hj] with [hSym]
-  refine rationalEq_trans (rationalEq_of_eq (subMat_zero_at _ _ _ _ _ hi hj)) ?_
-  exact rationalEq_trans (symmetric_at hSym (le_trans hi (le_add_right _ _)) (le_trans hj (le_add_right _ _)))
-    (rationalEq_of_eq (subMat_zero_at _ _ _ _ _ hj hi).eqSymm)
+    Γ ⊢[PRAAx] symmetric (subMat M zero zero p p) p :=
+  RationalPositiveDefiniteInverse.symmetric_principal
+    (le_congr (zero_add p).eqSymm (.eqRefl _) (le_add_right p q)) hSym
 
 private theorem pivot_subMat_prefix (M p q : PTm n)
     (hPosOr : Γ ⊢[PRAAx] positivePivots (subMat M zero zero p p) p ⋎ positivePivots M (p + q)) :
@@ -1196,49 +1193,15 @@ theorem subMat_residual_eq_blockSchur (M p q : PTm n)
         (matMul M11 (matMul (ratInv U1 p) U2 p p q) p p q) M12 p q := by
       ipra_mat_mul [hM11_eq, hM12_eq, ratInv_mul_right U1 p hU1NZ]
     ipra_mat_mul [matEq_symm solve, ratInv_mul_left M11 p hM11NZ]
-  have hM21T : Γ ⊢[PRAAx] matEq M21 (transpose M12 p q) q p := by
-    refine matEq_intro _ _ q p ?_
-    let M₂ := Syn.shift (Syn.shift M)
-    let p₂ := Syn.shift (Syn.shift p)
-    let q₂ := Syn.shift (Syn.shift q)
-    let i : PTm (n + 2) := var 1
-    let j : PTm (n + 2) := var 0
-    let Δ := lt j p₂ :: lt i q₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-    have hi : Δ ⊢[PRAAx] lt i q₂ := Prf.hyp1
-    have hj : Δ ⊢[PRAAx] lt j p₂ := Prf.hyp0
-    have hpi : Δ ⊢[PRAAx] lt (p₂ + i) (p₂ + q₂) := Order.add_lt_add_left p₂ hi
-    have hjN : Δ ⊢[PRAAx] lt j (p₂ + q₂) := le_trans hj (le_add_right p₂ q₂)
-    have hSym₂ : Δ ⊢[PRAAx] symmetric M₂ (p₂ + q₂) := by
-      simpa only [Δ, M₂, p₂, q₂, Fm.shift, Syn.shift, List.map_map, Function.comp_apply,
-        subst_symmetric, PTm.subst_add] using hSym.shift.shift.wk.wk
-    have hs1 := (subMat_at M₂ p₂ zero q₂ p₂ i j hi hj).eqTrans
-      (cell_congr (.eqRefl M₂) (.eqRefl (p₂ + i)) (zero_add j))
-    have ht1 := transpose_lookup (subMat M₂ zero p₂ p₂ q₂) p₂ q₂ i j hi hj
-    have hs2 := (subMat_at M₂ zero p₂ p₂ q₂ j i hj hi).eqTrans
-      (cell_congr (.eqRefl M₂) (zero_add j) (.eqRefl (p₂ + i)))
-    have hM := symmetric_at hSym₂ hpi hjN
-    have hfin := rationalEq_trans (rationalEq_of_eq hs1)
-      (rationalEq_trans hM (rationalEq_of_eq (ht1.eqTrans hs2).eqSymm))
-    simpa only [Δ, M21, M12, M₂, p₂, q₂, i, j, Syn.shift, subst_subMat, subst_transpose,
-      PTm.subst_zero] using hfin
+  have hM21T := RationalPositiveDefiniteInverse.symmetric_block hNle hzpN hSym
   have hM21Fac : Γ ⊢[PRAAx] matEq M21 (matMul (matMul (transpose U2 p q) D q p p) U1 q p p) q p := by
-    have t1 := transpose_congr_matEq hM12_eq
-    have t2 := transpose_matMul (Γ := Γ) (transpose U1 p p) (matMul D U2 p p q) p p q
-    have t3 := matEq_matMul (transpose_matMul (Γ := Γ) D U2 p p q) (transpose_transpose (Γ := Γ) U1 p p)
-    have t4 := matMul_congr_left U1 q p p
-      (matMul_congr_right (transpose U2 p q) q p p (transpose_diagMat (Γ := Γ) p (pivotSeq M N p)))
-    exact ipra_chain matEq_trans [hM21T, t1, t2, t3, t4]
+    refine matEq_trans hM21T ?_
+    refine matEq_trans (transpose_congr_matEq hM12_eq) ?_
+    ipra_mat_expr [transpose_diagMat p (pivotSeq M N p)]
   have hQuadSchur : Γ ⊢[PRAAx]
       matEq (matMul (matMul M21 (ratInv M11 p) q p p) M12 q p q)
         (matMul (transpose U2 p q) (matMul D U2 p p q) q p q) q q := by
-    have s0 := matMul_assoc (Γ := Γ) M21 (ratInv M11 p) M12 q p p q
-    have s1 := matEq_matMul hM21Fac hSolve
-    have s2 := matMul_assoc (Γ := Γ) (matMul (transpose U2 p q) D q p p) U1 (matMul (ratInv U1 p) U2 p p q) q p p q
-    have s3 := matEq_trans (matEq_symm (matMul_assoc (Γ := Γ) U1 (ratInv U1 p) U2 p p p q))
-      (matEq_trans (matMul_congr_left U2 p p q (ratInv_mul_right U1 p hU1NZ)) (matMul_id_left U2 p q))
-    have s4 := matMul_congr_right (matMul (transpose U2 p q) D q p p) q p q s3
-    have s5 := matMul_assoc (Γ := Γ) (transpose U2 p q) D U2 q p p q
-    exact ipra_chain matEq_trans [s0, s1, s2, s4, s5]
+    ipra_mat_mul [hM21Fac, hSolve, ratInv_mul_right U1 p hU1NZ]
   -- Now conclude `subMat (R(p)) p p q q = M22 - (M21 * M11⁻¹) * M12 = blockSchur M p q`:
   have hStep := matEq_trans
     (matEq_symm (matSub_add_cancel (Γ := Γ) (subMat (residual M N p) p p q q)

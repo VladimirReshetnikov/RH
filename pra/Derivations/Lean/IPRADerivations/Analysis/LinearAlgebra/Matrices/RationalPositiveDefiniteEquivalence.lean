@@ -480,14 +480,8 @@ theorem quadForm_stdBasisVec (H m i : PTm n) (hi : Γ ⊢[PRAAx] lt i m) :
 
 theorem symmetric_principal_subMat {H r k m : PTm n}
     (hrk : Γ ⊢[PRAAx] le (r + k) m) (hSym : Γ ⊢[PRAAx] symmetric H m) :
-    Γ ⊢[PRAAx] symmetric (subMat H r r k k) k := by
-  unfold symmetric RationalSymmetricFactorization.symmetricRow
-  ipra_enter [hi, hj] with [hrk, hSym] using
-    [subst_symmetric, subst_rationalEq, subst_cell, subst_subMat]
-  refine rationalEq_trans (rationalEq_of_eq (subMat_at _ _ _ _ _ _ _ hi hj)) ?_
-  refine rationalEq_trans ?_ (rationalEq_of_eq (subMat_at _ _ _ _ _ _ _ hj hi).eqSymm)
-  exact symmetric_at hSym (lt_of_lt_of_le (Order.add_lt_add_left _ hi) hrk)
-    (lt_of_lt_of_le (Order.add_lt_add_left _ hj) hrk)
+    Γ ⊢[PRAAx] symmetric (subMat H r r k k) k :=
+  RationalPositiveDefiniteInverse.symmetric_principal hrk hSym
 
 theorem symmetric_scaleMat (c H m : PTm n) (hSym : Γ ⊢[PRAAx] symmetric H m) :
     Γ ⊢[PRAAx] symmetric (scaleMat c H m m) m := by
@@ -689,26 +683,9 @@ ipra_subst schurShiftVec [subst_matAdd, subst_matMul, subst_ratInv, subst_subMat
 
 theorem subMat_bot_left_eq_transpose {M p q : PTm n}
     (hSym : Γ ⊢[PRAAx] symmetric M (p + q)) :
-    Γ ⊢[PRAAx] matEq (subMat M p zero q p) (transpose (subMat M zero p p q) p q) q p := by
-  refine matEq_intro _ _ q p ?_
-  let M₂ := Syn.shift (Syn.shift M); let p₂ := Syn.shift (Syn.shift p); let q₂ := Syn.shift (Syn.shift q)
-  let i : PTm (n + 2) := var 1; let j : PTm (n + 2) := var 0
-  let Δ := lt j p₂ :: lt i q₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hSym₂ : Δ ⊢[PRAAx] symmetric M₂ (p₂ + q₂) := by
-    simpa only [Δ, M₂, p₂, q₂, Fm.shift, Syn.shift, List.map_map, Function.comp_apply,
-      subst_symmetric, PTm.subst_add] using hSym.shift.shift.wk.wk
-  have hip : Δ ⊢[PRAAx] lt (p₂ + i) (p₂ + q₂) := Order.add_lt_add_left p₂ Prf.hyp1
-  have hjp : Δ ⊢[PRAAx] lt j (p₂ + q₂) := Order.lt_add_right q₂ Prf.hyp0
-  have h1 : Δ ⊢[PRAAx] _ := subMat_at M₂ p₂ zero q₂ p₂ i j Prf.hyp1 Prf.hyp0
-  have h2 : Δ ⊢[PRAAx] _ := transpose_lookup (subMat M₂ zero p₂ p₂ q₂) p₂ q₂ i j Prf.hyp1 Prf.hyp0
-  have hSub : Δ ⊢[PRAAx] _ := subMat_at M₂ zero p₂ p₂ q₂ j i Prf.hyp0 Prf.hyp1
-  have hLHS : Δ ⊢[PRAAx] rationalEq (cell (subMat M₂ p₂ zero q₂ p₂) i j) (cell M₂ (p₂ + i) j) :=
-    rationalEq_of_eq (h1.eqTrans (cell_congr (.eqRefl M₂) (.eqRefl _) (zero_add j)))
-  have hRHS : Δ ⊢[PRAAx] rationalEq (cell (transpose (subMat M₂ zero p₂ p₂ q₂) p₂ q₂) i j)
-      (cell M₂ j (p₂ + i)) :=
-    rationalEq_of_eq (h2.eqTrans (hSub.eqTrans (cell_congr (.eqRefl M₂) (zero_add j) (.eqRefl (p₂ + i)))))
-  have eqFin := rationalEq_trans hLHS (rationalEq_trans (symmetric_at hSym₂ hip hjp) (rationalEq_symm hRHS))
-  simpa only [Δ, M₂, p₂, q₂, i, j, Syn.shift, subst_subMat, subst_transpose, PTm.subst_zero] using eqFin
+    Γ ⊢[PRAAx] matEq (subMat M p zero q p) (transpose (subMat M zero p p q) p q) q p :=
+  RationalPositiveDefiniteInverse.symmetric_block (le_refl _)
+    (le_congr (zero_add p).eqSymm (.eqRefl _) (le_add_right p q)) hSym
 
 /-- **Schur completing-the-square identity**: for symmetric `M : (p + q) × (p + q)` with
 `det M₁₁ ≠ 0`, `vᵀ M v = (x + M₁₁⁻¹ M₁₂ y)ᵀ M₁₁ (x + M₁₁⁻¹ M₁₂ y) + yᵀ (blockSchur M p q) y`. -/
