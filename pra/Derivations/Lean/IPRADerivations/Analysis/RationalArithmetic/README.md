@@ -17,6 +17,18 @@ a prime power, the quotient by that power is again an integer.
 [Prime power division](PrimeDivisibility/GaussianPrimeScaling.lean)
 tracks the exponent that remains after division.
 
+For a [reduced rational](Representations/RationalNormalForm.lean) with
+numerator `n` and denominator `d`, a cross product `a*d = n*D` implies
+`d ∣ D` by coprimality. The theorem `denominator_dvd` proves this even
+when `D` is zero. Applying it twice gives uniqueness of the denominator
+for two reduced codes of the same value.
+
+For [finite sums](FiniteSums/RationalIdentities/RationalSignedCommonDenominator.lean),
+`sum_dvd` takes a divisibility proof for each pair of corresponding
+denominators. The reduced denominator of the first sum then divides the
+**product** of the denominators in the second list. For example, integer
+multipliers on the entries of a column preserve this divisibility.
+
 [Zero padding](FiniteSums/RationalIdentities/RationalZeroPadding.lean)
 preserves the code of a rational sum. Use `RationalSumZero.drop_tail`
 when the last terms vanish, or `drop_prefix` when the first terms

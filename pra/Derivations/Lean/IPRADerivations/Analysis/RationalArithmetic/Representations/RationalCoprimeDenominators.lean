@@ -8,24 +8,20 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.RationalCoprimeDenominators
 
 open_ipra
-open LeanProofs.IPRA.DiophantineNumberTheory.Coprime
-  (dvd_of_eq' gcd_greatest' eq_one_of_dvd_one)
+open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (gcd_greatest' eq_one_of_dvd_one)
 open RationalArithmetic (represents)
-open RationalIntegerNormalization (normalize normalize_denominator reduced_denominator_identity)
+open RationalIntegerNormalization (normalize)
 open RationalNormalForm (wellFormed denominator_positive)
 open RationalSignedCommonDenominator (represented_normalize)
 open RationalSupMetric (numeratorOf denominatorOf)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem denominator_divides (x A : PTm n) (u : ZT n) (hA : Γ ⊢[PRAAx] le one A)
+@[deprecated_arg hA _hA (since := "2026-12-21")]
+theorem denominator_divides (x A : PTm n) (u : ZT n) (_hA : Γ ⊢[PRAAx] le one A)
     (hx : Γ ⊢[PRAAx] wellFormed x) (rep : Γ ⊢[PRAAx] represents x u A) :
-    Γ ⊢[PRAAx] dvd (denominatorOf x) A := by
-  have form := represented_normalize x A u hA hx rep
-  have den := (congrSucc (congrSnd form)).eqTrans (normalize_denominator u A hA)
-  have factor := reduced_denominator_identity u A hA
-  have eo := factor.eqTrans ((mul_comm _ _).eqTrans (congrMul den.eqSymm (.eqRefl _)))
-  exact dvd_of_eq' (Common.pos_of_one_le (denominator_positive x)) eo
+    Γ ⊢[PRAAx] dvd (denominatorOf x) A :=
+  RationalNormalForm.denominator_dvd x A u hx rep
 
 /-- A canonical rational with positive coprime scales has denominator one. -/
 theorem denominator_one (x A B : PTm n) (u v : ZT n)

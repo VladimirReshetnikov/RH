@@ -68,8 +68,7 @@ theorem normalized_numerator_bound (a : ZT n) (D : PTm n)
 theorem normalized_denominator_bound (a : ZT n) (D : PTm n)
     (hD : Γ ⊢[PRAAx] le one D) :
     Γ ⊢[PRAAx] le (denominatorOf (normalize a D)) D :=
-  le_congr (RationalIntegerNormalization.normalize_denominator a D hD).eqSymm (.eqRefl D)
-    (quotient_bound D _ (RationalIntegerNormalization.divisor_positive a D hD))
+  LeanProofs.IPRA.Analysis.RationalNormalForm.normalize_denominator_le a D hD
 
 theorem normalize_height (a : ZT n) (D B : PTm n)
     (hD : Γ ⊢[PRAAx] le one D) (ha : Γ ⊢[PRAAx] le (zabs a) B)

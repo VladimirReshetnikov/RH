@@ -139,9 +139,26 @@ theorem absolute_scale_right (a : ZT n) (D : PTm n) :
   exact ((Foundations.GapDecision.zabs_congr equal).eqTrans
     (Probability.MedianWeighted.ad_mul D a.pos a.neg)).eqTrans (mul_comm _ _)
 
-/-- Cross equality and the two actual coprimality guards force equality of
-the positive denominators.  Gauss's lemma is applied to natural absolute
-numerators; zero numerators are included. -/
+/-- The denominator of a reduced code divides every scale satisfying the
+cross-multiplication identity, including a zero scale. -/
+theorem denominator_dvd (c D : PTm n) (a : ZT n) (hc : Γ ⊢[PRAAx] wellFormed c)
+    (h : Γ ⊢[PRAAx] ZT.eq (a*ZT.ofNat (denominatorOf c)) (numeratorOf c*ZT.ofNat D)) :
+    Γ ⊢[PRAAx] dvd (denominatorOf c) D := by
+  have pc := positive_form (denominator_positive (Γ := Γ) c)
+  have cp := (gcd_symmetric _ _ (denominator_positive (Γ := Γ) c)).eqSymm.eqTrans hc.andE₂.andE₂
+  have cross := (absolute_scale_right (Γ := Γ) a (denominatorOf c)).eqSymm.eqTrans
+    ((Foundations.GapDecision.zabs_congr (ZT.toZ_eq h)).eqTrans (absolute_scale_right _ _))
+  exact gauss pc cp (dvd_congr cross (dvd_of_eq' pc (w := zabs a) (mul_comm _ _)))
+
+theorem normalize_denominator_dvd (a : ZT n) (D : PTm n) (hD : Γ ⊢[PRAAx] le one D) :
+    Γ ⊢[PRAAx] dvd (denominatorOf (normalize a D)) D :=
+  denominator_dvd _ _ _ (normalize_well_formed a D hD) (normalize_preserves_value a D hD)
+
+theorem normalize_denominator_le (a : ZT n) (D : PTm n) (hD : Γ ⊢[PRAAx] le one D) :
+    Γ ⊢[PRAAx] le (denominatorOf (normalize a D)) D :=
+  dvd_le' (positive_form (denominator_positive _)) (normalize_denominator_dvd a D hD) (positive_form hD)
+
+/-- Two reduced codes with equal values have mutually dividing positive denominators. -/
 theorem denominators_unique (c d : PTm n)
     (hc : Γ ⊢[PRAAx] wellFormed c) (hd : Γ ⊢[PRAAx] wellFormed d)
     (h : Γ ⊢[PRAAx] ZT.eq (numeratorOf c*ZT.ofNat (denominatorOf d))
@@ -149,15 +166,8 @@ theorem denominators_unique (c d : PTm n)
     Γ ⊢[PRAAx] denominatorOf c ≐ denominatorOf d := by
   have pc := positive_form (denominator_positive (Γ := Γ) c)
   have pd := positive_form (denominator_positive (Γ := Γ) d)
-  have cross := (absolute_scale_right (Γ := Γ) (numeratorOf c) (denominatorOf d)).eqSymm.eqTrans
-    ((Foundations.GapDecision.zabs_congr (ZT.toZ_eq h)).eqTrans
-      (absolute_scale_right (numeratorOf d) (denominatorOf c)))
-  have cp := (gcd_symmetric _ _ (denominator_positive (Γ := Γ) c)).eqSymm.eqTrans
-    (Prf.andE₂ (Prf.andE₂ hc))
-  have dp := (gcd_symmetric _ _ (denominator_positive (Γ := Γ) d)).eqSymm.eqTrans
-    (Prf.andE₂ (Prf.andE₂ hd))
-  have dc := gauss pc cp (dvd_congr cross.eqSymm (dvd_of_eq' pc (w := zabs (numeratorOf d)) (mul_comm _ _)))
-  have dd := gauss pd dp (dvd_congr cross (dvd_of_eq' pd (w := zabs (numeratorOf c)) (mul_comm _ _)))
+  have dc := denominator_dvd c (denominatorOf d) (numeratorOf d) hc (ZT.derive (ZT.toZ_eq h).symm)
+  have dd := denominator_dvd d (denominatorOf c) (numeratorOf c) hd h
   exact le_antisymm (dvd_le' pc dc pd) (dvd_le' pd dd pc)
 
 theorem positive_integer_cancel (D : PTm n) (a b : ZT n)

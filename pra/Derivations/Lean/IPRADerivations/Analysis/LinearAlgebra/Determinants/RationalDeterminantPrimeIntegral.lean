@@ -23,8 +23,7 @@ namespace LeanProofs.IPRA.Analysis.RationalDeterminantPrimeIntegral
 open_ipra
 open RationalSupMetric (numeratorOf denominatorOf)
 open RationalNormalForm (denominator_positive)
-open RationalIntegerNormalization (normalize normalize_denominator normalize_unit_denominator
-  reduced_denominator_identity divisor integerCode normalize_preserves_value)
+open RationalIntegerNormalization (normalize normalize_unit_denominator normalize_preserves_value)
 open RationalArithmetic (add multiply negative productDenominator product_denominator_positive)
 open RationalGaussianEmbedding (scalarOne embed_eq_iff embed_multiply embed_one)
 open RationalScalarDeterminantGaussianEmbedding (determinant determinant_embedding product product_zero
@@ -32,7 +31,7 @@ open RationalScalarDeterminantGaussianEmbedding (determinant determinant_embeddi
 open GaussianScalarDeterminant (scalarDet scalarCellsEqual factorBody factorData factor_body_at)
 open GaussianScalarIdentityDeterminant (identityTable identity_det_of_values)
 open GaussianRationalMatrixFiniteSums (matrixProduct)
-open GaussianRationalHorner (qzero qmul)
+open GaussianRationalHorner (qmul)
 open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_left qmul_zero_right)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (count digit_bound parity_cases)
@@ -41,7 +40,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.FactorVector (lpf_dvd' lpf_prime')
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val)
 open LeanProofs.IPRA.AnalyticNumberTheory.ValuationMul (val_unique not_dvd_one val_one)
-open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_mul')
+open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_trans')
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -57,8 +56,9 @@ private theorem integral_congr (p : PTm n) {x y : PTm n} (h : Γ ⊢[PRAAx] x �
 theorem integral_normalize (p D : PTm n) (a : ZT n) (hp : Γ ⊢[PRAAx] prime p)
     (hd : Γ ⊢[PRAAx] le one D) (h : Γ ⊢[PRAAx] neg (dvd p D)) :
     Γ ⊢[PRAAx] integral p (normalize a D) :=
-  .impI (.impE h.wk (dvd_congr ((mul_comm _ _).eqTrans (reduced_denominator_identity a D hd).wk.eqSymm)
-    (dvd_mul' (Common.pos_of_two_le hp.andE₁).wk (divisor a D) (dvd_congr (normalize_denominator a D hd).wk Prf.hyp0))))
+  .impI (.impE h.wk (dvd_trans' (Common.pos_of_two_le hp.andE₁).wk
+    (Common.pos_of_one_le (denominator_positive _)) Prf.hyp0
+    (RationalNormalForm.normalize_denominator_dvd a D hd).wk))
 
 private theorem product_den_unit (p x y : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hx : Γ ⊢[PRAAx] integral p x) (hy : Γ ⊢[PRAAx] integral p y) :

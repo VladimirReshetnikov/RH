@@ -19,6 +19,12 @@ open RationalNormalForm (wellFormed normalize_well_formed)
 open RationalSupMetric (denominatorOf)
 open RationalRepresentations (represents_add)
 open RationalFiniteSum (sum subst_sum)
+open LeanProofs.IPRA.AnalyticNumberTheory.Euler (rem_one)
+open LeanProofs.IPRA.AnalyticNumberTheory.Smooth (dvd_mul_mul)
+open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_trans' dvd_le')
+open RationalArgmin (denominator_positive)
+open RationalIntegerNormalization (positive_form)
+open RationalFiniteSum (term denominator denominator_zero denominator_succ)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk _ t)
@@ -76,6 +82,35 @@ theorem sum_normalize (f : PTm 2) (b : ZB) (N x y D : PTm n)
   represented_normalize _ _ _ hD (RationalFiniteSum.sum_well_formed f N x)
     (sum_represents f b N x y D hD rows)
 
+theorem integer_mul_denominator_dvd (a z : PTm n) (h : Γ ⊢[PRAAx] denominatorOf a ≐ one) :
+    Γ ⊢[PRAAx] dvd (denominatorOf (RationalArithmetic.multiply a z)) (denominatorOf z) :=
+  dvd_congr ((congrMul h (.eqRefl _)).eqTrans (one_mul _))
+    (RationalNormalForm.normalize_denominator_dvd _ _ (RationalArithmetic.product_denominator_positive a z))
+
+theorem integer_mul_denominator_le (a z : PTm n) (h : Γ ⊢[PRAAx] denominatorOf a ≐ one) :
+    Γ ⊢[PRAAx] le (denominatorOf (RationalArithmetic.multiply a z)) (denominatorOf z) :=
+  dvd_le' (positive_form (denominator_positive _)) (integer_mul_denominator_dvd a z h)
+    (positive_form (denominator_positive z))
+
+/-- Per-index divisibility gives a common denominator for the reduced sum.
+The second program may use different data from the first. -/
+theorem sum_dvd (A B : PTm 2) (m x y : PTm n)
+    (rows : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m) ⟶
+      dvd (denominatorOf (term A (var 0) (Syn.shift x)))
+        (denominatorOf (term B (var 0) (Syn.shift y))))) :
+    Γ ⊢[PRAAx] dvd (denominatorOf (sum A m x)) (denominator B m y) := by
+  have h := RationalFiniteSum.denominator_positive (Γ := Γ) A m x
+  refine dvd_trans' (positive_form (denominator_positive _)) (positive_form h) (RationalNormalForm.normalize_denominator_dvd _ _ h) ?_
+  ipra_induct_upto m
+  · ipra_rw [denominator_zero A,denominator_zero B]
+    exact rem_one _
+  · ipra_step [ih,hj]
+    ipra_rw [denominator_succ A,denominator_succ B]
+    exact dvd_mul_mul (positive_form (RationalFiniteSum.denominator_positive _ _ _))
+      (positive_form (denominator_positive _)) ih (rows.allOpen.wk2.impE hj)
+
+#print axioms integer_mul_denominator_le
+#print axioms sum_dvd
 #print axioms sum_normalize
 
 end LeanProofs.IPRA.Analysis.RationalSignedCommonDenominator

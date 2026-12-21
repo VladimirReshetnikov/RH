@@ -13,19 +13,17 @@ namespace LeanProofs.IPRA.Analysis.GaussianRationalCommonDenominator
 
 open_ipra exports
 open GaussianRationalHorner
-  (canonical qzero qadd qmul represents represents_congr scalar_rescale scalar_congr
-    qadd_represents qmul_represents qadd_canonical qmul_canonical zero_represents)
+  (canonical qzero qadd qmul represents scalar_rescale scalar_congr qadd_represents qmul_represents
+   qadd_canonical qmul_canonical zero_represents)
 open GaussianRationalMetric (qnegative qnegative_canonical qnegative_represents)
 open GaussianRationalSyntheticDivision (qone qone_canonical qzero_canonical)
 open GaussianRationalReciprocal (qone_represents_scaled)
 open GaussianRationalL1 (rawDen)
-open GaussianRootAlgebra (equal_refl)
-open RationalNormalForm (wellFormed normalize_well_formed)
-open RationalIntegerNormalization
-  (normalize normalize_preserves_value normalize_denominator reduced_denominator_identity positive_form)
+open RationalNormalForm (denominator_dvd)
+open RationalIntegerNormalization (positive_form)
 open RationalSupMetric (numeratorOf denominatorOf subst_denominatorOf)
 open ComplexLogarithmRemainder (code eval_re_code eval_im_code)
-open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_of_eq' eq_of_dvd' dvd_le')
+open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (eq_of_dvd' dvd_le')
 open GaussianRationalFiniteProduct (qprod subst_qprod product_zero product_succ)
 open GaussianTranslatedNonconstant (recode)
 
@@ -61,22 +59,13 @@ theorem represents_at (q E : PTm n) (h : Γ ⊢[PRAAx] hasDen q E) :
     (scalar_congr (.eqRefl _) (ZT.derive (eval_im_code _ _).symm) (.eqRefl _)
       (scalar_representation _ _ h.andE₂))
 
-private theorem scalar_den_of_representation (c E : PTm n) (a : ZT n)
-    (hc : Γ ⊢[PRAAx] wellFormed c) (hE : Γ ⊢[PRAAx] le one E)
-    (h : Γ ⊢[PRAAx] RationalArithmetic.represents c a E) : Γ ⊢[PRAAx] dvd (denominatorOf c) E := by
-  have e := RationalFiniteSum.canonical_equal c (normalize a E) a a E E hc (normalize_well_formed _ _ hE)
-    h (normalize_preserves_value _ _ hE) hE hE (.eqRefl _)
-  have red : Γ ⊢[PRAAx] denominatorOf c ≐ RationalIntegerNormalization.reducedDenominator a E :=
-    (congrSucc (congrSnd e)).eqTrans (normalize_denominator a E hE)
-  exact dvd_of_eq' (positive_form (RationalArgmin.denominator_positive c))
-    ((reduced_denominator_identity a E hE).eqTrans ((mul_comm _ _).eqTrans (congrMul red.eqSymm (.eqRefl _))))
-
 /-- The canonical code has reduced component denominators dividing any positive represented scale. -/
+@[deprecated_arg hE _hE (since := "2026-12-21")]
 theorem has_den_of_representation (q a E : PTm n) (hq : Γ ⊢[PRAAx] canonical q)
-    (hE : Γ ⊢[PRAAx] le one E) (h : Γ ⊢[PRAAx] represents q a E) :
+    (_hE : Γ ⊢[PRAAx] le one E) (h : Γ ⊢[PRAAx] represents q a E) :
     Γ ⊢[PRAAx] hasDen q E :=
-  .andI (scalar_den_of_representation _ _ _ hq.andE₂.andE₁ hE h.andE₁)
-    (scalar_den_of_representation _ _ _ hq.andE₂.andE₂ hE h.andE₂)
+  .andI (denominator_dvd _ _ _ hq.andE₂.andE₁ h.andE₁)
+    (denominator_dvd _ _ _ hq.andE₂.andE₂ h.andE₂)
 
 theorem has_den_congr {q r E F : PTm n} (hq : Γ ⊢[PRAAx] q ≐ r) (hE : Γ ⊢[PRAAx] E ≐ F)
     (h : Γ ⊢[PRAAx] hasDen q E) : Γ ⊢[PRAAx] hasDen r F :=
