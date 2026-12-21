@@ -1,6 +1,6 @@
-import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalDefect
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixSlices
 
-/-! # Row projections and rectangular block assembly -/
+/-! # Row projections, rectangular block assembly and products with block rows -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 560000
@@ -8,14 +8,16 @@ set_option maxHeartbeats 560000
 namespace LeanProofs.IPRA.Analysis.RationalBlockPartitions
 
 open_ipra
+open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open GaussianPolynomialDeterminantTerms (subst_cell)
 open RationalArgmin (subst_rationalEq)
 open RationalDivision (rationalEq_of_eq)
 open RationalBlockMatrices (blockDiagMat subst_blockDiagMat hcatMat vcatMat subst_hcatMat subst_vcatMat
-  hcatMat_left hcatMat_right vcatMat_top vcatMat_bot subMat
+  hcatMat_left hcatMat_right vcatMat_top vcatMat_bot subMat integralRect_vcatMat integralRect_hcatMat
   blockDiagMat_tl blockDiagMat_tr blockDiagMat_bl blockDiagMat_br)
 open RationalBlockTriangular
-  (zeroMat subst_zeroMat zeroMat_at matEq_hcatMat matEq_vcatMat matAdd_zero_left matAdd_zero_right
+  (zeroMat subst_zeroMat zeroMat_at integralRect_zeroMat matAdd subst_matAdd
+   matEq_hcatMat matEq_vcatMat matAdd_zero_left matAdd_zero_right
    matAdd_congr_matEq matMul_zero_left matMul_zero_right matMul_hcat_vcat matMul_vcat_left)
 open RationalLocalDefect (matEq_identityMat_blockDiag)
 open RationalLocalLattice (matMul_hcat_right)
@@ -130,6 +132,73 @@ theorem blockDiagMat_zeroMat (p q : PTm n) :
   ipra_chain matEq_trans [block_rows (zeroMat p p) (zeroMat q q) p q,
     matEq_vcatMat (hcatMat_zeroMat p p q) (hcatMat_zeroMat q p q), vcatMat_zeroMat p q (p + q)]
 
+def dot (X Y A C m p q r : PTm n) :=
+  matAdd (matMul X A m p r) (matMul Y C m q r) m r
+
+ipra_subst dot [subst_matAdd,subst_matMul]
+
+theorem product_row (X Y A B C D m p q r s : PTm n) :
+    Γ ⊢[PRAAx] matEq (matMul (hcatMat X Y m p q) (blocks A B C D p q r s) m (p+q) (r+s))
+      (hcatMat (dot X Y A C m p q r) (dot X Y B D m p q s) m r s) m (r+s) := by
+  have split := interchange (Γ := Γ) A B C D p q r s
+  exact matEq_trans (matMul_congr_right _ m (p+q) (r+s) (matEq_symm split))
+    (matEq_trans (matMul_hcat_right _ _ _ m (p+q) r s)
+      (matEq_hcatMat (matMul_hcat_vcat X Y A C m p q r) (matMul_hcat_vcat X Y B D m p q s)))
+
+/-- A block row acting on a matrix with bottom row `[0 I]`. -/
+theorem product_row_upper (A B Y Z P N u c : PTm n) :
+    Γ ⊢[PRAAx] matEq
+      (matMul (hcatMat A B P N c) (blocks Y Z (zeroMat c u) (identityMat c) N c u c)
+        P (N + c) (u + c))
+      (hcatMat (matMul A Y P N u) (matAdd (matMul A Z P N c) B P c) P u c) P (u + c) :=
+  matEq_trans (product_row A B Y Z (zeroMat c u) (identityMat c) P N c u c)
+    (matEq_hcatMat
+      (matEq_trans (matAdd_congr_matEq (matEq_refl _ P u) (matMul_zero_right P c u B))
+        (matAdd_zero_right _ P u))
+      (matAdd_congr_matEq (matEq_refl _ P c) (matMul_id_right B P c)))
+
+/-- Apply a block row to a column with an identity block at its base. -/
+theorem product_row_id (A B Z P N c : PTm n) :
+    Γ ⊢[PRAAx] matEq (matMul (hcatMat A B P N c) (vcatMat Z (identityMat c) N c c) P (N + c) c)
+      (matAdd (matMul A Z P N c) B P c) P c :=
+  matEq_trans (matMul_hcat_vcat A B Z (identityMat c) P N c c)
+    (matAdd_congr_matEq (matEq_refl _ P c) (matMul_id_right B P c))
+
+/-- Extend an arbitrary rectangular row map by the identity on `c` more rows. -/
+def extendRows (E P Q c : PTm n) :=
+  blocks E (zeroMat P c) (zeroMat c Q) (identityMat c) P c Q c
+
+ipra_subst extendRows [subst_blocks, subst_zeroMat, subst_identityMat]
+
+theorem integralRect_extendRows {p E P Q : PTm n} (c : PTm n)
+    (hp : Γ ⊢[PRAAx] prime p) (h : Γ ⊢[PRAAx] integralRect p E P Q) :
+    Γ ⊢[PRAAx] integralRect p (extendRows E P Q c) (P + c) (Q + c) :=
+  integralRect_vcatMat p _ _ P c (Q + c)
+    (integralRect_hcatMat p _ _ P Q c h (integralRect_zeroMat p P c hp))
+    (integralRect_hcatMat p _ _ c Q c (integralRect_zeroMat p c Q hp) (integralRect_identityMat p c hp))
+
+theorem extendRows_vcat {E A D P Q N : PTm n} (B c : PTm n)
+    (h : Γ ⊢[PRAAx] matEq (matMul E A P Q N) D P N) :
+    Γ ⊢[PRAAx] matEq (matMul (extendRows E P Q c) (vcatMat A B Q c N) (P + c) (Q + c) N)
+      (vcatMat D B P c N) (P + c) N :=
+  matEq_trans (matMul_vcat_left (hcatMat E (zeroMat P c) P Q c)
+    (lower Q c) (vcatMat A B Q c N) P c (Q + c) N)
+    (matEq_vcatMat (ipra_chain matEq_trans [matMul_hcat_vcat E (zeroMat P c) A B P Q c N,
+      matAdd_congr_matEq h (matMul_zero_left P c N B), matAdd_zero_right D P N]) (bot A B Q c N))
+
+/-- Congruence of `dot X Y A C m p q r` in all four matrix arguments. -/
+theorem matEq_dot {X X' Y Y' A A' C C' m p q r : PTm n}
+    (hX : Γ ⊢[PRAAx] matEq X X' m p) (hY : Γ ⊢[PRAAx] matEq Y Y' m q)
+    (hA : Γ ⊢[PRAAx] matEq A A' p r) (hC : Γ ⊢[PRAAx] matEq C C' q r) :
+    Γ ⊢[PRAAx] matEq (dot X Y A C m p q r) (dot X' Y' A' C' m p q r) m r :=
+  matAdd_congr_matEq (matEq_matMul hX hA) (matEq_matMul hY hC)
+
+#print axioms product_row
+#print axioms product_row_upper
+#print axioms product_row_id
+#print axioms integralRect_extendRows
+#print axioms extendRows_vcat
+#print axioms matEq_dot
 #print axioms hcatMat_zeroMat
 #print axioms vcatMat_zeroMat
 #print axioms blockDiagMat_zeroMat

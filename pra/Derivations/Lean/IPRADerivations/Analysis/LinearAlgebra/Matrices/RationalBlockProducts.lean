@@ -11,8 +11,8 @@ namespace LeanProofs.IPRA.Analysis.RationalBlockPartitions
 
 open_ipra
 open RationalBlockMatrices (blockDiagMat hcatMat vcatMat)
-open RationalBlockTriangular (matEq_hcatMat matEq_vcatMat matMul_hcat_vcat matMul_vcat_left
-  matAdd subst_matAdd zeroMat blockLowerTri matAdd_congr_matEq matAdd_zero_right matMul_zero_left
+open RationalBlockTriangular (matEq_hcatMat matEq_vcatMat matMul_vcat_left
+  matAdd zeroMat blockLowerTri matAdd_congr_matEq matAdd_zero_right matMul_zero_left
   transpose_vcatMat transpose_hcatMat)
 open GaussianRationalRowIndependence (transpose)
 open RationalMatrixTranspose (matEq_of_transpose)
@@ -21,26 +21,6 @@ open RationalLocalLattice (matMul_hcat_right matMul_hcat_blockDiag)
 open RationalMatrixAlgebra
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-def dot (X Y A C m p q r : PTm n) :=
-  matAdd (matMul X A m p r) (matMul Y C m q r) m r
-
-ipra_subst dot [subst_matAdd,subst_matMul]
-
-theorem product_row (X Y A B C D m p q r s : PTm n) :
-    Γ ⊢[PRAAx] matEq (matMul (hcatMat X Y m p q) (blocks A B C D p q r s) m (p+q) (r+s))
-      (hcatMat (dot X Y A C m p q r) (dot X Y B D m p q s) m r s) m (r+s) := by
-  have split := interchange (Γ := Γ) A B C D p q r s
-  exact matEq_trans (matMul_congr_right _ m (p+q) (r+s) (matEq_symm split))
-    (matEq_trans (matMul_hcat_right _ _ _ m (p+q) r s)
-      (matEq_hcatMat (matMul_hcat_vcat X Y A C m p q r) (matMul_hcat_vcat X Y B D m p q s)))
-
-/-- Congruence of `dot X Y A C m p q r` in all four matrix arguments. -/
-theorem matEq_dot {X X' Y Y' A A' C C' m p q r : PTm n}
-    (hX : Γ ⊢[PRAAx] matEq X X' m p) (hY : Γ ⊢[PRAAx] matEq Y Y' m q)
-    (hA : Γ ⊢[PRAAx] matEq A A' p r) (hC : Γ ⊢[PRAAx] matEq C C' q r) :
-    Γ ⊢[PRAAx] matEq (dot X Y A C m p q r) (dot X' Y' A' C' m p q r) m r :=
-  matAdd_congr_matEq (matEq_matMul hX hA) (matEq_matMul hY hC)
 
 /-- Product of two `2 × 2` block matrices `blocks X Y Z W * blocks A B C D`. -/
 theorem blocks_mul_blocks (X Y Z W A B C D p q r s u v : PTm n) :
@@ -132,7 +112,6 @@ theorem product_inverse (X Y Z W A B C D p q r s : PTm n)
 #print axioms lower_id_mul_blocks
 #print axioms blocks_add_blocks
 #print axioms transpose_blocks
-#print axioms product_row
 #print axioms product_inverse
 
 end LeanProofs.IPRA.Analysis.RationalBlockPartitions
