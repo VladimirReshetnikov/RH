@@ -15,12 +15,11 @@ open Coordinates (hyper hyper_mul)
 open GaussianRationalL1 (scalarAbs)
 open GaussianRationalSyntheticBounds (natCode)
 open RationalArgmin (rationalEq)
-open RationalBlockPartitions (block_rows)
 open RationalBlockTriangular (zeroMat matEq_vcatMat matEq_hcatMat matAdd_neg_cancel matAdd_zero_right)
 open RationalBorderPairing (hcat_zero)
 open RationalColumnShear (add_hcat)
 open RationalDivision (rationalEq_trans rationalEq_symm)
-open RationalLocalDefect (matEq_identityMat_blockDiag matEq_eq_matNeg_of_matAdd_zero)
+open RationalLocalDefect (matEq_eq_matNeg_of_matAdd_zero)
 open RationalMatrixAlgebra
 open RationalOrthogonalDeterminant (abs_of_square_one)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
@@ -29,7 +28,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem hyper_square (r : PTm n) :
     Γ ⊢[PRAAx] matEq (matMul (hyper r) (hyper r) (r+r) (r+r) (r+r)) (identityMat (r+r)) (r+r) (r+r) := by
-  have rows := matEq_trans (matEq_identityMat_blockDiag (Γ := Γ) r r) (block_rows _ _ r r)
+  have rows := RationalBlockPartitions.identity_blocks (Γ := Γ) r r
   have neg := matAdd_neg_cancel (Γ := Γ) (identityMat r) r r
   have z := matAdd_zero_right (Γ := Γ) (zeroMat r r) r r
   refine matEq_trans (hyper_mul _ _ r (r+r)) (matEq_symm (matEq_trans rows (matEq_vcatMat ?_ ?_)))

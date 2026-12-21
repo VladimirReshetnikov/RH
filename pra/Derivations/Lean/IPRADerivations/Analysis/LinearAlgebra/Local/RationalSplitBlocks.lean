@@ -1,4 +1,4 @@
-import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockPartitions
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockProducts
 
 /-! # Assembling the inverse equations for a direct sum -/
 
@@ -8,10 +8,8 @@ namespace LeanProofs.IPRA.Analysis.RationalSplitBlocks
 
 open_ipra
 open RationalBlockMatrices (hcatMat vcatMat)
-open RationalBlockPartitions (block_rows)
-open RationalBlockTriangular (zeroMat matAdd matMul_hcat_vcat matMul_vcat_left matEq_hcatMat matEq_vcatMat)
-open RationalLocalDefect (matEq_identityMat_blockDiag)
-open RationalLocalLattice (matMul_hcat_right)
+open RationalBlockPartitions (matMul_vcat_hcat_blocks matEq_blocks identity_blocks)
+open RationalBlockTriangular (zeroMat matAdd matMul_hcat_vcat)
 open RationalMatrixAlgebra
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {A B K H p q m : PTm n}
@@ -22,12 +20,9 @@ theorem left
     (bk : Γ ⊢[PRAAx] matEq (matMul B K q m p) (zeroMat q p) q p)
     (bh : Γ ⊢[PRAAx] matEq (matMul B H q m q) (identityMat q) q q) :
     Γ ⊢[PRAAx] matEq (matMul (vcatMat A B p q m) (hcatMat K H m p q) (p+q) m (p+q))
-      (identityMat (p+q)) (p+q) (p+q) := by
-  have top := matEq_trans (matMul_hcat_right A K H p m p q) (matEq_hcatMat ak ah)
-  have bot := matEq_trans (matMul_hcat_right B K H q m p q) (matEq_hcatMat bk bh)
-  have id := matEq_trans (matEq_identityMat_blockDiag (Γ := Γ) p q) (block_rows _ _ p q)
-  exact matEq_trans (matMul_vcat_left A B _ p q m (p+q))
-    (matEq_trans (matEq_vcatMat top bot) (matEq_symm id))
+      (identityMat (p+q)) (p+q) (p+q) :=
+  ipra_chain matEq_trans [matMul_vcat_hcat_blocks A B K H p q m p q,
+    matEq_blocks ak ah bk bh, matEq_symm (identity_blocks p q)]
 
 theorem right
     (sum : Γ ⊢[PRAAx] matEq (matAdd (matMul K A m p m) (matMul H B m q m) m m)

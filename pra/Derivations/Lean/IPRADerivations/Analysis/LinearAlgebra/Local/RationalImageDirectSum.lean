@@ -14,12 +14,11 @@ open_ipra
 open PairedDiscriminants (magnitude)
 open RationalBlockMatrices (determinant_blockDiag)
 open RationalBlockPartitions (block_rows)
-open RationalBlockTriangular (matEq_hcatMat matEq_vcatMat matMul_zero_left matMul_zero_right)
+open RationalBlockTriangular (matEq_hcatMat matEq_vcatMat matMul_zero_right)
 open RationalDeterminantPrimeIntegral (integerMatrix determinant_denominator_one)
 open RationalDivision (rationalEq_symm rationalEq_trans)
 open RationalIntegerDivisor (magnitude_product)
 open RationalIntegralBlocks (integerRect integer_zero integer_hcat integer_vcat)
-open RationalLocalDefect (matEq_identityMat_blockDiag)
 open RationalLocalLattice (matMul_hcat_right)
 open RationalMatrixAlgebra
 open RationalScalarDeterminantGaussianEmbedding (determinant)
@@ -49,7 +48,7 @@ theorem directSum_section
     Γ ⊢[PRAAx] matEq (matMul (directSum A B b c m k) (directSum X Y m k b c)
       (b+c) (m+k) (b+c)) (identityMat (b+c)) (b+c) (b+c) :=
   matEq_trans (directSum_product x y)
-    (matEq_symm (matEq_trans (matEq_identityMat_blockDiag b c) (block_rows _ _ b c)))
+    (matEq_symm (RationalBlockPartitions.identity_blocks b c))
 
 theorem directSum_magnitude (ia : Γ ⊢[PRAAx] integerMatrix A b)
     (ib : Γ ⊢[PRAAx] integerMatrix B c) (ip : Γ ⊢[PRAAx] integerMatrix P (b+c))

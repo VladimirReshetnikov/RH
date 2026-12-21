@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCenteredFrame
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSquareInverse
-import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalJacobi
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockProducts
 
 /-! # Complementary projections from a complete orthonormal frame -/
 
@@ -14,14 +14,12 @@ open_ipra
 open GaussianRationalRowIndependence (transpose)
 open GaussianRationalSyntheticBounds (natCode)
 open RationalBlockMatrices (hcatMat vcatMat)
-open RationalBlockPartitions (block_rows)
 open RationalBlockTriangular
 open RationalDivision (reciprocal rationalEq_refl)
 open RationalIndependentColumns (right_of_equal_width)
-open RationalLocalDefect (matEq_identityMat_blockDiag)
 open RationalLocalInversion (scaleMat scaleMat_mul_left scaleMat_mul_right scaleMat_congr_matEq
   scaleMat_eq_mul_left)
-open RationalLocalJacobi (matMul_vcat_hcat_blocks matEq_blocks)
+open RationalBlockPartitions (matMul_vcat_hcat_blocks matEq_blocks)
 open RationalLocalOptimalCarry (transpose_matMul transpose_congr_matEq)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (matSub)
@@ -57,8 +55,7 @@ theorem complement (dim : Γ ⊢[PRAAx] b ≐ d+m) (hs : Γ ⊢[PRAAx] le one s)
   have left : Γ ⊢[PRAAx] matEq (matMul (vcatMat L W d m b) (hcatMat V F b d m) (d+m) b (d+m))
       (identityMat (d+m)) (d+m) (d+m) :=
     matEq_trans (matMul_vcat_hcat_blocks _ _ _ _ _ _ _ _ _) (matEq_trans
-      (matEq_blocks lv lf wv ff) (matEq_symm (matEq_trans (matEq_identityMat_blockDiag _ _)
-        (block_rows _ _ _ _))))
+      (matEq_blocks lv lf wv ff) (matEq_symm (RationalBlockPartitions.identity_blocks _ _)))
   refine matEq_symm (sub_of_sum ?_)
   exact matEq_trans (matAdd_comm _ _ _ _) (matEq_trans
     (matAdd_congr_matEq (matEq_symm (scaleMat_mul_left _ _ _ _ _ _)) (matEq_refl _ _ _))

@@ -10,10 +10,9 @@ namespace LeanProofs.IPRA.Analysis.RationalSplitColumn
 
 open_ipra
 open RationalBlockMatrices (vcatMat hcatMat)
-open RationalBlockPartitions (block_rows interchange)
+open RationalBlockPartitions (interchange)
 open RationalBlockTriangular (zeroMat matEq_vcatMat matEq_hcatMat)
 open RationalBorderPairing (hcat_zero vcat_zero)
-open RationalLocalDefect (matEq_identityMat_blockDiag)
 open RationalLocalLattice (matMul_hcat_right)
 open RationalMatrixAlgebra
 
@@ -23,7 +22,7 @@ private theorem join (p b : PTm n) :
     Γ ⊢[PRAAx] matEq (hcatMat (vcatMat (identityMat p) (zeroMat b p) p b p)
       (vcatMat (zeroMat p b) (identityMat b) p b b) (p+b) p b) (identityMat (p+b)) (p+b) (p+b) :=
   matEq_trans (interchange _ _ _ _ p b p b)
-    (matEq_symm (matEq_trans (matEq_identityMat_blockDiag p b) (block_rows _ _ p b)))
+    (matEq_symm (RationalBlockPartitions.identity_blocks p b))
 
 theorem frame_identity (p b : PTm n) :
     let q := p+(b+p)

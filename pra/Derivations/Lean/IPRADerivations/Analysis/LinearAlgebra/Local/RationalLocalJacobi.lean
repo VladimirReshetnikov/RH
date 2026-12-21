@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockProducts
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixProducts
 import IPRADerivations.Core.Chain
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixQuotient
@@ -73,9 +74,9 @@ open RationalBlockTriangular
    subst_blockLowerTri blockUpperTri subst_blockUpperTri determinant_blockLowerTri
    determinant_blockLowerTri_id_left determinant_blockUpperTri determinant_transpose transpose_zeroMat
    transpose_identityMat transpose_vcatMat transpose_hcatMat shiftPermMat_unimodular)
-open RationalBlockPartitions (blocks dot subst_blocks subst_dot product_row block_rows interchange)
+open RationalBlockPartitions (blocks subst_blocks subst_dot block_rows interchange)
 open RationalMatrixTraceAndProjectors
-  (matSub subst_matSub matSub_congr_matEq matSub_zero_right matSub_self matMul_sub_left transpose_matAdd)
+  (matSub subst_matSub matSub_congr_matEq matSub_zero_right matSub_self matMul_sub_left)
 open RationalLocalSmith (nonzero_multiply_iff)
 open RationalLocalInversion
   (scaleMat subst_scaleMat determinant_scaleMat ratSmithL subst_ratSmithL ratSmithLinv subst_ratSmithLinv
@@ -89,9 +90,8 @@ open RationalLocalLattice
 open RationalLocalOptimalCarry (integralRect_transpose transpose_congr_matEq transpose_transpose
   transpose_matMul ratSmithInv_det_val)
 open RationalLocalDefect
-  (matEq_subMat matEq_vcat_subMat matEq_hcat_subMat matMul_subMat_rows matMul_subMat_cols
-   matEq_identityMat_blockDiag matEq_subMat_vcat_top matEq_subMat_vcat_bot matEq_subMat_hcat_left
-   matEq_shiftPerm_vcat)
+  (matEq_subMat matEq_hcat_subMat matMul_subMat_rows matMul_subMat_cols matEq_identityMat_blockDiag
+   matEq_subMat_vcat_top matEq_subMat_vcat_bot matEq_subMat_hcat_left matEq_shiftPerm_vcat)
 open RationalLocalExceptional (matInv_unique)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -175,101 +175,8 @@ theorem matMul_eq_one_comm (p A B m : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     matEq_trans (matMul_congr_left A m m m hBAinv) hAinvA
   exact .andI hnzAB.andE₁ (.andI hnzAB.andE₂ hBA)
 
-/-- Congruence of `blocks A B C D p q r s` in all four blocks. -/
-theorem matEq_blocks {A A' B B' C C' D D' p q r s : PTm n}
-    (hA : Γ ⊢[PRAAx] matEq A A' p r) (hB : Γ ⊢[PRAAx] matEq B B' p s)
-    (hC : Γ ⊢[PRAAx] matEq C C' q r) (hD : Γ ⊢[PRAAx] matEq D D' q s) :
-    Γ ⊢[PRAAx] matEq (blocks A B C D p q r s) (blocks A' B' C' D' p q r s) (p + q) (r + s) :=
-  matEq_vcatMat (matEq_hcatMat hA hB) (matEq_hcatMat hC hD)
-
-/-- Congruence of `dot X Y A C m p q r` in all four matrix arguments. -/
-theorem matEq_dot {X X' Y Y' A A' C C' m p q r : PTm n}
-    (hX : Γ ⊢[PRAAx] matEq X X' m p) (hY : Γ ⊢[PRAAx] matEq Y Y' m q)
-    (hA : Γ ⊢[PRAAx] matEq A A' p r) (hC : Γ ⊢[PRAAx] matEq C C' q r) :
-    Γ ⊢[PRAAx] matEq (dot X Y A C m p q r) (dot X' Y' A' C' m p q r) m r :=
-  matAdd_congr_matEq
-    (matEq_trans (matMul_congr_left A m p r hX) (matMul_congr_right X' m p r hA))
-    (matEq_trans (matMul_congr_left C m q r hY) (matMul_congr_right Y' m q r hC))
-
-/-- Product of two `2 × 2` block matrices `blocks X Y Z W * blocks A B C D`. -/
-theorem blocks_mul_blocks (X Y Z W A B C D p q r s u v : PTm n) :
-    Γ ⊢[PRAAx] matEq (matMul (blocks X Y Z W p q r s) (blocks A B C D r s u v) (p + q) (r + s) (u + v))
-      (blocks (dot X Y A C p r s u) (dot X Y B D p r s v)
-        (dot Z W A C q r s u) (dot Z W B D q r s v) p q u v)
-      (p + q) (u + v) := by
-  have h1 : Γ ⊢[PRAAx] _ := matMul_vcat_left (hcatMat X Y p r s) (hcatMat Z W q r s)
-    (blocks A B C D r s u v) p q (r + s) (u + v)
-  have hTop := product_row (Γ := Γ) X Y A B C D p r s u v
-  have hBot := product_row (Γ := Γ) Z W A B C D q r s u v
-  exact matEq_trans h1 (matEq_vcatMat hTop hBot)
-
-/-- Distributivity of `matAdd` over `hcatMat`. -/
-theorem matAdd_hcatMat (A1 A2 B1 B2 M u c : PTm n) :
-    Γ ⊢[PRAAx] matEq (matAdd (hcatMat A1 A2 M u c) (hcatMat B1 B2 M u c) M (u + c))
-      (hcatMat (matAdd A1 B1 M u) (matAdd A2 B2 M c) M u c) M (u + c) :=
-  RationalLocalDefect.matEq_matAdd_hcat A1 A2 B1 B2 M u c
-
-/-- Distributivity of `matAdd` over `vcatMat`. -/
-theorem matAdd_vcatMat (A1 A2 B1 B2 p q N : PTm n) :
-    Γ ⊢[PRAAx] matEq (matAdd (vcatMat A1 A2 p q N) (vcatMat B1 B2 p q N) (p + q) N)
-      (vcatMat (matAdd A1 B1 p N) (matAdd A2 B2 q N) p q N) (p + q) N := by
-  have h1 : Γ ⊢[PRAAx] _ := transpose_matAdd (vcatMat A1 A2 p q N) (vcatMat B1 B2 p q N) (p + q) N
-  have h2 : Γ ⊢[PRAAx] _ := matAdd_congr_matEq (transpose_vcatMat A1 A2 p q N) (transpose_vcatMat B1 B2 p q N)
-  have h3 : Γ ⊢[PRAAx] _ := matAdd_hcatMat (transpose A1 p N) (transpose A2 q N)
-    (transpose B1 p N) (transpose B2 q N) N p q
-  have h4 : Γ ⊢[PRAAx] _ := matEq_hcatMat (matEq_symm (transpose_matAdd A1 B1 p N))
-    (matEq_symm (transpose_matAdd A2 B2 q N))
-  have h5 : Γ ⊢[PRAAx] _ := matEq_symm (transpose_vcatMat (matAdd A1 B1 p N) (matAdd A2 B2 q N) p q N)
-  have hT := matEq_trans h1 (matEq_trans h2 (matEq_trans h3 (matEq_trans h4 h5)))
-  exact ipra_chain matEq_trans [matEq_symm (transpose_transpose _ (p + q) N),
-    transpose_congr_matEq hT, transpose_transpose _ (p + q) N]
-
-/-- Distributivity of `matAdd` over `blocks`. -/
-theorem blocks_add_blocks (A1 B1 C1 D1 A2 B2 C2 D2 p q r s : PTm n) :
-    Γ ⊢[PRAAx] matEq (matAdd (blocks A1 B1 C1 D1 p q r s) (blocks A2 B2 C2 D2 p q r s) (p + q) (r + s))
-      (blocks (matAdd A1 A2 p r) (matAdd B1 B2 p s) (matAdd C1 C2 q r) (matAdd D1 D2 q s) p q r s)
-      (p + q) (r + s) :=
-  matEq_trans (matAdd_vcatMat _ _ _ _ p q (r + s))
-    (matEq_vcatMat (matAdd_hcatMat A1 B1 A2 B2 p r s) (matAdd_hcatMat C1 D1 C2 D2 q r s))
-
-/-- Multiplying a vertical stack by a horizontal stack yields a `2 × 2` block matrix. -/
-theorem matMul_vcat_hcat_blocks (A B C D p q m r s : PTm n) :
-    Γ ⊢[PRAAx] matEq (matMul (vcatMat A B p q m) (hcatMat C D m r s) (p + q) m (r + s))
-      (blocks (matMul A C p m r) (matMul A D p m s) (matMul B C q m r) (matMul B D q m s) p q r s)
-      (p + q) (r + s) :=
-  matEq_trans (matMul_vcat_left A B (hcatMat C D m r s) p q m (r + s))
-    (matEq_vcatMat (matMul_hcat_right A C D p m r s) (matMul_hcat_right B C D q m r s))
-
-/-- Split a row strip at column `r` without keeping nested submatrices. -/
-private theorem split_rows (M i m r s : PTm n) :
-    Γ ⊢[PRAAx] matEq (subMat M i zero m (r + s))
-      (hcatMat (subMat M i zero m r) (subMat M i r m s) m r s) m (r + s) := by
-  have hm : Γ ⊢[PRAAx] le (zero + m) m := le_congr (zero_add m).eqSymm (.eqRefl m) (le_refl m)
-  have hr : Γ ⊢[PRAAx] le (zero + r) (r + s) :=
-    le_congr (zero_add r).eqSymm (.eqRefl _) (le_add_right r s)
-  refine matEq_trans (matEq_hcat_subMat _ m r s) (matEq_hcatMat ?_ ?_)
-  · exact matEq_trans (subMat_subMat M i zero m (r + s) zero zero m r hm hr)
-      (matEq_of_eq (subMat_congr (.eqRefl M) (add_zero i) (zero_add zero) (.eqRefl m) (.eqRefl r)))
-  · exact matEq_trans (subMat_subMat M i zero m (r + s) zero r m s hm (le_refl _))
-      (matEq_of_eq (subMat_congr (.eqRefl M) (add_zero i) (zero_add r) (.eqRefl m) (.eqRefl s)))
-
-/-- Partitioning any `(p + q) × (r + s)` matrix into its four `subMat` blocks. -/
-theorem matEq_blocks_subMat (M p q r s : PTm n) :
-    Γ ⊢[PRAAx] matEq M
-      (blocks (subMat M zero zero p r) (subMat M zero r p s)
-        (subMat M p zero q r) (subMat M p r q s) p q r s)
-      (p + q) (r + s) :=
-  matEq_trans (matEq_vcat_subMat M p q (r + s))
-    (matEq_vcatMat (split_rows M zero p r s) (split_rows M p q r s))
-
-/-- Transpose of a `2 × 2` block matrix. -/
-theorem transpose_blocks (A B C D p q r s : PTm n) :
-    Γ ⊢[PRAAx] matEq (transpose (blocks A B C D p q r s) (p + q) (r + s))
-      (blocks (transpose A p r) (transpose C q r) (transpose B p s) (transpose D q s) r s p q)
-      (r + s) (p + q) :=
-  ipra_chain matEq_trans [transpose_vcatMat _ _ p q (r + s),
-    matEq_hcatMat (transpose_hcatMat A B p r s) (transpose_hcatMat C D q r s),
-    interchange (transpose A p r) (transpose C q r) (transpose B p s) (transpose D q s) r s p q]
+export RationalBlockPartitions (matEq_blocks matEq_blocks_subMat matEq_dot blocks_mul_blocks matAdd_hcatMat
+  matAdd_vcatMat blocks_add_blocks matMul_vcat_hcat_blocks transpose_blocks)
 
 /-- Valuation and nonzeroness of the determinant of `scaleMat s (identityMat m) m m`. -/
 theorem val_determinant_scaleMat_id (p s m : PTm n) (hp : Γ ⊢[PRAAx] prime p)
@@ -302,8 +209,7 @@ private theorem identity_rows (a b : PTm n) :
         (hcatMat (identityMat a) (zeroMat a b) a a b) a (a + b) ⋏
       matEq (subMat (identityMat (a + b)) a zero b (a + b))
         (hcatMat (zeroMat b a) (identityMat b) b a b) b (a + b) := by
-  have h := matEq_trans (matEq_identityMat_blockDiag (Γ := Γ) a b)
-    (block_rows (identityMat a) (identityMat b) a b)
+  have h := RationalBlockPartitions.identity_blocks (Γ := Γ) a b
   have ha : Γ ⊢[PRAAx] le (zero + a) (a + b) :=
     le_congr (zero_add a).eqSymm (.eqRefl _) (le_add_right a b)
   have hn : Γ ⊢[PRAAx] le (zero + (a + b)) (a + b) :=
@@ -343,9 +249,9 @@ theorem jacobi_complementary_minor_top (A Ainv a b : PTm n)
     have idRows := identity_rows (Γ := Γ) a b
     have ha : Γ ⊢[PRAAx] le (zero + a) (a + b) :=
       le_congr (zero_add a).eqSymm (.eqRefl _) (le_add_right a b)
-    have hTop := mul_rows hinv ha (split_rows Ainv zero a a b) idRows.andE₁
+    have hTop := mul_rows hinv ha (RationalLocalDefect.matEq_subMat_hcat Ainv zero zero a a b (zero_add a)) idRows.andE₁
     have hBot := mul_rows (matMul_id_left A (a + b) (a + b)) (le_refl _)
-      idRows.andE₂ (split_rows A a b a b)
+      idRows.andE₂ (RationalLocalDefect.matEq_subMat_hcat A a zero b a b (zero_add a))
     exact matEq_trans (matMul_vcat_left _ _ A a b (a + b) (a + b)) (matEq_vcatMat hTop hBot)
   exact determinant_of_product hU_mul_A
     (determinant_blockUpperTri_id_right Ainv11 Ainv12 a b)
@@ -369,8 +275,8 @@ theorem jacobi_complementary_minor_bot (A Ainv a b : PTm n)
     have ha : Γ ⊢[PRAAx] le (zero + a) (a + b) :=
       le_congr (zero_add a).eqSymm (.eqRefl _) (le_add_right a b)
     have hTop := mul_rows (matMul_id_left A (a + b) (a + b)) ha
-      idRows.andE₁ (split_rows A zero a a b)
-    have hBot := mul_rows hinv (le_refl _) (split_rows Ainv a b a b) idRows.andE₂
+      idRows.andE₁ (RationalLocalDefect.matEq_subMat_hcat A zero zero a a b (zero_add a))
+    have hBot := mul_rows hinv (le_refl _) (RationalLocalDefect.matEq_subMat_hcat Ainv a zero b a b (zero_add a)) idRows.andE₂
     exact matEq_trans (matMul_vcat_left _ _ A a b (a + b) (a + b)) (matEq_vcatMat hTop hBot)
   exact determinant_of_product hL_mul_A
     (determinant_blockLowerTri_id_left Ainv21 Ainv22 a b)
@@ -1463,8 +1369,7 @@ theorem fromRows_mul_fromCols_eq_one (P Q n' l π σ τ : PTm n)
       (σ + τ) (σ + τ) :=
     matEq_trans (matMul_vcat_hcat_blocks P L2 Q n' σ τ π σ τ)
       (matEq_blocks hPQ hPn hL2Q hL2n)
-  exact matEq_trans hProd (matEq_symm (matEq_trans (matEq_identityMat_blockDiag σ τ)
-    (block_rows (identityMat σ) (identityMat τ) σ τ)))
+  exact matEq_trans hProd (matEq_symm (RationalBlockPartitions.identity_blocks σ τ))
 
 /-- Orthogonal basis `[J⁻¹ * rᵀ | n]` associated with `F` and primitive `n`, where `r = colSatLeftInv p F (σ + τ) σ`. -/
 def orthBasisMat (p Jinv F n' σ τ : PTm n) : PTm n :=

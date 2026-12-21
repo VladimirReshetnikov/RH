@@ -13,14 +13,12 @@ open LeanProofs.IPRA.DiophantineNumberTheory.FourSquares (Wf D0 D1 D2 D3 bd four
 open GaussianPolynomialDeterminantTerms (cell)
 open GaussianRationalRowIndependence (transpose subst_transpose)
 open GaussianRationalSyntheticBounds (natCode subst_natCode)
-open RationalArithmetic (multiply)
 open RationalAlgebra (multiply_congr)
 open RationalBlockMatrices (subMat subMat_at)
-open RationalBlockPartitions (blocks subst_blocks)
+open RationalBlockPartitions (blocks subst_blocks matEq_blocks matEq_blocks_subMat)
 open RationalLocalInversion (scaleMat scaleMat_at subst_scaleMat)
-open RationalLocalJacobi (matEq_blocks matEq_blocks_subMat)
 open RationalMatrixAlgebra
-open RationalTwoByTwo (gram of_entries at00 at01 at10 at11 low high)
+open RationalTwoByTwo (of_entries at00 at01 at10 at11 low high)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {r c i j : PTm n}
 

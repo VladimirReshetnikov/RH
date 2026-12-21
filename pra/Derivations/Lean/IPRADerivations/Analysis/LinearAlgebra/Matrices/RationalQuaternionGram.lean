@@ -1,4 +1,4 @@
-import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalJacobi
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockProducts
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTwoByTwoGram
 import IPRADerivations.Analysis.RationalArithmetic.Representations.NaturalCodeTactic
 import IPRADerivations.DiophantineNumberTheory.FourSquares
@@ -21,9 +21,8 @@ open LeanProofs.IPRA.DiophantineNumberTheory.FourSquaresAlgebra (N4)
 open GaussianRationalRowIndependence (transpose)
 open GaussianRationalSyntheticBounds (natCode subst_natCode)
 open RationalArithmetic (add negative subst_negative)
-open RationalBlockPartitions (blocks subst_blocks)
+open RationalBlockPartitions (blocks subst_blocks matEq_blocks blocks_mul_blocks transpose_blocks)
 open RationalBlockTriangular (matAdd_congr_matEq)
-open RationalLocalJacobi (matEq_blocks blocks_mul_blocks transpose_blocks)
 open RationalMatrixAlgebra
 open RationalTwoByTwo (square subst_square dot product transpose_square sum_square gram)
 

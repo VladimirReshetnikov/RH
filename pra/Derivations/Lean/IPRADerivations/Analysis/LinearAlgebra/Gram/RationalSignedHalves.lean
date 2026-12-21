@@ -17,12 +17,11 @@ namespace LeanProofs.IPRA.Analysis.RationalBorderMetric
 
 open_ipra
 open GaussianRationalRowIndependence (transpose)
-open RationalBlockPartitions (upper lower top bot block_rows)
+open RationalBlockPartitions (upper lower top bot)
 open RationalBlockTriangular (zeroMat matNeg transpose_vcatMat transpose_identityMat
   transpose_zeroMat matEq_hcatMat)
 open RationalBorderedColumns (initial)
 open RationalImageIntersection (directSum directSum_zero directSum_inner)
-open RationalLocalDefect (matEq_identityMat_blockDiag)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (transpose_matNeg)
 open RationalMetricGraph (inclusion)
@@ -80,8 +79,7 @@ theorem signed_halves (j h : PTm n) :
       matEq (matMul (transpose Y m r) Y r m r) (identityMat r) r r ⋏
       matEq (matMul (transpose X m r) Y r m r) (zeroMat r r) r r := by
   intro m r X Y
-  have unit := matEq_symm (matEq_trans (matEq_identityMat_blockDiag (Γ := Γ) j h)
-    (block_rows _ _ j h))
+  have unit := matEq_symm (RationalBlockPartitions.identity_blocks (Γ := Γ) j h)
   exact .andI (matEq_trans (signed_inner (initial_inner j j) (initial_inner h h)) unit)
     (.andI (matEq_trans (signed_inner (inclusion_inner j j) (inclusion_inner h h)) unit)
       (matEq_trans (signed_inner (initial_inclusion j j) (initial_inclusion h h))

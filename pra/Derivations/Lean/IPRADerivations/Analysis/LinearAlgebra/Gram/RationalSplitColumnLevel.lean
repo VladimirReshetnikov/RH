@@ -17,13 +17,11 @@ namespace LeanProofs.IPRA.Analysis.RationalSplitColumn
 open_ipra
 open GaussianRationalSyntheticBounds (natCode)
 open RationalBlockMatrices (hcatMat subst_hcatMat)
-open RationalBlockPartitions (block_rows)
 open RationalBlockTriangular (blockUpperTri subst_blockUpperTri zeroMat subst_zeroMat matNeg subst_matNeg
   matAdd matAdd_congr_matEq matAdd_zero_left matAdd_zero_right matEq_hcatMat matEq_vcatMat matMul_zero_right)
 open RationalBorderMetric (add_vcat)
 open RationalColumnShear (add_hcat)
 open RationalIntegralBlocks (integerRect integer_hcat integer_vcat integer_zero integer_neg)
-open RationalLocalDefect (matEq_identityMat_blockDiag)
 open RationalLocalExceptional (scaleMat_neg)
 open RationalLocalInversion (scaleMat scaleMat_eq_mul_left)
 open RationalMatrixAlgebra (identityMat matEq matEq_refl matEq_trans matEq_symm)
@@ -54,7 +52,7 @@ theorem extend_level {a X Y U V p q : PTm n}
     Γ ⊢[PRAAx] matEq (matAdd (identityMat (p+q))
       (scaleMat a (blockUpperTri (zeroMat p p) X Y p q) (p+q) (p+q)) (p+q) (p+q))
       (blockUpperTri (identityMat p) U V p q) (p+q) (p+q) := by
-  have rows := matEq_trans (matEq_identityMat_blockDiag (Γ := Γ) p q) (block_rows _ _ p q)
+  have rows := RationalBlockPartitions.identity_blocks (Γ := Γ) p q
   unfold blockUpperTri
   refine matEq_trans (matAdd_congr_matEq rows (scale_vcat a _ _ p q (p+q)))
     (matEq_trans (add_vcat _ _ _ _ p q (p+q)) (matEq_vcatMat ?_ ?_))

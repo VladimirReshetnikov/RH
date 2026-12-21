@@ -12,10 +12,9 @@ namespace LeanProofs.IPRA.Analysis.RationalMetricGraph.Coordinates
 
 open_ipra
 open RationalBlockMatrices (vcatMat)
-open RationalBlockPartitions (upper block_rows)
+open RationalBlockPartitions (upper)
 open RationalBlockRank (stack_zero)
 open RationalBlockTriangular (zeroMat matMul_vcat_left matEq_vcatMat)
-open RationalLocalDefect (matEq_identityMat_blockDiag)
 open RationalMatrixAlgebra
 open RationalMetricPairing (inverse_image)
 open RationalPrimeValuation (nonzero)
@@ -36,7 +35,7 @@ theorem chart_tail (z : Coordinates n)
   refine .andI (stack_zero image.andE₁ image.andE₂.andE₁)
     (matEq_trans (matMul_vcat_left _ _ Y r h d (r+h)) ?_)
   exact matEq_trans (matEq_vcatMat dual last) (matEq_symm
-    (matEq_trans (matEq_identityMat_blockDiag r h) (block_rows (identityMat r) (identityMat h) r h)))
+    (RationalBlockPartitions.identity_blocks r h))
 
 theorem pulled_tail (x : Coordinates n) (dim : Γ ⊢[PRAAx] d ≐ p+h+(r+r))
     (nz : Γ ⊢[PRAAx] nonzero (determinant (x.chart p h d r) d))

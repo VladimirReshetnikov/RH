@@ -55,11 +55,11 @@ open RationalBlockMatrices
 open RationalBlockTriangular
   (matMul_zero_pair_left matMul_zero_pair_right zeroMat subst_zeroMat matNeg subst_matNeg
    integralRect_matNeg matAdd subst_matAdd integralRect_matAdd matAdd_congr_matEq matAdd_comm matAdd_assoc
-   matAdd_zero_left matAdd_zero_right matAdd_neg_cancel matEq_hcatMat matEq_vcatMat matMul_zero_left
-   matMul_zero_right matMul_vcat_left matMul_hcat_vcat blockLowerTri subst_blockLowerTri blockUpperTri
-   subst_blockUpperTri determinant_blockLowerTri determinant_blockUpperTri determinant_transpose
-   transpose_zeroMat transpose_identityMat transpose_hcatMat)
-open RationalBlockPartitions (blocks block_rows)
+   matAdd_zero_left matAdd_zero_right matAdd_neg_cancel matEq_hcatMat matEq_vcatMat matMul_zero_right
+   matMul_vcat_left matMul_hcat_vcat blockLowerTri subst_blockLowerTri blockUpperTri subst_blockUpperTri
+   determinant_blockLowerTri determinant_blockUpperTri determinant_transpose transpose_zeroMat
+   transpose_identityMat transpose_hcatMat)
+open RationalBlockPartitions (blocks block_rows lower_id_mul_blocks blocks_mul_diag)
 open RationalBlockRank (sylvester)
 open RationalMatrixTraceAndProjectors
   (matSub subst_matSub matSub_congr_matEq matSub_zero_right matAdd_sub_cancel matMul_sub_left
@@ -69,14 +69,14 @@ open RationalLocalInversion
   (scaleMat subst_scaleMat scaleMat_congr_matEq scaleMat_mul_left scaleMat_mul_right)
 open RationalLocalLattice (matMul_hcat_right hasFullColRank subst_hasFullColRank)
 open RationalLocalOptimalCarry (integralRect_transpose transpose_congr_matEq transpose_matMul)
-open RationalLocalDefect (matEq_vcat_subMat matEq_identityMat_blockDiag)
+open RationalLocalDefect (matEq_vcat_subMat)
 open RationalLocalExceptional (matMul_add_left matMul_add_right matMul_neg_left matMul_neg_right)
 open RationalLocalJacobi
-  (det_val_mul_right matEq_blocks blocks_mul_blocks blocks_add_blocks matMul_vcat_hcat_blocks
-   val_determinant_scaleMat_id borderedGram subst_borderedGram det_wide_gram_border_val isPrimitiveCols
-   subst_isPrimitiveCols colSatPrim subst_colSatPrim colSatLeftInv subst_colSatLeftInv colSatFactor
-   subst_colSatFactor colSatInv subst_colSatInv colSatVal subst_colSatVal colSatPrim_integral
-   colSat_prim_isPrimitive colSatFactor_det_val colSatInv_det_val colSat_inv_prim colSat_preimage_iff
+  (det_val_mul_right matEq_blocks blocks_add_blocks matMul_vcat_hcat_blocks val_determinant_scaleMat_id
+   borderedGram subst_borderedGram det_wide_gram_border_val isPrimitiveCols subst_isPrimitiveCols colSatPrim
+   subst_colSatPrim colSatLeftInv subst_colSatLeftInv colSatFactor subst_colSatFactor colSatInv
+   subst_colSatInv colSatVal subst_colSatVal colSatPrim_integral colSat_prim_isPrimitive
+   colSatFactor_det_val colSatInv_det_val colSat_inv_prim colSat_preimage_iff
    hasFullColRank_of_bordered_gram_nz orthBasisMat subst_orthBasisMat orthBasisInv subst_orthBasisInv
    orthBasis_unimodular exists_mulVec_eq_of_orthogonal)
 
@@ -264,7 +264,7 @@ theorem one_add_fromRows_mul_fromCols_eq (J Jinv F a Q P c π σ ρ : PTm n)
         (matAdd (identityMat ρ) (matMul (matMul PtJ IminusQP ρ π π) (scaleMat (reciprocal c) P π ρ) ρ π ρ) ρ ρ)
         σ ρ σ ρ) (σ + ρ) (σ + ρ) :=
     matEq_trans (matAdd_congr_matEq
-        (matEq_trans (matEq_identityMat_blockDiag σ ρ) (block_rows (identityMat σ) (identityMat ρ) σ ρ))
+        (RationalBlockPartitions.identity_blocks σ ρ)
         (matMul_vcat_hcat_blocks P_row (matMul PtJ IminusQP ρ π π)
           (matSub (matMul Jinv (transpose P_row σ π) π π σ) Q π σ) (scaleMat (reciprocal c) P π ρ)
           σ ρ π σ ρ))
@@ -279,54 +279,12 @@ theorem one_add_fromRows_mul_fromCols_eq (J Jinv F a Q P c π σ ρ : PTm n)
       (blocks_add_blocks G11 G12 G21 G22_raw (zeroMat σ σ) (zeroMat σ ρ) (zeroMat ρ σ) Kρ σ ρ σ ρ)
     exact matEq_trans p3 (matEq_blocks (matAdd_zero_right G11 σ σ) (matAdd_zero_right G12 σ ρ)
       (matAdd_zero_right G21 ρ σ) (matEq_refl (matAdd G22_raw Kρ ρ ρ) ρ ρ))
-  have hRHS_step1 : Γ ⊢[PRAAx] matEq
-      (matMul (blockLowerTri (transpose a σ σ) C (identityMat ρ) σ ρ) (borderedGram J F P c π σ ρ)
-        (σ + ρ) (σ + ρ) (σ + ρ))
-      (blocks
-        (matMul (transpose a σ σ) G11 σ σ σ)
-        (matMul (transpose a σ σ) G12 σ σ ρ)
-        (matAdd (matMul C G11 ρ σ σ) G21 ρ σ)
-        (matAdd (matMul C G12 ρ σ ρ) (matAdd G22_raw Kρ ρ ρ) ρ ρ)
-        σ ρ σ ρ) (σ + ρ) (σ + ρ) := by
-    have p1 : Γ ⊢[PRAAx] _ := matMul_congr_right (blockLowerTri (transpose a σ σ) C (identityMat ρ) σ ρ)
-      (σ + ρ) (σ + ρ) (σ + ρ) hGramBlocks
-    have p2 : Γ ⊢[PRAAx] _ := blocks_mul_blocks (transpose a σ σ) (zeroMat σ ρ) C (identityMat ρ)
-      G11 G12 G21 (matAdd G22_raw Kρ ρ ρ) σ ρ σ ρ σ ρ
-    have b11 : Γ ⊢[PRAAx] _ := matEq_trans (matAdd_congr_matEq (matEq_refl (matMul (transpose a σ σ) G11 σ σ σ) σ σ)
-        (matMul_zero_left σ ρ σ G21)) (matAdd_zero_right (matMul (transpose a σ σ) G11 σ σ σ) σ σ)
-    have b12 : Γ ⊢[PRAAx] _ := matEq_trans (matAdd_congr_matEq (matEq_refl (matMul (transpose a σ σ) G12 σ σ ρ) σ ρ)
-        (matMul_zero_left σ ρ ρ (matAdd G22_raw Kρ ρ ρ)))
-      (matAdd_zero_right (matMul (transpose a σ σ) G12 σ σ ρ) σ ρ)
-    have b21 : Γ ⊢[PRAAx] _ := matAdd_congr_matEq (matEq_refl (matMul C G11 ρ σ σ) ρ σ) (matMul_id_left G21 ρ σ)
-    have b22 : Γ ⊢[PRAAx] _ := matAdd_congr_matEq (matEq_refl (matMul C G12 ρ σ ρ) ρ ρ)
-      (matMul_id_left (matAdd G22_raw Kρ ρ ρ) ρ ρ)
-    exact ipra_chain matEq_trans [p1, p2, matEq_blocks b11 b12 b21 b22]
-  have hRHS : Γ ⊢[PRAAx] matEq
-      (matMul (matMul (blockLowerTri (transpose a σ σ) C (identityMat ρ) σ ρ) (borderedGram J F P c π σ ρ)
-        (σ + ρ) (σ + ρ) (σ + ρ)) (blockDiagMat a Cρ σ ρ) (σ + ρ) (σ + ρ) (σ + ρ))
-      (blocks
-        (matMul (matMul (transpose a σ σ) G11 σ σ σ) a σ σ σ)
-        (matMul (matMul (transpose a σ σ) G12 σ σ ρ) Cρ σ ρ ρ)
-        (matMul (matAdd (matMul C G11 ρ σ σ) G21 ρ σ) a ρ σ σ)
-        (matMul (matAdd (matMul C G12 ρ σ ρ) (matAdd G22_raw Kρ ρ ρ) ρ ρ) Cρ ρ ρ ρ)
-        σ ρ σ ρ) (σ + ρ) (σ + ρ) := by
-    let M11 := matMul (transpose a σ σ) G11 σ σ σ
-    let M12 := matMul (transpose a σ σ) G12 σ σ ρ
-    let M21 := matAdd (matMul C G11 ρ σ σ) G21 ρ σ
-    let M22 := matAdd (matMul C G12 ρ σ ρ) (matAdd G22_raw Kρ ρ ρ) ρ ρ
-    have p1 : Γ ⊢[PRAAx] _ := matMul_congr_left (blockDiagMat a Cρ σ ρ) (σ + ρ) (σ + ρ) (σ + ρ) hRHS_step1
-    have p2 : Γ ⊢[PRAAx] _ := matMul_congr_right (blocks M11 M12 M21 M22 σ ρ σ ρ) (σ + ρ) (σ + ρ) (σ + ρ)
-      (block_rows a Cρ σ ρ)
-    have p3 : Γ ⊢[PRAAx] _ := blocks_mul_blocks M11 M12 M21 M22 a (zeroMat σ ρ) (zeroMat ρ σ) Cρ σ ρ σ ρ σ ρ
-    have b11 : Γ ⊢[PRAAx] _ := matEq_trans (matAdd_congr_matEq (matEq_refl (matMul M11 a σ σ σ) σ σ)
-        (matMul_zero_right σ ρ σ M12)) (matAdd_zero_right (matMul M11 a σ σ σ) σ σ)
-    have b12 : Γ ⊢[PRAAx] _ := matEq_trans (matAdd_congr_matEq (matMul_zero_right σ σ ρ M11)
-        (matEq_refl (matMul M12 Cρ σ ρ ρ) σ ρ)) (matAdd_zero_left (matMul M12 Cρ σ ρ ρ) σ ρ)
-    have b21 : Γ ⊢[PRAAx] _ := matEq_trans (matAdd_congr_matEq (matEq_refl (matMul M21 a ρ σ σ) ρ σ)
-        (matMul_zero_right ρ ρ σ M22)) (matAdd_zero_right (matMul M21 a ρ σ σ) ρ σ)
-    have b22 : Γ ⊢[PRAAx] _ := matEq_trans (matAdd_congr_matEq (matMul_zero_right ρ σ ρ M21)
-        (matEq_refl (matMul M22 Cρ ρ ρ ρ) ρ ρ)) (matAdd_zero_left (matMul M22 Cρ ρ ρ ρ) ρ ρ)
-    exact ipra_chain matEq_trans [p1, p2, p3, matEq_blocks b11 b12 b21 b22]
+  have lower := matEq_trans (matMul_congr_right (blockLowerTri (transpose a σ σ) C (identityMat ρ) σ ρ)
+      (σ + ρ) (σ + ρ) (σ + ρ) hGramBlocks)
+    (lower_id_mul_blocks (transpose a σ σ) C G11 G12 G21 (matAdd G22_raw Kρ ρ ρ) σ ρ σ ρ)
+  have hRHS := matEq_trans (matMul_congr_left (blockDiagMat a Cρ σ ρ)
+      (σ + ρ) (σ + ρ) (σ + ρ) lower)
+    (blocks_mul_diag _ _ _ _ a Cρ σ ρ σ ρ)
   exact ipra_chain matEq_trans [hLHS, matEq_blocks hL11 hL12 hL21 hL22, matEq_symm hRHS]
 
 /-- Basis change to block-upper-triangular form in `jacobi_perp_discriminant`:

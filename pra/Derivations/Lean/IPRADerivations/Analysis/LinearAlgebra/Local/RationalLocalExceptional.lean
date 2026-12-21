@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockPartitions
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixDistributivity
 import IPRADerivations.Foundations.AntitoneBits
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixProducts
@@ -94,9 +95,8 @@ open RationalMatrixAlgebra
    matMul_diag_right matMul_cell_embedding qsum_single_term subst_matMul determinant_congr_matEq
    determinant_matMul)
 open RationalBlockMatrices
-  (subMat subst_subMat subMat_at hcatMat subst_hcatMat hcatMat_left hcatMat_right integralRect_hcatMat
-   vcatMat subst_vcatMat vcatMat_top vcatMat_bot integralRect_vcatMat blockDiagMat subst_blockDiagMat
-   blockDiagMat_tl blockDiagMat_tr blockDiagMat_bl blockDiagMat_br)
+  (subMat subst_subMat subMat_at hcatMat subst_hcatMat integralRect_hcatMat vcatMat subst_vcatMat
+   integralRect_vcatMat subst_blockDiagMat)
 open RationalBlockTriangular
   (matMul_zero_pair_right
    zeroMat subst_zeroMat zeroMat_at matNeg subst_matNeg matNeg_at integralRect_matNeg matNeg_congr_matEq
@@ -131,7 +131,7 @@ open RationalLocalLattice
    rowBasisCoord_integral)
 open RationalLocalDefect
   (integralRect_subMat matEq_subMat matEq_vcat_subMat matEq_hcat_subMat matMul_subMat_rows
-   matMul_subMat_cols matEq_identityMat_blockDiag)
+   matMul_subMat_cols)
 open GaussianRationalRowIndependence (transpose subst_transpose)
 open GaussianRationalMatrixFiniteSums (scalarData scalarBody scalarDot scalar_body_at)
 open RationalRowSpanGaussianEmbedding (matrix matrix_lookup)
@@ -1986,85 +1986,6 @@ private theorem retract_smith_edge_integral (p B' N K u0 r : PTm n)
     simp only [r₁, u0₁, S₁, Syn.shift, subst_sequence, subst_pairT]
   simpa only [Δ, p₁, hSeqEq] using integral_congr (.eqRefl p₁) hseq.eqSymm hdiv
 
-private theorem matEq_vcat_hcat_id_blockDiag (R r : PTm n) :
-    Γ ⊢[PRAAx] matEq
-      (vcatMat (hcatMat (identityMat R) (zeroMat R r) R R r)
-        (hcatMat (zeroMat r R) (identityMat r) r R r) R r (R + r))
-      (blockDiagMat (identityMat R) (identityMat r) R r) (R + r) (R + r) := by
-  refine matEq_intro _ _ (R + r) (R + r) ?_
-  let R₂ := Syn.shift (Syn.shift R); let r₂ := Syn.shift (Syn.shift r)
-  let Δ := lt (var 0) (R₂ + r₂) :: lt (var 1) (R₂ + r₂) :: Γ.map (Fm.shift ∘ Fm.shift)
-  have add_monus_lt : ∀ {q : PTm (n + 2)} {a b : PTm (n + 2)} {Γ' : List (Fm PTm (n + 2))},
-      (Γ' ⊢[PRAAx] le a b) → (Γ' ⊢[PRAAx] lt b (a + q)) →
-      (Γ' ⊢[PRAAx] lt (PTm.monus b a) q) := by
-    intro q a b Γ' hle hlt
-    refine .orE (lt_or_le (PTm.monus b a) q) Prf.hyp0 ?_
-    have h1 : (le q (PTm.monus b a) :: Γ') ⊢[PRAAx] le (a + q) (a + PTm.monus b a) :=
-      add_le_add_left a Prf.hyp0
-    have h2 : (le q (PTm.monus b a) :: Γ') ⊢[PRAAx] le (a + q) b :=
-      le_congr (.eqRefl _) (eq_add_of_le hle.wk).eqSymm h1
-    exact .botE _ (lt_irrefl b Fm.bot (lt_of_lt_of_le hlt.wk h2))
-  have hreq : Δ ⊢[PRAAx]
-      cell (vcatMat (hcatMat (identityMat R₂) (zeroMat R₂ r₂) R₂ R₂ r₂)
-        (hcatMat (zeroMat r₂ R₂) (identityMat r₂) r₂ R₂ r₂) R₂ r₂ (R₂ + r₂)) (var 1) (var 0) ≐
-      cell (blockDiagMat (identityMat R₂) (identityMat r₂) R₂ r₂) (var 1) (var 0) := by
-    refine .orE (lt_or_le (var 1) R₂) ?_ ?_
-    · refine .orE (lt_or_le (var 0) R₂) ?_ ?_
-      · let Δtl := lt (var 0) R₂ :: lt (var 1) R₂ :: Δ
-        have hL1 : Δtl ⊢[PRAAx] _ := vcatMat_top (hcatMat (identityMat R₂) (zeroMat R₂ r₂) R₂ R₂ r₂)
-          (hcatMat (zeroMat r₂ R₂) (identityMat r₂) r₂ R₂ r₂) R₂ r₂ (R₂ + r₂)
-          (var 1) (var 0) (Prf.hyp1 : Δtl ⊢[PRAAx] _) ((Prf.hyp0 : Δ ⊢[PRAAx] _).wk.wk : Δtl ⊢[PRAAx] _)
-        have hL2 : Δtl ⊢[PRAAx] _ := hcatMat_left (identityMat R₂) (zeroMat R₂ r₂) R₂ R₂ r₂ (var 1) (var 0)
-          (Prf.hyp1 : Δtl ⊢[PRAAx] _) (Prf.hyp0 : Δtl ⊢[PRAAx] _)
-        have hR1 : Δtl ⊢[PRAAx] _ := blockDiagMat_tl (identityMat R₂) (identityMat r₂) R₂ r₂ (var 1) (var 0)
-          (Prf.hyp1 : Δtl ⊢[PRAAx] _) (Prf.hyp0 : Δtl ⊢[PRAAx] _)
-        exact (hL1.eqTrans hL2).eqTrans hR1.eqSymm
-      · let Δtr := le R₂ (var 0) :: lt (var 1) R₂ :: Δ
-        have hjm : Δtr ⊢[PRAAx] lt (PTm.monus (var 0) R₂) r₂ :=
-          add_monus_lt (Prf.hyp0 : Δtr ⊢[PRAAx] _) ((Prf.hyp0 : Δ ⊢[PRAAx] _).wk.wk : Δtr ⊢[PRAAx] _)
-        have hL1 : Δtr ⊢[PRAAx] _ := vcatMat_top (hcatMat (identityMat R₂) (zeroMat R₂ r₂) R₂ R₂ r₂)
-          (hcatMat (zeroMat r₂ R₂) (identityMat r₂) r₂ R₂ r₂) R₂ r₂ (R₂ + r₂)
-          (var 1) (var 0) (Prf.hyp1 : Δtr ⊢[PRAAx] _) ((Prf.hyp0 : Δ ⊢[PRAAx] _).wk.wk : Δtr ⊢[PRAAx] _)
-        have hL2 : Δtr ⊢[PRAAx] _ := hcatMat_right (identityMat R₂) (zeroMat R₂ r₂) R₂ R₂ r₂ (var 1) (var 0)
-          (Prf.hyp1 : Δtr ⊢[PRAAx] _) (Prf.hyp0 : Δtr ⊢[PRAAx] _) ((Prf.hyp0 : Δ ⊢[PRAAx] _).wk.wk : Δtr ⊢[PRAAx] _)
-        have hL3 : Δtr ⊢[PRAAx] _ := zeroMat_at R₂ r₂ (var 1) (PTm.monus (var 0) R₂)
-          (Prf.hyp1 : Δtr ⊢[PRAAx] _) hjm
-        have hR1 : Δtr ⊢[PRAAx] _ := blockDiagMat_tr (identityMat R₂) (identityMat r₂) R₂ r₂ (var 1) (var 0)
-          (Prf.hyp1 : Δtr ⊢[PRAAx] _) (Prf.hyp0 : Δtr ⊢[PRAAx] _) ((Prf.hyp0 : Δ ⊢[PRAAx] _).wk.wk : Δtr ⊢[PRAAx] _)
-        exact ((hL1.eqTrans hL2).eqTrans hL3).eqTrans hR1.eqSymm
-    · refine .orE (lt_or_le (var 0) R₂) ?_ ?_
-      · let Δbl := lt (var 0) R₂ :: le R₂ (var 1) :: Δ
-        have him : Δbl ⊢[PRAAx] lt (PTm.monus (var 1) R₂) r₂ :=
-          add_monus_lt (Prf.hyp1 : Δbl ⊢[PRAAx] _) ((Prf.hyp1 : Δ ⊢[PRAAx] _).wk.wk : Δbl ⊢[PRAAx] _)
-        have hL1 : Δbl ⊢[PRAAx] _ := vcatMat_bot (hcatMat (identityMat R₂) (zeroMat R₂ r₂) R₂ R₂ r₂)
-          (hcatMat (zeroMat r₂ R₂) (identityMat r₂) r₂ R₂ r₂) R₂ r₂ (R₂ + r₂)
-          (var 1) (var 0) (Prf.hyp1 : Δbl ⊢[PRAAx] _) ((Prf.hyp1 : Δ ⊢[PRAAx] _).wk.wk : Δbl ⊢[PRAAx] _)
-          ((Prf.hyp0 : Δ ⊢[PRAAx] _).wk.wk : Δbl ⊢[PRAAx] _)
-        have hL2 : Δbl ⊢[PRAAx] _ := hcatMat_left (zeroMat r₂ R₂) (identityMat r₂) r₂ R₂ r₂
-          (PTm.monus (var 1) R₂) (var 0) him (Prf.hyp0 : Δbl ⊢[PRAAx] _)
-        have hL3 : Δbl ⊢[PRAAx] _ := zeroMat_at r₂ R₂ (PTm.monus (var 1) R₂) (var 0)
-          him (Prf.hyp0 : Δbl ⊢[PRAAx] _)
-        have hR1 : Δbl ⊢[PRAAx] _ := blockDiagMat_bl (identityMat R₂) (identityMat r₂) R₂ r₂ (var 1) (var 0)
-          (Prf.hyp1 : Δbl ⊢[PRAAx] _) ((Prf.hyp1 : Δ ⊢[PRAAx] _).wk.wk : Δbl ⊢[PRAAx] _) (Prf.hyp0 : Δbl ⊢[PRAAx] _)
-        exact ((hL1.eqTrans hL2).eqTrans hL3).eqTrans hR1.eqSymm
-      · let Δbr := le R₂ (var 0) :: le R₂ (var 1) :: Δ
-        have him : Δbr ⊢[PRAAx] lt (PTm.monus (var 1) R₂) r₂ :=
-          add_monus_lt (Prf.hyp1 : Δbr ⊢[PRAAx] _) ((Prf.hyp1 : Δ ⊢[PRAAx] _).wk.wk : Δbr ⊢[PRAAx] _)
-        have hjm : Δbr ⊢[PRAAx] lt (PTm.monus (var 0) R₂) r₂ :=
-          add_monus_lt (Prf.hyp0 : Δbr ⊢[PRAAx] _) ((Prf.hyp0 : Δ ⊢[PRAAx] _).wk.wk : Δbr ⊢[PRAAx] _)
-        have hL1 : Δbr ⊢[PRAAx] _ := vcatMat_bot (hcatMat (identityMat R₂) (zeroMat R₂ r₂) R₂ R₂ r₂)
-          (hcatMat (zeroMat r₂ R₂) (identityMat r₂) r₂ R₂ r₂) R₂ r₂ (R₂ + r₂)
-          (var 1) (var 0) (Prf.hyp1 : Δbr ⊢[PRAAx] _) ((Prf.hyp1 : Δ ⊢[PRAAx] _).wk.wk : Δbr ⊢[PRAAx] _)
-          ((Prf.hyp0 : Δ ⊢[PRAAx] _).wk.wk : Δbr ⊢[PRAAx] _)
-        have hL2 : Δbr ⊢[PRAAx] _ := hcatMat_right (zeroMat r₂ R₂) (identityMat r₂) r₂ R₂ r₂
-          (PTm.monus (var 1) R₂) (var 0) him (Prf.hyp0 : Δbr ⊢[PRAAx] _) ((Prf.hyp0 : Δ ⊢[PRAAx] _).wk.wk : Δbr ⊢[PRAAx] _)
-        have hR1 : Δbr ⊢[PRAAx] _ := blockDiagMat_br (identityMat R₂) (identityMat r₂) R₂ r₂ (var 1) (var 0)
-          (Prf.hyp1 : Δbr ⊢[PRAAx] _) ((Prf.hyp1 : Δ ⊢[PRAAx] _).wk.wk : Δbr ⊢[PRAAx] _) (Prf.hyp0 : Δbr ⊢[PRAAx] _)
-          ((Prf.hyp0 : Δ ⊢[PRAAx] _).wk.wk : Δbr ⊢[PRAAx] _)
-        exact (hL1.eqTrans hL2).eqTrans hR1.eqSymm
-  simpa only [Δ, R₂, r₂, Syn.shift, subst_vcatMat, subst_hcatMat, subst_identityMat,
-    subst_zeroMat, subst_blockDiagMat, PTm.subst_add] using rationalEq_of_eq hreq
-
 private theorem retract_smith_PV_and_RetQ1 (p Q0 P0 B' N R K u0 r : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hB'Int : Γ ⊢[PRAAx] integralRect p B' N K)
     (hPQ : Γ ⊢[PRAAx] matEq (matMul P0 Q0 R N R) (identityMat R) R R)
@@ -2225,13 +2146,8 @@ private theorem retract_smith_PV_and_RetQ1 (p Q0 P0 B' N R K u0 r : PTm n)
     have hPperpQ1 : Γ ⊢[PRAAx] matEq (matMul Pperp Q1 r N (R + r))
         (hcatMat (zeroMat r R) (identityMat r) r R r) r (R + r) :=
       matEq_trans (matMul_hcat_right Pperp Q0 V r N R r) (matEq_hcatMat hPperpQ0 hPperpV)
-    have hBlocks : Γ ⊢[PRAAx] matEq
-        (vcatMat (hcatMat (identityMat R) (zeroMat R r) R R r)
-          (hcatMat (zeroMat r R) (identityMat r) r R r) R r (R + r))
-        (blockDiagMat (identityMat R) (identityMat r) R r) (R + r) (R + r) :=
-      matEq_vcat_hcat_id_blockDiag R r
     exact ipra_chain matEq_trans [matMul_vcat_left P0 Pperp Q1 R r N (R + r),
-      matEq_vcatMat hPQ0 hPperpQ1, hBlocks, matEq_symm (matEq_identityMat_blockDiag R r)]
+      matEq_vcatMat hPQ0 hPperpQ1, matEq_symm (RationalBlockPartitions.identity_blocks R r)]
   exact .andI hPV hRetQ1
 
 private theorem retract_smith_edgeEq (p B' N K u0 r : PTm n)

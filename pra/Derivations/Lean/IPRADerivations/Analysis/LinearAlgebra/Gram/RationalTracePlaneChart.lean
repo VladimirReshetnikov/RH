@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalIntegralPlane
-import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalJacobi
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockProducts
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalLiftChainExchange
 
 /-! # Changing from a diagonal form to a plane basis
@@ -17,14 +17,13 @@ namespace LeanProofs.IPRA.Analysis.RationalIntegralPlane
 open_ipra
 open GaussianRationalRowIndependence (transpose)
 open RationalBlockMatrices (blockDiagMat)
-open RationalBlockPartitions (blocks subst_blocks)
+open RationalBlockPartitions (blocks subst_blocks blocks_mul_blocks matEq_blocks)
 open RationalBlockTriangular (blockLowerTri matNeg zeroMat matAdd_congr_matEq
   transpose_identityMat matMul_zero_left matMul_zero_right matAdd_zero_left
   matAdd_neg_cancel matMul_blockDiag_blockLowerTri matEq_blockLowerTri
   matEq_blockUpperTri transpose_blockLowerTri matNeg_congr_matEq subst_matNeg subst_zeroMat)
 open RationalLiftChainExchange (matMul_congr_matEq)
 open RationalLocalExceptional (matMul_neg_left matMul_neg_right)
-open RationalLocalJacobi (blocks_mul_blocks matEq_blocks)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (metricGram)
 

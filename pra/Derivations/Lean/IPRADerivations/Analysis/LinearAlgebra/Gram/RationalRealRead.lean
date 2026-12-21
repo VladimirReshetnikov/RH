@@ -13,14 +13,13 @@ namespace LeanProofs.IPRA.Analysis.RationalCoupled
 open_ipra
 open GaussianRationalSyntheticBounds (natCode)
 open RationalBlockMatrices (hcatMat vcatMat)
-open RationalBlockPartitions (block_rows)
 open RationalBlockTriangular (matMul_zero_pair_right
   zeroMat matAdd matNeg matAdd_congr_matEq matAdd_neg_cancel
   matAdd_zero_right matNeg_congr_matEq matEq_vcatMat matEq_hcatMat matMul_vcat_left matMul_zero_right)
 open RationalBorderScale (border)
 open RationalDivision (rationalEq_refl)
 open RationalKernelProduct (scalar_rows)
-open RationalLocalDefect (matEq_identityMat_blockDiag matEq_eq_matNeg_of_matAdd_zero)
+open RationalLocalDefect (matEq_eq_matNeg_of_matAdd_zero)
 open RationalLocalExceptional (matMul_add_left matMul_add_right matMul_neg_left matMul_neg_right)
 open RationalLocalInversion (scaleMat scaleMat_congr_matEq)
 open RationalLocalLattice (matMul_hcat_right)
@@ -33,7 +32,7 @@ theorem border_rows (N p q : PTm n) :
     Γ ⊢[PRAAx] matEq (border N (p+q))
       (vcatMat (hcatMat (border N p) (zeroMat p q) p p q)
         (hcatMat (zeroMat q p) (border N q) q p q) p q (p+q)) (p+q) (p+q) := by
-  have rows := matEq_trans (matEq_identityMat_blockDiag (Γ := Γ) p q) (block_rows _ _ p q)
+  have rows := RationalBlockPartitions.identity_blocks (Γ := Γ) p q
   have vanish (m k : PTm n) :
       Γ ⊢[PRAAx] matEq (scaleMat (natCode N) (zeroMat m k) m k) (zeroMat m k) m k :=
     matEq_trans (matEq_symm (scalar_rows N _ k m)) (matMul_zero_right m m k _)

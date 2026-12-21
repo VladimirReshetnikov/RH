@@ -74,8 +74,7 @@ open RationalMatrixAlgebra
    matEq_at matEq_refl matEq_symm matEq_trans matEq_of_eq matEq_congr subst_matEq matMul subst_matMul
    matMul_cell_embedding matMul_congr matEq_matMul matMul_congr_right matMul_id_left qsum_single_term
    determinant_congr determinant_congr_matEq determinant_matMul determinant_identityMat)
-open RationalBlockMatrices
-  (subMat subst_subMat subMat_at hcatMat subst_hcatMat hcatMat_left hcatMat_right vcatMat subst_vcatMat)
+open RationalBlockMatrices (subMat subst_subMat subMat_at hcatMat subst_hcatMat vcatMat subst_vcatMat)
 open RationalBlockTriangular
   (zeroMat subst_zeroMat zeroMat_at matNeg subst_matNeg matNeg_at matNeg_congr_matEq matAdd subst_matAdd
    matAdd_at matAdd_congr_matEq matAdd_zero_right matAdd_neg_cancel matAdd_comm matEq_hcatMat matEq_vcatMat
@@ -197,48 +196,6 @@ private theorem zeroMat_congr {M M' N N' : PTm n}
     (hM : Γ ⊢[PRAAx] M ≐ M') (hN : Γ ⊢[PRAAx] N ≐ N') :
     Γ ⊢[PRAAx] zeroMat M N ≐ zeroMat M' N' := by
   ipra_congr (zeroMat (var 0) (var 1) : PTm 2) with [hM, hN] using [subst_zeroMat]
-
-private theorem matEq_matAdd_hcatMat (A₁ B₁ A₂ B₂ M P Q : PTm n) :
-    Γ ⊢[PRAAx] matEq
-      (matAdd (hcatMat A₁ B₁ M P Q) (hcatMat A₂ B₂ M P Q) M (P + Q))
-      (hcatMat (matAdd A₁ A₂ M P) (matAdd B₁ B₂ M Q) M P Q) M (P + Q) := by
-  refine matEq_intro _ _ M (P + Q) ?_
-  let A₁₂ := Syn.shift (Syn.shift A₁)
-  let B₁₂ := Syn.shift (Syn.shift B₁)
-  let A₂₂ := Syn.shift (Syn.shift A₂)
-  let B₂₂ := Syn.shift (Syn.shift B₂)
-  let M₂ := Syn.shift (Syn.shift M)
-  let P₂ := Syn.shift (Syn.shift P)
-  let Q₂ := Syn.shift (Syn.shift Q)
-  let i : PTm (n + 2) := var 1
-  let j : PTm (n + 2) := var 0
-  let Δ := lt j (P₂ + Q₂) :: lt i M₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hi : Δ ⊢[PRAAx] lt i M₂ := Prf.hyp1
-  have hj : Δ ⊢[PRAAx] lt j (P₂ + Q₂) := Prf.hyp0
-  have ha := matAdd_at (hcatMat A₁₂ B₁₂ M₂ P₂ Q₂) (hcatMat A₂₂ B₂₂ M₂ P₂ Q₂) M₂ (P₂ + Q₂) i j hi hj
-  have eq : Δ ⊢[PRAAx]
-      cell (matAdd (hcatMat A₁₂ B₁₂ M₂ P₂ Q₂) (hcatMat A₂₂ B₂₂ M₂ P₂ Q₂) M₂ (P₂ + Q₂)) i j ≐
-      cell (hcatMat (matAdd A₁₂ A₂₂ M₂ P₂) (matAdd B₁₂ B₂₂ M₂ Q₂) M₂ P₂ Q₂) i j := by
-    refine .orE (lt_or_le j P₂) ?_ ?_
-    · have hl1 := hcatMat_left A₁₂ B₁₂ M₂ P₂ Q₂ i j hi.wk Prf.hyp0
-      have hl2 := hcatMat_left A₂₂ B₂₂ M₂ P₂ Q₂ i j hi.wk Prf.hyp0
-      have hl3 := hcatMat_left (matAdd A₁₂ A₂₂ M₂ P₂) (matAdd B₁₂ B₂₂ M₂ Q₂) M₂ P₂ Q₂ i j hi.wk Prf.hyp0
-      have ha' := matAdd_at A₁₂ A₂₂ M₂ P₂ i j hi.wk Prf.hyp0
-      exact ha.wk.eqTrans ((add_congr hl1 hl2).eqTrans (ha'.eqSymm.eqTrans hl3.eqSymm))
-    · have hjq : (le P₂ j :: Δ) ⊢[PRAAx] lt (monus j P₂) Q₂ :=
-        le_of_add_le_add_right (le_congr
-          (((add_succ P₂ (monus j P₂)).eqSymm).eqTrans (add_comm P₂ (succ (monus j P₂))))
-          (add_comm P₂ Q₂)
-          (lt_congr (eq_add_of_le (Γ := (le P₂ j :: Δ)) Prf.hyp0) (.eqRefl (P₂ + Q₂)) hj.wk))
-      have hr1 := hcatMat_right A₁₂ B₁₂ M₂ P₂ Q₂ i j hi.wk Prf.hyp0 hj.wk
-      have hr2 := hcatMat_right A₂₂ B₂₂ M₂ P₂ Q₂ i j hi.wk Prf.hyp0 hj.wk
-      have hr3 := hcatMat_right (matAdd A₁₂ A₂₂ M₂ P₂) (matAdd B₁₂ B₂₂ M₂ Q₂) M₂ P₂ Q₂ i j hi.wk Prf.hyp0 hj.wk
-      have ha' := matAdd_at B₁₂ B₂₂ M₂ Q₂ i (monus j P₂) hi.wk hjq
-      exact ha.wk.eqTrans ((add_congr hr1 hr2).eqTrans (ha'.eqSymm.eqTrans hr3.eqSymm))
-  simpa only [Δ, A₁₂, B₁₂, A₂₂, B₂₂, M₂, P₂, Q₂, i, j, Syn.shift, subst_matAdd, subst_hcatMat,
-    PTm.subst_add] using rationalEq_of_eq eq
-
-/-! ## Section 1: Determinants of `zeroMat`, Elementary Matrices, Swaps, and Block Swaps -/
 
 /-- The `m × m` zero matrix has determinant `0` when `1 ≤ m`. -/
 theorem determinant_zeroMat (m : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
@@ -931,7 +888,7 @@ theorem matMul_blockLowerTri_schur (A p q : PTm n)
     have ha1 := matEq_trans hmLeft (matEq_hcatMat hb1 hb2)
     have ha2 := matMul_id_left (Γ := Γ) H₂ q (p + q)
     have hs := matEq_trans hm (matEq_trans (matAdd_congr_matEq ha1 ha2)
-      (matEq_matAdd_hcatMat (matNeg A₂₁ q p) (matNeg (matMul K A₁₂ q p q) q q) A₂₁ A₂₂ q p q))
+      (RationalLocalDefect.matEq_matAdd_hcat (matNeg A₂₁ q p) (matNeg (matMul K A₁₂ q p q) q q) A₂₁ A₂₂ q p q))
     have hc1 := matEq_trans (matAdd_comm (Γ := Γ) (matNeg A₂₁ q p) A₂₁ q p) (matAdd_neg_cancel (Γ := Γ) A₂₁ q p)
     have hc2 := matAdd_comm (Γ := Γ) (matNeg (matMul K A₁₂ q p q) q q) A₂₂ q q
     exact matEq_trans hs (matEq_hcatMat hc1 hc2)

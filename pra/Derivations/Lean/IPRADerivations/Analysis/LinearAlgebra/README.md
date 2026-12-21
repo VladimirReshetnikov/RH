@@ -217,6 +217,20 @@ For a square matrix with matching cuts, a zero lower-left block gives
 an upper triangular block matrix. A zero upper-right block gives the
 lower triangular case.
 
+[`blocks A B C D p q u v`](Matrices/RationalBlockPartitions.lean)
+assembles the four pieces left to right, then top to bottom.
+`matEq_blocks` reduces equality to the four matching pairs of blocks.
+The theorem `identity_blocks` recovers the familiar square case with
+identity matrices on the diagonal and zero matrices elsewhere.
+
+The [block product rules](Matrices/RationalBlockProducts.lean) also
+work for rectangular matrices. For example, `blocks_mul_diag` multiplies
+the first block column on the right by `U` and the second by `V`, giving
+rows `[AU BV]` and `[CU DV]`. For a left factor with rows `[X 0]` and
+`[Y I]`, `lower_id_mul_blocks` gives rows `[XA XB]` and `[YA+C YB+D]`.
+The [Jacobi retraction](Local/RationalLocalJacobiRetraction.lean) uses
+both rules to compute a change of basis for a bordered Gram matrix.
+
 ### Composing scaled matrix equations
 
 [Scaled matrix equations](Matrices/RationalScaledMatrixEq.lean) can be

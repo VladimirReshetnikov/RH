@@ -15,10 +15,9 @@ namespace LeanProofs.IPRA.Analysis.RationalMetricGraph.Coordinates
 
 open_ipra
 open RationalBlockMatrices (vcatMat)
-open RationalBlockPartitions (lower block_rows)
+open RationalBlockPartitions (lower)
 open RationalBlockRank (unstack_image)
 open RationalBlockTriangular (zeroMat matMul_vcat_left matEq_vcatMat)
-open RationalLocalDefect (matEq_identityMat_blockDiag)
 open RationalMatrixAlgebra
 open RationalPrimeValuation (nonzero)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
@@ -49,7 +48,7 @@ theorem section_solve (x z : Coordinates n)
   have update := unstack_image (adjust_solve Z W b (x.adjust_nonzero prod))
   refine .andI (matEq_trans (matMul_vcat_left _ _ X p h d b) ?_) (.andI update.andE₁ ker)
   exact matEq_trans (matEq_vcatMat kept update.andE₂) (matEq_symm
-    (matEq_trans (matEq_identityMat_blockDiag p h) (block_rows (identityMat p) (identityMat h) p h)))
+    (RationalBlockPartitions.identity_blocks p h))
 
 #print axioms section_solve
 

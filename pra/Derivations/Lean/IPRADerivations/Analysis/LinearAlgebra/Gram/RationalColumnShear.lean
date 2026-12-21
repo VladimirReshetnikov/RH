@@ -12,12 +12,13 @@ set_option maxHeartbeats 540000
 namespace LeanProofs.IPRA.Analysis.RationalColumnShear
 
 open_ipra
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
+open GaussianPolynomialDeterminantTerms (subst_cell)
 open RationalArgmin (rationalEq subst_rationalEq)
-open RationalBlockMatrices (hcatMat hcatMat_left hcatMat_right subst_hcatMat)
-open RationalBlockTriangular (blockUpperTri matAdd subst_matAdd matAdd_at matAdd_congr_matEq
-  matAdd_zero_right matEq_hcatMat matMul_hcat_vcat matMul_zero_right)
-open RationalDivision (rationalEq_of_eq rationalEq_trans)
+open RationalBlockMatrices (hcatMat subst_hcatMat)
+open RationalBlockTriangular
+  (blockUpperTri matAdd subst_matAdd matAdd_congr_matEq matAdd_zero_right matEq_hcatMat matMul_hcat_vcat
+   matMul_zero_right)
+open RationalDivision (rationalEq_trans)
 open RationalGramShear (gram_shear)
 open RationalLiftChainExchange (metricGram_congr_matEq)
 open RationalLocalLattice (matMul_hcat_right)
@@ -27,27 +28,10 @@ open RationalScalarDeterminantGaussianEmbedding (determinant)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem add_at (A B C D : PTm n) {b p q i j : PTm n}
-    (hi : Γ ⊢[PRAAx] lt i b) (hj : Γ ⊢[PRAAx] lt j (p+q)) :
-    Γ ⊢[PRAAx] cell (matAdd (hcatMat A B b p q) (hcatMat C D b p q) b (p+q)) i j
-      ≐ cell (hcatMat (matAdd A C b p) (matAdd B D b q) b p q) i j := by
-  refine (matAdd_at _ _ _ _ _ _ hi hj).eqTrans ?_
-  ipra_rcases lt_or_le j p as l | r with [hi,hj]
-  · exact (RationalAlgebra.add_congr (hcatMat_left _ _ _ _ _ _ _ hi l)
-      (hcatMat_left _ _ _ _ _ _ _ hi l)).eqTrans
-      ((hcatMat_left _ _ _ _ _ _ _ hi l).eqTrans (matAdd_at _ _ _ _ _ _ hi l)).eqSymm
-  have e := eq_add_of_le r
-  have k : le p j :: Γ ⊢[PRAAx] lt (monus j p) q := by ipra_le! with [e,hj]
-  exact (RationalAlgebra.add_congr (hcatMat_right _ _ _ _ _ _ _ hi r hj)
-    (hcatMat_right _ _ _ _ _ _ _ hi r hj)).eqTrans
-    ((hcatMat_right _ _ _ _ _ _ _ hi r hj).eqTrans (matAdd_at _ _ _ _ _ _ hi k)).eqSymm
-
 theorem add_hcat (A B C D b p q : PTm n) :
     Γ ⊢[PRAAx] matEq (matAdd (hcatMat A B b p q) (hcatMat C D b p q) b (p+q))
-      (hcatMat (matAdd A C b p) (matAdd B D b q) b p q) b (p+q) := by
-  unfold matEq matEqRow
-  ipra_enter [hi,hj] using [subst_cell,subst_rationalEq,subst_matAdd,subst_hcatMat]
-  exact rationalEq_of_eq (add_at _ _ _ _ hi hj)
+      (hcatMat (matAdd A C b p) (matAdd B D b q) b p q) b (p+q) :=
+  RationalLocalDefect.matEq_matAdd_hcat A B C D b p q
 
 theorem multiply_upper (X Y A C B b p q : PTm n) :
     Γ ⊢[PRAAx] matEq (matMul (hcatMat X Y b p q) (blockUpperTri A C B p q) b (p+q) (p+q))

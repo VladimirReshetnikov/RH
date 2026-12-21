@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockProducts
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalBorderIndex
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalShearInverse
 
@@ -12,27 +13,16 @@ set_option maxHeartbeats 560000
 namespace LeanProofs.IPRA.Analysis.RationalBorderMetric
 
 open_ipra
-open GaussianRationalRowIndependence (transpose)
 open RationalBlockMatrices (vcatMat)
 open RationalBlockTriangular
-open RationalColumnShear (add_hcat)
-open RationalLocalOptimalCarry (transpose_congr_matEq transpose_transpose)
 open RationalMatrixAlgebra
-open RationalMatrixTraceAndProjectors (transpose_matAdd)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem add_vcat (A B C D p q m : PTm n) :
     Γ ⊢[PRAAx] matEq (matAdd (vcatMat A B p q m) (vcatMat C D p q m) (p+q) m)
-      (vcatMat (matAdd A C p m) (matAdd B D q m) p q m) (p+q) m := by
-  have left := matEq_trans (transpose_matAdd (Γ := Γ) _ _ (p+q) m)
-    (matEq_trans (matAdd_congr_matEq (transpose_vcatMat A B p q m) (transpose_vcatMat C D p q m))
-      (add_hcat _ _ _ _ m p q))
-  have right := matEq_trans (transpose_vcatMat (Γ := Γ) _ _ p q m)
-    (matEq_hcatMat (transpose_matAdd A C p m) (transpose_matAdd B D q m))
-  exact matEq_trans (matEq_symm (transpose_transpose _ (p+q) m))
-    (matEq_trans (transpose_congr_matEq (matEq_trans left (matEq_symm right)))
-      (transpose_transpose _ (p+q) m))
+      (vcatMat (matAdd A C p m) (matAdd B D q m) p q m) (p+q) m :=
+  RationalBlockPartitions.matAdd_vcatMat A B C D p q m
 
 theorem shift (A V S b p q m : PTm n) :
     Γ ⊢[PRAAx] matEq (matAdd
