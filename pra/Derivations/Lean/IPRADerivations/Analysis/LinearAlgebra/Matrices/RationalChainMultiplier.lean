@@ -1,5 +1,4 @@
 import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.ProductValues
-import IPRADerivations.Core.LinearCombination
 
 /-! # Multiplying a scalar correction by individual correction factors -/
 
@@ -14,7 +13,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open RationalArithmetic (multiply subst_multiply)
 open RationalPrimeValuation (nonzero value value_power value_multiply)
 open RationalProductValues (regular total value_product)
-open RationalScalarDeterminantGaussianEmbedding (product subst_product)
+open RationalFiniteProduct (product subst_product)
 open RationalScalarPowerGaussianEmbedding (power subst_power)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {h : PTm 2} {h₀ N u p : PTm n}
@@ -30,9 +29,8 @@ theorem value_multiplier (k : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   have t := value_power p _ k hp h₀nz
   have a := value_product hp hnz
   have v := value_multiply p _ _ hp t.andE₁ a.andE₁
-  unfold multiplier
   refine .andI v.andE₁ ?_
-  ipra_lc ZT.toZ_eq v.andE₂ + ZT.toZ_eq t.andE₂ + ZT.toZ_eq a.andE₂
+  ipra_zlc [multiplier] v.andE₂ + t.andE₂ + a.andE₂
 
 theorem nonzero_multiplier (k : PTm n)
     (h₀nz : Γ ⊢[PRAAx] nonzero h₀) (hnz : Γ ⊢[PRAAx] regular h N u) :

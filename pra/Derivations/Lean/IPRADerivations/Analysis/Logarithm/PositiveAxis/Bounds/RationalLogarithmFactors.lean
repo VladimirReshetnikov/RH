@@ -25,8 +25,8 @@ open RationalArgmin (denominator_positive)
 open RationalGaussianEmbedding (embed subst_embed embed_congr embed_one embed_multiply exact_bound)
 open RationalProductValues (regular)
 open RationalRepresentations (represents_self)
-open RationalScalarDeterminantGaussianEmbedding (product_zero product_succ)
-open RationalScalarDeterminantGaussianEmbedding renaming product → scalarProduct,
+open RationalFiniteProduct (product_zero product_succ)
+open RationalFiniteProduct renaming product → scalarProduct,
   subst_product → subst_scalarProduct
 open RationalSupMetric (numeratorOf denominatorOf subst_numeratorOf subst_denominatorOf)
 
@@ -37,8 +37,7 @@ def scalarFactors (f : PTm 2) (A : ZB) (N x D z : PTm n) :=
     under (zabs (numeratorOf (inst2 f (var 0) (Syn.shift x))))
       (denominatorOf (inst2 f (var 0) (Syn.shift x))) (Syn.shift D) (A.val (var 0) (Syn.shift z)))
 
-ipra_subst scalarFactors [Syn.subst_shift,Syn.shift_subst,subst_under,subst_zabs,subst_numeratorOf,
-  subst_denominatorOf,subst_inst2,ZB.subst_val]
+ipra_subst scalarFactors [subst_zabs, ZB.subst_val]
 
 theorem regular_of_scalarFactors (h : Γ ⊢[PRAAx] scalarFactors f A N x D z) :
     Γ ⊢[PRAAx] regular f N x := by

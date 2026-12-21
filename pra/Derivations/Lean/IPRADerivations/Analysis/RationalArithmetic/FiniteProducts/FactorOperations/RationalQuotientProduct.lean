@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPrimeValuationOrder
 import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.ProductValues
 import IPRADerivations.Analysis.RationalArithmetic.Powers.RationalEqualPowers
 import IPRADerivations.Analysis.RationalArithmetic.ProportionalProducts
@@ -32,7 +33,7 @@ def pointwiseQuotient (f g t : PTm 2) (m x y z : PTm n) :=
     inst2 t (var 0) (Syn.shift z) ≐
       divide (inst2 f (var 0) (Syn.shift x)) (inst2 g (var 0) (Syn.shift y)))
 
-ipra_subst pointwiseQuotient [Syn.subst_shift,Syn.shift_subst,subst_inst2,subst_divide]
+ipra_subst pointwiseQuotient
 
 theorem quotient_at (h : Γ ⊢[PRAAx] pointwiseQuotient f g t m x y z)
     (hi : Γ ⊢[PRAAx] lt i m) :
