@@ -12,16 +12,8 @@ set_option maxRecDepth 6900
 namespace LeanProofs.IPRA.Analysis.RationalIndependentColumns
 
 open_ipra
-open GaussianRationalRowIndependence (transpose)
-open GaussianRationalSyntheticBounds (natCode)
 open RationalMatrixAlgebra
-open RationalMatrixTraceAndProjectors (metricGram metricGram_symmetric metricProjector
-  matTrace matTrace_mul_cyclic matTrace_congr_matEq matTrace_id)
-open RationalMetricTraceInequalities (rectMetricAdjoint isMetricIsometry)
-open RationalPrimeValuation (nonzero)
-open RationalScalarDeterminantGaussianEmbedding (determinant)
-open RationalSymmetricFactorization (symmetric positivePivots symmetric_positive_nonzero)
-open RationalPositiveDefiniteInverse (ratInv ratInv_mul_left)
+open RationalPositiveDefiniteInverse (quadForm_congr_vec)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -29,11 +21,9 @@ open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open RationalBlockMatrices (subMat subst_subMat)
 open RationalSelectedColumns (selected_at)
 open RationalOrthogonalBasis (absorbIdxMatch subst_absorbIdxMatch colVec subst_colVec
-  rationalLE_of_rationalEq_left)
+  rationalLE_of_rationalEq_left colVec_eq_subMat_colVec)
 open RationalPositiveDefiniteInverse (subst_quadForm)
 open RationalArgmin (subst_rationalLE)
-open private colVec_eq_subMat_colVec quadForm_congr_vec from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
 
 theorem image_column (A L : PTm n) {B W m idx s k j : PTm n}
     (sel : Γ ⊢[PRAAx] absorbIdxMatch B W m zero idx s k) (hj : Γ ⊢[PRAAx] lt j s) :

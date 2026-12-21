@@ -20,7 +20,7 @@ open RationalGaussianEmbedding (scalarZero)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors
 open RationalLocalInversion (scaleMat subst_scaleMat scaleMat_at scaleMat_mul_left scaleMat_mul_right)
-open RationalPositiveDefiniteInverse (quadForm subst_quadForm quadForm_nonneg)
+open RationalPositiveDefiniteInverse (quadForm subst_quadForm quadForm_nonneg quadForm_congr_vec)
 open RationalOrthogonalBasis (colVec subst_colVec rationalLE_of_rationalEq
   rationalLE_of_rationalEq_left)
 open RationalArgmin (rationalEq rationalLE subst_rationalLE reflexive transitive)
@@ -30,8 +30,6 @@ open RationalPrimeValuation (nonzero subst_nonzero)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 open RationalLocalDefect (matMul_subMat_cols)
 open RationalRepresentationOrder (nonneg_num_of_rationalLE_zero)
-open private quadForm_congr_vec from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

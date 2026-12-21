@@ -25,12 +25,10 @@ open RationalIndependentColumns (column_mul isometries subst_isometries isometry
 open RationalMatrixAlgebra (matMul subst_matMul)
 open RationalMetricTraceInequalities (isMetricIsometry subst_isMetricIsometry)
 open RationalOrthogonalBasis (colVec subst_colVec rationalLE_of_rationalEq_left)
-open RationalPositiveDefiniteInverse (quadForm subst_quadForm subst_ratInv)
+open RationalPositiveDefiniteInverse (quadForm subst_quadForm subst_ratInv quadForm_congr_vec)
 open RationalSymmetricFactorization (symmetric positivePivots subst_symmetric subst_positivePivots)
 open private quadForm_isometry from
   IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalGreedySubspaceSelection
-open private quadForm_congr_vec from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 variable {U : PTm 2} {G B T N m k y j a : PTm n}

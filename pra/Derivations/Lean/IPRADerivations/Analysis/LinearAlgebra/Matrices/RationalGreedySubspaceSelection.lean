@@ -67,7 +67,7 @@ open RationalBlockTriangular
 open RationalBlockMatrices (subMat subst_subMat subMat_at)
 open RationalLocalDefect (matMul_subMat_cols)
 open RationalMatrixDistributivity (matMul_add_right)
-open RationalLocalOptimalCarry (transpose_congr_matEq transpose_matMul)
+open RationalLocalOptimalCarry (transpose_matMul)
 open RationalLocalInversion
   (scaleMat subst_scaleMat scaleMat_congr_matEq scaleMat_one scaleMat_mul_left scaleMat_mul_right)
 open RationalDeterminantGramMatrix (gramMatrix subst_gramMatrix)
@@ -84,7 +84,8 @@ open RationalMatrixAlgebra
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 open RationalSymmetricFactorization (symmetric subst_symmetric positivePivots
   subst_positivePivots symmetric_positive_nonzero)
-open RationalPositiveDefiniteInverse (bilinearForm subst_bilinearForm quadForm subst_quadForm)
+open RationalPositiveDefiniteInverse
+  (bilinearForm subst_bilinearForm quadForm subst_quadForm quadForm_congr_vec)
 open RationalMatrixTraceAndProjectors
   (matSub subst_matSub matSub_congr_matEq matSub_zero_right matMul_sub_left matMul_sub_right matTrace
    subst_matTrace matTrace_congr_matEq matTrace_zero matTrace_id matTrace_sub matTrace_add matTrace_scale
@@ -145,12 +146,6 @@ private theorem rationalEq_of_divide_natCode_one (a : PTm n) :
     Γ ⊢[PRAAx] rationalEq (divide (natCode a) (natCode one)) (natCode a) :=
   rationalEq_of_repr (nat_ratio_represents a one (le_refl one)) (natCode_represents a)
     (le_refl one) (le_refl one) (ZT.derive rfl)
-
-private theorem quadForm_congr_vec {G u u' m : PTm n}
-    (h : Γ ⊢[PRAAx] matEq u u' m one) :
-    Γ ⊢[PRAAx] rationalEq (quadForm G u m) (quadForm G u' m) :=
-  matEq_at (matEq_matMul (matMul_congr_left G one m m (transpose_congr_matEq h)) h)
-    zero_lt_one zero_lt_one
 
 private theorem subst_up_shift {j k : ℕ} (σ : Fin j → PTm k) (t : PTm j) :
     Syn.subst (Syn.up σ) (Syn.shift t) = Syn.shift (Syn.subst σ t) := by

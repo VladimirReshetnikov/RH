@@ -23,11 +23,9 @@ open RationalGaussianEmbedding (embed_equal)
 open RationalMatrixAlgebra (matEq matEq_at subst_matEq)
 open RationalMatrixTraceAndProjectors (metricGram)
 open RationalOrthogonalBasis (absorbIdxMatch subst_absorbIdxMatch colVec colVec_at subst_colVec
-  absorbBasis absorbRank absorbCols_kernel_complement)
+  absorbBasis absorbRank absorbCols_kernel_complement colVec_eq_subMat_colVec)
 open RationalSelectedColumns (selected_at)
 open RationalSymmetricFactorization (symmetric positivePivots)
-open private colVec_eq_subMat_colVec from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {B V W m k u idx c a i j : PTm n}
 

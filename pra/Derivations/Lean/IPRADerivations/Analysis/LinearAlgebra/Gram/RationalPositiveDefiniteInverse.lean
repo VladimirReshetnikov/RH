@@ -663,6 +663,17 @@ theorem bilinearForm_congr_matEq {H₁ H₂ u v m : PTm n}
     (matMul_congr_right (transpose u m one) one m m h)
   exact matEq_at hM zero_lt_one zero_lt_one
 
+theorem bilinearForm_congr_vec {H u₁ u₂ v₁ v₂ m : PTm n}
+    (hu : Γ ⊢[PRAAx] matEq u₁ u₂ m one) (hv : Γ ⊢[PRAAx] matEq v₁ v₂ m one) :
+    Γ ⊢[PRAAx] rationalEq (bilinearForm H u₁ v₁ m) (bilinearForm H u₂ v₂ m) :=
+  matEq_at (matEq_matMul (matMul_congr_left H one m m (transpose_congr_matEq hu)) hv)
+    zero_lt_one zero_lt_one
+
+theorem quadForm_congr_vec {H u₁ u₂ m : PTm n}
+    (hu : Γ ⊢[PRAAx] matEq u₁ u₂ m one) :
+    Γ ⊢[PRAAx] rationalEq (quadForm H u₁ m) (quadForm H u₂ m) :=
+  bilinearForm_congr_vec hu hu
+
 theorem stdBasisVec_at (m i r : PTm n) (hr : Γ ⊢[PRAAx] lt r m) :
     Γ ⊢[PRAAx] cell (stdBasisVec m i) r zero ≐ condVal (isEq r i) scalarOne scalarZero := by
   ipra_table hr zero_lt_one [subst_condVal, subst_isEq, subst_scalarOne, subst_scalarZero]

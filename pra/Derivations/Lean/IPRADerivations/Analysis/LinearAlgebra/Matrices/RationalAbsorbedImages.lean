@@ -24,10 +24,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 open RationalBlockMatrices (subMat subst_subMat)
 open RationalSelectedColumns (selected_at)
 open RationalOrthogonalBasis (absorbIdxMatch subst_absorbIdxMatch colVec subst_colVec
-  rationalLE_of_rationalEq_left)
-open private colVec_eq_subMat_colVec quadForm_congr_vec from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
-open RationalPositiveDefiniteInverse (quadForm subst_quadForm)
+  rationalLE_of_rationalEq_left colVec_eq_subMat_colVec)
+open RationalPositiveDefiniteInverse (quadForm subst_quadForm quadForm_congr_vec)
 open RationalArgmin (rationalLE subst_rationalLE)
 open RationalOrthogonalBasis (colVec_congr_matEq absorbBasis absorbRank absorbCols_kernel_complement)
 

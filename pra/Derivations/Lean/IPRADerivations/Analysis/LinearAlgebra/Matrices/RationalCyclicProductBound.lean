@@ -14,25 +14,20 @@ namespace LeanProofs.IPRA.Analysis.RationalCyclicAction
 open_ipra
 open RationalMatrixAlgebra
 open RationalBlockTriangular
-open RationalMatrixTraceAndProjectors (matSub subst_matSub matSub_congr_matEq matSub_self
-  matAdd_sub_cancel matMul_sub_left matMul_sub_right)
-open RationalLocalExceptional (matMul_add_left matMul_add_right)
+open RationalMatrixTraceAndProjectors (subst_matSub)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open RationalIndependentColumns (gram_product difference_length columnCap subst_columnCap column_cap_at column_mul)
-open RationalMatrixTraceAndProjectors (metricGram subst_metricGram)
-open RationalPositiveDefiniteInverse (quadForm subst_quadForm bilinearForm_congr_matEq)
+open RationalIndependentColumns (subst_columnCap)
+open RationalMatrixTraceAndProjectors (subst_metricGram)
+open RationalPositiveDefiniteInverse (quadForm subst_quadForm quadForm_congr_vec)
 open RationalSymmetricFactorization (symmetric positivePivots subst_symmetric subst_positivePivots)
-open RationalOrthogonalBasis (colVec subst_colVec colVec_congr_matEq rationalLE_of_rationalEq
-  rationalLE_of_rationalEq_left rationalLE_of_rationalEq_right)
+open RationalOrthogonalBasis (subst_colVec rationalLE_of_rationalEq)
 open RationalArgmin (rationalEq rationalLE subst_rationalLE)
 open RationalDivision (rationalEq_of_eq rationalEq_symm rationalEq_trans rationalEq_recode multiply_one_right)
-open RationalArithmetic (multiply add subst_multiply)
-open GaussianRationalSyntheticBounds (natCode subst_natCode natCode_multiply natCode_add)
-open private quadForm_congr_vec from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
+open RationalArithmetic (multiply subst_multiply)
+open GaussianRationalSyntheticBounds (natCode subst_natCode natCode_multiply)
 
 def invariantFamily (G U T N m f : PTm n) :=
   Fm.all (lt (var 0) (Syn.shift f) ⟶ preserves (Syn.shift G) (Syn.shift U)

@@ -11,24 +11,18 @@ namespace LeanProofs.IPRA.Analysis.RationalCyclicAction
 open_ipra
 open RationalMatrixAlgebra
 open RationalBlockTriangular
-open RationalMatrixTraceAndProjectors (matSub subst_matSub matSub_congr_matEq matSub_self
-  matAdd_sub_cancel matMul_sub_left matMul_sub_right)
-open RationalLocalExceptional (matMul_add_left matMul_add_right)
+open RationalMatrixTraceAndProjectors (subst_matSub)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-open RationalIndependentColumns (gram_product difference_length columnCap subst_columnCap column_cap_at column_mul)
-open RationalMatrixTraceAndProjectors (metricGram subst_metricGram)
-open RationalPositiveDefiniteInverse (quadForm subst_quadForm bilinearForm_congr_matEq)
+open RationalIndependentColumns (columnCap subst_columnCap column_cap_at column_mul)
+open RationalMatrixTraceAndProjectors (subst_metricGram)
+open RationalPositiveDefiniteInverse (subst_quadForm quadForm_congr_vec)
 open RationalSymmetricFactorization (symmetric positivePivots subst_symmetric subst_positivePivots)
-open RationalOrthogonalBasis (colVec subst_colVec colVec_congr_matEq rationalLE_of_rationalEq
-  rationalLE_of_rationalEq_left rationalLE_of_rationalEq_right)
-open RationalArgmin (rationalEq rationalLE subst_rationalLE)
-open RationalDivision (rationalEq_of_eq rationalEq_symm rationalEq_trans rationalEq_recode multiply_one_right)
-open RationalArithmetic (multiply add subst_multiply)
-open GaussianRationalSyntheticBounds (natCode subst_natCode natCode_multiply natCode_add)
-open private quadForm_congr_vec from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
+open RationalOrthogonalBasis (colVec subst_colVec colVec_congr_matEq rationalLE_of_rationalEq_left)
+open RationalArgmin (subst_rationalLE)
+open RationalArithmetic (subst_multiply)
+open GaussianRationalSyntheticBounds (subst_natCode)
 
 theorem standard_column (U N m j : PTm n) (hj : Γ ⊢[PRAAx] lt j m) :
     Γ ⊢[PRAAx] matEq (matMul U (colVec (identityMat m) m j) N m one) (colVec U N j) N one :=

@@ -18,12 +18,10 @@ open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (metricGram subst_metricGram)
 open RationalOrthogonalBasis (colVec subst_colVec rationalLE_of_rationalEq_left
   metricGram_diag_eq_quadForm)
-open RationalPositiveDefiniteInverse (quadForm subst_quadForm)
+open RationalPositiveDefiniteInverse (quadForm subst_quadForm quadForm_congr_vec)
 open RationalArgmin (rationalEq subst_rationalLE)
 open RationalDivision (rationalEq_symm rationalEq_trans)
 open RationalSymmetricFactorization (symmetric positivePivots subst_symmetric subst_positivePivots)
-open private quadForm_congr_vec from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 variable {J U W L s k a : PTm n}

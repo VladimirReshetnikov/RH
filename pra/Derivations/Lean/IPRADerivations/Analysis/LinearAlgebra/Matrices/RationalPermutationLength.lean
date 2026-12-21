@@ -22,8 +22,8 @@ open RationalMatrixAlgebra
 open RationalMetricTraceInequalities (isMetricIsometry)
 open RationalOrthogonalBasis (colVec colVec_at colVec_congr_matEq subst_colVec)
 open RationalPermutationSum (permutes subst_permutes)
-open RationalPositiveDefiniteInverse (quadForm)
-open private quadForm_isometry quadForm_congr_vec from
+open RationalPositiveDefiniteInverse (quadForm quadForm_congr_vec)
+open private quadForm_isometry from
   IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalGreedySubspaceSelection
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

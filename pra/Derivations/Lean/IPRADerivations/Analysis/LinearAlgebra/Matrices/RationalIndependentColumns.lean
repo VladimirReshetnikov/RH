@@ -15,19 +15,18 @@ set_option maxRecDepth 7800
 namespace LeanProofs.IPRA.Analysis.RationalIndependentColumns
 
 open_ipra
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
+open GaussianPolynomialDeterminantTerms (subst_cell)
 open RationalMatrixAlgebra
 open RationalBlockMatrices (subMat subst_subMat)
 open RationalSymmetricFactorization (symmetric positivePivots)
 open RationalMatrixTraceAndProjectors (metricGram)
-open RationalOrthogonalBasis (absorbRank absorbBasis absorbIdx absorbIdxMatch subst_absorbIdxMatch
-  absorbCols_kernel_complement positivePivots_zero colVec subst_colVec rationalLE_of_rationalEq_left)
-open RationalPositiveDefiniteInverse (quadForm subst_quadForm)
+open RationalOrthogonalBasis
+  (absorbRank absorbBasis absorbIdx absorbIdxMatch subst_absorbIdxMatch absorbCols_kernel_complement
+   positivePivots_zero colVec subst_colVec rationalLE_of_rationalEq_left colVec_eq_subMat_colVec)
+open RationalPositiveDefiniteInverse (quadForm subst_quadForm quadForm_congr_vec)
 open RationalArgmin (rationalLE subst_rationalLE)
 open RationalSelectedColumns (selected_at integral_selected_columns)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
-open private colVec_eq_subMat_colVec quadForm_congr_vec from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

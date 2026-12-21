@@ -20,13 +20,11 @@ open RationalArithmetic (multiply subst_multiply)
 open RationalArgmin (rationalLE subst_rationalLE)
 open RationalGaussianEmbedding (scalarZero subst_scalarZero)
 open RationalIndependentColumns (columnCap subst_columnCap column_mul combination_cap)
-open RationalPositiveDefiniteInverse (quadForm subst_quadForm rationalLE_of_rationalEq_left)
+open RationalPositiveDefiniteInverse (subst_quadForm rationalLE_of_rationalEq_left quadForm_congr_vec)
 open RationalSymmetricFactorization (symmetric positivePivots subst_symmetric subst_positivePivots)
-open RationalOrthogonalBasis (colVec colVec_congr_matEq subst_colVec)
+open RationalOrthogonalBasis (colVec_congr_matEq subst_colVec)
 open SpreadRamifiedArray (unpack)
 open SpreadRamifiedTensor (tensor_mass)
-open private quadForm_congr_vec from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

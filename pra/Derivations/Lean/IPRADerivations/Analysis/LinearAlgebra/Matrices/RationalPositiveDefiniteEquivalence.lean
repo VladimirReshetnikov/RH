@@ -90,7 +90,7 @@ open RationalLocalInversion (scaleMat subst_scaleMat scaleMat_at
   scaleMat_mul_left scaleMat_mul_right)
 open RationalLocalLattice (subMat_zero_at matMul_hcat_right)
 open RationalLocalExceptional (matMul_add_left matMul_add_right matMul_neg_left matMul_neg_right)
-open RationalLocalOptimalCarry (transpose_congr_matEq transpose_transpose transpose_matMul)
+open RationalLocalOptimalCarry (transpose_transpose transpose_matMul)
 open RationalLocalSmith (isDiagMat subst_isDiagMat isDiagMat_at isDiagMat_diagMat)
 open RationalSymmetricFactorization
   (pivot subst_pivot symmetric subst_symmetric symmetric_at positivePivots subst_positivePivots
@@ -273,16 +273,7 @@ theorem quadForm_congr_matEq {H₁ H₂ u m : PTm n}
     Γ ⊢[PRAAx] rationalEq (quadForm H₁ u m) (quadForm H₂ u m) :=
   bilinearForm_congr_matEq hH
 
-theorem bilinearForm_congr_vec {H u₁ u₂ v₁ v₂ m : PTm n}
-    (hu : Γ ⊢[PRAAx] matEq u₁ u₂ m one) (hv : Γ ⊢[PRAAx] matEq v₁ v₂ m one) :
-    Γ ⊢[PRAAx] rationalEq (bilinearForm H u₁ v₁ m) (bilinearForm H u₂ v₂ m) :=
-  matEq_at (matEq_matMul (matMul_congr_left H one m m (transpose_congr_matEq hu)) hv)
-    zero_lt_one zero_lt_one
-
-theorem quadForm_congr_vec {H u₁ u₂ m : PTm n}
-    (hu : Γ ⊢[PRAAx] matEq u₁ u₂ m one) :
-    Γ ⊢[PRAAx] rationalEq (quadForm H u₁ m) (quadForm H u₂ m) :=
-  bilinearForm_congr_vec hu hu
+export RationalPositiveDefiniteInverse (bilinearForm_congr_vec quadForm_congr_vec)
 
 theorem bilinearForm_symm {H u v m : PTm n} (hSym : Γ ⊢[PRAAx] symmetric H m) :
     Γ ⊢[PRAAx] rationalEq (bilinearForm H u v m) (bilinearForm H v u m) := by

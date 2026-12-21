@@ -110,7 +110,7 @@ open RationalPositiveDefiniteInverse
   (ratInv subst_ratInv ratInv_mul_left ratInv_mul_right ratInv_congr_matEq symmetric_of_matEq_transpose
    symmetric_to_matEq_transpose bilinearForm subst_bilinearForm quadForm subst_quadForm
    short_vector_coord_box_bound stdBasisVec subst_stdBasisVec stdBasisVec_at bilinearForm_stdBasisVec
-   pd_diag_positive)
+   pd_diag_positive quadForm_congr_vec)
 open RationalMatrixDistributivity (matMul_add_left matMul_add_right)
 open RationalMatrixTraceAndProjectors
   (matSub subst_matSub matSub_congr_matEq matSub_zero_right matAdd_sub_cancel matMul_sub_left
@@ -1689,12 +1689,6 @@ theorem metricProjector_congr_cols {G V m r r' : PTm n} (hr : Γ ⊢[PRAAx] r �
   ipra_congr (metricProjector (var 0) (var 1) (var 2) (var 3) : PTm 4)
     with [.eqRefl G, .eqRefl V, .eqRefl m, hr] using [subst_metricProjector]
 
-private theorem quadForm_congr_vec {G u u' m : PTm n}
-    (h : Γ ⊢[PRAAx] matEq u u' m one) :
-    Γ ⊢[PRAAx] rationalEq (quadForm G u m) (quadForm G u' m) :=
-  matEq_at (matEq_matMul (matMul_congr_left G one m m (transpose_congr_matEq h)) h)
-    zero_lt_one zero_lt_one
-
 private theorem positive_metricGram_1x1 {G u m : PTm n}
     (hGsym : Γ ⊢[PRAAx] symmetric G m) (huPos : Γ ⊢[PRAAx] positive (quadForm G u m)) :
     Γ ⊢[PRAAx] positivePivots (metricGram G u m one) one ⋏
@@ -2990,11 +2984,12 @@ theorem colVec_identityMat_eq_stdBasisVec (m j : PTm n) (hj : Γ ⊢[PRAAx] lt j
   exact rationalEq_of_eq ((colVec_at _ _ _ _ hr).eqTrans
     ((identityMat_at _ _ _ hr hj).eqTrans (stdBasisVec_at _ _ _ hr).eqSymm))
 
-private theorem colVec_eq_subMat_colVec {B V₀ m r₀ i : PTm n}
+/-- A leading block has the same columns as the original matrix up to its width. -/
+theorem colVec_eq_subMat_colVec {B V₀ m r₀ i : PTm n}
     (hSub : Γ ⊢[PRAAx] matEq (subMat B zero zero m r₀) V₀ m r₀)
     (hi : Γ ⊢[PRAAx] lt i r₀) :
-    Γ ⊢[PRAAx] matEq (colVec B m i) (colVec V₀ m i) m one := by
-  exact colVec_congr_matEq (matEq_trans (matEq_symm (subMat_full B m r₀)) hSub) hi
+    Γ ⊢[PRAAx] matEq (colVec B m i) (colVec V₀ m i) m one :=
+  colVec_congr_matEq (matEq_trans (matEq_symm (subMat_full B m r₀)) hSub) hi
 
 /-- The `(i, i)` diagonal entry of `metricGram G V m r` equals `quadForm G (colVec V m i) m`. -/
 theorem metricGram_diag_eq_quadForm (G V m r i : PTm n) (hi : Γ ⊢[PRAAx] lt i r) :
