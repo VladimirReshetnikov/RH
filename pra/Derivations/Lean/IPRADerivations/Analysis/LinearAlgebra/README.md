@@ -305,6 +305,28 @@ then computes the valuation as `vₚ(det H) + 2 vₚ(det B)`. The
 [row-lattice bound](Local/RationalLocalOptimalCarry.lean) applies this
 to a row basis and uses integrality to bound the first summand below by zero.
 
+### Bounding a quadratic form by the trace
+
+For a column `v`, the matrix `vvᵀ` has the quadratic form `w ↦ (vᵀw)²`.
+Cauchy–Schwarz therefore gives `vvᵀ ⪯ (vᵀv)I`, where `⪯` means that
+the inequality holds on every test column. In the [trace bounds](Matrices/RationalSpectralAndTraceBounds.lean),
+`outer_le_normSq_id` proves this comparison. For any symmetric positive
+semidefinite `A`, the map `X ↦ tr(AX)` preserves this order. Applying
+it to the comparison yields
+
+```text
+vᵀ A v = tr(A vvᵀ) ≤ tr(A (vᵀv) I) = tr(A) (vᵀv).
+```
+
+The first equality follows by cycling the factors until the matrix
+inside the trace is one by one. Since `v` is arbitrary, the inequality
+gives `A ⪯ tr(A) I` even when `A` is singular.
+
+For a rectangular `V`, `trace_gram_swap` uses the same cyclicity to
+derive `tr((Vᵀ A V) B) = tr(A (V B Vᵀ))`. In particular, if `A` is
+diagonal, the right side is a weighted sum of the diagonal entries
+of `V B Vᵀ`.
+
 ### Transposes and subtraction
 
 [`RationalMatrixTranspose`](Matrices/RationalMatrixTranspose.lean) gives

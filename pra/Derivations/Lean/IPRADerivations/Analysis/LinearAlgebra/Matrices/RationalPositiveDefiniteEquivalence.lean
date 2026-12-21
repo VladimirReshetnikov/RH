@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixQuotient
 import IPRADerivations.Foundations.BoundedInduction
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalBorderMetric
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixProducts
@@ -438,16 +439,8 @@ theorem quadForm_metricGram (H V w m u : PTm n) :
     Γ ⊢[PRAAx] rationalEq (quadForm (metricGram H V m u) w u)
       (quadForm H (matMul V w m u one) m) := by
   unfold quadForm bilinearForm metricGram
-  let wT := transpose w u one
-  let VH := matMul (transpose V m u) H u m m
-  have a1 : Γ ⊢[PRAAx] _ := matMul_congr_left w one u one
-    (matEq_symm (matMul_assoc wT VH V one u m u))
-  have a2 : Γ ⊢[PRAAx] _ := matMul_assoc (matMul wT VH one u m) V w one m u one
-  have a3 : Γ ⊢[PRAAx] _ := matMul_congr_left (matMul V w m u one) one m one
-    (matEq_symm (matMul_assoc wT (transpose V m u) H one u m m))
-  have a4 : Γ ⊢[PRAAx] _ := matMul_congr_left (matMul V w m u one) one m one
-    (matMul_congr_left H one m m (matEq_symm (transpose_matMul V w m u one)))
-  exact matEq_at (ipra_chain matEq_trans [a1, a2, a3, a4]) zero_lt_one zero_lt_one
+  refine matEq_at ?_ zero_lt_one zero_lt_one
+  ipra_mat_mul [transpose_matMul (Γ := Γ) V w m u one]
 
 theorem quadForm_zeroMat (m v : PTm n) :
     Γ ⊢[PRAAx] rationalEq (quadForm (zeroMat m m) v m) scalarZero := by
@@ -1372,40 +1365,13 @@ theorem positivePivots_ratInv (H m : PTm n)
     (hSym : Γ ⊢[PRAAx] symmetric H m)
     (hPos : Γ ⊢[PRAAx] positivePivots H m) :
     Γ ⊢[PRAAx] positivePivots (ratInv H m) m := by
-  have hHnz := symmetric_positive_nonzero H m hSym hPos
-  have hIsym := ratInv_symmetric H m hSym hHnz
-  refine positivePivots_of_posDef (ratInv H m) m hIsym (.allI ?_)
-  let v : PTm (n + 1) := var 0
-  let H₁ := Syn.shift H; let m₁ := Syn.shift m
-  let Δ := Γ.map Fm.shift
-  have hSym₁ : Δ ⊢[PRAAx] symmetric H₁ m₁ := by
-    simpa only [Δ, H₁, m₁, Fm.shift, Syn.shift, subst_symmetric] using hSym.shift
-  have hPos₁ : Δ ⊢[PRAAx] positivePivots H₁ m₁ := by
-    simpa only [Δ, H₁, m₁, Fm.shift, Syn.shift, subst_positivePivots] using hPos.shift
-  have hNz₁ : Δ ⊢[PRAAx] nonzero (determinant H₁ m₁) := symmetric_positive_nonzero H₁ m₁ hSym₁ hPos₁
-  let w := matMul (ratInv H₁ m₁) v m₁ m₁ one
-  have hHw : Δ ⊢[PRAAx] matEq (matMul H₁ w m₁ m₁ one) v m₁ one :=
-    matMul_inverse_pair_left v one (ratInv_mul_right H₁ m₁ hNz₁)
-  have hQeq : Δ ⊢[PRAAx] rationalEq (quadForm H₁ w m₁) (quadForm (Syn.shift (ratInv H m)) v m₁) := by
-    have t1 : Δ ⊢[PRAAx] rationalEq (quadForm H₁ w m₁) (quadForm (ratInv H₁ m₁) v m₁) := by
-      unfold quadForm bilinearForm
-      have a0 : Δ ⊢[PRAAx] _ := matMul_assoc (transpose w m₁ one) H₁ w one m₁ m₁ one
-      have a1 := matMul_congr_right (transpose w m₁ one) one m₁ one hHw
-      have a2 : Δ ⊢[PRAAx] _ := matMul_congr_left v one m₁ one
-        (transpose_matMul (ratInv H₁ m₁) v m₁ m₁ one)
-      have a3 : Δ ⊢[PRAAx] _ := matMul_congr_left v one m₁ one
-        (matMul_congr_right (transpose v m₁ one) one m₁ m₁
-          (symmetric_to_matEq_transpose (ratInv_symmetric H₁ m₁ hSym₁ hNz₁)))
-      exact matEq_at (ipra_chain matEq_trans [a0, a1, a2, a3]) zero_lt_one zero_lt_one
-    simpa only [H₁, m₁, Syn.shift, subst_ratInv] using t1
-  refine .orE (posDef_at (posDef_of_positivePivots H₁ m₁ hSym₁ hPos₁) (v := w)) ?_ ?_
-  · refine .orI₁ ?_
-    have hw0 := matEq_zeroMat_of_vecZero (Γ := vecZero w m₁ :: Δ) Prf.hyp0
-    have hv0 : (vecZero w m₁ :: Δ) ⊢[PRAAx] matEq v (zeroMat m₁ one) m₁ one :=
-      ipra_chain matEq_trans [matEq_symm hHw.wk, matMul_congr_right H₁ m₁ m₁ one hw0,
-        matMul_zero_right m₁ m₁ one H₁]
-    exact vecZero_congr_matEq (matEq_symm hv0) (vecZero_zeroMat m₁)
-  · refine .orI₂ (positive_of_rationalEq Prf.hyp0 hQeq.wk)
+  have hnz := symmetric_positive_nonzero H m hSym hPos
+  have right := ratInv_mul_right H m hnz
+  have pulled := RationalOrthogonalBasis.positivePivots_metricGram_of_leftInv
+    H H (ratInv H m) m m hSym hPos right
+  refine positivePivots_congr_matEq ?_ pulled
+  unfold metricGram
+  ipra_mat_mul [right, symmetric_to_matEq_transpose (ratInv_symmetric H m hSym hnz)]
 
 theorem positivePivots_metricGram_of_inj (H V m u : PTm n)
     (hSym : Γ ⊢[PRAAx] symmetric H m)
