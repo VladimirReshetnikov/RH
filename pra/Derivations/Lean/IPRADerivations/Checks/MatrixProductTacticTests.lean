@@ -46,6 +46,31 @@ example (hm : Γ ⊢[PRAAx] lt zero m) (hk : Γ ⊢[PRAAx] lt zero k) : Γ ⊢[P
 
 end
 
+-- The two products have different inner dimensions, one of them zero.
+example : Γ ⊢[PRAAx]
+    matMul (matMul A B m zero r) C m r s ≐ matMul A (matMul B C zero r s) m zero s := by
+  ipra_mat_mul
+
+-- A hypothesis about values suffices for equality of generated products.
+example (h : Γ ⊢[PRAAx] matEq A B m k) :
+    Γ ⊢[PRAAx] matMul (identityMat m) A m m k ≐ matMul B (identityMat k) m k k := by
+  fail_if_success ipra_mat_mul
+  -- The outer dimensions must match even when the differing factor is a unit.
+  fail_if_success
+    have _ : Γ ⊢[PRAAx] matMul (identityMat m) A m m k ≐ matMul B (identityMat r) m r r := by
+      ipra_mat_mul [h]
+  ipra_mat_mul [h]
+
+-- An arbitrary table can contain noncanonical fraction codes and unused tails.
+example (h : Γ ⊢[PRAAx] matEq A B m k) : Γ ⊢[PRAAx] matEq A B m k := by
+  fail_if_success have _ : Γ ⊢[PRAAx] A ≐ B := by ipra_mat_mul [h]
+  ipra_mat_mul [h]
+
+-- Cancelling a unit against a raw endpoint proves only entrywise agreement.
+example : Γ ⊢[PRAAx] matEq (matMul (identityMat m) A m m k) A m k := by
+  fail_if_success have _ : Γ ⊢[PRAAx] matMul (identityMat m) A m m k ≐ A := by ipra_mat_mul
+  ipra_mat_mul
+
 -- The three dimensions can be different.
 example : Γ ⊢[PRAAx] matEq
     (matMul (matMul (identityMat m) A m m k) (matMul B (identityMat r) k r r) m k r)

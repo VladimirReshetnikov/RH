@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.MatrixProductTactic
-import IPRADerivations.Analysis.LinearAlgebra.Local.RationalMatrixAlgebra
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixProductCode
 
 /-!
 # Rectangular matrices modulo provable equality of their entries
@@ -82,11 +82,20 @@ open Lean Elab Tactic
 /-- Prove a rectangular `matEq` by associativity, identity laws and the
 given `matEq` derivations, used left to right. For example,
 `ipra_mat_mul [hAB, hCD]` rewrites either pair inside longer products.
-Use `matEq_symm h` to reverse a hypothesis. -/
+Use `matEq_symm h` to reverse a hypothesis.
+
+The tactic also proves equality of the entire codes when both sides are
+`matMul` terms with the same output dimensions. A product has canonical
+entries and a fixed table shape, so `product_code` applies even if the
+inner dimensions differ. -/
 syntax "ipra_mat_mul" (" [" term,+ "]")? : tactic
 
 elab_rules : tactic
   | `(tactic| ipra_mat_mul $[[$hs,*]]?) => do
+    let (_, _, goal) ← SequentMeta.parsePrfGoal (← getMainGoal)
+    if (SequentMeta.matchFmEq? goal.consumeMData).isSome then
+      -- Match the two product heads without unfolding any entry programs.
+      evalTactic (← `(tactic| with_reducible apply product_code))
     let reduce ← `(tactic| apply derive_of_post)
     MatrixProductTactic.prove (← `(post)) reduce
       #[← `(view_mul), ← `(view_unit), ← `(assoc), ← `(unit_mul)] (hs.map (·.getElems) |>.getD #[])

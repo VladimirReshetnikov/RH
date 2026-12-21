@@ -462,6 +462,21 @@ substitute adjacent factors anywhere in a product. For instance, in
 ipra_mat_mul [ha, hb, hx]
 ```
 
+When both sides are products with the same outer dimensions, the
+tactic also proves equality of their actual codes. For instance, given
+`h : Γ ⊢[PRAAx] matEq A B m k`, the two products below are equal even
+though their inner dimensions can differ.
+
+```lean
+example (h : Γ ⊢[PRAAx] matEq A B m k) :
+    Γ ⊢[PRAAx] matMul (identityMat m) A m m k ≐ matMul B (identityMat k) m k k := by
+  ipra_mat_mul [h]
+```
+
+For an arbitrary code `A`, use `matEq` to remove the identity from
+`matMul (identityMat m) A m m k`. A value-preserving simplification can
+discard hidden tails or reduce fractions in `A`.
+
 The rational and Gaussian [matrix product tactics](Matrices/MatrixProductTactic.lean)
 infer the proof context from the goal. For example, `ipra_mat_mul
 [transpose_transpose A m k]` rewrites a double transpose inside a product
