@@ -1,4 +1,4 @@
-import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.RationalOrderLaws
+import IPRADerivations.Analysis.RationalArithmetic.Powers.RationalPowerBounds.RationalPowerOrder
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCoordinateEmbedding
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.NaturalProducts
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixExpressions
@@ -85,8 +85,8 @@ open RationalMatrixTraceAndProjectors
 open RationalOrthogonalBasis
   (positivePivots_zero positivePivots_congr positivePivots_congr_matEq positivePivots_one_iff
    positivePivots_bordered_mp positivePivots_bordered_mpr positive_congr positive_nonneg
-   positive_of_rationalEq positive_of_le_pos positive_left_of_mul_pos subMat_residual_eq_blockSchur
-   subMat_full symmetric_congr_matEq)
+   positive_of_rationalEq positive_of_le_pos subMat_residual_eq_blockSchur subMat_full
+   symmetric_congr_matEq)
 open RationalCoordinateProjection (restriction)
 open RationalPositiveDefiniteEquivalence
   (metricGram_restriction interval_restriction posSemiDef_congr_matEq posSemiDef_metricGram posSemiDef
@@ -184,40 +184,12 @@ theorem determinant_one (S : PTm n) :
     (rationalEq_recode (cell S zero zero)))
   exact ipra_chain rationalEq_trans [hDetEq, hScale, hProd1]
 
-theorem positive_right_of_mul_pos {a b : PTm n}
-    (hab : Γ ⊢[PRAAx] positive (multiply a b)) (ha : Γ ⊢[PRAAx] positive a) :
-    Γ ⊢[PRAAx] positive b :=
-  positive_left_of_mul_pos (positive_congr (multiply_commutative a b) hab) ha
-
-theorem positive_power (a k : PTm n) (ha : Γ ⊢[PRAAx] positive a) :
-    Γ ⊢[PRAAx] positive (power a k) := by
-  let a₁ := Syn.shift a
-  let invFm : Fm PTm (n + 1) := positive (power a₁ (var 0))
-  have hAll : Γ ⊢[PRAAx] .all invFm := by
-    ipra_binduct_all
-    · dsimp only [invFm, a₁]
-      simp only [subst_positive, subst_power, Syn.subst_var, Syn.inst_zero, subst_inst_shift]
-      exact positive_congr (power_zero a).eqSymm (scalar_one_positive (Γ := Γ))
-    · dsimp only [invFm, a₁]
-      simp only [subst_positive, subst_power, subst_repl_shift, PTm.subst_succ, Syn.subst_var]
-      let Δ := invFm :: Γ.map Fm.shift
-      have ha₁ : Δ ⊢[PRAAx] positive a₁ := by
-        simpa only [Δ, a₁, Fm.shift, Syn.shift, subst_positive] using ha.shift.wk
-      exact positive_congr (power_succ a₁ (var 0)).eqSymm
-        (positive_mul (Prf.hyp0 : Δ ⊢[PRAAx] positive (power a₁ (var 0))) ha₁)
-  have he := hAll.allE k
-  simpa only [invFm, a₁, subst_positive, subst_power, Syn.subst_var, Syn.inst_zero, subst_inst_shift]
-    using he
-
-theorem rationalLE_mul_pos_left {c a b : PTm n}
-    (hc : Γ ⊢[PRAAx] positive c) (h : Γ ⊢[PRAAx] rationalLE a b) :
-    Γ ⊢[PRAAx] rationalLE (multiply c a) (multiply c b) :=
-  RationalArithmetic.multiply_monotone c a b (le_of_lt hc) h
-
+export RationalOrderLaws (positive_right_of_mul_pos rationalLE_mul_pos_left)
+export RationalPowerOrder (positive_power)
 theorem rationalLE_cancel_pos_left {c a b : PTm n}
     (hc : Γ ⊢[PRAAx] positive c) (h : Γ ⊢[PRAAx] rationalLE (multiply c a) (multiply c b)) :
     Γ ⊢[PRAAx] rationalLE a b :=
-  RationalPositiveDefiniteInverse.cancel_positive_rationalLE hc h
+  RationalOrderLaws.cancel_positive_rationalLE hc h
 
 /-! ## Section 1: Sylvester's Leading-Principal-Minor Criterion -/
 

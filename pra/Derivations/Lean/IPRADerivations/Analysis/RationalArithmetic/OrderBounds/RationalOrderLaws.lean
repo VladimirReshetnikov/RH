@@ -17,18 +17,18 @@ open LeanProofs.IPRA (one)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open GaussianRationalSyntheticBounds (natCode natCode_represents add_monotone)
 open RationalAlgebra
-  (multiply_congr multiply_associative multiply_monotone₂ positive_product)
+  (multiply_congr multiply_commutative multiply_associative multiply_monotone₂ positive_product)
 open RationalArgmin
   (rationalLE rationalEq rationalLE_congr reflexive transitive antisymm eq_le denominator_positive)
 open RationalArithmetic
   (add multiply negative represents order_of_representations multiply_monotone)
 open RationalDivision
   (subtract reciprocal positive rationalEq_of_eq rationalEq_symm rationalEq_trans rationalEq_recode
-   rationalEq_add_zero_right subtract_self add_subtract_cancel_left multiply_one_left
+   rationalEq_add_zero_right subtract_self add_subtract_cancel_left multiply_zero_right multiply_one_left
    multiply_reciprocal_left reciprocal_represents reciprocal_nonzero positive_nonzero)
 open RationalGaussianEmbedding (scalarZero)
-open RationalNonzero (nonzero_or_rationalEq_zero not_nonzero_of_rationalEq_zero)
-open RationalPrimeValuation (nonzero nonzero_multiply)
+open RationalNonzero (nonzero_of_rationalEq nonzero_or_rationalEq_zero not_nonzero_of_rationalEq_zero)
+open RationalPrimeValuation (nonzero nonzero_left nonzero_multiply)
 open RationalRepresentationOrder
   (nonneg_num_of_rationalLE_zero rationalLE_zero_of_nonneg_num rationalEq_zero_of_num_eq)
 open RationalRepresentations (represents_self represents_multiply)
@@ -143,6 +143,55 @@ theorem cancel_positive_rationalLE {k x y : PTm n}
         (multiply_one_left u))
   exact rationalLE_of_rationalEq (cancel x) (cancel y)
     (multiply_monotone _ _ _ (le_of_lt (positive_reciprocal hk)) h)
+
+theorem not_positive_of_le_zero {a : PTm n} {φ : Fm PTm n}
+    (hle : Γ ⊢[PRAAx] rationalLE a scalarZero) (hp : Γ ⊢[PRAAx] positive a) :
+    Γ ⊢[PRAAx] φ :=
+  not_nonzero_of_rationalEq_zero (antisymm hle (positive_nonneg hp)) (positive_nonzero hp)
+
+theorem not_positive_of_rationalEq_zero {a : PTm n} {φ : Fm PTm n}
+    (hz : Γ ⊢[PRAAx] rationalEq a scalarZero) (hp : Γ ⊢[PRAAx] positive a) :
+    Γ ⊢[PRAAx] φ :=
+  not_nonzero_of_rationalEq_zero hz (positive_nonzero hp)
+
+theorem positive_of_rationalEq {a b : PTm n}
+    (ha : Γ ⊢[PRAAx] positive a) (h : Γ ⊢[PRAAx] rationalEq a b) :
+    Γ ⊢[PRAAx] positive b :=
+  positive_of_nonzero_nonneg (nonzero_of_rationalEq (positive_nonzero ha) (rationalEq_symm h))
+    (transitive (positive_nonneg ha) (eq_le h))
+
+theorem positive_of_le_pos {a b : PTm n}
+    (ha : Γ ⊢[PRAAx] positive a) (hle : Γ ⊢[PRAAx] rationalLE a b) :
+    Γ ⊢[PRAAx] positive b :=
+  .orE (RationalNonzero.nonzero_or_rationalEq_zero b)
+    (positive_of_nonzero_nonneg Prf.hyp0 (transitive (positive_nonneg ha) hle).wk)
+    (not_positive_of_le_zero (transitive hle.wk (eq_le Prf.hyp0)) ha.wk)
+
+theorem positive_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b)
+    (ha : Γ ⊢[PRAAx] positive a) : Γ ⊢[PRAAx] positive b :=
+  positive_of_rationalEq ha (rationalEq_of_eq h)
+
+theorem positive_square_of_nonzero {a : PTm n} (ha : Γ ⊢[PRAAx] nonzero a) :
+    Γ ⊢[PRAAx] positive (multiply a a) :=
+  positive_of_nonzero_nonneg (nonzero_multiply ha ha) (sq_nonneg a)
+
+theorem positive_left_of_mul_pos {a b : PTm n}
+    (hab : Γ ⊢[PRAAx] positive (multiply a b)) (hb : Γ ⊢[PRAAx] positive b) :
+    Γ ⊢[PRAAx] positive a :=
+  positive_of_nonzero_nonneg (nonzero_left (positive_nonzero hab))
+    (cancel_positive_rationalLE hb
+      (rationalLE_congr (multiply_zero_right b).eqSymm (multiply_commutative a b)
+        (positive_nonneg hab)))
+
+theorem positive_right_of_mul_pos {a b : PTm n}
+    (hab : Γ ⊢[PRAAx] positive (multiply a b)) (ha : Γ ⊢[PRAAx] positive a) :
+    Γ ⊢[PRAAx] positive b :=
+  positive_left_of_mul_pos (positive_congr (multiply_commutative a b) hab) ha
+
+theorem rationalLE_mul_pos_left {c a b : PTm n}
+    (hc : Γ ⊢[PRAAx] positive c) (h : Γ ⊢[PRAAx] rationalLE a b) :
+    Γ ⊢[PRAAx] rationalLE (multiply c a) (multiply c b) :=
+  RationalArithmetic.multiply_monotone c a b (le_of_lt hc) h
 
 theorem rationalLE_of_add_nonneg {a b d : PTm n}
     (hd : Γ ⊢[PRAAx] rationalLE scalarZero d) (heq : Γ ⊢[PRAAx] rationalEq (add a d) b) :

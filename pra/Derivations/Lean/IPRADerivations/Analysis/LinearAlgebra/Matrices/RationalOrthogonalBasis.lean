@@ -64,8 +64,7 @@ open RationalAlgebra
   (add_congr multiply_congr add_commutative add_associative multiply_commutative multiply_associative
    positive_product)
 open RationalArgmin
-  (rationalLE rationalEq subst_rationalLE subst_rationalEq antisymm transitive eq_le
-   rationalLE_congr rationalEq_congr)
+  (rationalLE rationalEq subst_rationalLE subst_rationalEq rationalLE_congr rationalEq_congr)
 open RationalArithmetic (add multiply negative recode represents order_of_representations
   subst_add subst_multiply subst_negative)
 open RationalRepresentations (represents_self represents_add)
@@ -84,9 +83,9 @@ open RationalDeterminantGramMatrix (gramMatrix subst_gramMatrix)
 open RationalDivision
   (divide subtract reciprocal positive subst_divide subst_subtract subst_reciprocal subst_positive
    rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans rationalEq_recode
-   subtract_rationalEq_congr add_zero_left add_zero_right add_subtract_cancel
-   subtract_self multiply_zero_left multiply_zero_right multiply_one_right divide_self divide_zero_left
-   multiply_divide_cancel divide_multiply_right divide_congr add_rationalEq_congr multiply_rationalEq_congr
+   subtract_rationalEq_congr add_zero_left add_zero_right add_subtract_cancel subtract_self
+   multiply_zero_left multiply_one_right divide_self divide_zero_left multiply_divide_cancel
+   divide_multiply_right divide_congr add_rationalEq_congr multiply_rationalEq_congr
    subtract_rationalEq_congr positive_nonzero rationalEq_zero_of_zabs_eq_zero)
 open RationalGaussianEmbedding
   (scalarZero scalarOne subst_scalarZero subst_scalarOne embed_congr embed_eq_iff embed_multiply)
@@ -124,7 +123,7 @@ open RationalMetricTraceInequalities
    subst_orthProjector selfAdjoint_congr_matEq selfAdjoint_reverse_product selfAdjoint_zero selfAdjoint_add
    selfAdjoint_sub hsNormSq_nonneg matTrace_selfAdjoint_sq_eq_hsNormSq orthProjector_metricProjector
    matrix_greedy_energy_contraction)
-open RationalPrimeValuation (nonzero nonzero_left nonzero_multiply subst_nonzero)
+open RationalPrimeValuation (nonzero subst_nonzero)
 open RationalNonzero (nonzero_of_rationalEq not_nonzero_of_rationalEq_zero)
 open RationalSupMetric (numeratorOf denominatorOf subst_numeratorOf subst_denominatorOf)
 open RationalFiniteSum (sum subst_sum term)
@@ -147,57 +146,21 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
     Syn.shift (one : PTm k) = (one : PTm (k + 1)) := by
   simp [Syn.shift, one, PTm.subst_succ, PTm.subst_zero]
 
-theorem positive_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b)
-    (ha : Γ ⊢[PRAAx] positive a) : Γ ⊢[PRAAx] positive b := by
-  ipra_eqSubsts (positive (var 0) : Fm PTm 1) with [h] from ha using [subst_positive]
+export RationalOrderLaws
+  (positive_congr not_positive_of_le_zero not_positive_of_rationalEq_zero positive_of_rationalEq
+   positive_of_le_pos positive_square_of_nonzero positive_left_of_mul_pos)
 
 theorem positive_nonneg {a : PTm n} (ha : Γ ⊢[PRAAx] positive a) :
     Γ ⊢[PRAAx] rationalLE scalarZero a :=
   RationalOrderLaws.positive_nonneg ha
-
-theorem not_positive_of_le_zero {a : PTm n} {φ : Fm PTm n}
-    (hle : Γ ⊢[PRAAx] rationalLE a scalarZero) (hp : Γ ⊢[PRAAx] positive a) :
-    Γ ⊢[PRAAx] φ :=
-  not_nonzero_of_rationalEq_zero (antisymm hle (positive_nonneg hp)) (positive_nonzero hp)
-
-theorem not_positive_of_rationalEq_zero {a : PTm n} {φ : Fm PTm n}
-    (hz : Γ ⊢[PRAAx] rationalEq a scalarZero) (hp : Γ ⊢[PRAAx] positive a) :
-    Γ ⊢[PRAAx] φ :=
-  not_nonzero_of_rationalEq_zero hz (positive_nonzero hp)
 
 theorem positive_of_nonneg_nonzero {a : PTm n}
     (hnn : Γ ⊢[PRAAx] rationalLE scalarZero a) (hnz : Γ ⊢[PRAAx] nonzero a) :
     Γ ⊢[PRAAx] positive a :=
   RationalOrderLaws.positive_of_nonzero_nonneg hnz hnn
 
-theorem positive_of_rationalEq {a b : PTm n}
-    (ha : Γ ⊢[PRAAx] positive a) (h : Γ ⊢[PRAAx] rationalEq a b) :
-    Γ ⊢[PRAAx] positive b :=
-  positive_of_nonneg_nonzero (transitive (positive_nonneg ha) (eq_le h))
-    (nonzero_of_rationalEq (positive_nonzero ha) (rationalEq_symm h))
-
-theorem positive_of_le_pos {a b : PTm n}
-    (ha : Γ ⊢[PRAAx] positive a) (hle : Γ ⊢[PRAAx] rationalLE a b) :
-    Γ ⊢[PRAAx] positive b :=
-  .orE (RationalNonzero.nonzero_or_rationalEq_zero b)
-    (positive_of_nonneg_nonzero (transitive (positive_nonneg ha) hle).wk Prf.hyp0)
-    (not_positive_of_le_zero (transitive hle.wk (eq_le Prf.hyp0)) ha.wk)
-
 theorem square_nonneg (a : PTm n) : Γ ⊢[PRAAx] rationalLE scalarZero (multiply a a) :=
   RationalOrderLaws.sq_nonneg a
-
-theorem positive_square_of_nonzero {a : PTm n} (ha : Γ ⊢[PRAAx] nonzero a) :
-    Γ ⊢[PRAAx] positive (multiply a a) :=
-  positive_of_nonneg_nonzero (square_nonneg a) (nonzero_multiply ha ha)
-
-theorem positive_left_of_mul_pos {a b : PTm n}
-    (hab : Γ ⊢[PRAAx] positive (multiply a b)) (hb : Γ ⊢[PRAAx] positive b) :
-    Γ ⊢[PRAAx] positive a :=
-  positive_of_nonneg_nonzero
-    (RationalOrderLaws.cancel_positive_rationalLE hb
-      (rationalLE_congr (multiply_zero_right b).eqSymm (multiply_commutative a b)
-        (positive_nonneg hab)))
-    (nonzero_left (positive_nonzero hab))
 
 theorem divide_rationalEq_congr {a a' b b' : PTm n}
     (hb : Γ ⊢[PRAAx] nonzero b)
