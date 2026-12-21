@@ -64,6 +64,7 @@ example (h : Γ ⊢[PRAAx] matEq A B m k) :
 -- An arbitrary table can contain noncanonical fraction codes and unused tails.
 example (h : Γ ⊢[PRAAx] matEq A B m k) : Γ ⊢[PRAAx] matEq A B m k := by
   fail_if_success have _ : Γ ⊢[PRAAx] A ≐ B := by ipra_mat_mul [h]
+  fail_if_success have _ : Γ ⊢[PRAAx] A ≐ B := by ipra_mat_expr [h]
   ipra_mat_mul [h]
 
 -- Cancelling a unit against a raw endpoint proves only entrywise agreement.
@@ -186,6 +187,13 @@ example (c : PTm n) : Γ ⊢[PRAAx] matEq
     (scaleMat c (matSub A (matAdd A B m k) m k) m k) (matNeg (scaleMat c B m k) m k) m k := by
   ipra_mat_expr
 
+-- The output shape suffices for equality of product codes, even for r ≠ k.
+example (c : PTm n) (h : Γ ⊢[PRAAx] matEq (matMul B C k r k) (scalarMat c k) k k) :
+    Γ ⊢[PRAAx] matMul (matMul A B m k r) (matMul C D r k s) m r s ≐
+      matMul (scaleMat c A m k) D m k s := by
+  fail_if_success ipra_mat_expr
+  ipra_mat_expr [h]
+
 -- A split injection is killed by the complementary projector.
 example (h : Γ ⊢[PRAAx] matEq (matMul B A k m k) (identityMat k) k k) :
     Γ ⊢[PRAAx] matEq (matMul (matSub (identityMat m) (matMul A B m k m) m m) A m m k)
@@ -205,10 +213,19 @@ example (h : Γ ⊢[PRAAx] same (rightMap B C k r k) (matId k) k k) :
       (rightMap A D m k s) m s := by
   ipra_gauss_mat_mul [h]
 
+example (h : Γ ⊢[PRAAx] same (rightMap B C k r k) (matId k) k k) :
+    Γ ⊢[PRAAx] rightMap (rightMap A B m k r) (rightMap C D r k s) m r s ≐
+      rightMap A D m k s := by
+  fail_if_success ipra_gauss_mat_mul
+  ipra_gauss_mat_mul [h]
+
 -- The unit law on raw Gaussian entries needs a canonical endpoint.
 example : (Γ ⊢[PRAAx] canonicalCells A m k) →
     (Γ ⊢[PRAAx] same (rightMap A (matId k) m k k) A m k) := by
   intro hA
+  -- Canonical cells alone say nothing about extra rows or columns.
+  fail_if_success
+    have _ : Γ ⊢[PRAAx] rightMap A (matId k) m k k ≐ A := by ipra_gauss_mat_mul
   fail_if_success
     clear hA
     ipra_gauss_mat_mul

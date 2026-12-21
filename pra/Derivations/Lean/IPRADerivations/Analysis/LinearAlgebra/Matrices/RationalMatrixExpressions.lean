@@ -218,7 +218,8 @@ products. Move scalar factors outside products and through sums, preserving
 the order of nested scalings. Apply the given `matEq` rules left to right, then collect like
 terms using the additive group of each shape. Use `transpose_congr_matEq h`
 for the transposed form of a hypothesis. For products alone, `ipra_mat_mul`
-avoids expanding sums. -/
+avoids expanding sums. Either tactic also proves equality of the entire
+codes when both sides are products with the same output dimensions. -/
 syntax "ipra_mat_expr" (" [" term,+ "]")? : tactic
 
 elab_rules : tactic
@@ -234,5 +235,6 @@ elab_rules : tactic
     MatrixProductTactic.prove (← `(post)) (← `(tactic| apply derive_of_post))
       (laws ++ cleanup) (hs.map (·.getElems) |>.getD #[]) cleanup
       (some (← `(tactic| (simp -failIfUnchanged only [view_zero] <;> abel1))))
+      (productCode := some (← `(RationalMatrixAlgebra.product_code)))
 
 end LeanProofs.IPRA.Analysis.RationalMatrixQuotient

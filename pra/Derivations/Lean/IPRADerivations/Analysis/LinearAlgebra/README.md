@@ -787,7 +787,10 @@ group. The tactic pushes transposes through products in reverse order,
 distributes multiplication over sums and differences, and rewrites products
 using the supplied hypotheses. Mathlib's `abel1` then collects like terms.
 Equality in this quotient gives a derivation of `matEq` in the original
-iPRA context.
+iPRA context. When both sides are products, the tactic also handles
+equality of their codes. If `BC = cI`, then `ipra_mat_expr [h]` can prove
+that `(AB)(CD)` and `(cA)D` have the same code, even if the two outer
+multiplications sum over different numbers of columns.
 
 For example, if `h` proves `BA = I`, then `ipra_mat_expr [h]` proves
 `(I − AB)A = 0` by reducing the left side to `A − A(BA)` and then to
@@ -824,6 +827,9 @@ the identity recodes each entry, and `same` compares the actual codes.
 For instance, to prove `A I = A` this way, provide a local derivation of
 `canonicalCells A M N`. For a product such as `(A B) I = A B`, the tactic
 can prove canonicality of both sides without assumptions on `A` or `B`.
+It can also prove equality of the entire codes of two `rightMap` products
+of the same output shape. A proof of `canonicalCells` for an arbitrary
+matrix leaves its entries outside the rectangle unconstrained.
 
 The [rectangular zero laws](Matrices/GaussianKroneckerOperations.lean)
 `rightMap_zero_left` and `rightMap_zero_right` apply even to raw entries.

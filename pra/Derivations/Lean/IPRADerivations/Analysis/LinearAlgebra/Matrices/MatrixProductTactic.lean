@@ -16,14 +16,21 @@ open Lean Elab Tactic
 
 /-- Normalize both the new equations and the goal in the same quotient,
 then substitute the supplied equations. Optional cleanup laws simplify
-the result of a substitution, for example a product containing zero. -/
+the result of a substitution, for example a product containing zero.
+For a goal about entire product codes, first use the representation's
+extensionality theorem to reduce it to the same entrywise relation. -/
 def prove (post : Term) (reduce : TSyntax `tactic) (laws facts : Array Term)
-    (afterRules : Array Term := #[]) (discharge : Option (TSyntax `tactic) := none) :
+    (afterRules : Array Term := #[]) (discharge : Option (TSyntax `tactic) := none)
+    (productCode : Option Term := none) :
     TacticM Unit := focus do
   -- A context-free rule such as transpose_transpose cannot infer its
   -- sequent from its matrix arguments. Give post the goal's context
   -- before elaborating the supplied rule, including inside binders.
-  let (_, Γ, _) ← SequentMeta.parsePrfGoal (← getMainGoal)
+  let (_, Γ, goal) ← SequentMeta.parsePrfGoal (← getMainGoal)
+  if let some ext := productCode then
+    if (SequentMeta.matchFmEq? goal.consumeMData).isSome then
+      -- Match only the outer products. Expanding their table programs is expensive.
+      evalTactic (← `(tactic| with_reducible apply $ext:term))
   let ctx ← withMainContext do Term.exprToSyntax Γ
   let mut ids : Array Ident := #[]
   for h in facts do

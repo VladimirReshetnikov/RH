@@ -107,11 +107,21 @@ theorem derive_of_post {A B : PTm n} (ha : Γ ⊢[PRAAx] canonicalCells A M N)
     Γ ⊢[PRAAx] same A B M N :=
   derive ha hb (by simpa only [mul_unit] using h (unit Γ N))
 
+/-- Gaussian products are generated tables. Agreement of the entries
+determines the entire code, even when the inner dimensions differ. -/
+theorem product_code {A B C D : PTm n}
+    (h : Γ ⊢[PRAAx] same (rightMap A B M N K) (rightMap C D M P K) M K) :
+    Γ ⊢[PRAAx] rightMap A B M N K ≐ rightMap C D M P K :=
+  (GaussianRightMapCode.coordinate_right_map A B M N K).eqSymm.eqTrans
+    (((SpreadMatrixTrace.same_iff_coordinates _ _ _ _).iffMpr h).eqTrans
+      (GaussianRightMapCode.coordinate_right_map C D M P K))
+
 open Lean Elab Tactic
 
 /-- Use `same` derivations to rewrite products of Gaussian matrices.
 The goal compares actual entry codes. Each side must be a product, an
-identity, or a matrix with a local proof of `canonicalCells`. -/
+identity, or a matrix with a local proof of `canonicalCells`. When both
+sides are products, the goal may also compare the entire codes. -/
 syntax "ipra_gauss_mat_mul" (" [" term,+ "]")? : tactic
 
 elab_rules : tactic
@@ -124,6 +134,7 @@ elab_rules : tactic
     let reduce ← `(tactic| refine derive_of_post (by $canonical:tactic) (by $canonical:tactic) ?_)
     MatrixProductTactic.prove (← `(post)) reduce
       #[← `(view_mul), ← `(view_unit), ← `(assoc), ← `(unit_mul)] (hs.map (·.getElems) |>.getD #[])
+      (productCode := some (← `(product_code)))
 
 #print axioms derive_of_post
 #print axioms derive

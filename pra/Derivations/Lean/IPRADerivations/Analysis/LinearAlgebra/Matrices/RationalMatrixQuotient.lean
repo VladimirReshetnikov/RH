@@ -92,12 +92,9 @@ syntax "ipra_mat_mul" (" [" term,+ "]")? : tactic
 
 elab_rules : tactic
   | `(tactic| ipra_mat_mul $[[$hs,*]]?) => do
-    let (_, _, goal) ← SequentMeta.parsePrfGoal (← getMainGoal)
-    if (SequentMeta.matchFmEq? goal.consumeMData).isSome then
-      -- Match the two product heads without unfolding any entry programs.
-      evalTactic (← `(tactic| with_reducible apply product_code))
     let reduce ← `(tactic| apply derive_of_post)
     MatrixProductTactic.prove (← `(post)) reduce
       #[← `(view_mul), ← `(view_unit), ← `(assoc), ← `(unit_mul)] (hs.map (·.getElems) |>.getD #[])
+      (productCode := some (← `(product_code)))
 
 end LeanProofs.IPRA.Analysis.RationalMatrixQuotient
