@@ -50,6 +50,7 @@ set_option maxHeartbeats 800000
 namespace LeanProofs.IPRA.Analysis.RationalStarAlgebraTraceForm
 
 open_ipra
+open LeanProofs.IPRA.InductTactics (subst_one up_up_one)
 open RationalRepresentationOrder (scalar_one_nonzero)
 open LeanProofs.IPRA.Order (zero_lt_one)
 open LeanProofs.IPRA (one)
@@ -126,39 +127,12 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-! ## Section 0: Helpers, Rational `matMul` Sum Bridge, Column Slices, and Trace Conjugation -/
 
-private theorem up_var_zero {k l : ℕ} (σ : Fin k → PTm l) : Syn.up σ 0 = var 0 := by
-  simp only [Syn.up_zero]
-
-private theorem up2_var_one {k l : ℕ} (σ : Fin k → PTm l) :
-    Syn.up (Syn.up σ) 1 = var 1 := by
-  have hk : (1 : Fin (k + 2)) = Fin.succ 0 := Fin.ext (by simp [Nat.mod_eq_of_lt])
-  have hl : Fin.succ (0 : Fin (l + 1)) = 1 := Fin.ext (by simp [Nat.mod_eq_of_lt])
-  rw [hk, Syn.up_succ, Syn.up_zero, Syn.shift, Syn.subst_var, hl]
-
-private theorem fin_succ_zero_eq_one {k : ℕ} :
-    (Fin.succ (0 : Fin (k + 1))) = (1 : Fin (k + 2)) :=
-  Fin.ext (by simp [Nat.mod_eq_of_lt])
-
-private theorem subst_up2_shift2 {l : ℕ} (σ : Fin n → PTm l) (t : PTm n) :
-    Syn.subst (Syn.up (Syn.up σ)) (Syn.shift (Syn.shift t)) =
-      Syn.shift (Syn.shift (Syn.subst σ t)) := by
-  rw [subst_up_shift, subst_up_shift]
-
-private theorem up_inst_var_one {k : ℕ} (t : PTm k) :
-    Syn.up (Syn.inst t) 1 = Syn.shift t := by
-  have h1 : (1 : Fin (k + 2)) = Fin.succ 0 := Fin.ext (by simp [Nat.mod_eq_of_lt])
-  rw [h1, Syn.up_succ, Syn.inst_zero]
-
 private theorem scalarZero_wellFormed : Γ ⊢[PRAAx] wellFormed (scalarZero : PTm n) :=
   normalize_well_formed (ZT.ofNat zero) one (le_refl one)
 
-@[simp] private theorem subst_one {l : ℕ} (σ : Fin n → PTm l) :
-    Syn.subst σ (one : PTm n) = one := by
-  simp only [one, PTm.subst_succ, PTm.subst_zero]
-
 private theorem congrRecode {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) :
     Γ ⊢[PRAAx] recode a ≐ recode b := by
-  ipra_congr (recode (var 0) : PTm 1) with [h] using [subst_recode]
+  ipra_congr_app recode [h] using [subst_recode]
 
 private theorem mul_middle_swap (a b c : PTm n) :
     Γ ⊢[PRAAx] rationalEq (multiply a (multiply b c)) (multiply b (multiply a c)) :=
@@ -242,7 +216,7 @@ private theorem ratSum_single (f : PTm 2) (N k x : PTm n)
           have hs := hOff.shift
           simp only [Fm.shift, Fm.subst_all, Fm.subst_imp, subst_lt, LeanProofs.IPRA.subst_neg,
             Fm.subst_eq, subst_rationalEq, subst_term, subst_scalarZero, Syn.subst_var,
-            up_var_zero, subst_up_shift] at hs
+            Syn.up_zero, subst_up_shift] at hs
           exact hs
         have h1 : Γ.map Fm.shift ⊢[PRAAx] lt r N₁ ⟶ neg (r ≐ k₁) ⟶
             rationalEq (term f r x₁) scalarZero := by
@@ -316,7 +290,7 @@ ipra_subst stdCol [subst_colOfMat, subst_identityMat]
 theorem colOfMat_congr {A A' k k' m m' : PTm n} (hA : Γ ⊢[PRAAx] A ≐ A')
     (hk : Γ ⊢[PRAAx] k ≐ k') (hm : Γ ⊢[PRAAx] m ≐ m') :
     Γ ⊢[PRAAx] colOfMat A k m ≐ colOfMat A' k' m' := by
-  ipra_congr (colOfMat (var 0) (var 1) (var 2) : PTm 3) with [hA, hk, hm] using [subst_colOfMat]
+  ipra_congr_app colOfMat [hA, hk, hm] using [subst_colOfMat]
 
 theorem colOfMat_at (A k m i : PTm n) (hi : Γ ⊢[PRAAx] lt i m) :
     Γ ⊢[PRAAx] cell (colOfMat A k m) i zero ≐ cell A i k :=
@@ -381,8 +355,7 @@ theorem regRepCell_congr {E E' h h' x x' i i' j j' : PTm n}
     (hE : Γ ⊢[PRAAx] E ≐ E') (hh : Γ ⊢[PRAAx] h ≐ h') (hx : Γ ⊢[PRAAx] x ≐ x')
     (hi : Γ ⊢[PRAAx] i ≐ i') (hj : Γ ⊢[PRAAx] j ≐ j') :
     Γ ⊢[PRAAx] regRepCell E h x i j ≐ regRepCell E' h' x' i' j' := by
-  ipra_congr (regRepCell (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-    with [hE, hh, hx, hi, hj] using [subst_regRepCell]
+  ipra_congr_app regRepCell [hE, hh, hx, hi, hj] using [subst_regRepCell]
 
 /-- Table body for `regRep E h x`. -/
 def regRepTableBody : PTm 3 :=
@@ -397,7 +370,7 @@ ipra_subst regRep [subst_table, subst_pairT]
 theorem regRep_congr {E E' h h' x x' : PTm n}
     (hE : Γ ⊢[PRAAx] E ≐ E') (hh : Γ ⊢[PRAAx] h ≐ h') (hx : Γ ⊢[PRAAx] x ≐ x') :
     Γ ⊢[PRAAx] regRep E h x ≐ regRep E' h' x' := by
-  ipra_congr (regRep (var 0) (var 1) (var 2) : PTm 3) with [hE, hh, hx] using [subst_regRep]
+  ipra_congr_app regRep [hE, hh, hx] using [subst_regRep]
 
 theorem regRep_at (E h x i j : PTm n) (hi : Γ ⊢[PRAAx] lt i h) (hj : Γ ⊢[PRAAx] lt j h) :
     Γ ⊢[PRAAx] cell (regRep E h x) i j ≐ regRepCell E h x i j := by
@@ -448,7 +421,7 @@ def isAlgRightUnit (E u h : PTm n) : Fm PTm n :=
     Fm.subst (isAlgRightUnit E u h) σ =
       isAlgRightUnit (Syn.subst σ E) (Syn.subst σ u) (Syn.subst σ h) := by
   simp only [isAlgRightUnit, Fm.subst_all, Fm.subst_imp, subst_lt, subst_matEq, subst_algCoords,
-    subst_entry, subst_stdCol, subst_one, Syn.subst_var, up_var_zero, subst_up_shift]
+    subst_entry, subst_stdCol, subst_one, Syn.subst_var, Syn.up_zero, subst_up_shift]
 
 /-- Basis associativity axiom: `E_r · E_s = L(col_s(E_r))` for all `r, s < h`. -/
 def isAlgAssoc (E h : PTm n) : Fm PTm n :=
@@ -465,7 +438,7 @@ def isAlgAssoc (E h : PTm n) : Fm PTm n :=
     Fm.subst (isAlgAssoc E h) σ = isAlgAssoc (Syn.subst σ E) (Syn.subst σ h) := by
   simp only [isAlgAssoc, Fm.subst_all, Fm.subst_imp, subst_lt, subst_matEq, subst_matMul,
     subst_entry, subst_regRep, subst_colOfMat, Syn.subst_var,
-    up_var_zero, up2_var_one, subst_up_shift, subst_up2_shift2]
+    Syn.up_zero, up_up_one, subst_up_shift]
 
 /-- Basis commutativity axiom: `E_r · E_s = E_s · E_r` for all `r, s < h`. -/
 def isAlgComm (E h : PTm n) : Fm PTm n :=
@@ -482,7 +455,7 @@ def isAlgComm (E h : PTm n) : Fm PTm n :=
 @[simp] theorem subst_isAlgComm {l : ℕ} (σ : Fin n → PTm l) (E h : PTm n) :
     Fm.subst (isAlgComm E h) σ = isAlgComm (Syn.subst σ E) (Syn.subst σ h) := by
   simp only [isAlgComm, Fm.subst_all, Fm.subst_imp, subst_lt, subst_matEq, subst_matMul,
-    subst_entry, Syn.subst_var, up_var_zero, up2_var_one, subst_up_shift, subst_up2_shift2]
+    subst_entry, Syn.subst_var, Syn.up_zero, up_up_one, subst_up_shift]
 
 /-- Associative unital rational algebra predicate on basis multiplication table `E` and unit `u`. -/
 def isRatAlg (E u h : PTm n) : Fm PTm n :=
@@ -520,8 +493,8 @@ theorem isRatAlg_assoc_at {E u h r s : PTm n} (hAlg : Γ ⊢[PRAAx] isRatAlg E u
       (regRep E h (colOfMat (entry E r) s h)) h h := by
   have h1 := hAlg.andE₂.andE₂.allE r
   simp only [isAlgAssoc, Fm.subst_all, Fm.subst_imp, subst_lt, subst_matEq, subst_matMul,
-    subst_entry, subst_regRep, subst_colOfMat, Syn.subst_var, up_var_zero, subst_up_shift,
-    Syn.inst_zero, Syn.subst_inst_shift, up_inst_var_one] at h1
+    subst_entry, subst_regRep, subst_colOfMat, Syn.subst_var, Syn.up_zero, subst_up_shift,
+    Syn.inst_zero, Syn.subst_inst_shift, Syn.up_one] at h1
   have h2 := (h1.impE hr).allE s
   simp only [Fm.subst_imp, subst_lt, subst_matEq, subst_matMul, subst_entry, subst_regRep,
     subst_colOfMat, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at h2
@@ -533,8 +506,8 @@ theorem isCommRatAlg_comm_at {E u h r s : PTm n} (hC : Γ ⊢[PRAAx] isCommRatAl
       (matMul (entry E s) (entry E r) h h h) h h := by
   have h1 := hC.andE₂.allE r
   simp only [isAlgComm, Fm.subst_all, Fm.subst_imp, subst_lt, subst_matEq, subst_matMul,
-    subst_entry, Syn.subst_var, up_var_zero, subst_up_shift,
-    Syn.inst_zero, Syn.subst_inst_shift, up_inst_var_one] at h1
+    subst_entry, Syn.subst_var, Syn.up_zero, subst_up_shift,
+    Syn.inst_zero, Syn.subst_inst_shift, Syn.up_one] at h1
   have h2 := (h1.impE hr).allE s
   simp only [Fm.subst_imp, subst_lt, subst_matEq, subst_matMul, subst_entry, Syn.subst_var,
     Syn.inst_zero, Syn.subst_inst_shift] at h2
@@ -1381,7 +1354,7 @@ ipra_subst algStar [subst_matMul, subst_one]
 theorem algStar_congr {C C' h h' x x' : PTm n}
     (hC : Γ ⊢[PRAAx] C ≐ C') (hh : Γ ⊢[PRAAx] h ≐ h') (hx : Γ ⊢[PRAAx] x ≐ x') :
     Γ ⊢[PRAAx] algStar C h x ≐ algStar C' h' x' := by
-  ipra_congr (algStar (var 0) (var 1) (var 2) : PTm 3) with [hC, hh, hx] using [subst_algStar]
+  ipra_congr_app algStar [hC, hh, hx] using [subst_algStar]
 
 /-- Basis involution axiom: `C · E_k · C = L(col_k C)` for every `k < h`. -/
 def isStarAlgBasis (E C h : PTm n) : Fm PTm n :=
@@ -1396,7 +1369,7 @@ def isStarAlgBasis (E C h : PTm n) : Fm PTm n :=
     Fm.subst (isStarAlgBasis E C h) σ =
       isStarAlgBasis (Syn.subst σ E) (Syn.subst σ C) (Syn.subst σ h) := by
   simp only [isStarAlgBasis, Fm.subst_all, Fm.subst_imp, subst_lt, subst_matEq, subst_matMul,
-    subst_entry, subst_regRep, subst_colOfMat, Syn.subst_var, up_var_zero, subst_up_shift]
+    subst_entry, subst_regRep, subst_colOfMat, Syn.subst_var, Syn.up_zero, subst_up_shift]
 
 /-- Commutative unital rational `∗`-algebra predicate with involution matrix `C`. -/
 def isStarAlg (E u C h : PTm n) : Fm PTm n :=
@@ -1753,7 +1726,7 @@ theorem blk_blockMetric_diag (T v h r c : PTm n)
         (hs : Γ ⊢[PRAAx] s ≐ s') (hA : Γ ⊢[PRAAx] A ≐ A')
         (hM : Γ ⊢[PRAAx] M ≐ M') (hN : Γ ⊢[PRAAx] N ≐ N') :
         Γ ⊢[PRAAx] scaleMat s A M N ≐ scaleMat s' A' M' N' := by
-      ipra_congr (scaleMat (var 0) (var 1) (var 2) (var 3) : PTm 4) with [hs, hA, hM, hN]
+      ipra_congr_app scaleMat [hs, hA, hM, hN]
 
 theorem blk_blockMetric_off (T v h r c : PTm n)
     (hr : Γ ⊢[PRAAx] lt r v) (hc : Γ ⊢[PRAAx] lt c v) (hne : Γ ⊢[PRAAx] neg (r ≐ c)) :
@@ -1981,12 +1954,12 @@ theorem traceForm_symmetric_of_hermitian (T G v h : PTm n)
     Γ ⊢[PRAAx] symmetric (traceForm T G v h) (v * h) := by
   refine symmetric_of_matEq_transpose (matEq_of_blk _ _ v v h ?_)
   ipra_enter [hr, hc] with [hTsym] using [subst_symmetric, subst_traceForm, subst_transpose,
-    fin_succ_zero_eq_one]
+    Fin.succ_zero_eq_one]
   ipra_scope [r, c] _ Δ shifting [T, G, v, h]
   have herm : Δ ⊢[PRAAx] matEq (matMul T' (blk G' r c h') h' h' h')
       (matMul (transpose (blk G' c r h') h' h') T' h' h' h') h' h' := by
     simpa only [Δ, r, c, T', G', v', h', Fm.shift, Syn.shift, List.map_cons, List.map_map,
-      Function.comp_apply, Syn.subst_var, subst_lt, fin_succ_zero_eq_one] using
+      Function.comp_apply, Syn.subst_var, subst_lt, Fin.succ_zero_eq_one] using
       (hHerm.allOpen.wk.impE Prf.hyp0).allOpen.wk.impE Prf.hyp0
   exact ipra_chain matEq_trans [
     blk_transpose (traceForm T' G' v' h') v' v' h' r c hr hc,

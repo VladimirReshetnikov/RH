@@ -49,6 +49,7 @@ set_option maxHeartbeats 1000000
 namespace LeanProofs.IPRA.Analysis.RationalPositiveDefiniteEquivalence
 
 open_ipra
+open LeanProofs.IPRA.InductTactics (subst_one)
 open RationalRepresentationOrder (scalar_one_nonzero)
 open LeanProofs.IPRA.Order (zero_lt_one)
 open LeanProofs.IPRA (one subst_repl_shift)
@@ -115,40 +116,6 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-! ## Local Arithmetic and Matrix Helpers -/
 
-@[simp] private theorem subst_inst_shift {k : ℕ} (u t : PTm k) :
-    Syn.subst (Syn.inst u) (Syn.shift t) = t := by
-  rw [Syn.subst_shift]
-  change Syn.subst var t = t
-  exact Syn.subst_id t
-
-@[simp] private theorem up_var_zero {k l : ℕ} (σ : Fin k → PTm l) :
-    Syn.up σ 0 = var 0 := by
-  simp only [Syn.up_zero]
-
-@[simp] private theorem subst_up_shift_var {k : ℕ} (t : PTm k) :
-    Syn.subst (Syn.up (fun i : Fin k => var i.succ)) (Syn.subst (fun i : Fin k => var i.succ) t) =
-      Syn.subst (fun i : Fin (k + 1) => var i.succ) (Syn.subst (fun i : Fin k => var i.succ) t) := by
-  change Syn.subst (Syn.up (fun i : Fin k => var i.succ)) (Syn.shift t) =
-    Syn.shift (Syn.subst (fun i : Fin k => var i.succ) t)
-  rw [Syn.subst_shift, Syn.shift_subst]
-  simp
-
-@[simp] private theorem subst_zero' {k l : ℕ} (σ : Fin k → PTm l) :
-    Syn.subst σ (zero : PTm k) = (zero : PTm l) := by
-  simp [PTm.subst_zero]
-
-@[simp] private theorem subst_one' {k l : ℕ} (σ : Fin k → PTm l) :
-    Syn.subst σ (one : PTm k) = (one : PTm l) := by
-  simp [one, PTm.subst_succ, PTm.subst_zero]
-
-@[simp] private theorem shift_zero_eq {k : ℕ} :
-    Syn.shift (zero : PTm k) = (zero : PTm (k + 1)) := by
-  simp [Syn.shift, PTm.subst_zero]
-
-@[simp] private theorem shift_one_eq {k : ℕ} :
-    Syn.shift (one : PTm k) = (one : PTm (k + 1)) := by
-  simp [Syn.shift, one, PTm.subst_succ, PTm.subst_zero]
-
 theorem positive_add_nonneg {a b : PTm n}
     (ha : Γ ⊢[PRAAx] positive a) (hb : Γ ⊢[PRAAx] rationalLE scalarZero b) :
     Γ ⊢[PRAAx] positive (add a b) :=
@@ -177,26 +144,24 @@ def loewnerLe (A B m : PTm n) : Fm PTm n :=
   .all (rationalLE (quadForm (Syn.shift A) (var 0) (Syn.shift m))
     (quadForm (Syn.shift B) (var 0) (Syn.shift m)))
 
-ipra_subst posSemiDef [subst_rationalLE, subst_quadForm, subst_scalarZero, Syn.subst_shift, Syn.shift_subst]
-ipra_subst posDef [subst_vecZero, subst_positive, subst_quadForm, Syn.subst_shift, Syn.shift_subst]
-ipra_subst loewnerLe [subst_rationalLE, subst_quadForm, Syn.subst_shift, Syn.shift_subst]
+ipra_subst [posSemiDef, posDef, loewnerLe]
 
 theorem posSemiDef_at {H v m : PTm n} (h : Γ ⊢[PRAAx] posSemiDef H m) :
     Γ ⊢[PRAAx] rationalLE scalarZero (quadForm H v m) := by
   have he := h.allE v
   simpa only [subst_rationalLE, subst_scalarZero, subst_quadForm, Syn.subst_var,
-    Syn.inst_zero, subst_inst_shift] using he
+    Syn.inst_zero, Syn.subst_inst_shift] using he
 
 theorem posDef_at {H v m : PTm n} (h : Γ ⊢[PRAAx] posDef H m) :
     Γ ⊢[PRAAx] vecZero v m ⋎ positive (quadForm H v m) := by
   have he := h.allE v
   simpa only [Fm.subst_or, subst_vecZero, subst_positive, subst_quadForm, Syn.subst_var,
-    Syn.inst_zero, subst_inst_shift] using he
+    Syn.inst_zero, Syn.subst_inst_shift] using he
 
 theorem loewnerLe_at {A B v m : PTm n} (h : Γ ⊢[PRAAx] loewnerLe A B m) :
     Γ ⊢[PRAAx] rationalLE (quadForm A v m) (quadForm B v m) := by
   have he := h.allE v
-  simpa only [subst_rationalLE, subst_quadForm, Syn.subst_var, Syn.inst_zero, subst_inst_shift]
+  simpa only [subst_rationalLE, subst_quadForm, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
     using he
 
 theorem vecZero_at {v m i : PTm n} (hv : Γ ⊢[PRAAx] vecZero v m) (hi : Γ ⊢[PRAAx] lt i m) :
@@ -207,12 +172,12 @@ theorem vecZero_congr_matEq {u v m : PTm n}
     (huv : Γ ⊢[PRAAx] matEq u v m one) (hu : Γ ⊢[PRAAx] vecZero u m) :
     Γ ⊢[PRAAx] vecZero v m := by
   unfold vecZero
-  ipra_enter [hi] with [huv, hu] using [subst_matEq, subst_vecZero, subst_one']
+  ipra_enter [hi] with [huv, hu] using [subst_matEq, subst_vecZero, subst_one]
   exact rationalEq_trans (rationalEq_symm (matEq_at huv hi zero_lt_one)) (vecZero_at hu hi)
 
 theorem vecZero_zeroMat (m : PTm n) : Γ ⊢[PRAAx] vecZero (zeroMat m one) m := by
   unfold vecZero
-  ipra_enter [hi] using [subst_zeroMat, subst_one']
+  ipra_enter [hi] using [subst_zeroMat, subst_one]
   exact rationalEq_of_eq (zeroMat_at _ _ _ _ hi zero_lt_one)
 
 theorem matEq_zeroMat_of_vecZero {v m : PTm n} (hv : Γ ⊢[PRAAx] vecZero v m) :
@@ -228,8 +193,7 @@ theorem posDef_of_nonzero_entry {H v m i : PTm n}
 
 theorem quadForm_congr_dim {H u m m' : PTm n} (hm : Γ ⊢[PRAAx] m ≐ m') :
     Γ ⊢[PRAAx] quadForm H u m ≐ quadForm H u m' := by
-  ipra_congr (quadForm (var 0) (var 1) (var 2) : PTm 3) with [.eqRefl H, .eqRefl u, hm]
-    using [subst_quadForm]
+  ipra_congr_app quadForm [.eqRefl H, .eqRefl u, hm] using [subst_quadForm]
 
 theorem quadForm_congr_matEq {H₁ H₂ u m : PTm n}
     (hH : Γ ⊢[PRAAx] matEq H₁ H₂ m m) :
@@ -590,9 +554,9 @@ def schurShiftVec (M p q x y : PTm n) : PTm n :=
   matAdd x (matMul KR y p q one) p one
 
 ipra_subst schurLiftVec [subst_vcatMat, subst_matNeg, subst_matMul, subst_ratInv, subst_subMat,
-  PTm.subst_zero, subst_one']
+  PTm.subst_zero, subst_one]
 ipra_subst schurShiftVec [subst_matAdd, subst_matMul, subst_ratInv, subst_subMat,
-  PTm.subst_zero, subst_one']
+  PTm.subst_zero, subst_one]
 
 theorem subMat_bot_left_eq_transpose {M p q : PTm n}
     (hSym : Γ ⊢[PRAAx] symmetric M (p + q)) :
@@ -729,7 +693,7 @@ theorem positivePivots_of_posDef (H m : PTm n)
     ipra_binduct_all
     · dsimp only [invFm, H₁, m₁]
       simp only [Fm.subst_imp, subst_le, subst_positivePivots, subst_subMat, PTm.subst_zero,
-        Syn.subst_var, Syn.inst_zero, subst_inst_shift]
+        Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
       exact .impI (positivePivots_zero _)
     · dsimp only [invFm, H₁, m₁]
       simp only [Fm.subst_imp, subst_le, subst_positivePivots, subst_subMat, PTm.subst_zero,
@@ -758,21 +722,21 @@ theorem positivePivots_of_posDef (H m : PTm n)
         let i : PTm (n + 3) := var 1; let j : PTm (n + 3) := var 0
         let Δ₂ := lt j t₃ :: lt i t₃ :: Δ.map (Fm.shift ∘ Fm.shift)
         have hlt1₀ : (Δ.map Fm.shift) ⊢[PRAAx] le (Syn.shift t + one) (Syn.shift m₁) := by
-          simpa only [Fm.shift, Syn.shift, subst_le, PTm.subst_add, subst_one'] using ht1_le.shift
+          simpa only [Fm.shift, Syn.shift, subst_le, PTm.subst_add, subst_one] using ht1_le.shift
         have hlt1₁ : (Δ.map (Fm.shift ∘ Fm.shift)) ⊢[PRAAx] le (t₃ + one) m₃ := by
           simpa only [t₃, m₃, List.map_map, Function.comp_apply, Fm.shift, Syn.shift,
-            subst_le, PTm.subst_add, subst_one'] using hlt1₀.shift
+            subst_le, PTm.subst_add, subst_one] using hlt1₀.shift
         have hlt1 : Δ₂ ⊢[PRAAx] le (t₃ + one) m₃ := hlt1₁.wk.wk
         have hi1 : Δ₂ ⊢[PRAAx] lt i (t₃ + one) := Order.lt_add_right one Prf.hyp1
         have hj1 : Δ₂ ⊢[PRAAx] lt j (t₃ + one) := Order.lt_add_right one Prf.hyp0
         have e1 : Δ₂ ⊢[PRAAx] _ := subMat_zero_at M₂ t₃ t₃ i j Prf.hyp1 Prf.hyp0
         have e1' : Δ₂ ⊢[PRAAx] cell M₂ i j ≐ cell (subMat H₃ zero zero (t₃ + one) (t₃ + one)) i j := by
-          simp only [M₂, H₃, t₃, M, Syn.shift, subst_subMat, PTm.subst_zero, PTm.subst_add, subst_one']
+          simp only [M₂, H₃, t₃, M, Syn.shift, subst_subMat, PTm.subst_zero, PTm.subst_add, subst_one]
           exact .eqRefl _
         have e2 := subMat_zero_at H₃ (t₃ + one) (t₃ + one) i j hi1 hj1
         have e3 : Δ₂ ⊢[PRAAx] _ := subMat_zero_at H₃ t₃ t₃ i j Prf.hyp1 Prf.hyp0
         simpa only [Δ₂, M₂, H₃, t₃, m₃, M, i, j, Syn.shift, subst_subMat, PTm.subst_zero,
-          PTm.subst_add, subst_one'] using
+          PTm.subst_add, subst_one] using
           rationalEq_of_eq (e1.eqTrans (e1'.eqTrans (e2.eqTrans e3.eqSymm)))
       have hM11_pos : Δ ⊢[PRAAx] positivePivots (subMat M zero zero t t) t :=
         positivePivots_congr_matEq (matEq_symm hM11_eq) ih
@@ -817,7 +781,7 @@ theorem positivePivots_of_posDef (H m : PTm n)
       exact positivePivots_congr hMeq ht1_eq hMpos
   have hm := hall.allE m
   simp only [invFm, H₁, m₁, Fm.subst_imp, subst_le, subst_positivePivots, subst_subMat,
-    PTm.subst_zero, Syn.subst_var, Syn.inst_zero, subst_inst_shift] at hm
+    PTm.subst_zero, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at hm
   exact positivePivots_congr_matEq (subMat_full H m m) (hm.impE (le_refl m))
 
 /-- **Positive-definite equivalence (reverse direction)**:

@@ -40,6 +40,7 @@ set_option maxHeartbeats 800000
 namespace LeanProofs.IPRA.Analysis.RationalBlockSchur
 
 open_ipra
+open LeanProofs.IPRA.InductTactics (up_up_one)
 open LeanProofs.IPRA (one offB)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.Foundations.MasterCertificate (sequence entry subst_sequence subst_entry sequence_decode)
@@ -116,29 +117,6 @@ private theorem ipra_lt_trichotomy (r s : PTm n) :
     (.orE (lt_or_le s r) (.orI₂ (.orI₂ Prf.hyp0))
       (.orI₂ (.orI₁ (le_antisymm Prf.hyp0 Prf.hyp1))))
 
-private theorem up_var_zero {k l : ℕ} (σ : Fin k → PTm l) : Syn.up σ 0 = var 0 := by
-  simp only [Syn.up_zero]
-
-private theorem up2_var_one {k l : ℕ} (σ : Fin k → PTm l) :
-    Syn.up (Syn.up σ) 1 = var 1 := by
-  have hk : (1 : Fin (k + 2)) = Fin.succ 0 := Fin.ext (by simp [Nat.mod_eq_of_lt])
-  have hl : Fin.succ (0 : Fin (l + 1)) = 1 := Fin.ext (by simp [Nat.mod_eq_of_lt])
-  rw [hk, Syn.up_succ, Syn.up_zero, Syn.shift, Syn.subst_var, hl]
-
-private theorem fin_succ_zero_eq_one {k : ℕ} :
-    (Fin.succ (0 : Fin (k + 1))) = (1 : Fin (k + 2)) :=
-  Fin.ext (by simp [Nat.mod_eq_of_lt])
-
-private theorem subst_up2_shift2 {l : ℕ} (σ : Fin n → PTm l) (t : PTm n) :
-    Syn.subst (Syn.up (Syn.up σ)) (Syn.shift (Syn.shift t)) =
-      Syn.shift (Syn.shift (Syn.subst σ t)) := by
-  rw [subst_up_shift, subst_up_shift]
-
-private theorem up_inst_var_one {k : ℕ} (t : PTm k) :
-    Syn.up (Syn.inst t) 1 = Syn.shift t := by
-  have h1 : (1 : Fin (k + 2)) = Fin.succ 0 := Fin.ext (by simp [Nat.mod_eq_of_lt])
-  rw [h1, Syn.up_succ, Syn.inst_zero]
-
 private theorem ratEq_neg_neg_one :
     Γ ⊢[PRAAx] rationalEq (multiply (negative (scalarOne : PTm n)) (negative scalarOne)) scalarOne :=
   ipra_chain rationalEq_trans [rationalEq_of_eq (multiply_negative (negative scalarOne) scalarOne),
@@ -170,7 +148,7 @@ private theorem ratEq_one_add_neg_one_left :
 private theorem zeroMat_congr {M M' N N' : PTm n}
     (hM : Γ ⊢[PRAAx] M ≐ M') (hN : Γ ⊢[PRAAx] N ≐ N') :
     Γ ⊢[PRAAx] zeroMat M N ≐ zeroMat M' N' := by
-  ipra_congr (zeroMat (var 0) (var 1) : PTm 2) with [hM, hN] using [subst_zeroMat]
+  ipra_congr_app zeroMat [hM, hN] using [subst_zeroMat]
 
 /-- The `m × m` zero matrix has determinant `0` when `1 ≤ m`. -/
 theorem determinant_zeroMat (m : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
@@ -226,7 +204,7 @@ theorem determinant_rowElimMat_lt (m r s c : PTm n)
       rationalEq_of_eq (rowElimMat_off_miss m₂ r₂ s₂ c₂ i j hi hj hne hmiss)
     simpa only [Δ, m₂, r₂, s₂, c₂, i, j, Fm.shift, List.map_cons, List.map_map, Function.comp_apply,
       subst_lt, subst_rationalEq, subst_cell, subst_rowElimMat, subst_scalarZero,
-      Syn.subst_var, fin_succ_zero_eq_one, Syn.shift] using hrow
+      Syn.subst_var, Fin.succ_zero_eq_one, Syn.shift] using hrow
   have hUnit : Γ ⊢[PRAAx] unitDiagonal (rowElimMat m r s c) m := by
     unfold unitDiagonal
     refine .allI (.impI ?_)
@@ -993,7 +971,7 @@ theorem matEq_of_blk (A B u v h : PTm n)
           (Syn.shift (Syn.shift h₂)) (Syn.shift (Syn.shift h₂)))) := by
     have hsh := hblk.shift.shift
     simp only [Fm.shift, Fm.subst_all, Fm.subst_imp, subst_lt, subst_matEq, subst_blk,
-      Syn.subst_var, up_var_zero, up2_var_one, subst_up_shift, subst_up2_shift2] at hsh
+      Syn.subst_var, Syn.up_zero, up_up_one, subst_up_shift] at hsh
     simpa only [Δ, A₂, B₂, u₂, v₂, h₂, Fm.shift, List.map_map, Function.comp_apply,
       Syn.shift] using hsh.wk.wk
   have ha1 : Δ ⊢[PRAAx] lt r u₂ ⟶
@@ -1003,7 +981,7 @@ theorem matEq_of_blk (A B u v h : PTm n)
           (Syn.shift h₂) (Syn.shift h₂)) := by
     have hi := hblk₂.allE r
     simp only [Fm.subst_all, Fm.subst_imp, subst_lt, subst_matEq, subst_blk, Syn.subst_var,
-      up_var_zero, subst_up_shift, Syn.inst_zero, Syn.subst_inst_shift, up_inst_var_one] at hi
+      Syn.up_zero, subst_up_shift, Syn.inst_zero, Syn.subst_inst_shift, Syn.up_one] at hi
     exact hi
   have ha2 : Δ ⊢[PRAAx] lt c v₂ ⟶ matEq (blk A₂ r c h₂) (blk B₂ r c h₂) h₂ h₂ := by
     have hc_imp := (ha1.impE hr).allE c
@@ -1414,7 +1392,7 @@ theorem blk_blockSchur (A v h r c : PTm n) (hr : Γ ⊢[PRAAx] lt r v) (hc : Γ 
     have hInv : Γ ⊢[PRAAx] ratInv A₁₁ h ≐ ratInv (blk A zero zero h) h := by
       have hA11_eq : Γ ⊢[PRAAx] A₁₁ ≐ blk A zero zero h :=
         subMat_congr_args (.eqRefl A) (zero_mul h).eqSymm (zero_mul h).eqSymm (.eqRefl h) (.eqRefl h)
-      ipra_congr (ratInv (var 0) (var 1) : PTm 2) with [hA11_eq, .eqRefl h] using [subst_ratInv]
+      ipra_congr_app ratInv [hA11_eq, .eqRefl h] using [subst_ratInv]
     exact ipra_chain matEq_trans [hK1, matEq_symm hKrow, matEq_matMul hA21_blk (matEq_of_eq hInv)]
   have h12 : Γ ⊢[PRAAx] matEq (blk A₁₂ zero c h) (blk A zero (succ c) h) h h :=
     matEq_trans
@@ -1472,7 +1450,7 @@ theorem determinant_zero_first_block_col_succ (A v h : PTm n) (hh : Γ ⊢[PRAAx
           (zeroMat (Syn.shift h₂) (Syn.shift h₂)) (Syn.shift h₂) (Syn.shift h₂)) := by
       have hsh := hcol.shift.shift
       simp only [Fm.shift, Fm.subst_all, Fm.subst_imp, subst_lt, subst_matEq, subst_blk,
-        subst_zeroMat, PTm.subst_zero, Syn.subst_var, up_var_zero, subst_up_shift] at hsh
+        subst_zeroMat, PTm.subst_zero, Syn.subst_var, Syn.up_zero, subst_up_shift] at hsh
       simpa only [Δ, A₂, v₂, h₂, Fm.shift, List.map_map, Function.comp_apply,
         PTm.subst_succ, Syn.shift] using hsh.wk.wk
     have hblkA : Δ ⊢[PRAAx] matEq (blk A₂ (succ (var 1)) zero h₂) (zeroMat h₂ h₂) h₂ h₂ := by
@@ -1501,7 +1479,7 @@ theorem determinant_zero_first_block_col_succ (A v h : PTm n) (hh : Γ ⊢[PRAAx
       ipra_chain matEq_trans [hL, hblkA, matEq_symm hR]
     simpa only [Δ, A₂, v₂, h₂, one, Fm.shift, List.map_cons, List.map_map, Function.comp_apply,
       subst_lt, subst_matEq, subst_blk, subst_subMat, subst_zeroMat, PTm.subst_mul, PTm.subst_succ,
-      PTm.subst_zero, Syn.subst_var, fin_succ_zero_eq_one, Syn.shift] using main
+      PTm.subst_zero, Syn.subst_var, Fin.succ_zero_eq_one, Syn.shift] using main
   have hA21 : Γ ⊢[PRAAx] matEq (subMat A h zero (v * h) h) (zeroMat (v * h) h) (v * h) h :=
     matEq_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) h1mul hA21'
   exact rationalEq_trans (rationalEq_of_eq (determinant_congr (.eqRefl A) (ipra_succ_mul_add_comm v h)))

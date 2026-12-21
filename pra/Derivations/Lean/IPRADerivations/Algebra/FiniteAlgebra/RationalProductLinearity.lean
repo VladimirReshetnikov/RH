@@ -30,6 +30,7 @@ set_option maxRecDepth 7400
 namespace LeanProofs.IPRA.Algebra.FiniteAlgebra
 
 open_ipra
+open LeanProofs.IPRA.InductTactics (subst_up_shift_raw)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalFiniteAlgebraEmbedding (basisProductEntry)
 open LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalJetResidueProducts (subst_data)
@@ -49,19 +50,13 @@ open private data from IPRADerivations.Algebra.FiniteAlgebra.ResidueProducts
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem subst_up_shift {k : ℕ} (σ : Fin n → PTm k) (t : PTm n) :
-    Syn.subst (Syn.up σ) (Syn.subst (fun i => var i.succ) t) =
-      Syn.subst (fun i => var i.succ) (Syn.subst σ t) := by
-  change Syn.subst (Syn.up σ) (Syn.shift t) = Syn.shift (Syn.subst σ t)
-  rw [Syn.subst_shift, Syn.shift_subst]; simp
-
 private theorem shift_all_entry_eq {m Y Y' : PTm n}
     (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift m) ⟶
       entry (Syn.shift Y) (var 0) ≐ entry (Syn.shift Y') (var 0))) :
     (Γ.map Fm.shift) ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift (Syn.shift m)) ⟶
       entry (Syn.shift (Syn.shift Y)) (var 0) ≐ entry (Syn.shift (Syn.shift Y')) (var 0)) := by
   simpa only [Fm.shift, Syn.shift, Fm.subst_all, Fm.subst_imp, subst_lt, Fm.subst_eq, subst_entry,
-    Syn.subst_var, Syn.up_zero, subst_up_shift] using h.shift
+    Syn.subst_var, Syn.up_zero, subst_up_shift_raw] using h.shift
 
 private theorem multiply_add_right (a b c : PTm n) :
     Γ ⊢[PRAAx] multiply (add a b) c ≐ add (multiply a c) (multiply b c) :=
@@ -78,8 +73,7 @@ private theorem congr_rationalCoordinate {T T' m m' X X' Y Y' l l' : PTm n}
     (hT : Γ ⊢[PRAAx] T ≐ T') (hm : Γ ⊢[PRAAx] m ≐ m')
     (hX : Γ ⊢[PRAAx] X ≐ X') (hY : Γ ⊢[PRAAx] Y ≐ Y') (hl : Γ ⊢[PRAAx] l ≐ l') :
     Γ ⊢[PRAAx] rationalCoordinate T m X Y l ≐ rationalCoordinate T' m' X' Y' l' := by
-  ipra_congr (rationalCoordinate (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-    with [hT, hm, hX, hY, hl] using [subst_rationalCoordinate]
+  ipra_congr_app rationalCoordinate [hT, hm, hX, hY, hl] using [subst_rationalCoordinate]
 
 /-- Two bounded rational finite sums of equal length agree literally whenever
 their summands agree on every index `i < N`. -/
@@ -375,8 +369,8 @@ private theorem weighted_vector_summand_at (c G : PTm 2) (i m x : PTm n) :
   change Γ ⊢[PRAAx] Syn.subst ![i, pairT m x] (weightedVectorSummand c G) ≐ _
   simp only [weightedVectorSummand, subst_rationalScale, subst_inst2, subst_fstT, subst_sndT,
     Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  ipra_congr (rationalScale (var 0) (var 1) (var 2) : PTm 3)
-    with [hm, congrInst2 c (.eqRefl i) hx, congrInst2 G (.eqRefl i) hx] using [subst_rationalScale]
+  ipra_congr_app rationalScale [hm, congrInst2 c (.eqRefl i) hx, congrInst2 G (.eqRefl i) hx]
+    using [subst_rationalScale]
 
 private theorem weighted_product_coord_summand_at (c G : PTm 2) (T m A l x i : PTm n) :
     Γ ⊢[PRAAx] inst2 (weightedProductCoordSummand c G) i (productCoordData T m A l x) ≐

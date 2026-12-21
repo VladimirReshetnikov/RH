@@ -130,20 +130,6 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-! ## Section 1: Strict Positive Definiteness, Bordered Gram Pivots, and Full-Rank Completion -/
 
-@[simp] private theorem subst_inst_shift {k : ℕ} (u t : PTm k) :
-    Syn.subst (Syn.inst u) (Syn.shift t) = t := by
-  rw [Syn.subst_shift]
-  change Syn.subst var t = t
-  exact Syn.subst_id t
-
-@[simp] private theorem shift_zero_eq {k : ℕ} :
-    Syn.shift (zero : PTm k) = (zero : PTm (k + 1)) := by
-  simp [Syn.shift, PTm.subst_zero]
-
-@[simp] private theorem shift_one_eq {k : ℕ} :
-    Syn.shift (one : PTm k) = (one : PTm (k + 1)) := by
-  simp [Syn.shift, one, PTm.subst_succ, PTm.subst_zero]
-
 export RationalOrderLaws
   (positive_congr not_positive_of_le_zero not_positive_of_rationalEq_zero positive_of_rationalEq
    positive_of_le_pos positive_square_of_nonzero positive_left_of_mul_pos)
@@ -282,13 +268,13 @@ theorem quadForm_pos_or_vecZero (G v m : PTm n)
   have hall : Γ ⊢[PRAAx] .all invFm := by
     ipra_binduct_all
     · dsimp only [invFm, G₁, v₁, m₁]
-      ipra_ind_simp [subst_le, subst_vecZero, subst_positive, subst_quadForm, subst_inst_shift]
+      ipra_ind_simp [subst_le, subst_vecZero, subst_positive, subst_quadForm, Syn.subst_inst_shift]
       refine .impI (.orI₁ ?_)
       unfold vecZero
       refine .allI (.impI ?_)
       have h : (lt (var 0) (Syn.shift (zero : PTm n)) :: (le zero m :: Γ).map Fm.shift) ⊢[PRAAx]
           lt (var 0) zero := by
-        simpa only [shift_zero_eq] using Prf.hyp0
+        simpa only [PTm.shift_zero] using Prf.hyp0
       exact lt_zero_absurd _ h
     · dsimp only [invFm, G₁, v₁, m₁]
       ipra_ind_simp [subst_le, subst_vecZero, subst_positive, subst_quadForm, subst_repl_shift]
@@ -328,7 +314,7 @@ theorem quadForm_pos_or_vecZero (G v m : PTm n)
           unfold vecZero at hprev
           have hE := hprev.allE k
           simp only [k, v₂, t₂, Fm.subst_imp, subst_lt, subst_rationalEq,
-            subst_cell, subst_scalarZero, subst_inst_shift, Syn.subst_var, Syn.inst_zero,
+            subst_cell, subst_scalarZero, Syn.subst_inst_shift, Syn.subst_var, Syn.inst_zero,
             PTm.subst_zero] at hE
           exact hE.impE Prf.hyp0
         · have hzt' : ((k ≐ t₂) :: Δ₂) ⊢[PRAAx] rationalEq (cell v₂ t₂ zero) scalarZero := by
@@ -342,7 +328,7 @@ theorem quadForm_pos_or_vecZero (G v m : PTm n)
         exact quadForm_pos_of_nonzero_entry G₁ v₁ m₁ t hGsym₁.wk.wk hGpos₁.wk.wk ht.wk.wk Prf.hyp0
   have hm := hall.allE m
   simp only [invFm, G₁, v₁, m₁, Fm.subst_imp, subst_le, Fm.subst_or, subst_vecZero,
-    subst_positive, subst_quadForm, subst_inst_shift, Syn.subst_var, Syn.inst_zero] at hm
+    subst_positive, subst_quadForm, Syn.subst_inst_shift, Syn.subst_var, Syn.inst_zero] at hm
   exact hm.impE (le_refl m)
 
 theorem vecZero_matEq {v m : PTm n} (hv : Γ ⊢[PRAAx] vecZero v m) :
@@ -410,7 +396,7 @@ private theorem residual_zero_row_prefix (M p q : PTm n)
     le (var 0) p₁ ⟶
       matEq (subMat (residual M₁ N₁ (var 0)) zero zero (var 0) N₁) (zeroMat (var 0) N₁) (var 0) N₁
   ipra_binduct_all
-  · ipra_ind_simp [subst_le, subst_matEq, subst_subMat, subst_residual, subst_zeroMat, subst_inst_shift]
+  · ipra_ind_simp [subst_le, subst_matEq, subst_subMat, subst_residual, subst_zeroMat, Syn.subst_inst_shift]
     refine .impI ?_
     exact matEq_zero_rows _ _ _
   · ipra_ind_simp [subst_le, subst_matEq, subst_subMat, subst_residual, subst_zeroMat, subst_repl_shift]
@@ -532,7 +518,7 @@ private theorem residual_zero_row_prefix_at (M p q t i j : PTm n)
   have hall := residual_zero_row_prefix M p q hSym hPos1
   have hm := hall.allE t
   simp only [Fm.subst_imp, subst_le, subst_matEq, subst_subMat, subst_residual, subst_zeroMat,
-    subst_inst_shift, Syn.subst_var, Syn.inst_zero, PTm.subst_zero, PTm.subst_add] at hm
+    Syn.subst_inst_shift, Syn.subst_var, Syn.inst_zero, PTm.subst_zero, PTm.subst_add] at hm
   have hME := hm.impE ht
   exact rationalEq_trans (rationalEq_of_eq (subMat_zero_at (residual M (p + q) t) t (p + q) i j hi hj).eqSymm)
     (rationalEq_trans (matEq_at hME hi hj) (rationalEq_of_eq (zeroMat_at t (p + q) i j hi hj)))
@@ -586,7 +572,7 @@ private theorem residual_telescoping_prefix (M p q t i j : PTm n)
     ipra_binduct_all
     · dsimp only [invFm, M₁, p₁, q₁, i₁, j₁, N₁]
       ipra_ind_simp [subst_le, subst_rationalEq, RationalArithmetic.subst_add, subst_schurStepSum,
-        subst_cell, subst_residual, subst_inst_shift]
+        subst_cell, subst_residual, Syn.subst_inst_shift]
       refine .impI ?_
       have hs0 := rational_sum_zero (Γ := le zero p :: Γ) schurStepSumBody
         (pairT (pairT M (p + q)) (pairT i j))
@@ -637,7 +623,7 @@ private theorem residual_telescoping_prefix (M p q t i j : PTm n)
       exact rationalEq_trans hReassoc ih
   have htHall := hall.allE t
   simp only [invFm, M₁, p₁, q₁, i₁, j₁, N₁, Fm.subst_imp, subst_le, subst_rationalEq,
-    RationalArithmetic.subst_add, subst_schurStepSum, subst_cell, subst_residual, subst_inst_shift,
+    RationalArithmetic.subst_add, subst_schurStepSum, subst_cell, subst_residual, Syn.subst_inst_shift,
     Syn.subst_var, Syn.inst_zero, PTm.subst_add] at htHall
   exact htHall.impE ht
 
@@ -666,8 +652,7 @@ private theorem pivotSeq_at (M N p k : PTm n) (hk : Γ ⊢[PRAAx] lt k p) :
   refine (sequence_decode _ hk).eqTrans ?_
   simp only [inst2, subst_pivot, subst_fstT, subst_sndT, Syn.subst_var,
     Matrix.cons_val_zero, Matrix.cons_val_one]
-  ipra_congr (pivot (var 0) (var 1) (var 2) : PTm 3)
-    with [fst_pair M N, snd_pair M N, .eqRefl k] using [subst_pivot]
+  ipra_congr_app pivot [fst_pair M N, snd_pair M N, .eqRefl k] using [subst_pivot]
 
 private theorem schurUnitRow_factor_eq (M p q : PTm n)
     (hPos1 : Γ ⊢[PRAAx] positivePivots (subMat M zero zero p p) p) :
@@ -1011,7 +996,7 @@ theorem positivePivots_bordered_mp (M p q : PTm n)
     have hall := residual_subMat_tail (Γ := ΔR) M₁ p₁ q₁ hSym₁.wk hPos1₁.wk (.orI₁ hPosS₁.wk)
     have hm := hall.allE (PTm.monus k p₁)
     simp only [Fm.subst_imp, subst_le, subst_matEq, subst_subMat, subst_residual, subst_blockSchur,
-      subst_inst_shift, Syn.subst_var, Syn.inst_zero, PTm.subst_add] at hm
+      Syn.subst_inst_shift, Syn.subst_var, Syn.inst_zero, PTm.subst_add] at hm
     have hME := hm.impE (le_of_lt hklt)
     have hsAt := subMat_at (residual M₁ (p₁ + q₁) (p₁ + PTm.monus k p₁)) p₁ p₁ q₁ q₁
       (PTm.monus k p₁) (PTm.monus k p₁) hklt hklt
@@ -1047,7 +1032,7 @@ theorem positivePivots_bordered_mpr (M p q : PTm n)
   have hall := residual_subMat_tail M₁ p₁ q₁ hSym₁ hPos1₁ (.orI₂ hPosM₁)
   have hm := hall.allE s
   simp only [Fm.subst_imp, subst_le, subst_matEq, subst_subMat, subst_residual, subst_blockSchur,
-    subst_inst_shift, Syn.subst_var, Syn.inst_zero, PTm.subst_add] at hm
+    Syn.subst_inst_shift, Syn.subst_var, Syn.inst_zero, PTm.subst_add] at hm
   have hME := hm.impE (le_of_lt hs)
   have hsAt := subMat_at (residual M₁ (p₁ + q₁) (p₁ + s)) p₁ p₁ q₁ q₁ s s hs hs
   have hEq := rationalEq_trans (rationalEq_of_eq hsAt.eqSymm) (matEq_at hME hs hs)
@@ -1097,8 +1082,7 @@ theorem positivePivots_congr {A A' m m' : PTm n}
 theorem metricGram_congr_cols {G V m r r' : PTm n}
     (hr : Γ ⊢[PRAAx] r ≐ r') :
     Γ ⊢[PRAAx] metricGram G V m r ≐ metricGram G V m r' := by
-  ipra_congr (metricGram (var 0) (var 1) (var 2) (var 3) : PTm 4)
-    with [.eqRefl G, .eqRefl V, .eqRefl m, hr] using [subst_metricGram]
+  ipra_congr_app metricGram [.eqRefl G, .eqRefl V, .eqRefl m, hr] using [subst_metricGram]
 
 open RationalGramPullback (metricGram_congr_matEq metricGram_nonzero_factors)
 
@@ -1117,7 +1101,7 @@ theorem positivePivots_one_iff (S : PTm n) :
     let Δ := lt k (Syn.shift (one : PTm n)) :: (positive (cell S zero zero) :: Γ).map Fm.shift
     have hk0 : Δ ⊢[PRAAx] k ≐ zero := by
       have hlt : Δ ⊢[PRAAx] lt k one := by
-        simpa only [Δ, shift_one_eq] using Prf.hyp0
+        simpa only [Δ, one, PTm.shift_succ, PTm.shift_zero] using Prf.hyp0
       exact Order.eq_zero_of_lt_one hlt
     have hP0 : Δ ⊢[PRAAx] positive (cell S₁ zero zero) := by
       simpa only [Δ, S₁, Fm.shift, Syn.shift, subst_positive, subst_cell, PTm.subst_zero] using
@@ -1361,7 +1345,7 @@ theorem positivePivots_metricGram_of_leftInv (G L V m r : PTm n)
     ipra_binduct_all
     · dsimp only [invFm, G₁, L₁, V₁, m₁, r₁]
       ipra_ind_simp [subst_le, subst_positivePivots, subst_metricGram, subst_subMat,
-        PTm.subst_zero, subst_inst_shift]
+        PTm.subst_zero, Syn.subst_inst_shift]
       exact .impI (positivePivots_zero _)
     · dsimp only [invFm, G₁, L₁, V₁, m₁, r₁]
       ipra_ind_simp [subst_le, subst_positivePivots, subst_metricGram, subst_subMat,
@@ -1427,7 +1411,7 @@ theorem positivePivots_metricGram_of_leftInv (G L V m r : PTm n)
         exact not_nonzero_of_rationalEq_zero hOneZero scalar_one_nonzero
   have hr := hall.allE r
   simp only [invFm, G₁, L₁, V₁, m₁, r₁, Fm.subst_imp, subst_le, subst_positivePivots,
-    subst_metricGram, subst_subMat, PTm.subst_zero, subst_inst_shift, Syn.subst_var, Syn.inst_zero] at hr
+    subst_metricGram, subst_subMat, PTm.subst_zero, Syn.subst_inst_shift, Syn.subst_var, Syn.inst_zero] at hr
   have hSubPos := hr.impE (le_refl r)
   have hFull := metricGram_congr_matEq (matEq_refl (Γ := Γ) G m m) (subMat_full V m r)
   exact positivePivots_congr_matEq hFull hSubPos
@@ -1590,8 +1574,7 @@ private theorem colVec_appendCol_right (V w m r : PTm n) :
 
 theorem metricProjector_congr_cols {G V m r r' : PTm n} (hr : Γ ⊢[PRAAx] r ≐ r') :
     Γ ⊢[PRAAx] metricProjector G V m r ≐ metricProjector G V m r' := by
-  ipra_congr (metricProjector (var 0) (var 1) (var 2) (var 3) : PTm 4)
-    with [.eqRefl G, .eqRefl V, .eqRefl m, hr] using [subst_metricProjector]
+  ipra_congr_app metricProjector [.eqRefl G, .eqRefl V, .eqRefl m, hr] using [subst_metricProjector]
 
 private theorem positive_metricGram_1x1 {G u m : PTm n}
     (hGsym : Γ ⊢[PRAAx] symmetric G m) (huPos : Γ ⊢[PRAAx] positive (quadForm G u m)) :
@@ -1869,25 +1852,22 @@ private theorem absorbCols_succ_pair (G V₀ W m r₀ t : PTm n) :
   let flag0 := isPos (quadForm G0 u0 m0)
   let flag := isPos (quadForm G u m)
   have hw0 : Γ ⊢[PRAAx] w0 ≐ w := by
-    ipra_congr (colVec (var 0) (var 1) (var 2) : PTm 3) with [hW, hm, .eqRefl t] using [subst_colVec]
+    ipra_congr_app colVec [hW, hm, .eqRefl t] using [subst_colVec]
   have hu0 : Γ ⊢[PRAAx] u0 ≐ u := by
-    ipra_congr (orthResidual (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-      with [hG, .eqRefl V, hw0, hm, .eqRefl r] using [subst_orthResidual]
+    ipra_congr_app orthResidual [hG, .eqRefl V, hw0, hm, .eqRefl r] using [subst_orthResidual]
   have hflag0 : Γ ⊢[PRAAx] flag0 ≐ flag := by
     ipra_congr (isPos (quadForm (var 0) (var 1) (var 2)) : PTm 3)
       with [hG, hu0, hm] using [subst_isPos, subst_quadForm]
   have hAppV : Γ ⊢[PRAAx] appendCol V w0 m0 r ≐ appendCol V w m r := by
-    ipra_congr (appendCol (var 0) (var 1) (var 2) (var 3) : PTm 4)
-      with [.eqRefl V, hw0, hm, .eqRefl r] using [subst_appendCol]
+    ipra_congr_app appendCol [.eqRefl V, hw0, hm, .eqRefl r] using [subst_appendCol]
   have hAppK : Γ ⊢[PRAAx] appendCol K u0 m0 gain ≐ appendCol K u m gain := by
-    ipra_congr (appendCol (var 0) (var 1) (var 2) (var 3) : PTm 4)
-      with [.eqRefl K, hu0, hm, .eqRefl gain] using [subst_appendCol]
+    ipra_congr_app appendCol [.eqRefl K, hu0, hm, .eqRefl gain] using [subst_appendCol]
   have hLeft : Γ ⊢[PRAAx]
       pairT (condVal flag0 (appendCol V w0 m0 r) V) (condVal flag0 (succ r) r) ≐
       pairT (condVal flag (appendCol V w m r) V) (condVal flag (succ r) r) := by
     have p1 := condVal_congr hflag0 hAppV (.eqRefl V)
     have p2 := condVal_congr hflag0 (.eqRefl (succ r)) (.eqRefl r)
-    ipra_congr (pairT (var 0) (var 1) : PTm 2) with [p1, p2] using [subst_pairT]
+    ipra_congr_app pairT [p1, p2] using [subst_pairT]
   have hRight : Γ ⊢[PRAAx]
       pairT (pairT (condVal flag0 (appendCol K u0 m0 gain) K) (condVal flag0 (succ gain) gain))
         (condVal flag0 (hcatMat idx (const1x1 t) one gain one) idx) ≐
@@ -1898,9 +1878,9 @@ private theorem absorbCols_succ_pair (G V₀ W m r₀ t : PTm n) :
     have q12 : Γ ⊢[PRAAx]
         pairT (condVal flag0 (appendCol K u0 m0 gain) K) (condVal flag0 (succ gain) gain) ≐
         pairT (condVal flag (appendCol K u m gain) K) (condVal flag (succ gain) gain) := by
-      ipra_congr (pairT (var 0) (var 1) : PTm 2) with [q1, q2] using [subst_pairT]
+      ipra_congr_app pairT [q1, q2] using [subst_pairT]
     have q3 := condVal_congr hflag0 (.eqRefl (hcatMat idx (const1x1 t) one gain one)) (.eqRefl idx)
-    ipra_congr (pairT (var 0) (var 1) : PTm 2) with [q12, q3] using [subst_pairT]
+    ipra_congr_app pairT [q12, q3] using [subst_pairT]
   have hStep : Γ ⊢[PRAAx]
       pairT (pairT (condVal flag0 (appendCol V w0 m0 r) V) (condVal flag0 (succ r) r))
         (pairT (pairT (condVal flag0 (appendCol K u0 m0 gain) K) (condVal flag0 (succ gain) gain))
@@ -1908,7 +1888,7 @@ private theorem absorbCols_succ_pair (G V₀ W m r₀ t : PTm n) :
       pairT (pairT (condVal flag (appendCol V w m r) V) (condVal flag (succ r) r))
         (pairT (pairT (condVal flag (appendCol K u m gain) K) (condVal flag (succ gain) gain))
           (condVal flag (hcatMat idx (const1x1 t) one gain one) idx)) := by
-    ipra_congr (pairT (var 0) (var 1) : PTm 2) with [hLeft, hRight] using [subst_pairT]
+    ipra_congr_app pairT [hLeft, hRight] using [subst_pairT]
   exact hRec.eqTrans hStep
 
 private theorem absorbBasis_succ (G V₀ W m r₀ t : PTm n) :
@@ -2100,7 +2080,7 @@ private theorem absorbCols_invariant (G V₀ W m r₀ k : PTm n)
     ipra_binduct_all
     · dsimp only [invFm, G₁, V₀₁, W₁, m₁, r₀₁, k₁]
       ipra_ind_simp [subst_le, subst_absorbInv, subst_absorbBasis, subst_absorbRank,
-        subst_kernelCompBasis, subst_absorbGain, subst_absorbIdx, subst_inst_shift]
+        subst_kernelCompBasis, subst_absorbGain, subst_absorbIdx, Syn.subst_inst_shift]
       refine .impI ?_
       let Δ0 := le zero k :: Γ
       have c1 : Δ0 ⊢[PRAAx] positivePivots (metricGram G V₀ m r₀) r₀ := hPos0.wk
@@ -2626,8 +2606,7 @@ theorem completeBasis_rank_eq_m (G V₀ m r₀ : PTm n)
       rationalEq_of_eq hTrId])
   have hM : Γ ⊢[PRAAx] m ≐ r₀ + gain := hRm.eqSymm.eqTrans hR
   have hGramEq : Γ ⊢[PRAAx] metricGram G B m r ≐ metricGram G B m m := by
-    ipra_congr (metricGram (var 0) (var 1) (var 2) (var 3) : PTm 4)
-      with [.eqRefl G, .eqRefl B, .eqRefl m, hRm] using [subst_metricGram]
+    ipra_congr_app metricGram [.eqRefl G, .eqRefl B, .eqRefl m, hRm] using [subst_metricGram]
   have hPosBm : Γ ⊢[PRAAx] positivePivots (metricGram G B m m) m :=
     positivePivots_congr hGramEq hRm hPosV
   exact .andI hRm (.andI hM (.andI hPosBm (.andI hSub hIdx)))

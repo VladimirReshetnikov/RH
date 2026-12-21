@@ -71,11 +71,12 @@ theorem cell_congr {A A' i i' j j' : PTm n}
   GaussianScalarColumnSelection.cell_congr hA hi hj
 
 theorem subst_up_shift {m : ℕ} (σ : Fin n → PTm m) (t : PTm n) :
-    Syn.subst (Syn.up σ) (Syn.shift t) = Syn.shift (Syn.subst σ t) := by
-  rw [Syn.subst_shift]; simp only [Syn.up_succ, ← Syn.shift_subst]
+    Syn.subst (Syn.up σ) (Syn.shift t) = Syn.shift (Syn.subst σ t) :=
+  Syn.subst_up_shift σ t
 
 theorem subst_succ_eq_shift (t : PTm n) :
-    Syn.subst (fun i => (var i.succ : PTm (n + 1))) t = Syn.shift t := rfl
+    Syn.subst (fun i => (var i.succ : PTm (n + 1))) t = Syn.shift t :=
+  InductTactics.subst_var_succ t
 
 /-! ## Section 1: Bit and Branch Helpers -/
 
@@ -83,8 +84,7 @@ def isEq (a b : PTm n) : PTm n := eqb a b
 def isLt (a b : PTm n) : PTm n := Algebra.CubeRootTwo.sg (PTm.monus b a)
 def condVal (bit tVal fVal : PTm n) : PTm n := select bit fVal tVal
 
-ipra_subst isEq
-ipra_subst isLt
+ipra_subst [isEq, isLt]
 ipra_subst condVal [subst_select]
 
 theorem isEq_congr {a a' b b' : PTm n} (ha : Γ ⊢[PRAAx] a ≐ a') (hb : Γ ⊢[PRAAx] b ≐ b') :
@@ -113,7 +113,7 @@ theorem isEq_self (a : PTm n) : Γ ⊢[PRAAx] isEq a a ≐ one :=
 
 theorem isLt_congr {a a' b b' : PTm n} (ha : Γ ⊢[PRAAx] a ≐ a') (hb : Γ ⊢[PRAAx] b ≐ b') :
     Γ ⊢[PRAAx] isLt a b ≐ isLt a' b' := by
-  ipra_congr (isLt (var 0) (var 1) : PTm 2) with [ha, hb]
+  ipra_congr_app isLt [ha, hb]
 
 theorem isLt_of_lt {a b : PTm n} (h : Γ ⊢[PRAAx] lt a b) : Γ ⊢[PRAAx] isLt a b ≐ one :=
   AnalyticNumberTheory.Totatives.sg_lt h
@@ -128,7 +128,7 @@ theorem condVal_congr {bit bit' tVal tVal' fVal fVal' : PTm n}
     (hb : Γ ⊢[PRAAx] bit ≐ bit') (ht : Γ ⊢[PRAAx] tVal ≐ tVal')
     (hf : Γ ⊢[PRAAx] fVal ≐ fVal') :
     Γ ⊢[PRAAx] condVal bit tVal fVal ≐ condVal bit' tVal' fVal' := by
-  ipra_congr (condVal (var 0) (var 1) (var 2) : PTm 3) with [hb, ht, hf]
+  ipra_congr_app condVal [hb, ht, hf]
 
 theorem condVal_one {bit tVal fVal : PTm n} (h : Γ ⊢[PRAAx] bit ≐ one) :
     Γ ⊢[PRAAx] condVal bit tVal fVal ≐ tVal :=
@@ -434,7 +434,7 @@ theorem matMul_congr {A A' B B' M M' N N' K K' : PTm n}
     (hA : Γ ⊢[PRAAx] A ≐ A') (hB : Γ ⊢[PRAAx] B ≐ B')
     (hM : Γ ⊢[PRAAx] M ≐ M') (hN : Γ ⊢[PRAAx] N ≐ N') (hK : Γ ⊢[PRAAx] K ≐ K') :
     Γ ⊢[PRAAx] matMul A B M N K ≐ matMul A' B' M' N' K' := by
-  ipra_congr (matMul (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5) with [hA, hB, hM, hN, hK]
+  ipra_congr_app matMul [hA, hB, hM, hN, hK]
 
 theorem matMul_cell (A B M N K i j : PTm n) (hi : Γ ⊢[PRAAx] lt i M) (hj : Γ ⊢[PRAAx] lt j K) :
     Γ ⊢[PRAAx] cell (matMul A B M N K) i j ≐ combinationAt B N (entry A i) j :=
@@ -460,8 +460,7 @@ def matEqRow (A B N i : PTm n) : Fm PTm n :=
 def matEq (A B M N : PTm n) : Fm PTm n :=
   .all (lt (var 0) (Syn.shift M) ⟶ matEqRow (Syn.shift A) (Syn.shift B) (Syn.shift N) (var 0))
 
-ipra_subst matEqRow [Syn.subst_shift, Syn.shift_subst]
-ipra_subst matEq [Syn.subst_shift, Syn.shift_subst]
+ipra_subst [matEqRow, matEq]
 
 theorem matEq_at {A B M N i j : PTm n} (h : Γ ⊢[PRAAx] matEq A B M N)
     (hi : Γ ⊢[PRAAx] lt i M) (hj : Γ ⊢[PRAAx] lt j N) :
@@ -603,7 +602,7 @@ theorem scalarCellsEqual_of_matEq (A B m : PTm n) (h : Γ ⊢[PRAAx] matEq A B m
 theorem determinant_congr {A A' m m' : PTm n} (hA : Γ ⊢[PRAAx] A ≐ A')
     (hm : Γ ⊢[PRAAx] m ≐ m') :
     Γ ⊢[PRAAx] determinant A m ≐ determinant A' m' := by
-  ipra_congr (determinant (var 0) (var 1) : PTm 2) with [hA, hm] using [subst_determinant]
+  ipra_congr_app determinant [hA, hm] using [subst_determinant]
 
 theorem determinant_congr_matEq (A B m : PTm n) (h : Γ ⊢[PRAAx] matEq A B m m) :
     Γ ⊢[PRAAx] rationalEq (determinant A m) (determinant B m) :=
@@ -629,8 +628,7 @@ theorem wellFormed_scalarOne : Γ ⊢[PRAAx] RationalNormalForm.wellFormed (scal
 
 theorem denominatorOf_congr {x y : PTm n} (h : Γ ⊢[PRAAx] x ≐ y) :
     Γ ⊢[PRAAx] RationalSupMetric.denominatorOf x ≐ RationalSupMetric.denominatorOf y := by
-  ipra_congr (RationalSupMetric.denominatorOf (var 0) : PTm 1) with [h]
-    using [RationalSupMetric.subst_denominatorOf]
+  ipra_congr_app RationalSupMetric.denominatorOf [h] using [RationalSupMetric.subst_denominatorOf]
 
 theorem integral_congr {p p' x y : PTm n} (hp : Γ ⊢[PRAAx] p ≐ p')
     (hx : Γ ⊢[PRAAx] x ≐ y) (hi : Γ ⊢[PRAAx] integral p x) :
@@ -667,8 +665,7 @@ def wellFormedRow (A N i : PTm n) : Fm PTm n :=
 def wellFormedRect (A M N : PTm n) : Fm PTm n :=
   .all (lt (var 0) (Syn.shift M) ⟶ wellFormedRow (Syn.shift A) (Syn.shift N) (var 0))
 
-ipra_subst wellFormedRow [Syn.subst_shift, Syn.shift_subst]
-ipra_subst wellFormedRect [Syn.subst_shift, Syn.shift_subst]
+ipra_subst [wellFormedRow, wellFormedRect]
 
 theorem wellFormedRect_at {A M N i j : PTm n} (h : Γ ⊢[PRAAx] wellFormedRect A M N)
     (hi : Γ ⊢[PRAAx] lt i M) (hj : Γ ⊢[PRAAx] lt j N) :
@@ -699,8 +696,7 @@ def integralRect (p A M N : PTm n) : Fm PTm n :=
   .all (lt (var 0) (Syn.shift M) ⟶
     integralRectRow (Syn.shift p) (Syn.shift A) (Syn.shift N) (var 0))
 
-ipra_subst integralRectRow [Syn.subst_shift, Syn.shift_subst]
-ipra_subst integralRect [Syn.subst_shift, Syn.shift_subst]
+ipra_subst [integralRectRow, integralRect]
 
 theorem integralRect_at {p A M N i j : PTm n} (h : Γ ⊢[PRAAx] integralRect p A M N)
     (hi : Γ ⊢[PRAAx] lt i M) (hj : Γ ⊢[PRAAx] lt j N) :

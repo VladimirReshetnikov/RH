@@ -33,6 +33,7 @@ set_option maxHeartbeats 800000
 namespace LeanProofs.IPRA.Analysis.RationalPositiveDefiniteInverse
 
 open_ipra
+open LeanProofs.IPRA.InductTactics (subst_one subst_two)
 open RationalGaussianRealPart (rational_sum_zero)
 open LeanProofs.IPRA (one two)
 open LeanProofs.IPRA.Order (zero_lt_one)
@@ -92,18 +93,6 @@ open private diagonalEntry diagonal_cell from
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem subst_one' {l : ℕ} (σ : Fin n → PTm l) :
-    Syn.subst σ (one : PTm n) = one := by
-  simp only [one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
-
-private theorem subst_two' {l : ℕ} (σ : Fin n → PTm l) :
-    Syn.subst σ (two : PTm n) = two := by
-  simp only [two, one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
-
-private theorem subst_up_shift' {l : ℕ} (σ : Fin n → PTm l) (t : PTm n) :
-    Syn.subst (Syn.up σ) (Syn.shift t) = Syn.shift (Syn.subst σ t) := by
-  rw [Syn.subst_shift, Syn.shift_subst]; simp
-
 /-! ## Section 1: Universal Rational Matrix Inverse (`ratInv`) -/
 
 /-- Canonical two-sided rational matrix inverse for any nonsingular `m × m` matrix `A`,
@@ -112,12 +101,12 @@ def ratInv (A m : PTm n) : PTm n := ratSmithInv two A m
 
 @[simp] theorem subst_ratInv {l : ℕ} (σ : Fin n → PTm l) (A m : PTm n) :
     Syn.subst σ (ratInv A m) = ratInv (Syn.subst σ A) (Syn.subst σ m) := by
-  simp only [ratInv, subst_ratSmithInv, subst_two']
+  simp only [ratInv, subst_ratSmithInv, subst_two]
 
 theorem ratInv_congr {A A' m m' : PTm n} (hA : Γ ⊢[PRAAx] A ≐ A')
     (hm : Γ ⊢[PRAAx] m ≐ m') :
     Γ ⊢[PRAAx] ratInv A m ≐ ratInv A' m' := by
-  ipra_congr (ratInv (var 0) (var 1) : PTm 2) with [hA, hm] using [subst_ratInv]
+  ipra_congr_app ratInv [hA, hm] using [subst_ratInv]
 
 theorem ratInv_mul_right (A m : PTm n) (hdet : Γ ⊢[PRAAx] nonzero (determinant A m)) :
     Γ ⊢[PRAAx] matEq (matMul A (ratInv A m) m m m) (identityMat m) m m :=
@@ -589,7 +578,7 @@ theorem rational_weighted_cauchy_schwarz (aB bB wB : PTm 2) (m x : PTm n)
         Prf.hyp1.andE₂.andE₂
       have hw_s : Γ.map Fm.shift ⊢[PRAAx] lt k m' ⟶ positive (inst2 wB k x') := by
         simpa only [k, m', x', Fm.shift, Fm.subst_imp, subst_lt, subst_positive, subst_inst2,
-          Syn.subst_var, Syn.up_zero, subst_up_shift'] using hw.allOpen
+          Syn.subst_var, Syn.up_zero, Syn.subst_up_shift] using hw.allOpen
       have hwk : Δ ⊢[PRAAx] positive (inst2 wB k x') := hw_s.wk.wk.impE hk
       let ak := inst2 aB k x'
       let bk := inst2 bB k x'
@@ -651,10 +640,9 @@ def quadForm (H u m : PTm n) : PTm n := bilinearForm H u u m
 def stdBasisVec (m i : PTm n) : PTm n :=
   table (condVal (isEq (var 0) (var 2)) scalarOne scalarZero) m one i
 
-ipra_subst dotForm [subst_cell, subst_matMul, subst_transpose, subst_one']
-ipra_subst bilinearForm [subst_cell, subst_matMul, subst_transpose, subst_one']
+ipra_subst [dotForm, bilinearForm] [subst_cell, subst_matMul, subst_transpose, subst_one]
 ipra_subst quadForm [subst_bilinearForm]
-ipra_subst stdBasisVec [subst_table, subst_condVal, subst_isEq, subst_scalarOne, subst_scalarZero, subst_one']
+ipra_subst stdBasisVec [subst_table, subst_condVal, subst_isEq, subst_scalarOne, subst_scalarZero, subst_one]
 
 theorem bilinearForm_congr_matEq {H₁ H₂ u v m : PTm n}
     (h : Γ ⊢[PRAAx] matEq H₁ H₂ m m) :
@@ -693,7 +681,7 @@ private theorem dotForm_eq_sum (u v m : PTm n) (body : PTm 2) (x : PTm n)
   unfold combinationAt
   refine sum_ext _ _ _ _ _ ?_
   unfold termwiseEq
-  ipra_enter [hk] using [GaussianRationalRowSpan.subst_columnData, subst_entry, subst_transpose, subst_one']
+  ipra_enter [hk] using [GaussianRationalRowSpan.subst_columnData, subst_entry, subst_transpose, subst_one]
   refine rationalEq_of_eq ((column_body_at _ _ _ _).eqTrans ?_)
   exact (multiply_congr (transpose_lookup _ _ _ _ _ zero_lt_one hk) (.eqRefl _)).eqTrans
     (h.allOpen.wk.impE hk).eqSymm
@@ -726,7 +714,7 @@ theorem matMul_stdBasisVec_left (A M N i j : PTm n)
   refine (matMul_cell_single zero_lt_one hj hi ?_).eqTrans
     ((multiply_congr ((transpose_lookup _ _ _ _ _ zero_lt_one hi).eqTrans (stdBasisVec_hit hi))
       (.eqRefl _)).eqTrans (multiply_one_left _))
-  ipra_enter [hk, hne] using [subst_transpose, subst_stdBasisVec, subst_one']
+  ipra_enter [hk, hne] using [subst_transpose, subst_stdBasisVec, subst_one]
   exact multiply_eq_zero_left (rationalEq_of_eq
     ((transpose_lookup _ _ _ _ _ zero_lt_one hk).eqTrans (stdBasisVec_off hk hne)))
 
@@ -824,7 +812,7 @@ private theorem diag_dotForm_eq_weighted_sum (u v W m : PTm n) :
     Γ ⊢[PRAAx] rationalEq (dotForm u (matMul (diagMat m W) v m m one) m)
       (sum (dotProdBody vecLeftBody weightedVecRightBody) m (pairT (pairT u v) W)) := by
   refine rationalEq_of_eq (dotForm_eq_sum _ _ _ _ _ ?_)
-  ipra_enter [hk] using [subst_pairT, subst_matMul, subst_diagMat, subst_one']
+  ipra_enter [hk] using [subst_pairT, subst_matMul, subst_diagMat, subst_one]
   ipra_scope k _ _ shifting [u,v,W,m]
   exact (weighted_dot_term_at u' v' W' k).eqTrans
     (multiply_rationalEq_congr (rationalEq_refl _)

@@ -90,10 +90,6 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 namespace RationalMatrixTraceAndProjectors
 
-private theorem subst_up_shift' {l : ℕ} (σ : Fin n → PTm l) (t : PTm n) :
-    Syn.subst (Syn.up σ) (Syn.shift t) = Syn.shift (Syn.subst σ t) := by
-  rw [Syn.subst_shift, Syn.shift_subst]; simp
-
 private theorem scalarZero_wellFormed : Γ ⊢[PRAAx] wellFormed (scalarZero : PTm n) :=
   normalize_well_formed (ZT.ofNat zero) one (le_refl one)
 
@@ -125,7 +121,7 @@ theorem matSub_congr {A A' B B' M M' N N' : PTm n}
     (hA : Γ ⊢[PRAAx] A ≐ A') (hB : Γ ⊢[PRAAx] B ≐ B')
     (hM : Γ ⊢[PRAAx] M ≐ M') (hN : Γ ⊢[PRAAx] N ≐ N') :
     Γ ⊢[PRAAx] matSub A B M N ≐ matSub A' B' M' N' := by
-  ipra_congr (matSub (var 0) (var 1) (var 2) (var 3) : PTm 4) with [hA, hB, hM, hN]
+  ipra_congr_app matSub [hA, hB, hM, hN]
 
 theorem matSub_at (A B M N i j : PTm n) (hi : Γ ⊢[PRAAx] lt i M) (hj : Γ ⊢[PRAAx] lt j N) :
     Γ ⊢[PRAAx] cell (matSub A B M N) i j ≐ subtract (cell A i j) (cell B i j) := by
@@ -241,7 +237,7 @@ ipra_subst matTrace [subst_sum]
 theorem matTrace_congr {A A' m m' : PTm n} (hA : Γ ⊢[PRAAx] A ≐ A')
     (hm : Γ ⊢[PRAAx] m ≐ m') :
     Γ ⊢[PRAAx] matTrace A m ≐ matTrace A' m' := by
-  ipra_congr (matTrace (var 0) (var 1) : PTm 2) with [hA, hm]
+  ipra_congr_app matTrace [hA, hm]
 
 theorem matTrace_well_formed (A m : PTm n) :
     Γ ⊢[PRAAx] wellFormed (matTrace A m) :=
@@ -983,15 +979,9 @@ theorem hsNormSq_nonneg_of_psd (G₁ G₂ A M N : PTm n)
     have hv : Δ ⊢[PRAAx] rationalLE scalarZero (quadForm G₁s vj Ms) := by
       have q : Δ ⊢[PRAAx] Fm.all (rationalLE scalarZero
           (quadForm (Syn.shift G₁s) (var 0) (Syn.shift Ms))) := by
-        have up (t : PTm n) :
-            Syn.subst (Syn.up (fun i : Fin n => (var i.succ : PTm (n+1)))) (Syn.shift t) =
-              Syn.shift (Syn.shift t) := by
-          change _ = Syn.shift (Syn.subst (fun i : Fin n => (var i.succ : PTm (n+1))) t)
-          rw [Syn.subst_shift, Syn.shift_subst]
-          simp
         simpa only [G₁s, Ms, Fm.shift, Fm.subst_all, subst_rationalLE, subst_scalarZero,
           RationalPositiveDefiniteInverse.subst_quadForm, Syn.subst_var, Syn.up_zero,
-          up] using hQ.shift.wk
+          Syn.subst_up_shift, InductTactics.subst_var_succ] using hQ.shift.wk
       simpa only [subst_rationalLE, subst_scalarZero, RationalPositiveDefiniteInverse.subst_quadForm,
         Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using q.allE vj
     have hKjjNN : Δ ⊢[PRAAx] rationalLE scalarZero (cell Ks j j) :=

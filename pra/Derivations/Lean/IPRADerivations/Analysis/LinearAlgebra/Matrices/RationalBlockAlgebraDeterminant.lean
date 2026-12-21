@@ -53,6 +53,7 @@ set_option maxHeartbeats 800000
 namespace LeanProofs.IPRA.Analysis.RationalBlockAlgebraDeterminant
 
 open_ipra
+open LeanProofs.IPRA.InductTactics (subst_one subst_var_succ up_up_one)
 open LeanProofs.IPRA (one)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
@@ -125,45 +126,13 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-! ## Section 0: Helpers, Decidable `isNonzero`, `isRatField`, Pivot Search, and Commutation -/
 
-private theorem up_var_zero {k l : ℕ} (σ : Fin k → PTm l) : Syn.up σ 0 = var 0 := by
-  simp only [Syn.up_zero]
+-- Keep these patterns specific. The nested induction also substitutes under two binders,
+-- where the outer variable is handled directly by up_up_one.
+private theorem up_inst_one {k : ℕ} (t : PTm k) :
+    Syn.up (Syn.inst t) 1 = Syn.shift t := Syn.up_one (Syn.inst t)
 
-private theorem up2_var_one {k l : ℕ} (σ : Fin k → PTm l) :
-    Syn.up (Syn.up σ) 1 = var 1 := by
-  have hk : (1 : Fin (k + 2)) = Fin.succ 0 := Fin.ext (by simp [Nat.mod_eq_of_lt])
-  have hl : Fin.succ (0 : Fin (l + 1)) = 1 := Fin.ext (by simp [Nat.mod_eq_of_lt])
-  rw [hk, Syn.up_succ, Syn.up_zero, Syn.shift, Syn.subst_var, hl]
-
-private theorem fin_succ_zero_eq_one {k : ℕ} :
-    (Fin.succ (0 : Fin (k + 1))) = (1 : Fin (k + 2)) :=
-  Fin.ext (by simp [Nat.mod_eq_of_lt])
-
-private theorem subst_up2_shift2 {l : ℕ} (σ : Fin n → PTm l) (t : PTm n) :
-    Syn.subst (Syn.up (Syn.up σ)) (Syn.shift (Syn.shift t)) =
-      Syn.shift (Syn.shift (Syn.subst σ t)) := by
-  rw [subst_up_shift, subst_up_shift]
-
-private theorem up_inst_var_one {k : ℕ} (t : PTm k) :
-    Syn.up (Syn.inst t) 1 = Syn.shift t := by
-  have h1 : (1 : Fin (k + 2)) = Fin.succ 0 := Fin.ext (by simp [Nat.mod_eq_of_lt])
-  rw [h1, Syn.up_succ, Syn.inst_zero]
-
-private theorem up_repl_var_one {k : ℕ} (t : PTm (k + 1)) :
-    Syn.up (Syn.repl t) 1 = Syn.shift t := by
-  have h1 : (1 : Fin (k + 2)) = Fin.succ 0 := Fin.ext (by simp [Nat.mod_eq_of_lt])
-  rw [h1, Syn.up_succ, Syn.repl_zero]
-
-@[simp] private theorem subst_one {l : ℕ} (σ : Fin n → PTm l) :
-    Syn.subst σ (one : PTm n) = one := by
-  simp only [one, PTm.subst_succ, PTm.subst_zero]
-
-private theorem shift_zero : Syn.shift (zero : PTm n) = zero := PTm.subst_zero _
-
-private theorem shift_succ (t : PTm n) : Syn.shift (succ t) = succ (Syn.shift t) :=
-  PTm.subst_succ _ t
-
-private theorem subst_succ_eq_shift (t : PTm n) :
-    Syn.subst (fun i => var i.succ) t = Syn.shift t := rfl
+private theorem up_repl_one {k : ℕ} (t : PTm (k + 1)) :
+    Syn.up (Syn.repl t) 1 = Syn.shift t := Syn.up_one (Syn.repl t)
 
 private theorem zero_ne_one : Γ ⊢[PRAAx] neg ((zero : PTm n) ≐ one) :=
   .impI (lt_irrefl zero _ (le_congr (.eqRefl one) Prf.hyp0.eqSymm (le_refl one)))
@@ -188,7 +157,7 @@ private theorem forall_lt_lt (u v : PTm n) (P : Fm PTm (n + 2))
     Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift u) ⟶ Fm.all (lt (var 0) (Syn.shift (Syn.shift v)) ⟶ P)) := by
   refine .allI (.impI (.allI (.impI ?_)))
   simpa only [Fm.shift, List.map_cons, List.map_map, Function.comp_apply, subst_lt,
-    Syn.subst_var, fin_succ_zero_eq_one, subst_succ_eq_shift] using h
+    Syn.subst_var, Fin.succ_zero_eq_one, subst_var_succ] using h
 
 /-! ### Bounded Syntax & Bounded Induction Helpers -/
 
@@ -292,7 +261,7 @@ def isRatField (E uAlg h : PTm n) : Fm PTm n :=
       isRatField (Syn.subst σ E) (Syn.subst σ uAlg) (Syn.subst σ h) := by
   simp only [isRatField, Fm.subst_and, subst_isCommRatAlg, Fm.subst_all, Fm.subst_or,
     subst_matEq, subst_regRep, subst_zeroMat, subst_nonzero, subst_algNorm,
-    Syn.subst_var, up_var_zero, subst_up_shift]
+    Syn.subst_var, Syn.up_zero, subst_up_shift]
 
 theorem isRatField_comm {E uAlg h : PTm n} (hF : Γ ⊢[PRAAx] isRatField E uAlg h) :
     Γ ⊢[PRAAx] isCommRatAlg E uAlg h :=
@@ -349,7 +318,7 @@ ipra_subst firstBlockPivot [subst_firstBlockPivotScan]
 theorem firstBlockPivotScan_congr {A A' h h' k k' : PTm n}
     (hA : Γ ⊢[PRAAx] A ≐ A') (hh : Γ ⊢[PRAAx] h ≐ h') (hk : Γ ⊢[PRAAx] k ≐ k') :
     Γ ⊢[PRAAx] firstBlockPivotScan A h k ≐ firstBlockPivotScan A' h' k' := by
-  ipra_congr (firstBlockPivotScan (var 0) (var 1) (var 2) : PTm 3) with [hA, hh, hk]
+  ipra_congr_app firstBlockPivotScan [hA, hh, hk]
 
 theorem firstBlockPivot_congr {A A' rem rem' h h' : PTm n}
     (hA : Γ ⊢[PRAAx] A ≐ A') (hrem : Γ ⊢[PRAAx] rem ≐ rem') (hh : Γ ⊢[PRAAx] h ≐ h') :
@@ -398,7 +367,7 @@ private theorem firstBlockPivotScan_spec (A h k : PTm n) :
     simpa only [S, formula_pivotSpecSyntax, pivotSpecFormula, Fm.subst_and, Fm.subst_imp,
       Fm.subst_all, Fm.subst_eq, subst_le, subst_lt, subst_nonzero, subst_determinant, subst_blk,
       subst_isNonzero, subst_firstBlockPivotScan, PTm.subst_zero, Syn.subst_var,
-      up_var_zero, subst_up_shift, Syn.inst_zero, Syn.subst_inst_shift] using h0
+      Syn.up_zero, subst_up_shift, Syn.inst_zero, Syn.subst_inst_shift] using h0
   have hStep : (formula S :: Γ.map Fm.shift) ⊢[PRAAx] (formula S).subst (repl (succ (var 0))) := by
     let m : PTm (n + 1) := var 0
     let A₁ := Syn.shift A; let h₁ := Syn.shift h
@@ -453,8 +422,8 @@ private theorem firstBlockPivotScan_spec (A h k : PTm n) :
                     isNonzero (determinant (blk (Syn.shift (Syn.shift A₁)) (var 0) zero (Syn.shift (Syn.shift h₁)))
                       (Syn.shift (Syn.shift h₁))) ≐ zero) := by
                 simpa only [Δ₂₀, Δ₂, Fm.shift, Fm.subst_all, Fm.subst_imp, subst_lt, Fm.subst_eq, subst_isNonzero,
-                  subst_determinant, subst_blk, PTm.subst_zero, Syn.subst_var, up_var_zero,
-                  subst_up_shift, subst_succ_eq_shift] using (ih_all.wk.impE hpeq).wk.wk.shift
+                  subst_determinant, subst_blk, PTm.subst_zero, Syn.subst_var, Syn.up_zero,
+                  subst_up_shift, subst_var_succ] using (ih_all.wk.impE hpeq).wk.wk.shift
               have hInst := (hPrev0.wk.wk : (lt r (Syn.shift m) :: Δ₂₀') ⊢[PRAAx] _).allE r
               simp only [Fm.subst_imp, subst_lt, Fm.subst_eq, subst_isNonzero, subst_determinant,
                 subst_blk, PTm.subst_zero, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at hInst
@@ -480,13 +449,13 @@ private theorem firstBlockPivotScan_spec (A h k : PTm n) :
     simpa only [Δ, S, formula_pivotSpecSyntax, pivotSpecFormula, m, A₁, h₁, Fm.subst_and, Fm.subst_imp,
       Fm.subst_all, Fm.subst_eq, subst_le, subst_lt, subst_nonzero, subst_determinant, subst_blk,
       subst_isNonzero, subst_firstBlockPivotScan, PTm.subst_succ, PTm.subst_zero,
-      Syn.subst_var, Syn.repl_zero, subst_repl_shift, up_var_zero, subst_up_shift,
-      up_repl_var_one] using hMain
+      Syn.subst_var, Syn.repl_zero, subst_repl_shift, Syn.up_zero, subst_up_shift,
+      up_repl_one] using hMain
   have hAll := Foundations.BoundedSyntaxInduction.induction_at S k hBase hStep
   simpa only [S, formula_pivotSpecSyntax, pivotSpecFormula, Fm.subst_and, Fm.subst_imp,
     Fm.subst_all, Fm.subst_eq, subst_le, subst_lt, subst_nonzero, subst_determinant, subst_blk,
     subst_isNonzero, subst_firstBlockPivotScan, PTm.subst_zero, Syn.subst_var,
-    up_var_zero, subst_up_shift, Syn.inst_zero, Syn.subst_inst_shift] using hAll
+    Syn.up_zero, subst_up_shift, Syn.inst_zero, Syn.subst_inst_shift] using hAll
 
 theorem firstBlockPivot_le (A rem h : PTm n) :
     Γ ⊢[PRAAx] le (firstBlockPivot A rem h) rem :=
@@ -555,8 +524,8 @@ theorem inRegAlg_iff_comm_basis (E uAlg h X : PTm n) (hC : Γ ⊢[PRAAx] isCommR
               (matMul (entry (Syn.shift E₁) (var 0)) (Syn.shift X₁) (Syn.shift h₁) (Syn.shift h₁) (Syn.shift h₁))
               (Syn.shift h₁) (Syn.shift h₁)) := by
           simpa only [Δ, hCommBody, E₁, h₁, X₁, Fm.shift, Fm.subst_all, Fm.subst_imp, subst_lt, subst_matEq,
-            subst_matMul, subst_entry, Syn.subst_var, up_var_zero, subst_up_shift,
-            subst_succ_eq_shift] using
+            subst_matMul, subst_entry, Syn.subst_var, Syn.up_zero, subst_up_shift,
+            subst_var_succ] using
             (Prf.hyp0 : Δ ⊢[PRAAx] hCommBody).shift
         have hs := (hs0.wk : Δ' ⊢[PRAAx] _).allE k
         simp only [Fm.subst_imp, subst_lt, subst_matEq, subst_matMul, subst_entry,
@@ -607,7 +576,7 @@ theorem inRegAlg_iff_comm_basis (E uAlg h X : PTm n) (hC : Γ ⊢[PRAAx] isCommR
           (Syn.shift h₂) one) := by
       have hs := hCol.shift.shift
       simp only [Fm.shift, Fm.subst_all, Fm.subst_imp, subst_lt, subst_matEq, subst_colOfMat,
-        subst_regRep, subst_algCoords, subst_one, Syn.subst_var, up_var_zero, subst_up_shift] at hs
+        subst_regRep, subst_algCoords, subst_one, Syn.subst_var, Syn.up_zero, subst_up_shift] at hs
       simpa only [Δ₂, E₂, u₂, h₂, X₂, Fm.shift, List.map_map, Function.comp_apply, Syn.shift] using hs.wk.wk
     have hColj : Δ₂ ⊢[PRAAx] matEq (colOfMat X₂ j h₂)
         (colOfMat (regRep E₂ h₂ (algCoords X₂ u₂ h₂)) j h₂) h₂ one := by
@@ -636,7 +605,7 @@ def isBlockAlgMat (E uAlg u v h A : PTm n) : Fm PTm n :=
       isBlockAlgMat (Syn.subst σ E) (Syn.subst σ uAlg) (Syn.subst σ u) (Syn.subst σ v)
         (Syn.subst σ h) (Syn.subst σ A) := by
   simp only [isBlockAlgMat, Fm.subst_all, Fm.subst_imp, subst_lt, subst_inRegAlg, subst_blk,
-    Syn.subst_var, up_var_zero, up2_var_one, subst_up_shift, subst_up2_shift2]
+    Syn.subst_var, Syn.up_zero, up_up_one, subst_up_shift]
 
 private theorem isBlockAlgMat_intro (E uAlg u v h A : PTm n)
     (hBlk : (lt (var 0) (Syn.shift (Syn.shift v)) :: lt (var 1) (Syn.shift (Syn.shift u)) ::
@@ -659,7 +628,7 @@ theorem isBlockAlgMat_at {E uAlg u v h A r c : PTm n}
     (hr : Γ ⊢[PRAAx] lt r u) (hc : Γ ⊢[PRAAx] lt c v) :
     Γ ⊢[PRAAx] inRegAlg E uAlg h (blk A r c h) := by
   ipra_specialize hA at r as row with [hr] using [
-    isBlockAlgMat, subst_inRegAlg, subst_blk, up_var_zero, subst_up_shift, up_inst_var_one]
+    isBlockAlgMat, subst_inRegAlg, subst_blk, Syn.up_zero, subst_up_shift, Syn.inst_zero, up_inst_one]
   ipra_elim row at c with [hc] using [subst_inRegAlg, subst_blk]
 
 -- Enter the alternating row and column bounds. Shift all the algebra
@@ -667,11 +636,11 @@ theorem isBlockAlgMat_at {E uAlg u v h A r c : PTm n}
 local macro "ipra_block_entry " hr:ident hc:ident : tactic =>
   `(tactic| (
     ipra_enter_only [$hr:ident, $hc:ident] with * using [
-      List.map_cons, Syn.subst_var, fin_succ_zero_eq_one, subst_isBlockAlgMat, subst_matEq,
+      List.map_cons, Syn.subst_var, Fin.succ_zero_eq_one, subst_isBlockAlgMat, subst_matEq,
       subst_isRatAlg, subst_isStarAlg, subst_inRegAlg, subst_nonzero,
       subst_determinant, subst_blk, subst_basisTraceGram]
     simp only [List.map_cons, Fm.shift, Syn.shift, subst_lt, Syn.subst_var,
-      fin_succ_zero_eq_one, PTm.subst_mul, subst_zeroMat, subst_identityMat,
+      Fin.succ_zero_eq_one, PTm.subst_mul, subst_zeroMat, subst_identityMat,
       subst_matAdd, subst_matSub, subst_scaleMat, subst_matNeg, subst_matKron,
       subst_matMul, subst_blockSwapMat, subst_blockSchur, subst_starAdjoint,
       subst_basisTraceGram]))
@@ -832,9 +801,9 @@ theorem isBlockAlgMat_matMul {E uAlg u w v h A B : PTm n}
       exact ((embed_congr hzMat).eqTrans embed_zero).eqTrans hSum0.eqSymm
     simpa only [inv, formula, formula_inRegAlgSyntax, Fm.subst_and, Fm.subst_all, Fm.subst_imp,
       Fm.subst_eq, subst_inRegAlg, subst_blkProdSum, subst_blkMulData, subst_embed, subst_cell,
-      subst_sum, subst_lt, PTm.subst_zero, Syn.subst_var, up_var_zero, up2_var_one,
-      subst_up_shift, subst_up2_shift2, shift_zero, Syn.inst_zero, Syn.subst_inst_shift,
-      up_inst_var_one] using h0
+      subst_sum, subst_lt, PTm.subst_zero, Syn.subst_var, Syn.up_zero, up_up_one,
+      subst_up_shift, PTm.shift_zero, Syn.inst_zero, Syn.subst_inst_shift,
+      up_inst_one] using h0
   have hStep : (lt (var 0) (Syn.shift w₂) :: formula inv :: Δ.map Fm.shift) ⊢[PRAAx]
       (formula inv).subst (repl (succ (var 0))) := by
     let k : PTm (n + 3) := var 0
@@ -893,12 +862,12 @@ theorem isBlockAlgMat_matMul {E uAlg u w v h A B : PTm n}
                 (Syn.shift (Syn.shift r₅)) (Syn.shift (Syn.shift c₅)) (Syn.shift (Syn.shift h₅)) (var 1) (var 0)))) := by
           simpa only [Δ₅, A₅, B₅, r₅, c₅, h₅, k₅, Fm.shift, List.map_map, Function.comp_apply,
             Fm.subst_all, Fm.subst_imp, Fm.subst_eq, subst_lt, subst_embed, subst_cell,
-            subst_blkProdSum, subst_sum, subst_blkMulData, Syn.subst_var, up_var_zero, up2_var_one,
-            subst_up_shift, subst_up2_shift2, subst_succ_eq_shift] using hIH.andE₂.shift.shift.wk.wk
+            subst_blkProdSum, subst_sum, subst_blkMulData, Syn.subst_var, Syn.up_zero, up_up_one,
+            subst_up_shift, subst_var_succ] using hIH.andE₂.shift.shift.wk.wk
         have h1 := hs1.allE i
         simp only [Fm.subst_all, Fm.subst_imp, Fm.subst_eq, subst_lt, subst_embed, subst_cell,
-          subst_blkProdSum, subst_sum, subst_blkMulData, Syn.subst_var, up_var_zero, subst_up_shift,
-          Syn.inst_zero, Syn.subst_inst_shift, up_inst_var_one] at h1
+          subst_blkProdSum, subst_sum, subst_blkMulData, Syn.subst_var, Syn.up_zero, subst_up_shift,
+          Syn.inst_zero, Syn.subst_inst_shift, up_inst_one] at h1
         have h2 := (h1.impE hi).allE j
         simp only [Fm.subst_imp, Fm.subst_eq, subst_lt, subst_embed, subst_cell, subst_blkProdSum,
           subst_sum, subst_blkMulData, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at h2
@@ -912,8 +881,8 @@ theorem isBlockAlgMat_matMul {E uAlg u w v h A B : PTm n}
     simpa only [Δ', inv, formula, formula_inRegAlgSyntax, E₃, uAlg₃, h₃, A₃, B₃, r₃, c₃, k,
       Fm.subst_and, Fm.subst_all, Fm.subst_imp, Fm.subst_eq, subst_inRegAlg, subst_blkProdSum,
       subst_blkMulData, subst_embed, subst_cell, subst_sum, subst_lt, PTm.subst_succ,
-      Syn.subst_var, up_var_zero, up2_var_one, subst_up_shift, subst_up2_shift2, shift_succ,
-      Syn.repl_zero, subst_repl_shift, up_repl_var_one] using .andI hRegStep hSumStep
+      Syn.subst_var, Syn.up_zero, up_up_one, subst_up_shift, PTm.shift_succ,
+      Syn.repl_zero, subst_repl_shift, up_repl_one] using .andI hRegStep hSumStep
   have hInvW := binduct_upto w₂ inv hBase hStep
   have hInvW' : Δ ⊢[PRAAx]
       inRegAlg E₂ uAlg₂ h₂ (blkProdSum A₂ B₂ r c h₂ w₂) ⋏
@@ -926,8 +895,7 @@ theorem isBlockAlgMat_matMul {E uAlg u w v h A B : PTm n}
             (Syn.shift (Syn.shift r)) (Syn.shift (Syn.shift c)) (Syn.shift (Syn.shift h₂)) (var 1) (var 0)))) := by
     simpa only [inv, formula, formula_inRegAlgSyntax, Fm.subst_and, Fm.subst_all, Fm.subst_imp,
       Fm.subst_eq, subst_inRegAlg, subst_blkProdSum, subst_blkMulData, subst_embed, subst_cell,
-      subst_sum, subst_lt, Syn.subst_var, up_var_zero, up2_var_one, subst_up_shift,
-      subst_up2_shift2, Syn.inst_zero, Syn.subst_inst_shift, up_inst_var_one] using hInvW
+      subst_sum, subst_lt, Syn.subst_var, Syn.up_zero, up_up_one, subst_up_shift, Syn.inst_zero, Syn.subst_inst_shift, up_inst_one] using hInvW
   have hBlkEq : Δ ⊢[PRAAx] matEq (blkProdSum A₂ B₂ r c h₂ w₂)
       (blk (matMul A₂ B₂ (u₂ * h₂) (w₂ * h₂) (v₂ * h₂)) r c h₂) h₂ h₂ := by
     refine matEq_intro _ _ h₂ h₂ ?_
@@ -955,12 +923,12 @@ theorem isBlockAlgMat_matMul {E uAlg u w v h A B : PTm n}
               (Syn.shift (Syn.shift r₄)) (Syn.shift (Syn.shift c₄)) (Syn.shift (Syn.shift h₄)) (var 1) (var 0)))) := by
         simpa only [Δ₄, A₄, B₄, r₄, c₄, h₄, w₄, Fm.shift, List.map_map, Function.comp_apply,
           Fm.subst_all, Fm.subst_imp, Fm.subst_eq, subst_lt, subst_embed, subst_cell,
-          subst_blkProdSum, subst_sum, subst_blkMulData, Syn.subst_var, up_var_zero, up2_var_one,
-          subst_up_shift, subst_up2_shift2, subst_succ_eq_shift] using hInvW'.andE₂.shift.shift.wk.wk
+          subst_blkProdSum, subst_sum, subst_blkMulData, Syn.subst_var, Syn.up_zero, up_up_one,
+          subst_up_shift, subst_var_succ] using hInvW'.andE₂.shift.shift.wk.wk
       have h1 := hs.allE i
       simp only [Fm.subst_all, Fm.subst_imp, Fm.subst_eq, subst_lt, subst_embed, subst_cell,
-        subst_blkProdSum, subst_sum, subst_blkMulData, Syn.subst_var, up_var_zero, subst_up_shift,
-        Syn.inst_zero, Syn.subst_inst_shift, up_inst_var_one] at h1
+        subst_blkProdSum, subst_sum, subst_blkMulData, Syn.subst_var, Syn.up_zero, subst_up_shift,
+        Syn.inst_zero, Syn.subst_inst_shift, up_inst_one] at h1
       have h2 := (h1.impE hi).allE j
       simp only [Fm.subst_imp, Fm.subst_eq, subst_lt, subst_embed, subst_cell, subst_blkProdSum,
         subst_sum, subst_blkMulData, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at h2
@@ -1082,7 +1050,7 @@ theorem isBlockAlgMat_iff_comm_blockBasis (E uAlg u v h A : PTm n)
         simpa only [Δ₃, Δ₂, hBasisBody, E₃, u₃, v₃, h₃, A₃, E₂, u₂, v₂, h₂, A₂,
           Fm.shift, List.map_map, Fm.subst_all, Fm.subst_imp,
           subst_lt, subst_matEq, subst_matMul, subst_blockMetric, subst_entry, PTm.subst_mul,
-          Syn.subst_var, up_var_zero, subst_up_shift, subst_succ_eq_shift] using
+          Syn.subst_var, Syn.up_zero, subst_up_shift, subst_var_succ] using
           ((Prf.hyp0 : Δ ⊢[PRAAx] hBasisBody).shift.shift.wk.wk.shift.wk :
             (lt k h₃ :: (lt c v₂ :: lt r u₂ :: (Δ.map Fm.shift).map Fm.shift).map Fm.shift) ⊢[PRAAx] _)
       have hInst := hs.allE k
@@ -1120,7 +1088,7 @@ theorem isBlockAlgMat_ratInv {E uAlg v h A : PTm n}
           (Syn.shift v₁ * Syn.shift h₁) (Syn.shift v₁ * Syn.shift h₁)) := by
       simpa only [E₁, v₁, h₁, A₁, Fm.shift, Fm.subst_all, Fm.subst_imp, subst_lt, subst_matEq,
         subst_matMul, subst_blockMetric, subst_entry, PTm.subst_mul, Syn.subst_var,
-        up_var_zero, subst_up_shift, subst_succ_eq_shift] using hComAll.shift
+        Syn.up_zero, subst_up_shift, subst_var_succ] using hComAll.shift
     have hs := (hs0.wk : Δ ⊢[PRAAx] _).allE k
     simp only [Fm.subst_imp, subst_lt, subst_matEq, subst_matMul, subst_blockMetric, subst_entry,
       PTm.subst_mul, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at hs
@@ -1181,7 +1149,7 @@ def isBlockHermitian (E uAlg C v h G : PTm n) : Fm PTm n :=
         (Syn.subst σ h) (Syn.subst σ G) := by
   simp only [isBlockHermitian, Fm.subst_and, subst_isBlockAlgMat, Fm.subst_all, Fm.subst_imp,
     subst_lt, subst_matEq, subst_blk, subst_regRep, subst_algStar, subst_algCoords,
-    Syn.subst_var, up_var_zero, up2_var_one, subst_up_shift, subst_up2_shift2]
+    Syn.subst_var, Syn.up_zero, up_up_one, subst_up_shift]
 
 /-- In a Hermitian matrix the opposite block supplies the starred coordinates. -/
 theorem isBlockHermitian_at {E uAlg C v h G r c : PTm n}
@@ -1191,7 +1159,7 @@ theorem isBlockHermitian_at {E uAlg C v h G r c : PTm n}
       (regRep E h (algStar C h (algCoords (blk G c r h) uAlg h))) h h := by
   ipra_specialize hH.andE₂ at r as row with [hr] using [
     subst_matEq, subst_blk, subst_regRep, subst_algStar, subst_algCoords,
-    up_var_zero, subst_up_shift, up_inst_var_one]
+    Syn.up_zero, subst_up_shift, Syn.inst_zero, up_inst_one]
   ipra_elim row at c with [hc] using [
     subst_matEq, subst_blk, subst_regRep, subst_algStar, subst_algCoords]
 
@@ -1202,7 +1170,7 @@ theorem traceForm_symmetric_of_blockHermitian (E uAlg C v h G : PTm n)
   refine traceForm_symmetric_of_hermitian (basisTraceGram E C h) G v h
     (basisTraceGram_symmetric E uAlg C h hS) ?_
   ipra_enter [hr, hc] with [hS, hH] using [subst_isStarAlg, subst_isBlockHermitian,
-    subst_basisTraceGram, fin_succ_zero_eq_one]
+    subst_basisTraceGram, Fin.succ_zero_eq_one]
   have rc := isBlockHermitian_at hH hr hc
   have cr := isBlockAlgMat_at hH.andE₁ hc hr
   exact ipra_chain matEq_trans [
@@ -1218,7 +1186,7 @@ theorem starAdjoint_self_of_blockHermitian (E uAlg C v h G : PTm n)
   refine matEq_of_blk _ _ v v h ?_
   ipra_enter [hr, hc] with [hS, hT, hH] using [subst_isStarAlg, subst_nonzero,
     subst_determinant, subst_basisTraceGram, subst_isBlockHermitian, subst_starAdjoint,
-    fin_succ_zero_eq_one]
+    Fin.succ_zero_eq_one]
   exact matEq_trans (blk_starAdjoint_of_isBlockAlgMat hS hT hH.andE₁ hr hc)
     (matEq_symm (isBlockHermitian_at hH hr hc))
 
@@ -1231,7 +1199,7 @@ theorem isBlockHermitian_of_starAdjoint_self (E uAlg C v h G : PTm n)
   refine .andI hG ?_
   ipra_enter [hr, hc] with [hS, hT, hG, hSelf] using [subst_isStarAlg, subst_nonzero,
     subst_determinant, subst_basisTraceGram, subst_isBlockAlgMat, subst_starAdjoint,
-    subst_matEq, fin_succ_zero_eq_one]
+    subst_matEq, Fin.succ_zero_eq_one]
   exact matEq_trans (matEq_symm (blk_congr_matEq hSelf hr hc))
     (blk_starAdjoint_of_isBlockAlgMat hS hT hG hr hc)
 
@@ -1399,8 +1367,7 @@ private theorem blockElimStep_congr {k k' st st' v v' h h' : PTm n}
     (hk : Γ ⊢[PRAAx] k ≐ k') (hst : Γ ⊢[PRAAx] st ≐ st')
     (hv : Γ ⊢[PRAAx] v ≐ v') (hh : Γ ⊢[PRAAx] h ≐ h') :
     Γ ⊢[PRAAx] blockElimStep k st v h ≐ blockElimStep k' st' v' h' := by
-  ipra_congr (blockElimStep (var 0) (var 1) (var 2) (var 3) : PTm 4)
-    with [hk, hst, hv, hh] using [subst_blockElimStep]
+  ipra_congr_app blockElimStep [hk, hst, hv, hh] using [subst_blockElimStep]
 
 private def blockElimInvFormula (E uAlg A v h k : PTm n) : Fm PTm n :=
   inRegAlg E uAlg h (blockElimAcc A v h k) ⋏
@@ -1621,7 +1588,7 @@ private theorem blockElimState_inv (E uAlg A v h : PTm n)
                 isNonzero (determinant (blk (Syn.shift curA₂) (var 0) zero (Syn.shift h₂)) (Syn.shift h₂)) ≐ zero) := by
               simpa only [curA₂, rem₂, h₂, Fm.shift, Fm.subst_all, Fm.subst_imp, subst_lt, Fm.subst_eq,
                 subst_isNonzero, subst_determinant, subst_blk, PTm.subst_zero, Syn.subst_var,
-                up_var_zero, subst_up_shift, subst_succ_eq_shift] using hAllNZ.shift
+                Syn.up_zero, subst_up_shift, subst_var_succ] using hAllNZ.shift
             have hs := (hAllNZ_s.wk : Δ₂' ⊢[PRAAx] _).allE r
             simp only [Fm.subst_imp, subst_lt, Fm.subst_eq, subst_isNonzero, subst_determinant,
               subst_blk, PTm.subst_zero, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at hs

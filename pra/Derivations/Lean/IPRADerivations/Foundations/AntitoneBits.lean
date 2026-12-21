@@ -19,12 +19,10 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Foundations.AntitoneBits
 
 open_ipra
+open LeanProofs.IPRA.InductTactics (subst_var_succ)
 open LeanProofs.IPRA (one inst2 subst_inst2 sumF sum_zero sum_succ')
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem subst_succ_eq_shift (t : PTm n) :
-    Syn.subst (fun i => var i.succ) t = Syn.shift t := rfl
 
 private def sharpPrefix (f : PTm 2) (x k r : PTm n) : Fm PTm n :=
   le r k ⋏
@@ -97,8 +95,8 @@ theorem antitone_bool_sum_prefix (f : PTm 2) (m x : PTm n)
     refine sharpPrefix_step f x' k _ ih (h01.allOpen.wk.wk.impE hk) ?_
     have earlier := lt_of_le_of_lt ih.andE₁ hk
     ipra_specialize (hanti.shift.wk.wk : Δ ⊢[PRAAx] _) at (ap2 (sumF f) k x') as row
-      with [earlier] using [Fm.shift, BoundedFormulas.subst_up_shift', subst_succ_eq_shift]
-    ipra_elim row at k with [hk, ih.andE₁] using [subst_succ_eq_shift]
+      with [earlier] using [Fm.shift, BoundedFormulas.subst_up_shift', subst_var_succ]
+    ipra_elim row at k with [hk, ih.andE₁] using [subst_var_succ]
 
 #print axioms antitone_bool_sum_prefix
 

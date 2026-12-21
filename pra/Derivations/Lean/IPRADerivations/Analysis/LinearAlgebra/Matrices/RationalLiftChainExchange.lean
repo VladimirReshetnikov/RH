@@ -60,13 +60,13 @@ set_option maxHeartbeats 1200000
 namespace LeanProofs.IPRA.Analysis.RationalLiftChainExchange
 
 open_ipra
+open LeanProofs.IPRA.InductTactics (subst_one up_up_one)
 open LeanProofs.IPRA (one two inst2 subst_inst2 congrInst2 shiftBody inst2_shiftBody)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (prime_two)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
 open LeanProofs.IPRA.Foundations.BoundedInductTactic (binduct_of_eq binduct_upto_of_eq)
-open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalRowIndependence (transpose subst_transpose)
 open RationalScaledMatrixEq
@@ -107,53 +107,11 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-! ## Section 0: Helpers, Bounded `matEq` Induction, Products, and Valuations -/
 
-private theorem subst_one' {l : ℕ} (σ : Fin n → PTm l) :
-    Syn.subst σ (one : PTm n) = one := by
-  simp only [one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
-
-private theorem subst_two' {l : ℕ} (σ : Fin n → PTm l) :
-    Syn.subst σ (two : PTm n) = two := by
-  simp only [two, one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
-
-private theorem subst_up_shift'' {l : ℕ} (σ : Fin n → PTm l) (t : PTm n) :
-    Syn.subst (Syn.up σ) (Syn.shift t) = Syn.shift (Syn.subst σ t) :=
-  subst_up_shift' σ t
-
-private theorem subst_up2_shift2 {l : ℕ} (σ : Fin n → PTm l) (t : PTm n) :
-    Syn.subst (Syn.up (Syn.up σ)) (Syn.shift (Syn.shift t)) =
-      Syn.shift (Syn.shift (Syn.subst σ t)) := by
-  rw [subst_up_shift', subst_up_shift']
-
-private theorem up_var_zero {k l : ℕ} (σ : Fin k → PTm l) :
-    Syn.up σ 0 = var 0 := by
-  simp only [Syn.up_zero]
-
-private theorem up_repl_var_one {k : ℕ} (t : PTm (k + 1)) :
-    Syn.up (Syn.repl t) 1 = Syn.shift t := by
-  have h1 : (1 : Fin (k + 2)) = Fin.succ 0 := Fin.ext (by simp [Nat.mod_eq_of_lt])
-  rw [h1, Syn.up_succ, Syn.repl_zero]
-
-private theorem up_inst_var_one {k : ℕ} (t : PTm k) :
-    Syn.up (Syn.inst t) 1 = Syn.shift t := by
-  have h1 : (1 : Fin (k + 2)) = Fin.succ 0 := Fin.ext (by simp [Nat.mod_eq_of_lt])
-  rw [h1, Syn.up_succ, Syn.inst_zero]
-
-private theorem shift_zero : Syn.shift (zero : PTm n) = zero := by
-  simp only [Syn.shift, PTm.subst_zero]
-
-private theorem shift_succ (t : PTm n) : Syn.shift (succ t) = succ (Syn.shift t) := by
-  simp only [Syn.shift, PTm.subst_succ]
-
 private theorem shift_monus (a b : PTm n) :
     Syn.shift (monus a b) = monus (Syn.shift a) (Syn.shift b) := by
   simp only [Syn.shift, PTm.subst_monus]
 
 private theorem shift_var_zero : Syn.shift (var 0 : PTm (n + 1)) = var 1 := rfl
-
-private theorem up2_var_one {k l : ℕ} (σ : Fin k → PTm l) :
-    Syn.up (Syn.up σ) 1 = var 1 := by
-  have h1 : (1 : Fin (k + 2)) = Fin.succ 0 := Fin.ext (by simp [Nat.mod_eq_of_lt])
-  rw [h1, Syn.up_succ, Syn.up_zero, shift_var_zero]
 
 export LeanProofs.IPRA (inst1 subst_inst1)
 
@@ -533,7 +491,7 @@ theorem matProd_congr_bounded (A B : PTm 2) (d₁ d₂ : PTm 1) (N x y : PTm n)
     have hstep : Δ ⊢[PRAAx] matEq (inst2 A j x₁) (inst2 B j y₁) (inst1 d₁ x₁) (inst1 d₁ x₁) := by
       have ha : Δ ⊢[PRAAx] _ := h.shift.wk.wk.allE j
       simp only [Fm.shift, Fm.subst_all, Fm.subst_imp, subst_lt, subst_matEq, subst_inst2,
-        subst_inst1, Syn.subst_var, up_var_zero, subst_up_shift'', Syn.inst_zero,
+        subst_inst1, Syn.subst_var, Syn.up_zero, Syn.subst_up_shift, Syn.inst_zero,
         Syn.subst_inst_shift] at ha
       exact ha.impE hj
     have hd₁ : Δ ⊢[PRAAx] inst1 d₁ x₁ ≐ inst1 d₂ y₁ := by
@@ -642,7 +600,7 @@ theorem val_determinant_matProd (A : PTm 2) (d : PTm 1) (p N x : PTm n)
     let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
     have ha : Δ ⊢[PRAAx] _ := hnz.shift.wk.allE (var 0)
     simp only [Fm.shift, Fm.subst_all, Fm.subst_imp, subst_lt, subst_nonzero, subst_determinant,
-      subst_inst2, subst_inst1, Syn.subst_var, up_var_zero, subst_up_shift'',
+      subst_inst2, subst_inst1, Syn.subst_var, Syn.up_zero, Syn.subst_up_shift,
       Syn.inst_zero, Syn.subst_inst_shift] at ha
     simpa only [Δ, Syn.shift, inst2_detBody] using ha.impE Prf.hyp0
   have hvp := value_ratProd (detBody A d) p N x hp hnz'
@@ -688,7 +646,7 @@ theorem matProd_intertwine_rect (A B : PTm 2) (d₁ d₂ : PTm 1) (E N x : PTm n
         (matMul E₁ (inst2 B j x₁) dx₁ dx₂ dx₂) dx₁ dx₂ := by
       have ha : Δ ⊢[PRAAx] _ := hstep.shift.wk.wk.allE j
       simp only [Fm.shift, Fm.subst_all, Fm.subst_imp, subst_lt, subst_matEq, subst_matMul,
-        subst_inst2, subst_inst1, Syn.subst_var, up_var_zero, subst_up_shift'',
+        subst_inst2, subst_inst1, Syn.subst_var, Syn.up_zero, Syn.subst_up_shift,
         Syn.inst_zero, Syn.subst_inst_shift] at ha
       exact ha.impE hj
     have s1 : Δ ⊢[PRAAx] _ := matMul_congr_left E₁ dx₁ dx₁ dx₂
@@ -824,7 +782,7 @@ def singleLiftGram (T : LiftTriangle) (i x : PTm n) : PTm n :=
 
 ipra_subst nodeBasis [subst_matMul, PTm.subst_zero]
 ipra_subst nodeGram [subst_metricGram, subst_nodeBasis]
-ipra_subst singleLiftGram [subst_metricGram, subst_matMul, subst_one', PTm.subst_zero]
+ipra_subst singleLiftGram [subst_metricGram, subst_matMul, subst_one, PTm.subst_zero]
 
 theorem chainMat_succ_matEq (T : LiftTriangle) (i k x : PTm n) :
     Γ ⊢[PRAAx] matEq (chainMat T i (succ k) x)
@@ -963,14 +921,7 @@ def triAlpha (T : LiftTriangle) (i k x : PTm n) : PTm n := triProd T.alpha i k x
 def triMu    (T : LiftTriangle) (i k x : PTm n) : PTm n := triProd T.mu i k x
 def triKappa (T : LiftTriangle) (i k x : PTm n) : PTm n := triProd T.kappa i k x
 
-ipra_subst rowLam
-ipra_subst rowAlpha
-ipra_subst rowMu
-ipra_subst rowKappa
-ipra_subst triLam
-ipra_subst triAlpha
-ipra_subst triMu
-ipra_subst triKappa
+ipra_subst [rowLam, rowAlpha, rowMu, rowKappa, triLam, triAlpha, triMu, triKappa]
 
 theorem nonzero_rowProd (s : PTm 3) (i k x : PTm n)
     (hs : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift k) ⟶
@@ -985,7 +936,7 @@ theorem nonzero_rowProd (s : PTm 3) (i k x : PTm n)
   have hst : Δ ⊢[PRAAx] nonzero (inst3 s i₁ t x₁) := by
     have ha : Δ ⊢[PRAAx] _ := hs.shift.wk.allE t
     simp only [Fm.shift, Fm.subst_all, Fm.subst_imp, subst_lt, subst_nonzero, subst_inst3,
-      Syn.subst_var, up_var_zero, subst_up_shift'', Syn.inst_zero,
+      Syn.subst_var, Syn.up_zero, Syn.subst_up_shift, Syn.inst_zero,
       Syn.subst_inst_shift] at ha
     exact ha.impE Prf.hyp0
   have heq : Δ ⊢[PRAAx] inst2 (rowBody s) t (Syn.shift (pairT i x)) ≐ inst3 s i₁ t x₁ := by
@@ -1020,7 +971,7 @@ theorem nonzero_triProd (s : PTm 3) (m x : PTm n)
   let Δ₂ := lt t (Syn.shift (monus m₁ (succ r))) :: Δ.map Fm.shift
   have ht : Δ₂ ⊢[PRAAx] lt t (monus m₂ (succ r₂)) := by
     have h0 : Δ₂ ⊢[PRAAx] lt t (Syn.shift (monus m₁ (succ r))) := Prf.hyp0
-    rw [shift_monus, shift_succ] at h0
+    rw [shift_monus, PTm.shift_succ] at h0
     exact h0
   have hr₂ : Δ₂ ⊢[PRAAx] lt r₂ m₂ := (Order.shift_lt hr).wk
   have hsum : Δ₂ ⊢[PRAAx] le (succ t + succ r₂) m₂ :=
@@ -1034,11 +985,11 @@ theorem nonzero_triProd (s : PTm 3) (m x : PTm n)
   have ha1 : Δ₂ ⊢[PRAAx] _ := hs.shift.shift.wk.wk.allE r₂
   simp only [Fm.shift, Fm.subst_all, Fm.subst_imp,
     subst_lt, subst_nonzero, subst_inst3, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift,
-    subst_up_shift'', subst_up2_shift2, up_var_zero, up2_var_one, up_inst_var_one,
+    Syn.subst_up_shift, Syn.up_zero, up_up_one, Syn.up_one,
     PTm.subst_succ, PTm.subst_add] at ha1
   have ha2 := (ha1.impE hr₂).allE t
   simp only [Fm.subst_imp, subst_lt, subst_nonzero, subst_inst3, Syn.subst_var,
-    Syn.inst_zero, Syn.subst_inst_shift, up_inst_var_one, PTm.subst_succ,
+    Syn.inst_zero, Syn.subst_inst_shift, Syn.up_one, PTm.subst_succ,
     PTm.subst_add] at ha2
   exact (ha2.impE htm).impE hik
 
@@ -1290,12 +1241,11 @@ def LiftTriangleValid (T : LiftTriangle) (m x : PTm n) : Fm PTm n :=
   BaseIsometry T m x ⋏ FirstAdjoint T m x ⋏ StemIdentity T m x ⋏
     SquareCommutes T m x ⋏ AdjointIntertwines T m x ⋏ SquareAdjoint T m x
 
-ipra_subst BaseIsometry [subst_up_shift'', PTm.subst_succ, PTm.subst_zero]
-ipra_subst FirstAdjoint [subst_up_shift'', PTm.subst_succ, PTm.subst_zero, subst_one']
-ipra_subst StemIdentity [subst_up_shift'', PTm.subst_succ, PTm.subst_zero, subst_one']
-ipra_subst SquareCommutes [subst_up_shift'', subst_up2_shift2, PTm.subst_succ, PTm.subst_add]
-ipra_subst AdjointIntertwines [subst_up_shift'', subst_up2_shift2, PTm.subst_succ, PTm.subst_add]
-ipra_subst SquareAdjoint [subst_up_shift'', subst_up2_shift2, PTm.subst_succ, PTm.subst_add]
+ipra_subst BaseIsometry [Syn.subst_up_shift, PTm.subst_succ, PTm.subst_zero]
+ipra_subst FirstAdjoint [Syn.subst_up_shift, PTm.subst_succ, PTm.subst_zero, subst_one]
+ipra_subst StemIdentity [Syn.subst_up_shift, PTm.subst_succ, PTm.subst_zero, subst_one]
+ipra_subst [SquareCommutes, AdjointIntertwines] [Syn.subst_up_shift, PTm.subst_succ, PTm.subst_add]
+ipra_subst SquareAdjoint [Syn.subst_up_shift, PTm.subst_succ, PTm.subst_add]
 ipra_subst LiftTriangleValid
 
 theorem baseIsometry_at {T : LiftTriangle} {m x i : PTm n}
@@ -1322,7 +1272,7 @@ theorem firstAdjoint_at {T : LiftTriangle} {m x i : PTm n}
   have ha := h.allE i
   simp only [FirstAdjoint, Fm.subst_imp, subst_lt, subst_matEq, subst_matMul, subst_transpose,
     LiftTriangle.subst_GAt, LiftTriangle.subst_LAt, LiftTriangle.subst_JAt, LiftTriangle.subst_DAt,
-    LiftTriangle.subst_dimAt, LiftTriangle.subst_d₀At, PTm.subst_succ, PTm.subst_zero, subst_one',
+    LiftTriangle.subst_dimAt, LiftTriangle.subst_d₀At, PTm.subst_succ, PTm.subst_zero, subst_one,
     Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at ha
   exact ha.impE hi
 
@@ -1337,7 +1287,7 @@ theorem stemIdentity_at {T : LiftTriangle} {m x i : PTm n}
   have ha := h.allE i
   simp only [StemIdentity, Fm.subst_imp, subst_lt, subst_matEq, subst_matMul,
     LiftTriangle.subst_DAt, LiftTriangle.subst_LAt, LiftTriangle.subst_JAt, LiftTriangle.subst_SAt,
-    LiftTriangle.subst_dimAt, LiftTriangle.subst_d₀At, PTm.subst_succ, PTm.subst_zero, subst_one',
+    LiftTriangle.subst_dimAt, LiftTriangle.subst_d₀At, PTm.subst_succ, PTm.subst_zero, subst_one,
     Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at ha
   exact ha.impE hi
 
@@ -1358,8 +1308,8 @@ theorem squareCommutes_at {T : LiftTriangle} {m x i k : PTm n}
   simp only [SquareCommutes, Fm.subst_imp, Fm.subst_all, subst_lt, subst_matEq, subst_scaleMat,
     subst_matMul, LiftTriangle.subst_lamAt, LiftTriangle.subst_alphaAt, LiftTriangle.subst_LAt,
     LiftTriangle.subst_DAt, LiftTriangle.subst_dimAt, PTm.subst_succ, PTm.subst_add,
-    Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift, subst_up_shift'',
-    up_var_zero, up_inst_var_one] at ha1
+    Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift, Syn.subst_up_shift,
+    Syn.up_zero, Syn.up_one] at ha1
   have ha2 := (ha1.impE hi).allE k
   simp only [Fm.subst_imp, subst_lt, subst_matEq, subst_scaleMat, subst_matMul,
     LiftTriangle.subst_lamAt, LiftTriangle.subst_alphaAt, LiftTriangle.subst_LAt,
@@ -1381,8 +1331,8 @@ theorem adjointIntertwines_at {T : LiftTriangle} {m x i k : PTm n}
   simp only [AdjointIntertwines, Fm.subst_imp, Fm.subst_all, subst_lt, subst_matEq, subst_matMul,
     subst_transpose, LiftTriangle.subst_GAt, LiftTriangle.subst_LAt, LiftTriangle.subst_LadjAt,
     LiftTriangle.subst_dimAt, PTm.subst_succ, PTm.subst_add,
-    Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift, subst_up_shift'',
-    up_var_zero, up_inst_var_one] at ha1
+    Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift, Syn.subst_up_shift,
+    Syn.up_zero, Syn.up_one] at ha1
   have ha2 := (ha1.impE hi).allE k
   simp only [Fm.subst_imp, subst_lt, subst_matEq, subst_matMul, subst_transpose,
     LiftTriangle.subst_GAt, LiftTriangle.subst_LAt, LiftTriangle.subst_LadjAt,
@@ -1415,8 +1365,8 @@ theorem squareAdjoint_at {T : LiftTriangle} {m x i k : PTm n}
     subst_matMul, subst_transpose, LiftTriangle.subst_muAt, LiftTriangle.subst_kappaAt,
     LiftTriangle.subst_LadjAt, LiftTriangle.subst_DAt, LiftTriangle.subst_GAt,
     LiftTriangle.subst_LAt, LiftTriangle.subst_dimAt, PTm.subst_succ, PTm.subst_add,
-    Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift, subst_up_shift'',
-    up_var_zero, up_inst_var_one] at ha1
+    Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift, Syn.subst_up_shift,
+    Syn.up_zero, Syn.up_one] at ha1
   have ha2 := (ha1.impE hi).allE k
   simp only [Fm.subst_imp, subst_lt, subst_matEq, subst_scaleMat, subst_matMul, subst_transpose,
     LiftTriangle.subst_muAt, LiftTriangle.subst_kappaAt, LiftTriangle.subst_LadjAt,
@@ -1461,11 +1411,11 @@ theorem chainCommutes_ind (T : LiftTriangle) (m x i k : PTm n)
   refine binduct_upto_matEq k LHS RHS M N ?_ ?_ ?_
   · simp only [LHS, RHS, M, N, i₁, x₁, subst_matEq, subst_scaleMat, subst_rowLam, subst_rowAlpha,
       subst_matMul, subst_chainMat, LiftTriangle.subst_DAt, LiftTriangle.subst_LAt,
-      LiftTriangle.subst_dimAt, PTm.subst_succ, PTm.subst_zero, subst_one',
+      LiftTriangle.subst_dimAt, PTm.subst_succ, PTm.subst_zero, subst_one,
       Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
   · simp only [LHS, RHS, M, N, i₁, x₁, subst_matEq, subst_scaleMat, subst_rowLam, subst_rowAlpha,
       subst_matMul, subst_chainMat, LiftTriangle.subst_DAt, LiftTriangle.subst_LAt,
-      LiftTriangle.subst_dimAt, PTm.subst_succ, PTm.subst_zero, subst_one',
+      LiftTriangle.subst_dimAt, PTm.subst_succ, PTm.subst_zero, subst_one,
       Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
     let DL₀ := matMul (T.DAt i zero x) (T.LAt i zero x)
       (T.dimAt (succ i) zero x) (T.dimAt i one x) (T.dimAt i zero x)
@@ -1492,7 +1442,7 @@ theorem chainCommutes_ind (T : LiftTriangle) (m x i k : PTm n)
     exact matEq_trans eqL (matEq_symm eqR)
   · simp only [LHS, RHS, M, N, i₁, x₁, subst_matEq, subst_scaleMat, subst_rowLam, subst_rowAlpha,
       subst_matMul, subst_chainMat, LiftTriangle.subst_DAt, LiftTriangle.subst_LAt,
-      LiftTriangle.subst_dimAt, PTm.subst_succ, PTm.subst_zero, subst_one',
+      LiftTriangle.subst_dimAt, PTm.subst_succ, PTm.subst_zero, subst_one,
       Syn.subst_var, Syn.repl_zero, subst_repl_shift]
     let t : PTm (n + 1) := var 0
     let k₁ := Syn.shift k
@@ -1821,14 +1771,14 @@ theorem gram_triangle_exchange_at (T : LiftTriangle) (m x k₀ : PTm n)
       subst_matEq, subst_scaleMat, subst_multiply, subst_triAlpha, subst_triMu, subst_triLam,
       subst_triKappa, subst_nodeGram, subst_matMul, subst_transpose, subst_stemProd,
       LiftTriangle.subst_G₀At, LiftTriangle.subst_d₀At, PTm.subst_succ, PTm.subst_monus,
-      Syn.subst_var, up_var_zero, subst_up_shift'', up_inst_var_one, Syn.subst_inst_shift,
-      Syn.inst_zero, shift_succ, shift_monus]
+      Syn.subst_var, Syn.up_zero, Syn.subst_up_shift, Syn.up_one, Syn.subst_inst_shift,
+      Syn.inst_zero, PTm.shift_succ, shift_monus]
   · simp only [bd, A_t, B_t, d0_2, iVar, kVar, m₂, x₂, Fm.subst_all, Fm.subst_imp, subst_lt,
       subst_matEq, subst_scaleMat, subst_multiply, subst_triAlpha, subst_triMu, subst_triLam,
       subst_triKappa, subst_nodeGram, subst_matMul, subst_transpose, subst_stemProd,
       LiftTriangle.subst_G₀At, LiftTriangle.subst_d₀At, PTm.subst_succ, PTm.subst_monus,
-      PTm.subst_zero, Syn.subst_var, up_var_zero, subst_up_shift'', up_inst_var_one,
-      Syn.subst_inst_shift, Syn.inst_zero, shift_succ, shift_monus, shift_zero]
+      PTm.subst_zero, Syn.subst_var, Syn.up_zero, Syn.subst_up_shift, Syn.up_one,
+      Syn.subst_inst_shift, Syn.inst_zero, PTm.shift_succ, shift_monus, PTm.shift_zero]
     refine .allI (.impI ?_)
     let i : PTm (n + 1) := var 0
     let m₁ := Syn.shift m
@@ -1860,8 +1810,8 @@ theorem gram_triangle_exchange_at (T : LiftTriangle) (m x k₀ : PTm n)
       subst_matEq, subst_scaleMat, subst_multiply, subst_triAlpha, subst_triMu, subst_triLam,
       subst_triKappa, subst_nodeGram, subst_matMul, subst_transpose, subst_stemProd,
       LiftTriangle.subst_G₀At, LiftTriangle.subst_d₀At, PTm.subst_succ, PTm.subst_monus,
-      Syn.subst_var, up_var_zero, subst_up_shift'', up_repl_var_one, subst_repl_shift,
-      shift_succ, shift_monus, shift_var_zero, Syn.up_succ, Syn.repl_zero]
+      Syn.subst_var, Syn.up_zero, Syn.subst_up_shift, Syn.up_one, subst_repl_shift,
+      PTm.shift_succ, shift_monus, shift_var_zero, Syn.up_succ, Syn.repl_zero]
     let k' : PTm (n + 1) := var 0
     let k₀₁ := Syn.shift k₀
     let m₁ := Syn.shift m
@@ -1907,7 +1857,7 @@ theorem gram_triangle_exchange_at (T : LiftTriangle) (m x k₀ : PTm n)
         subst_lt, subst_matEq, subst_scaleMat, subst_multiply, subst_triAlpha, subst_triMu,
         subst_triLam, subst_triKappa, subst_nodeGram, subst_matMul, subst_transpose, subst_stemProd,
         LiftTriangle.subst_G₀At, LiftTriangle.subst_d₀At, PTm.subst_succ, PTm.subst_monus,
-        Syn.subst_var, Syn.inst_zero, subst_up_shift'', Syn.subst_inst_shift] at hAll
+        Syn.subst_var, Syn.inst_zero, Syn.subst_up_shift, Syn.subst_inst_shift] at hAll
       exact hAll.impE hsucc_i
     let rAM := multiply (rowAlpha T i k'₂ x₂') (rowMu T i k'₂ x₂')
     let rLK := multiply (rowLam T i k'₂ x₂') (rowKappa T i k'₂ x₂')
@@ -1956,8 +1906,8 @@ theorem gram_triangle_exchange_all (T : LiftTriangle) (m x : PTm n)
   simpa only [m₁, x₁, k₀, Fm.subst_all, Fm.subst_imp, subst_lt, subst_matEq, subst_scaleMat,
     subst_multiply, subst_triAlpha, subst_triMu, subst_triLam, subst_triKappa, subst_nodeGram,
     subst_matMul, subst_transpose, subst_stemProd, LiftTriangle.subst_G₀At,
-    LiftTriangle.subst_d₀At, PTm.subst_succ, PTm.subst_monus, Syn.subst_var, up_var_zero,
-    subst_up_shift'', shift_var_zero] using h
+    LiftTriangle.subst_d₀At, PTm.subst_succ, PTm.subst_monus, Syn.subst_var, Syn.up_zero,
+    Syn.subst_up_shift, shift_var_zero] using h
 
 /-- Master triangle Gram exchange identity at `(0, m)`:
 `(triAlpha · triMu) · M(0, m) = (triLam · triKappa) · stemProd(0, m)ᵀ · G₀`. -/
@@ -2127,7 +2077,7 @@ theorem val_determinant_lift_chain_exchange (T : LiftTriangle) (p m x : PTm n)
     let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
     have ha : Δ ⊢[PRAAx] _ := hS.shift.wk.allE (var 0)
     simp only [Fm.shift, Fm.subst_all, Fm.subst_imp, subst_lt, subst_nonzero, subst_determinant,
-      LiftTriangle.subst_SAt, LiftTriangle.subst_d₀At, up_var_zero, subst_up_shift'',
+      LiftTriangle.subst_SAt, LiftTriangle.subst_d₀At, Syn.up_zero, Syn.subst_up_shift,
       Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at ha
     rw [inst2_detStemBody]
     exact ha.impE Prf.hyp0
@@ -2202,7 +2152,7 @@ theorem val_determinant_lift_chain_single_lifts (T : LiftTriangle) (p m x : PTm 
     have hrS : Δ ⊢[PRAAx] nonzero (determinant (T.SAt r x₁) (T.d₀At x₁)) := by
       have ha : Δ ⊢[PRAAx] _ := hS.shift.wk.allE r
       simp only [Fm.shift, Fm.subst_all, Fm.subst_imp, subst_lt, subst_nonzero, subst_determinant,
-        LiftTriangle.subst_SAt, LiftTriangle.subst_d₀At, up_var_zero, subst_up_shift'',
+        LiftTriangle.subst_SAt, LiftTriangle.subst_d₀At, Syn.up_zero, Syn.subst_up_shift,
         Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at ha
       exact ha.impE Prf.hyp0
     have hrG₀ : Δ ⊢[PRAAx] nonzero (determinant (T.G₀At x₁) (T.d₀At x₁)) := by
@@ -2220,7 +2170,7 @@ theorem val_determinant_lift_chain_single_lifts (T : LiftTriangle) (p m x : PTm 
     let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
     have ha : Δ ⊢[PRAAx] _ := hS.shift.wk.allE (var 0)
     simp only [Fm.shift, Fm.subst_all, Fm.subst_imp, subst_lt, subst_nonzero, subst_determinant,
-      LiftTriangle.subst_SAt, LiftTriangle.subst_d₀At, up_var_zero, subst_up_shift'',
+      LiftTriangle.subst_SAt, LiftTriangle.subst_d₀At, Syn.up_zero, Syn.subst_up_shift,
       Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at ha
     rw [inst2_detStemBody]; exact ha.impE Prf.hyp0
   have hpS := value_ratProd (detStemBody T) p m x hp hS'
@@ -2357,7 +2307,7 @@ theorem val_determinant_good_subspace_lift_chain_exchange (T : LiftTriangle) (p 
     let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
     have ha : Δ ⊢[PRAAx] _ := hS.shift.wk.allE (var 0)
     simp only [Fm.shift, Fm.subst_all, Fm.subst_imp, subst_lt, subst_nonzero, subst_determinant,
-      subst_inst2, subst_inst1, up_var_zero, subst_up_shift'',
+      subst_inst2, subst_inst1, Syn.up_zero, Syn.subst_up_shift,
       Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at ha
     rw [inst2_detBody]; exact ha.impE Prf.hyp0
   have hpAM := value_multiply p Atot Mtot hp hA hM

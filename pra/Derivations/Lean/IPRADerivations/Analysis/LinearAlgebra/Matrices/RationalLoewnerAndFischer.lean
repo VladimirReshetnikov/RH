@@ -44,6 +44,7 @@ set_option maxHeartbeats 1000000
 namespace LeanProofs.IPRA.Analysis.RationalLoewnerAndFischer
 
 open_ipra
+open LeanProofs.IPRA.InductTactics (subst_one)
 open RationalOrderLaws (rationalLE_iff_zero_le_subtract)
 open RationalRepresentationOrder (scalar_one_positive nonneg_num_of_rationalLE_zero)
 open LeanProofs.IPRA.Order (zero_lt_one)
@@ -105,32 +106,6 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-! ## Local Helpers -/
 
-@[simp] private theorem subst_inst_shift {k : ℕ} (u t : PTm k) :
-    Syn.subst (Syn.inst u) (Syn.shift t) = t := by
-  rw [Syn.subst_shift]
-  change Syn.subst var t = t
-  exact Syn.subst_id t
-
-@[simp] private theorem up_var_zero {k l : ℕ} (σ : Fin k → PTm l) :
-    Syn.up σ 0 = var 0 := by
-  simp only [Syn.up_zero]
-
-@[simp] private theorem subst_up_shift_var {k : ℕ} (t : PTm k) :
-    Syn.subst (Syn.up (fun i : Fin k => var i.succ)) (Syn.subst (fun i : Fin k => var i.succ) t) =
-      Syn.subst (fun i : Fin (k + 1) => var i.succ) (Syn.subst (fun i : Fin k => var i.succ) t) := by
-  change Syn.subst (Syn.up (fun i : Fin k => var i.succ)) (Syn.shift t) =
-    Syn.shift (Syn.subst (fun i : Fin k => var i.succ) t)
-  rw [Syn.subst_shift, Syn.shift_subst]
-  simp
-
-@[simp] private theorem subst_zero' {k l : ℕ} (σ : Fin k → PTm l) :
-    Syn.subst σ (zero : PTm k) = (zero : PTm l) := by
-  simp [PTm.subst_zero]
-
-@[simp] private theorem subst_one' {k l : ℕ} (σ : Fin k → PTm l) :
-    Syn.subst σ (one : PTm k) = (one : PTm l) := by
-  simp [one, PTm.subst_succ, PTm.subst_zero]
-
 private theorem posDef_shift {A m : PTm n} (h : Γ ⊢[PRAAx] posDef A m) :
     (Γ.map Fm.shift) ⊢[PRAAx] posDef (Syn.shift A) (Syn.shift m) := by
   simpa only [Fm.shift, Syn.shift, subst_posDef] using h.shift
@@ -152,8 +127,8 @@ theorem determinant_one (S : PTm n) :
     let o₂ := Syn.shift (Syn.shift (one : PTm n))
     let r : PTm (n + 2) := var 1; let c : PTm (n + 2) := var 0
     let Δ := lt c o₂ :: lt r o₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-    have hr1 : Δ ⊢[PRAAx] lt r one := by simpa only [Δ, o₂, Syn.shift, subst_one'] using Prf.hyp1
-    have hc1 : Δ ⊢[PRAAx] lt c one := by simpa only [Δ, o₂, Syn.shift, subst_one'] using Prf.hyp0
+    have hr1 : Δ ⊢[PRAAx] lt r one := by simpa only [Δ, o₂, Syn.shift, subst_one] using Prf.hyp1
+    have hc1 : Δ ⊢[PRAAx] lt c one := by simpa only [Δ, o₂, Syn.shift, subst_one] using Prf.hyp0
     have hr0 : Δ ⊢[PRAAx] r ≐ zero := Order.eq_zero_of_lt_one hr1
     have hc0 : Δ ⊢[PRAAx] c ≐ zero := Order.eq_zero_of_lt_one hc1
     have hId : Δ ⊢[PRAAx] cell (identityMat one) r c ≐ scalarOne :=
@@ -161,16 +136,16 @@ theorem determinant_one (S : PTm n) :
         (identityMat_diag one zero zero zero_lt_one zero_lt_one (.eqRefl zero))
     have hSc : Δ ⊢[PRAAx] cell (scaleMat (cell S₂ zero zero) (identityMat o₂) o₂ o₂) r c ≐
         multiply (cell S₂ zero zero) (cell (identityMat o₂) r c) := by
-      simpa only [o₂, Syn.shift, subst_one'] using
+      simpa only [o₂, Syn.shift, subst_one] using
         scaleMat_at (cell S₂ zero zero) (identityMat one) one one r c hr1 hc1
     have hId' : Δ ⊢[PRAAx] cell (identityMat o₂) r c ≐ scalarOne := by
-      simpa only [o₂, Syn.shift, subst_one'] using hId
+      simpa only [o₂, Syn.shift, subst_one] using hId
     have hMul1 : Δ ⊢[PRAAx] rationalEq (multiply (cell S₂ zero zero) (cell (identityMat o₂) r c))
         (cell S₂ r c) :=
       rationalEq_trans (rationalEq_of_eq ((multiply_congr (.eqRefl _) hId').eqTrans (multiply_one_right _)))
         (rationalEq_trans (rationalEq_recode (cell S₂ zero zero))
           (rationalEq_of_eq (cell_congr (.eqRefl S₂) hr0.eqSymm hc0.eqSymm)))
-    simpa only [Δ, S₂, o₂, r, c, Syn.shift, subst_scaleMat, subst_identityMat, subst_cell, subst_zero']
+    simpa only [Δ, S₂, o₂, r, c, Syn.shift, subst_scaleMat, subst_identityMat, subst_cell, PTm.subst_zero]
       using rationalEq_symm (rationalEq_trans (rationalEq_of_eq hSc) hMul1)
   have hDetEq := determinant_congr_matEq _ _ one hEqMat
   have hScale := determinant_scaleMat (cell S zero zero) (identityMat one) one (Γ := Γ)
@@ -206,8 +181,8 @@ theorem leadingPrincipalMinorsPos_at {H m k : PTm n}
     (h : Γ ⊢[PRAAx] leadingPrincipalMinorsPos H m) (hk : Γ ⊢[PRAAx] lt k m) :
     Γ ⊢[PRAAx] positive (determinant (subMat H zero zero (succ k) (succ k)) (succ k)) := by
   have he := h.allE k
-  simp only [Fm.subst_imp, subst_lt, subst_positive, subst_determinant, subst_subMat, subst_zero',
-    PTm.subst_succ, Syn.subst_var, Syn.inst_zero, subst_inst_shift] at he
+  simp only [Fm.subst_imp, subst_lt, subst_positive, subst_determinant, subst_subMat, PTm.subst_zero,
+    PTm.subst_succ, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at he
   exact he.impE hk
 
 theorem positive_determinant_of_positivePivots (H m : PTm n)
@@ -220,13 +195,13 @@ theorem positive_determinant_of_positivePivots (H m : PTm n)
     ipra_binduct_all
     · dsimp only [invFm, H₁, m₁]
       simp only [Fm.subst_imp, subst_le, subst_positive, subst_determinant, subst_subMat,
-        subst_zero', Syn.subst_var, Syn.inst_zero, subst_inst_shift]
+        PTm.subst_zero, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
       refine .impI ?_
       have hz := determinant_zero (Γ := le zero m :: Γ) (subMat H zero zero zero zero)
       exact positive_of_rationalEq (scalar_one_positive (Γ := le zero m :: Γ)) (rationalEq_symm hz)
     · dsimp only [invFm, H₁, m₁]
       simp only [Fm.subst_imp, subst_le, subst_positive, subst_determinant, subst_subMat,
-        subst_zero', subst_repl_shift, PTm.subst_succ, Syn.subst_var]
+        PTm.subst_zero, subst_repl_shift, PTm.subst_succ, Syn.subst_var]
       refine .impI ?_
       let t : PTm (n + 1) := var 0
       let Δ := le (succ t) m₁ :: invFm :: Γ.map Fm.shift
@@ -267,11 +242,11 @@ theorem positive_determinant_of_positivePivots (H m : PTm n)
         positive_of_rationalEq hMulPos (rationalEq_symm (determinant_blockSchur M t one hM11nz))
       have hMeq : Δ ⊢[PRAAx] M ≐ subMat H₁ zero zero (succ t) (succ t) := by
         ipra_congr (subMat (var 0) zero zero (var 1) (var 1) : PTm 2) with [.eqRefl H₁, ht1_eq]
-          using [subst_subMat, subst_zero']
+          using [subst_subMat, PTm.subst_zero]
       exact positive_congr (determinant_congr hMeq ht1_eq) hDetM
   have hm := hAll.allE m
   simp only [invFm, H₁, m₁, Fm.subst_imp, subst_le, subst_positive, subst_determinant,
-    subst_subMat, subst_zero', Syn.subst_var, Syn.inst_zero, subst_inst_shift] at hm
+    subst_subMat, PTm.subst_zero, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at hm
   exact positive_of_rationalEq (hm.impE (le_refl m)) (determinant_congr_matEq _ _ m (subMat_full H m m))
 
 theorem leadingPrincipalMinorsPos_of_positivePivots (H m : PTm n)
@@ -302,11 +277,11 @@ theorem positivePivots_of_leadingPrincipalMinorsPos (H m : PTm n)
     ipra_binduct_all
     · dsimp only [invFm, H₁, m₁]
       simp only [Fm.subst_imp, subst_le, subst_positivePivots, subst_subMat,
-        subst_zero', Syn.subst_var, Syn.inst_zero, subst_inst_shift]
+        PTm.subst_zero, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
       refine .impI ?_
       exact positivePivots_zero (subMat H zero zero zero zero)
     · dsimp only [invFm, H₁, m₁]
-      simp only [Fm.subst_imp, subst_le, subst_positivePivots, subst_subMat, subst_zero',
+      simp only [Fm.subst_imp, subst_le, subst_positivePivots, subst_subMat, PTm.subst_zero,
         subst_repl_shift, PTm.subst_succ, Syn.subst_var]
       refine .impI ?_
       let t : PTm (n + 1) := var 0
@@ -340,7 +315,7 @@ theorem positivePivots_of_leadingPrincipalMinorsPos (H m : PTm n)
         leadingPrincipalMinorsPos_at hLPM₀.wk.wk ht_lt
       have hMeq : Δ ⊢[PRAAx] M ≐ subMat H₁ zero zero (succ t) (succ t) := by
         ipra_congr (subMat (var 0) zero zero (var 1) (var 1) : PTm 2) with [.eqRefl H₁, ht1_eq]
-          using [subst_subMat, subst_zero']
+          using [subst_subMat, PTm.subst_zero]
       have hMdetPos : Δ ⊢[PRAAx] positive (determinant M (t + one)) :=
         positive_congr (determinant_congr hMeq.eqSymm ht1_eq.eqSymm) hDetSucc
       have hProdPos : Δ ⊢[PRAAx] positive (multiply (determinant (subMat M zero zero t t) t)
@@ -356,7 +331,7 @@ theorem positivePivots_of_leadingPrincipalMinorsPos (H m : PTm n)
       exact positivePivots_congr hMeq ht1_eq hMpos
   have hm := hAll.allE m
   simp only [invFm, H₁, m₁, Fm.subst_imp, subst_le, subst_positivePivots, subst_subMat,
-    subst_zero', Syn.subst_var, Syn.inst_zero, subst_inst_shift] at hm
+    PTm.subst_zero, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at hm
   exact positivePivots_congr_matEq (subMat_full H m m) (hm.impE (le_refl m))
 
 theorem sylvester_iff (H m : PTm n) (hSym : Γ ⊢[PRAAx] symmetric H m) :
@@ -640,14 +615,14 @@ theorem loewnerLe_determinant_le (A B m : PTm n)
     ipra_binduct_all
     · dsimp only [invFm, A₁, B₁, m₁]
       simp only [Fm.subst_imp, subst_le, subst_rationalLE, subst_determinant,
-        subst_subMat, subst_zero', Syn.subst_var, Syn.inst_zero, subst_inst_shift]
+        subst_subMat, PTm.subst_zero, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
       refine .impI ?_
       have hzA := determinant_zero (Γ := le zero m :: Γ) (subMat A zero zero zero zero)
       have hzB := determinant_zero (Γ := le zero m :: Γ) (subMat B zero zero zero zero)
       exact rationalLE_of_rationalEq (rationalEq_symm hzA) (rationalEq_symm hzB) (reflexive scalarOne)
     · dsimp only [invFm, A₁, B₁, m₁]
       simp only [Fm.subst_imp, subst_le, subst_rationalLE, subst_determinant,
-        subst_subMat, subst_zero', subst_repl_shift, PTm.subst_succ, Syn.subst_var]
+        subst_subMat, PTm.subst_zero, subst_repl_shift, PTm.subst_succ, Syn.subst_var]
       refine .impI ?_
       let t : PTm (n + 1) := var 0
       let Δ := le (succ t) m₁ :: invFm :: Γ.map Fm.shift
@@ -709,14 +684,14 @@ theorem loewnerLe_determinant_le (A B m : PTm n)
           (rationalEq_symm (determinant_blockSchur Bt t one hB11nz)) hProdLe
       have hAeq : Δ ⊢[PRAAx] At ≐ subMat A₁ zero zero (succ t) (succ t) := by
         ipra_congr (subMat (var 0) zero zero (var 1) (var 1) : PTm 2) with [.eqRefl A₁, ht1_eq]
-          using [subst_subMat, subst_zero']
+          using [subst_subMat, PTm.subst_zero]
       have hBeq : Δ ⊢[PRAAx] Bt ≐ subMat B₁ zero zero (succ t) (succ t) := by
         ipra_congr (subMat (var 0) zero zero (var 1) (var 1) : PTm 2) with [.eqRefl B₁, ht1_eq]
-          using [subst_subMat, subst_zero']
+          using [subst_subMat, PTm.subst_zero]
       exact rationalLE_congr (determinant_congr hAeq ht1_eq) (determinant_congr hBeq ht1_eq) hDetLe
   have hm := hAll.allE m
   simp only [invFm, A₁, B₁, m₁, Fm.subst_imp, subst_le, subst_rationalLE, subst_determinant,
-    subst_subMat, subst_zero', Syn.subst_var, Syn.inst_zero, subst_inst_shift] at hm
+    subst_subMat, PTm.subst_zero, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at hm
   exact rationalLE_of_rationalEq (determinant_congr_matEq _ _ m (subMat_full A m m))
     (determinant_congr_matEq _ _ m (subMat_full B m m)) (hm.impE (le_refl m))
 
@@ -880,8 +855,8 @@ theorem block_hadamard_inequality (M v h : PTm n)
     ipra_binduct_all
     · dsimp only [invFm, M₁, v₁, h₁]
       simp only [Fm.subst_imp, subst_le, subst_rationalLE, subst_determinant,
-        subst_subMat, subst_diagBlockDetProd, PTm.subst_mul, subst_zero', Syn.subst_var,
-        Syn.inst_zero, subst_inst_shift]
+        subst_subMat, subst_diagBlockDetProd, PTm.subst_mul, PTm.subst_zero, Syn.subst_var,
+        Syn.inst_zero, Syn.subst_inst_shift]
       refine .impI ?_
       have hz0 : (le zero v :: Γ) ⊢[PRAAx] zero * h ≐ zero := zero_mul h
       have hzD : (le zero v :: Γ) ⊢[PRAAx]
@@ -891,7 +866,7 @@ theorem block_hadamard_inequality (M v h : PTm n)
         (rationalEq_symm (rationalEq_of_eq (diagBlockDetProd_zero M h))) (reflexive scalarOne)
     · dsimp only [invFm, M₁, v₁, h₁]
       simp only [Fm.subst_imp, subst_le, subst_rationalLE, subst_determinant,
-        subst_subMat, subst_diagBlockDetProd, PTm.subst_mul, subst_zero',
+        subst_subMat, subst_diagBlockDetProd, PTm.subst_mul, PTm.subst_zero,
         subst_repl_shift, PTm.subst_succ, Syn.subst_var]
       refine .impI ?_
       let k : PTm (n + 1) := var 0
@@ -939,15 +914,15 @@ theorem block_hadamard_inequality (M v h : PTm n)
       have hProdLe := transitive hFisch' hStepMul
       have hMkeq : Δ ⊢[PRAAx] Mk ≐ subMat M₁ zero zero (succ k * h₁) (succ k * h₁) := by
         ipra_congr (subMat (var 0) zero zero (var 1) (var 1) : PTm 2) with [.eqRefl M₁, hkh1.eqSymm]
-          using [subst_subMat, subst_zero']
+          using [subst_subMat, PTm.subst_zero]
       exact rationalLE_of_rationalEq
         (rationalEq_of_eq (determinant_congr hMkeq hkh1.eqSymm))
         (rationalEq_of_eq (diagBlockDetProd_succ M₁ k h₁).eqSymm)
         hProdLe
   have hv := hAll.allE v
   simp only [invFm, M₁, v₁, h₁, Fm.subst_imp, subst_le, subst_rationalLE, subst_determinant,
-    subst_subMat, subst_diagBlockDetProd, PTm.subst_mul, subst_zero', Syn.subst_var, Syn.inst_zero,
-    subst_inst_shift] at hv
+    subst_subMat, subst_diagBlockDetProd, PTm.subst_mul, PTm.subst_zero, Syn.subst_var, Syn.inst_zero,
+    Syn.subst_inst_shift] at hv
   exact rationalLE_of_rationalEq_left (determinant_congr_matEq _ _ (v * h) (subMat_full M (v * h) (v * h)))
     (hv.impE (le_refl v))
 
@@ -963,7 +938,7 @@ private theorem traceForm_diagBlockDetProd (T G v h : PTm n) :
     · dsimp only [invFm, lhs, rhs, T₁, G₁, v₁, h₁]
       simp only [Fm.subst_imp, subst_le, subst_rationalEq,
         subst_multiply, subst_power, subst_determinant, subst_diagBlockDetProd, subst_traceForm,
-        Syn.subst_var, Syn.inst_zero, subst_inst_shift]
+        Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
       refine .impI ?_
       have hL : (le zero v :: Γ) ⊢[PRAAx] rationalEq (diagBlockDetProd (traceForm T G v h) zero h) scalarOne :=
         rationalEq_of_eq (diagBlockDetProd_zero (traceForm T G v h) h)
@@ -1003,7 +978,7 @@ private theorem traceForm_diagBlockDetProd (T G v h : PTm n) :
   have hv := hAll.allE v
   simp only [invFm, lhs, rhs, T₁, G₁, v₁, h₁, Fm.subst_imp, subst_le, subst_rationalEq,
     subst_multiply, subst_power, subst_determinant, subst_diagBlockDetProd, subst_traceForm,
-    Syn.subst_var, Syn.inst_zero, subst_inst_shift] at hv
+    Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at hv
   exact hv.impE (le_refl v)
 
 theorem traceForm_block_hadamard (T G v h : PTm n)

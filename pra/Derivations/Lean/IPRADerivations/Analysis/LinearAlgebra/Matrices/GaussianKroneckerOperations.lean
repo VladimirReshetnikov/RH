@@ -341,18 +341,13 @@ private theorem block_side {i W : PTm n} (hi : Γ ⊢[PRAAx] lt i (two * W)) :
   refine .orE (lt_or_le i W) (.orI₁ Prf.hyp0) (.orI₂ (.andI (eq_add_of_le Prf.hyp0) ?_))
   exact Order.monus_lt_of_le_of_lt_add Prf.hyp0 (lt_congr (.eqRefl _) (by ipra_ring) hi.wk)
 
-private theorem subst_up_shift_local {m n : Nat} (σ : Fin m → PTm n) (x : PTm m) :
-    Syn.subst (Syn.up σ) (Syn.shift x) = Syn.shift (Syn.subst σ x) := by
-  rw [Syn.subst_shift, Syn.shift_subst]
-  simp
-
 def blockEq00 (A B W : PTm n) : Fm PTm n :=
   .all (lt (var 0) (Syn.shift W) ⟶
     .all (lt (var 0) (Syn.shift (Syn.shift W)) ⟶
       cell (Syn.shift (Syn.shift A)) (var 1) (var 0) ≐
         cell (Syn.shift (Syn.shift B)) (var 1) (var 0)))
 
-ipra_subst blockEq00 [subst_up_shift_local, subst_cell]
+ipra_subst blockEq00 [Syn.subst_up_shift, subst_cell]
 
 def blockEq01 (A B W : PTm n) : Fm PTm n :=
   .all (lt (var 0) (Syn.shift W) ⟶
@@ -360,7 +355,7 @@ def blockEq01 (A B W : PTm n) : Fm PTm n :=
       cell (Syn.shift (Syn.shift A)) (var 1) (Syn.shift (Syn.shift W) + var 0) ≐
         cell (Syn.shift (Syn.shift B)) (var 1) (Syn.shift (Syn.shift W) + var 0)))
 
-ipra_subst blockEq01 [subst_up_shift_local, subst_cell, PTm.subst_add]
+ipra_subst blockEq01 [Syn.subst_up_shift, subst_cell, PTm.subst_add]
 
 def blockEq10 (A B W : PTm n) : Fm PTm n :=
   .all (lt (var 0) (Syn.shift W) ⟶
@@ -368,7 +363,7 @@ def blockEq10 (A B W : PTm n) : Fm PTm n :=
       cell (Syn.shift (Syn.shift A)) (Syn.shift (Syn.shift W) + var 1) (var 0) ≐
         cell (Syn.shift (Syn.shift B)) (Syn.shift (Syn.shift W) + var 1) (var 0)))
 
-ipra_subst blockEq10 [subst_up_shift_local, subst_cell, PTm.subst_add]
+ipra_subst blockEq10 [Syn.subst_up_shift, subst_cell, PTm.subst_add]
 
 def blockEq11 (A B W : PTm n) : Fm PTm n :=
   .all (lt (var 0) (Syn.shift W) ⟶
@@ -376,7 +371,7 @@ def blockEq11 (A B W : PTm n) : Fm PTm n :=
       cell (Syn.shift (Syn.shift A)) (Syn.shift (Syn.shift W) + var 1) (Syn.shift (Syn.shift W) + var 0) ≐
         cell (Syn.shift (Syn.shift B)) (Syn.shift (Syn.shift W) + var 1) (Syn.shift (Syn.shift W) + var 0)))
 
-ipra_subst blockEq11 [subst_up_shift_local, subst_cell, PTm.subst_add]
+ipra_subst blockEq11 [Syn.subst_up_shift, subst_cell, PTm.subst_add]
 
 theorem same_two_blocks {A B W : PTm n}
     (h00 : Γ ⊢[PRAAx] blockEq00 A B W)
@@ -390,22 +385,22 @@ theorem same_two_blocks {A B W : PTm n}
   ipra_scope [i, j] _ _ shifting [W]
   ipra_cases (block_side hr) as [u, v] with [hc, h00, h01, h10, h11]
   · ipra_cases (block_side hc) as [x, y] with [u, h00, h01]
-    · ipra_specialize h00 at i as h with [u] using [blockEq00, subst_up_shift_local, subst_cell]
+    · ipra_specialize h00 at i as h with [u] using [blockEq00, Syn.subst_up_shift, subst_cell]
       ipra_specialize h at j as hij with [x] using [subst_cell]
       exact hij
     · ipra_rw [y.andE₁] using [subst_cell]
-      ipra_specialize h01 at i as h with [u] using [blockEq01, subst_up_shift_local, subst_cell, PTm.subst_add]
+      ipra_specialize h01 at i as h with [u] using [blockEq01, Syn.subst_up_shift, subst_cell, PTm.subst_add]
       ipra_specialize h at (monus j W') as hij with [y.andE₂] using [subst_cell, PTm.subst_add]
       exact hij
   · ipra_cases (block_side hc) as [x, y] with [v, h10, h11]
     · ipra_rw [v.andE₁] using [subst_cell]
       ipra_specialize h10 at (monus i W') as h with [v.andE₂]
-        using [blockEq10, subst_up_shift_local, subst_cell, PTm.subst_add]
+        using [blockEq10, Syn.subst_up_shift, subst_cell, PTm.subst_add]
       ipra_specialize h at j as hij with [x] using [subst_cell]
       exact hij
     · ipra_rw [v.andE₁, y.andE₁] using [subst_cell]
       ipra_specialize h11 at (monus i W') as h with [v.andE₂]
-        using [blockEq11, subst_up_shift_local, subst_cell, PTm.subst_add]
+        using [blockEq11, Syn.subst_up_shift, subst_cell, PTm.subst_add]
       ipra_specialize h at (monus j W') as hij with [y.andE₂] using [subst_cell, PTm.subst_add]
       exact hij
 

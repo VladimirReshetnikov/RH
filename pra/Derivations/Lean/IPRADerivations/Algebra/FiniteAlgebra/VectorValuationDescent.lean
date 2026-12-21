@@ -21,6 +21,7 @@ set_option maxRecDepth 7400
 namespace LeanProofs.IPRA.Algebra.FiniteAlgebra
 
 open_ipra
+open LeanProofs.IPRA.InductTactics (subst_up_shift_raw)
 open LeanProofs.IPRA.AnalyticNumberTheory
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry entry_congr sequence
   subst_sequence sequence_decode)
@@ -58,12 +59,6 @@ open private integral_congr from
   IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalDeterminantPrimeIntegral
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem subst_up_shift_vec {r : ℕ} (σ : Fin n → PTm r) (t : PTm n) :
-    Syn.subst (Syn.up σ) (Syn.subst (fun i => var i.succ) t) =
-      Syn.subst (fun i => var i.succ) (Syn.subst σ t) := by
-  change Syn.subst (Syn.up σ) (Syn.shift t) = Syn.shift (Syn.subst σ t)
-  rw [Syn.subst_shift, Syn.shift_subst]; simp
 
 /-! ## Prime-power valuation and factor cancellation for `atLeast` -/
 
@@ -160,7 +155,7 @@ theorem subst_vectorAtLeast {r : ℕ} (σ : Fin n → PTm r) (p : PTm n) (k : ZT
     (vectorAtLeast p k m V).subst σ =
       vectorAtLeast (Syn.subst σ p) (k.subst σ) (Syn.subst σ m) (Syn.subst σ V) := by
   simp only [vectorAtLeast, Fm.subst_all, Fm.subst_imp, subst_lt, subst_atLeast, subst_entry,
-    Syn.subst_var, ZT.subst, Syn.up_zero, Syn.shift, subst_up_shift_vec]
+    Syn.subst_var, ZT.subst, Syn.up_zero, Syn.shift, subst_up_shift_raw]
 
 /-- Read `vectorAtLeast p k m V` at any coordinate `i < m`. -/
 theorem vector_atLeast_at (p : PTm n) (k : ZT n) (m V i : PTm n)

@@ -43,10 +43,10 @@ set_option maxHeartbeats 1000000
 namespace LeanProofs.IPRA.Analysis.RationalBlockAlgebraLiftExchange
 
 open_ipra
+open LeanProofs.IPRA.InductTactics (subst_one subst_two subst_var_succ)
 open LeanProofs.IPRA (one two inst2 subst_inst2)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
-open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
 open GaussianRationalRowIndependence (transpose)
 open GaussianRationalSyntheticBounds (natCode subst_natCode natCode_add natCode_congr)
 open RationalArithmetic (add multiply negative recode)
@@ -115,25 +115,6 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-! ## Basic Helpers -/
 
-@[simp] private theorem subst_one' {l : ℕ} (σ : Fin n → PTm l) :
-    Syn.subst σ (one : PTm n) = one := by
-  simp only [one, PTm.subst_succ, PTm.subst_zero]
-
-@[simp] private theorem subst_two' {l : ℕ} (σ : Fin n → PTm l) :
-    Syn.subst σ (two : PTm n) = two := by
-  simp only [two, one, PTm.subst_succ, PTm.subst_zero]
-
-private theorem subst_succ_eq_shift (t : PTm n) :
-    Syn.subst (fun i => var i.succ) t = Syn.shift t := rfl
-
-private theorem up_var_zero {k l : ℕ} (σ : Fin k → PTm l) :
-    Syn.up σ 0 = var 0 := by
-  simp only [Syn.up_zero]
-
-private theorem subst_up_shift'' {l : ℕ} (σ : Fin n → PTm l) (t : PTm n) :
-    Syn.subst (Syn.up σ) (Syn.shift t) = Syn.shift (Syn.subst σ t) :=
-  subst_up_shift' σ t
-
 private theorem nonzero_determinant_traceForm {T G v h : PTm n}
     (hT : Γ ⊢[PRAAx] nonzero (determinant T h))
     (hG : Γ ⊢[PRAAx] nonzero (determinant G (v * h))) :
@@ -149,7 +130,7 @@ private theorem nonzero_of_traceForm {T G v h : PTm n}
 private theorem power_congr_eq {a a' k k' : PTm n}
     (ha : Γ ⊢[PRAAx] a ≐ a') (hk : Γ ⊢[PRAAx] k ≐ k') :
     Γ ⊢[PRAAx] power a k ≐ power a' k' := by
-  ipra_congr (power (var 0) (var 1) : PTm 2) with [ha, hk] using [subst_power]
+  ipra_congr_app power [ha, hk] using [subst_power]
 
 private theorem ratEq_mul_assoc_swap (a b c : PTm n) :
     Γ ⊢[PRAAx] rationalEq (multiply a (multiply b c)) (multiply b (multiply a c)) :=
@@ -486,7 +467,7 @@ def quadEnvelope (D m : PTm n) : PTm n :=
 
 @[simp] theorem subst_quadEnvelope {l : ℕ} (σ : Fin n → PTm l) (D m : PTm n) :
     Syn.subst σ (quadEnvelope D m) = quadEnvelope (Syn.subst σ D) (Syn.subst σ m) := by
-  simp only [quadEnvelope, subst_matSub, subst_scaleMat, subst_natCode, subst_two', subst_matMul]
+  simp only [quadEnvelope, subst_matSub, subst_scaleMat, subst_natCode, subst_two, subst_matMul]
 
 theorem quadEnvelope_congr_matEq {D D' m : PTm n}
     (hD : Γ ⊢[PRAAx] matEq D D' m m) :
@@ -711,15 +692,15 @@ theorem ratProd_detBody_eq_algNormBody (A : PTm 2) (E uAlg d v h : PTm 1) (N x :
   let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
   let x₁ := Syn.shift x
   have hDim₁ : Δ ⊢[PRAAx] inst1 d x₁ ≐ inst1 v x₁ * inst1 h x₁ := by
-    simpa only [Δ, x₁, Fm.shift, Fm.subst_eq, subst_inst1, PTm.subst_mul, subst_succ_eq_shift] using hDim.shift.wk
+    simpa only [Δ, x₁, Fm.shift, Fm.subst_eq, subst_inst1, PTm.subst_mul, subst_var_succ] using hDim.shift.wk
   have hF₁ : Δ ⊢[PRAAx] isRatField (inst1 E x₁) (inst1 uAlg x₁) (inst1 h x₁) := by
-    simpa only [Δ, x₁, Fm.shift, subst_isRatField, subst_inst1, subst_succ_eq_shift] using hF.shift.wk
+    simpa only [Δ, x₁, Fm.shift, subst_isRatField, subst_inst1, subst_var_succ] using hF.shift.wk
   have hh₁ : Δ ⊢[PRAAx] le one (inst1 h x₁) := by
-    simpa only [Δ, x₁, Fm.shift, subst_le, subst_one', subst_inst1, subst_succ_eq_shift] using hh.shift.wk
+    simpa only [Δ, x₁, Fm.shift, subst_le, subst_one, subst_inst1, subst_var_succ] using hh.shift.wk
   have hBA₁ : Δ ⊢[PRAAx] _ := (hBlock.shift.wk : Δ ⊢[PRAAx] _).allE (var 0)
   simp only [Fm.shift, Fm.subst_all, Fm.subst_imp, subst_lt, subst_isBlockAlgMat, subst_inst1,
-    subst_inst2, Syn.subst_var, up_var_zero, subst_up_shift'', Syn.inst_zero,
-    Syn.subst_inst_shift, subst_succ_eq_shift] at hBA₁
+    subst_inst2, Syn.subst_var, Syn.up_zero, Syn.subst_up_shift, Syn.inst_zero,
+    Syn.subst_inst_shift, subst_var_succ] at hBA₁
   have hBA := hBA₁.impE (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (Syn.shift N))
   rw [inst2_detBody, inst2_algNormBody]
   have eDim : Δ ⊢[PRAAx] rationalEq (determinant (inst2 A (var 0) x₁) (inst1 d x₁))
@@ -745,22 +726,22 @@ theorem valSum_detBody_eq_algNormBody (A : PTm 2) (E uAlg d v h : PTm 1) (p N x 
   let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
   let x₁ := Syn.shift x
   have hp₁ : Δ ⊢[PRAAx] prime (Syn.shift p) := by
-    simpa only [Δ, Fm.shift, subst_prime, subst_succ_eq_shift] using hp.shift.wk
+    simpa only [Δ, Fm.shift, subst_prime, subst_var_succ] using hp.shift.wk
   have hDim₁ : Δ ⊢[PRAAx] inst1 d x₁ ≐ inst1 v x₁ * inst1 h x₁ := by
-    simpa only [Δ, x₁, Fm.shift, Fm.subst_eq, subst_inst1, PTm.subst_mul, subst_succ_eq_shift] using hDim.shift.wk
+    simpa only [Δ, x₁, Fm.shift, Fm.subst_eq, subst_inst1, PTm.subst_mul, subst_var_succ] using hDim.shift.wk
   have hF₁ : Δ ⊢[PRAAx] isRatField (inst1 E x₁) (inst1 uAlg x₁) (inst1 h x₁) := by
-    simpa only [Δ, x₁, Fm.shift, subst_isRatField, subst_inst1, subst_succ_eq_shift] using hF.shift.wk
+    simpa only [Δ, x₁, Fm.shift, subst_isRatField, subst_inst1, subst_var_succ] using hF.shift.wk
   have hh₁ : Δ ⊢[PRAAx] le one (inst1 h x₁) := by
-    simpa only [Δ, x₁, Fm.shift, subst_le, subst_one', subst_inst1, subst_succ_eq_shift] using hh.shift.wk
+    simpa only [Δ, x₁, Fm.shift, subst_le, subst_one, subst_inst1, subst_var_succ] using hh.shift.wk
   have hBA₁ : Δ ⊢[PRAAx] _ := (hBlock.shift.wk : Δ ⊢[PRAAx] _).allE (var 0)
   simp only [Fm.shift, Fm.subst_all, Fm.subst_imp, subst_lt, subst_isBlockAlgMat, subst_inst1,
-    subst_inst2, Syn.subst_var, up_var_zero, subst_up_shift'', Syn.inst_zero,
-    Syn.subst_inst_shift, subst_succ_eq_shift] at hBA₁
+    subst_inst2, Syn.subst_var, Syn.up_zero, Syn.subst_up_shift, Syn.inst_zero,
+    Syn.subst_inst_shift, subst_var_succ] at hBA₁
   have hBA := hBA₁.impE (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (Syn.shift N))
   have hNZ₁ : Δ ⊢[PRAAx] _ := (hNZ.shift.wk : Δ ⊢[PRAAx] _).allE (var 0)
   simp only [Fm.shift, Fm.subst_all, Fm.subst_imp, subst_lt, subst_nonzero, subst_determinant,
-    subst_inst1, subst_inst2, PTm.subst_mul, Syn.subst_var, up_var_zero, subst_up_shift'',
-    Syn.inst_zero, Syn.subst_inst_shift, subst_succ_eq_shift] at hNZ₁
+    subst_inst1, subst_inst2, PTm.subst_mul, Syn.subst_var, Syn.up_zero, Syn.subst_up_shift,
+    Syn.inst_zero, Syn.subst_inst_shift, subst_var_succ] at hNZ₁
   have hNZ_at := hNZ₁.impE (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (Syn.shift N))
   rw [inst2_detBody, inst2_algNormBody]
   have hv := val_determinant_eq_val_algNorm (Syn.shift p) (inst1 E x₁) (inst1 uAlg x₁)
@@ -897,11 +878,11 @@ theorem val_determinant_blockAlg_lift_chain_exchange (T : LiftTriangle) (E uAlg 
     let x₁ := Syn.shift x
     have hDim₁ : Δ ⊢[PRAAx] T.d₀At x₁ ≐ inst1 v₀ x₁ * inst1 h x₁ := by
       simpa only [Δ, x₁, Fm.shift, Fm.subst_eq, LiftTriangle.subst_d₀At, subst_inst1,
-        PTm.subst_mul, subst_succ_eq_shift] using hDim0.shift.wk
+        PTm.subst_mul, subst_var_succ] using hDim0.shift.wk
     have hNZ₁ : Δ ⊢[PRAAx] _ := (hSNZ.shift.wk : Δ ⊢[PRAAx] _).allE (var 0)
     simp only [Fm.shift, Fm.subst_all, Fm.subst_imp, subst_lt, subst_nonzero, subst_determinant,
-      LiftTriangle.subst_SAt, subst_inst1, PTm.subst_mul, Syn.subst_var, up_var_zero,
-      subst_up_shift'', Syn.inst_zero, Syn.subst_inst_shift, subst_succ_eq_shift] at hNZ₁
+      LiftTriangle.subst_SAt, subst_inst1, PTm.subst_mul, Syn.subst_var, Syn.up_zero,
+      Syn.subst_up_shift, Syn.inst_zero, Syn.subst_inst_shift, subst_var_succ] at hNZ₁
     have hNZ := hNZ₁.impE (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (Syn.shift m))
     exact nonzero_of_rationalEq hNZ (rationalEq_of_eq (determinant_congr (.eqRefl _) hDim₁))
   have hExVal := val_determinant_lift_chain_exchange T p m x hp hValid hA hM hL hK hG₀_nz hS_nz'
@@ -1070,11 +1051,11 @@ theorem val_determinant_blockAlg_good_subspace_lift_chain_exchange (T : LiftTria
     let x₁ := Syn.shift x
     have hDim₁ : Δ ⊢[PRAAx] inst1 d_u x₁ ≐ inst1 u₀ x₁ * inst1 h x₁ := by
       simpa only [Δ, x₁, Fm.shift, Fm.subst_eq, subst_inst1, PTm.subst_mul,
-        subst_succ_eq_shift] using hDimu.shift.wk
+        subst_var_succ] using hDimu.shift.wk
     have hNZ₁ : Δ ⊢[PRAAx] _ := (hSNZ.shift.wk : Δ ⊢[PRAAx] _).allE (var 0)
     simp only [Fm.shift, Fm.subst_all, Fm.subst_imp, subst_lt, subst_nonzero, subst_determinant,
-      subst_inst1, subst_inst2, PTm.subst_mul, Syn.subst_var, up_var_zero, subst_up_shift'',
-      Syn.inst_zero, Syn.subst_inst_shift, subst_succ_eq_shift] at hNZ₁
+      subst_inst1, subst_inst2, PTm.subst_mul, Syn.subst_var, Syn.up_zero, Syn.subst_up_shift,
+      Syn.inst_zero, Syn.subst_inst_shift, subst_var_succ] at hNZ₁
     have hNZ := hNZ₁.impE (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (Syn.shift m))
     exact nonzero_of_rationalEq hNZ (rationalEq_of_eq (determinant_congr (.eqRefl _) hDim₁))
   have hExVal := val_determinant_good_subspace_lift_chain_exchange T p m x E_sub S_good d_u

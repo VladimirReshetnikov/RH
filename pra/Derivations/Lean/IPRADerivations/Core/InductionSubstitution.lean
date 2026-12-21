@@ -18,6 +18,21 @@ open LeanProofs.ConciseIPRA
 open Syn
 open scoped Fm
 
+/-- Read the substitution by successive variables as weakening. -/
+theorem subst_var_succ {n : ℕ} (t : PTm n) :
+    Syn.subst (fun i => (Syn.var i.succ : PTm (n + 1))) t = Syn.shift t := rfl
+
+/-- Substitution fixes the two small dimensions that recur in bounded formulas. -/
+theorem subst_one {n m : ℕ} (σ : Fin n → PTm m) : Syn.subst σ (one : PTm n) = one :=
+  congrArg ConciseIPRA.PTm.succ (ConciseIPRA.PTm.subst_zero σ)
+
+theorem subst_two {n m : ℕ} (σ : Fin n → PTm m) : Syn.subst σ (two : PTm n) = two :=
+  congrArg ConciseIPRA.PTm.succ (subst_one σ)
+
+/-- Lifting twice fixes the outer of the two bound variables. -/
+theorem up_up_one {n m : ℕ} (σ : Fin n → PTm m) : Syn.up (Syn.up σ) 1 = var 1 := by
+  rw [Syn.up_one, Syn.up_zero, Syn.shift_var, Fin.succ_zero_eq_one]
+
 /-- Substitution under a binder after `Syn.shift` has been unfolded on both sides. -/
 theorem subst_up_shift_raw {n m : ℕ} (σ : Fin n → PTm m) (t : PTm n) :
     Syn.subst (Syn.up σ) (Syn.subst (fun i => Syn.var i.succ) t) =

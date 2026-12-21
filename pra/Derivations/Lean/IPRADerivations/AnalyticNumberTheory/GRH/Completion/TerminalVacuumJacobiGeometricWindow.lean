@@ -13,6 +13,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalVacuumJacobiGeometricWindow
 
 open_ipra
+open LeanProofs.IPRA.InductTactics (subst_up_shift_fold)
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (bounded_radius_mono)
 open GaussianDominantPairAlgebra
@@ -31,12 +32,6 @@ def cappedDecay (f : PTm 2) (i x A D : PTm n) : Fm PTm n :=
   bounded (inst2 f i x) A (D*pw (num 8) i)
 
 ipra_subst cappedDecay [subst_bounded, subst_inst2, pw]
-
-private theorem subst_up_shift {k : ℕ} (σ : Fin n → PTm k) (x : PTm n) :
-    Syn.subst (Syn.up σ) (Syn.subst (fun i => var i.succ) x) = Syn.shift (Syn.subst σ x) := by
-  change Syn.subst (Syn.up σ) (Syn.shift x) = _
-  rw [Syn.subst_shift, Syn.shift_subst]
-  simp
 
 private theorem scalar_lower (A : PTm n) (hA : Γ ⊢[PRAAx] le one A) :
     Γ ⊢[PRAAx] lower (radiusPoint one A) one A :=
@@ -57,7 +52,7 @@ theorem sum_capped (f : PTm 2) (K x A D : PTm n)
       decay (multiplyBody f) (var 0) (Syn.shift (pairT v x)) (Syn.shift D)) := by
     ipra_enter [hi] with [hA,hD,rows] using [v,subst_radiusPoint,subst_cappedDecay]
     ipra_scope i sh Δ
-    simp only [subst_up_shift] at rows
+    simp only [subst_up_shift_fold] at rows
     ipra_specialize rows at i as row with [hi] using [subst_cappedDecay]
     let A' := sh A
     let m := radiusPoint one A'

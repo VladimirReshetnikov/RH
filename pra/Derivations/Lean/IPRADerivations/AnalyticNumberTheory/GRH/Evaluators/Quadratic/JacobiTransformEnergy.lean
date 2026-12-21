@@ -97,8 +97,8 @@ private theorem transform_congr_input (f g : ZB) (m u x y : PTm n)
 
 private theorem subst_shift_under_binder (t : PTm n) :
     Syn.subst (Syn.up (fun i : Fin n => var i.succ)) (Syn.subst (fun i : Fin n => var i.succ) t) =
-      Syn.shift (Syn.shift t) := by
-  simp only [Syn.shift, Syn.subst_subst, Syn.subst_var, Syn.up_succ]
+      Syn.shift (Syn.shift t) :=
+  Syn.subst_up_shift (fun i : Fin n => (Syn.var i.succ : PTm (n + 1))) t
 
 /-- Equal signed inputs on the complete interval have equal squared output norms. -/
 theorem energy_congr_input (f g : ZB) (m x y : PTm n)

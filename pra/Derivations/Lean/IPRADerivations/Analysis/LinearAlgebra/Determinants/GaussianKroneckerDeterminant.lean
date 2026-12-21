@@ -111,8 +111,7 @@ def detPos (A m : PTm n) : PTm n := (numeratorOf (fstT (scalarDet A m))).pos
 def detNeg (A m : PTm n) : PTm n := (numeratorOf (fstT (scalarDet A m))).neg
 def detDisc (A m : PTm n) : PTm n := monus (detPos A m) (detNeg A m)
 
-ipra_subst detPos [numeratorOf, ZT.subst, subst_fstT, subst_scalarDet]
-ipra_subst detNeg [numeratorOf, ZT.subst, subst_fstT, subst_scalarDet]
+ipra_subst [detPos, detNeg] [numeratorOf, ZT.subst, subst_fstT, subst_scalarDet]
 ipra_subst detDisc [detPos, detNeg]
 
 private def reTable (A m : PTm n) : PTm n :=
@@ -202,7 +201,7 @@ theorem positive_scalarDet_gram (A b N : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
       with [hSel, .eqRefl b, .eqRefl N]
       using [GaussianScalarRectangularDeterminant.subst_rectangularProduct, subst_weightedAdjoint]
   have hDet : Γ ⊢[PRAAx] scalarDet W0 N ≐ scalarDet (gram A b N) N := by
-    ipra_congr (scalarDet (var 0) (var 1) : PTm 2) with [hCross, .eqRefl N] using [subst_scalarDet]
+    ipra_congr_app scalarDet [hCross, .eqRefl N] using [subst_scalarDet]
   have hExt : Γ ⊢[PRAAx] cell (weightedGram (exteriorWeight w1) (minorPairTable A A b N)
       (pw b N) two (exteriorData b N zero)) zero zero ≐ scalarDet W0 N :=
     exterior_gram_at w1 A A b N zero zero zero hb l02 l02
@@ -232,7 +231,7 @@ private theorem one_le_of_rem_nz {N p : PTm n} (h : Γ ⊢[PRAAx] neg (rem N p �
   refine .orE (zero_or_succ N) ?_ ?_
   · have hRem : (N ≐ zero) :: Γ ⊢[PRAAx] rem N p ≐ zero := by
       have hC : (N ≐ zero) :: Γ ⊢[PRAAx] rem N p ≐ rem zero p := by
-        ipra_congr (rem (var 0) (var 1) : PTm 2) with [Prf.hyp0, .eqRefl p] using [subst_ap2]
+        ipra_congr_app rem [Prf.hyp0, .eqRefl p] using [subst_ap2]
       exact hC.eqTrans (rem_zero p)
     exact .botE _ (.impE h.wk hRem)
   · exact le_congr (.eqRefl one) Prf.hyp0.eqSymm (Common.one_le_succ _)
@@ -318,8 +317,8 @@ def isKron (K A B m1 n1 m2 n2 : PTm n) : Fm PTm n :=
 
 ipra_subst kronProduct [subst_qmul, subst_cell, subst_ap2]
 ipra_subst kron [subst_table, subst_pairT, PTm.subst_mul]
-ipra_subst isKronRow [Syn.subst_shift, Syn.shift_subst, subst_cell, subst_qmul, PTm.subst_mul, PTm.subst_add]
-ipra_subst isKron [Syn.subst_shift, Syn.shift_subst, subst_isKronRow]
+ipra_subst isKronRow [PTm.subst_mul, PTm.subst_add]
+ipra_subst isKron
 
 private theorem kron_lt_mul {i1 m1 i2 m2 : PTm n}
     (hi1 : Γ ⊢[PRAAx] lt i1 m1) (hi2 : Γ ⊢[PRAAx] lt i2 m2) :
@@ -350,10 +349,6 @@ theorem kron_isKron (A B m1 n1 m2 n2 : PTm n) :
   ipra_enter [hi2, hj1, hj2] with [hi1] using [subst_kron, subst_cell, subst_qmul]
   exact kron_read _ _ _ _ _ _ _ _ _ _ hi1 hi2 hj1 hj2
 
-private theorem subst_up_shift {n m : ℕ} (σ : Fin n → PTm m) (t : PTm n) :
-    Syn.subst (Syn.up σ) (Syn.shift t) = Syn.shift (Syn.subst σ t) := by
-  rw [Syn.subst_shift, Syn.shift_subst]; simp only [Syn.up_succ]
-
 theorem isKron_read {K A B m1 n1 m2 n2 i1 i2 j1 j2 : PTm n}
     (h : Γ ⊢[PRAAx] isKron K A B m1 n1 m2 n2)
     (hi1 : Γ ⊢[PRAAx] lt i1 m1) (hi2 : Γ ⊢[PRAAx] lt i2 m2)
@@ -368,13 +363,13 @@ theorem isKron_read {K A B m1 n1 m2 n2 i1 i2 j1 j2 : PTm n}
           (Syn.shift (Syn.shift n2) * var 1 + var 0) ≐
         qmul (cell (Syn.shift (Syn.shift A)) (Syn.shift (Syn.shift i1)) (var 1))
              (cell (Syn.shift (Syn.shift B)) (Syn.shift (Syn.shift i2)) (var 0)))) := by
-    ipra_elim hRow at i2 with [hi2] using [isKronRow, subst_cell, subst_qmul, subst_up_shift]
+    ipra_elim hRow at i2 with [hi2] using [isKronRow, subst_cell, subst_qmul, Syn.subst_up_shift]
   have h2 : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift n2) ⟶
       cell (Syn.shift K) (Syn.shift m2 * Syn.shift i1 + Syn.shift i2)
         (Syn.shift n2 * Syn.shift j1 + var 0) ≐
       qmul (cell (Syn.shift A) (Syn.shift i1) (Syn.shift j1))
            (cell (Syn.shift B) (Syn.shift i2) (var 0))) := by
-    ipra_elim h1 at j1 with [hj1] using [subst_cell, subst_qmul, subst_up_shift]
+    ipra_elim h1 at j1 with [hj1] using [subst_cell, subst_qmul, Syn.subst_up_shift]
   ipra_elim h2 at j2 with [hj2] using [subst_cell, subst_qmul]
 
 private theorem lt_factor_right {r m1 m2 : PTm n} (hr : Γ ⊢[PRAAx] lt r (m1 * m2)) :
@@ -393,8 +388,7 @@ theorem isKron_at {K A B m1 n1 m2 n2 r c : PTm n}
   have hqC := Division.quo_lt_of_lt_mul hn2 (lt_congr (.eqRefl c) (mul_comm n1 n2) hc)
   have hRead := isKron_read h hqR hdr.andE₂ hqC hdc.andE₂
   have hCellEq : Γ ⊢[PRAAx] cell K (m2 * quo r m2 + rem r m2) (n2 * quo c n2 + rem c n2) ≐ cell K r c := by
-    ipra_congr (cell (var 0) (var 1) (var 2) : PTm 3)
-      with [.eqRefl K, hdr.andE₁.eqSymm, hdc.andE₁.eqSymm] using [subst_cell]
+    ipra_congr_app cell [.eqRefl K, hdr.andE₁.eqSymm, hdc.andE₁.eqSymm] using [subst_cell]
   exact hCellEq.eqSymm.eqTrans hRead
 
 theorem integerRect_of_isKron {K A B m1 n1 m2 n2 : PTm n}
