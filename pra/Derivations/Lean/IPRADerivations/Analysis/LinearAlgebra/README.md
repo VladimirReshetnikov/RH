@@ -2765,6 +2765,19 @@ If a natural-valued function computes each valuation,
 into a natural sum. The [binary case](Local/RationalLocalDuality.lean)
 uses this to count the entries with valuation one.
 
+For a diagonal matrix with entries `p^{f(i,x)}`, the exponent program
+can use a parameter `x` independent of the matrix code.
+[`diagValSum_ofNat_param`](Local/RationalLocalSmith.lean) lets
+[`determinant_pPow_diagonal`](Local/RationalLocalModuleLength.lean)
+read the determinant valuation as the sum of those exponents.
+
+In the [kernel and image calculation](Local/RationalLocalModuleLength.lean),
+a rectangular matrix gives two sums of different lengths. On the common
+diagonal the truncated exponent `t` contributes `e − t` to the kernel
+and `t` to the image. Outside it, the kernel exponent is zero and the
+image exponent is `e`. The zero tail lets us give both sums the image
+bound `m`. Now summing `kerExp_add_imExp` gives `m e` directly.
+
 For a prime `p`, taking `p`-integral linear combinations of the rows
 cannot increase the cost of clearing the columns. The lemma
 [`clearCost_le_of_integral_factor`](Local/RationalLocalClearing.lean)

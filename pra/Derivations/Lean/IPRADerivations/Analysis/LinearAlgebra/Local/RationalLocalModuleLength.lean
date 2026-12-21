@@ -1,3 +1,4 @@
+import IPRADerivations.Core.SumTactics
 import IPRADerivations.Core.SignedLinearCombination
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalMatrixIntegralityTactic
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixProducts
@@ -39,7 +40,7 @@ namespace LeanProofs.IPRA.Analysis.RationalLocalModuleLength
 
 open_ipra
 open RationalDeterminantValuation (det_val_of_matEq det_val_mul_right det_val_split_mul)
-open LeanProofs.IPRA (one two inst2 subst_inst2 sumF sum_zero sum_succ rec2_zero rec2_succ)
+open LeanProofs.IPRA (one two inst2 subst_inst2 sumF sum_cut_at rec2_zero rec2_succ)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs subst_zabs)
@@ -87,11 +88,10 @@ open RationalBlockTriangular
    matMul_hcat_vcat matMul_vcat_left matEq_vcatMat)
 open RationalMatrixTraceAndProjectors (matSub subst_matSub matSub_at matSub_congr_matEq)
 open RationalLocalSmith
-  (minNat subst_minNat minNat_le_left minNat_le_right minNat_eq_or smithS smithL
-   smithLinv smithR smithRinv subst_smithS subst_smithL subst_smithLinv subst_smithR subst_smithRinv
-   local_smith_unimodular_left local_smith_unimodular_right local_smith_integral local_smith_factorization
-   local_smith_off_diag_zero isDiagMat isDiagMat_diagMat diagValSum subst_diagValSum toZ_diagValSum_zero
-   toZ_diagValSum_succ determinant_diag_val)
+  (minNat subst_minNat minNat_le_left minNat_le_right minNat_eq_or smithS smithL smithLinv smithR smithRinv
+   subst_smithS subst_smithL subst_smithLinv subst_smithR subst_smithRinv local_smith_unimodular_left
+   local_smith_unimodular_right local_smith_integral local_smith_factorization local_smith_off_diag_zero
+   isDiagMat isDiagMat_diagMat subst_diagValSum determinant_diag_val)
 open RationalLocalInversion
   (scaleMat subst_scaleMat scaleMat_at wellFormedRect_scaleMat scaleMat_congr_matEq scaleMat_mul_left
    scaleMat_mul_right scaleMat_scaleMat scaleMat_one localSmithInv subst_localSmithInv
@@ -1118,73 +1118,29 @@ def imExp (p A r m e j : PTm n) : PTm n :=
 
 ipra_subst imExp [subst_condVal, subst_isLt, subst_minNat, subst_truncExp, subst_cell, subst_smithS]
 
-private def kerExpBody : PTm 2 :=
+/-- Read `expParam p A r m e` in the second argument of an indexed program.
+The first argument is the diagonal index. -/
+private def expBody (f : PTm 2 → PTm 2 → PTm 2 → PTm 2 → PTm 2 → PTm 2 → PTm 2) : PTm 2 :=
   let param := var 1
   let p := fstT param
   let A := fstT (sndT param)
   let r := fstT (sndT (sndT param))
   let m := fstT (sndT (sndT (sndT param)))
   let e := sndT (sndT (sndT (sndT param)))
-  kerExp p A r m e (var 0)
+  f p A r m e (var 0)
 
-private def imExpBody : PTm 2 :=
-  let param := var 1
-  let p := fstT param
-  let A := fstT (sndT param)
-  let r := fstT (sndT (sndT param))
-  let m := fstT (sndT (sndT (sndT param)))
-  let e := sndT (sndT (sndT (sndT param)))
-  imExp p A r m e (var 0)
-
-private def truncExpBody : PTm 2 :=
-  let param := var 1
-  let p := fstT param
-  let A := fstT (sndT param)
-  let r := fstT (sndT (sndT param))
-  let m := fstT (sndT (sndT (sndT param)))
-  let e := sndT (sndT (sndT (sndT param)))
-  truncExp p e (cell (smithS p A r m) (var 0) (var 0))
-
-private theorem expParam_unpack (p A r m e : PTm n) :
-    let arg := expParam p A r m e
-    Γ ⊢[PRAAx] fstT arg ≐ p ⋏ fstT (sndT arg) ≐ A ⋏ fstT (sndT (sndT arg)) ≐ r ⋏
-      fstT (sndT (sndT (sndT arg))) ≐ m ⋏ sndT (sndT (sndT (sndT arg))) ≐ e := by
-  intro arg
-  have s1 : Γ ⊢[PRAAx] sndT arg ≐ pairT A (pairT r (pairT m e)) := snd_pair p _
-  have s2 : Γ ⊢[PRAAx] sndT (sndT arg) ≐ pairT r (pairT m e) := (congrSnd s1).eqTrans (snd_pair A _)
-  have s3 : Γ ⊢[PRAAx] sndT (sndT (sndT arg)) ≐ pairT m e := (congrSnd s2).eqTrans (snd_pair r _)
-  exact .andI (fst_pair p _)
-    (.andI ((congrFst s1).eqTrans (fst_pair A _))
-      (.andI ((congrFst s2).eqTrans (fst_pair r _))
-        (.andI ((congrFst s3).eqTrans (fst_pair m e)) ((congrSnd s3).eqTrans (snd_pair m e)))))
+private def kerExpBody : PTm 2 := expBody kerExp
+private def imExpBody : PTm 2 := expBody imExp
+private def truncExpBody : PTm 2 := expBody fun p A r m e i =>
+  truncExp p e (cell (smithS p A r m) i i)
 
 private theorem kerExpBody_at (p A r m e i : PTm n) :
     Γ ⊢[PRAAx] Syn.subst ![i, expParam p A r m e] kerExpBody ≐ kerExp p A r m e i := by
-  have u := expParam_unpack (Γ := Γ) p A r m e
-  simp only [kerExpBody, subst_kerExp, subst_fstT, subst_sndT, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one]
-  ipra_congr (kerExp (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : PTm 6)
-    with [u.andE₁, u.andE₂.andE₁, u.andE₂.andE₂.andE₁, u.andE₂.andE₂.andE₂.andE₁,
-      u.andE₂.andE₂.andE₂.andE₂, .eqRefl i] using [subst_kerExp]
+  ipra_eval [kerExpBody, expBody, expParam, subst_kerExp]
 
 private theorem imExpBody_at (p A r m e j : PTm n) :
     Γ ⊢[PRAAx] Syn.subst ![j, expParam p A r m e] imExpBody ≐ imExp p A r m e j := by
-  have u := expParam_unpack (Γ := Γ) p A r m e
-  simp only [imExpBody, subst_imExp, subst_fstT, subst_sndT, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one]
-  ipra_congr (imExp (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : PTm 6)
-    with [u.andE₁, u.andE₂.andE₁, u.andE₂.andE₂.andE₁, u.andE₂.andE₂.andE₂.andE₁,
-      u.andE₂.andE₂.andE₂.andE₂, .eqRefl j] using [subst_imExp]
-
-private theorem truncExpBody_at (p A r m e i : PTm n) :
-    Γ ⊢[PRAAx] Syn.subst ![i, expParam p A r m e] truncExpBody ≐
-      truncExp p e (cell (smithS p A r m) i i) := by
-  have u := expParam_unpack (Γ := Γ) p A r m e
-  simp only [truncExpBody, subst_truncExp, subst_cell, subst_smithS, subst_fstT, subst_sndT,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  ipra_congr (truncExp (var 0) (var 4) (cell (smithS (var 0) (var 1) (var 2) (var 3)) (var 5) (var 5)) : PTm 6)
-    with [u.andE₁, u.andE₂.andE₁, u.andE₂.andE₂.andE₁, u.andE₂.andE₂.andE₂.andE₁,
-      u.andE₂.andE₂.andE₂.andE₂, .eqRefl i] using [subst_truncExp, subst_cell, subst_smithS]
+  ipra_eval [imExpBody, expBody, expParam, subst_imExp]
 
 private def kerExpPrefix (p A r m e t : PTm n) : PTm n := ap2 (sumF kerExpBody) t (expParam p A r m e)
 private def imExpPrefix (p A r m e t : PTm n) : PTm n := ap2 (sumF imExpBody) t (expParam p A r m e)
@@ -1193,31 +1149,6 @@ private def truncExpPrefix (p A r m e t : PTm n) : PTm n := ap2 (sumF truncExpBo
 ipra_subst kerExpPrefix [subst_ap2, subst_expParam]
 ipra_subst imExpPrefix [subst_ap2, subst_expParam]
 ipra_subst truncExpPrefix [subst_ap2, subst_expParam]
-
-private theorem kerExpPrefix_zero (p A r m e : PTm n) :
-    Γ ⊢[PRAAx] kerExpPrefix p A r m e zero ≐ zero := sum_zero kerExpBody _
-private theorem imExpPrefix_zero (p A r m e : PTm n) :
-    Γ ⊢[PRAAx] imExpPrefix p A r m e zero ≐ zero := sum_zero imExpBody _
-private theorem truncExpPrefix_zero (p A r m e : PTm n) :
-    Γ ⊢[PRAAx] truncExpPrefix p A r m e zero ≐ zero := sum_zero truncExpBody _
-
-private theorem kerExpPrefix_succ (p A r m e t : PTm n) :
-    Γ ⊢[PRAAx] kerExpPrefix p A r m e (succ t) ≐ kerExpPrefix p A r m e t + kerExp p A r m e t :=
-  (sum_succ kerExpBody t (expParam p A r m e)).eqTrans (congrAdd (.eqRefl _) (kerExpBody_at p A r m e t))
-
-private theorem imExpPrefix_succ (p A r m e t : PTm n) :
-    Γ ⊢[PRAAx] imExpPrefix p A r m e (succ t) ≐ imExpPrefix p A r m e t + imExp p A r m e t :=
-  (sum_succ imExpBody t (expParam p A r m e)).eqTrans (congrAdd (.eqRefl _) (imExpBody_at p A r m e t))
-
-private theorem truncExpPrefix_succ (p A r m e t : PTm n) :
-    Γ ⊢[PRAAx] truncExpPrefix p A r m e (succ t) ≐
-      truncExpPrefix p A r m e t + truncExp p e (cell (smithS p A r m) t t) :=
-  (sum_succ truncExpBody t (expParam p A r m e)).eqTrans (congrAdd (.eqRefl _) (truncExpBody_at p A r m e t))
-
-private theorem truncExpPrefix_congr {p A r m e t t' : PTm n} (ht : Γ ⊢[PRAAx] t ≐ t') :
-    Γ ⊢[PRAAx] truncExpPrefix p A r m e t ≐ truncExpPrefix p A r m e t' := by
-  ipra_congr (truncExpPrefix (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : PTm 6)
-    with [.eqRefl p, .eqRefl A, .eqRefl r, .eqRefl m, .eqRefl e, ht] using [subst_truncExpPrefix]
 
 /-- Sum of kernel diagonal exponents `∑_{i < r} kerExp(i)`. -/
 def kerExpSum (p A r m e : PTm n) : PTm n := kerExpPrefix p A r m e r
@@ -1233,161 +1164,43 @@ theorem imExp_le (p A r m e j : PTm n) : Γ ⊢[PRAAx] le (imExp p A r m e j) e 
     (le_trans (Order.le_of_eq (condVal_one (isLt_of_lt Prf.hyp0))) (truncExp_le p e _))
     (Order.le_of_eq (condVal_zero (isLt_of_le Prf.hyp0)))
 
+/-- The exponents are complementary at every index. Outside the common
+diagonal the kernel contributes zero and the image contributes `e`. -/
+theorem kerExp_add_imExp (p A r m e i : PTm n) :
+    Γ ⊢[PRAAx] kerExp p A r m e i + imExp p A r m e i ≐ e := by
+  unfold kerExp imExp
+  refine .orE (lt_or_le i (minNat r m)) ?_ ?_
+  · ipra_branch h
+    have bit := isLt_of_lt h
+    refine (congrAdd (condVal_one bit) (condVal_one bit)).eqTrans ?_
+    exact (add_comm _ _).eqTrans (eq_add_of_le (truncExp_le p e _)).eqSymm
+  · ipra_branch h
+    have bit := isLt_of_le h
+    exact (congrAdd (condVal_zero bit) (condVal_zero bit)).eqTrans (zero_add _)
+
+/-- The kernel contributes no terms beyond the common diagonal. -/
+private theorem kerExpPrefix_cut (p A r m e N : PTm n) (h : Γ ⊢[PRAAx] le (minNat r m) N) :
+    Γ ⊢[PRAAx] kerExpPrefix p A r m e N ≐ kerExpPrefix p A r m e (minNat r m) := by
+  refine sum_cut_at kerExpBody h ?_
+  ipra_enter using [subst_expParam, subst_minNat]
+  exact (kerExpBody_at _ _ _ _ _ _).eqTrans (condVal_zero (isLt_of_le (le_add_right _ _)))
+
 theorem kerExpSum_add_imExpSum (p A r m e : PTm n) :
     Γ ⊢[PRAAx] kerExpSum p A r m e + imExpSum p A r m e ≐ m * e := by
-  let k := minNat r m
-  let p₁ := Syn.shift p; let A₁ := Syn.shift A; let r₁ := Syn.shift r
-  let m₁ := Syn.shift m; let e₁ := Syn.shift e; let k₁ := minNat r₁ m₁
-  let f1 : Fm PTm (n + 1) :=
-    kerExpPrefix p₁ A₁ r₁ m₁ e₁ (var 0) + truncExpPrefix p₁ A₁ r₁ m₁ e₁ (minNat (var 0) k₁) ≐
-      minNat (var 0) k₁ * e₁
-  have h1All : Γ ⊢[PRAAx] .all f1 := by
-    ipra_qfind (by trivial)
-      [f1, p₁, A₁, r₁, m₁, e₁, k₁, subst_kerExpPrefix, subst_truncExpPrefix, subst_minNat,
-        PTm.subst_add, PTm.subst_mul]
-    · have h0 : Γ ⊢[PRAAx] minNat zero k ≐ zero := minNat_of_le_left (zero_le k)
-      have z1 := kerExpPrefix_zero (Γ := Γ) p A r m e
-      have z2 := (truncExpPrefix_congr (p := p) (A := A) (r := r) (m := m) (e := e) h0).eqTrans
-        (truncExpPrefix_zero p A r m e)
-      have z3 : Γ ⊢[PRAAx] minNat zero k * e ≐ zero := (congrMul h0 (.eqRefl e)).eqTrans (zero_mul e)
-      exact (congrAdd z1 z2).eqTrans ((zero_add _).eqTrans z3.eqSymm)
-    · let Δ := f1 :: Γ.map Fm.shift
-      have ih : Δ ⊢[PRAAx] kerExpPrefix p₁ A₁ r₁ m₁ e₁ (var 0) +
-          truncExpPrefix p₁ A₁ r₁ m₁ e₁ (minNat (var 0) k₁) ≐ minNat (var 0) k₁ * e₁ := Prf.hyp0
-      have hKs := kerExpPrefix_succ (Γ := Δ) p₁ A₁ r₁ m₁ e₁ (var 0)
-      refine .orE (lt_or_le (var 0) k₁) ?_ ?_
-      · let Δlt := lt (var 0) k₁ :: Δ
-        have hM0 : Δlt ⊢[PRAAx] minNat (var 0) k₁ ≐ var 0 := minNat_of_lt Prf.hyp0
-        have hM1 : Δlt ⊢[PRAAx] minNat (succ (var 0)) k₁ ≐ succ (var 0) :=
-          minNat_of_le_left Prf.hyp0
-        have hT := (truncExpPrefix_congr (p := p₁) (A := A₁) (r := r₁) (m := m₁) (e := e₁) hM1).eqTrans
-          (truncExpPrefix_succ p₁ A₁ r₁ m₁ e₁ (var 0))
-        have hT0 := truncExpPrefix_congr (p := p₁) (A := A₁) (r := r₁) (m := m₁) (e := e₁) hM0
-        have hKval : Δlt ⊢[PRAAx] kerExp p₁ A₁ r₁ m₁ e₁ (var 0) ≐
-            PTm.monus e₁ (truncExp p₁ e₁ (cell (smithS p₁ A₁ r₁ m₁) (var 0) (var 0))) :=
-          condVal_one (isLt_of_lt Prf.hyp0)
-        have hSumC : Δlt ⊢[PRAAx] kerExp p₁ A₁ r₁ m₁ e₁ (var 0) +
-            truncExp p₁ e₁ (cell (smithS p₁ A₁ r₁ m₁) (var 0) (var 0)) ≐ e₁ :=
-          (congrAdd hKval (.eqRefl _)).eqTrans
-            ((add_comm _ _).eqTrans (eq_add_of_le (truncExp_le p₁ e₁ _)).eqSymm)
-        have hMulS : Δlt ⊢[PRAAx] minNat (succ (var 0)) k₁ * e₁ ≐ var 0 * e₁ + e₁ :=
-          (congrMul hM1 (.eqRefl e₁)).eqTrans (succ_mul (var 0) e₁)
-        have hMul0 : Δlt ⊢[PRAAx] minNat (var 0) k₁ * e₁ ≐ var 0 * e₁ :=
-          congrMul hM0 (.eqRefl e₁)
-        refine ZT.ofNat_inj (ZT.derive ?_)
-        have eIH := natEq (ih.wk : Δlt ⊢[PRAAx] _); have eKs := natEq (hKs.wk : Δlt ⊢[PRAAx] _); have eT := natEq hT
-        have eT0 := natEq hT0; have eSC := natEq hSumC; have eMS := natEq hMulS; have eM0 := natEq hMul0
-        simp only [ZT.toZ_ofNat, Q.mk_add, map_add] at eIH eKs eT eT0 eSC eMS eM0 ⊢
-        linear_combination eIH + eKs + eT - eT0 + eSC - eMS + eM0
-      · let Δge := le k₁ (var 0) :: Δ
-        have hM0 : Δge ⊢[PRAAx] minNat (var 0) k₁ ≐ k₁ := minNat_of_le_right Prf.hyp0
-        have hM1 : Δge ⊢[PRAAx] minNat (succ (var 0)) k₁ ≐ k₁ :=
-          minNat_of_le_right (le_trans Prf.hyp0 (le_succ_self (var 0)))
-        have hK0 : Δge ⊢[PRAAx] kerExp p₁ A₁ r₁ m₁ e₁ (var 0) ≐ zero :=
-          condVal_zero (isLt_of_le Prf.hyp0)
-        have hKeq : Δge ⊢[PRAAx] kerExpPrefix p₁ A₁ r₁ m₁ e₁ (succ (var 0)) ≐
-            kerExpPrefix p₁ A₁ r₁ m₁ e₁ (var 0) :=
-          hKs.wk.eqTrans ((congrAdd (.eqRefl _) hK0).eqTrans (add_zero _))
-        have hTeq : Δge ⊢[PRAAx] truncExpPrefix p₁ A₁ r₁ m₁ e₁ (minNat (succ (var 0)) k₁) ≐
-            truncExpPrefix p₁ A₁ r₁ m₁ e₁ (minNat (var 0) k₁) :=
-          truncExpPrefix_congr (hM1.eqTrans hM0.eqSymm)
-        have hMeq : Δge ⊢[PRAAx] minNat (succ (var 0)) k₁ * e₁ ≐ minNat (var 0) k₁ * e₁ :=
-          congrMul (hM1.eqTrans hM0.eqSymm) (.eqRefl e₁)
-        exact ((congrAdd hKeq hTeq).eqTrans ih.wk).eqTrans hMeq.eqSymm
-  have hKer : Γ ⊢[PRAAx] kerExpSum p A r m e + truncExpPrefix p A r m e k ≐ k * e := by
-    have ha : Γ ⊢[PRAAx] kerExpPrefix p A r m e r + truncExpPrefix p A r m e (minNat r k) ≐
-        minNat r k * e := by
-      simpa only [f1, Fm.subst_eq, subst_kerExpPrefix, subst_truncExpPrefix, subst_minNat, PTm.subst_add,
-        PTm.subst_mul, k₁, p₁, A₁, r₁, m₁, e₁, Syn.subst_var, Syn.inst_zero,
-        Syn.subst_inst_shift] using h1All.allE r
-    have hmk : Γ ⊢[PRAAx] minNat r k ≐ k := minNat_of_le_right (minNat_le_left r m)
-    exact (congrAdd (.eqRefl _) (truncExpPrefix_congr hmk.eqSymm)).eqTrans
-      (ha.eqTrans (congrMul hmk (.eqRefl e)))
-  let f2 : Fm PTm (n + 1) :=
-    imExpPrefix p₁ A₁ r₁ m₁ e₁ (var 0) + minNat (var 0) k₁ * e₁ ≐
-      truncExpPrefix p₁ A₁ r₁ m₁ e₁ (minNat (var 0) k₁) + var 0 * e₁
-  have h2All : Γ ⊢[PRAAx] .all f2 := by
-    ipra_qfind (by trivial)
-      [f2, p₁, A₁, r₁, m₁, e₁, k₁, subst_imExpPrefix, subst_truncExpPrefix, subst_minNat,
-        PTm.subst_add, PTm.subst_mul]
-    · have h0 : Γ ⊢[PRAAx] minNat zero k ≐ zero := minNat_of_le_left (zero_le k)
-      have z1 := imExpPrefix_zero (Γ := Γ) p A r m e
-      have z2 : Γ ⊢[PRAAx] minNat zero k * e ≐ zero := (congrMul h0 (.eqRefl e)).eqTrans (zero_mul e)
-      have z3 := (truncExpPrefix_congr (p := p) (A := A) (r := r) (m := m) (e := e) h0).eqTrans
-        (truncExpPrefix_zero p A r m e)
-      have z4 : Γ ⊢[PRAAx] zero * e ≐ zero := zero_mul e
-      exact (congrAdd z1 z2).eqTrans ((zero_add _).eqTrans ((congrAdd z3 z4).eqTrans (zero_add _)).eqSymm)
-    · let Δ := f2 :: Γ.map Fm.shift
-      have ih : Δ ⊢[PRAAx] imExpPrefix p₁ A₁ r₁ m₁ e₁ (var 0) + minNat (var 0) k₁ * e₁ ≐
-          truncExpPrefix p₁ A₁ r₁ m₁ e₁ (minNat (var 0) k₁) + var 0 * e₁ := Prf.hyp0
-      have hIs := imExpPrefix_succ (Γ := Δ) p₁ A₁ r₁ m₁ e₁ (var 0)
-      have hVE : Δ ⊢[PRAAx] succ (var 0) * e₁ ≐ var 0 * e₁ + e₁ := succ_mul (var 0) e₁
-      refine .orE (lt_or_le (var 0) k₁) ?_ ?_
-      · let Δlt := lt (var 0) k₁ :: Δ
-        have hM0 : Δlt ⊢[PRAAx] minNat (var 0) k₁ ≐ var 0 := minNat_of_lt Prf.hyp0
-        have hM1 : Δlt ⊢[PRAAx] minNat (succ (var 0)) k₁ ≐ succ (var 0) :=
-          minNat_of_le_left Prf.hyp0
-        have hIval : Δlt ⊢[PRAAx] imExp p₁ A₁ r₁ m₁ e₁ (var 0) ≐
-            truncExp p₁ e₁ (cell (smithS p₁ A₁ r₁ m₁) (var 0) (var 0)) :=
-          condVal_one (isLt_of_lt Prf.hyp0)
-        have hT1 := (truncExpPrefix_congr (p := p₁) (A := A₁) (r := r₁) (m := m₁) (e := e₁) hM1).eqTrans
-          (truncExpPrefix_succ p₁ A₁ r₁ m₁ e₁ (var 0))
-        have hT0 := truncExpPrefix_congr (p := p₁) (A := A₁) (r := r₁) (m := m₁) (e := e₁) hM0
-        have hMul1 : Δlt ⊢[PRAAx] minNat (succ (var 0)) k₁ * e₁ ≐ minNat (var 0) k₁ * e₁ + e₁ :=
-          (congrMul hM1 (.eqRefl e₁)).eqTrans ((succ_mul (var 0) e₁).eqTrans
-            (congrAdd (congrMul hM0.eqSymm (.eqRefl e₁)) (.eqRefl e₁)))
-        refine ZT.ofNat_inj (ZT.derive ?_)
-        have eIH := natEq (ih.wk : Δlt ⊢[PRAAx] _); have eIs := natEq (hIs.wk : Δlt ⊢[PRAAx] _); have eIv := natEq hIval
-        have eT1 := natEq hT1; have eT0 := natEq hT0; have eM1 := natEq hMul1; have eVE := natEq (hVE.wk : Δlt ⊢[PRAAx] _)
-        simp only [ZT.toZ_ofNat, Q.mk_add, map_add] at eIH eIs eIv eT1 eT0 eM1 eVE ⊢
-        linear_combination eIH + eIs + eIv - eT1 + eT0 + eM1 - eVE
-      · let Δge := le k₁ (var 0) :: Δ
-        have hM0 : Δge ⊢[PRAAx] minNat (var 0) k₁ ≐ k₁ := minNat_of_le_right Prf.hyp0
-        have hM1 : Δge ⊢[PRAAx] minNat (succ (var 0)) k₁ ≐ k₁ :=
-          minNat_of_le_right (le_trans Prf.hyp0 (le_succ_self (var 0)))
-        have hIval : Δge ⊢[PRAAx] imExp p₁ A₁ r₁ m₁ e₁ (var 0) ≐ e₁ :=
-          condVal_zero (isLt_of_le Prf.hyp0)
-        have hTeq : Δge ⊢[PRAAx] truncExpPrefix p₁ A₁ r₁ m₁ e₁ (minNat (succ (var 0)) k₁) ≐
-            truncExpPrefix p₁ A₁ r₁ m₁ e₁ (minNat (var 0) k₁) :=
-          truncExpPrefix_congr (hM1.eqTrans hM0.eqSymm)
-        have hMeq : Δge ⊢[PRAAx] minNat (succ (var 0)) k₁ * e₁ ≐ minNat (var 0) k₁ * e₁ :=
-          congrMul (hM1.eqTrans hM0.eqSymm) (.eqRefl e₁)
-        refine ZT.ofNat_inj (ZT.derive ?_)
-        have eIH := natEq (ih.wk : Δge ⊢[PRAAx] _); have eIs := natEq (hIs.wk : Δge ⊢[PRAAx] _); have eIv := natEq hIval
-        have eTeq := natEq hTeq; have eMeq := natEq hMeq; have eVE := natEq (hVE.wk : Δge ⊢[PRAAx] _)
-        simp only [ZT.toZ_ofNat, Q.mk_add, map_add] at eIH eIs eIv eTeq eMeq eVE ⊢
-        linear_combination eIH + eIs + eIv - eTeq + eMeq - eVE
-  have hIm : Γ ⊢[PRAAx] imExpSum p A r m e + k * e ≐ truncExpPrefix p A r m e k + m * e := by
-    have ha : Γ ⊢[PRAAx] imExpPrefix p A r m e m + minNat m k * e ≐
-        truncExpPrefix p A r m e (minNat m k) + m * e := by
-      simpa only [f2, Fm.subst_eq, subst_imExpPrefix, subst_truncExpPrefix, subst_minNat, PTm.subst_add,
-        PTm.subst_mul, k₁, p₁, A₁, r₁, m₁, e₁, Syn.subst_var, Syn.inst_zero,
-        Syn.subst_inst_shift] using h2All.allE m
-    have hmk : Γ ⊢[PRAAx] minNat m k ≐ k := minNat_of_le_right (minNat_le_right r m)
-    exact (congrAdd (.eqRefl _) (congrMul hmk.eqSymm (.eqRefl e))).eqTrans
-      (ha.eqTrans (congrAdd (truncExpPrefix_congr hmk) (.eqRefl (m * e))))
-  refine ZT.ofNat_inj (ZT.derive ?_)
-  have eK := natEq hKer; have eI := natEq hIm
-  simp only [ZT.toZ_ofNat, Q.mk_add, map_add] at eK eI ⊢
-  linear_combination eK + eI
+  -- Vary the sum bound while keeping the matrix dimensions fixed.
+  have balance (N : PTm n) : Γ ⊢[PRAAx]
+      kerExpPrefix p A r m e N + imExpPrefix p A r m e N ≐ N * e := by
+    unfold kerExpPrefix imExpPrefix
+    ipra_sum_lin on N [_hi]
+    exact (congrAdd (kerExpBody_at _ _ _ _ _ _) (imExpBody_at _ _ _ _ _ _)).eqTrans
+      (kerExp_add_imExp _ _ _ _ _ _)
+  -- Pad or cut the zero tail of the kernel sum to give both sums the same bound.
+  have pad := (kerExpPrefix_cut (Γ := Γ) p A r m e r (minNat_le_left r m)).eqTrans
+    (kerExpPrefix_cut p A r m e m (minNat_le_right r m)).eqSymm
+  exact (congrAdd pad (.eqRefl _)).eqTrans (balance m)
 
-private def kerDiagVecBody : PTm 2 :=
-  let param := var 1
-  let p := fstT param
-  let A := fstT (sndT param)
-  let r := fstT (sndT (sndT param))
-  let m := fstT (sndT (sndT (sndT param)))
-  let e := sndT (sndT (sndT (sndT param)))
-  pPow p (kerExp p A r m e (var 0))
-
-private def imDiagVecBody : PTm 2 :=
-  let param := var 1
-  let p := fstT param
-  let A := fstT (sndT param)
-  let r := fstT (sndT (sndT param))
-  let m := fstT (sndT (sndT (sndT param)))
-  let e := sndT (sndT (sndT (sndT param)))
-  pPow p (imExp p A r m e (var 0))
+private def kerDiagVecBody : PTm 2 := expBody fun p A r m e i => pPow p (kerExp p A r m e i)
+private def imDiagVecBody : PTm 2 := expBody fun p A r m e i => pPow p (imExp p A r m e i)
 
 /-- Diagonal vector of `p^{kerExp i}` (`i < r`). -/
 def kerDiagVec (p A r m e : PTm n) : PTm n :=
@@ -1412,25 +1225,13 @@ ipra_subst imDiagMat [subst_diagMat, subst_imDiagVec]
 
 theorem kerDiagVec_at (p A r m e i : PTm n) (hi : Γ ⊢[PRAAx] lt i r) :
     Γ ⊢[PRAAx] entry (kerDiagVec p A r m e) i ≐ pPow p (kerExp p A r m e i) := by
-  have hdec := sequence_decode (x := expParam p A r m e) kerDiagVecBody hi
-  have u := expParam_unpack (Γ := Γ) p A r m e
-  simp only [kerDiagVecBody, inst2, subst_pPow, subst_kerExp, subst_fstT, subst_sndT,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one] at hdec
-  refine hdec.eqTrans ?_
-  ipra_congr (pPow (var 0) (kerExp (var 0) (var 1) (var 2) (var 3) (var 4) (var 5)) : PTm 6)
-    with [u.andE₁, u.andE₂.andE₁, u.andE₂.andE₂.andE₁, u.andE₂.andE₂.andE₂.andE₁,
-      u.andE₂.andE₂.andE₂.andE₂, .eqRefl i] using [subst_pPow, subst_kerExp]
+  refine (sequence_decode (x := expParam p A r m e) kerDiagVecBody hi).eqTrans ?_
+  ipra_eval [kerDiagVecBody, expBody, expParam, subst_pPow, subst_kerExp]
 
 theorem imDiagVec_at (p A r m e j : PTm n) (hj : Γ ⊢[PRAAx] lt j m) :
     Γ ⊢[PRAAx] entry (imDiagVec p A r m e) j ≐ pPow p (imExp p A r m e j) := by
-  have hdec := sequence_decode (x := expParam p A r m e) imDiagVecBody hj
-  have u := expParam_unpack (Γ := Γ) p A r m e
-  simp only [imDiagVecBody, inst2, subst_pPow, subst_imExp, subst_fstT, subst_sndT,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one] at hdec
-  refine hdec.eqTrans ?_
-  ipra_congr (pPow (var 0) (imExp (var 0) (var 1) (var 2) (var 3) (var 4) (var 5)) : PTm 6)
-    with [u.andE₁, u.andE₂.andE₁, u.andE₂.andE₂.andE₁, u.andE₂.andE₂.andE₂.andE₁,
-      u.andE₂.andE₂.andE₂.andE₂, .eqRefl j] using [subst_pPow, subst_imExp]
+  refine (sequence_decode (x := expParam p A r m e) imDiagVecBody hj).eqTrans ?_
+  ipra_eval [imDiagVecBody, expBody, expParam, subst_pPow, subst_imExp]
 
 theorem integralRect_kerDiagMat (p A r m e : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
     Γ ⊢[PRAAx] integralRect p (kerDiagMat p A r m e) r r := by
@@ -1452,131 +1253,63 @@ theorem imDiagMat_isDiagMat (p A r m e : PTm n) :
     Γ ⊢[PRAAx] isDiagMat (imDiagMat p A r m e) m :=
   isDiagMat_diagMat m (imDiagVec p A r m e)
 
+/-- On the diagonal, the entries of `D` are powers of `p` with exponents
+generated by the program `F` at parameter `x`. -/
+def pPowDiagonal (F : PTm 2) (p D m x : PTm n) : Fm PTm n :=
+  .all (lt (var 0) (Syn.shift m) ⟶ cell (Syn.shift D) (var 0) (var 0) ≐
+    pPow (Syn.shift p) (inst2 F (var 0) (Syn.shift x)))
+
+ipra_subst pPowDiagonal
+
+theorem pPowDiagonal_nonzero {F : PTm 2} {p D m x : PTm n}
+    (hp : Γ ⊢[PRAAx] prime p) (h : Γ ⊢[PRAAx] pPowDiagonal F p D m x) :
+    Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m) ⟶ nonzero (cell (Syn.shift D) (var 0) (var 0))) := by
+  unfold pPowDiagonal at h
+  ipra_enter [hi] with [hp] using [subst_prime]
+  exact nonzero_of_rationalEq (pPow_props _ _ hp).andE₂.andE₁ (rationalEq_of_eq (h.allOpen.wk.impE hi))
+
+/-- The valuation of the determinant of a diagonal matrix of prime powers
+is the sum of their exponents. -/
+theorem determinant_pPow_diagonal {F : PTm 2} {p D m x : PTm n}
+    (hp : Γ ⊢[PRAAx] prime p) (hd : Γ ⊢[PRAAx] isDiagMat D m)
+    (h : Γ ⊢[PRAAx] pPowDiagonal F p D m x) :
+    Γ ⊢[PRAAx] nonzero (determinant D m) ⋏
+      ZT.eq (value p (determinant D m)) (ZT.ofNat (ap2 (sumF F) m x)) := by
+  have det := determinant_diag_val p D m hp hd (pPowDiagonal_nonzero hp h)
+  refine .andI det.andE₁ (ZT.eq_trans det.andE₂ (RationalLocalSmith.diagValSum_ofNat_param F p D m x ?_))
+  unfold pPowDiagonal at h
+  ipra_enter [hi] with [hp] using [subst_prime]
+  have pow := pPow_props (Syn.shift p) (inst2 F (var 0) (Syn.shift x)) hp
+  have eq := congr_value _ _ _ hp pow.andE₂.andE₁ (rationalEq_of_eq (h.allOpen.wk.impE hi))
+  exact ZT.eq_trans eq.andE₂ pow.andE₂.andE₂
+
+private theorem pPow_congr_exp (p : PTm n) {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) :
+    Γ ⊢[PRAAx] pPow p a ≐ pPow p b := by
+  ipra_rw [h] using [subst_pPow]
+
+private theorem kerDiag_powers (p A r m e : PTm n) :
+    Γ ⊢[PRAAx] pPowDiagonal kerExpBody p (kerDiagMat p A r m e) r (expParam p A r m e) := by
+  unfold pPowDiagonal
+  ipra_enter [hi] using [subst_kerDiagMat, subst_expParam]
+  exact ipra_chain [diagMat_diag _ _ _ _ hi hi (.eqRefl _), kerDiagVec_at _ _ _ _ _ _ hi,
+    pPow_congr_exp _ (kerExpBody_at _ _ _ _ _ _).eqSymm]
+
 theorem kerDiagMat_det_val (p A r m e : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
     Γ ⊢[PRAAx] nonzero (determinant (kerDiagMat p A r m e) r) ⋏
       ZT.eq (value p (determinant (kerDiagMat p A r m e) r)) (ZT.ofNat (kerExpSum p A r m e)) := by
-  have hDiag := kerDiagMat_isDiagMat (Γ := Γ) p A r m e
-  have hNzAll : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift r) ⟶
-      nonzero (cell (Syn.shift (kerDiagMat p A r m e)) (var 0) (var 0))) := by
-    refine .allI (.impI ?_)
-    let p₁ := Syn.shift p; let A₁ := Syn.shift A; let r₁ := Syn.shift r
-    let m₁ := Syn.shift m; let e₁ := Syn.shift e
-    let Δ := lt (var 0) r₁ :: Γ.map Fm.shift
-    have hp₁ : Δ ⊢[PRAAx] prime p₁ := by
-      simpa only [Δ, p₁, Fm.shift, subst_prime, Syn.shift] using hp.shift.wk
-    have hc : Δ ⊢[PRAAx] _ :=
-      (diagMat_diag r₁ (kerDiagVec p₁ A₁ r₁ m₁ e₁) (var 0) (var 0) Prf.hyp0 Prf.hyp0 (.eqRefl _)).eqTrans
-        (kerDiagVec_at p₁ A₁ r₁ m₁ e₁ (var 0) Prf.hyp0)
-    have hnz := nonzero_of_rationalEq (pPow_props p₁ _ hp₁).andE₂.andE₁ (rationalEq_of_eq hc)
-    change Δ ⊢[PRAAx] nonzero (cell (kerDiagMat p₁ A₁ r₁ m₁ e₁) (var 0) (var 0)) at hnz
-    simpa only [Δ, p₁, A₁, r₁, m₁, e₁, Syn.shift, subst_kerDiagMat] using hnz
-  have hDet := determinant_diag_val p (kerDiagMat p A r m e) r hp hDiag hNzAll
-  let p₁ := Syn.shift p; let A₁ := Syn.shift A; let r₁ := Syn.shift r
-  let m₁ := Syn.shift m; let e₁ := Syn.shift e
-  let sumFm : Fm PTm (n + 1) :=
-    le (var 0) r₁ ⟶
-      ZT.eq (diagValSum p₁ (kerDiagMat p₁ A₁ r₁ m₁ e₁) (var 0))
-        (ZT.ofNat (kerExpPrefix p₁ A₁ r₁ m₁ e₁ (var 0)))
-  have hSumAll : Γ ⊢[PRAAx] .all sumFm := by
-    ipra_qfind (by trivial)
-      [sumFm, p₁, A₁, r₁, m₁, e₁, Fm.subst_imp, subst_le, ZT.subst_eq, ZT.subst_ofNat,
-        subst_diagValSum, subst_kerDiagMat, subst_kerExpPrefix]
-    · refine .impI ?_
-      refine ZT.derive ?_
-      have ez := natEq (kerExpPrefix_zero (Γ := le zero r :: Γ) p A r m e)
-      rw [toZ_diagValSum_zero, ZT.toZ_ofNat, ez, Q.mk_zero, map_zero]
-    · refine .impI ?_
-      let Δ := le (succ (var 0)) r₁ :: sumFm :: Γ.map Fm.shift
-      have hlt : Δ ⊢[PRAAx] lt (var 0) r₁ := Prf.hyp0
-      have ih : Δ ⊢[PRAAx] ZT.eq (diagValSum p₁ (kerDiagMat p₁ A₁ r₁ m₁ e₁) (var 0))
-          (ZT.ofNat (kerExpPrefix p₁ A₁ r₁ m₁ e₁ (var 0))) :=
-        Prf.impE (Prf.hyp1 : Δ ⊢[PRAAx] _) (le_of_lt hlt)
-      have hp₁ : Δ ⊢[PRAAx] prime p₁ := by
-        simpa only [Δ, p₁, Fm.shift, subst_prime, Syn.shift] using hp.shift.wk.wk
-      have hcell := (diagMat_diag r₁ (kerDiagVec p₁ A₁ r₁ m₁ e₁) (var 0) (var 0) hlt hlt (.eqRefl _)).eqTrans
-        (kerDiagVec_at p₁ A₁ r₁ m₁ e₁ (var 0) hlt)
-      have hpp := pPow_props p₁ (kerExp p₁ A₁ r₁ m₁ e₁ (var 0)) hp₁
-      have hcv := congr_value p₁ (cell (kerDiagMat p₁ A₁ r₁ m₁ e₁) (var 0) (var 0)) _ hp₁
-        hpp.andE₂.andE₁ (rationalEq_of_eq hcell)
-      have hks := natEq (kerExpPrefix_succ (Γ := Δ) p₁ A₁ r₁ m₁ e₁ (var 0))
-      refine ZT.derive ?_
-      have eIH := ZT.toZ_eq ih
-      have eCell := ZT.toZ_eq hcv.andE₂
-      have ePP := ZT.toZ_eq hpp.andE₂.andE₂
-      rw [toZ_diagValSum_succ, eIH, eCell, ePP, ZT.toZ_ofNat, ZT.toZ_ofNat, ZT.toZ_ofNat, hks,
-        Q.mk_add, map_add]
-  have hSumEq : Γ ⊢[PRAAx] ZT.eq (diagValSum p (kerDiagMat p A r m e) r)
-      (ZT.ofNat (kerExpSum p A r m e)) := by
-    have ha : Γ ⊢[PRAAx] le r r ⟶ ZT.eq (diagValSum p (kerDiagMat p A r m e) r)
-        (ZT.ofNat (kerExpPrefix p A r m e r)) := by
-      simpa only [sumFm, p₁, A₁, r₁, m₁, e₁, Fm.subst_imp, subst_le, ZT.subst_eq, ZT.subst_ofNat,
-        subst_diagValSum, subst_kerDiagMat, subst_kerExpPrefix, Syn.subst_var, Syn.inst_zero,
-        Syn.subst_inst_shift] using hSumAll.allE r
-    exact Prf.impE ha (le_refl r)
-  exact .andI hDet.andE₁ (ZT.eq_trans hDet.andE₂ hSumEq)
+  exact determinant_pPow_diagonal hp (kerDiagMat_isDiagMat p A r m e) (kerDiag_powers p A r m e)
+
+private theorem imDiag_powers (p A r m e : PTm n) :
+    Γ ⊢[PRAAx] pPowDiagonal imExpBody p (imDiagMat p A r m e) m (expParam p A r m e) := by
+  unfold pPowDiagonal
+  ipra_enter [hi] using [subst_imDiagMat, subst_expParam]
+  exact ipra_chain [diagMat_diag _ _ _ _ hi hi (.eqRefl _), imDiagVec_at _ _ _ _ _ _ hi,
+    pPow_congr_exp _ (imExpBody_at _ _ _ _ _ _).eqSymm]
 
 theorem imDiagMat_det_val (p A r m e : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
     Γ ⊢[PRAAx] nonzero (determinant (imDiagMat p A r m e) m) ⋏
       ZT.eq (value p (determinant (imDiagMat p A r m e) m)) (ZT.ofNat (imExpSum p A r m e)) := by
-  have hDiag := imDiagMat_isDiagMat (Γ := Γ) p A r m e
-  have hNzAll : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m) ⟶
-      nonzero (cell (Syn.shift (imDiagMat p A r m e)) (var 0) (var 0))) := by
-    refine .allI (.impI ?_)
-    let p₁ := Syn.shift p; let A₁ := Syn.shift A; let r₁ := Syn.shift r
-    let m₁ := Syn.shift m; let e₁ := Syn.shift e
-    let Δ := lt (var 0) m₁ :: Γ.map Fm.shift
-    have hp₁ : Δ ⊢[PRAAx] prime p₁ := by
-      simpa only [Δ, p₁, Fm.shift, subst_prime, Syn.shift] using hp.shift.wk
-    have hc : Δ ⊢[PRAAx] _ :=
-      (diagMat_diag m₁ (imDiagVec p₁ A₁ r₁ m₁ e₁) (var 0) (var 0) Prf.hyp0 Prf.hyp0 (.eqRefl _)).eqTrans
-        (imDiagVec_at p₁ A₁ r₁ m₁ e₁ (var 0) Prf.hyp0)
-    have hnz := nonzero_of_rationalEq (pPow_props p₁ _ hp₁).andE₂.andE₁ (rationalEq_of_eq hc)
-    change Δ ⊢[PRAAx] nonzero (cell (imDiagMat p₁ A₁ r₁ m₁ e₁) (var 0) (var 0)) at hnz
-    simpa only [Δ, p₁, A₁, r₁, m₁, e₁, Syn.shift, subst_imDiagMat] using hnz
-  have hDet := determinant_diag_val p (imDiagMat p A r m e) m hp hDiag hNzAll
-  let p₁ := Syn.shift p; let A₁ := Syn.shift A; let r₁ := Syn.shift r
-  let m₁ := Syn.shift m; let e₁ := Syn.shift e
-  let sumFm : Fm PTm (n + 1) :=
-    le (var 0) m₁ ⟶
-      ZT.eq (diagValSum p₁ (imDiagMat p₁ A₁ r₁ m₁ e₁) (var 0))
-        (ZT.ofNat (imExpPrefix p₁ A₁ r₁ m₁ e₁ (var 0)))
-  have hSumAll : Γ ⊢[PRAAx] .all sumFm := by
-    ipra_qfind (by trivial)
-      [sumFm, p₁, A₁, r₁, m₁, e₁, Fm.subst_imp, subst_le, ZT.subst_eq, ZT.subst_ofNat,
-        subst_diagValSum, subst_imDiagMat, subst_imExpPrefix]
-    · refine .impI ?_
-      refine ZT.derive ?_
-      have ez := natEq (imExpPrefix_zero (Γ := le zero m :: Γ) p A r m e)
-      rw [toZ_diagValSum_zero, ZT.toZ_ofNat, ez, Q.mk_zero, map_zero]
-    · refine .impI ?_
-      let Δ := le (succ (var 0)) m₁ :: sumFm :: Γ.map Fm.shift
-      have hlt : Δ ⊢[PRAAx] lt (var 0) m₁ := Prf.hyp0
-      have ih : Δ ⊢[PRAAx] ZT.eq (diagValSum p₁ (imDiagMat p₁ A₁ r₁ m₁ e₁) (var 0))
-          (ZT.ofNat (imExpPrefix p₁ A₁ r₁ m₁ e₁ (var 0))) :=
-        Prf.impE (Prf.hyp1 : Δ ⊢[PRAAx] _) (le_of_lt hlt)
-      have hp₁ : Δ ⊢[PRAAx] prime p₁ := by
-        simpa only [Δ, p₁, Fm.shift, subst_prime, Syn.shift] using hp.shift.wk.wk
-      have hcell := (diagMat_diag m₁ (imDiagVec p₁ A₁ r₁ m₁ e₁) (var 0) (var 0) hlt hlt (.eqRefl _)).eqTrans
-        (imDiagVec_at p₁ A₁ r₁ m₁ e₁ (var 0) hlt)
-      have hpp := pPow_props p₁ (imExp p₁ A₁ r₁ m₁ e₁ (var 0)) hp₁
-      have hcv := congr_value p₁ (cell (imDiagMat p₁ A₁ r₁ m₁ e₁) (var 0) (var 0)) _ hp₁
-        hpp.andE₂.andE₁ (rationalEq_of_eq hcell)
-      have hks := natEq (imExpPrefix_succ (Γ := Δ) p₁ A₁ r₁ m₁ e₁ (var 0))
-      refine ZT.derive ?_
-      have eIH := ZT.toZ_eq ih
-      have eCell := ZT.toZ_eq hcv.andE₂
-      have ePP := ZT.toZ_eq hpp.andE₂.andE₂
-      rw [toZ_diagValSum_succ, eIH, eCell, ePP, ZT.toZ_ofNat, ZT.toZ_ofNat, ZT.toZ_ofNat, hks,
-        Q.mk_add, map_add]
-  have hSumEq : Γ ⊢[PRAAx] ZT.eq (diagValSum p (imDiagMat p A r m e) m)
-      (ZT.ofNat (imExpSum p A r m e)) := by
-    have ha : Γ ⊢[PRAAx] le m m ⟶ ZT.eq (diagValSum p (imDiagMat p A r m e) m)
-        (ZT.ofNat (imExpPrefix p A r m e m)) := by
-      simpa only [sumFm, p₁, A₁, r₁, m₁, e₁, Fm.subst_imp, subst_le, ZT.subst_eq, ZT.subst_ofNat,
-        subst_diagValSum, subst_imDiagMat, subst_imExpPrefix, Syn.subst_var, Syn.inst_zero,
-        Syn.subst_inst_shift] using hSumAll.allE m
-    exact Prf.impE ha (le_refl m)
-  exact .andI hDet.andE₁ (ZT.eq_trans hDet.andE₂ hSumEq)
+  exact determinant_pPow_diagonal hp (imDiagMat_isDiagMat p A r m e) (imDiag_powers p A r m e)
 
 /-! ### Section 2C: Kernel Lattice (`kerLattice`), Image Determinant, and Exact Sequence Additivity -/
 
@@ -1593,44 +1326,18 @@ private theorem kerDiagMat_inv_pair (p A r m e : PTm n) (hp : Γ ⊢[PRAAx] prim
     Γ ⊢[PRAAx] matEq (matMul D (diagInvMat D r) r r r) (identityMat r) r r ⋏
       matEq (matMul (diagInvMat D r) D r r r) (identityMat r) r r := by
   intro D
-  have hDiag := kerDiagMat_isDiagMat (Γ := Γ) p A r m e
-  have hNzAll : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift r) ⟶
-      nonzero (cell (Syn.shift D) (var 0) (var 0))) := by
-    refine .allI (.impI ?_)
-    let p₁ := Syn.shift p; let A₁ := Syn.shift A; let r₁ := Syn.shift r
-    let m₁ := Syn.shift m; let e₁ := Syn.shift e
-    let Δ := lt (var 0) r₁ :: Γ.map Fm.shift
-    have hp₁ : Δ ⊢[PRAAx] prime p₁ := by
-      simpa only [Δ, p₁, Fm.shift, subst_prime, Syn.shift] using hp.shift.wk
-    have hc : Δ ⊢[PRAAx] _ :=
-      (diagMat_diag r₁ (kerDiagVec p₁ A₁ r₁ m₁ e₁) (var 0) (var 0) Prf.hyp0 Prf.hyp0 (.eqRefl _)).eqTrans
-        (kerDiagVec_at p₁ A₁ r₁ m₁ e₁ (var 0) Prf.hyp0)
-    have hnz := nonzero_of_rationalEq (pPow_props p₁ _ hp₁).andE₂.andE₁ (rationalEq_of_eq hc)
-    change Δ ⊢[PRAAx] nonzero (cell (kerDiagMat p₁ A₁ r₁ m₁ e₁) (var 0) (var 0)) at hnz
-    simpa only [Δ, D, p₁, A₁, r₁, m₁, e₁, Syn.shift, subst_kerDiagMat] using hnz
-  exact .andI (matMul_diag_diagInv_right D r hDiag hNzAll) (matMul_diag_diagInv_left D r hDiag hNzAll)
+  have hd := kerDiagMat_isDiagMat (Γ := Γ) p A r m e
+  have nz := pPowDiagonal_nonzero hp (kerDiag_powers p A r m e)
+  exact .andI (matMul_diag_diagInv_right D r hd nz) (matMul_diag_diagInv_left D r hd nz)
 
 private theorem imDiagMat_inv_pair (p A r m e : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
     let D := imDiagMat p A r m e
     Γ ⊢[PRAAx] matEq (matMul D (diagInvMat D m) m m m) (identityMat m) m m ⋏
       matEq (matMul (diagInvMat D m) D m m m) (identityMat m) m m := by
   intro D
-  have hDiag := imDiagMat_isDiagMat (Γ := Γ) p A r m e
-  have hNzAll : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m) ⟶
-      nonzero (cell (Syn.shift D) (var 0) (var 0))) := by
-    refine .allI (.impI ?_)
-    let p₁ := Syn.shift p; let A₁ := Syn.shift A; let r₁ := Syn.shift r
-    let m₁ := Syn.shift m; let e₁ := Syn.shift e
-    let Δ := lt (var 0) m₁ :: Γ.map Fm.shift
-    have hp₁ : Δ ⊢[PRAAx] prime p₁ := by
-      simpa only [Δ, p₁, Fm.shift, subst_prime, Syn.shift] using hp.shift.wk
-    have hc : Δ ⊢[PRAAx] _ :=
-      (diagMat_diag m₁ (imDiagVec p₁ A₁ r₁ m₁ e₁) (var 0) (var 0) Prf.hyp0 Prf.hyp0 (.eqRefl _)).eqTrans
-        (imDiagVec_at p₁ A₁ r₁ m₁ e₁ (var 0) Prf.hyp0)
-    have hnz := nonzero_of_rationalEq (pPow_props p₁ _ hp₁).andE₂.andE₁ (rationalEq_of_eq hc)
-    change Δ ⊢[PRAAx] nonzero (cell (imDiagMat p₁ A₁ r₁ m₁ e₁) (var 0) (var 0)) at hnz
-    simpa only [Δ, D, p₁, A₁, r₁, m₁, e₁, Syn.shift, subst_imDiagMat] using hnz
-  exact .andI (matMul_diag_diagInv_right D m hDiag hNzAll) (matMul_diag_diagInv_left D m hDiag hNzAll)
+  have hd := imDiagMat_isDiagMat (Γ := Γ) p A r m e
+  have nz := pPowDiagonal_nonzero hp (imDiag_powers p A r m e)
+  exact .andI (matMul_diag_diagInv_right D m hd nz) (matMul_diag_diagInv_left D m hd nz)
 
 theorem kerLattice_integral (p B Φ r m e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hB : Γ ⊢[PRAAx] integralRect p B r r) (hΦ : Γ ⊢[PRAAx] integralRect p Φ r m) :
@@ -1993,18 +1700,12 @@ private def useRowBit (p A r m e j : PTm n) : PTm n :=
 ipra_subst useRowBit [PTm.subst_mul, subst_isLt, subst_minNat, ConciseIPRA.PTm.subst_zero,
   subst_zabs, subst_numeratorOf, subst_cell, subst_smithS, subst_natVal]
 
-private def w1Body : PTm 2 :=
-  let param := var 1
-  let p := fstT param; let A := fstT (sndT param); let r := fstT (sndT (sndT param))
-  let m := fstT (sndT (sndT (sndT param))); let e := sndT (sndT (sndT (sndT param)))
-  let s := cell (smithS p A r m) (var 0) (var 0)
-  condVal (useRowBit p A r m e (var 0)) (multiply (pPow p (natVal p s)) (reciprocal s)) scalarZero
+private def w1Body : PTm 2 := expBody fun p A r m e j =>
+  let s := cell (smithS p A r m) j j
+  condVal (useRowBit p A r m e j) (multiply (pPow p (natVal p s)) (reciprocal s)) scalarZero
 
-private def w2Body : PTm 2 :=
-  let param := var 1
-  let p := fstT param; let A := fstT (sndT param); let r := fstT (sndT (sndT param))
-  let m := fstT (sndT (sndT (sndT param))); let e := sndT (sndT (sndT (sndT param)))
-  condVal (useRowBit p A r m e (var 0)) scalarZero scalarOne
+private def w2Body : PTm 2 := expBody fun p A r m e j =>
+  condVal (useRowBit p A r m e j) scalarZero scalarOne
 
 private def w1Vec (p A r m e : PTm n) : PTm n := sequence w1Body m (expParam p A r m e)
 private def w2Vec (p A r m e : PTm n) : PTm n := sequence w2Body m (expParam p A r m e)
@@ -2017,32 +1718,15 @@ private theorem w1Vec_at (p A r m e j : PTm n) (hj : Γ ⊢[PRAAx] lt j m) :
     Γ ⊢[PRAAx] entry (w1Vec p A r m e) j ≐
       condVal (useRowBit p A r m e j) (multiply (pPow p (natVal p s)) (reciprocal s)) scalarZero := by
   intro s
-  have hdec := sequence_decode (x := expParam p A r m e) w1Body hj
-  have u := expParam_unpack (Γ := Γ) p A r m e
-  simp only [w1Body, inst2, subst_condVal, subst_useRowBit, subst_multiply, subst_pPow,
-    subst_natVal, subst_cell, subst_smithS, subst_reciprocal, subst_scalarZero, subst_fstT,
-    subst_sndT, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one] at hdec
-  refine hdec.eqTrans ?_
-  ipra_congr (condVal (useRowBit (var 0) (var 1) (var 2) (var 3) (var 4) (var 5))
-    (multiply (pPow (var 0) (natVal (var 0) (cell (smithS (var 0) (var 1) (var 2) (var 3)) (var 5) (var 5))))
-      (reciprocal (cell (smithS (var 0) (var 1) (var 2) (var 3)) (var 5) (var 5)))) scalarZero : PTm 6)
-    with [u.andE₁, u.andE₂.andE₁, u.andE₂.andE₂.andE₁, u.andE₂.andE₂.andE₂.andE₁,
-      u.andE₂.andE₂.andE₂.andE₂, .eqRefl j]
-    using [subst_condVal, subst_useRowBit, subst_multiply, subst_pPow, subst_natVal, subst_cell,
-      subst_smithS, subst_reciprocal, subst_scalarZero]
+  refine (sequence_decode (x := expParam p A r m e) w1Body hj).eqTrans ?_
+  ipra_eval [w1Body, expBody, expParam, subst_condVal, subst_useRowBit, subst_multiply, subst_pPow,
+    subst_natVal, subst_cell, subst_smithS, subst_reciprocal, subst_scalarZero]
 
 private theorem w2Vec_at (p A r m e j : PTm n) (hj : Γ ⊢[PRAAx] lt j m) :
     Γ ⊢[PRAAx] entry (w2Vec p A r m e) j ≐
       condVal (useRowBit p A r m e j) scalarZero scalarOne := by
-  have hdec := sequence_decode (x := expParam p A r m e) w2Body hj
-  have u := expParam_unpack (Γ := Γ) p A r m e
-  simp only [w2Body, inst2, subst_condVal, subst_useRowBit, subst_scalarZero, subst_scalarOne,
-    subst_fstT, subst_sndT, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one] at hdec
-  refine hdec.eqTrans ?_
-  ipra_congr (condVal (useRowBit (var 0) (var 1) (var 2) (var 3) (var 4) (var 5)) scalarZero scalarOne : PTm 6)
-    with [u.andE₁, u.andE₂.andE₁, u.andE₂.andE₂.andE₁, u.andE₂.andE₂.andE₂.andE₁,
-      u.andE₂.andE₂.andE₂.andE₂, .eqRefl j]
-    using [subst_condVal, subst_useRowBit, subst_scalarZero, subst_scalarOne]
+  refine (sequence_decode (x := expParam p A r m e) w2Body hj).eqTrans ?_
+  ipra_eval [w2Body, expBody, expParam, subst_condVal, subst_useRowBit, subst_scalarZero, subst_scalarOne]
 
 private theorem useRowBit_one {p A r m e j : PTm n}
     (hMin : Γ ⊢[PRAAx] lt j (minNat r m))
@@ -2779,7 +2463,9 @@ theorem modLen_le_tiltingTarget (p B B' Eγ Eφ r m e : PTm n) (hp : Γ ⊢[PRAA
 #print axioms modLen_le_of_subModLattice
 #print axioms sumModLatticeSeq_map_closed
 #print axioms imLattice_lift_coord
+#print axioms kerExp_add_imExp
 #print axioms kerExpSum_add_imExpSum
+#print axioms determinant_pPow_diagonal
 #print axioms kerLattice_universal
 #print axioms isModLattice_kerLattice
 #print axioms imLattice_det_val_eq_imDiag

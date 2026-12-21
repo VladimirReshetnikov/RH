@@ -402,6 +402,22 @@ theorem diagValSum_congr (p A B m : PTm n)
   rw [diagValBody_at, diagValBody_at]
   exact ZT.toZ_eq (value_eq_congr (.eqRefl _) (h.allOpen.wk.impE Prf.hyp0))
 
+/-- The parameter used to generate a diagonal's natural valuations
+can differ from the diagonal matrix itself. -/
+theorem diagValSum_ofNat_param (f : PTm 2) (p A m x : PTm n)
+    (h : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m) ⟶
+      ZT.eq (value (Syn.shift p) (cell (Syn.shift A) (var 0) (var 0)))
+        (ZT.ofNat (inst2 f (var 0) (Syn.shift x))))) :
+    Γ ⊢[PRAAx] ZT.eq (diagValSum p A m) (ZT.ofNat (ap2 (sumF f) m x)) := by
+  refine ZT.derive ?_
+  rw [ZT.toZ_ofNat, ← ZB.toZ_sum_ofNat]
+  refine ZB.toZ_sum_congr diagValBody (ZB.ofNat f) (pairT p A) x m (.allI (.impI ?_))
+  rw [shift_pairT]
+  refine ZT.derive ?_
+  rw [diagValBody_at]
+  simp only [ZB.val, ZB.ofNat, inst2, PTm.subst_zero]
+  exact ZT.toZ_eq (h.allOpen.wk.impE Prf.hyp0)
+
 /-- Read a diagonal valuation sum as a natural sum when the body `f`
 computes the valuation of each diagonal entry in range. -/
 theorem diagValSum_ofNat (f : PTm 2) (p A m : PTm n)
@@ -409,14 +425,9 @@ theorem diagValSum_ofNat (f : PTm 2) (p A m : PTm n)
       ZT.eq (value (Syn.shift p) (cell (Syn.shift A) (var 0) (var 0)))
         (ZT.ofNat (inst2 f (var 0) (pairT (Syn.shift p) (Syn.shift A)))))) :
     Γ ⊢[PRAAx] ZT.eq (diagValSum p A m) (ZT.ofNat (ap2 (sumF f) m (pairT p A))) := by
-  refine ZT.derive ?_
-  rw [ZT.toZ_ofNat, ← ZB.toZ_sum_ofNat]
-  refine ZB.toZ_sum_congr diagValBody (ZB.ofNat f) (pairT p A) (pairT p A) m (.allI (.impI ?_))
+  refine diagValSum_ofNat_param f p A m (pairT p A) ?_
   rw [shift_pairT]
-  refine ZT.derive ?_
-  rw [diagValBody_at]
-  simp only [ZB.val, ZB.ofNat, inst2, PTm.subst_zero]
-  exact ZT.toZ_eq (h.allOpen.wk.impE Prf.hyp0)
+  exact h
 
 theorem toZ_diagValSum_zero (p A : PTm n) : ZT.toZ Γ (diagValSum p A zero) = 0 :=
   ZB.toZ_sum_zero diagValBody (pairT p A)
@@ -758,6 +769,7 @@ theorem local_smith_square_det_val (p A m : PTm n)
 #print axioms determinant_diag_eq_prod
 #print axioms diagProd_nonzero_iff
 #print axioms diagProd_val
+#print axioms diagValSum_ofNat_param
 #print axioms determinant_diag_val
 #print axioms determinant_of_two_sided_factorization
 #print axioms nonzero_iff_of_diagonal_factorization
