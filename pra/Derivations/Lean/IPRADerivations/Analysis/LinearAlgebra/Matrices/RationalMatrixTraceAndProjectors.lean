@@ -152,6 +152,10 @@ theorem matSub_self (A M N : PTm n) :
     Γ ⊢[PRAAx] matEq (matSub A A M N) (zeroMat M N) M N := by
   ipra_mat_expr
 
+theorem matSub_anti (A B M N : PTm n) :
+    Γ ⊢[PRAAx] matEq (matSub B A M N) (matNeg (matSub A B M N) M N) M N := by
+  ipra_mat_expr
+
 theorem matAdd_sub_cancel (A B M N : PTm n) :
     Γ ⊢[PRAAx] matEq (matAdd (matSub A B M N) B M N) A M N := by
   ipra_mat_expr
@@ -176,11 +180,7 @@ theorem transpose_matSub (A B M N : PTm n) :
 theorem transpose_scaleMat (s A M N : PTm n) :
     Γ ⊢[PRAAx] matEq (transpose (scaleMat s A M N) M N)
       (scaleMat s (transpose A M N) N M) N M := by
-  unfold matEq RationalMatrixAlgebra.matEqRow
-  ipra_enter [hi, hj]
-  refine rationalEq_of_eq ((transpose_lookup _ _ _ _ _ hi hj).eqTrans ?_)
-  refine (scaleMat_at _ _ _ _ _ _ hj hi).eqTrans (.eqTrans ?_ (scaleMat_at _ _ _ _ _ _ hi hj).eqSymm)
-  exact (multiply_congr (.eqRefl _) (transpose_lookup _ _ _ _ _ hi hj)).eqSymm
+  ipra_mat_expr
 
 /-! ## Section 2: Rational Matrix Trace (`matTrace`) and Rectangular Cyclicity -/
 

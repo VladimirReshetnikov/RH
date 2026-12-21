@@ -21,15 +21,16 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.PrimePartSum (part)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val)
 open RationalBlockTriangular (integralRect_matNeg)
-open RationalCyclicAction (power power_integral commutes flip commute_difference commute_power commute_id
-  gridNode subst_gridNode grid_distance grid_radius exponent exponent_unit exponent_distance
-  power_gap step_order val_step subst_commutes subst_difference)
+open RationalCyclicAction
+  (power power_integral commutes flip commute_difference commute_power commute_id gridNode subst_gridNode
+   grid_distance grid_radius exponent_unit exponent_distance power_gap step_order val_step subst_commutes
+   subst_difference)
 open RationalLatticeDivisibility (basis subst_basis power_basis depth subst_depth transfer
   depth_mul depth_cancel left_mul)
 open RationalLocalExceptional (matMul_neg_left)
 open RationalLocalModuleLength (subModLattice subst_subModLattice)
 open RationalLocalTiltingDescent (integralRect_matSub matSub_common_right)
-open private matSub_anti from IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalTiltingDescent
+open RationalMatrixTraceAndProjectors (matSub_anti)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (matSub subst_matSub matSub_congr_matEq matMul_sub_left matMul_sub_right)
 open RationalPrimeValuation (value)

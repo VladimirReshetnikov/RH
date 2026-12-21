@@ -23,14 +23,13 @@ namespace LeanProofs.IPRA.Analysis.RationalLatticeDivisibility
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open RationalBlockTriangular (matAdd)
-open RationalCyclicAction (commutes power power_integral)
+open RationalCyclicAction (commutes power_integral)
 open RationalDeterminantPrimeFloor (integral_nonnegative)
 open RationalLocalDuality (peDivRect_det_unimodular)
 open RationalLocalModuleLength (isModLattice subModLattice peDivRect peDivRect_congr_matEq
   peDivRect_matMul_left peDivRect_matNeg)
 open RationalDeterminantValuation (det_val_split_mul)
-open private matSub_anti from
-  IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalTiltingDescent
+open RationalMatrixTraceAndProjectors (matSub_anti)
 open RationalMatrixAlgebra
 open RationalMatrixAverages (sub_of_sum)
 open RationalMatrixTraceAndProjectors (matSub)

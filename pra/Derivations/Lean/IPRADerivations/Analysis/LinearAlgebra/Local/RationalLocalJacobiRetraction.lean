@@ -60,8 +60,7 @@ open RationalBlockTriangular
 open RationalBlockPartitions (blocks block_rows lower_id_mul_blocks blocks_mul_diag)
 open RationalBlockRank (sylvester)
 open RationalMatrixTraceAndProjectors (matSub subst_matSub matAdd_sub_cancel)
-open RationalLocalInversion
-  (scaleMat subst_scaleMat scaleMat_congr_matEq scaleMat_mul_left scaleMat_mul_right)
+open RationalLocalInversion (scaleMat subst_scaleMat scaleMat_mul_left scaleMat_mul_right)
 open RationalLocalLattice (matMul_hcat_right hasFullColRank subst_hasFullColRank)
 open RationalLocalOptimalCarry (integralRect_transpose transpose_congr_matEq transpose_matMul)
 open RationalLocalDefect (matEq_vcat_subMat)
@@ -91,9 +90,8 @@ private theorem integralRect_matSub (p A B M N : PTm n) (hp : Γ ⊢[PRAAx] prim
   integralRect_matAdd p A (matNeg B M N) M N hp hA (integralRect_matNeg p B M N hp hB)
 
 private theorem mul_scaled_identity (s A M N : PTm n) :
-    Γ ⊢[PRAAx] matEq (matMul A (scaleMat s (identityMat N) N N) M N N) (scaleMat s A M N) M N :=
-  matEq_trans (scaleMat_mul_left s A (identityMat N) M N N)
-    (scaleMat_congr_matEq (rationalEq_refl s) (matMul_id_right A M N))
+    Γ ⊢[PRAAx] matEq (matMul A (scaleMat s (identityMat N) N N) M N N) (scaleMat s A M N) M N := by
+  ipra_mat_expr
 
 private theorem determinant_blockUpperTri_id_left (C B p q : PTm n) :
     Γ ⊢[PRAAx] rationalEq (determinant (blockUpperTri (identityMat p) C B p q) (p + q)) (determinant B q) :=

@@ -37,6 +37,7 @@ set_option maxHeartbeats 800000
 namespace LeanProofs.IPRA.Analysis.RationalLocalEigenvalueCount
 
 open_ipra
+open RationalMatrixTraceAndProjectors (matSub_anti)
 open LeanProofs.IPRA (one two inst2 inst3 subst_inst2 rec2_zero rec2_succ)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
@@ -104,8 +105,7 @@ open RationalLocalInversion
   (scaleMat subst_scaleMat scaleMat_at wellFormedRect_scaleMat scaleMat_congr_matEq scaleMat_mul_left
    scaleMat_mul_right scaleMat_scaleMat integralRect_scaleMat localSmithInv subst_localSmithInv
    unimodular_of_det_val_zero)
-open RationalLocalDefect (integralRect_subMat matEq_subMat matMul_subMat_rows matMul_subMat_cols
-  matEq_eq_matNeg_of_matAdd_zero)
+open RationalLocalDefect (integralRect_subMat matEq_subMat matMul_subMat_rows matMul_subMat_cols)
 open RationalLocalExceptional (natVal subst_natVal)
 open RationalLocalLifting (determinant_size_zero)
 open RationalLocalModuleLength
@@ -137,18 +137,6 @@ private theorem peDivRect_one_matMul_atLeast {p x y : PTm n}
     Γ ⊢[PRAAx] atLeast p (ZT.ofNat one) y :=
   floor_of_equal _ _ _ _ hp (rationalEq_symm hy)
     (peDivRect_at hp hx (zero_lt_succ zero) (zero_lt_succ zero))
-
-private theorem matSub_anti (A B M N : PTm n) :
-    Γ ⊢[PRAAx] matEq (matSub B A M N) (matNeg (matSub A B M N) M N) M N := by
-  refine matEq_eq_matNeg_of_matAdd_zero ?_
-  have p1 : Γ ⊢[PRAAx] _ := matAdd_assoc B (matNeg A M N) (matSub A B M N) M N
-  have p2 : Γ ⊢[PRAAx] _ := matEq_symm (matAdd_assoc (matNeg A M N) A (matNeg B M N) M N)
-  have p3 : Γ ⊢[PRAAx] _ := matAdd_congr_matEq
-    (matEq_trans (matAdd_comm (matNeg A M N) A M N) (matAdd_neg_cancel A M N))
-    (matEq_refl (matNeg B M N) M N)
-  have p4 : Γ ⊢[PRAAx] _ := matAdd_zero_left (matNeg B M N) M N
-  have pMid : Γ ⊢[PRAAx] _ := matEq_trans p2 (matEq_trans p3 p4)
-  exact matEq_trans p1 (matEq_trans (matAdd_congr_matEq (matEq_refl B M N) pMid) (matAdd_neg_cancel B M N))
 
 /-! ## Section 0: Natural-Number Rational Scalars (`scalarOfNat`) and `charMat` -/
 

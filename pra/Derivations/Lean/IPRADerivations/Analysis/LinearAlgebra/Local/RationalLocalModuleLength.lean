@@ -627,9 +627,8 @@ theorem subModLattice_congr_matEq {p A₁ A₂ B₁ B₂ r : PTm n} (hp : Γ ⊢
 
 private theorem scaled_identity_mul (x A M N : PTm n) :
     Γ ⊢[PRAAx] matEq (matMul (scaleMat x (identityMat M) M M) A M M N)
-      (scaleMat x A M N) M N :=
-  matEq_trans (scaleMat_mul_right x (identityMat M) A M M N)
-    (scaleMat_congr_matEq (rationalEq_refl x) (matMul_id_left A M N))
+      (scaleMat x A M N) M N := by
+  ipra_mat_expr
 
 theorem subModLattice_of_scale_id {p B r e : PTm n} (hp : Γ ⊢[PRAAx] prime p)
     (hB : Γ ⊢[PRAAx] isModLattice p B r e) :

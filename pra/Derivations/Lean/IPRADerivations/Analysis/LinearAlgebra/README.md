@@ -795,6 +795,15 @@ The order of factors matters. For square matrices, expanding
 the tactic can cancel them when supplied with `AB = BA` and rejects the
 same step without that hypothesis.
 
+The same tactic moves a scalar through a product of rectangular matrices.
+It treats `scaleMat c A m k` as multiplication by the diagonal matrix
+`scalarMat c m` on the left or `scalarMat c k` on the right. For instance,
+if `h` proves `BC = cI`, then `ipra_mat_expr [h]` proves
+`(AB)(CD) = c(AD)`. The tactic also distributes a scalar over a sum
+and moves it through a transpose. For arithmetic on the scalars themselves,
+use the laws in [`RationalLocalInversion`](Local/RationalLocalInversion.lean),
+such as `scaleMat_scaleMat` and `scaleMat_comm`.
+
 In [`gram_retract`](Local/RationalLocalJacobiRetraction.lean), write
 `R = I − UDᵀJ`. To prove `(RX)ᵀJ(RY) = XᵀJY`, the tactic uses
 `XᵀJU = 0`, `UᵀJU = 0` and `UᵀJY = 0` to remove the three extra

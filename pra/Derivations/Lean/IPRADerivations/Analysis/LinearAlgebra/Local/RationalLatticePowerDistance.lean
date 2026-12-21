@@ -22,7 +22,7 @@ open RationalCyclicAction (power orbitSum commutes orbit_integral commute_differ
   commute_sum flip)
 open RationalLocalExceptional (matMul_neg_right)
 open RationalLocalTiltingDescent (integralRect_matSub)
-open private matSub_anti from IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalTiltingDescent
+open RationalMatrixTraceAndProjectors (matSub_anti)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (matSub matSub_congr_matEq)
 open RationalMatrixValuation (geometric_difference)

@@ -24,7 +24,7 @@ open RationalCyclicAction (gridNode subst_gridNode)
 open RationalCyclotomicLattice (action subst_action restrict subst_restrict restrict_action node_integral)
 open RationalBlockTriangular (matNeg_congr_matEq)
 open RationalLocalExceptional (matMul_neg_right)
-open private matSub_anti from IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalTiltingDescent
+open RationalMatrixTraceAndProjectors (matSub_anti)
 open RationalMatrixAlgebra
 open RationalMatrixHorner
 

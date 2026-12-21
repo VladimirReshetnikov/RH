@@ -34,89 +34,56 @@ namespace LeanProofs.IPRA.Analysis.RationalLocalTiltingDescent
 
 open_ipra
 open RationalDeterminantValuation (det_val_mul_right det_val_split_mul)
-open LeanProofs.IPRA (one two inst2 subst_inst2 congrInst2 sumF sum_zero sum_succ sum_succ'
-  rec2_zero rec2_succ add_le_add₂)
+open LeanProofs.IPRA
+  (one two inst2 subst_inst2 congrInst2 sumF sum_zero sum_succ' rec2_zero rec2_succ add_le_add₂)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs subst_zabs)
-open LeanProofs.IPRA.Foundations.MasterCertificate (subst_entry)
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
+open LeanProofs.IPRA.Foundations.GapDecision (subst_zabs)
+open GaussianPolynomialDeterminantTerms (subst_cell)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
-open RationalArgmin (rationalEq subst_rationalEq)
-open RationalAlgebra (add_congr multiply_congr multiply_associative multiply_commutative
-  multiply_add)
-open RationalArithmetic (add multiply negative recode subst_add subst_multiply subst_negative)
-open RationalDivision (divide subtract subtract_congr reciprocal multiply_one_right
-  rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans rationalEq_recode
-  rationalEq_multiply_congr)
-open RationalDeterminantPrimeIntegral (integral denominator_valuation_zero
-  determinant_integral subst_integral)
-open RationalPrimeValuation (nonzero subst_nonzero value subst_value congr_value value_multiply)
-open RationalPrimeValuationOrder (nonzero_of_rationalEq value_one value_reciprocal zle_refl
-  zle_congr zle_antisymm zle_add le_of_add_le_add_left)
-open RationalMatrixAlgebra (subst_up_shift subst_succ_eq_shift
-  isEq subst_isEq isEq_congr isEq_of_eq isEq_of_ne
-  isLt subst_isLt isLt_congr isLt_of_lt isLt_of_le
-  condVal subst_condVal condVal_congr condVal_one condVal_zero
-  identityMat subst_identityMat wellFormedRect_identityMat determinant_identityMat
-  determinant_congr_matEq determinant_matMul
-  matEq matEq_intro matEq_at matEq_refl matEq_symm matEq_trans matEq_of_eq subst_matEq
-  matMul matMul_congr matMul_congr_left matMul_congr_right matMul_assoc
-  matMul_id_left matMul_id_right subst_matMul
-  wellFormedRect wellFormedRect_matMul
-  integralRect integralRect_intro integralRect_at integralRect_congr integralRect_congr_matEq
-  integral_congr integralRect_matMul integralRect_identityMat integralMatrix_of_integralRect
-  subst_integralRect unimodular subst_unimodular unimodular_det_unit)
-open RationalBlockTriangular (zeroMat subst_zeroMat matNeg subst_matNeg integralRect_matNeg
-  matAdd subst_matAdd integralRect_matAdd matAdd_congr_matEq matAdd_zero_left
-  matAdd_zero_right matAdd_neg_cancel matAdd_comm matAdd_assoc)
-open RationalMatrixTraceAndProjectors (matSub subst_matSub matSub_at matSub_congr_matEq
-  matAdd_sub_cancel matSub_self matMul_sub_left matMul_sub_right)
-open RationalLocalInversion (scaleMat subst_scaleMat wellFormedRect_scaleMat
-  scaleMat_congr_matEq scaleMat_mul_left scaleMat_mul_right scaleMat_one
-  scaleMat_scaleMat integralRect_scaleMat localSmithInv subst_localSmithInv
-  localSmithInv_mul_right localSmithInv_mul_left unimodular_of_det_val_zero)
-open RationalLocalDefect (matEq_eq_matNeg_of_matAdd_zero)
-open RationalLocalExceptional (natVal subst_natVal matMul_add_left scaleMat_add scaleMat_neg)
-open RationalLocalModuleLength (pPow subst_pPow pInvPow subst_pInvPow pPow_props
-  scaleMat_pInvPow_pPow scaleMat_pPow_pInvPow natVal_eq_value
-  peDivRect subst_peDivRect peDivRect_congr_matEq peDivRect_matMul_left
-  isModLattice subst_isModLattice modLen subst_modLen toZ_modLen
-  subModLattice subst_subModLattice subModLattice_factor subModLattice_refl
-  subModLattice_trans subModLattice_congr_matEq modLen_le_of_subModLattice
-  sumModLatticeSeq subst_sumModLatticeSeq
-  isModLattice_sumModLatticeSeq subModLattice_sumModLatticeSeq_at
-  sumModLatticeSeq_universal sumModLatticeSeq_map_closed
-  imLattice subst_imLattice imLiftCoord subst_imLiftCoord isModLattice_imLattice
-  imLattice_contains_image imLattice_lift_coord imLattice_mono_domain
-  kerLattice subst_kerLattice kerLattice_integral subModLattice_kerLattice
-  kerLattice_annihilates kerLattice_universal isModLattice_kerLattice kerLattice_mono
-  modLen_ker_add_im preimageMap subst_preimageMap integralRect_preimageMap peDivRect_preimageMap_of_in_lattice
-  tiltingTargetLattice subst_tiltingTargetLattice isModLattice_tiltingTargetLattice
-  subModLattice_ker_tiltingTarget modLen_le_tiltingTarget)
-open RationalLocalEigenvalueCount (scalarOfNat subst_scalarOfNat scalarOfNat_congr
-  integral_scalarOfNat charMat subst_charMat integralRect_charMat matMul_charMat_right
-  badResidueBit badResidueBit_zero_of_unit charMat_unimodular_of_good
-  goodUnitSingle subst_goodUnitSingle exists_good_unit_single
-  goodUnitPair subst_goodUnitPair exists_good_unit_pair)
+open RationalArgmin (subst_rationalEq)
+open RationalArithmetic (subst_add subst_multiply subst_negative)
+open RationalDivision (rationalEq_refl)
+open RationalDeterminantPrimeIntegral (integral subst_integral)
+open RationalPrimeValuation (nonzero subst_nonzero value subst_value)
+open RationalMatrixAlgebra
+  (subst_up_shift subst_succ_eq_shift isEq subst_isEq isEq_congr isEq_of_eq isEq_of_ne isLt subst_isLt
+   isLt_of_lt isLt_of_le condVal subst_condVal condVal_congr condVal_one condVal_zero identityMat
+   subst_identityMat matEq matEq_refl matEq_symm matEq_trans subst_matEq matMul matMul_congr_left
+   matMul_congr_right matMul_assoc matMul_id_left matMul_id_right subst_matMul wellFormedRect_matMul
+   integralRect integralRect_congr integralRect_congr_matEq integralRect_matMul integralRect_identityMat
+   subst_integralRect unimodular subst_unimodular unimodular_det_unit)
+open RationalBlockTriangular
+  (subst_zeroMat matNeg subst_matNeg integralRect_matNeg matAdd subst_matAdd integralRect_matAdd
+   matAdd_congr_matEq matAdd_comm)
+open RationalMatrixTraceAndProjectors
+  (matSub subst_matSub matSub_congr_matEq matAdd_sub_cancel matMul_sub_left matMul_sub_right)
+open RationalLocalInversion
+  (scaleMat subst_scaleMat scaleMat_congr_matEq scaleMat_mul_left scaleMat_mul_right integralRect_scaleMat
+   localSmithInv subst_localSmithInv localSmithInv_mul_right localSmithInv_mul_left
+   unimodular_of_det_val_zero)
+open RationalLocalExceptional (subst_natVal matMul_add_left)
+open RationalLocalModuleLength
+  (pPow subst_pPow pInvPow subst_pInvPow scaleMat_pInvPow_pPow scaleMat_pPow_pInvPow peDivRect
+   subst_peDivRect peDivRect_congr_matEq peDivRect_matMul_left isModLattice subst_isModLattice modLen
+   subst_modLen toZ_modLen subModLattice subst_subModLattice subModLattice_factor subModLattice_trans
+   modLen_le_of_subModLattice sumModLatticeSeq subst_sumModLatticeSeq isModLattice_sumModLatticeSeq
+   subModLattice_sumModLatticeSeq_at sumModLatticeSeq_universal sumModLatticeSeq_map_closed imLattice
+   subst_imLattice imLiftCoord subst_imLiftCoord isModLattice_imLattice imLattice_contains_image
+   imLattice_lift_coord imLattice_mono_domain kerLattice subst_kerLattice kerLattice_integral
+   subModLattice_kerLattice kerLattice_annihilates kerLattice_universal isModLattice_kerLattice
+   modLen_ker_add_im preimageMap subst_preimageMap integralRect_preimageMap tiltingTargetLattice
+   subst_tiltingTargetLattice isModLattice_tiltingTargetLattice modLen_le_tiltingTarget)
+open RationalLocalEigenvalueCount
+  (scalarOfNat subst_scalarOfNat integral_scalarOfNat charMat subst_charMat badResidueBit
+   charMat_unimodular_of_good goodUnitSingle subst_goodUnitSingle exists_good_unit_single goodUnitPair
+   subst_goodUnitPair exists_good_unit_pair)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 private theorem subst_one {l : ℕ} (σ : Fin n → PTm l) :
     Syn.subst σ (one : PTm n) = one := by
   simp only [one, PTm.subst_succ, PTm.subst_zero]
-
-private theorem matSub_anti (A B M N : PTm n) :
-    Γ ⊢[PRAAx] matEq (matSub B A M N) (matNeg (matSub A B M N) M N) M N := by
-  refine matEq_eq_matNeg_of_matAdd_zero ?_
-  have p1 : Γ ⊢[PRAAx] _ := matAdd_assoc B (matNeg A M N) (matSub A B M N) M N
-  have p2 : Γ ⊢[PRAAx] _ := matEq_symm (matAdd_assoc (matNeg A M N) A (matNeg B M N) M N)
-  have p3 : Γ ⊢[PRAAx] _ := matAdd_congr_matEq
-    (matEq_trans (matAdd_comm (matNeg A M N) A M N) (matAdd_neg_cancel A M N))
-    (matEq_refl (matNeg B M N) M N)
-  have p4 : Γ ⊢[PRAAx] _ := matAdd_zero_left (matNeg B M N) M N
-  have pMid : Γ ⊢[PRAAx] _ := matEq_trans p2 (matEq_trans p3 p4)
-  exact matEq_trans p1 (matEq_trans (matAdd_congr_matEq (matEq_refl B M N) pMid) (matAdd_neg_cancel B M N))
 
 /-! ## Section 0: Matrix Helpers, `tiltMap`, and Strict Module-Length Characterization -/
 
@@ -129,40 +96,24 @@ theorem peDivRect_scale_integral {p e s A M N : PTm n} (hp : Γ ⊢[PRAAx] prime
     (hs : Γ ⊢[PRAAx] integral p s) (hA : Γ ⊢[PRAAx] peDivRect p e A M N) :
     Γ ⊢[PRAAx] peDivRect p e (scaleMat s A M N) M N := by
   have heq : Γ ⊢[PRAAx] matEq (scaleMat s A M N)
-      (matMul (scaleMat s (identityMat M) M M) A M M N) M N :=
-    matEq_symm (matEq_trans (scaleMat_mul_right s (identityMat M) A M M N)
-      (scaleMat_congr_matEq (rationalEq_refl s) (matMul_id_left A M N)))
+      (matMul (scaleMat s (identityMat M) M M) A M M N) M N := by
+    ipra_mat_expr
   have hS : Γ ⊢[PRAAx] integralRect p (scaleMat s (identityMat M) M M) M M :=
     integralRect_scaleMat p s (identityMat M) M M hp hs (integralRect_identityMat p M hp)
   exact peDivRect_congr_matEq hp heq (peDivRect_matMul_left hp hS hA)
 
 theorem scaleMat_sub (s A B M N : PTm n) :
     Γ ⊢[PRAAx] matEq (scaleMat s (matSub A B M N) M N)
-      (matSub (scaleMat s A M N) (scaleMat s B M N) M N) M N :=
-  matEq_trans (scaleMat_add s A (matNeg B M N) M N)
-    (matAdd_congr_matEq (matEq_refl (scaleMat s A M N) M N) (scaleMat_neg s B M N))
+      (matSub (scaleMat s A M N) (scaleMat s B M N) M N) M N := by
+  ipra_mat_expr
 
 theorem matSub_sub_cancel (A B M N : PTm n) :
     Γ ⊢[PRAAx] matEq (matSub A (matSub A B M N) M N) B M N := by
-  have p1 : Γ ⊢[PRAAx] _ := matEq_symm (matAdd_comm (matSub A B M N) B M N)
-  have p2 : Γ ⊢[PRAAx] _ := matEq_trans p1 (matAdd_sub_cancel A B M N)
-  have p3 : Γ ⊢[PRAAx] _ := matAdd_congr_matEq (matEq_symm p2) (matEq_refl (matNeg (matSub A B M N) M N) M N)
-  have p4 : Γ ⊢[PRAAx] _ := matAdd_assoc B (matSub A B M N) (matNeg (matSub A B M N) M N) M N
-  have p5 : Γ ⊢[PRAAx] _ := matAdd_congr_matEq (matEq_refl B M N) (matAdd_neg_cancel (matSub A B M N) M N)
-  exact matEq_trans p3 (matEq_trans p4 (matEq_trans p5 (matAdd_zero_right B M N)))
+  ipra_mat_expr
 
 theorem matSub_common_right (A B C M N : PTm n) :
     Γ ⊢[PRAAx] matEq (matSub (matSub A C M N) (matSub B C M N) M N) (matSub A B M N) M N := by
-  have h1 : Γ ⊢[PRAAx] _ := matAdd_congr_matEq (matEq_refl (matSub A C M N) M N)
-    (matEq_symm (matSub_anti B C M N))
-  have h2 : Γ ⊢[PRAAx] _ := matAdd_assoc A (matNeg C M N) (matSub C B M N) M N
-  have h3 : Γ ⊢[PRAAx] _ := matEq_symm (matAdd_assoc (matNeg C M N) C (matNeg B M N) M N)
-  have h4 : Γ ⊢[PRAAx] _ := matAdd_congr_matEq
-    (matEq_trans (matAdd_comm (matNeg C M N) C M N) (matAdd_neg_cancel C M N))
-    (matEq_refl (matNeg B M N) M N)
-  have h5 : Γ ⊢[PRAAx] _ := matAdd_zero_left (matNeg B M N) M N
-  have hMid : Γ ⊢[PRAAx] _ := matEq_trans h3 (matEq_trans h4 h5)
-  exact matEq_trans h1 (matEq_trans h2 (matAdd_congr_matEq (matEq_refl A M N) hMid))
+  ipra_mat_expr
 
 theorem peDivRect_mul_modLattice_inv {p L D k m e : PTm n} (hp : Γ ⊢[PRAAx] prime p)
     (hL : Γ ⊢[PRAAx] isModLattice p L m e) (hD : Γ ⊢[PRAAx] peDivRect p e D k m) :
@@ -199,18 +150,15 @@ theorem integralRect_tiltMap {p a Eγ Eφ r m : PTm n} (hp : Γ ⊢[PRAAx] prime
 
 theorem matMul_tiltMap_right (C a Eγ Eφ k r m : PTm n) :
     Γ ⊢[PRAAx] matEq (matMul C (tiltMap a Eγ Eφ r m) k r m)
-      (matSub (scaleMat (scalarOfNat a) (matMul C Eγ k r m) k m) (matMul C Eφ k r m) k m) k m :=
-  matEq_trans (matMul_sub_right C (scaleMat (scalarOfNat a) Eγ r m) Eφ k r m)
-    (matSub_congr_matEq (scaleMat_mul_left (scalarOfNat a) C Eγ k r m)
-      (matEq_refl (matMul C Eφ k r m) k m))
+      (matSub (scaleMat (scalarOfNat a) (matMul C Eγ k r m) k m) (matMul C Eφ k r m) k m) k m := by
+  unfold tiltMap
+  ipra_mat_expr
 
 theorem matMul_charMat_left (a U L m : PTm n) :
     Γ ⊢[PRAAx] matEq (matMul (charMat a U m) L m m m)
       (matSub (scaleMat (scalarOfNat a) L m m) (matMul U L m m m) m m) m m := by
-  have p1 : Γ ⊢[PRAAx] _ := matMul_sub_left (scaleMat (scalarOfNat a) (identityMat m) m m) U L m m m
-  have p2 : Γ ⊢[PRAAx] _ := matEq_trans (scaleMat_mul_right (scalarOfNat a) (identityMat m) L m m m)
-    (scaleMat_congr_matEq (rationalEq_refl (scalarOfNat a)) (matMul_id_left L m m))
-  exact matEq_trans p1 (matSub_congr_matEq p2 (matEq_refl (matMul U L m m m) m m))
+  unfold charMat
+  ipra_mat_expr
 
 /-- Reverse inclusion from equal finite module lengths: if `A ⊆ C` as module lattices of finite
 length and `modLen A = modLen C`, then `C ⊆ A`. -/

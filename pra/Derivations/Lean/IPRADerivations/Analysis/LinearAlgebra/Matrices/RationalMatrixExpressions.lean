@@ -30,10 +30,12 @@ open GaussianRationalRowIndependence (transpose)
 open RationalBlockTriangular (zeroMat matAdd matNeg matAdd_congr_matEq matNeg_congr_matEq
   matAdd_assoc matAdd_zero_left matAdd_zero_right matAdd_neg_cancel matAdd_comm
   matMul_zero_left matMul_zero_right transpose_zeroMat)
-open RationalMatrixTranspose (transpose_congr_matEq transpose_matMul transpose_transpose transpose_identityMat)
+open RationalMatrixTranspose (transpose_congr_matEq transpose_matMul transpose_transpose transpose_identityMat
+  transpose_diagMat)
 open RationalMatrixDistributivity (matMul_add_left matMul_add_right matMul_neg_left matMul_neg_right
   transpose_matAdd transpose_matNeg)
 open RationalMatrixTraceAndProjectors (matSub)
+open RationalLocalInversion (scaleMat scalarMat constVec scaleMat_eq_mul_left scaleMat_eq_mul_right)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {M K N : PTm n}
 
@@ -166,10 +168,54 @@ theorem diff_zero (x : Rect Γ M N) : diff x (view Γ M N (zeroMat M N)) = x :=
 theorem diff_self (x : Rect Γ M N) : diff x x = view Γ M N (zeroMat M N) :=
   sub_self x
 
+/-- Scalar multiplication acts by a diagonal matrix on either side. This
+lets us reuse the product laws, including for rectangular matrices. -/
+def scaled (s : PTm n) (x : Rect Γ M N) := view Γ M M (scalarMat s M) ◆ x
+
+theorem view_scale (s A M N : PTm n) :
+    view Γ M N (scaleMat s A M N) = scaled s (view Γ M N A) :=
+  sound (scaleMat_eq_mul_left s A M N)
+
+theorem view_scalar (s M : PTm n) :
+    view Γ M M (scalarMat s M) = scaled s (unit Γ M) :=
+  (mul_unit _).symm
+
+theorem scaled_right (s : PTm n) (x : Rect Γ M N) :
+    scaled s x = x ◆ view Γ N N (scalarMat s N) := by
+  induction x using ind with | h A =>
+  exact (view_scale s A M N).symm.trans (sound (scaleMat_eq_mul_right s A M N))
+
+theorem scaled_mul (s : PTm n) (x : Rect Γ M K) (y : Rect Γ K N) :
+    scaled s x ◆ y = scaled s (x ◆ y) :=
+  assoc _ _ _
+
+theorem mul_scaled (s : PTm n) (x : Rect Γ M K) (y : Rect Γ K N) :
+    x ◆ scaled s y = scaled s (x ◆ y) := by
+  rw [scaled_right, scaled_right, assoc]
+
+theorem scaled_sum (s : PTm n) (x y : Rect Γ M N) :
+    scaled s (x + y) = scaled s x + scaled s y :=
+  mul_sum _ _ _
+
+theorem scaled_opposite (s : PTm n) (x : Rect Γ M N) :
+    scaled s (-x) = -scaled s x :=
+  mul_opposite _ _
+
+theorem scaled_zero (s M N : PTm n) :
+    scaled s (view Γ M N (zeroMat M N)) = view Γ M N (zeroMat M N) :=
+  rect_mul_zero (view Γ M M (scalarMat s M))
+
+theorem transposed_scaled (s : PTm n) (x : Rect Γ M N) :
+    transposed (scaled s x) = scaled s (transposed x) := by
+  have h : transposed (view Γ M M (scalarMat s M)) = view Γ M M (scalarMat s M) :=
+    sound (transpose_diagMat M (constVec s M))
+  rw [scaled_right s (transposed x), scaled, transposed_mul, h]
+
 open Lean Elab Tactic
 
 /-- Expand sums, differences, negatives and transposes of rectangular
-products. Apply the given `matEq` rules left to right, then collect like
+products. Move scalar factors outside products and through sums, preserving
+the order of nested scalings. Apply the given `matEq` rules left to right, then collect like
 terms using the additive group of each shape. Use `transpose_congr_matEq h`
 for the transposed form of a hypothesis. For products alone, `ipra_mat_mul`
 avoids expanding sums. -/
@@ -177,9 +223,11 @@ syntax "ipra_mat_expr" (" [" term,+ "]")? : tactic
 
 elab_rules : tactic
   | `(tactic| ipra_mat_expr $[[$hs,*]]?) => do
-    let cleanup : Array Term := #[← `(rect_zero_mul), ← `(rect_mul_zero)]
+    let cleanup : Array Term := #[← `(rect_zero_mul), ← `(rect_mul_zero),
+      ← `(scaled_mul), ← `(mul_scaled), ← `(scaled_zero), ← `(scaled_sum), ← `(scaled_opposite)]
     let laws : Array Term := #[← `(view_mul), ← `(view_unit), ← `(view_transpose), ← `(view_sub),
-      ← `(view_add), ← `(view_neg), ← `(diff), ← `(sub_eq_add_neg), ← `(transposed_mul),
+      ← `(view_scale), ← `(view_scalar), ← `(transposed_scaled), ← `(view_add), ← `(view_neg),
+      ← `(diff), ← `(sub_eq_add_neg), ← `(transposed_mul),
       ← `(transposed_add), ← `(transposed_neg), ← `(transposed_unit), ← `(transposed_zero),
       ← `(transposed_twice), ← `(sum_mul), ← `(mul_sum), ← `(opposite_mul), ← `(mul_opposite),
       ← `(assoc), ← `(unit_mul)]

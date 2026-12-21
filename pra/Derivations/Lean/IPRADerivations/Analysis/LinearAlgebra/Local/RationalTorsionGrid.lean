@@ -25,7 +25,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.ValuationMul (not_dvd_one val_mul val_
 open LeanProofs.IPRA.AnalyticNumberTheory.BertrandFactor (val_self)
 open LeanProofs.IPRA.AnalyticNumberTheory.PrimePartSum (part val_lt)
 open RationalLocalTiltingDescent (matSub_common_right)
-open private matSub_anti from IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalTiltingDescent
+open RationalMatrixTraceAndProjectors (matSub_anti)
 open private det_val_matNeg from IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalLifting
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (matSub subst_matSub)

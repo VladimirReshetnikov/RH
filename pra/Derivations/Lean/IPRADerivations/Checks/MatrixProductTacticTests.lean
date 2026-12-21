@@ -132,6 +132,7 @@ open GaussianRationalRowIndependence (transpose)
 open RationalBlockTriangular (zeroMat matAdd matNeg)
 open RationalLocalOptimalCarry (transpose_congr_matEq)
 open RationalMatrixTraceAndProjectors (matSub)
+open RationalLocalInversion (scalarMat scaleMat)
 
 -- The context is a list expression, with no local variable of that type.
 example (φ : Fm PTm n) :
@@ -166,6 +167,23 @@ example (h : Γ ⊢[PRAAx] matEq (matMul A B m m m) (matMul B A m m m) m m) :
 
 example : Γ ⊢[PRAAx] matEq (transpose (matAdd (matNeg A m k) (matSub A B m k) m k) m k)
     (matNeg (transpose B m k) k m) k m := by
+  ipra_mat_expr
+
+-- Scalar multiplication passes between rectangular factors, even under transpose.
+example (c : PTm n) : Γ ⊢[PRAAx] matEq
+    (transpose (matMul (scaleMat c A m k) B m k r) m r)
+    (matMul (scaleMat c (transpose B k r) r k) (transpose A m k) r k m) r m := by
+  ipra_mat_expr
+
+-- A scalar identity can emerge in the middle of a product after rewriting.
+example (c : PTm n) (h : Γ ⊢[PRAAx] matEq (matMul B C k r k) (scalarMat c k) k k) :
+    Γ ⊢[PRAAx] matEq (matMul (matMul A B m k r) (matMul C D r k s) m r s)
+      (scaleMat c (matMul A D m k s) m s) m s := by
+  fail_if_success ipra_mat_expr
+  ipra_mat_expr [h]
+
+example (c : PTm n) : Γ ⊢[PRAAx] matEq
+    (scaleMat c (matSub A (matAdd A B m k) m k) m k) (matNeg (scaleMat c B m k) m k) m k := by
   ipra_mat_expr
 
 -- A split injection is killed by the complementary projector.
