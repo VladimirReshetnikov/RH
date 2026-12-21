@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.NaturalProducts
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixExpressions
 import IPRADerivations.Foundations.BoundedInduction
 import IPRADerivations.Core.Chain
@@ -21,7 +22,7 @@ General rational linear algebra module (outside `GRH/`):
    proves reflexivity, transitivity, congruence, PSD-difference characterization
    (`loewnerLe_iff_posSemiDef_matSub`), scaling, addition, Gram pullbacks, principal-submatrix
    monotonicity, automatic positive-pivot preservation (`positivePivots_of_loewnerLe`), Schur
-   complement monotonicity (`loewnerLe_blockSchur`), pivot monotonicity (`loewnerLe_pivot_le`),
+   complement bounds and monotonicity (`loewnerLe_blockSchur`), pivot monotonicity (`loewnerLe_pivot_le`),
    determinant monotonicity (`loewnerLe_determinant_le`, `determinant_le_of_add_psd`,
    `determinant_le_of_gram_add_auto`), and order reversal under matrix inversion
    (`loewnerLe_ratInv`) via a sum of two Gram matrices (`ratInv_sub_gram`).
@@ -45,15 +46,16 @@ open RationalRepresentationOrder (scalar_one_positive nonneg_num_of_rationalLE_z
 open LeanProofs.IPRA.Order (zero_lt_one)
 open LeanProofs.IPRA (one inst2 subst_inst2 subst_repl_shift)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalRowIndependence (transpose subst_transpose)
+open GaussianRationalRowIndependence (transpose)
 open RationalArgmin
   (rationalEq rationalLE subst_rationalEq subst_rationalLE rationalLE_congr reflexive transitive)
-open RationalAlgebra (multiply_congr multiply_commutative multiply_associative multiply_monotone_right)
+open RationalAlgebra (multiply_congr multiply_commutative multiply_monotone_right)
 open RationalArithmetic (add multiply negative subst_add subst_multiply subst_negative)
 open RationalDivision
   (subtract subst_subtract positive subst_positive rationalEq_of_eq rationalEq_symm rationalEq_trans
    rationalEq_recode rationalEq_multiply_congr add_subtract_cancel add_zero_left add_zero_right
-   subtract_self multiply_one_left multiply_one_right positive_nonzero)
+   subtract_self multiply_one_left multiply_one_right positive_nonzero rationalEq_add_congr
+   rationalEq_refl rationalEq_add_zero_left)
 open RationalGaussianEmbedding (scalarZero scalarOne subst_scalarZero subst_scalarOne)
 open RationalScalarPowerGaussianEmbedding (power subst_power power_zero power_succ)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
@@ -61,21 +63,20 @@ open RationalMatrixAlgebra
   (cell_congr identityMat subst_identityMat identityMat_diag matEq subst_matEq matEq_intro matEq_at
    matEq_refl matEq_symm matEq_trans determinant_congr determinant_congr_matEq determinant_matMul
    determinant_identityMat matMul subst_matMul matMul_congr_left matMul_inverse_pair_right)
-open RationalBlockMatrices (subMat subst_subMat subMat_at vcatMat)
-open RationalBlockTriangular (zeroMat matNeg subst_matNeg matAdd subst_matAdd matAdd_congr_matEq)
+open RationalBlockMatrices (subMat subst_subMat subMat_at vcatMat blockDiagMat subst_blockDiagMat)
+open RationalBlockTriangular (zeroMat matAdd subst_matAdd matAdd_congr_matEq subst_zeroMat)
 open RationalKroneckerProduct (determinant_zero)
 open RationalLocalInversion (scaleMat subst_scaleMat scaleMat_at determinant_scaleMat)
 open RationalLocalLattice (subMat_zero_at)
-open RationalLocalDefect (matEq_subMat)
+open RationalLocalDefect (matEq_subMat matEq_vcat_subMat)
 open RationalBlockSchur (blockSchur subst_blockSchur determinant_blockSchur blk subst_blk)
 open RationalSymmetricFactorization
-  (symmetric subst_symmetric symmetric_at positivePivots subst_positivePivots symmetric_positive_nonzero
-   pivot subst_pivot residual subst_residual residual_congr)
+  (symmetric subst_symmetric positivePivots subst_positivePivots symmetric_positive_nonzero pivot
+   subst_pivot residual subst_residual residual_congr)
 open RationalPositiveDefiniteInverse
-  (ratInv ratInv_symmetric symmetric_to_matEq_transpose symmetric_of_matEq_transpose quadForm
-   subst_quadForm quadForm_nonneg stdBasisVec positive_mul rationalLE_of_rationalEq
-   rationalLE_of_rationalEq_left rationalLE_of_rationalEq_right rationalLE_add_nonneg
-   rationalLE_mul_nonneg ratInv_mul_left ratInv_mul_right)
+  (ratInv ratInv_symmetric symmetric_to_matEq_transpose quadForm subst_quadForm quadForm_nonneg
+   positive_mul rationalLE_of_rationalEq rationalLE_of_rationalEq_left rationalLE_of_rationalEq_right
+   rationalLE_add_nonneg rationalLE_mul_nonneg ratInv_mul_left ratInv_mul_right)
 open RationalMatrixTraceAndProjectors
   (matSub subst_matSub matSub_congr_matEq matAdd_sub_cancel metricGram subst_metricGram metricGram_symmetric
    matMul_sub_right)
@@ -92,7 +93,8 @@ open RationalPositiveDefiniteEquivalence
    subMat_bot_left_eq_transpose quadForm_schur_split quadForm_schurLift positivePivots_of_posDef
    posDef_of_positivePivots posDef_iff_positivePivots posSemiDef_of_positivePivots
    symmetric_principal_subMat symmetric_matAdd symmetric_matSub positivePivots_principal_subMat
-   positivePivots_ratInv schurShiftVec)
+   positivePivots_ratInv schurShiftVec quadForm_zeroMat quadForm_blockDiagMat quadForm_congr_vec
+   schurLiftVec)
 open RationalStarAlgebraTraceForm (traceForm subst_traceForm blk_traceForm determinant_traceForm)
 open RationalLiftChainExchange (ratProd subst_ratProd ratProd_zero ratProd_succ)
 open RationalPrimeValuation (nonzero subst_nonzero)
@@ -597,6 +599,54 @@ theorem symmetric_blockSchur (M p q : PTm n)
     (symmetric_congr_matEq (metricGram_schur_term M p q hSym)
       (metricGram_symmetric (ratInv M₁₁ p) M₁₂ p q hInv))
 
+private theorem quadForm_blockDiagMat_zero (C x y p q : PTm n) :
+    Γ ⊢[PRAAx] rationalEq (quadForm (blockDiagMat (zeroMat p p) C p q) (vcatMat x y p q one) (p + q))
+      (quadForm C y q) :=
+  ipra_chain rationalEq_trans [
+    quadForm_blockDiagMat (zeroMat p p) C x y p q,
+    rationalEq_add_congr (quadForm_zeroMat p x) (rationalEq_refl _),
+    rationalEq_add_zero_left _]
+
+/-- Completing the square gives a lower bound supported on the trailing block. -/
+theorem blockDiagMat_blockSchur_le (M p q : PTm n)
+    (hSym : Γ ⊢[PRAAx] symmetric M (p + q))
+    (hPos : Γ ⊢[PRAAx] positivePivots (subMat M zero zero p p) p) :
+    Γ ⊢[PRAAx] loewnerLe (blockDiagMat (zeroMat p p) (blockSchur M p q) p q) M (p + q) := by
+  have h11sym : Γ ⊢[PRAAx] symmetric (subMat M zero zero p p) p :=
+    symmetric_principal_subMat (le_congr (zero_add p).eqSymm (.eqRefl _) (le_add_right p q)) hSym
+  have hnz := symmetric_positive_nonzero _ p h11sym hPos
+  unfold loewnerLe
+  ipra_enter with [hSym, h11sym, hPos, hnz] using [subst_symmetric, subst_subMat, subst_positivePivots,
+    subst_nonzero, subst_determinant, subst_blockDiagMat, subst_zeroMat, subst_blockSchur,
+    PTm.subst_add, PTm.subst_zero]
+  ipra_scope w _ Δ shifting [M, p, q]
+  let x := subMat w zero zero p' one
+  let y := subMat w p' zero q' one
+  have hw : Δ ⊢[PRAAx] _ := matEq_vcat_subMat w p' q' one
+  have hSplit := quadForm_schur_split M' x y p' q' hSym hnz
+  have hNN := quadForm_nonneg _ (schurShiftVec M' p' q' x y) p' h11sym hPos
+  refine rationalLE_of_rationalEq (rationalEq_symm (quadForm_congr_vec hw))
+    (rationalEq_symm (quadForm_congr_vec hw)) ?_
+  exact rationalLE_of_rationalEq
+    (rationalEq_trans (rationalEq_add_zero_left _) (rationalEq_symm (quadForm_blockDiagMat_zero _ x y p' q')))
+    (rationalEq_symm hSplit) (rationalLE_add_nonneg hNN (reflexive _))
+
+/-- The Schur complement dominates every lower bound supported on the trailing block.
+Test the bound on the lift that makes the completed square vanish. -/
+theorem le_blockSchur_of_blockDiagMat_le (C M p q : PTm n)
+    (hSym : Γ ⊢[PRAAx] symmetric M (p + q))
+    (hnz : Γ ⊢[PRAAx] nonzero (determinant (subMat M zero zero p p) p))
+    (hLe : Γ ⊢[PRAAx] loewnerLe (blockDiagMat (zeroMat p p) C p q) M (p + q)) :
+    Γ ⊢[PRAAx] loewnerLe C (blockSchur M p q) q := by
+  unfold loewnerLe
+  ipra_enter with [hSym, hnz, hLe] using [subst_symmetric, subst_nonzero, subst_determinant, subst_subMat,
+    subst_loewnerLe, subst_blockDiagMat, subst_zeroMat, subst_blockSchur,
+    PTm.subst_add, PTm.subst_zero]
+  ipra_scope y _ _ shifting [M, p, q]
+  have hLift := loewnerLe_at (v := schurLiftVec M' p' q' y) hLe
+  exact rationalLE_of_rationalEq (quadForm_blockDiagMat_zero _ _ y p' q')
+    (quadForm_schurLift M' p' q' y hSym hnz) hLift
+
 theorem loewnerLe_blockSchur (A B p q : PTm n)
     (hAsym : Γ ⊢[PRAAx] symmetric A (p + q)) (hBsym : Γ ⊢[PRAAx] symmetric B (p + q))
     (hA11pos : Γ ⊢[PRAAx] positivePivots (subMat A zero zero p p) p)
@@ -610,69 +660,27 @@ theorem loewnerLe_blockSchur (A B p q : PTm n)
     loewnerLe_principal_subMat A B zero p (p + q) hp_le hLe
   have hB11pos := positivePivots_of_loewnerLe (subMat A zero zero p p) (subMat B zero zero p p) p
     hA11sym hB11sym hA11pos h11le
-  have hA11nz := symmetric_positive_nonzero (subMat A zero zero p p) p hA11sym hA11pos
-  have hB11nz := symmetric_positive_nonzero (subMat B zero zero p p) p hB11sym hB11pos
-  unfold loewnerLe
-  refine .allI ?_
-  let y : PTm (n + 1) := var 0
-  let A₁ := Syn.shift A; let B₁ := Syn.shift B; let p₁ := Syn.shift p; let q₁ := Syn.shift q
-  have hAsym₁ : (Γ.map Fm.shift) ⊢[PRAAx] symmetric A₁ (p₁ + q₁) := by
-    simpa only [A₁, p₁, q₁, Fm.shift, Syn.shift, subst_symmetric, PTm.subst_add] using hAsym.shift
-  have hBsym₁ : (Γ.map Fm.shift) ⊢[PRAAx] symmetric B₁ (p₁ + q₁) := by
-    simpa only [B₁, p₁, q₁, Fm.shift, Syn.shift, subst_symmetric, PTm.subst_add] using hBsym.shift
-  have hA11pos₁ : (Γ.map Fm.shift) ⊢[PRAAx] positivePivots (subMat A₁ zero zero p₁ p₁) p₁ := by
-    simpa only [A₁, p₁, Fm.shift, Syn.shift, subst_positivePivots, subst_subMat, subst_zero']
-      using hA11pos.shift
-  have hA11sym₁ : (Γ.map Fm.shift) ⊢[PRAAx] symmetric (subMat A₁ zero zero p₁ p₁) p₁ :=
-    symmetric_principal_subMat (le_congr (zero_add p₁).eqSymm (.eqRefl _) (le_add_right p₁ q₁))
-      hAsym₁
-  have hA11nz₁ : (Γ.map Fm.shift) ⊢[PRAAx] nonzero (determinant (subMat A₁ zero zero p₁ p₁) p₁) := by
-    simpa only [A₁, p₁, Fm.shift, Syn.shift, subst_nonzero, subst_determinant, subst_subMat, subst_zero']
-      using hA11nz.shift
-  have hB11nz₁ : (Γ.map Fm.shift) ⊢[PRAAx] nonzero (determinant (subMat B₁ zero zero p₁ p₁) p₁) := by
-    simpa only [B₁, p₁, Fm.shift, Syn.shift, subst_nonzero, subst_determinant, subst_subMat, subst_zero']
-      using hB11nz.shift
-  have hLe₁ : (Γ.map Fm.shift) ⊢[PRAAx] loewnerLe A₁ B₁ (p₁ + q₁) := by
-    simpa only [A₁, B₁, p₁, q₁, Fm.shift, Syn.shift, subst_loewnerLe, PTm.subst_add] using hLe.shift
-  let KB := matMul (ratInv (subMat B₁ zero zero p₁ p₁) p₁) (subMat B₁ zero p₁ p₁ q₁) p₁ p₁ q₁
-  let x := matNeg (matMul KB y p₁ q₁ one) p₁ one
-  let z := vcatMat x y p₁ q₁ one
-  have hSplitA := quadForm_schur_split A₁ x y p₁ q₁ hAsym₁ hA11nz₁
-  have hLiftB : (Γ.map Fm.shift) ⊢[PRAAx] rationalEq (quadForm B₁ z (p₁ + q₁))
-      (quadForm (blockSchur B₁ p₁ q₁) y q₁) :=
-    quadForm_schurLift B₁ p₁ q₁ y hBsym₁ hB11nz₁
-  have hNonneg := quadForm_nonneg (subMat A₁ zero zero p₁ p₁) (schurShiftVec A₁ p₁ q₁ x y) p₁
-    hA11sym₁ hA11pos₁
-  have hQuadALe : (Γ.map Fm.shift) ⊢[PRAAx]
-      rationalLE (quadForm (blockSchur A₁ p₁ q₁) y q₁) (quadForm A₁ z (p₁ + q₁)) := by
-    have hAddLe := rationalLE_add_nonneg hNonneg (reflexive (quadForm (blockSchur A₁ p₁ q₁) y q₁))
-    have h0 : (Γ.map Fm.shift) ⊢[PRAAx] rationalEq (add scalarZero (quadForm (blockSchur A₁ p₁ q₁) y q₁))
-        (quadForm (blockSchur A₁ p₁ q₁) y q₁) :=
-      rationalEq_trans (rationalEq_of_eq (add_zero_left _)) (rationalEq_recode _)
-    exact rationalLE_of_rationalEq h0 (rationalEq_symm hSplitA) hAddLe
-  have hRes := transitive hQuadALe (rationalLE_of_rationalEq_right hLiftB (loewnerLe_at (v := z) hLe₁))
-  simpa only [A₁, B₁, p₁, q₁, y, Syn.shift, subst_blockSchur] using hRes
+  exact le_blockSchur_of_blockDiagMat_le _ B p q hBsym
+    (symmetric_positive_nonzero _ p hB11sym hB11pos)
+    (loewnerLe_trans (blockDiagMat_blockSchur_le A p q hAsym hA11pos) hLe)
 
-private theorem symmetric_congr_dim {A m₁ m₂ : PTm n}
+theorem symmetric_congr_dim {A m₁ m₂ : PTm n}
     (hm : Γ ⊢[PRAAx] m₁ ≐ m₂) (hSym : Γ ⊢[PRAAx] symmetric A m₁) :
     Γ ⊢[PRAAx] symmetric A m₂ := by
-  refine symmetric_of_matEq_transpose (matEq_intro _ _ m₂ m₂ ?_)
-  let A₂ := Syn.shift (Syn.shift A)
-  let m₁₂ := Syn.shift (Syn.shift m₁); let m₂₂ := Syn.shift (Syn.shift m₂)
-  let r : PTm (n + 2) := var 1; let c : PTm (n + 2) := var 0
-  let Δ := lt c m₂₂ :: lt r m₂₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hm₂ : Δ ⊢[PRAAx] m₂₂ ≐ m₁₂ := by
-    simpa only [Δ, m₁₂, m₂₂, List.map_map, Function.comp_apply, Fm.shift, Syn.shift, Fm.subst_eq]
-      using hm.eqSymm.shift.shift.wk.wk
-  have hSym₂ : Δ ⊢[PRAAx] symmetric A₂ m₁₂ := by
-    simpa only [Δ, A₂, m₁₂, List.map_map, Function.comp_apply, Fm.shift, Syn.shift, subst_symmetric]
-      using hSym.shift.shift.wk.wk
-  have hr₁ : Δ ⊢[PRAAx] lt r m₁₂ := le_congr (.eqRefl (succ r)) hm₂ Prf.hyp1
-  have hc₁ : Δ ⊢[PRAAx] lt c m₁₂ := le_congr (.eqRefl (succ c)) hm₂ Prf.hyp0
-  have hTr : Δ ⊢[PRAAx] cell (transpose A₂ m₂₂ m₂₂) r c ≐ cell A₂ c r :=
-    GaussianRationalRowIndependence.transpose_lookup A₂ m₂₂ m₂₂ r c Prf.hyp1 Prf.hyp0
-  simpa only [Δ, A₂, m₂₂, r, c, Syn.shift, subst_transpose] using
-    rationalEq_trans (rationalEq_of_eq hTr) (symmetric_at hSym₂ hc₁ hr₁)
+  ipra_eqSubsts (symmetric (var 0) (var 1) : Fm PTm 2) with [.eqRefl A, hm] from hSym
+    using [subst_symmetric]
+
+theorem loewnerLe_congr_dim {A B m₁ m₂ : PTm n}
+    (hm : Γ ⊢[PRAAx] m₁ ≐ m₂) (hLe : Γ ⊢[PRAAx] loewnerLe A B m₁) :
+    Γ ⊢[PRAAx] loewnerLe A B m₂ := by
+  ipra_eqSubsts (loewnerLe (var 1) (var 2) (var 0) : Fm PTm 3) with [hm, .eqRefl A, .eqRefl B] from hLe
+    using [subst_loewnerLe]
+
+theorem loewnerLe_diag {A B m i : PTm n}
+    (hLe : Γ ⊢[PRAAx] loewnerLe A B m) (hi : Γ ⊢[PRAAx] lt i m) :
+    Γ ⊢[PRAAx] rationalLE (cell A i i) (cell B i i) :=
+  rationalLE_of_rationalEq (quadForm_stdBasisVec A m i hi) (quadForm_stdBasisVec B m i hi)
+    (loewnerLe_at hLe)
 
 theorem loewnerLe_pivot_le (A B m k : PTm n)
     (hk : Γ ⊢[PRAAx] lt k m)
@@ -684,25 +692,13 @@ theorem loewnerLe_pivot_le (A B m k : PTm n)
   have hm_eq : Γ ⊢[PRAAx] k + q ≐ m := (eq_add_of_le (le_of_lt hk)).eqSymm
   have hAsym' : Γ ⊢[PRAAx] symmetric A (k + q) := symmetric_congr_dim hm_eq.eqSymm hAsym
   have hBsym' : Γ ⊢[PRAAx] symmetric B (k + q) := symmetric_congr_dim hm_eq.eqSymm hBsym
-  have hLe' : Γ ⊢[PRAAx] loewnerLe A B (k + q) := by
-    unfold loewnerLe
-    refine .allI ?_
-    have hm₁ : (Γ.map Fm.shift) ⊢[PRAAx] Syn.shift m ≐ Syn.shift (k + q) := by
-      simpa only [Fm.shift, Syn.shift, Fm.subst_eq] using hm_eq.eqSymm.shift
-    exact rationalLE_congr
-      (quadForm_congr_dim (H := Syn.shift A) (u := var 0) hm₁)
-      (quadForm_congr_dim (H := Syn.shift B) (u := var 0) hm₁)
-      (loewnerLe_at (v := var 0) (loewnerLe_shift hLe))
+  have hLe' := loewnerLe_congr_dim hm_eq.eqSymm hLe
   have hA11pos := positivePivots_principal_subMat A zero k m
     (le_congr (zero_add k).eqSymm (.eqRefl m) (le_of_lt hk)) hAsym hApos
   have hBpos := positivePivots_of_loewnerLe A B m hAsym hBsym hApos hLe
   have hB11pos := positivePivots_principal_subMat B zero k m
     (le_congr (zero_add k).eqSymm (.eqRefl m) (le_of_lt hk)) hBsym hBpos
   have hSchurLe := loewnerLe_blockSchur A B k q hAsym' hBsym' hA11pos hLe'
-  let e₀ : PTm n := stdBasisVec q zero
-  have hQle := loewnerLe_at (v := e₀) hSchurLe
-  have hQA := quadForm_stdBasisVec (blockSchur A k q) q zero hq_pos
-  have hQB := quadForm_stdBasisVec (blockSchur B k q) q zero hq_pos
   have hResA : Γ ⊢[PRAAx] matEq (subMat (residual A (k + q) k) k k q q) (blockSchur A k q) q q :=
     subMat_residual_eq_blockSchur A k q hAsym' hA11pos
   have hResB : Γ ⊢[PRAAx] matEq (subMat (residual B (k + q) k) k k q q) (blockSchur B k q) q q :=
@@ -717,7 +713,7 @@ theorem loewnerLe_pivot_le (A B m k : PTm n)
     have c2 := subMat_at (residual B (k + q) k) k k q q zero zero hq_pos hq_pos
     have c3 := cell_congr (residual_congr (.eqRefl B) hm_eq (.eqRefl k)) (add_zero k) (add_zero k)
     exact rationalEq_trans c1 (rationalEq_of_eq (c2.eqTrans c3))
-  exact rationalLE_of_rationalEq (rationalEq_trans hQA hPivA) (rationalEq_trans hQB hPivB) hQle
+  exact rationalLE_of_rationalEq hPivA hPivB (loewnerLe_diag hSchurLe hq_pos)
 
 theorem loewnerLe_determinant_le (A B m : PTm n)
     (hAsym : Γ ⊢[PRAAx] symmetric A m) (hBsym : Γ ⊢[PRAAx] symmetric B m)
@@ -791,13 +787,10 @@ theorem loewnerLe_determinant_le (A B m : PTm n)
       have hSApos : Δ ⊢[PRAAx] positive (determinant (blockSchur At t one) one) :=
         positive_of_rationalEq hSA00pos (rationalEq_symm (determinant_one (blockSchur At t one)))
       have hSchurLe := loewnerLe_blockSchur At Bt t one hAtsym hBtsym hA11pos hLe_t
-      have hSBat := loewnerLe_at (v := stdBasisVec one zero) hSchurLe
-      have hSAq : Δ ⊢[PRAAx] _ := quadForm_stdBasisVec (blockSchur At t one) one zero zero_lt_one
-      have hSBq : Δ ⊢[PRAAx] _ := quadForm_stdBasisVec (blockSchur Bt t one) one zero zero_lt_one
       have hSdetLe : Δ ⊢[PRAAx] rationalLE (determinant (blockSchur At t one) one)
           (determinant (blockSchur Bt t one) one) :=
-        rationalLE_of_rationalEq (rationalEq_trans hSAq (rationalEq_symm (determinant_one _)))
-          (rationalEq_trans hSBq (rationalEq_symm (determinant_one _))) hSBat
+        rationalLE_of_rationalEq (rationalEq_symm (determinant_one _)) (rationalEq_symm (determinant_one _))
+          (loewnerLe_diag hSchurLe zero_lt_one)
       have hProdLe := rationalLE_mul_nonneg (positive_nonneg hA11detPos) (positive_nonneg hSApos) h11le hSdetLe
       have hDetLe : Δ ⊢[PRAAx] rationalLE (determinant At (t + one)) (determinant Bt (t + one)) :=
         rationalLE_of_rationalEq (rationalEq_symm (determinant_blockSchur At t one hA11nz))
@@ -1091,11 +1084,7 @@ private theorem traceForm_diagBlockDetProd (T G v h : PTm n) :
       let bG := determinant (blk G₁ k k h₁) h₁
       have hReassoc : Δ ⊢[PRAAx] multiply (multiply pT pG) (multiply dT bG) ≐
           multiply (multiply pT dT) (multiply pG bG) :=
-        (multiply_associative pT pG (multiply dT bG)).eqTrans
-          ((multiply_congr (.eqRefl pT) ((multiply_associative pG dT bG).eqSymm.eqTrans
-            ((multiply_congr (multiply_commutative pG dT) (.eqRefl bG)).eqTrans
-              (multiply_associative dT pG bG)))).eqTrans
-            (multiply_associative pT dT (multiply pG bG)).eqSymm)
+        RationalNaturalProducts.multiply_shuffle pT pG dT bG
       have hR := rationalEq_of_eq ((multiply_congr (power_succ dT k) (diagBlockDetProd_succ G₁ k h₁)).eqTrans
         hReassoc.eqSymm)
       exact rationalEq_trans hL (rationalEq_symm hR)
@@ -1152,7 +1141,12 @@ theorem hermitian_block_hadamard_of_pivots (T G v h : PTm n)
 #print axioms loewnerLe_principal_subMat
 #print axioms positivePivots_of_loewnerLe
 #print axioms symmetric_blockSchur
+#print axioms blockDiagMat_blockSchur_le
+#print axioms le_blockSchur_of_blockDiagMat_le
 #print axioms loewnerLe_blockSchur
+#print axioms symmetric_congr_dim
+#print axioms loewnerLe_congr_dim
+#print axioms loewnerLe_diag
 #print axioms loewnerLe_pivot_le
 #print axioms loewnerLe_determinant_le
 #print axioms posSemiDef_of_loewnerLe

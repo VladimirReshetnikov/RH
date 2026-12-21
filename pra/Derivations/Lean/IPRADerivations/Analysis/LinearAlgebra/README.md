@@ -357,6 +357,34 @@ semidefinite, so their sum proves `B⁻¹ ⪯ A⁻¹`. The proof of
 [`loewnerLe_ratInv`](Matrices/RationalLoewnerAndFischer.lean) uses
 `posSemiDef_metricGram` twice and `posSemiDef_matAdd` once.
 
+### How a Schur complement gives Oppenheim’s inequality
+
+Split a symmetric matrix `M` into two block rows and columns, with the
+leading block positive definite. Write `S(M)` for its Schur complement
+and `E(C) = diag(0,C)` for a matrix supported on the trailing block.
+The largest `C` satisfying `E(C) ⪯ M` is `S(M)`.
+
+* Completing the square in the first vector gives
+  [`E(S(M)) ⪯ M`](Matrices/RationalLoewnerAndFischer.lean)
+  by `blockDiagMat_blockSchur_le`.
+* Choose the first vector to make that square vanish. Then
+  [`le_blockSchur_of_blockDiagMat_le`](Matrices/RationalLoewnerAndFischer.lean)
+  gives `C ⪯ S(M)` from `E(C) ⪯ M`. This step only needs the leading
+  block to be invertible.
+
+For symmetric positive definite `A` and `B`, entrywise multiplication
+by `B` preserves the order. Applying it to the first bound gives
+
+```text
+E(S(A) ∘ B₂₂) = E(S(A)) ∘ B ⪯ A ∘ B.
+```
+
+The second bound now gives `S(A) ∘ B₂₂ ⪯ S(A ∘ B)` for any trailing
+block size. See [`loewnerLe_blockSchur_matHadamard`](Matrices/RationalSchurProductAndOppenheim.lean).
+For a single trailing entry this compares the final pivots. Multiplying
+by the determinant bound for the leading block proves
+`det A · ∏ᵢ Bᵢᵢ ≤ det(A ∘ B)` by induction.
+
 ### Working with a metric projector
 
 The [projector formula](Matrices/RationalMatrixTraceAndProjectors.lean)
