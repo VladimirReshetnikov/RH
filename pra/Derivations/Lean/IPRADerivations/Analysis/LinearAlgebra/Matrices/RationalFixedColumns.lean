@@ -1,5 +1,4 @@
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalIntegralKernelProjector
-import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
 
 /-! # Integral generators for columns fixed after a rational map
 
@@ -17,9 +16,8 @@ open RationalBlockTriangular (zeroMat)
 open RationalIntegralBlocks (integerRect)
 open RationalIntegralSplitting (proj subst_proj proj_integer proj_kills proj_fixes)
 open RationalMatrixAlgebra
-open RationalMatrixTraceAndProjectors (matSub subst_matSub matMul_sub_left
+open RationalMatrixTraceAndProjectors (matEq_of_matSub_zero matSub subst_matSub matMul_sub_left
   matSub_congr_matEq matSub_self)
-open private matEq_of_matSub_zero from IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {P A s k X B l : PTm n}
 

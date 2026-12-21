@@ -51,7 +51,7 @@ open RationalArithmetic (add multiply negative recode multiply_guard negative_gu
   subst_multiply subst_negative)
 open RationalBlockTriangular
   (zeroMat subst_zeroMat zeroMat_at matNeg subst_matNeg matNeg_at matNeg_congr_matEq matAdd subst_matAdd
-   matAdd_at matAdd_congr_matEq)
+   matAdd_at matAdd_congr_matEq matAdd_zero_left)
 open RationalDivision (subtract subst_subtract rationalEq_of_eq rationalEq_symm rationalEq_trans
   rationalEq_recode recode_eq_of_rationalEq rationalEq_negative_congr add_zero_right multiply_zero_left
   multiply_one_left multiply_one_right positive positive_nonzero)
@@ -66,7 +66,7 @@ open RationalLocalExceptional (matNeg_eq_scaleMat)
 open RationalLocalInversion (scaleMat subst_scaleMat scaleMat_at)
 open RationalLocalOptimalCarry (transpose_congr_matEq transpose_transpose transpose_matMul)
 open RationalMatrixAlgebra
-  (cell_congr identityMat subst_identityMat identityMat_diag matMul_diag_left matEq matEq_at matEq_symm
+  (cell_congr identityMat subst_identityMat identityMat_diag matMul_diag_left matEq matEq_refl matEq_at matEq_symm
    matEq_trans subst_matEq matMul subst_matMul matMul_cell_embedding matEq_matMul matMul_congr_left
    matMul_congr_right matMul_assoc)
 open RationalNonnegativeFiniteSums (sum_nonnegative product_nonnegative)
@@ -160,6 +160,13 @@ theorem matSub_anti (A B M N : PTm n) :
 theorem matAdd_sub_cancel (A B M N : PTm n) :
     Γ ⊢[PRAAx] matEq (matAdd (matSub A B M N) B M N) A M N := by
   ipra_mat_expr
+
+theorem matEq_of_matSub_zero {A B b m : PTm n}
+    (h : Γ ⊢[PRAAx] matEq (matSub A B b m) (zeroMat b m) b m) :
+    Γ ⊢[PRAAx] matEq A B b m :=
+  ipra_chain matEq_trans [
+    matEq_symm (matAdd_sub_cancel A B b m),
+    matAdd_congr_matEq h (matEq_refl B b m), matAdd_zero_left B b m]
 
 theorem matMul_sub_left (A B C M K N : PTm n) :
     Γ ⊢[PRAAx] matEq (matMul (matSub A B M K) C M K N)
@@ -1102,6 +1109,7 @@ theorem matTrace_self_adjoint_sq_nonneg (G A m : PTm n)
     (hsNormSq_nonneg G G A m m hGsym hGpos hGsym hGpos)
 
 #print axioms matSub_self
+#print axioms matEq_of_matSub_zero
 #print axioms matAdd_sub_cancel
 #print axioms matMul_sub_left
 #print axioms matMul_sub_right

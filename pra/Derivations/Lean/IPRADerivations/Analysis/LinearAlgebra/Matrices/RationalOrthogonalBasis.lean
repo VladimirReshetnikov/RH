@@ -1516,17 +1516,7 @@ theorem metricGram_congr_cols {G V m r r' : PTm n}
 
 open RationalGramPullback (metricGram_congr_matEq metricGram_nonzero_factors)
 
-private theorem matEq_of_matSub_zero {A B M N : PTm n}
-    (h : Γ ⊢[PRAAx] matEq (matSub A B M N) (zeroMat M N) M N) :
-    Γ ⊢[PRAAx] matEq A B M N := by
-  have h1 := matAdd_congr_matEq h (matEq_refl B M N)
-  have hLHS : Γ ⊢[PRAAx] matEq (matAdd (matSub A B M N) B M N) A M N := by
-    unfold matSub
-    exact matEq_trans (matAdd_assoc A (matNeg B M N) B M N)
-      (matEq_trans (matAdd_congr_matEq (matEq_refl A M N)
-        (matEq_trans (matAdd_comm (matNeg B M N) B M N) (matAdd_neg_cancel B M N)))
-        (matAdd_zero_right A M N))
-  exact ipra_chain matEq_trans [matEq_symm hLHS, h1, matAdd_zero_left B M N]
+open RationalMatrixTraceAndProjectors (matEq_of_matSub_zero)
 
 theorem positivePivots_one_iff (S : PTm n) :
     Γ ⊢[PRAAx] Fm.iff (positivePivots S one) (positive (cell S zero zero)) := by

@@ -15,8 +15,8 @@ open RationalBlockTriangular (zeroMat)
 open RationalCyclicAction (commutes flip)
 open RationalIndependentColumns (idempotent complement complement_idempotent commute_complement)
 open RationalLocalTiltingDescent (matSub_sub_cancel)
-open RationalMatrixTraceAndProjectors (matSub matSub_congr_matEq matMul_sub_left matMul_sub_right)
-open private matEq_of_matSub_zero from IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
+open RationalMatrixTraceAndProjectors
+  (matEq_of_matSub_zero matSub matSub_congr_matEq matMul_sub_left matMul_sub_right)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)

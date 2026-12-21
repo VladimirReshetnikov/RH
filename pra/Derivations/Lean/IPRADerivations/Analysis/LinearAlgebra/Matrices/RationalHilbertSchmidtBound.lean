@@ -23,7 +23,7 @@ open RationalAlgebra (add_congr add_commutative multiply_congr multiply_commutat
 open RationalArgmin (rationalLE rationalEq rationalLE_congr)
 open RationalArithmetic (add multiply negative recode)
 open RationalBlockTriangular (matAdd)
-open RationalDivision (positive subtract_self multiply_zero_right multiply_zero_left
+open RationalDivision (subtract positive subtract_self multiply_zero_right multiply_zero_left
   multiply_one_left multiply_recode_right add_zero_left add_zero_right
   multiply_rationalEq_congr rationalEq_of_eq rationalEq_refl rationalEq_symm
   rationalEq_recode rationalEq_trans)
@@ -32,7 +32,7 @@ open RationalLocalInversion (scaleMat scaleMat_mul_left)
 open RationalMatrixAlgebra (matEq matMul)
 open RationalMatrixDistributivity (matMul_add_right)
 open RationalMatrixTraceAndProjectors
-  (matTrace_congr_matEq matTrace_add matTrace_scale matTrace_mul_cyclic matTrace_transpose)
+  (matSub matMul_sub_right matTrace_sub matTrace_congr_matEq matTrace_add matTrace_scale matTrace_mul_cyclic matTrace_transpose)
 open RationalMatrixTranspose (transpose_matMul)
 open RationalOrderLaws (cancel_positive_rationalLE rationalLE_of_rationalEq_right)
 open RationalPositiveDefiniteInverse (ratInv ratInv_mul_right)
@@ -56,6 +56,19 @@ theorem hsInner_add_right (G₁ G₂ A B₁ B₂ M N : PTm n) :
   have h1 : Γ ⊢[PRAAx] _ := matTrace_congr_matEq
     (matMul_add_right (rectMetricAdjoint G₁ G₂ A M N) B₁ B₂ N M N)
   exact h1.eqTrans (matTrace_add _ _ N)
+
+theorem hsInner_sub_left (G H X Y Z m s : PTm n) :
+    Γ ⊢[PRAAx] hsInner G H (matSub X Y m s) Z m s ≐
+      subtract (hsInner G H X Z m s) (hsInner G H Y Z m s) := by
+  unfold hsInner rectMetricAdjoint
+  refine (matTrace_congr_matEq ?_).eqTrans (matTrace_sub _ _ s)
+  ipra_mat_expr
+
+theorem hsInner_sub_right (G H Z X Y m s : PTm n) :
+    Γ ⊢[PRAAx] hsInner G H Z (matSub X Y m s) m s ≐
+      subtract (hsInner G H Z X m s) (hsInner G H Z Y m s) :=
+  (matTrace_congr_matEq (matMul_sub_right (rectMetricAdjoint G H Z m s) X Y s m s)).eqTrans
+    (matTrace_sub _ _ s)
 
 theorem hsInner_scale_left (G₁ G₂ s A B M N : PTm n) :
     Γ ⊢[PRAAx] hsInner G₁ G₂ (scaleMat s A M N) B M N ≐

@@ -155,6 +155,10 @@ theorem diff_nonneg {a b : PTm n} (h : Γ ⊢[PRAAx] rationalLE a b) :
     Γ ⊢[PRAAx] rationalLE scalarZero (subtract b a) :=
   rationalLE_congr (subtract_self a) (.eqRefl _) (add_monotone a b _ _ h (reflexive (negative a)))
 
+theorem diff_nonpos {a b : PTm n} (h : Γ ⊢[PRAAx] rationalLE a b) :
+    Γ ⊢[PRAAx] rationalLE (subtract a b) scalarZero :=
+  rationalLE_congr (.eqRefl _) (subtract_self b) (add_monotone a b _ _ h (reflexive (negative b)))
+
 theorem rationalLE_iff_zero_le_subtract (a b : PTm n) :
     Γ ⊢[PRAAx] Fm.iff (rationalLE a b) (rationalLE scalarZero (subtract b a)) := by
   refine .andI (.impI (diff_nonneg Prf.hyp0)) (.impI ?_)
