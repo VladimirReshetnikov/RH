@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBitSelector
 import IPRADerivations.Core.Chain
 import IPRADerivations.Core.IntegerBounds
 import IPRADerivations.Core.OffsetOrder
@@ -17,11 +18,8 @@ General `p`-local linear algebra module (outside `GRH/`), formalizing the counti
 - **Section 0**: Natural-number rational scalars (`scalarOfNat`), mod-`p` unit differences
   (`scalarOfNat_sub_unit_ne`), valuation-unit cancellation (`atLeast_of_mul_unit`), and the
   characteristic matrix `charMat a U m := a I_m - U`.
-- **Section 1**: Generic bounded bit-sum (`bitSum`), `idx`-th set-bit finder (`nthBitPos`),
-  the associated selector matrix (`bitSelector`),
-  generic good-unit search (`firstGoodUnit`), bad-residue indicator (`badResidueBit`),
-  prefix count (`badResidueCount`), and strictly increasing bad-residue enumeration
-  (`nthBadResidue`).
+- **Section 1** reuses prefix counts, set-bit selection and positive-index search
+  from `Foundations.BitEnumeration` to enumerate the bad residues (`nthBadResidue`).
 - **Section 2**: Smith last-row eigenvector extraction for any bad residue
   (`smith_last_diag_atLeast_one`, `unimodular_row_not_peDiv`, `bad_residue_left_eigenvector`).
 - **Section 3**: Lagrange diagonal filter and mod-`p` linear independence of extracted
@@ -39,8 +37,7 @@ set_option maxHeartbeats 800000
 namespace LeanProofs.IPRA.Analysis.RationalLocalEigenvalueCount
 
 open_ipra
-open LeanProofs.IPRA
-  (one two inst2 inst3 subst_inst2 congrInst2 sumF sum_zero sum_succ rec2_zero rec2_succ)
+open LeanProofs.IPRA (one two inst2 inst3 subst_inst2 rec2_zero rec2_succ)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val)
@@ -88,7 +85,6 @@ open RationalMatrixAlgebra
    matEq_refl matEq_symm matEq_trans matEq_of_eq subst_matEq matMul matMul_congr_left matMul_congr_right
    matMul_assoc matMul_id_left matMul_id_right subst_matMul matMul_cell_embedding qsum_single_term diagMat
    subst_diagMat integralRect_diagMat matMul_diag_left matMul_diag_right integralRect integralRect_intro
-   integralRectRow integral_choice integral_zero integral_one
    integralRect_at integralRect_congr integralRect_congr_matEq integral_congr integralRect_matMul
    integralRect_identityMat integralMatrix_of_integralRect subst_integralRect unimodular)
 open RationalBlockMatrices (subMat subst_subMat subMat_at)
@@ -339,475 +335,14 @@ theorem matMul_charMat_right (v a U m k : PTm n) :
       (scaleMat_congr_matEq (rationalEq_refl (scalarOfNat a)) (matMul_id_right v k m))
   exact matEq_trans p1 (matSub_congr_matEq p2 (matEq_refl (matMul v U k m m) k m))
 
-/-! ## Section 1: Generic Bit Sums, Enumeration, and `badResidueBit` -/
+/-! ## Section 1: Bad residues and their positions -/
 
-/-- Prefix sum `∑_{a < N} inst2 B a param` for any binary bit term `B : PTm 2`. -/
-def bitSum (B : PTm 2) (param N : PTm n) : PTm n := ap2 (sumF B) N param
-
-@[simp] theorem subst_bitSum {l : ℕ} (σ : Fin n → PTm l) (B : PTm 2) (param N : PTm n) :
-    Syn.subst σ (bitSum B param N) = bitSum B (Syn.subst σ param) (Syn.subst σ N) := by
-  simp only [bitSum, subst_ap2]
-
-theorem bitSum_congr (B : PTm 2) {p₁ p₂ N₁ N₂ : PTm n}
-    (hp : Γ ⊢[PRAAx] p₁ ≐ p₂) (hN : Γ ⊢[PRAAx] N₁ ≐ N₂) :
-    Γ ⊢[PRAAx] bitSum B p₁ N₁ ≐ bitSum B p₂ N₂ := by
-  ipra_congr (bitSum B (var 0) (var 1) : PTm 2) with [hp, hN] using [subst_bitSum]
-
-theorem bitSum_zero (B : PTm 2) (param : PTm n) :
-    Γ ⊢[PRAAx] bitSum B param zero ≐ zero :=
-  sum_zero B param
-
-theorem bitSum_succ (B : PTm 2) (param t : PTm n) :
-    Γ ⊢[PRAAx] bitSum B param (succ t) ≐ bitSum B param t + inst2 B t param :=
-  sum_succ B t param
-
-theorem bitSum_mono (B : PTm 2) (param : PTm n) {a b : PTm n} (hab : Γ ⊢[PRAAx] le a b) :
-    Γ ⊢[PRAAx] le (bitSum B param a) (bitSum B param b) := by
-  let a₁ := Syn.shift a; let p₁ := Syn.shift param
-  let invFm : Fm PTm (n + 1) := le (bitSum B p₁ a₁) (bitSum B p₁ (a₁ + var 0))
-  have hall : Γ ⊢[PRAAx] .all invFm := by
-    ipra_binduct_all
-    · have e0 : Γ ⊢[PRAAx] bitSum B param a ≐ bitSum B param (a + zero) :=
-        (bitSum_congr B (.eqRefl param) (add_zero a)).eqSymm
-      simpa only [invFm, p₁, a₁, subst_le, subst_bitSum, PTm.subst_add, PTm.subst_zero,
-        Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using Order.le_of_eq e0
-    · let Δ := invFm :: Γ.map Fm.shift
-      have e1 : Δ ⊢[PRAAx] bitSum B p₁ (a₁ + succ (var 0)) ≐
-          bitSum B p₁ (a₁ + var 0) + inst2 B (a₁ + var 0) p₁ :=
-        (bitSum_congr B (.eqRefl p₁) (add_succ a₁ (var 0))).eqTrans (bitSum_succ B p₁ (a₁ + var 0))
-      have hstep : Δ ⊢[PRAAx] le (bitSum B p₁ a₁) (bitSum B p₁ (a₁ + succ (var 0))) :=
-        le_congr (.eqRefl _) e1.eqSymm (le_trans (Prf.hyp0 : Δ ⊢[PRAAx] _) (le_add_right _ _))
-      simpa only [invFm, p₁, a₁, subst_le, subst_bitSum, PTm.subst_add, PTm.subst_succ,
-        Syn.subst_var, Syn.repl_zero, subst_repl_shift] using hstep
-  have hDiff := eq_add_of_le (Γ := Γ) hab
-  have hinst : Γ ⊢[PRAAx] le (bitSum B param a) (bitSum B param (a + PTm.monus b a)) := by
-    simpa only [invFm, p₁, a₁, subst_le, subst_bitSum, PTm.subst_add, Syn.subst_var,
-      Syn.inst_zero, Syn.subst_inst_shift] using hall.allE (PTm.monus b a)
-  exact le_congr (.eqRefl _) (bitSum_congr B (.eqRefl param) hDiff.eqSymm) hinst
-
-theorem bitSum_zero_of_all_zero (B : PTm 2) (param N : PTm n)
-    (hz : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶ inst2 B (var 0) (Syn.shift param) ≐ zero)) :
-    Γ ⊢[PRAAx] bitSum B param N ≐ zero := by
-  let p₁ := Syn.shift param; let N₁ := Syn.shift N
-  let invFm : Fm PTm (n + 1) := le (var 0) N₁ ⟶ bitSum B p₁ (var 0) ≐ zero
-  have hall : Γ ⊢[PRAAx] .all invFm := by
-    ipra_binduct_all
-    · refine .impI ?_
-      simpa only [invFm, p₁, N₁, Fm.subst_imp, subst_le, Fm.subst_eq, subst_bitSum,
-        Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift, PTm.subst_zero] using
-        bitSum_zero B param
-    · refine .impI ?_
-      let Δ := le (succ (var 0)) N₁ :: invFm :: Γ.map Fm.shift
-      have hlt : Δ ⊢[PRAAx] lt (var 0) N₁ := Prf.hyp0
-      have hih : Δ ⊢[PRAAx] bitSum B p₁ (var 0) ≐ zero := Prf.impE Prf.hyp1 (le_of_lt hlt)
-      have hz₁ : Δ ⊢[PRAAx] lt (var 0) N₁ ⟶ inst2 B (var 0) p₁ ≐ zero := by
-        have hs : Δ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N₁) ⟶
-            inst2 B (var 0) (Syn.shift p₁) ≐ zero) := by
-          simpa only [Δ, p₁, N₁, Fm.shift, Fm.subst_all, Fm.subst_imp, subst_lt, Fm.subst_eq,
-            subst_inst2, PTm.subst_zero, Syn.subst_var, Syn.up_zero, subst_up_shift,
-            subst_succ_eq_shift] using hz.shift.wk.wk
-        simpa only [Fm.subst_imp, subst_lt, Fm.subst_eq, subst_inst2, PTm.subst_zero,
-          Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using hs.allE (var 0)
-      have hb0 := Prf.impE hz₁ hlt
-      have hsucc := ((bitSum_succ B p₁ (var 0)).eqTrans (congrAdd hih hb0)).eqTrans (zero_add zero)
-      simpa only [invFm, p₁, N₁, Fm.subst_imp, subst_le, Fm.subst_eq, subst_bitSum,
-        Syn.subst_var, Syn.repl_zero, subst_repl_shift, PTm.subst_succ, PTm.subst_zero] using hsucc
-  have hfin : Γ ⊢[PRAAx] le N N ⟶ bitSum B param N ≐ zero := by
-    simpa only [invFm, p₁, N₁, Fm.subst_imp, subst_le, Fm.subst_eq, subst_bitSum,
-      Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift, PTm.subst_zero] using hall.allE N
-  exact Prf.impE hfin (le_refl N)
-
-private def nthBitBase : PTm 1 := zero
-private def nthBitStep (B : PTm 2) : PTm 3 :=
-  let t := var 0; let acc := var 1; let param := fstT (var 2); let idx := sndT (var 2)
-  condVal (isEq (bitSum B param t) idx) (condVal (isEq (inst2 B t param) one) t acc) acc
-
-/-- Primitive-recursive index of the `idx`-th position `a < N` where `inst2 B a param ≐ one`. -/
-def nthBitPrefix (B : PTm 2) (param idx t : PTm n) : PTm n :=
-  ap2 (rec2 nthBitBase (nthBitStep B)) t (pairT param idx)
-
-def nthBitPos (B : PTm 2) (param N idx : PTm n) : PTm n :=
-  nthBitPrefix B param idx N
-
-@[simp] theorem subst_nthBitPrefix {l : ℕ} (σ : Fin n → PTm l) (B : PTm 2) (param idx t : PTm n) :
-    Syn.subst σ (nthBitPrefix B param idx t) =
-      nthBitPrefix B (Syn.subst σ param) (Syn.subst σ idx) (Syn.subst σ t) := by
-  simp only [nthBitPrefix, subst_ap2, subst_pairT]
-
-@[simp] theorem subst_nthBitPos {l : ℕ} (σ : Fin n → PTm l) (B : PTm 2) (param N idx : PTm n) :
-    Syn.subst σ (nthBitPos B param N idx) =
-      nthBitPos B (Syn.subst σ param) (Syn.subst σ N) (Syn.subst σ idx) :=
-  subst_nthBitPrefix σ B param idx N
-
-private theorem nthBitPrefix_zero (B : PTm 2) (param idx : PTm n) :
-    Γ ⊢[PRAAx] nthBitPrefix B param idx zero ≐ zero :=
-  (rec2_zero (Γ := Γ) nthBitBase (nthBitStep B) (pairT param idx)).eqTrans (by
-    simp only [nthBitBase, PTm.subst_zero]; exact .eqRefl zero)
-
-private theorem nthBitPrefix_succ (B : PTm 2) (param idx t : PTm n) :
-    Γ ⊢[PRAAx] nthBitPrefix B param idx (succ t) ≐
-      condVal (isEq (bitSum B param t) idx)
-        (condVal (isEq (inst2 B t param) one) t (nthBitPrefix B param idx t))
-        (nthBitPrefix B param idx t) := by
-  have hs := rec2_succ (Γ := Γ) nthBitBase (nthBitStep B) t (pairT param idx)
-  have hp : Γ ⊢[PRAAx] fstT (pairT param idx) ≐ param := fst_pair param idx
-  have hi : Γ ⊢[PRAAx] sndT (pairT param idx) ≐ idx := snd_pair param idx
-  simp only [nthBitStep, subst_condVal, subst_isEq, subst_bitSum, subst_inst2, subst_fstT,
-    subst_sndT, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, subst_one] at hs
-  exact hs.eqTrans (condVal_congr (isEq_congr (bitSum_congr B hp (.eqRefl t)) hi)
-    (condVal_congr (isEq_congr (congrInst2 B (.eqRefl t) hp) (.eqRefl one)) (.eqRefl t) (.eqRefl _))
-    (.eqRefl _))
-
-theorem nthBitPos_spec (B : PTm 2) (param N idx : PTm n)
-    (hbits : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶
-      (inst2 B (var 0) (Syn.shift param) ≐ zero) ⋎ (inst2 B (var 0) (Syn.shift param) ≐ one)))
-    (hidx : Γ ⊢[PRAAx] lt idx (bitSum B param N)) :
-    let pos := nthBitPos B param N idx
-    Γ ⊢[PRAAx] lt pos N ⋏ bitSum B param pos ≐ idx ⋏ inst2 B pos param ≐ one := by
-  intro pos
-  let p₁ := Syn.shift param; let N₁ := Syn.shift N; let i₁ := Syn.shift idx
-  let invFm : Fm PTm (n + 1) :=
-    le (var 0) N₁ ⟶
-      (le (bitSum B p₁ (var 0)) i₁ ⋏ nthBitPrefix B p₁ i₁ (var 0) ≐ zero) ⋎
-      (lt i₁ (bitSum B p₁ (var 0)) ⋏ lt (nthBitPrefix B p₁ i₁ (var 0)) (var 0) ⋏
-        bitSum B p₁ (nthBitPrefix B p₁ i₁ (var 0)) ≐ i₁ ⋏
-        inst2 B (nthBitPrefix B p₁ i₁ (var 0)) p₁ ≐ one)
-  have hall : Γ ⊢[PRAAx] .all invFm := by
-    ipra_binduct_all
-    · refine .impI ?_
-      let Δ0 : List (Fm PTm n) := le zero N :: Γ
-      have h0le : Δ0 ⊢[PRAAx] le (bitSum B param zero) idx :=
-        le_congr (bitSum_zero B param).eqSymm (.eqRefl idx) (zero_le idx)
-      have hp0 := nthBitPrefix_zero (Γ := Δ0) B param idx
-      simpa only [invFm, p₁, N₁, i₁, Fm.subst_imp, Fm.subst_or, Fm.subst_and,
-        subst_le, subst_lt, Fm.subst_eq, subst_bitSum, subst_nthBitPrefix, subst_inst2,
-        Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift, PTm.subst_zero, subst_one] using
-        .orI₁ (.andI h0le hp0)
-    · refine .impI ?_
-      let Δ := le (succ (var 0)) N₁ :: invFm :: Γ.map Fm.shift
-      have hlt : Δ ⊢[PRAAx] lt (var 0) N₁ := Prf.hyp0
-      have hih := Prf.impE (Prf.hyp1 : Δ ⊢[PRAAx] invFm) (le_of_lt hlt)
-      have hbt : Δ ⊢[PRAAx] (inst2 B (var 0) p₁ ≐ zero) ⋎ (inst2 B (var 0) p₁ ≐ one) := by
-        have hs : Δ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N₁) ⟶
-            (inst2 B (var 0) (Syn.shift p₁) ≐ zero) ⋎ (inst2 B (var 0) (Syn.shift p₁) ≐ one)) := by
-          simpa only [Δ, p₁, N₁, Fm.shift, Fm.subst_all, Fm.subst_imp, Fm.subst_or, Fm.subst_eq,
-            subst_lt, subst_inst2, PTm.subst_zero, subst_one, Syn.subst_var, Syn.up_zero,
-            subst_up_shift, subst_succ_eq_shift] using hbits.shift.wk.wk
-        have ha : Δ ⊢[PRAAx] lt (var 0) N₁ ⟶
-            (inst2 B (var 0) p₁ ≐ zero) ⋎ (inst2 B (var 0) p₁ ≐ one) := by
-          simpa only [Fm.subst_imp, Fm.subst_or, Fm.subst_eq, subst_lt, subst_inst2, PTm.subst_zero,
-            subst_one, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using hs.allE (var 0)
-        exact Prf.impE ha hlt
-      have hsucc := nthBitPrefix_succ (Γ := Δ) B p₁ i₁ (var 0)
-      have hbs := bitSum_succ (Γ := Δ) B p₁ (var 0)
-      have hGoal : Δ ⊢[PRAAx]
-          (le (bitSum B p₁ (succ (var 0))) i₁ ⋏ nthBitPrefix B p₁ i₁ (succ (var 0)) ≐ zero) ⋎
-          (lt i₁ (bitSum B p₁ (succ (var 0))) ⋏ lt (nthBitPrefix B p₁ i₁ (succ (var 0))) (succ (var 0)) ⋏
-            bitSum B p₁ (nthBitPrefix B p₁ i₁ (succ (var 0))) ≐ i₁ ⋏
-            inst2 B (nthBitPrefix B p₁ i₁ (succ (var 0))) p₁ ≐ one) := by
-        refine .orE hih ?_ ?_
-        · let Δ₁ := (le (bitSum B p₁ (var 0)) i₁ ⋏ nthBitPrefix B p₁ i₁ (var 0) ≐ zero) :: Δ
-          have hS : Δ₁ ⊢[PRAAx] le (bitSum B p₁ (var 0)) i₁ := Prf.hyp0.andE₁
-          have hP0 : Δ₁ ⊢[PRAAx] nthBitPrefix B p₁ i₁ (var 0) ≐ zero := Prf.hyp0.andE₂
-          refine .orE (lt_or_eq_of_le hS) ?_ ?_
-          · let Δ₁' := lt (bitSum B p₁ (var 0)) i₁ :: Δ₁
-            have hstep : Δ₁' ⊢[PRAAx] nthBitPrefix B p₁ i₁ (succ (var 0)) ≐ zero :=
-              hsucc.wk.wk.eqTrans ((condVal_zero (isEq_of_ne (Common.ne_of_lt Prf.hyp0))).eqTrans hP0.wk)
-            have hle' : Δ₁' ⊢[PRAAx] le (bitSum B p₁ (succ (var 0))) i₁ := by
-              refine .orE hbt.wk.wk ?_ ?_
-              · exact le_congr (hbs.wk.wk.wk.eqTrans ((congrAdd (.eqRefl _) Prf.hyp0).eqTrans (add_zero _))).eqSymm
-                  (.eqRefl i₁) (le_of_lt Prf.hyp0.wk)
-              · exact le_congr (hbs.wk.wk.wk.eqTrans (congrAdd (.eqRefl _) Prf.hyp0)).eqSymm
-                  (.eqRefl i₁) (le_congr (succ_eq_add_one _) (.eqRefl i₁)
-                    (Prf.hyp0.wk : ((inst2 B (var 0) p₁ ≐ one) :: Δ₁') ⊢[PRAAx] lt (bitSum B p₁ (var 0)) i₁))
-            exact .orI₁ (.andI hle' hstep)
-          · let Δ₁' := (bitSum B p₁ (var 0) ≐ i₁) :: Δ₁
-            refine .orE hbt.wk.wk ?_ ?_
-            · let Δ₀ := (inst2 B (var 0) p₁ ≐ zero) :: Δ₁'
-              have hstep : Δ₀ ⊢[PRAAx] nthBitPrefix B p₁ i₁ (succ (var 0)) ≐ zero :=
-                hsucc.wk.wk.wk.eqTrans
-                  ((condVal_one (isEq_of_eq Prf.hyp0.wk)).eqTrans
-                    ((condVal_zero (isEq_of_ne (Common.ne_of_lt
-                      (lt_congr Prf.hyp0.eqSymm (.eqRefl one) (zero_lt_succ zero))))).eqTrans hP0.wk.wk))
-              have hle' : Δ₀ ⊢[PRAAx] le (bitSum B p₁ (succ (var 0))) i₁ :=
-                le_congr ((hbs.wk.wk.wk.eqTrans (congrAdd Prf.hyp0.wk Prf.hyp0)).eqTrans (add_zero i₁)).eqSymm
-                  (.eqRefl i₁) (le_refl i₁)
-              exact .orI₁ (.andI hle' hstep)
-            · let Δ₁'' := (inst2 B (var 0) p₁ ≐ one) :: Δ₁'
-              have hstep : Δ₁'' ⊢[PRAAx] nthBitPrefix B p₁ i₁ (succ (var 0)) ≐ var 0 :=
-                hsucc.wk.wk.wk.eqTrans
-                  ((condVal_one (isEq_of_eq Prf.hyp0.wk)).eqTrans (condVal_one (isEq_of_eq Prf.hyp0)))
-              have hlt' : Δ₁'' ⊢[PRAAx] lt i₁ (bitSum B p₁ (succ (var 0))) :=
-                lt_congr (.eqRefl i₁)
-                  ((hbs.wk.wk.wk.eqTrans (congrAdd Prf.hyp0.wk Prf.hyp0)).eqTrans (succ_eq_add_one i₁).eqSymm).eqSymm
-                  (Order.lt_succ_of_le (le_refl i₁))
-              have hp1 : Δ₁'' ⊢[PRAAx] lt (nthBitPrefix B p₁ i₁ (succ (var 0))) (succ (var 0)) :=
-                lt_congr hstep.eqSymm (.eqRefl _) (Order.lt_succ_of_le (le_refl (var 0)))
-              have hs1 : Δ₁'' ⊢[PRAAx] bitSum B p₁ (nthBitPrefix B p₁ i₁ (succ (var 0))) ≐ i₁ :=
-                (bitSum_congr B (.eqRefl p₁) hstep).eqTrans Prf.hyp0.wk
-              have hb1 : Δ₁'' ⊢[PRAAx] inst2 B (nthBitPrefix B p₁ i₁ (succ (var 0))) p₁ ≐ one :=
-                (congrInst2 B hstep (.eqRefl p₁)).eqTrans Prf.hyp0
-              exact .orI₂ (.andI hlt' (.andI hp1 (.andI hs1 hb1)))
-        · let Δ₂ := (lt i₁ (bitSum B p₁ (var 0)) ⋏ lt (nthBitPrefix B p₁ i₁ (var 0)) (var 0) ⋏
-              bitSum B p₁ (nthBitPrefix B p₁ i₁ (var 0)) ≐ i₁ ⋏
-              inst2 B (nthBitPrefix B p₁ i₁ (var 0)) p₁ ≐ one) :: Δ
-          have hltS : Δ₂ ⊢[PRAAx] lt i₁ (bitSum B p₁ (var 0)) := Prf.hyp0.andE₁
-          have hP : Δ₂ ⊢[PRAAx] lt (nthBitPrefix B p₁ i₁ (var 0)) (var 0) := Prf.hyp0.andE₂.andE₁
-          have hS : Δ₂ ⊢[PRAAx] bitSum B p₁ (nthBitPrefix B p₁ i₁ (var 0)) ≐ i₁ := Prf.hyp0.andE₂.andE₂.andE₁
-          have hB : Δ₂ ⊢[PRAAx] inst2 B (nthBitPrefix B p₁ i₁ (var 0)) p₁ ≐ one := Prf.hyp0.andE₂.andE₂.andE₂
-          have hstep : Δ₂ ⊢[PRAAx] nthBitPrefix B p₁ i₁ (succ (var 0)) ≐ nthBitPrefix B p₁ i₁ (var 0) :=
-            hsucc.wk.eqTrans (condVal_zero (isEq_of_ne (Order.ne_symm (Common.ne_of_lt hltS))))
-          have hltS' : Δ₂ ⊢[PRAAx] lt i₁ (bitSum B p₁ (succ (var 0))) :=
-            lt_of_lt_of_le hltS (le_congr (.eqRefl _) hbs.wk.eqSymm (le_add_right _ _))
-          have hP' : Δ₂ ⊢[PRAAx] lt (nthBitPrefix B p₁ i₁ (succ (var 0))) (succ (var 0)) :=
-            lt_congr hstep.eqSymm (.eqRefl _) (Order.lt_trans hP (Order.lt_succ_of_le (le_refl (var 0))))
-          have hS' : Δ₂ ⊢[PRAAx] bitSum B p₁ (nthBitPrefix B p₁ i₁ (succ (var 0))) ≐ i₁ :=
-            (bitSum_congr B (.eqRefl p₁) hstep).eqTrans hS
-          have hB' : Δ₂ ⊢[PRAAx] inst2 B (nthBitPrefix B p₁ i₁ (succ (var 0))) p₁ ≐ one :=
-            (congrInst2 B hstep (.eqRefl p₁)).eqTrans hB
-          exact .orI₂ (.andI hltS' (.andI hP' (.andI hS' hB')))
-      simpa only [invFm, p₁, N₁, i₁, Fm.subst_imp, Fm.subst_or, Fm.subst_and, subst_le, subst_lt,
-        Fm.subst_eq, subst_bitSum, subst_nthBitPrefix, subst_inst2, Syn.subst_var, Syn.repl_zero,
-        subst_repl_shift, PTm.subst_succ, PTm.subst_zero, subst_one] using hGoal
-  have hN : Γ ⊢[PRAAx] (le (bitSum B param N) idx ⋏ pos ≐ zero) ⋎
-      (lt idx (bitSum B param N) ⋏ lt pos N ⋏ bitSum B param pos ≐ idx ⋏ inst2 B pos param ≐ one) := by
-    have ha : Γ ⊢[PRAAx] le N N ⟶
-        ((le (bitSum B param N) idx ⋏ pos ≐ zero) ⋎
-          (lt idx (bitSum B param N) ⋏ lt pos N ⋏ bitSum B param pos ≐ idx ⋏
-            inst2 B pos param ≐ one)) := by
-      simpa only [pos, nthBitPos, invFm, p₁, N₁, i₁, Fm.subst_imp, Fm.subst_or, Fm.subst_and,
-        subst_le, subst_lt, Fm.subst_eq, subst_bitSum, subst_nthBitPrefix, subst_inst2,
-        Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift, PTm.subst_zero, subst_one] using hall.allE N
-    exact Prf.impE ha (le_refl N)
-  exact .orE hN (.botE _ (lt_irrefl idx Fm.bot (lt_of_lt_of_le hidx.wk Prf.hyp0.andE₁))) Prf.hyp0.andE₂
-
-theorem nthBitPos_strict_mono (B : PTm 2) (param N idx₁ idx₂ : PTm n)
-    (hbits : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶
-      (inst2 B (var 0) (Syn.shift param) ≐ zero) ⋎ (inst2 B (var 0) (Syn.shift param) ≐ one)))
-    (h12 : Γ ⊢[PRAAx] lt idx₁ idx₂) (h2N : Γ ⊢[PRAAx] lt idx₂ (bitSum B param N)) :
-    Γ ⊢[PRAAx] lt (nthBitPos B param N idx₁) (nthBitPos B param N idx₂) := by
-  have hs1 := nthBitPos_spec B param N idx₁ hbits (Order.lt_trans h12 h2N)
-  have hs2 := nthBitPos_spec B param N idx₂ hbits h2N
-  refine .orE (lt_or_le (nthBitPos B param N idx₁) (nthBitPos B param N idx₂)) Prf.hyp0 ?_
-  let Δ := le (nthBitPos B param N idx₂) (nthBitPos B param N idx₁) :: Γ
-  have hle : Δ ⊢[PRAAx] le (bitSum B param (nthBitPos B param N idx₂))
-      (bitSum B param (nthBitPos B param N idx₁)) :=
-    bitSum_mono B param (Prf.hyp0 : Δ ⊢[PRAAx] _)
-  have hbad : Δ ⊢[PRAAx] le idx₂ idx₁ :=
-    le_congr hs2.andE₂.andE₁.wk hs1.andE₂.andE₁.wk hle
-  exact .botE _ (lt_irrefl idx₁ Fm.bot (lt_of_lt_of_le h12.wk hbad))
-
-/-! ## Selection by set-bit positions -/
-
-private def bitSelectorBody (B : PTm 2) : PTm 3 :=
-  condVal (isEq (var 1) (nthBitPos B (fstT (var 2)) (sndT (var 2)) (var 0))) scalarOne scalarZero
-
-/-- For a binary input, row `a` is the coordinate row of the `a`-th set bit in the first `N` positions. -/
-def bitSelector (B : PTm 2) (param N : PTm n) : PTm n :=
-  table (bitSelectorBody B) (bitSum B param N) N (pairT param N)
-
-@[simp] theorem subst_bitSelector {l : ℕ} (σ : Fin n → PTm l) (B : PTm 2) (param N : PTm n) :
-    Syn.subst σ (bitSelector B param N) = bitSelector B (Syn.subst σ param) (Syn.subst σ N) := by
-  simp only [bitSelector, subst_table, subst_bitSum, subst_pairT]
-
-theorem bitSelector_at (B : PTm 2) (param N a j : PTm n)
-    (ha : Γ ⊢[PRAAx] lt a (bitSum B param N)) (hj : Γ ⊢[PRAAx] lt j N) :
-    Γ ⊢[PRAAx] cell (bitSelector B param N) a j ≐
-      condVal (isEq j (nthBitPos B param N a)) scalarOne scalarZero := by
-  refine (table_lookup (bitSelectorBody B) _ _ (pairT param N) _ _ ha hj).eqTrans ?_
-  ipra_eval [bitSelectorBody, subst_nthBitPos]
-
-theorem integralRect_bitSelector (B : PTm 2) (p param N : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
-    Γ ⊢[PRAAx] integralRect p (bitSelector B param N) (bitSum B param N) N := by
-  unfold integralRect integralRectRow
-  ipra_enter [ha, hj] with [hp] using [subst_cell, subst_integral, subst_bitSelector, subst_bitSum, subst_prime]
-  exact integral_congr (.eqRefl _) (bitSelector_at B _ _ _ _ ha hj).eqSymm
-    (integral_choice (integral_one _ hp) (integral_zero _ hp))
-
-/-- After right multiplication by the selector, reading the column at the
-selected position recovers column `a` of the original matrix.
-Counting earlier set bits recovers the index, so distinct indices select distinct positions. -/
-theorem matMul_bitSelector_at (B : PTm 2) (param A M N i a : PTm n)
-    (hbits : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶
-      (inst2 B (var 0) (Syn.shift param) ≐ zero) ⋎ (inst2 B (var 0) (Syn.shift param) ≐ one)))
-    (hi : Γ ⊢[PRAAx] lt i M) (ha : Γ ⊢[PRAAx] lt a (bitSum B param N)) :
-    Γ ⊢[PRAAx] rationalEq
-      (cell (matMul A (bitSelector B param N) M (bitSum B param N) N) i (nthBitPos B param N a))
-      (cell A i a) := by
-  have spec := nthBitPos_spec B param N a hbits ha
-  refine RationalElementaryMatrices.matMul_copy_col hi spec.andE₁ ha ?_ ?_
-  · exact (bitSelector_at B _ _ _ _ ha spec.andE₁).eqTrans (condVal_one (isEq_of_eq (.eqRefl _)))
-  ipra_enter [hb, hne] with [sa := spec, hbits] using
-    [subst_cell, subst_bitSelector, subst_bitSum, subst_nthBitPos, subst_inst2, Syn.subst_subst, Syn.up_succ]
-  have sb := nthBitPos_spec B _ _ _
-    (by simpa only [Syn.shift, Syn.subst_subst, Syn.subst_var, one] using hbits) hb
-  refine (bitSelector_at B _ _ _ _ hb sa.andE₁).eqTrans (condVal_zero (isEq_of_ne ?_))
-  refine .impI (hne.wk.impE ?_)
-  exact sb.andE₂.andE₁.wk.eqSymm.eqTrans
-    ((bitSum_congr B (.eqRefl _) Prf.hyp0.eqSymm).eqTrans sa.andE₂.andE₁.wk)
-
-private def goodUnitBase : PTm 1 := one
-private def goodUnitStep (B : PTm 2) : PTm 3 :=
-  let t := var 0; let acc := var 1; let param := var 2
-  condVal (isLt acc t) acc (condVal (isEq t zero) one (condVal (isEq (inst2 B t param) zero) t (succ t)))
-
-def goodUnitPrefix (B : PTm 2) (param t : PTm n) : PTm n :=
-  ap2 (rec2 goodUnitBase (goodUnitStep B)) t param
-
-def firstGoodUnit (B : PTm 2) (param N : PTm n) : PTm n :=
-  goodUnitPrefix B param N
-
-@[simp] theorem subst_goodUnitPrefix {l : ℕ} (σ : Fin n → PTm l) (B : PTm 2) (param t : PTm n) :
-    Syn.subst σ (goodUnitPrefix B param t) = goodUnitPrefix B (Syn.subst σ param) (Syn.subst σ t) := by
-  simp only [goodUnitPrefix, subst_ap2]
-
-@[simp] theorem subst_firstGoodUnit {l : ℕ} (σ : Fin n → PTm l) (B : PTm 2) (param N : PTm n) :
-    Syn.subst σ (firstGoodUnit B param N) = firstGoodUnit B (Syn.subst σ param) (Syn.subst σ N) :=
-  subst_goodUnitPrefix σ B param N
-
-private theorem goodUnitPrefix_zero (B : PTm 2) (param : PTm n) :
-    Γ ⊢[PRAAx] goodUnitPrefix B param zero ≐ one :=
-  (rec2_zero (Γ := Γ) goodUnitBase (goodUnitStep B) param).eqTrans (by
-    simp only [goodUnitBase, subst_one]; exact .eqRefl one)
-
-private theorem goodUnitPrefix_succ (B : PTm 2) (param t : PTm n) :
-    Γ ⊢[PRAAx] goodUnitPrefix B param (succ t) ≐
-      condVal (isLt (goodUnitPrefix B param t) t) (goodUnitPrefix B param t)
-        (condVal (isEq t zero) one (condVal (isEq (inst2 B t param) zero) t (succ t))) := by
-  simpa only [goodUnitPrefix, goodUnitStep, subst_condVal, subst_isLt, subst_isEq, subst_inst2,
-    PTm.subst_succ, PTm.subst_zero, subst_one, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-    Matrix.head_cons, Matrix.tail_cons] using
-    rec2_succ (Γ := Γ) goodUnitBase (goodUnitStep B) t param
-
-theorem firstGoodUnit_spec (B : PTm 2) (param N : PTm n)
-    (hbits : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶
-      (inst2 B (var 0) (Syn.shift param) ≐ zero) ⋎ (inst2 B (var 0) (Syn.shift param) ≐ one)))
-    (hroom : Γ ⊢[PRAAx] lt (bitSum B param N + one) N) :
-    let u := firstGoodUnit B param N
-    Γ ⊢[PRAAx] le one u ⋏ lt u N ⋏ inst2 B u param ≐ zero := by
-  intro u
-  have h1N : Γ ⊢[PRAAx] le one N :=
-    le_trans (le_add_left one (bitSum B param N)) (le_of_lt hroom)
-  let p₁ := Syn.shift param; let N₁ := Syn.shift N
-  let invFm : Fm PTm (n + 1) :=
-    le (var 0) N₁ ⟶ le one (var 0) ⟶
-      (goodUnitPrefix B p₁ (var 0) ≐ var 0 ⋏ le (var 0) (bitSum B p₁ (var 0) + one)) ⋎
-      (le one (goodUnitPrefix B p₁ (var 0)) ⋏ lt (goodUnitPrefix B p₁ (var 0)) (var 0) ⋏
-        inst2 B (goodUnitPrefix B p₁ (var 0)) p₁ ≐ zero)
-  have hall : Γ ⊢[PRAAx] .all invFm := by
-    ipra_binduct_all
-    · refine .impI (.impI ?_)
-      let Δ0 : List (Fm PTm n) :=
-        (le one (var 0)).subst (Syn.inst zero) :: (le (var 0) N₁).subst (Syn.inst zero) :: Γ
-      have h10 : Δ0 ⊢[PRAAx] le one zero := by
-        have h : Δ0 ⊢[PRAAx] (le one (var 0)).subst (Syn.inst zero) := Prf.hyp0
-        simp only [subst_le, subst_one, Syn.subst_var, Syn.inst_zero, PTm.subst_zero] at h
-        exact h
-      exact .botE _ (lt_irrefl zero Fm.bot h10)
-    · refine .impI (.impI ?_)
-      let Δ := le one (succ (var 0)) :: le (succ (var 0)) N₁ :: invFm :: Γ.map Fm.shift
-      have hsucc := goodUnitPrefix_succ (Γ := Δ) B p₁ (var 0)
-      have hbs := bitSum_succ (Γ := Δ) B p₁ (var 0)
-      have hGoal : Δ ⊢[PRAAx]
-          (goodUnitPrefix B p₁ (succ (var 0)) ≐ succ (var 0) ⋏
-            le (succ (var 0)) (bitSum B p₁ (succ (var 0)) + one)) ⋎
-          (le one (goodUnitPrefix B p₁ (succ (var 0))) ⋏
-            lt (goodUnitPrefix B p₁ (succ (var 0))) (succ (var 0)) ⋏
-            inst2 B (goodUnitPrefix B p₁ (succ (var 0))) p₁ ≐ zero) := by
-        refine .orE (zero_or_succ (var 0)) ?_ ?_
-        · let Δ₀ := (var 0 ≐ zero) :: Δ
-          have hp1 : Δ₀ ⊢[PRAAx] goodUnitPrefix B p₁ (var 0) ≐ one :=
-            (congrAp2 (rec2 goodUnitBase (goodUnitStep B)) Prf.hyp0 (.eqRefl p₁)).eqTrans
-              (goodUnitPrefix_zero B p₁)
-          have his0 : Δ₀ ⊢[PRAAx] isLt (goodUnitPrefix B p₁ (var 0)) (var 0) ≐ zero :=
-            isLt_of_le (le_congr Prf.hyp0.eqSymm hp1.eqSymm (zero_le one))
-          have hstep : Δ₀ ⊢[PRAAx] goodUnitPrefix B p₁ (succ (var 0)) ≐ succ (var 0) :=
-            hsucc.wk.eqTrans ((condVal_zero his0).eqTrans ((condVal_one (isEq_of_eq Prf.hyp0)).eqTrans
-              (congrSucc Prf.hyp0).eqSymm))
-          have hle1 : Δ₀ ⊢[PRAAx] le (succ (var 0)) (bitSum B p₁ (succ (var 0)) + one) :=
-            le_congr (congrSucc Prf.hyp0).eqSymm (.eqRefl _) (le_add_left one _)
-          exact .orI₁ (.andI hstep hle1)
-        · let Δp := (var 0 ≐ succ (PTm.pred (var 0))) :: Δ
-          have htPos : Δp ⊢[PRAAx] le one (var 0) := Order.zero_lt_of_eq_succ Prf.hyp0
-          have hltN : Δp ⊢[PRAAx] lt (var 0) N₁ := Prf.hyp0.wk.wk
-          have hih := Prf.impE (Prf.impE (Prf.hyp1.wk.wk : Δp ⊢[PRAAx] invFm) (le_of_lt hltN)) htPos
-          have hbt : Δp ⊢[PRAAx] (inst2 B (var 0) p₁ ≐ zero) ⋎ (inst2 B (var 0) p₁ ≐ one) := by
-            have hs : Δp ⊢[PRAAx] .all (lt (var 0) (Syn.shift N₁) ⟶
-                (inst2 B (var 0) (Syn.shift p₁) ≐ zero) ⋎ (inst2 B (var 0) (Syn.shift p₁) ≐ one)) := by
-              simpa only [Δp, Δ, p₁, N₁, Fm.shift, Fm.subst_all, Fm.subst_imp, Fm.subst_or, Fm.subst_eq,
-                subst_lt, subst_inst2, PTm.subst_zero, subst_one, Syn.subst_var, Syn.up_zero,
-                subst_up_shift, subst_succ_eq_shift] using hbits.shift.wk.wk.wk.wk
-            have ha : Δp ⊢[PRAAx] lt (var 0) N₁ ⟶
-                (inst2 B (var 0) p₁ ≐ zero) ⋎ (inst2 B (var 0) p₁ ≐ one) := by
-              simpa only [Fm.subst_imp, Fm.subst_or, Fm.subst_eq, subst_lt, subst_inst2, PTm.subst_zero,
-                subst_one, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using hs.allE (var 0)
-            exact Prf.impE ha hltN
-          have hne0 : Δp ⊢[PRAAx] neg (var 0 ≐ zero) := Order.ne_symm (Common.ne_of_lt htPos)
-          refine .orE hih ?_ ?_
-          · let Δ₁ := (goodUnitPrefix B p₁ (var 0) ≐ var 0 ⋏ le (var 0) (bitSum B p₁ (var 0) + one)) :: Δp
-            have hft : Δ₁ ⊢[PRAAx] goodUnitPrefix B p₁ (var 0) ≐ var 0 := Prf.hyp0.andE₁
-            have hbound : Δ₁ ⊢[PRAAx] le (var 0) (bitSum B p₁ (var 0) + one) := Prf.hyp0.andE₂
-            have hnotlt : Δ₁ ⊢[PRAAx] isLt (goodUnitPrefix B p₁ (var 0)) (var 0) ≐ zero :=
-              isLt_of_le (Order.le_of_eq hft.eqSymm)
-            refine .orE hbt.wk ?_ ?_
-            · let Δz := (inst2 B (var 0) p₁ ≐ zero) :: Δ₁
-              have hstep : Δz ⊢[PRAAx] goodUnitPrefix B p₁ (succ (var 0)) ≐ var 0 :=
-                hsucc.wk.wk.wk.eqTrans
-                  ((condVal_zero hnotlt.wk).eqTrans
-                    ((condVal_zero (isEq_of_ne hne0.wk.wk)).eqTrans (condVal_one (isEq_of_eq Prf.hyp0))))
-              have h1 : Δz ⊢[PRAAx] le one (goodUnitPrefix B p₁ (succ (var 0))) :=
-                le_congr (.eqRefl one) hstep.eqSymm htPos.wk.wk
-              have h2 : Δz ⊢[PRAAx] lt (goodUnitPrefix B p₁ (succ (var 0))) (succ (var 0)) :=
-                lt_congr hstep.eqSymm (.eqRefl _) (Order.lt_succ_of_le (le_refl (var 0)))
-              have h3 : Δz ⊢[PRAAx] inst2 B (goodUnitPrefix B p₁ (succ (var 0))) p₁ ≐ zero :=
-                (congrInst2 B hstep (.eqRefl p₁)).eqTrans Prf.hyp0
-              exact .orI₂ (.andI h1 (.andI h2 h3))
-            · let Δo := (inst2 B (var 0) p₁ ≐ one) :: Δ₁
-              have hstep : Δo ⊢[PRAAx] goodUnitPrefix B p₁ (succ (var 0)) ≐ succ (var 0) :=
-                hsucc.wk.wk.wk.eqTrans
-                  ((condVal_zero hnotlt.wk).eqTrans
-                    ((condVal_zero (isEq_of_ne hne0.wk.wk)).eqTrans
-                      (condVal_zero (isEq_of_ne (Order.ne_symm (Common.ne_of_lt
-                        (lt_congr (.eqRefl zero) Prf.hyp0.eqSymm (zero_lt_succ zero))))))))
-              have hle' : Δo ⊢[PRAAx] le (succ (var 0)) (bitSum B p₁ (succ (var 0)) + one) := by
-                have hsum1 : Δo ⊢[PRAAx] bitSum B p₁ (succ (var 0)) + one ≐ (bitSum B p₁ (var 0) + one) + one :=
-                  (congrAdd (hbs.wk.wk.wk.eqTrans (congrAdd (.eqRefl _) Prf.hyp0)) (.eqRefl one)).eqTrans
-                    ((add_assoc _ _ _).eqTrans ((congrAdd (.eqRefl _) (add_comm one one)).eqTrans (add_assoc _ _ _).eqSymm))
-                exact le_congr (succ_eq_add_one (var 0)).eqSymm hsum1.eqSymm (add_le_add_right one hbound.wk)
-              exact .orI₁ (.andI hstep hle')
-          · let Δ₂ := (le one (goodUnitPrefix B p₁ (var 0)) ⋏
-                lt (goodUnitPrefix B p₁ (var 0)) (var 0) ⋏
-                inst2 B (goodUnitPrefix B p₁ (var 0)) p₁ ≐ zero) :: Δp
-            have h1 : Δ₂ ⊢[PRAAx] le one (goodUnitPrefix B p₁ (var 0)) := Prf.hyp0.andE₁
-            have h2 : Δ₂ ⊢[PRAAx] lt (goodUnitPrefix B p₁ (var 0)) (var 0) := Prf.hyp0.andE₂.andE₁
-            have h3 : Δ₂ ⊢[PRAAx] inst2 B (goodUnitPrefix B p₁ (var 0)) p₁ ≐ zero := Prf.hyp0.andE₂.andE₂
-            have hstep : Δ₂ ⊢[PRAAx] goodUnitPrefix B p₁ (succ (var 0)) ≐ goodUnitPrefix B p₁ (var 0) :=
-              hsucc.wk.wk.eqTrans (condVal_one (isLt_of_lt h2))
-            have h1' : Δ₂ ⊢[PRAAx] le one (goodUnitPrefix B p₁ (succ (var 0))) :=
-              le_congr (.eqRefl one) hstep.eqSymm h1
-            have h2' : Δ₂ ⊢[PRAAx] lt (goodUnitPrefix B p₁ (succ (var 0))) (succ (var 0)) :=
-              lt_congr hstep.eqSymm (.eqRefl _) (Order.lt_trans h2 (Order.lt_succ_of_le (le_refl (var 0))))
-            have h3' : Δ₂ ⊢[PRAAx] inst2 B (goodUnitPrefix B p₁ (succ (var 0))) p₁ ≐ zero :=
-              (congrInst2 B hstep (.eqRefl p₁)).eqTrans h3
-            exact .orI₂ (.andI h1' (.andI h2' h3'))
-      simpa only [invFm, p₁, N₁, Fm.subst_imp, Fm.subst_or, Fm.subst_and, subst_le, subst_lt,
-        Fm.subst_eq, subst_bitSum, subst_goodUnitPrefix, subst_inst2, PTm.subst_add,
-        PTm.subst_zero, PTm.subst_succ, subst_one, Syn.subst_var, Syn.repl_zero,
-        subst_repl_shift] using hGoal
-  have hN : Γ ⊢[PRAAx] (u ≐ N ⋏ le N (bitSum B param N + one)) ⋎
-      (le one u ⋏ lt u N ⋏ inst2 B u param ≐ zero) := by
-    have ha : Γ ⊢[PRAAx] le N N ⟶ le one N ⟶
-        ((u ≐ N ⋏ le N (bitSum B param N + one)) ⋎
-          (le one u ⋏ lt u N ⋏ inst2 B u param ≐ zero)) := by
-      simpa only [u, firstGoodUnit, invFm, p₁, N₁, Fm.subst_imp, Fm.subst_or, Fm.subst_and,
-        subst_le, subst_lt, Fm.subst_eq, subst_bitSum, subst_goodUnitPrefix, subst_inst2,
-        PTm.subst_add, PTm.subst_zero, subst_one, Syn.subst_var, Syn.inst_zero,
-        Syn.subst_inst_shift] using hall.allE N
-    exact Prf.impE (Prf.impE ha (le_refl N)) h1N
-  exact .orE hN (.botE _ (lt_irrefl N Fm.bot
-    (lt_of_le_of_lt (Prf.hyp0 : ((u ≐ N ⋏ le N (bitSum B param N + one)) :: Γ) ⊢[PRAAx] _).andE₂ hroom.wk)))
-    Prf.hyp0
+export LeanProofs.IPRA.Foundations.BitEnumeration
+  (bitSum subst_bitSum bitSum_congr bitSum_zero bitSum_succ bitSum_mono bitSum_zero_of_all_zero
+   nthBitPrefix nthBitPos subst_nthBitPrefix subst_nthBitPos nthBitPos_spec nthBitPos_strict_mono
+   goodUnitPrefix firstGoodUnit subst_goodUnitPrefix subst_firstGoodUnit firstGoodUnit_of_sum_lt firstGoodUnit_spec)
+export LeanProofs.IPRA.Analysis.RationalBitSelector
+  (bitSelector subst_bitSelector bitSelector_at integralRect_bitSelector matMul_bitSelector_at)
 
 /-- Bad residue bit: `1` iff `charMat a U m` has `p ∣ det` (including `det = 0`), `0` iff `det` is a `p`-unit. -/
 def badResidueBit (p U m a : PTm n) : PTm n :=
@@ -963,44 +498,31 @@ def nthBadResidue (p U m N idx : PTm n) : PTm n :=
 
 ipra_subst nthBadResidue [subst_nthBitPos, subst_badResidueParam]
 
+private theorem badResidueBody_binary (p U m N : PTm n) : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶
+      (inst2 badResidueBody (var 0) (Syn.shift (badResidueParam p U m)) ≐ zero) ⋎
+      (inst2 badResidueBody (var 0) (Syn.shift (badResidueParam p U m)) ≐ one)) := by
+  ipra_enter [_hi] using [subst_badResidueParam]
+  ipra_scope i _ Δ shifting [p, U, m]
+  have eq := badResidueBody_at (Γ := Δ) p' U' m' i
+  exact .orE (badResidueBit_zero_or_one p' U' m' i)
+    (.orI₁ (eq.wk.eqTrans Prf.hyp0)) (.orI₂ (eq.wk.eqTrans Prf.hyp0))
+
 theorem nthBadResidue_spec (p U m N idx : PTm n)
     (hidx : Γ ⊢[PRAAx] lt idx (badResidueCount p U m N)) :
     let a := nthBadResidue p U m N idx
     Γ ⊢[PRAAx] lt a N ⋏ badResidueCount p U m a ≐ idx ⋏ badResidueBit p U m a ≐ one := by
   intro a
-  have hbits : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶
-      (inst2 badResidueBody (var 0) (Syn.shift (badResidueParam p U m)) ≐ zero) ⋎
-      (inst2 badResidueBody (var 0) (Syn.shift (badResidueParam p U m)) ≐ one)) := by
-    refine .allI (.impI ?_)
-    let p₁ := Syn.shift p; let U₁ := Syn.shift U; let m₁ := Syn.shift m
-    let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-    have hbody := badResidueBody_at (Γ := Δ) p₁ U₁ m₁ (var 0)
-    have hc := badResidueBit_zero_or_one (Γ := Δ) p₁ U₁ m₁ (var 0)
-    have hres : Δ ⊢[PRAAx] (inst2 badResidueBody (var 0) (badResidueParam p₁ U₁ m₁) ≐ zero) ⋎
-        (inst2 badResidueBody (var 0) (badResidueParam p₁ U₁ m₁) ≐ one) :=
-      .orE hc (.orI₁ (hbody.wk.eqTrans Prf.hyp0)) (.orI₂ (hbody.wk.eqTrans Prf.hyp0))
-    simpa only [Δ, p₁, U₁, m₁, Syn.shift, subst_badResidueParam] using hres
-  have hs := nthBitPos_spec badResidueBody (badResidueParam p U m) N idx hbits hidx
+  have hs := nthBitPos_spec badResidueBody (badResidueParam p U m) N idx
+    (badResidueBody_binary p U m N) hidx
   have hbit1 : Γ ⊢[PRAAx] badResidueBit p U m a ≐ one :=
     (badResidueBody_at p U m a).eqSymm.eqTrans hs.andE₂.andE₂
   exact .andI hs.andE₁ (.andI hs.andE₂.andE₁ hbit1)
 
 theorem nthBadResidue_strict_mono (p U m N idx₁ idx₂ : PTm n)
     (h12 : Γ ⊢[PRAAx] lt idx₁ idx₂) (h2N : Γ ⊢[PRAAx] lt idx₂ (badResidueCount p U m N)) :
-    Γ ⊢[PRAAx] lt (nthBadResidue p U m N idx₁) (nthBadResidue p U m N idx₂) := by
-  have hbits : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶
-      (inst2 badResidueBody (var 0) (Syn.shift (badResidueParam p U m)) ≐ zero) ⋎
-      (inst2 badResidueBody (var 0) (Syn.shift (badResidueParam p U m)) ≐ one)) := by
-    refine .allI (.impI ?_)
-    let p₁ := Syn.shift p; let U₁ := Syn.shift U; let m₁ := Syn.shift m
-    let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-    have hbody := badResidueBody_at (Γ := Δ) p₁ U₁ m₁ (var 0)
-    have hc := badResidueBit_zero_or_one (Γ := Δ) p₁ U₁ m₁ (var 0)
-    have hres : Δ ⊢[PRAAx] (inst2 badResidueBody (var 0) (badResidueParam p₁ U₁ m₁) ≐ zero) ⋎
-        (inst2 badResidueBody (var 0) (badResidueParam p₁ U₁ m₁) ≐ one) :=
-      .orE hc (.orI₁ (hbody.wk.eqTrans Prf.hyp0)) (.orI₂ (hbody.wk.eqTrans Prf.hyp0))
-    simpa only [Δ, p₁, U₁, m₁, Syn.shift, subst_badResidueParam] using hres
-  exact nthBitPos_strict_mono badResidueBody (badResidueParam p U m) N idx₁ idx₂ hbits h12 h2N
+    Γ ⊢[PRAAx] lt (nthBadResidue p U m N idx₁) (nthBadResidue p U m N idx₂) :=
+  nthBitPos_strict_mono badResidueBody (badResidueParam p U m) N idx₁ idx₂
+    (badResidueBody_binary p U m N) h12 h2N
 
 /-! ## Section 2: Smith Last-Row Eigenvector Extraction -/
 
@@ -2509,21 +2031,9 @@ theorem exists_good_unit_single (p U m : PTm n) (hp : Γ ⊢[PRAAx] prime p)
       nonzero (scalarOfNat u) ⋏ ZT.eq (value p (scalarOfNat u)) (ZT.ofNat zero) ⋏
       unimodular p (charMat u U m) (localSmithInv p (charMat u U m) m) m := by
   intro u
-  have hbits : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift p) ⟶
-      (inst2 badResidueBody (var 0) (Syn.shift (badResidueParam p U m)) ≐ zero) ⋎
-      (inst2 badResidueBody (var 0) (Syn.shift (badResidueParam p U m)) ≐ one)) := by
-    refine .allI (.impI ?_)
-    let p₁ := Syn.shift p; let U₁ := Syn.shift U; let m₁ := Syn.shift m
-    have hAt : (lt (var 0) p₁ :: Γ.map Fm.shift) ⊢[PRAAx]
-        inst2 badResidueBody (var 0) (Syn.shift (badResidueParam p U m)) ≐
-          badResidueBit p₁ U₁ m₁ (var 0) := by
-      simpa only [p₁, U₁, m₁, subst_badResidueParam, Syn.shift] using
-        (badResidueBody_at (Γ := lt (var 0) p₁ :: Γ.map Fm.shift) p₁ U₁ m₁ (var 0))
-    refine .orE (badResidueBit_zero_or_one p₁ U₁ m₁ (var 0))
-      (.orI₁ (hAt.wk.eqTrans Prf.hyp0)) (.orI₂ (hAt.wk.eqTrans Prf.hyp0))
   have hroom : Γ ⊢[PRAAx] lt (badResidueCount p U m p + one) p :=
     lt_of_le_of_lt (add_le_add_right one (badResidueCount_le_dim p U m p hp hU (le_refl p))) hm
-  have hfg := firstGoodUnit_spec badResidueBody (badResidueParam p U m) p hbits hroom
+  have hfg := firstGoodUnit_of_sum_lt badResidueBody (badResidueParam p U m) p hroom
   have hgood : Γ ⊢[PRAAx] badResidueBit p U m u ≐ zero :=
     (badResidueBody_at p U m u).eqSymm.eqTrans hfg.andE₂.andE₂
   have hunit := scalarOfNat_unit p u hp hfg.andE₁ hfg.andE₂.andE₁
@@ -2692,18 +2202,6 @@ theorem exists_good_unit_pair (p U₁ U₂ m : PTm n) (hp : Γ ⊢[PRAAx] prime 
       unimodular p (charMat u U₁ m) (localSmithInv p (charMat u U₁ m) m) m ⋏
       unimodular p (charMat u U₂ m) (localSmithInv p (charMat u U₂ m) m) m := by
   intro u
-  have hbits : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift p) ⟶
-      (inst2 pairBadBody (var 0) (Syn.shift (pairBadParam p U₁ U₂ m)) ≐ zero) ⋎
-      (inst2 pairBadBody (var 0) (Syn.shift (pairBadParam p U₁ U₂ m)) ≐ one)) := by
-    refine .allI (.impI ?_)
-    let p₁ := Syn.shift p; let U₁' := Syn.shift U₁; let U₂' := Syn.shift U₂; let m₁ := Syn.shift m
-    have hAt : (lt (var 0) p₁ :: Γ.map Fm.shift) ⊢[PRAAx]
-        inst2 pairBadBody (var 0) (Syn.shift (pairBadParam p U₁ U₂ m)) ≐
-          pairBadBit p₁ U₁' U₂' m₁ (var 0) := by
-      simpa only [p₁, U₁', U₂', m₁, subst_pairBadParam, Syn.shift] using
-        (pairBadBody_at (Γ := lt (var 0) p₁ :: Γ.map Fm.shift) p₁ U₁' U₂' m₁ (var 0))
-    refine .orE (pairBadBit_zero_or_one p₁ U₁' U₂' m₁ (var 0))
-      (.orI₁ (hAt.wk.eqTrans Prf.hyp0)) (.orI₂ (hAt.wk.eqTrans Prf.hyp0))
   have hle1 := badResidueCount_le_dim p U₁ m p hp hU₁ (le_refl p)
   have hle2 := badResidueCount_le_dim p U₂ m p hp hU₂ (le_refl p)
   have hsum : Γ ⊢[PRAAx] le (bitSum pairBadBody (pairBadParam p U₁ U₂ m) p) (two * m) :=
@@ -2711,7 +2209,7 @@ theorem exists_good_unit_pair (p U₁ U₂ m : PTm n) (hp : Γ ⊢[PRAAx] prime 
       (le_trans (bitSum_pairBadBody_le p U₁ U₂ m p) (Common.add_le_add hle1 hle2))
   have hroom : Γ ⊢[PRAAx] lt (bitSum pairBadBody (pairBadParam p U₁ U₂ m) p + one) p :=
     lt_of_le_of_lt (add_le_add_right one hsum) hm
-  have hfg := firstGoodUnit_spec pairBadBody (pairBadParam p U₁ U₂ m) p hbits hroom
+  have hfg := firstGoodUnit_of_sum_lt pairBadBody (pairBadParam p U₁ U₂ m) p hroom
   have hzero : Γ ⊢[PRAAx] pairBadBit p U₁ U₂ m u ≐ zero :=
     (pairBadBody_at p U₁ U₂ m u).eqSymm.eqTrans hfg.andE₂.andE₂
   have hboth := pairBadBit_zero_imp p U₁ U₂ m u hzero
@@ -2723,9 +2221,6 @@ theorem exists_good_unit_pair (p U₁ U₂ m : PTm n) (hp : Γ ⊢[PRAAx] prime 
 
 /-! ## Section 5: Axiom Audit -/
 
-#print axioms bitSelector_at
-#print axioms integralRect_bitSelector
-#print axioms matMul_bitSelector_at
 #print axioms scalarOfNat_sub_unit_ne
 #print axioms bad_residue_left_eigenvector
 #print axioms eigenMatrix_indep_mod_p

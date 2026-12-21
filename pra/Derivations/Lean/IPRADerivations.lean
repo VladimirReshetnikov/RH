@@ -1254,6 +1254,7 @@ import IPRADerivations.Algebra.FiniteSeries.PackedTrace
 import IPRADerivations.Algebra.FiniteSeries.CyclicWeightedTrace
 import IPRADerivations.Algebra.FiniteSeries.CyclicSelection
 import IPRADerivations.Algebra.FiniteSeries.CyclicGridSelection
+import IPRADerivations.Foundations.BitEnumeration
 import IPRADerivations.Foundations.NumeralDivisors
 import IPRADerivations.Algebra.FiniteSeries.PowerDifferences
 import IPRADerivations.Algebra.FiniteSeries.CyclicDifferences
@@ -2760,6 +2761,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianKroneckerOperatio
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianMatrixQuotient
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianMatrixTransport
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.MatrixProductTactic
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBitSelector
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalDeterminantIteration
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixExpressions
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixProducts
