@@ -1,3 +1,6 @@
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.RewriteTactics
+import IPRADerivations.Core.SpecializeTactic
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixProducts
 import IPRADerivations.Core.Chain
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalStarAlgebraTraceForm
@@ -82,7 +85,7 @@ open RationalMatrixAlgebra
 open RationalBlockTriangular
   (zeroMat subst_zeroMat zeroMat_at matNeg subst_matNeg matAdd subst_matAdd matAdd_at
     transpose_identityMat determinant_transpose)
-open RationalElementaryMatrices (swapIdx swapIdx_r swapIdx_lt)
+open RationalElementaryMatrices (swapIdx_r swapIdx_lt)
 open RationalDeterminantGramMatrix (gramMatrix)
 open RationalPositiveDefiniteInverse
   (ratInv subst_ratInv ratInv_mul_right ratInv_mul_left ratInv_congr_matEq ratInv_matMul
@@ -672,244 +675,97 @@ theorem isBlockAlgMat_at {E uAlg u v h A r c : PTm n}
     (hA : Γ ⊢[PRAAx] isBlockAlgMat E uAlg u v h A)
     (hr : Γ ⊢[PRAAx] lt r u) (hc : Γ ⊢[PRAAx] lt c v) :
     Γ ⊢[PRAAx] inRegAlg E uAlg h (blk A r c h) := by
-  have h1 := hA.allE r
-  simp only [isBlockAlgMat, Fm.subst_all, Fm.subst_imp, subst_lt, subst_inRegAlg, subst_blk,
-    Syn.subst_var, up_var_zero, subst_up_shift, Syn.inst_zero, Syn.subst_inst_shift,
-    up_inst_var_one] at h1
-  have h2 := (h1.impE hr).allE c
-  simp only [Fm.subst_imp, subst_lt, subst_inRegAlg, subst_blk, Syn.subst_var, Syn.inst_zero,
-    Syn.subst_inst_shift] at h2
-  exact h2.impE hc
+  ipra_specialize hA at r as row with [hr] using [
+    isBlockAlgMat, subst_inRegAlg, subst_blk, up_var_zero, subst_up_shift, up_inst_var_one]
+  ipra_elim row at c with [hc] using [subst_inRegAlg, subst_blk]
+
+-- Enter the alternating row and column bounds. Shift all the algebra
+-- hypotheses together, then expose only the operation on the target block.
+local macro "ipra_block_entry " hr:ident hc:ident : tactic =>
+  `(tactic| (
+    ipra_enter_only [$hr:ident, $hc:ident] with * using [
+      List.map_cons, Syn.subst_var, fin_succ_zero_eq_one, subst_isBlockAlgMat, subst_matEq,
+      subst_isRatAlg, subst_isStarAlg, subst_inRegAlg, subst_nonzero,
+      subst_determinant, subst_blk, subst_basisTraceGram]
+    simp only [List.map_cons, Fm.shift, Syn.shift, subst_lt, Syn.subst_var,
+      fin_succ_zero_eq_one, PTm.subst_mul, subst_zeroMat, subst_identityMat,
+      subst_matAdd, subst_matSub, subst_scaleMat, subst_matNeg, subst_matKron,
+      subst_matMul, subst_blockSwapMat, subst_blockSchur, subst_starAdjoint,
+      subst_basisTraceGram]))
 
 theorem isBlockAlgMat_congr_matEq {E uAlg u v h A B : PTm n}
     (hAB : Γ ⊢[PRAAx] matEq A B (u * h) (v * h))
     (hA : Γ ⊢[PRAAx] isBlockAlgMat E uAlg u v h A) :
     Γ ⊢[PRAAx] isBlockAlgMat E uAlg u v h B := by
-  refine isBlockAlgMat_intro E uAlg u v h B ?_
-  let E₂ := Syn.shift (Syn.shift E); let uAlg₂ := Syn.shift (Syn.shift uAlg)
-  let u₂ := Syn.shift (Syn.shift u); let v₂ := Syn.shift (Syn.shift v)
-  let h₂ := Syn.shift (Syn.shift h); let A₂ := Syn.shift (Syn.shift A); let B₂ := Syn.shift (Syn.shift B)
-  let r : PTm (n + 2) := var 1; let c : PTm (n + 2) := var 0
-  let Δ := lt c v₂ :: lt r u₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hr : Δ ⊢[PRAAx] lt r u₂ := Prf.hyp1
-  have hc : Δ ⊢[PRAAx] lt c v₂ := Prf.hyp0
-  have hA₂ : Δ ⊢[PRAAx] isBlockAlgMat E₂ uAlg₂ u₂ v₂ h₂ A₂ := by
-    simpa only [Δ, E₂, uAlg₂, u₂, v₂, h₂, A₂, Fm.shift, List.map_map, Function.comp_apply,
-      subst_isBlockAlgMat, Syn.shift] using hA.shift.shift.wk.wk
-  have hAB₂ : Δ ⊢[PRAAx] matEq A₂ B₂ (u₂ * h₂) (v₂ * h₂) := by
-    simpa only [Δ, A₂, B₂, u₂, v₂, h₂, Fm.shift, List.map_map, Function.comp_apply,
-      subst_matEq, PTm.subst_mul, Syn.shift] using hAB.shift.shift.wk.wk
-  exact inRegAlg_congr_matEq (blk_congr_matEq hAB₂ hr hc) (isBlockAlgMat_at hA₂ hr hc)
+  ipra_block_entry hr hc
+  exact inRegAlg_congr_matEq (blk_congr_matEq hAB hr hc) (isBlockAlgMat_at hA hr hc)
 
 theorem isBlockAlgMat_congr_dims {E uAlg u u' v v' h h' A A' : PTm n}
     (hu : Γ ⊢[PRAAx] u ≐ u') (hv : Γ ⊢[PRAAx] v ≐ v')
     (hh : Γ ⊢[PRAAx] h ≐ h') (hA : Γ ⊢[PRAAx] A ≐ A')
     (hm : Γ ⊢[PRAAx] isBlockAlgMat E uAlg u v h A) :
     Γ ⊢[PRAAx] isBlockAlgMat E uAlg u' v' h' A' := by
-  refine isBlockAlgMat_intro E uAlg u' v' h' A' ?_
-  let E₂ := Syn.shift (Syn.shift E); let uAlg₂ := Syn.shift (Syn.shift uAlg)
-  let u₂ := Syn.shift (Syn.shift u); let u'₂ := Syn.shift (Syn.shift u')
-  let v₂ := Syn.shift (Syn.shift v); let v'₂ := Syn.shift (Syn.shift v')
-  let h₂ := Syn.shift (Syn.shift h); let h'₂ := Syn.shift (Syn.shift h')
-  let A₂ := Syn.shift (Syn.shift A); let A'₂ := Syn.shift (Syn.shift A')
-  let r : PTm (n + 2) := var 1; let c : PTm (n + 2) := var 0
-  let Δ := lt c v'₂ :: lt r u'₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hu₂ : Δ ⊢[PRAAx] u₂ ≐ u'₂ := by
-    simpa only [Δ, u₂, u'₂, Fm.shift, List.map_map, Function.comp_apply, Fm.subst_eq,
-      Syn.shift] using hu.shift.shift.wk.wk
-  have hv₂ : Δ ⊢[PRAAx] v₂ ≐ v'₂ := by
-    simpa only [Δ, v₂, v'₂, Fm.shift, List.map_map, Function.comp_apply, Fm.subst_eq,
-      Syn.shift] using hv.shift.shift.wk.wk
-  have hh₂ : Δ ⊢[PRAAx] h₂ ≐ h'₂ := by
-    simpa only [Δ, h₂, h'₂, Fm.shift, List.map_map, Function.comp_apply, Fm.subst_eq,
-      Syn.shift] using hh.shift.shift.wk.wk
-  have hA₂ : Δ ⊢[PRAAx] A₂ ≐ A'₂ := by
-    simpa only [Δ, A₂, A'₂, Fm.shift, List.map_map, Function.comp_apply, Fm.subst_eq,
-      Syn.shift] using hA.shift.shift.wk.wk
-  have hm₂ : Δ ⊢[PRAAx] isBlockAlgMat E₂ uAlg₂ u₂ v₂ h₂ A₂ := by
-    simpa only [Δ, E₂, uAlg₂, u₂, v₂, h₂, A₂, Fm.shift, List.map_map, Function.comp_apply,
-      subst_isBlockAlgMat, Syn.shift] using hm.shift.shift.wk.wk
-  have hr : Δ ⊢[PRAAx] lt r u₂ := le_congr (.eqRefl (succ r)) hu₂.eqSymm (Prf.hyp1 : Δ ⊢[PRAAx] _)
-  have hc : Δ ⊢[PRAAx] lt c v₂ := le_congr (.eqRefl (succ c)) hv₂.eqSymm (Prf.hyp0 : Δ ⊢[PRAAx] _)
-  let s : Fin 4 → PTm (n + 2) := fun i =>
-    match i.1 with | 0 => E₂ | 1 => uAlg₂ | 2 => h₂ | _ => blk A₂ r c h₂
-  let t : Fin 4 → PTm (n + 2) := fun i =>
-    match i.1 with | 0 => E₂ | 1 => uAlg₂ | 2 => h'₂ | _ => blk A'₂ r c h'₂
-  have hs : (inRegAlg (var 0) (var 1) (var 2) (var 3) : Fm PTm 4).subst s =
-      inRegAlg E₂ uAlg₂ h₂ (blk A₂ r c h₂) := by
-    simp only [subst_inRegAlg, Syn.subst_var]; rfl
-  have ht : (inRegAlg (var 0) (var 1) (var 2) (var 3) : Fm PTm 4).subst t =
-      inRegAlg E₂ uAlg₂ h'₂ (blk A'₂ r c h'₂) := by
-    simp only [subst_inRegAlg, Syn.subst_var]; rfl
-  have hSub : Δ ⊢[PRAAx] (inRegAlg (var 0) (var 1) (var 2) (var 3) : Fm PTm 4).subst t :=
-    Prf.eqSubst (inRegAlg (var 0) (var 1) (var 2) (var 3) : Fm PTm 4) s t
-      (fun i => by
-        fin_cases i
-        · exact .eqRefl E₂
-        · exact .eqRefl uAlg₂
-        · exact hh₂
-        · exact blk_congr hA₂ (.eqRefl r) (.eqRefl c) hh₂)
-      (hs.symm ▸ isBlockAlgMat_at hm₂ hr hc)
-  exact ht ▸ hSub
+  ipra_transport hm with [hu, hv, hh, hA] using [subst_isBlockAlgMat]
 
 theorem isBlockAlgMat_zero (E uAlg u v h : PTm n) :
     Γ ⊢[PRAAx] isBlockAlgMat E uAlg u v h (zeroMat (u * h) (v * h)) := by
-  refine isBlockAlgMat_intro E uAlg u v h (zeroMat (u * h) (v * h)) ?_
-  let E₂ := Syn.shift (Syn.shift E); let uAlg₂ := Syn.shift (Syn.shift uAlg)
-  let u₂ := Syn.shift (Syn.shift u); let v₂ := Syn.shift (Syn.shift v); let h₂ := Syn.shift (Syn.shift h)
-  let r : PTm (n + 2) := var 1; let c : PTm (n + 2) := var 0
-  let Δ := lt c v₂ :: lt r u₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hr : Δ ⊢[PRAAx] lt r u₂ := Prf.hyp1
-  have hc : Δ ⊢[PRAAx] lt c v₂ := Prf.hyp0
-  have hMain := inRegAlg_congr_matEq (matEq_symm (blk_zeroMat u₂ v₂ h₂ r c hr hc))
-    (inRegAlg_zero E₂ uAlg₂ h₂)
-  simpa only [Δ, E₂, uAlg₂, u₂, v₂, h₂, r, c, Syn.shift, subst_blk, subst_zeroMat,
-    PTm.subst_mul] using hMain
+  ipra_block_entry hr hc
+  exact inRegAlg_congr_matEq (matEq_symm (blk_zeroMat _ _ _ _ _ hr hc)) (inRegAlg_zero _ _ _)
 
 theorem isBlockAlgMat_id (E uAlg u h : PTm n) (hAlg : Γ ⊢[PRAAx] isRatAlg E uAlg h) :
     Γ ⊢[PRAAx] isBlockAlgMat E uAlg u u h (identityMat (u * h)) := by
-  refine isBlockAlgMat_intro E uAlg u u h (identityMat (u * h)) ?_
-  let E₂ := Syn.shift (Syn.shift E); let uAlg₂ := Syn.shift (Syn.shift uAlg)
-  let u₂ := Syn.shift (Syn.shift u); let h₂ := Syn.shift (Syn.shift h)
-  let r : PTm (n + 2) := var 1; let c : PTm (n + 2) := var 0
-  let Δ := lt c u₂ :: lt r u₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hr : Δ ⊢[PRAAx] lt r u₂ := Prf.hyp1
-  have hc : Δ ⊢[PRAAx] lt c u₂ := Prf.hyp0
-  have hAlg₂ : Δ ⊢[PRAAx] isRatAlg E₂ uAlg₂ h₂ := by
-    simpa only [Δ, E₂, uAlg₂, h₂, Fm.shift, List.map_map, Function.comp_apply, subst_isRatAlg, Syn.shift] using
-      hAlg.shift.shift.wk.wk
-  have hMain : Δ ⊢[PRAAx] inRegAlg E₂ uAlg₂ h₂ (blk (identityMat (u₂ * h₂)) r c h₂) := by
-    refine .orE (eq_or_ne r c) ?_ ?_
-    · exact inRegAlg_congr_matEq (matEq_symm (blk_identityMat_diag u₂ h₂ r c hr.wk Prf.hyp0))
-        (inRegAlg_id E₂ uAlg₂ h₂ hAlg₂.wk)
-    · exact inRegAlg_congr_matEq (matEq_symm (blk_identityMat_off u₂ h₂ r c hr.wk hc.wk Prf.hyp0))
-        (inRegAlg_zero E₂ uAlg₂ h₂)
-  simpa only [Δ, E₂, uAlg₂, u₂, h₂, r, c, Syn.shift, subst_blk, subst_identityMat, PTm.subst_mul] using hMain
+  ipra_block_entry hr hc
+  refine .orE (eq_or_ne (var 1) (var 0)) ?_ ?_
+  · exact inRegAlg_congr_matEq (matEq_symm (blk_identityMat_diag _ _ _ _ hr.wk Prf.hyp0))
+      (inRegAlg_id _ _ _ hAlg.wk)
+  · exact inRegAlg_congr_matEq (matEq_symm (blk_identityMat_off _ _ _ _ hr.wk hc.wk Prf.hyp0))
+      (inRegAlg_zero _ _ _)
 
 theorem isBlockAlgMat_add {E uAlg u v h A B : PTm n}
     (hA : Γ ⊢[PRAAx] isBlockAlgMat E uAlg u v h A)
     (hB : Γ ⊢[PRAAx] isBlockAlgMat E uAlg u v h B) :
     Γ ⊢[PRAAx] isBlockAlgMat E uAlg u v h (matAdd A B (u * h) (v * h)) := by
-  refine isBlockAlgMat_intro E uAlg u v h (matAdd A B (u * h) (v * h)) ?_
-  let E₂ := Syn.shift (Syn.shift E); let uAlg₂ := Syn.shift (Syn.shift uAlg)
-  let u₂ := Syn.shift (Syn.shift u); let v₂ := Syn.shift (Syn.shift v); let h₂ := Syn.shift (Syn.shift h)
-  let A₂ := Syn.shift (Syn.shift A); let B₂ := Syn.shift (Syn.shift B)
-  let r : PTm (n + 2) := var 1; let c : PTm (n + 2) := var 0
-  let Δ := lt c v₂ :: lt r u₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hr : Δ ⊢[PRAAx] lt r u₂ := Prf.hyp1
-  have hc : Δ ⊢[PRAAx] lt c v₂ := Prf.hyp0
-  have hA₂ : Δ ⊢[PRAAx] isBlockAlgMat E₂ uAlg₂ u₂ v₂ h₂ A₂ := by
-    simpa only [Δ, E₂, uAlg₂, u₂, v₂, h₂, A₂, Fm.shift, List.map_map, Function.comp_apply,
-      subst_isBlockAlgMat, Syn.shift] using hA.shift.shift.wk.wk
-  have hB₂ : Δ ⊢[PRAAx] isBlockAlgMat E₂ uAlg₂ u₂ v₂ h₂ B₂ := by
-    simpa only [Δ, E₂, uAlg₂, u₂, v₂, h₂, B₂, Fm.shift, List.map_map, Function.comp_apply,
-      subst_isBlockAlgMat, Syn.shift] using hB.shift.shift.wk.wk
-  have hMain := inRegAlg_congr_matEq (matEq_symm (blk_matAdd A₂ B₂ u₂ v₂ h₂ r c hr hc))
-    (inRegAlg_add (isBlockAlgMat_at hA₂ hr hc) (isBlockAlgMat_at hB₂ hr hc))
-  simpa only [Δ, E₂, uAlg₂, u₂, v₂, h₂, A₂, B₂, r, c, Syn.shift, subst_blk, subst_matAdd, PTm.subst_mul] using hMain
+  ipra_block_entry hr hc
+  exact inRegAlg_congr_matEq (matEq_symm (blk_matAdd _ _ _ _ _ _ _ hr hc))
+    (inRegAlg_add (isBlockAlgMat_at hA hr hc) (isBlockAlgMat_at hB hr hc))
 
 theorem isBlockAlgMat_scale (s : PTm n) {E uAlg u v h A : PTm n}
     (hA : Γ ⊢[PRAAx] isBlockAlgMat E uAlg u v h A) :
     Γ ⊢[PRAAx] isBlockAlgMat E uAlg u v h (scaleMat s A (u * h) (v * h)) := by
-  refine isBlockAlgMat_intro E uAlg u v h (scaleMat s A (u * h) (v * h)) ?_
-  let s₂ := Syn.shift (Syn.shift s); let E₂ := Syn.shift (Syn.shift E); let uAlg₂ := Syn.shift (Syn.shift uAlg)
-  let u₂ := Syn.shift (Syn.shift u); let v₂ := Syn.shift (Syn.shift v); let h₂ := Syn.shift (Syn.shift h)
-  let A₂ := Syn.shift (Syn.shift A)
-  let r : PTm (n + 2) := var 1; let c : PTm (n + 2) := var 0
-  let Δ := lt c v₂ :: lt r u₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hr : Δ ⊢[PRAAx] lt r u₂ := Prf.hyp1
-  have hc : Δ ⊢[PRAAx] lt c v₂ := Prf.hyp0
-  have hA₂ : Δ ⊢[PRAAx] isBlockAlgMat E₂ uAlg₂ u₂ v₂ h₂ A₂ := by
-    simpa only [Δ, E₂, uAlg₂, u₂, v₂, h₂, A₂, Fm.shift, List.map_map, Function.comp_apply,
-      subst_isBlockAlgMat, Syn.shift] using hA.shift.shift.wk.wk
-  have hMain := inRegAlg_congr_matEq (matEq_symm (blk_scaleMat s₂ A₂ u₂ v₂ h₂ r c hr hc))
-    (inRegAlg_scale s₂ (isBlockAlgMat_at hA₂ hr hc))
-  simpa only [Δ, s₂, E₂, uAlg₂, u₂, v₂, h₂, A₂, r, c, Syn.shift, subst_blk, subst_scaleMat,
-    PTm.subst_mul] using hMain
+  ipra_block_entry hr hc
+  exact inRegAlg_congr_matEq (matEq_symm (blk_scaleMat _ _ _ _ _ _ _ hr hc))
+    (inRegAlg_scale _ (isBlockAlgMat_at hA hr hc))
 
 theorem isBlockAlgMat_neg {E uAlg u v h A : PTm n}
     (hA : Γ ⊢[PRAAx] isBlockAlgMat E uAlg u v h A) :
     Γ ⊢[PRAAx] isBlockAlgMat E uAlg u v h (matNeg A (u * h) (v * h)) := by
-  refine isBlockAlgMat_intro E uAlg u v h (matNeg A (u * h) (v * h)) ?_
-  let E₂ := Syn.shift (Syn.shift E); let uAlg₂ := Syn.shift (Syn.shift uAlg)
-  let u₂ := Syn.shift (Syn.shift u); let v₂ := Syn.shift (Syn.shift v); let h₂ := Syn.shift (Syn.shift h)
-  let A₂ := Syn.shift (Syn.shift A)
-  let r : PTm (n + 2) := var 1; let c : PTm (n + 2) := var 0
-  let Δ := lt c v₂ :: lt r u₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hr : Δ ⊢[PRAAx] lt r u₂ := Prf.hyp1
-  have hc : Δ ⊢[PRAAx] lt c v₂ := Prf.hyp0
-  have hA₂ : Δ ⊢[PRAAx] isBlockAlgMat E₂ uAlg₂ u₂ v₂ h₂ A₂ := by
-    simpa only [Δ, E₂, uAlg₂, u₂, v₂, h₂, A₂, Fm.shift, List.map_map, Function.comp_apply,
-      subst_isBlockAlgMat, Syn.shift] using hA.shift.shift.wk.wk
-  have hMain := inRegAlg_congr_matEq (matEq_symm (blk_matNeg A₂ u₂ v₂ h₂ r c hr hc))
-    (inRegAlg_neg (isBlockAlgMat_at hA₂ hr hc))
-  simpa only [Δ, E₂, uAlg₂, u₂, v₂, h₂, A₂, r, c, Syn.shift, subst_blk, subst_matNeg, PTm.subst_mul] using hMain
+  ipra_block_entry hr hc
+  exact inRegAlg_congr_matEq (matEq_symm (blk_matNeg _ _ _ _ _ _ hr hc))
+    (inRegAlg_neg (isBlockAlgMat_at hA hr hc))
 
 theorem isBlockAlgMat_sub {E uAlg u v h A B : PTm n}
     (hA : Γ ⊢[PRAAx] isBlockAlgMat E uAlg u v h A)
     (hB : Γ ⊢[PRAAx] isBlockAlgMat E uAlg u v h B) :
     Γ ⊢[PRAAx] isBlockAlgMat E uAlg u v h (matSub A B (u * h) (v * h)) := by
-  refine isBlockAlgMat_intro E uAlg u v h (matSub A B (u * h) (v * h)) ?_
-  let E₂ := Syn.shift (Syn.shift E); let uAlg₂ := Syn.shift (Syn.shift uAlg)
-  let u₂ := Syn.shift (Syn.shift u); let v₂ := Syn.shift (Syn.shift v); let h₂ := Syn.shift (Syn.shift h)
-  let A₂ := Syn.shift (Syn.shift A); let B₂ := Syn.shift (Syn.shift B)
-  let r : PTm (n + 2) := var 1; let c : PTm (n + 2) := var 0
-  let Δ := lt c v₂ :: lt r u₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hr : Δ ⊢[PRAAx] lt r u₂ := Prf.hyp1
-  have hc : Δ ⊢[PRAAx] lt c v₂ := Prf.hyp0
-  have hA₂ : Δ ⊢[PRAAx] isBlockAlgMat E₂ uAlg₂ u₂ v₂ h₂ A₂ := by
-    simpa only [Δ, E₂, uAlg₂, u₂, v₂, h₂, A₂, Fm.shift, List.map_map, Function.comp_apply,
-      subst_isBlockAlgMat, Syn.shift] using hA.shift.shift.wk.wk
-  have hB₂ : Δ ⊢[PRAAx] isBlockAlgMat E₂ uAlg₂ u₂ v₂ h₂ B₂ := by
-    simpa only [Δ, E₂, uAlg₂, u₂, v₂, h₂, B₂, Fm.shift, List.map_map, Function.comp_apply,
-      subst_isBlockAlgMat, Syn.shift] using hB.shift.shift.wk.wk
-  have hMain := inRegAlg_congr_matEq (matEq_symm (blk_matSub A₂ B₂ u₂ v₂ h₂ r c hr hc))
-    (inRegAlg_sub (isBlockAlgMat_at hA₂ hr hc) (isBlockAlgMat_at hB₂ hr hc))
-  simpa only [Δ, E₂, uAlg₂, u₂, v₂, h₂, A₂, B₂, r, c, Syn.shift, subst_blk, subst_matSub, PTm.subst_mul] using hMain
+  ipra_block_entry hr hc
+  exact inRegAlg_congr_matEq (matEq_symm (blk_matSub _ _ _ _ _ _ _ hr hc))
+    (inRegAlg_sub (isBlockAlgMat_at hA hr hc) (isBlockAlgMat_at hB hr hc))
 
 theorem isBlockAlgMat_matKron (M X : PTm n) (E uAlg u v h : PTm n)
     (hX : Γ ⊢[PRAAx] inRegAlg E uAlg h X) :
     Γ ⊢[PRAAx] isBlockAlgMat E uAlg u v h (matKron M X u v h h) := by
-  refine isBlockAlgMat_intro E uAlg u v h (matKron M X u v h h) ?_
-  let M₂ := Syn.shift (Syn.shift M); let X₂ := Syn.shift (Syn.shift X)
-  let E₂ := Syn.shift (Syn.shift E); let uAlg₂ := Syn.shift (Syn.shift uAlg)
-  let u₂ := Syn.shift (Syn.shift u); let v₂ := Syn.shift (Syn.shift v); let h₂ := Syn.shift (Syn.shift h)
-  let r : PTm (n + 2) := var 1; let c : PTm (n + 2) := var 0
-  let Δ := lt c v₂ :: lt r u₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hX₂ : Δ ⊢[PRAAx] inRegAlg E₂ uAlg₂ h₂ X₂ := by
-    simpa only [Δ, E₂, uAlg₂, h₂, X₂, Fm.shift, List.map_map, Function.comp_apply,
-      subst_inRegAlg, Syn.shift] using hX.shift.shift.wk.wk
-  have hMain := inRegAlg_congr_matEq (matEq_symm (blk_matKron M₂ X₂ u₂ v₂ h₂ r c Prf.hyp1 Prf.hyp0))
-    (inRegAlg_scale (cell M₂ r c) hX₂)
-  simpa only [Δ, M₂, X₂, E₂, uAlg₂, u₂, v₂, h₂, r, c, Syn.shift, subst_blk, subst_matKron] using hMain
+  ipra_block_entry hr hc
+  exact inRegAlg_congr_matEq (matEq_symm (blk_matKron _ _ _ _ _ _ _ hr hc))
+    (inRegAlg_scale _ hX)
 
 theorem isBlockAlgMat_blockSwap_left (E uAlg u v h r₀ s₀ A : PTm n)
     (hr₀ : Γ ⊢[PRAAx] lt r₀ u) (hs₀ : Γ ⊢[PRAAx] lt s₀ u)
     (hA : Γ ⊢[PRAAx] isBlockAlgMat E uAlg u v h A) :
     Γ ⊢[PRAAx] isBlockAlgMat E uAlg u v h
       (matMul (blockSwapMat u h r₀ s₀) A (u * h) (u * h) (v * h)) := by
-  refine isBlockAlgMat_intro E uAlg u v h (matMul (blockSwapMat u h r₀ s₀) A (u * h) (u * h) (v * h)) ?_
-  let E₂ := Syn.shift (Syn.shift E); let uAlg₂ := Syn.shift (Syn.shift uAlg)
-  let u₂ := Syn.shift (Syn.shift u); let v₂ := Syn.shift (Syn.shift v); let h₂ := Syn.shift (Syn.shift h)
-  let r₀₂ := Syn.shift (Syn.shift r₀); let s₀₂ := Syn.shift (Syn.shift s₀); let A₂ := Syn.shift (Syn.shift A)
-  let r : PTm (n + 2) := var 1; let c : PTm (n + 2) := var 0
-  let Δ := lt c v₂ :: lt r u₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hr : Δ ⊢[PRAAx] lt r u₂ := Prf.hyp1
-  have hc : Δ ⊢[PRAAx] lt c v₂ := Prf.hyp0
-  have hr₀₂ : Δ ⊢[PRAAx] lt r₀₂ u₂ := by
-    simpa only [Δ, r₀₂, u₂, Fm.shift, List.map_map, Function.comp_apply, subst_lt, Syn.shift] using
-      hr₀.shift.shift.wk.wk
-  have hs₀₂ : Δ ⊢[PRAAx] lt s₀₂ u₂ := by
-    simpa only [Δ, s₀₂, u₂, Fm.shift, List.map_map, Function.comp_apply, subst_lt, Syn.shift] using
-      hs₀.shift.shift.wk.wk
-  have hA₂ : Δ ⊢[PRAAx] isBlockAlgMat E₂ uAlg₂ u₂ v₂ h₂ A₂ := by
-    simpa only [Δ, E₂, uAlg₂, u₂, v₂, h₂, A₂, Fm.shift, List.map_map, Function.comp_apply,
-      subst_isBlockAlgMat, Syn.shift] using hA.shift.shift.wk.wk
-  have hlt : Δ ⊢[PRAAx] lt (swapIdx r₀₂ s₀₂ r) u₂ := swapIdx_lt r₀₂ s₀₂ r u₂ hr₀₂ hs₀₂ hr
-  have hBlk := isBlockAlgMat_at hA₂ hlt hc
-  have hSwap := blk_blockSwap_left A₂ u₂ v₂ h₂ r₀₂ s₀₂ r c hr₀₂ hs₀₂ hr hc
-  simpa only [Δ, E₂, uAlg₂, u₂, v₂, h₂, r₀₂, s₀₂, A₂, r, c, Syn.shift, subst_blk, subst_matMul,
-    subst_blockSwapMat, PTm.subst_mul] using inRegAlg_congr_matEq (matEq_symm hSwap) hBlk
+  ipra_block_entry hr hc
+  exact inRegAlg_congr_matEq (matEq_symm (blk_blockSwap_left _ _ _ _ _ _ _ _ hr₀ hs₀ hr hc))
+    (isBlockAlgMat_at hA (swapIdx_lt _ _ _ _ hr₀ hs₀ hr) hc)
 
 private def blkProdSumBaseBody : PTm 1 := zeroMat (sndT (sndT (var 0))) (sndT (sndT (var 0)))
 
@@ -1172,35 +1028,14 @@ theorem isBlockAlgMat_blockSchur {E uAlg v h A : PTm n}
     (hA : Γ ⊢[PRAAx] isBlockAlgMat E uAlg (succ v) (succ v) h A)
     (hP : Γ ⊢[PRAAx] nonzero (determinant (blk A zero zero h) h)) :
     Γ ⊢[PRAAx] isBlockAlgMat E uAlg v v h (blockSchur A h (v * h)) := by
-  refine isBlockAlgMat_intro E uAlg v v h (blockSchur A h (v * h)) ?_
-  let E₂ := Syn.shift (Syn.shift E); let uAlg₂ := Syn.shift (Syn.shift uAlg)
-  let v₂ := Syn.shift (Syn.shift v); let h₂ := Syn.shift (Syn.shift h); let A₂ := Syn.shift (Syn.shift A)
-  let r : PTm (n + 2) := var 1; let c : PTm (n + 2) := var 0
-  let Δ := lt c v₂ :: lt r v₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hr : Δ ⊢[PRAAx] lt r v₂ := Prf.hyp1
-  have hc : Δ ⊢[PRAAx] lt c v₂ := Prf.hyp0
-  have hAlg₂ : Δ ⊢[PRAAx] isRatAlg E₂ uAlg₂ h₂ := by
-    simpa only [Δ, E₂, uAlg₂, h₂, Fm.shift, List.map_map, Function.comp_apply, subst_isRatAlg, Syn.shift] using
-      hAlg.shift.shift.wk.wk
-  have hA₂ : Δ ⊢[PRAAx] isBlockAlgMat E₂ uAlg₂ (succ v₂) (succ v₂) h₂ A₂ := by
-    simpa only [Δ, E₂, uAlg₂, v₂, h₂, A₂, Fm.shift, List.map_map, Function.comp_apply,
-      subst_isBlockAlgMat, PTm.subst_succ, Syn.shift] using hA.shift.shift.wk.wk
-  have hP₂ : Δ ⊢[PRAAx] nonzero (determinant (blk A₂ zero zero h₂) h₂) := by
-    simpa only [Δ, A₂, h₂, Fm.shift, List.map_map, Function.comp_apply, subst_nonzero,
-      subst_determinant, subst_blk, PTm.subst_zero, Syn.shift] using hP.shift.shift.wk.wk
-  have h0lt : Δ ⊢[PRAAx] lt zero (succ v₂) := Common.one_le_succ v₂
-  have h11 := isBlockAlgMat_at hA₂ h0lt h0lt
-  have h22 := isBlockAlgMat_at hA₂ (Order.succ_le_succ hr) (Order.succ_le_succ hc)
-  have h21 := isBlockAlgMat_at hA₂ (Order.succ_le_succ hr) h0lt
-  have h12 := isBlockAlgMat_at hA₂ h0lt (Order.succ_le_succ hc)
-  have hIn : Δ ⊢[PRAAx] inRegAlg E₂ uAlg₂ h₂
-      (matSub (blk A₂ (succ r) (succ c) h₂)
-        (matMul (matMul (blk A₂ (succ r) zero h₂) (ratInv (blk A₂ zero zero h₂) h₂) h₂ h₂ h₂)
-          (blk A₂ zero (succ c) h₂) h₂ h₂ h₂) h₂ h₂) :=
-    inRegAlg_sub h22 (inRegAlg_mul hAlg₂ (inRegAlg_mul hAlg₂ h21 (inRegAlg_ratInv hAlg₂ h11 hP₂)) h12)
-  have hBlk := blk_blockSchur A₂ v₂ h₂ r c hr hc
-  simpa only [Δ, E₂, uAlg₂, v₂, h₂, A₂, r, c, Syn.shift, subst_blk, subst_blockSchur,
-    PTm.subst_mul] using inRegAlg_congr_matEq (matEq_symm hBlk) hIn
+  ipra_block_entry hr hc
+  have diag := isBlockAlgMat_at hA (Common.one_le_succ _) (Common.one_le_succ _)
+  have lower := isBlockAlgMat_at hA (Order.succ_le_succ hr) (Common.one_le_succ _)
+  have upper := isBlockAlgMat_at hA (Common.one_le_succ _) (Order.succ_le_succ hc)
+  have rest := isBlockAlgMat_at hA (Order.succ_le_succ hr) (Order.succ_le_succ hc)
+  exact inRegAlg_congr_matEq (matEq_symm (blk_blockSchur _ _ _ _ _ hr hc))
+    (inRegAlg_sub rest (inRegAlg_mul hAlg
+      (inRegAlg_mul hAlg lower (inRegAlg_ratInv hAlg diag hP)) upper))
 
 /-- Over a commutative rational algebra, an `(u * h) × (v * h)` matrix `A` is a block-algebra matrix
 iff `A` intertwines `(I_v ⊗ E_k)` and `(I_u ⊗ E_k)` for every basis matrix `E_k` (`k < h`). -/
@@ -1356,37 +1191,25 @@ theorem isBlockAlgMat_ratInv {E uAlg v h A : PTm n}
   have hMain := matEq_trans p6 (matEq_trans p7 (matEq_trans p8 (matEq_trans p9 (matEq_trans p10 (matEq_trans p11 p12)))))
   simpa only [Δ, Ainv, Mk, m, E₁, v₁, h₁, A₁, k, Syn.shift, subst_ratInv, PTm.subst_mul] using hMain
 
+/-- Reading a block of the metric adjoint exchanges the indices and applies the algebra involution. -/
+theorem blk_starAdjoint_of_isBlockAlgMat {E uAlg C u v h B r c : PTm n}
+    (hS : Γ ⊢[PRAAx] isStarAlg E uAlg C h)
+    (hT : Γ ⊢[PRAAx] nonzero (determinant (basisTraceGram E C h) h))
+    (hB : Γ ⊢[PRAAx] isBlockAlgMat E uAlg u v h B)
+    (hr : Γ ⊢[PRAAx] lt r v) (hc : Γ ⊢[PRAAx] lt c u) :
+    Γ ⊢[PRAAx] matEq (blk (starAdjoint (basisTraceGram E C h) B u v h) r c h)
+      (regRep E h (algStar C h (algCoords (blk B c r h) uAlg h))) h h :=
+  blk_starAdjoint_regRep E uAlg C _ B u v h r c _ hS (matEq_refl _ h h) hT hr hc
+    (isBlockAlgMat_at hB hc hr)
+
 theorem isBlockAlgMat_starAdjoint {E uAlg C u v h B : PTm n}
     (hS : Γ ⊢[PRAAx] isStarAlg E uAlg C h)
     (hT : Γ ⊢[PRAAx] nonzero (determinant (basisTraceGram E C h) h))
     (hB : Γ ⊢[PRAAx] isBlockAlgMat E uAlg u v h B) :
     Γ ⊢[PRAAx] isBlockAlgMat E uAlg v u h (starAdjoint (basisTraceGram E C h) B u v h) := by
-  refine isBlockAlgMat_intro E uAlg v u h (starAdjoint (basisTraceGram E C h) B u v h) ?_
-  let E₂ := Syn.shift (Syn.shift E); let uAlg₂ := Syn.shift (Syn.shift uAlg); let C₂ := Syn.shift (Syn.shift C)
-  let u₂ := Syn.shift (Syn.shift u); let v₂ := Syn.shift (Syn.shift v); let h₂ := Syn.shift (Syn.shift h)
-  let B₂ := Syn.shift (Syn.shift B)
-  let r : PTm (n + 2) := var 1; let c : PTm (n + 2) := var 0
-  let Δ := lt c u₂ :: lt r v₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hr : Δ ⊢[PRAAx] lt r v₂ := Prf.hyp1
-  have hc : Δ ⊢[PRAAx] lt c u₂ := Prf.hyp0
-  have hS₂ : Δ ⊢[PRAAx] isStarAlg E₂ uAlg₂ C₂ h₂ := by
-    simpa only [Δ, E₂, uAlg₂, C₂, h₂, Fm.shift, List.map_map, Function.comp_apply,
-      subst_isStarAlg, Syn.shift] using hS.shift.shift.wk.wk
-  have hT₂ : Δ ⊢[PRAAx] nonzero (determinant (basisTraceGram E₂ C₂ h₂) h₂) := by
-    simpa only [Δ, E₂, C₂, h₂, Fm.shift, List.map_map, Function.comp_apply, subst_nonzero,
-      subst_determinant, subst_basisTraceGram, Syn.shift] using hT.shift.shift.wk.wk
-  have hB₂ : Δ ⊢[PRAAx] isBlockAlgMat E₂ uAlg₂ u₂ v₂ h₂ B₂ := by
-    simpa only [Δ, E₂, uAlg₂, u₂, v₂, h₂, B₂, Fm.shift, List.map_map, Function.comp_apply,
-      subst_isBlockAlgMat, Syn.shift] using hB.shift.shift.wk.wk
-  let T₀ := basisTraceGram E₂ C₂ h₂
-  let x := algCoords (blk B₂ c r h₂) uAlg₂ h₂
-  have hBlkEq := isBlockAlgMat_at hB₂ hc hr
-  have hStarBlk := blk_starAdjoint_regRep E₂ uAlg₂ C₂ T₀ B₂ u₂ v₂ h₂ r c x hS₂
-    (matEq_refl T₀ h₂ h₂) hT₂ hr hc hBlkEq
-  have hMain := inRegAlg_congr_matEq (matEq_symm hStarBlk)
-    (inRegAlg_regRep E₂ uAlg₂ h₂ (algStar C₂ h₂ x) hS₂.andE₁.andE₁)
-  simpa only [Δ, T₀, E₂, uAlg₂, C₂, u₂, v₂, h₂, B₂, r, c, Syn.shift, subst_blk,
-    subst_starAdjoint, subst_basisTraceGram] using hMain
+  ipra_block_entry hr hc
+  exact inRegAlg_congr_matEq (matEq_symm (blk_starAdjoint_of_isBlockAlgMat hS hT hB hr hc))
+    (inRegAlg_regRep _ _ _ _ hS.andE₁.andE₁)
 
 /-! ### Block `∗`-Hermitian Matrices and `K`-Linearity of `metricProjector` -/
 
@@ -1411,82 +1234,44 @@ def isBlockHermitian (E uAlg C v h G : PTm n) : Fm PTm n :=
     subst_lt, subst_matEq, subst_blk, subst_regRep, subst_algStar, subst_algCoords,
     Syn.subst_var, up_var_zero, up2_var_one, subst_up_shift, subst_up2_shift2]
 
+/-- In a Hermitian matrix the opposite block supplies the starred coordinates. -/
+theorem isBlockHermitian_at {E uAlg C v h G r c : PTm n}
+    (hH : Γ ⊢[PRAAx] isBlockHermitian E uAlg C v h G)
+    (hr : Γ ⊢[PRAAx] lt r v) (hc : Γ ⊢[PRAAx] lt c v) :
+    Γ ⊢[PRAAx] matEq (blk G r c h)
+      (regRep E h (algStar C h (algCoords (blk G c r h) uAlg h))) h h := by
+  ipra_specialize hH.andE₂ at r as row with [hr] using [
+    subst_matEq, subst_blk, subst_regRep, subst_algStar, subst_algCoords,
+    up_var_zero, subst_up_shift, up_inst_var_one]
+  ipra_elim row at c with [hc] using [
+    subst_matEq, subst_blk, subst_regRep, subst_algStar, subst_algCoords]
+
 theorem traceForm_symmetric_of_blockHermitian (E uAlg C v h G : PTm n)
     (hS : Γ ⊢[PRAAx] isStarAlg E uAlg C h)
     (hH : Γ ⊢[PRAAx] isBlockHermitian E uAlg C v h G) :
     Γ ⊢[PRAAx] symmetric (traceForm (basisTraceGram E C h) G v h) (v * h) := by
   refine traceForm_symmetric_of_hermitian (basisTraceGram E C h) G v h
-    (basisTraceGram_symmetric E uAlg C h hS) (forall_lt_lt v v _ ?_)
-  let E₂ := Syn.shift (Syn.shift E); let uAlg₂ := Syn.shift (Syn.shift uAlg)
-  let C₂ := Syn.shift (Syn.shift C); let v₂ := Syn.shift (Syn.shift v)
-  let h₂ := Syn.shift (Syn.shift h); let G₂ := Syn.shift (Syn.shift G)
-  let r : PTm (n + 2) := var 1; let c : PTm (n + 2) := var 0
-  let Δ := lt c v₂ :: lt r v₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hr : Δ ⊢[PRAAx] lt r v₂ := Prf.hyp1
-  have hc : Δ ⊢[PRAAx] lt c v₂ := Prf.hyp0
-  have hS₂ : Δ ⊢[PRAAx] isStarAlg E₂ uAlg₂ C₂ h₂ := by
-    simpa only [Δ, E₂, uAlg₂, C₂, h₂, Fm.shift, List.map_map, Function.comp_apply,
-      subst_isStarAlg, Syn.shift] using hS.shift.shift.wk.wk
-  have hH₂ : Δ ⊢[PRAAx] isBlockHermitian E₂ uAlg₂ C₂ v₂ h₂ G₂ := by
-    simpa only [Δ, E₂, uAlg₂, C₂, v₂, h₂, G₂, Fm.shift, List.map_map, Function.comp_apply,
-      subst_isBlockHermitian, Syn.shift] using hH.shift.shift.wk.wk
-  let T₀ := basisTraceGram E₂ C₂ h₂
-  let x := algCoords (blk G₂ c r h₂) uAlg₂ h₂
-  have hGcr : Δ ⊢[PRAAx] matEq (blk G₂ c r h₂) (regRep E₂ h₂ x) h₂ h₂ :=
-    isBlockAlgMat_at hH₂.andE₁ hc hr
-  have hGrc : Δ ⊢[PRAAx] matEq (blk G₂ r c h₂) (regRep E₂ h₂ (algStar C₂ h₂ x)) h₂ h₂ := by
-    have h1 := hH₂.andE₂.allE r
-    simp only [Fm.subst_all, Fm.subst_imp, subst_lt, subst_matEq, subst_blk, subst_regRep,
-      subst_algStar, subst_algCoords, Syn.subst_var, up_var_zero, subst_up_shift,
-      Syn.inst_zero, Syn.subst_inst_shift, up_inst_var_one] at h1
-    have h2 := (h1.impE hr).allE c
-    simp only [Fm.subst_imp, subst_lt, subst_matEq, subst_blk, subst_regRep, subst_algStar,
-      subst_algCoords, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at h2
-    exact h2.impE hc
-  have hAdj := basisTraceGram_adjoint_regRep E₂ uAlg₂ C₂ h₂ x hS₂
-  have hL := matMul_congr_right (Γ := Δ) T₀ h₂ h₂ h₂ hGrc
-  have hR := matMul_congr_left (Γ := Δ) T₀ h₂ h₂ h₂ (transpose_congr_matEq (Γ := Δ) (matEq_symm hGcr))
-  simpa only [Δ, T₀, E₂, C₂, v₂, h₂, G₂, r, c, Syn.shift, subst_basisTraceGram] using
-    ipra_chain matEq_trans [hL, matEq_symm hAdj, hR]
+    (basisTraceGram_symmetric E uAlg C h hS) ?_
+  ipra_enter [hr, hc] with [hS, hH] using [subst_isStarAlg, subst_isBlockHermitian,
+    subst_basisTraceGram, fin_succ_zero_eq_one]
+  have rc := isBlockHermitian_at hH hr hc
+  have cr := isBlockAlgMat_at hH.andE₁ hc hr
+  exact ipra_chain matEq_trans [
+    matMul_congr_right _ _ _ _ rc,
+    matEq_symm (basisTraceGram_adjoint_regRep _ _ _ _ _ hS),
+    matMul_congr_left _ _ _ _ (transpose_congr_matEq (matEq_symm cr))]
 
 theorem starAdjoint_self_of_blockHermitian (E uAlg C v h G : PTm n)
     (hS : Γ ⊢[PRAAx] isStarAlg E uAlg C h)
     (hT : Γ ⊢[PRAAx] nonzero (determinant (basisTraceGram E C h) h))
     (hH : Γ ⊢[PRAAx] isBlockHermitian E uAlg C v h G) :
     Γ ⊢[PRAAx] matEq (starAdjoint (basisTraceGram E C h) G v v h) G (v * h) (v * h) := by
-  refine matEq_of_blk _ _ v v h (forall_lt_lt v v _ ?_)
-  let E₂ := Syn.shift (Syn.shift E); let uAlg₂ := Syn.shift (Syn.shift uAlg)
-  let C₂ := Syn.shift (Syn.shift C); let v₂ := Syn.shift (Syn.shift v)
-  let h₂ := Syn.shift (Syn.shift h); let G₂ := Syn.shift (Syn.shift G)
-  let r : PTm (n + 2) := var 1; let c : PTm (n + 2) := var 0
-  let Δ := lt c v₂ :: lt r v₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hr : Δ ⊢[PRAAx] lt r v₂ := Prf.hyp1
-  have hc : Δ ⊢[PRAAx] lt c v₂ := Prf.hyp0
-  have hS₂ : Δ ⊢[PRAAx] isStarAlg E₂ uAlg₂ C₂ h₂ := by
-    simpa only [Δ, E₂, uAlg₂, C₂, h₂, Fm.shift, List.map_map, Function.comp_apply,
-      subst_isStarAlg, Syn.shift] using hS.shift.shift.wk.wk
-  have hT₂ : Δ ⊢[PRAAx] nonzero (determinant (basisTraceGram E₂ C₂ h₂) h₂) := by
-    simpa only [Δ, E₂, C₂, h₂, Fm.shift, List.map_map, Function.comp_apply, subst_nonzero,
-      subst_determinant, subst_basisTraceGram, Syn.shift] using hT.shift.shift.wk.wk
-  have hH₂ : Δ ⊢[PRAAx] isBlockHermitian E₂ uAlg₂ C₂ v₂ h₂ G₂ := by
-    simpa only [Δ, E₂, uAlg₂, C₂, v₂, h₂, G₂, Fm.shift, List.map_map, Function.comp_apply,
-      subst_isBlockHermitian, Syn.shift] using hH.shift.shift.wk.wk
-  let T₀ := basisTraceGram E₂ C₂ h₂
-  let x := algCoords (blk G₂ c r h₂) uAlg₂ h₂
-  have hGcr : Δ ⊢[PRAAx] matEq (blk G₂ c r h₂) (regRep E₂ h₂ x) h₂ h₂ :=
-    isBlockAlgMat_at hH₂.andE₁ hc hr
-  have hGrc : Δ ⊢[PRAAx] matEq (blk G₂ r c h₂) (regRep E₂ h₂ (algStar C₂ h₂ x)) h₂ h₂ := by
-    have h1 := hH₂.andE₂.allE r
-    simp only [Fm.subst_all, Fm.subst_imp, subst_lt, subst_matEq, subst_blk, subst_regRep,
-      subst_algStar, subst_algCoords, Syn.subst_var, up_var_zero, subst_up_shift,
-      Syn.inst_zero, Syn.subst_inst_shift, up_inst_var_one] at h1
-    have h2 := (h1.impE hr).allE c
-    simp only [Fm.subst_imp, subst_lt, subst_matEq, subst_blk, subst_regRep, subst_algStar,
-      subst_algCoords, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at h2
-    exact h2.impE hc
-  have hAdj := blk_starAdjoint_regRep E₂ uAlg₂ C₂ T₀ G₂ v₂ v₂ h₂ r c x hS₂ (matEq_refl T₀ h₂ h₂) hT₂ hr hc hGcr
-  simpa only [Δ, T₀, E₂, C₂, v₂, h₂, G₂, r, c, Syn.shift, subst_blk, subst_starAdjoint,
-    subst_basisTraceGram] using matEq_trans hAdj (matEq_symm hGrc)
+  refine matEq_of_blk _ _ v v h ?_
+  ipra_enter [hr, hc] with [hS, hT, hH] using [subst_isStarAlg, subst_nonzero,
+    subst_determinant, subst_basisTraceGram, subst_isBlockHermitian, subst_starAdjoint,
+    fin_succ_zero_eq_one]
+  exact matEq_trans (blk_starAdjoint_of_isBlockAlgMat hS hT hH.andE₁ hr hc)
+    (matEq_symm (isBlockHermitian_at hH hr hc))
 
 theorem isBlockHermitian_of_starAdjoint_self (E uAlg C v h G : PTm n)
     (hS : Γ ⊢[PRAAx] isStarAlg E uAlg C h)
@@ -1494,32 +1279,12 @@ theorem isBlockHermitian_of_starAdjoint_self (E uAlg C v h G : PTm n)
     (hG : Γ ⊢[PRAAx] isBlockAlgMat E uAlg v v h G)
     (hSelf : Γ ⊢[PRAAx] matEq (starAdjoint (basisTraceGram E C h) G v v h) G (v * h) (v * h)) :
     Γ ⊢[PRAAx] isBlockHermitian E uAlg C v h G := by
-  refine .andI hG (forall_lt_lt v v _ ?_)
-  let E₂ := Syn.shift (Syn.shift E); let uAlg₂ := Syn.shift (Syn.shift uAlg)
-  let C₂ := Syn.shift (Syn.shift C); let v₂ := Syn.shift (Syn.shift v)
-  let h₂ := Syn.shift (Syn.shift h); let G₂ := Syn.shift (Syn.shift G)
-  let r : PTm (n + 2) := var 1; let c : PTm (n + 2) := var 0
-  let Δ := lt c v₂ :: lt r v₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hr : Δ ⊢[PRAAx] lt r v₂ := Prf.hyp1
-  have hc : Δ ⊢[PRAAx] lt c v₂ := Prf.hyp0
-  have hS₂ : Δ ⊢[PRAAx] isStarAlg E₂ uAlg₂ C₂ h₂ := by
-    simpa only [Δ, E₂, uAlg₂, C₂, h₂, Fm.shift, List.map_map, Function.comp_apply,
-      subst_isStarAlg, Syn.shift] using hS.shift.shift.wk.wk
-  have hT₂ : Δ ⊢[PRAAx] nonzero (determinant (basisTraceGram E₂ C₂ h₂) h₂) := by
-    simpa only [Δ, E₂, C₂, h₂, Fm.shift, List.map_map, Function.comp_apply, subst_nonzero,
-      subst_determinant, subst_basisTraceGram, Syn.shift] using hT.shift.shift.wk.wk
-  have hG₂ : Δ ⊢[PRAAx] isBlockAlgMat E₂ uAlg₂ v₂ v₂ h₂ G₂ := by
-    simpa only [Δ, E₂, uAlg₂, v₂, h₂, G₂, Fm.shift, List.map_map, Function.comp_apply,
-      subst_isBlockAlgMat, Syn.shift] using hG.shift.shift.wk.wk
-  have hSelf₂ : Δ ⊢[PRAAx] matEq (starAdjoint (basisTraceGram E₂ C₂ h₂) G₂ v₂ v₂ h₂) G₂ (v₂ * h₂) (v₂ * h₂) := by
-    simpa only [Δ, E₂, C₂, v₂, h₂, G₂, Fm.shift, List.map_map, Function.comp_apply,
-      subst_matEq, subst_starAdjoint, subst_basisTraceGram, PTm.subst_mul, Syn.shift] using
-      hSelf.shift.shift.wk.wk
-  let T₀ := basisTraceGram E₂ C₂ h₂
-  let x := algCoords (blk G₂ c r h₂) uAlg₂ h₂
-  have hAdj := blk_starAdjoint_regRep E₂ uAlg₂ C₂ T₀ G₂ v₂ v₂ h₂ r c x hS₂
-    (matEq_refl T₀ h₂ h₂) hT₂ hr hc (isBlockAlgMat_at hG₂ hc hr)
-  exact matEq_trans (matEq_symm (blk_congr_matEq hSelf₂ hr hc)) hAdj
+  refine .andI hG ?_
+  ipra_enter [hr, hc] with [hS, hT, hG, hSelf] using [subst_isStarAlg, subst_nonzero,
+    subst_determinant, subst_basisTraceGram, subst_isBlockAlgMat, subst_starAdjoint,
+    subst_matEq, fin_succ_zero_eq_one]
+  exact matEq_trans (matEq_symm (blk_congr_matEq hSelf hr hc))
+    (blk_starAdjoint_of_isBlockAlgMat hS hT hG hr hc)
 
 theorem isBlockHermitian_pullback (E uAlg C v w h G Y : PTm n)
     (hS : Γ ⊢[PRAAx] isStarAlg E uAlg C h)
