@@ -74,10 +74,8 @@ theorem entry_body_at (A i p r j : PTm n) : Γ ⊢[PRAAx]
 theorem output_length (A R N i p : PTm n) : Γ ⊢[PRAAx] length (eliminate A R N i p) ≐ R := table_length _ _ _ _
 theorem output_row_length (A R N i p r : PTm n) (hr : Γ ⊢[PRAAx] lt r R) : Γ ⊢[PRAAx]
     length (entry (eliminate A R N i p) r) ≐ N := table_row_length _ _ _ _ _ hr
-theorem output_shape (A R N i p : PTm n) : Γ ⊢[PRAAx] shape (eliminate A R N i p) R N := by
-  refine .andI (output_length _ _ _ _ _) ?_
-  ipra_enter [hr]
-  exact output_row_length _ _ _ _ _ _ hr
+theorem output_shape (A R N i p : PTm n) : Γ ⊢[PRAAx] shape (eliminate A R N i p) R N :=
+  GaussianRationalFiberVandermonde.table_scalar_shape _ _ _ _
 theorem output_lookup (A R N i p r j : PTm n) (hr : Γ ⊢[PRAAx] lt r R) (hj : Γ ⊢[PRAAx] lt j N) : Γ ⊢[PRAAx]
     cell (eliminate A R N i p) r j ≐ entryValue A i p r j :=
   (table_lookup _ _ _ _ _ _ hr hj).eqTrans (entry_body_at _ _ _ _ _)

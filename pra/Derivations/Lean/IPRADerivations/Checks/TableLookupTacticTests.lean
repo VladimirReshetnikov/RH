@@ -60,4 +60,39 @@ example (x : PTm n) : Γ ⊢[PRAAx] x ≐ x := by
   fail_if_success ipra_table_ext [hi, hj]
   exact .eqRefl x
 
+-- Even matching lengths and all in-range entries do not determine an
+-- arbitrary code. A row may retain a tail beyond its declared length.
+open LeanProofs.IPRA.Foundations.Table (scalarShape)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry drop_zero)
+open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr length)
+open RationalTableExt (sameCells sameList)
+
+private def box (a t : PTm n) := pairT one (pairT a t)
+private def raw (t : PTm n) := box (box zero t) zero
+
+private theorem read_box (a t i : PTm n) : Γ ⊢[PRAAx] entry (box a t) i ≐ a := by
+  have h : Γ ⊢[PRAAx] le (length (box a t)) (succ i) :=
+    le_congr (fst_pair _ _).eqSymm (.eqRefl _) (Common.one_le_succ _)
+  exact (congrFst ((congrAp2 _ h (snd_pair _ _)).eqTrans (drop_zero _))).eqTrans (fst_pair _ _)
+
+private theorem read_raw (t i j : PTm n) : Γ ⊢[PRAAx] cell (raw t) i j ≐ zero :=
+  (entry_congr (read_box (box zero t) zero i) (.eqRefl j)).eqTrans (read_box zero t j)
+
+private theorem raw_shape (t : PTm n) : Γ ⊢[PRAAx] scalarShape (raw t) one one := by
+  refine .andI (fst_pair _ _) ?_
+  ipra_enter [hi] using [raw, box, subst_pairT]
+  exact (congrFst (read_box _ _ _)).eqTrans (fst_pair _ _)
+
+-- The two codes are 962 and 50 respectively.
+example : Γ ⊢[PRAAx] scalarShape (raw one) one one ⋏ scalarShape (raw zero) one one ⋏
+    sameCells (raw one) (raw zero) one one ⋏ neg (raw one ≐ raw zero) := by
+  refine .andI (raw_shape one) (.andI (raw_shape zero) (.andI ?_ ?_))
+  · unfold sameCells sameList
+    ipra_enter [hi, hj] using [raw, box, subst_pairT]
+    exact (read_raw one _ _).eqTrans (read_raw zero _ _).eqSymm
+  · refine .impI ?_
+    have h : (raw one ≐ raw zero) :: Γ ⊢[PRAAx] raw one ≐ raw zero := .hyp0
+    have rows := (pair_components (pair_components h).andE₂).andE₁
+    exact succ_ne_zero (pair_components (pair_components rows).andE₂).andE₂
+
 end LeanProofs.IPRA.Analysis.TableLookupTests

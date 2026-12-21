@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.Table
 import IPRADerivations.Foundations.RuntimePermutationWords
 import IPRADerivations.Foundations.GuardedTotalization
 import IPRADerivations.Analysis.Polynomials.Products.GaussianRationalPolynomialProduct
@@ -21,7 +22,7 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms
 
 open_ipra
-open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qadd qmul canonical evaluate)
+open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qmul canonical evaluate)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision
   (qone qone_canonical qmul_congr canonicalCoefficients)
 open LeanProofs.IPRA.Analysis.GaussianRationalMonicReduction
@@ -34,7 +35,6 @@ open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit parity)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def cell (M r j : PTm n) : PTm n := entry (entry M r) j
 def rowCells (M m L r : PTm n) : Fm PTm n := .all (lt (var 0) (Syn.shift m) ⟶
   length (cell (Syn.shift M) (Syn.shift r) (var 0)) ≐ succ (Syn.shift L))
 ipra_subst rowCells [cell, Syn.subst_shift, Syn.shift_subst]
@@ -59,7 +59,6 @@ def signPoint (m w : PTm n) : PTm n :=
   Foundations.GuardedTotalization.sel (parity m w) (qnegative qone) qone
 def term (M m L w : PTm n) : PTm n := scaled (stage M m L w m) (signPoint m w)
 
-ipra_subst cell
 ipra_subst tableShape [Syn.subst_shift, Syn.shift_subst]
 ipra_subst factor
 ipra_subst data
@@ -71,13 +70,9 @@ ipra_subst term
 theorem cell_length (M m L r j : PTm n) (h : Γ ⊢[PRAAx] tableShape M m L)
     (hr : Γ ⊢[PRAAx] lt r m) (hj : Γ ⊢[PRAAx] lt j m) : Γ ⊢[PRAAx]
     length (cell M r j) ≐ succ L := by
-  have outer : Γ ⊢[PRAAx] lt r m ⟶ rowCells M m L r := by
-    simpa only [Fm.subst_imp,subst_lt,subst_rowCells,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using
-      (Prf.andE₂ (Prf.andE₂ h)).allE r
-  have gate : Γ ⊢[PRAAx] lt j m ⟶ length (cell M r j) ≐ succ L := by
-    simpa only [rowCells,Fm.subst_imp,Fm.subst_eq,subst_lt,subst_length,subst_cell,ConciseIPRA.PTm.subst_succ,
-      Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using (Prf.impE outer hr).allE j
-  exact .impE gate hj
+  have row : Γ ⊢[PRAAx] rowCells M m L r := by
+    ipra_elim h.andE₂.andE₂ at r with [hr]
+  ipra_elim row at j with [hj] using [rowCells]
 
 theorem factor_length (M m L w j : PTm n) (h : Γ ⊢[PRAAx] tableShape M m L)
     (hj : Γ ⊢[PRAAx] lt j m) : Γ ⊢[PRAAx] length (factor M m w j) ≐ succ L :=

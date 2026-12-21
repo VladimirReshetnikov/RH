@@ -1,4 +1,5 @@
-import IPRADerivations.Analysis.Polynomials.Elimination.Vandermonde.GaussianRationalFiberVandermonde
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTableExt
+import IPRADerivations.Foundations.Table
 import IPRADerivations.Foundations.SequenceEntries
 
 /-! # Equality of constructed table rows from their cells -/
@@ -9,7 +10,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianRationalFiberVandermonde
 
 open_ipra
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr sequence_eq_of_entries)
+open LeanProofs.IPRA.Foundations.SequenceComposition (sequence_ext)
 
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
 open LeanProofs.IPRA.Foundations.SequenceComposition (sequence_congr_bounded)
@@ -22,14 +23,8 @@ theorem table_rows_equal (f g : PTm 3) (a b N x y r s : PTm n)
     (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
       entry (Syn.shift (entry (table f a N x) r)) (var 0) ≐
       entry (Syn.shift (entry (table g b N y) s)) (var 0))) :
-    Γ ⊢[PRAAx] entry (table f a N x) r ≐ entry (table g b N y) s := by
-  have left := table_row f a N x r hr
-  have right := table_row g b N y s hs
-  refine left.eqTrans ((sequence_eq_of_entries _ _ _ _ _ ?_).eqTrans right.eqSymm)
-  ipra_enter [hi]
-  simpa only [Syn.shift,subst_row,row,Foundations.MasterCertificate.subst_sequence,subst_pairT] using
-    (entry_congr left.shift.wk.eqSymm (.eqRefl _)).eqTrans
-      ((h.allOpen.wk.impE hi).eqTrans (entry_congr right.shift.wk (.eqRefl _)))
+    Γ ⊢[PRAAx] entry (table f a N x) r ≐ entry (table g b N y) s :=
+  sequence_ext _ _ N _ _ _ _ (table_row f a N x r hr) (table_row g b N y s hs) h
 
 /-! ## Tables with equal cells -/
 
@@ -41,7 +36,7 @@ theorem row_congr_cells (f : PTm 3) (b x y r : PTm n)
       Syn.subst ![Syn.shift r, var 0, Syn.shift x] f ≐ Syn.subst ![Syn.shift r, var 0, Syn.shift y] f)) :
     Γ ⊢[PRAAx] row f b x r ≐ row f b y r := by
   refine sequence_congr_bounded (rowBody f) (rowBody f) b (pairT r x) (pairT r y) (.allI (.impI ?_))
-  rw [shift_pairT, shift_pairT]
+  simp only [Syn.shift, subst_pairT]
   exact (row_body_at f _ _ (var 0)).eqTrans ((Prf.impE h.allOpen.wk Prf.hyp0).eqTrans (row_body_at f _ _ (var 0)).eqSymm)
 
 /-- Two tables built by the same cell program from two data terms are the same code if their rows
@@ -51,7 +46,7 @@ theorem table_congr_rows (f : PTm 3) (a b x y : PTm n)
       row f (Syn.shift b) (Syn.shift x) (var 0) ≐ row f (Syn.shift b) (Syn.shift y) (var 0))) :
     Γ ⊢[PRAAx] table f a b x ≐ table f a b y := by
   refine sequence_congr_bounded (tableBody f) (tableBody f) a (pairT b x) (pairT b y) (.allI (.impI ?_))
-  rw [shift_pairT, shift_pairT]
+  simp only [Syn.shift, subst_pairT]
   exact (table_body_at f _ _ (var 0)).eqTrans ((Prf.impE h.allOpen.wk Prf.hyp0).eqTrans (table_body_at f _ _ (var 0)).eqSymm)
 
 /-! ## Square arrays with equal cells -/
@@ -79,13 +74,9 @@ theorem tables_equal (f g : PTm 3) (m k x y : PTm n)
         GaussianPolynomialDeterminantTerms.cell (Syn.shift (Syn.shift (table f m k x))) (var 1) (var 0) ≐
         GaussianPolynomialDeterminantTerms.cell (Syn.shift (Syn.shift (table g m k y))) (var 1) (var 0)))) :
     Γ ⊢[PRAAx] table f m k x ≐ table g m k y := by
-  refine sequence_eq_of_entries (tableBody f) (tableBody g) m (pairT k x) (pairT k y) ?_
-  change Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift m) ⟶
-    entry (Syn.shift (table f m k x)) (var 0) ≐ entry (Syn.shift (table g m k y)) (var 0))
-  ipra_enter [hi] using [subst_table]
-  refine table_rows_equal _ _ _ _ _ _ _ _ _ hi hi ?_
-  simpa only [GaussianPolynomialDeterminantTerms.cell,Syn.shift,subst_table,subst_entry,
-    Syn.subst_var] using! (h.allOpen.wk.impE hi)
+  apply RationalTableExt.table_ext
+  simpa only [RationalTableExt.sameCells, RationalTableExt.sameList, cell, Syn.shift, subst_entry,
+    Syn.subst_var] using! h
 
 #print axioms tables_equal
 

@@ -1,5 +1,5 @@
 import IPRADerivations.Core.ScaledSumOrder
-import IPRADerivations.Analysis.Polynomials.Determinants.GaussianPolynomialDeterminantTerms
+import IPRADerivations.Foundations.Table
 import IPRADerivations.Foundations.BoundedSyntaxInduction
 import IPRADerivations.Foundations.SequenceComposition
 import IPRADerivations.Core.SumSplit
@@ -34,12 +34,12 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionTriangularSolve
 
 open_ipra
-open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
+open LeanProofs.IPRA.Foundations.Table (cell subst_cell)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
 open LeanProofs.IPRA.Foundations.BoundedSyntaxInduction (induction_of_formula)
 open LeanProofs.IPRA.Foundations.MasterCertificate
-  (entry subst_entry sequence subst_sequence sequence_decode sequence_length)
+  (entry subst_entry sequence subst_sequence sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -132,7 +132,7 @@ theorem solved_congr (T W W' i j : PTm n)
     Γ ⊢[PRAAx] solved T W i j ≐ solved T W' i j := by
   have sums := lower_congr T W W' i h
   unfold solved
-  exact congrPairT (congrMonus (congrAdd (.eqRefl _) sums.andE₂) sums.andE₁)
+  exact Common.congrPairT (congrMonus (congrAdd (.eqRefl _) sums.andE₂) sums.andE₁)
     (congrMonus sums.andE₁ (congrAdd (.eqRefl _) sums.andE₂))
 
 /-- The entry of a sweep; the data is `pairT T (pairT W j)`. -/

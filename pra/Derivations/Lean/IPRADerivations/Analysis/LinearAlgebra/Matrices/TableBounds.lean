@@ -1,5 +1,5 @@
 import IPRADerivations.Foundations.SequenceCaps
-import IPRADerivations.Analysis.Polynomials.Elimination.Vandermonde.GaussianRationalFiberVandermonde
+import IPRADerivations.Foundations.Table
 
 /-! # Bounding a rectangular table by a uniform cap
 
@@ -12,7 +12,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.TableBounds
 
 open_ipra
-open GaussianRationalFiberVandermonde (table table_row row row_lookup)
+open LeanProofs.IPRA.Foundations.Table (table table_row row row_lookup)
 open LeanProofs.IPRA.Foundations.MasterCertificate (sequence subst_sequence)
 open LeanProofs.IPRA.Foundations.SequenceCaps (sequence_le_cap)
 

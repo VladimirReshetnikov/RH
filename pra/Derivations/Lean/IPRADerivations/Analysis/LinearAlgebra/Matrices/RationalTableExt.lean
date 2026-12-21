@@ -1,4 +1,4 @@
-import IPRADerivations.Analysis.Polynomials.Elimination.Vandermonde.GaussianRationalFiberVandermonde
+import IPRADerivations.Foundations.Table
 import IPRADerivations.Foundations.SequenceEntries
 import IPRADerivations.Core.SpecializeTactic
 
@@ -15,7 +15,7 @@ namespace LeanProofs.IPRA.Analysis.RationalTableExt
 open_ipra
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (sequence_eq_of_entries sequence_ext)
-open GaussianRationalFiberVandermonde (table table_row subst_table)
+open LeanProofs.IPRA.Foundations.Table (table table_row subst_table)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

@@ -23,13 +23,14 @@ namespace LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums
 
 open_ipra
 open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qadd qmul canonical)
-open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qone qone_canonical qzero_canonical qadd_congr qmul_congr qsub_congr qadd_sub_cancel)
+open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision
+  (qone qadd_congr qmul_congr qsub_congr qadd_sub_cancel)
 open LeanProofs.IPRA.Analysis.GaussianRationalMetric (bounded distanceBounded qnegative qnegative_canonical qnegative_represents)
 open GaussianRationalReciprocal (bound_congr)
-open LeanProofs.IPRA.Analysis.GaussianTranslatedNonconstant (recode recode_canonical recode_eq recode_represents)
+open LeanProofs.IPRA.Analysis.GaussianTranslatedNonconstant (recode recode_eq recode_represents)
 open LeanProofs.IPRA.Analysis.GaussianInverseBinomialRows (negative_congr negative_product)
-open LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum (sum sum_canonical sum_index_congr sum_congr_bounded termsEqual)
-open LeanProofs.IPRA.Analysis.GaussianRationalSumSegments (partialSum entriesEqual prefix_entries_congr)
+open LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum (sum sum_canonical sum_index_congr termsEqual)
+open LeanProofs.IPRA.Analysis.GaussianRationalSumSegments (entriesEqual prefix_entries_congr)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode subst_sequence)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_congr)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
@@ -264,10 +265,8 @@ def squareShape (A m : PTm n) : Fm PTm n := (length A ≐ m) ⋏
   .all (lt (var 0) (Syn.shift m) ⟶ length (entry (Syn.shift A) (var 0)) ≐ Syn.shift m)
 ipra_subst squareShape [Syn.subst_shift, Syn.shift_subst]
 
-theorem product_shape (A B m : PTm n) : Γ ⊢[PRAAx] squareShape (matrixProduct A B m) m := by
-  refine .andI (product_length _ _ _) (.allI (.impI ?_))
-  simpa only [Syn.shift,subst_matrixProduct] using
-    product_row_length (Syn.shift A) (Syn.shift B) (Syn.shift m) (var 0) Prf.hyp0
+theorem product_shape (A B m : PTm n) : Γ ⊢[PRAAx] squareShape (matrixProduct A B m) m :=
+  GaussianRationalFiberVandermonde.table_scalar_shape _ _ _ _
 
 /-- Actual payload, not a supplied product interface. It retains the independently
 computed complete table and the selected original dot. -/

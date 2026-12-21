@@ -1,4 +1,4 @@
-import IPRADerivations.Analysis.Polynomials.Determinants.GaussianPolynomialDeterminantTerms
+import IPRADerivations.Foundations.Table
 import IPRADerivations.Foundations.BoundedFormulas
 import IPRADerivations.Foundations.MasterCertificate
 import IPRADerivations.Core.BinderTactics
@@ -8,7 +8,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionPivotLayout
 
 open_ipra
-open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
+open LeanProofs.IPRA.Foundations.Table (cell)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 

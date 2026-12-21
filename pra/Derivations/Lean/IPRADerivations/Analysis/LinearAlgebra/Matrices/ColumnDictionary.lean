@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GuardedTotalization
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.TableLookupTactic
 import IPRADerivations.Foundations.RuntimePermutationPrefix
 import IPRADerivations.Core.SpecializeTactic
@@ -17,7 +18,7 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.RuntimePermutationPrefix (flag long short)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalFiberVandermonde (table)
-open RationalArithmetic (select select_one select_zero)
+open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_one sel_zero)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {P Z c v r w j t i : PTm n}
 
@@ -52,9 +53,8 @@ theorem at_suffix (h : Γ ⊢[PRAAx] suffix P Z c v r w)
 private def body : PTm 3 :=
   let a := fstT (var 2)
   let b := sndT (var 2)
-  select (flag (fstT b) (var 1))
+  sel (flag (fstT b) (var 1)) (entry (sndT (sndT b)) (var 0))
     (cell (fstT a) (var 0) (rem (entry (sndT a) (var 1)) (fstT (sndT b))))
-    (entry (sndT (sndT b)) (var 0))
 
 /-- Repeat the template T before r, then select dictionary columns by I. -/
 def assemble (T I Z c v r w : PTm n) :=
@@ -64,19 +64,20 @@ ipra_subst assemble
 
 theorem lookup (T I Z r w : PTm n) (hi : Γ ⊢[PRAAx] lt i c) (hj : Γ ⊢[PRAAx] lt j v) :
     Γ ⊢[PRAAx] cell (assemble T I Z c v r w) i j ≐
-      select (flag r j) (cell Z i (rem (entry I j) w)) (entry T i) := by ipra_table hi hj [body]
+      sel (flag r j) (entry T i) (cell Z i (rem (entry I j) w)) := by
+  ipra_table hi hj [body, sel]
 
 theorem template (T I Z w : PTm n) (hi : Γ ⊢[PRAAx] lt i c)
     (hj : Γ ⊢[PRAAx] lt j v) (early : Γ ⊢[PRAAx] lt j r) :
     Γ ⊢[PRAAx] cell (assemble T I Z c v r w) i j ≐ entry T i :=
-  (lookup T I Z r w hi hj).eqTrans (select_one _ _ _ (short _ _ early))
+  (lookup T I Z r w hi hj).eqTrans (sel_one (short _ _ early))
 
 theorem selected (T I Z w : PTm n) (hj : Γ ⊢[PRAAx] lt j v) (late : Γ ⊢[PRAAx] le r j) :
     Γ ⊢[PRAAx] equalColumn (assemble T I Z c v r w) Z c j (rem (entry I j) w) := by
   unfold equalColumn
   ipra_enter [hi] with [hj,late] using [subst_cell,subst_assemble,subst_entry]
   ipra_scope i sh Δ shifting [T,I,Z,r,w]
-  exact (lookup T' I' Z' r' w' hi hj).eqTrans (select_zero _ _ _ (long _ _ late))
+  exact (lookup T' I' Z' r' w' hi hj).eqTrans (sel_zero (long _ _ late))
 
 theorem assemble_suffix (T I Z c v r : PTm n) (hw : Γ ⊢[PRAAx] le one w) :
     Γ ⊢[PRAAx] suffix (assemble T I Z c v r w) Z c v r w := by

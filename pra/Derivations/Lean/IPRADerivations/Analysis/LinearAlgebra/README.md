@@ -70,7 +70,7 @@ with a stack of its entries in reverse order. For example, write
 Then the matrix with rows `[a,b]` and `[c,d]` has code
 `A = S(S(a,b), S(c,d))`. Indices start at zero. For example,
 `entry A 1` reads the second row and `entry (entry A 1) 0` reads `c`.
-The general [accessor](../Polynomials/Determinants/GaussianPolynomialDeterminantTerms.lean)
+The general [accessor](../../Foundations/Table.lean)
 is `cell A i j := entry (entry A i) j`.
 
 The [two-by-two constructor](Matrices/RationalTwoByTwo.lean) calls
@@ -89,8 +89,9 @@ The rows `[1,0]` and `[0,1]` have codes `38` and `18`, respectively.
 The entire table has code `S(38,18) = 5,062,590,000,402`. A rational
 identity matrix stores rational codes for zero and one in these cells.
 
-Use [`table f M N x`](../Polynomials/Elimination/Vandermonde/GaussianRationalFiberVandermonde.lean)
-to construct an `M × N` matrix. The term `f : PTm 3` has slots for the row,
+Import [`IPRADerivations.Foundations.Table`](../../Foundations/Table.lean)
+and open `LeanProofs.IPRA.Foundations.Table` to construct an `M × N`
+matrix with `table f M N x`. The term `f : PTm 3` has slots for the row,
 column and a parameter. Given iPRA proofs of `i < M` and `j < N`,
 `table_lookup` derives
 
@@ -157,7 +158,9 @@ for a proof covering all indices and zero dimensions.
 
 Use [`shape A M N`](../Polynomials/Elimination/RowReduction/GaussianRationalRowElimination.lean)
 when you need to assert that the stored row count is `M` and each row
-has length `N`.
+has length `N`. The theorem `table_scalar_shape` gives this directly for
+a generated table. With zero rows there is no width field to read.
+Every `0 × N` table has the [empty sequence code](../../Foundations/SequenceDefaults.lean).
 
 [`same`](Gram/SpreadMatrixEquality.lean) compares entry codes over the
 specified rectangle. [`matEq`](Local/RationalMatrixAlgebra.lean) uses
@@ -171,7 +174,9 @@ arbitrary code. Write `P = pairT`. The rows `P(1,P(0,0)) = 2` and
 `P(1,P(0,1)) = 5` both have length one and sole entry zero. The decoder
 never reads the tail after that entry. Packing each as the only row gives
 two codes `P(1,P(2,0)) = 50` and `P(1,P(5,0)) = 962` of shape 1 × 1.
-The table constructor always ends each stack with zero.
+The [test](../../Checks/TableLookupTacticTests.lean) proves in iPRA that
+the two matrices agree on every cell in the rectangle and have distinct
+codes. The table constructor always ends each stack with zero.
 
 For two tables *generated* at the same dimensions, equality of the
 entry codes does imply equality of the full codes. The hypothesis of

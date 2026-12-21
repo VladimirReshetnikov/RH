@@ -1,4 +1,4 @@
-import IPRADerivations.Analysis.Polynomials.Elimination.Vandermonde.GaussianRationalFiberVandermonde
+import IPRADerivations.Foundations.Table
 import IPRADerivations.Core.EvalTactics
 
 /-! # Reading a bounded entry of a coded table -/
@@ -7,7 +7,7 @@ set_option autoImplicit false
 
 namespace LeanProofs.IPRA.Analysis
 
-open GaussianRationalFiberVandermonde (table_lookup)
+open LeanProofs.IPRA.Foundations.Table (table_lookup)
 
 /-- `ipra_table hi hj [body]` reads an entry of a table on the left side of
 an iPRA equality. The bounds `hi` and `hj` prove that the row and column are

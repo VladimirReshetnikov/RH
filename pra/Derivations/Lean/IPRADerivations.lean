@@ -2752,6 +2752,7 @@ import IPRADerivations.Foundations.SignedScaledCeiling
 import IPRADerivations.Foundations.SignedFloorComparison
 import IPRADerivations.Foundations.SignedFloorQuotient
 import IPRADerivations.Foundations.SignedFloorMass
+import IPRADerivations.Foundations.Table
 import IPRADerivations.Foundations.TwoPrecisionDescent
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianIntegerCells
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianKroneckerOperations

@@ -12,11 +12,10 @@ set_option maxHeartbeats 430000
 namespace LeanProofs.IPRA.Analysis
 
 open_ipra
-open GaussianRationalFiberVandermonde (table subst_table table_length table_row_length table_lookup
-  delta subst_delta delta_canonical)
+open GaussianRationalFiberVandermonde (table subst_table table_lookup delta subst_delta delta_canonical)
 open GaussianRationalRowElimination (shape)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianTranslatedNonconstant (recode recode_eq recode_congr subst_recode)
+open GaussianTranslatedNonconstant (recode_eq recode_congr subst_recode)
 open GaussianRationalRightInverseRank (identityCells identityRow)
 open GaussianRationalRankNullityCriterion (rank)
 open GaussianScalarIdentityDeterminant (identityBody)
@@ -24,10 +23,8 @@ open GaussianScalarIdentityDeterminant (identityBody)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem GaussianRationalFiberVandermonde.table_shape (f : PTm 3) (b k x : PTm n) :
-    Γ ⊢[PRAAx] shape (table f b k x) b k := by
-  refine .andI (table_length _ _ _ _) ?_
-  ipra_enter [hi] using [subst_table]
-  exact table_row_length _ _ _ _ _ hi
+    Γ ⊢[PRAAx] shape (table f b k x) b k :=
+  GaussianRationalFiberVandermonde.table_scalar_shape _ _ _ _
 
 namespace GaussianRectangularIdentity
 
