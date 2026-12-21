@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadProjectedOrbitAverage
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadCoisometryComposition
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianCoisometryComposition
 
 /-! Derive the amplitude blocks from right equivariance of the original packet on subgroup elements. The address program indexes inverse translates, so taking adjoints gives a left action on the Gram matrix. -/
 
@@ -14,7 +14,7 @@ open LeanProofs.IPRA.Analysis
 open GaussianRationalRightMapRank (rightMap subst_rightMap)
 open SpreadInducedAction (coisometry subst_coisometry)
 open SpreadCoisometryComposition (frame_adjoint)
-open SpreadTranslatedUnitary (isometry subst_isometry)
+open SpreadTranslatedUnitary (subst_isometry)
 open SpreadMatrixTrace (same subst_same star reverse_product assoc post chain)
 open SpreadOrthogonalProjector (gram adjoint subst_adjoint subst_gram)
 open SpreadTranslatedTable (translate subst_translate)

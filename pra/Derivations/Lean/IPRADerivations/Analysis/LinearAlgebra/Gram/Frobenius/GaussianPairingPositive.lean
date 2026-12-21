@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIsometryPairing
+import IPRADerivations.Analysis.LinearAlgebra.Gram.Frobenius.GaussianIsometryPairing
 
 /-! The Frobenius pairing is a positive Hermitian form on Gaussian
 rational tables. Conjugation reverses the pairing, so the energy is
@@ -16,7 +16,7 @@ open LeanProofs.IPRA.Analysis
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalHorner (qmul)
 open GaussianRationalConjugation (point)
-open GaussianRationalConjugationFiniteOperations (pointBody point_body_at point_sum)
+open GaussianRationalConjugationFiniteOperations (point_body_at point_sum)
 open GaussianRationalNormSquareTransport (actual_squared_norm)
 open GaussianRationalL1 (raw_den_positive raw_represents nonnegative_of_representation)
 open GaussianPositiveRealArithmetic (positive positive_congr positive_embed positive_sum

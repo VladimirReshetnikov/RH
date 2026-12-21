@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborMatrixCheck
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborProductCode
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborInverseBound
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborFiniteGroup
 
 /-! A single computed test of integral isometry between two
@@ -20,7 +20,7 @@ open SpreadNeighborLattice (isometry preserves subst_preserves)
 open SpreadNeighborTraceForm (pull subst_pull)
 open SpreadNeighborShellCheck (miss subst_miss matched)
 open SpreadNeighborInverseBound (normalize subst_normalize)
-open SpreadMatrixTrace (same subst_same)
+open SpreadMatrixTrace (subst_same)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadProjectedOrbitAverage
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadPairingPositive
+import IPRADerivations.Analysis.LinearAlgebra.Gram.Frobenius.GaussianPairingPositive
 
 /-! Discard the final rows of an arbitrary rectangular Gaussian table. The first rows may be repacked in a different table since only cellwise agreement on the retained rectangle matters. -/
 
@@ -14,13 +14,12 @@ open LeanProofs.IPRA.Analysis
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalMatrixFiniteSums (scalar_body_at subst_scalarData)
 open GaussianRationalFiniteProduct (offset_at)
-open GaussianRationalFiniteSum (sum)
 open GaussianRationalHorner (qadd)
 open GaussianRationalConjugation (point_congr)
 open GaussianRationalSyntheticDivision (qmul_congr qadd_congr)
 open GaussianRationalMetric (qsub)
 open GaussianPositiveRealArithmetic (positive positive_congr positive_sum positiveTerms positive_add)
-open GaussianRationalRightMapRank (rightMap right_map_cell subst_rightMap)
+open GaussianRationalRightMapRank (right_map_cell subst_rightMap)
 open SpreadMatrixCompression (energy rowGram subst_rowGram)
 open SpreadPairingPositive (norm_positive)
 open SpreadMatrixTrace (tr cyclic diagonal diagonal_at same subst_same read)

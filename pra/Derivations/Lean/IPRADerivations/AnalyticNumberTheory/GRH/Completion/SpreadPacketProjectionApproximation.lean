@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadPacketProjectionRange
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadPairingPositive
+import IPRADerivations.Analysis.LinearAlgebra.Gram.Frobenius.GaussianPairingPositive
 
 /-! The discarded energy is no larger than the error of any approximation in the column span. Only the error of a chosen linear combination has to be priced. -/
 

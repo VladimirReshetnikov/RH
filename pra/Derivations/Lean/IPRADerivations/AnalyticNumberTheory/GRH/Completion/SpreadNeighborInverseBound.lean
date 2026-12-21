@@ -14,36 +14,20 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborInverseBound
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalRightMapRank (rightMap subst_rightMap)
-open GaussianRationalRightInverseRank (identityCells subst_identityCells)
+open GaussianRationalRightMapRank (subst_rightMap)
 open GaussianRationalRightMapComposition (left_inverse_map_at)
 open GaussianTranslatedNonconstant (recode recode_eq recode_canonical)
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open SpreadMatrixTrace (same pre post chain star flip assoc reverse_product)
-open SpreadMatrixCompression (column_star)
-open SpreadOrthogonalProjector (adjoint gram)
-open SpreadInducedAction (identity_of_same right_product)
+open GaussianPolynomialDeterminantTerms (subst_cell)
+open SpreadMatrixTrace (same chain flip)
 open SpreadNeighborIntegral (integer integral subst_integer subst_integral subst_integralRow)
 open SpreadNeighborLattice (inverse subst_inverse isometry)
-open SpreadNeighborTraceForm (pull compose restored_product)
+open SpreadNeighborTraceForm (pull compose)
 open SpreadNeighborGramFrame (frame diagonal product)
 open SpreadNeighborCodeBound (bound)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def normalize (X Y N : PTm n) := rightMap Y (rightMap X Y N N N) N N N
-
-ipra_subst normalize [subst_rightMap]
-
 variable {X Y N S T H U L C I : PTm n}
-
-theorem restored (h : Γ ⊢[PRAAx] inverse X Y N) :
-    Γ ⊢[PRAAx] inverse X (normalize X Y N) N := by
-  let B := rightMap X Y N N N
-  refine .andI (identity_of_same ?_ h.andE₁) (identity_of_same ?_ h.andE₂)
-  · exact chain (assoc Y B X N N N N)
-      (chain (pre Y N (assoc X Y X N N N N)) (restored_product h.andE₂ Y X))
-  · exact restored_product h.andE₁ X Y
 
 theorem fixed {q r : PTm n} (e : Γ ⊢[PRAAx] r ≐ recode q) (h : Γ ⊢[PRAAx] integer q) :
     Γ ⊢[PRAAx] integer r := by
@@ -64,19 +48,6 @@ theorem normalize_isometry {Q : PTm 2} {M t u : PTm n} (h : Γ ⊢[PRAAx] isomet
     Γ ⊢[PRAAx] isometry Q M N t u X (normalize X Y N) := by
   ipra_obtain ⟨a,b,c,d⟩ := h
   exact .andI a (.andI (normalized c b) (.andI (restored c) d))
-
-theorem pull_same (X : PTm n) (h : Γ ⊢[PRAAx] same T S N N) :
-    Γ ⊢[PRAAx] same (pull T X N) (pull S X N) N N :=
-  pre (adjoint X N N) N (post X N h)
-
-theorem trivial_pull (H L : PTm n) (h : Γ ⊢[PRAAx] identityCells I N) :
-    Γ ⊢[PRAAx] same (pull (gram H L N) I N) (gram H L N) N N := by
-  let A := adjoint I N N
-  let T := gram H L N
-  have r := right_product I (adjoint H L N) H N L N h
-  have e := column_star (Γ := Γ) H L N
-  exact chain (pre A N r) (chain (pre A N (flip e))
-    (chain (flip (reverse_product T I N N N)) (chain (star r) e)))
 
 theorem reverse (f : Γ ⊢[PRAAx] frame T H U L N C) (h : Γ ⊢[PRAAx] inverse X Y N)
     (e : Γ ⊢[PRAAx] same (pull T X N) S N N) :

@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianRealPoints
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadPairingSchwarz
+import IPRADerivations.Analysis.LinearAlgebra.Gram.Frobenius.GaussianPairingSchwarz
 
 /-! Cauchy–Schwarz with natural caps on the two energies. If the
 energy of X is at most a and the energy of Y is at most b, with b

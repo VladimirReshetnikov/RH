@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadPairingPositive
+import IPRADerivations.Analysis.LinearAlgebra.Gram.Frobenius.GaussianPairingPositive
 
 /-! Cauchy–Schwarz for the Frobenius pairing of Gaussian rational
 tables. For scalars t and s the squared norm of t A − s B is
@@ -17,17 +17,16 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadPairingSchwarz
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalHorner (qmul qadd subst_qmul)
+open GaussianRationalHorner (qmul subst_qmul)
 open GaussianRationalMetric (qsub subst_qsub)
 open GaussianRationalConjugation (point point_mul subst_point)
 open GaussianPositiveRealArithmetic (positive positive_congr)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalFiniteSum (sum multiplyBody multiply_body_at sum_multiply)
-open GaussianRationalMatrixFiniteSums (scalarBody scalarData scalarDot subst_scalarData
-  scalar_body_at)
+open GaussianRationalMatrixFiniteSums (scalarBody scalarData subst_scalarData scalar_body_at)
 open GaussianRationalRightMapRank (rightMap right_map_cell subst_rightMap)
 open SpreadOrthogonalProjector (adjoint subst_adjoint adjoint_at)
-open SpreadMatrixTrace (tr diagonal diagonal_at)
+open SpreadMatrixTrace (diagonal diagonal_at)
 open SpreadProjectionPairing (pairing gap subst_gap square sum_gap)
 open SpreadMatrixCompression (energy)
 open SpreadPairingPositive (pairing_conj energy_real)

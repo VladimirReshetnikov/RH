@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadPacketProjectionSeed
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadCoisometryComposition
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianCoisometryComposition
 
 /-! An orthogonal packet projector gives a rational reflection I − 2P. The reflection is self-adjoint and preserves the entire row metric without any square-root operation. -/
 
@@ -19,9 +19,10 @@ open SpreadOrthogonalProjector (adjoint)
 open SpreadProjectionPairing (orthogonal)
 open SpreadInducedAction (coisometry identity_of_same)
 open SpreadGramError (sub_congr)
-open SpreadCodedMatrixAlgebra (matId matSub subst_matSub subst_matId matSub_at matSub_congr
-  canonical_at canonical_of_self_adjoint matId_canonical matId_identityCells matSub_canonical
-  self_adjoint_sub adjoint_id rightMap_sub_left rightMap_sub_right rightMap_id_left rightMap_id_right)
+open SpreadCodedMatrixAlgebra
+  (matId matSub subst_matSub subst_matId matSub_at matSub_congr canonical_at canonical_of_self_adjoint
+   matId_canonical matId_identityCells self_adjoint_sub adjoint_id rightMap_sub_left rightMap_sub_right
+   rightMap_id_left rightMap_id_right)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitBesselProbeMatrix
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadPairingCaps
+import IPRADerivations.Analysis.LinearAlgebra.Gram.Frobenius.GaussianPairingCaps
 
 /-! Charge just the scalar observation of the projected remainder.
 The relative size L trades a larger test matrix against a smaller
@@ -12,22 +12,21 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadSplit.Bessel
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalRightMapRank (rightMap subst_rightMap right_map_cell)
-open GaussianRationalSyntheticDivision (qmul_congr qadd_congr qsub_congr)
-open GaussianRationalHorner (qmul qadd canonical subst_qmul subst_qadd)
+open GaussianPolynomialDeterminantTerms (subst_cell)
+open GaussianRationalRightMapRank (rightMap subst_rightMap)
+open GaussianRationalSyntheticDivision (qmul_congr)
+open GaussianRationalHorner (qmul qadd subst_qmul subst_qadd)
 open GaussianRationalMetric (qsub subst_qsub)
-open GaussianRationalConjugation (point subst_point point_congr)
+open GaussianRationalConjugation (point subst_point)
 open GaussianRationalNaturalScale (naturalPoint subst_naturalPoint)
 open GaussianPositiveRealArithmetic (positive positive_add positive_multiply positive_congr
   positive_natural subst_positive)
 open SpreadProjectionPairing (orthogonal)
 open SpreadMatrixCompression renaming energy → massSq, subst_energy → subst_massSq
-open SpreadMatrixTrace (same subst_same read chain pre post flip tr subst_tr trace_eq)
-open SpreadOrthogonalProjector (adjoint subst_adjoint gram subst_gram)
-open SpreadClassPairing (combination subst_combination character character_at coeff symmetrize)
-open SpreadGramError (inner subst_inner)
-open SpreadLevelScale (coefficient share)
+open SpreadMatrixTrace (subst_same subst_tr)
+open SpreadOrthogonalProjector (subst_adjoint subst_gram)
+open SpreadClassPairing (subst_combination symmetrize)
+open SpreadGramError (subst_inner)
 open SpreadProjectionPairing (gap)
 open SpreadPairingSchwarz (weighted_difference gap_congr)
 open SpreadPairingPositive (pairing_conj)

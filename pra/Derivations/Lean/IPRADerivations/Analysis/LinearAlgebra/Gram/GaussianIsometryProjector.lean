@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIsometryPairing
+import IPRADerivations.Analysis.LinearAlgebra.Gram.Frobenius.GaussianIsometryPairing
 
 /-! The trace is invariant under similarity: tr(F T Q) = tr T when
 Q F = 1, for rectangular Q and F. By cyclicity the identity can be
@@ -15,7 +15,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadIsometryProjector
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
+open GaussianPolynomialDeterminantTerms (subst_cell)
 open GaussianRationalNaturalScale (naturalPoint)
 open GaussianRationalRowElimination (shape)
 open GaussianRationalRankNullityCriterion (rank)
@@ -23,8 +23,7 @@ open GaussianRationalRightMapRank (rightMap subst_rightMap)
 open GaussianRationalRightInverseRank (identityCells subst_identityCells)
 open GaussianRationalRightMapComposition (left_inverse_map_at)
 open SpreadOrthogonalProjector (adjoint subst_adjoint projector)
-open SpreadMatrixTrace (tr diagonal diagonal_at same chain pre post flip trace_eq assoc cyclic
-  dimension)
+open SpreadMatrixTrace (tr diagonal diagonal_at chain pre post flip trace_eq assoc cyclic dimension)
 open SpreadProjectionPairing (orthogonal of_frame)
 open SpreadNeighborTraceForm (pull)
 open SpreadNeighborPullAdjoint (self_adjoint_pull)

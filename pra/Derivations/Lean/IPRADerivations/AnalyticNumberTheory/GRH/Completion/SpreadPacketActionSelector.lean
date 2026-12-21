@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadPacketActionLift
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadCoisometryComposition
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianCoisometryComposition
 
 /-! Read class permutations as exact Gaussian selectors. Left multiplication reads the permuted row, and multiplication by the adjoint on the right reads the permuted column. -/
 
@@ -20,7 +20,7 @@ open GaussianTranslatedNonconstant (recode)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalMatrixFiniteSums (scalar_body_at subst_scalarData)
 open GaussianRationalPowerAlgebra (qmul_commutative)
-open SpreadRestriction (select subst_select select_at inclusion subst_inclusion image orthonormal)
+open SpreadRestriction (select subst_select inclusion subst_inclusion image orthonormal)
 open SpreadTranslatedUnitary (isometry)
 open SpreadOrthogonalProjector (adjoint subst_adjoint adjoint_at)
 open SpreadMatrixTrace (same subst_same chain post pre flip)

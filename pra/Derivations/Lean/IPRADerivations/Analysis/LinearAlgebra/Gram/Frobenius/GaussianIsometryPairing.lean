@@ -1,5 +1,5 @@
-import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadMatrixCompression
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborPullAdjoint
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadInducedIdentity
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianPullbackAdjoint
 
 /-! The Frobenius pairing tr(A* B) is unchanged when both tables are
 multiplied on the left by U with U* U = 1, or on the right by V with
@@ -17,13 +17,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadIsometryPairing
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalFiberVandermonde (delta subst_delta)
+open GaussianRationalFiberVandermonde (delta)
 open GaussianTranslatedNonconstant (recode subst_recode recode_congr recode_eq recode_canonical)
 open GaussianRationalRightMapRank (rightMap)
-open GaussianRationalRightInverseRank (identityCells identityRow subst_identityRow
-  subst_identityCells)
+open GaussianRationalRightInverseRank (identityCells)
 open SpreadOrthogonalProjector (adjoint subst_adjoint)
-open SpreadMatrixTrace (tr same subst_same chain pre post trace_eq assoc star reverse_product cyclic read)
+open SpreadMatrixTrace (tr same subst_same chain pre post trace_eq assoc star reverse_product cyclic)
 open SpreadProjectionPairing (pairing)
 open SpreadMatrixCompression (energy)
 open SpreadNeighborTraceForm (pull)
@@ -38,18 +37,12 @@ theorem pairing_congr {A A' B B' M N : PTm n} (ha : Γ ⊢[PRAAx] same A A' M N)
 
 theorem identity_at {T N i j : PTm n} (h : Γ ⊢[PRAAx] identityCells T N)
     (hi : Γ ⊢[PRAAx] lt i N) (hj : Γ ⊢[PRAAx] lt j N) :
-    Γ ⊢[PRAAx] recode (cell T i j) ≐ delta i j := by
-  have r : Γ ⊢[PRAAx] identityRow T N i := by
-    ipra_elim h at i with [hi] using [identityCells,subst_identityRow]
-  ipra_elim r at j with [hj] using [identityRow,subst_recode,subst_cell,subst_delta]
+    Γ ⊢[PRAAx] recode (cell T i j) ≐ delta i j :=
+  SpreadInducedAction.identity_at T N i j h hi hj
 
 theorem identity_of_same {T S N : PTm n} (e : Γ ⊢[PRAAx] same T S N N)
-    (h : Γ ⊢[PRAAx] identityCells S N) : Γ ⊢[PRAAx] identityCells T N := by
-  unfold identityCells
-  ipra_enter [hi] with [e,h] using [subst_same,subst_identityCells,subst_identityRow]
-  unfold identityRow
-  ipra_enter [hj] with [hi,e,h] using [subst_same,subst_identityCells]
-  exact (recode_congr (read e hi hj)).eqTrans (identity_at h hi hj)
+    (h : Γ ⊢[PRAAx] identityCells S N) : Γ ⊢[PRAAx] identityCells T N :=
+  SpreadInducedAction.identity_of_same e h
 
 theorem absorb_left (X B M N K : PTm n) :
     Γ ⊢[PRAAx] same (rightMap (adjoint (adjoint X M N) N M) B M N K) (rightMap X B M N K) M K := by

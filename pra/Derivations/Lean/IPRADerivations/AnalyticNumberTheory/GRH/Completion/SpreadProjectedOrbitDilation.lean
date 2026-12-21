@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadProjectedOrbitAverage
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadPairingPositive
+import IPRADerivations.Analysis.LinearAlgebra.Gram.Frobenius.GaussianPairingPositive
 
 /-! Clear the common denominator of the normalized discrepancy. The raw table can come from any arithmetic presentation with the right entries. Only the rectangular sum of its squared magnitudes is needed. -/
 

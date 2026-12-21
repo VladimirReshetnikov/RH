@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborGroup
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborProductCode
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborInverseBound
 
 /-! Finite class and automorphism tests.
 

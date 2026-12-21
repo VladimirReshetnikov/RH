@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadInducedProjection
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIsometryPairing
+import IPRADerivations.Analysis.LinearAlgebra.Gram.Frobenius.GaussianIsometryPairing
 
 /-! Tables with orthonormal rows are closed under composition, and so
 are tables with orthonormal columns. The adjoint exchanges the two
@@ -26,10 +26,9 @@ open LeanProofs.IPRA.Analysis
 open GaussianRationalRightMapRank (rightMap)
 open GaussianRationalRightInverseRank (identityCells subst_identityCells)
 open GaussianRationalNaturalScale (naturalPoint)
-open GaussianRationalSyntheticDivision (qone subst_qone)
+open GaussianRationalSyntheticDivision (subst_qone)
 open GaussianRationalLagrangeCardinals (delta_equal)
-open SpreadMatrixTrace (tr diagonal diagonal_at ones cyclic same chain pre post flip assoc
-  reverse_product)
+open SpreadMatrixTrace (tr diagonal diagonal_at ones cyclic chain pre post assoc reverse_product)
 open SpreadOrthogonalProjector (adjoint gram)
 open SpreadProjectionPairing (orthogonal)
 open SpreadMatrixCompression (rowGram)

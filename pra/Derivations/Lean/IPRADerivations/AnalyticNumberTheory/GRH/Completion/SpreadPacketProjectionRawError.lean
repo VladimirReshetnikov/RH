@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadPacketProjectionExactError
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadPairingCaps
+import IPRADerivations.Analysis.LinearAlgebra.Gram.Frobenius.GaussianPairingCaps
 
 /-! Test the error in the unnormalized amplitudes themselves. The allowed squared discrepancy is multiplied by the square of the principal scale before the comparison. -/
 

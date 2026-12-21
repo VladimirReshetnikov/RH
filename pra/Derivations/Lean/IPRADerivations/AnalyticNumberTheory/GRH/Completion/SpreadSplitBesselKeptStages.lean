@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitBesselKeptAction
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadCoisometryComposition
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianCoisometryComposition
 
 /-! Construct a compression in two stages. The second stage
 only has to realize the second projector on the first retained
@@ -12,15 +12,14 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadSplit.Bessel
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalRightMapRank (rightMap subst_rightMap right_map_cell)
-open GaussianRationalSyntheticDivision (qone subst_qone qmul_congr)
-open GaussianRationalHorner (qmul qadd canonical subst_qmul)
-open GaussianRationalMetric (qsub subst_qsub)
-open SpreadProjectionPairing (orthogonal)
-open SpreadMatrixTrace (same subst_same read chain pre post flip)
-open SpreadOrthogonalProjector (adjoint subst_adjoint adjoint_at gram subst_gram product_canonical)
-open SpreadGramError (removed subst_removed residual_at unit_cells unit_star unit_right unit_at)
+open GaussianPolynomialDeterminantTerms (subst_cell)
+open GaussianRationalRightMapRank (rightMap subst_rightMap)
+open GaussianRationalSyntheticDivision (subst_qone)
+open GaussianRationalHorner (subst_qmul)
+open GaussianRationalMetric (subst_qsub)
+open SpreadMatrixTrace (same subst_same chain pre post flip)
+open SpreadOrthogonalProjector (adjoint subst_adjoint gram subst_gram)
+open SpreadGramError (subst_removed)
 open SpreadInducedAction (coisometry induced commutes intertwines)
 open SpreadMatrixTrace (assoc reverse_product)
 open SpreadCoisometryComposition (coisometry_comp)
