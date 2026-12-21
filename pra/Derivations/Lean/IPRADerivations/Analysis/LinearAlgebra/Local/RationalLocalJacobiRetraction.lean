@@ -40,7 +40,8 @@ open RationalDivision
    rationalEq_symm rationalEq_trans rationalEq_recode rationalEq_multiply_congr)
 open RationalGaussianEmbedding (scalarOne subst_scalarOne)
 open RationalDeterminantPrimeFloor (integral_nonnegative)
-open RationalPrimeValuation (nonzero subst_nonzero value subst_value congr_value value_multiply)
+open RationalPrimeValuation (nonzero nonzero_left nonzero_right subst_nonzero value subst_value
+  congr_value value_multiply)
 open RationalPrimeValuationOrder (value_reciprocal zle_refl zle_congr zle_add nonzero_of_rationalEq)
 open RationalMatrixAlgebra
   (matMul_inverse_pair_left matMul_replace_right identityMat subst_identityMat unimodular
@@ -64,7 +65,6 @@ open RationalBlockRank (sylvester)
 open RationalMatrixTraceAndProjectors
   (matSub subst_matSub matSub_congr_matEq matSub_zero_right matAdd_sub_cancel matMul_sub_left
    matMul_sub_right)
-open RationalLocalSmith (nonzero_multiply_iff)
 open RationalLocalInversion
   (scaleMat subst_scaleMat scaleMat_congr_matEq scaleMat_mul_left scaleMat_mul_right)
 open RationalLocalLattice (matMul_hcat_right hasFullColRank subst_hasFullColRank)
@@ -582,11 +582,7 @@ theorem jacobi_perp_discriminant (p J Jinv F n' l P c σ τ ρ : PTm n)
         (nonzero_of_rationalEq Prf.hyp0 hTriDet.wk)).andE₁
     have hHprod : Δ ⊢[PRAAx] nonzero (multiply dJ (multiply (multiply da dG) (multiply da dc))) :=
       nonzero_of_rationalEq hHnz (rationalEq_symm hHEq.wk)
-    have hMidnz : Δ ⊢[PRAAx] nonzero (multiply (multiply da dG) (multiply da dc)) :=
-      ((nonzero_multiply_iff dJ (multiply (multiply da dG) (multiply da dc))).iffMp hHprod).andE₂
-    have hdadG : Δ ⊢[PRAAx] nonzero (multiply da dG) :=
-      ((nonzero_multiply_iff (multiply da dG) (multiply da dc)).iffMp hMidnz).andE₁
-    have hGnz : Δ ⊢[PRAAx] nonzero dG := ((nonzero_multiply_iff da dG).iffMp hdadG).andE₂
+    have hGnz := nonzero_right (nonzero_left (nonzero_right hHprod))
     exact .andI hGnz (hFromG.wk.impE hGnz).andE₂
   exact .andI hFromG hToG
 

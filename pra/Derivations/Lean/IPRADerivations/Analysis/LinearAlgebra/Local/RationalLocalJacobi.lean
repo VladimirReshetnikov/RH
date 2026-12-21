@@ -51,7 +51,7 @@ open RationalDivision
 open RationalDeterminantPrimeFloor (integral_nonnegative)
 open RationalGaussianEmbedding (scalarZero scalarOne subst_scalarZero subst_scalarOne)
 open RationalPrimeValuation
-  (nonzero subst_nonzero value subst_value congr_value value_multiply value_power)
+  (nonzero nonzero_mul_iff subst_nonzero value subst_value congr_value value_multiply value_power)
 open RationalPrimeValuationOrder (value_one zle_congr nonzero_of_rationalEq)
 open RationalMatrixAlgebra
   (matMul_inverse_pair_right cell_congr identityMat subst_identityMat unimodular subst_unimodular
@@ -76,7 +76,6 @@ open RationalBlockTriangular
 open RationalBlockPartitions (blocks subst_blocks block_rows interchange)
 open RationalMatrixTraceAndProjectors
   (matSub subst_matSub matSub_congr_matEq matSub_zero_right matSub_self matMul_sub_left)
-open RationalLocalSmith (nonzero_multiply_iff)
 open RationalLocalInversion
   (scaleMat subst_scaleMat determinant_scaleMat ratSmithL subst_ratSmithL ratSmithLinv subst_ratSmithLinv
    ratSmithInv subst_ratSmithInv ratSmithInv_mul_right ratSmithInv_mul_left rat_local_smith_unimodular_left)
@@ -145,14 +144,14 @@ theorem matMul_eq_one_comm (p A B m : PTm n) (hp : Γ ⊢[PRAAx] prime p)
       (rationalEq_trans (determinant_congr_matEq _ (identityMat m) m hAB) (determinant_identityMat m))
   have hnzProd : Γ ⊢[PRAAx] nonzero (multiply (determinant A m) (determinant B m)) :=
     nonzero_of_rationalEq (value_one p hp).andE₁ hdetMul
-  have hnzAB := (nonzero_multiply_iff (determinant A m) (determinant B m)).iffMp hnzProd
+  ipra_rcases (nonzero_mul_iff _ _).iffMp hnzProd as ⟨hAnz, hBnz⟩
   let Ainv := ratSmithInv p A m
-  have hAinvA := ratSmithInv_mul_left p A m hp hnzAB.andE₁
+  have hAinvA := ratSmithInv_mul_left p A m hp hAnz
   have hBAinv : Γ ⊢[PRAAx] matEq B Ainv m m :=
     matEq_symm (matInv_unique A Ainv B m hAinvA hAB)
   have hBA : Γ ⊢[PRAAx] matEq (matMul B A m m m) (identityMat m) m m :=
     matEq_trans (matMul_congr_left A m m m hBAinv) hAinvA
-  exact .andI hnzAB.andE₁ (.andI hnzAB.andE₂ hBA)
+  exact .andI hAnz (.andI hBnz hBA)
 
 export RationalBlockPartitions (matEq_dim_congr integralRect_dim_congr hcatMat_assoc vcatMat_assoc
   hcatMat_zeroMat vcatMat_zeroMat blockDiagMat_zeroMat blockDiagMat_assoc)

@@ -81,12 +81,12 @@ open RationalBlockMatrices
    vcatMat subst_vcatMat vcatMat_top vcatMat_bot integralRect_vcatMat blockDiagMat subst_blockDiagMat
    shiftPermIdx subst_shiftPermIdx shiftPermIdx_lt shiftPermIdx_ge shiftPermMat subst_shiftPermMat
    shiftPerm_inv matMul_shiftPerm_left)
-open RationalPrimeValuation (nonzero subst_nonzero value subst_value ratio subst_ratio
+open RationalPrimeValuation (nonzero nonzero_mul_iff subst_nonzero value subst_value ratio subst_ratio
   value_ratio congr_value value_multiply)
 open RationalPrimeValuationOrder
   (value_one value_reciprocal zle_refl zle_trans zle_congr zle_add zle_neg zle_antisymm
    nonzero_of_rationalEq)
-open RationalLocalSmith (isDiagMat isDiagMat_intro nonzero_multiply_iff)
+open RationalLocalSmith (isDiagMat isDiagMat_intro)
 open RationalLocalInversion
   (scaleMat subst_scaleMat scaleMat_at scaleMat_congr_matEq scaleMat_mul_left scaleMat_scaleMat
    integralRect_scaleMat wellFormedRect_scaleMat diagInvVec subst_diagInvVec diagInvVec_at diagInvMat
@@ -1351,16 +1351,15 @@ private theorem square_left_block_defect (p R Y Z u c : PTm n) (hp : Γ ⊢[PRAA
     rationalEq_trans (determinant_congr_matEq _ _ N hM_tri_blocks)
       (determinant_blockUpperTri (rowBasis p RY N u) (subMat M zero u u c) (matMul K Z c N c) u c)
   have hnzProd := nonzero_of_rationalEq hM_val.andE₁ (rationalEq_symm hdetSplitEq)
-  have hnzParts := (nonzero_multiply_iff (determinant (rowBasis p RY N u) u)
-    (determinant (matMul K Z c N c) c)).iffMp hnzProd
+  ipra_rcases (nonzero_mul_iff _ _).iffMp hnzProd as ⟨hRBnz, hKZnz⟩
   have hrankRY : Γ ⊢[PRAAx] hasFullColRank p RY N u :=
     fullColRank_of_witness p RY (rowBasisCoord p RY N u) N u hp (le_add_right u c)
-      (rowBasisCoord_integral p RY N u hp (le_add_right u c)) hnzParts.andE₁
+      (rowBasisCoord_integral p RY N u hp (le_add_right u c)) hRBnz
   have hRYdet := rowBasis_det_val p RY N u hp (le_add_right u c) hrankRY
   have hvm := value_multiply p (determinant (rowBasis p RY N u) u) (determinant (matMul K Z c N c) c)
-    hp hRYdet.andE₁ hnzParts.andE₂
+    hp hRYdet.andE₁ hKZnz
   have hvc := congr_value p (determinant M N) _ hp hvm.andE₁ hdetSplitEq
-  refine .andI hrankRY (.andI hnzParts.andE₂ (ZT.derive ?_))
+  refine .andI hrankRY (.andI hKZnz (ZT.derive ?_))
   have eM := ZT.toZ_eq hM_val.andE₂
   have eL := ZT.toZ_eq hLdet.andE₂
   have eRB := ZT.toZ_eq hRB_val.andE₂
@@ -1813,9 +1812,8 @@ theorem quotientStackMat_val_eq (p T Y Z M u c : PTm n) (hp : Γ ⊢[PRAAx] prim
   have hMJ_detEq := rationalEq_trans (determinant_congr_matEq _ _ N hMJ_tri)
     (determinant_blockLowerTri Atl Abl_m Abr u c)
   have hMJ_nz := nonzero_of_rationalEq hMJ_val.andE₁ (rationalEq_symm hMJ_detEq)
-  have hPart_nz := (nonzero_multiply_iff (determinant Atl u) (determinant Abr c)).iffMp hMJ_nz
-  have hMJ_vm := value_multiply p (determinant Atl u) (determinant Abr c) hp
-    hPart_nz.andE₁ hPart_nz.andE₂
+  ipra_rcases (nonzero_mul_iff _ _).iffMp hMJ_nz as ⟨hAtlnz, hAbrnz⟩
+  have hMJ_vm := value_multiply p _ _ hp hAtlnz hAbrnz
   have hMJ_vc := congr_value p (determinant MJ N) _ hp hMJ_vm.andE₁ hMJ_detEq
   -- Split CM rows into CMt (u × (N + c)) and CMb (c × (N + c))
   let CMt := subMat CM zero zero u (N + c)
@@ -1884,7 +1882,7 @@ theorem quotientStackMat_val_eq (p T Y Z M u c : PTm n) (hp : Γ ⊢[PRAAx] prim
     have p5 : Γ ⊢[PRAAx] _ := matMul_assoc F D Y u N N u
     exact ipra_chain matEq_trans [p1, p2, p3, p4, p5]
   have hFDY_nz : Γ ⊢[PRAAx] nonzero (determinant (matMul F DY u N u) u) :=
-    nonzero_of_rationalEq hPart_nz.andE₁ (rationalEq_symm (determinant_congr_matEq Atl _ u hAtl_FDY))
+    nonzero_of_rationalEq hAtlnz (rationalEq_symm (determinant_congr_matEq Atl _ u hAtl_FDY))
   have hLowAtl := rowLatticeVal_le_of_integral_comb p DY F N u hp (le_add_right u c)
     hFiltFac.andE₁ hFDY_nz
   have hAtl_vc := congr_value p (determinant Atl u) (determinant (matMul F DY u N u) u) hp
@@ -1920,7 +1918,7 @@ theorem quotientStackMat_val_eq (p T Y Z M u c : PTm n) (hp : Γ ⊢[PRAAx] prim
   have hAbr_VZ : Γ ⊢[PRAAx] matEq Abr (matMul CMb VZ c (N + c) c) c c :=
     (matEq_subMat_of_hcat (matEq_trans hBotRows hCMb_JR)).andE₂
   have hCMbVZ_nz : Γ ⊢[PRAAx] nonzero (determinant (matMul CMb VZ c (N + c) c) c) :=
-    nonzero_of_rationalEq hPart_nz.andE₂ (rationalEq_symm (determinant_congr_matEq Abr _ c hAbr_VZ))
+    nonzero_of_rationalEq hAbrnz (rationalEq_symm (determinant_congr_matEq Abr _ c hAbr_VZ))
   have hLowAbr := rowLatticeVal_le_of_integral_comb p VZ CMb (N + c) c hp (le_add_left c N)
     hCMbInt hCMbVZ_nz
   have hAbr_vc := congr_value p (determinant Abr c) (determinant (matMul CMb VZ c (N + c) c) c) hp
@@ -2151,9 +2149,8 @@ theorem fixedGainStackMat_val_eq (p T Y Z M u c : PTm n) (k : ZT n) (hp : Γ ⊢
   have hMJ_detEq := rationalEq_trans (determinant_congr_matEq _ _ N hMJ_tri)
     (determinant_blockLowerTri Atl Abl_m Abr u c)
   have hMJ_nz := nonzero_of_rationalEq hMJ_val.andE₁ (rationalEq_symm hMJ_detEq)
-  have hPart_nz := (nonzero_multiply_iff (determinant Atl u) (determinant Abr c)).iffMp hMJ_nz
-  have hMJ_vm := value_multiply p (determinant Atl u) (determinant Abr c) hp
-    hPart_nz.andE₁ hPart_nz.andE₂
+  ipra_rcases (nonzero_mul_iff _ _).iffMp hMJ_nz as ⟨hAtlnz, hAbrnz⟩
+  have hMJ_vm := value_multiply p _ _ hp hAtlnz hAbrnz
   have hMJ_vc := congr_value p (determinant MJ N) _ hp hMJ_vm.andE₁ hMJ_detEq
   let CMt := subMat CM zero zero u (N + N)
   let CMb := subMat CM u zero c (N + N)
@@ -2225,7 +2222,7 @@ theorem fixedGainStackMat_val_eq (p T Y Z M u c : PTm n) (k : ZT n) (hp : Γ ⊢
     exact matEq_trans hAtl_eq (matEq_trans (RationalBlockTriangular.matAdd_congr_matEq hScale
       (matEq_refl Q2tL u u)) (matEq_symm (matMul_hcat_vcat_id_bot F Q2tL (scaleMat s DY N u) N u)))
   have hTk_nz : Γ ⊢[PRAAx] nonzero (determinant (matMul CF TkDY u (N + u) u) u) :=
-    nonzero_of_rationalEq hPart_nz.andE₁ (rationalEq_symm (determinant_congr_matEq Atl _ u hAtl_Tk))
+    nonzero_of_rationalEq hAtlnz (rationalEq_symm (determinant_congr_matEq Atl _ u hAtl_Tk))
   have hLowAtl := rowLatticeVal_le_of_integral_comb p TkDY CF (N + u) u hp (le_add_left u N)
     hCFInt hTk_nz
   have hAtl_vc := congr_value p (determinant Atl u) (determinant (matMul CF TkDY u (N + u) u) u) hp
@@ -2258,7 +2255,7 @@ theorem fixedGainStackMat_val_eq (p T Y Z M u c : PTm n) (k : ZT n) (hp : Γ ⊢
   have hAbr_VZ : Γ ⊢[PRAAx] matEq Abr (matMul CG VZ c (N + c) c) c c :=
     (matEq_subMat_of_hcat (matEq_trans hBotRows hCMb_Jk)).andE₂
   have hCGVZ_nz : Γ ⊢[PRAAx] nonzero (determinant (matMul CG VZ c (N + c) c) c) :=
-    nonzero_of_rationalEq hPart_nz.andE₂ (rationalEq_symm (determinant_congr_matEq Abr _ c hAbr_VZ))
+    nonzero_of_rationalEq hAbrnz (rationalEq_symm (determinant_congr_matEq Abr _ c hAbr_VZ))
   have hLowAbr := rowLatticeVal_le_of_integral_comb p VZ CG (N + c) c hp (le_add_left c N)
     hCGInt hCGVZ_nz
   have hAbr_vc := congr_value p (determinant Abr c) (determinant (matMul CG VZ c (N + c) c) c) hp

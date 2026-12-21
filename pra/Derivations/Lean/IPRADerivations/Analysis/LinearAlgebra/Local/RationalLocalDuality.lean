@@ -54,7 +54,7 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 open RationalScalarPowerGaussianEmbedding (power)
-open RationalGaussianEmbedding (scalarOne subst_scalarZero subst_scalarOne subst_embed)
+open RationalGaussianEmbedding (scalarOne subst_scalarOne)
 open RationalIntegerNormalization (normalize_preserves_value)
 open RationalNormalForm (normalize_well_formed well_formed_unique)
 open RationalRepresentations (represents_multiply)
@@ -66,23 +66,21 @@ open RationalDivision
 open RationalSupMetric (denominatorOf)
 open RationalDeterminantPrimeIntegral (integral determinant_integral subst_integral)
 open RationalPrimeIntegralSum (integral_of_nonnegative)
-open RationalPrimeValuation (nonzero subst_nonzero value subst_value congr_value value_multiply)
+open RationalPrimeValuation (nonzero nonzero_left subst_nonzero value subst_value congr_value
+  value_multiply)
 open RationalPrimeValuationOrder
   (value_reciprocal atLeast_mono atLeast_zero_of_integral atLeast_multiply zle_refl zle_congr zle_add
    zle_sub_add_iff)
 open RationalPrimeSumFloor (floor_of_equal atLeast subst_atLeast)
-open GaussianRationalFiberVandermonde (subst_table)
-open GaussianRationalMatrixFiniteSums (subst_scalarData)
 open RationalRowSpanGaussianEmbedding (matrix subst_matrix)
 open RationalMatrixAlgebra
   (matMul_inverse_pair_left matMul_inverse_pair_right matMul_replace_left matMul_replace_right
    subst_up_shift subst_succ_eq_shift isEq subst_isEq isEq_congr isEq_cases eq_of_isEq_one isEq_of_ne
-   isEq_self subst_condVal condVal_one cell_congr identityMat subst_identityMat determinant_congr_matEq
-   determinant_matMul matEq matEq_at matEq_refl matEq_symm matEq_trans matEq_of_eq subst_matEq matMul
-   matEq_matMul matMul_congr_left matMul_congr_right matMul_assoc matMul_id_left matMul_id_right
-   subst_matMul wellFormedRect_matMul integralRect integralRect_at integralRect_congr_matEq
-   integralRect_matMul integralRect_identityMat integralMatrix_of_integralRect subst_integralRect unimodular
-   subst_unimodular unimodular_det_unit)
+   isEq_self condVal_one cell_congr identityMat subst_identityMat matEq matEq_at matEq_refl matEq_symm
+   matEq_trans matEq_of_eq subst_matEq matMul matEq_matMul matMul_congr_left matMul_congr_right matMul_assoc
+   matMul_id_left matMul_id_right subst_matMul wellFormedRect_matMul integralRect integralRect_at
+   integralRect_congr_matEq integralRect_matMul integralRect_identityMat integralMatrix_of_integralRect
+   subst_integralRect unimodular subst_unimodular unimodular_det_unit)
 open RationalBlockMatrices
   (vcatMat subst_vcatMat hcatMat subst_hcatMat integralRect_hcatMat hcatMat_left subMat subst_subMat)
 open RationalBlockTriangular
@@ -95,7 +93,7 @@ open RationalLocalInversion
    localSmithInv_mul_right localSmithInv_mul_left unimodular_of_det_val_zero ratSmithInv
    ratSmithInv_mul_left)
 open RationalLocalSmith
-  (nonzero_multiply_iff smithS smithL smithLinv smithR smithRinv subst_smithS subst_smithL subst_smithLinv
+  (smithS smithL smithLinv smithR smithRinv subst_smithS subst_smithL subst_smithLinv
    subst_smithR subst_smithRinv local_smith_unimodular_left local_smith_unimodular_right
    local_smith_integral local_smith_factorization isDiagMat_smithS diagValSum subst_diagValSum
    local_smith_square_nonzero_iff local_smith_square_det_val)
@@ -1849,29 +1847,22 @@ private theorem pTorsion_smith_diag_01 (p T B r e : PTm n) (hp : Γ ⊢[PRAAx] p
   have hMInt : Γ ⊢[PRAAx] integralRect p M r r := hW.andE₂.andE₁
   have hWT : Γ ⊢[PRAAx] matEq W (matMul M T r r r) r r :=
     subModLattice_factor hp hT.andE₁ hT.andE₂.andE₁
-  have hDetW := congr_value p (determinant (matMul M T r r r) r) (determinant W r)
-    hp hW.andE₁.andE₂.andE₁ (determinant_congr_matEq _ _ r (matEq_symm hWT))
-  have hDetProd := congr_value p (multiply (determinant M r) (determinant T r))
-    (determinant (matMul M T r r r) r) hp hDetW.andE₁ (rationalEq_symm (determinant_matMul M T r))
-  have hMNz : Γ ⊢[PRAAx] nonzero (determinant M r) :=
-    ((nonzero_multiply_iff (determinant M r) (determinant T r)).iffMp hDetProd.andE₁).andE₁
-  have hDetMT := value_multiply p (determinant M r) (determinant T r) hp hMNz hT.andE₂.andE₁
+  have factors := det_val_split_mul hp hWT hW.andE₁.andE₂.andE₁
+  have hMNz := factors.andE₁
   have hDetEq : Γ ⊢[PRAAx] ZT.eq (value p (determinant M r)) (ZT.ofNat (relLen p T B r e)) := by
     have hvL_T := toZ_modLen p T r e hp hT
     have hvL_W := toZ_modLen p W r e hp hW.andE₁
     have hvRel := natEq (relLen_add_inter p T B r e hp hT hB)
     refine ZT.derive ?_
-    have eMT := ZT.toZ_eq hDetMT.andE₂
-    have eProd := ZT.toZ_eq hDetProd.andE₂
-    have eDetW := ZT.toZ_eq hDetW.andE₂
+    have eMT := ZT.toZ_eq factors.andE₂.andE₂
     have eLT := ZT.toZ_eq hvL_T
     have eLW := ZT.toZ_eq hvL_W
     rw [ZT.toZ_add] at eMT
     rw [Q.mk_add, map_add] at hvRel
     rw [ZT.toZ_ofNat]
     simp only [ZT.toZ_sub, ZT.toZ_ofNat] at eLT eLW
-    dsimp only [W] at eDetW eLW hvRel
-    linear_combination -eMT + eProd + eDetW - eLT + eLW - hvRel
+    dsimp only [W] at eMT eLW hvRel
+    linear_combination -eMT - eLT + eLW - hvRel
   have hPTW : Γ ⊢[PRAAx] subModLattice p (scaleMat (pPow p one) T r r) W r := by
     refine interModLattice_universal p T B (scaleMat (pPow p one) T r r) r hp
       hT.andE₁ hT.andE₂.andE₁ hB.andE₁ hB.andE₂.andE₁ ?_ hKill
@@ -1997,7 +1988,7 @@ private theorem pTorsion_smith_diag_01 (p T B r e : PTm n) (hp : Γ ⊢[PRAAx] p
     (multiply (cell (Syn.shift Q') i i) (cell (Syn.shift S) i i))
     (pPow (Syn.shift p) one) hp₁
     hpp.andE₂.andE₁ hProdP1
-  have hQ'Nz := ((nonzero_multiply_iff _ _).iffMp hcProd.andE₁).andE₁
+  have hQ'Nz := nonzero_left hcProd.andE₁
   have hMulVal := value_multiply (Syn.shift p) (cell (Syn.shift Q') i i) (cell (Syn.shift S) i i)
     hp₁ hQ'Nz hSNz₁
   have hQ'Val0 := atLeast_zero_of_integral hp₁ hQ'_cell_int
@@ -2110,12 +2101,7 @@ theorem pTorsion_smith_witness_indep (p T B c r e : PTm n) (hp : Γ ⊢[PRAAx] p
   have hMInt : Γ ⊢[PRAAx] integralRect p M r r := hW.andE₂.andE₁
   have hWT : Γ ⊢[PRAAx] matEq Wm (matMul M T r r r) r r :=
     subModLattice_factor hp hT.andE₁ hT.andE₂.andE₁
-  have hDetW := congr_value p (determinant (matMul M T r r r) r) (determinant Wm r)
-    hp hW.andE₁.andE₂.andE₁ (determinant_congr_matEq _ _ r (matEq_symm hWT))
-  have hDetProd := congr_value p (multiply (determinant M r) (determinant T r))
-    (determinant (matMul M T r r r) r) hp hDetW.andE₁ (rationalEq_symm (determinant_matMul M T r))
-  have hMNz : Γ ⊢[PRAAx] nonzero (determinant M r) :=
-    ((nonzero_multiply_iff (determinant M r) (determinant T r)).iffMp hDetProd.andE₁).andE₁
+  have hMNz := (det_val_split_mul hp hWT hW.andE₁.andE₂.andE₁).andE₁
   have hUL := local_smith_unimodular_left p M r r hp hMInt
   have hUR := local_smith_unimodular_right p M r r hp hMInt
   have hSInt : Γ ⊢[PRAAx] integralRect p S r r := local_smith_integral p M r r hp hMInt

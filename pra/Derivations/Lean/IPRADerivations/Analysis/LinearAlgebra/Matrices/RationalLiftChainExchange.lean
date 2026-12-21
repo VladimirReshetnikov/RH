@@ -174,11 +174,11 @@ private theorem rationalEq_multiply_assoc (a b c : PTm n) :
 
 theorem nonzero_right_of_multiply {a b : PTm n} (hab : Γ ⊢[PRAAx] nonzero (multiply a b)) :
     Γ ⊢[PRAAx] nonzero b :=
-  ((RationalLocalSmith.nonzero_multiply_iff a b).iffMp hab).andE₂
+  RationalPrimeValuation.nonzero_right hab
 
 theorem nonzero_left_of_multiply {a b : PTm n} (hab : Γ ⊢[PRAAx] nonzero (multiply a b)) :
     Γ ⊢[PRAAx] nonzero a :=
-  ((RationalLocalSmith.nonzero_multiply_iff a b).iffMp hab).andE₁
+  RationalPrimeValuation.nonzero_left hab
 
 private theorem nonzero_of_code_eq {x y : PTm n} (h : Γ ⊢[PRAAx] x ≐ y)
     (hy : Γ ⊢[PRAAx] nonzero y) : Γ ⊢[PRAAx] nonzero x :=

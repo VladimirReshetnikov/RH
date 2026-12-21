@@ -25,7 +25,7 @@ open RationalArgmin (rationalEq)
 open RationalArithmetic (multiply)
 open RationalDeterminantGramMatrix (gramMatrix determinant_gram gram_matrix_value)
 open RationalDivision (rationalEq_of_eq rationalEq_trans)
-open RationalPrimeValuation (value nonzero nonzero_mul_iff nonzero_iff_of_rationalEq congr_value)
+open RationalPrimeValuation (value nonzero nonzero_left nonzero_right nonzero_iff_of_rationalEq congr_value)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
 open RationalMatrixTranspose (transpose_congr_matEq transpose_matMul transpose_identityMat)
 open RationalMatrixAlgebra
@@ -121,8 +121,7 @@ theorem metricGram_nonzero_factors {H B m : PTm n}
     (h : Γ ⊢[PRAAx] nonzero (determinant (metricGram H B m m) m)) :
     Γ ⊢[PRAAx] nonzero (determinant H m) ⋏ nonzero (determinant B m) := by
   have prod := (nonzero_iff_of_rationalEq (determinant_metricGram H B m)).iffMp h
-  have parts := (nonzero_mul_iff _ _).iffMp prod
-  exact .andI parts.andE₂ ((nonzero_mul_iff _ _).iffMp parts.andE₁).andE₁
+  exact .andI (nonzero_right prod) (nonzero_left (nonzero_left prod))
 
 /-- Changing basis adds twice the valuation of the basis determinant. -/
 theorem metricGram_value (p H B m : PTm n) (hp : Γ ⊢[PRAAx] prime p)

@@ -50,14 +50,15 @@ open RationalMatrixAlgebra
    integral_of_rationalEq subst_integralRect diagMat subst_diagMat diagMat_diag identityMat
    unimodular_det_unit determinant_congr_matEq determinant_matMul determinant_identityMat)
 open RationalPrimeIntegralSum (integral_of_nonnegative)
-open RationalPrimeValuation (nonzero value ratio subst_ratio value_ratio congr_value value_multiply)
+open RationalPrimeValuation (nonzero nonzero_right value ratio subst_ratio value_ratio congr_value
+  value_multiply)
 open RationalPrimeValuationOrder (clearExp subst_clearExp clearExp_integral
   atLeast_clearExp_of_integral_mul integral_divide_of_le value_one value_reciprocal zle_refl
   zle_congr atLeast_multiply_integral atLeast_congr_bound nonzero_of_rationalEq)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
 open RationalLocalSmith
   (minNat subst_minNat minNat_le_left minNat_le_right minNat_eq_or isDiagMat isDiagMat_diagMat diagValSum
-   subst_diagValSum toZ_diagValSum_zero toZ_diagValSum_succ nonzero_multiply_iff determinant_diag_val)
+   subst_diagValSum toZ_diagValSum_zero toZ_diagValSum_succ determinant_diag_val)
 open RationalLocalInversion (diagInvVec diagInvVec_at diagInvMat subst_diagInvMat
   ratSmithL ratSmithLinv ratSmithR ratSmithRinv ratSmithS
   subst_ratSmithL subst_ratSmithLinv subst_ratSmithR subst_ratSmithRinv subst_ratSmithS
@@ -363,8 +364,7 @@ theorem clearDiagInvMat_det_val (p A M N K : PTm n) (hp : Γ ⊢[PRAAx] prime p)
         (determinant_identityMat K))
   have hv1 := value_one p hp
   have hnzProd := nonzero_of_rationalEq hv1.andE₁ hmul
-  have hnzInv : Γ ⊢[PRAAx] nonzero (determinant Dinv K) :=
-    ((nonzero_multiply_iff (determinant D K) (determinant Dinv K)).iffMp hnzProd).andE₂
+  have hnzInv := nonzero_right hnzProd
   have hdv := clearDiagMat_det_val p A M N K hp hK
   have hvm := value_multiply p (determinant D K) (determinant Dinv K) hp hdv.andE₁ hnzInv
   have hvc := congr_value p (multiply (determinant D K) (determinant Dinv K)) scalarOne hp hv1.andE₁ hmul

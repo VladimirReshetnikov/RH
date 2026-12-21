@@ -108,7 +108,7 @@ open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 open RationalScalarPowerGaussianEmbedding (power subst_power)
 open RationalPrimeValuation
   (nonzero subst_nonzero value congr_value value_multiply nonzero_one nonzero_multiply
-    nonzero_mul_iff nonzero_power nonzero_iff_of_rationalEq)
+    nonzero_right nonzero_power nonzero_iff_of_rationalEq)
 open RationalPrimeValuationOrder (nonzero_of_rationalEq)
 open RationalLocalLattice (hasFullColRank rowLatticeVal integralMatrix_product_of_matMul)
 open RationalLocalOptimalCarry (determinant_quadForm_ge_two_rowLatticeVal)
@@ -145,8 +145,8 @@ private theorem nonzero_determinant_traceForm {T G v h : PTm n}
 private theorem nonzero_of_traceForm {T G v h : PTm n}
     (hz : Γ ⊢[PRAAx] nonzero (determinant (traceForm T G v h) (v * h))) :
     Γ ⊢[PRAAx] nonzero (determinant G (v * h)) :=
-  ((nonzero_mul_iff _ _).iffMp
-    ((nonzero_iff_of_rationalEq (determinant_traceForm T G v h)).iffMp hz)).andE₂
+  nonzero_right
+    ((nonzero_iff_of_rationalEq (determinant_traceForm T G v h)).iffMp hz)
 
 private theorem power_congr_eq {a a' k k' : PTm n}
     (ha : Γ ⊢[PRAAx] a ≐ a') (hk : Γ ⊢[PRAAx] k ≐ k') :

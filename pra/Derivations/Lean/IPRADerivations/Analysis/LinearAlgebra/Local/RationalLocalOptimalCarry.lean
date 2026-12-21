@@ -59,11 +59,9 @@ open RationalMatrixAlgebra (matMul_inverse_pair_left matMul_inverse_pair_right m
   matEq matEq_refl matEq_symm matEq_trans matMul matMul_congr_left matMul_congr_right matMul_assoc matMul_id_right
   subst_matMul identityMat determinant_congr_matEq determinant_matMul determinant_identityMat)
 open RationalBlockMatrices (subMat hcatMat vcatMat integralRect_hcatMat)
-open RationalPrimeValuation (nonzero value ratio subst_ratio congr_value
+open RationalPrimeValuation (nonzero nonzero_right value ratio subst_ratio congr_value
   value_multiply)
-open RationalPrimeValuationOrder (value_one zle_refl zle_trans zle_congr zle_add zle_neg
-  zle_antisymm nonzero_of_rationalEq)
-open RationalLocalSmith (nonzero_multiply_iff)
+open RationalPrimeValuationOrder (value_one zle_refl zle_trans zle_congr zle_add zle_neg zle_antisymm)
 open RationalLocalInversion (scaleMat subst_scaleMat scaleMat_congr_matEq scaleMat_mul_left
   scaleMat_mul_right integralRect_scaleMat wellFormedRect_scaleMat ratSmithInv
   ratSmithInv_mul_right ratSmithInv_mul_left)
@@ -194,13 +192,9 @@ theorem ratSmithInv_det_val (p A m : PTm n)
     ipra_chain rationalEq_trans [rationalEq_symm (determinant_matMul A (ratSmithInv p A m) m),
       determinant_congr_matEq _ (identityMat m) m hId, determinant_identityMat m]
   have hOne := value_one p hp
-  have hProdNz : Γ ⊢[PRAAx] nonzero (multiply (determinant A m) (determinant (ratSmithInv p A m) m)) :=
-    nonzero_of_rationalEq hOne.andE₁ hDetOne
-  have hInvNz : Γ ⊢[PRAAx] nonzero (determinant (ratSmithInv p A m) m) :=
-    ((nonzero_multiply_iff (determinant A m) (determinant (ratSmithInv p A m) m)).iffMp hProdNz).andE₂
+  have hc := congr_value p _ _ hp hOne.andE₁ hDetOne
+  have hInvNz := nonzero_right hc.andE₁
   have hmul := value_multiply p (determinant A m) (determinant (ratSmithInv p A m) m) hp hdet hInvNz
-  have hc := congr_value p (multiply (determinant A m) (determinant (ratSmithInv p A m) m))
-    scalarOne hp hOne.andE₁ hDetOne
   refine .andI hInvNz (ZT.derive ?_)
   have em := ZT.toZ_eq hmul.andE₂
   have ec := ZT.toZ_eq hc.andE₂

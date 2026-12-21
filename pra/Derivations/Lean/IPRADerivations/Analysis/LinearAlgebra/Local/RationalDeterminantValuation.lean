@@ -17,9 +17,8 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open RationalArgmin (rationalEq)
 open RationalArithmetic (multiply)
 open RationalDivision (rationalEq_symm rationalEq_trans)
-open RationalLocalSmith (nonzero_multiply_iff)
 open RationalMatrixAlgebra (matEq matMul determinant_congr_matEq determinant_matMul)
-open RationalPrimeValuation (nonzero value congr_value value_multiply)
+open RationalPrimeValuation (nonzero nonzero_mul_iff value congr_value value_multiply)
 open RationalPrimeValuationOrder (nonzero_of_rationalEq)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
 
@@ -54,8 +53,8 @@ theorem det_val_split_mul {p P A B m : PTm n} (hp : Γ ⊢[PRAAx] prime p)
   have hdet := rationalEq_trans (determinant_congr_matEq P (matMul A B m m m) m heq)
     (determinant_matMul A B m)
   have hprod := nonzero_of_rationalEq hP (rationalEq_symm hdet)
-  have nz := (nonzero_multiply_iff (determinant A m) (determinant B m)).iffMp hprod
-  exact .andI nz.andE₁ (.andI nz.andE₂ (value_of_product hp hdet nz.andE₁ nz.andE₂).andE₂)
+  ipra_rcases (nonzero_mul_iff _ _).iffMp hprod as ⟨ha, hb⟩
+  exact .andI ha (.andI hb (value_of_product hp hdet ha hb).andE₂)
 
 #print axioms det_val_of_matEq
 #print axioms det_val_mul_right

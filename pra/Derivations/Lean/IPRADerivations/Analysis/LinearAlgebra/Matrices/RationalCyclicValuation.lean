@@ -25,10 +25,9 @@ open RationalDivision (rationalEq_symm rationalEq_trans)
 open RationalFactorialIntegral (value_natCode)
 open RationalLocalInversion (scaleMat)
 open RationalLocalJacobi (val_determinant_scaleMat_id)
-open RationalLocalSmith (nonzero_multiply_iff)
 open RationalMatrixAlgebra
 open RationalPositiveDefiniteInverse (ratInv ratInv_mul_right)
-open RationalPrimeValuation (nonzero value value_multiply congr_value)
+open RationalPrimeValuation (nonzero nonzero_mul_iff value value_multiply congr_value)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {p N U A B d : PTm n}
@@ -53,10 +52,10 @@ theorem value_of_scalar_product (hp : Γ ⊢[PRAAx] prime p) (hN : Γ ⊢[PRAAx]
   have s := val_determinant_scaleMat_id p _ d hp a.andE₁
   have c := congr_value p _ _ hp s.andE₁ (rationalEq_trans (rationalEq_symm (determinant_matMul A B d))
     (determinant_congr_matEq _ _ d prod))
-  have nz := (nonzero_multiply_iff _ _).andE₁.impE c.andE₁
-  have m := value_multiply _ _ _ hp nz.andE₁ nz.andE₂
+  ipra_rcases (nonzero_mul_iff _ _).iffMp c.andE₁ as ⟨ha, hb⟩
+  have m := value_multiply _ _ _ hp ha hb
   have pos := integral_nonnegative _ _ _ hp (integralMatrix_of_integralRect int)
-  refine .andI nz.andE₁ ?_
+  refine .andI ha ?_
   ipra_zle zsl pos with ZT.toZ_eq m.andE₂ - ZT.toZ_eq c.andE₂ -
     ZT.toZ_eq s.andE₂ - 𝔞 d*ZT.toZ_eq a.andE₂
 

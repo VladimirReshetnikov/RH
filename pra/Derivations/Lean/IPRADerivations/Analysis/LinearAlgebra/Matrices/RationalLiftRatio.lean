@@ -22,7 +22,7 @@ open RationalDivision (divide rationalEq_refl rationalEq_symm rationalEq_trans r
 open RationalLocalInversion (scaleMat)
 open RationalMatrixAlgebra (matEq)
 open RationalMatrixTraceAndProjectors (metricGram)
-open RationalPrimeValuation (nonzero nonzero_multiply nonzero_mul_iff nonzero_power)
+open RationalPrimeValuation (nonzero nonzero_multiply nonzero_right nonzero_power)
 open RationalPrimeValuationOrder (nonzero_of_rationalEq)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
 open RationalScalarPowerGaussianEmbedding (power)
@@ -33,7 +33,7 @@ theorem compressed_nonzero
     (h : Γ ⊢[PRAAx] nonzero (determinant (metricGram H V m k) k))
     (a : Γ ⊢[PRAAx] nonzero (determinant (pairing H V U m k) k)) :
     Γ ⊢[PRAAx] nonzero (determinant (compressed H V U m k) k) :=
-  ((nonzero_mul_iff _ _).iffMp (nonzero_of_rationalEq a (determinant_compressed U h))).andE₂
+  nonzero_right (nonzero_of_rationalEq a (determinant_compressed U h))
 
 variable (h : Γ ⊢[PRAAx] nonzero (determinant (metricGram H V m k) k))
   (h' : Γ ⊢[PRAAx] nonzero (determinant (metricGram H' V' m' k) k))
@@ -62,7 +62,7 @@ omit h in
 theorem second_nonzero (a : Γ ⊢[PRAAx] nonzero (determinant (pairing H V U m k) k)) :
     Γ ⊢[PRAAx] nonzero (determinant (compressed H' V' U' m' k) k) := by
   have nz := nonzero_multiply (nonzero_power k hr) a
-  exact ((nonzero_mul_iff _ _).iffMp (nonzero_of_rationalEq nz (determinant_scaled h' e))).andE₂
+  exact nonzero_right (nonzero_of_rationalEq nz (determinant_scaled h' e))
 
 theorem determinant_ratio (a : Γ ⊢[PRAAx] nonzero (determinant (pairing H V U m k) k)) :
     Γ ⊢[PRAAx] rationalEq

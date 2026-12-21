@@ -73,7 +73,7 @@ open RationalMatrixTraceAndProjectors (matSub subst_matSub matSub_congr_matEq ma
   subst_matTrace matTrace_congr_matEq matTrace_add matTrace_scale matTrace_sub matTrace_transpose
   matTrace_mul_cyclic metricGram metricGram_pythagoras subst_metricGram metricAdjoint
   subst_metricAdjoint matTrace_self_adjoint_sq_nonneg)
-open RationalPrimeValuation (nonzero)
+open RationalPrimeValuation (nonzero nonzero_multiply)
 open RationalPrimeValuationOrder (not_nonzero_of_rationalEq_zero)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
 open RationalSupMetric (numeratorOf denominatorOf)
@@ -689,7 +689,7 @@ theorem trace_self_adjoint_cauchy_schwarz (G A B m : PTm n)
       have hpNZ : Δ₀₁ ⊢[PRAAx] nonzero pAB := Prf.hyp0
       have hTwoNZ : Δ₀₁ ⊢[PRAAx] nonzero (multiply (natCode two) pAB) := by
         have h2nz : Δ₀₁ ⊢[PRAAx] nonzero (natCode two) := positive_nonzero scalar_two_positive
-        exact (RationalLocalSmith.nonzero_multiply_iff (natCode two) pAB).iffMpr (.andI h2nz hpNZ)
+        exact nonzero_multiply h2nz hpNZ
       let den := multiply (natCode two) pAB
       let s := divide (negative (add qB scalarOne)) den
       let M := matAdd (scaleMat s A m m) (scaleMat scalarOne B m m) m m

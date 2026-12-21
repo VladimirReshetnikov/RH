@@ -84,7 +84,7 @@ open RationalMatrixAlgebra
    matEq_matMul_product determinant_congr_matEq determinant_matMul determinant_identityMat)
 open RationalNonnegativeFiniteSums (product_nonnegative)
 open RationalPrimeValuation
-  (nonzero subst_nonzero nonzero_multiply nonzero_mul_iff nonzero_iff_of_rationalEq)
+  (nonzero subst_nonzero nonzero_multiply nonzero_right nonzero_iff_of_rationalEq)
 open RationalPrimeValuationOrder (nonzero_of_rationalEq not_nonzero_of_rationalEq_zero)
 open RationalRowSpanGaussianEmbedding (combinationAt column_body_at)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
@@ -143,7 +143,7 @@ theorem ratInv_nonzero_det (A m : PTm n) (hdet : Γ ⊢[PRAAx] nonzero (determin
         (determinant_identityMat m))
   have hNZ : Γ ⊢[PRAAx] nonzero (multiply (determinant A m) (determinant (ratInv A m) m)) :=
     nonzero_of_rationalEq scalar_one_nonzero hEq
-  exact ((nonzero_mul_iff _ _).iffMp hNZ).andE₂
+  exact nonzero_right hNZ
 
 theorem ratInv_congr_matEq {A B m : PTm n} (hAB : Γ ⊢[PRAAx] matEq A B m m)
     (hdet : Γ ⊢[PRAAx] nonzero (determinant A m)) :

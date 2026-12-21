@@ -77,7 +77,8 @@ open RationalIntegerNormalization (normalize normalize_preserves_value subst_nor
 open RationalDeterminantPrimeIntegral (integral denominator_valuation_zero subst_integral
   determinant_integral)
 open RationalDeterminantPrimeFloor (integral_nonnegative)
-open RationalPrimeValuation (value_eq_congr nonzero subst_nonzero value subst_value congr_value value_multiply
+open RationalPrimeValuation (value_eq_congr nonzero nonzero_right subst_nonzero value subst_value
+  congr_value value_multiply
   value_of_representation)
 open RationalPrimeValuationOrder (value_one value_negative val_congr zle_refl zle_trans zle_congr
   zle_add zle_neg zle_antisymm nonzero_of_rationalEq)
@@ -935,10 +936,8 @@ theorem latticeInter_val_add_sum_eq (p A B N : PTm n) (hp : Γ ⊢[PRAAx] prime 
       (blockUpperTri (rowBasis p S (N + N) N) (subMat M zero N N N) (matNeg W N N) N N) (N + N) hM_tri)
     (determinant_blockUpperTri (rowBasis p S (N + N) N) (subMat M zero N N N) (matNeg W N N) N N)
   have hTriNz := nonzero_of_rationalEq hM_val.andE₁ (rationalEq_symm hTriDet)
-  have hTriParts := (RationalLocalSmith.nonzero_multiply_iff
-    (determinant (rowBasis p S (N + N) N) N) (determinant (matNeg W N N) N)).iffMp hTriNz
   have hW_nz : Γ ⊢[PRAAx] nonzero (determinant W N) := by
-    have hNegNeg := det_val_matNeg hp hTriParts.andE₂
+    have hNegNeg := det_val_matNeg hp (nonzero_right hTriNz)
     have hNN_eq : Γ ⊢[PRAAx] matEq W (matNeg (matNeg W N N) N N) N N :=
       matEq_eq_matNeg_of_matAdd_zero (RationalBlockTriangular.matAdd_neg_cancel W N N)
     exact (det_val_of_matEq hp hNN_eq hNegNeg.andE₁).andE₁

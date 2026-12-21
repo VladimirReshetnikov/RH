@@ -14,8 +14,7 @@ open RationalAbsoluteProduct (abs_split)
 open RationalArgmin (rationalEq denominator_positive)
 open RationalArithmetic (multiply)
 open RationalDivision (rationalEq_symm rationalEq_refl)
-open RationalLocalSmith (nonzero_multiply_iff)
-open RationalPrimeValuation (nonzero)
+open RationalPrimeValuation (nonzero nonzero_right)
 open RationalPrimeValuationOrder (nonzero_of_rationalEq)
 open RationalSplitFractions (split_eq)
 open RationalSupMetric (denominatorOf)
@@ -30,7 +29,7 @@ theorem index_exact (nz : Γ ⊢[PRAAx] nonzero J)
     Γ ⊢[PRAAx] le one (magnitude U) ⋏
       magnitude A * magnitude T * magnitude U * denominatorOf J ≐ magnitude J := by
   have pos : Γ ⊢[PRAAx] le one (magnitude U) :=
-    ((nonzero_multiply_iff _ _).iffMp (nonzero_of_rationalEq nz (rationalEq_symm eq))).andE₂
+    nonzero_right (nonzero_of_rationalEq nz (rationalEq_symm eq))
   have clear := split_eq (A := magnitude A) (C := magnitude T) (Y := magnitude U) (Z := magnitude J)
     (denominator_positive A) (denominator_positive T) (denominator_positive U) (denominator_positive J)
     (abs_split eq) (rationalEq_refl (scalarAbs A)) (rationalEq_refl (scalarAbs T))

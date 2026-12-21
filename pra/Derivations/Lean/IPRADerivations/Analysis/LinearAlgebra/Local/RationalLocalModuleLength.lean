@@ -46,7 +46,7 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence s
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 open RationalGaussianEmbedding (scalarZero scalarOne subst_scalarZero subst_scalarOne)
-open RationalSupMetric (numeratorOf subst_numeratorOf subst_denominatorOf)
+open RationalSupMetric (numeratorOf subst_numeratorOf)
 open RationalArgmin (rationalEq subst_rationalEq)
 open RationalAlgebra (add_congr add_commutative add_associative multiply_congr multiply_add
   multiply_associative multiply_commutative)
@@ -60,7 +60,7 @@ open RationalDivision
    rationalEq_add_zero_right rationalEq_multiply_zero_left rationalEq_multiply_zero_right)
 open RationalDeterminantPrimeIntegral (integral denominator_valuation_zero subst_integral)
 open RationalPrimeSumFloor (atLeast subst_atLeast floor_of_equal)
-open RationalPrimeValuation (nonzero subst_nonzero value subst_value ratio subst_ratio
+open RationalPrimeValuation (nonzero nonzero_right subst_nonzero value subst_value ratio subst_ratio
   value_ratio congr_value value_multiply)
 open RationalPrimeValuationOrder
   (nonzero_of_rationalEq value_reciprocal atLeast_mono atLeast_zero_of_integral atLeast_of_rationalEq_zero
@@ -85,7 +85,7 @@ open RationalBlockTriangular
    matMul_zero_left matMul_hcat_vcat matMul_vcat_left matEq_vcatMat)
 open RationalMatrixTraceAndProjectors (matSub subst_matSub matSub_at matSub_congr_matEq)
 open RationalLocalSmith
-  (minNat subst_minNat minNat_le_left minNat_le_right minNat_eq_or nonzero_multiply_iff smithS smithL
+  (minNat subst_minNat minNat_le_left minNat_le_right minNat_eq_or smithS smithL
    smithLinv smithR smithRinv subst_smithS subst_smithL subst_smithLinv subst_smithR subst_smithRinv
    local_smith_unimodular_left local_smith_unimodular_right local_smith_integral local_smith_factorization
    local_smith_off_diag_zero isDiagMat isDiagMat_diagMat diagValSum subst_diagValSum toZ_diagValSum_zero
@@ -1551,7 +1551,7 @@ theorem truncExp_compl_mul_atLeast {p e x : PTm n} (hp : Γ ⊢[PRAAx] prime p)
   let c := PTm.monus e (truncExp p e x)
   let Δ := nonzero (multiply (pPow p c) x) :: Γ
   have hp' : Δ ⊢[PRAAx] prime p := hp.wk
-  have hnzx : Δ ⊢[PRAAx] nonzero x := (nonzero_multiply_iff (pPow p c) x).iffMp Prf.hyp0 |>.andE₂
+  have hnzx : Δ ⊢[PRAAx] nonzero x := nonzero_right (Prf.hyp0 : Δ ⊢[PRAAx] _)
   have hxAt : Δ ⊢[PRAAx] atLeast p (ZT.ofNat (truncExp p e x)) x :=
     truncExp_atLeast_x (p := p) (e := e) hp' hx.wk
   have hvx : Δ ⊢[PRAAx] zle (ZT.ofNat (truncExp p e x)) (value p x) := Prf.impE hxAt hnzx

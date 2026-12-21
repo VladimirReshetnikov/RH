@@ -13,10 +13,9 @@ namespace LeanProofs.IPRA.Analysis.RationalMetricPairing
 open_ipra
 open GaussianRationalRowIndependence (transpose)
 open RationalDivision (rationalEq_symm)
-open RationalLocalSmith (nonzero_multiply_iff)
 open RationalMatrixAlgebra
 open RationalPositiveDefiniteInverse (ratInv ratInv_mul_left)
-open RationalPrimeValuation (nonzero)
+open RationalPrimeValuation (nonzero nonzero_right)
 open RationalPrimeValuationOrder (nonzero_of_rationalEq)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
 open RationalSymmetricFactorization (symmetric positivePivots symmetric_positive_nonzero)
@@ -30,7 +29,7 @@ theorem nonzero_det_of_left_inverse (L A m : PTm n)
   have unit := nonzero_of_rationalEq oneNZ (determinant_identityMat m)
   have nz := nonzero_of_rationalEq unit (determinant_congr_matEq _ _ _ h)
   have prod := nonzero_of_rationalEq nz (rationalEq_symm (determinant_matMul L A m))
-  exact ((nonzero_multiply_iff _ _).iffMp prod).andE₂
+  exact nonzero_right prod
 
 theorem retraction_nonzero (H X C D L b m : PTm n)
     (sh : Γ ⊢[PRAAx] symmetric H b) (ph : Γ ⊢[PRAAx] positivePivots H b)
