@@ -50,8 +50,7 @@ open RationalMatrixAlgebra
    matMul_congr_right matMul_assoc matMul_id_left matMul_id_right subst_matMul wellFormedRect_matMul
    integralRect integralRect_congr integralRect_congr_matEq integralRect_matMul integralRect_identityMat
    subst_integralRect unimodular subst_unimodular unimodular_det_unit)
-open RationalBlockTriangular
-  (subst_matNeg matAdd subst_matAdd integralRect_matAdd matAdd_congr_matEq matAdd_comm)
+open RationalBlockTriangular (matAdd subst_matAdd integralRect_matAdd matAdd_congr_matEq matAdd_comm)
 open RationalMatrixTraceAndProjectors
   (matSub subst_matSub matSub_congr_matEq matAdd_sub_cancel matMul_sub_left matMul_sub_right)
 open RationalLocalInversion
@@ -83,7 +82,7 @@ private theorem subst_one {l : ℕ} (σ : Fin n → PTm l) :
 
 /-! ## Section 0: Matrix Helpers, `tiltMap`, and Strict Module-Length Characterization -/
 
-export RationalMatrixTraceAndProjectors (integralRect_matSub)
+export RationalMatrixTraceAndProjectors (integralRect_matSub scaleMat_sub matSub_sub_cancel)
 
 theorem peDivRect_scale_integral {p e s A M N : PTm n} (hp : Γ ⊢[PRAAx] prime p)
     (hs : Γ ⊢[PRAAx] integral p s) (hA : Γ ⊢[PRAAx] peDivRect p e A M N) :
@@ -95,18 +94,9 @@ theorem peDivRect_scale_integral {p e s A M N : PTm n} (hp : Γ ⊢[PRAAx] prime
     integralRect_scaleMat p s (identityMat M) M M hp hs (integralRect_identityMat p M hp)
   exact peDivRect_congr_matEq hp heq (peDivRect_matMul_left hp hS hA)
 
-theorem scaleMat_sub (s A B M N : PTm n) :
-    Γ ⊢[PRAAx] matEq (scaleMat s (matSub A B M N) M N)
-      (matSub (scaleMat s A M N) (scaleMat s B M N) M N) M N := by
-  ipra_mat_expr
-
-theorem matSub_sub_cancel (A B M N : PTm n) :
-    Γ ⊢[PRAAx] matEq (matSub A (matSub A B M N) M N) B M N := by
-  ipra_mat_expr
-
 theorem matSub_common_right (A B C M N : PTm n) :
-    Γ ⊢[PRAAx] matEq (matSub (matSub A C M N) (matSub B C M N) M N) (matSub A B M N) M N := by
-  ipra_mat_expr
+    Γ ⊢[PRAAx] matEq (matSub (matSub A C M N) (matSub B C M N) M N) (matSub A B M N) M N :=
+  RationalMatrixTraceAndProjectors.matSub_common_right A B C M N
 
 theorem peDivRect_mul_modLattice_inv {p L D k m e : PTm n} (hp : Γ ⊢[PRAAx] prime p)
     (hL : Γ ⊢[PRAAx] isModLattice p L m e) (hD : Γ ⊢[PRAAx] peDivRect p e D k m) :

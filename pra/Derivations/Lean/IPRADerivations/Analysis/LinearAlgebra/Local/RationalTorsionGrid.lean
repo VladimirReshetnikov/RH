@@ -1,6 +1,5 @@
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalTorsionDistances
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalLifting
-import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalTiltingDescent
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.PrimePartSum
 import IPRADerivations.AnalyticNumberTheory.Primes.Bertrand.BertrandFactor
 
@@ -24,11 +23,9 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val)
 open LeanProofs.IPRA.AnalyticNumberTheory.ValuationMul (not_dvd_one val_mul val_zero_of_not_dvd)
 open LeanProofs.IPRA.AnalyticNumberTheory.BertrandFactor (val_self)
 open LeanProofs.IPRA.AnalyticNumberTheory.PrimePartSum (part val_lt)
-open RationalLocalTiltingDescent (matSub_common_right)
-open RationalMatrixTraceAndProjectors (matSub_anti)
+open RationalMatrixTraceAndProjectors (matSub_anti matSub subst_matSub matSub_common_right)
 open private det_val_matNeg from IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalLifting
 open RationalMatrixAlgebra
-open RationalMatrixTraceAndProjectors (matSub subst_matSub)
 open RationalPrimeValuation (nonzero value congr_value subst_nonzero subst_value)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 

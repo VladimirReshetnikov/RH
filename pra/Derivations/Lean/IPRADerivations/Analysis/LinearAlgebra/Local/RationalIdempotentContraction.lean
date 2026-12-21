@@ -1,5 +1,4 @@
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalSylvesterContraction
-import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalTiltingDescent
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCyclicCommutation
 
 /-! # Off-diagonal maps between complementary idempotents vanish locally -/
@@ -17,9 +16,9 @@ open RationalBlockTriangular
    matAdd_congr_matEq)
 open RationalCyclicAction (commutes commute_mul)
 open RationalIndependentColumns (idempotent complement complement_killed commute_complement)
-open RationalLocalTiltingDescent (matSub_common_right matSub_sub_cancel)
-open RationalMatrixTraceAndProjectors (matSub matSub_congr_matEq matMul_sub_left matMul_sub_right
-  matSub_zero_right)
+open RationalMatrixTraceAndProjectors
+  (matSub matSub_congr_matEq matMul_sub_left matMul_sub_right matSub_zero_right matSub_common_right
+   matSub_sub_cancel)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
 open GaussianPolynomialDeterminantTerms (subst_cell)

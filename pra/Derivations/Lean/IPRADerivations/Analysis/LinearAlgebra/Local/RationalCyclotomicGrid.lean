@@ -29,10 +29,10 @@ open RationalLatticeDivisibility (basis subst_basis power_basis depth subst_dept
   depth_mul depth_cancel left_mul)
 open RationalLocalExceptional (matMul_neg_left)
 open RationalLocalModuleLength (subModLattice subst_subModLattice)
-open RationalLocalTiltingDescent (integralRect_matSub matSub_common_right)
-open RationalMatrixTraceAndProjectors (matSub_anti)
+open RationalMatrixTraceAndProjectors
+  (matSub_anti matSub subst_matSub matSub_congr_matEq matMul_sub_left matMul_sub_right integralRect_matSub
+   matSub_common_right)
 open RationalMatrixAlgebra
-open RationalMatrixTraceAndProjectors (matSub subst_matSub matSub_congr_matEq matMul_sub_left matMul_sub_right)
 open RationalPrimeValuation (value)
 open RationalPrimeValuationOrder (zle_antisymm)
 open RationalScalarDeterminantGaussianEmbedding (determinant)

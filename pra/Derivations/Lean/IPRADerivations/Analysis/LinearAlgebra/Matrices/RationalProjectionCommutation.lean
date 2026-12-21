@@ -1,4 +1,3 @@
-import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalTiltingDescent
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalProjectionMoments
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalProjectionProduct
 
@@ -20,7 +19,7 @@ open RationalDivision (rationalEq_refl)
 open RationalGreedySubspaceSelection (matSum_zero matSum_succ subst_matSum)
 open RationalIndependentColumns (commute_complement complement)
 open RationalLocalInversion (scaleMat scaleMat_mul_left scaleMat_mul_right scaleMat_congr_matEq)
-open RationalLocalTiltingDescent (matSub_sub_cancel)
+open RationalMatrixTraceAndProjectors (matSub_sub_cancel)
 open RationalMatrixAlgebra
 open RationalMatrixAverages (weighted weighted_at subst_data)
 

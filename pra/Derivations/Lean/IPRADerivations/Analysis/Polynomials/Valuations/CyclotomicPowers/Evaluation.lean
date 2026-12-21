@@ -18,15 +18,14 @@ namespace LeanProofs.IPRA.Analysis.Polynomials.Valuations.CyclotomicPowers
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
-open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val cof_not_dvd)
+open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (cof_not_dvd)
 open CyclotomicAverage (raw root subst_root valid value_int)
 open RationalCyclicAction (power subst_power power_integral)
 open RationalCyclotomicLattice (action localValue subst_localValue valid_of_action unit_gauge)
 open RationalLatticeDivisibility (gauge_congr)
-open RationalLocalTiltingDescent (integralRect_matSub)
 open RationalMatrixAlgebra
 open RationalMatrixHorner (input integral point subst_point point_congr point_integral)
-open RationalMatrixTraceAndProjectors (matSub subst_matSub matSub_congr_matEq)
+open RationalMatrixTraceAndProjectors (matSub subst_matSub matSub_congr_matEq integralRect_matSub)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
   {p U m H h N x j M : PTm n}

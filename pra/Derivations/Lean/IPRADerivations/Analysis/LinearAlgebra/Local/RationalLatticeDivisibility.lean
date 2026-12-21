@@ -1,6 +1,5 @@
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalDeterminantValuation
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalJacobi
-import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalTiltingDescent
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixTraceAndProjectors
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPrimeDivisibility
 
@@ -28,10 +27,9 @@ open RationalLocalInversion (localSmithInv unimodular_of_det_val_zero scaleMat i
 open RationalLocalJacobi (val_determinant_scaleMat_id)
 open RationalLocalModuleLength (subModLattice subModLattice_factor subModLattice_of_factor pPow
   pPow_props scaleMat_pPow_pInvPow)
-open RationalLocalTiltingDescent (integralRect_matSub)
 open RationalDeterminantValuation (det_val_split_mul)
 open RationalMatrixAlgebra
-open RationalMatrixTraceAndProjectors (matSub matMul_sub_left matAdd_sub_cancel)
+open RationalMatrixTraceAndProjectors (matSub matMul_sub_left matAdd_sub_cancel integralRect_matSub)
 open RationalMatrixValuation (bound divide_integral)
 open RationalPrimeValuation (nonzero value subst_nonzero)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)

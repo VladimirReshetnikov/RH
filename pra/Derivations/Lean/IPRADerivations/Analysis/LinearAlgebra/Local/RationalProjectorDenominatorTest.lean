@@ -4,7 +4,6 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixTraceAndPro
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockAlgebraDeterminant
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalLoewnerAndFischer
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalExceptional
-import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalTiltingDescent
 import IPRADerivations.Foundations.MenuSurvivorAndSplitBudget
 
 /-!
@@ -82,11 +81,9 @@ open LeanProofs.IPRA.Foundations.MenuSurvivorAndSplitBudget
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalRowIndependence (transpose subst_transpose)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
-open RationalGaussianEmbedding (subst_scalarZero subst_scalarOne)
-open RationalSupMetric (numeratorOf subst_numeratorOf subst_denominatorOf)
+open RationalSupMetric (numeratorOf subst_numeratorOf)
 open RationalAlgebra (multiply_congr)
 open RationalArgmin (rationalEq subst_rationalEq)
-open RationalArithmetic (subst_multiply)
 open RationalDivision
   (reciprocal subst_reciprocal multiply_one_right rationalEq_refl rationalEq_symm rationalEq_recode
    rationalEq_zero_of_zabs_eq_zero)
@@ -104,12 +101,11 @@ open RationalLocalInversion
   (scaleMat subst_scaleMat scaleMat_at wellFormedRect_scaleMat scaleMat_congr_matEq scaleMat_mul_left
    scaleMat_mul_right ratSmithInv subst_ratSmithInv ratSmithInv_mul_right)
 open RationalLocalExceptional (matInv_unique adjMat subst_adjMat integralRect_adjMat symmProj)
-open RationalLocalTiltingDescent (scaleMat_sub)
 open RationalPositiveDefiniteInverse (ratInv subst_ratInv ratInv_mul_right ratInv_mul_left
   quadForm subst_quadForm)
 open RationalMatrixTraceAndProjectors
-  (subst_matSub metricGram subst_metricGram metricProjector subst_metricProjector metricComplementProjector
-   subst_metricComplementProjector)
+  (metricGram subst_metricGram metricProjector subst_metricProjector metricComplementProjector
+   subst_metricComplementProjector scaleMat_sub)
 open RationalLoewnerAndFischer (determinant_one)
 open RationalStarAlgebraTraceForm
   (algNorm basisTraceGram subst_basisTraceGram traceForm subst_traceForm starAdjoint subst_starAdjoint

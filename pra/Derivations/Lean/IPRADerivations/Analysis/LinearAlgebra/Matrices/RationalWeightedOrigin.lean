@@ -1,5 +1,4 @@
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalWeightedDifference
-import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalTiltingDescent
 
 /-! # The coefficient at index zero and the complementary weighted sum -/
 
@@ -14,9 +13,8 @@ open RationalBlockTriangular (matAdd_congr_matEq matAdd_zero_left matAdd_zero_ri
 open RationalGaussianEmbedding (scalarOne scalarZero subst_scalarOne subst_scalarZero)
 open RationalGreedySubspaceSelection (matSum_zero matSum_succ subst_matSum)
 open RationalLocalInversion (scaleMat_one subst_scaleMat)
-open RationalLocalTiltingDescent (matSub_sub_cancel)
 open RationalMatrixAlgebra
-open RationalMatrixTraceAndProjectors (matSub matSub_congr_matEq)
+open RationalMatrixTraceAndProjectors (matSub matSub_congr_matEq matSub_sub_cancel)
 open RationalNaturalScaling (scale_zero)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {N m w y P : PTm n} {c U : PTm 2}

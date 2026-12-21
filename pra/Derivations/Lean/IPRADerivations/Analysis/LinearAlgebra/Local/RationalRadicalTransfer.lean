@@ -1,5 +1,4 @@
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalValuationProduct
-import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalTiltingDescent
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCyclicCommutation
 
 /-! # Transferring divisibility through a commuting approximation -/
@@ -20,9 +19,9 @@ open RationalDivision (rationalEq_of_eq)
 open RationalPrimeSumFloor (subst_atLeast floor_of_equal)
 open RationalPrimeValuationOrder (atLeast_add)
 open RationalCyclicAction (commutes)
-open RationalLocalTiltingDescent (matSub_sub_cancel)
 open RationalMatrixAlgebra
-open RationalMatrixTraceAndProjectors (matAdd_sub_cancel matSub matMul_sub_left matMul_sub_right)
+open RationalMatrixTraceAndProjectors
+  (matAdd_sub_cancel matSub matMul_sub_left matMul_sub_right matSub_sub_cancel)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {p S A B C m k r : PTm n} {s : ZT n}
 

@@ -153,6 +153,19 @@ theorem matSub_self (A M N : PTm n) :
     Γ ⊢[PRAAx] matEq (matSub A A M N) (zeroMat M N) M N := by
   ipra_mat_expr
 
+theorem scaleMat_sub (s A B M N : PTm n) :
+    Γ ⊢[PRAAx] matEq (scaleMat s (matSub A B M N) M N)
+      (matSub (scaleMat s A M N) (scaleMat s B M N) M N) M N := by
+  ipra_mat_expr
+
+theorem matSub_sub_cancel (A B M N : PTm n) :
+    Γ ⊢[PRAAx] matEq (matSub A (matSub A B M N) M N) B M N := by
+  ipra_mat_expr
+
+theorem matSub_common_right (A B C m k : PTm n) :
+    Γ ⊢[PRAAx] matEq (matSub (matSub A C m k) (matSub B C m k) m k) (matSub A B m k) m k := by
+  ipra_mat_expr
+
 theorem matSub_anti (A B M N : PTm n) :
     Γ ⊢[PRAAx] matEq (matSub B A M N) (matNeg (matSub A B M N) M N) M N := by
   ipra_mat_expr
@@ -1109,6 +1122,9 @@ theorem matTrace_self_adjoint_sq_nonneg (G A m : PTm n)
     (hsNormSq_nonneg G G A m m hGsym hGpos hGsym hGpos)
 
 #print axioms matSub_self
+#print axioms scaleMat_sub
+#print axioms matSub_sub_cancel
+#print axioms matSub_common_right
 #print axioms matEq_of_matSub_zero
 #print axioms matAdd_sub_cancel
 #print axioms matMul_sub_left

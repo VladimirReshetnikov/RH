@@ -14,15 +14,13 @@ open_ipra
 open RationalBlockTriangular (zeroMat)
 open RationalCyclicAction (commutes flip)
 open RationalIndependentColumns (idempotent complement complement_idempotent commute_complement)
-open RationalLocalTiltingDescent (matSub_sub_cancel)
 open RationalMatrixTraceAndProjectors
-  (matEq_of_matSub_zero matSub matSub_congr_matEq matMul_sub_left matMul_sub_right)
+  (matEq_of_matSub_zero matSub matMul_sub_left matMul_sub_right matSub_sub_cancel)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open RationalDivision (rationalEq_of_eq)
+open GaussianPolynomialDeterminantTerms (subst_cell)
 open RationalMatrixAlgebra
-open RationalPrimeSumFloor (atLeast subst_atLeast floor_of_equal)
+open RationalPrimeSumFloor (subst_atLeast)
 open RationalPrimeValuationOrder
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {A B m k r i j p : PTm n} {s t : ZT n}

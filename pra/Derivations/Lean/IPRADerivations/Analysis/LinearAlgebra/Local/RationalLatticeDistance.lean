@@ -17,9 +17,10 @@ namespace LeanProofs.IPRA.Analysis.RationalLatticeDivisibility
 
 open_ipra
 open Polynomials.Valuations
-open RationalLocalTiltingDescent (integralRect_matSub matSub_common_right)
 open RationalMatrixAlgebra
-open RationalMatrixTraceAndProjectors (matSub subst_matSub matSub_self matSub_congr_matEq matMul_sub_right)
+open RationalMatrixTraceAndProjectors
+  (matSub subst_matSub matSub_self matSub_congr_matEq matMul_sub_right integralRect_matSub
+   matSub_common_right)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {p W m d X Y Z A B M : PTm n}
 

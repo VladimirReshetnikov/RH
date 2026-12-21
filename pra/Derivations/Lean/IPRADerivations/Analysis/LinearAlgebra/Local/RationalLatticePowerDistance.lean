@@ -21,10 +21,8 @@ open RationalBlockTriangular (matMul_zero_right matNeg_congr_matEq)
 open RationalCyclicAction (power orbitSum commutes orbit_integral commute_difference
   commute_sum flip)
 open RationalLocalExceptional (matMul_neg_right)
-open RationalLocalTiltingDescent (integralRect_matSub)
-open RationalMatrixTraceAndProjectors (matSub_anti)
+open RationalMatrixTraceAndProjectors (matSub_anti matSub matSub_congr_matEq integralRect_matSub)
 open RationalMatrixAlgebra
-open RationalMatrixTraceAndProjectors (matSub matSub_congr_matEq)
 open RationalMatrixValuation (geometric_difference)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {p W m d A X Y Z k : PTm n}

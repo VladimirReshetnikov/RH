@@ -1,8 +1,7 @@
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalFamilyGram
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMaskedMatrix
-import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalWeightedDifference
 
-/-! # Averaging by a row of the identity and cancelling a shared term -/
+/-! # Averaging by a row of the identity -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 800000
@@ -14,27 +13,18 @@ open_ipra
 open GaussianPolynomialDeterminantTerms (subst_cell)
 open RationalAlgebra (multiply_congr)
 open RationalArgmin (subst_rationalEq)
-open RationalBlockTriangular (matAdd_assoc matAdd_congr_matEq)
 open RationalDivision (multiply_zero_left multiply_one_left rationalEq_trans rationalEq_of_eq
   rationalEq_recode)
 open RationalGaussianEmbedding (subst_scalarZero)
-open RationalGreedySubspaceSelection (matSum_at subst_matSum)
+open RationalGreedySubspaceSelection (matSum_at)
 open private matSumCellBody_at from
   IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalGreedySubspaceSelection
 open RationalLocalInversion (scaleMat_at)
 open RationalMatrixAlgebra
-open RationalMatrixAverages (weighted_at subst_data sub_of_sum)
-open RationalMatrixTraceAndProjectors (matSub matAdd_sub_cancel)
+open RationalMatrixAverages (weighted_at subst_data)
 open RationalSumSingle (sum_single_raw supportedAt)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {N i : PTm n}
-
-theorem RationalMatrixTraceAndProjectors.matSub_common_right (A B C m k : PTm n) :
-    Γ ⊢[PRAAx] matEq (matSub (matSub A C m k) (matSub B C m k) m k) (matSub A B m k) m k := by
-  refine matEq_symm (sub_of_sum ?_)
-  exact sub_of_sum (matEq_trans (matAdd_assoc _ _ _ _ _)
-    (matEq_trans (matAdd_congr_matEq (matEq_refl _ _ _) (matAdd_sub_cancel _ _ _ _))
-      (matAdd_sub_cancel _ _ _ _)))
 
 namespace RationalMatrixFamilies
 
@@ -58,7 +48,6 @@ theorem mix_identity (X : PTm 2) (s x : PTm n) (hi : Γ ⊢[PRAAx] lt i N) :
   exact (multiply_congr ((row_at _ _ _).eqTrans (identityMat_diag _ _ _ hi hi (.eqRefl _)))
     (.eqRefl _)).eqTrans (multiply_one_left _)
 
-#print axioms RationalMatrixTraceAndProjectors.matSub_common_right
 #print axioms mix_identity
 
 end RationalMatrixFamilies

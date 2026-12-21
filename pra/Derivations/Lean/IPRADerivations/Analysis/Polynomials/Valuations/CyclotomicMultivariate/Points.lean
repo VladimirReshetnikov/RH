@@ -22,7 +22,7 @@ open CyclotomicAverage (root subst_root)
 open CyclotomicPowers (argument subst_argument)
 open RationalCyclicAction (difference commutes commute_id commute_difference commute_power flip)
 open private commute_sub from IPRADerivations.Analysis.LinearAlgebra.Local.RationalCyclotomicGrid
-open RationalLocalTiltingDescent (matSub_sub_cancel)
+open RationalMatrixTraceAndProjectors (matSub_sub_cancel)
 open RationalMatrixAlgebra
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {p U m H X s R j t i k A : PTm n}

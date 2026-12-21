@@ -25,10 +25,9 @@ open PrimePowerGauss (denom)
 open RationalCyclicAction (power power_integral)
 open RationalCyclotomicLattice (action subst_action valid_of_action localValue)
 open RationalLatticeDivisibility (zero_inf gauge_measured)
-open RationalLocalTiltingDescent (integralRect_matSub)
 open RationalMatrixAlgebra
 open RationalMatrixHorner.Multivariate (unitVectorMod subst_unitVectorMod)
-open RationalMatrixTraceAndProjectors (matSub_congr_matEq matSub_self)
+open RationalMatrixTraceAndProjectors (matSub_congr_matEq matSub_self integralRect_matSub)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
   {p U m H s s₀ N M r L C B R i a E j G w W q : PTm n}

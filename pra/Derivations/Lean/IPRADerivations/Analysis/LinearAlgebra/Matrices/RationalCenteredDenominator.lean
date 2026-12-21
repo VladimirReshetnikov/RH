@@ -3,7 +3,6 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalIntegralQuaternion
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalImageTransport
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalDualRetraction
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalCongruenceStack
-import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalTiltingDescent
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceIntegralFrame
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceConstraintWeight
 
@@ -31,7 +30,7 @@ open RationalIntegralBlocks (integerRect subst_integerRect integer_rect_of_matEq
 open RationalLocalExceptional (scaleMat_add)
 open RationalLocalInversion (scaleMat subst_scaleMat scaleMat_scaleMat wellFormedRect_scaleMat
   scaleMat_congr_matEq scaleMat_mul_left)
-open RationalLocalTiltingDescent (scaleMat_sub)
+open RationalMatrixTraceAndProjectors (scaleMat_sub)
 open RationalMatrixAlgebra
 open RationalMetricGraph.TraceOrder (integer_ones)
 open RationalQuaternion (integer_factor)

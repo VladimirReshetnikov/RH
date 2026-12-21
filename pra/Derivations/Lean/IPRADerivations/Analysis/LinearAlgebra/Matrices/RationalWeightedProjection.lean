@@ -29,7 +29,7 @@ open RationalDivision (rationalEq_of_eq rationalEq_symm rationalEq_trans)
 open RationalFiniteSum (termwiseEq term)
 open RationalIndependentColumns (complement idempotent isometries isometry_at subst_isometries)
 open RationalInvariantSubspace (action_mul)
-open RationalLocalTiltingDescent (matSub_sub_cancel)
+open RationalMatrixTraceAndProjectors (matSub_sub_cancel)
 open RationalMatrixAlgebra
 open RationalMatrixAverages (weighted weighted_at weighted_product weighted_ext)
 open RationalMatrixFamilies (selfAdjoint_sum)
