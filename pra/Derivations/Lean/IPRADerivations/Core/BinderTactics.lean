@@ -240,7 +240,14 @@ elab_rules : tactic
           for step in [:numImps] do
             let jIdx := numImps - 1 - step
             acc ← mkAppM ``LeanProofs.IPRA.BinderTactics.wkWith #[premises[jIdx]!, acc]
-          items := items.push (id.getId, ← inferType acc, acc)
+          -- A let-bound context and its expansion agree definitionally, but
+          -- simp can fuse nested maps on only the expanded side. Give every
+          -- carried proof the goal's context before simplifying them together.
+          let .app (.app prf ctx) φ ← whnfR (← inferType acc)
+            | throwErrorAt id "ipra_enter: expected a carried derivation"
+          unless ← isDefEq ctx ctxExpr do
+            throwErrorAt id "ipra_enter: carried derivation has context {ctx}, expected {ctxExpr}"
+          items := items.push (id.getId, mkApp2 prf ctxExpr φ, acc)
         return items
       for (nm, ty, pf) in assertItems do
         curMVar ← curMVar.assert nm ty pf

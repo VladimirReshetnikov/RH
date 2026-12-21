@@ -75,6 +75,26 @@ private example {n : ℕ} {Γ : List (Fm PTm n)} (a b : PTm n) (h : Γ ⊢[PRAAx
   ipra_enter [hp] with [h] using [wrappedPred]
   exact h.eqTrans hp
 
+-- A nested binder shifts a context named by a local let. The outer
+-- premise still has the expanded context when carried into this proof.
+private example {n : ℕ} {Γ : List (Fm PTm n)} (a : PTm n) :
+    Γ ⊢[PRAAx] Fm.all ((var 0 ≐ Syn.shift a) ⟶
+      Fm.all ((var 0 ≐ var 1) ⟶ var 0 ≐ Syn.shift (Syn.shift a))) := by
+  ipra_enter [hi]
+  let Δ := (var 0 ≐ Syn.shift a) :: Γ.map Fm.shift
+  change Δ ⊢[PRAAx] _
+  ipra_enter [hj] with [hi' := hi]
+  exact hj.eqTrans hi'
+
+-- Conversely, only the carried hypothesis names the context.
+private example {n : ℕ} {Γ : List (Fm PTm n)} {p : Fm PTm (n + 1)}
+    (h : Γ.map Fm.shift ⊢[PRAAx] p) :
+    Γ.map Fm.shift ⊢[PRAAx] Fm.all (Fm.shift p) := by
+  let Δ := Γ.map Fm.shift
+  have hΔ : Δ ⊢[PRAAx] p := h
+  ipra_enter with [hΔ]
+  exact hΔ
+
 /-! ## `ipra_enter` negative checks -/
 
 private example {n : ℕ} {Γ : List (Fm PTm n)} (a : PTm n) (bad : Nat) :

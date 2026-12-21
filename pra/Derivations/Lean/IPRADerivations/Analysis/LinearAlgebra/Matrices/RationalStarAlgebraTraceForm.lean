@@ -550,7 +550,7 @@ theorem regRep_stdCol (E h k : PTm n) (hk : Γ ⊢[PRAAx] lt k h) :
   have hOff : Δ ⊢[PRAAx] .all (lt (var 0) (Syn.shift h₂) ⟶ neg (var 0 ≐ Syn.shift k₂) ⟶
       rationalEq (term regRepBody (var 0) (Syn.shift d)) scalarZero) := by
     dsimp only [d]
-    ipra_enter [hr, hne] with [hk₃ := hk₂] using [Δ, subst_pairT, subst_stdCol]
+    ipra_enter [hr, hne] with [hk₃ := hk₂] using [subst_pairT, subst_stdCol]
     ipra_scope r _ Δ' shifting [E₃ := E₂, h₃ := h₂, k₃ := k₂, i₃ := i, j₃ := j]
     have ht := inst2_regRepBody (Γ := Δ') (stdCol h₃ k₃) E₃ i₃ j₃ r
     have h0 := stdCol_off (Γ := Δ') h₃ k₃ r hr hk₃ hne
@@ -1065,7 +1065,7 @@ theorem algCoords_regRep (E u h x : PTm n) (hAlg : Γ ⊢[PRAAx] isRatAlg E u h)
   have hOff : Δ ⊢[PRAAx] .all (lt (var 0) (Syn.shift h₂) ⟶ neg (var 0 ≐ Syn.shift i) ⟶
       rationalEq (term matMulRegRepRightBody (var 0) (Syn.shift d)) scalarZero) := by
     dsimp only [d]
-    ipra_enter [hk, hne] with [hi₃ := hi, hAlg₃ := hAlg₂] using [Δ, subst_pairT, subst_one, subst_isRatAlg]
+    ipra_enter [hk, hne] with [hi₃ := hi, hAlg₃ := hAlg₂] using [subst_pairT, subst_one, subst_isRatAlg]
     ipra_scope k _ Δ' shifting [x₃ := x₂, u₃ := u₂, E₃ := E₂, h₃ := h₂, i₃ := i]
     have hRU := matEq_at (isRatAlg_rightUnit_at hAlg₃ hk) hi₃ zero_lt_one
     have hStd := stdCol_off h₃ k i₃ hi₃ hk (Order.ne_symm hne)
@@ -1104,7 +1104,7 @@ theorem regRep_col_regRep (E u h x k : PTm n) (hAlg : Γ ⊢[PRAAx] isRatAlg E u
   have hL : Δ ⊢[PRAAx] termwiseEq regRepBody (rowSumBody triBody) h₂ xLeft (pairT h₂ data) := by
     unfold termwiseEq
     dsimp only [xLeft]
-    ipra_enter [hr] with [hk₃ := hk₂] using [Δ, subst_pairT, subst_colOfMat, subst_regRep]
+    ipra_enter [hr] with [hk₃ := hk₂] using [subst_pairT, subst_colOfMat, subst_regRep]
     ipra_scope r _ Δ' shifting [E₃ := E₂, h₃ := h₂, x₃ := x₂, k₃ := k₂, i₃ := i,
       j₃ := j, data₁ := data]
     have htL := (inst2_regRepBody (Γ := Δ') (colOfMat (regRep E₃ h₃ x₃) k₃ h₃) E₃ i₃ j₃ r).eqTrans
@@ -1137,7 +1137,7 @@ theorem regRep_col_regRep (E u h x k : PTm n) (hAlg : Γ ⊢[PRAAx] isRatAlg E u
       (pairT x₂ (pairT (entry E₂ k₂) (pairT E₂ (pairT h₂ (pairT h₂ (pairT i j)))))) := by
     unfold termwiseEq
     ipra_enter [ha] with [hk₃ := hk₂, hi₃ := hi, hj₃ := hj, hAlg₃ := hAlg₂]
-      using [Δ, subst_isRatAlg, subst_pairT, subst_entry]
+      using [subst_isRatAlg, subst_pairT, subst_entry]
     ipra_scope a _ Δ' shifting [E₃ := E₂, u₃ := u₂, h₃ := h₂, x₃ := x₂, k₃ := k₂,
       i₃ := i, j₃ := j, data₁ := data]
     have htCol := column_sum_at (Γ := Δ') triBody a h₃ data₁
@@ -1446,7 +1446,7 @@ theorem regRep_algStar (E u C h x : PTm n) (hS : Γ ⊢[PRAAx] isStarAlg E u C h
   have hFubL : Δ ⊢[PRAAx] termwiseEq matMulSumBody (rowSumBody triBody) h₂ xMat (pairT h₂ data) := by
     unfold termwiseEq
     dsimp only [xMat]
-    ipra_enter [hr] with [hj₃ := hj] using [Δ, subst_pairT, subst_matMul, subst_regRep]
+    ipra_enter [hr] with [hj₃ := hj] using [subst_pairT, subst_matMul, subst_regRep]
     ipra_scope r _ Δ' shifting [C₃ := C₂, x₃ := x₂, E₃ := E₂, h₃ := h₂, i₃ := i,
       j₃ := j, data₁ := data]
     have ht1 := inst2_matMulSumBody (Γ := Δ') C₃ (matMul (regRep E₃ h₃ x₃) C₃ h₃ h₃ h₃) i₃ j₃ r
@@ -1478,7 +1478,7 @@ theorem regRep_algStar (E u C h x : PTm n) (hS : Γ ⊢[PRAAx] isStarAlg E u C h
   have hFubR : Δ ⊢[PRAAx] termwiseEq (columnSumBody triBody) regRepMatMulColBody h₂ (pairT h₂ data)
       (pairT x₂ (pairT C₂ (pairT E₂ (pairT h₂ (pairT i j))))) := by
     unfold termwiseEq
-    ipra_enter [hk] with [hi₃ := hi, hj₃ := hj, hS₃ := hS₂] using [Δ, subst_isStarAlg, subst_pairT]
+    ipra_enter [hk] with [hi₃ := hi, hj₃ := hj, hS₃ := hS₂] using [subst_isStarAlg, subst_pairT]
     ipra_scope k _ Δ' shifting [E₃ := E₂, u₃ := u₂, C₃ := C₂, h₃ := h₂, x₃ := x₂,
       i₃ := i, j₃ := j, data₁ := data]
     have htCol := column_sum_at (Γ := Δ') triBody k h₃ data₁
