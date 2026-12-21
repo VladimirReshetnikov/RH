@@ -7,7 +7,7 @@ import IPRADerivations.Core.InductTactics
 /-! # Determinants of rational triangular matrices and row scaling
 
 Establishes rational triangular determinant formulas (`det A = ∏_i A_{ii}`),
-nonvanishing from nonzero diagonal entries, unit upper triangular determinants
+nonvanishing from nonzero diagonal entries, unit triangular determinants
 (`det A = 1`), and invariance of upper triangularity and diagonal nonvanishing
 under left multiplication by a diagonal scaling vector `rowScale s U m x`. -/
 
@@ -179,11 +179,9 @@ theorem lower_triangular_nonzero (A m : PTm n)
   (nonzero_iff_of_rationalEq (lower_triangular_determinant A m hTri)).iffMpr
     (diagonal_product_nonzero A m hDiag)
 
-/-- An upper triangular matrix with `1`s on the diagonal has determinant `1`. -/
-theorem unit_upper_triangular_determinant (A m : PTm n)
-    (hTri : Γ ⊢[PRAAx] upperTriangular A m) (hUnit : Γ ⊢[PRAAx] unitDiagonal A m) :
-    Γ ⊢[PRAAx] rationalEq (determinant A m) scalarOne := by
-  refine rationalEq_trans (upper_triangular_determinant A m hTri) ?_
+/-- A unit diagonal contributes a factor of one to the determinant formula. -/
+theorem diagonal_product_unit (A m : PTm n) (hUnit : Γ ⊢[PRAAx] unitDiagonal A m) :
+    Γ ⊢[PRAAx] rationalEq (diagonalProduct A m) scalarOne := by
   unfold diagonalProduct
   ipra_induct_upto m (trivial) using [RationalArgmin.subst_rationalEq, subst_product, subst_scalarOne]
   · exact rationalEq_of_eq (product_zero _ _)
@@ -192,6 +190,18 @@ theorem unit_upper_triangular_determinant (A m : PTm n)
     rw [diag_cell_at]
     exact rationalEq_trans (rationalEq_multiply_congr ih (hUnit.allOpen.wk2.impE hi))
       (rationalEq_multiply_one_left scalarOne)
+
+/-- An upper triangular matrix with `1`s on the diagonal has determinant `1`. -/
+theorem unit_upper_triangular_determinant (A m : PTm n)
+    (hTri : Γ ⊢[PRAAx] upperTriangular A m) (hUnit : Γ ⊢[PRAAx] unitDiagonal A m) :
+    Γ ⊢[PRAAx] rationalEq (determinant A m) scalarOne :=
+  rationalEq_trans (upper_triangular_determinant A m hTri) (diagonal_product_unit A m hUnit)
+
+/-- A lower triangular matrix with `1`s on the diagonal has determinant `1`. -/
+theorem unit_lower_triangular_determinant (A m : PTm n)
+    (hTri : Γ ⊢[PRAAx] lowerTriangular A m) (hUnit : Γ ⊢[PRAAx] unitDiagonal A m) :
+    Γ ⊢[PRAAx] rationalEq (determinant A m) scalarOne :=
+  rationalEq_trans (lower_triangular_determinant A m hTri) (diagonal_product_unit A m hUnit)
 
 /-- A unit upper triangular matrix is nonsingular. -/
 theorem unit_upper_triangular_nonzero (A m : PTm n)
@@ -255,6 +265,8 @@ theorem row_scale_upper_triangular_nonzero (s : PTm 2) (U m x : PTm n)
 #print axioms diagonal_product_nonzero
 #print axioms upper_triangular_nonzero
 #print axioms lower_triangular_nonzero
+#print axioms diagonal_product_unit
+#print axioms unit_lower_triangular_determinant
 #print axioms unit_upper_triangular_determinant
 #print axioms unit_upper_triangular_nonzero
 #print axioms row_scale_cell

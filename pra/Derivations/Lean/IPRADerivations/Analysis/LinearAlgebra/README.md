@@ -306,6 +306,22 @@ proves `(AB)C = AD` for an `M`-row matrix `A`. If `D` is the identity,
 `matMul_inverse_pair_right A M h` gives `(AB)C = A` directly. The
 [zero product rules](Local/RationalBlockTriangular.lean) handle `D = 0`.
 
+### Determinant of a block triangular matrix
+
+For square `A` and `B` of sizes `p` and `q`, and a `q × p` matrix `C`,
+[`determinant_blockLowerTri`](Local/RationalBlockTriangular.lean) uses
+the factorization
+
+```text
+⎡ A  0 ⎤   ⎡ A  0 ⎤ ⎡ I  0 ⎤ ⎡ I  0 ⎤
+⎣ C  B ⎦ = ⎣ 0  I ⎦ ⎣ C  I ⎦ ⎣ 0  B ⎦.
+```
+
+The middle factor is [unit lower triangular](Matrices/RationalTriangularDeterminant.lean),
+so its determinant is one. Each outer factor contributes the determinant
+of its nonidentity block. The [product rule](Matrices/RationalMatrixProducts.lean)
+therefore gives `det A · det B`, including when a block is singular or empty.
+
 ### Changing the columns of a Gram matrix
 
 For an `m × r` matrix of columns `V` and an `m × m` form `G`, the term
