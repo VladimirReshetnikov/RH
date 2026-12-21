@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.Expansions.GaussianScalarRectangularDeterminant
-import IPRADerivations.Analysis.RationalArithmetic.Spans.RankAndAnnihilators.GaussianRationalRightMapRank
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianRightMapCode
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRationalConjugation
 import IPRADerivations.Analysis.RationalArithmetic.Scaling.GaussianRationalNaturalScale
 
@@ -23,7 +23,7 @@ open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qmul_congr)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
 open LeanProofs.IPRA.Analysis.GaussianRationalFiberVandermonde (table table_lookup subst_table)
 open LeanProofs.IPRA.Analysis.GaussianRationalRowElimination (shape)
-open LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum (sum sum_congr_bounded)
+open LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum (sum)
 open LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums (subst_scalarData scalar_body_at)
 
 set_option autoImplicit false
@@ -109,29 +109,16 @@ theorem weighted_gram_at (w : PTm 2) (A b N x : PTm n) {i j : PTm n}
   simpa only [Δ, Syn.shift, subst_scalarData, subst_gramData, subst_weightedAdjoint] using
     left.eqTrans ((qmul_congr read (.eqRefl _)).eqTrans right.eqSymm)
 
-open LeanProofs.IPRA.Analysis.GaussianScalarDeterminant (scalarDet scalarCellsEqual scalar_det_congr)
+open LeanProofs.IPRA.Analysis.GaussianScalarDeterminant (scalarDet subst_scalarDet)
+open LeanProofs.IPRA.Analysis.GaussianRightMapCode (right_map_rectangular)
 open LeanProofs.IPRA.Analysis.GaussianScalarRectangularDeterminant
-  (rectangularProduct rectangular_product_lookup subst_rectangularProduct orderedSum determinant_ordered_sum)
+  (orderedSum determinant_ordered_sum)
 
 /-- The actual weighted Gram determinant has the rectangular ordered-choice expansion. -/
 theorem weighted_gram_ordered_sum (w : PTm 2) (A b N x : PTm n) :
     Γ ⊢[PRAAx] scalarDet (weightedGram w A b N x) N ≐ orderedSum (weightedAdjoint w A b N x) A b N := by
-  refine (scalar_det_congr _ _ N (?_ : Γ ⊢[PRAAx]
-    scalarCellsEqual (weightedGram w A b N x) (rectangularProduct (weightedAdjoint w A b N x) A b N) N)).eqTrans
-    (determinant_ordered_sum _ _ _ _)
-  refine .allI (.impI (.allI (.impI ?_)))
-  let N' := Syn.shift (Syn.shift N)
-  let b' := Syn.shift (Syn.shift b)
-  let A' := Syn.shift (Syn.shift A)
-  let x' := Syn.shift (Syn.shift x)
-  let Δ := lt (var 0) N' :: List.map Fm.shift (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift)
-  have hi : Δ ⊢[PRAAx] lt (var 1) N' :=
-    (Order.shift_lt (Γ := _ :: Γ.map Fm.shift) (a := var 0) (b := Syn.shift N) Prf.hyp0).wk
-  have hj : Δ ⊢[PRAAx] lt (var 0) N' := Prf.hyp0
-  have e := (right_map_cell (weightedAdjoint w A' b' N' x') A' N' b' N' (var 1) (var 0) hi hj).eqTrans
-    (rectangular_product_lookup (weightedAdjoint w A' b' N' x') A' b' N' (var 1) (var 0) hi hj).eqSymm
-  simpa only [Δ, N', b', A', x', Syn.shift, Syn.subst_var, Fin.succ_zero_eq_one,
-    subst_rightMap, subst_rectangularProduct, subst_weightedAdjoint, weightedGram] using
-    (LeanProofs.IPRA.Analysis.GaussianRationalValueEquality.value_equal_of_code e)
+  unfold weightedGram
+  ipra_rw [right_map_rectangular (weightedAdjoint w A b N x) A b N] using [subst_scalarDet]
+  exact determinant_ordered_sum _ _ _ _
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRowWeightedGram

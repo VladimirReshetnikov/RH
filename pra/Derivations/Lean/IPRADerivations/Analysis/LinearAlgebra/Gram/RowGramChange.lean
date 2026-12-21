@@ -1,10 +1,9 @@
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.CauchyBinet.RowWeightedGram
-import IPRADerivations.Analysis.RationalArithmetic.Spans.RankAndAnnihilators.GaussianRationalRightMapComposition
+import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianRightMapDeterminant
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRationalConjugationFiniteOperations
 
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianScalarDeterminantConjugation
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.Expansions.GaussianScalarDeterminantTranspose
-import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianScalarDeterminantMultiplication
 
 /-!
 # Changing the columns of the terminal weighted Gram matrix
@@ -18,15 +17,17 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRowGramChange
 open_ipra exports
 open LeanProofs.IPRA.Analysis
 open TerminalRowWeightedGram (weightedAdjoint subst_weightedAdjoint weighted_adjoint_at weightedGram)
-open GaussianRationalRightMapRank (rightMap right_map_cell)
-open GaussianRationalRightMapComposition (right_map_assoc_at)
+open GaussianRationalRightMapRank (rightMap right_map_cell subst_rightMap)
+open GaussianRightMapCode (right_map_congr right_map_compose table_eq_right_map)
+open GaussianRightMapDeterminant (scalarDet_rightMap)
+open GaussianScalarColumnSelection (cell_congr)
+open LeanProofs.IPRA.Foundations.Table (sameCells sameList)
 open GaussianRationalHorner (qmul)
 open GaussianRationalSyntheticDivision (qone qmul_congr)
 open GaussianRationalConjugation (point point_congr point_mul point_canonical)
 open GaussianRationalConjugationFiniteOperations (point_sum pointBody point_body_at)
 open GaussianRationalNaturalScale (naturalPoint natural_point_one)
-open GaussianRationalMatrixFiniteSums (scalarDot scalarData scalarBody scalar_body_at matrixProduct
-  product_lookup)
+open GaussianRationalMatrixFiniteSums (scalarData scalarBody scalar_body_at)
 open GaussianRationalFiniteSum (multiply_body_at)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianReciprocalHorner (qmul_one_right qmul_associative)
@@ -74,45 +75,37 @@ theorem weighted_adjoint_right_map_at (w : PTm 2) (A T b N K x i r : PTm n)
         (qmul_congr (adjoint_at _ _ _ _ (var 0) hi'.wk Prf.hyp0)
           (weighted_adjoint_at w _ _ _ _ Prf.hyp0 hr'.wk))).eqSymm)
 
-/-- A column change on the original row table induces the corresponding congruence of its Gram. -/
-theorem weighted_gram_right_map_at (w : PTm 2) (A T b N K x i j : PTm n)
-    (hi : Γ ⊢[PRAAx] lt i K) (hj : Γ ⊢[PRAAx] lt j K) :
-    Γ ⊢[PRAAx] cell (weightedGram w (rightMap A T b N K) b K x) i j ≐
-      cell (rightMap (adjoint T N K) (rightMap (weightedGram w A b N x) T N N K) K N K) i j := by
-  let B := rightMap A T b N K
-  let C := adjoint T N K
-  let H := weightedAdjoint w A b N x
-  let Q := weightedAdjoint w B b K x
-  let L := rightMap C H K N b
-  have hi' := hi.shift
-  have replaceAdjoint : Γ ⊢[PRAAx] scalarDot Q B b i j ≐ scalarDot L B b i j := by
-    refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    simp [Fm.shift, Syn.shift, Q, L, B, C, H] at hi' ⊢
-    exact (scalar_body_at _ _ _ _ (var 0)).eqTrans
-      ((qmul_congr (weighted_adjoint_right_map_at w _ _ _ _ _ _ _ (var 0) hi'.wk Prf.hyp0) (.eqRefl _)).eqTrans
-        (scalar_body_at _ _ _ _ (var 0)).eqSymm)
-  have outer := (right_map_cell Q B K b K i j hi hj).eqTrans
-    (replaceAdjoint.eqTrans ((right_map_cell L B K b K i j hi hj).eqSymm.eqTrans
-      (right_map_assoc_at C H B K N b K i j hi hj)))
-  let G := weightedGram w A b N x
-  let R := rightMap H B N b K
-  let S := rightMap G T N N K
-  have hj' := hj.shift
-  have replaceProduct : Γ ⊢[PRAAx] scalarDot C R N i j ≐ scalarDot C S N i j := by
-    refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    simp [Fm.shift, Syn.shift, C, R, S, G, H, B] at hj' ⊢
-    exact (scalar_body_at _ _ _ _ (var 0)).eqTrans
-      ((qmul_congr (.eqRefl _) (right_map_assoc_at _ _ _ _ _ _ _ (var 0) _ Prf.hyp0 hj'.wk).eqSymm).eqTrans
-        (scalar_body_at _ _ _ _ (var 0)).eqSymm)
-  exact outer.eqTrans ((right_map_cell C R K N K i j hi hj).eqTrans
-    (replaceProduct.eqTrans (right_map_cell C S K N K i j hi hj).eqSymm))
+/-- The weighted adjoint of a product, as an equality of table codes. -/
+theorem weighted_adjoint_right_map (w : PTm 2) (A T b N K x : PTm n) :
+    Γ ⊢[PRAAx] weightedAdjoint w (rightMap A T b N K) b K x ≐
+      rightMap (adjoint T N K) (weightedAdjoint w A b N x) K N b := by
+  refine table_eq_right_map _ _ _ _ _ _ _ ?_
+  unfold sameCells sameList
+  ipra_enter [hi,hr] using [subst_weightedAdjoint, subst_adjoint, subst_rightMap]
+  exact weighted_adjoint_right_map_at w _ _ _ _ _ _ _ _ hi hr
 
-open GaussianScalarDeterminant (scalarDet scalarCellsEqual scalar_det_congr)
+/-- A column change on a weighted Gram table is a congruence by the same matrix. -/
+theorem weighted_gram_right_map (w : PTm 2) (A T b N K x : PTm n) :
+    Γ ⊢[PRAAx] weightedGram w (rightMap A T b N K) b K x ≐
+      rightMap (adjoint T N K) (rightMap (weightedGram w A b N x) T N N K) K N K := by
+  let H := weightedAdjoint w A b N x
+  let C := adjoint T N K
+  refine (right_map_congr K b K (weighted_adjoint_right_map w A T b N K x) (.eqRefl _)).eqTrans ?_
+  exact (right_map_compose C H (rightMap A T b N K) K N b K).eqTrans
+    (right_map_congr K N K (.eqRefl C) (right_map_compose H A T N b N K).eqSymm)
+
+/-- A column change on the original row table induces the corresponding congruence of its Gram. -/
+@[deprecated_arg hi _hi (since := "2026-12-21"), deprecated_arg hj _hj (since := "2026-12-21")]
+theorem weighted_gram_right_map_at (w : PTm 2) (A T b N K x i j : PTm n)
+    (_hi : Γ ⊢[PRAAx] lt i K) (_hj : Γ ⊢[PRAAx] lt j K) :
+    Γ ⊢[PRAAx] cell (weightedGram w (rightMap A T b N K) b K x) i j ≐
+      cell (rightMap (adjoint T N K) (rightMap (weightedGram w A b N x) T N N K) K N K) i j :=
+  cell_congr (weighted_gram_right_map w A T b N K x) (.eqRefl _) (.eqRefl _)
+
+open GaussianScalarDeterminant (scalarDet subst_scalarDet)
 open GaussianScalarDeterminantConjugation (conjugateCells determinant_conjugate)
 open GaussianScalarDeterminantTranspose (scalar_det_transpose)
-open GaussianScalarDeterminantMultiplication (scalar_det_multiply)
 open GaussianRationalRowIndependence (transpose transpose_lookup)
-open GaussianRationalValueEquality (value_equal_of_code)
 
 private theorem adjoint_conjugate_cells (T N : PTm n) :
     Γ ⊢[PRAAx] conjugateCells (transpose T N N) (adjoint T N N) N := by
@@ -127,34 +120,6 @@ theorem adjoint_determinant (T N : PTm n) :
   (determinant_conjugate _ _ _ (adjoint_conjugate_cells T N)).eqSymm.eqTrans
     (point_congr (scalar_det_transpose T N))
 
-private theorem weighted_gram_square_product_at (w : PTm 2) (A T b N x i j : PTm n)
-    (hi : Γ ⊢[PRAAx] lt i N) (hj : Γ ⊢[PRAAx] lt j N) :
-    Γ ⊢[PRAAx] cell (weightedGram w (rightMap A T b N N) b N x) i j ≐
-      cell (matrixProduct (adjoint T N N) (matrixProduct (weightedGram w A b N x) T N) N) i j := by
-  let G := weightedGram w A b N x
-  let C := adjoint T N N
-  let R := rightMap G T N N N
-  let S := matrixProduct G T N
-  have hj' := hj.shift
-  have eq : Γ ⊢[PRAAx] scalarDot C R N i j ≐ scalarDot C S N i j := by
-    refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    simp [Fm.shift, Syn.shift, G, C, R, S] at hj' ⊢
-    exact (scalar_body_at _ _ _ _ (var 0)).eqTrans
-      ((qmul_congr (.eqRefl _)
-        ((right_map_cell _ _ _ _ _ (var 0) _ Prf.hyp0 hj'.wk).eqTrans
-          (product_lookup _ _ _ (var 0) _ Prf.hyp0 hj'.wk).eqSymm)).eqTrans
-        (scalar_body_at _ _ _ _ (var 0)).eqSymm)
-  exact (weighted_gram_right_map_at w A T b N N x i j hi hj).eqTrans
-    ((right_map_cell C R N N N i j hi hj).eqTrans
-      (eq.eqTrans (product_lookup C S N i j hi hj).eqSymm))
-
-private theorem gram_square_product_cells (w : PTm 2) (A T b N x : PTm n) :
-    Γ ⊢[PRAAx] scalarCellsEqual (weightedGram w (rightMap A T b N N) b N x)
-      (matrixProduct (adjoint T N N) (matrixProduct (weightedGram w A b N x) T N) N) N := by
-  refine .allI (.impI (.allI (.impI ?_)))
-  simp [Fm.shift, Syn.shift]
-  exact value_equal_of_code (weighted_gram_square_product_at w _ _ _ _ _ (var 1) (var 0) Prf.hyp1 Prf.hyp0)
-
 /-- The determinant of the actual weighted Gram after a square column change scales by the
 squared modulus of the determinant of that change, with no inverse or rank premise. -/
 theorem weighted_gram_change_determinant (w : PTm 2) (A T b N x : PTm n) :
@@ -164,9 +129,9 @@ theorem weighted_gram_change_determinant (w : PTm 2) (A T b N x : PTm n) :
   let G := weightedGram w A b N x
   let g := scalarDet G N
   let t := scalarDet T N
-  refine (scalar_det_congr _ _ _ (gram_square_product_cells w A T b N x)).eqTrans ?_
-  refine (scalar_det_multiply C (matrixProduct G T N) N).eqTrans ?_
-  exact (qmul_congr (adjoint_determinant T N) (scalar_det_multiply G T N)).eqTrans
+  ipra_rw [weighted_gram_right_map w A T b N N x] using [subst_scalarDet]
+  refine (scalarDet_rightMap C (rightMap G T N N N) N).eqTrans ?_
+  exact (qmul_congr (adjoint_determinant T N) (scalarDet_rightMap G T N)).eqTrans
     ((qmul_congr (.eqRefl _) (qmul_commutative g t)).eqTrans (qmul_associative _ _ _).eqSymm)
 
 

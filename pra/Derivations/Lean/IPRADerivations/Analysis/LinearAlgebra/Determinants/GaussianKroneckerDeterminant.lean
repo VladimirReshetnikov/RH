@@ -50,7 +50,8 @@ open GaussianRationalMatrixFiniteSums
 open GaussianScalarDeterminant (scalarDet scalarCellsEqual scalarRowEqual scalar_det_congr
   scalar_cell_at subst_scalarDet)
 open GaussianScalarDeterminantMultiplication (scalar_det_multiply)
-open GaussianScalarRectangularDeterminant (rectangularProduct rectangular_product_lookup)
+open GaussianScalarRectangularDeterminant (rectangularProduct)
+open GaussianRightMapCode (right_map_rectangular)
 open GaussianScalarDiagonalDeterminant (diagonal diagonal_lookup)
 open GaussianRationalLagrangeCardinals (delta_equal delta_unequal)
 open SourceCoefficientReductionSignedScalar (signed signed_congr signed_mul)
@@ -194,36 +195,21 @@ theorem positive_scalarDet_gram (A b N : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
     Γ ⊢[PRAAx] positive (scalarDet (gram A b N) N) := by
   let w1 : PTm 2 := one
   let A0 := RationalArithmetic.select (zero : PTm n) A A
-  let W := crossGram w1 A A b N zero
   let W0 := crossGram w1 A0 A0 b N zero
   have hSel : Γ ⊢[PRAAx] A0 ≐ A := RationalArithmetic.select_zero zero A A (.eqRefl zero)
-  have hCrossEq : Γ ⊢[PRAAx] W ≐ W0 := by
-    unfold W W0 crossGram
+  have hCross : Γ ⊢[PRAAx] W0 ≐ gram A b N := by
+    refine Prf.eqTrans ?_ (right_map_rectangular (weightedAdjoint w1 A b N zero) A b N).eqSymm
+    unfold W0 crossGram
     ipra_congr (rectangularProduct (weightedAdjoint w1 (var 0) (var 1) (var 2) zero)
         (var 0) (var 1) (var 2) : PTm 3)
-      with [hSel.eqSymm, .eqRefl b, .eqRefl N]
+      with [hSel, .eqRefl b, .eqRefl N]
       using [GaussianScalarRectangularDeterminant.subst_rectangularProduct, subst_weightedAdjoint]
-  have hGramEqCross : Γ ⊢[PRAAx] scalarCellsEqual (gram A b N) W N := by
-    unfold scalarCellsEqual scalarRowEqual
-    ipra_enter [hi, hj] using [W, crossGram, subst_cell, subst_gram,
-      GaussianScalarRectangularDeterminant.subst_rectangularProduct, subst_weightedAdjoint]
-    have hG := right_map_cell
-      (weightedAdjoint w1 (Syn.shift (Syn.shift A)) (Syn.shift (Syn.shift b)) (Syn.shift (Syn.shift N)) zero)
-      (Syn.shift (Syn.shift A)) (Syn.shift (Syn.shift N)) (Syn.shift (Syn.shift b)) (Syn.shift (Syn.shift N))
-      (var 1) (var 0) hi hj
-    have hC := rectangular_product_lookup
-      (weightedAdjoint w1 (Syn.shift (Syn.shift A)) (Syn.shift (Syn.shift b)) (Syn.shift (Syn.shift N)) zero)
-      (Syn.shift (Syn.shift A)) (Syn.shift (Syn.shift b)) (Syn.shift (Syn.shift N))
-      (var 1) (var 0) hi hj
-    exact value_equal_of_code (hG.eqTrans hC.eqSymm)
-  have hDetEq : Γ ⊢[PRAAx] scalarDet (gram A b N) N ≐ scalarDet W N :=
-    scalar_det_congr _ _ N hGramEqCross
-  have hDetW : Γ ⊢[PRAAx] scalarDet W N ≐ scalarDet W0 N := by
-    ipra_congr (scalarDet (var 0) (var 1) : PTm 2) with [hCrossEq, .eqRefl N] using [subst_scalarDet]
+  have hDet : Γ ⊢[PRAAx] scalarDet W0 N ≐ scalarDet (gram A b N) N := by
+    ipra_congr (scalarDet (var 0) (var 1) : PTm 2) with [hCross, .eqRefl N] using [subst_scalarDet]
   have hExt : Γ ⊢[PRAAx] cell (weightedGram (exteriorWeight w1) (minorPairTable A A b N)
       (pw b N) two (exteriorData b N zero)) zero zero ≐ scalarDet W0 N :=
     exterior_gram_at w1 A A b N zero zero zero hb l02 l02
-  exact positive_congr (hExt.eqTrans (hDetEq.eqTrans hDetW).eqSymm)
+  exact positive_congr (hExt.eqTrans hDet)
     (positive_weighted_gram_diag (Γ := Γ) (exteriorWeight w1) (minorPairTable A A b N)
       (pw b N) two (exteriorData b N zero) zero (l02 (Γ := Γ)))
 

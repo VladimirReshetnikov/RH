@@ -2764,6 +2764,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianIntegerCells
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianKroneckerOperations
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianMatrixQuotient
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianMatrixTransport
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianRightMapCode
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.IntegerHankel
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.MatrixProductTactic
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBitSelector
@@ -14838,6 +14839,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Families.Termina
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramVariation
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianDeterminantPrimeIntegral
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianIsometryDeterminant
+import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianRightMapDeterminant
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianScalarDeterminantVariation
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalWeightedGramCofinalCovolume
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Families.TerminalSourceShortExponent

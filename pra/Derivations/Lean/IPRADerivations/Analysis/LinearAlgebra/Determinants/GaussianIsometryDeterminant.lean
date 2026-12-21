@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianRightMapDeterminant
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianPositiveCancellation
 import IPRADerivations.Core.Chain
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianKroneckerOperations
@@ -19,7 +20,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadCodedSplitNeighborDeter
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianIntegerCells (rightMap_same_matrixProduct)
 open GaussianRationalConjugation (point)
 open GaussianRationalHorner (qzero qmul canonical qmul_canonical)
 open GaussianRationalPowerAlgebra (commute_nested)
@@ -31,7 +31,6 @@ open GaussianRationalSyntheticDivision (qone qmul_congr)
 open GaussianReciprocalHorner (qmul_one_right)
 open GaussianScalarDeterminant (scalarDet scalar_det_canonical scalar_det_congr)
 open GaussianScalarDeterminantFullRank (scalar_det_nonzero_of_rank)
-open GaussianScalarDeterminantMultiplication (scalar_det_multiply)
 open SpreadCodedKroneckerDeterminant (detPos detNeg detDisc)
 open SpreadMatrixTrace (same)
 open SpreadNeighborTraceForm (pull)
@@ -67,9 +66,7 @@ theorem detDisc_of_scalarDet_eq (A B m : PTm n)
     (RationalSupMetric.numeratorOf (fstT (var 0))).neg : PTm 1) with [h]
     using [RationalSupMetric.numeratorOf, PTm.subst_monus, subst_fstT]
 
-theorem scalarDet_rightMap (A B m : PTm n) :
-    Γ ⊢[PRAAx] scalarDet (rightMap A B m m m) m ≐ qmul (scalarDet A m) (scalarDet B m) :=
-  (scalarDet_of_same _ _ m (rightMap_same_matrixProduct A B m)).eqTrans (scalar_det_multiply A B m)
+export GaussianRightMapDeterminant (scalarDet_rightMap)
 
 theorem scalarDet_pull (T X N : PTm n) :
     Γ ⊢[PRAAx] scalarDet (pull T X N) N ≐

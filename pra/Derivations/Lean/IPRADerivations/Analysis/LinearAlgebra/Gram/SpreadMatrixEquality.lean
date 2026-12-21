@@ -1,4 +1,4 @@
-import IPRADerivations.Foundations.TableEntries
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianRightMapCode
 import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadMatrixTrace
 import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadProjectorSymmetry
 
@@ -16,11 +16,10 @@ open LeanProofs.IPRA.Analysis
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open LeanProofs.IPRA.Foundations.MasterCertificate (subst_entry)
 open LeanProofs.IPRA.Foundations.Table (sameCells sameList sameCells_at coordinateTable coordinate_eq_iff)
-open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalConjugation (point_congr)
-open GaussianRationalMatrixFiniteSums (scalar_body_at subst_scalarData)
-open GaussianRationalRightMapRank (rightMap right_map_cell subst_rightMap)
-open GaussianRationalRightMapComposition (right_map_assoc_at)
+open GaussianRationalRightMapRank (rightMap subst_rightMap)
+open GaussianRightMapCode (right_map_of_cells right_map_compose)
+open GaussianScalarColumnSelection (cell_congr)
 open SpreadOrthogonalProjector (adjoint subst_adjoint adjoint_at conjugate_product)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -65,57 +64,42 @@ theorem trace_eq (h : Γ ⊢[PRAAx] same A B M M) : Γ ⊢[PRAAx] tr A M ≐ tr 
   rw [diagonal_at,diagonal_at]
   exact read h hi hi
 
+/-- Equal entries on both input rectangles give equal product codes. -/
+theorem product_eq {D K : PTm n} (h : Γ ⊢[PRAAx] same A B M N)
+    (g : Γ ⊢[PRAAx] same C D N K) : Γ ⊢[PRAAx] rightMap A C M N K ≐ rightMap B D M N K := by
+  rw [same_eq] at h g
+  exact right_map_of_cells h g
+
+private theorem of_code (h : Γ ⊢[PRAAx] A ≐ B) : Γ ⊢[PRAAx] same A B M N := by
+  unfold same row
+  ipra_enter [hi,hj] with [h]
+  exact cell_congr h (.eqRefl _) (.eqRefl _)
+
 theorem pre (X K : PTm n) (h : Γ ⊢[PRAAx] same A B M N) :
-    Γ ⊢[PRAAx] same (rightMap X A K M N) (rightMap X B K M N) K N := by
-  unfold same
-  ipra_enter [hi] with [h] using [subst_same,subst_rightMap]
-  unfold row
-  ipra_enter [hj] with [hi,h] using [subst_same,subst_rightMap]
-  refine (right_map_cell _ _ _ _ _ _ _ hi hj).eqTrans (Prf.eqTrans ?_
-    (right_map_cell _ _ _ _ _ _ _ hi hj).eqSymm)
-  refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
-  ipra_enter [hk] with [hj,h] using [subst_same,subst_scalarData]
-  exact (scalar_body_at _ _ _ _ _).eqTrans
-    ((qmul_congr (.eqRefl _) (read h hk hj)).eqTrans (scalar_body_at _ _ _ _ _).eqSymm)
+    Γ ⊢[PRAAx] same (rightMap X A K M N) (rightMap X B K M N) K N :=
+  of_code (product_eq (of_code (.eqRefl _)) h)
 
 theorem post (X K : PTm n) (h : Γ ⊢[PRAAx] same A B M N) :
-    Γ ⊢[PRAAx] same (rightMap A X M N K) (rightMap B X M N K) M K := by
-  unfold same
-  ipra_enter [hi] with [h] using [subst_same,subst_rightMap]
-  unfold row
-  ipra_enter [hj] with [hi,h] using [subst_same,subst_rightMap]
-  refine (right_map_cell _ _ _ _ _ _ _ hi hj).eqTrans (Prf.eqTrans ?_
-    (right_map_cell _ _ _ _ _ _ _ hi hj).eqSymm)
-  refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
-  ipra_enter [hk] with [hi,h] using [subst_same,subst_scalarData]
-  exact (scalar_body_at _ _ _ _ _).eqTrans
-    ((qmul_congr (read h hi hk) (.eqRefl _)).eqTrans (scalar_body_at _ _ _ _ _).eqSymm)
+    Γ ⊢[PRAAx] same (rightMap A X M N K) (rightMap B X M N K) M K :=
+  of_code (product_eq h (of_code (.eqRefl _)))
 
 theorem assoc (X Y Z L J K R : PTm n) :
     Γ ⊢[PRAAx] same (rightMap (rightMap X Y L J K) Z L K R)
-      (rightMap X (rightMap Y Z J K R) L J R) L R := by
-  unfold same
-  ipra_enter [hi] using [subst_rightMap]
-  unfold row
-  ipra_enter [hj] with [hi] using [subst_rightMap]
-  exact right_map_assoc_at _ _ _ _ _ _ _ _ _ hi hj
+      (rightMap X (rightMap Y Z J K R) L J R) L R :=
+  of_code (right_map_compose _ _ _ _ _ _ _)
 
 theorem star (h : Γ ⊢[PRAAx] same A B M N) :
     Γ ⊢[PRAAx] same (adjoint A M N) (adjoint B M N) N M := by
-  unfold same
-  ipra_enter [hi] with [h] using [subst_same,subst_adjoint]
-  unfold row
-  ipra_enter [hj] with [hi,h] using [subst_same,subst_adjoint]
+  unfold same row
+  ipra_enter [hi,hj] with [h] using [subst_same,subst_adjoint]
   exact (adjoint_at _ _ _ _ _ hj hi).eqTrans
     ((point_congr (read h hj hi)).eqTrans (adjoint_at _ _ _ _ _ hj hi).eqSymm)
 
 theorem reverse_product (X Y L J K : PTm n) :
     Γ ⊢[PRAAx] same (adjoint (rightMap X Y L J K) L K)
       (rightMap (adjoint Y J K) (adjoint X L J) K J L) K L := by
-  unfold same
-  ipra_enter [hi] using [subst_rightMap,subst_adjoint]
-  unfold row
-  ipra_enter [hj] with [hi] using [subst_rightMap,subst_adjoint]
+  unfold same row
+  ipra_enter [hi,hj] using [subst_rightMap,subst_adjoint]
   exact (adjoint_at _ _ _ _ _ hj hi).eqTrans (conjugate_product _ _ _ _ _ _ _ hj hi)
 
 #print axioms reverse_product
