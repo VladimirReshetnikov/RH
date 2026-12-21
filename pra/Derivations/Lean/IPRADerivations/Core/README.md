@@ -129,6 +129,27 @@ unfolds local definitions. For a mix of natural and signed equations,
 [`ipra_lc`](LinearCombination.lean) accepts `natEq h` and `ZT.toZ_eq g`
 in the same expression.
 
+## Summing a pointwise identity
+
+[`ipra_sum_lin`](SumTactics.lean) reduces an equality or inequality of
+bounded sums to a statement about the new terms in the induction step.
+Use `using` to simplify those terms. In the following example
+`shift_pairT` moves the shift to the components of the parameter pair.
+The tactic keeps the earlier sums unchanged so the induction hypothesis
+still applies.
+
+```lean
+example {n : ℕ} {Γ : List (Fm PTm n)} (f g : PTm 2) (N x y : PTm n) :
+    Γ ⊢[PRAAx] ap2 (sumF (addBody f g)) N (pairT x y) ≐
+      ap2 (sumF f) N (pairT x y) + ap2 (sumF g) N (pairT x y) := by
+  ipra_sum_lin on N using [shift_pairT]
+```
+
+If the sum bound is also a fixed parameter of a summand, prove the
+identity for a fresh bound first. The
+[kernel and image exponent sums](../Analysis/LinearAlgebra/Local/RationalLocalModuleLength.lean)
+use this pattern in `kerExpSum_add_imExpSum`.
+
 ## Rewriting recursive expressions
 
 [`ipra_rw`](RewriteTactics.lean) can infer the arguments of a rewrite rule.

@@ -164,6 +164,29 @@ private example {n : ℕ} {Γ : List (Fm PTm n)} (f g : PTm 2) (on M x y : PTm n
     Γ ⊢[PRAAx] le (ap2 (sumF f) on x) (ap2 (sumF f) on x + ap2 (sumF g) M y) := by
   ipra_sum_lin on on
 
+-- Rewriting a shifted parameter must preserve the old sum in the IH.
+private example {n : ℕ} {Γ : List (Fm PTm n)} (f g : PTm 2) (N x y : PTm n) :
+    Γ ⊢[PRAAx] ap2 (sumF (addBody f g)) N (pairT x y) ≐
+      ap2 (sumF f) N (pairT x y) + ap2 (sumF g) N (pairT x y) := by
+  ipra_sum_lin on N using [shift_pairT]
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (f g : PTm 3) (N x y z : PTm n)
+    (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
+      le (inst3 f (var 0) (pairT (Syn.shift x) (Syn.shift y)) (Syn.shift z))
+        (inst3 g (var 0) (pairT (Syn.shift x) (Syn.shift y)) (Syn.shift z)))) :
+    Γ ⊢[PRAAx] le (ap3 (sum2F f) N (pairT x y) z) (ap3 (sum2F g) N (pairT x y) z) := by
+  ipra_sum_lin on N [hi] using [shift_pairT]
+  exact h.allOpen.wk.impE hi
+
+-- Both block strides must also expose the normalized offset sum to the pointwise proof.
+private example {n : ℕ} {Γ : List (Fm PTm n)} (f g : PTm 2) (N R x y : PTm n)
+    (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
+      ap2 (sumF (offB f)) (Syn.shift R) (pairT (var 0 * Syn.shift R) (pairT (Syn.shift x) (Syn.shift y))) ≐
+      ap2 (sumF (offB g)) (Syn.shift R) (pairT (Syn.shift R * var 0) (pairT (Syn.shift x) (Syn.shift y))))) :
+    Γ ⊢[PRAAx] ap2 (sumF f) (N * R) (pairT x y) ≐ ap2 (sumF g) (R * N) (pairT x y) := by
+  ipra_sum_lin on N [hi] using [shift_pairT]
+  exact h.allOpen.wk.impE hi
+
 -- 1k. Negative `ipra_sum_lin` checks
 private example {n : ℕ} {Γ : List (Fm PTm n)} (f g : PTm 2) (N M K x y : PTm n) :
     Γ ⊢[PRAAx] le (ap2 (sumF f) N x) (ap2 (sumF f) N x) := by

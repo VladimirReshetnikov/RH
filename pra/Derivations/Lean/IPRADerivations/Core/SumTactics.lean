@@ -729,35 +729,24 @@ private def normTermFull (goal : MVarId) (e : Expr)
     let h14 ← mkTransChain e e4 h13 h4?
     return (e4, h14)
 
-private def castEqProof (goal : MVarId) (eqPf : Expr) (newLhs? newRhs? : Option Expr)
+/-- Align a rewrite with the precise redex in the goal, keeping the original right side. -/
+private def alignEqLhs (eqPf orig : Expr) : MetaM (Expr × Expr) := do
+  let ty ← instantiateMVars (← whnfR (← inferType eqPf))
+  let some phi := ty.getAppArgs[5]? | throwError "SumTactics: internal error parsing `Prf`"
+  let some (lhs, rhs) := matchFmEq? (← whnfR phi) |
+    throwError "SumTactics: internal error expected equality `Prf`"
+  if lhs == orig then return (eqPf, rhs)
+  let h ← mkExpectedTypeHint (← mkEqRefl lhs) (← mkEq lhs orig)
+  let pf ← mkAppM ``LeanProofs.IPRA.SumTactics.cast_eq_lhs #[h, eqPf]
+  return (pf, rhs)
+
+private def castEqProof (goal : MVarId) (eqPf orig : Expr)
     (userLs : Array (TSyntax ``Lean.Parser.Tactic.simpLemma)) : TacticM Expr := do
-  let (lhsCur, rhsCur) ← goal.withContext do
-    let ty ← instantiateMVars (← whnfR (← inferType eqPf))
-    let some phi := ty.getAppArgs[5]? | throwError "SumTactics: internal error parsing `Prf`"
-    let some (l, r) := matchFmEq? (← whnfR phi) |
-      throwError "SumTactics: internal error expected equality `Prf`"
-    pure (l, r)
-  let mut curPf := eqPf
-  if let some tgtL := newLhs? then
-    if tgtL != lhsCur then
-      let hL ← goal.withContext do
-        mkExpectedTypeHint (← mkEqRefl lhsCur) (← mkEq lhsCur tgtL)
-      curPf ← goal.withContext do
-        mkAppM ``LeanProofs.IPRA.SumTactics.cast_eq_lhs #[hL, curPf]
-  let mut rTarget := rhsCur
-  if let some tgtR := newRhs? then
-    rTarget := tgtR
-  let (rNorm, hR?) ← normTermFull goal rTarget userLs
-  let hToTgt? ← if rTarget != rhsCur then do
-    let heq ← goal.withContext do
-      mkExpectedTypeHint (← mkEqRefl rhsCur) (← mkEq rhsCur rTarget)
-    pure (some heq)
-  else pure none
-  let hFinal? ← goal.withContext do mkTransChain rhsCur rNorm hToTgt? hR?
-  if let some hFinal := hFinal? then
-    curPf ← goal.withContext do
-      mkAppM ``LeanProofs.IPRA.SumTactics.cast_eq_rhs #[hFinal, curPf]
-  return curPf
+  let (pf, rhs) ← goal.withContext (alignEqLhs eqPf orig)
+  let (_, h?) ← normTermFull goal rhs userLs
+  let some h := h? | return pf
+  goal.withContext do
+    mkAppM ``LeanProofs.IPRA.SumTactics.cast_eq_rhs #[h, pf]
 
 private def applyEqRewriteExpr (atHyp? : Option Ident) (eqProof : Expr)
     (userLs : Array (TSyntax ``Lean.Parser.Tactic.simpLemma)) : TacticM Bool := do
@@ -961,7 +950,7 @@ private def collectZeroSumEqs (n Δ root : Expr) (userLs : Array (TSyntax ``Lean
           let raw ← mkAppOptM ``LeanProofs.IPRA.sum_zero
             #[some n, some Δ, some body, some x]
           pure raw
-        let pf' ← castEqProof goal pf (some orig) none userLs
+        let pf' ← castEqProof goal pf orig userLs
         seen := seen.push orig
         eqs := eqs.push pf'
         continue
@@ -970,7 +959,7 @@ private def collectZeroSumEqs (n Δ root : Expr) (userLs : Array (TSyntax ``Lean
           let pf ← goal.withContext do
             mkAppOptM ``LeanProofs.IPRA.SumTactics.sum_zero_mul_left
               #[some n, some Δ, some body, some b, some x]
-          let pf' ← castEqProof goal pf (some orig) none userLs
+          let pf' ← castEqProof goal pf orig userLs
           seen := seen.push orig
           eqs := eqs.push pf'
           continue
@@ -978,7 +967,7 @@ private def collectZeroSumEqs (n Δ root : Expr) (userLs : Array (TSyntax ``Lean
           let pf ← goal.withContext do
             mkAppOptM ``LeanProofs.IPRA.SumTactics.sum_zero_mul_right
               #[some n, some Δ, some body, some a, some x]
-          let pf' ← castEqProof goal pf (some orig) none userLs
+          let pf' ← castEqProof goal pf orig userLs
           seen := seen.push orig
           eqs := eqs.push pf'
           continue
@@ -986,7 +975,7 @@ private def collectZeroSumEqs (n Δ root : Expr) (userLs : Array (TSyntax ``Lean
       if ← goal.withContext (isZeroPTm? bnd) then
         let pf ← goal.withContext do
           mkAppOptM ``LeanProofs.IPRA.sum2_zero #[some n, some Δ, some body, some p, some q]
-        let pf' ← castEqProof goal pf (some orig) none userLs
+        let pf' ← castEqProof goal pf orig userLs
         seen := seen.push orig
         eqs := eqs.push pf'
         continue
@@ -1104,6 +1093,24 @@ private def isVarZeroExpr (e : Expr) : Bool :=
   else
     false
 
+/-- All four successor rules give `next ≐ current + increment`. Normalize just the
+increment, sharing it between the pointwise goal and the rewrite. Simplifying the
+accumulated sum (e.g. with `shift_pairT`) can change the atom used in the IH. -/
+private def sumStepDelta (goal : MVarId) (rawEq tCur tNext : Expr)
+    (userLs : Array (TSyntax ``Lean.Parser.Tactic.simpLemma)) : TacticM DeltaResult := do
+  let (pf, rhs) ← goal.withContext (alignEqLhs rawEq tNext)
+  let some (acc, inc) := matchPTmAdd? rhs |
+    throwError "ipra_sum_lin: expected a sum successor equation, got RHS `{rhs}`"
+  let (delta, h?) ← normTermFull goal inc userLs
+  if acc == tCur && h?.isNone then
+    return { pos? := some delta, eqs := #[pf] }
+  let pf' ← goal.withContext do
+    let hAcc ← mkExpectedTypeHint (← mkEqRefl acc) (← mkEq acc tCur)
+    let hInc := h?.getD (← mkEqRefl inc)
+    let h ← mkAppM ``LeanProofs.IPRA.SumTactics.meta_add_congr #[hAcc, hInc]
+    mkAppM ``LeanProofs.IPRA.SumTactics.cast_eq_rhs #[h, pf]
+  return { pos? := some delta, eqs := #[pf'] }
+
 private partial def computeDelta (n1 Δ tCur tNext : Expr)
     (userLs : Array (TSyntax ``Lean.Parser.Tactic.simpLemma)) (goal : MVarId) :
     TacticM DeltaResult := do
@@ -1168,12 +1175,7 @@ private partial def computeDelta (n1 Δ tCur tNext : Expr)
         if ← goal.withContext (isDefEqSafeSum bnd bndSuccInner) then
           let rawEq ← goal.withContext do
             mkAppOptM ``LeanProofs.IPRA.sum_succ' #[some n1, some Δ, some body, some bnd, some x]
-          let rawTerm ← goal.withContext do
-            mkAppM ``LeanProofs.IPRA.inst2 #[body, bnd, x]
-          let (termNorm, _) ← normTermFull goal rawTerm userLs
-          let rhsRawWithCur ← goal.withContext (mkAddExpr tCur rawTerm)
-          let pf ← castEqProof goal rawEq (some tNext) (some rhsRawWithCur) userLs
-          return { pos? := some termNorm, neg? := none, eqs := #[pf] }
+          return ← sumStepDelta goal rawEq tCur tNext userLs
       if let (some (j, R), some (sj, R')) := (matchPTmMul? bnd, matchPTmMul? bnd') then
         if ← goal.withContext (isDefEqSafeSum R R') then
           if let some sjInner := matchPTmSucc? sj then
@@ -1181,15 +1183,7 @@ private partial def computeDelta (n1 Δ tCur tNext : Expr)
               let rawEq ← goal.withContext do
                 mkAppOptM ``LeanProofs.IPRA.SumTactics.sum_succ_mul_left
                   #[some n1, some Δ, some body, some j, some R, some x]
-              let blockTerm ← goal.withContext do
-                let offBody ← mkAppM ``LeanProofs.IPRA.offB #[body]
-                let jR ← mkMulExpr j R
-                let pJR ← mkAppM ``LeanProofs.IPRA.pairT #[jR, x]
-                let sfOff ← mkAppM ``LeanProofs.IPRA.sumF #[offBody]
-                mkAppM ``LeanProofs.IPRA.ap2 #[sfOff, R, pJR]
-              let rhsRawWithCur ← goal.withContext (mkAddExpr tCur blockTerm)
-              let pf ← castEqProof goal rawEq (some tNext) (some rhsRawWithCur) userLs
-              return { pos? := some blockTerm, neg? := none, eqs := #[pf] }
+              return ← sumStepDelta goal rawEq tCur tNext userLs
       if let (some (R, j), some (R', sj)) := (matchPTmMul? bnd, matchPTmMul? bnd') then
         if ← goal.withContext (isDefEqSafeSum R R') then
           if let some sjInner := matchPTmSucc? sj then
@@ -1197,15 +1191,7 @@ private partial def computeDelta (n1 Δ tCur tNext : Expr)
               let rawEq ← goal.withContext do
                 mkAppOptM ``LeanProofs.IPRA.SumTactics.sum_mul_succ_right
                   #[some n1, some Δ, some body, some R, some j, some x]
-              let blockTerm ← goal.withContext do
-                let offBody ← mkAppM ``LeanProofs.IPRA.offB #[body]
-                let rj ← mkMulExpr R j
-                let pRJ ← mkAppM ``LeanProofs.IPRA.pairT #[rj, x]
-                let sfOff ← mkAppM ``LeanProofs.IPRA.sumF #[offBody]
-                mkAppM ``LeanProofs.IPRA.ap2 #[sfOff, R, pRJ]
-              let rhsRawWithCur ← goal.withContext (mkAddExpr tCur blockTerm)
-              let pf ← castEqProof goal rawEq (some tNext) (some rhsRawWithCur) userLs
-              return { pos? := some blockTerm, neg? := none, eqs := #[pf] }
+              return ← sumStepDelta goal rawEq tCur tNext userLs
   -- Case 6: `ap3 (sum2F body) bnd p q` -> `ap3 (sum2F body') (succ bnd') p' q'`
   if let (some (body, bnd, p, q), some (body', bnd', p', q')) ←
       goal.withContext (do pure (← matchSum2F? tCur, ← matchSum2F? tNext)) then
@@ -1217,12 +1203,7 @@ private partial def computeDelta (n1 Δ tCur tNext : Expr)
           let rawEq ← goal.withContext do
             mkAppOptM ``LeanProofs.IPRA.sum2_succ
               #[some n1, some Δ, some body, some bnd, some p, some q]
-          let rawTerm ← goal.withContext do
-            mkAppM ``LeanProofs.IPRA.inst3 #[body, bnd, p, q]
-          let (termNorm, _) ← normTermFull goal rawTerm userLs
-          let rhsRawWithCur ← goal.withContext (mkAddExpr tCur rawTerm)
-          let pf ← castEqProof goal rawEq (some tNext) (some rhsRawWithCur) userLs
-          return { pos? := some termNorm, neg? := none, eqs := #[pf] }
+          return ← sumStepDelta goal rawEq tCur tNext userLs
   -- Case 7: General telescoping / point difference fallback
   return { pos? := some tNext, neg? := some tCur }
 
@@ -1474,105 +1455,105 @@ private def matchSingleUnfoldRedex? (n ctx orig : Expr)
     if ← goal.withContext (isZeroPTm? bnd) then
       let pf ← goal.withContext do
         mkAppOptM ``LeanProofs.IPRA.sum_zero #[some n, some ctx, some body, some x]
-      return some (← castEqProof goal pf (some orig) none userLs)
+      return some (← castEqProof goal pf orig userLs)
     if ← goal.withContext (isOnePTm? bnd) then
       let pf ← goal.withContext do
         mkAppOptM ``LeanProofs.IPRA.sum_singleton #[some n, some ctx, some body, some x]
-      return some (← castEqProof goal pf (some orig) none userLs)
+      return some (← castEqProof goal pf orig userLs)
     if ← goal.withContext (isTwoPTm? bnd) then
       let pf ← goal.withContext do
         mkAppOptM ``LeanProofs.IPRA.sum_two_terms #[some n, some ctx, some body, some x]
-      return some (← castEqProof goal pf (some orig) none userLs)
+      return some (← castEqProof goal pf orig userLs)
     if let some (a, b) := matchPTmMul? bnd then
       if ← goal.withContext (isZeroPTm? a) then
         let pf ← goal.withContext do
           mkAppOptM ``LeanProofs.IPRA.SumTactics.sum_zero_mul_left
             #[some n, some ctx, some body, some b, some x]
-        return some (← castEqProof goal pf (some orig) none userLs)
+        return some (← castEqProof goal pf orig userLs)
       if ← goal.withContext (isZeroPTm? b) then
         let pf ← goal.withContext do
           mkAppOptM ``LeanProofs.IPRA.SumTactics.sum_zero_mul_right
             #[some n, some ctx, some body, some a, some x]
-        return some (← castEqProof goal pf (some orig) none userLs)
+        return some (← castEqProof goal pf orig userLs)
     if let some bndInner := matchPTmSucc? bnd then
       let pf ← goal.withContext do
         mkAppOptM ``LeanProofs.IPRA.sum_succ' #[some n, some ctx, some body, some bndInner, some x]
-      return some (← castEqProof goal pf (some orig) none userLs)
+      return some (← castEqProof goal pf orig userLs)
     if body.isAppOfArity ``LeanProofs.ConciseIPRA.PTm.zero 1 then
       let pf ← goal.withContext do
         mkAppOptM ``LeanProofs.IPRA.sum_zeroB #[some n, some ctx, some bnd, some x]
-      return some (← castEqProof goal pf (some orig) none userLs)
+      return some (← castEqProof goal pf orig userLs)
     if body.isAppOfArity ``LeanProofs.IPRA.one 1 then
       let pf ← goal.withContext do
         mkAppOptM ``LeanProofs.IPRA.sum_one_body #[some n, some ctx, some bnd, some x]
-      return some (← castEqProof goal pf (some orig) none userLs)
+      return some (← castEqProof goal pf orig userLs)
     if body.isAppOfArity ``LeanProofs.ConciseIPRA.Syn.var 4 then
       if finIdxOf? body.getAppArgs[3]! == some 1 then
         let isSameParam ← goal.withContext (isDefEqSafeSum bnd x)
         if !isSameParam then
           let pf ← goal.withContext do
             mkAppOptM ``LeanProofs.IPRA.sum_const_param #[some n, some ctx, some bnd, some x]
-          return some (← castEqProof goal pf (some orig) none userLs)
+          return some (← castEqProof goal pf orig userLs)
         else
           let pf ← goal.withContext do
             mkAppOptM ``LeanProofs.IPRA.sum_const_param #[some n, some ctx, some bnd, some x]
-          return some (← castEqProof goal pf (some orig) none userLs)
+          return some (← castEqProof goal pf orig userLs)
     if body.isAppOfArity ``LeanProofs.IPRA.addBody 2 then
       let ba := body.getAppArgs
       let pf ← goal.withContext do
         mkAppOptM ``LeanProofs.IPRA.sum_add #[some n, some ctx, some ba[0]!, some ba[1]!, some bnd, some x]
-      return some (← castEqProof goal pf (some orig) none userLs)
+      return some (← castEqProof goal pf orig userLs)
   if let some (body, bnd, x) ← goal.withContext (matchProdF? orig) then
     if ← goal.withContext (isZeroPTm? bnd) then
       let pf ← goal.withContext do
         mkAppOptM ``LeanProofs.IPRA.prod_zero #[some n, some ctx, some body, some x]
-      return some (← castEqProof goal pf (some orig) none userLs)
+      return some (← castEqProof goal pf orig userLs)
     if ← goal.withContext (isOnePTm? bnd) then
       let pf ← goal.withContext do
         mkAppOptM ``LeanProofs.IPRA.SumTactics.prod_singleton #[some n, some ctx, some body, some x]
-      return some (← castEqProof goal pf (some orig) none userLs)
+      return some (← castEqProof goal pf orig userLs)
     if ← goal.withContext (isTwoPTm? bnd) then
       let pf ← goal.withContext do
         mkAppOptM ``LeanProofs.IPRA.SumTactics.prod_two_terms #[some n, some ctx, some body, some x]
-      return some (← castEqProof goal pf (some orig) none userLs)
+      return some (← castEqProof goal pf orig userLs)
     if let some (a, b) := matchPTmMul? bnd then
       if ← goal.withContext (isZeroPTm? a) then
         let pf ← goal.withContext do
           mkAppOptM ``LeanProofs.IPRA.SumTactics.prod_zero_mul_left
             #[some n, some ctx, some body, some b, some x]
-        return some (← castEqProof goal pf (some orig) none userLs)
+        return some (← castEqProof goal pf orig userLs)
       if ← goal.withContext (isZeroPTm? b) then
         let pf ← goal.withContext do
           mkAppOptM ``LeanProofs.IPRA.SumTactics.prod_zero_mul_right
             #[some n, some ctx, some body, some a, some x]
-        return some (← castEqProof goal pf (some orig) none userLs)
+        return some (← castEqProof goal pf orig userLs)
     if let some bndInner := matchPTmSucc? bnd then
       let pf ← goal.withContext do
         mkAppOptM ``LeanProofs.IPRA.SumTactics.prod_succ'
           #[some n, some ctx, some body, some bndInner, some x]
-      return some (← castEqProof goal pf (some orig) none userLs)
+      return some (← castEqProof goal pf orig userLs)
     if body.isAppOfArity ``LeanProofs.IPRA.one 1 then
       let pf ← goal.withContext do
         mkAppOptM ``LeanProofs.IPRA.prod_one #[some n, some ctx, some bnd, some x]
-      return some (← castEqProof goal pf (some orig) none userLs)
+      return some (← castEqProof goal pf orig userLs)
   if let some (body, bnd, p, q) ← goal.withContext (matchSum2F? orig) then
     if ← goal.withContext (isZeroPTm? bnd) then
       let pf ← goal.withContext do
         mkAppOptM ``LeanProofs.IPRA.sum2_zero #[some n, some ctx, some body, some p, some q]
-      return some (← castEqProof goal pf (some orig) none userLs)
+      return some (← castEqProof goal pf orig userLs)
     if let some bndInner := matchPTmSucc? bnd then
       let pf ← goal.withContext do
         mkAppOptM ``LeanProofs.IPRA.sum2_succ #[some n, some ctx, some body, some bndInner, some p, some q]
-      return some (← castEqProof goal pf (some orig) none userLs)
+      return some (← castEqProof goal pf orig userLs)
   if let some (body, bnd, p, q) ← goal.withContext (matchProd2F? orig) then
     if ← goal.withContext (isZeroPTm? bnd) then
       let pf ← goal.withContext do
         mkAppOptM ``LeanProofs.IPRA.prod2_zero #[some n, some ctx, some body, some p, some q]
-      return some (← castEqProof goal pf (some orig) none userLs)
+      return some (← castEqProof goal pf orig userLs)
     if let some bndInner := matchPTmSucc? bnd then
       let pf ← goal.withContext do
         mkAppOptM ``LeanProofs.IPRA.prod2_succ #[some n, some ctx, some body, some bndInner, some p, some q]
-      return some (← castEqProof goal pf (some orig) none userLs)
+      return some (← castEqProof goal pf orig userLs)
   return none
 
 private def runSumUnfold (atHyp? : Option Ident)
@@ -1769,7 +1750,7 @@ private def runSplitTactic (isProd : Bool) (hOpt? : Option Term)
         if let some (M, K) := matchPTmAdd? bnd then
           let thm := if isProd then ``LeanProofs.IPRA.prod_split_at else ``LeanProofs.IPRA.sum_split
           let pf ← curG.withContext do mkAppOptM thm #[some n, some Γ, some body, some M, some K, some x]
-          let pf' ← castEqProof curG pf (some orig) none #[]
+          let pf' ← castEqProof curG pf orig #[]
           seen := seen.push orig
           if ← applyEqRewriteExpr atHyp? pf' #[] then
             applied := applied + 1
@@ -1793,7 +1774,7 @@ private def runSplitTactic (isProd : Bool) (hOpt? : Option Term)
                        else ``LeanProofs.IPRA.SumTactics.sum_split_of_eq
             let pf ← curG.withContext do
               mkAppOptM thm #[some n, some Γ, some body, some nTarget, some M, some K, some x, some hExpr]
-            let pf' ← castEqProof curG pf (some orig) none #[]
+            let pf' ← castEqProof curG pf orig #[]
             seen := seen.push orig
             if ← applyEqRewriteExpr atHyp? pf' #[] then
               applied := applied + 1
@@ -1810,7 +1791,7 @@ private def runSplitTactic (isProd : Bool) (hOpt? : Option Term)
                        else ``LeanProofs.IPRA.SumTactics.sum_split_of_le
             let pf ← curG.withContext do
               mkAppOptM thm #[some n, some Γ, some body, some nTarget, some M, some x, some hExpr]
-            let pf' ← castEqProof curG pf (some orig) none #[]
+            let pf' ← castEqProof curG pf orig #[]
             seen := seen.push orig
             if ← applyEqRewriteExpr atHyp? pf' #[] then
               applied := applied + 1
@@ -1868,7 +1849,7 @@ private def runSplitTactic (isProd : Bool) (hOpt? : Option Term)
                      else ``LeanProofs.IPRA.SumTactics.sum_split_of_eq
           let pf ← curG.withContext do
             mkAppOptM thm #[some n, some Γ, some body, some nTarget, some mExpr, some kExpr, some x, some hEq]
-          let pf' ← castEqProof curG pf (some orig) none #[]
+          let pf' ← castEqProof curG pf orig #[]
           seen := seen.push orig
           if ← applyEqRewriteExpr atHyp? pf' #[] then
             applied := applied + 1
@@ -1964,7 +1945,7 @@ private def runSumShift (hOpt? : Option Term) (atHyp? : Option Ident)
         if let some M := matchPTmSucc? bnd then
           let pf ← curG.withContext do
             mkAppOptM ``LeanProofs.IPRA.sum_shift #[some n, some Γ, some body, some M, some x]
-          let pf' ← castEqProof curG pf (some orig) none userLs
+          let pf' ← castEqProof curG pf orig userLs
           seen := seen.push orig
           if ← applyEqRewriteExpr atHyp? pf' userLs then
             applied := applied + 1
@@ -1988,7 +1969,7 @@ private def runSumShift (hOpt? : Option Term) (atHyp? : Option Ident)
           let pf ← curG.withContext do
             mkAppOptM ``LeanProofs.IPRA.SumTactics.sum_shift_of_eq
               #[some n, some Γ, some body, some nTarget, some M, some x, some hExpr]
-          let pf' ← castEqProof curG pf (some orig) none userLs
+          let pf' ← castEqProof curG pf orig userLs
           seen := seen.push orig
           if ← applyEqRewriteExpr atHyp? pf' userLs then
             applied := applied + 1
@@ -2241,7 +2222,7 @@ private def runFubini (atHyp? : Option Ident) : TacticM Unit := do
           let x := pa[2]!
           let pf ← curG.withContext do
             mkAppOptM ``LeanProofs.IPRA.fubini #[some n, some Γ, some a, some M, some N, some x]
-          let pf' ← castEqProof curG pf (some orig) none #[]
+          let pf' ← castEqProof curG pf orig #[]
           seen := seen.push orig
           if ← applyEqRewriteExpr atHyp? pf' #[] then
             applied := applied + 1
@@ -2265,7 +2246,7 @@ private def runFubini (atHyp? : Option Ident) : TacticM Unit := do
             let pf ← curG.withContext do
               let fwd ← mkAppOptM ``LeanProofs.IPRA.fubini #[some n, some Γ, some a, some M', some N, some x]
               mkAppM ``LeanProofs.ConciseIPRA.Prf.eqSymm #[fwd]
-            let pf' ← castEqProof curG pf (some orig) none #[]
+            let pf' ← castEqProof curG pf orig #[]
             seen := seen.push orig
             if ← applyEqRewriteExpr atHyp? pf' #[] then
               applied := applied + 1
