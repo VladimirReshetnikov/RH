@@ -1,7 +1,9 @@
-import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMetricTraceInequalities
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.NaturalProducts
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixTraceAndProjectors
 
 /-! # Cauchy–Schwarz for the rectangular Hilbert–Schmidt pairing
 
+The pairing is bilinear and symmetric in the two rectangular matrices.
 Write a and b for the squared norms and p for the pairing. Evaluate the
 squared norm of −p A + t B at t = a to get a (ab − p²). If neither
 squared norm is positive, taking t = 1 instead gives −2p².
@@ -14,24 +16,101 @@ set_option maxRecDepth 6600
 namespace LeanProofs.IPRA.Analysis.RationalMetricTraceInequalities
 
 open_ipra
-open RationalSymmetricFactorization (symmetric positivePivots symmetric_positive_nonzero)
-open RationalBlockTriangular (matAdd)
-open RationalLocalInversion (scaleMat)
-open RationalGaussianEmbedding (scalarZero scalarOne)
-open GaussianRationalSyntheticBounds (natCode)
-open RationalArithmetic (add multiply negative recode)
+open LeanProofs.IPRA (one two)
+open GaussianRationalRowIndependence (transpose)
+open GaussianRationalSyntheticBounds (natCode add_monotone)
 open RationalAlgebra (add_congr add_commutative multiply_congr multiply_commutative multiply_negative)
-open RationalArgmin (rationalLE rationalEq rationalLE_congr)
+open RationalArgmin (rationalLE rationalEq rationalLE_congr reflexive)
+open RationalArithmetic (add multiply negative recode)
+open RationalBlockTriangular (matAdd)
 open RationalDivision (positive subtract_self multiply_zero_right multiply_zero_left
   multiply_one_left multiply_recode_right add_zero_left add_zero_right
   multiply_rationalEq_congr rationalEq_of_eq rationalEq_refl rationalEq_symm
   rationalEq_recode rationalEq_trans)
-open RationalPositiveDefiniteInverse (cancel_positive_rationalLE rationalLE_of_rationalEq_right)
-open RationalRepresentationOrder (nonneg_num_of_rationalLE_zero rationalEq_zero_of_num_eq)
-open private le_right_of_zero_le_sub_left add_self_eq_mul_two scalar_two_positive from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMetricTraceInequalities
+open RationalGaussianEmbedding (scalarZero scalarOne)
+open RationalLocalInversion (scaleMat scaleMat_mul_left)
+open RationalMatrixAlgebra (matEq matMul)
+open RationalMatrixDistributivity (matMul_add_right)
+open RationalMatrixTraceAndProjectors
+  (matTrace_congr_matEq matTrace_add matTrace_scale matTrace_mul_cyclic matTrace_transpose)
+open RationalMatrixTranspose (transpose_matMul)
+open RationalPositiveDefiniteInverse (ratInv ratInv_mul_right rationalLE_of_rationalEq
+  cancel_positive_rationalLE rationalLE_of_rationalEq_right)
+open RationalPrimeValuation (nonzero)
+open RationalRepresentationOrder (positive_natCode_of_pos nonneg_num_of_rationalLE_zero rationalEq_zero_of_num_eq)
+open RationalScalarDeterminantGaussianEmbedding (determinant)
+open RationalSymmetricFactorization (symmetric positivePivots symmetric_positive_nonzero)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+theorem hsInner_add_left (G₁ G₂ A₁ A₂ B M N : PTm n) :
+    Γ ⊢[PRAAx] hsInner G₁ G₂ (matAdd A₁ A₂ M N) B M N ≐
+      add (hsInner G₁ G₂ A₁ B M N) (hsInner G₁ G₂ A₂ B M N) := by
+  unfold hsInner rectMetricAdjoint
+  refine (matTrace_congr_matEq ?_).eqTrans (matTrace_add _ _ N)
+  ipra_mat_expr
+
+theorem hsInner_add_right (G₁ G₂ A B₁ B₂ M N : PTm n) :
+    Γ ⊢[PRAAx] hsInner G₁ G₂ A (matAdd B₁ B₂ M N) M N ≐
+      add (hsInner G₁ G₂ A B₁ M N) (hsInner G₁ G₂ A B₂ M N) := by
+  have h1 : Γ ⊢[PRAAx] _ := matTrace_congr_matEq
+    (matMul_add_right (rectMetricAdjoint G₁ G₂ A M N) B₁ B₂ N M N)
+  exact h1.eqTrans (matTrace_add _ _ N)
+
+theorem hsInner_scale_left (G₁ G₂ s A B M N : PTm n) :
+    Γ ⊢[PRAAx] hsInner G₁ G₂ (scaleMat s A M N) B M N ≐
+      multiply s (hsInner G₁ G₂ A B M N) := by
+  unfold hsInner rectMetricAdjoint
+  refine (matTrace_congr_matEq ?_).eqTrans (matTrace_scale s _ N)
+  ipra_mat_expr
+
+theorem hsInner_scale_right (G₁ G₂ s A B M N : PTm n) :
+    Γ ⊢[PRAAx] hsInner G₁ G₂ A (scaleMat s B M N) M N ≐
+      multiply s (hsInner G₁ G₂ A B M N) := by
+  have h1 : Γ ⊢[PRAAx] _ := matTrace_congr_matEq
+    (scaleMat_mul_left s (rectMetricAdjoint G₁ G₂ A M N) B N M N)
+  exact h1.eqTrans (matTrace_scale s _ N)
+
+theorem hsInner_symm (G₁ G₂ A B M N : PTm n)
+    (hG₁sym : Γ ⊢[PRAAx] symmetric G₁ M)
+    (hG₂sym : Γ ⊢[PRAAx] symmetric G₂ N) (hG₂nz : Γ ⊢[PRAAx] nonzero (determinant G₂ N)) :
+    Γ ⊢[PRAAx] hsInner G₁ G₂ A B M N ≐ hsInner G₁ G₂ B A M N := by
+  have pair := rectMetricAdjoint_pair G₁ G₂ A M N hG₂nz
+  have flip := adjoint_pair_flip hG₁sym hG₂sym pair
+  let U := rectMetricAdjoint G₁ G₂ A M N
+  let C := matMul (matMul (transpose B M N) G₁ N M M) A N M N
+  have hT : Γ ⊢[PRAAx] matEq (transpose (matMul U B N M N) N N)
+      (matMul C (ratInv G₂ N) N N N) N N := by
+    dsimp only [C, U]
+    ipra_mat_mul [transpose_matMul (rectMetricAdjoint G₁ G₂ A M N) B N M N,
+      flip, ratInv_mul_right G₂ N hG₂nz]
+  have hR : Γ ⊢[PRAAx] matEq (matMul (ratInv G₂ N) C N N N)
+      (matMul (rectMetricAdjoint G₁ G₂ B M N) A N M N) N N := by
+    dsimp only [C, rectMetricAdjoint]
+    ipra_mat_mul
+  exact (matTrace_transpose _ N).eqSymm.eqTrans ((matTrace_congr_matEq hT).eqTrans
+    ((matTrace_mul_cyclic C (ratInv G₂ N) N N).eqTrans (matTrace_congr_matEq hR)))
+
+private theorem scalar_two_positive : Γ ⊢[PRAAx] positive (natCode (two : PTm n)) :=
+  positive_natCode_of_pos (le_succ_self one)
+
+theorem add_self_eq_mul_two (a : PTm n) :
+    Γ ⊢[PRAAx] add a a ≐ multiply (natCode (two : PTm n)) a := by
+  have e := RationalDivision.rationalEq_multiply_one_left (Γ := Γ) a
+  exact ((multiply_congr (GaussianRationalSyntheticBounds.natCode_congr (succ_eq_add_one one)) (.eqRefl a)).eqTrans
+    ((RationalNaturalProducts.multiply_split_nat a one one).eqTrans
+      (RationalDivision.add_rationalEq_congr e e))).eqSymm
+
+/-- A nonnegative representative of the difference witnesses the order. -/
+theorem le_right_of_zero_le_sub_left {a b d : PTm n}
+    (hd : Γ ⊢[PRAAx] rationalEq d (add a (negative b)))
+    (h0 : Γ ⊢[PRAAx] rationalLE scalarZero d) :
+    Γ ⊢[PRAAx] rationalLE b a := by
+  have hAdd := add_monotone b b scalarZero (add a (negative b)) (reflexive b)
+    (rationalLE_of_rationalEq_right hd h0)
+  exact rationalLE_of_rationalEq (RationalDivision.rationalEq_add_zero_right b)
+    (rationalEq_trans (rationalEq_of_eq (RationalDivision.add_subtract_cancel_left b a))
+      (rationalEq_recode a)) hAdd
 
 private def testSquare (a b p t : PTm n) :=
   add (multiply (negative p) (add (multiply (negative p) a) (multiply t p)))

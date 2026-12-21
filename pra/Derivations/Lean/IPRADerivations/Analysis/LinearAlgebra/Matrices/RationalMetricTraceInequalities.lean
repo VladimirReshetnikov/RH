@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalHilbertSchmidtBound
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalNaturalScaling
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixTraceTactic
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixProducts
@@ -14,9 +15,10 @@ and proves Hilbert–Schmidt nonnegativity. Here `hsNormSq_eq_metricGram`
 transfers the Gram matrix identity to the squared norm. Orthogonal
 projection on either side of a matrix can only decrease that norm.
 
-The subsequent sections prove trace Cauchy–Schwarz for self-adjoint
-matrices, monotonicity under compression and a quadratic majorant for
-projectors. The two-scalar orbit estimate `matrix_orbit_step_gain` and
+For self-adjoint matrices the trace pairing agrees with the rectangular
+pairing from `RationalHilbertSchmidtBound`, so its Cauchy–Schwarz inequality
+applies directly. Later sections prove monotonicity under compression and
+a quadratic majorant for projectors. The two-scalar orbit estimate `matrix_orbit_step_gain` and
 the arithmetic in `RootFreeGreedyRank` lead to the rank bound
 `matrix_greedy_step_199_200`.
 -/
@@ -30,17 +32,17 @@ namespace LeanProofs.IPRA.Analysis.RationalMetricTraceInequalities
 open_ipra
 open LeanProofs.IPRA (one two)
 open LeanProofs.IPRA.AlgebraTactics (zt_mul_le_cancel_nat_left)
-open RationalRepresentationOrder (nonneg_num_of_rationalLE_zero rationalEq_zero_of_num_eq
-  positive_natCode_of_pos scalar_one_positive scalar_one_nonzero natCode_nonneg_rat
-  represents_of_rationalEq nat_ratio_represents zle_of_rationalLE_repr zt_eq_of_rationalEq_repr)
+open RationalRepresentationOrder
+  (nonneg_num_of_rationalLE_zero natCode_nonneg_rat represents_of_rationalEq nat_ratio_represents
+   zle_of_rationalLE_repr zt_eq_of_rationalEq_repr)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open GaussianRationalRowIndependence (transpose subst_transpose)
 open GaussianRationalSyntheticBounds (natCode natCode_congr natCode_multiply natCode_represents
   add_monotone)
 open RationalAlgebra (add_congr multiply_congr negative_congr add_associative multiply_commutative
   multiply_associative multiply_negative positive_product)
-open RationalArgmin (rationalLE rationalEq subst_rationalLE subst_rationalEq denominator_positive
-  reflexive antisymm transitive)
+open RationalArgmin
+  (rationalLE rationalEq subst_rationalLE subst_rationalEq denominator_positive reflexive transitive)
 open RationalArithmetic (add multiply negative recode represents negative_value
   order_of_representations multiply_monotone add_guard multiply_guard negative_guard recode_guard
   recode_value subst_add subst_multiply subst_negative)
@@ -48,14 +50,12 @@ open RationalRepresentations (represents_self represents_add represents_multiply
 open RationalBlockTriangular (zeroMat subst_zeroMat matNeg subst_matNeg matAdd subst_matAdd
   matAdd_congr_matEq matAdd_comm matMul_zero_left matMul_zero_right transpose_zeroMat)
 open RationalDivision
-  (divide subtract positive rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans
-   rationalEq_recode rationalEq_add_congr rationalEq_multiply_congr rationalEq_negative_congr add_zero_left
-   add_zero_right subtract_self multiply_zero_left multiply_zero_right multiply_one_left multiply_one_right
-   multiply_divide_cancel positive_nonzero subst_divide subst_subtract subst_positive)
+  (divide subtract rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans rationalEq_recode
+   rationalEq_add_congr rationalEq_multiply_congr rationalEq_negative_congr add_zero_right multiply_one_left
+   multiply_one_right subst_divide subst_subtract subst_positive)
 open RationalFiniteSum (canonical_equal)
 open RationalGaussianEmbedding (scalarZero scalarOne subst_scalarZero subst_scalarOne)
 open RationalGramDiagonal (metric subst_metric)
-open RationalIntegerNormalization (normalize_preserves_value)
 open RationalLocalExceptional (matMul_add_right matNeg_eq_scaleMat)
 open RationalLocalInversion
   (scaleMat subst_scaleMat scaleMat_congr_matEq scaleMat_mul_left scaleMat_mul_right scaleMat_scaleMat
@@ -65,16 +65,15 @@ open RationalMatrixAlgebra (matMul_replace_right
   identityMat subst_identityMat matEq matEq_refl matEq_symm matEq_trans
   subst_matEq matMul subst_matMul matEq_matMul matMul_congr_left matMul_congr_right matMul_assoc)
 open RationalNonnegativeFiniteSums (product_nonnegative)
-open RationalPositiveDefiniteInverse (cancel_positive_rationalLE ratInv subst_ratInv ratInv_mul_right
-  positive_nonneg rationalLE_of_rationalEq rationalLE_of_rationalEq_left
-  rationalLE_of_rationalEq_right)
+open RationalPositiveDefiniteInverse
+  (ratInv subst_ratInv rationalLE_of_rationalEq rationalLE_of_rationalEq_left
+   rationalLE_of_rationalEq_right)
 open RationalMatrixTraceAndProjectors
   (matSub subst_matSub matSub_congr_matEq matAdd_sub_cancel matMul_sub_left matMul_sub_right
    transpose_scaleMat matTrace subst_matTrace matTrace_congr_matEq matTrace_add matTrace_scale matTrace_sub
-   matTrace_transpose matTrace_mul_cyclic metricGram metricGram_pythagoras subst_metricGram metricAdjoint
-   subst_metricAdjoint matTrace_self_adjoint_sq_nonneg)
-open RationalPrimeValuation (nonzero nonzero_multiply)
-open RationalPrimeValuationOrder (not_nonzero_of_rationalEq_zero)
+   matTrace_mul_cyclic metricGram metricGram_pythagoras subst_metricGram metricAdjoint subst_metricAdjoint
+   matTrace_self_adjoint_sq_nonneg)
+open RationalPrimeValuation (nonzero)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
 open RationalSupMetric (numeratorOf denominatorOf)
 open RationalSymmetricFactorization (symmetric positivePivots symmetric_positive_nonzero)
@@ -90,81 +89,16 @@ private theorem product_nonneg' {a b : PTm n}
     Γ ⊢[PRAAx] rationalLE scalarZero (multiply a b) :=
   product_nonnegative a b ha hb
 
-private theorem scalar_two_positive : Γ ⊢[PRAAx] positive (natCode (two : PTm n)) :=
-  positive_natCode_of_pos (le_succ_self one)
-
 private theorem zero_or_nonzero (a : PTm n) :
     Γ ⊢[PRAAx] rationalEq a scalarZero ⋎ nonzero a :=
   .orE (zero_or_succ (zabs (numeratorOf a)))
     (.orI₁ (RationalDivision.rationalEq_zero_of_zabs_eq_zero Prf.hyp0))
     (.orI₂ (Order.zero_lt_of_eq_succ Prf.hyp0))
 
-private theorem add_self_eq_mul_two (a : PTm n) :
-    Γ ⊢[PRAAx] add a a ≐ multiply (natCode (two : PTm n)) a := by
-  have r1 : Γ ⊢[PRAAx] _ := represents_add a a _ _ _ _ (represents_self a) (represents_self a)
-  have r2 : Γ ⊢[PRAAx] _ := represents_multiply (natCode two) a _ _ _ _
-    (natCode_represents two) (represents_self a)
-  refine canonical_equal _ _ _ _ _ _ (add_guard _ _) (multiply_guard _ _) r1 r2
-    (positive_product (denominator_positive a) (denominator_positive a))
-    (positive_product (le_refl one) (denominator_positive a)) ?_
-  apply ZT.derive
-  simp only [two, one, ZT.toZ_add, ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_mul, map_mul,
-    Q.mk_succ, Q.mk_zero, Q.mk_one, map_add, map_one, map_zero]
-  ring
-
-private theorem add_neg_add_left (a b : PTm n) :
-    Γ ⊢[PRAAx] rationalEq (add (negative (add a b)) a) (negative b) := by
-  have r1 : Γ ⊢[PRAAx] _ := represents_add (negative (add a b)) a _ _ _ _
-    (represents_negative (add a b) _ _ (represents_add a b _ _ _ _ (represents_self a) (represents_self b)))
-    (represents_self a)
-  have r2 : Γ ⊢[PRAAx] _ := represents_negative b _ _ (represents_self b)
-  refine rationalEq_of_eq (canonical_equal _ _ _ _ _ _ (add_guard _ _) (negative_guard b) r1 r2
-    (positive_product (positive_product (denominator_positive a) (denominator_positive b))
-      (denominator_positive a))
-    (denominator_positive b) ?_)
-  apply ZT.derive
-  simp only [ZT.toZ_add, ZT.toZ_neg, ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_mul, map_mul]
-  ring
-
 private theorem regroup_quad_sum (a b c : PTm n) :
-    Γ ⊢[PRAAx] add (add a b) (add b c) ≐ add a (add (multiply (natCode two) b) c) := by
-  have r1 : Γ ⊢[PRAAx] _ :=
-    represents_add _ _ _ _ _ _
-      (represents_add _ _ _ _ _ _ (represents_self a) (represents_self b))
-      (represents_add _ _ _ _ _ _ (represents_self b) (represents_self c))
-  have r2 : Γ ⊢[PRAAx] _ :=
-    represents_add _ _ _ _ _ _
-      (represents_self a)
-      (represents_add _ _ _ _ _ _
-        (represents_multiply (natCode two) b _ _ _ _ (natCode_represents two) (represents_self b))
-        (represents_self c))
-  refine canonical_equal _ _ _ _ _ _ (add_guard _ _) (add_guard _ _) r1 r2
-    (by ipra_pos with [denominator_positive a, denominator_positive b, denominator_positive c])
-    (by ipra_pos with [denominator_positive a, denominator_positive b, denominator_positive c,
-      le_refl (one : PTm n)]) ?_
-  apply ZT.derive
-  simp only [two, one, ZT.toZ_add, ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_mul, map_mul,
-    Q.mk_succ, Q.mk_zero, Q.mk_one, map_add, map_one, map_zero]
-  ring
-
-private theorem mul_two_s_one_p (s p : PTm n) :
-    Γ ⊢[PRAAx] multiply (multiply (natCode two) (multiply s scalarOne)) p ≐
-      multiply s (multiply (natCode two) p) := by
-  have r1 : Γ ⊢[PRAAx] _ :=
-    represents_multiply (multiply (natCode two) (multiply s scalarOne)) p _ _ _ _
-      (represents_multiply (natCode two) (multiply s scalarOne) _ _ _ _
-        (natCode_represents two) (represents_multiply s scalarOne _ _ _ _
-          (represents_self s) (normalize_preserves_value (ZT.ofNat one) one (le_refl one))))
-      (represents_self p)
-  have r2 : Γ ⊢[PRAAx] _ :=
-    represents_multiply s (multiply (natCode two) p) _ _ _ _ (represents_self s)
-      (represents_multiply (natCode two) p _ _ _ _ (natCode_represents two) (represents_self p))
-  refine canonical_equal _ _ _ _ _ _ (multiply_guard _ _) (multiply_guard _ _) r1 r2
-    (by ipra_pos with [denominator_positive s, denominator_positive p, le_refl (one : PTm n)])
-    (by ipra_pos with [denominator_positive s, denominator_positive p, le_refl (one : PTm n)]) ?_
-  apply ZT.derive
-  simp only [ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_mul, map_mul, Q.mk_one, map_one]
-  ring
+    Γ ⊢[PRAAx] add (add a b) (add b c) ≐ add a (add (multiply (natCode two) b) c) :=
+  (add_associative _ _ _).eqTrans (add_congr (.eqRefl _)
+    ((add_associative _ _ _).eqSymm.eqTrans (add_congr (add_self_eq_mul_two b) (.eqRefl _))))
 
 /-! ## Section 1: Rectangular Metric Adjoint & Hilbert–Schmidt Norm -/
 
@@ -210,54 +144,6 @@ theorem hsInner_congr_matEq {G₁ G₂ A A' B B' M N : PTm n}
     (hA : Γ ⊢[PRAAx] matEq A A' M N) (hB : Γ ⊢[PRAAx] matEq B B' M N) :
     Γ ⊢[PRAAx] hsInner G₁ G₂ A B M N ≐ hsInner G₁ G₂ A' B' M N :=
   matTrace_congr_matEq (matEq_matMul (rectMetricAdjoint_congr_matEq hA) hB)
-
-theorem hsInner_add_left (G₁ G₂ A₁ A₂ B M N : PTm n) :
-    Γ ⊢[PRAAx] hsInner G₁ G₂ (matAdd A₁ A₂ M N) B M N ≐
-      add (hsInner G₁ G₂ A₁ B M N) (hsInner G₁ G₂ A₂ B M N) := by
-  unfold hsInner rectMetricAdjoint
-  refine (matTrace_congr_matEq ?_).eqTrans (matTrace_add _ _ N)
-  ipra_mat_expr
-
-theorem hsInner_add_right (G₁ G₂ A B₁ B₂ M N : PTm n) :
-    Γ ⊢[PRAAx] hsInner G₁ G₂ A (matAdd B₁ B₂ M N) M N ≐
-      add (hsInner G₁ G₂ A B₁ M N) (hsInner G₁ G₂ A B₂ M N) := by
-  have h1 : Γ ⊢[PRAAx] _ := matTrace_congr_matEq
-    (matMul_add_right (rectMetricAdjoint G₁ G₂ A M N) B₁ B₂ N M N)
-  exact h1.eqTrans (matTrace_add _ _ N)
-
-theorem hsInner_scale_left (G₁ G₂ s A B M N : PTm n) :
-    Γ ⊢[PRAAx] hsInner G₁ G₂ (scaleMat s A M N) B M N ≐
-      multiply s (hsInner G₁ G₂ A B M N) := by
-  unfold hsInner rectMetricAdjoint
-  refine (matTrace_congr_matEq ?_).eqTrans (matTrace_scale s _ N)
-  ipra_mat_expr
-
-theorem hsInner_scale_right (G₁ G₂ s A B M N : PTm n) :
-    Γ ⊢[PRAAx] hsInner G₁ G₂ A (scaleMat s B M N) M N ≐
-      multiply s (hsInner G₁ G₂ A B M N) := by
-  have h1 : Γ ⊢[PRAAx] _ := matTrace_congr_matEq
-    (scaleMat_mul_left s (rectMetricAdjoint G₁ G₂ A M N) B N M N)
-  exact h1.eqTrans (matTrace_scale s _ N)
-
-theorem hsInner_symm (G₁ G₂ A B M N : PTm n)
-    (hG₁sym : Γ ⊢[PRAAx] symmetric G₁ M)
-    (hG₂sym : Γ ⊢[PRAAx] symmetric G₂ N) (hG₂nz : Γ ⊢[PRAAx] nonzero (determinant G₂ N)) :
-    Γ ⊢[PRAAx] hsInner G₁ G₂ A B M N ≐ hsInner G₁ G₂ B A M N := by
-  have pair := rectMetricAdjoint_pair G₁ G₂ A M N hG₂nz
-  have flip := adjoint_pair_flip hG₁sym hG₂sym pair
-  let U := rectMetricAdjoint G₁ G₂ A M N
-  let C := matMul (matMul (transpose B M N) G₁ N M M) A N M N
-  have hT : Γ ⊢[PRAAx] matEq (transpose (matMul U B N M N) N N)
-      (matMul C (ratInv G₂ N) N N N) N N := by
-    dsimp only [C, U]
-    ipra_mat_mul [transpose_matMul (rectMetricAdjoint G₁ G₂ A M N) B N M N,
-      flip, ratInv_mul_right G₂ N hG₂nz]
-  have hR : Γ ⊢[PRAAx] matEq (matMul (ratInv G₂ N) C N N N)
-      (matMul (rectMetricAdjoint G₁ G₂ B M N) A N M N) N N := by
-    dsimp only [C, rectMetricAdjoint]
-    ipra_mat_mul
-  exact (matTrace_transpose _ N).eqSymm.eqTrans ((matTrace_congr_matEq hT).eqTrans
-    ((matTrace_mul_cyclic C (ratInv G₂ N) N N).eqTrans (matTrace_congr_matEq hR)))
 
 theorem hsInner_adjoint (G₁ G₂ A B M N : PTm n)
     (hG₁sym : Γ ⊢[PRAAx] symmetric G₁ M) (hG₁nz : Γ ⊢[PRAAx] nonzero (determinant G₁ M))
@@ -542,162 +428,26 @@ theorem matTrace_linear_sub_sq (A B s t m : PTm n) :
     exact rationalEq_of_eq (add_congr (.eqRefl _) (add_congr e1 (multiply_congr e2 (.eqRefl _))))
   exact ipra_chain rationalEq_trans [rationalEq_of_eq h1, h2, hR]
 
-private theorem cauchy_schwarz_eval_id (qA qB pAB : PTm n) :
-    Γ ⊢[PRAAx]
-      add (multiply (multiply (negative pAB) (negative pAB)) qA)
-        (add (multiply (multiply (natCode two) (multiply (negative pAB) qA)) pAB)
-          (multiply (multiply qA qA) qB)) ≐
-      multiply qA (add (multiply qA qB) (negative (multiply pAB pAB))) := by
-  have r1 : Γ ⊢[PRAAx] _ := represents_add _ _ _ _ _ _
-    (represents_multiply (multiply (negative pAB) (negative pAB)) qA _ _ _ _
-      (represents_multiply (negative pAB) (negative pAB) _ _ _ _ (negative_value pAB) (negative_value pAB))
-      (represents_self qA))
-    (represents_add _ _ _ _ _ _
-      (represents_multiply (multiply (natCode two) (multiply (negative pAB) qA)) pAB _ _ _ _
-        (represents_multiply (natCode two) (multiply (negative pAB) qA) _ _ _ _ (natCode_represents two)
-          (represents_multiply (negative pAB) qA _ _ _ _ (negative_value pAB) (represents_self qA)))
-        (represents_self pAB))
-      (represents_multiply (multiply qA qA) qB _ _ _ _
-        (represents_multiply qA qA _ _ _ _ (represents_self qA) (represents_self qA))
-        (represents_self qB)))
-  have r2 : Γ ⊢[PRAAx] _ := represents_multiply qA (add (multiply qA qB) (negative (multiply pAB pAB))) _ _ _ _
-    (represents_self qA)
-    (represents_add _ _ _ _ _ _
-      (represents_multiply qA qB _ _ _ _ (represents_self qA) (represents_self qB))
-      (represents_negative (multiply pAB pAB) _ _
-        (represents_multiply pAB pAB _ _ _ _ (represents_self pAB) (represents_self pAB))))
-  refine canonical_equal _ _ _ _ _ _ (add_guard _ _) (multiply_guard _ _) r1 r2
-    (by ipra_pos with [denominator_positive pAB, denominator_positive qA, denominator_positive qB,
-      denominator_positive (natCode two)])
-    (by ipra_pos with [denominator_positive pAB, denominator_positive qA, denominator_positive qB]) ?_
-  apply ZT.derive
-  simp only [two, one, ZT.toZ_add, ZT.toZ_mul, ZT.toZ_neg, ZT.toZ_ofNat, Q.mk_mul, map_mul,
-    Q.mk_succ, Q.mk_zero, map_add, map_one, map_zero]
-  ring
+/-- For a self-adjoint first factor the trace pairing is the Hilbert–Schmidt pairing. -/
+theorem matTrace_selfAdjoint_product_eq_hsInner (G A B m : PTm n)
+    (hn : Γ ⊢[PRAAx] nonzero (determinant G m)) (ha : Γ ⊢[PRAAx] selfAdjoint G A m) :
+    Γ ⊢[PRAAx] matTrace (matMul A B m m m) m ≐ hsInner G G A B m m :=
+  matTrace_congr_matEq (matMul_congr_left B m m m (matEq_symm (rectMetricAdjoint_eq_of_pair hn ha)))
 
-/-- **Root-free self-adjoint trace Cauchy–Schwarz inequality**:
-for any `symmetric G m`, `positivePivots G m`, and `G`-self-adjoint `A, B`,
-`(tr(A B))² ≤ tr(A²) · tr(B²)`. -/
+/-- Trace Cauchy–Schwarz is the square self-adjoint case of the rectangular inequality.
+The latter already handles a vanishing squared norm. -/
 theorem trace_self_adjoint_cauchy_schwarz (G A B m : PTm n)
     (hGsym : Γ ⊢[PRAAx] symmetric G m) (hGpos : Γ ⊢[PRAAx] positivePivots G m)
     (hASA : Γ ⊢[PRAAx] selfAdjoint G A m) (hBSA : Γ ⊢[PRAAx] selfAdjoint G B m) :
     Γ ⊢[PRAAx] rationalLE
       (multiply (matTrace (matMul A B m m m) m) (matTrace (matMul A B m m m) m))
       (multiply (matTrace (matMul A A m m m) m) (matTrace (matMul B B m m m) m)) := by
-  let qA := matTrace (matMul A A m m m) m
-  let qB := matTrace (matMul B B m m m) m
-  let pAB := matTrace (matMul A B m m m) m
-  have hqAnn : Γ ⊢[PRAAx] rationalLE scalarZero qA :=
-    matTrace_self_adjoint_sq_nonneg G A m hGsym hGpos hASA
-  have hqBnn : Γ ⊢[PRAAx] rationalLE scalarZero qB :=
-    matTrace_self_adjoint_sq_nonneg G B m hGsym hGpos hBSA
-  have hqANum := nonneg_num_of_rationalLE_zero hqAnn
-  refine .orE (lt_or_eq_of_le hqANum) ?_ ?_
-  · let Δ₁ := positive qA :: Γ
-    have hqAPos : Δ₁ ⊢[PRAAx] positive qA := Prf.hyp0
-    let M := matAdd (scaleMat (negative pAB) A m m) (scaleMat qA B m m) m m
-    have hMSA : Δ₁ ⊢[PRAAx] selfAdjoint G M m :=
-      selfAdjoint_add (selfAdjoint_scale hASA.wk) (selfAdjoint_scale hBSA.wk)
-    have hSqNN : Δ₁ ⊢[PRAAx] rationalLE scalarZero (matTrace (matMul M M m m m) m) :=
-      matTrace_self_adjoint_sq_nonneg G M m hGsym.wk hGpos.wk hMSA
-    have hExp := matTrace_linear_comb_sq (Γ := Δ₁) A B (negative pAB) qA m
-    have hId := cauchy_schwarz_eval_id (Γ := Δ₁) qA qB pAB
-    have hProdNN : Δ₁ ⊢[PRAAx] rationalLE (multiply qA scalarZero)
-        (multiply qA (add (multiply qA qB) (negative (multiply pAB pAB)))) :=
-        rationalLE_of_rationalEq (rationalEq_of_eq (multiply_zero_right qA).eqSymm)
-          (rationalEq_trans hExp (rationalEq_of_eq hId)) hSqNN
-    have hDiffNN : Δ₁ ⊢[PRAAx] rationalLE scalarZero (add (multiply qA qB) (negative (multiply pAB pAB))) :=
-      cancel_positive_rationalLE hqAPos hProdNN
-    have hAdd : Δ₁ ⊢[PRAAx] rationalLE (add (multiply pAB pAB) scalarZero)
-        (add (multiply pAB pAB) (add (multiply qA qB) (negative (multiply pAB pAB)))) :=
-      add_monotone _ _ scalarZero _ (reflexive _) hDiffNN
-    have hL : Δ₁ ⊢[PRAAx] rationalEq (add (multiply pAB pAB) scalarZero) (multiply pAB pAB) :=
-      rationalEq_trans (rationalEq_of_eq (add_zero_right _)) (rationalEq_recode _)
-    have hR : Δ₁ ⊢[PRAAx] rationalEq
-        (add (multiply pAB pAB) (add (multiply qA qB) (negative (multiply pAB pAB))))
-        (multiply qA qB) := by
-      have c1 : Δ₁ ⊢[PRAAx]
-          add (multiply pAB pAB) (add (multiply qA qB) (negative (multiply pAB pAB))) ≐
-          add (multiply qA qB) (add (multiply pAB pAB) (negative (multiply pAB pAB))) := by
-        let x := multiply pAB pAB
-        let y := multiply qA qB
-        let z := negative (multiply pAB pAB)
-        have r1 : Δ₁ ⊢[PRAAx] _ := represents_add x (add y z) _ _ _ _ (represents_self x)
-          (represents_add y z _ _ _ _ (represents_self y) (represents_self z))
-        have r2 : Δ₁ ⊢[PRAAx] _ := represents_add y (add x z) _ _ _ _ (represents_self y)
-          (represents_add x z _ _ _ _ (represents_self x) (represents_self z))
-        refine canonical_equal _ _ _ _ _ _ (add_guard _ _) (add_guard _ _) r1 r2
-          (by ipra_pos with [denominator_positive x, denominator_positive y, denominator_positive z])
-          (by ipra_pos with [denominator_positive x, denominator_positive y, denominator_positive z]) ?_
-        apply ZT.derive
-        simp only [ZT.toZ_add, ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_mul, map_mul]
-        ring
-      have c2 : Δ₁ ⊢[PRAAx] add (multiply pAB pAB) (negative (multiply pAB pAB)) ≐ scalarZero :=
-        subtract_self (multiply pAB pAB)
-      exact rationalEq_trans (rationalEq_of_eq (c1.eqTrans (add_congr (.eqRefl _) c2) |>.eqTrans (add_zero_right _)))
-        (rationalEq_recode _)
-    exact rationalLE_of_rationalEq hL hR hAdd
-  · let Δ₀ := ((numeratorOf qA).neg ≐ (numeratorOf qA).pos) :: Γ
-    have hqA0 : Δ₀ ⊢[PRAAx] rationalEq qA scalarZero := rationalEq_zero_of_num_eq Prf.hyp0
-    refine .orE (zero_or_nonzero (Γ := Δ₀) pAB) ?_ ?_
-    · let Δ₀₀ := rationalEq pAB scalarZero :: Δ₀
-      have hp0 : Δ₀₀ ⊢[PRAAx] rationalEq pAB scalarZero := Prf.hyp0
-      have hL : Δ₀₀ ⊢[PRAAx] rationalEq (multiply pAB pAB) scalarZero :=
-        rationalEq_trans (rationalEq_multiply_congr hp0 hp0) (rationalEq_of_eq (multiply_zero_left scalarZero))
-      have hR : Δ₀₀ ⊢[PRAAx] rationalEq (multiply qA qB) scalarZero :=
-        rationalEq_trans (rationalEq_multiply_congr hqA0.wk (rationalEq_refl qB))
-          (rationalEq_of_eq (multiply_zero_left qB))
-      exact rationalLE_of_rationalEq (rationalEq_symm hL) (rationalEq_symm hR) (reflexive scalarZero)
-    · let Δ₀₁ := nonzero pAB :: Δ₀
-      have hpNZ : Δ₀₁ ⊢[PRAAx] nonzero pAB := Prf.hyp0
-      have hTwoNZ : Δ₀₁ ⊢[PRAAx] nonzero (multiply (natCode two) pAB) := by
-        have h2nz : Δ₀₁ ⊢[PRAAx] nonzero (natCode two) := positive_nonzero scalar_two_positive
-        exact nonzero_multiply h2nz hpNZ
-      let den := multiply (natCode two) pAB
-      let s := divide (negative (add qB scalarOne)) den
-      let M := matAdd (scaleMat s A m m) (scaleMat scalarOne B m m) m m
-      have hMSA : Δ₀₁ ⊢[PRAAx] selfAdjoint G M m :=
-        selfAdjoint_add (selfAdjoint_scale hASA.wk.wk) (selfAdjoint_scale hBSA.wk.wk)
-      have hSqNN : Δ₀₁ ⊢[PRAAx] rationalLE scalarZero (matTrace (matMul M M m m m) m) :=
-        matTrace_self_adjoint_sq_nonneg G M m hGsym.wk.wk hGpos.wk.wk hMSA
-      have hExp : Δ₀₁ ⊢[PRAAx] _ := matTrace_linear_comb_sq A B s scalarOne m
-      have hT1 : Δ₀₁ ⊢[PRAAx] rationalEq (multiply (multiply s s) qA) scalarZero :=
-        rationalEq_trans (rationalEq_multiply_congr (rationalEq_refl _) hqA0.wk)
-          (rationalEq_of_eq (multiply_zero_right _))
-      have hT2 : Δ₀₁ ⊢[PRAAx] rationalEq
-          (multiply (multiply (natCode two) (multiply s scalarOne)) pAB)
-          (negative (add qB scalarOne)) := by
-        have p1 : Δ₀₁ ⊢[PRAAx] multiply (multiply (natCode two) (multiply s scalarOne)) pAB ≐
-            multiply s den := mul_two_s_one_p s pAB
-        have p2 : Δ₀₁ ⊢[PRAAx] multiply s den ≐ recode (negative (add qB scalarOne)) :=
-          multiply_divide_cancel (negative (add qB scalarOne)) den hTwoNZ
-        exact rationalEq_trans (rationalEq_of_eq (p1.eqTrans p2)) (rationalEq_recode _)
-      have hOneSq : Δ₀₁ ⊢[PRAAx] rationalEq (multiply scalarOne scalarOne) scalarOne :=
-        rationalEq_trans (rationalEq_of_eq (multiply_one_left scalarOne)) (rationalEq_recode scalarOne)
-      have hT3 : Δ₀₁ ⊢[PRAAx] rationalEq (multiply (multiply scalarOne scalarOne) qB) qB :=
-        ipra_chain rationalEq_trans [rationalEq_multiply_congr hOneSq (rationalEq_refl qB),
-          rationalEq_of_eq (multiply_one_left qB), rationalEq_recode qB]
-      have hComb : Δ₀₁ ⊢[PRAAx] rationalEq (matTrace (matMul M M m m m) m)
-          (add scalarZero (add (negative (add qB scalarOne)) qB)) :=
-        rationalEq_trans hExp
-          (rationalEq_add_congr hT1 (rationalEq_add_congr hT2 hT3))
-      have hSimp : Δ₀₁ ⊢[PRAAx] rationalEq
-          (add scalarZero (add (negative (add qB scalarOne)) qB)) (negative scalarOne) :=
-        rationalEq_trans
-          (rationalEq_trans (rationalEq_of_eq (add_zero_left _)) (rationalEq_recode _))
-          (add_neg_add_left qB scalarOne)
-      have hNegOneNN : Δ₀₁ ⊢[PRAAx] rationalLE scalarZero (negative scalarOne) :=
-        rationalLE_of_rationalEq_right (rationalEq_trans hComb hSimp) hSqNN
-      have hAddOne : Δ₀₁ ⊢[PRAAx] rationalLE (add scalarOne scalarZero) (add scalarOne (negative scalarOne)) :=
-        add_monotone scalarOne scalarOne scalarZero (negative scalarOne) (reflexive scalarOne) hNegOneNN
-      have hOneLeZero : Δ₀₁ ⊢[PRAAx] rationalLE scalarOne scalarZero :=
-        rationalLE_of_rationalEq
-          (rationalEq_trans (rationalEq_of_eq (add_zero_right scalarOne)) (rationalEq_recode scalarOne))
-          (rationalEq_of_eq (subtract_self scalarOne)) hAddOne
-      have hZeroLeOne : Δ₀₁ ⊢[PRAAx] rationalLE scalarZero scalarOne :=
-        positive_nonneg scalar_one_positive
-      have hOneEqZero : Δ₀₁ ⊢[PRAAx] rationalEq scalarOne scalarZero := antisymm hOneLeZero hZeroLeOne
-      exact not_nonzero_of_rationalEq_zero hOneEqZero scalar_one_nonzero
+  have hn := symmetric_positive_nonzero G m hGsym hGpos
+  have ab := matTrace_selfAdjoint_product_eq_hsInner G A B m hn hASA
+  exact RationalArgmin.rationalLE_congr (multiply_congr ab.eqSymm ab.eqSymm)
+    (multiply_congr (matTrace_selfAdjoint_sq_eq_hsNormSq G A m hn hASA).eqSymm
+      (matTrace_selfAdjoint_sq_eq_hsNormSq G B m hn hBSA).eqSymm)
+    (hs_cauchy_schwarz G G A B m m hGsym hGpos hGsym hGpos)
 
 /-! ## Section 2b: Compression Monotonicity & Quadratic Projector Majorants -/
 
@@ -786,30 +536,6 @@ private theorem trace_quad_diff_eq (Q₀ Pi D m : PTm n)
     ipra_mat_expr [hPi2, hPiD, hDPi, twice]
   exact rationalEq_of_eq ((matTrace_congr_matEq (matEq_trans (matMul_congr_right Q₀ m m m sq)
     (matMul_sub_right Q₀ Pi twoD_sub_D2 m m m))).eqTrans (matTrace_sub _ _ m))
-
-private theorem le_right_of_zero_le_sub_left {a b d : PTm n}
-    (hd : Γ ⊢[PRAAx] rationalEq d (add a (negative b)))
-    (h0 : Γ ⊢[PRAAx] rationalLE scalarZero d) :
-    Γ ⊢[PRAAx] rationalLE b a := by
-  have hDiff : Γ ⊢[PRAAx] rationalLE scalarZero (add a (negative b)) :=
-    rationalLE_of_rationalEq_right hd h0
-  have hAdd : Γ ⊢[PRAAx] rationalLE (add b scalarZero) (add b (add a (negative b))) :=
-    add_monotone b b scalarZero (add a (negative b)) (reflexive b) hDiff
-  have hL : Γ ⊢[PRAAx] rationalEq (add b scalarZero) b :=
-    rationalEq_trans (rationalEq_of_eq (add_zero_right b)) (rationalEq_recode b)
-  have hR : Γ ⊢[PRAAx] rationalEq (add b (add a (negative b))) a := by
-    have r1 : Γ ⊢[PRAAx] _ := represents_add b (add a (negative b)) _ _ _ _
-      (represents_self b) (represents_add a (negative b) _ _ _ _ (represents_self a) (negative_value b))
-    have e1 : Γ ⊢[PRAAx] add b (add a (negative b)) ≐ recode a := by
-      refine canonical_equal _ _ _ _ _ _ (add_guard _ _) (recode_guard a)
-        r1 (recode_value a)
-        (by ipra_pos with [denominator_positive a, denominator_positive b])
-        (denominator_positive a) ?_
-      apply ZT.derive
-      simp only [ZT.toZ_add, ZT.toZ_neg, ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_mul, map_mul]
-      ring
-    exact rationalEq_trans (rationalEq_of_eq e1) (rationalEq_recode a)
-  exact rationalLE_of_rationalEq hL hR hAdd
 
 theorem trace_adjoint_mul_quad_le_projector (G₁ G₂ R Pi D M m : PTm n)
     (hG₁sym : Γ ⊢[PRAAx] symmetric G₁ M) (hG₁pos : Γ ⊢[PRAAx] positivePivots G₁ M)

@@ -1,5 +1,4 @@
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalInnerBound
-import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.NaturalProducts
 
 /-! # Hilbert–Schmidt bounds for a perturbed matrix
 
@@ -13,25 +12,16 @@ set_option maxRecDepth 16000
 namespace LeanProofs.IPRA.Analysis.RationalMetricTraceInequalities
 
 open_ipra
-open GaussianRationalSyntheticBounds (natCode natCode_congr add_monotone)
+open GaussianRationalSyntheticBounds (natCode add_monotone)
 open RationalArgmin (rationalLE rationalLE_congr transitive reflexive)
 open RationalAlgebra (add_congr add_commutative add_associative add_shuffle multiply_add multiply_congr)
 open RationalArithmetic (add multiply)
-open RationalDivision (rationalEq_of_eq rationalEq_recode rationalEq_trans add_rationalEq_congr multiply_one_left)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (matSub matAdd_sub_cancel)
-open RationalNaturalProducts (multiply_split_nat)
 open RationalProjectedEnergy (twice_inner)
 open RationalSymmetricFactorization (symmetric positivePivots symmetric_positive_nonzero)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {G H X Y A m s δ : PTm n}
-
-private theorem double (x : PTm n) :
-    Γ ⊢[PRAAx] multiply (natCode two) x ≐ add x x := by
-  have e := rationalEq_trans (rationalEq_of_eq (multiply_one_left (Γ := Γ) x)) (rationalEq_recode _)
-  refine (multiply_congr (natCode_congr ?_) (.eqRefl _)).eqTrans
-    ((multiply_split_nat x one one).eqTrans (add_rationalEq_congr e e))
-  ipra_ring
 
 theorem hsNormSq_via_defect (X Y : PTm n)
     (gs : Γ ⊢[PRAAx] symmetric G m) (gp : Γ ⊢[PRAAx] positivePivots G m)
@@ -49,7 +39,7 @@ theorem hsNormSq_via_defect (X Y : PTm n)
     refine (add_congr (.eqRefl _) ((add_congr sym (.eqRefl _)).eqTrans (add_commutative _ _))).eqTrans ?_
     exact add_shuffle _ _ _ _
   have rhs := (multiply_congr (.eqRefl (natCode two)) (add_commutative (Γ := Γ) (B X X) (B D D))).eqTrans
-    (double _)
+    (add_self_eq_mul_two _).eqSymm
   exact rationalLE_congr expand.eqSymm rhs.eqSymm
     (add_monotone _ _ _ _ (reflexive _) (twice_inner gs gp hs hp))
 

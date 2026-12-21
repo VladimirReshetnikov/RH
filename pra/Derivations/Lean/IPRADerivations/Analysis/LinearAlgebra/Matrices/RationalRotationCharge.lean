@@ -22,12 +22,11 @@ open RationalGreedySubspaceSelection (translateBlockBody inst2_translateBlockBod
   greedy199Param subst_greedy199Param)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (matSub subst_matSub matAdd_sub_cancel matTrace_congr_matEq)
-open RationalMetricTraceInequalities (hsNormSq subst_hsNormSq hsInner subst_hsInner hsInner_add_right
+open RationalMetricTraceInequalities (add_self_eq_mul_two hsNormSq subst_hsNormSq hsInner subst_hsInner hsInner_add_right
   hsInner_congr_matEq hsNormSq_congr_matEq rectMetricAdjoint subst_rectMetricAdjoint rectMetricAdjoint_mul)
 open RationalOrthogonalBasis (rationalLE_of_rationalEq_left)
 open RationalPrimeValuation (nonzero subst_nonzero)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
-open private double from IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSquaredDefect
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {G m : PTm n}
 
@@ -55,7 +54,7 @@ private theorem positive_part (x : PTm n) :
   have h := maximum_bounds (Γ := Γ) (natCode zero) x
   refine rationalLE_of_rationalEq_left (rationalEq_trans (rationalEq_of_eq (add_zero_right x))
     (rationalEq_recode _)) ?_
-  exact rationalLE_congr (.eqRefl _) (double _).eqSymm (add_monotone _ _ _ _ h.andE₂ h.andE₁)
+  exact rationalLE_congr (.eqRefl _) (add_self_eq_mul_two _) (add_monotone _ _ _ _ h.andE₂ h.andE₁)
 
 def charge (V : PTm 2) : PTm 2 :=
   let g := fstT (fstT (var 1))
