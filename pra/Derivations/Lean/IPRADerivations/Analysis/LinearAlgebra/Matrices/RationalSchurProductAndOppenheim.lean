@@ -51,7 +51,7 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (sequence entry subst_sequenc
   sequence_decode)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalFiberVandermonde (table subst_table table_lookup)
-open GaussianRationalHorner (qzero subst_qmul)
+open GaussianRationalHorner (qzero)
 open GaussianRationalMatrixFiniteSums (scalarDot scalarData scalarBody scalar_body_at)
 open GaussianRationalRowIndependence (transpose transpose_lookup subst_transpose)
 open GaussianRationalSyntheticBounds (natCode subst_natCode)
@@ -66,7 +66,6 @@ open RationalDivision
    rationalEq_trans rationalEq_recode rationalEq_add_congr rationalEq_multiply_congr add_zero_right
    add_subtract_cancel subtract_self subtract_zero_right multiply_zero_left multiply_zero_right
    multiply_one_right positive_nonzero rationalEq_add_zero_left rationalEq_multiply_one_left)
-open RationalFiniteSum (subst_sum)
 open RationalGaussianEmbedding
   (scalarZero scalarOne embed subst_scalarZero subst_scalarOne embed_eq_iff embed_multiply embed_canonical)
 open RationalPrimeValuation (nonzero subst_nonzero)
@@ -80,8 +79,8 @@ open RationalMatrixAlgebra
    determinant_congr determinant_congr_matEq determinant_identityMat qsum_single_term)
 open RationalRowSpanGaussianEmbedding (matrix matrix_lookup subst_matrix)
 open RationalBlockMatrices
-  (subMat subst_subMat subMat_at subst_hcatMat vcatMat subst_vcatMat blockDiagMat subst_blockDiagMat
-   blockDiagMat_tl blockDiagMat_tr blockDiagMat_bl blockDiagMat_br)
+  (subMat subst_subMat subMat_at vcatMat subst_vcatMat blockDiagMat subst_blockDiagMat blockDiagMat_tl
+   blockDiagMat_tr blockDiagMat_bl blockDiagMat_br)
 open RationalBlockTriangular
   (zeroMat subst_zeroMat zeroMat_at matNeg subst_matNeg matNeg_at matAdd subst_matAdd matAdd_at
    matAdd_congr_matEq matAdd_comm transpose_zeroMat transpose_identityMat)
@@ -90,7 +89,7 @@ open RationalLocalOptimalCarry (transpose_congr_matEq)
 open RationalLocalSmith (isDiagMat isDiagMat_intro)
 open RationalLocalDefect (subMat_congr_args
   matEq_subMat matEq_vcat_subMat)
-open RationalBlockSchur (subst_blk blockSchur subst_blockSchur determinant_blockSchur)
+open RationalBlockSchur (blockSchur subst_blockSchur determinant_blockSchur)
 open RationalKroneckerProduct
   (matKron subst_matKron matKron_add_left matKron_add_right matKron_sub_left matKron_sub_right
    matKron_scale_left matKron_scale_right symmetric_matKron determinant_zero)
@@ -104,26 +103,24 @@ open RationalPositiveDefiniteInverse
   (ratInv subst_ratInv ratInv_congr_matEq ratInv_symmetric symmetric_to_matEq_transpose
    symmetric_of_matEq_transpose positive_nonneg positive_reciprocal positive_mul rationalLE_of_rationalEq
    rationalLE_of_rationalEq_left rationalLE_of_rationalEq_right rationalLE_add_nonneg rationalLE_mul_nonneg
-   bilinearForm subst_bilinearForm quadForm subst_quadForm subst_stdBasisVec quadForm_nonneg
-   pd_diag_positive)
+   bilinearForm subst_bilinearForm quadForm subst_quadForm quadForm_nonneg pd_diag_positive)
 open RationalOrthogonalBasis
   (positive_of_rationalEq symmetric_congr_matEq positivePivots_zero positivePivots_congr_matEq subMat_full)
 open RationalPositiveDefiniteEquivalence
-  (symmetric_identityMat quadForm_zeroMat posSemiDef subst_posSemiDef subst_posDef loewnerLe subst_loewnerLe
-   posSemiDef_at loewnerLe_at quadForm_congr_matEq quadForm_matAdd_metric quadForm_matSub_metric
-   quadForm_scaleMat quadForm_blockDiagMat quadForm_schur_split quadForm_schurLift schurShiftVec
-   schurLiftVec symmetric_principal_subMat symmetric_scaleMat symmetric_matAdd symmetric_matSub
-   symmetric_blockDiagMat symmetric_diagMat posSemiDef_of_positivePivots positivePivots_scaleMat
-   positivePivots_matAdd_psd positivePivots_identityMat positivePivots_principal_subMat
-   positivePivots_ratInv positivePivots_matKron positivePivots_weightedTraceMetric
-   positivePivots_of_isDiagMat)
+  (symmetric_identityMat quadForm_zeroMat posSemiDef subst_posSemiDef loewnerLe subst_loewnerLe
+   posSemiDef_at quadForm_congr_matEq quadForm_matAdd_metric quadForm_matSub_metric quadForm_scaleMat
+   quadForm_blockDiagMat quadForm_schur_split quadForm_schurLift schurShiftVec schurLiftVec
+   symmetric_principal_subMat symmetric_scaleMat symmetric_matAdd symmetric_matSub symmetric_blockDiagMat
+   symmetric_diagMat posSemiDef_of_positivePivots positivePivots_scaleMat positivePivots_matAdd_psd
+   positivePivots_identityMat positivePivots_principal_subMat positivePivots_ratInv positivePivots_matKron
+   positivePivots_weightedTraceMetric positivePivots_of_isDiagMat)
 open RationalLoewnerAndFischer
   (determinant_one positive_right_of_mul_pos positive_power rationalLE_mul_pos_left loewnerLe_trans
    loewnerLe_iff_posSemiDef_matSub loewnerLe_congr_matEq positivePivots_of_loewnerLe
-   positive_determinant_of_positivePivots)
+   posSemiDef_of_loewnerLe positive_determinant_of_positivePivots)
 open RationalStarAlgebraTraceForm
-  (subst_blockMetric traceForm subst_traceForm weightedTraceMetric subst_weightedTraceMetric
-   determinant_traceForm determinant_weightedTraceMetric)
+  (traceForm subst_traceForm weightedTraceMetric subst_weightedTraceMetric determinant_traceForm
+   determinant_weightedTraceMetric)
 open RationalSpectralAndTraceBounds
   (posSemiDef_congr_matEq posSemiDef_metricGram nonneg_of_add_pos_mul_nonneg posDef_trace_pos diagProd
    subst_diagProd diagProd_zero diagProd_succ hadamard_det_le_diag_prod rayleigh_lower_inv_trace
@@ -890,15 +887,7 @@ theorem loewnerLe_matHadamard (A₁ B₁ A₂ B₂ m : PTm n)
     (hSymB₂ : Γ ⊢[PRAAx] symmetric B₂ m)
     (h1 : Γ ⊢[PRAAx] loewnerLe A₁ B₁ m) (h2 : Γ ⊢[PRAAx] loewnerLe A₂ B₂ m) :
     Γ ⊢[PRAAx] loewnerLe (matHadamard A₁ A₂ m m) (matHadamard B₁ B₂ m m) m := by
-  have hPSDB₁ : Γ ⊢[PRAAx] posSemiDef B₁ m := by
-    unfold posSemiDef
-    refine .allI ?_
-    let A₁' := Syn.shift A₁; let B₁' := Syn.shift B₁; let m₁ := Syn.shift m
-    have hA₁' : (Γ.map Fm.shift) ⊢[PRAAx] posSemiDef A₁' m₁ := by
-      simpa only [A₁', m₁, Fm.shift, Syn.shift, subst_posSemiDef] using hPSDA₁.shift
-    have h1' : (Γ.map Fm.shift) ⊢[PRAAx] loewnerLe A₁' B₁' m₁ := by
-      simpa only [A₁', B₁', m₁, Fm.shift, Syn.shift, subst_loewnerLe] using h1.shift
-    exact transitive (posSemiDef_at (v := var 0) hA₁') (loewnerLe_at (v := var 0) h1')
+  have hPSDB₁ := posSemiDef_of_loewnerLe hPSDA₁ h1
   exact loewnerLe_trans (loewnerLe_matHadamard_left A₁ B₁ A₂ m hSymA₁ hSymB₁ hSymA₂ hPSDA₂ h1)
     (loewnerLe_matHadamard_right B₁ A₂ B₂ m hSymB₁ hPSDB₁ hSymA₂ hSymB₂ h2)
 
@@ -1534,15 +1523,7 @@ theorem loewnerLe_matKron (A₁ B₁ A₂ B₂ m₁ m₂ : PTm n)
     (hSymB₂ : Γ ⊢[PRAAx] symmetric B₂ m₂)
     (h1 : Γ ⊢[PRAAx] loewnerLe A₁ B₁ m₁) (h2 : Γ ⊢[PRAAx] loewnerLe A₂ B₂ m₂) :
     Γ ⊢[PRAAx] loewnerLe (matKron A₁ A₂ m₁ m₁ m₂ m₂) (matKron B₁ B₂ m₁ m₁ m₂ m₂) (m₁ * m₂) := by
-  have hPSDB₁ : Γ ⊢[PRAAx] posSemiDef B₁ m₁ := by
-    unfold posSemiDef
-    refine .allI ?_
-    let A₁' := Syn.shift A₁; let B₁' := Syn.shift B₁; let m₁' := Syn.shift m₁
-    have hA₁' : (Γ.map Fm.shift) ⊢[PRAAx] posSemiDef A₁' m₁' := by
-      simpa only [A₁', m₁', Fm.shift, Syn.shift, subst_posSemiDef] using hPSDA₁.shift
-    have h1' : (Γ.map Fm.shift) ⊢[PRAAx] loewnerLe A₁' B₁' m₁' := by
-      simpa only [A₁', B₁', m₁', Fm.shift, Syn.shift, subst_loewnerLe] using h1.shift
-    exact transitive (posSemiDef_at (v := var 0) hA₁') (loewnerLe_at (v := var 0) h1')
+  have hPSDB₁ := posSemiDef_of_loewnerLe hPSDA₁ h1
   exact loewnerLe_trans (loewnerLe_matKron_left A₁ B₁ A₂ m₁ m₂ hSymA₁ hSymB₁ hSymA₂ hPSDA₂ h1)
     (loewnerLe_matKron_right B₁ A₂ B₂ m₁ m₂ hSymB₁ hPSDB₁ hSymA₂ hSymB₂ h2)
 

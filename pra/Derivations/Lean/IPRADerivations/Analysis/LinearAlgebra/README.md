@@ -318,6 +318,23 @@ then computes the valuation as `vₚ(det H) + 2 vₚ(det B)`. The
 [row-lattice bound](Local/RationalLocalOptimalCarry.lean) applies this
 to a row basis and uses integrality to bound the first summand below by zero.
 
+### Why inversion reverses the Loewner order
+
+For symmetric invertible matrices `A` and `B`, set `X = A⁻¹`, `Y = B⁻¹`
+and `D = X − Y`. The identity [`ratInv_sub_gram`](Matrices/RationalLoewnerAndFischer.lean)
+writes the inverse difference as a sum of two Gram matrices.
+
+```text
+Dᵀ A D + Yᵀ (B − A) Y = D
+```
+
+Indeed, the first term is `D − D A Y` since `A X = I`. The second is
+`D A Y` since `Y B = X A`. If `A` is positive definite and `A ⪯ B`,
+then `B` is positive definite too. Both Gram matrices are positive
+semidefinite, so their sum proves `B⁻¹ ⪯ A⁻¹`. The proof of
+[`loewnerLe_ratInv`](Matrices/RationalLoewnerAndFischer.lean) uses
+`posSemiDef_metricGram` twice and `posSemiDef_matAdd` once.
+
 ### Working with a metric projector
 
 The [projector formula](Matrices/RationalMatrixTraceAndProjectors.lean)
