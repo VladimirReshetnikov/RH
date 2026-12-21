@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.ProportionalProducts
 import IPRADerivations.Core.SumTactics
 import IPRADerivations.Core.SignedLinearCombination
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalMatrixIntegralityTactic
@@ -62,22 +63,22 @@ open RationalDivision
    rationalEq_multiply_zero_left rationalEq_multiply_zero_right)
 open RationalDeterminantPrimeIntegral (integral denominator_valuation_zero subst_integral)
 open RationalPrimeSumFloor (atLeast subst_atLeast floor_of_equal)
-open RationalPrimeValuation (nonzero nonzero_right subst_nonzero value subst_value ratio subst_ratio
-  value_ratio congr_value value_multiply)
+open RationalPrimeValuation
+  (nonzero subst_nonzero value subst_value ratio subst_ratio value_ratio congr_value value_multiply)
 open RationalPrimeValuationOrder
-  (nonzero_of_rationalEq value_reciprocal atLeast_mono atLeast_zero_of_integral atLeast_of_rationalEq_zero
+  (nonzero_of_rationalEq value_reciprocal atLeast_zero_of_integral atLeast_of_rationalEq_zero
    integral_divide_of_atLeast integral_ratio_zero zle_refl zle_congr zle_add zle_neg zle_antisymm)
 open RationalMatrixAlgebra
   (matMul_inverse_pair_left matMul_inverse_pair_right matMul_assoc_code matEq_matMul isLt subst_isLt
-   isLt_of_lt isLt_of_le condVal subst_condVal condVal_one condVal_zero cell_congr subst_succ_eq_shift
-   subst_up_shift identityMat subst_identityMat identityMat_diag identityMat_off determinant_congr_matEq
-   matEq matEq_intro matEq_refl matEq_symm matEq_trans subst_matEq matMul matMul_congr_left
-   matMul_congr_right matMul_assoc matMul_id_left matMul_id_right subst_matMul matMul_cell_single diagMat
-   subst_diagMat diagMat_diag diagMat_off integralRect_diagMat matMul_diag_left matMul_diag_right
-   wellFormedRect wellFormedRect_at wellFormedRect_matMul integralRect integralRect_intro integralRect_at
-   integralRect_congr_matEq integral_congr integral_zero integral_one integral_of_rationalEq
-   integralRect_matMul integralRect_identityMat integralMatrix_of_integralRect subst_integralRect
-   unimodular_symm unimodular_det_unit)
+   isLt_of_lt isLt_of_le condVal subst_condVal condVal_one condVal_zero subst_succ_eq_shift subst_up_shift
+   identityMat subst_identityMat identityMat_diag identityMat_off determinant_congr_matEq matEq matEq_intro
+   matEq_refl matEq_symm matEq_trans subst_matEq matMul matMul_congr_left matMul_congr_right matMul_assoc
+   matMul_id_left matMul_id_right subst_matMul matMul_cell_single diagMat subst_diagMat diagMat_diag
+   diagMat_off integralRect_diagMat matMul_diag_left matMul_diag_right wellFormedRect wellFormedRect_at
+   wellFormedRect_matMul integralRect integralRect_intro integralRect_at integralRect_congr_matEq
+   integral_congr integral_zero integral_one integral_of_rationalEq integralRect_matMul
+   integralRect_identityMat integralMatrix_of_integralRect subst_integralRect unimodular_symm
+   unimodular_det_unit)
 open RationalBlockMatrices
   (subMat subst_subMat hcatMat subst_hcatMat integralRect_hcatMat vcatMat subst_vcatMat
    integralRect_vcatMat)
@@ -1071,28 +1072,47 @@ theorem truncExp_atLeast_x {p e x : PTm n} (hp : Γ ⊢[PRAAx] prime p)
   have hnv := natVal_eq_value p x hp.wk hx.wk Prf.hyp0
   exact zle_congr (ZT.eq_refl _) hnv (ZT.ofNat_le hle)
 
+/-- Below the cutoff the exponent is the valuation of a nonzero
+input. Zero and all inputs of greater valuation reach the cutoff. -/
+theorem truncExp_value_or_cap (p e y : PTm n) (hp : Γ ⊢[PRAAx] prime p) (hy : Γ ⊢[PRAAx] integral p y) :
+    Γ ⊢[PRAAx] (nonzero y ⋏ ZT.eq (ZT.ofNat (truncExp p e y)) (value p y)) ⋎
+      truncExp p e y ≐ e := by
+  ipra_cases lt_or_eq_of_le (zero_le (zabs (numeratorOf y))) as [nz, z] with [hp, hy]
+  · ipra_cases lt_or_le (natVal p y) e as [low, high] with [hp, hy, nz]
+    · have eq := (truncExp_of_nonzero (p := p) (e := e) nz).eqTrans (minNat_of_lt low)
+      exact .orI₁ (.andI nz (ZT.eq_trans (ZT.ofNat_congr eq) (natVal_eq_value p y hp hy nz)))
+    · exact .orI₂ ((truncExp_of_nonzero nz).eqTrans (minNat_of_le_right high))
+  · exact .orI₂ (truncExp_of_zero (rationalEq_zero_of_zabs_eq_zero z.eqSymm))
+
+/-- A product of integral rationals is divisible by `p^e` exactly when
+its first factor covers the part of `e` missing from the second. -/
+theorem atLeast_mul_iff_truncExp (e : PTm n) {p x y : PTm n}
+    (hp : Γ ⊢[PRAAx] prime p) (hx : Γ ⊢[PRAAx] integral p x) (hy : Γ ⊢[PRAAx] integral p y) :
+    Γ ⊢[PRAAx] Fm.iff (atLeast p (ZT.ofNat e) (multiply x y))
+      (atLeast p (ZT.ofNat (PTm.monus e (truncExp p e y))) x) := by
+  have sum := eq_add_of_le (Γ := Γ) (truncExp_le p e y)
+  refine .andI ?_ ?_
+  · ipra_enter [prod] with [hp, hx, hy, sum]
+    ipra_cases truncExp_value_or_cap p e y hp hy as [finite, cap] with [hp, hx, prod, sum]
+    · have eq := rationalEq_symm (RationalDivision.divide_of_product finite.andE₁
+        (rationalEq_refl (multiply x y)))
+      have div := RationalPrimeValuationOrder.atLeast_divide_exact hp finite.andE₁ prod
+      refine RationalPrimeValuationOrder.atLeast_congr_bound ?_
+        (floor_of_equal _ _ _ _ hp eq div)
+      ipra_zlc -(ZT.ofNat_congr sum) - finite.andE₂
+    · ipra_rw [cap, monus_self] using [subst_atLeast, ZT.subst_ofNat, PTm.subst_monus]
+      exact atLeast_zero_of_integral hp hx
+  · ipra_enter [h] with [hp, hy, sum]
+    refine RationalPrimeValuationOrder.atLeast_congr_bound ?_
+      (RationalPrimeValuationOrder.atLeast_multiply hp h (truncExp_atLeast_x (e := e) hp hy))
+    ipra_zlc (ZT.ofNat_congr sum)
+
 theorem truncExp_compl_mul_atLeast {p e x : PTm n} (hp : Γ ⊢[PRAAx] prime p)
     (hx : Γ ⊢[PRAAx] integral p x) :
     Γ ⊢[PRAAx] atLeast p (ZT.ofNat e) (multiply (pPow p (PTm.monus e (truncExp p e x))) x) := by
-  refine .impI ?_
-  let c := PTm.monus e (truncExp p e x)
-  let Δ := nonzero (multiply (pPow p c) x) :: Γ
-  have hp' : Δ ⊢[PRAAx] prime p := hp.wk
-  have hnzx : Δ ⊢[PRAAx] nonzero x := nonzero_right (Prf.hyp0 : Δ ⊢[PRAAx] _)
-  have hxAt : Δ ⊢[PRAAx] atLeast p (ZT.ofNat (truncExp p e x)) x :=
-    truncExp_atLeast_x (p := p) (e := e) hp' hx.wk
-  have hvx : Δ ⊢[PRAAx] zle (ZT.ofNat (truncExp p e x)) (value p x) := Prf.impE hxAt hnzx
-  have hpp := pPow_props p c hp'
-  have hvm := value_multiply p (pPow p c) x hp' hpp.andE₂.andE₁ hnzx
-  have hsum : Δ ⊢[PRAAx] c + truncExp p e x ≐ e :=
-    (add_comm c _).eqTrans (eq_add_of_le (truncExp_le p e x)).eqSymm
-  have hL : Δ ⊢[PRAAx] ZT.eq (value p (pPow p c) + ZT.ofNat (truncExp p e x)) (ZT.ofNat e) := by
-    refine ZT.derive ?_
-    have e1 := ZT.toZ_eq hpp.andE₂.andE₂
-    have e2 := natEq hsum
-    simp only [Q.mk_add, map_add] at e2
-    rw [ZT.toZ_add, e1, ZT.toZ_ofNat, ZT.toZ_ofNat, ZT.toZ_ofNat, e2]
-  exact zle_congr hL (ZT.eq_symm hvm.andE₂) (zle_add (zle_refl _) hvx)
+  have pow := pPow_props p (PTm.monus e (truncExp p e x)) hp
+  refine (atLeast_mul_iff_truncExp e hp pow.andE₁ hx).iffMpr (.impI ?_)
+  exact zle_congr (ZT.eq_refl _) (ZT.eq_symm pow.wk.andE₂.andE₂) (zle_refl _)
 
 private def expParam (p A r m e : PTm n) : PTm n :=
   pairT p (pairT A (pairT r (pairT m e)))
@@ -1379,6 +1399,30 @@ theorem subModLattice_kerLattice (p B Φ r m e : PTm n) (hp : Γ ⊢[PRAAx] prim
   exact subModLattice_of_factor hp hBInt hBNz hX
     (matEq_refl (kerLattice p B Φ r m e) r r)
 
+private theorem kerDiag_product_at (p A r m e i j : PTm n) (hp : Γ ⊢[PRAAx] prime p)
+    (hA : Γ ⊢[PRAAx] integralRect p A r m) (hi : Γ ⊢[PRAAx] lt i r) (hj : Γ ⊢[PRAAx] lt j m) :
+    Γ ⊢[PRAAx] atLeast p (ZT.ofNat e)
+      (cell (matMul (kerDiagMat p A r m e) (smithS p A r m) r r m) i j) := by
+  refine floor_of_equal _ _ _ _ hp (matMul_diag_left (kerDiagVec p A r m e) _ r m i j hi hj) ?_
+  ipra_cases eq_or_ne i j as [eq, ne] with [hp, hA, hi, hj]
+  · have col := lt_congr eq.eqSymm (.eqRefl m) hj
+    have active := lt_minNat_of_lt_lt hi col
+    ipra_rw [← eq, kerDiagVec_at p A r m e i hi] using [subst_atLeast, subst_multiply, subst_cell]
+    unfold kerExp
+    ipra_rw [condVal_one (isLt_of_lt active)] using [subst_atLeast, subst_multiply, subst_pPow]
+    exact truncExp_compl_mul_atLeast hp (integralRect_at (local_smith_integral p A r m hp hA) hi col)
+  · exact atLeast_of_rationalEq_zero p _ _ (rationalEq_multiply_zero_right
+      (local_smith_off_diag_zero p A r m i j hp hA hi hj ne))
+
+private theorem kerDiag_annihilates (p A r m e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
+    (hA : Γ ⊢[PRAAx] integralRect p A r m) :
+    Γ ⊢[PRAAx] peDivRect p e (matMul (kerDiagMat p A r m e) (smithS p A r m) r r m) r m := by
+  unfold peDivRect integralRect RationalMatrixAlgebra.integralRectRow
+  ipra_enter [hi, hj] with [hp, hA] using [subst_prime, subst_integralRect, subst_cell, subst_integral,
+    subst_scaleMat, subst_pInvPow, subst_matMul, subst_kerDiagMat, subst_smithS]
+  exact integral_congr (.eqRefl _) (scaleMat_at _ _ _ _ _ _ hi hj).eqSymm
+    (integral_mul_pInvPow_of_atLeast _ _ _ hp (kerDiag_product_at _ _ _ _ _ _ _ hp hA hi hj))
+
 theorem kerLattice_annihilates (p B Φ r m e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hBInt : Γ ⊢[PRAAx] integralRect p B r r) (hΦ : Γ ⊢[PRAAx] integralRect p Φ r m) :
     Γ ⊢[PRAAx] peDivRect p e (matMul (kerLattice p B Φ r m e) Φ r r m) r m := by
@@ -1396,58 +1440,52 @@ theorem kerLattice_annihilates (p B Φ r m e : PTm n) (hp : Γ ⊢[PRAAx] prime 
     dsimp only [kerLattice, D, S, Rinv, A]
     dsimp only [A] at hFac hRRinv
     ipra_mat_mul [hFac, hRRinv]
-  have hSInt := local_smith_integral p A r m hp hA
-  have hDSDiv : Γ ⊢[PRAAx] peDivRect p e (matMul D S r r m) r m := by
-    refine peDivRect_intro_atLeast p e (matMul D S r r m) r m hp ?_
-    let p₂ := Syn.shift (Syn.shift p); let A₂ := Syn.shift (Syn.shift A)
-    let r₂ := Syn.shift (Syn.shift r); let m₂ := Syn.shift (Syn.shift m)
-    let e₂ := Syn.shift (Syn.shift e); let D₂ := kerDiagMat p₂ A₂ r₂ m₂ e₂
-    let S₂ := smithS p₂ A₂ r₂ m₂
-    let Δ := lt (var 0) m₂ :: lt (var 1) r₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-    have hp₂ : Δ ⊢[PRAAx] prime p₂ := by
-      simpa only [Δ, p₂, Fm.shift, List.map_map, Function.comp_apply, subst_prime, Syn.shift] using
-        hp.shift.shift.wk.wk
-    have hA₂ : Δ ⊢[PRAAx] integralRect p₂ A₂ r₂ m₂ := by
-      simpa only [Δ, p₂, A₂, r₂, m₂, Fm.shift, List.map_map, Function.comp_apply, subst_integralRect,
-        Syn.shift] using hA.shift.shift.wk.wk
-    have hS₂Int : Δ ⊢[PRAAx] integralRect p₂ S₂ r₂ m₂ := by
-      simpa only [Δ, p₂, S₂, S, A₂, A, r₂, m₂, Fm.shift, List.map_map, Function.comp_apply,
-        subst_integralRect, subst_smithS, subst_matMul, Syn.shift] using hSInt.shift.shift.wk.wk
-    have hmul : Δ ⊢[PRAAx] rationalEq (cell (matMul D₂ S₂ r₂ r₂ m₂) (var 1) (var 0))
-        (multiply (entry (kerDiagVec p₂ A₂ r₂ m₂ e₂) (var 1)) (cell S₂ (var 1) (var 0))) :=
-      matMul_diag_left (kerDiagVec p₂ A₂ r₂ m₂ e₂) S₂ r₂ m₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-    have hres : Δ ⊢[PRAAx] atLeast p₂ (ZT.ofNat e₂) (cell (matMul D₂ S₂ r₂ r₂ m₂) (var 1) (var 0)) := by
-      refine .orE (eq_or_ne (var 1) (var 0)) ?_ ?_
-      · let Δe := (var 1 ≐ var 0) :: Δ
-        have hMin : Δe ⊢[PRAAx] lt (var 1) (minNat r₂ m₂) :=
-          lt_minNat_of_lt_lt Prf.hyp1.wk (lt_congr Prf.hyp0.eqSymm (.eqRefl m₂) Prf.hyp0.wk)
-        have hkExp : Δe ⊢[PRAAx] kerExp p₂ A₂ r₂ m₂ e₂ (var 1) ≐
-            PTm.monus e₂ (truncExp p₂ e₂ (cell S₂ (var 1) (var 1))) :=
-          condVal_one (isLt_of_lt hMin)
-        have hkVal : Δe ⊢[PRAAx] entry (kerDiagVec p₂ A₂ r₂ m₂ e₂) (var 1) ≐
-            pPow p₂ (PTm.monus e₂ (truncExp p₂ e₂ (cell S₂ (var 1) (var 1)))) :=
-          (kerDiagVec_at p₂ A₂ r₂ m₂ e₂ (var 1) Prf.hyp1.wk).eqTrans
-            (by
-              ipra_congr (pPow (var 0) (var 1) : PTm 2)
-                with [.eqRefl p₂, hkExp] using [subst_pPow])
-        have hSeq : Δe ⊢[PRAAx] cell S₂ (var 1) (var 0) ≐ cell S₂ (var 1) (var 1) :=
-          cell_congr (.eqRefl S₂) (.eqRefl (var 1)) Prf.hyp0.eqSymm
-        have hmEq : Δe ⊢[PRAAx] rationalEq (cell (matMul D₂ S₂ r₂ r₂ m₂) (var 1) (var 0))
-            (multiply (pPow p₂ (PTm.monus e₂ (truncExp p₂ e₂ (cell S₂ (var 1) (var 1)))))
-              (cell S₂ (var 1) (var 1))) :=
-          rationalEq_trans hmul.wk (rationalEq_of_eq (multiply_congr hkVal hSeq))
-        have hSdiagInt : Δe ⊢[PRAAx] integral p₂ (cell S₂ (var 1) (var 1)) :=
-          integralRect_at hS₂Int.wk Prf.hyp1.wk (lt_congr Prf.hyp0.eqSymm (.eqRefl m₂) Prf.hyp0.wk)
-        exact floor_of_equal _ _ _ _ hp₂.wk hmEq (truncExp_compl_mul_atLeast hp₂.wk hSdiagInt)
-      · let Δn := neg (var 1 ≐ var 0) :: Δ
-        have hoff : Δn ⊢[PRAAx] rationalEq (cell S₂ (var 1) (var 0)) scalarZero :=
-          local_smith_off_diag_zero p₂ A₂ r₂ m₂ (var 1) (var 0) hp₂.wk hA₂.wk
-            Prf.hyp1.wk Prf.hyp0.wk Prf.hyp0
-        have hm0 := rationalEq_trans hmul.wk (rationalEq_multiply_zero_right hoff)
-        exact atLeast_of_rationalEq_zero p₂ _ (ZT.ofNat e₂) hm0
-    simpa only [Δ, p₂, e₂, D₂, D, S₂, S, A₂, A, r₂, m₂, Syn.shift, subst_matMul, subst_kerDiagMat,
-      subst_smithS] using hres
-  exact peDivRect_congr_matEq hp hMainEq (peDivRect_matMul_right hp hDSDiv hRinvInt)
+  exact peDivRect_congr_matEq hp hMainEq
+    (peDivRect_matMul_right hp (kerDiag_annihilates p A r m e hp hA) hRinvInt)
+
+/-- The `j`th column of a product with a diagonal inverse divides
+by the `j`th diagonal entry. The bound applies even to a zero cell. -/
+theorem integral_cell_mul_diagInv {p C d e k r i j : PTm n} (hp : Γ ⊢[PRAAx] prime p)
+    (hi : Γ ⊢[PRAAx] lt i k) (hj : Γ ⊢[PRAAx] lt j r)
+    (hd : Γ ⊢[PRAAx] entry d j ≐ pPow p e)
+    (hc : Γ ⊢[PRAAx] atLeast p (ZT.ofNat e) (cell C i j)) :
+    Γ ⊢[PRAAx] integral p (cell (matMul C (diagInvMat (diagMat r d) r) k r r) i j) := by
+  have inv := (diagInvVec_at (diagMat r d) r j hj).eqTrans
+    (reciprocal_congr ((diagMat_diag r d j j hj hj (.eqRefl j)).eqTrans hd))
+  refine integral_of_rationalEq hp (wellFormedRect_at (wellFormedRect_matMul _ _ _ _ _) hi hj)
+    (matMul_diag_right _ _ _ _ _ _ hi hj) ?_
+  exact integral_congr (.eqRefl p) ((multiply_congr (.eqRefl _) inv).eqTrans
+    (multiply_commutative _ _)).eqSymm (integral_mul_pInvPow_of_atLeast p e _ hp hc)
+
+private theorem kerExp_lower_bound (p A U k r m e i j : PTm n) (hp : Γ ⊢[PRAAx] prime p)
+    (hA : Γ ⊢[PRAAx] integralRect p A r m) (hU : Γ ⊢[PRAAx] integralRect p U k r)
+    (hUS : Γ ⊢[PRAAx] peDivRect p e (matMul U (smithS p A r m) k r m) k m)
+    (hi : Γ ⊢[PRAAx] lt i k) (hj : Γ ⊢[PRAAx] lt j r) :
+    Γ ⊢[PRAAx] atLeast p (ZT.ofNat (kerExp p A r m e j)) (cell U i j) := by
+  have xu := integralRect_at hU hi hj
+  unfold kerExp
+  ipra_cases lt_or_le j (minNat r m) as [active, outside] with [hp, hA, xu, hi, hj, hUS]
+  · have col := lt_of_lt_of_le active (minNat_le_right r m)
+    have sy := integralRect_at (local_smith_integral p A r m hp hA) hj col
+    ipra_rw [condVal_one (isLt_of_lt active)] using [subst_atLeast, ZT.subst_ofNat]
+    refine (atLeast_mul_iff_truncExp e hp xu sy).iffMp (floor_of_equal _ _ _ _ hp
+      (rationalEq_symm (matMul_rectDiag_right U _ k r m i j hi hj col ?_))
+      (peDivRect_at hp hUS hi col))
+    ipra_enter [ht, ne] with [hp, hA, col] using
+      [subst_prime, subst_integralRect, subst_smithS, subst_cell, subst_rationalEq, subst_scalarZero]
+    exact local_smith_off_diag_zero _ _ _ _ _ _ hp hA ht col ne
+  · ipra_rw [condVal_zero (isLt_of_le outside)] using [subst_atLeast, ZT.subst_ofNat]
+    exact atLeast_zero_of_integral hp xu
+
+private theorem kerDiag_divide (p A U k r m e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
+    (hA : Γ ⊢[PRAAx] integralRect p A r m) (hU : Γ ⊢[PRAAx] integralRect p U k r)
+    (hUS : Γ ⊢[PRAAx] peDivRect p e (matMul U (smithS p A r m) k r m) k m) :
+    Γ ⊢[PRAAx] integralRect p (matMul U (diagInvMat (kerDiagMat p A r m e) r) k r r) k r := by
+  unfold integralRect RationalMatrixAlgebra.integralRectRow
+  ipra_enter [hi, hj] with [hp, hA, hU, hUS] using [subst_prime, subst_integralRect, subst_matMul,
+    subst_smithS, subst_peDivRect, subst_diagInvMat, subst_kerDiagMat, subst_integral, subst_cell]
+  exact integral_cell_mul_diagInv hp hi hj (kerDiagVec_at _ _ _ _ _ _ hj)
+    (kerExp_lower_bound _ _ _ _ _ _ _ _ _ hp hA hU hUS hi hj)
 
 theorem kerLattice_universal (p B Φ C k r m e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hB : Γ ⊢[PRAAx] isModLattice p B r e) (hΦ : Γ ⊢[PRAAx] integralRect p Φ r m)
@@ -1456,215 +1494,33 @@ theorem kerLattice_universal (p B Φ C k r m e : PTm n) (hp : Γ ⊢[PRAAx] prim
     (hAnn : Γ ⊢[PRAAx] peDivRect p e (matMul C Φ k r m) k m) :
     Γ ⊢[PRAAx] integralRect p (matMul C (localSmithInv p (kerLattice p B Φ r m e) r) k r r) k r := by
   let A := matMul B Φ r r m
-  let D := kerDiagMat p A r m e
-  let Dinv := diagInvMat D r
   let Linv := smithLinv p A r m
   let R := smithR p A r m
   let S := smithS p A r m
-  let K := kerLattice p B Φ r m e
   let Binv := localSmithInv p B r
   have hA := integralRect_matMul p B Φ r r m hp hB.andE₁ hΦ
   have hUniL := local_smith_unimodular_left p A r m hp hA
   have hLinvInt := hUniL.andE₂.andE₁
   have hLinvL := hUniL.andE₂.andE₂.andE₂
-  have hLLinv := hUniL.andE₂.andE₂.andE₁
   have hRInt := (local_smith_unimodular_right p A r m hp hA).andE₁
   have hFac := local_smith_factorization p A r m hp hA
   have hDinv := kerDiagMat_inv_pair (Γ := Γ) p A r m e hp
   have hKInt := kerLattice_integral p B Φ r m e hp hB.andE₁ hΦ
   have hKNz := (kerLattice_det_val p B Φ r m e hp hB.andE₁ hB.andE₂.andE₁ hΦ).andE₁
-  let J := matMul Binv (matMul Linv Dinv r r r) r r r
-  have hKJ : Γ ⊢[PRAAx] matEq (matMul K J r r r) (identityMat r) r r := by
-    dsimp only [K, kerLattice, J, Binv, Linv, Dinv, D, A]
-    dsimp only [A] at hLLinv hDinv
-    ipra_mat_mul [localSmithInv_mul_right p B r hp hB.andE₁ hB.andE₂.andE₁,
-      hLLinv, hDinv.andE₁]
-  have hKinvEq : Γ ⊢[PRAAx] matEq (localSmithInv p K r) J r r := by
-    let Kinv := localSmithInv p K r
-    have p1 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_id_right Kinv r r)
-    have p2 := matMul_congr_right Kinv r r r (matEq_symm hKJ)
-    have p3 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_assoc Kinv K J r r r r)
-    have p4 := matMul_congr_left J r r r (localSmithInv_mul_left p K r hp hKInt hKNz)
-    exact ipra_chain matEq_trans [p1, p2, p3, p4, matMul_id_left J r r]
   let U := matMul (matMul C Binv k r r) Linv k r r
   have hUInt : Γ ⊢[PRAAx] integralRect p U k r := integralRect_matMul p _ Linv k r r hp hCB hLinvInt
-  have hCKinvEq : Γ ⊢[PRAAx] matEq (matMul C (localSmithInv p K r) k r r) (matMul U Dinv k r r) k r := by
-    dsimp only [J] at hKinvEq
-    dsimp only [U]
-    ipra_mat_mul [hKinvEq]
   have hUS_eq : Γ ⊢[PRAAx] matEq (matMul U S k r m) (matMul (matMul C Φ k r m) R k m m) k m := by
     dsimp only [U, S, Linv, Binv, R, A]
     dsimp only [A] at hFac hLinvL
     ipra_mat_mul [hFac, hLinvL, localSmithInv_mul_left p B r hp hB.andE₁ hB.andE₂.andE₁]
   have hUSDiv : Γ ⊢[PRAAx] peDivRect p e (matMul U S k r m) k m :=
     peDivRect_congr_matEq hp hUS_eq (peDivRect_matMul_right hp hAnn hRInt)
-  have hSInt := local_smith_integral p A r m hp hA
-  have hUDInt : Γ ⊢[PRAAx] integralRect p (matMul U Dinv k r r) k r := by
-    refine integralRect_intro p (matMul U Dinv k r r) k r ?_
-    let p₂ := Syn.shift (Syn.shift p); let A₂ := Syn.shift (Syn.shift A)
-    let r₂ := Syn.shift (Syn.shift r); let m₂ := Syn.shift (Syn.shift m)
-    let e₂ := Syn.shift (Syn.shift e); let k₂ := Syn.shift (Syn.shift k)
-    let U₂ := Syn.shift (Syn.shift U); let S₂ := smithS p₂ A₂ r₂ m₂
-    let D₂ := kerDiagMat p₂ A₂ r₂ m₂ e₂; let Dinv₂ := diagInvMat D₂ r₂
-    let Δ := lt (var 0) r₂ :: lt (var 1) k₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-    have hp₂ : Δ ⊢[PRAAx] prime p₂ := by
-      simpa only [Δ, p₂, Fm.shift, List.map_map, Function.comp_apply, subst_prime, Syn.shift] using
-        hp.shift.shift.wk.wk
-    have hA₂ : Δ ⊢[PRAAx] integralRect p₂ A₂ r₂ m₂ := by
-      simpa only [Δ, p₂, A₂, r₂, m₂, Fm.shift, List.map_map, Function.comp_apply, subst_integralRect,
-        Syn.shift] using hA.shift.shift.wk.wk
-    have hU₂Int : Δ ⊢[PRAAx] integralRect p₂ U₂ k₂ r₂ := by
-      simpa only [Δ, p₂, U₂, k₂, r₂, Fm.shift, List.map_map, Function.comp_apply, subst_integralRect,
-        Syn.shift] using hUInt.shift.shift.wk.wk
-    have hS₂Int : Δ ⊢[PRAAx] integralRect p₂ S₂ r₂ m₂ := by
-      simpa only [Δ, p₂, S₂, S, A₂, A, r₂, m₂, Fm.shift, List.map_map, Function.comp_apply,
-        subst_integralRect, subst_smithS, subst_matMul, Syn.shift] using hSInt.shift.shift.wk.wk
-    have hUS₂Div : Δ ⊢[PRAAx] peDivRect p₂ e₂ (matMul U₂ S₂ k₂ r₂ m₂) k₂ m₂ := by
-      simpa only [Δ, p₂, e₂, U₂, S₂, S, A₂, A, k₂, r₂, m₂, Fm.shift, List.map_map, Function.comp_apply,
-        subst_peDivRect, subst_matMul, subst_smithS, Syn.shift] using hUSDiv.shift.shift.wk.wk
-    have hintUij : Δ ⊢[PRAAx] integral p₂ (cell U₂ (var 1) (var 0)) :=
-      integralRect_at hU₂Int Prf.hyp1 Prf.hyp0
-    have hWF : Δ ⊢[PRAAx] RationalNormalForm.wellFormed (cell (matMul U₂ Dinv₂ k₂ r₂ r₂) (var 1) (var 0)) :=
-      wellFormedRect_at (wellFormedRect_matMul U₂ Dinv₂ k₂ r₂ r₂) Prf.hyp1 Prf.hyp0
-    have hCellMul : Δ ⊢[PRAAx] rationalEq (cell (matMul U₂ Dinv₂ k₂ r₂ r₂) (var 1) (var 0))
-        (multiply (pInvPow p₂ (kerExp p₂ A₂ r₂ m₂ e₂ (var 0))) (cell U₂ (var 1) (var 0))) := by
-      have hm1 : Δ ⊢[PRAAx] rationalEq (cell (matMul U₂ Dinv₂ k₂ r₂ r₂) (var 1) (var 0))
-          (multiply (cell U₂ (var 1) (var 0)) (entry (diagInvVec D₂ r₂) (var 0))) :=
-        matMul_diag_right U₂ (diagInvVec D₂ r₂) k₂ r₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-      have hdv : Δ ⊢[PRAAx] entry (diagInvVec D₂ r₂) (var 0) ≐ reciprocal (cell D₂ (var 0) (var 0)) :=
-        diagInvVec_at D₂ r₂ (var 0) Prf.hyp0
-      have hdd1 : Δ ⊢[PRAAx] cell D₂ (var 0) (var 0) ≐ entry (kerDiagVec p₂ A₂ r₂ m₂ e₂) (var 0) :=
-        diagMat_diag r₂ (kerDiagVec p₂ A₂ r₂ m₂ e₂) (var 0) (var 0) Prf.hyp0 Prf.hyp0 (.eqRefl (var 0))
-      have hdd : Δ ⊢[PRAAx] cell D₂ (var 0) (var 0) ≐ pPow p₂ (kerExp p₂ A₂ r₂ m₂ e₂ (var 0)) :=
-        hdd1.eqTrans (kerDiagVec_at p₂ A₂ r₂ m₂ e₂ (var 0) Prf.hyp0)
-      have heq := (multiply_congr (.eqRefl (cell U₂ (var 1) (var 0)))
-        (hdv.eqTrans (reciprocal_congr hdd))).eqTrans (multiply_commutative _ _)
-      exact rationalEq_trans hm1 (rationalEq_of_eq heq)
-    have hintCell : Δ ⊢[PRAAx] integral p₂ (cell (matMul U₂ Dinv₂ k₂ r₂ r₂) (var 1) (var 0)) := by
-      refine .orE (lt_or_le (var 0) (minNat r₂ m₂)) ?_ ?_
-      · let Δlt := lt (var 0) (minNat r₂ m₂) :: Δ
-        have hjM : Δlt ⊢[PRAAx] lt (var 0) m₂ :=
-          lt_of_lt_of_le Prf.hyp0 (minNat_le_right r₂ m₂)
-        have hSdiag : Δlt ⊢[PRAAx] integral p₂ (cell S₂ (var 0) (var 0)) :=
-          integralRect_at hS₂Int.wk Prf.hyp0.wk hjM
-        have hkExp : Δlt ⊢[PRAAx] kerExp p₂ A₂ r₂ m₂ e₂ (var 0) ≐
-            PTm.monus e₂ (truncExp p₂ e₂ (cell S₂ (var 0) (var 0))) :=
-          condVal_one (isLt_of_lt Prf.hyp0)
-        have hOff : Δlt ⊢[PRAAx] .all (lt (var 0) (Syn.shift r₂) ⟶ neg (var 0 ≐ Syn.shift (var 0)) ⟶
-            rationalEq (cell (Syn.shift S₂) (var 0) (Syn.shift (var 0))) scalarZero) := by
-          refine .allI (.impI (.impI ?_))
-          let p₃ := Syn.shift p₂; let A₃ := Syn.shift A₂; let r₃ := Syn.shift r₂; let m₃ := Syn.shift m₂
-          let S₃ := smithS p₃ A₃ r₃ m₃
-          let Δoff := neg (var 0 ≐ var 1) :: lt (var 0) r₃ :: Δlt.map Fm.shift
-          have hp₃ : Δoff ⊢[PRAAx] prime p₃ := by
-            simpa only [Δoff, p₃, Fm.shift, subst_prime, Syn.shift] using hp₂.wk.shift.wk.wk
-          have hA₃ : Δoff ⊢[PRAAx] integralRect p₃ A₃ r₃ m₃ := by
-            simpa only [Δoff, p₃, A₃, r₃, m₃, Fm.shift, subst_integralRect, Syn.shift] using
-              hA₂.wk.shift.wk.wk
-          have hjM₃ : Δoff ⊢[PRAAx] lt (var 1) m₃ := by
-            simpa only [Δoff, m₃, Fm.shift, subst_lt, Syn.subst_var, Fin.succ_zero_eq_one,
-              Syn.shift] using hjM.shift.wk.wk
-          simpa only [Δoff, S₃, S₂, p₃, p₂, A₃, A₂, r₃, r₂, m₃, m₂, Syn.shift, subst_smithS,
-            Syn.subst_var, Fin.succ_zero_eq_one] using
-            local_smith_off_diag_zero p₃ A₃ r₃ m₃ (var 0) (var 1) hp₃ hA₃ Prf.hyp1 hjM₃ Prf.hyp0
-        have hUScell : Δlt ⊢[PRAAx] rationalEq (cell (matMul U₂ S₂ k₂ r₂ m₂) (var 1) (var 0))
-            (multiply (cell U₂ (var 1) (var 0)) (cell S₂ (var 0) (var 0))) :=
-          matMul_rectDiag_right U₂ S₂ k₂ r₂ m₂ (var 1) (var 0) Prf.hyp1.wk Prf.hyp0.wk hjM hOff
-        have hMulAt : Δlt ⊢[PRAAx] atLeast p₂ (ZT.ofNat e₂)
-            (multiply (cell U₂ (var 1) (var 0)) (cell S₂ (var 0) (var 0))) :=
-          floor_of_equal _ _ _ _ hp₂.wk (rationalEq_symm hUScell)
-            (peDivRect_at hp₂.wk hUS₂Div.wk Prf.hyp1.wk hjM)
-        let c := PTm.monus e₂ (truncExp p₂ e₂ (cell S₂ (var 0) (var 0)))
-        have hAtU : Δlt ⊢[PRAAx] atLeast p₂ (ZT.ofNat c) (cell U₂ (var 1) (var 0)) := by
-          refine .orE (lt_or_eq_of_le (zero_le (zabs (numeratorOf (cell S₂ (var 0) (var 0)))))) ?_ ?_
-          · let Δnz := nonzero (cell S₂ (var 0) (var 0)) :: Δlt
-            have hnvS := natVal_eq_value p₂ (cell S₂ (var 0) (var 0)) hp₂.wk.wk hSdiag.wk Prf.hyp0
-            refine .orE (lt_or_le (natVal p₂ (cell S₂ (var 0) (var 0))) e₂) ?_ ?_
-            · let Δv := lt (natVal p₂ (cell S₂ (var 0) (var 0))) e₂ :: Δnz
-              have htr : Δv ⊢[PRAAx] truncExp p₂ e₂ (cell S₂ (var 0) (var 0)) ≐
-                  natVal p₂ (cell S₂ (var 0) (var 0)) :=
-                (truncExp_of_nonzero Prf.hyp0.wk).eqTrans (minNat_of_lt Prf.hyp0)
-              have hcSum : Δv ⊢[PRAAx] c + natVal p₂ (cell S₂ (var 0) (var 0)) ≐ e₂ :=
-                (congrAdd (congrMonus (.eqRefl e₂) htr) (.eqRefl _)).eqTrans
-                  ((add_comm _ _).eqTrans (eq_add_of_le (le_of_lt Prf.hyp0)).eqSymm)
-              refine .impI ?_
-              let Δu := nonzero (cell U₂ (var 1) (var 0)) :: Δv
-              have hvm : Δu ⊢[PRAAx] _ := value_multiply p₂ (cell U₂ (var 1) (var 0)) (cell S₂ (var 0) (var 0))
-                hp₂.wk.wk.wk.wk Prf.hyp0 Prf.hyp0.wk.wk
-              have hLeE : Δu ⊢[PRAAx] zle (ZT.ofNat e₂)
-                  (value p₂ (multiply (cell U₂ (var 1) (var 0)) (cell S₂ (var 0) (var 0)))) :=
-                Prf.impE hMulAt.wk.wk.wk hvm.andE₁
-              have hnvSu : Δu ⊢[PRAAx] ZT.eq (ZT.ofNat (natVal p₂ (cell S₂ (var 0) (var 0))))
-                  (value p₂ (cell S₂ (var 0) (var 0))) := hnvS.wk.wk
-              have hR : Δu ⊢[PRAAx] ZT.eq
-                  (value p₂ (multiply (cell U₂ (var 1) (var 0)) (cell S₂ (var 0) (var 0))))
-                  (value p₂ (cell U₂ (var 1) (var 0)) + ZT.ofNat (natVal p₂ (cell S₂ (var 0) (var 0)))) :=
-                ZT.derive (by
-                  have e1 := ZT.toZ_eq hvm.andE₂
-                  have e2 := ZT.toZ_eq hnvSu
-                  simp only [ZT.toZ_add] at e1 ⊢
-                  rw [e1, ← e2])
-              have hcSumU : Δu ⊢[PRAAx] c + natVal p₂ (cell S₂ (var 0) (var 0)) ≐ e₂ := hcSum.wk
-              have hL : Δu ⊢[PRAAx] ZT.eq (ZT.ofNat e₂)
-                  (ZT.ofNat c + ZT.ofNat (natVal p₂ (cell S₂ (var 0) (var 0)))) :=
-                ZT.derive (by
-                  have eSum := natEq hcSumU
-                  simp only [ZT.toZ_add, ZT.toZ_ofNat]
-                  rw [← eSum, Q.mk_add, map_add])
-              have hAddLe := zle_congr hL hR hLeE
-              have hNegV : Δu ⊢[PRAAx] zle (ZT.ofNat c) (value p₂ (cell U₂ (var 1) (var 0))) := by
-                have hAdd := zle_add hAddLe (zle_refl (-ZT.ofNat (natVal p₂ (cell S₂ (var 0) (var 0)))))
-                have hL' : Δu ⊢[PRAAx] ZT.eq
-                    ((ZT.ofNat c + ZT.ofNat (natVal p₂ (cell S₂ (var 0) (var 0)))) +
-                      (-ZT.ofNat (natVal p₂ (cell S₂ (var 0) (var 0))))) (ZT.ofNat c) := ZT.derive (by
-                  simp only [ZT.toZ_add, ZT.toZ_neg]; ring)
-                have hR' : Δu ⊢[PRAAx] ZT.eq
-                    ((value p₂ (cell U₂ (var 1) (var 0)) + ZT.ofNat (natVal p₂ (cell S₂ (var 0) (var 0)))) +
-                      (-ZT.ofNat (natVal p₂ (cell S₂ (var 0) (var 0)))))
-                    (value p₂ (cell U₂ (var 1) (var 0))) := ZT.derive (by
-                  simp only [ZT.toZ_add, ZT.toZ_neg]; ring)
-                exact zle_congr hL' hR' hAdd
-              exact hNegV
-            · let Δge := le e₂ (natVal p₂ (cell S₂ (var 0) (var 0))) :: Δnz
-              have htr : Δge ⊢[PRAAx] truncExp p₂ e₂ (cell S₂ (var 0) (var 0)) ≐ e₂ :=
-                (truncExp_of_nonzero Prf.hyp0.wk).eqTrans (minNat_of_le_right Prf.hyp0)
-              have hc0 : Δge ⊢[PRAAx] c ≐ zero :=
-                (congrMonus (.eqRefl e₂) htr).eqTrans (monus_self e₂)
-              have h0 : Δge ⊢[PRAAx] _ := atLeast_zero_of_integral hp₂.wk.wk.wk hintUij.wk.wk.wk
-              exact atLeast_mono (zle_congr (ZT.derive (by
-                  simp only [ZT.toZ_ofNat]; exact (natEq hc0).symm))
-                (ZT.eq_refl _) (zle_refl _)) h0
-          · let Δz := (zero ≐ zabs (numeratorOf (cell S₂ (var 0) (var 0)))) :: Δlt
-            have hz0 : Δz ⊢[PRAAx] rationalEq (cell S₂ (var 0) (var 0)) scalarZero :=
-              rationalEq_zero_of_zabs_eq_zero Prf.hyp0.eqSymm
-            have htr : Δz ⊢[PRAAx] truncExp p₂ e₂ (cell S₂ (var 0) (var 0)) ≐ e₂ := truncExp_of_zero hz0
-            have hc0 : Δz ⊢[PRAAx] c ≐ zero :=
-              (congrMonus (.eqRefl e₂) htr).eqTrans (monus_self e₂)
-            have h0 : Δz ⊢[PRAAx] _ := atLeast_zero_of_integral hp₂.wk.wk hintUij.wk.wk
-            exact atLeast_mono (zle_congr (ZT.derive (by
-                simp only [ZT.toZ_ofNat]; exact (natEq hc0).symm))
-              (ZT.eq_refl _) (zle_refl _)) h0
-        have hintMul := integral_mul_pInvPow_of_atLeast p₂ c (cell U₂ (var 1) (var 0)) hp₂.wk hAtU
-        have hintMulK : Δlt ⊢[PRAAx] integral p₂
-            (multiply (pInvPow p₂ (kerExp p₂ A₂ r₂ m₂ e₂ (var 0))) (cell U₂ (var 1) (var 0))) := by
-          ipra_eqSubsts (integral (var 0) (multiply (pInvPow (var 0) (var 1)) (var 2)) : Fm PTm 3)
-            with [.eqRefl p₂, hkExp.eqSymm, .eqRefl (cell U₂ (var 1) (var 0))] from hintMul
-            using [subst_integral, subst_multiply, subst_pInvPow]
-        exact integral_of_rationalEq hp₂.wk hWF.wk hCellMul.wk hintMulK
-      · let Δge := le (minNat r₂ m₂) (var 0) :: Δ
-        have hk0 : Δge ⊢[PRAAx] kerExp p₂ A₂ r₂ m₂ e₂ (var 0) ≐ zero := condVal_zero (isLt_of_le Prf.hyp0)
-        have h0 : Δge ⊢[PRAAx] _ := integral_mul_pInvPow_of_atLeast p₂ zero (cell U₂ (var 1) (var 0)) hp₂.wk
-          (atLeast_zero_of_integral hp₂.wk hintUij.wk)
-        have hMulK : Δge ⊢[PRAAx] integral p₂
-            (multiply (pInvPow p₂ (kerExp p₂ A₂ r₂ m₂ e₂ (var 0))) (cell U₂ (var 1) (var 0))) := by
-          ipra_eqSubsts (integral (var 0) (multiply (pInvPow (var 0) (var 1)) (var 2)) : Fm PTm 3)
-            with [.eqRefl p₂, hk0.eqSymm, .eqRefl (cell U₂ (var 1) (var 0))] from h0
-            using [subst_integral, subst_multiply, subst_pInvPow]
-        exact integral_of_rationalEq hp₂.wk hWF.wk hCellMul.wk hMulK
-    simpa only [Δ, p₂, U₂, Dinv₂, Dinv, D₂, D, A₂, A, k₂, r₂, m₂, e₂, Syn.shift, subst_matMul,
-      subst_diagInvMat, subst_kerDiagMat] using hintCell
-  exact integralRect_congr_matEq p _ (matMul U Dinv k r r) k r hp (wellFormedRect_matMul _ _ k r r)
-    hCKinvEq hUDInt
+  -- Use the integral coordinates directly, without calculating the inverse of K.
+  have coords := kerDiag_divide p A U k r m e hp hA hUInt hUSDiv
+  refine integralRect_inv_of_factor hp hKInt hKNz coords ?_
+  dsimp only [kerLattice, U, Linv, Binv, A]
+  dsimp only [A] at hDinv hLinvL
+  ipra_mat_mul [hDinv.andE₂, hLinvL, localSmithInv_mul_left p B r hp hB.andE₁ hB.andE₂.andE₁]
 
 theorem isModLattice_kerLattice (p B Φ r m e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hB : Γ ⊢[PRAAx] isModLattice p B r e) (hΦ : Γ ⊢[PRAAx] integralRect p Φ r m) :
@@ -1776,11 +1632,8 @@ private theorem imDiag_SD_integral (p A r m e : PTm n) (hp : Γ ⊢[PRAAx] prime
   unfold integralRect RationalMatrixAlgebra.integralRectRow
   ipra_enter [hi, hj] with [hp, hA] using [subst_prime, subst_integralRect, subst_matMul, subst_smithS,
     subst_diagInvMat, subst_imDiagMat, subst_integral, subst_cell]
-  refine integral_of_rationalEq hp (wellFormedRect_at (wellFormedRect_matMul _ _ _ _ _) hi hj)
-    (rationalEq_trans (matMul_diag_right _ _ _ _ _ _ hi hj)
-      (rationalEq_of_eq ((multiply_congr (.eqRefl _) (imDiag_inv_entry _ _ _ _ _ _ hj)).eqTrans
-        (multiply_commutative _ _)))) ?_
-  exact integral_mul_pInvPow_of_atLeast _ _ _ hp (imExp_lower_bound _ _ _ _ _ _ _ hp hA hi hj)
+  exact integral_cell_mul_diagInv hp hi hj (imDiagVec_at _ _ _ _ _ _ hj)
+    (imExp_lower_bound _ _ _ _ _ _ _ hp hA hi hj)
 
 private theorem imDiag_scaled_entry (p A r m e i j : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j m) :
@@ -2201,6 +2054,8 @@ theorem modLen_le_tiltingTarget (p B B' Eγ Eφ r m e : PTm n) (hp : Γ ⊢[PRAA
 #print axioms modLen_le_of_subModLattice
 #print axioms sumModLatticeSeq_map_closed
 #print axioms imLattice_lift_coord
+#print axioms atLeast_mul_iff_truncExp
+#print axioms integral_cell_mul_diagInv
 #print axioms kerExp_add_imExp
 #print axioms kerExpSum_add_imExpSum
 #print axioms determinant_pPow_diagonal

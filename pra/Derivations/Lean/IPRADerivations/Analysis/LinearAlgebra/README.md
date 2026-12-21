@@ -2778,6 +2778,13 @@ and `t` to the image. Outside it, the kernel exponent is zero and the
 image exponent is `e`. The zero tail lets us give both sums the image
 bound `m`. Now summing `kerExp_add_imExp` gives `m e` directly.
 
+The same complementary exponent describes divisibility. For `p`-integral
+rationals `x` and `y`, let `t` be the valuation of `y` truncated at `e`,
+with `t = e` when `y = 0`. Then `p^e` divides `x y` precisely when
+`p^(e − t)` divides `x`. Both directions of
+[`atLeast_mul_iff_truncExp`](Local/RationalLocalModuleLength.lean) enter
+the kernel proof.
+
 For a prime `p`, taking `p`-integral linear combinations of the rows
 cannot increase the cost of clearing the columns. The lemma
 [`clearCost_le_of_integral_factor`](Local/RationalLocalClearing.lean)
