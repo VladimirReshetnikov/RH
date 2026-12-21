@@ -33,7 +33,6 @@ namespace LeanProofs.IPRA.Analysis.RationalLocalSmith
 open_ipra
 open LeanProofs.IPRA (ZB)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open RationalArgmin (rationalEq)
 open RationalArithmetic (multiply subst_multiply)
@@ -56,7 +55,6 @@ open RationalPrimeValuation (value_eq_congr nonzero nonzero_left nonzero_right n
 open RationalPrimeValuationOrder (not_nonzero_of_rationalEq_zero nonzero_of_rationalEq value_one)
 open RationalScalarDeterminantGaussianEmbedding (product determinant subst_product subst_determinant
   product_zero product_succ empty_determinant)
-open RationalSupMetric (numeratorOf subst_numeratorOf)
 open RationalPivotElimination
   (packState stS stL stLinv stR stRinv subst_packState subst_stS subst_stL subst_stLinv subst_stR
    subst_stRinv smithOneStep smithOneStep_congr subst_smithOneStep smithPrefixZero_at smithDivChain
@@ -429,11 +427,7 @@ theorem toZ_diagValSum_succ (p A k : PTm n) :
   rw [diagValSum, ZB.toZ_sum_succ diagValBody k (pairT p A), diagValBody_at p A k]
   rfl
 
-theorem nonzero_or_rationalEq_zero (x : PTm n) :
-    Γ ⊢[PRAAx] nonzero x ⋎ rationalEq x scalarZero :=
-  .orE (zero_or_succ (zabs (numeratorOf x)))
-    (.orI₂ (RationalDivision.rationalEq_zero_of_zabs_eq_zero Prf.hyp0))
-    (.orI₁ (Order.zero_lt_of_eq_succ Prf.hyp0))
+export RationalNonzero (nonzero_or_rationalEq_zero)
 
 theorem nonzero_multiply_iff (a b : PTm n) :
     Γ ⊢[PRAAx] Fm.iff (nonzero (multiply a b)) (nonzero a ⋏ nonzero b) :=

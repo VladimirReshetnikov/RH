@@ -28,7 +28,7 @@ open RationalAlgebra (multiply_add)
 open RationalArgmin (rationalEq denominator_positive)
 open RationalArithmetic (add multiply negative multiply_guard negative_value)
 open RationalDivision
-  (divide subtract reciprocal reciprocal_nonzero multiply_reciprocal_right rationalEq_of_eq rationalEq_refl
+  (divide subtract reciprocal reciprocal_nonzero multiply_reciprocal_right rationalEq_of_eq
    zabs_eq_zero_of_rationalEq_zero)
 open RationalDeterminantPrimeIntegral (integral integral_add integral_normalize
   denominator_valuation_zero)
@@ -50,39 +50,23 @@ theorem zle_refl (u : ZT n) : Γ ⊢[PRAAx] zle u u :=
   Analysis.PolynomialBisection.zle_refl u
 
 theorem zle_trans {u v w : ZT n} (h₁ : Γ ⊢[PRAAx] zle u v) (h₂ : Γ ⊢[PRAAx] zle v w) :
-    Γ ⊢[PRAAx] zle u w := by
-  refine zle_of_toZ (PTm.monus (v.pos + u.neg) (u.pos + v.neg) +
-      PTm.monus (w.pos + v.neg) (v.pos + w.neg)) ?_
-  have e₁ := zle_toZ h₁
-  have e₂ := zle_toZ h₂
-  simp only [Q.mk_add, map_add]
-  linear_combination e₁ + e₂
+    Γ ⊢[PRAAx] zle u w :=
+  Analysis.PolynomialBisection.zle_trans h₁ h₂
 
 theorem zle_congr {u u' v v' : ZT n} (hu : Γ ⊢[PRAAx] u.eq u') (hv : Γ ⊢[PRAAx] v.eq v')
     (h : Γ ⊢[PRAAx] zle u v) : Γ ⊢[PRAAx] zle u' v' :=
   Analysis.PolynomialBisection.zle_congr (ZT.toZ_eq hu) (ZT.toZ_eq hv) h
 
 theorem zle_add {u u' v v' : ZT n} (h₁ : Γ ⊢[PRAAx] zle u v) (h₂ : Γ ⊢[PRAAx] zle u' v') :
-    Γ ⊢[PRAAx] zle (u + u') (v + v') := by
-  refine zle_of_toZ (PTm.monus (v.pos + u.neg) (u.pos + v.neg) +
-      PTm.monus (v'.pos + u'.neg) (u'.pos + v'.neg)) ?_
-  have e₁ := zle_toZ h₁
-  have e₂ := zle_toZ h₂
-  simp only [ZT.toZ_add, Q.mk_add, map_add]
-  linear_combination e₁ + e₂
+    Γ ⊢[PRAAx] zle (u + u') (v + v') :=
+  Analysis.PolynomialBisection.zle_add h₁ h₂
 
 theorem zle_neg {u v : ZT n} (h : Γ ⊢[PRAAx] zle u v) : Γ ⊢[PRAAx] zle (-v) (-u) := by
-  refine zle_of_toZ (PTm.monus (v.pos + u.neg) (u.pos + v.neg)) ?_
-  have e := zle_toZ h
-  simp only [ZT.toZ_neg]
-  linear_combination e
+  ipra_zle zsl h
 
 theorem zle_sub_add_iff {u v w : ZT n} (h : Γ ⊢[PRAAx] zle (u + w) v) :
     Γ ⊢[PRAAx] zle u (v - w) := by
-  refine zle_of_toZ (PTm.monus (v.pos + (u + w).neg) ((u + w).pos + v.neg)) ?_
-  have e := zle_toZ h
-  simp only [ZT.toZ_add, ZT.toZ_sub] at e ⊢
-  linear_combination e
+  ipra_zle zsl h
 
 theorem zle_total (u v : ZT n) : Γ ⊢[PRAAx] (zle u v).or (zle v u) :=
   Analysis.PolynomialBisection.zle_total u v
@@ -92,16 +76,8 @@ theorem zle_antisymm {u v : ZT n} (h₁ : Γ ⊢[PRAAx] zle u v) (h₂ : Γ ⊢[
   Analysis.PolynomialBisection.zle_antisym h₁ h₂
 
 theorem le_of_add_le_add_left {a b c : PTm n} (h : Γ ⊢[PRAAx] le (c + a) (c + b)) :
-    Γ ⊢[PRAAx] le a b := by
-  have hz : Γ ⊢[PRAAx] zle (ZT.ofNat (c + a)) (ZT.ofNat (c + b)) :=
-    le_congr (add_zero _).eqSymm (add_zero _).eqSymm h
-  have ha : Γ ⊢[PRAAx] zle (ZT.ofNat a) (ZT.ofNat b) := by
-    refine zle_of_toZ (PTm.monus ((ZT.ofNat (c + b)).pos + (ZT.ofNat (c + a)).neg)
-      ((ZT.ofNat (c + a)).pos + (ZT.ofNat (c + b)).neg)) ?_
-    have e := zle_toZ hz
-    simp only [ZT.toZ_ofNat, Q.mk_add, map_add] at e ⊢
-    linear_combination e
-  exact le_congr (add_zero _) (add_zero _) ha
+    Γ ⊢[PRAAx] le a b :=
+  le_of_add_le_add_right (le_congr (add_comm c a) (add_comm c b) h)
 
 /-! ## `nonzero` and `val` congruence helpers -/
 
@@ -110,20 +86,8 @@ theorem val_congr {p p' a a' : PTm n} (hp : Γ ⊢[PRAAx] p ≐ p') (ha : Γ ⊢
   ipra_congr (val (var 0) (var 1) : PTm 2) with [hp, ha] using
     [AnalyticNumberTheory.FactorVector.subst_val]
 
-theorem not_nonzero_of_zabs_eq_zero {x : PTm n} {φ : Fm PTm n}
-    (hz : Γ ⊢[PRAAx] zabs (numeratorOf x) ≐ zero) (hnz : Γ ⊢[PRAAx] nonzero x) : Γ ⊢[PRAAx] φ :=
-  lt_irrefl zero φ (le_congr (.eqRefl one) hz hnz)
-
-theorem not_nonzero_of_rationalEq_zero {x : PTm n} {φ : Fm PTm n}
-    (hz : Γ ⊢[PRAAx] rationalEq x scalarZero) (hnz : Γ ⊢[PRAAx] nonzero x) : Γ ⊢[PRAAx] φ :=
-  not_nonzero_of_zabs_eq_zero (zabs_eq_zero_of_rationalEq_zero hz) hnz
-
-theorem not_nonzero_scalarZero {φ : Fm PTm n} (h : Γ ⊢[PRAAx] nonzero scalarZero) : Γ ⊢[PRAAx] φ :=
-  not_nonzero_of_rationalEq_zero (rationalEq_refl scalarZero) h
-
-theorem nonzero_of_rationalEq {x y : PTm n} (hy : Γ ⊢[PRAAx] nonzero y)
-    (h : Γ ⊢[PRAAx] rationalEq x y) : Γ ⊢[PRAAx] nonzero x :=
-  (RationalPrimeValuation.nonzero_iff_of_rationalEq h).iffMpr hy
+export RationalNonzero
+  (not_nonzero_of_zabs_eq_zero not_nonzero_of_rationalEq_zero not_nonzero_scalarZero nonzero_of_rationalEq)
 
 theorem nonzero_negative {a : PTm n} (ha : Γ ⊢[PRAAx] nonzero a) :
     Γ ⊢[PRAAx] nonzero (negative a) :=
@@ -369,18 +333,8 @@ private theorem rem_congr {a a' b b' : PTm n} (ha : Γ ⊢[PRAAx] a ≐ a')
   congrAp2 remF ha hb
 
 theorem not_dvd_one_of_prime {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) :
-    Γ ⊢[PRAAx] neg (dvd p one) := by
-  refine .impI ?_
-  let Δ := (dvd p one) :: Γ
-  have h2p : Δ ⊢[PRAAx] le two p := (hp.wk : Δ ⊢[PRAAx] prime p).andE₁
-  have ps : Δ ⊢[PRAAx] p ≐ (PTm.pred p).succ :=
-    Common.pos_of_one_le (le_trans (le_succ_self one) h2p)
-  have hdvd : Δ ⊢[PRAAx] dvd (PTm.pred p).succ one :=
-    (rem_congr (.eqRefl one) ps).eqSymm.eqTrans Prf.hyp0
-  have h1p : Δ ⊢[PRAAx] le (PTm.pred p).succ one :=
-    dvd_le hdvd (Common.pos_of_one_le (le_refl one))
-  have h21 : Δ ⊢[PRAAx] le two one := le_trans h2p (le_congr ps.eqSymm (.eqRefl one) h1p)
-  exact lt_irrefl one Fm.bot h21
+    Γ ⊢[PRAAx] neg (dvd p one) :=
+  AnalyticNumberTheory.ValuationMul.not_dvd_one hp.andE₁
 
 theorem integral_ratio_zero (p a : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
     Γ ⊢[PRAAx] integral p (ratio p a zero) := by
@@ -404,13 +358,11 @@ theorem clearExp_le_iff_atLeast (p x k : PTm n) :
     exact le_congr (zero_add _).eqSymm (.eqRefl _)
       (le_trans (Common.le_add_monus _ _) (add_le_add_left _ hm))
   · ipra_enter [ha]
-    refine .orE (zero_or_succ (zabs (numeratorOf x))) ?_ ?_
-    · exact le_congr (clearExp_zero_of_zabs_zero (p := p) Prf.hyp0).eqSymm (.eqRefl k) (zero_le k)
-    · have hx : (zabs (numeratorOf x) ≐ (PTm.pred (zabs (numeratorOf x))).succ) ::
-          atLeast p ⟨zero, k⟩ x :: Γ ⊢[PRAAx] nonzero x := Order.zero_lt_of_eq_succ Prf.hyp0
-      have hle := le_congr (zero_add _) (.eqRefl _) (ha.wk.impE hx)
+    ipra_cases RationalNonzero.nonzero_or_rationalEq_zero x as [hx,hz] with [ha]
+    · have hle := le_congr (zero_add _) (.eqRefl _) (ha.impE hx)
       exact le_congr (clearExp_eq_monus_of_nonzero (p := p) hx).eqSymm (.eqRefl k)
         (Order.monus_le_of_le_add hle)
+    · exact le_congr (clearExp_zero_of_eq_zero (p := p) hz).eqSymm (.eqRefl k) (zero_le k)
 
 theorem clearExp_integral (p x : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
     Γ ⊢[PRAAx] integral p (multiply (ratio p (clearExp p x) zero) x) :=

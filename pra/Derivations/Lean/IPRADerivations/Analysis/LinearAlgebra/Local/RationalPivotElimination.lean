@@ -135,15 +135,6 @@ private theorem rationalEq_add_mul_neg_div_right (a d : PTm n) (hd : Γ ⊢[PRAA
   have hsub : Γ ⊢[PRAAx] add a (negative a) ≐ scalarZero := subtract_self (Γ := Γ) a
   exact rationalEq_of_eq ((add_congr (.eqRefl a) hmul).eqTrans hsub)
 
-private theorem zabs_zero_of_not_nonzero {x : PTm n} (h : Γ ⊢[PRAAx] neg (nonzero x)) :
-    Γ ⊢[PRAAx] zabs (numeratorOf x) ≐ zero := by
-  refine .orE (zero_or_succ (zabs (numeratorOf x))) Prf.hyp0 ?_
-  exact .botE _ (.impE h.wk (Order.zero_lt_of_eq_succ Prf.hyp0))
-
-private theorem rationalEq_zero_of_not_nonzero {x : PTm n} (h : Γ ⊢[PRAAx] neg (nonzero x)) :
-    Γ ⊢[PRAAx] rationalEq x scalarZero :=
-  rationalEq_zero_of_zabs_eq_zero (zabs_zero_of_not_nonzero h)
-
 /-! ## Section 1A: Pivot-index Frobenius elimination matrices -/
 
 private def colPivotElimBody : PTm 3 :=
@@ -1432,7 +1423,7 @@ private theorem smithOneStep_zero_branch (p A M N k st : PTm n)
       (Δ ⊢[PRAAx] le k' j) → (Δ ⊢[PRAAx] lt j N') →
       (Δ ⊢[PRAAx] rationalEq (cell S' i j) scalarZero) :=
     fun {m} {Δ} p' M' N' k' S' i j hz' hkM' hkN' hik hi hjc hj => by
-      refine rationalEq_zero_of_not_nonzero (.impI ?_)
+      refine RationalNonzero.rationalEq_zero_of_not_nonzero (.impI ?_)
       let Δ0 := nonzero (cell S' i j) :: Δ
       have hbit : Δ0 ⊢[PRAAx] hasPivotBit p' M' N' k' S' ≐ one :=
         hasPivotBit_one_of_entry p' M' N' k' S' i j (hkM'.wk : Δ0 ⊢[PRAAx] _) hkN'.wk hik.wk hi.wk

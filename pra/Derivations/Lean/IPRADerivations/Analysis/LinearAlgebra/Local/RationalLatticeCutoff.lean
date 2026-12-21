@@ -1,5 +1,4 @@
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLatticePowers
-import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPivotElimination
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalNilpotentClearing
 
 /-!
@@ -25,8 +24,7 @@ open RationalDivision (rationalEq_trans rationalEq_of_eq rationalEq_symm)
 open RationalLocalModuleLength (subModLattice_factor)
 open RationalMatrixAlgebra
 open RationalMatrixValuation (bound subst_bound cell_bound nilpotentAt of_equal integral_left power_bound)
-open private rationalEq_zero_of_not_nonzero from
-  IPRADerivations.Analysis.LinearAlgebra.Local.RationalPivotElimination
+open RationalNonzero (rationalEq_zero_of_not_nonzero)
 open RationalPrimeValuation (nonzero value subst_value)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {p m W X r d i j : PTm n}
