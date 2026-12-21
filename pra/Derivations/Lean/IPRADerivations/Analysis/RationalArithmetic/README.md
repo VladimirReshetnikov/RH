@@ -44,8 +44,10 @@ constant factors. For `ratProd_congr_bounded_code`, the corresponding
 entries need only represent the same value. Each multiplication returns
 a normalized code.
 
+[Splitting a product or regrouping consecutive factors](FiniteProducts/FactorOperations/RationalProductBlocks.lean)
+preserves its exact code, including when a block is empty.
 [Padding a product with ones](FiniteProducts/FactorOperations/RationalProductPadding.lean)
-leaves its value unchanged. The triangular product uses this fact to
+also preserves the code. The triangular product uses these facts to
 [flatten a strict triangle](../LinearAlgebra/Matrices/RationalTriangleFlat.lean)
 by filling each row to the same length.
 

@@ -18,9 +18,9 @@ open_ipra
 open RationalAlgebra (multiply_associative multiply_congr)
 open RationalArgmin (rationalEq subst_rationalEq)
 open RationalArithmetic (multiply subst_multiply)
-open RationalDivision (rationalEq_of_eq rationalEq_trans rationalEq_symm rationalEq_multiply_congr
-  rationalEq_recode multiply_one_right)
-open RationalFiniteProduct (product productF subst_product product_zero product_succ)
+open RationalDivision (rationalEq_of_eq multiply_rationalEq_congr multiply_one_right)
+open RationalNormalForm (normalize_fixed_point)
+open RationalFiniteProduct (product_well_formed product productF subst_product product_zero product_succ)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {f g : PTm 2} {N b x y i : PTm n}
 
@@ -37,43 +37,43 @@ theorem block_at (h : Γ ⊢[PRAAx] blocks f g N b x y) (hi : Γ ⊢[PRAAx] lt i
     Γ ⊢[PRAAx] rationalEq (inst2 f i x) (block g i b y) := by
   ipra_elim h at i with [hi] using [blocks,subst_rationalEq,subst_inst2,subst_block]
 
-private theorem split_step (f : PTm 2) (N M x : PTm n)
-    (ih : Γ ⊢[PRAAx] rationalEq (product f (N+M) x)
-      (multiply (product f N x) (product (offB f) M (pairT N x)))) :
-    Γ ⊢[PRAAx] rationalEq (product f (N+succ M) x)
-      (multiply (product f N x) (product (offB f) (succ M) (pairT N x))) := by
-  have a := (congrAp2 (Γ := Γ) (productF f) (add_succ N M) (.eqRefl x)).eqTrans
-    (product_succ f (N+M) x)
-  have b := (product_succ (Γ := Γ) (offB f) M (pairT N x)).eqTrans
-    (multiply_congr (.eqRefl _) (inst2_offB_pair f M N x))
-  exact rationalEq_trans (rationalEq_of_eq a)
-    (rationalEq_trans (rationalEq_multiply_congr ih (RationalDivision.rationalEq_refl _))
-      (rationalEq_of_eq ((multiply_associative _ _ _).eqTrans (multiply_congr (.eqRefl _) b.eqSymm))))
+theorem product_mul_one (f : PTm 2) (N x : PTm n) :
+    Γ ⊢[PRAAx] multiply (product f N x) RationalGaussianEmbedding.scalarOne ≐ product f N x :=
+  (multiply_one_right _).eqTrans (normalize_fixed_point _ (product_well_formed f N x))
+
+theorem split_product_code (f : PTm 2) (N M x : PTm n) :
+    Γ ⊢[PRAAx] product f (N+M) x ≐
+      multiply (product f N x) (product (offB f) M (pairT N x)) := by
+  ipra_induct M using [subst_product, subst_multiply]
+  · exact ipra_chain [congrAp2 (productF f) (add_zero N) (.eqRefl x), (product_mul_one f N x).eqSymm,
+      multiply_congr (.eqRefl _) (product_zero (offB f) _).eqSymm]
+  · ipra_step [ih] using [subst_product, subst_multiply]
+    refine ipra_chain [congrAp2 (productF f) (add_succ _ _) (.eqRefl _), product_succ f _ _,
+      multiply_congr ih (.eqRefl _), multiply_associative _ _ _, multiply_congr (.eqRefl _) ?_]
+    exact (multiply_congr (.eqRefl _) (inst2_offB_pair f _ _ _).eqSymm).eqTrans
+      (product_succ (offB f) _ _).eqSymm
 
 theorem split_product (f : PTm 2) (N M x : PTm n) :
     Γ ⊢[PRAAx] rationalEq (product f (N+M) x)
-      (multiply (product f N x) (product (offB f) M (pairT N x))) := by
-  ipra_induct M (trivial) using [subst_rationalEq,subst_product,subst_multiply]
-  · have a := congrAp2 (Γ := Γ) (productF f) (add_zero N) (.eqRefl x)
-    have b := (multiply_congr (.eqRefl (product f N x)) (product_zero (Γ := Γ) (offB f) (pairT N x))).eqTrans
-      (multiply_one_right _)
-    exact rationalEq_trans (rationalEq_of_eq a)
-      (rationalEq_symm (rationalEq_trans (rationalEq_of_eq b) (rationalEq_recode _)))
-  · ipra_step [ih] using [subst_rationalEq,subst_product,subst_multiply]
-    exact split_step f _ _ _ ih
+      (multiply (product f N x) (product (offB f) M (pairT N x))) :=
+  rationalEq_of_eq (split_product_code f N M x)
+
+theorem product_blocks_code (h : Γ ⊢[PRAAx] blocks f g N b x y) :
+    Γ ⊢[PRAAx] product f N x ≐ product g (N*b) y := by
+  ipra_induct_upto N using [subst_product]
+  · exact ipra_chain [product_zero f x, (product_zero g y).eqSymm,
+      congrAp2 (productF g) (zero_mul b).eqSymm (.eqRefl y)]
+  · ipra_step [ih, hi] using [subst_product]
+    exact ipra_chain [product_succ f _ _,
+      multiply_rationalEq_congr (rationalEq_of_eq ih) (h.allOpen.wk.wk.impE hi),
+      (split_product_code g _ _ _).eqSymm, congrAp2 (productF g) (succ_mul _ _).eqSymm (.eqRefl _)]
 
 theorem product_blocks (h : Γ ⊢[PRAAx] blocks f g N b x y) :
-    Γ ⊢[PRAAx] rationalEq (product f N x) (product g (N*b) y) := by
-  ipra_induct_upto N (trivial) using [subst_rationalEq,subst_product]
-  · exact rationalEq_of_eq ((product_zero f x).eqTrans
-      ((congrAp2 (productF g) (zero_mul b) (.eqRefl y)).eqTrans (product_zero g y)).eqSymm)
-  · ipra_step [ih,hi] using [subst_rationalEq,subst_product]
-    have a := rationalEq_multiply_congr ih (h.allOpen.wk.wk.impE hi)
-    refine rationalEq_trans (rationalEq_of_eq (product_succ f _ _)) (rationalEq_trans a ?_)
-    refine rationalEq_symm (rationalEq_trans (rationalEq_of_eq
-      (congrAp2 (productF g) (succ_mul _ _) (.eqRefl _))) ?_)
-    exact split_product g _ _ _
+    Γ ⊢[PRAAx] rationalEq (product f N x) (product g (N*b) y) :=
+  rationalEq_of_eq (product_blocks_code h)
 
+#print axioms split_product_code
+#print axioms product_blocks_code
 #print axioms block_at
 #print axioms split_product
 #print axioms product_blocks

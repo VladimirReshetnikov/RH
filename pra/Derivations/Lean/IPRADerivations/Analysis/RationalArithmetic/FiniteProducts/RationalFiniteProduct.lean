@@ -13,7 +13,8 @@ namespace LeanProofs.IPRA.Analysis.RationalFiniteProduct
 
 open_ipra
 open RationalGaussianEmbedding (scalarOne)
-open RationalArithmetic (multiply)
+open RationalArithmetic (multiply multiply_guard guard_congr)
+open RationalNormalForm (wellFormed normalize_well_formed)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -31,6 +32,14 @@ theorem product_succ (t : PTm 2) (N x : PTm n) : Γ ⊢[PRAAx]
   simpa only [product,productF,productStep,RationalArithmetic.subst_multiply,subst_inst2,
     Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons] using
       rec2_succ (Γ := Γ) (scalarOne : PTm 1) (productStep t) N x
+
+theorem product_well_formed (t : PTm 2) (N x : PTm n) :
+    Γ ⊢[PRAAx] wellFormed (product t N x) := by
+  refine .orE (zero_or_succ N) ?_ ?_
+  · exact guard_congr ((congrAp2 (productF t) Prf.hyp0 (.eqRefl x)).eqTrans (product_zero _ _))
+      (normalize_well_formed _ _ (le_refl one))
+  · exact guard_congr ((congrAp2 (productF t) Prf.hyp0 (.eqRefl x)).eqTrans (product_succ _ _ _))
+      (multiply_guard _ _)
 
 /-- Primitive-recursive rational finite product `∏_{k < N} f(k, x)`.
 In `rec2 (scalarOne) step`, `var 0 = k`, `var 1 = acc`, `var 2 = x`. -/
@@ -57,6 +66,7 @@ theorem ratProd_congr {f : PTm 2} {N N' x x' : PTm n}
 
 #print axioms product_zero
 #print axioms product_succ
+#print axioms product_well_formed
 #print axioms ratProd_congr
 
 end LeanProofs.IPRA.Analysis.RationalFiniteProduct

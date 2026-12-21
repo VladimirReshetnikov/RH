@@ -30,12 +30,12 @@ open TerminalRowGramHadamardStep (empty_gram_bound)
 open TerminalRowGramProductPivot (weighted_gram_product_pivot)
 open TerminalHadamardScalar (rational_power_product rational_power_square power_sign)
 open GaussianPositiveRealArithmetic (sign sign_multiply subst_sign)
-open RationalArithmetic (multiply subst_multiply multiply_guard guard_congr)
+open RationalArithmetic (multiply subst_multiply)
 open RationalAlgebra (multiply_associative multiply_commutative multiply_congr)
 open RationalArgmin (rationalLE rationalLE_congr subst_rationalLE eq_le)
-open RationalNormalForm (wellFormed normalize_well_formed)
 open RationalScalarPowerGaussianEmbedding (power subst_power power_zero power_succ)
-open RationalScalarDeterminantGaussianEmbedding (product productF subst_product product_zero product_succ)
+open RationalNaturalProducts (multiply_interchange)
+open RationalFiniteProduct (product_well_formed product subst_product product_zero product_succ)
 open RationalGaussianEmbedding (scalarOne)
 open RationalDividedPowers (one_squared scalar_one_power)
 open RationalSumConstants (multiply_one_right)
@@ -66,19 +66,6 @@ theorem nonneg_cap_at (c : PTm 2) (N y i : PTm n)
     (h : Γ ⊢[PRAAx] nonnegCaps c N y) (hi : Γ ⊢[PRAAx] lt i N) :
     Γ ⊢[PRAAx] sign (inst2 c i y) := by
   ipra_elim h at i with [hi] using [nonnegCaps,subst_sign,subst_inst2]
-
-private theorem swap_middle (a b c : PTm n) :
-    Γ ⊢[PRAAx] multiply a (multiply b c) ≐ multiply b (multiply a c) :=
-  (multiply_associative a b c).eqSymm.eqTrans
-    ((multiply_congr (multiply_commutative a b) (.eqRefl _)).eqTrans (multiply_associative b a c))
-
-private theorem product_well_formed (t : PTm 2) (N x : PTm n) :
-    Γ ⊢[PRAAx] wellFormed (product t N x) := by
-  refine .orE (zero_or_succ N) ?_ ?_
-  · exact guard_congr ((congrAp2 (productF t) Prf.hyp0 (.eqRefl x)).eqTrans (product_zero _ _))
-      (normalize_well_formed _ _ (le_refl one))
-  · exact guard_congr ((congrAp2 (productF t) Prf.hyp0 (.eqRefl x)).eqTrans (product_succ _ _ _))
-      (multiply_guard _ _)
 
 private theorem one_mul_product (t : PTm 2) (N x : PTm n) :
     Γ ⊢[PRAAx] multiply scalarOne (product t N x) ≐ product t N x :=
@@ -160,7 +147,7 @@ private theorem budget_succ (c : PTm 2) (S N j y : PTm n) :
   (multiply_congr (power_succ S j) (suffix_product_succ c N j y)).eqTrans
     ((multiply_associative _ S _).eqTrans
       ((multiply_congr (.eqRefl _) (multiply_associative S _ _).eqSymm).eqTrans
-        (swap_middle _ (multiply S _) _)))
+        (multiply_interchange _ (multiply S _) _)))
 
 private def suffixBound (w c : PTm 2) (A b N x y j : PTm n) : Fm PTm n :=
   let s := monus N j
