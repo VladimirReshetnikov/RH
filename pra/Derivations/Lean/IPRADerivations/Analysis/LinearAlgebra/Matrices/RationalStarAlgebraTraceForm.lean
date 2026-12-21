@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixTraceTactic
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixProducts
 import IPRADerivations.Core.Chain
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixQuotient
@@ -377,11 +378,8 @@ theorem matMul_stdCol (A m h k : PTm n) (hk : Γ ⊢[PRAAx] lt k h) :
 /-- Conjugating a matrix by an involution `C` (`C² = I`) preserves trace. -/
 theorem matTrace_conj_invol (C X h : PTm n)
     (hC2 : Γ ⊢[PRAAx] matEq (matMul C C h h h) (identityMat h) h h) :
-    Γ ⊢[PRAAx] matTrace (matMul C (matMul X C h h h) h h h) h ≐ matTrace X h :=
-  (matTrace_mul_cyclic C (matMul X C h h h) h h).eqTrans
-    ((matTrace_congr_matEq (matMul_assoc X C C h h h h)).eqTrans
-      ((matTrace_congr_matEq (matMul_congr_right X h h h hC2)).eqTrans
-        (matTrace_congr_matEq (matMul_id_right X h h))))
+    Γ ⊢[PRAAx] matTrace (matMul C (matMul X C h h h) h h h) h ≐ matTrace X h := by
+  ipra_mat_trace [hC2]
 
 /-! ## Section 1: Finite-Dimensional Rational Algebras in Regular Representation -/
 
@@ -2378,11 +2376,9 @@ theorem basisTraceGram_adjoint_regRep (E u C h x : PTm n) (hS : Γ ⊢[PRAAx] is
         (matMul (entry E₂ j) (matMul Lxs LCi h₂ h₂ h₂) h₂ h₂ h₂) h₂ h₂ := by
       dsimp only [LCj, LCi, Lx, Lxs]
       ipra_mat_mul [matEq_symm hCj, matEq_symm hCi, hStar, hC2]
-    have step2 := (matTrace_congr_matEq step1).eqTrans
-      ((matTrace_congr_matEq (matEq_symm (matMul_assoc (Γ := Δ) (entry E₂ j) Lxs LCi h₂ h₂ h₂ h₂))).eqTrans
-        ((matTrace_mul_cyclic (Γ := Δ) (matMul (entry E₂ j) Lxs h₂ h₂ h₂) LCi h₂ h₂).eqTrans
-          (matTrace_congr_matEq (matMul_congr_right LCi h₂ h₂ h₂ hComm))))
-    exact p1.eqTrans step2
+    refine p1.eqTrans ((matTrace_congr_matEq step1).eqTrans ?_)
+    dsimp only [Lxs, LCi]
+    ipra_mat_trace [hComm]
   simpa only [Δ, E₂, C₂, h₂, x₂, T₂, i, j, Syn.shift, subst_matMul, subst_transpose,
     subst_regRep, subst_basisTraceGram, subst_algStar] using
     ipra_chain rationalEq_trans [hL1, hL2, rationalEq_of_eq hTrace, rationalEq_symm hR]

@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixTraceTactic
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalFamilyGramRight
 
 /-! # Action on the left family of a cross Gram matrix -/
@@ -10,29 +11,25 @@ namespace LeanProofs.IPRA.Analysis.RationalMatrixFamilies
 
 open_ipra
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalFiberVandermonde (table subst_table table_lookup)
+open GaussianRationalFiberVandermonde (subst_table)
 open RationalMatrixAlgebra
-open RationalBlockTriangular (matAdd matMul_zero_right)
-open RationalMetricTraceInequalities (hsInner hsNormSq subst_hsInner subst_hsNormSq
-  hsInner_congr_matEq hsInner_add_right hsInner_scale_right hsInner_symm)
+open RationalMetricTraceInequalities (subst_hsInner subst_hsNormSq hsInner_congr_matEq hsInner_symm)
 open RationalSymmetricFactorization (symmetric positivePivots subst_symmetric subst_positivePivots
   symmetric_positive_nonzero)
-open RationalMatrixTraceAndProjectors (matTrace matTrace_zero matTrace_congr_matEq matTrace_mul_cyclic)
-open RationalArgmin (rationalEq rationalLE subst_rationalEq rationalLE_congr)
-open RationalArithmetic (multiply subst_multiply)
-open RationalAlgebra (add_congr multiply_congr)
-open RationalDivision (rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans)
-open RationalGreedySubspaceSelection (matSum matSum_zero matSum_succ subst_matSum)
-open RationalMatrixAverages (weighted weightedBody weighted_at data subst_data subst_weighted)
-open RationalFiniteSum (sum subst_sum sum_succ sum_ext termwiseEq subst_term)
+open RationalMatrixTraceAndProjectors (matTrace matTrace_congr_matEq)
+open RationalArgmin (subst_rationalEq)
+open RationalArithmetic (subst_multiply)
+open RationalAlgebra (multiply_congr)
+open RationalDivision (rationalEq_of_eq)
+open RationalGreedySubspaceSelection (subst_matSum)
+open RationalMatrixAverages (subst_data subst_weighted)
+open RationalFiniteSum (subst_sum sum_ext termwiseEq subst_term)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 open RationalRowSpanGaussianEmbedding (column_body_at)
 open GaussianRationalRowSpan (subst_columnData)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open RationalDivision (multiply_rationalEq_congr)
-open RationalSymmetricFactorization (symmetric_at)
+open LeanProofs.IPRA.Foundations.MasterCertificate (subst_entry)
 
 theorem left_entry (X : PTm 2) (x : PTm n) {Y Z : PTm 2} {G H M s N y z i j : PTm n}
     (gs : Γ ⊢[PRAAx] symmetric G s) (hs : Γ ⊢[PRAAx] symmetric H s)
@@ -78,14 +75,9 @@ theorem projected_pairing {X Y : PTm 2} {G H M s N x y : PTm n}
     (idem : Γ ⊢[PRAAx] matEq (matMul M M N N N) M N N)
     (h : Γ ⊢[PRAAx] mixes X Y M s N x y) :
     Γ ⊢[PRAAx] pairing Y Y G H s N y y ≐ pairing Y X G H s N y x := by
-  let A := cross X X G H s N x x
-  have left := left_action X x gs hs hp h
   refine (matTrace_congr_matEq (right_action Y G H y h sym)).eqTrans ?_
-  refine (matTrace_mul_cyclic _ _ _ _).eqTrans ?_
-  apply matTrace_congr_matEq
-  refine matEq_trans (matMul_congr_right M N N N left) ?_
-  exact matEq_trans (matEq_symm (matMul_assoc M M A N N N N))
-    (matEq_trans (matMul_congr_left A N N N idem) (matEq_symm left))
+  unfold pairing
+  ipra_mat_trace [left_action X x gs hs hp h, idem]
 
 #print axioms projected_pairing
 

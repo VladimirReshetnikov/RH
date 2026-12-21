@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixTraceTactic
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixProducts
 import IPRADerivations.Core.Chain
 import IPRADerivations.Core.OffsetOrder
@@ -769,14 +770,8 @@ theorem hsNormSq_right_selfAdjoint_trace (G₁ G₂ A X M N : PTm n)
     Γ ⊢[PRAAx] hsNormSq G₁ G₂ (matMul A X M N N) M N ≐
       matTrace (matMul (matMul X X N N N) K N N N) N := by
   intro K
-  have h : Γ ⊢[PRAAx] hsNormSq G₁ G₂ (matMul A X M N N) M N ≐
-      matTrace (matMul (matMul X K N N N) X N N N) N := by
-    unfold hsNormSq hsInner
-    apply matTrace_congr_matEq
-    dsimp only [K]
-    ipra_mat_mul [rectMetricAdjoint_mul_selfAdjoint G₁ G₂ A X M N hG₂nz hX]
-  exact h.eqTrans ((matTrace_mul_cyclic (matMul X K N N N) X N N).eqTrans
-    (matTrace_congr_matEq (matEq_symm (matMul_assoc X X K N N N N))))
+  dsimp only [hsNormSq, hsInner, K]
+  ipra_mat_trace [rectMetricAdjoint_mul_selfAdjoint G₁ G₂ A X M N hG₂nz hX]
 
 theorem trace_adjoint_mul_sq_nonneg (G₁ G₂ R X M m : PTm n)
     (hG₁sym : Γ ⊢[PRAAx] symmetric G₁ M) (hG₁pos : Γ ⊢[PRAAx] positivePivots G₁ M)

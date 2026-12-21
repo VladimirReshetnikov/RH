@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixTraceTactic
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalIntegerTrace
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalImageReader
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalIdempotentTrace
@@ -23,7 +24,7 @@ open RationalIndependentColumns (idempotent subst_idempotent)
 open RationalIntegralBlocks (integerRect subst_integerRect integer_mul integer_trace)
 open RationalLocalClearing (integralWeights)
 open RationalMatrixAlgebra
-open RationalMatrixTraceAndProjectors (matTrace subst_matTrace matTrace_congr_matEq matTrace_mul_cyclic)
+open RationalMatrixTraceAndProjectors (matTrace subst_matTrace matTrace_congr_matEq)
 open RationalSupMetric (denominatorOf)
 open private integral_of_den_one from
   IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalDeterminantPrimeIntegral
@@ -45,14 +46,9 @@ theorem projected_trace_eq (idem : Γ ⊢[PRAAx] idempotent M m)
     Γ ⊢[PRAAx] matTrace (matMul M Q m m m) m ≐ matTrace (matMul (matMul B Q r m m) H r m r) r := by
   intro r B H
   have proj := (selected (Γ := Γ) M m m).andE₂.andE₂.andE₂
-  have fix := map_fixed idem
-  have action := matEq_trans (matMul_replace_right B r (matEq_symm comm))
-    (matEq_trans (matEq_symm (matMul_assoc B M Q r m m m))
-        (matMul_congr_left Q r m m fix))
-  have expand := matEq_trans (matMul_congr_left Q m m m (matEq_symm proj))
-    (matMul_assoc (matMul M H m m r) B Q m r m m)
-  refine (matTrace_congr_matEq expand).eqTrans ((matTrace_mul_cyclic _ _ _ _).eqTrans ?_)
-  exact matTrace_congr_matEq (matMul_replace_left H r action)
+  refine (matTrace_congr_matEq (matMul_congr_left Q m m m (matEq_symm proj))).eqTrans ?_
+  dsimp only [r, B, H]
+  ipra_mat_trace [matEq_symm comm, map_fixed idem]
 
 theorem projected_trace (idem : Γ ⊢[PRAAx] idempotent M m)
     (comm : Γ ⊢[PRAAx] matEq (matMul M Q m m m) (matMul Q M m m m) m m)

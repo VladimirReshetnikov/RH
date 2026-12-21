@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixTraceTactic
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixQuotient
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixProducts
 import IPRADerivations.Core.Chain
@@ -384,14 +385,8 @@ theorem diag_le_trace_of_posSemiDef {A m i : PTm n}
 theorem trace_gram_swap (A V B m r : PTm n) :
     Γ ⊢[PRAAx] matTrace (matMul (metricGram A V m r) B r r r) r ≐
       matTrace (matMul A (metricGram B (transpose V m r) r m) m m m) m := by
-  let T := transpose V m r
-  let U := matMul (matMul A V m m r) B m r r
-  refine Prf.eqTrans (matTrace_congr_matEq ?_)
-    ((matTrace_mul_cyclic T U r m).eqTrans (matTrace_congr_matEq ?_))
-  · dsimp only [T, U, metricGram]
-    ipra_mat_mul
-  dsimp only [T, U, metricGram]
-  ipra_mat_mul [transpose_transpose V m r]
+  unfold metricGram
+  ipra_mat_trace [transpose_transpose V m r]
 
 /-- Each pivot weight multiplies a nonnegative diagonal entry of the second factor. -/
 theorem trace_pivot_metric_nonneg {A B m : PTm n}
@@ -530,12 +525,9 @@ theorem outer_le_normSq_id (v m : PTm n) :
 theorem trace_mul_outer (A v m : PTm n) :
     Γ ⊢[PRAAx] rationalEq (matTrace (matMul A (matMul v (transpose v m one) m one m) m m m) m)
       (quadForm A v m) := by
-  let T := transpose v m one
-  let Av := matMul A v m m one
-  exact ipra_chain rationalEq_trans [
-    rationalEq_of_eq (matTrace_congr_matEq (matEq_symm (matMul_assoc A v T m m one m))),
-    rationalEq_of_eq (matTrace_mul_cyclic Av T m one), matTrace_one (matMul T Av one m one),
-    matEq_at (matEq_symm (matMul_assoc T A v one m m one)) zero_lt_one zero_lt_one]
+  refine rationalEq_trans (rationalEq_of_eq ?_)
+    (matTrace_one (matMul (matMul (transpose v m one) A one m m) v one m one))
+  ipra_mat_trace
 
 /-- Multiplying by a scalar identity scales the trace. -/
 theorem trace_mul_scale_identity (A c m : PTm n) :

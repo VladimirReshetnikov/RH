@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixTraceTactic
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalFlagAgreement
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPrefixKernel
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTraceTests
@@ -20,8 +21,7 @@ open RationalBlockPartitions (upper lower subst_lower split_rows)
 open RationalBlockTriangular (matMul_zero_pair_right zeroMat subst_zeroMat matMul_zero_left)
 open RationalInnerInverse (kernel kernel_zero)
 open RationalMatrixAlgebra
-open RationalMatrixTraceAndProjectors (matTrace subst_matTrace matTrace_congr_matEq
-  matTrace_mul_cyclic)
+open RationalMatrixTraceAndProjectors (matTrace subst_matTrace)
 open RationalMetricPairing (matEq_of_matSub_zero)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {A B U V d w : PTm n}
@@ -73,19 +73,8 @@ theorem shear_trace (A S P W L d j h : PTm n) :
     Γ ⊢[PRAAx] matTrace (matMul (matMul (nextRows L A S d j h) P d (w+w) (w+w)) W d (w+w) d) d
       ≐ rootTrace A (shearRows S P W L d w) d j h := by
   intro w
-  let D := subMat A zero w d h
-  let H := lower j h
-  let T := matMul L D d d h
-  let R := matMul T H d h w
-  let Z := matMul P W (w+w) (w+w) d
-  let X := matMul S Z w (w+w) d
-  let Y := matMul H X h w d
-  refine (matTrace_congr_matEq (matMul_assoc _ P W d (w+w) (w+w) d)).eqTrans ?_
-  refine (matTrace_congr_matEq (matMul_assoc R S Z d w (w+w) d)).eqTrans ?_
-  refine (matTrace_congr_matEq (matMul_assoc T H X d h w d)).eqTrans ?_
-  refine (matTrace_mul_cyclic T Y d h).eqTrans ?_
-  refine (matTrace_congr_matEq (matMul_assoc Y L D h d d h)).eqSymm.eqTrans ?_
-  exact matTrace_congr_matEq (matMul_congr_left D h d h (matMul_assoc H X L h w d d))
+  dsimp only [nextRows, rootTrace, shearRows, w]
+  ipra_mat_trace
 
 #print axioms common_shear_of_projections
 #print axioms common_shear

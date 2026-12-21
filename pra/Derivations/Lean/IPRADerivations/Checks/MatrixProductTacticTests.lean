@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixTraceTactic
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixExpressions
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianMatrixQuotient
 
@@ -46,6 +47,28 @@ example (_other : Γ ⊢[PRAAx] matEq A B m r) (h' : Γ ⊢[PRAAx] matEq A B m k
     Γ ⊢[PRAAx] matEq A B m k := by
   fail_if_success ipra_mat_mul [_other]
   ipra_mat_mul [h']
+
+open RationalMatrixTraceAndProjectors (matTrace)
+
+-- A cyclic cut can change the size of the square matrix under the trace.
+example :
+    Γ ⊢[PRAAx] matTrace (matMul (matMul A B m k r) C m r m) m ≐
+      matTrace (matMul C (matMul A B m k r) r m r) r := by
+  ipra_mat_trace
+
+-- The two adjacent factors are separated by the original cut.
+example (h : Γ ⊢[PRAAx] matEq (matMul C A r m k) D r k) :
+    Γ ⊢[PRAAx] matTrace (matMul A (matMul B C k r m) m k m) m ≐
+      matTrace (matMul B D k r k) k := by
+  fail_if_success ipra_mat_trace
+  ipra_mat_trace [h]
+
+-- A transposition of just the last two factors need not preserve trace.
+example (h : Γ ⊢[PRAAx] matEq (matMul B C m m m) (matMul C B m m m) m m) :
+    Γ ⊢[PRAAx] matTrace (matMul A (matMul B C m m m) m m m) m ≐
+      matTrace (matMul A (matMul C B m m m) m m m) m := by
+  fail_if_success ipra_mat_trace
+  ipra_mat_trace [h]
 
 open GaussianRationalRowIndependence (transpose)
 open RationalBlockTriangular (zeroMat)
