@@ -39,9 +39,7 @@ theorem preimage_of_frames (hn : Γ ⊢[PRAAx] le one n)
       (R * (pw b (frameExponent n j f) * pw b (frameExponent n j f)))) :
     Γ ⊢[PRAAx] preimageBound p label N M x y j R (pw b (k * f)) := by
   have loss := pw_le_pw_exp hb (frame_exponent_le f hn hk hj)
-  refine .exI (pw b (frameExponent n j f)) ?_
-  simp only [Fm.subst_and,subst_multiplicity,PTm.subst_mul,subst_le,pw,subst_ap2,PTm.subst_num,
-    Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift]
+  ipra_witness (pw b (frameExponent n j f)) using [subst_multiplicity, subst_le, pw, subst_ap2]
   exact .andI mult (le_congr (by ipra_pow_eq) (.eqRefl _) loss)
 
 theorem label_count (hn : Γ ⊢[PRAAx] le one n)

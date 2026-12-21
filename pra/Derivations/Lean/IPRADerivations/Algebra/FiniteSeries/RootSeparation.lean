@@ -17,8 +17,7 @@ theorem separated_from_inverse (p F R S A D : PTm n)
     (inv : Γ ⊢[PRAAx] D ≐ coeffAdd p F (coeffUnit p F R S) (coeffMul p F R S A D)) :
     Γ ⊢[PRAAx] separatedFromOne p F R S A := by
   unfold separatedFromOne
-  refine .exI D ?_
-  ipra_ind_simp [subst_coeffAdd,subst_coeffUnit,subst_coeffMul,Syn.subst_inst_shift]
+  ipra_witness D using [subst_coeffAdd, subst_coeffUnit, subst_coeffMul]
   exact inv
 
 #print axioms separated_from_inverse

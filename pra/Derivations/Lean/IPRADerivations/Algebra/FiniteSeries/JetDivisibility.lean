@@ -32,8 +32,7 @@ ipra_subst jetDivisible [Syn.subst_shift,Syn.shift_subst,subst_entry,subst_coeff
 theorem coeff_divisible_of_scale (q F p A V : PTm n) (row : Γ ⊢[PRAAx] A ≐ coeffScale q F p V) :
     Γ ⊢[PRAAx] coeffDivisible q F p A := by
   unfold coeffDivisible
-  refine .exI V ?_
-  ipra_ind_simp [subst_coeffScale,Syn.subst_inst_shift]
+  ipra_witness V using [subst_coeffScale]
   exact row
 
 theorem jet_divisible_at (q F p N Z i : PTm n) (div : Γ ⊢[PRAAx] jetDivisible q F p N Z)

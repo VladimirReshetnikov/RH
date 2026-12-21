@@ -46,6 +46,25 @@ of the explicit lemmas in [`InductTactics`](InductionSubstitution.lean).
 * `subst_inst_shift_raw` cancels an instantiation against the expanded
   weakening directly.
 
+### Supplying an existential witness
+
+[`ipra_witness`](InductTactics.lean) applies `Prf.exI` and simplifies
+the resulting substitution. For example, give `t` as the witness for
+an existential equality and prove the remaining equality by reflexivity.
+
+```lean
+example {n : ℕ} {Γ : List (Fm PTm n)} (t : PTm n) :
+    Γ ⊢[PRAAx] Fm.ex (var 0 ≐ Syn.shift t) := by
+  ipra_witness t
+  exact .eqRefl t
+```
+
+For a defined predicate, pass its substitution rule in
+`ipra_witness t using [subst_predicate]`. The
+[frame address proof](../Combinatorics/WeightedTests/SpreadFrameAddress.lean)
+chooses three coordinates in turn. Use `ipra_obtain` to unpack an
+existential hypothesis.
+
 ## Chaining derivations
 
 [`ipra_chain`](Chain.lean) takes the steps of a proof in order. For equalities,

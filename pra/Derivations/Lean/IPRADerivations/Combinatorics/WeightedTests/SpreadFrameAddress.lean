@@ -52,13 +52,11 @@ theorem address_of_triple (ha : Γ ⊢[PRAAx] lt a R)
     (hb : Γ ⊢[PRAAx] lt b U) (hc : Γ ⊢[PRAAx] lt c U)
     (read : Γ ⊢[PRAAx] inst2 back a (pairT b (pairT c (pairT h z))) ≐ i) :
     Γ ⊢[PRAAx] address back R U h z i := by
-  refine .exI a ?_
-  simp only [Fm.subst_and,subst_lt,subst_frames,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift]
-  refine .andI ha (.exI b ?_)
-  simp only [Fm.subst_and,subst_lt,subst_lastFrame,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift]
-  refine .andI hb (.exI c ?_)
-  simp only [Fm.subst_and,Fm.subst_eq,subst_lt,subst_inst2,subst_pairT,
-    Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift]
+  ipra_witness a using [subst_lt, subst_frames]
+  refine .andI ha ?_
+  ipra_witness b using [subst_lt, subst_lastFrame]
+  refine .andI hb ?_
+  ipra_witness c using [subst_lt, subst_inst2, subst_pairT]
   exact .andI hc read
 
 private theorem count_of_triple (ha : Γ ⊢[PRAAx] lt a R)

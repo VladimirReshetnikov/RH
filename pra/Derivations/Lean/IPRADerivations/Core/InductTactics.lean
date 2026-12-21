@@ -19,6 +19,7 @@ This module extends `Core/BinderTactics` with:
   both branches cleanly via `ipra_branch`;
 * `ipra_elims h at [t₁, …] (with [p₁, …])? (using [l₁, …])?`: instantiate multiple `.all`
   binders at `[t₁, …]` and discharge `.imp` premises `[p₁, …]`;
+* `ipra_witness w (using [l₁, …])?` supplies a witness and simplifies the instantiated body.
 * `ipra_obtain pat := h (with [c₁, …])? (using [l₁, …])?`: destructure nested conjunctions `⋏`
   via `Prf.andE₁`/`Prf.andE₂` or unpack an existential `Fm.ex` via `exE_of_all` + `ipra_enter`.
 -/
@@ -622,6 +623,21 @@ elab_rules : tactic
         runSimpa
         let rem ← getGoals
         setGoals (rem ++ orig.drop 1)
+
+/-- Supply a witness for an object-language existential and simplify the
+instantiated body. Add substitution lemmas for local predicates with
+`ipra_witness w using [subst_predicate]`. -/
+syntax "ipra_witness " term (" using " "[" Lean.Parser.Tactic.simpLemma,* "]")? : tactic
+
+macro_rules
+  | `(tactic| ipra_witness $w $[using [$ls,*]]?) => do
+    let extra := (ls.map (·.getElems)).getD #[]
+    `(tactic|
+      (apply LeanProofs.ConciseIPRA.Prf.exI $w
+       ipra_ind_simp [LeanProofs.ConciseIPRA.Fm.subst_bot,
+         LeanProofs.ConciseIPRA.Syn.subst_inst_shift,
+         LeanProofs.IPRA.InductTactics.subst_inst_shift_raw,
+         LeanProofs.IPRA.InductTactics.fmShift_subst_inst, $extra,*]))
 
 /-- Pattern for `ipra_obtain`: identifier, `_` wildcard, or nested tuple `⟨p₁, p₂, …⟩`. -/
 declare_syntax_cat ipraObtainPat

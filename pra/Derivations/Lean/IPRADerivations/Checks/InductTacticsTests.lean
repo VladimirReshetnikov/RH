@@ -10,6 +10,7 @@ Standalone positive and negative checks covering:
 * `ipra_sum_congr`, `ipra_sum_zero`, and `ipra_prod_congr`;
 * `ipra_cases` (`as [h1, h2]` and shared `as h` with carried hypotheses);
 * `ipra_elims` (multi-binder `.all` instantiation with `.imp` premises);
+* `ipra_witness` with a shifted term, an unfolded shift and a shifted formula,
 * negative `fail_if_success` checks.
 -/
 
@@ -208,6 +209,25 @@ private example {n : ℕ} {Γ : List (Fm PTm n)} (N : PTm n) :
     · exact mul_zero _
     · exact (mul_succ _ _).eqTrans ((congrAdd Prf.hyp0 (.eqRefl zero)).eqTrans (add_zero zero))
   · exact add_zero N
+
+/-! ## `ipra_witness` checks -/
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (t : PTm n) :
+    Γ ⊢[PRAAx] Fm.ex (var 0 ≐ Syn.shift t) := by
+  fail_if_success ipra_witness (var 0 : PTm (n + 1))
+  ipra_witness t
+  fail_if_success ipra_witness t
+  exact .eqRefl t
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (a b : PTm n) :
+    Γ ⊢[PRAAx] Fm.ex (stepLaw (var 0) (Syn.subst (fun i => var i.succ) a)) := by
+  ipra_witness (a + b) using [subst_stepLaw]
+  exact .andI (.eqRefl _) (.eqRefl _)
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (φ : Fm PTm n) (h : Γ ⊢[PRAAx] φ) :
+    Γ ⊢[PRAAx] Fm.ex (Fm.shift φ) := by
+  ipra_witness zero
+  exact h
 
 /-! ## `ipra_obtain` checks -/
 

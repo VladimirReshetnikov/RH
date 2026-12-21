@@ -84,8 +84,8 @@ theorem verifier_reflection (X : Interface) (v q p : PTm n) : Γ ⊢[PRAAx]
     simpa only [checker_meaning] using BoundedSyntax.bounded_reflection (Γ := Γ) (checkerFormula X) ![v,q,p])
 theorem image_intro (X : Interface) (c v q p : PTm n) (hc : Γ ⊢[PRAAx] valid X c q p)
     (hv : Γ ⊢[PRAAx] v ≐ ap3 X.observe c q p) : Γ ⊢[PRAAx] image X v q p := by
-  apply Prf.exI c
-  simpa only [image,Fm.subst_and,Fm.subst_eq,subst_valid,subst_ap3,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using Prf.andI hc hv
+  ipra_witness c using [subst_valid, subst_ap3]
+  exact .andI hc hv
 theorem raw_image_to_image (X : Interface) (v q p : PTm n) (h : Γ ⊢[PRAAx] rawImage X v q p) :
     Γ ⊢[PRAAx] image X v q p := by
   ipra_obtain ⟨hb, hv, ho⟩ := h using [subst_image]
@@ -99,10 +99,8 @@ theorem image_checked (X : Interface) (v q p : PTm n) (h : Γ ⊢[PRAAx] image X
     Γ ⊢[PRAAx] ap3 (output X).verify v q p ≐ one := by
   apply (verifier_reflection X v q p).iffMpr
   ipra_obtain ⟨⟨hb, hv⟩, ho⟩ := h using [subst_rawImage]
-  apply Prf.exI (var 0)
-  simpa only [rawImage,Fm.subst_and,Fm.subst_eq,subst_lt,subst_ap2,subst_ap3,
-    ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using
-    Prf.andI hb (Prf.andI hv ho)
+  ipra_witness (var 0) using [subst_lt, subst_ap2, subst_ap3]
+  exact .andI hb (.andI hv ho)
 theorem validity (X : Interface) (v q p : PTm n) : Γ ⊢[PRAAx]
     Fm.iff (valid (output X) v q p) (image X v q p) :=
   .andI (.impI (raw_image_to_image X v q p ((verifier_reflection X v q p).iffMp (.andE₂ Prf.hyp0))))
@@ -201,9 +199,8 @@ theorem coherent_export (X : Interface) (G : Fm PTm 2) (hX : CoherentOn X G) (v 
 theorem exported_totality (X : Interface) (q p : PTm n) (h : Γ ⊢[PRAAx] outputTotal X q p) :
     Γ ⊢[PRAAx] outputTotal (output X) q p := by
   ipra_obtain hc := h using [subst_outputTotal]
-  apply Prf.exI (ap3 X.observe (var 0) _ _)
-  simpa only [outputTotal,subst_valid,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using
-    observation_valid X (var 0) _ _ hc
+  ipra_witness (ap3 X.observe (var 0) _ _) using [subst_valid]
+  exact observation_valid X (var 0) _ _ hc
 
 theorem coherent_of_invariant (X : Interface) (G : Fm PTm 2) (h : ObservationInvariant X) :
     CoherentOn X G := fun c c' q p _ hc hc' => h.apply c c' q p hc hc'
@@ -239,8 +236,8 @@ theorem sum_input_validity (c q p : PTm n) : Γ ⊢[PRAAx]
   .andI (.impI (sum_certificate c q p Prf.hyp0))
     (.impI (valid_congr sumInput Prf.hyp0.eqSymm (.eqRefl _) (.eqRefl _) (sum_self_valid q p)))
 theorem sum_totality (q p : PTm n) : Γ ⊢[PRAAx] outputTotal sumInput q p := by
-  apply Prf.exI q
-  simpa only [outputTotal,subst_valid,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using sum_self_valid (Γ := Γ) q p
+  ipra_witness q using [subst_valid]
+  exact sum_self_valid (Γ := Γ) q p
 theorem sum_coherent (G : Fm PTm 2) : CoherentOn sumInput G := by
   intro n Γ c c' q p _ hc hc'
   have e := (sum_certificate c q p hc).eqTrans (sum_certificate c' q p hc').eqSymm
