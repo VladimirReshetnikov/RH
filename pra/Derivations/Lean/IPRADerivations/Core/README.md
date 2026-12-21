@@ -63,6 +63,20 @@ ipra_subst hasWitness
 See the [bounded induction tests](../Checks/BoundedInductTacticTests.lean)
 for nested binders and the resulting substitution lemmas.
 
+Use a list for definitions that share the same simplification rules.
+The command generates the usual `@[simp]` lemmas in order, so each proof
+can use the results for earlier names. For example,
+[`PairedWords`](../Foundations/PairedWords.lean) decodes four fields
+using the same substitution rule for `span`.
+
+```lean
+ipra_subst [letter, labels, powers, blocks] [subst_span]
+```
+
+Without extra rules, write `ipra_subst [f, g]`. Keep separate commands
+when the proofs need different rules or a local option applies to just
+one declaration.
+
 Use `Syn.subst_up_shift` to rewrite
 `Syn.subst (Syn.up σ) (Syn.shift t)` as `Syn.shift (Syn.subst σ t)`.
 This rule works for any term syntax. If the binder tactic has already

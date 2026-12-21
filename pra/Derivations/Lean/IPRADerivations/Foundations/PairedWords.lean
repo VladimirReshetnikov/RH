@@ -35,10 +35,7 @@ def letter (d U i : PTm n) := rem i (span d U)
 def labels (r d U i : PTm n) := rem (quo i (span d U)) (span r d)
 def powers (r d U i : PTm n) := rem (quo (quo i (span d U)) (span r d)) (span d d)
 def blocks (r d U i : PTm n) := quo (quo (quo i (span d U)) (span r d)) (span d d)
-ipra_subst letter [subst_span]
-ipra_subst labels [subst_span]
-ipra_subst powers [subst_span]
-ipra_subst blocks [subst_span]
+ipra_subst [letter, labels, powers, blocks] [subst_span]
 
 theorem span_positive (r d : PTm n) : Γ ⊢[PRAAx] le one (span r d) :=
   pw_one_le (Common.one_le_succ r) d

@@ -46,6 +46,27 @@ ipra_subst hasWitness
 private def hiddenBounded {n : ℕ} (a : PTm n) : Fm PTm n :=
   .all (lt (var 0) (Syn.shift a) ⟶ var 0 + zero ≐ var 0)
 
+-- The second definition needs the first generated rule under a binder.
+private def nextBound {n : ℕ} (x : PTm n) := succ x
+private def atNext {n : ℕ} (x : PTm n) : Fm PTm n :=
+  .ex (var 0 ≐ Syn.shift (nextBound x))
+ipra_subst [nextBound, atNext]
+
+private example {n m : ℕ} (σ : Fin n → PTm m) (x : PTm n) :
+    (atNext x).subst σ = atNext (Syn.subst σ x) := by simp
+
+-- Both definitions use an auxiliary term with no substitution rule of its own.
+private def twiceBound {n : ℕ} (x : PTm n) := x + x
+private def lowerBound {n : ℕ} (x : PTm n) := twiceBound (succ x)
+private def upperBound {n : ℕ} (x : PTm n) := succ (twiceBound x)
+ipra_subst [lowerBound, upperBound] [twiceBound]
+
+private example {n m : ℕ} (σ : Fin n → PTm m) (x : PTm n) :
+    Syn.subst σ (lowerBound x) = lowerBound (Syn.subst σ x) := subst_lowerBound σ x
+
+private example {n m : ℕ} (σ : Fin n → PTm m) (x : PTm n) :
+    Syn.subst σ (upperBound x) = upperBound (Syn.subst σ x) := subst_upperBound σ x
+
 end Helpers
 
 /-! ## Bounded syntax and its interpretation from a single predicate -/

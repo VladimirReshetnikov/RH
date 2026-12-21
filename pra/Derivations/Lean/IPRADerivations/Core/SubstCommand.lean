@@ -3,13 +3,21 @@ import IPRADerivations.Core.Integers
 /-!
 # Substitution lemmas for defined terms
 
-A defined term `f (a b : PTm n) : PTm n` needs the simp lemma
-`subst_f σ a b : Syn.subst σ (f a b) = f (Syn.subst σ a) (Syn.subst σ b)` before it can be used under binders or
-in inductions. The command `ipra_subst f` states and proves it (`by simp [f]`); `ipra_subst f [l₁, …]` adds simp
-lemmas for the proof. For formulas, the command handles parameters shifted under
-universal and existential quantifiers with `Syn.subst_up_shift`. A term that applies a program to its arguments (`app F ![a, b]`) is proved by comparing the
-argument vectors entry by entry, and a constant `c : PTm n` gets `Syn.subst σ c = c`. Arguments of type `PTm n`, `ZT n`, `Fm PTm n` are substituted, the others are kept; for a
-formula or an integer term the lemma reads `(f a b).subst σ = …`.
+`ipra_subst f` proves and registers a simplification lemma for a defined term,
+integer or formula. For `f (a b : PTm n) : PTm n` the result is
+`subst_f σ a b : Syn.subst σ (f a b) = f (Syn.subst σ a) (Syn.subst σ b)`.
+For a constant `c : PTm n` it is `Syn.subst σ c = c`.
+
+`ipra_subst [f, g]` processes the definitions from left to right. A proof may
+use the lemmas generated for earlier members of the list. A final list of extra
+simplification rules works for both forms, as in `ipra_subst f [h]` or
+`ipra_subst [f, g] [h]`.
+
+The command substitutes arguments of type `PTm n`, `ZT n` and `Fm PTm n` and keeps
+the remaining arguments fixed. For a formula or an integer the left side reads
+`(f a b).subst σ`. Under quantifiers the proof uses `Syn.subst_up_shift`.
+For program applications such as `app F ![a, b]` the proof compares the argument
+vectors entry by entry.
 -/
 
 open Lean Elab Command Meta Term
@@ -95,3 +103,12 @@ elab_rules : command
           | (simp only [$lemmas,*, LeanProofs.ConciseIPRA.PTm.subst_app]; congr 1; funext i; fin_cases i <;> rfl)
           | (simp [$lemmas,*]; funext i; fin_cases i <;> rfl))
   elabCommand cmd
+
+/-- Generate substitution rules in order, using the same optional lemmas for every proof. -/
+syntax "ipra_subst " "[" ident,+ "]" (" [" Lean.Parser.Tactic.simpLemma,* "]")? : command
+
+elab_rules : command
+  | `(ipra_subst [$ids,*] $[[$ext,*]]?) => do
+    for id in ids.getElems do
+      withRef id do
+        elabCommand (← `(command| ipra_subst $id $[[$ext,*]]?))

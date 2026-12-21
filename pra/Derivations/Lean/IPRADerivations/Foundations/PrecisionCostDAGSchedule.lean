@@ -48,16 +48,8 @@ def entryBody : PTm 2 := entry (var 1) (var 0)
 def prefixValue (r R : PTm n) : PTm n := Analysis.RationalFiniteSum.sum entryBody r R
 def total (G Eta r : PTm n) : PTm n := prefixValue r (row G Eta r)
 
-ipra_subst rowNumerators
-ipra_subst majorant
-ipra_subst base
-ipra_subst amplification
-ipra_subst precision
-ipra_subst unit
-ipra_subst schedule
-ipra_subst uniformErrors
-ipra_subst scheduledErrors
-ipra_subst scheduledBudgets
+ipra_subst [rowNumerators, majorant, base, amplification, precision, unit, schedule, uniformErrors]
+ipra_subst [scheduledErrors, scheduledBudgets]
 @[simp] theorem subst_prefix {m : ℕ} (σ : Fin n → PTm m) (r R : PTm n) :
     Syn.subst σ (prefixValue r R) = prefixValue (Syn.subst σ r) (Syn.subst σ R) := by simp [prefixValue]
 ipra_subst total
@@ -269,8 +261,7 @@ def output (G N k : PTm n) : PTm n := pairT (schedule G N k)
   (pairT (scheduledBudgets G N k) (pairT (precision G N k) (majorant G N)))
 def outputF : PR 3 := PTm.toPR (output (var 0) (var 1) (var 2))
 def run (G N k : PTm n) : PTm n := ap3 outputF G N k
-ipra_subst output
-ipra_subst run
+ipra_subst [output, run]
 
 theorem program_at (G N k : PTm n) : Γ ⊢[PRAAx] run G N k ≐ output G N k := by
   simpa [run,outputF,ap3] using toPR_eq (Γ := Γ) (output (var 0) (var 1) (var 2) : PTm 3) ![G,N,k]
