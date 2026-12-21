@@ -12,7 +12,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open GaussianPolynomialDeterminantTerms (cell)
-open GaussianRationalFiberVandermonde (table subst_table table_length table_row_length table_lookup delta subst_delta)
+open GaussianRationalFiberVandermonde (table subst_table table_lookup delta subst_delta)
 open GaussianRationalHorner (qmul)
 open GaussianRationalRowElimination (shape rowDot dotBody dot_body_at nullRows null_at subst_nullRows)
 open GaussianRationalRankNullityCriterion (rank rank_bound reader reader_at zeroVector zero_nonzero_absurd)
@@ -25,11 +25,8 @@ def body : PTm 3 := delta (var 0) (var 1)
 def inclusion (d m : PTm n) := table body d m zero
 ipra_subst inclusion
 
-theorem shape_inclusion (d m : PTm n) : Γ ⊢[PRAAx] shape (inclusion d m) d m := by
-  unfold inclusion
-  refine .andI (table_length _ _ _ _) ?_
-  ipra_enter [hi] using [subst_table]
-  exact table_row_length _ _ _ _ _ hi
+theorem shape_inclusion (d m : PTm n) : Γ ⊢[PRAAx] shape (inclusion d m) d m :=
+  LeanProofs.IPRA.Foundations.Table.table_scalar_shape _ _ _ _
 
 theorem at_entry (d m i j : PTm n) (hi : Γ ⊢[PRAAx] lt i d) (hj : Γ ⊢[PRAAx] lt j m) :
     Γ ⊢[PRAAx] cell (inclusion d m) i j ≐ delta i j := by

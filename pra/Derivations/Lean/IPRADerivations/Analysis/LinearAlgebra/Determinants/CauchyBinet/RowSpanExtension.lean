@@ -16,7 +16,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRowSpanExtension
 open_ipra exports
 open LeanProofs.IPRA.Analysis
 open TerminalRowMinor (rowMinor rowSelectionTable subst_rowSelectionTable)
-open LeanProofs.IPRA.Analysis.GaussianRationalFiberVandermonde (table_length table_row_length)
 open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero subst_qzero)
 open LeanProofs.IPRA.Analysis.GaussianTranslatedNonconstant (recode_congr recode_eq)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qmul_congr qmul_zero_left qzero_canonical)
@@ -38,10 +37,8 @@ set_option autoImplicit false
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- The exact rectangular selection always has the required shape. -/
-theorem row_selection_shape (A P R N : PTm n) : Γ ⊢[PRAAx] shape (rowSelectionTable A P R N) R N := by
-  refine .andI (table_length _ _ _ _) (.allI (.impI ?_))
-  simp only [Syn.shift, subst_rowSelectionTable]
-  exact table_row_length _ _ _ _ _ Prf.hyp0
+theorem row_selection_shape (A P R N : PTm n) : Γ ⊢[PRAAx] shape (rowSelectionTable A P R N) R N :=
+  LeanProofs.IPRA.Foundations.Table.table_scalar_shape _ _ _ _
 
 /-- The complement of exact membership for the proposed row in the selected span. -/
 def rowExtensionBit (A P R N r : PTm n) : PTm n :=

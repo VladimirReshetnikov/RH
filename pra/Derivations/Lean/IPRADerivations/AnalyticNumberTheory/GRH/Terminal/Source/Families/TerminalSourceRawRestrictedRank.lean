@@ -14,7 +14,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalSourceRawRestrictedRa
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
-open GaussianRationalFiberVandermonde (table_length table_row_length)
 open GaussianRationalHorner (qzero)
 open GaussianRationalPivotRowBasis (pivotRows pivot_rows_null_iff)
 open GaussianRationalRankNullityCriterion (rank rank_bound deficit_has_nonzero_null zeroVector
@@ -51,10 +50,8 @@ ipra_subst rawSourceGrid [subst_fillingGrid, subst_diagramPolynomials, subst_len
 /-- The literal raw grid has its generated rectangular dimensions. -/
 theorem raw_source_grid_shape (D U S r c : PTm n) :
     Γ ⊢[PRAAx] shape (rawSourceGrid D U S r c) (length (familyAt S (succ r) c))
-      (succ (rawCoefficientHorizon D U S r c)) := by
-  refine .andI (table_length _ _ _ _) (.allI (.impI ?_))
-  simp [Syn.shift, subst_familyAt]
-  exact table_row_length _ _ _ _ _ Prf.hyp0
+      (succ (rawCoefficientHorizon D U S r c)) :=
+  LeanProofs.IPRA.Foundations.Table.table_scalar_shape _ _ _ _
 
 /-- The literal raw grid is real at every live index. -/
 theorem raw_source_grid_real (D U S r c : PTm n) :

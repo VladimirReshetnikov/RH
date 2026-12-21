@@ -19,7 +19,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianMatrixNames
 open_ipra
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalMetric (bounded distanceBounded)
-open GaussianRationalFiberVandermonde (table table_length table_lookup table_row_length)
+open GaussianRationalFiberVandermonde (table table_lookup)
 open GaussianPolynomialDeterminantTerms (cell)
 open GaussianRationalRowElimination (shape)
 open GaussianCharacteristicFactorBounds (entryBounds entryDistances rowBounds rowDistances)
@@ -79,10 +79,8 @@ theorem sample_lookup (a : PR 4) (N s x r j : PTm n) (hr : Γ ⊢[PRAAx] lt r N)
   simp only [sampleBody,subst_entry,subst_fstT,subst_sndT,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,
     Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons] at h
   exact h.eqTrans (entry_congr a (.eqRefl _) (.eqRefl _) (fst_pair _ _) (snd_pair _ _))
-theorem sample_shape (a : PR 4) (N s x : PTm n) : Γ ⊢[PRAAx] shape (sample a N s x) N N := by
-  refine .andI (table_length _ _ _ _) (.allI (.impI ?_))
-  simpa [Syn.shift,sample] using table_row_length (Γ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift)
-    (sampleBody a) (Syn.shift N) (Syn.shift N) (pairT (Syn.shift s) (Syn.shift x)) (var 0) Prf.hyp0
+theorem sample_shape (a : PR 4) (N s x : PTm n) : Γ ⊢[PRAAx] shape (sample a N s x) N N :=
+  LeanProofs.IPRA.Foundations.Table.table_scalar_shape _ _ _ _
 
 theorem row_bound_value (a : PR 4) (N r x : PTm n) : Γ ⊢[PRAAx]
     rowBound a N r x ≐ GaussianCoefficientNameBounds.A (rowReaderF a) N (rowData r x) := by

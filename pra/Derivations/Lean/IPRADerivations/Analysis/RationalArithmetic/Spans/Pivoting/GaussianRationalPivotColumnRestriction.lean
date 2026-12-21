@@ -18,7 +18,7 @@ open_ipra exports
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalBlockSums
   (selectedBody filteredData selected_body_at subst_filteredData maskBody mask_zero mask_kept filtered_sum)
-open GaussianRationalFiberVandermonde (table subst_table table_lookup table_length table_row_length)
+open GaussianRationalFiberVandermonde (table subst_table table_lookup)
 open GaussianRationalFiniteSum (sum)
 open GaussianRationalHorner (qzero)
 open GaussianRationalPivotHistoryCount (markedBit subst_markedBit markedBody marked_body_at
@@ -63,10 +63,8 @@ def restrictColumns (A M N H : PTm n) : PTm n :=
 ipra_subst restrictColumns [subst_table, subst_pairT, subst_ap2]
 
 theorem restricted_shape (A M N H : PTm n) :
-    Γ ⊢[PRAAx] shape (restrictColumns A M N H) M (retainedCount H N) := by
-  refine .andI (table_length _ _ _ _) ?_
-  ipra_enter [hi]
-  exact table_row_length restrictedBody _ _ _ (var 0) hi
+    Γ ⊢[PRAAx] shape (restrictColumns A M N H) M (retainedCount H N) :=
+  LeanProofs.IPRA.Foundations.Table.table_scalar_shape _ _ _ _
 
 theorem restricted_lookup (A M N H i j : PTm n) (hi : Γ ⊢[PRAAx] lt i M)
     (hj : Γ ⊢[PRAAx] lt j (retainedCount H N)) :

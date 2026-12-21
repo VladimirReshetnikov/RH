@@ -15,7 +15,7 @@ namespace LeanProofs.IPRA.Analysis.SpreadTensorMatrix
 
 open_ipra
 open GaussianPolynomialDeterminantTerms (cell)
-open GaussianRationalFiberVandermonde (table table_length table_row_length subst_table)
+open GaussianRationalFiberVandermonde (table subst_table)
 open GaussianRationalRowElimination (shape dotBody dotData dot_body_at)
 open GaussianRationalHorner (represents represents_congr)
 open GaussianRootAlgebra (equal_refl)
@@ -39,11 +39,8 @@ def matrix (c z f : PTm n) :=
 ipra_subst matrix
 
 theorem shape_matrix (c z f : PTm n) :
-    Γ ⊢[PRAAx] shape (matrix c z f) (c*pw (succ z) f) (c*pw z f) := by
-  unfold matrix
-  refine .andI (table_length _ _ _ _) ?_
-  ipra_enter [hi] using [subst_table]
-  exact table_row_length _ _ _ _ _ hi
+    Γ ⊢[PRAAx] shape (matrix c z f) (c*pw (succ z) f) (c*pw z f) :=
+  LeanProofs.IPRA.Foundations.Table.table_scalar_shape _ _ _ _
 
 theorem entry (c z f i j : PTm n) (hi : Γ ⊢[PRAAx] lt i (c*pw (succ z) f))
     (hj : Γ ⊢[PRAAx] lt j (c*pw z f)) :

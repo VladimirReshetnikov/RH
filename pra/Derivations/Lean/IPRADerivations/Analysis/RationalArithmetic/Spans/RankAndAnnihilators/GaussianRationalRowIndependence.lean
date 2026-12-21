@@ -20,7 +20,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianRationalRowIndependence
 open_ipra exports
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalCoefficientScaling (scaled scaled_length scaled_lookup)
-open GaussianRationalFiberVandermonde (table table_length table_row_length table_lookup subst_table)
+open GaussianRationalFiberVandermonde (table table_lookup subst_table)
 open GaussianRationalFiniteSum (sum_canonical sum_shift_first multiplyBody multiply_body_at sum_multiply)
 open GaussianRationalHorner (qzero qmul qadd qmul_canonical)
 open GaussianRationalMetric (qnegative qnegative_canonical)
@@ -50,10 +50,8 @@ def transpose (A R N : PTm n) : PTm n := table transposeBody N R A
 
 ipra_subst transpose [subst_table]
 
-theorem transpose_shape (A R N : PTm n) : Γ ⊢[PRAAx] shape (transpose A R N) N R := by
-  refine .andI (table_length _ _ _ _) ?_
-  ipra_enter [hi]
-  exact table_row_length transposeBody _ _ _ (var 0) hi
+theorem transpose_shape (A R N : PTm n) : Γ ⊢[PRAAx] shape (transpose A R N) N R :=
+  LeanProofs.IPRA.Foundations.Table.table_scalar_shape _ _ _ _
 
 theorem transpose_lookup (A R N i j : PTm n) (hi : Γ ⊢[PRAAx] lt i N) (hj : Γ ⊢[PRAAx] lt j R) :
     Γ ⊢[PRAAx] cell (transpose A R N) i j ≐ cell A j i := by

@@ -15,7 +15,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianPolynomialDeterminantTerms (cell)
 open GaussianRationalRowElimination (shape rowDot dotBody dot_body_at nullRows null_at subst_nullRows)
-open GaussianRationalFiberVandermonde (table table_length table_lookup table_row_length subst_table)
+open GaussianRationalFiberVandermonde (table table_lookup subst_table)
 open GaussianRationalRankNullityCriterion
   (rank rank_bound reader reader_at zeroVector zero_nonzero_absurd)
 open GaussianRationalSyntheticDivision (qmul_congr)
@@ -41,11 +41,8 @@ ipra_subst data
 ipra_subst frame
 
 theorem frame_shape (A R M s : PTm n) :
-    Γ ⊢[PRAAx] shape (frame A R M s) s (freeCount A R M s) := by
-  unfold frame
-  refine .andI (table_length _ _ _ _) ?_
-  ipra_enter [hr] using [subst_table,subst_data,subst_freeCount]
-  exact table_row_length _ _ _ _ _ hr
+    Γ ⊢[PRAAx] shape (frame A R M s) s (freeCount A R M s) :=
+  LeanProofs.IPRA.Foundations.Table.table_scalar_shape _ _ _ _
 
 theorem read (A R M s j i : PTm n)
     (hj : Γ ⊢[PRAAx] lt j s) (hi : Γ ⊢[PRAAx] lt i (freeCount A R M s)) :

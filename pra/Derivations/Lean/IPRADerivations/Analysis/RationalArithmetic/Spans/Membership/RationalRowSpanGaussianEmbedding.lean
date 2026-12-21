@@ -20,7 +20,7 @@ open_ipra
 open RationalGaussianEmbedding (embed)
 open RationalPolynomialGaussianEmbedding (coefficients coefficient_lookup coefficients_length)
 open GaussianPolynomialDeterminantTerms (cell)
-open GaussianRationalFiberVandermonde (table table_length table_lookup table_row_length)
+open GaussianRationalFiberVandermonde (table table_lookup)
 open GaussianRationalRowSpan (columnData combinationData)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_length sequence_decode subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
@@ -52,10 +52,8 @@ ipra_subst hasCoefficients [Syn.subst_shift, Syn.shift_subst]
 theorem matrix_lookup (A R N i j : PTm n) (hi : Γ ⊢[PRAAx] lt i R) (hj : Γ ⊢[PRAAx] lt j N) :
     Γ ⊢[PRAAx] cell (matrix A R N) i j ≐ embed (cell A i j) := by
   simpa [matrix,matrixBody] using table_lookup matrixBody R N A i j hi hj
-theorem matrix_shape (A R N : PTm n) : Γ ⊢[PRAAx] GaussianRationalRowElimination.shape (matrix A R N) R N := by
-  refine .andI (table_length _ _ _ _) ?_
-  ipra_enter [hi]
-  exact table_row_length matrixBody _ _ _ (var 0) hi
+theorem matrix_shape (A R N : PTm n) : Γ ⊢[PRAAx] GaussianRationalRowElimination.shape (matrix A R N) R N :=
+  LeanProofs.IPRA.Foundations.Table.table_scalar_shape _ _ _ _
 theorem real_vector_length (C R : PTm n) : Γ ⊢[PRAAx] length (realVector C R) ≐ R := sequence_length _ _ _
 theorem real_vector_lookup (C R i : PTm n) (hi : Γ ⊢[PRAAx] lt i R) :
     Γ ⊢[PRAAx] entry (realVector C R) i ≐ fstT (entry C i) := by

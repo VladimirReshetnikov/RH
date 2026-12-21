@@ -15,8 +15,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadColumnBasis
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalFiberVandermonde (table table_length table_row_length subst_table)
-open GaussianRationalRankNullityCriterion (subst_rank)
+open GaussianRationalFiberVandermonde (table subst_table)
 open GaussianRationalRowElimination (shape)
 open RationalArithmetic (select select_one select_zero subst_select)
 open SpreadPivotPrefix (samePrefix sameRow subst_sameRow)
@@ -36,11 +35,8 @@ def combined := table appendBody v (m+s) (pairT m (pairT A B))
 
 ipra_subst combined [subst_table]
 
-theorem combined_shape : Γ ⊢[PRAAx] shape (combined A B v m s) v (m+s) := by
-  unfold combined
-  refine .andI (table_length _ _ _ _) ?_
-  ipra_enter [hi] using [subst_table]
-  exact table_row_length _ _ _ _ _ hi
+theorem combined_shape : Γ ⊢[PRAAx] shape (combined A B v m s) v (m+s) :=
+  LeanProofs.IPRA.Foundations.Table.table_scalar_shape _ _ _ _
 
 theorem combined_at (i j : PTm n) (hi : Γ ⊢[PRAAx] lt i v) (hj : Γ ⊢[PRAAx] lt j (m+s)) :
     Γ ⊢[PRAAx] cell (combined A B v m s) i j ≐

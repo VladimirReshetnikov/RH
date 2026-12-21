@@ -16,7 +16,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadTranslateStack
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalFiberVandermonde (table subst_table table_length table_row_length table_lookup)
+open GaussianRationalFiberVandermonde (table subst_table table_lookup)
 open GaussianRationalRowElimination (shape)
 open GaussianRationalRankNullityCriterion (rank rank_zero subst_rank)
 open GaussianRationalRankRowBound (rank_le_rows)
@@ -44,11 +44,8 @@ ipra_subst column
 ipra_subst stack
 
 theorem shape_stack (f : PTm 3) (c v s y : PTm n) :
-    Γ ⊢[PRAAx] shape (stack f c v s y) v (width c s) := by
-  unfold stack
-  refine .andI (table_length _ _ _ _) ?_
-  ipra_enter [hr] using [subst_table,subst_width]
-  exact table_row_length _ _ _ _ _ hr
+    Γ ⊢[PRAAx] shape (stack f c v s y) v (width c s) :=
+  LeanProofs.IPRA.Foundations.Table.table_scalar_shape _ _ _ _
 
 theorem read (f : PTm 3) (c v s y r j : PTm n)
     (hr : Γ ⊢[PRAAx] lt r v) (hj : Γ ⊢[PRAAx] lt j (width c s)) :

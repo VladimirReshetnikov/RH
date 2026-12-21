@@ -19,9 +19,8 @@ open LeanProofs.IPRA.Analysis
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalRightMapRank (rightMap right_map_cell subst_rightMap right_map_shape)
 open GaussianRationalRowElimination (shape)
-open GaussianRationalFiberVandermonde (table_length table_row_length)
 open GaussianTranslatedNonconstant (recode)
-open GaussianRationalConjugation (point point_congr)
+open GaussianRationalConjugation (point_congr)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalSyntheticCoefficientValues (qmul_recode_right)
 open GaussianRationalMatrixFiniteSums (scalar_body_at subst_scalarData)
@@ -70,11 +69,8 @@ theorem self_adjoint_of_pull {T X S N : PTm n}
     Γ ⊢[PRAAx] same (adjoint S N N) S N N :=
   chain (flip (star e)) (chain (self_adjoint_pull X h) e)
 
-theorem adjoint_shape (A M N : PTm n) : Γ ⊢[PRAAx] shape (adjoint A M N) N M := by
-  unfold shape adjoint TerminalRowWeightedGram.weightedAdjoint
-  refine .andI (table_length _ _ _ _) ?_
-  ipra_enter [hi]
-  exact table_row_length _ _ _ _ (var 0) hi
+theorem adjoint_shape (A M N : PTm n) : Γ ⊢[PRAAx] shape (adjoint A M N) N M :=
+  LeanProofs.IPRA.Foundations.Table.table_scalar_shape _ _ _ _
 
 theorem pull_shape (T X N : PTm n) : Γ ⊢[PRAAx] shape (pull T X N) N N :=
   right_map_shape _ _ _ _ _
