@@ -1,4 +1,5 @@
-import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalInversion
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixScaling
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalMatrixAlgebra
 import IPRADerivations.Analysis.Polynomials.Determinants.RationalEmbedding.RationalConstantMatrix
 import IPRADerivations.Analysis.Polynomials.Products.RationalSplitColumns
 import IPRADerivations.Analysis.Polynomials.Products.RationalWeightedDot
@@ -24,7 +25,7 @@ open RationalArithmetic (multiply)
 open RationalConstantMatrix (buffer buffer_evaluation)
 open RationalGaussianEmbedding (embed)
 open RationalIntegralColumns (weightedTail weightedRow)
-open RationalLocalInversion (scaleMat scaleMat_at subst_scaleMat)
+open RationalMatrixScaling (scaleMat scaleMat_at subst_scaleMat)
 open RationalMatrixAlgebra (integralRect subst_integralRect integralRect_at integral_congr)
 open RationalPolynomialDot (value dot evaluation subst_value)
 open RationalRowSpanGaussianEmbedding (matrix matrix_lookup subst_matrix)

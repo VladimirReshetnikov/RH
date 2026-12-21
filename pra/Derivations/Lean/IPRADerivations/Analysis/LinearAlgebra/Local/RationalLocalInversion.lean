@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixScaling
 import IPRADerivations.Core.Chain
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixQuotient
 import IPRADerivations.Core.IntegerBounds
@@ -31,7 +32,6 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.Foundations.MasterCertificate (sequence entry subst_sequence subst_entry
   sequence_decode)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalFiberVandermonde (table subst_table table_lookup)
 open RationalAlgebra (multiply_congr multiply_commutative multiply_associative)
 open RationalArgmin (rationalEq subst_rationalEq)
 open RationalArithmetic (multiply subst_multiply multiply_guard)
@@ -75,22 +75,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-! ## Section 1: Matrix scaling and diagonal reciprocal matrices -/
 
-private def scaleBody : PTm 3 :=
-  multiply (fstT (var 2)) (cell (sndT (var 2)) (var 0) (var 1))
-
-/-- Scale every cell `(i, j)` (`i < M`, `j < N`) of `A` by rational scalar `s`. -/
-def scaleMat (s A M N : PTm n) : PTm n :=
-  table scaleBody M N (pairT s A)
-
-ipra_subst scaleMat [subst_table, subst_pairT]
-
-theorem scaleMat_at (s A M N i j : PTm n) (hi : Γ ⊢[PRAAx] lt i M)
-    (hj : Γ ⊢[PRAAx] lt j N) :
-    Γ ⊢[PRAAx] cell (scaleMat s A M N) i j ≐ multiply s (cell A i j) := by
-  refine (table_lookup scaleBody M N (pairT s A) i j hi hj).eqTrans ?_
-  simp only [scaleBody, inst3, subst_multiply, subst_cell, subst_fstT, subst_sndT,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two]
-  exact multiply_congr (fst_pair s A) (cell_congr (snd_pair s A) (.eqRefl i) (.eqRefl j))
+export LeanProofs.IPRA.Analysis.RationalMatrixScaling (scaleMat subst_scaleMat scaleMat_at)
 
 theorem wellFormedRect_scaleMat (s A M N : PTm n) :
     Γ ⊢[PRAAx] wellFormedRect (scaleMat s A M N) M N := by

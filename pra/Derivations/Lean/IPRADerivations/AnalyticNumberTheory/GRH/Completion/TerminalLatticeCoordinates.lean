@@ -12,20 +12,15 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalLatticeSpan
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianPolynomialDeterminantTerms (one_mul_canonical)
-open GaussianRationalMatrixFiniteSums (product_lookup)
-open GaussianRationalRightMapRank (right_map_cell)
-open GaussianRationalSyntheticDivision (qmul_congr)
 open Primes (prime)
 open RationalDeterminantPrimeIntegral (integralMatrix integralRow)
-open RationalGaussianEmbedding (scalarOne embed_congr embed_multiply embed_one embed_canonical)
+open RationalGaussianEmbedding (scalarOne)
 open RationalPrimeValuation (nonzero subst_nonzero)
-open RationalRowSpanGaussianEmbedding (matrix_lookup)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 open TerminalIndexSplit (dilate dilate_entry)
-open TerminalIndexedMatrix (lift same sameRow mul trans compose refl)
+open TerminalIndexedMatrix (lift same mul trans compose refl)
 open TerminalLocalMinor (test subst_test coordinate)
-open TerminalLocalSolver (solve full equation)
+open TerminalLocalSolver (solve)
 open private pay from IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalIndexMinors
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -35,27 +30,15 @@ def coords (L D m : PTm n) := dilate scalarOne (solve L D m) m
 ipra_subst coords
 
 theorem normalized (L D m : PTm n) :
-    Γ ⊢[PRAAx] same (lift (solve L D m) m) (lift (coords L D m) m) m := by
-  unfold same sameRow
-  ipra_enter [hi,hj] using [subst_coords,TerminalLocalSolver.subst_solve]
-  ipra_scope [i,j] sh Δ shifting [L,D,m]
-  have h := (embed_congr (dilate_entry scalarOne (solve L' D' m') m' i j hi hj)).eqTrans (embed_multiply _ _)
-  have k := h.eqTrans ((qmul_congr embed_one (.eqRefl _)).eqTrans
-    (one_mul_canonical _ (embed_canonical _)))
-  exact (matrix_lookup _ _ _ _ _ hi hj).eqTrans (k.eqSymm.eqTrans (matrix_lookup _ _ _ _ _ hi hj).eqSymm)
+    Γ ⊢[PRAAx] same (lift (solve L D m) m) (lift (coords L D m) m) m :=
+  RationalMatrixDilation.dilate_one (solve L D m) m
 
 theorem solved (p L D m : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hn : Γ ⊢[PRAAx] nonzero (determinant L m)) :
     Γ ⊢[PRAAx] same (lift D m) (mul (lift L m) (lift (coords L D m) m) m) m := by
-  have t : Γ ⊢[PRAAx] full L m :=
-    GaussianRationalTransposeRank.embedded _ _ (TerminalLocalMinor.rank p L m hp hn)
+  have h := RationalFirstColumnSolver.solved L D m (TerminalLocalMinor.rank p L m hp hn)
   have e := compose (refl (lift L m) m) (normalized (Γ := Γ) L D m)
-  refine trans ?_ e
-  unfold same sameRow
-  ipra_enter [hi,hj] with [t] using [TerminalLocalSolver.subst_full]
-  ipra_scope [i,j] sh Δ shifting [L,D,m]
-  exact (matrix_lookup _ _ _ _ _ hi hj).eqTrans ((equation L' D' m' i j t hi hj).eqTrans
-    ((product_lookup _ _ _ _ _ hi hj).eqTrans (right_map_cell _ _ _ _ _ _ _ hi hj).eqSymm))
+  exact trans (RationalSquareComposition.symm h) e
 
 def line (p L D m i : PTm n) :=
   Fm.all (lt (var 0) (Syn.shift m) ⟶ test (Syn.shift p) (Syn.shift L) (Syn.shift D)

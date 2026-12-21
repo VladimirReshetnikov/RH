@@ -14,7 +14,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalIndexOrbit
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianPolynomialDeterminantTerms (cell)
-open GaussianRationalFiberVandermonde (table table_lookup)
 open Primes (prime)
 open RationalArithmetic (multiply)
 open RationalDeterminantPrimeIntegral (integralMatrix integralRow)
@@ -27,8 +26,9 @@ open private pay from IPRADerivations.AnalyticNumberTheory.GRH.Completion.Termin
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def seedBody : PTm 3 := multiply scalarOne (cell (var 2) (var 0) zero)
-def seed (B D m : PTm n) := table seedBody m m (solve B D m)
+export LeanProofs.IPRA.Analysis.RationalMatrixDilation (seedBody)
+
+def seed (B D m : PTm n) := RationalMatrixDilation.repeatFirst (solve B D m) m
 
 def minors (p B D m : PTm n) : Fm PTm n := .all
   (lt (var 0) (Syn.shift m) ⟶ test (Syn.shift p) (Syn.shift B) (Syn.shift D)
@@ -38,9 +38,8 @@ ipra_subst seed
 ipra_subst minors [subst_test,Syn.subst_shift,Syn.shift_subst]
 
 theorem read_seed (B D m i j : PTm n) (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j m) :
-    Γ ⊢[PRAAx] cell (seed B D m) i j ≐ multiply scalarOne (cell (solve B D m) i zero) := by
-  refine (table_lookup seedBody m m _ i j hi hj).eqTrans ?_
-  ipra_eval [seedBody]
+    Γ ⊢[PRAAx] cell (seed B D m) i j ≐ multiply scalarOne (cell (solve B D m) i zero) :=
+  RationalMatrixDilation.repeatFirst_at (solve B D m) m i j hi hj
 
 theorem seed_integral (p B D m : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hn : Γ ⊢[PRAAx] nonzero (determinant B m))

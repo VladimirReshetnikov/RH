@@ -11,47 +11,28 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalIndexOrbit
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianPolynomialDeterminantTerms (one_mul_canonical)
-open GaussianRationalMatrixFiniteSums (product_lookup)
-open GaussianRationalRightMapRank (right_map_cell)
-open GaussianRationalSyntheticDivision (qmul_congr)
 open Primes (prime)
-open RationalGaussianEmbedding (embed_congr embed_multiply embed_one embed_canonical)
 open RationalPrimeValuation (nonzero)
-open RationalRowSpanGaussianEmbedding (matrix_lookup)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
-open TerminalIndexedColumn (first equal join compose)
+open TerminalIndexedColumn (first join compose)
 open TerminalIndexedCompanion (companion)
 open TerminalIndexedMatrix (same mul lift)
 open TerminalLatticeMap (carries)
 open TerminalLocalCoefficient (coefficients)
-open TerminalLocalSolver (solve full equation)
+open TerminalLocalSolver (solve)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem normalized (B D m : PTm n) :
-    Γ ⊢[PRAAx] first (lift (solve B D m) m) (lift (seed B D m) m) m := by
-  unfold first equal
-  ipra_enter [hi] using [subst_seed,TerminalLocalSolver.subst_solve]
-  ipra_scope i sh Δ shifting [B,D,m]
-  have hm := le_trans (Common.one_le_succ i) hi
-  have h := (embed_congr (read_seed B' D' m' i zero hi hm)).eqTrans (embed_multiply _ _)
-  have k := h.eqTrans ((qmul_congr embed_one (.eqRefl _)).eqTrans
-    (one_mul_canonical _ (embed_canonical _)))
-  exact (matrix_lookup _ _ _ _ _ hi hm).eqTrans (k.eqSymm.eqTrans (matrix_lookup _ _ _ _ _ hi hm).eqSymm)
+    Γ ⊢[PRAAx] first (lift (solve B D m) m) (lift (seed B D m) m) m :=
+  RationalMatrixDilation.first_repeatFirst (solve B D m) m
 
 theorem seed_equation (p B D m : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hn : Γ ⊢[PRAAx] nonzero (determinant B m)) :
     Γ ⊢[PRAAx] first (lift D m) (mul (lift B m) (lift (seed B D m) m) m) m := by
-  have t : Γ ⊢[PRAAx] full B m :=
-    GaussianRationalTransposeRank.embedded _ _ (TerminalLocalMinor.rank p B m hp hn)
-  refine join ?_ (compose (lift B m) (normalized _ _ _))
-  unfold first equal
-  ipra_enter [hi] with [t] using [TerminalLocalSolver.subst_full]
-  ipra_scope i sh Δ shifting [B,D,m]
-  have hm := le_trans (Common.one_le_succ i) hi
-  exact (matrix_lookup _ _ _ _ _ hi hm).eqTrans ((equation B' D' m' i zero t hi hm).eqTrans
-    ((product_lookup _ _ _ _ _ hi hm).eqTrans (right_map_cell _ _ _ _ _ _ _ hi hm).eqSymm))
+  have solved := RationalFirstColumnSolver.solved B D m (TerminalLocalMinor.rank p B m hp hn)
+  exact join (RationalColumnComposition.restrict (RationalSquareComposition.symm solved))
+    (compose (lift B m) (normalized _ _ _))
 
 def coordinatesAt (C B D m : PTm n) := collect (companion C m) (seed B D m) m
 
