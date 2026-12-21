@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborResidueMatrix
-import IPRADerivations.Core.InductTactics
+import IPRADerivations.Foundations.SequenceCaps
 
 /-! A primitive recursive search bound for integral matrix codes.
 A bound on each signed entry controls the actual product code,
@@ -12,20 +12,20 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborCodeBound
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (sequence stack stack_zero stack_succ
-  subst_sequence entry subst_entry sequence_decode)
+open LeanProofs.IPRA.Foundations.MasterCertificate (subst_sequence entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalRightMapRank (rightMap right_map_cell right_map_row_at subst_rightMap)
-open GaussianTranslatedNonconstant (recode recode_eq)
+open GaussianRationalRightMapRank (rightMap right_map_row_at subst_rightMap)
+open GaussianTranslatedNonconstant (recode)
 open RationalGaussianEmbedding (scalarZero)
-open SourceCoefficientReductionSignedScalar (signed recode_code)
+open SourceCoefficientReductionSignedScalar (recode_code)
 open SpreadNeighborScalar (plus minus subst_plus subst_minus)
 open SpreadNeighborIntegral (integer)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def limit (N B : PTm n) := sequence (var 1) N B
+export LeanProofs.IPRA.Foundations.SequenceCaps (limit subst_limit packed)
+
 def scalar (B : PTm n) := pairT (pairT (pairT B B) zero) scalarZero
 def bound (N B : PTm n) := limit N (limit N (scalar B))
 
@@ -39,7 +39,6 @@ def row (X N B i : PTm n) :=
 def matrix (X N B : PTm n) :=
   Fm.all (lt (var 0) (Syn.shift N) ⟶ row (Syn.shift X) (Syn.shift N) (Syn.shift B) (var 0))
 
-ipra_subst limit [subst_sequence]
 ipra_subst scalar [RationalGaussianEmbedding.subst_scalarZero]
 ipra_subst bound [subst_limit,subst_scalar]
 ipra_subst small [subst_plus,subst_minus]
@@ -51,19 +50,6 @@ theorem code {q B : PTm n} (h : Γ ⊢[PRAAx] integer q) (s : Γ ⊢[PRAAx] smal
   have e := congrPairT (recode_code (Γ := Γ) (⟨plus q,minus q⟩ : ZT n)) (.eqRefl scalarZero)
   exact le_congr (h.eqTrans e).eqSymm (.eqRefl _)
     (pairT_mono (pairT_mono (pairT_mono s.andE₁ s.andE₂) (le_refl _)) (le_refl _))
-
-theorem packed (F : PTm 2) (N x B : PTm n)
-    (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
-      le (entry (sequence F (Syn.shift N) (Syn.shift x)) (var 0)) (Syn.shift B))) :
-    Γ ⊢[PRAAx] le (sequence F N x) (limit N B) := by
-  refine pairT_mono (le_refl _) ?_
-  ipra_binduct_upto N using [stack]
-  · ipra_rw [stack_zero,stack_zero]
-    exact le_refl _
-  · ipra_step [ih,hj] using [stack]
-    have u := le_congr (sequence_decode F hj) (.eqRefl _) (h.allOpen.wk2.impE hj)
-    refine le_congr (stack_succ _ _ _).eqSymm (stack_succ _ _ _).eqSymm (pairT_mono ?_ ih)
-    simpa only [inst2,Syn.subst_var,Matrix.cons_val_one,Matrix.cons_val_zero,Syn.shift] using u
 
 theorem row_bound (G X N B i : PTm n) (hi : Γ ⊢[PRAAx] lt i N)
     (h : Γ ⊢[PRAAx] row (rightMap G X N N N) N B i) :

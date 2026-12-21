@@ -111,7 +111,7 @@ for a table indexed by a row and column.
 - [Paired words](PairedWords.lean) encode and recover two words of common length, their length and an auxiliary index. [Model bounds](MaximalContexts/WordBounds.lean) cover shorter words. [Sum padding](MaximalContexts/SumPadding.lean) extends a sum in a generated model when its tail vanishes.
 - [Power block padding](PowerBlockPadding.lean) places the selected entry last and preserves sums or products by padding with zeros or ones for any positive base.
 - [Sequence divisibility](SequenceDivisibility.lean) tests divisibility at every live index.
-- [Sequence code bounds](SequenceCaps.lean) show that extending a sequence can only increase its code. A uniform cap on the entries bounds the whole code by a constant sequence of any greater or equal length.
+- [Sequence code bounds](SequenceCaps.lean) show that extending a sequence can only increase its code. A uniform cap on the entries bounds the whole code by a constant sequence of any greater or equal length. Use `packed` for a bound at the original length, `sequence_le_cap` for a longer sequence and `limit_mono` to increase the cap.
 - [Sequence bounds](SequenceBounds.lean) bound both pair projections and every decoded entry by the code.
 - [Sequence products](SequenceProducts.lean) multiply decoded entries and detect nonzero factors. [Power blocks](PowerBlocks.lean) split blocks of length pʲ into a prefix and a last entry for any positive base.
 - [Counting and selecting bits](BitEnumeration.lean) uses a prefix sum to recover the index of each selected position. For arbitrary natural weights, `firstGoodUnit_of_sum_lt` finds a zero at a positive index below `N` if the total weight plus one is less than `N`.

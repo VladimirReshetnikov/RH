@@ -14,7 +14,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Foundations.SequenceCaps
 
 open_ipra
-open MasterCertificate (entry sequence sequence_decode stack stack_succ vectorCode vector_le_constant)
+open MasterCertificate (entry sequence sequence_decode stack stack_zero stack_succ vectorCode vector_le_constant)
 open RealizerComposition (sequence_mono)
 open SequenceBounds (second_projection_le)
 
@@ -43,6 +43,30 @@ theorem constant_sequence_le (x N M : PTm n) (h : Γ ⊢[PRAAx] le N M) :
     Γ ⊢[PRAAx] le (sequence (var 1) N x) (sequence (var 1) M x) :=
   sequence_mono_length (var 1) x N M h
 
+/-- The constant sequence used as an upper bound on codes of length `N`. -/
+def limit (N B : PTm n) := sequence (var 1) N B
+ipra_subst limit
+
+theorem limit_at (q : PTm n) {N i : PTm n} (hi : Γ ⊢[PRAAx] lt i N) :
+    Γ ⊢[PRAAx] entry (limit N q) i ≐ q := by
+  simpa [limit, inst2] using sequence_decode (var 1) (x := q) hi
+
+theorem head (q : PTm n) : Γ ⊢[PRAAx] entry (limit one q) zero ≐ q :=
+  limit_at q (le_refl one)
+
+theorem single (q : PTm n) :
+    Γ ⊢[PRAAx] limit one q ≐ pairT one (pairT q zero) := by
+  have e := stack_succ (Γ := Γ) (var 1) zero q
+  simp [inst2] at e
+  exact congrPairT (.eqRefl _) (e.eqTrans (congrPairT (.eqRefl _) (stack_zero _ _)))
+
+/-- Increasing the cap increases the code at the same length. -/
+theorem limit_mono (N : PTm n) {B C : PTm n} (h : Γ ⊢[PRAAx] le B C) :
+    Γ ⊢[PRAAx] le (limit N B) (limit N C) := by
+  refine sequence_mono (var 1) (var 1) N B C ?_
+  ipra_enter [_hi] with [h]
+  simpa [inst2] using h
+
 /-- An upper bound for the code of a vector of known length. -/
 theorem vector_le_cap {a b : ℕ} (v : Fin a → PTm n) (x : PTm n) (hab : a ≤ b)
     (hv : ∀ i, Γ ⊢[PRAAx] le (v i) x) :
@@ -57,5 +81,15 @@ theorem sequence_le_cap (f : PTm 2) (N x M cap : PTm n) (hN : Γ ⊢[PRAAx] le N
     Γ ⊢[PRAAx] le (sequence f N x) (sequence (var 1) M cap) := by
   refine le_trans (sequence_mono f (var 1) N x cap (.allI (.impI ?_))) (constant_sequence_le cap N M hN)
   simpa [inst2] using le_congr (sequence_decode f (N := Syn.shift N) (x := Syn.shift x) Prf.hyp0) (.eqRefl _) h
+
+/-- A bound on decoded entries gives a bound on the generated sequence code. -/
+theorem packed (F : PTm 2) (N x B : PTm n)
+    (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
+      le (entry (sequence F (Syn.shift N) (Syn.shift x)) (var 0)) (Syn.shift B))) :
+    Γ ⊢[PRAAx] le (sequence F N x) (limit N B) :=
+  sequence_le_cap F N x N B (le_refl N) (h.allOpen.wk.impE Prf.hyp0)
+
+#print axioms packed
+#print axioms limit_mono
 
 end LeanProofs.IPRA.Foundations.SequenceCaps

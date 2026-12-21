@@ -11,13 +11,14 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborColumn
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (sequence subst_sequence entry subst_entry
-  sequence_decode stack_zero stack_succ)
+open LeanProofs.IPRA.Foundations.MasterCertificate (sequence subst_sequence sequence_decode sequence_congr)
+open LeanProofs.IPRA.Foundations.RealizerComposition (sequence_mono)
+open LeanProofs.IPRA.Foundations.SequenceCaps (limit subst_limit limit_mono)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr sequence_congr_bounded)
 open GaussianTranslatedNonconstant (recode subst_recode recode_eq recode_canonical)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open SpreadNeighborIntegral (integer subst_integer)
-open SpreadNeighborCodeBound (limit subst_limit scalar subst_scalar packed)
+open SpreadNeighborCodeBound (scalar subst_scalar)
 open SpreadNeighborCancellation (equal subst_equal at_entry)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -36,9 +37,7 @@ theorem row_at (X i : PTm n) :
     inst2 row i X = limit one (recode (cell X i zero)) := by
   simp [inst2,row]
 
-theorem head (q : PTm n) : Γ ⊢[PRAAx] entry (limit one q) zero ≐ q := by
-  have e := sequence_decode (Γ := Γ) (var 1) (x := q) (N := one) (i := zero) (le_refl _)
-  simpa [inst2,limit] using e
+export LeanProofs.IPRA.Foundations.SequenceCaps (head single)
 
 variable {X Y N i : PTm n}
 
@@ -58,7 +57,7 @@ theorem determines (h : Γ ⊢[PRAAx] equal X Y N one) :
   refine sequence_congr_bounded row row N X Y ?_
   ipra_enter [hi] with [h] using [subst_equal]
   rw [row_at,row_at]
-  ipra_rw [at_entry h hi (show _ ⊢[PRAAx] lt zero one from le_refl one)] using [subst_limit]
+  exact sequence_congr (var 1) (.eqRefl one) (at_entry h hi (show _ ⊢[PRAAx] lt zero one from le_refl one))
 
 theorem at_index (h : Γ ⊢[PRAAx] integral X N) (hi : Γ ⊢[PRAAx] lt i N) :
     Γ ⊢[PRAAx] integer (cell X i zero) := by
@@ -74,24 +73,16 @@ theorem idempotent (X N : PTm n) :
   refine sequence_congr_bounded row row N (canonical X N) X ?_
   ipra_enter [hi] using [subst_canonical]
   rw [row_at,row_at]
-  ipra_rw [recoded _ hi] using [subst_limit]
-
-theorem single (q : PTm n) :
-    Γ ⊢[PRAAx] limit one q ≐ pairT one (pairT q zero) := by
-  have e := stack_succ (Γ := Γ) (var 1) zero q
-  simp [inst2] at e
-  exact congrPairT (.eqRefl _) (e.eqTrans (congrPairT (.eqRefl _) (stack_zero _ _)))
+  exact sequence_congr (var 1) (.eqRefl one) (recoded _ hi)
 
 theorem bounded (X N C : PTm n)
     (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
       le (recode (cell (Syn.shift X) (var 0) zero)) (scalar (Syn.shift C)))) :
     Γ ⊢[PRAAx] le (canonical X N) (bound N C) := by
-  refine packed row _ _ _ ?_
-  ipra_enter [hi] using [subst_sequence,subst_limit,subst_scalar]
-  have e := sequence_decode row (x := Syn.shift X) hi
-  rw [row_at] at e
-  exact le_congr (e.eqTrans (single _)).eqSymm (single _).eqSymm
-    (pairT_mono (le_refl _) (pairT_mono (h.allOpen.wk.impE hi) (le_refl _)))
+  refine sequence_mono row (var 1) N X (limit one (scalar C)) ?_
+  ipra_enter [hi] using [subst_limit, subst_scalar]
+  rw [row_at]
+  exact limit_mono one (h.allOpen.wk.impE hi)
 
 #print axioms determines
 #print axioms bounded
