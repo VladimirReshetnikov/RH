@@ -62,29 +62,23 @@ open LeanProofs.ConciseIPRA
 open Syn
 open scoped Fm
 open LeanProofs.ConciseIPRA.PTm (zero succ)
-open LeanProofs.IPRA.PTm (monus pred num)
+open LeanProofs.IPRA.PTm (monus)
 
-open LeanProofs.IPRA.Analysis.GaussianRationalHorner
-  (qzero qadd qmul canonical qadd_canonical qmul_canonical)
-open LeanProofs.IPRA.Analysis.GaussianRationalMetric
-  (qnegative qsub bounded distanceBounded qnegative_canonical qsub_canonical)
-open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision
-  (qadd_congr qmul_congr qsub_congr qzero_add qzero_canonical)
+open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qadd qmul canonical)
+open LeanProofs.IPRA.Analysis.GaussianRationalMetric (qnegative qsub bounded distanceBounded)
+open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qadd_congr qmul_congr qzero_add)
 open LeanProofs.IPRA.Analysis.GaussianReciprocalHorner
   (qadd_zero_right)
 open LeanProofs.IPRA.Analysis.GaussianRationalCoefficientScaling (qmul_add)
 open LeanProofs.IPRA.Analysis.GaussianRationalPowerAlgebra (qmul_commutative)
-open LeanProofs.IPRA.Analysis.GaussianRationalNaturalScale
-  (natScale naturalPoint natScale_as_product natScale_congr natScale_canonical)
+open LeanProofs.IPRA.Analysis.GaussianRationalNaturalScale (natScale naturalPoint natScale_as_product)
 open LeanProofs.IPRA.Analysis.GaussianTranslatedNonconstant (recode recode_congr)
 open LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum
-  (sum sum_canonical sum_zero sum_succ sum_congr_bounded sum_index_congr termsEqual
-    sum_shift_first addBody inst2_addBody sum_add multiplyBody multiply_body_at sum_multiply)
+  (sum sum_canonical sum_zero sum_succ sum_congr_bounded sum_index_congr termsEqual sum_shift_first addBody
+   sum_add multiplyBody multiply_body_at sum_multiply)
 open LeanProofs.IPRA.Analysis.GaussianRationalFubini
-  (rowBody columnBody row_entry column_entry row column row_zero column_zero row_succ column_succ
-    rowSumBody columnSumBody row_sum_at column_sum_at rowFirst columnFirst
-    zero_body_sum row_first_zero_rows column_first_zero_columns
-    row_first_zero_columns column_first_zero_rows row_first_succ column_first_succ fubini)
+  (rowBody columnBody row_entry column_entry row column row_zero column_zero row_succ column_succ rowSumBody
+   columnSumBody row_sum_at column_sum_at rowFirst columnFirst zero_body_sum)
 open LeanProofs.IPRA.Analysis.GaussianRationalPermutationSum
   (recodeBody inst2_recodeBody sum_recode mappedBody inst2_mappedBody)
 open LeanProofs.IPRA.Analysis.GaussianRationalFiniteProduct (offset_at)
@@ -92,13 +86,11 @@ open LeanProofs.IPRA.Analysis.GaussianInverseBinomialRows
   (leftBody rightBody pairAddBody inst2_leftBody inst2_rightBody pair_add_at pair_sum_add
     negative_congr)
 open LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums
-  (sum_split zeroTerms sum_zero_of_terms deltaBody deltaSum delta_body_at
-    minusOne negative_as_minusOne negativeBody negative_body_at sum_negative)
+  (zeroTerms sum_zero_of_terms deltaBody deltaSum delta_body_at minusOne negative_as_minusOne negativeBody
+   negative_body_at sum_negative)
 open LeanProofs.IPRA.Analysis.GaussianRationalFiberVandermonde (delta)
 open LeanProofs.IPRA.Analysis.GaussianRationalReciprocal (bound_congr)
-open LeanProofs.IPRA.Analysis.GaussianCoefficientNameBounds (bounded_radius_mono)
-open LeanProofs.IPRA.Analysis.GaussianRationalDistanceOrder
-  (distance_congr distance_radius_mono)
+open LeanProofs.IPRA.Analysis.GaussianRationalDistanceOrder (distance_congr)
 
 /-! ## Section 1: Pure Kernel Helper Lemmas -/
 
@@ -1640,46 +1632,8 @@ private def enterAndSimplifyShift (innerGoal : MVarId) (numImps : Nat)
     if seen.contains nm then
       throwErrorAt id "QSumTactics: duplicate carried hypothesis name `{nm}`"
     seen := seen.insert nm
-  let assertItems ← innerGoal.withContext do
-    let curTy ← withTransparency .reducible (whnf (← innerGoal.getType))
-    let (axExpr, ctxExpr) ← match curTy.getAppFn.constName?, curTy.getAppArgs with
-      | some ``LeanProofs.ConciseIPRA.Prf, #[_, _, axExpr, _, ctxExpr, _] => pure (axExpr, ctxExpr)
-      | _, _ => throwError "QSumTactics: unexpected inner goal type `{curTy}`"
-    let mut cur := ctxExpr
-    let mut premises : Array Expr := #[]
-    let mut tails : Array Expr := #[]
-    for _ in [:numImps] do
-      let curW ← whnf cur
-      match curW.getAppFn.constName?, curW.getAppArgs with
-      | some ``List.cons, #[_, hd, tl] =>
-        premises := premises.push hd
-        tails := tails.push tl
-        cur := tl
-      | _, _ => throwError "QSumTactics: expected {numImps} premises in `{curW}`"
-    let mut items : Array (Name × Expr × Expr) := #[]
-    -- `premises[0]` is the innermost (top of list) premise, `premises[numImps - 1]` is the outermost!
-    -- `pIdents[0]` corresponds to the outermost implication (`premises[numImps - 1]`).
-    for i in [:pIdents.size] do
-      if i < numImps then
-        let idx := numImps - 1 - i
-        let mut acc ← mkAppM ``LeanProofs.IPRA.BinderTactics.hyp0With
-          #[axExpr, tails[idx]!, premises[idx]!]
-        for step in [:idx] do
-          let jIdx := idx - 1 - step
-          acc ← mkAppM ``LeanProofs.IPRA.BinderTactics.wkWith #[premises[jIdx]!, acc]
-        items := items.push (pIdents[i]!.getId, ← inferType acc, acc)
-    for (id, valExpr) in carried do
-      let mut acc ← mkAppM ``LeanProofs.ConciseIPRA.Prf.shift #[valExpr]
-      for step in [:numImps] do
-        let jIdx := numImps - 1 - step
-        acc ← mkAppM ``LeanProofs.IPRA.BinderTactics.wkWith #[premises[jIdx]!, acc]
-      items := items.push (id.getId, ← inferType acc, acc)
-    return items
-  let mut curGoal := innerGoal
-  for (nm, ty, pf) in assertItems do
-    curGoal ← curGoal.assert nm ty pf
-    let (_, next) ← curGoal.intro1P
-    curGoal := next
+  let curGoal ← LeanProofs.IPRA.BinderTactics.introduceProofs "QSumTactics"
+    innerGoal 1 numImps pIdents carried
   let origGoals ← getGoals
   setGoals [curGoal]
   let locTerms : Array (TSyntax [`term, ``Lean.Parser.Tactic.locationType]) :=

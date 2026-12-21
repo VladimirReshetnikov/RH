@@ -113,6 +113,87 @@ end LeanProofs.IPRA
 
 /-! ## Tactics -/
 
+namespace LeanProofs.IPRA.BinderTactics
+open Lean Meta
+
+/-- Enter the first `count` implications, opening intervening universals. A zero
+count opens just the leading universals. Return the number of shifts needed. -/
+def openBinders (tactic : String) (goal : MVarId) (count : Nat) : MetaM (MVarId × Nat) := do
+  let mut g := goal
+  let mut shifts := 0
+  let mut imps := 0
+  while count == 0 || imps < count do
+    let head : Option Name ← g.withContext do
+      let some φ := (← whnfR (← g.getType)).getAppArgs[5]? | return none
+      return (← whnf φ).getAppFn.constName?
+    if head == some ``LeanProofs.ConciseIPRA.Fm.all then
+      let [next] ← g.applyConst ``LeanProofs.ConciseIPRA.Prf.allI
+        | throwError "{tactic}: unexpected subgoals from `Prf.allI`"
+      g := next
+      shifts := shifts + 1
+    else if count != 0 && head == some ``LeanProofs.ConciseIPRA.Fm.imp then
+      let [next] ← g.applyConst ``LeanProofs.ConciseIPRA.Prf.impI
+        | throwError "{tactic}: unexpected subgoals from `Prf.impI`"
+      g := next
+      imps := imps + 1
+    else break
+  if imps < count then
+    throwError "{tactic}: expected {count} implication(s), found only {imps}"
+  return (g, shifts)
+
+/-- Introduce the first named premises and carry proofs from the outer context.
+Names follow implication order. The context stores the newest premise first.
+Sum tactics can omit names for some or all of the new premises. -/
+def introduceProofs (tactic : String) (goal : MVarId) (shifts numImps : Nat)
+    (names : Array Ident) (carried : Array (Ident × Expr)) : MetaM MVarId := do
+  let items ← goal.withContext do
+    let ty ← whnfR (← goal.getType)
+    let (ax, ctx) ← match ty.getAppFn.constName?, ty.getAppArgs with
+      | some ``LeanProofs.ConciseIPRA.Prf, #[_, _, ax, _, ctx, _] => pure (ax, ctx)
+      | _, _ => throwError "{tactic}: unexpected inner goal type {ty}"
+    let mut tail := ctx
+    let mut premises : Array Expr := #[]
+    let mut tails : Array Expr := #[]
+    for _ in [:numImps] do
+      -- Opening a later universal can wrap this cons in a context shift.
+      let cons ← whnf tail
+      match cons.getAppFn.constName?, cons.getAppArgs with
+      | some ``List.cons, #[_, hd, tl] =>
+        premises := premises.push hd
+        tails := tails.push tl
+        tail := tl
+      | _, _ => throwError "{tactic}: expected {numImps} pushed premises in {ctx}"
+    let weaken : Expr → Nat → MetaM Expr := fun pf count => do
+      let mut acc := pf
+      for i in [:count] do
+        acc ← mkAppM ``wkWith #[premises[count - 1 - i]!, acc]
+      pure acc
+    let mut items : Array (Name × Expr × Expr) := #[]
+    for id in names, i in [:numImps] do
+      let j := numImps - 1 - i
+      let pf ← mkAppM ``hyp0With #[ax, tails[j]!, premises[j]!]
+      let acc ← weaken pf j
+      items := items.push (id.getId, ← inferType acc, acc)
+    for (id, pf) in carried do
+      let mut shifted := pf
+      for _ in [:shifts] do
+        shifted ← mkAppM ``LeanProofs.ConciseIPRA.Prf.shift #[shifted]
+      let acc ← weaken shifted numImps
+      -- Keep let-bound contexts identical when simp fuses nested maps.
+      let .app (.app prf actual) φ ← whnfR (← inferType acc)
+        | throwErrorAt id "{tactic}: expected a carried derivation"
+      unless ← isDefEq actual ctx do
+        throwErrorAt id "{tactic}: carried derivation has context {actual}, expected {ctx}"
+      items := items.push (id.getId, mkApp2 prf ctx φ, acc)
+    return items
+  let mut g := goal
+  for (nm, ty, pf) in items do
+    let (_, next) ← (← g.assert nm ty pf).intro1P
+    g := next
+  return g
+
+end LeanProofs.IPRA.BinderTactics
+
 /-- A carried derivation specification for `ipra_enter`: either `h` (reusing the same name)
 or `h' := expr` (introducing `expr` under name `h'` after shifting and weakening). -/
 declare_syntax_cat ipraCarry
@@ -181,78 +262,9 @@ elab_rules : tactic
             throwErrorAt id "ipra_enter: carried `{id.getId}` is not an object-language derivation (`Prf`), got `{valTy}`"
           return (id, valExpr)
         return (carried, ())
-      let mut curMVar := origMVar
-      let mut numAlls : Nat := 0
-      let mut numImps : Nat := 0
-      while (if pIdents.isEmpty then true else numImps < pIdents.size) do
-        let step? ← curMVar.withContext do
-          let ty ← whnfR (← curMVar.getType)
-          let some phi := ty.getAppArgs[5]? | return none
-          let phiW ← whnf phi
-          if phiW.isAppOf ``LeanProofs.ConciseIPRA.Fm.all then
-            return some true
-          else if !pIdents.isEmpty && phiW.isAppOf ``LeanProofs.ConciseIPRA.Fm.imp then
-            return some false
-          else
-            return none
-        match step? with
-        | some true =>
-          let [next] ← curMVar.applyConst ``LeanProofs.ConciseIPRA.Prf.allI
-            | throwError "ipra_enter: `Prf.allI` produced unexpected subgoals"
-          curMVar := next
-          numAlls := numAlls + 1
-        | some false =>
-          let [next] ← curMVar.applyConst ``LeanProofs.ConciseIPRA.Prf.impI
-            | throwError "ipra_enter: `Prf.impI` produced unexpected subgoals"
-          curMVar := next
-          numImps := numImps + 1
-        | none => break
-      if !pIdents.isEmpty && numImps < pIdents.size then
-        throwError "ipra_enter: expected {pIdents.size} implication(s), found only {numImps}"
-      let assertItems ← curMVar.withContext do
-        let curTy ← whnfR (← curMVar.getType)
-        let (axExpr, ctxExpr) ← match curTy.getAppFn.constName?, curTy.getAppArgs with
-          | some ``LeanProofs.ConciseIPRA.Prf, #[_, _, axExpr, _, ctxExpr, _] => pure (axExpr, ctxExpr)
-          | _, _ => throwError "ipra_enter: unexpected inner goal type {curTy}"
-        let mut cur := ctxExpr
-        let mut premises : Array Expr := #[]
-        let mut tails : Array Expr := #[]
-        for _ in [:numImps] do
-          let curW ← whnf cur
-          match curW.getAppFn.constName?, curW.getAppArgs with
-          | some ``List.cons, #[_, hd, tl] =>
-            premises := premises.push hd
-            tails := tails.push tl
-            cur := tl
-          | _, _ => throwError "ipra_enter: expected `{numImps}` pushed premises in context {curW}"
-        let mut items : Array (Name × Expr × Expr) := #[]
-        for i in [:numImps] do
-          let idx := numImps - 1 - i
-          let mut acc ← mkAppM ``LeanProofs.IPRA.BinderTactics.hyp0With #[axExpr, tails[idx]!, premises[idx]!]
-          for step in [:idx] do
-            let jIdx := idx - 1 - step
-            acc ← mkAppM ``LeanProofs.IPRA.BinderTactics.wkWith #[premises[jIdx]!, acc]
-          items := items.push (pIdents[i]!.getId, ← inferType acc, acc)
-        for (id, valExpr) in carried do
-          let mut acc := valExpr
-          for _ in [:numAlls] do
-            acc ← mkAppM ``LeanProofs.ConciseIPRA.Prf.shift #[acc]
-          for step in [:numImps] do
-            let jIdx := numImps - 1 - step
-            acc ← mkAppM ``LeanProofs.IPRA.BinderTactics.wkWith #[premises[jIdx]!, acc]
-          -- A let-bound context and its expansion agree definitionally, but
-          -- simp can fuse nested maps on only the expanded side. Give every
-          -- carried proof the goal's context before simplifying them together.
-          let .app (.app prf ctx) φ ← whnfR (← inferType acc)
-            | throwErrorAt id "ipra_enter: expected a carried derivation"
-          unless ← isDefEq ctx ctxExpr do
-            throwErrorAt id "ipra_enter: carried derivation has context {ctx}, expected {ctxExpr}"
-          items := items.push (id.getId, mkApp2 prf ctxExpr φ, acc)
-        return items
-      for (nm, ty, pf) in assertItems do
-        curMVar ← curMVar.assert nm ty pf
-        let (_, next) ← curMVar.intro1P
-        curMVar := next
+      let (inner, numAlls) ← LeanProofs.IPRA.BinderTactics.openBinders "ipra_enter" origMVar pIdents.size
+      let curMVar ← LeanProofs.IPRA.BinderTactics.introduceProofs "ipra_enter" inner numAlls
+        pIdents.size pIdents carried
       replaceMainGoal [curMVar]
       if numAlls > 0 || !userLs.isEmpty then
         let locTerms : Array (TSyntax [`term, ``Lean.Parser.Tactic.locationType]) :=

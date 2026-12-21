@@ -1073,10 +1073,10 @@ elab_rules : tactic
       let pIdents : Array Ident := match ps with | some ps => ps.getElems | none => #[]
       let userLs := match ls with | some ls => ls.getElems | none => #[]
       let origMVar :: restGoals ← getGoals | throwNoGoalsToBeSolved
-      let (origT, origInst, origAx, origN, origCtx) ← origMVar.withContext do
-        let some (t, iS, ax, n, Γ, _) ← parsePrfExpr? (← origMVar.getType)
+      let (origAx, origN, origCtx) ← origMVar.withContext do
+        let some (_, _, ax, n, Γ, _) ← parsePrfExpr? (← origMVar.getType)
           | throwError "ipra_enter_only: expected a `Prf` goal, got `{← origMVar.getType}`"
-        pure (t, iS, ax, n, Γ)
+        pure (ax, n, Γ)
       let mut seen : NameSet := {}
       for id in pIdents do
         let nm := id.getId
@@ -1123,71 +1123,14 @@ elab_rules : tactic
               carriedArr := carriedArr.push (id, valExpr, φ')
           | _ => throwUnsupportedSyntax
         return (carriedArr, toClear)
-      let mut curMVar := origMVar
-      let mut numAlls : Nat := 0
-      let mut numImps : Nat := 0
-      while (if pIdents.isEmpty then true else numImps < pIdents.size) do
-        let step? ← curMVar.withContext do
-          let ty ← whnfR (← curMVar.getType)
-          let some phi := ty.getAppArgs[5]? | return none
-          let phiW ← whnf phi
-          if phiW.isAppOf ``LeanProofs.ConciseIPRA.Fm.all then return some true
-          else if !pIdents.isEmpty && phiW.isAppOf ``LeanProofs.ConciseIPRA.Fm.imp then return some false
-          else return none
-        match step? with
-        | some true =>
-          let [next] ← curMVar.applyConst ``LeanProofs.ConciseIPRA.Prf.allI
-            | throwError "ipra_enter_only: `Prf.allI` produced unexpected subgoals"
-          curMVar := next
-          numAlls := numAlls + 1
-        | some false =>
-          let [next] ← curMVar.applyConst ``LeanProofs.ConciseIPRA.Prf.impI
-            | throwError "ipra_enter_only: `Prf.impI` produced unexpected subgoals"
-          curMVar := next
-          numImps := numImps + 1
-        | none => break
-      if !pIdents.isEmpty && numImps < pIdents.size then
-        throwError "ipra_enter_only: expected {pIdents.size} implication(s), found only {numImps}"
-      let assertItems ← curMVar.withContext do
-        let curTy ← whnfR (← curMVar.getType)
-        let some (tExpr, iExpr, axExpr, nExpr, ctxExpr, _) ← parsePrfExpr? curTy
-          | throwError "ipra_enter_only: unexpected inner goal type `{curTy}`"
-        let _ := (origT, origInst, tExpr, iExpr, nExpr)
-        let mut cur := ctxExpr
-        let mut premises : Array Expr := #[]
-        let mut tails : Array Expr := #[]
-        for _ in [:numImps] do
-          -- An intervening quantifier wraps earlier premises in `List.map Fm.shift`.
-          -- Expose the cons just as `ipra_enter` does, keeping the goal untouched.
-          let some (hd, tl) ← peelListCons? (← whnf cur)
-            | throwError "ipra_enter_only: expected `{numImps}` pushed premises in `{cur}`"
-          premises := premises.push hd
-          tails := tails.push tl
-          cur := tl
-        let mut items : Array (Name × Expr × Expr) := #[]
-        for i in [:numImps] do
-          let idx := numImps - 1 - i
-          let mut acc ← mkAppM ``LeanProofs.IPRA.BinderTactics.hyp0With #[axExpr, tails[idx]!, premises[idx]!]
-          for step in [:idx] do
-            let jIdx := idx - 1 - step
-            acc ← mkAppM ``LeanProofs.IPRA.BinderTactics.wkWith #[premises[jIdx]!, acc]
-          items := items.push (pIdents[i]!.getId, ← inferType acc, acc)
-        for (id, valExpr, initφ) in carried do
-          let mut acc := valExpr
-          if numAlls == 1 then
-            acc ← shiftPrfClean origAx acc initφ
-          else
-            for _ in [:numAlls] do
-              acc ← mkAppM ``LeanProofs.ConciseIPRA.Prf.shift #[acc]
-          for step in [:numImps] do
-            let jIdx := numImps - 1 - step
-            acc ← mkAppM ``LeanProofs.IPRA.BinderTactics.wkWith #[premises[jIdx]!, acc]
-          items := items.push (id.getId, ← inferType acc, acc)
-        return items
-      for (nm, ty, pf) in assertItems do
-        curMVar ← curMVar.assert nm ty pf
-        let (_, next) ← curMVar.intro1P
-        curMVar := next
+      let (inner, numAlls) ← BinderTactics.openBinders "ipra_enter_only" origMVar pIdents.size
+      -- Use the dedicated equality and order shift lemmas for a single binder.
+      let proofs ← inner.withContext do
+        carried.mapM fun (id, pf, φ) => do
+          if numAlls == 1 then return (id, ← shiftPrfClean origAx pf φ)
+          return (id, pf)
+      let mut curMVar ← BinderTactics.introduceProofs "ipra_enter_only" inner
+        (if numAlls == 1 then 0 else numAlls) pIdents.size pIdents proofs
       if !clearIds.isEmpty then
         curMVar ← curMVar.tryClearMany clearIds
       setGoals (curMVar :: restGoals)

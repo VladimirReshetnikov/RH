@@ -25,6 +25,13 @@ quantifiers. Use [`ipra_enter`](BinderTactics.lean) and
 [`ipra_scope`](LogicTactics.lean) separately if the numbers of premises and
 quantifiers differ, or to name the shift function and context.
 
+Use `ipra_enter_only [hi] with [h]` to simplify the two new hypotheses
+while preserving the goal's formula. Both entry tactics and the
+[finite-sum tactics](../Analysis/RationalArithmetic/FiniteSums/QSumTactics.lean)
+carry proofs through every new assumption, including unnamed ones. A proof
+can use a local name for the context even when the goal spells it out.
+[These examples](../Checks/BinderTacticsTests.lean) cover both directions.
+
 ## Chaining derivations
 
 [`ipra_chain`](Chain.lean) takes the steps of a proof in order. For equalities,

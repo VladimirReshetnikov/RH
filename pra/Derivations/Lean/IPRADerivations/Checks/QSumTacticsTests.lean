@@ -337,6 +337,17 @@ theorem test_cut_modes {n : ℕ} {Γ : List (Fm PTm n)}
   · ipra_qsum_cut [hi]
     exact hHead (Syn.shift A) (var 0) (Syn.shift x) hi
 
+-- Both tail bounds are anonymous. The carried proof must still cross
+-- both, even when its context is hidden by a local definition.
+private example {n : ℕ} {Γ : List (Fm PTm n)} (A X x : PTm (n + 1))
+    (hAX : Γ.map Fm.shift ⊢[PRAAx] le A X)
+    (hx : Γ.map Fm.shift ⊢[PRAAx] x ≐ qzero) :
+    Γ.map Fm.shift ⊢[PRAAx] sum (var 1) X x ≐ sum (var 1) A x := by
+  let Δ := Γ.map Fm.shift
+  have h : Δ ⊢[PRAAx] x ≐ qzero := hx
+  ipra_qsum_cut from hAX with [h]
+  simpa [inst2] using h
+
 end CutTests
 
 /-! ## 6. `ipra_qsum_dist` / `ipra_qsum_bound` Tests -/
