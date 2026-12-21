@@ -236,6 +236,7 @@ import IPRADerivations.Analysis.Exponential.FiniteSeries.ScalarSeries.FactorialP
 import IPRADerivations.Analysis.FiniteOperations.FiniteProducts.WeierstrassProduct
 import IPRADerivations.Analysis.Inequalities.NormedProducts
 import IPRADerivations.Analysis.Inequalities.NormedRingEstimates
+import IPRADerivations.Analysis.Inequalities.Weighted.RationalAMGM
 import IPRADerivations.Analysis.Inequalities.Weighted.WeightedCauchySchwarz
 import IPRADerivations.Analysis.Inequalities.Weighted.SecondMomentSelection
 import IPRADerivations.Analysis.Exponential.FiniteSeries.BinomialComparison.BinomialExponentialGap

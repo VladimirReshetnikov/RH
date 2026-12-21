@@ -2,7 +2,13 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **42 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive analytic inequalities: nonnegative arithmetic, contraction, positive-radius, and weighted AM–GM / Cauchy–Schwarz comparisons.
+This directory contains **43 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive analytic inequalities: nonnegative arithmetic, contraction, positive-radius, and weighted AM–GM / Cauchy–Schwarz comparisons.
+
+[Rational AM–GM](Weighted/RationalAMGM.lean) proves
+`m^m · ∏ fᵢ ≤ (∑ fᵢ)^m` for a list of `m` nonnegative rationals.
+The step clears the denominators of the current sum and the new
+entry, then applies the [natural-number inequality](Weighted/WeightedAMGM.lean)
+with a common denominator. The proof includes the empty list.
 
 [Normed ring estimates](NormedRingEstimates.lean) combine bounds on two factors and their changes into a bound on the change of their product. They also bound the error in a comparison with a product when both samples are approximate.
 
@@ -18,7 +24,7 @@ uses natural powers to combine a unit bound and an inverse-square bound.
 | `Contraction/` | 7 | Exact and inexact contraction inequalities. |
 | `NonnegativeArithmetic/` | 23 | Nonnegative arithmetic, [tuple coverage](NonnegativeArithmetic/TupleCoverage.lean), [weighted coverage](NonnegativeArithmetic/TupleWeights.lean), [monotonicity of marked word counts](NonnegativeArithmetic/TupleMonotonicity.lean), [individual widths from a product bound](NonnegativeArithmetic/ProductWidths.lean), [rounding to whole periods](NonnegativeArithmetic/RetainedBlocks.lean), [room for power-sized periods](NonnegativeArithmetic/PowerPeriodRoom.lean), [rounding a group count](NonnegativeArithmetic/PeriodicGroups.lean), [dyadic bounds for products](NonnegativeArithmetic/DyadicBounds.lean), [dyadic polynomial bounds](NonnegativeArithmetic/DyadicPolynomialBound.lean), [power bounds for weighted squares](NonnegativeArithmetic/ProductPowerBound.lean), [cost of the complement](NonnegativeArithmetic/ComplementCost.lean), and [geometric decay log budgets](NonnegativeArithmetic/GeometricDecayLogBudget.lean). |
 | `PositiveRadius/` | 2 | Positive-radius apartness and lower bounds. |
-| `Weighted/` | 3 | Weighted AM–GM and Cauchy–Schwarz inequalities. |
+| `Weighted/` | 4 | Weighted AM–GM and Cauchy–Schwarz inequalities. |
 | `WeightedComparison/` | 5 | Weighted comparison bounds. |
 
 ## Catalog and related ledgers

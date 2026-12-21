@@ -1,3 +1,4 @@
+import IPRADerivations.Core.RewriteTactics
 import IPRADerivations.Analysis.RationalArithmetic.Powers.PowerIncrement
 import IPRADerivations.Core.OrderCertificates
 import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.LocalFactor
@@ -35,7 +36,6 @@ open_ipra
 open LeanProofs.IPRA.Algebra.PowerDifference (gd power_diff gd_le)
 open LeanProofs.IPRA.Analysis.PowerIncrement (power_inc_lower)
 open LeanProofs.IPRA.AnalyticNumberTheory.LocalFactor (pw_mul_base)
-open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (pw_pos')
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -106,6 +106,17 @@ theorem one_step :
   exact .orE (le_total X (𝔫 * v)) (step_ge Prf.hyp0) (step_le Prf.hyp0)
 
 end step
+
+/-- Adding a final value to a prefix of any length. At length zero the bound is `v ≤ X + v`. -/
+theorem one_step_all (k X v : PTm n) :
+    Γ ⊢[PRAAx] le (pw (succ k) (succ k) * (pw X k * v)) (pw k k * pw (X + v) (succ k)) := by
+  refine (zero_or_succ k).orE ?_ ?_
+  · have hz : (k ≐ zero) :: Γ ⊢[PRAAx] k ≐ zero := Prf.hyp0
+    ipra_rw [hz, pw_one, pw_zero, pw_zero, pw_one, one_mul, one_mul, one_mul] using [pw]
+    exact le_add_left v X
+  · have hs : (k ≐ succ (pred k)) :: Γ ⊢[PRAAx] k ≐ succ (pred k) := Prf.hyp0
+    ipra_rw [hs] using [pw]
+    exact one_step
 
 /-! ## The induction on the second weight -/
 
