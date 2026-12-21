@@ -43,9 +43,9 @@ def ranges (C : FrameCode) (tag : PTm 2) (N x R b r f : PTm n) :=
     C.fits (var 0) (Syn.shift x) (Syn.shift R)
       (pw (Syn.shift b) (frameExponent (Syn.shift r) (inst2 tag (var 0) (Syn.shift x)) (Syn.shift f))))
 
-ipra_subst separates [Syn.shift_subst,Syn.subst_shift]
+ipra_subst separates
 ipra_subst fits
-ipra_subst ranges [Syn.shift_subst,Syn.subst_shift,subst_fits,frameExponent]
+ipra_subst ranges [frameExponent]
 
 theorem key_at (C : FrameCode) (i x : PTm n) :
     inst2 C.key i x = pairT (inst2 C.mark i x)

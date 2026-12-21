@@ -39,8 +39,8 @@ def frameCode (C : PTm 2) : PTm 2 :=
   let rd := sndT (var 1)
   packed (bucket C) (sndT ce) (pairT (pairT (var 0) (fstT ce)) (sndT rd)) (fstT rd)
 
-ipra_subst insideAt [Syn.subst_shift,Syn.shift_subst]
-ipra_subst inside [Syn.subst_shift,Syn.shift_subst,subst_insideAt]
+ipra_subst insideAt
+ipra_subst inside
 ipra_subst data
 
 theorem inside_at (h : Γ ⊢[PRAAx] inside C N c e radix δ)

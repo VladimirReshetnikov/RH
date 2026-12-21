@@ -22,7 +22,7 @@ private def unitSlots (A : PTm 2) (q d f z g : PTm n) :=
   Fm.all (lt (var 0) (Syn.shift f) ⟶
     unitAt A (Syn.shift q) (Syn.shift d) (Syn.shift z) (Syn.shift g) (var 0))
 
-ipra_subst unitSlots [Syn.shift_subst,Syn.subst_shift,subst_unitAt]
+ipra_subst unitSlots
 
 theorem unit_at (h : Γ ⊢[PRAAx] units A G q d f z)
     (hg : Γ ⊢[PRAAx] lt g G) (hj : Γ ⊢[PRAAx] lt j f) :
@@ -81,7 +81,7 @@ def composes (A D : PTm 2) (q d z g s h j : PTm n) :=
   let act := fun R a x => valAt R (Syn.shift q) (Syn.shift d) (Syn.shift a) (Syn.shift j) w x
   Fm.all (lt (var 0) (pw (Syn.shift q) (Syn.shift d)) ⟶ act D g (act A s (var 0)) ≐ act A h (var 0))
 
-ipra_subst composes [Syn.shift_subst,Syn.subst_shift,pw,subst_valAt]
+ipra_subst composes [pw]
 
 private theorem compose_at (mul : Γ ⊢[PRAAx] composes A D q d z g s h j) (hv : Γ ⊢[PRAAx] lt v (pw q d)) :
     Γ ⊢[PRAAx] valAt D q d g j z (valAt A q d s j z v) ≐ valAt A q d h j z v := by

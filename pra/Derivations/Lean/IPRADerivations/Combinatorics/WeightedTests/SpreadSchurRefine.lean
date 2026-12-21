@@ -31,8 +31,8 @@ def refines (tag addr frame F : PTm 2) (N z a h u : PTm n) :=
   Fm.all (lt (var 0) (Syn.shift N) ⟶ refinesAt tag addr frame F
     (Syn.shift N) (Syn.shift z) (Syn.shift a) (Syn.shift h) (Syn.shift u) (var 0))
 
-ipra_subst refinesAt [Syn.shift_subst,Syn.subst_shift]
-ipra_subst refines [Syn.shift_subst,Syn.subst_shift,subst_refinesAt]
+ipra_subst refinesAt
+ipra_subst refines
 
 theorem identify (hF : Γ ⊢[PRAAx] refines tag addr frame F N z a h u)
     (hi : Γ ⊢[PRAAx] lt i N) (hj : Γ ⊢[PRAAx] lt j N)

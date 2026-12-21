@@ -27,8 +27,8 @@ def bounded (tag addr W K : PTm 2) (N J L z a x y D B : PTm n) :=
   Fm.all (lt (var 0) (Syn.shift J) ⟶ row tag addr W K (Syn.shift N) (Syn.shift L)
     (Syn.shift z) (Syn.shift a) (Syn.shift x) (Syn.shift y) (Syn.shift D) (Syn.shift B) (var 0))
 
-ipra_subst row [Syn.subst_shift,Syn.shift_subst,subst_mass]
-ipra_subst bounded [Syn.subst_shift,Syn.shift_subst,subst_row]
+ipra_subst row
+ipra_subst bounded
 
 variable {t l : PTm n}
 

@@ -27,8 +27,8 @@ def neutralAt (A : PTm 2) (q d z j : PTm n) :=
 def neutral (A : PTm 2) (q d f z : PTm n) :=
   Fm.all (lt (var 0) (Syn.shift f) ⟶ neutralAt A (Syn.shift q) (Syn.shift d) (Syn.shift z) (var 0))
 
-ipra_subst neutralAt [Syn.shift_subst,Syn.subst_shift,subst_valAt,pw]
-ipra_subst neutral [Syn.shift_subst,Syn.subst_shift,subst_neutralAt]
+ipra_subst neutralAt [pw]
+ipra_subst neutral
 
 theorem neutral_at (id : Γ ⊢[PRAAx] neutral A q d f z) (hj : Γ ⊢[PRAAx] lt j f)
     (hv : Γ ⊢[PRAAx] lt v (pw q d)) :

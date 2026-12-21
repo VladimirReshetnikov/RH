@@ -41,9 +41,9 @@ def separates (C : FrameColors) (K : PTm 2) (N x : PTm q) :=
     C.isolated K (Syn.shift N) (Syn.shift x) (var 0))
 
 ipra_subst args
-ipra_subst valid [Syn.shift_subst,Syn.subst_shift,subst_fits]
-ipra_subst isolated [Syn.shift_subst,Syn.subst_shift,subst_same]
-ipra_subst separates [Syn.shift_subst,Syn.subst_shift,subst_isolated]
+ipra_subst valid
+ipra_subst isolated
+ipra_subst separates
 
 theorem mask_at (K : PTm 2) (i x b n j f : PTm q) :
     Γ ⊢[PRAAx] inst2 (mask K) i (args x b n j f) ≐ inst2 K i x := by

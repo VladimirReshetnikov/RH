@@ -21,7 +21,6 @@ namespace LeanProofs.IPRA.Checks.BoundedInductTacticTests
 
 open_ipra
 open LeanProofs.ConciseIPRA
-open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm)
 
 section Helpers
@@ -30,19 +29,19 @@ private def nestedBound {n : ℕ} (N M : PTm n) : Fm PTm n :=
   .all (lt (var 0) (succ (Syn.shift N)) ⟶
     .all (lt (var 0) (Syn.shift (Syn.shift M)) ⟶ zero * var 0 ≐ zero))
 
-ipra_subst nestedBound [subst_up_shift']
+ipra_subst nestedBound
 
 private def complexLaw {n : ℕ} (a N : PTm n) : Fm PTm n :=
   .all (lt (var 0) (succ (Syn.shift N)) ⟶
     (le (var 0) (Syn.shift N) ⟶
       (neg (var 0 ≐ succ (Syn.shift N)) ⋏ le (Syn.shift a) (Syn.shift a + var 0))))
 
-ipra_subst complexLaw [subst_up_shift']
+ipra_subst complexLaw
 
 private def hasWitness {n : ℕ} (B : PTm n) : Fm PTm n :=
   .ex (lt (var 0) (succ (Syn.shift B)) ⋏ (var 0 ≐ Syn.shift B))
 
-ipra_subst hasWitness [subst_up_shift']
+ipra_subst hasWitness
 
 private def hiddenBounded {n : ℕ} (a : PTm n) : Fm PTm n :=
   .all (lt (var 0) (Syn.shift a) ⟶ var 0 + zero ≐ var 0)
@@ -142,11 +141,12 @@ private example {n : ℕ} {Γ : List (Fm PTm n)} (N : PTm n) :
     Γ ⊢[PRAAx] hasWitness N := by
   ipra_binduct N
   · unfold hasWitness
-    exact Prf.exI zero (by simpa [lt, subst_up_shift'] using Prf.andI (le_refl (succ zero)) (.eqRefl zero))
+    ipra_witness zero using [subst_lt]
+    exact .andI (le_refl _) (.eqRefl _)
   · ipra_step [_ih]
     unfold hasWitness
-    exact Prf.exI (succ (var 0)) (by
-      simpa [lt, subst_up_shift'] using Prf.andI (le_refl (succ (succ (var 0)))) (.eqRefl (succ (var 0))))
+    ipra_witness (succ (var 0)) using [subst_lt]
+    exact .andI (le_refl _) (.eqRefl _)
 
 -- 5. `N`-free `Fm.shift` subformula wrapping an unfolded bounded wrapper without `ipra_subst`
 private example {n : ℕ} {Γ : List (Fm PTm n)} (N a : PTm n) :

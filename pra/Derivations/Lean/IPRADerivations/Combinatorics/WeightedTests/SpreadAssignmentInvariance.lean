@@ -40,10 +40,10 @@ def invariant (p A B : PTm 2) (G q d u j z : PTm n) :=
   Fm.all (lt (var 0) (pw (Syn.shift q) (Syn.shift d)) ⟶ invariantAt p A B (Syn.shift G)
     (Syn.shift q) (Syn.shift d) (Syn.shift u) (Syn.shift j) (Syn.shift z) (var 0))
 
-ipra_subst relativeRow [Syn.shift_subst,Syn.subst_shift]
-ipra_subst relative [Syn.shift_subst,Syn.subst_shift]
-ipra_subst invariantAt [Syn.shift_subst,Syn.subst_shift]
-ipra_subst invariant [Syn.shift_subst,Syn.subst_shift]
+ipra_subst relativeRow
+ipra_subst relative
+ipra_subst invariantAt
+ipra_subst invariant
 
 theorem relative_at (h : Γ ⊢[PRAAx] invariant p A B G q d u j z)
     (hx : Γ ⊢[PRAAx] lt x (pw q d)) (hy : Γ ⊢[PRAAx] lt y (pw q d)) :

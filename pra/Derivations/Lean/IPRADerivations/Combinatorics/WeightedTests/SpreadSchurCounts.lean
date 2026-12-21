@@ -34,9 +34,9 @@ def prices (addr W K : PTm 2) (N a x y D B : PTm n) :=
     le (Syn.shift D * inst2 W (var 0) (Syn.shift x))
       (Syn.shift B * inst2 K (inst2 addr (var 0) (Syn.shift a)) (Syn.shift y)))
 
-ipra_subst distinctFrom [Syn.subst_shift,Syn.shift_subst]
-ipra_subst distinct [Syn.subst_shift,Syn.shift_subst]
-ipra_subst prices [Syn.subst_shift,Syn.shift_subst]
+ipra_subst distinctFrom
+ipra_subst distinct
+ipra_subst prices
 
 theorem distinct_at (inj : Γ ⊢[PRAAx] distinct tag addr N z a)
     (hi : Γ ⊢[PRAAx] lt i N) (hj : Γ ⊢[PRAAx] lt j N)

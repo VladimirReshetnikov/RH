@@ -38,9 +38,9 @@ def separates (tag addr F C : PTm 2) (N z a u c e δ : PTm n) :=
     (Syn.shift N) (Syn.shift z) (Syn.shift a) (Syn.shift u) (Syn.shift c)
     (Syn.shift e) (Syn.shift δ) (var 0))
 
-ipra_subst near [Syn.subst_shift,Syn.shift_subst]
-ipra_subst separatesAt [Syn.subst_shift,Syn.shift_subst,subst_near]
-ipra_subst separates [Syn.subst_shift,Syn.shift_subst,subst_separatesAt]
+ipra_subst near
+ipra_subst separatesAt
+ipra_subst separates
 
 theorem separate (s : Γ ⊢[PRAAx] separates tag addr F C N z a u c e δ)
     (hi : Γ ⊢[PRAAx] lt i N) (hj : Γ ⊢[PRAAx] lt j N)

@@ -31,8 +31,8 @@ def scalarForm (L : PTm 2) (q k z : PTm n) :=
   Fm.all (lt (var 0) (pw (Syn.shift q) (Syn.shift k)) ⟶
     scalarAt L (Syn.shift q) (Syn.shift k) (Syn.shift z) (var 0))
 
-ipra_subst scalarAt [Syn.shift_subst,Syn.subst_shift]
-ipra_subst scalarForm [Syn.shift_subst,Syn.subst_shift]
+ipra_subst scalarAt
+ipra_subst scalarForm
 
 theorem scalar_at {L : PTm 2} {q k z i a : PTm n}
     (h : Γ ⊢[PRAAx] scalarForm L q k z)

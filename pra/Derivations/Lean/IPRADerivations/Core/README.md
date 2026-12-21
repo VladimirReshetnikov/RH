@@ -49,6 +49,20 @@ If the row proof will be used more than once, keep it with
 
 ### Substitution under a binder
 
+For formulas, [`ipra_subst`](SubstCommand.lean) moves the substitution
+through a shifted parameter automatically. For example, a predicate with
+one free parameter and one bound variable needs no extra rules.
+
+```lean
+def hasWitness {n : ℕ} (B : PTm n) : Fm PTm n :=
+  .ex (lt (var 0) (succ (Syn.shift B)) ⋏ (var 0 ≐ Syn.shift B))
+
+ipra_subst hasWitness
+```
+
+See the [bounded induction tests](../Checks/BoundedInductTacticTests.lean)
+for nested binders and the resulting substitution lemmas.
+
 Use `Syn.subst_up_shift` to rewrite
 `Syn.subst (Syn.up σ) (Syn.shift t)` as `Syn.shift (Syn.subst σ t)`.
 This rule works for any term syntax. If the binder tactic has already

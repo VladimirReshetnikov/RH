@@ -38,10 +38,10 @@ def moves (p A : PTm 2) (G q d f u z : PTm n) :=
     (Syn.shift d) (Syn.shift f) (Syn.shift u) (Syn.shift z) (var 0))
 
 ipra_subst moveAt
-ipra_subst movesSlot [Syn.subst_shift,Syn.shift_subst]
-ipra_subst movesPair [Syn.subst_shift,Syn.shift_subst]
-ipra_subst movesRow [Syn.subst_shift,Syn.shift_subst]
-ipra_subst moves [Syn.subst_shift,Syn.shift_subst]
+ipra_subst movesSlot
+ipra_subst movesPair
+ipra_subst movesRow
+ipra_subst moves
 
 variable {p A B : PTm 2} {G q d M f u z g h j v c : PTm n}
 

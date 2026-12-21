@@ -93,8 +93,8 @@ def stable (K : PTm 2) (q k s z : PTm n) :=
   Fm.all (lt (var 0) (pw (Syn.shift q) (Syn.shift k)) ⟶
     stableVector K (Syn.shift q) (Syn.shift k) (Syn.shift s) (Syn.shift z) (var 0))
 
-ipra_subst stableVector [Syn.shift_subst,Syn.subst_shift]
-ipra_subst stable [Syn.shift_subst,Syn.subst_shift]
+ipra_subst stableVector
+ipra_subst stable
 
 theorem closed {K : PTm 2} {q k s z v a : PTm n}
     (h : Γ ⊢[PRAAx] stable K q k s z) (hv : Γ ⊢[PRAAx] lt v (pw q k))
@@ -135,7 +135,7 @@ def witnesses (W K bad : PTm 2) (G q k z : PTm n) :=
     stable K (Syn.shift q) (Syn.shift k) (var 0) (Syn.shift z) ⋏
     selected W K bad (Syn.shift q) (Syn.shift k) (var 0) (Syn.shift z))
 
-ipra_subst witnesses [Syn.shift_subst,Syn.subst_shift]
+ipra_subst witnesses
 
 theorem pivot_drop {W K bad : PTm 2} {G q k z : PTm n}
     (hq : Γ ⊢[PRAAx] le one q) (h : Γ ⊢[PRAAx] witnesses W K bad G q k z) :

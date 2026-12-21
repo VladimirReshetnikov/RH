@@ -27,8 +27,8 @@ def certified (V : ZB3) (p w D X Y : PTm 2) (G N q L x u y : PTm n) : Fm PTm n :
     atRow V p w D X Y (Syn.shift G) (Syn.shift N) (Syn.shift q) (Syn.shift L) (var 0)
       (Syn.shift x) (Syn.shift u) (Syn.shift y))
 
-ipra_subst atRow [Syn.subst_shift,Syn.shift_subst]
-ipra_subst certified [Syn.subst_shift,Syn.shift_subst]
+ipra_subst atRow
+ipra_subst certified
 
 theorem read (V : ZB3) (p w D X Y : PTm 2) (G N q L x u y g h : PTm n)
     (a : Γ ⊢[PRAAx] certified V p w D X Y G N q L x u y)

@@ -6,7 +6,8 @@ import IPRADerivations.Core.Integers
 A defined term `f (a b : PTm n) : PTm n` needs the simp lemma
 `subst_f σ a b : Syn.subst σ (f a b) = f (Syn.subst σ a) (Syn.subst σ b)` before it can be used under binders or
 in inductions. The command `ipra_subst f` states and proves it (`by simp [f]`); `ipra_subst f [l₁, …]` adds simp
-lemmas for the proof. A term that applies a program to its arguments (`app F ![a, b]`) is proved by comparing the
+lemmas for the proof. For formulas, the command handles parameters shifted under
+universal and existential quantifiers with `Syn.subst_up_shift`. A term that applies a program to its arguments (`app F ![a, b]`) is proved by comparing the
 argument vectors entry by entry, and a constant `c : PTm n` gets `Syn.subst σ c = c`. Arguments of type `PTm n`, `ZT n`, `Fm PTm n` are substituted, the others are kept; for a
 formula or an integer term the lemma reads `(f a b).subst σ = …`.
 -/
@@ -84,8 +85,10 @@ elab_rules : command
                 else `(($app).subst $σ)
       let rhs ← if args'.isEmpty then `($f) else `($f $args'*)
       let first ← `(Lean.Parser.Tactic.simpLemma| $f:term)
-      let lemmas : Array (TSyntax ``Lean.Parser.Tactic.simpLemma) :=
+      let mut lemmas : Array (TSyntax ``Lean.Parser.Tactic.simpLemma) :=
         #[first] ++ (match ext with | some ls => ls.getElems | none => #[])
+      if resKind == .fm then
+        lemmas := lemmas.push (← `(Lean.Parser.Tactic.simpLemma| LeanProofs.ConciseIPRA.Syn.subst_up_shift))
       `(command| @[simp] theorem $thmName $binders* : $lhs = $rhs := by
           first
           | (simp [$lemmas,*]; done)

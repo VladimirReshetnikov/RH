@@ -29,8 +29,8 @@ def linearForm (L : PTm 2) (q k z : PTm n) :=
   scalarForm L q k z ⋏ Fm.all (lt (var 0) (pw (Syn.shift q) (Syn.shift k)) ⟶
     additiveAt L (Syn.shift q) (Syn.shift k) (Syn.shift z) (var 0))
 
-ipra_subst additiveAt [Syn.shift_subst,Syn.subst_shift]
-ipra_subst linearForm [Syn.shift_subst,Syn.subst_shift]
+ipra_subst additiveAt
+ipra_subst linearForm
 
 theorem additive_at (h : Γ ⊢[PRAAx] linearForm L q k z)
     (hi : Γ ⊢[PRAAx] lt i (pw q k)) (hj : Γ ⊢[PRAAx] lt j (pw q k)) :

@@ -40,9 +40,9 @@ def equivariant (p V : PTm 2) (G q f L u x z : PTm n) :=
     (Syn.shift f) (Syn.shift L) (Syn.shift u) (Syn.shift x) (Syn.shift z) (var 0))
 
 ipra_subst equivariantAt
-ipra_subst equivariantPair [Syn.subst_shift,Syn.shift_subst]
-ipra_subst equivariantRow [Syn.subst_shift,Syn.shift_subst]
-ipra_subst equivariant [Syn.subst_shift,Syn.shift_subst]
+ipra_subst equivariantPair
+ipra_subst equivariantRow
+ipra_subst equivariant
 
 private def symbol (V : PTm 2) : PTm 2 :=
   let xs := sndT (var 1)

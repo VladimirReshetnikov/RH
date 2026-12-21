@@ -39,10 +39,10 @@ def laws (p V : PTm 2) (G q f L u z : PTm n) :=
     (Syn.shift f) (Syn.shift L) (Syn.shift u) (Syn.shift z) (var 0))
 
 ipra_subst law
-ipra_subst lawsSlot [Syn.subst_shift,Syn.shift_subst]
-ipra_subst lawsPair [Syn.subst_shift,Syn.shift_subst]
-ipra_subst lawsRow [Syn.subst_shift,Syn.shift_subst]
-ipra_subst laws [Syn.subst_shift,Syn.shift_subst]
+ipra_subst lawsSlot
+ipra_subst lawsPair
+ipra_subst lawsRow
+ipra_subst laws
 
 variable {p V : PTm 2} {G q f L u z g h j d : PTm n}
 
