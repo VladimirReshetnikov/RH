@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.SequenceLookupTactic
 import IPRADerivations.Analysis.RationalArithmetic.Covers.Phi.RationalPhiCoverBound
 import IPRADerivations.Foundations.BoundedSyntax
 
@@ -23,7 +24,7 @@ open RationalSuperellipticNormDegree (pointPowers point_power_at)
 open RationalArgmin (rationalEq rationalEq_congr)
 open GaussianRationalFiberGrouping (abscissa ordinate)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_length sequence_decode)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence sequence_length)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -54,7 +55,8 @@ ipra_subst cutoffCover [Syn.subst_shift, Syn.shift_subst]
 theorem entry_body_at (P i : PTm n) : inst2 entryBody i P = entry P i := by simp [entryBody,inst2]
 theorem prefix_length (P K : PTm n) : Γ ⊢[PRAAx] length (pointPrefix P K) ≐ K := sequence_length _ _ _
 theorem prefix_lookup (P K i : PTm n) (hi : Γ ⊢[PRAAx] lt i K) : Γ ⊢[PRAAx]
-    entry (pointPrefix P K) i ≐ entry P i := by simpa only [pointPrefix,entry_body_at] using sequence_decode (Γ := Γ) entryBody (x := P) hi
+    entry (pointPrefix P K) i ≐ entry P i := by
+  ipra_seq hi [entryBody, subst_entry]
 
 private theorem prefix_power_at (f r P K i : PTm n) (hc : Γ ⊢[PRAAx] le K (length P)) (hp : Γ ⊢[PRAAx] pointPowers f r P)
     (hi : Γ ⊢[PRAAx] lt i (length (pointPrefix P K))) : Γ ⊢[PRAAx]

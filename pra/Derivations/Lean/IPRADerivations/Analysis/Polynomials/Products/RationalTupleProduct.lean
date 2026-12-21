@@ -1,4 +1,4 @@
-import IPRADerivations.Core.EvalTactics
+import IPRADerivations.Foundations.SequenceLookupTactic
 import IPRADerivations.Analysis.Polynomials.Products.RationalConvolutionWindow
 import IPRADerivations.Analysis.Polynomials.RootFinding.Reconstruction.MonicReduction.GaussianRationalMonicReduction
 
@@ -14,7 +14,7 @@ set_option maxRecDepth 7200
 namespace LeanProofs.IPRA.Analysis.RationalTupleProduct
 
 open_ipra
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode subst_sequence)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence subst_sequence)
 open GaussianRationalMonicReduction (singleton)
 open RationalGaussianEmbedding (scalarOne)
 open RationalPolynomialBuffersGaussianEmbedding (padded subst_padded)
@@ -29,8 +29,7 @@ ipra_subst unit [subst_sequence]
 
 theorem unit_at (N i : PTm n) (hi : Γ ⊢[PRAAx] le i N) :
     Γ ⊢[PRAAx] entry (unit N) i ≐ padded (singleton scalarOne) one i := by
-  refine (sequence_decode unitBody (Common.lt_succ_of_le hi)).eqTrans ?_
-  ipra_eval [unitBody,subst_padded,GaussianRationalMonicReduction.subst_singleton]
+  ipra_seq (Common.lt_succ_of_le hi) [unitBody, subst_padded, GaussianRationalMonicReduction.subst_singleton]
 
 private def start : PTm 1 := unit (fstT (var 0))
 private def step (f : PTm 2) : PTm 3 :=

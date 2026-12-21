@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.SequenceLookupTactic
 import IPRADerivations.Analysis.Polynomials.Products.RationalConvolutionLinear
 import IPRADerivations.Analysis.Polynomials.Products.Powers.RationalPolynomialPrimeIntegral
 
@@ -15,7 +16,7 @@ namespace LeanProofs.IPRA.Analysis.RationalConvolutionLinear
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence)
 open RationalDeterminantPrimeIntegral (integral integral_multiply integral_sum integralTerms subst_integral)
 open RationalPolynomialPrimeIntegral (coefficients subst_coefficients)
 open private integral_congr from
@@ -32,8 +33,7 @@ ipra_subst weightedTable [subst_sequence]
 
 theorem table_at (W A T N i : PTm n) (hi : Γ ⊢[PRAAx] lt i N) :
     Γ ⊢[PRAAx] entry (weightedTable f W A T N) i ≐ weightedCoefficient f W A T i := by
-  refine (sequence_decode (tableBody f) hi).eqTrans ?_
-  ipra_eval [tableBody,subst_weightedCoefficient]
+  ipra_seq hi [tableBody, subst_weightedCoefficient]
 
 def integralFamily (p A T N : PTm n) := Fm.all (lt (var 0) (Syn.shift T) ⟶
   coefficients (Syn.shift p) (inst2 f (var 0) (Syn.shift A)) (Syn.shift N))

@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.SequenceLookupTactic
 import IPRADerivations.Analysis.Trigonometry.Cyclic.FiniteFourier.TorusAverage
 import IPRADerivations.Foundations.RadixNonzeroDigit
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.FrequencyPairing
@@ -12,9 +13,9 @@ set_option maxHeartbeats 300000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalVacuumTorusPairing
 
 open_ipra
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry entry_congr sequence sequence_decode)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry entry_congr sequence)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit)
-open SpreadFrequencyPairing (dot index inverse select subst_dot subst_index subst_inverse)
+open SpreadFrequencyPairing (dot index inverse subst_dot subst_index subst_inverse)
 open TerminalVacuumTorusAverage (live)
 open TerminalVacuumTorusCycles (trivialFrequencies)
 open TerminalVacuumTorusDigits (first found digit_at_zero)
@@ -57,8 +58,7 @@ theorem pivot_at (B : PTm 2) (P D z x j : PTm n) :
 
 theorem frequency_at (B : PTm 2) (P D z j i : PTm n) (hi : Γ ⊢[PRAAx] lt i D) :
     Γ ⊢[PRAAx] entry (frequency B P D z j) i ≐ dot digitBody B D (pairT P j) (pairT i z) := by
-  refine (sequence_decode (column B) hi).eqTrans ?_
-  ipra_eval [column,subst_dot]
+  ipra_seq hi [column, subst_dot]
 
 private theorem zero_dot (B : PTm 2) (P D z i : PTm n) :
     Γ ⊢[PRAAx] dot digitBody B D (pairT P zero) (pairT i z) ≐ zero := by

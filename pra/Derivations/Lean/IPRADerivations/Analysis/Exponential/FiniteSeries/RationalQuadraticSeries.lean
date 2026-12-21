@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.SequenceLookupTactic
 import IPRADerivations.Analysis.Exponential.FiniteSeries.RationalQuadraticExponential
 import IPRADerivations.Foundations.SequencePrefix
 import IPRADerivations.Core.LogicTactics
@@ -14,7 +15,7 @@ set_option maxRecDepth 7400
 namespace LeanProofs.IPRA.Analysis.RationalQuadraticExponential
 
 open_ipra
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence)
 open LeanProofs.IPRA.Foundations.SequencePrefix (sameThrough subst_sameThrough same_through_at)
 open LogarithmExponentialCoefficients (subst_value)
 open RationalIntegerNormalization (subst_normalize)
@@ -43,8 +44,7 @@ ipra_subst series [subst_sequence]
 
 theorem series_at (p d A h m : PTm n) (hm : Γ ⊢[PRAAx] le m d) :
     Γ ⊢[PRAAx] entry (series p d A h) m ≐ coefficient p m A h := by
-  refine (sequence_decode seriesBody (Common.lt_succ_of_le hm)).eqTrans ?_
-  ipra_eval [seriesBody,subst_coefficient]
+  ipra_seq (Common.lt_succ_of_le hm) [seriesBody, subst_coefficient]
 
 #print axioms coefficient_prefix
 #print axioms series_at

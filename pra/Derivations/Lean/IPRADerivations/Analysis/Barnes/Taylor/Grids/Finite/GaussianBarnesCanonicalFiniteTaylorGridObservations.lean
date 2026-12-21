@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.SequenceLookupTactic
 import IPRADerivations.Analysis.Barnes.Taylor.Grids.Finite.GaussianBarnesCanonicalFiniteTaylorGrid
 import IPRADerivations.Analysis.Polynomials.FiniteDifferences.Grids.GaussianPolynomialForwardDifferenceGridError
 import IPRADerivations.Analysis.Polynomials.Coefficients.GaussianRationalCoefficientScaling
@@ -33,7 +34,7 @@ open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance
 open GaussianRationalHorner (ofGaussian qmul qzero)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalSyntheticDivision (qmul_congr)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -156,19 +157,7 @@ def denominator (t s p R B M : PTm n) : PTm n := rateDenominator (TaylorDenomina
 
 theorem literal_at (t z h R B r e j : PTm n) (hj : Γ ⊢[PRAAx] lt j (succ e)) :
     Γ ⊢[PRAAx] entry (literalGrid t z h R B r e) j ≐ ap2 V t (literal z h R B r j) := by
-  let a := pairT z (pairT h (pairT R (pairT B r)))
-  let b := pairT h (pairT R (pairT B r))
-  let c := pairT R (pairT B r)
-  let d := pairT B r
-  have t₀ := snd_pair (Γ := Γ) t a
-  have t₁ := (congrSnd t₀).eqTrans (snd_pair z b)
-  have t₂ := (congrSnd t₁).eqTrans (snd_pair h c)
-  have t₃ := (congrSnd t₂).eqTrans (snd_pair R d)
-  refine (sequence_decode literalBody (x := literalParams t z h R B r) hj).eqTrans ?_
-  ipra_congr (ap2 V (var 0) (literal (var 1) (var 2) (var 3) (var 4) (var 5) (var 6)) : PTm 7) with
-    [fst_pair t a, (congrFst t₀).eqTrans (fst_pair z b), (congrFst t₁).eqTrans (fst_pair h c),
-      (congrFst t₂).eqTrans (fst_pair R d), (congrFst t₃).eqTrans (fst_pair B r),
-      (congrSnd t₃).eqTrans (snd_pair B r), .eqRefl j] using [literalBody,literalParams,inst2,a,b,c,d]
+  ipra_seq hj [literalBody, literalParams, subst_literal]
 
 theorem cost_le_cap (x P e j : PTm n) (hj : Γ ⊢[PRAAx] lt j (succ e)) :
     Γ ⊢[PRAAx] le (multiplyModulus S C x (entry P j)+one) (cap x P e) := by

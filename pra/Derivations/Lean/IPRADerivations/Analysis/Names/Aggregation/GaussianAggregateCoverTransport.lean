@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.SequenceLookupTactic
 import IPRADerivations.Analysis.Names.Rates.Moduli.GaussianModulusAggregateMap
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianCoordinateRadius
 import IPRADerivations.Analysis.Geometry.Distances.GaussianEuclideanDistanceVariation
@@ -16,10 +17,10 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianAggregateCoverTransport
 
 open_ipra
-open GaussianModulusAggregateMap (vector vector_length vector_zero vector_one)
+open GaussianModulusAggregateMap (vector subst_vector vector_length vector_zero vector_one)
 open GaussianRationalMetric (distanceBounded)
 open RationalHausdorff (pointRadius coordinateRadius originalCover originalClose)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_length sequence_decode)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence sequence_length)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -69,7 +70,7 @@ theorem vector_radius (z w A B : PTm n) (hB : Γ ⊢[PRAAx] le one B)
 theorem vector_list_length (T : PTm n) : Γ ⊢[PRAAx] length (vectorList T) ≐ length T := sequence_length _ _ _
 theorem vector_list_lookup (T i : PTm n) (hi : Γ ⊢[PRAAx] lt i (length T)) :
     Γ ⊢[PRAAx] entry (vectorList T) i ≐ vector (entry T i) := by
-  simpa [vectorList,listBody,inst2] using sequence_decode (Γ := Γ) listBody (x := T) hi
+  ipra_seq hi [listBody, subst_vector, subst_entry]
 theorem vector_list_shape (T : PTm n) : Γ ⊢[PRAAx] listShape (vectorList T) := by
   refine .allI (.impI ?_)
   have index : lt (var 0) (length (Syn.shift (vectorList T))) :: Γ.map Fm.shift ⊢[PRAAx]

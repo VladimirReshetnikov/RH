@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.SequenceLookupTactic
 import IPRADerivations.Analysis.RationalArithmetic.Covers.Subspaces.RationalSubspaceCoverSearch
 
 /-!
@@ -20,7 +21,7 @@ open RationalSuperellipticSubspace (properSpan)
 open RationalRowSpanGaussianEmbedding (matrix)
 open RationalSubspaceCoverSearch (coverBit chosen selected)
 open GaussianRationalRankNullityCriterion (finalHistory)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode sequence_length)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_length)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -38,7 +39,7 @@ ipra_subst padded
 theorem padded_length (D M : PTm n) : Γ ⊢[PRAAx] length (padded D M) ≐ M := sequence_length _ _ _
 theorem padded_lookup (D M g : PTm n) (hg : Γ ⊢[PRAAx] lt g M) :
     Γ ⊢[PRAAx] entry (padded D M) g ≐ rowAt D g := by
-  simpa [padded,rowBody,inst2] using sequence_decode (Γ := Γ) rowBody (x := D) hg
+  ipra_seq hg [rowBody, subst_rowAt]
 
 theorem padded_retains (D M g : PTm n) (hg : Γ ⊢[PRAAx] lt g M) (hd : Γ ⊢[PRAAx] lt g (length D)) :
     Γ ⊢[PRAAx] entry (padded D M) g ≐ entry D g :=

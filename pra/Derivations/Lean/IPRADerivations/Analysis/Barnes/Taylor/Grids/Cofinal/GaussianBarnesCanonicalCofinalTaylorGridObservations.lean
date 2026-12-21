@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.SequenceLookupTactic
 import IPRADerivations.Analysis.Barnes.Taylor.Grids.Finite.GaussianBarnesCanonicalFiniteTaylorGridObservations
 import IPRADerivations.Analysis.Barnes.TailControl.GaussianBarnesCanonicalUniformCutoff
 import IPRADerivations.Analysis.Polynomials.FiniteDifferences.GaussianPolynomialForwardDifferenceNormalization
@@ -28,7 +29,7 @@ open GaussianNamedInverseRate (independentRate rate_at rateNumerator rateDenomin
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
 open GaussianRationalHorner (ofGaussian)
 open GaussianRationalMetric (distanceBounded)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -79,17 +80,7 @@ def deadline (p B e : PTm n) : PTm n := exponent (num 3*amplification B e) p
 
 theorem cofinal_at (t z h R B e j : PTm n) (hj : Γ ⊢[PRAAx] lt j (succ e)) :
     Γ ⊢[PRAAx] entry (cofinalGrid t z h R B e) j ≐ ap2 G t (cofinalData z h R B j) := by
-  let a := pairT z (pairT h (pairT R B))
-  let b := pairT h (pairT R B)
-  let c := pairT R B
-  have t₀ := snd_pair (Γ := Γ) t a
-  have t₁ := (congrSnd t₀).eqTrans (snd_pair z b)
-  have t₂ := (congrSnd t₁).eqTrans (snd_pair h c)
-  refine (sequence_decode cofinalBody (x := parameters t z h R B) hj).eqTrans ?_
-  ipra_congr (ap2 G (var 0) (cofinalData (var 1) (var 2) (var 3) (var 4) (var 5)) : PTm 6) with
-    [fst_pair t a, (congrFst t₀).eqTrans (fst_pair z b), (congrFst t₁).eqTrans (fst_pair h c),
-      (congrFst t₂).eqTrans (fst_pair R B), (congrSnd t₂).eqTrans (snd_pair R B), .eqRefl j]
-    using [cofinalBody,parameters,inst2,a,b,c]
+  ipra_seq hj [cofinalBody, parameters, subst_cofinalData]
 
 theorem node_source (z h R B H e j : PTm n) (hz : Γ ⊢[PRAAx] source z R B)
     (hh : Γ ⊢[PRAAx] bounded h H) (hs : Γ ⊢[PRAAx] le (e*H) B) (hj : Γ ⊢[PRAAx] le j e) :

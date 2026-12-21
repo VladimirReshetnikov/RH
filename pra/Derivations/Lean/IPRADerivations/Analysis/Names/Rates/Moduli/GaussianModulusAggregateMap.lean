@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.SequenceLookupTactic
 import IPRADerivations.Analysis.Names.Rates.Moduli.GaussianRationalModulus
 import IPRADerivations.Analysis.Optimization.Aggregates.AggregateOptimization
 import IPRADerivations.Analysis.Polynomials.Coefficients.Norms.GaussianCoefficientNormEntries
@@ -25,8 +26,7 @@ open GaussianRationalMetric (qsub distanceBounded)
 open GaussianRationalL1 (qL1_represents)
 open GaussianL1 (norm1 abs_scale)
 open GaussianEuclideanDistanceName (fraction_represents)
-open GaussianEuclideanPointDistance (unit)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_length sequence_decode)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_length)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_one sel_zero)
@@ -51,16 +51,12 @@ ipra_subst common
 
 theorem vector_length (z : PTm n) : Γ ⊢[PRAAx] length (vector z) ≐ two := sequence_length _ _ _
 theorem vector_zero (z : PTm n) : Γ ⊢[PRAAx] entry (vector z) zero ≐ fstT z := by
-  have e := sequence_decode (Γ := Γ) coordinateBody (x := z) (zero_lt_succ one)
-  have decoded : Γ ⊢[PRAAx] entry (vector z) zero ≐ sel (eqb zero zero) (fstT z) (sndT z) := by
-    simpa [vector,coordinateBody,inst2,sel,one,two] using e
-  exact decoded.eqTrans (sel_one (eqb_of_eq (.eqRefl zero)))
+  ipra_seq (zero_lt_succ one) [coordinateBody, sel, one]
+  exact sel_one (eqb_of_eq (.eqRefl zero))
 theorem vector_one (z : PTm n) : Γ ⊢[PRAAx] entry (vector z) one ≐ sndT z := by
-  have e := sequence_decode (Γ := Γ) coordinateBody (x := z) (le_refl two)
+  ipra_seq (le_refl two) [coordinateBody, sel, one]
   have different : Γ ⊢[PRAAx] neg (one ≐ (zero : PTm n)) := .impI (succ_ne_zero Prf.hyp0)
-  have decoded : Γ ⊢[PRAAx] entry (vector z) one ≐ sel (eqb one zero) (fstT z) (sndT z) := by
-    simpa [vector,coordinateBody,inst2,sel,one,two] using e
-  exact decoded.eqTrans (sel_zero (eqb_of_ne different))
+  exact sel_zero (eqb_of_ne different)
 
 theorem common_positive (v w : PTm n) : Γ ⊢[PRAAx] le one (common v w) :=
   positive_product _ _ (RationalHausdorff.denominatorProduct_one_le v w zero)
