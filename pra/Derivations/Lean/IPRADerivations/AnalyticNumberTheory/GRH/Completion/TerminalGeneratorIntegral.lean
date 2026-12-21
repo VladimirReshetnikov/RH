@@ -13,23 +13,17 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_radius_mono_den distance_triangle_same)
 open GaussianRationalHorner (positive_product)
-open RationalGaussianEmbedding (embed embed_congr)
 open TerminalGeneratorBounds (height positive)
 open TerminalGeneratorImages (images caps marks)
 open TerminalGeneratorObservations (precision mesh digits comparisonRows reference samples sums)
-open TerminalTraceClock (observed comparison)
-open TerminalTraceGenerator (pure powers regular)
+open TerminalTraceClock (comparison)
+open TerminalTraceGenerator (pure regular)
 open TerminalTraceRecovery (trace)
 open TerminalTraceSamples (close)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem read (A B T m H i : PTm n) (hH : Γ ⊢[PRAAx] le one H)
-    (hi : Γ ⊢[PRAAx] lt i (m+m))
-    (h : Γ ⊢[PRAAx] comparison (pure A m) (pure B m) T m (m+m) H one) :
-    Γ ⊢[PRAAx] observed T i ≐ embed (trace (powers A m) i) := by
-  have e := IntegerHankelSampling.sampled_prefix _ _ _ _ _ _ hH h
-  exact embed_congr ((RationalSignedInteger.normalize_one _).eqTrans (IntegerHankel.extend_at e hi).eqSymm)
+export LeanProofs.IPRA.Analysis.IntegerHankelGenerator (read)
 
 theorem near (A B T m H D : PTm n)
     (hH : Γ ⊢[PRAAx] le one H) (hD : Γ ⊢[PRAAx] le one D)

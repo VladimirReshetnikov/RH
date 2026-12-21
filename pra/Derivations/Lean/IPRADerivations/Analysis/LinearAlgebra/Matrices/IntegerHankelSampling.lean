@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.RationalSignedInteger
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.IntegerHankelRecovery
 import IPRADerivations.Analysis.RationalArithmetic.Grids.GaussianRationalMomentSamples
 import IPRADerivations.Core.PredecessorBounds
@@ -122,7 +123,9 @@ open GaussianRationalSyntheticDivision (qone)
 open GaussianRationalMomentSamples (samples)
 open IntegerHankel (trace signed)
 open IntegerHankelRecovery (nonsingular moments modulus polynomial)
-open IntegerHankelSampling (comparison)
+open IntegerHankelSampling (comparison observed)
+open IntegerHankel (extendsTrace)
+open RationalGaussianEmbedding (embed_congr)
 open RationalArithmetic (negative)
 open RationalGaussianEmbedding (embed)
 open RationalIntegerNormalization (normalize)
@@ -164,6 +167,25 @@ theorem element_length (A m U : PTm n) : Γ ⊢[PRAAx] length (element A m U) �
 
 theorem relation_length (A m : PTm n) : Γ ⊢[PRAAx] length (relation A m) ≐ m :=
   sequence_length _ _ _
+
+theorem generator_extends (A V T m R S : PTm n) (hr : Γ ⊢[PRAAx] le one R)
+    (h : Γ ⊢[PRAAx] comparison (pure A m) V T m (m+m) R S) :
+    Γ ⊢[PRAAx] extendsTrace (powers A m) T m :=
+  IntegerHankelSampling.sampled_prefix _ _ _ _ _ _ hr h
+
+theorem transfer_rank (A V U m R S : PTm n) (hr : Γ ⊢[PRAAx] le one R)
+    (hu : Γ ⊢[PRAAx] regular A m)
+    (hc : Γ ⊢[PRAAx] comparison (pure A m) V U m (m+m) R S) :
+    Γ ⊢[PRAAx] nonsingular U m :=
+  RationalFirstColumnSolver.regular_congr
+    (IntegerHankel.same_hankel _ _ _ (generator_extends A V U m R S hr hc)) hu
+
+theorem read (A B T m H i : PTm n) (hH : Γ ⊢[PRAAx] le one H)
+    (hi : Γ ⊢[PRAAx] lt i (m+m))
+    (h : Γ ⊢[PRAAx] comparison (pure A m) (pure B m) T m (m+m) H one) :
+    Γ ⊢[PRAAx] observed T i ≐ embed (trace (powers A m) i) := by
+  have e := generator_extends A _ _ _ _ _ hH h
+  exact embed_congr ((RationalSignedInteger.normalize_one _).eqTrans (IntegerHankel.extend_at e hi).eqSymm)
 
 theorem relation_moment (A V T m R S i : PTm n) (hr : Γ ⊢[PRAAx] le one R)
     (h : Γ ⊢[PRAAx] comparison (pure A m) V T m (m+m) R S)

@@ -14,7 +14,7 @@ namespace LeanProofs.IPRA.Analysis.IntegerHankelRecovery
 
 open_ipra
 open LeanProofs.IPRA.Foundations.Table (cell)
-open IntegerHankel (signed trace hankel target tail)
+open IntegerHankel (signed trace hankel target tail extendsTrace same_hankel same_tail)
 open RationalArithmetic (negative)
 open RationalColumnComposition (first at_first)
 open RationalFirstColumnSolver (read vector regular reverse solved)
@@ -41,6 +41,14 @@ ipra_subst polynomial
 ipra_subst modulus
 ipra_subst matrix
 ipra_subst moments
+
+/-- Agreement through the first `2m` moments fixes every coefficient code,
+even if the system is singular. -/
+theorem same_modulus (T U m : PTm n) (h : Γ ⊢[PRAAx] extendsTrace T U m) :
+    Γ ⊢[PRAAx] modulus T m ≐ modulus U m := by
+  unfold modulus recover
+  ipra_rw [same_hankel _ _ _ h, same_tail _ _ _ h]
+    using [RationalFirstColumnSolver.subst_read, RationalFullRankSolver.subst_solve]
 
 theorem at_matrix (T m i j : PTm n) (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j m) :
     Γ ⊢[PRAAx] cell (matrix T m) i j ≐ embed (trace T (i+j)) :=

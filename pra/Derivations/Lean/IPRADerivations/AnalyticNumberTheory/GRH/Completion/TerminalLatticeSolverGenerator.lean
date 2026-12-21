@@ -12,32 +12,21 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalIndexSplit
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
-open Primes (prime)
 open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 open TerminalCorrectedGram (Data)
 open TerminalOriginalPrimeExponent (SourceData)
-open TerminalTraceRecovery (hankel subst_hankel subst_nonsingular)
-open TerminalStandardBasis (simple)
-open TerminalTraceRecovery (modulus subst_modulus)
-open TerminalLatticeChart (recurs)
-open TerminalLatticeDescent (loss probes)
+open TerminalTraceRecovery (subst_hankel)
+open TerminalTraceRecovery (subst_modulus)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 variable (s : SourceData) (P τ h r : PTm 1) (a : Data 1) (g w : PTm 2) (T : PTm 1)
 
-open TerminalTraceGenerator (powers pure regular relation)
-open TerminalLatticeChart (generator_extends same_modulus same_hankel)
+open TerminalTraceGenerator (pure regular relation)
+open TerminalLatticeChart (generator_extends same_modulus)
 open TerminalTraceClock (comparison)
 
-theorem transfer_rank (A V U m R S : PTm n) (hr : Γ ⊢[PRAAx] le one R)
-    (hu : Γ ⊢[PRAAx] regular A m)
-    (hc : Γ ⊢[PRAAx] comparison (pure A m) V U m (m+m) R S) :
-    Γ ⊢[PRAAx] TerminalTraceRecovery.nonsingular U m := by
-  unfold regular TerminalTraceRecovery.nonsingular at hu
-  ipra_rw [same_hankel _ _ _ (generator_extends A V U m R S hr hc)] at hu
-    using [TerminalInverseColumn.subst_regular]
-  exact hu
+export LeanProofs.IPRA.Analysis.IntegerHankelGenerator (transfer_rank)
 
 theorem generator_columns (N x A V R S : PTm n)
     (hm : Γ ⊢[PRAAx] le one (scalarAt a.degree x))

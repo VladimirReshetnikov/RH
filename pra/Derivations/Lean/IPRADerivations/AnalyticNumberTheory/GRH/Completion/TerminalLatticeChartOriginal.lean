@@ -17,9 +17,10 @@ open LeanProofs.IPRA.Analysis
 open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 open TerminalCorrectedGram (Data)
 open TerminalOriginalPrimeExponent (SourceData)
-open TerminalTraceRecovery (hankel modulus nonsingular subst_modulus subst_nonsingular)
-open TerminalLatticeChart (coarse subst_coarse checkedSurvey subst_checkedSurvey
-  survey_rank survey_rows same_modulus same_hankel extendsTrace refinement refined_survey)
+open TerminalTraceRecovery (subst_modulus subst_nonsingular)
+open TerminalLatticeChart
+  (coarse subst_coarse subst_checkedSurvey survey_rank survey_rows same_modulus same_hankel refinement
+   refined_survey)
 open TerminalTraceGenerator (relation)
 open TerminalGeneratorSchedule (traces)
 
@@ -28,13 +29,6 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 theorem coarse_at (U m : PTm 1) (x : PTm n) :
     scalarAt (coarse U m) x = coarse (scalarAt U x) (scalarAt m x) := by
   simp only [scalarAt,subst_coarse]
-
-private theorem original_rank (T W m : PTm n)
-    (e : Γ ⊢[PRAAx] extendsTrace W T m) (hn : Γ ⊢[PRAAx] TerminalTraceRecovery.nonsingular T m) :
-    Γ ⊢[PRAAx] TerminalTraceRecovery.nonsingular W m := by
-  unfold TerminalTraceRecovery.nonsingular
-  ipra_rw [same_hankel W T m e] using [TerminalInverseColumn.subst_regular]
-  exact hn
 
 variable (s : SourceData) (P τ h r : PTm 1) (a : Data 1) (g w : PTm 2) (U : PTm 1)
 
@@ -49,7 +43,8 @@ theorem refined_columns (N x B T H Q D L : PTm n)
   have h := refined_survey _ _ _ _ _ _ _ _ hg hu
   have v := h.andE₁
   have e := hf.eqTrans (same_modulus _ _ _ h.andE₂)
-  have hn := original_rank _ _ _ h.andE₂ (survey_rank _ _ _ _ _ _ v)
+  have hn := RationalFirstColumnSolver.regular_congr (same_hankel _ _ _ h.andE₂).eqSymm
+    (survey_rank _ _ _ _ _ _ v)
   refine all_trace_columns _ _ _ _ _ _ _ _ _ _ _ hm ?_ ?_
   · rw [coarse_at]
     exact hn

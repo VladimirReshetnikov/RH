@@ -13,18 +13,13 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalLatticeChart
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.GapDecision (zabs)
-open LeanProofs.IPRA.Signum (sg)
 open Primes (prime)
-open RationalPrimeValuation (nonzero value subst_nonzero subst_value)
-open RationalSupMetric (numeratorOf)
-open TerminalNewtonPrefix (subst_zle)
+open RationalPrimeValuation (subst_nonzero subst_value)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-open TerminalTraceRecovery (hankel nonsingular modulus)
+open TerminalTraceRecovery (nonsingular modulus)
 open TerminalGeneratorRank (certified)
-open TerminalTraceGenerator (regular)
 open private funded from IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeChartLong
 
 def accuracy (T m H Q : PTm n) := tracePrecision (modulus T m) m H Q (horizon T m)
@@ -47,9 +42,7 @@ theorem survey_rank (A T m H Q D : PTm n) (h : Γ ⊢[PRAAx] checkedSurvey A T m
     ipra_le sl (zero_le (succ m * depth T m + m))
   have ext := tracking_prefix _ _ _ _ _ c.andE₁ hN e
   have u := certified _ _ _ _ _ ha hH hQ b sep c.andE₂.andE₁ (tracking_close _ _ _ _ _ hN e ext)
-  unfold regular nonsingular at u
-  ipra_rw [same_hankel _ _ _ ext] at u using [TerminalInverseColumn.subst_regular]
-  exact u
+  exact RationalFirstColumnSolver.regular_congr (same_hankel _ _ _ ext) u
 
 theorem survey_rows (p A T m H Q D : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hm : Γ ⊢[PRAAx] le one m)

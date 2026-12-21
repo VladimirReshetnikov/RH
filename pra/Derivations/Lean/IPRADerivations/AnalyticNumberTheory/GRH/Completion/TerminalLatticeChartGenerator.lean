@@ -13,17 +13,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalLatticeChart
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.GapDecision (zabs)
-open LeanProofs.IPRA.Signum (sg)
 open Primes (prime)
-open RationalPrimeValuation (nonzero value subst_nonzero subst_value)
-open RationalSupMetric (numeratorOf)
-open TerminalNewtonPrefix (subst_zle)
+open RationalPrimeValuation (subst_nonzero subst_value)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 open RationalGaussianEmbedding (scalarOne)
-open RationalIntegerNormalization (integerCode_congr)
 open TerminalTraceRecovery (hankel nonsingular modulus trace)
 open TerminalLatticeDescent (loss)
 open TerminalWeightedLocal (coefficients subst_coefficients)
@@ -35,19 +30,11 @@ theorem transfer_integral (p U T m : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (h : Γ ⊢[PRAAx] extendsTrace U T m)
     (r : Γ ⊢[PRAAx] recurs T m (loss p (hankel T m) m)) :
     Γ ⊢[PRAAx] coefficients p scalarOne (modulus U m) m := by
-  unfold nonsingular at hu
-  ipra_rw [same_hankel _ _ _ h] at hu using [TerminalInverseColumn.subst_regular]
   ipra_rw [same_modulus _ _ _ h] using [subst_coefficients]
-  exact modulus_of_traces _ _ _ hp hm hu r
+  exact modulus_of_traces _ _ _ hp hm
+    (RationalFirstColumnSolver.regular_congr (same_hankel _ _ _ h) hu) r
 
-theorem generator_extends (A V T m R S : PTm n) (hr : Γ ⊢[PRAAx] le one R)
-    (h : Γ ⊢[PRAAx] comparison (TerminalTraceGenerator.pure A m) V T m (m+m) R S) :
-    Γ ⊢[PRAAx] extendsTrace (TerminalTraceGenerator.powers A m) T m := by
-  unfold extendsTrace
-  ipra_enter [hi] with [hr,h] using [subst_comparison,subst_pure,TerminalTraceRecovery.subst_trace,
-    TerminalTraceGenerator.subst_powers]
-  ipra_scope i sh Δ shifting [A,V,T,m,R,S]
-  exact integerCode_congr (TerminalTraceClock.read (TerminalTraceGenerator.pure A' m') V' T' m' (m'+m') R' S' i hr h (le_refl _) hi)
+export LeanProofs.IPRA.Analysis.IntegerHankelGenerator (generator_extends)
 
 theorem generator_integral (p A V T m R S : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hm : Γ ⊢[PRAAx] le one m) (hu : Γ ⊢[PRAAx] regular A m)

@@ -1,3 +1,4 @@
+import IPRADerivations.Core.RewriteTactics
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianRationalTransposeRank
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalColumnComposition
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalFullRankSolver
@@ -41,6 +42,11 @@ def regular (A m : PTm n) := rank (lift A m) m m ≐ m
 ipra_subst read
 ipra_subst vector
 ipra_subst regular
+
+theorem regular_congr {A B m : PTm n}
+    (e : Γ ⊢[PRAAx] A ≐ B) (h : Γ ⊢[PRAAx] regular A m) : Γ ⊢[PRAAx] regular B m := by
+  ipra_rw [← e] using [subst_regular]
+  exact h
 
 theorem read_entry (A m i : PTm n) (hi : Γ ⊢[PRAAx] lt i m) :
     Γ ⊢[PRAAx] entry (read A m) i ≐ cell A (slot m i) zero := by
