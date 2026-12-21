@@ -55,7 +55,6 @@ open LeanProofs.IPRA.Order (zero_lt_one)
 open LeanProofs.IPRA (one)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalFiberVandermonde (table subst_table)
 open GaussianRationalRowIndependence (transpose subst_transpose transpose_lookup)
@@ -94,9 +93,9 @@ open RationalMatrixAlgebra
   (matMul_inverse_pair_left matMul_replace_left matMul_replace_right isEq subst_isEq condVal subst_condVal
    isEq_of_eq isEq_of_ne condVal_one condVal_zero cell_congr identityMat subst_identityMat identityMat_diag
    identityMat_off diagMat subst_diagMat matEq matEq_intro matEq_at matEq_refl matEq_symm matEq_trans
-   matEq_of_eq subst_matEq matMul subst_matMul matMul_cell_embedding matMul_congr matEq_matMul
-   matMul_congr_left matMul_congr_right matMul_assoc matMul_id_left matMul_id_right qsum_single_term
-   subst_up_shift determinant_congr_matEq determinant_matMul determinant_identityMat)
+   matEq_of_eq subst_matEq matMul subst_matMul matMul_cell_embedding matEq_matMul matMul_congr_left
+   matMul_congr_right matMul_assoc matMul_id_left matMul_id_right qsum_single_term subst_up_shift
+   determinant_congr_matEq determinant_matMul determinant_identityMat)
 open RationalBlockMatrices (subMat subst_subMat subMat_at)
 open RationalBlockTriangular
   (zeroMat subst_zeroMat zeroMat_at matNeg subst_matNeg matAdd subst_matAdd matAdd_at matAdd_congr_matEq
@@ -108,8 +107,8 @@ open RationalPositiveDefiniteInverse
    symmetric_of_matEq_transpose)
 open RationalSymmetricFactorization (symmetric subst_symmetric)
 open RationalMatrixTraceAndProjectors
-  (matSub subst_matSub matTrace subst_matTrace matTrace_congr matTrace_congr_matEq matTrace_zero matTrace_id
-   matTrace_add matTrace_scale matTrace_neg matTrace_mul_cyclic metricGram subst_metricGram)
+  (matSub subst_matSub matTrace subst_matTrace matTrace_congr_matEq matTrace_zero matTrace_id matTrace_add
+   matTrace_scale matTrace_neg matTrace_mul_cyclic metricGram subst_metricGram)
 open RationalMetricTraceInequalities (rectMetricAdjoint subst_rectMetricAdjoint)
 open RationalKroneckerProduct
   (matKron subst_matKron matKron_congr_matEq matKron_id matMul_matKron gramMatrix_matKron
@@ -264,15 +263,7 @@ def matMulSumBody : PTm 2 :=
 theorem inst2_matMulSumBody (A B i j l : PTm n) :
     Γ ⊢[PRAAx] inst2 matMulSumBody l (pairT A (pairT B (pairT i j))) ≐
       multiply (cell A i l) (cell B l j) := by
-  have h1 := fst_pair (Γ := Γ) A (pairT B (pairT i j))
-  have h2 := snd_pair (Γ := Γ) A (pairT B (pairT i j))
-  have hB := (congrFst h2).eqTrans (fst_pair B (pairT i j))
-  have hij := (congrSnd h2).eqTrans (snd_pair B (pairT i j))
-  have hi := (congrFst hij).eqTrans (fst_pair i j)
-  have hj := (congrSnd hij).eqTrans (snd_pair i j)
-  simp only [matMulSumBody, inst2, subst_multiply, subst_cell, subst_fstT, subst_sndT,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  exact multiply_congr (cell_congr h1 hi (.eqRefl l)) (cell_congr hB (.eqRefl l) hj)
+  ipra_eval [matMulSumBody, subst_multiply, subst_cell]
 
 /-- Entry `(i, j)` of `matMul A B M K N` equals the canonical rational sum `∑_{l<K} A_{i,l} B_{l,j}`. -/
 theorem matMul_cell_eq_ratSum (A B M K N i j : PTm n)
@@ -335,26 +326,13 @@ theorem colOfMat_at (A k m i : PTm n) (hi : Γ ⊢[PRAAx] lt i m) :
 theorem colOfMat_congr_matEq {A B k m n_ : PTm n} (hAB : Γ ⊢[PRAAx] matEq A B m n_)
     (hk : Γ ⊢[PRAAx] lt k n_) :
     Γ ⊢[PRAAx] matEq (colOfMat A k m) (colOfMat B k m) m one := by
-  refine matEq_intro _ _ m one ?_
-  let A₂ := Syn.shift (Syn.shift A); let B₂ := Syn.shift (Syn.shift B)
-  let k₂ := Syn.shift (Syn.shift k); let m₂ := Syn.shift (Syn.shift m); let n₂ := Syn.shift (Syn.shift n_)
-  let i : PTm (n + 2) := var 1; let j : PTm (n + 2) := var 0
-  let Δ := lt j one :: lt i m₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hi : Δ ⊢[PRAAx] lt i m₂ := Prf.hyp1
-  have hj0 : Δ ⊢[PRAAx] j ≐ zero := Order.eq_zero_of_lt_one Prf.hyp0
-  have hk₂ : Δ ⊢[PRAAx] lt k₂ n₂ := by
-    simpa only [Δ, k₂, n₂, Fm.shift, List.map_map, Function.comp_apply, subst_lt, Syn.shift] using
-      hk.shift.shift.wk.wk
-  have hAB₂ : Δ ⊢[PRAAx] matEq A₂ B₂ m₂ n₂ := by
-    simpa only [Δ, A₂, B₂, m₂, n₂, Fm.shift, List.map_map, Function.comp_apply, subst_matEq, Syn.shift] using
-      hAB.shift.shift.wk.wk
-  have hL := (cell_congr (.eqRefl _) (.eqRefl i) hj0).eqTrans (colOfMat_at A₂ k₂ m₂ i hi)
-  have hR := (cell_congr (.eqRefl _) (.eqRefl i) hj0).eqTrans (colOfMat_at B₂ k₂ m₂ i hi)
-  have hCell := matEq_at hAB₂ hi hk₂
-  simpa only [Δ, A₂, B₂, k₂, m₂, i, j, one, Fm.shift, List.map_cons, List.map_map, Function.comp_apply,
-    subst_matEq, subst_colOfMat, subst_lt, PTm.subst_succ, PTm.subst_zero, Syn.subst_var,
-    fin_succ_zero_eq_one, Syn.shift] using
-    ipra_chain rationalEq_trans [rationalEq_of_eq hL, hCell, rationalEq_of_eq hR.eqSymm]
+  unfold matEq RationalMatrixAlgebra.matEqRow
+  ipra_enter [hi, hj] with [hk, hAB] using [subst_colOfMat, subst_matEq, subst_one]
+  ipra_scope [i, j] _ _ shifting [A, B, k, m]
+  have hj0 := Order.eq_zero_of_lt_one hj
+  have hL := (cell_congr (.eqRefl _) (.eqRefl i) hj0).eqTrans (colOfMat_at A' k' m' i hi)
+  have hR := (cell_congr (.eqRefl _) (.eqRefl i) hj0).eqTrans (colOfMat_at B' k' m' i hi)
+  exact ipra_chain rationalEq_trans [rationalEq_of_eq hL, matEq_at hAB hi hk, rationalEq_of_eq hR.eqSymm]
 
 theorem stdCol_diag (h k i : PTm n) (hi : Γ ⊢[PRAAx] lt i h) (hk : Γ ⊢[PRAAx] lt k h)
     (hik : Γ ⊢[PRAAx] i ≐ k) :
@@ -391,16 +369,7 @@ def regRepBody : PTm 2 :=
 theorem inst2_regRepBody (x E i j k : PTm n) :
     Γ ⊢[PRAAx] inst2 regRepBody k (pairT x (pairT E (pairT i j))) ≐
       multiply (cell x k zero) (cell (entry E k) i j) := by
-  have hx := fst_pair (Γ := Γ) x (pairT E (pairT i j))
-  have hp := snd_pair (Γ := Γ) x (pairT E (pairT i j))
-  have hE := (congrFst hp).eqTrans (fst_pair E (pairT i j))
-  have hij := (congrSnd hp).eqTrans (snd_pair E (pairT i j))
-  have hi := (congrFst hij).eqTrans (fst_pair i j)
-  have hj := (congrSnd hij).eqTrans (snd_pair i j)
-  simp only [regRepBody, inst2, subst_multiply, subst_cell, subst_entry, subst_fstT, subst_sndT,
-    PTm.subst_zero, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  exact multiply_congr (cell_congr hx (.eqRefl k) (.eqRefl zero))
-    (cell_congr (entry_congr hE (.eqRefl k)) hi hj)
+  ipra_eval [regRepBody, subst_multiply, subst_cell, subst_entry]
 
 /-- `(i, j)`-entry of the regular representation `L(x) = ∑_{k<h} x_k E_k`. -/
 def regRepCell (E h x i j : PTm n) : PTm n :=
@@ -436,40 +405,18 @@ theorem regRep_at (E h x i j : PTm n) (hi : Γ ⊢[PRAAx] lt i h) (hj : Γ ⊢[P
 
 theorem regRep_congr_matEq {E h x y : PTm n} (hxy : Γ ⊢[PRAAx] matEq x y h one) :
     Γ ⊢[PRAAx] matEq (regRep E h x) (regRep E h y) h h := by
-  refine matEq_intro _ _ h h ?_
-  let E₂ := Syn.shift (Syn.shift E); let h₂ := Syn.shift (Syn.shift h)
-  let x₂ := Syn.shift (Syn.shift x); let y₂ := Syn.shift (Syn.shift y)
-  let i : PTm (n + 2) := var 1; let j : PTm (n + 2) := var 0
-  let Δ := lt j h₂ :: lt i h₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hi : Δ ⊢[PRAAx] lt i h₂ := Prf.hyp1
-  have hj : Δ ⊢[PRAAx] lt j h₂ := Prf.hyp0
-  have hxy₂ : Δ ⊢[PRAAx] matEq x₂ y₂ h₂ one := by
-    simpa only [Δ, x₂, y₂, h₂, Fm.shift, List.map_map, Function.comp_apply, subst_matEq,
-      subst_one, Syn.shift] using hxy.shift.shift.wk.wk
-  have hL := regRep_at (Γ := Δ) E₂ h₂ x₂ i j hi hj
-  have hR := regRep_at (Γ := Δ) E₂ h₂ y₂ i j hi hj
-  have hSum : Δ ⊢[PRAAx] regRepCell E₂ h₂ x₂ i j ≐ regRepCell E₂ h₂ y₂ i j := by
-    refine sum_ext regRepBody regRepBody h₂ (pairT x₂ (pairT E₂ (pairT i j)))
-      (pairT y₂ (pairT E₂ (pairT i j))) (.allI (.impI ?_))
-    let r : PTm (n + 3) := var 0
-    let E₃ := Syn.shift E₂; let h₃ := Syn.shift h₂; let x₃ := Syn.shift x₂; let y₃ := Syn.shift y₂
-    let i₃ := Syn.shift i; let j₃ := Syn.shift j
-    let Δ' := lt r h₃ :: Δ.map Fm.shift
-    have hr : Δ' ⊢[PRAAx] lt r h₃ := Prf.hyp0
-    have hxy₃ : Δ' ⊢[PRAAx] matEq x₃ y₃ h₃ one := by
-      simpa only [Δ', x₃, y₃, h₃, Fm.shift, subst_matEq, subst_one, Syn.shift] using hxy₂.shift.wk
-    have hs1 : Syn.shift (pairT x₂ (pairT E₂ (pairT i j))) = pairT x₃ (pairT E₃ (pairT i₃ j₃)) := by
-      simp only [x₃, E₃, i₃, j₃, Syn.shift, subst_pairT]
-    have hs2 : Syn.shift (pairT y₂ (pairT E₂ (pairT i j))) = pairT y₃ (pairT E₃ (pairT i₃ j₃)) := by
-      simp only [y₃, E₃, i₃, j₃, Syn.shift, subst_pairT]
-    rw [hs1, hs2, term, term]
-    have ht1 := inst2_regRepBody (Γ := Δ') x₃ E₃ i₃ j₃ r
-    have ht2 := inst2_regRepBody (Γ := Δ') y₃ E₃ i₃ j₃ r
-    have hCell := matEq_at hxy₃ hr (zero_lt_one (Γ := Δ'))
-    exact ipra_chain rationalEq_trans [rationalEq_of_eq ht1,
-      rationalEq_multiply_congr hCell (rationalEq_refl _), rationalEq_of_eq ht2.eqSymm]
-  simpa only [Δ, E₂, h₂, x₂, y₂, i, j, Syn.shift, subst_regRep] using
-    rationalEq_of_eq (hL.eqTrans (hSum.eqTrans hR.eqSymm))
+  unfold matEq RationalMatrixAlgebra.matEqRow
+  ipra_enter [hi, hj] with [hxy] using [subst_regRep, subst_matEq, subst_one]
+  ipra_scope [i, j] _ _ shifting [E, h, x, y]
+  apply rationalEq_of_eq
+  refine (regRep_at E' h' x' i j hi hj).eqTrans (Prf.eqTrans ?_ (regRep_at E' h' y' i j hi hj).eqSymm)
+  unfold regRepCell
+  apply sum_ext
+  unfold termwiseEq
+  ipra_enter [hr] with [hxy] using [subst_pairT, subst_matEq, subst_one]
+  refine rationalEq_trans (rationalEq_of_eq (inst2_regRepBody _ _ _ _ _)) ?_
+  refine rationalEq_trans ?_ (rationalEq_of_eq (inst2_regRepBody _ _ _ _ _).eqSymm)
+  exact rationalEq_multiply_congr (matEq_at hxy hr zero_lt_one) (rationalEq_refl _)
 
 /-- Coordinates of a matrix `X` applied to unit `u`: `X · u : h × 1`. -/
 def algCoords (X u h : PTm n) : PTm n := matMul X u h h one
@@ -595,32 +542,18 @@ theorem isCommRatAlg_comm_at {E u h r s : PTm n} (hC : Γ ⊢[PRAAx] isCommRatAl
 
 theorem regRep_stdCol (E h k : PTm n) (hk : Γ ⊢[PRAAx] lt k h) :
     Γ ⊢[PRAAx] matEq (regRep E h (stdCol h k)) (entry E k) h h := by
-  refine matEq_intro _ _ h h ?_
-  let E₂ := Syn.shift (Syn.shift E); let h₂ := Syn.shift (Syn.shift h)
-  let k₂ := Syn.shift (Syn.shift k)
-  let i : PTm (n + 2) := var 1; let j : PTm (n + 2) := var 0
-  let Δ := lt j h₂ :: lt i h₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hi : Δ ⊢[PRAAx] lt i h₂ := Prf.hyp1
-  have hj : Δ ⊢[PRAAx] lt j h₂ := Prf.hyp0
-  have hk₂ : Δ ⊢[PRAAx] lt k₂ h₂ := by
-    simpa only [Δ, k₂, h₂, Fm.shift, List.map_map, Function.comp_apply, subst_lt, Syn.shift] using
-      hk.shift.shift.wk.wk
+  unfold matEq RationalMatrixAlgebra.matEqRow
+  ipra_enter [hi, hj] with [hk₂ := hk] using [subst_regRep, subst_stdCol, subst_entry]
+  ipra_scope [i, j] _ Δ shifting [E₂ := E, h₂ := h, k₂ := k]
   have hAt := regRep_at (Γ := Δ) E₂ h₂ (stdCol h₂ k₂) i j hi hj
   let d := pairT (stdCol h₂ k₂) (pairT E₂ (pairT i j))
   have hOff : Δ ⊢[PRAAx] .all (lt (var 0) (Syn.shift h₂) ⟶ neg (var 0 ≐ Syn.shift k₂) ⟶
       rationalEq (term regRepBody (var 0) (Syn.shift d)) scalarZero) := by
-    refine .allI (.impI (.impI ?_))
-    let r : PTm (n + 3) := var 0
-    let E₃ := Syn.shift E₂; let h₃ := Syn.shift h₂; let k₃ := Syn.shift k₂
-    let i₃ := Syn.shift i; let j₃ := Syn.shift j
-    let Δ' := neg (r ≐ k₃) :: lt r h₃ :: Δ.map Fm.shift
-    have hr : Δ' ⊢[PRAAx] lt r h₃ := Prf.hyp1
-    have hk₃ : Δ' ⊢[PRAAx] lt k₃ h₃ := (Order.shift_lt hk₂).wk.wk
-    have hs : Syn.shift d = pairT (stdCol h₃ k₃) (pairT E₃ (pairT i₃ j₃)) := by
-      simp only [d, h₃, k₃, E₃, i₃, j₃, Syn.shift, subst_pairT, subst_stdCol]
-    rw [hs, term]
+    dsimp only [d]
+    ipra_enter [hr, hne] with [hk₃ := hk₂] using [Δ, subst_pairT, subst_stdCol]
+    ipra_scope r _ Δ' shifting [E₃ := E₂, h₃ := h₂, k₃ := k₂, i₃ := i, j₃ := j]
     have ht := inst2_regRepBody (Γ := Δ') (stdCol h₃ k₃) E₃ i₃ j₃ r
-    have h0 := stdCol_off (Γ := Δ') h₃ k₃ r hr hk₃ Prf.hyp0
+    have h0 := stdCol_off (Γ := Δ') h₃ k₃ r hr hk₃ hne
     exact rationalEq_of_eq (ht.eqTrans ((multiply_congr h0 (.eqRefl _)).eqTrans (multiply_zero_left _)))
   have hSum := ratSum_single regRepBody h₂ k₂ d hk₂ hOff
   have hHit := inst2_regRepBody (Γ := Δ) (stdCol h₂ k₂) E₂ i j k₂
@@ -629,64 +562,45 @@ theorem regRep_stdCol (E h k : PTm n) (hk : Γ ⊢[PRAAx] lt k h) :
     (ipra_chain rationalEq_trans [hSum,
       rationalEq_of_eq (hHit.eqTrans (multiply_congr h1 (.eqRefl _))),
       rationalEq_multiply_one_left (cell (entry E₂ k₂) i j)])
-  simpa only [Δ, E₂, h₂, k₂, i, j, Syn.shift, subst_regRep, subst_stdCol, subst_entry] using hFinal
+  exact hFinal
 
 theorem regRep_zero (E h : PTm n) :
     Γ ⊢[PRAAx] matEq (regRep E h (zeroMat h one)) (zeroMat h h) h h := by
-  refine matEq_intro _ _ h h ?_
-  let E₂ := Syn.shift (Syn.shift E); let h₂ := Syn.shift (Syn.shift h)
-  let i : PTm (n + 2) := var 1; let j : PTm (n + 2) := var 0
-  let Δ := lt j h₂ :: lt i h₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hAt := regRep_at (Γ := Δ) E₂ h₂ (zeroMat h₂ one) i j Prf.hyp1 Prf.hyp0
-  have hZCell := zeroMat_at (Γ := Δ) h₂ h₂ i j Prf.hyp1 Prf.hyp0
+  unfold matEq RationalMatrixAlgebra.matEqRow
+  ipra_enter [hi, hj] using [subst_regRep, subst_zeroMat, subst_one]
+  ipra_scope [i, j] _ Δ shifting [E₂ := E, h₂ := h]
+  have hAt := regRep_at (Γ := Δ) E₂ h₂ (zeroMat h₂ one) i j hi hj
+  have hZCell := zeroMat_at (Γ := Δ) h₂ h₂ i j hi hj
   have hSumZ : Δ ⊢[PRAAx] regRepCell E₂ h₂ (zeroMat h₂ one) i j ≐
       RationalFiniteSum.sum RationalSumConstants.constantBody h₂ scalarZero := by
-    refine sum_ext regRepBody RationalSumConstants.constantBody h₂ _ _ (.allI (.impI ?_))
-    let r : PTm (n + 3) := var 0
-    let E₃ := Syn.shift E₂; let h₃ := Syn.shift h₂; let i₃ := Syn.shift i; let j₃ := Syn.shift j
-    let Δ' := lt r h₃ :: Δ.map Fm.shift
-    have hs : Syn.shift (pairT (zeroMat h₂ one) (pairT E₂ (pairT i j))) =
-        pairT (zeroMat h₃ one) (pairT E₃ (pairT i₃ j₃)) := by
-      simp only [h₃, E₃, i₃, j₃, one, Syn.shift, subst_pairT, subst_zeroMat, PTm.subst_succ, PTm.subst_zero]
-    have hsz : Syn.shift (scalarZero : PTm (n + 2)) = scalarZero := subst_scalarZero _
-    rw [hs, hsz, RationalSumConstants.term_constant, term]
+    refine sum_ext regRepBody RationalSumConstants.constantBody h₂ _ _ ?_
+    unfold termwiseEq
+    ipra_enter [hr] using [subst_pairT, subst_one, subst_zeroMat, subst_scalarZero]
+    ipra_scope r _ Δ' shifting [E₃ := E₂, h₃ := h₂, i₃ := i, j₃ := j]
+    rw [RationalSumConstants.term_constant]
     have ht := inst2_regRepBody (Γ := Δ') (zeroMat h₃ one) E₃ i₃ j₃ r
-    have h0 := zeroMat_at (Γ := Δ') h₃ one r zero Prf.hyp0 (zero_lt_one (Γ := Δ'))
+    have h0 := zeroMat_at (Γ := Δ') h₃ one r zero hr (zero_lt_one (Γ := Δ'))
     exact rationalEq_of_eq (ht.eqTrans ((multiply_congr h0 (.eqRefl _)).eqTrans (multiply_zero_left _)))
   have hConst := (RationalSumConstants.sum_constant (Γ := Δ) h₂ scalarZero scalarZero_wellFormed).eqTrans
     (multiply_zero_left _)
-  simpa only [Δ, E₂, h₂, i, j, Syn.shift, subst_regRep, subst_zeroMat, subst_one] using
-    rationalEq_of_eq (hAt.eqTrans (hSumZ.eqTrans (hConst.eqTrans hZCell.eqSymm)))
+  exact rationalEq_of_eq (hAt.eqTrans (hSumZ.eqTrans (hConst.eqTrans hZCell.eqSymm)))
 
 theorem regRep_add (E h x y : PTm n) :
     Γ ⊢[PRAAx] matEq (regRep E h (matAdd x y h one))
       (matAdd (regRep E h x) (regRep E h y) h h) h h := by
-  refine matEq_intro _ _ h h ?_
-  let E₂ := Syn.shift (Syn.shift E); let h₂ := Syn.shift (Syn.shift h)
-  let x₂ := Syn.shift (Syn.shift x); let y₂ := Syn.shift (Syn.shift y)
-  let i : PTm (n + 2) := var 1; let j : PTm (n + 2) := var 0
-  let Δ := lt j h₂ :: lt i h₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hi : Δ ⊢[PRAAx] lt i h₂ := Prf.hyp1
-  have hj : Δ ⊢[PRAAx] lt j h₂ := Prf.hyp0
+  unfold matEq RationalMatrixAlgebra.matEqRow
+  ipra_enter [hi, hj] using [subst_regRep, subst_matAdd, subst_one]
+  ipra_scope [i, j] _ Δ shifting [E₂ := E, h₂ := h, x₂ := x, y₂ := y]
   have hAtL := regRep_at (Γ := Δ) E₂ h₂ (matAdd x₂ y₂ h₂ one) i j hi hj
   have hAtR := (matAdd_at (regRep E₂ h₂ x₂) (regRep E₂ h₂ y₂) h₂ h₂ i j hi hj).eqTrans
     (add_congr (regRep_at (Γ := Δ) E₂ h₂ x₂ i j hi hj) (regRep_at (Γ := Δ) E₂ h₂ y₂ i j hi hj))
   have hExt : Δ ⊢[PRAAx] termwiseEq regRepBody (RationalSumAdditivity.addedBody regRepBody regRepBody)
       h₂ (pairT (matAdd x₂ y₂ h₂ one) (pairT E₂ (pairT i j)))
       (pairT (pairT x₂ (pairT E₂ (pairT i j))) (pairT y₂ (pairT E₂ (pairT i j)))) := by
-    refine .allI (.impI ?_)
-    let r : PTm (n + 3) := var 0
-    let E₃ := Syn.shift E₂; let h₃ := Syn.shift h₂
-    let x₃ := Syn.shift x₂; let y₃ := Syn.shift y₂; let i₃ := Syn.shift i; let j₃ := Syn.shift j
-    let Δ' := lt r h₃ :: Δ.map Fm.shift
-    have hr : Δ' ⊢[PRAAx] lt r h₃ := Prf.hyp0
-    have hsL : Syn.shift (pairT (matAdd x₂ y₂ h₂ one) (pairT E₂ (pairT i j))) =
-        pairT (matAdd x₃ y₃ h₃ one) (pairT E₃ (pairT i₃ j₃)) := by
-      simp only [x₃, y₃, h₃, E₃, i₃, j₃, one, Syn.shift, subst_pairT, subst_matAdd, PTm.subst_succ, PTm.subst_zero]
-    have hsR : Syn.shift (pairT (pairT x₂ (pairT E₂ (pairT i j))) (pairT y₂ (pairT E₂ (pairT i j)))) =
-        pairT (pairT x₃ (pairT E₃ (pairT i₃ j₃))) (pairT y₃ (pairT E₃ (pairT i₃ j₃))) := by
-      simp only [x₃, y₃, E₃, i₃, j₃, Syn.shift, subst_pairT]
-    rw [hsL, hsR, term, term]
+    unfold termwiseEq
+    ipra_enter [hr] using [subst_pairT, subst_matAdd, subst_one]
+    ipra_scope r _ Δ' shifting [E₃ := E₂, h₃ := h₂, x₃ := x₂, y₃ := y₂, i₃ := i,
+      j₃ := j]
     have htL := (inst2_regRepBody (Γ := Δ') (matAdd x₃ y₃ h₃ one) E₃ i₃ j₃ r).eqTrans
       (multiply_congr (matAdd_at x₃ y₃ h₃ one r zero hr (zero_lt_one (Γ := Δ'))) (.eqRefl _))
     have htDist : Δ' ⊢[PRAAx] multiply (add (cell x₃ r zero) (cell y₃ r zero)) (cell (entry E₃ r) i₃ j₃) ≐
@@ -704,37 +618,23 @@ theorem regRep_add (E h x y : PTm n) :
       (pairT (pairT x₂ (pairT E₂ (pairT i j))) (pairT y₂ (pairT E₂ (pairT i j)))) hExt).eqTrans
     (RationalSumAdditivity.sum_additive regRepBody regRepBody h₂
       (pairT x₂ (pairT E₂ (pairT i j))) (pairT y₂ (pairT E₂ (pairT i j))))
-  simpa only [Δ, E₂, h₂, x₂, y₂, i, j, Syn.shift, subst_regRep, subst_matAdd, subst_one] using
-    rationalEq_of_eq (hAtL.eqTrans (hSum.eqTrans hAtR.eqSymm))
+  exact rationalEq_of_eq (hAtL.eqTrans (hSum.eqTrans hAtR.eqSymm))
 
 theorem regRep_scale (s E h x : PTm n) :
     Γ ⊢[PRAAx] matEq (regRep E h (scaleMat s x h one)) (scaleMat s (regRep E h x) h h) h h := by
-  refine matEq_intro _ _ h h ?_
-  let s₂ := Syn.shift (Syn.shift s); let E₂ := Syn.shift (Syn.shift E)
-  let h₂ := Syn.shift (Syn.shift h); let x₂ := Syn.shift (Syn.shift x)
-  let i : PTm (n + 2) := var 1; let j : PTm (n + 2) := var 0
-  let Δ := lt j h₂ :: lt i h₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hi : Δ ⊢[PRAAx] lt i h₂ := Prf.hyp1
-  have hj : Δ ⊢[PRAAx] lt j h₂ := Prf.hyp0
+  unfold matEq RationalMatrixAlgebra.matEqRow
+  ipra_enter [hi, hj] using [subst_regRep, subst_scaleMat, subst_one]
+  ipra_scope [i, j] _ Δ shifting [s₂ := s, E₂ := E, h₂ := h, x₂ := x]
   have hAtL := regRep_at (Γ := Δ) E₂ h₂ (scaleMat s₂ x₂ h₂ one) i j hi hj
   have hAtR := (scaleMat_at s₂ (regRep E₂ h₂ x₂) h₂ h₂ i j hi hj).eqTrans
     (multiply_congr (.eqRefl s₂) (regRep_at (Γ := Δ) E₂ h₂ x₂ i j hi hj))
   have hExt : Δ ⊢[PRAAx] termwiseEq regRepBody (scaledBody regRepBody) h₂
       (pairT (scaleMat s₂ x₂ h₂ one) (pairT E₂ (pairT i j)))
       (pairT s₂ (pairT x₂ (pairT E₂ (pairT i j)))) := by
-    refine .allI (.impI ?_)
-    let r : PTm (n + 3) := var 0
-    let s₃ := Syn.shift s₂; let E₃ := Syn.shift E₂; let h₃ := Syn.shift h₂
-    let x₃ := Syn.shift x₂; let i₃ := Syn.shift i; let j₃ := Syn.shift j
-    let Δ' := lt r h₃ :: Δ.map Fm.shift
-    have hr : Δ' ⊢[PRAAx] lt r h₃ := Prf.hyp0
-    have hsL : Syn.shift (pairT (scaleMat s₂ x₂ h₂ one) (pairT E₂ (pairT i j))) =
-        pairT (scaleMat s₃ x₃ h₃ one) (pairT E₃ (pairT i₃ j₃)) := by
-      simp only [s₃, x₃, h₃, E₃, i₃, j₃, one, Syn.shift, subst_pairT, subst_scaleMat, PTm.subst_succ, PTm.subst_zero]
-    have hsR : Syn.shift (pairT s₂ (pairT x₂ (pairT E₂ (pairT i j)))) =
-        pairT s₃ (pairT x₃ (pairT E₃ (pairT i₃ j₃))) := by
-      simp only [s₃, x₃, E₃, i₃, j₃, Syn.shift, subst_pairT]
-    rw [hsL, hsR, term, term]
+    unfold termwiseEq
+    ipra_enter [hr] using [subst_pairT, subst_scaleMat, subst_one]
+    ipra_scope r _ Δ' shifting [s₃ := s₂, E₃ := E₂, h₃ := h₂, x₃ := x₂, i₃ := i,
+      j₃ := j]
     have htL := (inst2_regRepBody (Γ := Δ') (scaleMat s₃ x₃ h₃ one) E₃ i₃ j₃ r).eqTrans
       ((multiply_congr (scaleMat_at s₃ x₃ h₃ one r zero hr (zero_lt_one (Γ := Δ'))) (.eqRefl _)).eqTrans
         (multiply_associative s₃ _ _))
@@ -745,8 +645,7 @@ theorem regRep_scale (s E h x : PTm n) :
       (pairT (scaleMat s₂ x₂ h₂ one) (pairT E₂ (pairT i j)))
       (pairT s₂ (pairT x₂ (pairT E₂ (pairT i j)))) hExt).eqTrans
     (sum_homogeneous regRepBody h₂ s₂ (pairT x₂ (pairT E₂ (pairT i j))))
-  simpa only [Δ, s₂, E₂, h₂, x₂, i, j, Syn.shift, subst_regRep, subst_scaleMat, subst_one] using
-    rationalEq_of_eq (hAtL.eqTrans (hSum.eqTrans hAtR.eqSymm))
+  exact rationalEq_of_eq (hAtL.eqTrans (hSum.eqTrans hAtR.eqSymm))
 
 theorem regRep_neg (E h x : PTm n) :
     Γ ⊢[PRAAx] matEq (regRep E h (matNeg x h one)) (matNeg (regRep E h x) h h) h h := by
@@ -777,23 +676,7 @@ theorem inst2_matMulRegRepLeftBody (x A E m h i j k : PTm n) :
     Γ ⊢[PRAAx] inst2 matMulRegRepLeftBody k
         (pairT x (pairT A (pairT E (pairT m (pairT h (pairT i j)))))) ≐
       multiply (cell x k zero) (cell (matMul A (entry E k) m h h) i j) := by
-  simp only [matMulRegRepLeftBody, inst2, subst_multiply, subst_cell, subst_matMul, subst_entry,
-    subst_fstT, subst_sndT, PTm.subst_zero, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one]
-  have px := fst_pair (Γ := Γ) x (pairT A (pairT E (pairT m (pairT h (pairT i j)))))
-  have p1 := snd_pair (Γ := Γ) x (pairT A (pairT E (pairT m (pairT h (pairT i j)))))
-  have pA := (congrFst p1).eqTrans (fst_pair A (pairT E (pairT m (pairT h (pairT i j)))))
-  have p2 := (congrSnd p1).eqTrans (snd_pair A (pairT E (pairT m (pairT h (pairT i j)))))
-  have pE := (congrFst p2).eqTrans (fst_pair E (pairT m (pairT h (pairT i j))))
-  have p3 := (congrSnd p2).eqTrans (snd_pair E (pairT m (pairT h (pairT i j))))
-  have pm := (congrFst p3).eqTrans (fst_pair m (pairT h (pairT i j)))
-  have p4 := (congrSnd p3).eqTrans (snd_pair m (pairT h (pairT i j)))
-  have ph := (congrFst p4).eqTrans (fst_pair h (pairT i j))
-  have p5 := (congrSnd p4).eqTrans (snd_pair h (pairT i j))
-  have pi := (congrFst p5).eqTrans (fst_pair i j)
-  have pj := (congrSnd p5).eqTrans (snd_pair i j)
-  exact multiply_congr (cell_congr px (.eqRefl k) (.eqRefl zero))
-    (cell_congr (matMul_congr pA (entry_congr pE (.eqRefl k)) pm ph ph) pi pj)
+  ipra_eval [matMulRegRepLeftBody, subst_multiply, subst_cell, subst_matMul, subst_entry]
 
 /-- `(A · L(x))_{i, j} = ∑_{k<h} x_{k,0} · (A · E_k)_{i, j}` for `i < m`, `j < h`. -/
 theorem matMul_regRep_left_at (A E m h x i j : PTm n)
@@ -810,39 +693,24 @@ theorem matMul_regRep_left_at (A E m h x i j : PTm n)
           (sndT (sndT (sndT (sndT (sndT (sndT (var 2)))))))))
   have h1 := matMul_cell_eq_ratSum A (regRep E h x) m h h i j hi hj
   have hL : Γ ⊢[PRAAx] termwiseEq matMulSumBody (rowSumBody triBody) h xLeft (pairT h data) := by
-    refine .allI (.impI ?_)
-    let r : PTm (n + 1) := var 0
-    let A₁ := Syn.shift A; let E₁ := Syn.shift E; let m₁ := Syn.shift m; let h₁ := Syn.shift h
-    let x₁ := Syn.shift x; let i₁ := Syn.shift i; let j₁ := Syn.shift j
-    let data₁ := Syn.shift data
-    let Δ := lt r h₁ :: Γ.map Fm.shift
-    have hr : Δ ⊢[PRAAx] lt r h₁ := Prf.hyp0
-    have hj₁ : Δ ⊢[PRAAx] lt j₁ h₁ := (Order.shift_lt hj).wk
-    have hsL : Syn.shift xLeft = pairT A₁ (pairT (regRep E₁ h₁ x₁) (pairT i₁ j₁)) := by
-      simp only [xLeft, A₁, E₁, h₁, x₁, i₁, j₁, Syn.shift, subst_pairT, subst_regRep]
-    have hsP : Syn.shift (pairT h data) = pairT h₁ data₁ := by
-      simp only [h₁, data₁, Syn.shift, subst_pairT]
-    rw [hsL, hsP, term, term]
+    unfold termwiseEq
+    dsimp only [xLeft]
+    ipra_enter [hr] with [hj₁ := hj] using [subst_pairT, subst_regRep]
+    ipra_scope r _ Δ shifting [A₁ := A, E₁ := E, m₁ := m, h₁ := h, x₁ := x,
+      i₁ := i, j₁ := j, data₁ := data]
     have htL := (inst2_matMulSumBody (Γ := Δ) A₁ (regRep E₁ h₁ x₁) i₁ j₁ r).eqTrans
       (multiply_congr (.eqRefl _) (regRep_at E₁ h₁ x₁ r j₁ hr hj₁))
     have htRow := row_sum_at (Γ := Δ) triBody r h₁ data₁
     have hInner : Δ ⊢[PRAAx] scaledSum regRepBody h₁ (cell A₁ i₁ r) (pairT x₁ (pairT E₁ (pairT r j₁))) ≐
         row triBody r h₁ data₁ := by
-      refine sum_ext (scaledBody regRepBody) (rowBody triBody) h₁ _ _ (.allI (.impI ?_))
-      let k : PTm (n + 2) := var 0
-      let r₂ := Syn.shift r; let A₂ := Syn.shift A₁; let x₂ := Syn.shift x₁; let E₂ := Syn.shift E₁
-      let m₂ := Syn.shift m₁; let h₂ := Syn.shift h₁; let i₂ := Syn.shift i₁; let j₂ := Syn.shift j₁
-      let data₂ := Syn.shift data₁
-      let Δ' := lt k h₂ :: Δ.map Fm.shift
-      have hs1 : Syn.shift (pairT (cell A₁ i₁ r) (pairT x₁ (pairT E₁ (pairT r j₁)))) =
-          pairT (cell A₂ i₂ r₂) (pairT x₂ (pairT E₂ (pairT r₂ j₂))) := by
-        simp only [A₂, i₂, r₂, x₂, E₂, j₂, Syn.shift, subst_pairT, subst_cell]
-      have hs2 : Syn.shift (pairT r data₁) = pairT r₂ data₂ := by
-        simp only [r₂, data₂, Syn.shift, subst_pairT]
+      refine sum_ext (scaledBody regRepBody) (rowBody triBody) h₁ _ _ ?_
+      unfold termwiseEq
+      ipra_enter [_hk] using [subst_pairT, subst_cell]
+      ipra_scope k _ Δ' shifting [r₂ := r, A₂ := A₁, x₂ := x₁, E₂ := E₁, m₂ := m₁,
+        h₂ := h₁, i₂ := i₁, j₂ := j₁, data₂ := data₁]
       have hd2 : data₂ = pairT A₂ (pairT x₂ (pairT E₂ (pairT m₂ (pairT h₂ (pairT i₂ j₂))))) := by
         simp only [data₂, data₁, data, A₂, A₁, x₂, x₁, E₂, E₁, m₂, m₁, h₂, h₁, i₂, i₁, j₂, j₁,
           Syn.shift, subst_pairT]
-      rw [hs1, hs2, term, term]
       have hS1 := (scaled_term (Γ := Δ') regRepBody k (cell A₂ i₂ r₂)
         (pairT x₂ (pairT E₂ (pairT r₂ j₂)))).eqTrans
         (multiply_congr (.eqRefl _) (inst2_regRepBody x₂ E₂ r₂ j₂ k))
@@ -850,77 +718,32 @@ theorem matMul_regRep_left_at (A E m h x i j : PTm n)
           multiply (cell A₂ i₂ r₂) (multiply (cell x₂ k zero) (cell (entry E₂ k) r₂ j₂)) := by
         refine (row_entry (Γ := Δ') triBody r₂ k data₂).eqTrans ?_
         rw [hd2]
-        simp only [triBody, inst3, subst_multiply, subst_cell, subst_entry, subst_fstT, subst_sndT,
-          PTm.subst_zero, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,
-          Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
-        have pA := fst_pair (Γ := Δ') A₂ (pairT x₂ (pairT E₂ (pairT m₂ (pairT h₂ (pairT i₂ j₂)))))
-        have p1 := snd_pair (Γ := Δ') A₂ (pairT x₂ (pairT E₂ (pairT m₂ (pairT h₂ (pairT i₂ j₂)))))
-        have px := (congrFst p1).eqTrans (fst_pair x₂ _)
-        have p2 := (congrSnd p1).eqTrans (snd_pair x₂ _)
-        have pE := (congrFst p2).eqTrans (fst_pair E₂ _)
-        have p3 := (congrSnd p2).eqTrans (snd_pair E₂ _)
-        have p4 := (congrSnd p3).eqTrans (snd_pair m₂ _)
-        have p5 := (congrSnd p4).eqTrans (snd_pair h₂ _)
-        have pi := (congrFst p5).eqTrans (fst_pair i₂ j₂)
-        have pj := (congrSnd p5).eqTrans (snd_pair i₂ j₂)
-        exact multiply_congr (cell_congr pA pi (.eqRefl r₂))
-          (multiply_congr (cell_congr px (.eqRefl k) (.eqRefl zero))
-            (cell_congr (entry_congr pE (.eqRefl k)) (.eqRefl r₂) pj))
+        ipra_eval [triBody, subst_multiply, subst_cell, subst_entry]
       exact rationalEq_of_eq (hS1.eqTrans hS2.eqSymm)
     have hHomo := (sum_homogeneous (Γ := Δ) regRepBody h₁ (cell A₁ i₁ r) (pairT x₁ (pairT E₁ (pairT r j₁)))).eqSymm
     exact rationalEq_of_eq (htL.eqTrans (hHomo.eqTrans (hInner.eqTrans htRow.eqSymm)))
   have hR : Γ ⊢[PRAAx] termwiseEq (columnSumBody triBody) matMulRegRepLeftBody h (pairT h data) xRight := by
-    refine .allI (.impI ?_)
-    let k : PTm (n + 1) := var 0
-    let A₁ := Syn.shift A; let E₁ := Syn.shift E; let m₁ := Syn.shift m; let h₁ := Syn.shift h
-    let x₁ := Syn.shift x; let i₁ := Syn.shift i; let j₁ := Syn.shift j
-    let data₁ := Syn.shift data
-    let Δ := lt k h₁ :: Γ.map Fm.shift
-    have hi₁ : Δ ⊢[PRAAx] lt i₁ m₁ := (Order.shift_lt hi).wk
-    have hj₁ : Δ ⊢[PRAAx] lt j₁ h₁ := (Order.shift_lt hj).wk
-    have hsP : Syn.shift (pairT h data) = pairT h₁ data₁ := by
-      simp only [h₁, data₁, Syn.shift, subst_pairT]
-    have hsR : Syn.shift xRight = pairT x₁ (pairT A₁ (pairT E₁ (pairT m₁ (pairT h₁ (pairT i₁ j₁))))) := by
-      simp only [xRight, x₁, A₁, E₁, m₁, h₁, i₁, j₁, Syn.shift, subst_pairT]
-    rw [hsP, hsR, term, term]
+    unfold termwiseEq
+    dsimp only [xRight]
+    ipra_enter [_hk] with [hi₁ := hi, hj₁ := hj] using [subst_pairT]
+    ipra_scope k _ Δ shifting [A₁ := A, E₁ := E, m₁ := m, h₁ := h, x₁ := x,
+      i₁ := i, j₁ := j, data₁ := data]
     have htCol := column_sum_at (Γ := Δ) triBody k h₁ data₁
     have hInner : Δ ⊢[PRAAx] column triBody k h₁ data₁ ≐
         scaledSum matMulSumBody h₁ (cell x₁ k zero) (pairT A₁ (pairT (entry E₁ k) (pairT i₁ j₁))) := by
-      refine sum_ext (columnBody triBody) (scaledBody matMulSumBody) h₁ _ _ (.allI (.impI ?_))
-      let r : PTm (n + 2) := var 0
-      let k₂ := Syn.shift k; let A₂ := Syn.shift A₁; let x₂ := Syn.shift x₁; let E₂ := Syn.shift E₁
-      let m₂ := Syn.shift m₁; let h₂ := Syn.shift h₁; let i₂ := Syn.shift i₁; let j₂ := Syn.shift j₁
-      let data₂ := Syn.shift data₁
-      let Δ' := lt r h₂ :: Δ.map Fm.shift
-      have hs1 : Syn.shift (pairT k data₁) = pairT k₂ data₂ := by
-        simp only [k₂, data₂, Syn.shift, subst_pairT]
+      refine sum_ext (columnBody triBody) (scaledBody matMulSumBody) h₁ _ _ ?_
+      unfold termwiseEq
+      ipra_enter [_hr] using [subst_pairT, subst_cell, subst_entry]
+      ipra_scope r _ Δ' shifting [k₂ := k, A₂ := A₁, x₂ := x₁, E₂ := E₁, m₂ := m₁,
+        h₂ := h₁, i₂ := i₁, j₂ := j₁, data₂ := data₁]
       have hd2 : data₂ = pairT A₂ (pairT x₂ (pairT E₂ (pairT m₂ (pairT h₂ (pairT i₂ j₂))))) := by
         simp only [data₂, data₁, data, A₂, A₁, x₂, x₁, E₂, E₁, m₂, m₁, h₂, h₁, i₂, i₁, j₂, j₁,
           Syn.shift, subst_pairT]
-      have hs2 : Syn.shift (pairT (cell x₁ k zero) (pairT A₁ (pairT (entry E₁ k) (pairT i₁ j₁)))) =
-          pairT (cell x₂ k₂ zero) (pairT A₂ (pairT (entry E₂ k₂) (pairT i₂ j₂))) := by
-        simp only [x₂, k₂, A₂, E₂, i₂, j₂, Syn.shift, subst_pairT, subst_cell, subst_entry, PTm.subst_zero]
-      rw [hs1, hs2, term, term]
       have hS1 : Δ' ⊢[PRAAx] inst2 (columnBody triBody) r (pairT k₂ data₂) ≐
           multiply (cell A₂ i₂ r) (multiply (cell x₂ k₂ zero) (cell (entry E₂ k₂) r j₂)) := by
         refine (column_entry (Γ := Δ') triBody r k₂ data₂).eqTrans ?_
         rw [hd2]
-        simp only [triBody, inst3, subst_multiply, subst_cell, subst_entry, subst_fstT, subst_sndT,
-          PTm.subst_zero, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,
-          Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
-        have pA := fst_pair (Γ := Δ') A₂ (pairT x₂ (pairT E₂ (pairT m₂ (pairT h₂ (pairT i₂ j₂)))))
-        have p1 := snd_pair (Γ := Δ') A₂ (pairT x₂ (pairT E₂ (pairT m₂ (pairT h₂ (pairT i₂ j₂)))))
-        have px := (congrFst p1).eqTrans (fst_pair x₂ _)
-        have p2 := (congrSnd p1).eqTrans (snd_pair x₂ _)
-        have pE := (congrFst p2).eqTrans (fst_pair E₂ _)
-        have p3 := (congrSnd p2).eqTrans (snd_pair E₂ _)
-        have p4 := (congrSnd p3).eqTrans (snd_pair m₂ _)
-        have p5 := (congrSnd p4).eqTrans (snd_pair h₂ _)
-        have pi := (congrFst p5).eqTrans (fst_pair i₂ j₂)
-        have pj := (congrSnd p5).eqTrans (snd_pair i₂ j₂)
-        exact multiply_congr (cell_congr pA pi (.eqRefl r))
-          (multiply_congr (cell_congr px (.eqRefl k₂) (.eqRefl zero))
-            (cell_congr (entry_congr pE (.eqRefl k₂)) (.eqRefl r) pj))
+        ipra_eval [triBody, subst_multiply, subst_cell, subst_entry]
       have hSwap := mul_middle_swap (Γ := Δ') (cell A₂ i₂ r) (cell x₂ k₂ zero) (cell (entry E₂ k₂) r j₂)
       have hS2 := (scaled_term (Γ := Δ') matMulSumBody r (cell x₂ k₂ zero)
         (pairT A₂ (pairT (entry E₂ k₂) (pairT i₂ j₂)))).eqTrans
@@ -949,23 +772,7 @@ theorem inst2_matMulRegRepRightBody (x B E h n_ i j k : PTm n) :
     Γ ⊢[PRAAx] inst2 matMulRegRepRightBody k
         (pairT x (pairT B (pairT E (pairT h (pairT n_ (pairT i j)))))) ≐
       multiply (cell x k zero) (cell (matMul (entry E k) B h h n_) i j) := by
-  simp only [matMulRegRepRightBody, inst2, subst_multiply, subst_cell, subst_matMul, subst_entry,
-    subst_fstT, subst_sndT, PTm.subst_zero, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one]
-  have px := fst_pair (Γ := Γ) x (pairT B (pairT E (pairT h (pairT n_ (pairT i j)))))
-  have p1 := snd_pair (Γ := Γ) x (pairT B (pairT E (pairT h (pairT n_ (pairT i j)))))
-  have pB := (congrFst p1).eqTrans (fst_pair B (pairT E (pairT h (pairT n_ (pairT i j)))))
-  have p2 := (congrSnd p1).eqTrans (snd_pair B (pairT E (pairT h (pairT n_ (pairT i j)))))
-  have pE := (congrFst p2).eqTrans (fst_pair E (pairT h (pairT n_ (pairT i j))))
-  have p3 := (congrSnd p2).eqTrans (snd_pair E (pairT h (pairT n_ (pairT i j))))
-  have ph := (congrFst p3).eqTrans (fst_pair h (pairT n_ (pairT i j)))
-  have p4 := (congrSnd p3).eqTrans (snd_pair h (pairT n_ (pairT i j)))
-  have pn := (congrFst p4).eqTrans (fst_pair n_ (pairT i j))
-  have p5 := (congrSnd p4).eqTrans (snd_pair n_ (pairT i j))
-  have pi := (congrFst p5).eqTrans (fst_pair i j)
-  have pj := (congrSnd p5).eqTrans (snd_pair i j)
-  exact multiply_congr (cell_congr px (.eqRefl k) (.eqRefl zero))
-    (cell_congr (matMul_congr (entry_congr pE (.eqRefl k)) pB ph ph pn) pi pj)
+  ipra_eval [matMulRegRepRightBody, subst_multiply, subst_cell, subst_matMul, subst_entry]
 
 /-- `(L(x) · B)_{i, j} = ∑_{k<h} x_{k,0} · (E_k · B)_{i, j}` for `i < h`, `j < n_`. -/
 theorem matMul_regRep_right_at (B E h n_ x i j : PTm n)
@@ -982,40 +789,25 @@ theorem matMul_regRep_right_at (B E h n_ x i j : PTm n)
           (fstT (sndT (sndT (sndT (sndT (sndT (var 2))))))) (var 0)))
   have h1 := matMul_cell_eq_ratSum (regRep E h x) B h h n_ i j hi hj
   have hL : Γ ⊢[PRAAx] termwiseEq matMulSumBody (rowSumBody triBody) h xLeft (pairT h data) := by
-    refine .allI (.impI ?_)
-    let r : PTm (n + 1) := var 0
-    let B₁ := Syn.shift B; let E₁ := Syn.shift E; let h₁ := Syn.shift h; let n₁ := Syn.shift n_
-    let x₁ := Syn.shift x; let i₁ := Syn.shift i; let j₁ := Syn.shift j
-    let data₁ := Syn.shift data
-    let Δ := lt r h₁ :: Γ.map Fm.shift
-    have hr : Δ ⊢[PRAAx] lt r h₁ := Prf.hyp0
-    have hi₁ : Δ ⊢[PRAAx] lt i₁ h₁ := (Order.shift_lt hi).wk
-    have hsL : Syn.shift xLeft = pairT (regRep E₁ h₁ x₁) (pairT B₁ (pairT i₁ j₁)) := by
-      simp only [xLeft, B₁, E₁, h₁, x₁, i₁, j₁, Syn.shift, subst_pairT, subst_regRep]
-    have hsP : Syn.shift (pairT h data) = pairT h₁ data₁ := by
-      simp only [h₁, data₁, Syn.shift, subst_pairT]
-    rw [hsL, hsP, term, term]
+    unfold termwiseEq
+    dsimp only [xLeft]
+    ipra_enter [hr] with [hi₁ := hi] using [subst_pairT, subst_regRep]
+    ipra_scope r _ Δ shifting [B₁ := B, E₁ := E, h₁ := h, n₁ := n_, x₁ := x,
+      i₁ := i, j₁ := j, data₁ := data]
     have htL := (inst2_matMulSumBody (Γ := Δ) (regRep E₁ h₁ x₁) B₁ i₁ j₁ r).eqTrans
       ((multiply_congr (regRep_at E₁ h₁ x₁ i₁ r hi₁ hr) (.eqRefl _)).eqTrans
         (multiply_commutative _ (cell B₁ r j₁)))
     have htRow := row_sum_at (Γ := Δ) triBody r h₁ data₁
     have hInner : Δ ⊢[PRAAx] scaledSum regRepBody h₁ (cell B₁ r j₁) (pairT x₁ (pairT E₁ (pairT i₁ r))) ≐
         row triBody r h₁ data₁ := by
-      refine sum_ext (scaledBody regRepBody) (rowBody triBody) h₁ _ _ (.allI (.impI ?_))
-      let k : PTm (n + 2) := var 0
-      let r₂ := Syn.shift r; let B₂ := Syn.shift B₁; let x₂ := Syn.shift x₁; let E₂ := Syn.shift E₁
-      let h₂ := Syn.shift h₁; let n₂ := Syn.shift n₁; let i₂ := Syn.shift i₁; let j₂ := Syn.shift j₁
-      let data₂ := Syn.shift data₁
-      let Δ' := lt k h₂ :: Δ.map Fm.shift
-      have hs1 : Syn.shift (pairT (cell B₁ r j₁) (pairT x₁ (pairT E₁ (pairT i₁ r)))) =
-          pairT (cell B₂ r₂ j₂) (pairT x₂ (pairT E₂ (pairT i₂ r₂))) := by
-        simp only [B₂, r₂, j₂, x₂, E₂, i₂, Syn.shift, subst_pairT, subst_cell]
-      have hs2 : Syn.shift (pairT r data₁) = pairT r₂ data₂ := by
-        simp only [r₂, data₂, Syn.shift, subst_pairT]
+      refine sum_ext (scaledBody regRepBody) (rowBody triBody) h₁ _ _ ?_
+      unfold termwiseEq
+      ipra_enter [_hk] using [subst_pairT, subst_cell]
+      ipra_scope k _ Δ' shifting [r₂ := r, B₂ := B₁, x₂ := x₁, E₂ := E₁, h₂ := h₁,
+        n₂ := n₁, i₂ := i₁, j₂ := j₁, data₂ := data₁]
       have hd2 : data₂ = pairT B₂ (pairT x₂ (pairT E₂ (pairT h₂ (pairT n₂ (pairT i₂ j₂))))) := by
         simp only [data₂, data₁, data, B₂, B₁, x₂, x₁, E₂, E₁, h₂, h₁, n₂, n₁, i₂, i₁, j₂, j₁,
           Syn.shift, subst_pairT]
-      rw [hs1, hs2, term, term]
       have hS1 := (scaled_term (Γ := Δ') regRepBody k (cell B₂ r₂ j₂)
         (pairT x₂ (pairT E₂ (pairT i₂ r₂)))).eqTrans
         (multiply_congr (.eqRefl _) (inst2_regRepBody x₂ E₂ i₂ r₂ k))
@@ -1023,77 +815,32 @@ theorem matMul_regRep_right_at (B E h n_ x i j : PTm n)
           multiply (cell B₂ r₂ j₂) (multiply (cell x₂ k zero) (cell (entry E₂ k) i₂ r₂)) := by
         refine (row_entry (Γ := Δ') triBody r₂ k data₂).eqTrans ?_
         rw [hd2]
-        simp only [triBody, inst3, subst_multiply, subst_cell, subst_entry, subst_fstT, subst_sndT,
-          PTm.subst_zero, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,
-          Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
-        have pB := fst_pair (Γ := Δ') B₂ (pairT x₂ (pairT E₂ (pairT h₂ (pairT n₂ (pairT i₂ j₂)))))
-        have p1 := snd_pair (Γ := Δ') B₂ (pairT x₂ (pairT E₂ (pairT h₂ (pairT n₂ (pairT i₂ j₂)))))
-        have px := (congrFst p1).eqTrans (fst_pair x₂ _)
-        have p2 := (congrSnd p1).eqTrans (snd_pair x₂ _)
-        have pE := (congrFst p2).eqTrans (fst_pair E₂ _)
-        have p3 := (congrSnd p2).eqTrans (snd_pair E₂ _)
-        have p4 := (congrSnd p3).eqTrans (snd_pair h₂ _)
-        have p5 := (congrSnd p4).eqTrans (snd_pair n₂ _)
-        have pi := (congrFst p5).eqTrans (fst_pair i₂ j₂)
-        have pj := (congrSnd p5).eqTrans (snd_pair i₂ j₂)
-        exact multiply_congr (cell_congr pB (.eqRefl r₂) pj)
-          (multiply_congr (cell_congr px (.eqRefl k) (.eqRefl zero))
-            (cell_congr (entry_congr pE (.eqRefl k)) pi (.eqRefl r₂)))
+        ipra_eval [triBody, subst_multiply, subst_cell, subst_entry]
       exact rationalEq_of_eq (hS1.eqTrans hS2.eqSymm)
     have hHomo := (sum_homogeneous (Γ := Δ) regRepBody h₁ (cell B₁ r j₁) (pairT x₁ (pairT E₁ (pairT i₁ r)))).eqSymm
     exact rationalEq_of_eq (htL.eqTrans (hHomo.eqTrans (hInner.eqTrans htRow.eqSymm)))
   have hR : Γ ⊢[PRAAx] termwiseEq (columnSumBody triBody) matMulRegRepRightBody h (pairT h data) xRight := by
-    refine .allI (.impI ?_)
-    let k : PTm (n + 1) := var 0
-    let B₁ := Syn.shift B; let E₁ := Syn.shift E; let h₁ := Syn.shift h; let n₁ := Syn.shift n_
-    let x₁ := Syn.shift x; let i₁ := Syn.shift i; let j₁ := Syn.shift j
-    let data₁ := Syn.shift data
-    let Δ := lt k h₁ :: Γ.map Fm.shift
-    have hi₁ : Δ ⊢[PRAAx] lt i₁ h₁ := (Order.shift_lt hi).wk
-    have hj₁ : Δ ⊢[PRAAx] lt j₁ n₁ := (Order.shift_lt hj).wk
-    have hsP : Syn.shift (pairT h data) = pairT h₁ data₁ := by
-      simp only [h₁, data₁, Syn.shift, subst_pairT]
-    have hsR : Syn.shift xRight = pairT x₁ (pairT B₁ (pairT E₁ (pairT h₁ (pairT n₁ (pairT i₁ j₁))))) := by
-      simp only [xRight, x₁, B₁, E₁, h₁, n₁, i₁, j₁, Syn.shift, subst_pairT]
-    rw [hsP, hsR, term, term]
+    unfold termwiseEq
+    dsimp only [xRight]
+    ipra_enter [_hk] with [hi₁ := hi, hj₁ := hj] using [subst_pairT]
+    ipra_scope k _ Δ shifting [B₁ := B, E₁ := E, h₁ := h, n₁ := n_, x₁ := x,
+      i₁ := i, j₁ := j, data₁ := data]
     have htCol := column_sum_at (Γ := Δ) triBody k h₁ data₁
     have hInner : Δ ⊢[PRAAx] column triBody k h₁ data₁ ≐
         scaledSum matMulSumBody h₁ (cell x₁ k zero) (pairT (entry E₁ k) (pairT B₁ (pairT i₁ j₁))) := by
-      refine sum_ext (columnBody triBody) (scaledBody matMulSumBody) h₁ _ _ (.allI (.impI ?_))
-      let r : PTm (n + 2) := var 0
-      let k₂ := Syn.shift k; let B₂ := Syn.shift B₁; let x₂ := Syn.shift x₁; let E₂ := Syn.shift E₁
-      let h₂ := Syn.shift h₁; let n₂ := Syn.shift n₁; let i₂ := Syn.shift i₁; let j₂ := Syn.shift j₁
-      let data₂ := Syn.shift data₁
-      let Δ' := lt r h₂ :: Δ.map Fm.shift
-      have hs1 : Syn.shift (pairT k data₁) = pairT k₂ data₂ := by
-        simp only [k₂, data₂, Syn.shift, subst_pairT]
+      refine sum_ext (columnBody triBody) (scaledBody matMulSumBody) h₁ _ _ ?_
+      unfold termwiseEq
+      ipra_enter [_hr] using [subst_pairT, subst_cell, subst_entry]
+      ipra_scope r _ Δ' shifting [k₂ := k, B₂ := B₁, x₂ := x₁, E₂ := E₁, h₂ := h₁,
+        n₂ := n₁, i₂ := i₁, j₂ := j₁, data₂ := data₁]
       have hd2 : data₂ = pairT B₂ (pairT x₂ (pairT E₂ (pairT h₂ (pairT n₂ (pairT i₂ j₂))))) := by
         simp only [data₂, data₁, data, B₂, B₁, x₂, x₁, E₂, E₁, h₂, h₁, n₂, n₁, i₂, i₁, j₂, j₁,
           Syn.shift, subst_pairT]
-      have hs2 : Syn.shift (pairT (cell x₁ k zero) (pairT (entry E₁ k) (pairT B₁ (pairT i₁ j₁)))) =
-          pairT (cell x₂ k₂ zero) (pairT (entry E₂ k₂) (pairT B₂ (pairT i₂ j₂))) := by
-        simp only [x₂, k₂, E₂, B₂, i₂, j₂, Syn.shift, subst_pairT, subst_cell, subst_entry, PTm.subst_zero]
-      rw [hs1, hs2, term, term]
       have hS1 : Δ' ⊢[PRAAx] inst2 (columnBody triBody) r (pairT k₂ data₂) ≐
           multiply (cell B₂ r j₂) (multiply (cell x₂ k₂ zero) (cell (entry E₂ k₂) i₂ r)) := by
         refine (column_entry (Γ := Δ') triBody r k₂ data₂).eqTrans ?_
         rw [hd2]
-        simp only [triBody, inst3, subst_multiply, subst_cell, subst_entry, subst_fstT, subst_sndT,
-          PTm.subst_zero, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,
-          Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
-        have pB := fst_pair (Γ := Δ') B₂ (pairT x₂ (pairT E₂ (pairT h₂ (pairT n₂ (pairT i₂ j₂)))))
-        have p1 := snd_pair (Γ := Δ') B₂ (pairT x₂ (pairT E₂ (pairT h₂ (pairT n₂ (pairT i₂ j₂)))))
-        have px := (congrFst p1).eqTrans (fst_pair x₂ _)
-        have p2 := (congrSnd p1).eqTrans (snd_pair x₂ _)
-        have pE := (congrFst p2).eqTrans (fst_pair E₂ _)
-        have p3 := (congrSnd p2).eqTrans (snd_pair E₂ _)
-        have p4 := (congrSnd p3).eqTrans (snd_pair h₂ _)
-        have p5 := (congrSnd p4).eqTrans (snd_pair n₂ _)
-        have pi := (congrFst p5).eqTrans (fst_pair i₂ j₂)
-        have pj := (congrSnd p5).eqTrans (snd_pair i₂ j₂)
-        exact multiply_congr (cell_congr pB (.eqRefl r) pj)
-          (multiply_congr (cell_congr px (.eqRefl k₂) (.eqRefl zero))
-            (cell_congr (entry_congr pE (.eqRefl k₂)) pi (.eqRefl r)))
+        ipra_eval [triBody, subst_multiply, subst_cell, subst_entry]
       have hSwap := mul_middle_swap (Γ := Δ') (cell B₂ r j₂) (cell x₂ k₂ zero) (cell (entry E₂ k₂) i₂ r)
       have hComm := multiply_congr (.eqRefl (cell x₂ k₂ zero))
         (multiply_commutative (Γ := Δ') (cell B₂ r j₂) (cell (entry E₂ k₂) i₂ r))
@@ -1123,21 +870,7 @@ def regRepMatMulColBody : PTm 2 :=
 theorem inst2_regRepMatMulColBody (x A E h i j k : PTm n) :
     Γ ⊢[PRAAx] inst2 regRepMatMulColBody k (pairT x (pairT A (pairT E (pairT h (pairT i j))))) ≐
       multiply (cell x k zero) (cell (regRep E h (colOfMat A k h)) i j) := by
-  simp only [regRepMatMulColBody, inst2, subst_multiply, subst_cell, subst_regRep, subst_colOfMat,
-    subst_fstT, subst_sndT, PTm.subst_zero, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one]
-  have px := fst_pair (Γ := Γ) x (pairT A (pairT E (pairT h (pairT i j))))
-  have p1 := snd_pair (Γ := Γ) x (pairT A (pairT E (pairT h (pairT i j))))
-  have pA := (congrFst p1).eqTrans (fst_pair A (pairT E (pairT h (pairT i j))))
-  have p2 := (congrSnd p1).eqTrans (snd_pair A (pairT E (pairT h (pairT i j))))
-  have pE := (congrFst p2).eqTrans (fst_pair E (pairT h (pairT i j)))
-  have p3 := (congrSnd p2).eqTrans (snd_pair E (pairT h (pairT i j)))
-  have ph := (congrFst p3).eqTrans (fst_pair h (pairT i j))
-  have p4 := (congrSnd p3).eqTrans (snd_pair h (pairT i j))
-  have pi := (congrFst p4).eqTrans (fst_pair i j)
-  have pj := (congrSnd p4).eqTrans (snd_pair i j)
-  exact multiply_congr (cell_congr px (.eqRefl k) (.eqRefl zero))
-    (cell_congr (regRep_congr pE ph (colOfMat_congr pA (.eqRefl k) ph)) pi pj)
+  ipra_eval [regRepMatMulColBody, subst_multiply, subst_cell, subst_regRep, subst_colOfMat]
 
 /-- `(L(A · x))_{i, j} = ∑_{k<h} x_{k,0} · L(col_k A)_{i, j}` for `i, j < h`. -/
 theorem regRep_matMul_col_at (A E h x i j : PTm n)
@@ -1153,19 +886,11 @@ theorem regRep_matMul_col_at (A E h x i j : PTm n)
       (multiply (cell (fstT (var 2)) (var 0) (var 1)) (cell (fstT (sndT (var 2))) (var 1) zero))
   have h1 := rationalEq_of_eq (regRep_at E h (matMul A x h h one) i j hi hj)
   have hL : Γ ⊢[PRAAx] termwiseEq regRepBody (rowSumBody triBody) h xLeft (pairT h data) := by
-    refine .allI (.impI ?_)
-    let r : PTm (n + 1) := var 0
-    let A₁ := Syn.shift A; let E₁ := Syn.shift E; let h₁ := Syn.shift h
-    let x₁ := Syn.shift x; let i₁ := Syn.shift i; let j₁ := Syn.shift j
-    let data₁ := Syn.shift data
-    let Δ := lt r h₁ :: Γ.map Fm.shift
-    have hr : Δ ⊢[PRAAx] lt r h₁ := Prf.hyp0
-    have hsL : Syn.shift xLeft = pairT (matMul A₁ x₁ h₁ h₁ one) (pairT E₁ (pairT i₁ j₁)) := by
-      simp only [xLeft, A₁, x₁, E₁, h₁, i₁, j₁, one, Syn.shift, subst_pairT, subst_matMul,
-        PTm.subst_succ, PTm.subst_zero]
-    have hsP : Syn.shift (pairT h data) = pairT h₁ data₁ := by
-      simp only [h₁, data₁, Syn.shift, subst_pairT]
-    rw [hsL, hsP, term, term]
+    unfold termwiseEq
+    dsimp only [xLeft]
+    ipra_enter [hr] using [subst_pairT, subst_matMul, subst_one]
+    ipra_scope r _ Δ shifting [A₁ := A, E₁ := E, h₁ := h, x₁ := x, i₁ := i,
+      j₁ := j, data₁ := data]
     have hMat := rationalEq_multiply_congr
       (rationalEq_refl (cell (entry E₁ r) i₁ j₁))
       (matMul_cell_eq_ratSum A₁ x₁ h₁ h₁ one r zero hr (zero_lt_one (Γ := Δ)))
@@ -1175,21 +900,14 @@ theorem regRep_matMul_col_at (A E h x i j : PTm n)
     have hInner : Δ ⊢[PRAAx]
         scaledSum matMulSumBody h₁ (cell (entry E₁ r) i₁ j₁) (pairT A₁ (pairT x₁ (pairT r zero))) ≐
         row triBody r h₁ data₁ := by
-      refine sum_ext (scaledBody matMulSumBody) (rowBody triBody) h₁ _ _ (.allI (.impI ?_))
-      let k : PTm (n + 2) := var 0
-      let r₂ := Syn.shift r; let A₂ := Syn.shift A₁; let x₂ := Syn.shift x₁; let E₂ := Syn.shift E₁
-      let h₂ := Syn.shift h₁; let i₂ := Syn.shift i₁; let j₂ := Syn.shift j₁
-      let data₂ := Syn.shift data₁
-      let Δ' := lt k h₂ :: Δ.map Fm.shift
-      have hs1 : Syn.shift (pairT (cell (entry E₁ r) i₁ j₁) (pairT A₁ (pairT x₁ (pairT r zero)))) =
-          pairT (cell (entry E₂ r₂) i₂ j₂) (pairT A₂ (pairT x₂ (pairT r₂ zero))) := by
-        simp only [E₂, r₂, i₂, j₂, A₂, x₂, Syn.shift, subst_pairT, subst_cell, subst_entry, PTm.subst_zero]
-      have hs2 : Syn.shift (pairT r data₁) = pairT r₂ data₂ := by
-        simp only [r₂, data₂, Syn.shift, subst_pairT]
+      refine sum_ext (scaledBody matMulSumBody) (rowBody triBody) h₁ _ _ ?_
+      unfold termwiseEq
+      ipra_enter [_hk] using [subst_pairT, subst_cell, subst_entry]
+      ipra_scope k _ Δ' shifting [r₂ := r, A₂ := A₁, x₂ := x₁, E₂ := E₁, h₂ := h₁,
+        i₂ := i₁, j₂ := j₁, data₂ := data₁]
       have hd2 : data₂ = pairT A₂ (pairT x₂ (pairT E₂ (pairT h₂ (pairT i₂ j₂)))) := by
         simp only [data₂, data₁, data, A₂, A₁, x₂, x₁, E₂, E₁, h₂, h₁, i₂, i₁, j₂, j₁,
           Syn.shift, subst_pairT]
-      rw [hs1, hs2, term, term]
       have hS1 := (scaled_term (Γ := Δ') matMulSumBody k (cell (entry E₂ r₂) i₂ j₂)
         (pairT A₂ (pairT x₂ (pairT r₂ zero)))).eqTrans
         (multiply_congr (.eqRefl _) (inst2_matMulSumBody A₂ x₂ r₂ zero k))
@@ -1197,77 +915,33 @@ theorem regRep_matMul_col_at (A E h x i j : PTm n)
           multiply (cell (entry E₂ r₂) i₂ j₂) (multiply (cell A₂ r₂ k) (cell x₂ k zero)) := by
         refine (row_entry (Γ := Δ') triBody r₂ k data₂).eqTrans ?_
         rw [hd2]
-        simp only [triBody, inst3, subst_multiply, subst_cell, subst_entry, subst_fstT, subst_sndT,
-          PTm.subst_zero, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,
-          Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
-        have pA := fst_pair (Γ := Δ') A₂ (pairT x₂ (pairT E₂ (pairT h₂ (pairT i₂ j₂))))
-        have p1 := snd_pair (Γ := Δ') A₂ (pairT x₂ (pairT E₂ (pairT h₂ (pairT i₂ j₂))))
-        have px := (congrFst p1).eqTrans (fst_pair x₂ _)
-        have p2 := (congrSnd p1).eqTrans (snd_pair x₂ _)
-        have pE := (congrFst p2).eqTrans (fst_pair E₂ _)
-        have p3 := (congrSnd p2).eqTrans (snd_pair E₂ _)
-        have p4 := (congrSnd p3).eqTrans (snd_pair h₂ _)
-        have pi := (congrFst p4).eqTrans (fst_pair i₂ j₂)
-        have pj := (congrSnd p4).eqTrans (snd_pair i₂ j₂)
-        exact multiply_congr (cell_congr (entry_congr pE (.eqRefl r₂)) pi pj)
-          (multiply_congr (cell_congr pA (.eqRefl r₂) (.eqRefl k))
-            (cell_congr px (.eqRefl k) (.eqRefl zero)))
+        ipra_eval [triBody, subst_multiply, subst_cell, subst_entry]
       exact rationalEq_of_eq (hS1.eqTrans hS2.eqSymm)
     have hHomo := (sum_homogeneous (Γ := Δ) matMulSumBody h₁ (cell (entry E₁ r) i₁ j₁) (pairT A₁ (pairT x₁ (pairT r zero)))).eqSymm
     exact ipra_chain rationalEq_trans [rationalEq_of_eq htL, hMat,
       rationalEq_of_eq (hHomo.eqTrans (hInner.eqTrans htRow.eqSymm))]
   have hR : Γ ⊢[PRAAx] termwiseEq (columnSumBody triBody) regRepMatMulColBody h (pairT h data) xRight := by
-    refine .allI (.impI ?_)
-    let k : PTm (n + 1) := var 0
-    let A₁ := Syn.shift A; let E₁ := Syn.shift E; let h₁ := Syn.shift h
-    let x₁ := Syn.shift x; let i₁ := Syn.shift i; let j₁ := Syn.shift j
-    let data₁ := Syn.shift data
-    let Δ := lt k h₁ :: Γ.map Fm.shift
-    have hi₁ : Δ ⊢[PRAAx] lt i₁ h₁ := (Order.shift_lt hi).wk
-    have hj₁ : Δ ⊢[PRAAx] lt j₁ h₁ := (Order.shift_lt hj).wk
-    have hsP : Syn.shift (pairT h data) = pairT h₁ data₁ := by
-      simp only [h₁, data₁, Syn.shift, subst_pairT]
-    have hsR : Syn.shift xRight = pairT x₁ (pairT A₁ (pairT E₁ (pairT h₁ (pairT i₁ j₁)))) := by
-      simp only [xRight, x₁, A₁, E₁, h₁, i₁, j₁, Syn.shift, subst_pairT]
-    rw [hsP, hsR, term, term]
+    unfold termwiseEq
+    dsimp only [xRight]
+    ipra_enter [_hk] with [hi₁ := hi, hj₁ := hj] using [subst_pairT]
+    ipra_scope k _ Δ shifting [A₁ := A, E₁ := E, h₁ := h, x₁ := x, i₁ := i,
+      j₁ := j, data₁ := data]
     have htCol := column_sum_at (Γ := Δ) triBody k h₁ data₁
     have hInner : Δ ⊢[PRAAx] column triBody k h₁ data₁ ≐
         scaledSum regRepBody h₁ (cell x₁ k zero) (pairT (colOfMat A₁ k h₁) (pairT E₁ (pairT i₁ j₁))) := by
-      refine sum_ext (columnBody triBody) (scaledBody regRepBody) h₁ _ _ (.allI (.impI ?_))
-      let r : PTm (n + 2) := var 0
-      let k₂ := Syn.shift k; let A₂ := Syn.shift A₁; let x₂ := Syn.shift x₁; let E₂ := Syn.shift E₁
-      let h₂ := Syn.shift h₁; let i₂ := Syn.shift i₁; let j₂ := Syn.shift j₁
-      let data₂ := Syn.shift data₁
-      let Δ' := lt r h₂ :: Δ.map Fm.shift
-      have hr : Δ' ⊢[PRAAx] lt r h₂ := Prf.hyp0
-      have hs1 : Syn.shift (pairT k data₁) = pairT k₂ data₂ := by
-        simp only [k₂, data₂, Syn.shift, subst_pairT]
+      refine sum_ext (columnBody triBody) (scaledBody regRepBody) h₁ _ _ ?_
+      unfold termwiseEq
+      ipra_enter [hr] using [subst_pairT, subst_cell, subst_colOfMat]
+      ipra_scope r _ Δ' shifting [k₂ := k, A₂ := A₁, x₂ := x₁, E₂ := E₁, h₂ := h₁,
+        i₂ := i₁, j₂ := j₁, data₂ := data₁]
       have hd2 : data₂ = pairT A₂ (pairT x₂ (pairT E₂ (pairT h₂ (pairT i₂ j₂)))) := by
         simp only [data₂, data₁, data, A₂, A₁, x₂, x₁, E₂, E₁, h₂, h₁, i₂, i₁, j₂, j₁,
           Syn.shift, subst_pairT]
-      have hs2 : Syn.shift (pairT (cell x₁ k zero) (pairT (colOfMat A₁ k h₁) (pairT E₁ (pairT i₁ j₁)))) =
-          pairT (cell x₂ k₂ zero) (pairT (colOfMat A₂ k₂ h₂) (pairT E₂ (pairT i₂ j₂))) := by
-        simp only [x₂, k₂, A₂, h₂, E₂, i₂, j₂, Syn.shift, subst_pairT, subst_cell, subst_colOfMat, PTm.subst_zero]
-      rw [hs1, hs2, term, term]
       have hS1 : Δ' ⊢[PRAAx] inst2 (columnBody triBody) r (pairT k₂ data₂) ≐
           multiply (cell (entry E₂ r) i₂ j₂) (multiply (cell A₂ r k₂) (cell x₂ k₂ zero)) := by
         refine (column_entry (Γ := Δ') triBody r k₂ data₂).eqTrans ?_
         rw [hd2]
-        simp only [triBody, inst3, subst_multiply, subst_cell, subst_entry, subst_fstT, subst_sndT,
-          PTm.subst_zero, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,
-          Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
-        have pA := fst_pair (Γ := Δ') A₂ (pairT x₂ (pairT E₂ (pairT h₂ (pairT i₂ j₂))))
-        have p1 := snd_pair (Γ := Δ') A₂ (pairT x₂ (pairT E₂ (pairT h₂ (pairT i₂ j₂))))
-        have px := (congrFst p1).eqTrans (fst_pair x₂ _)
-        have p2 := (congrSnd p1).eqTrans (snd_pair x₂ _)
-        have pE := (congrFst p2).eqTrans (fst_pair E₂ _)
-        have p3 := (congrSnd p2).eqTrans (snd_pair E₂ _)
-        have p4 := (congrSnd p3).eqTrans (snd_pair h₂ _)
-        have pi := (congrFst p4).eqTrans (fst_pair i₂ j₂)
-        have pj := (congrSnd p4).eqTrans (snd_pair i₂ j₂)
-        exact multiply_congr (cell_congr (entry_congr pE (.eqRefl r)) pi pj)
-          (multiply_congr (cell_congr pA (.eqRefl r) (.eqRefl k₂))
-            (cell_congr px (.eqRefl k₂) (.eqRefl zero)))
+        ipra_eval [triBody, subst_multiply, subst_cell, subst_entry]
       have hS1' := hS1.eqTrans
         (multiply_congr (.eqRefl _) (multiply_commutative (cell A₂ r k₂) (cell x₂ k₂ zero)))
       have hSwap := mul_middle_swap (Γ := Δ') (cell (entry E₂ r) i₂ j₂) (cell x₂ k₂ zero) (cell A₂ r k₂)
@@ -1300,17 +974,7 @@ def matTraceMulRegRepBody : PTm 2 :=
 theorem inst2_matTraceMulRegRepBody (x M E h k : PTm n) :
     Γ ⊢[PRAAx] inst2 matTraceMulRegRepBody k (pairT x (pairT M (pairT E h))) ≐
       multiply (cell x k zero) (matTrace (matMul M (entry E k) h h h) h) := by
-  simp only [matTraceMulRegRepBody, inst2, subst_multiply, subst_cell, subst_matTrace, subst_matMul,
-    subst_entry, subst_fstT, subst_sndT, PTm.subst_zero, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one]
-  have px := fst_pair (Γ := Γ) x (pairT M (pairT E h))
-  have p1 := snd_pair (Γ := Γ) x (pairT M (pairT E h))
-  have pM := (congrFst p1).eqTrans (fst_pair M (pairT E h))
-  have p2 := (congrSnd p1).eqTrans (snd_pair M (pairT E h))
-  have pE := (congrFst p2).eqTrans (fst_pair E h)
-  have ph := (congrSnd p2).eqTrans (snd_pair E h)
-  exact multiply_congr (cell_congr px (.eqRefl k) (.eqRefl zero))
-    (matTrace_congr (matMul_congr pM (entry_congr pE (.eqRefl k)) ph ph ph) ph)
+  ipra_eval [matTraceMulRegRepBody, subst_multiply, subst_cell, subst_matTrace, subst_matMul, subst_entry]
 
 /-- `tr(M · L(x)) = ∑_{k<h} x_{k,0} · tr(M · E_k)`. -/
 theorem matTrace_mul_regRep (M E h x : PTm n) :
@@ -1325,97 +989,50 @@ theorem matTrace_mul_regRep (M E h x : PTm n) :
   let xRight := pairT x (pairT M (pairT E h))
   have hL : Γ ⊢[PRAAx] termwiseEq RationalMatrixTraceAndProjectors.diagSumBody (rowSumBody triBody)
       h (matMul M (regRep E h x) h h h) (pairT h data) := by
-    refine .allI (.impI ?_)
-    let i : PTm (n + 1) := var 0
-    let M₁ := Syn.shift M; let E₁ := Syn.shift E; let h₁ := Syn.shift h; let x₁ := Syn.shift x
-    let data₁ := Syn.shift data
-    let Δ := lt i h₁ :: Γ.map Fm.shift
-    have hi : Δ ⊢[PRAAx] lt i h₁ := Prf.hyp0
-    have hs1 : Syn.shift (matMul M (regRep E h x) h h h) = matMul M₁ (regRep E₁ h₁ x₁) h₁ h₁ h₁ := by
-      simp only [M₁, E₁, h₁, x₁, Syn.shift, subst_matMul, subst_regRep]
-    have hsP : Syn.shift (pairT h data) = pairT h₁ data₁ := by
-      simp only [h₁, data₁, Syn.shift, subst_pairT]
-    rw [hs1, hsP, term, term, RationalMatrixTraceAndProjectors.inst2_diagSumBody]
+    unfold termwiseEq
+    ipra_enter [hi] using [subst_matMul, subst_regRep, subst_pairT]
+    ipra_scope i _ Δ shifting [M₁ := M, E₁ := E, h₁ := h, x₁ := x, data₁ := data]
+    rw [term, term, RationalMatrixTraceAndProjectors.inst2_diagSumBody]
     have hMat := matMul_regRep_left_at (Γ := Δ) M₁ E₁ h₁ h₁ x₁ i i hi hi
     have hInner : Δ ⊢[PRAAx] RationalFiniteSum.sum matMulRegRepLeftBody h₁
         (pairT x₁ (pairT M₁ (pairT E₁ (pairT h₁ (pairT h₁ (pairT i i)))))) ≐ row triBody i h₁ data₁ := by
-      refine sum_ext matMulRegRepLeftBody (rowBody triBody) h₁ _ _ (.allI (.impI ?_))
-      let k : PTm (n + 2) := var 0
-      let i₂ := Syn.shift i; let M₂ := Syn.shift M₁; let x₂ := Syn.shift x₁
-      let E₂ := Syn.shift E₁; let h₂ := Syn.shift h₁; let data₂ := Syn.shift data₁
-      let Δ' := lt k h₂ :: Δ.map Fm.shift
+      refine sum_ext matMulRegRepLeftBody (rowBody triBody) h₁ _ _ ?_
+      unfold termwiseEq
+      ipra_enter [_hk] using [subst_pairT]
+      ipra_scope k _ Δ' shifting [i₂ := i, M₂ := M₁, x₂ := x₁, E₂ := E₁, h₂ := h₁,
+        data₂ := data₁]
       have hd2 : data₂ = pairT M₂ (pairT x₂ (pairT E₂ h₂)) := by
         simp only [data₂, data₁, data, M₂, M₁, x₂, x₁, E₂, E₁, h₂, h₁, Syn.shift, subst_pairT]
-      have hsS : Syn.shift (pairT x₁ (pairT M₁ (pairT E₁ (pairT h₁ (pairT h₁ (pairT i i)))))) =
-          pairT x₂ (pairT M₂ (pairT E₂ (pairT h₂ (pairT h₂ (pairT i₂ i₂))))) := by
-        simp only [x₂, M₂, E₂, h₂, i₂, Syn.shift, subst_pairT]
-      have hsR : Syn.shift (pairT i data₁) = pairT i₂ data₂ := by
-        simp only [i₂, data₂, Syn.shift, subst_pairT]
-      rw [hsS, hsR, term, term]
       have hT1 := inst2_matMulRegRepLeftBody (Γ := Δ') x₂ M₂ E₂ h₂ h₂ i₂ i₂ k
       have hT2 : Δ' ⊢[PRAAx] inst2 (rowBody triBody) k (pairT i₂ data₂) ≐
           multiply (cell x₂ k zero) (cell (matMul M₂ (entry E₂ k) h₂ h₂ h₂) i₂ i₂) := by
         refine (row_entry (Γ := Δ') triBody i₂ k data₂).eqTrans ?_
         rw [hd2]
-        simp only [triBody, inst3, subst_multiply, subst_cell, subst_matMul, subst_entry,
-          subst_fstT, subst_sndT, PTm.subst_zero, Syn.subst_var,
-          Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-          Matrix.head_cons, Matrix.tail_cons]
-        have pM := fst_pair (Γ := Δ') M₂ (pairT x₂ (pairT E₂ h₂))
-        have p1 := snd_pair (Γ := Δ') M₂ (pairT x₂ (pairT E₂ h₂))
-        have px := (congrFst p1).eqTrans (fst_pair x₂ _)
-        have p2 := (congrSnd p1).eqTrans (snd_pair x₂ _)
-        have pE := (congrFst p2).eqTrans (fst_pair E₂ h₂)
-        have ph := (congrSnd p2).eqTrans (snd_pair E₂ h₂)
-        exact multiply_congr (cell_congr px (.eqRefl k) (.eqRefl zero))
-          (cell_congr (matMul_congr pM (entry_congr pE (.eqRefl k)) ph ph ph) (.eqRefl i₂) (.eqRefl i₂))
+        ipra_eval [triBody, subst_multiply, subst_cell, subst_matMul, subst_entry]
       exact rationalEq_of_eq (hT1.eqTrans hT2.eqSymm)
     exact rationalEq_trans hMat (rationalEq_of_eq (hInner.eqTrans (row_sum_at triBody i h₁ data₁).eqSymm))
   have hR : Γ ⊢[PRAAx] termwiseEq (columnSumBody triBody) matTraceMulRegRepBody h (pairT h data) xRight := by
-    refine .allI (.impI ?_)
-    let k : PTm (n + 1) := var 0
-    let M₁ := Syn.shift M; let E₁ := Syn.shift E; let h₁ := Syn.shift h; let x₁ := Syn.shift x
-    let data₁ := Syn.shift data
-    let Δ := lt k h₁ :: Γ.map Fm.shift
-    have hsP : Syn.shift (pairT h data) = pairT h₁ data₁ := by
-      simp only [h₁, data₁, Syn.shift, subst_pairT]
-    have hsR : Syn.shift xRight = pairT x₁ (pairT M₁ (pairT E₁ h₁)) := by
-      simp only [xRight, x₁, M₁, E₁, h₁, Syn.shift, subst_pairT]
-    rw [hsP, hsR, term, term]
+    unfold termwiseEq
+    dsimp only [xRight]
+    ipra_enter [_hk] using [subst_pairT]
+    ipra_scope k _ Δ shifting [M₁ := M, E₁ := E, h₁ := h, x₁ := x, data₁ := data]
     have htCol := column_sum_at (Γ := Δ) triBody k h₁ data₁
     have hInner : Δ ⊢[PRAAx] column triBody k h₁ data₁ ≐
         scaledSum RationalMatrixTraceAndProjectors.diagSumBody h₁ (cell x₁ k zero)
           (matMul M₁ (entry E₁ k) h₁ h₁ h₁) := by
       refine sum_ext (columnBody triBody) (scaledBody RationalMatrixTraceAndProjectors.diagSumBody)
-        h₁ _ _ (.allI (.impI ?_))
-      let i : PTm (n + 2) := var 0
-      let k₂ := Syn.shift k; let M₂ := Syn.shift M₁; let x₂ := Syn.shift x₁
-      let E₂ := Syn.shift E₁; let h₂ := Syn.shift h₁; let data₂ := Syn.shift data₁
-      let Δ' := lt i h₂ :: Δ.map Fm.shift
-      have hs1 : Syn.shift (pairT k data₁) = pairT k₂ data₂ := by
-        simp only [k₂, data₂, Syn.shift, subst_pairT]
+        h₁ _ _ ?_
+      unfold termwiseEq
+      ipra_enter [_hi] using [subst_pairT, subst_cell, subst_matMul, subst_entry]
+      ipra_scope i _ Δ' shifting [k₂ := k, M₂ := M₁, x₂ := x₁, E₂ := E₁, h₂ := h₁,
+        data₂ := data₁]
       have hd2 : data₂ = pairT M₂ (pairT x₂ (pairT E₂ h₂)) := by
         simp only [data₂, data₁, data, M₂, M₁, x₂, x₁, E₂, E₁, h₂, h₁, Syn.shift, subst_pairT]
-      have hs2 : Syn.shift (pairT (cell x₁ k zero) (matMul M₁ (entry E₁ k) h₁ h₁ h₁)) =
-          pairT (cell x₂ k₂ zero) (matMul M₂ (entry E₂ k₂) h₂ h₂ h₂) := by
-        simp only [x₂, k₂, M₂, E₂, h₂, Syn.shift, subst_pairT, subst_cell, subst_matMul, subst_entry, PTm.subst_zero]
-      rw [hs1, hs2, term, term]
       have hS1 : Δ' ⊢[PRAAx] inst2 (columnBody triBody) i (pairT k₂ data₂) ≐
           multiply (cell x₂ k₂ zero) (cell (matMul M₂ (entry E₂ k₂) h₂ h₂ h₂) i i) := by
         refine (column_entry (Γ := Δ') triBody i k₂ data₂).eqTrans ?_
         rw [hd2]
-        simp only [triBody, inst3, subst_multiply, subst_cell, subst_matMul, subst_entry,
-          subst_fstT, subst_sndT, PTm.subst_zero, Syn.subst_var,
-          Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-          Matrix.head_cons, Matrix.tail_cons]
-        have pM := fst_pair (Γ := Δ') M₂ (pairT x₂ (pairT E₂ h₂))
-        have p1 := snd_pair (Γ := Δ') M₂ (pairT x₂ (pairT E₂ h₂))
-        have px := (congrFst p1).eqTrans (fst_pair x₂ _)
-        have p2 := (congrSnd p1).eqTrans (snd_pair x₂ _)
-        have pE := (congrFst p2).eqTrans (fst_pair E₂ h₂)
-        have ph := (congrSnd p2).eqTrans (snd_pair E₂ h₂)
-        exact multiply_congr (cell_congr px (.eqRefl k₂) (.eqRefl zero))
-          (cell_congr (matMul_congr pM (entry_congr pE (.eqRefl k₂)) ph ph ph) (.eqRefl i) (.eqRefl i))
+        ipra_eval [triBody, subst_multiply, subst_cell, subst_matMul, subst_entry]
       have hS2 : Δ' ⊢[PRAAx] inst2 (scaledBody RationalMatrixTraceAndProjectors.diagSumBody) i
           (pairT (cell x₂ k₂ zero) (matMul M₂ (entry E₂ k₂) h₂ h₂ h₂)) ≐
           multiply (cell x₂ k₂ zero) (cell (matMul M₂ (entry E₂ k₂) h₂ h₂ h₂) i i) := by
@@ -1436,37 +1053,23 @@ theorem matTrace_mul_regRep (M E h x : PTm n) :
 
 theorem algCoords_regRep (E u h x : PTm n) (hAlg : Γ ⊢[PRAAx] isRatAlg E u h) :
     Γ ⊢[PRAAx] matEq (algCoords (regRep E h x) u h) x h one := by
-  refine matEq_intro _ _ h one ?_
-  let E₂ := Syn.shift (Syn.shift E); let u₂ := Syn.shift (Syn.shift u)
-  let h₂ := Syn.shift (Syn.shift h); let x₂ := Syn.shift (Syn.shift x)
-  let i : PTm (n + 2) := var 1; let j : PTm (n + 2) := var 0
-  let Δ := lt j one :: lt i h₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hi : Δ ⊢[PRAAx] lt i h₂ := Prf.hyp1
-  have hj0 : Δ ⊢[PRAAx] j ≐ zero := Order.eq_zero_of_lt_one Prf.hyp0
-  have hAlg₂ : Δ ⊢[PRAAx] isRatAlg E₂ u₂ h₂ := by
-    simpa only [Δ, E₂, u₂, h₂, Fm.shift, List.map_map, Function.comp_apply, subst_isRatAlg, Syn.shift] using
-      hAlg.shift.shift.wk.wk
+  unfold matEq RationalMatrixAlgebra.matEqRow
+  ipra_enter [hi, hj] with [hAlg₂ := hAlg]
+    using [subst_algCoords, subst_regRep, subst_one, subst_isRatAlg]
+  ipra_scope [i, j] _ Δ shifting [E₂ := E, u₂ := u, h₂ := h, x₂ := x]
+  have hj0 := Order.eq_zero_of_lt_one hj
   have h1 := rationalEq_trans
     (rationalEq_of_eq (cell_congr (.eqRefl (algCoords (regRep E₂ h₂ x₂) u₂ h₂)) (.eqRefl i) hj0))
     (matMul_regRep_right_at (Γ := Δ) u₂ E₂ h₂ one x₂ i zero hi (zero_lt_one (Γ := Δ)))
   let d := pairT x₂ (pairT u₂ (pairT E₂ (pairT h₂ (pairT one (pairT i zero)))))
   have hOff : Δ ⊢[PRAAx] .all (lt (var 0) (Syn.shift h₂) ⟶ neg (var 0 ≐ Syn.shift i) ⟶
       rationalEq (term matMulRegRepRightBody (var 0) (Syn.shift d)) scalarZero) := by
-    refine .allI (.impI (.impI ?_))
-    let k : PTm (n + 3) := var 0
-    let x₃ := Syn.shift x₂; let u₃ := Syn.shift u₂; let E₃ := Syn.shift E₂
-    let h₃ := Syn.shift h₂; let i₃ := Syn.shift i
-    let Δ' := neg (k ≐ i₃) :: lt k h₃ :: Δ.map Fm.shift
-    have hk : Δ' ⊢[PRAAx] lt k h₃ := Prf.hyp1
-    have hi₃ : Δ' ⊢[PRAAx] lt i₃ h₃ := (Order.shift_lt hi).wk.wk
-    have hAlg₃ : Δ' ⊢[PRAAx] isRatAlg E₃ u₃ h₃ := by
-      simpa only [Δ', E₃, u₃, h₃, Fm.shift, subst_isRatAlg, Syn.shift] using hAlg₂.shift.wk.wk
-    have hRU := matEq_at (isRatAlg_rightUnit_at hAlg₃ hk) hi₃ (zero_lt_one (Γ := Δ'))
-    have hStd := stdCol_off (Γ := Δ') h₃ k i₃ hi₃ hk (Order.ne_symm Prf.hyp0)
+    dsimp only [d]
+    ipra_enter [hk, hne] with [hi₃ := hi, hAlg₃ := hAlg₂] using [Δ, subst_pairT, subst_one, subst_isRatAlg]
+    ipra_scope k _ Δ' shifting [x₃ := x₂, u₃ := u₂, E₃ := E₂, h₃ := h₂, i₃ := i]
+    have hRU := matEq_at (isRatAlg_rightUnit_at hAlg₃ hk) hi₃ zero_lt_one
+    have hStd := stdCol_off h₃ k i₃ hi₃ hk (Order.ne_symm hne)
     have hZero := rationalEq_trans hRU (rationalEq_of_eq hStd)
-    have hs : Syn.shift d = pairT x₃ (pairT u₃ (pairT E₃ (pairT h₃ (pairT one (pairT i₃ zero))))) := by
-      simp only [d, x₃, u₃, E₃, h₃, i₃, one, Syn.shift, subst_pairT, PTm.subst_succ, PTm.subst_zero]
-    rw [hs, term]
     have hEq := inst2_matMulRegRepRightBody (Γ := Δ') x₃ u₃ E₃ h₃ one i₃ zero k
     exact rationalEq_trans (rationalEq_of_eq hEq) (rationalEq_multiply_zero_right hZero)
   have hSingle := ratSum_single matMulRegRepRightBody h₂ i d hi hOff
@@ -1477,29 +1080,17 @@ theorem algCoords_regRep (E u h x : PTm n) (hAlg : Γ ⊢[PRAAx] isRatAlg E u h)
     (rationalEq_trans (rationalEq_multiply_congr (rationalEq_refl _) (rationalEq_trans hRUi (rationalEq_of_eq hStdi)))
       (rationalEq_multiply_one_right (cell x₂ i zero)))
   have hR := rationalEq_of_eq (cell_congr (.eqRefl x₂) (.eqRefl i) hj0).eqSymm
-  simpa only [Δ, E₂, u₂, h₂, x₂, i, j, one, Fm.shift, List.map_cons, List.map_map, Function.comp_apply,
-    subst_matEq, subst_algCoords, subst_regRep, subst_lt, PTm.subst_succ, PTm.subst_zero,
-    Syn.subst_var, fin_succ_zero_eq_one, Syn.shift] using
-    ipra_chain rationalEq_trans [h1, hSingle, hHitVal, hR]
+  exact ipra_chain rationalEq_trans [h1, hSingle, hHitVal, hR]
 
 /-- Column `k` of `L(x)` has regular representation `L(x) · E_k`. -/
 theorem regRep_col_regRep (E u h x k : PTm n) (hAlg : Γ ⊢[PRAAx] isRatAlg E u h)
     (hk : Γ ⊢[PRAAx] lt k h) :
     Γ ⊢[PRAAx] matEq (regRep E h (colOfMat (regRep E h x) k h))
       (matMul (regRep E h x) (entry E k) h h h) h h := by
-  refine matEq_intro _ _ h h ?_
-  let E₂ := Syn.shift (Syn.shift E); let u₂ := Syn.shift (Syn.shift u)
-  let h₂ := Syn.shift (Syn.shift h); let x₂ := Syn.shift (Syn.shift x); let k₂ := Syn.shift (Syn.shift k)
-  let i : PTm (n + 2) := var 1; let j : PTm (n + 2) := var 0
-  let Δ := lt j h₂ :: lt i h₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hi : Δ ⊢[PRAAx] lt i h₂ := Prf.hyp1
-  have hj : Δ ⊢[PRAAx] lt j h₂ := Prf.hyp0
-  have hk₂ : Δ ⊢[PRAAx] lt k₂ h₂ := by
-    simpa only [Δ, k₂, h₂, Fm.shift, List.map_map, Function.comp_apply, subst_lt, Syn.shift] using
-      hk.shift.shift.wk.wk
-  have hAlg₂ : Δ ⊢[PRAAx] isRatAlg E₂ u₂ h₂ := by
-    simpa only [Δ, E₂, u₂, h₂, Fm.shift, List.map_map, Function.comp_apply, subst_isRatAlg, Syn.shift] using
-      hAlg.shift.shift.wk.wk
+  unfold matEq RationalMatrixAlgebra.matEqRow
+  ipra_enter [hi, hj] with [hk₂ := hk, hAlg₂ := hAlg]
+    using [subst_regRep, subst_colOfMat, subst_matMul, subst_entry, subst_isRatAlg]
+  ipra_scope [i, j] _ Δ shifting [E₂ := E, u₂ := u, h₂ := h, x₂ := x, k₂ := k]
   have h1 := rationalEq_of_eq (regRep_at (Γ := Δ) E₂ h₂ (colOfMat (regRep E₂ h₂ x₂) k₂ h₂) i j hi hj)
   have hR := matMul_regRep_right_at (Γ := Δ) (entry E₂ k₂) E₂ h₂ h₂ x₂ i j hi hj
   let data := pairT x₂ (pairT E₂ (pairT h₂ (pairT k₂ (pairT i j))))
@@ -1511,18 +1102,11 @@ theorem regRep_col_regRep (E u h x k : PTm n) (hAlg : Γ ⊢[PRAAx] isRatAlg E u
         (cell (entry (fstT (sndT (var 2))) (var 1)) (var 0)
           (fstT (sndT (sndT (sndT (var 2)))))))
   have hL : Δ ⊢[PRAAx] termwiseEq regRepBody (rowSumBody triBody) h₂ xLeft (pairT h₂ data) := by
-    refine .allI (.impI ?_)
-    let r : PTm (n + 3) := var 0
-    let E₃ := Syn.shift E₂; let h₃ := Syn.shift h₂; let x₃ := Syn.shift x₂
-    let k₃ := Syn.shift k₂; let i₃ := Syn.shift i; let j₃ := Syn.shift j; let data₁ := Syn.shift data
-    let Δ' := lt r h₃ :: Δ.map Fm.shift
-    have hr : Δ' ⊢[PRAAx] lt r h₃ := Prf.hyp0
-    have hk₃ : Δ' ⊢[PRAAx] lt k₃ h₃ := (Order.shift_lt hk₂).wk
-    have hsL : Syn.shift xLeft = pairT (colOfMat (regRep E₃ h₃ x₃) k₃ h₃) (pairT E₃ (pairT i₃ j₃)) := by
-      simp only [xLeft, E₃, h₃, x₃, k₃, i₃, j₃, Syn.shift, subst_pairT, subst_colOfMat, subst_regRep]
-    have hsP : Syn.shift (pairT h₂ data) = pairT h₃ data₁ := by
-      simp only [h₃, data₁, Syn.shift, subst_pairT]
-    rw [hsL, hsP, term, term]
+    unfold termwiseEq
+    dsimp only [xLeft]
+    ipra_enter [hr] with [hk₃ := hk₂] using [Δ, subst_pairT, subst_colOfMat, subst_regRep]
+    ipra_scope r _ Δ' shifting [E₃ := E₂, h₃ := h₂, x₃ := x₂, k₃ := k₂, i₃ := i,
+      j₃ := j, data₁ := data]
     have htL := (inst2_regRepBody (Γ := Δ') (colOfMat (regRep E₃ h₃ x₃) k₃ h₃) E₃ i₃ j₃ r).eqTrans
       ((multiply_congr ((colOfMat_at (regRep E₃ h₃ x₃) k₃ h₃ r hr).eqTrans
         (regRep_at E₃ h₃ x₃ r k₃ hr hk₃)) (.eqRefl _)).eqTrans (multiply_commutative _ _))
@@ -1530,20 +1114,14 @@ theorem regRep_col_regRep (E u h x k : PTm n) (hAlg : Γ ⊢[PRAAx] isRatAlg E u
     have hInner : Δ' ⊢[PRAAx]
         scaledSum regRepBody h₃ (cell (entry E₃ r) i₃ j₃) (pairT x₃ (pairT E₃ (pairT r k₃))) ≐
         row triBody r h₃ data₁ := by
-      refine sum_ext (scaledBody regRepBody) (rowBody triBody) h₃ _ _ (.allI (.impI ?_))
-      let a : PTm (n + 4) := var 0
-      let r₂ := Syn.shift r; let E₄ := Syn.shift E₃; let h₄ := Syn.shift h₃; let x₄ := Syn.shift x₃
-      let k₄ := Syn.shift k₃; let i₄ := Syn.shift i₃; let j₄ := Syn.shift j₃; let data₂ := Syn.shift data₁
-      let Δ'' := lt a h₄ :: Δ'.map Fm.shift
-      have hs1 : Syn.shift (pairT (cell (entry E₃ r) i₃ j₃) (pairT x₃ (pairT E₃ (pairT r k₃)))) =
-          pairT (cell (entry E₄ r₂) i₄ j₄) (pairT x₄ (pairT E₄ (pairT r₂ k₄))) := by
-        simp only [E₄, r₂, i₄, j₄, x₄, k₄, Syn.shift, subst_pairT, subst_cell, subst_entry]
-      have hs2 : Syn.shift (pairT r data₁) = pairT r₂ data₂ := by
-        simp only [r₂, data₂, Syn.shift, subst_pairT]
+      refine sum_ext (scaledBody regRepBody) (rowBody triBody) h₃ _ _ ?_
+      unfold termwiseEq
+      ipra_enter [_ha] using [subst_pairT, subst_cell, subst_entry]
+      ipra_scope a _ Δ'' shifting [r₂ := r, E₄ := E₃, h₄ := h₃, x₄ := x₃, k₄ := k₃,
+        i₄ := i₃, j₄ := j₃, data₂ := data₁]
       have hd2 : data₂ = pairT x₄ (pairT E₄ (pairT h₄ (pairT k₄ (pairT i₄ j₄)))) := by
         simp only [data₂, data₁, data, x₄, x₃, E₄, E₃, h₄, h₃, k₄, k₃, i₄, i₃, j₄, j₃,
           Syn.shift, subst_pairT]
-      rw [hs1, hs2, term, term]
       have hS1 := (scaled_term (Γ := Δ'') regRepBody a (cell (entry E₄ r₂) i₄ j₄)
         (pairT x₄ (pairT E₄ (pairT r₂ k₄)))).eqTrans
         (multiply_congr (.eqRefl _) (inst2_regRepBody x₄ E₄ r₂ k₄ a))
@@ -1551,75 +1129,33 @@ theorem regRep_col_regRep (E u h x k : PTm n) (hAlg : Γ ⊢[PRAAx] isRatAlg E u
           multiply (cell (entry E₄ r₂) i₄ j₄) (multiply (cell x₄ a zero) (cell (entry E₄ a) r₂ k₄)) := by
         refine (row_entry (Γ := Δ'') triBody r₂ a data₂).eqTrans ?_
         rw [hd2]
-        simp only [triBody, inst3, subst_multiply, subst_cell, subst_entry, subst_fstT, subst_sndT,
-          PTm.subst_zero, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,
-          Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
-        have px := fst_pair (Γ := Δ'') x₄ (pairT E₄ (pairT h₄ (pairT k₄ (pairT i₄ j₄))))
-        have p1 := snd_pair (Γ := Δ'') x₄ (pairT E₄ (pairT h₄ (pairT k₄ (pairT i₄ j₄))))
-        have pE := (congrFst p1).eqTrans (fst_pair E₄ _); have p2 := (congrSnd p1).eqTrans (snd_pair E₄ _)
-        have ph := (congrFst p2).eqTrans (fst_pair h₄ _); have p3 := (congrSnd p2).eqTrans (snd_pair h₄ _)
-        have pk := (congrFst p3).eqTrans (fst_pair k₄ _); have p4 := (congrSnd p3).eqTrans (snd_pair k₄ _)
-        have pi := (congrFst p4).eqTrans (fst_pair i₄ j₄); have pj := (congrSnd p4).eqTrans (snd_pair i₄ j₄)
-        exact multiply_congr (cell_congr (entry_congr pE (.eqRefl r₂)) pi pj)
-          (multiply_congr (cell_congr px (.eqRefl a) (.eqRefl zero))
-            (cell_congr (entry_congr pE (.eqRefl a)) (.eqRefl r₂) pk))
+        ipra_eval [triBody, subst_multiply, subst_cell, subst_entry]
       exact rationalEq_of_eq (hS1.eqTrans hS2.eqSymm)
     have hHomo := (sum_homogeneous (Γ := Δ') regRepBody h₃ (cell (entry E₃ r) i₃ j₃) (pairT x₃ (pairT E₃ (pairT r k₃)))).eqSymm
     exact rationalEq_of_eq (htL.eqTrans (hHomo.eqTrans (hInner.eqTrans htRow.eqSymm)))
   have hR' : Δ ⊢[PRAAx] termwiseEq (columnSumBody triBody) matMulRegRepRightBody h₂ (pairT h₂ data)
       (pairT x₂ (pairT (entry E₂ k₂) (pairT E₂ (pairT h₂ (pairT h₂ (pairT i j)))))) := by
-    refine .allI (.impI ?_)
-    let a : PTm (n + 3) := var 0
-    let E₃ := Syn.shift E₂; let u₃ := Syn.shift u₂; let h₃ := Syn.shift h₂
-    let x₃ := Syn.shift x₂; let k₃ := Syn.shift k₂; let i₃ := Syn.shift i; let j₃ := Syn.shift j
-    let data₁ := Syn.shift data
-    let Δ' := lt a h₃ :: Δ.map Fm.shift
-    have ha : Δ' ⊢[PRAAx] lt a h₃ := Prf.hyp0
-    have hk₃ : Δ' ⊢[PRAAx] lt k₃ h₃ := (Order.shift_lt hk₂).wk
-    have hi₃ : Δ' ⊢[PRAAx] lt i₃ h₃ := (Order.shift_lt hi).wk
-    have hj₃ : Δ' ⊢[PRAAx] lt j₃ h₃ := (Order.shift_lt hj).wk
-    have hAlg₃ : Δ' ⊢[PRAAx] isRatAlg E₃ u₃ h₃ := by
-      simpa only [Δ', E₃, u₃, h₃, Fm.shift, subst_isRatAlg, Syn.shift] using hAlg₂.shift.wk
-    have hsP : Syn.shift (pairT h₂ data) = pairT h₃ data₁ := by
-      simp only [h₃, data₁, Syn.shift, subst_pairT]
-    have hsR : Syn.shift (pairT x₂ (pairT (entry E₂ k₂) (pairT E₂ (pairT h₂ (pairT h₂ (pairT i j)))))) =
-        pairT x₃ (pairT (entry E₃ k₃) (pairT E₃ (pairT h₃ (pairT h₃ (pairT i₃ j₃))))) := by
-      simp only [x₃, E₃, k₃, h₃, i₃, j₃, Syn.shift, subst_pairT, subst_entry]
-    rw [hsP, hsR, term, term]
+    unfold termwiseEq
+    ipra_enter [ha] with [hk₃ := hk₂, hi₃ := hi, hj₃ := hj, hAlg₃ := hAlg₂]
+      using [Δ, subst_isRatAlg, subst_pairT, subst_entry]
+    ipra_scope a _ Δ' shifting [E₃ := E₂, u₃ := u₂, h₃ := h₂, x₃ := x₂, k₃ := k₂,
+      i₃ := i, j₃ := j, data₁ := data]
     have htCol := column_sum_at (Γ := Δ') triBody a h₃ data₁
     have hInner : Δ' ⊢[PRAAx] column triBody a h₃ data₁ ≐
         scaledSum regRepBody h₃ (cell x₃ a zero) (pairT (colOfMat (entry E₃ a) k₃ h₃) (pairT E₃ (pairT i₃ j₃))) := by
-      refine sum_ext (columnBody triBody) (scaledBody regRepBody) h₃ _ _ (.allI (.impI ?_))
-      let r : PTm (n + 4) := var 0
-      let a₂ := Syn.shift a; let E₄ := Syn.shift E₃; let h₄ := Syn.shift h₃; let x₄ := Syn.shift x₃
-      let k₄ := Syn.shift k₃; let i₄ := Syn.shift i₃; let j₄ := Syn.shift j₃; let data₂ := Syn.shift data₁
-      let Δ'' := lt r h₄ :: Δ'.map Fm.shift
-      have hr : Δ'' ⊢[PRAAx] lt r h₄ := Prf.hyp0
-      have hs1 : Syn.shift (pairT a data₁) = pairT a₂ data₂ := by
-        simp only [a₂, data₂, Syn.shift, subst_pairT]
+      refine sum_ext (columnBody triBody) (scaledBody regRepBody) h₃ _ _ ?_
+      unfold termwiseEq
+      ipra_enter [hr] using [subst_pairT, subst_cell, subst_colOfMat, subst_entry]
+      ipra_scope r _ Δ'' shifting [a₂ := a, E₄ := E₃, h₄ := h₃, x₄ := x₃, k₄ := k₃,
+        i₄ := i₃, j₄ := j₃, data₂ := data₁]
       have hd2 : data₂ = pairT x₄ (pairT E₄ (pairT h₄ (pairT k₄ (pairT i₄ j₄)))) := by
         simp only [data₂, data₁, data, x₄, x₃, E₄, E₃, h₄, h₃, k₄, k₃, i₄, i₃, j₄, j₃,
           Syn.shift, subst_pairT]
-      have hs2 : Syn.shift (pairT (cell x₃ a zero) (pairT (colOfMat (entry E₃ a) k₃ h₃) (pairT E₃ (pairT i₃ j₃)))) =
-          pairT (cell x₄ a₂ zero) (pairT (colOfMat (entry E₄ a₂) k₄ h₄) (pairT E₄ (pairT i₄ j₄))) := by
-        simp only [x₄, a₂, E₄, k₄, h₄, i₄, j₄, Syn.shift, subst_pairT, subst_cell, subst_colOfMat, subst_entry, PTm.subst_zero]
-      rw [hs1, hs2, term, term]
       have hS1 : Δ'' ⊢[PRAAx] inst2 (columnBody triBody) r (pairT a₂ data₂) ≐
           multiply (cell (entry E₄ r) i₄ j₄) (multiply (cell x₄ a₂ zero) (cell (entry E₄ a₂) r k₄)) := by
         refine (column_entry (Γ := Δ'') triBody r a₂ data₂).eqTrans ?_
         rw [hd2]
-        simp only [triBody, inst3, subst_multiply, subst_cell, subst_entry, subst_fstT, subst_sndT,
-          PTm.subst_zero, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,
-          Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
-        have px := fst_pair (Γ := Δ'') x₄ (pairT E₄ (pairT h₄ (pairT k₄ (pairT i₄ j₄))))
-        have p1 := snd_pair (Γ := Δ'') x₄ (pairT E₄ (pairT h₄ (pairT k₄ (pairT i₄ j₄))))
-        have pE := (congrFst p1).eqTrans (fst_pair E₄ _); have p2 := (congrSnd p1).eqTrans (snd_pair E₄ _)
-        have ph := (congrFst p2).eqTrans (fst_pair h₄ _); have p3 := (congrSnd p2).eqTrans (snd_pair h₄ _)
-        have pk := (congrFst p3).eqTrans (fst_pair k₄ _); have p4 := (congrSnd p3).eqTrans (snd_pair k₄ _)
-        have pi := (congrFst p4).eqTrans (fst_pair i₄ j₄); have pj := (congrSnd p4).eqTrans (snd_pair i₄ j₄)
-        exact multiply_congr (cell_congr (entry_congr pE (.eqRefl r)) pi pj)
-          (multiply_congr (cell_congr px (.eqRefl a₂) (.eqRefl zero))
-            (cell_congr (entry_congr pE (.eqRefl a₂)) (.eqRefl r) pk))
+        ipra_eval [triBody, subst_multiply, subst_cell, subst_entry]
       have hSwap := mul_middle_swap (Γ := Δ'') (cell (entry E₄ r) i₄ j₄) (cell x₄ a₂ zero) (cell (entry E₄ a₂) r k₄)
       have hComm := multiply_congr (.eqRefl (cell x₄ a₂ zero))
         (multiply_commutative (Γ := Δ'') (cell (entry E₄ r) i₄ j₄) (cell (entry E₄ a₂) r k₄))
@@ -1644,145 +1180,62 @@ theorem regRep_col_regRep (E u h x k : PTm n) (hAlg : Γ ⊢[PRAAx] isRatAlg E u
         (sum_ext (columnSumBody triBody) matMulRegRepRightBody h₂ (pairT h₂ data)
           (pairT x₂ (pairT (entry E₂ k₂) (pairT E₂ (pairT h₂ (pairT h₂ (pairT i j)))))) hR'))))
       (rationalEq_symm hR))
-  simpa only [Δ, E₂, h₂, x₂, k₂, i, j, Syn.shift, subst_regRep, subst_colOfMat, subst_matMul,
-    subst_entry] using hMain
+  exact hMain
 
 theorem regRep_algMul (E u h x y : PTm n) (hAlg : Γ ⊢[PRAAx] isRatAlg E u h) :
     Γ ⊢[PRAAx] matEq (regRep E h (algMul E h x y))
       (matMul (regRep E h x) (regRep E h y) h h h) h h := by
-  refine matEq_intro _ _ h h ?_
-  let E₂ := Syn.shift (Syn.shift E); let u₂ := Syn.shift (Syn.shift u)
-  let h₂ := Syn.shift (Syn.shift h); let x₂ := Syn.shift (Syn.shift x); let y₂ := Syn.shift (Syn.shift y)
-  let i : PTm (n + 2) := var 1; let j : PTm (n + 2) := var 0
-  let Δ := lt j h₂ :: lt i h₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hi : Δ ⊢[PRAAx] lt i h₂ := Prf.hyp1
-  have hj : Δ ⊢[PRAAx] lt j h₂ := Prf.hyp0
-  have hAlg₂ : Δ ⊢[PRAAx] isRatAlg E₂ u₂ h₂ := by
-    simpa only [Δ, E₂, u₂, h₂, Fm.shift, List.map_map, Function.comp_apply, subst_isRatAlg, Syn.shift] using
-      hAlg.shift.shift.wk.wk
-  have hL := regRep_matMul_col_at (Γ := Δ) (regRep E₂ h₂ x₂) E₂ h₂ y₂ i j hi hj
-  have hR := matMul_regRep_left_at (Γ := Δ) (regRep E₂ h₂ x₂) E₂ h₂ h₂ y₂ i j hi hj
-  have hExt : Δ ⊢[PRAAx] termwiseEq regRepMatMulColBody matMulRegRepLeftBody h₂
-      (pairT y₂ (pairT (regRep E₂ h₂ x₂) (pairT E₂ (pairT h₂ (pairT i j)))))
-      (pairT y₂ (pairT (regRep E₂ h₂ x₂) (pairT E₂ (pairT h₂ (pairT h₂ (pairT i j)))))) := by
-    refine .allI (.impI ?_)
-    let k : PTm (n + 3) := var 0
-    let E₃ := Syn.shift E₂; let u₃ := Syn.shift u₂; let h₃ := Syn.shift h₂
-    let x₃ := Syn.shift x₂; let y₃ := Syn.shift y₂; let i₃ := Syn.shift i; let j₃ := Syn.shift j
-    let Δ' := lt k h₃ :: Δ.map Fm.shift
-    have hk : Δ' ⊢[PRAAx] lt k h₃ := Prf.hyp0
-    have hi₃ : Δ' ⊢[PRAAx] lt i₃ h₃ := (Order.shift_lt hi).wk
-    have hj₃ : Δ' ⊢[PRAAx] lt j₃ h₃ := (Order.shift_lt hj).wk
-    have hAlg₃ : Δ' ⊢[PRAAx] isRatAlg E₃ u₃ h₃ := by
-      simpa only [Δ', E₃, u₃, h₃, Fm.shift, subst_isRatAlg, Syn.shift] using hAlg₂.shift.wk
-    have hCol := matEq_at (regRep_col_regRep E₃ u₃ h₃ x₃ k hAlg₃ hk) hi₃ hj₃
-    have hs1 : Syn.shift (pairT y₂ (pairT (regRep E₂ h₂ x₂) (pairT E₂ (pairT h₂ (pairT i j))))) =
-        pairT y₃ (pairT (regRep E₃ h₃ x₃) (pairT E₃ (pairT h₃ (pairT i₃ j₃)))) := by
-      simp only [y₃, E₃, h₃, x₃, i₃, j₃, Syn.shift, subst_pairT, subst_regRep]
-    have hs2 : Syn.shift (pairT y₂ (pairT (regRep E₂ h₂ x₂) (pairT E₂ (pairT h₂ (pairT h₂ (pairT i j)))))) =
-        pairT y₃ (pairT (regRep E₃ h₃ x₃) (pairT E₃ (pairT h₃ (pairT h₃ (pairT i₃ j₃))))) := by
-      simp only [y₃, E₃, h₃, x₃, i₃, j₃, Syn.shift, subst_pairT, subst_regRep]
-    rw [hs1, hs2, term, term]
-    have hS1 := inst2_regRepMatMulColBody (Γ := Δ') y₃ (regRep E₃ h₃ x₃) E₃ h₃ i₃ j₃ k
-    have hS2 := inst2_matMulRegRepLeftBody (Γ := Δ') y₃ (regRep E₃ h₃ x₃) E₃ h₃ h₃ i₃ j₃ k
-    exact ipra_chain rationalEq_trans [rationalEq_of_eq hS1,
-      rationalEq_multiply_congr (rationalEq_refl _) hCol, rationalEq_of_eq hS2.eqSymm]
-  have hMain : Δ ⊢[PRAAx] rationalEq (cell (regRep E₂ h₂ (algMul E₂ h₂ x₂ y₂)) i j)
-      (cell (matMul (regRep E₂ h₂ x₂) (regRep E₂ h₂ y₂) h₂ h₂ h₂) i j) := by
-    unfold algMul
-    exact rationalEq_trans hL (rationalEq_trans (rationalEq_of_eq (sum_ext regRepMatMulColBody matMulRegRepLeftBody h₂
-      (pairT y₂ (pairT (regRep E₂ h₂ x₂) (pairT E₂ (pairT h₂ (pairT i j)))))
-      (pairT y₂ (pairT (regRep E₂ h₂ x₂) (pairT E₂ (pairT h₂ (pairT h₂ (pairT i j)))))) hExt)) (rationalEq_symm hR))
-  simpa only [Δ, E₂, h₂, x₂, y₂, i, j, Syn.shift, subst_regRep, subst_algMul, subst_matMul] using hMain
+  unfold matEq RationalMatrixAlgebra.matEqRow
+  ipra_enter [hi, hj] with [hAlg] using [subst_regRep, subst_algMul, subst_matMul, subst_isRatAlg]
+  ipra_scope [i, j] _ _ shifting [E, h, x, y]
+  have hL := regRep_matMul_col_at (regRep E' h' x') E' h' y' i j hi hj
+  have hR := matMul_regRep_left_at (regRep E' h' x') E' h' h' y' i j hi hj
+  unfold algMul
+  refine rationalEq_trans hL (rationalEq_trans (rationalEq_of_eq ?_) (rationalEq_symm hR))
+  apply sum_ext
+  unfold termwiseEq
+  ipra_enter [hk] with [hi, hj, hAlg] using [subst_pairT, subst_regRep, subst_isRatAlg]
+  ipra_scope k _ _ shifting [x']
+  have hEntry := matEq_at (regRep_col_regRep _ _ _ x'' k hAlg hk) hi hj
+  refine rationalEq_trans (rationalEq_of_eq (inst2_regRepMatMulColBody _ _ _ _ _ _ _)) ?_
+  refine rationalEq_trans ?_ (rationalEq_of_eq (inst2_matMulRegRepLeftBody _ _ _ _ _ _ _ _).eqSymm)
+  exact rationalEq_multiply_congr (rationalEq_refl _) hEntry
 
 private theorem basis_mul_regRep_comm (E u h k y : PTm n) (hC : Γ ⊢[PRAAx] isCommRatAlg E u h)
     (hk : Γ ⊢[PRAAx] lt k h) :
     Γ ⊢[PRAAx] matEq (matMul (entry E k) (regRep E h y) h h h)
       (matMul (regRep E h y) (entry E k) h h h) h h := by
-  refine matEq_intro _ _ h h ?_
-  let E₂ := Syn.shift (Syn.shift E); let u₂ := Syn.shift (Syn.shift u)
-  let h₂ := Syn.shift (Syn.shift h); let k₂ := Syn.shift (Syn.shift k); let y₂ := Syn.shift (Syn.shift y)
-  let i : PTm (n + 2) := var 1; let j : PTm (n + 2) := var 0
-  let Δ := lt j h₂ :: lt i h₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hi : Δ ⊢[PRAAx] lt i h₂ := Prf.hyp1
-  have hj : Δ ⊢[PRAAx] lt j h₂ := Prf.hyp0
-  have hk₂ : Δ ⊢[PRAAx] lt k₂ h₂ := by
-    simpa only [Δ, k₂, h₂, Fm.shift, List.map_map, Function.comp_apply, subst_lt, Syn.shift] using
-      hk.shift.shift.wk.wk
-  have hC₂ : Δ ⊢[PRAAx] isCommRatAlg E₂ u₂ h₂ := by
-    simpa only [Δ, E₂, u₂, h₂, Fm.shift, List.map_map, Function.comp_apply, subst_isCommRatAlg, Syn.shift] using
-      hC.shift.shift.wk.wk
-  have hL := matMul_regRep_left_at (Γ := Δ) (entry E₂ k₂) E₂ h₂ h₂ y₂ i j hi hj
-  have hR := matMul_regRep_right_at (Γ := Δ) (entry E₂ k₂) E₂ h₂ h₂ y₂ i j hi hj
-  have hExt : Δ ⊢[PRAAx] termwiseEq matMulRegRepLeftBody matMulRegRepRightBody h₂
-      (pairT y₂ (pairT (entry E₂ k₂) (pairT E₂ (pairT h₂ (pairT h₂ (pairT i j))))))
-      (pairT y₂ (pairT (entry E₂ k₂) (pairT E₂ (pairT h₂ (pairT h₂ (pairT i j)))))) := by
-    refine .allI (.impI ?_)
-    let r : PTm (n + 3) := var 0
-    let E₃ := Syn.shift E₂; let u₃ := Syn.shift u₂; let h₃ := Syn.shift h₂
-    let k₃ := Syn.shift k₂; let y₃ := Syn.shift y₂; let i₃ := Syn.shift i; let j₃ := Syn.shift j
-    let Δ' := lt r h₃ :: Δ.map Fm.shift
-    have hr : Δ' ⊢[PRAAx] lt r h₃ := Prf.hyp0
-    have hk₃ : Δ' ⊢[PRAAx] lt k₃ h₃ := (Order.shift_lt hk₂).wk
-    have hi₃ : Δ' ⊢[PRAAx] lt i₃ h₃ := (Order.shift_lt hi).wk
-    have hj₃ : Δ' ⊢[PRAAx] lt j₃ h₃ := (Order.shift_lt hj).wk
-    have hC₃ : Δ' ⊢[PRAAx] isCommRatAlg E₃ u₃ h₃ := by
-      simpa only [Δ', E₃, u₃, h₃, Fm.shift, subst_isCommRatAlg, Syn.shift] using hC₂.shift.wk
-    have hComm := matEq_at (isCommRatAlg_comm_at hC₃ hk₃ hr) hi₃ hj₃
-    have hs : Syn.shift (pairT y₂ (pairT (entry E₂ k₂) (pairT E₂ (pairT h₂ (pairT h₂ (pairT i j)))))) =
-        pairT y₃ (pairT (entry E₃ k₃) (pairT E₃ (pairT h₃ (pairT h₃ (pairT i₃ j₃))))) := by
-      simp only [y₃, E₃, k₃, h₃, i₃, j₃, Syn.shift, subst_pairT, subst_entry]
-    rw [hs, term, term]
-    have hS1 := inst2_matMulRegRepLeftBody (Γ := Δ') y₃ (entry E₃ k₃) E₃ h₃ h₃ i₃ j₃ r
-    have hS2 := inst2_matMulRegRepRightBody (Γ := Δ') y₃ (entry E₃ k₃) E₃ h₃ h₃ i₃ j₃ r
-    exact ipra_chain rationalEq_trans [rationalEq_of_eq hS1,
-      rationalEq_multiply_congr (rationalEq_refl _) hComm, rationalEq_of_eq hS2.eqSymm]
-  simpa only [Δ, E₂, h₂, k₂, y₂, i, j, Syn.shift, subst_matMul, subst_entry, subst_regRep] using
-    rationalEq_trans hL (rationalEq_trans (rationalEq_of_eq (sum_ext matMulRegRepLeftBody matMulRegRepRightBody h₂
-      (pairT y₂ (pairT (entry E₂ k₂) (pairT E₂ (pairT h₂ (pairT h₂ (pairT i j))))))
-      (pairT y₂ (pairT (entry E₂ k₂) (pairT E₂ (pairT h₂ (pairT h₂ (pairT i j)))))) hExt)) (rationalEq_symm hR))
+  unfold matEq RationalMatrixAlgebra.matEqRow
+  ipra_enter [hi, hj] with [hk, hC] using [subst_regRep, subst_entry, subst_matMul, subst_isCommRatAlg]
+  ipra_scope [i, j] _ _ shifting [E, h, k, y]
+  have hL := matMul_regRep_left_at (entry E' k') E' h' h' y' i j hi hj
+  have hR := matMul_regRep_right_at (entry E' k') E' h' h' y' i j hi hj
+  refine rationalEq_trans hL (rationalEq_trans (rationalEq_of_eq ?_) (rationalEq_symm hR))
+  apply sum_ext
+  unfold termwiseEq
+  ipra_enter [hr] with [hi, hj, hk, hC] using [subst_pairT, subst_entry, subst_isCommRatAlg]
+  have hEntry := matEq_at (isCommRatAlg_comm_at hC hk hr) hi hj
+  refine rationalEq_trans (rationalEq_of_eq (inst2_matMulRegRepLeftBody _ _ _ _ _ _ _ _)) ?_
+  refine rationalEq_trans ?_ (rationalEq_of_eq (inst2_matMulRegRepRightBody _ _ _ _ _ _ _ _).eqSymm)
+  exact rationalEq_multiply_congr (rationalEq_refl _) hEntry
 
 theorem regRep_comm (E u h x y : PTm n) (hC : Γ ⊢[PRAAx] isCommRatAlg E u h) :
     Γ ⊢[PRAAx] matEq (matMul (regRep E h x) (regRep E h y) h h h)
       (matMul (regRep E h y) (regRep E h x) h h h) h h := by
-  refine matEq_intro _ _ h h ?_
-  let E₂ := Syn.shift (Syn.shift E); let u₂ := Syn.shift (Syn.shift u)
-  let h₂ := Syn.shift (Syn.shift h); let x₂ := Syn.shift (Syn.shift x); let y₂ := Syn.shift (Syn.shift y)
-  let i : PTm (n + 2) := var 1; let j : PTm (n + 2) := var 0
-  let Δ := lt j h₂ :: lt i h₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hi : Δ ⊢[PRAAx] lt i h₂ := Prf.hyp1
-  have hj : Δ ⊢[PRAAx] lt j h₂ := Prf.hyp0
-  have hC₂ : Δ ⊢[PRAAx] isCommRatAlg E₂ u₂ h₂ := by
-    simpa only [Δ, E₂, u₂, h₂, Fm.shift, List.map_map, Function.comp_apply, subst_isCommRatAlg, Syn.shift] using
-      hC.shift.shift.wk.wk
-  have hL := matMul_regRep_right_at (Γ := Δ) (regRep E₂ h₂ y₂) E₂ h₂ h₂ x₂ i j hi hj
-  have hR := matMul_regRep_left_at (Γ := Δ) (regRep E₂ h₂ y₂) E₂ h₂ h₂ x₂ i j hi hj
-  have hExt : Δ ⊢[PRAAx] termwiseEq matMulRegRepRightBody matMulRegRepLeftBody h₂
-      (pairT x₂ (pairT (regRep E₂ h₂ y₂) (pairT E₂ (pairT h₂ (pairT h₂ (pairT i j))))))
-      (pairT x₂ (pairT (regRep E₂ h₂ y₂) (pairT E₂ (pairT h₂ (pairT h₂ (pairT i j)))))) := by
-    refine .allI (.impI ?_)
-    let k : PTm (n + 3) := var 0
-    let E₃ := Syn.shift E₂; let u₃ := Syn.shift u₂; let h₃ := Syn.shift h₂
-    let x₃ := Syn.shift x₂; let y₃ := Syn.shift y₂; let i₃ := Syn.shift i; let j₃ := Syn.shift j
-    let Δ' := lt k h₃ :: Δ.map Fm.shift
-    have hk : Δ' ⊢[PRAAx] lt k h₃ := Prf.hyp0
-    have hi₃ : Δ' ⊢[PRAAx] lt i₃ h₃ := (Order.shift_lt hi).wk
-    have hj₃ : Δ' ⊢[PRAAx] lt j₃ h₃ := (Order.shift_lt hj).wk
-    have hC₃ : Δ' ⊢[PRAAx] isCommRatAlg E₃ u₃ h₃ := by
-      simpa only [Δ', E₃, u₃, h₃, Fm.shift, subst_isCommRatAlg, Syn.shift] using hC₂.shift.wk
-    have hComm := matEq_at (basis_mul_regRep_comm E₃ u₃ h₃ k y₃ hC₃ hk) hi₃ hj₃
-    have hs : Syn.shift (pairT x₂ (pairT (regRep E₂ h₂ y₂) (pairT E₂ (pairT h₂ (pairT h₂ (pairT i j)))))) =
-        pairT x₃ (pairT (regRep E₃ h₃ y₃) (pairT E₃ (pairT h₃ (pairT h₃ (pairT i₃ j₃))))) := by
-      simp only [x₃, E₃, h₃, y₃, i₃, j₃, Syn.shift, subst_pairT, subst_regRep]
-    rw [hs, term, term]
-    have hS1 := inst2_matMulRegRepRightBody (Γ := Δ') x₃ (regRep E₃ h₃ y₃) E₃ h₃ h₃ i₃ j₃ k
-    have hS2 := inst2_matMulRegRepLeftBody (Γ := Δ') x₃ (regRep E₃ h₃ y₃) E₃ h₃ h₃ i₃ j₃ k
-    exact ipra_chain rationalEq_trans [rationalEq_of_eq hS1,
-      rationalEq_multiply_congr (rationalEq_refl _) hComm, rationalEq_of_eq hS2.eqSymm]
-  simpa only [Δ, E₂, h₂, x₂, y₂, i, j, Syn.shift, subst_matMul, subst_regRep] using
-    rationalEq_trans hL (rationalEq_trans (rationalEq_of_eq (sum_ext matMulRegRepRightBody matMulRegRepLeftBody h₂
-      (pairT x₂ (pairT (regRep E₂ h₂ y₂) (pairT E₂ (pairT h₂ (pairT h₂ (pairT i j))))))
-      (pairT x₂ (pairT (regRep E₂ h₂ y₂) (pairT E₂ (pairT h₂ (pairT h₂ (pairT i j)))))) hExt)) (rationalEq_symm hR))
+  unfold matEq RationalMatrixAlgebra.matEqRow
+  ipra_enter [hi, hj] with [hC] using [subst_regRep, subst_matMul, subst_isCommRatAlg]
+  ipra_scope [i, j] _ _ shifting [E, h, x, y]
+  have hL := matMul_regRep_right_at (regRep E' h' y') E' h' h' x' i j hi hj
+  have hR := matMul_regRep_left_at (regRep E' h' y') E' h' h' x' i j hi hj
+  refine rationalEq_trans hL (rationalEq_trans (rationalEq_of_eq ?_) (rationalEq_symm hR))
+  apply sum_ext
+  unfold termwiseEq
+  ipra_enter [hk] with [hi, hj, hC] using [subst_pairT, subst_regRep, subst_isCommRatAlg]
+  ipra_scope k _ _ shifting [y']
+  have hEntry := matEq_at (basis_mul_regRep_comm _ _ _ k y'' hC hk) hi hj
+  refine rationalEq_trans (rationalEq_of_eq (inst2_matMulRegRepRightBody _ _ _ _ _ _ _ _)) ?_
+  refine rationalEq_trans ?_ (rationalEq_of_eq (inst2_matMulRegRepLeftBody _ _ _ _ _ _ _ _).eqSymm)
+  exact rationalEq_multiply_congr (rationalEq_refl _) hEntry
 
 theorem inRegAlg_congr_matEq {E u h X Y : PTm n}
     (hXY : Γ ⊢[PRAAx] matEq X Y h h) (hX : Γ ⊢[PRAAx] inRegAlg E u h X) :
@@ -1976,17 +1429,9 @@ theorem algStar_invol (E u C h x : PTm n) (hS : Γ ⊢[PRAAx] isStarAlg E u C h)
 theorem regRep_algStar (E u C h x : PTm n) (hS : Γ ⊢[PRAAx] isStarAlg E u C h) :
     Γ ⊢[PRAAx] matEq (regRep E h (algStar C h x))
       (matMul C (matMul (regRep E h x) C h h h) h h h) h h := by
-  refine matEq_intro _ _ h h ?_
-  let E₂ := Syn.shift (Syn.shift E); let u₂ := Syn.shift (Syn.shift u)
-  let C₂ := Syn.shift (Syn.shift C); let h₂ := Syn.shift (Syn.shift h)
-  let x₂ := Syn.shift (Syn.shift x)
-  let i : PTm (n + 2) := var 1; let j : PTm (n + 2) := var 0
-  let Δ := lt j h₂ :: lt i h₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hi : Δ ⊢[PRAAx] lt i h₂ := Prf.hyp1
-  have hj : Δ ⊢[PRAAx] lt j h₂ := Prf.hyp0
-  have hS₂ : Δ ⊢[PRAAx] isStarAlg E₂ u₂ C₂ h₂ := by
-    simpa only [Δ, E₂, u₂, C₂, h₂, Fm.shift, List.map_map, Function.comp_apply, subst_isStarAlg, Syn.shift] using
-      hS.shift.shift.wk.wk
+  unfold matEq RationalMatrixAlgebra.matEqRow
+  ipra_enter [hi, hj] with [hS₂ := hS] using [subst_regRep, subst_algStar, subst_matMul, subst_isStarAlg]
+  ipra_scope [i, j] _ Δ shifting [E₂ := E, u₂ := u, C₂ := C, h₂ := h, x₂ := x]
   have hL := regRep_matMul_col_at (Γ := Δ) C₂ E₂ h₂ x₂ i j hi hj
   have hMul := matMul_cell_eq_ratSum (Γ := Δ) C₂ (matMul (regRep E₂ h₂ x₂) C₂ h₂ h₂ h₂) h₂ h₂ h₂ i j hi hj
   let data := pairT C₂ (pairT x₂ (pairT E₂ (pairT h₂ (pairT i j))))
@@ -1999,36 +1444,23 @@ theorem regRep_algStar (E u C h x : PTm n) (hS : Γ ⊢[PRAAx] isStarAlg E u C h
             (fstT (sndT (sndT (sndT (var 2))))))
           (var 0) (sndT (sndT (sndT (sndT (sndT (var 2))))))))
   have hFubL : Δ ⊢[PRAAx] termwiseEq matMulSumBody (rowSumBody triBody) h₂ xMat (pairT h₂ data) := by
-    refine .allI (.impI ?_)
-    let r : PTm (n + 3) := var 0
-    let C₃ := Syn.shift C₂; let x₃ := Syn.shift x₂; let E₃ := Syn.shift E₂
-    let h₃ := Syn.shift h₂; let i₃ := Syn.shift i; let j₃ := Syn.shift j; let data₁ := Syn.shift data
-    let Δ' := lt r h₃ :: Δ.map Fm.shift
-    have hr : Δ' ⊢[PRAAx] lt r h₃ := Prf.hyp0
-    have hj₃ : Δ' ⊢[PRAAx] lt j₃ h₃ := (Order.shift_lt hj).wk
-    have hs1 : Syn.shift xMat = pairT C₃ (pairT (matMul (regRep E₃ h₃ x₃) C₃ h₃ h₃ h₃) (pairT i₃ j₃)) := by
-      simp only [xMat, C₃, E₃, h₃, x₃, i₃, j₃, Syn.shift, subst_pairT, subst_matMul, subst_regRep]
-    have hsP : Syn.shift (pairT h₂ data) = pairT h₃ data₁ := by
-      simp only [h₃, data₁, Syn.shift, subst_pairT]
-    rw [hs1, hsP, term, term]
+    unfold termwiseEq
+    dsimp only [xMat]
+    ipra_enter [hr] with [hj₃ := hj] using [Δ, subst_pairT, subst_matMul, subst_regRep]
+    ipra_scope r _ Δ' shifting [C₃ := C₂, x₃ := x₂, E₃ := E₂, h₃ := h₂, i₃ := i,
+      j₃ := j, data₁ := data]
     have ht1 := inst2_matMulSumBody (Γ := Δ') C₃ (matMul (regRep E₃ h₃ x₃) C₃ h₃ h₃ h₃) i₃ j₃ r
     have hMatR := matMul_regRep_right_at (Γ := Δ') C₃ E₃ h₃ h₃ x₃ r j₃ hr hj₃
     have hInner : Δ' ⊢[PRAAx] scaledSum matMulRegRepRightBody h₃ (cell C₃ i₃ r)
         (pairT x₃ (pairT C₃ (pairT E₃ (pairT h₃ (pairT h₃ (pairT r j₃)))))) ≐ row triBody r h₃ data₁ := by
-      refine sum_ext (scaledBody matMulRegRepRightBody) (rowBody triBody) h₃ _ _ (.allI (.impI ?_))
-      let k : PTm (n + 4) := var 0
-      let r₂ := Syn.shift r; let C₄ := Syn.shift C₃; let x₄ := Syn.shift x₃; let E₄ := Syn.shift E₃
-      let h₄ := Syn.shift h₃; let i₄ := Syn.shift i₃; let j₄ := Syn.shift j₃; let data₂ := Syn.shift data₁
-      let Δ'' := lt k h₄ :: Δ'.map Fm.shift
+      refine sum_ext (scaledBody matMulRegRepRightBody) (rowBody triBody) h₃ _ _ ?_
+      unfold termwiseEq
+      ipra_enter [_hk] using [subst_pairT, subst_cell]
+      ipra_scope k _ Δ'' shifting [r₂ := r, C₄ := C₃, x₄ := x₃, E₄ := E₃, h₄ := h₃,
+        i₄ := i₃, j₄ := j₃, data₂ := data₁]
       have hd2 : data₂ = pairT C₄ (pairT x₄ (pairT E₄ (pairT h₄ (pairT i₄ j₄)))) := by
         simp only [data₂, data₁, data, C₄, C₃, x₄, x₃, E₄, E₃, h₄, h₃, i₄, i₃, j₄, j₃,
           Syn.shift, subst_pairT]
-      have hsS : Syn.shift (pairT (cell C₃ i₃ r) (pairT x₃ (pairT C₃ (pairT E₃ (pairT h₃ (pairT h₃ (pairT r j₃))))))) =
-          pairT (cell C₄ i₄ r₂) (pairT x₄ (pairT C₄ (pairT E₄ (pairT h₄ (pairT h₄ (pairT r₂ j₄)))))) := by
-        simp only [C₄, i₄, r₂, x₄, E₄, h₄, j₄, Syn.shift, subst_pairT, subst_cell]
-      have hsR : Syn.shift (pairT r data₁) = pairT r₂ data₂ := by
-        simp only [r₂, data₂, Syn.shift, subst_pairT]
-      rw [hsS, hsR, term, term]
       have hS1 := (scaled_term (Γ := Δ'') matMulRegRepRightBody k (cell C₄ i₄ r₂)
           (pairT x₄ (pairT C₄ (pairT E₄ (pairT h₄ (pairT h₄ (pairT r₂ j₄))))))).eqTrans
         (multiply_congr (.eqRefl _) (inst2_matMulRegRepRightBody x₄ C₄ E₄ h₄ h₄ r₂ j₄ k))
@@ -2036,19 +1468,7 @@ theorem regRep_algStar (E u C h x : PTm n) (hS : Γ ⊢[PRAAx] isStarAlg E u C h
           multiply (cell C₄ i₄ r₂) (multiply (cell x₄ k zero) (cell (matMul (entry E₄ k) C₄ h₄ h₄ h₄) r₂ j₄)) := by
         refine (row_entry (Γ := Δ'') triBody r₂ k data₂).eqTrans ?_
         rw [hd2]
-        simp only [triBody, inst3, subst_multiply, subst_cell, subst_matMul, subst_entry,
-          subst_fstT, subst_sndT, PTm.subst_zero, Syn.subst_var,
-          Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-          Matrix.head_cons, Matrix.tail_cons]
-        have pC := fst_pair (Γ := Δ'') C₄ (pairT x₄ (pairT E₄ (pairT h₄ (pairT i₄ j₄))))
-        have p1 := snd_pair (Γ := Δ'') C₄ (pairT x₄ (pairT E₄ (pairT h₄ (pairT i₄ j₄))))
-        have px := (congrFst p1).eqTrans (fst_pair x₄ _); have p2 := (congrSnd p1).eqTrans (snd_pair x₄ _)
-        have pE := (congrFst p2).eqTrans (fst_pair E₄ _); have p3 := (congrSnd p2).eqTrans (snd_pair E₄ _)
-        have ph := (congrFst p3).eqTrans (fst_pair h₄ _); have p4 := (congrSnd p3).eqTrans (snd_pair h₄ _)
-        have pi := (congrFst p4).eqTrans (fst_pair i₄ j₄); have pj := (congrSnd p4).eqTrans (snd_pair i₄ j₄)
-        exact multiply_congr (cell_congr pC pi (.eqRefl r₂))
-          (multiply_congr (cell_congr px (.eqRefl k) (.eqRefl zero))
-            (cell_congr (matMul_congr (entry_congr pE (.eqRefl k)) pC ph ph ph) (.eqRefl r₂) pj))
+        ipra_eval [triBody, subst_multiply, subst_cell, subst_matMul, subst_entry]
       exact rationalEq_of_eq (hS1.eqTrans hS2.eqSymm)
     have hHomo := (sum_homogeneous (Γ := Δ') matMulRegRepRightBody h₃ (cell C₃ i₃ r)
       (pairT x₃ (pairT C₃ (pairT E₃ (pairT h₃ (pairT h₃ (pairT r j₃))))))).eqSymm
@@ -2057,59 +1477,27 @@ theorem regRep_algStar (E u C h x : PTm n) (hS : Γ ⊢[PRAAx] isStarAlg E u C h
       rationalEq_of_eq (hHomo.eqTrans (hInner.eqTrans (row_sum_at triBody r h₃ data₁).eqSymm))]
   have hFubR : Δ ⊢[PRAAx] termwiseEq (columnSumBody triBody) regRepMatMulColBody h₂ (pairT h₂ data)
       (pairT x₂ (pairT C₂ (pairT E₂ (pairT h₂ (pairT i j))))) := by
-    refine .allI (.impI ?_)
-    let k : PTm (n + 3) := var 0
-    let E₃ := Syn.shift E₂; let u₃ := Syn.shift u₂; let C₃ := Syn.shift C₂
-    let h₃ := Syn.shift h₂; let x₃ := Syn.shift x₂; let i₃ := Syn.shift i; let j₃ := Syn.shift j
-    let data₁ := Syn.shift data
-    let Δ' := lt k h₃ :: Δ.map Fm.shift
-    have hk : Δ' ⊢[PRAAx] lt k h₃ := Prf.hyp0
-    have hi₃ : Δ' ⊢[PRAAx] lt i₃ h₃ := (Order.shift_lt hi).wk
-    have hj₃ : Δ' ⊢[PRAAx] lt j₃ h₃ := (Order.shift_lt hj).wk
-    have hS₃ : Δ' ⊢[PRAAx] isStarAlg E₃ u₃ C₃ h₃ := by
-      simpa only [Δ', E₃, u₃, C₃, h₃, Fm.shift, subst_isStarAlg, Syn.shift] using hS₂.shift.wk
-    have hsP : Syn.shift (pairT h₂ data) = pairT h₃ data₁ := by
-      simp only [h₃, data₁, Syn.shift, subst_pairT]
-    have hsR : Syn.shift (pairT x₂ (pairT C₂ (pairT E₂ (pairT h₂ (pairT i j))))) =
-        pairT x₃ (pairT C₃ (pairT E₃ (pairT h₃ (pairT i₃ j₃)))) := by
-      simp only [x₃, C₃, E₃, h₃, i₃, j₃, Syn.shift, subst_pairT]
-    rw [hsP, hsR, term, term]
+    unfold termwiseEq
+    ipra_enter [hk] with [hi₃ := hi, hj₃ := hj, hS₃ := hS₂] using [Δ, subst_isStarAlg, subst_pairT]
+    ipra_scope k _ Δ' shifting [E₃ := E₂, u₃ := u₂, C₃ := C₂, h₃ := h₂, x₃ := x₂,
+      i₃ := i, j₃ := j, data₁ := data]
     have htCol := column_sum_at (Γ := Δ') triBody k h₃ data₁
     have hInner : Δ' ⊢[PRAAx] column triBody k h₃ data₁ ≐
         scaledSum matMulSumBody h₃ (cell x₃ k zero)
           (pairT C₃ (pairT (matMul (entry E₃ k) C₃ h₃ h₃ h₃) (pairT i₃ j₃))) := by
-      refine sum_ext (columnBody triBody) (scaledBody matMulSumBody) h₃ _ _ (.allI (.impI ?_))
-      let r : PTm (n + 4) := var 0
-      let k₂ := Syn.shift k; let C₄ := Syn.shift C₃; let x₄ := Syn.shift x₃; let E₄ := Syn.shift E₃
-      let h₄ := Syn.shift h₃; let i₄ := Syn.shift i₃; let j₄ := Syn.shift j₃; let data₂ := Syn.shift data₁
-      let Δ'' := lt r h₄ :: Δ'.map Fm.shift
+      refine sum_ext (columnBody triBody) (scaledBody matMulSumBody) h₃ _ _ ?_
+      unfold termwiseEq
+      ipra_enter [_hr] using [subst_pairT, subst_cell, subst_matMul, subst_entry]
+      ipra_scope r _ Δ'' shifting [k₂ := k, C₄ := C₃, x₄ := x₃, E₄ := E₃, h₄ := h₃,
+        i₄ := i₃, j₄ := j₃, data₂ := data₁]
       have hd2 : data₂ = pairT C₄ (pairT x₄ (pairT E₄ (pairT h₄ (pairT i₄ j₄)))) := by
         simp only [data₂, data₁, data, C₄, C₃, x₄, x₃, E₄, E₃, h₄, h₃, i₄, i₃, j₄, j₃,
           Syn.shift, subst_pairT]
-      have hs1 : Syn.shift (pairT k data₁) = pairT k₂ data₂ := by
-        simp only [k₂, data₂, Syn.shift, subst_pairT]
-      have hs2 : Syn.shift (pairT (cell x₃ k zero) (pairT C₃ (pairT (matMul (entry E₃ k) C₃ h₃ h₃ h₃) (pairT i₃ j₃)))) =
-          pairT (cell x₄ k₂ zero) (pairT C₄ (pairT (matMul (entry E₄ k₂) C₄ h₄ h₄ h₄) (pairT i₄ j₄))) := by
-        simp only [x₄, k₂, C₄, E₄, h₄, i₄, j₄, Syn.shift, subst_pairT, subst_cell, subst_matMul,
-          subst_entry, PTm.subst_zero]
-      rw [hs1, hs2, term, term]
       have hS1 : Δ'' ⊢[PRAAx] inst2 (columnBody triBody) r (pairT k₂ data₂) ≐
           multiply (cell C₄ i₄ r) (multiply (cell x₄ k₂ zero) (cell (matMul (entry E₄ k₂) C₄ h₄ h₄ h₄) r j₄)) := by
         refine (column_entry (Γ := Δ'') triBody r k₂ data₂).eqTrans ?_
         rw [hd2]
-        simp only [triBody, inst3, subst_multiply, subst_cell, subst_matMul, subst_entry,
-          subst_fstT, subst_sndT, PTm.subst_zero, Syn.subst_var,
-          Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-          Matrix.head_cons, Matrix.tail_cons]
-        have pC := fst_pair (Γ := Δ'') C₄ (pairT x₄ (pairT E₄ (pairT h₄ (pairT i₄ j₄))))
-        have p1 := snd_pair (Γ := Δ'') C₄ (pairT x₄ (pairT E₄ (pairT h₄ (pairT i₄ j₄))))
-        have px := (congrFst p1).eqTrans (fst_pair x₄ _); have p2 := (congrSnd p1).eqTrans (snd_pair x₄ _)
-        have pE := (congrFst p2).eqTrans (fst_pair E₄ _); have p3 := (congrSnd p2).eqTrans (snd_pair E₄ _)
-        have ph := (congrFst p3).eqTrans (fst_pair h₄ _); have p4 := (congrSnd p3).eqTrans (snd_pair h₄ _)
-        have pi := (congrFst p4).eqTrans (fst_pair i₄ j₄); have pj := (congrSnd p4).eqTrans (snd_pair i₄ j₄)
-        exact multiply_congr (cell_congr pC pi (.eqRefl r))
-          (multiply_congr (cell_congr px (.eqRefl k₂) (.eqRefl zero))
-            (cell_congr (matMul_congr (entry_congr pE (.eqRefl k₂)) pC ph ph ph) (.eqRefl r) pj))
+        ipra_eval [triBody, subst_multiply, subst_cell, subst_matMul, subst_entry]
       have hSwap := mul_middle_swap (Γ := Δ'') (cell C₄ i₄ r) (cell x₄ k₂ zero)
         (cell (matMul (entry E₄ k₂) C₄ h₄ h₄ h₄) r j₄)
       have hS2 := (scaled_term (Γ := Δ'') matMulSumBody r (cell x₄ k₂ zero)
@@ -2133,7 +1521,7 @@ theorem regRep_algStar (E u C h x : PTm n) (hS : Γ ⊢[PRAAx] isStarAlg E u C h
           ((RationalFiniteFubini.fubini triBody h₂ h₂ data).eqTrans
             (sum_ext (columnSumBody triBody) regRepMatMulColBody h₂ (pairT h₂ data)
               (pairT x₂ (pairT C₂ (pairT E₂ (pairT h₂ (pairT i j))))) hFubR))))))
-  simpa only [Δ, E₂, C₂, h₂, x₂, i, j, Syn.shift, subst_regRep, subst_algStar, subst_matMul] using hMain
+  exact hMain
 
 theorem algTrace_star (E u C h x : PTm n) (hS : Γ ⊢[PRAAx] isStarAlg E u C h) :
     Γ ⊢[PRAAx] algTrace E h (algStar C h x) ≐ algTrace E h x :=
@@ -2222,20 +1610,11 @@ private theorem basisTraceGram_mul_basis_at (E u C h r i j : PTm n)
   have hExt : Γ ⊢[PRAAx] termwiseEq matMulSumBody matTraceMulRegRepBody h
       (pairT (basisTraceGram E C h) (pairT (entry E r) (pairT i j)))
       (pairT (colOfMat (entry E r) j h) (pairT (regRep E h (colOfMat C i h)) (pairT E h))) := by
-    refine .allI (.impI ?_)
-    let k : PTm (n + 1) := var 0
-    let E₁ := Syn.shift E; let C₁ := Syn.shift C; let h₁ := Syn.shift h
-    let r₁ := Syn.shift r; let i₁ := Syn.shift i; let j₁ := Syn.shift j
-    let Δ := lt k h₁ :: Γ.map Fm.shift
-    have hk : Δ ⊢[PRAAx] lt k h₁ := Prf.hyp0
-    have hi₁ : Δ ⊢[PRAAx] lt i₁ h₁ := (Order.shift_lt hi).wk
-    have hsL : Syn.shift (pairT (basisTraceGram E C h) (pairT (entry E r) (pairT i j))) =
-        pairT (basisTraceGram E₁ C₁ h₁) (pairT (entry E₁ r₁) (pairT i₁ j₁)) := by
-      simp only [E₁, C₁, h₁, r₁, i₁, j₁, Syn.shift, subst_pairT, subst_basisTraceGram, subst_entry]
-    have hsR : Syn.shift (pairT (colOfMat (entry E r) j h) (pairT (regRep E h (colOfMat C i h)) (pairT E h))) =
-        pairT (colOfMat (entry E₁ r₁) j₁ h₁) (pairT (regRep E₁ h₁ (colOfMat C₁ i₁ h₁)) (pairT E₁ h₁)) := by
-      simp only [E₁, r₁, j₁, h₁, C₁, i₁, Syn.shift, subst_pairT, subst_colOfMat, subst_entry, subst_regRep]
-    rw [hsL, hsR, term, term]
+    unfold termwiseEq
+    ipra_enter [hk] with [hi₁ := hi]
+      using [subst_pairT, subst_basisTraceGram, subst_entry, subst_colOfMat, subst_regRep]
+    ipra_scope k _ Δ shifting [E₁ := E, C₁ := C, h₁ := h, r₁ := r, i₁ := i,
+      j₁ := j]
     have ht1 := (inst2_matMulSumBody (Γ := Δ) (basisTraceGram E₁ C₁ h₁) (entry E₁ r₁) i₁ j₁ k).eqTrans
       (multiply_congr (basisTraceGram_at E₁ C₁ h₁ i₁ k hi₁ hk) (.eqRefl _))
     have ht2 := multiply_commutative (Γ := Δ)
@@ -2268,24 +1647,13 @@ theorem basisTraceGram_mul_regRep_at (E u C h x i j : PTm n)
   have hExt : Γ ⊢[PRAAx] termwiseEq matMulRegRepLeftBody matTraceMulRegRepBody h
       (pairT x (pairT (basisTraceGram E C h) (pairT E (pairT h (pairT h (pairT i j))))))
       (pairT x (pairT M (pairT E h))) := by
-    refine .allI (.impI ?_)
-    let r : PTm (n + 1) := var 0
-    let E₁ := Syn.shift E; let u₁ := Syn.shift u; let C₁ := Syn.shift C; let h₁ := Syn.shift h
-    let x₁ := Syn.shift x; let i₁ := Syn.shift i; let j₁ := Syn.shift j; let M₁ := Syn.shift M
-    let Δ := lt r h₁ :: Γ.map Fm.shift
-    have hr : Δ ⊢[PRAAx] lt r h₁ := Prf.hyp0
-    have hi₁ : Δ ⊢[PRAAx] lt i₁ h₁ := (Order.shift_lt hi).wk
-    have hj₁ : Δ ⊢[PRAAx] lt j₁ h₁ := (Order.shift_lt hj).wk
-    have hS₁ : Δ ⊢[PRAAx] isStarAlg E₁ u₁ C₁ h₁ := by
-      simpa only [Δ, E₁, u₁, C₁, h₁, Fm.shift, subst_isStarAlg, Syn.shift] using hS.shift.wk
+    unfold termwiseEq
+    ipra_enter [hr] with [hi₁ := hi, hj₁ := hj, hS₁ := hS]
+      using [subst_isStarAlg, subst_matMul, subst_entry, subst_regRep, subst_colOfMat, subst_pairT, subst_basisTraceGram]
+    ipra_scope r _ Δ shifting [E₁ := E, u₁ := u, C₁ := C, h₁ := h, x₁ := x,
+      i₁ := i, j₁ := j, M₁ := M]
     have hM1 : M₁ = matMul (entry E₁ j₁) (regRep E₁ h₁ (colOfMat C₁ i₁ h₁)) h₁ h₁ h₁ := by
       simp only [M₁, M, E₁, j₁, C₁, i₁, h₁, Syn.shift, subst_matMul, subst_entry, subst_regRep, subst_colOfMat]
-    have hs1 : Syn.shift (pairT x (pairT (basisTraceGram E C h) (pairT E (pairT h (pairT h (pairT i j)))))) =
-        pairT x₁ (pairT (basisTraceGram E₁ C₁ h₁) (pairT E₁ (pairT h₁ (pairT h₁ (pairT i₁ j₁))))) := by
-      simp only [x₁, E₁, C₁, h₁, i₁, j₁, Syn.shift, subst_pairT, subst_basisTraceGram]
-    have hs2 : Syn.shift (pairT x (pairT M (pairT E h))) = pairT x₁ (pairT M₁ (pairT E₁ h₁)) := by
-      simp only [x₁, M₁, E₁, h₁, Syn.shift, subst_pairT]
-    rw [hs1, hs2, term, term]
     have hBasis := basisTraceGram_mul_basis_at E₁ u₁ C₁ h₁ r i₁ j₁ hS₁ hr hi₁ hj₁
     have hTrShift : Δ ⊢[PRAAx] matTrace (matMul (regRep E₁ h₁ (colOfMat C₁ i₁ h₁))
           (matMul (entry E₁ r) (entry E₁ j₁) h₁ h₁ h₁) h₁ h₁ h₁) h₁ ≐
@@ -2310,16 +1678,11 @@ theorem basisTraceGram_mul_regRep_at (E u C h x i j : PTm n)
 theorem basisTraceGram_adjoint_regRep (E u C h x : PTm n) (hS : Γ ⊢[PRAAx] isStarAlg E u C h) :
     Γ ⊢[PRAAx] matEq (matMul (transpose (regRep E h x) h h) (basisTraceGram E C h) h h h)
       (matMul (basisTraceGram E C h) (regRep E h (algStar C h x)) h h h) h h := by
-  refine matEq_intro _ _ h h ?_
-  let E₂ := Syn.shift (Syn.shift E); let u₂ := Syn.shift (Syn.shift u)
-  let C₂ := Syn.shift (Syn.shift C); let h₂ := Syn.shift (Syn.shift h); let x₂ := Syn.shift (Syn.shift x)
-  let i : PTm (n + 2) := var 1; let j : PTm (n + 2) := var 0
-  let Δ := lt j h₂ :: lt i h₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hi : Δ ⊢[PRAAx] lt i h₂ := Prf.hyp1
-  have hj : Δ ⊢[PRAAx] lt j h₂ := Prf.hyp0
-  have hS₂ : Δ ⊢[PRAAx] isStarAlg E₂ u₂ C₂ h₂ := by
-    simpa only [Δ, E₂, u₂, C₂, h₂, Fm.shift, List.map_map, Function.comp_apply, subst_isStarAlg, Syn.shift] using
-      hS.shift.shift.wk.wk
+  unfold matEq RationalMatrixAlgebra.matEqRow
+  ipra_enter [hi, hj] with [hS₂ := hS]
+    using [subst_matMul, subst_transpose, subst_regRep, subst_basisTraceGram, subst_algStar, subst_isStarAlg]
+  ipra_scope [i, j] _ Δ shifting [E₂ := E, u₂ := u, C₂ := C, h₂ := h, x₂ := x]
+  change Δ ⊢[PRAAx] isStarAlg E₂ u₂ C₂ h₂ at hS₂
   let T₂ := basisTraceGram E₂ C₂ h₂
   have hSym := symmetric_to_matEq_transpose (basisTraceGram_symmetric E₂ u₂ C₂ h₂ hS₂)
   have hTrEq : Δ ⊢[PRAAx] matEq (matMul (transpose (regRep E₂ h₂ x₂) h₂ h₂) T₂ h₂ h₂ h₂)
@@ -2330,8 +1693,8 @@ theorem basisTraceGram_adjoint_regRep (E u C h x : PTm n) (hS : Γ ⊢[PRAAx] is
     (rationalEq_of_eq (transpose_lookup (matMul T₂ (regRep E₂ h₂ x₂) h₂ h₂ h₂) h₂ h₂ i j hi hj))
   have hL2 := basisTraceGram_mul_regRep_at E₂ u₂ C₂ h₂ x₂ j i hS₂ hj hi
   have hR := basisTraceGram_mul_regRep_at E₂ u₂ C₂ h₂ (algStar C₂ h₂ x₂) i j hS₂ hi hj
-  have hCi := isStarAlg_conj_at hS₂ hi
-  have hCj := isStarAlg_conj_at hS₂ hj
+  have hCi := isStarAlg_conj_at (k := i) hS₂ hi
+  have hCj := isStarAlg_conj_at (k := j) hS₂ hj
   have hC2 := isStarAlg_invol_C hS₂
   have hStar := regRep_algStar E₂ u₂ C₂ h₂ x₂ hS₂
   have hComm : Δ ⊢[PRAAx] matEq (matMul (entry E₂ j) (regRep E₂ h₂ (algStar C₂ h₂ x₂)) h₂ h₂ h₂)
@@ -2354,9 +1717,7 @@ theorem basisTraceGram_adjoint_regRep (E u C h x : PTm n) (hS : Γ ⊢[PRAAx] is
     refine p1.eqTrans ((matTrace_congr_matEq step1).eqTrans ?_)
     dsimp only [Lxs, LCi]
     ipra_mat_trace [hComm]
-  simpa only [Δ, E₂, C₂, h₂, x₂, T₂, i, j, Syn.shift, subst_matMul, subst_transpose,
-    subst_regRep, subst_basisTraceGram, subst_algStar] using
-    ipra_chain rationalEq_trans [hL1, hL2, rationalEq_of_eq hTrace, rationalEq_symm hR]
+  exact ipra_chain rationalEq_trans [hL1, hL2, rationalEq_of_eq hTrace, rationalEq_symm hR]
 
 /-! ## Section 3: Block Trace Form `H₀(G) = (I_v ⊗ T) G`, Block `∗`-Adjoints, Pullbacks, and Determinants -/
 
