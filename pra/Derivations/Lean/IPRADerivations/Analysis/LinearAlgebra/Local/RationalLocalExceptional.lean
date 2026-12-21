@@ -1,3 +1,4 @@
+import IPRADerivations.Core.SignedLinearCombination
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockPartitions
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixDistributivity
 import IPRADerivations.Foundations.AntitoneBits
@@ -1021,14 +1022,8 @@ theorem unitDiagOffPDiv_det_unit (p A m : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   have hSp2 := det_val_split_mul hp (matEq_refl (matMul L A m m m) m m) hSp1.andE₁
   have hLunit := unimodular_det_unit p L Linv m hp hUL
   have hRunit := unimodular_det_unit p R Rinv m hp hUR
-  refine .andI hSp2.andE₂.andE₁ (ZT.derive ?_)
-  have eS := ZT.toZ_eq hSval0
-  have eSp1 := ZT.toZ_eq hSp1.andE₂.andE₂
-  have eSp2 := ZT.toZ_eq hSp2.andE₂.andE₂
-  have eL := ZT.toZ_eq hLunit.andE₂
-  have eR := ZT.toZ_eq hRunit.andE₂
-  simp only [ZT.toZ_add, ZT.toZ_ofNat, Q.mk_zero, map_zero] at eSp1 eSp2 eL eR eS ⊢
-  linear_combination eS - eSp1 - eSp2 - eL - eR
+  refine .andI hSp2.andE₂.andE₁ ?_
+  ipra_zlc hSval0 - hSp1.andE₂.andE₂ - hSp2.andE₂.andE₂ - hLunit.andE₂ - hRunit.andE₂
 
 /-- Constructive `GL_m(ℤ_(p))` inversion for any `unitDiagOffPDiv p A m` matrix. -/
 theorem unitDiagOffPDiv_unimodular (p A m : PTm n) (hp : Γ ⊢[PRAAx] prime p)

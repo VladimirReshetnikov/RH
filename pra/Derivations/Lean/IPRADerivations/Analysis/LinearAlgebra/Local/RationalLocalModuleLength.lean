@@ -1,3 +1,4 @@
+import IPRADerivations.Core.SignedLinearCombination
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalMatrixIntegralityTactic
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixProducts
 import IPRADerivations.Core.Chain
@@ -212,11 +213,7 @@ theorem atLeast_of_integral_mul_pInvPow (p e x : PTm n) (hp : Γ ⊢[PRAAx] prim
     exact le_congr ((zero_add _).eqTrans dv0).eqSymm (.eqRefl _) (zero_le _)
   have hR : Δ ⊢[PRAAx] ZT.eq (value p (multiply (pInvPow p e) x) - value p (pInvPow p e))
       (value p x) := by
-    refine ZT.derive ?_
-    have e1 := ZT.toZ_eq hvm.andE₂
-    rw [ZT.toZ_add] at e1
-    rw [ZT.toZ_sub]
-    linear_combination e1
+    ipra_zlc hvm.andE₂
   have hL : Δ ⊢[PRAAx] ZT.eq (ZT.ofNat zero - (-ZT.ofNat e)) (ZT.ofNat e) := by
     refine ZT.derive ?_
     simp only [ZT.toZ_sub, ZT.toZ_neg, ZT.toZ_ofNat, Q.mk_zero, map_zero]
@@ -415,7 +412,7 @@ theorem modLattice_det_val_bounds (p B r e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   have hIdDet := (unimodular_det_unit p (identityMat r) (identityMat r) r hp hIdUni).andE₂
   have hScVal : Γ ⊢[PRAAx] nonzero (determinant (scaleMat (pPow p e) (identityMat r) r r) r) ⋏
       ZT.eq (value p (determinant (scaleMat (pPow p e) (identityMat r) r r) r))
-        (ZT.ofNat r * ⟨e, zero⟩ + value p (determinant (identityMat r) r)) :=
+        (ZT.ofNat r * ZT.ofNat e + value p (determinant (identityMat r) r)) :=
     determinant_scaleMat_ratio_val p (identityMat r) r e zero hp hIdNz
   have hDetCB := det_val_of_matEq hp hCB_eq hScVal.andE₁
   have hCBNz := hDetCB.andE₁
@@ -428,21 +425,10 @@ theorem modLattice_det_val_bounds (p B r e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     zle_add hCNN (zle_refl _)
   have hL : Γ ⊢[PRAAx] ZT.eq (ZT.ofNat zero + value p (determinant B r))
       (ZT.ofNat (natVal p (determinant B r))) := by
-    refine ZT.derive ?_
-    rw [ZT.toZ_add, ZT.toZ_ofNat, ← ZT.toZ_eq hNatEq]
-    simp only [Q.mk_zero, map_zero]
-    ring
+    ipra_zlc -hNatEq
   have hR : Γ ⊢[PRAAx] ZT.eq (value p (determinant C r) + value p (determinant B r))
       (ZT.ofNat (r * e)) := by
-    refine ZT.derive ?_
-    have e1 := ZT.toZ_eq hDetParts.andE₂.andE₂
-    have e2 := ZT.toZ_eq hEqCB
-    have e3 := ZT.toZ_eq hScVal.andE₂
-    have e4 := ZT.toZ_eq hIdDet
-    simp only [ZT.toZ_add, ZT.toZ_sub, ZT.toZ_mul, ZT.toZ_ofNat] at e1 e2 e3 e4 ⊢
-    simp only [ZT.toZ, Q.mk_mul, map_mul, Q.mk_zero, map_zero, _root_.sub_zero,
-      _root_.add_zero] at e1 e2 e3 e4 ⊢
-    linear_combination -e1 + e2 + e3 + e4
+    ipra_zlc -hDetParts.andE₂.andE₂ + hEqCB + hScVal.andE₂ + hIdDet
   exact .andI hNatEq (ZT.le_of_ofNat_le (zle_congr hL hR hSumZ))
 
 /-- Exact `ℤ_(p)/p^e`-length `r * e - v_p(det B)` of the submodule represented by `B`. -/
@@ -460,11 +446,8 @@ theorem toZ_modLen (p B r e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hB : Γ ⊢[PRAAx] isModLattice p B r e) :
     Γ ⊢[PRAAx] ZT.eq (ZT.ofNat (modLen p B r e)) (ZT.ofNat (r * e) - value p (determinant B r)) := by
   have hb := modLattice_det_val_bounds p B r e hp hB
-  have hadd := natEq (modLen_add_det_val p B r e hp hB)
-  refine ZT.derive ?_
-  have ev := ZT.toZ_eq hb.andE₁
-  simp only [ZT.toZ_sub, ZT.toZ_ofNat, Q.mk_add, map_add] at ev hadd ⊢
-  linear_combination hadd - ev
+  have hadd := ZT.ofNat_congr (modLen_add_det_val p B r e hp hB)
+  ipra_zlc hadd - hb.andE₁
 
 theorem modLen_congr_matEq {p B₁ B₂ r e : PTm n} (hp : Γ ⊢[PRAAx] prime p)
     (hB₁ : Γ ⊢[PRAAx] isModLattice p B₁ r e) (hB₂ : Γ ⊢[PRAAx] isModLattice p B₂ r e)
@@ -485,17 +468,12 @@ theorem modLen_scale_id (p r e : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
   have hIdDet := unimodular_det_unit p (identityMat r) (identityMat r) r hp hIdUni
   have hScVal : Γ ⊢[PRAAx] nonzero (determinant (scaleMat (pPow p e) (identityMat r) r r) r) ⋏
       ZT.eq (value p (determinant (scaleMat (pPow p e) (identityMat r) r r) r))
-        (ZT.ofNat r * ⟨e, zero⟩ + value p (determinant (identityMat r) r)) :=
+        (ZT.ofNat r * ZT.ofNat e + value p (determinant (identityMat r) r)) :=
     determinant_scaleMat_ratio_val p (identityMat r) r e zero hp hIdDet.andE₁
   have hz : Γ ⊢[PRAAx] ZT.eq (ZT.ofNat (modLen p (scaleMat (pPow p e) (identityMat r) r r) r e))
       (ZT.ofNat zero) := by
-    refine ZT.eq_trans (toZ_modLen p _ r e hp hL) (ZT.derive ?_)
-    have e1 := ZT.toZ_eq hScVal.andE₂
-    have e2 := ZT.toZ_eq hIdDet.andE₂
-    simp only [ZT.toZ_add, ZT.toZ_sub, ZT.toZ_mul, ZT.toZ_ofNat] at e1 e2 ⊢
-    simp only [ZT.toZ, Q.mk_mul, map_mul, Q.mk_zero, map_zero, _root_.sub_zero,
-      _root_.add_zero] at e1 e2 ⊢
-    linear_combination -e1 - e2
+    refine ZT.eq_trans (toZ_modLen p _ r e hp hL) ?_
+    ipra_zlc -hScVal.andE₂ - hIdDet.andE₂
   exact le_antisymm
     (ZT.le_of_ofNat_le (zle_congr (ZT.eq_symm hz) (ZT.eq_refl _) (zle_refl _))) (zero_le _)
 
@@ -505,10 +483,8 @@ theorem modLen_id (p r e : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
   have hIdUni := RationalMatrixAlgebra.unimodular_identity p r hp
   have hIdDet := unimodular_det_unit p (identityMat r) (identityMat r) r hp hIdUni
   have hz : Γ ⊢[PRAAx] ZT.eq (ZT.ofNat (modLen p (identityMat r) r e)) (ZT.ofNat (r * e)) := by
-    refine ZT.eq_trans (toZ_modLen p (identityMat r) r e hp hL) (ZT.derive ?_)
-    have e1 := ZT.toZ_eq hIdDet.andE₂
-    simp only [ZT.toZ_sub, ZT.toZ_ofNat, Q.mk_zero, map_zero] at e1 ⊢
-    linear_combination -e1
+    refine ZT.eq_trans (toZ_modLen p (identityMat r) r e hp hL) ?_
+    ipra_zlc -hIdDet.andE₂
   exact le_antisymm
     (ZT.le_of_ofNat_le (zle_congr (ZT.eq_symm hz) (ZT.eq_refl _) (zle_refl _)))
     (ZT.le_of_ofNat_le (zle_congr (ZT.eq_refl _) (ZT.eq_symm hz) (zle_refl _)))
@@ -2701,16 +2677,9 @@ theorem modLen_ker_add_im (p B Φ r m e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   have hLB := toZ_modLen p B r e hp hB
   have hDetK := kerLattice_det_val p B Φ r m e hp hB.andE₁ hB.andE₂.andE₁ hΦ
   have hDetI := imLattice_det_val_eq_imDiag p B Φ r m e hp hB.andE₁ hΦ
-  have hSumExp := natEq (kerExpSum_add_imExpSum (Γ := Γ) p (matMul B Φ r r m) r m e)
-  refine ZT.ofNat_inj (ZT.derive ?_)
-  have eK := ZT.toZ_eq hLK
-  have eI := ZT.toZ_eq hLI
-  have eB := ZT.toZ_eq hLB
-  have eDK := ZT.toZ_eq hDetK.andE₂
-  have eDI := ZT.toZ_eq hDetI
-  simp only [ZT.toZ_sub, ZT.toZ_add, ZT.toZ_ofNat] at eK eI eB eDK eDI ⊢
-  simp only [Q.mk_add, map_add] at hSumExp ⊢
-  linear_combination eK + eI - eB - eDK - eDI - hSumExp
+  have hSumExp := ZT.ofNat_congr (kerExpSum_add_imExpSum (Γ := Γ) p (matMul B Φ r r m) r m e)
+  refine ZT.ofNat_inj ?_
+  ipra_zlc hLK + hLI - hLB - hDetK.andE₂ - hDetI - hSumExp
 
 /-! ### Section 2D: Quotient Preimage Map (`preimageMap`) and Tilting Target Lattice -/
 

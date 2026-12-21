@@ -1,3 +1,4 @@
+import IPRADerivations.Core.SignedLinearCombination
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixProducts
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalLifting
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalExceptional
@@ -216,12 +217,7 @@ theorem gram_value_eq_hcat_subMat (p H B u c : PTm n) (hp : Γ ⊢[PRAAx] prime 
   have hGB' := gram_matrix_value p H B' N hp hH hB'.andE₁
   have hEq : Γ ⊢[PRAAx] ZT.eq (value p (determinant (gramMatrix H B' N) N))
       (value p (determinant (gramMatrix H B N) N)) := by
-    refine ZT.derive ?_
-    have e1 := ZT.toZ_eq hGB'.andE₂
-    have e2 := ZT.toZ_eq hGB.andE₂
-    have e3 := ZT.toZ_eq hB'.andE₂
-    simp only [ZT.toZ_add, ZT.toZ_mul] at e1 e2
-    linear_combination e1 - e2 + ZT.toZ Γ (ZT.ofNat two) * e3
+    ipra_zlc [two, one] hGB'.andE₂ - hGB.andE₂ + 2 * hB'.andE₂
   exact .andI hB'.andE₁ (.andI hGB.andE₁ (.andI hGB'.andE₁ (.andI hB'.andE₂ hEq)))
 
 private theorem gram_floor_of_filtered_gain_split (p H B T M u c : PTm n) (k g bnd : ZT n)
@@ -353,11 +349,7 @@ theorem gram_floor_of_fixed_gain_stack (p H B T M m u c : PTm n) (k g bnd : ZT n
     (m1 := N) (m2 := m) (.eqRefl T) (.eqRefl M) hm
   have hGain : Γ ⊢[PRAAx] zle bnd (filteredStackGain p T Y Z M u c k) := by
     refine zle_trans hJk (zle_congr ?_ hJkEq (zle_refl _))
-    refine ZT.derive ?_
-    have e1 := ZT.toZ_eq hRowStack
-    have e2 := ZT.toZ_eq hRowT
-    simp only [ZT.toZ_sub, ZT.toZ_add]
-    linear_combination e1 - e2
+    ipra_zlc hRowStack - hRowT
   exact gram_floor_of_filtered_gain p H B T M m u c k g bnd hp hm hNM hrank hH hB hg hGain
 
 /-- **Single-block dominance Gram determinant floor (`rh_price.tex` `(lm:eq:dominance)`)**:
@@ -475,12 +467,8 @@ theorem filteredStackGain_metric_invariance (p H T Y Z E M u c : PTm n) (k : ZT 
   intro N Einv T1 Y1 Z1 H1
   have hCostInv := filteredCost_metric_change_invariance_auto p H T Z E M N c hp hNM hrank hH hdetE
   have hCarryEq := filteredCarryCost_mul_right_inv p T E Y Z M u c k hp hNM hdetE
-  refine .andI hCostInv.andE₁ (.andI hCostInv.andE₂.andE₁ (ZT.derive ?_))
-  have eCost := ZT.toZ_eq hCostInv.andE₂.andE₂
-  have eCarry := natEq hCarryEq
-  dsimp only [filteredStackGain] at *
-  simp only [ZT.toZ_add, ZT.toZ_sub, ZT.toZ_mul, ZT.toZ_ofNat] at eCost ⊢
-  linear_combination -eCost - Groth.ι (Q.mk Γ two) * eCarry
+  refine .andI hCostInv.andE₁ (.andI hCostInv.andE₂.andE₁ ?_)
+  ipra_zlc [filteredStackGain, two, one] -hCostInv.andE₂.andE₂ - 2 * (ZT.ofNat_congr hCarryEq)
 
 /-! ## Section 3: Cholesky Diagonalization and Multilevel Lift Bridges -/
 
@@ -619,11 +607,7 @@ theorem gram_floor_of_multilevel_lift
     have hDiff : Γ ⊢[PRAAx] zle (ZT.ofNat c_drop * d)
         (rowLatticeVal p T1 M1 m - rowLatticeVal p T (M1 + c_drop) m) := by
       refine zle_congr (ZT.eq_refl _) ?_ hDrop.andE₂
-      refine ZT.derive ?_
-      have e1 := ZT.toZ_eq hRL1
-      have e2 := ZT.toZ_eq hRL2
-      simp only [ZT.toZ_sub]
-      linear_combination e1 - e2
+      ipra_zlc hRL1 - hRL2
     dsimp only [filteredRowCost]
     ipra_zle zsl hDiff + zsl hAuxZ + zsl htBase
   have hNM_stack : Γ ⊢[PRAAx] le m (M1 + c_drop) :=

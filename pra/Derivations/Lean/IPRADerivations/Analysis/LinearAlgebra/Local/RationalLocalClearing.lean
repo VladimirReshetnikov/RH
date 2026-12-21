@@ -1,3 +1,4 @@
+import IPRADerivations.Core.SignedLinearCombination
 import IPRADerivations.Core.Chain
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixQuotient
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalInversion
@@ -368,16 +369,8 @@ theorem clearDiagInvMat_det_val (p A M N K : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   have hdv := clearDiagMat_det_val p A M N K hp hK
   have hvm := value_multiply p (determinant D K) (determinant Dinv K) hp hdv.andE₁ hnzInv
   have hvc := congr_value p (multiply (determinant D K) (determinant Dinv K)) scalarOne hp hv1.andE₁ hmul
-  refine .andI hnzInv (ZT.derive ?_)
-  have eD := ZT.toZ_eq hdv.andE₂
-  have eM := ZT.toZ_eq hvm.andE₂
-  have eC := ZT.toZ_eq hvc.andE₂
-  have e1 := ZT.toZ_eq hv1.andE₂
-  rw [ZT.toZ_add] at eM
-  rw [ZT.toZ_neg]
-  rw [ZT.toZ_ofNat] at e1
-  simp only [Q.mk_zero, map_zero] at e1
-  linear_combination eC + e1 - eM - eD
+  refine .andI hnzInv ?_
+  ipra_zlc hvc.andE₂ + hv1.andE₂ - hvm.andE₂ - hdv.andE₂
 
 /-! ## Section 3: Optimal right and left clearing matrices and universal factorizations -/
 

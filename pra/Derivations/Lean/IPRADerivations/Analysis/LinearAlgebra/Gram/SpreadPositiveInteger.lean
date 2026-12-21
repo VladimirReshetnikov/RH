@@ -1,3 +1,4 @@
+import IPRADerivations.Core.SignedLinearCombination
 import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadPositiveVector
 import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadPositiveWeightRead
 import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadTranslatedOrbit
@@ -32,11 +33,7 @@ theorem unique (q D : PTm n) (a b : ZT n)
     (ha : Γ ⊢[PRAAx] reads q a D) (hb : Γ ⊢[PRAAx] reads q b D) :
     Γ ⊢[PRAAx] ZT.eq a b := by
   apply RationalNormalForm.positive_integer_cancel (denominatorOf (fstT q)) _ _ (RationalArgmin.denominator_positive _)
-  apply ZT.derive
-  have ea := ZT.toZ_eq ha
-  have eb := ZT.toZ_eq hb
-  simp only [ZT.toZ_mul,ZT.toZ_ofNat] at ea eb ⊢
-  linear_combination ea-eb
+  ipra_zlc ha - hb
 
 theorem permutations (T : PTm 3) (p inv U : PTm 2) (G L d y : PTm n)
     (a : Γ ⊢[PRAAx] action T p inv U G L d y) :

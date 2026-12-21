@@ -1,3 +1,4 @@
+import IPRADerivations.Core.SignedLinearCombination
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalDeterminantValuation
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalJacobi
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixTraceAndProjectors
@@ -77,12 +78,7 @@ theorem reverse (hp : Γ ⊢[PRAAx] prime p) (a : Γ ⊢[PRAAx] basis p A m)
   have fac := subModLattice_factor (B₁ := A) hp b.andE₁ b.andE₂
   have det := det_val_split_mul hp fac a.andE₂
   have v : Γ ⊢[PRAAx] ZT.eq (value p (determinant quot m)) (ZT.ofNat zero) := by
-    refine ZT.derive ?_
-    have e := ZT.toZ_eq det.andE₂.andE₂
-    rw [ZT.toZ_add,ZT.toZ_eq eq] at e
-    unfold quot
-    simp only [ZT.toZ_ofNat,Q.mk_zero,map_zero]
-    linear_combination -e
+    ipra_zlc [quot] eq - det.andE₂.andE₂
   have u := unimodular_of_det_val_zero _ _ _ hp subAB det.andE₁ v
   refine subModLattice_of_factor hp a.andE₁ a.andE₂ u.andE₂.andE₁ (matEq_symm ?_)
   exact matEq_trans (matMul_congr_right _ _ _ _ fac)

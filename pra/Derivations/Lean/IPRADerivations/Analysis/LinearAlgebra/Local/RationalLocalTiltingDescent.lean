@@ -1,3 +1,4 @@
+import IPRADerivations.Core.SignedLinearCombination
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalMatrixIntegralityTactic
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalDeterminantValuation
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalEigenvalueCount
@@ -157,16 +158,8 @@ theorem subModLattice_rev_of_modLen_eq {p A C r e : PTm n} (hp : Γ ⊢[PRAAx] p
   have hSplitC := det_val_split_mul hp (matEq_symm hCR) hIdDet.andE₁
   have hDetQ := det_val_mul_right hp hA.andE₂.andE₁ hSplitC.andE₂.andE₁
   have hValQ0 : Γ ⊢[PRAAx] ZT.eq (value p (determinant Qmat r)) (ZT.ofNat zero) := by
-    refine ZT.derive ?_
-    have eQ := ZT.toZ_eq hDetQ.andE₂
-    have eSplit := ZT.toZ_eq hSplitC.andE₂.andE₂
-    have eId := ZT.toZ_eq hIdDet.andE₂
-    have eLA := ZT.toZ_eq (toZ_modLen p A r e hp hA)
-    have eLC := ZT.toZ_eq (toZ_modLen p C r e hp hC)
-    have eMod := natEq heq
-    simp only [ZT.toZ_add, ZT.toZ_sub, ZT.toZ_ofNat] at eQ eSplit eId eLA eLC ⊢
-    simp only [Q.mk_zero, map_zero] at eId ⊢
-    linear_combination eQ - eSplit + eId + eLA - eLC - eMod
+    ipra_zlc hDetQ.andE₂ - hSplitC.andE₂.andE₂ + hIdDet.andE₂ +
+        (toZ_modLen p A r e hp hA) - (toZ_modLen p C r e hp hC) - (ZT.ofNat_congr heq)
   have hUniQ := unimodular_of_det_val_zero p Qmat r hp hsub hDetQ.andE₁ hValQ0
   let Qinv := localSmithInv p Qmat r
   have hC_eq_QinvA : Γ ⊢[PRAAx] matEq C (matMul Qinv A r r r) r r := by

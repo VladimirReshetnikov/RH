@@ -1,3 +1,4 @@
+import IPRADerivations.Core.SignedLinearCombination
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixProducts
 import IPRADerivations.Core.Chain
 import IPRADerivations.Core.IntegerBounds
@@ -796,16 +797,7 @@ theorem rowLatticeVal_vcat_id_top (p A M N : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   have hSplit := det_val_split_mul hp (matEq_symm hS1B_eq) hc1.andE₁
   have hnzS1 := hSplit.andE₁
   have hS1Val : Γ ⊢[PRAAx] ZT.eq (value p (determinant S1 N)) (-(rowLatticeVal p V (N + M) N)) := by
-    refine ZT.derive ?_
-    have eSp := ZT.toZ_eq hSplit.andE₂.andE₂
-    have eC1 := ZT.toZ_eq hc1.andE₂
-    have eV1 := ZT.toZ_eq hv1.andE₂
-    have eBd := ZT.toZ_eq hBdet.andE₂
-    rw [ZT.toZ_neg]
-    rw [ZT.toZ_add] at eSp
-    rw [ZT.toZ_ofNat] at eV1
-    simp only [LeanProofs.IPRA.Q.mk_zero, map_zero] at eV1
-    linear_combination -eSp + eC1 + eV1 - eBd
+    ipra_zlc -hSplit.andE₂.andE₂ + hc1.andE₂ + hv1.andE₂ - hBdet.andE₂
   have hBS1_eq := matMul_left_inv_right p S1 B N hp hBdet.andE₁ hS1B_eq
   have hAS1_eq : Γ ⊢[PRAAx] matEq (matMul A S1 M N N) S2 M N := by
     have q1 : Γ ⊢[PRAAx] _ := matEq_symm (matEq_subMat_vcat_bot (identityMat N) A N M N)
@@ -822,10 +814,7 @@ theorem rowLatticeVal_vcat_id_top (p A M N : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     integralRect_congr_matEq p _ _ M N hp (wellFormedRect_matMul A S1 M N N) hAS1_eq hS2Int
   have hOpt := colClearMat_optimal p A S1 M N hp hS1Int hnzS1 hAS1_int
   have hUpper : Γ ⊢[PRAAx] zle (rowLatticeVal p V (N + M) N) (-(ZT.ofNat (clearCost p A M N))) :=
-    zle_congr (ZT.derive (by
-      have hs := ZT.toZ_eq hS1Val
-      simp only [ZT.toZ_neg] at hs ⊢
-      linear_combination -hs)) (ZT.eq_refl _) (zle_neg hOpt)
+    zle_congr (by ipra_zlc -hS1Val) (ZT.eq_refl _) (zle_neg hOpt)
   let U0 := colClearMat p A M N
   have hU0Int := colClearMat_integral p A M N hp
   have hU0Det := colClearMat_det_val p A M N hp
@@ -851,12 +840,7 @@ theorem rowLatticeVal_vcat_id_top (p A M N : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     · refine ZT.derive ?_
       simp only [ZT.toZ_add, ZT.toZ_neg, ZT.toZ_ofNat, LeanProofs.IPRA.Q.mk_zero, map_zero]
       ring
-    · refine ZT.derive ?_
-      have e1 := ZT.toZ_eq hBU0_val.andE₂
-      have e2 := ZT.toZ_eq hBdet.andE₂
-      have e3 := ZT.toZ_eq hU0Det.andE₂
-      simp only [ZT.toZ_add, ZT.toZ_neg] at e1 ⊢
-      linear_combination e1 + e2 + e3
+    · ipra_zlc hBU0_val.andE₂ + hBdet.andE₂ + hU0Det.andE₂
   exact .andI hrank (zle_antisymm hUpper hLower)
 
 theorem rowLatticeVal_vcat_id_bot (p A M N : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
@@ -1359,15 +1343,8 @@ private theorem square_left_block_defect (p R Y Z u c : PTm n) (hp : Γ ⊢[PRAA
   have hvm := value_multiply p (determinant (rowBasis p RY N u) u) (determinant (matMul K Z c N c) c)
     hp hRYdet.andE₁ hKZnz
   have hvc := congr_value p (determinant M N) _ hp hvm.andE₁ hdetSplitEq
-  refine .andI hrankRY (.andI hKZnz (ZT.derive ?_))
-  have eM := ZT.toZ_eq hM_val.andE₂
-  have eL := ZT.toZ_eq hLdet.andE₂
-  have eRB := ZT.toZ_eq hRB_val.andE₂
-  have eC := ZT.toZ_eq hvc.andE₂
-  have eV := ZT.toZ_eq hvm.andE₂
-  have eRY := ZT.toZ_eq hRYdet.andE₂
-  simp only [ZT.toZ_sub, ZT.toZ_add, ZT.toZ_ofNat, LeanProofs.IPRA.Q.mk_zero, map_zero] at eM eL eRB eV ⊢
-  linear_combination -eM - eL - eRB + eC + eV + eRY
+  refine .andI hrankRY (.andI hKZnz ?_)
+  ipra_zlc -hM_val.andE₂ - hLdet.andE₂ - hRB_val.andE₂ + hvc.andE₂ + hvm.andE₂ + hRYdet.andE₂
 
 theorem raw_stack_defect_eq (p T Y Z M u c : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hNM : Γ ⊢[PRAAx] le (u + c) M)
@@ -1389,15 +1366,9 @@ theorem raw_stack_defect_eq (p T Y Z M u c : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   have hAux := auxClearCost_eq_neg_rowLatticeVal p T Z M N c hp hNM
   have hAuxDet := rowBasis_det_val p (vcatMat (identityMat c) (matMul T Z M N c) c M c)
     (c + M) c hp (le_add_right c M) hAux.andE₁
-  refine .andI hMulEq.andE₁ (.andI hSq.andE₂.andE₁ (.andI hAuxDet.andE₁ (ZT.derive ?_)))
-  have eSq := ZT.toZ_eq hSq.andE₂.andE₂
-  have eR := ZT.toZ_eq hRdet.andE₂
-  have eM := ZT.toZ_eq hMulEq.andE₂
-  have eAd := ZT.toZ_eq hAuxDet.andE₂
-  have eAu := ZT.toZ_eq hAux.andE₂
-  dsimp only [filteredRowCost, rawKernelMat, auxSpanBasis, N, R] at eSq eR eM eAd eAu ⊢
-  simp only [ZT.toZ_sub, ZT.toZ_add, ZT.toZ_neg] at eSq eAu ⊢
-  linear_combination eSq - eR + eM + eAd + eAu
+  refine .andI hMulEq.andE₁ (.andI hSq.andE₂.andE₁ (.andI hAuxDet.andE₁ ?_))
+  ipra_zlc [filteredRowCost, rawKernelMat, auxSpanBasis, N, R]
+      hSq.andE₂.andE₂ - hRdet.andE₂ + hMulEq.andE₂ + hAuxDet.andE₂ + hAux.andE₂
 
 theorem filtered_stack_defect_eq (p T Y Z M u c : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hNM : Γ ⊢[PRAAx] le (u + c) M)
@@ -1428,12 +1399,8 @@ theorem filtered_stack_defect_eq (p T Y Z M u c : PTm n) (hp : Γ ⊢[PRAAx] pri
       (integralRect_matMul p (subMat L u zero c N) (matMul D Z N N c) c N c hp hLsubInt hDZint)
   have hKZ_nonneg := integral_nonnegative p (matMul (filteredKernelMat p T Y Z M u c) Z c N c) c hp
     (integralMatrix_of_integralRect hKZ_int)
-  refine .andI hSq.andE₁ (.andI hSq.andE₂.andE₁ (.andI hKZ_nonneg (ZT.derive ?_)))
-  have eSq := ZT.toZ_eq hSq.andE₂.andE₂
-  have eD := ZT.toZ_eq hDdet.andE₂
-  dsimp only [filteredKernelMat, N, D] at eSq eD ⊢
-  simp only [ZT.toZ_sub] at eSq ⊢
-  linear_combination eSq - eD
+  refine .andI hSq.andE₁ (.andI hSq.andE₂.andE₁ (.andI hKZ_nonneg ?_))
+  ipra_zlc [filteredKernelMat, N, D] hSq.andE₂.andE₂ - hDdet.andE₂
 
 theorem filtered_defect_le_raw_defect (p T Y Z M u c : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hNM : Γ ⊢[PRAAx] le (u + c) M)
@@ -1457,14 +1424,8 @@ theorem filtered_defect_le_raw_defect (p T Y Z M u c : PTm n) (hp : Γ ⊢[PRAAx
     hFilt.andE₁
   let c0 := value p (determinant (hcatMat Y Z N u c) N) + filteredRowCost p T Z M N c
   refine zle_congr ?_ ?_ (zle_add (zle_refl c0) (zle_neg hAnti.andE₂))
-  · refine ZT.derive ?_
-    have ef := ZT.toZ_eq hFilt.andE₂.andE₂.andE₂
-    simp only [c0, ZT.toZ_add, ZT.toZ_neg, ZT.toZ_sub] at ef ⊢
-    linear_combination ef
-  · refine ZT.derive ?_
-    have er := ZT.toZ_eq hRaw.andE₂.andE₂.andE₂
-    simp only [c0, ZT.toZ_add, ZT.toZ_neg, ZT.toZ_sub] at er ⊢
-    linear_combination er
+  · ipra_zlc [c0] hFilt.andE₂.andE₂.andE₂
+  · ipra_zlc [c0] hRaw.andE₂.andE₂.andE₂
 
 theorem filtered_defect_antitone (p T1 T2 Y Z E M1 M2 u c : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hN1 : Γ ⊢[PRAAx] le (u + c) M1) (hN2 : Γ ⊢[PRAAx] le (u + c) M2)
@@ -1503,14 +1464,8 @@ theorem filtered_defect_antitone (p T1 T2 Y Z E M1 M2 u c : PTm n) (hp : Γ ⊢[
       exact zle_congr hs1.wk hs2 hm.wk
   refine .andI hrank2 (zle_congr ?_ ?_
     (zle_add (zle_refl (value p (determinant (hcatMat Y Z N u c) N))) (zle_neg hGainDiff)))
-  · refine ZT.derive ?_
-    have e2 := ZT.toZ_eq hFilt2.andE₂.andE₂.andE₂
-    simp only [ZT.toZ_add, ZT.toZ_neg, ZT.toZ_sub] at e2 ⊢
-    linear_combination e2
-  · refine ZT.derive ?_
-    have e1 := ZT.toZ_eq hFilt1.andE₂.andE₂.andE₂
-    simp only [ZT.toZ_add, ZT.toZ_neg, ZT.toZ_sub] at e1 ⊢
-    linear_combination e1
+  · ipra_zlc hFilt2.andE₂.andE₂.andE₂
+  · ipra_zlc hFilt1.andE₂.andE₂.andE₂
 
 /-! ## Section 4: Quotient Stack Matrices `J` and `J_k` -/
 
@@ -1927,25 +1882,9 @@ theorem quotientStackMat_val_eq (p T Y Z M u c : PTm n) (hp : Γ ⊢[PRAAx] prim
       (rowLatticeVal p J_R (N + c) N) := by
     have hs := zle_add hLowAtl.andE₂ hLowAbr.andE₂
     refine zle_congr ?_ ?_ hs
-    · refine ZT.derive ?_
-      have ea := ZT.toZ_eq hVZ.andE₂
-      simp only [ZT.toZ_add, ZT.toZ_sub, ZT.toZ_neg, ZT.toZ_ofNat, auxClearCost] at ea ⊢
-      linear_combination ea
-    · refine ZT.derive ?_
-      have eaf := ZT.toZ_eq hAtl_vc.andE₂
-      have eab := ZT.toZ_eq hAbr_vc.andE₂
-      have emv := ZT.toZ_eq hMJ_vc.andE₂
-      have emm := ZT.toZ_eq hMJ_vm.andE₂
-      have emj := ZT.toZ_eq hMJ_val.andE₂
-      have epc := ZT.toZ_eq hPval.andE₂
-      have epu := ZT.toZ_eq hPval_cu.andE₂
-      have esu := ZT.toZ_eq hSpUnit.andE₂
-      have elu := ZT.toZ_eq hLJunit.andE₂
-      have ebj := ZT.toZ_eq hBJdet.andE₂
-      rw [ZT.toZ_add] at emm emj epu
-      rw [ZT.toZ_ofNat] at esu elu
-      simp only [LeanProofs.IPRA.Q.mk_zero, map_zero, ZT.toZ_add] at esu elu ⊢
-      linear_combination -eaf - eab - emm - emv + emj + epc + epu + esu + elu + ebj
+    · ipra_zlc [auxClearCost] hVZ.andE₂
+    · ipra_zlc -hAtl_vc.andE₂ - hAbr_vc.andE₂ - hMJ_vm.andE₂ - hMJ_vc.andE₂ +
+          hMJ_val.andE₂ + hPval.andE₂ + hPval_cu.andE₂ + hSpUnit.andE₂ + hLJunit.andE₂ + hBJdet.andE₂
   have hJReq : Γ ⊢[PRAAx] ZT.eq (rowLatticeVal p J_R (N + c) N)
       (rowLatticeVal p DY N u - ZT.ofNat (auxClearCost p T Z M N c)) :=
     zle_antisymm hJR_le hJR_ge
@@ -1982,12 +1921,8 @@ theorem quotientStackMat_val_eq (p T Y Z M u c : PTm n) (hp : Γ ⊢[PRAAx] prim
     (le_add_right N c) (le_trans (le_add_right N c) hMc_le) hE1Int hE1J hrankJR
   have h21 := rowLatticeVal_antitone p J J_R E2 (M + c) (N + c) N hp
     (le_trans (le_add_right N c) hMc_le) (le_add_right N c) hE2Int hE2JR h12.andE₁
-  refine .andI h12.andE₁ (ZT.derive ?_)
-  have ej := ZT.toZ_eq (zle_antisymm h12.andE₂ h21.andE₂)
-  have ejr := ZT.toZ_eq hJReq
-  dsimp only [filteredRowCost]
-  simp only [ZT.toZ_sub, ZT.toZ_add] at ej ejr ⊢
-  linear_combination ej + ejr
+  refine .andI h12.andE₁ ?_
+  ipra_zlc [filteredRowCost] (zle_antisymm h12.andE₂ h21.andE₂) + hJReq
 
 theorem fixedGainStackMat_val_eq (p T Y Z M u c : PTm n) (k : ZT n) (hp : Γ ⊢[PRAAx] prime p)
     (hNM : Γ ⊢[PRAAx] le (u + c) M) :
@@ -2102,17 +2037,8 @@ theorem fixedGainStackMat_val_eq (p T Y Z M u c : PTm n) (k : ZT n) (hp : Γ ⊢
   have hJkR_le : Γ ⊢[PRAAx] zle (rowLatticeVal p Jk_R (N + N) N)
       (-(ZT.ofNat (filteredCarryCost p T Y Z M u c k)) - ZT.ofNat (auxClearCost p T Z M N c)) := by
     refine zle_congr (ZT.eq_refl _) ?_ hUpperJkR.andE₂
-    refine ZT.derive ?_
-    have ec := ZT.toZ_eq hCup_det.andE₂
-    have ev := ZT.toZ_eq hCup_vm.andE₂
-    have etd := ZT.toZ_eq hTkDet.andE₂
-    have etk := ZT.toZ_eq hTk.andE₂
-    have evd := ZT.toZ_eq hVZDet.andE₂
-    have evz := ZT.toZ_eq hVZ.andE₂
-    rw [ZT.toZ_add] at ev
-    dsimp only [filteredCarryCost]
-    simp only [ZT.toZ_sub, ZT.toZ_neg, ZT.toZ_ofNat, auxClearCost] at etk evz ⊢
-    linear_combination ec + ev + etd + etk + evd + evz
+    ipra_zlc [filteredCarryCost, auxClearCost]
+        hCup_det.andE₂ + hCup_vm.andE₂ + hTkDet.andE₂ + hTk.andE₂ + hVZDet.andE₂ + hVZ.andE₂
   -- Step 3: lower bound on Jk_R
   let BJ := rowBasis p Jk_R (N + N) N
   let CJ := rowBasisCoord p Jk_R (N + N) N
@@ -2265,27 +2191,9 @@ theorem fixedGainStackMat_val_eq (p T Y Z M u c : PTm n) (k : ZT n) (hp : Γ ⊢
       (rowLatticeVal p Jk_R (N + N) N) := by
     have hs := zle_add hLowAtl.andE₂ hLowAbr.andE₂
     refine zle_congr ?_ ?_ hs
-    · refine ZT.derive ?_
-      have etk := ZT.toZ_eq hTk.andE₂
-      have evz := ZT.toZ_eq hVZ.andE₂
-      dsimp only [filteredCarryCost]
-      simp only [ZT.toZ_add, ZT.toZ_sub, ZT.toZ_neg, ZT.toZ_ofNat, auxClearCost] at etk evz ⊢
-      linear_combination etk + evz
-    · refine ZT.derive ?_
-      have eaf := ZT.toZ_eq hAtl_vc.andE₂
-      have eab := ZT.toZ_eq hAbr_vc.andE₂
-      have emv := ZT.toZ_eq hMJ_vc.andE₂
-      have emm := ZT.toZ_eq hMJ_vm.andE₂
-      have emj := ZT.toZ_eq hMJ_val.andE₂
-      have epc := ZT.toZ_eq hPval.andE₂
-      have epu := ZT.toZ_eq hPval_cu.andE₂
-      have esu := ZT.toZ_eq hSpUnit.andE₂
-      have elu := ZT.toZ_eq hLJunit.andE₂
-      have ebj := ZT.toZ_eq hBJdet.andE₂
-      rw [ZT.toZ_add] at emm emj epu
-      rw [ZT.toZ_ofNat] at esu elu
-      simp only [LeanProofs.IPRA.Q.mk_zero, map_zero, ZT.toZ_add] at esu elu ⊢
-      linear_combination -eaf - eab - emm - emv + emj + epc + epu + esu + elu + ebj
+    · ipra_zlc [filteredCarryCost, auxClearCost] hTk.andE₂ + hVZ.andE₂
+    · ipra_zlc -hAtl_vc.andE₂ - hAbr_vc.andE₂ - hMJ_vm.andE₂ - hMJ_vc.andE₂ +
+          hMJ_val.andE₂ + hPval.andE₂ + hPval_cu.andE₂ + hSpUnit.andE₂ + hLJunit.andE₂ + hBJdet.andE₂
   have hJkReq : Γ ⊢[PRAAx] ZT.eq (rowLatticeVal p Jk_R (N + N) N)
       (-(ZT.ofNat (filteredCarryCost p T Y Z M u c k)) - ZT.ofNat (auxClearCost p T Z M N c)) :=
     zle_antisymm hJkR_le hJkR_ge
@@ -2324,12 +2232,8 @@ theorem fixedGainStackMat_val_eq (p T Y Z M u c : PTm n) (k : ZT n) (hp : Γ ⊢
     (le_add_right N N) (le_trans (le_add_right N N) hMN_le) hE1Int hE1J hrankJkR
   have h21 := rowLatticeVal_antitone p Jk Jk_R E2 (M + N) (N + N) N hp
     (le_trans (le_add_right N N) hMN_le) (le_add_right N N) hE2Int hE2JR h12.andE₁
-  refine .andI h12.andE₁ (ZT.derive ?_)
-  have ej := ZT.toZ_eq (zle_antisymm h12.andE₂ h21.andE₂)
-  have ejr := ZT.toZ_eq hJkReq
-  dsimp only [filteredStackGain, filteredRowCost]
-  simp only [ZT.toZ_sub, ZT.toZ_add, ZT.toZ_neg, ZT.toZ_mul] at ej ejr ⊢
-  linear_combination ej + ejr
+  refine .andI h12.andE₁ ?_
+  ipra_zlc [filteredStackGain, filteredRowCost] (zle_antisymm h12.andE₂ h21.andE₂) + hJkReq
 
 theorem fixedGainStackMat_eq_quotient_of_ge_diag (p T Y Z M u c : PTm n) (k : ZT n)
     (hp : Γ ⊢[PRAAx] prime p) (hNM : Γ ⊢[PRAAx] le (u + c) M)

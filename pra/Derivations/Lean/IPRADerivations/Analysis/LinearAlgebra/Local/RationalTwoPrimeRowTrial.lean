@@ -1,3 +1,4 @@
+import IPRADerivations.Core.SignedLinearCombination
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalClearingProduct
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalGramBridge
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTriangularDeterminant
@@ -1948,11 +1949,7 @@ theorem two_prime_schedule_recomputation_and_sum_comparison
     unfold zlt
     refine LeanProofs.IPRA.zle_of_comb (zsl hPosZ + 𝔞(H * S * w3)) ?_
       (nn_add (nn_zsl hPosZ) (nn_term _))
-    have ed := ZT.toZ_eq hDiffΔ
-    simp only [zsl_def, ZT.toZ_sub, ZT.toZ_add, ZT.toZ_ofNat, two, one,
-      LeanProofs.IPRA.Q.mk_mul, LeanProofs.IPRA.Q.mk_succ, LeanProofs.IPRA.Q.mk_zero,
-      map_mul, map_add, map_one, map_zero] at ed ⊢
-    linear_combination ed
+    ipra_zlc [zsl_def, two, one] hDiffΔ
   exact .andI (.andI p1 (.andI p2 (.andI p3 (.andI p4 (.andI p5 (.andI p6 p7))))))
     (.andI (ZT.derive eExactSum) (.andI (ZT.derive eBeforeSum)
       (.andI (ZT.derive eAfterSum) (.andI sDiff (.andI sLe1 (.andI sLe2 sStrict))))))

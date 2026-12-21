@@ -1,3 +1,4 @@
+import IPRADerivations.Core.SignedLinearCombination
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalDeterminantPrimeCongruence
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixProductDeterminant
 
@@ -63,13 +64,8 @@ theorem determinant_valuation_of_conjugation (p A D E m : PTm n) (hp : Γ ⊢[PR
   have lp := congr_value p (multiply e a) L hp lr.andE₁ (Prf.eqSymm eq)
   have na := nonzero_right_of_product e a lp.andE₁
   have lv := value_multiply p e a hp he na
-  refine .andI na (ZT.derive ?_)
-  have left := (ZT.toZ_eq lv.andE₂).symm.trans
-    ((ZT.toZ_eq lp.andE₂).trans (ZT.toZ_eq lr.andE₂))
-  have right := (ZT.toZ_eq r.andE₂).trans (ZT.toZ_eq rv.andE₂)
-  have same := left.trans right
-  simp only [ZT.toZ_add] at same
-  linear_combination same
+  refine .andI na ?_
+  ipra_zlc -lv.andE₂ + lp.andE₂ + lr.andE₂ + r.andE₂ + rv.andE₂
 
 theorem actual_determinant_conjugation_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 5
     (prime (var 0) ⟶ nonzero (determinant (var 2) (var 4)) ⟶ nonzero (determinant (var 3) (var 4)) ⟶

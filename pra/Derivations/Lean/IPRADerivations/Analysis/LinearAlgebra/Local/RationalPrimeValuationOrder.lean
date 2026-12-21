@@ -1,3 +1,4 @@
+import IPRADerivations.Core.SignedLinearCombination
 import IPRADerivations.Analysis.RationalArithmetic.RationalDivision
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalPrimeIntegralTransfer
 import IPRADerivations.Foundations.BoundedInductTactic
@@ -138,12 +139,7 @@ theorem value_reciprocal (p a : PTm n) (hp : Γ ⊢[PRAAx] prime p) (ha : Γ ⊢
   have vEqOne := congr_value p (multiply a (reciprocal a)) scalarOne hp vOne.andE₁
     (rationalEq_of_eq (multiply_reciprocal_right a ha))
   have veq : Γ ⊢[PRAAx] (value p (reciprocal a)).eq (-(value p a)) := by
-    apply ZT.derive
-    have eMul := ZT.toZ_eq vMul.andE₂
-    have eEq := ZT.toZ_eq vEqOne.andE₂
-    have eOne := ZT.toZ_eq vOne.andE₂
-    simp only [ZT.toZ_add, ZT.toZ_neg, ZT.toZ_ofNat, Q.mk_zero, map_zero] at eMul eEq eOne ⊢
-    linear_combination -eMul + eEq + eOne
+    ipra_zlc -vMul.andE₂ + vEqOne.andE₂ + vOne.andE₂
   exact .andI hrnz veq
 
 theorem value_divide (p a b : PTm n) (hp : Γ ⊢[PRAAx] prime p) (ha : Γ ⊢[PRAAx] nonzero a)
@@ -152,11 +148,7 @@ theorem value_divide (p a b : PTm n) (hp : Γ ⊢[PRAAx] prime p) (ha : Γ ⊢[P
   have hr := value_reciprocal p b hp hb
   have vm := value_multiply p a (reciprocal b) hp ha hr.andE₁
   have veq : Γ ⊢[PRAAx] (value p (divide a b)).eq (value p a - value p b) := by
-    apply ZT.derive
-    have eM := ZT.toZ_eq vm.andE₂
-    have eR := ZT.toZ_eq hr.andE₂
-    simp only [divide, ZT.toZ_add, ZT.toZ_sub, ZT.toZ_neg] at eM eR ⊢
-    linear_combination eM + eR
+    ipra_zlc [divide] vm.andE₂ + hr.andE₂
   exact .andI vm.andE₁ veq
 
 /-! ## `atLeast` lattice and ring/field/integrality laws -/

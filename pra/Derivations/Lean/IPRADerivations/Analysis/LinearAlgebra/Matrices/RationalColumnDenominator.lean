@@ -1,3 +1,4 @@
+import IPRADerivations.Core.SignedLinearCombination
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixClearingBounds
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRowSampling
 
@@ -80,12 +81,7 @@ theorem zero_numerator {q D : PTm n} {u : ZT n}
     (RationalIntegerNormalization.normalize_preserves_value (ZT.ofNat zero) one (le_refl one))
   apply DiophantineNumberTheory.MinkowskiCenters.integer_cancel (RationalSupMetric.denominatorOf q)
     _ _ (RationalArgmin.denominator_positive q)
-  apply ZT.derive
-  have a := ZT.toZ_eq h
-  have b := ZT.toZ_eq z
-  simp only [ZT.toZ_mul,ZT.toZ_ofNat,ZT.toZ_natLit,Q.mk_zero,Q.mk_one,map_zero,map_one,
-    Nat.cast_zero] at a b ⊢
-  linear_combination a - Groth.ι (IPRA.Q.mk Γ D) * b
+  ipra_zlc h - Groth.ι (IPRA.Q.mk Γ D) * z
 
 #print axioms zero_numerator
 

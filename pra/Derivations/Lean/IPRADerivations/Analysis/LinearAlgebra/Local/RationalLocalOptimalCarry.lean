@@ -1,3 +1,4 @@
+import IPRADerivations.Core.SignedLinearCombination
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGramPullback
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixProducts
 import IPRADerivations.Core.Chain
@@ -195,14 +196,8 @@ theorem ratSmithInv_det_val (p A m : PTm n)
   have hc := congr_value p _ _ hp hOne.andE₁ hDetOne
   have hInvNz := nonzero_right hc.andE₁
   have hmul := value_multiply p (determinant A m) (determinant (ratSmithInv p A m) m) hp hdet hInvNz
-  refine .andI hInvNz (ZT.derive ?_)
-  have em := ZT.toZ_eq hmul.andE₂
-  have ec := ZT.toZ_eq hc.andE₂
-  have eo := ZT.toZ_eq hOne.andE₂
-  have e0 : ZT.toZ Γ (ZT.ofNat zero) = 0 := by
-    simp only [ZT.toZ_ofNat, Q.mk_zero, map_zero]
-  simp only [ZT.toZ_neg, ZT.toZ_add, e0] at em eo ⊢
-  linear_combination ec - em + eo
+  refine .andI hInvNz ?_
+  ipra_zlc hc.andE₂ - hmul.andE₂ + hOne.andE₂
 
 /-- `rowLatticeVal` and `hasFullColRank` are invariant under rectangular `matEq`. -/
 theorem rowLatticeVal_congr_matEq (p T1 T2 M N : PTm n)
@@ -793,20 +788,9 @@ theorem filteredStackGain_monotone (p T1 T2 Y Z E M1 M2 u c : PTm n) (k : ZT n)
       have hw := zle_add (zle_refl (ZT.ofNat (filteredCarryCost p T1 Y Z M1 u c k)))
         (zle_congr (ZT.eq_symm hWVal.andE₂) (ZT.eq_refl _) hCostX)
       refine zle_trans hOpt2 (zle_congr ?_ (ZT.eq_refl _) hw)
-      apply ZT.derive
-      have eU' := ZT.toZ_eq hU'Val.andE₂
-      have eU1 := ZT.toZ_eq hU1Val.andE₂
-      dsimp only [U', W, U1, filteredCarryMat, filteredCarryCost, N] at eU' eU1 ⊢
-      simp only [ZT.toZ_add] at eU' ⊢
-      linear_combination -eU' - eU1
+      ipra_zlc [U', W, U1, filteredCarryMat, filteredCarryCost, N] -hU'Val.andE₂ - hU1Val.andE₂
     refine zle_congr (ZT.eq_refl _) ?_ (zle_add hSum1 (zle_refl (filteredRowCost p T2 Z M2 N c)))
-    apply ZT.derive
-    have eSplit := ZT.toZ_eq hD1Split.andE₂.andE₂
-    have eD1 := ZT.toZ_eq hD1Val.andE₂
-    have eD2 := ZT.toZ_eq hD2Val.andE₂
-    dsimp only [D1, D2, N] at eSplit eD1 eD2 ⊢
-    simp only [ZT.toZ_add] at eSplit ⊢
-    linear_combination eD1 - eSplit - eD2
+    ipra_zlc [D1, D2, N] hD1Val.andE₂ - hD1Split.andE₂.andE₂ - hD2Val.andE₂
   refine .andI hrank2 (zle_congr ?_ ?_ (zle_add (zle_refl (ZT.ofNat u * k)) (zle_neg hE2Bound)))
   · apply ZT.derive
     simp only [filteredStackGain, N, ZT.toZ_sub, ZT.toZ_neg, ZT.toZ_add]
