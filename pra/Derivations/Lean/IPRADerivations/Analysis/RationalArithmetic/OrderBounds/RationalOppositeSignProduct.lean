@@ -8,10 +8,12 @@ set_option maxHeartbeats 300000
 namespace LeanProofs.IPRA.Analysis.RationalOppositeSignProduct
 
 open_ipra
-open RationalArgmin (denominator_positive rationalLE rationalLE_congr transitive)
-open RationalArithmetic (multiply order_of_representations represents)
+open RationalAlgebra (multiply_monotone_right positive_product)
+open RationalArgmin (denominator_positive rationalLE rationalLE_congr)
+open RationalArithmetic (multiply multiply_guard order_of_representations represents)
+open RationalFiniteSum (canonical_equal)
+open RationalNormalForm (normalize_well_formed)
 open RationalRepresentations (represents_multiply represents_self)
-open RationalSupMetric (numeratorOf denominatorOf)
 open GaussianRationalL1 (nonnegative_of_lower)
 open GaussianRationalSyntheticBounds (natCode natCode_nonnegative natCode_represents)
 
@@ -39,22 +41,29 @@ theorem nonnegative_of_representation (r : PTm n) (a : ZT n) (D : PTm n)
   ipra_simps
   linear_combination -e
 
+/-- Multiplication normalizes the product, so this is equality of codes
+even if the input `b` is not in normal form. -/
+theorem multiply_natCode_zero (b : PTm n) :
+    Γ ⊢[PRAAx] multiply (natCode zero) b ≐ natCode zero := by
+  have z := natCode_represents (Γ := Γ) zero
+  have prod := represents_multiply _ _ _ _ _ _ z (represents_self b)
+  refine canonical_equal _ _ _ _ _ _ (multiply_guard _ _) (normalize_well_formed _ _ (le_refl one))
+    prod z (positive_product (le_refl one) (denominator_positive b)) (le_refl one) ?_
+  apply ZT.derive
+  simp only [ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_zero, map_zero, Q.mk_one, map_one]
+  ring
+
+theorem multiply_nonneg (a b : PTm n)
+    (ha : Γ ⊢[PRAAx] rationalLE (natCode zero) a) (hb : Γ ⊢[PRAAx] rationalLE (natCode zero) b) :
+    Γ ⊢[PRAAx] rationalLE (natCode zero) (multiply a b) :=
+  rationalLE_congr (multiply_natCode_zero b) (.eqRefl _)
+    (multiply_monotone_right _ _ b (nonnegative_of_lower _ _ (natCode_nonnegative zero) hb) ha)
+
 theorem multiply_nonpos_of_nonpos_of_nonneg (a b : PTm n)
     (ha : Γ ⊢[PRAAx] rationalLE a (natCode zero)) (hb : Γ ⊢[PRAAx] rationalLE (natCode zero) b) :
-    Γ ⊢[PRAAx] rationalLE (multiply a b) (natCode zero) := by
-  have sign := nonnegative_of_lower _ _ (natCode_nonnegative zero) hb
-  have upper := RationalAlgebra.multiply_monotone_right a (natCode zero) b sign ha
-  have zeroProduct := represents_multiply (Γ := Γ) (natCode zero) b _ _ one (denominatorOf b)
-    (natCode_represents zero) (represents_self b)
-  have zeroBound : Γ ⊢[PRAAx] rationalLE (multiply (natCode zero) b) (natCode zero) := by
-    apply order_of_representations _ _ _ _ _ _ zeroProduct (natCode_represents zero)
-      (le_congr (.eqRefl _) (one_mul _).eqSymm (denominator_positive b)) (le_refl one)
-    refine zle_of_toZ (u := (ZT.ofNat zero*numeratorOf b)*ZT.ofNat one)
-      (v := ZT.ofNat zero*ZT.ofNat (one*denominatorOf b)) zero ?_
-    simp only [ZT.toZ_mul,ZT.toZ_ofNat]
-    ipra_simps
-    ring
-  exact transitive upper zeroBound
+    Γ ⊢[PRAAx] rationalLE (multiply a b) (natCode zero) :=
+  rationalLE_congr (.eqRefl _) (multiply_natCode_zero b)
+    (multiply_monotone_right _ _ b (nonnegative_of_lower _ _ (natCode_nonnegative zero) hb) ha)
 
 theorem multiply_nonpos_of_nonneg_of_nonpos (a b : PTm n)
     (ha : Γ ⊢[PRAAx] rationalLE (natCode zero) a) (hb : Γ ⊢[PRAAx] rationalLE b (natCode zero)) :

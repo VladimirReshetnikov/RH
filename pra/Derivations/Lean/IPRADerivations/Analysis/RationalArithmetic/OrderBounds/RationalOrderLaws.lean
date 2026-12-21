@@ -23,10 +23,9 @@ open RationalArgmin
 open RationalArithmetic
   (add multiply negative represents order_of_representations multiply_monotone)
 open RationalDivision
-  (subtract reciprocal positive rationalEq_of_eq rationalEq_symm rationalEq_trans
-   rationalEq_recode rationalEq_add_zero_right subtract_self
-   add_subtract_cancel_left multiply_zero_right multiply_one_left multiply_reciprocal_left
-   reciprocal_represents reciprocal_nonzero positive_nonzero)
+  (subtract reciprocal positive rationalEq_of_eq rationalEq_symm rationalEq_trans rationalEq_recode
+   rationalEq_add_zero_right subtract_self add_subtract_cancel_left multiply_one_left
+   multiply_reciprocal_left reciprocal_represents reciprocal_nonzero positive_nonzero)
 open RationalGaussianEmbedding (scalarZero)
 open RationalNonzero (nonzero_or_rationalEq_zero not_nonzero_of_rationalEq_zero)
 open RationalPrimeValuation (nonzero nonzero_multiply)
@@ -103,8 +102,7 @@ theorem natCode_inj {r m : PTm n}
 theorem product_nonneg {a b : PTm n}
     (ha : Γ ⊢[PRAAx] rationalLE scalarZero a) (hb : Γ ⊢[PRAAx] rationalLE scalarZero b) :
     Γ ⊢[PRAAx] rationalLE scalarZero (multiply a b) :=
-  rationalLE_congr (multiply_zero_right a) (.eqRefl _)
-    (multiply_monotone a _ _ (nonneg_num_of_rationalLE_zero ha) hb)
+  RationalOppositeSignProduct.multiply_nonneg a b ha hb
 
 theorem positive_nonneg {a : PTm n} (h : Γ ⊢[PRAAx] positive a) :
     Γ ⊢[PRAAx] rationalLE scalarZero a :=

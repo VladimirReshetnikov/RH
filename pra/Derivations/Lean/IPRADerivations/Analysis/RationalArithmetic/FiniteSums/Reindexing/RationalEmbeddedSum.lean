@@ -20,10 +20,8 @@ open LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadMassFibers (covers)
 open GaussianRationalFubini (rowBody row_entry)
 open RationalArgmin (rationalLE rationalLE_congr reflexive subst_rationalLE)
 open RationalArithmetic (select_one)
-open RationalConvexSecants (nonnegative)
 open RationalFiniteCauchySchwarz (nonnegativeRows)
 open RationalFiniteSum (sum)
-open RationalGaussianEmbedding (subst_scalarZero)
 open RationalNonnegativeFiniteSums (entry_le_sum)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {N J i j t x y : PTm n} {F G X Y : PTm 2}
@@ -66,8 +64,7 @@ def reads (X Y F : PTm 2) (J x y t : PTm n) :=
   Fm.all (lt (var 0) (Syn.shift J) ⟶
     (inst2 X (var 0) (Syn.shift x) ≐ inst2 Y (inst2 F (var 0) (Syn.shift t)) (Syn.shift y)))
 
-ipra_subst nonnegativeRows [Syn.subst_shift,Syn.shift_subst,nonnegative,subst_rationalLE,
-  GaussianRationalSyntheticBounds.subst_natCode]
+export RationalNonnegativeFiniteSums (subst_nonnegativeRows)
 
 ipra_subst reads [Syn.subst_shift,Syn.shift_subst]
 

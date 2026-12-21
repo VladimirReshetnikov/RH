@@ -95,9 +95,8 @@ open RationalMatrixAlgebra
   (cell_congr identityMat subst_identityMat subst_diagMat matEq matEq_intro matEq_at matEq_refl matEq_trans
    matMul subst_matMul matMul_congr_left matMul_congr_right matMul_id_left matMul_id_right matMul_diag_left
    determinant_congr determinant_congr_matEq determinant_matMul determinant_identityMat)
-open RationalBlockMatrices (subMat subst_subMat subMat_at subst_hcatMat subst_vcatMat)
-open RationalBlockTriangular
-  (subst_zeroMat subst_matNeg matAdd matAdd_congr_matEq matAdd_comm subst_blockLowerTri subst_blockUpperTri)
+open RationalBlockMatrices (subMat subst_subMat subMat_at)
+open RationalBlockTriangular (matAdd matAdd_congr_matEq matAdd_comm)
 open RationalElementaryMatrices (swapIdx swapIdx_congr swapIdx_r swapIdx_s swapIdx_lt swapIdx_invol
   swapMat subst_swapMat swapMat_hit swapMat_miss matMul_swap_left matMul_swap_right)
 open RationalLocalExceptional (matMul_add_left matInv_unique)
@@ -1444,29 +1443,7 @@ private theorem positive_natCode_pow (m : PTm n) :
       rationalEq_of_eq ((power_congr_term (.eqRefl (natCode m)) hm0).eqTrans (power_zero (natCode m)))
     exact positive_of_rationalEq scalar_one_positive (rationalEq_symm hP0)
 
-private theorem subst_nonnegativeRows {k l : ℕ} (σ : Fin k → PTm l) (f : PTm 2) (N x : PTm k) :
-    (nonnegativeRows f N x).subst σ = nonnegativeRows f (Syn.subst σ N) (Syn.subst σ x) := by
-  simp only [nonnegativeRows, RationalConvexSecants.nonnegative, Fm.subst_all, Fm.subst_imp,
-    subst_lt, subst_rationalLE, subst_natCode, PTm.subst_zero, subst_inst2,
-    Syn.subst_var, Syn.up_zero, Syn.up_succ, Syn.subst_shift, Syn.shift_subst]
-
-private theorem nonnegativeRows_prefix {f : PTm 2} {k m x : PTm n}
-    (hk : Γ ⊢[PRAAx] le k m) (hNN : Γ ⊢[PRAAx] nonnegativeRows f m x) :
-    Γ ⊢[PRAAx] nonnegativeRows f k x := by
-  unfold nonnegativeRows
-  refine .allI (.impI ?_)
-  let j : PTm (n + 1) := var 0
-  let Δ := lt j (Syn.shift k) :: Γ.map Fm.shift
-  have hk₁ : Δ ⊢[PRAAx] le (Syn.shift k) (Syn.shift m) := by
-    simpa only [Δ, Fm.shift, Syn.shift, subst_le] using hk.shift.wk
-  have hjM : Δ ⊢[PRAAx] lt j (Syn.shift m) := lt_of_lt_of_le Prf.hyp0 hk₁
-  have hNN₁ : Δ ⊢[PRAAx] nonnegativeRows f (Syn.shift m) (Syn.shift x) := by
-    simpa only [Δ, Fm.shift, Syn.shift, subst_nonnegativeRows] using hNN.shift.wk
-  have hall := hNN₁.allE j
-  simp only [Fm.subst_imp, subst_lt, RationalFiniteSum.term, RationalConvexSecants.nonnegative,
-    subst_rationalLE, subst_natCode, PTm.subst_zero, subst_inst2, Syn.subst_var, Syn.inst_zero,
-    Syn.subst_inst_shift] at hall ⊢
-  exact hall.impE hjM
+open RationalNonnegativeFiniteSums (subst_nonnegativeRows nonnegativeRows_prefix)
 
 private theorem ratProd_nonneg (f : PTm 2) (k x : PTm n)
     (hNN : Γ ⊢[PRAAx] nonnegativeRows f k x) :

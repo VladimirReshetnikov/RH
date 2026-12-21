@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.RationalArithmetic.Embeddings.RationalNonzero
-import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianBudgets.GaussianRationalSyntheticBounds
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.RationalOppositeSignProduct
 
 /-! # Canonical rational subtraction, reciprocal, division, and `rationalEq` algebra
 
@@ -20,10 +20,10 @@ namespace LeanProofs.IPRA.Analysis.RationalDivision
 open_ipra
 open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_ofNat zabs_sq)
 open GaussianRationalSyntheticBounds (natCode subst_natCode natCode_represents)
-open RationalAlgebra (add_congr multiply_congr negative_congr add_commutative
-  multiply_commutative add_associative multiply_associative multiply_add multiply_negative
-  positive_product)
-open RationalArgmin (rationalLE rationalEq denominator_positive rationalEq_congr)
+open RationalAlgebra
+  (add_congr multiply_congr negative_congr add_commutative multiply_commutative add_associative
+   multiply_associative positive_product)
+open RationalArgmin (rationalEq denominator_positive rationalEq_congr)
 open RationalArithmetic (add multiply negative recode represents add_value
   multiply_value negative_value recode_value add_guard multiply_guard negative_guard recode_guard
   product_denominator_positive subst_add subst_multiply subst_negative)
@@ -33,7 +33,7 @@ open RationalGaussianEmbedding (scalarZero scalarOne scalar_recode_equal
 open RationalIntegerNormalization (normalize normalize_preserves_value subst_normalize)
 open RationalNormalForm (normalize_well_formed wellFormed)
 open RationalPrimeValuation (nonzero nonzero_iff_of_rationalEq nonzero_iff_of_representation)
-open RationalRepresentations (represents_self represents_add represents_multiply represents_negative)
+open RationalRepresentations (represents_self represents_add represents_multiply)
 open RationalSupMetric (numeratorOf denominatorOf subst_numeratorOf subst_denominatorOf)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -242,15 +242,8 @@ theorem add_subtract_cancel (a b : PTm n) : Γ ⊢[PRAAx] add (subtract a b) b �
 theorem add_subtract_cancel_left (a b : PTm n) : Γ ⊢[PRAAx] add a (subtract b a) ≐ recode b :=
   (add_commutative a (subtract b a)).eqTrans (add_subtract_cancel b a)
 
-theorem multiply_zero_left (a : PTm n) : Γ ⊢[PRAAx] multiply scalarZero a ≐ scalarZero := by
-  have hl := represents_multiply (Γ := Γ) scalarZero a _ _ _ _
-    (normalize_preserves_value (ZT.ofNat zero) one (le_refl one)) (represents_self a)
-  refine canonical_equal _ _ _ _ _ _ (multiply_guard _ _) (normalize_well_formed _ _ (le_refl one))
-    hl (normalize_preserves_value (ZT.ofNat zero) one (le_refl one))
-    (positive_product (le_refl one) (denominator_positive a)) (le_refl one) ?_
-  apply ZT.derive
-  simp only [ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_zero, map_zero, Q.mk_one, map_one]
-  ring
+theorem multiply_zero_left (a : PTm n) : Γ ⊢[PRAAx] multiply scalarZero a ≐ scalarZero :=
+  RationalOppositeSignProduct.multiply_natCode_zero a
 
 theorem multiply_zero_right (a : PTm n) : Γ ⊢[PRAAx] multiply a scalarZero ≐ scalarZero :=
   (multiply_commutative a scalarZero).eqTrans (multiply_zero_left a)
