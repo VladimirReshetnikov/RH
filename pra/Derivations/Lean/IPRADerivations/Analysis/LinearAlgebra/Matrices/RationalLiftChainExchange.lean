@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.FiniteProducts.FactorOperations.RationalProductLaws
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixProducts
 import IPRADerivations.Core.Chain
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixExpressions
@@ -74,11 +75,11 @@ open RationalAlgebra (multiply_commutative multiply_associative)
 open RationalArgmin (rationalEq subst_rationalEq)
 open RationalDivision
   (rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans rationalEq_multiply_congr
-   rationalEq_multiply_one_left rationalEq_multiply_one_right)
+   rationalEq_multiply_one_left)
 open RationalGaussianEmbedding (scalarOne subst_scalarOne)
 open RationalDeterminantGramMatrix (determinant_transpose)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
-open RationalScalarPowerGaussianEmbedding (power subst_power power_zero power_succ)
+open RationalScalarPowerGaussianEmbedding (power subst_power)
 open RationalPrimeValuation
   (nonzero subst_nonzero value value_multiply congr_value value_power)
 open RationalPrimeValuationOrder (nonzero_of_rationalEq)
@@ -153,12 +154,7 @@ private theorem up2_var_one {k l : ℕ} (σ : Fin k → PTm l) :
   have h1 : (1 : Fin (k + 2)) = Fin.succ 0 := Fin.ext (by simp [Nat.mod_eq_of_lt])
   rw [h1, Syn.up_succ, Syn.up_zero, shift_var_zero]
 
-/-- Unary term instantiation `body(x)`. -/
-def inst1 (body : PTm 1) (x : PTm n) : PTm n := Syn.subst ![x] body
-
-@[simp] theorem subst_inst1 {m : ℕ} (σ : Fin n → PTm m) (body : PTm 1) (x : PTm n) :
-    Syn.subst σ (inst1 body x) = inst1 body (Syn.subst σ x) := by
-  simp only [inst1, Syn.subst_subst, subst_vecCons, subst_vecEmpty]
+export LeanProofs.IPRA (inst1 subst_inst1)
 
 theorem congrInst1 (body : PTm 1) {x x' : PTm n} (hx : Γ ⊢[PRAAx] x ≐ x') :
     Γ ⊢[PRAAx] inst1 body x ≐ inst1 body x' :=
@@ -440,164 +436,11 @@ theorem squareAdjoint_of_operator_adj
 
 /-! ### Rational Finite Products `ratProd` and Signed Valuation Sum `valSum` -/
 
-/-- Primitive-recursive rational finite product `∏_{k < N} f(k, x)`.
-In `rec2 (scalarOne) step`, `var 0 = k`, `var 1 = acc`, `var 2 = x`. -/
-def ratProdF (f : PTm 2) : PR 2 :=
-  RationalScalarDeterminantGaussianEmbedding.productF f
+export RationalFiniteProduct (ratProdF ratProd subst_ratProd ratProd_zero ratProd_succ ratProd_congr)
 
-def ratProd (f : PTm 2) (N x : PTm n) : PTm n :=
-  RationalScalarDeterminantGaussianEmbedding.product f N x
-
-ipra_subst ratProd [RationalScalarDeterminantGaussianEmbedding.subst_product]
-
-theorem ratProd_zero (f : PTm 2) (x : PTm n) :
-    Γ ⊢[PRAAx] ratProd f zero x ≐ scalarOne :=
-  RationalScalarDeterminantGaussianEmbedding.product_zero f x
-
-theorem ratProd_succ (f : PTm 2) (k x : PTm n) :
-    Γ ⊢[PRAAx] ratProd f (succ k) x ≐ multiply (ratProd f k x) (inst2 f k x) :=
-  RationalScalarDeterminantGaussianEmbedding.product_succ f k x
-
-theorem ratProd_congr {f : PTm 2} {N N' x x' : PTm n}
-    (hN : Γ ⊢[PRAAx] N ≐ N') (hx : Γ ⊢[PRAAx] x ≐ x') :
-    Γ ⊢[PRAAx] ratProd f N x ≐ ratProd f N' x' :=
-  congrAp2 (ratProdF f) hN hx
-
-theorem ratProd_congr_bounded (f g : PTm 2) (N x y : PTm n)
-    (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
-      rationalEq (inst2 f (var 0) (Syn.shift x)) (inst2 g (var 0) (Syn.shift y)))) :
-    Γ ⊢[PRAAx] rationalEq (ratProd f N x) (ratProd g N y) := by
-  let P : Fm PTm (n + 1) :=
-    rationalEq (ratProd f (var 0) (Syn.shift x)) (ratProd g (var 0) (Syn.shift y))
-  have atN : Γ ⊢[PRAAx] P.subst (Syn.inst N) := by
-    refine qfIndUpTo N trivial ?_ ?_
-    · simpa only [P, subst_rationalEq, subst_ratProd, Syn.subst_var, Syn.inst_zero,
-        Syn.subst_inst_shift] using
-        rationalEq_trans (rationalEq_of_eq (ratProd_zero f x))
-          (rationalEq_symm (rationalEq_of_eq (ratProd_zero g y)))
-    · simp only [P, subst_rationalEq, subst_ratProd, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
-      refine .impI ?_
-      let x₁ := Syn.shift x
-      let y₁ := Syn.shift y
-      let j : PTm (n + 1) := var 0
-      let Δ := lt j (Syn.shift N) :: rationalEq (ratProd f j x₁) (ratProd g j y₁) :: Γ.map Fm.shift
-      have hj : Δ ⊢[PRAAx] lt j (Syn.shift N) := Prf.hyp0
-      have hih : Δ ⊢[PRAAx] rationalEq (ratProd f j x₁) (ratProd g j y₁) := Prf.hyp1
-      have hf : Δ ⊢[PRAAx] rationalEq (inst2 f j x₁) (inst2 g j y₁) := by
-        have ha : Δ ⊢[PRAAx] _ := h.shift.wk.wk.allE j
-        simp only [Fm.shift, Fm.subst_all, Fm.subst_imp, subst_lt, subst_rationalEq,
-          subst_inst2, Syn.subst_var, up_var_zero, subst_up_shift'', Syn.inst_zero,
-          Syn.subst_inst_shift] at ha
-        exact ha.impE hj
-      have hL := rationalEq_of_eq (ratProd_succ (Γ := Δ) f j x₁)
-      have hR := rationalEq_symm (rationalEq_of_eq (ratProd_succ (Γ := Δ) g j y₁))
-      exact ipra_chain rationalEq_trans [hL, rationalEq_multiply_congr hih hf, hR]
-  simpa only [P, subst_rationalEq, subst_ratProd, Syn.subst_var, Syn.inst_zero,
-    Syn.subst_inst_shift] using atN
-
-theorem ratProd_shift (f : PTm 2) (N x : PTm n) :
-    Γ ⊢[PRAAx] rationalEq (ratProd f (succ N) x)
-      (multiply (inst2 f zero x) (ratProd (shiftBody f) N x)) := by
-  let P : Fm PTm (n + 1) :=
-    rationalEq (ratProd f (succ (var 0)) (Syn.shift x))
-      (multiply (inst2 f zero (Syn.shift x)) (ratProd (shiftBody f) (var 0) (Syn.shift x)))
-  have hall : Γ ⊢[PRAAx] Fm.all P := by
-    ipra_qfind (trivial) [P, subst_rationalEq, subst_ratProd, subst_multiply, subst_inst2,
-      PTm.subst_succ, PTm.subst_zero]
-    · have hL := rationalEq_of_eq (ratProd_succ (Γ := Γ) f zero x)
-      have hL1 := rationalEq_multiply_congr (rationalEq_of_eq (ratProd_zero (Γ := Γ) f x))
-        (rationalEq_refl (inst2 f zero x))
-      have hL2 := rationalEq_multiply_one_left (Γ := Γ) (inst2 f zero x)
-      have hR := rationalEq_multiply_congr (rationalEq_refl (inst2 f zero x))
-        (rationalEq_of_eq (ratProd_zero (Γ := Γ) (shiftBody f) x))
-      have hR1 := rationalEq_multiply_one_right (Γ := Γ) (inst2 f zero x)
-      exact rationalEq_trans (rationalEq_trans (rationalEq_trans hL hL1) hL2)
-        (rationalEq_symm (rationalEq_trans hR hR1))
-    · let x₁ := Syn.shift x
-      let j : PTm (n + 1) := var 0
-      let Δ := P :: Γ.map Fm.shift
-      have hih : Δ ⊢[PRAAx] rationalEq (ratProd f (succ j) x₁)
-          (multiply (inst2 f zero x₁) (ratProd (shiftBody f) j x₁)) := Prf.hyp0
-      have s1 := rationalEq_of_eq (ratProd_succ (Γ := Δ) f (succ j) x₁)
-      have eq_f : Δ ⊢[PRAAx] rationalEq (inst2 f (succ j) x₁) (inst2 (shiftBody f) j x₁) := by
-        rw [inst2_shiftBody]
-        exact rationalEq_refl _
-      have s2 := rationalEq_multiply_congr hih eq_f
-      have s3 := rationalEq_multiply_assoc (Γ := Δ) (inst2 f zero x₁)
-        (ratProd (shiftBody f) j x₁) (inst2 (shiftBody f) j x₁)
-      have s4 := rationalEq_multiply_congr (rationalEq_refl (inst2 f zero x₁))
-        (rationalEq_symm (rationalEq_of_eq (ratProd_succ (Γ := Δ) (shiftBody f) j x₁)))
-      exact ipra_chain rationalEq_trans [s1, s2, s3, s4]
-  simpa only [P, subst_rationalEq, subst_ratProd, subst_multiply, subst_inst2,
-    PTm.subst_succ, PTm.subst_zero, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using
-    hall.allE N
-
-def mulBody (f g : PTm 2) : PTm 2 := multiply f g
-
-@[simp] theorem inst2_mulBody (f g : PTm 2) (k x : PTm n) :
-    inst2 (mulBody f g) k x = multiply (inst2 f k x) (inst2 g k x) := by
-  simp only [mulBody, inst2, subst_multiply]
-
-theorem ratProd_mul (f g : PTm 2) (N x : PTm n) :
-    Γ ⊢[PRAAx] rationalEq (ratProd (mulBody f g) N x)
-      (multiply (ratProd f N x) (ratProd g N x)) := by
-  let P : Fm PTm (n + 1) :=
-    rationalEq (ratProd (mulBody f g) (var 0) (Syn.shift x))
-      (multiply (ratProd f (var 0) (Syn.shift x)) (ratProd g (var 0) (Syn.shift x)))
-  have hall : Γ ⊢[PRAAx] Fm.all P := by
-    ipra_qfind (trivial) [P, subst_rationalEq, subst_ratProd, subst_multiply]
-    · exact rationalEq_trans (rationalEq_of_eq (ratProd_zero (Γ := Γ) (mulBody f g) x))
-        (rationalEq_symm (rationalEq_trans
-          (rationalEq_multiply_congr (rationalEq_of_eq (ratProd_zero (Γ := Γ) f x))
-            (rationalEq_of_eq (ratProd_zero (Γ := Γ) g x)))
-          (rationalEq_multiply_one_left (Γ := Γ) scalarOne)))
-    · let x₁ := Syn.shift x
-      let j : PTm (n + 1) := var 0
-      let Δ := P :: Γ.map Fm.shift
-      have hih : Δ ⊢[PRAAx] rationalEq (ratProd (mulBody f g) j x₁)
-          (multiply (ratProd f j x₁) (ratProd g j x₁)) := Prf.hyp0
-      have e1 := rationalEq_of_eq (ratProd_succ (Γ := Δ) (mulBody f g) j x₁)
-      have e2 : Δ ⊢[PRAAx] rationalEq
-          (multiply (ratProd (mulBody f g) j x₁) (inst2 (mulBody f g) j x₁))
-          (multiply (ratProd (mulBody f g) j x₁) (multiply (inst2 f j x₁) (inst2 g j x₁))) := by
-        rw [inst2_mulBody]; exact rationalEq_refl _
-      have e3 := rationalEq_multiply_congr hih
-        (rationalEq_refl (multiply (inst2 f j x₁) (inst2 g j x₁)))
-      have e4 := rationalEq_multiply_congr
-        (rationalEq_symm (rationalEq_of_eq (ratProd_succ (Γ := Δ) f j x₁)))
-        (rationalEq_symm (rationalEq_of_eq (ratProd_succ (Γ := Δ) g j x₁)))
-      exact ipra_chain rationalEq_trans [e1, e2, e3, rationalEq_of_eq (multiply_shuffle _ _ _ _), e4]
-  simpa only [P, subst_rationalEq, subst_ratProd, subst_multiply, Syn.subst_var,
-    Syn.inst_zero, Syn.subst_inst_shift] using hall.allE N
-
-def constBody (c : PTm 1) : PTm 2 := Syn.subst ![var 1] c
-
-@[simp] theorem inst2_constBody (c : PTm 1) (k x : PTm n) :
-    inst2 (constBody c) k x = inst1 c x := by
-  simp only [inst2, constBody, inst1, Syn.subst_subst]
-  congr 1; funext i; fin_cases i; rfl
-
-theorem ratProd_const (c : PTm 1) (N x : PTm n) :
-    Γ ⊢[PRAAx] rationalEq (ratProd (constBody c) N x) (power (inst1 c x) N) := by
-  let P : Fm PTm (n + 1) :=
-    rationalEq (ratProd (constBody c) (var 0) (Syn.shift x))
-      (power (inst1 c (Syn.shift x)) (var 0))
-  have hall : Γ ⊢[PRAAx] Fm.all P := by
-    ipra_qfind (trivial) [P, subst_rationalEq, subst_ratProd, subst_power, subst_inst1]
-    · exact rationalEq_trans (rationalEq_of_eq (ratProd_zero (Γ := Γ) (constBody c) x))
-        (rationalEq_symm (rationalEq_of_eq (power_zero (Γ := Γ) (inst1 c x))))
-    · let x₁ := Syn.shift x
-      let j : PTm (n + 1) := var 0
-      let Δ := P :: Γ.map Fm.shift
-      have e1 := rationalEq_of_eq (ratProd_succ (Γ := Δ) (constBody c) j x₁)
-      have e2 : Δ ⊢[PRAAx] rationalEq (multiply (ratProd (constBody c) j x₁) (inst2 (constBody c) j x₁))
-          (multiply (power (inst1 c x₁) j) (inst1 c x₁)) := by
-        rw [inst2_constBody]
-        exact rationalEq_multiply_congr (Prf.hyp0 : Δ ⊢[PRAAx] _) (rationalEq_refl (inst1 c x₁))
-      have e3 := rationalEq_symm (rationalEq_of_eq (power_succ (Γ := Δ) (inst1 c x₁) j))
-      exact ipra_chain rationalEq_trans [e1, e2, e3]
-  simpa only [P, subst_rationalEq, subst_ratProd, subst_power, subst_inst1, Syn.subst_var,
-    Syn.inst_zero, Syn.subst_inst_shift] using hall.allE N
+export RationalProductLaws
+  (ratProd_congr_bounded ratProd_shift mulBody inst2_mulBody ratProd_mul
+   constBody inst2_constBody ratProd_const)
 
 /-! ### Signed Prime Valuation Sum of a Rational Finite Product -/
 

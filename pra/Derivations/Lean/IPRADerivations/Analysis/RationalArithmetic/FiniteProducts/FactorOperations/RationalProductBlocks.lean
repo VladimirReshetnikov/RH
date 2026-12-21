@@ -1,4 +1,4 @@
-import IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalScalarDeterminantGaussianEmbedding
+import IPRADerivations.Analysis.RationalArithmetic.FiniteProducts.RationalFiniteProduct
 import IPRADerivations.Analysis.RationalArithmetic.RationalDivision
 import IPRADerivations.Core.InductTactics
 import IPRADerivations.Core.SumSplit
@@ -20,7 +20,7 @@ open RationalArgmin (rationalEq subst_rationalEq)
 open RationalArithmetic (multiply subst_multiply)
 open RationalDivision (rationalEq_of_eq rationalEq_trans rationalEq_symm rationalEq_multiply_congr
   rationalEq_recode multiply_one_right)
-open RationalScalarDeterminantGaussianEmbedding (product productF subst_product product_zero product_succ)
+open RationalFiniteProduct (product productF subst_product product_zero product_succ)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {f g : PTm 2} {N b x y i : PTm n}
 

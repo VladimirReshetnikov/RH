@@ -1,4 +1,4 @@
-import IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalScalarDeterminantGaussianEmbedding
+import IPRADerivations.Analysis.RationalArithmetic.FiniteProducts.RationalFiniteProduct
 import IPRADerivations.Analysis.RationalArithmetic.Powers.RationalDividedPowers
 import IPRADerivations.Core.EvalTactics
 import IPRADerivations.Foundations.GuardedTotalization
@@ -19,7 +19,7 @@ open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_one sel_zero)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (sg_of_pos sg_of_zero)
 open RationalAlgebra (multiply_associative multiply_congr)
 open RationalArithmetic (multiply subst_multiply)
-open RationalScalarDeterminantGaussianEmbedding (product productF subst_product product_zero product_succ)
+open RationalFiniteProduct (product productF subst_product product_zero product_succ)
 open RationalScalarPowerGaussianEmbedding (power power_zero power_succ power_canonical subst_power)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

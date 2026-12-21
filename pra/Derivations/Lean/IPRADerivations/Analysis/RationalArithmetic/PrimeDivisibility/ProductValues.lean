@@ -1,4 +1,3 @@
-import IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalScalarDeterminantGaussianEmbedding
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPrimeValuationOrder
 import IPRADerivations.Foundations.SignedSums
 import IPRADerivations.Core.InductTactics
@@ -17,7 +16,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open RationalDivision (rationalEq_of_eq)
 open RationalPrimeValuation (nonzero subst_nonzero value subst_value value_multiply congr_value)
 open RationalPrimeValuationOrder (value_one)
-open RationalScalarDeterminantGaussianEmbedding (product subst_product product_zero product_succ)
+open RationalFiniteProduct (product subst_product product_zero product_succ)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {f : PTm 2} {p N x i : PTm n}
 

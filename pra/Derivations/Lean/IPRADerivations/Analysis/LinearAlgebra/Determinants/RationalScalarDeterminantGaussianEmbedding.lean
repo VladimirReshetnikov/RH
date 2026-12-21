@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.FiniteProducts.RationalFiniteProduct
 import IPRADerivations.Analysis.RationalArithmetic.Spans.Membership.RationalRowSpanGaussianEmbedding
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianScalarDeterminant
 
@@ -25,19 +26,7 @@ open LeanProofs.IPRA.Foundations.RuntimePermutationWords (count parity digit)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def productStep (t : PTm 2) : PTm 3 := RationalArithmetic.multiply (var 1) (inst2 t (var 0) (var 2))
-def productF (t : PTm 2) : PR 2 := rec2 (scalarOne : PTm 1) (productStep t)
-def product (t : PTm 2) (N x : PTm n) : PTm n := ap2 (productF t) N x
-ipra_subst product
-
-theorem product_zero (t : PTm 2) (x : PTm n) : Γ ⊢[PRAAx] product t zero x ≐ scalarOne := by
-  simpa only [product,productF,RationalGaussianEmbedding.subst_scalarOne] using
-    rec2_zero (Γ := Γ) (scalarOne : PTm 1) (productStep t) x
-theorem product_succ (t : PTm 2) (N x : PTm n) : Γ ⊢[PRAAx]
-    product t (succ N) x ≐ RationalArithmetic.multiply (product t N x) (inst2 t N x) := by
-  simpa only [product,productF,productStep,RationalArithmetic.subst_multiply,subst_inst2,
-    Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons] using
-      rec2_succ (Γ := Γ) (scalarOne : PTm 1) (productStep t) N x
+export RationalFiniteProduct (productStep productF product subst_product product_zero product_succ)
 
 def productLaw (t : PTm 2) (N x : PTm n) : Fm PTm n :=
   embed (product t N x) ≐ GaussianRationalFiniteProduct.qprod (embedBody t) N x

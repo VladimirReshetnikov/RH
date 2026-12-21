@@ -1,6 +1,6 @@
 import IPRADerivations.Combinatorics.Multinomial.Valuation
 import IPRADerivations.Analysis.RationalArithmetic.Powers.RationalDividedPowers
-import IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalScalarDeterminantGaussianEmbedding
+import IPRADerivations.Analysis.RationalArithmetic.FiniteProducts.RationalFiniteProduct
 
 /-! The coefficient of a prime-power expansion at a coded exponent
 vector, over exact rationals. A pure exponent selects a single
@@ -17,11 +17,11 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry entry_congr)
 open LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalFillingKronecker (totalDegree)
 open RationalArithmetic (multiply subst_multiply)
-open RationalAlgebra (multiply_congr multiply_commutative multiply_associative)
+open RationalAlgebra (multiply_congr multiply_commutative)
 open RationalGaussianEmbedding (scalarOne)
 open RationalIntegerNormalization (normalize subst_normalize)
-open RationalScalarDeterminantGaussianEmbedding (product product_zero product_succ subst_product)
-open RationalScalarPowerGaussianEmbedding (power power_zero power_succ power_canonical subst_power)
+open RationalFiniteProduct (product product_zero product_succ subst_product)
+open RationalScalarPowerGaussianEmbedding (power power_zero power_canonical subst_power)
 open RationalSumConstants (multiply_one_right)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

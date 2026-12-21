@@ -1,4 +1,4 @@
-import IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalScalarDeterminantGaussianEmbedding
+import IPRADerivations.Analysis.RationalArithmetic.FiniteProducts.RationalFiniteProduct
 import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalPrimeValuation
 import IPRADerivations.Core.InductTactics
 
@@ -10,7 +10,7 @@ namespace LeanProofs.IPRA.Analysis.RationalProductBounds
 
 open_ipra
 open RationalPrimeValuation (nonzero subst_nonzero nonzero_one nonzero_multiply)
-open RationalScalarDeterminantGaussianEmbedding (product subst_product product_zero product_succ)
+open RationalFiniteProduct (product subst_product product_zero product_succ)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
