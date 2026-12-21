@@ -11829,6 +11829,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryGramNorm
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryCompletedNorms
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalCoordinateGain
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalKernelIntegral
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalMatrixIntegralityTactic
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPrimeMatrixTests
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalSmithCompletion
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalShortGainOptimal

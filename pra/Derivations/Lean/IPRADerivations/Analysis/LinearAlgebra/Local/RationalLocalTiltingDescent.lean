@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalMatrixIntegralityTactic
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalDeterminantValuation
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalEigenvalueCount
 import IPRADerivations.Core.SumOrder
@@ -38,11 +39,7 @@ open LeanProofs.IPRA
   (one two inst2 subst_inst2 congrInst2 sumF sum_zero sum_succ' rec2_zero rec2_succ add_le_add₂)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
-open LeanProofs.IPRA.Foundations.GapDecision (subst_zabs)
-open GaussianPolynomialDeterminantTerms (subst_cell)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
-open RationalArgmin (subst_rationalEq)
-open RationalArithmetic (subst_add subst_multiply subst_negative)
 open RationalDivision (rationalEq_refl)
 open RationalDeterminantPrimeIntegral (integral subst_integral)
 open RationalPrimeValuation (nonzero subst_nonzero value subst_value)
@@ -54,15 +51,14 @@ open RationalMatrixAlgebra
    integralRect integralRect_congr integralRect_congr_matEq integralRect_matMul integralRect_identityMat
    subst_integralRect unimodular subst_unimodular unimodular_det_unit)
 open RationalBlockTriangular
-  (subst_zeroMat matNeg subst_matNeg integralRect_matNeg matAdd subst_matAdd integralRect_matAdd
-   matAdd_congr_matEq matAdd_comm)
+  (subst_matNeg matAdd subst_matAdd integralRect_matAdd matAdd_congr_matEq matAdd_comm)
 open RationalMatrixTraceAndProjectors
   (matSub subst_matSub matSub_congr_matEq matAdd_sub_cancel matMul_sub_left matMul_sub_right)
 open RationalLocalInversion
   (scaleMat subst_scaleMat scaleMat_congr_matEq scaleMat_mul_left scaleMat_mul_right integralRect_scaleMat
    localSmithInv subst_localSmithInv localSmithInv_mul_right localSmithInv_mul_left
    unimodular_of_det_val_zero)
-open RationalLocalExceptional (subst_natVal matMul_add_left)
+open RationalLocalExceptional (matMul_add_left)
 open RationalLocalModuleLength
   (pPow subst_pPow pInvPow subst_pInvPow scaleMat_pInvPow_pPow scaleMat_pPow_pInvPow peDivRect
    subst_peDivRect peDivRect_congr_matEq peDivRect_matMul_left isModLattice subst_isModLattice modLen
@@ -87,10 +83,7 @@ private theorem subst_one {l : ℕ} (σ : Fin n → PTm l) :
 
 /-! ## Section 0: Matrix Helpers, `tiltMap`, and Strict Module-Length Characterization -/
 
-theorem integralRect_matSub {p A B M N : PTm n} (hp : Γ ⊢[PRAAx] prime p)
-    (hA : Γ ⊢[PRAAx] integralRect p A M N) (hB : Γ ⊢[PRAAx] integralRect p B M N) :
-    Γ ⊢[PRAAx] integralRect p (matSub A B M N) M N :=
-  integralRect_matAdd p A (matNeg B M N) M N hp hA (integralRect_matNeg p B M N hp hB)
+export RationalMatrixTraceAndProjectors (integralRect_matSub)
 
 theorem peDivRect_scale_integral {p e s A M N : PTm n} (hp : Γ ⊢[PRAAx] prime p)
     (hs : Γ ⊢[PRAAx] integral p s) (hA : Γ ⊢[PRAAx] peDivRect p e A M N) :
@@ -144,9 +137,9 @@ theorem tiltMap_congr {a a' Eγ Eγ' Eφ Eφ' r r' m m' : PTm n}
 
 theorem integralRect_tiltMap {p a Eγ Eφ r m : PTm n} (hp : Γ ⊢[PRAAx] prime p)
     (hEγ : Γ ⊢[PRAAx] integralRect p Eγ r m) (hEφ : Γ ⊢[PRAAx] integralRect p Eφ r m) :
-    Γ ⊢[PRAAx] integralRect p (tiltMap a Eγ Eφ r m) r m :=
-  integralRect_matSub hp
-    (integralRect_scaleMat p (scalarOfNat a) Eγ r m hp (integral_scalarOfNat p a hp) hEγ) hEφ
+    Γ ⊢[PRAAx] integralRect p (tiltMap a Eγ Eφ r m) r m := by
+  unfold tiltMap
+  ipra_mat_integral [integral_scalarOfNat p a hp]
 
 theorem matMul_tiltMap_right (C a Eγ Eφ k r m : PTm n) :
     Γ ⊢[PRAAx] matEq (matMul C (tiltMap a Eγ Eφ r m) k r m)
@@ -516,10 +509,8 @@ theorem tiltingSumLattice_maps_into_own_im (p B Eγ Eφ r m e : PTm n) (hp : Γ 
       (scaleMat_mul_right s (matMul T_a Eγ₁ r₁ r₁ m₁) L'inv r₁ m₁ m₁)
       (matEq_refl (matMul (matMul T_a Φ r₁ r₁ m₁) L'inv r₁ m₁ m₁) r₁ m₁)
     exact matEq_trans p1 (matEq_trans p2 p3)
-  have hTa : Δ ⊢[PRAAx] integralRect p₁ (matMul (matMul T_a Eφ₁ r₁ r₁ m₁) L'inv r₁ m₁ m₁) r₁ m₁ :=
-    integralRect_congr_matEq p₁ _ _ r₁ m₁ hp₁ (wellFormedRect_matMul _ _ r₁ m₁ m₁) hMainEq
-      (integralRect_matSub hp₁
-        (integralRect_scaleMat p₁ s _ r₁ m₁ hp₁ (integral_scalarOfNat p₁ (var 0) hp₁) hγIm) hDIm)
+  have hTa : Δ ⊢[PRAAx] integralRect p₁ (matMul (matMul T_a Eφ₁ r₁ r₁ m₁) L'inv r₁ m₁ m₁) r₁ m₁ := by
+    ipra_mat_integral [integral_scalarOfNat p₁ (var 0) hp₁] using hMainEq
   have hkEq := (tiltKerBody_at (Γ := Δ) p₁ B₁ Eγ₁ Eφ₁ r₁ m₁ e₁ (var 0)).eqSymm
   simpa only [Δ, L'₁, L', B'₁, B', p₁, B₁, Eγ₁, Eφ₁, r₁, m₁, e₁, Syn.shift, subst_imLattice,
     subst_tiltingSumLattice, subst_tiltSumParam] using

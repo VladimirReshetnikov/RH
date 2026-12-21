@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalMatrixIntegralityTactic
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixExpressions
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixProducts
 import IPRADerivations.Core.Chain
@@ -43,20 +44,19 @@ open RationalPrimeValuation (nonzero nonzero_left nonzero_right subst_nonzero va
 open RationalPrimeValuationOrder (value_reciprocal zle_refl zle_congr zle_add nonzero_of_rationalEq)
 open RationalMatrixAlgebra
   (matMul_replace_right identityMat subst_identityMat unimodular unimodular_det_unit integralRect
-   integralRect_matMul integralRect_identityMat integralMatrix_of_integralRect subst_integralRect matEq
-   matEq_refl matEq_symm matEq_trans subst_matEq matMul matEq_matMul matMul_congr_left matMul_congr_right
-   matMul_assoc matMul_id_right subst_matMul determinant_congr_matEq determinant_matMul
-   determinant_identityMat)
+   integralRect_matMul integralMatrix_of_integralRect subst_integralRect matEq matEq_refl matEq_symm
+   matEq_trans subst_matEq matMul matEq_matMul matMul_congr_left matMul_congr_right matMul_assoc
+   matMul_id_right subst_matMul determinant_congr_matEq determinant_matMul determinant_identityMat)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 open RationalBlockMatrices
   (subMat subst_subMat hcatMat subst_hcatMat integralRect_hcatMat vcatMat subst_vcatMat blockDiagMat
    subst_blockDiagMat determinant_blockDiag)
 open RationalBlockTriangular
-  (zeroMat subst_zeroMat matNeg subst_matNeg integralRect_matNeg matAdd subst_matAdd integralRect_matAdd
-   matAdd_congr_matEq matAdd_comm matAdd_zero_left matAdd_zero_right matEq_hcatMat matEq_vcatMat
-   matMul_zero_right matMul_vcat_left matMul_hcat_vcat blockLowerTri subst_blockLowerTri blockUpperTri
-   subst_blockUpperTri determinant_blockLowerTri_id_right determinant_blockUpperTri determinant_transpose
-   transpose_zeroMat transpose_identityMat transpose_hcatMat)
+  (zeroMat subst_zeroMat matNeg subst_matNeg matAdd subst_matAdd matAdd_congr_matEq matAdd_comm
+   matAdd_zero_left matAdd_zero_right matEq_hcatMat matEq_vcatMat matMul_zero_right matMul_vcat_left
+   matMul_hcat_vcat blockLowerTri subst_blockLowerTri blockUpperTri subst_blockUpperTri
+   determinant_blockLowerTri_id_right determinant_blockUpperTri determinant_transpose transpose_zeroMat
+   transpose_identityMat transpose_hcatMat)
 open RationalBlockPartitions (blocks block_rows lower_id_mul_blocks blocks_mul_diag)
 open RationalBlockRank (sylvester)
 open RationalMatrixTraceAndProjectors (matSub subst_matSub matAdd_sub_cancel)
@@ -83,11 +83,6 @@ private theorem zt_two_mul_add (u : ZT n) : Γ ⊢[PRAAx] (ZT.ofNat two * u).eq 
   simp only [ZT.toZ_mul, ZT.toZ_ofNat, ZT.toZ_add, two, one,
     LeanProofs.IPRA.Q.mk_succ, LeanProofs.IPRA.Q.mk_zero, map_add, map_one, map_zero]
   ring
-
-private theorem integralRect_matSub (p A B M N : PTm n) (hp : Γ ⊢[PRAAx] prime p)
-    (hA : Γ ⊢[PRAAx] integralRect p A M N) (hB : Γ ⊢[PRAAx] integralRect p B M N) :
-    Γ ⊢[PRAAx] integralRect p (matSub A B M N) M N :=
-  integralRect_matAdd p A (matNeg B M N) M N hp hA (integralRect_matNeg p B M N hp hB)
 
 private theorem mul_scaled_identity (s A M N : PTm n) :
     Γ ⊢[PRAAx] matEq (matMul A (scaleMat s (identityMat N) N N) M N N) (scaleMat s A M N) M N := by
@@ -552,21 +547,18 @@ theorem retractProj_integral (p J U D π r : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hJInt : Γ ⊢[PRAAx] integralRect p J π π)
     (hUInt : Γ ⊢[PRAAx] integralRect p U π r)
     (hDInt : Γ ⊢[PRAAx] integralRect p D π r) :
-    Γ ⊢[PRAAx] integralRect p (retractProj J U D π r) π π :=
-  integralRect_matSub p (identityMat π) (matMul (matMul U (transpose D π r) π r π) J π π π) π π hp
-    (integralRect_identityMat p π hp)
-    (integralRect_matMul p (matMul U (transpose D π r) π r π) J π π π hp
-      (integralRect_matMul p U (transpose D π r) π r π hp hUInt (integralRect_transpose p D π r hDInt))
-      hJInt)
+    Γ ⊢[PRAAx] integralRect p (retractProj J U D π r) π π := by
+  unfold retractProj
+  ipra_mat_integral
 
 theorem retractCols_integral (p J U D F π r k : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hJInt : Γ ⊢[PRAAx] integralRect p J π π)
     (hUInt : Γ ⊢[PRAAx] integralRect p U π r)
     (hDInt : Γ ⊢[PRAAx] integralRect p D π r)
     (hFInt : Γ ⊢[PRAAx] integralRect p F π k) :
-    Γ ⊢[PRAAx] integralRect p (retractCols J U D F π r k) π k :=
-  integralRect_matMul p (retractProj J U D π r) F π π k hp
-    (retractProj_integral p J U D π r hp hJInt hUInt hDInt) hFInt
+    Γ ⊢[PRAAx] integralRect p (retractCols J U D F π r k) π k := by
+  unfold retractCols
+  ipra_mat_integral [retractProj_integral p J U D π r hp hJInt hUInt hDInt]
 
 theorem retractProj_mul_U_eq_zero (J U D π r : PTm n)
     (hJsym : Γ ⊢[PRAAx] matEq (transpose J π π) J π π)

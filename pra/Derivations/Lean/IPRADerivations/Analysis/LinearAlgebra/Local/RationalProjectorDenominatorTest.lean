@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalMatrixIntegralityTactic
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalMatrixEntryBounds
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixTraceAndProjectors
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockAlgebraDeterminant
@@ -72,69 +73,52 @@ set_option maxHeartbeats 800000
 namespace LeanProofs.IPRA.Analysis.RationalProjectorDenominatorTest
 
 open_ipra
-open LeanProofs.IPRA (one two inst2 subst_inst2 congrInst2 sumF sum_zero sum_succ'
-  sum_zero_of_bounded sum_zero_elim deriveNat natEq sl nn_sl sl_def le_of_comb
-  nn_add)
+open LeanProofs.IPRA (one two inst2 subst_inst2 sumF sum_zero_elim)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs subst_zabs)
 open LeanProofs.IPRA.Foundations.MenuSurvivorAndSplitBudget
-  (firstMenuSurvivor menuTestFailCount menuSurvivorCount menuConditionedFailCount
-   sequential_menu_survivor_cascade bounded_menu_survivor_of_failure_sum_lt)
+  (firstMenuSurvivor menuTestFailCount menuSurvivorCount bounded_menu_survivor_of_failure_sum_lt)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalRowIndependence (transpose subst_transpose)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
-open RationalGaussianEmbedding (scalarZero scalarOne subst_scalarZero subst_scalarOne)
-open RationalSupMetric (numeratorOf denominatorOf subst_numeratorOf subst_denominatorOf)
-open RationalAlgebra (multiply_congr multiply_commutative multiply_associative)
+open RationalGaussianEmbedding (subst_scalarZero subst_scalarOne)
+open RationalSupMetric (numeratorOf subst_numeratorOf subst_denominatorOf)
+open RationalAlgebra (multiply_congr)
 open RationalArgmin (rationalEq subst_rationalEq)
-open RationalArithmetic (multiply recode subst_multiply multiply_guard)
-open RationalDivision (reciprocal subst_reciprocal multiply_one_left multiply_one_right
-  multiply_zero_right multiply_reciprocal_right multiply_reciprocal_left
-  rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans rationalEq_recode
-  rationalEq_multiply_congr rationalEq_zero_of_zabs_eq_zero)
+open RationalArithmetic (subst_multiply)
+open RationalDivision
+  (reciprocal subst_reciprocal multiply_one_right rationalEq_refl rationalEq_symm rationalEq_recode
+   rationalEq_zero_of_zabs_eq_zero)
 open RationalDeterminantPrimeIntegral (integral subst_integral determinant_integral)
-open RationalPrimeSumFloor (atLeast subst_atLeast floor_of_equal)
-open RationalPrimeValuation (nonzero subst_nonzero value subst_value ratio subst_ratio
-  value_ratio congr_value value_multiply)
-open RationalPrimeValuationOrder (atLeast_mono atLeast_congr_bound atLeast_zero_of_integral
-  atLeast_of_rationalEq_zero atLeast_multiply integral_ratio_zero
-  zle_refl zle_trans zle_congr nonzero_of_rationalEq nzBit subst_nzBit)
-open RationalMatrixAlgebra (cell_congr identityMat subst_identityMat identityMat_at
-  condVal_one condVal_zero isEq_self isEq_of_ne
-  wellFormedRect wellFormedRect_at wellFormedRect_matMul wellFormedRect_identityMat
-  integralRect integralRect_intro integralRect_at integralRect_congr_matEq
-  integralRect_matMul integralRect_identityMat integral_of_rationalEq subst_integralRect
-  matEq matEq_intro matEq_at matEq_refl matEq_symm matEq_trans subst_matEq
-  matMul subst_matMul matMul_congr_left matMul_congr_right matMul_assoc
-  matMul_id_left matMul_id_right subst_up_shift subst_succ_eq_shift
-  determinant_congr_matEq determinant_matMul)
-open RationalBlockTriangular (integralRect_matAdd integralRect_matNeg)
-open RationalLocalInversion (scaleMat subst_scaleMat scaleMat_at wellFormedRect_scaleMat
-  scaleMat_congr_matEq scaleMat_mul_left scaleMat_mul_right scaleMat_scaleMat scaleMat_one
-  integralRect_scaleMat ratSmithInv subst_ratSmithInv ratSmithInv_mul_right ratSmithInv_mul_left)
-open RationalLocalOptimalCarry (integralRect_transpose transpose_congr_matEq transpose_matMul)
-open RationalLocalExceptional (matInv_unique adjMat subst_adjMat adjMat_mul_right adjMat_mul_left
-  integralRect_adjMat scaled_inv_sandwich_integral_iff symmProj symmProj_den_iff_adj_div)
+open RationalPrimeSumFloor (atLeast subst_atLeast)
+open RationalPrimeValuation (nonzero subst_nonzero value subst_value ratio subst_ratio congr_value)
+open RationalPrimeValuationOrder
+  (atLeast_zero_of_integral atLeast_of_rationalEq_zero integral_ratio_zero zle_congr nonzero_of_rationalEq
+   nzBit subst_nzBit)
+open RationalMatrixAlgebra
+  (cell_congr identityMat subst_identityMat integralRect integralRect_congr_matEq subst_integralRect matEq
+   matEq_refl matEq_symm matEq_trans subst_matEq matMul subst_matMul matMul_congr_left matMul_congr_right
+   matMul_assoc matMul_id_left matMul_id_right determinant_congr_matEq)
+open RationalLocalInversion
+  (scaleMat subst_scaleMat scaleMat_at wellFormedRect_scaleMat scaleMat_congr_matEq scaleMat_mul_left
+   scaleMat_mul_right ratSmithInv subst_ratSmithInv ratSmithInv_mul_right)
+open RationalLocalExceptional (matInv_unique adjMat subst_adjMat integralRect_adjMat symmProj)
 open RationalLocalTiltingDescent (scaleMat_sub)
 open RationalPositiveDefiniteInverse (ratInv subst_ratInv ratInv_mul_right ratInv_mul_left
   quadForm subst_quadForm)
-open RationalMatrixTraceAndProjectors (matSub subst_matSub matSub_congr_matEq
-  metricGram subst_metricGram metricProjector subst_metricProjector
-  metricComplementProjector subst_metricComplementProjector)
+open RationalMatrixTraceAndProjectors
+  (subst_matSub metricGram subst_metricGram metricProjector subst_metricProjector metricComplementProjector
+   subst_metricComplementProjector)
 open RationalLoewnerAndFischer (determinant_one)
-open RationalStarAlgebraTraceForm (regRep algNorm basisTraceGram subst_basisTraceGram
-  traceForm subst_traceForm starAdjoint subst_starAdjoint determinant_traceForm isStarAlg)
-open RationalBlockAlgebraDeterminant (isRatField isBlockAlgMat isBlockHermitian
-  blockAlgDetCoords determinant_eq_algNorm_blockAlgDet val_determinant_eq_val_algNorm
-  val_determinant_traceForm_blockAlgMat traceForm_pullback_blockHermitian)
+open RationalStarAlgebraTraceForm
+  (algNorm basisTraceGram subst_basisTraceGram traceForm subst_traceForm starAdjoint subst_starAdjoint
+   isStarAlg)
+open RationalBlockAlgebraDeterminant
+  (isRatField isBlockAlgMat isBlockHermitian blockAlgDetCoords determinant_eq_algNorm_blockAlgDet
+   val_determinant_traceForm_blockAlgMat traceForm_pullback_blockHermitian)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem integralRect_matSub (p A B M N : PTm n) (hp : Γ ⊢[PRAAx] prime p)
-    (hA : Γ ⊢[PRAAx] integralRect p A M N) (hB : Γ ⊢[PRAAx] integralRect p B M N) :
-    Γ ⊢[PRAAx] integralRect p (matSub A B M N) M N :=
-  integralRect_matAdd p A _ M N hp hA (integralRect_matNeg p B M N hp hB)
 
 private theorem eq_zero_of_le_zero {x : PTm n} (h : Γ ⊢[PRAAx] le x zero) :
     Γ ⊢[PRAAx] x ≐ zero :=
@@ -267,11 +251,9 @@ theorem integralRect_metricGram (p H C N r : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     Γ ⊢[PRAAx] integralRect p G r r ⋏
       (nonzero (determinant G r) ⟶ zle (ZT.ofNat zero) (value p (determinant G r))) := by
   intro G
-  have hCt : Γ ⊢[PRAAx] integralRect p (transpose C N r) r N :=
-    integralRect_transpose p C N r hC
-  have hG : Γ ⊢[PRAAx] integralRect p G r r :=
-    integralRect_matMul p (matMul (transpose C N r) H r N N) C r N r hp
-      (integralRect_matMul p (transpose C N r) H r N N hp hCt hH) hC
+  have hG : Γ ⊢[PRAAx] integralRect p G r r := by
+    dsimp only [G, metricGram]
+    ipra_mat_integral
   have hDetInt : Γ ⊢[PRAAx] integral p (determinant G r) :=
     determinant_integral p G r hp (RationalMatrixAlgebra.integralMatrix_of_integralRect hG)
   exact .andI hG (atLeast_zero_of_integral hp hDetInt)
@@ -286,10 +268,8 @@ theorem integralRect_adjProjectorNum (p H C N r : PTm n) (hp : Γ ⊢[PRAAx] pri
   let G := metricGram H C N r
   have hG := (integralRect_metricGram p H C N r hp hH hC).andE₁
   have hAdj := integralRect_signedAdj p G r hp hG hdetG
-  have hCt := integralRect_transpose p C N r hC
-  exact integralRect_matMul p _ H N N N hp
-    (integralRect_matMul p _ (transpose C N r) N r N hp
-      (integralRect_matMul p C (signedAdj G r) N r r hp hC hAdj) hCt) hH
+  unfold adjProjectorNum
+  ipra_mat_integral
 
 /-- **Exhibited Nonvanishing Precision Bound (`sections/rh_reference.tex` line 70)**:
 If `d` is provably not divisible by `p^{e+1}` (`neg (atLeast p (ZT.ofNat (succ e)) d)`),
@@ -341,12 +321,10 @@ theorem metricProjector_and_complement_denom_of_exhibited_le (p H C N r a e : PT
   have hEntries := matEntryAtLeast_mono (ZT.ofNat_le hea)
     (matEntryAtLeast_ratio_scaleMat_of_integral a hp hAdjInt)
   have hProjInt := (metricProjector_denom_of_exhibited_precision p H C N r a e hp hExh hEntries).andE₂
-  have hIdInt : Γ ⊢[PRAAx] integralRect p (scaleMat (ratio p a zero) (identityMat N) N N) N N :=
-    integralRect_scaleMat p (ratio p a zero) (identityMat N) N N hp
-      (integral_ratio_zero p a hp) (integralRect_identityMat p N hp)
-  have hSub := scaleMat_sub (Γ := Γ) (ratio p a zero) (identityMat N) (metricProjector H C N r) N N
-  exact .andI hProjInt (integralRect_congr_matEq p _ _ N N hp (wellFormedRect_scaleMat _ _ _ _)
-    hSub (integralRect_matSub p _ _ N N hp hIdInt hProjInt))
+  refine .andI hProjInt ?_
+  unfold metricComplementProjector
+  ipra_mat_integral [integral_ratio_zero p a hp] using
+    (scaleMat_sub (Γ := Γ) (ratio p a zero) (identityMat N) (metricProjector H C N r) N N)
 
 /-! ## Section 3: Conjugate-Place `∗`-Hermitian Number-Field Projector Denominator Test -/
 

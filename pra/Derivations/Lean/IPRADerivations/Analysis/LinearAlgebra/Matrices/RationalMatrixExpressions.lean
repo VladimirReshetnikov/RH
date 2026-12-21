@@ -21,6 +21,24 @@ def matSub (A B M N : PTm n) : PTm n := matAdd A (matNeg B M N) M N
 
 ipra_subst matSub [subst_matAdd, subst_matNeg]
 
+open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
+open RationalMatrixAlgebra (integralRect wellFormedRect)
+open RationalBlockTriangular (integralRect_matAdd integralRect_matNeg wellFormedRect_matAdd)
+
+variable {Γ : List (Fm PTm n)}
+
+theorem integralRect_matSub {p A B M N : PTm n} (hp : Γ ⊢[PRAAx] prime p)
+    (hA : Γ ⊢[PRAAx] integralRect p A M N) (hB : Γ ⊢[PRAAx] integralRect p B M N) :
+    Γ ⊢[PRAAx] integralRect p (matSub A B M N) M N :=
+  integralRect_matAdd p A (matNeg B M N) M N hp hA (integralRect_matNeg p B M N hp hB)
+
+theorem wellFormedRect_matSub (A B M N : PTm n) :
+    Γ ⊢[PRAAx] wellFormedRect (matSub A B M N) M N :=
+  wellFormedRect_matAdd A (matNeg B M N) M N
+
+#print axioms integralRect_matSub
+#print axioms wellFormedRect_matSub
+
 end LeanProofs.IPRA.Analysis.RationalMatrixTraceAndProjectors
 
 namespace LeanProofs.IPRA.Analysis.RationalMatrixQuotient

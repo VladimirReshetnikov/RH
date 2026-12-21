@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalMatrixIntegralityTactic
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBitSelector
 import IPRADerivations.Core.Chain
 import IPRADerivations.Core.IntegerBounds
@@ -956,11 +957,6 @@ private theorem matSub_recover (A B M N : PTm n) :
       (matAdd_comm A (matSub B A M N) M N))
     (matAdd_sub_cancel B A M N))
 
-private theorem integralRect_matSub {p A B M N : PTm n} (hp : Γ ⊢[PRAAx] prime p)
-    (hA : Γ ⊢[PRAAx] integralRect p A M N) (hB : Γ ⊢[PRAAx] integralRect p B M N) :
-    Γ ⊢[PRAAx] integralRect p (matSub A B M N) M N :=
-  integralRect_matAdd p A (matNeg B M N) M N hp hA (integralRect_matNeg p B M N hp hB)
-
 private theorem peDivRect_scale_integral {p e s A M N : PTm n} (hp : Γ ⊢[PRAAx] prime p)
     (hs : Γ ⊢[PRAAx] integral p s) (hA : Γ ⊢[PRAAx] peDivRect p e A M N) :
     Γ ⊢[PRAAx] peDivRect p e (scaleMat s A M N) M N := by
@@ -1424,10 +1420,9 @@ private theorem filterRow_step_props (p U m N c i t : PTm n)
     (filterRowPrefix_succ p U m N i c t).eqTrans (condVal_zero (isEq_of_ne hne))
   have hu'Eq : Γ ⊢[PRAAx] u' ≐ uStep :=
     (filterUnitPrefix_succ p U m N i t).eqTrans (condVal_zero (isEq_of_ne hne))
-  have hwStepInt : Γ ⊢[PRAAx] integralRect p wStep one k :=
-    integralRect_matSub hp
-      (integralRect_matMul p w Λ one k k hp hwInt (integralRect_eigenDiagMat p U m N hp))
-      (integralRect_scaleMat p (scalarOfNat a_t) w one k hp (integral_scalarOfNat p a_t hp) hwInt)
+  have hwStepInt : Γ ⊢[PRAAx] integralRect p wStep one k := by
+    dsimp only [wStep]
+    ipra_mat_integral [integralRect_eigenDiagMat p U m N hp, integral_scalarOfNat p a_t hp]
   have hw'Int : Γ ⊢[PRAAx] integralRect p w' one k :=
     integralRect_congr (.eqRefl p) hw'Eq.eqSymm (.eqRefl one) (.eqRefl k) hwStepInt
   have hStepVDiv : Γ ⊢[PRAAx] peDivRect p one (matMul wStep V one k m) one m := by
