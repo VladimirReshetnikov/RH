@@ -52,7 +52,7 @@ open RationalMatrixAlgebra
    determinant_matMul)
 open RationalPrimeIntegralSum (integral_of_nonnegative)
 open RationalPrimeSumFloor (atLeast subst_atLeast scale_iff)
-open RationalPrimeValuation (nonzero subst_nonzero value subst_value ratio subst_ratio
+open RationalPrimeValuation (nonzero nonzero_right subst_nonzero value subst_value ratio subst_ratio
   value_ratio congr_value value_multiply)
 open RationalPrimeValuationOrder
   (clearExp subst_clearExp clearExp_integral value_reciprocal atLeast_mono zle_refl zle_congr zle_add
@@ -68,7 +68,7 @@ open RationalLocalSmith (minNat subst_minNat minNat_le_left minNat_le_right minN
   isDiagMat isDiagMat_at isDiagMat_intro isDiagMat_smithS
   diagProd diagProd_zero diagProd_succ subst_diagProd determinant_diag_eq_prod
   diagValBody diagValSum subst_diagValSum
-  nonzero_or_rationalEq_zero nonzero_multiply_iff
+  nonzero_or_rationalEq_zero
   local_smith_square_nonzero_iff local_smith_square_det_val)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -584,13 +584,13 @@ theorem rat_local_smith_diag_div (p A M N t i : PTm n) (hp : Γ ⊢[PRAAx] prime
   refine .andI (.impI ?_) hzeroBranch
   let Δnz := nonzero (cell S i i) :: Γ
   have hnzi' : Δnz ⊢[PRAAx] nonzero (cell S' i i) :=
-    ((nonzero_multiply_iff c (cell S' i i)).iffMp (nonzero_of_rationalEq Prf.hyp0 (rationalEq_of_eq hci.wk.eqSymm))).andE₂
+    nonzero_right (nonzero_of_rationalEq Prf.hyp0 (rationalEq_of_eq hci.wk.eqSymm))
   have hnzt : Δnz ⊢[PRAAx] nonzero (cell S t t) := by
     refine .orE (nonzero_or_rationalEq_zero (cell S t t)) Prf.hyp0 ?_
     exact not_nonzero_of_rationalEq_zero
       (.impE (hzeroBranch.wk.wk : (rationalEq (cell S t t) scalarZero :: Δnz) ⊢[PRAAx] _) Prf.hyp0) Prf.hyp1
   have hnzt' : Δnz ⊢[PRAAx] nonzero (cell S' t t) :=
-    ((nonzero_multiply_iff c (cell S' t t)).iffMp (nonzero_of_rationalEq hnzt (rationalEq_of_eq hct.wk.eqSymm))).andE₂
+    nonzero_right (nonzero_of_rationalEq hnzt (rationalEq_of_eq hct.wk.eqSymm))
   have hle' : Δnz ⊢[PRAAx] zle (value p (cell S' t t)) (value p (cell S' i i)) :=
     .impE hdiv.andE₁.wk hnzi'
   have hvt := value_multiply p c (cell S' t t) hp.wk hcnz.wk hnzt'
@@ -605,90 +605,25 @@ theorem rat_local_smith_square_det_eq (p A m : PTm n) (hp : Γ ⊢[PRAAx] prime 
     Γ ⊢[PRAAx] rationalEq (determinant (ratSmithS p A m m) m)
       (multiply (multiply (determinant (ratSmithL p A m m) m) (determinant A m))
         (determinant (ratSmithR p A m m) m)) := by
-  have h1 := determinant_congr_matEq _ _ m (rat_local_smith_factorization p A m m hp)
-  have h2 := determinant_matMul (Γ := Γ) (matMul (ratSmithL p A m m) A m m m) (ratSmithR p A m m) m
-  have h3 := rationalEq_multiply_congr (determinant_matMul (Γ := Γ) (ratSmithL p A m m) A m)
-    (rationalEq_refl (determinant (ratSmithR p A m m) m))
-  exact ipra_chain rationalEq_trans [h1, h2, h3]
+  exact RationalLocalSmith.determinant_of_two_sided_factorization (rat_local_smith_factorization p A m m hp)
 
 theorem rat_local_smith_square_nonzero_iff (p A m : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
     Γ ⊢[PRAAx] Fm.iff (nonzero (determinant A m))
       (.all (lt (var 0) (Syn.shift m) ⟶
         nonzero (cell (Syn.shift (ratSmithS p A m m)) (var 0) (var 0)))) := by
-  let S := ratSmithS p A m m
-  let L := ratSmithL p A m m
-  let R := ratSmithR p A m m
-  have hLunit := unimodular_det_unit p L (ratSmithLinv p A m m) m hp
-    (rat_local_smith_unimodular_left p A m m hp)
-  have hRunit := unimodular_det_unit p R (ratSmithRinv p A m m) m hp
-    (rat_local_smith_unimodular_right p A m m hp)
-  have hdetEq := rat_local_smith_square_det_eq p A m hp
-  have hdiagProd := determinant_diag_eq_prod S m (isDiagMat_ratSmithS p A m hp)
-  have hprodIff := RationalLocalSmith.diagProd_nonzero_iff (Γ := Γ) S m
-  refine .andI (.impI ?_) (.impI ?_)
-  · have hLA : (nonzero (determinant A m) :: Γ) ⊢[PRAAx]
-        nonzero (multiply (determinant L m) (determinant A m)) :=
-      (nonzero_multiply_iff (determinant L m) (determinant A m)).iffMpr
-        (.andI hLunit.andE₁.wk Prf.hyp0)
-    have hLAR : (nonzero (determinant A m) :: Γ) ⊢[PRAAx]
-        nonzero (multiply (multiply (determinant L m) (determinant A m)) (determinant R m)) :=
-      (nonzero_multiply_iff _ (determinant R m)).iffMpr (.andI hLA hRunit.andE₁.wk)
-    have hSdet : (nonzero (determinant A m) :: Γ) ⊢[PRAAx] nonzero (determinant S m) :=
-      nonzero_of_rationalEq hLAR hdetEq.wk
-    have hSprod : (nonzero (determinant A m) :: Γ) ⊢[PRAAx] nonzero (diagProd S m) :=
-      nonzero_of_rationalEq hSdet (rationalEq_symm hdiagProd.wk)
-    exact hprodIff.wk.iffMp hSprod
-  · have hSprod := hprodIff.wk.iffMpr Prf.hyp0
-    have hSdet := nonzero_of_rationalEq hSprod hdiagProd.wk
-    have hLAR := nonzero_of_rationalEq hSdet (rationalEq_symm hdetEq.wk)
-    have hLA := ((nonzero_multiply_iff _ (determinant R m)).iffMp hLAR).andE₁
-    exact ((nonzero_multiply_iff (determinant L m) (determinant A m)).iffMp hLA).andE₂
+  have hl := unimodular_det_unit p _ _ m hp (rat_local_smith_unimodular_left p A m m hp)
+  have hr := unimodular_det_unit p _ _ m hp (rat_local_smith_unimodular_right p A m m hp)
+  exact RationalLocalSmith.nonzero_iff_of_diagonal_factorization (rat_local_smith_square_det_eq p A m hp)
+    (isDiagMat_ratSmithS p A m hp) hl.andE₁ hr.andE₁
 
 theorem rat_local_smith_square_det_val (p A m : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hdetA : Γ ⊢[PRAAx] nonzero (determinant A m)) :
     Γ ⊢[PRAAx] nonzero (determinant (ratSmithS p A m m) m) ⋏
       ZT.eq (value p (determinant A m)) (diagValSum p (ratSmithS p A m m) m) := by
-  let S := ratSmithS p A m m
-  let L := ratSmithL p A m m
-  let R := ratSmithR p A m m
-  have hLunit := unimodular_det_unit p L (ratSmithLinv p A m m) m hp
-    (rat_local_smith_unimodular_left p A m m hp)
-  have hRunit := unimodular_det_unit p R (ratSmithRinv p A m m) m hp
-    (rat_local_smith_unimodular_right p A m m hp)
-  have hnzDiag := (rat_local_smith_square_nonzero_iff p A m hp).iffMp hdetA
-  have hSval := RationalLocalSmith.determinant_diag_val p S m hp (isDiagMat_ratSmithS p A m hp) hnzDiag
-  have hmulLA := value_multiply p (determinant L m) (determinant A m) hp hLunit.andE₁ hdetA
-  have hmulLAR := value_multiply p (multiply (determinant L m) (determinant A m))
-    (determinant R m) hp hmulLA.andE₁ hRunit.andE₁
-  have hdetEq := rat_local_smith_square_det_eq p A m hp
-  have hc := congr_value p (determinant S m)
-    (multiply (multiply (determinant L m) (determinant A m)) (determinant R m))
-    hp hmulLAR.andE₁ hdetEq
-  refine .andI hSval.andE₁ (ZT.derive ?_)
-  have eL := ZT.toZ_eq hLunit.andE₂
-  have eR := ZT.toZ_eq hRunit.andE₂
-  have e0 : ZT.toZ Γ (ZT.ofNat zero) = 0 := by
-    simp only [ZT.ofNat, ZT.toZ, Q.mk_zero, map_zero, sub_self]
-  have eLA := ZT.toZ_eq hmulLA.andE₂
-  have eLAR := ZT.toZ_eq hmulLAR.andE₂
-  have eC := ZT.toZ_eq hc.andE₂
-  have eS := ZT.toZ_eq hSval.andE₂
-  calc
-    ZT.toZ Γ (value p (determinant A m))
-        = 0 + ZT.toZ Γ (value p (determinant A m)) := by ring
-    _ = ZT.toZ Γ (value p (determinant L m)) + ZT.toZ Γ (value p (determinant A m)) := by
-          rw [eL, e0]
-    _ = ZT.toZ Γ (value p (multiply (determinant L m) (determinant A m))) := by
-          rw [eLA, ZT.toZ_add]
-    _ = ZT.toZ Γ (value p (multiply (determinant L m) (determinant A m))) + 0 := by ring
-    _ = ZT.toZ Γ (value p (multiply (determinant L m) (determinant A m))) +
-          ZT.toZ Γ (value p (determinant R m)) := by
-          rw [eR, e0]
-    _ = ZT.toZ Γ (value p (multiply (multiply (determinant L m) (determinant A m))
-          (determinant R m))) := by
-          rw [eLAR, ZT.toZ_add]
-    _ = ZT.toZ Γ (value p (determinant S m)) := eC.symm
-    _ = ZT.toZ Γ (diagValSum p S m) := eS
+  have hl := unimodular_det_unit p _ _ m hp (rat_local_smith_unimodular_left p A m m hp)
+  have hr := unimodular_det_unit p _ _ m hp (rat_local_smith_unimodular_right p A m m hp)
+  exact RationalLocalSmith.value_of_diagonal_factorization hp (rat_local_smith_square_det_eq p A m hp)
+    (isDiagMat_ratSmithS p A m hp) hl hr hdetA
 
 /-! ## Section 3: Explicit `p`-local inversion, `GL_m(ℤ_(p))`, and annihilator bound -/
 

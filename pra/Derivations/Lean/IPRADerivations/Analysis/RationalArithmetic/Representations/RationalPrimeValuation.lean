@@ -99,6 +99,16 @@ theorem nonzero_mul_iff (x y : PTm n) :
   · exact rep.wk.iffMpr (le_congr (.eqRefl _) eq.wk.eqSymm
       (RationalAlgebra.positive_product Prf.hyp0.andE₁ Prf.hyp0.andE₂))
 
+/-- A nonzero rational product has a nonzero left factor. -/
+theorem nonzero_left {a b : PTm n} (h : Γ ⊢[PRAAx] nonzero (multiply a b)) :
+    Γ ⊢[PRAAx] nonzero a :=
+  ((nonzero_mul_iff a b).iffMp h).andE₁
+
+/-- A nonzero rational product has a nonzero right factor. -/
+theorem nonzero_right {a b : PTm n} (h : Γ ⊢[PRAAx] nonzero (multiply a b)) :
+    Γ ⊢[PRAAx] nonzero b :=
+  ((nonzero_mul_iff a b).iffMp h).andE₂
+
 theorem nonzero_multiply {a b : PTm n} (ha : Γ ⊢[PRAAx] nonzero a) (hb : Γ ⊢[PRAAx] nonzero b) :
     Γ ⊢[PRAAx] nonzero (multiply a b) :=
   (nonzero_mul_iff a b).iffMpr (.andI ha hb)
@@ -106,6 +116,8 @@ theorem nonzero_multiply {a b : PTm n} (ha : Γ ⊢[PRAAx] nonzero a) (hb : Γ �
 #print axioms nonzero_iff_of_representation
 #print axioms nonzero_iff_of_rationalEq
 #print axioms nonzero_mul_iff
+#print axioms nonzero_left
+#print axioms nonzero_right
 #print axioms nonzero_multiply
 
 /-- Two positive-denominator presentations give the same signed exponent.

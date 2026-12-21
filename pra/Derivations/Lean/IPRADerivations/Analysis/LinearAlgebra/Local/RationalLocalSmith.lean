@@ -51,7 +51,8 @@ open RationalBlockMatrices (extendDiag1 subst_extendDiag1 extendDiag1_zero_zero
   determinant_extendDiag1 blockDiagMat subst_blockDiagMat
   blockDiagMat_tl blockDiagMat_tr blockDiagMat_bl blockDiagMat_br determinant_blockDiag)
 open RationalPrimeSumFloor (atLeast subst_atLeast)
-open RationalPrimeValuation (value_eq_congr nonzero subst_nonzero value subst_value congr_value value_multiply)
+open RationalPrimeValuation (value_eq_congr nonzero nonzero_left nonzero_right nonzero_multiply
+  subst_nonzero value subst_value congr_value value_multiply)
 open RationalPrimeValuationOrder (not_nonzero_of_rationalEq_zero nonzero_of_rationalEq value_one)
 open RationalScalarDeterminantGaussianEmbedding (product determinant subst_product subst_determinant
   product_zero product_succ empty_determinant)
@@ -612,8 +613,7 @@ theorem diagProd_nonzero_iff (A m : PTm n) :
             subst_succ_eq_shift] using (Prf.hyp1.wk : Δ ⊢[PRAAx] _)
         have hcell : Δ ⊢[PRAAx] nonzero (cell A₁ (var 0) (var 0)) := by
           ipra_elim hAll₁ at (var 0) with [hltm]
-        have hprod := (nonzero_multiply_iff (diagProd A₁ (var 0)) (cell A₁ (var 0) (var 0))).iffMpr
-          (.andI hih hcell)
+        have hprod := nonzero_multiply hih hcell
         exact nonzero_of_rationalEq hprod (rationalEq_of_eq (diagProd_succ A₁ (var 0)))
     ipra_elim hall at m with [le_refl m] using [invFm]
 
@@ -678,18 +678,54 @@ theorem determinant_diag_val (p A m : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   refine .andI hc.andE₁ (ZT.derive ?_)
   exact (ZT.toZ_eq hc.andE₂).trans (ZT.toZ_eq hpv.andE₂)
 
+/-- A two-sided change of basis multiplies the determinant by both outer factors. -/
+theorem determinant_of_two_sided_factorization {S L A R m : PTm n}
+    (h : Γ ⊢[PRAAx] matEq S (matMul (matMul L A m m m) R m m m) m m) :
+    Γ ⊢[PRAAx] rationalEq (determinant S m)
+      (multiply (multiply (determinant L m) (determinant A m)) (determinant R m)) :=
+  rationalEq_trans (determinant_congr_matEq _ _ m h)
+    (rationalEq_trans (determinant_matMul (matMul L A m m m) R m)
+      (rationalEq_multiply_congr (determinant_matMul L A m) (rationalEq_refl _)))
+
+/-- A diagonal determinant with nonzero outer factors detects nonvanishing of the middle factor. -/
+theorem nonzero_iff_of_diagonal_factorization {S m l a r : PTm n}
+    (hdet : Γ ⊢[PRAAx] rationalEq (determinant S m) (multiply (multiply l a) r))
+    (hdiag : Γ ⊢[PRAAx] isDiagMat S m)
+    (hl : Γ ⊢[PRAAx] nonzero l) (hr : Γ ⊢[PRAAx] nonzero r) :
+    Γ ⊢[PRAAx] Fm.iff (nonzero a)
+      (.all (lt (var 0) (Syn.shift m) ⟶ nonzero (cell (Syn.shift S) (var 0) (var 0)))) := by
+  have eq := rationalEq_trans (rationalEq_symm hdet) (determinant_diag_eq_prod S m hdiag)
+  have nz := RationalPrimeValuation.nonzero_iff_of_rationalEq eq
+  have diag := diagProd_nonzero_iff (Γ := Γ) S m
+  refine .andI (.impI ?_) (.impI ?_)
+  · exact diag.wk.iffMp (nz.wk.iffMp (nonzero_multiply (nonzero_multiply hl.wk Prf.hyp0) hr.wk))
+  · exact nonzero_right (nonzero_left (nz.wk.iffMpr (diag.wk.iffMpr Prf.hyp0)))
+
+/-- Unit outer factors leave the valuation of the middle factor equal to the diagonal sum. -/
+theorem value_of_diagonal_factorization {p S m l a r : PTm n} (hp : Γ ⊢[PRAAx] prime p)
+    (hdet : Γ ⊢[PRAAx] rationalEq (determinant S m) (multiply (multiply l a) r))
+    (hdiag : Γ ⊢[PRAAx] isDiagMat S m)
+    (hl : Γ ⊢[PRAAx] nonzero l ⋏ ZT.eq (value p l) (ZT.ofNat zero))
+    (hr : Γ ⊢[PRAAx] nonzero r ⋏ ZT.eq (value p r) (ZT.ofNat zero))
+    (ha : Γ ⊢[PRAAx] nonzero a) :
+    Γ ⊢[PRAAx] nonzero (determinant S m) ⋏ ZT.eq (value p a) (diagValSum p S m) := by
+  have nz := (nonzero_iff_of_diagonal_factorization hdet hdiag hl.andE₁ hr.andE₁).iffMp ha
+  have diag := determinant_diag_val p S m hp hdiag nz
+  have la := value_multiply p l a hp hl.andE₁ ha
+  have lar := value_multiply p _ r hp la.andE₁ hr.andE₁
+  have det := congr_value p _ _ hp lar.andE₁ hdet
+  refine .andI diag.andE₁ (ZT.derive ?_)
+  rw [← ZT.toZ_eq diag.andE₂, ZT.toZ_eq det.andE₂, ZT.toZ_eq lar.andE₂, ZT.toZ_add,
+    ZT.toZ_eq la.andE₂, ZT.toZ_add, ZT.toZ_eq hl.andE₂, ZT.toZ_eq hr.andE₂]
+  simp only [ZT.toZ_ofNat, Q.mk_zero, map_zero, _root_.zero_add, _root_.add_zero]
+
 /-- Determinant factorization for a square `m × m` matrix `A` under `p`-local Smith Normal Form. -/
 theorem local_smith_square_det_eq (p A m : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hA : Γ ⊢[PRAAx] integralRect p A m m) :
     Γ ⊢[PRAAx] rationalEq (determinant (smithS p A m m) m)
       (multiply (multiply (determinant (smithL p A m m) m) (determinant A m))
         (determinant (smithR p A m m) m)) := by
-  have hfac := local_smith_factorization p A m m hp hA
-  have h1 := determinant_congr_matEq _ _ m hfac
-  have h2 := determinant_matMul (Γ := Γ) (matMul (smithL p A m m) A m m m) (smithR p A m m) m
-  have h3 := rationalEq_multiply_congr (determinant_matMul (Γ := Γ) (smithL p A m m) A m)
-    (rationalEq_refl (determinant (smithR p A m m) m))
-  exact rationalEq_trans h1 (rationalEq_trans h2 h3)
+  exact determinant_of_two_sided_factorization (local_smith_factorization p A m m hp hA)
 
 /-- Square matrix `A` has nonzero determinant iff every diagonal entry `< m` of `smithS p A m m`
 is nonzero. -/
@@ -697,34 +733,10 @@ theorem local_smith_square_nonzero_iff (p A m : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hA : Γ ⊢[PRAAx] integralRect p A m m) :
     Γ ⊢[PRAAx] Fm.iff (nonzero (determinant A m))
       (.all (lt (var 0) (Syn.shift m) ⟶ nonzero (cell (Syn.shift (smithS p A m m)) (var 0) (var 0)))) := by
-  let S := smithS p A m m
-  let L := smithL p A m m
-  let R := smithR p A m m
-  have hLunit := unimodular_det_unit p L (smithLinv p A m m) m hp
-    (local_smith_unimodular_left p A m m hp hA)
-  have hRunit := unimodular_det_unit p R (smithRinv p A m m) m hp
-    (local_smith_unimodular_right p A m m hp hA)
-  have hdetEq := local_smith_square_det_eq p A m hp hA
-  have hdiagProd := determinant_diag_eq_prod S m (isDiagMat_smithS p A m hp hA)
-  have hprodIff := diagProd_nonzero_iff (Γ := Γ) S m
-  refine .andI (.impI ?_) (.impI ?_)
-  · have hLA : (nonzero (determinant A m) :: Γ) ⊢[PRAAx]
-        nonzero (multiply (determinant L m) (determinant A m)) :=
-      (nonzero_multiply_iff (determinant L m) (determinant A m)).iffMpr
-        (.andI hLunit.andE₁.wk Prf.hyp0)
-    have hLAR : (nonzero (determinant A m) :: Γ) ⊢[PRAAx]
-        nonzero (multiply (multiply (determinant L m) (determinant A m)) (determinant R m)) :=
-      (nonzero_multiply_iff _ (determinant R m)).iffMpr (.andI hLA hRunit.andE₁.wk)
-    have hSdet : (nonzero (determinant A m) :: Γ) ⊢[PRAAx] nonzero (determinant S m) :=
-      nonzero_of_rationalEq hLAR hdetEq.wk
-    have hSprod : (nonzero (determinant A m) :: Γ) ⊢[PRAAx] nonzero (diagProd S m) :=
-      nonzero_of_rationalEq hSdet (rationalEq_symm hdiagProd.wk)
-    exact hprodIff.wk.iffMp hSprod
-  · have hSprod := hprodIff.wk.iffMpr Prf.hyp0
-    have hSdet := nonzero_of_rationalEq hSprod hdiagProd.wk
-    have hLAR := nonzero_of_rationalEq hSdet (rationalEq_symm hdetEq.wk)
-    have hLA := ((nonzero_multiply_iff _ (determinant R m)).iffMp hLAR).andE₁
-    exact ((nonzero_multiply_iff (determinant L m) (determinant A m)).iffMp hLA).andE₂
+  have hl := unimodular_det_unit p _ _ m hp (local_smith_unimodular_left p A m m hp hA)
+  have hr := unimodular_det_unit p _ _ m hp (local_smith_unimodular_right p A m m hp hA)
+  exact nonzero_iff_of_diagonal_factorization (local_smith_square_det_eq p A m hp hA)
+    (isDiagMat_smithS p A m hp hA) hl.andE₁ hr.andE₁
 
 /-- For any `p`-integral square matrix `A` with nonzero determinant, `smithS p A m m` has nonzero
 determinant and `v_p(det A) = ∑_{i < m} v_p(cell (smithS p A m m) i i)`. -/
@@ -733,47 +745,10 @@ theorem local_smith_square_det_val (p A m : PTm n)
     (hdetA : Γ ⊢[PRAAx] nonzero (determinant A m)) :
     Γ ⊢[PRAAx] nonzero (determinant (smithS p A m m) m) ⋏
       ZT.eq (value p (determinant A m)) (diagValSum p (smithS p A m m) m) := by
-  let S := smithS p A m m
-  let L := smithL p A m m
-  let R := smithR p A m m
-  have hLunit := unimodular_det_unit p L (smithLinv p A m m) m hp
-    (local_smith_unimodular_left p A m m hp hA)
-  have hRunit := unimodular_det_unit p R (smithRinv p A m m) m hp
-    (local_smith_unimodular_right p A m m hp hA)
-  have hnzDiag := (local_smith_square_nonzero_iff p A m hp hA).iffMp hdetA
-  have hSval := determinant_diag_val p S m hp (isDiagMat_smithS p A m hp hA) hnzDiag
-  have hmulLA := value_multiply p (determinant L m) (determinant A m) hp hLunit.andE₁ hdetA
-  have hmulLAR := value_multiply p (multiply (determinant L m) (determinant A m))
-    (determinant R m) hp hmulLA.andE₁ hRunit.andE₁
-  have hdetEq := local_smith_square_det_eq p A m hp hA
-  have hc := congr_value p (determinant S m)
-    (multiply (multiply (determinant L m) (determinant A m)) (determinant R m))
-    hp hmulLAR.andE₁ hdetEq
-  refine .andI hSval.andE₁ (ZT.derive ?_)
-  have eL := ZT.toZ_eq hLunit.andE₂
-  have eR := ZT.toZ_eq hRunit.andE₂
-  have e0 : ZT.toZ Γ (ZT.ofNat zero) = 0 := by
-    simp only [ZT.ofNat, ZT.toZ, Q.mk_zero, map_zero, sub_self]
-  have eLA := ZT.toZ_eq hmulLA.andE₂
-  have eLAR := ZT.toZ_eq hmulLAR.andE₂
-  have eC := ZT.toZ_eq hc.andE₂
-  have eS := ZT.toZ_eq hSval.andE₂
-  calc
-    ZT.toZ Γ (value p (determinant A m))
-        = 0 + ZT.toZ Γ (value p (determinant A m)) := by ring
-    _ = ZT.toZ Γ (value p (determinant L m)) + ZT.toZ Γ (value p (determinant A m)) := by
-          rw [eL, e0]
-    _ = ZT.toZ Γ (value p (multiply (determinant L m) (determinant A m))) := by
-          rw [eLA, ZT.toZ_add]
-    _ = ZT.toZ Γ (value p (multiply (determinant L m) (determinant A m))) + 0 := by ring
-    _ = ZT.toZ Γ (value p (multiply (determinant L m) (determinant A m))) +
-          ZT.toZ Γ (value p (determinant R m)) := by
-          rw [eR, e0]
-    _ = ZT.toZ Γ (value p (multiply (multiply (determinant L m) (determinant A m))
-          (determinant R m))) := by
-          rw [eLAR, ZT.toZ_add]
-    _ = ZT.toZ Γ (value p (determinant S m)) := eC.symm
-    _ = ZT.toZ Γ (diagValSum p S m) := eS
+  have hl := unimodular_det_unit p _ _ m hp (local_smith_unimodular_left p A m m hp hA)
+  have hr := unimodular_det_unit p _ _ m hp (local_smith_unimodular_right p A m m hp hA)
+  exact value_of_diagonal_factorization hp (local_smith_square_det_eq p A m hp hA)
+    (isDiagMat_smithS p A m hp hA) hl hr hdetA
 
 #print axioms smithState_inv
 #print axioms local_smith_normal_form
@@ -790,6 +765,9 @@ theorem local_smith_square_det_val (p A m : PTm n)
 #print axioms diagProd_nonzero_iff
 #print axioms diagProd_val
 #print axioms determinant_diag_val
+#print axioms determinant_of_two_sided_factorization
+#print axioms nonzero_iff_of_diagonal_factorization
+#print axioms value_of_diagonal_factorization
 #print axioms local_smith_square_det_eq
 #print axioms local_smith_square_nonzero_iff
 #print axioms local_smith_square_det_val

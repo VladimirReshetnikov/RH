@@ -73,27 +73,24 @@ open RationalDivision
    add_rationalEq_congr rationalEq_add_zero_left rationalEq_add_zero_right rationalEq_add_zero_zero
    rationalEq_multiply_zero_left rationalEq_multiply_zero_right)
 open RationalDeterminantPrimeIntegral (integral integral_negative subst_integral)
-open RationalDeterminantPrimeFloor (integral_nonnegative)
 open RationalPrimeSumFloor (atLeast subst_atLeast scale_iff floor_of_equal)
-open RationalPrimeValuation
-  (nonzero subst_nonzero value subst_value ratio subst_ratio congr_value value_multiply)
+open RationalPrimeValuation (nonzero subst_nonzero value subst_value ratio subst_ratio congr_value)
 open RationalPrimeValuationOrder
   (value_one atLeast_mono atLeast_congr_bound atLeast_zero_of_integral atLeast_scalarZero
    atLeast_of_rationalEq_zero atLeast_negative atLeast_add atLeast_multiply atLeast_divide
-   integral_divide_of_le integral_divide_of_atLeast zle_refl zle_congr zle_add zle_antisymm
-   nonzero_of_rationalEq not_nonzero_of_rationalEq_zero nzBit subst_nzBit)
+   integral_divide_of_le integral_divide_of_atLeast zle_refl zle_congr zle_antisymm nonzero_of_rationalEq
+   not_nonzero_of_rationalEq_zero nzBit subst_nzBit)
 open RationalMatrixAlgebra
-  (matMul_inverse_pair_right matMul_replace_right
-   isLt isLt_congr isLt_of_lt isLt_of_le isLt_cases condVal_one condVal_zero subst_isLt cell_congr isEq_self
-   subst_succ_eq_shift identityMat subst_identityMat identityMat_at identityMat_off diagMat subst_diagMat
-   diagMat_diag diagMat_off unimodular subst_unimodular unimodular_identity unimodular_comp
-   unimodular_det_unit wellFormedRect_at wellFormedRect_matMul integralRect integralRect_intro
-   integralRect_at integralRect_congr_matEq integralRect_matMul integralRect_identityMat
-   integralRect_diagMat integralMatrix_of_integralRect subst_integralRect integral_congr integral_zero
-   integral_of_rationalEq matEq matEq_intro matEq_at matEq_refl matEq_symm matEq_trans matEq_of_eq
-   subst_matEq matMul matMul_congr_left matMul_congr_right matMul_assoc matMul_id_left matMul_id_right
-   matMul_diag_right matMul_cell_embedding qsum_single_term subst_matMul determinant_congr_matEq
-   determinant_matMul)
+  (matMul_inverse_pair_right matMul_replace_right isLt isLt_congr isLt_of_lt isLt_of_le isLt_cases
+   condVal_one condVal_zero subst_isLt cell_congr isEq_self subst_succ_eq_shift identityMat
+   subst_identityMat identityMat_at identityMat_off diagMat subst_diagMat diagMat_diag diagMat_off
+   unimodular subst_unimodular unimodular_identity unimodular_comp unimodular_det_unit wellFormedRect_at
+   wellFormedRect_matMul integralRect integralRect_intro integralRect_at integralRect_congr_matEq
+   integralRect_matMul integralRect_identityMat integralRect_diagMat subst_integralRect integral_congr
+   integral_zero integral_of_rationalEq matEq matEq_intro matEq_at matEq_refl matEq_symm matEq_trans
+   matEq_of_eq subst_matEq matMul matMul_congr_left matMul_congr_right matMul_assoc matMul_id_left
+   matMul_id_right matMul_diag_right matMul_cell_embedding qsum_single_term subst_matMul
+   determinant_congr_matEq)
 open RationalBlockMatrices
   (subMat subst_subMat subMat_at hcatMat subst_hcatMat integralRect_hcatMat vcatMat subst_vcatMat
    integralRect_vcatMat)
@@ -118,7 +115,7 @@ open RationalLocalSmith
    local_smith_unimodular_left local_smith_unimodular_right local_smith_integral local_smith_factorization
    local_smith_off_diag_zero local_smith_diag_div isDiagMat isDiagMat_intro subst_isDiagMat diagValSum
    subst_diagValSum toZ_diagValSum_zero toZ_diagValSum_succ determinant_diag_eq_prod diagProd_nonzero_iff
-   determinant_diag_val nonzero_or_rationalEq_zero nonzero_multiply_iff local_smith_square_nonzero_iff
+   determinant_diag_val nonzero_or_rationalEq_zero local_smith_square_nonzero_iff
    local_smith_square_det_val)
 open RationalLocalInversion
   (scaleMat subst_scaleMat scaleMat_at wellFormedRect_scaleMat scaleMat_congr_matEq scaleMat_mul_left
@@ -129,7 +126,7 @@ open RationalLocalLattice
   (subMat_zero_at matEq_subMat_identityMat zeroRowsFrom zeroRowsFrom_intro matMul_zeroTail_eq_leftCols
    matMul_hcat_right rowBasis
    rowLatticeVal hasFullColRank rowLatticeVal_le_of_integral_comb rowBasis_det_val rowBasisCoord
-   rowBasisCoord_integral)
+   rowBasisCoord_integral det_val_le_of_integral_left_factor)
 open RationalLocalDefect
   (integralRect_subMat matEq_subMat matEq_vcat_subMat matEq_hcat_subMat matMul_subMat_rows
    matMul_subMat_cols)
@@ -2714,24 +2711,8 @@ theorem rowLatticeVal_eq_diagValSum_smithS (p T M N : PTm n)
     have q2 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_assoc (rowBasisCoord p T M N) (subMat Linv zero zero M N) B N M N N)
     exact matEq_trans q1 q2
   have hRB := rowBasis_det_val p T M N hp hNM hrank
-  have hdetRB_eq := rationalEq_trans (determinant_congr_matEq _ _ N hRB_eq)
-    (determinant_matMul (Γ := Γ) Qmat B N)
-  have hnzQB := nonzero_of_rationalEq hRB.andE₁ (rationalEq_symm hdetRB_eq)
-  have hnzQ := ((nonzero_multiply_iff (determinant Qmat N) (determinant B N)).iffMp hnzQB).andE₁
-  have hnzB := ((nonzero_multiply_iff (determinant Qmat N) (determinant B N)).iffMp hnzQB).andE₂
-  have hmulQB := value_multiply p (determinant Qmat N) (determinant B N) hp hnzQ hnzB
-  have hcRB := congr_value p (determinant (rowBasis p T M N) N)
-    (multiply (determinant Qmat N) (determinant B N)) hp hmulQB.andE₁ hdetRB_eq
-  have hQ_nonneg := integral_nonnegative p Qmat N hp (integralMatrix_of_integralRect hQInt)
-  have hB_le : Γ ⊢[PRAAx] zle (value p (determinant B N)) (rowLatticeVal p T M N) := by
-    refine zle_congr
-      (ZT.derive (by simp only [ZT.toZ_add, ZT.toZ_ofNat, Q.mk_zero, map_zero, _root_.zero_add]))
-      (ZT.derive ?_)
-      (zle_add hQ_nonneg (zle_refl (value p (determinant B N))))
-    have e0 := ZT.toZ_eq hmulQB.andE₂
-    have e1 := ZT.toZ_eq hcRB.andE₂
-    have e2 := ZT.toZ_eq hRB.andE₂
-    rw [← e0, ← e1, e2]
+  ipra_rcases det_val_le_of_integral_left_factor hp hQInt hRB_eq hRB.andE₁ as ⟨hnzB, hbound⟩
+  have hB_le := zle_congr (ZT.eq_refl _) hRB.andE₂ hbound
   have hnzLT : Γ ⊢[PRAAx] nonzero (determinant (matMul Ltop T N M N) N) :=
     nonzero_of_rationalEq hnzB (determinant_congr_matEq _ _ N hLB_sub)
   have hLower := (rowLatticeVal_le_of_integral_comb p T Ltop M N hp hNM hLtopInt hnzLT).andE₂
@@ -2743,20 +2724,12 @@ theorem rowLatticeVal_eq_diagValSum_smithS (p T M N : PTm n)
     zle_antisymm hle_B hB_le
   have hRinv_unit := unimodular_det_unit p Rinv Rmat N hp
     (.andI hRinvInt (.andI hRInt (.andI hRinvR hRRinv)))
-  have hdetB_eq := determinant_matMul (Γ := Γ) Stop Rinv N
-  have hnzSR := nonzero_of_rationalEq hnzB (rationalEq_symm hdetB_eq)
-  have hnzStop := ((nonzero_multiply_iff (determinant Stop N) (determinant Rinv N)).iffMp hnzSR).andE₁
-  have hmulSR := value_multiply p (determinant Stop N) (determinant Rinv N) hp hnzStop hRinv_unit.andE₁
-  have hcB := congr_value p (determinant B N) (multiply (determinant Stop N) (determinant Rinv N))
-    hp hmulSR.andE₁ hdetB_eq
+  have split := det_val_split_mul hp (matEq_refl (matMul Stop Rinv N N N) N N) hnzB
+  have hnzStop := split.andE₁
   have hStop_val : Γ ⊢[PRAAx] ZT.eq (rowLatticeVal p T M N) (value p (determinant Stop N)) := by
     refine ZT.derive ?_
-    have e0 := ZT.toZ_eq hB_val
-    have e1 := ZT.toZ_eq hcB.andE₂
-    have e2 := ZT.toZ_eq hmulSR.andE₂
-    have e3 := ZT.toZ_eq hRinv_unit.andE₂
-    rw [e0, e1, e2, ZT.toZ_add, e3, ZT.toZ_ofNat]
-    simp only [Q.mk_zero, map_zero, _root_.add_zero]
+    rw [ZT.toZ_eq hB_val, ZT.toZ_eq split.andE₂.andE₂, ZT.toZ_add, ZT.toZ_eq hRinv_unit.andE₂]
+    simp only [ZT.toZ_ofNat, Q.mk_zero, map_zero, _root_.add_zero]
   have hdiagStop : Γ ⊢[PRAAx] isDiagMat Stop N := by
     refine isDiagMat_intro Stop N ?_
     let p₂ := Syn.shift (Syn.shift p); let T₂ := Syn.shift (Syn.shift T)

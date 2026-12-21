@@ -373,6 +373,19 @@ so its determinant is one. Each outer factor contributes the determinant
 of its nonidentity block. The [product rule](Matrices/RationalMatrixProducts.lean)
 therefore gives `det A · det B`, including when a block is singular or empty.
 
+### Determinants in local Smith normal form
+
+Suppose `S = L A R` is diagonal and the determinants of `L` and `R` are
+units at `p`. Then `A` is nonsingular exactly when every diagonal entry
+of `S` is nonzero. In that case the valuation of `det A` is the sum of the
+valuations of those entries. The [integral](Local/RationalLocalSmith.lean)
+and [rational](Local/RationalLocalInversion.lean) Smith proofs both apply
+`nonzero_iff_of_diagonal_factorization` and `value_of_diagonal_factorization`.
+
+For a nonsingular product `A = L B`, an integral left factor suffices for
+the inequality `vₚ(det B) ≤ vₚ(det A)`. See
+[`det_val_le_of_integral_left_factor`](Local/RationalLocalLattice.lean).
+
 ### Changing the columns of a Gram matrix
 
 For an `m × r` matrix of columns `V` and an `m × m` form `G`, the term

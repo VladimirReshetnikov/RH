@@ -1,4 +1,5 @@
 import IPRADerivations.Core.OffsetOrder
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalDeterminantValuation
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalClearing
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalDeterminantGramMatrix
 
@@ -45,6 +46,7 @@ open RationalArithmetic (multiply subst_multiply)
 open RationalDeterminantPrimeFloor (integral_nonnegative two_sided_floor)
 open RationalDeterminantPrimeIntegral (integral integralMatrix subst_integral)
 open RationalDeterminantGramMatrix (gramMatrix subst_gramMatrix gram_matrix_floor)
+open RationalDeterminantValuation (det_val_split_mul)
 open RationalDivision
   (rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans rationalEq_recode
    rationalEq_multiply_congr multiply_one_right)
@@ -68,7 +70,7 @@ open RationalPrimeValuationOrder (zle_refl zle_congr zle_add nonzero_of_rational
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 open RationalScalarPowerGaussianEmbedding (power subst_power)
 open RationalLocalSmith
-  (isDiagMat isDiagMat_intro subst_isDiagMat diagValSum subst_diagValSum nonzero_multiply_iff
+  (isDiagMat isDiagMat_intro subst_isDiagMat diagValSum subst_diagValSum
    determinant_diag_val diagProd_nonzero_iff)
 open RationalLocalInversion
   (scaleMat subst_scaleMat scaleMat_congr_matEq scaleMat_mul_left determinant_scaleMat ratSmithL
@@ -569,25 +571,29 @@ theorem rowBasis_universal_factor (p T C P M N : PTm n) (hp : Γ ⊢[PRAAx] prim
     exact matEq_trans h1 (matEq_trans h2 (matEq_trans h3 (matEq_trans h4 (matEq_trans h5 h6))))
   exact .andI hQInt hCTeq
 
+/-- An integral left factor cannot lower the determinant valuation.
+A nonsingular product also certifies that the right factor is nonsingular. -/
+theorem det_val_le_of_integral_left_factor {p A L B m : PTm n} (hp : Γ ⊢[PRAAx] prime p)
+    (hl : Γ ⊢[PRAAx] integralRect p L m m)
+    (h : Γ ⊢[PRAAx] matEq A (matMul L B m m m) m m)
+    (ha : Γ ⊢[PRAAx] nonzero (determinant A m)) :
+    Γ ⊢[PRAAx] nonzero (determinant B m) ⋏
+      zle (value p (determinant B m)) (value p (determinant A m)) := by
+  have split := det_val_split_mul hp h ha
+  have nonneg := integral_nonnegative p L m hp (integralMatrix_of_integralRect hl)
+  refine .andI split.andE₂.andE₁ (zle_congr ?_ (ZT.eq_symm split.andE₂.andE₂)
+    (zle_add nonneg (zle_refl _)))
+  exact ZT.derive (by simp only [ZT.toZ_add, ZT.toZ_ofNat, Q.mk_zero, map_zero, _root_.zero_add])
+
 theorem fullColRank_of_witness (p T C M N : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hNM : Γ ⊢[PRAAx] le N M) (hC : Γ ⊢[PRAAx] integralRect p C N M)
     (hdet : Γ ⊢[PRAAx] nonzero (determinant (matMul C T N M N) N)) :
     Γ ⊢[PRAAx] hasFullColRank p T M N := by
   let S := ratSmithS p T M N
   let Stop := subMat S zero zero N N
-  let Rinv := ratSmithRinv p T M N
-  have hfac := (rowBasis_universal_factor p T C N M N hp hNM hC).andE₂
-  let Qmat := subMat (matMul C (ratSmithLinv p T M N) N M M) zero zero N N
-  have hdet1 := rationalEq_trans (determinant_congr_matEq _ _ N hfac)
-    (determinant_matMul (Γ := Γ) Qmat (rowBasis p T M N) N)
-  have hnzProd := nonzero_of_rationalEq hdet (rationalEq_symm hdet1)
-  have hnzBasis := ((nonzero_multiply_iff (determinant Qmat N)
-    (determinant (rowBasis p T M N) N)).iffMp hnzProd).andE₂
-  have hdet2 := rationalEq_trans (determinant_congr_matEq _ _ N
-    (rowBasis_eq_topSmith_Rinv p T M N hp hNM)) (determinant_matMul (Γ := Γ) Stop Rinv N)
-  have hnzStopRinv := nonzero_of_rationalEq hnzBasis (rationalEq_symm hdet2)
-  have hnzStop := ((nonzero_multiply_iff (determinant Stop N)
-    (determinant Rinv N)).iffMp hnzStopRinv).andE₁
+  have hfac := rowBasis_universal_factor p T C N M N hp hNM hC
+  have hnzBasis := (det_val_split_mul hp hfac.andE₂ hdet).andE₂.andE₁
+  have hnzStop := (det_val_split_mul hp (rowBasis_eq_topSmith_Rinv p T M N hp hNM) hnzBasis).andE₁
   have hStopAll : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶
       nonzero (cell (Syn.shift Stop) (var 0) (var 0))) := by
     have hdp := (diagProd_nonzero_iff Stop N).iffMp
@@ -614,34 +620,9 @@ theorem rowLatticeVal_le_of_integral_comb (p T C M N : PTm n) (hp : Γ ⊢[PRAAx
       zle (rowLatticeVal p T M N) (value p (determinant (matMul C T N M N) N)) := by
   have hrank := fullColRank_of_witness p T C M N hp hNM hC hdet
   have hfac := rowBasis_universal_factor p T C N M N hp hNM hC
-  let Qmat := subMat (matMul C (ratSmithLinv p T M N) N M M) zero zero N N
-  have hdetEq := rationalEq_trans (determinant_congr_matEq _ _ N hfac.andE₂)
-    (determinant_matMul (Γ := Γ) Qmat (rowBasis p T M N) N)
-  have hnzProd := nonzero_of_rationalEq hdet (rationalEq_symm hdetEq)
-  have hnzQ : Γ ⊢[PRAAx] nonzero (determinant Qmat N) :=
-    ((nonzero_multiply_iff (determinant Qmat N) (determinant (rowBasis p T M N) N)).iffMp hnzProd).andE₁
-  have hBdet := rowBasis_det_val p T M N hp hNM hrank
-  have hvm := value_multiply p (determinant Qmat N) (determinant (rowBasis p T M N) N)
-    hp hnzQ hBdet.andE₁
-  have hvc := congr_value p (determinant (matMul C T N M N) N)
-    (multiply (determinant Qmat N) (determinant (rowBasis p T M N) N)) hp hvm.andE₁ hdetEq
-  have hQnonneg : Γ ⊢[PRAAx] zle (ZT.ofNat zero) (value p (determinant Qmat N)) :=
-    integral_nonnegative p Qmat N hp (integralMatrix_of_integralRect hfac.andE₁)
-  have hsumLe := zle_add hQnonneg (zle_refl (rowLatticeVal p T M N))
-  have hL : Γ ⊢[PRAAx] ZT.eq (ZT.ofNat zero + rowLatticeVal p T M N) (rowLatticeVal p T M N) := by
-    refine ZT.derive ?_
-    rw [ZT.toZ_add, ZT.toZ_ofNat]
-    simp only [LeanProofs.IPRA.Q.mk_zero, map_zero]
-    ring
-  have hR : Γ ⊢[PRAAx] ZT.eq (value p (determinant Qmat N) + rowLatticeVal p T M N)
-      (value p (determinant (matMul C T N M N) N)) := by
-    refine ZT.derive ?_
-    have e1 := ZT.toZ_eq hBdet.andE₂
-    have e2 := ZT.toZ_eq hvm.andE₂
-    have e3 := ZT.toZ_eq hvc.andE₂
-    rw [ZT.toZ_add] at e2 ⊢
-    linear_combination -e1 - e2 - e3
-  exact .andI hrank (zle_congr hL hR hsumLe)
+  have basis := rowBasis_det_val p T M N hp hNM hrank
+  have bound := det_val_le_of_integral_left_factor hp hfac.andE₁ hfac.andE₂ hdet
+  exact .andI hrank (zle_congr basis.andE₂ (ZT.eq_refl _) bound.andE₂)
 
 theorem rowLatticeVal_antitone (p T1 T2 E M1 M2 N : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hN1 : Γ ⊢[PRAAx] le N M1) (hN2 : Γ ⊢[PRAAx] le N M2)
@@ -806,38 +787,9 @@ theorem filteredRowCost_le_of_filtered_rows (p T Z C M N c : PTm n) (hp : Γ ⊢
       zle (filteredRowCost p T Z M N c) (value p (determinant (matMul C T N M N) N)) := by
   have hrank := fullColRank_of_witness p T C M N hp hNM hC hdet
   have hfac := filteredRowBasis_universal_factor p T Z C N M N c hp hNM hC hCTZ
-  let D0 := rowBasis p T M N
-  let Q0 := subMat (matMul C (ratSmithLinv p T M N) N M M) zero zero N N
-  let Qmat := matMul (matMul Q0 (ratSmithLinv p (matMul D0 Z N N c) N c) N N N)
-    (clearDiagInvMat p (matMul D0 Z N N c) N c N) N N N
-  let Dfilt := filteredRowBasis p T Z M N c
-  have hdetEq := rationalEq_trans (determinant_congr_matEq _ _ N hfac.andE₂)
-    (determinant_matMul (Γ := Γ) Qmat Dfilt N)
-  have hnzProd := nonzero_of_rationalEq hdet (rationalEq_symm hdetEq)
-  have hnzQ : Γ ⊢[PRAAx] nonzero (determinant Qmat N) :=
-    ((nonzero_multiply_iff (determinant Qmat N) (determinant Dfilt N)).iffMp hnzProd).andE₁
-  have hDdet := filteredRowBasis_det_val p T Z M N c hp hNM hrank
-  have hvm := value_multiply p (determinant Qmat N) (determinant Dfilt N) hp hnzQ hDdet.andE₁
-  have hvc := congr_value p (determinant (matMul C T N M N) N)
-    (multiply (determinant Qmat N) (determinant Dfilt N)) hp hvm.andE₁ hdetEq
-  have hQnonneg : Γ ⊢[PRAAx] zle (ZT.ofNat zero) (value p (determinant Qmat N)) :=
-    integral_nonnegative p Qmat N hp (integralMatrix_of_integralRect hfac.andE₁)
-  have hsumLe := zle_add hQnonneg (zle_refl (filteredRowCost p T Z M N c))
-  have hL : Γ ⊢[PRAAx] ZT.eq (ZT.ofNat zero + filteredRowCost p T Z M N c)
-      (filteredRowCost p T Z M N c) := by
-    refine ZT.derive ?_
-    rw [ZT.toZ_add, ZT.toZ_ofNat]
-    simp only [LeanProofs.IPRA.Q.mk_zero, map_zero]
-    ring
-  have hR : Γ ⊢[PRAAx] ZT.eq (value p (determinant Qmat N) + filteredRowCost p T Z M N c)
-      (value p (determinant (matMul C T N M N) N)) := by
-    refine ZT.derive ?_
-    have e1 := ZT.toZ_eq hDdet.andE₂
-    have e2 := ZT.toZ_eq hvm.andE₂
-    have e3 := ZT.toZ_eq hvc.andE₂
-    rw [ZT.toZ_add] at e2 ⊢
-    linear_combination -e1 - e2 - e3
-  exact .andI hrank (zle_congr hL hR hsumLe)
+  have basis := filteredRowBasis_det_val p T Z M N c hp hNM hrank
+  have bound := det_val_le_of_integral_left_factor hp hfac.andE₁ hfac.andE₂ hdet
+  exact .andI hrank (zle_congr basis.andE₂ (ZT.eq_refl _) bound.andE₂)
 
 /-- Lemma `lm:lem:rows` (exact valuation): any `ℤ_(p)`-basis of `L^Z(T)` has determinant valuation
 equal to `t_p(T, Z)`. -/
@@ -851,36 +803,10 @@ theorem filteredRowCost_eq_of_basis (p T Z C Q' M N c : PTm n) (hp : Γ ⊢[PRAA
     Γ ⊢[PRAAx] ZT.eq (value p (determinant (matMul C T N M N) N))
       (filteredRowCost p T Z M N c) := by
   have hlow := filteredRowCost_le_of_filtered_rows p T Z C M N c hp hNM hC hCTZ hdet
-  let Dfilt := filteredRowBasis p T Z M N c
-  have hDdet := filteredRowBasis_det_val p T Z M N c hp hNM hlow.andE₁
-  have hdetEq := rationalEq_trans (determinant_congr_matEq _ _ N hspan)
-    (determinant_matMul (Γ := Γ) Q' (matMul C T N M N) N)
-  have hnzProd := nonzero_of_rationalEq hDdet.andE₁ (rationalEq_symm hdetEq)
-  have hnzQ' : Γ ⊢[PRAAx] nonzero (determinant Q' N) :=
-    ((nonzero_multiply_iff (determinant Q' N) (determinant (matMul C T N M N) N)).iffMp hnzProd).andE₁
-  have hvm := value_multiply p (determinant Q' N) (determinant (matMul C T N M N) N)
-    hp hnzQ' hdet
-  have hvc := congr_value p (determinant Dfilt N)
-    (multiply (determinant Q' N) (determinant (matMul C T N M N) N)) hp hvm.andE₁ hdetEq
-  have hQnonneg : Γ ⊢[PRAAx] zle (ZT.ofNat zero) (value p (determinant Q' N)) :=
-    integral_nonnegative p Q' N hp (integralMatrix_of_integralRect hQ')
-  have hsumLe := zle_add hQnonneg (zle_refl (value p (determinant (matMul C T N M N) N)))
-  have hL : Γ ⊢[PRAAx] ZT.eq (ZT.ofNat zero + value p (determinant (matMul C T N M N) N))
-      (value p (determinant (matMul C T N M N) N)) := by
-    refine ZT.derive ?_
-    rw [ZT.toZ_add, ZT.toZ_ofNat]
-    simp only [LeanProofs.IPRA.Q.mk_zero, map_zero]
-    ring
-  have hR : Γ ⊢[PRAAx] ZT.eq (value p (determinant Q' N) + value p (determinant (matMul C T N M N) N))
-      (filteredRowCost p T Z M N c) := by
-    refine ZT.derive ?_
-    have e1 := ZT.toZ_eq hDdet.andE₂
-    have e2 := ZT.toZ_eq hvm.andE₂
-    have e3 := ZT.toZ_eq hvc.andE₂
-    rw [ZT.toZ_add] at e2 ⊢
-    linear_combination e1 - e2 - e3
-  have hup := zle_congr hL hR hsumLe
-  exact RationalPrimeValuationOrder.zle_antisymm hup hlow.andE₂
+  have basis := filteredRowBasis_det_val p T Z M N c hp hNM hlow.andE₁
+  have bound := det_val_le_of_integral_left_factor hp hQ' hspan basis.andE₁
+  exact RationalPrimeValuationOrder.zle_antisymm
+    (zle_congr (ZT.eq_refl _) basis.andE₂ bound.andE₂) hlow.andE₂
 
 theorem filteredRowCost_antitone (p T1 T2 Z E M1 M2 N c : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hN1 : Γ ⊢[PRAAx] le N M1) (hN2 : Γ ⊢[PRAAx] le N M2)
@@ -1069,6 +995,7 @@ theorem stack_gram_floor (p H T Y Z U M u c : PTm n) (g k e t : ZT n) (hp : Γ �
 #print axioms rowBasis_span_eq
 #print axioms rowBasis_det_val
 #print axioms rowBasis_universal_factor
+#print axioms det_val_le_of_integral_left_factor
 #print axioms rowLatticeVal_le_of_integral_comb
 #print axioms rowLatticeVal_vcat_le_top
 #print axioms auxClearCost_eq_clearCost_TZ
