@@ -71,18 +71,15 @@ open RationalMatrixAlgebra
    subst_diagMat diagMat_diag matEq subst_matEq matEq_intro matEq_at matEq_refl matEq_symm matEq_trans
    matMul subst_matMul matEq_matMul matMul_congr_left matMul_congr_right matMul_assoc matMul_id_left
    matMul_id_right)
-open RationalBlockMatrices (subMat subst_subMat subMat_at
-  hcatMat vcatMat subst_vcatMat vcatMat_top vcatMat_bot
-  blockDiagMat subst_blockDiagMat blockDiagMat_tl blockDiagMat_tr blockDiagMat_bl blockDiagMat_br)
-open RationalBlockTriangular (zeroMat subst_zeroMat zeroMat_at
-  matNeg subst_matNeg matNeg_at matNeg_congr_matEq
-  matAdd subst_matAdd matAdd_at matAdd_congr_matEq
-  matAdd_zero_left matAdd_zero_right matAdd_neg_cancel matAdd_comm matAdd_assoc
-  matEq_hcatMat matEq_vcatMat
-  matMul_zero_left matMul_zero_right matMul_vcat_left matMul_hcat_vcat
-  transpose_zeroMat transpose_identityMat transpose_vcatMat
-  blockLowerTri blockUpperTri subst_blockUpperTri
-  blockUpperTri_tl blockUpperTri_tr blockUpperTri_bl blockUpperTri_br)
+open RationalBlockMatrices
+  (subMat subst_subMat subMat_at hcatMat vcatMat subst_vcatMat vcatMat_top vcatMat_bot blockDiagMat
+   subst_blockDiagMat)
+open RationalBlockTriangular
+  (zeroMat subst_zeroMat zeroMat_at matNeg subst_matNeg matNeg_at matNeg_congr_matEq matAdd subst_matAdd
+   matAdd_at matAdd_congr_matEq matAdd_zero_left matAdd_zero_right matAdd_neg_cancel matAdd_comm
+   matAdd_assoc matEq_hcatMat matEq_vcatMat matMul_zero_left matMul_zero_right matMul_vcat_left
+   matMul_hcat_vcat transpose_zeroMat transpose_identityMat transpose_vcatMat blockLowerTri blockUpperTri
+   subst_blockUpperTri)
 open RationalBlockSchur (blockSchur matEq_vcat_hcat_subMat matMul_blockLowerTri_schur)
 open RationalKroneckerProduct (matKron matKron_at kron_quo_lt lt_factor_right
   metricGram_matKron nonzero_determinant_matKron matKron_congr_matEq)
@@ -514,31 +511,8 @@ theorem symmetric_blockDiagMat (A B p q : PTm n)
 /-! ## Section 2: Block Quadratic-Form Splitting & Schur Completing-the-Square Identity -/
 
 theorem matEq_blockDiagMat_blockUpperTri (A B p q : PTm n) :
-    Γ ⊢[PRAAx] matEq (blockDiagMat A B p q) (blockUpperTri A (zeroMat p q) B p q) (p + q) (p + q) := by
-  refine matEq_intro _ _ (p + q) (p + q) ?_
-  let A₂ := Syn.shift (Syn.shift A); let B₂ := Syn.shift (Syn.shift B)
-  let p₂ := Syn.shift (Syn.shift p); let q₂ := Syn.shift (Syn.shift q)
-  let i : PTm (n + 2) := var 1; let j : PTm (n + 2) := var 0
-  let Δ := lt j (p₂ + q₂) :: lt i (p₂ + q₂) :: Γ.map (Fm.shift ∘ Fm.shift)
-  have eq : Δ ⊢[PRAAx]
-      cell (blockDiagMat A₂ B₂ p₂ q₂) i j ≐ cell (blockUpperTri A₂ (zeroMat p₂ q₂) B₂ p₂ q₂) i j := by
-    refine .orE (lt_or_le i p₂) ?_ ?_
-    · refine .orE (lt_or_le j p₂) ?_ ?_
-      · exact (blockDiagMat_tl A₂ B₂ p₂ q₂ i j Prf.hyp0.wk Prf.hyp0).eqTrans
-          (blockUpperTri_tl A₂ (zeroMat p₂ q₂) B₂ p₂ q₂ i j Prf.hyp0.wk Prf.hyp0).eqSymm
-      · have hjq : (le p₂ j :: lt i p₂ :: Δ) ⊢[PRAAx] lt (PTm.monus j p₂) q₂ :=
-          Order.monus_lt_of_le_of_lt_add Prf.hyp0 Prf.hyp0.wk.wk
-        exact (blockDiagMat_tr A₂ B₂ p₂ q₂ i j Prf.hyp0.wk Prf.hyp0 Prf.hyp0.wk.wk).eqTrans
-          ((zeroMat_at p₂ q₂ i (PTm.monus j p₂) Prf.hyp0.wk hjq).eqSymm.eqTrans
-            (blockUpperTri_tr A₂ (zeroMat p₂ q₂) B₂ p₂ q₂ i j Prf.hyp0.wk Prf.hyp0 Prf.hyp0.wk.wk).eqSymm)
-    · refine .orE (lt_or_le j p₂) ?_ ?_
-      · exact (blockDiagMat_bl A₂ B₂ p₂ q₂ i j Prf.hyp0.wk Prf.hyp1.wk.wk Prf.hyp0).eqTrans
-          (blockUpperTri_bl A₂ (zeroMat p₂ q₂) B₂ p₂ q₂ i j Prf.hyp0.wk Prf.hyp1.wk.wk Prf.hyp0).eqSymm
-      · exact (blockDiagMat_br A₂ B₂ p₂ q₂ i j Prf.hyp0.wk Prf.hyp1.wk.wk Prf.hyp0 Prf.hyp0.wk.wk).eqTrans
-          (blockUpperTri_br A₂ (zeroMat p₂ q₂) B₂ p₂ q₂ i j Prf.hyp0.wk Prf.hyp1.wk.wk
-            Prf.hyp0 Prf.hyp0.wk.wk).eqSymm
-  simpa only [Δ, A₂, B₂, p₂, q₂, i, j, Syn.shift, subst_blockDiagMat, subst_blockUpperTri,
-    subst_zeroMat, PTm.subst_add] using rationalEq_of_eq eq
+    Γ ⊢[PRAAx] matEq (blockDiagMat A B p q) (blockUpperTri A (zeroMat p q) B p q) (p + q) (p + q) :=
+  RationalBlockPartitions.block_rows A B p q
 
 theorem matMul_blockUpperTri_vcat (A₁₁ A₁₂ A₂₂ X Y p q N : PTm n) :
     Γ ⊢[PRAAx] matEq
@@ -585,73 +559,55 @@ theorem quadForm_blockDiagMat (A B x y p q : PTm n) :
     (RationalBorderMetric.cross_vcat A B x y x y p q one one) zero_lt_one zero_lt_one)
     (rationalEq_of_eq (matAdd_at _ _ one one zero zero zero_lt_one zero_lt_one))
 
+/-- Padding on the bottom restricts a bilinear form to the leading principal block. -/
+theorem bilinearForm_vcat_zero_bot (M x y p q : PTm n) :
+    Γ ⊢[PRAAx] rationalEq
+      (bilinearForm M (vcatMat x (zeroMat q one) p q one) (vcatMat y (zeroMat q one) p q one) (p + q))
+      (bilinearForm (subMat M zero zero p p) x y p) := by
+  let X := transpose x p one
+  have ht := matEq_trans (transpose_vcatMat (Γ := Γ) x (zeroMat q one) p q one)
+    (matEq_hcatMat (matEq_refl X one p) (transpose_zeroMat q one))
+  have row := matEq_trans (matEq_matMul ht (matEq_vcat_hcat_subMat M p q))
+    (RationalBlockPartitions.product_row X (zeroMat one q) (subMat M zero zero p p)
+      (subMat M zero p p q) (subMat M p zero q p) (subMat M p p q q) one p q p q)
+  unfold bilinearForm
+  refine matEq_at ?_ zero_lt_one zero_lt_one
+  exact ipra_chain matEq_trans [matMul_congr_left _ one (p+q) one row,
+    matMul_hcat_vcat _ _ y (zeroMat q one) one p q one,
+    matAdd_congr_matEq (matEq_refl _ one one) (matMul_zero_right one q one _),
+    matAdd_zero_right _ one one, matMul_congr_left y one p one
+      (matEq_trans (matAdd_congr_matEq (matEq_refl _ one p)
+        (matMul_zero_left one q p (subMat M p zero q p))) (matAdd_zero_right _ one p))]
+
+/-- Padding on the top restricts a bilinear form to the trailing principal block. -/
+theorem bilinearForm_vcat_zero_top (M x y p q : PTm n) :
+    Γ ⊢[PRAAx] rationalEq
+      (bilinearForm M (vcatMat (zeroMat p one) x p q one) (vcatMat (zeroMat p one) y p q one) (p + q))
+      (bilinearForm (subMat M p p q q) x y q) := by
+  let X := transpose x q one
+  have ht := matEq_trans (transpose_vcatMat (Γ := Γ) (zeroMat p one) x p q one)
+    (matEq_hcatMat (transpose_zeroMat p one) (matEq_refl X one q))
+  have row := matEq_trans (matEq_matMul ht (matEq_vcat_hcat_subMat M p q))
+    (RationalBlockPartitions.product_row (zeroMat one p) X (subMat M zero zero p p)
+      (subMat M zero p p q) (subMat M p zero q p) (subMat M p p q q) one p q p q)
+  unfold bilinearForm
+  refine matEq_at ?_ zero_lt_one zero_lt_one
+  exact ipra_chain matEq_trans [matMul_congr_left _ one (p+q) one row,
+    matMul_hcat_vcat _ _ (zeroMat p one) y one p q one,
+    matAdd_congr_matEq (matMul_zero_right one p one _) (matEq_refl _ one one),
+    matAdd_zero_left _ one one, matMul_congr_left y one q one
+      (matEq_trans (matAdd_congr_matEq (matMul_zero_left one p q (subMat M zero p p q))
+        (matEq_refl _ one q)) (matAdd_zero_left _ one q))]
+
 theorem quadForm_vcat_zero_bot (M x p q : PTm n) :
     Γ ⊢[PRAAx] rationalEq (quadForm M (vcatMat x (zeroMat q one) p q one) (p + q))
-      (quadForm (subMat M zero zero p p) x p) := by
-  let z := zeroMat q one
-  let v := vcatMat x z p q one
-  let M₁₁ := subMat M zero zero p p; let M₁₂ := subMat M zero p p q
-  let M₂₁ := subMat M p zero q p; let M₂₂ := subMat M p p q q
-  have hMv : Γ ⊢[PRAAx] matEq (matMul M v (p + q) (p + q) one)
-      (vcatMat (matMul M₁₁ x p p one) (matMul M₂₁ x q p one) p q one) (p + q) one := by
-    have m1 : Γ ⊢[PRAAx] _ := matMul_congr_left v (p + q) (p + q) one (matEq_vcat_hcat_subMat M p q)
-    have m2 : Γ ⊢[PRAAx] _ := matMul_vcat_left (hcatMat M₁₁ M₁₂ p p q) (hcatMat M₂₁ M₂₂ q p q) v p q (p + q) one
-    have mT : Γ ⊢[PRAAx] _ := matEq_trans (matMul_hcat_vcat M₁₁ M₁₂ x z p p q one)
-      (matEq_trans (matAdd_congr_matEq (matEq_refl _ p one) (matMul_zero_right p q one M₁₂))
-        (matAdd_zero_right _ p one))
-    have mB : Γ ⊢[PRAAx] _ := matEq_trans (matMul_hcat_vcat M₂₁ M₂₂ x z q p q one)
-      (matEq_trans (matAdd_congr_matEq (matEq_refl _ q one) (matMul_zero_right q q one M₂₂))
-        (matAdd_zero_right _ q one))
-    exact ipra_chain matEq_trans [m1, m2, matEq_vcatMat mT mB]
-  have hFull : Γ ⊢[PRAAx] matEq
-      (matMul (matMul (transpose v (p + q) one) M one (p + q) (p + q)) v one (p + q) one)
-      (matMul (transpose x p one) (matMul M₁₁ x p p one) one p one) one one := by
-    have a1 : Γ ⊢[PRAAx] _ := matMul_assoc (transpose v (p + q) one) M v one (p + q) (p + q) one
-    have a2 := matEq_matMul (transpose_vcatMat x z p q one) hMv
-    have a3 : Γ ⊢[PRAAx] _ := matMul_hcat_vcat (transpose x p one) (transpose z q one)
-      (matMul M₁₁ x p p one) (matMul M₂₁ x q p one) one p q one
-    have a4 : Γ ⊢[PRAAx] _ := matMul_congr_left (matMul M₂₁ x q p one) one q one (transpose_zeroMat q one)
-    have a5 : Γ ⊢[PRAAx] _ := matEq_trans (matAdd_congr_matEq
-      (matEq_refl (matMul (transpose x p one) (matMul M₁₁ x p p one) one p one) one one)
-      (matEq_trans a4 (matMul_zero_left one q one (matMul M₂₁ x q p one))))
-      (matAdd_zero_right (matMul (transpose x p one) (matMul M₁₁ x p p one) one p one) one one)
-    exact ipra_chain matEq_trans [a1, a2, a3, a5]
-  exact rationalEq_trans (matEq_at hFull zero_lt_one zero_lt_one)
-    (matEq_at (matEq_symm (matMul_assoc (transpose x p one) M₁₁ x one p p one)) zero_lt_one zero_lt_one)
+      (quadForm (subMat M zero zero p p) x p) :=
+  bilinearForm_vcat_zero_bot M x x p q
 
 theorem quadForm_vcat_zero_top (M y p q : PTm n) :
     Γ ⊢[PRAAx] rationalEq (quadForm M (vcatMat (zeroMat p one) y p q one) (p + q))
-      (quadForm (subMat M p p q q) y q) := by
-  let z := zeroMat p one
-  let v := vcatMat z y p q one
-  let M₁₁ := subMat M zero zero p p; let M₁₂ := subMat M zero p p q
-  let M₂₁ := subMat M p zero q p; let M₂₂ := subMat M p p q q
-  have hMv : Γ ⊢[PRAAx] matEq (matMul M v (p + q) (p + q) one)
-      (vcatMat (matMul M₁₂ y p q one) (matMul M₂₂ y q q one) p q one) (p + q) one := by
-    have m1 : Γ ⊢[PRAAx] _ := matMul_congr_left v (p + q) (p + q) one (matEq_vcat_hcat_subMat M p q)
-    have m2 : Γ ⊢[PRAAx] _ := matMul_vcat_left (hcatMat M₁₁ M₁₂ p p q) (hcatMat M₂₁ M₂₂ q p q) v p q (p + q) one
-    have mT : Γ ⊢[PRAAx] _ := matEq_trans (matMul_hcat_vcat M₁₁ M₁₂ z y p p q one)
-      (matEq_trans (matAdd_congr_matEq (matMul_zero_right p p one M₁₁) (matEq_refl _ p one))
-        (matAdd_zero_left _ p one))
-    have mB : Γ ⊢[PRAAx] _ := matEq_trans (matMul_hcat_vcat M₂₁ M₂₂ z y q p q one)
-      (matEq_trans (matAdd_congr_matEq (matMul_zero_right q p one M₂₁) (matEq_refl _ q one))
-        (matAdd_zero_left _ q one))
-    exact ipra_chain matEq_trans [m1, m2, matEq_vcatMat mT mB]
-  have hFull : Γ ⊢[PRAAx] matEq
-      (matMul (matMul (transpose v (p + q) one) M one (p + q) (p + q)) v one (p + q) one)
-      (matMul (transpose y q one) (matMul M₂₂ y q q one) one q one) one one := by
-    have a1 : Γ ⊢[PRAAx] _ := matMul_assoc (transpose v (p + q) one) M v one (p + q) (p + q) one
-    have a2 := matEq_matMul (transpose_vcatMat z y p q one) hMv
-    have a3 : Γ ⊢[PRAAx] _ := matMul_hcat_vcat (transpose z p one) (transpose y q one)
-      (matMul M₁₂ y p q one) (matMul M₂₂ y q q one) one p q one
-    have a4 : Γ ⊢[PRAAx] _ := matMul_congr_left (matMul M₁₂ y p q one) one p one (transpose_zeroMat p one)
-    have a5 : Γ ⊢[PRAAx] _ := matEq_trans (matAdd_congr_matEq
-      (matEq_trans a4 (matMul_zero_left one p one (matMul M₁₂ y p q one)))
-      (matEq_refl (matMul (transpose y q one) (matMul M₂₂ y q q one) one q one) one one))
-      (matAdd_zero_left (matMul (transpose y q one) (matMul M₂₂ y q q one) one q one) one one)
-    exact ipra_chain matEq_trans [a1, a2, a3, a5]
-  exact rationalEq_trans (matEq_at hFull zero_lt_one zero_lt_one)
-    (matEq_at (matEq_symm (matMul_assoc (transpose y q one) M₂₂ y one q q one)) zero_lt_one zero_lt_one)
+      (quadForm (subMat M p p q q) y q) :=
+  bilinearForm_vcat_zero_top M y y p q
 
 /-- Schur lift vector `vcatMat (-M₁₁⁻¹ M₁₂ y) y p q one`. -/
 def schurLiftVec (M p q y : PTm n) : PTm n :=
@@ -1236,6 +1192,8 @@ theorem positivePivots_weightedTraceMetric (w T v h : PTm n)
 #print axioms matMul_blockUpperTri
 #print axioms transpose_blockUpperTri
 #print axioms quadForm_blockDiagMat
+#print axioms bilinearForm_vcat_zero_bot
+#print axioms bilinearForm_vcat_zero_top
 #print axioms quadForm_vcat_zero_bot
 #print axioms quadForm_vcat_zero_top
 #print axioms subMat_bot_left_eq_transpose

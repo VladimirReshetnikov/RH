@@ -13,7 +13,8 @@ namespace LeanProofs.IPRA.Analysis.RationalIntegralProjection
 
 open_ipra
 open RationalBlockMatrices (hcatMat vcatMat subMat)
-open RationalBlockTriangular (matNeg zeroMat matMul_hcat_vcat matAdd_comm matAdd_congr_matEq matEq_hcatMat)
+open RationalBlockPartitions (product_row_id)
+open RationalBlockTriangular (matNeg zeroMat matAdd matAdd_comm matEq_hcatMat)
 open RationalLocalDefect (matEq_hcat_subMat matEq_eq_matNeg_of_matAdd_zero)
 open RationalLocalExceptional (matMul_neg_right)
 open RationalLocalLattice (matMul_hcat_right)
@@ -21,18 +22,21 @@ open RationalMatrixAlgebra
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {P U b m j k : PTm n}
 
+/-- With a prescribed identity tail, the last columns are the constant term. -/
+theorem mul_columns_with_identity (P U b j k : PTm n) :
+    Γ ⊢[PRAAx] matEq (matMul P (vcatMat U (identityMat k) j k k) b (j+k) k)
+      (matAdd (subMat P zero j b k) (matMul (subMat P zero zero b j) U b j k) b k) b k :=
+  ipra_chain matEq_trans [matMul_congr_left _ b (j+k) k (matEq_hcat_subMat P b j k),
+    product_row_id _ _ U b j k, matAdd_comm _ _ b k]
+
 theorem factor_of_kernel_tail
     (ker : Γ ⊢[PRAAx] matEq (matMul P (vcatMat U (identityMat k) j k k) b (j+k) k)
       (zeroMat b k) b k) :
     Γ ⊢[PRAAx] matEq (matMul (subMat P zero zero b j)
       (hcatMat (identityMat j) (matNeg U j k) j j k) b j (j+k)) P b (j+k) := by
   let A := subMat P zero zero b j
-  let B := subMat P zero j b k
   have split := matEq_hcat_subMat (Γ := Γ) P b j k
-  have eq := matEq_trans (matMul_congr_left _ b (j+k) k split)
-    (matEq_trans (matMul_hcat_vcat A B U (identityMat k) b j k k)
-      (matEq_trans (matAdd_congr_matEq (matEq_refl _ b k) (matMul_id_right B b k))
-        (matAdd_comm _ _ b k)))
+  have eq := mul_columns_with_identity (Γ := Γ) P U b j k
   have tail := matEq_eq_matNeg_of_matAdd_zero (matEq_trans (matEq_symm eq) ker)
   exact matEq_trans (matMul_hcat_right A _ _ b j j k)
     (matEq_trans (matEq_hcatMat (matMul_id_right A b j)
@@ -46,6 +50,7 @@ theorem rank_of_kernel_tail (dim : Γ ⊢[PRAAx] m ≐ j+k)
   ipra_rw [dim] using [subst_rank]
   exact rank_le (factor_of_kernel_tail ker)
 
+#print axioms mul_columns_with_identity
 #print axioms factor_of_kernel_tail
 #print axioms rank_of_kernel_tail
 

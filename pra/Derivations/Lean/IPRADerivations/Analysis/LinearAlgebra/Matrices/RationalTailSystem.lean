@@ -15,11 +15,11 @@ namespace LeanProofs.IPRA.Analysis.RationalTailSystem
 open_ipra
 open RationalBlockMatrices (hcatMat vcatMat subMat)
 open RationalBlockPartitions (upper lower split_rows)
-open RationalBlockTriangular (matAdd matNeg matAdd_congr_matEq matAdd_comm matAdd_assoc
-  matMul_hcat_vcat matAdd_neg_cancel matAdd_zero_right)
+open RationalBlockTriangular
+  (matAdd matNeg matAdd_congr_matEq matAdd_assoc matMul_hcat_vcat matAdd_neg_cancel matAdd_zero_right)
 open RationalBorderedColumns (tailBlock)
 open RationalInnerInverse (coordinates inImage of_factor)
-open RationalLocalDefect (matEq_hcat_subMat)
+open RationalIntegralProjection (mul_columns_with_identity)
 open RationalLocalExceptional (matMul_neg_left)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (matSub matSub_congr_matEq matAdd_sub_cancel)
@@ -42,14 +42,6 @@ def coefficients (A B d j k r : PTm n) :=
 def prefixRows (A B d j k r : PTm n) :=
   matMul (lower r j) (solution A B d j k r) j (r+j) k
 
-private theorem expand (A U d j k : PTm n) :
-    Γ ⊢[PRAAx] matEq (matMul A (tailBlock U j k) d (j+k) k)
-      (matAdd (subMat A zero j d k) (matMul (subMat A zero zero d j) U d j k) d k) d k := by
-  refine matEq_trans (matMul_congr_left _ _ _ _ (matEq_hcat_subMat A d j k)) ?_
-  exact matEq_trans (matMul_hcat_vcat _ _ U (identityMat k) d j k k)
-    (matEq_trans (matAdd_congr_matEq (matEq_refl _ _ _) (matMul_id_right _ _ _))
-      (matAdd_comm _ _ _ _))
-
 private theorem product (A B X U d j k r : PTm n) :
     Γ ⊢[PRAAx] matEq (matMul (system A B d j r) (vcatMat X U r j k) d (r+j) k)
       (matSub (matMul B X d r k) (matMul (subMat A zero zero d j) U d j k) d k) d k :=
@@ -61,7 +53,7 @@ theorem necessary
     Γ ⊢[PRAAx] solvable A B d j k r := by
   let Q := subMat A zero j d k
   let Y := matMul (subMat A zero zero d j) U d j k
-  have sum := matEq_trans (matEq_symm eq) (expand A U d j k)
+  have sum := matEq_trans (matEq_symm eq) (mul_columns_with_identity A U d j k)
   have cancel : Γ ⊢[PRAAx] matEq (matSub (matAdd Q Y d k) Y d k) Q d k :=
     matEq_trans (matAdd_assoc _ _ _ _ _) (matEq_trans
       (matAdd_congr_matEq (matEq_refl _ _ _) (matAdd_neg_cancel _ _ _)) (matAdd_zero_right _ _ _))
@@ -76,7 +68,7 @@ theorem solve (ok : Γ ⊢[PRAAx] solvable A B d j k r) :
   have sub := matEq_trans ok (matEq_trans
     (matMul_congr_right _ _ _ _ (split_rows (solution A B d j k r) r j k))
     (product A B X U d j k r))
-  exact matEq_trans (expand A U d j k) (matEq_trans
+  exact matEq_trans (mul_columns_with_identity A U d j k) (matEq_trans
     (matAdd_congr_matEq sub (matEq_refl _ _ _)) (matAdd_sub_cancel _ _ _ _))
 
 #print axioms necessary

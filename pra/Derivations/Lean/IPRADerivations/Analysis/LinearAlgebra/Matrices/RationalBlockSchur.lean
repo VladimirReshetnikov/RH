@@ -64,7 +64,6 @@ open RationalDivision
    rationalEq_multiply_zero_right rationalEq_multiply_one_left rationalEq_multiply_one_right)
 open RationalLocalExceptional (matNeg_eq_scaleMat matMul_neg_left)
 open RationalLocalInversion (scaleMat subst_scaleMat scaleMat_at determinant_scaleMat)
-open RationalLocalLattice (matMul_hcat_right)
 open RationalLocalDefect (subMat_congr_args matEq_nested_subMat
   matEq_subMat matMul_subMat_rows matMul_subMat_cols)
 open RationalMatrixAlgebra
@@ -78,9 +77,9 @@ open RationalMatrixAlgebra
 open RationalBlockMatrices (subMat subst_subMat subMat_at hcatMat subst_hcatMat vcatMat subst_vcatMat)
 open RationalBlockTriangular
   (zeroMat subst_zeroMat zeroMat_at matNeg subst_matNeg matNeg_at matNeg_congr_matEq matAdd subst_matAdd
-   matAdd_at matAdd_congr_matEq matAdd_zero_right matAdd_neg_cancel matAdd_comm matEq_hcatMat matEq_vcatMat
-   matMul_zero_left matMul_vcat_left matMul_hcat_vcat blockLowerTri subst_blockLowerTri blockUpperTri
-   subst_blockUpperTri determinant_blockLowerTri determinant_blockUpperTri determinant_transpose)
+   matAdd_at matAdd_congr_matEq matAdd_neg_cancel matAdd_comm matEq_hcatMat matEq_vcatMat matMul_vcat_left
+   blockLowerTri subst_blockLowerTri blockUpperTri subst_blockUpperTri determinant_blockLowerTri
+   determinant_blockUpperTri determinant_transpose)
 open RationalElementaryMatrices
   (swapIdx subst_swapIdx swapIdx_r swapIdx_s swapIdx_other swapIdx_lt swapIdx_invol swapMat subst_swapMat
    swapMat_at swapMat_hit swapMat_miss matMul_swap_left rowElimMat subst_rowElimMat rowElimMat_diag
@@ -843,32 +842,16 @@ theorem matMul_blockLowerTri_schur (A p q : PTm n)
   have hLA := matMul_congr_right L (p + q) (p + q) (p + q) hDec
   have hVcat := matMul_vcat_left (Γ := Γ) (hcatMat (identityMat p) (zeroMat p q) p p q)
     (hcatMat (matNeg K q p) (identityMat q) q p q) (vcatMat H₁ H₂ p q (p + q)) p q (p + q) (p + q)
-  have hTop : Γ ⊢[PRAAx] matEq
-      (matMul (hcatMat (identityMat p) (zeroMat p q) p p q) (vcatMat H₁ H₂ p q (p + q)) p (p + q) (p + q))
-      H₁ p (p + q) := by
-    have hm := matMul_hcat_vcat (Γ := Γ) (identityMat p) (zeroMat p q) H₁ H₂ p p q (p + q)
-    have ha := matAdd_congr_matEq (matMul_id_left (Γ := Γ) H₁ p (p + q)) (matMul_zero_left (Γ := Γ) p q (p + q) H₂)
-    exact ipra_chain matEq_trans [hm, ha, matAdd_zero_right H₁ p (p + q)]
-  have hBot : Γ ⊢[PRAAx] matEq
-      (matMul (hcatMat (matNeg K q p) (identityMat q) q p q) (vcatMat H₁ H₂ p q (p + q)) q (p + q) (p + q))
-      (hcatMat (zeroMat q p) (blockSchur A p q) q p q) q (p + q) := by
-    have hm := matMul_hcat_vcat (Γ := Γ) (matNeg K q p) (identityMat q) H₁ H₂ q p q (p + q)
-    have hmLeft := matMul_hcat_right (Γ := Γ) (matNeg K q p) A₁₁ A₁₂ q p p q
-    have hKA11 : Γ ⊢[PRAAx] matEq (matMul K A₁₁ q p p) A₂₁ q p :=
-      matMul_inverse_pair_right A₂₁ q (ratInv_mul_left A₁₁ p hA11)
-    have hb1 : Γ ⊢[PRAAx] matEq (matMul (matNeg K q p) A₁₁ q p p) (matNeg A₂₁ q p) q p :=
-      matEq_trans (matMul_neg_left K A₁₁ q p p) (matNeg_congr_matEq hKA11)
-    have hb2 : Γ ⊢[PRAAx] matEq (matMul (matNeg K q p) A₁₂ q p q)
-        (matNeg (matMul K A₁₂ q p q) q q) q q :=
-      matMul_neg_left (Γ := Γ) K A₁₂ q p q
-    have ha1 := matEq_trans hmLeft (matEq_hcatMat hb1 hb2)
-    have ha2 := matMul_id_left (Γ := Γ) H₂ q (p + q)
-    have hs := matEq_trans hm (matEq_trans (matAdd_congr_matEq ha1 ha2)
-      (RationalLocalDefect.matEq_matAdd_hcat (matNeg A₂₁ q p) (matNeg (matMul K A₁₂ q p q) q q) A₂₁ A₂₂ q p q))
-    have hc1 := matEq_trans (matAdd_comm (Γ := Γ) (matNeg A₂₁ q p) A₂₁ q p) (matAdd_neg_cancel (Γ := Γ) A₂₁ q p)
-    have hc2 := matAdd_comm (Γ := Γ) (matNeg (matMul K A₁₂ q p q) q q) A₂₂ q q
-    exact matEq_trans hs (matEq_hcatMat hc1 hc2)
-  exact ipra_chain matEq_trans [hLA, hVcat, matEq_vcatMat hTop hBot]
+  refine ipra_chain matEq_trans [hLA, hVcat,
+    matEq_vcatMat (RationalBlockPartitions.top H₁ H₂ p q (p + q)) ?_]
+  refine matEq_trans (RationalBlockPartitions.product_row (matNeg K q p) (identityMat q)
+    A₁₁ A₁₂ A₂₁ A₂₂ q p q p q) (matEq_hcatMat ?_ ?_)
+  · have cancel := matMul_inverse_pair_right A₂₁ q (ratInv_mul_left A₁₁ p hA11)
+    have left := matEq_trans (matMul_neg_left K A₁₁ q p p) (matNeg_congr_matEq cancel)
+    exact ipra_chain matEq_trans [matAdd_congr_matEq left (matMul_id_left A₂₁ q p),
+      matAdd_comm _ _ q p, matAdd_neg_cancel A₂₁ q p]
+  exact matEq_trans (matAdd_congr_matEq (matMul_neg_left K A₁₂ q p q) (matMul_id_left A₂₂ q q))
+    (matAdd_comm _ _ q q)
 
 /-- **Universal 2×2 block Schur-complement determinant theorem**:
 `det A = det A₁₁ · det(A₂₂ - A₂₁ A₁₁⁻¹ A₁₂)`. -/

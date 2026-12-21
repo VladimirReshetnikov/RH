@@ -80,6 +80,11 @@ theorem integer_zero (m k : PTm n) : Γ ⊢[PRAAx] integerRect (zeroMat m k) m k
   ipra_enter [_bound,hp] using [rectTests,subst_zeroMat,subst_prime,subst_integralRect]
   exact integralRect_zeroMat _ _ _ hp
 
+/-- Integral row maps remain integral when extra coordinates are fixed. -/
+theorem integer_extendRows (c : PTm n) (ha : Γ ⊢[PRAAx] integerRect A m k) :
+    Γ ⊢[PRAAx] integerRect (RationalBlockPartitions.extendRows A m k c) (m + c) (k + c) :=
+  integer_vcat (integer_hcat ha (integer_zero m c)) (integer_hcat (integer_zero c k) (integer_identity c))
+
 theorem integer_neg (ha : Γ ⊢[PRAAx] integerRect A m k) :
     Γ ⊢[PRAAx] integerRect (matNeg A m k) m k := by
   apply integer_of_rectTests
@@ -95,6 +100,7 @@ theorem integer_add (ha : Γ ⊢[PRAAx] integerRect A m k) (hb : Γ ⊢[PRAAx] i
 #print axioms integer_mul
 #print axioms integer_identity
 #print axioms integer_zero
+#print axioms integer_extendRows
 #print axioms integer_neg
 #print axioms integer_add
 
