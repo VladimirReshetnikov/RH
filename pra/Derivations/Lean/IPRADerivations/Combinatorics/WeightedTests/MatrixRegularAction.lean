@@ -33,9 +33,8 @@ ipra_subst neutral [Syn.shift_subst,Syn.subst_shift,subst_neutralAt]
 theorem neutral_at (id : Γ ⊢[PRAAx] neutral A q d f z) (hj : Γ ⊢[PRAAx] lt j f)
     (hv : Γ ⊢[PRAAx] lt v (pw q d)) :
     Γ ⊢[PRAAx] valAt A q d zero j z v ≐ v := by
-  have row : Γ ⊢[PRAAx] neutralAt A q d z j := by
-    ipra_elim id at j with [hj] using [neutral,subst_neutralAt]
-  ipra_elim row at v with [hv] using [neutralAt,subst_valAt,pw]
+  ipra_elim id at j with [hj] using [neutral,subst_neutralAt]
+    at v with [hv] using [neutralAt,subst_valAt,pw]
 
 theorem regular_right (id : Γ ⊢[PRAAx] neutral A q d f z)
     (tr : Γ ⊢[PRAAx] transports p A A G q d f u z)

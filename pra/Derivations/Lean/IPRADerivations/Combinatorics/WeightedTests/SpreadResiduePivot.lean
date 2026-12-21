@@ -100,9 +100,8 @@ theorem closed {K : PTm 2} {q k s z v a : PTm n}
     (h : Γ ⊢[PRAAx] stable K q k s z) (hv : Γ ⊢[PRAAx] lt v (pw q k))
     (ha : Γ ⊢[PRAAx] lt a q) :
     Γ ⊢[PRAAx] le (inst2 K s (pairT v z)) (inst2 K s (pairT (scaled q k v a) z)) := by
-  have st : Γ ⊢[PRAAx] stableVector K q k s z v := by
-    ipra_elim h at v with [hv] using [stable,subst_stableVector]
-  ipra_elim st at a with [ha] using [stableVector,subst_scaled]
+  ipra_elim h at v with [hv] using [stable,subst_stableVector]
+    at a with [ha] using [stableVector,subst_scaled]
 
 def selected (W K bad : PTm 2) (q k s z : PTm n) :=
   let x := code s z

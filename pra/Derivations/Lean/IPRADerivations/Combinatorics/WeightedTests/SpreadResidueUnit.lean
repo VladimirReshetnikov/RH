@@ -38,9 +38,8 @@ theorem scalar_at {L : PTm 2} {q k z i a : PTm n}
     (h : Γ ⊢[PRAAx] scalarForm L q k z)
     (hi : Γ ⊢[PRAAx] lt i (pw q k)) (ha : Γ ⊢[PRAAx] lt a q) :
     Γ ⊢[PRAAx] rem (inst2 L (scaled q k i a) z) q ≐ rem (a*inst2 L i z) q := by
-  have row : Γ ⊢[PRAAx] scalarAt L q k z i := by
-    ipra_elim h at i with [hi] using [scalarForm,subst_scalarAt]
-  ipra_elim row at a with [ha] using [scalarAt,subst_scaled]
+  ipra_elim h at i with [hi] using [scalarForm,subst_scalarAt]
+    at a with [ha] using [scalarAt,subst_scaled]
 
 def valueTest (L : PTm 2) : PTm 2 :=
   eqb (rem (inst2 L (var 0) (sndT (var 1))) (fstT (var 1))) zero

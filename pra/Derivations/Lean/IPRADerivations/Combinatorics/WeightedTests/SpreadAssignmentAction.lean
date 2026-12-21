@@ -50,13 +50,10 @@ theorem laws_at (a : Γ ⊢[PRAAx] laws p V G q f L u z)
     (hg : Γ ⊢[PRAAx] lt g G) (hh : Γ ⊢[PRAAx] lt h G) (hj : Γ ⊢[PRAAx] lt j f)
     (hd : Γ ⊢[PRAAx] lt d q) (pos : Γ ⊢[PRAAx] le one d) :
     Γ ⊢[PRAAx] law p V L u z g h j d := by
-  have row : Γ ⊢[PRAAx] lawsRow p V G q f L u z g := by
-    ipra_elim a at g with [hg] using [laws,subst_lawsRow]
-  have pair : Γ ⊢[PRAAx] lawsPair p V q f L u z g h := by
-    ipra_elim row at h with [hh] using [lawsRow,subst_lawsPair]
-  have slot : Γ ⊢[PRAAx] lawsSlot p V q L u z g h j := by
-    ipra_elim pair at j with [hj] using [lawsPair,subst_lawsSlot]
-  ipra_elim slot at d with [hd,pos] using [lawsSlot,subst_law]
+  ipra_elim a at g with [hg] using [laws,subst_lawsRow]
+    at h with [hh] using [lawsRow,subst_lawsPair]
+    at j with [hj] using [lawsPair,subst_lawsSlot]
+    at d with [hd,pos] using [lawsSlot,subst_law]
 
 theorem action_live (V : PTm 2) (s j z : PTm n) (pos : Γ ⊢[PRAAx] le one d) :
     Γ ⊢[PRAAx] action V s j d z ≐ inst2 V s (pairT j (pairT d z)) :=

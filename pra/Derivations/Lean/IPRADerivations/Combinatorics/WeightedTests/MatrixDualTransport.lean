@@ -29,9 +29,7 @@ theorem unit_at (h : Γ ⊢[PRAAx] units A G q d f z)
     Γ ⊢[PRAAx] unitAt A q d z g j := by
   change Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift G) ⟶
     unitSlots A (Syn.shift q) (Syn.shift d) (Syn.shift f) (Syn.shift z) (var 0)) at h
-  have row : Γ ⊢[PRAAx] unitSlots A q d f z g := by
-    ipra_elim h at g with [hg] using [subst_unitSlots]
-  ipra_elim row at j with [hj] using [unitSlots,subst_unitAt]
+  ipra_elim h at g with [hg] using [subst_unitSlots] at j with [hj] using [unitSlots,subst_unitAt]
 
 def coordinate (A : PTm 2) (q d z h j i : PTm n) :=
   inst2 (dualRows A) i (atRow h j (space q d z))

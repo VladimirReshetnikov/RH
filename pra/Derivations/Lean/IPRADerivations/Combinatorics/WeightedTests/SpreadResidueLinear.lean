@@ -36,9 +36,8 @@ theorem additive_at (h : Γ ⊢[PRAAx] linearForm L q k z)
     (hi : Γ ⊢[PRAAx] lt i (pw q k)) (hj : Γ ⊢[PRAAx] lt j (pw q k)) :
     Γ ⊢[PRAAx] rem (inst2 L (plusVec q k i j) z) q ≐
       rem (inst2 L i z + inst2 L j z) q := by
-  have row : Γ ⊢[PRAAx] additiveAt L q k z i := by
-    ipra_elim h.andE₂ at i with [hi] using [subst_additiveAt]
-  ipra_elim row at j with [hj] using [additiveAt,subst_plusVec]
+  ipra_elim h.andE₂ at i with [hi] using [subst_additiveAt]
+    at j with [hj] using [additiveAt,subst_plusVec]
 
 def stepVec (L : PTm 2) (q k z a : PTm n) := scaled q k (unitVector L q k z) a
 

@@ -48,17 +48,15 @@ ipra_subst invariant [Syn.shift_subst,Syn.subst_shift]
 theorem relative_at (h : Γ ⊢[PRAAx] invariant p A B G q d u j z)
     (hx : Γ ⊢[PRAAx] lt x (pw q d)) (hy : Γ ⊢[PRAAx] lt y (pw q d)) :
     Γ ⊢[PRAAx] relative p A B G q d u j z x y := by
-  have row : Γ ⊢[PRAAx] invariantAt p A B G q d u j z x := by
-    ipra_elim h at x with [hx] using [invariant,subst_invariantAt]
-  ipra_elim row at y with [hy] using [invariantAt,subst_relative]
+  ipra_elim h at x with [hx] using [invariant,subst_invariantAt]
+    at y with [hy] using [invariantAt,subst_relative]
 
 theorem relative_entry {g h : PTm n} (r : Γ ⊢[PRAAx] relative p A B G q d u j z x y)
     (hg : Γ ⊢[PRAAx] lt g G) (hh : Γ ⊢[PRAAx] lt h G) :
     Γ ⊢[PRAAx] value A B q d zero (inst2 p h (pairT g u)) j z x y ≐
       value A B q d g h j z x y := by
-  have row : Γ ⊢[PRAAx] relativeRow p A B G q d u j z x y g := by
-    ipra_elim r at g with [hg] using [relative,subst_relativeRow]
-  ipra_elim row at h with [hh] using [relativeRow,subst_value,subst_inst2,subst_pairT]
+  ipra_elim r at g with [hg] using [relative,subst_relativeRow]
+    at h with [hh] using [relativeRow,subst_value,subst_inst2,subst_pairT]
 
 theorem orbit_of_relative (t k : PTm n)
     (hq : Γ ⊢[PRAAx] le one q)

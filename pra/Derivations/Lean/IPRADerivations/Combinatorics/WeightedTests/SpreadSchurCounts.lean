@@ -42,9 +42,8 @@ theorem distinct_at (inj : Γ ⊢[PRAAx] distinct tag addr N z a)
     (hi : Γ ⊢[PRAAx] lt i N) (hj : Γ ⊢[PRAAx] lt j N)
     (ht : Γ ⊢[PRAAx] inst2 tag i z ≐ inst2 tag j z)
     (ha : Γ ⊢[PRAAx] inst2 addr i a ≐ inst2 addr j a) : Γ ⊢[PRAAx] i ≐ j := by
-  have row : Γ ⊢[PRAAx] distinctFrom tag addr N z a i := by
-    ipra_elim inj at i with [hi] using [distinct,subst_distinctFrom]
-  ipra_elim row at j with [hj,ht,ha] using [distinctFrom,subst_inst2]
+  ipra_elim inj at i with [hi] using [distinct,subst_distinctFrom]
+    at j with [hj,ht,ha] using [distinctFrom,subst_inst2]
 
 theorem price_at (cap : Γ ⊢[PRAAx] prices addr W K N a x y D B) (hi : Γ ⊢[PRAAx] lt i N) :
     Γ ⊢[PRAAx] le (D*inst2 W i x) (B*inst2 K (inst2 addr i a) y) := by

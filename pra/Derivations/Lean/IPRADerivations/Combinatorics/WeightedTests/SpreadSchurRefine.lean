@@ -40,9 +40,8 @@ theorem identify (hF : Γ ⊢[PRAAx] refines tag addr frame F N z a h u)
     (ha : Γ ⊢[PRAAx] inst2 addr j a ≐ inst2 addr i a)
     (hf : Γ ⊢[PRAAx] inst2 frame j h ≐ inst2 frame i h) :
     Γ ⊢[PRAAx] inst2 F j u ≐ inst2 F i u := by
-  have p : Γ ⊢[PRAAx] refinesAt tag addr frame F N z a h u i := by
-    ipra_elim hF at i with [hi] using [refines,subst_refinesAt]
-  ipra_elim p at j with [hj,ht,ha,hf] using [refinesAt,subst_inst2]
+  ipra_elim hF at i with [hi] using [refines,subst_refinesAt]
+    at j with [hj,ht,ha,hf] using [refinesAt,subst_inst2]
 
 theorem refine_point (V : PTm 2) (v : PTm n)
     (hF : Γ ⊢[PRAAx] refines tag addr frame F N z a h u)

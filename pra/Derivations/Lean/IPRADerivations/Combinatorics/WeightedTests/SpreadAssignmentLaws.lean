@@ -49,13 +49,10 @@ theorem moves_at (a : Γ ⊢[PRAAx] moves p A G q d f u z)
     (hg : Γ ⊢[PRAAx] lt g G) (hh : Γ ⊢[PRAAx] lt h G) (hj : Γ ⊢[PRAAx] lt j f)
     (hv : Γ ⊢[PRAAx] lt v (pw q d)) :
     Γ ⊢[PRAAx] moveAt p A q d u z g h j v := by
-  have row : Γ ⊢[PRAAx] movesRow p A G q d f u z g := by
-    ipra_elim a at g with [hg] using [moves,subst_movesRow]
-  have pair : Γ ⊢[PRAAx] movesPair p A q d f u z g h := by
-    ipra_elim row at h with [hh] using [movesRow,subst_movesPair]
-  have slot : Γ ⊢[PRAAx] movesSlot p A q d u z g h j := by
-    ipra_elim pair at j with [hj] using [movesPair,subst_movesSlot]
-  ipra_elim slot at v with [hv] using [movesSlot,subst_moveAt]
+  ipra_elim a at g with [hg] using [moves,subst_movesRow]
+    at h with [hh] using [movesRow,subst_movesPair]
+    at j with [hj] using [movesPair,subst_movesSlot]
+    at v with [hv] using [movesSlot,subst_moveAt]
 
 def tableScale : PTm 2 :=
   let q := fstT (var 1)

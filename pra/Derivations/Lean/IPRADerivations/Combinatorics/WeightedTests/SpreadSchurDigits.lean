@@ -46,9 +46,7 @@ ipra_subst data
 theorem inside_at (h : Γ ⊢[PRAAx] inside C N c e radix δ)
     (hi : Γ ⊢[PRAAx] lt i N) (hj : Γ ⊢[PRAAx] lt j e) :
     Γ ⊢[PRAAx] lt (inst2 C j (pairT i c)) (radix*δ) := by
-  have at_i : Γ ⊢[PRAAx] insideAt C c e radix δ i := by
-    ipra_elim h at i with [hi] using [inside,subst_insideAt]
-  ipra_elim at_i at j with [hj] using [insideAt,subst_inst2]
+  ipra_elim h at i with [hi] using [inside,subst_insideAt] at j with [hj] using [insideAt,subst_inst2]
 
 theorem bucket_at (C : PTm 2) (i j c δ : PTm n) :
     Γ ⊢[PRAAx] inst2 (bucket C) j (pairT (pairT i c) δ) ≐ quo (inst2 C j (pairT i c)) δ := by

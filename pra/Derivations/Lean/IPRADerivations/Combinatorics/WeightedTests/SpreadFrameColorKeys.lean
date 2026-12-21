@@ -71,8 +71,8 @@ theorem unique (sep : Γ ⊢[PRAAx] C.separates K N x)
     (hi : Γ ⊢[PRAAx] lt i N) (on : Γ ⊢[PRAAx] neg (inst2 K i x ≐ zero))
     (hk : Γ ⊢[PRAAx] lt k N) (yes : Γ ⊢[PRAAx] neg (inst2 K k x ≐ zero))
     (e : Γ ⊢[PRAAx] C.same i k x) : Γ ⊢[PRAAx] i ≐ k := by
-  ipra_specialize sep at i as q with [hi,on] using [separates,subst_isolated]
-  ipra_elim q at k with [hk,yes,e] using [isolated,subst_same]
+  ipra_elim sep at i with [hi,on] using [separates,subst_isolated]
+    at k with [hk,yes,e] using [isolated,subst_same]
 
 #print axioms rank_mask
 #print axioms unique

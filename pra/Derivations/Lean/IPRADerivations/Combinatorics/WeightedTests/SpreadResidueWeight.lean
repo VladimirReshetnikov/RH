@@ -34,9 +34,7 @@ theorem read (V : ZB3) (p w D X Y : PTm 2) (G N q L x u y g h : PTm n)
     (a : Γ ⊢[PRAAx] certified V p w D X Y G N q L x u y)
     (hg : Γ ⊢[PRAAx] lt g G) (hh : Γ ⊢[PRAAx] lt h G) :
     Γ ⊢[PRAAx] relation V w D X Y N q L g h (inst2 p h (pairT g u)) x u y := by
-  have r : Γ ⊢[PRAAx] atRow V p w D X Y G N q L g x u y := by
-    ipra_elim a at g with [hg] using [certified,subst_atRow]
-  ipra_elim r at h with [hh] using [atRow,subst_relation]
+  ipra_elim a at g with [hg] using [certified,subst_atRow] at h with [hh] using [atRow,subst_relation]
 
 theorem paired (V : ZB3) (p w D X Y : PTm 2) (G N q R L x u y : PTm n)
     (hq : Γ ⊢[PRAAx] le one q)

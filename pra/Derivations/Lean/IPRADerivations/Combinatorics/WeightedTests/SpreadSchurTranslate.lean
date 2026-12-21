@@ -36,9 +36,7 @@ theorem bounded_at (h : Γ ⊢[PRAAx] bounded tag addr W K N J L z a x y D B)
     (ht : Γ ⊢[PRAAx] lt t J) (hl : Γ ⊢[PRAAx] lt l L) :
     Γ ⊢[PRAAx] le (D * mass addr (cell tag W) N l a (pairT t (pairT z x)))
       (B * inst2 K l y) := by
-  have r : Γ ⊢[PRAAx] row tag addr W K N L z a x y D B t := by
-    ipra_elim h at t with [ht] using [bounded,subst_row]
-  ipra_elim r at l with [hl] using [row,subst_mass,subst_inst2]
+  ipra_elim h at t with [ht] using [bounded,subst_row] at l with [hl] using [row,subst_mass,subst_inst2]
 
 theorem coset_bound (ha : Γ ⊢[PRAAx] covers addr N L a)
     (h : Γ ⊢[PRAAx] bounded tag addr W K N J L z a x y D B) (ht : Γ ⊢[PRAAx] lt t J) :

@@ -48,9 +48,8 @@ theorem separate (s : Γ ⊢[PRAAx] separates tag addr F C N z a u c e δ)
     (ha : Γ ⊢[PRAAx] inst2 addr j a ≐ inst2 addr i a)
     (p : Γ ⊢[PRAAx] near C c e δ j i) (q : Γ ⊢[PRAAx] near C c e δ i j) :
     Γ ⊢[PRAAx] inst2 F j u ≐ inst2 F i u := by
-  have row : Γ ⊢[PRAAx] separatesAt tag addr F C N z a u c e δ i := by
-    ipra_elim s at i with [hi] using [separates,subst_separatesAt]
-  ipra_elim row at j with [hj,ht,ha,p,q] using [separatesAt,subst_near,subst_inst2]
+  ipra_elim s at i with [hi] using [separates,subst_separatesAt]
+    at j with [hj,ht,ha,p,q] using [separatesAt,subst_near,subst_inst2]
 
 theorem frame_refines (hd : Γ ⊢[PRAAx] le one δ) (box : Γ ⊢[PRAAx] inside C N c e radix δ)
     (s : Γ ⊢[PRAAx] separates tag addr F C N z a u c e δ) :

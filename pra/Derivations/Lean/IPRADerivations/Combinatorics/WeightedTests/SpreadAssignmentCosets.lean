@@ -76,11 +76,9 @@ variable {p V : PTm 2} {G q f L u x z g h j : PTm n}
 theorem equivariance (a : Γ ⊢[PRAAx] equivariant p V G q f L u x z)
     (hg : Γ ⊢[PRAAx] lt g G) (hh : Γ ⊢[PRAAx] lt h G) (hj : Γ ⊢[PRAAx] lt j f) :
     Γ ⊢[PRAAx] equivariantAt p V q L u x z g h j := by
-  have row : Γ ⊢[PRAAx] equivariantRow p V G q f L u x z g := by
-    ipra_elim a at g with [hg] using [equivariant,subst_equivariantRow]
-  have pair : Γ ⊢[PRAAx] equivariantPair p V q f L u x z g h := by
-    ipra_elim row at h with [hh] using [equivariantRow,subst_equivariantPair]
-  ipra_elim pair at j with [hj] using [equivariantPair,subst_equivariantAt]
+  ipra_elim a at g with [hg] using [equivariant,subst_equivariantRow]
+    at h with [hh] using [equivariantRow,subst_equivariantPair]
+    at j with [hj] using [equivariantPair,subst_equivariantAt]
 
 private theorem in_range (a : Γ ⊢[PRAAx] equivariant p V G q f L u x z)
     (hg : Γ ⊢[PRAAx] lt g G) :
