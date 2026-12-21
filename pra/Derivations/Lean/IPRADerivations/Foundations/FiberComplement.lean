@@ -13,7 +13,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Foundations.FiberComplement
 
 open_ipra
-open LeanProofs.IPRA.AnalyticNumberTheory.GRH.FiniteLargestFiber
+open LeanProofs.IPRA.Foundations.FiniteLargestFiber
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

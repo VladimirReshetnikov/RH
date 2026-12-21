@@ -1,14 +1,15 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.BehrendShellExponents
+import IPRADerivations.Combinatorics.Behrend.BehrendShellExponents
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.OrderOfPower
 import IPRADerivations.Foundations.ChineseRemainder
 
-/-! Represent the original places (-g^e) as natural unit markings
-modulo (q_1), with observed class (-1) and distinct live places. -/
+/-! Represent the negatives of powers of a unit by natural numbers.
+The representatives are distinct on the selected shell under an order bound.
+They reduce to minus one modulo any divisor where the unit reduces to one. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 950000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.BehrendShellPlaces
+namespace LeanProofs.IPRA.Combinatorics.BehrendShellPlaces
 
 open_ipra
 open LeanProofs.IPRA.Foundations.MasterCertificate (sequence entry subst_entry sequence_length sequence_decode)
@@ -26,7 +27,7 @@ open BehrendShellExponents (exponents powers_distinct)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-/-- The natural representative of the original place (-g^e). -/
+/-- A natural representative of `-g^e` modulo `Q`. -/
 def representative (g e Q : PTm n) : PTm n := monus Q (rem (pw g e) Q)
 
 ipra_subst representative [PTm.subst_monus,subst_ap2]
@@ -79,7 +80,7 @@ theorem representative_class (g e Q q : PTm n)
 private def placeBody : PTm 2 :=
   representative (fstT (var 1)) (entry (sndT (sndT (var 1))) (var 0)) (fstT (sndT (var 1)))
 
-/-- The finite list of actual places corresponding to the selected
+/-- The list of representatives corresponding to the selected
 Behrend exponents. -/
 def places (N H B g Q : PTm n) : PTm n :=
   sequence placeBody (shellCount N H) (pairT g (pairT Q (exponents N H B)))
@@ -111,7 +112,7 @@ theorem place_at (N H B g Q r : PTm n) (hr : Γ ⊢[PRAAx] lt r (shellCount N H)
   exact (sequence_decode placeBody (x := x) hr).eqTrans bodyRead
 
 /-- Distinct shell positions give distinct natural place markings.
-Reduction to the dyadic level reads the original generator powers. -/
+Reduce modulo a divisor where the order of `g` is sufficiently large. -/
 theorem places_distinct (N H B g Q M r s : PTm n)
     (hH : Γ ⊢[PRAAx] le one H) (hB : Γ ⊢[PRAAx] le H B)
     (hQ : Γ ⊢[PRAAx] Q ≐ succ (pred Q)) (hM : Γ ⊢[PRAAx] M ≐ succ (pred M))
@@ -138,4 +139,10 @@ theorem places_distinct (N H B g Q M r s : PTm n)
   exact .impE (powers_distinct N H B r s g M hH hB hM gCop room hrs hs).wk
     ((reduce a).eqSymm.eqTrans ((congrAp2 remF remEq (.eqRefl _)).eqTrans (reduce b)))
 
+end LeanProofs.IPRA.Combinatorics.BehrendShellPlaces
+
+namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.BehrendShellPlaces
+export LeanProofs.IPRA.Combinatorics.BehrendShellPlaces
+  (representative subst_representative representative_balance representative_unit
+   representative_class places length_eq length_bound place_at places_distinct)
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.BehrendShellPlaces

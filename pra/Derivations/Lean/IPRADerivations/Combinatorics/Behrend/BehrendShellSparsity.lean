@@ -1,13 +1,13 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.BehrendDigitShell
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.WeightedDigitSphere
+import IPRADerivations.Combinatorics.Behrend.BehrendDigitShell
+import IPRADerivations.Combinatorics.Behrend.WeightedDigitSphere
 
-/-! The exact Behrend shell selected in the digit box has the weighted
-congruence sparsity used in the original fixed-place argument. -/
+/-! A weighted congruence among three codes in the selected shell
+forces the three box indices to agree when the radix and modulus are large enough. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 850000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.BehrendShellSparsity
+namespace LeanProofs.IPRA.Combinatorics.BehrendShellSparsity
 
 open_ipra
 open LeanProofs.IPRA.Foundations.ConstantRadixPacking (packed weighted_digit_body_at)
@@ -80,7 +80,7 @@ private theorem read_packed (p : PTm 1) (N x e H B : PTm n)
   exact (weighted_digit_body_at (readDigit p) _ _ _).eqTrans
     ((congrMul digit (.eqRefl _)).eqTrans (weighted_digit_body_at boxDigit _ _ _).eqSymm)
 
-/-- Any positive weighted congruence in the original selected shell
+/-- Any positive weighted congruence in the selected shell
 forces its three box indices to agree. The hypothesis uses the literal
 larger-radix encodings and the modulus that bounds the packed weights. -/
 theorem selected_shell_sparsity (N H L order a b e₁ e₂ e₃ : PTm n)
@@ -136,4 +136,9 @@ theorem selected_shell_sparsity (N H L order a b e₁ e₂ e₃ : PTm n)
     (embedded_code_injective N e₂ e₃ H (L*H) hH bigRadix e₂Bound e₃Bound
       (pack₂.eqSymm.eqTrans (codes.andE₂.eqTrans pack₃)))
 
+end LeanProofs.IPRA.Combinatorics.BehrendShellSparsity
+
+namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.BehrendShellSparsity
+export LeanProofs.IPRA.Combinatorics.BehrendShellSparsity
+  (selected_shell_sparsity)
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.BehrendShellSparsity

@@ -12,7 +12,7 @@ set_option maxHeartbeats 640000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.ModularArithmetic.PackedRectangle
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.GRH.FiniteLargestFiber
+open LeanProofs.IPRA.Foundations.FiniteLargestFiber
   (count count_at classBody class_body_at)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

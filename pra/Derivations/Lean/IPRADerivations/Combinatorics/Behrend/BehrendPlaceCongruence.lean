@@ -1,15 +1,15 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.BehrendShellSparsity
+import IPRADerivations.Combinatorics.Behrend.BehrendShellSparsity
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.OrderProduct
 import IPRADerivations.DiophantineNumberTheory.ThueGrid
 import IPRADerivations.Foundations.ChineseRemainder
 
-/-! Transport the two squared place ratios to the weighted congruence
-of the three original Behrend indices. -/
+/-! Convert two congruences between squared powers of a unit into
+a weighted relation on their exponents modulo its multiplicative order. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 900000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.BehrendPlaceCongruence
+namespace LeanProofs.IPRA.Combinatorics.BehrendPlaceCongruence
 
 open_ipra
 open LeanProofs.IPRA.Foundations.ChineseRemainder (rem_mul_right_congr rem_pow_congr)
@@ -44,7 +44,8 @@ private theorem power_factor_cancel (g t x M : PTm n) (hM : Γ ⊢[PRAAx] M ≐ 
   have unitPower := (rem_of_eq (M := M) factor).eqTrans onePower
   have product := rem_mul_right_congr (pw g w) hM same
   have swap : Γ ⊢[PRAAx] x*(pw g t*pw g w) ≐ (pw g t*x)*pw g w := by ipra_ring
-  exact OrderProduct.rem_cancel hM ((rem_of_eq swap).eqTrans (product.eqTrans unitPower)) unitPower
+  exact LeanProofs.IPRA.AnalyticNumberTheory.OrderProduct.rem_cancel hM
+    ((rem_of_eq swap).eqTrans (product.eqTrans unitPower)) unitPower
 
 private theorem exponent_sum_congr (g u d M : PTm n)
     (hM : Γ ⊢[PRAAx] M ≐ succ (pred M)) (hg : Γ ⊢[PRAAx] gcd g M ≐ one)
@@ -75,8 +76,7 @@ theorem exponents_congruent (g u v M : PTm n)
       ((rem_of_eq (congrPw (.eqRefl g) eq.eqSymm)).eqTrans same.wk)
     exact (rem_of_eq eq).eqTrans (advance v sd)
 
-/-- The square of the indicated place ratio is a literal prime
-power, with the denominator cleared inside the residue. -/
+/-- Express a ratio of squared powers by clearing its denominator modulo `M`. -/
 def squareRatio (g ℓ i start finish M : PTm n) : Fm PTm n :=
   rem (pw g (two*finish)) M ≐ rem (pw ℓ (two*i)*pw g (two*start)) M
 
@@ -94,7 +94,7 @@ private theorem raise_square_ratio (g ℓ i start finish M k : PTm n)
   exact (rem_of_eq (power finish)).eqTrans ((rem_pow_congr hM ratio k).eqTrans (rem_of_eq rhs))
 
 /-- At offsets (i) and (a+i), the two squared ratios give the
-weighted exponent congruence with positive weights (2a) and (2i). -/
+weighted exponent congruence with weights `2a` and `2i`. -/
 theorem weighted_exponent_congruence (g ℓ a i e₁ e₂ e₃ M : PTm n)
     (hM : Γ ⊢[PRAAx] M ≐ succ (pred M)) (hg : Γ ⊢[PRAAx] gcd g M ≐ one)
     (first : Γ ⊢[PRAAx] squareRatio g ℓ i e₁ e₂ M)
@@ -125,8 +125,7 @@ theorem weighted_exponent_congruence (g ℓ a i e₁ e₂ e₃ M : PTm n)
   exact rem_cancel (Common.succ_pos (mu g M))
     ((rem_of_eq eqLeft).eqTrans (residues.eqTrans (rem_of_eq eqRight)))
 
-/-- A squared ratio of a place with itself is the trivial prime
-power residue. -/
+/-- When the two exponents coincide, the ratio is one modulo `M`. -/
 theorem self_square_ratio (g ℓ i e M : PTm n)
     (hM : Γ ⊢[PRAAx] M ≐ succ (pred M)) (hg : Γ ⊢[PRAAx] gcd g M ≐ one)
     (ratio : Γ ⊢[PRAAx] squareRatio g ℓ i e e M) :
@@ -162,4 +161,10 @@ theorem selected_place_codes_equal (g ℓ a i M N H L order e₁ e₂ e₃ : PTm
     ((congrAp2 remF (.eqRefl _) hOrder.eqSymm).eqTrans
       (rel.eqTrans (congrAp2 remF (.eqRefl _) hOrder)))
 
+end LeanProofs.IPRA.Combinatorics.BehrendPlaceCongruence
+
+namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.BehrendPlaceCongruence
+export LeanProofs.IPRA.Combinatorics.BehrendPlaceCongruence
+  (exponents_congruent squareRatio weighted_exponent_congruence self_square_ratio
+   selected_place_codes_equal)
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.BehrendPlaceCongruence

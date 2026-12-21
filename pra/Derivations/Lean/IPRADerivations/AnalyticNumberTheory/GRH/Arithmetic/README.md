@@ -2,15 +2,20 @@
 
 Back to [`GRH/README.md`](../README.md) and [`AnalyticNumberTheory/README.md`](../../README.md).
 
-This family contains **70 Lean modules**. Finite counting and algebra, polynomial factor budgets, residue words, Gaussian arithmetic, and exact identities supporting the literal GRH target and finite analysis.
+This family contains **64 Lean modules**. Finite counting and algebra, polynomial factor budgets, residue words, Gaussian arithmetic, and exact identities supporting the literal GRH target and finite analysis.
 
 See also [finite fields](../../../Algebra/FiniteFields/README.md) for the field construction, primitive elements and roots of specified order.
+
+The [Behrend construction](../../../Combinatorics/README.md#behrend-sets-in-a-digit-box)
+proves the size and sparsity estimates for a digit shell. The
+[place construction](Finite/BehrendOriginalPlaces.lean) here fixes the
+modulus and generator for the application to GRH.
 
 ## Subdirectories
 
 | Subdirectory | Lean files | Focus |
 |---|---:|---|
-| `Finite/` | 60 | Finite sums/products, and bounded arithmetic helpers. |
+| `Finite/` | 54 | Finite sums/products, and bounded arithmetic helpers. |
 | `Gaussian/` | 6 | Gaussian-integer and Gaussian-rational arithmetic specialized for GRH bounds. |
 | `Polynomials/` | 2 | Applications of [polynomial arithmetic](../../../Algebra/PolynomialWords/README.md) to factor budgets (`FactorBudget`, `DegreeReduction`) establishing the algebraic degree bound. |
 | `Residue/` | 2 | Applications to the large-range estimate and the retained divisor logarithm. See [monic reduction and projection](../../../Algebra/PolynomialWords/README.md) for quotient arithmetic. |

@@ -4,13 +4,14 @@ import IPRADerivations.Core.SumPalindrome
 import IPRADerivations.Probability.MedianWeighted
 import IPRADerivations.Core.RewriteTactics
 
-/-! For the original sparse-place construction, a weighted mean of
-three nonnegative finite vectors on one sphere forces their equality. -/
+/-! A positive weighted mean of two digit vectors on a sphere lies
+on that sphere only when the vectors agree. Packing with enough room
+for each weighted digit transfers this fact to a congruence of codes. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 850000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.WeightedDigitSphere
+namespace LeanProofs.IPRA.Combinatorics.WeightedDigitSphere
 
 open_ipra
 open LeanProofs.IPRA.Foundations.ConstantRadixPacking (packed packed_digit packed_lt weightedDigitBody weighted_digit_body_at)
@@ -89,7 +90,7 @@ private theorem sum_weighted_eq (f g h j : PTm 2) (N x y a b c d : PTm n)
   exact (weighted_sum f g N a b x).eqSymm.eqTrans (sum.eqTrans (weighted_sum h j N c d y))
 
 /-- The squared distance identity for one coordinate of the weighted
-mean in the original Behrend argument. -/
+mean in the Behrend construction. -/
 theorem weighted_mean_square (a b u v w : PTm n)
     (mean : Γ ⊢[PRAAx] (a+b)*v ≐ a*u+b*w) :
     Γ ⊢[PRAAx] a*b*(ad u w*ad u w)+(a+b)*(a+b)*(v*v) ≐ a*(a+b)*(u*u)+b*(a+b)*(w*w) := by
@@ -108,7 +109,7 @@ private theorem distance_body_at (f h : PTm 2) (i x : PTm n) :
   simp only [distanceBody,ad,inst2,PTm.subst_monus,PTm.subst_add,PTm.subst_mul]
 
 /-- Equal squared lengths and a positive weighted mean force the three
-digit vectors to agree at every live coordinate. -/
+digit vectors to agree at each coordinate. -/
 theorem equal_sphere_digits (f g h : PTm 2) (N x a b : PTm n)
     (ha : Γ ⊢[PRAAx] le one a) (hb : Γ ⊢[PRAAx] le one b)
     (left : Γ ⊢[PRAAx] squaredLength f N x ≐ squaredLength g N x)
@@ -161,7 +162,7 @@ theorem equal_sphere_digits (f g h : PTm 2) (N x a b : PTm n)
   have equal := Common.mul_cancel_eq (Common.pos_of_one_le (le_trans ha (le_add_right _ _))) mid
   exact .andI equal.eqSymm (equal.eqTrans outer)
 
-/-- Each digit of the original width lies below the specified bound. -/
+/-- Each digit of the given width lies below the specified bound. -/
 def digitsBelow (f : PTm 2) (N x H : PTm n) : Fm PTm n :=
   Fm.all (lt (var 0) (Syn.shift N) ⟶ lt (inst2 f (var 0) (Syn.shift x)) (Syn.shift H))
 
@@ -239,7 +240,7 @@ private theorem packed_eq_of_digits (f g : PTm 2) (N x B : PTm n)
   exact (weighted_digit_body_at f _ _ _).eqTrans
     ((congrMul (same.allOpen.wk.impE Prf.hyp0) (.eqRefl _)).eqTrans (weighted_digit_body_at g _ _ _).eqSymm)
 
-/-- The original weighted congruence reduces to a coordinatewise mean
+/-- The weighted congruence reduces to a coordinatewise mean
 in radix `L*H` when both packed sides lie below the stated order. -/
 theorem packed_congruence_digit_mean (f g h : PTm 2) (N x H L order a b : PTm n)
     (hH : Γ ⊢[PRAAx] le one H)
@@ -289,8 +290,8 @@ theorem packed_congruence_digit_mean (f g h : PTm 2) (N x H L order a b : PTm n)
     ipra_rw [weighted_body_at, zero_mul, add_zero]
   exact lread.eqSymm.eqTrans (entry.eqTrans (weighted_body_at f h j A C z))
 
-/-- Exact digit-sphere consequence for the original radix codes,
-including the congruence modulo the place-class order. -/
+/-- A weighted congruence between three packed vectors of equal squared length
+forces equality of their codes. -/
 theorem equal_sphere_codes (f g h : PTm 2) (N x H L order a b : PTm n)
     (hH : Γ ⊢[PRAAx] le one H)
     (ha : Γ ⊢[PRAAx] le one a) (hb : Γ ⊢[PRAAx] le one b)
@@ -309,4 +310,10 @@ theorem equal_sphere_codes (f g h : PTm 2) (N x H L order a b : PTm n)
   exact .andI (packed_eq_of_digits f g N x (L*H) (.allI (.impI (eq.allOpen.wk.impE Prf.hyp0).andE₁)))
     (packed_eq_of_digits g h N x (L*H) (.allI (.impI (eq.allOpen.wk.impE Prf.hyp0).andE₂)))
 
+end LeanProofs.IPRA.Combinatorics.WeightedDigitSphere
+
+namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.WeightedDigitSphere
+export LeanProofs.IPRA.Combinatorics.WeightedDigitSphere
+  (weighted_mean_square squaredLength equal_sphere_digits digitsBelow subst_digitsBelow
+   packed_congruence_digit_mean equal_sphere_codes)
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.WeightedDigitSphere

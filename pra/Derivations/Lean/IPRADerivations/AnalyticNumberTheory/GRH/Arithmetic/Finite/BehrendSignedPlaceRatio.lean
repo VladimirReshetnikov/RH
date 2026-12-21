@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.BehrendOriginalPlaces
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.BehrendPlaceCongruence
+import IPRADerivations.Combinatorics.Behrend.BehrendPlaceCongruence
 import IPRADerivations.Core.LogicTactics
 import IPRADerivations.Core.RewriteTactics
 

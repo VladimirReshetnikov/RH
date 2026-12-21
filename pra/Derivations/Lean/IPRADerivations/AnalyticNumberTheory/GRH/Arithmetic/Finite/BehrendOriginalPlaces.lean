@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.BehrendDyadicGenerator
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.BehrendShellPlaces
+import IPRADerivations.Combinatorics.Behrend.BehrendShellPlaces
 import IPRADerivations.Foundations.PrimitiveScaling
 import IPRADerivations.Core.LogicTactics
 import IPRADerivations.Core.OrderTactics

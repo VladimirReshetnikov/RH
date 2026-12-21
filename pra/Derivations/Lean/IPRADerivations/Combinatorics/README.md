@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **503 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
+This directory contains **509 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
 
 ## Main themes
 
@@ -177,9 +177,28 @@ are bounded by the complement of the list when every entry fails that block.
 - **Prime-power and modular congruences:** Legendre's factorial valuation and its [strict bound](FactorialValuationBound.lean), the [valuation](FactorialPrimeSquare.lean) and [unit part](FactorialSquareUnit.lean) of (p²)! (`LegendreFact`, `LegendreDigits`), Lucas's theorem (`LucasStep`, `LucasDigits`), Kummer's carry theorem (`KummerCarries`, `KummerDigits`), and Touchard congruences.
 - **Finite Ramsey and graph theory:** explicit finite Ramsey bounds and witnesses (`RamseySixteen`, `RamseySeventeen`, $R(3,3)=6$, $R(3,3,3)=17$), handshaking, trees/forests, cut spaces, and finite colouring/matching certificates.
 
+## Behrend sets in a digit box
+
+Group the `H^N` vectors with `N` digits below `H` by squared length.
+[Bounded search](../Foundations/FiniteLargestFiber.lean) selects a
+[shell](Behrend/BehrendDigitShell.lean) of size `C` with
+`H^N ≤ N H² C` for positive `H` and `N`.
+
+Encode its points in radix `L H`. For positive weights `a,b` with
+`a+b ≤ L`, [packing without carries](Behrend/WeightedDigitSphere.lean)
+turns `(a+b)y ≡ ax+bz` modulo any `M ≥ (L H)^N` into a coordinatewise
+weighted mean. The [equal squared lengths](Behrend/BehrendShellSparsity.lean)
+then force all three points to agree.
+
+For a unit `g`, [two relations on squared powers](Behrend/BehrendPlaceCongruence.lean)
+give such a congruence modulo the order of `g`. The
+[exponent list](Behrend/BehrendShellExponents.lean) yields
+[distinct residues of the form `-g^e`](Behrend/BehrendShellPlaces.lean)
+when that order is large enough.
+
 ## Catalog
 
-- [`MODULES.md`](MODULES.md) — module-by-module catalog (115 entries) linking each file to its source packet and proved theorems.
+- [`MODULES.md`](MODULES.md) — module-by-module catalog (121 entries) linking each file to its source packet and proved theorems.
 - **Gaussian `Q`-binomials** ([`GaussianBinomial.lean`](GaussianBinomial.lean)) prove exact integrality and Pascal recurrence of `[m choose k]_Q = ∏_{i=1}^m (Q^i - 1) / (∏_{i=1}^k (Q^i - 1) ∏_{i=1}^{m-k} (Q^i - 1))` for `Q ≥ 2` together with exact divisibility `qFactorial Q d * qFactorial Q e * qBinom Q (d + e) d ≐ qFactorial Q (d + e)` for `Q ≥ 1`.
 - **Parabolic flag stabilizers and `Q`-multinomials** ([`ParabolicFlags.lean`](ParabolicFlags.lean)) prove multi-step parabolic orbit-stabilizer factorizations `|GL_{∑ n_i}(𝔽_Q)| ≐ |Stab(ℱ)| · qMultinomial`, the cleared Green flag-character identity `flag_cuspidal_identity_degree` at the origin, and the contingency-row diagonal/off-diagonal square decomposition `(∑ A_j)² ≐ ∑ A_j² + 2 ∑_{j₁ < j₂} A_{j₁} A_{j₂}` with unique nonempty cell extraction for unsplit rows.
 - **Two-flag contingency bijections and squarefree matching uniqueness** ([`TwoFlagMatching.lean`](TwoFlagMatching.lean)) prove double-sum Fubini conservation `totalByRows A r c x ≐ totalByCols A r c x`, mutually left-inverse row/column bijections `rowMatch`/`colMatch` with equal step counts `r ≐ c` and matched dimensions for unsplit contingency arrays (`unsplit_two_flag_bijection`), and uniqueness of label-compatible matchings and contingency arrays for squarefree factor lists (`squarefree_matching_unique`, `squarefree_self_matching_id`, `unsplit_contingency_unique_of_squarefree`).

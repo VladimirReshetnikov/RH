@@ -13,7 +13,7 @@ possible values covers the whole finite domain. -/
 set_option autoImplicit false
 set_option maxHeartbeats 800000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.FiniteLargestFiber
+namespace LeanProofs.IPRA.Foundations.FiniteLargestFiber
 
 open_ipra
 
@@ -243,4 +243,15 @@ theorem selected_class_count (f : PTm 2) (M R x : PTm n)
   have read := (Search.search_spec (Γ := Γ) (f := testBody f) R j (pairT M (pairT R x))).andE₂.andE₁.impE found
   exact .andI found ((test_at f M R x j).eqSymm.eqTrans read)
 
+end LeanProofs.IPRA.Foundations.FiniteLargestFiber
+
+namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.FiniteLargestFiber
+export LeanProofs.IPRA.Foundations.FiniteLargestFiber
+  (count subst_count count_at classBody class_body_at count_le_size classList classRank
+   class_counts_total selectedClass selected_class_count)
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.FiniteLargestFiber
+
+namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.FiniteLargestFiber.ClassList
+export LeanProofs.IPRA.Foundations.FiniteLargestFiber.ClassList
+  (length_eq member listed increasing)
+end LeanProofs.IPRA.AnalyticNumberTheory.GRH.FiniteLargestFiber.ClassList

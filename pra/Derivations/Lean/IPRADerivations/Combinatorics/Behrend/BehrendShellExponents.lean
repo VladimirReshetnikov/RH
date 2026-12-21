@@ -1,13 +1,14 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.BehrendPlaceCongruence
+import IPRADerivations.Combinatorics.Behrend.BehrendPlaceCongruence
 import IPRADerivations.Foundations.FiniteLargestFiber
 
-/-! Enumerate the original selected Behrend exponents explicitly and
-transport its size and sparsity to the indexed output sequence. -/
+/-! Enumerate the selected shell and bound its packed exponents.
+The corresponding powers of a unit are distinct when its order covers
+the entire range of exponents. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 850000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.BehrendShellExponents
+namespace LeanProofs.IPRA.Combinatorics.BehrendShellExponents
 
 open_ipra
 open LeanProofs.IPRA.Foundations.ConstantRadixPacking (subst_packed packed_lt)
@@ -22,7 +23,7 @@ open BehrendPlaceCongruence (exponents_congruent)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 def indices (N H : PTm n) : PTm n :=
-  FiniteLargestFiber.classList boxClass (pw H N) (pairT N H) (shellRadius N H)
+  Foundations.FiniteLargestFiber.classList boxClass (pw H N) (pairT N H) (shellRadius N H)
 
 private def codeBody : PTm 2 :=
   let p := fstT (var 1)
@@ -46,7 +47,7 @@ theorem length_bound (N H B : PTm n) (hN : Γ ⊢[PRAAx] le one N)
 theorem index_at (N H r : PTm n) (hr : Γ ⊢[PRAAx] lt r (shellCount N H)) :
     let e := entry (indices N H) r
     Γ ⊢[PRAAx] lt e (pw H N) ⋏ inst2 boxClass e (pairT N H) ≐ shellRadius N H :=
-  FiniteLargestFiber.ClassList.member boxClass (pw H N) (pairT N H) (shellRadius N H) r hr
+  Foundations.FiniteLargestFiber.ClassList.member boxClass (pw H N) (pairT N H) (shellRadius N H) r hr
 
 theorem exponent_at (N H B r : PTm n) (hr : Γ ⊢[PRAAx] lt r (shellCount N H)) :
     Γ ⊢[PRAAx] entry (exponents N H B) r ≐ embeddedCode N (entry (indices N H) r) H B := by
@@ -78,7 +79,7 @@ theorem exponent_bound (N H B r : PTm n)
   exact lt_congr (exponent_at N H B r hr).eqSymm (.eqRefl _)
     (packed_lt boxDigit N (pairT e H) B bounded)
 
-/-- The powers of the original generator at distinct enumerated
+/-- The powers of a unit at distinct enumerated
 positions are distinct whenever the radix size fits inside its order. -/
 theorem powers_distinct (N H B r s g M : PTm n)
     (hH : Γ ⊢[PRAAx] le one H) (hB : Γ ⊢[PRAAx] le H B)
@@ -97,7 +98,7 @@ theorem powers_distinct (N H B r s g M : PTm n)
   have bSmall := lt_of_lt_of_le (exponent_bound N H B s hH hB hs) room
   have rCode := exponent_at N H B r hr
   have sCode := exponent_at N H B s hs
-  have strict := FiniteLargestFiber.ClassList.increasing boxClass (pw H N) (pairT N H)
+  have strict := Foundations.FiniteLargestFiber.ClassList.increasing boxClass (pw H N) (pairT N H)
     (shellRadius N H) r s hrs hs
   refine .impI ?_
   have residues := exponents_congruent g a b M hM.wk hg.wk Prf.hyp0
@@ -108,4 +109,10 @@ theorem powers_distinct (N H B r s g M : PTm n)
     hH.wk hB.wk (index_at N H r hr).andE₁.wk (index_at N H s hs).andE₁.wk eqCodes
   exact le_lt_absurd _ (le_congr eqIndices (.eqRefl _) (le_refl _)) strict.wk
 
+end LeanProofs.IPRA.Combinatorics.BehrendShellExponents
+
+namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.BehrendShellExponents
+export LeanProofs.IPRA.Combinatorics.BehrendShellExponents
+  (indices exponents length_eq length_bound index_at exponent_at exponent_bound
+   powers_distinct)
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.BehrendShellExponents

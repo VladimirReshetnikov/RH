@@ -16,7 +16,7 @@ namespace LeanProofs.IPRA.Combinatorics.PermutationAverage
 
 open_ipra exports
 open LeanProofs.IPRA.Foundations
-open LeanProofs.IPRA.AnalyticNumberTheory.GRH.FiniteLargestFiber (count class_counts_total)
+open LeanProofs.IPRA.Foundations.FiniteLargestFiber (count class_counts_total)
 open SignedIncidence (weighted weighted_at)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {M B C x y z u w i j : PTm n}

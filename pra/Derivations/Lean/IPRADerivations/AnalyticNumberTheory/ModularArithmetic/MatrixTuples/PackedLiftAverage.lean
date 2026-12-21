@@ -13,7 +13,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.ModularArithmetic.PackedRectangle
 
 open_ipra exports
 open LeanProofs.IPRA.Combinatorics.PermutationAverage (average hits row_of_fibers)
-open LeanProofs.IPRA.AnalyticNumberTheory.GRH.FiniteLargestFiber (subst_count)
+open LeanProofs.IPRA.Foundations.FiniteLargestFiber (subst_count)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 variable {p m d t Q j y w : PTm n} {V C R : PTm 2}

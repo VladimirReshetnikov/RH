@@ -1,21 +1,21 @@
 import IPRADerivations.Foundations.FiniteLargestFiber
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.WeightedDigitSphere
+import IPRADerivations.Combinatorics.Behrend.WeightedDigitSphere
 import IPRADerivations.Foundations.MixedRadixExpansion
 import IPRADerivations.Core.Division
 
-/-! Enumerate the original digit box by its radix, select a large
-squared-length fiber, and embed those vectors into the larger radix. -/
+/-! Group the vectors in a digit box by squared length. Select a
+large group by bounded search and embed it injectively in a larger radix. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 850000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.BehrendDigitShell
+namespace LeanProofs.IPRA.Combinatorics.BehrendDigitShell
 
 open_ipra
 open LeanProofs.IPRA.Foundations.ConstantRadixPacking (packed packed_digit weighted_digit_body_at)
 open LeanProofs.IPRA.Foundations.MixedRadix (Cd Pl inst2_dP)
 open LeanProofs.IPRA.Foundations.MixedRadixExpansion (dgB inst2_dgB reencode)
-open FiniteLargestFiber (count selectedClass selected_class_count)
+open LeanProofs.IPRA.Foundations.FiniteLargestFiber (count selectedClass selected_class_count)
 open WeightedDigitSphere (digitsBelow squaredLength)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -113,8 +113,7 @@ private theorem packed_in_box_radix (N e H : PTm n)
       (congrMul (.eqRefl _) (box_product _ _ _).eqSymm)
   exact encoded.eqTrans ((reencode positive low).eqTrans (fst_pair e H))
 
-/-- Re-encode box vectors in the larger radix used for weighted
-congruences in the fixed-place construction. -/
+/-- Encode box vectors in a larger radix for weighted congruences. -/
 def embeddedCode (N e H B : PTm n) : PTm n := packed boxDigit N (pairT e H) B
 
 theorem embedded_code_injective (N e e' H B : PTm n)
@@ -152,4 +151,10 @@ theorem embedded_code_injective (N e e' H B : PTm n)
   exact (packed_in_box_radix N e H hH he).eqSymm.eqTrans
     (inBase.eqTrans (packed_in_box_radix N e' H hH he'))
 
+end LeanProofs.IPRA.Combinatorics.BehrendDigitShell
+
+namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.BehrendDigitShell
+export LeanProofs.IPRA.Combinatorics.BehrendDigitShell
+  (boxDigit box_digit_at box_digits_below boxClass box_class_at shellRadius shellCount
+   shell_cardinality embeddedCode embedded_code_injective)
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.BehrendDigitShell

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.BehrendDigitShell
+import IPRADerivations.Combinatorics.Behrend.BehrendDigitShell
 import IPRADerivations.Core.Search
 import IPRADerivations.Foundations.DyadicGain
 import IPRADerivations.Core.LogicTactics
