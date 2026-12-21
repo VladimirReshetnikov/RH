@@ -473,6 +473,12 @@ assembles the four pieces left to right, then top to bottom.
 The theorem `identity_blocks` recovers the familiar square case with
 identity matrices on the diagonal and zero matrices elsewhere.
 
+To select a rectangular block of a product, multiply the corresponding
+rows of the first factor by the corresponding columns of the second.
+[`subMat_matMul_code`](Matrices/RationalMatrixSlices.lean) proves equality
+of the two table codes, including when the dot products are empty.
+The same file proves that transposition exchanges the two intervals.
+
 The [block product rules](Matrices/RationalBlockProducts.lean) also
 work for rectangular matrices. For example, `blocks_mul_diag` multiplies
 the first block column on the right by `U` and the second by `V`, giving
@@ -997,7 +1003,11 @@ and [Hensel convergence proof](Matrices/GaussianHermitianHenselConvergence.lean)
 use the [same encoding and projections](Matrices/GaussianHermitianState.lean)
 for the matrix, error and scale at each step.
 
-[Gram prefixes](Matrices/RationalGramPrefix.lean) preserve positive pivots.
+The [Gram block formula](Matrices/RationalGramPrefix.lean)
+`metric_gram_block_code` computes the block of `Vᵀ G V` for two groups
+of columns `X` and `Y` as `Xᵀ G Y`. The groups may overlap. Replacing
+the entries of `X` or `Y` by equivalent fractions leaves the generated
+code unchanged. An initial segment of the columns preserves positive pivots.
 [Independent column selection](Matrices/RationalIndependentColumns.lean)
 retains length caps and integrality under a linear map.
 [Two moments](Matrices/RationalSelectedTrace.lean) or a

@@ -257,6 +257,28 @@ theorem matMul_subMat_cols (A B M K c0 kN N : PTm n) (hn : Γ ⊢[PRAAx] le (c0 
   exact multiply_congr (.eqRefl _) ((subMat_at _ _ _ _ _ _ _ hk hj).eqTrans
     (cell_congr (.eqRefl _) (zero_add _) (.eqRefl _))).eqSymm
 
+/-- Restrict a product to row and column intervals by restricting its two
+factors. Each dot product copies exactly the same terms, even when the
+inner dimension is zero. -/
+theorem subMat_matMul_code (A B r c u v M K N : PTm n)
+    (hr : Γ ⊢[PRAAx] le (r + u) M) (hc : Γ ⊢[PRAAx] le (c + v) N) :
+    Γ ⊢[PRAAx] subMat (matMul A B M K N) r c u v ≐
+      matMul (subMat A r zero u K) (subMat B zero c K v) u K v := by
+  ipra_table_ext [hi, hj] with [hr, hc] using [subst_subMat, subst_matMul]
+  refine (subMat_at _ _ _ _ _ _ _ hi hj).eqTrans ?_
+  refine matMul_cell_ext (le_trans (Order.add_lt_add_left _ hi) hr)
+    (le_trans (Order.add_lt_add_left _ hj) hc) hi hj ?_
+  ipra_enter [hk] with [hi, hj] using [subst_cell, subst_subMat, subst_multiply]
+  exact (multiply_congr
+    ((subMat_at _ _ _ _ _ _ _ hi hk).eqTrans (cell_congr (.eqRefl _) (.eqRefl _) (zero_add _)))
+    ((subMat_at _ _ _ _ _ _ _ hk hj).eqTrans (cell_congr (.eqRefl _) (zero_add _) (.eqRefl _)))).eqSymm
+
+theorem subMat_matMul (A B r0 c0 R C M K N : PTm n)
+    (hR : Γ ⊢[PRAAx] le (r0 + R) M) (hC : Γ ⊢[PRAAx] le (c0 + C) N) :
+    Γ ⊢[PRAAx] matEq (subMat (matMul A B M K N) r0 c0 R C)
+      (matMul (subMat A r0 zero R K) (subMat B zero c0 K C) R K C) R C :=
+  matEq_of_eq (subMat_matMul_code A B r0 c0 R C M K N hR hC)
+
 theorem matEq_blockLowerTri_of_subMat_zero (M p q : PTm n)
     (h : Γ ⊢[PRAAx] matEq (subMat M zero p p q) (zeroMat p q) p q) :
     Γ ⊢[PRAAx] matEq M

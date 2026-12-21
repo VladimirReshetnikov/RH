@@ -78,7 +78,7 @@ open RationalBlockMatrices
 open RationalBlockSchur (blockSchur subst_blockSchur)
 open RationalLocalLattice (matMul_hcat_right subMat_zero_at)
 open RationalLocalDefect
-  (subMat_congr_args matEq_nested_subMat matEq_subMat matMul_subMat_rows matMul_subMat_cols)
+  (subMat_matMul subMat_congr_args matEq_nested_subMat matEq_subMat matMul_subMat_rows matMul_subMat_cols)
 open RationalLocalOptimalCarry (transpose_congr_matEq transpose_matMul)
 open RationalDeterminantGramMatrix (gramMatrix subst_gramMatrix)
 open RationalDivision
@@ -101,7 +101,7 @@ open RationalMatrixAlgebra
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 open RationalSymmetricFactorization
   (symmetric subst_symmetric symmetric_at residual subst_residual residual_congr residual_zero residual_succ
-   residual_symmetric subst_schurStep schur_step_cell pivot subst_pivot positivePivots subst_positivePivots
+   residual_symmetric schur_step_cell pivot subst_pivot positivePivots subst_positivePivots
    positive_pivot_at positive_pivots_nonzero symmetric_positive_nonzero unitFactor subst_unitFactor
    unit_factor_cell unit_factor_upper_triangular unit_factor_unit_diagonal)
 open RationalTriangularDeterminant (unit_upper_triangular_nonzero)
@@ -398,21 +398,6 @@ private theorem matSub_add_cancel (A B M N : PTm n) :
 private theorem congrSubMat {A A' r0 c0 M N : PTm n} (h : Γ ⊢[PRAAx] A ≐ A') :
     Γ ⊢[PRAAx] subMat A r0 c0 M N ≐ subMat A' r0 c0 M N :=
   subMat_congr_args h (.eqRefl r0) (.eqRefl c0) (.eqRefl M) (.eqRefl N)
-
-private theorem subMat_matMul (A B r0 c0 R C M K N : PTm n)
-    (hR : Γ ⊢[PRAAx] le (r0 + R) M) (hC : Γ ⊢[PRAAx] le (c0 + C) N) :
-    Γ ⊢[PRAAx] matEq (subMat (matMul A B M K N) r0 c0 R C)
-      (matMul (subMat A r0 zero R K) (subMat B zero c0 K C) R K C) R C := by
-  have hr := matMul_subMat_rows A B r0 R M K N hR
-  have hc := matMul_subMat_cols (subMat A r0 zero R K) B R K c0 C N hC
-  have hSub := matEq_subMat (le_congr (zero_add R).eqSymm (.eqRefl R) (le_refl R)) hC (matEq_symm hr)
-  have hNest := matEq_nested_subMat (matMul A B M K N) r0 zero R N zero c0 R C
-    (le_congr (zero_add R).eqSymm (.eqRefl R) (le_refl R)) hC
-  refine matEq_trans ?_ (matEq_symm hc)
-  have e : Γ ⊢[PRAAx] subMat (matMul A B M K N) (r0 + zero) (zero + c0) R C ≐
-      subMat (matMul A B M K N) r0 c0 R C :=
-    subMat_congr_args (.eqRefl _) (add_zero r0) (zero_add c0) (.eqRefl _) (.eqRefl _)
-  exact matEq_congr e (.eqRefl _) (.eqRefl R) (.eqRefl C) (matEq_trans (matEq_symm hNest) hSub)
 
 private theorem subMat_zero_zero_symmetric (M p q : PTm n)
     (hSym : Γ ⊢[PRAAx] symmetric M (p + q)) :
@@ -1025,7 +1010,6 @@ private theorem residual_subMat_tail (M p q : PTm n)
   refine RationalPivotAgreement.residual_slice (le_refl _) base ?_ hs
   exact hPosOr.orE (.orI₂ (positive_pivots_nonzero _ _ Prf.hyp0))
     (.orI₁ (positive_pivots_nonzero _ _ Prf.hyp0))
-
 
 theorem positivePivots_bordered_mp (M p q : PTm n)
     (hSym : Γ ⊢[PRAAx] symmetric M (p + q))

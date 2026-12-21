@@ -14,8 +14,7 @@ open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
 open GaussianPolynomialDeterminantTerms (subst_cell)
 open RationalArgmin (subst_rationalEq)
-open RationalBlockMatrices (subMat subst_subMat subMat_at hcatMat blockDiagMat
-  subst_blockDiagMat blockDiagMat_br_shift)
+open RationalBlockMatrices (subMat subst_subMat subMat_at hcatMat subst_blockDiagMat blockDiagMat_br_shift)
 open RationalBlockTriangular (zeroMat)
 open RationalDivision (rationalEq_of_eq)
 open RationalIntegralBlocks (integerRect subst_integerRect inversePair flip_pair rectTests
@@ -23,8 +22,7 @@ open RationalIntegralBlocks (integerRect subst_integerRect inversePair flip_pair
 open RationalLocalDefect (matEq_identityMat_blockDiag matEq_subMat integralRect_subMat
   matMul_subMat_cols matEq_subMat_hcat_right)
 open RationalMatrixAlgebra
-open private subMat_matMul from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
+open RationalLocalDefect (subMat_matMul)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 variable {X Y p : PTm n}
