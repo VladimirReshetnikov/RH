@@ -38,27 +38,8 @@ theorem ZT.derive_cast {u v : ZT n} {a b : ℕ} (h : a = b) (hu : ZT.toZ Γ u = 
 
 end LeanProofs.IPRA
 
-/-- `ipra_norm` of `Core/LinearCombination`, extended by the slacks `sl`, `zsl` of derived inequalities and by
-finite sums of integer terms. -/
-macro_rules
-  | `(tactic| ipra_norm) => `(tactic| simp only [ipra_defs,
-      LeanProofs.IPRA.zsl, LeanProofs.IPRA.sl,
-      LeanProofs.IPRA.Q.mk_add, LeanProofs.IPRA.Q.mk_mul, LeanProofs.IPRA.Q.mk_succ,
-      LeanProofs.IPRA.Q.mk_zero, LeanProofs.IPRA.Q.mk_one, LeanProofs.IPRA.Q.mk_num,
-      map_add, map_mul, map_one, map_zero, map_natCast, map_ofNat,
-      LeanProofs.IPRA.ZT.toZ_add, LeanProofs.IPRA.ZT.toZ_mul, LeanProofs.IPRA.ZT.toZ_neg,
-      LeanProofs.IPRA.ZT.toZ_sub, LeanProofs.IPRA.ZT.toZ_sq, LeanProofs.IPRA.ZT.toZ_ofNat,
-      LeanProofs.IPRA.ZT.toZ_natLit, LeanProofs.IPRA.ZT.toZ_var2, LeanProofs.IPRA.ZT.toZ_sumFin,
-      Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one])
-  | `(tactic| ipra_norm [$ls,*]) => `(tactic| simp only [$ls,*, ipra_defs,
-      LeanProofs.IPRA.zsl, LeanProofs.IPRA.sl,
-      LeanProofs.IPRA.Q.mk_add, LeanProofs.IPRA.Q.mk_mul, LeanProofs.IPRA.Q.mk_succ,
-      LeanProofs.IPRA.Q.mk_zero, LeanProofs.IPRA.Q.mk_one, LeanProofs.IPRA.Q.mk_num,
-      map_add, map_mul, map_one, map_zero, map_natCast, map_ofNat,
-      LeanProofs.IPRA.ZT.toZ_add, LeanProofs.IPRA.ZT.toZ_mul, LeanProofs.IPRA.ZT.toZ_neg,
-      LeanProofs.IPRA.ZT.toZ_sub, LeanProofs.IPRA.ZT.toZ_sq, LeanProofs.IPRA.ZT.toZ_ofNat,
-      LeanProofs.IPRA.ZT.toZ_natLit, LeanProofs.IPRA.ZT.toZ_var2, LeanProofs.IPRA.ZT.toZ_sumFin,
-      Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one])
+-- Extend the common normalizer only when order and finite sums are available.
+attribute [ipra_norm_extra] LeanProofs.IPRA.zsl LeanProofs.IPRA.sl LeanProofs.IPRA.ZT.toZ_sumFin
 
 /-- `ipra_zle z with e` derives `Γ ⊢ zle u v` from the `Nonneg` certificate `z`: `toZ v − toZ u = z` is checked
 as the linear combination `e` of ring equations (a polynomial identity when `with e` is absent). -/
@@ -84,20 +65,14 @@ macro_rules
       linear_combination (norm := ipra_close [$ls,*]) $[$e:term]?))
 
 macro_rules
-  | `(tactic| ipra_zle2 $z $[with $e]?) => `(tactic| (
+  | `(tactic| ipra_zle2 $[[$ls,*]]? $z $[with $e]?) => `(tactic| (
       refine LeanProofs.IPRA.zle_of_comb_two $z ?_ (by znn)
-      linear_combination (norm := ipra_close) $[$e:term]?))
-  | `(tactic| ipra_zle2 [$ls,*] $z $[with $e]?) => `(tactic| (
-      refine LeanProofs.IPRA.zle_of_comb_two $z ?_ (by znn)
-      linear_combination (norm := ipra_close [$ls,*]) $[$e:term]?))
+      linear_combination (norm := ipra_close $[[$ls,*]]?) $[$e:term]?))
 
 macro_rules
-  | `(tactic| ipra_absurd $z $[with $e]?) => `(tactic| (
+  | `(tactic| ipra_absurd $[[$ls,*]]? $z $[with $e]?) => `(tactic| (
       refine LeanProofs.IPRA.false_of_comb $z ?_ (by znn) _
-      linear_combination (norm := ipra_close) $[$e:term]?))
-  | `(tactic| ipra_absurd [$ls,*] $z $[with $e]?) => `(tactic| (
-      refine LeanProofs.IPRA.false_of_comb $z ?_ (by znn) _
-      linear_combination (norm := ipra_close [$ls,*]) $[$e:term]?))
+      linear_combination (norm := ipra_close $[[$ls,*]]?) $[$e:term]?))
 
 /-- `ipra_cast h` derives `Γ ⊢ ZT.eq u v` for integer terms built from numerals (finite sums and products of
 `ZT.natLit`) from the fact `h : a = b` about natural numbers, the two sides being the casts of `a` and `b`. -/

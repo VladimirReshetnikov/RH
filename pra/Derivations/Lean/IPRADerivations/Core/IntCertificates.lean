@@ -119,12 +119,12 @@ theorem zabs_mul {a A b B : ZT n} (ha₁ : Γ ⊢[PRAAx] zle (-A) a) (ha₂ : Γ
 
 end LeanProofs.IPRA
 
-/-- Push `ZT.toZ` through sums, products, squares and numerals, and unfold integer slacks. -/
+/-- Push `ZT.toZ` through explicit pairs, sums, products, squares and numerals, and unfold integer slacks. -/
 macro "zsimp" : tactic =>
   `(tactic| simp only [LeanProofs.IPRA.zsl, LeanProofs.IPRA.sl, LeanProofs.IPRA.ZT.toZ_add,
     LeanProofs.IPRA.ZT.toZ_sub, LeanProofs.IPRA.ZT.toZ_mul, LeanProofs.IPRA.ZT.toZ_neg,
     LeanProofs.IPRA.ZT.toZ_sq, LeanProofs.IPRA.ZT.toZ_natLit, LeanProofs.IPRA.ZT.toZ_ofNat,
-    LeanProofs.IPRA.ZT.toZ_sumFin, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one])
+    LeanProofs.IPRA.ZT.toZ_mk, LeanProofs.IPRA.ZT.toZ_sumFin, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one])
 
 /-- Prove `Nonneg Γ z` for `z` built from integer and natural slacks, squares of integer values, values of
 terms and numerals (and `Nonneg` hypotheses) by `+`, `*` and powers. -/

@@ -177,6 +177,21 @@ calculation also needs equations, give their linear combination after
 `with`. The [certificate tests](../Checks/CertificateTacticsTests.lean)
 include both forms and a check that a wrong coefficient fails.
 
+The tactics read an explicit signed pair `⟨a, b⟩` as the difference
+`a − b`. For instance, `b` is the difference between `a` and `a − b`.
+
+```lean
+example (a b : PTm n) : Γ ⊢[PRAAx] zle ⟨a, b⟩ (ZT.ofNat a) := by
+  ipra_zle (𝔞 b)
+```
+
+[`ipra_norm`](LinearCombination.lean) and [`zsimp`](IntCertificates.lean)
+use [`ZT.toZ_mk`](Integers.lean) for explicit pairs. A variable of type
+`ZT n` stays a single integer expression. Importing
+[`CertificateTactics`](CertificateTactics.lean) extends `ipra_norm` to
+`sl`, `zsl`, and `ZT.sumFin` through `ipra_norm_extra`. Use `ipra_defs`
+for definitions shared with the other certificate tactics.
+
 ## Summing a pointwise identity
 
 [`ipra_sum_lin`](SumTactics.lean) reduces an equality or inequality of

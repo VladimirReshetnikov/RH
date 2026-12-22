@@ -15,7 +15,7 @@ theorem zfloor_le_quo (x y : PTm n) (hd : Γ ⊢[PRAAx] le one D) :
   apply zfloor_le_of_lt_succ _ _ _ hd
   have h : Γ ⊢[PRAAx] le (succ x) (D * succ (quo x D)) :=
     Division.lt_mul_succ_quo (Common.pos_of_one_le hd)
-  ipra_zle [show ZT.toZ Γ ⟨x,y⟩ = 𝔞 x - 𝔞 y from rfl] sl h + 𝔞 y
+  ipra_zle sl h + 𝔞 y
 
 theorem zfloor_le_quotient (a : ZT n) (hd : Γ ⊢[PRAAx] le one D) :
     Γ ⊢[PRAAx] zle (zfloor a D) (ZT.ofNat (quo a.pos D)) :=

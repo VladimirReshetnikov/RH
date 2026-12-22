@@ -543,12 +543,7 @@ theorem four_site_target_valuations (j : PTm n) (hw : Γ ⊢[PRAAx] word four fo
     have hcv := cleared_value_of_scalar_residue three (num 8) (num 7) (fourSiteTarget j)
       prime_three h7lt8.wk hint.wk hd7 hnd8
     have h78_eq : Δr ⊢[PRAAx] ZT.eq (⟨num 7, num 8⟩ : ZT n) (ZT.mk zero one) := by
-      apply ZT.derive
-      change Groth.ι (Q.mk Δr (num 7)) - Groth.ι (Q.mk Δr (num 8)) =
-        Groth.ι (Q.mk Δr zero) - Groth.ι (Q.mk Δr one)
-      have e8 := natEq (h8s.wk : Δr ⊢[PRAAx] (num 8 : PTm n) ≐ succ (num 7))
-      simp only [Q.mk_succ, Q.mk_zero, map_add, map_zero, map_one] at e8 ⊢
-      linear_combination -e8
+      ipra_lc
     exact .andI hcv.andE₁ (ZT.derive ((ZT.toZ_eq hcv.andE₂).trans (ZT.toZ_eq h78_eq)))
   have hnonrouted : Γ ⊢[PRAAx] neg (fourSiteRouted j) ⟶
       atLeast three (ZT.ofNat zero) (fourSiteTarget j) := by
@@ -679,40 +674,15 @@ theorem four_site_routed_selector_price (j : PTm n)
   have hest : Γ ⊢[PRAAx] clearedEstimate three zero (num 8) (num 8) four four one two zero y :=
     recover_price three zero (num 8) (num 8) four four one two zero zero y
       prime_three hsc (le_refl zero) hprice_ineq
-  have hm4 : ∀ {Ξ : List (Fm PTm n)}, Ξ ⊢[PRAAx] monus (four : PTm n) one ≐ three :=
-    fun {_} => (monus_succ four zero).eqTrans ((congrPred (monus_zero four)).eqTrans (pred_succ three))
+  -- Both tariffs compare 8 with 12 after evaluating the same power and difference.
+  have hm4 : Γ ⊢[PRAAx] monus (four : PTm n) one ≐ three :=
+    (monus_succ four zero).eqTrans ((congrPred (monus_zero four)).eqTrans (pred_succ three))
+  have gap : Γ ⊢[PRAAx] pw three zero * monus four one * four ≐ pw three zero * num 8 + four := by
+    ipra_lc [two, three, four] 4 * natEq (pw_zero (Γ := Γ) three) + 4 * 𝔞 (pw three zero) * natEq hm4
   have htariff : Γ ⊢[PRAAx]
       selectorTariff three zero (num 8) (num 8) four four one two zero (ZT.mk zero two) := by
     unfold selectorTariff
-    have h8_12 : Γ ⊢[PRAAx] zle (ZT.ofNat (num 8)) (ZT.ofNat (num 12)) := by
-      unfold zle
-      have hl : Γ ⊢[PRAAx] num 8 + zero ≐ (num 8 : PTm n) := add_zero (num 8)
-      have hr_num : Γ ⊢[PRAAx] num 12 + zero ≐ (num 12 : PTm n) := add_zero (num 12)
-      exact le_congr hl.eqSymm hr_num.eqSymm (OrderTactics.num_le_num (a := 8) (b := 12) (by omega))
-    have eL : ZT.toZ Γ (ZT.ofNat (num 8)) =
-        ZT.toZ Γ (ZT.ofNat (pw three zero * num 8) * (ZT.mk zero two + ZT.ofNat (two + one)) +
-          ZT.ofNat (num 8 * zero)) := by
-      have ep0 := natEq (pw_zero (Γ := Γ) three)
-      rw [ZT.toZ_add, ZT.toZ_mul, ZT.toZ_add, ZT.toZ_ofNat, ZT.toZ_ofNat,
-        ZT.toZ_ofNat, ZT.toZ_ofNat]
-      dsimp only [ZT.toZ]
-      simp only [num, two, one, Q.mk_succ, Q.mk_zero, Q.mk_add, Q.mk_mul,
-        map_add, map_mul, map_zero, map_one] at ep0 ⊢
-      rw [ep0]; ring
-    have eR : ZT.toZ Γ (ZT.ofNat (pw three zero * monus four one * four)) =
-        ZT.toZ Γ (ZT.ofNat (num 12)) := by
-      have ep0 := natEq (pw_zero (Γ := Γ) three)
-      have em4 := natEq (hm4 (Ξ := Γ))
-      simp only [ZT.toZ_ofNat, num, four, three, two, one,
-        Q.mk_succ, Q.mk_zero, Q.mk_mul, map_add, map_mul, map_zero, map_one] at ep0 em4 ⊢
-      rw [ep0, em4]; ring
-    have hL_12 : Γ ⊢[PRAAx]
-        zle (ZT.ofNat (pw three zero * num 8) * (ZT.mk zero two + ZT.ofNat (two + one)) +
-          ZT.ofNat (num 8 * zero)) (ZT.ofNat (num 12)) := by
-      have h1 := ZT.derive (Γ := Γ) eL
-      ipra_zle zsl h8_12 with ZT.toZ_eq h1
-    have h2 := ZT.derive (Γ := Γ) eR
-    ipra_zle zsl hL_12 with ZT.toZ_eq h2
+    ipra_zle [two, three, four] 4 with natEq gap
   have hfloor2 : Γ ⊢[PRAAx] zle (ZT.mk zero two) (value three y) :=
     selector_floor three zero (num 8) (num 8) four four one two zero y (ZT.mk zero two)
       prime_three hsc htariff hest
@@ -720,40 +690,9 @@ theorem four_site_routed_selector_price (j : PTm n)
       neg (zle (ZT.ofNat (pw three zero * monus four one * four))
         (ZT.ofNat (pw three zero * num 8) * (ZT.mk zero one - ZT.ofNat one + ZT.ofNat (two + one)) +
           ZT.ofNat (num 8 * zero))) := by
-    refine .impI ?_
-    let φs : Fm PTm n := zle (ZT.ofNat (pw three zero * monus four one * four))
-      (ZT.ofNat (pw three zero * num 8) * (ZT.mk zero one - ZT.ofNat one + ZT.ofNat (two + one)) +
-        ZT.ofNat (num 8 * zero))
-    let Δs : List (Fm PTm n) := φs :: Γ
-    have hbad : Δs ⊢[PRAAx] φs := Prf.hyp0
-    have eL : ZT.toZ Δs (ZT.ofNat (pw three zero * monus four one * four)) =
-        ZT.toZ Δs (ZT.ofNat (num 12)) := by
-      have ep0 := natEq (pw_zero (Γ := Δs) three)
-      have em4 := natEq (hm4 (Ξ := Δs))
-      simp only [ZT.toZ_ofNat, num, four, three, two, one,
-        Q.mk_succ, Q.mk_zero, Q.mk_mul, map_add, map_mul, map_zero, map_one] at ep0 em4 ⊢
-      rw [ep0, em4]; ring
-    have eR : ZT.toZ Δs (ZT.ofNat (num 8)) =
-        ZT.toZ Δs (ZT.ofNat (pw three zero * num 8) *
-          (ZT.mk zero one - ZT.ofNat one + ZT.ofNat (two + one)) + ZT.ofNat (num 8 * zero)) := by
-      have ep0 := natEq (pw_zero (Γ := Δs) three)
-      rw [ZT.toZ_add, ZT.toZ_mul, ZT.toZ_add, ZT.toZ_sub, ZT.toZ_ofNat, ZT.toZ_ofNat,
-        ZT.toZ_ofNat, ZT.toZ_ofNat, ZT.toZ_ofNat]
-      dsimp only [ZT.toZ]
-      simp only [num, two, one, Q.mk_succ, Q.mk_zero, Q.mk_add, Q.mk_mul,
-        map_add, map_mul, map_zero, map_one] at ep0 ⊢
-      rw [ep0]; ring
-    have h12_R : Δs ⊢[PRAAx] zle (ZT.ofNat (num 12))
-        (ZT.ofNat (pw three zero * num 8) *
-          (ZT.mk zero one - ZT.ofNat one + ZT.ofNat (two + one)) + ZT.ofNat (num 8 * zero)) := by
-      have h1 := ZT.derive (Γ := Δs) eL
-      ipra_zle zsl hbad with ZT.toZ_eq h1
-    have h12_8 : Δs ⊢[PRAAx] zle (ZT.ofNat (num 12)) (ZT.ofNat (num 8)) := by
-      have h2 := ZT.derive (Γ := Δs) eR
-      ipra_zle zsl h12_R with ZT.toZ_eq h2
-    change Δs ⊢[PRAAx] le (num 12 + zero) (num 8 + zero) at h12_8
-    have h12_8' := le_congr (add_zero (num 12)) (add_zero (num 8)) h12_8
-    exact lt_irrefl (num 8) _ (lt_of_lt_of_le (num_lt_of_lt 8 12 (by omega)) h12_8')
+    unfold neg
+    ipra_enter [hbad] with [gap]
+    ipra_absurd [two, three, four] (zsl hbad + 3) with -natEq gap
   have hfloor1 : Γ ⊢[PRAAx] zle (ZT.mk zero one) (value three y) :=
     selector_strict_floor three zero (num 8) (num 8) four four one two zero y (ZT.mk zero one)
       hstrict_tariff hest

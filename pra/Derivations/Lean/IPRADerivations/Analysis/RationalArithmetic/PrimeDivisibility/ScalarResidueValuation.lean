@@ -105,16 +105,8 @@ theorem cleared_value_of_scalar_residue (p k r y : PTm n)
   have hq1 := pw_one_le (le_trans Common.one_le_two hp.andE₁) k
   have hmul := natural_multiple_value p (pw p k) y hp hq1 hny
   have hvk := val_prime_power p k hp
-  refine .andI hny (ZT.derive ?_)
-  have e1 := ZT.toZ_eq ht.andE₂
-  have e2 := ZT.toZ_eq hmul.andE₂
-  have ek := natEq hvk
-  have hrk_z : ZT.toZ Γ (⟨r, k⟩ : ZT n) = ZT.toZ Γ (ZT.ofNat r) - ZT.toZ Γ (ZT.ofNat k) := by
-    simp only [ZT.toZ, ZT.ofNat, Q.mk_zero, map_zero]
-    ring
-  rw [ZT.toZ_add, ZT.toZ_ofNat, ek, ← ZT.toZ_ofNat] at e2
-  rw [hrk_z]
-  linear_combination e1 - e2
+  refine .andI hny ?_
+  ipra_lc [t] ZT.toZ_eq ht.andE₂ - ZT.toZ_eq hmul.andE₂ - natEq hvk
 
 /-- Lower valuation bound `atLeast p ⟨s, k⟩ y` (`nonzero y → s - k ≤ value p y`) whenever
 `natCode (p^k) * y` is `p`-integral and `p^s` divides its `scalarResidue` (`s ≤ k`). -/
@@ -139,16 +131,7 @@ theorem cleared_atLeast_of_scalar_residue (p k s y : PTm n)
     .orE (lt_or_le (val p (zabs (numeratorOf t))) s)
       (not_val_lt hp.andE₁.wk hX_pos.wk hX_fac.wk Prf.hyp0) Prf.hyp0
   have hvden : Δy ⊢[PRAAx] val p (denominatorOf t) ≐ zero := denominator_valuation_zero p t hp hint
-  have hmul_nat : Δy ⊢[PRAAx]
-      val p (zabs (numeratorOf t)) + (zero + (value p y).neg) ≐
-      val p (pw p k) + (value p y).pos + val p (denominatorOf t) := hmul.andE₂
-  have heq_lhs : Δy ⊢[PRAAx] s + (value p y).neg ≐ s + (zero + (value p y).neg) :=
-    congrAdd (.eqRefl s) (zero_add _).eqSymm
-  have heq_rhs : Δy ⊢[PRAAx]
-      val p (zabs (numeratorOf t)) + (zero + (value p y).neg) ≐ (value p y).pos + k := by
-    refine hmul_nat.eqTrans ?_
-    refine (congrAdd (congrAdd hvk (.eqRefl _)) hvden).eqTrans ?_
-    exact (add_zero _).eqTrans (add_comm k _)
-  exact le_congr heq_lhs.eqSymm heq_rhs (add_le_add_right _ hsv)
+  ipra_zle [value, t] sl hsv with
+    -ZT.toZ_eq hmul.andE₂ - natEq hvk - natEq hvden
 
 end LeanProofs.IPRA.Analysis.RationalPrimeDivisibility

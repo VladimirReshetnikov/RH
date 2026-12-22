@@ -239,6 +239,10 @@ def toZ (Γ : List (Fm PTm n)) (u : ZT n) : Groth (Q Γ) :=
 
 variable {Γ : List (Fm PTm n)}
 
+/-- Evaluate an explicit pair without expanding arbitrary integer terms into projections. -/
+theorem toZ_mk (a b : PTm n) :
+    toZ Γ ⟨a, b⟩ = Groth.ι (Q.mk Γ a) - Groth.ι (Q.mk Γ b) := rfl
+
 @[simp] theorem toZ_add (u v : ZT n) : toZ Γ (u + v) = toZ Γ u + toZ Γ v := by
   show Groth.ι (Q.mk Γ (u.pos + v.pos)) - Groth.ι (Q.mk Γ (u.neg + v.neg)) = _
   simp only [toZ, Q.mk_add, map_add]; ring
