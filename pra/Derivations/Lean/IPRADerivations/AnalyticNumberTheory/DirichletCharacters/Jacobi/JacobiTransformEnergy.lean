@@ -15,7 +15,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.JacobiTransformEnergy
 
 open_ipra
 open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr)
-open LeanProofs.IPRA.Probability.Variance (ad)
 open JacobiTransformData (row row_at transform subst_transform transform_read)
 open JacobiGramColumn (kernel character)
 open FiniteGramEnergy (energy)
@@ -46,13 +45,10 @@ def outputEnergy (f : ZB) (m x : PTm n) : PTm n := ap2 (sumF (outputBody f)) m (
     Syn.subst σ (outputEnergy f m x) = outputEnergy f (Syn.subst σ m) (Syn.subst σ x) := by
   simp only [outputEnergy, subst_ap2, subst_pairT]
 
-private abbrev convolutionRow (f : ZB) : ZT 2 := ⟨oB (kernel f).pos, oB (kernel f).neg⟩
-private abbrev convolutionSquare (f : ZB) : PTm 2 := zabs (convolutionRow f) * zabs (convolutionRow f)
-
 /-- The squared transform norm is the energy used in the exact finite Gram expansion. -/
 theorem output_energy_read (f : ZB) (m x : PTm n) :
     Γ ⊢[PRAAx] outputEnergy f m x ≐ energy (kernel f) m m (pairT m x) := by
-  refine sum_congr_bounded (outputBody f) (convolutionSquare f) (pairT m x) (pairT m (pairT m x)) m ?_
+  refine sum_congr_bounded (outputBody f) (kernel f).rows.absSquare (pairT m x) (pairT m (pairT m x)) m ?_
   ipra_enter [_hi]
   let M := Syn.shift m
   let X := Syn.shift x
@@ -61,14 +57,7 @@ theorem output_energy_read (f : ZB) (m x : PTm n) :
   have read := transform_read (Γ := Δ) f M u X
   have mk : ZT.toZ Δ ((kernel f).rows.val u (pairT M (pairT M X))) = ZT.toZ Δ (transform f M u X) :=
     ZT.toZ_eq (congrAdd read.andE₁ read.andE₂.eqSymm)
-  have abs := zabs_congr mk
-  have term : inst2 (convolutionSquare f) u (pairT M (pairT M X)) =
-      zabs ((kernel f).rows.val u (pairT M (pairT M X))) * zabs ((kernel f).rows.val u (pairT M (pairT M X))) := by
-    simp only [convolutionSquare, ZB3.rows, ZB.val, inst2,
-      zabs, ad, PTm.subst_mul, PTm.subst_add, PTm.subst_monus]
-  change Δ ⊢[PRAAx] inst2 (outputBody f) u (pairT M X) ≐ inst2 (convolutionSquare f) u (pairT M (pairT M X))
-  rw [term]
-  exact (output_body_at f M u X).eqTrans (congrMul abs abs).eqSymm
+  exact (output_body_at f M u X).eqTrans (ZB.absSquare_of_toZ_eq mk).eqSymm
 
 /-- The exact odd-prime contraction in terms of the literal transform output norm. -/
 theorem output_prime_le (f : ZB) (p x : PTm n) (hp : Γ ⊢[PRAAx] Primes.prime p)

@@ -22,7 +22,6 @@ open CrtResidueDecode (decode decode_residues subst_decode)
 open CrtResidueAssociated (decode_one_right)
 open JacobiGramColumn (character)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr)
-open LeanProofs.IPRA.Probability.Variance (ad)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -48,8 +47,7 @@ private theorem energy_one (f : ZB) (x : PTm n) :
 theorem stage_terminal (f : ZB) (H x : PTm n) :
     Γ ⊢[PRAAx] residualEnergy f H one x ≐ JacobiPrimeEnergy.inputEnergy f H x := by
   let data := pairT one (pairT (pairT H one) x)
-  let target := zabs (⟨f.pos, f.neg⟩ : ZT 2) * zabs (⟨f.pos, f.neg⟩ : ZT 2)
-  refine sum_congr_bounded (residualRows f) target data x H ?_
+  refine sum_congr_bounded (residualRows f) f.absSquare data x H ?_
   ipra_enter [_ha] using [data]
   let A := Syn.shift H
   let X := Syn.shift x
@@ -60,12 +58,8 @@ theorem stage_terminal (f : ZB) (H x : PTm n) :
   have same : ZT.toZ Δ ((slice f).val zero (coordinates A one a X)) = ZT.toZ Δ (f.val a X) :=
     ZT.toZ_eq (congrAdd (sliceRead.andE₁.eqTrans (congrInst2 f.pos point (.eqRefl X)))
       (sliceRead.andE₂.eqTrans (congrInst2 f.neg point (.eqRefl X))).eqSymm)
-  have read := zabs_congr same
-  have term : inst2 target a X = zabs (f.val a X) * zabs (f.val a X) := by
-    simp only [target, ZB.val, inst2, zabs, ad, PTm.subst_mul, PTm.subst_add, PTm.subst_monus]
-  change Δ ⊢[PRAAx] inst2 (residualRows f) a (pairT one (pairT (pairT A one) X)) ≐ inst2 target a X
-  rw [term]
-  exact (residual_row_at f A one a X).eqTrans ((energy_one (slice f) (coordinates A one a X)).eqTrans (congrMul read read))
+  exact (residual_row_at f A one a X).eqTrans
+    ((energy_one (slice f) (coordinates A one a X)).eqTrans (ZB.absSquare_of_toZ_eq same.symm).eqSymm)
 
 /-- Starting with processed product one gives the original complete transform norm. -/
 theorem stage_initial (f : ZB) (m x : PTm n) (hM : Γ ⊢[PRAAx] le two m) :

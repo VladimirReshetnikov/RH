@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.LinearAlgebra.DifferenceTensor.SpreadRamifiedDifference
 import IPRADerivations.Analysis.Inequalities.Weighted.WeightedCauchySchwarz
-import IPRADerivations.Foundations.GapDecision
+import IPRADerivations.Foundations.SignedMagnitude
 
 /-! A lower frame bound for the adjacent differences. On a fibre
 of length Z the inverse is prefix summation, of squared norm at
@@ -12,26 +12,23 @@ set_option maxHeartbeats 600000
 namespace LeanProofs.IPRA.Analysis.SpreadRamifiedDifference
 
 open_ipra
-open LeanProofs.IPRA.Probability.Variance (ad)
 open LeanProofs.IPRA.Analysis.WeightedCauchySchwarz (cs_alg)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_tri zabs_congr)
+open LeanProofs.IPRA.Foundations.GapDecision (zabs subst_zabs zabs_tri zabs_congr)
 open LeanProofs.IPRA.SumTactics (sum_split_of_le)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def square (a : ZB) : PTm 2 :=
-  let u := zabs (⟨a.pos,a.neg⟩ : ZT 2)
-  u*u
+def square (a : ZB) : PTm 2 := a.absSquare
 
 def energy (a : ZB) (j x : PTm n) := ap2 (sumF (square a)) j x
 def mass (a : ZB) (j x : PTm n) := zabs (a.sum j x)
 
 ipra_subst energy
-ipra_subst mass [ZB.sum,zabs,ad]
+ipra_subst mass [subst_zabs, ZB.subst_sum]
 
 theorem square_at (a : ZB) (j x : PTm n) :
-    inst2 (square a) j x = zabs (a.val j x)*zabs (a.val j x) := by
-  simp only [square,inst2,zabs,ad,ZB.val,PTm.subst_mul,PTm.subst_add,PTm.subst_monus]
+    inst2 (square a) j x = zabs (a.val j x)*zabs (a.val j x) :=
+  ZB.absSquare_at a j x
 
 private theorem step (a : ZB) (j x : PTm n)
     (ih : Γ ⊢[PRAAx] le (mass a j x*mass a j x) (j*energy a j x)) :
@@ -65,12 +62,10 @@ theorem frame (a : ZB) (Z x : PTm n) (ends : Γ ⊢[PRAAx] endpoints a Z x) :
   ipra_scope j sh Δ shifting [Z,x]
   have point := ZT.toZ_eq (recover a Z' j x' ends)
   rw [primitive_at] at point
-  have abs := zabs_congr point
   have room := le_of_lt hj
   have sub : Δ ⊢[PRAAx] le (energy (diff a) j x') (energy (diff a) Z' x') :=
     le_congr (.eqRefl _) (sum_split_of_le _ room).eqSymm (le_add_right _ _)
-  rw [square_at]
-  exact le_trans (le_congr (congrMul abs abs) (.eqRefl _) (cauchy (diff a) j x'))
+  exact le_trans (le_congr (ZB.absSquare_of_toZ_eq point.symm).eqSymm (.eqRefl _) (cauchy (diff a) j x'))
     (Common.mul_le_mul room sub)
 
 #print axioms cauchy

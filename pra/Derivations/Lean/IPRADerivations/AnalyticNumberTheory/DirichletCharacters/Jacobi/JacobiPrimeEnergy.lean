@@ -18,25 +18,18 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.JacobiPrimeEnergy
 
 open_ipra
 open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_sq)
-open LeanProofs.IPRA.Probability.Variance (ad)
 open FiniteGramEnergy (energy energy_eq_gram gram)
 open JacobiGramColumn (kernel column_prime)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private abbrev squareBody (f : ZB) : PTm 2 := zabs (⟨f.pos, f.neg⟩ : ZT 2) * zabs (⟨f.pos, f.neg⟩ : ZT 2)
-
 /-- The sum of squared magnitudes of the input values before applying the character matrix. -/
-def inputEnergy (f : ZB) (L x : PTm n) : PTm n := ap2 (sumF (squareBody f)) L x
+def inputEnergy (f : ZB) (L x : PTm n) : PTm n := ap2 (sumF f.absSquare) L x
 
-private theorem square_body_at (f : ZB) (i x : PTm n) :
-    inst2 (squareBody f) i x = zabs (f.val i x) * zabs (f.val i x) := by
-  simp only [squareBody, inst2, ZB.val, zabs, ad, PTm.subst_mul, PTm.subst_add, PTm.subst_monus]
-
-private abbrev diagonal (f : ZB) : PTm 3 := eqb (var 0) (var 1) * inst2 (squareBody f) (var 0) (var 2)
+private abbrev diagonal (f : ZB) : PTm 3 := eqb (var 0) (var 1) * inst2 f.absSquare (var 0) (var 2)
 
 private theorem diagonal_at (f : ZB) (i j x : PTm n) :
-    inst3 (diagonal f) i j x = eqb i j * inst2 (squareBody f) i x := by
+    inst3 (diagonal f) i j x = eqb i j * inst2 f.absSquare i x := by
   simp only [diagonal, inst3, PTm.subst_mul, subst_eqb, subst_inst2, Syn.subst_var,
     Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
 
@@ -46,22 +39,22 @@ private theorem diagonal_flat_at (f : ZB) (t L x : PTm n) :
     Γ ⊢[PRAAx] inst2 (diagonalFlat f) t (pairT L x) ≐
       eqb (quo t L) (rem t L) * (zabs (f.val (quo t L) x) * zabs (f.val (quo t L) x)) := by
   have read := BlockSum.flat_at (Γ := Γ) (diagonal f) t L x
-  rwa [diagonal_at, square_body_at] at read
+  rwa [diagonal_at, ZB.absSquare_at] at read
 
 private theorem diagonal_row (f : ZB) (i L x : PTm n) (hi : Γ ⊢[PRAAx] lt i L) :
-    Γ ⊢[PRAAx] inst2 (oB (diagonal f)) i (pairT L x) ≐ inst2 (squareBody f) i x := by
+    Γ ⊢[PRAAx] inst2 (oB (diagonal f)) i (pairT L x) ≐ inst2 f.absSquare i x := by
   refine (oB_at (diagonal f) i L x).eqTrans
     (Foundations.SingleIndexSums.single_sum (rowB (diagonal f)) L i
-      (inst2 (squareBody f) i x) (pairT i x) hi ?_)
+      (inst2 f.absSquare i x) (pairT i x) hi ?_)
   ipra_enter [_hj]
   rw [inst2_rowB]
   simp only [diagonal_at]
-  exact congrMul (Common.congrEqb (fst_pair _ _) (.eqRefl _)) (congrInst2 (squareBody f) (fst_pair _ _) (snd_pair _ _))
+  exact congrMul (Common.congrEqb (fst_pair _ _) (.eqRefl _)) (congrInst2 f.absSquare (fst_pair _ _) (snd_pair _ _))
 
 private theorem sum_diagonal (f : ZB) (L x : PTm n) (posL : Γ ⊢[PRAAx] L ≐ succ (pred L)) :
     Γ ⊢[PRAAx] ap2 (sumF (diagonalFlat f)) (L*L) (pairT L x) ≐ inputEnergy f L x := by
   refine (BlockSum.flatten (diagonal f) posL).eqTrans
-    (sum_congr_bounded (oB (diagonal f)) (squareBody f) (pairT L x) x L ?_)
+    (sum_congr_bounded (oB (diagonal f)) f.absSquare (pairT L x) x L ?_)
   ipra_enter [hi]
   exact diagonal_row f (var 0) (Syn.shift L) (Syn.shift x) hi
 

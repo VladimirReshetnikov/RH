@@ -20,8 +20,7 @@ open CrtResidueDecode (decode decodedBody decoded_body_at sum_decoded_grid)
 open JacobiTransformData (transform coordinates slice projected projected_at)
 open JacobiTransformTensor (transform_tensor)
 open JacobiTransformEnergy (outputSquare subst_outputSquare outputBody output_body_at outputEnergy output_prime_le)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr)
-open LeanProofs.IPRA.Probability.Variance (ad)
+open LeanProofs.IPRA.Foundations.GapDecision (zabs_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -29,13 +28,6 @@ private abbrev parameter (p N x : PTm n) := pairT (pairT p N) x
 private abbrev primeArg : PTm 3 := fstT (fstT (var 2))
 private abbrev cofactorArg : PTm 3 := sndT (fstT (var 2))
 private abbrev dataArg : PTm 3 := sndT (var 2)
-
-private abbrev inputBody (f : ZB) : PTm 2 :=
-  zabs (⟨f.pos, f.neg⟩ : ZT 2) * zabs (⟨f.pos, f.neg⟩ : ZT 2)
-
-private theorem input_body_at (f : ZB) (a x : PTm n) :
-    inst2 (inputBody f) a x = zabs (f.val a x) * zabs (f.val a x) := by
-  simp only [inputBody, inst2, ZB.val, zabs, ad, PTm.subst_mul, PTm.subst_add, PTm.subst_monus]
 
 private def residual (f : ZB) : PTm 3 :=
   outputSquare (slice f) cofactorArg (var 0) (coordinates primeArg cofactorArg (var 1) dataArg)
@@ -79,7 +71,7 @@ private theorem complete_residual_row (f : ZB) (p N v x : PTm n) :
     Γ ⊢[PRAAx] inst2 (oB (residual f)) v (pairT p (parameter p N x)) ≐
       JacobiPrimeEnergy.inputEnergy (projected f) p (coordinates p N v x) := by
   refine (oB_at (residual f) v p (parameter p N x)).eqTrans
-    (sum_congr_bounded (rowB (residual f)) (inputBody (projected f)) (pairT v (parameter p N x))
+    (sum_congr_bounded (rowB (residual f)) (projected f).absSquare (pairT v (parameter p N x))
       (coordinates p N v x) p ?_)
   ipra_enter [_hi] using [parameter, coordinates]
   let P := Syn.shift p
@@ -89,10 +81,12 @@ private theorem complete_residual_row (f : ZB) (p N v x : PTm n) :
   let a : PTm (n+1) := var 0
   let Δ := lt a P :: Γ.map Fm.shift
   have entry := projected_at (Γ := Δ) f P Q a V X
-  have same := zabs_congr (ZT.toZ_eq (congrAdd entry.andE₁ entry.andE₂.eqSymm))
-  rw [inst2_rowB, input_body_at]
+  have same : ZT.toZ Δ ((projected f).val a (coordinates P Q V X)) =
+      ZT.toZ Δ (transform (slice f) Q V (coordinates P Q a X)) :=
+    ZT.toZ_eq (congrAdd entry.andE₁ entry.andE₂.eqSymm)
+  rw [inst2_rowB]
   exact (congrInst3 (residual f) (fst_pair _ _) (.eqRefl _) (snd_pair _ _)).eqTrans
-    ((residual_at f P Q a V X).eqTrans (congrMul same same).eqSymm)
+    ((residual_at f P Q a V X).eqTrans (ZB.absSquare_of_toZ_eq same).eqSymm)
 
 private abbrev original (f : ZB) : PTm 3 := decodedBody (outputBody f)
 private abbrev originalParameter (p N x : PTm n) := parameter p N (pairT (p*N) x)

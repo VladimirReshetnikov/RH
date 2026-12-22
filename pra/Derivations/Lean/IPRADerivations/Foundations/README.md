@@ -32,6 +32,9 @@ for a table indexed by a row and column.
 - [Finite radix vectors](StandardModel/FiniteRadix.lean) recover every digit of an encoded vector and bound its size. [Radix words](StandardModel/RadixWords.lean) connect the iPRA digit operation to ordinary base expansion and show that the digits determine a bounded word. For any nonzero word in range, the [digit search](RadixNonzeroDigit.lean) finds a nonzero coordinate.
 - [Sequence lookup](StandardModel/StandardSequence.lean) gives the same value whenever the sequence code and index agree, even across environments of different arities.
 - [Signed magnitudes](SignedMagnitude.lean) recover either sign of an integer from its absolute value.
+  For a signed body `f`, the natural body `f.absSquare` represents `|f(i,x)|²`.
+  Use `ZB.absSquare_at` to read a term or `ZB.absSquare_of_toZ_eq` when the
+  same value is written with a different pair of natural terms.
 - [Signed floor division](SignedFloorOffset.lean) handles fixed charges. If a natural multiple of the quotient exceeds a nonnegative charge, the dividend is at least the denominator.
 
 - [Split a signed sum into independent coordinates](SignedSplit.lean).

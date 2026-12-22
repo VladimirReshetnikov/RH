@@ -1,6 +1,7 @@
+import IPRADerivations.Foundations.SignedSums
 import IPRADerivations.Foundations.GapDecision
 
-/-! # Recovering an integer from its absolute value and a sign -/
+/-! # Signs and squared magnitudes of signed inputs -/
 
 set_option autoImplicit false
 
@@ -31,3 +32,29 @@ theorem sign_cases (f : ZT n) :
 #print axioms sign_cases
 
 end LeanProofs.IPRA.Foundations.SignedMagnitude
+
+namespace LeanProofs.IPRA.ZB
+
+open_ipra
+open LeanProofs.IPRA.Foundations.GapDecision (zabs subst_zabs zabs_congr)
+
+variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+/-- A natural-valued body for the squared magnitudes of a signed input. -/
+abbrev absSquare (f : ZB) : PTm 2 :=
+  let u := zabs (⟨f.pos, f.neg⟩ : ZT 2)
+  u * u
+
+theorem absSquare_at (f : ZB) (i x : PTm n) :
+    inst2 f.absSquare i x = zabs (f.val i x) * zabs (f.val i x) := by
+  simp only [absSquare, inst2, PTm.subst_mul, subst_zabs, ZT.subst, ZB.val]
+
+/-- Read a squared magnitude using only equality of the signed values. -/
+theorem absSquare_of_toZ_eq {f : ZB} {i x : PTm n} {u : ZT n}
+    (h : ZT.toZ Γ (f.val i x) = ZT.toZ Γ u) :
+    Γ ⊢[PRAAx] inst2 f.absSquare i x ≐ zabs u * zabs u := by
+  rw [absSquare_at]
+  have e := zabs_congr h
+  exact congrMul e e
+
+end LeanProofs.IPRA.ZB
