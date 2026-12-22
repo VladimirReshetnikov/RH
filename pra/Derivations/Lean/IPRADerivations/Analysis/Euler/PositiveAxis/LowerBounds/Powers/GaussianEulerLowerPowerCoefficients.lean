@@ -31,12 +31,11 @@ def source (z R B A : PTm n) : Fm PTm n := le one A ⋏
   (GaussianEulerUpperPowerCoefficients.source z R B ⋏ realLower z A B)
 def lowerMultiplier (A : PTm n) : PTm n := realMultiplier oneCode A
 def amplification (R : PTm n) : PTm n := two*(R+two)
+
 @[simp] theorem subst_native_order {m : ℕ} (σ : Fin n → PTm m) (u v : ZT n) :
-    (zle u v).subst σ = zle (u.subst σ) (v.subst σ) := by simp [zle,ZT.subst]
-ipra_subst realLower
-ipra_subst source
-ipra_subst lowerMultiplier
-ipra_subst amplification
+    (zle u v).subst σ = zle (u.subst σ) (v.subst σ) := ZT.subst_zle σ u v
+
+ipra_subst [realLower, source, lowerMultiplier, amplification]
 
 theorem coefficient_real_lower (z A B : PTm n) (hA : Γ ⊢[PRAAx] le one A) (hB : Γ ⊢[PRAAx] le one B)
     (h : Γ ⊢[PRAAx] realLower z A B) : Γ ⊢[PRAAx]
@@ -46,17 +45,9 @@ theorem coefficient_real_lower (z A B : PTm n) (hA : Γ ⊢[PRAAx] le one A) (hB
   apply RationalArithmetic.order_of_representations _ _ s t A B
     (GaussianEulerIntegrandName.coefficient_represents oneCode A hA).andE₁
     (GaussianEulerIntegrandName.coefficient_represents z B hB).andE₁ hA hB
-  let lo := ZT.ofNat B
-  let hi := ZT.ofNat A*re z
-  let gap := monus (hi.pos+lo.neg) (lo.pos+hi.neg)
-  have e : ZT.toZ Γ lo+𝔞(gap) = ZT.toZ Γ hi := zle_toZ h
-  apply zle_of_toZ gap
-  simp only [ZT.toZ_mul,ZT.toZ_ofNat] at e ⊢
-  simp only [s,t,GaussianRootAlgebra.re_sub,GaussianRootAlgebra.re_scale,GaussianRootAlgebra.re_one]
-  dsimp only [lo,hi] at e
-  simp only [ZT.toZ_mul,ZT.toZ_ofNat] at e
-  try ipra_simps
-  linear_combination e
+  apply zle_of_toZ (IntOrder.slack (ZT.ofNat B) (ZT.ofNat A * re z))
+  ipra_lc [IntOrder.slack, s, t, GaussianRootAlgebra.re_sub, GaussianRootAlgebra.re_scale,
+    GaussianRootAlgebra.re_one] zle_toZ h
 
 theorem multiplier_lower (z R B A : PTm n) (h : Γ ⊢[PRAAx] source z R B A) : Γ ⊢[PRAAx]
     RationalArgmin.rationalLE (fstT (lowerMultiplier A)) (fstT (realMultiplier z B)) := by
@@ -83,18 +74,11 @@ theorem lower_multiplier_bound (R A : PTm n) (hA : Γ ⊢[PRAAx] le one A) : Γ 
 theorem nonpositive_of_zero_order (r : PTm n) (h : Γ ⊢[PRAAx] RationalArgmin.rationalLE r (natCode zero)) : Γ ⊢[PRAAx]
     le (numeratorOf r).pos (numeratorOf r).neg := by
   let c : PTm n := natCode zero
-  let gap := monus (RationalArgmin.left c r) (RationalArgmin.left r c)
-  have H := natEq (eq_add_of_le h)
-  have Z := ZT.toZ_eq (GaussianRationalSyntheticBounds.natCode_represents (Γ := Γ) zero)
   apply RationalValueBounds.positive_cancel (RationalArgmin.denominator_positive c)
-  refine le_of_eq_add (d := gap) ?_
-  apply deriveNat
-  simp only [RationalArithmetic.represents,ZT.toZ_mul,ZT.toZ_ofNat] at Z
-  simp only [ZT.toZ] at Z
-  simp only [RationalArgmin.left] at H
-  dsimp only [gap,c,RationalArgmin.left]
-  ipra_simps
-  linear_combination H+𝔞(denominatorOf r)*Z
+  refine le_of_eq_add (d := monus (RationalArgmin.left c r) (RationalArgmin.left r c)) ?_
+  ipra_lc [c, RationalArgmin.left, toZ_def (numeratorOf (natCode zero))]
+    natEq (eq_add_of_le h) + 𝔞(denominatorOf r) *
+      ZT.toZ_eq (GaussianRationalSyntheticBounds.natCode_represents (Γ := Γ) zero)
 
 theorem harmonic_sample_nonpositive (p a b : PTm n) (h : Γ ⊢[PRAAx] le a b) : Γ ⊢[PRAAx]
     le (numeratorOf (fstT (GaussianHarmonicLogarithmName.sample p a b))).pos

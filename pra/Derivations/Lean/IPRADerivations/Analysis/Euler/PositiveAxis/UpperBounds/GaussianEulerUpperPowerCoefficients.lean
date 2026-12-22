@@ -21,43 +21,31 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerUpperPowerCoefficients
 open_ipra
 open GaussianRationalPowerDifference (bounded_sum_one)
 open ComplexLogarithmRemainder (re im normSq)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_sq)
+open LeanProofs.IPRA.IntOrder (zabs)
 open GaussianEulerIntegrandName (coefficient)
 open GaussianRationalHorner (qadd)
 open GaussianRationalConjugation (point)
 open GaussianRationalMetric (bounded)
 open GaussianRationalSyntheticBounds (natCode)
-open RationalSupMetric (denominatorOf)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
 
 def source (z R B : PTm n) : Fm PTm n := le one B ⋏ ComplexLogarithmRemainder.bounded z (R*B)
 def realMultiplier (z B : PTm n) : PTm n := qadd (coefficient z B) (point (coefficient z B))
 def upperMultiplier (R : PTm n) : PTm n := GaussianRationalNaturalScale.naturalPoint (two*R)
 def amplification (R : PTm n) : PTm n := two*(R+one)
-ipra_subst source [ComplexLogarithmRemainder.bounded]
-ipra_subst realMultiplier
-ipra_subst upperMultiplier
-ipra_subst amplification
+
+ipra_subst [source, realMultiplier, upperMultiplier, amplification]
 
 theorem native_absolute_norm (z : PTm n) : Γ ⊢[PRAAx]
-    normSq z ≐ zabs (re z)*zabs (re z)+zabs (im z)*zabs (im z) := by
-  apply deriveNat
-  rw [ComplexLogarithmRemainder.normSq_eval]
-  simp only [Q.mk_add,map_add]
-  rw [zabs_sq,zabs_sq]
-  ring
+    normSq z ≐ zabs (re z)*zabs (re z)+zabs (im z)*zabs (im z) := .eqRefl _
 
 theorem native_real_upper (z S : PTm n) (h : Γ ⊢[PRAAx] ComplexLogarithmRemainder.bounded z S) : Γ ⊢[PRAAx]
     zle (re z) (ZT.ofNat S) := by
-  have square := le_trans (le_congr (.eqRefl _) (native_absolute_norm z).eqSymm (le_add_right
-    (zabs (re z)*zabs (re z)) (zabs (im z)*zabs (im z)))) h
-  have absolute := nat_sqrt_mono square
-  have natural : Γ ⊢[PRAAx] zle (ZT.ofNat (zabs (re z))) (ZT.ofNat S) := by
-    change Γ ⊢[PRAAx] le (zabs (re z)+zero) (S+zero)
-    exact le_congr (add_zero _).eqSymm (add_zero _).eqSymm absolute
-  exact IntOrder.zle_trans (GaussianRelativeNormTriangle.signed_le_absolute _) natural
+  have square : Γ ⊢[PRAAx] le (zabs (re z)*zabs (re z)) (S*S) :=
+    le_trans (le_add_right _ _) h
+  exact IntOrder.zle_trans (GaussianRelativeNormTriangle.signed_le_absolute _)
+    (add_le_add_right zero (nat_sqrt_mono square))
 
 theorem coefficient_real_upper (z R B : PTm n) (h : Γ ⊢[PRAAx] source z R B) : Γ ⊢[PRAAx]
     RationalArgmin.rationalLE (fstT (coefficient z B)) (natCode R) := by
@@ -65,15 +53,12 @@ theorem coefficient_real_upper (z R B : PTm n) (h : Γ ⊢[PRAAx] source z R B) 
   have below : Γ ⊢[PRAAx] zle s (re z) := by
     apply zle_of_toZ B
     simp only [s,GaussianRootAlgebra.re_sub,GaussianRootAlgebra.re_scale,GaussianRootAlgebra.re_one]
-    try ipra_simps
     ring
   have upper := IntOrder.zle_trans below (native_real_upper z (R*B) h.andE₂)
   apply RationalArithmetic.order_of_representations _ _ s (ZT.ofNat R) B one
     (GaussianEulerIntegrandName.coefficient_represents z B h.andE₁).andE₁
     (GaussianRationalSyntheticBounds.natCode_represents R) h.andE₁ (le_refl one)
-  apply IntOrder.zle_congr _ _ upper
-  · simp only [ZT.toZ_mul,ZT.toZ_ofNat]; ipra_simps; try ring
-  · simp only [ZT.toZ_mul,ZT.toZ_ofNat]; ipra_simps; try ring
+  exact IntOrder.zle_congr (by ipra_simps; ring) (by ipra_simps) upper
 
 theorem real_multiplier_scalar (z B : PTm n) : Γ ⊢[PRAAx]
     fstT (realMultiplier z B) ≐ RationalArithmetic.add (fstT (coefficient z B)) (fstT (coefficient z B)) :=
@@ -111,20 +96,9 @@ theorem real_multiplier_axis (z B : PTm n) : Γ ⊢[PRAAx] RationalGaussianEmbed
     (RationalGaussianEmbedding.embed_axis _)
 
 theorem nonnegative_of_zero_order (r : PTm n) (h : Γ ⊢[PRAAx] RationalArgmin.rationalLE (natCode zero) r) : Γ ⊢[PRAAx]
-    GaussianPositiveRealArithmetic.sign r := by
-  let c : PTm n := natCode zero
-  let gap := monus (RationalArgmin.left r c) (RationalArgmin.left c r)
-  have H := natEq (eq_add_of_le h)
-  have Z := ZT.toZ_eq (GaussianRationalSyntheticBounds.natCode_represents (Γ := Γ) zero)
-  apply RationalValueBounds.positive_cancel (RationalArgmin.denominator_positive c)
-  refine le_of_eq_add (d := gap) ?_
-  apply deriveNat
-  simp only [RationalArithmetic.represents,ZT.toZ_mul,ZT.toZ_ofNat] at Z
-  simp only [ZT.toZ] at Z
-  simp only [RationalArgmin.left] at H
-  dsimp only [gap,c,RationalArgmin.left]
-  ipra_simps
-  linear_combination H-𝔞(denominatorOf r)*Z
+    GaussianPositiveRealArithmetic.sign r :=
+  GaussianRationalL1.nonnegative_of_lower (natCode zero) r
+    (GaussianRationalSyntheticBounds.natCode_nonnegative zero) h
 
 theorem harmonic_sample_nonnegative (p a b : PTm n) (h : Γ ⊢[PRAAx] le b a) : Γ ⊢[PRAAx]
     GaussianPositiveRealArithmetic.positive (GaussianHarmonicLogarithmName.sample p a b) := by
