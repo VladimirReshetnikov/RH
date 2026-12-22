@@ -81,7 +81,7 @@ The Lean kernel weakens Tr to one-term crossed transport and DI-by-progress to d
 |---|---|
 | [`docs/`](docs/README.md) | Unified 814-page article ([`docs/Article/concise_ipra.pdf`](docs/Article/concise_ipra.pdf)) and incoming drop directory. |
 | [`Artifacts/`](Artifacts/README.md) | 192 executable package directories (Python checkers, certificates, evidence). See [`Artifacts/PACKAGES.md`](Artifacts/PACKAGES.md) and [`Artifacts/INTAKE.md`](Artifacts/INTAKE.md). |
-| [`Lean/`](Lean/README.md) | `ConciseIPRA` Lake library (113 modules) proving `Native ≡ T_eq ≡ iPRA` (`Prf PRAAx`), consistency, and dozens of alternative-calculus equivalences. See [`Lean/ConciseIPRA/README.md`](Lean/ConciseIPRA/README.md) and [`Lean/ConciseIPRA/RESULTS.md`](Lean/ConciseIPRA/RESULTS.md). |
+| [`Lean/`](Lean/README.md) | `ConciseIPRA` Lake library (114 modules) proving `Native ≡ T_eq ≡ iPRA` (`Prf PRAAx`), consistency, and dozens of alternative-calculus equivalences. See [`Lean/ConciseIPRA/README.md`](Lean/ConciseIPRA/README.md) and [`Lean/ConciseIPRA/RESULTS.md`](Lean/ConciseIPRA/RESULTS.md). |
 | [`CORE-VARIANTS.md`](CORE-VARIANTS.md) | Detailed overview of weakened rules, zero/full normal forms, clause calculi, public languages, and independence results. |
 
 ## Lean formalization

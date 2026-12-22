@@ -20,7 +20,7 @@ Top-level coordination documents:
 
 ## ConciseIPRA
 
-[`ConciseIPRA/`](ConciseIPRA/README.md) asks how small a complete proof checker for a theory bi-interpretable with iPRA can be. Its Lean library ([`ConciseIPRA/Lean/`](ConciseIPRA/Lean/README.md), 113 modules, namespace `LeanProofs.ConciseIPRA`) formalizes the native scalar core (`NPrf`), `T_eq`, and ordinary iPRA (`Prf PRAAx`), proving them mutually bi-interpretable (`pra_iff_native`) and consistent. Its written mathematics is unified in [`ConciseIPRA/docs/Article/`](ConciseIPRA/docs/Article/README.md) and its 192 executable checker packages live in [`ConciseIPRA/Artifacts/`](ConciseIPRA/Artifacts/README.md).
+[`ConciseIPRA/`](ConciseIPRA/README.md) asks how small a complete proof checker for a theory bi-interpretable with iPRA can be. Its Lean library ([`ConciseIPRA/Lean/`](ConciseIPRA/Lean/README.md), 114 modules, namespace `LeanProofs.ConciseIPRA`) formalizes the native scalar core (`NPrf`), `T_eq`, and ordinary iPRA (`Prf PRAAx`), proving them mutually bi-interpretable (`pra_iff_native`) and consistent. Its written mathematics is unified in [`ConciseIPRA/docs/Article/`](ConciseIPRA/docs/Article/README.md) and its 192 executable checker packages live in [`ConciseIPRA/Artifacts/`](ConciseIPRA/Artifacts/README.md).
 
 ## Derivations (including WIP GRH in iPRA)
 

@@ -9,7 +9,7 @@ rev = "v4.36.0"
 [[lean_lib]]
 name = "ConciseIPRA"
 srcDir = "pra/ConciseIPRA/Lean"
-globs = ["ConciseIPRA.+"]
+globs = ["ConciseIPRA.*"]
 
 [[lean_lib]]
 name = "IPRADerivations"

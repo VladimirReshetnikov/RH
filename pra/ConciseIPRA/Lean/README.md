@@ -11,4 +11,10 @@ Run these commands from the RH repository root.
 | Entire library | `leap build ConciseIPRA` | `lake build ConciseIPRA` |
 | Native bi-interpretation | `leap build ConciseIPRA.NativeBiInterpretation` | `lake build +ConciseIPRA.NativeBiInterpretation` |
 
-All 113 Lean modules live in [`ConciseIPRA/`](ConciseIPRA/README.md).
+Use `import ConciseIPRA` to compare calculi in one file. For an individual
+proof, import the module you need, for example `ConciseIPRA.Deduction`.
+
+The [root module](ConciseIPRA.lean) imports all 113 [library modules](ConciseIPRA/README.md)
+through their dependencies. This also checks that their declarations can
+coexist. When adding a module without another importer, add it to the root
+module as well.
