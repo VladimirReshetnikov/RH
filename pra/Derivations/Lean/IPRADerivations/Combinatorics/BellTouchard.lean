@@ -28,7 +28,7 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Combinatorics.BellTouchard
 
 open_ipra
-open LeanProofs.IPRA.Combinatorics.Stirling (stir stir_above stir_succ_zero stir_zero)
+open LeanProofs.IPRA.Combinatorics.Stirling (stir stir_above stir_succ_zero)
 open LeanProofs.IPRA.Combinatorics.StirlingPowers (congrStir)
 open LeanProofs.IPRA.Combinatorics.StirlingBinomial (stir_rec)
 open LeanProofs.IPRA.Combinatorics.BellStirling (T bell_stirling)
@@ -245,49 +245,7 @@ theorem touchard_pre {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (N : PTm n) :
 
 /-! ## Small Stirling and factorial facts -/
 
-theorem subst_stir {m : ℕ} (σ : Fin n → PTm m) (a b : PTm n) :
-    Syn.subst σ (stir a b) = stir (Syn.subst σ a) (Syn.subst σ b) := by
-  simp [stir]
-
-private theorem s1₀ : ([] : List (Fm PTm 1)) ⊢[PRAAx] stir (succ (var 0)) one ≐ one := by
-  refine ind _ trivial ?_ ?_
-  · simp only [Fm.subst_eq, subst_stir, Syn.subst_var, Syn.inst_zero, ConciseIPRA.PTm.subst_zero,
-      ConciseIPRA.PTm.subst_succ]
-    refine (stir_rec zero zero).eqTrans ?_
-    have a := natEq (stir_above (Γ := ([] : List (Fm PTm 0))) (le_refl (succ zero)))
-    have b := natEq (stir_zero (Γ := ([] : List (Fm PTm 0))))
-    apply deriveNat; ipra_simps; linear_combination a + b
-  · simp only [Fm.subst_eq, subst_stir, Syn.subst_var, Syn.repl_zero, ConciseIPRA.PTm.subst_zero,
-      ConciseIPRA.PTm.subst_succ]
-    refine (stir_rec (succ (var 0 : PTm 1)) zero).eqTrans ?_
-    have a := natEq (Prf.hyp0 : [stir (succ (var 0 : PTm 1)) one ≐ one] ⊢[PRAAx] _)
-    have b := natEq (stir_succ_zero (Γ := [stir (succ (var 0 : PTm 1)) one ≐ one]) (var 0))
-    apply deriveNat; ipra_simps; linear_combination a + b
-
-/-- `S(n + 1, 1) = 1`. -/
-theorem stir_one (N : PTm n) : Γ ⊢[PRAAx] stir (succ N) one ≐ one := by
-  have h := inst (Γ := Γ) s1₀ ![N]
-  simp only [Fm.subst_eq, subst_stir, Syn.subst_var, Matrix.cons_val_zero, ConciseIPRA.PTm.subst_zero,
-    ConciseIPRA.PTm.subst_succ] at h
-  exact h
-
-private theorem sd₀ : ([] : List (Fm PTm 1)) ⊢[PRAAx] stir (var 0) (var 0) ≐ one := by
-  refine ind _ trivial ?_ ?_
-  · simp only [Fm.subst_eq, subst_stir, Syn.subst_var, Syn.inst_zero, ConciseIPRA.PTm.subst_zero,
-      ConciseIPRA.PTm.subst_succ]
-    exact stir_zero
-  · simp only [Fm.subst_eq, subst_stir, Syn.subst_var, Syn.repl_zero, ConciseIPRA.PTm.subst_zero,
-      ConciseIPRA.PTm.subst_succ]
-    refine (stir_rec (var 0 : PTm 1) (var 0)).eqTrans ?_
-    ipra_lc natEq (Prf.hyp0 : [stir (var 0 : PTm 1) (var 0) ≐ one] ⊢[PRAAx] _) +
-      (𝔞 (var 0 : PTm 1) + 1) * natEq (stir_above (Γ := [stir (var 0 : PTm 1) (var 0) ≐ one]) (le_refl (succ (var 0 : PTm 1))))
-
-/-- `S(n, n) = 1`. -/
-theorem stir_diag (N : PTm n) : Γ ⊢[PRAAx] stir N N ≐ one := by
-  have h := inst (Γ := Γ) sd₀ ![N]
-  simp only [Fm.subst_eq, subst_stir, Syn.subst_var, Matrix.cons_val_zero, ConciseIPRA.PTm.subst_zero,
-    ConciseIPRA.PTm.subst_succ] at h
-  exact h
+export LeanProofs.IPRA.Combinatorics.Stirling (subst_stir stir_one stir_diag)
 
 /-- A prime does not divide `k!` for `k < p`: the step uses Euclid's lemma on `k! (k + 1)`. -/
 theorem not_dvd_fact {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (K : PTm n) (hK : Γ ⊢[PRAAx] lt K p) :

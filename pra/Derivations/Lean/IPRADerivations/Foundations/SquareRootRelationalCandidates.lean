@@ -65,12 +65,8 @@ theorem unit_positive (k : PTm n) : Γ ⊢[PRAAx] le one (unit k) :=
 theorem unit_succ (k : PTm n) : Γ ⊢[PRAAx] unit (succ k) ≐ two*unit k :=
   (pw_succ two k).eqTrans (mul_comm _ _)
 
-theorem predecessor_le (j : PTm n) : Γ ⊢[PRAAx] le (pred j) j :=
-  Common.predecessor_le j
-theorem le_predecessor_succ (j : PTm n) : Γ ⊢[PRAAx] le j (succ (pred j)) := by
-  refine .orE (zero_or_succ j) ?_ ?_
-  · exact le_congr Prf.hyp0.eqSymm (.eqRefl _) (zero_le _)
-  · exact le_congr Prf.hyp0.eqSymm (.eqRefl _) (le_refl _)
+export LeanProofs.IPRA.Common (predecessor_le)
+alias le_predecessor_succ := Common.le_succ_pred
 
 theorem candidate_lower (u v k : PTm n) (_hv : Γ ⊢[PRAAx] le one v) : Γ ⊢[PRAAx]
     le (v*candidate u v k*candidate u v k) (target u k) := by

@@ -27,6 +27,19 @@ theorem one_le_pred (h : Γ ⊢[PRAAx] le two b) : Γ ⊢[PRAAx] le one (pred b)
 theorem succ_pred_le (b : PTm n) : Γ ⊢[PRAAx] le (succ (pred b)) (succ b) :=
   Order.lt_succ_of_le (predecessor_le b)
 
+/-- Taking a predecessor loses at most one, including at zero. -/
+theorem le_succ_pred (j : PTm n) : Γ ⊢[PRAAx] le j (succ (pred j)) :=
+  .orE (zero_or_succ j) (le_of_eq_zero Prf.hyp0)
+    (le_congr Prf.hyp0.eqSymm (.eqRefl _) (le_refl _))
+
+/-- The predecessor stays strictly below a positive upper bound. -/
+theorem pred_lt_of_le (hb : Γ ⊢[PRAAx] le one b) (h : Γ ⊢[PRAAx] le a b) :
+    Γ ⊢[PRAAx] lt (pred a) b := by
+  refine .orE (zero_or_succ a) ?_ (le_trans (pred_lt Prf.hyp0) h.wk)
+  exact lt_congr ((congrPred Prf.hyp0).eqTrans pred_zero).eqSymm (.eqRefl _) hb.wk
+
+#print axioms le_succ_pred
+#print axioms pred_lt_of_le
 #print axioms succ_pred_le
 #print axioms predecessor_le
 #print axioms le_pred_of_lt

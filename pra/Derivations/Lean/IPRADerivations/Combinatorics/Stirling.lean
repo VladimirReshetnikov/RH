@@ -16,6 +16,7 @@ The table is defined by primitive recursion on coded rows. Row `n` is the Cantor
 * `stir N K = [K ≤ N] · nth(R_N, N − K)`;
 * `stir_zero`: `S(0, 0) = 1`; `stir_succ_zero`: `S(n + 1, 0) = 0`;
   `stir_above`: `S(n, k) = 0` for `k > n`;
+* `stir_diag`: `S(n, n) = 1`; `stir_one`: `S(n + 1, 1) = 1`;
 * `stir_succ_succ`: `S(n + 1, k + 1) = (k + 1) S(n, k + 1) + S(n, k)` for `k ≤ n`.
 
 The identity `X^n = ∑ S(n, k) (X)_k` is `Combinatorics/StirlingPowers`.
@@ -224,5 +225,26 @@ theorem stir_succ_succ {N K : PTm n} (h : Γ ⊢[PRAAx] le K N) :
   have n₂ := n₁.eqTrans (congrAdd (congrMul (.eqRefl _) (congrMul a₁ b₁)) (congrMul (sg_succ K) d₁))
   refine (congrMul g₁ n₂).eqTrans ?_
   ipra_lc -(𝔞(nth (row N) (monus N K))) * natEq (gle_of_le h)
+
+theorem subst_stir {m : ℕ} (σ : Fin n → PTm m) (a b : PTm n) :
+    Syn.subst σ (stir a b) = stir (Syn.subst σ a) (Syn.subst σ b) := by
+  simp [stir]
+
+/-- There is one partition into singletons. -/
+theorem stir_diag (N : PTm n) : Γ ⊢[PRAAx] stir N N ≐ one := by
+  ipra_qfind_at N with (stir (var 0) (var 0) ≐ one) [subst_stir]
+  · exact stir_zero
+  · refine (stir_succ_succ (le_refl _)).eqTrans ?_
+    exact (congrAdd (mul_eq_zero_of_right (stir_above (le_refl _))) Prf.hyp0).eqTrans (zero_add _)
+
+/-- A nonempty set has one partition into a single block. -/
+theorem stir_one (N : PTm n) : Γ ⊢[PRAAx] stir (succ N) one ≐ one := by
+  ipra_qfind_at N with (stir (succ (var 0)) one ≐ one) [subst_stir]
+  · exact stir_diag one
+  · refine (stir_succ_succ (zero_le _)).eqTrans ?_
+    exact (congrAdd ((one_mul _).eqTrans Prf.hyp0) (stir_succ_zero _)).eqTrans (add_zero _)
+
+#print axioms stir_diag
+#print axioms stir_one
 
 end LeanProofs.IPRA.Combinatorics.Stirling
