@@ -1,4 +1,3 @@
-import IPRADerivations.Analysis.Names.LogisticName
 import IPRADerivations.Analysis.RationalArithmetic.Distances.Scalar.RationalSupMetric
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.Order
 
@@ -155,8 +154,8 @@ theorem scaled_parts (a z : ZT n) (D : PTm n) (h : Γ ⊢[PRAAx] ZT.eq a (ZT.ofN
     ipra_ring
   have p : Γ ⊢[PRAAx] positivePart (ZT.ofNat D*z) ≐ monus (D*z.pos) (D*z.neg) := congrMonus pos neg
   have q : Γ ⊢[PRAAx] negativePart (ZT.ofNat D*z) ≐ monus (D*z.neg) (D*z.pos) := congrMonus neg pos
-  exact .andI ((positivePart_congr h).eqTrans (p.eqTrans (LogisticName.monus_scale _ _ _)))
-    ((negativePart_congr h).eqTrans (q.eqTrans (LogisticName.monus_scale _ _ _)))
+  exact .andI ((positivePart_congr h).eqTrans (p.eqTrans (Common.monus_scale _ _ _)))
+    ((negativePart_congr h).eqTrans (q.eqTrans (Common.monus_scale _ _ _)))
 
 /-- A proved integer value produces literal code equality, including zero,
 negative integers and noncanonical signed pair representations. -/

@@ -1,6 +1,5 @@
 import IPRADerivations.Core.IntOrder
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.SlackRemoval.RationalClosure
-import IPRADerivations.Probability.Minkowski
 import IPRADerivations.Core.BinderTactics
 
 /-!
@@ -19,37 +18,17 @@ namespace LeanProofs.IPRA.Analysis.LogisticName
 open_ipra
 open LeanProofs.IPRA.Foundations.GapDecision
 open LeanProofs.IPRA.Probability.Variance (ad)
-open LeanProofs.IPRA.Probability.MedianWeighted (le_add_ad ad_le_of)
-open LeanProofs.IPRA.Probability.Minkowski (monus_le_of_le_add le_add_monus)
+open LeanProofs.IPRA.Probability.MedianWeighted (ad_le_of)
+open LeanProofs.IPRA.Foundations.NaturalDistance (absd_monus_left)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk _ t)
 
-/-- Positive-part subtraction contracts signed differences. -/
-theorem positive_contraction (a b c d : PTm n) :
-    Γ ⊢[PRAAx] le (ad (monus a b) (monus c d)) (ad (a+d) (c+b)) := by
-  have first (a b c d : PTm n) : Γ ⊢[PRAAx]
-      le (monus a b) (monus c d + ad (a+d) (c+b)) := by
-    have bound := le_trans (le_add_ad (Γ := Γ) (a+d) (c+b))
-      (add_le_add₂ (add_le_add₂ (le_add_monus c d) (le_refl b))
-        (le_refl (ad (a+d) (c+b))))
-    have reduced : Γ ⊢[PRAAx] le a (b+(monus c d + ad (a+d) (c+b))) :=
-      le_of_add_le_add_right (le_congr (.eqRefl _) (by ipra_ring) bound)
-    exact monus_le_of_le_add reduced
-  exact ad_le_of (first a b c d)
-    (le_congr (.eqRefl _) (congrAdd (.eqRefl _) (add_comm _ _)) (first c d a b))
+alias positive_contraction := Foundations.NaturalDistance.absd_monus
 
-/-- Multiplication commutes with truncated subtraction, including scale zero. -/
-theorem monus_scale (a b c : PTm n) :
-    Γ ⊢[PRAAx] monus (c*a) (c*b) ≐ c*monus a b := by
-  refine .orE (le_total a b) ?_ ?_
-  · exact (show (le a b :: Γ) ⊢[PRAAx] monus (c*a) (c*b) ≐ zero from
-      le_mul_mono (le_refl c) Prf.hyp0).eqTrans
-      ((congrMul (.eqRefl _) Prf.hyp0).eqTrans (mul_zero _)).eqSymm
-  · ipra_lc -natEq (eq_add_of_le (le_mul_mono (le_refl c) (Prf.hyp0 : (le b a :: Γ) ⊢[PRAAx] le b a))) +
-      𝔞 c * natEq (eq_add_of_le (Prf.hyp0 : (le b a :: Γ) ⊢[PRAAx] le b a))
+export LeanProofs.IPRA.Common (monus_scale)
 
 /-- The literal numerator of `min(1,max(0,(p-q)/D))`. -/
 def clip (p q D : PTm n) : PTm n := monus D (monus D (monus p q))
@@ -85,22 +64,8 @@ theorem clip_scale (p q D c : PTm n) :
       (monus_scale D (monus D (monus p q)) c))
 
 theorem clip_contraction (p q r s D : PTm n) :
-    Γ ⊢[PRAAx] le (ad (clip p q D) (clip r s D)) (ad (p+s) (r+q)) := by
-  have one := positive_contraction (Γ := Γ) D (monus D (monus p q)) D (monus D (monus r s))
-  have two := positive_contraction (Γ := Γ) D (monus r s) D (monus p q)
-  have three := positive_contraction (Γ := Γ) p q r s
-  have eone : Γ ⊢[PRAAx]
-      ad (D+monus D (monus r s)) (D+monus D (monus p q)) ≐
-        ad (monus D (monus r s)) (monus D (monus p q)) :=
-    zabs_congr (u := ⟨D+monus D (monus r s), D+monus D (monus p q)⟩)
-      (v := ⟨monus D (monus r s), monus D (monus p q)⟩)
-      (by simp only [ZT.toZ, Q.mk_add, map_add]; ring)
-  have etwo : Γ ⊢[PRAAx]
-      ad (D+monus p q) (D+monus r s) ≐ ad (monus p q) (monus r s) :=
-    zabs_congr (u := ⟨D+monus p q, D+monus r s⟩) (v := ⟨monus p q, monus r s⟩)
-      (by simp only [ZT.toZ, Q.mk_add, map_add]; ring)
-  exact le_trans (le_congr (.eqRefl _) eone one)
-    (le_trans (le_congr (.eqRefl _) etwo two) three)
+    Γ ⊢[PRAAx] le (ad (clip p q D) (clip r s D)) (ad (p+s) (r+q)) :=
+  le_trans (absd_monus_left D _ _) (le_trans (absd_monus_left D _ _) (positive_contraction p q r s))
 
 /-- Clipping is nonexpansive for independent rational denominators. -/
 theorem clip_rational (p q d r s e : PTm n) :

@@ -13,7 +13,7 @@ proved once here, in the namespace `LeanProofs.IPRA.Common`, and the module-loca
   `one_le_succ`, `pos_mul`, `pos_of_two_le`;
 * order: `le_of_eq_zero`, `succ_le_succ`, `le_of_lt_succ`, `lt_succ_of_le`, `ne_of_lt`, `pred_lt`, `add_le_add`,
   `mul_le_mul`, cancellation `mul_cancel_le`, `mul_cancel_eq`, `two_mul_cancel`, and `le_of_sq_le`, `eq_of_sq_eq`, `lt_of_sq_lt`;
-* truncated subtraction: `monus_le_self`, `monus_of_eq`, `monus_succ_of_le`, `monus_monus_of_le`,
+* truncated subtraction: `monus_le_self`, `monus_of_eq`, `monus_succ_of_le`, `monus_monus_of_le`, `monus_scale`,
   `add_eq_zero_left`, `add_eq_zero_right`, `monus_one_of_zero`, absolute difference `ad` and its square `ad_sq`;
 * `Foundations.NaturalDistance` supplies the scalar bounds, triangle inequality, translation
   and scaling laws for `ad`. The sum estimates are in `Foundations/NaturalDistance`.
@@ -261,6 +261,13 @@ theorem monus_succ_lt (a b : PTm n) (h : Γ ⊢[PRAAx] lt b a) : Γ ⊢[PRAAx] l
 theorem le_add_monus (a b : PTm n) : Γ ⊢[PRAAx] le a (b + monus a b) :=
   le_of_eq_add (d := monus b a) (by ipra_lc natEq (monus_max (Γ := Γ) a b))
 
+/-- Multiplication commutes with truncated subtraction, including scale zero. -/
+theorem monus_scale (a b c : PTm n) : Γ ⊢[PRAAx] monus (c * a) (c * b) ≐ c * monus a b := by
+  refine .orE (le_total a b) ?_ ?_
+  · exact (mul_le_mul_left c Prf.hyp0).eqTrans (mul_eq_zero_of_right Prf.hyp0).eqSymm
+  · have h : le b a :: Γ ⊢[PRAAx] le b a := Prf.hyp0
+    exact monus_of_eq ((congrMul (.eqRefl _) (eq_add_of_le h)).eqTrans (mul_add _ _ _))
+
 /-! ## Natural distance -/
 
 /-- The natural distance between two terms. -/
@@ -321,6 +328,21 @@ theorem absd_triangle (a b c : PTm n) : Γ ⊢[PRAAx] le (absd a c) (absd a b + 
 theorem absd_shift_eq (a b e : PTm n) : Γ ⊢[PRAAx] absd (a + e) (b + e) ≐ absd a b :=
   congrAdd (monus_add_add a b e) (monus_add_add b a e)
 
+/-- Taking the positive part of a signed difference does not increase distance. -/
+theorem absd_monus (a b c d : PTm n) :
+    Γ ⊢[PRAAx] le (absd (monus a b) (monus c d)) (absd (a + d) (c + b)) := by
+  have side {a b c d e : PTm n} (h : Γ ⊢[PRAAx] le (a + d) (c + b + e)) :
+      Γ ⊢[PRAAx] le (monus a b) (monus c d + e) :=
+    Order.monus_le_of_le_add (le_of_add_le_add_right (le_congr (.eqRefl _) (by ipra_ring)
+      (le_trans h (add_le_add_right _ (add_le_add_right _ (Common.le_add_monus c d))))))
+  exact absd_le (side (le_absd_l _ _)) (side (le_absd_r _ _))
+
+/-- Truncated subtraction from a fixed number does not increase distance. -/
+theorem absd_monus_left (D x y : PTm n) :
+    Γ ⊢[PRAAx] le (absd (monus D x) (monus D y)) (absd x y) :=
+  le_congr (.eqRefl _) ((absd_congr (add_comm D y) (add_comm D x)).eqTrans
+    ((absd_shift_eq y x D).eqTrans (absd_symm y x))) (absd_monus D x D y)
+
 theorem absd_add (a b c d : PTm n) : Γ ⊢[PRAAx] le (absd (a + b) (c + d)) (absd a c + absd b d) :=
   le_congr (.eqRefl _)
     (congrAdd (absd_shift_eq a c b) ((absd_congr (add_comm _ _) (add_comm _ _)).eqTrans (absd_shift_eq b d c)))
@@ -329,15 +351,9 @@ theorem absd_add (a b c d : PTm n) : Γ ⊢[PRAAx] le (absd (a + b) (c + d)) (ab
 theorem absd_shift (a b e : PTm n) : Γ ⊢[PRAAx] le (absd (a + e) (b + e)) (absd a b) :=
   le_congr (absd_shift_eq a b e).eqSymm (.eqRefl _) (le_refl _)
 
-private theorem scaled_monus (k a b : PTm n) : Γ ⊢[PRAAx] monus (k * a) (k * b) ≐ k * monus a b := by
-  refine .orE (le_total a b) ?_ ?_
-  · exact (mul_le_mul_left k Prf.hyp0).eqTrans (mul_eq_zero_of_right Prf.hyp0).eqSymm
-  · have h : le b a :: Γ ⊢[PRAAx] le b a := Prf.hyp0
-    exact Common.monus_of_eq ((congrMul (.eqRefl _) (eq_add_of_le h)).eqTrans (mul_add _ _ _))
-
 /-- Scaling both arguments scales their distance. -/
 theorem absd_scale_eq (k a b : PTm n) : Γ ⊢[PRAAx] absd (k * a) (k * b) ≐ k * absd a b :=
-  (congrAdd (scaled_monus k a b) (scaled_monus k b a)).eqTrans (mul_add _ _ _).eqSymm
+  (congrAdd (Common.monus_scale a b k) (Common.monus_scale b a k)).eqTrans (mul_add _ _ _).eqSymm
 
 theorem absd_scale (k a b : PTm n) : Γ ⊢[PRAAx] le (absd (k * a) (k * b)) (k * absd a b) :=
   le_congr (.eqRefl _) (absd_scale_eq k a b) (le_refl _)
