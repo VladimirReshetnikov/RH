@@ -3402,7 +3402,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullCouplingThetaCurveBranch`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveBranch.lean) | `CurveBranch` specifies the guard, gap list, length and stride shared by the curve equations and the prime calculation. |
 | [`GRH/Completion/TerminalNullPrimeStage`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStage.lean) | `PrimeStage.selector` proves the numerical lower bound for the computed selector ceiling from the arithmetic stage conditions and a degree at least the prescribed box total. |
 | [`GRH/Completion/TerminalNullGradeBudgetBoxTotals`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradeBudgetBoxTotals.lean) | `degree_counts` expresses the degree of a record system satisfying the layout hypotheses as the sum of observed heights with their multiplicities. |
-| [`GRH/Completion/TerminalNullGradeBudgetStageDegree`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradeBudgetStageDegree.lean) | `stage_mass` computes the first moment of the prescribed histogram. `stage_degree_le` bounds it by the record degree under pointwise domination of the counts. |
+| [`GRH/Completion/TerminalNullGradeBudgetStageDegree`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradeBudgetStageDegree.lean) | `boxes_at` sums over heights with the table dimensions fixed. `stage_mass` computes the first moment of the prescribed histogram. `stage_degree_le` bounds it by the record degree under pointwise domination of the counts. |
+| [`Core/FixedSumTactics`](Lean/IPRADerivations/Core/FixedSumTactics.lean) | `ipra_sum_lin_fixed on N [hi]` varies the count of each exposed sum with bound `N` while keeping the summand parameters fixed, even when they contain `N`. |
 | [`GRH/Completion/TerminalNullSiteCanonicalDegree`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSiteCanonicalDegree.lean) | `stage_counts_code` identifies the complete count table from exact row multiplicities. `full_stage_degree` gives equality of the record degree and the box total. |
 | [`Foundations/HistogramExpansion`](Lean/IPRADerivations/Foundations/HistogramExpansion.lean) | `expand` writes each index as many times as its histogram entry. `expand_count` recovers the multiplicity, `expand_lt` bounds the entries and `expand_sum` evaluates any sum over the list. |
 | [`GRH/Completion/TerminalNullSiteHistogram`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSiteHistogram.lean) | `selector_rows` realizes every prescribed histogram with identity labels. `selected_stage_counts` recovers the stage table and `selected_stage_degree` computes its degree. |
@@ -11930,7 +11931,9 @@ Write `n₀ = m+(j+1)h` for the stage rank and `Q = φ(D)` for the
 number of sites. Under the record layout and slot bounds, giving each
 box unit weight [computes the degree](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradeBudgetBoxTotals.lean) as
 `Σ_{s<Q} Σ_{i<n₀} i · count(s,i)`. The [prescribed histogram](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradeBudgetStageDegree.lean)
-has first moment `T₀`. Counts at least as large as the prescribed counts
+has first moment `T₀`. In `boxes_at`, [`ipra_sum_lin_fixed`](Lean/IPRADerivations/Core/FixedSumTactics.lean)
+varies the number of heights summed while keeping the unit table at
+its full size. Counts at least as large as the prescribed counts
 therefore suffice for the degree inequality. The network also needs
 the reverse comparison of counts. [Exact multiplicities](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSiteCanonicalDegree.lean)
 give the whole table equality and degree `T₀` for the full records.

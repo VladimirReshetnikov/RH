@@ -87,3 +87,4 @@ The following modules in `Core/` were added after the main table above:
 | [`Core/OrderTactics`](OrderTactics.lean) | Automation for natural-number order and inequality goals. |
 | [`Core/RewriteTactics`](RewriteTactics.lean) | Derived-equality rewriting tactics in the object calculus. |
 | [`Core/SumTactics`](SumTactics.lean) | Automation for bounded-sum congruence, splitting, and bounds. |
+| [`Core/FixedSumTactics`](FixedSumTactics.lean) | `ipra_sum_lin_fixed on N [hi]` varies the count of each exposed sum with bound `N` while keeping the summand parameters fixed, even when they contain `N`. |

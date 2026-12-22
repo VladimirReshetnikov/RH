@@ -125,6 +125,13 @@ are the ones that recur; each is a derived iPRA theorem, not a metatheoretic sho
 | Numerals: order, products, primality by a trial-division certificate | `num_le`, `num_lt`, `num_mul`, `prime_num` | [`Foundations/NumeralPrimes`](Lean/IPRADerivations/Foundations/NumeralPrimes.lean) |
 | Divisibility by comparing valuations at every prime (no product is split) | `dvd_of_val_le`, `val_PE`, `pri_dvd`, `cb_dvd` | [`AnalyticNumberTheory/ArithmeticFunctions/Factorization/BinomialLcm`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Factorization/BinomialLcm.lean), [`AnalyticNumberTheory/Primes/Counting/PrimorialUpper`](Lean/IPRADerivations/AnalyticNumberTheory/Primes/Counting/PrimorialUpper.lean), [`AnalyticNumberTheory/Primes/Bertrand/BertrandFactor`](Lean/IPRADerivations/AnalyticNumberTheory/Primes/Bertrand/BertrandFactor.lean) |
 
+For an equality or inequality of sums, [`ipra_sum_lin on N [hi]`](Lean/IPRADerivations/Core/SumTactics.lean)
+reduces the induction step to a comparison of summands at an index below `N`.
+If `N` also fixes the size of a table read by each summand, unfold the outer
+sums and use [`ipra_sum_lin_fixed on N [hi]`](Lean/IPRADerivations/Core/FixedSumTactics.lean).
+In `ap2 (sumF f) N (pairT N x)`, this varies the sum count and keeps
+`pairT N x` fixed. The [examples](Lean/IPRADerivations/Checks/FixedSumTacticsTests.lean) include sums with two parameters.
+
 In `sum_scaled_le_scaled`, either scale factor may be zero. Supply the
 pointwise proof under the bounded binder. For a sum of two upper bounds, use
 [`sum_scaled_le_weighted_pair`](Lean/IPRADerivations/Core/SumOrder.lean).

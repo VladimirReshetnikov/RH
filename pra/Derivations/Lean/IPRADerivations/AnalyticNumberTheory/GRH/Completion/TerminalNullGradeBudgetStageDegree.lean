@@ -1,3 +1,4 @@
+import IPRADerivations.Core.FixedSumTactics
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullGradeBudgetBoxTotals
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullStageTotals
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullChoiceColumns
@@ -34,22 +35,17 @@ private theorem box_split (h c : PTm n) :
   · ipra_rw! [yes,eqb_of_eq (.eqRefl one),monus_self]
   · ipra_rw! [eqb_of_ne no,monus_zero]
 
-private theorem boxes_prefix (K Q N s m : PTm n) (hs : Γ ⊢[PRAAx] lt s Q)
-    (hm : Γ ⊢[PRAAx] le m N) :
-    Γ ⊢[PRAAx] ap2 (sumF (rowB heightMatrix)) m (pairT s (pairT (sums (unitRows Q N) Q N) K)) ≐
-      singletons zero (entry K s) m + lowBoxes (entry K s) m := by
-  unfold singletons lowBoxes
-  ipra_sum_lin on m [hh] with [hs,hm] using [subst_unitRows,subst_sums,subst_entry]
-  rw [box_at]
-  ipra_rw [height_at,unit_sum_at _ _ _ _ hs (lt_of_lt_of_le hh hm),singleton_at]
-  exact box_split _ _
-
 theorem boxes_at (K Q N s : PTm n) (hs : Γ ⊢[PRAAx] lt s Q) :
     let X := sums (unitRows Q N) Q N
     Γ ⊢[PRAAx] inst2 (oB heightMatrix) s (pairT N (pairT X K)) ≐
       singletons zero (entry K s) N + lowBoxes (entry K s) N := by
   dsimp only
-  exact (oB_at _ _ _ _).eqTrans (boxes_prefix K Q N s N hs (le_refl _))
+  refine (oB_at _ _ _ _).eqTrans ?_
+  unfold singletons lowBoxes
+  ipra_sum_lin_fixed on N [hh] with [hs] using [subst_unitRows,subst_sums,subst_entry]
+  rw [box_at]
+  ipra_rw [height_at,unit_sum_at _ _ _ _ hs hh,singleton_at]
+  exact box_split _ _
 
 theorem stage_mass (A W m h j g Q : PTm n)
     (hm : Γ ⊢[PRAAx] lt one m) (hh : Γ ⊢[PRAAx] le one h)

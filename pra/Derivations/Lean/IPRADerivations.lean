@@ -60,6 +60,7 @@ import IPRADerivations.Core.CommonLemmas
 import IPRADerivations.Core.Reindex
 import IPRADerivations.Core.SubstCommand
 import IPRADerivations.Core.InductionTactic
+import IPRADerivations.Core.FixedSumTactics
 import IPRADerivations.Core.SignedShift
 import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Core.SpecializeTactic

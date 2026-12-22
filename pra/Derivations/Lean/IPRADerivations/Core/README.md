@@ -338,8 +338,32 @@ example {n : ℕ} {Γ : List (Fm PTm n)} (f g : PTm 2) (N x y : PTm n) :
   ipra_sum_lin on N using [shift_pairT]
 ```
 
-If the sum bound is also a fixed parameter of a summand, prove the
-identity for a fresh bound first. The
+### Keeping a table size fixed
+
+When `N` is both the count and a parameter of the summand, use
+[`ipra_sum_lin_fixed on N [hi]`](FixedSumTactics.lean). In the proof
+below the induction varies the first `N` in `ap2 (sumF f) N N`.
+Every summand still sees the final size `N`. The pointwise goal has
+the original bound `hi` on its index.
+
+```lean
+example {n : ℕ} {Γ : List (Fm PTm n)} (f g : PTm 2) (N : PTm n)
+    (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
+      inst2 f (var 0) (Syn.shift N) ≐ inst2 g (var 0) (Syn.shift N))) :
+    Γ ⊢[PRAAx] ap2 (sumF f) N N ≐ ap2 (sumF g) N N := by
+  ipra_sum_lin_fixed on N [hi]
+  exact h.allOpen.wk.impE hi
+```
+
+Unfold the outer sums first. The tactic selects counts written exactly
+as `N` in `ap2 (sumF f) N x` and `ap3 (sum2F g) N x y`. It leaves sums
+inside the parameters alone. Use `with [h]` to carry a hypothesis and
+`using [shift_pairT]` to simplify a shifted pair. The
+[regression tests](../Checks/FixedSumTacticsTests.lean) illustrate both.
+
+Use `ipra_sum_lin on N` when a factor or a block length such as `N * R`
+should vary with the count. You can also prove an identity for a fresh
+bound before specializing it. The
 [kernel and image exponent sums](../Analysis/LinearAlgebra/Local/RationalLocalModuleLength.lean)
 use this pattern in `kerExpSum_add_imExpSum`.
 
@@ -479,7 +503,7 @@ remaining argument equalities yourself, use `ipra_eval`. See the
 - **Algebraic reflection:** `Semiring.lean`, `Quotient.lean` (`Q Γ`), `Integers.lean` (`ZT`, `Groth (Q Γ)`, [substitution under a signed shift](SignedShift.lean)), [`IntegerEquality.lean`](IntegerEquality.lean) (equality on signed terms), `IntCancel.lean`, `Tactic.lean` (`ipra_ring`), [finite integer sums and signs](IntegerFiniteSums.lean), `LinearAlgebra.lean`, `PolynomialImplications.lean` (`ipra_poly`), `PolynomialInequalities.lean` (`ipra_cone`).
 - **Order, arithmetic, and number-theoretic primitives:** `Monus.lean`, `Signum.lean`, `Order.lean`, [`OffsetOrder.lean`](OffsetOrder.lean), `IntOrder.lean`, [`IntegerBounds.lean`](IntegerBounds.lean), `Pairing.lean` (`isqrt`, pairing, simultaneous recursion), `Powers.lean`, `Parity.lean`, `ParityArith.lean`, `Division.lean`, `Gcd.lean`, `Bezout.lean`, `EuclidLemma.lean`, `Search.lean`, `SearchParameters.lean`, `Pigeonhole.lean`, `Permutation.lean`.
 - **Bounded sums, products, and descent:** `Sums.lean`, `BoundedSums.lean`, `MultiSums.lean`, `SumLemmas.lean`, [PairedData.lean](PairedData.lean), `SumReflect.lean`, `Fubini.lean`, [`WeightedFubini.lean`](WeightedFubini.lean), `SquareLayers.lean`, `BlockSum.lean`, `BlockRepeat.lean`, `ProdLemmas.lean`, `SumOrder.lean`, [`ScaledSumOrder.lean`](ScaledSumOrder.lean), `Telescoping.lean`, `SumSplit.lean`, `SumPalindrome.lean`, `Reindex.lean`, `Descent.lean`, `DescentEx.lean`, `ClockedDescent.lean`, [`SelectedProductMargin.lean`](SelectedProductMargin.lean).
-- **Certificates and proof-producing tactics:** `OrderCertificates.lean` (`ipra_le`), `IntCertificates.lean` (`ipra_zle`), `CertificateAttr.lean` (`ipra_defs`), `LinearCombination.lean` (`ipra_lc`), `CertificateTactics.lean`, `CongruenceTactic.lean` (`ipra_congr_app`, `ipra_congr`), `SubstCommand.lean` (`ipra_subst`), `InductionTactic.lean` (`ipra_ind`, `ipra_qfind`, `ipra_qfind_at`), `AlgebraTactics.lean`, `BinderTactics.lean`, `EvalTactics.lean`, `InductTactics.lean`, `LogicTactics.lean`, `OrderTactics.lean`, `RewriteTactics.lean`, `SumTactics.lean`.
+- **Certificates and proof-producing tactics:** `OrderCertificates.lean` (`ipra_le`), `IntCertificates.lean` (`ipra_zle`), `CertificateAttr.lean` (`ipra_defs`), `LinearCombination.lean` (`ipra_lc`), `CertificateTactics.lean`, `CongruenceTactic.lean` (`ipra_congr_app`, `ipra_congr`), `SubstCommand.lean` (`ipra_subst`), `InductionTactic.lean` (`ipra_ind`, `ipra_qfind`, `ipra_qfind_at`), `AlgebraTactics.lean`, `BinderTactics.lean`, `EvalTactics.lean`, `InductTactics.lean`, `LogicTactics.lean`, `OrderTactics.lean`, `RewriteTactics.lean`, [`SumTactics.lean`](SumTactics.lean) (`ipra_sum_lin`), [`FixedSumTactics.lean`](FixedSumTactics.lean) (`ipra_sum_lin_fixed`).
 
 When writing a tactic that works on iPRA derivations,
 [SequentMeta](SequentMeta.lean) provides sequent recognition, term matching
