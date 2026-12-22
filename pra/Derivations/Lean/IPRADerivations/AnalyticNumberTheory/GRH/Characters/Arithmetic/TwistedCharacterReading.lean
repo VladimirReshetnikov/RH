@@ -1,4 +1,4 @@
-import IPRADerivations.Foundations.StandardModel.StandardEuclideanReading
+import IPRADerivations.Foundations.StandardModel.StandardArithmeticFunctions
 import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Real.RealCharDivisor
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.TwistTail
 import IPRADerivations.AnalyticNumberTheory.Zeta.OrderedDirichletSeries
@@ -17,6 +17,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistedCharacterReading
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue term_subst naturalTerms naturalTerms_sound)
 open StandardArithmetic
+open LeanProofs.IPRA.Foundations.StandardArithmeticFunctions (eval_half_par)
 open StandardEuclideanReading (eval_gcd eval_eqb)
 open scoped BigOperators
 
@@ -32,14 +33,6 @@ theorem secondPositive (d Q : PTm k) : context d Q ⊢[PRAAx] le one Q := Prf.hy
 theorem oddProof (d Q : PTm k) : context d Q ⊢[PRAAx] par d ≐ one := Prf.hyp0.wk.wk
 theorem primeProof (d Q : PTm k) : context d Q ⊢[PRAAx] Primes.prime d := Prf.hyp0.wk.wk.wk
 
-private theorem eval_par (x : PTm k) (e : Fin k → Nat) :
-    termValue (par x) e = termValue x e % 2 := by
-  have h := StandardArithmetic.eval_eq e (half_par x)
-  rw [eval_add, eval_mul, eval_two] at h
-  have c : termValue (par x) e = 0 ∨ termValue (par x) e = 1 :=
-    naturalTerms_sound (par_cases (Γ := []) x) e (by simp)
-  omega
-
 /-- The standard assumptions validate the object context. -/
 theorem context_sound (d Q : PTm k) (e : Fin k → Nat)
     (hd : Nat.Prime (termValue d e)) (ho : termValue d e % 2 = 1) (hQ : 0 < termValue Q e)
@@ -50,7 +43,7 @@ theorem context_sound (d Q : PTm k) (e : Fin k → Nat)
   rcases h with rfl | rfl | rfl | rfl
   · exact (eval_gcd Q d e hd.pos).trans hc
   · exact (holds_le one Q e).2 hQ
-  · exact (eval_par d e).trans ho
+  · exact (eval_half_par d e).2.trans ho
   · exact holds_prime_of_prime d e hd
 
 private def twistParameter (d Q : Nat) : Nat :=

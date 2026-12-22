@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **568 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **569 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Distance between natural terms
 
@@ -98,6 +98,7 @@ for a table indexed by a row and column.
 - [Compare terms in a maximal context](MaximalContexts/Order.lean) by excluding the reversed weak inequality, even after replacing either term by a provably equal representative.
 - [Nonzero sums](GeneratedModels/Summands.lean) have a nonzero summand at a term index. The search works in any pointed PRA model, even if the point does not generate the entire model.
 - [Unary integer operations](StandardModel/StandardIntegerReading.lean) compute the floor square root, binary logarithm and signum in the standard model.
+- [Halving and parity](StandardModel/StandardArithmeticFunctions.lean) give quotient and remainder at two. The same module reads the unit count as Euler’s totient at every positive modulus.
 - [Closed inequalities](StandardModel/StandardClosedOrder.lean) follow by evaluating truncated subtraction at the empty valuation.
 - [The initial segment](StandardModel/InitialSegment.lean) embeds standard numerals in every PRA model. A [numeral generator](StandardModel/NumeralGenerators.lean) gives agreement on all formulas.
 - [GCD substitution](GcdSubstitution.lean) re-exports [`Gcd.subst_gcd`](../Core/Gcd.lean),
@@ -245,7 +246,7 @@ induction step needs the bound `i < N`, use `ipra_binduct_upto N` and
 | `Henkin/` | 2 | Naming a parameter and extracting a uniform threshold. |
 | `MaximalContexts/` | 10 | Consistency, closure, bounded search and model truth sets. |
 | `ObservationCut/` | 4 | Observation-cut closure, merging, nerve polarity, and path derivations. |
-| `StandardModel/` | 13 | [Strict binary length](StrictBinaryLength.lean) and its [interpretation](StandardModel/StandardBinaryLength.lean). Natural-number semantics and the standard initial segment in PRA models. |
+| `StandardModel/` | 14 | [Strict binary length](StrictBinaryLength.lean) and its [interpretation](StandardModel/StandardBinaryLength.lean). Natural-number semantics and the standard initial segment in PRA models. |
 | `Transport/` | 4 | Affine carry, object rewriting, pair bounds, and resonance transport. |
 
 ## Catalog and ledgers
