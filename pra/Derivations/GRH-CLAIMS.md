@@ -6793,8 +6793,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNewtonProducts`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNewtonProducts.lean) | Derive all endpoint and strict-drop coefficient estimates from the finite table of products by bounded induction. |
 | [`GRH/Completion/TerminalNewtonReadback`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNewtonReadback.lean) | Match every occupied slope to the ordered valuation list when the final product row agrees with the rational monic polynomial. |
 | [`GRH/Completion/TerminalEmbeddingUnits`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalEmbeddingUnits.lean) | Allow individual correction costs for conjugates of equal valuation and recover the norm valuation from the constant coefficients. |
-| [`GRH/Completion/TerminalLocalDirections`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLocalDirections.lean) | Compute the local determinant valuation of a diagonal scaling with one signed exponent per row. |
-| [`GRH/Completion/TerminalLocalProfile`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLocalProfile.lean) | Bound the determinant valuation using a full local basis and an integral row scaling, without sorting valuations or splitting the polynomial. |
+| [`Analysis/RationalArithmetic/PrimeDivisibility/RatioProducts`](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/RatioProducts.lean) | `ratio_product_sum` collects the numerator and denominator exponents of a product of ratios of powers of a single prime. For a common denominator exponent `u`, `ratio_product_uniform` gives the exponent `N u` for `N` factors. |
+| [`Analysis/LinearAlgebra/Matrices/RationalPrimeDiagonal`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPrimeDiagonal.lean) | For the diagonal with entries `p^(−Dᵢ)`, `partial_product` gives the exact ratio for each prefix. The determinant is nonzero and `valuation` gives its prime valuation as `−Σᵢ Dᵢ`. |
+| [`GRH/Completion/TerminalLocalProfile`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLocalProfile.lean) | Use the signed diagonal in a full local basis. If scaling the action of `A^F` gives integral entries at `p` and `det A ≠ 0`, `sound` gives `Σᵢ Dᵢ ≤ F vₚ(det A)` without sorting valuations or splitting the polynomial. |
 | [`GRH/Completion/TerminalLocalFees`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLocalFees.lean) | Compute row targets from the common exponent, gain and individual corrections and supply the signed tests at every active prime. |
 | [`GRH/Completion/TerminalLocalDivision`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLocalDivision.lean) | Convert signed valuation bounds on nonzero entries to integrality after scaling by the row exponents. |
 | [`GRH/Completion/TerminalLocalCells`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLocalCells.lean) | Use a local basis and entrywise estimates for the unscaled action to derive all signed prime tests. |
@@ -11628,6 +11629,28 @@ of a variable number of rational factors. The signed logarithm bounds
 add before the ceiling comparison. For a width `v`, the [discriminant identity](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantJetPrice.lean)
 pays the remaining `v − r` copies of the unit contribution against
 the corresponding jet term.
+
+#### Signed row scaling at one prime
+
+For a prime `p`, suppose the first `N` rational factors have codes
+`ratio p aᵢ bᵢ`, representing `p^aᵢ / p^bᵢ`. The
+[product rule](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/RatioProducts.lean) gives the code
+`ratio p (Σᵢ aᵢ) (Σᵢ bᵢ)`. The two exponent lists can use different
+parameters. A common denominator exponent `u` contributes `N u`,
+including when `N = 0`.
+
+Let `Dᵢ = Dᵢ⁺ − Dᵢ⁻` and let `X` scale row `i` by `p^(−Dᵢ)`.
+The [diagonal calculation](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPrimeDiagonal.lean) puts `Dᵢ⁻` in the
+numerator exponent and `Dᵢ⁺` in the denominator exponent. Hence
+`vₚ(det X) = −Σᵢ Dᵢ`, even if some of the row scales have a
+denominator divisible by `p`.
+
+For `det A ≠ 0`, suppose `A^F B = B Y` in a full basis `B`.
+[Cancel the nonzero determinant of the basis](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLocalLattice.lean)
+to get `vₚ(det Y) = F vₚ(det A)`. If `X Y` has integral entries at
+`p`, its determinant has nonnegative valuation. Thus
+[`sound`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLocalProfile.lean) gives `Σᵢ Dᵢ ≤ F vₚ(det A)`.
+The basis and the integrality test are inputs to this bound.
 
 #### Divisibility of integral homogeneous jets
 

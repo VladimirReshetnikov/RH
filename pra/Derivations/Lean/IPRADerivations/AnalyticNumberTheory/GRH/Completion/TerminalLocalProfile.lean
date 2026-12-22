@@ -1,4 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLocalDirections
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalEmbeddingUnits
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalIndexedRatio
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPrimeDiagonal
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLocalLattice
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalWeightedPower
 
@@ -10,6 +12,14 @@ different signs and the basis has a nonunit determinant. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 645000
+
+namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalLocalDirections
+
+export LeanProofs.IPRA.Analysis.RationalPrimeDiagonal
+  (factor body diagonal cumulative subst_factor subst_diagonal subst_cumulative
+   raw lookup triangular ratio_one partial_product valuation)
+
+end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalLocalDirections
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalLocalProfile
 

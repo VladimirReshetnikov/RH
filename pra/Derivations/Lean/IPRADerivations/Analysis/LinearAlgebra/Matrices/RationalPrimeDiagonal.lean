@@ -1,5 +1,8 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalEmbeddingUnits
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalIndexedRatio
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalScalarDiagonal
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTriangularDeterminant
+import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.RatioProducts
+import IPRADerivations.Core.EvalTactics
+import IPRADerivations.Foundations.SignedSums
 
 /-! Independent signed row exponents for a rational matrix.
 For a prescribed profile D the diagonal entries are p^(−Dᵢ).
@@ -9,22 +12,23 @@ if individual entries have denominators divisible by p. -/
 set_option autoImplicit false
 set_option maxHeartbeats 620000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalLocalDirections
+namespace LeanProofs.IPRA.Analysis.RationalPrimeDiagonal
 
 open_ipra
-open LeanProofs.IPRA.Analysis
+open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open GaussianPolynomialDeterminantTerms (cell)
 open GaussianRationalFiberVandermonde (table table_lookup)
-open GaussianRationalFiniteProduct (qprod product_zero product_succ)
-open GaussianRationalSyntheticDivision (qmul_congr)
-open GaussianScalarTriangularDeterminant (belowZeros belowRow upper_triangular_det diagonalBody diagonal_body_at)
-open Primes (prime)
+open GaussianRationalFiniteProduct (qprod product_prefix_congr)
+open GaussianScalarTriangularDeterminant (belowZeros belowRow upper_triangular_det diagonalBody)
 open RationalArithmetic (select_zero select_one)
-open RationalGaussianEmbedding (embed embed_congr embed_eq_iff embed_zero embed_one embed_multiply scalarOne)
+open RationalGaussianEmbedding (embed embed_congr embed_eq_iff embed_zero scalarOne)
 open RationalPrimeValuation (ratio value nonzero value_ratio congr_value subst_ratio)
 open RationalRowSpanGaussianEmbedding (matrix matrix_lookup)
-open RationalScalarDeterminantGaussianEmbedding (determinant determinant_embedding)
-open TerminalLocalDiagonal (entry subst_entry)
+open RationalScalarDeterminantGaussianEmbedding (determinant determinant_embedding product_embedding)
+open RationalScalarDiagonal (entry subst_entry)
+open RationalTriangularDeterminant (diagCellBody)
+open private diag_terms_equal diag_cell_at from
+  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTriangularDeterminant
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -65,34 +69,19 @@ theorem ratio_one (p : PTm n) : Γ ⊢[PRAAx] ratio p zero zero ≐ scalarOne :=
   unfold ratio scalarOne
   ipra_rw [pw_zero p]
 
-private theorem start (D : ZB) (p y : PTm n) : Γ ⊢[PRAAx] cumulative D p zero y ≐ scalarOne := by
-  unfold cumulative
-  ipra_rw [sum_zero D.neg y,sum_zero D.pos y] using [subst_ratio]
-  exact ratio_one _
-
-private theorem accumulate (D : ZB) (p i y : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
-    Γ ⊢[PRAAx] RationalArithmetic.multiply (cumulative D p i y) (factor D p i y) ≐
-      cumulative D p (succ i) y := by
-  refine (TerminalIndexedRatio.add _ _ _ _ _ hp).eqTrans ?_
-  unfold cumulative
-  ipra_congr (ratio (var 0) (var 1) (var 2) : PTm 3) with
-    [.eqRefl p,(sum_succ' D.neg i y).eqSymm,(sum_succ' D.pos i y).eqSymm] using [subst_ratio]
-
 theorem partial_product (D : ZB) (p m y t : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (ht : Γ ⊢[PRAAx] le t m) :
     Γ ⊢[PRAAx] qprod diagonalBody t (matrix (diagonal D p m y) m m) ≐
       embed (cumulative D p t y) := by
-  ipra_induct_upto t using [subst_cumulative]
-  · exact (product_zero _ _).eqTrans (embed_one.eqSymm.eqTrans (embed_congr (start _ _ _).eqSymm))
-  · ipra_step [ih,hi] with [hp,ht] using [subst_diagonal,subst_cumulative,Fermat.subst_prime]
-    ipra_scope i sh Δ shifting [p,m,y]
-    have lt' := le_trans hi ht
-    have f := (lookup D p' m' y' i i lt' lt').eqTrans
-      (embed_congr (select_one _ _ _ (eqb_of_eq (.eqRefl i))))
-    refine (product_succ _ _ _).eqTrans ?_
-    rw [diagonal_body_at]
-    exact (qmul_congr ih f).eqTrans
-      ((embed_multiply _ _).eqSymm.eqTrans (embed_congr (accumulate D p' i y' hp)))
+  have e := (product_prefix_congr _ _ m _ _ t (diag_terms_equal (diagonal D p m y) m) ht).eqTrans
+    (product_embedding diagCellBody t _).eqSymm
+  refine e.eqTrans (embed_congr (RationalRatioPowers.ratio_product_sum diagCellBody D.neg D.pos
+    p t (diagonal D p m y) y y hp ?_))
+  ipra_enter [hi] with [ht] using [subst_diagonal]
+  ipra_scope i sh Δ shifting [p,m,y]
+  have hm := le_trans hi ht
+  rw [diag_cell_at]
+  exact (raw D p' m' y' i i hm hm).eqTrans (select_one _ _ _ (eqb_of_eq (.eqRefl i)))
 
 theorem valuation (D : ZB) (p m y : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
     let a := determinant (diagonal D p m y) m
@@ -104,6 +93,7 @@ theorem valuation (D : ZB) (p m y : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
   have h := congr_value p a (cumulative D p m y) hp v.andE₁ ((embed_eq_iff _ _).iffMp e)
   exact .andI h.andE₁ (ZT.derive ((ZT.toZ_eq h.andE₂).trans (ZT.toZ_eq v.andE₂)))
 
+#print axioms partial_product
 #print axioms valuation
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalLocalDirections
+end LeanProofs.IPRA.Analysis.RationalPrimeDiagonal

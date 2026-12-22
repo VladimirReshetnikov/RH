@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,746 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,745 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -563,6 +563,14 @@ and [clear the gain and fee](TerminalNullDirectedGain.lean).
 [separate sums](TerminalNullDirectedCredits.lean) for the saving
 and the surcharge. The [matrix inequality](TerminalNullDirectedBound.lean)
 retains both. See [the hypotheses and bounds](../../../../../GRH-CLAIMS.md#the-zero-column-and-the-positive-fees).
+
+## Signed row scaling at one prime
+
+If `A^F B = B Y` with `B` of full rank, [cancel its determinant](TerminalLocalLattice.lean).
+For `det A ≠ 0`, if [scaling row `i` by `p^(−Dᵢ)`](../../../Analysis/LinearAlgebra/Matrices/RationalPrimeDiagonal.lean)
+makes `Y` integral at `p`, [`sound`](TerminalLocalProfile.lean)
+gives `Σᵢ Dᵢ ≤ F vₚ(det A)`. See
+[the product formula and local hypotheses](../../../../../GRH-CLAIMS.md#signed-row-scaling-at-one-prime).
 
 ## The prime valuation for one lift
 
