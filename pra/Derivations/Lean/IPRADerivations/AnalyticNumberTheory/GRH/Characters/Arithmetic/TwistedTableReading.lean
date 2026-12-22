@@ -1,7 +1,7 @@
 import IPRADerivations.Foundations.StandardModel.StandardNumeralEvaluation
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.TwistedCharacterReading
 import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.RootWeightReading
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.TwistedEvaluatorOne
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Real.TwistedEvaluatorOne
 
 /-!
 # The standard value of the compiled twisted evaluator at one

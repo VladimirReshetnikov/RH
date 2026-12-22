@@ -2,7 +2,7 @@ import IPRADerivations.Algebra.GroupAlgebra.RealEvaluation
 import IPRADerivations.Algebra.GroupAlgebra.UnitSum
 
 /-!
-# GRH in iPRA, step 63: the evaluator table and the eigenvalues of the regularized vector
+# Weighted residue tables and evaluation of the regularized vector
 
 The formal chapter `dsk:group-evaluator` of the translation report (`disks.tex`, lines 977–1012)
 works with the table `A_N = Σ_{n≤N, (n,q)=1} w_n [n mod q]` of a weight sequence `w` and with the

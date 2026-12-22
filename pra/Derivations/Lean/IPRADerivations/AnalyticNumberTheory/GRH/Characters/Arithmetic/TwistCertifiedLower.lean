@@ -1,6 +1,6 @@
 import IPRADerivations.Foundations.NaturalDistance
 import IPRADerivations.AnalyticNumberTheory.GRH.Certificates.Reports.CertificateTest
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.TwistTail
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Real.TwistTail
 
 /-!
 # Certified lower bounds for the principal twist

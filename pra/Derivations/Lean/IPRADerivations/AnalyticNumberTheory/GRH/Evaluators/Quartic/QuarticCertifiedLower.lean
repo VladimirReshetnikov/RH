@@ -1,6 +1,6 @@
 import IPRADerivations.Algebra.GroupAlgebra.GaussianDistance
 import IPRADerivations.AnalyticNumberTheory.GRH.Certificates.Reports.CertificateTest
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.MeanZeroBridge
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Real.MeanZeroBridge
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.QuarticTail
 
 /-!

@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.QuadraticCharacterWindows
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.EvaluatorTable
+import IPRADerivations.Algebra.GroupAlgebra.EvaluatorTable
 
 /-!
 # Truncation errors for the quadratic evaluator

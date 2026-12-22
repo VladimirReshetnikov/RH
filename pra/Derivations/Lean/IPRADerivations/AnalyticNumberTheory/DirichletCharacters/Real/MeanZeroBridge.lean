@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.EvaluatorTable
+import IPRADerivations.Algebra.GroupAlgebra.EvaluatorTable
 import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.QuadraticCharacterWindows
 
 /-!

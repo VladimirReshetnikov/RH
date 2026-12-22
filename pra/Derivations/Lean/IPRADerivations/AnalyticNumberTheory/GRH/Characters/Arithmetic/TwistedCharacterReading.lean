@@ -1,6 +1,6 @@
 import IPRADerivations.Foundations.StandardModel.StandardArithmeticFunctions
 import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Real.RealCharDivisor
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.TwistTail
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Real.TwistTail
 import IPRADerivations.AnalyticNumberTheory.Zeta.OrderedDirichletSeries
 import Mathlib.NumberTheory.LSeries.DirichletContinuation
 

@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.DyadicCharacterWindows
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RealCharEvaluatorOne
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Real.RealCharEvaluatorOne
 import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Real.TwistedReciprocalMargin
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.TwistTail
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Real.TwistTail
 
 /-!
 # The compiled twisted quadratic evaluator at one
@@ -15,7 +15,6 @@ The fixed observation therefore has margin `23/(64q)`.
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH
 
 open_ipra exports
-open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.AnalyticNumberTheory.AbsDiff (absd)
 
 variable {k : Nat} {Γ : List (Fm PTm k)}
@@ -87,15 +86,10 @@ theorem twisted_one_table_margin_with_rounding_of_count {d Q L N : PTm k} (K : P
     let V := twistedOneTable N d Q K
     Γ ⊢[PRAAx] le (num 3 * pw two K + num 8 * L * V.neg) (num 8 * L * V.pos + num 8 * L * N) := by
   intro V
-  let q := d * Q
-  let t := quadTwistPar d Q
-  let T := (reciprocalCharacter quadTwistP quadTwistM).sum N (pairT N (pairT q t))
-  let U := realOneTable quadTwistP quadTwistM N q K t
-  have hq := rcc_one_le_mod (rcc_prime_one_le hd) hQ (.eqRefl q)
-  have h := transfer_margin_with_rounding (num 3) (num 8 * L) (fact N) (pw two K) N T U
-    (Primes.fact_pos N) (twisted_finite_reciprocal_margin_of_count hd ho hQ hc hL hN)
-    (real_one_table_rounding quadTwistP quadTwistM (N := N) (K := K) hq (twist_bound hd hQ)
-      (twist_unit_factorP hd hQ) (twist_unit_factorM hd hQ))
+  have h := real_one_table_margin_with_rounding quadTwistP quadTwistM N K (num 3) (num 8 * L)
+    (rcc_one_le_mod (rcc_prime_one_le hd) hQ (.eqRefl (d * Q))) (twist_bound hd hQ)
+    (twist_unit_factorP hd hQ) (twist_unit_factorM hd hQ)
+    (twisted_finite_reciprocal_margin_of_count hd ho hQ hc hL hN)
   have e := twisted_one_table_parts N K hd hQ
   exact le_congr (congrAdd (.eqRefl _) (congrMul (.eqRefl _) e.andE₂.eqSymm))
     (congrAdd (congrMul (.eqRefl _) e.andE₁.eqSymm) (.eqRefl _)) h

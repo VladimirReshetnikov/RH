@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Real.QuadraticSmoothingReciprocal
 import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.WeightedCharacterWindows
 import IPRADerivations.Analysis.Exponential.RationalPowers.RootWeight
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.EvaluatorTable
+import IPRADerivations.Algebra.GroupAlgebra.EvaluatorTable
 import IPRADerivations.AnalyticNumberTheory.Riemann.LogReading
 import IPRADerivations.AnalyticNumberTheory.HarmonicSums.Elementary.HarmonicLogSum
 
@@ -10,7 +10,9 @@ import IPRADerivations.AnalyticNumberTheory.HarmonicSums.Elementary.HarmonicLogS
 
 The compiled root weight at exponent one is ordinary integer division. Factorial
 clearing compares the rounded table with the exact finite reciprocal row, using
-one unit of dyadic rounding error per summand.
+one unit of dyadic rounding error per summand. At any cutoff `N` and
+precision `K`, `real_one_table_margin_with_rounding` transfers a lower
+bound on the reciprocal sum with a loss of at most `N/2^K`.
 -/
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH
@@ -143,11 +145,10 @@ private theorem row_rounding (χ χ' : PTm 2) {N q K t : PTm k}
       ((congrMul (.eqRefl _) (sum_const_param N one)).eqTrans
         (congrMul (.eqRefl _) (Common.mul_one_right _)))) hi)
 
-/-- The fixed Z1 cutoff. -/
+/-- The cutoff `64q²` used for the fixed reciprocal margin. -/
 abbrev realOneCutoff (q : PTm k) : PTm k := num 64 * (q * q)
 
-/-- A sufficient dyadic precision, (12 + 3(1+\lfloor\log_2 q
-floor)). -/
+/-- A sufficient dyadic precision of `12 + 3(1 + ⌊log₂ q⌋)` bits for `q ≥ 1`. -/
 abbrev realOnePrecision (q : PTm k) : PTm k :=
   let L := succ (blog q)
   (num 6 + num 6) + (L + (L + L))
@@ -196,6 +197,22 @@ theorem real_one_table_rounding (χp χm : PTm 2) {N q K t : PTm k}
         (show Γ ⊢[PRAAx] (F * U.pos + F * N) + D * T.neg ≐ (F * U.pos + D * T.neg) + F * N by ipra_ring))
       (add_le_add₂ hp.andE₂ hm.andE₁))
 
+/-- At any cutoff and precision, a lower bound `A/C` on the exact reciprocal sum
+gives `A/C − N/2^K` on the compiled signed table for positive `C`.
+In particular `C = 8L` need not be tied to the modulus. -/
+theorem real_one_table_margin_with_rounding (χp χm : PTm 2) (N K A C : PTm k) {q t : PTm k}
+    (hq : Γ ⊢[PRAAx] le one q)
+    (hb : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift q) ⟶
+      le (inst2 χp (var 0) (Syn.shift t) + inst2 χm (var 0) (Syn.shift t)) one))
+    (hup : Γ ⊢[PRAAx] charCarriesUnits χp q t) (hum : Γ ⊢[PRAAx] charCarriesUnits χm q t)
+    (hT : let T := (reciprocalCharacter χp χm).sum N (pairT N (pairT q t))
+      Γ ⊢[PRAAx] le (A * fact N + C * T.neg) (C * T.pos)) :
+    let U := realOneTable χp χm N q K t
+    Γ ⊢[PRAAx] le (A * pw two K + C * U.neg) (C * U.pos + C * N) :=
+  transfer_margin_with_rounding A C (fact N) (pw two K) N
+    ((reciprocalCharacter χp χm).sum N (pairT N (pairT q t))) (realOneTable χp χm N q K t)
+    (Primes.fact_pos N) hT (real_one_table_rounding χp χm (N := N) (K := K) hq hb hup hum)
+
 /-- Transfer a checked exact reciprocal margin directly to the compiled signed
 table, using the fixed cutoff and the proved sufficient dyadic precision. -/
 theorem real_one_table_margin_from_exact (χp χm : PTm 2) {q t : PTm k}
@@ -210,11 +227,9 @@ theorem real_one_table_margin_from_exact (χp χm : PTm 2) {q t : PTm k}
     let U := realOneTable χp χm (realOneCutoff q) q K t
     Γ ⊢[PRAAx] le (num 23 * pw two K + num 64 * q * U.neg) (num 64 * q * U.pos) := by
   intro K U
-  let N := realOneCutoff q
-  let T := (reciprocalCharacter χp χm).sum N (pairT N (pairT q t))
-  have h := transfer_margin_with_rounding (num 3) (num 8 * q) (fact N) (pw two K) N T U
-    (Primes.fact_pos N) hT (real_one_table_rounding χp χm (N := N) (K := K) hq hb hup hum)
-  exact reciprocal_margin_after_rounding U h (real_one_precision q hq)
+  exact reciprocal_margin_after_rounding U
+    (real_one_table_margin_with_rounding χp χm (realOneCutoff q) K (num 3) (num 8 * q) hq hb hup hum hT)
+    (real_one_precision q hq)
 
 /-- The fixed evaluator cutoff is beyond the minimum cutoff of quadratic smoothing. -/
 theorem real_one_cutoff_ge (q : PTm k) :

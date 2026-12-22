@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md) and [`AnalyticNumberTheory/README.md`](../../README.md).
 
-This family contains **423 Lean modules**. Primitive-recursive principal, nonprincipal, quadratic, and quartic observations, Taylor coefficients and tails, Horner samples, logarithmic/phase clocks, and analytic reading comparisons.
+This family contains **421 Lean modules**. Primitive-recursive principal, nonprincipal, quadratic, and quartic observations, Taylor coefficients and tails, Horner samples, logarithmic/phase clocks, and analytic reading comparisons.
 
 ## Subdirectories
 
@@ -13,9 +13,14 @@ This family contains **423 Lean modules**. Primitive-recursive principal, nonpri
 | `Principal/` | 180 | Principal-character bounds (`Bounds/`), right-line comparisons (`RightLine/`), samples (`Samples/`), and Taylor tables (`Taylor/`). |
 | `Quadratic/` | 16 | Real/quadratic character evaluators and bounds. See also the [Jacobi transform](../../DirichletCharacters/Jacobi/JacobiSquarefreeEnergy.lean) and [quadratic orthogonality](../../ModularArithmetic/QuadraticOrthogonality.lean). |
 | `Quartic/` | 60 | Quartic character evaluators and Taylor tables (`Taylor/`). See also the [quartic character](../../ModularArithmetic/QuarticCharacter.lean) and [quartic orthogonality](../../ModularArithmetic/QuarticOrthogonality.lean). |
-| `Shared/` | 50 | Shared Horner evaluation, clock/schedule utilities, and analytic reading lemmas. |
+| `Shared/` | 48 | Shared Horner evaluation, clock/schedule utilities, and analytic reading lemmas. |
 
 ## Finite reciprocal sums
+
+The [weighted table](../../../Algebra/GroupAlgebra/EvaluatorTable.lean)
+works with arbitrary weights. For the
+[dyadic table at one](../../DirichletCharacters/Real/RealCharEvaluatorOne.lean),
+the signed rounding error through cutoff `N` is at most `N/2^K` at precision `K`.
 
 The [real character bound](../../DirichletCharacters/Real/QuadraticSmoothingReciprocal.lean)
 gives a margin of `3/(8L)` through every cutoff `Y ≥ 4L²` if each sign occurs

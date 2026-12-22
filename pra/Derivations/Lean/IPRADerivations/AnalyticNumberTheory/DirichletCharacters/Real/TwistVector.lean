@@ -1,8 +1,8 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.EvaluatorTable
+import IPRADerivations.Algebra.GroupAlgebra.EvaluatorTable
 import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Real.RealCharClosure
 
 /-!
-# GRH in iPRA, step 69: the twisted evaluator vector and its evaluations
+# Evaluating weighted residue tables with a quadratic twist
 
 The formal chapter `dsk:group-twist` of the translation report (`disks.tex`, lines 1046–1066): for an odd
 prime `d` coprime to the base modulus `Q` and `κ(n) = (n/d)`, the auxiliary twist needs only the family
@@ -12,8 +12,8 @@ prime `d` coprime to the base modulus `Q` and `κ(n) = (n/d)`, the auxiliary twi
 
 with no principal correction. Over `ℕ` the coefficients `κ(n) ∈ {−1, 0, 1}` make `U^κ` a signed element
 `(U⁺, U⁻)`: the positive part carries `κ⁺(n) = quadP(n mod d, d)`, the negative part
-`κ⁻(n) = quadM(n mod d, d)` (`GRH/Evaluators/Quadratic/QuadraticCharacter`). Each part is the evaluator table `tabB` of step 63
-(`GRH/Evaluators/Shared/EvaluatorTable`) for the product weight `W(n, y) · κ^±(n mod d, d)`, so the evaluations reduce to
+`κ⁻(n) = quadM(n mod d, d)` (`ModularArithmetic/QuadraticCharacter`). Each part is the evaluator table `tabB`
+(`Algebra/GroupAlgebra/EvaluatorTable`) for the product weight `W(n, y) · κ^±(n mod d, d)`, so the evaluations reduce to
 `tab_weighted` (the computation behind `tab_eval_pos`/`tab_eval_neg`), `sum_add`, and, at the principal
 character, `et_tab_unit_mass`, `et_zero_weight` and `tab_mass`. The weights are an arbitrary body `W`.
 

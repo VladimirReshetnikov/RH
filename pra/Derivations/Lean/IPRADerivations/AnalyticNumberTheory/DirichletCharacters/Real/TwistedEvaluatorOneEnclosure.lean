@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.TwistedEvaluatorOne
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Real.TwistedEvaluatorOne
 
 /-!
 # Changing cutoff and precision in the compiled principal twist

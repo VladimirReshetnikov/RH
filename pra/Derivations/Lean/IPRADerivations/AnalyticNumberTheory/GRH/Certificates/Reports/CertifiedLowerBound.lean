@@ -1,7 +1,7 @@
 import IPRADerivations.Foundations.NaturalDistance
 import IPRADerivations.AnalyticNumberTheory.GRH.Certificates.Reports.CertificateTest
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.MeanZeroBridge
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.EvaluatorTail
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Real.MeanZeroBridge
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Real.EvaluatorTail
 
 /-!
 # Lower bounds for later quadratic truncations

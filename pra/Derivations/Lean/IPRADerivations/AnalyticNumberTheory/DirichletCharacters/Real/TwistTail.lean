@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.MeanZeroBridge
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.TwistVector
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Real.MeanZeroBridge
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Real.TwistVector
 
 /-!
 # Truncation errors for the principal twist

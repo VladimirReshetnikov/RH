@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.GeneratedRealCharacterTable
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RealCharEvaluatorOne
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Real.RealCharEvaluatorOne
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRationalLowerBounds
 
 /-! Consume the existing signed reciprocal bounds on the actual generated

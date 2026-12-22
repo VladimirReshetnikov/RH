@@ -2,15 +2,15 @@
 
 Back to [`GRH/README.md`](../README.md) and [`AnalyticNumberTheory/README.md`](../../README.md).
 
-This family contains **58 Lean modules**. Finite character tables, exact exponent codes, retained ordinals, and precision bounds for sampled character values.
+This family contains **53 Lean modules**. Finite character tables, exact exponent codes, retained ordinals, and precision bounds for sampled character values.
 
 ## Subdirectories
 
 | Subdirectory | Lean files | Focus |
 |---|---:|---|
-| `Arithmetic/` | 10 | Character group arithmetic, orthogonality, and exact exponent codes. See also the [group algebra](../../../Algebra/GroupAlgebra/README.md). |
+| `Arithmetic/` | 6 | Character group arithmetic, orthogonality, and exact exponent codes. See also the [group algebra](../../../Algebra/GroupAlgebra/README.md). |
 | `Phases/` | 5 | Apply [full-turn periodicity](Phases/RetainedCharacterFullTurn.lean) and [dyadic radius bounds](Phases/RetainedCharacterDyadicRadius.lean) to retained character values. |
-| `Tables/` | 43 | Generated character tables, retained-character ordinals, and cardinality (`RetainedCharacterCardinality`). |
+| `Tables/` | 42 | Generated character tables, retained-character ordinals, and cardinality (`RetainedCharacterCardinality`). |
 
 The [shared trigonometry library](../../../Analysis/Trigonometry/README.md) proves the Machin formula estimates, cyclic root identities, and separation bounds used here.
 
@@ -41,7 +41,7 @@ one complete sum of the other factor.
 For a quadratic character modulo an odd prime `d` twisted by the
 principal character modulo a coprime `Q ≥ 1`, the two signs each
 occur `⌊d/2⌋ · φ(Q)` times per period. This count bounds the
-[truncation error](Arithmetic/TwistTail.lean) after multiplication
+[truncation error](../../DirichletCharacters/Real/TwistTail.lean) after multiplication
 by the first omitted weight. The [residual certificate](Arithmetic/TwistCertifiedLower.lean)
 uses the same factor.
 
@@ -66,20 +66,25 @@ gives the bound `B · G(s)` for any window starting at `s`. For the
 [quadratic character](../../DirichletCharacters/QuadraticCharacterWindows.lean)
 modulo an odd prime `p`, the two signs each occur `B = ⌊p/2⌋` times.
 The
-[quadratic evaluator](../Evaluators/Shared/EvaluatorTail.lean) uses the
+[quadratic evaluator](../../DirichletCharacters/Real/EvaluatorTail.lean) uses the
 [dyadic root weights](../../../Analysis/Exponential/RationalPowers/RootWeight.lean). Its tail starts
 at `N+1` when the first `N` terms have been summed. The
 [residual certificate](../Certificates/Reports/CertifiedLowerBound.lean)
 uses this same count at all later truncations.
 
+The [real-character table at one](../../DirichletCharacters/Real/RealCharEvaluatorOne.lean)
+compares the rounded observation with the exact finite reciprocal sum.
+For any positive denominator `C`, `real_one_table_margin_with_rounding`
+transfers the lower bound `A/C` with a loss of at most `N/2^K`.
+
 The [one-sided rounding bound](../../DirichletCharacters/DyadicCharacterWindows.lean)
 and the tail bound each cost at most `1/(128q)` for the principal twist.
-Consequently [later observations at one](Arithmetic/TwistedEvaluatorOneEnclosure.lean)
+Consequently [later observations at one](../../DirichletCharacters/Real/TwistedEvaluatorOneEnclosure.lean)
 retain a signed margin of `22/(64q)`.
 
 The [principal twist](../../DirichletCharacters/Real/TwistedReciprocalMargin.lean)
 has `B = ⌊d/2⌋ · φ(Q)` residues of each sign. For any
-`L > B`, its [finite margin](Arithmetic/TwistedEvaluatorOne.lean) is at least
+`L > B`, its [finite margin](../../DirichletCharacters/Real/TwistedEvaluatorOne.lean) is at least
 `3/(8L) − M/2^K` once `M ≥ 4L²`. Along `M = 2^s` and `K = 2s`, the error
 is `2^(−s)`. Taking `L = B+1` in the
 [standard reading](Arithmetic/TwistedTableReading.lean) gives
