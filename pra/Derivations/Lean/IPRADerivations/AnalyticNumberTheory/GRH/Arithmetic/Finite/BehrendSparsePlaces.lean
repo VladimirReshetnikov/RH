@@ -11,7 +11,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.BehrendSparsePlaces
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
-open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open BehrendOriginalPlaces (l0 q1 radix placeList)
 open BehrendDigitShell (shellCount)
@@ -31,29 +30,11 @@ theorem prime_two_sparse (i N H q0 d s r t : PTm n)
     let D := primeComplement two (q1 q0 d s)
     Γ ⊢[PRAAx] neg (signedRatio two i (entry P r) (entry P t) D) := by
   intro P D
-  refine .impI ?_
-  let Δ := signedRatio two i (entry P r) (entry P t) D :: Γ
-  have power := prime_two_power_one i N H q0 d s r t qPos.wk fourDiv.wk hr.wk ht.wk Prf.hyp0
-  have read : Δ ⊢[PRAAx] BehrendOriginalPlaces.coefficient d ≐ BehrendTriadicGenerator.level d :=
-    (triadic_modulus_power (Γ := Γ) d).wk.eqTrans (BehrendTriadicGenerator.level_power d).eqSymm
-  have actual := (congrAp2 remF (.eqRefl _) read.eqSymm).eqTrans
-    (power.eqTrans (congrAp2 remF (.eqRefl one) read))
-  exact le_lt_absurd _ (four_power_lower d i hi.wk actual) hiUpper.wk
-
-private theorem complement_congr (q Q q' : PTm n) (eq : Γ ⊢[PRAAx] q ≐ q') :
-    Γ ⊢[PRAAx] primeComplement q Q ≐ primeComplement q' Q := by
-  simpa [inst2,primeComplement,LeanProofs.IPRA.AnalyticNumberTheory.Valuation.val] using
-    congrInst2 (primeComplement (var 0) (var 1) : PTm 2) eq (.eqRefl Q)
-
-private theorem ratio_congr_prime (ℓ ℓ' i x y Q : PTm n) (pEq : Γ ⊢[PRAAx] ℓ ≐ ℓ')
-    (src : Γ ⊢[PRAAx] signedRatio ℓ i x y (primeComplement ℓ Q)) :
-    Γ ⊢[PRAAx] signedRatio ℓ' i x y (primeComplement ℓ' Q) := by
-  have d := complement_congr ℓ Q ℓ' pEq
-  have p := congrMul (congrPw pEq (.eqRefl i)) (.eqRefl x)
-  refine .orE src (.orI₁ ?_) (.orI₂ ?_)
-  · exact (congrAp2 remF (.eqRefl y) d).wk.eqSymm.eqTrans
-      (Prf.hyp0.eqTrans (congrAp2 remF p d).wk)
-  · exact (congrAp2 remF (congrAdd (.eqRefl y) p) d).wk.eqSymm.eqTrans Prf.hyp0
+  ipra_enter [ratio]
+  have power := prime_two_power_one i N H q0 d s r t qPos.wk fourDiv.wk hr.wk ht.wk ratio
+  have read := (triadic_modulus_power (Γ := Γ) d).eqTrans (BehrendTriadicGenerator.level_power d).eqSymm
+  ipra_rw [read.wk] at power
+  exact le_lt_absurd _ (four_power_lower d i hi.wk power) hiUpper.wk
 
 /-- The finite list from the original fixed-place construction is
 sparse for every prime in the required range. All three mark
@@ -78,7 +59,11 @@ theorem prime_sparse (ℓ L i j N H q0 d s r t v : PTm n)
     have twoImpossible := prime_two_sparse (Γ := Δ) i N H q0 d s r t qPos.wk fourDiv.wk hi.wk
       (lt_of_lt_of_le hij.wk (le_of_lt hj.wk)) hr.wk ht.wk
     ipra_enter [hh]
-    exact .impE twoImpossible.wk (ratio_congr_prime ℓ two i (entry P r) (entry P t) (q1 q0 d s) eq.wk hh.andE₁)
+    have ratio := hh.andE₁
+    dsimp only [D] at ratio
+    unfold signedRatio at ratio
+    ipra_rw [eq.wk] at ratio using [primeComplement, LeanProofs.IPRA.AnalyticNumberTheory.Valuation.subst_val]
+    exact .impE twoImpossible.wk ratio
   · let Δ := neg (ℓ ≐ two) :: Γ
     have neq : Δ ⊢[PRAAx] neg (ℓ ≐ two) := Prf.hyp0
     have odd : Δ ⊢[PRAAx] neg (dvd two ℓ) :=
