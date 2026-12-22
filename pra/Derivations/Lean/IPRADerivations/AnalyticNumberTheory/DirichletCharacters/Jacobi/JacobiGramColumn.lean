@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.LinearAlgebra.Gram.FiniteGramEnergy
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.CrtProductSum
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiCorrelationComposition
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Jacobi.JacobiCorrelationComposition
 
 /-!
 # The Gram columns of a weighted Jacobi kernel

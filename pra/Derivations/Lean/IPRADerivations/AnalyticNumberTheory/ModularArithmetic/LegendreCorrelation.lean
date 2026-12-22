@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.QuadraticOrthogonality
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.QuadraticOrthogonality
 import IPRADerivations.Foundations.SingleIndexSums
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.EulerProduct
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.ModArith

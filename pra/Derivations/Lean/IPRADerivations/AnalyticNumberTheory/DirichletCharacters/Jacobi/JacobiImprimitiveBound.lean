@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiImprimitiveColumn
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Jacobi.JacobiImprimitiveColumn
 import IPRADerivations.Algebra.GroupAlgebra.SignedNorm
 
 /-! A uniform natural bound on the squarefree reflected prefixes pays

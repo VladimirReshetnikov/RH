@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.MaximalSquareFactorMobius
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.PhiLower
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistReflectedJacobiBound
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiImprimitiveBound
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Jacobi.JacobiImprimitiveBound
 import IPRADerivations.Core.LogicTactics
 
 /-! The reflected character sum at an odd nonsquare modulus inherits

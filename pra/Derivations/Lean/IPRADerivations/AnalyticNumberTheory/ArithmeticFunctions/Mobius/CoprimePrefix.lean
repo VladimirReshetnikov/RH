@@ -1,12 +1,11 @@
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mobius.CoprimeMask
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiPositiveMultiplePrefix
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.DivisorSums.PositiveMultiplePrefix
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mangoldt.FactorialLambda
 import IPRADerivations.Core.EvalTactics
 import IPRADerivations.Core.LogicTactics
 import IPRADerivations.Core.RewriteTactics
 
-/-! Exact finite signed summation for the coprimality mask of an
-imprimitive Jacobi prefix, before evaluating its individual weights. -/
+/-! # Coprimality masks in finite signed sums -/
 
 set_option autoImplicit false
 

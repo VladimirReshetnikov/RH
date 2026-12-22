@@ -1,7 +1,7 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiStageEnergy
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiStageLast
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiStageTrace
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiSquarefreePeel
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Jacobi.JacobiStageEnergy
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Jacobi.JacobiStageLast
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.FactorTraceSplit
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Jacobi.JacobiSquarefreePeel
 
 /-!
 # Exact energy contraction for an odd squarefree Jacobi transform

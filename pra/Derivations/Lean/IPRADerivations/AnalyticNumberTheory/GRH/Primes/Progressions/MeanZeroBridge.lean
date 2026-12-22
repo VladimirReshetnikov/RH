@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.EvaluatorTable
 import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Real.RealCharClosure
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.QuadraticOrthogonality
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.QuadraticOrthogonality
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.CrtProductSum
 
 /-!

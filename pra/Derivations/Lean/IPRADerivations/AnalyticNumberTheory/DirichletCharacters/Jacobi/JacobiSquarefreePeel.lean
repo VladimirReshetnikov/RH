@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiCorrelationComposition
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Jacobi.JacobiCorrelationComposition
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.PhiLower
 import IPRADerivations.Foundations.TwoClassObstruction
 import IPRADerivations.Core.OrderTactics

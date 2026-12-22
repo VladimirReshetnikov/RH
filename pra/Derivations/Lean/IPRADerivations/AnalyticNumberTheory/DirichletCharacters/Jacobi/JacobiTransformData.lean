@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiGramColumn
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Jacobi.JacobiGramColumn
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.CrtResidueDecode
 
 /-!

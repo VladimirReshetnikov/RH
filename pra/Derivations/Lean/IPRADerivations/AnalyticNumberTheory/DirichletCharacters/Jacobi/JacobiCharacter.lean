@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mangoldt.MuLambda
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mangoldt.PrimePowerMangoldt
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mobius.MobiusMult
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.QuadraticOrthogonality
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.QuadraticOrthogonality
 import IPRADerivations.Core.BinderTactics
 
 /-!

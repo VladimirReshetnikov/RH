@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistPeriodicWindowEnergy
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiMeanZero
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiPrimeEnergy
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Jacobi.JacobiMeanZero
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Jacobi.JacobiPrimeEnergy
 import IPRADerivations.Foundations.BoundedSyntax
 
 /-!

@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistJacobiWindowReadback
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiSquarefreeEnergy
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Jacobi.JacobiSquarefreeEnergy
 
 /-! # Complete energy of literal squarefree Jacobi windows -/
 

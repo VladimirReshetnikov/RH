@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiTransformTensor
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiTransformEnergy
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Jacobi.JacobiTransformTensor
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Jacobi.JacobiTransformEnergy
 
 /-!
 # One exact CRT energy step

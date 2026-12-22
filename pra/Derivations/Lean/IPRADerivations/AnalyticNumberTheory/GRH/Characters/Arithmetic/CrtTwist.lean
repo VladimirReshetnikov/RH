@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.CrtProductSum
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.QuadraticOrthogonality
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.QuadraticOrthogonality
 
 /-!
 # Mean zero for the twisted quadratic tables

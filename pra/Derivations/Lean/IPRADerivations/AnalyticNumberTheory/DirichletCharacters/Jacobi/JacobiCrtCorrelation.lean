@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.LegendreCorrelation
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.LegendreCorrelation
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.CrtProductSum
 
 /-!

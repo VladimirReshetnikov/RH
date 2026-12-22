@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiStageSlice
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiTensorEnergy
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Jacobi.JacobiStageSlice
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Jacobi.JacobiTensorEnergy
 
 /-!
 # Refining the exact squarefree Jacobi energy stage

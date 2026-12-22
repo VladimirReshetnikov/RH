@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiCharacter
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiCrtCorrelation
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Jacobi.JacobiCharacter
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Jacobi.JacobiCrtCorrelation
 import IPRADerivations.Foundations.SignedSums
 
 /-!

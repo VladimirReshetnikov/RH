@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiCharacter
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Jacobi.JacobiCharacter
 import IPRADerivations.DiophantineNumberTheory.SecondSupplement
 import IPRADerivations.Core.OrderTactics
 

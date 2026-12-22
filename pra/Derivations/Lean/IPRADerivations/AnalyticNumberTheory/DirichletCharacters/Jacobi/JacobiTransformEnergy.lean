@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiTransformData
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiPrimeEnergy
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Jacobi.JacobiTransformData
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Jacobi.JacobiPrimeEnergy
 
 /-!
 # Energy of a literal Jacobi transform

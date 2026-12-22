@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiTransformData
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiCrtKernel
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Jacobi.JacobiTransformData
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Jacobi.JacobiCrtKernel
 
 /-!
 # Composition of the Jacobi transform at coprime moduli

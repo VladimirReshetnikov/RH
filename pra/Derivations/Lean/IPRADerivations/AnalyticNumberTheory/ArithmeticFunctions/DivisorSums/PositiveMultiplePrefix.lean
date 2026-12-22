@@ -2,7 +2,7 @@ import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.GcdFiber
 import IPRADerivations.Core.InductTactics
 import IPRADerivations.Core.RewriteTactics
 
-/-! Exact reindexing of a finite sum over positive multiples. -/
+/-! # Finite sums over positive multiples -/
 
 set_option autoImplicit false
 

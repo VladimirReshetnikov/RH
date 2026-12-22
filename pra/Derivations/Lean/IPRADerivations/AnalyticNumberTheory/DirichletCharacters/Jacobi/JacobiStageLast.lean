@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiStageEndpoints
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Jacobi.JacobiStageEndpoints
 
 /-!
 # The last odd-prime payment in the Jacobi energy stages

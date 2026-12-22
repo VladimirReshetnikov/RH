@@ -1,6 +1,6 @@
 import IPRADerivations.Foundations.BoundedSumSearch
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.QuarticCharacter
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.QuadraticOrthogonality
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.QuadraticOrthogonality
 import IPRADerivations.Core.SumLemmas
 import IPRADerivations.Algebra.GroupAlgebra.ResidueConvolution
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.Radical

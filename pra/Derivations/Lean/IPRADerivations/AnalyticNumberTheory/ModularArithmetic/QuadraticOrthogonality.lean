@@ -6,15 +6,14 @@ import IPRADerivations.Core.Fubini
 import IPRADerivations.Core.SumOrder
 
 /-!
-# GRH in iPRA, step 58: the quadratic character has mean zero
+# Equal counts for the quadratic character at an odd prime
 
-The twist step of the report (`chapters/disks.tex`, `dsk:group-twist`) uses that the quadratic character
-modulo an odd prime has mean zero. With the two parts `quadP`, `quadM` of step 57 (parameter `t = p`), for a
+Write the quadratic character as `quadP − quadM`, with parameter `p`. For a
 prime `p` with `par p = 1`, so `p = 2h + 1` with `h = half p`:
 
   `Σ_{c<p} χp(c) = h` (`quad_orth_pos`), `Σ_{c<p} χm(c) = h` (`quad_orth_neg`),
 
-hence `Σ_{c<p} χ(c) = Σ χp − Σ χm = 0` (`quad_orth`). No nonresidue has to be exhibited.
+so `Σ_{c<p} χ(c) = Σ χp − Σ χm = 0` (`quad_orth`).
 
 **The count.** The cell `hitA(c, y, p) = [(y + 1)² mod p = c]` (variables `0 = c`, `1 = y`, `2 = p`) counts
 the roots `x = y + 1 ∈ [1, h]` of `x² ≡ c`. In the nested-sum form of `Core/Fubini` the row of `c` is the body

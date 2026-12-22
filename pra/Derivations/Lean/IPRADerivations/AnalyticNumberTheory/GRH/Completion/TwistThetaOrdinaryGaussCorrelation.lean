@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaCharacterFold
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaCandidateReadback
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaPairExpansion
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.LegendreCorrelation
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.LegendreCorrelation
 import IPRADerivations.Core.CongruenceTactic
 
 /-! The literal ordinary twist is the prime Jacobi character. Its

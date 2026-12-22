@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiTransformEnergy
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Jacobi.JacobiTransformEnergy
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.CrtResidueAssociated
 
 /-!

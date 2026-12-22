@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.DyadicCharacterReflection
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistCharacterPowerBound
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistSquarefreeWindowBudget
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiMeanZero
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Jacobi.JacobiMeanZero
 
 /-!
 # Bounds for the reflected Jacobi sum in the twist moment
