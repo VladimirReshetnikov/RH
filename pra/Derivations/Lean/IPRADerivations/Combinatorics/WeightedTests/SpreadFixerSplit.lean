@@ -41,8 +41,7 @@ theorem terminal_of_split {w f rank h : PTm 2} {N b k x z i u v D s : PTm n}
   have cover := split (Γ := Γ) (restrict w f) h N (pairT x (pairT i z)) u
   let P := multiplier rank b k z i v
   have cost : Γ ⊢[PRAAx] le (two*(P*portion w f h N x (pairT i z) u)) (D*(N*(s*s))) := by
-    unfold P
-    ipra_le 2*𝔞 (multiplier rank b k z i v)*sl part + 𝔞 D*𝔞 s*sl size
+    ipra_le [P] 2*𝔞 (multiplier rank b k z i v)*sl part + 𝔞 D*𝔞 s*sl size
   unfold terminal mass total
   apply Common.mul_cancel_le Common.one_le_two
   exact le_trans (mul_le_mul_left two (mul_le_mul_left P cover))

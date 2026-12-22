@@ -38,20 +38,17 @@ ipra_subst code [Foundations.ConstantRadixPacking.subst_packed,SpreadMassNeighbo
 theorem torsion_lt (p i j a : PTm n) (hp : Γ ⊢[PRAAx] le two p)
     (h : Γ ⊢[PRAAx] valid p i j a) :
     Γ ⊢[PRAAx] lt (torsion p j a) (localCount p i) := by
-  unfold torsion localCount
-  ipra_le sl (fits _ _ _ _ hp h.andE₁ h.andE₂) + 𝔞 (pw p i)*𝔞 (lines p i)
+  ipra_le [torsion, localCount] sl (fits _ _ _ _ hp h.andE₁ h.andE₂) + 𝔞 (pw p i)*𝔞 (lines p i)
 
 theorem primitive_lt (p i j a b : PTm n) (hp : Γ ⊢[PRAAx] le two p)
     (h : Γ ⊢[PRAAx] valid p i j a) (hb : Γ ⊢[PRAAx] lt b (pw p i)) :
     Γ ⊢[PRAAx] lt (primitive p i j a b) (localCount p i) := by
-  unfold primitive localCount
-  ipra_le 𝔞 (pw p i)*sl (fits _ _ _ _ hp h.andE₁ h.andE₂)+sl hb
+  ipra_le [primitive, localCount] 𝔞 (pw p i)*sl (fits _ _ _ _ hp h.andE₁ h.andE₂)+sl hb
 
 theorem separate (p i j a k c d : PTm n) (hp : Γ ⊢[PRAAx] le two p)
     (h : Γ ⊢[PRAAx] valid p i j a) :
     Γ ⊢[PRAAx] lt (torsion p j a) (primitive p i k c d) := by
-  unfold torsion primitive
-  ipra_le sl (fits _ _ _ _ hp h.andE₁ h.andE₂) + 𝔞 (pw p i)*𝔞 (label p k c)+𝔞 d
+  ipra_le [torsion, primitive] sl (fits _ _ _ _ hp h.andE₁ h.andE₂) + 𝔞 (pw p i)*𝔞 (label p k c)+𝔞 d
 
 theorem torsion_unique (p i j a k c : PTm n) (hp : Γ ⊢[PRAAx] le two p)
     (h : Γ ⊢[PRAAx] valid p i j a) (h' : Γ ⊢[PRAAx] valid p i k c)

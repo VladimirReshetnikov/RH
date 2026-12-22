@@ -89,7 +89,7 @@ private theorem seed_value (s : PTm n) (hd : Γ ⊢[PRAAx] le one d) :
   unfold gaussWeight
   ipra_rw [a] using [subst_valLE,subst_valAdd]
   exact valLE_trans (valAdd_zero_left _).andE₁
-    (valLE_valFin _ _ zero one hd (le_refl _) (by ipra_le sl (le_refl zero)))
+    (valLE_valFin _ _ zero one hd (le_refl _) (by ipra_le 0))
 
 def bounds (f X : PTm 2) (N K z s d : PTm n) :=
   valEq (gaussVal list (length N K) (product f X N K z) s d) (mass f X N K z s d) ⋏

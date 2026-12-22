@@ -69,8 +69,7 @@ private theorem enough (N : PTm n) (hp : Γ ⊢[PRAAx] le two p) :
   have b : Γ ⊢[PRAAx] le (block p (val p (succ N)) N + part p (succ N))
       (block p (val p (succ N)) (succ N)) := le_congr (mul_succ _ _) (.eqRefl _) h
   have pos := le_trans (le_add_right _ _) b
-  unfold gain
-  ipra_le sl b with natEq (eq_add_of_le pos)
+  ipra_le [gain] sl b with natEq (eq_add_of_le pos)
 
 private def upper (p H N : PTm n) := ap2 (sumF blocks) H (pairT p N)
 ipra_subst upper

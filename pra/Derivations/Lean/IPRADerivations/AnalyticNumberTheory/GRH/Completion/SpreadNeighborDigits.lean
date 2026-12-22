@@ -53,8 +53,7 @@ theorem skip_after {j t : PTm n} (h : Γ ⊢[PRAAx] le j t) :
 
 theorem skip_lt (j : PTm n) {t i : PTm n} (ht : Γ ⊢[PRAAx] lt t i) :
     Γ ⊢[PRAAx] lt (skip j t) (succ i) := by
-  unfold skip
-  ipra_le sl ht + sl (Common.eqb_le_one (monus j t) zero)
+  ipra_le [skip] sl ht + sl (Common.eqb_le_one (monus j t) zero)
 
 theorem low_at (v : PTm 2) (t p x : PTm n) :
     Γ ⊢[PRAAx] inst2 (lowBody v) t (pairT p x) ≐ rem (inst2 v t x) p := by

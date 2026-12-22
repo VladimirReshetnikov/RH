@@ -54,7 +54,7 @@ private theorem lower (f g : PTm 2) (M N x y s : PTm n) (hd : Γ ⊢[PRAAx] le o
 private theorem fraction (i j s : PTm n) (hd : Γ ⊢[PRAAx] le one d) :
     Γ ⊢[PRAAx] valLE (valFin ((i+j)*s) d) (valAdd (valFin (i*s) d) (valFin (j*s) d)) :=
   valLE_trans (valLE_valFin _ _ _ _ hd (Common.one_le_mul _ _ hd hd)
-    (by ipra_le sl (le_refl zero))) (valAdd_valFin _ _ _ _ hd hd).andE₂
+    (by ipra_le 0)) (valAdd_valFin _ _ _ _ hd hd).andE₂
 
 private theorem in_range (hi : Γ ⊢[PRAAx] lt i M) (hj : Γ ⊢[PRAAx] lt j N) :
     Γ ⊢[PRAAx] lt (i+j) (M+N) := by

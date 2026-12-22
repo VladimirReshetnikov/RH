@@ -66,8 +66,7 @@ theorem terminal_diagonal {rank : PTm 2} {b k z i v f q C A : PTm n}
   have cost := terminal_factor hb hk hf hr hq
   have pos : Γ ⊢[PRAAx] le one b := by ipra_le! with [hb]
   apply Common.mul_cancel_le (pw_one_le (pw_one_le pos (two*f)) k)
-  unfold multiplier
-  ipra_le 𝔞 v*𝔞 C*sl cost + sl bound
+  ipra_le [multiplier] 𝔞 v*𝔞 C*sl cost + sl bound
 
 #print axioms assemble
 #print axioms terminal_diagonal

@@ -51,8 +51,7 @@ theorem primitive_rate (p N g : PTm n) (hp : Γ ⊢[PRAAx] le two p)
     (hn : Γ ⊢[PRAAx] le one N)
     (h : Γ ⊢[PRAAx] le (phi (monus (pw p N) one)) (N*g)) :
     Γ ⊢[PRAAx] le (pw p N) (block p N*g) := by
-  unfold block
-  ipra_le sl (totient p N hp hn) + 2*(𝔞 (bits p)*𝔞 N+1)*sl h
+  ipra_le [block] sl (totient p N hp hn) + 2*(𝔞 (bits p)*𝔞 N+1)*sl h
 
 #print axioms by_exponent
 #print axioms bits_bound

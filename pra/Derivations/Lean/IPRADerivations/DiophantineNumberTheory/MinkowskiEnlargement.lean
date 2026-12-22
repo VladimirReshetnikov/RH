@@ -272,8 +272,7 @@ theorem enlargement_strict (facets : PTm n) :
 theorem expanded_bound_gap {facets i : PTm n} (hi : Γ ⊢[PRAAx] lt i (length facets)) :
     Γ ⊢[PRAAx] lt (lambdaNumerator facets * bound facets i)
       (lambdaDenominator facets * succ (bound facets i)) := by
-  unfold lambdaNumerator lambdaDenominator
-  ipra_le sl (bound_le_maximum hi)
+  ipra_le [lambdaNumerator, lambdaDenominator] sl (bound_le_maximum hi)
 
 /-- Source guards are retained explicitly even though the lattice identity
 itself holds for every finite slab code and for zero right sides. -/

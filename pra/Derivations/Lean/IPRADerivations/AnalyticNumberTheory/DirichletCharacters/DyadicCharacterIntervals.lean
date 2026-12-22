@@ -145,12 +145,10 @@ theorem dyadic_abs_bound (f g : PTm 2) (s h L x : PTm n) :
   have fp : Γ ⊢[PRAAx] two*F+fe ≐ f2+fs := dyadic_balance f s h L x
   have gp : Γ ⊢[PRAAx] two*G+ge ≐ g2+gs := dyadic_balance g s h L x
   have forward : Γ ⊢[PRAAx] le (two*F) (two*G+bound) := by
-    dsimp only [bound]
-    ipra_le sl (le_absd_l f2 g2) + sl (le_absd_l fs gs) + sl (le_absd_r fe ge)
+    ipra_le [bound] sl (le_absd_l f2 g2) + sl (le_absd_l fs gs) + sl (le_absd_r fe ge)
       with -natEq fp + natEq gp
   have backward : Γ ⊢[PRAAx] le (two*G) (two*F+bound) := by
-    dsimp only [bound]
-    ipra_le sl (le_absd_r f2 g2) + sl (le_absd_r fs gs) + sl (le_absd_l fe ge)
+    ipra_le [bound] sl (le_absd_r f2 g2) + sl (le_absd_r fs gs) + sl (le_absd_l fe ge)
       with natEq fp - natEq gp
   exact le_congr (absd_scale_eq two F G) (.eqRefl _) (absd_le forward backward)
 

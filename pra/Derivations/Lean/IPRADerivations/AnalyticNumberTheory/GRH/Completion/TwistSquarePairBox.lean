@@ -88,8 +88,7 @@ private theorem append_bound (B j J a : PTm n)
     (hi : Γ ⊢[PRAAx] lt j J) (ha : Γ ⊢[PRAAx] le one a) (cap : Γ ⊢[PRAAx] le a B) :
     Γ ⊢[PRAAx] lt (appendDigit B j a) (J*B) := by
   have h := Common.pos_of_one_le ha
-  unfold appendDigit
-  ipra_le 𝔞 B*sl hi + sl cap with natEq h
+  ipra_le [appendDigit] 𝔞 B*sl hi + sl cap with natEq h
 
 private theorem box_read (B s g u v : PTm n)
     (hs : Γ ⊢[PRAAx] le one s)

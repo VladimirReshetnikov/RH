@@ -90,8 +90,7 @@ theorem le_mul_ceilDiv (X W : PTm n) (hW : Γ ⊢[PRAAx] le one W) :
   have hWp : Γ ⊢[PRAAx] W ≐ succ (pred W) := Common.pos_of_one_le hW
   have hlt : Γ ⊢[PRAAx] lt (X + pred W) (W * succ (quo (X + pred W) W)) :=
     Division.lt_mul_succ_quo (x := X + pred W) hWp
-  unfold ceilDiv
-  ipra_le sl hlt with -natEq hWp
+  ipra_le [ceilDiv] sl hlt with -natEq hWp
 
 /-- `W · ceilDiv X W < X + W` whenever `1 ≤ W`. -/
 theorem mul_ceilDiv_lt (X W : PTm n) (hW : Γ ⊢[PRAAx] le one W) :
@@ -99,8 +98,7 @@ theorem mul_ceilDiv_lt (X W : PTm n) (hW : Γ ⊢[PRAAx] le one W) :
   have hWp : Γ ⊢[PRAAx] W ≐ succ (pred W) := Common.pos_of_one_le hW
   have hle : Γ ⊢[PRAAx] le (quo (X + pred W) W * W) (X + pred W) :=
     Division.quo_mul_le (x := X + pred W) hWp
-  unfold ceilDiv
-  ipra_le sl hle with natEq hWp
+  ipra_le [ceilDiv] sl hle with natEq hWp
 
 /-- Mean-value upper bound on `(q + p)^{y + 1}`:
 `(q + p)^{y + 1} ≤ q^{y + 1} + (y + 1) · (q + p)^y · p`. -/
@@ -1268,8 +1266,7 @@ theorem upward_exponential_concentration (w Y : PTm 3) (c : PTm 2)
     have hbig : Δ ⊢[PRAAx] le (cancelFac * (pw two K * TailSum))
         (cancelFac * nonidTotalMass w r M x) := by
       dsimp only [markovFactor] at hmarkov
-      dsimp only [cancelFac]
-      ipra_le (𝔞 (pw BS Msum) * 𝔞 (pw qS (R * C)) * 𝔞 TailSum) * sl hexp2' +
+      ipra_le [cancelFac] (𝔞 (pw BS Msum) * 𝔞 (pw qS (R * C)) * 𝔞 TailSum) * sl hexp2' +
         (𝔞 (pw qS Msum) * 𝔞 (pw qS E)) * sl hmarkov +
         𝔞 (pw qS E) * sl hmgf_prod' with
         (𝔞 (pw BS Msum) * 𝔞 (pw BS E) * 𝔞 TailSum) * natEq eqS_RC +

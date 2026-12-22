@@ -60,7 +60,6 @@ theorem lower_volume_of_height_and_index (N level levelNumerator r v H loss vp v
   have scale := mul_le_mul_left v levelPay
   have index := mul_le_mul_left two indexPay
   unfold heightBudget at height
-  unfold lowerVolume
-  ipra_le sl height + sl complete + sl scale + sl scale + sl index
+  ipra_le [lowerVolume] sl height + sl complete + 2 * sl scale + sl index
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalLongFormBudget

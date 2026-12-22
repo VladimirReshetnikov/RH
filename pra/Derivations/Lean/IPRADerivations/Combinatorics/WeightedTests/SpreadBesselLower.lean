@@ -33,8 +33,7 @@ private theorem tail_gap (k w H h i : PTm n)
   unfold gap
   ipra_rw [tail]
   apply Common.one_le_monus_of_lt
-  unfold lifted
-  ipra_le 2*𝔞 H*sl hi + 2*sl hp + 1
+  ipra_le [lifted] 2*𝔞 H*sl hi + 2*sl hp + 1
 
 theorem bessel_column_lower (k w H h : PTm n)
     (hk : Γ ⊢[PRAAx] le one k) (hH : Γ ⊢[PRAAx] le k H) :

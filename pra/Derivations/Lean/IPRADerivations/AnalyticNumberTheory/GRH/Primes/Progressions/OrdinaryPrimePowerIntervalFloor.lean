@@ -76,8 +76,7 @@ theorem transform_floor_of_primes (p q H A B a b m₀ M₀ d₀ Nd Dd Nf Df : PT
   have dlt := (delta_bounds_pair p q H A B hp hq h hh hB hlo hhi).andE₁
   have done := transform_floor (periodCount q H) (periodBound q H) A B a b m₀ M₀ d₀ Nd Dd Nf Df
     hN hU hB ha hb hm₀ hd₀ hDd dlt hM₀ hdiv hDF
-  unfold intervalEtaDen
-  ipra_le sl done
+  ipra_le [intervalEtaDen] sl done
 
 #print axioms strip_ratio_of_bounds
 #print axioms cosine_half_of_radian

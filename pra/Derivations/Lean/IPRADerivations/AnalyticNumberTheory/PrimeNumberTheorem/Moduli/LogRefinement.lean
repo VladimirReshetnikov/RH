@@ -148,8 +148,7 @@ theorem up_all (t c₁ K F : PTm n) : Γ ⊢[PRAAx] upInv t c₁ K F := by
       refine le_congr (mesh_at _ _ _ _).eqSymm (tail_at _ _ _).eqSymm ?_
       exact le_congr (.eqRefl _) (congrAp2 quoF (.eqRefl _) (succ_add _ _))
         (block_upper (pos_of_eq (succ_add _ _))))))
-  unfold upInv
-  ipra_le sl pointwise with natEq (sum_split hB c₁ t F) - natEq (mesh_sum (succ c₁) t K F)
+  ipra_le [upInv] sl pointwise with natEq (sum_split hB c₁ t F) - natEq (mesh_sum (succ c₁) t K F)
 
 set_option linter.unusedVariables false in
 theorem up_step {t c₁ K F : PTm n} (ih : Γ ⊢[PRAAx] upInv t c₁ K F) : Γ ⊢[PRAAx] upInv (succ t) c₁ K F :=

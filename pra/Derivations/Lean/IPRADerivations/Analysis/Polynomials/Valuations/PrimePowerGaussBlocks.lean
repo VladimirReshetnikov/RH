@@ -22,7 +22,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)} {u v w j b L K m x p C a z : PTm n} {f
 private theorem start (v : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
     Γ ⊢[PRAAx] valLE (valAdd v (valFin zero b)) v :=
   valLE_trans (valAdd_mono (valLE_refl _) (valLE_valFin zero b zero one hb (le_refl _)
-    (by ipra_le (sl (le_refl zero))))) (valAdd_zero_right v).andE₁
+    (by ipra_le 0))) (valAdd_zero_right v).andE₁
 
 private theorem advance (hb : Γ ⊢[PRAAx] le one b)
     (step : Γ ⊢[PRAAx] valLE (valAdd v (valFin one b)) u)
@@ -95,8 +95,7 @@ theorem block (hp : Γ ⊢[PRAAx] le two p) (hm : Γ ⊢[PRAAx] le one m)
   have hb := Common.one_le_mul _ _ hC (Common.one_le_mul _ _ (Common.one_le_succ two) hL)
   refine valLE_trans (valAdd_mono (valLE_refl _) (valLE_valFin _ _ _ _
     (scale_pos hC) (Common.one_le_two_mul _ hb) ?_)) (partial_block hp hm hC hL lo hi h (le_refl _))
-  unfold scale
-  ipra_le sl (le_refl zero)
+  ipra_le [scale] 0
 
 private theorem next_block {k : PTm n} (hp : Γ ⊢[PRAAx] le two p) (hm : Γ ⊢[PRAAx] le one m)
     (hC : Γ ⊢[PRAAx] le one C) (hL : Γ ⊢[PRAAx] le one L)

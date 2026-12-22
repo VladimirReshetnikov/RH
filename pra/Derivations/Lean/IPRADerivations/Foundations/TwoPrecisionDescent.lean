@@ -247,8 +247,7 @@ theorem potential_strict_drop_of_active (f g : PTm 2) (e k x y : PTm n)
     (eq_add_of_le (plateauStart_le f e x)).eqSymm
   have hag : Δ ⊢[PRAAx] plateauStart g e y + monus e (plateauStart g e y) ≐ e :=
     (eq_add_of_le (plateauStart_le g e y)).eqSymm
-  unfold descentPotential
-  ipra_le sl ha_lt with (𝔞 e + 1) * natEq Prf.hyp0 + natEq hag - natEq haf
+  ipra_le [descentPotential] sl ha_lt with (𝔞 e + 1) * natEq Prf.hyp0 + natEq hag - natEq haf
 
 /-- **Passive descent step**: if `g(e, y) ≤ f(e, x)`, and whenever `g(e, y) = f(e, x)` every
 `t < a(f)` has `g(t, y) < f(e, x)`, then `P(g) ≤ P(f)`. -/
@@ -278,8 +277,7 @@ theorem potential_le_of_passive (f g : PTm 2) (e x y : PTm n)
     (eq_add_of_le (plateauStart_le f e x)).eqSymm
   have hag : Δ₂ ⊢[PRAAx] plateauStart g e y + monus e (plateauStart g e y) ≐ e :=
     (eq_add_of_le (plateauStart_le g e y)).eqSymm
-  unfold descentPotential
-  ipra_le sl ha_le with (𝔞 e + 1) * natEq Prf.hyp0 + natEq hag - natEq haf
+  ipra_le [descentPotential] sl ha_le with (𝔞 e + 1) * natEq Prf.hyp0 + natEq hag - natEq haf
 
 /-- **Pointwise passive step**: if `f` is nondecreasing, `g(e, y) ≤ f(e, x)`, and `g(t, y) ≤ f(t, x)`
 for all `t < a(f)`, then `P(g) ≤ P(f)`. -/

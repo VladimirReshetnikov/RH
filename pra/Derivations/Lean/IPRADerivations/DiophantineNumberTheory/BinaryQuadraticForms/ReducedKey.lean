@@ -94,8 +94,7 @@ private theorem key_interval (s : State n) (ha : Γ ⊢[PRAAx] le one s.a) (h : 
     Γ ⊢[PRAAx] le (s.a*s.a) (key s) ⋏ lt (key s) (succ s.a*succ s.a) := by
   refine .andI (le_add_right _ _) ?_
   change Γ ⊢[PRAAx] le (succ (key s)) (succ s.a*succ s.a)
-  unfold key
-  ipra_le sl (offset_bound s ha h)
+  ipra_le [key] sl (offset_bound s ha h)
 
 /-- There are fewer than (4D) possible keys, the range needed
 by the bounded principal-prime pigeonhole program. -/

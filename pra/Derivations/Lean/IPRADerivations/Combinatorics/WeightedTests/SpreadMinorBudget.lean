@@ -52,8 +52,7 @@ theorem dimensions (b q k m r l : PTm n)
   let E := monus (num 6*k) (num 11*l)
   have h : Γ ⊢[PRAAx] le (num 11*l) (num 6*k) := by ipra_le! with [hk,hl]
   have fit : Γ ⊢[PRAAx] le (num 11*r) (E+E) := by
-    unfold E
-    ipra_le 2*sl (Common.le_add_monus (num 6*k) (num 11*l)) +
+    ipra_le [E] 2*sl (Common.le_add_monus (num 6*k) (num 11*l)) +
       sl hk + 22*sl (le_of_lt hl) + 11*sl hr
   refine .andI (pw_one_le hb E) (.andI ?_ ?_)
   · exact le_trans (pw_le_pw r hq)

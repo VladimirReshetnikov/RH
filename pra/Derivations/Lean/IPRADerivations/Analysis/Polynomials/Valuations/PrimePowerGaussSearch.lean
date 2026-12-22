@@ -91,8 +91,7 @@ theorem cap_of_slope {r : PTm n} (hp : Γ ⊢[PRAAx] le two p)
   refine valLE_trans (gaussVal_mono_slope f m x one _ r L (denom_pos L hp) hL ?_) cap
   have q := Common.pos_of_two_le hp
   have h : Γ ⊢[PRAAx] le one (pred p) := by ipra_le sl hp with natEq q
-  unfold denom
-  ipra_le sl (le_of_lt (lt_pw hp L)) + 𝔞 (pw p L)*sl (Common.one_le_mul _ _ hr h)
+  ipra_le [denom] sl (le_of_lt (lt_pw hp L)) + 𝔞 (pw p L)*sl (Common.one_le_mul _ _ hr h)
 
 #print axioms level_spec
 #print axioms segment_bound

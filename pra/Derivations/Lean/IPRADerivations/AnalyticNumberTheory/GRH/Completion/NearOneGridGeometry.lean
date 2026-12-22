@@ -37,8 +37,8 @@ theorem near_one_grid_left (T G N t Gn : PTm n) (hG : Γ ⊢[PRAAx] le (num 256*
     let S := choiceMesh (nearOneMeshParameter T N t) Gn
     let lo := choiceFirstColumn T N t Gn
     Γ ⊢[PRAAx] le ((num 16*T)*(G*lo+num 15*S)) ((num 8*T+one)*(G*S)+(num 16*T)*G) := by
-  dsimp only [choiceFirstColumn, nearOneMeshParameter, choiceMesh]
-  ipra_le 480 * 𝔞 T * 𝔞 (succ N) * 𝔞 t * 𝔞 (succ Gn) * sl hG + 16 * 𝔞 T * 𝔞 G
+  ipra_le [choiceFirstColumn, nearOneMeshParameter, choiceMesh]
+    480 * 𝔞 T * 𝔞 (succ N) * 𝔞 t * 𝔞 (succ Gn) * sl hG + 16 * 𝔞 T * 𝔞 G
 
 /-- The near-one column reaches the right-hand strip once its start clock reaches the strip width. -/
 theorem near_one_grid_right (W N t Gn : PTm n) (hN : Γ ⊢[PRAAx] le W (succ N)) :

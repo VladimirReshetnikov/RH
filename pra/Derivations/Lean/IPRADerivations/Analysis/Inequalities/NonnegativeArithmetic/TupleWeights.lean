@@ -67,12 +67,10 @@ theorem labels_bound (p N M a c j G R K t u s : PTm n)
   have small : Γ ⊢[PRAAx] le w p := le_congr (.eqRefl _) hw (le_add_right _ _)
   have hd : Γ ⊢[PRAAx] le one D := by ipra_pos with [hp] using [D,B]
   have mul (x : PTm n) (hx : Γ ⊢[PRAAx] le x B) : Γ ⊢[PRAAx] le (x*w) D := by
-    unfold D
-    ipra_le 𝔞 x*sl small + 𝔞 p*sl hx
+    ipra_le [D] 𝔞 x*sl small + 𝔞 p*sl hx
   refine share p D G R K w a c j _ s hp hd (mul _ ha) (allowed _ _ _ _ _ _ hw ha loss)
     cover mass (rare _ _ _ _ _ _ ht (mul _ hc) ?_ scale places) level
-  unfold D
-  ipra_le 𝔞 p*sl gap + 𝔞 t*𝔞 c*sl small
+  ipra_le [D] 𝔞 p*sl gap + 𝔞 t*𝔞 c*sl small
 
 #print axioms good_mass
 #print axioms share

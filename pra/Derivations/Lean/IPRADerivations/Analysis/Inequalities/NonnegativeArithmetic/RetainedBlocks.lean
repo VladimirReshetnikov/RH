@@ -35,8 +35,7 @@ theorem whole_blocks (hh : Γ ⊢[PRAAx] le one h) (hp : Γ ⊢[PRAAx] le one P)
   have hq := Division.le_quo_of_mul_le hd enough
   refine .andI (Common.one_le_mul _ _ hh (Common.one_le_mul _ _ hp hq))
     (.andI (mul_le_mul_left h (Division.mul_quo_le hd)) ?_)
-  dsimp only [M]
-  ipra_le 𝔞 h*sl (retained hp room)
+  ipra_le [M] 𝔞 h*sl (retained hp room)
 
 #print axioms retained
 #print axioms whole_blocks

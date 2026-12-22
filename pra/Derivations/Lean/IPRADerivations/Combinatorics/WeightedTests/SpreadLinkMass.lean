@@ -41,8 +41,7 @@ theorem height_bound (b f ρ A B P Q : PTm n)
     (ha : Γ ⊢[PRAAx] le A (pw b f*B)) (hp : Γ ⊢[PRAAx] le P (b*Q)) :
     Γ ⊢[PRAAx] height b (lifts ρ) f (combined A P ρ f) (combined B Q ρ f) := by
   have e : Γ ⊢[PRAAx] le (f*lifts ρ+places ρ f) (two*lifts ρ*f) := by
-    unfold lifts places
-    ipra_le 𝔞 f
+    ipra_le [lifts, places] 𝔞 f
   unfold height combined
   refine le_trans (Common.mul_le_mul (pw_le_pw _ ha) (pw_le_pw _ hp)) ?_
   exact le_congr (by ipra_pow_eq) (.eqRefl _) (mul_le_mul_right _ (pw_le_pw_exp hb e))

@@ -59,8 +59,7 @@ theorem denom_pos (h : PTm n) (hp : Γ ⊢[PRAAx] le two p) :
 
 theorem denom_doubles (h : PTm n) (hp : Γ ⊢[PRAAx] le two p) :
     Γ ⊢[PRAAx] le (two*denom p h) (denom p (succ h)) := by
-  unfold denom
-  ipra_le 𝔞 (pred p*pw p h)*sl hp with 𝔞 (pred p)*natEq (pw_succ p h)
+  ipra_le [denom] 𝔞 (pred p*pw p h)*sl hp with 𝔞 (pred p)*natEq (pw_succ p h)
 
 theorem drop (f : PTm 2) (x h : PTm n) (hp : Γ ⊢[PRAAx] le two p)
     (hm : Γ ⊢[PRAAx] le one m) (hb : Γ ⊢[PRAAx] le one b)

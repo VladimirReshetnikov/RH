@@ -60,8 +60,7 @@ theorem main_inequality {r v H U t s vp vm gp gm eu el : PTm n}
     have h01 := mul_le_mul_right (num 10*H) hrv
     have h02 := mul_le_mul_right (num 9*U) hcard
     have scaled : Γ ⊢[PRAAx] le (num 10*A) (num 10*B) := by
-      dsimp only [A,B]
-      ipra_le sl h01 + sl h02 + sl herror
+      ipra_le [A, B] sl h01 + sl h02 + sl herror
     exact Common.mul_cancel_le (Common.one_le_succ (num 9)) scaled
   have rows := retained hu hl
   have sum : Γ ⊢[PRAAx] le (r*t+v*H) (r*(s+num 11*U)+v*H) := by
