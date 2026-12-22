@@ -12,7 +12,7 @@ binders and implications, carry derivations from the outer context through
 This module provides:
 
 * `Prf.hyp2`, `Prf.hyp3`, `Prf.wk2`, `Prf.wk3`: short structural helpers;
-* `qfIndUpTo_of_eq`, `qfInd_of_eq`: induction matching the goal up to a
+* `qfIndUpTo_of_eq`: bounded induction matching the goal up to a
   substitution equality;
 * `step_of_all`, `step1_of_all`, `branch_of_imp`: context-lifting adapters;
 * `ipra_enter [p₁, ...] (with [h₁, ...])? (using [l₁, ...])?`: peel `.all` and
@@ -24,8 +24,9 @@ This module provides:
   universally quantified derivation `h` at `t` and discharge premises.
   Repeat `at` for interleaved quantifiers and implications, for example
   `ipra_elim h at i with [hi] at j with [hj]`;
-* `ipra_qfind_upto N with P (hQF)? [l₁, ...]?` and `ipra_qfind_at`: run
-  (bounded) quantifier-free induction directly on a goal matching `P[N]`;
+* `ipra_qfind_upto N with P (hQF)? [l₁, ...]?`: bounded quantifier-free
+  induction on a goal matching `P[N]`. The unbounded form `ipra_qfind_at`
+  is available from `Core.InductionTactic`.
 * `ipra_step [hI, hlt] (with [h₁, ...])? (using [l₁, ...])?`: return an induction
   step goal to the outer context and enter it via `ipra_enter`;
 * `ipra_branch p (with [h₁, ...])? (using [l₁, ...])?`: enter a `Prf.orE` branch
@@ -65,14 +66,6 @@ theorem qfIndUpTo_of_eq {n : ℕ} {Γ : List (Fm PTm n)} (N : PTm n) (P : Fm PTm
       P.subst (Syn.repl (succ (Syn.var 0)))) :
     Γ ⊢[PRAAx] target :=
   heq ▸ qfIndUpTo N hP base (.impI step)
-
-/-- Unbounded quantifier-free induction instantiated at `N` and matched to the goal up to a substitution equality. -/
-theorem qfInd_of_eq {n : ℕ} {Γ : List (Fm PTm n)} (N : PTm n) (P : Fm PTm (n + 1)) (hP : P.QF)
-    {target : Fm PTm n} (heq : P.subst (Syn.inst N) = target)
-    (base : Γ ⊢[PRAAx] P.subst (Syn.inst zero))
-    (step : P :: Γ.map Fm.shift ⊢[PRAAx] P.subst (Syn.repl (succ (Syn.var 0)))) :
-    Γ ⊢[PRAAx] target :=
-  heq ▸ Prf.allE N (PRA.qfInd P hP base step)
 
 /-- Convert a two-premise bounded induction step goal into a universally quantified implication
 in the outer context so `ipra_enter` can shift and weaken outer hypotheses automatically. -/
@@ -345,24 +338,6 @@ macro_rules
       | some ls => ls.getElems
       | none => #[]
     `(tactic| (refine LeanProofs.IPRA.qfIndUpTo_of_eq $N $P ($qfTerm)
-                  (by simp [LeanProofs.ConciseIPRA.Syn.inst_zero,
-                    LeanProofs.ConciseIPRA.Syn.subst_inst_shift, $extra,*])
-                  ?_ ?_ <;>
-        simp [LeanProofs.ConciseIPRA.Syn.inst_zero, LeanProofs.ConciseIPRA.Syn.subst_inst_shift,
-          LeanProofs.ConciseIPRA.Syn.repl_zero, LeanProofs.IPRA.subst_repl_shift, $extra,*]))
-
-/-- `ipra_qfind_at N with P (hQF)? [l₁, …]?`: unbounded quantifier-free induction instantiated at `N`. -/
-syntax "ipra_qfind_at " term " with " term:max (" (" term ")")? (" [" Lean.Parser.Tactic.simpLemma,* "]")? : tactic
-
-macro_rules
-  | `(tactic| ipra_qfind_at $N with $P $[($qf)]? $[[$ls,*]]?) => do
-    let qfTerm : Lean.Term ← match qf with
-      | some qf => pure qf
-      | none => `(term| by trivial)
-    let extra : Array (Lean.TSyntax ``Lean.Parser.Tactic.simpLemma) := match ls with
-      | some ls => ls.getElems
-      | none => #[]
-    `(tactic| (refine LeanProofs.IPRA.qfInd_of_eq $N $P ($qfTerm)
                   (by simp [LeanProofs.ConciseIPRA.Syn.inst_zero,
                     LeanProofs.ConciseIPRA.Syn.subst_inst_shift, $extra,*])
                   ?_ ?_ <;>

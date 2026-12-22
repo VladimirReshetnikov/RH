@@ -93,28 +93,21 @@ theorem denominator_zero (N : PTm n) :
 /-- The common denominator is positive whenever the input divisor is positive. -/
 theorem denominator_positive (N L : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
     Γ ⊢[PRAAx] le one (denominator N L) := by
-  have all : Γ ⊢[PRAAx] .all (le one (denominator (Syn.shift N) (var 0))) := by
-    ipra_qfind (le_QF _ _) [subst_le, subst_denominator]
-    · have d := natEq (denominator_zero (Γ := Γ) N)
-      refine le_of_eq_add (d := N * N + monus N one * (N + one)) ?_
-      ipra_lc d + (𝔞(N) + 1) * natEq (eq_add_of_le hN)
-    · have positive : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift N) := by
-        simpa [Fm.shift, Syn.shift] using hN.shift
-      have i := natEq (eq_add_of_le (Prf.hyp0 :
-        (le one (denominator (Syn.shift N) (var 0))) :: Γ.map Fm.shift ⊢[PRAAx] _))
-      have h := natEq (eq_add_of_le
-        (positive.wk (ψ := le one (denominator (Syn.shift N) (var 0)))))
-      have d := natEq (denominator_succ
-        (Γ := (le one (denominator (Syn.shift N) (var 0))) :: Γ.map Fm.shift)
-        (Syn.shift N) (var 0))
-      refine le_of_eq_add (d :=
-        (var 0 + two) * Syn.shift N * denominator (Syn.shift N) (var 0) +
-        monus (Syn.shift N) one * denominator (Syn.shift N) (var 0) +
-        monus (denominator (Syn.shift N) (var 0)) one) ?_
-      ipra_lc d + 𝔞(denominator (Syn.shift N) (var 0)) * h + i
-  simpa only [subst_le, subst_denominator, Syn.subst_var, Syn.inst_zero,
-    Syn.subst_inst_shift, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
-    using Prf.allE L all
+  let P : Fm PTm (n + 1) := le one (denominator (Syn.shift N) (var 0))
+  ipra_qfind_at L with P (le_QF _ _) [P]
+  · have d := natEq (denominator_zero (Γ := Γ) N)
+    refine le_of_eq_add (d := N * N + monus N one * (N + one)) ?_
+    ipra_lc d + (𝔞(N) + 1) * natEq (eq_add_of_le hN)
+  · have positive : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift N) := by
+      simpa [Fm.shift, Syn.shift] using hN.shift
+    have i := natEq (eq_add_of_le (Prf.hyp0 : P :: Γ.map Fm.shift ⊢[PRAAx] P))
+    have h := natEq (eq_add_of_le (positive.wk (ψ := P)))
+    have d := natEq (denominator_succ (Γ := P :: Γ.map Fm.shift) (Syn.shift N) (var 0))
+    refine le_of_eq_add (d :=
+      (var 0 + two) * Syn.shift N * denominator (Syn.shift N) (var 0) +
+      monus (Syn.shift N) one * denominator (Syn.shift N) (var 0) +
+      monus (denominator (Syn.shift N) (var 0)) one) ?_
+    ipra_lc d + 𝔞(denominator (Syn.shift N) (var 0)) * h + i
 
 /-- The next rational summand, with every denominator cleared. -/
 theorem rational_addition (R N L : PTm n) :
@@ -179,16 +172,11 @@ theorem strong_step {R N L : PTm n} (h : Γ ⊢[PRAAx] le (two * R) N)
 /-- Every finite positive Taylor tail has the displayed explicit remainder. -/
 theorem finite_taylor_strong (R N L : PTm n) (h : Γ ⊢[PRAAx] le (two * R) N) :
     Γ ⊢[PRAAx] strong R N L := by
-  have all : Γ ⊢[PRAAx] .all (strong (Syn.shift R) (Syn.shift N) (var 0)) := by
-    refine PRA.qfInd _ (le_QF _ _) ?_ ?_
-    · simpa only [subst_strong, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
-        using strong_zero (Γ := Γ) R N
-    · simp only [subst_strong, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
-      have shifted : Γ.map Fm.shift ⊢[PRAAx] le (two * Syn.shift R) (Syn.shift N) := by
-        simpa [Fm.shift, Syn.shift] using h.shift
-      exact strong_step shifted.wk Prf.hyp0
-  simpa only [subst_strong, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
-    using Prf.allE L all
+  ipra_qfind_at L with (strong (Syn.shift R) (Syn.shift N) (var 0)) (le_QF _ _)
+  · exact strong_zero R N
+  · have shifted : Γ.map Fm.shift ⊢[PRAAx] le (two * Syn.shift R) (Syn.shift N) := by
+      simpa [Fm.shift, Syn.shift] using h.shift
+    exact strong_step shifted.wk Prf.hyp0
 
 /-- The finite-series estimate `F_L ≤ 2R³/(3N³)`, with denominators cleared. -/
 theorem finite_taylor_bound (R N L : PTm n) (h : Γ ⊢[PRAAx] le (two * R) N) :

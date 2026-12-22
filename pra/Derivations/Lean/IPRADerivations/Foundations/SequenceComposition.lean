@@ -161,31 +161,24 @@ theorem fold_succ (inner : PR 2) (outer x j : PTm n) :
 
 theorem fold_length (inner : PR 2) (outer x j : PTm n) :
     Γ ⊢[PRAAx] length (fold inner outer x j) ≐ prefixSum inner outer x j := by
-  have all : Γ ⊢[PRAAx] .all
-      (length (fold inner (Syn.shift outer) (Syn.shift x) (var 0)) ≐
-        prefixSum inner (Syn.shift outer) (Syn.shift x) (var 0)) := by
-    ipra_qfind (trivial) [subst_length, subst_fold, subst_prefix]
-    · exact ((congrFst (fold_zero inner outer x)).eqTrans empty_length).eqTrans (prefix_zero _ _ _).eqSymm
-    · exact ((congrFst (fold_succ inner _ _ _)).eqTrans (append_length _ _)).eqTrans
-        ((congrAdd Prf.hyp0 (.eqRefl _)).eqTrans (prefix_succ _ _ _ _).eqSymm)
-  ipra_simpa_inst [Fm.subst_eq, subst_length, subst_fold, subst_prefix] using Prf.allE j all
+  ipra_qfind_at j with
+    (length (fold inner (Syn.shift outer) (Syn.shift x) (var 0)) ≐
+      prefixSum inner (Syn.shift outer) (Syn.shift x) (var 0))
+  · exact ((congrFst (fold_zero inner outer x)).eqTrans empty_length).eqTrans (prefix_zero _ _ _).eqSymm
+  · exact ((congrFst (fold_succ inner _ _ _)).eqTrans (append_length _ _)).eqTrans
+      ((congrAdd Prf.hyp0 (.eqRefl _)).eqTrans (prefix_succ _ _ _ _).eqSymm)
 
 theorem prefix_add_mono (inner : PR 2) (outer x a k : PTm n) :
     Γ ⊢[PRAAx] le (prefixSum inner outer x a) (prefixSum inner outer x (a + k)) := by
-  have all : Γ ⊢[PRAAx] .all
-      (le (prefixSum inner (Syn.shift outer) (Syn.shift x) (Syn.shift a))
-        (prefixSum inner (Syn.shift outer) (Syn.shift x) (Syn.shift a + var 0))) := by
-    ipra_qfind (le_QF _ _) [subst_le, subst_prefix]
-    · exact le_congr (.eqRefl _) (congrAp3 _ (add_zero a) (.eqRefl outer) (.eqRefl x)).eqSymm (le_refl _)
-    · have step : (le (prefixSum inner (Syn.shift outer) (Syn.shift x) (Syn.shift a))
-          (prefixSum inner (Syn.shift outer) (Syn.shift x) (Syn.shift a + var 0))) :: Γ.map Fm.shift ⊢[PRAAx]
-          le (prefixSum inner (Syn.shift outer) (Syn.shift x) (Syn.shift a + var 0))
-            (prefixSum inner (Syn.shift outer) (Syn.shift x) (Syn.shift a + succ (var 0))) := by
-        exact le_congr (.eqRefl _)
-          (((congrAp3 _ (add_succ _ _) (.eqRefl _) (.eqRefl _)).eqTrans (prefix_succ _ _ _ _)).eqSymm)
-          (le_add_right _ _)
-      exact le_trans Prf.hyp0 step
-  ipra_simpa_inst [subst_le, subst_prefix, PTm.subst_add] using Prf.allE k all
+  ipra_qfind_at k with
+    (le (prefixSum inner (Syn.shift outer) (Syn.shift x) (Syn.shift a))
+      (prefixSum inner (Syn.shift outer) (Syn.shift x) (Syn.shift a + var 0)))
+    (le_QF _ _)
+  · exact le_congr (.eqRefl _) (congrAp3 _ (add_zero a) (.eqRefl outer) (.eqRefl x)).eqSymm (le_refl _)
+  · refine le_trans Prf.hyp0 ?_
+    exact le_congr (.eqRefl _)
+      (((congrAp3 _ (add_succ _ _) (.eqRefl _) (.eqRefl _)).eqTrans (prefix_succ _ _ _ _)).eqSymm)
+      (le_add_right _ _)
 
 theorem prefix_mono (inner : PR 2) (outer x : PTm n) {a b : PTm n}
     (hab : Γ ⊢[PRAAx] le a b) :
@@ -237,14 +230,14 @@ theorem fold_lookup (inner : PR 2) (outer x j localIndex count : PTm n)
     (hl : Γ ⊢[PRAAx] lt localIndex (length (block inner outer x j))) :
     Γ ⊢[PRAAx] entry (fold inner outer x count) (prefixSum inner outer x j + localIndex) ≐
       entry (block inner outer x j) localIndex := by
-  have all : Γ ⊢[PRAAx] .all (lookupCondition inner (Syn.shift outer) (Syn.shift x)
-      (Syn.shift j) (Syn.shift localIndex) (var 0)) := by
-    ipra_qfind (⟨lt_QF _ _, ⟨lt_QF _ _, trivial⟩⟩) [subst_lookupCondition]
-    · exact .impI (.impI (lt_zero_absurd _ Prf.hyp1))
-    · exact .impI (.impI (fold_lookup_step inner _ _ _ _ _ hyp2 Prf.hyp1 Prf.hyp0))
-  have h := Prf.allE count all
-  simp only [subst_lookupCondition, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at h
-  exact .impE (.impE h hj) hl
+  refine .impE (.impE ?_ hj) hl
+  change Γ ⊢[PRAAx] lookupCondition inner outer x j localIndex count
+  ipra_qfind_at count with
+    (lookupCondition inner (Syn.shift outer) (Syn.shift x)
+      (Syn.shift j) (Syn.shift localIndex) (var 0))
+    (⟨lt_QF _ _, ⟨lt_QF _ _, trivial⟩⟩)
+  · exact .impI (.impI (lt_zero_absurd _ Prf.hyp1))
+  · exact .impI (.impI (fold_lookup_step inner _ _ _ _ _ hyp2 Prf.hyp1 Prf.hyp0))
 
 def flatMap (inner : PR 2) (outer x : PTm n) : PTm n := fold inner outer x (length outer)
 
@@ -336,18 +329,15 @@ theorem identity_block (outer j : PTm n) :
 
 theorem identity_prefix (outer j : PTm n) :
     Γ ⊢[PRAAx] prefixSum identityInner outer zero j ≐ flattenedPrefix outer j := by
-  have all : Γ ⊢[PRAAx] .all
-      (prefixSum identityInner (Syn.shift outer) zero (var 0) ≐ flattenedPrefix (Syn.shift outer) (var 0)) := by
-    ipra_qfind (trivial) [subst_prefix, subst_flattenedPrefix]
-    · exact (prefix_zero _ _ _).eqTrans (sum_zero _ _).eqSymm
-    · refine (prefix_succ _ _ _ _).eqTrans ?_
-      refine (congrAdd Prf.hyp0 (congrFst (identity_block _ _))).eqTrans ?_
-      simpa [length, flattenedPrefix, flattenedLengthBody, inst2] using
-        (sum_succ' (Γ := (prefixSum identityInner (Syn.shift outer) zero (var 0) ≐
-          flattenedPrefix (Syn.shift outer) (var 0)) :: Γ.map Fm.shift)
-          flattenedLengthBody (var 0) (Syn.shift outer)).eqSymm
-  simpa only [Fm.subst_eq, subst_prefix, subst_flattenedPrefix, Syn.subst_var,
-    Syn.inst_zero, Syn.subst_inst_shift, ConciseIPRA.PTm.subst_zero] using Prf.allE j all
+  ipra_qfind_at j with
+    (prefixSum identityInner (Syn.shift outer) zero (var 0) ≐ flattenedPrefix (Syn.shift outer) (var 0))
+  · exact (prefix_zero _ _ _).eqTrans (sum_zero _ _).eqSymm
+  · refine (prefix_succ _ _ _ _).eqTrans ?_
+    refine (congrAdd Prf.hyp0 (congrFst (identity_block _ _))).eqTrans ?_
+    simpa [length, flattenedPrefix, flattenedLengthBody, inst2] using
+      (sum_succ' (Γ := (prefixSum identityInner (Syn.shift outer) zero (var 0) ≐
+        flattenedPrefix (Syn.shift outer) (var 0)) :: Γ.map Fm.shift)
+        flattenedLengthBody (var 0) (Syn.shift outer)).eqSymm
 
 theorem flatten_length (outer : PTm n) :
     Γ ⊢[PRAAx] length (flatten outer) ≐ flattenedPrefix outer (length outer) :=

@@ -149,13 +149,11 @@ theorem coprime_one (a : PTm n) : Γ ⊢[PRAAx] gcd a one ≐ one := by
 /-- Coprimality passes to every power of the right input. -/
 theorem coprime_pow_right {a b : PTm n} (h : Γ ⊢[PRAAx] gcd a b ≐ one) (m : PTm n) :
     Γ ⊢[PRAAx] gcd a (pw b m) ≐ one := by
-  have hall : Γ ⊢[PRAAx] Fm.all (gcd (Syn.shift a) (pw (Syn.shift b) (var 0)) ≐ one) := by
-    ipra_qfind [Gcd.subst_gcd, subst_ap2]
-    · exact (Gcd.congrGcd (.eqRefl a) (pw_zero b)).eqTrans (coprime_one a)
-    · exact (Gcd.congrGcd (.eqRefl (Syn.shift a)) (pw_succ (Syn.shift b) (var 0))).eqTrans
-        (coprime_mul_right Prf.hyp0 (Gcd.shift_coprime h).wk)
-  ipra_simpa_inst [Fm.subst_eq, Gcd.subst_gcd, subst_ap2, ConciseIPRA.PTm.subst_succ,
-    ConciseIPRA.PTm.subst_zero] using hall.allE m
+  ipra_qfind_at m with (gcd (Syn.shift a) (pw (Syn.shift b) (var 0)) ≐ one)
+    only [Fm.subst_eq, Gcd.subst_gcd, subst_ap2]
+  · exact (Gcd.congrGcd (.eqRefl a) (pw_zero b)).eqTrans (coprime_one a)
+  · exact (Gcd.congrGcd (.eqRefl (Syn.shift a)) (pw_succ (Syn.shift b) (var 0))).eqTrans
+      (coprime_mul_right Prf.hyp0 (Gcd.shift_coprime h).wk)
 
 /-- Coprimality passes to every power of the left input. -/
 theorem coprime_pow_left {a b : PTm n} (h : Γ ⊢[PRAAx] gcd a b ≐ one) (m : PTm n) :

@@ -600,13 +600,11 @@ theorem run_add (degree : ℕ) (N r code initial : PTm n) :
 theorem run_bracket (degree : ℕ) (k code initial : PTm n)
     (h : Γ ⊢[PRAAx] bracket degree code initial) :
     Γ ⊢[PRAAx] bracket degree code (run degree k code initial) := by
-  have hall : Γ ⊢[PRAAx] .all
-      (bracket degree (Syn.shift code) (run degree (var 0) (Syn.shift code) (Syn.shift initial))) := by
-    ipra_qfind (bracket_QF _ _ _) [subst_bracket, subst_run]
-    · exact bracket_congr degree code (run_zero degree code initial).eqSymm h
-    · exact bracket_congr degree (Syn.shift code) (run_succ degree _ _ _).eqSymm
-        (advance_bracket degree _ _ Prf.hyp0)
-  ipra_simpa_inst [subst_bracket, subst_run] using Prf.allE k hall
+  ipra_qfind_at k with (bracket degree (Syn.shift code) (run degree (var 0) (Syn.shift code) (Syn.shift initial)))
+    (bracket_QF _ _ _)
+  · exact bracket_congr degree code (run_zero degree code initial).eqSymm h
+  · exact bracket_congr degree (Syn.shift code) (run_succ degree _ _ _).eqSymm
+      (advance_bracket degree _ _ Prf.hyp0)
 
 private theorem left_congr_value {s t : PTm n} (h : Γ ⊢[PRAAx] s ≐ t) :
     ZT.toZ Γ (left s) = ZT.toZ Γ (left t) := unpack_congr (congrFst h)
@@ -621,54 +619,35 @@ private theorem denominator_congr {s t : PTm n} (h : Γ ⊢[PRAAx] s ≐ t) :
 theorem run_width (degree : ℕ) (k code initial : PTm n) :
     Γ ⊢[PRAAx] ZT.eq
       (right (run degree k code initial) - left (run degree k code initial)) (right initial - left initial) := by
-  have hall : Γ ⊢[PRAAx] .all (ZT.eq
-      (right (run degree (var 0) (Syn.shift code) (Syn.shift initial)) -
-        left (run degree (var 0) (Syn.shift code) (Syn.shift initial)))
-      (right (Syn.shift initial) - left (Syn.shift initial))) := by
-    ipra_qfind [ZT.subst_eq, ZT.subst_sub, subst_right, subst_left, subst_run]
-    · apply ZT.derive
-      simp only [ZT.toZ_sub, left_congr_value (run_zero (Γ := Γ) degree code initial),
-        right_congr_value (run_zero (Γ := Γ) degree code initial)]
-    · apply ZT.derive
-      let Δ := ZT.eq
-        (right (run degree (var 0) (Syn.shift code) (Syn.shift initial)) -
-          left (run degree (var 0) (Syn.shift code) (Syn.shift initial)))
-        (right (Syn.shift initial) - left (Syn.shift initial)) :: Γ.map Fm.shift
-      have step := ZT.toZ_eq (advance_width (Γ := Δ) degree (Syn.shift code)
-        (run degree (var 0) (Syn.shift code) (Syn.shift initial)))
-      have ih := ZT.toZ_eq (Prf.hyp0 (Ax := PRAAx) (φ := ZT.eq
-        (right (run degree (var 0) (Syn.shift code) (Syn.shift initial)) -
-          left (run degree (var 0) (Syn.shift code) (Syn.shift initial)))
-        (right (Syn.shift initial) - left (Syn.shift initial))) (Γ := Γ.map Fm.shift))
-      simp only [ZT.toZ_sub] at step ih ⊢
-      rw [left_congr_value (run_succ degree _ _ _), right_congr_value (run_succ degree _ _ _)]
-      exact step.trans ih
-  ipra_simpa_inst [ZT.subst_eq, ZT.subst_sub, subst_right, subst_left, subst_run] using Prf.allE k hall
+  let P : Fm PTm (n + 1) := ZT.eq
+    (right (run degree (var 0) (Syn.shift code) (Syn.shift initial)) -
+      left (run degree (var 0) (Syn.shift code) (Syn.shift initial)))
+    (right (Syn.shift initial) - left (Syn.shift initial))
+  ipra_qfind_at k with P [P]
+  · apply ZT.derive
+    simp only [ZT.toZ_sub, left_congr_value (run_zero (Γ := Γ) degree code initial),
+      right_congr_value (run_zero (Γ := Γ) degree code initial)]
+  · apply ZT.derive
+    let Δ := P :: Γ.map Fm.shift
+    have step := ZT.toZ_eq (advance_width (Γ := Δ) degree (Syn.shift code)
+      (run degree (var 0) (Syn.shift code) (Syn.shift initial)))
+    have ih := ZT.toZ_eq (Prf.hyp0 : Δ ⊢[PRAAx] P)
+    simp only [ZT.toZ_sub] at step ih ⊢
+    rw [left_congr_value (run_succ degree _ _ _), right_congr_value (run_succ degree _ _ _)]
+    exact step.trans ih
 
 /-- The actual run denominator is `D₀ * 2^k`, so its rational width halves. -/
 theorem run_denominator (degree : ℕ) (k code initial : PTm n) :
     Γ ⊢[PRAAx] denominator (run degree k code initial) ≐ denominator initial * pw two k := by
-  have hall : Γ ⊢[PRAAx] .all (denominator
+  ipra_qfind_at k with
+    (denominator
       (run degree (var 0) (Syn.shift code) (Syn.shift initial)) ≐
-      denominator (Syn.shift initial) * pw two (var 0)) := by
-    ipra_qfind [subst_denominator, subst_run, subst_ap2, subst_two]
-    · exact (denominator_congr (run_zero degree code initial)).eqTrans
-        ((by ipra_ring : Γ ⊢[PRAAx] denominator initial ≐ denominator initial * one).eqTrans
-          (congrMul (.eqRefl _) (pw_zero two).eqSymm))
-    · let Δ := (denominator (run degree (var 0) (Syn.shift code) (Syn.shift initial)) ≐
-        denominator (Syn.shift initial) * pw two (var 0)) :: Γ.map Fm.shift
-      have final : Δ ⊢[PRAAx] two * (denominator (Syn.shift initial) * pw two (var 0)) ≐
-          denominator (Syn.shift initial) * pw two (succ (var 0)) := by
-        have hp := natEq (pw_succ (Γ := Δ) two (var 0))
-        apply deriveNat
-        ipra_simps
-        rw [hp]
-        ring
-      exact (denominator_congr (run_succ degree _ _ _)).eqTrans
-        ((advance_denominator degree _ _).eqTrans
-          ((congrMul (.eqRefl two) Prf.hyp0).eqTrans final))
-  ipra_simpa_inst [Fm.subst_eq, subst_denominator, subst_run, PTm.subst_mul,
-    subst_ap2, subst_two] using Prf.allE k hall
+      denominator (Syn.shift initial) * pw two (var 0))
+  · exact (denominator_congr (run_zero degree code initial)).eqTrans
+      ((Common.mul_one_right' _).eqTrans (congrMul (.eqRefl _) (pw_zero two).eqSymm))
+  · refine (denominator_congr (run_succ degree _ _ _)).eqTrans ((advance_denominator degree _ _).eqTrans ?_)
+    refine (congrMul (.eqRefl two) Prf.hyp0).eqTrans ((mul_comm _ _).eqTrans ?_)
+    exact (mul_assoc _ _ _).eqTrans (congrMul (.eqRefl _) (pw_succ two _).eqSymm)
 
 #print axioms run_bracket
 #print axioms run_width
@@ -696,33 +675,28 @@ ipra_subst nestedBound
 theorem run_nested (degree : ℕ) (k code initial : PTm n)
     (h : Γ ⊢[PRAAx] bracket degree code initial) :
     Γ ⊢[PRAAx] nestedBound degree code initial k := by
-  have hall : Γ ⊢[PRAAx] .all
-      (nestedBound degree (Syn.shift code) (Syn.shift initial) (var 0)) := by
-    ipra_qfind (⟨trivial, trivial⟩) [subst_nestedBound]
-    · exact .andI
-        (zle_congr (scale_pow_zero (Γ := Γ) (left initial)).symm
-          (left_congr_value (run_zero degree code initial)).symm (zle_refl _))
-        (zle_congr (right_congr_value (run_zero degree code initial)).symm
-          (scale_pow_zero (Γ := Γ) (right initial)).symm (zle_refl _))
-    · let Δ := nestedBound degree (Syn.shift code) (Syn.shift initial) (var 0) :: Γ.map Fm.shift
-      have shifted : Γ.map Fm.shift ⊢[PRAAx] bracket degree (Syn.shift code) (Syn.shift initial) := by
-        simpa only [Fm.shift, subst_bracket, Syn.shift] using h.shift
-      have current := run_bracket (Γ := Δ) degree (var 0) (Syn.shift code) (Syn.shift initial) shifted.wk
-      have adjacent := advance_nested degree (Syn.shift code)
-        (run degree (var 0) (Syn.shift code) (Syn.shift initial)) (Prf.andE₁ (Prf.andE₂ current))
-      have next := run_succ (Γ := Δ) degree (var 0) (Syn.shift code) (Syn.shift initial)
-      refine .andI ?_ ?_
-      · have lower := zle_trans (zle_scale two (Prf.andE₁ (Prf.hyp0 (Γ := Γ.map Fm.shift)
-            (φ := nestedBound degree (Syn.shift code) (Syn.shift initial) (var 0)))))
-          (Prf.andE₁ adjacent)
-        exact zle_congr (scale_pow_succ (Γ := Δ) (left (Syn.shift initial)) (var 0))
-          (left_congr_value next).symm lower
-      · have upper := zle_trans (Prf.andE₂ adjacent)
-          (zle_scale two (Prf.andE₂ (Prf.hyp0 (Γ := Γ.map Fm.shift)
-            (φ := nestedBound degree (Syn.shift code) (Syn.shift initial) (var 0)))))
-        exact zle_congr (right_congr_value next).symm
-          (scale_pow_succ (Γ := Δ) (right (Syn.shift initial)) (var 0)) upper
-  ipra_simpa_inst [subst_nestedBound] using Prf.allE k hall
+  let P : Fm PTm (n + 1) := nestedBound degree (Syn.shift code) (Syn.shift initial) (var 0)
+  ipra_qfind_at k with P (⟨trivial, trivial⟩) [P]
+  · exact .andI
+      (zle_congr (scale_pow_zero (Γ := Γ) (left initial)).symm
+        (left_congr_value (run_zero degree code initial)).symm (zle_refl _))
+      (zle_congr (right_congr_value (run_zero degree code initial)).symm
+        (scale_pow_zero (Γ := Γ) (right initial)).symm (zle_refl _))
+  · let Δ := P :: Γ.map Fm.shift
+    have ih : Δ ⊢[PRAAx] P := Prf.hyp0
+    have shifted : Γ.map Fm.shift ⊢[PRAAx] bracket degree (Syn.shift code) (Syn.shift initial) := by
+      simpa only [Fm.shift, subst_bracket, Syn.shift] using h.shift
+    have current := run_bracket (Γ := Δ) degree (var 0) (Syn.shift code) (Syn.shift initial) shifted.wk
+    have adjacent := advance_nested degree (Syn.shift code)
+      (run degree (var 0) (Syn.shift code) (Syn.shift initial)) (Prf.andE₁ (Prf.andE₂ current))
+    have next := run_succ (Γ := Δ) degree (var 0) (Syn.shift code) (Syn.shift initial)
+    refine .andI ?_ ?_
+    · have lower := zle_trans (zle_scale two (Prf.andE₁ ih)) (Prf.andE₁ adjacent)
+      exact zle_congr (scale_pow_succ (Γ := Δ) (left (Syn.shift initial)) (var 0))
+        (left_congr_value next).symm lower
+    · have upper := zle_trans (Prf.andE₂ adjacent) (zle_scale two (Prf.andE₂ ih))
+      exact zle_congr (right_congr_value next).symm
+        (scale_pow_succ (Γ := Δ) (right (Syn.shift initial)) (var 0)) upper
 
 /-- Arbitrary finite windows are nested, using the proved composition of the actual PR run. -/
 theorem nested_window (degree : ℕ) (N r code initial : PTm n)

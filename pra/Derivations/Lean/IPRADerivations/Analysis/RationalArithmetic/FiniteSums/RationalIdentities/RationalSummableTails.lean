@@ -126,15 +126,12 @@ theorem positive_at {d : PR 2} {x : PTm n} (h : Γ ⊢[PRAAx] positive d x) (k :
 theorem sumDen_positive (e f : PR 2) (N r x : PTm n)
     (hf : Γ ⊢[PRAAx] positive f x) :
     Γ ⊢[PRAAx] le one (sumDen e f N r x) := by
-  have hall : Γ ⊢[PRAAx] .all (le one
-      (sumDen e f (Syn.shift N) (var 0) (Syn.shift x))) := by
-    ipra_qfind (le_QF _ _) [subst_le, subst_one, subst_sumDen]
-    · exact le_congr (.eqRefl _) (sumDen_zero e f N x).eqSymm (le_refl one)
-    · have shifted : Γ.map Fm.shift ⊢[PRAAx] positive f (Syn.shift x) := by
-        simpa only [Fm.shift, subst_positive, Syn.shift] using hf.shift
-      exact le_congr (one_mul one) (sumDen_succ e f _ _ _).eqSymm
-        (Common.mul_le_mul Prf.hyp0 (positive_at shifted (Syn.shift N + var 0)).wk)
-  ipra_simpa_inst [subst_le, subst_one, subst_sumDen] using Prf.allE r hall
+  ipra_qfind_at r with (le one (sumDen e f (Syn.shift N) (var 0) (Syn.shift x))) (le_QF _ _)
+  · exact le_congr (.eqRefl _) (sumDen_zero e f N x).eqSymm (le_refl one)
+  · have shifted : Γ.map Fm.shift ⊢[PRAAx] positive f (Syn.shift x) := by
+      simpa only [Fm.shift, subst_positive, Syn.shift] using hf.shift
+    exact le_congr (one_mul one) (sumDen_succ e f _ _ _).eqSymm
+      (Common.mul_le_mul Prf.hyp0 (positive_at shifted (Syn.shift N + var 0)).wk)
 
 private theorem abs_scale (c : PTm n) (u : ZT n) :
     Γ ⊢[PRAAx] zabs (ZT.ofNat c * u) ≐ c * zabs u :=
@@ -249,32 +246,26 @@ theorem discrepancy (p q d e f : PR 2) (N r x : PTm n)
     Γ ⊢[PRAAx] le
       (sumDen e f N r x * zabs (difference p q d N (N + r) x))
       (sumNum e f N r x * ap2 d N x * ap2 d (N + r) x) := by
-  have hall : Γ ⊢[PRAAx] .all (le
+  ipra_qfind_at r with
+    (le
       (sumDen e f (Syn.shift N) (var 0) (Syn.shift x) *
         zabs (difference p q d (Syn.shift N) (Syn.shift N + var 0) (Syn.shift x)))
       (sumNum e f (Syn.shift N) (var 0) (Syn.shift x) * ap2 d (Syn.shift N) (Syn.shift x) *
-        ap2 d (Syn.shift N + var 0) (Syn.shift x))) := by
-    refine PRA.qfInd _ (le_QF _ _) ?_ ?_ <;>
-      simp only [subst_le, subst_zabs, PTm.subst_mul, subst_difference, subst_sumDen, subst_sumNum, subst_ap2] <;>
-      simp only [PTm.subst_add, Syn.subst_var, Syn.inst_zero, Syn.repl_zero, Syn.subst_inst_shift, subst_repl_shift]
-    · have left : Γ ⊢[PRAAx] sumDen e f N zero x *
-          zabs (difference p q d N (N + zero) x) ≐ zero :=
-        (congrMul (.eqRefl _) (difference_zero p q d N x)).eqTrans (mul_zero _)
-      have right : Γ ⊢[PRAAx] sumNum e f N zero x * ap2 d N x * ap2 d (N + zero) x ≐ zero :=
-        (congrMul (congrMul (sumNum_zero e f N x) (.eqRefl _)) (.eqRefl _)).eqTrans (by ipra_ring)
-      exact le_congr left.eqSymm right.eqSymm (le_refl zero)
-    · have hd' : Γ.map Fm.shift ⊢[PRAAx] positive d (Syn.shift x) := by
-        simpa only [Fm.shift, subst_positive, Syn.shift] using hd.shift
-      have hm' : Γ.map Fm.shift ⊢[PRAAx] motion p q d e f (Syn.shift x) := by
-        simpa only [Fm.shift, subst_motion, Syn.shift] using hm.shift
-      exact discrepancy_step p q d e f (Syn.shift N) (var 0) (Syn.shift x)
-        (positive_at hd' (Syn.shift N + var 0)).wk Prf.hyp0
-        (motion_at p q d e f hm' (Syn.shift N + var 0)).wk
-  have instantiated := Prf.allE r hall
-  simp only [subst_le, subst_zabs, PTm.subst_mul, subst_difference,
-    subst_sumDen, subst_sumNum, subst_ap2, Syn.subst_var,
-    Syn.inst_zero, Syn.subst_inst_shift] at instantiated
-  simpa only [PTm.subst_add, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using instantiated
+        ap2 d (Syn.shift N + var 0) (Syn.shift x)))
+    (le_QF _ _) only [subst_le, PTm.subst_mul, subst_zabs, subst_difference, subst_sumDen, subst_sumNum, subst_ap2]
+  · have left : Γ ⊢[PRAAx] sumDen e f N zero x *
+        zabs (difference p q d N (N + zero) x) ≐ zero :=
+      (congrMul (.eqRefl _) (difference_zero p q d N x)).eqTrans (mul_zero _)
+    have right : Γ ⊢[PRAAx] sumNum e f N zero x * ap2 d N x * ap2 d (N + zero) x ≐ zero :=
+      (congrMul (congrMul (sumNum_zero e f N x) (.eqRefl _)) (.eqRefl _)).eqTrans (by ipra_ring)
+    exact le_congr left.eqSymm right.eqSymm (le_refl zero)
+  · have hd' : Γ.map Fm.shift ⊢[PRAAx] positive d (Syn.shift x) := by
+      simpa only [Fm.shift, subst_positive, Syn.shift] using hd.shift
+    have hm' : Γ.map Fm.shift ⊢[PRAAx] motion p q d e f (Syn.shift x) := by
+      simpa only [Fm.shift, subst_motion, Syn.shift] using hm.shift
+    exact discrepancy_step p q d e f (Syn.shift N) (var 0) (Syn.shift x)
+      (positive_at hd' (Syn.shift N + var 0)).wk Prf.hyp0
+      (motion_at p q d e f hm' (Syn.shift N + var 0)).wk
 
 /-- The finite error sum is bounded by the rational tail `T(N,x)/U(N,x)`.
 The tail denominator is positive and the comparison is about the actual

@@ -1,4 +1,5 @@
 import IPRADerivations.Core.InductTactics
+import IPRADerivations.Core.OrderCertificates
 import IPRADerivations.Core.RewriteTactics
 import IPRADerivations.Foundations.AbelianCodes
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.Totatives

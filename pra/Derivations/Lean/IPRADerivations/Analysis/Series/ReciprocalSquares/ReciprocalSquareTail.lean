@@ -82,29 +82,28 @@ kept internal to the object theory. -/
 theorem sharp (e : PR 2) (A N r C x : PTm n)
     (hN : Γ ⊢[PRAAx] le one N) (hm : Γ ⊢[PRAAx] majorant e A N C x) :
     Γ ⊢[PRAAx] le (A * N * (N + r) * tailSum e N r x) (r * C) := by
-  have all : Γ ⊢[PRAAx] .all
-      (le (Syn.shift A * Syn.shift N * (Syn.shift N + var 0) *
-          tailSum e (Syn.shift N) (var 0) (Syn.shift x))
-        (var 0 * Syn.shift C)) := by
-    ipra_qfind (le_QF _ _) [subst_le, subst_tailSum]
-    · have eqL : Γ ⊢[PRAAx] A * N * (N + zero) * tailSum e N zero x ≐ zero :=
-        (congrMul (.eqRefl _) (tailSum_zero e N x)).eqTrans (mul_zero _)
-      exact le_congr eqL.eqSymm (zero_mul C).eqSymm (le_refl zero)
-    · have shifted : Γ.map Fm.shift ⊢[PRAAx]
-          majorant e (Syn.shift A) (Syn.shift N) (Syn.shift C) (Syn.shift x) := by
-        simpa only [shift_majorant] using hm.shift
-      have positive : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift N) := by
-        simpa [Fm.shift, Syn.shift] using hN.shift
-      have point := Prf.allE (var 0) shifted
-      have step := sharp_step (A := Syn.shift A) (N := Syn.shift N) (r := var 0)
-        (C := Syn.shift C) (S := tailSum e (Syn.shift N) (var 0) (Syn.shift x))
-        (E := ap2 e (succ (Syn.shift N + var 0)) (Syn.shift x))
-        positive.wk Prf.hyp0 (by simpa [majorant] using point.wk)
-      exact le_congr
-        ((congrMul (congrMul (.eqRefl _) (add_succ _ _)) (.eqRefl _)).eqTrans
-          (congrMul (.eqRefl _) (tailSum_succ e _ _ _))).eqSymm
-        (.eqRefl _) step
-  ipra_simpa_inst [subst_le, PTm.subst_mul, PTm.subst_add, subst_tailSum] using Prf.allE r all
+  ipra_qfind_at r with
+    (le (Syn.shift A * Syn.shift N * (Syn.shift N + var 0) *
+        tailSum e (Syn.shift N) (var 0) (Syn.shift x))
+      (var 0 * Syn.shift C))
+    (le_QF _ _)
+  · have eqL : Γ ⊢[PRAAx] A * N * (N + zero) * tailSum e N zero x ≐ zero :=
+      (congrMul (.eqRefl _) (tailSum_zero e N x)).eqTrans (mul_zero _)
+    exact le_congr eqL.eqSymm (zero_mul C).eqSymm (le_refl zero)
+  · have shifted : Γ.map Fm.shift ⊢[PRAAx]
+        majorant e (Syn.shift A) (Syn.shift N) (Syn.shift C) (Syn.shift x) := by
+      simpa only [shift_majorant] using hm.shift
+    have positive : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift N) := by
+      simpa [Fm.shift, Syn.shift] using hN.shift
+    have point := Prf.allE (var 0) shifted
+    have step := sharp_step (A := Syn.shift A) (N := Syn.shift N) (r := var 0)
+      (C := Syn.shift C) (S := tailSum e (Syn.shift N) (var 0) (Syn.shift x))
+      (E := ap2 e (succ (Syn.shift N + var 0)) (Syn.shift x))
+      positive.wk Prf.hyp0 (by simpa [majorant] using point.wk)
+    exact le_congr
+      ((congrMul (congrMul (.eqRefl _) (add_succ _ _)) (.eqRefl _)).eqTrans
+        (congrMul (.eqRefl _) (tailSum_succ e _ _ _))).eqSymm
+      (.eqRefl _) step
 
 /-- The uniform cleared bound `A N ∑ e ≤ C`. -/
 theorem uniform (e : PR 2) (A N r C x : PTm n)

@@ -42,19 +42,12 @@ theorem congrIter (f : PTm 1) {n n' x x' : PTm k} (h₁ : Γ ⊢[PRAAx] n ≐ n'
 
 /-- `F^{j+n}(x) = F^n(F^j(x))`. -/
 theorem iter_add (f : PTm 1) (j n x : PTm k) : Γ ⊢[PRAAx] iter f (j + n) x ≐ iter f n (iter f j x) := by
-  have hall : Γ ⊢[PRAAx] Fm.all (iter f (Syn.shift j + Syn.var 0) (Syn.shift x) ≐
-      iter f (Syn.var 0) (iter f (Syn.shift j) (Syn.shift x))) := by
-    ipra_qfind (trivial) [subst_ap2]
-    · exact (congrIter f (add_zero _) (.eqRefl _)).eqTrans (iter_zero f _).eqSymm
-    · have ih : ((iter f (Syn.shift j + Syn.var 0) (Syn.shift x) ≐
-          iter f (Syn.var 0) (iter f (Syn.shift j) (Syn.shift x))) :: Γ.map Fm.shift) ⊢[PRAAx]
-          iter f (Syn.shift j + Syn.var 0) (Syn.shift x) ≐
-            iter f (Syn.var 0) (iter f (Syn.shift j) (Syn.shift x)) := Prf.hyp0
-      exact ((congrIter f (add_succ _ _) (.eqRefl _)).eqTrans (iter_succ f _ _)).eqTrans
-        ((congrApp1 f ih).eqTrans (iter_succ f _ _).eqSymm)
-  have h2 := Prf.allE n hall
-  simpa only [Fm.subst_eq, subst_ap2, PTm.subst_add, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
-    using h2
+  ipra_qfind_at n with
+    (iter f (Syn.shift j + Syn.var 0) (Syn.shift x) ≐
+      iter f (Syn.var 0) (iter f (Syn.shift j) (Syn.shift x)))
+  · exact (congrIter f (add_zero _) (.eqRefl _)).eqTrans (iter_zero f _).eqSymm
+  · exact ((congrIter f (add_succ _ _) (.eqRefl _)).eqTrans (iter_succ f _ _)).eqTrans
+      ((congrApp1 f Prf.hyp0).eqTrans (iter_succ f _ _).eqSymm)
 
 /-- The two conclusions of `ana:contraction`, as rules: `F` preserves the ball and halves distances on it. -/
 structure Contr (F B : PTm 1) (d : PTm 2) : Prop where
@@ -87,18 +80,15 @@ theorem contract_step (H : Contr F B d) {V W n : PTm k} (ih : Γ ⊢[PRAAx] CInv
 /-- For `V`, `W` in the ball: `F^n V`, `F^n W` stay in the ball and `2^n d(F^n V, F^n W) ≤ d(V, W)`. -/
 theorem iter_contract (H : Contr F B d) {V W : PTm k} (hV : Γ ⊢[PRAAx] app1 B V ≐ one)
     (hW : Γ ⊢[PRAAx] app1 B W ≐ one) (n : PTm k) : Γ ⊢[PRAAx] CInv F B d V W n := by
-  have hall : Γ ⊢[PRAAx] Fm.all (CInv F B d (Syn.shift V) (Syn.shift W) (Syn.var 0)) := by
-    ipra_qfind (⟨⟨trivial, trivial⟩, le_QF _ _⟩) [subst_le, subst_ap2, subst_app1, subst_inst2, subst_one', subst_two']
-    · have zV := iter_zero (Γ := Γ) F V
-      have zW := iter_zero (Γ := Γ) F W
-      refine .andI (.andI ((congrApp1 B zV).eqTrans hV) ((congrApp1 B zW).eqTrans hW)) ?_
-      have p := natEq (pw_zero (Γ := Γ) two)
-      have e := natEq (congrInst2 d zV zW)
-      ipra_le 0 using rw [p, e]; ring
-    · exact contract_step H Prf.hyp0
-  have h2 := Prf.allE n hall
-  simpa only [Fm.subst_and, Fm.subst_eq, subst_le, subst_ap2, subst_app1, subst_inst2, PTm.subst_mul, subst_one', subst_two',
-    Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using h2
+  ipra_qfind_at n with (CInv F B d (Syn.shift V) (Syn.shift W) (Syn.var 0))
+    (⟨⟨trivial, trivial⟩, le_QF _ _⟩) [CInv]
+  · have zV := iter_zero (Γ := Γ) F V
+    have zW := iter_zero (Γ := Γ) F W
+    refine .andI (.andI ((congrApp1 B zV).eqTrans hV) ((congrApp1 B zW).eqTrans hW)) ?_
+    have p := natEq (pw_zero (Γ := Γ) two)
+    have e := natEq (congrInst2 d zV zW)
+    ipra_le 0 using rw [p, e]; ring
+  · exact contract_step H Prf.hyp0
 
 /-- `eq:ana:iterate`: `Z_n` is in the ball and `2^n d(Z_{j+n}, Z_n) ≤ ρ`, for `Z_i = F^i(Z_0)`. -/
 theorem cauchy_iterates (H : Contr F B d) {z₀ ρ : PTm k} (h₀ : Γ ⊢[PRAAx] app1 B z₀ ≐ one)

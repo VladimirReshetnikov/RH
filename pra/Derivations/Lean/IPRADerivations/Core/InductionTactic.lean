@@ -20,18 +20,34 @@ and every use pushed it through the formula by a `simp only` list of its own. Th
 leave the base case and the step, in this order, with the substitutions pushed through equations, connectives,
 `+`, `*`, `monus`, `pred`, numerals and variables (for `ipra_qfind` also through the shifted parameters); the
 bracket adds the substitution lemmas of the other symbols that occur.
+
+When the goal is already an instance `P[N]`, use `ipra_qfind_at N with P`.
+This discharges the instantiation equality and simplifies both induction
+goals with the registered substitution lemmas. As with `ipra_qfind`, a QF
+proof and extra simplification rules are optional. When ordinary `simp`
+unfolds the predicate too far, `only [rules]` applies the listed rules
+first, followed by the standard substitutions from `ipra_qfind`.
 -/
 
 namespace LeanProofs.IPRA
 
 open LeanProofs.ConciseIPRA
 open Syn
-open ConciseIPRA.PTm (succ)
+open ConciseIPRA.PTm (succ zero)
+open scoped Fm
 
 /-- A shifted parameter is unchanged by the step substitution. -/
 @[simp] theorem subst_repl_shift {n : ℕ} (s : PTm (n + 1)) (t : PTm n) :
     Syn.subst (repl s) (Syn.shift t) = Syn.shift t := by
   rw [Syn.subst_shift]; simp only [Syn.repl_succ]; rfl
+
+/-- Unbounded quantifier-free induction instantiated at `N` and matched to the goal up to a substitution equality. -/
+theorem qfInd_of_eq {n : ℕ} {Γ : List (Fm PTm n)} (N : PTm n) (P : Fm PTm (n + 1)) (hP : P.QF)
+    {target : Fm PTm n} (heq : P.subst (Syn.inst N) = target)
+    (base : Γ ⊢[PRAAx] P.subst (Syn.inst zero))
+    (step : P :: Γ.map Fm.shift ⊢[PRAAx] P.subst (Syn.repl (succ (Syn.var 0)))) :
+    Γ ⊢[PRAAx] target :=
+  heq ▸ Prf.allE N (PRA.qfInd P hP base step)
 
 end LeanProofs.IPRA
 
@@ -76,6 +92,30 @@ macro_rules
   | `(tactic| ipra_qfind ($qf) [$ls,*]) =>
     `(tactic| (refine LeanProofs.ConciseIPRA.PRA.qfInd _ $qf ?_ ?_ <;>
         ipra_ind_simp [$ls,*, LeanProofs.ConciseIPRA.Syn.subst_inst_shift, LeanProofs.IPRA.subst_repl_shift]))
+
+/-- `ipra_qfind_at N with P (hQF)? [l₁, …]?`: unbounded quantifier-free induction instantiated at `N`. -/
+syntax "ipra_qfind_at " term " with " term:max (" (" term ")")?
+  (" only")? (" [" Lean.Parser.Tactic.simpLemma,* "]")? : tactic
+
+macro_rules
+  | `(tactic| ipra_qfind_at $N with $P $[($qf)]? $[only%$strict]? $[[$ls,*]]?) => do
+    let qfTerm : Lean.Term ← match qf with
+      | some qf => pure qf
+      | none => `(term| by trivial)
+    let extra : Array (Lean.TSyntax ``Lean.Parser.Tactic.simpLemma) := match ls with
+      | some ls => ls.getElems
+      | none => #[]
+    if strict.isSome then
+      -- Respect user rules for abbreviations before simplifying the underlying arithmetic.
+      return ← `(tactic| (refine LeanProofs.IPRA.qfInd_of_eq $N $P ($qfTerm) ?_ ?_ ?_ <;>
+        (simp (config := { failIfUnchanged := false }) only [$extra,*]) <;>
+        ipra_ind_simp [LeanProofs.ConciseIPRA.Syn.subst_inst_shift, LeanProofs.IPRA.subst_repl_shift]))
+    `(tactic| (refine LeanProofs.IPRA.qfInd_of_eq $N $P ($qfTerm)
+                  (by simp [LeanProofs.ConciseIPRA.Syn.inst_zero,
+                    LeanProofs.ConciseIPRA.Syn.subst_inst_shift, $extra,*])
+                  ?_ ?_ <;>
+        simp [LeanProofs.ConciseIPRA.Syn.inst_zero, LeanProofs.ConciseIPRA.Syn.subst_inst_shift,
+          LeanProofs.ConciseIPRA.Syn.repl_zero, LeanProofs.IPRA.subst_repl_shift, $extra,*]))
 
 /-- Simplify the standard substitutions after instantiating a quantified proof.
 List the substitution rules specific to the predicate being instantiated. -/

@@ -119,17 +119,11 @@ theorem strong_step {L R N K : PTm n} (hN : Γ ⊢[PRAAx] le (two * R) N)
 
 theorem finite_positive_strong (L R N K : PTm n) (hN : Γ ⊢[PRAAx] le (two * R) N) :
     Γ ⊢[PRAAx] strong L R N K := by
-  have all : Γ ⊢[PRAAx] .all
-      (strong (Syn.shift L) (Syn.shift R) (Syn.shift N) (var 0)) := by
-    refine PRA.qfInd _ (le_QF _ _) ?_ ?_
-    · simpa only [subst_strong, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
-        using strong_zero (Γ := Γ) L R N
-    · simp only [subst_strong, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
-      have shifted : Γ.map Fm.shift ⊢[PRAAx] le (two * Syn.shift R) (Syn.shift N) := by
-        simpa [Fm.shift, Syn.shift] using hN.shift
-      exact strong_step shifted.wk Prf.hyp0
-  simpa only [subst_strong, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
-    using Prf.allE K all
+  ipra_qfind_at K with (strong (Syn.shift L) (Syn.shift R) (Syn.shift N) (var 0)) (le_QF _ _)
+  · exact strong_zero L R N
+  · have shifted : Γ.map Fm.shift ⊢[PRAAx] le (two * Syn.shift R) (Syn.shift N) := by
+      simpa [Fm.shift, Syn.shift] using hN.shift
+    exact strong_step shifted.wk Prf.hyp0
 
 theorem finite_positive_bound (L R N K : PTm n) (hN : Γ ⊢[PRAAx] le (two * R) N) :
     Γ ⊢[PRAAx] le (three * pw N (L + three) * positive L R N K)
@@ -215,28 +209,21 @@ theorem difference_step_norm (z N L K : PTm n) :
 positive shifted tail, uniformly in both truncation lengths. -/
 theorem difference_domination (z N L R K : PTm n) (hz : Γ ⊢[PRAAx] bounded z R) :
     Γ ⊢[PRAAx] bounded (difference z N L K) (positive L R N K) := by
-  have all : Γ ⊢[PRAAx] .all
-      (bounded (difference (Syn.shift z) (Syn.shift N) (Syn.shift L) (var 0))
-        (positive (Syn.shift L) (Syn.shift R) (Syn.shift N) (var 0))) := by
-    ipra_qfind (le_QF _ _) [ComplexLogarithmRemainder.subst_bounded, subst_difference, subst_positive]
-    · have r := (congrMul (positive_zero (Γ := Γ) L R N) (positive_zero L R N)).eqTrans (mul_zero zero)
-      exact le_congr (difference_zero _ _ _).eqSymm r.eqSymm (le_refl zero)
-    · have shifted : Γ.map Fm.shift ⊢[PRAAx] bounded (Syn.shift z) (Syn.shift R) := by
-        simpa [Fm.shift, Syn.shift] using hz.shift
-      have ih : (bounded (difference (Syn.shift z) (Syn.shift N) (Syn.shift L) (var 0))
-          (positive (Syn.shift L) (Syn.shift R) (Syn.shift N) (var 0))) :: Γ.map Fm.shift ⊢[PRAAx]
-          bounded (difference (Syn.shift z) (Syn.shift N) (Syn.shift L) (var 0))
-            (positive (Syn.shift L) (Syn.shift R) (Syn.shift N) (var 0)) := Prf.hyp0
-      have first := bounded_scale ((Syn.shift L + var 0 + three) * Syn.shift N) ih
-      have second := bounded_neg (bounded_scale
-        (denominator (Syn.shift N) (Syn.shift L) * fact (Syn.shift L + var 0 + two))
-        (bounded_power (ComplexLogarithmRemainder.neg (Syn.shift z)) (Syn.shift R) (Syn.shift L + var 0 + three)
-          (bounded_neg (shifted.wk (ψ := bounded
-            (difference (Syn.shift z) (Syn.shift N) (Syn.shift L) (var 0))
-            (positive (Syn.shift L) (Syn.shift R) (Syn.shift N) (var 0)))))))
-      exact le_congr (difference_step_norm _ _ _ _).eqSymm
-        (congrMul (positive_succ _ _ _ _) (positive_succ _ _ _ _)).eqSymm (bounded_add first second)
-  ipra_simpa_inst [ComplexLogarithmRemainder.subst_bounded, subst_difference, subst_positive] using Prf.allE K all
+  let P : Fm PTm (n + 1) := bounded (difference (Syn.shift z) (Syn.shift N) (Syn.shift L) (var 0))
+    (positive (Syn.shift L) (Syn.shift R) (Syn.shift N) (var 0))
+  ipra_qfind_at K with P (le_QF _ _) [P]
+  · have r := (congrMul (positive_zero (Γ := Γ) L R N) (positive_zero L R N)).eqTrans (mul_zero zero)
+    exact le_congr (difference_zero _ _ _).eqSymm r.eqSymm (le_refl zero)
+  · have shifted : Γ.map Fm.shift ⊢[PRAAx] bounded (Syn.shift z) (Syn.shift R) := by
+      simpa [Fm.shift, Syn.shift] using hz.shift
+    have ih : P :: Γ.map Fm.shift ⊢[PRAAx] P := Prf.hyp0
+    have first := bounded_scale ((Syn.shift L + var 0 + three) * Syn.shift N) ih
+    have second := bounded_neg (bounded_scale
+      (denominator (Syn.shift N) (Syn.shift L) * fact (Syn.shift L + var 0 + two))
+      (bounded_power (ComplexLogarithmRemainder.neg (Syn.shift z)) (Syn.shift R) (Syn.shift L + var 0 + three)
+        (bounded_neg (shifted.wk (ψ := P)))))
+    exact le_congr (difference_step_norm _ _ _ _).eqSymm
+      (congrMul (positive_succ _ _ _ _) (positive_succ _ _ _ _)).eqSymm (bounded_add first second)
 
 theorem finite_cauchy_bound (z N L R K : PTm n) (hz : Γ ⊢[PRAAx] bounded z R)
     (hN : Γ ⊢[PRAAx] le (two * R) N) :
@@ -280,16 +267,11 @@ theorem coefficient_step {R N L : PTm n} (hN : Γ ⊢[PRAAx] le (two * R) N)
 
 theorem dyadic_coefficient (R N L : PTm n) (hN : Γ ⊢[PRAAx] le (two * R) N) :
     Γ ⊢[PRAAx] coefficientFormula R N L := by
-  have all : Γ ⊢[PRAAx] .all (coefficientFormula (Syn.shift R) (Syn.shift N) (var 0)) := by
-    refine PRA.qfInd _ (le_QF _ _) ?_ ?_
-    · simpa only [subst_coefficientFormula, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
-        using coefficient_zero R N hN
-    · simp only [subst_coefficientFormula, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
-      have shifted : Γ.map Fm.shift ⊢[PRAAx] le (two * Syn.shift R) (Syn.shift N) := by
-        simpa [Fm.shift, Syn.shift] using hN.shift
-      exact coefficient_step shifted.wk Prf.hyp0
-  simpa only [subst_coefficientFormula, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
-    using Prf.allE L all
+  ipra_qfind_at L with (coefficientFormula (Syn.shift R) (Syn.shift N) (var 0)) (le_QF _ _)
+  · exact coefficient_zero R N hN
+  · have shifted : Γ.map Fm.shift ⊢[PRAAx] le (two * Syn.shift R) (Syn.shift N) := by
+      simpa [Fm.shift, Syn.shift] using hN.shift
+    exact coefficient_step shifted.wk Prf.hyp0
 
 theorem power_positive (N k : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
     Γ ⊢[PRAAx] le one (pw N k) :=

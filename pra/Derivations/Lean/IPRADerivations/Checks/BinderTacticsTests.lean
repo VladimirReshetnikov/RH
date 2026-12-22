@@ -207,6 +207,20 @@ private example {n : ℕ} {Γ : List (Fm PTm n)} (N : PTm n)
   fail_if_success ipra_qfind_at N with (Fm.all (var 0 ≐ var 0 ⋏ (Syn.shift (zero + var 0) ≐ Syn.shift (var 0))))
   exact h
 
+-- The restricted form accepts both the standard substitutions alone and
+-- a preliminary list of rules for the predicate and shifted parameters.
+private example {n : ℕ} {Γ : List (Fm PTm n)} (N : PTm n) :
+    Γ ⊢[PRAAx] N + zero ≐ N := by
+  ipra_qfind_at N with (var 0 + zero ≐ var 0) only
+  · exact zero_add zero
+  · exact (succ_add (var 0) zero).eqTrans (congrSucc Prf.hyp0)
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (N a : PTm n) :
+    Γ ⊢[PRAAx] stepLaw N a := by
+  ipra_qfind_at N with (stepLaw (var 0) (Syn.shift a)) (⟨trivial, trivial⟩) only [subst_stepLaw]
+  · exact .andI (.eqRefl _) (.eqRefl _)
+  · exact .andI (.eqRefl _) (.eqRefl _)
+
 /-! ## `ipra_step`, `ipra_branch`, and `ipra_eqSubst` checks -/
 
 private example {n : ℕ} {Γ : List (Fm PTm n)} (N a : PTm n) (ha : Γ ⊢[PRAAx] a ≐ a) :

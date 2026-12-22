@@ -171,15 +171,13 @@ theorem sum_prefix (f g : PR 2) (N R x k : PTm n)
     le (normSq (gaussianSum f k x)) (weightSum g k x*weightSum g k x*R) := by
   have hs : Γ.map Fm.shift ⊢[PRAAx] termBounds f g (Syn.shift N) (Syn.shift R) (Syn.shift x) := by
     simpa only [Fm.shift,subst_termBounds,Syn.shift] using h.shift
-  have all : Γ ⊢[PRAAx] .all (prefixLaw f g (Syn.shift N) (Syn.shift R) (Syn.shift x) (var 0)) := by
-    ipra_qfind (⟨le_QF _ _,le_QF _ _⟩) [subst_prefixLaw]
-    · exact .impI (sum_prefix_zero f g R x).wk
-    · refine .impI ?_
-      exact sum_prefix_step f g _ _ _ _ hs.wk.wk Prf.hyp0
-        (.impE Prf.hyp1 (le_trans (le_succ_self _) Prf.hyp0))
-  have rule : Γ ⊢[PRAAx] prefixLaw f g N R x k := by
-    ipra_simpa_inst [subst_prefixLaw] using all.allE k
-  exact .impE rule hk
+  refine .impE ?_ hk
+  change Γ ⊢[PRAAx] prefixLaw f g N R x k
+  ipra_qfind_at k with (prefixLaw f g (Syn.shift N) (Syn.shift R) (Syn.shift x) (var 0)) (⟨le_QF _ _, le_QF _ _⟩)
+  · exact .impI (sum_prefix_zero f g R x).wk
+  · refine .impI ?_
+    exact sum_prefix_step f g _ _ _ _ hs.wk.wk Prf.hyp0
+      (.impE Prf.hyp1 (le_trans (le_succ_self _) Prf.hyp0))
 
 theorem finite_sum_bound (f g : PR 2) (N R x : PTm n)
     (h : Γ ⊢[PRAAx] termBounds f g N R x) : Γ ⊢[PRAAx]

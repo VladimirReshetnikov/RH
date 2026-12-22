@@ -179,20 +179,14 @@ theorem power_succ (z k : PTm n) :
 /-- Every internally indexed Gaussian power has the expected norm bound. -/
 theorem bounded_power (z R k : PTm n) (h : Γ ⊢[PRAAx] bounded z R) :
     Γ ⊢[PRAAx] bounded (power z k) (pw R k) := by
-  have all : Γ ⊢[PRAAx] .all (bounded (power (Syn.shift z) (var 0)) (pw (Syn.shift R) (var 0))) := by
-    ipra_qfind (le_QF _ _) [subst_bounded, subst_power, subst_ap2]
-    · have l := (congr_normSq (power_zero (Γ := Γ) z)).eqTrans normSq_one
-      have r := (congrMul (pw_zero (Γ := Γ) R) (pw_zero R)).eqTrans (one_mul one)
-      exact le_congr l.eqSymm r.eqSymm (le_refl one)
-    · have shifted : Γ.map Fm.shift ⊢[PRAAx] bounded (Syn.shift z) (Syn.shift R) := by
-        simpa [Fm.shift, Syn.shift] using h.shift
-      have p : (bounded (power (Syn.shift z) (var 0)) (pw (Syn.shift R) (var 0))) ::
-          Γ.map Fm.shift ⊢[PRAAx]
-          bounded (mul (power (Syn.shift z) (var 0)) (Syn.shift z))
-            (pw (Syn.shift R) (var 0) * Syn.shift R) := bounded_mul Prf.hyp0 shifted.wk
-      exact le_congr (congr_normSq (power_succ _ _)).eqSymm
-        (congrMul (pw_succ _ _) (pw_succ _ _)).eqSymm p
-  ipra_simpa_inst [subst_bounded, subst_power, subst_ap2] using Prf.allE k all
+  ipra_qfind_at k with (bounded (power (Syn.shift z) (var 0)) (pw (Syn.shift R) (var 0))) (le_QF _ _)
+  · have l := (congr_normSq (power_zero (Γ := Γ) z)).eqTrans normSq_one
+    have r := (congrMul (pw_zero (Γ := Γ) R) (pw_zero R)).eqTrans (one_mul one)
+    exact le_congr l.eqSymm r.eqSymm (le_refl one)
+  · have shifted : Γ.map Fm.shift ⊢[PRAAx] bounded (Syn.shift z) (Syn.shift R) := by
+      simpa [Fm.shift, Syn.shift] using h.shift
+    exact le_congr (congr_normSq (power_succ _ _)).eqSymm
+      (congrMul (pw_succ _ _) (pw_succ _ _)).eqSymm (bounded_mul Prf.hyp0 shifted.wk)
 
 #print axioms bounded_power
 
@@ -223,28 +217,22 @@ theorem series_succ (z N L : PTm n) :
 finite Taylor numerator. No sign or triangle estimate is assumed. -/
 theorem bounded_series (z N R L : PTm n) (hz : Γ ⊢[PRAAx] bounded z R) :
     Γ ⊢[PRAAx] bounded (series z N L) (numerator R N L) := by
-  have all : Γ ⊢[PRAAx] .all
-      (bounded (series (Syn.shift z) (Syn.shift N) (var 0))
-        (numerator (Syn.shift R) (Syn.shift N) (var 0))) := by
-    ipra_qfind (le_QF _ _) [subst_bounded, subst_series, LogarithmRemainder.subst_numerator]
-    · have l := (congr_normSq (series_zero (Γ := Γ) z N)).eqTrans normSq_zero
-      have r := (congrMul (numerator_zero (Γ := Γ) R N) (numerator_zero R N)).eqTrans (mul_zero zero)
-      exact le_congr l.eqSymm r.eqSymm (le_refl zero)
-    · have shifted : Γ.map Fm.shift ⊢[PRAAx] bounded (Syn.shift z) (Syn.shift R) := by
-        simpa [Fm.shift, Syn.shift] using hz.shift
-      have ih : (bounded (series (Syn.shift z) (Syn.shift N) (var 0))
-          (numerator (Syn.shift R) (Syn.shift N) (var 0))) :: Γ.map Fm.shift ⊢[PRAAx]
-          bounded (series (Syn.shift z) (Syn.shift N) (var 0))
-            (numerator (Syn.shift R) (Syn.shift N) (var 0)) := Prf.hyp0
-      have first := bounded_scale ((var 0 + three) * Syn.shift N) ih
-      have second := bounded_neg (bounded_scale (fact (var 0 + two))
-        (bounded_power (neg (Syn.shift z)) (Syn.shift R) (var 0 + three)
-          (bounded_neg (shifted.wk (ψ := bounded (series (Syn.shift z) (Syn.shift N) (var 0))
-            (numerator (Syn.shift R) (Syn.shift N) (var 0)))))))
-      have combined := bounded_add first second
-      exact le_congr (congr_normSq (series_succ _ _ _)).eqSymm
-        (congrMul (numerator_succ _ _ _) (numerator_succ _ _ _)).eqSymm combined
-  ipra_simpa_inst [subst_bounded, subst_series, LogarithmRemainder.subst_numerator] using Prf.allE L all
+  let P : Fm PTm (n + 1) := bounded (series (Syn.shift z) (Syn.shift N) (var 0))
+    (numerator (Syn.shift R) (Syn.shift N) (var 0))
+  ipra_qfind_at L with P (le_QF _ _) [P]
+  · have l := (congr_normSq (series_zero (Γ := Γ) z N)).eqTrans normSq_zero
+    have r := (congrMul (numerator_zero (Γ := Γ) R N) (numerator_zero R N)).eqTrans (mul_zero zero)
+    exact le_congr l.eqSymm r.eqSymm (le_refl zero)
+  · have shifted : Γ.map Fm.shift ⊢[PRAAx] bounded (Syn.shift z) (Syn.shift R) := by
+      simpa [Fm.shift, Syn.shift] using hz.shift
+    have ih : P :: Γ.map Fm.shift ⊢[PRAAx] P := Prf.hyp0
+    have first := bounded_scale ((var 0 + three) * Syn.shift N) ih
+    have second := bounded_neg (bounded_scale (fact (var 0 + two))
+      (bounded_power (neg (Syn.shift z)) (Syn.shift R) (var 0 + three)
+        (bounded_neg (shifted.wk (ψ := P)))))
+    have combined := bounded_add first second
+    exact le_congr (congr_normSq (series_succ _ _ _)).eqSymm
+      (congrMul (numerator_succ _ _ _) (numerator_succ _ _ _)).eqSymm combined
 
 theorem bounded_mono {z R S : PTm n} (hz : Γ ⊢[PRAAx] bounded z R)
     (h : Γ ⊢[PRAAx] le R S) : Γ ⊢[PRAAx] bounded z S :=
