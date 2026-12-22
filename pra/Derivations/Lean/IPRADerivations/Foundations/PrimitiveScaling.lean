@@ -39,12 +39,7 @@ open LeanProofs.IPRA.DiophantineNumberTheory.Coprime
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}
 
-theorem gcd_congr' {a a' b b' : PTm k} (h₁ : Γ ⊢[PRAAx] a ≐ a') (h₂ : Γ ⊢[PRAAx] b ≐ b') :
-    Γ ⊢[PRAAx] gcd a b ≐ gcd a' b' := by
-  have h := Prf.eqCongr (Γ := Γ) (gcd (var 0) (var 1) : PTm 2) (σ := ![a, b]) (σ' := ![a', b'])
-    (fun j => by fin_cases j <;> assumption)
-  simp only [subst_ex2, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, ConciseIPRA.PTm.subst_succ] at h
-  exact h
+alias gcd_congr' := Gcd.congrGcd
 
 theorem shift_pos' (e : PTm k) :
     Fm.shift (e ≐ succ (pred e)) = (Syn.shift e ≐ succ (pred (Syn.shift e))) := by

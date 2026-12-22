@@ -1,4 +1,4 @@
-import IPRADerivations.DiophantineNumberTheory.SignedLine
+import IPRADerivations.DiophantineNumberTheory.ProjectiveNormalize
 
 /-!
 # Square and cube denominators on an elliptic curve
@@ -14,7 +14,7 @@ given as `T + u q = a³ + w q`:
 
 * `gcd_zero_right`, `coprime_symm`: `gcd(a, 0) = a`, and coprimality is symmetric;
 * `coprime_T`: `T ≡ a³ (mod q)` and `gcd(a, q) = 1` give `gcd(q, T) = 1`;
-* `coprime_pow`: `gcd(q, T) = 1` gives `gcd(q³, T) = 1`, and `gcd(c, e) = 1` gives `gcd(e², c²) = 1`;
+* `coprime_cube`, `coprime_sq`: `gcd(q, T) = 1` gives `gcd(q³, T) = 1`, and `gcd(c, e) = 1` gives `gcd(e², c²) = 1`;
 * `sq_cube`: `e² = q³` with `q ≥ 1` gives `q = d²`, `e = d³` for `d = ⌊e/q⌋`;
 * `denominators`: `c² q³ = T e²` (i.e. `y² = T/q³`) gives `c² = T`, `q = d²`, `e = d³`.
 -/
@@ -23,30 +23,22 @@ namespace LeanProofs.IPRA.DiophantineNumberTheory.EllipticDenominators
 
 open_ipra exports
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (eq_of_dvd' dvd_of_eq' dvd_sub' dvd_add' dvd_mul'
-  gcd_dvd' gcd_greatest' eq_one_of_dvd_one gcd_comm_one coprime_mul dvd_of_sq_dvd_sq)
+  gcd_dvd' gcd_greatest' eq_one_of_dvd_one gcd_comm_one coprime_mul coprime_mul_left coprime_mul_right
+  dvd_of_sq_dvd_sq)
 open LeanProofs.IPRA.DiophantineNumberTheory.ProjectiveNormalize (norm_unique)
-open LeanProofs.IPRA.DiophantineNumberTheory.SignedLine (one_of_gcd_zero)
-open LeanProofs.IPRA.DiophantineNumberTheory.GcdNormalize (congrGcd)
 open LeanProofs.IPRA.Combinatorics.BinomialIdentities (mul_cancel)
 open LeanProofs.IPRA.Combinatorics.Binomial (pos_mul)
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}
 
-theorem gcd_zero_right (a : PTm k) : Γ ⊢[PRAAx] gcd a zero ≐ a :=
-  (Prf.andE₁ (e_step_zero (ey_zero (Γ := Γ) a (zero : PTm k)))).eqTrans (ex_zero a zero)
+export LeanProofs.IPRA.Gcd (gcd_zero_right)
 
 theorem one_pos : Γ ⊢[PRAAx] (one : PTm k) ≐ succ (pred one) := Common.succ_pos _
 
 /-- Coprimality is symmetric (for a positive first argument). -/
-theorem coprime_symm {a b : PTm k} (ha : Γ ⊢[PRAAx] a ≐ succ (pred a)) (h : Γ ⊢[PRAAx] gcd a b ≐ one) :
+theorem coprime_symm {a b : PTm k} (_ha : Γ ⊢[PRAAx] a ≐ succ (pred a)) (h : Γ ⊢[PRAAx] gcd a b ≐ one) :
     Γ ⊢[PRAAx] gcd b a ≐ one :=
-  .orE (zero_or_succ b)
-    (let hb : ((b ≐ zero) :: Γ) ⊢[PRAAx] b ≐ zero := Prf.hyp0
-    let gp := LeanProofs.IPRA.AnalyticNumberTheory.Order.gcd_pos_right (Γ := (b ≐ zero) :: Γ) (a := zero)
-      (one_pos (Γ := (b ≐ zero) :: Γ))
-    (congrGcd hb ((gcd_zero_right a).eqSymm.eqTrans ((congrGcd (.eqRefl _) hb.eqSymm).eqTrans h.wk))).eqTrans
-      (eq_one_of_dvd_one gp (gcd_dvd_at gp).andE₂))
-    (gcd_comm_one Prf.hyp0 h.wk)
+  Gcd.coprime_symm h
 
 /-- `T ≡ a³ (mod q)` and `gcd(a, q) = 1` give `gcd(q, T) = 1`. -/
 theorem coprime_T {a q T u w : PTm k} (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (haq : Γ ⊢[PRAAx] gcd a q ≐ one)
@@ -60,32 +52,16 @@ theorem coprime_T {a q T u w : PTm k} (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (
       (dvd_congr (mul_comm _ _) (dvd_mul' hg w gd.andE₁)))))
 
 /-- `gcd(q, T) = 1` gives `gcd(q³, T) = 1`. -/
-theorem coprime_cube {q T : PTm k} (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (h : Γ ⊢[PRAAx] gcd q T ≐ one) :
+theorem coprime_cube {q T : PTm k} (_hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (h : Γ ⊢[PRAAx] gcd q T ≐ one) :
     Γ ⊢[PRAAx] gcd (q * q * q) T ≐ one :=
-  .orE (zero_or_succ T)
-    (let hT : ((T ≐ zero) :: Γ) ⊢[PRAAx] T ≐ zero := Prf.hyp0
-    (congrGcd (show ((T ≐ zero) :: Γ) ⊢[PRAAx] q * q * q ≐ one by
-      ipra_lc (𝔞 q * 𝔞 q + 𝔞 q + 1) *
-        natEq ((gcd_zero_right q).eqSymm.eqTrans ((congrGcd (.eqRefl _) hT.eqSymm).eqTrans h.wk))) hT).eqTrans
-      (gcd_zero_right one))
-    (let hT : ((T ≐ succ (pred T)) :: Γ) ⊢[PRAAx] T ≐ succ (pred T) := Prf.hyp0
-    let tq := gcd_comm_one hT h.wk
-    gcd_comm_one (pos_mul (pos_mul hq.wk hq.wk) hq.wk) (coprime_mul hT (coprime_mul hT tq tq) tq))
+  coprime_mul_left (coprime_mul_left h h) h
 
 /-- `gcd(c, e) = 1` gives `gcd(e², c²) = 1`. -/
-theorem coprime_sq {c e : PTm k} (he : Γ ⊢[PRAAx] e ≐ succ (pred e)) (h : Γ ⊢[PRAAx] gcd c e ≐ one) :
+theorem coprime_sq {c e : PTm k} (_he : Γ ⊢[PRAAx] e ≐ succ (pred e)) (h : Γ ⊢[PRAAx] gcd c e ≐ one) :
     Γ ⊢[PRAAx] gcd (e * e) (c * c) ≐ one :=
-  let ec := gcd_comm_one he h
-  .orE (zero_or_succ c)
-    (let hc : ((c ≐ zero) :: Γ) ⊢[PRAAx] c ≐ zero := Prf.hyp0
-    (congrGcd
-      (show ((c ≐ zero) :: Γ) ⊢[PRAAx] e * e ≐ one by
-        ipra_lc (𝔞 e + 1) * natEq (one_of_gcd_zero ((congrGcd hc.eqSymm (.eqRefl _)).eqTrans h.wk)))
-      (show ((c ≐ zero) :: Γ) ⊢[PRAAx] c * c ≐ zero by ipra_lc 𝔞 c * natEq hc)).eqTrans (gcd_zero_right one))
-    (let hc : ((c ≐ succ (pred c)) :: Γ) ⊢[PRAAx] c ≐ succ (pred c) := Prf.hyp0
-    let hcc := pos_mul hc hc
-    let c1 := gcd_comm_one hcc (coprime_mul (he.wk : ((c ≐ succ (pred c)) :: Γ) ⊢[PRAAx] _) ec.wk ec.wk)
-    gcd_comm_one (pos_mul he.wk he.wk) (coprime_mul hcc c1 c1))
+  let ec := Gcd.coprime_symm h
+  let ec₂ := coprime_mul_right ec ec
+  coprime_mul_left ec₂ ec₂
 
 /-- `e² = q³` with `q ≥ 1` gives `q = d²` and `e = d³` for `d = ⌊e/q⌋`. -/
 theorem sq_cube {q e : PTm k} (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (h : Γ ⊢[PRAAx] e * e ≐ q * q * q) :

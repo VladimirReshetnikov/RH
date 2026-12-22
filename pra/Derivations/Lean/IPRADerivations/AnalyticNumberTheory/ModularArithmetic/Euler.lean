@@ -23,20 +23,12 @@ open_ipra exports
 open LeanProofs.IPRA.Combinatorics.Binomial (pos_mul)
 open LeanProofs.IPRA.Foundations.ChineseRemainder (gcd_pos rem_eq_of_eq dvd_of_rem_eq)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime
-open LeanProofs.IPRA.DiophantineNumberTheory.QuarticStep (congrGcd)
+open LeanProofs.IPRA.Gcd (congrGcd)
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi totBody inst2_tot quo_eq pred_lt)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-/-- `gcd(a, b) ≥ 1` for `b ≥ 1`. -/
-theorem gcd_positive_of_right {a b : PTm n} (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) :
-    Γ ⊢[PRAAx] gcd a b ≐ succ (pred (gcd a b)) := by
-  refine .orE (zero_or_succ (gcd a b)) ?_ Prf.hyp0
-  have c := Prf.andE₂ (common_at (Γ := (gcd a b ≐ zero) :: Γ) a b b (succ b))
-  have d₁ := dvd_congr Prf.hyp0.eqSymm (dvd_zero (Γ := (gcd a b ≐ zero) :: Γ) b)
-  have d₂ := dvd_congr (terminates_at a b).eqSymm (dvd_zero (Γ := (gcd a b ≐ zero) :: Γ) b)
-  have hbb := Prf.andE₂ (Prf.impE c (.andI d₁ d₂))
-  exact not_succ_le_self b _ (dvd_le hbb hb.wk)
+export LeanProofs.IPRA.Gcd (gcd_positive_of_right)
 
 /-- `gcd(k mod m, m) = gcd(k, m)`. -/
 theorem gcd_remainder_left {m : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (k : PTm n) :
@@ -64,14 +56,8 @@ theorem N_pos : Γ ⊢[PRAAx] N ≐ succ (pred N) :=
 
 /-- `gcd(0, N) ≠ 1`, and `gcd(N, 0) ≠ 1`. -/
 theorem not_one_zero (φ : Fm PTm n) (h : Γ ⊢[PRAAx] gcd zero N ≐ one ⋎ (gcd N zero ≐ one)) :
-    Γ ⊢[PRAAx] φ := by
-  have hp := N_pos hN
-  have d₀ : Γ ⊢[PRAAx] dvd N zero := dvd_of_eq' hp (w := zero) (mul_zero _).eqSymm
-  have d₁ := dvd_self' hp
-  have n1 : Γ ⊢[PRAAx] neg (N ≐ one) := .impI (lt_irrefl one _ (le_congr (.eqRefl _) Prf.hyp0 hN.wk))
-  exact .botE _ (.impE n1 (.orE h
-    (eq_one_of_dvd_one hp.wk (dvd_congr Prf.hyp0 (gcd_greatest' hp.wk d₀.wk d₁.wk)))
-    (eq_one_of_dvd_one hp.wk (dvd_congr Prf.hyp0 (gcd_greatest' hp.wk d₁.wk d₀.wk)))))
+    Γ ⊢[PRAAx] φ :=
+  .botE φ (.impE (Gcd.zero_not_coprime hN) (.orE h Prf.hyp0 (Gcd.coprime_symm Prf.hyp0)))
 
 theorem pos_of_cop {x : PTm n} (h : Γ ⊢[PRAAx] gcd x N ≐ one) : Γ ⊢[PRAAx] x ≐ succ (pred x) := by
   refine .orE (zero_or_succ x) ?_ Prf.hyp0
@@ -80,9 +66,10 @@ theorem pos_of_cop {x : PTm n} (h : Γ ⊢[PRAAx] gcd x N ≐ one) : Γ ⊢[PRAA
 theorem cop_comm {x : PTm n} (h : Γ ⊢[PRAAx] gcd x N ≐ one) : Γ ⊢[PRAAx] gcd N x ≐ one :=
   gcd_comm_one (N_pos hN) h
 
-theorem cop_comm' {x : PTm n} (h : Γ ⊢[PRAAx] gcd N x ≐ one) : Γ ⊢[PRAAx] gcd x N ≐ one := by
-  refine .orE (zero_or_succ x) ?_ (gcd_comm_one Prf.hyp0 h.wk)
-  exact not_one_zero hN.wk _ (.orI₂ ((congrGcd (.eqRefl _) Prf.hyp0.eqSymm).eqTrans h.wk))
+omit hN in
+theorem cop_comm' (_hN : Γ ⊢[PRAAx] le two N) {x : PTm n} (h : Γ ⊢[PRAAx] gcd N x ≐ one) :
+    Γ ⊢[PRAAx] gcd x N ≐ one :=
+  Gcd.coprime_symm h
 
 /-- `y = N q + r` relates the common divisors of `(y, N)` and `(r, N)`. -/
 theorem rem_decomp (y : PTm n) : Γ ⊢[PRAAx] y ≐ N * quo y N + rem y N :=
@@ -94,13 +81,16 @@ theorem cop_rem {y : PTm n} (h : Γ ⊢[PRAAx] gcd y N ≐ one) : Γ ⊢[PRAAx] 
 theorem cop_of_rem {y : PTm n} (h : Γ ⊢[PRAAx] gcd (rem y N) N ≐ one) : Γ ⊢[PRAAx] gcd y N ≐ one :=
   (gcd_remainder_left (N_pos hN) y).eqSymm.eqTrans h
 
-theorem cop_mul {a i : PTm n} (ha : Γ ⊢[PRAAx] gcd a N ≐ one) (hi : Γ ⊢[PRAAx] gcd i N ≐ one) :
+omit hN in
+theorem cop_mul (_hN : Γ ⊢[PRAAx] le two N) {a i : PTm n}
+    (ha : Γ ⊢[PRAAx] gcd a N ≐ one) (hi : Γ ⊢[PRAAx] gcd i N ≐ one) :
     Γ ⊢[PRAAx] gcd (a * i) N ≐ one :=
-  cop_comm' hN (coprime_mul (N_pos hN) (cop_comm hN ha) (cop_comm hN hi))
+  coprime_mul_left ha hi
 
-theorem cop_of_mul {a i : PTm n} (h : Γ ⊢[PRAAx] gcd (a * i) N ≐ one) : Γ ⊢[PRAAx] gcd i N ≐ one := by
-  have hi : Γ ⊢[PRAAx] i ≐ succ (pred i) := pos_of_eq_mul (pos_of_cop hN h) (.eqRefl _)
-  exact coprime_dvd_left hi (dvd_of_eq' hi (w := a) (mul_comm _ _)) h
+omit hN in
+theorem cop_of_mul (_hN : Γ ⊢[PRAAx] le two N) {a i : PTm n}
+    (h : Γ ⊢[PRAAx] gcd (a * i) N ≐ one) : Γ ⊢[PRAAx] gcd i N ≐ one :=
+  coprime_factor_right h
 
 /-- `rem (rem y N) N = rem y N`. -/
 theorem rem_rem (y : PTm n) : Γ ⊢[PRAAx] rem (rem y N) N ≐ rem y N :=

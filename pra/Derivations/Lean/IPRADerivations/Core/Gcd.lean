@@ -263,6 +263,17 @@ theorem Gcd.subst_gcd {r : ℕ} (σ : Fin n → PTm r) (a b : PTm n) :
     Syn.subst σ (gcd a b) = gcd (Syn.subst σ a) (Syn.subst σ b) := by
   simp only [gcd, subst_ex2, ConciseIPRA.PTm.subst_succ]
 
+/-- Equal inputs give equal gcds. -/
+theorem Gcd.congrGcd {a a' b b' : PTm n} (h₁ : Γ ⊢[PRAAx] a ≐ a') (h₂ : Γ ⊢[PRAAx] b ≐ b') :
+    Γ ⊢[PRAAx] gcd a b ≐ gcd a' b' := by
+  simpa only [Gcd.subst_gcd, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one] using
+    Prf.eqCongr (Ax := PRAAx) (Γ := Γ) (gcd (var 0) (var 1) : PTm 2) (σ := ![a, b]) (σ' := ![a', b'])
+      (fun j => by fin_cases j <;> assumption)
+
+/-- With zero as the second input the first Euclidean step does nothing. -/
+theorem Gcd.gcd_zero_right (a : PTm n) : Γ ⊢[PRAAx] gcd a zero ≐ a :=
+  (e_step_zero (ey_zero (Γ := Γ) a (zero : PTm n))).andE₁.eqTrans (ex_zero a zero)
+
 /-- Shift a derivation of coprimality into a context with one fresh variable. -/
 theorem Gcd.shift_coprime {a b : PTm n} (h : Γ ⊢[PRAAx] gcd a b ≐ one) :
     Γ.map Fm.shift ⊢[PRAAx] gcd (Syn.shift a) (Syn.shift b) ≐ one := by

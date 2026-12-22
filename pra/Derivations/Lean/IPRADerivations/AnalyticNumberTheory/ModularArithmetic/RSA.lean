@@ -109,22 +109,7 @@ theorem fermat_unit : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 2 fermatUnitFormula
 
 /-! ## RSA -/
 
-/-- Distinct primes are coprime. -/
-theorem gcd_distinct_primes {p q : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hq : Γ ⊢[PRAAx] prime q)
-    (hne : Γ ⊢[PRAAx] neg (p ≐ q)) : Γ ⊢[PRAAx] gcd p q ≐ one := by
-  refine gcd_prime hp (.impI ?_)
-  have hle := dvd_le (dvd_congr_left (prime_eq_succ_pred hp).wk Prf.hyp0) (prime_eq_succ_pred hq).wk
-  have hle' := le_congr (prime_eq_succ_pred hp).wk.eqSymm (.eqRefl _) hle
-  refine .orE (lt_or_eq_of_le hle') ?_ (.impE hne.wk.wk Prf.hyp0)
-  have hq' := hq
-  unfold prime at hq'
-  have hall := Prf.allE p (Prf.andE₂ hq')
-  simp only [Fm.subst_imp, subst_le, subst_lt, subst_neg, Fm.subst_eq, subst_ap2,
-    Syn.subst_inst_shift, Syn.subst_var, Syn.inst_zero, ConciseIPRA.PTm.subst_succ,
-    ConciseIPRA.PTm.subst_zero] at hall
-  have hp' := hp
-  unfold prime at hp'
-  exact .impE (.impE (.impE hall.wk.wk (Prf.andE₁ hp').wk.wk) Prf.hyp0) Prf.hyp1
+alias gcd_distinct_primes := Gcd.gcd_distinct_primes
 
 theorem quo_one (q : PTm n) : Γ ⊢[PRAAx] quo q one ≐ q :=
   Division.quo_eq_mul (.eqRefl _) (one_mul _).eqSymm

@@ -1,5 +1,4 @@
 import IPRADerivations.DiophantineNumberTheory.ProjectiveNormalize
-import IPRADerivations.DiophantineNumberTheory.GcdNormalize
 import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Core.OrderCertificates
 
@@ -25,7 +24,7 @@ namespace LeanProofs.IPRA.DiophantineNumberTheory.SignedLine
 
 open_ipra exports
 open LeanProofs.IPRA.DiophantineNumberTheory.ProjectiveNormalize (norm_unique)
-open LeanProofs.IPRA.DiophantineNumberTheory.GcdNormalize (gcd_zero_zero)
+open LeanProofs.IPRA.Gcd (congrGcd gcd_zero_right)
 open LeanProofs.IPRA.Combinatorics.BinomialIdentities (mul_cancel)
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}
@@ -38,29 +37,23 @@ def crossF (sa ma sb mb sc mc sd md : PTm k) : Fm PTm k :=
   ZT.eq (sv sa ma * sv sd md) (sv sb mb * sv sc mc)
 
 /-- `gcd(0, b) = 1` forces `b = 1`. -/
-theorem one_of_gcd_zero {b : PTm k} (h : Γ ⊢[PRAAx] gcd zero b ≐ one) : Γ ⊢[PRAAx] b ≐ one := by
-  refine .orE (zero_or_succ b) ?_ ?_
-  · ipra_branch hb with [h]
-    exact succ_ne_zero' _ (h.eqSymm.eqTrans
-      ((LeanProofs.IPRA.DiophantineNumberTheory.GcdNormalize.congrGcd (.eqRefl _) hb).eqTrans gcd_zero_zero))
-  · ipra_branch hb with [h]
-    exact eq_one_of_dvd_one hb (dvd_congr_left hb.eqSymm (dvd_congr h
-      (gcd_greatest_at (dvd_zero _) (dvd_congr hb.eqSymm (dvd_self _)))))
+theorem one_of_gcd_zero {b : PTm k} (h : Γ ⊢[PRAAx] gcd zero b ≐ one) : Γ ⊢[PRAAx] b ≐ one :=
+  (Gcd.gcd_zero_left b).eqSymm.eqTrans h
 
 theorem mag_zero {a b c d : PTm k} (g1 : Γ ⊢[PRAAx] gcd a b ≐ one) (g2 : Γ ⊢[PRAAx] gcd c d ≐ one)
     (h : Γ ⊢[PRAAx] a * d ≐ b * c) (ha : Γ ⊢[PRAAx] a ≐ zero) : Γ ⊢[PRAAx] (a ≐ c) ⋏ (b ≐ d) := by
   have hb : Γ ⊢[PRAAx] b ≐ one :=
-    one_of_gcd_zero ((LeanProofs.IPRA.DiophantineNumberTheory.GcdNormalize.congrGcd ha.eqSymm (.eqRefl _)).eqTrans g1)
+    one_of_gcd_zero ((congrGcd ha.eqSymm (.eqRefl _)).eqTrans g1)
   have hc : Γ ⊢[PRAAx] c ≐ zero := by ipra_lc -natEq h + 𝔞 d * natEq ha - 𝔞 c * natEq hb
   have hd : Γ ⊢[PRAAx] d ≐ one :=
-    one_of_gcd_zero ((LeanProofs.IPRA.DiophantineNumberTheory.GcdNormalize.congrGcd hc.eqSymm (.eqRefl _)).eqTrans g2)
+    one_of_gcd_zero ((congrGcd hc.eqSymm (.eqRefl _)).eqTrans g2)
   exact .andI (ha.eqTrans hc.eqSymm) (hb.eqTrans hd.eqSymm)
 
 theorem mag_pos_zero {a b c d : PTm k} (g2 : Γ ⊢[PRAAx] gcd c d ≐ one)
     (h : Γ ⊢[PRAAx] a * d ≐ b * c) (ha : Γ ⊢[PRAAx] a ≐ succ (pred a)) (hc : Γ ⊢[PRAAx] c ≐ zero) :
     Γ ⊢[PRAAx] Fm.bot := by
   have hd : Γ ⊢[PRAAx] d ≐ zero := by refine mul_cancel ha ?_; ipra_lc natEq h + 𝔞 b * natEq hc
-  have g0 := (LeanProofs.IPRA.DiophantineNumberTheory.GcdNormalize.congrGcd hc hd).eqTrans gcd_zero_zero
+  have g0 := (congrGcd hc hd).eqTrans (gcd_zero_right zero)
   exact succ_ne_zero' _ (g2.eqSymm.eqTrans g0)
 
 /-- Primitive natural pairs with `a d = b c` are equal, zero coordinates included. -/
@@ -122,8 +115,7 @@ theorem case_01 (ha : Γ ⊢[PRAAx] sa ≐ zero) (hc : Γ ⊢[PRAAx] sc ≐ zero
   have pd : Γ ⊢[PRAAx] le one md := le_congr hd (.eqRefl _) ldd
   have a0 : Γ ⊢[PRAAx] le ma zero := by ipra_le 𝔞 ma * sl pd + 𝔞 mb * 𝔞 mc using linear_combination eq
   have b0 : Γ ⊢[PRAAx] le mb zero := by ipra_le 𝔞 mb * sl pc + 𝔞 ma * 𝔞 md using linear_combination eq
-  have g0 := (LeanProofs.IPRA.DiophantineNumberTheory.GcdNormalize.congrGcd (le_zero_eq a0) (le_zero_eq b0)).eqTrans
-    gcd_zero_zero
+  have g0 := (congrGcd (le_zero_eq a0) (le_zero_eq b0)).eqTrans (gcd_zero_right zero)
   exact succ_ne_zero' _ (g1.eqSymm.eqTrans g0)
 
 /-- `s_b = 1`, `s_d = 0` is impossible. -/
@@ -137,8 +129,7 @@ theorem case_10 (ha : Γ ⊢[PRAAx] sa ≐ zero) (hc : Γ ⊢[PRAAx] sc ≐ zero
   have pb : Γ ⊢[PRAAx] le one mb := le_congr hb (.eqRefl _) lbb
   have d0 : Γ ⊢[PRAAx] le md zero := by ipra_le 𝔞 md * sl pa + 𝔞 mb * 𝔞 mc using linear_combination -eq
   have c0 : Γ ⊢[PRAAx] le mc zero := by ipra_le 𝔞 mc * sl pb + 𝔞 ma * 𝔞 md using linear_combination -eq
-  have g0 := (LeanProofs.IPRA.DiophantineNumberTheory.GcdNormalize.congrGcd (le_zero_eq c0) (le_zero_eq d0)).eqTrans
-    gcd_zero_zero
+  have g0 := (congrGcd (le_zero_eq c0) (le_zero_eq d0)).eqTrans (gcd_zero_right zero)
   exact succ_ne_zero' _ (g2.eqSymm.eqTrans g0)
 
 end Cases

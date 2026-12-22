@@ -20,7 +20,8 @@ Infrastructure for `analytic-number-theory/prime_distribution_ipra`, `paper/sect
 namespace LeanProofs.IPRA.AnalyticNumberTheory.CoprimeModulus
 
 open_ipra exports
-open LeanProofs.IPRA.DiophantineNumberTheory.QuarticStep (congrGcd)
+open LeanProofs.IPRA.Gcd (congrGcd)
+open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (coprime_mul_left coprime_factor_right)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -34,24 +35,19 @@ theorem two_le_of_ne {q : PTm n} (hq : Γ ⊢[PRAAx] le one q) (hne : Γ ⊢[PRA
   exact .botE _ (Prf.impE (hne.wk (ψ := le q one)) (le_antisymm Prf.hyp0 (hq.wk (ψ := le q one))))
 
 /-- `gcd(q, x) = 1` gives `gcd(x, q) = 1`, for `q ≥ 1` and any `x`. -/
-theorem cop_symm {x q : PTm n} (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (h : Γ ⊢[PRAAx] gcd q x ≐ one) :
-    Γ ⊢[PRAAx] gcd x q ≐ one := by
-  have g := gcd_pos_right (a := x) hq
-  have dg := gcd_dvd_at g
-  exact eq_one_of_dvd_one g (dvd_congr h (gcd_greatest' g (Prf.andE₂ dg) (Prf.andE₁ dg)))
+theorem cop_symm {x q : PTm n} (_hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (h : Γ ⊢[PRAAx] gcd q x ≐ one) :
+    Γ ⊢[PRAAx] gcd x q ≐ one :=
+  Gcd.coprime_symm h
 
 /-- `gcd(d, q) = gcd(e, q) = 1` gives `gcd(d e, q) = 1`, for `q ≥ 1`. -/
-theorem cop_mul {d e q : PTm n} (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (hd : Γ ⊢[PRAAx] gcd d q ≐ one)
+theorem cop_mul {d e q : PTm n} (_hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (hd : Γ ⊢[PRAAx] gcd d q ≐ one)
     (he : Γ ⊢[PRAAx] gcd e q ≐ one) : Γ ⊢[PRAAx] gcd (d * e) q ≐ one :=
-  cop_symm hq (coprime_mul hq (gcd_comm_one hq hd) (gcd_comm_one hq he))
+  coprime_mul_left hd he
 
 /-- `gcd(a i, q) = 1` gives `gcd(i, q) = 1`, for `q ≥ 1`. -/
-theorem cop_of_mul {a i q : PTm n} (hq : Γ ⊢[PRAAx] q ≐ succ (pred q))
-    (h : Γ ⊢[PRAAx] gcd (a * i) q ≐ one) : Γ ⊢[PRAAx] gcd i q ≐ one := by
-  have g := gcd_pos_right (a := i) hq
-  have dg := gcd_dvd_at g
-  have dai := dvd_congr (mul_comm _ _) (dvd_mul' g a (Prf.andE₁ dg))
-  exact eq_one_of_dvd_one g (dvd_congr h (gcd_greatest' g dai (Prf.andE₂ dg)))
+theorem cop_of_mul {a i q : PTm n} (_hq : Γ ⊢[PRAAx] q ≐ succ (pred q))
+    (h : Γ ⊢[PRAAx] gcd (a * i) q ≐ one) : Γ ⊢[PRAAx] gcd i q ≐ one :=
+  coprime_factor_right h
 
 /-- The coprimality indicator modulo a positive `q` is multiplicative. -/
 theorem cop_mul_bit {d e q : PTm n} (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) :

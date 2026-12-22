@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.Order
+import IPRADerivations.DiophantineNumberTheory.Coprime
 import IPRADerivations.Core.BoundedSums
 
 /-!
@@ -35,7 +35,7 @@ theorem rem_by_zero (z : PTm k) : Γ ⊢[PRAAx] rem z zero ≐ z := by
         Prf.hyp0
       have e0 : ((rem (var 0 : PTm (k + 1)) zero ≐ var 0) :: Γ.map Fm.shift) ⊢[PRAAx]
           eqb (succ (rem (var 0) zero)) zero ≐ zero :=
-        eqb_zero_of_gt (zero_lt_succ _)
+        eqb_of_ne (.impI (succ_ne_zero Prf.hyp0))
       exact (Prf.andE₂ (Division.div_mod_succ_no_carry (z := var 0) e0)).eqTrans (congrSucc ih)
   have h := Prf.allE z hall
   simpa only [Fm.subst_eq, subst_ap2, Syn.subst_var, Syn.inst_zero, ConciseIPRA.PTm.subst_zero] using h
@@ -52,10 +52,8 @@ theorem dvd_zero_any (d : PTm k) : Γ ⊢[PRAAx] dvd d zero := rem_zero _
 theorem gcd_dvd_all (a b : PTm k) : Γ ⊢[PRAAx] dvd (gcd a b) a ⋏ dvd (gcd a b) b := by
   refine .orE (zero_or_succ (gcd a b)) ?_ (gcd_dvd_at Prf.hyp0)
   have hg : ((gcd a b ≐ zero) :: Γ) ⊢[PRAAx] gcd a b ≐ zero := Prf.hyp0
-  have ha : ((gcd a b ≐ zero) :: Γ) ⊢[PRAAx] a ≐ zero := gcd_eq_zero hg
-  have hb : ((gcd a b ≐ zero) :: Γ) ⊢[PRAAx] b ≐ zero := by
-    refine .orE (zero_or_succ b) Prf.hyp0 ?_
-    exact succ_ne_zero' _ ((gcd_pos_right Prf.hyp0).eqSymm.eqTrans hg.wk)
+  have ha := gcd_eq_zero hg
+  have hb := Gcd.eq_zero_right hg
   exact .andI (dvd_congr_left hg.eqSymm (dvd_congr ha.eqSymm dvd_zero_zero))
     (dvd_congr_left hg.eqSymm (dvd_congr hb.eqSymm dvd_zero_zero))
 

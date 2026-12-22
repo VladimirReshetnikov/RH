@@ -1,11 +1,9 @@
-import IPRADerivations.Core.EuclidLemma
-import IPRADerivations.Core.Powers
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.Totient
 import IPRADerivations.Core.InductTactics
 import IPRADerivations.Core.RewriteTactics
 import IPRADerivations.Core.OrderCertificates
 import IPRADerivations.Core.EvalTactics
 import IPRADerivations.Core.Pigeonhole
-import IPRADerivations.Foundations.GcdSubstitution
 
 /-!
 # Multiplicative Prime-Band Separation, Pigeonhole Power Proximity, and Dilation Phase Windows in iPRA
@@ -16,7 +14,7 @@ lifted and generalized from the ordinary prime-band progression modules with zer
 1. **Coprime power distinctness and multiplicative band separation**:
    - `coprime_pow_right`, `unequal_coprime_powers`, `coprime_of_primes_lt`, `unequal_powers`:
      if `2 ≤ u`, `gcd(u, v) = 1`, and `1 ≤ a`, then `u^a ≠ v^b` (specializing to primes `p < q`).
-   - `apart`, `scale`, `multiple_coprime`, `multiple`, `separate_coprime`, `separate`,
+   - `apart`, `scale`, `apart_of_not_dvd`, `multiple_coprime`, `multiple`, `separate_coprime`, `separate`,
      `unique_in_band`: multiplicative `B/(B+1)` separation of `u · q^a` and `r · q^b` across
      arbitrary `q`-power bands and uniqueness of a prime `p ≤ B` inside any narrow window `[L, U]`
      with `B U < (B + 1) L`.
@@ -47,149 +45,41 @@ set_option maxHeartbeats 400000
 namespace LeanProofs.IPRA.DiophantineNumberTheory.PrimePowerProximity
 
 open_ipra exports
-open LeanProofs.IPRA.Foundations.GcdSubstitution (subst_gcd)
+open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (eq_one_of_coprime_dvd)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem dvd_of_eq' {d x w : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d))
-    (h : Γ ⊢[PRAAx] x ≐ d * w) : Γ ⊢[PRAAx] dvd d x :=
-  dvd_congr_left hd.eqSymm (dvd_of_eq (h.eqTrans (congrMul hd (.eqRefl _))))
-
-private theorem eq_of_dvd' {d x : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d))
-    (h : Γ ⊢[PRAAx] dvd d x) : Γ ⊢[PRAAx] x ≐ d * quo x d :=
-  (eq_of_dvd (dvd_congr_left hd h)).eqTrans (congrMul hd.eqSymm (congrAp2 quoF (.eqRefl _) hd.eqSymm))
-
-private theorem dvd_le' {d x : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d))
-    (h : Γ ⊢[PRAAx] dvd d x) (hx : Γ ⊢[PRAAx] x ≐ succ (pred x)) : Γ ⊢[PRAAx] le d x :=
-  le_congr hd.eqSymm (.eqRefl _) (dvd_le (dvd_congr_left hd h) hx)
-
-private theorem gcd_greatest' {a b d : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d))
-    (ha : Γ ⊢[PRAAx] dvd d a) (hb : Γ ⊢[PRAAx] dvd d b) : Γ ⊢[PRAAx] dvd d (gcd a b) :=
-  dvd_congr_left hd.eqSymm (gcd_greatest_at (dvd_congr_left hd ha) (dvd_congr_left hd hb))
-
-private theorem gcd_dvd' {a b : PTm n} (ha : Γ ⊢[PRAAx] a ≐ succ (pred a)) :
-    Γ ⊢[PRAAx] dvd (gcd a b) a ⋏ dvd (gcd a b) b :=
-  gcd_dvd_at (gcd_pos ha)
-
-private theorem dvd_trans' {d e z : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d))
-    (he : Γ ⊢[PRAAx] e ≐ succ (pred e)) (h₁ : Γ ⊢[PRAAx] dvd d e) (h₂ : Γ ⊢[PRAAx] dvd e z) :
-    Γ ⊢[PRAAx] dvd d z := by
-  refine dvd_of_eq' hd (w := quo e d * quo z e) ?_
-  ipra_lc natEq (eq_of_dvd' he h₂) + Groth.ι (IPRA.Q.mk Γ (quo z e)) * natEq (eq_of_dvd' hd h₁)
-
-private theorem eq_one_of_dvd_one {e : PTm n} (he : Γ ⊢[PRAAx] e ≐ succ (pred e))
-    (h : Γ ⊢[PRAAx] dvd e one) : Γ ⊢[PRAAx] e ≐ one :=
-  le_antisymm (dvd_le' he h (congrSucc (pred_succ zero).eqSymm)) (Common.one_le_of_pos he)
-
-private theorem dvd_self' {d : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) : Γ ⊢[PRAAx] dvd d d :=
-  dvd_of_eq' hd (w := one) ((mul_comm _ _).eqTrans (one_mul _)).eqSymm
-
-private theorem dvd_mul' {d x : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (c : PTm n)
-    (hx : Γ ⊢[PRAAx] dvd d x) : Γ ⊢[PRAAx] dvd d (x * c) :=
-  dvd_congr_left hd.eqSymm (dvd_mul c (dvd_congr_left hd hx))
-
-private theorem gauss' {m a y : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m))
-    (hg : Γ ⊢[PRAAx] gcd m a ≐ one) (h : Γ ⊢[PRAAx] dvd m (a * y)) : Γ ⊢[PRAAx] dvd m y := by
-  have w := eq_of_dvd (dvd_congr_left hm h)
-  refine dvd_congr_left hm.eqSymm ?_
-  refine .orE (bezout_at m a) ?_ ?_
-  · exact dvd_sub (dvd_of_eq (euclid_alg₁ Prf.hyp0 hg.wk w.wk hm.wk)) (dvd_of_eq (.eqRefl _))
-  · exact dvd_sub (dvd_of_eq (euclid_alg₂ Prf.hyp0 hg.wk w.wk hm.wk)) (dvd_of_eq (.eqRefl _))
-
-private theorem coprime_dvd_left' {u a b : PTm n} (hu : Γ ⊢[PRAAx] u ≐ succ (pred u))
-    (hua : Γ ⊢[PRAAx] dvd u a) (h : Γ ⊢[PRAAx] gcd a b ≐ one) : Γ ⊢[PRAAx] gcd u b ≐ one := by
-  have hd := gcd_pos (B := b) hu
-  have hdd := gcd_dvd' (b := b) hu
-  exact eq_one_of_dvd_one hd (dvd_congr h (gcd_greatest' hd (dvd_trans' hd hu (Prf.andE₁ hdd) hua)
-    (Prf.andE₂ hdd)))
-
-private theorem coprime_mul {a c c' : PTm n} (ha : Γ ⊢[PRAAx] a ≐ succ (pred a))
-    (h₁ : Γ ⊢[PRAAx] gcd a c ≐ one) (h₂ : Γ ⊢[PRAAx] gcd a c' ≐ one) :
-    Γ ⊢[PRAAx] gcd a (c * c') ≐ one := by
-  have hd := gcd_pos (B := c * c') ha
-  have hdd := gcd_dvd' (b := c * c') ha
-  have hdc := coprime_dvd_left' hd (Prf.andE₁ hdd) h₁
-  have hdc' := gauss' hd hdc (Prf.andE₂ hdd)
-  exact eq_one_of_dvd_one hd (dvd_congr h₂ (gcd_greatest' hd (Prf.andE₁ hdd) hdc'))
-
-private theorem eq_one_of_coprime_dvd {d y : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d))
-    (hg : Γ ⊢[PRAAx] gcd d y ≐ one) (hy : Γ ⊢[PRAAx] dvd d y) : Γ ⊢[PRAAx] d ≐ one :=
-  eq_one_of_dvd_one hd (dvd_congr hg (gcd_greatest' hd (dvd_self' hd) hy))
-
-private theorem gcd_comm_one {a b : PTm n} (hb : Γ ⊢[PRAAx] b ≐ succ (pred b))
-    (h : Γ ⊢[PRAAx] gcd a b ≐ one) : Γ ⊢[PRAAx] gcd b a ≐ one := by
-  have hd := gcd_pos (B := a) hb
-  have hdd := gcd_dvd' (b := a) hb
-  exact eq_one_of_dvd_one hd (dvd_congr h (gcd_greatest' hd (Prf.andE₂ hdd) (Prf.andE₁ hdd)))
 
 /-! ## Section 1: Coprime Powers and Multiplicative Band Separation -/
 
 /-- If `1 ≤ u` and `gcd(u, v) = 1`, then `gcd(u, v^b) = 1` for every exponent `b`. -/
 theorem coprime_pow_right (u v b : PTm n)
     (hu : Γ ⊢[PRAAx] le one u) (huv : Γ ⊢[PRAAx] gcd u v ≐ one) :
-    Γ ⊢[PRAAx] gcd u (pw v b) ≐ one := by
-  have hu_pos : Γ ⊢[PRAAx] u ≐ succ (pred u) := Common.pos_of_one_le hu
-  ipra_induct b using [Fm.subst_eq, subst_gcd, pw, subst_ap2, ConciseIPRA.PTm.subst_succ,
-    ConciseIPRA.PTm.subst_zero]
-  · have hg1 : Γ ⊢[PRAAx] gcd u one ≐ one :=
-      eq_one_of_dvd_one (gcd_pos (B := one) hu_pos) (gcd_dvd_at (gcd_pos (B := one) hu_pos)).andE₂
-    have h0 : Γ ⊢[PRAAx] pw v zero ≐ one := pw_zero v
-    ipra_rw [h0] using [subst_gcd]
-    exact hg1
-  · let Δs : List (Fm PTm (n + 1)) :=
-      (gcd (Syn.shift u) (pw (Syn.shift v) (var 0)) ≐ one) :: Γ.map Fm.shift
-    have ih : Δs ⊢[PRAAx] gcd (Syn.shift u) (pw (Syn.shift v) (var 0)) ≐ one := Prf.hyp0
-    have hu' : Δs ⊢[PRAAx] le one (Syn.shift u) := by
-      have hs := hu.shift
-      simp only [Fm.shift, subst_le, one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] at hs
-      exact hs.wk
-    have huv' : Δs ⊢[PRAAx] gcd (Syn.shift u) (Syn.shift v) ≐ one := by
-      have hs := huv.shift
-      simp only [Fm.shift, Fm.subst_eq, subst_gcd, one, ConciseIPRA.PTm.subst_succ,
-        ConciseIPRA.PTm.subst_zero] at hs
-      exact hs.wk
-    have hmul : Δs ⊢[PRAAx] gcd (Syn.shift u) (pw (Syn.shift v) (var 0) * Syn.shift v) ≐ one :=
-      coprime_mul (Common.pos_of_one_le hu') ih huv'
-    have hps : Δs ⊢[PRAAx] pw (Syn.shift v) (succ (var 0)) ≐ pw (Syn.shift v) (var 0) * Syn.shift v :=
-      pw_succ (Syn.shift v) (var 0)
-    ipra_rw [hps] using [subst_gcd]
-    exact hmul
+    Γ ⊢[PRAAx] gcd u (pw v b) ≐ one :=
+  AnalyticNumberTheory.Totient.coprime_pow (Common.pos_of_one_le hu) huv b
+
+private theorem coprime_not_dvd {d y : PTm n} (hd : Γ ⊢[PRAAx] le two d)
+    (h : Γ ⊢[PRAAx] gcd d y ≐ one) : Γ ⊢[PRAAx] neg (dvd d y) :=
+  .impI (lt_irrefl one _ (le_congr (.eqRefl two)
+    (eq_one_of_coprime_dvd (Common.pos_of_two_le hd).wk h.wk Prf.hyp0) hd.wk))
 
 /-- No positive power `u^a` (`a ≥ 1`) of an integer `u ≥ 2` can equal any power `v^b` of an
 integer `v` coprime to `u` (`gcd(u, v) = 1`). -/
 theorem unequal_coprime_powers (u v a b : PTm n)
     (hu2 : Γ ⊢[PRAAx] le two u) (huv : Γ ⊢[PRAAx] gcd u v ≐ one) (ha : Γ ⊢[PRAAx] le one a) :
     Γ ⊢[PRAAx] neg (pw u a ≐ pw v b) := by
-  have hu1 : Γ ⊢[PRAAx] le one u := le_trans Common.one_le_two hu2
-  have hu_pos : Γ ⊢[PRAAx] u ≐ succ (pred u) := Common.pos_of_one_le hu1
-  have ha_pos : Γ ⊢[PRAAx] a ≐ succ (pred a) := Common.pos_of_one_le ha
-  have hcop : Γ ⊢[PRAAx] gcd u (pw v b) ≐ one := coprime_pow_right u v b hu1 huv
+  have hu := Common.pos_of_two_le hu2
+  have hcop := coprime_pow_right u v b (le_trans Common.one_le_two hu2) huv
   have hfac : Γ ⊢[PRAAx] pw u a ≐ u * pw u (pred a) :=
-    (congrAp2 powF ha_pos (.eqRefl u)).eqTrans
+    (congrAp2 powF (Common.pos_of_one_le ha) (.eqRefl u)).eqTrans
       ((pw_succ u (pred a)).eqTrans (mul_comm _ _))
-  refine .impI ?_
-  let Δ : List (Fm PTm n) := (pw u a ≐ pw v b) :: Γ
-  have hdvd : Δ ⊢[PRAAx] dvd u (pw v b) :=
-    dvd_of_eq' (hu_pos.wk : Δ ⊢[PRAAx] _) (w := pw u (pred a))
-      (Prf.hyp0.eqSymm.eqTrans (hfac.wk : Δ ⊢[PRAAx] _))
-  have hu_eq1 : Δ ⊢[PRAAx] u ≐ one :=
-    eq_one_of_coprime_dvd (hu_pos.wk : Δ ⊢[PRAAx] _) (hcop.wk : Δ ⊢[PRAAx] _) hdvd
-  have h21 : Δ ⊢[PRAAx] le two one :=
-    le_congr (.eqRefl two) hu_eq1 (hu2.wk : Δ ⊢[PRAAx] _)
-  exact not_succ_le_self zero _ (by ipra_le sl h21)
+  have div := dvd_of_eq' hu (w := pw u (pred a)) hfac
+  exact .impI (.impE (coprime_not_dvd hu2 hcop).wk (dvd_congr Prf.hyp0 div.wk))
 
 /-- Any two primes `p < q` are coprime (`gcd(p, q) = 1`). -/
 theorem coprime_of_primes_lt (p q : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hq : Γ ⊢[PRAAx] prime q) (h : Γ ⊢[PRAAx] lt p q) :
-    Γ ⊢[PRAAx] gcd p q ≐ one := by
-  have hp1 : Γ ⊢[PRAAx] le one p := le_trans Common.one_le_two hp.andE₁
-  have hq1 : Γ ⊢[PRAAx] le one q := le_trans Common.one_le_two hq.andE₁
-  have hp_pos : Γ ⊢[PRAAx] p ≐ succ (pred p) := Common.pos_of_one_le hp1
-  have hq_pos : Γ ⊢[PRAAx] q ≐ succ (pred q) := Common.pos_of_one_le hq1
-  have hrem : Γ ⊢[PRAAx] rem p q ≐ p := (Division.div_mod_of_lt hq_pos h).andE₂
-  have hnd : Γ ⊢[PRAAx] neg (dvd q p) :=
-    .impI (succ_ne_zero ((hp_pos.wk.eqSymm.eqTrans hrem.wk.eqSymm).eqTrans Prf.hyp0))
-  exact gcd_comm_one hp_pos (gcd_prime hq hnd)
+    Γ ⊢[PRAAx] gcd p q ≐ one :=
+  Gcd.gcd_distinct_primes hp hq (Common.ne_of_lt h)
 
 /-- Distinct primes `p < q` have disjoint powers `p^a ≠ q^b` whenever `1 ≤ a`. -/
 theorem unequal_powers (p q a b : PTm n)
@@ -212,56 +102,33 @@ theorem scale (B x y c : PTm n) (h : Γ ⊢[PRAAx] apart B x y) :
   · refine .orI₂ ?_
     ipra_le 𝔞 c * sl r
 
-/-- Any `1 ≤ u ≤ B` coprime to `r ≥ 2` (`gcd(u, r) = 1`) is `B`-apart from every multiple `r * k`. -/
-theorem multiple_coprime (u r B k : PTm n)
-    (hu1 : Γ ⊢[PRAAx] le one u) (hr : Γ ⊢[PRAAx] le two r)
-    (hcop : Γ ⊢[PRAAx] gcd u r ≐ one) (cap : Γ ⊢[PRAAx] le u B) :
-    Γ ⊢[PRAAx] apart B u (r * k) := by
-  have hr_pos : Γ ⊢[PRAAx] r ≐ succ (pred r) :=
-    Common.pos_of_one_le (le_trans Common.one_le_two hr)
-  have hu_pos : Γ ⊢[PRAAx] u ≐ succ (pred u) := Common.pos_of_one_le hu1
-  have hrcop : Γ ⊢[PRAAx] gcd r u ≐ one := gcd_comm_one hr_pos hcop
-  have div : Γ ⊢[PRAAx] dvd r (r * k) := dvd_mul' hr_pos k (dvd_self' hr_pos)
-  have miss : Γ ⊢[PRAAx] neg (r * k ≐ u) := by
-    refine .impI ?_
-    let Δ : List (Fm PTm n) := (r * k ≐ u) :: Γ
-    have hdu : Δ ⊢[PRAAx] dvd r u := dvd_congr Prf.hyp0 (div.wk : Δ ⊢[PRAAx] _)
-    have hr1 : Δ ⊢[PRAAx] r ≐ one :=
-      eq_one_of_coprime_dvd (hr_pos.wk : Δ ⊢[PRAAx] _) (hrcop.wk : Δ ⊢[PRAAx] _) hdu
-    have h21 : Δ ⊢[PRAAx] le two one := le_congr (.eqRefl two) hr1 (hr.wk : Δ ⊢[PRAAx] _)
-    exact not_succ_le_self zero _ (by ipra_le sl h21)
+private theorem apart_of_ne {u x B : PTm n} (miss : Γ ⊢[PRAAx] neg (x ≐ u))
+    (cap : Γ ⊢[PRAAx] le u B) : Γ ⊢[PRAAx] apart B u x := by
   ipra_cases (Order.lt_or_gt_of_ne miss) as [lo, hi] with [cap]
   · refine .orI₂ ?_
     ipra_le (𝔞 B + 1) * sl lo + sl cap + 1
   · refine .orI₁ ?_
     ipra_le 𝔞 B * sl hi + sl cap
+
+/-- If `r ≥ 2` does not divide `u ≤ B`, every multiple of `r` is separated from `u`. -/
+theorem apart_of_not_dvd {u r B : PTm n} (k : PTm n) (hr : Γ ⊢[PRAAx] le two r)
+    (miss : Γ ⊢[PRAAx] neg (dvd r u)) (cap : Γ ⊢[PRAAx] le u B) :
+    Γ ⊢[PRAAx] apart B u (r * k) :=
+  let div := dvd_of_eq' (Common.pos_of_two_le hr) (w := k) (.eqRefl (r * k))
+  apart_of_ne (.impI (.impE miss.wk (dvd_congr Prf.hyp0 div.wk))) cap
+
+/-- Any `1 ≤ u ≤ B` coprime to `r ≥ 2` is `B`-apart from every multiple `r * k`. -/
+theorem multiple_coprime (u r B k : PTm n)
+    (_hu1 : Γ ⊢[PRAAx] le one u) (hr : Γ ⊢[PRAAx] le two r)
+    (hcop : Γ ⊢[PRAAx] gcd u r ≐ one) (cap : Γ ⊢[PRAAx] le u B) :
+    Γ ⊢[PRAAx] apart B u (r * k) :=
+  apart_of_not_dvd k hr (coprime_not_dvd hr (Gcd.coprime_symm hcop)) cap
 
 /-- Any prime `p ≤ B` is `B`-apart from every multiple `r * k` of `r ≥ 2` with `r ≠ p`. -/
 theorem multiple (p r B k : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hr : Γ ⊢[PRAAx] le two r) (ne : Γ ⊢[PRAAx] neg (r ≐ p)) (cap : Γ ⊢[PRAAx] le p B) :
-    Γ ⊢[PRAAx] apart B p (r * k) := by
-  have h := Common.pos_of_one_le (le_trans (Common.one_le_succ one) hr)
-  have div := dvd_mul' h k (dvd_self' h)
-  have miss : Γ ⊢[PRAAx] neg (r * k ≐ p) :=
-    .impI (ne.wk.impE (prime_eq_of_dvd hp.wk hr.wk (dvd_congr Prf.hyp0 div.wk)))
-  ipra_cases (Order.lt_or_gt_of_ne miss) as [lo, hi] with [cap]
-  · refine .orI₂ ?_
-    ipra_le (𝔞 B + 1) * sl lo + sl cap + 1
-  · refine .orI₁ ?_
-    ipra_le 𝔞 B * sl hi + sl cap
-
-private theorem lift_prime_band (p r B q a b : PTm n) (hp : Γ ⊢[PRAAx] prime p)
-    (hr : Γ ⊢[PRAAx] le two r) (ne : Γ ⊢[PRAAx] neg (r ≐ p))
-    (cap : Γ ⊢[PRAAx] le p B) (hab : Γ ⊢[PRAAx] le a b) :
-    Γ ⊢[PRAAx] apart B (p * pw q a) (r * pw q b) := by
-  have h := scale _ _ _ (pw q a) (multiple _ _ _ (pw q (monus b a)) hp hr ne cap)
-  have e : Γ ⊢[PRAAx] r * pw q b ≐ r * pw q (monus b a) * pw q a := by
-    refine (congrMul (.eqRefl _) ((congrAp2 powF (eq_add_of_le hab) (.eqRefl q)).eqTrans
-      (pw_add _ _ _))).eqTrans ?_
-    ipra_ring
-  unfold apart at h ⊢
-  ipra_rw [e]
-  exact h
+    Γ ⊢[PRAAx] apart B p (r * k) :=
+  apart_of_not_dvd k hr (.impI (ne.wk.impE (prime_eq_of_dvd hp.wk hr.wk Prf.hyp0))) cap
 
 private theorem lift_coprime_band (u r B q a b : PTm n)
     (hu1 : Γ ⊢[PRAAx] le one u) (hr : Γ ⊢[PRAAx] le two r)
@@ -286,8 +153,7 @@ theorem separate_coprime (u r B q a b : PTm n)
     Γ ⊢[PRAAx] apart B (u * pw q a) (r * pw q b) := by
   have hu1 : Γ ⊢[PRAAx] le one u := le_trans Common.one_le_two hu
   have hr1 : Γ ⊢[PRAAx] le one r := le_trans Common.one_le_two hr
-  have hr_pos : Γ ⊢[PRAAx] r ≐ succ (pred r) := Common.pos_of_one_le hr1
-  have hrcop : Γ ⊢[PRAAx] gcd r u ≐ one := gcd_comm_one hr_pos hcop
+  have hrcop := Gcd.coprime_symm hcop
   ipra_cases (le_total a b) as [l, r'] with [hu, hu1, hr, hr1, hcop, hrcop, cu, cr]
   · exact lift_coprime_band u r B q a b hu1 hr hcop cu l
   · exact .orE (lift_coprime_band r u B q b a hr1 hu hrcop cr r')
@@ -298,11 +164,8 @@ theorem separate_coprime (u r B q a b : PTm n)
 theorem separate (p r B q a b : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hr : Γ ⊢[PRAAx] prime r) (ne : Γ ⊢[PRAAx] neg (r ≐ p))
     (cp : Γ ⊢[PRAAx] le p B) (cr : Γ ⊢[PRAAx] le r B) :
-    Γ ⊢[PRAAx] apart B (p * pw q a) (r * pw q b) := by
-  ipra_cases (le_total a b) as [l, r'] with [hp, hr, ne, cp, cr]
-  · exact lift_prime_band _ _ _ _ _ _ hp hr.andE₁ ne cp l
-  · exact .orE (lift_prime_band _ _ _ q b a hr hp.andE₁ (Order.ne_symm ne) cr r')
-      (.orI₂ Prf.hyp0) (.orI₁ Prf.hyp0)
+    Γ ⊢[PRAAx] apart B (p * pw q a) (r * pw q b) :=
+  separate_coprime p r B q a b hp.andE₁ hr.andE₁ (Gcd.gcd_distinct_primes hp hr (Order.ne_symm ne)) cp cr
 
 /-- Inside any scaled multiplicative window `[L, U]` of relative width `B U < (B + 1) L`, at most
 one prime `p ≤ B` can appear among all `q`-power band translates `p · q^a · s`. -/

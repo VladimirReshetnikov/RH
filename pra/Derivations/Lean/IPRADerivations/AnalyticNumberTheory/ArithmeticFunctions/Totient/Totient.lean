@@ -57,15 +57,8 @@ theorem coprime_pow {j p : PTm n} (hj : Γ ⊢[PRAAx] j ≐ succ (pred j)) (h : 
     · have hd := gcd_pos (B := pw p zero) hj
       have hdd := gcd_dvd' (b := pw p zero) hj
       exact eq_one_of_dvd_one hd (dvd_congr (pw_zero _) (Prf.andE₂ hdd))
-    · have hj' := Common.pos_shift hj
-      have h' := Gcd.shift_coprime h
-      have c := coprime_mul (c := pw (Syn.shift p) (var 0)) (c' := Syn.shift p) hj'.wk Prf.hyp0 h'.wk
-      have hd := gcd_pos (Γ := (gcd (Syn.shift j) (pw (Syn.shift p) (var 0)) ≐ one) :: Γ.map Fm.shift)
-        (B := pw (Syn.shift p) (succ (var 0))) hj'.wk
-      have hdd := gcd_dvd' (Γ := (gcd (Syn.shift j) (pw (Syn.shift p) (var 0)) ≐ one) :: Γ.map Fm.shift)
-        (b := pw (Syn.shift p) (succ (var 0))) hj'.wk
-      refine eq_one_of_dvd_one hd (dvd_congr c (gcd_greatest' hd (Prf.andE₁ hdd) ?_))
-      exact dvd_congr (pw_succ _ _) (Prf.andE₂ hdd)
+    · exact (Gcd.congrGcd (.eqRefl (Syn.shift j)) (pw_succ (Syn.shift p) (var 0))).eqTrans
+        (coprime_mul (Common.pos_shift hj).wk Prf.hyp0 (Gcd.shift_coprime h).wk)
   have h2 := Prf.allE m hall
   simp only [Fm.subst_eq, subst_ex2, subst_ap2, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift,
     ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] at h2

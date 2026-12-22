@@ -114,11 +114,31 @@ alias le_of_sq_le := Common.le_of_sq_le
 theorem sq_inj {x y : PTm n} (h : Γ ⊢[PRAAx] x * x ≐ y * y) : Γ ⊢[PRAAx] x ≐ y :=
   Common.eq_of_sq_eq h
 
-theorem gcd_comm_one {a b : PTm n} (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) (h : Γ ⊢[PRAAx] gcd a b ≐ one) :
-    Γ ⊢[PRAAx] gcd b a ≐ one := by
-  have hd := gcd_pos (B := a) hb
-  have hdd := gcd_dvd' (b := a) hb
-  exact eq_one_of_dvd_one hd (dvd_congr h (gcd_greatest' hd (Prf.andE₂ hdd) (Prf.andE₁ hdd)))
+theorem gcd_comm_one {a b : PTm n} (_hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) (h : Γ ⊢[PRAAx] gcd a b ≐ one) :
+    Γ ⊢[PRAAx] gcd b a ≐ one :=
+  Gcd.coprime_symm h
+
+/-- Coprimality passes to a product even when the fixed argument is zero.
+In this case each factor is one. -/
+theorem coprime_mul_right {a x y : PTm n} (hx : Γ ⊢[PRAAx] gcd a x ≐ one)
+    (hy : Γ ⊢[PRAAx] gcd a y ≐ one) : Γ ⊢[PRAAx] gcd a (x*y) ≐ one := by
+  refine .orE (zero_or_succ a) ?_ (coprime_mul Prf.hyp0 hx.wk hy.wk)
+  have h : ((a ≐ zero) :: Γ) ⊢[PRAAx] a ≐ zero := Prf.hyp0
+  have e (b : PTm n) := (Gcd.congrGcd h (.eqRefl b)).eqTrans (Gcd.gcd_zero_left b)
+  exact (e (x*y)).eqTrans
+    ((congrMul ((e x).eqSymm.eqTrans hx.wk) ((e y).eqSymm.eqTrans hy.wk)).eqTrans (one_mul one))
+
+theorem coprime_mul_left {x y b : PTm n} (hx : Γ ⊢[PRAAx] gcd x b ≐ one)
+    (hy : Γ ⊢[PRAAx] gcd y b ≐ one) : Γ ⊢[PRAAx] gcd (x*y) b ≐ one :=
+  Gcd.coprime_symm (coprime_mul_right (Gcd.coprime_symm hx) (Gcd.coprime_symm hy))
+
+/-- A factor of a product coprime to `b` is also coprime to `b`, even at zero. -/
+theorem coprime_factor_right {x y b : PTm n} (h : Γ ⊢[PRAAx] gcd (x * y) b ≐ one) :
+    Γ ⊢[PRAAx] gcd y b ≐ one := by
+  refine .orE (zero_or_succ y) ?_ ?_
+  · have e : (y ≐ zero) :: Γ ⊢[PRAAx] y ≐ zero := Prf.hyp0
+    exact (Gcd.congrGcd (e.eqTrans (mul_eq_zero_of_right e).eqSymm) (.eqRefl b)).eqTrans h.wk
+  · exact coprime_dvd_left Prf.hyp0 (dvd_of_eq' Prf.hyp0 (w := x) (mul_comm _ _)) h.wk
 
 /-- A factor of a positive number is positive. -/
 theorem pos_of_eq_mul {x e q : PTm n} (hx : Γ ⊢[PRAAx] x ≐ succ (pred x)) (h : Γ ⊢[PRAAx] x ≐ e * q) :

@@ -21,27 +21,19 @@ namespace LeanProofs.IPRA.DiophantineNumberTheory.GcdNormalize
 
 open_ipra exports
 open LeanProofs.IPRA.DiophantineNumberTheory.GcdList (gv gv_zero gv_succ gv_dvd gv_greatest gv_eq_zero)
-open LeanProofs.IPRA.Signum (sg)
 open LeanProofs.IPRA.Combinatorics.Binomial (pos_mul)
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}
 
-theorem congrGcd {a a' b b' : PTm k} (h₁ : Γ ⊢[PRAAx] a ≐ a') (h₂ : Γ ⊢[PRAAx] b ≐ b') :
-    Γ ⊢[PRAAx] gcd a b ≐ gcd a' b' := by
-  have h := Prf.eqCongr (Γ := Γ) (gcd (var 0) (var 1) : PTm 2) (σ := ![a, b]) (σ' := ![a', b'])
-    (fun j => by fin_cases j <;> assumption)
-  simp only [subst_ex2, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, ConciseIPRA.PTm.subst_succ] at h
-  exact h
+export LeanProofs.IPRA.Gcd (congrGcd)
 
 theorem quo_le_of {x g q : PTm k} (hg : Γ ⊢[PRAAx] g ≐ succ (pred g)) (h : Γ ⊢[PRAAx] x ≐ g * q) :
     Γ ⊢[PRAAx] le q x := by
   have e := natEq h; have eg := natEq hg
   ipra_le 𝔞 (pred g) * 𝔞 q using linear_combination e + 𝔞 q * eg
 
-theorem gcd_zero_zero : Γ ⊢[PRAAx] gcd (zero : PTm k) zero ≐ zero := by
-  ipra_lc natEq (ex_succ zero ![(zero : PTm k), zero]) +
-    𝔞 (sg (ey zero ![(zero : PTm k), zero])) * natEq (ey_zero (zero : PTm k) zero) +
-    𝔞 (monus one (sg (ey zero ![(zero : PTm k), zero]))) * natEq (ex_zero (zero : PTm k) zero)
+theorem gcd_zero_zero : Γ ⊢[PRAAx] gcd (zero : PTm k) zero ≐ zero :=
+  Gcd.gcd_zero_right zero
 
 /-- The gcd of a zero vector is `0`. -/
 theorem gv_all_zero (f : PTm 2) {N x : PTm k}

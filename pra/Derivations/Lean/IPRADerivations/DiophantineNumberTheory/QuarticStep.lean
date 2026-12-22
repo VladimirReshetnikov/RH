@@ -47,12 +47,7 @@ theorem Cont.apply {z x' y' z' : PTm n} {φ : Fm PTm n} (k : Cont Γ z φ) (hs :
 
 /-! ## Small facts -/
 
-theorem congrGcd {a a' b b' : PTm n} (h₁ : Γ ⊢[PRAAx] a ≐ a') (h₂ : Γ ⊢[PRAAx] b ≐ b') :
-    Γ ⊢[PRAAx] gcd a b ≐ gcd a' b' := by
-  have h := Prf.eqCongr (Γ := Γ) (gcd (var 0) (var 1) : PTm 2) (σ := ![a, b]) (σ' := ![a', b'])
-    (fun j => by fin_cases j <;> assumption)
-  simp only [subst_ex2, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, ConciseIPRA.PTm.subst_succ] at h
-  exact h
+export LeanProofs.IPRA.Gcd (congrGcd)
 
 theorem coprime_sq {a b : PTm n} (ha : Γ ⊢[PRAAx] a ≐ succ (pred a)) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b))
     (h : Γ ⊢[PRAAx] gcd a b ≐ one) : Γ ⊢[PRAAx] gcd (a * a) (b * b) ≐ one := by

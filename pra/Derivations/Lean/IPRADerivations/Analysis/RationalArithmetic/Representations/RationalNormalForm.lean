@@ -22,20 +22,12 @@ open LeanProofs.IPRA.Analysis.RationalSupMetric (numeratorOf denominatorOf ratio
 open LeanProofs.IPRA.IntOrder (zabs)
 open LeanProofs.IPRA.DiophantineNumberTheory
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime
-open LeanProofs.IPRA.AnalyticNumberTheory.Order (gcd_pos_right)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem gcd_symmetric (a D : PTm n) (hD : Γ ⊢[PRAAx] le one D) :
-    Γ ⊢[PRAAx] gcd a D ≐ gcd D a := by
-  have hd := positive_form hD
-  have g := gcd_pos_right (a := a) hd
-  have h := Foundations.ChineseRemainder.gcd_pos (B := a) hd
-  have dg := gcd_dvd_at g
-  have dh := gcd_dvd_at h
-  exact le_antisymm
-    (dvd_le' g (gcd_greatest' g (Prf.andE₂ dg) (Prf.andE₁ dg)) h)
-    (dvd_le' h (gcd_greatest' h (Prf.andE₂ dh) (Prf.andE₁ dh)) g)
+theorem gcd_symmetric (a D : PTm n) (_hD : Γ ⊢[PRAAx] le one D) :
+    Γ ⊢[PRAAx] gcd a D ≐ gcd D a :=
+  Gcd.gcd_comm a D
 
 theorem reduced_parts_disjoint (a : ZT n) (D : PTm n) :
     Γ ⊢[PRAAx] ((reducedNumerator a D).pos ≐ zero) ⋎ ((reducedNumerator a D).neg ≐ zero) := by

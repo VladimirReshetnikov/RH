@@ -31,10 +31,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-! ## Tuples -/
 
-theorem congrPairT {a a' b b' : PTm n} (h₁ : Γ ⊢[PRAAx] a ≐ a') (h₂ : Γ ⊢[PRAAx] b ≐ b') :
-    Γ ⊢[PRAAx] pairT a b ≐ pairT a' b' := by
-  unfold pairT
-  exact congrAdd (congrMul (congrAdd h₁ h₂) (congrAdd h₁ h₂)) h₁
+export LeanProofs.IPRA (congrPairT)
 
 /-- The code of an `m`-tuple, by nested pairs. -/
 def tup : {m : ℕ} → (Fin m → PTm n) → PTm n
