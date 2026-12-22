@@ -17,8 +17,9 @@ These are the group algebra norms of the literal residual and certificate.
 The conclusion uses the Gaussian norm `|Re| + |Im|` of the ordinary
 weighted table `A_M` at the quartic character:
 
-    E ≤ D · (b p φ(p)) · (‖Â_M‖₁ + 4p · w_(N+1))    for N ≤ M.
+    E ≤ D · (b p φ(p)) · (‖Â_M‖₁ + 2m · w_(N+1))    for N ≤ M.
 
+The real and imaginary components each contribute one class of size `m`.
 The unit-weighted means needed by the regularization follow from the quartic
 orthogonality theorem. Both components therefore have the same scale
 `regKt p b = b p φ(p)`.
@@ -118,20 +119,31 @@ private theorem quartic_norm_triangle (u v : Fin 4 → PTm k) :
   exact le_congr (.eqRefl _) ((gauss_ring_assoc4 _ _ _ _).eqSymm.eqTrans (gauss_ring_swap _ _ _ _))
     (Common.add_le_add re im)
 
-/-- If the test passes at `N`, it bounds the Gaussian norm at every `M ≥ N` with the quartic tail error. -/
+/-- A passing test controls all later truncations with tail factor `2m = (p − 1)/2`. -/
+theorem quartic_certified_lower_count (vp vm : PTm 2) (c D E : PTm k) {N M p m a b K a' b' v : PTm k}
+    (hp : Γ ⊢[PRAAx] Primes.prime p) (hpm : Γ ⊢[PRAAx] p ≐ qchP m) (hNM : Γ ⊢[PRAAx] le N M)
+    (hV : Γ ⊢[PRAAx] le (succ zero) (gaNorm vp vm p v))
+    (hT : Γ ⊢[PRAAx] le
+      (D * quarticResidualNorm vp vm c p (regPar N p (pairT K (pairT a' b')) a b) v + gaNorm vp vm p v * E) (D * c)) :
+    Γ ⊢[PRAAx] le E (D * regKt p b *
+      (quarticTableNorm rwG p m (pairT K (pairT a' b')) M + two * m * rootWeight K a' b' (succ N))) := by
+  let y := pairT K (pairT a' b')
+  have tail := quartic_eval_cauchy_count hp hpm hNM K a' b'
+  have hNorm : Γ ⊢[PRAAx] le (quarticTableNorm rwG p m y N)
+      (quarticTableNorm rwG p m y M + two * m * rootWeight K a' b' (succ N)) :=
+    le_trans (quartic_norm_triangle (quarticTableValues rwG p m y M) (quarticTableValues rwG p m y N))
+      (add_le_add_left _ tail)
+  exact le_trans (quartic_cert_value vp vm c D E hp hpm hV hT) (mul_le_mul_left _ hNorm)
+
+/-- The residual certificate with the original factor `4p`. -/
 theorem quartic_certified_lower (vp vm : PTm 2) (c D E : PTm k) {N M p m a b K a' b' v : PTm k}
     (hp : Γ ⊢[PRAAx] Primes.prime p) (hpm : Γ ⊢[PRAAx] p ≐ qchP m) (hNM : Γ ⊢[PRAAx] le N M)
     (hV : Γ ⊢[PRAAx] le (succ zero) (gaNorm vp vm p v))
     (hT : Γ ⊢[PRAAx] le
       (D * quarticResidualNorm vp vm c p (regPar N p (pairT K (pairT a' b')) a b) v + gaNorm vp vm p v * E) (D * c)) :
     Γ ⊢[PRAAx] le E (D * regKt p b *
-      (quarticTableNorm rwG p m (pairT K (pairT a' b')) M + num 4 * p * rootWeight K a' b' (succ N))) := by
-  let y := pairT K (pairT a' b')
-  have tail := quartic_eval_cauchy hp hpm hNM K a' b'
-  have hNorm : Γ ⊢[PRAAx] le (quarticTableNorm rwG p m y N)
-      (quarticTableNorm rwG p m y M + num 4 * p * rootWeight K a' b' (succ N)) :=
-    le_trans (quartic_norm_triangle (quarticTableValues rwG p m y M) (quarticTableValues rwG p m y N))
-      (add_le_add_left _ tail)
-  exact le_trans (quartic_cert_value vp vm c D E hp hpm hV hT) (mul_le_mul_left _ hNorm)
+      (quarticTableNorm rwG p m (pairT K (pairT a' b')) M + num 4 * p * rootWeight K a' b' (succ N))) :=
+  le_trans (quartic_certified_lower_count vp vm c D E (K := K) (a' := a') (b' := b') hp hpm hNM hV hT)
+    (mul_le_mul_left _ (add_le_add_left _ (mul_le_mul_right _ (quartic_count_le_budget hpm))))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH
