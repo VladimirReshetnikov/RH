@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Distances.Scalar.RationalSupMetric
 import IPRADerivations.DiophantineNumberTheory.MinkowskiRationalScaling
 import IPRADerivations.DiophantineNumberTheory.MinkowskiBoxUnion
 import IPRADerivations.Core.BinderTactics

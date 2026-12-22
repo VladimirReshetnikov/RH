@@ -1,4 +1,7 @@
-import IPRADerivations.Analysis.RationalArithmetic.Distances.Scalar.RationalSupMetric
+import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalCode
+import IPRADerivations.Core.IntOrder
+import IPRADerivations.Core.CongruenceTactic
+import IPRADerivations.Core.BoundedSums
 
 /-!
 # Actual least minimization of independently denominated signed rationals
@@ -17,7 +20,6 @@ namespace LeanProofs.IPRA.Analysis.RationalArgmin
 
 open_ipra
 open LeanProofs.IPRA.Analysis.RationalSupMetric (numeratorOf denominatorOf)
-open LeanProofs.IPRA.AnalyticNumberTheory.Totatives (sg_lt sg_le)
 open LeanProofs.IPRA.Signum (sg)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -34,7 +36,7 @@ ipra_subst rationalLE
 ipra_subst rationalEq
 
 theorem denominator_positive (a : PTm n) : Γ ⊢[PRAAx] le one (denominatorOf a) :=
-  (succ_monus_succ zero _).eqTrans (zero_le _)
+  RationalSupMetric.denominatorOf_positive a
 
 theorem reflexive (a : PTm n) : Γ ⊢[PRAAx] rationalLE a a := le_refl _
 theorem total (a b : PTm n) : Γ ⊢[PRAAx] rationalLE a b ⋎ rationalLE b a := le_total _ _
@@ -88,6 +90,15 @@ theorem rationalEq_congr {a a' b b' : PTm n} (ha : Γ ⊢[PRAAx] a ≐ a')
     (hb : Γ ⊢[PRAAx] b ≐ b') (h : Γ ⊢[PRAAx] rationalEq a b) :
     Γ ⊢[PRAAx] rationalEq a' b' := (left_congr ha hb).eqSymm.eqTrans (h.eqTrans (left_congr hb ha))
 
+/-- The same comparison bit selects both an index and a recoded rational. -/
+theorem comparison_zero {a b : PTm n} (h : Γ ⊢[PRAAx] rationalLE a b) :
+    Γ ⊢[PRAAx] sg (monus (left a b) (left b a)) ≐ zero :=
+  (Common.congrSg h).eqTrans Signum.sg_zero
+
+theorem comparison_one {a b : PTm n} (h : Γ ⊢[PRAAx] lt (left b a) (left a b)) :
+    Γ ⊢[PRAAx] sg (monus (left a b) (left b a)) ≐ one :=
+  Common.sg_of_one_le (Common.one_le_monus_of_lt _ _ h)
+
 def value (v : PR 2) (i x : PTm n) : PTm n := ap2 v i x
 ipra_subst value
 
@@ -101,7 +112,7 @@ ipra_subst choose
 
 theorem choose_old (v : PR 2) (i j x : PTm n) (h : Γ ⊢[PRAAx] rationalLE (value v i x) (value v j x)) :
     Γ ⊢[PRAAx] choose v i j x ≐ i := by
-  have bit : Γ ⊢[PRAAx] better v i j x ≐ zero := sg_le h
+  have bit : Γ ⊢[PRAAx] better v i j x ≐ zero := RationalArgmin.comparison_zero h
   unfold choose
   exact (congrAdd (congrMul bit (.eqRefl _)) (congrMul (congrMonus (.eqRefl _) bit) (.eqRefl _))).eqTrans
     ((congrAdd (zero_mul j) (congrMul (monus_zero one) (.eqRefl i))).eqTrans
@@ -110,7 +121,7 @@ theorem choose_old (v : PR 2) (i j x : PTm n) (h : Γ ⊢[PRAAx] rationalLE (val
 theorem choose_new (v : PR 2) (i j x : PTm n)
     (h : Γ ⊢[PRAAx] lt (left (value v j x) (value v i x)) (left (value v i x) (value v j x))) :
     Γ ⊢[PRAAx] choose v i j x ≐ j := by
-  have bit : Γ ⊢[PRAAx] better v i j x ≐ one := sg_lt h
+  have bit : Γ ⊢[PRAAx] better v i j x ≐ one := RationalArgmin.comparison_one h
   unfold choose
   exact (congrAdd (congrMul bit (.eqRefl _)) (congrMul (congrMonus (.eqRefl _) bit) (.eqRefl _))).eqTrans
     ((congrAdd (one_mul _) (congrMul (monus_self _) (.eqRefl _))).eqTrans (by ipra_ring))

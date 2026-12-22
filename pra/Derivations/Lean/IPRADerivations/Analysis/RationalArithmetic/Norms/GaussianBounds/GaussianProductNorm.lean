@@ -116,7 +116,7 @@ theorem selected_in_list (R z N A B C : PTm n) (hN : Γ ⊢[PRAAx] le one N)
   lt_of_lt_of_le (selected_range R z N A B C hN h) hR
 
 theorem square_positive (D : PTm n) (hD : Γ ⊢[PRAAx] le one D) : Γ ⊢[PRAAx] le one (D*D) :=
-  le_congr (one_mul one) (.eqRefl _) (AnalyticNumberTheory.PhiLower.le_mul_mono hD hD)
+  le_congr (one_mul one) (.eqRefl _) (Common.mul_le_mul hD hD)
 
 theorem denominator_guard (R z C N : PTm n) (hC : Γ ⊢[PRAAx] le one C) :
     Γ ⊢[PRAAx] RationalProductWitness.denominatorGuard denominatorBody N (data R z C) := by

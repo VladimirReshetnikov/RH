@@ -1,4 +1,6 @@
-import IPRADerivations.Analysis.Names.Aggregation.AggregateChain
+import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalCode
+import IPRADerivations.Core.IntOrder
+import IPRADerivations.Core.CongruenceTactic
 import IPRADerivations.Core.OrderCertificates
 
 /-!
@@ -18,10 +20,9 @@ namespace LeanProofs.IPRA.Analysis.RationalValueBounds
 
 open_ipra
 open LeanProofs.IPRA.Analysis.RationalSupMetric
-open LeanProofs.IPRA.Foundations.GapDecision
-open LeanProofs.IPRA.Probability.Variance (ad)
+open LeanProofs.IPRA.IntOrder (zabs zabs_congr zabs_neg subst_zabs)
+open LeanProofs.IPRA.Common (ad)
 open LeanProofs.IPRA.Probability.MedianWeighted (ad_le_of ad_mul le_add_ad)
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -45,8 +46,8 @@ ipra_subst upper
 
 ipra_subst radius [↓subst_zabs]
 
-theorem denominator_positive (a : PTm n) : Γ ⊢[PRAAx] le one (denominatorOf a) := by
-  exact (succ_monus_succ zero _).eqTrans (zero_le _)
+theorem denominator_positive (a : PTm n) : Γ ⊢[PRAAx] le one (denominatorOf a) :=
+  RationalSupMetric.denominatorOf_positive a
 
 alias positive_cancel := Common.mul_cancel_le
 
@@ -137,7 +138,7 @@ theorem upper_mono (a b A B C D : PTm n) (hB : Γ ⊢[PRAAx] le one B)
 /-- Keep the numerator while decreasing the error denominator. -/
 theorem upper_mono_den {a b A B D : PTm n} (hB : Γ ⊢[PRAAx] le one B) (hDB : Γ ⊢[PRAAx] le D B)
     (h : Γ ⊢[PRAAx] upper a b A B) : Γ ⊢[PRAAx] upper a b A D :=
-  upper_mono a b A B A D hB h (le_mul_mono (le_refl A) hDB)
+  upper_mono a b A B A D hB h (Common.mul_le_mul (le_refl A) hDB)
 
 /-- Use a unit numerator once the target denominator pays for the old numerator. -/
 theorem upper_mono_one {a b A B D : PTm n} (hB : Γ ⊢[PRAAx] le one B) (hAD : Γ ⊢[PRAAx] le (A*D) B)
@@ -148,7 +149,7 @@ theorem upper_mono_one {a b A B D : PTm n} (hB : Γ ⊢[PRAAx] le one B) (hAD : 
 theorem upper_mono_scaled {a b A C B D : PTm n} (hB : Γ ⊢[PRAAx] le one B) (hCD : Γ ⊢[PRAAx] le (C*D) B)
     (h : Γ ⊢[PRAAx] upper a b (A*C) B) : Γ ⊢[PRAAx] upper a b A D :=
   upper_mono a b (A*C) B A D hB h
-    (le_congr (mul_assoc A C D).eqSymm (.eqRefl _) (le_mul_mono (le_refl A) hCD))
+    (le_congr (mul_assoc A C D).eqSymm (.eqRefl _) (Common.mul_le_mul (le_refl A) hCD))
 
 theorem radius_mono (a b A B C D : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     (h : Γ ⊢[PRAAx] radius a b A B) (hAD : Γ ⊢[PRAAx] le (A*D) (C*B)) :
@@ -198,7 +199,7 @@ theorem upper_two_errors_retime {a b B C D E : PTm n} (hBC : Γ ⊢[PRAAx] le on
     (hDB : Γ ⊢[PRAAx] le D B) (hEC : Γ ⊢[PRAAx] le E C)
     (h : Γ ⊢[PRAAx] upper a b (B+C) (B*C)) : Γ ⊢[PRAAx] upper a b (D+E) (D*E) :=
   upper_mono _ _ _ _ _ _ hBC h (le_congr (by ipra_ring) (by ipra_ring)
-    (add_le_add₂ (mul_le_mul_right (B*D) hEC) (mul_le_mul_right (C*E) hDB)))
+    (Common.add_le_add (mul_le_mul_right (B*D) hEC) (mul_le_mul_right (C*E) hDB)))
 
 /-- Bound two observations by twice the error at a common earlier denominator. -/
 theorem upper_two_errors {a b B C D : PTm n} (hBC : Γ ⊢[PRAAx] le one (B*C))

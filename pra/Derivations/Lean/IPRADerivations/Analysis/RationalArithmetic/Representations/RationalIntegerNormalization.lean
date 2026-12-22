@@ -1,5 +1,7 @@
-import IPRADerivations.Analysis.RationalArithmetic.Distances.Scalar.RationalSupMetric
-import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.Order
+import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalCode
+import IPRADerivations.Core.IntOrder
+import IPRADerivations.Core.MultiSums
+import IPRADerivations.DiophantineNumberTheory.Coprime
 
 /-!
 # Gcd reduction and literal integer outputs of rational normalization
@@ -21,7 +23,6 @@ open_ipra
 open LeanProofs.IPRA.Analysis.RationalSupMetric (numeratorOf denominatorOf)
 open LeanProofs.IPRA.IntOrder (zabs)
 open LeanProofs.IPRA.DiophantineNumberTheory
-open LeanProofs.IPRA.AnalyticNumberTheory.Order (gcd_pos_right)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk _ t)
@@ -53,18 +54,18 @@ def reducedNumerator (a : ZT n) (D : PTm n) : ZT n :=
   ⟨quo (positivePart a) (divisor a D),quo (negativePart a) (divisor a D)⟩
 def reducedDenominator (a : ZT n) (D : PTm n) : PTm n := quo D (divisor a D)
 def normalize (a : ZT n) (D : PTm n) : PTm n :=
-  pairT (pairT (reducedNumerator a D).pos (reducedNumerator a D).neg) (pred (reducedDenominator a D))
+  RationalSupMetric.rationalCode (reducedNumerator a D) (reducedDenominator a D)
 def integerCode (a : ZT n) : PTm n := pairT (pairT (positivePart a) (negativePart a)) zero
 
 ipra_subst divisor {k} [Gcd.subst_gcd, IntOrder.subst_zabs]
 
 ipra_subst reducedNumerator [ZT.subst]
 ipra_subst reducedDenominator
-ipra_subst normalize [reducedNumerator]
+ipra_subst normalize
 ipra_subst integerCode
 
 theorem divisor_positive (a : ZT n) (D : PTm n) (hD : Γ ⊢[PRAAx] le one D) :
-    Γ ⊢[PRAAx] divisor a D ≐ succ (pred (divisor a D)) := gcd_pos_right (positive_form hD)
+    Γ ⊢[PRAAx] divisor a D ≐ succ (pred (divisor a D)) := Gcd.gcd_positive_of_right (positive_form hD)
 
 theorem divides_parts (a : ZT n) (D : PTm n) (hD : Γ ⊢[PRAAx] le one D) :
     Γ ⊢[PRAAx] dvd (divisor a D) (positivePart a) ⋏ dvd (divisor a D) (negativePart a) := by
@@ -128,7 +129,7 @@ theorem normalize_preserves_value (a : ZT n) (D : PTm n) (hD : Γ ⊢[PRAAx] le 
 theorem gcd_multiple (a D : PTm n) (hD : Γ ⊢[PRAAx] le one D) :
     Γ ⊢[PRAAx] gcd (D*a) D ≐ D := by
   have hd := positive_form hD
-  have hg := gcd_pos_right (a := D*a) hd
+  have hg := Gcd.gcd_positive_of_right (a := D*a) hd
   have parts := gcd_dvd_at hg
   have self := Coprime.dvd_self' hd
   have multiple := Coprime.dvd_of_eq' hd (w := a) (.eqRefl _)
@@ -166,7 +167,7 @@ theorem normalize_integer (a z : ZT n) (D : PTm n) (hD : Γ ⊢[PRAAx] le one D)
   have abs : Γ ⊢[PRAAx] zabs a ≐ D*zabs z :=
     (congrAdd (Prf.andE₁ parts) (Prf.andE₂ parts)).eqTrans (by unfold positivePart negativePart; ipra_ring)
   have g : Γ ⊢[PRAAx] divisor a D ≐ D :=
-    (QuarticStep.congrGcd abs (.eqRefl _)).eqTrans (gcd_multiple _ D hD)
+    (Gcd.congrGcd abs (.eqRefl _)).eqTrans (gcd_multiple _ D hD)
   have p := (congrAp2 quoF (Prf.andE₁ parts) g).eqTrans (quotient_multiple _ D hD)
   have q := (congrAp2 quoF (Prf.andE₂ parts) g).eqTrans (quotient_multiple _ D hD)
   have d : Γ ⊢[PRAAx] reducedDenominator a D ≐ one :=

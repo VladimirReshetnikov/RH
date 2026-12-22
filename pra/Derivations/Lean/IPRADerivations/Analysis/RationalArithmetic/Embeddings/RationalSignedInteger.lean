@@ -1,3 +1,4 @@
+import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Analysis.RationalArithmetic.RationalAlgebra
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.RationalFiniteSum
 

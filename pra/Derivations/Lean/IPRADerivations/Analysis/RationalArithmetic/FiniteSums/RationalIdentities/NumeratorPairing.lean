@@ -1,4 +1,4 @@
-import IPRADerivations.Analysis.RationalArithmetic.Distances.Scalar.RationalSupMetric
+import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalCode
 import IPRADerivations.Foundations.SignedSums
 import IPRADerivations.Foundations.MasterCertificate
 import IPRADerivations.Core.RewriteTactics

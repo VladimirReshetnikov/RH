@@ -29,7 +29,6 @@ open LeanProofs.IPRA.Analysis.RationalIntegerNormalization
   (normalize normalize_preserves_value integerCode normalize_integer)
 open LeanProofs.IPRA.Analysis.RationalNormalForm (wellFormed normalize_well_formed well_formed_unique)
 open LeanProofs.IPRA.Analysis.RationalArgmin (left rationalLE rationalEq)
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk _ t)

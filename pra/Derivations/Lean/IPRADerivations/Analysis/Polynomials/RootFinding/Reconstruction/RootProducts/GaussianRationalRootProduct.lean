@@ -27,7 +27,7 @@ open LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder (re im scale)
 open LeanProofs.IPRA.Analysis.GaussianRootAlgebra (equal_re equal_im re_scale im_scale re_one im_one)
 open LeanProofs.IPRA.Analysis.GaussianRootProduct (coefficients coefficients_monic)
 open LeanProofs.IPRA.Analysis.RationalIntegerNormalization
-  (normalize integerCode normalize_integer normalize_preserves_value positive_form)
+  (normalize integerCode normalize_integer normalize_preserves_value)
 open LeanProofs.IPRA.Analysis.RationalNormalForm (wellFormed normalize_well_formed)
 open LeanProofs.IPRA.Analysis.RationalSupMetric (numeratorOf denominatorOf)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_length sequence_decode subst_entry subst_sequence)
@@ -51,9 +51,8 @@ ipra_subst imagCoefficient
 ipra_subst rationalCoefficient
 
 theorem common_denominator_positive (D N : PTm n) (hD : Γ ⊢[PRAAx] le one D) :
-    Γ ⊢[PRAAx] le one (commonDenominator D N) := by
-  have h := AnalyticNumberTheory.Valuation.pw_pos' (positive_form hD) N
-  exact Order.zero_lt_of_eq_succ h
+    Γ ⊢[PRAAx] le one (commonDenominator D N) :=
+  pw_one_le hD N
 
 def coefficientClearing (R N D i : PTm n) : Fm PTm n :=
   ZT.eq (numeratorOf (realCoefficient R N D i)*ZT.ofNat (commonDenominator D N))

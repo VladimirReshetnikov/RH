@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.FiniteHausdorff
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.RationalFiniteSum
 import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalRepresentations
 

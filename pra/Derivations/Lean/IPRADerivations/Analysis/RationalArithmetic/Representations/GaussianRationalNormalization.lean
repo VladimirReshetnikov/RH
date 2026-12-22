@@ -1,3 +1,4 @@
+import IPRADerivations.Probability.TowerCommonDen
 import IPRADerivations.Analysis.Polynomials.RootFinding.GaussianRootAlgebra
 import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalIntegerNormalization
 import IPRADerivations.Analysis.Optimization.RationalArgmin

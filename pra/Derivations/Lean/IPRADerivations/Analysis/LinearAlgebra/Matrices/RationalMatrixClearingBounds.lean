@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Distances.Scalar.RationalSupMetric
 import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalNormalForm
 import IPRADerivations.Analysis.RationalArithmetic.RationalArithmetic
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.RSA

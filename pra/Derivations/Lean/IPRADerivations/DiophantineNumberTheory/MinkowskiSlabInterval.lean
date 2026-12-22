@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.SequenceComposition
 import IPRADerivations.Foundations.BoundedInduction
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.RationalFiniteSum
 import IPRADerivations.Foundations.BoundedSyntax

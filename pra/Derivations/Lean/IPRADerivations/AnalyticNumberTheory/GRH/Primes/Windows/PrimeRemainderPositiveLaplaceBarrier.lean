@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.BoundedSyntax
 import IPRADerivations.Foundations.BoundedSelection
 import IPRADerivations.Foundations.BoundedFormulas
 import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.PowerCleared

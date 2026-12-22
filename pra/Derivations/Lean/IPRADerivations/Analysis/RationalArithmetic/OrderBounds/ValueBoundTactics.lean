@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.PhiLower
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.RationalValueBounds
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.RationalUpperAddition
 import IPRADerivations.Analysis.RationalArithmetic.RationalAlgebra

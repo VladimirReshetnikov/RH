@@ -63,16 +63,16 @@ theorem weak_clear (a b c d m : PTm n) (hm : Γ ⊢[PRAAx] le one m)
     (h : Γ ⊢[PRAAx] rationalLE a b) : Γ ⊢[PRAAx] le (scaledLeft a b c d) (scaledLeft b a d c) := by
   have first := scaled_left_identity a b c d m ha hb
   have last := (congrMul (mul_comm c d) (.eqRefl (left b a))).eqTrans (scaled_left_identity b a d c m hb ha)
-  exact positive_cancel hm (le_congr first last (le_mul_mono (le_refl (c*d)) h))
+  exact positive_cancel hm (le_congr first last (Common.mul_le_mul (le_refl (c*d)) h))
 
 theorem weak_unclear (a b c d m : PTm n) (hm : Γ ⊢[PRAAx] le one m)
     (ha : Γ ⊢[PRAAx] denominatorOf a*c ≐ m) (hb : Γ ⊢[PRAAx] denominatorOf b*d ≐ m)
     (h : Γ ⊢[PRAAx] le (scaledLeft a b c d) (scaledLeft b a d c)) : Γ ⊢[PRAAx] rationalLE a b := by
   have positive : Γ ⊢[PRAAx] le one (c*d) :=
-    le_congr (one_mul one) (.eqRefl _) (le_mul_mono (cofactor_positive a c m hm ha) (cofactor_positive b d m hm hb))
+    le_congr (one_mul one) (.eqRefl _) (Common.mul_le_mul (cofactor_positive a c m hm ha) (cofactor_positive b d m hm hb))
   have first := scaled_left_identity a b c d m ha hb
   have last := (congrMul (mul_comm c d) (.eqRefl (left b a))).eqTrans (scaled_left_identity b a d c m hb ha)
-  exact positive_cancel positive (le_congr first.eqSymm last.eqSymm (le_mul_mono (le_refl m) h))
+  exact positive_cancel positive (le_congr first.eqSymm last.eqSymm (Common.mul_le_mul (le_refl m) h))
 
 theorem strict_clear (a b c d m : PTm n) (hm : Γ ⊢[PRAAx] le one m)
     (ha : Γ ⊢[PRAAx] denominatorOf a*c ≐ m) (hb : Γ ⊢[PRAAx] denominatorOf b*d ≐ m)

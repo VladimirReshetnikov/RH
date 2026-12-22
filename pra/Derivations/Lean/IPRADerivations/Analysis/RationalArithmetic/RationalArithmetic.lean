@@ -22,8 +22,6 @@ open LeanProofs.IPRA.Analysis.RationalSupMetric (numeratorOf denominatorOf)
 open LeanProofs.IPRA.Analysis.RationalIntegerNormalization (normalize normalize_preserves_value)
 open LeanProofs.IPRA.Analysis.RationalNormalForm (wellFormed normalize_well_formed)
 open LeanProofs.IPRA.Analysis.RationalArgmin (left rationalLE rationalEq denominator_positive)
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
-open LeanProofs.IPRA.AnalyticNumberTheory.Totatives (sg_le sg_lt)
 open LeanProofs.IPRA.Signum (sg)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -49,7 +47,7 @@ ipra_subst negative
 ipra_subst recode
 
 theorem product_denominator_positive (a b : PTm n) : Γ ⊢[PRAAx] le one (productDenominator a b) :=
-  le_congr (one_mul one) (.eqRefl _) (le_mul_mono (denominator_positive a) (denominator_positive b))
+  le_congr (one_mul one) (.eqRefl _) (Common.mul_le_mul (denominator_positive a) (denominator_positive b))
 
 theorem add_value (a b : PTm n) : Γ ⊢[PRAAx] represents (add a b) (addNumerator a b) (productDenominator a b) :=
   normalize_preserves_value _ _ (product_denominator_positive a b)
@@ -107,7 +105,7 @@ theorem order_of_representations (c d : PTm n) (a b : ZT n) (A B : PTm n)
     linear_combination 𝔞(B)*𝔞(denominatorOf d)*ec-𝔞(A)*𝔞(denominatorOf c)*ed-
       𝔞(denominatorOf c)*𝔞(denominatorOf d)*g
   exact RationalValueBounds.positive_cancel
-    (le_congr (one_mul one) (.eqRefl _) (le_mul_mono hA hB)) scaled
+    (le_congr (one_mul one) (.eqRefl _) (Common.mul_le_mul hA hB)) scaled
 
 def orderBit (a b : PTm n) : PTm n := sg (monus (left a b) (left b a))
 def select (bit a b : PTm n) : PTm n := bit*b+monus one bit*a
@@ -127,13 +125,13 @@ theorem select_one (bit a b : PTm n) (h : Γ ⊢[PRAAx] bit ≐ one) : Γ ⊢[PR
     (by ipra_ring)
 
 theorem minimum_left (a b : PTm n) (h : Γ ⊢[PRAAx] rationalLE a b) : Γ ⊢[PRAAx] minimum a b ≐ recode a :=
-  select_zero _ _ _ (sg_le h)
+  select_zero _ _ _ (RationalArgmin.comparison_zero h)
 theorem maximum_right (a b : PTm n) (h : Γ ⊢[PRAAx] rationalLE a b) : Γ ⊢[PRAAx] maximum a b ≐ recode b :=
-  select_zero _ _ _ (sg_le h)
+  select_zero _ _ _ (RationalArgmin.comparison_zero h)
 theorem minimum_right (a b : PTm n) (h : Γ ⊢[PRAAx] lt (left b a) (left a b)) : Γ ⊢[PRAAx] minimum a b ≐ recode b :=
-  select_one _ _ _ (sg_lt h)
+  select_one _ _ _ (RationalArgmin.comparison_one h)
 theorem maximum_left (a b : PTm n) (h : Γ ⊢[PRAAx] lt (left b a) (left a b)) : Γ ⊢[PRAAx] maximum a b ≐ recode a :=
-  select_one _ _ _ (sg_lt h)
+  select_one _ _ _ (RationalArgmin.comparison_one h)
 
 theorem minimum_bounds (a b : PTm n) : Γ ⊢[PRAAx] rationalLE (minimum a b) a ⋏ rationalLE (minimum a b) b := by
   refine .orE (lt_or_le (left b a) (left a b)) ?_ ?_

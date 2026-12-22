@@ -118,7 +118,7 @@ theorem strict_count (C P Q : PTm 2) (N K x : PTm n)
     Γ ⊢[PRAAx] lt K (count C N x) := by
   refine .orE (lt_or_le K (count C N x)) Prf.hyp0 ?_
   have id := sum_clearing (Γ := le (count C N x) K :: Γ) C P Q N K x h.wk
-  have bound := le_mul_mono (le_refl (denominator Q N x)) (Prf.hyp0 : le (count C N x) K :: Γ ⊢[PRAAx] _)
+  have bound := Common.mul_le_mul (le_refl (denominator Q N x)) (Prf.hyp0 : le (count C N x) K :: Γ ⊢[PRAAx] _)
   have reduced : le (count C N x) K :: Γ ⊢[PRAAx] le (K*numerator P Q N x) (K*denominator Q N x) :=
     le_congr id (mul_comm _ _) bound
   have opposite : le (count C N x) K :: Γ ⊢[PRAAx] le (numerator P Q N x) (denominator Q N x) :=

@@ -25,7 +25,6 @@ open_ipra
 open LeanProofs.IPRA.Analysis.RationalSupMetric (numeratorOf denominatorOf)
 open LeanProofs.IPRA.Analysis.RationalArithmetic (add addF represents)
 open LeanProofs.IPRA.Analysis.RationalFiniteSum
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk _ t)
@@ -126,7 +125,7 @@ theorem sum_additive (A B : PTm 2) (N x y : PTm n) : Γ ⊢[PRAAx]
     (RationalArithmetic.add_value _ _) (denominator_positive (addedBody A B) N (pairT x y))
     (RationalArithmetic.product_denominator_positive _ _)
   have positive : Γ ⊢[PRAAx] le one (denominator A N x*denominator B N y) :=
-    le_congr (one_mul one) (.eqRefl _) (le_mul_mono (denominator_positive A N x) (denominator_positive B N y))
+    le_congr (one_mul one) (.eqRefl _) (Common.mul_le_mul (denominator_positive A N x) (denominator_positive B N y))
   apply DiophantineNumberTheory.MinkowskiCenters.integer_cancel (denominator A N x*denominator B N y) _ _ positive
   ipra_lc [rawAdd, RationalArithmetic.productDenominator, RationalArithmetic.addNumerator] 𝔞(denominatorOf (sum A N x))*𝔞(denominatorOf (sum B N y))*ZT.toZ_eq (raw_add (Γ := Γ) A B N x y)+ 𝔞(denominator (addedBody A B) N (pairT x y))*𝔞(denominator B N y)* 𝔞(denominatorOf (sum B N y))*ZT.toZ_eq (sum_value (Γ := Γ) A N x)+ 𝔞(denominator (addedBody A B) N (pairT x y))*𝔞(denominator A N x)* 𝔞(denominatorOf (sum A N x))*ZT.toZ_eq (sum_value (Γ := Γ) B N y)
 

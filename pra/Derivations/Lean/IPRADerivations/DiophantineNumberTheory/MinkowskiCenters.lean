@@ -40,7 +40,7 @@ theorem midpoint_denominator_positive (c d : PTm n) :
     Γ ⊢[PRAAx] le one (midpointDenominator c d) := by
   have twoPos : Γ ⊢[PRAAx] le one two := le_of_eq_add (d := one) (by ipra_ring)
   have product : Γ ⊢[PRAAx] le ((one*one)*one) (two*denominatorOf c*denominatorOf d) :=
-    le_mul_mono (le_mul_mono twoPos (denominator_positive c)) (denominator_positive d)
+    Common.mul_le_mul (Common.mul_le_mul twoPos (denominator_positive c)) (denominator_positive d)
   exact le_congr (by ipra_ring) (.eqRefl _) product
 
 theorem center_value (a : ZT n) (m : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
@@ -63,7 +63,7 @@ theorem midpoint_input_integer (a b z : ZT n) (m : PTm n) (hm : Γ ⊢[PRAAx] le
     Γ ⊢[PRAAx] ZT.eq (midpointNumerator (center a m) (opposite (center b m)))
       (ZT.ofNat (midpointDenominator (center a m) (opposite (center b m)))*z) := by
   have positive : Γ ⊢[PRAAx] le one (m*denominatorOf (center b m)) :=
-    le_congr (one_mul one) (.eqRefl _) (le_mul_mono hm (denominator_positive _))
+    le_congr (one_mul one) (.eqRefl _) (Common.mul_le_mul hm (denominator_positive _))
   apply integer_cancel (m*denominatorOf (center b m)) _ _ positive
   ipra_lc [centerNumerator, midpointNumerator, midpointDenominator] -(𝔞(denominatorOf (center b m))*𝔞(denominatorOf (opposite (center b m))))*ZT.toZ_eq (center_value a m hm)+ (𝔞(denominatorOf (center a m))*𝔞(denominatorOf (opposite (center b m))))*ZT.toZ_eq (center_value b m hm)- (𝔞 m*𝔞(denominatorOf (center a m)))*ZT.toZ_eq (opposite_value (center b m))+ (2*𝔞(denominatorOf (center a m))*𝔞(denominatorOf (center b m))*𝔞(denominatorOf (opposite (center b m))))*ZT.toZ_eq h
 

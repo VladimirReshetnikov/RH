@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalCode
 import IPRADerivations.Foundations.FiniteHausdorff
 import IPRADerivations.Core.IntOrder
 import IPRADerivations.Probability.TowerCommonDen
@@ -12,11 +13,9 @@ The metric numerator below is an actual PR finite-maximum fold. All codes
 are read by the total sequence decoder, without assumptions about canonical
 sequence length; only the first `d` decoded coordinates are used.
 
-The normalization adapter below starts from arbitrary finite rational
-coordinate data. A rational coordinate stores its signed numerator pair and
-the predecessor of its positive denominator. Products and actual integer
-quotients produce a common scale; no divisibility or normalization equation
-is a hypothesis.
+We normalize each coordinate using the scalar decoder in `Representations.RationalCode`.
+Products of the positive denominators give a common scale. Integer division
+then computes the multiplier for each coordinate.
 -/
 
 set_option linter.unusedSimpArgs false
@@ -222,29 +221,11 @@ theorem hausdorff_triangle (S T U p : PTm n)
 
 /-! ## Arbitrary rational coordinate data and a computed common denominator -/
 
-def numeratorOf (c : PTm n) : ZT n := ⟨fstT (fstT c), sndT (fstT c)⟩
-def denominatorOf (c : PTm n) : PTm n := succ (sndT c)
 def rationalNumerator (v i : PTm n) : ZT n := numeratorOf (entry v i)
 def rationalDenominator (v i : PTm n) : PTm n := denominatorOf (entry v i)
 
-ipra_subst numeratorOf [ZT.subst]
-ipra_subst denominatorOf
 ipra_subst rationalNumerator
 ipra_subst rationalDenominator
-
-/-- Every signed numerator and every positive denominator can be encoded. -/
-def rationalCode (a : ZT n) (b : PTm n) : PTm n := pairT (pairT a.pos a.neg) (pred b)
-
-theorem rationalCode_numerator (a : ZT n) (b : PTm n) :
-    Γ ⊢[PRAAx] ZT.eq (numeratorOf (rationalCode a b)) a := by
-  apply ZT.derive
-  have hn := natEq ((congrSnd (fst_pair (Γ := Γ) (pairT a.pos a.neg) (pred b))).eqTrans (snd_pair a.pos a.neg))
-  simp only [numeratorOf, rationalCode, ZT.toZ]
-  rw [natEq ((congrFst (fst_pair (Γ := Γ) (pairT a.pos a.neg) (pred b))).eqTrans (fst_pair a.pos a.neg)), hn]
-
-theorem rationalCode_denominator (a : ZT n) (b : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
-    Γ ⊢[PRAAx] denominatorOf (rationalCode a b) ≐ b :=
-  (congrSucc (snd_pair _ _)).eqTrans (FiniteHausdorff.positive_length hb).eqSymm
 
 def denominatorBody : PTm 2 := rationalDenominator (var 1) (var 0)
 def rowDenominator (v d : PTm n) : PTm n := ap2 (prodF denominatorBody) d v

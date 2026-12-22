@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.FiniteHausdorff
 import IPRADerivations.Analysis.Polynomials.Taylor.GaussianPolynomialPerturbation
 import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianProductNorm
 import IPRADerivations.Core.BinderTactics

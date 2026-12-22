@@ -1,6 +1,6 @@
 import IPRADerivations.Core.LogicTactics
 import IPRADerivations.Foundations.BoundedInductTactic
-import IPRADerivations.Analysis.RationalArithmetic.Distances.Scalar.RationalSupMetric
+import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalCode
 import IPRADerivations.Core.OrderTactics
 import IPRADerivations.Core.EvalTactics
 

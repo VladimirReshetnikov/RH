@@ -20,7 +20,6 @@ open LeanProofs.IPRA.Analysis.RationalSupMetric (numeratorOf denominatorOf)
 open LeanProofs.IPRA.Analysis.RationalArithmetic
 open LeanProofs.IPRA.Analysis.RationalRepresentations
 open LeanProofs.IPRA.Analysis.RationalArgmin (rationalLE rationalEq left denominator_positive)
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open LeanProofs.IPRA.DiophantineNumberTheory.MinkowskiCenters
   (midpoint midpointNumerator midpointDenominator midpoint_denominator_positive)
 
@@ -29,7 +28,7 @@ local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk _ t)
 
 theorem positive_product {A B : PTm n} (hA : Γ ⊢[PRAAx] le one A)
     (hB : Γ ⊢[PRAAx] le one B) : Γ ⊢[PRAAx] le one (A*B) :=
-  le_congr (one_mul one) (.eqRefl _) (le_mul_mono hA hB)
+  le_congr (one_mul one) (.eqRefl _) (Common.mul_le_mul hA hB)
 
 theorem add_congr {a a' b b' : PTm n} (ha : Γ ⊢[PRAAx] a ≐ a') (hb : Γ ⊢[PRAAx] b ≐ b') :
     Γ ⊢[PRAAx] add a b ≐ add a' b' :=

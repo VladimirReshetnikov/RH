@@ -58,10 +58,10 @@ theorem reduced_coprime (a : ZT n) (D : PTm n) (hD : Γ ⊢[PRAAx] le one D) :
   have comm := gcd_symmetric (zabs a) D hD
   have cp := coprime_quotients (c := zabs a) (positive_form hD)
   have cp' : Γ ⊢[PRAAx] gcd (reducedDenominator a D) (quo (zabs a) (divisor a D)) ≐ one :=
-    (QuarticStep.congrGcd (congrAp2 quoF (.eqRefl _) comm)
+    (Gcd.congrGcd (congrAp2 quoF (.eqRefl _) comm)
       (congrAp2 quoF (.eqRefl _) comm)).eqTrans cp
   exact (gcd_symmetric _ _ (reduced_denominator_positive a D hD)).eqTrans
-    ((QuarticStep.congrGcd (.eqRefl _) (reduced_absolute a D)).eqTrans cp')
+    ((Gcd.congrGcd (.eqRefl _) (reduced_absolute a D)).eqTrans cp')
 
 /-- The raw scalar code is reconstructed from its decoded fields, its
 signed numerator has no cancellation, and the decoded numerator and
@@ -71,42 +71,27 @@ def wellFormed (c : PTm n) : Fm PTm n :=
     ((((numeratorOf c).pos ≐ zero) ⋎ ((numeratorOf c).neg ≐ zero)) ⋏
       (gcd (zabs (numeratorOf c)) (denominatorOf c) ≐ one))
 
-@[simp] theorem subst_wellFormed {k : ℕ} (σ : Fin n → PTm k) (c : PTm n) :
-    (wellFormed c).subst σ = wellFormed (Syn.subst σ c) := by
-  simp only [wellFormed, Fm.subst_and, Fm.subst_or, Fm.subst_eq, Gcd.subst_gcd, IntOrder.subst_zabs]
-  simp [rationalCode, numeratorOf, ZT.subst]
+ipra_subst wellFormed {k} [↓Gcd.subst_gcd, ↓IntOrder.subst_zabs, numeratorOf, ZT.subst]
 
-theorem code_parts (a : ZT n) (D : PTm n) :
-    Γ ⊢[PRAAx] ((numeratorOf (rationalCode a D)).pos ≐ a.pos) ⋏
-      ((numeratorOf (rationalCode a D)).neg ≐ a.neg) :=
-  .andI (fst_pair _ _).fstE
-    (fst_pair _ _).sndE
-
-theorem code_reconstructed (a : ZT n) (D : PTm n) (hD : Γ ⊢[PRAAx] le one D) :
-    Γ ⊢[PRAAx] rationalCode a D ≐
-      rationalCode (numeratorOf (rationalCode a D)) (denominatorOf (rationalCode a D)) := by
+/-- Encoding a reduced fraction preserves its sign and coprimality conditions. -/
+theorem wellFormed_rationalCode {a : ZT n} {D : PTm n} (hD : Γ ⊢[PRAAx] le one D)
+    (h : Γ ⊢[PRAAx] (a.pos ≐ zero) ⋎ (a.neg ≐ zero))
+    (hc : Γ ⊢[PRAAx] gcd (zabs a) D ≐ one) :
+    Γ ⊢[PRAAx] wellFormed (rationalCode a D) := by
   have parts := code_parts (Γ := Γ) a D
-  exact (congrPairT (congrPairT (Prf.andE₁ parts) (Prf.andE₂ parts))
-    (congrPred (RationalSupMetric.rationalCode_denominator a D hD))).eqSymm
+  have abs := Foundations.NaturalDistance.absd_congr parts.andE₁ parts.andE₂
+  refine .andI (code_reconstructed a D hD) (.andI (.orE h ?_ ?_)
+    ((Gcd.congrGcd abs (RationalSupMetric.rationalCode_denominator a D hD)).eqTrans hc))
+  · exact .orI₁ (parts.andE₁.wk.eqTrans Prf.hyp0)
+  · exact .orI₂ (parts.andE₂.wk.eqTrans Prf.hyp0)
 
 theorem normalize_well_formed (a : ZT n) (D : PTm n) (hD : Γ ⊢[PRAAx] le one D) :
-    Γ ⊢[PRAAx] wellFormed (normalize a D) := by
-  have den := reduced_denominator_positive a D hD
-  have parts := code_parts (Γ := Γ) (reducedNumerator a D) (reducedDenominator a D)
-  have disjoint := reduced_parts_disjoint (Γ := Γ) a D
-  have outdisjoint : Γ ⊢[PRAAx] ((numeratorOf (normalize a D)).pos ≐ zero) ⋎
-      ((numeratorOf (normalize a D)).neg ≐ zero) := by
-    refine .orE disjoint ?_ ?_
-    · exact .orI₁ ((Prf.andE₁ parts.wk).eqTrans Prf.hyp0)
-    · exact .orI₂ ((Prf.andE₂ parts.wk).eqTrans Prf.hyp0)
-  have outabs : Γ ⊢[PRAAx] zabs (numeratorOf (normalize a D)) ≐ zabs (reducedNumerator a D) :=
-    congrAdd (congrMonus (Prf.andE₁ parts) (Prf.andE₂ parts))
-      (congrMonus (Prf.andE₂ parts) (Prf.andE₁ parts))
-  exact .andI (code_reconstructed _ _ den) (.andI outdisjoint
-    ((QuarticStep.congrGcd outabs (normalize_denominator a D hD)).eqTrans (reduced_coprime a D hD)))
+    Γ ⊢[PRAAx] wellFormed (normalize a D) :=
+  wellFormed_rationalCode (reduced_denominator_positive a D hD) (reduced_parts_disjoint a D)
+    (reduced_coprime a D hD)
 
 theorem denominator_positive (c : PTm n) : Γ ⊢[PRAAx] le one (denominatorOf c) :=
-  le_of_eq_add (d := sndT c) (by unfold denominatorOf; ipra_ring)
+  RationalSupMetric.denominatorOf_positive c
 
 theorem unmixed_parts (a : ZT n)
     (h : Γ ⊢[PRAAx] (a.pos ≐ zero) ⋎ (a.neg ≐ zero)) :
@@ -190,9 +175,9 @@ theorem zero_denominator (c : PTm n) (hc : Γ ⊢[PRAAx] wellFormed c)
     (IntOrder.zabs_congr (ZT.toZ_eq hz)).eqTrans
       ((congrAdd (monus_self zero) (monus_self zero)).eqTrans (zero_add zero))
   have gzero : Γ ⊢[PRAAx] gcd zero (denominatorOf c) ≐ denominatorOf c :=
-    (QuarticStep.congrGcd (mul_zero _).eqSymm (.eqRefl _)).eqTrans
+    (Gcd.congrGcd (mul_zero _).eqSymm (.eqRefl _)).eqTrans
       (gcd_multiple zero _ (denominator_positive c))
-  exact gzero.eqSymm.eqTrans ((QuarticStep.congrGcd az.eqSymm (.eqRefl _)).eqTrans
+  exact gzero.eqSymm.eqTrans ((Gcd.congrGcd az.eqSymm (.eqRefl _)).eqTrans
     (Prf.andE₂ (Prf.andE₂ hc)))
 
 theorem normalize_fixed_point (c : PTm n) (hc : Γ ⊢[PRAAx] wellFormed c) :

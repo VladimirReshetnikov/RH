@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Names.Aggregation.AggregateChain
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.RationalValueBounds
 import IPRADerivations.Analysis.Optimization.RationalArgmin
 import IPRADerivations.Analysis.RationalArithmetic.Distances.Scalar.RationalPointDistance

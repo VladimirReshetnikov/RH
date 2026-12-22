@@ -153,7 +153,7 @@ See also the [tests](../../Checks/TableLookupTacticTests.lean).
 
 For a rational entry `(u − v) / d` with `d ≥ 1`, the signed numerator
 has positive and negative parts `u` and `v`.
-[`rationalCode`](../RationalArithmetic/Distances/Scalar/RationalSupMetric.lean)
+[`rationalCode`](../RationalArithmetic/Representations/RationalCode.lean)
 stores `pairT (pairT u v) (d − 1)`. The decoder adds one to the
 denominator field, so every read gives a positive denominator.
 The lemmas `rationalCode_numerator` and `rationalCode_denominator`

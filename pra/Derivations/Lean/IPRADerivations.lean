@@ -16251,6 +16251,7 @@ import IPRADerivations.Algebra.FiniteFields.RootDegreeBridge
 import IPRADerivations.Algebra.FiniteFields.RootDegreeUpper
 import IPRADerivations.Algebra.FiniteFields.RootDegreeLower
 import IPRADerivations.Analysis.Names.LogisticName
+import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalCode
 import IPRADerivations.Analysis.RationalArithmetic.Distances.Scalar.RationalSupMetric
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixClearingBounds
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixInputHeight
