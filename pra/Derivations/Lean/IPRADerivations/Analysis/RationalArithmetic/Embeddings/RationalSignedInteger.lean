@@ -46,6 +46,17 @@ theorem code_mul (a b : ZT n) :
     (GaussianRationalHorner.scalar_congr (.eqRefl _) (ZT.derive rfl) (one_mul _)
       (represents_multiply _ _ _ _ _ _ (represents_one a) (represents_one b)))
 
+/-- At unit denominator the normalized code depends only on the signed value. -/
+theorem normalize_one_congr {a b : ZT n} (h : Γ ⊢[PRAAx] ZT.eq a b) :
+    Γ ⊢[PRAAx] normalize a one ≐ normalize b one :=
+  (normalize_one a).eqTrans ((integerCode_congr h).eqTrans (normalize_one b).eqSymm)
+
+/-- Multiplication preserves the normalized presentation at denominator one. -/
+theorem normalize_one_mul (a b : ZT n) :
+    Γ ⊢[PRAAx] multiply (normalize a one) (normalize b one) ≐ normalize (a*b) one :=
+  (RationalAlgebra.multiply_congr (normalize_one a) (normalize_one b)).eqTrans
+    ((code_mul a b).eqTrans (normalize_one _).eqSymm)
+
 theorem code_dot {a b c d u : ZT n} (h : Γ ⊢[PRAAx] ZT.eq (a*c+b*d) u) :
     Γ ⊢[PRAAx] add (multiply (integerCode a) (integerCode c))
       (multiply (integerCode b) (integerCode d)) ≐ integerCode u :=
