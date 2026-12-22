@@ -44,6 +44,8 @@ nonzero first factor. The [degree bound](Divisibility/SignedDegree.lean) gives t
 
 The [scalar solver](LinearCongruenceSolver.lean) computes a bounded representative from the Bézout candidates. Apply it to [a vector](LinearCongruenceVector.lean) with a common scalar and modulus. The [coordinate tests](LinearCongruenceCriteria.lean) use gcd divisibility. To require a solution divisible by a given factor, [include that factor in the scalar](LinearCongruenceMultiples.lean).
 
+[Cancelling a scale factor](LinearCongruenceScale.lean) can change the modulus. If `t ≥ 1` and `g t ∣ q`, then `t x ≡ t y (mod q)` implies `x ≡ y (mod g)`. The proof of `rem_of_scaled_all` first reduces modulo `g t`, then cancels `t` from an equality of natural numbers. It also covers zero moduli.
+
 ## Catalog and ledgers
 
 - [`MODULES.md`](MODULES.md) — original 211-module catalog.
