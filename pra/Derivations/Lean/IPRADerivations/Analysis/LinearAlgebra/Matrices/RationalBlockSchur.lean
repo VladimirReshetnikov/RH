@@ -31,6 +31,8 @@ General rational linear algebra module (outside `GRH/`) providing:
    (`blk_matMul_single`), `blk_blockSchur`, dimension-aligned Schur/vanishing wrappers for
    `(succ v) * h` (`determinant_blockSchur_succ`, `determinant_zero_first_block_col_succ`),
    and the block matrix-multiplication sum expansion `blk_matMul_cell`.
+   When only one block product can contribute, `blk_matMul_single_term` selects it directly.
+   The block row swap and the two actions of a block-diagonal metric use this rule.
 -/
 
 set_option autoImplicit false
@@ -44,42 +46,44 @@ open LeanProofs.IPRA.InductTactics (up_up_one)
 open LeanProofs.IPRA (one offB)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.Foundations.MasterCertificate (sequence entry subst_sequence subst_entry sequence_decode)
-open GaussianPolynomialDeterminantTerms (cell subst_cell one_mul_canonical)
+open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalRowIndependence (transpose subst_transpose transpose_lookup)
 open RationalRowSpanGaussianEmbedding (matrix subst_matrix matrix_lookup)
 open GaussianRationalMatrixFiniteSums (scalarBody scalarData subst_scalarData scalar_body_at)
-open GaussianRationalHorner (qzero subst_qzero)
-open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_left)
+open GaussianRationalHorner (subst_qzero)
+open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalFiniteSum (sum subst_sum sum_index_congr)
 open GaussianRationalBlockSums (blockBody block_body_at sum_blocks)
 open RationalGaussianEmbedding
   (scalarZero scalarOne embed subst_embed subst_scalarZero subst_scalarOne embed_congr embed_eq_iff
-   embed_zero embed_one embed_canonical)
+   embed_canonical)
 open RationalArithmetic (add multiply negative subst_add subst_multiply subst_negative)
-open RationalAlgebra (add_congr multiply_congr negative_congr multiply_negative negative_involution)
+open RationalAlgebra (multiply_congr multiply_negative negative_involution)
 open RationalArgmin (rationalEq subst_rationalEq)
 open RationalDivision
   (rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans rationalEq_recode rationalEq_add_congr
-   rationalEq_multiply_congr rationalEq_negative_congr subtract_self multiply_zero_left multiply_zero_right
+   rationalEq_multiply_congr rationalEq_negative_congr subtract_self multiply_zero_right
    rationalEq_add_zero_left rationalEq_add_zero_right rationalEq_multiply_zero_left
    rationalEq_multiply_zero_right rationalEq_multiply_one_left rationalEq_multiply_one_right)
 open RationalLocalExceptional (matNeg_eq_scaleMat matMul_neg_left)
-open RationalLocalInversion (scaleMat subst_scaleMat scaleMat_at determinant_scaleMat)
-open RationalLocalDefect (subMat_congr_args matEq_nested_subMat
-  matEq_subMat matMul_subMat_rows matMul_subMat_cols subMat_matMul_code subMat_transpose_code
-  subMat_zeroMat_code subMat_matAdd_code subMat_matNeg_code subMat_scaleMat_code subMat_identityMat_code)
+open RationalLocalInversion
+  (scaleMat subst_scaleMat scaleMat_congr_matEq scaleMat_one determinant_scaleMat)
+open RationalLocalDefect
+  (subMat_congr_args matEq_nested_subMat matEq_subMat matMul_subMat_rows subMat_matMul_code
+   subMat_transpose_code subMat_zeroMat_code subMat_matAdd_code subMat_matNeg_code subMat_scaleMat_code
+   subMat_identityMat_code)
 open RationalMatrixAlgebra
   (matMul_inverse_pair_right
    isEq subst_isEq condVal subst_condVal isEq_of_eq isEq_of_ne condVal_one condVal_zero condVal_congr
-   isEq_congr cell_congr subst_up_shift identityMat subst_identityMat identityMat_at identityMat_diag
+   isEq_congr cell_congr subst_up_shift identityMat subst_identityMat identityMat_at
    identityMat_off diagMat subst_diagMat diagMat_diag diagMat_off matMul_diag_left matEq matEq_intro
    matEq_at matEq_refl matEq_symm matEq_trans matEq_of_eq matEq_congr subst_matEq matMul subst_matMul
    matMul_cell_embedding matMul_congr matEq_matMul matMul_congr_right matMul_id_left qsum_single_term
    determinant_congr determinant_congr_matEq determinant_matMul determinant_identityMat)
 open RationalBlockMatrices (subMat subst_subMat subMat_at hcatMat subst_hcatMat vcatMat subst_vcatMat)
 open RationalBlockTriangular
-  (zeroMat subst_zeroMat zeroMat_at matNeg subst_matNeg matNeg_at matNeg_congr_matEq matAdd subst_matAdd
-   matAdd_at matAdd_congr_matEq matAdd_neg_cancel matAdd_comm matEq_hcatMat matEq_vcatMat matMul_vcat_left
+  (zeroMat subst_zeroMat zeroMat_at matNeg subst_matNeg matNeg_congr_matEq matAdd subst_matAdd
+   matAdd_congr_matEq matAdd_neg_cancel matAdd_comm matEq_hcatMat matEq_vcatMat matMul_vcat_left
    blockLowerTri subst_blockLowerTri blockUpperTri subst_blockUpperTri determinant_blockLowerTri
    determinant_blockUpperTri determinant_transpose)
 open RationalElementaryMatrices
@@ -97,7 +101,7 @@ open RationalMatrixTraceAndProjectors (matSub subst_matSub matSub_congr_matEq)
 open RationalPositiveDefiniteInverse
   (ratInv subst_ratInv ratInv_mul_left ratInv_congr_matEq)
 open RationalKroneckerProduct
-  (matKron subst_matKron matKron_read matKron_congr_matEq matKron_id matMul_matKron determinant_matKron
+  (matKron subst_matKron matKron_congr_matEq matKron_id matMul_matKron determinant_matKron
    lt_factor_right kron_quo_lt)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 open RationalScalarPowerGaussianEmbedding (power)
@@ -960,131 +964,20 @@ theorem blk_matKron (A B u v h r c : PTm n) (hr : Γ ⊢[PRAAx] lt r u) (hc : Γ
       (scaleMat (cell A r c) B h h) h h :=
   matEq_of_eq (RationalKroneckerProduct.subMat_matKron_code A B u v h h r c hr hc)
 
-/-- Left multiplication by `blockSwapMat u h r₀ s₀` swaps block rows `r₀` and `s₀`. -/
-theorem blk_blockSwap_left (A u v h r₀ s₀ r c : PTm n)
-    (hr₀ : Γ ⊢[PRAAx] lt r₀ u) (hs₀ : Γ ⊢[PRAAx] lt s₀ u)
-    (hr : Γ ⊢[PRAAx] lt r u) (hc : Γ ⊢[PRAAx] lt c v) :
-    Γ ⊢[PRAAx] matEq
-      (blk (matMul (blockSwapMat u h r₀ s₀) A (u * h) (u * h) (v * h)) r c h)
-      (blk A (swapIdx r₀ s₀ r) c h) h h := by
-  refine matEq_intro _ _ h h ?_
-  let A₂ := Syn.shift (Syn.shift A)
-  let u₂ := Syn.shift (Syn.shift u); let v₂ := Syn.shift (Syn.shift v)
-  let h₂ := Syn.shift (Syn.shift h); let r₀₂ := Syn.shift (Syn.shift r₀)
-  let s₀₂ := Syn.shift (Syn.shift s₀); let r₂ := Syn.shift (Syn.shift r)
-  let c₂ := Syn.shift (Syn.shift c)
-  let i : PTm (n + 2) := var 1; let j : PTm (n + 2) := var 0
-  let Δ := lt j h₂ :: lt i h₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hr₀₂ : Δ ⊢[PRAAx] lt r₀₂ u₂ := by
-    simpa only [Δ, r₀₂, u₂, Fm.shift, List.map_map, Function.comp_apply, subst_lt, Syn.shift] using
-      hr₀.shift.shift.wk.wk
-  have hs₀₂ : Δ ⊢[PRAAx] lt s₀₂ u₂ := by
-    simpa only [Δ, s₀₂, u₂, Fm.shift, List.map_map, Function.comp_apply, subst_lt, Syn.shift] using
-      hs₀.shift.shift.wk.wk
-  have hr₂ : Δ ⊢[PRAAx] lt r₂ u₂ := by
-    simpa only [Δ, r₂, u₂, Fm.shift, List.map_map, Function.comp_apply, subst_lt, Syn.shift] using
-      hr.shift.shift.wk.wk
-  have hc₂ : Δ ⊢[PRAAx] lt c₂ v₂ := by
-    simpa only [Δ, c₂, v₂, Fm.shift, List.map_map, Function.comp_apply, subst_lt, Syn.shift] using
-      hc.shift.shift.wk.wk
-  have hi : Δ ⊢[PRAAx] lt i h₂ := Prf.hyp1
-  have hj : Δ ⊢[PRAAx] lt j h₂ := Prf.hyp0
-  let B₂ := blockSwapMat u₂ h₂ r₀₂ s₀₂
-  let x := r₂ * h₂ + i
-  let y := c₂ * h₂ + j
-  have hx : Δ ⊢[PRAAx] lt x (u₂ * h₂) := Order.mul_add_lt_mul hr₂ hi
-  have hy : Δ ⊢[PRAAx] lt y (v₂ * h₂) := Order.mul_add_lt_mul hc₂ hj
-  let r' := swapIdx r₀₂ s₀₂ r₂
-  have hr' : Δ ⊢[PRAAx] lt r' u₂ := swapIdx_lt r₀₂ s₀₂ r₂ u₂ hr₀₂ hs₀₂ hr₂
-  let k₀ := r' * h₂ + i
-  have hk₀ : Δ ⊢[PRAAx] lt k₀ (u₂ * h₂) := Order.mul_add_lt_mul hr' hi
-  have hhit : Δ ⊢[PRAAx] inst2 scalarBody k₀
-      (scalarData (matrix B₂ (u₂ * h₂) (u₂ * h₂)) (matrix A₂ (u₂ * h₂) (v₂ * h₂)) x y) ≐
-      embed (cell A₂ k₀ y) := by
-    have hb := scalar_body_at (Γ := Δ) (matrix B₂ (u₂ * h₂) (u₂ * h₂))
-      (matrix A₂ (u₂ * h₂) (v₂ * h₂)) x y k₀
-    have hcSW := (cell_congr (.eqRefl B₂) (congrAdd (mul_comm r₂ h₂) (.eqRefl i))
-      (congrAdd (mul_comm r' h₂) (.eqRefl i))).eqTrans
-      (matKron_read (swapMat u₂ r₀₂ s₀₂) (identityMat h₂) u₂ u₂ h₂ h₂ r₂ i r' i hr₂ hi hr' hi)
-    have hcellB : Δ ⊢[PRAAx] rationalEq (cell B₂ x k₀) scalarOne :=
-      rationalEq_trans
-        (rationalEq_of_eq (hcSW.eqTrans (multiply_congr (swapMat_hit u₂ r₀₂ s₀₂ r₂ r' hr₂ hr' (.eqRefl r'))
-          (identityMat_diag h₂ i i hi hi (.eqRefl i)))))
-        (rationalEq_multiply_one_left scalarOne)
-    have hB := (matrix_lookup (Γ := Δ) B₂ (u₂ * h₂) (u₂ * h₂) x k₀ hx hk₀).eqTrans
-      (((embed_eq_iff (Γ := Δ) _ _).iffMpr hcellB).eqTrans embed_one)
-    have hA := matrix_lookup (Γ := Δ) A₂ (u₂ * h₂) (v₂ * h₂) k₀ y hk₀ hy
-    exact hb.eqTrans ((qmul_congr hB hA).eqTrans (one_mul_canonical _ (embed_canonical _)))
-  have hzero : Δ ⊢[PRAAx] .all (lt (var 0) (Syn.shift (u₂ * h₂)) ⟶ neg (var 0 ≐ Syn.shift k₀) ⟶
-      inst2 scalarBody (var 0)
-        (Syn.shift (scalarData (matrix B₂ (u₂ * h₂) (u₂ * h₂)) (matrix A₂ (u₂ * h₂) (v₂ * h₂)) x y)) ≐
-        qzero) := by
-    ipra_enter [hk]
-    refine .impI ?_
-    let A₃ := Syn.shift A₂; let B₃ := Syn.shift B₂
-    let u₃ := Syn.shift u₂; let v₃ := Syn.shift v₂; let h₃ := Syn.shift h₂
-    let r₀₃ := Syn.shift r₀₂; let s₀₃ := Syn.shift s₀₂; let r₃ := Syn.shift r₂
-    let r'₃ := Syn.shift r'; let i₃ := Syn.shift i; let x₃ := Syn.shift x; let y₃ := Syn.shift y
-    let k₀₃ := Syn.shift k₀; let k : PTm (n + 3) := var 0
-    let Δ' := neg (k ≐ k₀₃) :: lt k (u₃ * h₃) :: Δ.map Fm.shift
-    have hr₀₃ : Δ' ⊢[PRAAx] lt r₀₃ u₃ := (Order.shift_lt hr₀₂).wk.wk
-    have hs₀₃ : Δ' ⊢[PRAAx] lt s₀₃ u₃ := (Order.shift_lt hs₀₂).wk.wk
-    have hr₃ : Δ' ⊢[PRAAx] lt r₃ u₃ := (Order.shift_lt hr₂).wk.wk
-    have hr'₃ : Δ' ⊢[PRAAx] lt r'₃ u₃ := (Order.shift_lt hr').wk.wk
-    have hi₃ : Δ' ⊢[PRAAx] lt i₃ h₃ := (Order.shift_lt hi).wk.wk
-    have hx₃ : Δ' ⊢[PRAAx] lt x₃ (u₃ * h₃) := by
-      simpa only [x₃, u₃, h₃, Syn.shift, PTm.subst_mul] using (Order.shift_lt hx).wk.wk
-    have hklt : Δ' ⊢[PRAAx] lt k (u₃ * h₃) := Prf.hyp1
-    have hmh₃ := lt_factor_right hx₃
-    have hdk := div_mod_at (x := k) hmh₃
-    let q := quo k h₃
-    let l := rem k h₃
-    have hq : Δ' ⊢[PRAAx] lt q u₃ := kron_quo_lt hklt
-    have hl : Δ' ⊢[PRAAx] lt l h₃ := hdk.andE₂
-    have hpk : Δ' ⊢[PRAAx] k ≐ h₃ * q + l := hdk.andE₁
-    have hB₃_eq : B₃ = matKron (swapMat u₃ r₀₃ s₀₃) (identityMat h₃) u₃ u₃ h₃ h₃ := by
-      simp only [B₃, B₂, blockSwapMat, u₃, h₃, r₀₃, s₀₃, Syn.shift, subst_matKron, subst_swapMat,
-        subst_identityMat]
-    have hx₃_eq : x₃ = r₃ * h₃ + i₃ := by
-      simp only [x₃, x, r₃, h₃, i₃, Syn.shift, PTm.subst_add, PTm.subst_mul]
-    have hcSW : Δ' ⊢[PRAAx] cell B₃ x₃ k ≐
-        multiply (cell (swapMat u₃ r₀₃ s₀₃) r₃ q) (cell (identityMat h₃) i₃ l) := by
-      rw [hB₃_eq, hx₃_eq]
-      exact (cell_congr (.eqRefl _) (congrAdd (mul_comm r₃ h₃) (.eqRefl i₃)) hpk).eqTrans
-        (matKron_read (swapMat u₃ r₀₃ s₀₃) (identityMat h₃) u₃ u₃ h₃ h₃ r₃ i₃ q l hr₃ hi₃ hq hl)
-    have hcellZero : Δ' ⊢[PRAAx] cell B₃ x₃ k ≐ scalarZero := by
-      refine .orE (eq_or_ne q r'₃) ?_ ?_
-      · have hne_il : ((q ≐ r'₃) :: Δ') ⊢[PRAAx] neg (i₃ ≐ l) := by
-          refine .impI ?_
-          have hk0eq : ((i₃ ≐ l) :: (q ≐ r'₃) :: Δ') ⊢[PRAAx] k ≐ k₀₃ :=
-            hpk.wk.wk.eqTrans ((congrAdd ((mul_comm h₃ q).eqTrans (congrMul Prf.hyp1 (.eqRefl h₃)))
-              Prf.hyp0.eqSymm).eqTrans
-              (by simp only [k₀₃, k₀, r'₃, r', h₃, h₂, i₃, i, Syn.shift, PTm.subst_add, PTm.subst_mul]; exact .eqRefl _))
-          exact Prf.hyp2.impE hk0eq
-        have hid0 := identityMat_off h₃ i₃ l hi₃.wk hl.wk hne_il
-        exact hcSW.wk.eqTrans ((multiply_congr (.eqRefl _) hid0).eqTrans (multiply_zero_right _))
-      · have hne_r' : (neg (q ≐ r'₃) :: Δ') ⊢[PRAAx] neg (swapIdx r₀₃ s₀₃ r₃ ≐ q) := by
-          refine .impI (Prf.hyp1.impE ?_)
-          simpa only [r'₃, r', r₀₃, s₀₃, r₃, Syn.shift, subst_swapIdx] using Prf.hyp0.eqSymm
-        have hsw0 := swapMat_miss u₃ r₀₃ s₀₃ r₃ q hr₃.wk hq.wk hne_r'
-        exact hcSW.wk.eqTrans ((multiply_congr hsw0 (.eqRefl _)).eqTrans (multiply_zero_left _))
-    have hB : Δ' ⊢[PRAAx] cell (matrix B₃ (u₃ * h₃) (u₃ * h₃)) x₃ k ≐ qzero :=
-      (matrix_lookup (Γ := Δ') B₃ (u₃ * h₃) (u₃ * h₃) x₃ k hx₃ hklt).eqTrans
-        ((embed_congr hcellZero).eqTrans embed_zero)
-    have hb := scalar_body_at (Γ := Δ') (matrix B₃ (u₃ * h₃) (u₃ * h₃))
-      (matrix A₃ (u₃ * h₃) (v₃ * h₃)) x₃ y₃ k
-    simpa only [Δ', A₃, B₃, u₃, v₃, h₃, x₃, y₃, k₀₃, k, Syn.shift, subst_scalarData, subst_matrix,
-      PTm.subst_mul] using hb.eqTrans ((qmul_congr hB (.eqRefl _)).eqTrans (qmul_zero_left _))
-  have hsum := qsum_single_term scalarBody (u₂ * h₂) k₀
-    (scalarData (matrix B₂ (u₂ * h₂) (u₂ * h₂)) (matrix A₂ (u₂ * h₂) (v₂ * h₂)) x y)
-    (embed (cell A₂ k₀ y)) hk₀ (embed_canonical _) hhit hzero
-  have req := (embed_eq_iff (Γ := Δ) _ _).iffMp
-    ((matMul_cell_embedding B₂ A₂ (u₂ * h₂) (u₂ * h₂) (v₂ * h₂) x y hx hy).eqTrans hsum)
-  have hL := blk_at (Γ := Δ) (matMul B₂ A₂ (u₂ * h₂) (u₂ * h₂) (v₂ * h₂)) r₂ c₂ h₂ i j hi hj
-  have hR := blk_at (Γ := Δ) A₂ r' c₂ h₂ i j hi hj
-  simpa only [Δ, B₂, A₂, u₂, v₂, h₂, r₀₂, s₀₂, r₂, c₂, r', i, j, x, y, k₀, Syn.shift,
-    subst_blk, subst_matMul, subst_blockSwapMat, subst_swapIdx, PTm.subst_mul] using
-    ipra_chain rationalEq_trans [rationalEq_of_eq hL, req, rationalEq_of_eq hR.eqSymm]
+/-- A unit coefficient in `A` gives a copy of `B` in `A ⊗ B`. -/
+theorem blk_matKron_one {A u v r c : PTm n} (B h : PTm n)
+    (hr : Γ ⊢[PRAAx] lt r u) (hc : Γ ⊢[PRAAx] lt c v) (e : Γ ⊢[PRAAx] cell A r c ≐ scalarOne) :
+    Γ ⊢[PRAAx] matEq (blk (matKron A B u v h h) r c h) B h h :=
+  matEq_trans (blk_matKron A B u v h r c hr hc)
+    (matEq_trans (scaleMat_congr_matEq (rationalEq_of_eq e) (matEq_refl B h h)) (scaleMat_one B h h))
+
+/-- A zero coefficient in `A` gives a zero block in `A ⊗ B`. -/
+theorem blk_matKron_zero {A u v r c : PTm n} (B h : PTm n)
+    (hr : Γ ⊢[PRAAx] lt r u) (hc : Γ ⊢[PRAAx] lt c v) (e : Γ ⊢[PRAAx] cell A r c ≐ scalarZero) :
+    Γ ⊢[PRAAx] matEq (blk (matKron A B u v h h) r c h) (zeroMat h h) h h :=
+  matEq_trans (blk_matKron A B u v h r c hr hc)
+    (matEq_trans (scaleMat_congr_matEq (rationalEq_of_eq e) (matEq_refl B h h))
+      (RationalNaturalScaling.scale_zero B h h))
 
 /-- Multiplication of a `(u * h) × h` matrix `C` and an `h × (v * h)` matrix `B` blockwise:
 `(r, c)`-th `h × h` block of `C · B` equals `(blk C r 0 h) · (blk B 0 c h)`. -/
@@ -1368,5 +1261,59 @@ theorem blk_matMul_cell (A B u w v h r c i j : PTm n)
     have hMat := matMul_cell_embedding (Γ := Δ) (blk A₁ r₁ k h₁) (blk B₁ k c₁ h₁) h₁ h₁ h₁ i₁ j₁ hi₁ hj₁
     exact hsBlock.eqTrans (hsInner.eqTrans (hMat.eqSymm.eqTrans (blkMulBody_at (Γ := Δ) A₁ B₁ r₁ c₁ h₁ i₁ j₁ k).eqSymm))
   exact h1.eqTrans (h2.eqTrans (h3.eqTrans h4))
+
+/-- Only the product through block index `k` can be nonzero at `(r,c)`. -/
+def blkProductSupported (A B w h r c k : PTm n) : Fm PTm n :=
+  .all (lt (var 0) (Syn.shift w) ⟶ neg (var 0 ≐ Syn.shift k) ⟶
+    matEq (matMul (blk (Syn.shift A) (Syn.shift r) (var 0) (Syn.shift h))
+      (blk (Syn.shift B) (var 0) (Syn.shift c) (Syn.shift h))
+      (Syn.shift h) (Syn.shift h) (Syn.shift h))
+      (zeroMat (Syn.shift h) (Syn.shift h)) (Syn.shift h) (Syn.shift h))
+
+ipra_subst blkProductSupported [Syn.subst_shift, Syn.shift_subst, subst_matEq, subst_matMul,
+  subst_blk, subst_zeroMat]
+
+/-- A block product with one possible nonzero summand equals that summand. -/
+theorem blk_matMul_single_term (A B u w v h r c k : PTm n)
+    (hr : Γ ⊢[PRAAx] lt r u) (hc : Γ ⊢[PRAAx] lt c v) (hk : Γ ⊢[PRAAx] lt k w)
+    (off : Γ ⊢[PRAAx] blkProductSupported A B w h r c k) :
+    Γ ⊢[PRAAx] matEq (blk (matMul A B (u * h) (w * h) (v * h)) r c h)
+      (matMul (blk A r k h) (blk B k c h) h h h) h h := by
+  unfold matEq RationalMatrixAlgebra.matEqRow
+  ipra_enter [hi, hj] with [hr, hc, hk, off] using [subst_blkProductSupported, subst_blk,
+    subst_matMul, subst_cell, subst_rationalEq]
+  ipra_scope [i, j] _ Δ shifting [A, B, u, w, v, h, r, c, k]
+  refine (embed_eq_iff _ _).iffMp
+    ((blk_matMul_cell A' B' u' w' v' h' r' c' i j hr hc hi hj).eqTrans ?_)
+  refine qsum_single_term blkMulBody w' k' _ _ hk (embed_canonical _)
+    (blkMulBody_at A' B' r' c' h' i j k') ?_
+  ipra_enter [ht, hne] with [hi, hj] using [subst_blkMulData, subst_inst2, subst_qzero]
+  unfold blkProductSupported at off
+  have row := off.allOpen
+  simp [Syn.shift, Fm.shift] at row
+  have z := (row.wk.wk.impE ht).impE hne
+  refine (blkMulBody_at _ _ _ _ _ _ _ _).eqTrans ((RationalGaussianEmbedding.zero_iff _).iffMpr ?_)
+  exact rationalEq_trans (matEq_at z hi hj) (rationalEq_of_eq (zeroMat_at _ _ _ _ hi hj))
+
+/-- Left multiplication by `blockSwapMat u h r₀ s₀` swaps block rows `r₀` and `s₀`. -/
+theorem blk_blockSwap_left (A u v h r₀ s₀ r c : PTm n)
+    (hr₀ : Γ ⊢[PRAAx] lt r₀ u) (hs₀ : Γ ⊢[PRAAx] lt s₀ u)
+    (hr : Γ ⊢[PRAAx] lt r u) (hc : Γ ⊢[PRAAx] lt c v) :
+    Γ ⊢[PRAAx] matEq
+      (blk (matMul (blockSwapMat u h r₀ s₀) A (u * h) (u * h) (v * h)) r c h)
+      (blk A (swapIdx r₀ s₀ r) c h) h h := by
+  have hk := swapIdx_lt r₀ s₀ r u hr₀ hs₀ hr
+  refine matEq_trans (blk_matMul_single_term (blockSwapMat u h r₀ s₀) A u u v h r c _ hr hc hk ?_) ?_
+  · unfold blkProductSupported
+    ipra_enter [ht, hne] with [hr] using [subst_blockSwapMat, subst_swapIdx, subst_blk, subst_matMul,
+      subst_matEq, subst_zeroMat]
+    ipra_scope t _ Δ shifting [u, h, r₀, s₀, r]
+    have miss := swapMat_miss u' r₀' s₀' r' t hr ht (Order.ne_symm hne)
+    have hzero := blk_matKron_zero (identityMat h') h' hr ht miss
+    exact matEq_trans (RationalMatrixAlgebra.matMul_congr_left _ _ _ _ hzero)
+      (RationalBlockTriangular.matMul_zero_left _ _ _ _)
+  · have hit := swapMat_hit u r₀ s₀ r _ hr hk (.eqRefl _)
+    have hid := blk_matKron_one (identityMat h) h hr hk hit
+    exact matEq_trans (RationalMatrixAlgebra.matMul_congr_left _ _ _ _ hid) (matMul_id_left _ _ _)
 
 end LeanProofs.IPRA.Analysis.RationalBlockSchur

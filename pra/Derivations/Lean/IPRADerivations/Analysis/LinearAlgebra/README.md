@@ -544,6 +544,14 @@ rows `[AU BV]` and `[CU DV]`. For a left factor with rows `[X 0]` and
 The [Jacobi retraction](Local/RationalLocalJacobiRetraction.lean) uses
 both rules to compute a change of basis for a bordered Gram matrix.
 
+For matrices partitioned into square blocks of the same size, use
+[`blk_matMul_single_term`](Matrices/RationalBlockSchur.lean) when only
+one product can contribute to an output block. To get
+`(A B)[r,c] = A[r,k] B[k,c]`, prove that `A[r,t] B[t,c]` is the zero
+matrix for every other index `t`. The selected product may itself vanish.
+For instance, the [block metric](Matrices/RationalStarAlgebraTraceForm.lean)
+is block diagonal, so it selects `k = r` on the left and `k = c` on the right.
+
 The theorem `product_row_upper` multiplies a row `[A B]` by a matrix
 with rows `[Y Z]` and `[0 I]`, giving `[AY AZ+B]`. The operation
 `extendRows E P Q c` applies a rectangular map `E` to the first `Q` rows
