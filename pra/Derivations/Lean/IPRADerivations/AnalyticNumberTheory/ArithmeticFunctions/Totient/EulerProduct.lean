@@ -39,8 +39,8 @@ abbrev eB : PTm 2 := isP (var 0) * eqb (rem (var 1) (var 0)) zero
 
 theorem inst2_e (q N : PTm n) : inst2 eB q N = isP q * eqb (rem N q) zero := by simp [inst2]
 
-theorem eqb_comm' (a b : PTm n) : Γ ⊢[PRAAx] eqb a b ≐ eqb b a := by
-  unfold eqb; exact congrMonus (.eqRefl _) (add_comm _ _)
+theorem eqb_comm' (a b : PTm n) : Γ ⊢[PRAAx] eqb a b ≐ eqb b a :=
+  eqb_comm a b
 
 section Peel
 

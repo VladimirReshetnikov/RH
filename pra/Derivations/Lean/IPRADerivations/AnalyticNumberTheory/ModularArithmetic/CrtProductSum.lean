@@ -1,5 +1,4 @@
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Convolution.Multiplicative
-import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.EulerProduct
 import IPRADerivations.Foundations.RectangularProduct
 import IPRADerivations.Foundations.SingleIndexSums
 import IPRADerivations.Core.EvalTactics
@@ -45,7 +44,7 @@ theorem ct_ss (a b c : PTm k) : Γ ⊢[PRAAx] sndT (sndT (pairT a (pairT b c))) 
   Prf.sndE (snd_pair _ _)
 
 theorem ct_eqb_comm (a b : PTm k) : Γ ⊢[PRAAx] eqb a b ≐ eqb b a :=
-  AnalyticNumberTheory.EulerProduct.eqb_comm' a b
+  eqb_comm a b
 
 /-- Read the map's parameter from the first component. -/
 def fstS (S : PTm 2) : PTm 2 := PairedSum.fstB S

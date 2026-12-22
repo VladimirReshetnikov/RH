@@ -1,7 +1,5 @@
 import IPRADerivations.Probability.ProductPower
 import IPRADerivations.Combinatorics.BinomialIdentities
-import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.EulerProduct
-import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mangoldt.WeightedMangoldt
 import IPRADerivations.Probability.Histogram
 import IPRADerivations.Core.AlgebraTactics
 import IPRADerivations.Core.EvalTactics
@@ -47,8 +45,7 @@ open LeanProofs.IPRA.Probability.ProductPower (TB SB Pr Sr TB_at SB_at pr_peel s
   shift_inst2' one_bound tb_zero)
 open LeanProofs.IPRA.Probability.Lotus (vB inst2_vB)
 open LeanProofs.IPRA.Probability.Expectation (inst2_mul')
-open LeanProofs.IPRA.AnalyticNumberTheory.Euler (congrEqb)
-open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (eqb_succ_succ)
+open LeanProofs.IPRA.Common (congrEqb)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -207,7 +204,7 @@ abbrev Vc (B a c r M x : PTm n) : PTm n := ap2 (sumF (vB2 w X)) B (pairT (pairT 
 theorem V_zero (B a c M x : PTm n) : Γ ⊢[PRAAx] Vc w X B a c zero M x ≐ zero := by
   ipra_sum_zero using [Syn.shift]
   exact (vB2_at w X _ _ _ _ _ _).eqTrans
-    (AnalyticNumberTheory.EulerProduct.viol_of_eq ((F_zero w X _ _ _).eqTrans (G_zero _ _ _).eqSymm))
+    (Common.eqb_compl_zero_of_eq ((F_zero w X _ _ _).eqTrans (G_zero _ _ _).eqSymm))
 
 /-- The induction step for the violation count. -/
 theorem V_succ {B r M x : PTm n} (hM : Γ ⊢[PRAAx] M ≐ succ (pred M))
@@ -215,13 +212,13 @@ theorem V_succ {B r M x : PTm n} (hM : Γ ⊢[PRAAx] M ≐ succ (pred M))
     (hV : Γ ⊢[PRAAx] Vc w X B (ap2 (sumF (w * X)) M x) (ap2 (sumF (w * monus one X)) M x) r M x ≐ zero) :
     Γ ⊢[PRAAx] Vc w X B (ap2 (sumF (w * X)) M x) (ap2 (sumF (w * monus one X)) M x) (succ r) M x ≐ zero := by
   ipra_sum_zero [hk] with [hM, hX, hV] using [Syn.subst_subst]
-  refine (vB2_at w X _ _ _ _ _ _).eqTrans (AnalyticNumberTheory.EulerProduct.viol_of_eq ?_)
+  refine (vB2_at w X _ _ _ _ _ _).eqTrans (Common.eqb_compl_zero_of_eq ?_)
   let A := ap2 (sumF (w * X)) (Syn.shift M) (Syn.shift x)
   let Cc := ap2 (sumF (w * monus one X)) (Syn.shift M) (Syn.shift x)
   have atk : ∀ {Δ' : List (Fm PTm (n + 1))} {k : PTm (n + 1)},
       (Δ' ⊢[PRAAx] Vc w X (Syn.shift B) A Cc (Syn.shift r) (Syn.shift M) (Syn.shift x) ≐ zero) →
       (Δ' ⊢[PRAAx] lt k (Syn.shift B)) → (Δ' ⊢[PRAAx] Ft w X k (Syn.shift r) (Syn.shift M) (Syn.shift x) ≐ G A Cc (Syn.shift r) k) :=
-    fun hV hk => AnalyticNumberTheory.EulerProduct.eq_of_viol ((vB2_at w X _ _ _ _ _ _).eqSymm.eqTrans (sum_zero_elim _ hV hk))
+    fun hV hk => Common.eq_of_eqb_compl_zero ((vB2_at w X _ _ _ _ _ _).eqSymm.eqTrans (sum_zero_elim _ hV hk))
   have fs := F_succ (k := var 0) (r := Syn.shift r) (M := Syn.shift M) (x := Syn.shift x) w X hM
     (by simpa [Syn.shift, Syn.subst_subst] using hX)
   ipra_cases (zero_or_succ (var 0 : PTm (n + 1))) as z with [hV, hk, fs]
@@ -251,7 +248,7 @@ theorem V_succ {B r M x : PTm n} (hM : Γ ⊢[PRAAx] M ≐ succ (pred M))
 theorem count_law {k r M x : PTm n} (hM : Γ ⊢[PRAAx] M ≐ succ (pred M))
     (hX : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift M) ⟶ le (inst2 X (var 0) (Syn.shift x)) one)) :
     Γ ⊢[PRAAx] Ft w X k r M x ≐ G (ap2 (sumF (w * X)) M x) (ap2 (sumF (w * monus one X)) M x) r k := by
-  refine AnalyticNumberTheory.EulerProduct.eq_of_viol ((vB2_at w X _ _ _ _ _ _).eqSymm.eqTrans
+  refine Common.eq_of_eqb_compl_zero ((vB2_at w X _ _ _ _ _ _).eqSymm.eqTrans
     (sum_zero_elim _ (N := succ k) ?_ (le_refl (succ k))))
   ipra_induct r
   · exact V_zero w X _ _ _ _ _

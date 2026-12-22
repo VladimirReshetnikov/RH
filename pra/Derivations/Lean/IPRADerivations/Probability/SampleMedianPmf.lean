@@ -41,8 +41,7 @@ open LeanProofs.IPRA.Probability.SampleMedian (ind_le ind_gt G G_zero G_succ_zer
 open LeanProofs.IPRA.Probability.ProductPower (TB SB Pr Sr TB_at SB_at pr_peel sr_peel peel_sum lin3
   shift_inst2' one_bound tb_zero)
 open LeanProofs.IPRA.Probability.Expectation (inst2_mul')
-open LeanProofs.IPRA.AnalyticNumberTheory.Euler (congrEqb)
-open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (eqb_succ_succ)
+open LeanProofs.IPRA.Common (congrEqb)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -331,7 +330,7 @@ theorem vO_at (i B a b c r M x : PTm n) :
 
 theorem V2_elim {B a b c i k r M x : PTm n} (hV : Γ ⊢[PRAAx] V2 w Y Z B a b c r M x ≐ zero)
     (hi : Γ ⊢[PRAAx] lt i B) (hk : Γ ⊢[PRAAx] lt k B) : Γ ⊢[PRAAx] F2 w Y Z i k r M x ≐ G2 a b c r i k :=
-  AnalyticNumberTheory.EulerProduct.eq_of_viol ((vI_at w Y Z i k B a b c r M x).eqSymm.eqTrans
+  Common.eq_of_eqb_compl_zero ((vI_at w Y Z i k B a b c r M x).eqSymm.eqTrans
     (sum_zero_elim _ ((vO_at w Y Z i B a b c r M x).eqSymm.eqTrans (sum_zero_elim _ hV hi)) hk))
 
 theorem F2_congr {i i' k k' r M x : PTm n} (hi : Γ ⊢[PRAAx] i ≐ i') (hk : Γ ⊢[PRAAx] k ≐ k') :
@@ -400,7 +399,7 @@ theorem V2_body_zero (i B a b c M x : PTm n) :
     Γ ⊢[PRAAx] ap2 (sumF (vI w Y Z)) B (pairT i (Qt B a b c zero M x)) ≐ zero := by
   ipra_sum_zero using [Qt, Syn.shift]
   exact (vI_at w Y Z _ _ _ _ _ _ _ _ _).eqTrans
-    (AnalyticNumberTheory.EulerProduct.viol_of_eq ((F2_zero w Y Z _ _ _ _).eqTrans (G2_zero _ _ _ _ _).eqSymm))
+    (Common.eqb_compl_zero_of_eq ((F2_zero w Y Z _ _ _ _).eqTrans (G2_zero _ _ _ _ _).eqSymm))
 
 theorem V2_zero (B a b c M x : PTm n) : Γ ⊢[PRAAx] V2 w Y Z B a b c zero M x ≐ zero := by
   ipra_sum_zero using [Qt, Syn.shift]
@@ -414,7 +413,7 @@ theorem V2_body_succ {i B r M x : PTm n} (hM : Γ ⊢[PRAAx] M ≐ succ (pred M)
     Γ ⊢[PRAAx] ap2 (sumF (vI w Y Z)) B (pairT i (Qt B (ap2 (sumF (w * Y)) M x) (ap2 (sumF (w * monus one (Y + Z))) M x)
       (ap2 (sumF (w * Z)) M x) (succ r) M x)) ≐ zero := by
   ipra_sum_zero [hk] with [hM, hYZ, hV, hi] using [Qt, Syn.subst_subst]
-  refine (vI_at w Y Z _ _ _ _ _ _ _ _ _).eqTrans (AnalyticNumberTheory.EulerProduct.viol_of_eq ?_)
+  refine (vI_at w Y Z _ _ _ _ _ _ _ _ _).eqTrans (Common.eqb_compl_zero_of_eq ?_)
   exact F2_step (F2_succ w Y Z hM (by simpa [Syn.shift, Syn.subst_subst] using hYZ)) hV hi hk
 
 theorem V2_succ {B r M x : PTm n} (hM : Γ ⊢[PRAAx] M ≐ succ (pred M))

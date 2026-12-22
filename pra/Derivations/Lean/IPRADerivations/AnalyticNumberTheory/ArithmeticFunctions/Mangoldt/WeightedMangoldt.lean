@@ -72,9 +72,7 @@ end Powers
 /-- `[d is a positive power of p]`: `sg(v_p(d)) [p^{v_p(d)} = d]`. -/
 abbrev ppI (p d : PTm n) : PTm n := sg (val p d) * eqb (pw p (val p d)) d
 
-theorem eqb_succ_succ (a b : PTm n) : Γ ⊢[PRAAx] eqb (succ a) (succ b) ≐ eqb a b := by
-  unfold eqb
-  exact congrMonus (.eqRefl _) (congrAdd (succ_monus_succ _ _) (succ_monus_succ _ _))
+export LeanProofs.IPRA (eqb_succ_succ)
 
 theorem eqb_one_le {a b : PTm n} (h : Γ ⊢[PRAAx] le a b) : Γ ⊢[PRAAx] eqb (monus a b) zero ≐ one := eqb_of_eq h
 

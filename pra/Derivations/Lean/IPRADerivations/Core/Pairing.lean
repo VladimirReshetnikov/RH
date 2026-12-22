@@ -39,6 +39,12 @@ def eqb (a b : PTm n) : PTm n := monus one (monus a b + monus b a)
 
 ipra_subst eqb
 
+theorem eqb_comm (a b : PTm n) : Γ ⊢[PRAAx] eqb a b ≐ eqb b a :=
+  congrMonus (.eqRefl one) (add_comm (monus a b) (monus b a))
+
+theorem eqb_succ_succ (a b : PTm n) : Γ ⊢[PRAAx] eqb (succ a) (succ b) ≐ eqb a b :=
+  congrMonus (.eqRefl one) (congrAdd (succ_monus_succ a b) (succ_monus_succ b a))
+
 theorem eqb_of_eq {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) : Γ ⊢[PRAAx] eqb a b ≐ one := by
   unfold eqb
   refine (congrMonus (.eqRefl _) ?_).eqTrans (monus_zero _)
