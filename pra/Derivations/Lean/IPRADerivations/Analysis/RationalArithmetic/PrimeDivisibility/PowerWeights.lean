@@ -1,3 +1,4 @@
+import IPRADerivations.Core.IntegerBounds
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalPrimeIntegralSum
 import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalPrimeFactors
 import IPRADerivations.Core.BinderTactics
@@ -28,10 +29,8 @@ ipra_subst weight
 
 def pays (p x a b k : PTm n) :=
   nonzero x ⟶ zle (ZT.ofNat zero) (value p x + ZT.ofNat k*(⟨a,b⟩ : ZT n))
-private theorem subst_exponent {l : ℕ} (σ : Fin n → PTm l) (a b : PTm n) :
-    ZT.subst σ (⟨a,b⟩ : ZT n) = ⟨Syn.subst σ a,Syn.subst σ b⟩ := rfl
 
-ipra_subst pays [RationalPrimeValuation.subst_nonzero,RationalPrimeValuation.subst_value,subst_exponent]
+ipra_subst pays [RationalPrimeValuation.subst_nonzero,RationalPrimeValuation.subst_value,ZT.subst_mk]
 
 theorem weight_value (p x a b k : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hx : Γ ⊢[PRAAx] nonzero x) :

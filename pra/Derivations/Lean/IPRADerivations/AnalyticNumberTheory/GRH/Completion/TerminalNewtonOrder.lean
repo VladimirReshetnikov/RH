@@ -13,11 +13,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNewtonOrder
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open HarmonicLogSum (fact_quo)
-open PolynomialBisection (zle_scale_cancel zle_congr)
+open LeanProofs.IPRA.Analysis.GammaEulerMesh (factorial_quotient)
+open PolynomialBisection (zle_congr)
 open Products (fact)
-open RationalArgmin (rationalLE)
-open RationalIntegerNormalization (normalize)
 open RationalPrimeValuation (nonzero value)
 open SignedGammaWindowSelection.Grid (scalarAt)
 open TerminalNewtonCriterion (interval value_at)
@@ -28,30 +26,6 @@ open TerminalNewtonSum (width)
 open TerminalNewtonTrace (slopes)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem quotient (a L : PTm n) (ha : Γ ⊢[PRAAx] le one a)
-    (hL : Γ ⊢[PRAAx] le a L) : Γ ⊢[PRAAx] fact L ≐ a*quo (fact L) a := by
-  have hs := (monus_zero a).eqSymm.eqTrans (Common.monus_succ_of_lt ha)
-  have e := fact_quo (le_congr hs (.eqRefl _) hL)
-  ipra_rw [← hs] at e
-  exact e
-
-private theorem ordered (a b c L : PTm n) (X Y Z : ZT n)
-    (ha : Γ ⊢[PRAAx] le one a) (hb : Γ ⊢[PRAAx] le one b)
-    (h : Γ ⊢[PRAAx] c ≐ a+b) (hL : Γ ⊢[PRAAx] le c L)
-    (cmp : Γ ⊢[PRAAx] rationalLE (normalize (Y-X) a) (normalize (Z-X) c)) :
-    Γ ⊢[PRAAx] zle (ZT.ofNat (quo (fact L) b)*(Y-Z))
-      (ZT.ofNat (quo (fact L) a)*(X-Y)) := by
-  have ac := le_congr (.eqRefl _) h.eqSymm (le_add_right a b)
-  have bc := le_congr (.eqRefl _) h.eqSymm (le_add_left b a)
-  have sec := TerminalNewtonSecant.compare _ _ _ _ ha (le_trans ha ac) cmp
-  have lead : Γ ⊢[PRAAx] zle (ZT.ofNat a*(Y-Z)) (ZT.ofNat b*(X-Y)) := by
-    ipra_zle zsl sec with (ZT.toZ Γ Y - ZT.toZ Γ X)*natEq h
-  have qa := natEq (quotient a L ha (le_trans ac hL))
-  have qb := natEq (quotient b L hb (le_trans bc hL))
-  apply zle_scale_cancel (Common.one_le_mul _ _ ha hb)
-  ipra_zle 𝔞 (fact L)*zsl lead with
-    𝔞 b*(ZT.toZ Γ Y-ZT.toZ Γ X)*qa + 𝔞 a*(ZT.toZ Γ Y-ZT.toZ Γ Z)*qb
 
 theorem descending (P p m L i : PTm n)
     (h0 : Γ ⊢[PRAAx] nonzero (entry P zero)) (hm : Γ ⊢[PRAAx] nonzero (entry P m))
@@ -70,8 +44,11 @@ theorem descending (P p m L i : PTm n)
         monus (walk P p m (succ (succ i))) (walk P p m (succ i)) := by
     ipra_lc natEq (eq_add_of_le (le_of_lt right)) + natEq (eq_add_of_le (le_of_lt left)) -
       natEq (eq_add_of_le (le_of_lt full))
-  exact ordered _ _ _ L _ _ _ ha hb add
-    (le_trans (Common.monus_le_self _ _) (le_trans top.andE₁ hL)) sec
+  have within := le_congr add (.eqRefl _)
+    (le_trans (Common.monus_le_self _ _) (le_trans top.andE₁ hL))
+  exact RationalSecantBounds.adjacent ha hb add
+    (factorial_quotient _ _ ha (le_trans (le_add_right _ _) within)).eqSymm
+    (factorial_quotient _ _ hb (le_trans (le_add_left _ _) within)).eqSymm sec
 
 theorem at_grid (P L m : PTm 1) (p i x : PTm n)
     (h0 : Γ ⊢[PRAAx] nonzero (entry (scalarAt P x) zero))

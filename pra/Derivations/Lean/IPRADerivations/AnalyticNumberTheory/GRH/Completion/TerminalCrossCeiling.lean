@@ -21,9 +21,8 @@ open GaussianNameBounds (U)
 open GaussianRationalMetric (bounded)
 open GaussianScalarDeterminant (scalarDet)
 open GaussianSignedNameExponentialOrder (realSamples)
-open RationalArgmin (rationalLE)
 open RationalGaussianEmbedding (embed embed_canonical embed_axis subst_embed)
-open RationalIntegerNormalization (normalize normalize_preserves_value)
+open RationalIntegerNormalization (normalize)
 open TerminalCompletionExponential (completionExponent completion_exponential_readback)
 open TerminalRowMinorGram (crossGram)
 open TerminalSourceCrossCompletionCovolume (source_cross_completion_covolume)
@@ -52,9 +51,7 @@ ipra_subst crossed [GaussianScalarDeterminant.subst_scalarDet,crossGram,
   GaussianScalarRectangularDeterminant.subst_rectangularProduct,TerminalRowWeightedGram.subst_weightedAdjoint,
   TerminalSourceShortNorm.subst_stackedRows]
 
-theorem ordered (D : PTm n) (a v : ZT n) (hD : Γ ⊢[PRAAx] le one D) (h : Γ ⊢[PRAAx] zle a v) :
-    Γ ⊢[PRAAx] rationalLE (normalize a D) (normalize v D) :=
-  RationalLogarithmRate.ordered D a v hD h
+export RationalNormalizedOrder (ordered)
 
 theorem bound (F X X' c b N k r D p : PTm n) (a e v : ZT n)
     (hb : Γ ⊢[PRAAx] le one b) (hc : Γ ⊢[PRAAx] le one c)

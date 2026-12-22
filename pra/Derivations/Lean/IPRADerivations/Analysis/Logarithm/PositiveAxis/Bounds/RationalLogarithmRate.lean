@@ -6,7 +6,7 @@ import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.GaussianPositiveRa
 import IPRADerivations.Analysis.Logarithm.PositiveAxis.NamedValues.GaussianNamedPositiveLogarithmScale
 import IPRADerivations.Analysis.Names.Scaling.GaussianNamedNaturalScaleOrder
 import IPRADerivations.Analysis.RationalArithmetic.Embeddings.RationalEmbeddedBound
-import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalRepresentedUpper
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.RationalNormalizedOrder
 import IPRADerivations.Analysis.Stirling.Bounds.Multiplicative.GaussianStirlingMultiplicativeBoundsLog
 import IPRADerivations.Analysis.Exponential.IntegerPowers.GaussianRobinIntegerExponential
 import IPRADerivations.Analysis.SpecialFunctions.LambertW.GaussianRobinLowerDecomposition
@@ -245,14 +245,7 @@ private theorem fraction_multiply (a b c d : PTm n)
   exact canonical_unique _ _ w (b * d) (qmul_canonical _ _) (ofGaussian_canonical _ _ denom) denom
     (represents_congr (.eqRefl _) eq (.eqRefl _) prod) (ofGaussian_represents w (b * d) denom)
 
-theorem ordered (D : PTm n) (a v : ZT n) (hD : Γ ⊢[PRAAx] le one D)
-    (h : Γ ⊢[PRAAx] zle a v) :
-    Γ ⊢[PRAAx] rationalLE (normalize a D) (normalize v D) := by
-  refine order_of_upper_zero (le_refl one)
-    (RationalRepresentedUpper.from_signed _ _ _ _ _ _ _ _ hD hD
-      (normalize_preserves_value _ _ hD) (normalize_preserves_value _ _ hD) ?_)
-  unfold RationalRepresentedUpper.left RationalRepresentedUpper.right
-  ipra_zle 𝔞 D * zsl h
+export RationalNormalizedOrder (ordered)
 
 theorem ceiling_clock_paid (D : PTm n) (a : ZT n) :
     Γ ⊢[PRAAx] le (ceilingLogCost D a * D) (one * unit (ceilingClock D a)) :=
@@ -439,11 +432,7 @@ theorem rate_order (A B D : PTm n) (v : ZT n) (hD : Γ ⊢[PRAAx] le one D)
 theorem under_weaken {A B D : PTm n} {a b : ZT n} (hD : Γ ⊢[PRAAx] le one D)
     (h : Γ ⊢[PRAAx] under A B D a) (hab : Γ ⊢[PRAAx] zle a b) :
     Γ ⊢[PRAAx] under A B D b := by
-  have scaled : Γ ⊢[PRAAx] zle (a * ZT.ofNat D) (b * ZT.ofNat D) := by
-    ipra_zle 𝔞 D * zsl hab
-  have cmp : Γ ⊢[PRAAx] rationalLE (normalize a D) (normalize b D) :=
-    RationalArithmetic.order_of_representations _ _ a b D D (normalize_preserves_value _ _ hD)
-      (normalize_preserves_value _ _ hD) hD hD scaled
+  have cmp := ordered D a b hD hab
   have read (c : ZT n) : Γ ⊢[PRAAx] fstT (embed (normalize c D)) ≐ normalize c D :=
     (fst_pair _ _).eqTrans (normalize_fixed_point _ (normalize_well_formed _ _ hD))
   exact .andI h.andE₁ (order_trans _ _ _ _ _ _ h.andE₂

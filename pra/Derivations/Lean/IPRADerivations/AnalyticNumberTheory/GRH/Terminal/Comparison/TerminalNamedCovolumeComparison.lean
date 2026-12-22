@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalSignedComparison
 import IPRADerivations.Analysis.Exponential.PositiveAxis.NamedValues.GaussianSignedExponentialRationalReflection
 import IPRADerivations.Analysis.Euler.PositiveAxis.PowerCharts.Endpoints.Order.GaussianEulerPowerChartTimeOrder
-import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalRepresentedUpper
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.RationalNormalizedOrder
 
 /-! # The terminal comparison on one named covolume
 
@@ -22,8 +22,8 @@ open GaussianEulerPowerChartTimeOrder (order_trans)
 open GaussianNamedPositiveExponentialOrder (realOrder)
 open GaussianSignedExponentialRationalReflection (signed_exponential_reflects_rational_order)
 open GaussianSignedRealExponentialOrder (expF)
-open PolynomialBisection (zle_congr zle_scale_cancel)
-open RationalIntegerNormalization (normalize normalize_preserves_value)
+open RationalNormalizedOrder (cleared_order)
+open RationalIntegerNormalization (normalize)
 open TerminalSignedComparison (lowerVolume upperVolume main_inequality_from_original_rank)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -34,19 +34,6 @@ def shortExponent (r H U t s gp gm eu : PTm n) : ZT n :=
 
 def longExponent (r v H U gp gm el : PTm n) : ZT n :=
   ⟨v*H+two*r*gp, num 9*v*U+two*r*gm+el⟩
-
-private theorem cleared_order (u v : ZT n) (D : PTm n) (hD : Γ ⊢[PRAAx] le one D)
-    (h : Γ ⊢[PRAAx] RationalArgmin.rationalLE (normalize u D) (normalize v D)) :
-    Γ ⊢[PRAAx] zle u v := by
-  have upper := RationalValueBounds.upper_of_order _ _ zero one h
-  have cleared := RationalRepresentedUpper.to_signed _ _ u v D D zero one
-    (normalize_preserves_value u D hD) (normalize_preserves_value v D hD) upper
-  apply zle_scale_cancel hD
-  refine zle_congr ?_ ?_ cleared
-  all_goals
-    simp only [RationalRepresentedUpper.left, RationalRepresentedUpper.right, ZT.toZ_mul, ZT.toZ_ofNat, ZT.toZ_add]
-    ipra_simps
-    ring
 
 /-- A lower and an upper exponential bound on the same represented
 squared covolume supply the two signed terminal rows at scale `D`. -/

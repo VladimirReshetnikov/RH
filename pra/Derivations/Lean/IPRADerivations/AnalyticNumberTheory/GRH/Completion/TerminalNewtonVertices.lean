@@ -13,8 +13,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNewtonVertices
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open HarmonicLogSum (fact_quo)
-open PolynomialBisection (zle_antisym zle_scale_cancel)
+open LeanProofs.IPRA.Analysis.GammaEulerMesh (factorial_quotient)
 open Products (fact)
 open RationalPrimeValuation (nonzero value)
 open TerminalNewtonEnvelope (estimates tight ordinate tail point leading)
@@ -29,27 +28,9 @@ theorem scale (P p L j k : PTm n)
     (hw : Γ ⊢[PRAAx] le one (monus k j)) (hk : Γ ⊢[PRAAx] le k L) :
     Γ ⊢[PRAAx] ZT.eq (ZT.ofNat (monus k j)*amount P p L j k)
       (ordinate P p L j-ordinate P p L k) := by
-  have hs := (monus_zero _).eqSymm.eqTrans (Common.monus_succ_of_lt hw)
-  have e := fact_quo (le_congr hs (.eqRefl _) (le_trans (Common.monus_le_self _ _) hk))
-  ipra_rw [← hs] at e
-  apply ZT.derive
-  have d := natEq e
-  simp only [amount,ordinate,ZT.toZ_mul,ZT.toZ_sub,ZT.toZ_ofNat,Q.mk_mul,map_mul] at d ⊢
-  linear_combination (ZT.toZ Γ (value p (entry P k))-ZT.toZ Γ (value p (entry P j)))*d
-
-private theorem force (a : PTm n) (A B U W M J K : ZT n)
-    (ha : Γ ⊢[PRAAx] le one a)
-    (eq : Γ ⊢[PRAAx] ZT.eq (ZT.ofNat a*A) (J-K))
-    (left : Γ ⊢[PRAAx] ZT.eq J (M-U))
-    (right : Γ ⊢[PRAAx] zle (M-W) K)
-    (upper : Γ ⊢[PRAAx] zle (W-U) (ZT.ofNat a*B))
-    (lower : Γ ⊢[PRAAx] zle B A) :
-    Γ ⊢[PRAAx] ZT.eq K (M-W) ⋏ ZT.eq A B ⋏ ZT.eq (W-U) (ZT.ofNat a*B) := by
-  refine .andI (zle_antisym ?_ right) (.andI (zle_antisym ?_ lower) (zle_antisym upper ?_))
-  · ipra_zle zsl upper + 𝔞 a*zsl lower with -ZT.toZ_eq left - ZT.toZ_eq eq
-  · apply zle_scale_cancel ha
-    ipra_zle zsl upper + zsl right with -ZT.toZ_eq left - ZT.toZ_eq eq
-  · ipra_zle zsl right + 𝔞 a*zsl lower with -ZT.toZ_eq left - ZT.toZ_eq eq
+  have d := factorial_quotient _ _ hw (le_trans (Common.monus_le_self _ _) hk)
+  ipra_lc [amount, ordinate]
+    (ZT.toZ Γ (value p (entry P j)) - ZT.toZ Γ (value p (entry P k))) * natEq d
 
 theorem pin (V : ZB) (P p L m y j k : PTm n)
     (env : Γ ⊢[PRAAx] estimates V P p L m y)
@@ -61,7 +42,7 @@ theorem pin (V : ZB) (P p L m y j k : PTm n)
     Γ ⊢[PRAAx] tight V P p L m y k ⋏ ZT.eq (amount P p L j k) (V.val j y) ⋏ flat V y j k := by
   have gap := block V m y j k env.andE₁ (le_of_lt (occupied hw (le_refl _))) hk
   have known := (point _ _ _ _ _ _ _ env hk).andE₁.impE nz
-  have result := force _ _ _ (V.sum j y) (V.sum k y) (V.sum m y) _ _ hw
+  have result := RationalSecantBounds.endpoint_eq _ _ _ (V.sum j y) (V.sum k y) (V.sum m y) _ _ hw
     (scale P p L j k hw (le_trans hk hL)) left.andE₂ known gap bound
   exact .andI (.andI nz result.andE₁) result.andE₂
 

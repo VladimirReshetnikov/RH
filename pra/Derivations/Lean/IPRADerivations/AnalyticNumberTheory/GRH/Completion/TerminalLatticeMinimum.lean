@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticePool
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNewtonSecant
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.RationalNormalizedOrder
 
 /-! Minimize the actual signed determinant valuation among all orbit
 submatrices. A singular candidate is sent to the initial columns,
@@ -77,10 +77,7 @@ theorem minimal (p X B m u : PTm n) (hu : Γ ⊢[PRAAx] le u (limit m))
     (selected_minimal (PTm.toPR scoreBody) (limit m) u (input p X B m) hu)
   unfold score at t
   ipra_rw [safe_at X B m u hn] at t using [subst_price,RationalArgmin.subst_rationalLE]
-  have a := TerminalNewtonSecant.compare _ _ one one (le_refl _) (le_refl _) t
-  unfold basis index volume
-  unfold volume at a
-  ipra_zle zsl a
+  exact RationalNormalizedOrder.cleared_order _ _ one (le_refl _) t
 
 #print axioms valid
 #print axioms minimal

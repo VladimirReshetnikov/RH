@@ -14,7 +14,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SignedSumScale (sum_scale)
 open LeanProofs.IPRA.SumTactics (inst2_mul)
-open HarmonicLogSum (fact_quo)
+open LeanProofs.IPRA.Analysis.GammaEulerMesh (factorial_quotient)
 open Products (fact)
 open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 open TerminalEmbeddingMean (total)
@@ -76,8 +76,7 @@ private theorem paid (d L : PTm n) (u : ZT n) (hd : Γ ⊢[PRAAx] le d L)
   · apply ZT.derive
     simp only [ZT.toZ_mul,ZT.toZ_eq (same.impE hz),ZT.toZ_ofNat,Q.mk_zero,map_zero]
     ring
-  · have factor := fact_quo (le_congr hs (.eqRefl _) hd)
-    ipra_rw [← hs] at factor
+  · have factor := (factorial_quotient _ _ (Common.one_le_of_pos hs) hd).eqSymm
     apply ZT.derive
     simp only [ZT.toZ_mul,ZT.toZ_ofNat,natEq factor,Q.mk_mul,map_mul]
     ring

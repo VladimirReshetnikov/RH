@@ -37,10 +37,7 @@ def scoreBody : PTm 2 :=
 def choice (p B D m : PTm n) := selected (PTm.toPR scoreBody) (m*m) (packed p B D m)
 def best (p B D m : PTm n) := safe B D m (choice p B D m)
 
-ipra_subst packed
-ipra_subst score
-ipra_subst choice [subst_selected]
-ipra_subst best
+ipra_subst [packed, score, choice, best] [subst_selected]
 
 theorem read_score (p B D m u : PTm n) :
     Γ ⊢[PRAAx] RationalArgmin.value (PTm.toPR scoreBody) u (packed p B D m) ≐ score p B D m u := by
@@ -52,9 +49,7 @@ theorem minimum (p B D m u : PTm n) (hu : Γ ⊢[PRAAx] le u (m*m)) :
     Γ ⊢[PRAAx] zle (order p (best p B D m) m) (order p (safe B D m u) m) := by
   have t := rationalLE_congr (read_score p B D m _) (read_score p B D m u)
     (selected_minimal (PTm.toPR scoreBody) (m*m) u (packed p B D m) hu)
-  have h := TerminalNewtonSecant.compare _ _ one one (le_refl _) (le_refl _) t
-  unfold best choice
-  ipra_zle zsl h
+  exact RationalNormalizedOrder.cleared_order _ _ one (le_refl _) t
 
 theorem minimum_at (p B D m i j : PTm n)
     (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j m)

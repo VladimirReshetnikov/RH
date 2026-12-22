@@ -43,11 +43,7 @@ def keyBody (a : PTm 2) : PTm 2 :=
 def pick (a : PTm 2) (p m r e x N : PTm n) :=
   safe a e x (selected (PTm.toPR (keyBody a)) N (package p m r e x))
 
-ipra_subst tilt
-ipra_subst safe
-ipra_subst key
-ipra_subst package
-ipra_subst pick [subst_selected]
+ipra_subst [tilt, safe, key, package, pick] [subst_selected]
 
 private theorem key_at (a : PTm 2) (p m r e x i : PTm n) :
     Γ ⊢[PRAAx] RationalArgmin.value (PTm.toPR (keyBody a)) i (package p m r e x) ≐
@@ -81,9 +77,7 @@ theorem pick_min (a : PTm 2) (p m r e x N j : PTm n)
   dsimp only [key] at v
   have f : Γ ⊢[PRAAx] safe a e x j ≐ j := select_one _ _ _ (Common.sg_of_one_le hn)
   ipra_rw [f] at v
-  have h := TerminalNewtonSecant.compare _ _ one one (le_refl _) (le_refl _) v
-  unfold pick
-  ipra_zle zsl h
+  exact RationalNormalizedOrder.cleared_order _ _ one (le_refl _) v
 
 #print axioms pick_ok
 #print axioms pick_min
