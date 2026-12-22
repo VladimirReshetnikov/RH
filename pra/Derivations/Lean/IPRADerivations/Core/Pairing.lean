@@ -45,17 +45,12 @@ theorem eqb_of_eq {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) : Γ ⊢[PRAAx] eqb 
   refine (congrAdd (congrMonus h (.eqRefl b)) (congrMonus h.eqSymm (.eqRefl a))).eqTrans ?_
   exact (congrAdd (monus_self b) (monus_self a)).eqTrans (add_zero _)
 
-theorem add_eq_zero_left {x y : PTm n} (h : Γ ⊢[PRAAx] x + y ≐ zero) : Γ ⊢[PRAAx] x ≐ zero := by
-  refine .orE (zero_or_succ x) Prf.hyp0 ?_
-  exact succ_ne_zero' _ ((succ_add _ _).eqSymm.eqTrans
-    ((congrAdd Prf.hyp0 (.eqRefl y)).eqSymm.eqTrans h.wk))
-
 theorem eqb_of_ne {a b : PTm n} (h : Γ ⊢[PRAAx] neg (a ≐ b)) : Γ ⊢[PRAAx] eqb a b ≐ zero := by
   unfold eqb
   refine .orE (zero_or_succ (monus a b + monus b a)) ?_ ?_
   · refine .botE _ (.impE h.wk (le_antisymm ?_ ?_))
     · exact add_eq_zero_left Prf.hyp0
-    · exact add_eq_zero_left ((add_comm _ _).eqTrans Prf.hyp0)
+    · exact add_eq_zero_right Prf.hyp0
   · exact (congrMonus (.eqRefl _) Prf.hyp0).eqTrans
       ((succ_monus_succ _ _).eqTrans (zero_monus _))
 
@@ -177,6 +172,10 @@ def sndT (z : PTm n) : PTm n := monus (isqrt z) (fstT z)
 ipra_subst pairT
 ipra_subst fstT
 ipra_subst sndT
+
+theorem congrPairT {a a' b b' : PTm n} (h₁ : Γ ⊢[PRAAx] a ≐ a') (h₂ : Γ ⊢[PRAAx] b ≐ b') :
+    Γ ⊢[PRAAx] pairT a b ≐ pairT a' b' :=
+  congrAdd (congrMul (congrAdd h₁ h₂) (congrAdd h₁ h₂)) h₁
 
 /-- The quadratic pairing code is monotone in both entries. -/
 theorem pairT_mono {a b A B : PTm n} (ha : Γ ⊢[PRAAx] le a A) (hb : Γ ⊢[PRAAx] le b B) :

@@ -24,7 +24,6 @@ namespace LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder
 
 open_ipra
 open LeanProofs.IPRA.Probability.Variance (ad)
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.Analysis.LogarithmRemainder
   (numerator denominator three numerator_zero numerator_succ denominator_positive finite_taylor_bound)
@@ -129,11 +128,11 @@ theorem congr_normSq {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) :
 
 theorem bounded_mul {a b R S : PTm n} (ha : Γ ⊢[PRAAx] bounded a R)
     (hb : Γ ⊢[PRAAx] bounded b S) : Γ ⊢[PRAAx] bounded (mul a b) (R * S) :=
-  le_congr (normSq_mul _ _).eqSymm (by ipra_ring) (le_mul_mono ha hb)
+  le_congr (normSq_mul _ _).eqSymm (by ipra_ring) (Common.mul_le_mul ha hb)
 
 theorem bounded_scale {a R : PTm n} (C : PTm n) (ha : Γ ⊢[PRAAx] bounded a R) :
     Γ ⊢[PRAAx] bounded (scale C a) (C * R) := by
-  have h := le_mul_mono (le_refl (Γ := Γ) (C * C)) ha
+  have h := Common.mul_le_mul (le_refl (Γ := Γ) (C * C)) ha
   exact le_congr (normSq_scale _ _).eqSymm (by ipra_ring) h
 
 theorem bounded_neg {a R : PTm n} (ha : Γ ⊢[PRAAx] bounded a R) :
@@ -249,7 +248,7 @@ theorem bounded_series (z N R L : PTm n) (hz : Γ ⊢[PRAAx] bounded z R) :
 
 theorem bounded_mono {z R S : PTm n} (hz : Γ ⊢[PRAAx] bounded z R)
     (h : Γ ⊢[PRAAx] le R S) : Γ ⊢[PRAAx] bounded z S :=
-  le_trans hz (le_mul_mono h h)
+  le_trans hz (Common.mul_le_mul h h)
 
 /-- A genuine finite complex canonical-factor estimate with all denominators
 cleared: `|3 N³ G_L|² ≤ (2R³D_L)²`. -/

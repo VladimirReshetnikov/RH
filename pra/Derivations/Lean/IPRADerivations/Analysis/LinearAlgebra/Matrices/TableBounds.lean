@@ -1,3 +1,4 @@
+import IPRADerivations.Core.SumReflect
 import IPRADerivations.Foundations.SequenceCaps
 import IPRADerivations.Foundations.Table
 

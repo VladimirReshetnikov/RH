@@ -134,46 +134,19 @@ theorem inst2_wB (i x : PTm k) : inst2 (wB ω α) i x = inst2 ω i x * inst2 α 
   simp [inst2, wB]
 
 /-- The body `W α(i, x)`; variables `0 = i`, `1 = ⟨W, x⟩`. -/
-def mB : PTm 2 := fstT (var 1) * Syn.subst ![var 0, sndT (var 1)] α
+def mB : PTm 2 := PairedSum.scaleB α
 
 theorem mB_at (i W x : PTm k) :
-    Γ ⊢[PRAAx] inst2 (mB α) i (pairT W x) ≐ W * inst2 α i x := by
-  have e₁ : Syn.subst ![i, pairT W x] (Syn.subst ![(var 0 : PTm 2), sndT (var 1)] α) =
-      inst2 α i (sndT (pairT W x)) := by
-    simp only [inst2, Syn.subst_subst]
-    congr 1; funext j; fin_cases j <;> simp
-  have e : inst2 (mB α) i (pairT W x) =
-      fstT (pairT W x) * inst2 α i (sndT (pairT W x)) := by
-    rw [← e₁]
-    show Syn.subst ![i, pairT W x] (mB α) = _
-    simp [mB]
-  rw [e]
-  exact congrMul (fst_pair _ _) (congrInst2 α (.eqRefl _) (snd_pair _ _))
-
-/-- Variables: `0 = D`, `1 = W`, `2 = x`. -/
-private abbrev scaleF : Fm PTm 3 :=
-  ap2 (sumF (mB α)) (var 0) (pairT (var 1) (var 2)) ≐ var 1 * ap2 (sumF α) (var 0) (var 2)
-
-private theorem scale₀ : ([] : List (Fm PTm 3)) ⊢[PRAAx] scaleF α := by
-  refine ind _ trivial ?_ ?_
-  · ipra_lc [Fm.subst_eq, subst_ap2, subst_pairT, PTm.subst_mul, Syn.subst_var, Syn.inst_zero, Syn.inst_one, inst_two, ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ] natEq (sum_zero (Γ := ([] : List (Fm PTm 2))) (mB α) (pairT (var 0) (var 1))) -
-      𝔞 (var 0 : PTm 2) * natEq (sum_zero (Γ := ([] : List (Fm PTm 2))) α (var 1))
-  · ipra_ind_simp [subst_ap2, subst_pairT]
-    have ih : [scaleF α] ⊢[PRAAx] ap2 (sumF (mB α)) (var 0) (pairT (var 1) (var 2)) ≐
-        var 1 * ap2 (sumF α) (var 0) (var 2) := Prf.hyp0
-    ipra_lc natEq (sum_succ' (Γ := [scaleF α]) (mB α) (var 0) (pairT (var 1) (var 2))) + natEq ih +
-      natEq (mB_at (Γ := [scaleF α]) α (var 0) (var 1) (var 2)) -
-      𝔞 (var 1 : PTm 3) * natEq (sum_succ' (Γ := [scaleF α]) α (var 0) (var 2))
+    Γ ⊢[PRAAx] inst2 (mB α) i (pairT W x) ≐ W * inst2 α i x :=
+  PairedSum.scale_at α i W x
 
 /-- `∑_{i<D} W α_i = W ∑_{i<D} α_i`. -/
 theorem sum_scale (D W x : PTm k) :
-    Γ ⊢[PRAAx] ap2 (sumF (mB α)) D (pairT W x) ≐ W * ap2 (sumF α) D x := by
-  have i := inst (Γ := Γ) (scale₀ α) (![D, W, x] : Fin 3 → PTm k)
-  simpa using i
+    Γ ⊢[PRAAx] ap2 (sumF (mB α)) D (pairT W x) ≐ W * ap2 (sumF α) D x :=
+  PairedSum.sum_scale α D W x
 
-theorem mul_le_right {a b c : PTm k} (h : Γ ⊢[PRAAx] le a b) : Γ ⊢[PRAAx] le (a * c) (b * c) := by
-  refine le_of_eq_add (d := monus b a * c) ?_
-  ipra_lc 𝔞 c * natEq (eq_add_of_le h)
+theorem mul_le_right {a b c : PTm k} (h : Γ ⊢[PRAAx] le a b) : Γ ⊢[PRAAx] le (a * c) (b * c) :=
+  mul_le_mul_right c h
 
 /-- `∑_{i<D} ω_i α_i ≤ W ∑_{i<D} α_i` when `ω_i ≤ W` for `i < D`. -/
 theorem major {D W x : PTm k}

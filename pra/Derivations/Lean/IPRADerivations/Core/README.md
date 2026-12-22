@@ -192,6 +192,11 @@ use [`ZT.toZ_mk`](Integers.lean) for explicit pairs. A variable of type
 `sl`, `zsl`, and `ZT.sumFin` through `ipra_norm_extra`. Use `ipra_defs`
 for definitions shared with the other certificate tactics.
 
+For a natural distance, [`Common.ad a b`](CommonLemmas.lean) adds the
+two truncated differences. Use `Common.ad_sq a b` to expand its square
+without splitting on the order of the endpoints. The formula
+`|a − b|² + 2ab = a² + b²` keeps both sides natural.
+
 ## Summing a pointwise identity
 
 [`ipra_sum_lin`](SumTactics.lean) reduces an equality or inequality of
@@ -212,6 +217,15 @@ If the sum bound is also a fixed parameter of a summand, prove the
 identity for a fresh bound first. The
 [kernel and image exponent sums](../Analysis/LinearAlgebra/Local/RationalLocalModuleLength.lean)
 use this pattern in `kerExpSum_add_imExpSum`.
+
+### Pulling a factor out of a sum
+
+[`PairedSum.scaleB f`](SumLemmas.lean) uses a parameter pair `(K,x)`
+to encode the summand `K * f(i,x)`. Use `PairedSum.scale_at` at one
+index and `PairedSum.sum_scale f N K x` to take `K` outside the sum.
+If the summand has a different encoding, `sum_scale_bounded` accepts
+a pointwise proof for `i < N`. The [signed version](../Foundations/SignedSumScale.lean)
+handles the four products of positive and negative parts.
 
 ### Exchanging weighted finite sums
 

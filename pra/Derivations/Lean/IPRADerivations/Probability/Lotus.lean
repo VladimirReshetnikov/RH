@@ -32,17 +32,15 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-! ## Pulling a constant out of a sum -/
 
 /-- `fst y · f(j, snd y)`. -/
-def cmB (f : PTm 2) : PTm 2 := fstT (var 1) * Syn.subst ![var 0, sndT (var 1)] f
+def cmB (f : PTm 2) : PTm 2 := PairedSum.scaleB f
 
-theorem inst2_cmB (f : PTm 2) (j y : PTm n) : inst2 (cmB f) j y = fstT y * inst2 f j (sndT y) := by
-  simp [inst2, cmB, subst_reindex2]
+theorem inst2_cmB (f : PTm 2) (j y : PTm n) : inst2 (cmB f) j y = fstT y * inst2 f j (sndT y) :=
+  PairedSum.inst2_scaleB f j y
 
 /-- `∑_{j<N} K · f(j, x) = K · ∑_{j<N} f(j, x)`. -/
 theorem sum_const_mul (f : PTm 2) (N K x : PTm n) :
-    Γ ⊢[PRAAx] ap2 (sumF (cmB f)) N (pairT K x) ≐ K * ap2 (sumF f) N x := by
-  refine sum_scale_bounded (cmB f) f N K x (pairT K x) (.allI (.impI ?_))
-  rw [shift_pairT, inst2_cmB]
-  exact congrMul (fst_pair _ _) (congrInst2 f (.eqRefl _) (snd_pair _ _))
+    Γ ⊢[PRAAx] ap2 (sumF (cmB f)) N (pairT K x) ≐ K * ap2 (sumF f) N x :=
+  PairedSum.sum_scale f N K x
 
 set_option linter.unusedVariables false in
 theorem cm_step (f : PTm 2) {N K x : PTm n}

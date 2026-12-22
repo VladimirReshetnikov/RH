@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.Order
 import IPRADerivations.Combinatorics.Binomial
 import IPRADerivations.Core.InductTactics
 import IPRADerivations.Core.RewriteTactics

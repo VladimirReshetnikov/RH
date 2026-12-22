@@ -36,18 +36,10 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-! ## The absolute difference -/
 
-/-- `|a − b| = (a ∸ b) + (b ∸ a)`. -/
-abbrev ad (a b : PTm n) : PTm n := monus a b + monus b a
-
-theorem ad_sq_of_le {a b : PTm n} (h : Γ ⊢[PRAAx] le a b) :
-    Γ ⊢[PRAAx] ad a b * ad a b + (a * b + a * b) ≐ a * a + b * b := by
-  ipra_lc (Groth.ι (IPRA.Q.mk Γ (monus a b)) + 2 * Groth.ι (IPRA.Q.mk Γ (monus b a))) * natEq h -
-    (Groth.ι (IPRA.Q.mk Γ (monus b a)) + Groth.ι (IPRA.Q.mk Γ b) - Groth.ι (IPRA.Q.mk Γ a)) * natEq (eq_add_of_le h)
-
-/-- `|a − b|² + 2ab = a² + b²`. -/
-theorem ad_sq (a b : PTm n) : Γ ⊢[PRAAx] ad a b * ad a b + (a * b + a * b) ≐ a * a + b * b := by
-  refine .orE (le_total a b) (ad_sq_of_le Prf.hyp0) ?_
-  ipra_lc natEq (ad_sq_of_le (a := b) (b := a) (Γ := le b a :: Γ) Prf.hyp0)
+/-- The ordered specialization of the absolute difference identity. -/
+theorem ad_sq_of_le {a b : PTm n} (_h : Γ ⊢[PRAAx] le a b) :
+    Γ ⊢[PRAAx] ad a b * ad a b + (a * b + a * b) ≐ a * a + b * b :=
+  ad_sq a b
 
 /-! ## The squared-deviation sum -/
 

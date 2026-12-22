@@ -64,7 +64,6 @@ namespace LeanProofs.IPRA.Foundations.SignedWeightedColumns
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.GRH
-open LeanProofs.IPRA.Probability.Independence (inst3_mul')
 open LeanProofs.IPRA.SumTactics (inst2_mul)
 open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 open TerminalGainFold (weighted)
@@ -81,8 +80,7 @@ def matrix (A : ZB) (u w : PTm 2) : ZB3 :=
 theorem entry_at (a w : PTm 2) (i j x : PTm n) :
     inst3 (entry a w) i j x = inst2 w j x*inst2 a i (pairT j x) := by
   unfold entry
-  rw [inst3_mul']
-  simp only [inst3,subst_inst2,subst_pairT,Syn.subst_var,Matrix.cons_val_zero,
+  simp only [inst3,PTm.subst_mul,subst_inst2,subst_pairT,Syn.subst_var,Matrix.cons_val_zero,
     Matrix.cons_val_one,Matrix.cons_val_two]
   rfl
 

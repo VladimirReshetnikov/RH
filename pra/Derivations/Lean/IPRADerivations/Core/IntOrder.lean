@@ -1,5 +1,4 @@
-import IPRADerivations.Probability.Variance
-import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.PhiLower
+import IPRADerivations.Core.CommonLemmas
 
 /-!
 # Order on integer terms, and the triangle inequality without square roots
@@ -23,8 +22,7 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA
 
 open LeanProofs.ConciseIPRA
-open LeanProofs.IPRA.Probability.Variance (ad ad_sq)
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
+open LeanProofs.IPRA.Common (ad ad_sq)
 open Syn
 open scoped Fm
 open ConciseIPRA.PTm (app zero succ)

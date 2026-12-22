@@ -114,9 +114,6 @@ theorem lt_succ_cases {i N : PTm n} (h : Γ ⊢[PRAAx] lt i (succ N)) :
     Γ ⊢[PRAAx] lt i N ⋎ (i ≐ N) :=
   Order.lt_succ_cases h
 
-theorem add_eq_zero_right {x y : PTm n} (h : Γ ⊢[PRAAx] x + y ≐ zero) : Γ ⊢[PRAAx] y ≐ zero :=
-  add_eq_zero_left ((add_comm y x).eqTrans h)
-
 /-! ## A summand is bounded by the sum -/
 
 /-- Variables: `0 = M`, `1 = i`, `2 = x`. -/

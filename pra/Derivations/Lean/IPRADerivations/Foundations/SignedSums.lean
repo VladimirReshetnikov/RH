@@ -1,3 +1,5 @@
+import IPRADerivations.Core.Fubini
+import IPRADerivations.Core.SumOrder
 import IPRADerivations.Core.IntCertificates
 
 /-!
@@ -27,7 +29,6 @@ commutative-ring computation followed by `ZT.derive` or an order certificate of 
 namespace LeanProofs.IPRA
 
 open LeanProofs.ConciseIPRA
-open LeanProofs.IPRA.Analysis.PowerSums (sum_le)
 open Syn
 open scoped Fm
 open ConciseIPRA.PTm (app zero succ)
@@ -239,7 +240,7 @@ theorem sum_zle (b c : ZB) (x N : PTm n)
       zle (b.val (var 0) (Syn.shift x)) (c.val (var 0) (Syn.shift x)))) :
     Γ ⊢[PRAAx] zle (b.sum N x) (c.sum N x) := by
   have l : Γ ⊢[PRAAx] le (ap2 (sumF (addBody b.pos c.neg)) N x) (ap2 (sumF (addBody c.pos b.neg)) N x) := by
-    refine sum_le _ _ _ _ (.allI (.impI ?_))
+    refine sum_le_params _ _ _ _ _ (.allI (.impI ?_))
     rw [inst2_addBody, inst2_addBody]
     exact Prf.impE h.allOpen.wk Prf.hyp0
   exact le_congr (sum_add b.pos c.neg N x) (sum_add c.pos b.neg N x) l

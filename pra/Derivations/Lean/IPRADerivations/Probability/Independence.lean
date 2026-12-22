@@ -53,9 +53,8 @@ theorem col_pt (a : PTm 3) (i j x : PTm n) : Γ ⊢[PRAAx] inst2 (colB a) i (pai
   rw [inst2_colB]
   exact congrInst3 a (.eqRefl _) (fst_pair _ _) (snd_pair _ _)
 
-theorem cm_pt (f : PTm 2) (j K x : PTm n) : Γ ⊢[PRAAx] inst2 (cmB f) j (pairT K x) ≐ K * inst2 f j x := by
-  rw [inst2_cmB]
-  exact congrMul (fst_pair _ _) (congrInst2 f (.eqRefl _) (snd_pair _ _))
+theorem cm_pt (f : PTm 2) (j K x : PTm n) : Γ ⊢[PRAAx] inst2 (cmB f) j (pairT K x) ≐ K * inst2 f j x :=
+  PairedSum.scale_at f j K x
 
 theorem inst3_mul' (a b : PTm 3) (i j x : PTm n) : inst3 (a * b) i j x = inst3 a i j x * inst3 b i j x := by
   simp [inst3]

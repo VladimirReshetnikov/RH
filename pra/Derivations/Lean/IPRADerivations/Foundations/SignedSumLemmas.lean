@@ -22,7 +22,6 @@ set_option maxHeartbeats 640000
 namespace LeanProofs.IPRA
 
 open_ipra
-open LeanProofs.IPRA.Combinatorics.BinomialIdentities (mul_cancel)
 open LeanProofs.IPRA.Foundations.NaturalGram (row_at col_at)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -42,7 +41,7 @@ theorem cancel_pos {K : PTm n} {X Y : ZT n}
   have h' : Γ ⊢[PRAAx]
       (K * X.pos + zero * X.neg) + (K * Y.neg + zero * Y.pos) ≐
         (K * Y.pos + zero * Y.neg) + (K * X.neg + zero * X.pos) := h
-  refine mul_cancel hk ?_
+  refine Common.mul_cancel_eq hk ?_
   ipra_lc natEq h'
 
 end ZT

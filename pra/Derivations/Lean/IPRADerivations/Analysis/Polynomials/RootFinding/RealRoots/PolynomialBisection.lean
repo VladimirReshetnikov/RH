@@ -33,7 +33,6 @@ open_ipra
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.QuantitativeIdentities (zpow toZ_zpow)
 open LeanProofs.IPRA.Foundations.BoundedReflection
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -148,7 +147,7 @@ theorem naturalPower_positive (a : PTm n) (degree : ℕ) (ha : Γ ⊢[PRAAx] le 
     Γ ⊢[PRAAx] le one (naturalPower a degree) := by
   induction degree with
   | zero => exact le_refl one
-  | succ k ih => exact le_congr (one_mul one) (.eqRefl _) (le_mul_mono ih ha)
+  | succ k ih => exact le_congr (one_mul one) (.eqRefl _) (Common.mul_le_mul ih ha)
 
 /-- Encode a signed value as an actual natural-number pair. -/
 def pack (a : ZT n) : PTm n := pairT a.pos a.neg
@@ -499,7 +498,7 @@ def evaluationDenominator (degree : ℕ) (C D : PTm n) : PTm n := C * naturalPow
 theorem evaluationDenominator_positive (degree : ℕ) (C D : PTm n)
     (hC : Γ ⊢[PRAAx] le one C) (hD : Γ ⊢[PRAAx] le one D) :
     Γ ⊢[PRAAx] le one (evaluationDenominator degree C D) :=
-  le_congr (one_mul one) (.eqRefl _) (le_mul_mono hC (naturalPower_positive D degree hD))
+  le_congr (one_mul one) (.eqRefl _) (Common.mul_le_mul hC (naturalPower_positive D degree hD))
 
 theorem evaluate_double_nonpos (degree : ℕ) (code : PTm n) (a : ZT n) (D : PTm n)
     (h : Γ ⊢[PRAAx] zle (evaluate degree code a D) (ZT.natLit 0)) :
@@ -604,7 +603,7 @@ theorem advance_bracket (degree : ℕ) (code s : PTm n)
     (Prf.andE₂ (Prf.andE₂ (Prf.andE₂ h)))
   refine .andI ?_ (.andI ?_ hp)
   · exact le_congr (one_mul one) (advance_denominator degree code s).eqSymm
-      (le_mul_mono (le_succ_self one) hd)
+      (Common.mul_le_mul (le_succ_self one) hd)
   · exact zle_congr (advance_left_value degree code s).symm (advance_right_value degree code s).symm
       (new_order (left s) (right s)
         (selector_cases (evaluate degree code (left s + right s) (two * denominator s))) hLR)

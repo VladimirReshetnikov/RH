@@ -27,7 +27,6 @@ namespace LeanProofs.IPRA.Analysis.ComplexLogarithmCauchy
 
 open_ipra
 open LeanProofs.IPRA.Analysis.Products (fact)
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open LeanProofs.IPRA.Analysis.LogarithmRemainder
   (three denominator denominator_succ denominator_positive)
 open LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder
@@ -261,7 +260,7 @@ theorem coefficient_zero (R N : PTm n) (hN : Γ ⊢[PRAAx] le (two * R) N) :
   have hr : Γ ⊢[PRAAx] le R N :=
     le_trans (le_of_eq_add (d := R) (by ipra_ring)) hN
   have h23 : Γ ⊢[PRAAx] le two three := le_of_eq_add (d := one) (by ipra_ring)
-  have b := le_mul_mono h23 (pw_le_pw three hr)
+  have b := Common.mul_le_mul h23 (pw_le_pw three hr)
   have l : Γ ⊢[PRAAx] two * pw two zero * pw R (zero + three) ≐ two * pw R three :=
     (congrMul (congrMul (.eqRefl _) (pw_zero two))
       (congrAp2 powF (zero_add three) (.eqRefl R))).eqTrans (by ipra_ring)
@@ -272,7 +271,7 @@ theorem coefficient_zero (R N : PTm n) (hN : Γ ⊢[PRAAx] le (two * R) N) :
 theorem coefficient_step {R N L : PTm n} (hN : Γ ⊢[PRAAx] le (two * R) N)
     (ih : Γ ⊢[PRAAx] coefficientFormula R N L) :
     Γ ⊢[PRAAx] coefficientFormula R N (succ L) := by
-  have b := le_mul_mono ih hN
+  have b := Common.mul_le_mul ih hN
   have e : Γ ⊢[PRAAx] succ L + three ≐ succ (L + three) := by ipra_ring
   refine le_congr ?_ ?_ b
   · ipra_lc -2 * 𝔞(pw R (succ L + three)) * natEq (pw_succ (Γ := Γ) two L) -

@@ -11,6 +11,7 @@ import IPRADerivations.Core.SubstCommand
 * witnesses: `le_of_eq_add` (`b = a + d` gives `a ≤ b`) and `eq_add_of_le`
   (`a ≤ b` gives `b = a + (b ∸ a)`), which reduce order reasoning to the ring tools;
 * `le_refl`, `zero_le`, `le_trans`, `le_antisymm`, `le_total`;
+* `add_eq_zero_left` and `add_eq_zero_right` recover each summand from a zero sum.
 * `not_succ_le_self`, `lt_or_eq_of_le`, `lt_or_le`, and decidability of equality
   `eq_or_ne : a = b ∨ ¬ a = b`;
 * monotonicity of `+` and `*`, and cancellation of `+` in `≤`.
@@ -164,6 +165,12 @@ theorem le_congr {a a' b b' : PTm n} (h₁ : Γ ⊢[PRAAx] a ≐ a') (h₂ : Γ 
 theorem lt_congr {a a' b b' : PTm n} (h₁ : Γ ⊢[PRAAx] a ≐ a') (h₂ : Γ ⊢[PRAAx] b ≐ b')
     (h : Γ ⊢[PRAAx] lt a b) : Γ ⊢[PRAAx] lt a' b' :=
   le_congr (congrSucc h₁) h₂ h
+
+theorem add_eq_zero_left {x y : PTm n} (h : Γ ⊢[PRAAx] x + y ≐ zero) : Γ ⊢[PRAAx] x ≐ zero :=
+  (monus_zero x).eqSymm.eqTrans (le_congr (.eqRefl _) h (le_add_right x y))
+
+theorem add_eq_zero_right {x y : PTm n} (h : Γ ⊢[PRAAx] x + y ≐ zero) : Γ ⊢[PRAAx] y ≐ zero :=
+  add_eq_zero_left ((add_comm y x).eqTrans h)
 
 /-- A natural term equal to a successor is positive. -/
 theorem Order.zero_lt_of_eq_succ {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ succ b) : Γ ⊢[PRAAx] lt zero a :=

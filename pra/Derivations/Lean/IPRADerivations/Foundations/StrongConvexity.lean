@@ -87,7 +87,7 @@ theorem distance_budget {D m M a b eta s t : PTm n}
     le_congr (by ipra_ring) (by ipra_ring)
       (le_trans first (le_congr (by ipra_ring) (.eqRefl _) second))
   have positive : Γ ⊢[PRAAx] le one (D * m) :=
-    le_congr (one_mul one) (.eqRefl _) (le_mul_mono hD hm)
+    le_congr (one_mul one) (.eqRefl _) (Common.mul_le_mul hD hm)
   exact nat_sqrt_mono (cancel_positive positive joined)
 
 /-- The source quantitative uniqueness lemma, with an explicit rational
@@ -128,7 +128,7 @@ theorem exact_minimizers (lower midpoint left right : ZT n) (D m M a b : PTm n)
   have scaled : Γ ⊢[PRAAx] le ((D * m) * (a * a)) ((D * m) * (zero * zero)) :=
     le_congr (by ipra_ring) (by ipra_ring) squared
   have positive : Γ ⊢[PRAAx] le one (D * m) :=
-    le_congr (one_mul one) (.eqRefl _) (le_mul_mono hD hm)
+    le_congr (one_mul one) (.eqRefl _) (Common.mul_le_mul hD hm)
   exact le_antisymm (nat_sqrt_mono (cancel_positive positive scaled)) (zero_le _)
 
 /-- Slots `0,…,7` are the positive/negative parts of the lower bound,

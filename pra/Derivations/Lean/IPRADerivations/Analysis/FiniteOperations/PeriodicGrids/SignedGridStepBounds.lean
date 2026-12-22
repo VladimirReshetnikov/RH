@@ -1,3 +1,4 @@
+import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Foundations.SignedSums
 import IPRADerivations.Analysis.Polynomials.RootFinding.RealRoots.PolynomialBisection
 

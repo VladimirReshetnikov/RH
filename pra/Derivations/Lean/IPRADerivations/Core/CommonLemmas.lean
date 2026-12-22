@@ -14,7 +14,7 @@ proved once here, in the namespace `LeanProofs.IPRA.Common`, and the module-loca
 * order: `le_of_eq_zero`, `succ_le_succ`, `le_of_lt_succ`, `lt_succ_of_le`, `ne_of_lt`, `pred_lt`, `add_le_add`,
   `mul_le_mul`, cancellation `mul_cancel_le`, `mul_cancel_eq`, `two_mul_cancel`, and `le_of_sq_le`, `eq_of_sq_eq`, `lt_of_sq_lt`;
 * truncated subtraction: `monus_le_self`, `monus_of_eq`, `monus_succ_of_le`, `monus_monus_of_le`,
-  `add_eq_zero_left`, `add_eq_zero_right`, `monus_one_of_zero`;
+  `add_eq_zero_left`, `add_eq_zero_right`, `monus_one_of_zero`, absolute difference `ad` and its square `ad_sq`;
 * congruences: `congrPairT`, `congrEqb`, `congrSg`;
 * the equality test and the signum: `eqb_zero_or_one`, `eqb_le_one`, `eq_of_eqb`, `sg_le_one`,
   `sg_zero_or_one`, `sg_of_one_le`;
@@ -151,10 +151,10 @@ theorem monus_monus_of_le {a b : PTm n} (h : Γ ⊢[PRAAx] le a b) : Γ ⊢[PRAA
   (congrMonus ((eq_add_of_le h).eqTrans (add_comm _ _)) (.eqRefl _)).eqTrans (add_monus' a (monus b a))
 
 theorem add_eq_zero_left {a b : PTm n} (h : Γ ⊢[PRAAx] a + b ≐ zero) : Γ ⊢[PRAAx] a ≐ zero :=
-  (monus_zero a).eqSymm.eqTrans (le_congr (.eqRefl _) h (le_add_right a b))
+  LeanProofs.IPRA.add_eq_zero_left h
 
 theorem add_eq_zero_right {a b : PTm n} (h : Γ ⊢[PRAAx] a + b ≐ zero) : Γ ⊢[PRAAx] b ≐ zero :=
-  add_eq_zero_left ((add_comm b a).eqTrans h)
+  LeanProofs.IPRA.add_eq_zero_right h
 
 theorem monus_one_of_zero {a : PTm n} (h : Γ ⊢[PRAAx] a ≐ zero) : Γ ⊢[PRAAx] monus one a ≐ one :=
   (congrMonus (.eqRefl _) h).eqTrans (monus_zero _)
@@ -163,7 +163,7 @@ theorem monus_one_of_zero {a : PTm n} (h : Γ ⊢[PRAAx] a ≐ zero) : Γ ⊢[PR
 
 theorem congrPairT {a a' b b' : PTm n} (ha : Γ ⊢[PRAAx] a ≐ a') (hb : Γ ⊢[PRAAx] b ≐ b') :
     Γ ⊢[PRAAx] pairT a b ≐ pairT a' b' :=
-  congrAdd (congrMul (congrAdd ha hb) (congrAdd ha hb)) ha
+  LeanProofs.IPRA.congrPairT ha hb
 
 theorem congrEqb {a a' b b' : PTm n} (ha : Γ ⊢[PRAAx] a ≐ a') (hb : Γ ⊢[PRAAx] b ≐ b') :
     Γ ⊢[PRAAx] eqb a b ≐ eqb a' b' :=
@@ -259,4 +259,18 @@ theorem monus_succ_lt (a b : PTm n) (h : Γ ⊢[PRAAx] lt b a) : Γ ⊢[PRAAx] l
 theorem le_add_monus (a b : PTm n) : Γ ⊢[PRAAx] le a (b + monus a b) :=
   le_of_eq_add (d := monus b a) (by ipra_lc natEq (monus_max (Γ := Γ) a b))
 
+/-- The natural distance between two terms. -/
+abbrev ad (a b : PTm n) : PTm n := monus a b + monus b a
+
+open scoped LeanProofs.IPRA.Atoms in
+/-- `|a − b|² + 2ab = a² + b²`. The two truncated differences have zero product. -/
+theorem ad_sq (a b : PTm n) : Γ ⊢[PRAAx] ad a b * ad a b + (a * b + a * b) ≐ a * a + b * b := by
+  ipra_lc [ad] (𝔞 (monus a b) - 𝔞 (monus b a) + 𝔞 a - 𝔞 b) * natEq (monus_max (Γ := Γ) a b)
+    + 4 * natEq (monus_mul (Γ := Γ) a b)
+
 end LeanProofs.IPRA.Common
+
+-- The original names are also used by clients of the signed order laws.
+namespace LeanProofs.IPRA.Probability.Variance
+export LeanProofs.IPRA.Common (ad ad_sq)
+end LeanProofs.IPRA.Probability.Variance

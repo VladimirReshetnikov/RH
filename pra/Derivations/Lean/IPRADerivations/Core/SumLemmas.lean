@@ -8,6 +8,7 @@ For bodies `f(i, x)`, with `S_f(M, x) = ∑_{i<M} f(i, x)`:
 * `sum_shift`: `S_f(M + 1, x) = f(0, x) + ∑_{i<M} f(i + 1, x)`;
 * `sum_add`: `∑ (f + g) = ∑ f + ∑ g`;
 * `sum_congr_bounded`: sums agree when the bodies agree below the bound;
+* `PairedSum.sum_scale` pulls a constant parameter out of a sum;
 * `term_le_sum`: `i < M → f(i, x) ≤ S_f(M, x)`.
 -/
 
@@ -153,6 +154,27 @@ theorem sum_mix (f g : PTm 2) (N x y : PTm n) :
     rw [shifted, inst2_sndB]
     exact congrInst2 g (.eqRefl _) (snd_pair _ _)
   exact (sum_add (fstB f) (sndB g) N (pairT x y)).eqTrans (congrAdd cf cg)
+
+/-- `K * f(i,x)` with the parameter `(K,x)`. -/
+def scaleB (f : PTm 2) : PTm 2 := fstT (var 1) * sndB f
+
+theorem inst2_scaleB (f : PTm 2) (i y : PTm n) :
+    inst2 (scaleB f) i y = fstT y * inst2 f i (sndT y) := by
+  rw [← inst2_sndB]
+  simp [inst2, scaleB]
+
+theorem scale_at (f : PTm 2) (i K x : PTm n) :
+    Γ ⊢[PRAAx] inst2 (scaleB f) i (pairT K x) ≐ K * inst2 f i x := by
+  rw [inst2_scaleB]
+  exact congrMul (fst_pair _ _) (congrInst2 f (.eqRefl _) (snd_pair _ _))
+
+/-- `Σ_{i<N} K * f(i,x) = K * Σ_{i<N} f(i,x)`. -/
+theorem sum_scale (f : PTm 2) (N K x : PTm n) :
+    Γ ⊢[PRAAx] ap2 (sumF (scaleB f)) N (pairT K x) ≐ K * ap2 (sumF f) N x := by
+  refine sum_scale_bounded (scaleB f) f N K x (pairT K x) (.allI (.impI ?_))
+  have shifted : Syn.shift (pairT K x) = pairT (Syn.shift K) (Syn.shift x) := by simp [Syn.shift]
+  rw [shifted]
+  exact scale_at _ _ _ _
 
 end PairedSum
 
