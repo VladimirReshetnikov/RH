@@ -100,8 +100,8 @@ open RationalMetricTraceInequalities
    hsNormSq_nonneg hsNormSq_unitary_left hsNormSq_left_projector_le selfAdjoint_congr_matEq selfAdjoint_zero
    selfAdjoint_id selfAdjoint_add selfAdjoint_sub selfAdjoint_scale selfAdjoint_sq
    selfAdjoint_mul_adjoint_left selfAdjoint_mul_adjoint_right orthProjector_metricProjector
-   matTrace_linear_sub_sq matTrace_selfAdjoint_sq_eq_hsNormSq trace_quad_le_projector matrix_orbit_step_gain
-   matrix_greedy_energy_upper matrix_greedy_complement_lower)
+   matTrace_selfAdjoint_sq_eq_hsNormSq trace_quad_le_projector matrix_orbit_step_gain
+   matrix_greedy_energy_upper matrix_greedy_gain_of_trace_bounds)
 open RationalOrthogonalBasis
   (rationalLE_of_rationalEq rationalLE_of_rationalEq_left rationalLE_of_rationalEq_right matEq_zero_cols
    positivePivots_zero le_of_natCode_le colVec subst_colVec colVec_at colVec_congr_matEq subMat_full
@@ -113,7 +113,7 @@ open RationalOrthogonalBasis
 open RationalGramBound (ratio)
 open RationalLogarithmRate (under subst_under)
 open GeometricSequenceDecay (rankSequence spreadGain)
-open RootFreeGreedyRank (orbit_rank_fraction trace_Z_sq_bound greedy_gain_199_200
+open RootFreeGreedyRank (orbit_rank_fraction
   greedyStepCount199 logEnough199 greedy_rank_fraction_199)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -2283,7 +2283,6 @@ theorem greedy_199_200_step_gain_of_budget (U : PTm 2)
   have hb1 : Γ ⊢[PRAAx] le one b := le_trans (OrderTactics.one_le_num (by decide)) hb
   let Eavg := matAvg (translateEnergyBody U) N param m
   have hGnz := symmetric_positive_nonzero G m hGsym hGpos
-  have hG0nz := symmetric_positive_nonzero G0 s hG0sym hG0pos
   have hGramNZ := symmetric_positive_nonzero (metricGram G V0 m r0) r0
     (metricGram_symmetric G V0 m r0 hGsym) hPos0
   have hPV0_orth := orthProjector_metricProjector G V0 m r0 hGsym hGramNZ
@@ -2292,9 +2291,7 @@ theorem greedy_199_200_step_gain_of_budget (U : PTm 2)
   let D := matSub Pamb (metricProjector G V0 m r0) m m
   have hComp := projector_complement_rank G Pamb (metricProjector G V0 m r0) v r0 m
     hGsym hGpos hPamb hPV0_orth hPambPV0 hTrPamb hTrPV0
-  have hD_orth : Γ ⊢[PRAAx] orthProjector G D m := hComp.andE₁
-  have hPambD : Γ ⊢[PRAAx] matEq (matMul Pamb D m m m) D m m := hComp.andE₂.andE₁
-  have hTrD : Γ ⊢[PRAAx] rationalEq (matTrace D m) (natCode l) := hComp.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂
+  ipra_rcases hComp as ⟨hD_orth, _, hDPamb, _, _, _, hTrD⟩
   have hEavgSA := selfAdjoint_translateEnergy_avg U G G0 P0 N m s y hGsym hG0sym hG0pos
   have hPambE_g : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶
       matEq (matMul (Syn.shift Pamb) (inst2 (translateEnergyBody U) (var 0) (Syn.shift param))
@@ -2337,140 +2334,8 @@ theorem greedy_199_200_step_gain_of_budget (U : PTm 2)
   have hPambE := matMul_matAvg_absorb_left (translateEnergyBody U) Pamb N param m hPambE_g
   have hEPamb : Γ ⊢[PRAAx] matEq (matMul Eavg Pamb m m m) Eavg m m :=
     selfAdjoint_reverse_product hGnz hPamb.andE₂ hEavgSA hEavgSA hPambE
-  let c := divide (natCode v) (natCode s)
-  let Z := matSub (scaleMat c Eavg m m) Pamb m m
-  have hZsa : Γ ⊢[PRAAx] RationalMetricTraceInequalities.selfAdjoint G Z m :=
-    selfAdjoint_sub (selfAdjoint_scale hEavgSA) hPamb.andE₂
-  let rA := matTrace Eavg m
-  let rA2 := matTrace (matMul Eavg Eavg m m m) m
-  let rZ2 := matTrace (matMul Z Z m m m) m
-  let rDZ := matTrace (matMul Z D m m m) m
-  let rE := matTrace (matMul D Eavg m m m) m
-  let dA := denominatorOf rA
-  let dA2 := denominatorOf rA2
-  let tA := numeratorOf rA
-  let tA2 := numeratorOf rA2
-  let d1 := denominatorOf rZ2
-  let d2 := denominatorOf rDZ
-  let dE := denominatorOf rE
-  let dZ := d1 * d2
-  let tZ2 := numeratorOf rZ2 * ZT.ofNat d2
-  let tDZ := numeratorOf rDZ * ZT.ofNat d1
-  let tE := numeratorOf rE
-  have hdA : Γ ⊢[PRAAx] le one dA := denominator_positive rA
-  have hdA2 : Γ ⊢[PRAAx] le one dA2 := denominator_positive rA2
-  have hd1 : Γ ⊢[PRAAx] le one d1 := denominator_positive rZ2
-  have hd2 : Γ ⊢[PRAAx] le one d2 := denominator_positive rDZ
-  have hdZ : Γ ⊢[PRAAx] le one dZ := by ipra_pos with [hd1, hd2]
-  have hdE : Γ ⊢[PRAAx] le one dE := denominator_positive rE
-  have hrA2_repr : Γ ⊢[PRAAx] zle (ZT.ofNat (v * pw b (num 4)) * tA2)
-      (ZT.ofNat ((pw b (num 4) + num 9) * s * s * dA2)) := by
-    have rL := represents_multiply (Γ := Γ) (natCode (v * pw b (num 4))) rA2 _ _ _ _
-      (natCode_represents _) (represents_self rA2)
-    have hZ := zle_of_rationalLE_repr rL (natCode_represents ((pw b (num 4) + num 9) * s * s)) hE2
-    refine zle_of_comb (zsl hZ) ?_ (nn_zsl hZ)
-    dsimp only [tA2, dA2]; zsimp; ipra_simps; ring
-  have hrA1_repr : Γ ⊢[PRAAx] zle (ZT.ofNat (pw b (num 4) * a₀ * dA) - ZT.ofNat (num 5 * s * dA))
-      (ZT.ofNat (pw b (num 4)) * tA) := by
-    have rSub := represents_add (Γ := Γ) (natCode (pw b (num 4) * a₀)) (negative (natCode (num 5 * s))) _ _ _ _
-      (natCode_represents _) (represents_negative _ _ _ (natCode_represents _))
-    have rR := represents_multiply (Γ := Γ) (natCode (pw b (num 4))) rA _ _ _ _
-      (natCode_represents _) (represents_self rA)
-    have hZ := zle_of_rationalLE_repr rSub rR hE1
-    refine zle_of_comb (zsl hZ) ?_ (nn_zsl hZ)
-    dsimp only [tA, dA]; zsimp; ipra_simps; ring
-  have hDefZ2 : Γ ⊢[PRAAx] ZT.eq (ZT.ofNat (s * s * dA * dA2) * tZ2)
-      (ZT.ofNat dZ * (ZT.ofNat (v * v * dA) * tA2 - ZT.ofNat (two * v * s * dA2) * tA +
-        ZT.ofNat (v * s * s * dA * dA2))) := by
-    have hZ_sc : Γ ⊢[PRAAx] matEq Z (matSub (scaleMat c Eavg m m) (scaleMat scalarOne Pamb m m) m m) m m :=
-      matSub_congr_matEq (matEq_refl _ m m) (matEq_symm (scaleMat_one Pamb m m))
-    have hZ2_eq : Γ ⊢[PRAAx] rZ2 ≐ matTrace (matMul (matSub (scaleMat c Eavg m m) (scaleMat scalarOne Pamb m m) m m)
-        (matSub (scaleMat c Eavg m m) (scaleMat scalarOne Pamb m m) m m) m m m) m :=
-      matTrace_congr_matEq (matEq_matMul hZ_sc hZ_sc)
-    have hLin := matTrace_linear_sub_sq (Γ := Γ) Eavg Pamb c scalarOne m
-    have hTrEP : Γ ⊢[PRAAx] matTrace (matMul Eavg Pamb m m m) m ≐ rA :=
-      matTrace_congr_matEq hEPamb
-    have hTrPP : Γ ⊢[PRAAx] rationalEq (matTrace (matMul Pamb Pamb m m m) m) (natCode v) :=
-      rationalEq_trans (rationalEq_of_eq (matTrace_congr_matEq hPamb.andE₁)) hTrPamb
-    have hS1 : Γ ⊢[PRAAx] rationalEq
-        (multiply (multiply (natCode two) (multiply c scalarOne)) (matTrace (matMul Eavg Pamb m m m) m))
-        (multiply (multiply (natCode two) c) rA) :=
-      rationalEq_multiply_congr
-        (rationalEq_multiply_congr (rationalEq_refl _)
-          (rationalEq_trans (rationalEq_of_eq (multiply_one_right c)) (rationalEq_recode c)))
-        (rationalEq_of_eq hTrEP)
-    have hS2 : Γ ⊢[PRAAx] rationalEq (multiply (multiply scalarOne scalarOne) (matTrace (matMul Pamb Pamb m m m) m))
-        (natCode v) :=
-      rationalEq_trans (rationalEq_multiply_congr
-        (rationalEq_trans (rationalEq_of_eq (multiply_one_left scalarOne)) (rationalEq_recode scalarOne))
-        hTrPP)
-        (rationalEq_trans (rationalEq_of_eq (multiply_one_left (natCode v))) (rationalEq_recode _))
-    have hComb := rationalEq_add_congr (rationalEq_refl (multiply (multiply c c) rA2))
-      (rationalEq_add_congr (rationalEq_negative_congr hS1) hS2)
-    have hReq := rationalEq_trans (rationalEq_of_eq hZ2_eq) (rationalEq_trans hLin hComb)
-    have rC := nat_ratio_represents v s hs
-    have rRHS := represents_add (multiply (multiply c c) rA2)
-      (add (negative (multiply (multiply (natCode two) c) rA)) (natCode v)) _ _ _ _
-      (represents_multiply _ _ _ _ _ _ (represents_multiply _ _ _ _ _ _ rC rC) (represents_self rA2))
-      (represents_add (negative (multiply (multiply (natCode two) c) rA)) (natCode v) _ _ _ _
-        (represents_negative _ _ _ (represents_multiply _ _ _ _ _ _
-          (represents_multiply _ _ _ _ _ _ (natCode_represents two) rC) (represents_self rA)))
-        (natCode_represents v))
-    have hCross := ZT.toZ_eq (zt_eq_of_rationalEq_repr (represents_self rZ2) rRHS hReq)
-    apply zt_mul_eq_cancel_nat_left hs
-    apply ZT.derive
-    dsimp only [dZ, tZ2, d1, d2, dA, dA2, tA, tA2]
-    zsimp
-    simp only [ZT.toZ_add, ZT.toZ_neg, ZT.toZ_sub, ZT.toZ_mul, ZT.toZ_ofNat,
-      Q.mk_add, Q.mk_mul, Q.mk_one, Q.mk_zero, map_add, map_mul, map_one, map_zero] at hCross ⊢
-    linear_combination Groth.ι (Q.mk Γ (denominatorOf rDZ)) * hCross
-  have hZ2 := trace_Z_sq_bound v s a₀ b dA dA2 dZ tA tA2 tZ2
-    hb1 hs hdA hdA2 ha0_le h_a0 hrA2_repr hrA1_repr hDefZ2
-  have hDZ : Γ ⊢[PRAAx] zle (-(ZT.ofNat (l * dZ) + ZT.ofNat (num 40000) * tZ2))
-      (ZT.ofNat (num 400) * tDZ) := by
-    have hLow := matrix_greedy_complement_lower G Z D m hGsym hGpos hZsa hD_orth
-    have rL := represents_negative _ _ _
-      (represents_add (matTrace D m) (multiply (natCode (num 40000)) rZ2) _ _ _ _
-        (represents_of_rationalEq hTrD (natCode_represents l))
-        (represents_multiply (natCode (num 40000)) rZ2 _ _ _ _
-          (natCode_represents _) (represents_self rZ2)))
-    have rR := represents_multiply (Γ := Γ) (natCode (num 400)) rDZ _ _ _ _
-      (natCode_represents _) (represents_self rDZ)
-    have hZ := zle_of_rationalLE_repr rL rR hLow
-    refine zle_of_comb (zsl hZ) ?_ (nn_zsl hZ)
-    dsimp only [dZ, tZ2, tDZ, d1, d2]; zsimp; ipra_simps; ring
-  have hE_lower : Γ ⊢[PRAAx] zle (ZT.ofNat (s * dE) * (tDZ + ZT.ofNat (l * dZ)))
-      (ZT.ofNat (v * dZ) * tE) := by
-    have p1 : Γ ⊢[PRAAx] matEq (matMul Z D m m m)
-        (matSub (matMul (scaleMat c Eavg m m) D m m m) (matMul Pamb D m m m) m m) m m :=
-      matMul_sub_left (scaleMat c Eavg m m) Pamb D m m m
-    have p2 : Γ ⊢[PRAAx] matEq (matMul (scaleMat c Eavg m m) D m m m)
-        (scaleMat c (matMul Eavg D m m m) m m) m m :=
-      scaleMat_mul_right c Eavg D m m m
-    have hZD_sub : Γ ⊢[PRAAx] matEq (matMul Z D m m m)
-        (matSub (scaleMat c (matMul Eavg D m m m) m m) D m m) m m :=
-      matEq_trans p1 (matSub_congr_matEq p2 hPambD)
-    have hTr1 : Γ ⊢[PRAAx] rDZ ≐ subtract (multiply c (matTrace (matMul Eavg D m m m) m)) (matTrace D m) :=
-      (matTrace_congr_matEq hZD_sub).eqTrans
-        ((matTrace_sub (scaleMat c (matMul Eavg D m m m) m m) D m).eqTrans
-          (RationalDivision.subtract_congr (matTrace_scale c (matMul Eavg D m m m) m) (.eqRefl _)))
-    have hTr2 : Γ ⊢[PRAAx] rationalEq rDZ (add (multiply c rE) (negative (natCode l))) :=
-      rationalEq_trans (rationalEq_of_eq hTr1)
-        (rationalEq_of_eq (subtract_rationalEq_congr
-          (rationalEq_multiply_congr (rationalEq_refl c) (rationalEq_of_eq (matTrace_mul_cyclic Eavg D m m)))
-          hTrD))
-    have rRHS := represents_add (multiply c rE) (negative (natCode l)) _ _ _ _
-      (represents_multiply c rE _ _ _ _ (nat_ratio_represents v s hs) (represents_self rE))
-      (represents_negative (natCode l) _ _ (natCode_represents l))
-    have hEq := ZT.toZ_eq (zt_eq_of_rationalEq_repr (represents_self rDZ) rRHS hTr2)
-    refine zle_of_comb (0 : Groth (Q Γ)) ?_ nn_zero
-    dsimp only [dZ, tDZ, dE, tE, d1, d2]
-    zsimp
-    simp only [ZT.toZ_add, ZT.toZ_neg, ZT.toZ_sub, ZT.toZ_mul, ZT.toZ_ofNat,
-      Q.mk_add, Q.mk_mul, Q.mk_one, Q.mk_zero, map_add, map_mul, map_one, map_zero] at hEq ⊢
-    linear_combination -Groth.ι (Q.mk Γ (denominatorOf rZ2)) * hEq
-  have hE_upper : Γ ⊢[PRAAx] zle (ZT.ofNat (pw b (num 6)) * tE)
-      (ZT.ofNat (pw b (num 6) * k_pick * dE + s * dE)) := by
+  have hEnergy : Γ ⊢[PRAAx] rationalLE (matTrace (matMul D Eavg m m m) m)
+      (divide (natCode (pw b (num 6) * k_pick + s)) (natCode (pw b (num 6)))) := by
     have hAvgBound : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶
         rationalLE
           (matTrace (matMul (Syn.shift D) (inst2 (translateEnergyBody U) (var 0) (Syn.shift param))
@@ -2603,14 +2468,11 @@ theorem greedy_199_200_step_gain_of_budget (U : PTm 2)
           subst_ap2, PTm.subst_num]
       rw [hDivShift]
       exact rationalLE_of_rationalEq (rationalEq_of_eq hTrEq.eqSymm) (rationalEq_refl _) hBnd
-    have hAvgLe := matTrace_mul_matAvg_le (translateEnergyBody U) D
+    exact matTrace_mul_matAvg_le (translateEnergyBody U) D
       (divide (natCode (pw b (num 6) * k_pick + s)) (natCode (pw b (num 6)))) N param m hN hAvgBound
-    have rR := nat_ratio_represents (pw b (num 6) * k_pick + s) (pw b (num 6)) (pw_one_le hb1 (num 6))
-    have hZ := zle_of_rationalLE_repr (represents_self rE) rR hAvgLe
-    refine zle_of_comb (zsl hZ) ?_ (nn_zsl hZ)
-    dsimp only [tE, dE]; zsimp; ipra_simps; ring
-  exact greedy_gain_199_200 v s a₀ b K l k_pick dZ dE tZ2 tDZ tE
-    hb hv hs ha0_le hK hl hdZ hdE hZ2 hDZ hE_lower hE_upper
+  exact matrix_greedy_gain_of_trace_bounds G Eavg D Pamb v s a₀ b K l k_pick m
+    hGsym hGpos hEavgSA hD_orth hPamb hEPamb hDPamb hb hv hs ha0_le h_a0 hK hl hTrPamb hTrD
+    hE1 hE2 hEnergy
 where
   divide_eq_multiply_reciprocal {k₁ : ℕ} {Γ' : List (Fm PTm k₁)} (x y : PTm k₁) :
       Γ' ⊢[PRAAx] divide x y ≐ multiply x (reciprocal y) :=
@@ -2676,9 +2538,9 @@ private theorem inPamb_translateBlock (U : PTm 2) (G G0 Pamb P0 N m s y : PTm n)
   exact hRes
 
 /-- **Single-step `199/200` greedy gain for near-isometric translates (`fr:thm:greedy`)**:
-combines `trace_Z_sq_bound`, `matrix_greedy_complement_lower`,
+combines `matrix_greedy_gain_of_trace_bounds`,
 `source_kernel_complement_projector`, `translate_energy_le_source_projector`,
-`matrix_greedy_energy_upper`, `greedyPick_maximal_gain`, and `greedy_gain_199_200`
+`matrix_greedy_energy_upper`, and `greedyPick_maximal_gain`
 to obtain `199 · (v ∸ r₀) · s ≤ 200 · v · gain` and `199 · (v ∸ r₀) · a₀ ≤ 200 · v · gain`. -/
 theorem greedy_199_200_step_gain (U : PTm 2)
     (G G0 Pamb V0 P0 N m r0 s v a₀ b K y : PTm n)

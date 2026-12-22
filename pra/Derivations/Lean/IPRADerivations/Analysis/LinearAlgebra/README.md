@@ -870,6 +870,15 @@ the rule on a block of columns, and the
 [greedy selection](Matrices/RationalGreedySubspaceSelection.lean) proofs
 use it to show that an ambient projector fixes the selected projector.
 
+The [greedy rank estimate](Matrices/RationalMetricTraceInequalities.lean)
+uses the same argument for a single Gram matrix and for an average of
+translates. Given the support and scale assumptions,
+`matrix_greedy_gain_of_trace_bounds` needs three estimates for the
+self-adjoint matrix `A`. They are a lower bound on `tr(A)` and upper
+bounds on `tr(A²)` and `tr(D A)`, where `D` is the smaller projector.
+The conclusion gives both `199 ℓ s ≤ 200 v k` and `199 ℓ a₀ ≤ 200 v k`,
+where `ℓ` and `v` are the traces of the smaller and ambient projectors.
+
 Suppose `G` is positive definite and the current columns `V` have
 positive Gram pivots. Append a column `w` and let `u = w − Π w`.
 If `uᵀ G u` is positive,

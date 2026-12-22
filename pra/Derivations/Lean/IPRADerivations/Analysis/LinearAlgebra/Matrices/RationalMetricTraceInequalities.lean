@@ -537,23 +537,16 @@ theorem trace_quad_le_projector (G Q₀ Pi D m : PTm n)
 
 /-! ## Rational / ZT Bridges for Cleared Root-Free Inequalities -/
 
-private theorem represents_scale_denom {x : PTm n} {u : ZT n} {D c : PTm n}
+private theorem represents_nat_mul (c : PTm n) {x D : PTm n} {u : ZT n}
     (h : Γ ⊢[PRAAx] represents x u D) :
-    Γ ⊢[PRAAx] represents x (u * ZT.ofNat c) (D * c) := by
-  have he := ZT.toZ_eq h
-  apply ZT.derive
-  simp only [ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_mul, map_mul] at he ⊢
-  linear_combination Groth.ι (Q.mk Γ c) * he
+    Γ ⊢[PRAAx] represents (multiply (natCode c) x) (ZT.ofNat c * u) D := by
+  ipra_zlc [represents] (represents_multiply _ _ _ _ _ _ (natCode_represents c) h)
 
 private theorem zt_sq_le_sq_of_nonneg {u w : ZT n}
     (hu : Γ ⊢[PRAAx] zle (ZT.ofNat zero) u) (huw : Γ ⊢[PRAAx] zle u w) :
     Γ ⊢[PRAAx] zle (u * u) (w * w) := by
   have hw : Γ ⊢[PRAAx] zle (ZT.ofNat zero) w := by ipra_zle zsl hu + zsl huw
-  refine zle_of_comb (zsl huw * (zsl hu + zsl hw)) ?_
-    (nn_mul (nn_zsl huw) (nn_add (nn_zsl hu) (nn_zsl hw)))
-  rw [zsl_def]; zsimp
-  simp only [ZT.toZ_ofNat, ZT.toZ_mul, Q.mk_zero, map_zero]
-  ring
+  ipra_zle zsl huw * (zsl hu + zsl hw)
 
 /-! ## Section 3: Matrix-Level Two-Scalar Orbit Step (`lm:th:rank`) -/
 
@@ -638,7 +631,7 @@ theorem matrix_orbit_cauchy_schwarz (G A P D ρ m : PTm n)
       refine canonical_equal _ _ _ _ _ _ (multiply_guard _ _) (multiply_guard _ _) r1 r2
         (by ipra_pos with [denominator_positive tRD, denominator_positive tAD])
         (by ipra_pos with [denominator_positive tRD, denominator_positive tAD]) ?_
-      apply ZT.derive; simp only [ZT.toZ_mul, ZT.toZ_add, ZT.toZ_neg, ZT.toZ_ofNat, Q.mk_mul, map_mul]; ring
+      ipra_lc
     exact rationalEq_of_eq (hDiffSq_eq.eqTrans (multiply_congr tr1.eqSymm tr1.eqSymm))
   have hD2 : Γ ⊢[PRAAx] rationalEq
       (multiply (matTrace (matMul X X m m m) m) (matTrace (matMul D D m m m) m))
@@ -689,24 +682,16 @@ theorem matrix_orbit_step_gain
     have hT_zle : Δ₂ ⊢[PRAAx] zle (ZT.ofNat T_den * uAD) (ZT.ofNat (T_num * dAD)) := by
       have hz : Δ₂ ⊢[PRAAx] _ := zle_of_rationalLE_repr (represents_self tAD)
         (nat_ratio_represents T_num T_den hTd.wk) hT.wk
-      refine zle_of_comb (zsl hz) ?_ (nn_zsl hz)
-      rw [zsl_def]; zsimp; simp only [ZT.toZ_ofNat, ZT.toZ_mul, Q.mk_mul, map_mul]; ring
+      ipra_zle zsl hz
     have hRepDiff : Δ₂ ⊢[PRAAx] represents diff uDiff (ρ_den * dAD) := by
       have hρl_rep : Δ₂ ⊢[PRAAx] represents (multiply ρ (natCode l)) (ZT.ofNat (ρ_num * l)) ρ_den := by
         have rm : Δ₂ ⊢[PRAAx] _ := represents_multiply ρ (natCode l) (ZT.ofNat ρ_num) (ZT.ofNat l) ρ_den one
           (nat_ratio_represents ρ_num ρ_den hρd.wk) (natCode_represents l)
-        have em := ZT.toZ_eq rm
-        apply ZT.derive
-        simp only [ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_one, Q.mk_mul, map_one, map_mul] at em ⊢
-        linear_combination em
+        ipra_zlc [represents] rm
       have hSub_rep : Δ₂ ⊢[PRAAx] represents (add (multiply ρ (natCode l)) (negative tAD)) uDiff (ρ_den * dAD) := by
         have ra := represents_add (multiply ρ (natCode l)) (negative tAD) _ _ _ _
           hρl_rep (negative_value tAD)
-        have ea := ZT.toZ_eq ra
-        apply ZT.derive
-        simp only [uDiff, ZT.toZ_add, ZT.toZ_sub, ZT.toZ_neg, ZT.toZ_mul, ZT.toZ_ofNat,
-          Q.mk_mul, map_mul] at ea ⊢
-        linear_combination ea
+        ipra_zlc [represents, uDiff] ra
       have hDiffEq : Δ₂ ⊢[PRAAx] rationalEq diff (add (multiply ρ (natCode l)) (negative tAD)) :=
         rationalEq_add_congr (rationalEq_multiply_congr (rationalEq_refl ρ) hTrD.wk) (rationalEq_refl _)
       exact represents_of_rationalEq hDiffEq hSub_rep
@@ -725,36 +710,18 @@ theorem matrix_orbit_step_gain
       represents_multiply diff diff uDiff uDiff (ρ_den * dAD) (ρ_den * dAD) hRepDiff hRepDiff
     have hRHS_rep : Δ₂ ⊢[PRAAx] represents (multiply (natCode l) (divide (natCode Δ2_num) (natCode Δ2_den)))
         (ZT.ofNat (l * Δ2_num)) Δ2_den := by
-      have rm : Δ₂ ⊢[PRAAx] _ := represents_multiply (natCode l) (divide (natCode Δ2_num) (natCode Δ2_den))
-        (ZT.ofNat l) (ZT.ofNat Δ2_num) one Δ2_den
-        (natCode_represents l) (nat_ratio_represents Δ2_num Δ2_den hΔd.wk)
-      have em := ZT.toZ_eq rm
-      apply ZT.derive
-      simp only [ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_one, Q.mk_mul, map_one, map_mul] at em ⊢
-      linear_combination em
+      have rm : Δ₂ ⊢[PRAAx] _ := represents_nat_mul l (nat_ratio_represents Δ2_num Δ2_den hΔd.wk)
+      ipra_zlc [represents] rm
     have hZle_CS := zle_of_rationalLE_repr hLHS_rep hRHS_rep hCS_rat
-    let u := ZT.ofNat (gap * dAD)
-    let w := ZT.ofNat T_den * uDiff
-    have h0u : Δ₂ ⊢[PRAAx] zle (ZT.ofNat zero) u := by
-      refine zle_of_comb (Groth.ι (Q.mk Δ₂ (gap * dAD))) ?_ (nn_term (gap * dAD))
-      zsimp; simp only [u, ZT.toZ_ofNat, Q.mk_zero, map_zero]; ring
-    have huw : Δ₂ ⊢[PRAAx] zle u w := by
-      refine zle_of_comb (Groth.ι (Q.mk Δ₂ ρ_den) * zsl hT_zle) ?_
-        (nn_mul (nn_term ρ_den) (nn_zsl hT_zle))
-      rw [zsl_def]; zsimp
-      simp only [u, w, uDiff, ZT.toZ_sub, ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_mul, map_mul]
-      have heg := natEq eg
-      simp only [Q.mk_add, Q.mk_mul, map_add, map_mul] at heg
-      linear_combination Groth.ι (Q.mk Δ₂ dAD) * heg
+    have h0u : Δ₂ ⊢[PRAAx] zle (ZT.ofNat zero) (ZT.ofNat (gap * dAD)) := by
+      ipra_zle 𝔞 (gap * dAD)
+    have huw : Δ₂ ⊢[PRAAx] zle (ZT.ofNat (gap * dAD)) (ZT.ofNat T_den * uDiff) := by
+      ipra_zle [uDiff] 𝔞 ρ_den * zsl hT_zle with 𝔞 dAD * natEq eg
     have hSq_gap := zt_sq_le_sq_of_nonneg h0u huw
     have hComb : Δ₂ ⊢[PRAAx] zle
         (ZT.ofNat ((dAD * dAD) * (gap * gap * Δ2_den)))
         (ZT.ofNat ((dAD * dAD) * (l * Δ2_num * (ρ_den * T_den) * (ρ_den * T_den)))) := by
-      refine zle_of_comb
-        (Groth.ι (Q.mk Δ₂ Δ2_den) * zsl hSq_gap + Groth.ι (Q.mk Δ₂ (T_den * T_den)) * zsl hZle_CS) ?_
-        (nn_add (nn_mul (nn_term Δ2_den) (nn_zsl hSq_gap))
-          (nn_mul (nn_term (T_den * T_den)) (nn_zsl hZle_CS)))
-      rw [zsl_def]; zsimp; simp only [u, w, ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_mul, map_mul]; ring
+      ipra_zle 𝔞 Δ2_den * zsl hSq_gap + 𝔞 (T_den * T_den) * zsl hZle_CS
     have hScaled : Δ₂ ⊢[PRAAx] le ((dAD * dAD) * (gap * gap * Δ2_den))
         ((dAD * dAD) * (l * Δ2_num * (ρ_den * T_den) * (ρ_den * T_den))) :=
       le_congr (add_zero _) (add_zero _) hComb
@@ -781,7 +748,7 @@ theorem matrix_greedy_complement_lower (G Z D m : PTm n)
       (multiply (multiply c200 c200) (matTrace (matMul Z Z m m m) m))
       (multiply (natCode (num 40000)) (matTrace (matMul Z Z m m m) m)) := by
     have e200 : Γ ⊢[PRAAx] (num 200 * num 200 : PTm n) ≐ num 40000 := by
-      apply deriveNat; ipra_simps; norm_num
+      ipra_lc
     exact rationalEq_multiply_congr
       (rationalEq_of_eq ((natCode_multiply (num 200) (num 200)).eqTrans (natCode_congr e200)))
       (rationalEq_refl _)
@@ -789,7 +756,7 @@ theorem matrix_greedy_complement_lower (G Z D m : PTm n)
       (multiply (multiply (natCode two) (multiply c200 scalarOne)) (matTrace (matMul Z D m m m) m))
       (multiply (natCode (num 400)) (matTrace (matMul Z D m m m) m)) := by
     have e400 : Γ ⊢[PRAAx] (two * num 200 : PTm n) ≐ num 400 := by
-      apply deriveNat; ipra_simps; norm_num
+      ipra_lc [two]
     have e200_1 : Γ ⊢[PRAAx] rationalEq (multiply c200 scalarOne) c200 :=
       rationalEq_trans (rationalEq_of_eq (multiply_one_right c200)) (rationalEq_recode c200)
     have eProd : Γ ⊢[PRAAx] rationalEq (multiply (natCode two) (multiply c200 scalarOne)) (natCode (num 400)) :=
@@ -889,35 +856,19 @@ theorem matrix_greedy_energy_upper (G A Ck Qproj b k s m : PTm n)
   have hd3 := denominator_positive (Γ := Γ) rE
   have hdE : Γ ⊢[PRAAx] le one dE := by ipra_pos with [hd1, hd2, hd3]
   have hrDelta2 : Γ ⊢[PRAAx] represents rDelta2 tDelta2 dE := by
-    apply ZT.derive
-    simp only [tDelta2, dE, d1, d2, d3, ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_mul, map_mul]
-    ring
+    ipra_lc [represents, tDelta2, dE, d1, d2, d3]
   have hrCkDelta : Γ ⊢[PRAAx] represents rCkDelta tCkDelta dE := by
-    apply ZT.derive
-    simp only [tCkDelta, dE, d1, d2, d3, ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_mul, map_mul]
-    ring
+    ipra_lc [represents, tCkDelta, dE, d1, d2, d3]
   have hrE : Γ ⊢[PRAAx] represents rE tE dE := by
-    apply ZT.derive
-    simp only [tE, dE, d1, d2, d3, ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_mul, map_mul]
-    ring
+    ipra_lc [represents, tE, dE, d1, d2, d3]
   have h12_6 : Γ ⊢[PRAAx] pw b (num 12) ≐ pw b (num 6) * pw b (num 6) := by
     have e : Γ ⊢[PRAAx] (num 12 : PTm n) ≐ num 6 + num 6 := by
-      apply deriveNat; ipra_simps; norm_num
+      ipra_lc
     exact (congrAp2 powF e (.eqRefl b)).eqTrans (pw_add b (num 6) (num 6))
   have hb6 : Γ ⊢[PRAAx] le one (pw b (num 6)) := pw_one_le hb (num 6)
   have hDelta_zle : Γ ⊢[PRAAx] zle (ZT.ofNat (pw b (num 12)) * tDelta2) (ZT.ofNat (s * dE)) := by
-    have rLHS : Γ ⊢[PRAAx] represents (multiply (natCode (pw b (num 12))) rDelta2)
-        (ZT.ofNat (pw b (num 12)) * tDelta2) dE := by
-      have rm := represents_multiply (natCode (pw b (num 12))) rDelta2 _ _ _ _
-        (natCode_represents (pw b (num 12))) hrDelta2
-      have em := ZT.toZ_eq rm
-      apply ZT.derive
-      simp only [ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_one, Q.mk_mul, map_one, map_mul] at em ⊢
-      linear_combination em
-    have hz := zle_of_rationalLE_repr rLHS (natCode_represents s) hDelta
-    refine zle_of_comb (zsl hz) ?_ (nn_zsl hz)
-    rw [zsl_def]; zsimp; simp only [ZT.toZ_ofNat, ZT.toZ_mul, Q.mk_one, Q.mk_mul, map_one, map_mul]
-    ring
+    have hz := zle_of_rationalLE_repr (represents_nat_mul _ hrDelta2) (natCode_represents s) hDelta
+    ipra_zle zsl hz
   have hSq_zle : Γ ⊢[PRAAx] zle (ZT.ofNat zero)
       (ZT.ofNat (pw b (num 12)) * tDelta2 - ZT.ofNat (two * pw b (num 6)) * tCkDelta +
         ZT.ofNat (k * dE)) := by
@@ -975,24 +926,16 @@ theorem matrix_greedy_energy_upper (G A Ck Qproj b k s m : PTm n)
         add_associative _ _ _
       exact transitive (rationalLE_of_rationalEq_right (rationalEq_trans hSumEq (rationalEq_of_eq hAssoc)) hSqNN)
         (rationalLE_of_rationalEq_right (rationalEq_of_eq hAssoc2) hSubLe)
-    let b6 := pw b (num 6)
-    have rm1 := represents_multiply (natCode two) b6inv (ZT.ofNat two) (ZT.ofNat one) one b6
-      (natCode_represents two) hb6inv_rep
+    have rm1 := represents_nat_mul two hb6inv_rep
     have rm2 := represents_multiply (multiply (natCode two) b6inv) rCkDelta _ _ _ _ rm1 hrCkDelta
     have rm3 := represents_multiply b6inv b6inv _ _ _ _ hb6inv_rep hb6inv_rep
     have rm4 := represents_multiply (multiply b6inv b6inv) (natCode k) _ _ _ _ rm3 (natCode_represents k)
     have ra1 := represents_add _ _ _ _ _ _ (represents_negative _ _ _ rm2) rm4
     have ra2 := represents_add rDelta2 _ _ _ _ _ hrDelta2 ra1
     have hz := zle_of_rationalLE_repr (natCode_represents zero) ra2 hUpperRat
-    have hScaled : Γ ⊢[PRAAx] zle (ZT.ofNat (b6 * dE) * ZT.ofNat zero)
-        (ZT.ofNat (b6 * dE) * (ZT.ofNat (pw b (num 12)) * tDelta2 -
-          ZT.ofNat (two * b6) * tCkDelta + ZT.ofNat (k * dE))) := by
-      refine zle_of_comb (zsl hz) ?_ (nn_zsl hz)
-      rw [zsl_def]; zsimp
-      simp only [ZT.toZ_add, ZT.toZ_sub, ZT.toZ_neg, ZT.toZ_mul, ZT.toZ_ofNat,
-        Q.mk_zero, Q.mk_one, Q.mk_mul, map_zero, map_one, map_mul, natEq h12_6]
-      ring
-    exact zt_mul_le_cancel_nat_left (positive_product hb6 hdE) hScaled
+    apply zt_mul_le_cancel_nat_left (positive_product hb6 hdE)
+    refine zle_of_comb (zsl hz) ?_ (by znn)
+    ipra_close [natEq h12_6]
   have hContr_zle : Γ ⊢[PRAAx] zle (ZT.ofNat (pw b (num 6)) * tE)
       (ZT.ofNat (pw b (num 6)) * (ZT.ofNat (k * dE) + tCkDelta)) := by
     have hDecomp : Γ ⊢[PRAAx] matEq A (matAdd Qproj Delta m m) m m :=
@@ -1007,29 +950,180 @@ theorem matrix_greedy_energy_upper (G A Ck Qproj b k s m : PTm n)
         (add_monotone _ _ _ _ hTrCk (reflexive rCkDelta))
     have hAddRep : Γ ⊢[PRAAx] represents (add (natCode k) rCkDelta) (ZT.ofNat (k * dE) + tCkDelta) dE := by
       have ra := represents_add (natCode k) rCkDelta _ _ _ _ (natCode_represents k) hrCkDelta
-      have ea := ZT.toZ_eq ra
-      apply ZT.derive
-      simp only [ZT.toZ_add, ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_one, Q.mk_mul, map_one, map_mul] at ea ⊢
-      linear_combination ea
+      ipra_zlc [represents] ra
     have hBase : Γ ⊢[PRAAx] zle tE (ZT.ofNat (k * dE) + tCkDelta) :=
       zt_mul_le_cancel_nat_left hdE (zle_of_rationalLE_repr hrE hAddRep hLeRat)
-    refine zle_of_comb (Groth.ι (Q.mk Γ (pw b (num 6))) * zsl hBase) ?_
-      (nn_mul (nn_term (pw b (num 6))) (nn_zsl hBase))
-    rw [zsl_def]; zsimp; simp only [ZT.toZ_add, ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_mul, map_mul]; ring
+    ipra_zle 𝔞 (pw b (num 6)) * zsl hBase
   have hOut := energy_upper_of_near_isometry b k s dE tDelta2 tCkDelta tE hk hdE hDelta_zle hSq_zle hContr_zle
-  have hrLHS : Γ ⊢[PRAAx] represents (multiply (natCode (pw b (num 6))) rE)
-      (ZT.ofNat (pw b (num 6)) * tE) dE := by
-    have rm := represents_multiply (natCode (pw b (num 6))) rE _ _ _ _ (natCode_represents (pw b (num 6))) hrE
-    have em := ZT.toZ_eq rm
-    apply ZT.derive
-    simp only [ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_one, Q.mk_mul, map_one, map_mul] at em ⊢
-    linear_combination em
-  refine order_of_representations _ _ (ZT.ofNat (pw b (num 6)) * tE) (ZT.ofNat (pw b (num 6) * k + s))
-    dE one hrLHS (natCode_represents _) hdE (le_refl one) ?_
-  refine zle_of_comb (zsl hOut) ?_ (nn_zsl hOut)
-  rw [zsl_def]; zsimp
-  simp only [ZT.toZ_ofNat, ZT.toZ_mul, Q.mk_one, Q.mk_add, Q.mk_mul, map_one, map_add, map_mul]
-  ring
+  refine order_of_representations _ _ _ _ _ _ (represents_nat_mul (pw b (num 6)) hrE)
+    (natCode_represents _) hdE (le_refl one) ?_
+  ipra_zle zsl hOut
+
+/-- A self-adjoint matrix supported on `Qproj` gives the greedy rank gain
+from two trace moments and an upper bound on the energy `tr(D A)`.
+This applies to a single Gram matrix and to the average of translates. -/
+theorem matrix_greedy_gain_of_trace_bounds (G A D Qproj v s a₀ b K l k m : PTm n)
+    (hGsym : Γ ⊢[PRAAx] symmetric G m) (hGpos : Γ ⊢[PRAAx] positivePivots G m)
+    (hASA : Γ ⊢[PRAAx] selfAdjoint G A m)
+    (hD : Γ ⊢[PRAAx] orthProjector G D m) (hQ : Γ ⊢[PRAAx] orthProjector G Qproj m)
+    (hAQ : Γ ⊢[PRAAx] matEq (matMul A Qproj m m m) A m m)
+    (hDQ : Γ ⊢[PRAAx] matEq (matMul D Qproj m m m) D m m)
+    (hb : Γ ⊢[PRAAx] le (num 1000) b)
+    (hv : Γ ⊢[PRAAx] le one v) (hs : Γ ⊢[PRAAx] le one s)
+    (ha0_le : Γ ⊢[PRAAx] le a₀ s)
+    (ha0_lb : Γ ⊢[PRAAx] le (monus (pw b (num 8)) one * s) (pw b (num 8) * a₀))
+    (hK : Γ ⊢[PRAAx] le K (pw b two)) (hl : Γ ⊢[PRAAx] le v (K * l))
+    (hTrQ : Γ ⊢[PRAAx] rationalEq (matTrace Qproj m) (natCode v))
+    (hTrD : Γ ⊢[PRAAx] rationalEq (matTrace D m) (natCode l))
+    (hA1 : Γ ⊢[PRAAx] rationalLE
+      (subtract (natCode (pw b (num 4) * a₀)) (natCode (num 5 * s)))
+      (multiply (natCode (pw b (num 4))) (matTrace A m)))
+    (hA2 : Γ ⊢[PRAAx] rationalLE
+      (multiply (natCode (v * pw b (num 4))) (matTrace (matMul A A m m m) m))
+      (natCode ((pw b (num 4) + num 9) * s * s)))
+    (hEnergy : Γ ⊢[PRAAx] rationalLE (matTrace (matMul D A m m m) m)
+      (divide (natCode (pw b (num 6) * k + s)) (natCode (pw b (num 6))))) :
+    Γ ⊢[PRAAx] le (num 199 * l * s) (num 200 * v * k) ⋏
+      le (num 199 * l * a₀) (num 200 * v * k) := by
+  have hb1 : Γ ⊢[PRAAx] le one b := le_trans (OrderTactics.one_le_num (by decide)) hb
+  let vs := divide (natCode v) (natCode s)
+  have hvs_rep : Γ ⊢[PRAAx] represents vs (ZT.ofNat v) s := nat_ratio_represents v s hs
+  let Z := matSub (scaleMat vs A m m) Qproj m m
+  have hZSA : Γ ⊢[PRAAx] selfAdjoint G Z m := selfAdjoint_sub (selfAdjoint_scale hASA) hQ.andE₂
+  let rA := matTrace A m
+  let rA2 := matTrace (matMul A A m m m) m
+  let rZ2 := matTrace (matMul Z Z m m m) m
+  let rDZ := matTrace (matMul Z D m m m) m
+  let rE := matTrace (matMul D A m m m) m
+  let dA := denominatorOf rA
+  let tA := numeratorOf rA
+  let dA2 := denominatorOf rA2
+  let tA2 := numeratorOf rA2
+  let d1 := denominatorOf rZ2
+  let d2 := denominatorOf rDZ
+  let dZ := d1 * d2
+  let tZ2 := numeratorOf rZ2 * ZT.ofNat d2
+  let tDZ := numeratorOf rDZ * ZT.ofNat d1
+  let dE := denominatorOf rE
+  let tE := numeratorOf rE
+  have hdA := denominator_positive (Γ := Γ) rA
+  have hdA2 := denominator_positive (Γ := Γ) rA2
+  have hd1 := denominator_positive (Γ := Γ) rZ2
+  have hd2 := denominator_positive (Γ := Γ) rDZ
+  have hdZ : Γ ⊢[PRAAx] le one dZ := positive_product hd1 hd2
+  have hdE := denominator_positive (Γ := Γ) rE
+  have hrZ2 : Γ ⊢[PRAAx] represents rZ2 tZ2 dZ := by
+    ipra_lc [represents, tZ2, dZ, d1, d2]
+  have hrDZ : Γ ⊢[PRAAx] represents rDZ tDZ dZ := by
+    ipra_lc [represents, tDZ, dZ, d1, d2]
+  have hA2_zle : Γ ⊢[PRAAx] zle (ZT.ofNat (v * pw b (num 4)) * tA2)
+      (ZT.ofNat ((pw b (num 4) + num 9) * s * s * dA2)) := by
+    have hz := zle_of_rationalLE_repr (represents_nat_mul _ (represents_self rA2))
+      (natCode_represents _) hA2
+    ipra_zle zsl hz
+  have hA1_zle : Γ ⊢[PRAAx] zle
+      (ZT.ofNat (pw b (num 4) * a₀ * dA) - ZT.ofNat (num 5 * s * dA))
+      (ZT.ofNat (pw b (num 4)) * tA) := by
+    have rSub := represents_add (Γ := Γ) _ _ _ _ _ _ (natCode_represents (pw b (num 4) * a₀))
+      (represents_negative _ _ _ (natCode_represents (num 5 * s)))
+    have hz := zle_of_rationalLE_repr rSub (represents_nat_mul _ (represents_self rA)) hA1
+    ipra_zle zsl hz
+  have hDefZ2 : Γ ⊢[PRAAx] ZT.eq (ZT.ofNat (s * s * dA * dA2) * tZ2)
+      (ZT.ofNat dZ * (ZT.ofNat (v * v * dA) * tA2 - ZT.ofNat (two * v * s * dA2) * tA +
+        ZT.ofNat (v * s * s * dA * dA2))) := by
+    have hZeq : Γ ⊢[PRAAx] matEq Z
+        (matSub (scaleMat vs A m m) (scaleMat scalarOne Qproj m m) m m) m m :=
+      matSub_congr_matEq (matEq_refl _ m m) (matEq_symm (scaleMat_one Qproj m m))
+    have hLin0 : Γ ⊢[PRAAx] _ := matTrace_linear_sub_sq A Qproj vs scalarOne m
+    have hLin := rationalEq_trans
+      (rationalEq_of_eq (matTrace_congr_matEq (matEq_matMul hZeq hZeq)))
+      hLin0
+    have hT2 : Γ ⊢[PRAAx] rationalEq
+        (negative (multiply (multiply (natCode two) (multiply vs scalarOne)) (matTrace (matMul A Qproj m m m) m)))
+        (negative (multiply (multiply (natCode two) vs) rA)) :=
+      rationalEq_negative_congr
+        (rationalEq_multiply_congr
+          (rationalEq_multiply_congr (rationalEq_refl _)
+            (rationalEq_trans (rationalEq_of_eq (multiply_one_right vs)) (rationalEq_recode vs)))
+          (rationalEq_of_eq (matTrace_congr_matEq hAQ)))
+    have hT3 : Γ ⊢[PRAAx] rationalEq
+        (multiply (multiply scalarOne scalarOne) (matTrace (matMul Qproj Qproj m m m) m))
+        (natCode v) :=
+      rationalEq_trans
+        (rationalEq_multiply_congr
+          (rationalEq_trans (rationalEq_of_eq (multiply_one_left scalarOne)) (rationalEq_recode scalarOne))
+          (rationalEq_trans (rationalEq_of_eq (matTrace_congr_matEq hQ.andE₁)) hTrQ))
+        (rationalEq_trans (rationalEq_of_eq (multiply_one_left (natCode v))) (rationalEq_recode (natCode v)))
+    have hEq := rationalEq_trans hLin
+      (rationalEq_add_congr (rationalEq_refl _) (rationalEq_add_congr hT2 hT3))
+    let rhsZ := add (multiply (multiply vs vs) rA2)
+      (add (negative (multiply (multiply (natCode two) vs) rA)) (natCode v))
+    have hrRHS : Γ ⊢[PRAAx] represents rhsZ
+        (ZT.ofNat (v * v * dA) * tA2 - ZT.ofNat (two * v * s * dA2) * tA +
+          ZT.ofNat (v * s * s * dA * dA2))
+        (s * s * dA * dA2) := by
+      have rm1 := represents_multiply vs vs _ _ _ _ hvs_rep hvs_rep
+      have rm2 := represents_multiply (multiply vs vs) rA2 _ _ _ _ rm1 (represents_self rA2)
+      have rm3 := represents_nat_mul two hvs_rep
+      have rm4 := represents_multiply (multiply (natCode two) vs) rA _ _ _ _ rm3 (represents_self rA)
+      have ra1 := represents_add _ _ _ _ _ _ (represents_negative _ _ _ rm4) (natCode_represents v)
+      have ra2 := represents_add _ _ _ _ _ _ rm2 ra1
+      apply zt_mul_eq_cancel_nat_left hs
+      ipra_zlc [rhsZ, dA, dA2, tA, tA2] ra2
+    exact zt_eq_of_rationalEq_repr hrZ2 hrRHS hEq
+  have hZ2 := trace_Z_sq_bound v s a₀ b dA dA2 dZ tA tA2 tZ2 hb1 hs hdA hdA2 ha0_le ha0_lb
+    hA2_zle hA1_zle hDefZ2
+  have hDZ : Γ ⊢[PRAAx] zle (-(ZT.ofNat (l * dZ) + ZT.ofNat (num 40000) * tZ2))
+      (ZT.ofNat (num 400) * tDZ) := by
+    have hComp := matrix_greedy_complement_lower G Z D m hGsym hGpos hZSA hD
+    have lhs := represents_negative _ _ _ (represents_add _ _ _ _ _ _
+      (represents_of_rationalEq hTrD (natCode_represents l)) (represents_nat_mul (num 40000) hrZ2))
+    have hz := zle_of_rationalLE_repr lhs (represents_nat_mul (num 400) hrDZ) hComp
+    apply zt_mul_le_cancel_nat_left hdZ
+    ipra_zle zsl hz
+  have hE_lower : Γ ⊢[PRAAx] zle (ZT.ofNat (s * dE) * (tDZ + ZT.ofNat (l * dZ)))
+      (ZT.ofNat (v * dZ) * tE) := by
+    have hDecomp : Γ ⊢[PRAAx] matEq (matAdd Z Qproj m m) (scaleMat vs A m m) m m :=
+      matAdd_sub_cancel (scaleMat vs A m m) Qproj m m
+    have hDmul : Γ ⊢[PRAAx] matEq (matAdd (matMul D Z m m m) (matMul D Qproj m m m) m m)
+        (scaleMat vs (matMul D A m m m) m m) m m :=
+      ipra_chain matEq_trans [matEq_symm (matMul_add_right D Z Qproj m m m),
+        matMul_congr_right D m m m hDecomp, scaleMat_mul_left vs D A m m m]
+    have hTrEq : Γ ⊢[PRAAx] rationalEq (add rDZ (natCode l)) (multiply vs rE) := by
+      have e1 : Γ ⊢[PRAAx] matTrace (matAdd (matMul D Z m m m) (matMul D Qproj m m m) m m) m ≐
+          add (matTrace (matMul D Z m m m) m) (matTrace (matMul D Qproj m m m) m) :=
+        matTrace_add _ _ m
+      have e2 : Γ ⊢[PRAAx] matTrace (matAdd (matMul D Z m m m) (matMul D Qproj m m m) m m) m ≐
+          multiply vs rE :=
+        (matTrace_congr_matEq hDmul).eqTrans (matTrace_scale vs (matMul D A m m m) m)
+      have eDZ : Γ ⊢[PRAAx] matTrace (matMul D Z m m m) m ≐ rDZ := matTrace_mul_cyclic D Z m m
+      have eDQ : Γ ⊢[PRAAx] rationalEq (matTrace (matMul D Qproj m m m) m) (natCode l) :=
+        rationalEq_trans (rationalEq_of_eq (matTrace_congr_matEq hDQ)) hTrD
+      exact rationalEq_trans
+        (rationalEq_add_congr (rationalEq_of_eq eDZ.eqSymm) (rationalEq_symm eDQ))
+        (rationalEq_of_eq (e1.eqSymm.eqTrans e2))
+    have lhs := represents_add _ _ _ _ _ _ hrDZ (natCode_represents l)
+    have rhs := represents_multiply _ _ _ _ _ _ hvs_rep (represents_self rE)
+    ipra_zle 0 with -ZT.toZ_eq (zt_eq_of_rationalEq_repr lhs rhs hTrEq)
+  have hE_upper : Γ ⊢[PRAAx] zle (ZT.ofNat (pw b (num 6)) * tE)
+      (ZT.ofNat (pw b (num 6) * k * dE + s * dE)) := by
+    have rhs := nat_ratio_represents (pw b (num 6) * k + s) (pw b (num 6)) (pw_one_le hb1 (num 6))
+    ipra_zle zsl (zle_of_rationalLE_repr (represents_self rE) rhs hEnergy)
+  exact greedy_gain_199_200 v s a₀ b K l k dZ dE tZ2 tDZ tE hb hv hs ha0_le hK hl hdZ hdE
+    hZ2 hDZ hE_lower hE_upper
+
+private theorem scale_subtract_lower {a p d x : PTm n} (hd : Γ ⊢[PRAAx] le one d)
+    (h : Γ ⊢[PRAAx] rationalLE (add (natCode a) (negative (divide (natCode p) (natCode d)))) x) :
+    Γ ⊢[PRAAx] rationalLE (subtract (natCode (d * a)) (natCode p)) (multiply (natCode d) x) := by
+  have lhs := represents_add _ _ _ _ _ _ (natCode_represents a)
+    (represents_negative _ _ _ (nat_ratio_represents p d hd))
+  have hz := zle_of_rationalLE_repr lhs (represents_self x) h
+  refine order_of_representations _ _ _ _ _ _
+    (represents_add _ _ _ _ _ _ (natCode_represents (d * a))
+      (represents_negative _ _ _ (natCode_represents p)))
+    (represents_nat_mul d (represents_self x)) (positive_product (le_refl one) (le_refl one))
+    (denominator_positive x) ?_
+  ipra_zle zsl hz
 
 /-- **Matrix-level root-free `199/200` greedy rank step (`fr:thm:greedy`)**:
 combines matrix Hilbert–Schmidt contraction, variance bound, complement lower bound, and near-isometry
@@ -1073,213 +1167,21 @@ theorem matrix_greedy_step_199_200
     selfAdjoint_mul_adjoint_left G₁ G₂ P₀ M m hG₁sym hG₂sym hG₂nz
   have hAQ : Γ ⊢[PRAAx] matEq (matMul A Qproj m m m) A m m :=
     matMul_replace_right (rectMetricAdjoint G₁ G₂ P₀ M m) m hP0Q
-  have hOne1000 : Γ ⊢[PRAAx] le one (num 1000 : PTm n) := by
-    refine le_of_eq_add (d := num 999) ?_
-    apply deriveNat; ipra_simps; norm_num
-  have hb1 : Γ ⊢[PRAAx] le one b := le_trans hOne1000 hb
-  have hb4 : Γ ⊢[PRAAx] le one (pw b (num 4)) := pw_one_le hb1 (num 4)
-  let vs := divide (natCode v) (natCode s)
-  have hvs_rep : Γ ⊢[PRAAx] represents vs (ZT.ofNat v) s := nat_ratio_represents v s hs
-  let Z := matSub (scaleMat vs A m m) Qproj m m
-  have hZSA : Γ ⊢[PRAAx] selfAdjoint G₂ Z m := selfAdjoint_sub (selfAdjoint_scale hASA) hQ.andE₂
-  let rA := matTrace A m
-  let rA2 := matTrace (matMul A A m m m) m
-  let rZ2 := matTrace (matMul Z Z m m m) m
-  let rDZ := matTrace (matMul Z D m m m) m
-  let rE := matTrace (matMul Ck A m m m) m
-  let dA := denominatorOf rA
-  let tA := numeratorOf rA
-  let dA2 := denominatorOf rA2
-  let tA2 := numeratorOf rA2
-  let d1 := denominatorOf rZ2
-  let d2 := denominatorOf rDZ
-  let dZ := d1 * d2
-  let tZ2 := numeratorOf rZ2 * ZT.ofNat d2
-  let tDZ := numeratorOf rDZ * ZT.ofNat d1
-  let dE := denominatorOf rE
-  let tE := numeratorOf rE
-  have hdA := denominator_positive (Γ := Γ) rA
-  have hdA2 := denominator_positive (Γ := Γ) rA2
-  have hd1 := denominator_positive (Γ := Γ) rZ2
-  have hd2 := denominator_positive (Γ := Γ) rDZ
-  have hdZ : Γ ⊢[PRAAx] le one dZ := positive_product hd1 hd2
-  have hdE := denominator_positive (Γ := Γ) rE
-  have hrZ2 : Γ ⊢[PRAAx] represents rZ2 tZ2 dZ := represents_scale_denom (represents_self rZ2)
-  have hrDZ : Γ ⊢[PRAAx] represents rDZ tDZ dZ := by
-    apply ZT.derive
-    simp only [tDZ, dZ, d1, d2, ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_mul, map_mul]
-    ring
-  have hA2_zle : Γ ⊢[PRAAx] zle (ZT.ofNat (v * pw b (num 4)) * tA2)
-      (ZT.ofNat ((pw b (num 4) + num 9) * s * s * dA2)) := by
-    have hrL : Γ ⊢[PRAAx] represents (multiply (natCode (v * pw b (num 4))) rA2)
-        (ZT.ofNat (v * pw b (num 4)) * tA2) dA2 := by
-      have rm : Γ ⊢[PRAAx] _ := represents_multiply (natCode (v * pw b (num 4))) rA2 _ _ _ _
-        (natCode_represents _) (represents_self rA2)
-      have em := ZT.toZ_eq rm
-      apply ZT.derive
-      simp only [ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_one, Q.mk_mul, map_one, map_mul] at em ⊢
-      linear_combination em
-    have hz := zle_of_rationalLE_repr hrL (natCode_represents _) hA2
-    refine zle_of_comb (zsl hz) ?_ (nn_zsl hz)
-    rw [zsl_def]; zsimp; simp only [ZT.toZ_ofNat, ZT.toZ_mul, Q.mk_one, Q.mk_mul, map_one, map_mul]; ring
-  have hA1_zle : Γ ⊢[PRAAx] zle
-      (ZT.ofNat (pw b (num 4) * a₀ * dA) - ZT.ofNat (num 5 * s * dA))
-      (ZT.ofNat (pw b (num 4)) * tA) := by
-    have hRatio := nat_ratio_represents (Γ := Γ) (num 5 * s) (pw b (num 4)) hb4
-    have hLrep : Γ ⊢[PRAAx] represents
-        (add (natCode a₀) (negative (divide (natCode (num 5 * s)) (natCode (pw b (num 4))))))
-        (ZT.ofNat (pw b (num 4) * a₀) - ZT.ofNat (num 5 * s)) (pw b (num 4)) := by
-      have ra := represents_add (natCode a₀) _ _ _ _ _ (natCode_represents a₀) (represents_negative _ _ _ hRatio)
-      have ea := ZT.toZ_eq ra
-      apply ZT.derive
-      simp only [ZT.toZ_add, ZT.toZ_sub, ZT.toZ_neg, ZT.toZ_mul, ZT.toZ_ofNat,
-        Q.mk_one, Q.mk_mul, map_one, map_mul] at ea ⊢
-      linear_combination ea
-    have hz := zle_of_rationalLE_repr hLrep (represents_self rA) hA1
-    refine zle_of_comb (zsl hz) ?_ (nn_zsl hz)
-    rw [zsl_def]; zsimp; simp only [ZT.toZ_sub, ZT.toZ_ofNat, ZT.toZ_mul, Q.mk_mul, map_mul]; ring
-  have hDefZ2 : Γ ⊢[PRAAx] ZT.eq (ZT.ofNat (s * s * dA * dA2) * tZ2)
-      (ZT.ofNat dZ * (ZT.ofNat (v * v * dA) * tA2 - ZT.ofNat (two * v * s * dA2) * tA +
-        ZT.ofNat (v * s * s * dA * dA2))) := by
-    have hZeq : Γ ⊢[PRAAx] matEq Z
-        (matSub (scaleMat vs A m m) (scaleMat scalarOne Qproj m m) m m) m m :=
-      matSub_congr_matEq (matEq_refl _ m m) (matEq_symm (scaleMat_one Qproj m m))
-    have hLin0 : Γ ⊢[PRAAx] _ := matTrace_linear_sub_sq A Qproj vs scalarOne m
-    have hLin := rationalEq_trans
-      (rationalEq_of_eq (matTrace_congr_matEq (matEq_matMul hZeq hZeq)))
-      hLin0
-    have hT2 : Γ ⊢[PRAAx] rationalEq
-        (negative (multiply (multiply (natCode two) (multiply vs scalarOne)) (matTrace (matMul A Qproj m m m) m)))
-        (negative (multiply (multiply (natCode two) vs) rA)) :=
-      rationalEq_negative_congr
-        (rationalEq_multiply_congr
-          (rationalEq_multiply_congr (rationalEq_refl _)
-            (rationalEq_trans (rationalEq_of_eq (multiply_one_right vs)) (rationalEq_recode vs)))
-          (rationalEq_of_eq (matTrace_congr_matEq hAQ)))
-    have hT3 : Γ ⊢[PRAAx] rationalEq
-        (multiply (multiply scalarOne scalarOne) (matTrace (matMul Qproj Qproj m m m) m))
-        (natCode v) :=
-      rationalEq_trans
-        (rationalEq_multiply_congr
-          (rationalEq_trans (rationalEq_of_eq (multiply_one_left scalarOne)) (rationalEq_recode scalarOne))
-          (rationalEq_trans (rationalEq_of_eq (matTrace_congr_matEq hQ.andE₁)) hTrQ))
-        (rationalEq_trans (rationalEq_of_eq (multiply_one_left (natCode v))) (rationalEq_recode (natCode v)))
-    have hEq := rationalEq_trans hLin
-      (rationalEq_add_congr (rationalEq_refl _) (rationalEq_add_congr hT2 hT3))
-    let rhsZ := add (multiply (multiply vs vs) rA2)
-      (add (negative (multiply (multiply (natCode two) vs) rA)) (natCode v))
-    have hrRHS : Γ ⊢[PRAAx] represents rhsZ
-        (ZT.ofNat (v * v * dA) * tA2 - ZT.ofNat (two * v * s * dA2) * tA +
-          ZT.ofNat (v * s * s * dA * dA2))
-        (s * s * dA * dA2) := by
-      have rm1 := represents_multiply vs vs _ _ _ _ hvs_rep hvs_rep
-      have rm2 := represents_multiply (multiply vs vs) rA2 _ _ _ _ rm1 (represents_self rA2)
-      have rm3 := represents_multiply (natCode two) vs _ _ _ _ (natCode_represents two) hvs_rep
-      have rm4 := represents_multiply (multiply (natCode two) vs) rA _ _ _ _ rm3 (represents_self rA)
-      have ra1 := represents_add _ _ _ _ _ _ (represents_negative _ _ _ rm4) (natCode_represents v)
-      have ra2 := represents_add _ _ _ _ _ _ rm2 ra1
-      have ea := ZT.toZ_eq ra2
-      have hSc : Γ ⊢[PRAAx] ZT.eq
-          (ZT.ofNat s * ((ZT.ofNat (v * v * dA) * tA2 - ZT.ofNat (two * v * s * dA2) * tA +
-            ZT.ofNat (v * s * s * dA * dA2)) * ZT.ofNat (denominatorOf rhsZ)))
-          (ZT.ofNat s * (numeratorOf rhsZ * ZT.ofNat (s * s * dA * dA2))) := by
-        apply ZT.derive
-        simp only [ZT.toZ_add, ZT.toZ_sub, ZT.toZ_neg, ZT.toZ_mul, ZT.toZ_ofNat,
-          Q.mk_one, Q.mk_mul, map_one, map_mul] at ea ⊢
-        linear_combination ea
-      exact zt_mul_eq_cancel_nat_left hs hSc
-    exact zt_eq_of_rationalEq_repr hrZ2 hrRHS hEq
-  have hZ2 := trace_Z_sq_bound v s a₀ b dA dA2 dZ tA tA2 tZ2 hb1 hs hdA hdA2 ha0_le ha0_lb
-    hA2_zle hA1_zle hDefZ2
-  have hDZ : Γ ⊢[PRAAx] zle (-(ZT.ofNat (l * dZ) + ZT.ofNat (num 40000) * tZ2))
-      (ZT.ofNat (num 400) * tDZ) := by
-    have hComp := matrix_greedy_complement_lower G₂ Z D m hG₂sym hG₂pos hZSA hD
-    have hLrep : Γ ⊢[PRAAx] represents
-        (negative (add (natCode l) (multiply (natCode (num 40000)) rZ2)))
-        (-(ZT.ofNat (l * dZ) + ZT.ofNat (num 40000) * tZ2)) dZ := by
-      have rm := represents_multiply (natCode (num 40000)) rZ2 _ _ _ _ (natCode_represents (num 40000)) hrZ2
-      have ra := represents_add (natCode l) _ _ _ _ _ (natCode_represents l) rm
-      have rn := represents_negative _ _ _ ra
-      have en := ZT.toZ_eq rn
-      apply ZT.derive
-      simp only [ZT.toZ_neg, ZT.toZ_add, ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_one, Q.mk_mul, map_one, map_mul] at en ⊢
-      linear_combination en
-    have hRrep : Γ ⊢[PRAAx] represents (multiply (natCode (num 400)) rDZ)
-        (ZT.ofNat (num 400) * tDZ) dZ := by
-      have rm := represents_multiply (natCode (num 400)) rDZ _ _ _ _ (natCode_represents (num 400)) hrDZ
-      have em := ZT.toZ_eq rm
-      apply ZT.derive
-      simp only [ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_one, Q.mk_mul, map_one, map_mul] at em ⊢
-      linear_combination em
-    have hComp' := rationalLE_of_rationalEq_left
-      (rationalEq_negative_congr (rationalEq_add_congr hTrD (rationalEq_refl _))) hComp
-    exact zt_mul_le_cancel_nat_left hdZ (zle_of_rationalLE_repr hLrep hRrep hComp')
-  have hE_lower : Γ ⊢[PRAAx] zle (ZT.ofNat (s * dE) * (tDZ + ZT.ofNat (l * dZ)))
-      (ZT.ofNat (v * dZ) * tE) := by
-    have hContr := matrix_greedy_energy_contraction G₁ G₂ P₀ Ck D M m
-      hG₁sym hG₁pos hG₂sym hG₂pos hCk hD hSpan
-    let rDA := matTrace (matMul D A m m m) m
-    let dDA := denominatorOf rDA
-    let tDA := numeratorOf rDA
-    have hdDA := denominator_positive (Γ := Γ) rDA
-    have hLe_zle : Γ ⊢[PRAAx] zle (ZT.ofNat dE * tDA) (ZT.ofNat dDA * tE) :=
-      zle_of_rationalLE_repr (represents_self rDA) (represents_self rE) hContr
-    have hDecomp : Γ ⊢[PRAAx] matEq (matAdd Z Qproj m m) (scaleMat vs A m m) m m :=
-      matAdd_sub_cancel (scaleMat vs A m m) Qproj m m
-    have hDmul : Γ ⊢[PRAAx] matEq (matAdd (matMul D Z m m m) (matMul D Qproj m m m) m m)
-        (scaleMat vs (matMul D A m m m) m m) m m :=
-      ipra_chain matEq_trans [matEq_symm (matMul_add_right D Z Qproj m m m),
-        matMul_congr_right D m m m hDecomp, scaleMat_mul_left vs D A m m m]
-    have hTrEq : Γ ⊢[PRAAx] rationalEq (add rDZ (natCode l)) (multiply vs rDA) := by
-      have e1 : Γ ⊢[PRAAx] matTrace (matAdd (matMul D Z m m m) (matMul D Qproj m m m) m m) m ≐
-          add (matTrace (matMul D Z m m m) m) (matTrace (matMul D Qproj m m m) m) :=
-        matTrace_add _ _ m
-      have e2 : Γ ⊢[PRAAx] matTrace (matAdd (matMul D Z m m m) (matMul D Qproj m m m) m m) m ≐
-          multiply vs rDA :=
-        (matTrace_congr_matEq hDmul).eqTrans (matTrace_scale vs (matMul D A m m m) m)
-      have eDZ : Γ ⊢[PRAAx] matTrace (matMul D Z m m m) m ≐ rDZ := matTrace_mul_cyclic D Z m m
-      have eDQ : Γ ⊢[PRAAx] rationalEq (matTrace (matMul D Qproj m m m) m) (natCode l) :=
-        rationalEq_trans (rationalEq_of_eq (matTrace_congr_matEq hDQ)) hTrD
-      exact rationalEq_trans
-        (rationalEq_add_congr (rationalEq_of_eq eDZ.eqSymm) (rationalEq_symm eDQ))
-        (rationalEq_of_eq (e1.eqSymm.eqTrans e2))
-    have hrLHS : Γ ⊢[PRAAx] represents (add rDZ (natCode l)) (tDZ + ZT.ofNat (l * dZ)) dZ := by
-      have ra := represents_add rDZ (natCode l) _ _ _ _ hrDZ (natCode_represents l)
-      have ea := ZT.toZ_eq ra
-      apply ZT.derive
-      simp only [ZT.toZ_add, ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_one, Q.mk_mul, map_one, map_mul] at ea ⊢
-      linear_combination ea
-    have hrRHS : Γ ⊢[PRAAx] represents (multiply vs rDA) (ZT.ofNat v * tDA) (s * dDA) :=
-      represents_multiply vs rDA _ _ _ _ hvs_rep (represents_self rDA)
-    have hEq_zt := zt_eq_of_rationalEq_repr hrLHS hrRHS hTrEq
-    have eEq := ZT.toZ_eq hEq_zt
-    have hScaled : Γ ⊢[PRAAx] zle
-        (ZT.ofNat dDA * (ZT.ofNat (s * dE) * (tDZ + ZT.ofNat (l * dZ))))
-        (ZT.ofNat dDA * (ZT.ofNat (v * dZ) * tE)) := by
-      refine zle_of_comb (Groth.ι (Q.mk Γ (v * dZ)) * zsl hLe_zle) ?_
-        (nn_mul (nn_term (v * dZ)) (nn_zsl hLe_zle))
-      rw [zsl_def]; zsimp
-      simp only [ZT.toZ_add, ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_mul, map_mul] at eEq ⊢
-      linear_combination -Groth.ι (Q.mk Γ dE) * eEq
-    exact zt_mul_le_cancel_nat_left hdDA hScaled
-  have hE_upper : Γ ⊢[PRAAx] zle (ZT.ofNat (pw b (num 6)) * tE)
-      (ZT.ofNat (pw b (num 6) * k * dE + s * dE)) := by
-    have hUp := matrix_greedy_energy_upper G₂ A Ck Qproj b k s m hG₂sym hG₂pos hASA hCk hQ hCkQ hb1 hk hTrCk hDelta
-    have hrL : Γ ⊢[PRAAx] represents (multiply (natCode (pw b (num 6))) rE)
-        (ZT.ofNat (pw b (num 6)) * tE) dE := by
-      have rm : Γ ⊢[PRAAx] _ := represents_multiply (natCode (pw b (num 6))) rE _ _ _ _
-        (natCode_represents (pw b (num 6))) (represents_self rE)
-      have em := ZT.toZ_eq rm
-      apply ZT.derive
-      simp only [ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_one, Q.mk_mul, map_one, map_mul] at em ⊢
-      linear_combination em
-    have hz := zle_of_rationalLE_repr hrL (natCode_represents _) hUp
-    refine zle_of_comb (zsl hz) ?_ (nn_zsl hz)
-    rw [zsl_def]; zsimp
-    simp only [ZT.toZ_ofNat, ZT.toZ_mul, Q.mk_one, Q.mk_add, Q.mk_mul, map_one, map_add, map_mul]
-    ring
-  exact greedy_gain_199_200 v s a₀ b K l k dZ dE tZ2 tDZ tE hb hv hs ha0_le hK hl hdZ hdE
-    hZ2 hDZ hE_lower hE_upper
+  have hb1 : Γ ⊢[PRAAx] le one b := le_trans (OrderTactics.one_le_num (by decide)) hb
+  refine matrix_greedy_gain_of_trace_bounds G₂ A D Qproj v s a₀ b K l k m
+    hG₂sym hG₂pos hASA hD hQ hAQ hDQ hb hv hs ha0_le ha0_lb hK hl hTrQ hTrD
+    (scale_subtract_lower (pw_one_le hb1 (num 4)) hA1) hA2 ?_
+  have hContr := matrix_greedy_energy_contraction G₁ G₂ P₀ Ck D M m
+    hG₁sym hG₁pos hG₂sym hG₂pos hCk hD hSpan
+  have hUp := matrix_greedy_energy_upper G₂ A Ck Qproj b k s m
+    hG₂sym hG₂pos hASA hCk hQ hCkQ hb1 hk hTrCk hDelta
+  refine transitive hContr ?_
+  let E := matTrace (matMul Ck A m m m) m
+  have hb6 := pw_one_le hb1 (num 6)
+  have hz := zle_of_rationalLE_repr (represents_nat_mul _ (represents_self E)) (natCode_represents _) hUp
+  refine order_of_representations _ _ _ _ _ _ (represents_self E)
+    (nat_ratio_represents (pw b (num 6) * k + s) _ hb6) (denominator_positive E) hb6 ?_
+  ipra_zle zsl hz
 
 end LeanProofs.IPRA.Analysis.RationalMetricTraceInequalities
 
@@ -1305,5 +1207,6 @@ end LeanProofs.IPRA.Analysis.RationalMetricTraceInequalities
 #print axioms LeanProofs.IPRA.Analysis.RationalMetricTraceInequalities.matrix_greedy_complement_lower
 #print axioms LeanProofs.IPRA.Analysis.RationalMetricTraceInequalities.matrix_greedy_energy_contraction
 #print axioms LeanProofs.IPRA.Analysis.RationalMetricTraceInequalities.matrix_greedy_energy_upper
+#print axioms LeanProofs.IPRA.Analysis.RationalMetricTraceInequalities.matrix_greedy_gain_of_trace_bounds
 #print axioms LeanProofs.IPRA.Analysis.RationalMetricTraceInequalities.matrix_greedy_step_199_200
 
