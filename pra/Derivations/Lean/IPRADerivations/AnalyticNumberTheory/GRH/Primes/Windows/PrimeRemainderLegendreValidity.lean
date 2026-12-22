@@ -1,6 +1,6 @@
 import IPRADerivations.Core.LogicTactics
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderLegendrePacket
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RetainedCharacterDigitProduct
+import IPRADerivations.AnalyticNumberTheory.GRH.ChangedLevel.Characters.ChangedLevelExponentPacketValidity
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.QuarticOrthogonality
 import IPRADerivations.Core.OrderTactics
 import IPRADerivations.Core.RewriteTactics

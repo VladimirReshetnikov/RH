@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RetainedCharacterDigitProduct
+import IPRADerivations.AnalyticNumberTheory.GRH.ChangedLevel.Characters.ChangedLevelExponentPacketValidity
 import IPRADerivations.Foundations.ConstantRadixPacking
 import IPRADerivations.Core.BinderTactics
 

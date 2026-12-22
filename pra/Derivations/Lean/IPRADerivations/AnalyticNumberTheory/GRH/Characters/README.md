@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md) and [`AnalyticNumberTheory/README.md`](../../README.md).
 
-This family contains **75 Lean modules**. Finite character tables, exact exponent codes, retained ordinals, and precision bounds for sampled character values.
+This family contains **73 Lean modules**. Finite character tables, exact exponent codes, retained ordinals, and precision bounds for sampled character values.
 
 ## Subdirectories
 
@@ -10,9 +10,25 @@ This family contains **75 Lean modules**. Finite character tables, exact exponen
 |---|---:|---|
 | `Arithmetic/` | 18 | Character group arithmetic, orthogonality, and exact exponent codes. See also the [group algebra](../../../Algebra/GroupAlgebra/README.md). |
 | `Phases/` | 5 | Apply [full-turn periodicity](Phases/RetainedCharacterFullTurn.lean) and [dyadic radius bounds](Phases/RetainedCharacterDyadicRadius.lean) to retained character values. |
-| `Tables/` | 52 | Generated character tables, retained-character ordinals, and cardinality (`RetainedCharacterCardinality`). |
+| `Tables/` | 50 | Generated character tables, retained-character ordinals, and cardinality (`RetainedCharacterCardinality`). |
 
 The [shared trigonometry library](../../../Analysis/Trigonometry/README.md) proves the Machin formula estimates, cyclic root identities, and separation bounds used here.
+
+## Multiplying and cancelling character digits
+
+At root order `m > 0`, digit zero represents a vanishing character value.
+A positive digit `d` represents the exponent `d − 1`. In
+[`CharacterDigits`](../../DirichletCharacters/DigitProduct.lean),
+`nonzeroT` tests the digit and `digitMulT` multiplies the encoded values.
+For two positive digits, `digitMul_units` adds their exponents modulo `m`.
+When the order changes to `m * v` with `v > 0`, `digitMul_scale` shows that
+multiplying each exponent by `v` preserves the product.
+
+Use [`digit_cancel_right`](../../DirichletCharacters/DigitCancellation.lean)
+to infer `a ≐ b` from `digitMulT m a c ≐ digitMulT m b c`. Both `a` and `b`
+must lie between one and `m`, inclusive. The common multiplier `c` only
+needs to be positive. The previous GRH namespaces still export the digit
+lemmas. Calls to `digit_cancel_right` now omit the proof of `c ≤ m`.
 
 ## Catalog and status
 

@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.DigitProduct
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RawExponentTableProgram
 import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.ExponentValidity
 import IPRADerivations.Foundations.BoundedSyntax
@@ -33,12 +34,7 @@ def digits (raw h i : ℕ) : ℕ := (raw/(h+1)^i)%(h+1)
 theorem digits_le (raw h i : ℕ) : digits raw h i ≤ h :=
   Nat.le_of_lt_succ (Nat.mod_lt _ (Nat.succ_pos _))
 
-/-- The bit that tests whether a digit represents a nonzero character value. -/
-def nonzeroT (a : PTm n) : PTm n := monus one (eqb a zero)
-
-/-- Multiply exponent digits, preserving the zero code at a nonunit. -/
-def digitMulT (h a b : PTm n) : PTm n :=
-  nonzeroT a*nonzeroT b*(one+rem (monus a one+monus b one) h)
+export LeanProofs.IPRA.AnalyticNumberTheory.CharacterDigits (nonzeroT digitMulT)
 
 private theorem read_nonzeroT (a : PTm n) (e : Fin n → ℕ) :
     termValue (nonzeroT a) e = if termValue a e = 0 then 0 else 1 := by

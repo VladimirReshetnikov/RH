@@ -34,27 +34,11 @@ open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem nonzero_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) :
-    Γ ⊢[PRAAx] nonzeroT a ≐ nonzeroT b :=
-  congrMonus (.eqRefl _) (Common.congrEqb h (.eqRefl _))
+open LeanProofs.IPRA.AnalyticNumberTheory.CharacterDigits
+  (nonzeroT_congr nonzeroT_of_pos zero_bit subst_nonzeroT subst_digitMulT)
 
-private theorem nonzero_zero (a : PTm n) (h : Γ ⊢[PRAAx] a ≐ zero) :
-    Γ ⊢[PRAAx] nonzeroT a ≐ zero :=
-  (congrMonus (.eqRefl _) (eqb_of_eq h)).eqTrans (monus_self _)
-
-private theorem nonzero_one (a : PTm n) (h : Γ ⊢[PRAAx] lt zero a) :
-    Γ ⊢[PRAAx] nonzeroT a ≐ one :=
-  (congrMonus (.eqRefl _) (eqb_of_ne (.impI (lt_irrefl _ _ (lt_congr (.eqRefl _) Prf.hyp0 h.wk))))).eqTrans
-    (monus_zero _)
-
-private theorem subst_nonzeroT {m : ℕ} (σ : Fin n → PTm m) (x : PTm n) :
-    Syn.subst σ (nonzeroT x) = nonzeroT (Syn.subst σ x) := by
-  simp only [nonzeroT,PTm.subst_monus,subst_eqb,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero]
-
-private theorem subst_digitMulT {m : ℕ} (σ : Fin n → PTm m) (h a b : PTm n) :
-    Syn.subst σ (digitMulT h a b) = digitMulT (Syn.subst σ h) (Syn.subst σ a) (Syn.subst σ b) := by
-  simp only [digitMulT,PTm.subst_mul,PTm.subst_add,PTm.subst_monus,subst_ap2,
-    ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero,subst_nonzeroT]
+export LeanProofs.IPRA.AnalyticNumberTheory.CharacterDigits
+  (scaleDigit digitMul_congr digitMul_zero_left digitMul_zero_right digitMul_units digitMul_scale)
 
 private def hasNonprincipal (raw q h : PTm n) : Fm PTm n := formula (.ex q (nonprincipalSyntax raw h))
 
@@ -98,57 +82,6 @@ theorem sourceDigit_read (q i r : PTm n) (hi : Γ ⊢[PRAAx] lt i (count q))
     (hr : Γ ⊢[PRAAx] lt r q) :
     Γ ⊢[PRAAx] entry (sndT (entry (block q) i)) r ≐ rawDigit (rawAt q i) (totientT q) r :=
   (entry_congr ((congrSnd (block_entry q i hi)).eqTrans (snd_pair _ _)) (.eqRefl r)).eqTrans (rawTable_entry _ _ _ _ hr)
-
-/-- Translate a nonzero digit through the ratio of the root orders. -/
-abbrev scaleDigit (v a : PTm n) : PTm n := succ (monus a one * v)
-
-theorem digitMul_congr (h : PTm n) {a a' b b' : PTm n}
-    (ha : Γ ⊢[PRAAx] a ≐ a') (hb : Γ ⊢[PRAAx] b ≐ b') :
-    Γ ⊢[PRAAx] digitMulT h a b ≐ digitMulT h a' b' := by
-  ipra_congr (digitMulT (var 0) (var 1) (var 2) : PTm 3) with [.eqRefl h,ha,hb] using [subst_digitMulT]
-
-theorem digitMul_zero_left (h a b : PTm n) (ha : Γ ⊢[PRAAx] nonzeroT a ≐ zero) :
-    Γ ⊢[PRAAx] digitMulT h a b ≐ zero :=
-  (congrMul ((congrMul ha (.eqRefl _)).eqTrans (zero_mul _)) (.eqRefl _)).eqTrans (zero_mul _)
-
-/-- Evaluate the multiplication check when the second digit vanishes. -/
-theorem digitMul_zero_right (h a b : PTm n) (hb : Γ ⊢[PRAAx] nonzeroT b ≐ zero) :
-    Γ ⊢[PRAAx] digitMulT h a b ≐ zero :=
-  (congrMul ((congrMul (.eqRefl _) hb).eqTrans (mul_zero _)) (.eqRefl _)).eqTrans (zero_mul _)
-
-/-- Evaluate the multiplication check for two nonzero digits. -/
-theorem digitMul_units (h a b : PTm n)
-    (ha : Γ ⊢[PRAAx] nonzeroT a ≐ one) (hb : Γ ⊢[PRAAx] nonzeroT b ≐ one) :
-    Γ ⊢[PRAAx] digitMulT h a b ≐ succ (rem (monus a one + monus b one) h) :=
-  (congrMul ((congrMul ha hb).eqTrans (one_mul _)) (.eqRefl _)).eqTrans
-    ((one_mul _).eqTrans ((add_comm _ _).eqTrans (succ_eq_add_one _).eqSymm))
-
-private theorem monus_scaleDigit (v a : PTm n) :
-    Γ ⊢[PRAAx] monus (scaleDigit v a) one ≐ monus a one * v :=
-  (succ_monus_succ _ _).eqTrans (monus_zero _)
-
-private theorem rem_scale (h H v x : PTm n) (hh : Γ ⊢[PRAAx] h ≐ succ (pred h))
-    (hH : Γ ⊢[PRAAx] H ≐ succ (pred H)) (hv : Γ ⊢[PRAAx] le one v)
-    (he : Γ ⊢[PRAAx] H ≐ h * v) :
-    Γ ⊢[PRAAx] rem (x * v) H ≐ rem x h * v := by
-  have hd := div_mod_at (x := x) hh
-  exact (div_mod_unique_at hH
-    ((congrMul hd.andE₁ (.eqRefl _)).eqTrans
-      ((by ipra_ring : Γ ⊢[PRAAx] (h * quo x h + rem x h) * v ≐ (h * v) * quo x h + rem x h * v).eqTrans
-        (congrAdd (congrMul he.eqSymm (.eqRefl _)) (.eqRefl _))))
-    (lt_congr (.eqRefl _) he.eqSymm (Order.mul_lt_mul_right hv hd.andE₂))).andE₂
-
-/-- Multiplication of nonzero digits commutes with changing the root order. -/
-theorem digitMul_scale (h H v a b : PTm n)
-    (hh : Γ ⊢[PRAAx] h ≐ succ (pred h)) (hH : Γ ⊢[PRAAx] H ≐ succ (pred H))
-    (hv : Γ ⊢[PRAAx] le one v) (he : Γ ⊢[PRAAx] H ≐ h * v)
-    (ha : Γ ⊢[PRAAx] nonzeroT a ≐ one) (hb : Γ ⊢[PRAAx] nonzeroT b ≐ one) :
-    Γ ⊢[PRAAx] digitMulT H (scaleDigit v a) (scaleDigit v b) ≐ scaleDigit v (digitMulT h a b) :=
-  ((digitMul_units H (scaleDigit v a) (scaleDigit v b) (nonzero_one _ (zero_lt_succ _)) (nonzero_one _ (zero_lt_succ _))).eqTrans
-    (congrSucc ((congrAp2 remF ((congrAdd (monus_scaleDigit v a) (monus_scaleDigit v b)).eqTrans (add_mul _ _ _).eqSymm) (.eqRefl _)).eqTrans
-      (rem_scale h H v (monus a one + monus b one) hh hH hv he)))).eqTrans
-    (congrSucc (congrMul ((congrMonus (digitMul_units h a b ha hb) (.eqRefl _)).eqTrans
-      ((succ_monus_succ _ _).eqTrans (monus_zero _))) (.eqRefl _))).eqSymm
 
 /-- Read the exact multiplication test at two live residues of a generated packet. -/
 theorem source_product_at (q i r s : PTm n) (hi : Γ ⊢[PRAAx] lt i (count q))
@@ -209,9 +142,9 @@ theorem changedRaw_identity :
 theorem changedRaw_support_at (r : PTm n) (hr : Γ ⊢[PRAAx] lt r Q) :
     Γ ⊢[PRAAx] nonzeroT (rawDigit (changedRaw q Q i) (totientT Q) r) ≐ eqb (gcd r Q) one :=
   .orE (Common.eqb_zero_or_one (gcd r Q) one)
-    ((nonzero_zero _ (changedRaw_digit_nonunit hq.wk hQ.wk hdiv.wk hi.wk r hr.wk Prf.hyp0)).eqTrans (Prf.eqSymm Prf.hyp0))
-    (((nonzero_congr (changedRaw_digit_unit hq.wk hQ.wk hdiv.wk hi.wk r hr.wk Prf.hyp0)).eqTrans
-      (nonzero_one _ (zero_lt_succ _))).eqTrans (Prf.eqSymm Prf.hyp0))
+    ((zero_bit (changedRaw_digit_nonunit hq.wk hQ.wk hdiv.wk hi.wk r hr.wk Prf.hyp0)).eqTrans (Prf.eqSymm Prf.hyp0))
+    (((nonzeroT_congr (changedRaw_digit_unit hq.wk hQ.wk hdiv.wk hi.wk r hr.wk Prf.hyp0)).eqTrans
+      (nonzeroT_of_pos (zero_lt_succ _))).eqTrans (Prf.eqSymm Prf.hyp0))
 
 /-- The pointwise unit check closes over all live target residues inside iPRA. -/
 theorem changedRaw_support :
@@ -230,7 +163,7 @@ private theorem nonprincipal_lift_witness (r : PTm n) (hr : Γ ⊢[PRAAx] lt r q
     Γ ⊢[PRAAx] hasNonprincipal (changedRaw q Q i) Q (totientT Q) := by
   let a := rawDigit (rawAt q i) (totientT q) r; let v := quo (totientT Q) (totientT q); let t := liftUnit r q Q
   have h := lift_unit hq hQ hdiv hr (Common.eq_of_eqb ((source_support_at q i r hi hr).eqSymm.eqTrans
-    (nonzero_one a (lt_of_le_of_lt (zero_le one) hn))))
+    (nonzeroT_of_pos (lt_of_le_of_lt (zero_le one) hn))))
   exact nonprincipal_intro _ _ _ t h.andE₁ (lt_congr (.eqRefl one)
     ((changedRaw_digit_unit hq hQ hdiv hi t h.andE₁ (eqb_of_eq h.andE₂.andE₂)).eqTrans
       (congrSucc (congrMul (congrMonus (congrAp2 remF (congrAp2 quoF (.eqRefl _) (congrAp2 powF h.andE₂.andE₁ (.eqRefl _)))

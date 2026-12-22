@@ -1,18 +1,15 @@
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.AdditiveCancellation
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RetainedCharacterDigitProduct
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.DigitProduct
 
-/-! Right cancellation on the positive digits of the original verifier. -/
+/-! Right cancellation for character digits in the range from one to the root order. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 600000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedCharacterDigitCancellation
+namespace LeanProofs.IPRA.AnalyticNumberTheory.CharacterDigits
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.ModularArithmetic (rem_add_cancel_right)
-open RawCharacterVerifier (nonzeroT digitMulT)
-open ChangedLevelExponentPacketValidity (digitMul_units)
-open RetainedCharacterDigitProduct (zero_bit)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -32,9 +29,9 @@ private theorem exponent_lt (m a : PTm n) (hm : Γ ⊢[PRAAx] m ≐ succ (pred m
   exact lt_congr (.eqRefl _) hm.eqSymm (Order.lt_succ_of_le b)
 
 /-- The literal digit product by a fixed nonzero unit digit is injective
-on nonzero digits in the original radix range. -/
+on digits from one to the root order. The multiplier can have any positive code. -/
 theorem digit_cancel_right (m a b c : PTm n) (hm : Γ ⊢[PRAAx] m ≐ succ (pred m))
-    (ra : Γ ⊢[PRAAx] lt a (succ m)) (rb : Γ ⊢[PRAAx] lt b (succ m)) (_rc : Γ ⊢[PRAAx] lt c (succ m))
+    (ra : Γ ⊢[PRAAx] lt a (succ m)) (rb : Γ ⊢[PRAAx] lt b (succ m))
     (ha : Γ ⊢[PRAAx] nonzeroT a ≐ one) (hb : Γ ⊢[PRAAx] nonzeroT b ≐ one)
     (hc : Γ ⊢[PRAAx] nonzeroT c ≐ one)
     (h : Γ ⊢[PRAAx] digitMulT m a c ≐ digitMulT m b c) : Γ ⊢[PRAAx] a ≐ b := by
@@ -44,4 +41,8 @@ theorem digit_cancel_right (m a b c : PTm n) (hm : Γ ⊢[PRAAx] m ≐ succ (pre
 
 #print axioms digit_cancel_right
 
+end LeanProofs.IPRA.AnalyticNumberTheory.CharacterDigits
+
+namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedCharacterDigitCancellation
+export LeanProofs.IPRA.AnalyticNumberTheory.CharacterDigits (digit_cancel_right)
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedCharacterDigitCancellation

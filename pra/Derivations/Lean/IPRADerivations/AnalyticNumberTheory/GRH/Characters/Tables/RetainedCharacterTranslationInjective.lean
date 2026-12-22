@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RetainedCharacterAugmentedTable
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RetainedCharacterRawExtensionality
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RetainedCharacterDigitCancellation
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.DigitCancellation
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.RetainedCharacterCycle
 import IPRADerivations.Core.BinderTactics
 
@@ -58,7 +58,7 @@ private theorem retained_ne_principal (q a : PTm n) (hq : Γ ⊢[PRAAx] le two q
 private theorem rawAt_injective (q a b : PTm n) (ha : Γ ⊢[PRAAx] lt a (count q))
     (hb : Γ ⊢[PRAAx] lt b (count q)) (e : Γ ⊢[PRAAx] rawAt q a ≐ rawAt q b) : Γ ⊢[PRAAx] a ≐ b := by
   have same : Γ ⊢[PRAAx] indexOfRaw q (rawAt q a) ≐ indexOfRaw q (rawAt q b) := by
-    ipra_congr (indexOfRaw (var 0) (var 1) : PTm 2) with [.eqRefl q,e] using [indexOfRaw,rank,subst_ap2]
+    ipra_congr_app indexOfRaw [.eqRefl q, e] using [indexOfRaw,rank,subst_ap2]
   exact (indexOfRaw_rawAt q a ha).eqSymm.eqTrans (same.eqTrans (indexOfRaw_rawAt q b hb))
 
 theorem augmented_injective (q a b : PTm n) (hq : Γ ⊢[PRAAx] le two q)
@@ -95,13 +95,13 @@ private theorem same_digit (q a b c r : PTm n) (hq : Γ ⊢[PRAAx] le two q)
   have br := support_at q B r (augmented_laws q b hq hb) hr
   have cr := support_at q C r (augmented_laws q c hq hc) hr
   have e' : Γ ⊢[PRAAx] augmentedRaw q (translate q a c) ≐ augmentedRaw q (translate q b c) := by
-    ipra_congr (augmentedRaw (var 0) (var 1) : PTm 2) with [.eqRefl q,e] using [subst_augmentedRaw]
+    ipra_congr_app augmentedRaw [.eqRefl q, e] using [subst_augmentedRaw]
   have same := (translate_at q a c r hq ha hc hr).andE₂.eqSymm.eqTrans
     ((digit_congr q r e').eqTrans (translate_at q b c r hq hb hc hr).andE₂)
   refine .orE (Common.eqb_zero_or_one (gcd r q) one) ?_ ?_
   · exact (zero_of_zero_bit (ar.wk.eqTrans Prf.hyp0)).eqTrans (zero_of_zero_bit (br.wk.eqTrans Prf.hyp0)).eqSymm
   · exact digit_cancel_right m _ _ _ (phi_pos (Common.pos_of_two_le hq.wk))
-      (digit_lt m A r) (digit_lt m B r) (digit_lt m C r) (ar.wk.eqTrans Prf.hyp0) (br.wk.eqTrans Prf.hyp0)
+      (digit_lt m A r) (digit_lt m B r) (ar.wk.eqTrans Prf.hyp0) (br.wk.eqTrans Prf.hyp0)
       (cr.wk.eqTrans Prf.hyp0) same.wk
 
 /-- The literal augmented translation by a fixed original row is injective. -/

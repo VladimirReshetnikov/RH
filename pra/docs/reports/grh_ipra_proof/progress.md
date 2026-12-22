@@ -5548,7 +5548,7 @@ Both the joint discriminant and the divided complementary pairing use only the a
 
 ## Share modular cancellation between characters and power tables
 
-[Additive cancellation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/AdditiveCancellation.lean) works for every translation on reduced residues. Reflection in an upper bound respects congruences modulo any positive divisor. Both follow from balanced sums. [Character digit cancellation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Characters/Tables/RetainedCharacterDigitCancellation.lean) now uses the first result without having to bound the translation.
+[Additive cancellation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/AdditiveCancellation.lean) works for every translation on reduced residues. Reflection in an upper bound respects congruences modulo any positive divisor. Both follow from balanced sums. [Character digit cancellation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/DirichletCharacters/DigitCancellation.lean) now uses the first result without having to bound the translation.
 
 ## Construct the shift and conjugation matrices for odd prime powers
 
