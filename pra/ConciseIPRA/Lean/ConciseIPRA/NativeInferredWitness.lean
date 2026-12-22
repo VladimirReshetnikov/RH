@@ -49,11 +49,11 @@ noncomputable def owit (B : NFm (n + 2)) : Tm (n + 1) :=
   if h : ∃ r, OTest B r then h.choose else Syn.var 0
 
 theorem owit_spec {B : NFm (n + 2)} (h : ∃ r, OTest B r) : OTest B (owit B) := by
-  rw [owit, dif_pos h]
+  rw [owit, dite_eq_left h]
   exact h.choose_spec
 
 theorem owit_neg {B : NFm (n + 2)} (h : ¬∃ r, OTest B r) : owit B = Syn.var 0 := by
-  rw [owit, dif_neg h]
+  rw [owit, dite_eq_right h]
 
 theorem subst_hole_inst (X : NFm (n + 1)) (x : Tm (n + 1)) :
     (X.subst (Fin.cases (Syn.var 0) fun i => Syn.var i.succ.succ)).subst (inst x)

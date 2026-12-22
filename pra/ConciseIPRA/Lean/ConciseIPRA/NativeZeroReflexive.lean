@@ -131,12 +131,12 @@ theorem toNPrf (h : NRPrf Γ A) : NPrf Γ A := by
         ((B.subst (up (inst t))).subst (repl (succ (Syn.var 0)))) :=
       (equivFnf _).mpr (NPrf.cut1 ((equivFnf _).mp NPrf.hyp0) (NPrf.wkUnder ih))
     by_cases hr : NFm.IsRefl (fnf ((B.subst (up (inst t))).subst (inst zero)))
-    · rw [NFm.rstart, if_pos hr, NFm.subst_repl_var0] at h'
+    · rw [NFm.rstart, ite_eq_left hr, NFm.subst_repl_var0] at h'
       cases B with
       | eq s₁ s₂ => exact .dIProg s₁ s₂ t h'
       | Q B => obtain ⟨r, e⟩ := hr; simp [fnf] at e
       | D B => obtain ⟨r, e⟩ := hr; simp [fnf] at e
-    · rw [NFm.rstart, if_neg hr, ← NFm.shift_subst_inst_zero] at h'
+    · rw [NFm.rstart, ite_eq_right hr, ← NFm.shift_subst_inst_zero] at h'
       exact .dICase B t h'
 
 /-- Reflexivity at a normal form, from successor computation. -/
@@ -239,15 +239,15 @@ theorem GPrf.toNR (h : GPrf Γ A) :
       · -- a diagonal matrix: both tests choose the progress mode
         have hr : NFm.IsRefl (fnf ((B.subst (up (inst t))).subst (inst zero))) :=
           ⟨zero, NFm.fnf_diagBase hd t⟩
-        rw [NFm.dstart, if_pos hd, NFm.rstart, if_pos hr]
+        rw [NFm.dstart, ite_eq_left hd, NFm.rstart, ite_eq_left hr]
         exact .inl List.mem_cons_self
-      · rw [NFm.dstart, if_neg hd]
+      · rw [NFm.dstart, ite_eq_right hd]
         by_cases hr : NFm.IsRefl (fnf ((B.subst (up (inst t))).subst (inst zero)))
         · -- the case hypothesis is literally reflexive and can be dropped
           right
           rw [← NFm.shift_subst_inst_zero, fnf_shift]
           exact hr.shift
-        · rw [NFm.rstart, if_neg hr]
+        · rw [NFm.rstart, ite_eq_right hr]
           exact .inl List.mem_cons_self
     · rcases NFm.liftRefl hΔ C hC with h | h
       · exact .inl (List.mem_cons_of_mem _ h)

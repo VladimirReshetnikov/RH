@@ -103,7 +103,7 @@ theorem rpl_subst_succ (h : Tm k) : ∀ {n m : ℕ} {z : Fin n} {S : Tm m} {ρ :
     intro n m z S ρ σm σs hσ
     show rpl _ S ρ (σm i) = σs i
     rcases hσ i with ⟨e₁, e₂⟩ | ⟨e₁, e₂⟩
-    · rw [e₁, e₂]; simp only [rpl, if_true]
+    · rw [e₁, e₂]; simp only [rpl, ite_true]
     · rw [e₂]; exact rpl_succ_not_occ _ S ρ e₁
   | zero =>
     intro n m z S ρ σm σs _
@@ -124,7 +124,7 @@ theorem rpl_subst_succ (h : Tm k) : ∀ {n m : ℕ} {z : Fin n} {S : Tm m} {ρ :
       | zero => cases e'
       | succ a => cases e'
       | iter c a b => cases e'
-    simp only [rpl]; rw [if_neg hne, ih hσ]
+    simp only [rpl]; rw [ite_eq_right hne, ih hσ]
   | iter c a b ihc iha ihb =>
     intro n m z S ρ σm σs hσ
     simp only [Tm.subst_iter, rpl, reduceCtorEq, ite_false, ihc hσ, iha hσ]

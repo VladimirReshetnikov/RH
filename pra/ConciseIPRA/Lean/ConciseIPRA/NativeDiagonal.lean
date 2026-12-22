@@ -181,11 +181,11 @@ theorem NPrf.ofDIG (B : NFm (n + 2)) (t : Tm n)
   by_cases hd : B.isDiag = true
   · cases B with
     | eq s₁ s₂ =>
-      rw [NFm.dstart, if_pos hd, NFm.subst_repl_var0] at h
+      rw [NFm.dstart, ite_eq_left hd, NFm.subst_repl_var0] at h
       exact .dIProg s₁ s₂ t h
     | Q B => exact Bool.noConfusion hd
     | D B => exact Bool.noConfusion hd
-  · rw [NFm.dstart, if_neg hd, ← NFm.shift_subst_inst_zero] at h
+  · rw [NFm.dstart, ite_eq_right hd, ← NFm.shift_subst_inst_zero] at h
     exact .dICase B t h
 
 namespace GPrf
@@ -341,9 +341,9 @@ theorem dICase (B : NFm (n + 2)) (t : Tm n)
       ((B.subst (up (inst t))).subst (repl (succ (Syn.var 0))))) : GPrf Γ (.D B) := by
   refine .dI B t ?_
   by_cases hd : B.isDiag = true
-  · rw [NFm.dstart, if_pos hd]
+  · rw [NFm.dstart, ite_eq_left hd]
     exact (cut1 (diagBase (Γ := Γ) hd t).shift h).wk
-  · rw [NFm.dstart, if_neg hd, ← NFm.shift_subst_inst_zero]
+  · rw [NFm.dstart, ite_eq_right hd, ← NFm.shift_subst_inst_zero]
     exact h
 
 /-- `Q` by cases: from `B(0) ⊢ B(S z)` infer `Q_y B(y)`. -/
@@ -421,7 +421,7 @@ theorem qInd (s t : Tm (n + 1))
   have hQ : GPrf (E0 :: Γ) (.Q H) := by
     have hD : GPrf (E0 :: Γ) (.D (H.subst (up (fun i => Syn.var i.succ)))) := by
       refine .dI _ zero ?_
-      rw [NFm.dstart, if_pos (by rfl), NFm.subst_dummy_inst, NFm.subst_repl_var0]
+      rw [NFm.dstart, ite_eq_left (by rfl), NFm.subst_dummy_inst, NFm.subst_repl_var0]
       exact step
     refine .dE hD ?_
     show GPrf (.Q (H.subst (up (fun i => Syn.var i.succ))) :: (E0 :: Γ).map NFm.shift)

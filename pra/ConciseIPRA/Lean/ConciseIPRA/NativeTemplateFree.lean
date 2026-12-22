@@ -86,21 +86,21 @@ theorem rep_iter (s t c a : Tm n) (h : Tm (n + 1)) :
 
 theorem rep_self (s t : Tm n) : rep s t s = t := by
   cases s with
-  | var i => rw [rep_var, if_pos rfl]
-  | zero => rw [rep_zero, if_pos rfl]
-  | succ a => rw [rep_succ, if_pos rfl]
-  | iter c a h => rw [rep_iter, if_pos rfl]
+  | var i => rw [rep_var, ite_eq_left rfl]
+  | zero => rw [rep_zero, ite_eq_left rfl]
+  | succ a => rw [rep_succ, ite_eq_left rfl]
+  | iter c a h => rw [rep_iter, ite_eq_left rfl]
 
 /-- A term smaller than the source is unchanged. -/
 theorem rep_small (u : Tm n) : ∀ (s t : Tm n), sz u < sz s → rep s t u = u := by
   induction u with intro s t h
-  | var i => rw [rep_var, if_neg (ne_of_sz_lt h)]
-  | zero => rw [rep_zero, if_neg (ne_of_sz_lt h)]
+  | var i => rw [rep_var, ite_eq_right (ne_of_sz_lt h)]
+  | zero => rw [rep_zero, ite_eq_right (ne_of_sz_lt h)]
   | succ a ih =>
-    rw [rep_succ, if_neg (ne_of_sz_lt h), ih s t (by simp only [sz] at h; omega)]
+    rw [rep_succ, ite_eq_right (ne_of_sz_lt h), ih s t (by simp only [sz] at h; omega)]
   | iter c a b ihc iha ihb =>
     simp only [sz] at h
-    rw [rep_iter, if_neg (ne_of_sz_lt (by simp only [sz]; exact h)), ihc s t (by omega),
+    rw [rep_iter, ite_eq_right (ne_of_sz_lt (by simp only [sz]; exact h)), ihc s t (by omega),
       iha s t (by omega), ihb _ _ (by rw [sz_shift]; omega)]
 
 /-- The substitutions `σm` and `σs` agree on variables, except where `σm` is
@@ -163,18 +163,18 @@ theorem rep_subst (h : Tm k) : ∀ {n : ℕ} {M S : Tm n} {σm σs : Fin k → T
     rcases hσ i with ⟨e₁, e₂⟩ | ⟨j, e₁, e₂⟩
     · rw [e₁, e₂, rep_self]
     · obtain ⟨c, a, K, rfl, _⟩ := hM
-      rw [e₁, e₂, rep_var, if_neg (by intro e; cases e)]
+      rw [e₁, e₂, rep_var, ite_eq_right (by intro e; cases e)]
   | zero =>
     intro n M S σm σs hM _
     obtain ⟨c, a, K, rfl, _⟩ := hM
     show rep _ S Tm.zero = Tm.zero
-    rw [rep_zero, if_neg (by intro e; cases e)]
+    rw [rep_zero, ite_eq_right (by intro e; cases e)]
   | succ a ih =>
     intro n M S σm σs hM hσ
     have iha := ih (hM.mono (by simp only [sz]; omega)) hσ
     obtain ⟨c, a', K, rfl, _⟩ := hM
     show rep _ S (Tm.succ (Syn.subst σm a)) = Tm.succ (Syn.subst σs a)
-    rw [rep_succ, if_neg (by intro e; cases e), iha]
+    rw [rep_succ, ite_eq_right (by intro e; cases e), iha]
   | iter c a b ihc iha ihb =>
     intro n M S σm σs hM hσ
     have hc := ihc (hM.mono (by simp only [sz]; omega)) hσ
@@ -188,7 +188,7 @@ theorem rep_subst (h : Tm k) : ∀ {n : ℕ} {M S : Tm n} {σm σs : Fin k → T
       rcases sz_subst_marks b hσ.up with e' | e'
       · rw [eb] at e'; omega
       · rw [eb, sz_shift] at e'; simp only [sz] at e'; omega
-    rw [Tm.subst_iter, Tm.subst_iter, rep_iter, if_neg hne, hc, ha, hb]
+    rw [Tm.subst_iter, Tm.subst_iter, rep_iter, ite_eq_right hne, hc, ha, hb]
 
 end Rep
 

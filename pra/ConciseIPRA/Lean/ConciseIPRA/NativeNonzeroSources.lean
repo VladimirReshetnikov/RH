@@ -86,14 +86,14 @@ theorem rpl_zero_subst (h : Tm k) : ∀ {n m : ℕ} (v : Tm m) (ρ : Fin n → T
   | zero => intro n m v ρ σ₁ σ₂ _; rfl
   | succ a ih =>
     intro n m v ρ σ₁ σ₂ hσ
-    simp only [Tm.subst_succ, rpl, reduceCtorEq, if_false, ih v ρ σ₁ σ₂ hσ]
+    simp only [Tm.subst_succ, rpl, reduceCtorEq, ite_false, ih v ρ σ₁ σ₂ hσ]
   | iter c a b ihc iha ihb =>
     intro n m v ρ σ₁ σ₂ hσ
     have hb := ihb (Syn.shift v) (Syn.up ρ) (Syn.up σ₁) (Syn.up σ₂) fun j => by
       refine Fin.cases ?_ (fun i => ?_) j
       · rfl
       · simp only [Syn.up_succ, rpl_zero_shift, hσ i]
-    simp only [Tm.subst_iter, rpl, reduceCtorEq, if_false, ihc v ρ σ₁ σ₂ hσ,
+    simp only [Tm.subst_iter, rpl, reduceCtorEq, ite_false, ihc v ρ σ₁ σ₂ hσ,
       iha v ρ σ₁ σ₂ hσ, Tm.shift_zero, hb]
 
 /-- The instance at a weakened term of the weakened template. -/
@@ -160,7 +160,7 @@ theorem iterSelf (p : Tm n) : P Γ (.eq (iter p p (Syn.shift p)) p) := by
     (Tm.ne_of_sz_lt (by simp only [Tm.sz]; omega)).symm
   have hab : NFm.abs p (.eq (iter p p (Syn.shift p)) p)
       = .eq (iter (Syn.var 0) (Syn.var 0) (Syn.shift (Syn.var 0))) (Syn.var 0) := by
-    simp only [NFm.abs, NFm.rpl, Tm.rpl, if_neg hne, Tm.rpl_root]
+    simp only [NFm.abs, NFm.rpl, Tm.rpl, ite_eq_right hne, Tm.rpl_root]
   refine aqE p ?_ ?_
   · rw [hab]; refine qI _ _ ?_
     simpa [Syn.subst_shift] using iterSucc (P := @P) (Γ := Γ.map NFm.shift) (Syn.var 0)

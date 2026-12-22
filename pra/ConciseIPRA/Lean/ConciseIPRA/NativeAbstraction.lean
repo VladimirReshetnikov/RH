@@ -188,7 +188,7 @@ theorem rpl_subst (h : Tm k) : ∀ {n m : ℕ} {M : Tm n} {S : Tm m} {ρ : Fin n
       rcases sz_subst_marked b hσ.marked.up with e' | e'
       · rw [eb] at e'; omega
       · rw [eb, sz_shift] at e'; simp only [sz] at e'; omega
-    rw [Tm.subst_iter, Tm.subst_iter]; simp only [rpl]; rw [if_neg hne, hc, ha, hb]
+    rw [Tm.subst_iter, Tm.subst_iter]; simp only [rpl]; rw [ite_eq_right hne, hc, ha, hb]
 
 theorem subst_var_ren (ξ : Fin n → Fin m) (a : Tm n) :
     Syn.subst (fun i => (Syn.var (ξ i) : Tm m)) a = ren ξ a := (ren_eq_sub a ξ).symm
@@ -678,7 +678,7 @@ theorem qE {B : NFm (n + 1)} (t : Tm n) (h₁ : P Γ (.Q B)) (h₂ : P Γ (B.sub
 
 /-- Every rule of the kernel is a derived rule. -/
 theorem ofNPrf (h : NPrf Γ A) : P Γ A := by
-  haveI : WKernel @P := ⟨hyp, iterZero, trEq, fun t h₁ h₂ => qE t h₁ h₂, dE, dI⟩
+  have : WKernel @P := ⟨hyp, iterZero, trEq, fun t h₁ h₂ => qE t h₁ h₂, dE, dI⟩
   induction h with
   | hyp h => exact hyp h
   | iterZero a h => exact iterZero a h

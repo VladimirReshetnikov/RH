@@ -277,7 +277,7 @@ theorem SPrf.toKPrf {Γ : List (NFm n)} {A : NFm n} (h : SPrf Γ A) :
             :: ((⟨(NFm.unQ B).subst (inst zero), NFm.unQ B⟩ : Cl _)
               :: (Γ.map fun X => Cl.asm (NFm.unQ X)).map Cl.shift).map Cl.shift)
             List.mem_cons_self
-          rw [NFm.dstart, if_neg hd] at k ⊢
+          rw [NFm.dstart, ite_eq_right hd] at k ⊢
           exact k
       have hu : KPrf (Cl.asm ((NFm.unQ B).subst
               (repl (NFm.dstart ((NFm.unQ B).subst (up fun i => Syn.var i.succ)))))

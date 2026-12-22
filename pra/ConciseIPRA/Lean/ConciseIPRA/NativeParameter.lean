@@ -62,7 +62,7 @@ theorem psi_self (s t : Tm n) : psi s t s = t := by
   | var i =>
     show Syn.subst (Function.update Syn.var i t) (Syn.var i) = t
     rw [Syn.subst_var, Function.update_self]
-  | _ => exact if_pos rfl
+  | _ => exact ite_eq_left rfl
 
 /-- A substitution instance of a term that is not a variable is not a
 variable. -/
@@ -91,8 +91,8 @@ theorem psi_rn {ξ : Fin n → Fin m} (hξ : Function.Injective ξ) (s t u : Tm 
   · have hs' : ∀ i, s ≠ Syn.var i := fun i e => hs ⟨i, e⟩
     rw [psi_of_not_var hs', psi_of_not_var (subst_not_var hs' _)]
     by_cases e : u = s
-    · rw [if_pos e, if_pos (by rw [e])]
-    · rw [if_neg e, if_neg fun e' => e (Tm.ren_inj u hξ s (by
+    · rw [ite_eq_left e, ite_eq_left (by rw [e])]
+    · rw [ite_eq_right e, ite_eq_right fun e' => e (Tm.ren_inj u hξ s (by
         rw [Tm.ren_eq_sub, Tm.ren_eq_sub]; exact e'))]
 
 /-- Replacement of the fresh variable `0`. -/
@@ -182,9 +182,9 @@ theorem toNPrf (h : PPrf Γ A) : NPrf Γ A := by
     · rw [Tm.psi_of_not_var fun i e => hs ⟨i, e⟩]
       by_cases e : u = s
       · subst e
-        rw [if_pos rfl]
+        rw [ite_eq_left rfl]
         exact .trOne (Syn.var 0) ih₁ ih₂
-      · rw [if_neg e]
+      · rw [ite_eq_right e]
         exact NPrf.eqSymm ih₂
   | qE t _ _ ih₁ ih₂ => exact .qE t ih₁ ih₂
   | dE _ _ ih₁ ih₂ => exact .dE ih₁ ih₂

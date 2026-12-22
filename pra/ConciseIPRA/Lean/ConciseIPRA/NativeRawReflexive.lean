@@ -80,8 +80,8 @@ theorem rrs_rn {ξ : Fin n → Fin m} (hξ : Function.Injective ξ) (B : NFm (n 
         fun i => (Syn.var (ξ i) : Tm m) := by
     rw [NFm.subst_inst, NFm.subst_up_inst, Tm.subst_zero]
   by_cases hr : IsRefl ((B.subst (up (inst t))).subst (inst zero))
-  · rw [rrs, e, if_pos ((isRefl_rn hξ _).2 hr), rrs, if_pos hr]; simp
-  · rw [rrs, e, if_neg (fun h => hr ((isRefl_rn hξ _).1 h)), rrs, if_neg hr]; simp
+  · rw [rrs, e, ite_eq_left ((isRefl_rn hξ _).2 hr), rrs, ite_eq_left hr]; simp
+  · rw [rrs, e, ite_eq_right (fun h => hr ((isRefl_rn hξ _).1 h)), rrs, ite_eq_right hr]; simp
 
 end NFm
 
@@ -122,7 +122,7 @@ theorem toNPrf (h : RRPrf Γ A) : NPrf Γ A := by
   | dE _ _ ih₁ ih₂ => exact .dE ih₁ ih₂
   | dI B t _ ih =>
     by_cases hr : NFm.IsRefl ((B.subst (up (inst t))).subst (inst zero))
-    · rw [NFm.rrs, if_pos hr, NFm.subst_repl_var0] at ih
+    · rw [NFm.rrs, ite_eq_left hr, NFm.subst_repl_var0] at ih
       cases B with
       | eq a b => exact .dIProg _ _ t ih
       | Q B' =>
@@ -131,7 +131,7 @@ theorem toNPrf (h : RRPrf Γ A) : NPrf Γ A := by
       | D B' =>
         obtain ⟨r, e⟩ := hr
         simp only [NFm.subst_D, reduceCtorEq] at e
-    · rw [NFm.rrs, if_neg hr, ← NFm.shift_subst_inst_zero] at ih
+    · rw [NFm.rrs, ite_eq_right hr, ← NFm.shift_subst_inst_zero] at ih
       exact .dICase B t ih
 
 /-! ### Structural rules -/
@@ -250,13 +250,13 @@ theorem dICase (B : NFm (n + 2)) (t : Tm n)
   refine .dI B t ?_
   by_cases hr : NFm.IsRefl ((B.subst (up (inst t))).subst (inst zero))
   · -- the base is an instance of reflexivity
-    rw [NFm.rrs, if_pos hr]
+    rw [NFm.rrs, ite_eq_left hr]
     have hb : RRPrf Γ ((B.subst (up (inst t))).subst (inst zero)) := by
       obtain ⟨r, e⟩ := hr
       rw [e]
       exact eqRefl r
     exact (cut1 hb.shift h).wk
-  · rw [NFm.rrs, if_neg hr, ← NFm.shift_subst_inst_zero]
+  · rw [NFm.rrs, ite_eq_right hr, ← NFm.shift_subst_inst_zero]
     exact h
 
 theorem qI (B : NFm (n + 1))
@@ -344,7 +344,7 @@ theorem qInd (s t : Tm (n + 1))
         rw [NFm.subst_dummy_inst]
         exact ⟨_, hK0⟩
       refine .dI _ zero ?_
-      rw [NFm.rrs, if_pos hr, NFm.subst_dummy_inst, NFm.subst_repl_var0]
+      rw [NFm.rrs, ite_eq_left hr, NFm.subst_dummy_inst, NFm.subst_repl_var0]
       exact step
     refine .dE hD ?_
     show RRPrf (.Q (K.subst (up (fun i => Syn.var i.succ))) :: (E0 :: Γ).map NFm.shift)

@@ -131,8 +131,8 @@ theorem mstart_rn {ξ : Fin n → Fin m} (hξ : Function.Injective ξ) (B : NFm 
     mstart (B.subst (up (up fun i => (Syn.var (ξ i) : Tm m))))
       = Syn.subst (up fun i => (Syn.var (ξ i) : Tm m)) (mstart B) := by
   by_cases hm : IsMirror B
-  · rw [mstart, if_pos ((isMirror_rn hξ B).2 hm), mstart, if_pos hm]; simp
-  · rw [mstart, if_neg (fun h => hm ((isMirror_rn hξ B).1 h)), mstart, if_neg hm]; simp
+  · rw [mstart, ite_eq_left ((isMirror_rn hξ B).2 hm), mstart, ite_eq_left hm]; simp
+  · rw [mstart, ite_eq_right (fun h => hm ((isMirror_rn hξ B).1 h)), mstart, ite_eq_right hm]; simp
 
 end NFm
 
@@ -167,9 +167,9 @@ theorem NPrf.ofDIM (B : NFm (n + 2)) (t : Tm n)
       ((B.subst (up (inst t))).subst (repl (succ (Syn.var 0))))) : NPrf Γ (.D B) := by
   by_cases hm : B.IsMirror
   · obtain ⟨a, b, rfl⟩ := hm
-    rw [NFm.mstart, if_pos ⟨a, b, rfl⟩, NFm.subst_repl_var0] at h
+    rw [NFm.mstart, ite_eq_left ⟨a, b, rfl⟩, NFm.subst_repl_var0] at h
     exact .dIProg _ _ t h
-  · rw [NFm.mstart, if_neg hm, ← NFm.shift_subst_inst_zero] at h
+  · rw [NFm.mstart, ite_eq_right hm, ← NFm.shift_subst_inst_zero] at h
     exact .dICase B t h
 
 namespace MiPrf
@@ -311,9 +311,9 @@ theorem dICase (B : NFm (n + 2)) (t : Tm n)
       ((B.subst (up (inst t))).subst (repl (succ (Syn.var 0))))) : MiPrf Γ (.D B) := by
   refine .dI B t ?_
   by_cases hm : B.IsMirror
-  · rw [NFm.mstart, if_pos hm]
+  · rw [NFm.mstart, ite_eq_left hm]
     exact (cut1 (mirrorBase (Γ := Γ) hm t).shift h).wk
-  · rw [NFm.mstart, if_neg hm, ← NFm.shift_subst_inst_zero]
+  · rw [NFm.mstart, ite_eq_right hm, ← NFm.shift_subst_inst_zero]
     exact h
 
 theorem qI (B : NFm (n + 1))
@@ -397,7 +397,7 @@ theorem qInd (s t : Tm (n + 1))
               (Syn.subst (up (fun i => Syn.var i.succ)) (iter (Tm.var 0) s (Syn.shift t))) = _
             rw [Tm.subst_iter]; rfl⟩
       refine .dI _ zero ?_
-      rw [NFm.mstart, if_pos hm, NFm.subst_dummy_inst, NFm.subst_repl_var0]
+      rw [NFm.mstart, ite_eq_left hm, NFm.subst_dummy_inst, NFm.subst_repl_var0]
       exact step
     refine .dE hD ?_
     show MiPrf (.Q (M.subst (up (fun i => Syn.var i.succ))) :: (E0 :: Γ).map NFm.shift)
