@@ -60,7 +60,7 @@ def monoF (Ψ : PTm 2) (x : PTm n) : Fm PTm n :=
 @[simp] theorem subst_monoF {m : ℕ} (σ : Fin n → PTm m) (Ψ : PTm 2) (x : PTm n) :
     (monoF Ψ x).subst σ = monoF Ψ (Syn.subst σ x) := by
   simp only [monoF, Fm.subst_all, subst_le, subst_inst2, ConciseIPRA.PTm.subst_succ, Syn.subst_var,
-    Syn.up_zero, subst_up_shift_pal]
+    Syn.up_zero, Syn.subst_up_shift]
 
 theorem shift_monoF (Ψ : PTm 2) (x : PTm n) : Fm.shift (monoF Ψ x) = monoF Ψ (Syn.shift x) := by
   simp [Fm.shift, Syn.shift]
@@ -73,7 +73,7 @@ def kdF (Ψ Dm : PTm 2) (C x : PTm n) : Fm PTm n :=
 
 @[simp] theorem subst_kdF {m : ℕ} (σ : Fin n → PTm m) (Ψ Dm : PTm 2) (C x : PTm n) :
     (kdF Ψ Dm C x).subst σ = kdF Ψ Dm (Syn.subst σ C) (Syn.subst σ x) := by
-  ipra_ind_simp [kdF, Fm.subst_all, subst_le, subst_inst2, subst_ap2, Syn.up_zero, subst_up_shift_pal]
+  ipra_ind_simp [kdF, Fm.subst_all, subst_le, subst_inst2, subst_ap2, Syn.up_zero, Syn.subst_up_shift]
 
 theorem shift_kdF (Ψ Dm : PTm 2) (C x : PTm n) : Fm.shift (kdF Ψ Dm C x) = kdF Ψ Dm (Syn.shift C) (Syn.shift x) := by
   simp [Fm.shift, Syn.shift]

@@ -1,5 +1,5 @@
-import IPRADerivations.Combinatorics.LegendreDigits
-import IPRADerivations.AnalyticNumberTheory.HarmonicSums.Elementary.BinomialThree
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.Valuation
+import IPRADerivations.Combinatorics.BinomialIdentities
 
 /-!
 # Uniqueness and additivity of the `p`-adic valuation
@@ -22,9 +22,6 @@ open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val pw_val_pos)
 open LeanProofs.IPRA.Combinatorics.Binomial (binom)
 open LeanProofs.IPRA.Combinatorics.BinomialIdentities (binom_eq)
-open LeanProofs.IPRA.Combinatorics.LegendreDigits (pos_mul')
-open LeanProofs.IPRA.Probability.SortingBound (fct fact_pos)
-open LeanProofs.IPRA.AnalyticNumberTheory.BinomialThree (pos_of_one_le)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -117,7 +114,7 @@ theorem val_fact_factor {p N K L c : PTm n} (hp : Γ ⊢[PRAAx] prime p)
   have hK := Primes.fact_pos (Γ := Γ) K
   have hL := Primes.fact_pos (Γ := Γ) L
   have hc := pos_of_eq_mul (Primes.fact_pos N) h
-  exact (val_congr p h).eqTrans ((val_mul hp (pos_mul' hK hL) hc).eqTrans
+  exact (val_congr p h).eqTrans ((val_mul hp (Common.pos_mul hK hL) hc).eqTrans
     (congrAdd (val_mul hp hK hL) (.eqRefl _)))
 
 /-- The factorial valuation splits into the two lower factorials and the binomial coefficient. -/
@@ -129,9 +126,9 @@ theorem val_binom_factorials {p N K : PTm n} (hp : Γ ⊢[PRAAx] prime p)
 
 /-- `v_p((m + 1)!) = v_p(m!) + v_p(m + 1)`. -/
 theorem val_fact_succ {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (m : PTm n) :
-    Γ ⊢[PRAAx] val p (fct (succ m)) ≐ val p (fct m) + val p (succ m) :=
+    Γ ⊢[PRAAx] val p (fact (succ m)) ≐ val p (fact m) + val p (succ m) :=
   (val_congr p (fact_succ _ _)).eqTrans
-    (val_mul hp (pos_of_one_le (fact_pos m)) (pos_of_eq_succ (c := m) (.eqRefl _)))
+    (val_mul hp (Primes.fact_pos m) (Common.succ_pos m))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.ValuationMul
 

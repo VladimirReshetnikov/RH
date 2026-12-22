@@ -175,7 +175,7 @@ theorem two_pow_lcm (P : PTm n) : Γ ⊢[PRAAx] le (pw two (pred P)) (succ P * l
         natEq (eq_add_of_le (rl.wk : C ⊢[PRAAx] _))
   have a1 := PowerCleared.pw_le_exp two_pos' hp
   have a2 := Combinatorics.CentralBinomial.central_lower (Γ := Γ) (quo P two)
-  have cpos := BinomialThree.pos_of_one_le (Combinatorics.CentralBinomial.central_pos (Γ := Γ) (quo P two))
+  have cpos := Common.pos_of_one_le (Combinatorics.CentralBinomial.central_pos (Γ := Γ) (quo P two))
   have a3 : Γ ⊢[PRAAx] le (binom (two * quo P two) (quo P two)) (lcmu P) :=
     le_trans (dvd_le' cpos (central_dvd_lcm (quo P two)) (lcmu_pos _)) (lcmu_le l2)
   have a4 : Γ ⊢[PRAAx] le (succ (two * quo P two)) (succ P) := Order.succ_le_succ l2

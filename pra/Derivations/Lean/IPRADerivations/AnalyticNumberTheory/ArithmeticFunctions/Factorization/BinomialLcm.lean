@@ -201,7 +201,7 @@ theorem binom_val_le {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) (k : PTm n) :
 
 /-- `thm:binomial-lcm`, right divisibility: `C(2k, k) ∣ lcm(1, …, 2k)`. -/
 theorem central_dvd_lcm (k : PTm n) : Γ ⊢[PRAAx] dvd (cb k) (lcmu (two * k)) := by
-  refine dvd_of_all_val_le (BinomialThree.pos_of_one_le (Combinatorics.CentralBinomial.central_pos k))
+  refine dvd_of_all_val_le (Common.pos_of_one_le (Combinatorics.CentralBinomial.central_pos k))
     (lcmu_pos (two * k)) (.allI (.impI ?_))
   rw [show Syn.shift (cb k) = cb (Syn.shift k) by simp [Syn.shift],
     show Syn.shift (lcmu (two * k)) = lcmu (two * Syn.shift k) by simp [Syn.shift]]
@@ -342,7 +342,7 @@ theorem binom_val_ge {q k : PTm n} (hq : Γ ⊢[PRAAx] prime q) (hqk : Γ ⊢[PR
 /-- `thm:binomial-lcm`, left divisibility: `∏_{n < p^a ≤ 2n} p ∣ C(2n, n)`. -/
 theorem window_dvd (k : PTm n) : Γ ⊢[PRAAx] dvd (Pw k) (cb k) := by
   refine dvd_of_all_val_le (PE_pos cB (succ (two * k)) k)
-    (BinomialThree.pos_of_one_le (Combinatorics.CentralBinomial.central_pos k)) (.allI (.impI ?_))
+    (Common.pos_of_one_le (Combinatorics.CentralBinomial.central_pos k)) (.allI (.impI ?_))
   rw [show Syn.shift (Pw k) = Pw (Syn.shift k) by simp [Syn.shift],
     show Syn.shift (cb k) = cb (Syn.shift k) by simp [Syn.shift]]
   have hv : ((isP (var 0) ≐ one) :: Γ.map Fm.shift) ⊢[PRAAx] prime (var 0) := prime_of_isP Prf.hyp0

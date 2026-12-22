@@ -2,6 +2,8 @@ import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.Va
 import IPRADerivations.Probability.Variance
 import IPRADerivations.Probability.MedianCounts
 import IPRADerivations.Combinatorics.FiniteBijection
+import IPRADerivations.Probability.SortingBound
+import IPRADerivations.Combinatorics.LegendreDigits
 
 /-!
 # Legendre's formula `v_p(m!) = ∑_{j≥1} ⌊m/p^j⌋`

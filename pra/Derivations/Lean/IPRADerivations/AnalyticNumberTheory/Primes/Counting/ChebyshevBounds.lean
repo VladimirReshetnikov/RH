@@ -88,7 +88,7 @@ theorem double_dvd (k : PTm n) : Γ ⊢[PRAAx] dvd (lcmu (two * k)) (lcmu k * Pw
 theorem double_lcm (k : PTm n) : Γ ⊢[PRAAx] le (lcmu (two * k)) (lcmu k * pw two (two * k)) :=
   le_trans (dvd_le' (lcmu_pos _) (double_dvd k) (Combinatorics.Binomial.pos_mul (lcmu_pos (Γ := Γ) k) (PE_pos (Γ := Γ) cB (succ (two * k)) k)))
     (le_mul_mono (le_refl _) (le_trans (dvd_le' (PE_pos _ _ _) (window_dvd k)
-      (BinomialThree.pos_of_one_le (Combinatorics.CentralBinomial.central_pos (Γ := Γ) k)))
+      (Common.pos_of_one_le (Combinatorics.CentralBinomial.central_pos (Γ := Γ) k)))
       (Combinatorics.CentralBinomial.central_upper k)))
 
 /-! ## The upper bound `lcm(1, …, x) ≤ 2^{4x}` -/
@@ -146,7 +146,7 @@ theorem lcmu_lower2 {N : PTm n} (h : Γ ⊢[PRAAx] le (succ two) N) : Γ ⊢[PRA
   le_trans (le_cancel_pos (pw_pos' two_pos' N)
     (le_congr ((congrAp2 powF (by ipra_ring : Γ ⊢[PRAAx] two * N ≐ N + N) (.eqRefl two)).eqTrans (pw_add _ _ _)) (.eqRefl _)
       (le_trans (Combinatorics.CentralBinomial.central_lower (Γ := Γ) N) (mul_le_mul_right (binom (two * N) N) (two_pow_ge h)))))
-    (dvd_le' (BinomialThree.pos_of_one_le (Combinatorics.CentralBinomial.central_pos (Γ := Γ) N)) (central_dvd_lcm N) (lcmu_pos _))
+    (dvd_le' (Common.pos_of_one_le (Combinatorics.CentralBinomial.central_pos (Γ := Γ) N)) (central_dvd_lcm N) (lcmu_pos _))
 
 /-- `cor:chebyshev-bounds`, `ψ(x) ≥ (log 2 / 3) x` for `x ≥ 6`: `2^x ≤ lcm(1, …, x)^3`. -/
 theorem lcmu_lower {x : PTm n} (h : Γ ⊢[PRAAx] le (succ (succ (succ (succ two)))) x) :

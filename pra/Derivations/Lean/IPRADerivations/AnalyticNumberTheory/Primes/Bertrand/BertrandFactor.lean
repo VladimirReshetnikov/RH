@@ -33,7 +33,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.BertrandFactor
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val isP prime_of_isP isP_of_prime lpf_of_prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.BinomialLcm (dvd_of_all_val_le PE XE val_PE inst2_XE PE_pos binom_val_le)
-open LeanProofs.IPRA.AnalyticNumberTheory.BinomialThree (pos_of_one_le)
+open LeanProofs.IPRA.Common (pos_of_one_le)
 open LeanProofs.IPRA.AnalyticNumberTheory.PrimorialLower (Sm vB inst2_vB small_le)
 open LeanProofs.IPRA.AnalyticNumberTheory.PrimorialUpper (pri pri_pos pri_le val_pri mul_one1 lt_succ_add_l
   lt_succ_add_r)
