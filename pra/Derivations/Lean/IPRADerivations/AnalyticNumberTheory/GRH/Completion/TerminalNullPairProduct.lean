@@ -30,7 +30,7 @@ theorem pair_term_represents (f : ZB) (R T W y i : PTm n)
   ipra_rw [pair_body_at] using [subst_represents]
   have term := represents_multiply _ _ _ _ _ _ (integer_lift_represents f i y) h
   have e := lifted_row_at (Γ := Γ) f T y i
-  ipra_lc [represents] ZT.toZ_eq term +
+  ipra_lc [represents, ZB.val] ZT.toZ_eq term +
     𝔞 (denominatorOf (multiply (inst2 (integerLiftBody f) i y) (entry R i))) * ZT.toZ_eq e
 
 theorem pair_row_represents (f : ZB) (N R T W y : PTm n) (hw : Γ ⊢[PRAAx] le one W)
