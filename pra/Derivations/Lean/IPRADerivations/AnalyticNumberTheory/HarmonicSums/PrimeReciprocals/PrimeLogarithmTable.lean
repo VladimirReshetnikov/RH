@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.PrimeLogarithmColumn
 import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.RationalPrimeProductHeight
-import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.RationalLogarithmHarmonic
+import IPRADerivations.Analysis.Series.Harmonic.RationalHarmonicInterval
 
 /-! # Signed prime tables on a common harmonic mesh
 

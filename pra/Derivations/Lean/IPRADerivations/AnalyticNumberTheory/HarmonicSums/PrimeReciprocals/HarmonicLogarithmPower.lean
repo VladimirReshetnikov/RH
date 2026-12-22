@@ -1,13 +1,13 @@
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRadiusBounds
 import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.PrimeLogarithmTable
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderHarmonicEntryReadback
-import IPRADerivations.Analysis.Euler.Integration.Decay.Damping.GaussianEulerWeightedHalfDecay
-import IPRADerivations.Analysis.Euler.Integration.Incomplete.IntegerValues.GaussianEulerIncompleteFactorialDenominator
+import IPRADerivations.Analysis.Series.Harmonic.RationalHarmonicIntervalFraction
+import IPRADerivations.Analysis.Euler.HarmonicLogarithms.Algebra.GaussianHarmonicIntervalPower
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.Order
 import IPRADerivations.Core.OrderTactics
 import IPRADerivations.Core.LogicTactics
 
-/-! Accumulating harmonic logarithms of prime powers. A zero exponent
+/-! Accumulating harmonic logarithms of powers. A zero exponent
 costs nothing, even outside the factorial horizon. Thus the mesh error
 depends on the sum of the exponents and does not grow with the number
 of zero rows in a denominator-covering table. -/
@@ -23,8 +23,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (hB)
 open Products (fact)
 open GammaEulerMesh (factorial_positive)
 open GaussianDominantPairAlgebra (radiusPoint radius_congr)
-open GaussianEulerIncompleteFactorialDenominator (scaled_radius radius_add_same)
-open GaussianEulerWeightedHalfDecay (radius_embedding)
+open GaussianNaturalFraction (radius_embedding scaled_radius radius_add_same)
 open GaussianHarmonicIntervalPower (finite_power interval_self_zero interval_index_congr)
 open GaussianNameArithmetic (sum_distance)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono_same distance_triangle_same)
@@ -33,9 +32,8 @@ open GaussianRationalMetric (distanceBounded)
 open GaussianRationalNaturalScale (natScale_congr)
 open GaussianRationalPowerDifference (distance_refl_zero)
 open PrimeRemainderHarmonicBound (logNum)
-open PrimeRemainderHarmonicEntryReadback (nonnegative_interval_fraction)
 open RationalGaussianEmbedding (embed embed_congr)
-open RationalHarmonicInterval (horizon interval)
+open RationalHarmonicInterval (horizon interval nonnegative_interval_fraction)
 open RationalHarmonicIntervalProduct (finite_product_error)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.PrimeLogarithmTable
+import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.RationalLogarithmHarmonic
 import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.RationalPrimeProductLogarithm
 import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.RationalLogarithmProductSum
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.Order
@@ -22,7 +23,6 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open GammaEulerMesh (factorial_positive)
 open Harmonic (S hB)
-open Order (pw_one_base)
 open PrimeRemainderHarmonicBound (logNum subst_logNum)
 open Products (fact)
 open RationalHarmonicInterval (numerator horizon)
@@ -47,8 +47,8 @@ private theorem at_power (m u v : PTm n) (hm : Γ ⊢[PRAAx] le one M)
   have rev : Γ ⊢[PRAAx] le (horizon one i M) L := le_congr (congrMul (.eqRefl _) (add_comm _ _)) (.eqRefl _) hl
   have pay := product hd (power (m*u) hd (under_harmonic hi (le_refl one) hm hl))
     (power (m*v) hd (under_harmonic (le_refl one) hi hm rev))
-  refine under_congr hd ((congrMul (.eqRefl _) (pw_one_base _)).eqTrans (Common.mul_one_right _))
-    ((congrMul (pw_one_base _) (.eqRefl _)).eqTrans (one_mul _)) (.eqRefl _) ?_ pay
+  refine under_congr hd ((congrMul (.eqRefl _) (pw_base_one _)).eqTrans (Common.mul_one_right _))
+    ((congrMul (pw_base_one _) (.eqRefl _)).eqTrans (one_mul _)) (.eqRefl _) ?_ pay
   have inc := SumReindex.sum_le_bound (Γ := Γ) (x := fact L) hB
     (le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left M hi))
   have oneEq := congrAp2 (Γ := Γ) (sumF hB) (Common.mul_one_right M) (.eqRefl (fact L))

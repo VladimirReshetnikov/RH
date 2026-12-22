@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalHarmonicRow
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.HarmonicLogarithmPower
 import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Core.InductTactics
 

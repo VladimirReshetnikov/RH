@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Series.Harmonic.RationalHarmonicIntervalFraction
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.CenteredGeometricPrimeMoment
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderEntryLogarithm
 import IPRADerivations.Analysis.Stirling.Expansions.OddSeries.GaussianStirlingOddCoefficients
@@ -14,7 +15,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderHarmonicEntryRe
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S)
-open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (S_mono)
 open LeanProofs.IPRA.Analysis.Products (fact)
 open SignedGammaWindowSelection (Grid)
 open SignedGammaWindowSelection.Grid (scalarAt)
@@ -28,38 +28,12 @@ open GaussianRationalNaturalScale (natScale natScale_as_product naturalPoint)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open RationalGaussianEmbedding (embed embed_congr)
 open GaussianEuclideanDistanceName (fraction fraction_represents)
-open RationalHarmonicInterval (interval horizon common common_value common_canonical at_common numerator)
+open RationalHarmonicInterval (interval horizon)
 open RationalValueBounds (upper upper_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 def mesh (l : PTm n) : PTm n := GammaEulerConstantName.mesh (clock l)
-
-/-- The finite harmonic interval at ordered positive endpoints is
-the cleared nonnegative harmonic increment on a shared factorial. -/
-theorem nonnegative_interval_fraction (a b M L : PTm n)
-    (hab : Γ ⊢[PRAAx] le b a) (hL : Γ ⊢[PRAAx] le (horizon a b M) L) :
-    let F := fact L
-    let d := monus (S (M*a) F) (S (M*b) F)
-    Γ ⊢[PRAAx] interval a b M ≐ fraction d F := by
-  intro F d
-  have inc := S_mono F (mul_le_mul_left M hab)
-  have eq := natEq (eq_add_of_le inc)
-  have num : Γ ⊢[PRAAx] ZT.eq (numerator a b M L) (ZT.ofNat d) := by
-    apply ZT.derive
-    rw [ZT.toZ_ofNat]
-    simp only [numerator, ZT.toZ]
-    dsimp [d]
-    ipra_simps
-    linear_combination eq
-  apply (at_common _ _ _ _ hL).eqSymm.eqTrans
-  have hf : Γ ⊢[PRAAx] le one F := factorial_positive L
-  refine RationalFiniteSum.canonical_equal _ _ _ _ F F (common_canonical _ _ _ _)
-    (RationalNormalForm.normalize_well_formed _ _ hf)
-    (common_value _ _ _ _) (fraction_represents d F hf) hf hf ?_
-  apply ZT.derive
-  simp only [ZT.toZ_mul, ZT.toZ_ofNat]
-  rw [ZT.toZ_eq num, ZT.toZ_ofNat]
 
 private theorem step_fraction (s M L : PTm n)
     (hL : Γ ⊢[PRAAx] le (horizon (succ s) s M) L) :
