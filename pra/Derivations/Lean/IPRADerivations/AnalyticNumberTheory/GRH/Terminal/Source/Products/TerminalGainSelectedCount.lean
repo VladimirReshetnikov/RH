@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalGainPartnerCount
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalGainPlaceMembership
+import IPRADerivations.Foundations.SequenceMembership
 
 /-! Count the selected partners of class-one places by summing over
 the actual distinct selected list first. -/
@@ -15,9 +15,8 @@ open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open LeanProofs.IPRA.SumTactics (sum_const_of)
 open TerminalOriginalPrimeGain (selected partnerAt)
 open TerminalOriginalPrimeGainSum (unitMask classOneMask subst_classOneMask subst_selected)
-open TerminalGainPlaceMembership (distinct visit_at exact_count)
+open TerminalGainPlaceMembership (distinct visit visit_at exact_count)
 open TerminalGainPartnerCount (cell subst_cell data subst_data body_at)
-open private visit from IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalOriginalPrimeGain
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

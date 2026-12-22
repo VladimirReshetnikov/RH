@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **565 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **566 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Reading a coded sequence
 
@@ -113,6 +113,7 @@ for a table indexed by a row and column.
 - [Sequence divisibility](SequenceDivisibility.lean) tests divisibility at every live index.
 - [Sequence code bounds](SequenceCaps.lean) show that extending a sequence can only increase its code. A uniform cap on the entries bounds the whole code by a constant sequence of any greater or equal length. Use `packed` for a bound at the original length, `sequence_le_cap` for a longer sequence and `limit_mono` to increase the cap.
 - [Sequence bounds](SequenceBounds.lean) bound both pair projections and every decoded entry by the code.
+- [Sequence membership](SequenceMembership.lean) uses `selected xs a` for the bit that records whether `a` occurs in `xs`. A match sets the bit even with repeated entries. If `distinct xs` holds, `exact_count` lets you replace the bit by a sum of equality tests, for instance before exchanging two finite sums.
 - [Sequence products](SequenceProducts.lean) multiply decoded entries and detect nonzero factors. [Power blocks](PowerBlocks.lean) split blocks of length pʲ into a prefix and a last entry for any positive base.
 - [Counting and selecting bits](BitEnumeration.lean) uses a prefix sum to recover the index of each selected position. For arbitrary natural weights, `firstGoodUnit_of_sum_lt` finds a zero at a positive index below `N` if the total weight plus one is less than `N`.
 - [Rectangular tables](Table.lean) are sequences of rows. Open `LeanProofs.IPRA.Foundations.Table` to use `table`, `cell`, `table_lookup` and `table_scalar_shape`. The [matrix guide](../Analysis/LinearAlgebra/README.md#how-matrices-are-represented) works through the code of a two-by-two table.

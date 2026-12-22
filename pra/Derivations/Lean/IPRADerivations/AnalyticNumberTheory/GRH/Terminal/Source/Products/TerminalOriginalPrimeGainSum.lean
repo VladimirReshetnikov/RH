@@ -12,7 +12,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalOriginalPrimeGainSum
 open_ipra
 open LeanProofs.IPRA.Analysis.GaussianRootSchedule (binaryLength subst_binaryLength)
 open LeanProofs.IPRA.Analysis.Products (fact)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open LeanProofs.IPRA.Signum (sg)
 open TerminalLocalPrimeGain (positivePart row)
 open TerminalOriginalPrimeGain (partner selected gainRow)
@@ -33,7 +32,7 @@ private theorem subst_partner {m : ℕ} (σ : Fin n → PTm m) (Q p e τ : PTm n
     Syn.subst σ (partner Q p e τ) = partner (Syn.subst σ Q) (Syn.subst σ p) (Syn.subst σ e) (Syn.subst σ τ) := by
   simp only [partner,TerminalOriginalPrimeGain.partnerAt,subst_gcd,pw,rem,subst_ap2,subst_eqb,PTm.subst_mul,PTm.subst_add,
     PTm.subst_monus,PTm.subst_succ,PTm.subst_zero,one]
-ipra_subst selected [sg,length,subst_ap2]
+export LeanProofs.IPRA.Foundations.SequenceMembership (subst_selected)
 ipra_subst gainRow [subst_partner,subst_selected,PrimeRemainderPlaceWeights.subst_placeWeight,subst_row,fact]
 
 /-- A record of the parameters held fixed in the place sums. The

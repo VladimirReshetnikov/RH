@@ -14269,7 +14269,6 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.Termina
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalGainPartnerClass
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalGainConductorUnits
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalGainPartnerMatch
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalGainPlaceMembership
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalGainPlaceCorrection
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalGainPartnerCount
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalGainSelectedCount
@@ -15732,6 +15731,7 @@ import IPRADerivations.Foundations.FixedSequence
 import IPRADerivations.Foundations.SequenceComposition
 import IPRADerivations.Foundations.SequenceIdentityExtension
 import IPRADerivations.Foundations.SequenceEntries
+import IPRADerivations.Foundations.SequenceMembership
 import IPRADerivations.Foundations.SequenceSegments
 import IPRADerivations.Foundations.SequenceDefaults
 import IPRADerivations.Foundations.FiniteImageIndicators

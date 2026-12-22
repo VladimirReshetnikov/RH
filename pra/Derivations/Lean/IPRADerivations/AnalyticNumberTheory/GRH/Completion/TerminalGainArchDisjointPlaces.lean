@@ -12,12 +12,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalGainArchDisjointPlace
 
 open_ipra
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open TerminalGainPlaceMembership (distinct exact_count visit_at)
+open LeanProofs.IPRA.Foundations.SequenceComposition (subst_length)
+open LeanProofs.IPRA.Foundations.SequenceMembership (distinct exact_count count_zero)
 open TerminalGainSelectedCount (members)
 open TerminalOriginalPrimeGain (selected)
 open TerminalOriginalPrimeGainSum (classOneMask unitMask)
-open private visit from IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalOriginalPrimeGain
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -40,12 +39,11 @@ theorem selected_zero_in_class_one (q Q places τ : PTm n)
     (hq : Γ ⊢[PRAAx] le (num 3) q) (classOne : Γ ⊢[PRAAx] rem τ q ≐ rem one q)
     (noDup : Γ ⊢[PRAAx] distinct places) (hList : Γ ⊢[PRAAx] members q Q places) :
     Γ ⊢[PRAAx] selected places τ ≐ zero := by
-  refine (exact_count places τ noDup).eqSymm.eqTrans
-    (sum_zero_of_bounded visit (pairT places τ) (length places) ?_)
-  ipra_enter [inside] with [hq,classOne] using [length,subst_ap1,subst_ap2]
-  ipra_scope i sh Δ shifting [places,q,Q,τ]
+  refine (exact_count places τ noDup).eqSymm.eqTrans (count_zero places τ ?_)
+  ipra_enter [inside] with [hq,classOne] using [subst_length, subst_entry, subst_ap2]
+  ipra_scope i _ _ shifting [places, q, τ]
   have entryClass := (hList.allOpen.wk.impE inside).andE₂.andE₂
-  exact (visit_at places' τ' i).eqTrans (eqb_of_ne (different q' (entry places' i) τ' hq entryClass classOne))
+  exact different q' (entry places' i) τ' hq entryClass classOne
 
 /-- A unit is counted at most once between the class-one and sparse masks. -/
 theorem masks_le_unit (q Q places τ : PTm n) (hq : Γ ⊢[PRAAx] le (num 3) q)

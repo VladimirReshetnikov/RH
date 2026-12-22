@@ -16,9 +16,8 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Totient (totBody inst2_tot)
 open LeanProofs.IPRA.SumTactics (sum_const_of)
 open TerminalOriginalPrimeGain (selected)
 open TerminalOriginalPrimeGainSum (unitMask subst_selected)
-open TerminalGainPlaceMembership (distinct subst_distinct exact_count visit_at)
+open TerminalGainPlaceMembership (distinct visit subst_distinct exact_count visit_at)
 open TerminalGainSelectedCount (members)
-open private visit from IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalOriginalPrimeGain
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

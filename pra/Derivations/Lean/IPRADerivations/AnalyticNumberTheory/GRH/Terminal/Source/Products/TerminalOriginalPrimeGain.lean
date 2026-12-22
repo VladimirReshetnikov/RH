@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.SequenceMembership
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalLocalPrimeGain
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderPlaceWeights
 import IPRADerivations.Core.BinderTactics
@@ -14,9 +15,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalOriginalPrimeGain
 open_ipra
 open LeanProofs.IPRA.Analysis.GaussianRootSchedule (binaryLength)
 open LeanProofs.IPRA.Analysis.Products (fact)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open LeanProofs.IPRA.Signum (sg sg_zero)
+open LeanProofs.IPRA.Signum (sg_zero)
 open PrimeRemainderPlaceWeights (placeCutoff placeWeight place_weight_bounds)
 open TerminalLocalPrimeGain (row zero_at_cutoff zero_at_exponent)
 
@@ -30,11 +29,7 @@ def partnerAt (Q j τ : PTm n) :=
 
 def partner (Q p e τ : PTm n) := partnerAt Q (pw p e) τ
 
-private def visit : PTm 2 :=
-  eqb (entry (fstT (var 1)) (var 0)) (sndT (var 1))
-
-def selected (places τ : PTm n) :=
-  sg (ap2 (sumF visit) (length places) (pairT places τ))
+export LeanProofs.IPRA.Foundations.SequenceMembership (selected)
 
 def gainRow (d p e Q places x N b Y τ : PTm n) :=
   let W := placeWeight (selected places (partner Q p e τ)) x N b
