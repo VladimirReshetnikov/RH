@@ -1,3 +1,4 @@
+import IPRADerivations.Algebra.GroupAlgebra.GaussianNorm
 import IPRADerivations.AnalyticNumberTheory.GRH.Certificates.Reports.CertificateTest
 
 /-!
@@ -32,9 +33,9 @@ pair (the two `abbrev`s agree definitionally), so the real-character lemmas `ga_
 
 1. `gauss_mul_le`: for naturals, `|P|₁ ≤ |z|₁ |w|₁` with `P_k = Σ_{a+b≡k} z_a w_b` (the product in
    `ℤ[C₄]`), from `P₀ − P₂ = (z₀ − z₂)(w₀ − w₂) − (z₁ − z₃)(w₁ − w₃)`,
-   `P₁ − P₃ = (z₀ − z₂)(w₁ − w₃) + (z₁ − z₃)(w₀ − w₂)`, `GroupAlgebraSigned.absd_mul_le` and
-   `AbsDiff.absd_add`;
-2. `gauss_one_le`: `c ≤ |z|₁ + |c − z|₁` with `c − z = (c + z₂, z₃, z₀, z₁)` (`gev_c_le` on the real parts);
+   `P₁ − P₃ = (z₀ − z₂)(w₁ − w₃) + (z₁ − z₃)(w₀ − w₂)` and the product bound for signed pairs.
+2. `gauss_one_le` gives `c ≤ |z|₁ + |c − z|₁` by the triangle inequality. Both bounds come from
+   `Algebra/GroupAlgebra/GaussianNorm`.
 3. `gauss_eval_mul`: `E_k(F ∗ G) = Σ_{a+b≡k} E_a(F) E_b(G)`, stated once for a positive weight `w` and
    a negative weight `w'` with the separations `Σ₀`, `Σ₂` (pattern of `hm0`, `hm2`) in rotated
    indices; the four quartic instances are `w = c_k`, `w' = c_{k+2}`, `b_j = c_{j+k}`
@@ -63,8 +64,9 @@ variable {k : Nat} {Γ : List (Fm PTm k)}
 
 /-! ## Definitions -/
 
-/-- `|z|₁ = |z₀ − z₂| + |z₁ − z₃|` for the Gaussian value `Σ z_k i^k`. -/
-abbrev gnorm (z0 z1 z2 z3 : PTm k) : PTm k := absd z0 z2 + absd z1 z3
+export LeanProofs.IPRA.Algebra.GaussianNorm
+  (gnorm gauss_ring_swap gauss_ring_assoc4 gauss_ring_norm gauss_ring_dist gauss_ring_sep
+   gauss_ring_mul gauss_mul_le gauss_one_le gauss_weight_le)
 
 /-- `|F̂(χ)|₁ = gnorm E₀ E₁ E₂ E₃` with `E_k = evP f⁺ f⁻ c_k c_{k+2}`. -/
 abbrev gevNorm (fp fm c0 c1 c2 c3 : PTm 2) (q u t : PTm k) : PTm k :=
@@ -89,58 +91,6 @@ theorem gauss_scale2_at (f f' : PTm 2) (i K x K' x' : PTm k) :
       (Foundations.EigenvalueBound.mB_at f i K x))
     ((congrInst2 (Foundations.EigenvalueBound.mB f') (.eqRefl i) (snd_pair _ _)).eqTrans
       (Foundations.EigenvalueBound.mB_at f' i K' x'))
-
-/-! ## Ring identities (atoms) -/
-
-theorem gauss_ring_swap (a b c d : PTm k) : Γ ⊢[PRAAx] a + b + c + d ≐ (a + c) + (b + d) := by ipra_ring
-
-theorem gauss_ring_assoc4 (a b c d : PTm k) : Γ ⊢[PRAAx] a + b + c + d ≐ (a + b) + (c + d) := by ipra_ring
-
-theorem gauss_ring_norm (A B C D : PTm k) :
-    Γ ⊢[PRAAx] (A * C + B * D) + (A * D + B * C) ≐ (A + B) * (C + D) := by ipra_ring
-
-theorem gauss_ring_dist (F X Y : PTm k) : Γ ⊢[PRAAx] F * X + F * Y ≐ F * (X + Y) := by ipra_ring
-
-theorem gauss_ring_sep (F G A0 B0 A1 B1 A2 B2 A3 B3 : PTm k) :
-    Γ ⊢[PRAAx] (F * G) * (A0 * B0 + A1 * B1 + A2 * B2 + A3 * B3) ≐
-      (F * A0) * (G * B0) + (F * A1) * (G * B1) + (F * A2) * (G * B2) + (F * A3) * (G * B3) := by ipra_ring
-
-theorem gauss_ring_mul (P0 P1 P2 P3 M0 M1 M2 M3 G0 G1 G2 G3 H0 H1 H2 H3 : PTm k) :
-    Γ ⊢[PRAAx] ((P0 * G0 + P1 * G3 + P2 * G2 + P3 * G1) + (M0 * H0 + M1 * H3 + M2 * H2 + M3 * H1)) +
-        ((P0 * H2 + P1 * H1 + P2 * H0 + P3 * H3) + (M0 * G2 + M1 * G1 + M2 * G0 + M3 * G3)) ≐
-      (P0 + M2) * (G0 + H2) + (P1 + M3) * (G3 + H1) + (P2 + M0) * (G2 + H0) + (P3 + M1) * (G1 + H3) := by
-  ipra_ring
-
-/-! ## Target 1: `|·|₁` is submultiplicative on `ℤ[C₄]` -/
-
-/-- Target 1: `|P|₁ ≤ |z|₁ |w|₁` for the product `P_k = Σ_{a+b≡k} z_a w_b`. -/
-theorem gauss_mul_le (z0 z1 z2 z3 w0 w1 w2 w3 : PTm k) :
-    Γ ⊢[PRAAx] le (gnorm (z0 * w0 + z1 * w3 + z2 * w2 + z3 * w1) (z0 * w1 + z1 * w0 + z2 * w3 + z3 * w2)
-        (z0 * w2 + z1 * w1 + z2 * w0 + z3 * w3) (z0 * w3 + z1 * w2 + z2 * w1 + z3 * w0))
-      (gnorm z0 z1 z2 z3 * gnorm w0 w1 w2 w3) := by
-  have hR : Γ ⊢[PRAAx] le (absd (z0 * w0 + z1 * w3 + z2 * w2 + z3 * w1) (z0 * w2 + z1 * w1 + z2 * w0 + z3 * w3))
-      (absd z0 z2 * absd w0 w2 + absd z1 z3 * absd w1 w3) :=
-    le_congr (ga_absd_congr (gauss_ring_swap (z0 * w0) (z1 * w3) (z2 * w2) (z3 * w1))
-        (gauss_ring_swap (z0 * w2) (z1 * w1) (z2 * w0) (z3 * w3))).eqSymm
-      (congrAdd (.eqRefl _) (congrMul (.eqRefl _) (AbsDiff.absd_symm w3 w1)))
-      (le_trans (AbsDiff.absd_add (z0 * w0 + z2 * w2) (z1 * w3 + z3 * w1) (z0 * w2 + z2 * w0) (z1 * w1 + z3 * w3))
-        (Common.add_le_add (absd_mul_le z0 z2 w0 w2) (absd_mul_le z1 z3 w3 w1)))
-  have hI : Γ ⊢[PRAAx] le (absd (z0 * w1 + z1 * w0 + z2 * w3 + z3 * w2) (z0 * w3 + z1 * w2 + z2 * w1 + z3 * w0))
-      (absd z0 z2 * absd w1 w3 + absd z1 z3 * absd w0 w2) :=
-    le_congr (ga_absd_congr (gauss_ring_swap (z0 * w1) (z1 * w0) (z2 * w3) (z3 * w2))
-        (gauss_ring_swap (z0 * w3) (z1 * w2) (z2 * w1) (z3 * w0))).eqSymm (.eqRefl _)
-      (le_trans (AbsDiff.absd_add (z0 * w1 + z2 * w3) (z1 * w0 + z3 * w2) (z0 * w3 + z2 * w1) (z1 * w2 + z3 * w0))
-        (Common.add_le_add (absd_mul_le z0 z2 w1 w3) (absd_mul_le z1 z3 w0 w2)))
-  exact le_congr (.eqRefl _) (gauss_ring_norm (absd z0 z2) (absd z1 z3) (absd w0 w2) (absd w1 w3))
-    (Common.add_le_add hR hI)
-
-/-! ## Target 2: `c ≤ |z|₁ + |c − z|₁` -/
-
-/-- Target 2: `c ≤ |z|₁ + |c − z|₁`, with `c − z` the quadruple `(c + z₂, z₃, z₀, z₁)`. -/
-theorem gauss_one_le (c z0 z1 z2 z3 : PTm k) :
-    Γ ⊢[PRAAx] le c (gnorm z0 z1 z2 z3 + gnorm (c + z2) z3 z0 z1) :=
-  le_trans (gev_c_le c z0 z2)
-    (Common.add_le_add (le_add_right (absd z0 z2) (absd z1 z3)) (le_add_right (absd (c + z2) z0) (absd z3 z1)))
 
 /-! ## Target 3: evaluation of a product -/
 
@@ -170,14 +120,10 @@ theorem gauss_sum_scale4 (h f0 f1 f2 f3 : PTm 2) {N z K0 x0 K1 x1 K2 x2 K3 x3 : 
     refine FactorialLambda.sum_add2 (gaScale2B f0 f1) (gaScale2B f2 f3) h (.allI (.impI ?_))
     simp only [shift_pairT]
     exact (Prf.impE hp.allOpen.wk Prf.hyp0).eqTrans
-      ((gauss_ring_assoc4 (Syn.shift K0 * inst2 f0 (var 0) (Syn.shift x0))
-          (Syn.shift K1 * inst2 f1 (var 0) (Syn.shift x1)) (Syn.shift K2 * inst2 f2 (var 0) (Syn.shift x2))
-          (Syn.shift K3 * inst2 f3 (var 0) (Syn.shift x3))).eqTrans
+      ((gauss_ring_assoc4 _ _ _ _).eqTrans
         (congrAdd (gauss_scale2_at f0 f1 (var 0) (Syn.shift K0) (Syn.shift x0) (Syn.shift K1) (Syn.shift x1)).eqSymm
           (gauss_scale2_at f2 f3 (var 0) (Syn.shift K2) (Syn.shift x2) (Syn.shift K3) (Syn.shift x3)).eqSymm))
-  exact hs.eqTrans ((congrAdd hA hB).eqTrans
-    (gauss_ring_assoc4 (K0 * ap2 (sumF f0) N x0) (K1 * ap2 (sumF f1) N x1) (K2 * ap2 (sumF f2) N x2)
-      (K3 * ap2 (sumF f3) N x3)).eqSymm)
+  exact hs.eqTrans ((congrAdd hA hB).eqTrans (gauss_ring_assoc4 _ _ _ _).eqSymm)
 
 /-- The four-term separation hypothesis, read with `x` the variable of the outer binder
 (`gev_row_hyp` for four terms). -/
@@ -455,13 +401,6 @@ theorem gauss_term_mul (fp fm a b : PTm 2) (c u t : PTm k) :
   exact le_congr (ga_absd_congr hP hM).eqSymm (.eqRefl _)
     (absd_mul_le (inst2 fp c u) (inst2 fm c u) (inst2 a c t) (inst2 b c t))
 
-/-- `|a₀ − a₂| + |a₁ − a₃| ≤ 1` when `a₀ + a₁ + a₂ + a₃ ≤ 1`. -/
-theorem gauss_weight_le {a0 a1 a2 a3 : PTm k} (h : Γ ⊢[PRAAx] le (a0 + a1 + a2 + a3) (succ zero)) :
-    Γ ⊢[PRAAx] le (absd a0 a2 + absd a1 a3) (succ zero) :=
-  le_trans (Common.add_le_add (Common.add_le_add (Common.monus_le_self a0 a2) (Common.monus_le_self a2 a0))
-      (Common.add_le_add (Common.monus_le_self a1 a3) (Common.monus_le_self a3 a1)))
-    (le_congr (gauss_ring_swap a0 a1 a2 a3) (.eqRefl _) h)
-
 /-- One residue: `|f⁺ − f⁻| (|c₀ − c₂| + |c₁ − c₃|) ≤ |f⁺ − f⁻|`. -/
 theorem gauss_term_le (fp fm c0 c1 c2 c3 : PTm 2) {c u t : PTm k}
     (hχ : Γ ⊢[PRAAx] le (inst2 c0 c t + inst2 c1 c t + inst2 c2 c t + inst2 c3 c t) (succ zero)) :
@@ -470,13 +409,8 @@ theorem gauss_term_le (fp fm c0 c1 c2 c3 : PTm 2) {c u t : PTm k}
   rw [inst2_addBody (adB (gaEvPB fp fm c0 c2) (gaEvMB fp fm c0 c2)) (adB (gaEvPB fp fm c1 c3) (gaEvMB fp fm c1 c3))
     c (pairT u t), inst2_adB fp fm c u]
   have hs := Common.add_le_add (gauss_term_mul (Γ := Γ) fp fm c0 c2 c u t) (gauss_term_mul (Γ := Γ) fp fm c1 c3 c u t)
-  have hw := gauss_weight_le hχ
-  have hm : Γ ⊢[PRAAx] le (absd (inst2 fp c u) (inst2 fm c u) *
-        (absd (inst2 c0 c t) (inst2 c2 c t) + absd (inst2 c1 c t) (inst2 c3 c t)))
-      (absd (inst2 fp c u) (inst2 fm c u)) :=
-    le_congr (.eqRefl _) (Common.mul_one_right _) (mul_le_mul_left (absd (inst2 fp c u) (inst2 fm c u)) hw)
-  exact le_trans hs (le_congr (gauss_ring_dist (absd (inst2 fp c u) (inst2 fm c u))
-    (absd (inst2 c0 c t) (inst2 c2 c t)) (absd (inst2 c1 c t) (inst2 c3 c t))).eqSymm (.eqRefl _) hm)
+  exact le_trans hs (le_congr (mul_add _ _ _) (Common.mul_one_right _)
+    (mul_le_mul_left _ (gauss_weight_le hχ)))
 
 /-- Target 5: `|F̂(χ)|₁ ≤ ‖F‖₁` for a quartic character. -/
 theorem gauss_eval_le_norm (fp fm c0 c1 c2 c3 : PTm 2) {q u t : PTm k}

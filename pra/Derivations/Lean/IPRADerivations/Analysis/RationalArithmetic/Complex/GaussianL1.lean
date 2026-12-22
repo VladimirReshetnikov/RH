@@ -1,3 +1,4 @@
+import IPRADerivations.Algebra.GroupAlgebra.GaussianNorm
 import IPRADerivations.Analysis.Polynomials.RootFinding.GaussianRootAlgebra
 
 /-!
@@ -13,11 +14,12 @@ positive norm, supplied norm law or externally fixed degree is assumed.
 namespace LeanProofs.IPRA.Analysis.GaussianL1
 
 open_ipra
+open LeanProofs.IPRA.Algebra.GaussianNorm (norm_add_le norm_mul_le)
 open LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder
   (re im add mul scale zeroCode oneCode normSq bounded)
 open LeanProofs.IPRA.Analysis.GaussianRootAlgebra
   (equal equal_re equal_im re_add im_add re_mul im_mul re_neg im_neg re_scale im_scale re_zero im_zero re_one im_one)
-open LeanProofs.IPRA.IntOrder (zabs subst_zabs zabs_congr zabs_tri zabs_neg)
+open LeanProofs.IPRA.IntOrder (zabs subst_zabs zabs_congr zabs_neg)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -53,10 +55,9 @@ theorem norm1_one : Γ ⊢[PRAAx] norm1 (oneCode : PTm n) ≐ one := by
     (zabs_congr (v := ZT.ofNat zero) (by rw [im_one,ZT.toZ_ofNat]; ipra_simps)).eqTrans (abs_ofNat zero)
   exact (congrAdd r i).eqTrans (add_zero one)
 
-theorem norm1_add (a b : PTm n) : Γ ⊢[PRAAx] le (norm1 (add a b)) (norm1 a+norm1 b) := by
-  have r := zabs_tri (Γ := Γ) (u := re a) (v := re b) (w := re (add a b)) (re_add a b)
-  have i := zabs_tri (Γ := Γ) (u := im a) (v := im b) (w := im (add a b)) (im_add a b)
-  exact le_congr (.eqRefl _) (by unfold norm1; ipra_ring) (Common.add_le_add r i)
+theorem norm1_add (a b : PTm n) : Γ ⊢[PRAAx] le (norm1 (add a b)) (norm1 a+norm1 b) :=
+  norm_add_le (re a) (im a) (re b) (im b) (re (add a b)) (im (add a b))
+    (re_add a b) (im_add a b)
 
 theorem norm1_negative (a : PTm n) : Γ ⊢[PRAAx] norm1 (ComplexLogarithmRemainder.neg a) ≐ norm1 a :=
   congrAdd
@@ -67,15 +68,9 @@ theorem norm1_sub (a b : PTm n) : Γ ⊢[PRAAx]
     le (norm1 (GaussianRootAlgebra.sub a b)) (norm1 a+norm1 b) :=
   le_congr (.eqRefl _) (congrAdd (.eqRefl _) (norm1_negative b)) (norm1_add a _)
 
-theorem norm1_multiply (a b : PTm n) : Γ ⊢[PRAAx] le (norm1 (mul a b)) (norm1 a*norm1 b) := by
-  have r := zabs_tri (Γ := Γ) (u := re a*re b) (v := -(im a*im b)) (w := re (mul a b))
-    (by simp only [re_mul, ZT.toZ_mul, ZT.toZ_neg, sub_eq_add_neg])
-  have i := zabs_tri (Γ := Γ) (u := re a*im b) (v := im a*re b) (w := im (mul a b))
-    (by simp only [im_mul, ZT.toZ_mul])
-  have r' := le_congr (.eqRefl _)
-    (congrAdd (abs_multiply _ _) ((zabs_neg _).eqTrans (abs_multiply _ _))) r
-  have i' := le_congr (.eqRefl _) (congrAdd (abs_multiply _ _) (abs_multiply _ _)) i
-  exact le_congr (.eqRefl _) (by unfold norm1; ipra_ring) (Common.add_le_add r' i')
+theorem norm1_multiply (a b : PTm n) : Γ ⊢[PRAAx] le (norm1 (mul a b)) (norm1 a*norm1 b) :=
+  norm_mul_le (re a) (im a) (re b) (im b) (re (mul a b)) (im (mul a b))
+    (re_mul a b) (im_mul a b)
 
 theorem norm1_scale (C a : PTm n) : Γ ⊢[PRAAx] norm1 (scale C a) ≐ C*norm1 a := by
   have r : Γ ⊢[PRAAx] zabs (re (scale C a)) ≐ C*zabs (re a) :=

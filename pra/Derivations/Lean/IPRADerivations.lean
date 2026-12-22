@@ -3304,6 +3304,8 @@ import IPRADerivations.Algebra.GroupAlgebra.Associativity
 import IPRADerivations.Algebra.GroupAlgebra.UnitSum
 import IPRADerivations.Algebra.GroupAlgebra.SignedNorm
 import IPRADerivations.Algebra.GroupAlgebra.RealEvaluation
+import IPRADerivations.Algebra.GroupAlgebra.GaussianNorm
+import IPRADerivations.Algebra.GroupAlgebra.GaussianDistance
 import IPRADerivations.Algebra.PolynomialWords.RootDegreeReading
 import IPRADerivations.Algebra.PolynomialWords.CyclotomicWord
 import IPRADerivations.AnalyticNumberTheory.Riemann.DivisorWitness

@@ -1,4 +1,4 @@
-import IPRADerivations.Foundations.NaturalDistance
+import IPRADerivations.Algebra.GroupAlgebra.GaussianDistance
 import IPRADerivations.AnalyticNumberTheory.GRH.Certificates.Reports.CertificateTest
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.MeanZeroBridge
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.QuarticTail
@@ -29,7 +29,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH
 
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA
-open LeanProofs.IPRA.Foundations.NaturalDistance (absd absd_cross)
+open LeanProofs.IPRA.Foundations.NaturalDistance (absd)
+open LeanProofs.IPRA.Algebra.GaussianNorm (norm_le_add_dist)
 open LeanProofs.ConciseIPRA.PTm (zero succ)
 open LeanProofs.IPRA.PTm (num)
 open LeanProofs.ConciseIPRA.Syn (var)
@@ -90,13 +91,6 @@ theorem quartic_cert_value (vp vm : PTm 2) (c D E : PTm k) {N p m y a b v : PTm 
   exact le_congr (.eqRefl _) ((congrMul (.eqRefl D) (quartic_reg_norm rwG hp hpm N y a b)).eqTrans
     (mul_assoc _ _ _).eqSymm) h
 
-private theorem quartic_norm_triangle (u v : Fin 4 → PTm k) :
-    Γ ⊢[PRAAx] le (gnorm (v 0) (v 1) (v 2) (v 3)) (gnorm (u 0) (u 1) (u 2) (u 3) + quarticDist u v) := by
-  have re := absd_cross (Γ := Γ) (u 0) (u 2) (v 0) (v 2)
-  have im := absd_cross (Γ := Γ) (u 1) (u 3) (v 1) (v 3)
-  exact le_congr (.eqRefl _) ((gauss_ring_assoc4 _ _ _ _).eqSymm.eqTrans (gauss_ring_swap _ _ _ _))
-    (Common.add_le_add re im)
-
 /-- A passing test controls all later truncations with tail factor `2m = (p − 1)/2`. -/
 theorem quartic_certified_lower_count (vp vm : PTm 2) (c D E : PTm k) {N M p m a b K a' b' v : PTm k}
     (hp : Γ ⊢[PRAAx] Primes.prime p) (hpm : Γ ⊢[PRAAx] p ≐ qchP m) (hNM : Γ ⊢[PRAAx] le N M)
@@ -109,7 +103,7 @@ theorem quartic_certified_lower_count (vp vm : PTm 2) (c D E : PTm k) {N M p m a
   have tail := quartic_eval_cauchy_count hp hpm hNM K a' b'
   have hNorm : Γ ⊢[PRAAx] le (quarticTableNorm rwG p m y N)
       (quarticTableNorm rwG p m y M + two * m * rootWeight K a' b' (succ N)) :=
-    le_trans (quartic_norm_triangle (quarticTableValues rwG p m y M) (quarticTableValues rwG p m y N))
+    le_trans (norm_le_add_dist (quarticTableValues rwG p m y M) (quarticTableValues rwG p m y N))
       (add_le_add_left _ tail)
   exact le_trans (quartic_cert_value vp vm c D E hp hpm hV hT) (mul_le_mul_left _ hNorm)
 
