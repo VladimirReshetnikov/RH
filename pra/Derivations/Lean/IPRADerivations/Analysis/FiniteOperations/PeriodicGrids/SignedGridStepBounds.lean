@@ -1,6 +1,6 @@
 import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Foundations.SignedSums
-import IPRADerivations.Analysis.Polynomials.RootFinding.RealRoots.PolynomialBisection
+import IPRADerivations.Core.IntOrder
 
 /-!
 # Signed step bounds on finite grids
@@ -16,7 +16,7 @@ set_option maxHeartbeats 1100000
 namespace LeanProofs.IPRA.Analysis.SignedGridStepBounds
 
 open_ipra
-open PolynomialBisection (zle_add zle_congr zle_refl zle_trans)
+open LeanProofs.IPRA.IntOrder (zle_add zle_congr zle_refl zle_trans)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -28,8 +28,9 @@ def difference (b : ZB) : ZB :=
     (b.val i x).subst σ = b.val (Syn.subst σ i) (Syn.subst σ x) :=
   ZB.subst_val σ b i x
 
-@[simp] theorem subst_order {m : ℕ} (σ : Fin n → PTm m) (u v : ZT n) :
-    (zle u v).subst σ = zle (u.subst σ) (v.subst σ) := by simp [zle,ZT.subst]
+theorem subst_order {m : ℕ} (σ : Fin n → PTm m) (u v : ZT n) :
+    (zle u v).subst σ = zle (u.subst σ) (v.subst σ) :=
+  ZT.subst_zle σ u v
 
 theorem difference_value (b : ZB) (i x : PTm n) :
     ZT.toZ Γ ((difference b).val i x) = ZT.toZ Γ (b.val (succ i) x)-ZT.toZ Γ (b.val i x) :=
@@ -39,8 +40,7 @@ theorem neg_value (b : ZB) (i x : PTm n) :
     ZT.toZ Γ ((-b).val i x) = -ZT.toZ Γ (b.val i x) :=
   ZB.toZ_val_neg b i x
 
-theorem neg_order {u v : ZT n} (h : Γ ⊢[PRAAx] zle u v) : Γ ⊢[PRAAx] zle (-v) (-u) :=
-  le_congr (add_comm u.pos v.neg) (add_comm v.pos u.neg) h
+alias neg_order := IntOrder.zle_neg
 
 def liftZT (c : ZT n) : ZT (n+1) := ⟨Syn.shift c.pos,Syn.shift c.neg⟩
 

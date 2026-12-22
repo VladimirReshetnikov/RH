@@ -3,6 +3,7 @@ import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussia
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianScalarDeterminant
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.GroupTheory.Perm.Sign
+import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 /-!
 # Standard reading of the runtime determinant sign

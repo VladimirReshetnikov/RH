@@ -4,7 +4,7 @@ import IPRADerivations.Core.LogicTactics
 import IPRADerivations.Core.CertificateTactics
 import IPRADerivations.Core.RewriteTactics
 import IPRADerivations.Foundations.SignedSums
-import IPRADerivations.Analysis.Polynomials.RootFinding.RealRoots.PolynomialBisection
+import IPRADerivations.Core.IntOrder
 import IPRADerivations.Core.InductTactics
 import IPRADerivations.Core.SpecializeTactic
 
@@ -20,7 +20,7 @@ set_option maxHeartbeats 680000
 namespace LeanProofs.IPRA.Analysis.SignedBlocks
 
 open_ipra
-open PolynomialBisection (zle_scale_cancel zle_antisym)
+open LeanProofs.IPRA.IntOrder (zle_scale_cancel zle_antisym)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

@@ -8,6 +8,8 @@ For integer terms `u = u⁺ − u⁻` (`ZT`), `zle u v` is the iPRA formula `u�
 `v = u + D` for a natural-number term `D`.
 
 * `zle_of_toZ`, `zle_toZ`: the witness form;
+* `IntOrder` contains transitivity, congruence, addition, negation, natural scaling,
+  cancellation of positive scales, and the bit that tests for a nonpositive value.
 * `sq_nat`: `x² = abs(x⁺ − x⁻)²` is a natural number;
 * `nat_sqrt_mono`: `S² ≤ T² → S ≤ T` for natural numbers;
 * `dot_le`: if `x₁² + y₁² ≤ a²` and `x₂² + y₂² ≤ b²` (with `a, b` natural), then
@@ -35,6 +37,14 @@ local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk _ t)
 /-- `u ≤ v` for integer terms. -/
 def zle (u v : ZT n) : Fm PTm n := le (u.pos + v.neg) (v.pos + u.neg)
 
+namespace ZT
+
+@[simp] theorem subst_zle {m : ℕ} (σ : Fin n → PTm m) (u v : ZT n) :
+    (zle u v).subst σ = zle (u.subst σ) (v.subst σ) := by
+  simp only [zle, subst_le, PTm.subst_add, ZT.subst]
+
+end ZT
+
 theorem toZ_def (u : ZT n) : ZT.toZ Γ u = Groth.ι (Q.mk Γ u.pos) - Groth.ι (Q.mk Γ u.neg) := rfl
 
 /-- `u + D = v` with `D` natural gives `u ≤ v`. -/
@@ -51,6 +61,124 @@ theorem zle_toZ {u v : ZT n} (h : Γ ⊢[PRAAx] zle u v) :
   rw [toZ_def, toZ_def]
   simp only [Q.mk_add, map_add] at e
   linear_combination -e
+
+/-! ## Order laws for signed terms -/
+
+namespace IntOrder
+
+/-- The natural difference witnessing `u ≤ v` in `zle_toZ`. -/
+def slack (u v : ZT n) : PTm n :=
+  monus (v.pos + u.neg) (u.pos + v.neg)
+
+theorem zle_congr {u u' v v' : ZT n}
+    (hu : ZT.toZ Γ u = ZT.toZ Γ u') (hv : ZT.toZ Γ v = ZT.toZ Γ v')
+    (h : Γ ⊢[PRAAx] zle u v) : Γ ⊢[PRAAx] zle u' v' := by
+  apply zle_of_toZ (slack u v)
+  rw [← hu, ← hv]
+  exact zle_toZ h
+
+/-- Congruence with equalities proved inside iPRA. -/
+theorem zle_congr_eq {u u' v v' : ZT n} (hu : Γ ⊢[PRAAx] u.eq u') (hv : Γ ⊢[PRAAx] v.eq v')
+    (h : Γ ⊢[PRAAx] zle u v) : Γ ⊢[PRAAx] zle u' v' :=
+  zle_congr (ZT.toZ_eq hu) (ZT.toZ_eq hv) h
+
+theorem zle_total (u v : ZT n) : Γ ⊢[PRAAx] zle u v ⋎ zle v u :=
+  le_total _ _
+
+theorem zle_antisym {u v : ZT n} (h : Γ ⊢[PRAAx] zle u v)
+    (h' : Γ ⊢[PRAAx] zle v u) : Γ ⊢[PRAAx] ZT.eq u v :=
+  le_antisymm h h'
+
+theorem zle_refl (u : ZT n) : Γ ⊢[PRAAx] zle u u := le_refl _
+
+theorem zle_trans {u v w : ZT n} (h : Γ ⊢[PRAAx] zle u v)
+    (h' : Γ ⊢[PRAAx] zle v w) : Γ ⊢[PRAAx] zle u w := by
+  refine zle_of_toZ (slack u v + slack v w) ?_
+  ipra_lc [slack] zle_toZ h + zle_toZ h'
+
+theorem zle_add {u v u' v' : ZT n} (h : Γ ⊢[PRAAx] zle u v)
+    (h' : Γ ⊢[PRAAx] zle u' v') : Γ ⊢[PRAAx] zle (u + u') (v + v') := by
+  refine zle_of_toZ (slack u v + slack u' v') ?_
+  ipra_lc [slack] zle_toZ h + zle_toZ h'
+
+theorem zle_add_right {u v : ZT n} (hv : Γ ⊢[PRAAx] zle (ZT.natLit 0) v) :
+    Γ ⊢[PRAAx] zle u (u + v) :=
+  zle_congr (by simp) rfl (zle_add (zle_refl u) hv)
+
+theorem zle_add_left {u v : ZT n} (hu : Γ ⊢[PRAAx] zle (ZT.natLit 0) u) :
+    Γ ⊢[PRAAx] zle v (u + v) :=
+  zle_congr (by simp) rfl (zle_add hu (zle_refl v))
+
+theorem zle_neg {u v : ZT n} (h : Γ ⊢[PRAAx] zle u v) : Γ ⊢[PRAAx] zle (-v) (-u) :=
+  le_congr (add_comm u.pos v.neg) (add_comm v.pos u.neg) h
+
+theorem zle_sub_of_add_le {u v w : ZT n} (h : Γ ⊢[PRAAx] zle (u + w) v) :
+    Γ ⊢[PRAAx] zle u (v - w) := by
+  refine zle_of_toZ (slack (u + w) v) ?_
+  ipra_lc [slack] zle_toZ h
+
+theorem zle_scale (c : PTm n) {u v : ZT n} (h : Γ ⊢[PRAAx] zle u v) :
+    Γ ⊢[PRAAx] zle (ZT.ofNat c * u) (ZT.ofNat c * v) := by
+  refine zle_of_toZ (c * slack u v) ?_
+  ipra_lc [slack] (Groth.ι (Q.mk Γ c)) * zle_toZ h
+
+theorem zle_scale_cancel {c : PTm n} {u v : ZT n}
+    (hc : Γ ⊢[PRAAx] le one c)
+    (h : Γ ⊢[PRAAx] zle (ZT.ofNat c * u) (ZT.ofNat c * v)) :
+    Γ ⊢[PRAAx] zle u v := by
+  change Γ ⊢[PRAAx] le
+    ((c * u.pos + zero * u.neg) + (c * v.neg + zero * v.pos))
+    ((c * v.pos + zero * v.neg) + (c * u.neg + zero * u.pos)) at h
+  have scaled : Γ ⊢[PRAAx] le (c * (u.pos + v.neg)) (c * (v.pos + u.neg)) :=
+    le_congr (by ipra_ring) (by ipra_ring) h
+  exact Common.mul_cancel_le hc scaled
+
+theorem nonzero_of_one_le {u : ZT n} (h : Γ ⊢[PRAAx] zle (ZT.ofNat one) u) :
+    Γ ⊢[PRAAx] neg (ZT.eq u (ZT.natLit 0)) := by
+  refine .impI ?_
+  have bound : (ZT.eq u (ZT.natLit 0) :: Γ) ⊢[PRAAx]
+      le (one + u.neg) (zero + u.neg) :=
+    le_congr (.eqRefl _) Prf.hyp0 h.wk
+  exact not_succ_le_self zero _ (le_of_add_le_add_right bound)
+
+/-- Bit one means that the signed integer is nonpositive. -/
+def selector (u : ZT n) : PTm n := eqb (monus u.pos u.neg) zero
+
+theorem selector_cases (u : ZT n) :
+    Γ ⊢[PRAAx] selector u ≐ zero ⋎ selector u ≐ one := Common.eqb_zero_or_one _ _
+
+theorem selector_one {u : ZT n} (h : Γ ⊢[PRAAx] selector u ≐ one) :
+    Γ ⊢[PRAAx] zle u (ZT.natLit 0) := by
+  have bound : Γ ⊢[PRAAx] le u.pos u.neg := Common.eq_of_eqb h
+  exact le_congr (LeanProofs.IPRA.add_zero u.pos).eqSymm
+    (LeanProofs.IPRA.zero_add u.neg).eqSymm bound
+
+theorem selector_zero {u : ZT n} (h : Γ ⊢[PRAAx] selector u ≐ zero) :
+    Γ ⊢[PRAAx] zle (ZT.natLit 0) u := by
+  refine .orE (le_total u.pos u.neg) ?_ ?_
+  · have one : (le u.pos u.neg :: Γ) ⊢[PRAAx] selector u ≐ one := eqb_of_eq Prf.hyp0
+    exact succ_ne_zero' (a := zero) _ (one.eqSymm.eqTrans h.wk)
+  · exact le_congr (LeanProofs.IPRA.zero_add u.neg).eqSymm
+      (LeanProofs.IPRA.add_zero u.pos).eqSymm Prf.hyp0
+
+theorem selector_at_zero {u : ZT n} (h : Γ ⊢[PRAAx] ZT.eq u (ZT.natLit 0)) :
+    Γ ⊢[PRAAx] selector u ≐ one := by
+  have hn : Γ ⊢[PRAAx] u.pos ≐ u.neg :=
+    (add_zero u.pos).eqSymm.eqTrans (h.eqTrans (zero_add u.neg))
+  exact eqb_of_eq ((congrMonus hn (.eqRefl _)).eqTrans (monus_self _))
+
+ipra_subst selector [subst_eqb, PTm.subst_monus, ConciseIPRA.PTm.subst_zero, ZT.subst]
+
+end IntOrder
+
+-- The original names remain available to users of the bisection order laws.
+namespace Analysis.PolynomialBisection
+
+export LeanProofs.IPRA.IntOrder
+  (slack zle_congr zle_scale zle_total zle_antisym zle_trans zle_refl zle_add zle_scale_cancel
+   selector selector_cases selector_one selector_zero selector_at_zero subst_selector nonzero_of_one_le)
+
+end Analysis.PolynomialBisection
 
 /-- `x² = abs(x⁺ − x⁻)²`. -/
 theorem sq_nat (x : ZT n) :

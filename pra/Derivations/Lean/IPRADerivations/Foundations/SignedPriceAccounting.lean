@@ -41,9 +41,9 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-! ## Section 1: Strict Signed Order, Total Split, and Positive Multiplier Cancellation -/
 
-@[simp] theorem subst_zle {l : ℕ} (σ : Fin n → PTm l) (u v : ZT n) :
-    Fm.subst (zle u v) σ = zle (u.subst σ) (v.subst σ) := by
-  simp only [zle, ZT.subst, subst_le, PTm.subst_add]
+theorem subst_zle {l : ℕ} (σ : Fin n → PTm l) (u v : ZT n) :
+    Fm.subst (zle u v) σ = zle (u.subst σ) (v.subst σ) :=
+  ZT.subst_zle σ u v
 
 @[simp] theorem subst_ofNat_zt {l : ℕ} (σ : Fin n → PTm l) (x : PTm n) :
     (ZT.ofNat x).subst σ = ZT.ofNat (Syn.subst σ x) := by
@@ -98,13 +98,7 @@ theorem zle_cancel_pos_right {r u v : ZT n}
   simp only [zsl_def, ZT.toZ_mul]
   ring
 
-/-- Congruence of `zle` under `ZT.eq` on both sides. -/
-theorem zle_congr {u₁ u₂ v₁ v₂ : ZT n}
-    (hu : Γ ⊢[PRAAx] ZT.eq u₁ u₂) (hv : Γ ⊢[PRAAx] ZT.eq v₁ v₂)
-    (h : Γ ⊢[PRAAx] zle u₁ v₁) :
-    Γ ⊢[PRAAx] zle u₂ v₂ := by
-  refine zle_of_comb (zsl h) ?_ (nn_zsl h)
-  rw [zsl_def, ← ZT.toZ_eq hu, ← ZT.toZ_eq hv]
+alias zle_congr := IntOrder.zle_congr_eq
 
 /-! ## Section 2: Embedded `Euler.fee_invariance` and `lean/Accounting.lean` -/
 

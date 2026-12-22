@@ -1,7 +1,7 @@
 import IPRADerivations.Foundations.SignedWeightedSum
 import IPRADerivations.AnalyticNumberTheory.HarmonicSums.Elementary.HarmonicLogPow2
 import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.FactorVector
-import IPRADerivations.Analysis.Polynomials.RootFinding.RealRoots.PolynomialBisection
+import IPRADerivations.Core.IntOrder
 
 /-! # Signed sums with harmonic logarithm weights at primes
 
@@ -20,7 +20,7 @@ open FactorVector (subst_isP)
 open Products (fact)
 open Primes (prime)
 open Valuation (isP isP_01 prime_of_isP)
-open PolynomialBisection (zle_congr zle_scale zle_refl)
+open LeanProofs.IPRA.IntOrder (zle_congr zle_scale zle_refl)
 open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 open TerminalGainFold (weighted)
 

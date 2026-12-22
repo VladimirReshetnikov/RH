@@ -36,30 +36,12 @@ variable {k n : ℕ} {Γ : List (Fm PTm n)}
 
 /-! ## The integer order -/
 
-theorem zle_trans' {u v w : ZT n} (h₁ : Γ ⊢[PRAAx] zle u v) (h₂ : Γ ⊢[PRAAx] zle v w) :
-    Γ ⊢[PRAAx] zle u w := by
-  have e₁ := zle_toZ h₁
-  have e₂ := zle_toZ h₂
-  refine zle_of_toZ (monus (v.pos + u.neg) (u.pos + v.neg) + monus (w.pos + v.neg) (v.pos + w.neg)) ?_
-  ipra_lc e₁ + e₂
-
-theorem zle_add_right {u v : ZT n} (hv : Γ ⊢[PRAAx] zle (ZT.natLit 0) v) :
-    Γ ⊢[PRAAx] zle u (u + v) := by
-  have ev := zle_toZ hv
-  refine zle_of_toZ (monus (v.pos + (ZT.natLit 0 : ZT n).neg) ((ZT.natLit 0 : ZT n).pos + v.neg)) ?_
-  ipra_lc ev
-
-theorem zle_add_left {u v : ZT n} (hu : Γ ⊢[PRAAx] zle (ZT.natLit 0) u) :
-    Γ ⊢[PRAAx] zle v (u + v) := by
-  have eu := zle_toZ hu
-  refine zle_of_toZ (monus (u.pos + (ZT.natLit 0 : ZT n).neg) ((ZT.natLit 0 : ZT n).pos + u.neg)) ?_
-  ipra_lc eu
+alias zle_trans' := IntOrder.zle_trans
+export LeanProofs.IPRA.IntOrder (zle_add_right zle_add_left)
 
 theorem zle_mul_four {u v : ZT n} (h : Γ ⊢[PRAAx] zle u v) :
-    Γ ⊢[PRAAx] zle (ZT.natLit 4 * u) (ZT.natLit 4 * v) := by
-  have e := zle_toZ h
-  refine zle_of_toZ (num 4 * monus (v.pos + u.neg) (u.pos + v.neg)) ?_
-  ipra_lc 4 * e
+    Γ ⊢[PRAAx] zle (ZT.natLit 4 * u) (ZT.natLit 4 * v) :=
+  IntOrder.zle_scale (num 4) h
 
 /-- A term of a sum of nonnegative integer terms is at most the sum. -/
 theorem term_le_sumFin : {k : ℕ} → (f : Fin k → ZT n) →

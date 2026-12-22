@@ -24,10 +24,6 @@ theorem le_of_ofNat_le {a b : PTm n} (h : Γ ⊢[PRAAx] zle (ofNat a) (ofNat b))
     Γ ⊢[PRAAx] le a b :=
   le_congr (add_zero a) (add_zero b) h
 
-theorem subst_zle (σ : Fin n → PTm m) (u v : ZT n) :
-    (zle u v).subst σ = zle (u.subst σ) (v.subst σ) := by
-  simp only [zle, subst_le, PTm.subst_add, ZT.subst]
-
 theorem subst_mk (σ : Fin n → PTm m) (a b : PTm n) :
     (⟨a, b⟩ : ZT n).subst σ = ⟨Syn.subst σ a, Syn.subst σ b⟩ := rfl
 

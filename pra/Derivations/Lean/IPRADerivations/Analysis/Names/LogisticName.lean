@@ -1,4 +1,5 @@
-import IPRADerivations.Analysis.Polynomials.RootFinding.RealRoots.PolynomialRootName
+import IPRADerivations.Foundations.GapDecision
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.SlackRemoval.RationalClosure
 import IPRADerivations.Probability.Minkowski
 import IPRADerivations.Core.BinderTactics
 
@@ -17,7 +18,6 @@ namespace LeanProofs.IPRA.Analysis.LogisticName
 
 open_ipra
 open LeanProofs.IPRA.Foundations.GapDecision
-open LeanProofs.IPRA.Analysis.PolynomialRootName (abs_mul abs_scale abs_ofNat)
 open LeanProofs.IPRA.Probability.Variance (ad)
 open LeanProofs.IPRA.Probability.MedianWeighted (le_add_ad ad_le_of)
 open LeanProofs.IPRA.Probability.Minkowski (monus_le_of_le_add le_add_monus)
@@ -176,7 +176,7 @@ theorem logistic_factor {A B t d s e : PTm n}
     simp only [ZT.toZ_mul, ZT.toZ_ofNat]
     simp only [toZ_def, Q.mk_mul, Q.mk_add, map_mul, map_add] at hd he ⊢
     linear_combination -(𝔞 A*𝔞 B*𝔞 t*𝔞 e*𝔞 e)*hd + (𝔞 A*𝔞 B*𝔞 s*𝔞 d*𝔞 d)*he
-  exact E.eqTrans ((PolynomialRootName.abs_mul _ _).eqTrans (congrMul (abs_scale _ _) (.eqRefl _)))
+  exact E.eqTrans ((zabs_mul _ _).eqTrans (congrMul (zabs_scale _ _) (.eqRefl _)))
 
 /-- Denominator-cleared form of `|T_a(r)-T_a(s)|≤4|r-s|`. -/
 theorem advance_lipschitz {A B s t : PTm n}

@@ -47,34 +47,15 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-! ## `zle` and `le` arithmetic helpers -/
 
-theorem zle_refl (u : ZT n) : Γ ⊢[PRAAx] zle u u :=
-  Analysis.PolynomialBisection.zle_refl u
+export LeanProofs.IPRA.IntOrder (zle_refl zle_trans zle_neg zle_total)
+alias zle_congr := IntOrder.zle_congr_eq
+alias zle_sub_add_iff := IntOrder.zle_sub_of_add_le
+alias zle_antisymm := IntOrder.zle_antisym
 
-theorem zle_trans {u v w : ZT n} (h₁ : Γ ⊢[PRAAx] zle u v) (h₂ : Γ ⊢[PRAAx] zle v w) :
-    Γ ⊢[PRAAx] zle u w :=
-  Analysis.PolynomialBisection.zle_trans h₁ h₂
-
-theorem zle_congr {u u' v v' : ZT n} (hu : Γ ⊢[PRAAx] u.eq u') (hv : Γ ⊢[PRAAx] v.eq v')
-    (h : Γ ⊢[PRAAx] zle u v) : Γ ⊢[PRAAx] zle u' v' :=
-  Analysis.PolynomialBisection.zle_congr (ZT.toZ_eq hu) (ZT.toZ_eq hv) h
-
+-- Keep the original order of the four implicit arguments here.
 theorem zle_add {u u' v v' : ZT n} (h₁ : Γ ⊢[PRAAx] zle u v) (h₂ : Γ ⊢[PRAAx] zle u' v') :
     Γ ⊢[PRAAx] zle (u + u') (v + v') :=
-  Analysis.PolynomialBisection.zle_add h₁ h₂
-
-theorem zle_neg {u v : ZT n} (h : Γ ⊢[PRAAx] zle u v) : Γ ⊢[PRAAx] zle (-v) (-u) := by
-  ipra_zle zsl h
-
-theorem zle_sub_add_iff {u v w : ZT n} (h : Γ ⊢[PRAAx] zle (u + w) v) :
-    Γ ⊢[PRAAx] zle u (v - w) := by
-  ipra_zle zsl h
-
-theorem zle_total (u v : ZT n) : Γ ⊢[PRAAx] (zle u v).or (zle v u) :=
-  Analysis.PolynomialBisection.zle_total u v
-
-theorem zle_antisymm {u v : ZT n} (h₁ : Γ ⊢[PRAAx] zle u v) (h₂ : Γ ⊢[PRAAx] zle v u) :
-    Γ ⊢[PRAAx] u.eq v :=
-  Analysis.PolynomialBisection.zle_antisym h₁ h₂
+  IntOrder.zle_add h₁ h₂
 
 theorem le_of_add_le_add_left {a b c : PTm n} (h : Γ ⊢[PRAAx] le (c + a) (c + b)) :
     Γ ⊢[PRAAx] le a b :=

@@ -170,6 +170,17 @@ in the same expression.
 
 ## Proving signed inequalities
 
+For a short argument, [`IntOrder`](IntOrder.lean) supplies `zle_refl`,
+`zle_trans`, `zle_add`, `zle_neg` and `zle_scale`. Scaling by a natural
+term preserves order even at zero. The converse, `zle_scale_cancel`,
+needs a proof that the scale is at least one.
+
+Use `IntOrder.zle_congr_eq` to replace either side by an equal signed
+term. Use `IntOrder.zle_congr` if the equalities are already expressed
+with `ZT.toZ`. The [polynomial bisection](../Analysis/Polynomials/RootFinding/RealRoots/PolynomialBisection.lean)
+proof uses `IntOrder.selector`, which returns one on nonpositive terms,
+including zero.
+
 [`ipra_zle`](CertificateTactics.lean) checks a nonnegative expression
 for the difference between the right and left sides. In this example
 `zsl h` represents `v − u`, so doubling both sides doubles the difference.

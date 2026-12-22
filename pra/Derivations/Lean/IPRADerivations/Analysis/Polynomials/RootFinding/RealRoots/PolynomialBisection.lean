@@ -32,7 +32,6 @@ namespace LeanProofs.IPRA.Analysis.PolynomialBisection
 open_ipra
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.QuantitativeIdentities (zpow toZ_zpow)
-open LeanProofs.IPRA.Foundations.BoundedReflection
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -198,89 +197,6 @@ theorem left_state (L R : ZT n) (D : PTm n) :
 
 theorem right_state (L R : ZT n) (D : PTm n) :
     Γ ⊢[PRAAx] ZT.eq (right (state L R D)) R := ZT.derive (right_state_value L R D)
-
-def slack (u v : ZT n) : PTm n :=
-  monus (v.pos + u.neg) (u.pos + v.neg)
-
-theorem zle_congr {u u' v v' : ZT n}
-    (hu : ZT.toZ Γ u = ZT.toZ Γ u') (hv : ZT.toZ Γ v = ZT.toZ Γ v')
-    (h : Γ ⊢[PRAAx] zle u v) : Γ ⊢[PRAAx] zle u' v' := by
-  apply zle_of_toZ (slack u v)
-  rw [← hu, ← hv]
-  exact zle_toZ h
-
-theorem zle_scale (c : PTm n) {u v : ZT n} (h : Γ ⊢[PRAAx] zle u v) :
-    Γ ⊢[PRAAx] zle (ZT.ofNat c * u) (ZT.ofNat c * v) := by
-  have H := zle_toZ h
-  apply zle_of_toZ (c * slack u v)
-  simp only [slack, ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_mul, map_mul]
-  linear_combination Groth.ι (Q.mk Γ c) * H
-
-theorem zle_total (u v : ZT n) : Γ ⊢[PRAAx] zle u v ⋎ zle v u :=
-  le_total _ _
-
-theorem zle_antisym {u v : ZT n} (h : Γ ⊢[PRAAx] zle u v)
-    (h' : Γ ⊢[PRAAx] zle v u) : Γ ⊢[PRAAx] ZT.eq u v :=
-  le_antisymm h h'
-
-theorem zle_trans {u v w : ZT n} (h : Γ ⊢[PRAAx] zle u v)
-    (h' : Γ ⊢[PRAAx] zle v w) : Γ ⊢[PRAAx] zle u w := by
-  have H := zle_toZ h
-  have H' := zle_toZ h'
-  apply zle_of_toZ (slack u v + slack v w)
-  simp only [slack, Q.mk_add, map_add]
-  linear_combination H + H'
-
-theorem zle_refl (u : ZT n) : Γ ⊢[PRAAx] zle u u := le_refl _
-
-theorem zle_add {u v u' v' : ZT n} (h : Γ ⊢[PRAAx] zle u v)
-    (h' : Γ ⊢[PRAAx] zle u' v') : Γ ⊢[PRAAx] zle (u + u') (v + v') := by
-  have H := zle_toZ h
-  have H' := zle_toZ h'
-  apply zle_of_toZ (slack u v + slack u' v')
-  simp only [slack, ZT.toZ_add, Q.mk_add, map_add]
-  linear_combination H + H'
-
-private alias cancel_positive := Common.mul_cancel_le
-
-theorem zle_scale_cancel {c : PTm n} {u v : ZT n}
-    (hc : Γ ⊢[PRAAx] le one c)
-    (h : Γ ⊢[PRAAx] zle (ZT.ofNat c * u) (ZT.ofNat c * v)) :
-    Γ ⊢[PRAAx] zle u v := by
-  change Γ ⊢[PRAAx] le
-    ((c * u.pos + zero * u.neg) + (c * v.neg + zero * v.pos))
-    ((c * v.pos + zero * v.neg) + (c * u.neg + zero * u.pos)) at h
-  have scaled : Γ ⊢[PRAAx] le (c * (u.pos + v.neg)) (c * (v.pos + u.neg)) :=
-    le_congr (by ipra_ring) (by ipra_ring) h
-  exact cancel_positive hc scaled
-
-/-- Bit one means that the signed integer is nonpositive. -/
-def selector (u : ZT n) : PTm n := eqb (monus u.pos u.neg) zero
-
-theorem selector_cases (u : ZT n) :
-    Γ ⊢[PRAAx] selector u ≐ zero ⋎ selector u ≐ one := eqb_cases _ _
-
-theorem selector_one {u : ZT n} (h : Γ ⊢[PRAAx] selector u ≐ one) :
-    Γ ⊢[PRAAx] zle u (ZT.natLit 0) := by
-  have bound : Γ ⊢[PRAAx] le u.pos u.neg := eq_of_eqb h
-  exact le_congr (LeanProofs.IPRA.add_zero u.pos).eqSymm
-    (LeanProofs.IPRA.zero_add u.neg).eqSymm bound
-
-theorem selector_zero {u : ZT n} (h : Γ ⊢[PRAAx] selector u ≐ zero) :
-    Γ ⊢[PRAAx] zle (ZT.natLit 0) u := by
-  refine .orE (le_total u.pos u.neg) ?_ ?_
-  · have one : (le u.pos u.neg :: Γ) ⊢[PRAAx] selector u ≐ one := eqb_of_eq Prf.hyp0
-    exact one_ne_zero _ (one.eqSymm.eqTrans h.wk)
-  · exact le_congr (LeanProofs.IPRA.zero_add u.neg).eqSymm
-      (LeanProofs.IPRA.add_zero u.pos).eqSymm Prf.hyp0
-
-theorem nonzero_of_one_le {u : ZT n} (h : Γ ⊢[PRAAx] zle (ZT.ofNat one) u) :
-    Γ ⊢[PRAAx] neg (ZT.eq u (ZT.natLit 0)) := by
-  refine .impI ?_
-  have bound : (ZT.eq u (ZT.natLit 0) :: Γ) ⊢[PRAAx]
-      le (one + u.neg) (zero + u.neg) :=
-    le_congr (.eqRefl _) Prf.hyp0 h.wk
-  exact not_succ_le_self zero _ (le_of_add_le_add_right bound)
 
 theorem positive_factor_cancel {Q K : ZT n}
     (hQ : Γ ⊢[PRAAx] zle (ZT.ofNat one) Q)
@@ -516,13 +432,6 @@ theorem evaluate_double_nonneg (degree : ℕ) (code : PTm n) (a : ZT n) (D : PTm
   simp only [ZT.toZ_mul, ZT.toZ_natLit]
   ring
 
-/-- Zero midpoint values always choose the nonpositive (left-moving) branch. -/
-theorem selector_at_zero {u : ZT n} (h : Γ ⊢[PRAAx] ZT.eq u (ZT.natLit 0)) :
-    Γ ⊢[PRAAx] selector u ≐ one := by
-  have hn : Γ ⊢[PRAAx] u.pos ≐ u.neg :=
-    (add_zero u.pos).eqSymm.eqTrans (h.eqTrans (zero_add u.neg))
-  exact eqb_of_eq ((congrMonus hn (.eqRefl _)).eqTrans (monus_self _))
-
 /-- The exact sign bit of the actual homogeneous midpoint polynomial value. -/
 def midpointBit (degree : ℕ) (code s : PTm n) : PTm n :=
   selector (evaluate degree code (left s + right s) (two * denominator s))
@@ -630,10 +539,6 @@ theorem advance_nested (degree : ℕ) (code s : PTm n) (h : Γ ⊢[PRAAx] zle (l
 #print axioms advance_width
 #print axioms advance_nested
 
-@[simp] private theorem subst_zle {m : ℕ} (σ : Fin n → PTm m) (u v : ZT n) :
-    (zle u v).subst σ = zle (u.subst σ) (v.subst σ) := by
-  simp [zle, ZT.subst]
-
 @[simp] private theorem subst_one {m : ℕ} (σ : Fin n → PTm m) :
     Syn.subst σ (one : PTm n) = one := by
   simp only [one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
@@ -642,7 +547,6 @@ theorem advance_nested (degree : ℕ) (code s : PTm n) (h : Γ ⊢[PRAAx] zle (l
     Syn.subst σ (two : PTm n) = two := by
   simp only [two, one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
 
-ipra_subst selector [subst_eqb, PTm.subst_monus, ConciseIPRA.PTm.subst_zero, ZT.subst]
 
 ipra_subst mix
 
@@ -656,7 +560,7 @@ ipra_subst advance
 
 @[simp] theorem subst_bracket {m : ℕ} (σ : Fin n → PTm m) (degree : ℕ) (code s : PTm n) :
     (bracket degree code s).subst σ = bracket degree (Syn.subst σ code) (Syn.subst σ s) := by
-  simp only [bracket, Fm.subst_and, subst_zle, subst_evaluate, subst_left, subst_right,
+  simp only [bracket, Fm.subst_and, ZT.subst_zle, subst_evaluate, subst_left, subst_right,
     ZT.subst_natLit, subst_denominator]
   simp only [subst_le, subst_one, subst_denominator]
 
