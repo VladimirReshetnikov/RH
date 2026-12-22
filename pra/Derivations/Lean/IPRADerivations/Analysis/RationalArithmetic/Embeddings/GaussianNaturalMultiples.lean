@@ -13,16 +13,16 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianNaturalMultiples
 
 open_ipra
-open LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionSignedScalar
+open LeanProofs.IPRA.Analysis.GaussianSignedScalar
   (signed subst_signed signed_congr_parts signed_zero signed_one signed_of_equal signed_mul signed_add)
 open GaussianRationalHorner (qzero qadd qmul)
-open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qmul_zero_right qmul_zero_left)
+open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qmul_zero_right qmul_zero_left
+  qzero_add qzero_canonical)
 open GaussianRationalNaturalScale
   (naturalPoint subst_naturalPoint natural_point_zero natural_point_one natural_point_add natScale natScale_as_product)
 open GaussianRationalPowerAlgebra (commute_nested)
 open GaussianRationalSumAlgebra (qadd_associative qadd_swap_tail)
-open GaussianRationalCoefficientScaling (qmul_add)
-open GaussianRationalPolynomialBuffers (distribute_right)
+open GaussianRationalDistributivity (qmul_add qadd_mul)
 open GaussianReciprocalHorner (qmul_associative)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -67,14 +67,14 @@ theorem scaled (p p' V : PTm n) :
 /-- `p · V + p' · V = (p + p') · V`. -/
 theorem scaled_add (p p' V : PTm n) :
     Γ ⊢[PRAAx] qadd (qmul (signed p zero) V) (qmul (signed p' zero) V) ≐ qmul (signed (p + p') zero) V :=
-  (distribute_right _ _ _).eqSymm.eqTrans
+  (qadd_mul _ _ _).eqSymm.eqTrans
     (qmul_congr ((signed_add p zero p' zero).eqTrans (signed_congr_parts (.eqRefl _) (add_zero zero))) (.eqRefl V))
 
 theorem multiple_add (p p' V : PTm n) :
     Γ ⊢[PRAAx] qadd (multiple p V) (multiple p' V) ≐ multiple (p + p') V := scaled_add p p' V
 
 theorem zero_sum : Γ ⊢[PRAAx] qadd (qzero : PTm n) qzero ≐ qzero :=
-  GaussianRationalMonicReconstruction.zero_add_zero
+  qzero_add qzero qzero_canonical
 
 /-- A common Gaussian factor preserves the relation x + p y = q y. -/
 theorem scale_relation (c : PTm n) {x y p q : PTm n}

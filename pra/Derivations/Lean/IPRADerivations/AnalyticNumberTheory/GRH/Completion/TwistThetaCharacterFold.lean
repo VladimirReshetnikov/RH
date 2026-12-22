@@ -9,13 +9,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaCharacterFold
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalHorner (qadd qmul qzero)
-open GaussianRationalSyntheticDivision (qadd_congr qmul_congr)
+open GaussianRationalHorner (qmul)
+open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalConjugation (point)
 open GaussianRationalFiniteSum renaming sum → gsum, subst_sum → subst_gsum
 open GaussianRationalFubini (column)
-open RationalIntegerNormalization (normalize normalize_preserves_value)
-open RationalGaussianEmbedding (embed_congr embed_add embed_zero)
+open GaussianSignedPoint (signed_at)
 open TwistOddPartSquare (oddPart)
 open DyadicCharacterReflection (reflectedBody)
 open JacobiImprimitiveReflection (positiveBody negativeBody reflectedPositive reflectedNegative)
@@ -26,55 +25,7 @@ open TwistSquarePairIndex (pairSize leftIndex rightIndex)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem signed_add (p q u v : PTm n) :
-    Γ ⊢[PRAAx] qadd (signedPoint p q) (signedPoint u v) ≐ signedPoint (p+u) (q+v) := by
-  unfold signedPoint
-  refine (embed_add _ _).eqSymm.eqTrans (embed_congr ?_)
-  refine RationalFiniteSum.canonical_equal _ _ _ _ _ _ (RationalArithmetic.add_guard _ _)
-    (RationalNormalForm.normalize_well_formed _ _ (le_refl one))
-    (RationalRepresentations.represents_add _ _ _ _ _ _
-      (normalize_preserves_value _ _ (le_refl one)) (normalize_preserves_value _ _ (le_refl one)))
-    (normalize_preserves_value _ _ (le_refl one)) (by ipra_le 0) (le_refl one) ?_
-  apply ZT.derive
-  simp
-  exact (ZT.toZ_add (Γ := Γ) ⟨p, q⟩ ⟨u, v⟩).symm
-
-private def signedBody (p q : PTm 2) : PTm 2 := signedPoint p q
-
-private theorem signed_at (p q : PTm 2) (i x : PTm n) :
-    inst2 (signedBody p q) i x = signedPoint (inst2 p i x) (inst2 q i x) := by
-  simp only [signedBody, inst2, subst_signedPoint]
-
-private def sumLaw (p q : PTm 2) (X x : PTm n) : Fm PTm n :=
-  gsum (signedBody p q) X x ≐ signedPoint (ap2 (sumF p) X x) (ap2 (sumF q) X x)
-
-ipra_subst sumLaw [subst_ap2]
-
-private theorem signed_sum_zero (p q : PTm 2) (x : PTm n) : Γ ⊢[PRAAx] sumLaw p q zero x := by
-  unfold sumLaw
-  ipra_rw [GaussianRationalFiniteSum.sum_zero (signedBody p q) x, sum_zero p x, sum_zero q x]
-  exact (embed_zero (Γ := Γ)).eqSymm
-
-private theorem signed_sum_step (p q : PTm 2) (X x : PTm n) (ih : Γ ⊢[PRAAx] sumLaw p q X x) :
-    Γ ⊢[PRAAx] sumLaw p q (succ X) x := by
-  unfold sumLaw at ih ⊢
-  have step := GaussianRationalFiniteSum.sum_succ (Γ := Γ) (signedBody p q) X x
-  rw [signed_at] at step
-  refine step.eqTrans ((qadd_congr ih (.eqRefl _)).eqTrans ((signed_add _ _ _ _).eqTrans ?_))
-  ipra_rw [sum_succ p X x, sum_succ q X x]
-
-private theorem signed_sum (p q : PTm 2) (X x : PTm n) : Γ ⊢[PRAAx] sumLaw p q X x := by
-  have all : Γ ⊢[PRAAx] .all (sumLaw p q (var 0) (Syn.shift x)) := by
-    ipra_qfind [subst_sumLaw]
-    · exact signed_sum_zero p q x
-    · exact signed_sum_step p q (var 0) (Syn.shift x) Prf.hyp0
-  simpa only [subst_sumLaw, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using all.allE X
-
-/-- Summing literal signed Gaussian points retains the separate exact
-natural sums of the positive and negative parts. -/
-theorem signed_prefix (p q : PTm 2) (N x : PTm n) :
-    Γ ⊢[PRAAx] gsum (signedPoint p q) N x ≐ signedPoint (ap2 (sumF p) N x) (ap2 (sumF q) N x) :=
-  signed_sum p q N x
+export GaussianSignedPoint (signed_prefix)
 
 /-- The coefficient product uses the original unshifted input slots. -/
 def coefficient (f : PTm 2) (N j x : PTm n) : PTm n :=
@@ -106,7 +57,7 @@ private theorem column_at (f : PTm 2) (N X j x : PTm n) :
   let q := reflectedBody negativeBody
   let data := pairT X (pairT m m)
   unfold pairWeight
-  refine Prf.eqTrans ?_ (qmul_congr (.eqRefl (coefficient f N j x)) (signed_sum p q X data))
+  refine Prf.eqTrans ?_ (qmul_congr (.eqRefl (coefficient f N j x)) (signed_prefix p q X data))
   ipra_qsum_congr using [subst_familyData, subst_coefficient, subst_pairT, subst_ap2,
     TwistSquarePairIndex.subst_leftIndex, TwistSquarePairIndex.subst_rightIndex, oddPart]
   let M := Syn.shift N

@@ -1,4 +1,4 @@
-import IPRADerivations.Analysis.RationalArithmetic.Embeddings.RationalGaussianEmbedding
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianSignedScalar
 
 /-! Embed the signed difference of two natural terms as a real Gaussian
 rational with denominator one. Its magnitude is the absolute difference. -/
@@ -11,9 +11,12 @@ open_ipra
 open LeanProofs.IPRA.IntOrder (zabs zabs_sq)
 open ComplexLogarithmRemainder (normSq normSq_code)
 open GaussianRationalHorner (qmul represents)
+open GaussianRationalSyntheticDivision (qmul_congr)
+open GaussianSignedScalar
+  renaming signed → integerScalar, signed_mul → integerScalar_mul, signed_sum → integerScalar_sum
 open GaussianRationalMetric (bounded bounded_of_same_denominator)
 open RationalIntegerNormalization (normalize subst_normalize normalize_preserves_value)
-open RationalGaussianEmbedding (embed subst_embed embed_congr embed_multiply native
+open RationalGaussianEmbedding (embed subst_embed embed_congr native
   embed_from_representation)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -23,19 +26,28 @@ def signedPoint (p q : PTm n) : PTm n := embed (normalize (⟨p, q⟩ : ZT n) on
 
 ipra_subst signedPoint [ZT.subst]
 
+/-- Normalization at denominator one gives the integer scalar code. -/
+theorem signed_point_code (p q : PTm n) : Γ ⊢[PRAAx] signedPoint p q ≐ integerScalar p q :=
+  embed_congr (RationalSignedInteger.normalize_one ⟨p, q⟩)
+
 theorem signed_mul (p q u v : PTm n) :
     Γ ⊢[PRAAx] qmul (signedPoint p q) (signedPoint u v) ≐
-      signedPoint (p*u+q*v) (p*v+q*u) := by
-  unfold signedPoint
-  refine (embed_multiply _ _).eqSymm.eqTrans (embed_congr ?_)
-  refine RationalFiniteSum.canonical_equal _ _ _ _ _ _ (RationalArithmetic.multiply_guard _ _)
-    (RationalNormalForm.normalize_well_formed _ _ (le_refl one))
-    (RationalRepresentations.represents_multiply _ _ _ _ _ _
-      (normalize_preserves_value _ _ (le_refl one)) (normalize_preserves_value _ _ (le_refl one)))
-    (normalize_preserves_value _ _ (le_refl one)) (by ipra_le 0) (le_refl one) ?_
-  apply ZT.derive
-  simp
-  exact (ZT.toZ_mul (Γ := Γ) ⟨p, q⟩ ⟨u, v⟩).symm
+      signedPoint (p*u+q*v) (p*v+q*u) :=
+  (qmul_congr (signed_point_code p q) (signed_point_code u v)).eqTrans
+    ((integerScalar_mul p q u v).eqTrans (signed_point_code _ _).eqSymm)
+
+theorem signed_at (p q : PTm 2) (i x : PTm n) :
+    inst2 (signedPoint p q) i x = signedPoint (inst2 p i x) (inst2 q i x) := by
+  simp only [inst2, subst_signedPoint]
+
+/-- Summing literal signed Gaussian points retains the separate exact
+natural sums of the positive and negative parts. -/
+theorem signed_prefix (p q : PTm 2) (N x : PTm n) :
+    Γ ⊢[PRAAx] GaussianRationalFiniteSum.sum (signedPoint p q) N x ≐
+      signedPoint (ap2 (sumF p) N x) (ap2 (sumF q) N x) := by
+  refine (integerScalar_sum (signedPoint p q) p q N x x (.allI (.impI ?_))).eqTrans (signed_point_code _ _).eqSymm
+  rw [signed_at]
+  exact signed_point_code _ _
 
 theorem signed_represents (p q : PTm n) :
     Γ ⊢[PRAAx] represents (signedPoint p q) (native (⟨p, q⟩ : ZT n)) one :=

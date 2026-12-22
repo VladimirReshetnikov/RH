@@ -13,6 +13,9 @@ when its imaginary part vanishes and its real denominator is one.
 The [signed point](Embeddings/GaussianSignedPoint.lean) represents the
 integer `p − q` on the real axis. The theorem `signed_mul` multiplies
 two such points, and `signed_point_bound` bounds the norm by `|p − q|`.
+The theorem `signed_point_code` identifies this point with the
+[integer scalar](Embeddings/GaussianSignedScalar.lean) for the same pair.
+Consequently, `signed_prefix` can sum the two natural parts independently.
 [Signed products](Embeddings/GaussianSignedProducts.lean) track divisibility.
 [Coprime cancellation](PrimeDivisibility/GaussianIntegerDescent.lean) recovers
 integrality from a positive multiple. For an integer divisible locally by

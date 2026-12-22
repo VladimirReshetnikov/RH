@@ -9,13 +9,12 @@ set_option maxHeartbeats 400000
 namespace LeanProofs.IPRA.Analysis.GaussianSignedProducts
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionSignedScalar
-  (signed signed_congr signed_mul code_numerator code_denominator recode_code)
+open LeanProofs.IPRA.Analysis.GaussianSignedScalar
+  (signed signed_congr signed_mul recode_code)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_add' dvd_mul' dvd_sub')
 open GaussianRationalHorner (qmul)
 open GaussianRationalSyntheticDivision (qmul_congr)
-open RationalGaussianEmbedding (rational_cross rational_equal_of_embed)
-open RationalIntegerNormalization (integerCode)
+export LeanProofs.IPRA.Analysis.GaussianSignedScalar (signed_balance)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -23,17 +22,6 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 theorem signed_parts (a b : PTm n) :
     Γ ⊢[PRAAx] fstT (fstT (signed a b)) ≐ pairT (monus a b) (monus b a) :=
   (congrFst ((fst_pair _ _).eqTrans (recode_code _))).eqTrans (fst_pair _ _)
-
-/-- Two signed codes are equal only if the two differences agree. -/
-theorem signed_balance {a b c d : PTm n} (h : Γ ⊢[PRAAx] signed a b ≐ signed c d) :
-    Γ ⊢[PRAAx] a + d ≐ c + b := by
-  let x : ZT n := ⟨a, b⟩
-  let y : ZT n := ⟨c, d⟩
-  have eq := rational_equal_of_embed (integerCode x) (integerCode y) h
-  apply ZT.derive (u := x) (v := y)
-  simpa [ZT.toZ_eq (code_numerator (Γ := Γ) x), ZT.toZ_eq (code_numerator (Γ := Γ) y),
-    natEq (code_denominator (Γ := Γ) x), natEq (code_denominator (Γ := Γ) y)] using
-    ZT.toZ_eq (rational_cross _ _ eq)
 
 variable {K c e p a b : PTm n}
 
