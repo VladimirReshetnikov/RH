@@ -2,12 +2,17 @@ import IPRADerivations.Core.Fubini
 import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Core.SumLemmas
 
-/-! Exchange the finite prime and place sums when each prime row has
-a separate parameter record and scalar logarithm. -/
+/-!
+# Finite sums with a weight and parameter for each row
+
+For each row `p`, evaluate the inner sum with parameter `data(p,y)`
+and multiply it by the row weight `w(p,y)`. The same total can be
+computed by summing columns first.
+-/
 
 set_option autoImplicit false
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalPrimeGainTranspose
+namespace LeanProofs.IPRA.WeightedFubini
 
 open_ipra
 
@@ -28,22 +33,28 @@ theorem row_sum (f data w : PTm 2) (p Q y : PTm n) :
   refine sum_scale_bounded (rowB (matrix f data w)) f Q (inst2 w p y) (inst2 data p y) (pairT p y) ?_
   ipra_enter [_inside]
   rw [inst2_rowB,entry]
-  let Δ := lt (var 0) (Syn.shift Q)::Γ.map Fm.shift
-  have pRead := fst_pair (Γ := Δ) (Syn.shift p) (Syn.shift y)
-  have yRead := snd_pair (Γ := Δ) (Syn.shift p) (Syn.shift y)
-  exact (mul_comm _ _).eqTrans
-    (congrMul (congrInst2 w pRead yRead)
-      (congrInst2 f (.eqRefl (var 0)) (congrInst2 data pRead yRead)))
+  refine (mul_comm _ _).eqTrans ?_
+  exact congrMul (congrInst2 w (fst_pair _ _) (snd_pair _ _))
+    (congrInst2 f (.eqRefl _) (congrInst2 data (fst_pair _ _) (snd_pair _ _)))
 
-/-- Read the place-first representation of the weighted prime sum. -/
-def placeFirst (f data w : PTm 2) (N Q y : PTm n) :=
+/-- Read the weighted sum in column order. -/
+def columnFirst (f data w : PTm 2) (N Q y : PTm n) :=
   ap2 (sumF (pB (matrix f data w))) Q (pairT N y)
 
 theorem exchange (f data w : PTm 2) (N Q y : PTm n) :
-    Γ ⊢[PRAAx] ap2 (sumF (oB (matrix f data w))) N (pairT Q y) ≐ placeFirst f data w N Q y :=
+    Γ ⊢[PRAAx] ap2 (sumF (oB (matrix f data w))) N (pairT Q y) ≐ columnFirst f data w N Q y :=
   fubini (matrix f data w) N Q y
 
 #print axioms row_sum
 #print axioms exchange
 
+end LeanProofs.IPRA.WeightedFubini
+
+namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalPrimeGainTranspose
+export LeanProofs.IPRA.WeightedFubini
+  (matrix entry row_sum exchange)
+open_ipra
+
+abbrev placeFirst {n : ℕ} (f data w : PTm 2) (N Q y : PTm n) :=
+  WeightedFubini.columnFirst f data w N Q y
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalPrimeGainTranspose

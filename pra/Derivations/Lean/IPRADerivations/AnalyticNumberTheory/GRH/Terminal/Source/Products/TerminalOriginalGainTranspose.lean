@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalPrimeGainTranspose
+import IPRADerivations.Core.WeightedFubini
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalPrimeWeightSupport
 
 /-! The weighted gain of the literal valuation rows is the sum of
@@ -13,7 +13,7 @@ open_ipra
 open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 open TerminalOriginalPrimeExponent (SourceData)
 open TerminalOriginalPrimeGainSum (aBody totalBody data subst_data gainNumerator)
-open TerminalPrimeGainTranspose (placeFirst row_sum exchange)
+open LeanProofs.IPRA.WeightedFubini (columnFirst row_sum exchange)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -38,10 +38,10 @@ theorem total_at (s : SourceData) (p y : PTm n) :
     Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
 
 def classOne (s : SourceData) (w : PTm 2) (N y : PTm n) :=
-  placeFirst aBody (aParameters s) w N (scalarAt s.conductor y) y
+  columnFirst aBody (aParameters s) w N (scalarAt s.conductor y) y
 
 def allUnits (s : SourceData) (w : PTm 2) (N y : PTm n) :=
-  placeFirst totalBody (totalParameters s) w N (scalarAt s.conductor y) y
+  columnFirst totalBody (totalParameters s) w N (scalarAt s.conductor y) y
 
 /-- The exact two place sums at the literal exponent denominator.
 The weight can use any independent prime-log observation. -/
@@ -52,8 +52,8 @@ theorem transpose (s : SourceData) (w : PTm 2) (N y : PTm n) :
     Γ ⊢[PRAAx] ap2 (sumF (s.signed.pos*w)) N y ≐ (F*F)*m*(classOne s w N y+k*allUnits s w N y) := by
   intro F m k
   let Q := scalarAt s.conductor y
-  let a := oB (TerminalPrimeGainTranspose.matrix aBody (aParameters s) w)
-  let b := oB (TerminalPrimeGainTranspose.matrix totalBody (totalParameters s) w)
+  let a := oB (WeightedFubini.matrix aBody (aParameters s) w)
+  let b := oB (WeightedFubini.matrix totalBody (totalParameters s) w)
   have rows : Γ ⊢[PRAAx] ap2 (sumF (s.signed.pos*w)) N y ≐ (F*F)*m*
       (ap2 (sumF a) N (pairT Q y)+k*ap2 (sumF b) N (pairT Q y)) := by
     ipra_sum_lin on N [_inside] using [Q,F,m,k,subst_scalarAt]

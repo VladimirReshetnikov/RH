@@ -1,21 +1,26 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalGainPrimePowerFold
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalPrimeGainTranspose
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mangoldt.PrimePowerFold
+import IPRADerivations.Core.WeightedFubini
 
-/-! Transpose the literal finite weighted Mangoldt sum to the
-bounded prime and exponent box used for the original gains. -/
+/-!
+# Summing the weighted von Mangoldt function over prime powers
+
+For arbitrary weights `f` on natural numbers and `w` on primes, sum
+`f(j) * Λ_w(j)` over `j < N` by first choosing a prime `p < N` and
+then a positive exponent `e` with `p^e < N`.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 650000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalGainMangoldtFold
+namespace LeanProofs.IPRA.AnalyticNumberTheory.MangoldtFold
 
 open_ipra
-open LeanProofs.IPRA.Signum (sg sg_zero)
+open LeanProofs.IPRA.Signum (sg_zero)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val isP isP_01 prime_of_isP)
 open LeanProofs.IPRA.AnalyticNumberTheory.FactorVector (subst_isP)
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (ppI Lam lamB inst2_lam congrPpI)
 open LeanProofs.IPRA.Analysis.GaussianRootSchedule (binaryLength subst_binaryLength)
-open TerminalGainPrimePowerFold (denseBody powerBody)
+open PrimePowerFold (denseBody powerBody)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -55,7 +60,7 @@ private def logs (w : PTm 2) : PTm 2 :=
 
 private def packed : PTm 2 := pairT (var 0) (fstT (var 1))
 
-private def matrix (f w : PTm 2) : PTm 3 := TerminalPrimeGainTranspose.matrix (denseBody f) packed (logs w)
+private def matrix (f w : PTm 2) : PTm 3 := WeightedFubini.matrix (denseBody f) packed (logs w)
 
 private theorem log_at (w : PTm 2) (p y z : PTm n) :
     Γ ⊢[PRAAx] inst2 (logs w) p (pairT y z) ≐ isP p*inst2 w p z := by
@@ -72,9 +77,9 @@ private theorem data_at (p y z : PTm n) :
 private theorem matrix_at (f w : PTm 2) (p j y z : PTm n) :
     Γ ⊢[PRAAx] inst3 (matrix f w) p j (pairT y z) ≐ inst2 f j y*inst2 (lamB w) p (pairT j z) := by
   unfold matrix
-  rw [TerminalPrimeGainTranspose.entry]
+  rw [WeightedFubini.entry]
   have fRead := (congrInst2 (denseBody f) (.eqRefl j) (data_at (Γ := Γ) p y z)).eqTrans
-    (TerminalGainPrimePowerFold.dense_at f j p y)
+    (PrimePowerFold.dense_at f j p y)
   exact (congrMul fRead (log_at w p y z)).eqTrans
     ((by ipra_ring : Γ ⊢[PRAAx] (ppI p j*inst2 f j y)*(isP p*inst2 w p z) ≐
       inst2 f j y*((isP p*ppI p j)*inst2 w p z)).eqTrans
@@ -98,14 +103,10 @@ private theorem column_at (f w : PTm 2) (j N y z : PTm n) (inside : Γ ⊢[PRAAx
 def denseWeighted (f w : PTm 2) : PTm 2 :=
   inst2 f (var 0) (fstT (var 1))*Lam w (var 0) (sndT (var 1))
 
-private theorem dense_weighted_at (f w : PTm 2) (j y z : PTm n) :
+/-- Read the term of the dense sum at its integer index. -/
+theorem dense_weighted_at (f w : PTm 2) (j y z : PTm n) :
     Γ ⊢[PRAAx] inst2 (denseWeighted f w) j (pairT y z) ≐ inst2 f j y*Lam w j z := by
-  change Γ ⊢[PRAAx] Syn.subst ![j,pairT y z]
-    (inst2 f (var 0) (fstT (var 1))*Lam w (var 0) (sndT (var 1))) ≐ _
-  simp only [PTm.subst_mul,subst_inst2,Lam,subst_ap2,subst_fstT,subst_sndT,subst_pairT,
-    PTm.subst_succ,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
-  exact congrMul (congrInst2 f (.eqRefl _) (fst_pair y z))
-    (congrAp2 (sumF (lamB w)) (.eqRefl _) (congrPairT (.eqRefl _) (snd_pair y z)))
+  ipra_eval! [denseWeighted, Lam, subst_ap2, subst_pairT]
 
 def primeTerm (f w : PTm 2) (N p y z : PTm n) :=
   (isP p*inst2 w p z)*ap2 (sumF (powerBody f)) (binaryLength N) (pairT N (pairT p y))
@@ -128,7 +129,7 @@ theorem prime_weighted_at (f w : PTm 2) (N p y z : PTm n) :
 
 private theorem row_at (f w : PTm 2) (p N y z : PTm n) :
     Γ ⊢[PRAAx] inst2 (oB (matrix f w)) p (pairT N (pairT y z)) ≐ primeTerm f w N p y z := by
-  have row := TerminalPrimeGainTranspose.row_sum (Γ := Γ) (denseBody f) packed (logs w) p N (pairT y z)
+  have row := WeightedFubini.row_sum (Γ := Γ) (denseBody f) packed (logs w) p N (pairT y z)
   have packedRead := congrAp2 (sumF (denseBody f)) (.eqRefl N) (data_at (Γ := Γ) p y z)
   refine row.eqTrans ((congrMul (log_at w p y z) packedRead).eqTrans ?_)
   unfold primeTerm
@@ -137,10 +138,9 @@ private theorem row_at (f w : PTm 2) (p N y z : PTm n) :
     exact (mul_eq_zero_of_left (mul_eq_zero_of_left off)).eqTrans
       (mul_eq_zero_of_left (mul_eq_zero_of_left off)).eqSymm
   · ipra_branch active
-    exact congrMul (.eqRefl _) (TerminalGainPrimePowerFold.exchange f N p y (prime_of_isP active).andE₁)
+    exact congrMul (.eqRefl _) (PrimePowerFold.exchange f N p y (prime_of_isP active).andE₁)
 
-/-- Letting the prime index run first recovers the weighted original
-bounded exponent sum. The weight programs and cutoff are shared. -/
+/-- Reindex the weighted Mangoldt sum by prime and exponent with the same strict cutoff. -/
 theorem exchange (f w : PTm 2) (N y z : PTm n) :
     Γ ⊢[PRAAx] ap2 (sumF (denseWeighted f w)) N (pairT y z) ≐
       ap2 (sumF (primeWeighted f w)) N (pairT N (pairT y z)) := by
@@ -154,6 +154,12 @@ theorem exchange (f w : PTm 2) (N y z : PTm n) :
   exact (row_at f w _ (Syn.shift N) (Syn.shift y) (Syn.shift z)).eqTrans
     (prime_weighted_at f w _ _ _ _).eqSymm
 
+#print axioms dense_weighted_at
 #print axioms exchange
 
+end LeanProofs.IPRA.AnalyticNumberTheory.MangoldtFold
+
+namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalGainMangoldtFold
+export LeanProofs.IPRA.AnalyticNumberTheory.MangoldtFold
+  (denseWeighted primeTerm subst_primeTerm primeWeighted prime_weighted_at exchange)
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalGainMangoldtFold

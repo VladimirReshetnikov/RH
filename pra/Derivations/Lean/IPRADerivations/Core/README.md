@@ -182,6 +182,23 @@ identity for a fresh bound first. The
 [kernel and image exponent sums](../Analysis/LinearAlgebra/Local/RationalLocalModuleLength.lean)
 use this pattern in `kerExpSum_add_imExpSum`.
 
+### Exchanging weighted finite sums
+
+For a rectangular array in which each row has its own parameter and
+weight, [`WeightedFubini.matrix`](WeightedFubini.lean) has entry
+`f(j, data(p,y)) * w(p,y)` at row `p` and column `j`.
+Use `row_sum` to pull the weight out of one row. The `exchange`
+theorem identifies the sum of rows with `columnFirst`, so the two
+ways of evaluating the array give
+
+```text
+Σ p<N, w(p,y) * (Σ j<Q, f(j, data(p,y)))
+  = Σ j<Q, Σ p<N, f(j, data(p,y)) * w(p,y).
+```
+
+The [weighted Mangoldt proof](../AnalyticNumberTheory/ArithmeticFunctions/Mangoldt/MangoldtFold.lean)
+uses the row weight to select primes and the column index to run over integers.
+
 ## Rewriting recursive expressions
 
 [`ipra_rw`](RewriteTactics.lean) can infer the arguments of a rewrite rule.
@@ -253,7 +270,7 @@ remaining argument equalities yourself, use `ipra_eval`. See the
 - **Calculus helpers & headers:** `Basic.lean`, [`Conjunction.lean`](Conjunction.lean) (`ipra_and`), `Header.lean` (`open_ipra`, `export_ipra`), `CommonLemmas.lean`, `Definitions.lean` (`toPR`, primitive recursion, sums, products, powers, factorials), `Evaluation.lean` (numeral completeness).
 - **Algebraic reflection:** `Semiring.lean`, `Quotient.lean` (`Q Γ`), `Integers.lean` (`ZT`, `Groth (Q Γ)`, [substitution under a signed shift](SignedShift.lean)), [`IntegerEquality.lean`](IntegerEquality.lean) (equality on signed terms), `IntCancel.lean`, `Tactic.lean` (`ipra_ring`), [finite integer sums and signs](IntegerFiniteSums.lean), `LinearAlgebra.lean`, `PolynomialImplications.lean` (`ipra_poly`), `PolynomialInequalities.lean` (`ipra_cone`).
 - **Order, arithmetic, and number-theoretic primitives:** `Monus.lean`, `Signum.lean`, `Order.lean`, [`OffsetOrder.lean`](OffsetOrder.lean), `IntOrder.lean`, [`IntegerBounds.lean`](IntegerBounds.lean), `Pairing.lean` (`isqrt`, pairing, simultaneous recursion), `Powers.lean`, `Parity.lean`, `ParityArith.lean`, `Division.lean`, `Gcd.lean`, `Bezout.lean`, `EuclidLemma.lean`, `Search.lean`, `SearchParameters.lean`, `Pigeonhole.lean`, `Permutation.lean`.
-- **Bounded sums, products, and descent:** `Sums.lean`, `BoundedSums.lean`, `MultiSums.lean`, `SumLemmas.lean`, [PairedData.lean](PairedData.lean), `SumReflect.lean`, `Fubini.lean`, `SquareLayers.lean`, `BlockSum.lean`, `BlockRepeat.lean`, `ProdLemmas.lean`, `SumOrder.lean`, [`ScaledSumOrder.lean`](ScaledSumOrder.lean), `Telescoping.lean`, `SumSplit.lean`, `SumPalindrome.lean`, `Reindex.lean`, `Descent.lean`, `DescentEx.lean`, `ClockedDescent.lean`, `SelectedProductMargin.lean`, `SelectedRatioProductMargin.lean`.
+- **Bounded sums, products, and descent:** `Sums.lean`, `BoundedSums.lean`, `MultiSums.lean`, `SumLemmas.lean`, [PairedData.lean](PairedData.lean), `SumReflect.lean`, `Fubini.lean`, [`WeightedFubini.lean`](WeightedFubini.lean), `SquareLayers.lean`, `BlockSum.lean`, `BlockRepeat.lean`, `ProdLemmas.lean`, `SumOrder.lean`, [`ScaledSumOrder.lean`](ScaledSumOrder.lean), `Telescoping.lean`, `SumSplit.lean`, `SumPalindrome.lean`, `Reindex.lean`, `Descent.lean`, `DescentEx.lean`, `ClockedDescent.lean`, `SelectedProductMargin.lean`, `SelectedRatioProductMargin.lean`.
 - **Certificates and proof-producing tactics:** `OrderCertificates.lean` (`ipra_le`), `IntCertificates.lean` (`ipra_zle`), `CertificateAttr.lean` (`ipra_defs`), `LinearCombination.lean` (`ipra_lc`), `CertificateTactics.lean`, `CongruenceTactic.lean` (`ipra_congr_app`, `ipra_congr`), `SubstCommand.lean` (`ipra_subst`), `InductionTactic.lean` (`ipra_ind`, `ipra_qfind`), `AlgebraTactics.lean`, `BinderTactics.lean`, `EvalTactics.lean`, `InductTactics.lean`, `LogicTactics.lean`, `OrderTactics.lean`, `RewriteTactics.lean`, `SumTactics.lean`.
 
 When writing a tactic that works on iPRA derivations,

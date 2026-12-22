@@ -1,13 +1,17 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalLocalPrimeGain
+import IPRADerivations.Analysis.Polynomials.RootFinding.Adequacy.GaussianRootSchedule
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mangoldt.WeightedMangoldt
 import IPRADerivations.Core.BinderTactics
 
-/-! Decode the finite natural Mangoldt support into the prime and
-exponent addresses of the local gain. -/
+/-!
+# Positive powers in the support of the weighted von Mangoldt function
+
+For every base `p ≥ 2`, the only possible exponent of a positive power
+`j = p^e` is `val p j`. The factor `sg e` excludes the zeroth power.
+-/
 
 set_option autoImplicit false
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalGainPrimePowerAddress
+namespace LeanProofs.IPRA.AnalyticNumberTheory.PrimePowerAddress
 
 open_ipra
 open LeanProofs.IPRA.Signum (sg)
@@ -18,8 +22,7 @@ open LeanProofs.IPRA.Analysis.GaussianRootSchedule (binaryLength binary_length_c
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-/-- The power coordinate is unique, with the original positive
-exponent mask retained. -/
+/-- A positive exponent contributes exactly when it is the valuation and the power test succeeds. -/
 theorem delta (p j e : PTm n) (hp : Γ ⊢[PRAAx] le two p) :
     Γ ⊢[PRAAx] sg e*eqb (pw p e) j ≐ ppI p j*eqb e (val p j) := by
   refine .orE (eq_or_ne e (val p j)) ?_ ?_
@@ -32,8 +35,7 @@ theorem delta (p j e : PTm n) (hp : Γ ⊢[PRAAx] le two p) :
     ipra_enter [hit] with [wrong,hp]
     exact wrong.impE ((val_pw e hp).eqSymm.eqTrans (congrVal (.eqRefl p) hit))
 
-/-- If the positive prime power lies below the far cutoff, its
-exponent occurs in the actual finite valuation sum. -/
+/-- Every power below the cutoff has exponent below its binary length. -/
 theorem exponent_lt (p e N : PTm n) (hp : Γ ⊢[PRAAx] le two p)
     (inside : Γ ⊢[PRAAx] lt (pw p e) N) :
     Γ ⊢[PRAAx] lt e (binaryLength N) := by
@@ -46,4 +48,9 @@ theorem exponent_lt (p e N : PTm n) (hp : Γ ⊢[PRAAx] le two p)
 #print axioms delta
 #print axioms exponent_lt
 
+end LeanProofs.IPRA.AnalyticNumberTheory.PrimePowerAddress
+
+namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalGainPrimePowerAddress
+export LeanProofs.IPRA.AnalyticNumberTheory.PrimePowerAddress
+  (delta exponent_lt)
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalGainPrimePowerAddress

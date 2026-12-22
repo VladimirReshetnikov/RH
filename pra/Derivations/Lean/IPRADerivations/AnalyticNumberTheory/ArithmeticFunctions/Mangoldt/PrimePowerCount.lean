@@ -1,14 +1,18 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalGainPrimePowerAddress
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mangoldt.PrimePowerAddress
 import IPRADerivations.Core.Fubini
 import IPRADerivations.Core.EvalTactics
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.EulerProduct
 
-/-! A dense Mangoldt index contributes once if it is a positive
-power of the current prime, using the bounded exponent column. -/
+/-!
+# Counting positive powers below a cutoff
+
+For `j < N`, summing the indicators of `j = p^e` over positive exponents
+below `binaryLength N` gives the support indicator `ppI p j`.
+-/
 
 set_option autoImplicit false
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalGainPrimePowerCount
+namespace LeanProofs.IPRA.AnalyticNumberTheory.PrimePowerCount
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.EulerProduct (eqb_comm')
@@ -16,7 +20,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val)
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (ppI)
 open LeanProofs.IPRA.Analysis.GaussianRootSchedule (binaryLength binary_length_correct)
 open LeanProofs.IPRA.Signum (sg)
-open TerminalGainPrimePowerAddress (delta)
+open PrimePowerAddress (delta)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -54,4 +58,9 @@ theorem count (p j N : PTm n) (hp : Γ ⊢[PRAAx] le two p) (inside : Γ ⊢[PRA
 
 #print axioms count
 
+end LeanProofs.IPRA.AnalyticNumberTheory.PrimePowerCount
+
+namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalGainPrimePowerCount
+export LeanProofs.IPRA.AnalyticNumberTheory.PrimePowerCount
+  (address subst_address body entry count)
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalGainPrimePowerCount

@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalGainPlaceFold
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalPrimeGainTranspose
+import IPRADerivations.Core.WeightedFubini
 
 /-! Convert a weighted determinant gain column at a fixed source
 place to its original dense prime sum. -/
@@ -42,9 +42,9 @@ theorem as_dense (f pData w h : PTm 2) (C d Q places x N b Y τ y z : PTm n)
         Syn.shift C*localSum (Syn.shift N)
           (data (Syn.shift d) (var 0) (Syn.shift Q) (Syn.shift places) (Syn.shift x) (Syn.shift N) (Syn.shift b))
           (Syn.shift Y) (Syn.shift τ)))) :
-    Γ ⊢[PRAAx] inst2 (pB (TerminalPrimeGainTranspose.matrix f pData w)) τ (pairT N y) ≐
+    Γ ⊢[PRAAx] inst2 (pB (WeightedFubini.matrix f pData w)) τ (pairT N y) ≐
       C*value h d Q places x N b Y τ z := by
-  let A := TerminalPrimeGainTranspose.matrix f pData w
+  let A := WeightedFubini.matrix f pData w
   let x' := pairT (parameters d Q places x N b Y τ) z
   refine (pB_at A τ N y).eqTrans ?_
   have scaled := sum_scale_bounded (Γ := Γ) (colB A) (sourceBody h) N C x' (pairT τ y) (by
@@ -54,7 +54,7 @@ theorem as_dense (f pData w h : PTm 2) (C d Q places x N b Y τ y z : PTm n)
     let p : PTm (n+1) := var 0
     rw [inst2_colB]
     have input := congrInst3 A (.eqRefl p) (fst_pair (Γ := Δ) (sh τ) (sh y)) (snd_pair (sh τ) (sh y))
-    have matrixRead := TerminalPrimeGainTranspose.entry f pData w p (sh τ) (sh y)
+    have matrixRead := WeightedFubini.entry f pData w p (sh τ) (sh y)
     have first := read.allOpen.wk.impE inside
     have second := (show Γ ⊢[PRAAx] weights w h N y z from logs).allOpen.wk.impE inside
     have src := source_body_at (Γ := Δ) h (sh d) p (sh Q) (sh places) (sh x) (sh N) (sh b) (sh Y) (sh τ) (sh z)

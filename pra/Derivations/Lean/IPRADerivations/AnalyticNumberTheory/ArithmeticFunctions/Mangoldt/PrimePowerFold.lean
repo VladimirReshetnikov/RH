@@ -1,20 +1,25 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalGainPrimePowerCount
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mangoldt.PrimePowerCount
 import IPRADerivations.Core.SumTactics
 
-/-! Read a finite dense prime-power sum as the bounded exponent
-sum, retaining its exact cutoff mask. -/
+/-!
+# Reindexing a weighted sum over positive powers
+
+For a fixed base `p ≥ 2`, replace the sum over `j < N` weighted by
+`ppI p j` with a sum over exponents `e < binaryLength N`. Keep the
+test `p^e < N` since the bound on the exponent alone need not imply it.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 500000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalGainPrimePowerFold
+namespace LeanProofs.IPRA.AnalyticNumberTheory.PrimePowerFold
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val)
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (ppI)
 open LeanProofs.IPRA.Analysis.GaussianRootSchedule (binaryLength subst_binaryLength)
 open LeanProofs.IPRA.Signum (sg sg_zero)
-open TerminalGainPrimePowerCount (address subst_address body count)
+open PrimePowerCount (address subst_address body count)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -48,7 +53,7 @@ private theorem row_at (f : PTm 2) (j N p y : PTm n)
       exact (congrInst3 (matrix f) (fst_pair (Γ := Δ) j' (pairT p' y')) (.eqRefl _)
         (snd_pair j' (pairT p' y'))).eqTrans
         ((matrix_at f j' (var 0) p' y').eqTrans
-          ((mul_comm _ _).eqTrans (congrMul (.eqRefl _) (TerminalGainPrimePowerCount.entry p' j' (var 0)).eqSymm))))
+          ((mul_comm _ _).eqTrans (congrMul (.eqRefl _) (PrimePowerCount.entry p' j' (var 0)).eqSymm))))
   exact integral.eqTrans ((congrMul (.eqRefl _) (count p j N hp inside)).eqTrans (mul_comm _ _))
 
 private def powerTerm (f : PTm 2) (N p e y : PTm n) :=
@@ -118,8 +123,7 @@ theorem power_at (f : PTm 2) (e N p y : PTm n) :
     with [fst_pair N (pairT p y),(congrFst tail).eqTrans (fst_pair p y),.eqRefl e,
       (congrSnd tail).eqTrans (snd_pair p y)] using [subst_powerTerm]
 
-/-- For a fixed prime, the dense weighted Mangoldt factor can be
-summed over its bounded original exponent witnesses. -/
+/-- Reindex a finite sum on positive powers of any base at least two. -/
 theorem exchange (f : PTm 2) (N p y : PTm n) (hp : Γ ⊢[PRAAx] le two p) :
     Γ ⊢[PRAAx] ap2 (sumF (denseBody f)) N (pairT p y) ≐
       ap2 (sumF (powerBody f)) (binaryLength N) (pairT N (pairT p y)) := by
@@ -135,4 +139,9 @@ theorem exchange (f : PTm 2) (N p y : PTm n) (hp : Γ ⊢[PRAAx] le two p) :
 
 #print axioms exchange
 
+end LeanProofs.IPRA.AnalyticNumberTheory.PrimePowerFold
+
+namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalGainPrimePowerFold
+export LeanProofs.IPRA.AnalyticNumberTheory.PrimePowerFold
+  (subst_powerTerm denseBody powerBody dense_at power_at exchange)
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalGainPrimePowerFold

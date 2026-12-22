@@ -1,6 +1,6 @@
 import IPRADerivations.Foundations.GcdSubstitution
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalGainPlaceArithmetic
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalGainMangoldtFold
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mangoldt.MangoldtFold
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalOriginalPrimeGainSum
 import IPRADerivations.Core.EvalTactics
 
@@ -17,11 +17,11 @@ open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.Analysis.GaussianRootSchedule (binaryLength subst_binaryLength)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (isP isP_01 prime_of_isP)
 open LeanProofs.IPRA.AnalyticNumberTheory.FactorVector (subst_isP)
-open TerminalOriginalPrimeGain (partnerAt selected)
-open TerminalOriginalPrimeGainSum (data subst_data placeData subst_placeData localSum subst_localSum powerBody)
+open TerminalOriginalPrimeGain (partnerAt)
+open TerminalOriginalPrimeGainSum (data subst_data placeData subst_placeData localSum subst_localSum)
 open TerminalGainPlaceArithmetic (denseTerm source_at)
 open TerminalGainMangoldtFold (denseWeighted primeWeighted primeTerm prime_weighted_at)
-open PrimeRemainderPlaceWeights (placeWeight subst_placeWeight)
+open PrimeRemainderPlaceWeights (subst_placeWeight)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

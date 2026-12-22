@@ -19,12 +19,10 @@ open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (Lam)
 open PrimeRemainderPlaceWeights (placeWeight offWeight subst_placeWeight)
 open TerminalOriginalPrimeGain (partnerAt selected)
 open TerminalOriginalPrimeGainSum (subst_selected)
-open TerminalGainMangoldtFold (denseWeighted)
+open LeanProofs.IPRA.AnalyticNumberTheory.MangoldtFold (denseWeighted dense_weighted_at)
 open TerminalGainPlaceColumn (value)
 open TerminalGainPlaceCorrection (clipped)
 open TerminalGainPlaceFold (denseBody dense_at parameters subst_parameters)
-open private dense_weighted_at from
-  IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalGainMangoldtFold
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
