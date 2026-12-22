@@ -3391,6 +3391,14 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullDirectedCredits`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullDirectedCredits.lean) | `totalCredit` sums the factorial weights of all savings or all surcharges. `stageHeight` sums all heights before marking and the extra higher-column counts. |
 | [`GRH/Completion/TerminalNullDirectedBound`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullDirectedBound.lean) | `positive_fee_bound` sums the gain and both adjustments over the directed matrix at bounded exponents with a common rate. The geometric sum multiplies the total stage height. |
 | [`GRH/Completion/TerminalNullFeeSplit`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullFeeSplit.lean) | `full_fees` separates gap zero from the unit-stride fees without any permutation hypothesis. `full_zero_le` bounds the separated term before multiplication by `p^J`. |
+| [`Analysis/Exponential/FiniteSeries/Graded/WeightedSelector`](Lean/IPRADerivations/Analysis/Exponential/FiniteSeries/Graded/WeightedSelector.lean) | `net_allowance` combines the weighted sum, geometric bound, degree and fee comparisons into one signed numerator. `weighted_selector` rounds it on a positive scale independent of the clearing power. |
+| [`GRH/Completion/TerminalNullStageTotals`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullStageTotals.lean) | `box_row_at` reads the total height at a site, including the singletons. `column_row_at` counts its columns of height greater than one. |
+| [`GRH/Completion/TerminalNullStageHeightSplit`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullStageHeightSplit.lean) | `stage_height_split` expresses the constant term in the directed estimate as the sum of the box total and the number of higher columns. |
+| [`GRH/Completion/TerminalNullPrimeRates`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeRates.lean) | `inert_rates` and `ramified_rates` give the positive-gap rates. `inert_factor` and `ramified_factor` bound the geometric sum after scaling by the corresponding rate. |
+| [`GRH/Completion/TerminalNullPrimeSelector`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeSelector.lean) | `stage_selector` bounds the signed selector ceiling below by a rounded expression in the original prime gain, the mark saving, the corrections and the column counts. |
+| [`GRH/Completion/TerminalNullPrimeSelectorCases`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeSelectorCases.lean) | `inert_stage_selector` uses the odd gaps. `ramified_stage_selector` uses the full gap list for the fees and charges its zero column separately. |
+| [`GRH/Completion/TerminalNullCouplingThetaCurveBranch`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveBranch.lean) | `CurveBranch` specifies the guard, gap list, length and stride shared by the curve equations and the prime calculation. |
+| [`GRH/Completion/TerminalNullPrimeStage`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStage.lean) | `PrimeStage.selector` proves the numerical lower bound for the computed selector ceiling from the arithmetic stage conditions and a degree at least the prescribed box total. |
 | [`GRH/Completion/TerminalNullChoicePrices`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoicePrices.lean) | Encode one pairing and h coordinate tests as a price list and compute its weight. |
 | [`GRH/Completion/TerminalNullChoiceTotal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceTotal.lean) | Show the scaled price blocks total the required deduction, including the unramified price case. |
 | [`GRH/Completion/TerminalNullChoiceCover`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceCover.lean) | Force a strict pairing or coordinate test on any underpaid edge once exempt edges have their ordinary charge. |
@@ -5589,11 +5597,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullCouplingThetaCurveDigits`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveDigits.lean) | Use the least digit count from the factorial estimate for the cutoff in both positive-degree curve expansions. |
 | [`GRH/Completion/TerminalNullCouplingThetaEquationUnique`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaEquationUnique.lean) | Identify all solutions of either reduced system with a common gap series at positive degree. |
 | [`GRH/Completion/TerminalNullCouplingThetaReducedRamified`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaReducedRamified.lean) | Construct the parameter and half-weighted square before substituting a row at an odd ramified prime. |
-| [`GRH/Completion/TerminalNullCouplingThetaReducedSeries`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaReducedSeries.lean) | Construct a solution of both reduced systems and identify every admissible exponent with its evaluated polynomial. |
+| [`GRH/Completion/TerminalNullCouplingThetaReducedSeries`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaReducedSeries.lean) | `equations_computed` uses the branch stride to evaluate both reduced equations. `equations_reduced_series` identifies the exponent in any admissible solution with this evaluation. |
 | [`GRH/Completion/TerminalNullCouplingThetaReducedInitial`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaReducedInitial.lean) | Establish the initial zeros of the reduced series, including all positive inert degrees through p. |
 | [`GRH/Completion/TerminalNullCouplingThetaFormSquare`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFormSquare.lean) | Bound the square of the actual network form below the cubic block, including after a common scalar action. |
 | [`GRH/Completion/TerminalNullCouplingThetaRamifiedForm`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedForm.lean) | Derive the diagonal and doubled positive gaps on any scaled network form from the recurrent parameter and corrected square equations. |
-| [`GRH/Completion/TerminalNullCouplingThetaCurveRow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveRow.lean) | Derive the individual projected form comparison from either pair of reduced curve equations at the same source row. |
+| [`GRH/Completion/TerminalNullCouplingThetaCurveRow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveRow.lean) | `shrink_of_curve_row` uses the common branch data to derive the projected form comparison from the reduced equations, support, vanishing and agreement of projections. |
 | [`GRH/Completion/TerminalNullCouplingThetaCurveInputs`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveInputs.lean) | Assemble all projected form equations from separate parameter and exponent witnesses at each term of the generated model. |
 | [`GRH/Completion/TerminalNullCouplingThetaCurveNetwork`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveNetwork.lean) | Compute the gap list, length, coefficient table and permutations of the curve network at the factorial digit cutoff. |
 | [`GRH/Completion/TerminalNullCouplingThetaCurveJet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveJet.lean) | Deduce the generated-model comparison from the two reduced curve equations, the source agreement, packet, integrality and normalized read. |
@@ -11840,6 +11848,62 @@ den p^J (columnGain + S′) + 2I N! directedFees
 
 This estimate retains both adjustments. It does not prove that
 the savings pay for all surcharges.
+
+#### A signed valuation bound for one prime stage
+
+At each site `s` write `A_s` for the order and `W_s` for the weight.
+With offsets `B,H` from the stage, [sum the rows](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullStageTotals.lean) to
+obtain the number of boxes `T₀` and the number of higher columns `T₁`.
+Their [sum](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullStageHeightSplit.lean) recovers the preceding `stageHeight`.
+
+```
+T₀ = Σ_s (A_s + m W_s + H)
+T₁ = Σ_s (W_s + B)
+T  = T₀ + T₁
+```
+
+A degree of `T₀` suffices. Write `G` for the original prime gain
+numerator of one lift, `S′,C′` for the weighted saving and surcharge
+above, and `δ` for `den`. Put `K = 2 N!`, `r = t+1` and `P = p^J`.
+The [curve branch](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveBranch.lean) fixes the gaps for the
+[projected row](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveRow.lean) and the stride for the
+[reduced series](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaReducedSeries.lean).
+Its [rate and geometric sum](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeRates.lean) use the following constants.
+
+| Branch | Gap list for fees | J | Denominator δ | Rate I | Scale κ |
+|---|---|---:|---:|---:|---:|
+| Inert | `1,3,…,2r−1` | `2r` | `p²−1` | `p²−1` | `p+1` |
+| Ramified | `0,1,…,r` | `r` | `2(p−1)` | `p−1` | `2` |
+
+For the positive gaps, put `R = Σ_e p^(J−e)` and let `L` be the directed
+fee sum. Then `I R ≤ (κ−1)P`. The [two branch calculations](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeSelectorCases.lean)
+give `fees ≤ P Z₀ + L`. Here `Z₀ = 0` in the inert branch and `Z₀ = φ(D) Z`
+in the ramified branch, using the per-site allowance `Z` from gap zero.
+For any degree `n ≥ T₀` the [weighted estimate](Lean/IPRADerivations/Analysis/Exponential/FiniteSeries/Graded/WeightedSelector.lean)
+and [stage calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeSelector.lean) give
+
+```
+δ P (G+S′) + K I L ≤ K I R T + δ P C′
+A = δ (G+S′) − δ C′ − K ((κ−1)T₁ + I Z₀)
+P A ≤ K (P (κ−1)n − I fees).
+```
+
+The numerator `A` may be negative. [Cross multiplication](Lean/IPRADerivations/Foundations/SignedCeilings.lean)
+and [rounding on a different scale](Lean/IPRADerivations/Analysis/Exponential/FiniteSeries/Graded/ValuationFloor.lean) give
+
+```
+⌈A / (K δ)⌉ − w₀ − cost ≤ ⌈(P (κ−1)n − I fees) / (P δ)⌉ − w₀ − cost.
+```
+
+In the application, `w₀` bounds the charge for the filling. The right
+side is `selectorCeiling`. No divisibility between `K` and `P` is
+needed. [`PrimeStage.selector`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStage.lean) computes this
+comparison from `valid` and the degree bound. The guards include
+`p ∤ D` for the place modulus `D`, `DN ∣ b`, `1 ≤ x ≤ N ≤ p^r`,
+and the stage size conditions. The inert case requires `p ≠ d` and
+`quadM(p,d) = 1`. The ramified case requires `p = d`, `q ≥ 3`, `q ∣ D`
+and the selected places in class `−1` modulo `q`. A bound on an actual
+coefficient also requires a comparison for its source.
 
 #### One coordinate at one precision
 

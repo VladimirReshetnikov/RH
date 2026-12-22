@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCurveBranch
 import IPRADerivations.Algebra.FiniteSeries.QuadraticFrobeniusForms
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaPairResolution
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaRamifiedForm
@@ -22,25 +23,6 @@ open LeanProofs.IPRA.Algebra
 open Primes (prime)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-inductive CurveBranch
-  | inert
-  | ramified
-
-def CurveBranch.guard (s : CurveBranch) (p : PTm n) :=
-  match s with
-  | .inert => le two p
-  | .ramified => rem p two ≐ one
-
-def CurveBranch.gaps (s : CurveBranch) (t : PTm n) :=
-  match s with
-  | .inert => positiveGaps two (succ t)
-  | .ramified => fullGaps (succ t)
-
-def CurveBranch.count (s : CurveBranch) (t : PTm n) :=
-  match s with
-  | .inert => succ t
-  | .ramified => succ (succ t)
 
 def CurveBranch.table (s : CurveBranch) (p F R S t C X : PTm n) :=
   match s with

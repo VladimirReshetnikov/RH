@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,722 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,729 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -563,6 +563,19 @@ and [clear the gain and fee](TerminalNullDirectedGain.lean).
 [separate sums](TerminalNullDirectedCredits.lean) for the saving
 and the surcharge. The [matrix inequality](TerminalNullDirectedBound.lean)
 retains both. See [the hypotheses and bounds](../../../../../GRH-CLAIMS.md#the-zero-column-and-the-positive-fees).
+
+## The prime valuation for one lift
+
+[Count the boxes and higher columns](TerminalNullStageTotals.lean)
+separately. Their [sum](TerminalNullStageHeightSplit.lean) enters the
+directed fee bound. Only the box count must fit the degree. Use the
+[positive-gap rates](TerminalNullPrimeRates.lean) to obtain a
+[signed selector bound](TerminalNullPrimeSelector.lean) for the
+[inert and ramified branches](TerminalNullPrimeSelectorCases.lean).
+The [branch](TerminalNullCouplingThetaCurveBranch.lean) fixes the same
+gaps for the curve equations. [`PrimeStage.selector`](TerminalNullPrimeStage.lean)
+compares two ceilings after subtracting the fees. See
+[the signed formula](../../../../../GRH-CLAIMS.md#a-signed-valuation-bound-for-one-prime-stage).
 
 ## Module groups (by filename prefix)
 

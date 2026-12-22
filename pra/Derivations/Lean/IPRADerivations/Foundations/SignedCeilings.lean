@@ -27,6 +27,16 @@ theorem zceil_exact (hd : Γ ⊢[PRAAx] le one d)
     Γ ⊢[PRAAx] ZT.eq (zceil a d) b :=
   zceil_unique hd (by ipra_zle 0 with -ZT.toZ_eq h) (by ipra_zle sl hd with ZT.toZ_eq h)
 
+/-- Cross multiplication compares signed ceilings with different denominators. -/
+theorem zceil_le_zceil_of_mul_le_mul {e : PTm n}
+    (hd : Γ ⊢[PRAAx] le one d) (he : Γ ⊢[PRAAx] le one e)
+    (h : Γ ⊢[PRAAx] zle (ZT.ofNat e*a) (ZT.ofNat d*b)) :
+    Γ ⊢[PRAAx] zle (zceil a d) (zceil b e) := by
+  apply zceil_le _ _ _ hd
+  apply IntOrder.zle_scale_cancel he
+  ipra_zle zsl h + 𝔞 d * zsl (zceil_bounds b e he).andE₁
+
+#print axioms zceil_le_zceil_of_mul_le_mul
 #print axioms zceil_unique
 #print axioms zceil_exact
 

@@ -18,15 +18,9 @@ open LeanProofs.IPRA.Algebra
 open Primes (prime)
 open Fermat (subst_prime)
 open Coefficients
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr sequence_congr_bounded sequence_eq_of_entries)
+open LeanProofs.IPRA.Foundations.MasterCertificate (subst_entry subst_sequence)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-def CurveBranch.step (s : CurveBranch) : PTm n :=
-  match s with
-  | .inert => two
-  | .ramified => one
 
 def CurveBranch.reducedSeries (s : CurveBranch) (p F R S d C X : PTm n) :=
   match s with
