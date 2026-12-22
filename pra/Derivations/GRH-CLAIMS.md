@@ -3407,9 +3407,14 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullIncidence`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullIncidence.lean) | Encode the source and partner slots for a list of place permutations and their inverses. |
 | [`GRH/Completion/TerminalNullIncidenceRead`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullIncidenceRead.lean) | Read the flags, exponents and opposite data at the matched source and partner slots. |
 | [`GRH/Completion/TerminalNullIncidencePair`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullIncidencePair.lean) | Pair the outgoing and incoming records at the two places specified by a bounded permutation and its inverse. Uses the general rules for [inverse permutation tables](Lean/IPRADerivations/Foundations/PermutationTables.lean). |
-| [`GRH/Completion/TerminalNullIncidencePermutation`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullIncidencePermutation.lean) | Reindex the site sum by each encoded permutation of the places. |
-| [`GRH/Completion/TerminalNullIncidenceMatrix`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullIncidenceMatrix.lean) | Reindex the partner entries and assemble the two matrices of incident prices. |
-| [`GRH/Completion/TerminalNullIncidenceSum`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullIncidenceSum.lean) | Prove the total price of the incident tables equals the sum of the directed deductions. |
+| [`Foundations/PermutationTableSums`](Lean/IPRADerivations/Foundations/PermutationTableSums.lean) | `reindex_left_inverse` reindexes a finite sum using a forward table with a bounded image and a left inverse. `pair_reindex` adds an unchanged sum and a reindexed sum. |
+| [`GRH/Completion/TerminalNullIncidenceMatrix`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullIncidenceMatrix.lean) | Read the matrices of incident and directed prices and reexport the reindexing rules for permutation tables. |
+| [`GRH/Completion/TerminalNullIncidenceSum`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullIncidenceSum.lean) | Use the partner permutation and exchange the finite sums to count each directed deduction once in the sum of incident prices. |
+| [`Foundations/SequenceRectangle`](Lean/IPRADerivations/Foundations/SequenceRectangle.lean) | `sum_by_columns` exchanges the sums over two coded lists of labels. Either list may contain repetitions. |
+| [`Foundations/SeparableMatrixBound`](Lean/IPRADerivations/Foundations/SeparableMatrixBound.lean) | `matrix_sum` sums a pointwise inequality over a rectangle, replacing a product of separate row and column weights by the product of their sums. |
+| [`Foundations/DescendingPowers`](Lean/IPRADerivations/Foundations/DescendingPowers.lean) | `descending_powers` reverses a finite geometric sum with positive stride `u` and evaluates its product with `p^u − 1`. |
+| [`Algebra/FiniteSeries/GapProgressionSum`](Lean/IPRADerivations/Algebra/FiniteSeries/GapProgressionSum.lean) | `sum_unit_gaps` separates the initial term. `sum_odd_gaps` restricts a sum of length `2r` to its `r` odd indices when the even terms vanish. |
+| [`Algebra/FiniteSeries/GapPowerSums`](Lean/IPRADerivations/Algebra/FiniteSeries/GapPowerSums.lean) | `positive_gap_sum` evaluates the scaled sum of the powers at gaps `1 + u i`. `full_gap_split` separates the term `p^J` for gap zero from the positive gaps of stride one. |
 | [`GRH/Completion/TerminalNullIncidenceFrames`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullIncidenceFrames.lean) | Bound the computed row costs across all places, heights and columns by the sum of directed deductions. |
 | [`GRH/Completion/TerminalNullIncidenceNetwork`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullIncidenceNetwork.lean) | Bound the network cost of the actual site tests, using the same frames as in the pairing theorem. |
 | [`GRH/Completion/TerminalNullIdentityRead`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullIdentityRead.lean) | Obtain literal zero coefficients from identity tests on the computed basis by exploiting the last reduction. |
@@ -4883,7 +4888,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullPowerProductScaled`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPowerProductScaled.lean) | Read a scaled sparse product coefficient modulo the prime as a sum over partner slots carrying the same scalar. |
 | [`GRH/Completion/TerminalNullPowerCoeffScaled`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPowerCoeffScaled.lean) | Compute the contribution to a scaled coefficient from a single partner slot of the actual transposed product. |
 | [`GRH/Completion/TerminalNullPowerCoeffSummands`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPowerCoeffSummands.lean) | Prove that any residue represented by a scalar multiple of an actual paired coefficient supplies the source sum of the powered series test. |
-| [`GRH/Completion/TerminalNullWordProductMap`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullWordProductMap.lean) | Map a function over every occurrence in an arbitrary table of prime power blocks. |
+| [`GRH/Completion/TerminalNullWordProductMap`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullWordProductMap.lean) | Reexport the entry and block maps for the power-length blocks used in paired coefficient products. |
+| [`Foundations/SequenceEvaluation`](Lean/IPRADerivations/Foundations/SequenceEvaluation.lean) | `apply_entry_at` evaluates a term on the entry at a given index. `map_at` reads the result from the mapped sequence at every index below the chosen length. |
+| [`Foundations/SequenceBlockMap`](Lean/IPRADerivations/Foundations/SequenceBlockMap.lean) | `map_occurrence` reads any occurrence after mapping a term over blocks of lengths `p^J[i]`. |
 | [`GRH/Completion/TerminalNullWordChargeAdd`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullWordChargeAdd.lean) | Prove exact addition of degree and weighted charge when two labels fit the radix. |
 | [`GRH/Completion/TerminalNullWordChargeTotal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullWordChargeTotal.lean) | Sum an arbitrary list of priced labels under the single total degree bound. |
 | [`GRH/Completion/TerminalNullWordScaleWhole`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullWordScaleWhole.lean) | Identify the scaled quotient when the degree budget covers one factor of degree p+1 per block. |
@@ -5119,8 +5126,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullCouplingThetaLocate`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaLocate.lean) | Locate arbitrary admissible lists and prove the inverse on all selected positions. |
 | [`GRH/Completion/TerminalNullCouplingThetaValue`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaValue.lean) | Read the exact coefficient of each input and the admissibility of every output. |
 | [`GRH/Completion/TerminalNullCouplingThetaPlan`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaPlan.lean) | Build the complete source plan for the local calculation and prove it fits. |
-| [`GRH/Completion/TerminalNullCouplingFilteredSum`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingFilteredSum.lean) | Replace a sum over retained positions by a sum with a zero or one factor at each original index. |
-| [`GRH/Completion/TerminalNullCouplingThetaSum`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSum.lean) | Apply the rank identity to a row whose entries read the selected tag. |
+| [`GRH/Completion/TerminalNullCouplingThetaSum`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSum.lean) | Apply the filtered sum identity to a row that reads the selected tag, weighting the original indices by their test bits. |
+| [`Foundations/FilteredSequenceSum`](Lean/IPRADerivations/Foundations/FilteredSequenceSum.lean) | `sum_list` sums over the stored list of retained indices when the summand vanishes at rejected indices. The filter and the summand may use different parameters. |
+| [`AnalyticNumberTheory/ModularArithmetic/ReducedResidueSum`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/ReducedResidueSum.lean) | `label_bit` proves that each reduced residue label is a unit. `sum_labels` restricts a sum modulo `Q` to the `φ(Q)` labels if the summand vanishes on nonunits. |
 | [`GRH/Completion/TerminalNullCouplingSourceWordsCongr`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingSourceWordsCongr.lean) | Show that the source polynomial depends only on the used prefixes of the lists. |
 | [`GRH/Completion/TerminalNullCouplingThetaContribution`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaContribution.lean) | Evaluate one coordinate of the weighted ordered product and its source multiplicity. |
 | [`GRH/Completion/TerminalNullCouplingThetaContributionResidue`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaContributionResidue.lean) | Separates the factor common to degree d and matches each word-frequency-weighted coordinate with the ordered contribution modulo p^(2d). |
@@ -11701,6 +11709,30 @@ records the effect of marking. If `qV` covers both `A` and `W` then
 Matching its counts to the determinant still requires a choice of
 columns.
 
+#### Summing over places and exponents
+
+For a sum modulo `Q` supported on units, [`sum_labels`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/ReducedResidueSum.lean)
+sums over the `φ(Q)` reduced residue labels. This is an instance of
+[restricting to the stored indices](Lean/IPRADerivations/Foundations/FilteredSequenceSum.lean) when the summand
+vanishes at rejected indices. For the incoming cost of an edge, a
+[bounded forward map with a left inverse](Lean/IPRADerivations/Foundations/PermutationTableSums.lean) suffices to
+reindex the place sum. The [two price matrices](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullIncidenceMatrix.lean) and
+[`incidence_sum`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullIncidenceSum.lean) then count each directed edge once.
+
+[Exchange the two sums](Lean/IPRADerivations/Foundations/SequenceRectangle.lean) to group terms by exponent.
+In a pointwise upper bound, a product `v(e) w(s)` contributes
+[the product of the two sums](Lean/IPRADerivations/Foundations/SeparableMatrixBound.lean). The [gap tables](Lean/IPRADerivations/Algebra/FiniteSeries/GapProgressionSum.lean)
+allow a separate term at zero or a restriction to odd exponents
+when the even terms vanish. For `p,u ≥ 1` the [geometric identity](Lean/IPRADerivations/Foundations/DescendingPowers.lean)
+on [the positive gaps](Lean/IPRADerivations/Algebra/FiniteSeries/GapPowerSums.lean) is
+
+```
+(p^u − 1) Σ_{0≤i<r} p^(ur−1−ui) = p^(u−1) (p^(ur) − 1).
+```
+
+The full table `0,…,r` contributes `p^J` at gap zero before summing
+the positive gaps with stride one. These identities allow `r = 0`.
+
 #### One coordinate at one precision
 
 For proof existence the comparison can be local to a generated model.
@@ -12501,7 +12533,9 @@ contains a list of `m` exponents `J`, an occurrence table, a prefactor
 monomial and a rational scalar. Block `i` contains `p^(J[i])` occurrences.
 Each occurrence specifies the edge, site, row, lift coordinate and
 output label of its own paired coefficient. Let `Z` be the product
-of these coefficients.
+of these coefficients. The [entry map](Lean/IPRADerivations/Foundations/SequenceEvaluation.lean) evaluates a term at
+a stored occurrence. The [block map](Lean/IPRADerivations/Foundations/SequenceBlockMap.lean) applies it at
+every such position, with the [same interface for paired coefficients](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullWordProductMap.lean).
 
 * The [support test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullWordProductFiltered.lean)
   returns zero if the sum of degrees including the prefactor exceeds
@@ -12784,7 +12818,8 @@ products agree. The exponential weight already accounts for `L!`.
 * [The coordinate formula](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCoefficient.lean) sums over the original finite box.
   [Its summands](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSummand.lean) have the stated value at every admissible
   tag and vanish at rejected indices. [The sum identity](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSum.lean)
-  proves agreement with the filtered list.
+  proves agreement with the filtered list by the
+  [rank formula](Lean/IPRADerivations/Foundations/FilteredSum.lean).
 
 #### A divisible error in the exponential
 

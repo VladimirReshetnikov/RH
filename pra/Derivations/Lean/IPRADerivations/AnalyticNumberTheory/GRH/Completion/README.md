@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,708 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,706 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -536,6 +536,11 @@ the two ends of an edge, [`deduction_gain_balance`](TerminalNullChoiceGain.lean)
 separates the correction terms from the saving due to marks. See
 [the exact formula](../../../../../GRH-CLAIMS.md#the-deduction-for-two-rows-of-one-lift).
 The determinant still requires columns with these multiplicities.
+
+[`incidence_sum`](TerminalNullIncidenceSum.lean) adds outgoing and
+incoming prices. It uses the [place permutation](../../../Foundations/PermutationTableSums.lean)
+to count both contributions at the source of each directed edge.
+See [the place and exponent sums](../../../../../GRH-CLAIMS.md#summing-over-places-and-exponents).
 
 ## Module groups (by filename prefix)
 

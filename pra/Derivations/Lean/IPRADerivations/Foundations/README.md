@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **573 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **580 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Distance between natural terms
 
@@ -53,6 +53,23 @@ For a parameter `x` with `hx : Γ ⊢[PRAAx] x ≐ pairT a d`, use
 also show how to finish a remaining equality after the lookup.
 Use [`ipra_table`](../Analysis/LinearAlgebra/Matrices/TableLookupTactic.lean)
 for a table indexed by a row and column.
+
+## Sums over coded lists and tables
+
+Use [`map_at`](SequenceEvaluation.lean) to evaluate a mapped list at
+an index below its length. [`map_occurrence`](SequenceBlockMap.lean)
+does the same inside block `i` of length `p^(J[i])`. When the summand
+vanishes off a filter, [`sum_list`](FilteredSequenceSum.lean) reads it
+only at the retained indices. The summand can carry its own parameter.
+
+* [Reindex a sum](PermutationTableSums.lean) using a forward table that
+  stays in range and a left inverse on its image.
+* [Exchange the sums](SequenceRectangle.lean) over two lists of labels,
+  allowing repeated entries in either list.
+* [Sum a pointwise bound](SeparableMatrixBound.lean) over a rectangle.
+  A term `v(j) w(i)` contributes `(Σ v(j)) (Σ w(i))`.
+* [Reverse a geometric sum](DescendingPowers.lean) with stride `u ≥ 1`
+  to evaluate it after multiplication by `p^u − 1` for `p ≥ 1`.
 
 ## Main themes
 - [Standard numeral evaluation](StandardModel/StandardNumeralEvaluation.lean) reads numerals with `eval_num` and `eval_one`. Use `prove_eq_at_numerals` to turn equality at a fixed valuation into a closed iPRA derivation.
@@ -265,7 +282,7 @@ induction step needs the bound `i < N`, use `ipra_binduct_upto N` and
 
 ## Catalog and ledgers
 
-- [`MODULES.md`](MODULES.md) — detailed module catalog (367 entries).
+- [`MODULES.md`](MODULES.md) — detailed module catalog (374 entries).
 - [`FIBER-CLAIMS.md`](../../../FIBER-CLAIMS.md) — claim-by-claim audit for the FIBER packet.
 - [`FINITE-DEMAND-CLAIMS.md`](../../../FINITE-DEMAND-CLAIMS.md) — claim-by-claim audit for the finite-demand packet.
 - [Prefix rules](SequencePrefixRules.lean) collect what every use of agreement through an index needs: it is reflexive, symmetric, transitive and monotone in the index; the two forms with a strict bound; a sequence computed at two lengths.

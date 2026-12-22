@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingFilteredSum
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaFilter
+import IPRADerivations.Foundations.FilteredSum
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaPlan
 
 /-! Remove selection from any sum whose summand depends on the selected tag. -/
@@ -11,16 +12,13 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.T
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open Primes (prime)
 open Fermat (subst_prime)
-open TerminalRowMultiplicity (digitRows subst_digitRows)
-open LeanProofs.IPRA.Foundations.BoundedReflection (one_ne_zero)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open TerminalFillingKronecker (labelRange subst_labelRange substitutedExponent)
-open MinorSubst (degreeWord subst_degreeWord volume subst_volume)
+open TerminalRowMultiplicity (subst_digitRows)
+open LeanProofs.IPRA.Foundations.MasterCertificate (subst_entry)
+open TerminalFillingKronecker (subst_labelRange)
+open MinorSubst (subst_degreeWord subst_volume)
 open LeanProofs.IPRA.Signum (sg sg_zero)
 open LeanProofs.IPRA.Foundations.FilteredEnumeration (rank sel_rank)
-open GaussianRationalFubini (rowBody row_entry)
 open private read_term from
   IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingRawProduct
 
@@ -40,7 +38,7 @@ theorem sum_selected (p r d U M j : PTm 1) (f Z : PTm 2)
     Γ ⊢[PRAAx] ap2 (sumF f) (size p r d U M) (pairT j (var 0)) ≐
       ap2 (sumF (allIndices y Z)) (horizon r d U) (pairT j (var 0)) := by
   intro y
-  refine filtered_sum keepBody f (allIndices y Z) (horizon r d U) y _ ?_
+  refine Foundations.FilteredSum.filtered_sum keepBody f (allIndices y Z) (horizon r d U) y _ _ ?_
   ipra_enter [hi] using [subst_pairT]
   let k := inst2 keepBody (var 0 : PTm 2) (Syn.shift y)
   let t := rank keepBody (var 0 : PTm 2) (Syn.shift y)

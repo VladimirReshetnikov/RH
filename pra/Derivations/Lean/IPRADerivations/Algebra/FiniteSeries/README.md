@@ -355,6 +355,13 @@ alone. To rescale the entire argument by `X`, use
 [GapRescale](GapRescale.lean). Each coefficient acquires the factor
 `X^((p^e+1)p^j)` at gap `e` and lower index `j`.
 
+For natural sums over the same gap tables,
+[`sum_unit_gaps` and `sum_odd_gaps`](GapProgressionSum.lean) separate
+gap zero or omit vanishing even terms. For positive stride `u` and
+`p ≥ 1`, [`positive_gap_sum`](GapPowerSums.lean) evaluates
+`(p^u − 1) Σ_{i<r} p^(ur−1−ui) = p^(u−1) (p^(ur) − 1)`.
+Use `full_gap_split` to remove the initial term `p^J` at gap zero.
+
 ## Clearing by homogeneous degree
 
 For a packed series on the [word mask](WordSupport.lean), let `D(A)`

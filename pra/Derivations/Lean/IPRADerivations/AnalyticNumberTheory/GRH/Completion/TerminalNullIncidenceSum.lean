@@ -1,3 +1,4 @@
+import IPRADerivations.Core.PairedData
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullIncidenceMatrix
 
 /-! Sum both ends of every edge. Permuting the incoming contribution and
@@ -11,11 +12,8 @@ set_option maxRecDepth 7200
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
 
 open_ipra
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_one sel_zero)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry subst_sequence)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_up_shift')
-open TerminalNullChoice (deduction)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -37,13 +35,6 @@ theorem paired_columns (p J M K A B E N r a Q : PTm n)
   ipra_rw [site_matrix_at,site_matrix_at,directed_matrix_at]
   exact site_pair _ _ _ _ _ _ _ _ _ _ _ _ perm hs ha he
 
-private theorem add_sums (f g h : PTm 2) (r x y z : PTm n)
-    (step : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift r) ⟶
-      inst2 f (var 0) (Syn.shift x) + inst2 g (var 0) (Syn.shift y) ≐ inst2 h (var 0) (Syn.shift z))) :
-    Γ ⊢[PRAAx] ap2 (sumF f) r x + ap2 (sumF g) r y ≐ ap2 (sumF h) r z := by
-  ipra_sum_lin on r [ha]
-  exact step.allOpen.wk.impE ha
-
 def siteFees (p J M K A B E N r Q : PTm n) :=
   ap2 (sumF (oB siteMatrix)) Q (pairT (r+r) (siteData p J M K A B E N r))
 
@@ -59,10 +50,10 @@ theorem incidence_sum (p J M K A B E N r Q : PTm n)
   let x := siteData p J M K A B E N r
   refine (fubini siteMatrix Q (r+r) x).eqTrans
     ((sum_split _ r r _).eqTrans (.eqTrans ?_ (fubini directedMatrix Q r x).eqSymm))
-  apply add_sums
+  refine Prf.eqSymm (PairedSum.sum_add_of ?_)
   ipra_enter [ha] using [x,subst_siteData]
   ipra_rw [inst2_offB_pair]
-  exact paired_columns _ _ _ _ _ _ _ _ _ _ _ (perm.allOpen.wk.impE ha) ha (limited.allOpen.wk.impE ha)
+  exact (paired_columns _ _ _ _ _ _ _ _ _ _ _ (perm.allOpen.wk.impE ha) ha (limited.allOpen.wk.impE ha)).eqSymm
 
 theorem site_fees_at (p J M K A B E N r s : PTm n) :
     Γ ⊢[PRAAx] inst2 (oB siteMatrix) s (pairT (r+r) (siteData p J M K A B E N r)) ≐

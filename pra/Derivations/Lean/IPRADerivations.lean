@@ -2481,8 +2481,10 @@ import IPRADerivations.Algebra.FiniteSeries.MatrixRescale
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaThreeGridSeries
 import IPRADerivations.Algebra.FiniteSeries.FourierGrid
 import IPRADerivations.Foundations.PermutationTables
+import IPRADerivations.Foundations.PermutationTableSums
 import IPRADerivations.Algebra.FiniteSeries.FourierRoutes
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.ReducedResidues
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.ReducedResidueSum
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.UnitRank
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.UnitPermutation
 import IPRADerivations.Algebra.FiniteSeries.NegativePowerRoutes
@@ -2554,6 +2556,8 @@ import IPRADerivations.Algebra.FiniteSeries.GapCutoff
 import IPRADerivations.Algebra.FiniteSeries.GapPrecision
 import IPRADerivations.Algebra.FiniteSeries.GapCoefficient
 import IPRADerivations.Algebra.FiniteSeries.GapProgression
+import IPRADerivations.Algebra.FiniteSeries.GapProgressionSum
+import IPRADerivations.Algebra.FiniteSeries.GapPowerSums
 import IPRADerivations.Algebra.FiniteSeries.DiagonalWeights
 import IPRADerivations.Algebra.FiniteSeries.GapDiagonalRow
 import IPRADerivations.Algebra.FiniteSeries.GapDiagonal
@@ -9394,7 +9398,6 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullEdgeIncid
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullIncidence
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullIncidenceRead
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullIncidencePair
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullIncidencePermutation
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullIncidenceMatrix
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullIncidenceSum
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullIncidenceFrames
@@ -11094,7 +11097,6 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingT
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaLocate
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaValue
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaPlan
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingFilteredSum
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaSum
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingSourceWordsCongr
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaContribution
@@ -15735,6 +15737,8 @@ import IPRADerivations.Foundations.BoundedReflection
 import IPRADerivations.Foundations.BoundedSumSearch
 import IPRADerivations.Foundations.CrossingSearch
 import IPRADerivations.Foundations.BlockPartitionSum
+import IPRADerivations.Foundations.DescendingPowers
+import IPRADerivations.Foundations.SeparableMatrixBound
 import IPRADerivations.Foundations.QuotientCoordinates
 import IPRADerivations.Foundations.OppositeResidues
 import IPRADerivations.Foundations.CoverLocal
@@ -15762,6 +15766,9 @@ import IPRADerivations.Foundations.FixedSequence
 import IPRADerivations.Foundations.SequenceComposition
 import IPRADerivations.Foundations.SequenceIdentityExtension
 import IPRADerivations.Foundations.SequenceEntries
+import IPRADerivations.Foundations.SequenceEvaluation
+import IPRADerivations.Foundations.SequenceBlockMap
+import IPRADerivations.Foundations.SequenceRectangle
 import IPRADerivations.Foundations.SequenceMembership
 import IPRADerivations.Foundations.SequenceSegments
 import IPRADerivations.Foundations.SequenceDefaults
@@ -22906,6 +22913,7 @@ import IPRADerivations.Foundations.FilteredPartition
 import IPRADerivations.Foundations.FilteredSurjection
 import IPRADerivations.Foundations.FilteredInverse
 import IPRADerivations.Foundations.FilteredSum
+import IPRADerivations.Foundations.FilteredSequenceSum
 import IPRADerivations.Foundations.FiniteFiberGrouping
 import IPRADerivations.AnalyticNumberTheory.Zeta.DyadicBandSum
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianBudgets.GaussianRationalRelativeTwoTerm

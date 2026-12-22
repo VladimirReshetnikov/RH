@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullIncidencePermutation
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullIncidencePair
+import IPRADerivations.Foundations.PermutationTableSums
 
 /-! Two matrices indexed by a site and a slot. The first records the actual
 incident price at each site. The second charges each directed edge once
@@ -11,11 +12,7 @@ set_option maxRecDepth 7200
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
 
 open_ipra
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_one sel_zero)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_up_shift')
-open TerminalNullChoice (deduction)
+open LeanProofs.IPRA.Foundations.MasterCertificate (subst_entry subst_sequence)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -64,27 +61,7 @@ theorem directed_row_at (p J M K A B E N r s a : PTm n) :
   rw [inst2_rowB]
   ipra_eval [directedMatrix,siteData,subst_directedCost]
 
-private def redirect (f : PTm 2) : PTm 2 :=
-  inst2 f (entry (fstT (var 1)) (var 0)) (sndT (var 1))
-
-private theorem redirect_at (f : PTm 2) (A x i : PTm n) :
-    Γ ⊢[PRAAx] inst2 (redirect f) i (pairT A x) ≐ inst2 f (entry A i) x := by
-  ipra_eval [redirect,subst_inst2]
-  exact congrInst2 f (entry_congr (fst_pair _ _) (.eqRefl _)) (snd_pair _ _)
-
-theorem pair_reindex (f g : PTm 2) (A B Q x y z : PTm n)
-    (perm : Γ ⊢[PRAAx] sitePermutation A B Q)
-    (mapped : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift Q) ⟶
-      inst2 f (var 0) (Syn.shift x) + inst2 f (entry (Syn.shift A) (var 0)) (Syn.shift y) ≐
-        inst2 g (var 0) (Syn.shift z))) :
-    Γ ⊢[PRAAx] ap2 (sumF f) Q x + ap2 (sumF f) Q y ≐ ap2 (sumF g) Q z := by
-  have shifted := site_reindex f (redirect f) A B Q y (pairT A y) perm (by
-    ipra_enter [_hs]
-    exact redirect_at _ _ _ _)
-  refine (congrAdd (.eqRefl _) shifted.eqSymm).eqTrans ?_
-  ipra_sum_lin on Q [hs]
-  ipra_rw [redirect_at]
-  exact mapped.allOpen.wk.impE hs
+export LeanProofs.IPRA.Foundations.PermutationTables (site_reindex pair_reindex)
 
 #print axioms site_matrix_at
 #print axioms directed_matrix_at
