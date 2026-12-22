@@ -37,14 +37,6 @@ open TerminalRateDirection (periodAt)
 open TerminalSourceCredit (count)
 open RationalSupMetric (denominatorOf)
 
-theorem original_net_mono {Γ : List (Fm PTm 1)}
-    (E F D m c H a p P r v ℓ U : PTm 1) (arch W W' : ZT 1)
-    (hw : Γ ⊢[PRAAx] zle W W')
-    (net : Γ ⊢[PRAAx] originalNet E F D m c H a p P r v ℓ U arch W') :
-    Γ ⊢[PRAAx] originalNet E F D m c H a p P r v ℓ U arch W := by
-  unfold originalNet at net ⊢
-  ipra_zle 𝔞 (E*D) * zsl hw + zsl net
-
 variable (s : Inputs) (t B I Q h r v : PTm 1) (arch : ZT 1)
 
 /-- Only the weighted sum changes. The price always sees the exact row. -/
@@ -77,7 +69,6 @@ theorem principal_net_of_unsplit {M : PRAModel} {y : M.V} (gen : Generated M y) 
   refine close (maximal M y) use ?_
   exact original_net_mono _ _ _ _ _ _ _ _ _ _ _ _ _ arch _ _ Prf.hyp0 Prf.hyp1
 
-#print axioms original_net_mono
 #print axioms principal_net_of_unsplit
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalDeterminantProduct

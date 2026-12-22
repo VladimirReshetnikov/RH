@@ -3317,7 +3317,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalDeterminantDimensions`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantDimensions.lean) | Satisfy both rank and translate-count constraints with explicit dimensions at any positive common scale. |
 | [`GRH/Completion/TerminalDeterminantRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantRoom.lean) | Compute the exact index and auxiliary allowances for the saturated rank and width. |
 | [`GRH/Completion/TerminalDeterminantRoomPower`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantRoomPower.lean) | Transport the per-copy net bound to the repeated determinant rank, allowing upper bounds for the archimedean and residual terms. |
-| [`GRH/Completion/TerminalDeterminantMaximum`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantMaximum.lean) | Characterize the exact largest admissible archimedean numerator at the fixed signed residual and period, using one signed floor. |
+| [`Foundations/SignedNetBudget`](Lean/IPRADerivations/Foundations/SignedNetBudget.lean) | `original_net_iff_maximum` computes the largest admissible archimedean numerator with one signed floor for positive scales. `original_net_mono` allows an upper bound on the signed residual. `valuation_fee_le_stack` compares the two signed fees, and `net_of_split` combines four estimates into the same budget. |
+| [`GRH/Completion/TerminalDeterminantMaximum`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantMaximum.lean) | Reexport the signed budget and its maximum and monotonicity tests in the determinant namespace. |
 | [`GRH/Completion/TerminalDeterminantPrincipalMaximum`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalMaximum.lean) | Select the maximum at the actual principal mesh and transport any admissible logarithm bound to this numerator. |
 | [`GRH/Completion/TerminalDeterminantRoomParts`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantRoomParts.lean) | Derive the index and auxiliary costs from the translate and rank constraints and add the signed estimates. |
 | [`GRH/Completion/TerminalDeterminantRoomColumns`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantRoomColumns.lean) | Combine archimedean and finite estimates at the original rank with a shared transfer between covolume and volume. |
@@ -3341,11 +3342,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalDeterminantUnitFee`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantUnitFee.lean) | Construct the full unit correction for a clearing factor divisible by the far factorial and compute its price. |
 | [`GRH/Completion/TerminalDeterminantUnitBalance`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantUnitBalance.lean) | Discharge the full unit column in the repeated fee inequality with an arbitrary signed residual row. |
 | [`GRH/Completion/TerminalDeterminantPrincipal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipal.lean) | Isolate the unrounded principal contribution and derive the corrected local inequality by adding the unit row. |
-| [`GRH/Completion/TerminalDeterminantPrincipalStack`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalStack.lean) | Derive the signed stack fee and its pointwise minimum at clearing hH. Split the original net into size, weighted sum, joint budget and period estimates. |
+| [`GRH/Completion/TerminalDeterminantPrincipalStack`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalStack.lean) | Relate the principal bound at clearing `hH` to the valuation and stack fees. Reexport the split budget criterion. |
 | [`GRH/Completion/TerminalDeterminantValuationRow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantValuationRow.lean) | Compute a single signed program from the rational norm, prove the principal condition at every prime, zero its nonprime components and bound each prime by an independent stack. |
 | [`GRH/Completion/TerminalDeterminantValuationPrice`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantValuationPrice.lean) | Sum a primewise signed majorant at the exact mesh and horizon of the valuation program. Nonprime terms vanish. |
 | [`GRH/Completion/TerminalDeterminantValuationModels`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantValuationModels.lean) | Turn separate model certificates at each prime into the bounded comparison and the resulting priced residual estimate. |
-| [`GRH/Completion/TerminalDeterminantUnsplitNet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantUnsplitNet.lean) | An upper bound for the weighted row can be used in a single net inequality with the original determinant price schedule. |
+| [`GRH/Completion/TerminalDeterminantUnsplitNet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantUnsplitNet.lean) | Apply monotonicity to a bound on the weighted row while retaining the original determinant price schedule. |
 | [`GRH/Completion/TerminalDeterminantValuationNet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantValuationNet.lean) | Derive the scheduled principal net from local bounds and the four explicit estimates at the valuation price, including the full denominator extension. |
 | [`GRH/Completion/TerminalDeterminantGramStack`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantGramStack.lean) | Bound that same program at a prime using integrality of a transformed basis matrix and the signed determinant costs on both sides. |
 | [`GRH/Completion/TerminalDeterminantGramModels`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantGramModels.lean) | Supply local stack inequalities for a fixed Gram determinant from separate integral transforms and their determinant charges at each prime. |
@@ -13635,7 +13636,7 @@ for the step from local calculations to the two ordinary queries.
 
 **A single norm at each query.** [`valuationRow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantValuationRow.lean)
 computes the signed row from the proposed rational norm. It is zero
-off the primes and attains the [`valuationFee`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalStack.lean)
+off the primes and attains the [`valuationFee`](Lean/IPRADerivations/Foundations/SignedNetBudget.lean)
 bound at the chosen clearing. For a Gram determinant, the
 [two-sided valuation bound](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalDeterminantPrimeFloor.lean)
 and [Gram identity](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalDeterminantGramMatrix.lean)
@@ -13658,7 +13659,9 @@ auxiliary entries must be integral as well.
 
 **Testing a proposed norm.** [`principalMaximum`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalMaximum.lean)
 computes the largest height numerator allowed by the signed residual
-on the norm's schedule. [`maximum_iff_valuation`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryMaximum.lean)
+on the norm's schedule. The [signed budget](Lean/IPRADerivations/Foundations/SignedNetBudget.lean)
+uses one floor after combining the residual and the period credit.
+[`maximum_iff_valuation`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryMaximum.lean)
 eliminates the free height without changing the norm or dimensions.
 [`rh_of_reserved_ceilings`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCeilings.lean)
 suffices if each query passes the integer comparison one numerator

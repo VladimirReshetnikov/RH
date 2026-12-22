@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalDeterminantMaximum
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalDeterminantRoom
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalDeterminantReplication
 
@@ -19,12 +20,6 @@ open TerminalJoinNearBound (base farCutoff baseLogDen charge loss rankFraction)
 open TerminalAmountReserve (level)
 
 variable {Γ : List (Fm PTm 1)}
-
-def perCopy (r v ℓ U : PTm 1) := two*(r*ℓ)+v*(two*ℓ+num 7*U)
-
-def originalNet (E F D m c H a p P r v ℓ U : PTm 1) (arch W : ZT 1) :=
-  zle (ZT.ofNat E*(ZT.ofNat (P*F)*(arch-ZT.ofNat (perCopy r v ℓ U))+ZT.ofNat D*W))
-    (ZT.ofNat (D*P*r)*(ZT.ofNat (m*c*H)-ZT.ofNat (E*a*c*p)))
 
 theorem copy_cost (K Z P h r v ℓ U : PTm 1)
     (fit : Γ ⊢[PRAAx] le (K*v) ((K+one)*r)) :

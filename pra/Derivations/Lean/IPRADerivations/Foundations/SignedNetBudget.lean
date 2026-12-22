@@ -5,16 +5,16 @@ import IPRADerivations.Foundations.SignedSumLemmas
 /-!
 # Signed Net Determinant Budgets, Enclosure Slack Tests, Interval Sums, and Defect Allowance
 
-General embedded iPRA (`Prf PRAAx`) budget and enclosure calculus outside `GRH/`
-(zero `GRH` imports, arbitrary variable arity `n`), lifting the arity-1 net-budget
-definitions of `GRH/Completion` and formalizing the four open accounting items of
-`sections/rh_global.tex` (lines 366–416) and `sections/rh_order.tex` (line 183):
+These iPRA derivations handle signed budgets at any variable arity.
+The determinant argument uses the same formulas at arity one. The
+accounting identities come from `sections/rh_global.tex` (lines 366–416)
+and `sections/rh_order.tex` (line 183).
 
 1. **Arbitrary-Arity `perCopy`, `originalNet`, `archMaximum`, and Enclosure Slack Test
    (`sections/rh_global.tex` lines 368–381)**:
-   - Lifts `perCopy`, `originalNet`, `archMaximum`, `original_net_iff_maximum`, and
-     `original_net_mono` to arbitrary arity `n` (definitionally equal to the `n = 1`
-     `GRH/Completion` definitions).
+   - Defines `perCopy`, `originalNet` and `archMaximum`. The determinant
+     modules reexport these terms together with `original_net_iff_maximum`
+     and `original_net_mono`.
    - Proves monotonicity and ceiling-loss bounds for `zfloor`, `zceil`, and the enclosure
      maximum `archMaximumT E F D P r v ℓ U T_hat W_hat` given `W ≤ W_hat` and `T_hat ≤ T_*`
      (including lower jet / upper level-log enclosures `periodCredit_enclosure_le`), together
@@ -36,7 +36,7 @@ definitions of `GRH/Completion` and formalizing the four open accounting items o
 
 4. **Optimal Filtered Row Reading & Exact Cleared Defect Budget
    (`sections/rh_global.tex` lines 386–416, eqs. `lm:eq:best` and `lm:eq:defectbudget`)**:
-   - Lifts `valuationFee` and `stackFee` to arbitrary arity `n`, proves
+   - Defines `valuationFee` and `stackFee` at arbitrary arity `n`, proves
      `R_p* = R_p^val + 2 H S δ_p` (`optimal_row_eq_valuation_plus_defect`,
      `stack_fee_eq_valuation_plus_defect`), sums weighted defects across `p < N`, and
      establishes the exact equivalence `defect_budget_iff_originalNet` and falsification test
@@ -105,8 +105,7 @@ theorem zfloor_sub_le_zceil_diff (a b : ZT n) (D : PTm n) (hD : Γ ⊢[PRAAx] le
   simp only [ZT.toZ_sub] at hflEq ⊢
   linear_combination - hflEq
 
-/-- Per-copy room allowance `2 r ℓ + v (2 ℓ + 7 U)` (`L_room`), definitionally equal at `n = 1`
-to `TerminalDeterminantProduct.perCopy`. -/
+/-- Per-copy room allowance `2 r ℓ + v (2 ℓ + 7 U)`. -/
 def perCopy (r v ℓ U : PTm n) : PTm n :=
   two * (r * ℓ) + v * (two * ℓ + num 7 * U)
 
@@ -120,8 +119,7 @@ def originalNetT (E F D P r v ℓ U : PTm n) (T arch W : ZT n) : Fm PTm n :=
   zle (ZT.ofNat E * (ZT.ofNat (P * F) * (arch - ZT.ofNat (perCopy r v ℓ U)) + ZT.ofNat D * W))
     (ZT.ofNat (D * P * r) * T)
 
-/-- Arbitrary-arity `originalNet`, definitionally equal at `n = 1` to
-`TerminalDeterminantProduct.originalNet`. -/
+/-- The net budget with period credit `m c H − E a c p`. -/
 def originalNet (E F D m c H a p P r v ℓ U : PTm n) (arch W : ZT n) : Fm PTm n :=
   zle (ZT.ofNat E * (ZT.ofNat (P * F) * (arch - ZT.ofNat (perCopy r v ℓ U)) + ZT.ofNat D * W))
     (ZT.ofNat (D * P * r) * (ZT.ofNat (m * c * H) - ZT.ofNat (E * a * c * p)))
@@ -133,8 +131,7 @@ def archMaximumT (E F D P r v ℓ U : PTm n) (T W : ZT n) : ZT n :=
   ZT.ofNat (perCopy r v ℓ U) +
     zfloor (ZT.ofNat (D * P * r) * T - ZT.ofNat (E * D) * W) (E * P * F)
 
-/-- Arbitrary-arity `archMaximum`, definitionally equal at `n = 1` to
-`TerminalDeterminantProduct.archMaximum`. -/
+/-- The largest admissible archimedean numerator at the original period credit. -/
 def archMaximum (E F D m c H a p P r v ℓ U : PTm n) (W : ZT n) : ZT n :=
   let T := ZT.ofNat (m * c * H) - ZT.ofNat (E * a * c * p)
   ZT.ofNat (perCopy r v ℓ U) +
@@ -605,8 +602,7 @@ theorem signed_interval_sum_bounds (R w l u : ZB) (N x y : PTm n)
 
 /-! ## Section 3: Change 2 Acceptance Test — Half-Unit Separation of Unsplit vs Split Budgets -/
 
-/-- Arbitrary-arity `net_of_split`, definitionally matching
-`TerminalDeterminantProduct.net_of_split` at `n = 1`. -/
+/-- Combine size, weighted residual, joint budget and period estimates. -/
 theorem net_of_split (E F D m c H a p P r v ℓ U : PTm n)
     (arch W A B G : ZT n)
     (ha : Γ ⊢[PRAAx] zle arch A)
@@ -719,13 +715,12 @@ theorem half_unit_unsplit_accepts_split_rejects (A B G : ZT n) :
 
 /-! ## Section 4: Optimal Filtered Row Reading & Exact Cleared Defect Budget (`lm:eq:best`, `lm:eq:defectbudget`) -/
 
-/-- Exact signed fee of a valuation lower bound `b` at clearing `h H`, definitionally equal to
-`TerminalDeterminantProduct.valuationFee`. -/
+/-- Exact signed fee of a valuation lower bound `b` at clearing `h H`. -/
 def valuationFee (H S h r m X L : PTm n) (b : ZT n) : ZT n :=
   ZT.ofNat (h * r) * (ZT.ofNat (m * X * H) - ZT.ofNat L) - ZT.ofNat (H * S) * b
 
-/-- Stack fee at natural structural parameters and signed `(k, e, t, g)`, definitionally equal to
-`TerminalDeterminantProduct.stackFee`. -/
+/-- Stack fee with signed gain `k`, carry cost `e`, cost `t` of the
+chosen rows including auxiliaries, and metric contribution `g`. -/
 def stackFee (H S h r m X L : PTm n) (k e t g : ZT n) : ZT n :=
   ZT.ofNat (h * r) * (ZT.ofNat (m * X * H) - ZT.ofNat L - ZT.ofNat (two * S * H) * k) +
     ZT.ofNat (H * S) * (ZT.ofNat two * (e + t) - g)
