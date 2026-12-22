@@ -47,12 +47,12 @@ theorem rows_of_common {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
     (item ctx 0) (item ctx 1) (item ctx 2))
 
 theorem common_order_room {Δ : List (Fm PTm 1)} (p d U N i J H P : PTm 1)
-    (T : PTm 2)
+    (T : PTm 2) (hp : Δ ⊢[PRAAx] prime p)
     (degree : Δ ⊢[PRAAx] totalDegree (degreeCounts (succ d) i N) N ≐ d)
     (wide : Δ ⊢[PRAAx] lt (pw (succ d) U * d * N) J)
     (enough : Δ ⊢[PRAAx] le (H + VectorGrid.depth (succ H + guardDigits p T J) J zero) P) :
     Δ ⊢[PRAAx] le (commonOrder p d J T) (succ P) :=
-  le_trans (LiftSubst.factorial_room p d _ H J (LiftSubst.degree_le_width d N U i J degree wide))
+  le_trans (LiftSubst.factorial_room p d _ H J hp (LiftSubst.degree_le_width d N U i J degree wide))
     (Order.succ_le_succ enough)
 
 #print axioms rows_of_common

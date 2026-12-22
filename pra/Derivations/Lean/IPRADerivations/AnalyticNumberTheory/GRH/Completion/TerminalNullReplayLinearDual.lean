@@ -46,7 +46,7 @@ theorem test_of_dual (g : Generated M x)
   intro i hi live degree
   have ctx := prepend hp (prepend degree (prepend wide (prepend enough (prepend (rows i hi live degree)
     (by simp [Uses] : Uses (theory M x) [])))))
-  have hk := common_order_room a.p (traceHeightSum V r r) U (slotCount a.Q b) i J H P T
+  have hk := common_order_room a.p (traceHeightSum V r r) U (slotCount a.Q b) i J H P T (item ctx 0)
     (item ctx 1) (item ctx 2) (item ctx 3)
   exact close (maximal M x) ctx
     ((scaled_pulled a.p a.degree a.S P R (traceHeightSum V r r) U (slotCount a.Q b)

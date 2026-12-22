@@ -32,22 +32,12 @@ theorem output_label (Q b m d K i : PTm n) (hi : Γ ⊢[PRAAx] lt i K) :
     Γ ⊢[PRAAx] lt i (outputWidth Q b m d K) :=
   lt_of_lt_of_le hi (le_add_right _ _)
 
-/-- One extra place in the input grid exponent absorbs the factor d in the
-precision required by the output comparison. -/
-theorem output_precision (H D d W J : PTm n) (h : Γ ⊢[PRAAx] le (d + succ W) J) :
-    Γ ⊢[PRAAx] le (VectorGrid.depth d W zero) (H + VectorGrid.depth (succ H + D) J zero) := by
-  have hw := le_trans (le_add_left _ _) h
-  have bound := pw_le_pw W (le_trans hw (le_succ_self J))
-  have hd := le_trans (le_add_right _ _) (le_trans h (le_succ_self J))
-  refine le_trans ?_ (le_trans (le_add_left _ D) (guard_room D H J))
-  refine le_trans ?_ (pw_le_pw_exp (Common.one_le_succ J) hw)
-  unfold VectorGrid.depth
-  ipra_rw [monus_zero,pw_succ]
-  exact le_congr (mul_comm _ _) (.eqRefl _)
-    (le_trans (mul_le_mul_right _ bound) (mul_le_mul_left _ hd))
+export LeanProofs.IPRA.Algebra.PolynomialWords.PowerGrid
+  (additive_output_precision output_precision)
 
 #print axioms output_room
 #print axioms output_label
+#print axioms additive_output_precision
 #print axioms output_precision
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst

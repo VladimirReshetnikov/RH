@@ -3627,7 +3627,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullLiftSubstRow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftSubstRow.lean) | Compute the coordinate sums of a paired row. |
 | [`GRH/Completion/TerminalNullLiftSubstContraction`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftSubstContraction.lean) | Transfer the pairing through collection by exponent. |
 | [`GRH/Completion/TerminalNullLiftSubstAction`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftSubstAction.lean) | Read each row of the actual coefficient matrix as a sparse contraction. |
-| [`GRH/Completion/TerminalNullLiftSubstRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftSubstRoom.lean) | Reserve enough digits to pay for the factorial of the degree. |
+| [`GRH/Completion/TerminalNullLiftSubstRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftSubstRoom.lean) | Bound the degree and the prime valuation of its factorial together using [the precision estimates](Lean/IPRADerivations/Algebra/PolynomialWords/PowerGridPrecision.lean). |
 | [`GRH/Completion/TerminalNullLiftSubstPrecision`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftSubstPrecision.lean) | Use the supported degree to transfer the weighted row at full precision. |
 | [`GRH/Completion/TerminalNullLiftSubstRows`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftSubstRows.lean) | Compare the sparse row test and the vector test in generated models. |
 | [`GRH/Completion/TerminalNullLiftSubstHomogeneous`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftSubstHomogeneous.lean) | Specify homogeneity of a lifted expansion. |
@@ -4653,13 +4653,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullVectorJetGuard`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullVectorJetGuard.lean) | The order of the common denominator is exactly the extra precision for the functional. |
 | [`GRH/Completion/TerminalNullVectorJetPrices`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullVectorJetPrices.lean) | A vanishing cleared row at the guard plus the slot factorial order suffices for every coordinate. |
 | [`GRH/Completion/TerminalNullVectorJetEstimate`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullVectorJetEstimate.lean) | Obtain the cleared derivative estimate from one matrix satisfying the two vector tests. |
-| [`GRH/Completion/TerminalNullVectorGridPrecision`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullVectorGridPrecision.lean) | Assign working precisions in descending geometric order. |
-| [`GRH/Completion/TerminalNullVectorGridResidue`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullVectorGridResidue.lean) | Lower a prime-power congruence and cancel the chosen weight. |
-| [`GRH/Completion/TerminalNullVectorGridIsolate`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullVectorGridIsolate.lean) | Recover one summand modulo a positive modulus when all others agree. |
-| [`GRH/Completion/TerminalNullVectorGridEvaluation`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullVectorGridEvaluation.lean) | Evaluate a monomial and discard terms above the chosen index. |
-| [`GRH/Completion/TerminalNullVectorGridSearch`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullVectorGridSearch.lean) | Search for the first discrepancy at its assigned depth. |
-| [`GRH/Completion/TerminalNullVectorGridNode`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullVectorGridNode.lean) | Eliminate a first discrepancy using its evaluation. |
-| [`GRH/Completion/TerminalNullVectorGridSeparation`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullVectorGridSeparation.lean) | Recover congruence of all coefficients from one adaptively chosen node. |
+| [`Algebra/PolynomialWords/PowerGrid`](Lean/IPRADerivations/Algebra/PolynomialWords/PowerGrid.lean) | Recover `N` coefficient congruences modulo `p^k` by one adaptive evaluation at a power of any positive `p`, with `k + N(N−1)/2` digits. |
 | [`GRH/Completion/TerminalNullVectorGridComparison`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullVectorGridComparison.lean) | Recover agreement from a single test on representatives in a model. |
 | [`GRH/Completion/TerminalNullVectorGridCoordinates`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullVectorGridCoordinates.lean) | Relate scalar coordinates to the lifted source and divided target. |
 | [`GRH/Completion/TerminalNullVectorGridWeighted`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullVectorGridWeighted.lean) | Spend just the recovered digits when multiplying by each rational weight. |
@@ -12044,25 +12038,31 @@ least `y`, the test is `I l + D f ≤ e + D (w + y)`, with filling
 charge `f ≤ w`. [`covered_with_charges`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorBudgetCharges.lean) accounts for the
 determinants. [`weighted_integral`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullRawOrderWeighted.lean) tests the contracted sum.
 Pointwise divisibility at fixed precision alone cannot justify a
-coefficient bound, as `X^p − X` illustrates on integer samples.
+coefficient bound, as `X^p − X` illustrates on integer samples modulo a prime `p`.
 
 **Recovering coefficients with extra precision.** For two lists of
 `J` natural coefficients and a target of `k` digits,
-[VectorGrid.separate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullVectorGridSeparation.lean) uses a bounded search.
-At index `i < J` put `tᵢ = k (J + 1)^(J − i − 1)`. Search for
-the first pair that differs modulo `p^tᵢ`. If there is one,
-evaluate the two polynomials at `p^tᵢ`. Agreement modulo
-`p^(k (J + 1)^J)` would imply agreement modulo
-`p^((i + 1)tᵢ)`. All terms above `i` vanish at this precision.
-Earlier coefficients agree to at least this precision by the
-choice of `i`. Cancelling `p^(i tᵢ)` in the remaining term
-contradicts the search result. Consequently agreement at that
-single adaptive node suffices for all coefficients modulo `p^k`.
+[PowerGrid.separate_triangular](Lean/IPRADerivations/Algebra/PolynomialWords/PowerGrid.lean) uses two bounded searches.
+Write `tri(n) = n(n−1)/2` and `K = k + tri(J)`. Give column `j`
+weight `wⱼ = tri(J) − tri(J−j)`. Row `t` tests whether the two
+coefficients in each column agree modulo `p^(t∸wⱼ)`, where `∸`
+denotes truncated subtraction. If every row `0 ≤ t ≤ K` passes,
+row `K` already gives agreement modulo `p^k` in every column.
+
+Otherwise choose the first failing row `t` and its first failing column
+`i`. Set `s = J−i` and evaluate at `p^s`. Since `wᵢ = tri(i) + si < t`,
+it suffices to compare the values modulo `p^(t−tri(i))`. Each monomial
+in column `j` contributes `sj` digits. For `j < i` the coefficients
+pass row `t` and `wⱼ ≤ tri(i) + sj`. For `j > i` they pass row `t−1`
+and `wⱼ < tri(i) + sj`. Thus all terms except the selected one agree
+at the working precision. If the values agreed modulo `p^K`,
+cancelling `p^(si)` in that term would give agreement modulo
+`p^(t−wᵢ)`, contradicting the failure at column `i`.
 
 [VectorGrid.derivative_estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullVectorGridEstimate.lean) applies this
 argument in the generated models. Choose a width `J` covering the
 original columns. With detection order `H`, take
-`k = H + 1 + guardDigits` and lift at `P = H + k (J + 1)^J`.
+`k = H + 1 + guardDigits` and lift at `P = H + k + tri(J)`.
 The same vector matrix must pass both tests.
 
 * For each coordinate, give polynomial representatives of the
@@ -12375,7 +12375,9 @@ Here is why these checks are sufficient.
   Each coupling uses at least two degrees. This gives the
   [uniform bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingUniformDegree.lean)
   `s ≤ d` on the loss. The existing [adaptive grid](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingUniformGuard.lean)
-  covers both the common order and this loss.
+  covers both the common order and this loss. An active degree satisfies
+  `d < J`, so the [factorial and degree](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftSubstRoom.lean)
+  fit by `νₚ(d!) + d ≤ 2d ≤ 1 + tri(J)`.
 * [LiftDual.pairing_approximation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingPairApproximation.lean)
   passes the integral error through the degree projection and the
   natural matrix entries. [Exchanging the finite sums](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingPairFubini.lean)
@@ -12407,7 +12409,8 @@ coordinate.
   covering the output labels. The [input grid](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingSourceGrid.lean) covers
   the old grid, all `(d+1)^U` possible source words and `d+W+1`.
   Its existing guard then covers the [separation depth](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingOutputPrecision.lean)
-  `d (W+1)^W`. The [wider selector](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualBudgetGradedSelectors.lean)
+  `d + W(W−1)/2`, since `d ≤ 1 + d(d−1)/2`.
+  The [wider selector](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualBudgetGradedSelectors.lean)
   gives the same cleared estimate.
 * For a homogeneous list of degree `d`,
   [LiftSubst.read_word_list](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingWordCoefficients.lean) constructs the coefficients

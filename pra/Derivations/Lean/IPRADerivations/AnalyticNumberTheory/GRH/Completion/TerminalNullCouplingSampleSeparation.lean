@@ -1,5 +1,4 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullLiftSubstCollect
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullVectorGridSeparation
 
 /-! Compare a row with one coordinate of a sparse polynomial at a single
 adaptive node. Collecting the sparse terms makes the grid test apply even

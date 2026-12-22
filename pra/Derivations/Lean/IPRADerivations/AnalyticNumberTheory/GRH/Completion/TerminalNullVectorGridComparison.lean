@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullVectorGridSeparation
+import IPRADerivations.Algebra.PolynomialWords.PowerGrid
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullVectorJetEstimate
 
 /-! Compare two lists of natural coordinates in a model. Representatives
 may be chosen modulo the target precision. Only their values at the
@@ -9,6 +10,10 @@ set_option maxHeartbeats 1250000
 set_option maxRecDepth 7000
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.VectorGrid
+
+export LeanProofs.IPRA.Algebra.PolynomialWords.PowerGrid
+  (depth subst_depth depth_zero depth_lower depth_antitone lower
+   monomial monomial_at value subst_value node subst_node separate_triangular separate)
 
 open_ipra
 open LeanProofs.IPRA.Analysis

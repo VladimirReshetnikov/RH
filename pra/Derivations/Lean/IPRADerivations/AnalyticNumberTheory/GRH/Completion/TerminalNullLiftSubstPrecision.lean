@@ -29,7 +29,7 @@ theorem row_precision {Δ : List (Fm PTm 1)} (p Q b V r i U D H J : PTm 1)
       (Δ ⊢[PRAAx] le (D + val p c) (succ (H + VectorGrid.depth (succ H + D) J zero))) := by
   intro d N c degree wide
   have fee := FamilyNetwork.slot_precision p Q b V r i hp degree
-  exact le_trans (add_le_add_left D fee) (factorial_room p d D H J
+  exact le_trans (add_le_add_left D fee) (factorial_room p d D H J hp
     (degree_le_width d N U i J degree wide))
 
 theorem row_identity {Δ : List (Fm PTm 1)} (p F S H M U Q b V r i J : PTm 1) (A : PTm 2)

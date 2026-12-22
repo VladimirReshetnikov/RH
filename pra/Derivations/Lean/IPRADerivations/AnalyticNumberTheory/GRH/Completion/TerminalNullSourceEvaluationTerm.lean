@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullVectorJetNatural
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullVectorGridEvaluation
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullVectorGridComparison
 
 /-! At a natural argument each real filling coefficient can be reduced before multiplication. -/
 

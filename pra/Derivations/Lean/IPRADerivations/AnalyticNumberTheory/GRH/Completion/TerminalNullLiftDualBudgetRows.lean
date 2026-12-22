@@ -66,7 +66,8 @@ theorem scaled_row (g : Generated M x) (H P R U b S V r J c i : PTm 1) (G : PTm 
   have ctx := ipra_uses [hp, layout, nz, degree, wide, enough, z]
   have radix := Blend.slot_radix a.Q b S V r i (item ctx 1) (item ctx 2)
   have word := MinorSubst.digit_word d N i radix.andE₁ radix.andE₂
-  have hk := ReplayLinear.common_order_room a.p d U N i J H P T (item ctx 3) (item ctx 4) (item ctx 5)
+  have hk := ReplayLinear.common_order_room a.p d U N i J H P T
+    (item ctx 0) (item ctx 3) (item ctx 4) (item ctx 5)
   exact of_derivation ctx
     (paid_identity a.p a.degree a.S P R d U N i J c G (item ctx 0) (a.positive (item ctx 0)) hk word (item ctx 6))
 

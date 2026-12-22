@@ -40,7 +40,7 @@ theorem scaled_twist_rows (g : Generated M x) (H P R U b S V r J A c : PTm 1) (G
   intro i hi live degree
   have z := scaled_row a g H P R U b S V r J c i G hp layout it hi live degree wide enough
   have ctx := ipra_uses [hp, degree, wide, enough, z]
-  have hk := ReplayLinear.common_order_room a.p d U (slotCount a.Q b) i J H P T
+  have hk := ReplayLinear.common_order_room a.p d U (slotCount a.Q b) i J H P T (item ctx 0)
     (item ctx 1) (item ctx 2) (item ctx 3)
   let m := multiplicity d (slotCount a.Q b) i
   let K := commonOrder a.p d J T

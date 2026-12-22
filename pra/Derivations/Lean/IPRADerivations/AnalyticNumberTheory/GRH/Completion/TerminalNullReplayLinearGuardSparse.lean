@@ -58,7 +58,7 @@ theorem common_rows_of_test (test : commonTest a (theory M x) P R U b S V r J T)
     commonRows a (theory M x) b S V r T (substitution a P b (traceHeightSum V r r) R U) J := by
   intro i hi live degree
   have ctx := ipra_uses [hp, degree, wide, enough, test i hi live degree]
-  have hk := common_order_room a.p (traceHeightSum V r r) U (slotCount a.Q b) i J H P T
+  have hk := common_order_room a.p (traceHeightSum V r r) U (slotCount a.Q b) i J H P T (item ctx 0)
     (item ctx 1) (item ctx 2) (item ctx 3)
   exact of_derivation ctx
     ((scaled_pulled a.p a.degree a.S P R (traceHeightSum V r r) U (slotCount a.Q b)

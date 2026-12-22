@@ -63,7 +63,8 @@ theorem common_rows_of_dual {M : PRAModel} {x : M.V} (a : FamilyNetwork 1) (g : 
   have read := axis_of_entries g a.p a.degree a.S P R d U N i J C eq
   have ctx := prepend hp (prepend degree (prepend wide (prepend enough (prepend read (prepend z
     (by simp [Uses] : Uses (theory M x) []))))))
-  have hk := common_order_room a.p d U N i J H P T (item ctx 1) (item ctx 2) (item ctx 3)
+  have hk := common_order_room a.p d U N i J H P T
+    (item ctx 0) (item ctx 1) (item ctx 2) (item ctx 3)
   exact close (maximal M x) ctx ((dual_identity a.p a.degree a.S P R d U N i _ J T C
     (item ctx 0) hk (item ctx 1) (item ctx 4)).eqSymm.eqTrans (item ctx 5))
 
