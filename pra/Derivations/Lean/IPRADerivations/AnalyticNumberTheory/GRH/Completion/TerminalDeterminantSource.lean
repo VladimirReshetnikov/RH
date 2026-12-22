@@ -11,7 +11,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalDeterminantProduct
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open NearRowsCofinal (cutoffCoordinate)
+open NearRowsCofinal (cutoffCoordinate scalarAtCutoff)
 open PrimeRemainderCenterName (source)
 open PrimeRemainderCofinalPlaces (cutoffWithPlaces)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
@@ -78,7 +78,7 @@ theorem source_guards
   have hb := le_trans (Common.one_le_succ (num 4)) baseBound
   exact .andI Q.andE₁ (.andI hx (.andI hN (.andI hb div)))
 
-theorem at_source (v τ : PTm 1) (u : ZT 1)
+theorem at_source_ten (v τ : PTm 1) (u : ZT 1)
     (left : s.leftModulus = num 18480) (right : s.rightModulus = one)
     (sources : Γ ⊢[PRAAx] source s.leftModulus s.twist ⋏ source s.rightModulus s.twist)
     (large : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) cutoffCoordinate)
@@ -93,7 +93,7 @@ theorem at_source (v τ : PTm 1) (u : ZT 1)
     let p := schedule s t B P I r
     (Γ ⊢[PRAAx] check z r (denominator s x t B) one p.divisor p.mesh p.horizon
       u (target s t B r v τ one) p.gain) →
-    (Γ ⊢[PRAAx] scalarAtCutoff11 s t B) := by
+    (Γ ⊢[PRAAx] scalarAtCutoff s t B) := by
   intro x z p pay
   let D := denominator s x t B
   let M := p.mesh
@@ -113,11 +113,33 @@ theorem at_source (v τ : PTm 1) (u : ZT 1)
       hF loss cmp)
   have logs := column_reads (Γ := Γ) M L N (var 0)
   simp only [at_variable] at logs
-  exact scalar s t B r v τ one (entries s t B P r) N D u sources large hB hr fit rank steps hd bound
+  exact scalar_ten s t B r v τ one (entries s t B P r) N D u sources large hB hr fit rank steps hd bound
     (TerminalGainPrice.price (copiesAt z r) (column M L) N N (var 0) D one one M L one u _
       hd (le_refl _) (le_refl _) hM hL (le_congr (.eqRefl _) (one_mul M).eqSymm paid) logs short)
 
+theorem at_source (v τ : PTm 1) (u : ZT 1)
+    (left : s.leftModulus = num 18480) (right : s.rightModulus = one)
+    (sources : Γ ⊢[PRAAx] source s.leftModulus s.twist ⋏ source s.rightModulus s.twist)
+    (large : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) cutoffCoordinate)
+    (hB : Γ ⊢[PRAAx] le one B)
+    (win : Γ ⊢[PRAAx] window (data s cutoffCoordinate t B P))
+    (hr : Γ ⊢[PRAAx] le one r) (fit : Γ ⊢[PRAAx] le r v)
+    (rank : Γ ⊢[PRAAx] rankFraction s cutoffCoordinate t r v)
+    (steps : Γ ⊢[PRAAx] translateCount s cutoffCoordinate t B τ one v)
+    (bound : Γ ⊢[PRAAx] estimate s t B P r u) :
+    let x := cutoffCoordinate
+    let z := data s x t B P
+    let p := schedule s t B P I r
+    (Γ ⊢[PRAAx] check z r (denominator s x t B) one p.divisor p.mesh p.horizon
+      u (target s t B r v τ one) p.gain) →
+    (Γ ⊢[PRAAx] scalarAtCutoff11 s t B) := by
+  intro x z p pay
+  exact ScalarElevenCofinal.scalar11_of_scalar s t B
+    (at_source_ten s t B P I r v τ u left right sources
+      large hB win hr fit rank steps bound pay)
+
 #print axioms source_guards
+#print axioms at_source_ten
 #print axioms at_source
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalDeterminantProduct

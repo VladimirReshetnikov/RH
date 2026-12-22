@@ -16,7 +16,7 @@ open Products (fact)
 open GammaEulerMesh (factorial_positive)
 open FinalLevelPlaceCount (fullCount)
 open FinalLevelTargetPower (levelPower)
-open NearRowsCofinal (cutoffCoordinate)
+open NearRowsCofinal (cutoffCoordinate scalarAtCutoff)
 open PrimeRemainderCofinalPlaces (totalPlaceCount)
 open PrimeRemainderHarmonicBound (logNum)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
@@ -125,6 +125,29 @@ def test :=
   let fee := schedule s t B p I r
   estimate s t B p r (volume s t B I fee.mesh fee.horizon r v τ)
 
+theorem at_level_ten
+    (left : s.leftModulus = num 18480) (right : s.rightModulus = one)
+    (sources : Γ ⊢[PRAAx] source s.leftModulus s.twist ⋏ source s.rightModulus s.twist)
+    (large : Γ ⊢[PRAAx] le (cutoffWithSupply supplyThreshold s t) cutoffCoordinate)
+    (div : Γ ⊢[PRAAx] dvd s.leftModulus (two*(s.twist+one))) (hB : Γ ⊢[PRAAx] le one B)
+    (bounds : Γ ⊢[PRAAx] le one I ⋏ le I (TerminalRateSelected.limit s cutoffCoordinate))
+    (win : Γ ⊢[PRAAx] window (data s cutoffCoordinate t B
+      (TerminalGainArchCofinal.level s cutoffCoordinate t I)))
+    (hr : Γ ⊢[PRAAx] le one r) (fit : Γ ⊢[PRAAx] le r v)
+    (rank : Γ ⊢[PRAAx] TerminalJoinNearBound.rankFraction s cutoffCoordinate t r v)
+    (steps : Γ ⊢[PRAAx] TerminalJoinNearBound.translateCount s cutoffCoordinate t B τ one v)
+    (bound : Γ ⊢[PRAAx] test s t B I r v τ) :
+    Γ ⊢[PRAAx] scalarAtCutoff s t B := by
+  let x := cutoffCoordinate
+  let p := TerminalGainArchCofinal.level s x t I
+  let z := data s x t B p
+  let N := count z
+  let A := mesh z r N (denominator s x t B)
+  have places : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) x :=
+    le_trans (le_add_right _ _) (le_trans (le_add_right _ _) large)
+  exact at_source_ten s t B p I r v τ _ left right sources places hB win hr fit rank steps bound
+    (checked s t B I r v τ A N left right sources large div hB bounds win hr)
+
 theorem at_level
     (left : s.leftModulus = num 18480) (right : s.rightModulus = one)
     (sources : Γ ⊢[PRAAx] source s.leftModulus s.twist ⋏ source s.rightModulus s.twist)
@@ -138,18 +161,13 @@ theorem at_level
     (steps : Γ ⊢[PRAAx] TerminalJoinNearBound.translateCount s cutoffCoordinate t B τ one v)
     (bound : Γ ⊢[PRAAx] test s t B I r v τ) :
     Γ ⊢[PRAAx] scalarAtCutoff11 s t B := by
-  let x := cutoffCoordinate
-  let p := TerminalGainArchCofinal.level s x t I
-  let z := data s x t B p
-  let N := count z
-  let A := mesh z r N (denominator s x t B)
-  have places : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) x :=
-    le_trans (le_add_right _ _) (le_trans (le_add_right _ _) large)
-  exact at_source s t B p I r v τ _ left right sources places hB win hr fit rank steps bound
-    (checked s t B I r v τ A N left right sources large div hB bounds win hr)
+  exact ScalarElevenCofinal.scalar11_of_scalar s t B
+    (at_level_ten s t B I r v τ left right sources
+      large div hB bounds win hr fit rank steps bound)
 
 #print axioms settled
 #print axioms checked
+#print axioms at_level_ten
 #print axioms at_level
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalDeterminantProduct

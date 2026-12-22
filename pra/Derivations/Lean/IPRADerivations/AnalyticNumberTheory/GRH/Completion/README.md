@@ -354,7 +354,12 @@ at `t+N`, where the cutoff is `2N`. Keeping that height and relaxing the
 [horizontal bound and length floor](../Primes/Progressions/OrdinaryInvolutionUnitEndpoint.lean)
 gives the second cut at the original resolution. The [scalar inequality](OrdinaryQueryScalarModels.lean)
 remains open. It suffices to supply [determinant witnesses](OrdinaryQueryDeterminant.lean)
-at the original cutoff in each generated model satisfying the guard.
+at the original cutoff in each generated model satisfying the guard. The
+[scheduled level allowance](TerminalAmountReserve.lean) pays even twice
+the level charge, so the [product](TerminalDeterminantProduct.lean)
+gives ten loss units. [Changing the mesh](TerminalRateClassTransfer.lean)
+costs at most another third in either direction. Thus either determinant
+witness gives the signed estimate for every pair of observation floors.
 [Budget all positive lift charges](TerminalRateHeckeBudget.lean) and [retain the signed saving in the volume comparison](TerminalRateHeckeVolume.lean).
 [Round the signed chain height on the actual mesh](TerminalRateHeckeHeight.lean).
 [Reduce the chain volume to one scalar and the individual lifts](TerminalRateHeckeChain.lean).

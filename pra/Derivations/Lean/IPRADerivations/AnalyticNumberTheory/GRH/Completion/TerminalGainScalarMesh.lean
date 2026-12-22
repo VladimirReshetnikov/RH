@@ -100,6 +100,10 @@ private theorem collect (V F G H K u c q e d f
     (mul_le_mul_left (H*(c*q)) all)
   exact le_congr (by ipra_ring) (by ipra_ring) together
 
+private theorem flip_sums {a b c d e : PTm 1}
+    (h : Γ ⊢[PRAAx] le (a+b) (c+d+e)) : Γ ⊢[PRAAx] le (b+a) (d+c+e) :=
+  le_congr (add_comm a b) (congrAdd (add_comm c d) (.eqRefl e)) h
+
 private theorem compare_rows (twist q q' x N mf mg h M L u c V cp cn gp gn : PTm 1)
     (hx : Γ ⊢[PRAAx] le one x) (hN : Γ ⊢[PRAAx] le x N)
     (hf : Γ ⊢[PRAAx] le one mf) (hg : Γ ⊢[PRAAx] le one mg) (hm : Γ ⊢[PRAAx] le one M)
@@ -123,26 +127,34 @@ private theorem compare_rows (twist q q' x N mf mg h M L u c V cp cn gp gn : PTm
     let W' := combined false (withMesh a M L) (withMesh b M L) (withMesh d M L) u c x N k pc nc pg ng
     let E := F*G*(x*fact x)*(N*fact N)*(u*(num 3+num 8*(succ x*k))+u*(num 3+num 8*(succ N*k))+
       c*k*(num 3+num 8*(succ N*phi q')))
-    Γ ⊢[PRAAx] le (V*G*P+V*F*W') (V*G*W+V*F*P'+E) := by
+    Γ ⊢[PRAAx] le (V*G*P+V*F*W') (V*G*W+V*F*P'+E) ⋏
+    le (V*G*W+V*F*P') (V*G*P+V*F*W'+E) := by
   intro a b d k F G pc nc pg ng P W P' W' E
   have hN₁ := le_trans hx hN
   have nearOld := le_trans (mul_le_mul_right V (mul_le_mul_right mf (Common.succ_le_succ hN))) left
   have nearNew := le_trans (mul_le_mul_right V (mul_le_mul_right M (Common.succ_le_succ hN))) later
-  have near := forward a M L V cp cn hx hf hm vf vm nearOld nearNew level
-  have far := reverse b M L V cp cn hN₁ hf hm vf vm left later level
-  have all := forward d M L V gp gn hN₁ hg hm vg vm right later level
-  exact collect V F G (x*fact x) (N*fact N) u c k (num 3+num 8*(succ x*k)) (num 3+num 8*(succ N*k))
-    (num 3+num 8*(succ N*phi q')) _ _ _ _ _ _ _ _ _ _ _ _ near far all
+  have gather := collect (Γ := Γ) V F G (x*fact x) (N*fact N) u c k (num 3+num 8*(succ x*k)) (num 3+num 8*(succ N*k))
+    (num 3+num 8*(succ N*phi q'))
+  refine .andI ?_ ?_
+  · have near := forward a M L V cp cn hx hf hm vf vm nearOld nearNew level
+    have far := reverse b M L V cp cn hN₁ hf hm vf vm left later level
+    have all := forward d M L V gp gn hN₁ hg hm vg vm right later level
+    exact gather _ _ _ _ _ _ _ _ _ _ _ _ near far all
+  · have near := reverse a M L V cp cn hx hf hm vf vm nearOld nearNew level
+    have far := forward b M L V cp cn hN₁ hf hm vf vm left later level
+    have all := reverse d M L V gp gn hN₁ hg hm vg vm right later level
+    exact gather _ _ _ _ _ _ _ _ _ _ _ _ (flip_sums near) (flip_sums far) (flip_sums all)
 
-/-- Compare the three original centered observations with the gain
-mesh and pay each row in the direction used by the scalar inequality. -/
-theorem compare (s : Inputs) (u c x M L V : PTm 1)
+/-- In either direction the same three observation errors suffice. -/
+theorem compare_both (s : Inputs) (u c x M L V : PTm 1)
     (hx : Γ ⊢[PRAAx] le one x) (hN : Γ ⊢[PRAAx] le x (selectedCutoff s u c))
     (clocks : Γ ⊢[PRAAx] ready s u c M L V) :
     let F := fact (harmonicHorizon s)
     let G := fact L
     Γ ⊢[PRAAx] le (V*G*amount true s u c x+V*F*gainAmount false s u c x M L)
-      (V*G*amount false s u c x+V*F*gainAmount true s u c x M L+errorBound s u c x L) := by
+      (V*G*amount false s u c x+V*F*gainAmount true s u c x M L+errorBound s u c x L) ⋏
+      le (V*G*amount false s u c x+V*F*gainAmount true s u c x M L)
+        (V*G*amount true s u c x+V*F*gainAmount false s u c x M L+errorBound s u c x L) := by
   intro F G
   let y : PTm 1 := var 0
   let N := selectedCutoff s u c
@@ -155,9 +167,24 @@ theorem compare (s : Inputs) (u c x M L V : PTm 1)
     (scalarAt g.centerPos y) (scalarAt g.centerNeg y) hx hN hf hg hm vf vg vm level left right later
   have positive := amount_at_integer (Γ := Γ) true s u c x
   have negative := amount_at_integer (Γ := Γ) false s u c x
-  exact le_congr (congrAdd (congrMul (.eqRefl (V*G)) positive.eqSymm) (.eqRefl _))
-    (congrAdd (congrAdd (congrMul (.eqRefl (V*G)) negative.eqSymm) (.eqRefl _)) (.eqRefl _)) together
+  refine .andI ?_ ?_
+  · exact le_congr (congrAdd (congrMul (.eqRefl (V*G)) positive.eqSymm) (.eqRefl _))
+      (congrAdd (congrAdd (congrMul (.eqRefl (V*G)) negative.eqSymm) (.eqRefl _)) (.eqRefl _)) together.andE₁
+  · exact le_congr (congrAdd (congrMul (.eqRefl (V*G)) negative.eqSymm) (.eqRefl _))
+      (congrAdd (congrAdd (congrMul (.eqRefl (V*G)) positive.eqSymm) (.eqRefl _)) (.eqRefl _)) together.andE₂
 
+/-- Compare the three original centered observations with the gain
+mesh and pay each row in the direction used by the scalar inequality. -/
+theorem compare (s : Inputs) (u c x M L V : PTm 1)
+    (hx : Γ ⊢[PRAAx] le one x) (hN : Γ ⊢[PRAAx] le x (selectedCutoff s u c))
+    (clocks : Γ ⊢[PRAAx] ready s u c M L V) :
+    let F := fact (harmonicHorizon s)
+    let G := fact L
+    Γ ⊢[PRAAx] le (V*G*amount true s u c x+V*F*gainAmount false s u c x M L)
+      (V*G*amount false s u c x+V*F*gainAmount true s u c x M L+errorBound s u c x L) :=
+  (compare_both s u c x M L V hx hN clocks).andE₁
+
+#print axioms compare_both
 #print axioms compare
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalGainScalarMesh

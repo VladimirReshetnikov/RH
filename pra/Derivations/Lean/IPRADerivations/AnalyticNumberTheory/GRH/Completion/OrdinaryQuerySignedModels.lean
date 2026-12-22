@@ -19,7 +19,7 @@ open_ipra
 open LeanProofs.IPRA.Foundations.GeneratedModels (theory Generated)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open NearRowsCofinal (cutoffCoordinate)
+open NearRowsCofinal (cutoffCoordinate scalarAtCutoff)
 open OrdinaryInvolutionQueryRule (Request)
 open OrdinaryInvolutionQueryRule.Request (movingOrder)
 open PrimeRemainderCenterName (source)
@@ -47,6 +47,23 @@ private theorem eleven_units {a b w : PTm 1}
   apply Common.mul_cancel_le (Common.one_le_succ (Γ := Γ) (num 8))
   ipra_le sl h
 
+/-- A ten-unit scalar bound works for every pair of observation floors. -/
+theorem signed_mesh_of_scalar (s : PrimeRemainderPairedSourceConfiguration.Inputs) (t B M₀ L₀ : PTm 1)
+    (oneRight : s.rightModulus = one)
+    (src : Γ ⊢[PRAAx] source s.leftModulus s.twist ⋏ source s.rightModulus s.twist)
+    (large : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) cutoffCoordinate)
+    (hB : Γ ⊢[PRAAx] le one B)
+    (h : Γ ⊢[PRAAx] scalarAtCutoff s t B) : Γ ⊢[PRAAx] signedMeshTest s t B M₀ L₀ := by
+  have clock := TerminalGainScalarCofinalClock.scheduled s cutoffCoordinate t M₀ L₀
+    src.andE₁ src.andE₂ large
+  apply (TerminalRateClassTransfer.transfer_both s cutoffCoordinate t B _ _
+    (num 3) (num 32 * loss s cutoffCoordinate t B) oneRight src.andE₁ src.andE₂ large hB
+    clock.andE₂.andE₂).2
+  let x := cutoffCoordinate
+  change Γ ⊢[PRAAx] le (TerminalJoinNearBound.left s x t B)
+    (TerminalJoinNearBound.right s x t B+num 10*loss s x t B) at h
+  ipra_le 9 * sl h + 3 * sl (zero_le (loss s x t B))
+
 theorem scalar11_of_signed_mesh (s : PrimeRemainderPairedSourceConfiguration.Inputs) (t B M₀ L₀ : PTm 1)
     (oneRight : s.rightModulus = one)
     (src : Γ ⊢[PRAAx] source s.leftModulus s.twist ⋏ source s.rightModulus s.twist)
@@ -66,18 +83,19 @@ def signedPrimeModels (y : PTm 1) : Prop :=
     ∃ B M₀ L₀ : PTm 1, le one B ∈ theory M x ∧
       signedMeshTest r.movingInputs (movingOrder r.tailOrder) B M₀ L₀ ∈ theory M x
 
+theorem query_right_modulus (r : Request) : r.movingInputs.rightModulus = one := by
+  simp only [Request.movingInputs,NearRowsBlockGrid.liftInputs,Request.queryPairedSource,
+    NearRowsBlockGrid.lift,SignedGammaWindowSelection.Grid.scalarAt,one,PTm.subst_succ,PTm.subst_zero]
+
 theorem scalar_models_of_signed (y : PTm 1) (h : signedPrimeModels y) : scalarModels y := by
   intro M x gen dom guard
   let r := (ordinary y).actual cutoff y
-  have right : r.movingInputs.rightModulus = one := by
-    simp only [Request.movingInputs,NearRowsBlockGrid.liftInputs,Request.queryPairedSource,
-      NearRowsBlockGrid.lift,SignedGammaWindowSelection.Grid.scalarAt,one,PTm.subst_succ,PTm.subst_zero]
   change r.cofinalGuard r.tailOrder ∈ theory M x at guard
   obtain ⟨B,M₀,L₀,hB,price⟩ := h M x gen dom guard
   refine ⟨B,hB,?_⟩
   change scalarAtCutoff11 r.movingInputs (movingOrder r.tailOrder) B ∈ theory M x
   ipra_derive [price,hB,guard]
-  exact scalar11_of_signed_mesh r.movingInputs (movingOrder r.tailOrder) B M₀ L₀ right
+  exact scalar11_of_signed_mesh r.movingInputs (movingOrder r.tailOrder) B M₀ L₀ (query_right_modulus r)
     (r.cofinal_source r.tailOrder).wk.wk guard.andE₂ hB price
 
 theorem rh_of_signed_prime_at_cutoff (h : signedPrimeModels cutoff) :
@@ -85,6 +103,7 @@ theorem rh_of_signed_prime_at_cutoff (h : signedPrimeModels cutoff) :
   rh_of_scalar_at_cutoff (scalar_models_of_signed cutoff h)
 
 #print axioms rh_of_signed_prime_at_cutoff
+#print axioms signed_mesh_of_scalar
 #print axioms scalar11_of_signed_mesh
 #print axioms scalar_models_of_signed
 

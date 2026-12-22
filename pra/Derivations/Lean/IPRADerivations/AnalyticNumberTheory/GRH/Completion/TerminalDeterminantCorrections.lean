@@ -12,7 +12,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open Products (fact)
 open GammaEulerMesh (factorial_positive)
-open NearRowsCofinal (cutoffCoordinate)
+open NearRowsCofinal (cutoffCoordinate scalarAtCutoff)
 open PrimeRemainderCenterName (source)
 open PrimeRemainderCofinalPlaces (cutoffWithPlaces)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
@@ -64,7 +64,7 @@ def correctedTest (C : PTm 1) :=
   let T := capsAt z R r one (count z+extra) C
   product T C (denominator s x t B) (correctedVolume s t B I r v τ R extra)
 
-theorem of_corrections (C : PTm 1)
+theorem of_corrections_ten (C : PTm 1)
     (left : s.leftModulus = num 18480) (right : s.rightModulus = one)
     (sources : Γ ⊢[PRAAx] source s.leftModulus s.twist ⋏ source s.rightModulus s.twist)
     (large : Γ ⊢[PRAAx] le (cutoffWithSupply supplyThreshold s t) cutoffCoordinate)
@@ -78,7 +78,7 @@ theorem of_corrections (C : PTm 1)
     (support : Γ ⊢[PRAAx] le (count (data s cutoffCoordinate t B
       (TerminalGainArchCofinal.level s cutoffCoordinate t I))+extra) C)
     (bound : Γ ⊢[PRAAx] correctedTest s t B I r v τ R extra C) :
-    Γ ⊢[PRAAx] scalarAtCutoff11 s t B := by
+    Γ ⊢[PRAAx] scalarAtCutoff s t B := by
   let x := cutoffCoordinate
   let p := TerminalGainArchCofinal.level s x t I
   let z := data s x t B p
@@ -100,14 +100,34 @@ theorem of_corrections (C : PTm 1)
   ipra_rcases source_guards s t B p sources places hB as ⟨hQ,hx,hN,hb,divides⟩
   have hF : Γ ⊢[PRAAx] le one z.baseLogDen := factorial_positive _
   have pay := checked s t B I r v τ A N left right sources large div hB bounds win hr
-  exact scalar s t B r v τ one T C D (u-δ) sources places hB hr fit rank steps hd bound
+  exact scalar_ten s t B r v τ one T C D (u-δ) sources places hB hr fit rank steps hd bound
     (at_extended z R r N C one one D fee.divisor M L (u-δ) δ _ fee.gain
       (le_refl _) (le_refl _) hd (le_add_right _ _) support hM hL mesh
       hF hQ hx hN hb divides win.andE₁ hJ loss gain (deduct z r D fee.divisor M L u δ _ _ pay)
       (paid R N D M L))
 
+theorem of_corrections (C : PTm 1)
+    (left : s.leftModulus = num 18480) (right : s.rightModulus = one)
+    (sources : Γ ⊢[PRAAx] source s.leftModulus s.twist ⋏ source s.rightModulus s.twist)
+    (large : Γ ⊢[PRAAx] le (cutoffWithSupply supplyThreshold s t) cutoffCoordinate)
+    (div : Γ ⊢[PRAAx] dvd s.leftModulus (two*(s.twist+one))) (hB : Γ ⊢[PRAAx] le one B)
+    (bounds : Γ ⊢[PRAAx] le one I ⋏ le I (TerminalRateSelected.limit s cutoffCoordinate))
+    (win : Γ ⊢[PRAAx] window (data s cutoffCoordinate t B
+      (TerminalGainArchCofinal.level s cutoffCoordinate t I)))
+    (hr : Γ ⊢[PRAAx] le one r) (fit : Γ ⊢[PRAAx] le r v)
+    (rank : Γ ⊢[PRAAx] rankFraction s cutoffCoordinate t r v)
+    (steps : Γ ⊢[PRAAx] translateCount s cutoffCoordinate t B τ one v)
+    (support : Γ ⊢[PRAAx] le (count (data s cutoffCoordinate t B
+      (TerminalGainArchCofinal.level s cutoffCoordinate t I))+extra) C)
+    (bound : Γ ⊢[PRAAx] correctedTest s t B I r v τ R extra C) :
+    Γ ⊢[PRAAx] scalarAtCutoff11 s t B := by
+  exact ScalarElevenCofinal.scalar11_of_scalar s t B
+    (of_corrections_ten s t B I r v τ R extra C left right sources
+      large div hB bounds win hr fit rank steps support bound)
+
 #print axioms paid
 #print axioms deduct
+#print axioms of_corrections_ten
 #print axioms of_corrections
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalDeterminantProduct

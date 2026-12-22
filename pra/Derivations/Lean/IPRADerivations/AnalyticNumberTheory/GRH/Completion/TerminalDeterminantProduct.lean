@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.DeterminantTenScalar
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalSignedProducer
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalPlaceCeiling
 
@@ -11,14 +12,17 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalDeterminantProduct
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open NearRowsCofinal (cutoffCoordinate)
+open NearRowsCofinal (cutoffCoordinate scalarAtCutoff)
 open PrimeRemainderCenterName (source)
 open PrimeRemainderCofinalPlaces (cutoffWithPlaces)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
 open ScalarElevenCofinal (scalarAtCutoff11)
 open TerminalAmountReserve (allowances error level)
-open TerminalJoinNearBound (rankFraction translateCount shortPosHalf shortNegHalf
-  near_scalar_at_short_halves)
+open TerminalJoinNearBound (rankFraction translateCount shortPosHalf shortNegHalf far_cutoff_and_base
+  farCutoff base left right loss charge placeCount baseLogNum baseLogDen)
+open TerminalJoinComparison (lossWeight lossScale)
+open PrimeRemainderCofinalNearScale (atNear)
+open PrimeRemainderCofinalPlaces (totalPlaceCount)
 open TerminalSignedProducer (difference)
 open TerminalPlaceCeiling (top bottom)
 open TerminalCompletionNormHeight (normHeightNumerator normHeightDenominator)
@@ -37,6 +41,40 @@ def target :=
   let vm := shortNegHalf s n t B r zero
   difference s n t B r v zero vp vm zero zero τ d
 
+/-- The scheduled level costs at most one hundredth of a loss unit.
+Even the doubled allowance required for the ten-unit bound is covered. -/
+theorem scalar_ten (T C D : PTm 1) (a : ZT 1)
+    (sources : Γ ⊢[PRAAx] source s.leftModulus s.twist ⋏ source s.rightModulus s.twist)
+    (large : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) cutoffCoordinate)
+    (hB : Γ ⊢[PRAAx] le one B)
+    (hr : Γ ⊢[PRAAx] le one r) (fit : Γ ⊢[PRAAx] le r v)
+    (rank : Γ ⊢[PRAAx] rankFraction s cutoffCoordinate t r v)
+    (count : Γ ⊢[PRAAx] translateCount s cutoffCoordinate t B τ d v)
+    (hd : Γ ⊢[PRAAx] le one D)
+    (bound : Γ ⊢[PRAAx] product T C D a) :
+    let R := TerminalPlacePrice.mesh T C one D
+    (Γ ⊢[PRAAx] TerminalPlaceSchedule.balance T C one D R (R*C) a (target s t B r v τ d)) →
+    (Γ ⊢[PRAAx] scalarAtCutoff s t B) := by
+  intro R pay
+  let n := cutoffCoordinate
+  let vp := shortPosHalf s n t B r zero zero (error s n t B r)
+  let vm := shortNegHalf s n t B r zero
+  have read := TerminalPlaceCeiling.fixed T C one one D a _ hd pay
+  have fees := allowances s n t B r sources.andE₁ sources.andE₂ large hB hr
+  have fund := (TerminalAmountReserve.funded s n t B sources.andE₁ sources.andE₂ large hB).andE₂
+  have twice : Γ ⊢[PRAAx] le (two*level s n t B) (loss s n t B) := by ipra_le! with [fund]
+  have guards := far_cutoff_and_base s n t B sources.andE₁ sources.andE₂ large hB
+  let cfg := atNear s n t
+  let c := totalPlaceCount n
+  have idx := EffectiveIndexPayment.index_charge_pay τ d v (lossWeight cfg c n)
+    (baseLogNum s n t B) (baseLogDen s n t B) (lossScale cfg (placeCount s n t) c n) count
+  exact DeterminantTenScalar.scalar_ten_at_short_halves (farCutoff s n t) (base s n t)
+    (level s n t B) r v zero (loss s n t B) (left s n t B) (right s n t B) zero zero
+    (charge s n t B τ d) (error s n t B r) (error s n t B r)
+    hr fit guards.andE₁ guards.andE₂ rank fees.andE₂.andE₁ twice idx
+    (TerminalSignedHeight.of_product T C one one _ _ D _ _ _ (level s n t B)
+      r v zero _ vp vm zero zero _ _ (le_refl _) (le_refl _) read.andE₁ hd fees.andE₁ bound read.andE₂)
+
 theorem scalar (T C D : PTm 1) (a : ZT 1)
     (sources : Γ ⊢[PRAAx] source s.leftModulus s.twist ⋏ source s.rightModulus s.twist)
     (large : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) cutoffCoordinate)
@@ -50,16 +88,11 @@ theorem scalar (T C D : PTm 1) (a : ZT 1)
     (Γ ⊢[PRAAx] TerminalPlaceSchedule.balance T C one D R (R*C) a (target s t B r v τ d)) →
     (Γ ⊢[PRAAx] scalarAtCutoff11 s t B) := by
   intro R pay
-  let n := cutoffCoordinate
-  let vp := shortPosHalf s n t B r zero zero (error s n t B r)
-  let vm := shortNegHalf s n t B r zero
-  have read := TerminalPlaceCeiling.fixed T C one one D a _ hd pay
-  ipra_rcases allowances s n t B r sources.andE₁ sources.andE₂ large hB hr as ⟨he,reserve,lev⟩
-  exact near_scalar_at_short_halves s n t B r v zero zero zero _ _ _ τ d
-    sources.andE₁ sources.andE₂ large hB hr fit rank count reserve lev
-    (TerminalSignedHeight.of_product T C one one _ _ D _ _ _ (level s n t B)
-      r v zero _ vp vm zero zero _ _ (le_refl _) (le_refl _) read.andE₁ hd he bound read.andE₂)
+  exact ScalarElevenCofinal.scalar11_of_scalar s t B
+    (scalar_ten s t B r v τ d T C D a sources
+      large hB hr fit rank count hd bound pay)
 
+#print axioms scalar_ten
 #print axioms scalar
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalDeterminantProduct
