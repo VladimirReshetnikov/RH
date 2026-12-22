@@ -17,14 +17,14 @@ For `a, b ≥ 1`, `g = gcd(a, b)`, `b' = b / g` and `ℓ = a b'`:
 The witness of `crt_exists` is the paper's `x = r + a t`. With `a = g a'`, Bézout's identity
 gives `P a' + b' W = 1 + Q b'` (with `W = 0`, or with `W = 1` after multiplying the other
 Bézout case by `b' - 1`), and `t = P (β + α (b' - 1))`, where `r = g α + ρ` and
-`s = g β + ρ`. Uniqueness follows the paper: if `a ∣ z` and `b ∣ z`, then `z = a k`,
-`b' ∣ a' k` and, multiplying the Bézout relation by `k`, `b' ∣ k`, so `ℓ ∣ z`.
+`s = g β + ρ`. For uniqueness, compare the quotient equations for the two moduli.
+Cancelling `g` and the coprime factor `a'` gives equality of the quotients by `a`
+modulo `b'`, hence equality of the original numbers modulo `a b'`.
 -/
 
 namespace LeanProofs.IPRA.Foundations.ChineseRemainder
 
 open_ipra exports
-open LeanProofs.IPRA.Combinatorics.Binomial (pos_mul)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -127,52 +127,49 @@ theorem crt_alg {A B D a' b' c P W Qc r s α β ρ ρ' : PTm n}
     (er : Γ ⊢[PRAAx] r ≐ D * α + ρ) (es : Γ ⊢[PRAAx] s ≐ D * β + ρ') (eρ : Γ ⊢[PRAAx] ρ ≐ ρ') :
     Γ ⊢[PRAAx] (r + A * (P * (β + α * c))) + B * (W * (β + α * c)) ≐
       s + B * (α + Qc * (β + α * c)) := by
-  ipra_lc (Groth.ι (IPRA.Q.mk Γ P) * (Groth.ι (IPRA.Q.mk Γ β) + Groth.ι (IPRA.Q.mk Γ α) * Groth.ι (IPRA.Q.mk Γ c))) * natEq eA +
-    (Groth.ι (IPRA.Q.mk Γ W) * (Groth.ι (IPRA.Q.mk Γ β) + Groth.ι (IPRA.Q.mk Γ α) * Groth.ι (IPRA.Q.mk Γ c)) - Groth.ι (IPRA.Q.mk Γ α) - Groth.ι (IPRA.Q.mk Γ Qc) * (Groth.ι (IPRA.Q.mk Γ β) + Groth.ι (IPRA.Q.mk Γ α) * Groth.ι (IPRA.Q.mk Γ c))) * natEq eB +
-    (Groth.ι (IPRA.Q.mk Γ D) * (Groth.ι (IPRA.Q.mk Γ β) + Groth.ι (IPRA.Q.mk Γ α) * Groth.ι (IPRA.Q.mk Γ c))) * natEq key +
-    natEq er - natEq es + natEq eρ - Groth.ι (IPRA.Q.mk Γ D) * Groth.ι (IPRA.Q.mk Γ α) * natEq hb
+  -- Lift Bézout to the original moduli. The correction moves r to s modulo B.
+  have lift : Γ ⊢[PRAAx] A * P + B * W ≐ D + B * Qc := by
+    ipra_lc 𝔞 P * natEq eA + (𝔞 W - 𝔞 Qc) * natEq eB + 𝔞 D * natEq key
+  have move : Γ ⊢[PRAAx] r + D * (β + α * c) ≐ s + B * α := by
+    ipra_lc natEq er - natEq es + natEq eρ - 𝔞 α * natEq (eB.eqTrans (congrMul (.eqRefl D) hb))
+  ipra_lc natEq move + (𝔞 β + 𝔞 α * 𝔞 c) * natEq lift
 
 /-- Bézout's first case, divided by the gcd. -/
 theorem bezout_reduced₁ {g A B D a' b' U V : PTm n} (hD : Γ ⊢[PRAAx] D ≐ succ (pred D))
     (h : Γ ⊢[PRAAx] g + V * B ≐ U * A) (hg : Γ ⊢[PRAAx] g ≐ D)
     (eA : Γ ⊢[PRAAx] A ≐ D * a') (eB : Γ ⊢[PRAAx] B ≐ D * b') :
     Γ ⊢[PRAAx] U * a' + b' * zero ≐ one + V * b' := by
-  refine Combinatorics.BinomialIdentities.mul_cancel hD ?_
-  ipra_lc -natEq h + natEq hg + Groth.ι (IPRA.Q.mk Γ V) * natEq eB - Groth.ι (IPRA.Q.mk Γ U) * natEq eA
+  refine mul_eq_cancel_at hD ?_
+  ipra_lc -natEq h + natEq hg + 𝔞 V * natEq eB - 𝔞 U * natEq eA
 
 /-- Bézout's second case, divided by the gcd and multiplied by `b' - 1`. -/
 theorem bezout_reduced₂ {g A B D a' b' c U V : PTm n} (hD : Γ ⊢[PRAAx] D ≐ succ (pred D))
     (h : Γ ⊢[PRAAx] g + U * A ≐ V * B) (hg : Γ ⊢[PRAAx] g ≐ D)
     (eA : Γ ⊢[PRAAx] A ≐ D * a') (eB : Γ ⊢[PRAAx] B ≐ D * b') (hb : Γ ⊢[PRAAx] b' ≐ succ c) :
     Γ ⊢[PRAAx] (U * c) * a' + b' * one ≐ one + (V * c) * b' := by
-  have k : Γ ⊢[PRAAx] one + U * a' ≐ V * b' := by
-    refine Combinatorics.BinomialIdentities.mul_cancel hD ?_
-    ipra_lc natEq h - natEq hg - Groth.ι (IPRA.Q.mk Γ U) * natEq eA + Groth.ι (IPRA.Q.mk Γ V) * natEq eB
-  ipra_lc Groth.ι (IPRA.Q.mk Γ c) * natEq k + natEq hb
+  have swapped := bezout_reduced₁ hD h hg eB eA
+  ipra_lc natEq hb - 𝔞 c * natEq swapped
 
 /-- `A k = z = B w` with `A = D a'`, `B = D b'`. -/
 theorem unique_alg₁ {A A₁ B B₁ D a' b' z k w : PTm n}
     (eA : Γ ⊢[PRAAx] A ≐ D * a') (eB : Γ ⊢[PRAAx] B ≐ D * b') (hA : Γ ⊢[PRAAx] A ≐ A₁)
     (hB : Γ ⊢[PRAAx] B ≐ B₁) (ez : Γ ⊢[PRAAx] z ≐ A₁ * k) (ez' : Γ ⊢[PRAAx] z ≐ B₁ * w) :
     Γ ⊢[PRAAx] D * (a' * k) ≐ D * (b' * w) := by
-  ipra_lc natEq ez' - natEq ez + Groth.ι (IPRA.Q.mk Γ k) * natEq hA - Groth.ι (IPRA.Q.mk Γ w) * natEq hB -
-    Groth.ι (IPRA.Q.mk Γ k) * natEq eA + Groth.ι (IPRA.Q.mk Γ w) * natEq eB
+  ipra_lc natEq ez' - natEq ez + 𝔞 k * natEq (eA.eqSymm.eqTrans hA) - 𝔞 w * natEq (eB.eqSymm.eqTrans hB)
 
 /-- The Bézout relation times `k`, with `a' k = b' w`. -/
 theorem unique_alg₂ {a' b' b₁ P W Qc k w : PTm n}
     (key : Γ ⊢[PRAAx] P * a' + b' * W ≐ one + Qc * b') (hk : Γ ⊢[PRAAx] a' * k ≐ b' * w)
     (hb : Γ ⊢[PRAAx] b' ≐ b₁) :
     Γ ⊢[PRAAx] k + b₁ * (Qc * k) ≐ b₁ * (P * w + W * k) := by
-  ipra_lc -Groth.ι (IPRA.Q.mk Γ k) * natEq key + Groth.ι (IPRA.Q.mk Γ P) * natEq hk -
-    (Groth.ι (IPRA.Q.mk Γ Qc) * Groth.ι (IPRA.Q.mk Γ k) - Groth.ι (IPRA.Q.mk Γ W) * Groth.ι (IPRA.Q.mk Γ k) - Groth.ι (IPRA.Q.mk Γ P) * Groth.ι (IPRA.Q.mk Γ w)) * natEq hb
+  ipra_lc 𝔞 P * natEq hk - 𝔞 k * natEq key + (𝔞 P * 𝔞 w + (𝔞 W - 𝔞 Qc) * 𝔞 k) * natEq hb
 
 /-- `z = A₁ k`, `k = b₁ m` give `z = (A b') m`. -/
 theorem unique_alg₃ {A A₁ b' b₁ z k m : PTm n} (hA : Γ ⊢[PRAAx] A ≐ A₁) (hb : Γ ⊢[PRAAx] b' ≐ b₁)
     (ez : Γ ⊢[PRAAx] z ≐ A₁ * k) (ek : Γ ⊢[PRAAx] k ≐ b₁ * m) :
-    Γ ⊢[PRAAx] z ≐ (A * b') * m := by
-  ipra_lc natEq ez + Groth.ι (IPRA.Q.mk Γ A₁) * natEq ek -
-    Groth.ι (IPRA.Q.mk Γ m) * Groth.ι (IPRA.Q.mk Γ b') * natEq hA -
-    Groth.ι (IPRA.Q.mk Γ m) * Groth.ι (IPRA.Q.mk Γ A₁) * natEq hb
+    Γ ⊢[PRAAx] z ≐ (A * b') * m :=
+  ez.eqTrans ((congrMul hA.eqSymm (ek.eqTrans (congrMul hb.eqSymm (.eqRefl m)))).eqTrans
+    (mul_assoc _ _ _).eqSymm)
 
 /-! ## The cores -/
 
@@ -187,11 +184,27 @@ theorem exists_core {A B G' a' b' c P W Qc r s : PTm n}
     (hc : Γ ⊢[PRAAx] rem r (succ G') ≐ rem s (succ G')) :
     Γ ⊢[PRAAx] rem (witness A (succ G') P c r s) A ≐ rem r A ⋏
       rem (witness A (succ G') P c r s) B ≐ rem s B := by
-  have dr := div_mod (Γ := Γ) r G'
-  have ds := div_mod (Γ := Γ) s G'
-  refine .andI (rem_eq_of_eq hA (k₁ := zero) (k₂ := P * (quo s (succ G') + quo r (succ G') * c))
-    (by ipra_ring)) ?_
-  exact rem_eq_of_eq hB (crt_alg eA eB key hb (Prf.andE₁ dr) (Prf.andE₁ ds) hc)
+  let _ := hA
+  let _ := hB
+  exact .andI (Division.rem_add_mul _ _ _)
+    (Division.rem_eq_of_add_mul_eq (crt_alg eA eB key hb (div_mod_eq r _) (div_mod_eq s _) hc))
+
+/-- If the reduced factors are coprime, the quotients by `A` agree modulo `b`.
+Multiplying this congruence by `A` recovers the combined modulus. -/
+theorem unique_coprime {A B D a b x y c : PTm n} (hd : Γ ⊢[PRAAx] D ≐ succ c)
+    (eA : Γ ⊢[PRAAx] A ≐ D * a) (eB : Γ ⊢[PRAAx] B ≐ D * b)
+    (cop : Γ ⊢[PRAAx] gcd a b ≐ one) (hxA : Γ ⊢[PRAAx] rem x A ≐ rem y A)
+    (hxB : Γ ⊢[PRAAx] rem x B ≐ rem y B) :
+    Γ ⊢[PRAAx] rem x (A * b) ≐ rem y (A * b) := by
+  have left := Division.add_mul_eq_of_rem_eq hxA
+  have scaled : Γ ⊢[PRAAx] rem (a * quo x A) b ≐ rem (a * quo y A) b := by
+    refine Division.rem_eq_of_add_mul_eq (i := quo y B) (j := quo x B) ?_
+    apply mul_eq_cancel_at hd
+    ipra_lc natEq (Division.add_mul_eq_of_rem_eq hxB) - natEq left +
+      (𝔞 (quo y A) - 𝔞 (quo x A)) * natEq eA + (𝔞 (quo x B) - 𝔞 (quo y B)) * natEq eB
+  have q := Division.add_mul_eq_of_rem_eq (Gcd.rem_mul_cancel_of_coprime cop scaled)
+  refine Division.rem_eq_of_add_mul_eq (i := quo (quo y A) b) (j := quo (quo x A) b) ?_
+  ipra_lc natEq left + 𝔞 A * natEq q
 
 /-- Uniqueness for `x ≤ y`, given a reduced Bézout relation. -/
 theorem unique_core {A B D a' b' P W Qc x y : PTm n}
@@ -201,24 +214,15 @@ theorem unique_core {A B D a' b' P W Qc x y : PTm n}
     (key : Γ ⊢[PRAAx] P * a' + b' * W ≐ one + Qc * b') (hb : Γ ⊢[PRAAx] b' ≐ succ (pred b'))
     (hxA : Γ ⊢[PRAAx] rem x A ≐ rem y A) (hxB : Γ ⊢[PRAAx] rem x B ≐ rem y B)
     (hxy : Γ ⊢[PRAAx] le x y) : Γ ⊢[PRAAx] rem x (A * b') ≐ rem y (A * b') := by
-  have ey := eq_add_of_le hxy
-  -- x ≡ x + z modulo A and modulo B.
-  have mA : Γ ⊢[PRAAx] rem x (succ (pred A)) ≐ rem (x + monus y x) (succ (pred A)) :=
-    (congrAp2 remF (.eqRefl _) hA.eqSymm).eqTrans (hxA.eqTrans
-      (congrAp2 remF ey hA))
-  have mB : Γ ⊢[PRAAx] rem x (succ (pred B)) ≐ rem (x + monus y x) (succ (pred B)) :=
-    (congrAp2 remF (.eqRefl _) hB.eqSymm).eqTrans (hxB.eqTrans
-      (congrAp2 remF ey hB))
-  have ez := eq_of_dvd (dvd_of_rem_eq mA)
-  have ez' := eq_of_dvd (dvd_of_rem_eq mB)
-  have hk := Combinatorics.BinomialIdentities.mul_cancel hD (unique_alg₁ eA eB hA hB ez ez')
-  have hdk : Γ ⊢[PRAAx] dvd (succ (pred b')) (quo (monus y x) (succ (pred A))) :=
-    dvd_sub (dvd_of_eq (unique_alg₂ key hk hb)) (dvd_of_eq (.eqRefl _))
-  have hz := unique_alg₃ hA hb ez (eq_of_dvd hdk)
-  have hL := pos_mul hA hb
-  refine (rem_eq_of_eq hL (k₁ := zero) (k₂ := quo (quo (monus y x) (succ (pred A))) (succ (pred b'))) ?_).eqSymm
-  refine withEq ey fun e₁ => withEq hz fun e₂ => ?_
-  ipra_lc e₁ + e₂
+  let _ := hA
+  let _ := hB
+  let _ := hb
+  let _ := hxy
+  refine unique_coprime hD eA eB ?_ hxA hxB
+  have d := Gcd.gcd_dvd_all (Γ := Γ) a' b'
+  have h := Division.rem_eq_of_add_mul_eq (key.eqTrans (congrAdd (.eqRefl _) (mul_comm Qc b')))
+  refine dvd_antisymm ?_ (dvd_of_multiple (one_mul _).eqSymm)
+  exact (rem_congr_of_dvd d.andE₂ h.eqSymm).eqTrans (dvd_congr (mul_comm _ _) (dvd_mul_all P d.andE₁))
 
 /-! ## The theorems at arbitrary terms -/
 
@@ -268,35 +272,25 @@ theorem crt_exists_at {A B r s : PTm n} (hA : Γ ⊢[PRAAx] A ≐ succ (pred A))
     ipra_ind_simp [subst_ap2, Syn.subst_inst_shift]
     exact core
 
+/-- Equality modulo both moduli implies equality modulo their least common
+multiple. If the gcd vanishes then `A = 0`, so the first congruence alone suffices. -/
+theorem crt_unique_all {A B x y : PTm n} (hxA : Γ ⊢[PRAAx] rem x A ≐ rem y A)
+    (hxB : Γ ⊢[PRAAx] rem x B ≐ rem y B) :
+    Γ ⊢[PRAAx] rem x (A * quo B (gcd A B)) ≐ rem y (A * quo B (gcd A B)) := by
+  have parts := Gcd.gcd_dvd_all (Γ := Γ) A B
+  refine .orE (zero_or_succ (gcd A B)) ?_ (unique_coprime Prf.hyp0
+    (factor_of_dvd parts.andE₁.wk) (factor_of_dvd parts.andE₂.wk)
+    (Gcd.coprime_quotients Prf.hyp0) hxA.wk hxB.wk)
+  exact rem_congr_of_dvd (dvd_congr (gcd_eq_zero Prf.hyp0).eqSymm (rem_zero _)) hxA.wk
+
 /-- Uniqueness modulo `ℓ = a (b / g)`. -/
 theorem crt_unique_at {A B x y : PTm n} (hA : Γ ⊢[PRAAx] A ≐ succ (pred A))
     (hB : Γ ⊢[PRAAx] B ≐ succ (pred B)) (hxA : Γ ⊢[PRAAx] rem x A ≐ rem y A)
     (hxB : Γ ⊢[PRAAx] rem x B ≐ rem y B) :
-    Γ ⊢[PRAAx] rem x (A * quo B (gcd A B)) ≐ rem y (A * quo B (gcd A B)) := by
-  have hg := gcd_pos (B := B) hA
-  have st := setup hA hB
-  have eA := Prf.andE₁ st
-  have eB := Prf.andE₁ (Prf.andE₂ st)
-  have hb := Prf.andE₂ (Prf.andE₂ st)
-  have hD : Γ ⊢[PRAAx] succ (pred (gcd A B)) ≐ succ (pred (succ (pred (gcd A B)))) :=
-    Common.succ_pos _
-  have hL : Γ ⊢[PRAAx] A * quo B (gcd A B) ≐ A * quo B (succ (pred (gcd A B))) :=
-    congrMul (.eqRefl _) (congrAp2 quoF (.eqRefl _) hg)
-  refine (congrAp2 remF (.eqRefl _) hL).eqTrans (.eqTrans ?_ (congrAp2 remF (.eqRefl _) hL.eqSymm))
-  -- In either Bézout case, split on `x ≤ y` or `y ≤ x`.
-  refine .orE (bezout_at A B) ?_ ?_
-  · have key := bezout_reduced₁ (U := Bezout.cur one zero (succ B) A B) (V := Bezout.cur zero one (succ B) A B) hD.wk Prf.hyp0 hg.wk eA.wk eB.wk
-    refine .orE (le_total x y) ?_ ?_
-    · exact unique_core hA.wk.wk hB.wk.wk hD.wk.wk eA.wk.wk eB.wk.wk key.wk hb.wk.wk
-        hxA.wk.wk hxB.wk.wk Prf.hyp0
-    · exact (unique_core hA.wk.wk hB.wk.wk hD.wk.wk eA.wk.wk eB.wk.wk key.wk hb.wk.wk
-        hxA.wk.wk.eqSymm hxB.wk.wk.eqSymm Prf.hyp0).eqSymm
-  · have key := bezout_reduced₂ (U := Bezout.cur one zero (succ B) A B) (V := Bezout.cur zero one (succ B) A B) hD.wk Prf.hyp0 hg.wk eA.wk eB.wk hb.wk
-    refine .orE (le_total x y) ?_ ?_
-    · exact unique_core hA.wk.wk hB.wk.wk hD.wk.wk eA.wk.wk eB.wk.wk key.wk hb.wk.wk
-        hxA.wk.wk hxB.wk.wk Prf.hyp0
-    · exact (unique_core hA.wk.wk hB.wk.wk hD.wk.wk eA.wk.wk eB.wk.wk key.wk hb.wk.wk
-        hxA.wk.wk.eqSymm hxB.wk.wk.eqSymm Prf.hyp0).eqSymm
+    Γ ⊢[PRAAx] rem x (A * quo B (gcd A B)) ≐ rem y (A * quo B (gcd A B)) :=
+  let _ := hA
+  let _ := hB
+  crt_unique_all hxA hxB
 
 /-! ## The closed theorems -/
 
