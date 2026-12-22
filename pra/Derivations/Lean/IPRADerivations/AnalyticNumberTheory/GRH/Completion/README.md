@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,729 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,735 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -535,7 +535,7 @@ singletons and both totals for higher columns. With these counts at
 the two ends of an edge, [`deduction_gain_balance`](TerminalNullChoiceGain.lean)
 separates the correction terms from the saving due to marks. See
 [the exact formula](../../../../../GRH-CLAIMS.md#the-deduction-for-two-rows-of-one-lift).
-The determinant still requires columns with these multiplicities.
+The selector construction below realizes these multiplicities.
 
 [`incidence_sum`](TerminalNullIncidenceSum.lean) adds outgoing and
 incoming prices. It uses the [place permutation](../../../Foundations/PermutationTableSums.lean)
@@ -576,6 +576,20 @@ The [branch](TerminalNullCouplingThetaCurveBranch.lean) fixes the same
 gaps for the curve equations. [`PrimeStage.selector`](TerminalNullPrimeStage.lean)
 compares two ceilings after subtracting the fees. See
 [the signed formula](../../../../../GRH-CLAIMS.md#a-signed-valuation-bound-for-one-prime-stage).
+
+[Compute the degree](TerminalNullGradeBudgetBoxTotals.lean) by summing
+heights with multiplicities. [Larger counts](TerminalNullGradeBudgetStageDegree.lean)
+give a lower bound, and [exact counts](TerminalNullSiteCanonicalDegree.lean)
+recover both the degree and the full table. [`selector_rows`](TerminalNullSiteHistogram.lean)
+constructs such columns with identity labels. For any matching bounded
+selectors, [`price_at_records`](TerminalNullPrimeStageNetwork.lean)
+uses the counts on the same network as the prime calculation.
+
+[`comparison_product`](TerminalNullPrimeStageProduct.lean) gives the
+valuation bound on an entry of the changed row times a rational factor.
+It assumes a fitting word, a bound on the filling charges and the theta
+comparison for the actual coefficient function. See
+[the source conditions](../../../../../GRH-CLAIMS.md#from-a-histogram-to-a-bound-on-a-recorded-product).
 
 ## Module groups (by filename prefix)
 

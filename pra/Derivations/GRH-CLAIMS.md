@@ -3399,6 +3399,13 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullPrimeSelectorCases`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeSelectorCases.lean) | `inert_stage_selector` uses the odd gaps. `ramified_stage_selector` uses the full gap list for the fees and charges its zero column separately. |
 | [`GRH/Completion/TerminalNullCouplingThetaCurveBranch`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveBranch.lean) | `CurveBranch` specifies the guard, gap list, length and stride shared by the curve equations and the prime calculation. |
 | [`GRH/Completion/TerminalNullPrimeStage`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStage.lean) | `PrimeStage.selector` proves the numerical lower bound for the computed selector ceiling from the arithmetic stage conditions and a degree at least the prescribed box total. |
+| [`GRH/Completion/TerminalNullGradeBudgetBoxTotals`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradeBudgetBoxTotals.lean) | `degree_counts` expresses the degree of a record system satisfying the layout hypotheses as the sum of observed heights with their multiplicities. |
+| [`GRH/Completion/TerminalNullGradeBudgetStageDegree`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradeBudgetStageDegree.lean) | `stage_mass` computes the first moment of the prescribed histogram. `stage_degree_le` bounds it by the record degree under pointwise domination of the counts. |
+| [`GRH/Completion/TerminalNullSiteCanonicalDegree`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSiteCanonicalDegree.lean) | `stage_counts_code` identifies the complete count table from exact row multiplicities. `full_stage_degree` gives equality of the record degree and the box total. |
+| [`Foundations/HistogramExpansion`](Lean/IPRADerivations/Foundations/HistogramExpansion.lean) | `expand` writes each index as many times as its histogram entry. `expand_count` recovers the multiplicity, `expand_lt` bounds the entries and `expand_sum` evaluates any sum over the list. |
+| [`GRH/Completion/TerminalNullSiteHistogram`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSiteHistogram.lean) | `selector_rows` realizes every prescribed histogram with identity labels. `selected_stage_counts` recovers the stage table and `selected_stage_degree` computes its degree. |
+| [`GRH/Completion/TerminalNullPrimeStageNetwork`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageNetwork.lean) | `price_at_records` obtains the partner permutation, gap and scale bounds, histogram comparison and selector ceiling on the network of the supplied bounded selectors with exact counts. |
+| [`GRH/Completion/TerminalNullPrimeStageProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageProduct.lean) | In a generated model, `comparison_product` derives the prime valuation bound for a scaled entry of the changed row from the stage, record, word, charge and theta comparison hypotheses. |
 | [`GRH/Completion/TerminalNullChoicePrices`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoicePrices.lean) | Encode one pairing and h coordinate tests as a price list and compute its weight. |
 | [`GRH/Completion/TerminalNullChoiceTotal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceTotal.lean) | Show the scaled price blocks total the required deduction, including the unramified price case. |
 | [`GRH/Completion/TerminalNullChoiceCover`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceCover.lean) | Force a strict pairing or coordinate test on any underpaid edge once exempt edges have their ordinary charge. |
@@ -11736,8 +11743,8 @@ D + X + S = A + (mW+H) + (W+B) + C.
 The height on the right includes all `A` singletons. The saving `S`
 records the effect of marking. If `qV` covers both `A` and `W` then
 `X` and `C` vanish. The calculation applies to the prescribed table.
-Matching its counts to the determinant still requires a choice of
-columns.
+The [histogram construction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSiteHistogram.lean) realizes the counts.
+The resulting row must still agree with the determinant source.
 
 #### Summing over places and exponents
 
@@ -11904,6 +11911,49 @@ and the stage size conditions. The inert case requires `p ≠ d` and
 `quadM(p,d) = 1`. The ramified case requires `p = d`, `q ≥ 3`, `q ∣ D`
 and the selected places in class `−1` modulo `q`. A bound on an actual
 coefficient also requires a comparison for its source.
+
+#### From a histogram to a bound on a recorded product
+
+Write `n₀ = m+(j+1)h` for the stage rank and `Q = φ(D)` for the
+number of sites. Under the record layout and slot bounds, giving each
+box unit weight [computes the degree](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradeBudgetBoxTotals.lean) as
+`Σ_{s<Q} Σ_{i<n₀} i · count(s,i)`. The [prescribed histogram](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradeBudgetStageDegree.lean)
+has first moment `T₀`. Counts at least as large as the prescribed counts
+therefore suffice for the degree inequality. The network also needs
+the reverse comparison of counts. [Exact multiplicities](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSiteCanonicalDegree.lean)
+give the whole table equality and degree `T₀` for the full records.
+
+To realize a row, [repeat each height](Lean/IPRADerivations/Foundations/HistogramExpansion.lean) according to
+its multiplicity. [`selector_rows`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSiteHistogram.lean) pairs each height
+with the identity list of its row indices. Taking both the selector
+height bound and the slot bound to be `n₀` gives bounded selectors
+with the specified counts. This construction alone does not identify
+their coefficients with those from a given determinant.
+
+For a valid stage one may instead supply **any** selector table with
+the same counts, valid labels and heights within its height bound and
+strictly below its slot bound `b₀ ≤ n₀`. [`price_at_records`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageNetwork.lean)
+computes the permutation, scales and fee comparison for that network.
+In a generated model, [`comparison_product`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageProduct.lean) gives
+the following bound for a nonzero product of a rational multiplier
+`c` with entry `i` of the changed row `R`. A zero product satisfies
+the formal `atLeast` conclusion automatically.
+
+```
+v_p(c R[i]) ≥ v_p(c) + ⌈A/(K δ)⌉ − w₀ − slotCost(p,Q,b₀,T₀).
+```
+
+**Remaining source conditions.** Use the actual selectors or identify
+the constructed row with the required source. Prove that `i` is in
+range and fits the record tuple, and bound the sum of the filling
+charges by `w₀`. Supply the [theta comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaComparison.lean)
+on this same network and coefficient function. It requires integrality
+after multiplication by `p^(2T₀)` for every degree-`T₀` word. At positive
+degree one common local algebra, inverse and pair of tables must give
+the specified coefficients for every word and coordinate. A proof
+through the ramified curve equations also needs the branch guard
+`p ≡ 1 mod 2`. The arithmetic selector bound alone does not prove
+these source conditions.
 
 #### One coordinate at one precision
 
