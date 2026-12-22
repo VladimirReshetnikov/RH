@@ -44,6 +44,8 @@ nonzero first factor. The [degree bound](Divisibility/SignedDegree.lean) gives t
 
 The [scalar solver](LinearCongruenceSolver.lean) computes a bounded representative from the Bézout candidates. Apply it to [a vector](LinearCongruenceVector.lean) with a common scalar and modulus. The [coordinate tests](LinearCongruenceCriteria.lean) use gcd divisibility. To require a solution divisible by a given factor, [include that factor in the scalar](LinearCongruenceMultiples.lean).
 
+The necessary divisibility tests also hold when the modulus, the scalar or the required divisor is zero. For a scalar equation, use `multiple_necessary_all`. For a [packed vector](../AnalyticNumberTheory/ModularArithmetic/VectorDivisibility.lean), `vector_necessary_all` checks any prefix. The [coordinate lemmas](../AnalyticNumberTheory/ModularArithmetic/VectorScaling.lean) `scalar_solution_at` and `scalar_comparison_at` recover the congruences directly from equality of vector codes.
+
 [Cancelling a scale factor](LinearCongruenceScale.lean) can change the modulus. If `t ≥ 1` and `g t ∣ q`, then `t x ≡ t y (mod q)` implies `x ≡ y (mod g)`. The proof of `rem_of_scaled_all` first reduces modulo `g t`, then cancels `t` from an equality of natural numbers. It also covers zero moduli.
 
 ## Catalog and ledgers

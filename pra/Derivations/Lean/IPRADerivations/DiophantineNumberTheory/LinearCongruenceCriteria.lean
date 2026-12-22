@@ -1,5 +1,4 @@
 import IPRADerivations.DiophantineNumberTheory.LinearCongruenceVector
-import IPRADerivations.Core.LogicTactics
 
 /-! # A divisibility test for a vector of linear congruences
 
@@ -19,20 +18,12 @@ def vectorDivisible (q D c B : PTm n) :=
   Fm.all (lt (var 0) (Syn.shift D) ⟶
     dvd (gcd (Syn.shift c) (Syn.shift q)) (entry (Syn.shift B) (var 0)))
 
-theorem subst_vectorDivisible {m : ℕ} (σ : Fin n → PTm m) (q D c B : PTm n) :
-    (vectorDivisible q D c B).subst σ =
-      vectorDivisible (Syn.subst σ q) (Syn.subst σ D) (Syn.subst σ c) (Syn.subst σ B) := by
-  simp only [vectorDivisible,Fm.subst_all,Fm.subst_imp,subst_lt,dvd,Fm.subst_eq,rem,subst_ap2,
-    gcd,subst_ex2,PTm.subst_succ,PTm.subst_zero,subst_entry,Syn.subst_var,Syn.up_zero,Syn.up_succ,
-    Syn.subst_shift,Syn.shift_subst]
+ipra_subst vectorDivisible [dvd, rem, ↓Gcd.subst_gcd, subst_entry, Syn.subst_shift, Syn.shift_subst]
 
 theorem vector_divisible_at {q D c B i : PTm n}
     (div : Γ ⊢[PRAAx] vectorDivisible q D c B) (hi : Γ ⊢[PRAAx] lt i D) :
     Γ ⊢[PRAAx] dvd (gcd c q) (entry B i) := by
-  have row := Prf.allE i div
-  simp only [Fm.subst_imp,subst_lt,dvd,Fm.subst_eq,rem,subst_ap2,gcd,subst_ex2,
-    PTm.subst_succ,PTm.subst_zero,subst_entry,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] at row
-  exact row.impE hi
+  ipra_elim div at i with [hi] using [dvd, rem, ↓Gcd.subst_gcd, subst_entry]
 
 theorem solve_vector_entry (q D c B i : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hc : Γ ⊢[PRAAx] le one c)

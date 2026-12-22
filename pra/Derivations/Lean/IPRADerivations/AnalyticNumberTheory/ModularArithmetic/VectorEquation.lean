@@ -1,6 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.VectorScaling
 import IPRADerivations.DiophantineNumberTheory.LinearCongruenceVector
-import IPRADerivations.Core.LogicTactics
 
 /-! # Solving a scalar equation on packed residue vectors
 
@@ -13,8 +12,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.ModularArithmetic
 
 open_ipra
 open LeanProofs.IPRA.DiophantineNumberTheory.LinearCongruence
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr packed_vectors_eq_of_entries)
+open LeanProofs.IPRA.Foundations.SequenceComposition (packed_vectors_eq_of_entries)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -25,13 +23,11 @@ theorem solve_vector (q D c B Z : PTm n)
   refine Prf.eqTrans ?_ eq
   refine packed_vectors_eq_of_entries D _ _ ⟨_,_,rfl⟩ ⟨_,_,rfl⟩ ?_
   ipra_enter [hl] with [hq,hc,eq] using [subst_scalarVector,subst_solveVector]
-  ipra_scope l sh Δ shifting [q,D,c,B,Z]
-  have read := scalar_vector_at q' D' c' Z' l hl
-  have reduced := (congrAp2 remF ((entry_congr eq.eqSymm (.eqRefl l)).eqTrans read) (.eqRefl q')).eqTrans
-    (Division.rem_idempotent (Common.pos_of_one_le hq))
+  have reduced := scalar_solution_at hl eq
   refine (scalar_vector_at _ _ _ _ _ hl).eqTrans ?_
   ipra_rw [solve_vector_at _ _ _ _ _ hl] using [rem]
-  exact (solve_of_witness _ _ _ _ hq hc reduced.eqSymm).eqTrans (reduced.eqTrans read.eqSymm)
+  exact (solve_of_witness _ _ _ _ hq hc reduced).eqTrans
+    (reduced.eqSymm.eqTrans (scalar_vector_at _ _ _ _ _ hl).eqSymm)
 
 #print axioms solve_vector
 

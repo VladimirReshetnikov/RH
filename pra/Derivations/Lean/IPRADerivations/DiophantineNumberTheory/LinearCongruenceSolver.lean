@@ -24,10 +24,7 @@ def solve (q c B : PTm n) :=
   let test := eqb (rem (c * X) q) (rem B q)
   rem (select test (pred q * X) X) q
 
-theorem subst_solve {m : ℕ} (σ : Fin n → PTm m) (q c B : PTm n) :
-    Syn.subst σ (solve q c B) = solve (Syn.subst σ q) (Syn.subst σ c) (Syn.subst σ B) := by
-  simp only [solve,subst_select,subst_eqb,rem,quo,subst_ap2,Bezout.subst_cur,gcd,subst_ex2,
-    PTm.subst_succ,PTm.subst_pred,PTm.subst_mul]
+ipra_subst solve [subst_select, subst_eqb, rem, quo, ↓Bezout.subst_cur, ↓Gcd.subst_gcd]
 
 theorem solve_lt (q c B : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] lt (solve q c B) q :=
@@ -54,8 +51,7 @@ theorem solve_of_divisible (q c B : PTm n) (hq : Γ ⊢[PRAAx] le one q)
 theorem solve_of_witness (q c B Z : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     (hc : Γ ⊢[PRAAx] le one c) (eq : Γ ⊢[PRAAx] rem (c * Z) q ≐ rem B q) :
     Γ ⊢[PRAAx] rem (c * solve q c B) q ≐ rem B q :=
-  solve_of_divisible q c B hq hc
-    (congruence_necessary (Common.pos_of_one_le hc) (Common.pos_of_one_le hq) eq)
+  solve_of_divisible q c B hq hc (congruence_necessary_all eq)
 
 #print axioms subst_solve
 #print axioms solve_lt

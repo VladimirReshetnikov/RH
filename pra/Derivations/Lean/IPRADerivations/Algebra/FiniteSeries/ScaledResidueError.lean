@@ -1,5 +1,6 @@
 import IPRADerivations.Algebra.FiniteSeries.ResidueError
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.VectorDivisibility
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.PrimePowerGcdProduct
 
 /-! # Extract a prescribed factor from an error at prime-power precision
 
@@ -46,7 +47,7 @@ theorem scaled_residue_error (p k F c t A B : PTm n)
     have hg := Common.one_le_of_pos (gcd_pos (B := q) (Common.pos_of_one_le ht))
     exact vector_sufficient q F c X pos hc fixed
       (vector_divisible_of_scaled pos hc hg (le_refl _) (gcd_product_reserve _ _ _ _ hp hc ht small)
-        (packet_scale_gcd pos ht z) (vector_necessary q F c Z Z F pos hc (le_refl _) base))
+        (packet_scale_gcd pos ht z) (vector_necessary_all (le_refl _) base))
   exact ((add_comm_vec _ _ _ _).eqTrans (coeff_add_of_sub _ _ _ _ _ pos hb ha solved)).eqSymm
 
 #print axioms scaled_residue_error

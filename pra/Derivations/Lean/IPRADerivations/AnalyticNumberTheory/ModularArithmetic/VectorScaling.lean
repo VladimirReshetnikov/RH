@@ -1,9 +1,9 @@
 import IPRADerivations.Foundations.SequenceEntries
-import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.ModArith
 
-/-! # Entrywise scalar multiplication modulo a positive integer
+/-! # Entrywise scalar multiplication of residue vectors
 
-Input coordinates need no size bounds. Only the specified length is read. -/
+Input coordinates need no size bounds. Only the specified length is read.
+The coordinate equations below work even at modulus zero. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 850000
@@ -14,7 +14,6 @@ open_ipra
 open LeanProofs.IPRA.Foundations.MasterCertificate
   (entry subst_entry sequence subst_sequence sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr packed_vectors_eq_of_entries)
-open LeanProofs.IPRA.AnalyticNumberTheory.GRH (rem_mul_congr rem_eq_of_eq_rem)
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}
 
@@ -34,25 +33,41 @@ theorem scalar_vector_at (q D a B l : PTm k) (hl : Γ ⊢[PRAAx] lt l D) :
   have ab := snd_pair (Γ := Γ) q (pairT a B)
   exact congrAp2 remF (congrMul ab.fstE (entry_congr ab.sndE (.eqRefl l))) (fst_pair q (pairT a B))
 
+/-- Read a packed scalar equation as a congruence on any coordinate. -/
+theorem scalar_solution_at {q D c A B i : PTm k}
+    (hi : Γ ⊢[PRAAx] lt i D) (eq : Γ ⊢[PRAAx] scalarVector q D c A ≐ B) :
+    Γ ⊢[PRAAx] rem (c * entry A i) q ≐ rem (entry B i) q :=
+  (rem_rem_of_dvd (dvd_refl q)).eqSymm.eqTrans
+    (rem_of_eq ((scalar_vector_at q D c A i hi).eqSymm.eqTrans (entry_congr eq (.eqRefl i))))
+
+/-- When both sides are scaled, read their reduced entries directly. -/
+theorem scalar_comparison_at {q D a b A B i : PTm k}
+    (hi : Γ ⊢[PRAAx] lt i D)
+    (eq : Γ ⊢[PRAAx] scalarVector q D a A ≐ scalarVector q D b B) :
+    Γ ⊢[PRAAx] rem (a * entry A i) q ≐ rem (b * entry B i) q :=
+  (scalar_vector_at q D a A i hi).eqSymm.eqTrans
+    ((entry_congr eq (.eqRefl i)).eqTrans (scalar_vector_at q D b B i hi))
+
 /-- Scalar multiplication composes at the same packet precision. -/
 theorem scalar_vector_multiply (q D a b A : PTm k) (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] scalarVector q D a (scalarVector q D b A) ≐ scalarVector q D (a*b) A := by
+  let _ := hq
   refine packed_vectors_eq_of_entries D _ _ ⟨_,_,rfl⟩ ⟨_,_,rfl⟩ ?_
-  ipra_enter [hl] with [hq] using [subst_scalarVector]
-  have pos := Common.pos_of_one_le hq
+  ipra_enter [hl] using [subst_scalarVector]
   refine (scalar_vector_at _ _ _ _ _ hl).eqTrans (Prf.eqTrans ?_
     (scalar_vector_at _ _ _ _ _ hl).eqSymm)
-  exact (rem_mul_congr pos (.eqRefl _) (rem_eq_of_eq_rem pos (scalar_vector_at _ _ _ _ _ hl))).eqTrans
-    (congrAp2 remF (mul_assoc _ _ _).eqSymm (.eqRefl _))
+  exact (Division.rem_mul_congr_all (.eqRefl _) (scalar_solution_at hl (.eqRefl _)).eqSymm).eqTrans
+    (rem_of_eq (mul_assoc _ _ _).eqSymm)
 
 theorem scalar_residue_congr (q F a b A : PTm k) (hq : Γ ⊢[PRAAx] le one q)
     (e : Γ ⊢[PRAAx] rem a q ≐ rem b q) :
     Γ ⊢[PRAAx] scalarVector q F a A ≐ scalarVector q F b A := by
+  let _ := hq
   refine packed_vectors_eq_of_entries F _ _ ⟨_,_,rfl⟩ ⟨_,_,rfl⟩ ?_
-  ipra_enter [hl] with [hq,e] using [subst_scalarVector]
+  ipra_enter [hl] with [e] using [subst_scalarVector]
   refine (scalar_vector_at _ _ _ _ _ hl).eqTrans (Prf.eqTrans ?_
     (scalar_vector_at _ _ _ _ _ hl).eqSymm)
-  exact rem_mul_congr (Common.pos_of_one_le hq) e (.eqRefl _)
+  exact Division.rem_mul_congr_all e (.eqRefl _)
 
 theorem scalar_product_congr (q F a b c d A : PTm k) (hq : Γ ⊢[PRAAx] le one q)
     (e : Γ ⊢[PRAAx] rem (a*b) q ≐ rem (c*d) q) :

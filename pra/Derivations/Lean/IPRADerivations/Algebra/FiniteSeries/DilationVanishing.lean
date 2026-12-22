@@ -21,37 +21,29 @@ open LeanProofs.IPRA.Algebra.FiniteAlgebra (project_at)
 open Primes (prime)
 open Fermat (subst_prime)
 open LeanProofs.IPRA.DiophantineNumberTheory.LinearCongruence
-  (vectorDivisible subst_vectorDivisible vector_divisible_at multiple_necessary index_solution_dvd)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+  (vectorDivisible subst_vectorDivisible vector_divisible_at multiple_necessary_all index_solution_dvd)
+open LeanProofs.IPRA.Foundations.MasterCertificate (subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open HeckeColengthResidueAlgebra (packed_vectors_eq_of_entries)
-open HeckeColengthResidueSums (scalarVector subst_scalarVector scalar_vector_at)
+open HeckeColengthResidueSums (scalarVector subst_scalarVector)
+open ModularArithmetic (scalar_solution_at)
 open HeckeColengthResidueZeroFold (packed_zero_coordinates)
 open TerminalJetResidueProducts (zero_coordinates_at)
 open TerminalRowMultiplicity (digitRows subst_digitRows)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem slope_solution_at (q D c A B i : PTm n)
-    (hq : Γ ⊢[PRAAx] le one q) (hi : Γ ⊢[PRAAx] lt i D)
-    (eq : Γ ⊢[PRAAx] scalarVector q D c A ≐ B) :
-    Γ ⊢[PRAAx] rem (c * entry A i) q ≐ rem (entry B i) q :=
-  (rem_eq_of_eq_rem (Common.pos_of_one_le hq)
-    ((entry_congr eq.eqSymm (.eqRefl i)).eqTrans (scalar_vector_at _ _ _ _ _ hi))).eqSymm
-
 theorem slope_zero_necessary (p d j D b A B : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hj : Γ ⊢[PRAAx] le two j) (hi : Γ ⊢[PRAAx] le b D)
     (eq : Γ ⊢[PRAAx] scalarVector (pw p (d+d)) D (inst2 derivativeWeight j p) A ≐ B)
     (z : Γ ⊢[PRAAx] scalarVector p b one A ≐ digitRows p b zero) :
     Γ ⊢[PRAAx] vectorDivisible (pw p (d+d)) b (inst2 derivativeWeight j p * p) B := by
+  let _ := hp
+  let _ := hj
   unfold vectorDivisible
-  ipra_enter [hl] with [hp,hj,hi,eq,z] using [subst_prime,subst_scalarVector,subst_inst2,
-    subst_entry,subst_digitRows,pw]
-  ipra_scope l sh Δ shifting [p,b,d]
-  have pos := Common.one_le_of_pos (prime_eq_succ_pred hp)
-  have hq := pw_one_le pos (d'+d')
-  refine multiple_necessary _ _ _ _ _ hq (derivative_weight_pos _ _ hp hj) pos
-    (slope_solution_at _ _ _ _ _ _ hq (lt_of_lt_of_le hl hi) eq) ?_
+  ipra_enter [hl] with [hi,eq,z] using [subst_scalarVector,subst_inst2,subst_entry,subst_digitRows,pw]
+  ipra_scope l sh Δ shifting [p,b]
+  refine multiple_necessary_all (scalar_solution_at (lt_of_lt_of_le hl hi) eq) ?_
   exact (project_at _ _ _ _ hl).eqSymm.eqTrans ((entry_congr z (.eqRefl _)).eqTrans
     (zero_coordinates_at _ _ _ (packed_zero_coordinates p' b') hl))
 
@@ -64,13 +56,12 @@ theorem slope_zero_sufficient (p d j D b A B : PTm n)
   refine packed_vectors_eq_of_entries b _ _ ⟨_,_,rfl⟩ ⟨_,_,rfl⟩ ?_
   ipra_enter [hl] with [hp,hj,hd,hi,eq,div] using [subst_prime,subst_scalarVector,subst_inst2,
     subst_entry,subst_digitRows,subst_vectorDivisible,pw]
-  ipra_scope l sh Δ shifting [p,b,d]
-  have hq := pw_one_le (Common.one_le_of_pos (prime_eq_succ_pred hp)) (d'+d')
+  ipra_scope l sh Δ shifting [p,b]
   refine (project_at _ _ _ _ hl).eqTrans (Prf.eqTrans ?_
     (zero_coordinates_at _ _ _ (packed_zero_coordinates p' b') hl).eqSymm)
   exact index_solution_dvd _ _ _ _ _ _ hp (le_trans Common.one_le_two hj) hd
     (derivative_weight_pos _ _ hp hj) (derivative_weight_mul _ _ hj)
-    (slope_solution_at _ _ _ _ _ _ hq (lt_of_lt_of_le hl hi) eq) (vector_divisible_at div hl)
+    (scalar_solution_at (lt_of_lt_of_le hl hi) eq) (vector_divisible_at div hl)
 
 #print axioms slope_zero_necessary
 #print axioms slope_zero_sufficient

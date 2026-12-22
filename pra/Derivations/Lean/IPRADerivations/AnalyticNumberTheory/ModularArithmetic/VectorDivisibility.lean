@@ -1,8 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.VectorScaling
-import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.PrimePowerGcdProduct
 import IPRADerivations.DiophantineNumberTheory.LinearCongruenceCriteria
 import IPRADerivations.DiophantineNumberTheory.LinearCongruenceScale
-import IPRADerivations.Core.LogicTactics
 
 /-! # Divisibility tests and scaled congruences for residue vectors
 
@@ -16,26 +14,26 @@ set_option maxHeartbeats 600000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.ModularArithmetic
 
 open_ipra
-open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_self')
 open LeanProofs.IPRA.DiophantineNumberTheory.LinearCongruence
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr packed_vectors_eq_of_entries)
-open LeanProofs.IPRA.Foundations.ChineseRemainder (gcd_pos)
-open LeanProofs.IPRA.AnalyticNumberTheory.GRH (rem_eq_of_eq_rem)
+open LeanProofs.IPRA.Foundations.SequenceComposition (packed_vectors_eq_of_entries)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+/-- A solution supplies all prefix tests, with no positivity assumptions. -/
+theorem vector_necessary_all {q D c B Z I : PTm n}
+    (hi : Γ ⊢[PRAAx] le I D) (eq : Γ ⊢[PRAAx] scalarVector q D c Z ≐ B) :
+    Γ ⊢[PRAAx] vectorDivisible q I c B := by
+  unfold vectorDivisible
+  ipra_enter [hl] with [hi,eq] using [subst_scalarVector]
+  exact congruence_necessary_all (scalar_solution_at (lt_of_lt_of_le hl hi) eq)
 
 theorem vector_necessary (q D c B Z I : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hc : Γ ⊢[PRAAx] le one c)
     (hi : Γ ⊢[PRAAx] le I D) (eq : Γ ⊢[PRAAx] scalarVector q D c Z ≐ B) :
-    Γ ⊢[PRAAx] vectorDivisible q I c B := by
-  unfold vectorDivisible
-  ipra_enter [hl] with [hq,hc,hi,eq] using [subst_scalarVector]
-  ipra_scope l sh Δ
-  have read := (entry_congr eq.eqSymm (.eqRefl l)).eqTrans
-    (scalar_vector_at _ _ _ _ _ (lt_of_lt_of_le hl hi))
-  have pos := Common.pos_of_one_le hq
-  exact congruence_necessary (Common.pos_of_one_le hc) pos (rem_eq_of_eq_rem pos read).eqSymm
+    Γ ⊢[PRAAx] vectorDivisible q I c B :=
+  let _ := hq
+  let _ := hc
+  vector_necessary_all hi eq
 
 theorem vector_sufficient (q D c B : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hc : Γ ⊢[PRAAx] le one c)
@@ -47,12 +45,7 @@ theorem vector_sufficient (q D c B : PTm n)
   ipra_enter [hi] with [hq,hc,div] using [subst_scalarVector,subst_solveVector,subst_vectorDivisible]
   refine (scalar_vector_at _ _ _ _ _ hi).eqTrans ?_
   exact (solve_vector_entry _ _ _ _ _ hq hc hi div).eqTrans (Prf.eqTrans
-    (congrAp2 remF (one_mul _).eqSymm (.eqRefl _)) (scalar_vector_at _ _ _ _ _ hi).eqSymm)
-
-private theorem subst_reserve {m : ℕ} (σ : Fin n → PTm m) (q c t : PTm n) :
-    (dvd (gcd c q*t) q).subst σ =
-      dvd (gcd (Syn.subst σ c) (Syn.subst σ q)*Syn.subst σ t) (Syn.subst σ q) := by
-  simp only [dvd,Fm.subst_eq,rem,subst_ap2,PTm.subst_mul,gcd,subst_ex2,PTm.subst_succ,PTm.subst_zero]
+    (rem_of_eq (one_mul _).eqSymm) (scalar_vector_at _ _ _ _ _ hi).eqSymm)
 
 theorem vector_divisible_of_scaled {q D b c t A B : PTm n}
     (hq : Γ ⊢[PRAAx] le one q) (hc : Γ ⊢[PRAAx] le one c)
@@ -62,25 +55,20 @@ theorem vector_divisible_of_scaled {q D b c t A B : PTm n}
     (div : Γ ⊢[PRAAx] vectorDivisible q b c A) :
     Γ ⊢[PRAAx] vectorDivisible q b c B := by
   unfold vectorDivisible
-  ipra_enter [hi] with [hq,hc,ht,hb,eq,div] using [subst_entry,
-    subst_scalarVector,subst_vectorDivisible]
-  ipra_scope i sh Δ shifting [q,D,c,t,A,B]
-  have bound := lt_of_lt_of_le hi hb
-  have atRow := (scalar_vector_at q' D' t' A' i bound).eqSymm.eqTrans
-    ((entry_congr eq (.eqRefl _)).eqTrans (scalar_vector_at _ _ _ _ _ bound))
-  have pos := Common.one_le_of_pos (gcd_pos (B := q') (Common.pos_of_one_le hc))
-  have res := reserve.shift
-  simp only [Fm.shift,subst_reserve] at res
-  exact dvd_of_scaled hq pos ht res.wk atRow (vector_divisible_at div hi)
+  let _ := hq
+  let _ := hc
+  ipra_enter [hi] with [ht,hb,eq,div,reserve] using
+    [subst_scalarVector, subst_vectorDivisible, dvd, rem, ↓Gcd.subst_gcd]
+  have step := scalar_comparison_at (lt_of_lt_of_le hi hb) eq
+  exact (rem_of_scaled_all ht reserve step).eqSymm.eqTrans (vector_divisible_at div hi)
 
 theorem packet_scale_gcd {q D t A B : PTm n}
     (hq : Γ ⊢[PRAAx] le one q) (ht : Γ ⊢[PRAAx] le one t)
     (eq : Γ ⊢[PRAAx] scalarVector q D t A ≐ scalarVector q D t B) :
     Γ ⊢[PRAAx] scalarVector q D (gcd t q) A ≐ scalarVector q D (gcd t q) B := by
   let z := solve q t (gcd t q)
-  have div := dvd_self' (gcd_pos (B := q) (Common.pos_of_one_le ht))
-  have sol := (congrAp2 remF (mul_comm z t) (.eqRefl q)).eqTrans
-    (solve_of_divisible q t _ hq ht div)
+  have sol := (rem_of_eq (mul_comm z t)).eqTrans
+    (solve_of_divisible q t (gcd t q) hq ht (dvd_refl _))
   have act (H : PTm n) := (scalar_vector_multiply q D z t H hq).eqTrans
     (scalar_residue_congr _ _ _ _ _ hq sol)
   have congrArgScale : Γ ⊢[PRAAx] scalarVector q D z (scalarVector q D t A) ≐
