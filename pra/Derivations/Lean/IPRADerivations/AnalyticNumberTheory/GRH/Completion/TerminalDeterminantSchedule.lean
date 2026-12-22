@@ -119,11 +119,62 @@ theorem checked (A N : PTm 1)
   exact TerminalRateResidual.residual s x t B p M L r v τ one u right sources.andE₁ sources.andE₂
     places hB levelPay
 
-def test :=
+def priceAtLevel :=
   let x := cutoffCoordinate
   let p := TerminalGainArchCofinal.level s x t I
   let fee := schedule s t B p I r
-  estimate s t B p r (volume s t B I fee.mesh fee.horizon r v τ)
+  volume s t B I fee.mesh fee.horizon r v τ
+
+def testAt (observed : ZT 1) :=
+  let p := TerminalGainArchCofinal.level s cutoffCoordinate t I
+  estimate s t B p r observed
+
+def test := testAt s t B I r (priceAtLevel s t B I r v τ)
+
+/-- The table and denominator stay fixed while the permissible exponent grows. -/
+def testWithRoom (k : ℕ) :=
+  testAt s t B I r (increased s t B r (priceAtLevel s t B I r v τ) k)
+
+theorem at_level_price (observed : ZT 1) (k : ℕ)
+    (left : s.leftModulus = num 18480) (right : s.rightModulus = one)
+    (sources : Γ ⊢[PRAAx] source s.leftModulus s.twist ⋏ source s.rightModulus s.twist)
+    (large : Γ ⊢[PRAAx] le (cutoffWithSupply supplyThreshold s t) cutoffCoordinate)
+    (div : Γ ⊢[PRAAx] dvd s.leftModulus (two*(s.twist+one))) (hB : Γ ⊢[PRAAx] le one B)
+    (bounds : Γ ⊢[PRAAx] le one I ⋏ le I (TerminalRateSelected.limit s cutoffCoordinate))
+    (win : Γ ⊢[PRAAx] window (data s cutoffCoordinate t B
+      (TerminalGainArchCofinal.level s cutoffCoordinate t I)))
+    (hr : Γ ⊢[PRAAx] le one r) (fit : Γ ⊢[PRAAx] le r v)
+    (rank : Γ ⊢[PRAAx] TerminalJoinNearBound.rankFraction s cutoffCoordinate t r v)
+    (steps : Γ ⊢[PRAAx] TerminalJoinNearBound.translateCount s cutoffCoordinate t B τ one v)
+    (bound : Γ ⊢[PRAAx] testAt s t B I r observed)
+    (allow : Γ ⊢[PRAAx] zle observed (increased s t B r (priceAtLevel s t B I r v τ) k)) :
+    Γ ⊢[PRAAx] scalarPrice s t B k := by
+  let x := cutoffCoordinate
+  let p := TerminalGainArchCofinal.level s x t I
+  let z := data s x t B p
+  let N := count z
+  let A := mesh z r N (denominator s x t B)
+  have places : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) x :=
+    le_trans (le_add_right _ _) (le_trans (le_add_right _ _) large)
+  exact at_source_with_room s t B p I r v τ _ observed k left right sources places hB win hr fit
+    rank steps bound allow
+    (checked s t B I r v τ A N left right sources large div hB bounds win hr)
+
+theorem at_level_with_room (k : ℕ)
+    (left : s.leftModulus = num 18480) (right : s.rightModulus = one)
+    (sources : Γ ⊢[PRAAx] source s.leftModulus s.twist ⋏ source s.rightModulus s.twist)
+    (large : Γ ⊢[PRAAx] le (cutoffWithSupply supplyThreshold s t) cutoffCoordinate)
+    (div : Γ ⊢[PRAAx] dvd s.leftModulus (two*(s.twist+one))) (hB : Γ ⊢[PRAAx] le one B)
+    (bounds : Γ ⊢[PRAAx] le one I ⋏ le I (TerminalRateSelected.limit s cutoffCoordinate))
+    (win : Γ ⊢[PRAAx] window (data s cutoffCoordinate t B
+      (TerminalGainArchCofinal.level s cutoffCoordinate t I)))
+    (hr : Γ ⊢[PRAAx] le one r) (fit : Γ ⊢[PRAAx] le r v)
+    (rank : Γ ⊢[PRAAx] TerminalJoinNearBound.rankFraction s cutoffCoordinate t r v)
+    (steps : Γ ⊢[PRAAx] TerminalJoinNearBound.translateCount s cutoffCoordinate t B τ one v)
+    (bound : Γ ⊢[PRAAx] testWithRoom s t B I r v τ k) :
+    Γ ⊢[PRAAx] scalarPrice s t B k :=
+  at_level_price s t B I r v τ _ k left right sources large div hB bounds win hr fit rank
+    steps bound (IntOrder.zle_refl _)
 
 theorem at_level_ten
     (left : s.leftModulus = num 18480) (right : s.rightModulus = one)
@@ -138,15 +189,12 @@ theorem at_level_ten
     (steps : Γ ⊢[PRAAx] TerminalJoinNearBound.translateCount s cutoffCoordinate t B τ one v)
     (bound : Γ ⊢[PRAAx] test s t B I r v τ) :
     Γ ⊢[PRAAx] scalarAtCutoff s t B := by
-  let x := cutoffCoordinate
-  let p := TerminalGainArchCofinal.level s x t I
-  let z := data s x t B p
-  let N := count z
-  let A := mesh z r N (denominator s x t B)
-  have places : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) x :=
-    le_trans (le_add_right _ _) (le_trans (le_add_right _ _) large)
-  exact at_source_ten s t B p I r v τ _ left right sources places hB win hr fit rank steps bound
-    (checked s t B I r v τ A N left right sources large div hB bounds win hr)
+  refine at_level_price s t B I r v τ _ 1 left right sources large div hB bounds win hr fit rank
+    steps bound ?_
+  exact le_increased _ _ _ _ _ _
+
+#print axioms at_level_price
+#print axioms at_level_with_room
 
 theorem at_level
     (left : s.leftModulus = num 18480) (right : s.rightModulus = one)

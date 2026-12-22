@@ -3293,6 +3293,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalAmountReserve`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalAmountReserve.lean) | Use one index charge for the level and twice the rank times that charge for both rounding budgets. |
 | [`GRH/Completion/TerminalSignedProducer`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalSignedProducer.lean) | Derive the eleven-unit bound from a greedy sequence and one rational height comparison at the same volume halves. |
 | [`GRH/Completion/TerminalDeterminantProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantProduct.lean) | `scalar_ten` obtains ten units from the product and balance using `100·level ≤ loss` to cover the doubled allowance. |
+| [`GRH/Completion/TerminalDeterminantSlack`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantSlack.lean) | `scalar_at_shifted_halves` absorbs an extra `j` loss units per retained dimension in the exponent at a total scalar cost of `j + 9` units. |
 | [`GRH/Completion/TerminalDeterminantDimensions`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantDimensions.lean) | Satisfy both rank and translate-count constraints with explicit dimensions at any positive common scale. |
 | [`GRH/Completion/TerminalDeterminantRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantRoom.lean) | Compute the exact index and auxiliary allowances for the saturated rank and width. |
 | [`GRH/Completion/TerminalDeterminantRoomPower`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantRoomPower.lean) | Transport the per-copy net bound to the repeated determinant rank, allowing upper bounds for the archimedean and residual terms. |
@@ -11295,6 +11296,20 @@ proof of this reduction uses no orbit selection or minor tracking.
   rounded fee for the whole row. [The product formula](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantNorm.lean)
   handles the additional primes from powering. The [norm test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantNormTest.lean)
   uses only the combined scalar.
+
+**Room in the direct exponent.** Keep the original table and denominator.
+Write `a` for its scheduled exponent, `r` for the rank, `v` for the width
+and `E` for one loss unit. In the direct product inequality we may now
+choose **any** signed exponent `z ≤ a + 2 r E` for the rational exponential
+ceiling. [The balance](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantSlack.lean)
+allows this change by adding `2 r E` to the positive half of the target.
+The long row costs at most `7.02 v E`. With `10 v ≤ 11 r` and the short
+and rounding charges, the total before the increase is at most
+`8.822 r E`. Thus the scalar cost stays below eleven units when `E > 0`
+and is zero when `E = 0`. Choosing `z = a` recovers the earlier criterion
+without comparing exponential approximations at different arguments.
+[`rh_of_priced_products_at_cutoff`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDeterminant.lean)
+still needs the product inequality for some such choice in each model.
 
 The table can also be left free. For any table, cutoff, denominator and exponent,
 [`scalar_member`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantTables.lean) gives the scalar row in a maximal

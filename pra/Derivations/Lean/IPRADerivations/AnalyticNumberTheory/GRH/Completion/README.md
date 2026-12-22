@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,703 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,704 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -360,6 +360,10 @@ the level charge, so the [product](TerminalDeterminantProduct.lean)
 gives ten loss units. [Changing the mesh](TerminalRateClassTransfer.lean)
 costs at most another third in either direction. Thus either determinant
 witness gives the signed estimate for every pair of observation floors.
+For the direct product at the original cutoff, the [remaining allowance](TerminalDeterminantSlack.lean)
+lets us increase the exponent by two loss units per retained dimension
+and still meet the eleven-unit scalar bound. The [product inequality at
+some admissible exponent](OrdinaryQueryDeterminant.lean) remains open.
 [Budget all positive lift charges](TerminalRateHeckeBudget.lean) and [retain the signed saving in the volume comparison](TerminalRateHeckeVolume.lean).
 [Round the signed chain height on the actual mesh](TerminalRateHeckeHeight.lean).
 [Reduce the chain volume to one scalar and the individual lifts](TerminalRateHeckeChain.lean).
