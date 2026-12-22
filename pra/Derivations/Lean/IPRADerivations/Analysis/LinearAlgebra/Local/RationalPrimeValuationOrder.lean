@@ -301,10 +301,6 @@ theorem clearExp_neg_exact {p x : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hx : Γ �
     linear_combination eM + eR + eC - eSplit
   exact .andI vm.andE₁ veq
 
-private theorem rem_congr {a a' b b' : PTm n} (ha : Γ ⊢[PRAAx] a ≐ a')
-    (hb : Γ ⊢[PRAAx] b ≐ b') : Γ ⊢[PRAAx] rem a b ≐ rem a' b' :=
-  congrAp2 remF ha hb
-
 theorem not_dvd_one_of_prime {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) :
     Γ ⊢[PRAAx] neg (dvd p one) :=
   AnalyticNumberTheory.ValuationMul.not_dvd_one hp.andE₁
@@ -316,7 +312,7 @@ theorem integral_ratio_zero (p a : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
   have hnd : Γ ⊢[PRAAx] neg (dvd p (pw p zero)) := by
     refine .impI ?_
     have h1 : (dvd p (pw p zero) :: Γ) ⊢[PRAAx] dvd p one :=
-      (rem_congr hp0.wk.eqSymm (.eqRefl p)).eqTrans Prf.hyp0
+      (rem_of_eq hp0.wk.eqSymm).eqTrans Prf.hyp0
     exact .impE (not_dvd_one_of_prime hp).wk h1
   exact integral_normalize p (pw p zero) (ZT.ofNat (pw p a)) hp hle1 hnd
 

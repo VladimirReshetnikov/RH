@@ -13,7 +13,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem rem_congr_left {a1 a2 p : PTm n} (h : Γ ⊢[PRAAx] a1 ≐ a2) :
     Γ ⊢[PRAAx] rem a1 p ≐ rem a2 p :=
-  congrAp2 remF h (.eqRefl p)
+  rem_of_eq h
 
 theorem prime_not_dvd_mul {p a b : PTm n} (hp : Γ ⊢[PRAAx] prime p)
     (ha : Γ ⊢[PRAAx] neg (rem a p ≐ zero)) (hb : Γ ⊢[PRAAx] neg (rem b p ≐ zero)) :

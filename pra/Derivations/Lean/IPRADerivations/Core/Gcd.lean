@@ -24,7 +24,7 @@ namespace LeanProofs.IPRA
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
 open Syn
-open scoped Fm
+open scoped Fm Atoms
 open ConciseIPRA.PTm (app zero succ)
 open LeanProofs.IPRA.PTm (num monus pred)
 
@@ -42,7 +42,7 @@ theorem Gcd.shift_dvd {d x : PTm n} (h : Γ ⊢[PRAAx] dvd d x) :
 
 theorem dvd_congr {d x x' : PTm n} (h : Γ ⊢[PRAAx] x ≐ x') (hx : Γ ⊢[PRAAx] dvd d x) :
     Γ ⊢[PRAAx] dvd d x' :=
-  (congrAp2 remF h.eqSymm (.eqRefl d)).eqTrans hx
+  (rem_of_eq h.eqSymm).eqTrans hx
 
 /-- An explicit factorization implies divisibility, even if the divisor is zero. -/
 theorem dvd_of_multiple {d x k : PTm n} (h : Γ ⊢[PRAAx] x ≐ d * k) : Γ ⊢[PRAAx] dvd d x :=
@@ -52,13 +52,19 @@ theorem dvd_of_multiple {d x k : PTm n} (h : Γ ⊢[PRAAx] x ≐ d * k) : Γ ⊢
 theorem factor_of_dvd {d x : PTm n} (h : Γ ⊢[PRAAx] dvd d x) : Γ ⊢[PRAAx] x ≐ d * quo x d :=
   (div_mod_eq x d).eqTrans ((congrAdd (.eqRefl _) h).eqTrans (add_zero _))
 
+/-- Opposite residues have the same square. This uses only the factorization of their sum. -/
+theorem rem_square_of_dvd_add {x y d : PTm n} (h : Γ ⊢[PRAAx] dvd d (x + y)) :
+    Γ ⊢[PRAAx] rem (x * x) d ≐ rem (y * y) d := by
+  refine Division.rem_eq_of_add_mul_eq (i := y * quo (x+y) d) (j := x * quo (x+y) d) ?_
+  ipra_lc (𝔞 x - 𝔞 y) * natEq (factor_of_dvd h)
+
 theorem dvd_refl (d : PTm n) : Γ ⊢[PRAAx] dvd d d :=
   dvd_of_multiple ((mul_comm d one).eqTrans (one_mul d)).eqSymm
 
 /-- Adding any term divisible by `d` preserves the residue modulo `d`. -/
 theorem rem_add_of_dvd {d y : PTm n} (x : PTm n) (hy : Γ ⊢[PRAAx] dvd d y) :
     Γ ⊢[PRAAx] rem (x + y) d ≐ rem x d :=
-  (congrAp2 remF (congrAdd (.eqRefl x) (factor_of_dvd hy)) (.eqRefl d)).eqTrans (Division.rem_add_mul _ _ _)
+  (rem_of_eq (congrAdd (.eqRefl x) (factor_of_dvd hy))).eqTrans (Division.rem_add_mul _ _ _)
 
 /-- A divisor sees the same residue before or after reduction by the larger modulus. -/
 theorem rem_rem_of_dvd {x d M : PTm n} (h : Γ ⊢[PRAAx] dvd d M) :
@@ -68,7 +74,7 @@ theorem rem_rem_of_dvd {x d M : PTm n} (h : Γ ⊢[PRAAx] dvd d M) :
 /-- A congruence descends to every divisor of its modulus, including at modulus zero. -/
 theorem rem_congr_of_dvd {x y d M : PTm n} (hd : Γ ⊢[PRAAx] dvd d M)
     (h : Γ ⊢[PRAAx] rem x M ≐ rem y M) : Γ ⊢[PRAAx] rem x d ≐ rem y d :=
-  (rem_rem_of_dvd hd).eqSymm.eqTrans ((congrAp2 remF h (.eqRefl _)).eqTrans (rem_rem_of_dvd hd))
+  (rem_rem_of_dvd hd).eqSymm.eqTrans ((rem_of_eq h).eqTrans (rem_rem_of_dvd hd))
 
 theorem dvd_add_all {d x y : PTm n} (hx : Γ ⊢[PRAAx] dvd d x) (hy : Γ ⊢[PRAAx] dvd d y) :
     Γ ⊢[PRAAx] dvd d (x + y) :=

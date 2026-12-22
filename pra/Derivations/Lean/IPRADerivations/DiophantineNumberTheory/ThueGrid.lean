@@ -88,14 +88,8 @@ theorem sq_alg2 (X T : PTm k) : Γ ⊢[PRAAx] (X + T) * T ≐ T * X + T * T := b
 /-- `x + T ≡ 0` gives `x² ≡ T²`. -/
 theorem same_orient {n c X T : PTm k} (hn : Γ ⊢[PRAAx] n ≐ succ (pred n))
     (h : Γ ⊢[PRAAx] rem c n ≐ rem (c + (X + T)) n) : Γ ⊢[PRAAx] rem (X * X) n ≐ rem (T * T) n := by
-  have h0 : Γ ⊢[PRAAx] rem (c + zero) n ≐ rem (c + (X + T)) n :=
-    (congrAp2 remF (add_zero c) (.eqRefl _)).eqTrans h
-  have z0 := (rem_cancel hn h0).eqSymm
-  have m1 := (rem_mul_congr2 hn z0 (.eqRefl (rem X n))).eqTrans (congrAp2 remF (zero_mul X) (.eqRefl _))
-  have m2 := (rem_mul_congr2 hn z0 (.eqRefl (rem T n))).eqTrans (congrAp2 remF (zero_mul T) (.eqRefl _))
-  have m := m1.eqTrans m2.eqSymm
-  exact rem_cancel hn ((congrAp2 remF (sq_alg1 X T) (.eqRefl _)).eqSymm.eqTrans
-    (m.eqTrans (congrAp2 remF (sq_alg2 X T) (.eqRefl _))))
+  have h0 := (rem_of_eq (add_zero c)).eqTrans h
+  exact rem_square_of_dvd_add ((rem_cancel hn h0).eqSymm.eqTrans (rem_zero n))
 
 theorem lin1 {t uI vI uJ vJ X Y : PTm k} (ex : Γ ⊢[PRAAx] uJ ≐ uI + X) (ey : Γ ⊢[PRAAx] vJ ≐ vI + Y) :
     Γ ⊢[PRAAx] uJ + t * vJ ≐ (uI + t * vI) + (X + t * Y) := by

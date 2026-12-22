@@ -31,22 +31,21 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-! ## Residues -/
 
 theorem rem_eq_of_eq {M x y k₁ k₂ : PTm n} (hM : Γ ⊢[PRAAx] M ≐ succ (pred M))
-    (h : Γ ⊢[PRAAx] x + M * k₁ ≐ y + M * k₂) : Γ ⊢[PRAAx] rem x M ≐ rem y M := by
-  have rx := Prf.andE₂ (Division.div_mod_add_mul (x := x) (k := k₁) hM)
-  have ry := Prf.andE₂ (Division.div_mod_add_mul (x := y) (k := k₂) hM)
-  exact rx.eqSymm.eqTrans ((congrAp2 remF h (.eqRefl M)).eqTrans ry)
+    (h : Γ ⊢[PRAAx] x + M * k₁ ≐ y + M * k₂) : Γ ⊢[PRAAx] rem x M ≐ rem y M :=
+  let _ := hM
+  Division.rem_eq_of_add_mul_eq h
 
 /-- `x + M k₁ = y + M k₂` gives `x ≡ y (mod M)`. -/
 theorem rem_eq_of_eq' {M' x y k₁ k₂ : PTm n} (h : Γ ⊢[PRAAx] x + succ M' * k₁ ≐ y + succ M' * k₂) :
     Γ ⊢[PRAAx] rem x (succ M') ≐ rem y (succ M') :=
-  rem_eq_of_eq (Common.succ_pos _) h
+  Division.rem_eq_of_add_mul_eq h
 
 /-- Equal remainders give the equality obtained by exchanging the two quotients. -/
 theorem eq_add_quo_of_rem_eq {M x y : PTm n} (hM : Γ ⊢[PRAAx] M ≐ succ (pred M))
     (h : Γ ⊢[PRAAx] rem x M ≐ rem y M) :
-    Γ ⊢[PRAAx] x + M * quo y M ≐ y + M * quo x M := by
-  ipra_lc natEq (Prf.andE₁ (div_mod_at (x := x) hM)) -
-    natEq (Prf.andE₁ (div_mod_at (x := y) hM)) + natEq h
+    Γ ⊢[PRAAx] x + M * quo y M ≐ y + M * quo x M :=
+  let _ := hM
+  Division.add_mul_eq_of_rem_eq h
 
 /-- Compare the missing summands in two balances with congruent known terms. -/
 theorem rem_of_balanced_add {x y a b c e M : PTm n} (hM : Γ ⊢[PRAAx] M ≐ succ (pred M))

@@ -36,6 +36,11 @@ abbrev remF : PR 2 := rec2 zero remStep
 /-- `z mod K`. -/
 abbrev rem (z K : PTm n) : PTm n := ap2 remF z K
 
+/-- Equal dividends have equal remainders for any fixed modulus. -/
+theorem rem_of_eq {x y M : PTm n} (eq : Γ ⊢[PRAAx] x ≐ y) :
+    Γ ⊢[PRAAx] rem x M ≐ rem y M :=
+  congrAp2 remF eq (.eqRefl M)
+
 /-- The quotient step; variables `0 = z`, `1 = quo z K`, `2 = K`. -/
 abbrev quoStep : PTm 3 := var 1 + eqb (succ (rem (var 0) (var 2))) (var 2)
 abbrev quoF : PR 2 := rec2 zero quoStep
@@ -278,7 +283,19 @@ theorem div_mod_add_mul {x d c k : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ c) :
 /-- Adding a multiple of the divisor preserves the residue, even modulo zero. -/
 theorem rem_add_mul (x d k : PTm n) : Γ ⊢[PRAAx] rem (x + d * k) d ≐ rem x d := by
   refine .orE (zero_or_succ d) ?_ (div_mod_add_mul (x := x) (d := d) (k := k) (c := pred d) Prf.hyp0).andE₂
-  exact congrAp2 remF ((congrAdd (.eqRefl x) (mul_eq_zero_of_left Prf.hyp0)).eqTrans (add_zero x)) (.eqRefl d)
+  exact rem_of_eq ((congrAdd (.eqRefl x) (mul_eq_zero_of_left Prf.hyp0)).eqTrans (add_zero x))
+
+/-- An equality after adding multiples gives a congruence, even at modulus zero. -/
+theorem rem_eq_of_add_mul_eq {x y d i j : PTm n} (h : Γ ⊢[PRAAx] x + d * i ≐ y + d * j) :
+    Γ ⊢[PRAAx] rem x d ≐ rem y d :=
+  (rem_add_mul x d i).eqSymm.eqTrans ((rem_of_eq h).eqTrans (rem_add_mul y d j))
+
+/-- Exchanging the computed quotients turns a congruence into an equality. -/
+theorem add_mul_eq_of_rem_eq {x y d : PTm n} (h : Γ ⊢[PRAAx] rem x d ≐ rem y d) :
+    Γ ⊢[PRAAx] x + d * quo y d ≐ y + d * quo x d := by
+  have split := (div_mod_eq x d).eqTrans (congrAdd (.eqRefl _) h)
+  refine (congrAdd split (.eqRefl _)).eqTrans (.eqTrans ?_ (congrAdd (div_mod_eq y d).eqSymm (.eqRefl _)))
+  ipra_ring
 
 /-- A dividend below a positive divisor has quotient zero and is its own remainder. -/
 theorem div_mod_of_lt {x d c : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ c)
@@ -293,7 +310,7 @@ theorem rem_rem_of_factor {x d M k : PTm n} (factor : Γ ⊢[PRAAx] M ≐ d * k)
   have m := (congrMul factor (.eqRefl (quo x M))).eqTrans (mul_assoc _ _ _)
   have split := (div_mod_eq x M (Γ := Γ)).eqTrans
     ((add_comm _ _).eqTrans (congrAdd (.eqRefl _) m))
-  exact ((congrAp2 remF split (.eqRefl d)).eqTrans (rem_add_mul _ _ _)).eqSymm
+  exact ((rem_of_eq split).eqTrans (rem_add_mul _ _ _)).eqSymm
 
 /-- Reducing first modulo a positive multiple of `d` preserves the residue modulo `d`. -/
 theorem rem_rem_of_mul {x d M k c e : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ c)

@@ -38,10 +38,6 @@ private theorem four_pos : Γ ⊢[PRAAx] (four : PTm n) ≐ succ (pred four) :=
 private theorem eight_pos : Γ ⊢[PRAAx] (eight : PTm n) ≐ succ (pred eight) :=
   Common.succ_pos (num 7)
 
-private theorem rem_of_eq {x y M : PTm n} (eq : Γ ⊢[PRAAx] x ≐ y) :
-    Γ ⊢[PRAAx] rem x M ≐ rem y M :=
-  congrAp2 remF eq (.eqRefl M)
-
 /-- The residue one persists on any divisor of the original
 conductor that is larger than one. -/
 theorem rem_one_of_conductor (p M q : PTm n)

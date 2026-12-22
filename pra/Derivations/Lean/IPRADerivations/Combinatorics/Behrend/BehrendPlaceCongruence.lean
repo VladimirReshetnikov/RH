@@ -12,23 +12,17 @@ set_option maxHeartbeats 900000
 namespace LeanProofs.IPRA.Combinatorics.BehrendPlaceCongruence
 
 open_ipra
-open LeanProofs.IPRA.Foundations.ChineseRemainder (rem_mul_right_congr rem_pow_congr)
+open LeanProofs.IPRA.Foundations.ChineseRemainder (rem_mul_right_congr rem_pow_congr rem_mul_congr_both)
 open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
 open LeanProofs.IPRA.DiophantineNumberTheory.ThueGrid (ad ad_cases rem_cancel)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_of_eq')
 open LeanProofs.IPRA.DiophantineNumberTheory.ModularCertificate (rem_add_congr)
 open LeanProofs.IPRA.AnalyticNumberTheory.Order (ord mu)
-open LeanProofs.IPRA.AnalyticNumberTheory.RSA (pw_mul)
-open LeanProofs.IPRA.AnalyticNumberTheory.LocalFactor (pw_mul_base)
 open LeanProofs.IPRA.AnalyticNumberTheory.OrderDivides (order_dvd_of_pow pow_of_order_dvd)
 open BehrendDigitShell (embeddedCode boxClass shellRadius)
 open BehrendShellSparsity (selected_shell_sparsity)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem rem_of_eq {u v M : PTm n} (eq : Γ ⊢[PRAAx] u ≐ v) :
-    Γ ⊢[PRAAx] rem u M ≐ rem v M :=
-  congrAp2 remF eq (.eqRefl M)
 
 private theorem power_factor_cancel (g t x M : PTm n) (hM : Γ ⊢[PRAAx] M ≐ succ (pred M))
     (hg : Γ ⊢[PRAAx] gcd g M ≐ one)
@@ -76,6 +70,27 @@ theorem exponents_congruent (g u v M : PTm n)
       ((rem_of_eq (congrPw (.eqRefl g) eq.eqSymm)).eqTrans same.wk)
     exact (rem_of_eq eq).eqTrans (advance v sd)
 
+/-- A ratio agrees with a specified power up to sign after clearing its denominator. -/
+def signedRatio (ℓ i first second D : PTm n) : Fm PTm n :=
+  (rem second D ≐ rem (pw ℓ i*first) D) ⋎
+    (rem (second+pw ℓ i*first) D ≐ zero)
+
+/-- Both sign alternatives read back the same squared modular
+identity. -/
+theorem square_signed_ratio (ℓ i x y M : PTm n) (mPos : Γ ⊢[PRAAx] M ≐ succ (pred M))
+    (ratio : Γ ⊢[PRAAx] signedRatio ℓ i x y M) :
+    Γ ⊢[PRAAx] rem (pw y two) M ≐ rem (pw ℓ (two*i)*pw x two) M := by
+  ipra_rw [Common.pw_two y, Common.pw_double ℓ i, Common.pw_two x]
+  refine .eqTrans ?_ (rem_of_eq (x := (pw ℓ i*x)*(pw ℓ i*x)) (by ipra_ring))
+  exact .orE ratio (rem_mul_congr_both mPos.wk Prf.hyp0 Prf.hyp0) (rem_square_of_dvd_add Prf.hyp0)
+
+/-- Either sign descends along divisibility of the modulus. -/
+theorem reduce_signed_ratio (ℓ i x y D M : PTm n)
+    (divides : Γ ⊢[PRAAx] dvd M D)
+    (relation : Γ ⊢[PRAAx] signedRatio ℓ i x y D) : Γ ⊢[PRAAx] signedRatio ℓ i x y M :=
+  .orE relation (.orI₁ (rem_congr_of_dvd divides.wk Prf.hyp0))
+    (.orI₂ (dvd_trans_all divides.wk Prf.hyp0))
+
 /-- Express a ratio of squared powers by clearing its denominator modulo `M`. -/
 def squareRatio (g ℓ i start finish M : PTm n) : Fm PTm n :=
   rem (pw g (two*finish)) M ≐ rem (pw ℓ (two*i)*pw g (two*start)) M
@@ -88,9 +103,9 @@ private theorem raise_square_ratio (g ℓ i start finish M k : PTm n)
   have changeExponent (e : PTm n) : Γ ⊢[PRAAx] (two*k)*e ≐ (two*e)*k := by ipra_ring
   have power (e : PTm n) :
       Γ ⊢[PRAAx] pw g ((two*k)*e) ≐ pw (pw g (two*e)) k :=
-    (congrPw (.eqRefl g) (changeExponent e)).eqTrans (pw_mul g (two*e) k).eqSymm
-  have rhs := (pw_mul_base (pw ℓ (two*i)) (pw g (two*start)) k).eqTrans
-    (congrMul (pw_mul ℓ (two*i) k) (power start).eqSymm)
+    (congrPw (.eqRefl g) (changeExponent e)).eqTrans (pw_pow g (two*e) k).eqSymm
+  have rhs := (pw_mul_bases (pw ℓ (two*i)) (pw g (two*start)) k).eqTrans
+    (congrMul (pw_pow ℓ (two*i) k) (power start).eqSymm)
   exact (rem_of_eq (power finish)).eqTrans ((rem_pow_congr hM ratio k).eqTrans (rem_of_eq rhs))
 
 /-- At offsets (i) and (a+i), the two squared ratios give the

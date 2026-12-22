@@ -120,6 +120,23 @@ theorem cof_not_dvd : Γ ⊢[PRAAx] neg (dvd p (quo m (pw p (val p m)))) := by
 
 end Val
 
+/-- The cofactor left after removing the highest dividing power of the base. -/
+def primeComplement (ℓ Q : PTm n) : PTm n := quo Q (pw ℓ (val ℓ Q))
+
+/-- Any divisor coprime to the base divides the cofactor, even for zero input. -/
+theorem dvd_primeComplement {ℓ Q M : PTm n} (h : Γ ⊢[PRAAx] le two ℓ)
+    (divides : Γ ⊢[PRAAx] dvd M Q) (cop : Γ ⊢[PRAAx] gcd M ℓ ≐ one) :
+    Γ ⊢[PRAAx] dvd M (primeComplement ℓ Q) :=
+  Gcd.gauss (coprime_pow_right cop (val ℓ Q)) (dvd_congr (cof_eq h) divides)
+
+theorem divides_prime_complement (ℓ Q M : PTm n)
+    (ℓLarge : Γ ⊢[PRAAx] le two ℓ)
+    (mPos : Γ ⊢[PRAAx] M ≐ succ (pred M))
+    (divides : Γ ⊢[PRAAx] dvd M Q) (cop : Γ ⊢[PRAAx] gcd M ℓ ≐ one) :
+    Γ ⊢[PRAAx] dvd M (primeComplement ℓ Q) :=
+  let _ := mPos
+  dvd_primeComplement ℓLarge divides cop
+
 /-- A positive input strictly bounds its valuation in every base at least two. -/
 theorem val_lt {p m : PTm n} (hp : Γ ⊢[PRAAx] le two p) (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) :
     Γ ⊢[PRAAx] lt (val p m) m :=
