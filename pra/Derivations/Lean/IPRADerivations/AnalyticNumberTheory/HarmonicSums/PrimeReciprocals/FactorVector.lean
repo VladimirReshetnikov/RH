@@ -1,4 +1,4 @@
-import IPRADerivations.Probability.ProductReplacement
+import IPRADerivations.Core.ProdLemmas
 import IPRADerivations.Combinatorics.LegendreFact
 
 /-!
@@ -29,7 +29,6 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val cof_eq cof_not_dvd pw_p
   prime_of_isP isP_of_prime lpf_congr prime_congr two_le_lpf)
 open LeanProofs.IPRA.AnalyticNumberTheory.ValuationMul (p_pos not_dvd_one val_mul val_zero_of_not_dvd)
 open LeanProofs.IPRA.Combinatorics.Binomial (quo_of_eq)
-open LeanProofs.IPRA.Probability.ProductReplacement (prod_succ')
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -82,9 +81,7 @@ theorem R_pos (N m : PTm n) : Γ ⊢[PRAAx] R N m ≐ succ (pred (R N m)) := by
   exact f_pos _ _
 
 theorem R_succ (N m : PTm n) : Γ ⊢[PRAAx] R (succ N) m ≐ R N m * pw N (isP N * val N m) := by
-  have h := prod_succ' (Γ := Γ) fB N m
-  rw [inst2_fB] at h
-  exact h
+  simpa only [inst2_fB] using prod_succ' (Γ := Γ) fB N m
 
 /-! ## Primes `q ≥ N` do not divide `R_N(m)` -/
 

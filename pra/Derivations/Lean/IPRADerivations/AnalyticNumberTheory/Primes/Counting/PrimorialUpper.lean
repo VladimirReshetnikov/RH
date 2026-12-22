@@ -42,7 +42,6 @@ open LeanProofs.IPRA.AnalyticNumberTheory.BertrandCentral (cb_succ_odd odd_binom
 open LeanProofs.IPRA.Combinatorics.Catalan (cb)
 open LeanProofs.IPRA.Combinatorics.Binomial (binom pos_mul)
 open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
-open LeanProofs.IPRA.Probability.ProductReplacement (prod_succ')
 open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

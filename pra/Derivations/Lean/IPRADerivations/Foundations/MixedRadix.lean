@@ -39,9 +39,7 @@ local notation "𝔟" t:max => Groth.ι (IPRA.Q.mk _ t)
 
 /-! ## Splitting a product -/
 
-theorem prod_succ' (body : PTm 2) (N x : PTm n) :
-    Γ ⊢[PRAAx] ap2 (prodF body) (succ N) x ≐ ap2 (prodF body) N x * inst2 body N x :=
-  prod_succ body N x
+export LeanProofs.IPRA (prod_succ')
 
 alias psplit_base := prod_split_base
 alias psplit_step := prod_split_step
@@ -192,4 +190,6 @@ end decode
 
 end LeanProofs.IPRA.Foundations.MixedRadix
 
-export_ipra Foundations.MixedRadix (prod_succ')
+namespace LeanProofs.IPRA.Exports
+export LeanProofs.IPRA (prod_succ')
+end LeanProofs.IPRA.Exports

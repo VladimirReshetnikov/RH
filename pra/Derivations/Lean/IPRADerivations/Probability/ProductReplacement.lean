@@ -77,8 +77,7 @@ theorem Hm_succ (a g : PTm 2) (N x : PTm n) :
 
 /-! ## The identity -/
 
-theorem prod_succ' (f : PTm 2) (N x : PTm n) :
-    Γ ⊢[PRAAx] ap2 (prodF f) (succ N) x ≐ ap2 (prodF f) N x * inst2 f N x := prod_succ f N x
+export LeanProofs.IPRA (prod_succ')
 
 theorem id_base (a g : PTm 2) (x : PTm n) :
     Γ ⊢[PRAAx] ap2 (prodF a) zero x + Hm a g zero x ≐ ap2 (prodF g) zero x + Hp a g zero x := by

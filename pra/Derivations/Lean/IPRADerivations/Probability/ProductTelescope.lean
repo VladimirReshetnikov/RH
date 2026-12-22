@@ -41,9 +41,7 @@ private theorem le_add_sd (a b : PTm 2) (k x : PTm n) :
   exact le_trans (Common.le_add_monus _ _)
     (le_congr (.eqRefl _) (add_assoc _ _ _) (le_add_right _ _))
 
-theorem prod_succ' (body : PTm 2) (N x : PTm n) :
-    Γ ⊢[PRAAx] ap2 (prodF body) (succ N) x ≐ ap2 (prodF body) N x * inst2 body N x :=
-  prod_succ body N x
+export LeanProofs.IPRA (prod_succ')
 
 /-- The invariant: `∏_{j<k} b ≤ M^k` and `M ∏_{j<k} a ≤ M ∏_{j<k} b + M^k ∑_{j<k} |a − b|`. -/
 abbrev PInv (a b : PTm 2) (k x M : PTm n) : Fm PTm n :=

@@ -253,8 +253,8 @@ theorem val_PE {q : PTm n} (hq : Γ ⊢[PRAAx] prime q) (E : PTm 2) (M x : PTm n
     ipra_qfind [dS, subst_ap2, subst_pairT]
     · exact ((congrVal (.eqRefl _) (prod_zero _ _)).eqTrans (ValuationMul.val_one (prime_two hq))).eqTrans
         (sum_zero _ _).eqSymm
-    · refine ((congrVal (.eqRefl _) (by simpa only [inst2_PE, inst2_XE] using
-          Probability.ProductReplacement.prod_succ' (PE E) (var 0) (Syn.shift x))).eqTrans
+    · refine ((congrVal (.eqRefl _) (by
+          simpa only [inst2_PE, inst2_XE] using prod_succ' (PE E) (var 0) (Syn.shift x))).eqTrans
         (val_mul (Fermat.prime_shift hq).wk (PE_pos _ _ _) (f_pos _ _))).eqTrans
         ((congrAdd Prf.hyp0 ((vf_at (Fermat.prime_shift hq).wk (var 0) (inst2 E (var 0) (Syn.shift x))).eqTrans
           ((mul_comm _ _).eqTrans (congrMul (congrMonus (.eqRefl _) (add_comm _ _)) (.eqRefl _))))).eqTrans ?_)

@@ -37,7 +37,7 @@ theorem prod_cross_cap (f g : PTm 2) (x N C E : PTm n)
         Δ ⊢[PRAAx] pw B (succ (var 0)) * ap2 (prodF F) (succ (var 0)) (Syn.shift x) ≐
           (pw B (var 0) * ap2 (prodF F) (var 0) (Syn.shift x)) *
             (B * inst2 F (var 0) (Syn.shift x)) :=
-      (congrMul (pw_succ B _) (prod_succ F _ _)).eqTrans (by dsimp only [inst2]; ipra_ring)
+      (congrMul (pw_succ B _) (prod_succ' F _ _)).eqTrans (by ipra_ring)
     exact le_congr (step f (Syn.shift E)).eqSymm (step g (Syn.shift C)).eqSymm
       (Common.mul_le_mul (Prf.hyp1 (φ := P)) h.atBoundedStep)
 

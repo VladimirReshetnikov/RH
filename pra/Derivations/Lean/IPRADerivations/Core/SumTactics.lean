@@ -57,10 +57,7 @@ section KernelHelpers
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-/-- `∏_{i < succ N} body(i, x) ≐ (∏_{i < N} body(i, x)) * body(N, x)`. -/
-theorem prod_succ' (body : PTm 2) (N x : PTm n) :
-    Γ ⊢[PRAAx] ap2 (prodF body) (succ N) x ≐ ap2 (prodF body) N x * inst2 body N x :=
-  prod_succ body N x
+export LeanProofs.IPRA (prod_succ')
 
 /-- A product with bound one consists of the single factor at zero. -/
 theorem prod_singleton (body : PTm 2) (x : PTm n) :
@@ -1509,7 +1506,7 @@ private def matchSingleUnfoldRedex? (n ctx orig : Expr)
         return some (← castEqProof goal pf orig userLs)
     if let some bndInner := matchPTmSucc? bnd then
       let pf ← goal.withContext do
-        mkAppOptM ``LeanProofs.IPRA.SumTactics.prod_succ'
+        mkAppOptM ``LeanProofs.IPRA.prod_succ'
           #[some n, some ctx, some body, some bndInner, some x]
       return some (← castEqProof goal pf orig userLs)
     if body.isAppOfArity ``LeanProofs.IPRA.one 1 then

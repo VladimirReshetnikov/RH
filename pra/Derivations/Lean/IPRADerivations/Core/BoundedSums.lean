@@ -129,6 +129,11 @@ theorem sum_succ' (body : PTm 2) (N x : PTm n) :
     Γ ⊢[PRAAx] ap2 (sumF body) (succ N) x ≐ ap2 (sumF body) N x + inst2 body N x :=
   sum_succ body N x
 
+/-- `∏_{i < succ N} body(i, x) ≐ (∏_{i < N} body(i, x)) * body(N, x)`. -/
+theorem prod_succ' (body : PTm 2) (N x : PTm n) :
+    Γ ⊢[PRAAx] ap2 (prodF body) (succ N) x ≐ ap2 (prodF body) N x * inst2 body N x :=
+  prod_succ body N x
+
 /-- A sum with bound one consists of the term at zero. -/
 theorem sum_singleton (body : PTm 2) (x : PTm n) :
     Γ ⊢[PRAAx] ap2 (sumF body) one x ≐ inst2 body zero x :=

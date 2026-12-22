@@ -22,7 +22,6 @@ open Fermat (subst_prime)
 open Primes (prime)
 open Valuation (isP isP_01 prime_of_isP isP_of_prime val pw_pos')
 open ValuationMul (val_mul val_one val_congr val_zero_of_not_dvd val_unique not_dvd_one)
-open LeanProofs.IPRA.Probability.ProductReplacement (prod_succ')
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {p i : PTm n} (f : PTm 2) (x : PTm n)
 
