@@ -22,7 +22,6 @@ the numbers `8k + 7` are not sums of three.
 namespace LeanProofs.IPRA.DiophantineNumberTheory.ThreeSquares
 
 open_ipra exports
-open LeanProofs.IPRA.Combinatorics.LegendreDigits (dmu)
 open LeanProofs.IPRA.Foundations.NumeralPrimes (num_lt num_pos)
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}
@@ -72,7 +71,7 @@ theorem comb {a b c n u1 u2 u3 : PTm k} (e1 e2 e3 : ℕ) (hS : (e1 + e2 + e3) % 
     have k2 := congrArg (fun t : ℕ => (t : Groth (Q Γ))) key
     push_cast at k2 x1 x2 x3 ⊢
     linear_combination x1 + x2 + x3 - xn + k2
-  have r := Prf.andE₂ (dmu (num_pos (by norm_num)) hz (num_lt (Nat.mod_lt _ (by norm_num))))
+  have r := Prf.andE₂ (div_mod_unique_at (num_pos (by norm_num)) hz (num_lt (Nat.mod_lt _ (by norm_num))))
   exact num_ne hS (r.eqSymm.eqTrans h7)
 
 /-- A sum of three squares is not `≡ 7 (mod 8)`. -/

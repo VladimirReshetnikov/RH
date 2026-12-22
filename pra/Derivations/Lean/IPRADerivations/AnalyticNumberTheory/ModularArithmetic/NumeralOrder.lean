@@ -16,7 +16,6 @@ open_ipra
 open LeanProofs.IPRA.PTm (num)
 open LeanProofs.IPRA.Foundations.NumeralPrimes (num_pos num_lt shift_num)
 open LeanProofs.IPRA.Foundations.LabelledInvariant (num_cases)
-open LeanProofs.IPRA.Combinatorics.LegendreDigits (dmu)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -29,7 +28,7 @@ theorem numeral_power_rem (a j p : ℕ) (hp : 1 ≤ p) :
     push_cast at h ⊢
     exact h.symm
   exact (congrAp2 remF (pw_numeral a j) (.eqRefl _)).eqTrans
-    (dmu (num_pos hp) div (num_lt (Nat.mod_lt _ hp))).andE₂
+    (div_mod_unique_at (num_pos hp) div (num_lt (Nat.mod_lt _ hp))).andE₂
 
 theorem numeral_order_lower (a p m : ℕ) (hp : 1 ≤ p)
     (cert : ∀ j, j < m → 0 < j → a ^ j % p ≠ 1) :

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.ValuationMul
+import IPRADerivations.AnalyticNumberTheory.Primes.Elementary.Primes
 import IPRADerivations.Foundations.BoundedDecision
 import IPRADerivations.Core.OrderCertificates
 
@@ -28,7 +28,6 @@ Bertrand's postulate (`AnalyticNumberTheory/Primes/Bertrand/BertrandCertificate`
 namespace LeanProofs.IPRA.Foundations.NumeralPrimes
 
 open_ipra exports
-open LeanProofs.IPRA.Combinatorics.LegendreDigits (dm dmu)
 open LeanProofs.IPRA.Foundations.BoundedDecision (cases_num)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -71,7 +70,7 @@ theorem not_dvd_num {d : PTm n} (p j : ℕ) (hj : 1 ≤ j) (hr : p % j ≠ 0) (h
     linear_combination k2
   have hlt : Γ ⊢[PRAAx] lt (succ (num c) : PTm n) (num j) :=
     num_lt (a := c + 1) (by have := Nat.mod_lt p hj; omega)
-  have r := Prf.andE₂ (dmu (num_pos hj) hz hlt)
+  have r := Prf.andE₂ (div_mod_unique_at (num_pos hj) hz hlt)
   have r' : Γ ⊢[PRAAx] rem (num p) d ≐ succ (num c) := (congrAp2 remF (.eqRefl _) hd).eqTrans r
   exact succ_ne_zero' _ (r'.eqSymm.eqTrans h)
 
@@ -83,8 +82,7 @@ theorem no_small {d : PTm n} (p r : ℕ) (hr : p < (r + 1) * (r + 1))
   have hle : Γ ⊢[PRAAx] le d (num r) := by
     refine .orE (lt_or_le (num r) d) ?_ Prf.hyp0
     have hl : (lt (num r) d :: Γ) ⊢[PRAAx] le (num (r + 1)) d := Prf.hyp0
-    have m : (lt (num r) d :: Γ) ⊢[PRAAx] le (num (r + 1) * num (r + 1)) (d * d) := by
-      ipra_le sl hl * sl hl + 2 * ((r + 1 : ℕ) : Groth (Q _)) * sl hl using push_cast; ring
+    have m := Common.mul_le_mul hl hl
     have m' := le_congr (num_mul (r + 1) (r + 1)) (.eqRefl _) (le_trans m hsq.wk)
     exact le_lt_absurd _ m' (num_lt hr)
   refine cases_num r hle (fun j hj => .impI ?_)
@@ -99,43 +97,23 @@ theorem no_divisor {e : PTm n} (p r : ℕ) (hr : p < (r + 1) * (r + 1))
     (hnd : ∀ j, j < r + 1 → 2 ≤ j → p % j ≠ 0)
     (h2 : Γ ⊢[PRAAx] le two e) (hlt : Γ ⊢[PRAAx] lt e (num p)) (hd : Γ ⊢[PRAAx] dvd e (num p)) :
     Γ ⊢[PRAAx] Fm.bot := by
-  have epos := p_pos h2
-  have de : Γ ⊢[PRAAx] num p ≐ e * quo (num p) e + zero :=
-    (Prf.andE₁ (dm epos (num p))).eqTrans (congrAdd (.eqRefl _) hd)
-  refine .orE (lt_or_le (quo (num p) e) e) ?_ ?_
-  · -- the cofactor `c = p / e` is the smaller one
-    have hce : (lt (quo (num p) e) e :: Γ) ⊢[PRAAx] le (quo (num p) e) e := le_of_lt Prf.hyp0
-    have den := natEq (de.wk (ψ := lt (quo (num p) e) e))
-    have hc2 : (lt (quo (num p) e) e :: Γ) ⊢[PRAAx] le two (quo (num p) e) := by
-      refine .orE (lt_or_le (quo (num p) e) two) ?_ Prf.hyp0
-      have hc1 : (lt (quo (num p) e) two :: lt (quo (num p) e) e :: Γ) ⊢[PRAAx] lt (quo (num p) e) two :=
-        Prf.hyp0
-      have hlt' : (lt (quo (num p) e) two :: lt (quo (num p) e) e :: Γ) ⊢[PRAAx] lt e (num p) := hlt.wk.wk
-      have den' := natEq ((de.wk (ψ := lt (quo (num p) e) e)).wk (ψ := lt (quo (num p) e) two))
-      have bad : (lt (quo (num p) e) two :: lt (quo (num p) e) e :: Γ) ⊢[PRAAx] le one zero := by
-        ipra_le sl hlt' + 𝔞 e * sl hc1 with den'
-      exact lt_zero_absurd _ bad
-    have cpos := p_pos hc2
-    have hz : (lt (quo (num p) e) e :: Γ) ⊢[PRAAx] num p ≐ quo (num p) e * e + zero := by
-      ipra_lc den
-    have dc : (lt (quo (num p) e) e :: Γ) ⊢[PRAAx] dvd (quo (num p) e) (num p) :=
-      Prf.andE₂ (dmu cpos hz (one_le_of_pos cpos))
-    have csq : (lt (quo (num p) e) e :: Γ) ⊢[PRAAx] le (quo (num p) e * quo (num p) e) (num p) := by
-      ipra_le 𝔞 (quo (num p) e) * sl hce with den
-    exact no_small p r hr hnd hc2 csq dc
-  · -- `e` is the smaller one
-    have hh : (le e (quo (num p) e) :: Γ) ⊢[PRAAx] le e (quo (num p) e) := Prf.hyp0
-    have den := natEq (de.wk (ψ := le e (quo (num p) e)))
-    have hsq : (le e (quo (num p) e) :: Γ) ⊢[PRAAx] le (e * e) (num p) := by
-      ipra_le 𝔞 e * sl hh with den
-    exact no_small p r hr hnd h2.wk hsq hd.wk
+  let c := quo (num p) e
+  have de : Γ ⊢[PRAAx] num p ≐ e * c := factor_of_dvd hd
+  have hc : Γ ⊢[PRAAx] le two c :=
+    Order.lt_of_mul_lt_mul_left (lt_congr (Common.mul_one_right' e) de hlt)
+  refine .orE (lt_or_le c e) ?_ ?_
+  · exact no_small p r hr hnd hc.wk
+      (le_congr (.eqRefl _) de.wk.eqSymm (mul_le_mul_right c (le_of_lt Prf.hyp0)))
+      (dvd_of_multiple (de.wk.eqTrans (mul_comm _ _)))
+  · exact no_small p r hr hnd h2.wk
+      (le_congr (.eqRefl _) de.wk.eqSymm (mul_le_mul_left e Prf.hyp0)) hd.wk
 
 /-- `prime (num p)` from a trial-division certificate: `p ≥ 2`, `p < (r + 1)²`, and `p mod j ≠ 0` for
 `2 ≤ j ≤ r`. -/
 theorem prime_num (p r : ℕ) (hp2 : 2 ≤ p) (hr : p < (r + 1) * (r + 1))
     (hnd : ∀ j, j < r + 1 → 2 ≤ j → p % j ≠ 0) : Γ ⊢[PRAAx] prime (num p : PTm n) := by
   unfold prime
-  refine .andI (num_le (a := 2) hp2) (.allI (.impI (.impI (.impI ?_))))
+  refine .andI (num_le (a := 2) hp2) (.allImpI (.impI (.impI ?_)))
   rw [shift_num]
   exact no_divisor p r hr hnd (.hyp (by simp)) (.hyp (by simp)) Prf.hyp0
 

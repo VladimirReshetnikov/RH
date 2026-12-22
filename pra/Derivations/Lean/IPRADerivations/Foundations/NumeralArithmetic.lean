@@ -13,7 +13,6 @@ namespace LeanProofs.IPRA.Foundations.NumeralPrimes
 open_ipra
 open LeanProofs.IPRA.PTm (num)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
-open LeanProofs.IPRA.Combinatorics.LegendreDigits (dmu)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -39,7 +38,7 @@ theorem num_remainder (a b : ℕ) (hb : 1 ≤ b) :
     refine (num_addition _ _).eqTrans ?_
     rw [Nat.div_add_mod]
     exact .eqRefl _
-  exact (dmu (num_pos hb) step (num_lt (Nat.mod_lt _ hb))).andE₂
+  exact (div_mod_unique_at (num_pos hb) step (num_lt (Nat.mod_lt _ hb))).andE₂
 
 /-- A residue class modulo `M = d·k` determines the class modulo `d`. -/
 theorem class_reduction {p : PTm n} {M r d k : ℕ} (hd : 1 ≤ d) (hM : 1 ≤ M) (factor : M = d*k)
