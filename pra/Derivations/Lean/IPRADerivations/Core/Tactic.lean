@@ -85,5 +85,5 @@ macro "ipra_simps" : tactic =>
 that is a polynomial identity. -/
 macro "ipra_ring" : tactic =>
   `(tactic| first
-    | (apply LeanProofs.IPRA.ZT.derive; ipra_simps; ring)
-    | (apply LeanProofs.IPRA.deriveNat; ipra_simps; ring))
+    | (apply LeanProofs.IPRA.ZT.derive; ipra_simps <;> ring)
+    | (apply LeanProofs.IPRA.deriveNat; ipra_simps <;> ring))

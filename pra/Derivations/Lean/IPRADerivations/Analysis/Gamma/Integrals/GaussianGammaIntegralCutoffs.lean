@@ -37,8 +37,7 @@ def meshCost (p A R : PTm n) : PTm n := lipschitz p A R*top p A R*top p A R
 def cells (p A R : PTm n) : PTm n := unit (p+num 6)*(one+meshCost p A R)
 
 theorem height_positive (p A R : PTm n) : Γ ⊢[PRAAx] le one (height p A R) := by
-  unfold height
-  ipra_le 𝔞 p+𝔞 A+𝔞(tailCoefficient R)+9
+  ipra_le [height] 𝔞 p + 𝔞 A + 𝔞 (tailCoefficient R) + 9
 
 theorem eta_den_positive (p A R : PTm n) : Γ ⊢[PRAAx] le one (etaDen p A R) :=
   unit_positive _
@@ -52,13 +51,7 @@ theorem exact_eta_root_power (p A R : PTm n) :
   exact (pw_mul _ _ _).eqTrans (congrAp2 powF (mul_comm _ _) (.eqRefl _))
 
 private theorem unit_grows (t : PTm n) : Γ ⊢[PRAAx] lt (unit t) (unit (succ t)) := by
-  have e := natEq (pw_succ (Γ := Γ) two t)
-  have h := unit_positive (Γ := Γ) t
-  change Γ ⊢[PRAAx] le one (pw two t) at h
-  unfold lt unit
-  ipra_le sl h using
-    rw [e]
-    ring
+  ipra_le [unit] sl (unit_positive t) with natEq (pw_succ two t)
 
 theorem omitted_tail_budget (p A R : PTm n) :
     Γ ⊢[PRAAx] lt ((A+tailCoefficient R)*unit (p+num 6)) (unit (height p A R)) := by
@@ -68,8 +61,7 @@ theorem omitted_tail_budget (p A R : PTm n) :
     le_congr (.eqRefl _) ((mul_comm _ _).eqTrans (pw_add two (p+num 6) S).eqSymm)
       (mul_le_mul_right (unit (p+num 6)) (LeanProofs.IPRA.Foundations.DyadicGain.le_pow_self S))
   have later : Γ ⊢[PRAAx] le (succ t) (height p A R) := by
-    unfold t S height
-    ipra_le 3
+    ipra_le [t, S, height] 3
   exact lt_of_le_of_lt b (lt_of_lt_of_le (unit_grows t) (unit_monotone later))
 
 theorem mesh_positive (p A R : PTm n) : Γ ⊢[PRAAx] le one (cells p A R) :=
@@ -77,9 +69,7 @@ theorem mesh_positive (p A R : PTm n) : Γ ⊢[PRAAx] le one (cells p A R) :=
 
 theorem mesh_error_budget (p A R : PTm n) :
     Γ ⊢[PRAAx] lt (meshCost p A R*unit (p+num 6)) (cells p A R) := by
-  have hp := unit_positive (Γ := Γ) (p+num 6)
-  unfold cells lt
-  ipra_le sl hp
+  ipra_le [cells] sl (unit_positive (p+num 6))
 
 def output (p A R : PTm n) : PTm n := pairT (etaDen p A R)
   (pairT (top p A R) (pairT (lipschitz p A R) (pairT (cells p A R) (height p A R))))

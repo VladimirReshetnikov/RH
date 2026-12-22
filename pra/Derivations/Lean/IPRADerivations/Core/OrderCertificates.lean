@@ -21,6 +21,8 @@ inequalities whose coefficients are values of terms (possibly products of slacks
 * `ipra_le z` derives `Γ ⊢ le a b` from the certificate `z`, checking `ι b − ι a = z` by `ring`;
 * `ipra_le z with e` checks `ι b − ι a = z` by `linear_combination e`, for certificates that also use
   derived equations (`natEq`);
+* `ipra_le [N, K] z` unfolds definitions or uses simp lemmas while checking the certificate,
+  including occurrences in slacks. An optional `with e` supplies equations as above.
 * `ipra_nonneg` proves `Nonneg Γ z` for a `z` built from slacks, values of terms and numerals by
   `+`, `*` and natural powers.
 
@@ -138,6 +140,20 @@ macro_rules
       refine LeanProofs.IPRA.le_of_comb $z ?_ ?_
       · (try simp only [LeanProofs.IPRA.sl]) <;> (try ipra_simps) <;> ($tac)
       · ipra_nonneg))
+
+/-- `ipra_le [N, K] z` simplifies the certificate equation with the listed definitions or
+simp lemmas. This includes occurrences inside `sl h`. As in `ipra_le z with e`, the optional
+`with e` may give the equation in either direction. -/
+-- Prefer the simp list when the ordinary certificate parser also accepts `[N] 0` as one term.
+syntax (priority := default+1) "ipra_le" " [" Lean.Parser.Tactic.simpLemma,* "]" ppSpace colGt term
+  (" with " term)? : tactic
+
+macro_rules
+  | `(tactic| ipra_le [$ls,*] $z) => `(tactic| ipra_le $z using ipra_close [$ls,*])
+  | `(tactic| ipra_le [$ls,*] $z with $e) => `(tactic| ipra_le $z using
+      first
+      | linear_combination (norm := ipra_close [$ls,*]) ($e)
+      | linear_combination (norm := ipra_close [$ls,*]) -($e))
 
 namespace LeanProofs.IPRA
 

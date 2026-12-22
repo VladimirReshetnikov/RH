@@ -51,14 +51,12 @@ theorem coefficient_real_upper (z R B : PTm n) (h : Γ ⊢[PRAAx] source z R B) 
     RationalArgmin.rationalLE (fstT (coefficient z B)) (natCode R) := by
   let s := re (GaussianRootAlgebra.sub z (ComplexLogarithmRemainder.scale B ComplexLogarithmRemainder.oneCode))
   have below : Γ ⊢[PRAAx] zle s (re z) := by
-    apply zle_of_toZ B
-    simp only [s,GaussianRootAlgebra.re_sub,GaussianRootAlgebra.re_scale,GaussianRootAlgebra.re_one]
-    ring
+    ipra_zle [s, GaussianRootAlgebra.re_sub, GaussianRootAlgebra.re_scale, GaussianRootAlgebra.re_one] (𝔞 B)
   have upper := IntOrder.zle_trans below (native_real_upper z (R*B) h.andE₂)
   apply RationalArithmetic.order_of_representations _ _ s (ZT.ofNat R) B one
     (GaussianEulerIntegrandName.coefficient_represents z B h.andE₁).andE₁
     (GaussianRationalSyntheticBounds.natCode_represents R) h.andE₁ (le_refl one)
-  exact IntOrder.zle_congr (by ipra_simps; ring) (by ipra_simps) upper
+  exact IntOrder.zle_congr_eq (by ipra_ring) (by ipra_ring) upper
 
 theorem real_multiplier_scalar (z B : PTm n) : Γ ⊢[PRAAx]
     fstT (realMultiplier z B) ≐ RationalArithmetic.add (fstT (coefficient z B)) (fstT (coefficient z B)) :=

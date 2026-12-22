@@ -41,8 +41,7 @@ def sample (p a b : PTm n) : PTm n := ap2 nameF p (data a b)
 
 ipra_subst clock
 ipra_subst observation [GammaEulerConstantName.mesh, GammaEulerConstantName.unit]
-ipra_subst data
-ipra_subst sample
+ipra_subst [data, sample]
 
 theorem sample_at (p a b : PTm n) : Γ ⊢[PRAAx] sample p a b ≐ observation p a b := by
   simpa only [sample, nameF, data, subst_observation, Syn.subst_var,
@@ -52,6 +51,10 @@ theorem sample_at (p a b : PTm n) : Γ ⊢[PRAAx] sample p a b ≐ observation p
 theorem clock_unit (p : PTm n) : Γ ⊢[PRAAx] unit (clock p) ≐ unit p*scale := pw_add two p (num 9)
 theorem scale_nine : Γ ⊢[PRAAx] le (num 9) (scale : PTm n) :=
   le_trans (le_succ_self _) (RationalClosure.succ_le_two_pow (num 9))
+
+/-- Allow eight units of sampling error and one for changing precision. -/
+theorem clock_nine (p : PTm n) : Γ ⊢[PRAAx] le (num 9 * unit p) (unit (clock p)) :=
+  le_congr (mul_comm _ _) (clock_unit p).eqSymm (mul_le_mul_left (unit p) scale_nine)
 
 theorem original_sample_error (p a b : PTm n) (hs : Γ ⊢[PRAAx] source a b) : Γ ⊢[PRAAx]
     distanceBounded (GaussianPositiveRationalLogarithm.sample (clock p) a b) (sample p a b) (num 8) (unit (clock p)) :=
@@ -69,15 +72,8 @@ theorem independent_original (p q a b : PTm n) (hs : Γ ⊢[PRAAx] source a b) :
   have joined := distance_triangle_same _ _ _ _ _ _ (positive_product _ _ (unit_positive p) (unit_positive (clock q))) old err
   apply distance_radius_mono _ _ _ _ _ _ (positive_product _ _ (unit_positive p) (unit_positive (clock q)))
     (positive_product _ _ (unit_positive p) (unit_positive q)) _ joined
-  have eq := natEq (clock_unit (Γ := Γ) q)
-  refine le_of_eq_add (d := unit p*unit p*unit q*PTm.monus scale (num 9)) ?_
-  have es := natEq (eq_add_of_le (scale_nine (Γ := Γ)))
-  apply deriveNat
-  try dsimp only [V]
-  ipra_simps
-  rw [eq]
-  rw [es]
-  ring
+  have h := clock_nine (Γ := Γ) q
+  ipra_le 𝔞 (unit p * unit p) * sl h
 
 theorem cross_original (a b : PTm n) (hs : Γ ⊢[PRAAx] source a b) : Γ ⊢[PRAAx]
     crossEquivalent logF nameF (GaussianPositiveRationalLogarithm.data a b) (data a b) := by
@@ -97,15 +93,9 @@ theorem regular_observations (p q a b : PTm n) (hs : Γ ⊢[PRAAx] source a b) :
   have joined := distance_through_product_denominator hp hq
     (distance_symmetric _ _ _ _ hp (original_sample_error p a b hs)) middle (original_sample_error q a b hs)
   apply distance_radius_mono _ _ _ _ _ _ positive (positive_product _ _ (unit_positive p) (unit_positive q)) _ joined
-  have ep := natEq (clock_unit (Γ := Γ) p)
-  have eq := natEq (clock_unit (Γ := Γ) q)
-  refine le_of_eq_add (d := scale*unit p*unit q*(unit p+unit q)*PTm.monus scale (num 9)) ?_
-  have es := natEq (eq_add_of_le (scale_nine (Γ := Γ)))
-  apply deriveNat
-  ipra_simps
-  rw [ep,eq]
-  rw [es]
-  ring
+  have left := clock_nine (Γ := Γ) p
+  have right := clock_nine (Γ := Γ) q
+  ipra_le 𝔞 (unit q * unit (clock q)) * sl left + 𝔞 (unit p * unit (clock p)) * sl right
 
 theorem name_regular (a b : PTm n) (hs : Γ ⊢[PRAAx] source a b) : Γ ⊢[PRAAx] pointCN nameF (data a b) := by
   refine .allI (.allI ?_)

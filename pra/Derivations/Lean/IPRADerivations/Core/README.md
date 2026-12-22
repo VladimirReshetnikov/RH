@@ -190,6 +190,25 @@ unfolds local definitions. For a mix of natural and signed equations,
 [`ipra_lc`](LinearCombination.lean) accepts `natEq h` and `ZT.toZ_eq g`
 in the same expression.
 
+## Proving natural inequalities
+
+[`ipra_le`](OrderCertificates.lean) proves `le a b` from a nonnegative
+expression for `b − a`. For an inequality `h`, `sl h` is the difference
+between its right and left sides. Give local definitions in brackets
+to unfold them even inside the slack.
+
+```lean
+example {a b c : PTm n} (h : Γ ⊢[PRAAx] le (a * b) c) :
+    Γ ⊢[PRAAx] le (a * b + b * a) (c + c) := by
+  let N := a * b
+  have hN : Γ ⊢[PRAAx] le N c := h
+  ipra_le [N] 2 * sl hN
+```
+
+Use `ipra_le [N, K] z with natEq e` if checking `z` also requires the
+equation `e`. Either orientation of the equation works. The list accepts the
+same simp lemmas as `ipra_lc`.
+
 ## Proving signed inequalities
 
 For a short argument, [`IntOrder`](IntOrder.lean) supplies `zle_refl`,
