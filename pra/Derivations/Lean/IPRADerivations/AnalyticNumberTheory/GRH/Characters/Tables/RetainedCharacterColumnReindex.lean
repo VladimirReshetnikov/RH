@@ -41,7 +41,7 @@ theorem subst_augmentedSample {k : ℕ} (σ : Fin n → PTm k) (q p u a : PTm n)
     PTm.subst_add,PTm.subst_mul,PTm.subst_monus,PTm.subst_succ,PTm.subst_zero]
 
 theorem augmented_sample_retained (q p u a : PTm n) (ha : Γ ⊢[PRAAx] lt a (count q)) :
-    Γ ⊢[PRAAx] augmentedSample q p u a ≐ sample q a p u := sel_zero (eqb_of_ne (Common.ne_of_lt ha))
+    Γ ⊢[PRAAx] augmentedSample q p u a ≐ sample q a p u := sel_zero (eqb_zero_of_lt ha)
 
 theorem augmented_sample_principal (q p u : PTm n) :
     Γ ⊢[PRAAx] augmentedSample q p u (count q) ≐ naturalPoint (eqb (gcd u q) one) := sel_one (eqb_of_eq (.eqRefl _))

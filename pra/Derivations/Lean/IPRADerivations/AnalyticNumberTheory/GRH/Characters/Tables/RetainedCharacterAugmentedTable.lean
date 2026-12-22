@@ -30,7 +30,7 @@ def augmentedRaw (q o : PTm n) : PTm n := sel (eqb o (count q)) (principalRaw q)
 ipra_subst augmentedRaw [sel,subst_count,subst_principalRaw,subst_rawAt]
 
 theorem augmented_retained (q o : PTm n) (ho : Γ ⊢[PRAAx] lt o (count q)) :
-    Γ ⊢[PRAAx] augmentedRaw q o ≐ rawAt q o := sel_zero (eqb_of_ne (Common.ne_of_lt ho))
+    Γ ⊢[PRAAx] augmentedRaw q o ≐ rawAt q o := sel_zero (eqb_zero_of_lt ho)
 
 theorem augmented_principal (q o : PTm n) (ho : Γ ⊢[PRAAx] o ≐ count q) :
     Γ ⊢[PRAAx] augmentedRaw q o ≐ principalRaw q := sel_one (eqb_of_eq ho)

@@ -21,7 +21,7 @@ ipra_subst cut [sel]
 
 theorem cut_before {i j : PTm n} (a b : PTm n)
     (h : Γ ⊢[PRAAx] lt i j) : Γ ⊢[PRAAx] cut i j a b ≐ a :=
-  sel_zero (eqb_of_ne (Order.ne_symm (Common.ne_of_lt (Common.one_le_monus_of_lt i j h))))
+  sel_zero (eqb_zero_of_gt (Common.one_le_monus_of_lt i j h))
 
 theorem cut_after {i j : PTm n} (a b : PTm n)
     (h : Γ ⊢[PRAAx] le j i) : Γ ⊢[PRAAx] cut i j a b ≐ b := sel_one (eqb_of_eq h)

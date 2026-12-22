@@ -12,7 +12,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedCharacterSubgroupScan
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.SievePairSum (subst_gcd')
 open LeanProofs.IPRA.DiophantineNumberTheory.QuarticStep (congrGcd)
-open LeanProofs.IPRA.Foundations.BoundedSyntax (ltBit subst_ltBit lt_bit_cases lt_bit_one_iff)
+open LeanProofs.IPRA.Foundations.BoundedSyntax (ltBit subst_ltBit lt_bit_one_iff lt_bit_zero_of_le)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_one sel_zero)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence subst_entry subst_sequence sequence_decode sequence_length)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
@@ -37,9 +37,8 @@ theorem table_value_live (T i : PTm n) (hi : Γ ⊢[PRAAx] lt i (length T)) :
   sel_one ((lt_bit_one_iff _ _).iffMpr hi)
 
 theorem table_value_dead (T i : PTm n) (hi : Γ ⊢[PRAAx] le (length T) i) :
-    Γ ⊢[PRAAx] tableValue T i ≐ zero := by
-  refine .orE (lt_bit_cases i (length T)) (sel_zero Prf.hyp0) ?_
-  exact .botE _ (le_lt_absurd _ hi.wk ((lt_bit_one_iff _ _).wk.iffMp Prf.hyp0))
+    Γ ⊢[PRAAx] tableValue T i ≐ zero :=
+  sel_zero (lt_bit_zero_of_le hi)
 
 theorem table_member_range (T i : PTm n) (hi : Γ ⊢[PRAAx] member tableBody T i) :
     Γ ⊢[PRAAx] lt i (length T) := by

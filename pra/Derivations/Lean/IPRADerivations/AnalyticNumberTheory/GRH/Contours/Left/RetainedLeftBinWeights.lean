@@ -22,7 +22,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedLeftBinWeights
 open_ipra
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.Analysis.GammaEulerMesh (factorial_positive factorial_quotient)
-open LeanProofs.IPRA.Foundations.BoundedSyntax (ltBit subst_ltBit lt_bit_cases lt_bit_one_iff)
+open LeanProofs.IPRA.Foundations.BoundedSyntax (ltBit subst_ltBit lt_bit_one_iff lt_bit_zero_of_le)
 open LeanProofs.IPRA.Signum (sg sg_zero)
 open LeanProofs.IPRA.Common (congrSg)
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms_sound)
@@ -52,8 +52,8 @@ theorem weight_numerator_at_zero (J H j : PTm n) (h : Γ ⊢[PRAAx] j ≐ zero) 
     Γ ⊢[PRAAx] weightNumerator J H j ≐ num 8*weightDenominator J := by
   unfold weightNumerator
   have zeroPart := (congrSg h).eqTrans sg_zero
-  exact (congrAdd (congrMul (eqb_of_eq h) (.eqRefl _)) (congrMul zeroPart (.eqRefl _))).eqTrans
-    (by ipra_ring)
+  exact (add_eq_of_right_zero (mul_eq_zero_of_left zeroPart)).eqTrans
+    (mul_eq_of_left_one (eqb_of_eq h))
 
 private theorem weight_numerator_positive_index (J H j : PTm n) (pos : Γ ⊢[PRAAx] le one j) :
     let F := fact (succ J)
@@ -61,22 +61,19 @@ private theorem weight_numerator_positive_index (J H j : PTm n) (pos : Γ ⊢[PR
     let b := ltBit j H
     Γ ⊢[PRAAx] weightNumerator J H j ≐ b*(two*F*q)+monus one b*(num 4*H*(q*q)) := by
   intro F q b
-  have ne : Γ ⊢[PRAAx] neg (j ≐ zero) :=
-    .impI (.impE (Common.ne_of_lt pos).wk Prf.hyp0.eqSymm)
   unfold weightNumerator
-  exact (congrAdd (congrMul (eqb_of_ne ne) (.eqRefl _))
-    (congrMul (Common.sg_of_one_le pos) (.eqRefl _))).eqTrans (by ipra_ring)
+  exact (add_eq_of_left_zero (mul_eq_zero_of_left (eqb_zero_of_gt (b := zero) pos))).eqTrans
+    (mul_eq_of_left_one (Common.sg_of_one_le pos))
 
 /-- Below the transition the positive weight uses the first power of the
 integer quotient. This holds even when the bin index exceeds the cutoff. -/
 theorem weight_below (J H j : PTm n) (pos : Γ ⊢[PRAAx] le one j)
     (below : Γ ⊢[PRAAx] lt j H) :
     Γ ⊢[PRAAx] weightNumerator J H j ≐ (two*fact (succ J))*quo (fact (succ J)) j := by
-  have bitOne := (lt_bit_one_iff j H).iffMpr below
-  have bitZero := (congrMonus (.eqRefl one) bitOne).eqTrans (le_refl one)
+  have bit := (lt_bit_one_iff j H).iffMpr below
+  have off := (congrMonus (.eqRefl one) bit).eqTrans (le_refl one)
   refine (weight_numerator_positive_index J H j pos).eqTrans ?_
-  ipra_rw [bitZero, bitOne]
-  ipra_ring
+  exact (add_eq_of_right_zero (mul_eq_zero_of_left off)).eqTrans (mul_eq_of_left_one bit)
 
 theorem weight_numerator_below (J H j : PTm n) (pos : Γ ⊢[PRAAx] le one j)
     (below : Γ ⊢[PRAAx] lt j H) (hi : Γ ⊢[PRAAx] le j J) :
@@ -85,21 +82,23 @@ theorem weight_numerator_below (J H j : PTm n) (pos : Γ ⊢[PRAAx] le one j)
   ipra_lc [weightDenominator] 𝔞 j * natEq (weight_below J H j pos below) +
     𝔞 (two * fact (succ J)) * natEq factor
 
+/-- At and above the transition, the scaled weight uses the square of the
+rounded multiple. This remains exact even when the index exceeds the cutoff. -/
+theorem weight_square_above (J H j : PTm n) (pos : Γ ⊢[PRAAx] le one j) (above : Γ ⊢[PRAAx] le H j) :
+    let q := quo (fact (succ J)) j
+    Γ ⊢[PRAAx] (j*j)*weightNumerator J H j ≐ (num 4*H)*((j*q)*(j*q)) := by
+  dsimp only
+  have bit := lt_bit_zero_of_le above
+  refine (congrMul (.eqRefl (j*j)) (weight_numerator_positive_index J H j pos)).eqTrans ?_
+  ipra_rw [Common.monus_one_of_zero bit, bit]
+  ipra_ring
+
 theorem weight_numerator_above (J H j : PTm n) (pos : Γ ⊢[PRAAx] le one j)
     (above : Γ ⊢[PRAAx] le H j) (hi : Γ ⊢[PRAAx] le j J) :
     Γ ⊢[PRAAx] (j*j)*weightNumerator J H j ≐ (num 4*H)*weightDenominator J := by
-  let F := fact (succ J)
-  let q := quo F j
-  have bitZero : Γ ⊢[PRAAx] ltBit j H ≐ zero :=
-    .orE (lt_bit_cases j H) Prf.hyp0 (le_lt_absurd _ above.wk ((lt_bit_one_iff j H).wk.iffMp Prf.hyp0))
-  have bitOne := (congrMonus (.eqRefl one) bitZero).eqTrans (monus_zero one)
-  have numerator : Γ ⊢[PRAAx] weightNumerator J H j ≐ num 4*H*(q*q) := by
-    refine (weight_numerator_positive_index J H j pos).eqTrans ?_
-    ipra_rw [bitOne, bitZero]
-    ipra_ring
   have factor := factorial_quotient _ _ pos (le_trans hi (le_succ_self J))
-  ipra_lc [weightDenominator, q, F] 𝔞 (j*j) * natEq numerator +
-    𝔞 (num 4*H*(j*q+F)) * natEq factor
+  exact (weight_square_above J H j pos above).eqTrans
+    (congrMul (.eqRefl _) (congrMul factor factor))
 
 /-- The encoded weight agrees with the original piecewise real weight at
 every live bin occurrence; the sign has no effect on its coefficient. -/
@@ -163,5 +162,7 @@ theorem read_weight (J H j : PTm n) (e : Fin n → ℕ) (hi : termValue j e ≤ 
       rw [weight, ite_eq_right zeroIndex, ite_eq_right below]
       apply (div_eq_div_iff dPos.ne' (pow_ne_zero _ vpReal.ne')).2
       nlinarith
+
+#print axioms weight_square_above
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedLeftBinWeights

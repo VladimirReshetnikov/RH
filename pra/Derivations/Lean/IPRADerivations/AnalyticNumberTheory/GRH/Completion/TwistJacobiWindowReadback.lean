@@ -16,7 +16,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistJacobiWindowReadback
 
 open_ipra
-open LeanProofs.IPRA.Foundations.BoundedSyntax (ltBit lt_bit_one_iff lt_bit_cases)
+open LeanProofs.IPRA.Foundations.BoundedSyntax (ltBit lt_bit_one_iff lt_bit_zero_of_le)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr)
 open LeanProofs.IPRA.Probability.Variance (ad)
 open JacobiGramColumn (kernel character kernel_parts_at)
@@ -30,15 +30,6 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- The length lives in the signed input's parameter slot. -/
 abbrev prefixWeights : ZB := ZB.ofNat (ltBit (var 0) (var 1))
-
-private theorem weight_of_lt {j L : PTm n} (h : Γ ⊢[PRAAx] lt j L) :
-    Γ ⊢[PRAAx] ltBit j L ≐ one := (lt_bit_one_iff j L).iffMpr h
-
-private theorem weight_of_le {L j : PTm n} (h : Γ ⊢[PRAAx] le L j) :
-    Γ ⊢[PRAAx] ltBit j L ≐ zero := by
-  refine .orE (lt_bit_cases j L) Prf.hyp0 ?_
-  ipra_branch bad with [h]
-  exact le_lt_absurd _ h ((lt_bit_one_iff j L).iffMp bad)
 
 private theorem weight_read (j L : PTm n) :
     prefixWeights.val j L = ZT.ofNat (ltBit j L) := by
@@ -77,13 +68,13 @@ theorem prefix_weights_energy (m L : PTm n) (hm : Γ ⊢[PRAAx] le L m) :
   · ipra_enter [hi]
     let Δ := lt (var 0) (Syn.shift L) :: Γ.map Fm.shift
     have atJ := indicator_square_at (Γ := Δ) (var 0) (Syn.shift L)
-    have bit := weight_of_lt hi
+    have bit := (lt_bit_one_iff _ _).iffMpr hi
     simpa only [Δ, Syn.shift, inst2, PTm.subst_succ, PTm.subst_zero, one] using
       (atJ.eqTrans ((congrMul bit bit).eqTrans (one_mul one)))
   · ipra_enter [_hi] using [subst_pairT]
     let L' := Syn.shift L
     let j : PTm (n+1) := var 0
-    have bit := weight_of_le (Γ := lt j (monus (Syn.shift m) L') :: Γ.map Fm.shift) (le_add_right L' j)
+    have bit := lt_bit_zero_of_le (Γ := lt j (monus (Syn.shift m) L') :: Γ.map Fm.shift) (le_add_right L' j)
     exact (inst2_offB_pair indicatorSquare j L' L').eqTrans
       ((indicator_square_at (L'+j) L').eqTrans ((congrMul bit bit).eqTrans (mul_zero zero)))
 
@@ -124,7 +115,7 @@ private theorem row_of_mask (K : PTm 3) (g : PTm 2) (m u L : PTm n)
   refine sum_cut m L _ _ length ?_ ?_
   · ipra_enter [hi] with [hm] using [subst_pairT]
     have step := row_at (Syn.shift m) (Syn.shift u) (var 0) (Syn.shift L) hm
-    exact step.eqTrans ((congrMul (.eqRefl _) (weight_of_lt hi)).eqTrans (Common.mul_one_right _))
+    exact step.eqTrans ((congrMul (.eqRefl _) ((lt_bit_one_iff _ _).iffMpr hi)).eqTrans (Common.mul_one_right _))
   · ipra_enter [_hi] with [hm] using [subst_pairT]
     let P := Syn.shift m
     let U := Syn.shift u
@@ -132,7 +123,7 @@ private theorem row_of_mask (K : PTm 3) (g : PTm 2) (m u L : PTm n)
     let j : PTm (n+1) := var 0
     have step := row_at P U (B+j) B hm
     exact (inst2_offB_pair (rowB K) j B (pairT U (pairT P B))).eqTrans
-      (step.eqTrans (mul_eq_zero_of_right (weight_of_le (le_add_right B j))))
+      (step.eqTrans (mul_eq_zero_of_right (lt_bit_zero_of_le (le_add_right B j))))
 
 private theorem masked_row (m u L : PTm n) (hm : Γ ⊢[PRAAx] m ≐ succ (pred m))
     (length : Γ ⊢[PRAAx] le L m) :

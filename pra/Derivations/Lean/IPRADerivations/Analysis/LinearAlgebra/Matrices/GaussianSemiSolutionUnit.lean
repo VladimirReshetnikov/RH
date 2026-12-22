@@ -67,7 +67,7 @@ private theorem zero_step (T N j i : PTm n) (h : Γ ⊢[PRAAx] zeroPrefix T N j 
     Γ ⊢[PRAAx] fstT (entry (solutionColumn T N j) i) ≐ sndT (entry (solutionColumn T N j) i) := by
   have balance := solution_balance T N j i hi
   have sums := lower_sums_equal T N j i h
-  have bit : Γ ⊢[PRAAx] eqb i j ≐ zero := eqb_of_ne (Common.ne_of_lt hij)
+  have bit : Γ ⊢[PRAAx] eqb i j ≐ zero := eqb_zero_of_lt hij
   ipra_lc natEq balance - natEq sums + natEq bit
 
 /-- The invariant: for `i ≤ j` and `i ≤ N` the entries above `i` are zero. -/

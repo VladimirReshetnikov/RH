@@ -68,7 +68,7 @@ theorem log_outer_zero (p h F R S U χ ω : PTm n) :
 theorem log_outer_high (p h F R S U r s χ ω : PTm n) (hl : Γ ⊢[PRAAx] le one (r+s)) :
     Γ ⊢[PRAAx] logOuter p h F R S U r s χ ω ≐
       coeffScale (pw p h) F p (logOuterTail p h F R S U r s χ ω) :=
-  select_zero _ _ _ (eqb_of_ne (Order.ne_symm (Common.ne_of_lt hl)))
+  select_zero _ _ _ (eqb_zero_of_gt hl)
 
 theorem log_inner_zero (p h F R S U χ : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hh : Γ ⊢[PRAAx] le one h) :
@@ -82,7 +82,7 @@ theorem log_differential_zero (p h F R S U ω : PTm n) (hp : Γ ⊢[PRAAx] prime
     let q := pw p h
     Γ ⊢[PRAAx] logDifferential p h F R S U zero ω ≐ coeffMul q F R S (coeffUnit q F R S) ω := by
   dsimp only [logDifferential]
-  ipra_rw [eqb_of_ne (Common.ne_of_lt (le_refl (Γ := Γ) one)),add_zero,pw_zero,coeff_power_zero]
+  ipra_rw [eqb_zero_of_lt (le_refl (Γ := Γ) one),add_zero,pw_zero,coeff_power_zero]
     using [subst_coeffScale,subst_coeffMul,pw]
   exact one_product _ _ _ _ _ _ (pw_one_le (le_trans Common.one_le_two hp.andE₁) _)
 

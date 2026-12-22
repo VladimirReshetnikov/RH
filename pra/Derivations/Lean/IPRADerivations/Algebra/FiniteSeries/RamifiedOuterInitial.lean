@@ -106,7 +106,7 @@ theorem ramified_outer_one_zero (p h F R S ρ U V χ ω : PTm n)
     ipra_lc -natEq (ValuationMul.p_pos hp.andE₁)
   have v := (congrAdd (.eqRefl one) (ramified_val_next p hp)).eqTrans (add_zero _)
   have e : Γ ⊢[PRAAx] succ one + (zero+eqb zero one) ≐ two*one := by
-    ipra_rw [eqb_of_ne (Common.ne_of_lt (le_refl one))]
+    ipra_rw [eqb_zero_of_lt (le_refl one)]
     ipra_ring
   refine (full_weight _ _ _ _ _ _ _ _ _ _ _ _ _ hp hh hF hR idx v e).eqTrans ?_
   refine (first_power _ _ _ _ _ _ _ _ _ hq hF hR inv norm).eqTrans ?_

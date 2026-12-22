@@ -108,7 +108,7 @@ private theorem nth_step (B : PTm 2) (p idx t : PTm n)
   have step := nthBitPrefix_succ (Γ := Γ) B p idx t
   ipra_cases (lt_or_le idx (bitSum B p t)) as [early, late] with [step, bit, ih, hi]
   · have found := ih.impE early
-    have keep := step.eqTrans (sel_zero (eqb_of_ne (Order.ne_symm (Common.ne_of_lt early))))
+    have keep := step.eqTrans (sel_zero (eqb_zero_of_gt early))
     exact .andI (lt_congr keep.eqSymm (.eqRefl _) (lt_of_lt_of_le found.andE₁ (le_succ_self t)))
       (.andI ((bitSum_congr B (.eqRefl p) keep).eqTrans found.andE₂.andE₁)
         ((congrInst2 B keep (.eqRefl p)).eqTrans found.andE₂.andE₂))
@@ -199,7 +199,7 @@ private theorem good_step (B : PTm 2) (p t : PTm n)
     ipra_cases (ih.impE ht) as [pending, found] with [ht, step]
     · have off := (Common.congrSg (Order.le_of_eq pending.andE₁.eqSymm)).eqTrans sg_zero
       have check := step.eqTrans ((sel_zero off).eqTrans
-        (sel_zero (eqb_of_ne (Order.ne_symm (Common.ne_of_lt ht)))))
+        (sel_zero (eqb_zero_of_gt ht)))
       ipra_cases (eq_or_ne (inst2 B t p) zero) as [z, nz] with [ht, pending, check]
       · have hit := check.eqTrans (sel_one (eqb_of_eq z))
         exact .orI₂ (.andI (le_congr (.eqRefl _) hit.eqSymm ht)

@@ -47,7 +47,7 @@ theorem end_block_before (k d z i : PTm n) (hi : Γ ⊢[PRAAx] lt i k) :
     Γ ⊢[PRAAx] entry (endBlock k d z) i ≐ d := by
   refine (end_block_at _ _ _ _ (le_of_lt hi)).eqTrans ?_
   unfold padEntry
-  ipra_rw [eqb_of_ne (Common.ne_of_lt hi),monus_zero]
+  ipra_rw [eqb_zero_of_lt hi,monus_zero]
   ipra_ring
 
 theorem series_degree_succ (G i : PTm n) :

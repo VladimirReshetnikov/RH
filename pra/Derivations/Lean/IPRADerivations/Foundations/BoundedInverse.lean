@@ -31,7 +31,7 @@ set_option maxRecDepth 8000
 namespace LeanProofs.IPRA.Foundations.BoundedInverse
 
 open_ipra
-open LeanProofs.IPRA.Foundations.BoundedSyntax (ltBit subst_ltBit lt_bit_cases lt_bit_one_iff)
+open LeanProofs.IPRA.Foundations.BoundedSyntax (ltBit subst_ltBit lt_bit_one_iff lt_bit_zero_of_le)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_zero sel_one)
 open LeanProofs.IPRA.Pigeonhole (phpI phpJ pigeonhole)
 
@@ -132,11 +132,8 @@ private theorem extended_live (f : PTm 2) (M x v i : PTm n) (hi : Γ ⊢[PRAAx] 
   (extended_at f M x v i).eqTrans (sel_one ((lt_bit_one_iff i M).iffMpr hi))
 
 private theorem extended_after (f : PTm 2) (M x v i : PTm n) (hi : Γ ⊢[PRAAx] le M i) :
-    Γ ⊢[PRAAx] inst2 (extendBody f) i (appendData M x v) ≐ v := by
-  have out : Γ ⊢[PRAAx] ltBit i M ≐ zero := by
-    refine .orE (lt_bit_cases i M) Prf.hyp0 ?_
-    exact le_lt_absurd _ hi.wk ((lt_bit_one_iff i M).iffMp Prf.hyp0)
-  exact (extended_at f M x v i).eqTrans (sel_zero out)
+    Γ ⊢[PRAAx] inst2 (extendBody f) i (appendData M x v) ≐ v :=
+  (extended_at f M x v i).eqTrans (sel_zero (lt_bit_zero_of_le hi))
 
 private theorem extended_range (f : PTm 2) (M N x v : PTm n)
     (h : Γ ⊢[PRAAx] boundedInto f M N x) (hv : Γ ⊢[PRAAx] lt v N) :

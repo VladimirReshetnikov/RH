@@ -43,10 +43,10 @@ theorem tri (i s : PTm n) :
       (((sg (monus s i) ≐ zero) ⋏ ((sg (monus i s) ≐ one) ⋏ (eqb i s ≐ zero))) ⋎
         ((sg (monus s i) ≐ zero) ⋏ ((sg (monus i s) ≐ zero) ⋏ (eqb i s ≐ one)))) :=
   .orE (lt_or_le i s)
-    (.orI₁ (.andI (sg_lt Prf.hyp0) (.andI (sg_le (le_of_lt Prf.hyp0)) (eqb_of_ne (Common.ne_of_lt Prf.hyp0)))))
+    (.orI₁ (.andI (sg_lt Prf.hyp0) (.andI (sg_le (le_of_lt Prf.hyp0)) (eqb_zero_of_lt Prf.hyp0))))
     (.orE (lt_or_eq_of_le (Prf.hyp0 : (le s i :: Γ) ⊢[PRAAx] le s i))
       (.orI₂ (.orI₁ (.andI (sg_le (le_of_lt Prf.hyp0))
-        (.andI (sg_lt Prf.hyp0) (eqb_of_ne (Order.ne_symm (Common.ne_of_lt Prf.hyp0)))))))
+        (.andI (sg_lt Prf.hyp0) (eqb_zero_of_gt Prf.hyp0)))))
       (.orI₂ (.orI₂ (.andI (sg_le Prf.hyp1)
         (.andI (sg_le (le_congr Prf.hyp0 (.eqRefl _) (le_refl s))) (eqb_of_eq Prf.hyp0.eqSymm))))))
 
