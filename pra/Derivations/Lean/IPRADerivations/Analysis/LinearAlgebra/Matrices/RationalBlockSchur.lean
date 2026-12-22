@@ -66,7 +66,8 @@ open RationalDivision
 open RationalLocalExceptional (matNeg_eq_scaleMat matMul_neg_left)
 open RationalLocalInversion (scaleMat subst_scaleMat scaleMat_at determinant_scaleMat)
 open RationalLocalDefect (subMat_congr_args matEq_nested_subMat
-  matEq_subMat matMul_subMat_rows matMul_subMat_cols)
+  matEq_subMat matMul_subMat_rows matMul_subMat_cols subMat_matMul_code subMat_transpose_code
+  subMat_zeroMat_code subMat_matAdd_code subMat_matNeg_code subMat_scaleMat_code subMat_identityMat_code)
 open RationalMatrixAlgebra
   (matMul_inverse_pair_right
    isEq subst_isEq condVal subst_condVal isEq_of_eq isEq_of_ne condVal_one condVal_zero condVal_congr
@@ -83,7 +84,8 @@ open RationalBlockTriangular
    determinant_blockUpperTri determinant_transpose)
 open RationalElementaryMatrices
   (swapIdx subst_swapIdx swapIdx_r swapIdx_s swapIdx_other swapIdx_lt swapIdx_invol swapMat subst_swapMat
-   swapMat_at swapMat_hit swapMat_miss matMul_swap_left rowElimMat subst_rowElimMat rowElimMat_diag
+   swapMat_at swapMat_hit swapMat_miss swapMat_self_code swapMat_comm_code matMul_swap_left
+   rowElimMat subst_rowElimMat rowElimMat_diag
    rowElimMat_off_hit rowElimMat_off_miss matMul_rowElim_left_hit matMul_rowElim_left_miss)
 open RationalLocalSmith
   (isDiagMat isDiagMat_intro subst_isDiagMat diagProd diagProd_congr subst_diagProd diagProd_zero
@@ -386,90 +388,25 @@ theorem determinant_signFlipMat (s m : PTm n) (hs : Γ ⊢[PRAAx] lt s m) :
 
 /-- Swapping `r` with `r` is the identity matrix. -/
 theorem swapMat_self (m r : PTm n) :
-    Γ ⊢[PRAAx] matEq (swapMat m r r) (identityMat m) m m := by
-  refine matEq_intro _ _ m m ?_
-  let m₂ := Syn.shift (Syn.shift m)
-  let r₂ := Syn.shift (Syn.shift r)
-  let i : PTm (n + 2) := var 1
-  let j : PTm (n + 2) := var 0
-  let Δ := lt j m₂ :: lt i m₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hi : Δ ⊢[PRAAx] lt i m₂ := Prf.hyp1
-  have hj : Δ ⊢[PRAAx] lt j m₂ := Prf.hyp0
-  have eq : Δ ⊢[PRAAx] cell (swapMat m₂ r₂ r₂) i j ≐ cell (identityMat m₂) i j := by
-    refine .orE (eq_or_ne i r₂) ?_ ?_
-    · have hsw : ((i ≐ r₂) :: Δ) ⊢[PRAAx] swapIdx r₂ r₂ i ≐ r₂ := swapIdx_r r₂ r₂ i Prf.hyp0
-      refine .orE (eq_or_ne i j) ?_ ?_
-      · have he : ((i ≐ j) :: (i ≐ r₂) :: Δ) ⊢[PRAAx] swapIdx r₂ r₂ i ≐ j :=
-          hsw.wk.eqTrans (Prf.hyp1.eqSymm.eqTrans Prf.hyp0)
-        exact (swapMat_hit m₂ r₂ r₂ i j hi.wk.wk hj.wk.wk he).eqTrans
-          (identityMat_diag m₂ i j hi.wk.wk hj.wk.wk Prf.hyp0).eqSymm
-      · have hne : (neg (i ≐ j) :: (i ≐ r₂) :: Δ) ⊢[PRAAx] neg (swapIdx r₂ r₂ i ≐ j) :=
-          .impI (Prf.hyp1.impE ((Prf.hyp2.eqTrans hsw.wk.wk.eqSymm).eqTrans Prf.hyp0))
-        exact (swapMat_miss m₂ r₂ r₂ i j hi.wk.wk hj.wk.wk hne).eqTrans
-          (identityMat_off m₂ i j hi.wk.wk hj.wk.wk Prf.hyp0).eqSymm
-    · have hsw : (neg (i ≐ r₂) :: Δ) ⊢[PRAAx] swapIdx r₂ r₂ i ≐ i :=
-        swapIdx_other r₂ r₂ i Prf.hyp0 Prf.hyp0
-      refine .orE (eq_or_ne i j) ?_ ?_
-      · exact (swapMat_hit m₂ r₂ r₂ i j hi.wk.wk hj.wk.wk (hsw.wk.eqTrans Prf.hyp0)).eqTrans
-          (identityMat_diag m₂ i j hi.wk.wk hj.wk.wk Prf.hyp0).eqSymm
-      · have hne : (neg (i ≐ j) :: neg (i ≐ r₂) :: Δ) ⊢[PRAAx] neg (swapIdx r₂ r₂ i ≐ j) :=
-          .impI (Prf.hyp1.impE (hsw.wk.wk.eqSymm.eqTrans Prf.hyp0))
-        exact (swapMat_miss m₂ r₂ r₂ i j hi.wk.wk hj.wk.wk hne).eqTrans
-          (identityMat_off m₂ i j hi.wk.wk hj.wk.wk Prf.hyp0).eqSymm
-  simpa only [Δ, m₂, r₂, i, j, Syn.shift, subst_swapMat, subst_identityMat] using rationalEq_of_eq eq
+    Γ ⊢[PRAAx] matEq (swapMat m r r) (identityMat m) m m :=
+  matEq_of_eq (swapMat_self_code m r)
 
 /-- `swapMat m r s` is symmetric in `r, s`. -/
 theorem swapMat_comm (m r s : PTm n) :
-    Γ ⊢[PRAAx] matEq (swapMat m r s) (swapMat m s r) m m := by
-  refine matEq_intro _ _ m m ?_
-  let m₂ := Syn.shift (Syn.shift m)
-  let r₂ := Syn.shift (Syn.shift r)
-  let s₂ := Syn.shift (Syn.shift s)
-  let i : PTm (n + 2) := var 1
-  let j : PTm (n + 2) := var 0
-  let Δ := lt j m₂ :: lt i m₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hi : Δ ⊢[PRAAx] lt i m₂ := Prf.hyp1
-  have hj : Δ ⊢[PRAAx] lt j m₂ := Prf.hyp0
-  have hsw : Δ ⊢[PRAAx] swapIdx r₂ s₂ i ≐ swapIdx s₂ r₂ i := by
-    refine .orE (eq_or_ne i r₂) ?_ ?_
-    · refine .orE (eq_or_ne i s₂) ?_ ?_
-      · exact (swapIdx_r r₂ s₂ i Prf.hyp1).eqTrans
-          ((Prf.hyp0.eqSymm.eqTrans Prf.hyp1).eqTrans (swapIdx_r s₂ r₂ i Prf.hyp0).eqSymm)
-      · exact (swapIdx_r r₂ s₂ i Prf.hyp1).eqTrans (swapIdx_s s₂ r₂ i Prf.hyp0 Prf.hyp1).eqSymm
-    · refine .orE (eq_or_ne i s₂) ?_ ?_
-      · exact (swapIdx_s r₂ s₂ i Prf.hyp1 Prf.hyp0).eqTrans (swapIdx_r s₂ r₂ i Prf.hyp0).eqSymm
-      · exact (swapIdx_other r₂ s₂ i Prf.hyp1 Prf.hyp0).eqTrans
-          (swapIdx_other s₂ r₂ i Prf.hyp0 Prf.hyp1).eqSymm
-  have eq := (swapMat_at m₂ r₂ s₂ i j hi hj).eqTrans
-    ((condVal_congr (isEq_congr hsw (.eqRefl j)) (.eqRefl scalarOne) (.eqRefl scalarZero)).eqTrans
-      (swapMat_at m₂ s₂ r₂ i j hi hj).eqSymm)
-  simpa only [Δ, m₂, r₂, s₂, i, j, Syn.shift, subst_swapMat] using rationalEq_of_eq eq
+    Γ ⊢[PRAAx] matEq (swapMat m r s) (swapMat m s r) m m :=
+  matEq_of_eq (swapMat_comm_code m r s)
 
 /-- `swapMat m r s` is an involution when `r, s < m`. -/
 theorem swapMat_mul_self (m r s : PTm n) (hr : Γ ⊢[PRAAx] lt r m) (hs : Γ ⊢[PRAAx] lt s m) :
     Γ ⊢[PRAAx] matEq (matMul (swapMat m r s) (swapMat m r s) m m m) (identityMat m) m m := by
-  refine matEq_intro _ _ m m ?_
-  let m₂ := Syn.shift (Syn.shift m)
-  let r₂ := Syn.shift (Syn.shift r)
-  let s₂ := Syn.shift (Syn.shift s)
-  let i : PTm (n + 2) := var 1
-  let j : PTm (n + 2) := var 0
-  let Δ := lt j m₂ :: lt i m₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hr₂ : Δ ⊢[PRAAx] lt r₂ m₂ := by
-    simpa only [Δ, r₂, m₂, Fm.shift, List.map_map, Function.comp_apply, subst_lt, Syn.shift] using
-      hr.shift.shift.wk.wk
-  have hs₂ : Δ ⊢[PRAAx] lt s₂ m₂ := by
-    simpa only [Δ, s₂, m₂, Fm.shift, List.map_map, Function.comp_apply, subst_lt, Syn.shift] using
-      hs.shift.shift.wk.wk
-  have hi : Δ ⊢[PRAAx] lt i m₂ := Prf.hyp1
-  have hj : Δ ⊢[PRAAx] lt j m₂ := Prf.hyp0
-  have h1 := matMul_swap_left (swapMat m₂ r₂ s₂) m₂ m₂ r₂ s₂ i j hr₂ hs₂ hi hj
-  have hc := rationalEq_of_eq (swapMat_at m₂ r₂ s₂ (swapIdx r₂ s₂ i) j (swapIdx_lt r₂ s₂ i m₂ hr₂ hs₂ hi) hj)
-  have hinv := rationalEq_of_eq (condVal_congr (isEq_congr (swapIdx_invol (Γ := Δ) r₂ s₂ i) (.eqRefl j))
-    (.eqRefl scalarOne) (.eqRefl scalarZero))
-  have hid := rationalEq_of_eq (identityMat_at m₂ i j hi hj).eqSymm
-  simpa only [Δ, m₂, r₂, s₂, i, j, Syn.shift, subst_matMul, subst_swapMat, subst_identityMat] using
-    ipra_chain rationalEq_trans [h1, hc, hinv, hid]
+  unfold matEq RationalMatrixAlgebra.matEqRow
+  ipra_enter [hi, hj] with [hr, hs] using
+    [subst_matMul, subst_swapMat, subst_identityMat, subst_cell, subst_rationalEq]
+  ipra_scope [i, j] _ _ shifting [m, r, s]
+  refine rationalEq_trans (matMul_swap_left _ _ _ _ _ _ _ hr hs hi hj) (rationalEq_of_eq ?_)
+  refine (swapMat_at _ _ _ _ _ (swapIdx_lt _ _ _ _ hr hs hi) hj).eqTrans ?_
+  exact (condVal_congr (isEq_congr (swapIdx_invol r' s' i) (.eqRefl j))
+    (.eqRefl _) (.eqRefl _)).eqTrans (identityMat_at m' i j hi hj).eqSymm
 
 private theorem swapMat_factor_lt (m r s : PTm n)
     (hr : Γ ⊢[PRAAx] lt r m) (hs : Γ ⊢[PRAAx] lt s m) (hrs : Γ ⊢[PRAAx] lt r s) :
@@ -662,29 +599,10 @@ private theorem swapMat_factor_lt (m r s : PTm n)
 /-- When `r ≐ s`, `det(swapMat m r s) = 1`. -/
 theorem determinant_swapMat_eq (m r s : PTm n) (hrs : Γ ⊢[PRAAx] r ≐ s) :
     Γ ⊢[PRAAx] rationalEq (determinant (swapMat m r s) m) scalarOne := by
-  have heq : Γ ⊢[PRAAx] matEq (swapMat m r s) (identityMat m) m m := by
-    refine matEq_intro _ _ m m ?_
-    let Δ := lt (var 0) (Syn.shift (Syn.shift m)) :: lt (var 1) (Syn.shift (Syn.shift m)) ::
-      Γ.map (Fm.shift ∘ Fm.shift)
-    have hsr : Δ ⊢[PRAAx] Syn.shift (Syn.shift s) ≐ Syn.shift (Syn.shift r) := by
-      simpa only [Δ, Fm.shift, List.map_map, Function.comp_apply, Fm.subst_eq, Syn.shift] using
-        hrs.eqSymm.shift.shift.wk.wk
-    have hsw : Δ ⊢[PRAAx]
-        swapMat (Syn.shift (Syn.shift m)) (Syn.shift (Syn.shift r)) (Syn.shift (Syn.shift s)) ≐
-        swapMat (Syn.shift (Syn.shift m)) (Syn.shift (Syn.shift r)) (Syn.shift (Syn.shift r)) := by
-      ipra_congr (swapMat (var 0) (var 1) (var 2) : PTm 3) with [.eqRefl _, .eqRefl _, hsr] using
-        [subst_swapMat]
-    have hc : Δ ⊢[PRAAx]
-        cell (swapMat (Syn.shift (Syn.shift m)) (Syn.shift (Syn.shift r)) (Syn.shift (Syn.shift s)))
-          (var 1) (var 0) ≐
-        cell (swapMat (Syn.shift (Syn.shift m)) (Syn.shift (Syn.shift r)) (Syn.shift (Syn.shift r)))
-          (var 1) (var 0) :=
-      cell_congr hsw (.eqRefl _) (.eqRefl _)
-    have hself := matEq_at (swapMat_self (Γ := Δ) (Syn.shift (Syn.shift m)) (Syn.shift (Syn.shift r)))
-      (hi := (Prf.hyp1 : Δ ⊢[PRAAx] _)) (hj := Prf.hyp0)
-    simpa only [Δ, Syn.shift, subst_swapMat, subst_identityMat] using
-      rationalEq_trans (rationalEq_of_eq hc) hself
-  exact rationalEq_trans (determinant_congr_matEq _ _ m heq) (determinant_identityMat m)
+  have eq : Γ ⊢[PRAAx] swapMat m r s ≐ swapMat m r r := by
+    ipra_congr_app swapMat [.eqRefl m, .eqRefl r, hrs.eqSymm] using [subst_swapMat]
+  exact rationalEq_trans (rationalEq_of_eq
+    (determinant_congr (eq.eqTrans (swapMat_self_code m r)) (.eqRefl m))) (determinant_identityMat m)
 
 /-- When `r, s < m` and `r ≠ s`, `det(swapMat m r s) = -1`. -/
 theorem determinant_swapMat_ne (m r s : PTm n)
@@ -907,32 +825,8 @@ theorem blk_at (A r c h i j : PTm n) (hi : Γ ⊢[PRAAx] lt i h) (hj : Γ ⊢[PR
 theorem blk_congr_matEq {A B u v h r c : PTm n}
     (hAB : Γ ⊢[PRAAx] matEq A B (u * h) (v * h))
     (hr : Γ ⊢[PRAAx] lt r u) (hc : Γ ⊢[PRAAx] lt c v) :
-    Γ ⊢[PRAAx] matEq (blk A r c h) (blk B r c h) h h := by
-  refine matEq_intro _ _ h h ?_
-  let A₂ := Syn.shift (Syn.shift A)
-  let B₂ := Syn.shift (Syn.shift B)
-  let u₂ := Syn.shift (Syn.shift u)
-  let v₂ := Syn.shift (Syn.shift v)
-  let h₂ := Syn.shift (Syn.shift h)
-  let r₂ := Syn.shift (Syn.shift r)
-  let c₂ := Syn.shift (Syn.shift c)
-  let i : PTm (n + 2) := var 1
-  let j : PTm (n + 2) := var 0
-  let Δ := lt j h₂ :: lt i h₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hAB₂ : Δ ⊢[PRAAx] matEq A₂ B₂ (u₂ * h₂) (v₂ * h₂) := by
-    simpa only [Δ, A₂, B₂, u₂, v₂, h₂, Fm.shift, List.map_map, Function.comp_apply,
-      subst_matEq, PTm.subst_mul, Syn.shift] using hAB.shift.shift.wk.wk
-  have hr₂ : Δ ⊢[PRAAx] lt r₂ u₂ := by
-    simpa only [Δ, r₂, u₂, Fm.shift, List.map_map, Function.comp_apply, subst_lt, Syn.shift] using
-      hr.shift.shift.wk.wk
-  have hc₂ : Δ ⊢[PRAAx] lt c₂ v₂ := by
-    simpa only [Δ, c₂, v₂, Fm.shift, List.map_map, Function.comp_apply, subst_lt, Syn.shift] using
-      hc.shift.shift.wk.wk
-  have h1 := blk_at (Γ := Δ) A₂ r₂ c₂ h₂ i j Prf.hyp1 Prf.hyp0
-  have h2 := matEq_at hAB₂ (Order.mul_add_lt_mul hr₂ Prf.hyp1) (Order.mul_add_lt_mul hc₂ Prf.hyp0)
-  have h3 := blk_at (Γ := Δ) B₂ r₂ c₂ h₂ i j Prf.hyp1 Prf.hyp0
-  simpa only [Δ, A₂, B₂, h₂, r₂, c₂, i, j, Syn.shift, subst_blk] using
-    ipra_chain rationalEq_trans [rationalEq_of_eq h1, h2, rationalEq_of_eq h3.eqSymm]
+    Γ ⊢[PRAAx] matEq (blk A r c h) (blk B r c h) h h :=
+  matEq_subMat (Order.mul_add_le_mul_of_lt hr) (Order.mul_add_le_mul_of_lt hc) hAB
 
 /-- Extensionality by `h × h` blocks on `(u * h) × (v * h)`. -/
 theorem matEq_of_blk (A B u v h : PTm n)
@@ -999,139 +893,45 @@ theorem matEq_of_blk (A B u v h : PTm n)
 
 /-- `blk` of `zeroMat`. -/
 theorem blk_zeroMat (u v h r c : PTm n) (hr : Γ ⊢[PRAAx] lt r u) (hc : Γ ⊢[PRAAx] lt c v) :
-    Γ ⊢[PRAAx] matEq (blk (zeroMat (u * h) (v * h)) r c h) (zeroMat h h) h h := by
-  refine matEq_intro _ _ h h ?_
-  let u₂ := Syn.shift (Syn.shift u)
-  let v₂ := Syn.shift (Syn.shift v)
-  let h₂ := Syn.shift (Syn.shift h)
-  let r₂ := Syn.shift (Syn.shift r)
-  let c₂ := Syn.shift (Syn.shift c)
-  let Δ := lt (var 0) h₂ :: lt (var 1) h₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hr₂ : Δ ⊢[PRAAx] lt r₂ u₂ := by
-    simpa only [Δ, r₂, u₂, Fm.shift, List.map_map, Function.comp_apply, subst_lt, Syn.shift] using
-      hr.shift.shift.wk.wk
-  have hc₂ : Δ ⊢[PRAAx] lt c₂ v₂ := by
-    simpa only [Δ, c₂, v₂, Fm.shift, List.map_map, Function.comp_apply, subst_lt, Syn.shift] using
-      hc.shift.shift.wk.wk
-  have e1 := blk_at (Γ := Δ) (zeroMat (u₂ * h₂) (v₂ * h₂)) r₂ c₂ h₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  have e2 := zeroMat_at (Γ := Δ) (u₂ * h₂) (v₂ * h₂) (r₂ * h₂ + var 1) (c₂ * h₂ + var 0)
-    (Order.mul_add_lt_mul hr₂ Prf.hyp1) (Order.mul_add_lt_mul hc₂ Prf.hyp0)
-  have e3 := zeroMat_at (Γ := Δ) h₂ h₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  simpa only [Δ, u₂, v₂, h₂, r₂, c₂, Syn.shift, subst_blk, subst_zeroMat, PTm.subst_mul] using
-    rationalEq_of_eq (e1.eqTrans (e2.eqTrans e3.eqSymm))
+    Γ ⊢[PRAAx] matEq (blk (zeroMat (u * h) (v * h)) r c h) (zeroMat h h) h h :=
+  matEq_of_eq (subMat_zeroMat_code
+    (Order.mul_add_le_mul_of_lt hr) (Order.mul_add_le_mul_of_lt hc))
 
 /-- Diagonal block of `identityMat (u * h)` is `identityMat h`. -/
 theorem blk_identityMat_diag (u h r c : PTm n) (hr : Γ ⊢[PRAAx] lt r u) (hrc : Γ ⊢[PRAAx] r ≐ c) :
-    Γ ⊢[PRAAx] matEq (blk (identityMat (u * h)) r c h) (identityMat h) h h := by
-  refine matEq_intro _ _ h h ?_
-  let u₂ := Syn.shift (Syn.shift u)
-  let h₂ := Syn.shift (Syn.shift h)
-  let r₂ := Syn.shift (Syn.shift r)
-  let c₂ := Syn.shift (Syn.shift c)
-  let Δ := lt (var 0) h₂ :: lt (var 1) h₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hr₂ : Δ ⊢[PRAAx] lt r₂ u₂ := by
-    simpa only [Δ, r₂, u₂, Fm.shift, List.map_map, Function.comp_apply, subst_lt, Syn.shift] using
-      hr.shift.shift.wk.wk
-  have hrc₂ : Δ ⊢[PRAAx] r₂ ≐ c₂ := by
-    simpa only [Δ, r₂, c₂, Fm.shift, List.map_map, Function.comp_apply, Fm.subst_eq, Syn.shift] using
-      hrc.shift.shift.wk.wk
-  have hc₂ : Δ ⊢[PRAAx] lt c₂ u₂ := lt_congr hrc₂ (.eqRefl u₂) hr₂
-  have e1 := blk_at (Γ := Δ) (identityMat (u₂ * h₂)) r₂ c₂ h₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  have hid := identityMat_at (u₂ * h₂) (r₂ * h₂ + var 1) (c₂ * h₂ + var 0)
-    (Order.mul_add_lt_mul hr₂ Prf.hyp1) (Order.mul_add_lt_mul hc₂ Prf.hyp0)
-  have hcon := condVal_congr (isEq_congr (congrAdd (congrMul hrc₂ (.eqRefl h₂)) (.eqRefl (var 1)))
-    (.eqRefl (c₂ * h₂ + var 0))) (.eqRefl scalarOne) (.eqRefl scalarZero)
-  have eq : Δ ⊢[PRAAx] cell (blk (identityMat (u₂ * h₂)) r₂ c₂ h₂) (var 1) (var 0) ≐
-      cell (identityMat h₂) (var 1) (var 0) := by
-    refine e1.eqTrans (hid.eqTrans (hcon.eqTrans ?_))
-    refine .orE (eq_or_ne (var 1) (var 0)) ?_ ?_
-    · exact (condVal_one (isEq_of_eq (congrAdd (.eqRefl (c₂ * h₂)) Prf.hyp0))).eqTrans
-        (identityMat_diag h₂ (var 1) (var 0) Prf.hyp1.wk Prf.hyp0.wk Prf.hyp0).eqSymm
-    · have hne : (neg (var 1 ≐ var 0) :: Δ) ⊢[PRAAx] neg (c₂ * h₂ + var 1 ≐ c₂ * h₂ + var 0) :=
-        .impI (Prf.hyp1.impE (add_left_cancel (a := c₂ * h₂) Prf.hyp0))
-      exact (condVal_zero (isEq_of_ne hne)).eqTrans
-        (identityMat_off h₂ (var 1) (var 0) Prf.hyp1.wk Prf.hyp0.wk Prf.hyp0).eqSymm
-  simpa only [Δ, u₂, h₂, r₂, c₂, Syn.shift, subst_blk, subst_identityMat, PTm.subst_mul] using
-    rationalEq_of_eq eq
+    Γ ⊢[PRAAx] matEq (blk (identityMat (u * h)) r c h) (identityMat h) h h :=
+  matEq_of_eq ((blk_congr (.eqRefl (identityMat (u * h))) (.eqRefl r) hrc.eqSymm (.eqRefl h)).eqTrans
+    (subMat_identityMat_code (Order.mul_add_le_mul_of_lt hr)))
 
 /-- Off-diagonal block of `identityMat (u * h)` is `zeroMat h h`. -/
 theorem blk_identityMat_off (u h r c : PTm n) (hr : Γ ⊢[PRAAx] lt r u) (hc : Γ ⊢[PRAAx] lt c u)
     (hne : Γ ⊢[PRAAx] neg (r ≐ c)) :
     Γ ⊢[PRAAx] matEq (blk (identityMat (u * h)) r c h) (zeroMat h h) h h := by
-  refine matEq_intro _ _ h h ?_
-  let u₂ := Syn.shift (Syn.shift u)
-  let h₂ := Syn.shift (Syn.shift h)
-  let r₂ := Syn.shift (Syn.shift r)
-  let c₂ := Syn.shift (Syn.shift c)
-  let Δ := lt (var 0) h₂ :: lt (var 1) h₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hr₂ : Δ ⊢[PRAAx] lt r₂ u₂ := by
-    simpa only [Δ, r₂, u₂, Fm.shift, List.map_map, Function.comp_apply, subst_lt, Syn.shift] using
-      hr.shift.shift.wk.wk
-  have hc₂ : Δ ⊢[PRAAx] lt c₂ u₂ := by
-    simpa only [Δ, c₂, u₂, Fm.shift, List.map_map, Function.comp_apply, subst_lt, Syn.shift] using
-      hc.shift.shift.wk.wk
-  have hne₂ : Δ ⊢[PRAAx] neg (r₂ ≐ c₂) := by
-    simpa only [Δ, r₂, c₂, Fm.shift, List.map_map, Function.comp_apply, neg, Fm.subst_imp,
-      Fm.subst_eq, Fm.subst_bot, Syn.shift] using hne.shift.shift.wk.wk
-  have hne_cell : Δ ⊢[PRAAx] neg (r₂ * h₂ + var 1 ≐ c₂ * h₂ + var 0) := by
-    refine .impI ?_
-    have he : ((r₂ * h₂ + var 1 ≐ c₂ * h₂ + var 0) :: Δ) ⊢[PRAAx] h₂ * r₂ + var 1 ≐ h₂ * c₂ + var 0 :=
-      ((congrAdd (mul_comm r₂ h₂) (.eqRefl (var 1))).eqSymm.eqTrans Prf.hyp0).eqTrans
-        (congrAdd (mul_comm c₂ h₂) (.eqRefl (var 0)))
-    exact hne₂.wk.impE (euclid_unique he Prf.hyp2 Prf.hyp1).andE₁
-  have e1 := blk_at (Γ := Δ) (identityMat (u₂ * h₂)) r₂ c₂ h₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  have e2 := identityMat_off (u₂ * h₂) (r₂ * h₂ + var 1) (c₂ * h₂ + var 0)
-    (Order.mul_add_lt_mul hr₂ Prf.hyp1) (Order.mul_add_lt_mul hc₂ Prf.hyp0) hne_cell
-  have e3 := zeroMat_at (Γ := Δ) h₂ h₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  simpa only [Δ, u₂, h₂, r₂, c₂, Syn.shift, subst_blk, subst_identityMat, subst_zeroMat,
-    PTm.subst_mul] using rationalEq_of_eq (e1.eqTrans (e2.eqTrans e3.eqSymm))
+  apply matEq_of_eq
+  unfold blk
+  ipra_table_ext [hi, hj] with [hr, hc, hne] using [subst_subMat, subst_identityMat, subst_zeroMat, neg]
+  ipra_scope [i, j] _ _ shifting [r, c, h]
+  refine (subMat_at _ _ _ _ _ _ _ hi hj).eqTrans ?_
+  refine (identityMat_off _ _ _ (Order.mul_add_lt_mul hr hi) (Order.mul_add_lt_mul hc hj) ?_).eqTrans
+    (zeroMat_at _ _ _ _ hi hj).eqSymm
+  ipra_enter [e] with [hi, hj, hne]
+  have same := ((congrAdd (mul_comm r' h') (.eqRefl i)).eqSymm.eqTrans e).eqTrans
+    (congrAdd (mul_comm c' h') (.eqRefl j))
+  exact hne.impE (euclid_unique same hi hj).andE₁
 
 /-- `blk` commutes with `matAdd`. -/
 theorem blk_matAdd (A B u v h r c : PTm n) (hr : Γ ⊢[PRAAx] lt r u) (hc : Γ ⊢[PRAAx] lt c v) :
     Γ ⊢[PRAAx] matEq (blk (matAdd A B (u * h) (v * h)) r c h)
-      (matAdd (blk A r c h) (blk B r c h) h h) h h := by
-  refine matEq_intro _ _ h h ?_
-  let A₂ := Syn.shift (Syn.shift A); let B₂ := Syn.shift (Syn.shift B)
-  let u₂ := Syn.shift (Syn.shift u); let v₂ := Syn.shift (Syn.shift v)
-  let h₂ := Syn.shift (Syn.shift h); let r₂ := Syn.shift (Syn.shift r); let c₂ := Syn.shift (Syn.shift c)
-  let Δ := lt (var 0) h₂ :: lt (var 1) h₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hr₂ : Δ ⊢[PRAAx] lt r₂ u₂ := by
-    simpa only [Δ, r₂, u₂, Fm.shift, List.map_map, Function.comp_apply, subst_lt, Syn.shift] using
-      hr.shift.shift.wk.wk
-  have hc₂ : Δ ⊢[PRAAx] lt c₂ v₂ := by
-    simpa only [Δ, c₂, v₂, Fm.shift, List.map_map, Function.comp_apply, subst_lt, Syn.shift] using
-      hc.shift.shift.wk.wk
-  have eL := (blk_at (Γ := Δ) (matAdd A₂ B₂ (u₂ * h₂) (v₂ * h₂)) r₂ c₂ h₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0).eqTrans
-    (matAdd_at A₂ B₂ (u₂ * h₂) (v₂ * h₂) (r₂ * h₂ + var 1) (c₂ * h₂ + var 0)
-      (Order.mul_add_lt_mul hr₂ Prf.hyp1) (Order.mul_add_lt_mul hc₂ Prf.hyp0))
-  have eR := (matAdd_at (Γ := Δ) (blk A₂ r₂ c₂ h₂) (blk B₂ r₂ c₂ h₂) h₂ h₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0).eqTrans
-    (add_congr (blk_at A₂ r₂ c₂ h₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0)
-      (blk_at B₂ r₂ c₂ h₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0))
-  simpa only [Δ, A₂, B₂, u₂, v₂, h₂, r₂, c₂, Syn.shift, subst_blk, subst_matAdd, PTm.subst_mul] using
-    rationalEq_of_eq (eL.eqTrans eR.eqSymm)
+      (matAdd (blk A r c h) (blk B r c h) h h) h h :=
+  matEq_of_eq (subMat_matAdd_code
+    (Order.mul_add_le_mul_of_lt hr) (Order.mul_add_le_mul_of_lt hc))
 
 /-- `blk` commutes with `matNeg`. -/
 theorem blk_matNeg (A u v h r c : PTm n) (hr : Γ ⊢[PRAAx] lt r u) (hc : Γ ⊢[PRAAx] lt c v) :
     Γ ⊢[PRAAx] matEq (blk (matNeg A (u * h) (v * h)) r c h)
-      (matNeg (blk A r c h) h h) h h := by
-  refine matEq_intro _ _ h h ?_
-  let A₂ := Syn.shift (Syn.shift A)
-  let u₂ := Syn.shift (Syn.shift u); let v₂ := Syn.shift (Syn.shift v)
-  let h₂ := Syn.shift (Syn.shift h); let r₂ := Syn.shift (Syn.shift r); let c₂ := Syn.shift (Syn.shift c)
-  let Δ := lt (var 0) h₂ :: lt (var 1) h₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hr₂ : Δ ⊢[PRAAx] lt r₂ u₂ := by
-    simpa only [Δ, r₂, u₂, Fm.shift, List.map_map, Function.comp_apply, subst_lt, Syn.shift] using
-      hr.shift.shift.wk.wk
-  have hc₂ : Δ ⊢[PRAAx] lt c₂ v₂ := by
-    simpa only [Δ, c₂, v₂, Fm.shift, List.map_map, Function.comp_apply, subst_lt, Syn.shift] using
-      hc.shift.shift.wk.wk
-  have eL := (blk_at (Γ := Δ) (matNeg A₂ (u₂ * h₂) (v₂ * h₂)) r₂ c₂ h₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0).eqTrans
-    (matNeg_at A₂ (u₂ * h₂) (v₂ * h₂) (r₂ * h₂ + var 1) (c₂ * h₂ + var 0)
-      (Order.mul_add_lt_mul hr₂ Prf.hyp1) (Order.mul_add_lt_mul hc₂ Prf.hyp0))
-  have eR := (matNeg_at (Γ := Δ) (blk A₂ r₂ c₂ h₂) h₂ h₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0).eqTrans
-    (negative_congr (blk_at A₂ r₂ c₂ h₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0))
-  simpa only [Δ, A₂, u₂, v₂, h₂, r₂, c₂, Syn.shift, subst_blk, subst_matNeg, PTm.subst_mul] using
-    rationalEq_of_eq (eL.eqTrans eR.eqSymm)
+      (matNeg (blk A r c h) h h) h h :=
+  matEq_of_eq (subMat_matNeg_code
+    (Order.mul_add_le_mul_of_lt hr) (Order.mul_add_le_mul_of_lt hc))
 
 /-- `blk` commutes with `matSub`. -/
 theorem blk_matSub (A B u v h r c : PTm n) (hr : Γ ⊢[PRAAx] lt r u) (hc : Γ ⊢[PRAAx] lt c v) :
@@ -1143,72 +943,22 @@ theorem blk_matSub (A B u v h r c : PTm n) (hr : Γ ⊢[PRAAx] lt r u) (hc : Γ 
 /-- `blk` commutes with `scaleMat`. -/
 theorem blk_scaleMat (s A u v h r c : PTm n) (hr : Γ ⊢[PRAAx] lt r u) (hc : Γ ⊢[PRAAx] lt c v) :
     Γ ⊢[PRAAx] matEq (blk (scaleMat s A (u * h) (v * h)) r c h)
-      (scaleMat s (blk A r c h) h h) h h := by
-  refine matEq_intro _ _ h h ?_
-  let s₂ := Syn.shift (Syn.shift s); let A₂ := Syn.shift (Syn.shift A)
-  let u₂ := Syn.shift (Syn.shift u); let v₂ := Syn.shift (Syn.shift v)
-  let h₂ := Syn.shift (Syn.shift h); let r₂ := Syn.shift (Syn.shift r); let c₂ := Syn.shift (Syn.shift c)
-  let Δ := lt (var 0) h₂ :: lt (var 1) h₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hr₂ : Δ ⊢[PRAAx] lt r₂ u₂ := by
-    simpa only [Δ, r₂, u₂, Fm.shift, List.map_map, Function.comp_apply, subst_lt, Syn.shift] using
-      hr.shift.shift.wk.wk
-  have hc₂ : Δ ⊢[PRAAx] lt c₂ v₂ := by
-    simpa only [Δ, c₂, v₂, Fm.shift, List.map_map, Function.comp_apply, subst_lt, Syn.shift] using
-      hc.shift.shift.wk.wk
-  have eL := (blk_at (Γ := Δ) (scaleMat s₂ A₂ (u₂ * h₂) (v₂ * h₂)) r₂ c₂ h₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0).eqTrans
-    (scaleMat_at s₂ A₂ (u₂ * h₂) (v₂ * h₂) (r₂ * h₂ + var 1) (c₂ * h₂ + var 0)
-      (Order.mul_add_lt_mul hr₂ Prf.hyp1) (Order.mul_add_lt_mul hc₂ Prf.hyp0))
-  have eR := (scaleMat_at (Γ := Δ) s₂ (blk A₂ r₂ c₂ h₂) h₂ h₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0).eqTrans
-    (multiply_congr (.eqRefl s₂) (blk_at A₂ r₂ c₂ h₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0))
-  simpa only [Δ, s₂, A₂, u₂, v₂, h₂, r₂, c₂, Syn.shift, subst_blk, subst_scaleMat, PTm.subst_mul] using
-    rationalEq_of_eq (eL.eqTrans eR.eqSymm)
+      (scaleMat s (blk A r c h) h h) h h :=
+  matEq_of_eq (subMat_scaleMat_code
+    (Order.mul_add_le_mul_of_lt hr) (Order.mul_add_le_mul_of_lt hc))
 
 /-- `(r, c)`-th block of `Aᵀ` is the transpose of the `(c, r)`-th block of `A`. -/
 theorem blk_transpose (A u v h r c : PTm n) (hr : Γ ⊢[PRAAx] lt r v) (hc : Γ ⊢[PRAAx] lt c u) :
     Γ ⊢[PRAAx] matEq (blk (transpose A (u * h) (v * h)) r c h)
-      (transpose (blk A c r h) h h) h h := by
-  refine matEq_intro _ _ h h ?_
-  let A₂ := Syn.shift (Syn.shift A)
-  let u₂ := Syn.shift (Syn.shift u); let v₂ := Syn.shift (Syn.shift v)
-  let h₂ := Syn.shift (Syn.shift h); let r₂ := Syn.shift (Syn.shift r); let c₂ := Syn.shift (Syn.shift c)
-  let Δ := lt (var 0) h₂ :: lt (var 1) h₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hr₂ : Δ ⊢[PRAAx] lt r₂ v₂ := by
-    simpa only [Δ, r₂, v₂, Fm.shift, List.map_map, Function.comp_apply, subst_lt, Syn.shift] using
-      hr.shift.shift.wk.wk
-  have hc₂ : Δ ⊢[PRAAx] lt c₂ u₂ := by
-    simpa only [Δ, c₂, u₂, Fm.shift, List.map_map, Function.comp_apply, subst_lt, Syn.shift] using
-      hc.shift.shift.wk.wk
-  have eL := (blk_at (Γ := Δ) (transpose A₂ (u₂ * h₂) (v₂ * h₂)) r₂ c₂ h₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0).eqTrans
-    (transpose_lookup A₂ (u₂ * h₂) (v₂ * h₂) (r₂ * h₂ + var 1) (c₂ * h₂ + var 0)
-      (Order.mul_add_lt_mul hr₂ Prf.hyp1) (Order.mul_add_lt_mul hc₂ Prf.hyp0))
-  have eR := (transpose_lookup (Γ := Δ) (blk A₂ c₂ r₂ h₂) h₂ h₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0).eqTrans
-    (blk_at A₂ c₂ r₂ h₂ (var 0) (var 1) Prf.hyp0 Prf.hyp1)
-  simpa only [Δ, A₂, u₂, v₂, h₂, r₂, c₂, Syn.shift, subst_blk, subst_transpose, PTm.subst_mul] using
-    rationalEq_of_eq (eL.eqTrans eR.eqSymm)
+      (transpose (blk A c r h) h h) h h :=
+  matEq_of_eq (subMat_transpose_code
+    (Order.mul_add_le_mul_of_lt hc) (Order.mul_add_le_mul_of_lt hr))
 
 /-- `(r, c)`-th `h × h` block of `A ⊗ B` is `A_{r,c} • B`. -/
 theorem blk_matKron (A B u v h r c : PTm n) (hr : Γ ⊢[PRAAx] lt r u) (hc : Γ ⊢[PRAAx] lt c v) :
     Γ ⊢[PRAAx] matEq (blk (matKron A B u v h h) r c h)
-      (scaleMat (cell A r c) B h h) h h := by
-  refine matEq_intro _ _ h h ?_
-  let A₂ := Syn.shift (Syn.shift A); let B₂ := Syn.shift (Syn.shift B)
-  let u₂ := Syn.shift (Syn.shift u); let v₂ := Syn.shift (Syn.shift v)
-  let h₂ := Syn.shift (Syn.shift h); let r₂ := Syn.shift (Syn.shift r); let c₂ := Syn.shift (Syn.shift c)
-  let i : PTm (n + 2) := var 1; let j : PTm (n + 2) := var 0
-  let Δ := lt j h₂ :: lt i h₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hr₂ : Δ ⊢[PRAAx] lt r₂ u₂ := by
-    simpa only [Δ, r₂, u₂, Fm.shift, List.map_map, Function.comp_apply, subst_lt, Syn.shift] using
-      hr.shift.shift.wk.wk
-  have hc₂ : Δ ⊢[PRAAx] lt c₂ v₂ := by
-    simpa only [Δ, c₂, v₂, Fm.shift, List.map_map, Function.comp_apply, subst_lt, Syn.shift] using
-      hc.shift.shift.wk.wk
-  have eL1 := blk_at (Γ := Δ) (matKron A₂ B₂ u₂ v₂ h₂ h₂) r₂ c₂ h₂ i j Prf.hyp1 Prf.hyp0
-  have eL2 := cell_congr (Γ := Δ) (.eqRefl (matKron A₂ B₂ u₂ v₂ h₂ h₂))
-    (congrAdd (mul_comm r₂ h₂) (.eqRefl i)) (congrAdd (mul_comm c₂ h₂) (.eqRefl j))
-  have eL3 := matKron_read A₂ B₂ u₂ v₂ h₂ h₂ r₂ i c₂ j hr₂ Prf.hyp1 hc₂ Prf.hyp0
-  have eR := scaleMat_at (Γ := Δ) (cell A₂ r₂ c₂) B₂ h₂ h₂ i j Prf.hyp1 Prf.hyp0
-  simpa only [Δ, A₂, B₂, u₂, v₂, h₂, r₂, c₂, i, j, Syn.shift, subst_blk, subst_matKron,
-    subst_scaleMat, subst_cell] using rationalEq_of_eq (eL1.eqTrans (eL2.eqTrans (eL3.eqTrans eR.eqSymm)))
+      (scaleMat (cell A r c) B h h) h h :=
+  matEq_of_eq (RationalKroneckerProduct.subMat_matKron_code A B u v h h r c hr hc)
 
 /-- Left multiplication by `blockSwapMat u h r₀ s₀` swaps block rows `r₀` and `s₀`. -/
 theorem blk_blockSwap_left (A u v h r₀ s₀ r c : PTm n)
@@ -1342,20 +1092,11 @@ theorem blk_matMul_single (C B u v h r c : PTm n)
     (hr : Γ ⊢[PRAAx] lt r u) (hc : Γ ⊢[PRAAx] lt c v) :
     Γ ⊢[PRAAx] matEq (blk (matMul C B (u * h) h (v * h)) r c h)
       (matMul (blk C r zero h) (blk B zero c h) h h h) h h := by
-  have hrow := matMul_subMat_rows C B (r * h) h (u * h) h (v * h) (Order.mul_add_le_mul_of_lt hr)
-  have hcol := matMul_subMat_cols (subMat C (r * h) zero h h) B h h (c * h) h (v * h)
-    (Order.mul_add_le_mul_of_lt hc)
-  have hC : Γ ⊢[PRAAx] matEq (subMat C (r * h) zero h h) (blk C r zero h) h h :=
-    matEq_of_eq (subMat_congr_args (.eqRefl C) (.eqRefl (r * h)) (zero_mul h).eqSymm (.eqRefl h) (.eqRefl h))
-  have hB : Γ ⊢[PRAAx] matEq (subMat B zero (c * h) h h) (blk B zero c h) h h :=
-    matEq_of_eq (subMat_congr_args (.eqRefl B) (zero_mul h).eqSymm (.eqRefl (c * h)) (.eqRefl h) (.eqRefl h))
-  have h1 := matEq_matMul hC hB
-  have h2 := matEq_trans (matEq_symm h1) hcol
-  have hzh : Γ ⊢[PRAAx] le (zero + h) h := le_congr (zero_add h).eqSymm (.eqRefl h) (le_refl h)
-  have h3 := matEq_trans h2 (matEq_subMat hzh (Order.mul_add_le_mul_of_lt hc) hrow)
-  have h4 := RationalLocalDefect.matEq_subMat_cols (matMul C B (u * h) h (v * h))
-    (r * h) zero h (v * h) (c * h) h (Order.mul_add_le_mul_of_lt hc) (zero_add (c * h))
-  exact matEq_symm (matEq_trans h3 h4)
+  apply matEq_of_eq
+  unfold blk
+  ipra_rw [zero_mul h] using [subst_subMat, subst_matMul]
+  exact subMat_matMul_code C B (r * h) (c * h) h h (u * h) h (v * h)
+    (Order.mul_add_le_mul_of_lt hr) (Order.mul_add_le_mul_of_lt hc)
 
 /-- `(r, c)`-th `h × h` block of `blockSchur A h (v * h)` (`r, c < v`). -/
 theorem blk_blockSchur (A v h r c : PTm n) (hr : Γ ⊢[PRAAx] lt r v) (hc : Γ ⊢[PRAAx] lt c v) :

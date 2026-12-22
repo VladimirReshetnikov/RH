@@ -509,6 +509,18 @@ rows of the first factor by the corresponding columns of the second.
 [`subMat_matMul_code`](Matrices/RationalMatrixSlices.lean) proves equality
 of the two table codes, including when the dot products are empty.
 The same file proves that transposition exchanges the two intervals.
+Restriction to a rectangular slice commutes with addition, negation,
+and scalar multiplication, and a principal square of the identity has
+the identity code. These are equalities of the actual generated tables,
+so they hold even when the input fractions are unreduced.
+
+For rectangular factors `A` and `B`, the block of `A ⊗ B` at `(r,c)`
+has the [same code](Matrices/RationalKroneckerProduct.lean) as `B`
+scaled by `A[r,c]`. The [square block rules](Matrices/RationalBlockSchur.lean)
+use these code equalities to prove entrywise rational equality.
+The [swap matrix](Local/RationalElementaryMatrices.lean) also has the
+same code when its endpoints are interchanged. If they coincide, its
+code is exactly the identity table.
 
 The [block product rules](Matrices/RationalBlockProducts.lean) also
 work for rectangular matrices. For example, `blocks_mul_diag` multiplies

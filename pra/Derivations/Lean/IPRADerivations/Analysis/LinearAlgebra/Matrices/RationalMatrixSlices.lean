@@ -15,7 +15,7 @@ namespace LeanProofs.IPRA.Analysis.RationalLocalDefect
 
 open_ipra
 open GaussianPolynomialDeterminantTerms (subst_cell)
-open RationalAlgebra (add_congr multiply_congr)
+open RationalAlgebra (add_congr multiply_congr negative_congr)
 open RationalArgmin (subst_rationalEq)
 open RationalArithmetic (subst_multiply)
 open RationalDivision (rationalEq_of_eq rationalEq_symm rationalEq_trans)
@@ -23,7 +23,8 @@ open RationalDeterminantPrimeIntegral (subst_integral)
 open RationalBlockMatrices (subMat subst_subMat subMat_at hcatMat subst_hcatMat hcatMat_left
   hcatMat_right vcatMat subst_vcatMat vcatMat_top vcatMat_bot blockDiagMat shiftPermMat
   subst_shiftPermMat shiftPermIdx_lt shiftPermIdx_ge matMul_shiftPerm_left)
-open RationalBlockTriangular (zeroMat subst_zeroMat zeroMat_at matNeg matAdd subst_matAdd matAdd_at
+open RationalBlockTriangular (zeroMat subst_zeroMat zeroMat_at matNeg subst_matNeg matNeg_at
+  matAdd subst_matAdd matAdd_at
   matAdd_zero_left matAdd_zero_right matAdd_neg_cancel matAdd_assoc matAdd_congr_matEq
   matEq_hcatMat matEq_vcatMat blockLowerTri blockUpperTri)
 open RationalLocalLattice (subMat_zero_at zeroRowsFrom subst_zeroRowsFrom zeroRowsFrom_at)
@@ -35,8 +36,7 @@ theorem subMat_congr_args {A A' r0 r0' c0 c0' M M' N N' : PTm n}
     (hA : Γ ⊢[PRAAx] A ≐ A') (hr : Γ ⊢[PRAAx] r0 ≐ r0') (hc : Γ ⊢[PRAAx] c0 ≐ c0')
     (hM : Γ ⊢[PRAAx] M ≐ M') (hN : Γ ⊢[PRAAx] N ≐ N') :
     Γ ⊢[PRAAx] subMat A r0 c0 M N ≐ subMat A' r0' c0' M' N' := by
-  ipra_congr (subMat (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-    with [hA, hr, hc, hM, hN] using [subst_subMat]
+  ipra_congr_app subMat [hA, hr, hc, hM, hN] using [subst_subMat]
 
 theorem integralRect_subMat (p A r0 c0 M N M' N' : PTm n)
     (hM : Γ ⊢[PRAAx] le (r0 + M) M') (hN : Γ ⊢[PRAAx] le (c0 + N) N')
@@ -102,6 +102,63 @@ theorem subMat_transpose_code {A M N r c u v : PTm n}
     ((transpose_lookup _ _ _ _ _ (lt_of_lt_of_le (Order.add_lt_add_left _ hi) hc)
       (lt_of_lt_of_le (Order.add_lt_add_left _ hj) hr)).eqTrans
       ((transpose_lookup _ _ _ _ _ hi hj).eqTrans (subMat_at _ _ _ _ _ _ _ hj hi)).eqSymm)
+
+/-! Entrywise operations commute with restriction at the level of table
+codes. No assumption on the encoding of the input entries is needed. -/
+
+theorem subMat_zeroMat_code {M N r c u v : PTm n}
+    (hr : Γ ⊢[PRAAx] le (r + u) M) (hc : Γ ⊢[PRAAx] le (c + v) N) :
+    Γ ⊢[PRAAx] subMat (zeroMat M N) r c u v ≐ zeroMat u v := by
+  ipra_table_ext [hi, hj] with [hr, hc] using [subst_subMat, subst_zeroMat]
+  refine (subMat_at _ _ _ _ _ _ _ hi hj).eqTrans ?_
+  exact (zeroMat_at _ _ _ _ (le_trans (Order.add_lt_add_left _ hi) hr)
+    (le_trans (Order.add_lt_add_left _ hj) hc)).eqTrans (zeroMat_at _ _ _ _ hi hj).eqSymm
+
+theorem subMat_matAdd_code {A B M N r c u v : PTm n}
+    (hr : Γ ⊢[PRAAx] le (r + u) M) (hc : Γ ⊢[PRAAx] le (c + v) N) :
+    Γ ⊢[PRAAx] subMat (matAdd A B M N) r c u v ≐
+      matAdd (subMat A r c u v) (subMat B r c u v) u v := by
+  ipra_table_ext [hi, hj] with [hr, hc] using [subst_subMat, subst_matAdd]
+  refine (subMat_at _ _ _ _ _ _ _ hi hj).eqTrans ?_
+  refine (matAdd_at _ _ _ _ _ _ (le_trans (Order.add_lt_add_left _ hi) hr)
+    (le_trans (Order.add_lt_add_left _ hj) hc)).eqTrans ?_
+  exact ((matAdd_at _ _ _ _ _ _ hi hj).eqTrans (add_congr
+    (subMat_at _ _ _ _ _ _ _ hi hj) (subMat_at _ _ _ _ _ _ _ hi hj))).eqSymm
+
+theorem subMat_matNeg_code {A M N r c u v : PTm n}
+    (hr : Γ ⊢[PRAAx] le (r + u) M) (hc : Γ ⊢[PRAAx] le (c + v) N) :
+    Γ ⊢[PRAAx] subMat (matNeg A M N) r c u v ≐ matNeg (subMat A r c u v) u v := by
+  ipra_table_ext [hi, hj] with [hr, hc] using [subst_subMat, subst_matNeg]
+  refine (subMat_at _ _ _ _ _ _ _ hi hj).eqTrans ?_
+  refine (matNeg_at _ _ _ _ _ (le_trans (Order.add_lt_add_left _ hi) hr)
+    (le_trans (Order.add_lt_add_left _ hj) hc)).eqTrans ?_
+  exact ((matNeg_at _ _ _ _ _ hi hj).eqTrans (negative_congr (subMat_at _ _ _ _ _ _ _ hi hj))).eqSymm
+
+open RationalMatrixScaling (scaleMat subst_scaleMat scaleMat_at)
+
+theorem subMat_scaleMat_code {s A M N r c u v : PTm n}
+    (hr : Γ ⊢[PRAAx] le (r + u) M) (hc : Γ ⊢[PRAAx] le (c + v) N) :
+    Γ ⊢[PRAAx] subMat (scaleMat s A M N) r c u v ≐ scaleMat s (subMat A r c u v) u v := by
+  ipra_table_ext [hi, hj] with [hr, hc] using [subst_subMat, subst_scaleMat]
+  refine (subMat_at _ _ _ _ _ _ _ hi hj).eqTrans ?_
+  refine (scaleMat_at _ _ _ _ _ _ (le_trans (Order.add_lt_add_left _ hi) hr)
+    (le_trans (Order.add_lt_add_left _ hj) hc)).eqTrans ?_
+  exact ((scaleMat_at _ _ _ _ _ _ hi hj).eqTrans
+    (multiply_congr (.eqRefl _) (subMat_at _ _ _ _ _ _ _ hi hj))).eqSymm
+
+/-- Any contiguous principal square of the identity has the identity code. -/
+theorem subMat_identityMat_code {M r u : PTm n} (hr : Γ ⊢[PRAAx] le (r + u) M) :
+    Γ ⊢[PRAAx] subMat (identityMat M) r r u u ≐ identityMat u := by
+  ipra_table_ext [hi, hj] with [hr] using [subst_subMat, subst_identityMat]
+  ipra_scope [i, j] _ _ shifting [r]
+  refine (subMat_at _ _ _ _ _ _ _ hi hj).eqTrans ?_
+  have a := lt_of_lt_of_le (Order.add_lt_add_left r' hi) hr
+  have b := lt_of_lt_of_le (Order.add_lt_add_left r' hj) hr
+  ipra_cases (eq_or_ne i j) as [h, ne] with [hi, hj, a, b]
+  · exact (identityMat_diag _ _ _ a b (congrAdd (.eqRefl _) h)).eqTrans
+      (identityMat_diag _ _ _ hi hj h).eqSymm
+  · exact (identityMat_off _ _ _ a b (.impI (ne.wk.impE (add_left_cancel Prf.hyp0)))).eqTrans
+      (identityMat_off _ _ _ hi hj ne).eqSymm
 
 /-- Taking a slice of a slice adds the row and column offsets. -/
 theorem matEq_nested_subMat (A r0 c0 M N r1 c1 m k : PTm n)
@@ -386,6 +443,11 @@ theorem matEq_eq_matNeg_of_matAdd_zero {A B M N : PTm n}
 #print axioms integralRect_splitCols
 #print axioms integralRect_splitCols3
 #print axioms matEq_subMat
+#print axioms subMat_zeroMat_code
+#print axioms subMat_matAdd_code
+#print axioms subMat_matNeg_code
+#print axioms subMat_scaleMat_code
+#print axioms subMat_identityMat_code
 #print axioms matEq_nested_subMat
 #print axioms matEq_subMat_vcat_top
 #print axioms matEq_subMat_vcat_bot

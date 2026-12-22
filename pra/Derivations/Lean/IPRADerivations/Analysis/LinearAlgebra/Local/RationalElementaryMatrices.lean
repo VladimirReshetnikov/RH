@@ -106,7 +106,7 @@ ipra_subst swapIdx
 theorem swapIdx_congr {r r' s s' i i' : PTm n} (hr : Γ ⊢[PRAAx] r ≐ r')
     (hs : Γ ⊢[PRAAx] s ≐ s') (hi : Γ ⊢[PRAAx] i ≐ i') :
     Γ ⊢[PRAAx] swapIdx r s i ≐ swapIdx r' s' i' := by
-  ipra_congr (swapIdx (var 0) (var 1) (var 2) : PTm 3) with [hr, hs, hi]
+  ipra_congr_app swapIdx [hr, hs, hi] using [subst_swapIdx]
 
 theorem swapIdx_r (r s i : PTm n) (h : Γ ⊢[PRAAx] i ≐ r) :
     Γ ⊢[PRAAx] swapIdx r s i ≐ s :=
@@ -121,6 +121,25 @@ theorem swapIdx_other (r s i : PTm n) (h1 : Γ ⊢[PRAAx] neg (i ≐ r))
     Γ ⊢[PRAAx] swapIdx r s i ≐ i :=
   (condVal_zero (isEq_of_ne h1)).eqTrans (condVal_zero (isEq_of_ne h2))
 
+/-- The second endpoint maps back to the first, including a repeated endpoint. -/
+theorem swapIdx_right (r s i : PTm n) (hs : Γ ⊢[PRAAx] i ≐ s) :
+    Γ ⊢[PRAAx] swapIdx r s i ≐ r := by
+  ipra_cases (eq_or_ne i r) as [hr, ne] with [hs]
+  · exact (swapIdx_r _ _ _ hr).eqTrans (hs.eqSymm.eqTrans hr)
+  · exact swapIdx_s _ _ _ ne hs
+
+theorem swapIdx_self (r i : PTm n) : Γ ⊢[PRAAx] swapIdx r r i ≐ i := by
+  ipra_cases (eq_or_ne i r) as [hr, ne]
+  · exact (swapIdx_r _ _ _ hr).eqTrans hr.eqSymm
+  · exact swapIdx_other _ _ _ ne ne
+
+theorem swapIdx_comm (r s i : PTm n) : Γ ⊢[PRAAx] swapIdx r s i ≐ swapIdx s r i := by
+  ipra_cases (eq_or_ne i r) as [hr, nr]
+  · exact (swapIdx_r _ _ _ hr).eqTrans (swapIdx_right _ _ _ hr).eqSymm
+  ipra_cases (eq_or_ne i s) as [hs, ns] with [nr]
+  · exact (swapIdx_right _ _ _ hs).eqTrans (swapIdx_r _ _ _ hs).eqSymm
+  · exact (swapIdx_other _ _ _ nr ns).eqTrans (swapIdx_other _ _ _ ns nr).eqSymm
+
 theorem swapIdx_lt (r s i m : PTm n) (hr : Γ ⊢[PRAAx] lt r m) (hs : Γ ⊢[PRAAx] lt s m)
     (hi : Γ ⊢[PRAAx] lt i m) :
     Γ ⊢[PRAAx] lt (swapIdx r s i) m := by
@@ -132,22 +151,14 @@ theorem swapIdx_lt (r s i m : PTm n) (hr : Γ ⊢[PRAAx] lt r m) (hs : Γ ⊢[PR
 
 theorem swapIdx_invol (r s i : PTm n) :
     Γ ⊢[PRAAx] swapIdx r s (swapIdx r s i) ≐ i := by
-  refine .orE (eq_or_ne i r) ?_ ?_
-  · have e1 : ((i ≐ r) :: Γ) ⊢[PRAAx] swapIdx r s i ≐ s := swapIdx_r r s i Prf.hyp0
-    refine .orE (eq_or_ne s r) ?_ ?_
-    · exact (swapIdx_congr (.eqRefl r) (.eqRefl s) e1.wk).eqTrans
-        ((swapIdx_r r s s Prf.hyp0).eqTrans (Prf.hyp0.eqTrans Prf.hyp1.eqSymm))
-    · exact (swapIdx_congr (.eqRefl r) (.eqRefl s) e1.wk).eqTrans
-        ((swapIdx_s r s s Prf.hyp0 (.eqRefl s)).eqTrans Prf.hyp1.eqSymm)
-  · refine .orE (eq_or_ne i s) ?_ ?_
-    · have e1 : ((i ≐ s) :: neg (i ≐ r) :: Γ) ⊢[PRAAx] swapIdx r s i ≐ r :=
-        swapIdx_s r s i Prf.hyp1 Prf.hyp0
-      exact (swapIdx_congr (.eqRefl r) (.eqRefl s) e1).eqTrans
-        ((swapIdx_r r s r (.eqRefl r)).eqTrans Prf.hyp0.eqSymm)
-    · have e1 : (neg (i ≐ s) :: neg (i ≐ r) :: Γ) ⊢[PRAAx] swapIdx r s i ≐ i :=
-        swapIdx_other r s i Prf.hyp1 Prf.hyp0
-      exact (swapIdx_congr (.eqRefl r) (.eqRefl s) e1).eqTrans
-        (swapIdx_other r s i Prf.hyp1 Prf.hyp0)
+  ipra_cases (eq_or_ne i r) as [hr, nr]
+  · exact (swapIdx_congr (.eqRefl r) (.eqRefl s) (swapIdx_r r s i hr)).eqTrans
+      ((swapIdx_right r s s (.eqRefl s)).eqTrans hr.eqSymm)
+  ipra_cases (eq_or_ne i s) as [hs, ns] with [nr]
+  · exact (swapIdx_congr (.eqRefl r) (.eqRefl s) (swapIdx_right r s i hs)).eqTrans
+      ((swapIdx_r r s r (.eqRefl r)).eqTrans hs.eqSymm)
+  · have e := swapIdx_other r s i nr ns
+    exact (swapIdx_congr (.eqRefl r) (.eqRefl s) e).eqTrans e
 
 private def swapBody : PTm 3 :=
   condVal (isEq (swapIdx (fstT (var 2)) (sndT (var 2)) (var 0)) (var 1)) scalarOne scalarZero
@@ -159,6 +170,19 @@ ipra_subst swapMat [subst_table, subst_pairT]
 theorem swapMat_at (m r s i j : PTm n) (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j m) :
     Γ ⊢[PRAAx] cell (swapMat m r s) i j ≐ condVal (isEq (swapIdx r s i) j) scalarOne scalarZero := by
   ipra_table hi hj [swapBody, subst_condVal, subst_isEq, subst_swapIdx, subst_scalarOne, subst_scalarZero]
+
+/-- Swapping a row with itself leaves the entire identity table unchanged. -/
+theorem swapMat_self_code (m r : PTm n) : Γ ⊢[PRAAx] swapMat m r r ≐ identityMat m := by
+  ipra_table_ext [hi, hj] using [subst_swapMat, subst_identityMat]
+  refine (swapMat_at _ _ _ _ _ hi hj).eqTrans ?_
+  exact (condVal_congr (isEq_congr (swapIdx_self _ _) (.eqRefl _))
+    (.eqRefl _) (.eqRefl _)).eqTrans (identityMat_at _ _ _ hi hj).eqSymm
+
+theorem swapMat_comm_code (m r s : PTm n) : Γ ⊢[PRAAx] swapMat m r s ≐ swapMat m s r := by
+  ipra_table_ext [hi, hj] using [subst_swapMat]
+  refine (swapMat_at _ _ _ _ _ hi hj).eqTrans ?_
+  exact (condVal_congr (isEq_congr (swapIdx_comm _ _ _) (.eqRefl _))
+    (.eqRefl _) (.eqRefl _)).eqTrans (swapMat_at _ _ _ _ _ hi hj).eqSymm
 
 theorem swapMat_hit (m r s i j : PTm n) (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j m)
     (he : Γ ⊢[PRAAx] swapIdx r s i ≐ j) :
@@ -720,6 +744,12 @@ theorem unimodular_firstRowElim (p m v : PTm n)
   · simpa only [oppositeAfter, Syn.shift, ConciseIPRA.PTm.subst_zero] using
       oppositeAfter_negVec_left (Γ := Γ) m zero v
 
+#print axioms swapIdx_right
+#print axioms swapIdx_self
+#print axioms swapIdx_comm
+#print axioms swapIdx_invol
+#print axioms swapMat_self_code
+#print axioms swapMat_comm_code
 #print axioms swapMat_at
 #print axioms matMul_cell_pair
 #print axioms matMul_copy_row

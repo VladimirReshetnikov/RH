@@ -87,7 +87,8 @@ open RationalMatrixAlgebra
 open RationalBlockTriangular (matNeg subst_matNeg matAdd subst_matAdd matAdd_at matAdd_congr_matEq)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 open RationalBlockMatrices
-  (blockDiagMat subst_blockDiagMat blockDiagMat_tl blockDiagMat_tr blockDiagMat_bl blockDiagMat_br
+  (subMat subst_subMat subMat_at blockDiagMat subst_blockDiagMat
+    blockDiagMat_tl blockDiagMat_tr blockDiagMat_bl blockDiagMat_br
     determinant_blockDiag)
 open RationalPositiveDefiniteInverse
   (ratInv subst_ratInv ratInv_mul_left ratInv_mul_right ratInv_congr_matEq
@@ -187,8 +188,7 @@ theorem matKron_congr {A A' B B' m₁ m₁' n₁ n₁' m₂ m₂' n₂ n₂' : P
     (hm₁ : Γ ⊢[PRAAx] m₁ ≐ m₁') (hn₁ : Γ ⊢[PRAAx] n₁ ≐ n₁')
     (hm₂ : Γ ⊢[PRAAx] m₂ ≐ m₂') (hn₂ : Γ ⊢[PRAAx] n₂ ≐ n₂') :
     Γ ⊢[PRAAx] matKron A B m₁ n₁ m₂ n₂ ≐ matKron A' B' m₁' n₁' m₂' n₂' := by
-  ipra_congr (matKron (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : PTm 6)
-    with [hA, hB, hm₁, hn₁, hm₂, hn₂] using [subst_matKron]
+  ipra_congr_app matKron [hA, hB, hm₁, hn₁, hm₂, hn₂] using [subst_matKron]
 
 private theorem kronBody_at (A B m₂ n₂ r c : PTm n) :
     Γ ⊢[PRAAx] inst3 kronBody r c (pairT (pairT A B) (pairT m₂ n₂)) ≐ kronEntry A B m₂ n₂ r c := by
@@ -224,6 +224,22 @@ theorem matKron_read (A B m₁ n₁ m₂ n₂ i₁ i₂ j₁ j₂ : PTm n)
     (multiply_congr
       (cell_congr (.eqRefl A) hQR.andE₁ hQC.andE₁)
       (cell_congr (.eqRefl B) hQR.andE₂ hQC.andE₂))
+
+/-- In a Kronecker product with rectangular factors, extracting a whole
+block gives the very same table as scaling the second factor. -/
+theorem subMat_matKron_code (A B u v h k r c : PTm n)
+    (hr : Γ ⊢[PRAAx] lt r u) (hc : Γ ⊢[PRAAx] lt c v) :
+    Γ ⊢[PRAAx] subMat (matKron A B u v h k) (r * h) (c * k) h k ≐
+      scaleMat (cell A r c) B h k := by
+  ipra_table_ext [hi, hj] with [hr, hc] using
+    [subst_subMat, subst_matKron, subst_scaleMat, subst_cell]
+  ipra_scope [i, j] _ _ shifting [r, c, h, k]
+  refine (subMat_at _ _ _ _ _ _ _ hi hj).eqTrans ?_
+  refine (cell_congr (.eqRefl _) (congrAdd (mul_comm r' h') (.eqRefl i))
+    (congrAdd (mul_comm c' k') (.eqRefl j))).eqTrans ?_
+  exact (matKron_read _ _ _ _ _ _ _ _ _ _ hr hi hc hj).eqTrans (scaleMat_at _ _ _ _ _ _ hi hj).eqSymm
+
+#print axioms subMat_matKron_code
 
 theorem matKron_congr_matEq {A A' B B' m₁ n₁ m₂ n₂ : PTm n}
     (hA : Γ ⊢[PRAAx] matEq A A' m₁ n₁) (hB : Γ ⊢[PRAAx] matEq B B' m₂ n₂) :
@@ -1569,21 +1585,13 @@ theorem commPermMat_integral (p m₁ m₂ : PTm n) (hp : Γ ⊢[PRAAx] prime p) 
 
 theorem commPermMat_unimodular (p m₁ m₂ : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
     Γ ⊢[PRAAx] unimodular p (commPermMat m₁ m₂) (commPermMat m₂ m₁) (m₁ * m₂) := by
-  have hInt1 := commPermMat_integral p m₁ m₂ hp
-  have hInt2 := RationalMatrixAlgebra.integralRect_congr (.eqRefl p) (.eqRefl (commPermMat m₂ m₁))
-    (mul_comm m₂ m₁) (mul_comm m₂ m₁) (commPermMat_integral p m₂ m₁ hp)
-  have hLR := commPermMat_mul_inv (Γ := Γ) m₁ m₂
-  have hMatMulEq : Γ ⊢[PRAAx]
-      matMul (commPermMat m₂ m₁) (commPermMat m₁ m₂) (m₂ * m₁) (m₂ * m₁) (m₂ * m₁) ≐
-      matMul (commPermMat m₂ m₁) (commPermMat m₁ m₂) (m₁ * m₂) (m₁ * m₂) (m₁ * m₂) := by
-    ipra_congr (matMul (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-      with [.eqRefl (commPermMat m₂ m₁), .eqRefl (commPermMat m₁ m₂),
-        mul_comm m₂ m₁, mul_comm m₂ m₁, mul_comm m₂ m₁] using [subst_matMul]
-  have hIdEq : Γ ⊢[PRAAx] identityMat (m₂ * m₁) ≐ identityMat (m₁ * m₂) := by
-    ipra_congr (identityMat (var 0) : PTm 1) with [mul_comm m₂ m₁] using [subst_identityMat]
-  have hRL := RationalMatrixAlgebra.matEq_congr hMatMulEq hIdEq (mul_comm m₂ m₁) (mul_comm m₂ m₁)
-    (commPermMat_mul_inv m₂ m₁)
-  exact .andI hInt1 (.andI hInt2 (.andI hLR hRL))
+  have integral := commPermMat_integral p m₂ m₁ hp
+  have inverse := commPermMat_mul_inv (Γ := Γ) m₂ m₁
+  ipra_rw [mul_comm m₂ m₁] at integral using [subst_integralRect, subst_commPermMat]
+  ipra_rw [mul_comm m₂ m₁] at inverse using
+    [subst_matEq, subst_matMul, subst_commPermMat, subst_identityMat]
+  exact .andI (commPermMat_integral p m₁ m₂ hp)
+    (.andI integral (.andI (commPermMat_mul_inv m₁ m₂) inverse))
 
 end LeanProofs.IPRA.Analysis.RationalKroneckerProduct
 
