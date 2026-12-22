@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.ComparisonBits
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Residues.RetainedInteriorKernelCoordinates
 
 /-! Assign the actual crossed residue occurrences to the original signed
@@ -10,7 +11,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedCrossedRootBin
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.BoundedSyntax (ltBit lt_bit_cases lt_bit_one_iff)
+open LeanProofs.IPRA.Foundations.BoundedSyntax (ltBit lt_bit_spec)
 open LeanProofs.IPRA.Probability.Variance (ad)
 open LeanProofs.IPRA.Probability.MedianWeighted (ad_mul)
 open GaussianRationalL1 (rawDen raw_den_positive)
@@ -38,14 +39,8 @@ def realCut (J L r : PTm n) : Fm PTm n :=
 /-- The negative flag assigns an ordinate of zero to the upper bin. -/
 theorem bin_sign (r : PTm n) : Γ ⊢[PRAAx]
     (negativeBin r ≐ one ⋏ lt (imagPositive r) (imagNegative r)) ⋎
-      (negativeBin r ≐ zero ⋏ le (imagNegative r) (imagPositive r)) := by
-  let a := imagPositive r
-  let b := imagNegative r
-  have reflect := lt_bit_one_iff (Γ := Γ) a b
-  refine .orE (lt_or_le a b) (.orI₁ (.andI (reflect.wk.iffMpr Prf.hyp0) Prf.hyp0)) ?_
-  let Δ := le b a :: Γ
-  refine .orE (lt_bit_cases (Γ := Δ) a b) (.orI₂ (.andI Prf.hyp0 Prf.hyp1)) ?_
-  exact le_lt_absurd _ Prf.hyp1 (reflect.wk.wk.iffMp Prf.hyp0)
+      (negativeBin r ≐ zero ⋏ le (imagNegative r) (imagPositive r)) :=
+  lt_bit_spec _ _
 
 private theorem ad_lt_of_order {a b c : PTm n} (hab : Γ ⊢[PRAAx] le a b)
     (hlt : Γ ⊢[PRAAx] lt b (c+a)) : Γ ⊢[PRAAx] lt (ad a b) c := by

@@ -11,7 +11,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedHorizontalCostBoxCoun
 open_ipra
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
 open LeanProofs.IPRA.Foundations.BoundedSyntax
-  (ltBit subst_ltBit lt_bit_cases lt_bit_one_iff lt_of_lt_bit_ne_zero)
+  (ltBit subst_ltBit lt_bit_one_iff lt_of_lt_bit_ne_zero lt_bit_zero_of_le lt_bit_le_one)
 open LeanProofs.IPRA.Foundations.AffineBandCount (span scaled_count_le)
 open LeanProofs.IPRA.Foundations.FilteredEnumeration (rank)
 open LeanProofs.IPRA.Foundations.BoundedReflection (sgB inst2_sgB)
@@ -171,18 +171,12 @@ private theorem rectangle_at (b i x : PTm n) (top : Bool) :
 
 private theorem large_bit_le_box (J R b i r T : PTm n) (top : Bool) (hT : Γ ⊢[PRAAx] le one T) :
     Γ ⊢[PRAAx] le (largeBit J R b i r T top) (sg (heightBit J R r T b top)*sg (realBit J R r T i)) := by
-  let A := largeBit J R b i r T top
-  let H := heightBit J R r T b top
-  let X := realBit J R r T i
-  refine .orE (lt_bit_cases (valueRounding R*T) (poleAt J R b i r top)) ?_ ?_
-  · exact le_congr Prf.hyp0.eqSymm (.eqRefl _) (zero_le _)
-  · let Δ := (A ≐ one) :: Γ
-    have high := (large_bit_one_iff (Γ := Γ) J R b i r T top).wk.iffMp Prf.hyp0
-    have inside := pole_large_bits (Γ := Δ) J R b i r T top hT.wk high
-    have box : Δ ⊢[PRAAx] sg H*sg X ≐ one :=
-      (congrMul ((congrSg inside.andE₁).eqTrans (sg_succ zero))
-        ((congrSg inside.andE₂).eqTrans (sg_succ zero))).eqTrans (one_mul one)
-    exact le_congr Prf.hyp0.eqSymm box.eqSymm (le_refl one)
+  ipra_cases (lt_or_le (valueRounding R*T) (poleAt J R b i r top)) as [high, low] with [hT]
+  · have inside := pole_large_bits J R b i r T top hT high
+    have box := (congrMul ((congrSg inside.andE₁).eqTrans (sg_succ zero))
+      ((congrSg inside.andE₂).eqTrans (sg_succ zero))).eqTrans (one_mul one)
+    exact le_congr (.eqRefl _) box.eqSymm (lt_bit_le_one (valueRounding R*T) (poleAt J R b i r top))
+  · exact le_congr (lt_bit_zero_of_le low).eqSymm (.eqRefl _) (zero_le _)
 
 private theorem large_le_rectangle (J R b i r T : PTm n) (top : Bool) (hT : Γ ⊢[PRAAx] le one T) :
     Γ ⊢[PRAAx] le (inst3 (largeMatrix top) b i (boxData J R r T))
@@ -305,11 +299,9 @@ theorem large_count_inverse_square (J R r T : PTm n) (top : Bool)
 theorem large_bit_zero_of_cap (J R b i r T : PTm n) (top : Bool)
     (hGT : Γ ⊢[PRAAx] le (safetyDenominator R) T) :
     Γ ⊢[PRAAx] largeBit J R b i r T top ≐ zero := by
-  refine .orE (lt_bit_cases (valueRounding R*T) (poleAt J R b i r top)) Prf.hyp0 ?_
-  have high := (large_bit_one_iff (Γ := Γ) J R b i r T top).wk.iffMp Prf.hyp0
   have cap : Γ ⊢[PRAAx] le (poleAt J R b i r top) (valueRounding R*safetyDenominator R) :=
     (RetainedHorizontalCostSample.rounded_numerator_spec _ _ _).andE₂
-  exact le_lt_absurd _ (le_trans cap.wk (mul_le_mul_left (valueRounding R) hGT.wk)) high
+  exact lt_bit_zero_of_le (le_trans cap (mul_le_mul_left (valueRounding R) hGT))
 
 
 /-- No original sample exceeds a threshold at or above the pole cap. -/

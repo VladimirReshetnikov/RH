@@ -9,7 +9,7 @@ set_option maxHeartbeats 500000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedLeftComputedBinMask
 
 open_ipra
-open LeanProofs.IPRA.Foundations.BoundedSyntax (lt_bit_cases lt_bit_one_iff)
+open LeanProofs.IPRA.Foundations.BoundedSyntax (lt_bit_one_iff lt_bit_zero_of_le)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence subst_sequence sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open RetainedCenteredRadiusMark
@@ -57,14 +57,9 @@ theorem computed_partition_at (c R i : PTm n) (hi : Γ ⊢[PRAAx] lt i (length R
     let S := radiusSquareAt c R a r
     Γ ⊢[PRAAx] (diskBit R c a r ≐ one ⋏ lt D S) ⋎ (diskBit R c a r ≐ zero ⋏ lt S D) := by
   intro r a D S
-  have reflect : Γ ⊢[PRAAx] Fm.iff (diskBit R c a r ≐ one) (lt D S) := lt_bit_one_iff _ _
-  have noBoundary := radius_mark_at_away c R i hi
-  refine .orE (lt_or_le D S) (.orI₁ (.andI (reflect.wk.iffMpr Prf.hyp0) Prf.hyp0)) ?_
-  let Δ := le S D :: Γ
-  have neq : Δ ⊢[PRAAx] neg (S ≐ D) := .impI (noBoundary.wk.wk.impE Prf.hyp0.eqSymm)
-  have outside := Order.lt_of_le_of_ne (Prf.hyp0 : Δ ⊢[PRAAx] le S D) neq
-  refine .orE (lt_bit_cases D S) (.orI₂ (.andI Prf.hyp0 outside.wk)) ?_
-  have inside : (diskBit R c a r ≐ one) :: Δ ⊢[PRAAx] lt D S := reflect.wk.wk.iffMp Prf.hyp0
-  exact le_lt_absurd _ (le_of_lt inside) outside.wk
+  have away : Γ ⊢[PRAAx] neg (D ≐ S) := radius_mark_at_away c R i hi
+  ipra_cases (lt_or_le D S) as [inside, outside] with [away]
+  · exact .orI₁ (.andI ((lt_bit_one_iff D S).iffMpr inside) inside)
+  · exact .orI₂ (.andI (lt_bit_zero_of_le outside) (Order.lt_of_le_of_ne outside (Order.ne_symm away)))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedLeftComputedBinMask

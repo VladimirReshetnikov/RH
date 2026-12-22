@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **564 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **565 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Reading a coded sequence
 
@@ -187,6 +187,11 @@ derivations in the current iPRA context.
 Use these when reasoning about the primitive recursive symbol `bitF A`.
 For the term `bit A xs`, the corresponding lemmas are `bounded_reflection`
 and `bit_cases`.
+
+For a [strict comparison](ComparisonBits.lean), `lt_bit_spec a b` gives
+the bit value and the matching inequality together. In particular,
+`ltBit a b` is zero when `b ≤ a`. The theorem `sg_monus_eq_lt_bit`
+identifies the same bit with the sign of the truncated difference `b ∸ a`.
 
 For a goal `Γ ⊢[PRAAx] .all P`, use `ipra_binduct_all` when the body
 `P` is bounded. Lean reads the invariant from the goal, derives its

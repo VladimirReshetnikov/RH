@@ -1269,6 +1269,7 @@ import IPRADerivations.Algebra.FiniteSeries.CyclicWeightedTrace
 import IPRADerivations.Algebra.FiniteSeries.CyclicSelection
 import IPRADerivations.Algebra.FiniteSeries.CyclicGridSelection
 import IPRADerivations.Foundations.BitEnumeration
+import IPRADerivations.Foundations.ComparisonBits
 import IPRADerivations.Foundations.NearestMultiple
 import IPRADerivations.Foundations.NumeralDivisors
 import IPRADerivations.Algebra.FiniteSeries.PowerDifferences

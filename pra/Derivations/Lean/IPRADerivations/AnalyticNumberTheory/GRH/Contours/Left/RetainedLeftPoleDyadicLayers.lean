@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.ComparisonBits
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftPoleBoxCount
 import IPRADerivations.Analysis.FiniteOperations.FiniteSums.NaturalDyadicCostLayers
 import IPRADerivations.Core.BlockSum
@@ -17,7 +18,7 @@ set_option maxHeartbeats 1000000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedLeftPoleDyadicLayers
 
 open_ipra
-open LeanProofs.IPRA.Foundations.BoundedSyntax (ltBit lt_bit_cases lt_bit_one_iff)
+open LeanProofs.IPRA.Foundations.BoundedSyntax (sg_monus_eq_lt_bit)
 open LeanProofs.IPRA.Analysis.NaturalDyadicCostLayers
   (threshold subst_threshold mark mark_one mark_zero subst_mark markBody mark_at tailCount
    massLayerBody mass_layer_at layerData subst_layerData cost_mass_le_dyadic_layers)
@@ -57,14 +58,6 @@ theorem cost_matrix_at (J j R N a i r : PTm n) (top : Bool) :
 def poleMass (J j R N r : PTm n) (top : Bool) : PTm n :=
   ap2 (sumF (oB (costMatrix top))) (succ N) (pairT (reportHeightDivisions R) (costData J j R N r))
 
-private theorem mark_eq_ltBit (T c : PTm n) : Γ ⊢[PRAAx] mark T c ≐ ltBit T c := by
-  refine .orE (lt_or_le T c) ?_ ?_
-  · exact (mark_one Prf.hyp0).eqTrans ((lt_bit_one_iff T c).wk.iffMpr Prf.hyp0).eqSymm
-  · have lo : le c T :: Γ ⊢[PRAAx] le c T := Prf.hyp0
-    have clear : le c T :: Γ ⊢[PRAAx] ltBit T c ≐ zero :=
-      .orE (lt_bit_cases T c) Prf.hyp0 (le_lt_absurd _ lo.wk ((lt_bit_one_iff T c).wk.wk.iffMp Prf.hyp0))
-    exact (mark_zero lo).eqTrans clear.eqSymm
-
 private theorem threshold_count (J j R N r T : PTm n) (top : Bool) :
     let Q := reportHeightDivisions R
     Γ ⊢[PRAAx] tailCount (BlockSum.flatB (costMatrix top)) (succ N*Q) (valueRounding R*T)
@@ -98,7 +91,7 @@ private theorem threshold_count (J j R N r T : PTm n) (top : Bool) :
   have layer := (mark_at (Γ := Δ) A U (var 0) (pairT Q' X)).eqTrans compare
   simpa only [s, Δ, Q, Q', x, y, X, Y, U, B, Syn.shift, subst_pairT, subst_costData,
     subst_countData, subst_reportHeightDivisions, subst_valueRounding, PTm.subst_mul] using
-    layer.eqTrans ((mark_eq_ltBit U _).eqTrans width.eqSymm)
+    layer.eqTrans ((sg_monus_eq_lt_bit U _).eqTrans width.eqSymm)
 
 ipra_subst largeCount [subst_reportHeightDivisions, subst_countData, PTm.subst_succ]
 
