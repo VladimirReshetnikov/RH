@@ -3312,7 +3312,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalDeterminantSource`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantSource.lean) | Price the signed prime product on the original support at unit degree and power. |
 | [`GRH/Completion/TerminalDeterminantVolume`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantVolume.lean) | Compute the aggregate signed volume exponent with one floor and verify its cleared comparison. |
 | [`GRH/Completion/TerminalDeterminantSchedule`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantSchedule.lean) | Pay the scheduled aggregate price and derive the scalar bound from the single product test at a selected level. |
-| [`GRH/Completion/TerminalDeterminantCorrections`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantCorrections.lean) | Pay a single signed correction for the full determinant at the price computed from the corrected table. |
+| [`GRH/Completion/TerminalDeterminantCorrections`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantCorrections.lean) | `of_corrections_price` charges the signed debit at the mesh of the corrected table and permits an independent exponent. |
 | [`Foundations/SignedScaledCeiling`](Lean/IPRADerivations/Foundations/SignedScaledCeiling.lean) | Prove the signed floor comparison and pay both roundings with the one available numerator unit. |
 | [`GRH/Completion/TerminalDeterminantCancellation`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantCancellation.lean) | Cancel the full unit contribution from the aggregate finite fee before the logarithmic price is rounded. |
 | [`GRH/Completion/TerminalDeterminantNetTest`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantNetTest.lean) | At the actual corrected mesh, pass from the unrounded residual inequality and logarithmic norm estimate to the powered comparison. |
@@ -5866,8 +5866,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/OrdinaryQueryLocalNorms`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLocalNorms.lean) | Derive ordinary RH from primewise instances and the actual absolute value of a norm chosen independently at each generated point. |
 | [`GRH/Completion/OrdinaryQueryValuationNorms`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryValuationNorms.lean) | Reduce both RH queries to norm witnesses whose clearing and residual are computed from their own data. The size and net estimates at the resulting price are still hypotheses. |
 | [`GRH/Completion/OrdinaryQueryGramNorms`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryGramNorms.lean) | Reduce RH to a shared Gram determinant at each of the two queries. Compute nonvanishing, the valuation row and principal net from the stated matrix hypotheses, cap and stack estimates. |
-| [`GRH/Completion/OrdinaryQueryMaximum`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryMaximum.lean) | Eliminate the existential height and net inequality at both ordinary queries by evaluating the exact maximum from the proposed norm and dimensions. |
-| [`GRH/Completion/OrdinaryQueryCeilings`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCeilings.lean) | Bracket the computed height by two integer comparisons. The reserved comparison at each cutoff suffices for the RH derivation. |
+| [`GRH/Completion/OrdinaryQueryMaximum`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryMaximum.lean) | `scalar_of_full_rank_price` computes the correction directly from the rational norm and takes the original width equal to the retained rank. The extra two loss units scale exactly under replication. |
+| [`GRH/Completion/OrdinaryQueryCeilings`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCeilings.lean) | `rh_of_full_rank_ceilings` requires four terms and an integer comparison at the cutoff. The original unreserved ceiling suffices by `rh_of_unreserved_ceilings`. Finding the terms and proving the comparison remain open. |
 | [`GRH/Completion/OrdinaryQueryDiagonalCeilings`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDiagonalCeilings.lean) | Use the actual diagonal product of the Gram matrix in the reserved height comparison at each cutoff. The finite-place allowance still uses its determinant. |
 | [`GRH/Completion/TerminalDeterminantLog`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantLog.lean) | Convert any affordable upper logarithmic bound on the powered norm to its exact integer comparison. |
 | [`GRH/Completion/TerminalDeterminantFactors`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantFactors.lean) | Combine independently bounded rational factors and their valuations before pricing the powered norm. |
@@ -5880,7 +5880,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalDeterminantFactorsRational`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantFactorsRational.lean) | Derive nonvanishing, the rational cap and its exact logarithmic price for the same diagonal determinant. |
 | [`GRH/Completion/TerminalDeterminantFactorsEstimates`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantFactorsEstimates.lean) | Combine the primewise rows and signed factor prices on one determinant before replication. |
 | [`GRH/Completion/TerminalDeterminantNorm`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantNorm.lean) | Derive the corrected integer product from the local valuations and archimedean bound on one powered rational norm. |
-| [`GRH/Completion/TerminalDeterminantNormTest`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantNormTest.lean) | Discharge the scalar comparison using a rational norm with just a finite local lower bound and one archimedean upper bound. |
+| [`GRH/Completion/TerminalDeterminantNormTest`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantNormTest.lean) | `scalar_of_norm_price` combines finite valuation bounds on a rational norm with a ceiling on its power. Each additional unit in the exponent per retained dimension costs one scalar loss unit. |
 | [`GRH/Completion/TerminalDeterminantReplication`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantReplication.lean) | Rescale the original local norm tests to the repeated gain table and prove the width inequality under the original rank fraction. |
 | [`GRH/Completion/OrdinaryQueryNormReplication`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryNormReplication.lean) | Use an original rank, common clearing factor and norm degree to instantiate the ordinary corrected witness without extracting roots. |
 | [`GRH/Completion/TerminalOrbitComparison`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalOrbitComparison.lean) | Use one orbit table to compute the selected rank and volume halves for the signed height comparison. |
@@ -11310,6 +11310,21 @@ and is zero when `E = 0`. Choosing `z = a` recovers the earlier criterion
 without comparing exponential approximations at different arguments.
 [`rh_of_priced_products_at_cutoff`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDeterminant.lean)
 still needs the product inequality for some such choice in each model.
+
+**The corrected norm at full rank.** In each generated model at the
+original cutoff, choose a positive scale `B`, a nonzero rational `Q`, a
+positive degree `h` and a positive rank `r`. The valuations of `Q` determine
+the corrections. Evaluate [the maximum height](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryMaximum.lean)
+at width `r` to get `H`, and use exponent `u = h (H + 2 r E) − 1` for
+the computed denominator `D`. The [remaining integer comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCeilings.lean)
+is `|num Q| · bottom(D,u) ≤ top(D,u) · den Q`. It is still open.
+
+The previous test with a separate width `v` implies this one even
+without its rounding reserve. The only width-dependent term in the
+height is `v (2 ℓ + 7 E)`. Since `10 v ≤ 11 r` and `100 ℓ ≤ E`, the
+old height exceeds the full-rank height by at most `0.702 r E`.
+The two additional units cover this difference and both integer
+roundings. The proof compares the ceilings through the logarithm.
 
 The table can also be left free. For any table, cutoff, denominator and exponent,
 [`scalar_member`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantTables.lean) gives the scalar row in a maximal

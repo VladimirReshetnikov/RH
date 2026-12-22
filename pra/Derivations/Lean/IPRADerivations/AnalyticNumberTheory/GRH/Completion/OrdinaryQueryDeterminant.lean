@@ -3,7 +3,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryDimensio
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalDeterminantNormTest
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalDeterminantDimensions
 
-/-! Each generated model can use either a direct determinant product or one corrected rational norm at the same explicit dimensions. A single cutoff suffices. In the direct case the exponent can be chosen up to two loss units per retained dimension above the scheduled price. -/
+/-! Each generated model can use either a direct determinant product or one corrected rational norm at the same explicit dimensions. A single cutoff suffices. In either case the exponent can be chosen up to two loss units per retained dimension above the scheduled price. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 2540000
@@ -20,8 +20,9 @@ open OrdinaryInvolutionQueryRule.Request (movingOrder)
 open RHEndpointUnit (cutoff)
 open ScalarElevenCofinal (scalarAtCutoff11)
 open LeanProofs.IPRA.Foundations.GeneratedModels (theory Generated)
-open TerminalDeterminantProduct (rank width steps test dimensions at_level_ten normTest scalar_of_norm_ten
-  priceAtLevel increased le_increased testAt at_level_price)
+open RationalSupMetric (denominatorOf)
+open TerminalDeterminantProduct (rank width steps dimensions increased le_increased scalarPrice
+  priceAtLevel testAt at_level_price correctedVolume normAt scalar_of_norm_price)
 
 variable {Γ : List (Fm PTm 1)}
 
@@ -29,38 +30,65 @@ inductive DeterminantWitness where
   | direct
   | norm (correction : ZB) (rational power : PTm 1)
 
-def DeterminantWitness.claim (w : DeterminantWitness) (r : Request) (t B k : PTm 1) :=
+/-- The corrected norm uses its own demand, mesh and signed debit. -/
+def DeterminantWitness.price (w : DeterminantWitness) (r : Request) (t B k : PTm 1) :=
   let s := r.movingInputs
   let T := movingOrder t
+  let I := fieldDiscriminant s
+  let R := rank s T B k
+  let V := width s T B k
+  let τ := steps s T B k
   match w with
-  | .direct => test s T B (fieldDiscriminant s) (rank s T B k) (width s T B k) (steps s T B k)
-  | .norm R q S => normTest s T B (fieldDiscriminant s) (rank s T B k) (width s T B k) (steps s T B k) R q S
+  | .direct => priceAtLevel s T B I R V τ
+  | .norm c q _ => correctedVolume s T B I R V τ c (succ (denominatorOf q))
+
+def DeterminantWitness.atExponent (w : DeterminantWitness) (r : Request) (t B k : PTm 1) (z : ZT 1) :=
+  let s := r.movingInputs
+  let T := movingOrder t
+  let I := fieldDiscriminant s
+  let R := rank s T B k
+  match w with
+  | .direct => testAt s T B I R z
+  | .norm c q S => normAt s T B I R c q S z
+
+def DeterminantWitness.claim (w : DeterminantWitness) (r : Request) (t B k : PTm 1) :=
+  w.atExponent r t B k (w.price r t B k)
+
+/-- The same dimension and field guards work for both tests at any
+chosen exponent within the stated allowance. -/
+theorem DeterminantWitness.scalar_at_price (w : DeterminantWitness) (r : Request)
+    (t B k : PTm 1) (z : ZT 1) (d : ℕ)
+    (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.N)
+    (supply : Γ ⊢[PRAAx] r.supplyGuard t)
+    (pos : Γ ⊢[PRAAx] le one B) (rep : Γ ⊢[PRAAx] le one k)
+    (claim : Γ ⊢[PRAAx] w.atExponent r t B k z)
+    (allow : Γ ⊢[PRAAx] zle z (increased r.movingInputs (movingOrder t) B
+      (rank r.movingInputs (movingOrder t) B k) (w.price r t B k) d)) :
+    Γ ⊢[PRAAx] scalarPrice r.movingInputs (movingOrder t) B d := by
+  let s := r.movingInputs
+  let T := movingOrder t
+  have src := (r.supply_sources t).impI.ofNil.impE supply
+  have bounds := (field_of_supply r t hN).impI.ofNil.impE supply
+  have win := ((prime_of_supply r t B hN).impI.ofNil.impE supply).andE₂.andE₂.andE₂
+  have lohi := Prf.andI bounds.andE₁ bounds.andE₂.andE₁
+  ipra_rcases dimensions s T B k src ((r.supply_large t).impI.ofNil.impE supply) pos rep as
+    ⟨hr,fit,frac,count⟩
+  cases w with
+  | direct =>
+    exact at_level_price s T B (fieldDiscriminant s) (rank s T B k) (width s T B k)
+      (steps s T B k) z d (query_modulus r) (query_right_modulus r) src supply.andE₂.andE₂
+      supply.andE₂.andE₁ pos lohi win hr fit frac count claim allow
+  | norm R q S =>
+    exact scalar_of_norm_price s T B (fieldDiscriminant s) (rank s T B k) (width s T B k)
+      (steps s T B k) R q S z d (query_modulus r) (query_right_modulus r) src supply.andE₂.andE₂
+      supply.andE₂.andE₁ pos lohi win hr fit frac count claim allow
 
 theorem DeterminantWitness.scalar_ten (w : DeterminantWitness) (r : Request) (t B k : PTm 1)
     (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.N) :
     [w.claim r t B k,le one k,le one B,r.supplyGuard t] ⊢[PRAAx]
-      scalarAtCutoff r.movingInputs (movingOrder t) B := by
-  let s := r.movingInputs
-  let T := movingOrder t
-  have right := query_right_modulus r
-  have src := r.supply_sources t
-  have bounds := field_of_supply r t hN
-  have win := (prime_of_supply r t B hN).andE₂.andE₂.andE₂
-  have level : [r.supplyGuard t] ⊢[PRAAx] r.supplyGuard t := Prf.hyp0
-  have pos : [w.claim r t B k,le one k,le one B,r.supplyGuard t] ⊢[PRAAx] le one B :=
-    Prf.hyp2
-  ipra_rcases dimensions s T B k src.wk.wk.wk (r.supply_large t).wk.wk.wk pos Prf.hyp1 as
-    ⟨hr,fit,frac,count⟩
-  have lohi := Prf.andI bounds.andE₁ bounds.andE₂.andE₁
-  cases w with
-  | direct =>
-    exact at_level_ten s T B (fieldDiscriminant s) (rank s T B k) (width s T B k) (steps s T B k)
-      (query_modulus r) right src.wk.wk.wk level.andE₂.andE₂.wk.wk.wk level.andE₂.andE₁.wk.wk.wk
-      pos lohi.wk.wk.wk win.wk.wk.wk hr fit frac count Prf.hyp0
-  | norm R q S =>
-    exact scalar_of_norm_ten s T B (fieldDiscriminant s) (rank s T B k) (width s T B k) (steps s T B k) R q S
-      (query_modulus r) right src.wk.wk.wk level.andE₂.andE₂.wk.wk.wk level.andE₂.andE₁.wk.wk.wk
-      pos lohi.wk.wk.wk win.wk.wk.wk hr fit frac count Prf.hyp0
+      scalarAtCutoff r.movingInputs (movingOrder t) B :=
+  w.scalar_at_price r t B k (w.price r t B k) 1 hN Prf.hyp3 Prf.hyp2 Prf.hyp1 Prf.hyp0
+    (le_increased _ _ _ _ _ _)
 
 theorem DeterminantWitness.scalar (w : DeterminantWitness) (r : Request) (t B k : PTm 1)
     (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.N) :
@@ -136,22 +164,9 @@ def productWithin (r : Request) (t B k : PTm 1) (z : ZT 1) :=
 theorem scalar_of_product_within (r : Request) (t B k : PTm 1) (z : ZT 1)
     (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.N) :
     [productWithin r t B k z,le one k,le one B,r.supplyGuard t] ⊢[PRAAx]
-      scalarAtCutoff11 r.movingInputs (movingOrder t) B := by
-  let s := r.movingInputs
-  let T := movingOrder t
-  have right := query_right_modulus r
-  have src := r.supply_sources t
-  have bounds := field_of_supply r t hN
-  have win := (prime_of_supply r t B hN).andE₂.andE₂.andE₂
-  have level : [r.supplyGuard t] ⊢[PRAAx] r.supplyGuard t := Prf.hyp0
-  have pos : [productWithin r t B k z,le one k,le one B,r.supplyGuard t] ⊢[PRAAx] le one B :=
-    Prf.hyp2
-  ipra_rcases dimensions s T B k src.wk.wk.wk (r.supply_large t).wk.wk.wk pos Prf.hyp1 as
-    ⟨hr,fit,frac,count⟩
-  have lohi := Prf.andI bounds.andE₁ bounds.andE₂.andE₁
-  exact at_level_price s T B (fieldDiscriminant s) (rank s T B k) (width s T B k) (steps s T B k) z 2
-    (query_modulus r) right src.wk.wk.wk level.andE₂.andE₂.wk.wk.wk level.andE₂.andE₁.wk.wk.wk
-    pos lohi.wk.wk.wk win.wk.wk.wk hr fit frac count Prf.hyp0.andE₁ Prf.hyp0.andE₂
+      scalarAtCutoff11 r.movingInputs (movingOrder t) B :=
+  DeterminantWitness.direct.scalar_at_price r t B k z 2 hN Prf.hyp3 Prf.hyp2 Prf.hyp1
+    Prf.hyp0.andE₁ Prf.hyp0.andE₂
 
 def pricedProducts (y : PTm 1) : Prop :=
   let r := (ordinary y).actual cutoff y
@@ -200,6 +215,7 @@ theorem rh_of_determinant_products (first : determinantProducts cutoff)
     ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.RH :=
   rh_of_scalar_models (scalar_models_of_products _ first) (scalar_models_of_products _ second)
 
+#print axioms DeterminantWitness.scalar_at_price
 #print axioms DeterminantWitness.scalar_ten
 #print axioms DeterminantWitness.scalar
 #print axioms DeterminantWitness.signed_mesh

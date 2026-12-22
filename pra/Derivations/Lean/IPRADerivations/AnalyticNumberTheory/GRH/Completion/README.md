@@ -360,10 +360,18 @@ the level charge, so the [product](TerminalDeterminantProduct.lean)
 gives ten loss units. [Changing the mesh](TerminalRateClassTransfer.lean)
 costs at most another third in either direction. Thus either determinant
 witness gives the signed estimate for every pair of observation floors.
-For the direct product at the original cutoff, the [remaining allowance](TerminalDeterminantSlack.lean)
+For either determinant test at the original cutoff, the [remaining allowance](TerminalDeterminantSlack.lean)
 lets us increase the exponent by two loss units per retained dimension
 and still meet the eleven-unit scalar bound. The [product inequality at
 some admissible exponent](OrdinaryQueryDeterminant.lean) remains open.
+
+For a [corrected norm](TerminalDeterminantNormTest.lean), the same allowance
+lets us set the [width equal to the retained rank](OrdinaryQueryMaximum.lean).
+The norm determines the correction at every prime. It remains to supply
+a scale, a nonzero rational norm, a degree and a rank satisfying
+[one integer comparison](OrdinaryQueryCeilings.lean) in each generated model.
+Even the original ceiling without its rounding reserve suffices.
+
 [Budget all positive lift charges](TerminalRateHeckeBudget.lean) and [retain the signed saving in the volume comparison](TerminalRateHeckeVolume.lean).
 [Round the signed chain height on the actual mesh](TerminalRateHeckeHeight.lean).
 [Reduce the chain volume to one scalar and the individual lifts](TerminalRateHeckeChain.lean).
