@@ -118,7 +118,7 @@ end LeanProofs.IPRA.InductionTactic
 
 /-- `ipra_qfind_at N with P (hQF)? [l₁, …]?`: unbounded quantifier-free induction instantiated at `N`. -/
 syntax "ipra_qfind_at " term " with " term:max (" (" term ")")?
-  (" only")? (" [" Lean.Parser.Tactic.simpLemma,* "]")? : tactic
+  (&" only")? (" [" Lean.Parser.Tactic.simpLemma,* "]")? : tactic
 
 macro_rules
   | `(tactic| ipra_qfind_at $N with $P $[($qf)]? $[only%$strict]? $[[$ls,*]]?) => do

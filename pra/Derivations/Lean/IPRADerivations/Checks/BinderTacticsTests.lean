@@ -215,9 +215,10 @@ private example {n : ℕ} {Γ : List (Fm PTm n)} (N a : PTm n) :
 
 -- The restricted form accepts both the standard substitutions alone and
 -- a preliminary list of rules for the predicate and shifted parameters.
-private example {n : ℕ} {Γ : List (Fm PTm n)} (N : PTm n) :
-    Γ ⊢[PRAAx] N + zero ≐ N := by
-  ipra_qfind_at N with (var 0 + zero ≐ var 0) only
+-- The modifier is contextual. The induction term can itself be named `only`.
+private example {n : ℕ} {Γ : List (Fm PTm n)} (only : PTm n) :
+    Γ ⊢[PRAAx] only + zero ≐ only := by
+  ipra_qfind_at only with (var 0 + zero ≐ var 0) only
   · exact zero_add zero
   · exact (succ_add (var 0) zero).eqTrans (congrSucc Prf.hyp0)
 

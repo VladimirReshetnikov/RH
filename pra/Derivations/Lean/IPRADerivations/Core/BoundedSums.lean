@@ -87,7 +87,7 @@ theorem qfIndUpTo_of_eq {n : ℕ} {Γ : List (Fm PTm n)} (N : PTm n) (P : Fm PTm
 /-- Induct to `N`, with a step hypothesis that the current index is below `N`.
 The optional `only [rules]` argument works as in `ipra_qfind_at`. -/
 syntax "ipra_qfind_upto " term " with " term:max (" (" term ")")?
-  (" only")? (" [" Lean.Parser.Tactic.simpLemma,* "]")? : tactic
+  (&" only")? (" [" Lean.Parser.Tactic.simpLemma,* "]")? : tactic
 
 macro_rules
   | `(tactic| ipra_qfind_upto $N with $P $[($qf)]? $[only%$strict]? $[[$ls,*]]?) => do
