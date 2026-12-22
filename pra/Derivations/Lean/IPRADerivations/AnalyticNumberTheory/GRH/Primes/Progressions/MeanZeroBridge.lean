@@ -37,7 +37,8 @@ evaluator's eigenvalue at both.
    * `twist_sum` (`twist_sumP`, `twist_sumM`): `Σ_{c<dQ} twistP(c) = (Σ_{b<d} quadP(b, d)) · Σ_{g<Q} prinP(g, Q)`
      and the same with `quadM`. Apply `CrtProductSum.sum_product` to the quadratic
      part and the principal part, with their two moduli in that order.
-5. `twist_hz`: the weighted hypothesis for the twisted character, from 1, 4 and `quad_orth`.
+5. `twist_mean` gives equality of the two period sums by 4 and `quad_orth`.
+   Absorbing the unit factors by 1 gives the weighted equality `twist_hz`.
 6. `reg_eval_quad`, `reg_eval_twist`: `reg_eval_mean_zero` at the two characters, i.e.
    `evP (Ũ⁺, Ũ⁻) = b q φ(q) · evP (A, 0) + K` and `evM (Ũ⁺, Ũ⁻) = b q φ(q) · evM (A, 0) + K` with the same
    `K`; `reg_series_quad`, `reg_series_twist` rewrite `evP (A, 0)`, `evM (A, 0)` as the truncated character
@@ -292,6 +293,14 @@ theorem twist_sum {d Q : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime d) (hQ : Γ ⊢
         ap2 (sumF quadM) d d * ap2 (sumF prinP) Q Q) :=
   .andI (twist_sumP hp hQ hc) (twist_sumM hp hQ hc)
 
+/-- Twisting by the principal character preserves the vanishing period sum. -/
+theorem twist_mean {d Q : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime d) (hodd : Γ ⊢[PRAAx] par d ≐ one)
+    (hQ : Γ ⊢[PRAAx] le (succ zero) Q) (hc : Γ ⊢[PRAAx] gcd Q d ≐ one) :
+    Γ ⊢[PRAAx] ap2 (sumF quadTwistP) (d * Q) (quadTwistPar d Q) ≐
+      ap2 (sumF quadTwistM) (d * Q) (quadTwistPar d Q) :=
+  (twist_sumP hp hQ hc).eqTrans
+    ((congrMul (quad_orth hp hodd) (.eqRefl _)).eqTrans (twist_sumM hp hQ hc).eqSymm)
+
 /-! ## Target 5: the weighted orthogonality of the twisted character -/
 
 /-- Target 5: `Σ_{c<dQ} S(c) twistP(c) = Σ_{c<dQ} S(c) twistM(c)` for an odd prime `d`, `Q ≥ 1`,
@@ -300,9 +309,8 @@ theorem twist_hz {d Q : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime d) (hodd : Γ �
     (hQ : Γ ⊢[PRAAx] le (succ zero) Q) (hc : Γ ⊢[PRAAx] gcd Q d ≐ one) :
     Γ ⊢[PRAAx] ap2 (sumF (gaEvB gaUnitB quadTwistP)) (d * Q) (pairT (d * Q) (quadTwistPar d Q)) ≐
       ap2 (sumF (gaEvB gaUnitB quadTwistM)) (d * Q) (pairT (d * Q) (quadTwistPar d Q)) :=
-  ((unit_absorb quadTwistP (twist_unit_factorP hp hQ)).eqTrans (twist_sumP hp hQ hc)).eqTrans
-    ((congrMul (quad_orth hp hodd) (.eqRefl _)).eqTrans
-      ((unit_absorb quadTwistM (twist_unit_factorM hp hQ)).eqTrans (twist_sumM hp hQ hc)).eqSymm)
+  (unit_absorb quadTwistP (twist_unit_factorP hp hQ)).eqTrans
+    ((twist_mean hp hodd hQ hc).eqTrans (unit_absorb quadTwistM (twist_unit_factorM hp hQ)).eqSymm)
 
 /-! ## Target 6, twisted part: the evaluator at the twisted character -/
 

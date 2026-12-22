@@ -17,9 +17,7 @@ character `κ·χ₀` modulo `d · Q` (`RealCharClosure.quadTwistP`/`quadTwistM`
 
 **Results** (in the order of the targets).
 
-1. `twist_mean`: the two parts of the twisted character have equal sums over a period,
-   `Σ_{c<dQ} twistP(c) = Σ_{c<dQ} twistM(c)` (`MeanZeroBridge.twist_sumP`/`twist_sumM`: both are
-   `(Σ_{b<d} quad^±(b, d)) · Σ_{g<Q} prinP(g, Q)`, and `quad_orth` equates the first factors).
+1. `MeanZeroBridge` supplies `twist_mean`, the equality of the two sums over a complete period.
 2. `twist_tail`: `WeightedCharacterWindows.window_tail` at `q = d Q`, `t = quadTwistPar d Q` (bound `twist_bound`, mean zero
    from 1, `d Q ≥ 1` by `Common.pos_mul`, antitone weights `rwG_anti`):
    `|Σ_{i≤L} twist(s + i) w_{s+i}| ≤ 2 (d Q) w_s` as the distance of the two parts. `twist_tail_at` reads the
@@ -53,15 +51,6 @@ open LeanProofs.IPRA.PTm (monus pred)
 open LeanProofs.ConciseIPRA.Syn (var)
 
 variable {k : Nat} {Γ : List (Fm PTm k)}
-
-/-! ## Target 1: the twisted character has mean zero -/
-
-/-- **Target 1**: `Σ_{c<dQ} twistP(c) = Σ_{c<dQ} twistM(c)` for an odd prime `d`, `Q ≥ 1`, `gcd(Q, d) = 1`. -/
-theorem twist_mean {d Q : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime d) (hodd : Γ ⊢[PRAAx] par d ≐ one)
-    (hQ : Γ ⊢[PRAAx] le (succ zero) Q) (hc : Γ ⊢[PRAAx] gcd Q d ≐ one) :
-    Γ ⊢[PRAAx] ap2 (sumF quadTwistP) (d * Q) (quadTwistPar d Q) ≐
-      ap2 (sumF quadTwistM) (d * Q) (quadTwistPar d Q) := by
-  ipra_rw [twist_sumP hp hQ hc, twist_sumM hp hQ hc, quad_orth hp hodd]
 
 /-! ## The twisted character is read modulo `d` and modulo `Q` -/
 

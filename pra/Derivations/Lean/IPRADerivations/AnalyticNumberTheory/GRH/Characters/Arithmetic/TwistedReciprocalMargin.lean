@@ -6,11 +6,10 @@ import IPRADerivations.Foundations.EmptyWindow
 /-!
 # The literal twisted quadratic character has a finite reciprocal margin
 
-The already-computed negative mass is the product of half the odd prime
-and the totient of the principal modulus. Its positivity makes the bounded
-search return an actual negative residue. The unit-factor law and the joint
-bit bound give the required unit and sign, so the finite reciprocal margin
-needs no separately supplied negative residue.
+The CRT product formula gives equal positive and negative counts over
+a full period of the twist. Applying the mean-zero margin directly
+avoids searching for a negative residue.
+The independent bounded search below also exhibits such a residue.
 -/
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH
@@ -90,8 +89,7 @@ theorem twisted_finite_reciprocal_margin {d Q Y : PTm k} (hp : Γ ⊢[PRAAx] Pri
     Γ ⊢[PRAAx] le (num 3 * fact Y + num 8 * q * T.neg) (num 8 * q * T.pos) := by
   obtain ⟨hP, hM, hb, h1P, h1M⟩ := twist_char hp ho hQ
   have q := le_trans hp.andE₁ (le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left d hQ))
-  have u := twisted_negative_unit hp ho hQ hc
-  exact real_char_finite_reciprocal_margin quadTwistP quadTwistM q hP hM hb h1P h1M
-    u.andE₂.andE₁ u.andE₁ u.andE₂.andE₂.andE₁ u.andE₂.andE₂.andE₂ hY
+  exact real_char_finite_reciprocal_margin_of_mean quadTwistP quadTwistM q hP hM hb h1P h1M
+    (twist_mean hp ho hQ hc) hY
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH
