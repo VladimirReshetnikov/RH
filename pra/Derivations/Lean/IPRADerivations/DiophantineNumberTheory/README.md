@@ -4,6 +4,14 @@ Back to [`IPRADerivations/README.md`](../README.md).
 
 This directory contains **241 Lean modules** deriving elementary, algebraic, and Diophantine number theory theorems in `Prf PRAAx` from the packets in [`pra/docs/proofs/diophantine-number-theory/`](../../../../docs/proofs/diophantine-number-theory/README.md).
 
+## Powers and square products
+
+The [power identity](Coprime.lean) gives `gcd(a^k,b^k) = gcd(a,b)^k`
+even when a base or the exponent vanishes. If `ab = t²`, applying it to
+`a` and `t` gives `gcd(a,t)² = a gcd(a,b)`. For positive `a,b`,
+[`square_pair_factors`](SquareSplit.lean) writes `a = gu²` and `b = gv²`
+with `g = gcd(a,b)`. All three factors fit any common bound on `a,b`.
+
 ## Signed division
 
 [Euclidean division](SignedEuclidean.lean) returns a signed quotient and a natural remainder.

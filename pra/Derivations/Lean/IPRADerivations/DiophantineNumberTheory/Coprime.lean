@@ -11,18 +11,16 @@ The integer tools of `flt_ipra` (Lemma `lem:integer-tools`) that the descent pro
 * `square_of_coprime`: if `a b = c²` with `gcd(a, b) = 1` and `a ≥ 1`, then
   `a = gcd(a, c)²`.
 
-The square lemma avoids factorization. With `u = gcd(a, c)`, `a = u a₁`, `c = u c₁`, one has
-`gcd(a₁, c₁) = 1` and `a₁ b = u c₁²`. Gauss's lemma then gives `a₁ ∣ u` (as `a₁` is prime to
-`c₁²`) and `u ∣ a₁` (as `u ∣ a` is prime to `b`), so `u = a₁`.
+The power identity `gcd(a^k,b^k) = gcd(a,b)^k` follows by dividing out the gcd
+and raising the two coprime quotients to the same power. When `a b = c²`,
+it gives `gcd(a,c)² = gcd(a²,c²) = gcd(a²,ab) = a gcd(a,b)`.
 
-Divisors are arbitrary positive terms `d` (with `d = S (pred d)`).
+The original positive-input statements remain available alongside the versions allowing zero.
 -/
 
 namespace LeanProofs.IPRA.DiophantineNumberTheory.Coprime
 
 open_ipra exports
-open LeanProofs.IPRA.Combinatorics.Binomial (pos_mul)
-open LeanProofs.IPRA.Combinatorics.BinomialIdentities (mul_cancel)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -179,64 +177,64 @@ theorem coprime_quotients {a c : PTm n} (ha : Γ ⊢[PRAAx] a ≐ succ (pred a))
     Γ ⊢[PRAAx] gcd (quo a (gcd a c)) (quo c (gcd a c)) ≐ one :=
   Gcd.coprime_quotients (gcd_pos (B := c) ha)
 
+/-! ## Gcd of powers -/
+
+/-- The gcd commutes with taking a common power, including at exponent zero. -/
+theorem gcd_pow (a b k : PTm n) :
+    Γ ⊢[PRAAx] gcd (pw a k) (pw b k) ≐ pw (gcd a b) k := by
+  let g := gcd a b
+  have split {x : PTm n} (h : Γ ⊢[PRAAx] dvd g x) :
+      Γ ⊢[PRAAx] pw x k ≐ pw g k * pw (quo x g) k :=
+    (congrAp2 powF (.eqRefl k) (factor_of_dvd h)).eqTrans (pw_mul_bases _ _ _)
+  have d := Gcd.gcd_dvd_all (Γ := Γ) a b
+  have scaled := (Gcd.congrGcd (split d.andE₁) (split d.andE₂)).eqTrans (Gcd.gcd_mul_left _ _ _)
+  refine .orE (zero_or_succ g) ?_ ?_
+  · have z : (g ≐ zero) :: Γ ⊢[PRAAx] gcd a b ≐ zero := Prf.hyp0
+    have x := (gcd_eq_zero z).eqTrans z.eqSymm
+    have y := (Gcd.eq_zero_right z).eqTrans z.eqSymm
+    exact (Gcd.congrGcd (congrAp2 powF (.eqRefl k) x) (congrAp2 powF (.eqRefl k) y)).eqTrans
+      (Gcd.gcd_of_dvd (dvd_refl _))
+  · have pos : (g ≐ succ (pred g)) :: Γ ⊢[PRAAx] gcd a b ≐ succ (pred g) := Prf.hyp0
+    have cop := coprime_pow_left (coprime_pow_right (Gcd.coprime_quotients pos) k) k
+    exact scaled.wk.eqTrans ((congrMul (.eqRefl _) cop).eqTrans (Common.mul_one_right _))
+
+theorem gcd_square (a b : PTm n) :
+    Γ ⊢[PRAAx] gcd (a * a) (b * b) ≐ gcd a b * gcd a b :=
+  (Gcd.congrGcd (Common.pw_two a).eqSymm (Common.pw_two b).eqSymm).eqTrans
+    ((gcd_pow a b two).eqTrans (Common.pw_two _))
+
+/-- A square product determines the square of the gcd with its root. -/
+theorem square_gcd {a b c : PTm n} (h : Γ ⊢[PRAAx] a * b ≐ c * c) :
+    Γ ⊢[PRAAx] gcd a c * gcd a c ≐ a * gcd a b :=
+  (gcd_square a c).eqSymm.eqTrans
+    ((Gcd.congrGcd (.eqRefl _) h.eqSymm).eqTrans (Gcd.gcd_mul_left _ _ _))
+
 /-! ## Coprime factors of a square -/
 
 theorem square_alg₂ {a b c a₁ c₁ u : PTm n} (h : Γ ⊢[PRAAx] a * b ≐ c * c) (eA : Γ ⊢[PRAAx] a ≐ u * a₁)
     (eC : Γ ⊢[PRAAx] c ≐ u * c₁) : Γ ⊢[PRAAx] u * (a₁ * b) ≐ u * (u * (c₁ * c₁)) := by
-  ipra_lc natEq h - Groth.ι (IPRA.Q.mk Γ b) * natEq eA +
-    (Groth.ι (IPRA.Q.mk Γ c) + Groth.ι (IPRA.Q.mk Γ u) * Groth.ι (IPRA.Q.mk Γ c₁)) * natEq eC
+  refine (mul_assoc _ _ _).eqSymm.eqTrans ((congrMul eA.eqSymm (.eqRefl _)).eqTrans ?_)
+  exact h.eqTrans ((congrMul eC eC).eqTrans (by ipra_ring))
 
-/-- `a b = c²`, `gcd(a, b) = 1`, `a ≥ 1` give `a = gcd(a, c)²`. -/
-theorem square_of_coprime {a b c : PTm n} (ha : Γ ⊢[PRAAx] a ≐ succ (pred a))
+/-- A factor of a square product is square if the factors are coprime. -/
+theorem square_of_coprime_all {a b c : PTm n} (hg : Γ ⊢[PRAAx] gcd a b ≐ one)
+    (h : Γ ⊢[PRAAx] a * b ≐ c * c) : Γ ⊢[PRAAx] a ≐ gcd a c * gcd a c :=
+  ((square_gcd h).eqTrans ((congrMul (.eqRefl _) hg).eqTrans (Common.mul_one_right _))).eqSymm
+
+theorem square_of_coprime {a b c : PTm n} (_ha : Γ ⊢[PRAAx] a ≐ succ (pred a))
     (hg : Γ ⊢[PRAAx] gcd a b ≐ one) (h : Γ ⊢[PRAAx] a * b ≐ c * c) :
-    Γ ⊢[PRAAx] a ≐ gcd a c * gcd a c := by
-  have hu := gcd_pos (B := c) ha
-  have hud := gcd_dvd' (b := c) ha
-  have eA := eq_of_dvd' hu (Prf.andE₁ hud)
-  have eC := eq_of_dvd' hu (Prf.andE₂ hud)
-  have ha₁ := pos_of_eq_mul ha eA
-  have he1 := coprime_quotients (c := c) ha
-  -- `a₁` is prime to `c₁²`, and `a₁ b = u c₁²`.
-  have hcc := coprime_mul ha₁ he1 he1
-  have eB := mul_cancel hu (square_alg₂ h eA eC)
-  have d₁ : Γ ⊢[PRAAx] dvd (quo a (gcd a c)) ((quo c (gcd a c) * quo c (gcd a c)) * gcd a c) :=
-    dvd_of_eq' ha₁ (w := b) ((mul_comm _ _).eqTrans eB.eqSymm)
-  have a₁u := gauss ha₁ hcc d₁
-  have hub := coprime_dvd_left hu (Prf.andE₁ hud) hg
-  have d₂ : Γ ⊢[PRAAx] dvd (gcd a c) (b * quo a (gcd a c)) := dvd_of_eq' hu ((mul_comm _ _).eqTrans eB)
-  have ua₁ := gauss hu hub d₂
-  have eq := dvd_antisymm ua₁ a₁u
-  exact eA.eqTrans (congrMul (.eqRefl _) eq.eqSymm)
+    Γ ⊢[PRAAx] a ≐ gcd a c * gcd a c :=
+  square_of_coprime_all hg h
 
-/-- `d² ∣ z² → d ∣ z` for `d, z ≥ 1`. -/
-theorem dvd_of_sq_dvd_sq {d z : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (hz : Γ ⊢[PRAAx] z ≐ succ (pred z))
-    (h : Γ ⊢[PRAAx] dvd (d * d) (z * z)) : Γ ⊢[PRAAx] dvd d z := by
-  have he := gcd_pos (B := z) hd
-  have hed := gcd_dvd' (b := z) hd
-  have eD := eq_of_dvd' he (Prf.andE₁ hed)
-  have eZ := eq_of_dvd' he (Prf.andE₂ hed)
-  have hd₁ := pos_of_eq_mul hd eD
-  have hz₁ := pos_of_eq_mul hz eZ
-  have hcop := coprime_quotients (c := z) hd
-  have ew := eq_of_dvd' (pos_mul hd hd) h
-  -- `z₁² = d₁² w` after cancelling `g²`.
-  have e₁ : Γ ⊢[PRAAx] (gcd d z * gcd d z) * (quo z (gcd d z) * quo z (gcd d z) * one) ≐
-      (gcd d z * gcd d z) * (quo d (gcd d z) * quo d (gcd d z) * quo (z * z) (d * d)) := by
-    ipra_lc natEq ew -
-      (Groth.ι (IPRA.Q.mk Γ z) + Groth.ι (IPRA.Q.mk Γ (gcd d z)) * Groth.ι (IPRA.Q.mk Γ (quo z (gcd d z)))) * natEq eZ +
-      (Groth.ι (IPRA.Q.mk Γ d) + Groth.ι (IPRA.Q.mk Γ (gcd d z)) * Groth.ι (IPRA.Q.mk Γ (quo d (gcd d z)))) * Groth.ι (IPRA.Q.mk Γ (quo (z * z) (d * d))) * natEq eD
-  have e₂ := mul_cancel (pos_mul he he) e₁
-  have hzz := pos_mul hz₁ hz₁
-  have hdd := pos_mul hd₁ hd₁
-  have c₁ := coprime_mul hd₁ hcop hcop
-  have c₂ := gcd_comm_one hzz c₁
-  have c₃ := coprime_mul hzz c₂ c₂
-  have c₄ := gcd_comm_one hdd c₃
-  have h1 := gauss hdd c₄ (dvd_of_eq' hdd e₂)
-  have d₁1 := sq_inj ((eq_one_of_dvd_one hdd h1).eqTrans ((mul_comm _ _).eqTrans (one_mul _)).eqSymm)
-  have ed : Γ ⊢[PRAAx] gcd d z ≐ d :=
-    ((mul_comm _ _).eqTrans (one_mul _)).eqSymm.eqTrans ((congrMul (.eqRefl _) d₁1.eqSymm).eqTrans eD.eqSymm)
-  exact dvd_congr_left ed (Prf.andE₂ hed)
+/-- Square divisibility reflects divisibility, including at zero. -/
+theorem dvd_of_sq_dvd_sq_all {d z : PTm n} (h : Γ ⊢[PRAAx] dvd (d * d) (z * z)) :
+    Γ ⊢[PRAAx] dvd d z :=
+  dvd_congr_left (Common.eq_of_sq_eq ((gcd_square z d).eqSymm.eqTrans (Gcd.gcd_of_dvd h)))
+    (Gcd.gcd_dvd_all z d).andE₁
+
+theorem dvd_of_sq_dvd_sq {d z : PTm n} (_hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (_hz : Γ ⊢[PRAAx] z ≐ succ (pred z))
+    (h : Γ ⊢[PRAAx] dvd (d * d) (z * z)) : Γ ⊢[PRAAx] dvd d z :=
+  dvd_of_sq_dvd_sq_all h
 
 /-! ## Closed statements -/
 

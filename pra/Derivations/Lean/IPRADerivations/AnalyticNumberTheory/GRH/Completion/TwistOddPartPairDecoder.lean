@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistOddPartSquare
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistSquarePairFactors
+import IPRADerivations.DiophantineNumberTheory.SquareSplit
 
 /-! The bounded decoder for the square odd-part pairs of the twist
 moment. The scale and all three factors are computed from the pair and

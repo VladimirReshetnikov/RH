@@ -52,13 +52,7 @@ theorem RF_inst {r : PTm n} (h : Γ ⊢[PRAAx] RF r) (w d : PTm n) :
   have i := Prf.allE d (Prf.allE w (Prf.andE₂ h))
   simpa [subst_sh2] using i
 
-/-- `x^e = y^e → x = y` for `e ≥ 1`. -/
-theorem pw_inj {x y e : PTm n} (he : Γ ⊢[PRAAx] e ≐ succ (pred e)) (h : Γ ⊢[PRAAx] pw x e ≐ pw y e) :
-    Γ ⊢[PRAAx] x ≐ y := by
-  have h' : Γ ⊢[PRAAx] pw x (succ (pred e)) ≐ pw y (succ (pred e)) :=
-    (congrPw (.eqRefl x) he.eqSymm).eqTrans (h.eqTrans (congrPw (.eqRefl y) he))
-  exact le_antisymm (pw_le_cancel (le_congr (.eqRefl _) h' (le_refl _)))
-    (pw_le_cancel (le_congr (.eqRefl _) h'.eqSymm (le_refl _)))
+export LeanProofs.IPRA.DiophantineNumberTheory.PrimitiveReduction (pw_inj)
 
 /-- `x a = y b + 1` and `r^a = u^b` give `r = W^b` for `W = u^x / r^y`. -/
 theorem root_extract {r u a b x y : PTm n} (hr : Γ ⊢[PRAAx] r ≐ succ (pred r))

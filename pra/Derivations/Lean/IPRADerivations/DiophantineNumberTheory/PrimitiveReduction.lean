@@ -5,8 +5,8 @@ import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.Smooth
 
 Packet: `flt_ipra`, `sections/foundations.tex`, Lemma `lem:primitive`.
 
-* `dvd_of_pw_dvd_pw`: `dⁿ ∣ zⁿ → d ∣ z` for `d, z, n ≥ 1`, through `g = gcd(d, z)`, the coprime
-  quotients `d = g d₁`, `z = g z₁` and `d₁ ∣ z₁ⁿ` with `gcd(d₁, z₁ⁿ) = 1`;
+* `dvd_of_pw_dvd_pw_all` gives `dⁿ ∣ zⁿ → d ∣ z` for every positive exponent by applying
+  `Coprime.gcd_pow` and injectivity of the power map.
 * for a positive solution of `xⁿ + yⁿ = zⁿ` (`n ≥ 1`) and `d = gcd(x, y)`: `d ∣ z` (`prim_dvd`), the
   quotients `x', y', z'` satisfy `x'ⁿ + y'ⁿ = z'ⁿ` (`prim_eq`), are pairwise coprime
   (`prim_xy`, `prim_xz`, `prim_yz`), and `z' ≤ z` (`prim_le`);
@@ -27,30 +27,23 @@ open LeanProofs.IPRA.DiophantineNumberTheory.QuarticStep (q4)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-/-- `dⁿ ∣ zⁿ → d ∣ z` for `d, z, n ≥ 1`. -/
-theorem dvd_of_pw_dvd_pw {d z e : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (hz : Γ ⊢[PRAAx] z ≐ succ (pred z))
-    (he : Γ ⊢[PRAAx] e ≐ succ (pred e)) (h : Γ ⊢[PRAAx] dvd (pw d e) (pw z e)) : Γ ⊢[PRAAx] dvd d z := by
-  have hg := gcd_pos (B := z) hd
-  have hgd := gcd_dvd' (b := z) hd
-  have eD := eq_of_dvd' hg (Prf.andE₁ hgd)
-  have eZ := eq_of_dvd' hg (Prf.andE₂ hgd)
-  have hd₁ := pos_of_eq_mul hd eD
-  have hcop := coprime_quotients (c := z) hd
-  have ew := eq_of_dvd' (pw_pos' hd e) h
-  have pz := (congrPw eZ (.eqRefl e)).eqTrans (pw_mul_base _ _ e)
-  have pd := (congrPw eD (.eqRefl e)).eqTrans (pw_mul_base _ _ e)
-  have e₁ : Γ ⊢[PRAAx] pw (gcd d z) e * pw (quo z (gcd d z)) e ≐
-      pw (gcd d z) e * (pw (quo d (gcd d z)) e * quo (pw z e) (pw d e)) := by
-    ipra_lc natEq ew - natEq pz + 𝔞 (quo (pw z e) (pw d e)) * natEq pd
-  have e₂ := mul_cancel (pw_pos' hg e) e₁
-  have ps := (congrPw (.eqRefl (quo d (gcd d z))) he).eqTrans (pw_succ _ _)
-  have hdv : Γ ⊢[PRAAx] dvd (quo d (gcd d z)) (pw (quo z (gcd d z)) e) := by
-    refine dvd_of_eq' hd₁ (w := pw (quo d (gcd d z)) (pred e) * quo (pw z e) (pw d e)) ?_
-    ipra_lc natEq e₂ + 𝔞 (quo (pw z e) (pw d e)) * natEq ps
-  have d1 := eq_one_of_coprime_dvd hd₁ (coprime_pow hd₁ hcop e) hdv
-  have ed : Γ ⊢[PRAAx] gcd d z ≐ d :=
-    ((mul_comm _ _).eqTrans (one_mul _)).eqSymm.eqTrans ((congrMul (.eqRefl _) d1.eqSymm).eqTrans eD.eqSymm)
-  exact dvd_congr_left ed (Prf.andE₂ hgd)
+/-- `x^e = y^e → x = y` for `e ≥ 1`. -/
+theorem pw_inj {x y e : PTm n} (he : Γ ⊢[PRAAx] e ≐ succ (pred e)) (h : Γ ⊢[PRAAx] pw x e ≐ pw y e) :
+    Γ ⊢[PRAAx] x ≐ y := by
+  have h' : Γ ⊢[PRAAx] pw x (succ (pred e)) ≐ pw y (succ (pred e)) :=
+    (congrPw (.eqRefl x) he.eqSymm).eqTrans (h.eqTrans (congrPw (.eqRefl y) he))
+  exact le_antisymm (pw_le_cancel (le_congr (.eqRefl _) h' (le_refl _)))
+    (pw_le_cancel (le_congr (.eqRefl _) h'.eqSymm (le_refl _)))
+
+/-- Taking a positive power reflects divisibility, allowing either base to vanish. -/
+theorem dvd_of_pw_dvd_pw_all {d z e : PTm n} (he : Γ ⊢[PRAAx] e ≐ succ (pred e))
+    (h : Γ ⊢[PRAAx] dvd (pw d e) (pw z e)) : Γ ⊢[PRAAx] dvd d z :=
+  dvd_congr_left (pw_inj he ((gcd_pow z d e).eqSymm.eqTrans (Gcd.gcd_of_dvd h)))
+    (Gcd.gcd_dvd_all z d).andE₁
+
+theorem dvd_of_pw_dvd_pw {d z e : PTm n} (_hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (_hz : Γ ⊢[PRAAx] z ≐ succ (pred z))
+    (he : Γ ⊢[PRAAx] e ≐ succ (pred e)) (h : Γ ⊢[PRAAx] dvd (pw d e) (pw z e)) : Γ ⊢[PRAAx] dvd d z :=
+  dvd_of_pw_dvd_pw_all he h
 
 theorem pw_zero_base {e : PTm n} (he : Γ ⊢[PRAAx] e ≐ succ (pred e)) : Γ ⊢[PRAAx] pw zero e ≐ zero :=
   (congrPw (.eqRefl zero) he).eqTrans ((pw_succ _ _).eqTrans (mul_zero _))
