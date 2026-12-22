@@ -1,3 +1,4 @@
+import IPRADerivations.Algebra.GroupAlgebra.EvaluatorTable
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.GeneratedRealSignBits
 import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Real.RealCharClosure
 
@@ -142,36 +143,9 @@ theorem digit_zero_of_nonunit (q o r : PTm n)
   refine .orE (eq_or_ne (digit q o r) zero) Prf.hyp0 ?_
   exact .botE _ (.impE hu.wk (unit_of_live_digit q o r ho.wk hr.wk Prf.hyp0))
 
-private theorem unit_carry_at (q o r : PTm n) (ho : Γ ⊢[PRAAx] lt o (count q))
-    (hr : Γ ⊢[PRAAx] lt r q) :
-    let t := pairT q o
-    let u := inst2 gaUnitB r q
-    Γ ⊢[PRAAx] (inst2 positiveBody r t ≐ u*inst2 positiveBody r t) ⋏
-      (inst2 negativeBody r t ≐ u*inst2 negativeBody r t) := by
-  have row := (signed_sum_at q o r).eqTrans (source_support_at q o r ho hr)
-  dsimp only
-  rw [inst2_gaUnitB]
-  ipra_rcases Common.eqb_zero_or_one (gcd r q) one as h0 | h1 with [row]
-  · have z := row.eqTrans h0
-    exact .andI ((Common.add_eq_zero_left z).eqTrans (mul_eq_zero_of_left h0).eqSymm)
-      ((Common.add_eq_zero_right z).eqTrans (mul_eq_zero_of_left h0).eqSymm)
-  · exact .andI (mul_eq_of_left_one h1).eqSymm (mul_eq_of_left_one h1).eqSymm
-
-private abbrev carriesUnits (χ : PTm 2) (q t : PTm n) : Fm PTm n :=
-  .all (lt (var 0) (Syn.shift q) ⟶
-    inst2 χ (var 0) (Syn.shift t) ≐ inst2 gaUnitB (var 0) (Syn.shift q)*inst2 χ (var 0) (Syn.shift t))
-
 theorem signed_carries_units (q o : PTm n) (ho : Γ ⊢[PRAAx] lt o (count q)) :
-    Γ ⊢[PRAAx] carriesUnits positiveBody q (pairT q o) ⋏ carriesUnits negativeBody q (pairT q o) := by
-  let Q := Syn.shift q
-  let O := Syn.shift o
-  let i : PTm (n+1) := var 0
-  let Δ := lt i Q :: Γ.map Fm.shift
-  have h : Δ ⊢[PRAAx] lt O (count Q) := by
-    simpa only [Δ,Q,O,Fm.shift,Syn.shift,subst_lt,subst_count] using ho.shift.wk
-  have carry := unit_carry_at (Γ := Δ) Q O i h Prf.hyp0
-  exact .andI (.allI (.impI (by simpa only [Δ,Q,O,i,Syn.shift,subst_pairT] using carry.andE₁)))
-    (.allI (.impI (by simpa only [Δ,Q,O,i,Syn.shift,subst_pairT] using carry.andE₂)))
+    Γ ⊢[PRAAx] charCarriesUnits positiveBody q (pairT q o) ⋏ charCarriesUnits negativeBody q (pairT q o) :=
+  char_carries_units_of_partition positiveBody negativeBody (signed_unit_partition q o ho)
 
 theorem signed_identity (q o : PTm n) (ho : Γ ⊢[PRAAx] lt o (count q)) :
     Γ ⊢[PRAAx] (inst2 positiveBody (rem one q) (pairT q o) ≐ one) ⋏

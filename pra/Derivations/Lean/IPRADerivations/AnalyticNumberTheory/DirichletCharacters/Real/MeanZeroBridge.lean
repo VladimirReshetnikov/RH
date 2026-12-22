@@ -30,19 +30,6 @@ open LeanProofs.IPRA.DiophantineNumberTheory.GaussLemma (rb)
 
 variable {k : Nat} {Γ : List (Fm PTm k)}
 
-/-! ## Target 1: absorbing the unit weight -/
-
-/-- Target 1: if `χ(c, t) = S(c, q) · χ(c, t)` for all `c < q`, then
-`Σ_{c<q} S(c, q) χ(c, t) = Σ_{c<q} χ(c, t)`. -/
-theorem unit_absorb (χ : PTm 2) {q t : PTm k}
-    (hu : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift q) ⟶
-      (inst2 χ (var 0) (Syn.shift t) ≐ inst2 gaUnitB (var 0) (Syn.shift q) * inst2 χ (var 0) (Syn.shift t)))) :
-    Γ ⊢[PRAAx] ap2 (sumF (gaEvB gaUnitB χ)) q (pairT q t) ≐ ap2 (sumF χ) q t := by
-  refine sum_congr_bounded (gaEvB gaUnitB χ) χ (pairT q t) t q (.allI (.impI ?_))
-  rw [shift_pairT]
-  exact (gev_ev_at gaUnitB χ (var 0) (Syn.shift q) (Syn.shift t)).eqTrans
-    (Prf.impE hu.allOpen.wk Prf.hyp0).eqSymm
-
 /-! ## Target 2: the quadratic character carries its unit factor -/
 
 /-- `χp(c) = S(c, p) · χp(c)`: `χp = [gcd(c, p) = 1] · rb p c` and the bit is idempotent. -/
@@ -59,26 +46,18 @@ theorem mzb_quadM_unit (c p : PTm k) :
 
 /-- Target 2, positive part, in the shape of `unit_absorb`'s hypothesis (`q = t = p`). -/
 theorem quad_unit_factorP (p : PTm k) :
-    Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift p) ⟶
-      (inst2 quadP (var 0) (Syn.shift p) ≐
-        inst2 gaUnitB (var 0) (Syn.shift p) * inst2 quadP (var 0) (Syn.shift p))) :=
+    Γ ⊢[PRAAx] charCarriesUnits quadP p p :=
   .allI (.impI (mzb_quadP_unit (var 0) (Syn.shift p)))
 
 /-- Target 2, negative part. -/
 theorem quad_unit_factorM (p : PTm k) :
-    Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift p) ⟶
-      (inst2 quadM (var 0) (Syn.shift p) ≐
-        inst2 gaUnitB (var 0) (Syn.shift p) * inst2 quadM (var 0) (Syn.shift p))) :=
+    Γ ⊢[PRAAx] charCarriesUnits quadM p p :=
   .allI (.impI (mzb_quadM_unit (var 0) (Syn.shift p)))
 
 /-- Target 2: both parts. -/
 theorem quad_unit_factor (p : PTm k) :
-    Γ ⊢[PRAAx] (Fm.all (lt (var 0) (Syn.shift p) ⟶
-        (inst2 quadP (var 0) (Syn.shift p) ≐
-          inst2 gaUnitB (var 0) (Syn.shift p) * inst2 quadP (var 0) (Syn.shift p)))) ⋏
-      (Fm.all (lt (var 0) (Syn.shift p) ⟶
-        (inst2 quadM (var 0) (Syn.shift p) ≐
-          inst2 gaUnitB (var 0) (Syn.shift p) * inst2 quadM (var 0) (Syn.shift p)))) :=
+    Γ ⊢[PRAAx] charCarriesUnits quadP p p ⋏
+      charCarriesUnits quadM p p :=
   .andI (quad_unit_factorP p) (quad_unit_factorM p)
 
 /-! ## Target 3: the weighted orthogonality of the quadratic character -/
@@ -171,30 +150,22 @@ theorem mzb_twistM_unit {c d Q : PTm k} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d))
 
 /-- Target 4(a), positive part, in the shape of `unit_absorb`'s hypothesis (`q = d Q`, `t = quadTwistPar d Q`). -/
 theorem twist_unit_factorP {d Q : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime d) (hQ : Γ ⊢[PRAAx] le (succ zero) Q) :
-    Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift (d * Q)) ⟶
-      (inst2 quadTwistP (var 0) (Syn.shift (quadTwistPar d Q)) ≐
-        inst2 gaUnitB (var 0) (Syn.shift (d * Q)) * inst2 quadTwistP (var 0) (Syn.shift (quadTwistPar d Q)))) := by
+    Γ ⊢[PRAAx] charCarriesUnits quadTwistP (d * Q) (quadTwistPar d Q) := by
   refine .allI (.impI ?_)
   simp only [rcc_shift_mul, mzb_sh_par]
   exact mzb_twistP_unit (Common.pos_shift (prime_eq_succ_pred hp)).wk (Common.pos_shift (Common.pos_of_one_le hQ)).wk
 
 /-- Target 4(a), negative part. -/
 theorem twist_unit_factorM {d Q : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime d) (hQ : Γ ⊢[PRAAx] le (succ zero) Q) :
-    Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift (d * Q)) ⟶
-      (inst2 quadTwistM (var 0) (Syn.shift (quadTwistPar d Q)) ≐
-        inst2 gaUnitB (var 0) (Syn.shift (d * Q)) * inst2 quadTwistM (var 0) (Syn.shift (quadTwistPar d Q)))) := by
+    Γ ⊢[PRAAx] charCarriesUnits quadTwistM (d * Q) (quadTwistPar d Q) := by
   refine .allI (.impI ?_)
   simp only [rcc_shift_mul, mzb_sh_par]
   exact mzb_twistM_unit (Common.pos_shift (prime_eq_succ_pred hp)).wk (Common.pos_shift (Common.pos_of_one_le hQ)).wk
 
 /-- Target 4(a): both parts. -/
 theorem twist_unit_factor {d Q : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime d) (hQ : Γ ⊢[PRAAx] le (succ zero) Q) :
-    Γ ⊢[PRAAx] (Fm.all (lt (var 0) (Syn.shift (d * Q)) ⟶
-        (inst2 quadTwistP (var 0) (Syn.shift (quadTwistPar d Q)) ≐
-          inst2 gaUnitB (var 0) (Syn.shift (d * Q)) * inst2 quadTwistP (var 0) (Syn.shift (quadTwistPar d Q))))) ⋏
-      (Fm.all (lt (var 0) (Syn.shift (d * Q)) ⟶
-        (inst2 quadTwistM (var 0) (Syn.shift (quadTwistPar d Q)) ≐
-          inst2 gaUnitB (var 0) (Syn.shift (d * Q)) * inst2 quadTwistM (var 0) (Syn.shift (quadTwistPar d Q))))) :=
+    Γ ⊢[PRAAx] charCarriesUnits quadTwistP (d * Q) (quadTwistPar d Q) ⋏
+      charCarriesUnits quadTwistM (d * Q) (quadTwistPar d Q) :=
   .andI (twist_unit_factorP hp hQ) (twist_unit_factorM hp hQ)
 
 /-! ## Target 5: the weighted orthogonality of the twisted character -/

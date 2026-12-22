@@ -51,11 +51,6 @@ def realOneTable (χp χm : PTm 2) (N q K t : PTm k) : ZT k :=
   ⟨evP (tabB rwG) (zero : PTm 2) χp χm q (tabPar N q (oneWeightParam K)) t,
     evM (tabB rwG) (zero : PTm 2) χp χm q (tabPar N q (oneWeightParam K)) t⟩
 
-/-- The residue part already includes the unit indicator used by the evaluator. -/
-abbrev charCarriesUnits (χ : PTm 2) (q t : PTm k) : Fm PTm k :=
-  Fm.all (lt (var 0) (Syn.shift q) ⟶
-    (inst2 χ (var 0) (Syn.shift t) ≐ inst2 gaUnitB (var 0) (Syn.shift q) * inst2 χ (var 0) (Syn.shift t)))
-
 /-- Move the residue support hypothesis under one binder. -/
 theorem shift_char_carries_units (χ : PTm 2) {q t : PTm k}
     (hu : Γ ⊢[PRAAx] charCarriesUnits χ q t) :

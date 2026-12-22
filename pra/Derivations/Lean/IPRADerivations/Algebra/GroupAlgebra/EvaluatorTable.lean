@@ -300,6 +300,39 @@ theorem et_absorb_bit {a b T U S : PTm k} (hT : Γ ⊢[PRAAx] T ≐ eqb a b * U)
     (hS : Γ ⊢[PRAAx] S ≐ eqb a b) : Γ ⊢[PRAAx] T ≐ S * T :=
   hT.eqTrans ((et_bit_idem a b U).eqTrans (congrMul hS.eqSymm hT.eqSymm))
 
+/-- The residue part already includes the unit indicator used by the evaluator. -/
+abbrev charCarriesUnits (χ : PTm 2) (q t : PTm k) : Fm PTm k :=
+  Fm.all (lt (var 0) (Syn.shift q) ⟶
+    (inst2 χ (var 0) (Syn.shift t) ≐ inst2 gaUnitB (var 0) (Syn.shift q) * inst2 χ (var 0) (Syn.shift t)))
+
+private theorem unit_parts {a b r q : PTm k} (row : Γ ⊢[PRAAx] a + b ≐ eqb (gcd r q) one) :
+    Γ ⊢[PRAAx] (a ≐ inst2 gaUnitB r q * a) ⋏ (b ≐ inst2 gaUnitB r q * b) := by
+  rw [inst2_gaUnitB]
+  ipra_rcases Common.eqb_zero_or_one (gcd r q) one as h0 | h1 with [row]
+  · have z := row.eqTrans h0
+    exact .andI ((Common.add_eq_zero_left z).eqTrans (mul_eq_zero_of_left h0).eqSymm)
+      ((Common.add_eq_zero_right z).eqTrans (mul_eq_zero_of_left h0).eqSymm)
+  · exact .andI (mul_eq_of_left_one h1).eqSymm (mul_eq_of_left_one h1).eqSymm
+
+/-- When two rows partition the units, each row is unchanged by the unit indicator. -/
+theorem char_carries_units_of_partition (χp χm : PTm 2) {q t : PTm k}
+    (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift q) ⟶
+      (inst2 χp (var 0) (Syn.shift t) + inst2 χm (var 0) (Syn.shift t) ≐
+        eqb (gcd (var 0) (Syn.shift q)) one))) :
+    Γ ⊢[PRAAx] charCarriesUnits χp q t ⋏ charCarriesUnits χm q t := by
+  have parts := unit_parts (h.allOpen.wk.impE Prf.hyp0)
+  exact .andI (.allI (.impI parts.andE₁)) (.allI (.impI parts.andE₂))
+
+/-- If `χ(c, t) = S(c, q) · χ(c, t)` for all `c < q`, then
+`Σ_{c<q} S(c, q) χ(c, t) = Σ_{c<q} χ(c, t)`. -/
+theorem unit_absorb (χ : PTm 2) {q t : PTm k}
+    (hu : Γ ⊢[PRAAx] charCarriesUnits χ q t) :
+    Γ ⊢[PRAAx] ap2 (sumF (gaEvB gaUnitB χ)) q (pairT q t) ≐ ap2 (sumF χ) q t := by
+  refine sum_congr_bounded (gaEvB gaUnitB χ) χ (pairT q t) t q (.allI (.impI ?_))
+  rw [shift_pairT]
+  exact (gev_ev_at gaUnitB χ (var 0) (Syn.shift q) (Syn.shift t)).eqTrans
+    (Prf.impE hu.allOpen.wk Prf.hyp0).eqSymm
+
 /-- `S(c)² = S(c)`. -/
 theorem et_unit_sq (c q : PTm k) : Γ ⊢[PRAAx] inst2 gaUnitB c q * inst2 gaUnitB c q ≐ inst2 gaUnitB c q :=
   (congrMul (et_unit_at c q) (et_unit_at c q)).eqTrans ((et_bit_sq (gcd c q) (succ zero)).eqTrans (et_unit_at c q).eqSymm)
@@ -593,11 +626,9 @@ theorem et_tab_unit_mass (W : PTm 2) {N q y : PTm k} (hq : Γ ⊢[PRAAx] le (suc
 
 /-- `Σ_{c<q} S(c)² = φ(q)`. -/
 theorem et_unit_sq_mass (q : PTm k) :
-    Γ ⊢[PRAAx] ap2 (sumF (gaEvB gaUnitB gaUnitB)) q (pairT q q) ≐ Totient.phi q := by
-  refine (sum_congr_bounded (gaEvB gaUnitB gaUnitB) gaUnitB (pairT q q) q q (.allI (.impI ?_))).eqTrans
+    Γ ⊢[PRAAx] ap2 (sumF (gaEvB gaUnitB gaUnitB)) q (pairT q q) ≐ Totient.phi q :=
+  (unit_absorb gaUnitB (q := q) (t := q) (.allI (.impI (et_unit_sq _ _).eqSymm))).eqTrans
     (ga_unit_mass q)
-  rw [shift_pairT]
-  exact (gev_ev_at gaUnitB gaUnitB (var 0) (Syn.shift q) (Syn.shift q)).eqTrans (et_unit_sq (var 0) (Syn.shift q))
 
 /-- Target 4, positive part: at the principal character (`χ⁺ = S`, `χ⁻ = 0`, `t = q`),
 `evP (Ũ⁺, Ũ⁻) = b q φ(q) · ΣA + (b φ(q) N W(N, y)) · φ(q)`. -/
