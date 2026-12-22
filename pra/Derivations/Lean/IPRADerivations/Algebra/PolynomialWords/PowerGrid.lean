@@ -92,12 +92,15 @@ def monomial (f : PTm 2) : PTm 2 :=
 def value (f : PTm 2) (N x z : PTm n) := ap2 (sumF (monomial f)) N (pairT z x)
 ipra_subst value []
 
-theorem monomial_at (f : PTm 2) (p t x j : PTm n) :
-    Γ ⊢[PRAAx] inst2 (monomial f) j (pairT (pw p t) x) ≐ inst2 f j x * pw p (t*j) := by
-  refine Prf.eqTrans (t := inst2 f j x * pw (pw p t) j) ?_
-    (congrMul (.eqRefl _) (pw_pow _ _ _))
+/-- A monomial can be evaluated at any natural argument. -/
+theorem monomial_value (f : PTm 2) (x z i : PTm n) :
+    Γ ⊢[PRAAx] inst2 (monomial f) i (pairT z x) ≐ inst2 f i x * pw z i := by
   ipra_eval [monomial]
-  exact congrMul (congrInst2 f (.eqRefl j) (snd_pair _ _)) (.eqRefl _)
+  exact congrMul (congrInst2 f (.eqRefl i) (snd_pair _ _)) (.eqRefl _)
+
+theorem monomial_at (f : PTm 2) (p t x j : PTm n) :
+    Γ ⊢[PRAAx] inst2 (monomial f) j (pairT (pw p t) x) ≐ inst2 f j x * pw p (t*j) :=
+  (monomial_value f x (pw p t) j).eqTrans (congrMul (.eqRefl _) (pw_pow _ _ _))
 
 /-- The precision of the test at column `i` in row `t`. -/
 def digits (N t i : PTm n) := monus t (weight N i)
@@ -264,6 +267,7 @@ theorem separate (f g : PTm 2) (p k N x y j : PTm n)
   ipra_rw [depth_zero] at e
   exact separate_triangular f g p k N x y j hp hj e
 
+#print axioms monomial_value
 #print axioms separate_triangular
 #print axioms separate
 

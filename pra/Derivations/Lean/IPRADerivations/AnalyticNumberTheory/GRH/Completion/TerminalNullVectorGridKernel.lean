@@ -51,9 +51,8 @@ theorem evaluated_at (w : PTm 2) (A : PTm 3) (i j x z : PTm n) :
     (congrAp2 powF (.eqRefl j) (fst_pair _ _))
 
 theorem power_term_at (f : PTm 2) (i x z : PTm n) :
-    Γ ⊢[PRAAx] inst2 (monomial f) i (pairT z x) ≐ inst2 f i x * pw z i := by
-  ipra_eval [monomial]
-  exact congrMul (congrInst2 f (.eqRefl i) (snd_pair _ _)) (.eqRefl _)
+    Γ ⊢[PRAAx] inst2 (monomial f) i (pairT z x) ≐ inst2 f i x * pw z i :=
+  LeanProofs.IPRA.Algebra.PolynomialWords.PowerGrid.monomial_value f x z i
 
 #print axioms kernel_at
 #print axioms read_row

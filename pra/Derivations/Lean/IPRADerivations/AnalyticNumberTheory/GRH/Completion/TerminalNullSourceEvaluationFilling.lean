@@ -33,10 +33,7 @@ open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem monomial_at (f : PTm 2) (x z i : PTm n) :
-    Γ ⊢[PRAAx] inst2 (VectorGrid.monomial f) i (pairT z x) ≐ inst2 f i x * pw z i := by
-  ipra_eval [VectorGrid.monomial]
-  exact congrMul (congrInst2 f (.eqRefl i) (snd_pair _ _)) (.eqRefl _)
+alias monomial_at := LeanProofs.IPRA.Algebra.PolynomialWords.PowerGrid.monomial_value
 
 theorem embedded_at (f : PTm 2) (i x : PTm n) :
     inst2 (RationalGaussianRealPart.embedBody (natCode f)) i x = embed (natCode (inst2 f i x)) := by

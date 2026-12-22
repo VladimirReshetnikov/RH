@@ -22,10 +22,7 @@ open Primes (prime)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem grid_monomial (f : PTm 2) (x z j : PTm n) :
-    Γ ⊢[PRAAx] inst2 (VectorGrid.monomial f) j (pairT z x) ≐ inst2 f j x * pw z j := by
-  ipra_eval [VectorGrid.monomial]
-  exact congrMul (congrInst2 f (.eqRefl j) (snd_pair _ _)) (.eqRefl _)
+alias grid_monomial := LeanProofs.IPRA.Algebra.PolynomialWords.PowerGrid.monomial_value
 
 theorem collect (f : PTm 2) (q F P l z J R x : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     (hl : Γ ⊢[PRAAx] lt l F) (h : Γ ⊢[PRAAx] bounded P R) (hJ : Γ ⊢[PRAAx] lt R J)
