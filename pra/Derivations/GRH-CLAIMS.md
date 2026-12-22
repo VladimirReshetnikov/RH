@@ -8889,6 +8889,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/OrdinaryDominantCutoff`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryDominantCutoff.lean) | Require the first coordinate to exceed every unary primitive recursive term in the second and preserve this property in the generated model. |
 | [`GRH/Completion/OrdinaryCofinalSamples`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryCofinalSamples.lean) | Obtain iPRA derivability of ordinary RH from samples only at these cutoffs, eliminating all separate standard cases. |
 | [`GRH/Completion/OrdinaryQueryScalarModels`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryScalarModels.lean) | `rh_of_scalar_at_cutoff` needs only `scalarModels cutoff`. The generated-model scalar inequality remains open. |
+| [`GRH/Completion/OrdinaryQueryScaleFree`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryScaleFree.lean) | `rh_of_scale_free_at_cutoff` needs one fixed scalar row. `scale_free_of_models` obtains it from the earlier choice of a positive scale. The estimate remains open. |
+| [`GRH/Completion/OrdinaryQuerySingleWindow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySingleWindow.lean) | `rh_of_single_window_at_cutoff` reduces ordinary RH to a difference of two remainders of the same progression with center zero. The estimate remains open. |
 | [`GRH/Completion/OrdinaryQuerySignedModels`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySignedModels.lean) | `rh_of_signed_prime_at_cutoff` needs one signed comparison with `32/3` loss units. `signed_mesh_of_scalar` pays for any scheduled mesh from ten units at the original observations. |
 | [`GRH/Completion/OrdinaryQueryDeterminant`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDeterminant.lean) | `signed_models_of_witnesses` obtains the signed estimate from either the direct product or a corrected rational norm. `rh_of_determinant_at_cutoff` needs such witnesses only at the original cutoff. Their existence remains open. |
 | [`GRH/Completion/OrdinaryQueryDeterminantCases`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDeterminantCases.lean) | Derive ordinary RH from iPRA proofs of two finite disjunctions of direct or corrected determinant tests with explicit query thresholds. Each branch chooses its own positive scale and repetition count. |
@@ -11207,6 +11209,29 @@ requires no second proof of a scalar inequality.
 takes `scalarModels cutoff`. This is a statement for every generated
 arithmetic model and every point satisfying the domination and guard
 conditions. The logarithm scale may vary with the model and point.
+
+Two sufficient bounds now avoid this choice. Each requires **one fixed
+inequality** in every generated model at every point satisfying the
+same hypotheses. Both use `eventual_of_near_models` to pass from the
+near estimate to a uniform threshold.
+
+* [Use the maximum logarithm ratio](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryScaleFree.lean).
+  For near scale `a`, use numerator `a^25` and denominator one in the
+  eleven-unit comparison. The earlier numerator `b` and denominator `d`
+  satisfy `b ≤ a^25 d`. Raise to the fourth power, enlarge the allowance
+  and cancel `d^4`. This direction lets any proof using the weight base
+  supply the fixed comparison.
+* [Use one progression](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySingleWindow.lean).
+  Select the far cutoff `Y` with weights `1` and `0` in the paired window.
+  Write `E(j)` for the signed smoothed remainder of the left progression
+  at cutoff `j` with center zero, `n` for the near cutoff and `m` for its
+  rank. Prove `m (E(n) − E(Y)) + 1 ≤ a^107`. The formal inequality clears
+  both positive denominators. A common center cancels since the two
+  observations share a factorial horizon. The reserved unit pays for the
+  selected far remainder. The right source is still used to produce the
+  window, but its prime sum has coefficient zero in the estimate.
+
+Neither reduction proves the required prime bound.
 
 The [comparison with the OpenAI proof](RH-PRIME-BANDS.md) describes
 an alternative starting at the finite root cut. On a finite list
