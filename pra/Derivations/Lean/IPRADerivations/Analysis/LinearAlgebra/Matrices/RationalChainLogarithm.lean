@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalChainMultiplier
 import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.RationalLogarithmFactors
-import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.RationalLogarithmPower
+import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.RationalLogarithmCappedPower
 
 /-! # Archimedean bound for the full chain multiplier -/
 

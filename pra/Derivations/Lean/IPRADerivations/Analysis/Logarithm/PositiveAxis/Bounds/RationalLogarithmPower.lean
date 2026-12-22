@@ -19,19 +19,12 @@ open GaussianRationalMetric (comparison_to_cleared)
 open RationalAbsoluteProduct (le_abs)
 open RationalArgmin (rationalLE denominator_positive transitive)
 open RationalArithmetic (multiply)
-open RationalPrimeValuation (nonzero nonzero_power)
+open RationalPrimeValuation (nonzero)
 open RationalRepresentations (represents_self)
+open RationalScalarPowerGaussianEmbedding renaming power → scalarPower
 open RationalSupMetric (numeratorOf denominatorOf)
-open private cap from IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.RationalLogarithmPair
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {x y c D k : PTm n} {a b : ZT n}
-
-theorem under_scalar_power (k : PTm n) (hd : Γ ⊢[PRAAx] le one D)
-    (hx : Γ ⊢[PRAAx] under (zabs (numeratorOf x)) (denominatorOf x) D a) :
-    let q := RationalScalarPowerGaussianEmbedding.power x k
-    Γ ⊢[PRAAx] under (zabs (numeratorOf q)) (denominatorOf q) D (ZT.ofNat k*a) :=
-  rational_under _ _ _ _ _ (nonzero_power k hx.andE₁.andE₁)
-    (cap x k) (power k hd hx)
 
 theorem under_abs_le (nz : Γ ⊢[PRAAx] nonzero c)
     (bound : Γ ⊢[PRAAx] rationalLE (scalarAbs c) x)
@@ -43,19 +36,14 @@ theorem under_abs_le (nz : Γ ⊢[PRAAx] nonzero c)
   exact under_mono (.andI nz (denominator_positive c)) hx (le_congr (mul_comm _ _) (mul_comm _ _) h)
 
 theorem under_power_majorant (hd : Γ ⊢[PRAAx] le one D) (nz : Γ ⊢[PRAAx] nonzero c)
-    (bound : Γ ⊢[PRAAx] rationalLE (scalarAbs c) (RationalScalarPowerGaussianEmbedding.power x k))
+    (bound : Γ ⊢[PRAAx] rationalLE (scalarAbs c) (scalarPower x k))
     (hx : Γ ⊢[PRAAx] under (zabs (numeratorOf x)) (denominatorOf x) D a)
     (hy : Γ ⊢[PRAAx] under (zabs (numeratorOf y)) (denominatorOf y) D b) :
-    let q := multiply c (RationalScalarPowerGaussianEmbedding.power y k)
+    let q := multiply c (scalarPower y k)
     Γ ⊢[PRAAx] under (zabs (numeratorOf q)) (denominatorOf q) D (ZT.ofNat k*(a+b)) := by
   have h := under_abs_le nz bound (under_scalar_power k hd hx)
-  refine under_congr hd (.eqRefl _) (.eqRefl _) (.eqRefl _) ?_
-    (under_multiply hd h (under_scalar_power k hd hy))
-  apply ZT.derive
-  simp only [ZT.toZ_mul,ZT.toZ_add]
-  ring
+  exact under_weaken hd (under_multiply hd h (under_scalar_power k hd hy)) (by ipra_zle 0)
 
-#print axioms under_scalar_power
 #print axioms under_abs_le
 #print axioms under_power_majorant
 
