@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.ResidueMasks
 import IPRADerivations.Core.EvalTactics
 import IPRADerivations.Foundations.GcdSubstitution
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalOriginalPrimeGain
@@ -65,11 +66,8 @@ def localSum (N z Y τ : PTm n) :=
 
 ipra_subst localSum [subst_binaryLength,subst_placeData]
 
-/-- Reading the exact unit class modulo the field conductor. The
-class-one mask tests the same class through reduction to the
-original modulus. -/
-def unitMask (Q τ : PTm n) := eqb (gcd τ Q) one
-def classOneMask (q τ : PTm n) := eqb (rem τ q) (rem one q)
+export LeanProofs.IPRA.AnalyticNumberTheory.ResidueMasks
+  (unitMask classOneMask subst_unitMask subst_classOneMask)
 
 /-- The class-one place contribution, including its unit mask. -/
 def aBody : PTm 2 :=
@@ -113,11 +111,6 @@ private theorem local_zero_after_far (d p Q places x N b Y τ : PTm n)
     (power_term_at (Γ := Γ.map Fm.shift) (Syn.shift d) (Syn.shift p) (var 0) (Syn.shift Q)
       (Syn.shift places) (Syn.shift x) (Syn.shift N) (Syn.shift b) (Syn.shift Y) (Syn.shift τ)).eqTrans
       (TerminalOriginalPrimeGain.zero_after_far _ _ _ _ _ _ _ _ _ _ hQ hp hx hN hb div hY large)
-
-private theorem subst_unitMask {m : ℕ} (σ : Fin n → PTm m) (Q τ : PTm n) :
-    Syn.subst σ (unitMask Q τ) = unitMask (Syn.subst σ Q) (Syn.subst σ τ) := by
-  simp only [unitMask,subst_eqb,subst_gcd,PTm.subst_succ,PTm.subst_zero,one]
-ipra_subst classOneMask [rem,subst_ap2]
 
 theorem a_body_at (d p q Q places x N b τ : PTm n) :
     Γ ⊢[PRAAx] inst2 aBody τ (pairT (data d p Q places x N b) (pairT q (x*b))) ≐

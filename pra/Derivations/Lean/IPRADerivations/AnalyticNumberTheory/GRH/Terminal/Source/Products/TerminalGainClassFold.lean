@@ -52,14 +52,7 @@ theorem body_at (restrict near : Bool) (s : SourceData) (h : PTm 2) (j y z : PTm
   ipra_congr (weighted restrict near s h (var 0) (var 1) (var 2) : PTm 3)
     with [.eqRefl j,fst_pair y z,snd_pair y z] using [subst_weighted]
 
-def unitRows (q Q : PTm n) : Fm PTm n :=
-  .all ((rem (var 0) (Syn.shift q) ≐ rem one (Syn.shift q)) ⟶ gcd (var 0) (Syn.shift Q) ≐ one)
-
-theorem subst_unitRows {m : ℕ} (σ : Fin n → PTm m) (q Q : PTm n) :
-    (unitRows q Q).subst σ = unitRows (Syn.subst σ q) (Syn.subst σ Q) := by
-  simp only [unitRows,Fm.subst_all,Fm.subst_imp,Fm.subst_eq,Syn.subst_shift,Syn.shift_subst,
-    TerminalGainPartnerCount.subst_gcd,rem,subst_ap2,Syn.subst_var,Syn.up_zero,one,PTm.subst_succ,PTm.subst_zero]
-  rfl
+export LeanProofs.IPRA.AnalyticNumberTheory.ResidueMasks (unitRows subst_unitRows)
 
 private theorem subst_members {m : ℕ} (σ : Fin n → PTm m) (q Q places : PTm n) :
     (members q Q places).subst σ = members (Syn.subst σ q) (Syn.subst σ Q) (Syn.subst σ places) := by
@@ -100,10 +93,7 @@ private theorem row_balance (s : SourceData) (h : PTm 2) (c j y z : PTm n)
   have fibre := TerminalGainClassCount.count q Q c (le_trans (le_succ_self two) hq) read units
   have unit : Γ ⊢[PRAAx] (rem j q ≐ rem one q) ⟶ gcd j Q ≐ one := by
     change Γ ⊢[PRAAx] unitRows q Q at units
-    have instanceAt := units.allE j
-    simpa only [unitRows,Fm.subst_imp,Fm.subst_eq,rem,subst_ap2,
-      TerminalGainPartnerCount.subst_gcd,Syn.subst_inst_shift,Syn.inst_zero,
-      Syn.subst_var,one,PTm.subst_succ,PTm.subst_zero] using instanceAt
+    ipra_elim units at j using [unitRows,rem,subst_ap2,↓Gcd.subst_gcd]
   have row := TerminalGainClassBalance.balance d q Q j (scalarAt s.places y) x N b
     hq hQ hdiv hx hN hb divB unit injective selectedRows
   have atClass : Γ ⊢[PRAAx] A+C*(l*u) ≐ F*c := row.eqTrans (congrMul (.eqRefl F) fibre)

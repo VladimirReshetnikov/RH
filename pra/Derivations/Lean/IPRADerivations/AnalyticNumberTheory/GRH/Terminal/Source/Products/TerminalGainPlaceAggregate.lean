@@ -14,8 +14,9 @@ open TerminalOriginalPrimeExponent (SourceData)
 open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 open TerminalOriginalPrimeGain (selected)
 open TerminalOriginalPrimeGainSum
-  (aBody totalBody a_body_at total_body_at data subst_data localSum subst_localSum unitMask classOneMask)
-open TerminalOriginalGainTranspose (aParameters totalParameters a_at total_at aData gainData)
+  (aBody totalBody a_body_at total_body_at data subst_data localSum subst_localSum)
+open ResidueMasks (unitMask classOneMask subst_unitMask subst_classOneMask)
+open TerminalOriginalGainTranspose (aParameters totalParameters a_at total_at gainData)
 open TerminalGainPlaceColumn (value subst_value weights subst_weights as_dense)
 open PrimeRemainderPlaceWeights (placeWeight subst_placeWeight place_weight_bounds)
 
@@ -43,14 +44,10 @@ private theorem subst_orderAt {m : ℕ} (σ : Fin n → PTm m) (a : Bool) (s : S
   cases a <;> simp only [orderAt,Bool.false_eq_true,if_false,if_true,PTm.subst_mul,
     subst_scalarAt,subst_placeWeight,TerminalOriginalPrimeGainSum.subst_selected]
 
-private theorem subst_unitMask {m : ℕ} (σ : Fin n → PTm m) (Q τ : PTm n) :
-    Syn.subst σ (unitMask Q τ) = unitMask (Syn.subst σ Q) (Syn.subst σ τ) := by
-  simp only [unitMask,subst_eqb,gcd,subst_ex2,PTm.subst_succ,PTm.subst_zero,one]
-
 private theorem subst_placeMask {m : ℕ} (σ : Fin n → PTm m) (a : Bool) (s : SourceData) (τ y : PTm n) :
     Syn.subst σ (placeMask a s τ y) = placeMask a s (Syn.subst σ τ) (Syn.subst σ y) := by
   cases a <;> simp only [placeMask,Bool.false_eq_true,if_false,if_true,PTm.subst_mul,
-    subst_unitMask,TerminalOriginalPrimeGainSum.subst_classOneMask,subst_scalarAt]
+    subst_unitMask,subst_classOneMask,subst_scalarAt]
 
 private theorem order_le (a : Bool) (s : SourceData) (τ y : PTm n)
     (hQ : Γ ⊢[PRAAx] le one (scalarAt s.conductor y))

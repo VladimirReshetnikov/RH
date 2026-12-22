@@ -1,6 +1,6 @@
 # `AnalyticNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 491 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 493 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -45,6 +45,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`AnalyticNumberTheory/ModularArithmetic/Fermat`](ModularArithmetic/Fermat.lean) | [`von_mangoldt_totient_ipra_2026-11-15`](../../../../docs/proofs/analytic-number-theory/von_mangoldt_totient_ipra_2026-11-15/) | Fermat's little theorem `prime p → aᵖ ≡ a (mod p)` (the prime case of `thm:euler`), via the absorption identity `(j + 1) C(q + 1, j + 1) = (q + 1) C(q, j)`, `p ∣ C(p, k)` for `0 < k < p` (by Euclid's lemma), and the freshman's dream `(a + 1)ᵖ ≡ aᵖ + 1 (mod p)` |
 | [`AnalyticNumberTheory/ModularArithmetic/FactorialSteps`](ModularArithmetic/FactorialSteps.lean) | Arithmetic infrastructure | For a prime divisor p of m the shift m/p survives multiplication by (p−1)! modulo m. Compute the induced shift of the factorial divisibility test. |
 | [`AnalyticNumberTheory/ModularArithmetic/ReducedResidueSum`](ModularArithmetic/ReducedResidueSum.lean) | Arithmetic infrastructure | `label_bit` proves that each reduced residue label is a unit. `sum_labels` restricts a sum modulo `Q` to the `φ(Q)` labels if the summand vanishes on nonunits. |
+| [`AnalyticNumberTheory/ModularArithmetic/ResidueMasks`](ModularArithmetic/ResidueMasks.lean) | Residue classes | `unitMask` tests coprimality and `classOneMask` compares a residue with the residue of one. `unitRows` asserts that every member of this class is a unit for a second modulus. |
+| [`AnalyticNumberTheory/ModularArithmetic/ClassOneCount`](ModularArithmetic/ClassOneCount.lean) | Residue classes | For `q ≥ 2` and `D = cq`, `class_count_le` bounds the number of units in class one by `c`. `count` gives equality if each representative is a unit, which `unit_of_power` guarantees when `D ∣ q^k`. |
 | [`AnalyticNumberTheory/ModularArithmetic/OppositeResidueLists`](ModularArithmetic/OppositeResidueLists.lean) | Residue classes | For `q ≥ 3` and a list in class `−1`, `opposite_labels` excludes class one at one endpoint and membership at the opposite endpoint. The list may repeat entries. |
 | [`AnalyticNumberTheory/ModularArithmetic/PrimitiveLog`](ModularArithmetic/PrimitiveLog.lean) | Arithmetic infrastructure | Invert the permutation of nonzero residues by primitive powers. |
 | [`AnalyticNumberTheory/ModularArithmetic/PrimitiveQuarter`](ModularArithmetic/PrimitiveQuarter.lean) | Arithmetic infrastructure | Compute a fourth root of unity at prime-power precision using the primitive Teichmüller lift. |

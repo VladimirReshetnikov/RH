@@ -14,7 +14,8 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open LeanProofs.IPRA.SumTactics (sum_const_of)
 open TerminalOriginalPrimeGain (selected partnerAt)
-open TerminalOriginalPrimeGainSum (unitMask classOneMask subst_classOneMask subst_selected)
+open TerminalOriginalPrimeGainSum (subst_selected)
+open ResidueMasks (unitMask classOneMask subst_unitMask subst_classOneMask)
 open TerminalGainPlaceMembership (distinct visit visit_at exact_count)
 open TerminalGainPartnerCount (cell subst_cell data subst_data body_at)
 
@@ -37,9 +38,7 @@ private theorem matrix_at (q Q j places τ i : PTm n) :
 
 def mask (q Q τ : PTm n) := unitMask Q τ*classOneMask q τ
 
-private theorem subst_mask {m : ℕ} (σ : Fin n → PTm m) (q Q τ : PTm n) :
-    Syn.subst σ (mask q Q τ) = mask (Syn.subst σ q) (Syn.subst σ Q) (Syn.subst σ τ) := by
-  simp only [mask,subst_classOneMask,unitMask,gcd,subst_ex2,subst_eqb,PTm.subst_mul,PTm.subst_succ,PTm.subst_zero,one]
+ipra_subst mask [subst_unitMask,subst_classOneMask]
 
 private theorem subst_partner {m : ℕ} (σ : Fin n → PTm m) (Q j τ : PTm n) :
     Syn.subst σ (partnerAt Q j τ) = partnerAt (Syn.subst σ Q) (Syn.subst σ j) (Syn.subst σ τ) := by

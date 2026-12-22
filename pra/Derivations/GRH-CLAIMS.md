@@ -2298,7 +2298,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Terminal/Source/Products/TerminalGainPlaceColumn`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalGainPlaceColumn.lean) | Read an original place column as a dense harmonic Mangoldt sum. |
 | [`GRH/Terminal/Source/Products/TerminalGainPlaceAggregate`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalGainPlaceAggregate.lean) | Express the supported positive numerator as a scaled sum over the two dense place families. |
 | [`GRH/Terminal/Source/Products/TerminalGainPartnerClass`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalGainPartnerClass.lean) | Characterize the class-one condition after applying the original partner action. |
-| [`GRH/Terminal/Source/Products/TerminalGainConductorUnits`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalGainConductorUnits.lean) | Lift a unit at the modulus to the arithmetic conductor used in the gain. |
+| [`GRH/Terminal/Source/Products/TerminalGainConductorUnits`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalGainConductorUnits.lean) | Show that the arithmetic conductor divides a power of the modulus and apply `ClassOneCount.unit_of_power` to lift class one. |
 | [`GRH/Terminal/Source/Products/TerminalGainPartnerMatch`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalGainPartnerMatch.lean) | Identify the unique partner address contributing at a marked place. |
 | [`Foundations/SequenceMembership`](Lean/IPRADerivations/Foundations/SequenceMembership.lean) | For any coded sequence, `selected_at` marks a matching entry and `count_zero` rules out all occurrences when every entry misses. For distinct entries, `exact_count` identifies the occurrence sum with the membership bit. |
 | [`GRH/Terminal/Source/Products/TerminalGainPlaceCorrection`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalGainPlaceCorrection.lean) | Split each local contribution into its far value and the nonnegative correction for selected partners. |
@@ -2306,7 +2306,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Terminal/Source/Products/TerminalGainSelectedCount`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalGainSelectedCount.lean) | Compute the selected class-one multiplicity as the list length times the class-one indicator. |
 | [`GRH/Terminal/Source/Products/TerminalGainDirectionCount`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalGainDirectionCount.lean) | Count the selected places within the full unit sum using distinctness and the source guards. |
 | [`GRH/Terminal/Source/Products/TerminalGainDirectionWeights`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalGainDirectionWeights.lean) | Sum a function of the two place weights over the full unit list, separating the selected and complementary terms. |
-| [`GRH/Terminal/Source/Products/TerminalGainClassCount`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalGainClassCount.lean) | Count the class-one units by blocks under the conductor lift. |
+| [`GRH/Terminal/Source/Products/TerminalGainClassCount`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalGainClassCount.lean) | Reexport the class-one count and its summands from `ClassOneCount` under the original gain names. |
 | [`GRH/Terminal/Source/Products/TerminalGainClassBalance`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalGainClassBalance.lean) | Split the original class-one place fold at each dense index into the far baseline and selected correction. |
 | [`GRH/Terminal/Source/Products/TerminalGainClassKernel`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalGainClassKernel.lean) | Evaluate the two class-one smoothing kernels on their own denominators using the original prime logarithm. |
 | [`GRH/Terminal/Source/Products/TerminalGainClassExchange`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalGainClassExchange.lean) | Exchange the original class-one place fold with the dense prime indices. |
@@ -5178,6 +5178,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullCouplingThetaSum`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSum.lean) | Apply the filtered sum identity to a row that reads the selected tag, weighting the original indices by their test bits. |
 | [`Foundations/FilteredSequenceSum`](Lean/IPRADerivations/Foundations/FilteredSequenceSum.lean) | `sum_list` sums over the stored list of retained indices when the summand vanishes at rejected indices. The filter and the summand may use different parameters. |
 | [`AnalyticNumberTheory/ModularArithmetic/ReducedResidueSum`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/ReducedResidueSum.lean) | `label_bit` proves that each reduced residue label is a unit. `sum_labels` restricts a sum modulo `Q` to the `φ(Q)` labels if the summand vanishes on nonunits. |
+| [`AnalyticNumberTheory/ModularArithmetic/ResidueMasks`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/ResidueMasks.lean) | `unitMask` tests coprimality and `classOneMask` compares a residue with the residue of one. `unitRows` asserts that every member of this class is a unit for a second modulus. |
+| [`AnalyticNumberTheory/ModularArithmetic/ClassOneCount`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/ClassOneCount.lean) | For `q ≥ 2` and `D = cq`, `class_count_le` bounds the number of units in class one by `c`. `count` gives equality if each representative is a unit, which `unit_of_power` guarantees when `D ∣ q^k`. |
 | [`AnalyticNumberTheory/ModularArithmetic/OppositeResidueLists`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/OppositeResidueLists.lean) | For `q ≥ 3` and a list in class `−1`, `opposite_labels` excludes class one at one endpoint and membership at the opposite endpoint. The list may repeat entries. |
 | [`GRH/Completion/TerminalNullCouplingSourceWordsCongr`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingSourceWordsCongr.lean) | Show that the source polynomial depends only on the used prefixes of the lists. |
 | [`GRH/Completion/TerminalNullCouplingThetaContribution`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaContribution.lean) | Evaluate one coordinate of the weighted ordered product and its source multiplicity. |
@@ -12049,6 +12051,19 @@ One can always take `j₀ = r` and `U = X`. A smaller cutoff or a usable
 estimate of the collision sum needs its own proof. This comparison
 retains the degree, word and coefficient hypotheses of the recorded
 product bound.
+
+#### Counting units in the class of one
+
+The [two indicators](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/ResidueMasks.lean) test `gcd(j,D) = 1` and
+`j mod q = 1 mod q`. Write `C₁` for the number of `j < D` passing
+both tests. For `q ≥ 2` and `D = cq`, each block of length `q` contains
+one representative of the second test. Hence
+[`class_count_le`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/ClassOneCount.lean) gives `C₁ ≤ c`.
+
+If every representative of class one is a unit modulo `D`, then
+`C₁ = c`. Divisibility `D ∣ q^k` suffices for this unit condition.
+The [conductor calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalGainConductorUnits.lean) supplies such a power for
+its modulus. The [original count names](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalGainClassCount.lean) remain available.
 
 #### One coordinate at one precision
 

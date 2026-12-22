@@ -16,8 +16,8 @@ open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open TerminalGainPlaceArithmetic (denseTerm)
 open TerminalGainPlaceFold (subst_denseTerm)
 open TerminalGainPlaceCorrection (farValue correction row_balance)
-open TerminalOriginalPrimeGain (selected partnerAt)
-open TerminalOriginalPrimeGainSum (unitMask classOneMask)
+open TerminalOriginalPrimeGain (selected)
+open ResidueMasks (unitMask classOneMask subst_unitMask subst_classOneMask)
 open TerminalGainPlaceMembership (distinct)
 open TerminalGainSelectedCount (members)
 
@@ -31,11 +31,7 @@ ipra_subst data [TerminalGainPartnerCount.subst_data]
 def term (d q Q j places x N b τ : PTm n) :=
   (unitMask Q τ*classOneMask q τ)*denseTerm d Q places x N b (x*b) τ j
 
-private theorem subst_unitMask {m : ℕ} (σ : Fin n → PTm m) (Q τ : PTm n) :
-    Syn.subst σ (unitMask Q τ) = unitMask (Syn.subst σ Q) (Syn.subst σ τ) := by
-  simp only [unitMask,TerminalGainPartnerCount.subst_gcd,subst_eqb,PTm.subst_succ,PTm.subst_zero,one]
-
-ipra_subst term [subst_unitMask,TerminalOriginalPrimeGainSum.subst_classOneMask,subst_denseTerm]
+ipra_subst term [subst_unitMask,subst_classOneMask,subst_denseTerm]
 
 private def readTerm (τ z : PTm n) :=
   let v := fstT z
@@ -57,7 +53,7 @@ theorem body_at (d q Q j places x N b τ : PTm n) :
   ipra_pair_simp
 
 open LeanProofs.IPRA.Analysis.Products (fact)
-open PrimeRemainderPlaceWeights (offWeight subst_offWeight)
+open PrimeRemainderPlaceWeights (subst_offWeight)
 open TerminalGainPlaceCorrection (clipped nearValue)
 
 ipra_subst clipped [subst_inst2,quo,subst_ap2]

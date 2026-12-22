@@ -2,7 +2,6 @@ import IPRADerivations.Foundations.GcdSubstitution
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalGainPartnerMatch
 import IPRADerivations.Core.EvalTactics
 import IPRADerivations.Foundations.SingleIndexSums
-import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.EulerProduct
 
 /-! Count the single source coordinate that takes the selected
 place's marking under the actual partner action. -/
@@ -13,21 +12,16 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalGainPartnerCount
 
 open_ipra
 open LeanProofs.IPRA.Foundations.SingleIndexSums (single_sum)
-open LeanProofs.IPRA.AnalyticNumberTheory.EulerProduct (eqb_comm')
 open TerminalGainPartnerUnit (factor)
 open TerminalGainPartnerMatch (preimage preimage_range marked_hit)
-open TerminalOriginalPrimeGainSum (unitMask classOneMask subst_classOneMask)
+open ResidueMasks (unitMask classOneMask subst_unitMask subst_classOneMask)
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerResidue (res inv bC bS bT)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 export LeanProofs.IPRA.Foundations.GcdSubstitution (subst_gcd)
 
-theorem shift_unit_lift (q Q j : PTm n) (h : Γ ⊢[PRAAx] (rem j q ≐ rem one q) ⟶ gcd j Q ≐ one) :
-    Γ.map Fm.shift ⊢[PRAAx] (rem (Syn.shift j) (Syn.shift q) ≐ rem one (Syn.shift q)) ⟶
-      gcd (Syn.shift j) (Syn.shift Q) ≐ one := by
-  simpa only [Fm.shift,Syn.shift,Fm.subst_imp,Fm.subst_eq,rem,subst_ap2,subst_gcd,
-    one,PTm.subst_succ,PTm.subst_zero] using h.shift
+export LeanProofs.IPRA.AnalyticNumberTheory.ResidueMasks (shift_unit_lift)
 
 private theorem subst_factor {m : ℕ} (σ : Fin n → PTm m) (Q j : PTm n) :
     Syn.subst σ (factor Q j) = factor (Syn.subst σ Q) (Syn.subst σ j) := by
@@ -39,10 +33,6 @@ private theorem subst_preimage {m : ℕ} (σ : Fin n → PTm m) (Q j r : PTm n) 
   simp only [preimage,res,inv,bC,bS,bT,rem,subst_ap2,PTm.subst_add,PTm.subst_mul,
     PTm.subst_monus,PTm.subst_pred,subst_eqb,gcd,subst_ex2,Bezout.subst_cur,
     PTm.subst_succ,PTm.subst_zero,subst_factor]
-
-private theorem subst_unitMask {m : ℕ} (σ : Fin n → PTm m) (Q τ : PTm n) :
-    Syn.subst σ (unitMask Q τ) = unitMask (Syn.subst σ Q) (Syn.subst σ τ) := by
-  simp only [unitMask,gcd,subst_ex2,subst_eqb,PTm.subst_succ,PTm.subst_zero,one]
 
 def cell (q Q j τ r : PTm n) :=
   (unitMask Q τ*classOneMask q τ)*eqb (rem (τ*factor Q j) Q) r
@@ -81,7 +71,7 @@ theorem count (q Q j r : PTm n)
   ipra_scope i _ _ shifting [q,Q,j,r]
   have marked := marked_hit q' Q' j' i r' hq hQ div τRange hr lift.wk coprime.wk minus
   refine (body_at q' Q' j' i r').eqTrans (marked.eqTrans ((mul_comm _ _).eqTrans ?_))
-  exact congrMul (eqb_comm' _ _) (.eqRefl _)
+  exact congrMul (eqb_comm _ _) (.eqRefl _)
 
 #print axioms count
 
