@@ -59,7 +59,11 @@ at the right. They cancel in the signed difference, and each remaining sum
 is at most `B`. The same argument covers both zero and positive starts.
 The [smoothing estimate](../../DirichletCharacters/Real/QuadraticSmoothingAbel.lean)
 therefore needs no special hypothesis at zero. For disjoint bit rows,
-`real_char_count_bound` also gives `2B ≤ q`.
+`real_char_count_bound` also gives `2B ≤ q`. When the rows partition the
+units, [the exact count](../../DirichletCharacters/Real/RealCharPeriod.lean)
+is `B = φ(q)/2`. The [generated real table](Tables/GeneratedRealCharacterMargin.lean)
+therefore admits any scale `L ≥ B+1`. The exact sum is at least `3/(8L)`
+for `Y ≥ 4L²`, and the dyadic table retains `23/(64L)` for `2^K ≥ 64LY`.
 
 For a nonincreasing weight `G`, [Abel summation](../../DirichletCharacters/WeightedCharacterWindows.lean)
 gives the bound `B · G(s)` for any window starting at `s`. For the

@@ -15,7 +15,7 @@ open RawExponentTableProgram (rawDigit totientT subst_rawDigit subst_totientT)
 open RawCharacterVerifier (nonzeroT)
 open GeneratedRealCharacterDigits (squarePrincipal subst_squarePrincipal unit_exponent)
 open GeneratedRealSignBits (positive negative subst_positive subst_negative
-  positive_congr negative_congr signs_zero signs_one signs_negative signs_complement signed_mul)
+  positive_congr negative_congr signs_one signs_negative signs_complement signed_mul)
 open ChangedLevelExponentPacketValidity (source_support_at sourceDigit_read source_product_at)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -116,12 +116,24 @@ theorem signed_multiplicative (q o : PTm n) (hq : Γ ⊢[PRAAx] q ≐ succ (pred
   .andI (.allI (.allI (.impI (.impI (open_mul q o hq ho h).andE₁))))
     (.allI (.allI (.impI (.impI (open_mul q o hq ho h).andE₂))))
 
+private theorem signed_sum_at (q o r : PTm n) :
+    Γ ⊢[PRAAx] inst2 positiveBody r (pairT q o) + inst2 negativeBody r (pairT q o) ≐ nonzeroT (digit q o r) :=
+  (congrAdd (positive_at q o r) (negative_at q o r)).eqTrans (signs_complement _)
+
+/-- On a retained row the two sign bits partition the units. -/
+theorem signed_unit_partition (q o : PTm n) (ho : Γ ⊢[PRAAx] lt o (count q)) :
+    Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift q) ⟶
+      (inst2 positiveBody (var 0) (Syn.shift (pairT q o)) +
+        inst2 negativeBody (var 0) (Syn.shift (pairT q o)) ≐ eqb (gcd (var 0) (Syn.shift q)) one)) := by
+  ipra_enter [hi] with [ho] using [subst_pairT, subst_count]
+  exact (signed_sum_at (Syn.shift q) (Syn.shift o) (var 0)).eqTrans
+    (source_support_at (Syn.shift q) (Syn.shift o) (var 0) ho hi)
+
 theorem signed_disjoint (q o : PTm n) : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift q) ⟶
     le (inst2 positiveBody (var 0) (Syn.shift (pairT q o))+
       inst2 negativeBody (var 0) (Syn.shift (pairT q o))) one) := by
   ipra_enter [hi] using [subst_pairT]
-  exact le_congr ((congrAdd (positive_at (Syn.shift q) (Syn.shift o) (var 0))
-    (negative_at (Syn.shift q) (Syn.shift o) (var 0))).eqTrans (signs_complement _)).eqSymm
+  exact le_congr (signed_sum_at (Syn.shift q) (Syn.shift o) (var 0)).eqSymm
     (.eqRefl _) (Common.monus_le_self _ _)
 
 theorem digit_zero_of_nonunit (q o r : PTm n)
@@ -136,16 +148,14 @@ private theorem unit_carry_at (q o r : PTm n) (ho : Γ ⊢[PRAAx] lt o (count q)
     let u := inst2 gaUnitB r q
     Γ ⊢[PRAAx] (inst2 positiveBody r t ≐ u*inst2 positiveBody r t) ⋏
       (inst2 negativeBody r t ≐ u*inst2 negativeBody r t) := by
-  let u := inst2 gaUnitB r q
-  ipra_rcases eq_or_ne (gcd r q) one as h1 | hne with *
-  · have eq := (inst2_gaUnitB r q).symm ▸ eqb_of_eq h1
-    exact .andI (((congrMul eq (.eqRefl _)).eqTrans (one_mul _)).eqSymm)
-      (((congrMul eq (.eqRefl _)).eqTrans (one_mul _)).eqSymm)
-  · have tags := signs_zero (digit_zero_of_nonunit q o r ho hr hne)
-    have p0 := (positive_at q o r).eqTrans tags.andE₁
-    have m0 := (negative_at q o r).eqTrans tags.andE₂
-    exact .andI (p0.eqTrans (((congrMul (.eqRefl _) p0).eqTrans (mul_zero _)).eqSymm))
-      (m0.eqTrans (((congrMul (.eqRefl _) m0).eqTrans (mul_zero _)).eqSymm))
+  have row := (signed_sum_at q o r).eqTrans (source_support_at q o r ho hr)
+  dsimp only
+  rw [inst2_gaUnitB]
+  ipra_rcases Common.eqb_zero_or_one (gcd r q) one as h0 | h1 with [row]
+  · have z := row.eqTrans h0
+    exact .andI ((Common.add_eq_zero_left z).eqTrans (mul_eq_zero_of_left h0).eqSymm)
+      ((Common.add_eq_zero_right z).eqTrans (mul_eq_zero_of_left h0).eqSymm)
+  · exact .andI (mul_eq_of_left_one h1).eqSymm (mul_eq_of_left_one h1).eqSymm
 
 private abbrev carriesUnits (χ : PTm 2) (q t : PTm n) : Fm PTm n :=
   .all (lt (var 0) (Syn.shift q) ⟶

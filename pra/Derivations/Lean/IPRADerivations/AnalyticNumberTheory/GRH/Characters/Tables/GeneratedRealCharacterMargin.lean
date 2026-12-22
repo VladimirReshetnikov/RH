@@ -14,9 +14,29 @@ open LeanProofs.IPRA.Analysis
 open GeneratedExponentTables (count)
 open GeneratedRealCharacterDigits (squarePrincipal)
 open GeneratedRealCharacterTable (positiveBody negativeBody signed_multiplicative signed_identity
-  signed_negative_unit signed_disjoint signed_carries_units modulus_two_le)
+  signed_negative_unit signed_disjoint signed_unit_partition signed_carries_units modulus_two_le)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+/-- Each sign occurs `φ(q)/2` times, so the scale `L` can be as small as
+`1 + φ(q)/2` in both the cutoff and the margin. -/
+theorem reciprocal_margin_of_count (q o L Y : PTm n)
+    (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (ho : Γ ⊢[PRAAx] lt o (count q))
+    (hSquare : Γ ⊢[PRAAx] squarePrincipal q o)
+    (hL : Γ ⊢[PRAAx] le (succ (half (Totient.phi q))) L) (hY : Γ ⊢[PRAAx] le (num 4 * (L * L)) Y) :
+    let T := (reciprocalCharacter positiveBody negativeBody).sum Y (pairT Y (pairT q (pairT q o)))
+    Γ ⊢[PRAAx] le (num 3 * Products.fact Y + num 8 * L * T.neg) (num 8 * L * T.pos) := by
+  have mul := signed_multiplicative q o hq ho hSquare
+  have identity := signed_identity q o ho
+  have u := signed_negative_unit q o ho
+  have hq1 := Common.one_le_of_pos hq
+  have mean := real_char_period_cancel positiveBody negativeBody (modulus_two_le q o hq ho)
+    u.andE₂.andE₁ u.andE₁ (real_periodic_mul positiveBody negativeBody hq1 mul.andE₁ mul.andE₂)
+    u.andE₂.andE₂.andE₁ u.andE₂.andE₂.andE₂
+  have mass := real_char_count_eq_half_totient positiveBody negativeBody (signed_unit_partition q o ho) mean
+  exact real_char_finite_reciprocal_margin_of_count positiveBody negativeBody hq1 mul.andE₁ mul.andE₂
+    (signed_disjoint q o) identity.andE₁ identity.andE₂ mean
+    (le_congr (congrSucc mass).eqSymm (.eqRefl _) hL) hY
 
 /-- Apply the finite reciprocal margin at every admissible cutoff to
 the signed tables of the actual generated ordinal. -/
@@ -24,13 +44,23 @@ theorem reciprocal_margin (q o Y : PTm n)
     (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (ho : Γ ⊢[PRAAx] lt o (count q))
     (hSquare : Γ ⊢[PRAAx] squarePrincipal q o) (hY : Γ ⊢[PRAAx] le (num 4*(q*q)) Y) :
     let T := (reciprocalCharacter positiveBody negativeBody).sum Y (pairT Y (pairT q (pairT q o)))
-    Γ ⊢[PRAAx] le (num 3*Products.fact Y+num 8*q*T.neg) (num 8*q*T.pos) := by
-  have mul := signed_multiplicative q o hq ho hSquare
-  have identity := signed_identity q o ho
-  have u := signed_negative_unit q o ho
-  exact real_char_finite_reciprocal_margin positiveBody negativeBody (modulus_two_le q o hq ho)
-    mul.andE₁ mul.andE₂ (signed_disjoint q o) identity.andE₁ identity.andE₂
-    u.andE₂.andE₁ u.andE₁ u.andE₂.andE₂.andE₁ u.andE₂.andE₂.andE₂ hY
+    Γ ⊢[PRAAx] le (num 3*Products.fact Y+num 8*q*T.neg) (num 8*q*T.pos) :=
+  reciprocal_margin_of_count q o q Y hq ho hSquare (half_totient_succ_le (modulus_two_le q o hq ho)) hY
+
+/-- The bound `23/(64L)` holds when rounding costs at most `1/(64L)`. -/
+theorem rounded_margin_of_count (q o L Y K : PTm n)
+    (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (ho : Γ ⊢[PRAAx] lt o (count q))
+    (hSquare : Γ ⊢[PRAAx] squarePrincipal q o)
+    (hL : Γ ⊢[PRAAx] le (succ (half (Totient.phi q))) L) (hY : Γ ⊢[PRAAx] le (num 4 * (L * L)) Y)
+    (hR : Γ ⊢[PRAAx] le (num 64 * L * Y) (pw two K)) :
+    let U := realOneTable positiveBody negativeBody Y q K (pairT q o)
+    Γ ⊢[PRAAx] le (num 23 * pw two K + num 64 * L * U.neg) (num 64 * L * U.pos) := by
+  intro U
+  have carry := signed_carries_units q o ho
+  exact reciprocal_margin_after_rounding U
+    (real_one_table_margin_with_rounding positiveBody negativeBody Y K (num 3) (num 8 * L)
+      (Common.one_le_of_pos hq) (signed_disjoint q o) carry.andE₁ carry.andE₂
+      (reciprocal_margin_of_count q o L Y hq ho hSquare hL hY)) hR
 
 /-- The fixed dyadic signed evaluator also has the checked lower margin. -/
 theorem rounded_margin (q o : PTm n)
@@ -38,10 +68,10 @@ theorem rounded_margin (q o : PTm n)
     (hSquare : Γ ⊢[PRAAx] squarePrincipal q o) :
     let K := realOnePrecision q
     let U := realOneTable positiveBody negativeBody (realOneCutoff q) q K (pairT q o)
-    Γ ⊢[PRAAx] le (num 23*pw two K+num 64*q*U.neg) (num 64*q*U.pos) := by
-  have carry := signed_carries_units q o ho
-  exact real_one_table_margin_from_exact positiveBody negativeBody (Common.one_le_of_pos hq)
-    (signed_disjoint q o) carry.andE₁ carry.andE₂ (reciprocal_margin q o _ hq ho hSquare (real_one_cutoff_ge q))
+    Γ ⊢[PRAAx] le (num 23*pw two K+num 64*q*U.neg) (num 64*q*U.pos) :=
+  rounded_margin_of_count q o q (realOneCutoff q) (realOnePrecision q) hq ho hSquare
+    (half_totient_succ_le (modulus_two_le q o hq ho)) (real_one_cutoff_ge q)
+    (real_one_precision q (Common.one_le_of_pos hq))
 
 open GaussianRationalHorner (ofGaussian ofGaussian_represents positive_product)
 open ComplexLogarithmRemainder (code normSq normSq_code)
@@ -77,14 +107,22 @@ theorem lower_of_numerator (q o Y B : PTm n) (hB : Γ ⊢[PRAAx] le one B)
   ipra_simps
   ring
 
+/-- Gaussian norm bound at the same count-dependent cutoff. -/
+theorem exact_value_lower_of_count (q o L Y : PTm n)
+    (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (ho : Γ ⊢[PRAAx] lt o (count q))
+    (hSquare : Γ ⊢[PRAAx] squarePrincipal q o)
+    (hL : Γ ⊢[PRAAx] le (succ (half (Totient.phi q))) L) (hY : Γ ⊢[PRAAx] le (num 4 * (L * L)) Y) :
+    Γ ⊢[PRAAx] lower (exactValue q o Y) (num 3) (num 8 * L) :=
+  lower_of_numerator q o Y (num 8 * L)
+    (positive_product _ _ (Common.one_le_succ (num 7)) (le_trans (Common.one_le_succ _) hL))
+    (reciprocal_margin_of_count q o L Y hq ho hSquare hL hY)
+
 /-- The real signed margin is also a positive Gaussian norm bound on
 the original factorial-cleared rational value. -/
 theorem exact_value_lower (q o Y : PTm n)
     (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (ho : Γ ⊢[PRAAx] lt o (count q))
     (hSquare : Γ ⊢[PRAAx] squarePrincipal q o) (hY : Γ ⊢[PRAAx] le (num 4*(q*q)) Y) :
     Γ ⊢[PRAAx] lower (exactValue q o Y) (num 3) (num 8*q) :=
-  lower_of_numerator q o Y (num 8*q)
-    (positive_product _ _ (Common.one_le_succ (num 7)) (Common.one_le_of_pos hq))
-    (reciprocal_margin q o Y hq ho hSquare hY)
+  exact_value_lower_of_count q o q Y hq ho hSquare (half_totient_succ_le (modulus_two_le q o hq ho)) hY
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.GeneratedRealCharacterMargin

@@ -9,7 +9,8 @@ import IPRADerivations.Core.RewriteTactics
 
 Multiplication by a negative unit permutes the residues and negates the
 signed row. The resulting equality of complete sums supplies the common
-count in `per_window_le_count`.
+count in `per_window_le_count`. If the two rows partition the units,
+each sum equals half the totient.
 -/
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH
@@ -136,6 +137,20 @@ theorem real_char_period_cancel (χp χm : PTm 2) {u q t : PTm k}
   refine Common.two_mul_cancel ?_
   ipra_lc [g, f, y] eq - natEq (unit_perm_sum (Γ := Γ) χp t hq hu) + natEq (unit_perm_sum (Γ := Γ) χm t hq hu)
     - natEq (hread χp) + natEq (hread χm)
+
+/-- Two rows partitioning the units have mass `φ(q)/2` each if their sums agree. -/
+theorem real_char_count_eq_half_totient (χp χm : PTm 2) {q t : PTm k}
+    (hs : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift q) ⟶
+      (inst2 χp (var 0) (Syn.shift t) + inst2 χm (var 0) (Syn.shift t) ≐
+        eqb (gcd (var 0) (Syn.shift q)) one)))
+    (hc : Γ ⊢[PRAAx] ap2 (sumF χp) q t ≐ ap2 (sumF χm) q t) :
+    Γ ⊢[PRAAx] ap2 (sumF χm) q t ≐ half (Totient.phi q) := by
+  have units : Γ ⊢[PRAAx] ap2 (sumF (addBody χp χm)) q t ≐ Totient.phi q :=
+    sum_congr_bounded (addBody χp χm) Totient.totBody t q q
+      (by simpa only [inst2_addBody, Totient.inst2_tot] using hs)
+  have e : Γ ⊢[PRAAx] Totient.phi q ≐ two * ap2 (sumF χm) q t :=
+    units.eqSymm.eqTrans ((sum_add χp χm q t).eqTrans ((congrAdd hc (.eqRefl _)).eqTrans (by ipra_ring)))
+  exact Common.two_mul_cancel (e.eqSymm.eqTrans (even_of ((congrAp1 parF e).eqTrans (par_double _))))
 
 /-- The zero argument has matching positive and negative bits when a negative unit exists. -/
 theorem real_char_zero_cancel (χp χm : PTm 2) {u q t : PTm k}

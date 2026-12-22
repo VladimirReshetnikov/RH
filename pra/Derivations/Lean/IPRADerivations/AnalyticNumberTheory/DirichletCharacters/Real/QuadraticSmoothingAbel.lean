@@ -93,6 +93,11 @@ theorem smoothing_count_cutoff {B q : PTm k} (hq : Γ ⊢[PRAAx] le two q) (hB :
     Γ ⊢[PRAAx] le (succ B) q :=
   Common.mul_cancel_le Common.one_le_two (by ipra_le sl hB + sl hq)
 
+/-- The original modulus is an admissible scale for half the unit count. -/
+theorem half_totient_succ_le {q : PTm k} (hq : Γ ⊢[PRAAx] le two q) :
+    Γ ⊢[PRAAx] le (succ (half (Totient.phi q))) q :=
+  smoothing_count_cutoff hq (le_trans (le_of_eq_add (half_par _)) (Totient.phi_le_self q))
+
 /-- Abel's inequality for the exact factorial-cleared smoothing error of a real character. -/
 theorem real_char_smoothing_error_budget (χp χm : PTm 2) {q t X Y : PTm k}
     (hq : Γ ⊢[PRAAx] q ≐ succ (pred q))
