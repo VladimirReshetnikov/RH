@@ -79,7 +79,7 @@ theorem coded_isometry_det (T T1 X N : PTm n)
     (h : Γ ⊢[PRAAx] same (pull T X N) T1 N N) :
     Γ ⊢[PRAAx] scalarDet T1 N ≐
       qmul (point (scalarDet X N)) (qmul (scalarDet T N) (scalarDet X N)) :=
-  (scalarDet_of_same _ _ N h).eqSymm.eqTrans (scalarDet_pull T X N)
+  ipra_chain [← scalarDet_of_same _ _ N h, scalarDet_pull T X N]
 
 theorem coded_isometry_det_eq_of_unit_norm (T T1 X N : PTm n)
     (h : Γ ⊢[PRAAx] same (pull T X N) T1 N N)
@@ -100,8 +100,8 @@ theorem coded_automorphism_det_norm_one (T X N : PTm n)
     (hne : Γ ⊢[PRAAx] neg (scalarDet T N ≐ qzero)) :
     Γ ⊢[PRAAx] qmul (point (scalarDet X N)) (scalarDet X N) ≐ qone := by
   have heq : Γ ⊢[PRAAx] qmul (scalarDet T N) (qmul (point (scalarDet X N)) (scalarDet X N)) ≐ scalarDet T N :=
-    (commute_nested (point (scalarDet X N)) (scalarDet T N) (scalarDet X N)).eqSymm.eqTrans
-      (coded_isometry_det T T X N h).eqSymm
+    ipra_chain [← commute_nested (point (scalarDet X N)) (scalarDet T N) (scalarDet X N),
+      ← coded_isometry_det T T X N h]
   exact qmul_eq_one_of_mul_self (scalarDet T N) (qmul (point (scalarDet X N)) (scalarDet X N))
     (scalarDet_canonical T N) (qmul_canonical _ _) hne heq
 
@@ -139,8 +139,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem scalarDet_matScale_id (d N : PTm n) :
     Γ ⊢[PRAAx] scalarDet (matScale (naturalPoint d) (matId N) N N) N ≐ naturalPoint (pw d N) :=
-  ipra_chain [(scalarDet_of_same _ _ N
-    (GaussianKroneckerOperations.diagonal_same_matScale_id (naturalPoint d) N)).eqSymm,
+  ipra_chain [← scalarDet_of_same _ _ N
+    (GaussianKroneckerOperations.diagonal_same_matScale_id (naturalPoint d) N),
     GaussianScalarDiagonalDeterminant.diagonal_det (naturalPoint d) N N (le_refl N),
     GaussianConstantProduct.natural_power d N]
 
@@ -152,7 +152,7 @@ theorem naturalPoint_ne_qzero {a : PTm n} (ha : Γ ⊢[PRAAx] le one a) :
 theorem scalarDet_of_scaled_inv {G A d N : PTm n}
     (hAG : Γ ⊢[PRAAx] same (rightMap A G N N N) (matScale (naturalPoint d) (matId N) N N) N N) :
     Γ ⊢[PRAAx] qmul (scalarDet A N) (scalarDet G N) ≐ naturalPoint (pw d N) :=
-  ipra_chain [(scalarDet_rightMap A G N).eqSymm, scalarDet_of_same _ _ N hAG,
+  ipra_chain [← scalarDet_rightMap A G N, scalarDet_of_same _ _ N hAG,
     scalarDet_matScale_id d N]
 
 theorem coded_det_nonzero_of_scaled_inv {G A d N : PTm n}
@@ -161,7 +161,7 @@ theorem coded_det_nonzero_of_scaled_inv {G A d N : PTm n}
     Γ ⊢[PRAAx] neg (scalarDet G N ≐ qzero) := by
   refine .impI ?_
   refine .impE (naturalPoint_ne_qzero (pw_one_le hd N)).wk ?_
-  exact ipra_chain [(scalarDet_of_scaled_inv hAG).wk.eqSymm,
+  exact ipra_chain [← (scalarDet_of_scaled_inv hAG).wk,
     qmul_congr (.eqRefl _) Prf.hyp0, qmul_zero_right _]
 
 /-- The predicate `positive` (real and nonnegative) transfers across a scaled inverse pair.
@@ -176,7 +176,7 @@ theorem positive_det_of_scaled_inv_pos {G A d N : PTm n}
     (positive_congr product.eqSymm (positive_natural _))
   refine .impI ?_
   refine .impE (naturalPoint_ne_qzero (pw_one_le hd N)).wk ?_
-  exact ipra_chain [product.wk.eqSymm, qmul_congr Prf.hyp0 (.eqRefl _), qmul_zero_left _]
+  exact ipra_chain [← product.wk, qmul_congr Prf.hyp0 (.eqRefl _), qmul_zero_left _]
 
 theorem coded_automorphism_det_norm_one_of_scaled_inv {G A U d N : PTm n}
     (hd : Γ ⊢[PRAAx] le one d)

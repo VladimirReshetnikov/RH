@@ -113,9 +113,18 @@ existential hypothesis.
 ## Chaining derivations
 
 [`ipra_chain`](Chain.lean) takes the steps of a proof in order. For equalities,
-`ipra_chain [ha, hb, hc]` builds `ha.eqTrans (hb.eqTrans hc)`. Give the rule
-explicitly for other relations. For example, if `hab` proves `a ≤ b` and `hcd`
-proves `c ≤ d`, this leaves the goal `b ≤ c`.
+`ipra_chain [ha, hb, hc]` builds `ha.eqTrans (hb.eqTrans hc)`.
+Use `←` or `<-` to reverse a step. For example, given `hab : a ≐ b`,
+`hcb : c ≐ b` and `hcd : c ≐ d`, the chain
+`ipra_chain [hab, ← hcb, hcd]` proves `a ≐ d`. Writing `← ?_`
+leaves the reversed equality as a goal.
+
+For a different symmetric relation, give its transitivity and symmetry
+lemmas once. The [matrix slice proofs](../Analysis/LinearAlgebra/Matrices/RationalMatrixSlices.lean)
+use `ipra_chain matEq_trans with matEq_symm` to orient several steps.
+
+A chain with an explicit transitivity lemma alone accepts forward steps.
+If `hab` proves `a ≤ b` and `hcd` proves `c ≤ d`, this leaves the goal `b ≤ c`.
 
 ```lean
 refine ipra_chain le_trans [hab, ?_, hcd]

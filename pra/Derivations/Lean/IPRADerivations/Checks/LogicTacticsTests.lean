@@ -7,7 +7,7 @@ import IPRADerivations.Core.BindTactic
 Standalone positive and negative regression checks cover the following forms.
 
 * `ipra_bind` with one or two indices and rejection of mismatched binder counts
-* `ipra_chain` with default and explicit relations, holes and mismatched intermediate terms
+* `ipra_chain` with forward and reverse steps, explicit relations, holes and mismatched endpoints
 * `ipra_and` with two entries, a nested conjunct, proof holes and out-of-order terms
 * `ipra_tauto`: intuitionistic tautologies, nested `⋏`/`⋎`/`⟶`/`neg`/`⊥` destructuring,
   sequent harvesting, `[]` and 1–2 `Fm.shift` weakening, equality-graph BFS (`eqRefl`/
@@ -155,11 +155,22 @@ private example {n : ℕ} {Γ : List (Fm PTm n)} (a b c d : PTm n)
   refine ipra_chain [hab, ?_, hcd]
   exact hcb.eqSymm
 
+private example {n : ℕ} {Γ : List (Fm PTm n)} (a b c d : PTm n)
+    (hab : Γ ⊢[PRAAx] a ≐ b) (hcb : Γ ⊢[PRAAx] c ≐ b) (hcd : Γ ⊢[PRAAx] c ≐ d) :
+    Γ ⊢[PRAAx] a ≐ d := by
+  fail_if_success exact ipra_chain Prf.eqTrans [hab, ← hcb, hcd]
+  have back : Γ ⊢[PRAAx] d ≐ a :=
+    ipra_chain Prf.eqTrans with Prf.eqSymm [← hcd, hcb, ← hab]
+  have _ := back
+  refine ipra_chain [hab, <- ?_, hcd]
+  exact hcb
+
 private example {n : ℕ} {Γ : List (Fm PTm n)} (a b c d e : PTm n)
     (hab : Γ ⊢[PRAAx] le a b) (hbc : Γ ⊢[PRAAx] le b c)
     (hcd : Γ ⊢[PRAAx] le c d) (hde : Γ ⊢[PRAAx] le d e) :
     Γ ⊢[PRAAx] le a e := by
   fail_if_success exact ipra_chain [hab, hbc, hcd, hde]
+  fail_if_success exact ipra_chain le_trans [hab, ← hbc, hcd, hde]
   exact ipra_chain le_trans [hab, hbc, ipra_chain le_trans [hcd, hde]]
 
 /-! ## `ipra_and` preserves each supplied proof as a single conjunct. -/

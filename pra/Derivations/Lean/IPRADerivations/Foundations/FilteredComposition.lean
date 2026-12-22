@@ -1,5 +1,6 @@
 import IPRADerivations.Foundations.FilteredRankTransport
 import IPRADerivations.Core.InductTactics
+import IPRADerivations.Core.Chain
 
 /-! # Composing two scans of a filtered list
 
@@ -18,11 +19,11 @@ open LeanProofs.IPRA.Signum (sg)
 theorem BoundedReflection.exB_one (f : PTm 2) {n : ℕ} {Γ : List (Fm PTm n)} (x : PTm n) :
     Γ ⊢[PRAAx] sg (exB f one x) ≐ sg (inst2 f zero x) := by
   ipra_cases (ex_cases f one x) as [z,o]
-  · exact (sg_of_zero z).eqTrans (sg_of_zero (ex_none f z (le_refl one))).eqSymm
+  · exact ipra_chain [sg_of_zero z, ← sg_of_zero (ex_none f z (le_refl one))]
   · ipra_obtain ⟨lt,nz⟩ := ex_elim f o
     have e := le_antisymm (Order.le_of_lt_succ lt) (zero_le _)
-    exact (sg_of_ne (.impI (one_ne_zero _ (o.wk.eqSymm.eqTrans .hyp0)))).eqTrans
-      (sg_of_ne (Order.ne_zero_congr (congrInst2 f e (.eqRefl _)) nz)).eqSymm
+    exact ipra_chain [sg_of_ne (.impI (one_ne_zero _ (o.wk.eqSymm.eqTrans .hyp0))),
+      ← sg_of_ne (Order.ne_zero_congr (congrInst2 f e (.eqRefl _)) nz)]
 
 namespace FilteredEnumeration
 
@@ -44,25 +45,20 @@ theorem rank_compose (h : Γ ⊢[PRAAx] included K H y x N)
     (t : Γ ⊢[PRAAx] retests H K L x y z N) (hi : Γ ⊢[PRAAx] le i N) :
     Γ ⊢[PRAAx] rank L (rank H i x) z ≐ rank K i y := by
   ipra_induct_upto i using [rank,subst_ap2]
-  · exact (congrAp2 _ (rank_zero _ _) (.eqRefl _)).eqTrans
-      ((rank_zero _ _).eqTrans (rank_zero _ _).eqSymm)
+  · exact ipra_chain [congrAp2 _ (rank_zero _ _) (.eqRefl _), rank_zero _ _, ← rank_zero _ _]
   · ipra_step [ih,hj] with [h,t,hi] using [rank,subst_ap2,subst_included,subst_retests]
     ipra_scope j sh Δ shifting [x,y]
     have small := lt_of_lt_of_le hj hi
-    refine Prf.eqTrans ?_ (rank_succ _ _ _).eqSymm
+    refine ipra_chain [?_, ← rank_succ _ _ _]
     ipra_cases (eq_or_ne (inst2 H j x') zero) as [zH,kH] with [h,t,ih,small]
     · have zK : ((inst2 H j x' ≐ zero) :: Δ) ⊢[PRAAx] inst2 K j y' ≐ zero := by
         ipra_cases (eq_or_ne (inst2 K j y') zero) as [miss,hit] with [h,small,zH]
         · exact miss
         · exact .botE _ ((included_at h small hit).impE zH)
-      have e := (rank_succ _ _ _).eqTrans
-        ((congrAdd (.eqRefl _) (sg_of_zero zH)).eqTrans (add_zero _))
-      exact (congrAp2 _ e (.eqRefl _)).eqTrans (ih.eqTrans
-        ((congrAdd (.eqRefl _) (sg_of_zero zK)).eqTrans (add_zero _)).eqSymm)
-    · have e := (rank_succ _ _ _).eqTrans
-        ((congrAdd (.eqRefl _) (sg_of_ne kH)).eqTrans (succ_eq_add_one _).eqSymm)
-      exact (congrAp2 _ e (.eqRefl _)).eqTrans ((rank_succ _ _ _).eqTrans
-        (congrAdd ih (retests_at t small kH)))
+      have e := ipra_chain [rank_succ _ _ _, congrAdd (.eqRefl _) (sg_of_zero zH), add_zero _]
+      exact ipra_chain [congrAp2 _ e (.eqRefl _), ih, ← add_zero _, ← congrAdd (.eqRefl _) (sg_of_zero zK)]
+    · have e := ipra_chain [rank_succ _ _ _, congrAdd (.eqRefl _) (sg_of_ne kH), ← succ_eq_add_one _]
+      exact ipra_chain [congrAp2 _ e (.eqRefl _), rank_succ _ _ _, congrAdd ih (retests_at t small kH)]
 
 theorem sel_compose (h : Γ ⊢[PRAAx] included K H y x N)
     (t : Γ ⊢[PRAAx] retests H K L x y z N) (hi : Γ ⊢[PRAAx] lt i (rank K N y)) :

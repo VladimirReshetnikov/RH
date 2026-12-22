@@ -432,9 +432,9 @@ theorem matEq_matAdd_hcat (A1 A2 B1 B2 M u c : PTm n) :
 theorem matEq_eq_matNeg_of_matAdd_zero {A B M N : PTm n}
     (h : Γ ⊢[PRAAx] matEq (matAdd A B M N) (zeroMat M N) M N) :
     Γ ⊢[PRAAx] matEq A (matNeg B M N) M N := by
-  exact ipra_chain matEq_trans [matEq_symm (matAdd_zero_right A M N),
-    matEq_symm (matAdd_congr_matEq (matEq_refl A M N) (matAdd_neg_cancel B M N)),
-    matEq_symm (matAdd_assoc A B (matNeg B M N) M N),
+  exact ipra_chain matEq_trans with matEq_symm [← matAdd_zero_right A M N,
+    ← matAdd_congr_matEq (matEq_refl A M N) (matAdd_neg_cancel B M N),
+    ← matAdd_assoc A B (matNeg B M N) M N,
     matAdd_congr_matEq h (matEq_refl (matNeg B M N) M N), matAdd_zero_left (matNeg B M N) M N]
 
 #print axioms subMat_congr_args
