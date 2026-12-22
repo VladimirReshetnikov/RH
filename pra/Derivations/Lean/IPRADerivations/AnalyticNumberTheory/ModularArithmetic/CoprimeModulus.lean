@@ -20,8 +20,8 @@ Infrastructure for `analytic-number-theory/prime_distribution_ipra`, `paper/sect
 namespace LeanProofs.IPRA.AnalyticNumberTheory.CoprimeModulus
 
 open_ipra exports
-open LeanProofs.IPRA.Gcd (congrGcd)
-open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (coprime_mul_left coprime_factor_right)
+open LeanProofs.IPRA.DiophantineNumberTheory.Coprime
+  (coprime_mul_left coprime_factor_right coprime_bit_mul_left)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -50,21 +50,9 @@ theorem cop_of_mul {a i q : PTm n} (_hq : Γ ⊢[PRAAx] q ≐ succ (pred q))
   coprime_factor_right h
 
 /-- The coprimality indicator modulo a positive `q` is multiplicative. -/
-theorem cop_mul_bit {d e q : PTm n} (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) :
-    Γ ⊢[PRAAx] eqb (gcd (d * e) q) one ≐ eqb (gcd d q) one * eqb (gcd e q) one := by
-  refine .orE (eq_or_ne (gcd d q) one) ?_ ?_
-  · refine .orE (eq_or_ne (gcd e q) one).wk ?_ ?_
-    · have hd : (gcd e q ≐ one) :: (gcd d q ≐ one) :: Γ ⊢[PRAAx] gcd d q ≐ one := Prf.hyp1
-      have he : (gcd e q ≐ one) :: (gcd d q ≐ one) :: Γ ⊢[PRAAx] gcd e q ≐ one := Prf.hyp0
-      exact (eqb_of_eq (cop_mul hq.wk.wk hd he)).eqTrans
-        ((congrMul (eqb_of_eq hd) (eqb_of_eq he)).eqTrans (one_mul _)).eqSymm
-    · have hn : neg (gcd e q ≐ one) :: (gcd d q ≐ one) :: Γ ⊢[PRAAx] neg (gcd (d * e) q ≐ one) :=
-        .impI (.impE .hyp1 (cop_of_mul hq.wk.wk.wk .hyp0))
-      exact (eqb_of_ne hn).eqTrans (mul_eq_zero_of_right (eqb_of_ne Prf.hyp0)).eqSymm
-  · have hn : neg (gcd d q ≐ one) :: Γ ⊢[PRAAx] neg (gcd (d * e) q ≐ one) :=
-      .impI (.impE .hyp1 (cop_of_mul hq.wk.wk
-        ((congrGcd (mul_comm e d) (.eqRefl q)).eqTrans .hyp0)))
-    exact (eqb_of_ne hn).eqTrans (mul_eq_zero_of_left (eqb_of_ne Prf.hyp0)).eqSymm
+theorem cop_mul_bit {d e q : PTm n} (_hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) :
+    Γ ⊢[PRAAx] eqb (gcd (d * e) q) one ≐ eqb (gcd d q) one * eqb (gcd e q) one :=
+  coprime_bit_mul_left d e q
 
 end LeanProofs.IPRA.AnalyticNumberTheory.CoprimeModulus
 

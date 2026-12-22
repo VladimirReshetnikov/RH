@@ -26,9 +26,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.PlusPower
 open_ipra exports
 open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime
-open LeanProofs.IPRA.DiophantineNumberTheory.QuarticStep (congrGcd)
+open LeanProofs.IPRA.Gcd (congrGcd)
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
-open LeanProofs.IPRA.AnalyticNumberTheory.Order (pw_rem_congr pw_one_base phi_pos gcd_pos_right gcd_eq_one_of_dvd)
+open LeanProofs.IPRA.AnalyticNumberTheory.Order (pw_rem_congr pw_one_base phi_pos)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiDivides (phi_divides_at)
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerCleared (pw_lt_pw pw_le_exp)
 open LeanProofs.IPRA.AnalyticNumberTheory.CrtBijection (rem_small)
@@ -49,18 +49,9 @@ theorem cancel {C w x y : PTm n} (hC : Γ ⊢[PRAAx] C ≐ succ (pred C)) (hw : 
   exact (side x).eqTrans ((rem_mul_congr _ hC h).eqTrans (side y).eqSymm)
 
 /-- `gcd(C, B) = 1 → gcd(C, Bᵏ) = 1`. -/
-theorem cop_pow {B C : PTm n} (hC : Γ ⊢[PRAAx] C ≐ succ (pred C)) (h : Γ ⊢[PRAAx] gcd C B ≐ one) (k : PTm n) :
-    Γ ⊢[PRAAx] gcd C (pw B k) ≐ one := by
-  have hall : Γ ⊢[PRAAx] Fm.all (gcd (Syn.shift C) (pw (Syn.shift B) (var 0)) ≐ one) := by
-    ipra_qfind (trivial) [subst_ex2, subst_ap2]
-    · exact (congrGcd (.eqRefl _) (pw_zero _)).eqTrans
-        (gcd_eq_one_of_dvd (gcd_pos_right one_pos) (.orI₂ (.eqRefl _)))
-    · have h' := Euler.shift_cop h
-      exact (congrGcd (.eqRefl _) (pw_succ _ _)).eqTrans (coprime_mul (pos_shift hC).wk Prf.hyp0 h'.wk)
-  have h2 := Prf.allE k hall
-  simp only [Fm.subst_eq, subst_ex2, subst_ap2, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift,
-    ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] at h2
-  exact h2
+theorem cop_pow {B C : PTm n} (_hC : Γ ⊢[PRAAx] C ≐ succ (pred C)) (h : Γ ⊢[PRAAx] gcd C B ≐ one) (k : PTm n) :
+    Γ ⊢[PRAAx] gcd C (pw B k) ≐ one :=
+  coprime_pow_right h k
 
 /-- `gcd(B, A) = 1`, `n ≥ 1`, `B ≥ 1` give `gcd(B, Aⁿ + Bⁿ) = 1`. -/
 theorem cop_sum {A B N : PTm n} (hB : Γ ⊢[PRAAx] B ≐ succ (pred B)) (hN : Γ ⊢[PRAAx] N ≐ succ (pred N))
@@ -69,45 +60,31 @@ theorem cop_sum {A B N : PTm n} (hB : Γ ⊢[PRAAx] B ≐ succ (pred B)) (hN : �
   have dd := gcd_dvd' (b := pw A N + pw B N) hB
   have dBn : Γ ⊢[PRAAx] dvd (gcd B (pw A N + pw B N)) (pw B N) :=
     dvd_congr ((pw_succ _ _).eqSymm.eqTrans (congrPw (.eqRefl _) hN.eqSymm))
-      (dvd_congr (mul_comm _ _) (dvd_mul' hd (pw B (pred N)) (Prf.andE₁ dd))).eqSymm.eqSymm
+      (dvd_congr (mul_comm _ _) (dvd_mul' hd (pw B (pred N)) (Prf.andE₁ dd)))
   have dAn := dvd_sub' hd (Prf.andE₂ dd) dBn
-  have g := cop_pow hB h N
-  exact eq_one_of_dvd_one hd (dvd_congr g (gcd_greatest' hd (Prf.andE₁ dd) dAn))
+  exact eq_one_of_coprime_dvd hd (coprime_dvd_left hd dd.andE₁ (coprime_pow_right h N)) dAn
 
 /-! ## The exponent set `E = {k : Aᵏ ≡ Bᵏ (mod C)}` -/
 
 abbrev mem (A B C k : PTm n) : Fm PTm n := rem (pw A k) C ≐ rem (pw B k) C
 
-section Exponents
-
-variable {A B C : PTm n} (hB : Γ ⊢[PRAAx] B ≐ succ (pred B)) (hC : Γ ⊢[PRAAx] C ≐ succ (pred C))
-  (hBC : Γ ⊢[PRAAx] gcd B C ≐ one)
-include hB hC hBC
-
 /-- `E` is closed under differences. -/
-theorem sub_closed {k d : PTm n} (hk : Γ ⊢[PRAAx] mem A B C k) (hj : Γ ⊢[PRAAx] mem A B C (k + d)) :
+theorem sub_closed {A B C : PTm n} (_hB : Γ ⊢[PRAAx] B ≐ succ (pred B))
+    (hC : Γ ⊢[PRAAx] C ≐ succ (pred C)) (hBC : Γ ⊢[PRAAx] gcd B C ≐ one)
+    {k d : PTm n} (hk : Γ ⊢[PRAAx] mem A B C k) (hj : Γ ⊢[PRAAx] mem A B C (k + d)) :
     Γ ⊢[PRAAx] mem A B C d := by
-  have hBk : Γ ⊢[PRAAx] gcd (pw B k) C ≐ one :=
-    gcd_comm_one (pw_pos' hB k) (cop_pow hC (gcd_comm_one hC hBC) k)
   have s₁ : Γ ⊢[PRAAx] rem (pw A k * pw A d) C ≐ rem (pw B k * pw A d) C := rem_mul_congr _ hC hk
   have s₂ : Γ ⊢[PRAAx] rem (pw A k * pw A d) C ≐ rem (pw B k * pw B d) C :=
     (congrAp2 remF (pw_add _ _ _).eqSymm (.eqRefl _)).eqTrans (hj.eqTrans (congrAp2 remF (pw_add _ _ _) (.eqRefl _)))
-  refine cancel hC hBk ?_
+  refine cancel hC (coprime_pow_left hBC k) ?_
   exact (congrAp2 remF (mul_comm _ _) (.eqRefl _)).eqTrans (s₁.eqSymm.eqTrans
     (s₂.eqTrans (congrAp2 remF (mul_comm _ _) (.eqRefl _))))
-
-end Exponents
 
 /-- `2n ∈ E`: `A^{2n} + Bⁿ C = B^{2n} + Aⁿ C` for `C = Aⁿ + Bⁿ`. -/
 theorem two_n_mem {A B N : PTm n} (hC : Γ ⊢[PRAAx] pw A N + pw B N ≐ succ (pred (pw A N + pw B N))) :
     Γ ⊢[PRAAx] mem A B (pw A N + pw B N) (two * N) := by
-  have ea : Γ ⊢[PRAAx] pw A (two * N) ≐ pw A N * pw A N :=
-    (congrPw (.eqRefl _) (by ipra_ring)).eqTrans (pw_add _ _ _)
-  have eb : Γ ⊢[PRAAx] pw B (two * N) ≐ pw B N * pw B N :=
-    (congrPw (.eqRefl _) (by ipra_ring)).eqTrans (pw_add _ _ _)
-  have x := natEq ea; have y := natEq eb
   refine rem_eq_of_eq hC (k₁ := pw B N) (k₂ := pw A N) ?_
-  ipra_lc x - y
+  ipra_lc natEq (Common.pw_double (Γ := Γ) A N) - natEq (Common.pw_double (Γ := Γ) B N)
 
 /-- No `1 ≤ k ≤ n` lies in `E` when `A ≠ B`. -/
 theorem small_not_mem {A B N k : PTm n} (φ : Fm PTm n) (hA : Γ ⊢[PRAAx] A ≐ succ (pred A))
@@ -138,7 +115,7 @@ theorem two_n_dvd {A B N : PTm n} (hA : Γ ⊢[PRAAx] A ≐ succ (pred A)) (hB :
   have pB := natEq (pw_pos' hB N)
   have hC : Γ ⊢[PRAAx] pw A N + pw B N ≐ succ (pred (pw A N + pw B N)) :=
     AnalyticNumberTheory.Primes.eq_succ_pred (y := pw A N + pred (pw B N)) (by ipra_lc pB)
-  have hBC : Γ ⊢[PRAAx] gcd B (pw A N + pw B N) ≐ one := cop_sum hB hN (gcd_comm_one hB hAB)
+  have hBC : Γ ⊢[PRAAx] gcd B (pw A N + pw B N) ≐ one := cop_sum hB hN (Gcd.coprime_symm hAB)
   have hAC : Γ ⊢[PRAAx] gcd A (pw A N + pw B N) ≐ one :=
     (congrGcd (.eqRefl _) (add_comm _ _)).eqTrans (cop_sum hA hN hAB)
   have h2N : Γ ⊢[PRAAx] two * N ≐ succ (pred (two * N)) :=

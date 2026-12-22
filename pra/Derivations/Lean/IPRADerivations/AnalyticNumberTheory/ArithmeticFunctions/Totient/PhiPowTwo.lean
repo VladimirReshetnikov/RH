@@ -8,29 +8,23 @@ part of the constructible prime-power criterion, `T36`): for an odd prime `p` an
 if `φ(p^a) = 2^m` then `a = 1` and `p − 1 = 2^m`.
 
 `φ(p^{k+1}) = p^k (p − 1)` (`PhiLower.phi_ppow`). If `k ≥ 1` then `p ∣ φ(p^{k+1}) = 2^m`, while
-`gcd(p, 2) = 1` (as `p` is odd) gives `gcd(p, 2^m) = 1` (`Totient.coprime_pow`), so `p = 1`.
+`gcd(p, 2) = 1` (as `p` is odd) gives `gcd(p, 2^m) = 1` (`Coprime.coprime_pow_right`), so `p = 1`.
 -/
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.PhiPowTwo
 
 open_ipra exports
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime
-open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi coprime_pow)
+open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (phi_ppow)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiDouble (two_pos')
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- An odd positive `p` is coprime to `2`. -/
-theorem gcd_two_of_odd {p : PTm n} (hp : Γ ⊢[PRAAx] p ≐ succ (pred p)) (hodd : Γ ⊢[PRAAx] rem p two ≐ one) :
-    Γ ⊢[PRAAx] gcd p two ≐ one := by
-  have hg := gcd_dvd' (b := two) hp
-  have hgp := gcd_pos (B := two) hp
-  have hle : Γ ⊢[PRAAx] le (gcd p two) two := dvd_le' hgp (Prf.andE₂ hg) two_pos'
-  refine .orE (lt_or_eq_of_le hle) ?_ ?_
-  · exact le_antisymm (Order.le_of_lt_succ Prf.hyp0) (one_le_of_pos hgp.wk)
-  · have h2 : ((gcd p two ≐ two) :: Γ) ⊢[PRAAx] rem p two ≐ zero := dvd_congr_left Prf.hyp0 (Prf.andE₁ hg).wk
-    exact succ_ne_zero' _ (hodd.wk.eqSymm.eqTrans h2)
+theorem gcd_two_of_odd {p : PTm n} (_hp : Γ ⊢[PRAAx] p ≐ succ (pred p)) (hodd : Γ ⊢[PRAAx] rem p two ≐ one) :
+    Γ ⊢[PRAAx] gcd p two ≐ one :=
+  Multiplicative.coprime_of_rem_one two_pos' hodd
 
 /-- The proposition: `φ(p^{k+1}) = 2^m` forces `k = 0` and `p − 1 = 2^m`. -/
 theorem phi_ppow_two {p k m : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hodd : Γ ⊢[PRAAx] rem p two ≐ one)
@@ -51,7 +45,7 @@ theorem phi_ppow_two {p k m : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hodd : Γ ⊢
       refine dvd_of_eq' hpos.wk (w := pw p (pred k) * monus p one) ?_
       have e₀ : ((k ≐ succ (pred k)) :: Γ) ⊢[PRAAx] pw two m ≐ pw p k * monus p one := h.wk.eqSymm.eqTrans hφ.wk
       ipra_lc natEq e₀ + Groth.ι (IPRA.Q.mk _ (monus p one)) * natEq hk
-    have hc := coprime_pow hpos (gcd_two_of_odd hpos hodd) m
+    have hc := coprime_pow_right (gcd_two_of_odd hpos hodd) m
     have h1 := eq_one_of_coprime_dvd hpos.wk hc.wk hd
     exact not_succ_le_self one _ (le_congr (.eqRefl _) h1 hp2.wk)
 

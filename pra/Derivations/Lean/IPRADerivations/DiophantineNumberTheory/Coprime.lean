@@ -6,7 +6,7 @@ import IPRADerivations.Foundations.ChineseRemainder
 The integer tools of `flt_ipra` (Lemma `lem:integer-tools`) that the descent proofs use:
 
 * `gauss`: `gcd(m, a) = 1 → m ∣ a y → m ∣ y`;
-* `coprime_dvd_left`, `coprime_mul`: coprimality passes to divisors and to products;
+* `coprime_dvd_left` and `coprime_dvd_right` pass coprimality to positive divisors of either input.
 * `coprime_pow_left` and `coprime_pow_right` allow either input to be raised to any power, including zero.
 * `square_of_coprime`: if `a b = c²` with `gcd(a, b) = 1` and `a ≥ 1`, then
   `a = gcd(a, c)²`.
@@ -93,6 +93,11 @@ theorem coprime_dvd_left {u a b : PTm n} (hu : Γ ⊢[PRAAx] u ≐ succ (pred u)
   exact eq_one_of_dvd_one hd (dvd_congr h (gcd_greatest' hd (dvd_trans' hd hu (Prf.andE₁ hdd) hua)
     (Prf.andE₂ hdd)))
 
+/-- Coprimality passes to a positive divisor of the second input. -/
+theorem coprime_dvd_right {u a b : PTm n} (hu : Γ ⊢[PRAAx] u ≐ succ (pred u)) (hub : Γ ⊢[PRAAx] dvd u b)
+    (h : Γ ⊢[PRAAx] gcd a b ≐ one) : Γ ⊢[PRAAx] gcd a u ≐ one :=
+  Gcd.coprime_symm (coprime_dvd_left hu hub (Gcd.coprime_symm h))
+
 theorem coprime_mul {a c c' : PTm n} (ha : Γ ⊢[PRAAx] a ≐ succ (pred a)) (h₁ : Γ ⊢[PRAAx] gcd a c ≐ one)
     (h₂ : Γ ⊢[PRAAx] gcd a c' ≐ one) : Γ ⊢[PRAAx] gcd a (c * c') ≐ one := by
   have hd := gcd_pos (B := c * c') ha
@@ -140,6 +145,26 @@ theorem coprime_factor_right {x y b : PTm n} (h : Γ ⊢[PRAAx] gcd (x * y) b �
   · have e : (y ≐ zero) :: Γ ⊢[PRAAx] y ≐ zero := Prf.hyp0
     exact (Gcd.congrGcd (e.eqTrans (mul_eq_zero_of_right e).eqSymm) (.eqRefl b)).eqTrans h.wk
   · exact coprime_dvd_left Prf.hyp0 (dvd_of_eq' Prf.hyp0 (w := x) (mul_comm _ _)) h.wk
+
+/-- The coprimality indicator of a product is the product of the two indicators.
+This also holds at modulus zero, when the indicator tests equality to one. -/
+theorem coprime_bit_mul_left (x y b : PTm n) :
+    Γ ⊢[PRAAx] eqb (gcd (x * y) b) one ≐ eqb (gcd x b) one * eqb (gcd y b) one := by
+  refine .orE (eq_or_ne (gcd x b) one) (.orE (eq_or_ne (gcd y b) one) ?_ ?_) ?_
+  · have hx : (gcd y b ≐ one) :: (gcd x b ≐ one) :: Γ ⊢[PRAAx] gcd x b ≐ one := Prf.hyp1
+    have hy : (gcd y b ≐ one) :: (gcd x b ≐ one) :: Γ ⊢[PRAAx] gcd y b ≐ one := Prf.hyp0
+    exact (eqb_of_eq (coprime_mul_left hx hy)).eqTrans
+      ((congrMul (eqb_of_eq hx) (eqb_of_eq hy)).eqTrans (one_mul _)).eqSymm
+  · refine (eqb_of_ne (.impI ?_)).eqTrans (mul_eq_zero_of_right (eqb_of_ne Prf.hyp0)).eqSymm
+    exact .impE Prf.hyp1 (coprime_factor_right Prf.hyp0)
+  · refine (eqb_of_ne (.impI ?_)).eqTrans (mul_eq_zero_of_left (eqb_of_ne Prf.hyp0)).eqSymm
+    exact .impE Prf.hyp1 (coprime_factor_right
+      ((Gcd.congrGcd (mul_comm y x) (.eqRefl b)).eqTrans Prf.hyp0))
+
+theorem coprime_bit_mul_right (b x y : PTm n) :
+    Γ ⊢[PRAAx] eqb (gcd b (x * y)) one ≐ eqb (gcd b x) one * eqb (gcd b y) one :=
+  let swap (a c : PTm n) := Common.congrEqb (Gcd.gcd_comm (Γ := Γ) a c) (.eqRefl one)
+  (swap b (x * y)).eqTrans ((coprime_bit_mul_left x y b).eqTrans (congrMul (swap x b) (swap y b)))
 
 /-- One is coprime to every natural number, including zero. -/
 theorem coprime_one (a : PTm n) : Γ ⊢[PRAAx] gcd a one ≐ one := by

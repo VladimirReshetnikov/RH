@@ -21,10 +21,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.Multiplicative
 open_ipra exports
 open LeanProofs.IPRA.Combinatorics.Binomial (pos_mul)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime
-open LeanProofs.IPRA.DiophantineNumberTheory.QuarticStep (congrGcd)
+open LeanProofs.IPRA.Gcd (congrGcd)
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi totBody inst2_tot quo_eq)
 open LeanProofs.IPRA.AnalyticNumberTheory.Euler (congrEqb)
-open LeanProofs.IPRA.AnalyticNumberTheory.GcdFiber (div_eq eqb_iff shift_pos)
+open LeanProofs.IPRA.AnalyticNumberTheory.GcdFiber (div_eq shift_pos)
 open LeanProofs.IPRA.AnalyticNumberTheory.SumPhi
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -111,22 +111,13 @@ theorem block_step {K m N : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m))
     refine withEq hφ fun e => ?_
     apply deriveNat; ipra_simps; rw [e]; ring
 
-/-- Variables: `0 = K`, `1 = m`, `2 = n`. -/
-private abbrev blockF : Fm PTm 3 :=
-  (var 1 ≐ succ (pred (var 1))) ⟶ ap3 (sum2F hB) (var 0) (var 1) (var 2) ≐ blockR (var 0) (var 1) (var 2)
-
-private theorem block₀ : ([] : List (Fm PTm 3)) ⊢[PRAAx] blockF := by
-  ipra_ind (⟨trivial, trivial⟩) [subst_ap2, subst_ap3, subst_eqb, subst_ex2]
-  · exact .impI (block_zero Prf.hyp0)
-  · exact .impI (block_step Prf.hyp0 (.impE Prf.hyp1 Prf.hyp0))
-
 theorem block_at {K m N : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) :
     Γ ⊢[PRAAx] ap3 (sum2F hB) K m N ≐ blockR K m N := by
-  have h := inst (Γ := Γ) block₀ (![K, m, N] : Fin 3 → PTm n)
-  simp only [Fm.subst_imp, Fm.subst_eq, subst_ap2, subst_ap3, PTm.subst_add, PTm.subst_mul, PTm.subst_pred,
-    subst_eqb, subst_ex2, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
-    Matrix.cons_val_two, Matrix.tail_cons, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] at h
-  exact .impE h hm
+  ipra_qfind_at K with
+    (ap3 (sum2F hB) (var 0) (Syn.shift m) (Syn.shift N) ≐ blockR (var 0) (Syn.shift m) (Syn.shift N))
+    only [Fm.subst_eq, PTm.subst_add, PTm.subst_mul, subst_ap3, subst_ap2, subst_eqb, Gcd.subst_gcd]
+  · exact block_zero hm
+  · exact block_step (shift_pos hm).wk Prf.hyp0
 
 /-- `∑_{j<mn} e_m(j mod m) e_n(j div m) = φ(m) φ(n)`. -/
 theorem block_sum {m N : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) :
@@ -194,6 +185,12 @@ theorem gcd_rem {m : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (k : PTm n)
     Γ ⊢[PRAAx] gcd (rem k m) m ≐ gcd k m :=
   Euler.gcd_remainder_left hm k
 
+/-- A residue of one certifies coprimality with the modulus. -/
+theorem coprime_of_rem_one {m k : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m))
+    (hr : Γ ⊢[PRAAx] rem k m ≐ one) : Γ ⊢[PRAAx] gcd k m ≐ one :=
+  (gcd_rem hm k).eqSymm.eqTrans
+    ((congrGcd hr (.eqRefl m)).eqTrans (Gcd.coprime_symm (coprime_one m)))
+
 section CRT
 
 variable {m N : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (hN : Γ ⊢[PRAAx] N ≐ succ (pred N))
@@ -214,41 +211,24 @@ theorem sig_range : Γ ⊢[PRAAx] Permutation.rangeAll crtS (m * N) (pairT m N) 
   exact lt_congr (sig_eq _).eqSymm (.eqRefl _) (sig_lt (shift_pos hm) (shift_pos hN) _)
 
 omit hN in
-theorem cop_left {k : PTm n} (h : Γ ⊢[PRAAx] gcd k (m * N) ≐ one) : Γ ⊢[PRAAx] gcd k m ≐ one := by
-  have g := gcd_pos_right (a := k) hm
-  have d := gcd_dvd_at g
-  have dm : Γ ⊢[PRAAx] dvd (gcd k m) (m * N) := dvd_mul' g _ (Prf.andE₂ d)
-  exact eq_one_of_dvd_one g (dvd_congr h (gcd_greatest' g (Prf.andE₁ d) dm))
+theorem cop_left {k : PTm n} (h : Γ ⊢[PRAAx] gcd k (m * N) ≐ one) : Γ ⊢[PRAAx] gcd k m ≐ one :=
+  coprime_dvd_right hm (dvd_of_eq' hm (w := N) (.eqRefl _)) h
 
 omit hm in
-theorem cop_right {k : PTm n} (h : Γ ⊢[PRAAx] gcd k (m * N) ≐ one) : Γ ⊢[PRAAx] gcd k N ≐ one := by
-  have g := gcd_pos_right (a := k) hN
-  have d := gcd_dvd_at g
-  have dm : Γ ⊢[PRAAx] dvd (gcd k N) (m * N) := dvd_congr (mul_comm _ _) (dvd_mul' g _ (Prf.andE₂ d))
-  exact eq_one_of_dvd_one g (dvd_congr h (gcd_greatest' g (Prf.andE₁ d) dm))
+theorem cop_right {k : PTm n} (h : Γ ⊢[PRAAx] gcd k (m * N) ≐ one) : Γ ⊢[PRAAx] gcd k N ≐ one :=
+  coprime_dvd_right hN (dvd_of_eq' hN (w := m) (mul_comm _ _)) h
 
-theorem cop_both {k : PTm n} (h₁ : Γ ⊢[PRAAx] gcd k m ≐ one) (h₂ : Γ ⊢[PRAAx] gcd k N ≐ one) :
-    Γ ⊢[PRAAx] gcd k (m * N) ≐ one := by
-  have hG := gcd_pos_right (a := k) (pos_mul hm hN)
-  have dG := gcd_dvd_at hG
-  have hg := gcd_pos (B := m) hG
-  have dg := gcd_dvd' (b := m) hG
-  have gk := dvd_trans' hg hG (Prf.andE₁ dg) (Prf.andE₁ dG)
-  have g1 := eq_one_of_dvd_one hg (dvd_congr h₁ (gcd_greatest' hg gk (Prf.andE₂ dg)))
-  have dn := gauss hG g1 (Prf.andE₂ dG)
-  exact eq_one_of_dvd_one hG (dvd_congr h₂ (gcd_greatest' hG (Prf.andE₁ dG) dn))
+omit hm hN in
+theorem cop_both (_hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (_hN : Γ ⊢[PRAAx] N ≐ succ (pred N))
+    {k : PTm n} (h₁ : Γ ⊢[PRAAx] gcd k m ≐ one) (h₂ : Γ ⊢[PRAAx] gcd k N ≐ one) :
+    Γ ⊢[PRAAx] gcd k (m * N) ≐ one :=
+  coprime_mul_right h₁ h₂
 
+omit hm hN in
 /-- `e_m(k) e_n(k) = e_{mn}(k)`. -/
-theorem cop_split (k : PTm n) :
-    Γ ⊢[PRAAx] eqb (gcd k m) one * eqb (gcd k N) one ≐ eqb (gcd k (m * N)) one := by
-  refine .orE (eq_or_ne (gcd k m) one) ?_ ?_
-  · refine .orE (eq_or_ne (gcd k N) one) ?_ ?_
-    · refine (congrMul (eqb_of_eq Prf.hyp1) (eqb_of_eq Prf.hyp0)).eqTrans ((one_mul _).eqTrans ?_)
-      exact (eqb_of_eq (cop_both hm.wk.wk hN.wk.wk Prf.hyp1 Prf.hyp0)).eqSymm
-    · refine (congrMul (.eqRefl _) (eqb_of_ne Prf.hyp0)).eqTrans ((mul_zero _).eqTrans ?_)
-      exact (eqb_of_ne (.impI (.impE Prf.hyp1 (cop_right hN.wk.wk.wk Prf.hyp0)))).eqSymm
-  · refine (congrMul (eqb_of_ne Prf.hyp0) (.eqRefl _)).eqTrans ((zero_mul _).eqTrans ?_)
-    exact (eqb_of_ne (.impI (.impE Prf.hyp1 (cop_left hm.wk.wk Prf.hyp0)))).eqSymm
+theorem cop_split (_hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (_hN : Γ ⊢[PRAAx] N ≐ succ (pred N)) (k : PTm n) :
+    Γ ⊢[PRAAx] eqb (gcd k m) one * eqb (gcd k N) one ≐ eqb (gcd k (m * N)) one :=
+  (coprime_bit_mul_right k m N).eqSymm
 
 /-- `e_{mn}(k) = f(σ(k))` with `f(j) = e_m(j mod m) e_n(j div m)`. -/
 theorem point1 (k : PTm n) :

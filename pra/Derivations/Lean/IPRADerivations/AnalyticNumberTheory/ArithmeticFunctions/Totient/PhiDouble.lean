@@ -18,11 +18,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.PhiDouble
 open_ipra exports
 open LeanProofs.IPRA.Combinatorics.Binomial (pos_mul)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime
-open LeanProofs.IPRA.DiophantineNumberTheory.QuarticStep (congrGcd)
+open LeanProofs.IPRA.Gcd (congrGcd)
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi totBody inst2_tot)
 open LeanProofs.IPRA.AnalyticNumberTheory.Euler (congrEqb)
 open LeanProofs.IPRA.AnalyticNumberTheory.GcdFiber (eqb_iff shift_pos)
-open LeanProofs.IPRA.AnalyticNumberTheory.SumPhi (shift_eq' shift_mul' shift_rem')
+open LeanProofs.IPRA.AnalyticNumberTheory.SumPhi (shift_mul')
 open LeanProofs.IPRA.AnalyticNumberTheory.Multiplicative
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -54,9 +54,7 @@ theorem phi_two : Γ ⊢[PRAAx] phi (two : PTm n) ≐ one := by
   refine (sum_two_terms totBody two).eqTrans ?_
   rw [inst2_tot zero two, inst2_tot one two]
   have e₀ := AnalyticNumberTheory.Totatives.e_zero (Γ := Γ) (N := two) (le_refl _)
-  have g := gcd_pos (B := two) (Γ := Γ) (congrSucc (pred_succ zero).eqSymm)
-  have e₁ : Γ ⊢[PRAAx] eqb (gcd one two) one ≐ one :=
-    eqb_of_eq (eq_one_of_dvd_one g (Prf.andE₁ (gcd_dvd' (b := two) (congrSucc (pred_succ zero).eqSymm))))
+  have e₁ := eqb_of_eq (Gcd.coprime_symm (coprime_one (Γ := Γ) two))
   exact (congrAdd e₀ e₁).eqTrans (zero_add _)
 
 /-- `gcd(n + i, n) = gcd(i, n)`. -/
@@ -70,18 +68,9 @@ theorem gcd_period {N : PTm n} (hN : Γ ⊢[PRAAx] N ≐ succ (pred N)) (i : PTm
 
 /-- `gcd(2, 2t + 1) = 1`. -/
 theorem odd_cop (t : PTm n) : Γ ⊢[PRAAx] gcd two (two * t + one) ≐ one := by
-  have hg := gcd_pos (B := two * t + one) (two_pos' (Γ := Γ))
-  have d := gcd_dvd' (b := two * t + one) (two_pos' (Γ := Γ))
-  have hle := dvd_le' hg (Prf.andE₁ d) two_pos'
-  refine .orE (lt_or_eq_of_le hle) ?_ ?_
-  · have l : (lt (gcd two (two * t + one)) two :: Γ) ⊢[PRAAx] le (gcd two (two * t + one)) one :=
-      Order.le_of_lt_succ Prf.hyp0
-    exact le_antisymm l (one_le_of_pos hg.wk)
-  · have d2 : ((gcd two (two * t + one) ≐ two) :: Γ) ⊢[PRAAx] rem (two * t + one) two ≐ zero :=
-      dvd_congr_left Prf.hyp0 (Prf.andE₂ d).wk
-    have r1 : ((gcd two (two * t + one) ≐ two) :: Γ) ⊢[PRAAx] rem (two * t + one) two ≐ one :=
-      rem_eq' two_pos' (q := t) (.eqRefl _) (le_refl _)
-    exact succ_ne_zero' _ (r1.eqSymm.eqTrans d2)
+  have h : Γ ⊢[PRAAx] rem (two * t + one) two ≐ one :=
+    rem_eq' two_pos' (q := t) (.eqRefl _) (le_refl _)
+  exact Gcd.coprime_symm (coprime_of_rem_one two_pos' h)
 
 /-- `φ(2n) = φ(n)` for `n = 2t + 1`. -/
 theorem phi_double_odd_at (t : PTm n) : Γ ⊢[PRAAx] phi (two * (two * t + one)) ≐ phi (two * t + one) := by
@@ -93,22 +82,15 @@ theorem phi_double_odd_at (t : PTm n) : Γ ⊢[PRAAx] phi (two * (two * t + one)
 
 /-- `[gcd(k, 2n) = 1] = [gcd(k, n) = 1]` when `2 ∣ n`. -/
 theorem even_point {N : PTm n} (hN : Γ ⊢[PRAAx] N ≐ succ (pred N)) (h2 : Γ ⊢[PRAAx] dvd two N) (k : PTm n) :
-    Γ ⊢[PRAAx] eqb (gcd k (two * N)) one ≐ eqb (gcd k N) one := by
-  refine eqb_iff (.impI (cop_right hN.wk Prf.hyp0)) (.impI ?_)
-  have hk : ((gcd k N ≐ one) :: Γ) ⊢[PRAAx] gcd k N ≐ one := Prf.hyp0
-  have g := gcd_pos_right (a := k) (two_pos' (Γ := (gcd k N ≐ one) :: Γ))
-  have d := gcd_dvd_at g
-  have dn := dvd_trans' g two_pos' (Prf.andE₂ d) h2.wk
-  have c2 := eq_one_of_dvd_one g (dvd_congr hk (gcd_greatest' g (Prf.andE₁ d) dn))
-  exact cop_both two_pos' hN.wk c2 hk
+    Γ ⊢[PRAAx] eqb (gcd k (two * N)) one ≐ eqb (gcd k N) one :=
+  eqb_iff (.impI (cop_right hN.wk Prf.hyp0))
+    (.impI (coprime_mul_right (coprime_dvd_right two_pos' h2.wk Prf.hyp0) Prf.hyp0))
 
 /-- `φ(2n) = 2 φ(n)` for even `n ≥ 1`. -/
 theorem phi_double_even_at {N : PTm n} (hN : Γ ⊢[PRAAx] N ≐ succ (pred N)) (h2 : Γ ⊢[PRAAx] dvd two N) :
     Γ ⊢[PRAAx] phi (two * N) ≐ two * phi N := by
   have h2' : Γ.map Fm.shift ⊢[PRAAx] dvd two (Syn.shift N) := by
-    have e := shift_eq' h2
-    rw [shift_rem'] at e
-    simpa [Syn.shift] using e
+    simpa [Syn.shift] using Gcd.shift_dvd h2
   have s₁ : Γ ⊢[PRAAx] phi (two * N) ≐ ap2 (sumF totBody) (two * N) N := by
     refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
     rw [inst2_tot, inst2_tot, shift_mul']
