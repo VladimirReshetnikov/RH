@@ -1,5 +1,4 @@
 import IPRADerivations.Algebra.PolynomialWords.DivUnique
-import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mangoldt.WeightedMangoldt
 import IPRADerivations.Foundations.SequenceComposition
 
 /-! Reduced products of individual powers modulo a monic polynomial. -/
@@ -8,7 +7,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthMonicTensor
 
 open_ipra exports
 open LeanProofs.IPRA.Foundations.SequenceComposition (add_lt_left)
-open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (pw_lt_exp)
 
 set_option autoImplicit false
 set_option maxHeartbeats 420000
@@ -36,6 +34,6 @@ theorem monic_power_word_lt (q d F i j : PTm k) (hq : Γ ⊢[PRAAx] le two q)
     refine lt_congr (add_comm j i) (add_comm j d) ?_
     exact add_lt_left j hi
   have exponents := lt_of_lt_of_le first (le_of_lt (add_lt_left d hj))
-  exact rem_lt_low q d d F (pw q (i+j)) (le_trans le_one_two hq) (pw_lt_exp hq exponents)
+  exact rem_lt_low q d d F (pw q (i+j)) (le_trans le_one_two hq) (pw_lt_pw_exp hq exponents)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthMonicTensor

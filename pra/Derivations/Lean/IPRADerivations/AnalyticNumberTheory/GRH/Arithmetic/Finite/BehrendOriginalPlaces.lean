@@ -16,13 +16,12 @@ open_ipra
 open LeanProofs.IPRA.Foundations.PrimitiveScaling (gcd_congr')
 open LeanProofs.IPRA.Foundations.ChineseRemainder (rem_pow_congr rem_mul_congr_both)
 open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
-open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val cof_eq cof_eq_succ_pred cof_not_dvd)
-open LeanProofs.IPRA.AnalyticNumberTheory.ValuationMul (not_val_lt)
+open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val cof_eq cof_eq_succ_pred cof_not_dvd exponent_le_of_dvd)
 open LeanProofs.IPRA.AnalyticNumberTheory.Order (ord pw_one_base gcd_pos_right)
 open LeanProofs.IPRA.AnalyticNumberTheory.Euler (gcd_remainder_left)
 open LeanProofs.IPRA.AnalyticNumberTheory.CrtBijection (rem_small)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime
-  (eq_of_dvd' dvd_of_eq' dvd_le' eq_one_of_dvd_one coprime_mul)
+  (eq_one_of_dvd_one coprime_mul)
 open BehrendDyadicGenerator (level generator level_power order_at_level generator_coprime)
 open BehrendShellPlaces (places representative)
 open BehrendDigitShell (shellCount)
@@ -61,12 +60,8 @@ theorem base_dyadic_factor (q0 : PTm n) (qPos : Γ ⊢[PRAAx] q0 ≐ succ (pred 
   let k := dyadicIndex q0
   let u := dyadicUnit q0
   have twoLe : Γ ⊢[PRAAx] le two (two : PTm n) := le_refl two
-  have four : Γ ⊢[PRAAx] pw two two ≐ (two : PTm n)*two :=
-    (pw_succ two one).eqTrans (congrMul (Common.pw_one two) (.eqRefl two))
-  have fourPos : Γ ⊢[PRAAx] pw two two ≐ succ (pred (pw two two)) := by ipra_pos
-  have h : Γ ⊢[PRAAx] le two v := by
-    have fact := eq_of_dvd' fourPos (dvd_congr_left four.eqSymm fourDiv)
-    exact .orE (lt_or_le v two) (not_val_lt twoLe.wk qPos.wk fact.wk Prf.hyp0) Prf.hyp0
+  have h : Γ ⊢[PRAAx] le two v :=
+    exponent_le_of_dvd twoLe qPos (dvd_congr_left (Common.pw_two two).eqSymm fourDiv)
   have split : Γ ⊢[PRAAx] v ≐ succ (succ k) := by
     refine (eq_add_of_le h).eqTrans ?_
     dsimp only [k,dyadicIndex,v]
@@ -130,7 +125,6 @@ theorem generator_guards (q0 d s : PTm n) (qPos : Γ ⊢[PRAAx] q0 ≐ succ (pre
   have readG : Γ ⊢[PRAAx] g ≐ generator k A := by
     dsimp only [g,placeGenerator,generator,A]
     ipra_lc 𝔞 (coefficient d) * natEq split
-  have posM : Γ ⊢[PRAAx] M ≐ succ (pred M) := by ipra_pos using [M, dyadicModulus, level]
   have ordRead : Γ ⊢[PRAAx] ord g M ≐ ord (generator k A) M := by
     simpa [inst2,ord,LeanProofs.IPRA.AnalyticNumberTheory.Order.mu] using
       congrInst2 (ord (var 0) (var 1) : PTm 2) readG (.eqRefl M)
@@ -145,7 +139,7 @@ theorem generator_guards (q0 d s : PTm n) (qPos : Γ ⊢[PRAAx] q0 ≐ succ (pre
   have copA := (gcd_remainder_left aPos g).eqSymm.eqTrans
     ((gcd_congr' gOne (.eqRefl A)).eqTrans ((gcd_remainder_left aPos one).eqTrans (gcd_one A aPos)))
   have gPos : Γ ⊢[PRAAx] g ≐ succ (pred g) := by ipra_pos using [g, placeGenerator]
-  exact .andI (dvd_of_eq' posM readQ) (.andI (ordRead.eqTrans (order_at_level k A s odd))
+  exact .andI (dvd_of_multiple readQ) (.andI (ordRead.eqTrans (order_at_level k A s odd))
     (.andI copM ((gcd_congr' (.eqRefl g) readQ).eqTrans (coprime_mul gPos copM copA))))
 
 
@@ -168,7 +162,7 @@ theorem q1_large (q0 d s : PTm n) (qPos : Γ ⊢[PRAAx] q0 ≐ succ (pred q0))
     (fourDiv : Γ ⊢[PRAAx] dvd (two*two) q0) :
     Γ ⊢[PRAAx] le two (q1 q0 d s) := by
   have h1 : Γ ⊢[PRAAx] le one (coefficient d*pw two s) := by ipra_pos using [coefficient, l0]
-  have q0Large := dvd_le' (by ipra_pos) fourDiv qPos
+  have q0Large := dvd_le_of_pos fourDiv qPos
   ipra_le! with [h1, q0Large] using [q1, coefficient]
 
 /-- Each actual marked place is a unit in range and has its
@@ -189,7 +183,7 @@ theorem place_list_member (N H q0 d s r : PTm n)
   ipra_rcases BehrendShellPlaces.representative_unit g e Q gPos Qlarge gCop as ⟨u1, u2⟩
   have read : Γ ⊢[PRAAx] p ≐ representative g e Q :=
     BehrendShellPlaces.place_at N H (radix H d) g Q r hr
-  have qDiv : Γ ⊢[PRAAx] dvd q0 Q := dvd_of_eq' qPos (.eqRefl Q)
+  have qDiv : Γ ⊢[PRAAx] dvd q0 Q := dvd_of_multiple (.eqRefl Q)
   have gEq : Γ ⊢[PRAAx] g ≐ one+q0*coefficient d :=
     congrAdd (.eqRefl one) (mul_comm _ _)
   have gClass := (congrAp2 remF gEq (.eqRefl q0)).eqTrans

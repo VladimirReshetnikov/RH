@@ -1,5 +1,4 @@
 import IPRADerivations.Combinatorics.KummerDigits
-import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mangoldt.WeightedMangoldt
 import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Core.RewriteTactics
 
@@ -17,7 +16,6 @@ open_ipra
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime fact_pos)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val lt_pw cof_eq cof_not_dvd)
-open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (pw_lt_exp)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_of_eq' eq_of_dvd')
 open KummerDigits (ds legendre_sum)
 open LegendreDigits (dB_at)
@@ -40,7 +38,7 @@ theorem digit_sum_power (hp : Γ ⊢[PRAAx] le two p) (k : PTm n) :
   · ipra_enter with [hp, h]
     refine (dB_at _ _ _).eqTrans ?_
     have z := LegendreDigits.quo_small (Common.pos_pw h _)
-      (pw_lt_exp hp (le_add_right (succ (Syn.shift k)) (var 0)))
+      (pw_lt_pw_exp hp (le_add_right (succ (Syn.shift k)) (var 0)))
     exact (congrAp2 remF z (.eqRefl _)).eqTrans (rem_zero _)
   · refine (sum_succ' _ _ _).eqTrans ((congrAdd ?_ ?_).eqTrans (zero_add _))
     · refine sum_zero_of_bounded _ _ _ ?_

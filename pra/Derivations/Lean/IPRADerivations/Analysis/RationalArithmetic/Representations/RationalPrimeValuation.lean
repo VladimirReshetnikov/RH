@@ -28,7 +28,7 @@ open RationalArgmin (rationalEq)
 open LeanProofs.IPRA.IntOrder (zabs zabs_congr zabs_mul zabs_ofNat)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val)
-open LeanProofs.IPRA.AnalyticNumberTheory.ValuationMul (val_congr val_mul val_unique not_dvd_one val_one)
+open LeanProofs.IPRA.AnalyticNumberTheory.ValuationMul (val_congr val_mul val_one)
 open LeanProofs.IPRA.AnalyticNumberTheory.RationalPrimeProductFormula (placeFactor)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -197,8 +197,7 @@ ipra_subst ratio
 
 theorem val_prime_power (p a : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
     Γ ⊢[PRAAx] val p (pw p a) ≐ a :=
-  val_unique hp.andE₁ (AnalyticNumberTheory.Valuation.pw_pos' (Common.pos_of_two_le hp.andE₁) a)
-    ((mul_comm (pw p a) one).eqTrans (one_mul (pw p a))).eqSymm (not_dvd_one hp.andE₁)
+  AnalyticNumberTheory.ValuationMul.val_pw a hp.andE₁
 
 theorem value_ratio (p a b : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
     Γ ⊢[PRAAx] nonzero (ratio p a b) ⋏ ZT.eq (value p (ratio p a b)) (⟨a,b⟩ : ZT n) := by

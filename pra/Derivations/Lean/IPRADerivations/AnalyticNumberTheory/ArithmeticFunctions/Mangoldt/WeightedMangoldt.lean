@@ -26,7 +26,7 @@ open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Mobius
 open LeanProofs.IPRA.AnalyticNumberTheory.MobiusBounds (sum_ext shift_pos val_big)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val isP isP_01 isP_of_prime prime_of_isP pw_pos')
-open LeanProofs.IPRA.AnalyticNumberTheory.ValuationMul (val_unique not_dvd_one p_pos)
+open LeanProofs.IPRA.AnalyticNumberTheory.ValuationMul (p_pos)
 open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
 open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
 open LeanProofs.IPRA.AnalyticNumberTheory.MobiusInversion (shift_inst2)
@@ -42,18 +42,12 @@ variable {p : PTm n}
 
 /-- `a < b → p^a < p^b` for `p ≥ 2`. -/
 theorem pw_lt_exp {a b : PTm n} (hp : Γ ⊢[PRAAx] le two p) (h : Γ ⊢[PRAAx] lt a b) :
-    Γ ⊢[PRAAx] lt (pw p a) (pw p b) := by
-  have hp1 := p_pos hp
-  have hX := pw_pos' hp1 a
-  have x := natEq hX; have w := natEq (eq_add_of_le hp); have s := natEq (pw_succ (Γ := Γ) p a)
-  have l : Γ ⊢[PRAAx] le (succ (pw p a)) (pw p (succ a)) := by
-    refine le_of_eq_add (d := pred (pw p a) + pw p a * monus p two) ?_
-    ipra_lc s + 𝔞 (pw p a) * w + x
-  exact le_trans l (pw_le_exp hp1 h)
+    Γ ⊢[PRAAx] lt (pw p a) (pw p b) :=
+  pw_lt_pw_exp hp h
 
 /-- `v_p(p^j) = j`. -/
 theorem val_pw (j : PTm n) (hp : Γ ⊢[PRAAx] le two p) : Γ ⊢[PRAAx] val p (pw p j) ≐ j :=
-  val_unique hp (pw_pos' (p_pos hp) j) (c := one) (by ipra_ring) (not_dvd_one hp)
+  ValuationMul.val_pw j hp
 
 /-- `p^a = p^b → a = b` for `p ≥ 2`. -/
 theorem pw_inj_exp {a b : PTm n} (hp : Γ ⊢[PRAAx] le two p) (h : Γ ⊢[PRAAx] pw p a ≐ pw p b) :

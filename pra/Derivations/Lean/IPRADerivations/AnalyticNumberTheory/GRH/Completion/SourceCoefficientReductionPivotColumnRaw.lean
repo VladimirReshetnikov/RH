@@ -40,7 +40,6 @@ open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
 open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero)
 open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution
   (exponentCoefficient exponent_inside exponent_outside)
-open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (pw_lt_exp)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.RuntimePermutationInsertion (insertedWord)
 open LeanProofs.IPRA.Foundations.RuntimePermutationInsertionParity (appended_maximum)
@@ -220,7 +219,7 @@ theorem raw_top_split (x : PTm n) (paired : Γ ⊢[PRAAx] pairedPrefix E R (succ
   have hm := Order.lt_succ_of_le (le_refl (Γ := Γ) m)
   have keq : Γ ⊢[PRAAx] preimage (succ m) W m ≐ m :=
     .orE (lt_or_eq_of_le (Order.le_of_lt_succ found.andE₁))
-      (lt_irrefl _ _ (lt_congr (found.andE₂.andE₂.wk.eqSymm.eqTrans top.wk) (.eqRefl _) (pw_lt_exp hB.wk Prf.hyp0))) Prf.hyp0
+      (lt_irrefl _ _ (lt_congr (found.andE₂.andE₂.wk.eqSymm.eqTrans top.wk) (.eqRefl _) (pw_lt_pw_exp hB.wk Prf.hyp0))) Prf.hyp0
   have lastDigit : Γ ⊢[PRAAx] digit (succ m) W m ≐ m :=
     (show Γ ⊢[PRAAx] digit (succ m) W m ≐ digit (succ m) W (preimage (succ m) W m) by
       ipra_congr (digit (var 0) (var 1) (var 2) : PTm 3) with [.eqRefl (succ m), .eqRefl W, keq.eqSymm]).eqTrans found.andE₂.andE₁

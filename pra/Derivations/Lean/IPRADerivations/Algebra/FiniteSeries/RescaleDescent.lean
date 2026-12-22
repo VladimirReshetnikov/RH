@@ -3,7 +3,6 @@ import IPRADerivations.Algebra.FiniteSeries.ScalarCharacter
 import IPRADerivations.Algebra.FiniteSeries.CoordinateCoefficients
 import IPRADerivations.Algebra.FiniteAlgebra.ResidueProjection
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.PrimePowerCancellation
-import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mangoldt.WeightedMangoldt
 
 /-! # Cancel the prime power in a rescaling by the prime
 
@@ -27,7 +26,6 @@ open LeanProofs.IPRA.Algebra.FiniteAlgebra (project_at)
 open Primes (prime)
 open Fermat (subst_prime)
 open PrimePowerCancellation (cancel_small_scalar)
-open WeightedMangoldt (pw_lt_exp)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open HeckeColengthResidueAlgebra (packed_vectors_eq_of_entries)
@@ -42,7 +40,7 @@ theorem scale_power_cancel (p k F i X Y : PTm n) (hp : Γ ⊢[PRAAx] prime p) (h
     Γ ⊢[PRAAx] scalarVector p F one X ≐ scalarVector p F one Y := by
   have h₂ : Γ ⊢[PRAAx] le two p := hp.andE₁
   have pos := le_trans Common.one_le_two h₂
-  have small : Γ ⊢[PRAAx] lt (pw p i) (pw p k) := pw_lt_exp h₂ hik
+  have small : Γ ⊢[PRAAx] lt (pw p i) (pw p k) := pw_lt_pw_exp h₂ hik
   have low : Γ ⊢[PRAAx] le one (pw p i) := pw_one_le pos i
   rw [CoordinateCoefficients.coordinate_scale, CoordinateCoefficients.coordinate_scale] at eq
   refine packed_vectors_eq_of_entries F _ _ ⟨_,_,rfl⟩ ⟨_,_,rfl⟩ ?_

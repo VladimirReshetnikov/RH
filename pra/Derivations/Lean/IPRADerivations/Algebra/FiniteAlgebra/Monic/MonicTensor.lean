@@ -16,7 +16,6 @@ open_ipra exports
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr add_lt_left)
 open LeanProofs.IPRA.Foundations.FiniteSetExponential (rem_of_lt)
-open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (pw_lt_exp)
 open TerminalFiniteAlgebraEmbedding (basisProductEntry)
 open TerminalRowMultiplicity (digit_rows_at subst_digitRows)
 open HeckeColengthMatrixWord (matrixWord subst_matrixWord matrix_word_digit matrix_word_lt)

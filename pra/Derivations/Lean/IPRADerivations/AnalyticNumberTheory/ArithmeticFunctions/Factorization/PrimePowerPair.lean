@@ -1,5 +1,4 @@
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.PrimePowerCancellation
-import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mangoldt.WeightedMangoldt
 
 /-! # Divisibility from two congruences with a shared factor
 
@@ -12,7 +11,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.PrimePowerCancellation
 
 open_ipra
 open Primes (prime)
-open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_of_eq')
 open LeanProofs.IPRA.Foundations.ChineseRemainder (rem_mul_right_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -31,7 +29,7 @@ theorem dvd_of_scaled_pair (p k c a y z b : PTm n)
     refine h₂.eqTrans (Prf.eqTrans ?_ (pass.eqTrans (congrAp2 remF (mul_assoc _ _ _) (.eqRefl _))))
     exact congrAp2 remF ((mul_assoc _ _ _).eqTrans (mul_comm _ _)) (.eqRefl _)
   exact (cancel_small_scalar _ _ _ _ _ hp hc small same).eqTrans
-    (dvd_of_eq' (prime_eq_succ_pred hp) (mul_comm z p))
+    (dvd_of_multiple (mul_comm z p))
 
 theorem dvd_of_power_pair (p k i y z b : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hi : Γ ⊢[PRAAx] lt i k)
@@ -39,7 +37,7 @@ theorem dvd_of_power_pair (p k i y z b : PTm n)
     (h₂ : Γ ⊢[PRAAx] rem (pw p i * b) (pw p k) ≐ rem (pw p two * y) (pw p k)) :
     Γ ⊢[PRAAx] dvd p b := by
   have pos := pw_one_le (le_trans Common.one_le_two hp.andE₁) i
-  refine dvd_of_scaled_pair p k (pw p i) p y z b hp pos (WeightedMangoldt.pw_lt_exp hp.andE₁ hi) h₁ ?_
+  refine dvd_of_scaled_pair p k (pw p i) p y z b hp pos (pw_lt_pw_exp hp.andE₁ hi) h₁ ?_
   exact h₂.eqTrans (congrAp2 remF (congrMul (Common.pw_two _) (.eqRefl _)) (.eqRefl _))
 
 theorem dvd_of_power_pair_double (p d i y z b : PTm n)

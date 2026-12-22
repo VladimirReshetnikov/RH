@@ -124,7 +124,7 @@ theorem ramified_inner_strong (p r : PTm n) (h3 : Γ ⊢[PRAAx] le (succ two) p)
 theorem ramified_inner_zero (p r : PTm n) (hp : Γ ⊢[PRAAx] le two p)
     (hr : Γ ⊢[PRAAx] r ≐ zero) :
     Γ ⊢[PRAAx] val p (one + r * pred p) ≐ zero := by
-  refine (ValuationMul.val_congr _ ?_).eqTrans (WeightedMangoldt.val_pw zero hp)
+  refine (ValuationMul.val_congr _ ?_).eqTrans (ValuationMul.val_pw zero hp)
   ipra_rw [hr,pw_zero]
   ipra_ring
 
@@ -140,7 +140,7 @@ theorem ramified_inner_val (p r : PTm n) (h3 : Γ ⊢[PRAAx] le (succ two) p) :
       ipra_rw [eq,Common.pw_one]
       exact (by ipra_ring : ((r ≐ one) :: le r one :: Γ) ⊢[PRAAx]
         one + one * pred p ≐ succ (pred p)).eqTrans (p_pos hp).eqSymm
-    have v := (ValuationMul.val_congr _ e).eqTrans (WeightedMangoldt.val_pw one hp)
+    have v := (ValuationMul.val_congr _ e).eqTrans (ValuationMul.val_pw one hp)
     ipra_le! with [v,eq]
 
 #print axioms ramified_inner_val

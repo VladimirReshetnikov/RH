@@ -48,7 +48,7 @@ theorem divided_linear [CoordinateCoefficients] (p d D I R S r s P A E Y : PTm n
   have read := (entry_congr dil (.eqRefl one)).eqTrans (jet_dilation_at _ _ _ _ _ _ hi)
   ipra_rw [Common.pw_one] at read using [subst_coeffScale]
   have hsmall : Γ ⊢[PRAAx] lt p (pw p (d+d)) :=
-    lt_congr (Common.pw_one p) (.eqRefl _) (WeightedMangoldt.pw_lt_exp hp.andE₁
+    lt_congr (Common.pw_one p) (.eqRefl _) (pw_lt_pw_exp hp.andE₁
       (le_congr (by ipra_ring) (.eqRefl _) (Common.add_le_add hd hd)))
   have scale := read.eqSymm.eqTrans eq.andE₂.andE₂.andE₁
   rw [coordinate_scale,coordinate_scale] at scale

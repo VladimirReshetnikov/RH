@@ -1,7 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.ScaledDivisibility
 import IPRADerivations.Algebra.FiniteAlgebra.ResidueProjectionScale
 import IPRADerivations.Algebra.FiniteSeries.ProjectCoordinates
-import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mangoldt.WeightedMangoldt
 import IPRADerivations.Algebra.FiniteSeries.UnivariateDivision
 
 /-! # Quotient of a coefficient determined up to multiplication by p
@@ -48,7 +47,7 @@ theorem parameter_quotient (p k j D I A B : PTm n)
   have exactQ := exact_vector_quotient _ _ _ _ (pw_one_le pos j) norm div
   have factor := (pw_succ (Γ := Γ) p j).eqTrans (mul_comm _ _)
   refine .andI div (packet_scalar_cancel p k D I (pw p (succ j)) _ _ hp (pw_one_le pos _)
-    (WeightedMangoldt.pw_lt_exp hp.andE₁ hj) hi ?_)
+    (pw_lt_pw_exp hp.andE₁ hj) hi ?_)
   refine Prf.eqTrans ?_ eq
   refine Prf.eqTrans ?_ (scalar_coordinate_congr _ _ _ exactQ)
   refine Prf.eqTrans ?_ (scalar_vector_multiply _ _ _ _ _ (pw_one_le pos k)).eqSymm

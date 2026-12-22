@@ -77,6 +77,25 @@ theorem val_one {p : PTm n} (hp : Γ ⊢[PRAAx] le two p) : Γ ⊢[PRAAx] val p 
 theorem val_congr (p : PTm n) {m m' : PTm n} (h : Γ ⊢[PRAAx] m ≐ m') : Γ ⊢[PRAAx] val p m ≐ val p m' :=
   congrAp2 _ (congrSucc h) (LeanProofs.IPRA.congrPairT (.eqRefl p) h)
 
+/-- The valuation reads the exponent of any power of its base. -/
+theorem val_pw {p : PTm n} (j : PTm n) (hp : Γ ⊢[PRAAx] le two p) :
+    Γ ⊢[PRAAx] val p (pw p j) ≐ j :=
+  val_unique_all hp (Common.mul_one_right' _) (not_dvd_one hp)
+
+/-- Every divisor of a prime power is itself a power of that prime. -/
+theorem divisor_of_power {p d j : PTm n} (hp : Γ ⊢[PRAAx] prime p) (h : Γ ⊢[PRAAx] dvd d (pw p j)) :
+    Γ ⊢[PRAAx] d ≐ pw p (val p d) ⋏ le (val p d) j := by
+  have pos := Common.pos_pw (p_pos hp.andE₁) j
+  have hd := pos_of_eq_mul pos ((factor_of_dvd h).eqTrans (mul_comm _ _))
+  have split := Valuation.cof_eq (m := d) hp.andE₁
+  have hc := dvd_trans_all (dvd_of_multiple (split.eqTrans (mul_comm _ _))) h
+  have cop := gcd_prime hp (Valuation.cof_not_dvd hp.andE₁ hd)
+  have unit := (Gcd.gcd_of_dvd hc).eqSymm.eqTrans
+    (DiophantineNumberTheory.Coprime.coprime_pow_left cop j)
+  have power := split.eqTrans ((congrMul (.eqRefl _) unit).eqTrans (Common.mul_one_right _))
+  exact .andI power (le_congr (.eqRefl _) (val_pw j hp.andE₁)
+    (Valuation.exponent_le_of_dvd hp.andE₁ pos (dvd_congr_left power h)))
+
 /-! ## Additivity -/
 
 /-- `v_p(a b) = v_p(a) + v_p(b)` for a prime `p` and `a, b ≥ 1`. -/

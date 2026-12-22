@@ -1,7 +1,6 @@
 import IPRADerivations.Foundations.BlockCoordinates
 import IPRADerivations.Foundations.RowLabelBounds
 import IPRADerivations.Foundations.KroneckerWeights
-import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mangoldt.WeightedMangoldt
 
 /-! Reserve a block for each place, keeping the existing pair of
 a row and a column ordinal inside each block. All formulas below are
@@ -16,7 +15,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
 open_ipra
 open LeanProofs.IPRA.Foundations.KroneckerEncoding (kroneckerWeight)
 open LeanProofs.IPRA.Foundations.BlockCoordinates (unpack_label)
-open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (pw_lt_exp)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open TerminalFillingKronecker (labelRange subst_labelRange)
 open SourceCoefficientReductionPivotLayout (rowLabelsBelow)
@@ -61,7 +59,7 @@ theorem direction_label_injective (m N s t a c k l : PTm n)
 theorem kronecker_weight_lt (p J b i L : PTm n)
     (hp : Γ ⊢[PRAAx] le one p) (hb : Γ ⊢[PRAAx] le two b) (hi : Γ ⊢[PRAAx] lt i L) :
     Γ ⊢[PRAAx] lt (kroneckerWeight p J b i) (pw p J * pw b L) :=
-  Order.mul_lt_mul_left (pw_one_le hp J) (pw_lt_exp hb hi)
+  Order.mul_lt_mul_left (pw_one_le hp J) (pw_lt_pw_exp hb hi)
 
 #print axioms direction_pair_lt
 #print axioms direction_rows_below

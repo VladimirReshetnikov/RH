@@ -38,7 +38,7 @@ private theorem gap_cases (p s : PTm n) (hp : Γ ⊢[PRAAx] le two p)
 private theorem first_lt (p : PTm n) (hp : Γ ⊢[PRAAx] le two p) :
     Γ ⊢[PRAAx] lt ((p + zero * pred (pw p two)) * (one + one * pred p))
       (pw p (succ (succ one))) := by
-  refine lt_congr ?_ (.eqRefl _) (WeightedMangoldt.pw_lt_exp hp (le_refl (succ two)))
+  refine lt_congr ?_ (.eqRefl _) (pw_lt_pw_exp hp (le_refl (succ two)))
   refine (Common.pw_two p).eqTrans (congrMul (by ipra_ring) ?_)
   exact (p_pos hp).eqTrans (by ipra_ring)
 

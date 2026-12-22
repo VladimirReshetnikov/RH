@@ -2,7 +2,6 @@ import IPRADerivations.Algebra.FiniteAlgebra.ExactDigitQuotient
 import IPRADerivations.Algebra.FiniteAlgebra.ResidueProjectionScale
 import IPRADerivations.Algebra.FiniteAlgebra.ResidueScalarLaws
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.VectorScaling
-import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mangoldt.WeightedMangoldt
 
 /-! # Calibrating a quotient from two cleared packets
 
@@ -35,8 +34,8 @@ theorem packet_power_quotient (p k D I j A B : PTm n)
   let q := pw p k
   have pos := le_trans Common.one_le_two hp.andE₁
   have hq := pw_one_le pos k
-  have first := WeightedMangoldt.pw_lt_exp hp.andE₁ (le_of_lt room)
-  have last := WeightedMangoldt.pw_lt_exp hp.andE₁ room
+  have first := pw_lt_pw_exp hp.andE₁ (le_of_lt room)
+  have last := pw_lt_pw_exp hp.andE₁ room
   have raised (X : PTm n) : Γ ⊢[PRAAx] scalarVector q D (pw p j) (scalarVector q D p X) ≐
       scalarVector q D (pw p (succ j)) X := by
     refine (scalar_vector_multiply _ _ _ _ _ hq).eqTrans ?_

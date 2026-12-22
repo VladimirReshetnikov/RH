@@ -9,6 +9,7 @@ With `pw a m = aᵐ` (the symbol `powF` of `Core.Definitions`):
 * `pw_mul_bases`, `pw_pow`: `(ab)^m = a^m b^m` and `(a^e)^d = a^{ed}`;
 * `pw_le_pw`: `a ≤ b → aᵐ ≤ bᵐ`;
 * `pw_one_le`, `pw_le_pw_exp`: for a base at least one, powers stay at least one and increase with the exponent;
+* `pw_lt_pw_exp` gives strict increase with the exponent for every base at least two.
 * `le_self_pw`: `S a ≤ (S a)^{S m}`;
 * `pw_bernoulli`: the first two terms of a power of a sum give a lower bound;
 * `no_square_between`: there is no square strictly between `k²` and `(k + 1)²`.
@@ -144,6 +145,14 @@ theorem pw_le_pw_exp {a m k : PTm n} (ha : Γ ⊢[PRAAx] le one a) (hmk : Γ ⊢
   have expansion := (congrAp2 powF (eq_add_of_le hmk) (.eqRefl a)).eqTrans (pw_add a m (monus k m))
   exact le_congr ((mul_comm _ _).eqTrans (one_mul _)) expansion.eqSymm
     (mul_le_mul_left (pw a m) (pw_one_le ha (monus k m)))
+
+/-- Powers of a base at least two increase strictly with the exponent. -/
+theorem pw_lt_pw_exp {p a b : PTm n} (hp : Γ ⊢[PRAAx] lt one p) (h : Γ ⊢[PRAAx] lt a b) :
+    Γ ⊢[PRAAx] lt (pw p a) (pw p b) := by
+  have pos : Γ ⊢[PRAAx] le one p := le_of_lt hp
+  refine lt_of_lt_of_le ?_ (pw_le_pw_exp pos h)
+  exact lt_congr ((mul_comm _ _).eqTrans (one_mul _)) (pw_succ p a).eqSymm
+    (Order.mul_lt_mul_left (pw_one_le pos a) hp)
 
 /-- Every positive power is at least its base. -/
 theorem le_base_pw {a e : PTm n} (he : Γ ⊢[PRAAx] le one e) :

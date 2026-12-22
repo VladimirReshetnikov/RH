@@ -27,7 +27,6 @@ open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory
 open LeanProofs.IPRA.AnalyticNumberTheory.GRH
 open Primes (prime)
-open WeightedMangoldt (pw_lt_exp)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr sequence_eq_of_entries)
 open LeanProofs.IPRA.Foundations.SequencePrefix (sameThrough subst_sameThrough same_through_at same_through_induct)
@@ -142,7 +141,7 @@ theorem eval_descent (p k F R S d Y A B m : PTm n)
   have hp1 := le_trans Common.one_le_two h₂
   have hk : Γ ⊢[PRAAx] lt zero k := lt_of_le_of_lt (zero_le d) hdk
   have hq : Γ ⊢[PRAAx] le two q :=
-    le_congr (.eqRefl _) (.eqRefl _) (lt_congr (pw_zero p) (.eqRefl _) (pw_lt_exp h₂ hk))
+    le_congr (.eqRefl _) (.eqRefl _) (lt_congr (pw_zero p) (.eqRefl _) (pw_lt_pw_exp h₂ hk))
   have pos := le_trans Common.one_le_two hq
   let M := pw p (pred k)
   have hM : Γ ⊢[PRAAx] le one M := pw_one_le hp1 (pred k)

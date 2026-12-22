@@ -1,5 +1,4 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Bordering.TerminalBorderingColumns
-import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mangoldt.WeightedMangoldt
 import IPRADerivations.Foundations.RuntimePermutationInverse
 import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Core.LogicTactics
@@ -23,7 +22,6 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit count words subst_words retained_bound
   retained_valid checker_reflection)
 open LeanProofs.IPRA.Foundations.RuntimePermutationInverse (preimage preimage_spec subst_preimage)
-open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (pw_lt_exp)
 open TerminalBorderingColumns (columnCount heightAt shorterHeight removed exponentRadix
   subst_heightAt subst_shorterHeight subst_removed subst_exponentRadix subst_columnCount
   shorter_height_balance removed_le_one)
@@ -106,7 +104,7 @@ theorem projected_atom_lt (p w P j : PTm n)
     Γ ⊢[PRAAx] lt (projectedAtom p w P j) (upperAtom p w j) := by
   unfold projectedAtom upperAtom
   ipra_rw [chosen, one_mul, one_mul]
-  exact pw_lt_exp (Common.succ_le_succ (Common.succ_le_succ (zero_le (columnCount p)))) below
+  exact pw_lt_pw_exp (Common.succ_le_succ (Common.succ_le_succ (zero_le (columnCount p)))) below
 
 private def projectData (p w P : PTm n) : PTm n := pairT p (pairT w P)
 private def upperData (p w : PTm n) : PTm n := pairT p w
