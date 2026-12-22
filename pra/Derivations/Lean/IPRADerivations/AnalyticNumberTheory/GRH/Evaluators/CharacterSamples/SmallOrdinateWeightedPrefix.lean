@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.SmallOrdinatePrefix
-import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.PowerCleared
+import IPRADerivations.Analysis.Exponential.RationalPowers.RootWeightRational
 import IPRADerivations.Core.SumSplit
 import IPRADerivations.Core.LogicTactics
 import IPRADerivations.Core.OrderTactics
@@ -38,20 +38,9 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 positive rational real part at least one half. -/
 theorem weight_decay (K a b N T : PTm n) (hb : Γ ⊢[PRAAx] le one b)
     (half : Γ ⊢[PRAAx] le b (two*a)) (hN : Γ ⊢[PRAAx] le (unit (two*T)) N) :
-    Γ ⊢[PRAAx] bounded (weight K a b N) one (unit T) := by
-  let W := rootWeight K a b N
-  let S := unit T
-  have exponent : Γ ⊢[PRAAx] le (T*b) ((two*T)*a) := by ipra_le! with [mul_le_mul_right T half]
-  have base : Γ ⊢[PRAAx] le (pw S b) (pw N a) :=
-    le_trans (le_congr (pw_pow two T b).eqSymm (pw_pow two (two*T) a).eqSymm
-      (pw_le_pw_exp (by ipra_pos) exponent)) (pw_le_pw a hN)
-  have power : Γ ⊢[PRAAx] le (pw (S*W) b) (pw (unit K) b) :=
-    le_congr ((pw_mul_bases S W b).eqTrans (mul_comm _ _)).eqSymm (pw_pow two K b).eqSymm
-      (le_trans (mul_le_mul_left (pw W b) base) (rw_spec_le K a b N hb))
-  have pos := Common.pos_of_one_le hb
-  have clear := PowerCleared.pw_le_cancel
-    (le_congr (congrAp2 powF pos (.eqRefl _)) (congrAp2 powF pos (.eqRefl _)) power)
-  exact bounded_radius_mono _ _ (unit K) one (unit T) (by ipra_pos) (by ipra_pos) (by ipra_le! with [clear])
+    Γ ⊢[PRAAx] bounded (weight K a b N) one (unit T) :=
+  bounded_radius_mono _ _ (unit K) one (unit T) (by ipra_pos) (by ipra_pos)
+    (le_congr (mul_comm _ _) (one_mul _).eqSymm (rw_relative_decay K a b N two T hb half hN))
     (weight_bound K a b N)
 
 private def splitLaw (f : PTm 2) (u x j : PTm n) : Fm PTm n :=

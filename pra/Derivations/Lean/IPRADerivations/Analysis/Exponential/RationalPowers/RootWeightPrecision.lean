@@ -13,6 +13,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA
 open LeanProofs.ConciseIPRA.PTm (succ)
+open LeanProofs.IPRA.PTm (pred)
 open scoped Fm
 
 variable {k : Nat} {Γ : List (Fm PTm k)}
@@ -63,5 +64,14 @@ theorem rw_precision_nested (K r a b n : PTm k) (hb : Γ ⊢[PRAAx] le one b) :
       have bound := le_congr (.eqRefl _) (cap.wk.eqTrans (congrMul (.eqRefl S) hw.eqSymm))
         (rw_le (K + r) a b n)
       exact lt_of_le_of_lt bound (Order.mul_lt_mul_left sPos.wk (Order.lt_succ_of_le (le_refl w)))
+
+/-- At precision `u+t`, refining `2^u` terms by `r` bits gives a total rounding
+budget of `(1−2^(−r))·2^(−t)`. In particular, the budget vanishes for `r = 0`. -/
+theorem dyadic_rounding_eq (u t r : PTm k) :
+    Γ ⊢[PRAAx] pw two t * (pw two u * pred (pw two r)) + pw two (u + t) ≐ pw two (u + t + r) := by
+  have scale : Γ ⊢[PRAAx] pw two (u + t) * pred (pw two r) ≐ pw two t * (pw two u * pred (pw two r)) :=
+    (congrMul (pw_add two u t) (.eqRefl _)).eqTrans (by ipra_ring)
+  exact (congrAdd scale.eqSymm (.eqRefl _)).eqTrans ((mul_succ _ _).eqSymm.eqTrans
+    ((congrMul (.eqRefl _) (Common.pos_pw Common.two_pos r).eqSymm).eqTrans (pw_add two (u + t) r).eqSymm))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH

@@ -1,15 +1,15 @@
 import IPRADerivations.Algebra.GroupAlgebra.GaussianDistance
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.QuarticPrecision
-import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.PowerCleared
+import IPRADerivations.Analysis.Exponential.RationalPowers.RootWeightRational
 
 /-!
 # A dyadic tail clock for the quartic evaluator
 
-For a positive rational exponent `a/b`, the integer root weight at
-`n ≥ 2^(b*t)` is bounded by `2^K / 2^t`, in cleared form. Together with
-the fixed-cutoff precision estimate this bounds the normalized distance
-between the tables at `(N, K)` and `(M, K+r)` by `4p/2^t + N/2^K`.
-At `N = 2^(b*t)` and `K = b*t+t`, this is at most `(4p+1)/2^t`.
+If `b ≤ d*a` and `N ≥ 2^(d*t)`, the normalized distance between the
+tables at `(N, K)` and `(M, K+r)` is at most `2m/2^t + N/2^K`. At
+`N = 2^(d*t)` and `K = d*t+t` this sharpens to `(2m+1−2^(−r))/2^t`. The choice
+`d = b` works for every positive rational exponent and recovers
+the original `(4p+1)/2^t` budget used by the observation program.
 The estimates concern the actual finite evaluator at positive rational
 real exponents. They supply the real-axis cutoff and precision control.
 -/
@@ -24,48 +24,63 @@ open scoped Fm
 
 variable {k : Nat} {Γ : List (Fm PTm k)}
 
-/-- At `n ≥ 2^(b*t)`, the normalized root weight is at most `2^−t`. -/
-theorem rw_dyadic_decay (K a b n t : PTm k) (ha : Γ ⊢[PRAAx] le one a)
-    (hb : Γ ⊢[PRAAx] le one b) (hn : Γ ⊢[PRAAx] le (pw two (b * t)) n) :
-    Γ ⊢[PRAAx] le (pw two t * rootWeight K a b n) (pw two K) := by
-  let w := rootWeight K a b n
-  let S := pw two t
-  have small : Γ ⊢[PRAAx] le (pw S b) (pw n a) :=
-    le_trans (le_congr ((pw_pow two t b).eqTrans (congrAp2 powF (mul_comm t b) (.eqRefl two))).eqSymm
-      (.eqRefl n) hn) (le_base_pw ha)
-  have test : Γ ⊢[PRAAx] le (pw (S * w) b) (pw (pw two K) b) :=
-    le_congr ((pw_mul_bases S w b).eqTrans (mul_comm _ _)).eqSymm (pw_pow two K b).eqSymm
-      (le_trans (mul_le_mul_left (pw w b) small) (rw_spec_le K a b n hb))
-  have bs := Common.pos_of_one_le hb
-  exact PowerCleared.pw_le_cancel (le_congr (congrAp2 powF bs (.eqRefl _)) (congrAp2 powF bs (.eqRefl _)) test)
-
 /-- The Gaussian distance between values encoded by nonnegative coefficients obeys the triangle inequality. -/
 theorem quartic_dist_triangle (u v w : Fin 4 → PTm k) :
     Γ ⊢[PRAAx] le (quarticDist u w) (quarticDist u v + quarticDist v w) :=
   LeanProofs.IPRA.Algebra.GaussianNorm.dist_triangle u v w
 
 /-- The actual finer and longer table is close to the coarse table after clearing dyadic denominators. -/
-theorem quartic_eval_dyadic {p m N M : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime p)
-    (hpm : Γ ⊢[PRAAx] p ≐ qchP m) (hNM : Γ ⊢[PRAAx] le N M) (K r a b t : PTm k)
-    (ha : Γ ⊢[PRAAx] le one a) (hb : Γ ⊢[PRAAx] le one b) (hN : Γ ⊢[PRAAx] le (pw two (b * t)) N) :
+theorem quartic_eval_dyadic_count {p m N M : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime p)
+    (hpm : Γ ⊢[PRAAx] p ≐ qchP m) (hNM : Γ ⊢[PRAAx] le N M) (K r a b d t : PTm k)
+    (hb : Γ ⊢[PRAAx] le one b) (hab : Γ ⊢[PRAAx] le b (d * a))
+    (hN : Γ ⊢[PRAAx] le (pw two (d * t)) N) :
     Γ ⊢[PRAAx] le (pw two t * quarticDist (quarticTableValues rwG p m (pairT (K + r) (pairT a b)) M)
       (fun j => pw two r * quarticTableValues rwG p m (pairT K (pairT a b)) N j))
-      (num 4 * p * pw two (K + r) + pw two t * (N * pred (pw two r))) := by
+      (two * m * pw two (K + r) + pw two t * (N * pred (pw two r))) := by
   let z := pairT (K + r) (pairT a b)
   let u := quarticTableValues rwG p m z M
   let v := quarticTableValues rwG p m z N
   let w := fun j => pw two r * quarticTableValues rwG p m (pairT K (pairT a b)) N j
   let T := pw two t
   let W := rootWeight (K + r) a b (succ N)
-  let P := num 4 * p
+  let P := two * m
   let E := N * pred (pw two r)
-  have tail := quartic_eval_cauchy hp hpm hNM (K + r) a b
+  have tail := quartic_eval_cauchy_count hp hpm hNM (K + r) a b
   have precise := quartic_eval_precision hp hpm N K r a b hb
   have bound : Γ ⊢[PRAAx] le (quarticDist u w) (P * W + E) :=
     le_trans (quartic_dist_triangle u v w) (Common.add_le_add tail precise)
-  have decay := rw_dyadic_decay (K + r) a b (succ N) t ha hb (le_trans hN (le_succ_self N))
+  have decay := rw_relative_decay (K + r) a b (succ N) d t hb hab (le_trans hN (le_succ_self N))
   exact le_trans (le_congr (.eqRefl _) (show Γ ⊢[PRAAx] T * (P * W + E) ≐ P * (T * W) + T * E by ipra_ring)
     (mul_le_mul_left T bound)) (add_le_add_right (T * E) (mul_le_mul_left P decay))
+
+/-- The original cutoff and budget for arbitrary positive rational exponents. -/
+theorem quartic_eval_dyadic {p m N M : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime p)
+    (hpm : Γ ⊢[PRAAx] p ≐ qchP m) (hNM : Γ ⊢[PRAAx] le N M) (K r a b t : PTm k)
+    (ha : Γ ⊢[PRAAx] le one a) (hb : Γ ⊢[PRAAx] le one b) (hN : Γ ⊢[PRAAx] le (pw two (b * t)) N) :
+    Γ ⊢[PRAAx] le (pw two t * quarticDist (quarticTableValues rwG p m (pairT (K + r) (pairT a b)) M)
+      (fun j => pw two r * quarticTableValues rwG p m (pairT K (pairT a b)) N j))
+      (num 4 * p * pw two (K + r) + pw two t * (N * pred (pw two r))) := by
+  have hab := le_congr (Common.mul_one_right b) (.eqRefl _) (mul_le_mul_left b ha)
+  exact le_trans (quartic_eval_dyadic_count hp hpm hNM K r a b b t hb hab hN)
+    (add_le_add_right _ (mul_le_mul_right _ (quartic_count_le_budget hpm)))
+
+/-- At this cutoff and precision, every longer table at `r` more bits lies within `(2m+1−2^(−r)) · 2^−t`. -/
+theorem quartic_eval_dyadic_clock_count {p m M : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime p)
+    (hpm : Γ ⊢[PRAAx] p ≐ qchP m) (a b d t r : PTm k)
+    (hb : Γ ⊢[PRAAx] le one b) (hab : Γ ⊢[PRAAx] le b (d * a))
+    (hM : Γ ⊢[PRAAx] le (pw two (d * t)) M) :
+    let N := pw two (d * t)
+    let K := d * t + t
+    Γ ⊢[PRAAx] le (pw two t * quarticDist (quarticTableValues rwG p m (pairT (K + r) (pairT a b)) M)
+      (fun j => pw two r * quarticTableValues rwG p m (pairT K (pairT a b)) N j) + pw two K)
+      ((two * m + one) * pw two (K + r)) := by
+  intro N K
+  have raw := quartic_eval_dyadic_count hp hpm hM K r a b d t hb hab (le_refl N)
+  have round : Γ ⊢[PRAAx] pw two t * (N * pred (pw two r)) + pw two K ≐ pw two (K + r) :=
+    dyadic_rounding_eq (d * t) t r
+  exact le_congr (.eqRefl _)
+    ((add_assoc (two * m * pw two (K + r)) _ _).eqTrans ((congrAdd (.eqRefl _) round).eqTrans (by ipra_ring)))
+    (add_le_add_right (pw two K) raw)
 
 /-- At the indicated cutoff and precision, all longer and finer tables lie within `(4p+1) · 2^−t`. -/
 theorem quartic_eval_dyadic_clock {p m M : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime p)
@@ -77,19 +92,13 @@ theorem quartic_eval_dyadic_clock {p m M : PTm k} (hp : Γ ⊢[PRAAx] Primes.pri
     Γ ⊢[PRAAx] le (pw two t * quarticDist (quarticTableValues rwG p m (pairT (K + r) (pairT a b)) M)
       (fun j => pw two r * quarticTableValues rwG p m (pairT K (pairT a b)) N j))
       ((num 4 * p + one) * pw two (K + r)) := by
-  dsimp only
-  let N := pw two (b * t)
-  let K := b * t + t
-  let S := pw two r
-  let T := pw two t
-  have scale : Γ ⊢[PRAAx] T * (N * S) ≐ pw two (K + r) :=
-    (show Γ ⊢[PRAAx] T * (N * S) ≐ (N * T) * S by ipra_ring).eqTrans
-      ((congrMul (pw_add two (b * t) t).eqSymm (.eqRefl S)).eqTrans (pw_add two K r).eqSymm)
-  have pred_le : Γ ⊢[PRAAx] le (pred S) S :=
-    le_congr (.eqRefl _) (Common.pos_of_one_le (pw_one_le (le_succ_self one) r)).eqSymm (le_succ_self _)
-  have round : Γ ⊢[PRAAx] le (T * (N * pred S)) (pw two (K + r)) :=
-    le_congr (.eqRefl _) scale (mul_le_mul_left T (mul_le_mul_left N pred_le))
-  exact le_trans (quartic_eval_dyadic hp hpm hM K r a b t ha hb (le_refl N))
-    (le_congr (.eqRefl _) (by ipra_ring) (add_le_add_left (num 4 * p * pw two (K + r)) round))
+  intro N K
+  have hab := le_congr (Common.mul_one_right b) (.eqRefl _) (mul_le_mul_left b ha)
+  have raw := quartic_eval_dyadic_clock_count hp hpm a b b t r hb hab hM
+  exact le_trans (le_trans (le_add_right _ (pw two K)) raw)
+    (mul_le_mul_right (pw two (K + r)) (add_le_add_right one (quartic_count_le_budget hpm)))
+
+#print axioms quartic_eval_dyadic_count
+#print axioms quartic_eval_dyadic_clock_count
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH

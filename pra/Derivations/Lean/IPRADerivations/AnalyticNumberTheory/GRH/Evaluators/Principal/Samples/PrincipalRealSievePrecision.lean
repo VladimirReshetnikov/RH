@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Exponential.RationalPowers.RootWeightRational
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Samples.PrincipalRealPrimeMargin
 
 /-! Uniform budgets for iterating principal prime stripping on the
@@ -10,7 +11,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalRealSievePrecision
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open RationalNonnegativePowerOrder (natural_power_order_reflect)
 open GaussianCoefficientNameBounds (unit)
 open GaussianExponentialReference (unit_monotone)
 open GaussianRootSchedule (binaryLength binary_length_correct)
@@ -29,16 +29,8 @@ local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
 theorem square_weight (K a b E N : PTm n) (hb : Γ ⊢[PRAAx] le one b)
     (half : Γ ⊢[PRAAx] le b (two*a)) (pos : Γ ⊢[PRAAx] le one E)
     (range : Γ ⊢[PRAAx] le (E*E) N) :
-    Γ ⊢[PRAAx] le (E*rootWeight K a b N) (unit K) := by
-  let w := rootWeight K a b N
-  have sq : Γ ⊢[PRAAx] pw E (two*a) ≐ pw (E*E) a := (pw_pow E two a).eqSymm.eqTrans
-    (congrAp2 powF (.eqRefl a) (Common.pw_two E))
-  have factors := le_trans (pw_le_pw_exp pos half) (le_congr sq.eqSymm (.eqRefl _) (pw_le_pw a range))
-  have raw := rw_spec_le (Γ := Γ) K a b N hb
-  apply natural_power_order_reflect _ _ _ hb
-  have ordered := mul_le_mul_left (pw w b) factors
-  exact le_trans (le_congr ((mul_comm _ _).eqTrans (pw_mul_bases E w b).eqSymm) (.eqRefl _) ordered)
-    (le_congr (.eqRefl _) (pw_pow two K b).eqSymm raw)
+    Γ ⊢[PRAAx] le (E*rootWeight K a b N) (unit K) :=
+  rw_decay_of_power K a b N two E hb half pos (le_congr (Common.pw_two E).eqSymm (.eqRefl _) range)
 
 /-- The exact report pays 512 q³ N² rounding units and also makes the
 weight at the shortest cutoff F=2^(2t) smaller than 2^K/(128 q⁴). -/

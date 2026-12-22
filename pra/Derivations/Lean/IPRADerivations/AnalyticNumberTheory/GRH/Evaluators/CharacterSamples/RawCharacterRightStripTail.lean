@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Exponential.RationalPowers.RootWeightRational
 import IPRADerivations.AnalyticNumberTheory.GRH.ChangedLevel.Euler.ChangedLevelPrimePrefix
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.RawCharacterStridedName
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.TrivialRange
@@ -27,13 +28,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem weight_of_power (S K a b N : PTm n)
     (hb : Γ ⊢[PRAAx] le one b) (small : Γ ⊢[PRAAx] le (pw S b) (pw N a)) :
-    Γ ⊢[PRAAx] le (S*rootWeight K a b N) (unit K) := by
-  let w := rootWeight K a b N
-  have test : Γ ⊢[PRAAx] le (pw (S*w) b) (pw (unit K) b) :=
-    le_congr ((pw_mul_bases S w b).eqTrans (mul_comm _ _)).eqSymm (pw_pow two K b).eqSymm
-      (le_trans (mul_le_mul_left (pw w b) small) (rw_spec_le K a b N hb))
-  have bs := Common.pos_of_one_le hb
-  exact PowerCleared.pw_le_cancel (le_congr (congrAp2 powF bs (.eqRefl _)) (congrAp2 powF bs (.eqRefl _)) test)
+    Γ ⊢[PRAAx] le (S*rootWeight K a b N) (unit K) :=
+  rw_weight_of_power S K a b N hb small
 
 theorem power_weight (e K a b N : PTm n)
     (hb : Γ ⊢[PRAAx] le one b) (ha : Γ ⊢[PRAAx] le (e*b) a)

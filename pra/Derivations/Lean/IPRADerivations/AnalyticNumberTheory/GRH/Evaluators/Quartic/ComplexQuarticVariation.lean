@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.Exponential.Names.Phases.ComplexPhaseVariation
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.ComplexQuarticEvaluator
-import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.PowerCleared
+import IPRADerivations.Analysis.Exponential.RationalPowers.RootWeightRational
 
 /-!
 # The weight and phase factor in finite complex quartic sums
@@ -155,19 +155,8 @@ theorem weighted_phase_adjacent (K p q a b tpos tneg den n R : PTm k)
 `2^(-t)` when `b ≤ d*a`. -/
 theorem weight_relative_decay (K a b n d t : PTm k) (hb : Γ ⊢[PRAAx] le one b)
     (hab : Γ ⊢[PRAAx] le b (d*a)) (hn : Γ ⊢[PRAAx] le (unit (d*t)) n) :
-    Γ ⊢[PRAAx] le (unit t*rootWeight K a b n) (unit K) := by
-  let w := rootWeight K a b n
-  let S := unit t
-  have exps : Γ ⊢[PRAAx] le (t*b) ((d*t)*a) :=
-    le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_left t hab)
-  have small : Γ ⊢[PRAAx] le (pw S b) (pw n a) :=
-    le_trans (le_congr (pw_pow two t b).eqSymm (pw_pow two (d*t) a).eqSymm
-      (pw_le_pw_exp (le_succ_self one) exps)) (pw_le_pw a hn)
-  have test : Γ ⊢[PRAAx] le (pw (S*w) b) (pw (unit K) b) :=
-    le_congr ((pw_mul_bases S w b).eqTrans (mul_comm _ _)).eqSymm (pw_pow two K b).eqSymm
-      (le_trans (mul_le_mul_left (pw w b) small) (rw_spec_le K a b n hb))
-  have bs := Common.pos_of_one_le hb
-  exact PowerCleared.pw_le_cancel (le_congr (congrAp2 powF bs (.eqRefl _)) (congrAp2 powF bs (.eqRefl _)) test)
+    Γ ⊢[PRAAx] le (unit t*rootWeight K a b n) (unit K) :=
+  rw_relative_decay K a b n d t hb hab hn
 
 /-- With `a/b ≥ 1/2`, the literal root weight above `2^(2t)` is at most `2^-t` after normalization. -/
 theorem weight_half_plane_decay (K a b n t : PTm k) (hb : Γ ⊢[PRAAx] le one b)
