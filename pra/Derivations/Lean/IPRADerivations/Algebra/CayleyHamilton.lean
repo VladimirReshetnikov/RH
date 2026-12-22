@@ -64,7 +64,8 @@ theorem det_mul (k : ℕ) : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ _ (detMulForm
 
 /-! ## Cayley–Hamilton in sizes 2 and 3 -/
 
-private theorem ch2 {R : Type*} [CommRing R] (B : Matrix (Fin 2) (Fin 2) R) :
+/-- The quadratic identity over any commutative ring. -/
+theorem matrix_ch2 {R : Type*} [CommRing R] (B : Matrix (Fin 2) (Fin 2) R) :
     B * B - B.trace • B + B.det • (1 : Matrix (Fin 2) (Fin 2) R) = 0 := by
   ext i j
   fin_cases i <;> fin_cases j <;>
@@ -77,15 +78,23 @@ def ch2Formula : Fm PTm (2 * (2 * 2)) :=
     (Mat.smul (Mat.det A) Mat.one)) Mat.zero
 
 theorem cayleyHamilton2 : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ _ ch2Formula :=
-  closeUniv _ (Mat.derive (by simpa [ch2Formula] using ch2 _))
+  closeUniv _ (Mat.derive (by simpa [ch2Formula] using matrix_ch2 _))
 
-private theorem ch3 {R : Type*} [CommRing R] (B : Matrix (Fin 3) (Fin 3) R) :
-    B * B * B - B.trace • (B * B) + B.adjugate.trace • B - B.det • (1 : Matrix (Fin 3) (Fin 3) R)
-      = 0 := by
+/-- The adjugate is a quadratic polynomial in the original matrix. -/
+theorem matrix_adj3 {R : Type*} [CommRing R] (B : Matrix (Fin 3) (Fin 3) R) :
+    B * B - B.trace • B + B.adjugate.trace • (1 : Matrix (Fin 3) (Fin 3) R) = B.adjugate := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_three, Matrix.det_fin_three, Matrix.trace_fin_three,
-      Matrix.adjugate_fin_three] <;> ring
+    simp [Matrix.mul_apply, Fin.sum_univ_three, Matrix.trace_fin_three, Matrix.adjugate_fin_three] <;> ring
+
+/-- Multiplying the adjugate formula by `B` gives the cubic identity. -/
+theorem matrix_ch3 {R : Type*} [CommRing R] (B : Matrix (Fin 3) (Fin 3) R) :
+    B * B * B - B.trace • (B * B) + B.adjugate.trace • B - B.det • (1 : Matrix (Fin 3) (Fin 3) R)
+      = 0 := by
+  apply sub_eq_zero.mpr
+  simpa only [Matrix.mul_add, Matrix.mul_sub, Matrix.mul_smul, Matrix.mul_one,
+    Matrix.mul_adjugate, Matrix.mul_assoc] using
+    congrArg (B * ·) (matrix_adj3 B)
 
 /-- `A³ − (tr A) A² + (tr adj A) A − (det A) I = 0` for `3 × 3` integer matrices. -/
 def ch3Formula : Fm PTm (2 * (3 * 3)) :=
@@ -94,7 +103,7 @@ def ch3Formula : Fm PTm (2 * (3 * 3)) :=
       (Mat.smul (Mat.trace (Mat.adj A)) A)) (Mat.smul (Mat.det A) Mat.one)) Mat.zero
 
 theorem cayleyHamilton3 : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ _ ch3Formula :=
-  closeUniv _ (Mat.derive (by simpa [ch3Formula] using ch3 _))
+  closeUniv _ (Mat.derive (by simpa [ch3Formula] using matrix_ch3 _))
 
 /-! ## Quaternions -/
 

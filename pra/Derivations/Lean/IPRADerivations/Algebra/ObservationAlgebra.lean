@@ -22,8 +22,6 @@ Subtracted terms are moved across the equation where that keeps the statement fr
 literals. The general degree and the guarded specialization theorem are not formalized.
 -/
 
-set_option linter.unusedSimpArgs false
-
 namespace LeanProofs.IPRA.Algebra.ObservationAlgebra
 
 open LeanProofs.ConciseIPRA LeanProofs.IPRA
@@ -33,26 +31,22 @@ open scoped Fm
 
 /-! ## Newton identities -/
 
-private theorem nw2 {R : Type*} [CommRing R] (B : Matrix (Fin 2) (Fin 2) R) :
-    (B * B).trace + 2 * B.det = B.trace * B.trace := by
-  simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.det_fin_two, Matrix.trace_fin_two]; ring
+-- Trace the matrix identity in the coefficient ring of the free entries,
+-- then collect the scalar terms to obtain the corresponding iPRA equation.
+local macro "derive_trace " identity:term : tactic =>
+  `(tactic| (
+    refine closeUniv _ (ZT.derive ?_)
+    have h := congrArg Matrix.trace ($identity (Mat.toZ [] (matVar _)))
+    simp at h ⊢
+    linear_combination h))
 
 /-- `tr(B²) + 2 det B = (tr B)²` for `2 × 2` integer matrices. -/
 def newton2Formula : Fm PTm (2 * (2 * 2)) :=
   let B := matVar 2
   ZT.eq (Mat.trace (Mat.mul B B) + ZT.natLit 2 * Mat.det B) (Mat.trace B * Mat.trace B)
 
-theorem newton2 : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ _ newton2Formula :=
-  closeUniv _ (ZT.derive (by simpa [newton2Formula] using nw2 _))
-
-private theorem nw3a {R : Type*} [CommRing R] (B : Matrix (Fin 3) (Fin 3) R) :
-    (B * B).trace + 2 * B.adjugate.trace = B.trace * B.trace := by
-  simp [Matrix.mul_apply, Fin.sum_univ_three, Matrix.trace_fin_three, Matrix.adjugate_fin_three]; ring
-
-private theorem nw3b {R : Type*} [CommRing R] (B : Matrix (Fin 3) (Fin 3) R) :
-    (B * B * B).trace + B.adjugate.trace * B.trace = B.trace * (B * B).trace + 3 * B.det := by
-  simp [Matrix.mul_apply, Fin.sum_univ_three, Matrix.det_fin_three, Matrix.trace_fin_three,
-    Matrix.adjugate_fin_three]; ring
+theorem newton2 : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ _ newton2Formula := by
+  derive_trace CayleyHamilton.matrix_ch2
 
 /-- `tr(B²) + 2 tr(adj B) = (tr B)²` for `3 × 3` integer matrices. -/
 def newton3aFormula : Fm PTm (2 * (3 * 3)) :=
@@ -65,11 +59,11 @@ def newton3bFormula : Fm PTm (2 * (3 * 3)) :=
   ZT.eq (Mat.trace (Mat.mul (Mat.mul B B) B) + Mat.trace (Mat.adj B) * Mat.trace B)
     (Mat.trace B * Mat.trace (Mat.mul B B) + ZT.natLit 3 * Mat.det B)
 
-theorem newton3a : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ _ newton3aFormula :=
-  closeUniv _ (ZT.derive (by simpa [newton3aFormula] using nw3a _))
+theorem newton3a : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ _ newton3aFormula := by
+  derive_trace CayleyHamilton.matrix_adj3
 
-theorem newton3b : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ _ newton3bFormula :=
-  closeUniv _ (ZT.derive (by simpa [newton3bFormula] using nw3b _))
+theorem newton3b : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ _ newton3bFormula := by
+  derive_trace CayleyHamilton.matrix_ch3
 
 /-! ## Companion matrices -/
 
@@ -128,13 +122,12 @@ def quadSqFormula : Fm PTm 6 :=
 
 theorem quad_open : ([] : List (Fm PTm 6)) ⊢[PRAAx] quadFormula := by
   apply ZT.derive
-  simp [My, Matrix.det_fin_two, Mat.toZ, Mat.sub, Mat.smul, Mat.one, Mat.mul, ZT.sumFin]
-  all_goals ring
+  simp [My, Matrix.det_fin_two, Mat.toZ, Mat.sub, Mat.smul, Mat.one]
 
 theorem quad_sq_open : ([] : List (Fm PTm 6)) ⊢[PRAAx] quadSqFormula := by
   apply ZT.derive
   simp [My, Matrix.det_fin_two, Mat.toZ, Mat.sub, Mat.smul, Mat.one, Mat.mul, ZT.sumFin]
-  all_goals ring
+  ring
 
 /-- `det(U I − M_y) = U² − (t² + a)`. -/
 theorem quad_observation : ([] : List (Fm PTm 0)) ⊢[PRAAx] allN 6 quadFormula := closeAll 6 quad_open
