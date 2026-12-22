@@ -27,10 +27,19 @@ first, before the standard substitutions simplify its arguments.
 If `h` proves `∀ i, P i` in `Γ`, use `h.allOpen` for `P i` in `Γ.map Fm.shift`.
 Use `h.allOpenAt t` when the argument can involve the fresh variable,
 for example `h.allOpenAt (succ (var 0))`. Its conclusion is
-`P.subst (Syn.repl t)`. Simplifying with `Syn.repl_zero` and
-`subst_repl_shift` replaces the index while preserving shifted parameters.
-The [backward induction proof](../Foundations/BoundedSyntaxBackwardInduction.lean)
-uses this rule to read its step at a reversed index.
+`P.subst (Syn.repl t)`. Use `simpa using h.allOpenAt t` to prove a
+goal directly. To keep the instance for later steps, follow the
+[selected product proof](SelectedProductMargin.lean).
+
+```lean
+have h := hcap.allOpenAt (Syn.shift M + var 0)
+simp at h
+```
+
+The simp rules `Syn.repl_zero` and `subst_repl_shift` replace the
+index while preserving shifted parameters. List any additional
+rules explicitly, as in `simp [repl_repl] at shifted` in the
+[backward induction proof](../Foundations/BoundedSyntaxBackwardInduction.lean).
 
 When the argument already lives in `Γ` and the conclusion should stay
 there, `h.allE t` instantiates the same universal without opening a new scope.

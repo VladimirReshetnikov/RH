@@ -104,10 +104,8 @@ theorem reverse_induction (A : BFm (n+1)) (N : PTm n)
     let r := monus (Syn.shift N) (succ (var 0))
     have successor : Δ ⊢[PRAAx] (formula A).subst (repl (succ r)) :=
       repl_congr (formula A) (reverse_successor (Syn.shift N) (var 0) range).eqSymm previous
-    have shifted : Γ.map Fm.shift ⊢[PRAAx]
-        lt r (Syn.shift N) ⟶ (formula A).subst (repl (succ r)) ⟶ (formula A).subst (repl r) := by
-      simpa only [Fm.subst_imp, subst_lt, Syn.subst_var, Syn.repl_zero, subst_repl_shift,
-        repl_repl, ConciseIPRA.PTm.subst_succ] using hStep.allOpenAt r
+    have shifted := hStep.allOpenAt r
+    simp [repl_repl] at shifted
     exact .impE (.impE shifted.wk.wk (reverse_strict (Syn.shift N) (var 0) range)) successor
 
 theorem backward_induction (A : BFm (n+1)) (N : PTm n)
@@ -116,11 +114,8 @@ theorem backward_induction (A : BFm (n+1)) (N : PTm n)
     .all (le (var 0) (Syn.shift N) ⟶ formula A) := by
   have reversed := reverse_induction A N hTerminal hStep
   ipra_enter [range]
-  have atReverse : Γ.map Fm.shift ⊢[PRAAx]
-      le (monus (Syn.shift N) (var 0)) (Syn.shift N) ⟶
-        (formula A).subst (repl (monus (Syn.shift N) (monus (Syn.shift N) (var 0)))) := by
-    simpa only [reverse_formula, Fm.subst_imp, subst_le, Syn.subst_var, Syn.repl_zero,
-      subst_repl_shift, repl_repl, PTm.subst_monus] using reversed.allOpenAt (monus (Syn.shift N) (var 0))
+  have atReverse := reversed.allOpenAt (monus (Syn.shift N) (var 0))
+  simp [reverse_formula, repl_repl] at atReverse
   have actual := Prf.impE atReverse.wk (reverse_le (Syn.shift N) (var 0) range)
   have recovered := repl_congr (formula A) (reverse_complement (Syn.shift N) (var 0) range) actual
   simpa only [repl_identity] using recovered

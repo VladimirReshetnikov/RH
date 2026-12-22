@@ -114,8 +114,7 @@ theorem stage_shift_at {x Y D A K L : PTm n} (q : PTm (n + 1)) (hst : Γ ⊢[PRA
       le (Syn.shift D * absd (Psi wt q (pairT (Syn.shift K) (fact (Syn.shift L)))) (fact (Syn.shift L) * q))
         (Syn.shift A * (fact (Syn.shift L) * q))) := by
   have read := hst.allOpenAt q
-  simp only [Fm.subst_imp, subst_le, subst_lt, subst_ap2, PTm.subst_mul, PTm.subst_add, PTm.subst_monus,
-    ConciseIPRA.PTm.subst_succ, Syn.subst_var, Syn.repl_zero, subst_repl_shift] at read
+  simp at read
   simpa [Syn.shift] using read
 
 /-- A positive divisor at most `N` gives an argument in the stage interval when `NY ≤ x`. -/

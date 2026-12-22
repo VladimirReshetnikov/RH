@@ -321,16 +321,9 @@ theorem qsum_cut_tail_lt (f : PTm 2) {A N x : PTm n} (hAN : Γ ⊢[PRAAx] le A N
           lt (var 0) (Syn.shift (monus N A)))
     exact le_congr (add_succ (Syn.shift A) (var 0)) (eq_add_of_le hAN'.wk).eqSymm
       (add_le_add_left (Syn.shift A) hi)
-  have hle : lt (var 0) (Syn.shift (monus N A)) :: Γ.map Fm.shift ⊢[PRAAx]
-      le (Syn.shift A) (Syn.shift A + var 0) := le_add_right _ _
-  have hInst : Γ.map Fm.shift ⊢[PRAAx]
-      lt (Syn.shift A + var 0) (Syn.shift N) ⟶
-        le (Syn.shift A) (Syn.shift A + var 0) ⟶
-          inst2 f (Syn.shift A + var 0) (Syn.shift x) ≐ qzero := by
-    simpa only [Fm.subst_imp, Fm.subst_eq, subst_lt, subst_le, subst_inst2,
-      GaussianRationalHorner.subst_qzero, Syn.subst_var, Syn.repl_zero, subst_repl_shift] using
-      hz.allOpenAt (Syn.shift A + var 0)
-  exact Prf.impE (Prf.impE hInst.wk hlt) hle
+  have hInst := hz.allOpenAt (Syn.shift A + var 0)
+  simp at hInst
+  exact (hInst.wk.impE hlt).impE (le_add_right _ _)
 
 theorem qsum_cut_head (f : PTm 2) (A B x : PTm n) (hz : Γ ⊢[PRAAx] zeroTerms f A x) :
     Γ ⊢[PRAAx] sum f (A + B) x ≐ sum (offB f) B (pairT A x) :=

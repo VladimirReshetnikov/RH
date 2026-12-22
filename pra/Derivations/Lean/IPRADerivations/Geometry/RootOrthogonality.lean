@@ -114,10 +114,9 @@ theorem block_cancel {M x : PTm n} (B : PTm n) (H : Γ ⊢[PRAAx] antiF p q M x)
       ap2 (sumF (offB (offB q))) M (pairT M (pairT B x)) + ap2 (sumF (offB q)) M (pairT B x) := by
     refine sum_pair_congr (offB (offB p)) (offB p) (offB (offB q)) (offB q) ?_
     ipra_enter [_hi]
-    exact block_point p q (by
-      have h' := H.allOpenAt (Syn.shift B + var 0)
-      simp [subst_repl_shift, Syn.repl_zero] at h'
-      exact h'.wk)
+    have h := H.allOpenAt (Syn.shift B + var 0)
+    simp at h
+    exact block_point p q h.wk
   ipra_sum_split
   ipra_alg with [key]
 

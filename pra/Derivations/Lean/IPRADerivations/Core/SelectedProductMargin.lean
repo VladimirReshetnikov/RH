@@ -65,8 +65,7 @@ theorem prod_le_selected_ratio (f g : PTm 2) (x N i C E : PTm n)
     have hj : Δ ⊢[PRAAx] lt (Syn.shift M + var 0) (Syn.shift N) :=
       le_congr (add_succ _ _) e.eqSymm (add_le_add_left (Syn.shift M) Prf.hyp0)
     have h := hcap.allOpenAt (Syn.shift M + var 0)
-    simp only [Fm.subst_imp, subst_lt, subst_le, PTm.subst_mul, subst_inst2, Syn.subst_var,
-      Syn.repl_zero, subst_repl_shift] at h
+    simp at h
     rw [shiftedPair]
     exact le_congr (congrMul (.eqRefl _) (inst2_offB_pair f _ _ _).eqSymm)
       (congrMul (.eqRefl _) (inst2_offB_pair g _ _ _).eqSymm) (h.wk.impE hj)))

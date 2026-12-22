@@ -78,16 +78,10 @@ theorem sum_palindrome (t : PTm 2) (N x : PTm n)
     have e₃ : Syn.shift (half N) = half (Syn.shift N) := by simp [Syn.shift]
     rw [e₁, e₂, inst2_offB, inst2_rflBody]
     rw [e₃] at *
-    have hsym : (lt (var 0) (half (Syn.shift N)) :: Γ.map Fm.shift) ⊢[PRAAx]
-        lt (monus (half (Syn.shift N)) (succ (var 0))) (Syn.shift N) ⟶
-          (inst2 t (monus (Syn.shift N) (succ (monus (half (Syn.shift N)) (succ (var 0))))) (Syn.shift x) ≐
-            inst2 t (monus (half (Syn.shift N)) (succ (var 0))) (Syn.shift x)) := by
-      have a := hs.allOpenAt (monus (half (Syn.shift N)) (succ (var 0)))
-      simp only [Fm.subst_imp, Fm.subst_eq, subst_lt, subst_inst2, PTm.subst_monus,
-        ConciseIPRA.PTm.subst_succ, Syn.subst_var, Syn.repl_zero, subst_repl_shift] at a
-      exact a.wk
+    have hsym := hs.allOpenAt (monus (half (Syn.shift N)) (succ (var 0)))
+    simp at hsym
     refine (congrInst2 t (congrAdd (fst_pair _ _) (.eqRefl _)) (snd_pair _ _)).eqTrans
-      ((pal_pt t Prf.hyp0 hsym).eqTrans ?_)
+      ((pal_pt t Prf.hyp0 hsym.wk).eqTrans ?_)
     exact congrInst2 t (congrMonus (fst_pair _ _) (.eqRefl _)).eqSymm (snd_pair _ _).eqSymm
   ipra_lc natEq ((congrAp2 (sumF t) eN (.eqRefl x)).eqTrans (sum_split t (half N + par N) (half N) x)) +
     natEq (sum_half_par (Γ := Γ) t N x) + natEq up - natEq (sum_reflect (Γ := Γ) t (half N) x)

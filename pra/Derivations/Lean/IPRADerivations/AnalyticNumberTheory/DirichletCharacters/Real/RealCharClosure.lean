@@ -106,9 +106,7 @@ theorem rcc_bound_hyp_at (a b : PTm 2) {q t : PTm k}
     (x : PTm (k + 1)) :
     Γ.map Fm.shift ⊢[PRAAx] lt x (Syn.shift q) ⟶
       le (inst2 a x (Syn.shift t) + inst2 b x (Syn.shift t)) (succ zero) := by
-  have h := hb.allOpenAt x
-  simpa only [Fm.subst_imp, subst_lt, subst_le, subst_inst2, PTm.subst_add, ConciseIPRA.PTm.subst_succ,
-    ConciseIPRA.PTm.subst_zero, Syn.subst_var, Syn.repl_zero, subst_repl_shift] using h
+  simpa using hb.allOpenAt x
 
 /-! ## Moduli -/
 

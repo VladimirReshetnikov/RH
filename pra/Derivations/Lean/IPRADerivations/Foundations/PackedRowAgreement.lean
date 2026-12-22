@@ -18,12 +18,7 @@ theorem onRows_at (ok : Ξ ⊢[PRAAx] onRows K N x P) (j : PTm (n+1)) :
     Ξ.map Fm.shift ⊢[PRAAx] lt j (Syn.shift N) ⟶ neg (inst2 K j (Syn.shift x) ≐ zero) ⟶
       P.subst (replaceIndex j) := by
   unfold onRows at ok
-  have index : Syn.repl j = replaceIndex j := by
-    funext i
-    cases i using Fin.cases <;> rfl
-  rw [← index]
-  simpa only [Fm.subst_imp, subst_lt, subst_neg, Fm.subst_eq, subst_inst2,
-    Syn.subst_var, PTm.subst_zero, Syn.repl_zero, subst_repl_shift] using ok.allOpenAt j
+  simpa [show replaceIndex j = Syn.repl j from rfl] using ok.allOpenAt j
 
 theorem onRows_match (key : PTm (n+1)) (ok : Ξ ⊢[PRAAx] onRows K N x P)
     (f : ∀ {Θ : List (Fm PTm (n+1))},

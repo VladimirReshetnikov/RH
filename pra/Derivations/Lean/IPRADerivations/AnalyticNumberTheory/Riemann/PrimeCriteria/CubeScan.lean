@@ -1,5 +1,4 @@
 import IPRADerivations.Foundations.BoundedReflection
-import IPRADerivations.Core.SumPalindrome
 
 /-!
 # One finite cube for all parameters (`riemann_ipra_prime_criteria_2026-11-20`, Theorem `thm:cubef`)
@@ -25,7 +24,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.CubeScan
 
 open LeanProofs.ConciseIPRA LeanProofs.IPRA
 open LeanProofs.IPRA.Foundations.BoundedReflection (exB wit ex_cases ex_elim ex_none ex_intro one_ne_zero)
-local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk _ t)
 open Syn
 open scoped Fm
 open ConciseIPRA.PTm (app zero succ)
@@ -47,21 +45,21 @@ abbrev ScanClean (y : PTm n) : Fm PTm n := Fm.all (exB e (var 0) (Syn.shift y) �
 abbrev ScanCleanG (g : PTm (n + 1)) (y : PTm n) : Fm PTm n := Fm.all (exB e (var 0 + g) (Syn.shift y) ≐ zero)
 
 theorem inst2_subst {m : ℕ} (σ : Fin n → PTm m) (a b : PTm n) :
-    Syn.subst σ (inst2 e a b) = inst2 e (Syn.subst σ a) (Syn.subst σ b) := by
-  simp only [inst2, Syn.subst_subst]; congr 1; funext k; fin_cases k <;> simp
+    Syn.subst σ (inst2 e a b) = inst2 e (Syn.subst σ a) (Syn.subst σ b) :=
+  subst_inst2 σ e a b
 
 theorem clean_shift (y : PTm n) : Fm.shift (Clean e y) = Clean e (Syn.shift y) := by
-  ipra_ind_simp [Clean, Fm.shift, Fm.subst_all, inst2_subst, Syn.up_zero, subst_up_shift_pal]
+  ipra_ind_simp [Clean, Fm.shift, Fm.subst_all, inst2_subst, Syn.up_zero, Syn.subst_up_shift]
   rfl
 
 theorem exneg_shift (y : PTm n) : Fm.shift (Fm.ex (neg (inst2 e (var 0) (Syn.shift y) ≐ zero))) =
     Fm.ex (neg (inst2 e (var 0) (Syn.shift (Syn.shift y)) ≐ zero)) := by
-  ipra_ind_simp [Fm.shift, Fm.subst_ex, subst_neg, inst2_subst, Syn.up_zero, subst_up_shift_pal]
+  ipra_ind_simp [Fm.shift, Fm.subst_ex, subst_neg, inst2_subst, Syn.up_zero, Syn.subst_up_shift]
   rfl
 
 theorem exscan_shift (y : PTm n) : Fm.shift (Fm.ex (neg (exB e (var 0) (Syn.shift y) ≐ zero))) =
     Fm.ex (neg (exB e (var 0) (Syn.shift (Syn.shift y)) ≐ zero)) := by
-  ipra_ind_simp [Fm.shift, Fm.subst_ex, subst_neg, subst_ap2, Syn.up_zero, subst_up_shift_pal]
+  ipra_ind_simp [Fm.shift, Fm.subst_ex, subst_neg, subst_ap2, Syn.up_zero, Syn.subst_up_shift]
   rfl
 
 /-- A clean excess gives a clean scan at every horizon. -/
@@ -83,8 +81,7 @@ theorem cube_clean (y : PTm n) : Γ ⊢[PRAAx] Fm.iff (Clean e y) (ScanClean e y
     rw [clean_shift] at h
     exact scan_of_clean e h
   · have h0 := (Prf.hyp0 : ScanClean e y :: Γ ⊢[PRAAx] ScanClean e y).allOpenAt (succ (var 0))
-    simp only [Fm.subst_eq, subst_ap2, PTm.subst_monus, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero,
-      Syn.subst_var, Syn.repl_zero, subst_repl_shift] at h0
+    simp at h0
     exact clean_of_scan e h0 (le_refl _)
 
 theorem cube_shift (g : PTm (n + 1)) (y : PTm n) : Γ ⊢[PRAAx] Fm.iff (Clean e y) (ScanCleanG e g y) := by
@@ -93,8 +90,7 @@ theorem cube_shift (g : PTm (n + 1)) (y : PTm n) : Γ ⊢[PRAAx] Fm.iff (Clean e
     rw [clean_shift] at h
     exact scan_of_clean e h
   · have h0 := (Prf.hyp0 : ScanCleanG e g y :: Γ ⊢[PRAAx] ScanCleanG e g y).allOpenAt (succ (var 0))
-    simp only [Fm.subst_eq, subst_ap2, PTm.subst_add, PTm.subst_monus, ConciseIPRA.PTm.subst_succ,
-      ConciseIPRA.PTm.subst_zero, Syn.subst_var, Syn.repl_zero, subst_repl_shift] at h0
+    simp at h0
     exact clean_of_scan e h0 (le_add_right _ _)
 
 /-- The witness-preserving equivalence; the reverse direction exhibits `wit e N y`. -/
@@ -147,12 +143,9 @@ theorem product_certificate (y : PTm n) :
   refine .andI (.impI (v_clean e Prf.hyp0)) (.impI (.allI ?_))
   have hall : (Fm.all (Vc e (var 0) (Syn.shift y) ≐ one) :: Γ) ⊢[PRAAx] Fm.all (Vc e (var 0) (Syn.shift y) ≐ one) :=
     Prf.hyp0
-  have h0 := natEq hall.allOpen
-  have atNext := hall.allOpenAt (succ (var 0))
-  simp only [Fm.subst_eq, subst_ap2, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero,
-    Syn.subst_var, Syn.repl_zero, subst_repl_shift] at atNext
-  have h1 := natEq atNext
-  have s := natEq (v_succ (Γ := (Fm.all (Vc e (var 0) (Syn.shift y) ≐ one) :: Γ).map Fm.shift) e (var 0) (Syn.shift y))
-  ipra_lc h1 - s - (𝔞 (inst2 e (var 0) (Syn.shift y)) + 1) * h0
+  refine succ_inj ((one_mul _).eqSymm.eqTrans ?_)
+  refine (congrMul hall.allOpen.eqSymm (.eqRefl _)).eqTrans ?_
+  refine (v_succ e _ _).eqSymm.eqTrans ?_
+  simpa using hall.allOpenAt (succ (var 0))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.CubeScan
