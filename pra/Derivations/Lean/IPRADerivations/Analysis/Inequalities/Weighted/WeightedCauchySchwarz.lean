@@ -1,6 +1,5 @@
-import IPRADerivations.Analysis.FiniteOperations.FiniteProducts.WeierstrassProduct
-import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.PowerCleared
-import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.PhiLower
+import IPRADerivations.Core.BoundedSums
+import IPRADerivations.Core.CommonLemmas
 
 /-!
 # The weighted Cauchy–Schwarz inequality for finite sums
@@ -53,7 +52,7 @@ theorem cs_alg {S A C α β ω γ : PTm n} (ih : Γ ⊢[PRAAx] le (S * S) (A * C
   have cr := amgm2 m2
   -- the diagonal term: `ωα²γ ≥ α²β²`
   have dg := mul_le_mul_left (α * α) hk
-  exact le_congr (by ipra_ring) (by ipra_ring) (add_le_add₂ (add_le_add₂ ih cr) dg)
+  exact le_congr (by ipra_ring) (by ipra_ring) (Common.add_le_add (Common.add_le_add ih cr) dg)
 
 /-! ## The induction -/
 
