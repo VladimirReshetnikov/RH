@@ -142,26 +142,14 @@ theorem twisted_one_uniform_margin {d Q L M K X : PTm k}
     Γ ⊢[PRAAx] le (num 3 * X * pw two K + num 8 * (X*L) * V.neg)
       (num 8 * (X*L) * V.pos + pw two K) := by
   intro V
-  let N := two * L * (num 8 * (X*L))
-  have cost : Γ ⊢[PRAAx] le (num 16 * (X*L) * N) (pw two K) :=
-    le_congr (by dsimp only [N, realOneCountCutoff]; ipra_ring) (.eqRefl _) hK
-  ipra_rcases le_total M N as small | large with [hd, ho, hQ, hc, hL, hX, hM, cost]
-  · have base := twisted_one_table_margin_with_rounding_of_count K hd ho hQ hc hL hM
-    have full := le_trans (mul_le_mul_left (num 16 * (X*L)) small) cost
-    ipra_le 𝔞 X * sl base + 8 * 𝔞 (X*L) * 𝔞 M + sl full
-  · let U := twistedOneTable N d Q K
-    have cut : (le N M :: Γ) ⊢[PRAAx] le (realOneCountCutoff L) N :=
-      le_congr (.eqRefl _) (by dsimp only [N]; ipra_ring)
-        (mul_le_mul_right (L*L) (le_trans (show _ ⊢[PRAAx] le (num 4) (num 16 * one) by ipra_le 12)
-          (mul_le_mul_left (num 16) hX)))
-    have base := twisted_one_table_margin_with_rounding_of_count K hd ho hQ hc hL cut
-    have dist : (le N M :: Γ) ⊢[PRAAx]
-        le (two * (num 8 * (X*L)) * absd (V.pos + U.neg) (V.neg + U.pos)) (pw two K) :=
-      dyadic_count_tail_at_one (mul_le_mul_left two (le_trans (le_succ_self _) hL))
-        (.eqRefl N) (twist_eval_cauchy_count hd ho hQ hc K one one large)
-    have side := AbsDiff.le_absd_r (Γ := le N M :: Γ) (V.pos + U.neg) (V.neg + U.pos)
-    apply Common.mul_cancel_le Common.one_le_two
-    ipra_le 2 * 𝔞 X * sl base + 16 * 𝔞 (X*L) * sl side + sl cost + sl dist
+  have h := real_one_uniform_margin quadTwistP quadTwistM
+    (rcc_one_le_mod (rcc_prime_one_le hd) hQ (.eqRefl (d * Q))) (twist_bound hd hQ)
+    (twist_unit_factorP hd hQ) (twist_unit_factorM hd hQ) (twist_mean hd ho hQ hc)
+    (le_congr (twist_period_count hd ho hQ hc).eqSymm (.eqRefl _) (le_trans (le_succ_self _) hL))
+    hX hM hK (fun _ => twisted_finite_reciprocal_margin_of_count hd ho hQ hc hL)
+  have e := twisted_one_table_parts M K hd hQ
+  exact le_congr (congrAdd (.eqRefl _) (congrMul (.eqRefl _) e.andE₂.eqSymm))
+    (congrAdd (congrMul (.eqRefl _) e.andE₁.eqSymm) (.eqRefl _)) h
 
 /-- At the count-based precision, every subsequent cutoff keeps `1/(4L)`. -/
 theorem twisted_one_later_margin_at_count {d Q M K : PTm k}
@@ -173,11 +161,8 @@ theorem twisted_one_later_margin_at_count {d Q M K : PTm k}
     let V := twistedOneTable M d Q K
     Γ ⊢[PRAAx] le (pw two K + num 4 * L * V.neg) (num 4 * L * V.pos) := by
   intro L V
-  have budget := le_trans (real_one_count_precision L).andE₁ (pw_le_pw_exp Common.one_le_two hK)
-  have bound := twisted_one_uniform_margin (X := one) (K := K) hd ho hQ hc (le_refl L) (le_refl one)
-    hM (le_congr (by ipra_ring) (.eqRefl _) budget)
-  apply Common.mul_cancel_le Common.one_le_two
-  ipra_le sl bound
+  exact real_one_quarter_margin V
+    (twisted_one_uniform_margin hd ho hQ hc (le_refl L) (le_refl one) hM (real_one_later_budget hK))
 
 /-- The signed value of the compiled principal-twisted table at the fixed Z1
 cutoff is at least (23/(64q)), with (q=dQ). -/

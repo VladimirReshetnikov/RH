@@ -89,8 +89,10 @@ This is the least precision satisfying `64LN ≤ 2^K`. The
 through `8 + 3⌈log₂ L⌉`.
 For `L ≤ q`, `real_one_count_savings` proves that this uses at most one
 sixteenth of the terms and at least four fewer bits than the fixed schedule.
-For the twist, every later cutoff at equal or higher precision gives
-at least `1/(4L)`. More generally, `twisted_one_uniform_margin` gives
+Every later cutoff at equal or higher precision gives at least `1/(4L)`
+for both tables (`later_margin_at_count` and `twisted_one_later_margin_at_count`).
+More generally, `real_one_uniform_margin` turns the exact margin `3/(8L)`
+for a balanced real character into a rounded bound of
 `3/(8L) − 1/(8XL)` at any cutoff from `4L²` when `X ≥ 1` and
 `2^K ≥ 256X²L³`. The proof splits at `16XL²`, allowing `1/(16XL)`
 each for rounding and for the tail.

@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Real.QuadraticSmoothingReciprocal
 import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.CharacterTableWindows
-import IPRADerivations.Analysis.Exponential.RationalPowers.RootWeight
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.DyadicCharacterWindows
 import IPRADerivations.AnalyticNumberTheory.Riemann.ProductBounds
 import IPRADerivations.Foundations.DyadicGain
 import IPRADerivations.AnalyticNumberTheory.HarmonicSums.Elementary.HarmonicLogSum
@@ -229,6 +229,64 @@ theorem real_one_table_margin_with_rounding (χp χm : PTm 2) (N K A C : PTm k) 
   transfer_margin_with_rounding A C (fact N) (pw two K) N
     ((reciprocalCharacter χp χm).sum N (pairT N (pairT q t))) (realOneTable χp χm N q K t)
     (Primes.fact_pos N) hT (real_one_table_rounding χp χm (N := N) (K := K) hq hb hup hum)
+
+/-- Balance the rounding and tail estimates at `16XL²`. At every cutoff
+from `4L²`, a signed reciprocal margin of `3/(8L)` then loses at most
+`1/(8XL)` for a sufficiently fine dyadic table. -/
+theorem real_one_uniform_margin (χp χm : PTm 2) {q t L M K X : PTm k}
+    (hq : Γ ⊢[PRAAx] le one q)
+    (hb : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift q) ⟶
+      le (inst2 χp (var 0) (Syn.shift t) + inst2 χm (var 0) (Syn.shift t)) one))
+    (hup : Γ ⊢[PRAAx] charCarriesUnits χp q t) (hum : Γ ⊢[PRAAx] charCarriesUnits χm q t)
+    (hm : Γ ⊢[PRAAx] ap2 (sumF χp) q t ≐ ap2 (sumF χm) q t)
+    (hL : Γ ⊢[PRAAx] le (ap2 (sumF χm) q t) L)
+    (hX : Γ ⊢[PRAAx] le one X) (hM : Γ ⊢[PRAAx] le (realOneCountCutoff L) M)
+    (hK : Γ ⊢[PRAAx] le (num 64 * L * realOneCountCutoff L * (X*X)) (pw two K))
+    (hT : ∀ Y, (Γ ⊢[PRAAx] le (realOneCountCutoff L) Y) →
+      let T := (reciprocalCharacter χp χm).sum Y (pairT Y (pairT q t))
+      Γ ⊢[PRAAx] le (num 3 * fact Y + num 8 * L * T.neg) (num 8 * L * T.pos)) :
+    let V := realOneTable χp χm M q K t
+    Γ ⊢[PRAAx] le (num 3 * X * pw two K + num 8 * (X*L) * V.neg)
+      (num 8 * (X*L) * V.pos + pw two K) := by
+  intro V
+  let N := two * L * (num 8 * (X*L))
+  have cost : Γ ⊢[PRAAx] le (num 16 * (X*L) * N) (pw two K) :=
+    le_congr (by dsimp only [N, realOneCountCutoff]; ipra_ring) (.eqRefl _) hK
+  have cut : Γ ⊢[PRAAx] le (realOneCountCutoff L) N :=
+    le_congr (.eqRefl _) (by dsimp only [N]; ipra_ring)
+      (mul_le_mul_right (L*L) (le_trans (show _ ⊢[PRAAx] le (num 4) (num 16 * one) by ipra_le 12)
+        (mul_le_mul_left (num 16) hX)))
+  have lower := fun Y hY => real_one_table_margin_with_rounding χp χm Y K (num 3) (num 8 * L)
+    hq hb hup hum (hT Y hY)
+  ipra_rcases le_total M N as small | large with [cost]
+  · have base := (lower M hM).wk (ψ := le M N)
+    have full := le_trans (mul_le_mul_left (num 16 * (X*L)) small) cost
+    ipra_le 𝔞 X * sl base + 8 * 𝔞 (X*L) * 𝔞 M + sl full
+  · let U := realOneTable χp χm N q K t
+    have base := (lower N cut).wk (ψ := le N M)
+    have dist : (le N M :: Γ) ⊢[PRAAx]
+        le (two * (num 8 * (X*L)) * absd (V.pos + U.neg) (V.neg + U.pos)) (pw two K) :=
+      dyadic_count_tail_at_one (mul_le_mul_left two hL.wk) (.eqRefl N)
+        (le_congr (.eqRefl _) (congrMul (.eqRefl _) (rwG_at K one one (succ N)))
+          (real_table_cauchy_count χp χm rwG (oneWeightParam K) hq.wk hup.wk hum.wk hm.wk
+            (rwG_anti _) large))
+    have side := AbsDiff.le_absd_r (Γ := le N M :: Γ) (V.pos + U.neg) (V.neg + U.pos)
+    apply Common.mul_cancel_le Common.one_le_two
+    ipra_le 2 * 𝔞 X * sl base + 16 * 𝔞 (X*L) * sl side + sl cost + sl dist
+
+/-- At `X = 1`, the balanced margin simplifies to `1/(4L)`. -/
+theorem real_one_quarter_margin {L K : PTm k} (V : ZT k)
+    (h : Γ ⊢[PRAAx] le (num 3 * one * pw two K + num 8 * (one*L) * V.neg)
+      (num 8 * (one*L) * V.pos + pw two K)) :
+    Γ ⊢[PRAAx] le (pw two K + num 4 * L * V.neg) (num 4 * L * V.pos) := by
+  apply Common.mul_cancel_le Common.one_le_two
+  ipra_le sl h
+
+/-- The count-based precision covers the uniform budget at `X = 1`. -/
+theorem real_one_later_budget {L K : PTm k} (h : Γ ⊢[PRAAx] le (realOneCountPrecision L) K) :
+    Γ ⊢[PRAAx] le (num 64 * L * realOneCountCutoff L * (one*one)) (pw two K) :=
+  le_congr (by ipra_ring) (.eqRefl _)
+    (le_trans (real_one_count_precision L).andE₁ (pw_le_pw_exp Common.one_le_two h))
 
 /-- Transfer a checked exact reciprocal margin directly to the compiled signed
 table, using the fixed cutoff and the proved sufficient dyadic precision. -/
