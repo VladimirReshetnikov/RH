@@ -1,4 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Certificates.Reports.CertifiedLowerBound
+import IPRADerivations.Foundations.NaturalDistance
+import IPRADerivations.AnalyticNumberTheory.GRH.Certificates.Reports.CertificateTest
+import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.MeanZeroBridge
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.QuarticTail
 
 /-!
@@ -26,7 +28,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH
 
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA
-open LeanProofs.IPRA.AnalyticNumberTheory.AbsDiff (absd)
+open LeanProofs.IPRA.Foundations.NaturalDistance (absd absd_cross)
 open LeanProofs.ConciseIPRA.PTm (zero succ)
 open LeanProofs.IPRA.PTm (num)
 open LeanProofs.ConciseIPRA.Syn (var)
@@ -111,8 +113,8 @@ theorem quartic_cert_value (vp vm : PTm 2) (c D E : PTm k) {N p m y a b v : PTm 
 
 private theorem quartic_norm_triangle (u v : Fin 4 → PTm k) :
     Γ ⊢[PRAAx] le (gnorm (v 0) (v 1) (v 2) (v 3)) (gnorm (u 0) (u 1) (u 2) (u 3) + quarticDist u v) := by
-  have re := absd_cross_le (le_refl (Γ := Γ) (absd (u 0 + v 2) (u 2 + v 0)))
-  have im := absd_cross_le (le_refl (Γ := Γ) (absd (u 1 + v 3) (u 3 + v 1)))
+  have re := absd_cross (Γ := Γ) (u 0) (u 2) (v 0) (v 2)
+  have im := absd_cross (Γ := Γ) (u 1) (u 3) (v 1) (v 3)
   exact le_congr (.eqRefl _) ((gauss_ring_assoc4 _ _ _ _).eqSymm.eqTrans (gauss_ring_swap _ _ _ _))
     (Common.add_le_add re im)
 

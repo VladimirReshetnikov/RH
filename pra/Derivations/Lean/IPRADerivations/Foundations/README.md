@@ -9,6 +9,12 @@ This directory contains **568 Lean modules** providing cross-domain iPRA infrast
 [See the natural-distance bounds](../Core/CommonLemmas.lean) for
 `absd x y = (x ∸ y) + (y ∸ x)`. To prove an upper bound `c`, apply
 `absd_le` to the two inequalities `x ≤ y + c` and `y ≤ x + c`.
+
+For signed pairs `u = a − b` and `v = c − d`, use [`absd_cross`](NaturalDistance.lean)
+to prove `|v| ≤ |u| + |u − v|`. The error term is `absd (a + d) (b + c)`.
+If this is bounded by `B`, `absd_transfer` takes a lower bound
+`E ≤ D · |v|` to `E ≤ D · |u| + D · B`.
+
 When comparing finite sums, [`absd_sum`](NaturalDistance.lean) reduces the estimate to a sum
 of pointwise distances. The [eigenvalue bound](EigenvalueBound.lean)
 uses this inequality to bound a signed column sum.
