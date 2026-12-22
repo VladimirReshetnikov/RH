@@ -139,11 +139,9 @@ theorem window_tail_length (χp χm G : PTm 2) {q t z : PTm d} (hq : Γ ⊢[PRAA
     (hG : Γ ⊢[PRAAx] Fm.all (le (inst2 G (succ (var 0)) (Syn.shift z)) (inst2 G (var 0) (Syn.shift z))))
     (s R : PTm d) :
     Γ ⊢[PRAAx] le (absd (ap2 (sumF (tailB χp G)) R (pairT (pairT s (pairT q t)) (pairT s z)))
-      (ap2 (sumF (tailB χm G)) R (pairT (pairT s (pairT q t)) (pairT s z)))) (two * q * inst2 G s z) := by
-  have twice (x : PTm d) : Γ ⊢[PRAAx] le x (two*x) :=
-    le_congr (one_mul x) (.eqRefl _) (mul_le_mul_right x Common.one_le_two)
-  exact le_trans (window_tail_count χp χm G hq hm hG s R)
-    (mul_le_mul_right _ (le_trans (twice _) (le_trans (real_char_count_bound χp χm hb hm) (twice q))))
+      (ap2 (sumF (tailB χm G)) R (pairT (pairT s (pairT q t)) (pairT s z)))) (two * q * inst2 G s z) :=
+  le_trans (window_tail_count χp χm G hq hm hG s R)
+    (mul_le_mul_right _ (period_count_le_budget (real_char_count_bound χp χm hb hm)))
 
 /-- The inclusive-endpoint version used for sums indexed by `i ≤ L`. -/
 theorem window_tail (χp χm G : PTm 2) {q t z : PTm d} (hq : Γ ⊢[PRAAx] q ≐ succ (pred q))

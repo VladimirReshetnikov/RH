@@ -235,6 +235,13 @@ theorem real_char_count_bound (χp χm : PTm 2) {q t : PTm k}
     (Common.mul_one_right _)
     (sum_le_uniform_bound (addBody χp χm) (N := q) (L := one) (x := t) (by simpa [Syn.shift, inst2_addBody] using hb))
 
+/-- Compare a half-period count with the period length and the original two-period allowance. -/
+theorem period_count_le_modulus {B q : PTm k} (h : Γ ⊢[PRAAx] le (two * B) q) :
+    Γ ⊢[PRAAx] le B q := by ipra_le sl h + 𝔞 B
+
+theorem period_count_le_budget {B q : PTm k} (h : Γ ⊢[PRAAx] le (two * B) q) :
+    Γ ⊢[PRAAx] le B (two * q) := by ipra_le sl (period_count_le_modulus h) + 𝔞 q
+
 /-- Equal period sums bound the absolute difference over every interval.
 This estimate alone does not require a pointwise bound. -/
 theorem per_window_le_count (f g : PTm 2) (s x q t : PTm k)
@@ -285,7 +292,7 @@ theorem char_partial_le (χp χm : PTm 2) {q t : PTm k} (hq : Γ ⊢[PRAAx] q �
     (hm : Γ ⊢[PRAAx] ap2 (sumF χp) q t ≐ ap2 (sumF χm) q t) (x : PTm k) :
     Γ ⊢[PRAAx] le (absd (ap2 (sumF (perB χp)) x (pairT q t)) (ap2 (sumF (perB χm)) x (pairT q t))) q := by
   have h := real_char_prefix_budget χp χm hq hb hm x
-  exact le_trans h.andE₁ (le_trans (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right _ Common.one_le_two)) h.andE₂)
+  exact le_trans h.andE₁ (period_count_le_modulus h.andE₂)
 
 /-! ## Distances between suffixes -/
 
@@ -305,10 +312,7 @@ theorem cps_absd_window {a b w v A B c : PTm k} (eA : Γ ⊢[PRAAx] A ≐ a + w)
     (hA : Γ ⊢[PRAAx] le (absd A B) c) (ha : Γ ⊢[PRAAx] le (absd a b) c) :
     Γ ⊢[PRAAx] le (absd w v) (two * c) := by
   have h := Common.add_le_add hA (le_congr (AbsDiff.absd_symm a b) (.eqRefl _) ha)
-  have hc : Γ ⊢[PRAAx] c + c ≐ two * c :=
-    ((mul_comm two c).eqTrans ((mul_succ c (succ zero)).eqTrans
-      (congrAdd (Common.mul_one_right c) (.eqRefl c)))).eqSymm
-  exact le_congr (cps_absd_cut eA eB) hc (le_trans (AbsDiff.absd_add A b B a) h)
+  exact le_congr (cps_absd_cut eA eB) (by ipra_ring) (le_trans (AbsDiff.absd_add A b B a) h)
 
 /-- Every window of a mean-zero real character modulo `q ≥ 1` is bounded by `2q`:
 `|Σ_{n<x} χp((s + n) mod q, t) − Σ_{n<x} χm((s + n) mod q, t)| ≤ 2q` (the window read through `offPer_at`). -/
@@ -318,7 +322,6 @@ theorem char_window_le (χp χm : PTm 2) {q t : PTm k} (hq : Γ ⊢[PRAAx] q ≐
     (hm : Γ ⊢[PRAAx] ap2 (sumF χp) q t ≐ ap2 (sumF χm) q t) (s x : PTm k) :
     Γ ⊢[PRAAx] le (absd (ap2 (sumF (offB (perB χp))) x (pairT s (pairT q t)))
       (ap2 (sumF (offB (perB χm))) x (pairT s (pairT q t)))) (two * q) :=
-  cps_absd_window (sum_split (perB χp) s x (pairT q t)) (sum_split (perB χm) s x (pairT q t))
-    (char_partial_le χp χm hq hb hm (s + x)) (char_partial_le χp χm hq hb hm s)
+  le_trans (per_window_le_count χp χm s x q t hq hm) (period_count_le_budget (real_char_count_bound χp χm hb hm))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH

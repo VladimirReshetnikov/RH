@@ -39,14 +39,12 @@ theorem quad_partial_count {p : PTm d} (hp : Γ ⊢[PRAAx] Primes.prime p) (hodd
 /-- The original unweighted prefix estimate. -/
 theorem quad_partial_le {p : PTm d} (hp : Γ ⊢[PRAAx] Primes.prime p) (hodd : Γ ⊢[PRAAx] par p ≐ one)
     (x : PTm d) :
-    Γ ⊢[PRAAx] le (absd (ap2 (sumF (perB quadP)) x (pairT p p)) (ap2 (sumF (perB quadM)) x (pairT p p))) p := by
-  have h := le_of_eq_add (half_par (Γ := Γ) p)
-  ipra_le sl (quad_partial_count hp hodd x) + sl h + 𝔞 (half p)
+    Γ ⊢[PRAAx] le (absd (ap2 (sumF (perB quadP)) x (pairT p p)) (ap2 (sumF (perB quadM)) x (pairT p p))) p :=
+  le_trans (quad_partial_count hp hodd x) (period_count_le_modulus (le_of_eq_add (half_par p)))
 
 /-- Compare the count with the factor in the original weighted truncation estimates. -/
-theorem quad_count_le_budget (p : PTm d) : Γ ⊢[PRAAx] le (half p) (two * p) := by
-  have h := le_of_eq_add (half_par (Γ := Γ) p)
-  ipra_le sl h + 𝔞 (half p) + 𝔞 p
+theorem quad_count_le_budget (p : PTm d) : Γ ⊢[PRAAx] le (half p) (two * p) :=
+  period_count_le_budget (le_of_eq_add (half_par p))
 
 /-- The bound for `s ≤ n < s + R`, including the empty window. -/
 theorem quad_weighted_window_count (G : PTm 2) {p z : PTm d}
@@ -170,7 +168,7 @@ theorem twist_period_mass (d Q : PTm k) : Γ ⊢[PRAAx] le (two * (half d * Toti
 
 /-- Compare with the original estimate for a period of length `dQ`. -/
 theorem twist_count_le_budget (d Q : PTm k) : Γ ⊢[PRAAx] le (half d * Totient.phi Q) (two * (d * Q)) :=
-  le_congr (.eqRefl _) (mul_assoc two d Q) (Common.mul_le_mul (quad_count_le_budget d) (Totient.phi_le_self Q))
+  period_count_le_budget (twist_period_mass d Q)
 
 /-- The first weight times the count bounds every weighted window of the twist. -/
 theorem twist_weighted_window_count (G : PTm 2) {d Q z : PTm k}

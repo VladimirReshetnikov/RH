@@ -90,10 +90,8 @@ private theorem smoothing_error_weight_step {i X Y : PTm k} (z : PTm k)
 
 /-- When twice the period count is at most the modulus, its successor is at most the modulus. -/
 theorem smoothing_count_cutoff {B q : PTm k} (hq : Γ ⊢[PRAAx] le two q) (hB : Γ ⊢[PRAAx] le (two * B) q) :
-    Γ ⊢[PRAAx] le (succ B) q := by
-  ipra_rcases zero_or_succ B as h0 | hs with *
-  · ipra_le! with [hq, h0]
-  · ipra_le! with [hB, Common.one_le_of_pos hs]
+    Γ ⊢[PRAAx] le (succ B) q :=
+  Common.mul_cancel_le Common.one_le_two (by ipra_le sl hB + sl hq)
 
 /-- Abel's inequality for the exact factorial-cleared smoothing error of a real character. -/
 theorem real_char_smoothing_error_budget (χp χm : PTm 2) {q t X Y : PTm k}
