@@ -3419,6 +3419,13 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullSurchargeBound`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSurchargeBound.lean) | `surcharge_bound` charges the common offsets only below the strict cutoff. It keeps the clipped excess separately when two unmarked labels in class one meet. |
 | [`GRH/Completion/TerminalNullSurchargeSum`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSurchargeSum.lean) | `positive_surcharge_bound` sums the uniform offset over an initial segment of the positive gaps and retains the weighted collision sum on the actual partner table. |
 | [`GRH/Completion/TerminalNullPrimeStageBudget`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageBudget.lean) | Under `PrimeStage.valid`, `counted_lower_le` gives a lower bound for the signed ceiling after costs using a cutoff for the active powers and an upper bound on the collision sum. |
+| [`AnalyticNumberTheory/HarmonicSums/Elementary/OppositePowerSum`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/OppositePowerSum.lean) | `geometric` bounds the factorial quotients for powers `p^(1+ui) < N` congruent to `−1` modulo `q`. For `p ≥ 1` and `1+I ≤ p^u` the sum times `I(q−1)` is at most `(1+I)N!`, with truncated subtraction. |
+| [`GRH/Completion/TerminalNullCollisionCap`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCollisionCap.lean) | `collision_cap` keeps the reciprocal sum over eligible powers and counts the surviving sites in class one. `collision_of_no_hit` gives zero when no eligible power occurs. `geometric_collision_cap` bounds the sum uniformly in the table length. |
+| [`GRH/Completion/TerminalNullCollisionCounts`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCollisionCounts.lean) | `count_partition` counts all class-one units as the marked sites plus the unmarked sites. For `D = cq` and `q ≥ 2`, `live_count_le` bounds the latter by `c` minus the marked count. |
+| [`Foundations/TwoValueSum`](Lean/IPRADerivations/Foundations/TwoValueSum.lean) | `sum_by_bit` computes the sum of a function selected by a bit at each index. The formula also applies when the two values coincide. |
+| [`GRH/Completion/TerminalNullStageMass`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullStageMass.lean) | `residue_totals` evaluates the box and column totals using two counts of unit labels. `stage_totals` replaces them by the class size and list length under the unit, distinctness and membership hypotheses. |
+| [`Analysis/Exponential/FiniteSeries/Graded/ScaledCharge`](Lean/IPRADerivations/Analysis/Exponential/FiniteSeries/Graded/ScaledCharge.lean) | `clear_rate` cancels the positive rate in a scaled charge bound. `scaled_charge` incorporates a rational upper bound on the charge before taking a single signed ceiling. |
+| [`GRH/Completion/TerminalNullPrimeStageCharge`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageCharge.lean) | Under `PrimeStage.valid`, `q ≥ 2` and `q ∣ D`, `geometric_lower` bounds the signed prime price below without summing over partners. `geometric_lower_le` allows an earlier cutoff when it has been proved sufficient. |
 | [`GRH/Completion/TerminalNullChoicePrices`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoicePrices.lean) | Encode one pairing and h coordinate tests as a price list and compute its weight. |
 | [`GRH/Completion/TerminalNullChoiceTotal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceTotal.lean) | Show the scaled price blocks total the required deduction, including the unramified price case. |
 | [`GRH/Completion/TerminalNullChoiceCover`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceCover.lean) | Force a strict pairing or coordinate test on any underpaid edge once exempt edges have their ordinary charge. |
@@ -12047,9 +12054,9 @@ of the signed ceiling give [`counted_lower_le`](Lean/IPRADerivations/AnalyticNum
 countedLower j₀ U cost w₀ ≤ lower cost w₀.
 ```
 
-One can always take `j₀ = r` and `U = X`. A smaller cutoff or a usable
-estimate of the collision sum needs its own proof. This comparison
-retains the degree, word and coefficient hypotheses of the recorded
+One can always take `j₀ = r` and `U = X`. The geometric bound below
+also works with `j₀ = t` and avoids computing `X`. Both comparisons
+retain the degree, word and coefficient hypotheses of the recorded
 product bound.
 
 #### Counting units in the class of one
@@ -12064,6 +12071,77 @@ If every representative of class one is a unit modulo `D`, then
 `C₁ = c`. Divisibility `D ∣ q^k` suffices for this unit condition.
 The [conductor calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalGainConductorUnits.lean) supplies such a power for
 its modulus. The [original count names](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalGainClassCount.lean) remain available.
+
+#### Exact stage totals from two residue counts
+
+Write `Q = φ(D)`, `C₁` for the number of class-one unit labels and `ℓ`
+for the number of unit labels selected by the place list. Both counts
+use each label once. For positive `N`, put `w = ⌊xb/N⌋` and use
+the stage offsets `B,H`.
+Each selected label carries weight `b` and each other label carries `w`.
+[Summing by the selection bit](Lean/IPRADerivations/Foundations/TwoValueSum.lean) gives the total weight `V`.
+The [table identities](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullStageMass.lean) give the exact box count `T₀`
+and the number `T₁` of higher columns.
+
+```
+V  = ℓ b + (Q − ℓ) w
+T₀ = C₁ xb + m V + Q H
+T₁ = V + Q B
+```
+
+These identities allow repeated entries and nonunits in the list.
+The mark table used for the fees has no effect on either total.
+For `q ≥ 2`, `D = cq` and the unit condition above, `stage_totals`
+uses `C₁ = c`. It uses `ℓ = length places` when the list consists of
+distinct units below `D` in class `−1` modulo `q`.
+
+#### A geometric bound on the collision charge
+
+Assume [`PrimeStage.valid`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStage.lean), `q ≥ 2` and `q ∣ D`.
+Let `M₁` and `U₁` count the marked and unmarked sites in class one.
+[Their sum](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCollisionCounts.lean) is exactly `C₁`. Thus `U₁ ≤ c − M₁`
+when `D = cq`. Put `F = N!`, `u = μ(1)`, `r = t+1` and `yᵢ = p^(1+ui)`.
+The [collision bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCollisionCap.lean) for the actual pair sum `X` retains
+the strict cutoff and the partner congruence.
+
+```
+Y = Σ_{i<r} [yᵢ < N] [q ∣ yᵢ+1] ⌊F/yᵢ⌋
+X ≤ u xb U₁ Y
+```
+
+If there is no qualifying index, `X = 0`. Otherwise the upper bound
+can lose the reduction from the partner weight or its mark.
+For the branch rate `I = p^u − 1` the
+[geometric estimate](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/OppositePowerSum.lean) gives `I(q−1)Y ≤ (I+1)F`.
+To see the telescoping, put `R(y) = min((q−1)⌊F/y⌋, F)`.
+When `q ∣ y+1`, one has `q−1 ≤ y`, so the cap leaves the quotient
+unchanged. For each summand `Yᵢ` of `Y`,
+
+```
+I(q−1)Yᵢ + (I+1)R(yᵢ₊₁) ≤ (I+1)R(yᵢ).
+```
+
+The branch denominator `δ` satisfies `δ u = 2 I`. Since `I > 0`,
+[clearing the rate](Lean/IPRADerivations/Analysis/Exponential/FiniteSeries/Graded/ScaledCharge.lean) gives `(q−1) δ X ≤ Zₓ` with
+`Zₓ = 2(I+1)F xb U₁`. Write `A₀ = countedAllowance j₀ 0`, keeping
+the marked saving, the uniform offsets and the separate ramified
+charge at zero. For `N ≤ p^(1+u j₀)`,
+[`geometric_lower_le`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageCharge.lean) applies the charge inside the
+signed ceiling, even when the numerator is negative.
+
+```
+geometricLower j₀ cost w₀
+  = ⌈((q−1) A₀ − Zₓ) / ((q−1) 2F δ)⌉ − w₀ − cost
+  ≤ lower cost w₀.
+```
+
+The recorded `t` always works as `j₀` because `N ≤ p^(1+t)` and
+`u ≥ 1`. This removes the pair sum from the lower estimate while
+retaining the unmarked count. To apply the
+[recorded product bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageProduct.lean), the actual coefficient,
+record layout, filling charge and theta comparison still need their
+source proofs. The estimate alone supplies neither those proofs nor
+the global determinant inequalities needed for RH.
 
 #### One coordinate at one precision
 

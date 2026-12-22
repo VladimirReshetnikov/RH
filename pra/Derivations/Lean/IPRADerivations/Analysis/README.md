@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-These **7,787 Lean modules** cover 23 topics. Most construct derivations in the object theory under `LeanProofs.IPRA.Analysis`. The [complex analysis](Complex/) files also prove standard-model results in Lean and retain their original namespaces for compatibility.
+These **7,788 Lean modules** cover 23 topics. Most construct derivations in the object theory under `LeanProofs.IPRA.Analysis`. The [complex analysis](Complex/) files also prove standard-model results in Lean and retain their original namespaces for compatibility.
 
 | Directory | Contents |
 | --- | --- |

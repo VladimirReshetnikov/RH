@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,742 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,746 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -606,6 +606,17 @@ on pairs of unmarked sites in class one. With a bound on that sum,
 [`counted_lower_le`](TerminalNullPrimeStageBudget.lean) gives a lower
 bound after rounding and deducting the same costs. See
 [the count formulas](../../../../../GRH-CLAIMS.md#counting-marked-sites-and-active-powers).
+
+The [exact stage totals](TerminalNullStageMass.lean) count class-one
+units and selected unit labels separately. The
+[marked and unmarked counts](TerminalNullCollisionCounts.lean)
+partition the first count. [Bound the collision sum](TerminalNullCollisionCap.lean)
+by the unmarked count times a weighted sum over eligible powers.
+For a valid stage with `q ≥ 2` and `q ∣ D`,
+[`geometric_lower`](TerminalNullPrimeStageCharge.lean) replaces the
+pair sum by a bound inside the signed ceiling. See
+[the exact counts](../../../../../GRH-CLAIMS.md#exact-stage-totals-from-two-residue-counts)
+and [the geometric estimate](../../../../../GRH-CLAIMS.md#a-geometric-bound-on-the-collision-charge).
 
 ## Module groups (by filename prefix)
 
