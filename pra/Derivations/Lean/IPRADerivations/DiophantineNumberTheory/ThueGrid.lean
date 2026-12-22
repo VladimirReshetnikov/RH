@@ -59,14 +59,10 @@ theorem eq_of_zero {a a' X : PTm k} (hx : Γ ⊢[PRAAx] (a' ≐ a + X) ⋎ (a �
 
 /-- A difference of two numbers `≤ h` is `≤ h`. -/
 theorem le_of_diff {a a' X h : PTm k} (hx : Γ ⊢[PRAAx] (a' ≐ a + X) ⋎ (a ≐ a' + X))
-    (ha : Γ ⊢[PRAAx] le a h) (ha' : Γ ⊢[PRAAx] le a' h) : Γ ⊢[PRAAx] le X h := by
-  refine .orE hx ?_ ?_
-  · have e := natEq (Prf.hyp0 (Γ := Γ) (φ := a' ≐ a + X))
-    have h1 : ((a' ≐ a + X) :: Γ) ⊢[PRAAx] le a' h := ha'.wk
-    ipra_le sl h1 + 𝔞 a with e
-  · have e := natEq (Prf.hyp0 (Γ := Γ) (φ := a ≐ a' + X))
-    have h1 : ((a ≐ a' + X) :: Γ) ⊢[PRAAx] le a h := ha.wk
-    ipra_le sl h1 + 𝔞 a' with e
+    (ha : Γ ⊢[PRAAx] le a h) (ha' : Γ ⊢[PRAAx] le a' h) : Γ ⊢[PRAAx] le X h :=
+  .orE hx
+    (le_trans (le_of_eq_add (Prf.hyp0.eqTrans (add_comm _ _))) ha'.wk)
+    (le_trans (le_of_eq_add (Prf.hyp0.eqTrans (add_comm _ _))) ha.wk)
 
 /-! ## Congruences -/
 
@@ -109,37 +105,29 @@ theorem congr_sq {n t uI vI uJ vJ X Y : PTm k} (hn : Γ ⊢[PRAAx] n ≐ succ (p
     (hx : Γ ⊢[PRAAx] (uJ ≐ uI + X) ⋎ (uI ≐ uJ + X))
     (hy : Γ ⊢[PRAAx] (vJ ≐ vI + Y) ⋎ (vI ≐ vJ + Y)) :
     Γ ⊢[PRAAx] rem (X * X) n ≐ rem ((t * Y) * (t * Y)) n := by
-  refine .orE hx ?_ ?_
-  · refine .orE hy.wk ?_ ?_
-    · -- `u_J = u_I + x`, `v_J = v_I + y`
-      exact same_orient hn.wk.wk (hc.wk.wk.eqTrans (congrAp2 remF (lin1 Prf.hyp1 Prf.hyp0) (.eqRefl _)))
-    · -- `u_J = u_I + x`, `v_I = v_J + y`
-      have e1 := lin2 (Γ := (vI ≐ vJ + Y) :: (uJ ≐ uI + X) :: Γ) (t := t) (c := uI) Prf.hyp0
-      have e2 := lin3 (Γ := (vI ≐ vJ + Y) :: (uJ ≐ uI + X) :: Γ) (t := t) (w := vJ) Prf.hyp1
-      have hc' := (congrAp2 remF e1 (.eqRefl n)).eqSymm.eqTrans (hc.wk.wk.eqTrans (congrAp2 remF e2 (.eqRefl n)))
-      have hB := (rem_cancel hn.wk.wk hc').eqSymm
-      exact rem_mul_congr2 hn.wk.wk hB hB
-  · refine .orE hy.wk ?_ ?_
-    · -- `u_I = u_J + x`, `v_J = v_I + y`
-      have e1 := lin3 (Γ := (vJ ≐ vI + Y) :: (uI ≐ uJ + X) :: Γ) (t := t) (w := vI) Prf.hyp1
-      have e2 := lin2 (Γ := (vJ ≐ vI + Y) :: (uI ≐ uJ + X) :: Γ) (t := t) (c := uJ) Prf.hyp0
-      have hc' := (congrAp2 remF e1 (.eqRefl n)).eqSymm.eqTrans (hc.wk.wk.eqTrans (congrAp2 remF e2 (.eqRefl n)))
-      have hB := rem_cancel hn.wk.wk hc'
-      exact rem_mul_congr2 hn.wk.wk hB hB
-    · -- `u_I = u_J + x`, `v_I = v_J + y`
-      exact same_orient hn.wk.wk (hc.wk.wk.eqSymm.eqTrans (congrAp2 remF (lin1 Prf.hyp1 Prf.hyp0) (.eqRefl _)))
+  have mixed {Δ : List (Fm PTm k)} {a b c d : PTm k}
+      (pos : Δ ⊢[PRAAx] n ≐ succ (pred n))
+      (eq : Δ ⊢[PRAAx] rem (a + t * b) n ≐ rem (c + t * d) n)
+      (hu : Δ ⊢[PRAAx] c ≐ a + X) (hv : Δ ⊢[PRAAx] b ≐ d + Y) :
+      Δ ⊢[PRAAx] rem (X * X) n ≐ rem ((t * Y) * (t * Y)) n := by
+    have same := (rem_of_eq (lin3 (t := t) (w := d) hu)).eqSymm.eqTrans
+      (eq.eqSymm.eqTrans (rem_of_eq (lin2 hv)))
+    have factor := rem_cancel pos same
+    exact rem_mul_congr2 pos factor factor
+  refine .orE hx (.orE hy.wk ?_ ?_) (.orE hy.wk ?_ ?_)
+  · exact same_orient hn.wk.wk (hc.wk.wk.eqTrans (rem_of_eq (lin1 Prf.hyp1 Prf.hyp0)))
+  · exact mixed hn.wk.wk hc.wk.wk Prf.hyp1 Prf.hyp0
+  · exact mixed hn.wk.wk hc.wk.wk.eqSymm Prf.hyp1 Prf.hyp0
+  · exact same_orient hn.wk.wk (hc.wk.wk.eqSymm.eqTrans (rem_of_eq (lin1 Prf.hyp1 Prf.hyp0)))
 
 theorem norm_alg (t Y : PTm k) : Γ ⊢[PRAAx] (t * Y) * (t * Y) + Y * Y ≐ (t * t + one) * (Y * Y) := by
   ipra_ring
 
 /-- `n ∣ t² + 1` and `x² ≡ (t y)²` give `n ∣ x² + y²`. -/
 theorem sum_dvd {n t X Y : PTm k} (hn : Γ ⊢[PRAAx] n ≐ succ (pred n)) (hd : Γ ⊢[PRAAx] dvd n (t * t + one))
-    (hC : Γ ⊢[PRAAx] rem (X * X) n ≐ rem ((t * Y) * (t * Y)) n) : Γ ⊢[PRAAx] dvd n (X * X + Y * Y) := by
-  have a1 := rem_add_congr hn hC (.eqRefl (rem (Y * Y) n))
-  have hd' : Γ ⊢[PRAAx] rem (t * t + one) n ≐ rem zero n := hd.eqTrans (rem_zero n).eqSymm
-  have a2 := rem_mul_congr2 hn hd' (.eqRefl (rem (Y * Y) n))
-  exact a1.eqTrans ((congrAp2 remF (norm_alg t Y) (.eqRefl _)).eqTrans
-    (a2.eqTrans ((congrAp2 remF (zero_mul _) (.eqRefl _)).eqTrans (rem_zero n))))
+    (hC : Γ ⊢[PRAAx] rem (X * X) n ≐ rem ((t * Y) * (t * Y)) n) : Γ ⊢[PRAAx] dvd n (X * X + Y * Y) :=
+  (rem_add_congr hn hC (.eqRefl (rem (Y * Y) n))).eqTrans
+    ((rem_of_eq (norm_alg t Y)).eqTrans (dvd_mul_all _ hd))
 
 /-! ## The size argument -/
 
