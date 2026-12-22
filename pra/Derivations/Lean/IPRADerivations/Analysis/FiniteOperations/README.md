@@ -5,8 +5,10 @@ Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](.
 This directory contains **47 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Finite differences, finite sums, finite products, and periodic-grid derivative certificates.
 
 [Paired signed sums](FiniteSums/SignedUniform.lean) admit a uniform bound on their linear combination, with the order of a double sum exchangeable.
-[Signed blocks](FiniteSums/SignedBlocks.lean) bound a sum of decreasing
-integer terms and characterizes equality by constancy on the block.
+For a weakly decreasing list of signed terms, [`block_bounds`](FiniteSums/SignedBlocks.lean)
+bounds the sum over `[j,k)` above by `(k-j) V[j]` and below by `(k-j) V[m-1]`,
+where `m` is the length of the list. Both bounds are zero if the block is empty.
+Equality at the upper bound forces the block to be constant by `plateau`.
 [Constant runs](FiniteSums/SignedRuns.lean) give an upper bound by extending a block of equal terms.
 
 ## Subdirectories

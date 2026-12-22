@@ -17,7 +17,7 @@ open PolynomialBisection (zle_scale_cancel)
 open Products (fact)
 open RationalPrimeValuation (nonzero value subst_nonzero subst_value)
 open TerminalNewtonEnvelope (estimates ordinate tail point subst_estimates)
-open TerminalNewtonPrefix (sorted subst_sorted subst_val subst_sum subst_zle)
+open TerminalNewtonPrefix (subst_val subst_zle)
 open TerminalNewtonFactors (Table)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -25,10 +25,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 def lowest (V : ZB) (L m y a b : PTm n) :=
   zle (ZT.ofNat (fact L)*(⟨b,a⟩ : ZT n)) (V.val (pred m) y)
 
-private theorem subst_signed_pair {k : ℕ} (σ : Fin n → PTm k) (a b : PTm n) :
-    ZT.subst σ (⟨a,b⟩ : ZT n) = ⟨Syn.subst σ a,Syn.subst σ b⟩ := rfl
-
-ipra_subst lowest [subst_zle,subst_val,fact,subst_signed_pair]
+ipra_subst lowest [subst_zle, subst_val, fact, ZT.subst_mk]
 
 theorem coefficient_floor (V : ZB) (P p L m y a b j : PTm n)
     (e : Γ ⊢[PRAAx] estimates V P p L m y)

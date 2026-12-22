@@ -36,12 +36,8 @@ def step (V : ZB) (m y j : PTm n) (A : ZT n) : Fm PTm n :=
         (lt (var 0) (Syn.shift m) ⋏
           zle (V.val (Syn.shift j) (Syn.shift y)) (V.val (var 0) (Syn.shift y))))
 
-ipra_subst flat [ZT.subst_eq,subst_val,subst_sum]
-ipra_subst running [ZT.subst_eq,subst_val,subst_flat]
-ipra_subst reached [subst_zle,subst_val,subst_running]
-
-ipra_subst step [Syn.subst_shift,Syn.shift_subst,subst_zle,subst_val,subst_flat,
-  InductTactics.ztShift_subst_up]
+ipra_subst [flat, running, reached] [ZT.subst_eq, subst_val, subst_sum, subst_zle]
+ipra_subst step [subst_zle, subst_val, subst_flat, InductTactics.ztShift_subst_up]
 
 private theorem start (V : ZB) (m y j k : PTm n)
     (h : Γ ⊢[PRAAx] lt j m) (e : Γ ⊢[PRAAx] j ≐ k) :
@@ -49,19 +45,14 @@ private theorem start (V : ZB) (m y j k : PTm n)
   ipra_rw [← e] using [subst_running]
   refine .andI h (.andI (ZT.derive rfl) ?_)
   unfold flat
-  apply ZT.derive
-  simp only [ZT.toZ_sub,ZT.toZ_mul,ZT.toZ_ofNat,natEq (monus_self (Γ := Γ) j),Q.mk_zero,map_zero]
-  ring
+  ipra_lc [natEq (monus_self (Γ := Γ) j)]
 
 private theorem extend (V : ZB) (m y j k : PTm n)
     (hj : Γ ⊢[PRAAx] le j k) (h : Γ ⊢[PRAAx] running V m y j k) :
     Γ ⊢[PRAAx] flat V y j (succ k) := by
-  have e := ZT.toZ_eq h.andE₂.andE₁
-  have d := ZT.toZ_eq h.andE₂.andE₂
-  apply ZT.derive
-  simp only [ZT.toZ_sub,ZT.toZ_mul,ZT.toZ_ofNat,ZB.toZ_sum_succ,e,
-    natEq (Common.monus_succ_of_le hj),Q.mk_succ,map_add,map_one] at d ⊢
-  linear_combination d
+  unfold flat
+  ipra_lc [ZB.toZ_sum_succ, natEq (Common.monus_succ_of_le hj)]
+    ZT.toZ_eq h.andE₂.andE₂ + ZT.toZ_eq h.andE₂.andE₁
 
 private theorem advance (V : ZB) (m y j k : PTm n) (A : ZT n)
     (ord : Γ ⊢[PRAAx] sorted V m y) (hj : Γ ⊢[PRAAx] lt j m)
@@ -70,18 +61,17 @@ private theorem advance (V : ZB) (m y j k : PTm n) (A : ZT n)
     Γ ⊢[PRAAx] reached V m y j (succ k) A := by
   ipra_specialize next at (succ k) as look using
     [step,subst_flat,subst_zle,subst_val,InductTactics.ztShift_subst_inst]
-  refine .impI ?_
-  have lo : (le j (succ k) :: Γ) ⊢[PRAAx] le j (succ k) := Prf.hyp0
+  ipra_enter [lo]
   ipra_cases (lt_or_le k j) as [last,more] with [lo]
-  · exact .orI₂ (start V m y j (succ k) hj.wk.wk (le_antisymm lo last))
-  · ipra_cases (h.wk.wk.impE more) as [hit,run] with [more]
+  · exact .orI₂ (start V m y j (succ k) hj.wk2 (le_antisymm lo last))
+  · ipra_cases (h.wk2.impE more) as [hit,run] with [more]
     · exact .orI₁ hit
     · have grew := extend V m y j k more run
       have atNext := Order.succ_le_succ more
-      have choice := ((look.wk.wk.wk.impE atNext).impE run.andE₁).impE grew
+      have choice := ((look.wk3.impE atNext).impE run.andE₁).impE grew
       ipra_cases choice as [hit,again] with [grew,atNext]
       · exact .orI₁ hit
-      · have back := SignedBlocks.compare V m y j (succ k) ord.wk.wk.wk.wk
+      · have back := SignedBlocks.compare V m y j (succ k) ord.wk2.wk2
           (le_of_lt atNext) again.andE₁
         exact .orI₂ (.andI again.andE₁ (.andI (zle_antisym back again.andE₂) grew))
 
