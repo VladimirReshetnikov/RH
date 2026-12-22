@@ -3,7 +3,6 @@ import IPRADerivations.Analysis.Polynomials.RootFinding.RealRoots.RationalSquare
 import IPRADerivations.Analysis.Geometry.Distances.GaussianRelativeNormTriangle
 import IPRADerivations.Analysis.RationalArithmetic.Distances.GaussianRationalL1
 import IPRADerivations.Analysis.RationalArithmetic.Complex.Circle.GaussianIntegerCircleProjection
-import IPRADerivations.Combinatorics.FiniteBijection
 import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianPowers.GaussianRationalPowerDifference
 import IPRADerivations.Analysis.Polynomials.RootFinding.Reconstruction.RootProducts.GaussianReconstructionRoots
 
@@ -28,8 +27,7 @@ open LeanProofs.IPRA.Analysis.GaussianRationalHorner (represents positive_produc
 open LeanProofs.IPRA.Analysis.GaussianRationalMetric (qnormSq qsub)
 open LeanProofs.IPRA.Analysis.GaussianEuclideanDistanceName (fraction fraction_represents)
 open LeanProofs.IPRA.Analysis.RationalIntegerNormalization (positivePart)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_sq zabs_neg)
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
+open LeanProofs.IPRA.IntOrder (zabs zabs_sq zabs_neg)
 open LeanProofs.IPRA.Signum (sg)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -59,7 +57,7 @@ ipra_subst circleL
 ipra_subst half
 
 theorem negative_bit_boolean (q : PTm n) : Γ ⊢[PRAAx]
-    (negativeBit q ≐ zero) ⋎ (negativeBit q ≐ one) := Combinatorics.FiniteBijection.sg_bit _
+    (negativeBit q ≐ zero) ⋎ (negativeBit q ≐ one) := Common.sg_zero_or_one _
 
 theorem base_positive (q : PTm n) : Γ ⊢[PRAAx] le one (base q) :=
   positive_product _ _ (le_of_eq_add (d := one) (by ipra_ring)) (raw_den_positive q)
@@ -192,7 +190,7 @@ theorem contraction_cleared (q H : PTm n) (h : Γ ⊢[PRAAx] unit q) : Γ ⊢[PR
       (minus q*GaussianRationalCircleParametrization.denominator (circleL q H) (minusRoot q H)) := by
   have leftBound : Γ ⊢[PRAAx] le ((base q+plus q)*H) (circleL q H) :=
     le_congr (by unfold grid; ipra_ring) (by unfold circleL; ipra_ring) (add_le_add_right (grid q H) (plus_root_lower q H h))
-  have productBound := le_mul_mono (le_add_right (grid q H) (plusRoot q H)) leftBound
+  have productBound := Common.mul_le_mul (le_add_right (grid q H) (plusRoot q H)) leftBound
   have rootBound := RationalSquareRootBounds.root_lower (Γ := Γ) (minus q) (base q) H
   have scaledRoot : Γ ⊢[PRAAx] le ((base q+plus q)*(minusRoot q H*minusRoot q H))
       ((base q+plus q)*RationalSquareRootBounds.radicand (minus q) (base q) H) :=
@@ -203,7 +201,7 @@ theorem contraction_cleared (q H : PTm n) (h : Γ ⊢[PRAAx] unit q) : Γ ⊢[PR
     le_congr (by unfold RationalSquareRootBounds.radicand grid; ipra_ring)
       (by unfold circleL; ipra_ring) (mul_le_mul_right (minus q) productBound)
   have upper := le_trans scaledRoot scaledProduct
-  have combined := add_le_add₂ upper (le_refl (minus q*minusRoot q H*minusRoot q H))
+  have combined := Common.add_le_add upper (le_refl (minus q*minusRoot q H*minusRoot q H))
   have sum := natEq (plus_minus_sum q h)
   apply le_congr (b' := minus q*GaussianRationalCircleParametrization.denominator (circleL q H) (minusRoot q H)) ?_ ?_ combined
   · apply deriveNat
@@ -252,57 +250,23 @@ theorem roots_deficit (q H : PTm n) (h : Γ ⊢[PRAAx] unit q) : Γ ⊢[PRAAx]
 theorem deficit_bound (q H : PTm n) (hH : Γ ⊢[PRAAx] le one H) (h : Γ ⊢[PRAAx] unit q) : Γ ⊢[PRAAx]
     le (deficit q H) ((two*RationalSquareRootBounds.three)*grid q H) :=
   le_congr (.eqRefl _) (by unfold grid RationalSquareRootBounds.denominator; ipra_ring)
-    (add_le_add₂ (RationalSquareRootBounds.deficit_bound _ _ _ (base_positive q) hH (plus_bound q h))
+    (Common.add_le_add (RationalSquareRootBounds.deficit_bound _ _ _ (base_positive q) hH (plus_bound q h))
       (RationalSquareRootBounds.deficit_bound _ _ _ (base_positive q) hH (minus_bound q h)))
 
-theorem negative_bit_square (q : PTm n) : Γ ⊢[PRAAx] negativeBit q*negativeBit q ≐ negativeBit q := by
-  refine .orE (negative_bit_boolean q) ?_ ?_
-  · exact (congrMul Prf.hyp0 Prf.hyp0).eqTrans ((zero_mul _).eqTrans Prf.hyp0.eqSymm)
-  · exact (congrMul Prf.hyp0 Prf.hyp0).eqTrans ((one_mul _).eqTrans Prf.hyp0.eqSymm)
+theorem negative_bit_square (q : PTm n) : Γ ⊢[PRAAx] negativeBit q*negativeBit q ≐ negativeBit q :=
+  Common.mul_self_eq_of_zero_or_one (negative_bit_boolean q)
 
 theorem negative_bit_sign (q : PTm n) :
     ZT.toZ Γ (im (rawGaussian q))-𝔞(two*negativeBit q)*ZT.toZ Γ (im (rawGaussian q)) =
       𝔞(zabs (im (rawGaussian q))) := by
-  let y := im (rawGaussian q)
-  have result : Γ ⊢[PRAAx] ZT.eq (y-ZT.ofNat (two*negativeBit q)*y) (ZT.ofNat (zabs y)) := by
-    refine .orE (lt_or_le y.pos y.neg) ?_ ?_
-    · have b := natEq (AnalyticNumberTheory.Totatives.sg_lt (Prf.hyp0 : (lt y.pos y.neg)::Γ ⊢[PRAAx] _))
-      have ord := le_of_lt (Prf.hyp0 : (lt y.pos y.neg)::Γ ⊢[PRAAx] _)
-      have e := natEq (eq_add_of_le ord)
-      apply ZT.derive
-      change _ = _ at b
-      simp only [ZT.toZ_sub,ZT.toZ_mul,ZT.toZ_ofNat]
-      simp only [ZT.toZ]
-      unfold zabs Probability.Variance.ad
-      unfold negativeBit
-      change _ = _ at b
-      ipra_simps
-      have z := natEq ord
-      ipra_simps
-      linear_combination -2*(𝔞(y.pos)-𝔞(y.neg))*b+e-z
-    · have b := natEq (AnalyticNumberTheory.Totatives.sg_le (Prf.hyp0 : (le y.neg y.pos)::Γ ⊢[PRAAx] _))
-      have e := natEq (eq_add_of_le (Prf.hyp0 : (le y.neg y.pos)::Γ ⊢[PRAAx] _))
-      apply ZT.derive
-      simp only [ZT.toZ_sub,ZT.toZ_mul,ZT.toZ_ofNat]
-      simp only [ZT.toZ]
-      unfold zabs Probability.Variance.ad
-      unfold negativeBit
-      change _ = _ at b
-      ipra_simps
-      have z := natEq (Prf.hyp0 : (le y.neg y.pos)::Γ ⊢[PRAAx] _)
-      ipra_simps
-      linear_combination -2*(𝔞(y.pos)-𝔞(y.neg))*b+e-z
-  have e := ZT.toZ_eq result
-  simpa only [ZT.toZ_sub,ZT.toZ_mul,ZT.toZ_ofNat,y] using e
+  ipra_lc [negativeBit, GaussianIntegerCircleProjection.sign]
+    GaussianIntegerCircleProjection.sign_mul_eq_zabs (Γ := Γ) (im (rawGaussian q))
 
 theorem floor_numerator_norm (q H : PTm n) : Γ ⊢[PRAAx]
     normSq (floorNumerator q H) ≐ plusRoot q H*plusRoot q H+minusRoot q H*minusRoot q H := by
-  have b := natEq (negative_bit_square (Γ := Γ) q)
   apply deriveNat
-  rw [floorNumerator,ComplexLogarithmRemainder.normSq_code]
-  simp only [ZT.toZ_sub,ZT.toZ_ofNat]
-  ipra_simps
-  linear_combination 4*𝔞(minusRoot q H)*𝔞(minusRoot q H)*b
+  rw [floorNumerator, ComplexLogarithmRemainder.normSq_code]
+  ipra_lc [two] (2 * 𝔞(minusRoot q H))^2 * natEq (negative_bit_square (Γ := Γ) q)
 
 theorem floor_bounded (q H : PTm n) (hH : Γ ⊢[PRAAx] le one H) (h : Γ ⊢[PRAAx] unit q) : Γ ⊢[PRAAx]
     GaussianRationalMetric.bounded (floorPoint q H) one one := by
@@ -327,7 +291,7 @@ theorem imaginary_product (q : PTm n) (h : Γ ⊢[PRAAx] unit q) : Γ ⊢[PRAAx]
 theorem imaginary_root_order (q H : PTm n) (h : Γ ⊢[PRAAx] unit q) : Γ ⊢[PRAAx]
     le (two*rawDen q*plusRoot q H*minusRoot q H)
       (grid q H*grid q H*zabs (im (rawGaussian q))) := by
-  have prod := le_mul_mono (RationalSquareRootBounds.root_lower (Γ := Γ) (plus q) (base q) H)
+  have prod := Common.mul_le_mul (RationalSquareRootBounds.root_lower (Γ := Γ) (plus q) (base q) H)
     (RationalSquareRootBounds.root_lower (Γ := Γ) (minus q) (base q) H)
   have product := natEq (imaginary_product q h)
   apply nat_sqrt_mono
@@ -339,9 +303,9 @@ theorem imaginary_root_order (q H : PTm n) (h : Γ ⊢[PRAAx] unit q) : Γ ⊢[P
   linear_combination 𝔞(base q)^4*𝔞(H)^4*product
 
 theorem ad_square_gap (a b : PTm n) (h : Γ ⊢[PRAAx] le b a) : Γ ⊢[PRAAx]
-    le (Probability.Variance.ad a b*Probability.Variance.ad a b+b*b) (a*a) := by
+    le (Common.ad a b*Common.ad a b+b*b) (a*a) := by
   refine le_of_eq_add (d := two*b*monus a b) ?_
-  ipra_lc -natEq (Probability.Variance.ad_sq (Γ := Γ) a b)+2*𝔞(b)*natEq (eq_add_of_le h)
+  ipra_lc -natEq (Common.ad_sq (Γ := Γ) a b)+2*𝔞(b)*natEq (eq_add_of_le h)
 
 def floorSquareDifference (q H : PTm n) : PTm n := GaussianRootAlgebra.sub
   (ComplexLogarithmRemainder.scale (rawDen q) (ComplexLogarithmRemainder.mul (floorNumerator q H) (floorNumerator q H)))
@@ -349,17 +313,17 @@ def floorSquareDifference (q H : PTm n) : PTm n := GaussianRootAlgebra.sub
 
 theorem floor_square_difference_norm (q H : PTm n) (h : Γ ⊢[PRAAx] unit q) : Γ ⊢[PRAAx]
     normSq (floorSquareDifference q H) ≐
-      (rawDen q*rawDen q)*(Probability.Variance.ad (plusDeficit q H) (minusDeficit q H)*Probability.Variance.ad (plusDeficit q H) (minusDeficit q H))+
-      Probability.Variance.ad (grid q H*grid q H*zabs (im (rawGaussian q))) (two*rawDen q*plusRoot q H*minusRoot q H)*
-        Probability.Variance.ad (grid q H*grid q H*zabs (im (rawGaussian q))) (two*rawDen q*plusRoot q H*minusRoot q H) := by
+      (rawDen q*rawDen q)*(Common.ad (plusDeficit q H) (minusDeficit q H)*Common.ad (plusDeficit q H) (minusDeficit q H))+
+      Common.ad (grid q H*grid q H*zabs (im (rawGaussian q))) (two*rawDen q*plusRoot q H*minusRoot q H)*
+        Common.ad (grid q H*grid q H*zabs (im (rawGaussian q))) (two*rawDen q*plusRoot q H*minusRoot q H) := by
   have rp := natEq (RationalSquareRootBounds.root_deficit (Γ := Γ) (plus q) (base q) H)
   have rm := natEq (RationalSquareRootBounds.root_deficit (Γ := Γ) (minus q) (base q) H)
   have bs := natEq (negative_bit_square (Γ := Γ) q)
   have sign := negative_bit_sign (Γ := Γ) q
   have pv := plus_value q h
   have mv := minus_value q h
-  have ap := natEq (Probability.Variance.ad_sq (Γ := Γ) (plusDeficit q H) (minusDeficit q H))
-  have ai := natEq (Probability.Variance.ad_sq (Γ := Γ)
+  have ap := natEq (Common.ad_sq (Γ := Γ) (plusDeficit q H) (minusDeficit q H))
+  have ai := natEq (Common.ad_sq (Γ := Γ)
     (grid q H*grid q H*zabs (im (rawGaussian q))) (two*rawDen q*plusRoot q H*minusRoot q H))
   apply deriveNat
   rw [normSq_eval]
@@ -404,13 +368,11 @@ theorem imaginary_gap_identity (q H : PTm n) (h : Γ ⊢[PRAAx] unit q) : Γ ⊢
         base q*base q*imaginaryDefect q H := by
   ipra_lc [imaginaryDefect, plusDeficit, minusDeficit, plusRoot, minusRoot, grid, RationalSquareRootBounds.radicand, base] -(2*𝔞(rawDen q)*𝔞(H))^4*natEq (imaginary_product q h)- (2*𝔞(rawDen q))^2*(𝔞(minus q)*(2*𝔞(rawDen q))*𝔞(H)^2)*natEq (RationalSquareRootBounds.root_deficit (Γ := Γ) (plus q) (base q) H)- (2*𝔞(rawDen q))^2*𝔞(RationalSquareRootBounds.root (plus q) (two*rawDen q) H)^2*natEq (RationalSquareRootBounds.root_deficit (Γ := Γ) (minus q) (base q) H)
 
-theorem ad_le_sum (a b : PTm n) : Γ ⊢[PRAAx] le (Probability.Variance.ad a b) (a+b) :=
-  Probability.MedianWeighted.ad_le_of
-    (le_of_eq_add (d := two*b) (by ipra_ring))
-    (le_of_eq_add (d := two*a) (by ipra_ring))
+theorem ad_le_sum (a b : PTm n) : Γ ⊢[PRAAx] le (Common.ad a b) (a+b) :=
+  Common.add_le_add (Common.monus_le_self a b) (Common.monus_le_self b a)
 
 theorem precision_le_grid (q H : PTm n) : Γ ⊢[PRAAx] le H (grid q H) :=
-  le_congr (one_mul _) (.eqRefl _) (le_mul_mono (base_positive q) (le_refl H))
+  le_congr (one_mul _) (.eqRefl _) (Common.mul_le_mul (base_positive q) (le_refl H))
 
 theorem imaginary_defect_bound (q H : PTm n) (hH : Γ ⊢[PRAAx] le one H) (h : Γ ⊢[PRAAx] unit q) : Γ ⊢[PRAAx]
     le (imaginaryDefect q H) ((num 6)*(grid q H*grid q H*grid q H)) := by
@@ -420,16 +382,16 @@ theorem imaginary_defect_bound (q H : PTm n) (hH : Γ ⊢[PRAAx] le one H) (h : 
   have pBound := RationalSquareRootBounds.deficit_bound (Γ := Γ) (plus q) (base q) H (base_positive q) hH (plus_bound q h)
   have mBound := RationalSquareRootBounds.deficit_bound (Γ := Γ) (minus q) (base q) H (base_positive q) hH (minus_bound q h)
   exact le_congr (.eqRefl _) (by unfold RationalSquareRootBounds.three RationalSquareRootBounds.denominator grid; ipra_ring)
-    (add_le_add₂ (le_mul_mono pBound rmBound) (le_mul_mono (sq_le_sq (plus_root_bound q H h)) mBound))
+    (Common.add_le_add (Common.mul_le_mul pBound rmBound) (Common.mul_le_mul (sq_le_sq (plus_root_bound q H h)) mBound))
 
 theorem imaginary_gap_bound (q H : PTm n) (hH : Γ ⊢[PRAAx] le one H) (h : Γ ⊢[PRAAx] unit q) : Γ ⊢[PRAAx]
-    le (Probability.Variance.ad (grid q H*grid q H*zabs (im (rawGaussian q))) (two*rawDen q*plusRoot q H*minusRoot q H)*
-      Probability.Variance.ad (grid q H*grid q H*zabs (im (rawGaussian q))) (two*rawDen q*plusRoot q H*minusRoot q H))
+    le (Common.ad (grid q H*grid q H*zabs (im (rawGaussian q))) (two*rawDen q*plusRoot q H*minusRoot q H)*
+      Common.ad (grid q H*grid q H*zabs (im (rawGaussian q))) (two*rawDen q*plusRoot q H*minusRoot q H))
       ((num 24)*(rawDen q*rawDen q)*(grid q H*grid q H*grid q H)) := by
   have gap := ad_square_gap _ _ (imaginary_root_order q H h)
   have cancelled : Γ ⊢[PRAAx] le
-      (Probability.Variance.ad (grid q H*grid q H*zabs (im (rawGaussian q))) (two*rawDen q*plusRoot q H*minusRoot q H)*
-        Probability.Variance.ad (grid q H*grid q H*zabs (im (rawGaussian q))) (two*rawDen q*plusRoot q H*minusRoot q H))
+      (Common.ad (grid q H*grid q H*zabs (im (rawGaussian q))) (two*rawDen q*plusRoot q H*minusRoot q H)*
+        Common.ad (grid q H*grid q H*zabs (im (rawGaussian q))) (two*rawDen q*plusRoot q H*minusRoot q H))
       (base q*base q*imaginaryDefect q H) := by
     apply le_of_add_le_add_right (c := (two*rawDen q*plusRoot q H*minusRoot q H)*(two*rawDen q*plusRoot q H*minusRoot q H))
     exact le_congr (.eqRefl _) ((imaginary_gap_identity q H h).eqTrans (add_comm _ _)) gap
@@ -441,18 +403,18 @@ theorem floor_square_error_cleared (q H : PTm n) (hH : Γ ⊢[PRAAx] le one H) (
       ((num 60)*((rawDen q*(grid q H*grid q H))*(rawDen q*(grid q H*grid q H)))) := by
   have adBound := le_trans (ad_le_sum (Γ := Γ) (plusDeficit q H) (minusDeficit q H)) (deficit_bound q H hH h)
   have realBound : Γ ⊢[PRAAx] le
-      ((rawDen q*rawDen q)*(Probability.Variance.ad (plusDeficit q H) (minusDeficit q H)*Probability.Variance.ad (plusDeficit q H) (minusDeficit q H)))
+      ((rawDen q*rawDen q)*(Common.ad (plusDeficit q H) (minusDeficit q H)*Common.ad (plusDeficit q H) (minusDeficit q H)))
       ((num 36)*(rawDen q*rawDen q)*(grid q H*grid q H)) :=
     le_congr (by ipra_ring) (by unfold RationalSquareRootBounds.three; ipra_ring)
       (mul_le_mul_right (rawDen q*rawDen q) (sq_le_sq adBound))
   have total := le_congr (floor_square_difference_norm q H h).eqSymm (.eqRefl _)
-    (add_le_add₂ realBound (imaginary_gap_bound q H hH h))
+    (Common.add_le_add realBound (imaginary_gap_bound q H hH h))
   have Ksq : Γ ⊢[PRAAx] le (grid q H) (grid q H*grid q H) :=
-    le_congr (by ipra_ring) (.eqRefl _) (le_mul_mono (le_refl (grid q H)) (grid_positive q H hH))
+    le_congr (by ipra_ring) (.eqRefl _) (Common.mul_le_mul (le_refl (grid q H)) (grid_positive q H hH))
   have total' : Γ ⊢[PRAAx] le (normSq (floorSquareDifference q H))
       ((num 60)*(rawDen q*rawDen q)*(grid q H*grid q H*grid q H)) :=
     le_trans total (le_congr (by ipra_ring) (by ipra_ring)
-      (add_le_add₂ (mul_le_mul_right ((num 36)*(rawDen q*rawDen q)*grid q H) Ksq)
+      (Common.add_le_add (mul_le_mul_right ((num 36)*(rawDen q*rawDen q)*grid q H) Ksq)
         (le_refl ((num 24)*(rawDen q*rawDen q)*(grid q H*grid q H*grid q H)))))
   exact le_trans (le_congr (mul_comm _ _) (.eqRefl _) (mul_le_mul_right H total'))
     (le_congr (by ipra_ring) (by ipra_ring)
@@ -523,7 +485,9 @@ theorem projection_represents (q H : PTm n) (hH : Γ ⊢[PRAAx] le one H) : Γ �
       GaussianIntegerCircleProjection.re_plane,GaussianIntegerCircleProjection.im_plane,
       floorNumerator,ComplexLogarithmRemainder.eval_re_code,ComplexLogarithmRemainder.eval_im_code,
       GaussianIntegerCircleProjection.circleNum,GaussianIntegerCircleProjection.circleDen,
-      GaussianIntegerCircleProjection.sign,ZT.toZ_sub,ZT.toZ_ofNat,circleNumerator,circleDen,circleL] <;> ipra_simps <;> ring
+      GaussianIntegerCircleProjection.sign,ZT.toZ_sub,ZT.toZ_ofNat,circleNumerator,circleDen,circleL]
+  ipra_simps
+  ring
 
 theorem projection_norm (q H : PTm n) (h : Γ ⊢[PRAAx] unit q) : Γ ⊢[PRAAx]
     normSq (projectionNumerator q H) ≐ circleDen q H*deficit q H*deficit q H :=
@@ -538,7 +502,7 @@ theorem projection_distance (q H : PTm n) (hH : Γ ⊢[PRAAx] le one H) (h : Γ 
   have hHW : Γ ⊢[PRAAx] le (H*H) (circleDen q H) :=
     le_trans (sq_le_sq (precision_le_grid q H))
       (le_trans (sq_le_sq (le_add_right (grid q H) (plusRoot q H))) (le_add_right _ _))
-  have budget := mul_le_mul_right (circleDen q H) (le_mul_mono (sq_le_sq (deficit_bound q H hH h)) hHW)
+  have budget := mul_le_mul_right (circleDen q H) (Common.mul_le_mul (sq_le_sq (deficit_bound q H hH h)) hHW)
   exact le_congr (by have e := natEq (projection_norm q H h); apply deriveNat; ipra_simps; rw [e]; ring)
     (by unfold RationalSquareRootBounds.three circleDen; ipra_ring) budget
 
@@ -573,7 +537,7 @@ theorem half_square_error (q H : PTm n) (hH : Γ ⊢[PRAAx] le one H) (h : Γ �
       (qnormSq (qsub (GaussianRationalHorner.qmul (half q H) (half q H)) q)) (fraction (num 400) H) := by
   have hHH := positive_product H H hH hH
   have hOrder : Γ ⊢[PRAAx] le H (H*H) :=
-    le_congr (by ipra_ring) (.eqRefl _) (le_mul_mono (le_refl H) hH)
+    le_congr (by ipra_ring) (.eqRefl _) (Common.mul_le_mul (le_refl H) hH)
   have first : Γ ⊢[PRAAx] RationalArgmin.rationalLE
       (qnormSq (qsub (GaussianRationalHorner.qmul (half q H) (half q H))
         (GaussianRationalHorner.qmul (floorPoint q H) (floorPoint q H)))) (fraction ((num 12)*(num 12)) H) :=

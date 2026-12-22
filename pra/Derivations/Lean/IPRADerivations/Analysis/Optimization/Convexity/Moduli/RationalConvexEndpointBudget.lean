@@ -44,21 +44,8 @@ theorem absolute_nonnegative (q : PTm n) : Γ ⊢[PRAAx] nonnegative (absolute q
     (le_refl _) (denominator_positive q) (natCode_represents zero) (fraction_represents _ _ (denominator_positive q))
   exact le_congr (mul_zero _).eqSymm (.eqRefl _) (zero_le _)
 
-theorem below_absolute (q : PTm n) : Γ ⊢[PRAAx] rationalLE q (absolute q) := by
-  let u := numeratorOf q
-  let D := denominatorOf q
-  apply RationalArithmetic.order_of_representations q (absolute q) u (ZT.ofNat (zabs u)) D D
-    (RationalRepresentations.represents_self q) (fraction_represents _ _ (denominator_positive q))
-    (denominator_positive q) (denominator_positive q)
-  apply zle_of_toZ (two*D*monus u.neg u.pos)
-  have balance : Γ ⊢[PRAAx] u.pos+monus u.neg u.pos ≐ u.neg+monus u.pos u.neg :=
-    .orE (le_total u.pos u.neg)
-      ((eq_add_of_le Prf.hyp0).eqSymm.eqTrans ((add_zero _).eqSymm.eqTrans (congrAdd (.eqRefl _) Prf.hyp0.eqSymm)))
-      ((congrAdd (.eqRefl _) Prf.hyp0).eqTrans ((add_zero _).eqTrans (eq_add_of_le Prf.hyp0)))
-  have e := natEq balance
-  simp only [ZT.toZ_mul,ZT.toZ_ofNat]; simp only [ZT.toZ,zabs,LeanProofs.IPRA.Common.ad]
-  ipra_simps
-  linear_combination 𝔞 D*e
+theorem below_absolute (q : PTm n) : Γ ⊢[PRAAx] rationalLE q (absolute q) :=
+  GaussianRationalL1.le_abs q
 
 theorem observed_nonnegative (a b : PTm n) : Γ ⊢[PRAAx] nonnegative (observedBound a b) :=
   RationalArgmin.transitive (absolute_nonnegative a) (maximum_bounds (absolute a) (absolute b)).andE₁

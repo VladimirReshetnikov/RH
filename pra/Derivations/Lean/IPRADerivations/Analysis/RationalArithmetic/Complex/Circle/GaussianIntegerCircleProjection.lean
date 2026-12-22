@@ -19,7 +19,6 @@ open_ipra
 open LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder (code re im normSq normSq_eval scale)
 open LeanProofs.IPRA.Analysis.GaussianRootAlgebra (sub re_sub im_sub re_scale im_scale)
 open LeanProofs.IPRA.Analysis.GaussianRationalCircleParametrization (bit)
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
@@ -42,23 +41,31 @@ theorem re_plane (x V b : PTm n) : ZT.toZ Γ (re (plane x V b)) = 𝔞(x) := by
 theorem im_plane (x V b : PTm n) : ZT.toZ Γ (im (plane x V b)) = ZT.toZ Γ (sign b)*𝔞(V) := by
   rw [plane,ComplexLogarithmRemainder.eval_im_code,ZT.toZ_mul,ZT.toZ_ofNat]
 
+theorem sign_square (r : PTm n) (hr : Γ ⊢[PRAAx] bit r) : ZT.toZ Γ (sign r)*ZT.toZ Γ (sign r) = 1 := by
+  ipra_lc [sign, two] 4 * natEq (Common.mul_self_eq_of_zero_or_one (a := r) hr)
+
+/-- The strict negative flag selects the sign that makes the coordinate nonnegative. -/
+theorem sign_mul_eq_zabs (a : ZT n) :
+    ZT.toZ Γ (sign (Signum.sg (monus a.neg a.pos))) * ZT.toZ Γ a = 𝔞(IntOrder.zabs a) := by
+  have result : Γ ⊢[PRAAx] ZT.eq (sign (Signum.sg (monus a.neg a.pos)) * a)
+      (ZT.ofNat (IntOrder.zabs a)) := by
+    refine .orE (lt_or_le a.pos a.neg) ?_ ?_
+    · ipra_branch h
+      have flag := Common.sg_of_one_le (Common.one_le_monus_of_lt _ _ h)
+      have ord := le_of_lt h
+      ipra_lc [sign, two, IntOrder.zabs, Common.ad, toZ_def a]
+        -2 * ZT.toZ _ a * natEq flag + natEq (eq_add_of_le ord) - natEq ord
+    · ipra_branch h
+      have flag := (Common.congrSg h).eqTrans Signum.sg_zero
+      ipra_lc [sign, two, IntOrder.zabs, Common.ad, toZ_def a]
+        -2 * ZT.toZ _ a * natEq flag + natEq (eq_add_of_le h) - natEq h
+  simpa only [ZT.toZ_mul, ZT.toZ_ofNat] using ZT.toZ_eq result
+
 theorem plane_norm (x V b : PTm n) (hb : Γ ⊢[PRAAx] bit b) : Γ ⊢[PRAAx]
     normSq (plane x V b) ≐ x*x+V*V := by
-  refine .orE hb ?_ ?_
-  · have e := natEq (Prf.hyp0 : (b ≐ zero)::Γ ⊢[PRAAx] b ≐ zero)
-    apply deriveNat
-    rw [normSq_eval,re_plane,im_plane]
-    simp only [sign,ZT.toZ_sub,ZT.toZ_ofNat]
-    ipra_simps
-    rw [e]
-    ring
-  · have e := natEq (Prf.hyp0 : (b ≐ one)::Γ ⊢[PRAAx] b ≐ one)
-    apply deriveNat
-    rw [normSq_eval,re_plane,im_plane]
-    simp only [sign,ZT.toZ_sub,ZT.toZ_ofNat]
-    ipra_simps
-    rw [e]
-    ring
+  apply deriveNat
+  rw [normSq_eval, re_plane, im_plane]
+  ipra_lc 𝔞(V)^2 * sign_square b hb
 
 theorem cross_re (x V b S e : PTm n) (hGap : Γ ⊢[PRAAx] S*S ≐ x*x+V*V+e) :
     ZT.toZ Γ (re (cross x V b S)) = 𝔞((S+x)*e) := by
@@ -84,24 +91,9 @@ The only mathematical inputs are the bit domain and the disk deficit. -/
 theorem cross_norm (x V b S e : PTm n) (hb : Γ ⊢[PRAAx] bit b)
     (hGap : Γ ⊢[PRAAx] S*S ≐ x*x+V*V+e) : Γ ⊢[PRAAx]
     normSq (cross x V b S) ≐ circleDen x V S*e*e := by
-  refine .orE hb ?_ ?_
-  · have eb := natEq (Prf.hyp0 : (b ≐ zero)::Γ ⊢[PRAAx] b ≐ zero)
-    apply deriveNat
-    rw [normSq_eval,cross_re x V b S e hGap.wk,cross_im x V b S e hGap.wk]
-    simp only [sign,ZT.toZ_sub,ZT.toZ_ofNat]
-    unfold circleDen GaussianRationalCircleParametrization.denominator
-    ipra_simps
-    rw [eb]
-    ring
-
-  · have eb := natEq (Prf.hyp0 : (b ≐ one)::Γ ⊢[PRAAx] b ≐ one)
-    apply deriveNat
-    rw [normSq_eval,cross_re x V b S e hGap.wk,cross_im x V b S e hGap.wk]
-    simp only [sign,ZT.toZ_sub,ZT.toZ_ofNat]
-    unfold circleDen GaussianRationalCircleParametrization.denominator
-    ipra_simps
-    rw [eb]
-    ring
+  apply deriveNat
+  rw [normSq_eval, cross_re x V b S e hGap, cross_im x V b S e hGap]
+  ipra_lc [circleDen, GaussianRationalCircleParametrization.denominator] 𝔞(V * e)^2 * sign_square b hb
 
 def turn (r a : PTm n) : PTm n := code (sign r*re a) (sign r*im a)
 
@@ -111,23 +103,6 @@ theorem re_turn (r a : PTm n) : ZT.toZ Γ (re (turn r a)) = ZT.toZ Γ (sign r)*Z
   rw [turn,ComplexLogarithmRemainder.eval_re_code,ZT.toZ_mul]
 theorem im_turn (r a : PTm n) : ZT.toZ Γ (im (turn r a)) = ZT.toZ Γ (sign r)*ZT.toZ Γ (im a) := by
   rw [turn,ComplexLogarithmRemainder.eval_im_code,ZT.toZ_mul]
-
-theorem sign_square (r : PTm n) (hr : Γ ⊢[PRAAx] bit r) : ZT.toZ Γ (sign r)*ZT.toZ Γ (sign r) = 1 := by
-  have result : Γ ⊢[PRAAx] ZT.eq (sign r*sign r) (ZT.ofNat one) := by
-    refine .orE hr ?_ ?_
-    · apply ZT.derive
-      have e := natEq (Prf.hyp0 : (r ≐ zero)::Γ ⊢[PRAAx] r ≐ zero)
-      simp only [sign,ZT.toZ_mul,ZT.toZ_sub,ZT.toZ_ofNat]
-      ipra_simps
-      rw [e]
-      ring
-    · apply ZT.derive
-      have e := natEq (Prf.hyp0 : (r ≐ one)::Γ ⊢[PRAAx] r ≐ one)
-      simp only [sign,ZT.toZ_mul,ZT.toZ_sub,ZT.toZ_ofNat]
-      ipra_simps
-      rw [e]
-      ring
-  simpa only [ZT.toZ_mul,ZT.toZ_ofNat,Q.mk_succ,Q.mk_zero,map_add,map_one,map_zero,_root_.zero_add] using ZT.toZ_eq result
 
 theorem turn_twice (r a : PTm n) (hr : Γ ⊢[PRAAx] bit r) : Γ ⊢[PRAAx]
     GaussianRootAlgebra.equal (turn r (turn r a)) a := by

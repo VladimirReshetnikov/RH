@@ -2,8 +2,6 @@ import IPRADerivations.Analysis.RationalArithmetic.Complex.Circle.GaussianIntege
 import IPRADerivations.Analysis.Polynomials.RootFinding.RealRoots.RationalSquareRootBounds
 import IPRADerivations.Analysis.RationalArithmetic.FiniteProducts.Estimates.GaussianRationalProductWitness
 import IPRADerivations.Foundations.DemandClosure
-import IPRADerivations.Combinatorics.FiniteBijection
-import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.Totatives
 
 /-!
 # An actual rational normalizer and initial unit direction
@@ -25,12 +23,11 @@ open LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder (re im normSq scale)
 open LeanProofs.IPRA.Analysis.GaussianRationalL1 (rawGaussian rawDen raw_den_positive raw_represents)
 open LeanProofs.IPRA.Analysis.GaussianIntegerCircleProjection (sign turn re_turn im_turn)
 open LeanProofs.IPRA.Analysis.GaussianRationalCircleParametrization (bit)
-open LeanProofs.IPRA.Algebra.CubeRootTwo (sg)
+open LeanProofs.IPRA.Signum (sg)
 open LeanProofs.IPRA.Analysis.GaussianEuclideanDistanceName (fraction fraction_represents)
 open LeanProofs.IPRA.Analysis.GaussianRationalHorner (positive_product)
 open LeanProofs.IPRA.IntOrder (zabs subst_zabs)
 open LeanProofs.IPRA.Foundations.DemandClosure (maximum maximum_left maximum_right)
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk _ t)
@@ -54,46 +51,19 @@ def gap (c H : PTm n) : PTm n := monus (S c H*S c H) (norm c*factor c H*factor c
 def sixtyFour : PTm n := num 64
 def sixtyFive : PTm n := succ sixtyFour
 
-ipra_subst negativeBit [sg, Signum.sg, ZT.subst]
+ipra_subst negativeBit [sg, ZT.subst]
 ipra_subst norm
 ipra_subst M [↓subst_zabs]
 ipra_subst [Mhat, realFlag, rotated, imagFlag, factor, W, S]
 ipra_subst [X, V] [↓subst_zabs]
 ipra_subst [normalizer, target, initial, gap, sixtyFour, sixtyFive]
 
-theorem negative_bit_boolean (a : ZT n) : Γ ⊢[PRAAx] bit (negativeBit a) := Combinatorics.FiniteBijection.sg_bit _
+theorem negative_bit_boolean (a : ZT n) : Γ ⊢[PRAAx] bit (negativeBit a) := Common.sg_zero_or_one _
 
 /-- The flag is one exactly on the strictly negative side. In particular,
 the zero signed value has the positive flag convention. -/
-theorem negative_bit_sign (a : ZT n) : ZT.toZ Γ (sign (negativeBit a))*ZT.toZ Γ a = 𝔞(zabs a) := by
-  have result : Γ ⊢[PRAAx] ZT.eq (a-ZT.ofNat (two*negativeBit a)*a) (ZT.ofNat (zabs a)) := by
-    refine .orE (lt_or_le a.pos a.neg) ?_ ?_
-    · have b := natEq (AnalyticNumberTheory.Totatives.sg_lt (Prf.hyp0 : (lt a.pos a.neg)::Γ ⊢[PRAAx] _))
-      have ord := le_of_lt (Prf.hyp0 : (lt a.pos a.neg)::Γ ⊢[PRAAx] _)
-      have e := natEq (eq_add_of_le ord)
-      apply ZT.derive
-      simp only [ZT.toZ_sub,ZT.toZ_mul,ZT.toZ_ofNat]
-      simp only [ZT.toZ]
-      unfold zabs Common.ad negativeBit
-      ipra_simps
-      have z := natEq ord
-      ipra_simps
-      linear_combination -2*(𝔞(a.pos)-𝔞(a.neg))*b+e-z
-    · have b := natEq (AnalyticNumberTheory.Totatives.sg_le (Prf.hyp0 : (le a.neg a.pos)::Γ ⊢[PRAAx] _))
-      have e := natEq (eq_add_of_le (Prf.hyp0 : (le a.neg a.pos)::Γ ⊢[PRAAx] _))
-      apply ZT.derive
-      simp only [ZT.toZ_sub,ZT.toZ_mul,ZT.toZ_ofNat]
-      simp only [ZT.toZ]
-      unfold zabs Common.ad negativeBit
-      ipra_simps
-      have z := natEq (Prf.hyp0 : (le a.neg a.pos)::Γ ⊢[PRAAx] _)
-      ipra_simps
-      linear_combination -2*(𝔞(a.pos)-𝔞(a.neg))*b+e-z
-  have e := ZT.toZ_eq result
-  simp only [ZT.toZ_sub,ZT.toZ_mul,ZT.toZ_ofNat] at e
-  simp only [sign,ZT.toZ_sub,ZT.toZ_ofNat]
-  ipra_simps
-  linear_combination e
+theorem negative_bit_sign (a : ZT n) : ZT.toZ Γ (sign (negativeBit a))*ZT.toZ Γ a = 𝔞(zabs a) :=
+  GaussianIntegerCircleProjection.sign_mul_eq_zabs a
 
 theorem negative_bit_restore (a : ZT n) : ZT.toZ Γ (sign (negativeBit a))*𝔞(zabs a) = ZT.toZ Γ a := by
   rw [← negative_bit_sign (Γ := Γ) a,← _root_.mul_assoc,
@@ -114,7 +84,7 @@ theorem M_lower (c : PTm n) : Γ ⊢[PRAAx] le (M c*M c) (norm c) := by
 
 theorem M_upper (c : PTm n) : Γ ⊢[PRAAx] le (norm c) (two*M c*M c) :=
   le_congr (norm_absolute c).eqSymm (by unfold M; ipra_ring)
-    (add_le_add₂ (sq_le_sq (maximum_left _ _)) (sq_le_sq (maximum_right _ _)))
+    (Common.add_le_add (sq_le_sq (maximum_left _ _)) (sq_le_sq (maximum_right _ _)))
 
 theorem M_positive (c : PTm n) (hc : Γ ⊢[PRAAx] le one (norm c)) : Γ ⊢[PRAAx] le one (M c) := by
   refine .orE (lt_or_le zero (M c)) Prf.hyp0 ?_
@@ -163,7 +133,7 @@ theorem gap_budget (c H : PTm n) (hc : Γ ⊢[PRAAx] le one (norm c)) : Γ ⊢[P
   have gapS : Γ ⊢[PRAAx] le (gap c H) (GaussianRationalCircleParametrization.four*S c H) :=
     le_trans (gap_upper c H) (le_of_eq_add (d := two*W c H+(two+one)) (by
       unfold GaussianRationalCircleParametrization.four S; ipra_ring))
-  exact le_congr (.eqRefl _) (by unfold S; ipra_ring) (le_mul_mono Hle gapS)
+  exact le_congr (.eqRefl _) (by unfold S; ipra_ring) (Common.mul_le_mul Hle gapS)
 
 theorem rotated_real (c : PTm n) : ZT.toZ Γ (re (rotated c)) = 𝔞(zabs (re (rawGaussian c))) := by
   rw [rotated,re_turn]

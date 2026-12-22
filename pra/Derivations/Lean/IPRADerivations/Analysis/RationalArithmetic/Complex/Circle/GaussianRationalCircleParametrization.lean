@@ -22,7 +22,6 @@ open LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder (code re im normSq normS
 open LeanProofs.IPRA.Analysis.GaussianRationalHorner (ofGaussian positive_product)
 open LeanProofs.IPRA.Analysis.GaussianRationalReciprocal (qone)
 open LeanProofs.IPRA.Analysis.GaussianEuclideanDistanceName (fraction fraction_represents)
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -72,23 +71,10 @@ theorem imag_represents (L V b : PTm n) (hL : Γ ⊢[PRAAx] le one L) : Γ ⊢[P
 Boolean domain is the only sign hypothesis; L and V may both be zero. -/
 theorem numerator_norm (L V b : PTm n) (hb : Γ ⊢[PRAAx] bit b) : Γ ⊢[PRAAx]
     normSq (numerator L V b) ≐ denominator L V*denominator L V := by
-  refine .orE hb ?_ ?_
-  · have e := natEq (Prf.hyp0 : (b ≐ zero)::Γ ⊢[PRAAx] b ≐ zero)
-    apply deriveNat
-    rw [normSq_eval,re_numerator,im_numerator]
-    unfold realNumerator imagNumerator denominator four
-    simp only [ZT.toZ_sub,ZT.toZ_ofNat]
-    ipra_simps
-    rw [e]
-    ring
-  · have e := natEq (Prf.hyp0 : (b ≐ one)::Γ ⊢[PRAAx] b ≐ one)
-    apply deriveNat
-    rw [normSq_eval,re_numerator,im_numerator]
-    unfold realNumerator imagNumerator denominator four
-    simp only [ZT.toZ_sub,ZT.toZ_ofNat]
-    ipra_simps
-    rw [e]
-    ring
+  apply deriveNat
+  rw [normSq_eval, re_numerator, im_numerator]
+  ipra_lc [realNumerator, imagNumerator, denominator, four, two]
+    (Groth.ι (IPRA.Q.mk Γ (four * L * V))) ^ 2 * natEq (Common.mul_self_eq_of_zero_or_one (a := b) hb)
 
 theorem unit_norm (L V b : PTm n) (hL : Γ ⊢[PRAAx] le one L) (hb : Γ ⊢[PRAAx] bit b) : Γ ⊢[PRAAx]
     GaussianRationalMetric.qnormSq (point L V b) ≐ fraction one one := by
@@ -144,7 +130,7 @@ theorem distance_one (L V b : PTm n) (hL : Γ ⊢[PRAAx] le one L) (hb : Γ ⊢[
 theorem real_nonnegative_order (L V b : PTm n) (hL : Γ ⊢[PRAAx] le one L)
     (hVL : Γ ⊢[PRAAx] le V L) : Γ ⊢[PRAAx]
     RationalArgmin.rationalLE (fraction zero one) (fstT (point L V b)) := by
-  have squared := le_mul_mono hVL hVL
+  have squared := Common.mul_le_mul hVL hVL
   apply RationalArithmetic.order_of_representations _ _ _ _ _ _
     (fraction_represents zero one (le_refl one)) (real_represents L V b hL)
     (le_refl one) (denominator_positive L V hL)
