@@ -18,7 +18,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.DivisorFactor
 
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.DivisorSplit
-open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_le' one_le_of_pos coprime_dvd_left gcd_comm_one)
 open LeanProofs.IPRA.Combinatorics.Binomial (pos_mul)
 open LeanProofs.IPRA.Probability.Independence (sum_scale)
 open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (congrEqb')
@@ -160,15 +159,10 @@ theorem on_coprime_divisor_pairs {m N : PTm n} {P : Fm PTm (n + 2)}
     Γ ⊢[PRAAx] Fm.all (Fm.all (dvd (var 1) (Syn.shift (Syn.shift m)) ⟶
       dvd (var 0) (Syn.shift (Syn.shift N)) ⟶ P)) := by
   refine .allI (.allI (.impI (.impI ?_)))
-  let m' := Syn.shift (Syn.shift m)
-  let N' := Syn.shift (Syn.shift N)
-  let Δ := dvd (var 0) N' :: dvd (var 1) m' :: (Γ.map Fm.shift).map Fm.shift
-  have hN' : Δ ⊢[PRAAx] N' ≐ succ (pred N') := (pos_sh (pos_sh hN)).wk.wk
-  have hc' : Δ ⊢[PRAAx] gcd m' N' ≐ one := (gcd_sh (gcd_sh hc)).wk.wk
-  have pa : Δ ⊢[PRAAx] var 1 ≐ succ (pred (var 1)) := pos_of_dvd (pos_sh (pos_sh hm)).wk.wk Prf.hyp1
-  have pb : Δ ⊢[PRAAx] var 0 ≐ succ (pred (var 0)) := pos_of_dvd hN' Prf.hyp0
-  have hba := coprime_dvd_left pb Prf.hyp0 (gcd_comm_one hN' (coprime_dvd_left pa Prf.hyp1 hc'))
-  exact atPair (one_le_of_pos pa) (one_le_of_pos pb) (gcd_comm_one pa hba)
+  exact atPair
+    (Common.one_le_of_pos (pos_of_dvd (pos_sh (pos_sh hm)).wk.wk Prf.hyp1))
+    (Common.one_le_of_pos (pos_of_dvd (pos_sh (pos_sh hN)).wk.wk Prf.hyp0))
+    (coprime_divisors (gcd_sh (gcd_sh hc)).wk.wk Prf.hyp1 Prf.hyp0)
 
 alias lt_sh := Multiplicative.shift_lt
 
@@ -289,9 +283,9 @@ theorem col_some {d m N y : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (hm 
     (hN : Γ ⊢[PRAAx] N ≐ succ (pred N)) (hc : Γ ⊢[PRAAx] gcd m N ≐ one)
     (h1 : Γ ⊢[PRAAx] eqb (rem (m * N) d) zero ≐ one) :
     Γ ⊢[PRAAx] ap2 (sumF (colB (aOut g))) (succ m) (pairT d (Xp m N y)) ≐ inst2 (lB g) d (Xp m N y) := by
-  obtain ⟨h0a, h0b, -⟩ := split_exists hd hc (eq_of_eqb h1)
-  have hA := Order.lt_succ_of_le (dvd_le' (pos_of_dvd hm h0a) h0a hm)
-  have hB := Order.lt_succ_of_le (dvd_le' (pos_of_dvd hN h0b) h0b hN)
+  obtain ⟨h0a, h0b, -⟩ := split_of_dvd hd (eq_of_eqb h1)
+  have hA := Order.lt_succ_of_le (dvd_le_of_pos h0a hm)
+  have hB := Order.lt_succ_of_le (dvd_le_of_pos h0b hN)
   refine (col_collapse g (A0 := gcd d m) (B0 := quo d (gcd d m)) (L := eqb (rem (m * N) d) zero * inst2 g d y)
     hA hB ?_).eqTrans (lB_at g _ _ _ _).eqSymm
   intro Δ s
@@ -338,7 +332,7 @@ theorem col_zero {d m N y : PTm n} (hz : Γ ⊢[PRAAx] d ≐ zero) (hm : Γ ⊢[
     have pmN := pos_mul hm hN
     have r : Γ ⊢[PRAAx] rem (m * N) d ≐ m * N := (congrAp2 remF (.eqRefl _) hz).eqTrans (rem_by_zero _)
     have e0 : Γ ⊢[PRAAx] eqb (rem (m * N) d) zero ≐ zero :=
-      (congrEqb' r (.eqRefl _)).eqTrans (eqb_zero_of_gt (one_le_of_pos pmN))
+      (congrEqb' r (.eqRefl _)).eqTrans (eqb_zero_of_gt (Common.one_le_of_pos pmN))
     exact mul_eq_zero_of_left e0
 
 theorem col_d {d m N y : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (hN : Γ ⊢[PRAAx] N ≐ succ (pred N))

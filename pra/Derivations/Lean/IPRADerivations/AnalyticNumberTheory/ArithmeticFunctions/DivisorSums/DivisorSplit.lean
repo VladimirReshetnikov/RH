@@ -10,8 +10,8 @@ Packet: `analytic-number-theory/robin_ipra_research_2026-11-19`, `paper/lcm_brid
 and `report.tex`, `thm:three` (products of at most three prime powers). Multiplicativity of `σ` rests on the
 factorization of the divisors of a coprime product, proved here for `m, N ≥ 1` with `gcd(m, N) = 1`:
 
-* `split_exists`: a divisor `d ≥ 1` of `mN` is `d = a b` with `a = gcd(d, m) ∣ m` and `b = d / a ∣ N`
-  (`Coprime.coprime_quotients` and Gauss's lemma `Coprime.gauss`);
+* `split_of_dvd` factors each positive divisor `d` of `mN` as `a b` with
+  `a = gcd(d, m) ∣ m` and `b = d / a ∣ N`. Only uniqueness needs coprimality.
 * `split_unique`: `a b = a' b'` with `a, a' ∣ m`, `b, b' ∣ N` forces `a = a'` and `b = b'`;
 * `cnt_pt`: the pointwise count `[a ∣ m][b ∣ N][ab = d] = [d ∣ mN][a = a₀][b = b₀]` for `d ≥ 1`, with
   `a₀ = gcd(d, m)`, `b₀ = d / a₀`: each divisor of `mN` has exactly one factorization, and other `d` have none.
@@ -20,8 +20,7 @@ factorization of the divisors of a coprime product, proved here for `m, N ≥ 1`
 namespace LeanProofs.IPRA.AnalyticNumberTheory.DivisorSplit
 
 open_ipra exports
-open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_of_eq' eq_of_dvd' dvd_le' gcd_dvd' gauss coprime_dvd_left
-  gcd_comm_one coprime_quotients pos_of_eq_mul one_le_of_pos dvd_mul')
+open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (pos_of_eq_mul)
 
 set_option autoImplicit false
 
@@ -39,35 +38,46 @@ theorem pos_of_dvd {a m : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (h : �
 /-! ## Existence and uniqueness of the factorization -/
 
 /-- A divisor `d ≥ 1` of `mN` is `gcd(d, m) · (d / gcd(d, m))` with the factors dividing `m` and `N`. -/
+theorem split_of_dvd {d m N : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d))
+    (h : Γ ⊢[PRAAx] dvd d (m * N)) :
+    (Γ ⊢[PRAAx] dvd (gcd d m) m) ∧ (Γ ⊢[PRAAx] dvd (quo d (gcd d m)) N) ∧
+      (Γ ⊢[PRAAx] d ≐ gcd d m * quo d (gcd d m)) := by
+  have parts := Gcd.gcd_dvd_all (Γ := Γ) d m
+  have eq := factor_of_dvd parts.andE₁
+  have pos := gcd_pos (B := m) hd
+  have div : Γ ⊢[PRAAx] dvd d (N * gcd d m) :=
+    Gcd.dvd_mul_gcd (dvd_of_multiple (mul_comm N d)) (dvd_congr (mul_comm m N) h)
+  refine ⟨parts.andE₂, dvd_of_multiple (k := quo (N * gcd d m) d) (mul_cancel pos ?_), eq⟩
+  exact (mul_comm _ _).eqTrans ((factor_of_dvd div).eqTrans
+    ((congrMul eq (.eqRefl _)).eqTrans (mul_assoc _ _ _)))
+
 theorem split_exists {d m N : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (_hc : Γ ⊢[PRAAx] gcd m N ≐ one)
     (h : Γ ⊢[PRAAx] dvd d (m * N)) :
     (Γ ⊢[PRAAx] dvd (gcd d m) m) ∧ (Γ ⊢[PRAAx] dvd (quo d (gcd d m)) N) ∧
       (Γ ⊢[PRAAx] d ≐ gcd d m * quo d (gcd d m)) :=
-  let hu := gcd_pos (B := m) hd
-  let hud := gcd_dvd' (b := m) hd
-  let eD := eq_of_dvd' hu hud.andE₁
-  let he := pos_of_eq_mul hd eD
-  ⟨hud.andE₂, gauss he (coprime_quotients (c := m) hd)
-    (dvd_of_eq' he (mul_cancel hu (((mul_assoc _ _ _).eqSymm.eqTrans (congrMul (eq_of_dvd' hu hud.andE₂).eqSymm (.eqRefl _))).eqTrans
-      ((eq_of_dvd' hd h).eqTrans ((congrMul eD (.eqRefl _)).eqTrans (mul_assoc _ _ _)))))), eD⟩
+  split_of_dvd hd h
 
-private theorem left_factor_dvd {a b a' b' m N : PTm n} (hN : Γ ⊢[PRAAx] N ≐ succ (pred N))
-    (hc : Γ ⊢[PRAAx] gcd m N ≐ one) (pa : Γ ⊢[PRAAx] a ≐ succ (pred a))
-    (ha : Γ ⊢[PRAAx] dvd a m) (hb' : Γ ⊢[PRAAx] dvd b' N) (h : Γ ⊢[PRAAx] a * b ≐ a' * b') :
+/-- Divisors of coprime inputs are coprime, including at zero. -/
+theorem coprime_divisors {a b m N : PTm n} (hc : Γ ⊢[PRAAx] gcd m N ≐ one)
+    (ha : Γ ⊢[PRAAx] dvd a m) (hb : Γ ⊢[PRAAx] dvd b N) :
+    Γ ⊢[PRAAx] gcd a b ≐ one :=
+  let parts := Gcd.gcd_dvd_all (Γ := Γ) a b
+  dvd_antisymm (dvd_congr hc (gcd_greatest_of_dvd (dvd_trans_all parts.andE₁ ha)
+    (dvd_trans_all parts.andE₂ hb))) (dvd_of_multiple (one_mul _).eqSymm)
+
+private theorem left_factor_dvd {a b a' b' m N : PTm n}
+    (hc : Γ ⊢[PRAAx] gcd m N ≐ one) (ha : Γ ⊢[PRAAx] dvd a m)
+    (hb' : Γ ⊢[PRAAx] dvd b' N) (h : Γ ⊢[PRAAx] a * b ≐ a' * b') :
     Γ ⊢[PRAAx] dvd a a' :=
-  gauss pa (gcd_comm_one pa (coprime_dvd_left (pos_of_dvd hN hb') hb' (gcd_comm_one hN (coprime_dvd_left pa ha hc))))
-    (dvd_of_eq' pa ((mul_comm _ _).eqTrans h.eqSymm))
+  Gcd.gauss (coprime_divisors hc ha hb') (dvd_of_multiple ((mul_comm _ _).eqTrans h.eqSymm))
 
 /-- `a b = a' b'` with `a, a' ∣ m`, `b, b' ∣ N` and `gcd(m, N) = 1` forces `a = a'`, `b = b'`. -/
-theorem split_unique {a b a' b' m N : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (hN : Γ ⊢[PRAAx] N ≐ succ (pred N))
+theorem split_unique {a b a' b' m N : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (_hN : Γ ⊢[PRAAx] N ≐ succ (pred N))
     (hc : Γ ⊢[PRAAx] gcd m N ≐ one) (ha : Γ ⊢[PRAAx] dvd a m) (hb : Γ ⊢[PRAAx] dvd b N)
     (ha' : Γ ⊢[PRAAx] dvd a' m) (hb' : Γ ⊢[PRAAx] dvd b' N) (h : Γ ⊢[PRAAx] a * b ≐ a' * b') :
     (Γ ⊢[PRAAx] a ≐ a') ∧ (Γ ⊢[PRAAx] b ≐ b') :=
-  let pa := pos_of_dvd hm ha
-  let pa' := pos_of_dvd hm ha'
-  let e := le_antisymm (dvd_le' pa (left_factor_dvd hN hc pa ha hb' h) pa')
-    (dvd_le' pa' (left_factor_dvd hN hc pa' ha' hb h.eqSymm) pa)
-  ⟨e, mul_cancel pa (h.eqTrans (congrMul e.eqSymm (.eqRefl _)))⟩
+  let e := dvd_antisymm (left_factor_dvd hc ha hb' h) (left_factor_dvd hc ha' hb h.eqSymm)
+  ⟨e, mul_cancel (pos_of_dvd hm ha) (h.eqTrans (congrMul e.eqSymm (.eqRefl _)))⟩
 
 /-! ## The pointwise count -/
 
@@ -80,12 +90,10 @@ theorem tri {x y z : PTm n} (hx : Γ ⊢[PRAAx] (x ≐ zero) ⋎ (x ≐ one)) (h
       (.orE hz.wk.wk (.orI₁ (mul_eq_zero_of_right Prf.hyp0)) (.orI₂ (.andI Prf.hyp1.wk (.andI Prf.hyp1 Prf.hyp0)))))
 
 /-- All three tests pass for `(a, b)`: `d ∣ mN`. -/
-theorem pass_dvd {d m N a b : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (hm : Γ ⊢[PRAAx] m ≐ succ (pred m))
-    (hN : Γ ⊢[PRAAx] N ≐ succ (pred N)) (ha : Γ ⊢[PRAAx] dvd a m) (hb : Γ ⊢[PRAAx] dvd b N)
+theorem pass_dvd {d m N a b : PTm n} (_hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (_hm : Γ ⊢[PRAAx] m ≐ succ (pred m))
+    (_hN : Γ ⊢[PRAAx] N ≐ succ (pred N)) (ha : Γ ⊢[PRAAx] dvd a m) (hb : Γ ⊢[PRAAx] dvd b N)
     (hab : Γ ⊢[PRAAx] a * b ≐ d) : Γ ⊢[PRAAx] dvd d (m * N) :=
-  dvd_of_eq' hd (w := quo m a * quo N b)
-    ((congrMul (eq_of_dvd' (pos_of_dvd hm ha) ha) (eq_of_dvd' (pos_of_dvd hN hb) hb)).eqTrans
-      (Prf.eqTrans (by ipra_ring) (congrMul hab (.eqRefl _))))
+  dvd_congr_left hab (dvd_mul_pair ha hb)
 
 private abbrev all_one (a b c : PTm n) : Fm PTm n :=
   (a ≐ one) ⋏ ((b ≐ one) ⋏ (c ≐ one))
@@ -117,12 +125,12 @@ theorem cnt_pt {d m N : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (hm : Γ
     ipra_enter [h]
     have ha := eq_of_eqb h.andE₁; have hb := eq_of_eqb h.andE₂.andE₁; have hab := eq_of_eqb h.andE₂.andE₂
     have divisor := pass_dvd hd.wk hm.wk hN.wk ha hb hab
-    obtain ⟨ha₀, hb₀, split⟩ := split_exists hd.wk hc.wk divisor
+    obtain ⟨ha₀, hb₀, split⟩ := split_of_dvd hd.wk divisor
     obtain ⟨ea, eb⟩ := split_unique hm.wk hN.wk hc.wk ha hb ha₀ hb₀ (hab.eqTrans split)
     exact .andI (eqb_of_eq divisor) (.andI (eqb_of_eq ea) (eqb_of_eq eb))
   have backward : Γ ⊢[PRAAx] rhs ⟶ lhs := by
     ipra_enter [h]
-    obtain ⟨ha₀, hb₀, split⟩ := split_exists hd.wk hc.wk (eq_of_eqb h.andE₁)
+    obtain ⟨ha₀, hb₀, split⟩ := split_of_dvd hd.wk (eq_of_eqb h.andE₁)
     have ea := eq_of_eqb h.andE₂.andE₁; have eb := eq_of_eqb h.andE₂.andE₂
     exact .andI (eqb_of_eq (dvd_congr_left ea.eqSymm ha₀)) (.andI
       (eqb_of_eq (dvd_congr_left eb.eqSymm hb₀)) (eqb_of_eq ((congrMul ea eb).eqTrans split.eqSymm)))

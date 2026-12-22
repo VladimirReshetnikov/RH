@@ -19,7 +19,6 @@ replacing the paper's factor-vector injection.
 namespace LeanProofs.IPRA.AnalyticNumberTheory.Smooth
 
 open_ipra exports
-open LeanProofs.IPRA.Combinatorics.Binomial (pos_mul)
 open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime
 open LeanProofs.IPRA.DiophantineNumberTheory.FermatQuartic (congrSg)
@@ -30,11 +29,9 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-! ## Divisibility of powers and products -/
 
-theorem dvd_mul_mul {a b x y : PTm n} (ha : Γ ⊢[PRAAx] a ≐ succ (pred a)) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b))
-    (h₁ : Γ ⊢[PRAAx] dvd a x) (h₂ : Γ ⊢[PRAAx] dvd b y) : Γ ⊢[PRAAx] dvd (a * b) (x * y) := by
-  refine dvd_of_eq' (pos_mul ha hb) (w := quo x a * quo y b) ?_
-  ipra_lc Groth.ι (IPRA.Q.mk Γ y) * natEq (eq_of_dvd' ha h₁) +
-    Groth.ι (IPRA.Q.mk Γ a) * Groth.ι (IPRA.Q.mk Γ (quo x a)) * natEq (eq_of_dvd' hb h₂)
+theorem dvd_mul_mul {a b x y : PTm n} (_ha : Γ ⊢[PRAAx] a ≐ succ (pred a)) (_hb : Γ ⊢[PRAAx] b ≐ succ (pred b))
+    (h₁ : Γ ⊢[PRAAx] dvd a x) (h₂ : Γ ⊢[PRAAx] dvd b y) : Γ ⊢[PRAAx] dvd (a * b) (x * y) :=
+  dvd_mul_pair h₁ h₂
 
 theorem pw_dvd_base {x y : PTm n} (e : PTm n) (hx : Γ ⊢[PRAAx] x ≐ succ (pred x)) (h : Γ ⊢[PRAAx] dvd x y) :
     Γ ⊢[PRAAx] dvd (pw x e) (pw y e) :=
@@ -51,20 +48,20 @@ theorem pw_dvd_base_exp {x y e₁ e₂ : PTm n}
     (hx : Γ ⊢[PRAAx] x ≐ succ (pred x)) (hy : Γ ⊢[PRAAx] y ≐ succ (pred y))
     (hd : Γ ⊢[PRAAx] dvd x y) (he : Γ ⊢[PRAAx] le e₁ e₂) :
     Γ ⊢[PRAAx] dvd (pw x e₁) (pw y e₂) :=
-  dvd_trans' (pw_pos' hx e₁) (pw_pos' hy e₁) (pw_dvd_base e₁ hx hd) (pw_dvd_exp hy he)
+  dvd_trans_all (pw_dvd_base e₁ hx hd) (pw_dvd_exp hy he)
 
 /-- A positive product divides every longer prefix product of the same factors. -/
 theorem prod_prefix_dvd (f : PTm 2) (x : PTm n) {M N : PTm n}
-    (hp : Γ ⊢[PRAAx] ap2 (prodF f) M x ≐ succ (pred (ap2 (prodF f) M x)))
+    (_hp : Γ ⊢[PRAAx] ap2 (prodF f) M x ≐ succ (pred (ap2 (prodF f) M x)))
     (h : Γ ⊢[PRAAx] le M N) : Γ ⊢[PRAAx] dvd (ap2 (prodF f) M x) (ap2 (prodF f) N x) :=
-  dvd_of_eq' hp ((congrAp2 (prodF f) (eq_add_of_le h) (.eqRefl x)).eqTrans (prod_split_at f M (monus N M) x))
+  dvd_of_multiple ((congrAp2 (prodF f) (eq_add_of_le h) (.eqRefl x)).eqTrans (prod_split_at f M (monus N M) x))
 
 /-! ## The primorial -/
 
 theorem A_dvd_step {M d : PTm n} (ih : Γ ⊢[PRAAx] dvd (A M) (A (M + d))) :
     Γ ⊢[PRAAx] dvd (A M) (A (M + succ d)) :=
   dvd_congr ((A_succ (M + d)).eqSymm.eqTrans (congrAp2 (prodF pB) (add_succ _ _).eqSymm (.eqRefl _)))
-    (dvd_mul' (A_pos M) (pBt (M + d)) ih)
+    (dvd_mul_all (pBt (M + d)) ih)
 
 /-- `M ≤ N → A(M) ∣ A(N)`. -/
 theorem A_dvd_mono {M N : PTm n} (h : Γ ⊢[PRAAx] le M N) : Γ ⊢[PRAAx] dvd (A M) (A N) :=
@@ -72,10 +69,9 @@ theorem A_dvd_mono {M N : PTm n} (h : Γ ⊢[PRAAx] le M N) : Γ ⊢[PRAAx] dvd 
 
 /-- A prime `p < N` divides `A(N)`. -/
 theorem prime_dvd_A {p N : PTm n} (hp : Γ ⊢[PRAAx] prime p) (h : Γ ⊢[PRAAx] lt p N) : Γ ⊢[PRAAx] dvd p (A N) := by
-  have hpos := prime_eq_succ_pred hp
   have e : Γ ⊢[PRAAx] A (succ p) ≐ p * A p :=
     (A_succ p).eqTrans ((congrMul (.eqRefl _) (pBt_one (isP_of_prime hp))).eqTrans (mul_comm _ _))
-  exact dvd_trans' hpos (A_pos _) (dvd_of_eq' hpos (w := A p) e) (A_dvd_mono h)
+  exact dvd_trans_all (dvd_of_multiple e) (A_dvd_mono h)
 
 /-! ## Peeling the least prime factor -/
 
@@ -94,7 +90,7 @@ theorem lpf_two : Γ ⊢[PRAAx] prime (lpf K) ⋏ dvd (lpf K) K := by
     (dvd_congr e.eqSymm (dvd_congr_left (lpf_congr e.eqSymm) (Prf.andE₁ (lpf_dvd (monus K two)))))
 
 theorem K_split : Γ ⊢[PRAAx] K ≐ lpf K * quo K (lpf K) :=
-  eq_of_dvd' (prime_eq_succ_pred (Prf.andE₁ (lpf_two hK))) (Prf.andE₂ (lpf_two hK))
+  factor_of_dvd (lpf_two hK).andE₂
 
 theorem cof_pos : Γ ⊢[PRAAx] quo K (lpf K) ≐ succ (pred (quo K (lpf K))) :=
   DiophantineNumberTheory.Coprime.pos_of_eq_mul (Common.pos_of_succ (K_eq hK)) (K_split hK)
@@ -113,18 +109,18 @@ theorem dvd_pow_of_lpf_and_cofactor {B C : PTm n}
     (hBC : Γ ⊢[PRAAx] dvd B C) : Γ ⊢[PRAAx] dvd K (pw C K) := by
   let m := quo K (lpf K)
   have hmC : Γ ⊢[PRAAx] dvd m (pw C m) :=
-    dvd_trans' (cof_pos hK) (pw_pos' hB m) hm (pw_dvd_base m hB hBC)
-  have hd := dvd_mul_mul (prime_eq_succ_pred (lpf_two hK).andE₁) (cof_pos hK) hp hmC
+    dvd_trans_all hm (pw_dvd_base m hB hBC)
+  have hd := dvd_mul_pair hp hmC
   have hStep : Γ ⊢[PRAAx] dvd K (pw C (succ m)) :=
     dvd_congr ((mul_comm _ _).eqTrans (pw_succ _ _).eqSymm) (dvd_congr_left (K_split hK).eqSymm hd)
-  exact dvd_trans' (eq_succ_pred (K_eq hK)) (pw_pos' hC _) hStep (pw_dvd_exp hC (cof_lt hK))
+  exact dvd_trans_all hStep (pw_dvd_exp hC (cof_lt hK))
 
 /-- The step of the strong induction. -/
 theorem sm_core (hm : Γ ⊢[PRAAx] dvd (quo K (lpf K)) (pw (A (succ (quo K (lpf K)))) (quo K (lpf K)))) :
     Γ ⊢[PRAAx] dvd K (pw (A (succ K)) K) := by
   have split := lpf_two hK
   have hp := split.andE₁
-  have hpK := dvd_le' (prime_eq_succ_pred hp) split.andE₂ (eq_succ_pred (K_eq hK))
+  have hpK := dvd_le_of_pos split.andE₂ (eq_succ_pred (K_eq hK))
   exact dvd_pow_of_lpf_and_cofactor hK (A_pos _) (A_pos _)
     (prime_dvd_A hp (Order.lt_succ_of_le hpK)) hm
     (A_dvd_mono (Order.lt_succ_of_le (le_of_lt (cof_lt hK))))
@@ -167,7 +163,7 @@ private theorem sm_step_at {K x : PTm n} (ih : Γ ⊢[PRAAx] ap2 (sumF vB) K x �
   · rw [inst2_v]
     exact mul_eq_zero_of_left sg_zero
   · rw [inst2_v]
-    exact viol_of (dvd_of_eq' Common.one_pos (w := pw (A (succ one)) one) (one_mul _).eqSymm)
+    exact viol_of (dvd_of_multiple (one_mul _).eqSymm)
   · intro Δ hK z
     rw [inst2_v] at z ⊢
     exact viol_of (sm_core hK (of_viol (cof_pos hK) z))
@@ -185,7 +181,7 @@ theorem smooth_self {m : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) : Γ �
 /-- `1 ≤ m ≤ N → m ∣ A(N + 1)^N`. -/
 theorem smooth_all {m N : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (h : Γ ⊢[PRAAx] le m N) :
     Γ ⊢[PRAAx] dvd m (pw (A (succ N)) N) :=
-  dvd_trans' hm (pw_pos' (A_pos _) _) (smooth_self hm)
+  dvd_trans_all (smooth_self hm)
     (pw_dvd_base_exp (A_pos _) (A_pos _) (A_dvd_mono (Order.succ_le_succ h)) h)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.Smooth
