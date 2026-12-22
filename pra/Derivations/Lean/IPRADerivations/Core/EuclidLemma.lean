@@ -73,6 +73,15 @@ theorem Gcd.dvd_of_coprime_pair {d m a b : PTm n}
     (hc : Γ ⊢[PRAAx] gcd a b ≐ one) : Γ ⊢[PRAAx] dvd d m :=
   dvd_congr ((congrMul (.eqRefl m) hc).eqTrans (Common.mul_one_right m)) (Gcd.dvd_mul_gcd ha hb)
 
+/-- A factor coprime to the second input can be removed from the first. -/
+theorem Gcd.gcd_mul_of_coprime {x b : PTm n} (y : PTm n) (h : Γ ⊢[PRAAx] gcd x b ≐ one) :
+    Γ ⊢[PRAAx] gcd (x * y) b ≐ gcd y b :=
+  let parts := Gcd.gcd_dvd_all (Γ := Γ) (x * y) b
+  dvd_antisymm (gcd_greatest_of_dvd (Gcd.dvd_of_coprime_pair
+    (dvd_congr (mul_comm _ _) parts.andE₁)
+    (dvd_congr (mul_comm _ _) (dvd_mul_all y parts.andE₂)) h) parts.andE₂)
+    (Gcd.gcd_dvd_gcd (dvd_of_multiple (mul_comm _ _)) (dvd_refl b))
+
 /-- Cancel a factor coprime to the divisor. -/
 theorem Gcd.gauss {d a b : PTm n} (hc : Γ ⊢[PRAAx] gcd d a ≐ one)
     (h : Γ ⊢[PRAAx] dvd d (a * b)) : Γ ⊢[PRAAx] dvd d b :=

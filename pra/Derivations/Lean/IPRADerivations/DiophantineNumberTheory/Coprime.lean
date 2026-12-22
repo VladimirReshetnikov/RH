@@ -54,9 +54,9 @@ theorem dvd_trans' {d e z : PTm n} (_hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (_h
 
 alias one_le_of_pos := Common.one_le_of_pos
 
-theorem eq_one_of_dvd_one {e : PTm n} (he : Γ ⊢[PRAAx] e ≐ succ (pred e)) (h : Γ ⊢[PRAAx] dvd e one) :
+theorem eq_one_of_dvd_one {e : PTm n} (_he : Γ ⊢[PRAAx] e ≐ succ (pred e)) (h : Γ ⊢[PRAAx] dvd e one) :
     Γ ⊢[PRAAx] e ≐ one :=
-  le_antisymm (dvd_le' he h (congrSucc (pred_succ zero).eqSymm)) (one_le_of_pos he)
+  dvd_antisymm h (dvd_of_multiple (one_mul _).eqSymm)
 
 theorem dvd_self' {d : PTm n} (_hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) : Γ ⊢[PRAAx] dvd d d :=
   dvd_refl d
@@ -82,30 +82,34 @@ theorem gauss {m a y : PTm n} (_hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (hg : Γ
 
 /-! ## Coprimality of divisors and products -/
 
-theorem coprime_dvd_left {u a b : PTm n} (hu : Γ ⊢[PRAAx] u ≐ succ (pred u)) (hua : Γ ⊢[PRAAx] dvd u a)
-    (h : Γ ⊢[PRAAx] gcd a b ≐ one) : Γ ⊢[PRAAx] gcd u b ≐ one := by
-  have hd := gcd_pos (B := b) hu
-  have hdd := gcd_dvd' (b := b) hu
-  exact eq_one_of_dvd_one hd (dvd_congr h (gcd_greatest' hd (dvd_trans' hd hu (Prf.andE₁ hdd) hua)
-    (Prf.andE₂ hdd)))
+theorem coprime_dvd_left {u a b : PTm n} (_hu : Γ ⊢[PRAAx] u ≐ succ (pred u)) (hua : Γ ⊢[PRAAx] dvd u a)
+    (h : Γ ⊢[PRAAx] gcd a b ≐ one) : Γ ⊢[PRAAx] gcd u b ≐ one :=
+  Gcd.coprime_divisors h hua (dvd_refl b)
 
 /-- Coprimality passes to a positive divisor of the second input. -/
-theorem coprime_dvd_right {u a b : PTm n} (hu : Γ ⊢[PRAAx] u ≐ succ (pred u)) (hub : Γ ⊢[PRAAx] dvd u b)
+theorem coprime_dvd_right {u a b : PTm n} (_hu : Γ ⊢[PRAAx] u ≐ succ (pred u)) (hub : Γ ⊢[PRAAx] dvd u b)
     (h : Γ ⊢[PRAAx] gcd a b ≐ one) : Γ ⊢[PRAAx] gcd a u ≐ one :=
-  Gcd.coprime_symm (coprime_dvd_left hu hub (Gcd.coprime_symm h))
+  Gcd.coprime_divisors h (dvd_refl a) hub
 
-theorem coprime_mul {a c c' : PTm n} (ha : Γ ⊢[PRAAx] a ≐ succ (pred a)) (h₁ : Γ ⊢[PRAAx] gcd a c ≐ one)
-    (h₂ : Γ ⊢[PRAAx] gcd a c' ≐ one) : Γ ⊢[PRAAx] gcd a (c * c') ≐ one := by
-  have hd := gcd_pos (B := c * c') ha
-  have hdd := gcd_dvd' (b := c * c') ha
-  have hdc := coprime_dvd_left hd (Prf.andE₁ hdd) h₁
-  have hdc' := gauss hd hdc (Prf.andE₂ hdd)
-  exact eq_one_of_dvd_one hd (dvd_congr h₂ (gcd_greatest' hd (Prf.andE₁ hdd) hdc'))
+/-- Products of factors coprime to a fixed input remain coprime to that input. -/
+theorem coprime_mul_left {x y b : PTm n} (hx : Γ ⊢[PRAAx] gcd x b ≐ one)
+    (hy : Γ ⊢[PRAAx] gcd y b ≐ one) : Γ ⊢[PRAAx] gcd (x*y) b ≐ one :=
+  (Gcd.gcd_mul_of_coprime y hx).eqTrans hy
+
+/-- Coprimality passes to a product even when the fixed argument is zero.
+In this case each factor is one. -/
+theorem coprime_mul_right {a x y : PTm n} (hx : Γ ⊢[PRAAx] gcd a x ≐ one)
+    (hy : Γ ⊢[PRAAx] gcd a y ≐ one) : Γ ⊢[PRAAx] gcd a (x*y) ≐ one :=
+  Gcd.coprime_symm (coprime_mul_left (Gcd.coprime_symm hx) (Gcd.coprime_symm hy))
+
+theorem coprime_mul {a c c' : PTm n} (_ha : Γ ⊢[PRAAx] a ≐ succ (pred a)) (h₁ : Γ ⊢[PRAAx] gcd a c ≐ one)
+    (h₂ : Γ ⊢[PRAAx] gcd a c' ≐ one) : Γ ⊢[PRAAx] gcd a (c * c') ≐ one :=
+  coprime_mul_right h₁ h₂
 
 /-- `gcd(d, y) = 1` and `d ∣ y` give `d = 1`. -/
-theorem eq_one_of_coprime_dvd {d y : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d))
+theorem eq_one_of_coprime_dvd {d y : PTm n} (_hd : Γ ⊢[PRAAx] d ≐ succ (pred d))
     (hg : Γ ⊢[PRAAx] gcd d y ≐ one) (hy : Γ ⊢[PRAAx] dvd d y) : Γ ⊢[PRAAx] d ≐ one :=
-  eq_one_of_dvd_one hd (dvd_congr hg (gcd_greatest' hd (dvd_self' hd) hy))
+  (Gcd.gcd_of_dvd hy).eqSymm.eqTrans (Gcd.coprime_symm hg)
 
 /-! ## Squares and quotients by the gcd -/
 
@@ -120,42 +124,21 @@ theorem gcd_comm_one {a b : PTm n} (_hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) (h 
     Γ ⊢[PRAAx] gcd b a ≐ one :=
   Gcd.coprime_symm h
 
-/-- Coprimality passes to a product even when the fixed argument is zero.
-In this case each factor is one. -/
-theorem coprime_mul_right {a x y : PTm n} (hx : Γ ⊢[PRAAx] gcd a x ≐ one)
-    (hy : Γ ⊢[PRAAx] gcd a y ≐ one) : Γ ⊢[PRAAx] gcd a (x*y) ≐ one := by
-  refine .orE (zero_or_succ a) ?_ (coprime_mul Prf.hyp0 hx.wk hy.wk)
-  have h : ((a ≐ zero) :: Γ) ⊢[PRAAx] a ≐ zero := Prf.hyp0
-  have e (b : PTm n) := (Gcd.congrGcd h (.eqRefl b)).eqTrans (Gcd.gcd_zero_left b)
-  exact (e (x*y)).eqTrans
-    ((congrMul ((e x).eqSymm.eqTrans hx.wk) ((e y).eqSymm.eqTrans hy.wk)).eqTrans (one_mul one))
-
-theorem coprime_mul_left {x y b : PTm n} (hx : Γ ⊢[PRAAx] gcd x b ≐ one)
-    (hy : Γ ⊢[PRAAx] gcd y b ≐ one) : Γ ⊢[PRAAx] gcd (x*y) b ≐ one :=
-  Gcd.coprime_symm (coprime_mul_right (Gcd.coprime_symm hx) (Gcd.coprime_symm hy))
-
 /-- A factor of a product coprime to `b` is also coprime to `b`, even at zero. -/
 theorem coprime_factor_right {x y b : PTm n} (h : Γ ⊢[PRAAx] gcd (x * y) b ≐ one) :
-    Γ ⊢[PRAAx] gcd y b ≐ one := by
-  refine .orE (zero_or_succ y) ?_ ?_
-  · have e : (y ≐ zero) :: Γ ⊢[PRAAx] y ≐ zero := Prf.hyp0
-    exact (Gcd.congrGcd (e.eqTrans (mul_eq_zero_of_right e).eqSymm) (.eqRefl b)).eqTrans h.wk
-  · exact coprime_dvd_left Prf.hyp0 (dvd_of_eq' Prf.hyp0 (w := x) (mul_comm _ _)) h.wk
+    Γ ⊢[PRAAx] gcd y b ≐ one :=
+  Gcd.coprime_divisors h (dvd_of_multiple (mul_comm x y)) (dvd_refl b)
 
 /-- The coprimality indicator of a product is the product of the two indicators.
 This also holds at modulus zero, when the indicator tests equality to one. -/
 theorem coprime_bit_mul_left (x y b : PTm n) :
     Γ ⊢[PRAAx] eqb (gcd (x * y) b) one ≐ eqb (gcd x b) one * eqb (gcd y b) one := by
-  refine .orE (eq_or_ne (gcd x b) one) (.orE (eq_or_ne (gcd y b) one) ?_ ?_) ?_
-  · have hx : (gcd y b ≐ one) :: (gcd x b ≐ one) :: Γ ⊢[PRAAx] gcd x b ≐ one := Prf.hyp1
-    have hy : (gcd y b ≐ one) :: (gcd x b ≐ one) :: Γ ⊢[PRAAx] gcd y b ≐ one := Prf.hyp0
-    exact (eqb_of_eq (coprime_mul_left hx hy)).eqTrans
-      ((congrMul (eqb_of_eq hx) (eqb_of_eq hy)).eqTrans (one_mul _)).eqSymm
-  · refine (eqb_of_ne (.impI ?_)).eqTrans (mul_eq_zero_of_right (eqb_of_ne Prf.hyp0)).eqSymm
-    exact .impE Prf.hyp1 (coprime_factor_right Prf.hyp0)
+  refine .orE (eq_or_ne (gcd x b) one) ?_ ?_
+  · have hx : (gcd x b ≐ one) :: Γ ⊢[PRAAx] gcd x b ≐ one := .hyp0
+    exact (Common.congrEqb (Gcd.gcd_mul_of_coprime y hx) (.eqRefl one)).eqTrans
+      ((congrMul (eqb_of_eq hx) (.eqRefl _)).eqTrans (one_mul _)).eqSymm
   · refine (eqb_of_ne (.impI ?_)).eqTrans (mul_eq_zero_of_left (eqb_of_ne Prf.hyp0)).eqSymm
-    exact .impE Prf.hyp1 (coprime_factor_right
-      ((Gcd.congrGcd (mul_comm y x) (.eqRefl b)).eqTrans Prf.hyp0))
+    exact .impE Prf.hyp1 (Gcd.coprime_divisors .hyp0 (dvd_of_multiple (.eqRefl (x * y))) (dvd_refl b))
 
 theorem coprime_bit_mul_right (b x y : PTm n) :
     Γ ⊢[PRAAx] eqb (gcd b (x * y)) one ≐ eqb (gcd b x) one * eqb (gcd b y) one :=
@@ -163,9 +146,8 @@ theorem coprime_bit_mul_right (b x y : PTm n) :
   (swap b (x * y)).eqTrans ((coprime_bit_mul_left x y b).eqTrans (congrMul (swap x b) (swap y b)))
 
 /-- One is coprime to every natural number, including zero. -/
-theorem coprime_one (a : PTm n) : Γ ⊢[PRAAx] gcd a one ≐ one := by
-  have pos := Gcd.gcd_positive_of_right (Γ := Γ) (a := a) Common.one_pos
-  exact eq_one_of_dvd_one pos (gcd_dvd_at pos).andE₂
+theorem coprime_one (a : PTm n) : Γ ⊢[PRAAx] gcd a one ≐ one :=
+  Gcd.gcd_of_dvd (dvd_of_multiple (one_mul a).eqSymm)
 
 /-- Coprimality passes to every power of the right input. -/
 theorem coprime_pow_right {a b : PTm n} (h : Γ ⊢[PRAAx] gcd a b ≐ one) (m : PTm n) :

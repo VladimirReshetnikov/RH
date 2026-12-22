@@ -57,13 +57,7 @@ theorem split_exists {d m N : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (_
       (Γ ⊢[PRAAx] d ≐ gcd d m * quo d (gcd d m)) :=
   split_of_dvd hd h
 
-/-- Divisors of coprime inputs are coprime, including at zero. -/
-theorem coprime_divisors {a b m N : PTm n} (hc : Γ ⊢[PRAAx] gcd m N ≐ one)
-    (ha : Γ ⊢[PRAAx] dvd a m) (hb : Γ ⊢[PRAAx] dvd b N) :
-    Γ ⊢[PRAAx] gcd a b ≐ one :=
-  let parts := Gcd.gcd_dvd_all (Γ := Γ) a b
-  dvd_antisymm (dvd_congr hc (gcd_greatest_of_dvd (dvd_trans_all parts.andE₁ ha)
-    (dvd_trans_all parts.andE₂ hb))) (dvd_of_multiple (one_mul _).eqSymm)
+alias coprime_divisors := Gcd.coprime_divisors
 
 private theorem left_factor_dvd {a b a' b' m N : PTm n}
     (hc : Γ ⊢[PRAAx] gcd m N ≐ one) (ha : Γ ⊢[PRAAx] dvd a m)

@@ -415,6 +415,18 @@ theorem Gcd.gcd_mul_right (d t : PTm n) : Γ ⊢[PRAAx] gcd (d*t) d ≐ d :=
 theorem Gcd.gcd_zero_left (b : PTm n) : Γ ⊢[PRAAx] gcd zero b ≐ b :=
   (Gcd.gcd_comm zero b).eqTrans (Gcd.gcd_zero_right b)
 
+/-- The gcd respects divisibility of both inputs. -/
+theorem Gcd.gcd_dvd_gcd {a b m N : PTm n} (ha : Γ ⊢[PRAAx] dvd a m)
+    (hb : Γ ⊢[PRAAx] dvd b N) : Γ ⊢[PRAAx] dvd (gcd a b) (gcd m N) :=
+  let parts := Gcd.gcd_dvd_all (Γ := Γ) a b
+  gcd_greatest_of_dvd (dvd_trans_all parts.andE₁ ha) (dvd_trans_all parts.andE₂ hb)
+
+/-- Divisors of coprime inputs are coprime, including at zero. -/
+theorem Gcd.coprime_divisors {a b m N : PTm n} (hc : Γ ⊢[PRAAx] gcd m N ≐ one)
+    (ha : Γ ⊢[PRAAx] dvd a m) (hb : Γ ⊢[PRAAx] dvd b N) :
+    Γ ⊢[PRAAx] gcd a b ≐ one :=
+  dvd_antisymm (dvd_congr hc (Gcd.gcd_dvd_gcd ha hb)) (dvd_of_multiple (one_mul _).eqSymm)
+
 theorem Gcd.coprime_symm {a b : PTm n} (h : Γ ⊢[PRAAx] gcd a b ≐ one) : Γ ⊢[PRAAx] gcd b a ≐ one :=
   (Gcd.gcd_comm b a).eqTrans h
 
