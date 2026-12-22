@@ -1,7 +1,7 @@
 import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalCode
 import IPRADerivations.Core.IntOrder
 import IPRADerivations.Core.MultiSums
-import IPRADerivations.DiophantineNumberTheory.Coprime
+import IPRADerivations.Core.Gcd
 
 /-!
 # Gcd reduction and literal integer outputs of rational normalization
@@ -22,7 +22,6 @@ namespace LeanProofs.IPRA.Analysis.RationalIntegerNormalization
 open_ipra
 open LeanProofs.IPRA.Analysis.RationalSupMetric (numeratorOf denominatorOf)
 open LeanProofs.IPRA.IntOrder (zabs)
-open LeanProofs.IPRA.DiophantineNumberTheory
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk _ t)
@@ -71,8 +70,7 @@ theorem divides_parts (a : ZT n) (D : PTm n) (hD : Γ ⊢[PRAAx] le one D) :
     Γ ⊢[PRAAx] dvd (divisor a D) (positivePart a) ⋏ dvd (divisor a D) (negativePart a) := by
   have g := divisor_positive a D hD
   have abs := Prf.andE₁ (gcd_dvd_at g)
-  have dz : Γ ⊢[PRAAx] dvd (divisor a D) zero :=
-    Coprime.dvd_of_eq' g (w := zero) (mul_zero _).eqSymm
+  have dz : Γ ⊢[PRAAx] dvd (divisor a D) zero := rem_zero _
   refine .orE (le_total a.pos a.neg) ?_ ?_
   · have e : (le a.pos a.neg :: Γ) ⊢[PRAAx] positivePart a ≐ zero := Prf.hyp0
     have value : (le a.pos a.neg :: Γ) ⊢[PRAAx] zabs a ≐ negativePart a :=
@@ -85,13 +83,13 @@ theorem divides_parts (a : ZT n) (D : PTm n) (hD : Γ ⊢[PRAAx] le one D) :
 
 theorem reduced_denominator_identity (a : ZT n) (D : PTm n) (hD : Γ ⊢[PRAAx] le one D) :
     Γ ⊢[PRAAx] D ≐ divisor a D*reducedDenominator a D :=
-  Coprime.eq_of_dvd' (divisor_positive a D hD) (Prf.andE₂ (gcd_dvd_at (divisor_positive a D hD)))
+  factor_of_dvd (gcd_dvd_at (divisor_positive a D hD)).andE₂
 
 theorem reduced_numerator_identity (a : ZT n) (D : PTm n) (hD : Γ ⊢[PRAAx] le one D) :
     Γ ⊢[PRAAx] ZT.eq a (ZT.ofNat (divisor a D)*reducedNumerator a D) := by
   have parts := divides_parts a D hD
-  have p := natEq (Coprime.eq_of_dvd' (divisor_positive a D hD) (Prf.andE₁ parts))
-  have q := natEq (Coprime.eq_of_dvd' (divisor_positive a D hD) (Prf.andE₂ parts))
+  have p := natEq (factor_of_dvd parts.andE₁)
+  have q := natEq (factor_of_dvd parts.andE₂)
   have value := ZT.toZ_eq (parts_value (Γ := Γ) a)
   apply ZT.derive
   simp only [ZT.toZ_mul, ZT.toZ_ofNat]
@@ -100,12 +98,10 @@ theorem reduced_numerator_identity (a : ZT n) (D : PTm n) (hD : Γ ⊢[PRAAx] le
   linear_combination -value+p-q
 
 theorem reduced_denominator_positive (a : ZT n) (D : PTm n) (hD : Γ ⊢[PRAAx] le one D) :
-    Γ ⊢[PRAAx] le one (reducedDenominator a D) := by
-  refine .orE (zero_or_succ (reducedDenominator a D)) ?_ ?_
-  · have hzero := (reduced_denominator_identity a D hD.wk).eqTrans
-      ((congrMul (.eqRefl _) Prf.hyp0).eqTrans (mul_zero _))
-    exact lt_zero_absurd _ (lt_congr (.eqRefl zero) hzero hD.wk)
-  · exact le_of_eq_add (d := pred (reducedDenominator a D)) (Prf.hyp0.eqTrans (by ipra_ring))
+    Γ ⊢[PRAAx] le one (reducedDenominator a D) :=
+  Division.le_quo_of_mul_le (divisor_positive a D hD)
+    (le_congr (Common.mul_one_right' _) (.eqRefl _)
+      (dvd_le_of_pos (Gcd.gcd_dvd_all _ _).andE₂ (positive_form hD)))
 
 theorem normalize_numerator (a : ZT n) (D : PTm n) :
     Γ ⊢[PRAAx] ZT.eq (numeratorOf (normalize a D)) (reducedNumerator a D) :=
@@ -126,24 +122,13 @@ theorem normalize_preserves_value (a : ZT n) (D : PTm n) (hD : Γ ⊢[PRAAx] le 
   simp only [Q.mk_mul, map_mul]
   ring
 
-theorem gcd_multiple (a D : PTm n) (hD : Γ ⊢[PRAAx] le one D) :
-    Γ ⊢[PRAAx] gcd (D*a) D ≐ D := by
-  have hd := positive_form hD
-  have hg := Gcd.gcd_positive_of_right (a := D*a) hd
-  have parts := gcd_dvd_at hg
-  have self := Coprime.dvd_self' hd
-  have multiple := Coprime.dvd_of_eq' hd (w := a) (.eqRefl _)
-  exact le_antisymm (Coprime.dvd_le' hg (Prf.andE₂ parts) hd)
-    (Coprime.dvd_le' hd (Coprime.gcd_greatest' hd multiple self) hg)
+theorem gcd_multiple (a D : PTm n) (_hD : Γ ⊢[PRAAx] le one D) :
+    Γ ⊢[PRAAx] gcd (D*a) D ≐ D :=
+  Gcd.gcd_mul_right D a
 
 theorem quotient_multiple (a D : PTm n) (hD : Γ ⊢[PRAAx] le one D) :
-    Γ ⊢[PRAAx] quo (D*a) D ≐ a := by
-  have hd := positive_form hD
-  have found := Prf.andE₁ (div_mod_unique
-    (q := a) (r := zero) (K' := pred D)
-    ((add_zero _).eqSymm.eqTrans (congrAdd (congrMul hd (.eqRefl _)) (.eqRefl _)))
-    (lt_congr (.eqRefl zero) hd (show Γ ⊢[PRAAx] lt zero D from hD)))
-  exact (congrAp2 quoF (.eqRefl _) hd).eqTrans found
+    Γ ⊢[PRAAx] quo (D*a) D ≐ a :=
+  Division.quo_eq_mul (positive_form hD) (.eqRefl _)
 
 theorem scaled_parts (a z : ZT n) (D : PTm n) (h : Γ ⊢[PRAAx] ZT.eq a (ZT.ofNat D*z)) :
     Γ ⊢[PRAAx] (positivePart a ≐ D*positivePart z) ⋏ (negativePart a ≐ D*negativePart z) := by
@@ -167,7 +152,7 @@ theorem normalize_integer (a z : ZT n) (D : PTm n) (hD : Γ ⊢[PRAAx] le one D)
   have abs : Γ ⊢[PRAAx] zabs a ≐ D*zabs z :=
     (congrAdd (Prf.andE₁ parts) (Prf.andE₂ parts)).eqTrans (by unfold positivePart negativePart; ipra_ring)
   have g : Γ ⊢[PRAAx] divisor a D ≐ D :=
-    (Gcd.congrGcd abs (.eqRefl _)).eqTrans (gcd_multiple _ D hD)
+    (Gcd.congrGcd abs (.eqRefl _)).eqTrans (Gcd.gcd_mul_right D _)
   have p := (congrAp2 quoF (Prf.andE₁ parts) g).eqTrans (quotient_multiple _ D hD)
   have q := (congrAp2 quoF (Prf.andE₂ parts) g).eqTrans (quotient_multiple _ D hD)
   have d : Γ ⊢[PRAAx] reducedDenominator a D ≐ one :=

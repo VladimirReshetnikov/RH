@@ -1,3 +1,4 @@
+import IPRADerivations.DiophantineNumberTheory.Coprime
 import IPRADerivations.Core.IntCancel
 import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalIntegerNormalization
 
@@ -120,27 +121,25 @@ theorem denominator_dvd (c D : PTm n) (a : ZT n) (hc : Γ ⊢[PRAAx] wellFormed 
   have cp := (gcd_symmetric _ _ (denominator_positive (Γ := Γ) c)).eqSymm.eqTrans hc.andE₂.andE₂
   have cross := (absolute_scale_right (Γ := Γ) a (denominatorOf c)).eqSymm.eqTrans
     ((IntOrder.zabs_congr (ZT.toZ_eq h)).eqTrans (absolute_scale_right _ _))
-  exact gauss pc cp (dvd_congr cross (dvd_of_eq' pc (w := zabs a) (mul_comm _ _)))
+  exact gauss pc cp (dvd_congr cross (dvd_of_multiple (k := zabs a) (mul_comm _ _)))
 
 theorem normalize_denominator_dvd (a : ZT n) (D : PTm n) (hD : Γ ⊢[PRAAx] le one D) :
     Γ ⊢[PRAAx] dvd (denominatorOf (normalize a D)) D :=
-  denominator_dvd _ _ _ (normalize_well_formed a D hD) (normalize_preserves_value a D hD)
+  dvd_congr_left (normalize_denominator a D hD).eqSymm
+    (dvd_of_multiple ((reduced_denominator_identity a D hD).eqTrans (mul_comm _ _)))
 
 theorem normalize_denominator_le (a : ZT n) (D : PTm n) (hD : Γ ⊢[PRAAx] le one D) :
     Γ ⊢[PRAAx] le (denominatorOf (normalize a D)) D :=
-  dvd_le' (positive_form (denominator_positive _)) (normalize_denominator_dvd a D hD) (positive_form hD)
+  dvd_le_of_pos (normalize_denominator_dvd a D hD) (positive_form hD)
 
 /-- Two reduced codes with equal values have mutually dividing positive denominators. -/
 theorem denominators_unique (c d : PTm n)
     (hc : Γ ⊢[PRAAx] wellFormed c) (hd : Γ ⊢[PRAAx] wellFormed d)
     (h : Γ ⊢[PRAAx] ZT.eq (numeratorOf c*ZT.ofNat (denominatorOf d))
       (numeratorOf d*ZT.ofNat (denominatorOf c))) :
-    Γ ⊢[PRAAx] denominatorOf c ≐ denominatorOf d := by
-  have pc := positive_form (denominator_positive (Γ := Γ) c)
-  have pd := positive_form (denominator_positive (Γ := Γ) d)
-  have dc := denominator_dvd c (denominatorOf d) (numeratorOf d) hc (ZT.derive (ZT.toZ_eq h).symm)
-  have dd := denominator_dvd d (denominatorOf c) (numeratorOf c) hd h
-  exact le_antisymm (dvd_le' pc dc pd) (dvd_le' pd dd pc)
+    Γ ⊢[PRAAx] denominatorOf c ≐ denominatorOf d :=
+  dvd_antisymm (denominator_dvd c _ _ hc (ZT.derive (ZT.toZ_eq h).symm))
+    (denominator_dvd d _ _ hd h)
 
 theorem positive_integer_cancel (D : PTm n) (a b : ZT n)
     (hD : Γ ⊢[PRAAx] le one D)
@@ -174,11 +173,7 @@ theorem zero_denominator (c : PTm n) (hc : Γ ⊢[PRAAx] wellFormed c)
   have az : Γ ⊢[PRAAx] zabs (numeratorOf c) ≐ zero :=
     (IntOrder.zabs_congr (ZT.toZ_eq hz)).eqTrans
       ((congrAdd (monus_self zero) (monus_self zero)).eqTrans (zero_add zero))
-  have gzero : Γ ⊢[PRAAx] gcd zero (denominatorOf c) ≐ denominatorOf c :=
-    (Gcd.congrGcd (mul_zero _).eqSymm (.eqRefl _)).eqTrans
-      (gcd_multiple zero _ (denominator_positive c))
-  exact gzero.eqSymm.eqTrans ((Gcd.congrGcd az.eqSymm (.eqRefl _)).eqTrans
-    (Prf.andE₂ (Prf.andE₂ hc)))
+  exact (Gcd.gcd_zero_left _).eqSymm.eqTrans ((Gcd.congrGcd az.eqSymm (.eqRefl _)).eqTrans hc.andE₂.andE₂)
 
 theorem normalize_fixed_point (c : PTm n) (hc : Γ ⊢[PRAAx] wellFormed c) :
     Γ ⊢[PRAAx] normalize (numeratorOf c) (denominatorOf c) ≐ c := by
