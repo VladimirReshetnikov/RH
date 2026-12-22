@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.DyadicCharacterWindows
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RealCharEvaluatorOne
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.TwistedReciprocalMargin
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.TwistTail
@@ -93,8 +94,23 @@ theorem twisted_one_table_margin {d Q : PTm k}
   exact le_congr (congrAdd (.eqRefl _) (congrMul (.eqRefl _) e.andE₂.eqSymm))
     (congrMul (.eqRefl _) e.andE₁.eqSymm) h
 
-/-- At the same dyadic precision, all later cutoffs differ from the fixed
-twisted table by at most (2/(64q)), within the receiver's tail allowance. -/
+/-- At any common precision, later tables differ by at most `1/(128q)`. -/
+theorem twisted_one_table_tail_count (K : PTm k) {d Q M : PTm k}
+    (hd : Γ ⊢[PRAAx] Primes.prime d) (ho : Γ ⊢[PRAAx] par d ≐ one)
+    (hQ : Γ ⊢[PRAAx] le one Q) (hc : Γ ⊢[PRAAx] gcd Q d ≐ one)
+    (hM : Γ ⊢[PRAAx] le (realOneCutoff (d * Q)) M) :
+    let q := d * Q
+    let U := twistedOneTable (realOneCutoff q) d Q K
+    let V := twistedOneTable M d Q K
+    Γ ⊢[PRAAx] le (num 128 * q * absd (V.pos + U.neg) (V.neg + U.pos)) (pw two K) := by
+  intro q U V
+  have cut : Γ ⊢[PRAAx] realOneCutoff q ≐ q * (num 64 * q) := by
+    dsimp only [realOneCutoff]
+    ipra_ring
+  exact le_congr (congrMul (by ipra_ring) (.eqRefl _)) (.eqRefl _)
+    (dyadic_count_tail_at_one (twist_period_mass d Q) cut (twist_eval_cauchy_count hd ho hQ hc K one one hM))
+
+/-- The original tail allowance at the fixed precision. -/
 theorem twisted_one_table_tail {d Q M : PTm k}
     (hd : Γ ⊢[PRAAx] Primes.prime d) (ho : Γ ⊢[PRAAx] par d ≐ one)
     (hQ : Γ ⊢[PRAAx] le one Q) (hc : Γ ⊢[PRAAx] gcd Q d ≐ one)
@@ -104,9 +120,10 @@ theorem twisted_one_table_tail {d Q M : PTm k}
     let U := twistedOneTable (realOneCutoff q) d Q K
     let V := twistedOneTable M d Q K
     Γ ⊢[PRAAx] le (num 64 * q * absd (V.pos + U.neg) (V.neg + U.pos)) (two * pw two K) := by
-  intro q K
-  exact le_trans (mul_le_mul_left (num 64 * q) (twist_eval_cauchy hd ho hQ hc K one one hM))
-    (real_one_tail_budget q K)
+  intro q K U V
+  have h : Γ ⊢[PRAAx] le (num 64) (num 128) := by ipra_le 64
+  exact le_trans (mul_le_mul_right _ (mul_le_mul_right q h))
+    (le_trans (twisted_one_table_tail_count K hd ho hQ hc hM) (by ipra_le 𝔞 (pw two K)))
 
 /-- Subtracting the full Z1 enclosure radius (5/(64q)) from the actual
 rounded table leaves at least (18/(64q)). -/

@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.NaturalDistance
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.QuarticPrecision
 import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.PowerCleared
 
@@ -19,7 +20,7 @@ open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA
 open LeanProofs.ConciseIPRA.PTm (succ)
 open LeanProofs.IPRA.PTm (num pred)
-open AbsDiff (absd absd_add absd_congr absd_shift_eq)
+open LeanProofs.IPRA.Foundations.NaturalDistance (absd absd_pair_triangle)
 open scoped Fm
 
 variable {k : Nat} {Γ : List (Fm PTm k)}
@@ -39,17 +40,12 @@ theorem rw_dyadic_decay (K a b n t : PTm k) (ha : Γ ⊢[PRAAx] le one a)
   have bs := Common.pos_of_one_le hb
   exact PowerCleared.pw_le_cancel (le_congr (congrAp2 powF bs (.eqRefl _)) (congrAp2 powF bs (.eqRefl _)) test)
 
-private theorem crossed_triangle (a b c d e f : PTm k) :
-    Γ ⊢[PRAAx] le (absd (a + f) (b + e)) (absd (a + d) (b + c) + absd (c + f) (d + e)) :=
-  le_congr ((absd_congr (by ipra_ring) (by ipra_ring)).eqTrans (absd_shift_eq (a + f) (b + e) (c + d)))
-    (.eqRefl _) (absd_add (a + d) (c + f) (b + c) (d + e))
-
 /-- The Gaussian distance between values encoded by nonnegative coefficients obeys the triangle inequality. -/
 theorem quartic_dist_triangle (u v w : Fin 4 → PTm k) :
     Γ ⊢[PRAAx] le (quarticDist u w) (quarticDist u v + quarticDist v w) :=
   le_congr (.eqRefl _) ((gauss_ring_assoc4 _ _ _ _).eqSymm.eqTrans (gauss_ring_swap _ _ _ _))
-    (Common.add_le_add (crossed_triangle (u 0) (u 2) (v 0) (v 2) (w 0) (w 2))
-      (crossed_triangle (u 1) (u 3) (v 1) (v 3) (w 1) (w 3)))
+    (Common.add_le_add (absd_pair_triangle (u 0) (u 2) (v 0) (v 2) (w 0) (w 2))
+      (absd_pair_triangle (u 1) (u 3) (v 1) (v 3) (w 1) (w 3)))
 
 /-- The actual finer and longer table is close to the coarse table after clearing dyadic denominators. -/
 theorem quartic_eval_dyadic {p m N M : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime p)

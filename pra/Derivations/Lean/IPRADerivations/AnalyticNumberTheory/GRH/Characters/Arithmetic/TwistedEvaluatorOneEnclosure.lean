@@ -1,85 +1,102 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.TwistedEvaluatorOne
 
 /-!
-# The enclosure of the compiled twisted evaluator at one
+# Changing cutoff and precision in the compiled principal twist
 
-Comparing two precisions to the same exact reciprocal row at the fixed
-cutoff, followed by the tail bound at the finer precision, encloses all
-later observations of the actual evaluator.
+Write `q = dQ`. At the fixed cutoff both signs occur equally often.
+At `r` extra bits, the refinement error costs at most
+`(1 − 2^(−r))/(128q)` and the later tail costs at most `1/(128q)`.
+This gives a uniform radius `1/(64q)` and a lower bound `22/(64q)`
+on the signed value of every later, finer table.
 -/
+
+set_option autoImplicit false
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH
 
-open_ipra exports
-open LeanProofs.IPRA.Analysis.Products (fact)
-open LeanProofs.IPRA.AnalyticNumberTheory.AbsDiff (absd)
-open LeanProofs.IPRA.Geometry.HypercubeSplit (le_cancel_pos)
+open_ipra
+open AbsDiff (absd)
 
 variable {k : Nat} {Γ : List (Fm PTm k)}
 
-local notation "𝔞" a:max => Groth.ι (Q.mk _ a)
+/-- The principal evaluation reads a window starting at the first positive argument. -/
+private theorem twisted_window {d Q : PTm k} (N K : PTm k)
+    (hd : Γ ⊢[PRAAx] le one d) (hQ : Γ ⊢[PRAAx] le one Q) :
+    let U := twistedOneTable N d Q K
+    let W (χ : PTm 2) := dyadicWindow χ (d * Q) (quadTwistPar d Q) one N K one one
+    Γ ⊢[PRAAx] (U.pos ≐ W quadTwistP) ⋏ (U.neg ≐ W quadTwistM) := by
+  let y := oneWeightParam K
+  let x := pairT Q (pairT y (pairT d d))
+  have start (f : PTm 2) : Γ ⊢[PRAAx] ap2 (sumF f) N x ≐ ap2 (sumF (offB f)) N (pairT zero x) :=
+    (congrAp2 (sumF f) (zero_add N).eqSymm (.eqRefl x)).eqTrans
+      ((sum_split f zero N x).eqTrans ((congrAdd (sum_zero f x) (.eqRefl _)).eqTrans (zero_add _)))
+  have p := ttl_ser_tail_sum rwG quadP quadTwistP hd hQ
+    (fun i z d' _ h => tw_series_twistP rwG i z d' h) (fun i _ _ hd' hQ' => ttl_twistP_rem hd' hQ' i) N zero y
+  have m := ttl_ser_tail_sum rwG quadM quadTwistM hd hQ
+    (fun i z d' _ h => tw_series_twistM rwG i z d' h) (fun i _ _ hd' hQ' => ttl_twistM_rem hd' hQ' i) N zero y
+  exact .andI
+    ((tw_eval_principal_pos rwG (N := N) (d := d) (y := y) hQ).eqTrans
+      ((start (tabMassB (twWB rwG quadP))).eqTrans p))
+    ((tw_eval_principal_neg rwG (N := N) (d := d) (y := y) hQ).eqTrans
+      ((start (tabMassB (twWB rwG quadM))).eqTrans m))
 
-private abbrev signedDistance (U V : ZT k) : PTm k :=
-  absd (U.pos + V.neg) (U.neg + V.pos)
-
-private abbrev scaleParts (S : PTm k) (U : ZT k) : ZT k := ⟨S * U.pos, S * U.neg⟩
-
-private theorem distance_scaled (S : PTm k) (U V : ZT k) :
-    Γ ⊢[PRAAx] signedDistance (scaleParts S U) (scaleParts S V) ≐ S * signedDistance U V :=
-  (AbsDiff.absd_congr (mul_add _ _ _).eqSymm (mul_add _ _ _).eqSymm).eqTrans
-    (AbsDiff.absd_scale_eq _ _ _)
-
-private theorem distance_triangle (U V W : ZT k) :
-    Γ ⊢[PRAAx] le (signedDistance U W) (signedDistance U V + signedDistance V W) :=
-  le_congr ((AbsDiff.absd_congr (by ipra_ring) (by ipra_ring)).eqTrans
-      (AbsDiff.absd_shift_eq (U.pos + W.neg) (U.neg + W.pos) (V.neg + V.pos)))
-    (.eqRefl _) (AbsDiff.absd_add (U.pos + V.neg) (V.pos + W.neg) (U.neg + V.pos) (V.neg + W.pos))
-
-private theorem twisted_rounding {d Q : PTm k} (N K : PTm k)
-    (hd : Γ ⊢[PRAAx] Primes.prime d) (hQ : Γ ⊢[PRAAx] le one Q) :
+/-- Increasing precision alone costs at most `(1 − 2^(−r))/(128q)`. -/
+theorem twisted_one_table_precision {d Q : PTm k} (r : PTm k)
+    (hd : Γ ⊢[PRAAx] Primes.prime d) (ho : Γ ⊢[PRAAx] par d ≐ one)
+    (hQ : Γ ⊢[PRAAx] le one Q) (hc : Γ ⊢[PRAAx] gcd Q d ≐ one) :
     let q := d * Q
-    let T := (reciprocalCharacter quadTwistP quadTwistM).sum N (pairT N (pairT q (quadTwistPar d Q)))
-    Γ ⊢[PRAAx] le (signedDistance (scaleParts (fact N) (twistedOneTable N d Q K))
-        (scaleParts (pw two K) T)) (fact N * N) := by
-  have hq := rcc_one_le_mod (rcc_prime_one_le hd) hQ (.eqRefl (d * Q))
-  have e := twisted_one_table_parts N K hd hQ
-  have h := real_one_table_rounding quadTwistP quadTwistM (N := N) (K := K) hq (twist_bound hd hQ)
-    (twist_unit_factorP hd hQ) (twist_unit_factorM hd hQ)
-  exact le_congr (AbsDiff.absd_congr
-    (congrAdd (congrMul (.eqRefl _) e.andE₁.eqSymm) (.eqRefl _))
-    ((congrAdd (.eqRefl _) (congrMul (.eqRefl _) e.andE₂.eqSymm)).eqTrans (add_comm _ _))) (.eqRefl _) h
-
-private theorem twisted_finer_at_cutoff {d Q : PTm k} (N K r : PTm k)
-    (hd : Γ ⊢[PRAAx] Primes.prime d) (hQ : Γ ⊢[PRAAx] le one Q) :
+    let N := realOneCutoff q
+    let K := realOnePrecision q
     let S := pw two r
     let U := twistedOneTable N d Q K
     let V := twistedOneTable N d Q (K + r)
-    Γ ⊢[PRAAx] le (signedDistance V (scaleParts S U)) (N + S * N) := by
-  intro S U V
-  let q := d * Q
-  let D := pw two K
-  let E := pw two (K + r)
-  let F := fact N
-  let T := (reciprocalCharacter quadTwistP quadTwistM).sum N (pairT N (pairT q (quadTwistPar d Q)))
-  have h := natEq (pw_add (Γ := Γ) two K r)
-  have meet := twisted_rounding N K hd hQ
-  have higher := twisted_rounding N (K + r) hd hQ
-  have scaled : Γ ⊢[PRAAx] le
-      (signedDistance (scaleParts S (scaleParts F U)) (scaleParts S (scaleParts D T))) (S * (F * N)) :=
-    le_congr (distance_scaled _ _ _).eqSymm (.eqRefl _) (mul_le_mul_left S meet)
-  have reorder (x y : PTm k) : Γ ⊢[PRAAx] S * (F * x) + S * (D * y) ≐ E * y + F * (S * x) := by
-    ipra_lc [S, F, D, E] -𝔞 y * h
-  have lower : Γ ⊢[PRAAx] le (signedDistance (scaleParts E T) (scaleParts F (scaleParts S U))) (S * (F * N)) :=
-    le_congr ((AbsDiff.absd_congr (reorder U.pos T.neg) (reorder U.neg T.pos)).eqTrans
-        (AbsDiff.absd_symm _ _)) (.eqRefl _) scaled
-  have compare := le_trans (distance_triangle (Γ := Γ) (scaleParts F V) (scaleParts E T)
-    (scaleParts F (scaleParts S U))) (add_le_add₂ higher lower)
-  exact le_cancel_pos (Primes.fact_pos N)
-    (le_congr (distance_scaled _ _ _) (by ipra_ring) compare)
+    Γ ⊢[PRAAx] le (num 128 * q * absd (V.pos + S * U.neg) (V.neg + S * U.pos)) (pred S * pw two K) := by
+  intro q N K S U V
+  have hq := rcc_one_le_mod (rcc_prime_one_le hd) hQ (.eqRefl q)
+  have hm := twist_mean hd ho hQ hc
+  have mass := real_char_count_bound quadTwistP quadTwistM (twist_bound hd hQ) hm
+  have cut : Γ ⊢[PRAAx] N ≐ q * (num 64 * q) := by
+    dsimp only [N, realOneCutoff]
+    ipra_ring
+  have low := twisted_window N K (rcc_prime_one_le hd) hQ
+  have high := twisted_window N (K + r) (rcc_prime_one_le hd) hQ
+  have e := AbsDiff.absd_congr (congrAdd high.andE₁ (congrMul (.eqRefl S) low.andE₂))
+    (congrAdd high.andE₂ (congrMul (.eqRefl S) low.andE₁))
+  exact le_congr (congrMul (by ipra_ring) e.eqSymm) (.eqRefl _)
+    (dyadic_block_precision quadTwistP quadTwistM one r one (Common.pos_of_one_le hq)
+      (le_refl one) hm mass cut (real_one_precision q hq))
 
-/-- Every compiled principal-twisted table at a later cutoff and any higher
-precision is within (4/(64q)) of the fixed Z1 observation, in the
-translation plan's enclosure of radius (5/(64q)). -/
+/-- At `r` extra bits, the combined radius is `(2 − 2^(−r))/(128q)`. -/
+theorem twisted_one_later_table_enclosure_count {d Q M : PTm k} (r : PTm k)
+    (hd : Γ ⊢[PRAAx] Primes.prime d) (ho : Γ ⊢[PRAAx] par d ≐ one)
+    (hQ : Γ ⊢[PRAAx] le one Q) (hc : Γ ⊢[PRAAx] gcd Q d ≐ one)
+    (hM : Γ ⊢[PRAAx] le (realOneCutoff (d * Q)) M) :
+    let q := d * Q
+    let K := realOnePrecision q
+    let S := pw two r
+    let U := twistedOneTable (realOneCutoff q) d Q K
+    let V := twistedOneTable M d Q (K + r)
+    Γ ⊢[PRAAx] le (num 128 * q * absd (V.pos + S * U.neg) (V.neg + S * U.pos) + pw two K) (two * pw two (K + r)) := by
+  intro q K S U V
+  exact dyadic_join_errors (K := K) (r := r)
+    (twisted_one_table_tail_count (K + r) hd ho hQ hc hM) (twisted_one_table_precision r hd ho hQ hc)
+
+/-- A single radius `1/(64q)` works at every cutoff and precision above the fixed ones. -/
+theorem twisted_one_later_table_enclosure_unit {d Q M : PTm k} (r : PTm k)
+    (hd : Γ ⊢[PRAAx] Primes.prime d) (ho : Γ ⊢[PRAAx] par d ≐ one)
+    (hQ : Γ ⊢[PRAAx] le one Q) (hc : Γ ⊢[PRAAx] gcd Q d ≐ one)
+    (hM : Γ ⊢[PRAAx] le (realOneCutoff (d * Q)) M) :
+    let q := d * Q
+    let K := realOnePrecision q
+    let S := pw two r
+    let U := twistedOneTable (realOneCutoff q) d Q K
+    let V := twistedOneTable M d Q (K + r)
+    Γ ⊢[PRAAx] le (num 64 * q * absd (V.pos + S * U.neg) (V.neg + S * U.pos)) (pw two (K + r)) := by
+  dsimp only
+  refine Common.mul_cancel_le Common.one_le_two ?_
+  ipra_le sl (twisted_one_later_table_enclosure_count r hd ho hQ hc hM) + 𝔞 (pw two (realOnePrecision (d * Q)))
+
+/-- The original enclosure of radius `4/(64q)`. -/
 theorem twisted_one_later_table_enclosure {d Q M : PTm k} (r : PTm k)
     (hd : Γ ⊢[PRAAx] Primes.prime d) (ho : Γ ⊢[PRAAx] par d ≐ one)
     (hQ : Γ ⊢[PRAAx] le one Q) (hc : Γ ⊢[PRAAx] gcd Q d ≐ one)
@@ -91,23 +108,26 @@ theorem twisted_one_later_table_enclosure {d Q M : PTm k} (r : PTm k)
     let V := twistedOneTable M d Q (K + r)
     Γ ⊢[PRAAx] le (num 64 * q * absd (V.pos + S * U.neg) (V.neg + S * U.pos)) (num 4 * pw two (K + r)) := by
   intro q K S U V
-  let N := realOneCutoff q
-  let E := pw two (K + r)
-  let U := twistedOneTable N d Q K
-  let A := twistedOneTable N d Q (K + r)
-  let B := num 64 * q
-  have hn := real_one_precision q (rcc_one_le_mod (rcc_prime_one_le hd) hQ (.eqRefl q))
-  have hDE : Γ ⊢[PRAAx] le (pw two K) E := pw_le_pw_exp Common.one_le_two (le_add_right K r)
-  have hNE := le_trans hn hDE
-  have scale : Γ ⊢[PRAAx] le (B * (N + S * N)) (two * E) :=
-    le_congr (by dsimp only [B, N, realOneCutoff]; ipra_ring) (by ipra_ring)
-      (add_le_add₂ hNE (le_congr (mul_comm _ _) ((pw_add two K r).eqTrans (mul_comm _ _)).eqSymm
-        (mul_le_mul_left S hn)))
-  have ha := le_trans (mul_le_mul_left B (twisted_finer_at_cutoff N K r hd hQ)) scale
-  have hv : Γ ⊢[PRAAx] le (B * signedDistance V A) (two * E) :=
-    le_trans (mul_le_mul_left B (twist_eval_cauchy hd ho hQ hc (K + r) one one hM))
-      (real_one_tail_budget q (K + r))
-  refine le_trans (mul_le_mul_left B (distance_triangle (Γ := Γ) V A (scaleParts S U))) ?_
-  exact le_congr (mul_add _ _ _).eqSymm (by ipra_ring) (add_le_add₂ hv ha)
+  exact le_trans (twisted_one_later_table_enclosure_unit r hd ho hQ hc hM) (by ipra_le 3 * 𝔞 (pw two (K + r)))
+
+/-- Every later, finer observation has signed value at least `22/(64q)`. -/
+theorem twisted_one_later_table_margin {d Q M : PTm k} (r : PTm k)
+    (hd : Γ ⊢[PRAAx] Primes.prime d) (ho : Γ ⊢[PRAAx] par d ≐ one)
+    (hQ : Γ ⊢[PRAAx] le one Q) (hc : Γ ⊢[PRAAx] gcd Q d ≐ one)
+    (hM : Γ ⊢[PRAAx] le (realOneCutoff (d * Q)) M) :
+    let q := d * Q
+    let K := realOnePrecision q
+    let V := twistedOneTable M d Q (K + r)
+    Γ ⊢[PRAAx] le (num 22 * pw two (K + r) + num 64 * q * V.neg) (num 64 * q * V.pos) := by
+  intro q K V
+  let S := pw two r
+  let U := twistedOneTable (realOneCutoff q) d Q K
+  have fixed : Γ ⊢[PRAAx] le (num 23 * pw two K + num 64 * q * U.neg) (num 64 * q * U.pos) :=
+    twisted_one_table_margin hd ho hQ hc
+  have dist : Γ ⊢[PRAAx] le (num 64 * q * absd (V.pos + S * U.neg) (V.neg + S * U.pos)) (pw two (K + r)) :=
+    twisted_one_later_table_enclosure_unit r hd ho hQ hc hM
+  have side := AbsDiff.le_absd_r (Γ := Γ) (V.pos + S * U.neg) (V.neg + S * U.pos)
+  have scale : Γ ⊢[PRAAx] pw two (K + r) ≐ S * pw two K := (pw_add two K r).eqTrans (mul_comm _ _)
+  ipra_le 𝔞 S * sl fixed + 64 * 𝔞 q * sl side + sl dist with 23 * natEq scale
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH

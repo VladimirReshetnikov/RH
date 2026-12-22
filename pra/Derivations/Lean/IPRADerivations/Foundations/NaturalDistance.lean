@@ -33,6 +33,12 @@ theorem absd_cross (PM MM PN MN : PTm k) :
   · exact (absd_congr (add_comm _ _) (add_comm _ _)).eqTrans (absd_shift_eq PN MN MM)
   · exact (add_comm _ _).eqTrans (congrAdd (absd_shift_eq PM MM MN) (absd_symm _ _))
 
+/-- Triangle inequality for the distances between three signed pairs. -/
+theorem absd_pair_triangle (a b c d e f : PTm k) :
+    Γ ⊢[PRAAx] le (absd (a + f) (b + e)) (absd (a + d) (b + c) + absd (c + f) (d + e)) :=
+  le_congr ((absd_congr (by ipra_ring) (by ipra_ring)).eqTrans (absd_shift_eq (a + f) (b + e) (c + d)))
+    (.eqRefl _) (absd_add (a + d) (c + f) (b + c) (d + e))
+
 /-- Use any upper bound on `|u − v|` as the error term. -/
 theorem absd_cross_le {PM MM PN MN B : PTm k} (h : Γ ⊢[PRAAx] le (absd (PM + MN) (MM + PN)) B) :
     Γ ⊢[PRAAx] le (absd PN MN) (absd PM MM + B) :=

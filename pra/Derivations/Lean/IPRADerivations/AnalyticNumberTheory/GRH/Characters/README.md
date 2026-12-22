@@ -72,6 +72,11 @@ at `N+1` when the first `N` terms have been summed. The
 [residual certificate](../Certificates/Reports/CertifiedLowerBound.lean)
 uses this same count at all later truncations.
 
+The [one-sided rounding bound](../../DirichletCharacters/DyadicCharacterWindows.lean)
+and the tail bound each cost at most `1/(128q)` for the principal twist.
+Consequently [later observations at one](Arithmetic/TwistedEvaluatorOneEnclosure.lean)
+retain a signed margin of `22/(64q)`.
+
 See [dyadic averaging](../../DirichletCharacters/DyadicCharacterIntervals.lean),
 [reduction to one period](../../DirichletCharacters/DyadicCharacterPrefix.lean)
 and [reflection](../../DirichletCharacters/DyadicCharacterReflection.lean) for
