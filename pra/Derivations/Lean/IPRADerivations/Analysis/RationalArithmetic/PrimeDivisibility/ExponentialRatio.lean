@@ -14,7 +14,7 @@ namespace LeanProofs.IPRA.Analysis.ExponentialScalar
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory
 open ExponentialScales (factorialCost subst_factorialCost)
-open LeanProofs.IPRA.Combinatorics.KummerDigits (legendre_sum)
+open LeanProofs.IPRA.Combinatorics.KummerDigits (val_fact_le)
 open Primes (prime)
 open Valuation (val)
 open RationalPrimeDivisibility
@@ -31,10 +31,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 theorem divisor_cost_double (p L : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
     Γ ⊢[PRAAx] le (val p (divisor p L)) (L + L) := by
   ipra_rw [divisor_value p L hp]
-  apply add_le_add_left L
-  have low := Common.one_le_monus_of_lt _ _ hp.andE₁
-  refine le_trans (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right _ low)) ?_
-  exact le_congr (.eqRefl _) (legendre_sum hp L) (le_add_left _ _)
+  exact add_le_add_left L (val_fact_le p L hp)
 
 /-- Clear only the exponential denominator. The local numerator still
 contains the full power of the parameter. -/

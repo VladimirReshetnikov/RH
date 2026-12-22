@@ -15,7 +15,7 @@ open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime fact_pos)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val)
 open LeanProofs.IPRA.AnalyticNumberTheory.ValuationMul (val_mul)
-open LeanProofs.IPRA.Combinatorics.KummerDigits (legendre_sum)
+open LeanProofs.IPRA.Combinatorics.KummerDigits (mul_val_fact_le)
 open Products (fact)
 open RationalPrimeValuation (val_prime_power)
 open RationalFactorialIntegral (change_factor)
@@ -35,13 +35,8 @@ theorem positive (p d : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
 
 theorem factorial_half (p d : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (h3 : Γ ⊢[PRAAx] le (succ two) p) :
-    Γ ⊢[PRAAx] le (val p (fact d)) (quo d two) := by
-  have width : Γ ⊢[PRAAx] le two (monus p one) := by
-    apply le_of_add_le_add_right (c := one)
-    exact le_congr (by ipra_ring) ((eq_add_of_le (le_trans Common.one_le_two hp.andE₁)).eqTrans (add_comm _ _)) h3
-  apply Division.le_quo_of_mul_le (.eqRefl two)
-  exact le_trans (mul_le_mul_right _ width)
-    (le_congr (.eqRefl _) (legendre_sum hp d) (le_add_left _ _))
+    Γ ⊢[PRAAx] le (val p (fact d)) (quo d two) :=
+  Division.le_quo_of_mul_le (.eqRefl two) (mul_val_fact_le p d two hp h3)
 
 theorem quadratic_bound (p d : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (h3 : Γ ⊢[PRAAx] le (succ two) p) :

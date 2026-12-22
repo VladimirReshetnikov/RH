@@ -17,7 +17,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime fact_pos)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val)
 open LeanProofs.IPRA.AnalyticNumberTheory.ValuationMul (val_congr val_one)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_ofNat)
-open LeanProofs.IPRA.Combinatorics.KummerDigits (legendre_sum)
+open LeanProofs.IPRA.Combinatorics.KummerDigits (val_fact_le)
 open Products (fact)
 open RationalPrimeValuation (nonzero value value_of_representation value_multiply val_prime_power)
 open RationalArithmetic (multiply multiply_guard)
@@ -57,10 +57,8 @@ theorem change_factor (p a b x : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     ZT.toZ_eq t.andE₂ + ZT.toZ_eq v.andE₂ - ZT.toZ_eq s.andE₂ - ZT.toZ_eq u.andE₂
 
 theorem factorial_bound (p d : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
-    Γ ⊢[PRAAx] le (val p (fact d)) d := by
-  have h := mul_le_mul_right (val p (fact d)) (Common.one_le_monus_of_lt _ _ hp.andE₁)
-  exact le_trans (le_congr (one_mul _) (.eqRefl _) h)
-    (le_congr (.eqRefl _) (legendre_sum hp d) (le_add_left _ _))
+    Γ ⊢[PRAAx] le (val p (fact d)) d :=
+  val_fact_le p d hp
 
 theorem factorial_clear (p d k x : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hk : Γ ⊢[PRAAx] le (val p (fact d)) k)
