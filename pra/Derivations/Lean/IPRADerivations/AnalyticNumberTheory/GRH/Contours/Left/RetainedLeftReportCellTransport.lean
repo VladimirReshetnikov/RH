@@ -50,7 +50,7 @@ def reportIndex (F j U : PTm n) (top : Bool) : PTm n :=
 
 @[simp] theorem subst_rowMagnitude {m : ℕ} (σ : Fin n → PTm m) (j U : PTm n) (top : Bool) :
     Syn.subst σ (rowMagnitude j U top) = rowMagnitude (Syn.subst σ j) (Syn.subst σ U) top := by
-  cases top <;> simp only [rowMagnitude, Bool.false_eq_true, if_false, if_true, PTm.subst_monus]
+  cases top <;> simp only [rowMagnitude, Bool.false_eq_true, ite_false, ite_true, PTm.subst_monus]
 
 ipra_subst reportIndex [subst_rowMagnitude, quo, PTm.subst_pred]
 
@@ -89,19 +89,11 @@ private theorem closed_cell (x D B : PTm n)
     Γ ⊢[PRAAx] lt i B ⋏ le (D*i) x ⋏ le x (D*i+D) := by
   let i := quo (pred x) D
   have prod : Γ ⊢[PRAAx] le one (D*B) := by ipra_pos
-  have bounds : Γ ⊢[PRAAx] lt (pred x) (D*B) ⋏ le (pred x) x ⋏ le x (succ (pred x)) := by
-    refine .orE (zero_or_succ x) ?_ ?_
-    · have z : (x ≐ zero) :: Γ ⊢[PRAAx] x ≐ zero := .hyp0
-      have pd := (congrPred z).eqTrans pred_zero
-      exact .andI (lt_congr pd.eqSymm (.eqRefl _) prod.wk)
-        (.andI (by ipra_le! with [pd, z]) (by ipra_le! with [pd, z]))
-    · have s : (x ≐ succ (pred x)) :: Γ ⊢[PRAAx] x ≐ succ (pred x) := .hyp0
-      exact .andI (le_trans (Common.pred_lt s) hx.wk) (.andI (by ipra_le! with [s]) (by ipra_le! with [s]))
   have pos := Common.pos_of_one_le hD
   have div := div_mod_at (x := pred x) pos
   have next : Γ ⊢[PRAAx] le (succ (pred x)) (D*i+D) := by ipra_le! with [div.andE₁, div.andE₂]
-  exact .andI (Division.quo_lt_of_lt_mul pos bounds.andE₁)
-    (.andI (le_trans (Division.mul_quo_le pos) bounds.andE₂.andE₁) (le_trans bounds.andE₂.andE₂ next))
+  exact .andI (Division.quo_lt_of_lt_mul pos (Common.pred_lt_of_le prod hx))
+    (.andI (le_trans (Division.mul_quo_le pos) (Common.predecessor_le x)) (le_trans (Common.le_succ_pred x) next))
 
 /-- The magnitude of the literal ordinate lies in the closed unit bin used
 by its report-node quotient. Express both endpoints in the refined mesh
@@ -180,13 +172,13 @@ private theorem signed_gap (j U m W D : PTm n) (top : Bool)
     (lo : Γ ⊢[PRAAx] le W m) (hi : Γ ⊢[PRAAx] le m (W+D)) :
     Γ ⊢[PRAAx] le (ad (j+(if top then zero else W)) (U+(if top then W else zero))) D := by
   cases top
-  · simp only [Bool.false_eq_true, if_false]
+  · simp only [Bool.false_eq_true, ite_false]
     have height : Γ ⊢[PRAAx] U ≐ j+m :=
       (eq_add_of_le side).eqTrans (congrAdd (.eqRefl j) hm.eqSymm)
     refine ad_le_of₁ ?_ ?_
     · ipra_le! with [height, lo]
     · ipra_le! with [height, hi]
-  · simp only [if_true]
+  · simp only [ite_true]
     have height : Γ ⊢[PRAAx] j ≐ U+m :=
       (eq_add_of_le side).eqTrans (congrAdd (.eqRefl U) hm.eqSymm)
     refine ad_le_of₂ ?_ ?_

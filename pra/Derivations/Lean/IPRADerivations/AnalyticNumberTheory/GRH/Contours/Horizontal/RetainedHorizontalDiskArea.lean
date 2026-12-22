@@ -47,16 +47,6 @@ private theorem mask_matrix_at (A : PTm 3) (B : PTm 2) (i j x y : PTm n) :
   exact congrMul (congrInst2 B (.eqRefl _) (fst_pair x y))
     (congrInst3 A (.eqRefl _) (.eqRefl _) (snd_pair x y))
 
-private theorem row_at (A : PTm 3) (i j x : PTm n) :
-    Γ ⊢[PRAAx] inst2 (rowB A) j (pairT i x) ≐ inst3 A i j x := by
-  rw [inst2_rowB]
-  exact congrInst3 A (fst_pair i x) (.eqRefl j) (snd_pair i x)
-
-private theorem col_at (A : PTm 3) (i j x : PTm n) :
-    Γ ⊢[PRAAx] inst2 (colB A) i (pairT j x) ≐ inst3 A i j x := by
-  rw [inst2_colB]
-  exact congrInst3 A (.eqRefl i) (fst_pair j x) (snd_pair j x)
-
 /-- A fixed column mask factors out after summing the column. -/
 private theorem mask_column_sum (A : PTm 3) (B : PTm 2) (j I x y : PTm n) :
     Γ ⊢[PRAAx] inst2 (pB (maskMatrix A B)) j (pairT I (pairT x y)) ≐
@@ -67,10 +57,10 @@ private theorem mask_column_sum (A : PTm 3) (B : PTm 2) (j I x y : PTm n) :
     (congrMul (.eqRefl _) (pB_at A j I y).eqSymm)
   let sh (t : PTm n) := Syn.shift t
   let Δ := lt (var 0) (sh I) :: Γ.map Fm.shift
-  have read := (col_at (Γ := Δ) (maskMatrix A B) (var 0) (sh j) (pairT (sh x) (sh y))).eqTrans
+  have read := (Fubini.col_pt (Γ := Δ) (maskMatrix A B) (var 0) (sh j) (pairT (sh x) (sh y))).eqTrans
     (mask_matrix_at A B (var 0) (sh j) (sh x) (sh y))
   simpa only [sh, Δ, Syn.shift, subst_pairT, subst_inst2] using
-    read.eqTrans (congrMul (.eqRefl _) (col_at A (var 0) (sh j) (sh y)).eqSymm)
+    read.eqTrans (congrMul (.eqRefl _) (Fubini.col_pt A (var 0) (sh j) (sh y)).eqSymm)
 
 private def nodeTable (top : Bool) : PTm 3 :=
   let x := sndT (var 2)
@@ -115,10 +105,10 @@ private theorem node_column_eq_height (J R b k : PTm n) (top : Bool) :
     ((oB_at D b Q (poleData J R (entry R k))).eqSymm.eqTrans (height_at J R b k top).eqSymm)
   let sh (t : PTm n) := Syn.shift t
   let Δ := lt (var 0) (sh Q) :: Γ.map Fm.shift
-  have left := (col_at (Γ := Δ) A (var 0) (sh k) (pairT (sh b) (pairT (sh J) (sh R)))).eqTrans
+  have left := (Fubini.col_pt (Γ := Δ) A (var 0) (sh k) (pairT (sh b) (pairT (sh J) (sh R)))).eqTrans
     (node_at (sh J) (sh R) (sh b) (var 0) (sh k) top)
   let r := entry (sh R) (sh k)
-  have right := (row_at (Γ := Δ) D (sh b) (var 0) (poleData (sh J) (sh R) r)).eqTrans
+  have right := (Fubini.row_pt (Γ := Δ) D (sh b) (var 0) (poleData (sh J) (sh R) r)).eqTrans
     (pole_matrix_at (sh J) (sh R) r (sh b) (var 0) top)
   simpa only [sh, Δ, r, Syn.shift, subst_pairT, subst_poleData, subst_entry] using left.eqTrans right.eqSymm
 
@@ -134,7 +124,7 @@ private theorem height_column_eq_grid (J R k : PTm n) (top : Bool) :
     (pairT (quadratureCount R) (poleData J R (entry R k))) N (.allI (.impI ?_))
   let sh (t : PTm n) := Syn.shift t
   let Δ := lt (var 0) (sh N) :: Γ.map Fm.shift
-  have read := (col_at (Γ := Δ) A (var 0) (sh k) (pairT (sh J) (sh R))).eqTrans
+  have read := (Fubini.col_pt (Γ := Δ) A (var 0) (sh k) (pairT (sh J) (sh R))).eqTrans
     (height_at (sh J) (sh R) (var 0) (sh k) top)
   simpa only [sh, Δ, Syn.shift, subst_pairT, subst_poleData, subst_entry, subst_quadratureCount] using read
 
@@ -157,7 +147,7 @@ private theorem literal_row_eq_node_row (J R a b i : PTm n) (top : Bool) :
   let Y := pairT (sh b) (pairT (sh J) (sh R))
   have left := row_body_at (Γ := Δ) (sh J) (sh R) (sh a) (valueRounding (sh R))
     (reportPoint (sh J) (sh R) (sh b) (quadratureCount (sh R)) (sh i) top) j top
-  have right := (row_at (Γ := Δ) (maskMatrix A B) (sh i) j (pairT X Y)).eqTrans
+  have right := (Fubini.row_pt (Γ := Δ) (maskMatrix A B) (sh i) j (pairT X Y)).eqTrans
     ((mask_matrix_at A B (sh i) j X Y).eqTrans
       (congrMul (count_body_at (sh J) (sh R) (sh a) j top) (node_at (sh J) (sh R) (sh b) (sh i) j top)))
   simpa only [A, B, x, y, X, Y, sh, Δ, j, Syn.shift, subst_pairT, subst_diskData,
@@ -199,7 +189,7 @@ private theorem literal_side_eq_height_row (J R a b : PTm n) (top : Bool) :
   let Y := pairT (sh J) (sh R)
   have left := (mask_column_sum (Γ := Δ) A B (var 0) (quadratureCount (sh R)) X (pairT (sh b) Y)).eqTrans
     (congrMul (.eqRefl _) (node_column_eq_height (sh J) (sh R) (sh b) (var 0) top))
-  have right := (row_at (Γ := Δ) M (sh b) (var 0) (pairT X Y)).eqTrans
+  have right := (Fubini.row_pt (Γ := Δ) M (sh b) (var 0) (pairT X Y)).eqTrans
     (mask_matrix_at H B (sh b) (var 0) X Y)
   simpa only [A, H, B, x, y, z, X, Y, sh, Δ, Q, L, M, Syn.shift, subst_pairT,
     subst_diskData, subst_quadratureCount] using left.eqTrans right.eqSymm

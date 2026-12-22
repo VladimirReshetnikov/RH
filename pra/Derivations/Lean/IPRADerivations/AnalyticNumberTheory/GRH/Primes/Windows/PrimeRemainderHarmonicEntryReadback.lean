@@ -118,16 +118,6 @@ private theorem fraction_real (v F : PTm n) (hF : Γ ⊢[PRAAx] le one F) :
   (fst_pair _ _).eqTrans (RationalNormalForm.normalize_fixed_point _
     (RationalNormalForm.normalize_well_formed _ _ hF))
 
-private theorem predecessor_bounds (j : PTm n) :
-    Γ ⊢[PRAAx] le (pred j) j ⋏ le j (succ (pred j)) := by
-  refine .orE (zero_or_succ j) ?_ ?_
-  · have h : ((j ≐ zero) :: Γ) ⊢[PRAAx] j ≐ zero := Prf.hyp0
-    have before := (congrPred h).eqTrans pred_zero
-    exact .andI (le_congr before.eqSymm h.eqSymm (le_refl zero))
-      (le_congr h.eqSymm (.eqRefl _) (zero_le _))
-  · have h : ((j ≐ succ (pred j)) :: Γ) ⊢[PRAAx] j ≐ succ (pred j) := Prf.hyp0
-    exact .andI (le_of_lt (Common.pred_lt h)) (le_congr h.eqSymm (.eqRefl _) (le_refl _))
-
 /-- The sampled log of a prime power differs from the actual integer
 slope at its entry row by at most one geometric step plus the explicit
 same-clock evaluation error. Both contributions are on a common denominator. -/
@@ -154,7 +144,6 @@ theorem prime_entry_harmonic_slope_error (grid : Grid) (horizonTerm p : PTm 1) (
   have hF : Γ ⊢[PRAAx] le one F := factorial_positive L
   have hU : Γ ⊢[PRAAx] le one U := GaussianCoefficientNameBounds.unit_positive l
   have bracket := prime_entry_harmonic_slope_bracket grid horizonTerm p x l L hS hp hj hL
-  have edge := predecessor_bounds (Γ := Γ) j
   have hM : Γ ⊢[PRAAx] le one (mesh l) := GammaEulerConstantName.mesh_positive (clock l)
   have hSufficient : Γ ⊢[PRAAx] le (mesh l*succ s) L :=
     le_trans (RationalHarmonicInterval.left_horizon (succ s) s (mesh l)) hL
@@ -164,7 +153,7 @@ theorem prime_entry_harmonic_slope_error (grid : Grid) (horizonTerm p : PTm 1) (
     have budget := Common.add_le_add (le_refl (s*(pred j*C))) gridSlope
     have succValue : Γ ⊢[PRAAx] s*(succ (pred j)*C) ≐ s*(pred j*C)+s*C := by ipra_ring
     exact le_trans
-      (le_congr (.eqRefl _) succValue (mul_le_mul_left s (mul_le_mul_right C edge.andE₂)))
+      (le_congr (.eqRefl _) succValue (mul_le_mul_left s (mul_le_mul_right C (Common.le_succ_pred j))))
       budget
   have stepOrder : Γ ⊢[PRAAx] upper (f j) (f (pred j)) E s := by
     have e := natEq (eq_add_of_le step)
@@ -180,7 +169,7 @@ theorem prime_entry_harmonic_slope_error (grid : Grid) (horizonTerm p : PTm 1) (
   have after : Γ ⊢[PRAAx] upper log (f j) err U :=
     upper_congr (.eqRefl _) (fraction_real (j*C) F hF) (.eqRefl _) (.eqRefl _) bracket.andE₂
   have earlierError : Γ ⊢[PRAAx] le lowErr err :=
-    add_le_add_left two (mul_le_mul_left two (mul_le_mul_left E edge.andE₁))
+    add_le_add_left two (mul_le_mul_left two (mul_le_mul_left E (Common.predecessor_le j)))
   have before' : Γ ⊢[PRAAx] upper (f (pred j)) log err U :=
     RationalValueBounds.upper_mono _ _ _ _ _ _ hU before (mul_le_mul_right U earlierError)
   have forward : Γ ⊢[PRAAx] upper (f j) log payment (s*U) :=

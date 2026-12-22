@@ -52,16 +52,11 @@ private theorem block_succ (K a b : PTm 3) (L i j y r : PTm n) :
     Matrix.cons_val_zero,Matrix.cons_val_one]
   ipra_pair_simp using [subst_inst3,subst_pairT]
 
-private theorem row_at (F : PTm 3) (i j x : PTm n) :
-    Γ ⊢[PRAAx] inst2 (rowB F) j (pairT i x) ≐ inst3 F i j x := by
-  rw [inst2_rowB]
-  exact congrInst3 _ (fst_pair _ _) (.eqRefl _) (snd_pair _ _)
-
 private theorem row_zero (K a b : PTm 3) (i N y r : PTm n) :
     Γ ⊢[PRAAx] inst2 (oB (block K a b)) i (pairT N (pairT zero (pairT y r))) ≐ zero := by
   refine (oB_at _ _ _ _).eqTrans ?_
   ipra_sum_lin on N [_hj]
-  exact (row_at _ _ _ _).eqTrans ((block_at _ _ _ _ _ _ _ _).eqTrans (sum_zero _ _))
+  exact (Fubini.row_pt _ _ _ _).eqTrans ((block_at _ _ _ _ _ _ _ _).eqTrans (sum_zero _ _))
 
 private theorem row_succ (K a b : PTm 3) (i N L y r : PTm n) :
     Γ ⊢[PRAAx] inst2 (oB (block K a b)) i (pairT N (pairT (succ L) (pairT y r))) ≐
@@ -69,7 +64,7 @@ private theorem row_succ (K a b : PTm 3) (i N L y r : PTm n) :
       inst2 (oB (cells K (rowB a) (rowB b))) i (pairT N (pairT y (pairT L r))) := by
   refine (oB_at _ _ _ _).eqTrans (Prf.eqTrans ?_ (congrAdd (oB_at _ _ _ _) (oB_at _ _ _ _)).eqSymm)
   ipra_sum_lin on N [_hj]
-  refine (row_at _ _ _ _).eqTrans (Prf.eqTrans ?_ (congrAdd (row_at _ _ _ _) (row_at _ _ _ _)).eqSymm)
+  refine (Fubini.row_pt _ _ _ _).eqTrans (Prf.eqTrans ?_ (congrAdd (Fubini.row_pt _ _ _ _) (Fubini.row_pt _ _ _ _)).eqSymm)
   exact block_succ _ _ _ _ _ _ _ _
 
 private def total (K a b : PTm 3) (N L y r : PTm n) :=
@@ -136,8 +131,8 @@ private theorem part_succ (K a b : PTm 3) (L i j y r : PTm n) :
     Γ ⊢[PRAAx] part K a b (succ L) i j y r ≐ part K a b L i j y r +
       inst3 a L i r * (inst3 b L j r * inst3 K i j y) := by
   refine (block_succ _ _ _ _ _ _ _ _).eqTrans (congrAdd (.eqRefl _) ?_)
-  exact (cells_at _ _ _ _ _ _ _).eqTrans (congrMul (row_at _ _ _ _)
-    (congrMul (row_at _ _ _ _) (.eqRefl _)))
+  exact (cells_at _ _ _ _ _ _ _).eqTrans (congrMul (Fubini.row_pt _ _ _ _)
+    (congrMul (Fubini.row_pt _ _ _ _) (.eqRefl _)))
 
 private theorem subst_expansion {m : ℕ} (σ : Fin n → PTm m) (K : PTm 3) (A : ZB3)
     (L i j y r : PTm n) :
@@ -195,8 +190,8 @@ private theorem row_equality (A B : ZB3) (K : PTm 3) (N L y r z i : PTm n)
   refine (congrAdd (oB_at _ _ _ _) (congrAdd (oB_at _ _ _ _) (oB_at _ _ _ _))).eqTrans ?_
   refine Prf.eqTrans ?_ (congrAdd (congrAdd (oB_at _ _ _ _) (oB_at _ _ _ _)) (oB_at _ _ _ _)).eqSymm
   ipra_sum_lin on N [hj]
-  refine (congrAdd (row_at _ _ _ _) (congrAdd (row_at _ _ _ _) (row_at _ _ _ _))).eqTrans ?_
-  refine Prf.eqTrans ?_ (congrAdd (congrAdd (row_at _ _ _ _) (row_at _ _ _ _)) (row_at _ _ _ _)).eqSymm
+  refine (congrAdd (Fubini.row_pt _ _ _ _) (congrAdd (Fubini.row_pt _ _ _ _) (Fubini.row_pt _ _ _ _))).eqTrans ?_
+  refine Prf.eqTrans ?_ (congrAdd (congrAdd (Fubini.row_pt _ _ _ _) (Fubini.row_pt _ _ _ _)) (Fubini.row_pt _ _ _ _)).eqSymm
   ipra_scope j sh Δ shifting [L,i,y,r,z]
   have e := h.allOpen.wk.impE hj
   exact ZT.derive (u := entry B i' j z') (v := expansion K A L' i' j y' r')
