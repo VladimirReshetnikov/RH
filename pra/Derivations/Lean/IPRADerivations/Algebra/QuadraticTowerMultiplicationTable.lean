@@ -238,11 +238,11 @@ ipra_subst computedBe
 ipra_subst computedBed
 ipra_subst operands
 theorem table_program_at (h B D : PTm n) : Γ ⊢[PRAAx] ap3 tableF h B D ≐ table h B D := by
-  simpa [tableF,ap3] using toPR_eq (Γ := Γ) (table (var 0) (var 1) (var 2) : PTm 3) ![h,B,D]
+  ipra_eval [tableF]
 theorem query_program_at (h B D A C : PTm n) : Γ ⊢[PRAAx] PTm.app queryF ![h,B,D,A,C] ≐ query h B D A C := by
-  simpa [queryF] using toPR_eq (Γ := Γ) (query (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5) ![h,B,D,A,C]
+  ipra_eval [queryF]
 theorem operands_program_at (h B D A C : PTm n) : Γ ⊢[PRAAx] PTm.app operandsF ![h,B,D,A,C] ≐ operands h B D A C := by
-  simpa [operandsF] using toPR_eq (Γ := Γ) (operands (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5) ![h,B,D,A,C]
+  ipra_eval [operandsF]
 theorem returned_be (h B D A C : PTm n) : Γ ⊢[PRAAx] fstT (PTm.app operandsF ![h,B,D,A,C]) ≐ computedBe h B D A C :=
   (operands_program_at _ _ _ _ _).fstE
 theorem returned_bed (h B D A C : PTm n) : Γ ⊢[PRAAx] sndT (PTm.app operandsF ![h,B,D,A,C]) ≐

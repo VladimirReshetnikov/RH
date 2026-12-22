@@ -118,7 +118,7 @@ theorem twice_then_add (h B : PTm n) : Γ ⊢[PRAAx]
 
 def pathF : PR 1 := PTm.toPR (path (var 0))
 theorem path_program_at (h : PTm n) : Γ ⊢[PRAAx] ap1 pathF h ≐ path h := by
-  simpa [pathF,ap1] using toPR_eq (Γ := Γ) (path (var 0) : PTm 1) ![h]
+  ipra_eval [pathF]
 
 theorem actual_multiplication_path_base_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] path (zero : PTm 0) ≐ one := path_zero
 theorem actual_multiplication_path_cost_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 1

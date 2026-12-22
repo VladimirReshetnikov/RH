@@ -210,11 +210,11 @@ ipra_subst output
 ipra_subst run
 
 theorem table_program_at (h B D : PTm n) : Γ ⊢[PRAAx] ap3 tableF h B D ≐ table h B D := by
-  simpa [tableF,ap3] using toPR_eq (Γ := Γ) (table (var 0) (var 1) (var 2) : PTm 3) ![h,B,D]
+  ipra_eval [tableF]
 theorem query_program_at (h B D A : PTm n) : Γ ⊢[PRAAx] PTm.app queryF ![h,B,D,A] ≐ query h B D A := by
-  simpa [queryF] using toPR_eq (Γ := Γ) (query (var 0) (var 1) (var 2) (var 3) : PTm 4) ![h,B,D,A]
+  ipra_eval [queryF]
 theorem program_at (h B D A : PTm n) : Γ ⊢[PRAAx] run h B D A ≐ output h B D A := by
-  simpa [run,outputF] using toPR_eq (Γ := Γ) (output (var 0) (var 1) (var 2) (var 3) : PTm 4) ![h,B,D,A]
+  ipra_eval [run, outputF]
 theorem returned_tag (h B D A : PTm n) : Γ ⊢[PRAAx] fstT (run h B D A) ≐ query h B D A :=
   (program_at _ _ _ _).fstE
 theorem returned_tail (h B D A : PTm n) : Γ ⊢[PRAAx] sndT (run h B D A) ≐ pairT (table h B D) (horizon h B) :=

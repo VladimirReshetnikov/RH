@@ -194,7 +194,7 @@ def run (t B : PTm n) : PTm n := ap2 budgetOutputF t B
 ipra_subst budgetOutput
 ipra_subst run
 theorem program_at (t B : PTm n) : Γ ⊢[PRAAx] run t B ≐ budgetOutput t B := by
-  simpa [run,budgetOutputF,ap2] using toPR_eq (Γ := Γ) (budgetOutput (var 0) (var 1) : PTm 2) ![t,B]
+  ipra_eval [run, budgetOutputF]
 theorem returned_growth (t B : PTm n) : Γ ⊢[PRAAx] fstT (run t B) ≐ growth t B :=
   (program_at _ _).fstE
 theorem returned_majorant (t B : PTm n) : Γ ⊢[PRAAx] fstT (sndT (run t B)) ≐ majorant t B :=

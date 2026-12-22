@@ -452,7 +452,7 @@ ipra_subst output
 ipra_subst run
 
 theorem program_at (h b D A C E : PTm n) : Γ ⊢[PRAAx] run h b D A C E ≐ output h b D A C E := by
-  simpa [run,outputF] using toPR_eq (Γ := Γ) (output (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : PTm 6) ![h,b,D,A,C,E]
+  ipra_eval [run, outputF]
 theorem returned_left (h b D A C E : PTm n) : Γ ⊢[PRAAx] fstT (run h b D A C E) ≐
     QuadraticTowerMultiplicationTable.query h (productHeight h b) D (QuadraticTowerMultiplicationTable.query h (productHeight h b) D A C) E :=
   (program_at _ _ _ _ _ _).fstE

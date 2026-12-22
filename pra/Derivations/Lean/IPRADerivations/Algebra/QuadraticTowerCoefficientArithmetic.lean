@@ -187,11 +187,11 @@ def run (h x y : PTm n) : PTm n := ap3 outputF h x y
 ipra_subst output
 ipra_subst run
 theorem add_program_at (h A B : PTm n) : Γ ⊢[PRAAx] ap3 addF h A B ≐ added h A B := by
-  simpa [addF,ap3] using toPR_eq (Γ := Γ) (added (var 0) (var 1) (var 2) : PTm 3) ![h,A,B]
+  ipra_eval [addF]
 theorem negative_program_at (h A : PTm n) : Γ ⊢[PRAAx] ap2 negativeF h A ≐ negated h A := by
-  simpa [negativeF,ap2] using toPR_eq (Γ := Γ) (negated (var 0) (var 1) : PTm 2) ![h,A]
+  ipra_eval [negativeF]
 theorem program_at (h x y : PTm n) : Γ ⊢[PRAAx] run h x y ≐ output h x y := by
-  simpa [run,outputF,ap3] using toPR_eq (Γ := Γ) (output (var 0) (var 1) (var 2) : PTm 3) ![h,x,y]
+  ipra_eval [run, outputF]
 theorem returned_add (h x y : PTm n) : Γ ⊢[PRAAx] fstT (run h x y) ≐ addNested h x y :=
   (program_at _ _ _).fstE
 theorem returned_negative (h x y : PTm n) : Γ ⊢[PRAAx] fstT (sndT (run h x y)) ≐ negativeNested h x :=

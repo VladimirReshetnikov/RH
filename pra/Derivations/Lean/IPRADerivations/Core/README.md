@@ -246,6 +246,24 @@ counter is a variable, establish its zero or successor form first.
 See the [regression tests](../Checks/Rec2TacticTests.lean) for both
 equations and an example with a remaining goal.
 
+## Evaluating a compiled program
+
+When `queryF` is defined by `PTm.toPR`, [`ipra_eval`](EvalTactics.lean)
+can instantiate its defining equation with the arguments on the left.
+The [quadratic tower sign table](../Algebra/QuadraticTowerSignTable.lean)
+includes this four-argument example.
+
+```lean
+theorem query_program_at (h B D A : PTm n) :
+    Γ ⊢[PRAAx] PTm.app queryF ![h,B,D,A] ≐ query h B D A := by
+  ipra_eval [queryF]
+```
+
+If `run` wraps the application of `outputF`, use
+`ipra_eval [run, outputF]`. The tactic reads the argument order from
+the application. The substitution law for the body must be available
+to the simplifier.
+
 ## Projections inside substitutions
 
 [`ipra_eval!`](EvalTactics.lean) also simplifies arguments passed to
