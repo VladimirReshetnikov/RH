@@ -1,4 +1,4 @@
-import IPRADerivations.Core.EuclidLemma
+import IPRADerivations.Core.Gcd
 import IPRADerivations.Core.BoundedSums
 
 /-!
@@ -14,7 +14,7 @@ The gcd of the entries `f(0, x), …, f(N − 1, x)` of a vector body `f`, by th
 * `gv_zero`, `gv_succ`: the recursion equations;
 * `gv_dvd_prefix`: `G(M + D) ∣ G(M)`;
 * `gv_dvd`: `G(N)` divides every entry `f(i)`, `i < N`;
-* `gv_greatest`: a positive common divisor of the entries divides `G(N)`;
+* `gv_greatest_all` shows that every common divisor of the entries divides `G(N)`, including zero.
 * `gv_eq_zero`: `G(N) = 0` forces every entry to vanish.
 -/
 
@@ -24,7 +24,7 @@ open_ipra
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}
 
-/-! ## Division by zero and divisibility with zero -/
+/-! ## Divisibility at zero -/
 
 export LeanProofs.IPRA.Division (rem_by_zero)
 export LeanProofs.IPRA (dvd_trans_all)
@@ -37,14 +37,7 @@ theorem dvd_zero_zero : Γ ⊢[PRAAx] dvd (zero : PTm k) zero := rem_zero _
 
 theorem dvd_zero_any (d : PTm k) : Γ ⊢[PRAAx] dvd d zero := rem_zero _
 
-/-- `gcd(a, b)` divides `a` and `b`, also when it is `0`. -/
-theorem gcd_dvd_all (a b : PTm k) : Γ ⊢[PRAAx] dvd (gcd a b) a ⋏ dvd (gcd a b) b := by
-  refine .orE (zero_or_succ (gcd a b)) ?_ (gcd_dvd_at Prf.hyp0)
-  have hg : ((gcd a b ≐ zero) :: Γ) ⊢[PRAAx] gcd a b ≐ zero := Prf.hyp0
-  have ha := gcd_eq_zero hg
-  have hb := Gcd.eq_zero_right hg
-  exact .andI (dvd_congr_left hg.eqSymm (dvd_congr ha.eqSymm dvd_zero_zero))
-    (dvd_congr_left hg.eqSymm (dvd_congr hb.eqSymm dvd_zero_zero))
+export LeanProofs.IPRA.Gcd (gcd_dvd_all)
 
 /-! ## The recursion -/
 
@@ -85,14 +78,20 @@ theorem gv_dvd (f : PTm 2) {i N x : PTm k} (h : Γ ⊢[PRAAx] lt i N) : Γ ⊢[P
   have s := dvd_congr_left (gv_succ f i x).eqSymm (Prf.andE₂ (gcd_dvd_all (Γ := Γ) (gv f i x) (inst2 f i x)))
   exact dvd_congr_left (congrAp2 _ eN (.eqRefl _)).eqSymm (dvd_trans_all p s)
 
+/-- Any common divisor of the entries divides `G(N)`. -/
+theorem gv_greatest_all (f : PTm 2) {d N x : PTm k}
+    (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶ dvd (Syn.shift d) (inst2 f (var 0) (Syn.shift x)))) :
+    Γ ⊢[PRAAx] dvd d (gv f N x) := by
+  ipra_qfind_upto N with (dvd (Syn.shift d) (gv f (var 0) (Syn.shift x)))
+  · exact dvd_congr (gv_zero f x).eqSymm (rem_zero d)
+  · exact dvd_congr (gv_succ f (var 0) (Syn.shift x)).eqSymm
+      (gcd_greatest_of_dvd Prf.hyp1 h.atBoundedStep)
+
 /-- A positive common divisor of the entries divides `G(N)`. -/
 theorem gv_greatest (f : PTm 2) {d' N x : PTm k}
     (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶ dvd (succ (Syn.shift d')) (inst2 f (var 0) (Syn.shift x)))) :
-    Γ ⊢[PRAAx] dvd (succ d') (gv f N x) := by
-  ipra_qfind_upto N with (dvd (succ (Syn.shift d')) (gv f (var 0) (Syn.shift x)))
-  · exact dvd_congr (gv_zero f x).eqSymm (dvd_zero d')
-  · exact dvd_congr (gv_succ f (var 0) (Syn.shift x)).eqSymm
-      (gcd_greatest_at Prf.hyp1 h.atBoundedStep)
+    Γ ⊢[PRAAx] dvd (succ d') (gv f N x) :=
+  gv_greatest_all f (d := succ d') (by simpa [Syn.shift] using h)
 
 /-- `G(N) = 0` forces `f(i) = 0` for `i < N`. -/
 theorem gv_eq_zero (f : PTm 2) {i N x : PTm k} (h0 : Γ ⊢[PRAAx] gv f N x ≐ zero) (h : Γ ⊢[PRAAx] lt i N) :

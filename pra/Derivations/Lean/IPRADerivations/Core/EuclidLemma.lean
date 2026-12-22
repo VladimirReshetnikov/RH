@@ -9,8 +9,8 @@ import IPRADerivations.AnalyticNumberTheory.Primes.Elementary.Primes
 Bézout's identity `1 + v a = u p` (or `1 + u p = v a`), multiplied by `b`, exhibits
 `b` as a difference of multiples of `p`.
 
-Also derived, under arbitrary hypotheses: the gcd theorems of `Core.Gcd` and Bézout's
-identity at arbitrary terms, the vanishing of both inputs when the gcd is zero, and `d ∣ x, x ≥ 1 → d ≤ x`.
+The gcd laws at arbitrary terms are in `Core.Gcd`. Here we instantiate
+Bézout’s identity and use it to prove Euclid’s lemma.
 -/
 
 set_option linter.unusedSimpArgs false
@@ -26,40 +26,7 @@ open LeanProofs.IPRA.PTm (num monus pred)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-/-! ## The gcd theorems at arbitrary terms -/
-
-theorem common_at (a b d' k : PTm n) :
-    Γ ⊢[PRAAx] ((dvd (succ d') a ⋏ dvd (succ d') b) ⟶ (dvd (succ d') (ex k ![a, b]) ⋏ dvd (succ d') (ey k ![a, b]))) ⋏
-      ((dvd (succ d') (ex k ![a, b]) ⋏ dvd (succ d') (ey k ![a, b])) ⟶ (dvd (succ d') a ⋏ dvd (succ d') b)) := by
-  have h := inst (Γ := Γ) common_invariant (![k, a, b, d'] : Fin 4 → PTm n)
-  simp only [Fm.subst_and, Fm.subst_imp, Fm.subst_eq, subst_ap2, subst_ex2, subst_ey2,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-    Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons, ConciseIPRA.PTm.subst_succ,
-    ConciseIPRA.PTm.subst_zero] at h
-  exact h
-
-theorem terminates_at (a b : PTm n) : Γ ⊢[PRAAx] ey (succ b) ![a, b] ≐ zero := by
-  have h := inst (Γ := Γ) euclid_terminates (![a, b] : Fin 2 → PTm n)
-  simp only [Fm.subst_eq, subst_ey2, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.head_cons, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] at h
-  exact h
-
-theorem gcd_greatest_at {a b d' : PTm n} (ha : Γ ⊢[PRAAx] dvd (succ d') a) (hb : Γ ⊢[PRAAx] dvd (succ d') b) :
-    Γ ⊢[PRAAx] dvd (succ d') (gcd a b) :=
-  Prf.andE₁ (.impE (Prf.andE₁ (common_at a b d' (succ b))) (.andI ha hb))
-
-/-- A positive divisor of the gcd divides both inputs. -/
-theorem Gcd.divides_inputs {a b d : PTm n} (h : Γ ⊢[PRAAx] dvd (succ d) (gcd a b)) :
-    Γ ⊢[PRAAx] dvd (succ d) a ⋏ dvd (succ d) b :=
-  .impE (Prf.andE₂ (common_at a b d (succ b)))
-    (.andI h (dvd_congr (terminates_at a b).eqSymm (dvd_zero d)))
-
-theorem gcd_dvd_at {a b : PTm n} (hg : Γ ⊢[PRAAx] gcd a b ≐ succ (pred (gcd a b))) :
-    Γ ⊢[PRAAx] dvd (gcd a b) a ⋏ dvd (gcd a b) b := by
-  have hab := Gcd.divides_inputs (dvd_congr hg.eqSymm (dvd_self (pred (gcd a b))))
-  exact .andI ((congrAp2 remF (.eqRefl _) hg).eqTrans (Prf.andE₁ hab))
-    ((congrAp2 remF (.eqRefl _) hg).eqTrans (Prf.andE₂ hab))
-
+/-- Bézout’s identity at arbitrary terms. -/
 theorem bezout_at (a b : PTm n) :
     Γ ⊢[PRAAx] (gcd a b + Bezout.cur zero one (succ b) a b * b ≐ Bezout.cur one zero (succ b) a b * a) ⋎
       (gcd a b + Bezout.cur one zero (succ b) a b * a ≐ Bezout.cur zero one (succ b) a b * b) := by
@@ -69,60 +36,6 @@ theorem bezout_at (a b : PTm n) :
     Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
     Matrix.tail_cons, ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ] at h
   exact .orE h (.orI₁ (Prf.andE₁ (Prf.andE₂ Prf.hyp0))) (.orI₂ (Prf.andE₁ (Prf.andE₂ Prf.hyp0)))
-
-/-- `a mod (a + 1) = a`. -/
-theorem rem_self_succ (a : PTm n) : Γ ⊢[PRAAx] rem a (succ a) ≐ a :=
-  Prf.andE₂ (Division.div_mod_of_lt (.eqRefl (succ a)) (le_refl _))
-
-/-- `gcd(a, b) = 0 → a = 0`. -/
-theorem gcd_eq_zero {a b : PTm n} (h : Γ ⊢[PRAAx] gcd a b ≐ zero) : Γ ⊢[PRAAx] a ≐ zero :=
-  (rem_self_succ a).eqSymm.eqTrans (Gcd.divides_inputs (dvd_congr h.eqSymm (dvd_zero a))).andE₁
-
-/-- A zero gcd forces the second input to vanish as well. -/
-theorem Gcd.eq_zero_right {a b : PTm n} (h : Γ ⊢[PRAAx] gcd a b ≐ zero) : Γ ⊢[PRAAx] b ≐ zero :=
-  (rem_self_succ b).eqSymm.eqTrans (Gcd.divides_inputs (dvd_congr h.eqSymm (dvd_zero b))).andE₂
-
-/-- A positive second input forces a positive gcd. -/
-theorem Gcd.gcd_positive_of_right {a b : PTm n} (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) :
-    Γ ⊢[PRAAx] gcd a b ≐ succ (pred (gcd a b)) := by
-  refine .orE (zero_or_succ (gcd a b)) ?_ Prf.hyp0
-  exact succ_ne_zero' _ (hb.wk.eqSymm.eqTrans (Gcd.eq_zero_right Prf.hyp0))
-
-/-- `d ∣ x` with `x ≥ 1` gives `d ≤ x`. -/
-theorem dvd_le {d' x : PTm n} (h : Γ ⊢[PRAAx] dvd (succ d') x) (hx : Γ ⊢[PRAAx] x ≐ succ (pred x)) :
-    Γ ⊢[PRAAx] le (succ d') x := by
-  have e := eq_of_dvd h
-  refine .orE (zero_or_succ (quo x (succ d'))) ?_ ?_
-  · refine succ_ne_zero' _ (a := pred x) (hx.wk.eqSymm.eqTrans (e.wk.eqTrans ?_))
-    exact (congrMul (.eqRefl _) Prf.hyp0).eqTrans (mul_zero _)
-  · refine le_of_eq_add (d := succ d' * pred (quo x (succ d'))) (e.wk.eqTrans ?_)
-    exact (congrMul (.eqRefl _) Prf.hyp0).eqTrans (mul_succ _ _) |>.eqTrans (add_comm _ _)
-
-private theorem gcd_swap_of_zero {a b : PTm n} (h : Γ ⊢[PRAAx] gcd a b ≐ zero) :
-    Γ ⊢[PRAAx] gcd a b ≐ gcd b a :=
-  let e := (gcd_eq_zero h).eqTrans (Gcd.eq_zero_right h).eqSymm
-  Gcd.congrGcd e e.eqSymm
-
-private theorem gcd_le_swap {a b : PTm n} (h : Γ ⊢[PRAAx] gcd a b ≐ succ (pred (gcd a b)))
-    (k : Γ ⊢[PRAAx] gcd b a ≐ succ (pred (gcd b a))) : Γ ⊢[PRAAx] le (gcd a b) (gcd b a) :=
-  let hd := Gcd.divides_inputs (dvd_congr h.eqSymm (dvd_self (pred (gcd a b))))
-  le_congr h.eqSymm (.eqRefl _) (dvd_le (gcd_greatest_at hd.andE₂ hd.andE₁) k)
-
-/-- Swapping the inputs preserves their gcd, including at zero. -/
-theorem Gcd.gcd_comm (a b : PTm n) : Γ ⊢[PRAAx] gcd a b ≐ gcd b a :=
-  .orE (zero_or_succ (gcd a b)) (gcd_swap_of_zero Prf.hyp0)
-    (.orE (zero_or_succ (gcd b a)) (gcd_swap_of_zero Prf.hyp0).eqSymm
-      (le_antisymm (gcd_le_swap Prf.hyp1 Prf.hyp0) (gcd_le_swap Prf.hyp0 Prf.hyp1)))
-
-theorem Gcd.gcd_zero_left (b : PTm n) : Γ ⊢[PRAAx] gcd zero b ≐ b :=
-  (Gcd.gcd_comm zero b).eqTrans (Gcd.gcd_zero_right b)
-
-theorem Gcd.coprime_symm {a b : PTm n} (h : Γ ⊢[PRAAx] gcd a b ≐ one) : Γ ⊢[PRAAx] gcd b a ≐ one :=
-  (Gcd.gcd_comm b a).eqTrans h
-
-theorem Gcd.zero_not_coprime {b : PTm n} (hb : Γ ⊢[PRAAx] le two b) :
-    Γ ⊢[PRAAx] neg (gcd zero b ≐ one) :=
-  .impI (lt_irrefl one _ (le_congr (.eqRefl two) ((Gcd.gcd_zero_left b).eqSymm.eqTrans Prf.hyp0) hb.wk))
 
 /-! ## Euclid's lemma -/
 
@@ -136,10 +49,6 @@ theorem prime_eq_succ_succ {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) :
 theorem prime_eq_succ_pred {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) : Γ ⊢[PRAAx] p ≐ succ (pred p) :=
   (prime_eq_succ_succ hp).eqTrans
     (congrSucc ((pred_succ _).eqSymm.eqTrans (congrPred (prime_eq_succ_succ hp).eqSymm)))
-
-theorem dvd_congr_left {Δ : List (Fm PTm n)} {d d' x : PTm n} (h : Δ ⊢[PRAAx] d ≐ d')
-    (hx : Δ ⊢[PRAAx] dvd d x) : Δ ⊢[PRAAx] dvd d' x :=
-  (congrAp2 remF (.eqRefl _) h.eqSymm).eqTrans hx
 
 /-- A divisor at least two of a prime is the prime itself. -/
 theorem prime_eq_of_dvd {p d : PTm n} (hp : Γ ⊢[PRAAx] prime p)

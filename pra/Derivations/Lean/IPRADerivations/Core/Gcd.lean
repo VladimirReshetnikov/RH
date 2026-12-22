@@ -13,8 +13,8 @@ import IPRADerivations.Core.LinearCombination
 * the Euclidean algorithm as a simultaneous recursion
   `(x₀, y₀) = (a, b)`, `(x_{k+1}, y_{k+1}) = (y_k, x_k mod y_k)` if `y_k ≠ 0`, unchanged
   otherwise, with `y_{b+1} = 0`;
-* the gcd theorem for `g = gcd(a, b) = x_{b+1}`: every common divisor `d ≥ 1` of `a`
-  and `b` divides `g`, and if `g ≥ 1` then `g` divides `a` and `b`.
+* `Gcd.gcd_dvd_all` and `gcd_greatest_of_dvd` characterize the gcd by divisibility,
+  including at zero. Mutual divisibility gives equality by `dvd_antisymm`.
 -/
 
 set_option linter.unusedSimpArgs false
@@ -94,6 +94,16 @@ theorem dvd_add {d' x y : PTm n} (hx : Γ ⊢[PRAAx] dvd (succ d') x) (hy : Γ �
 
 theorem dvd_mul {d' x : PTm n} (c : PTm n) (hx : Γ ⊢[PRAAx] dvd (succ d') x) :
     Γ ⊢[PRAAx] dvd (succ d') (x * c) := dvd_mul_all c hx
+
+theorem dvd_congr_left {Δ : List (Fm PTm n)} {d d' x : PTm n} (h : Δ ⊢[PRAAx] d ≐ d')
+    (hx : Δ ⊢[PRAAx] dvd d x) : Δ ⊢[PRAAx] dvd d' x :=
+  (congrAp2 remF (.eqRefl _) h.eqSymm).eqTrans hx
+
+/-- Products preserve divisibility in both arguments, even at zero. -/
+theorem dvd_mul_pair {a b x y : PTm n} (ha : Γ ⊢[PRAAx] dvd a x) (hb : Γ ⊢[PRAAx] dvd b y) :
+    Γ ⊢[PRAAx] dvd (a * b) (x * y) :=
+  dvd_of_multiple (k := quo x a * quo y b)
+    ((congrMul (factor_of_dvd ha) (factor_of_dvd hb)).eqTrans (by ipra_ring))
 
 /-- Cancellation of a positive factor in `≤`. -/
 theorem mul_le_cancel {d' a b : PTm n} (h : Γ ⊢[PRAAx] le (succ d' * a) (succ d' * b)) :
@@ -297,46 +307,136 @@ theorem Gcd.shift_coprime {a b : PTm n} (h : Γ ⊢[PRAAx] gcd a b ≐ one) :
   simpa only [Syn.shift, Gcd.subst_gcd, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
     using Order.shift_eq h
 
+/-! ## The gcd theorems at arbitrary terms -/
+
+theorem common_at (a b d' k : PTm n) :
+    Γ ⊢[PRAAx] ((dvd (succ d') a ⋏ dvd (succ d') b) ⟶ (dvd (succ d') (ex k ![a, b]) ⋏ dvd (succ d') (ey k ![a, b]))) ⋏
+      ((dvd (succ d') (ex k ![a, b]) ⋏ dvd (succ d') (ey k ![a, b])) ⟶ (dvd (succ d') a ⋏ dvd (succ d') b)) := by
+  have h := inst (Γ := Γ) common_invariant (![k, a, b, d'] : Fin 4 → PTm n)
+  simp only [Fm.subst_and, Fm.subst_imp, Fm.subst_eq, subst_ap2, subst_ex2, subst_ey2,
+    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+    Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons, ConciseIPRA.PTm.subst_succ,
+    ConciseIPRA.PTm.subst_zero] at h
+  exact h
+
+theorem terminates_at (a b : PTm n) : Γ ⊢[PRAAx] ey (succ b) ![a, b] ≐ zero := by
+  have h := inst (Γ := Γ) euclid_terminates (![a, b] : Fin 2 → PTm n)
+  simp only [Fm.subst_eq, subst_ey2, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.head_cons, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] at h
+  exact h
+
+theorem gcd_greatest_at {a b d' : PTm n} (ha : Γ ⊢[PRAAx] dvd (succ d') a) (hb : Γ ⊢[PRAAx] dvd (succ d') b) :
+    Γ ⊢[PRAAx] dvd (succ d') (gcd a b) :=
+  Prf.andE₁ (.impE (Prf.andE₁ (common_at a b d' (succ b))) (.andI ha hb))
+
+/-- A positive divisor of the gcd divides both inputs. -/
+theorem Gcd.divides_inputs {a b d : PTm n} (h : Γ ⊢[PRAAx] dvd (succ d) (gcd a b)) :
+    Γ ⊢[PRAAx] dvd (succ d) a ⋏ dvd (succ d) b :=
+  .impE (Prf.andE₂ (common_at a b d (succ b)))
+    (.andI h (dvd_congr (terminates_at a b).eqSymm (dvd_zero d)))
+
+theorem gcd_dvd_at {a b : PTm n} (hg : Γ ⊢[PRAAx] gcd a b ≐ succ (pred (gcd a b))) :
+    Γ ⊢[PRAAx] dvd (gcd a b) a ⋏ dvd (gcd a b) b := by
+  have hab := Gcd.divides_inputs (dvd_congr hg.eqSymm (dvd_self (pred (gcd a b))))
+  exact .andI ((congrAp2 remF (.eqRefl _) hg).eqTrans (Prf.andE₁ hab))
+    ((congrAp2 remF (.eqRefl _) hg).eqTrans (Prf.andE₂ hab))
+
+/-- `a mod (a + 1) = a`. -/
+theorem rem_self_succ (a : PTm n) : Γ ⊢[PRAAx] rem a (succ a) ≐ a :=
+  Prf.andE₂ (Division.div_mod_of_lt (.eqRefl (succ a)) (le_refl _))
+
+/-- `gcd(a, b) = 0 → a = 0`. -/
+theorem gcd_eq_zero {a b : PTm n} (h : Γ ⊢[PRAAx] gcd a b ≐ zero) : Γ ⊢[PRAAx] a ≐ zero :=
+  (rem_self_succ a).eqSymm.eqTrans (Gcd.divides_inputs (dvd_congr h.eqSymm (dvd_zero a))).andE₁
+
+/-- A zero gcd forces the second input to vanish as well. -/
+theorem Gcd.eq_zero_right {a b : PTm n} (h : Γ ⊢[PRAAx] gcd a b ≐ zero) : Γ ⊢[PRAAx] b ≐ zero :=
+  (rem_self_succ b).eqSymm.eqTrans (Gcd.divides_inputs (dvd_congr h.eqSymm (dvd_zero b))).andE₂
+
+/-- A positive second input forces a positive gcd. -/
+theorem Gcd.gcd_positive_of_right {a b : PTm n} (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) :
+    Γ ⊢[PRAAx] gcd a b ≐ succ (pred (gcd a b)) := by
+  refine .orE (zero_or_succ (gcd a b)) ?_ Prf.hyp0
+  exact succ_ne_zero' _ (hb.wk.eqSymm.eqTrans (Gcd.eq_zero_right Prf.hyp0))
+
+/-- `d ∣ x` with `x ≥ 1` gives `d ≤ x`. -/
+theorem dvd_le_of_pos {d x : PTm n} (h : Γ ⊢[PRAAx] dvd d x) (hx : Γ ⊢[PRAAx] x ≐ succ (pred x)) :
+    Γ ⊢[PRAAx] le d x := by
+  have e := factor_of_dvd h
+  refine .orE (zero_or_succ (quo x d)) ?_ ?_
+  · refine succ_ne_zero' _ (a := pred x) (hx.wk.eqSymm.eqTrans (e.wk.eqTrans ?_))
+    exact (congrMul (.eqRefl _) Prf.hyp0).eqTrans (mul_zero _)
+  · refine le_of_eq_add (d := d * pred (quo x d)) (e.wk.eqTrans ?_)
+    exact (congrMul (.eqRefl _) Prf.hyp0).eqTrans (mul_succ _ _) |>.eqTrans (add_comm _ _)
+
+theorem dvd_le {d' x : PTm n} (h : Γ ⊢[PRAAx] dvd (succ d') x) (hx : Γ ⊢[PRAAx] x ≐ succ (pred x)) :
+    Γ ⊢[PRAAx] le (succ d') x :=
+  dvd_le_of_pos h hx
+
+/-- Mutual divisibility implies equality, including when either input is zero. -/
+theorem dvd_antisymm {a b : PTm n} (ha : Γ ⊢[PRAAx] dvd a b) (hb : Γ ⊢[PRAAx] dvd b a) :
+    Γ ⊢[PRAAx] a ≐ b := by
+  refine .orE (zero_or_succ a) ?_ (.orE (zero_or_succ b) ?_ ?_)
+  · exact Prf.hyp0.eqTrans ((factor_of_dvd ha.wk).eqTrans (mul_eq_zero_of_left Prf.hyp0)).eqSymm
+  · exact (factor_of_dvd hb.wk.wk).eqTrans ((mul_eq_zero_of_left Prf.hyp0).eqTrans Prf.hyp0.eqSymm)
+  · exact le_antisymm (dvd_le_of_pos ha.wk.wk Prf.hyp0) (dvd_le_of_pos hb.wk.wk Prf.hyp1)
+
+/-- The gcd divides both inputs, including at `gcd(0, 0)`. -/
+theorem Gcd.gcd_dvd_all {k : ℕ} {Γ : List (Fm PTm k)} (a b : PTm k) :
+    Γ ⊢[PRAAx] dvd (gcd a b) a ⋏ dvd (gcd a b) b := by
+  refine .orE (zero_or_succ (gcd a b)) ?_ (gcd_dvd_at Prf.hyp0)
+  exact .andI (dvd_congr (gcd_eq_zero Prf.hyp0).eqSymm (rem_zero _))
+    (dvd_congr (Gcd.eq_zero_right Prf.hyp0).eqSymm (rem_zero _))
+
+/-- Every common divisor divides the gcd. The zero case follows from `gcd(a, 0) = a`. -/
+theorem gcd_greatest_of_dvd {d a b : PTm n} (ha : Γ ⊢[PRAAx] dvd d a) (hb : Γ ⊢[PRAAx] dvd d b) :
+    Γ ⊢[PRAAx] dvd d (gcd a b) := by
+  refine .orE (zero_or_succ d) ?_ ?_
+  · have hd : (d ≐ zero) :: Γ ⊢[PRAAx] d ≐ zero := Prf.hyp0
+    have e := (Gcd.congrGcd (.eqRefl a) ((factor_of_dvd hb.wk).eqTrans (mul_eq_zero_of_left hd))).eqTrans
+      (Gcd.gcd_zero_right a)
+    exact dvd_congr e.eqSymm ha.wk
+  · exact dvd_congr_left Prf.hyp0.eqSymm
+      (gcd_greatest_at (dvd_congr_left Prf.hyp0 ha.wk) (dvd_congr_left Prf.hyp0 hb.wk))
+
+/-- Swapping the inputs preserves their gcd, including at zero. -/
+theorem Gcd.gcd_comm (a b : PTm n) : Γ ⊢[PRAAx] gcd a b ≐ gcd b a :=
+  let ab := Gcd.gcd_dvd_all (Γ := Γ) a b
+  let ba := Gcd.gcd_dvd_all (Γ := Γ) b a
+  dvd_antisymm (gcd_greatest_of_dvd ab.andE₂ ab.andE₁) (gcd_greatest_of_dvd ba.andE₂ ba.andE₁)
+
+/-- If `d` divides `a`, then `gcd(a, d) = d`. -/
+theorem Gcd.gcd_of_dvd {a d : PTm n} (h : Γ ⊢[PRAAx] dvd d a) : Γ ⊢[PRAAx] gcd a d ≐ d :=
+  dvd_antisymm (Gcd.gcd_dvd_all a d).andE₂ (gcd_greatest_of_dvd h (dvd_refl d))
+
+theorem Gcd.gcd_mul_right (d t : PTm n) : Γ ⊢[PRAAx] gcd (d*t) d ≐ d :=
+  Gcd.gcd_of_dvd (dvd_of_multiple (k := t) (.eqRefl _))
+
+theorem Gcd.gcd_zero_left (b : PTm n) : Γ ⊢[PRAAx] gcd zero b ≐ b :=
+  (Gcd.gcd_comm zero b).eqTrans (Gcd.gcd_zero_right b)
+
+theorem Gcd.coprime_symm {a b : PTm n} (h : Γ ⊢[PRAAx] gcd a b ≐ one) : Γ ⊢[PRAAx] gcd b a ≐ one :=
+  (Gcd.gcd_comm b a).eqTrans h
+
+theorem Gcd.zero_not_coprime {b : PTm n} (hb : Γ ⊢[PRAAx] lt one b) :
+    Γ ⊢[PRAAx] neg (gcd zero b ≐ one) :=
+  .impI (lt_irrefl one _ (lt_congr (.eqRefl one) ((Gcd.gcd_zero_left b).eqSymm.eqTrans Prf.hyp0) hb.wk))
+
 /-- Every common divisor `d = S d'` of `a` and `b` divides `gcd(a, b)`.
 Variables `0 = a`, `1 = b`, `2 = d'`. -/
 abbrev gcdGreatestFormula : Fm PTm 3 :=
   (dvd (succ (var 2)) (var 0) ⋏ dvd (succ (var 2)) (var 1)) ⟶ dvd (succ (var 2)) (gcd (var 0) (var 1))
 
-theorem gcd_greatest : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 3 gcdGreatestFormula := by
-  refine closeUniv 3 (.impI ?_)
-  have h := inst (Γ := [dvd (succ (var 2)) (var 0) ⋏ dvd (succ (var 2)) (var 1)]) common_invariant
-    (![succ (var 1), var 0, var 1, var 2] : Fin 4 → PTm 3)
-  simp only [Fm.subst_and, Fm.subst_imp, Fm.subst_eq, subst_ap2, subst_ex2, subst_ey2,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-    Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons, ConciseIPRA.PTm.subst_succ,
-    ConciseIPRA.PTm.subst_zero] at h
-  exact Prf.andE₁ (.impE (Prf.andE₁ h) Prf.hyp0)
+theorem gcd_greatest : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 3 gcdGreatestFormula :=
+  closeUniv 3 (.impI (gcd_greatest_at Prf.hyp0.andE₁ Prf.hyp0.andE₂))
 
 /-- If `gcd(a, b) ≥ 1` then it divides `a` and `b`. Variables `0 = a`, `1 = b`. -/
 abbrev gcdDividesFormula : Fm PTm 2 :=
   (gcd (var 0) (var 1) ≐ succ (pred (gcd (var 0) (var 1)))) ⟶
     (dvd (gcd (var 0) (var 1)) (var 0) ⋏ dvd (gcd (var 0) (var 1)) (var 1))
 
-theorem gcd_dvd : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 2 gcdDividesFormula := by
-  refine closeUniv 2 (.impI ?_)
-  have hg : ([gcd (var 0) (var 1) ≐ succ (pred (gcd (var 0) (var 1)))] : List (Fm PTm 2)) ⊢[PRAAx]
-      gcd (var 0) (var 1) ≐ succ (pred (gcd (var 0) (var 1))) := Prf.hyp0
-  have h := inst (Γ := [gcd (var 0) (var 1) ≐ succ (pred (gcd (var 0) (var 1)))]) common_invariant
-    (![succ (var 1), var 0, var 1, pred (gcd (var 0) (var 1))] : Fin 4 → PTm 2)
-  simp only [Fm.subst_and, Fm.subst_imp, Fm.subst_eq, subst_ap2, subst_ex2, subst_ey2,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-    Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons, ConciseIPRA.PTm.subst_succ,
-    ConciseIPRA.PTm.subst_zero] at h
-  -- The hypotheses of the backward direction: d ∣ g and d ∣ y_{b+1} = 0, with d = S (pred g).
-  have hX := dvd_congr hg.eqSymm (dvd_self (Γ := [gcd (var 0) (var 1) ≐ succ (pred (gcd (var 0) (var 1)))])
-    (pred (gcd (var 0) (var 1))))
-  have hY := dvd_congr (euclid_terminates.ofNil).eqSymm
-    (dvd_zero (Γ := [gcd (var 0) (var 1) ≐ succ (pred (gcd (var 0) (var 1)))])
-      (pred (gcd (var 0) (var 1))))
-  have hab := Prf.impE (Prf.andE₂ h) (.andI hX hY)
-  -- Replace the divisor S (pred g) by g.
-  exact .andI ((congrAp2 remF (.eqRefl _) hg).eqTrans (Prf.andE₁ hab))
-    ((congrAp2 remF (.eqRefl _) hg).eqTrans (Prf.andE₂ hab))
+theorem gcd_dvd : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 2 gcdDividesFormula :=
+  closeUniv 2 (.impI (gcd_dvd_at Prf.hyp0))
 
 end GcdTheorem
 

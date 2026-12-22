@@ -36,16 +36,17 @@ theorem eq_of_dvd' {d x : PTm n} (_hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (h : 
     Γ ⊢[PRAAx] x ≐ d * quo x d :=
   factor_of_dvd h
 
-theorem dvd_le' {d x : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (h : Γ ⊢[PRAAx] dvd d x)
+theorem dvd_le' {d x : PTm n} (_hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (h : Γ ⊢[PRAAx] dvd d x)
     (hx : Γ ⊢[PRAAx] x ≐ succ (pred x)) : Γ ⊢[PRAAx] le d x :=
-  le_congr hd.eqSymm (.eqRefl _) (dvd_le (dvd_congr_left hd h) hx)
+  dvd_le_of_pos h hx
 
-theorem gcd_greatest' {a b d : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (ha : Γ ⊢[PRAAx] dvd d a)
+theorem gcd_greatest' {a b d : PTm n} (_hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (ha : Γ ⊢[PRAAx] dvd d a)
     (hb : Γ ⊢[PRAAx] dvd d b) : Γ ⊢[PRAAx] dvd d (gcd a b) :=
-  dvd_congr_left hd.eqSymm (gcd_greatest_at (dvd_congr_left hd ha) (dvd_congr_left hd hb))
+  gcd_greatest_of_dvd ha hb
 
-theorem gcd_dvd' {a b : PTm n} (ha : Γ ⊢[PRAAx] a ≐ succ (pred a)) :
-    Γ ⊢[PRAAx] dvd (gcd a b) a ⋏ dvd (gcd a b) b := gcd_dvd_at (gcd_pos ha)
+theorem gcd_dvd' {a b : PTm n} (_ha : Γ ⊢[PRAAx] a ≐ succ (pred a)) :
+    Γ ⊢[PRAAx] dvd (gcd a b) a ⋏ dvd (gcd a b) b :=
+  Gcd.gcd_dvd_all a b
 
 theorem dvd_trans' {d e z : PTm n} (_hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (_he : Γ ⊢[PRAAx] e ≐ succ (pred e))
     (h₁ : Γ ⊢[PRAAx] dvd d e) (h₂ : Γ ⊢[PRAAx] dvd e z) : Γ ⊢[PRAAx] dvd d z :=
@@ -241,7 +242,7 @@ theorem square_of_coprime {a b c : PTm n} (ha : Γ ⊢[PRAAx] a ≐ succ (pred a
   have hub := coprime_dvd_left hu (Prf.andE₁ hud) hg
   have d₂ : Γ ⊢[PRAAx] dvd (gcd a c) (b * quo a (gcd a c)) := dvd_of_eq' hu ((mul_comm _ _).eqTrans eB)
   have ua₁ := gauss hu hub d₂
-  have eq := le_antisymm (dvd_le' hu ua₁ ha₁) (dvd_le' ha₁ a₁u hu)
+  have eq := dvd_antisymm ua₁ a₁u
   exact eA.eqTrans (congrMul (.eqRefl _) eq.eqSymm)
 
 /-- `d² ∣ z² → d ∣ z` for `d, z ≥ 1`. -/
