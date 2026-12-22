@@ -43,12 +43,6 @@ variable {n m k : ℕ}
 
 namespace Tm
 
-theorem iter_ne_zero (c a : Tm n) (h : Tm (n + 1)) : iter c a h ≠ zero := by
-  intro e; cases e
-
-theorem var_ne_zero (i : Fin n) : (Syn.var i : Tm n) ≠ zero := by
-  intro e; cases e
-
 theorem shift_ne_zero {t : Tm n} (ht : t ≠ zero) : Syn.shift t ≠ zero := by
   cases t with
   | zero => exact absurd rfl ht

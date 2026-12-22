@@ -495,17 +495,11 @@ end APrf
 
 namespace NFm
 
-/-- The number of binders `Q` and `D` of a formula. -/
-def rk : {n : ℕ} → NFm n → ℕ
-  | _, .eq _ _ => 0
-  | _, .Q B => rk B + 1
-  | _, .D B => rk B + 1
+/-- Rank in the transport induction counts the binders above the equation. -/
+abbrev rk (A : NFm n) : ℕ := A.depth
 
-theorem rk_subst (A : NFm n) : ∀ {m : ℕ} (σ : Fin n → Tm m), (A.subst σ).rk = A.rk := by
-  induction A with intro m σ
-  | eq a b => rfl
-  | Q B ih => simp only [subst_Q, rk, ih]
-  | D B ih => simp only [subst_D, rk, ih]
+theorem rk_subst (A : NFm n) {m : ℕ} (σ : Fin n → Tm m) : (A.subst σ).rk = A.rk :=
+  A.depth_subst σ
 
 end NFm
 
@@ -655,7 +649,7 @@ theorem trEl : ∀ r, Tr @P r ∧ El @P r
       match F, hr with
       | .eq a b, _ => exact trEq a b e h
       | .Q B, hr =>
-        exact qCases _ (qStep hT hE B (by simp only [NFm.rk] at hr; omega) e h)
+        exact qCases _ (qStep hT hE B (Nat.le_of_succ_le_succ hr) e h)
       | .D B, hr =>
         refine dE h ?_
         show P _ (.D ((B.subst (up (up (inst t)))).subst (up (up fun i => Syn.var i.succ))))
@@ -665,7 +659,7 @@ theorem trEl : ∀ r, Tr @P r ∧ El @P r
           Syn.inst_comp_up_succ, Syn.repl_var, Syn.up_var, NFm.subst_id]
         have hq := qStep hT hE (Θ := .Q (B.subst (up (up (inst s)))) :: Γ.map NFm.shift)
           (B.subst (up (witnessTemplate (Syn.var 0))))
-          (by rw [NFm.rk_subst]; simp only [NFm.rk] at hr; omega)
+          (by rw [NFm.rk_subst]; exact Nat.le_of_succ_le_succ hr)
           (by exact wk (shift e) : P _ (.eq (Syn.shift s) (Syn.shift t)))
           (by rw [NFm.subst_up_witnessTemplate]; exact hyp0)
         rwa [NFm.subst_up_witnessTemplate, NFm.shift_subst_inst_zero] at hq

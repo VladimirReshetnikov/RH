@@ -130,6 +130,13 @@ theorem up_eq_upS (σ : Fin n → Tm m) : Syn.up σ = upS σ := by
 /-- The generic variable `Syn.var` is the normal form for variables. -/
 @[simp] theorem var_eq (i : Fin n) : (var i : Tm n) = Syn.var i := rfl
 
+theorem iter_ne_zero (c a : Tm n) (h : Tm (n + 1)) : iter c a h ≠ zero := fun e => by cases e
+
+theorem succ_ne_zero (t : Tm n) : succ t ≠ zero := fun e => by cases e
+
+theorem var_ne_zero (i : Fin n) : (Syn.var i : Tm n) ≠ zero :=
+  fun e => by cases e
+
 @[simp] theorem subst_zero (σ : Fin n → Tm m) : Syn.subst σ (zero : Tm n) = zero := rfl
 
 @[simp] theorem subst_succ (σ : Fin n → Tm m) (t : Tm n) :

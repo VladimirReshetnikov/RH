@@ -64,6 +64,18 @@ def shift (A : NFm n) : NFm (n + 1) := A.subst (fun i => var i.succ)
 @[simp] theorem subst_D (B : NFm (n + 2)) (σ : Fin n → Tm m) :
     (D B).subst σ = D (B.subst (up (up σ))) := rfl
 
+/-- The number of binders above the equation. -/
+def depth : {n : ℕ} → NFm n → ℕ
+  | _, .eq _ _ => 0
+  | _, .Q B => depth B + 1
+  | _, .D B => depth B + 1
+
+theorem depth_subst (A : NFm n) : ∀ {m : ℕ} (σ : Fin n → Tm m), (A.subst σ).depth = A.depth := by
+  induction A with intro m σ
+  | eq s t => rfl
+  | Q B ih => simp only [subst_Q, depth, ih]
+  | D B ih => simp only [subst_D, depth, ih]
+
 /-- The ordinary reading of a native formula. -/
 def toFm : {n : ℕ} → NFm n → Fm Tm n
   | _, eq s t => s ≐ t

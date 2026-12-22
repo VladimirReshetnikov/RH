@@ -571,17 +571,17 @@ theorem trEl : ∀ r, AKernel.Tr @P r ∧ AKernel.El @P r ∧ DI @P r
       match F, hr with
       | .eq a b, _ => exact trEq a b e h
       | .Q B, hr =>
-        exact qCases _ (qStep hT hE B (by simp only [NFm.rk] at hr; omega) e h)
+        exact qCases _ (qStep hT hE B (Nat.le_of_succ_le_succ hr) e h)
       | .D B, hr =>
         refine dE h ?_
         show P _ (.D ((B.subst (up (up (inst t)))).subst (up (up fun i => Syn.var i.succ))))
         refine hD _ _ _ (Syn.var 0)
-          (by rw [NFm.rk_subst, NFm.rk_subst]; simp only [NFm.rk] at hr; omega) ?_
+          (by rw [NFm.rk_subst, NFm.rk_subst]; exact Nat.le_of_succ_le_succ hr) ?_
         rw [NFm.subst_subst _ (up (up fun i => Syn.var i.succ)), Syn.up_comp,
           Syn.inst_comp_up_succ, Syn.repl_var, Syn.up_var, NFm.subst_id]
         have hq := qStep hT hE (Θ := .Q (B.subst (up (up (inst s)))) :: Γ.map NFm.shift)
           (B.subst (up (witnessTemplate (Syn.var 0))))
-          (by rw [NFm.rk_subst]; simp only [NFm.rk] at hr; omega)
+          (by rw [NFm.rk_subst]; exact Nat.le_of_succ_le_succ hr)
           (by exact wk (shift e) : P _ (.eq (Syn.shift s) (Syn.shift t)))
           (by rw [NFm.subst_up_witnessTemplate]; exact hyp0)
         rwa [NFm.subst_up_witnessTemplate, NFm.shift_subst_inst_zero] at hq

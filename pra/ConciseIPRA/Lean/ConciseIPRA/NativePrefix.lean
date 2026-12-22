@@ -31,12 +31,6 @@ inductive Pre : ℕ → {n : ℕ} → NFm n → Prop
   | eq {n : ℕ} (s t : Tm n) : Pre 0 (.eq s t)
   | D {n k : ℕ} {B : NFm (n + 2)} (h : Pre k B) : Pre (k + 1) (.D B)
 
-/-- The number of binders of a formula. -/
-def depth : {n : ℕ} → NFm n → ℕ
-  | _, .eq _ _ => 0
-  | _, .Q B => depth B + 1
-  | _, .D B => depth B + 1
-
 theorem Pre.qfree {k : ℕ} {A : NFm n} (h : Pre k A) : A.QFree := by
   induction h with
   | eq s t => trivial

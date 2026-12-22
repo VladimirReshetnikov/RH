@@ -74,13 +74,6 @@ inductive ZPrf : {n : ℕ} → List (NFm n) → NFm n → Prop
 
 namespace Tm
 
-theorem iter_ne_zero (c a : Tm n) (h : Tm (n + 1)) : iter c a h ≠ zero := fun e => by cases e
-
-theorem succ_ne_zero (t : Tm n) : succ t ≠ zero := fun e => by cases e
-
-theorem var_ne_zero (i : Fin n) : (Syn.var i : Tm n) ≠ zero :=
-  fun e => by have e' : Tm.var i = Tm.zero := e; cases e'
-
 theorem sel_ne_zero (c a b : Tm n) : Tm.sel c a b ≠ zero := iter_ne_zero _ _ _
 
 /-- The zero test `sel v 1 0`. -/

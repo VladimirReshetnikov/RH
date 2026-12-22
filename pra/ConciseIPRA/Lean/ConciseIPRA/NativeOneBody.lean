@@ -67,18 +67,6 @@ theorem qfree_gt (A : NFm n) : ∀ v : Tm n, (gt v A).QFree ↔ A.QFree := by
   | Q B _ => exact Iff.rfl
   | D B ih => exact ih _
 
-/-- The number of binders above the equation. -/
-def depth : {n : ℕ} → NFm n → ℕ
-  | _, .eq _ _ => 0
-  | _, .Q B => depth B + 1
-  | _, .D B => depth B + 1
-
-theorem depth_subst (A : NFm n) : ∀ {m : ℕ} (σ : Fin n → Tm m), (A.subst σ).depth = A.depth := by
-  induction A with intro m σ
-  | eq s t => rfl
-  | Q B ih => simp only [subst_Q, depth, ih]
-  | D B ih => simp only [subst_D, depth, ih]
-
 theorem depth_gt (A : NFm n) : ∀ v : Tm n, (gt v A).depth = A.depth := by
   induction A with intro v
   | eq s t => rfl
