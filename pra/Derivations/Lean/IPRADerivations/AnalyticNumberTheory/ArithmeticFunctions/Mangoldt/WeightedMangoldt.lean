@@ -62,10 +62,9 @@ theorem pw_inj_exp {a b : PTm n} (hp : Γ ⊢[PRAAx] le two p) (h : Γ ⊢[PRAAx
   (val_pw a hp).eqSymm.eqTrans ((congrVal (.eqRefl p) h).eqTrans (val_pw b hp))
 
 /-- `p^a ∣ p^b` for `a ≤ b`. -/
-theorem pw_dvd_pw {a b : PTm n} (hp : Γ ⊢[PRAAx] le two p) (h : Γ ⊢[PRAAx] le a b) :
+theorem pw_dvd_pw {a b : PTm n} (_hp : Γ ⊢[PRAAx] le two p) (h : Γ ⊢[PRAAx] le a b) :
     Γ ⊢[PRAAx] dvd (pw p a) (pw p b) :=
-  dvd_of_eq' (pw_pos' (p_pos hp) a) (w := pw p (monus b a))
-    ((congrPw (.eqRefl p) (eq_add_of_le h)).eqTrans (pw_add p a (monus b a)))
+  Common.pw_dvd_of_le p h
 
 /-- `p^j ∣ m ⟺ j ≤ v_p(m)` for `m ≥ 1`. -/
 theorem dvd_iff_le_val {j m : PTm n} (hp : Γ ⊢[PRAAx] le two p) (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) :
@@ -170,7 +169,7 @@ private theorem shift_val (p m : PTm n) : Syn.shift (val p m) = val (Syn.shift p
 
 /-- `[d ∣ n] [d is a positive power of p] = ∑_{k < v_p(n)} [d = p^{k+1}]` for `d, n ≥ 1`, `p` prime. -/
 theorem pp_pt {p m d : PTm n} (hp : Γ ⊢[PRAAx] Primes.prime p) (hm : Γ ⊢[PRAAx] m ≐ succ (pred m))
-    (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) :
+    (_hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) :
     Γ ⊢[PRAAx] eqb (rem m d) zero * ppI p d ≐ ap2 (sumF kB) (val p m) (pairT p d) := by
   refine .orE (eq_or_ne (pw p (val p d)) d) ?_ ?_
   · let C : List (Fm PTm n) := (pw p (val p d) ≐ d) :: Γ

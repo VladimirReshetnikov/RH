@@ -19,7 +19,6 @@ replacing the paper's factor-vector injection.
 namespace LeanProofs.IPRA.AnalyticNumberTheory.Smooth
 
 open_ipra exports
-open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime
 open LeanProofs.IPRA.DiophantineNumberTheory.FermatQuartic (congrSg)
 open LeanProofs.IPRA.Algebra.CubeRootTwo (sg sg_zero sg_succ)
@@ -33,15 +32,13 @@ theorem dvd_mul_mul {a b x y : PTm n} (_ha : Γ ⊢[PRAAx] a ≐ succ (pred a)) 
     (h₁ : Γ ⊢[PRAAx] dvd a x) (h₂ : Γ ⊢[PRAAx] dvd b y) : Γ ⊢[PRAAx] dvd (a * b) (x * y) :=
   dvd_mul_pair h₁ h₂
 
-theorem pw_dvd_base {x y : PTm n} (e : PTm n) (hx : Γ ⊢[PRAAx] x ≐ succ (pred x)) (h : Γ ⊢[PRAAx] dvd x y) :
+theorem pw_dvd_base {x y : PTm n} (e : PTm n) (_hx : Γ ⊢[PRAAx] x ≐ succ (pred x)) (h : Γ ⊢[PRAAx] dvd x y) :
     Γ ⊢[PRAAx] dvd (pw x e) (pw y e) :=
-  dvd_of_eq' (pw_pos' hx e) (w := pw (quo y x) e)
-    ((congrPw (eq_of_dvd' hx h) (.eqRefl _)).eqTrans (pw_mul_base _ _ _))
+  Common.pw_dvd_of_dvd e h
 
-theorem pw_dvd_exp {x e₁ e₂ : PTm n} (hx : Γ ⊢[PRAAx] x ≐ succ (pred x)) (h : Γ ⊢[PRAAx] le e₁ e₂) :
+theorem pw_dvd_exp {x e₁ e₂ : PTm n} (_hx : Γ ⊢[PRAAx] x ≐ succ (pred x)) (h : Γ ⊢[PRAAx] le e₁ e₂) :
     Γ ⊢[PRAAx] dvd (pw x e₁) (pw x e₂) :=
-  dvd_of_eq' (pw_pos' hx e₁) (w := pw x (monus e₂ e₁))
-    ((congrPw (.eqRefl _) (eq_add_of_le h)).eqTrans (pw_add _ _ _))
+  Common.pw_dvd_of_le x h
 
 /-- Divisibility of positive bases extends to powers when the exponent also increases. -/
 theorem pw_dvd_base_exp {x y e₁ e₂ : PTm n}

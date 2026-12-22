@@ -20,7 +20,8 @@ proved once here, in the namespace `LeanProofs.IPRA.Common`, and the module-loca
 * congruences: `congrPairT`, `congrEqb`, `congrSg`;
 * the equality test and the signum: `eqb_zero_or_one`, `eqb_le_one`, `eq_of_eqb`, `sg_le_one`,
   `sg_zero_or_one`, `sg_of_one_le`;
-* powers: `pw_one`, `pw_two`, `pw_double`;
+* `pw_one`, `pw_two` and `pw_double` evaluate powers. Divisibility is monotone
+  in the base (`pw_dvd_of_dvd`) and the exponent (`pw_dvd_of_le`).
 * numerals: `one_pos`, `two_pos`, `one_le_two`; positivity with the term explicit: `pos_of_one_le'`,
   `one_le_mul`, `one_le_two_mul`;
 * strict differences: `monus_succ_of_lt`, `one_le_monus_of_lt`, `monus_succ_lt`, and `le_add_monus`.
@@ -226,6 +227,20 @@ theorem pw_two (a : PTm n) : Γ ⊢[PRAAx] pw a two ≐ a * a :=
 
 theorem pw_double (a k : PTm n) : Γ ⊢[PRAAx] pw a (two * k) ≐ pw a k * pw a k :=
   (congrAp2 powF (by ipra_ring) (.eqRefl a)).eqTrans (pw_add a k k)
+
+/-- Divisibility is preserved by taking a common power, including exponent zero. -/
+theorem pw_dvd_of_dvd (e : PTm n) {x y : PTm n} (h : Γ ⊢[PRAAx] dvd x y) :
+    Γ ⊢[PRAAx] dvd (pw x e) (pw y e) :=
+  dvd_of_multiple ((congrAp2 powF (.eqRefl e) (factor_of_dvd h)).eqTrans (pw_mul_bases _ _ _))
+
+/-- A lower power divides any higher power of the same base, even when the base is zero. -/
+theorem pw_dvd_of_le (x : PTm n) {a b : PTm n} (h : Γ ⊢[PRAAx] le a b) :
+    Γ ⊢[PRAAx] dvd (pw x a) (pw x b) :=
+  dvd_of_multiple ((congrAp2 powF (eq_add_of_le h) (.eqRefl x)).eqTrans (pw_add _ _ _))
+
+theorem dvd_pw (d : PTm n) {k : PTm n} (h : Γ ⊢[PRAAx] le one k) :
+    Γ ⊢[PRAAx] dvd d (pw d k) :=
+  dvd_congr_left (pw_one d) (pw_dvd_of_le d h)
 
 /-! ## Numerals -/
 

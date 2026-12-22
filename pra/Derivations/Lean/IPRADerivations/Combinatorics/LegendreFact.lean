@@ -59,10 +59,9 @@ theorem inc_zero {m K : PTm n} (hnd : Γ ⊢[PRAAx] neg (dvd K (succ m))) : Γ �
   refine .orE (eqb_bit (succ (rem m K)) K) Prf.hyp0 ?_
   exact .botE _ (.impE hnd.wk (Prf.andE₂ (Division.div_mod_succ_carry (z := m) (K := K) Prf.hyp0)))
 
-theorem pw_dvd_pw {p a b : PTm n} (hp : Γ ⊢[PRAAx] p ≐ succ (pred p)) (h : Γ ⊢[PRAAx] le a b) :
+theorem pw_dvd_pw {p a b : PTm n} (_hp : Γ ⊢[PRAAx] p ≐ succ (pred p)) (h : Γ ⊢[PRAAx] le a b) :
     Γ ⊢[PRAAx] dvd (pw p a) (pw p b) :=
-  dvd_of_eq' (pw_pos' hp a) (w := pw p (monus b a))
-    ((congrAp2 powF (eq_add_of_le h) (.eqRefl p)).eqTrans (pw_add _ _ _))
+  Common.pw_dvd_of_le p h
 
 /-- `[rem m p^{j+1} + 1 = p^{j+1}] = [j < v_p(m + 1)]`. -/
 theorem delta_eq {p : PTm n} (hp : Γ ⊢[PRAAx] le two p) (m j : PTm n) :

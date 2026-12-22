@@ -10,7 +10,6 @@ set_option maxHeartbeats 850000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowPolynomialLift
 
 open_ipra
-open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_mul' dvd_of_eq' dvd_sub' eq_of_dvd')
 open LeanProofs.IPRA.DiophantineNumberTheory.ModularCertificate (rem_add_congr)
 open LeanProofs.IPRA.Foundations.ChineseRemainder (rem_of_balanced_add)
 
@@ -56,18 +55,13 @@ private theorem reduce_congruence {P R x y : PTm n}
     (hP : Γ ⊢[PRAAx] P ≐ succ (pred P)) (hR : Γ ⊢[PRAAx] R ≐ succ (pred R))
     (factor : Γ ⊢[PRAAx] dvd R P) (he : Γ ⊢[PRAAx] rem x P ≐ rem y P) :
     Γ ⊢[PRAAx] rem x R ≐ rem y R := by
-  have h := eq_of_dvd' hR factor
+  have h := factor_of_dvd factor
   exact (Division.rem_rem_of_mul (x := x) hR hP h).eqSymm.eqTrans
     ((congrAp2 remF he (.eqRefl _)).eqTrans (Division.rem_rem_of_mul (x := y) hR hP h))
 
 private theorem power_positive (M j : PTm n) (hM : Γ ⊢[PRAAx] le one M) :
     Γ ⊢[PRAAx] pw M j ≐ succ (pred (pw M j)) :=
   Common.pos_of_one_le (pw_one_le hM j)
-
-private theorem power_divides (M j k : PTm n) (hM : Γ ⊢[PRAAx] le one M)
-    (order : Γ ⊢[PRAAx] le j k) : Γ ⊢[PRAAx] dvd (pw M j) (pw M k) :=
-  dvd_of_eq' (power_positive M j hM)
-    ((congrAp2 powF (eq_add_of_le order) (.eqRefl M)).eqTrans (pw_add _ _ _))
 
 private def invariant (M U j c : PTm n) : Fm PTm n :=
   dvd M c ⋏ (rem (c+c*c) (pw M j) ≐ rem U (pw M j))
@@ -80,10 +74,8 @@ private theorem invariant_congr (M U j : PTm n) {c d : PTm n} (he : Γ ⊢[PRAAx
 
 private theorem invariant_zero (M U : PTm n) : Γ ⊢[PRAAx] invariant M U zero zero := by
   let x := zero+(zero : PTm n)*zero
-  have remOne (y : PTm n) : Γ ⊢[PRAAx] rem y one ≐ zero :=
-    dvd_of_eq' (Common.succ_pos zero) ((one_mul y).eqSymm)
   have reduce (y : PTm n) : Γ ⊢[PRAAx] rem y (pw M zero) ≐ zero :=
-    (congrAp2 remF (.eqRefl y) (pw_zero M)).eqTrans (remOne y)
+    dvd_congr_left (pw_zero M).eqSymm (dvd_of_multiple (one_mul y).eqSymm)
   exact .andI (rem_zero M) ((reduce x).eqTrans (reduce U).eqSymm)
 
 private theorem invariant_next (M U j k c : PTm n)
@@ -99,17 +91,17 @@ private theorem invariant_next (M U j k c : PTm n)
   have hR := power_positive M j hM
   have hS := power_positive M (succ j) hM
   have hb := next_balance P U c hP
-  have factor : Γ ⊢[PRAAx] dvd M P := dvd_congr_left (pw_one M) (power_divides M one k hM hk)
-  have valid : Γ ⊢[PRAAx] dvd M d := dvd_sub' hMpos
+  have factor : Γ ⊢[PRAAx] dvd M P := Common.dvd_pw M hk
+  have valid : Γ ⊢[PRAAx] dvd M d := dvd_sub_all
     ((reduce_congruence hP hMpos factor hb).eqTrans hU)
-    (dvd_mul' hMpos c old.andE₁)
-  have reduced := reduce_congruence hP hR (power_divides M j k hM (le_of_lt hj)) hb
+    (dvd_mul_all c old.andE₁)
+  have reduced := reduce_congruence hP hR (Common.pw_dvd_of_le M (le_of_lt hj)) hb
   have eq : Γ ⊢[PRAAx] rem d R ≐ rem c R :=
     rem_of_balanced_add hR (.eqRefl (d+c*c)) (.eqRefl (c+c*c)) (.eqRefl _) (reduced.eqTrans old.andE₂.eqSymm)
   have increased : Γ ⊢[PRAAx] rem (d*d) S ≐ rem (c*c) S :=
     PrimeWindowSquareStep.square_at_next_power M j d c hM valid old.andE₁ eq
   exact .andI valid ((rem_add_congr hS (.eqRefl (rem d S)) increased).eqTrans
-    (reduce_congruence hP hS (power_divides M (succ j) k hM hj) hb))
+    (reduce_congruence hP hS (Common.pw_dvd_of_le M hj) hb))
 
 /-- Lift (c+c^2=U) modulo (M^k) in exactly (k) steps.
 The witness remains divisible by (M). -/

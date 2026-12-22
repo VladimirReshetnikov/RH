@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.Agreement
-import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mangoldt.WeightedMangoldt
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.ValuationAdd
 import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.FactorVector
 import IPRADerivations.Combinatorics.LegendreDigits
 import IPRADerivations.Core.SumLemmas
@@ -19,11 +19,10 @@ namespace LeanProofs.IPRA.Analysis.RationalPrimeDivisibility
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
-open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val pw_pos')
+open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val)
 open LeanProofs.IPRA.AnalyticNumberTheory.ValuationAdd (le_val_of_dvd dvd_of_le_val)
 open LeanProofs.IPRA.AnalyticNumberTheory.ValuationMul (val_mul not_dvd_one val_zero_of_not_dvd)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr)
-open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_mul' gcd_greatest' dvd_trans')
 open LeanProofs.IPRA.Combinatorics.LegendreDigits (pos_mul')
 open RationalNormalForm (wellFormed denominator_positive absolute_scale_right)
 open RationalArithmetic (multiply productDenominator product_denominator_positive multiply_guard)
@@ -47,11 +46,9 @@ theorem positive_order_integral (p k x : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hw : Γ ⊢[PRAAx] wellFormed x)
     (h : Γ ⊢[PRAAx] dvd (pw p (succ k)) (zabs (numeratorOf x))) :
     Γ ⊢[PRAAx] sDivisible p (succ k) x := by
-  have pos := Common.pos_of_two_le hp.andE₁
-  have h1 := WeightedMangoldt.pw_dvd_pw hp.andE₁ (Common.one_le_succ k)
-  have h2 := dvd_trans' pos (pw_pos' pos _) (dvd_congr_left (pw_one _) h1) h
+  have h2 := dvd_trans_all (Common.dvd_pw p (Common.one_le_succ k)) h
   refine .andI (.impI ?_) h
-  have g := gcd_greatest' (b := denominatorOf x) pos.wk h2.wk Prf.hyp0
+  have g := gcd_greatest_of_dvd (b := denominatorOf x) h2.wk Prf.hyp0
   exact .botE _ (.impE (not_dvd_one hp.andE₁.wk) (dvd_congr hw.andE₂.andE₂.wk g))
 
 #print axioms lose_denominator
@@ -71,12 +68,11 @@ theorem divisible_times_weight (p k v x y : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   refine positive_order_integral p k z hp (multiply_guard _ _) ?_
   apply lose_denominator p (succ k) v D _ hp (product_denominator_positive _ _)
     (le_congr e.eqSymm (.eqRefl _) hx)
-  have pos := pw_pos' (Common.pos_of_two_le hp.andE₁) (succ k+v)
-  have hd := dvd_mul' pos (zabs (numeratorOf x)) hy.andE₂
+  have hd := dvd_mul_all (zabs (numeratorOf x)) hy.andE₂
   have h := dvd_congr ((mul_comm _ _).eqTrans (LeanProofs.IPRA.Foundations.GapDecision.zabs_mul _ _).eqSymm) hd
   have cross := zabs_congr (ZT.toZ_eq (RationalArithmetic.multiply_value (Γ := Γ) x y))
   exact dvd_congr ((absolute_scale_right _ _).eqSymm.eqTrans (cross.eqTrans
-    ((absolute_scale_right _ _).eqTrans (mul_comm _ _)))) (dvd_mul' pos (denominatorOf z) h)
+    ((absolute_scale_right _ _).eqTrans (mul_comm _ _)))) (dvd_mul_all (denominatorOf z) h)
 
 #print axioms divisible_times_weight
 

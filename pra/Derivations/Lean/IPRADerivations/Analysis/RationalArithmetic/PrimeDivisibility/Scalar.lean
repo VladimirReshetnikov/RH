@@ -69,8 +69,7 @@ theorem dvd_pw_cancel_of_not_dvd {p k g m : PTm n}
 
 theorem sDivisible_mono {p j k x : PTm n} (_hp : Γ ⊢[PRAAx] prime p) (hjk : Γ ⊢[PRAAx] le j k)
     (hx : Γ ⊢[PRAAx] sDivisible p k x) : Γ ⊢[PRAAx] sDivisible p j x :=
-  .andI hx.andE₁ (dvd_trans_all
-    (dvd_of_multiple ((congrAp2 powF (eq_add_of_le hjk) (.eqRefl p)).eqTrans (pw_add _ _ _))) hx.andE₂)
+  .andI hx.andE₁ (dvd_trans_all (Common.pw_dvd_of_le p hjk) hx.andE₂)
 
 theorem sDivisible_zero_exp {p x : PTm n} (hx : Γ ⊢[PRAAx] integral p x) :
     Γ ⊢[PRAAx] sDivisible p zero x :=
