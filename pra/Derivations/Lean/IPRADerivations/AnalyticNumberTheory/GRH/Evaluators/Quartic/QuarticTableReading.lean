@@ -1,7 +1,7 @@
 import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussian
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.QuarticCharacterReading
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.QuarticCauchyName
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.RootWeightReading
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.RootWeightReading
 import IPRADerivations.AnalyticNumberTheory.Zeta.OrderedDirichletSeries
 
 /-!

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.RootWeightExponent
+import IPRADerivations.Analysis.Exponential.RationalPowers.RootWeightExponent
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.ComplexQuarticEvaluator
 import IPRADerivations.Analysis.Exponential.Names.Phases.ComplexPhaseMagnitude
 

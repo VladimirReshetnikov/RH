@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.QuarticCauchyName
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.RootWeightRational
+import IPRADerivations.Analysis.Exponential.RationalPowers.RootWeightRational
 
 /-!
 # Rational-exponent compatibility for the actual quartic Cauchy name

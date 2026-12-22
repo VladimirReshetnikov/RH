@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.ComplexQuarticEvaluator
 import IPRADerivations.Analysis.Exponential.Names.Phases.ComplexPhaseMagnitude
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.RootWeightPrecision
+import IPRADerivations.Analysis.Exponential.RationalPowers.RootWeightPrecision
 import IPRADerivations.Core.SumLemmas
 
 /-!

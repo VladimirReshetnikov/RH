@@ -1,9 +1,13 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.RootWeight
+import IPRADerivations.Analysis.Exponential.RationalPowers.RootWeight
 import IPRADerivations.Analysis.Inequalities.Weighted.WeightedAMGM
 
-/-! A one-sided adjacent comparison for the literal dyadic weights
-at real exponents in (0,1]. It retains the sign of the concavity
-inequality needed by the pole-corrected principal prefix. -/
+/-!
+# Adjacent dyadic weights at exponents in (0, 1]
+
+Weighted AM–GM compares the lower endpoint at `n` with the upper
+endpoint at `n+1`. The estimate keeps the one-sided error needed
+when subtracting a pole term from a principal-character prefix.
+-/
 
 set_option autoImplicit false
 set_option maxHeartbeats 350000

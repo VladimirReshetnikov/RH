@@ -4,7 +4,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.SignedGammaGeomet
 import IPRADerivations.Core.Fubini
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderHarmonicBound
 import IPRADerivations.Analysis.RationalArithmetic.Powers.PowerGap
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.RootWeight
+import IPRADerivations.Analysis.Exponential.RationalPowers.RootWeight
 import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.PowerCleared
 
 /-! The positive-part prime kernel on a geometric cutoff grid.

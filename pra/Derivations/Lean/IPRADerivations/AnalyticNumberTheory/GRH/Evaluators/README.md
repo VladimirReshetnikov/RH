@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md) and [`AnalyticNumberTheory/README.md`](../../README.md).
 
-This family contains **426 Lean modules**. Primitive-recursive principal, nonprincipal, quadratic, and quartic observations, Taylor coefficients and tails, Horner samples, logarithmic/phase clocks, and analytic reading comparisons.
+This family contains **425 Lean modules**. Primitive-recursive principal, nonprincipal, quadratic, and quartic observations, Taylor coefficients and tails, Horner samples, logarithmic/phase clocks, and analytic reading comparisons.
 
 ## Subdirectories
 
@@ -10,7 +10,7 @@ This family contains **426 Lean modules**. Primitive-recursive principal, nonpri
 |---|---:|---|
 | `CharacterSamples/` | 67 | Generated character sample tables and evaluation checks. |
 | `Nonprincipal/` | 50 | Nonprincipal Dirichlet L-function bounds (`Bounds/`), outer estimates (`Outer/`), and Taylor tables (`Taylor/`). |
-| `Principal/` | 181 | Principal-character bounds (`Bounds/`), right-line comparisons (`RightLine/`), samples (`Samples/`), and Taylor tables (`Taylor/`). |
+| `Principal/` | 180 | Principal-character bounds (`Bounds/`), right-line comparisons (`RightLine/`), samples (`Samples/`), and Taylor tables (`Taylor/`). |
 | `Quadratic/` | 16 | Real/quadratic character evaluators and bounds. See also the [Jacobi transform](../../DirichletCharacters/Jacobi/JacobiSquarefreeEnergy.lean) and [quadratic orthogonality](../../ModularArithmetic/QuadraticOrthogonality.lean). |
 | `Quartic/` | 62 | Quartic character evaluators and Taylor tables (`Taylor/`). |
 | `Shared/` | 50 | Shared Horner evaluation, clock/schedule utilities, and analytic reading lemmas. |

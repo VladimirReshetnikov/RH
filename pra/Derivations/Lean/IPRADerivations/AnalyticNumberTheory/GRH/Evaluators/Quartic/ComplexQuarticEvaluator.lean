@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.Exponential.Names.Phases.ComplexPhase
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.QuarticCharacter
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.RootWeight
+import IPRADerivations.Analysis.Exponential.RationalPowers.RootWeight
 import IPRADerivations.Analysis.Integration.RiemannSums.GaussianRationalRiemannRefinement
 import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianPowers.GaussianRationalRoundedPower
 

@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftContourPowerMesh
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.RootWeightExponent
+import IPRADerivations.Analysis.Exponential.RationalPowers.RootWeightExponent
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Kernel.RetainedKernelDividedDifference
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Residues.RetainedCrossedRootAmplitude
 import IPRADerivations.Foundations.PowerTactics

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Samples.PrincipalRealLeftWeight
+import IPRADerivations.Analysis.Exponential.RationalPowers.RootWeightAdjacent
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Samples.PrincipalRealAxisHead
 
 /-! A one-sided finite integral estimate for the actual dyadic

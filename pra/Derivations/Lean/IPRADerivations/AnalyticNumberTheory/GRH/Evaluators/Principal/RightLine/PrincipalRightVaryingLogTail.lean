@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.RightLine.PrincipalRightVaryingConvolution
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.PrimePowers.RetainedVaryingEulerLogTail
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.RootWeightRational
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.RootWeightExponent
+import IPRADerivations.Analysis.Exponential.RationalPowers.RootWeightRational
+import IPRADerivations.Analysis.Exponential.RationalPowers.RootWeightExponent
 import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
 
 /-! Fixed-gap tails for the actual principal Euler and Dirichlet moment

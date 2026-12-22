@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.WeightedCharacterWindows
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.RootWeight
+import IPRADerivations.Analysis.Exponential.RationalPowers.RootWeight
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.MeanZeroBridge
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.TwistVector
 import IPRADerivations.Core.LogicTactics

@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.WeightedCharacterWindows
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.QuadraticOrthogonality
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.RootWeight
+import IPRADerivations.Analysis.Exponential.RationalPowers.RootWeight
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.EvaluatorTable
 
 /-!

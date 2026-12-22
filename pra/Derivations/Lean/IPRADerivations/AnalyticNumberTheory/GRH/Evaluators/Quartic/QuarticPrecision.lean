@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.QuarticTail
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.RootWeightPrecision
+import IPRADerivations.Analysis.Exponential.RationalPowers.RootWeightPrecision
 
 /-!
 # Fixed-truncation precision for the quartic evaluator

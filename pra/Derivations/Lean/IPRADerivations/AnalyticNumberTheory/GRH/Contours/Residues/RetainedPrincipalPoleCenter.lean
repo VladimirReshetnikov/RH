@@ -3,7 +3,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.PrincipalPol
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Residues.RetainedInteriorKernelCoordinates
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.RetainedContourAppendPoint
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.RawCharacterIntegralAnchor
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.RootWeightRational
+import IPRADerivations.Analysis.Exponential.RationalPowers.RootWeightRational
 import IPRADerivations.Analysis.RationalArithmetic.Directions.GaussianRationalTravelScaling
 
 /-! The actual selected principal pole contributes the smoothed main term at Re = 1. -/

@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.RetainedVerticalPhaseMesh
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Horizontal.RetainedHorizontalContourKernel
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.RootWeightRational
+import IPRADerivations.Analysis.Exponential.RationalPowers.RootWeightRational
 import IPRADerivations.Analysis.Names.LogisticName
 
 /-! # The original left kernel numerator on adjacent refinement rows -/

@@ -1,6 +1,6 @@
 # `AnalyticNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 452 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 453 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -94,6 +94,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`AnalyticNumberTheory/DirichletCharacters/DyadicCharacterIntervals`](DirichletCharacters/DyadicCharacterIntervals.lean) | [GRH ledger](../../../GRH-CLAIMS.md) | The identity `dyadic_balance` compares two rectangles of shifted finite sums. Iteration gives `interval_bound` from estimates on the two endpoint rectangles. |
 | [`AnalyticNumberTheory/DirichletCharacters/DyadicCharacterPrefix`](DirichletCharacters/DyadicCharacterPrefix.lean) | [GRH ledger](../../../GRH-CLAIMS.md) | Theorems `window_reduce` and `prefix_reduce` remove complete periods from a signed interval when the full sums agree. Congruent starts give equal windows by `window_congr_residue`. |
 | [`AnalyticNumberTheory/DirichletCharacters/DyadicCharacterReflection`](DirichletCharacters/DyadicCharacterReflection.lean) | [GRH ledger](../../../GRH-CLAIMS.md) | Reversing the interval turns a prefix read at negative indices into a forward window with the same magnitude (`reflected_magnitude`). |
+| [`AnalyticNumberTheory/DirichletCharacters/RootWeightReading`](DirichletCharacters/RootWeightReading.lean) | [GRH ledger](../../../GRH-CLAIMS.md) | In the standard model the error in a rounded prefix with coefficients of norm at most one is bounded by `N / 2^K`. For `a/b > 1` the dyadic prefixes converge to the Dirichlet L-function (`roundedPrefix_tendsto_LFunction`). |
 | [`AnalyticNumberTheory/DirichletCharacters/Real/RealCharClosure`](DirichletCharacters/Real/RealCharClosure.lean) | [GRH ledger](../../../GRH-CLAIMS.md) | Real characters lift to a multiple of the modulus and are closed under products. The quadratic character times a principal character gives `twist_char`. |
 | [`AnalyticNumberTheory/DirichletCharacters/Real/RealCharDivisor`](DirichletCharacters/Real/RealCharDivisor.lean) | [GRH ledger](../../../GRH-CLAIMS.md) | The divisor sum of a real character is multiplicative. The geometric sums of its values on powers are nonnegative and at least one through each even exponent. |
 | [`AnalyticNumberTheory/DirichletCharacters/Real/RealCharPrimePower`](DirichletCharacters/Real/RealCharPrimePower.lean) | [GRH ledger](../../../GRH-CLAIMS.md) | At a prime power the divisor sum equals the geometric sum over exponents (`real_char_divisor_prime_power`). |

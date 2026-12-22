@@ -57,7 +57,7 @@ therefore needs no special hypothesis at zero. For disjoint bit rows,
 For a nonincreasing weight `G`, [Abel summation](../../DirichletCharacters/WeightedCharacterWindows.lean)
 gives the bound `B · G(s)` for any window starting at `s`. The
 [quadratic evaluator](../Evaluators/Shared/EvaluatorTail.lean) uses the
-[dyadic root weights](../Primes/Bounds/RootWeight.lean). Its tail starts
+[dyadic root weights](../../../Analysis/Exponential/RationalPowers/RootWeight.lean). Its tail starts
 at `N+1` when the first `N` terms have been summed.
 
 See [dyadic averaging](../../DirichletCharacters/DyadicCharacterIntervals.lean),

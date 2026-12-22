@@ -1,10 +1,15 @@
 # `Analysis/Exponential` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 78 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 84 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
 | [`Analysis/Exponential/Names/Identities/GaussianNamedRepeatedExponential`](Names/Identities/GaussianNamedRepeatedExponential.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Identifies the finite repeated exponential name with the exponential of the actual scaled input. |
+| [`Analysis/Exponential/RationalPowers/RootWeight`](RationalPowers/RootWeight.lean) | [GRH ledger](../../../../GRH-CLAIMS.md) | Counts successful integer tests for `⌊2^k n^(−a/b)⌋`. The bounds `rw_spec_le` and `rw_spec_gt` characterize the numerator, and `rw_anti` proves antitonicity in the index. |
+| [`Analysis/Exponential/RationalPowers/RootWeightRational`](RationalPowers/RootWeightRational.lean) | [GRH ledger](../../../../GRH-CLAIMS.md) | Equal fractions with positive denominators give the same integer tests and the same dyadic weights at every precision (`rw_equivalent_exponents`). |
+| [`Analysis/Exponential/RationalPowers/RootWeightPrecision`](RationalPowers/RootWeightPrecision.lean) | [GRH ledger](../../../../GRH-CLAIMS.md) | Each finer dyadic interval lies inside the previous one (`rw_precision_nested`). |
+| [`Analysis/Exponential/RationalPowers/RootWeightExponent`](RationalPowers/RootWeightExponent.lean) | [GRH ledger](../../../../GRH-CLAIMS.md) | Increasing the numerator decreases the weight. The drop for an increment of `r` is bounded uniformly over indices from 1 to `N` (`rw_exponent_drop`). |
+| [`Analysis/Exponential/RationalPowers/RootWeightAdjacent`](RationalPowers/RootWeightAdjacent.lean) | [GRH ledger](../../../../GRH-CLAIMS.md) | For `1 ≤ a ≤ b`, weighted AM–GM gives `bn · w(n) ≤ (bn + a) · (w(n+1) + 1)` (`PrincipalRealLeftWeight.adjacent`). |
 | [`Analysis/Exponential/Names/Identities/GaussianExponentialConstantPowers`](Names/Identities/GaussianExponentialConstantPowers.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (E0) | Supplies the constant doubling identity and the exact two Gaussian unit squares. |
 | [`Analysis/Exponential/Estimates/Magnitude/GaussianNamedNonpositiveExponentialBound`](Estimates/Magnitude/GaussianNamedNonpositiveExponentialBound.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (E0) | Bounds the actual complex exponential sample from the sign of its real input at one explicitly later observation. |
 | [`Analysis/Exponential/Estimates/GaussianExponentialRationalRadiusTail`](Estimates/GaussianExponentialRationalRadiusTail.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (E0) | Bounds the difference between actual finite exponential prefixes on an arbitrary rational disk once the omitted degree pays the radius. An explicit degree reserve replaces the finite tail numerator by the requested dyadic unit. |

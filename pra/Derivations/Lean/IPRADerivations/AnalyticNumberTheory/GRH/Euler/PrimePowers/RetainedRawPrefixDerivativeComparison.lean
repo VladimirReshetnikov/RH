@@ -2,7 +2,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Euler.PrimePowers.RetainedRawPre
 import IPRADerivations.Analysis.Exponential.Names.Phases.ComplexPhaseIncrementRetiming
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.PrimePowers.RetainedEulerSummedConvolution
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.RightLine.RetainedRightOrdinateDifference
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.RootWeightRational
+import IPRADerivations.Analysis.Exponential.RationalPowers.RootWeightRational
 import IPRADerivations.Core.OrderTactics
 
 /-! Identify the normalized increment of the actual truncated raw evaluator with the signed Dirichlet derivative. -/

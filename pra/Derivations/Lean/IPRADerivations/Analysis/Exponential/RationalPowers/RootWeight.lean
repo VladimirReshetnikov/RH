@@ -1,32 +1,34 @@
 import IPRADerivations.Core.Powers
 import IPRADerivations.Core.SumOrder
 import IPRADerivations.Core.CommonLemmas
-import IPRADerivations.Foundations.AntitoneBits
-import IPRADerivations.Core.SumSplit
 import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Core.LogicTactics
 import IPRADerivations.Core.RewriteTactics
+import IPRADerivations.Foundations.AntitoneBits
 
 /-!
-# GRH in iPRA, step 62: the evaluator weights `w = ⌊2^k n^(−a/b)⌋`
+# Dyadic approximations to reciprocal rational powers
 
-The rational evaluator of the report (`chapters/disks.tex`, `dsk:group-evaluator`) replaces
-`n^(−u)`, `u = a/b`, by `w_n = 2^(−k) ⌊2^k n^(−u)⌋`, computed by the integer-root comparison: the
-largest `j ≤ 2^k` with `j^b n^a ≤ 2^(kb)`. This module defines the integer numerator by counting,
-as `Core/Pairing` defines `isqrt`:
+For positive `n` and `b`, the integer numerator `⌊2^k n^(−a/b)⌋` is
+the largest `j ≤ 2^k` satisfying `j^b n^a ≤ 2^(kb)`. Counting the
+successful tests gives a primitive recursive term at every precision.
 
     rootWeight k a b n = Σ_{j < 2^k} [(j + 1)^b · n^a ≤ 2^(kb)].
 
-The body `rwB` reads its parameter from one nested pair `⟨b, ⟨A, T⟩⟩` (`rwPack`), with
-`A = n^a` and `T = 2^(kb)`; the comparison bit is `rwLe x y = 1 ∸ (x ∸ y)`.
+The body `rwB` reads the parameter `⟨b, ⟨A, T⟩⟩` packed by `rwPack`,
+where `A = n^a` and `T = 2^(kb)`. The bit `rwLe x y = 1 ∸ (x ∸ y)`
+tests whether `x ≤ y`. The cutoff theorem in `Foundations/AntitoneBits`
+turns the sum of these bits into a bound on the last successful test.
 
-The threshold rules come from `Foundations/AntitoneBits`.
+For `w = rootWeight k a b n`, the main results are
 
-* `rw_spec_le`: `w^b n^a ≤ 2^(kb)` for `1 ≤ b`;
-* `rw_le`: `w ≤ 2^k`; `rw_spec_gt`: `w < 2^k → 2^(kb) < (w + 1)^b n^a`;
-* `rw_one`: `rootWeight k a b 1 = 2^k`;
-* `rw_anti`: `n ≤ n' → rootWeight k a b n' ≤ rootWeight k a b n`;
-* `rw_unique`: the two inequalities characterize the weight among `j ≤ 2^k`.
+* `rw_le` gives `w ≤ 2^k`.
+* `rw_spec_le` gives `w^b n^a ≤ 2^(kb)` for positive `b`.
+* `rw_spec_gt` gives `2^(kb) < (w + 1)^b n^a` whenever `w < 2^k`.
+* `rw_unique` proves that these bounds determine `w`.
+* `rw_anti` proves that `w` is nonincreasing in `n`.
+* `rw_one` evaluates the weight at index one.
+* `root_weight_at_one` reduces exponent one to integer division.
 -/
 
 set_option linter.unusedSimpArgs false
@@ -84,8 +86,7 @@ abbrev rwPack (b A T : PTm d) : PTm d := pairT b (pairT A T)
 def rootWeight (k a b n : PTm d) : PTm d :=
   ap2 (sumF rwB) (pw two k) (rwPack b (pw n a) (pw two (k * b)))
 
-ipra_subst rootWeight [subst_ap2, subst_pairT, pw, rwPack, two, one, PTm.subst_mul,
-  ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
+ipra_subst rootWeight [rwPack]
 
 theorem rootWeight_eq_sum (k a b n : PTm d) :
     rootWeight k a b n = ap2 (sumF rwB) (pw two k) (rwPack b (pw n a) (pw two (k * b))) := rfl
@@ -194,6 +195,15 @@ theorem rw_one (k a b : PTm d) : Γ ⊢[PRAAx] rootWeight k a b one ≐ pw two k
   refine rw_unique k a b one (le_refl _) ?_ (.impI (lt_irrefl _ _ Prf.hyp0))
   ipra_rw [pw_base_one a, Common.mul_one_right, pw_pow two k b]
   exact le_refl _
+
+/-- At exponent one the weight is the dyadic numerator divided by the positive index. -/
+theorem root_weight_at_one {k : Nat} {Γ : List (Fm PTm k)} (K i : PTm k) :
+    Γ ⊢[PRAAx] rootWeight K one one (succ i) ≐ quo (pw two K) (succ i) := by
+  refine rw_unique K one one _ (Division.quo_le_self (.eqRefl (succ i))) ?_ (.impI ?_)
+  · ipra_rw [pw_one, pw_one, Common.mul_one_right K]
+    exact Division.quo_mul_le (.eqRefl _)
+  · ipra_rw [Common.mul_one_right K, pw_one, pw_one, mul_comm _ (succ i)]
+    exact Division.lt_mul_succ_quo (.eqRefl _)
 
 /-! ## Weights as a summand -/
 

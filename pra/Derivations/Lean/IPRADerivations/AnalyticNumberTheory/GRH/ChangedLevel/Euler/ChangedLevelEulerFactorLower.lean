@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.ChangedLevel.Euler.ChangedLevelEulerFactorName
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.RawCharacterRightStripTail
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.RootWeightRational
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.RootWeightExponent
+import IPRADerivations.Analysis.Exponential.RationalPowers.RootWeightRational
+import IPRADerivations.Analysis.Exponential.RationalPowers.RootWeightExponent
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.LargeValueStep
 import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Core.OrderTactics

@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **169 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Exponential function in iPRA: finite series, integer powers, polynomial exponentials, Lipschitz/magnitude estimates, positive-axis and right-half-plane evaluators, and regular names.
+This directory contains **174 Lean modules** (mostly in `LeanProofs.IPRA.Analysis`). Exponential function in iPRA: finite series, integer powers, polynomial exponentials, Lipschitz/magnitude estimates, positive-axis and right-half-plane evaluators, and regular names.
 
 [Gaussian rational exponentials](StandardGaussianExponential.lean) interpret the finite scalar sum and its cutoff in the standard model. [Moving Taylor sums](ComplexExponentialTaylor.lean) converge as the inputs converge and the cutoff grows.
 
@@ -65,10 +65,24 @@ affine substitution to evaluate the same moment table at every displaced argumen
 | `Estimates/` | 20 | [Bound each sample of an exponential on a larger disk](Estimates/Magnitude/GaussianExponentialSampleBounds.lean). Lipschitz and magnitude bounds for the exponential function. |
 | `FiniteSeries/` | 57 | Scalar terms, majorants, tails, binomial comparisons, and diagonal products. |
 | `IntegerPowers/` | 7 | Integer-power identities and estimates. |
+| `RationalPowers/` | 5 | [Dyadic weights](RationalPowers/RootWeight.lean) for reciprocal rational powers. [Compare adjacent weights](RationalPowers/RootWeightAdjacent.lean) for exponents up to one. |
 | `Names/` | 35 | [Sample a complex Dirichlet phase](Names/Phases/ComplexPhase.lean), [bound its variation](Names/Phases/ComplexPhaseVariation.lean) and [interpret the samples in the standard model](Names/Phases/ComplexPhaseReading.lean). Disk/radius/rational evaluators, addition/inversion identities, local perturbations, and Taylor/derivative transport. |
 | `Polynomials/` | 18 | Polynomial exponential coefficients and recomposition. |
 | `PositiveAxis/` | 23 | Finite-series order/term estimates and regular values, order, and injectivity on the positive axis. |
 | `RightHalfPlane/` | 7 | Right-half-plane exponential bounds and evaluators. |
+
+## Reciprocal rational powers
+
+For positive `n` and `b`, [rootWeight](RationalPowers/RootWeight.lean) computes
+`⌊2^k n^(−a/b)⌋` by integer comparisons. [Equal fractions](RationalPowers/RootWeightRational.lean)
+give the same numerator. At exponent one, `root_weight_at_one` reduces the weight
+to integer division. [Increasing the precision](RationalPowers/RootWeightPrecision.lean)
+nests the enclosures, and [changing the exponent](RationalPowers/RootWeightExponent.lean)
+gives a bound on the resulting decrease in the weight.
+
+The [standard interpretation](../../AnalyticNumberTheory/DirichletCharacters/RootWeightReading.lean)
+bounds the error in a rounded Dirichlet prefix. The modules retain their original
+`LeanProofs.IPRA.AnalyticNumberTheory.GRH` namespaces for compatibility.
 
 ## Catalog and related ledgers
 

@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Real.QuadraticSmoothingReciprocal
 import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.WeightedCharacterWindows
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.RootWeight
+import IPRADerivations.Analysis.Exponential.RationalPowers.RootWeight
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.EvaluatorTable
 import IPRADerivations.AnalyticNumberTheory.Riemann.LogReading
 import IPRADerivations.AnalyticNumberTheory.HarmonicSums.Elementary.HarmonicLogSum
@@ -25,22 +25,6 @@ open LeanProofs.IPRA.Geometry.HypercubeSplit (le_cancel_pos)
 variable {k : Nat} {Γ : List (Fm PTm k)}
 
 local notation "𝔞" a:max => Groth.ι (Q.mk _ a)
-
-/-- At exponent one the compiled root weight is the dyadic numerator divided by
-the positive index. -/
-theorem root_weight_at_one (K i : PTm k) :
-    Γ ⊢[PRAAx] rootWeight K one one (succ i) ≐ quo (pw two K) (succ i) := by
-  let D := pw two K
-  let n := succ i
-  let j := quo D n
-  have hD : Γ ⊢[PRAAx] pw two (K * one) ≐ D :=
-    congrAp2 powF (Common.mul_one_right K) (.eqRefl _)
-  have read (w : PTm k) : Γ ⊢[PRAAx] pw w one * pw n one ≐ n * w :=
-    (congrMul (pw_one w) (pw_one n)).eqTrans (mul_comm _ _)
-  exact rw_unique K one one n (Division.quo_le_self (Common.succ_pos i))
-    (le_congr (read j).eqSymm hD.eqSymm (Division.mul_quo_le (Common.succ_pos i)))
-    (.impI (le_congr (congrSucc hD.wk).eqSymm (read (succ j)).wk.eqSymm
-      (Division.lt_mul_succ_quo (Common.succ_pos i))))
 
 private theorem floor_cross (K i N : PTm k) (hi : Γ ⊢[PRAAx] lt i N) :
     let D := pw two K

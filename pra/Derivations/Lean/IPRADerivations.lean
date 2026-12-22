@@ -263,6 +263,11 @@ import IPRADerivations.Analysis.Integration.RiemannSums.RiemannSumRules
 import IPRADerivations.Analysis.Polynomials.FiniteDifferences.BernsteinContraction
 import IPRADerivations.Analysis.Stirling.Robbins.RobbinsTelescope
 import IPRADerivations.Analysis.Inequalities.Weighted.WeightedAMGM
+import IPRADerivations.Analysis.Exponential.RationalPowers.RootWeight
+import IPRADerivations.Analysis.Exponential.RationalPowers.RootWeightRational
+import IPRADerivations.Analysis.Exponential.RationalPowers.RootWeightPrecision
+import IPRADerivations.Analysis.Exponential.RationalPowers.RootWeightExponent
+import IPRADerivations.Analysis.Exponential.RationalPowers.RootWeightAdjacent
 import IPRADerivations.Analysis.Gamma.BohrMollerup.EulerBrackets
 import IPRADerivations.Analysis.RationalArithmetic.Powers.PowerGap
 import IPRADerivations.Analysis.Gamma.BohrMollerup.EulerSqueeze
@@ -278,6 +283,7 @@ import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.DigitProduct
 import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.ExponentValidity
 import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.RawExponentVectors
 import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.RootExponents
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.RootWeightReading
 import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.CharPartialSums
 import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.WeightedCharacterWindows
 import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Jacobi.JacobiCharacter
@@ -3350,7 +3356,6 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.ProductPhi
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.HigherBound
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.ProgressionEndpoint
 import IPRADerivations.AnalyticNumberTheory.GRH.Certificates.Reports.ModulusEndpoint
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.RootWeight
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.QuadraticCharacter
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.LegendreCorrelation
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.QuadraticOrthogonality
@@ -4511,7 +4516,6 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Taylor.Prin
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Samples.PrincipalRawRightStripMargin
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Samples.PrincipalRealAxisHead
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Samples.PrincipalRealAxisMargin
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Samples.PrincipalRealLeftWeight
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Samples.PrincipalRealLeftPrefix
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Samples.PrincipalRealRootProduct
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Samples.PrincipalRealSievedMass
@@ -14923,7 +14927,6 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalComp
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalCompletionHeightLogarithm
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalCompletionCeilingHeight
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Bordering.TerminalHeightMean
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.RootWeightExponent
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.ComplexQuarticExponent
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.ComplexQuarticRectangle
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.ComplexQuarticOrdinate
@@ -15090,10 +15093,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.TwistedRec
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.CauchyBinet.RowExtensionBound
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.CauchyBinet.RowGrouping
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.HarmonicWeightedWindow
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.RootWeightReading
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.HarmonicDyadic
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.CauchyBinet.RowMultiplicity
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.RootWeightRational
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.QuarticRationalExponent
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.QuarticCauchyName
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.WeightedWindow
@@ -15101,7 +15102,6 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.QuarticDyadic
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.SieveWindowEndpoint
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.CauchyBinet.RowOrdering
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.QuarticPrecision
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.RootWeightPrecision
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.SieveConductor
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.DivisorSums.DivisorRootBound
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.QuarticCertifiedLower

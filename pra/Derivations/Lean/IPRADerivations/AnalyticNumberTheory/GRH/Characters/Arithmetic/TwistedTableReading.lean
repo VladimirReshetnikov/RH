@@ -1,6 +1,6 @@
 import IPRADerivations.Foundations.StandardModel.StandardNumeralEvaluation
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.TwistedCharacterReading
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.RootWeightReading
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.RootWeightReading
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.TwistedEvaluatorOneEnclosure
 
 /-!

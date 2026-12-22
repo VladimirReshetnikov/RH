@@ -3,7 +3,7 @@ import IPRADerivations.Analysis.Exponential.Names.Phases.ComplexPhaseReading
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.ComplexQuarticPrecision
 import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianDistance
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.QuarticCharacterReading
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.RootWeightReading
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.RootWeightReading
 
 /-!
 # Standard reading of the finite complex quartic evaluator
