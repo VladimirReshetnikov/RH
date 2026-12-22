@@ -18,8 +18,7 @@ modulo `m_i`) are given by bodies, `i < K`. With `L = Lc K y = lcm(m_0, …, m_{
 * **`necessary`**: a common solution makes the system compatible;
 * `X K y = μ_{x < L}(x solves all K congruences)`, the primitive recursive representative (bounded search);
 * `gB`, `G`: the moduli `gcd(m_i, m_J)`, `i < K`, and their lcm; `gcd_dvd_G`: `gcd(lcm(m_0, …, m_{K−1}), m_J)`
-  divides `lcm_{i<K} gcd(m_i, m_J)` (from `CrtLcm.dist_dvd`), which is how the packet's prime-power argument
-  enters;
+  divides `lcm_{i<K} gcd(m_i, m_J)` by `CrtLcm.gcd_lcm_distrib` and monotonicity.
 * `step`: the previous solution is compatible with `a_K` modulo `gcd(L, m_K)`, so `ChineseRemainder.crt_exists_at`
   extends it;
 * **`crt_general`**: `C K y = 0` gives that `X K y` solves all `K` congruences and `X K y < L`;
@@ -29,9 +28,8 @@ modulo `m_i`) are given by bodies, `i < K`. With `L = Lc K y = lcm(m_0, …, m_{
 namespace LeanProofs.IPRA.Foundations.CrtGeneral
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.LcmUpto (lcm_pos)
 open LeanProofs.IPRA.Foundations.CrtCoprime (mS m_pos fB rem_down left_zero right_zero)
-open LeanProofs.IPRA.Foundations.CrtLcm (Lc Lc_zero Lc_succ Lc_pos m_dvd_Lc Lc_cong lcm_mono dist_dvd)
+open LeanProofs.IPRA.Foundations.CrtLcm (Lc Lc_zero Lc_succ Lc_pos m_dvd_Lc Lc_cong lcm_mono_all gcd_lcm_distrib)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -119,19 +117,13 @@ theorem g_at (i J y : PTm n) : Γ ⊢[PRAAx] inst2 (mS (gB mB)) i (pairT J y) �
 abbrev G (K J y : PTm n) : PTm n := Lc (gB mB) K (pairT J y)
 
 theorem gcd_one_dvd (c X : PTm n) : Γ ⊢[PRAAx] dvd (gcd one c) X :=
-  dvd_trans' (gcd_pos (B := c) (congrSucc (pred_succ zero).eqSymm)) (congrSucc (pred_succ zero).eqSymm)
-    (Prf.andE₁ (gcd_dvd' (b := c) (congrSucc (pred_succ zero).eqSymm))) (AnalyticNumberTheory.Euler.rem_one X)
+  dvd_trans_all (Gcd.gcd_dvd_all one c).andE₁ (AnalyticNumberTheory.Euler.rem_one X)
 
 theorem gd_step {K J y : PTm n}
     (ih : Γ ⊢[PRAAx] dvd (gcd (Lc mB K y) (inst2 (mS mB) J y)) (G mB K J y)) :
     Γ ⊢[PRAAx] dvd (gcd (Lc mB (succ K) y) (inst2 (mS mB) J y)) (G mB (succ K) J y) := by
-  have Lp := Lc_pos (Γ := Γ) mB K y
-  have mK := m_pos (Γ := Γ) mB K y
-  have g1 := gcd_pos (B := inst2 (mS mB) J y) Lp
-  have g2 := gcd_pos (B := inst2 (mS mB) J y) mK
   ipra_rw [Lc_succ mB K y, Lc_succ (gB mB) K (pairT J y), g_at mB K J y]
-  exact dvd_trans' (gcd_pos (B := inst2 (mS mB) J y) (lcm_pos Lp mK)) (lcm_pos g1 g2)
-    (dist_dvd Lp mK (m_pos mB J y)) (lcm_mono g1 (Lc_pos (gB mB) K (pairT J y)) g2 ih)
+  exact dvd_congr_left (gcd_lcm_distrib _ _ _).eqSymm (lcm_mono_all ih)
 
 /-- `gcd(lcm(m_0, …, m_{K−1}), m_J) ∣ lcm_{i<K} gcd(m_i, m_J)`. -/
 theorem gcd_dvd_G (K J y : PTm n) :
