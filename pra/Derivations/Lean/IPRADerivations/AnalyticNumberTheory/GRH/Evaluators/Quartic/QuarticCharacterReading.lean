@@ -73,18 +73,10 @@ private theorem residue_one {m : Nat} (hp : Nat.Prime (4*m+1)) : residueValue m 
   apply Complex.ext <;> simp only [residueValue, coefficient, Complex.one_re, Complex.one_im] <;>
     (first | rw [h0, h2] | rw [h1, h3]) <;> norm_num
 
-private theorem qch_unit_zero (M : PTm k) (h : Γ ⊢[PRAAx] Primes.prime (qchP M)) :
-    Γ ⊢[PRAAx] qchU M zero ≐ zero :=
-  eqb_of_ne (.impI (le_lt_absurd _ h.andE₁.wk
-    (lt_congr (DiophantineNumberTheory.Coprime.eq_one_of_dvd_one (Common.succ_pos _)
-      (dvd_congr Prf.hyp0 (gcd_greatest_at (dvd_zero _) (dvd_self _)).wk)).eqSymm (.eqRefl _) (le_refl two))))
-
 private theorem quartic_zero (j : Fin 4) (M : PTm k) (h : Γ ⊢[PRAAx] Primes.prime (qchP M)) :
-    Γ ⊢[PRAAx] inst2 (quarticClass j) zero M ≐ zero := by
-  have hu := qch_unit_zero M h
-  fin_cases j <;> dsimp [quarticClass] <;>
-    (first | rw [inst2_quartC0] | rw [inst2_quartC1] | rw [inst2_quartC2] | rw [inst2_quartC3]) <;>
-    exact mul_eq_zero_of_left hu
+    Γ ⊢[PRAAx] inst2 (quarticClass j) zero M ≐ zero :=
+  (quartic_unit_at (m := M) j zero (.eqRefl (qchP M))).eqTrans
+    (mul_eq_zero_of_left (Totatives.e_zero (qch_two h)))
 
 private theorem residue_zero {m : Nat} (hp : Nat.Prime (4*m+1)) : residueValue m 0 = 0 := by
   let M : PTm 1 := var 0; let e : Fin 1 → Nat := fun _ => m

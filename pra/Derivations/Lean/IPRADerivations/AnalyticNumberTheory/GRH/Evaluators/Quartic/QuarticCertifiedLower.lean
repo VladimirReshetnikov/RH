@@ -37,35 +37,13 @@ open scoped Fm
 
 variable {k : Nat} {Γ : List (Fm PTm k)}
 
-private theorem quartic_unit_absorb (j : Fin 4) (c : PTm k) {p m : PTm k} (hpm : Γ ⊢[PRAAx] p ≐ qchP m) :
-    Γ ⊢[PRAAx] inst2 (quarticClass j) c m ≐ inst2 gaUnitB c p * inst2 (quarticClass j) c m := by
-  have hU : Γ ⊢[PRAAx] inst2 gaUnitB c p ≐ qchU m c :=
-    (et_unit_at c p).eqTrans
-      (Common.congrEqb (DiophantineNumberTheory.QuarticStep.congrGcd (.eqRefl _) hpm) (.eqRefl _))
-  have absorb (x : PTm k) : Γ ⊢[PRAAx] qchU m c * x ≐ inst2 gaUnitB c p * (qchU m c * x) :=
-    et_absorb_bit (.eqRefl _) hU
-  fin_cases j
-  · change Γ ⊢[PRAAx] inst2 quartC0 c m ≐ inst2 gaUnitB c p * inst2 quartC0 c m
-    rw [inst2_quartC0]
-    exact absorb _
-  · change Γ ⊢[PRAAx] inst2 quartC1 c m ≐ inst2 gaUnitB c p * inst2 quartC1 c m
-    rw [inst2_quartC1]
-    exact absorb _
-  · change Γ ⊢[PRAAx] inst2 quartC2 c m ≐ inst2 gaUnitB c p * inst2 quartC2 c m
-    rw [inst2_quartC2]
-    exact absorb _
-  · change Γ ⊢[PRAAx] inst2 quartC3 c m ≐ inst2 gaUnitB c p * inst2 quartC3 c m
-    rw [inst2_quartC3]
-    exact absorb _
-
 /-- Weighting a quartic class by the unit bit preserves its sum over one period. -/
 theorem quartic_unit_sum (j : Fin 4) {p m : PTm k} (hpm : Γ ⊢[PRAAx] p ≐ qchP m) :
     Γ ⊢[PRAAx] ap2 (sumF (gaEvB gaUnitB (quarticClass j))) p (pairT p m) ≐
       ap2 (sumF (quarticClass j)) p m := by
-  refine sum_congr_bounded _ _ _ _ p (.allI (.impI ?_))
-  rw [shift_pairT]
-  exact (gev_ev_at gaUnitB (quarticClass j) (var 0) (Syn.shift p) (Syn.shift m)).eqTrans
-    (quartic_unit_absorb j (var 0) (qch_shift_pm hpm).wk).eqSymm
+  refine unit_absorb _ (.allI (.impI ?_))
+  rw [inst2_gaUnitB]
+  exact quartic_unit_at j (var 0) (qch_shift_pm hpm).wk
 
 private theorem reg_component_norm (W cp cm : PTm 2) {N p y a b m : PTm k}
     (hmean : Γ ⊢[PRAAx] ap2 (sumF (gaEvB gaUnitB cp)) p (pairT p m) ≐

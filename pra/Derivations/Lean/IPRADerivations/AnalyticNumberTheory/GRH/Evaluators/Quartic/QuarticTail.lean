@@ -84,16 +84,21 @@ private theorem inst2_quarticClass (j : Fin 4) (c m : PTm k) :
   · exact inst2_quartC2 c m
   · exact inst2_quartC3 c m
 
+/-- Each class absorbs the unit bit at any index, before or after reduction modulo p. -/
+theorem quartic_unit_at (j : Fin 4) (c : PTm k) {p m : PTm k} (hpm : Γ ⊢[PRAAx] p ≐ qchP m) :
+    Γ ⊢[PRAAx] inst2 (quarticClass j) c m ≐
+      eqb (gcd c p) (succ zero) * inst2 (quarticClass j) c m := by
+  rw [inst2_quarticClass]
+  exact et_absorb_bit (.eqRefl _) (Common.congrEqb
+    (DiophantineNumberTheory.QuarticStep.congrGcd (.eqRefl c) hpm) (.eqRefl _))
+
 /-- Every class already carries the unit bit used in the evaluator table. -/
 theorem quartic_unit (j : Fin 4) (x : PTm k) {p m : PTm k}
     (hp : Γ ⊢[PRAAx] p ≐ succ (pred p)) (hpm : Γ ⊢[PRAAx] p ≐ qchP m) :
     Γ ⊢[PRAAx] inst2 (quarticClass j) (rem x p) m ≐
-      eqb (gcd x p) (succ zero) * inst2 (quarticClass j) (rem x p) m := by
-  have g := (Multiplicative.gcd_rem hp x).eqSymm.eqTrans
-    (DiophantineNumberTheory.QuarticStep.congrGcd (.eqRefl _) hpm)
-  refine et_absorb_bit (U := eqb (qchR m (rem x p)) (quarticClassValue j m)) ?_ (Common.congrEqb g (.eqRefl _))
-  rw [inst2_quarticClass]
-  exact .eqRefl _
+      eqb (gcd x p) (succ zero) * inst2 (quarticClass j) (rem x p) m :=
+  (quartic_unit_at j (rem x p) hpm).eqTrans
+    (congrMul (Common.congrEqb (Multiplicative.gcd_rem hp x) (.eqRefl _)) (.eqRefl _))
 
 /-- The series in the evaluator table and the weighted window use the same terms. -/
 private theorem quartic_suffix_at (G : PTm 2) (j : Fin 4) (i N z : PTm k) {p m : PTm k}
