@@ -1,5 +1,5 @@
 import IPRADerivations.Foundations.BoundedSumSearch
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.QuarticCharacter
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.QuarticCharacter
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.QuadraticOrthogonality
 import IPRADerivations.Core.SumLemmas
 import IPRADerivations.Algebra.GroupAlgebra.ResidueConvolution
@@ -9,9 +9,9 @@ import IPRADerivations.Foundations.BoundedReflection
 import IPRADerivations.Core.BinderTactics
 
 /-!
-# GRH in iPRA, step 75: the four classes of the quartic character are equal
+# Equinumerosity of the four quartic classes
 
-Step 74 (`GRH/Evaluators/Quartic/QuarticCharacter`) builds the quartic residue character modulo a prime `p = 4m + 1`
+`QuarticCharacter` builds the quartic residue character modulo a prime `p = 4m + 1`
 (`p = qchP m`, parameter `m`) as four bits `c₀ … c₃` (`quartC0 … quartC3`), `c_k(c) = 1` when `c` is a
 unit with `r(c) = c^m mod p = w_k` (`w₀ = 1`, `w₁ = j`, `w₂ = p − 1`, `w₃ = p − j`). This module proves
 orthogonality:
@@ -314,43 +314,6 @@ theorem quart_class1_one {m : PTm k} (hq : Γ ⊢[PRAAx] Primes.prime (qchP m)) 
   exact (qor_bits hq w.andE₂.andE₁ w.andE₂.andE₂).andE₂.andE₁
 
 /-! ## Target 4: orthogonality -/
-
-/-- The four bits add up to the unit bit when exactly one value is taken at a unit. -/
-theorem qor_one4 {X0 X1 X2 X3 d0 d1 d2 d3 u : PTm k} (h0 : Γ ⊢[PRAAx] X0 ≐ d0) (h1 : Γ ⊢[PRAAx] X1 ≐ d1)
-    (h2 : Γ ⊢[PRAAx] X2 ≐ d2) (h3 : Γ ⊢[PRAAx] X3 ≐ d3) (hu : Γ ⊢[PRAAx] u ≐ succ zero)
-    (hd : Γ ⊢[PRAAx] d0 + d1 + d2 + d3 ≐ succ zero) :
-    Γ ⊢[PRAAx] X0 + X1 + X2 + X3 ≐ u :=
-  ((congrAdd (congrAdd (congrAdd h0 h1) h2) h3).eqTrans hd).eqTrans hu.eqSymm
-
-/-- `u [r = W₀] + u [r = W₁] + u [r = W₂] + u [r = W₃] = u` for a bit `u` and distinct `W_i` taken at
-`u = 1`. -/
-theorem qor_split_gen {u r W0 W1 W2 W3 : PTm k} (hux : Γ ⊢[PRAAx] (u ≐ zero) ⋎ (u ≐ succ zero))
-    (hc : Γ ⊢[PRAAx] (u ≐ succ zero) ⟶ ((((r ≐ W0) ⋎ (r ≐ W1)) ⋎ (r ≐ W2)) ⋎ (r ≐ W3)))
-    (n01 : Γ ⊢[PRAAx] neg (W0 ≐ W1)) (n02 : Γ ⊢[PRAAx] neg (W0 ≐ W2)) (n03 : Γ ⊢[PRAAx] neg (W0 ≐ W3))
-    (n12 : Γ ⊢[PRAAx] neg (W1 ≐ W2)) (n13 : Γ ⊢[PRAAx] neg (W1 ≐ W3)) (n23 : Γ ⊢[PRAAx] neg (W2 ≐ W3)) :
-    Γ ⊢[PRAAx] u * eqb r W0 + u * eqb r W1 + u * eqb r W2 + u * eqb r W3 ≐ u := by
-  refine .orE hux ((qch_sum_zero Prf.hyp0).eqTrans Prf.hyp0.eqSymm) ?_
-  ipra_branch h1 with [hc, n01, n02, n03, n12, n13, n23]
-  refine .orE (.impE hc h1) ?_
-    (qor_one4 (qch_bit0 Prf.hyp0 (Order.ne_symm n03.wk)) (qch_bit0 Prf.hyp0 (Order.ne_symm n13.wk))
-      (qch_bit0 Prf.hyp0 (Order.ne_symm n23.wk)) (qch_bit1 h1.wk Prf.hyp0) h1.wk (by ipra_lc))
-  ipra_branch h012 with [h1, n01, n02, n03, n12, n13, n23]
-  refine .orE h012 ?_
-    (qor_one4 (qch_bit0 Prf.hyp0 (Order.ne_symm n02.wk))
-      (qch_bit0 Prf.hyp0 (Order.ne_symm n12.wk)) (qch_bit1 h1.wk Prf.hyp0)
-      (qch_bit0 Prf.hyp0 n23.wk) h1.wk (by ipra_lc))
-  exact .orE Prf.hyp0
-    (qor_one4 (qch_bit1 h1.wk2 Prf.hyp0) (qch_bit0 Prf.hyp0 n01.wk2)
-      (qch_bit0 Prf.hyp0 n02.wk2) (qch_bit0 Prf.hyp0 n03.wk2) h1.wk2 (by ipra_lc))
-    (qor_one4 (qch_bit0 Prf.hyp0 (Order.ne_symm n01.wk2)) (qch_bit1 h1.wk2 Prf.hyp0)
-      (qch_bit0 Prf.hyp0 n12.wk2) (qch_bit0 Prf.hyp0 n13.wk2) h1.wk2 (by ipra_lc))
-
-/-- Pointwise: `c₀ + c₁ + c₂ + c₃ = [gcd(c, p) = 1]`. -/
-theorem qor_split_at {m c : PTm k} (hq : Γ ⊢[PRAAx] Primes.prime (qchP m)) :
-    Γ ⊢[PRAAx] inst2 quartC0 c m + inst2 quartC1 c m + inst2 quartC2 c m + inst2 quartC3 c m ≐ qchU m c := by
-  simp only [inst2_quartC0, inst2_quartC1, inst2_quartC2, inst2_quartC3]
-  exact qor_split_gen (Common.eqb_zero_or_one _ _) (.impI (quart_four_cases hq.wk (Common.eq_of_eqb Prf.hyp0)))
-    (qch_ne01 hq) (qch_ne02 hq) (qch_ne03 hq) (qch_ne12 hq) (qch_ne13 hq) (qch_ne23 hq)
 
 /-- The sum of the four bodies is the sum of the four sums. -/
 theorem qor_sum4 (p m : PTm k) :

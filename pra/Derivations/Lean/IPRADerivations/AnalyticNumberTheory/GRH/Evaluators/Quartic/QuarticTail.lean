@@ -2,7 +2,7 @@ import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.WeightedCharacte
 import IPRADerivations.Analysis.Exponential.RationalPowers.RootWeight
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.EvaluatorTable
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Gaussian.GaussianEval
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.QuarticOrthogonality
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.QuarticOrthogonality
 
 /-!
 # Weighted truncations of the quartic character

@@ -2,7 +2,7 @@ import IPRADerivations.AnalyticNumberTheory.GoldbachEuler.GoldbachPhi
 import IPRADerivations.Core.LogicTactics
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderLegendrePacket
 import IPRADerivations.AnalyticNumberTheory.GRH.ChangedLevel.Characters.ChangedLevelExponentPacketValidity
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.QuarticOrthogonality
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.QuarticOrthogonality
 import IPRADerivations.Core.OrderTactics
 import IPRADerivations.Core.RewriteTactics
 import IPRADerivations.Core.BinderTactics
