@@ -43,14 +43,10 @@ abbrev dvdFactF : Fm PTm 2 := le (succ (var 1)) (var 0) ⟶ dvd (succ (var 1)) (
 /-- Split the factorial product at any earlier index. -/
 theorem factorial_split {H L : PTm n} (h : Γ ⊢[PRAAx] le H L) :
     Γ ⊢[PRAAx] fact L ≐ fact H * ap2 (prodF (offB (succ (var 0)))) (monus L H) (pairT H zero) :=
-  (congrAp2 factF (eq_add_of_le h) (.eqRefl zero)).eqTrans
-    (prod_split_at (succ (var 0)) H (monus L H) zero)
+  prod_split_of_le (succ (var 0)) (x := zero) h
 
-theorem dvd_fact {d' m : PTm n} (h : Γ ⊢[PRAAx] le (succ d') m) : Γ ⊢[PRAAx] dvd (succ d') (fact m) := by
-  let suffix := ap2 (prodF (offB (succ (var 0)))) (monus m (succ d')) (pairT (succ d') zero)
-  have split := factorial_split h
-  refine dvd_of_eq (w := fact d' * suffix) (split.eqTrans ((congrMul (fact_succ d' zero) (.eqRefl _)).eqTrans ?_))
-  exact (congrMul (mul_comm _ _) (.eqRefl _)).eqTrans (mul_assoc _ _ _)
+theorem dvd_fact {d' m : PTm n} (h : Γ ⊢[PRAAx] le (succ d') m) : Γ ⊢[PRAAx] dvd (succ d') (fact m) :=
+  dvd_prod_at (succ (var 0)) (x := zero) (i := d') h
 
 /-- A successor at most `L` divides `L!` with zero remainder. -/
 theorem fact_quo {N L : PTm n} (h : Γ ⊢[PRAAx] le (succ N) L) :
@@ -61,14 +57,13 @@ theorem fact_quo {N L : PTm n} (h : Γ ⊢[PRAAx] le (succ N) L) :
 theorem factorial_quotient (d L : PTm n) (hd : Γ ⊢[PRAAx] le one d) (hL : Γ ⊢[PRAAx] le d L) :
     Γ ⊢[PRAAx] d*quo (fact L) d ≐ fact L := by
   have pos := Common.pos_of_one_le hd
-  exact (congrMul pos (congrAp2 quoF (.eqRefl (fact L)) pos)).eqTrans
-    (fact_quo (le_congr pos (.eqRefl L) hL)).eqSymm
+  exact (factor_of_dvd (dvd_congr_left pos.eqSymm (dvd_fact (le_congr pos (.eqRefl L) hL)))).eqSymm
 
 theorem dvd_fact_open : ([] : List (Fm PTm 2)) ⊢[PRAAx] dvdFactF :=
   .impI (dvd_fact Prf.hyp0)
 
 theorem eq_succ_pred {x y : PTm n} (h : Γ ⊢[PRAAx] x ≐ succ y) : Γ ⊢[PRAAx] x ≐ succ (pred x) :=
-  h.eqTrans (congrSucc ((congrPred h).eqTrans (pred_succ y)).eqSymm)
+  Common.pos_of_succ h
 
 /-- `m! ≥ 1`. -/
 abbrev factPosF : Fm PTm 1 := fact (var 0) ≐ succ (pred (fact (var 0)))
@@ -83,9 +78,8 @@ theorem factorial_positive (L : PTm n) : Γ ⊢[PRAAx] le one (fact L) :=
 
 /-- The quotient of two factorials is exact when `H ≤ L`. -/
 theorem fact_dvd_fact {H L : PTm n} (h : Γ ⊢[PRAAx] le H L) :
-    Γ ⊢[PRAAx] fact L ≐ fact H * quo (fact L) (fact H) := by
-  have split := factorial_split h
-  exact split.eqTrans (congrMul (.eqRefl _) (Division.quo_eq_mul (fact_pos H) split).eqSymm)
+    Γ ⊢[PRAAx] fact L ≐ fact H * quo (fact L) (fact H) :=
+  factor_of_dvd (dvd_prod_prefix (succ (var 0)) zero h)
 
 theorem fact_pos_open : ([] : List (Fm PTm 1)) ⊢[PRAAx] factPosF :=
   fact_pos (var 0)

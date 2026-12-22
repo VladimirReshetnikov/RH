@@ -23,7 +23,6 @@ open LeanProofs.IPRA.Analysis.RationalIntegerNormalization (normalize normalize_
 open LeanProofs.IPRA.Analysis.RationalArgmin (rationalLE)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.FiniteQueryDemand (finiteMaximum finiteMaximum_at subst_finiteMaximum)
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -41,7 +40,7 @@ theorem raw_numerator_bound (q : PTm n) : Γ ⊢[PRAAx]
   GaussianRationalMetric.comparison_of_cleared _ _ _ _ (rawDen q) one (raw_den_positive q) (le_refl _)
     (qL1_represents _ _ _ (raw_den_positive q) (raw_represents q))
     (normalize_preserves_value _ _ (le_refl _))
-    (le_congr (by ipra_ring) (.eqRefl _) (le_mul_mono (le_refl _) (raw_den_positive q)))
+    (le_congr (by ipra_ring) (.eqRefl _) (Common.mul_le_mul (le_refl _) (raw_den_positive q)))
 
 def boundBody : PTm 2 := GaussianL1.norm1 (rawGaussian (entry (var 1) (var 0)))
 def initialBound (C N : PTm n) : PTm n := one+finiteMaximum boundBody N C

@@ -1,4 +1,3 @@
-import IPRADerivations.Probability.TowerCommonDen
 import IPRADerivations.Analysis.Polynomials.RootFinding.GaussianRootAlgebra
 import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalIntegerNormalization
 import IPRADerivations.Analysis.Optimization.RationalArgmin
@@ -31,8 +30,6 @@ open LeanProofs.IPRA.Analysis.RationalSupMetric (numeratorOf denominatorOf subst
 open LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder (re im code eval_re_code eval_im_code)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_length sequence_decode subst_entry subst_sequence)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_congr append append_length append_left append_right)
-open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_of_eq' eq_of_dvd' dvd_trans')
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk _ t)
@@ -66,18 +63,28 @@ ipra_subst denominator
     Matrix.cons_val_zero,Matrix.cons_val_one]
 
 theorem point_denominator_positive (z : PTm n) : Γ ⊢[PRAAx] le one (pointDenominator z) :=
-  le_congr (one_mul one) (.eqRefl _)
-    (le_mul_mono (RationalArgmin.denominator_positive _) (RationalArgmin.denominator_positive _))
+  Common.one_le_mul _ _ (RationalArgmin.denominator_positive _) (RationalArgmin.denominator_positive _)
 
 theorem denominatorBody_positive (i P : PTm n) : Γ ⊢[PRAAx]
     inst2 denominatorBody i P ≐ succ (PTm.pred (inst2 denominatorBody i P)) := by
   rw [denominatorBody_at]
   exact RationalIntegerNormalization.positive_form (point_denominator_positive _)
 
-theorem denominator_positive (P : PTm n) : Γ ⊢[PRAAx] le one (denominator P) := by
-  refine prod_one_le_bounded denominatorBody P (length P) (.allI (.impI ?_))
+/-- The common scale for a prefix of the decoded entries is positive at every length. -/
+theorem prefix_denominator_positive (N P : PTm n) :
+    Γ ⊢[PRAAx] le one (ap2 (prodF denominatorBody) N P) := by
+  refine prod_one_le_bounded denominatorBody P N (.allImpI ?_)
   rw [denominatorBody_at]
   exact point_denominator_positive _
+
+theorem denominator_positive (P : PTm n) : Γ ⊢[PRAAx] le one (denominator P) :=
+  prefix_denominator_positive (length P) P
+
+/-- The full denominator of each point clears at the scale of any prefix containing it. -/
+theorem prefix_denominator_clears (N P j : PTm n) (hj : Γ ⊢[PRAAx] lt j N) :
+    Γ ⊢[PRAAx] ap2 (prodF denominatorBody) N P ≐ pointDenominator (entry P j) *
+      quo (ap2 (prodF denominatorBody) N P) (pointDenominator (entry P j)) := by
+  simpa only [denominatorBody_at] using prod_eq_term_mul_quo denominatorBody (x := P) hj
 
 theorem denominator_empty (P : PTm n) (h : Γ ⊢[PRAAx] length P ≐ zero) : Γ ⊢[PRAAx] denominator P ≐ one :=
   (congrAp2 (prodF denominatorBody) h (.eqRefl _)).eqTrans (prod_zero _ _)
@@ -96,16 +103,12 @@ ipra_subst clearPoint
 decoded component denominator. -/
 theorem cofactor_clears (s : Component) (P j : PTm n) (hj : Γ ⊢[PRAAx] lt j (length P)) :
     Γ ⊢[PRAAx] denominatorOf (scalar s (entry P j))*cofactor s P j ≐ denominator P := by
-  have pointDivides : Γ ⊢[PRAAx] dvd (pointDenominator (entry P j)) (denominator P) := by
-    simpa only [denominator,denominatorBody_at] using Probability.TowerCommonDen.dvd_prod_term denominatorBody
-      (x := P) (M := length P) (i := j) (denominatorBody_positive _ _) hj
-  have componentDivides : Γ ⊢[PRAAx] dvd (denominatorOf (scalar s (entry P j))) (pointDenominator (entry P j)) := by
-    cases s
-    · exact dvd_of_eq' (RationalIntegerNormalization.positive_form (RationalArgmin.denominator_positive _)) (.eqRefl _)
-    · exact dvd_of_eq' (RationalIntegerNormalization.positive_form (RationalArgmin.denominator_positive _)) (mul_comm _ _)
-  exact (eq_of_dvd' (RationalIntegerNormalization.positive_form (RationalArgmin.denominator_positive _))
-    (dvd_trans' (RationalIntegerNormalization.positive_form (RationalArgmin.denominator_positive _))
-      (RationalIntegerNormalization.positive_form (point_denominator_positive _)) componentDivides pointDivides)).eqSymm
+  have e := prefix_denominator_clears (length P) P j hj
+  unfold pointDenominator at e
+  cases s
+  · exact (factor_of_dvd (dvd_of_multiple (e.eqTrans (mul_assoc _ _ _)))).eqSymm
+  · have swapped := e.eqTrans (congrMul (mul_comm _ _) (.eqRefl _))
+    exact (factor_of_dvd (dvd_of_multiple (swapped.eqTrans (mul_assoc _ _ _)))).eqSymm
 
 theorem clearPoint_value (s : Component) (P j : PTm n) :
     ZT.toZ Γ (part s (clearPoint P j)) = ZT.toZ Γ (clearNumerator s P j) := by

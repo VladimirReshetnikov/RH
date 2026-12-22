@@ -22,7 +22,6 @@ open GaussianRationalReciprocal (qone qone_represents_scaled conjugate re_conjug
 open GaussianRationalMetric (bounded_of_cleared distanceBounded qsub qsub_represents)
 open GaussianRootAlgebra
   (equal equal_of_values re_add im_add re_mul im_mul re_sub im_sub re_scale im_scale re_one im_one)
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -86,7 +85,7 @@ theorem local_defect (M j : PTm n) (hM : Γ ⊢[PRAAx] le one M) :
     ipra_gauss_ring [defectCode, e, denominator]
   have db : Γ ⊢[PRAAx] le (M*M) d := le_add_right _ _
   have eb : Γ ⊢[PRAAx] le (M*M) e := le_add_right _ _
-  have bound := le_mul_mono (le_refl ((two*two)*e)) (le_mul_mono (le_mul_mono db db) eb)
+  have bound := Common.mul_le_mul (le_refl ((two*two)*e)) (Common.mul_le_mul (Common.mul_le_mul db db) eb)
   have left : Γ ⊢[PRAAx] ((M*M)*(M*M))*normSq (defectCode M j) ≐
       (two*two)*e*((M*M)*(M*M)*(M*M)) :=
     (congrMul (.eqRefl _) norm).eqTrans (by ipra_ring)

@@ -1,5 +1,5 @@
+import IPRADerivations.DiophantineNumberTheory.Coprime
 import IPRADerivations.Core.ProdLemmas
-import IPRADerivations.Probability.TowerCommonDen
 
 /-! # A common multiple of the positive terms of a bounded list
 
@@ -13,7 +13,6 @@ namespace LeanProofs.IPRA.Foundations.PositiveCommonMultiple
 
 open_ipra
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_mul')
-open LeanProofs.IPRA.Probability.TowerCommonDen (dvd_prod_term)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {N x i : PTm n} {f g : PTm 2}
 
@@ -29,15 +28,13 @@ private theorem term (f : PTm 2) (i x : PTm n) :
 
 theorem positive (f : PTm 2) (N x : PTm n) : Γ ⊢[PRAAx] le one (multiple f N x) := by
   apply prod_one_le_bounded
-  refine .allI (.impI ?_)
+  refine .allImpI ?_
   rw [term]
   exact Common.one_le_succ _
 
 theorem divides (hi : Γ ⊢[PRAAx] lt i N) (h : Γ ⊢[PRAAx] le one (inst2 f i x)) :
     Γ ⊢[PRAAx] dvd (inst2 f i x) (multiple f N x) := by
-  have t := dvd_prod_term (succ (pred f)) (x := x) (by
-    rw [term]
-    exact Common.pos_of_one_le (Common.one_le_succ _)) hi
+  have t := dvd_prod_at (succ (pred f)) (x := x) hi
   rw [term] at t
   exact dvd_congr_left (Common.pos_of_one_le h).eqSymm t
 

@@ -21,7 +21,6 @@ open LeanProofs.IPRA.Analysis.RationalArgmin (rationalLE denominator_positive)
 open LeanProofs.IPRA.Analysis.RationalIntegerNormalization (normalize normalize_preserves_value)
 open LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder (scale add mul normSq)
 open LeanProofs.IPRA.Analysis.GaussianL1 (norm1)
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -87,8 +86,8 @@ theorem qL1_of_bounded (q A B : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     rationalLE (qL1 q) (normalize (ZT.ofNat (two*A)) B) := by
   have raw := GaussianRationalMetric.bounded_to_cleared q (rawGaussian q) (rawDen q) A B
     (raw_den_positive q) hB (raw_represents q) h
-  have l1 := le_mul_mono (le_refl (B*B)) (GaussianL1.norm1_square_le_two_normSq (Γ := Γ) (rawGaussian q))
-  have eucl := le_mul_mono (le_refl two) raw
+  have l1 := Common.mul_le_mul (le_refl (B*B)) (GaussianL1.norm1_square_le_two_normSq (Γ := Γ) (rawGaussian q))
+  have eucl := Common.mul_le_mul (le_refl two) raw
   have square : Γ ⊢[PRAAx] le ((B*norm1 (rawGaussian q))*(B*norm1 (rawGaussian q)))
       ((two*A*rawDen q)*(two*A*rawDen q)) := by
     have h1 : Γ ⊢[PRAAx] le ((B*norm1 (rawGaussian q))*(B*norm1 (rawGaussian q)))

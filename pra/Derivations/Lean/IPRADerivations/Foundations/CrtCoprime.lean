@@ -1,5 +1,4 @@
 import IPRADerivations.Foundations.MixedRadix
-import IPRADerivations.Probability.TowerCommonDen
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mobius.MobiusInversion
 import IPRADerivations.Core.Reindex
 
@@ -33,7 +32,6 @@ The general compatible system and the uniqueness of the representative are not d
 namespace LeanProofs.IPRA.Foundations.CrtCoprime
 
 open_ipra exports
-open LeanProofs.IPRA.Probability.TowerCommonDen (dvd_prod_term)
 open LeanProofs.IPRA.Combinatorics.LegendreDigits (dm)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -107,7 +105,7 @@ theorem L_pos (K y : PTm n) : Γ ⊢[PRAAx] L mB K y ≐ succ (pred (L mB K y)) 
   prod_pos_bounded (mS mB) y K (.allI (.impI (m_pos mB _ _)))
 
 theorem m_dvd {i K y : PTm n} (hi : Γ ⊢[PRAAx] lt i K) : Γ ⊢[PRAAx] dvd (inst2 (mS mB) i y) (L mB K y) :=
-  dvd_prod_term (mS mB) (m_pos mB _ _) hi
+  dvd_prod_at (mS mB) (x := y) hi
 
 theorem L_succ (K y : PTm n) : Γ ⊢[PRAAx] L mB (succ K) y ≐ L mB K y * inst2 (mS mB) K y :=
   Foundations.MixedRadix.prod_succ' (mS mB) K y

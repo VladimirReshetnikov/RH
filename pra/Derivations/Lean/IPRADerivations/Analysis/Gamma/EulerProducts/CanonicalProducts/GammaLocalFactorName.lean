@@ -18,7 +18,6 @@ exponential identity and full Euler/Gamma construction remain separate.
 namespace LeanProofs.IPRA.Analysis.GammaLocalFactorName
 
 open_ipra
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open ComplexLogarithmRemainder
   (re im add mul scale normSq bounded bounded_scale bounded_add bounded_neg bounded_mono
     normSq_eval eval_re_code eval_im_code congr_normSq)
@@ -222,7 +221,7 @@ theorem half_disk_strict (R N : PTm n) (hN : Γ ⊢[PRAAx] le one N)
   · have hp : ((R ≐ succ (PTm.pred R)) :: Γ) ⊢[PRAAx] le one R :=
       Order.zero_lt_of_eq_succ Prf.hyp0
     have step : ((R ≐ succ (PTm.pred R)) :: Γ) ⊢[PRAAx] le (succ R) (two*R) :=
-      le_congr (by ipra_ring) (by ipra_ring) (add_le_add₂ (le_refl R) hp)
+      le_congr (by ipra_ring) (by ipra_ring) (Common.add_le_add (le_refl R) hp)
     exact le_trans step hR.wk
 
 theorem source_cutoff_certificate (p z R N L : PTm n) (hN : Γ ⊢[PRAAx] le one N)

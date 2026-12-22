@@ -22,7 +22,6 @@ open LeanProofs.IPRA.Analysis.LogarithmRemainder
   (three denominator denominator_succ denominator_positive)
 open LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder
   (scale bounded bounded_scale bounded_mono normSq normSq_eval eval_re_code eval_im_code)
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open LeanProofs.IPRA.Analysis.Products (fact)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -130,7 +129,7 @@ theorem scale_positive (L R N : PTm n) (h : Γ ⊢[PRAAx] lt R N) :
   have hp : Γ ⊢[PRAAx] le one N := le_trans (zero_lt_succ R) h
   have hs : Γ ⊢[PRAAx] le one (L+three) := le_of_eq_add (d := L+two) (by ipra_ring)
   exact le_congr (by ipra_ring) (.eqRefl _)
-    (le_mul_mono (le_mul_mono hs (ComplexLogarithmCauchy.power_positive N (L+two) hp))
+    (Common.mul_le_mul (Common.mul_le_mul hs (ComplexLogarithmCauchy.power_positive N (L+two) hp))
       (gap_positive R N h))
 
 /-- Source assumptions only: all three denominator components and the

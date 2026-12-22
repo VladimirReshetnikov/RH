@@ -1,4 +1,4 @@
-import IPRADerivations.Core.SumTactics
+import IPRADerivations.Core.ProdLemmas
 import IPRADerivations.Core.EvalTactics
 import IPRADerivations.Core.SubstCommand
 
@@ -32,10 +32,8 @@ theorem reciprocal_at (d : PTm 2) (i N z : PTm n) :
   ipra_eval [reciprocal]
 
 theorem reciprocal_mul (d : PTm 2) (z : PTm n) (hi : Γ ⊢[PRAAx] lt i N) :
-    Γ ⊢[PRAAx] denominator d N z ≐ inst2 d i z * inst2 (reciprocal d) i (pairT N z) := by
-  refine (SumTactics.prod_split_of_le d (M := succ i) hi).eqTrans ?_
-  ipra_rw [SumTactics.prod_succ',reciprocal_at]
-  ipra_ring
+    Γ ⊢[PRAAx] denominator d N z ≐ inst2 d i z * inst2 (reciprocal d) i (pairT N z) :=
+  (prod_factor_at d (x := z) hi).eqTrans (congrMul (.eqRefl _) (reciprocal_at d i N z).eqSymm)
 
 theorem denominator_pos (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
     le one (inst2 d (var 0) (Syn.shift z)))) :

@@ -24,7 +24,6 @@ namespace LeanProofs.IPRA.Probability.TowerCommonDen
 open_ipra
 open LeanProofs.IPRA.Probability.FiniteLaws (sB sB_at)
 open LeanProofs.IPRA.Probability.Independence (sum_scale)
-open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_of_eq' eq_of_dvd' dvd_mul')
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -39,24 +38,16 @@ theorem subst_dvd' {m : ℕ} (σ : Fin n → PTm m) (d y : PTm n) :
 /-- Every factor of a product of positive factors divides it: `b_i ∣ ∏_{j<M} b_j` for `i < M`, when
 `b(j, x) ≥ 1` for every `j` (an open hypothesis in the fresh variable). -/
 theorem dvd_prod_term (b : PTm 2) {M i x : PTm n}
-    (hb : Γ.map Fm.shift ⊢[PRAAx] inst2 b (var 0) (Syn.shift x) ≐ succ (pred (inst2 b (var 0) (Syn.shift x))))
-    (hi : Γ ⊢[PRAAx] lt i M) : Γ ⊢[PRAAx] dvd (inst2 b i x) (ap2 (prodF b) M x) := by
-  have hp : Γ ⊢[PRAAx] inst2 b i x ≐ succ (pred (inst2 b i x)) := by
-    ipra_elim (Prf.allI hb) at i
-  -- Split after i, so the prefix ends in the chosen factor.
-  have split := (congrAp2 (prodF b) (eq_add_of_le hi) (.eqRefl x)).eqTrans
-    (prod_split_at b (succ i) _ x)
-  refine (congrAp2 remF split (.eqRefl _)).eqTrans (dvd_mul' hp _ ?_)
-  exact dvd_of_eq' hp (w := ap2 (prodF b) i x) ((prod_succ b i x).eqTrans (mul_comm _ _))
+    (_hb : Γ.map Fm.shift ⊢[PRAAx] inst2 b (var 0) (Syn.shift x) ≐ succ (pred (inst2 b (var 0) (Syn.shift x))))
+    (hi : Γ ⊢[PRAAx] lt i M) : Γ ⊢[PRAAx] dvd (inst2 b i x) (ap2 (prodF b) M x) :=
+  dvd_prod_at b (x := x) hi
 
 /-- `lem:common-den`: with `D = ∏_{j<m} b_j`, `a_i (D / b_i) · b_i = a_i D`, i.e. `a_i / b_i = a_i (D/b_i) / D`. -/
 theorem common_den (a b : PTm 2) {M i x : PTm n}
-    (hb : Γ.map Fm.shift ⊢[PRAAx] inst2 b (var 0) (Syn.shift x) ≐ succ (pred (inst2 b (var 0) (Syn.shift x))))
+    (_hb : Γ.map Fm.shift ⊢[PRAAx] inst2 b (var 0) (Syn.shift x) ≐ succ (pred (inst2 b (var 0) (Syn.shift x))))
     (hi : Γ ⊢[PRAAx] lt i M) :
     Γ ⊢[PRAAx] (inst2 a i x * quo (ap2 (prodF b) M x) (inst2 b i x)) * inst2 b i x ≐ inst2 a i x * ap2 (prodF b) M x := by
-  have hp : Γ ⊢[PRAAx] inst2 b i x ≐ succ (pred (inst2 b i x)) := by
-    ipra_elim (Prf.allI hb) at i
-  have he := eq_of_dvd' hp (dvd_prod_term b hb hi)
+  have he := prod_eq_term_mul_quo b (x := x) hi
   exact (mul_assoc _ _ _).eqTrans (congrMul (.eqRefl _) ((mul_comm _ _).eqTrans he.eqSymm))
 
 /-! ## The tower property -/
@@ -118,7 +109,7 @@ theorem col_t {i s k x : PTm n} (hd : Γ ⊢[PRAAx] lt (inst2 d i x) s) :
 theorem regroup {N s k x : PTm n} (hr : Γ ⊢[PRAAx] Permutation.rangeAll d s x) :
     Γ ⊢[PRAAx] ap2 (sumF (oB (tA w X d q))) s (pairT N (pairT k x)) ≐
       ap2 (sumF (sB w X (qd d q))) N (pairT k x) := by
-  refine (fubini (tA w X d q) s N (pairT k x)).eqTrans (sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_)))
+  refine (fubini (tA w X d q) s N (pairT k x)).eqTrans (sum_congr_bounded _ _ _ _ _ (.allImpI ?_))
   rw [shift_pairT, shift_pairT]
   have hd : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx] lt (inst2 d (var 0) (Syn.shift x)) (Syn.shift s) :=
     hr.allOpen.wk

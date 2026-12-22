@@ -1,3 +1,4 @@
+import IPRADerivations.Core.ProdLemmas
 import IPRADerivations.Core.InductTactics
 import IPRADerivations.Core.SumSplit
 import IPRADerivations.Core.Fubini
@@ -73,19 +74,7 @@ theorem prod_two_terms (body : PTm 2) (x : PTm n) :
   (prod_succ' body one x).eqTrans (congrMul (prod_singleton body x) (.eqRefl _))
 
 /-- Pointwise smaller product bodies below `N` give smaller products (with independent parameters). -/
-theorem prod_le_params (f g : PTm 2) (x y N : PTm n)
-    (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
-      le (inst2 f (var 0) (Syn.shift x)) (inst2 g (var 0) (Syn.shift y)))) :
-    Γ ⊢[PRAAx] le (ap2 (prodF f) N x) (ap2 (prodF g) N y) := by
-  let P : Fm PTm (n + 1) :=
-    le (ap2 (prodF f) (var 0) (Syn.shift x)) (ap2 (prodF g) (var 0) (Syn.shift y))
-  have atBound : Γ ⊢[PRAAx] P.subst (Syn.inst N) := by
-    refine qfIndUpTo N (le_QF _ _) ?_ ?_
-    · simpa [P] using le_congr (prod_zero (Γ := Γ) f x).eqSymm (prod_zero g y).eqSymm (le_refl one)
-    · simp only [P, subst_le, subst_ap2, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
-      exact .impI (le_congr (prod_succ' f (var 0) _).eqSymm (prod_succ' g (var 0) _).eqSymm
-        (Common.mul_le_mul Prf.hyp1 (.impE h.allOpen.wk.wk Prf.hyp0)))
-  simpa [P] using atBound
+alias prod_le_params := LeanProofs.IPRA.prod_le_bounded
 
 /-- If every factor below `N` equals `one`, the bounded product equals `one`. -/
 theorem prod_one_of_bounded (f : PTm 2) (x N : PTm n)
@@ -113,17 +102,8 @@ theorem sum_split_of_le (g : PTm 2) {N M x : PTm n} (hMN : Γ ⊢[PRAAx] le M N)
       ap2 (sumF g) M x + ap2 (sumF (offB g)) (monus N M) (pairT M x) :=
   sum_split_of_eq g (eq_add_of_le hMN)
 
-/-- Split a bounded product along `N ≐ M + K`. -/
-theorem prod_split_of_eq (f : PTm 2) {N M K x : PTm n} (hN : Γ ⊢[PRAAx] N ≐ M + K) :
-    Γ ⊢[PRAAx] ap2 (prodF f) N x ≐
-      ap2 (prodF f) M x * ap2 (prodF (offB f)) K (pairT M x) :=
-  (congrAp2 (prodF f) hN (.eqRefl x)).eqTrans (prod_split_at f M K x)
-
-/-- Split a bounded product along `le M N`. -/
-theorem prod_split_of_le (f : PTm 2) {N M x : PTm n} (hMN : Γ ⊢[PRAAx] le M N) :
-    Γ ⊢[PRAAx] ap2 (prodF f) N x ≐
-      ap2 (prodF f) M x * ap2 (prodF (offB f)) (monus N M) (pairT M x) :=
-  prod_split_of_eq f (eq_add_of_le hMN)
+alias prod_split_of_eq := LeanProofs.IPRA.prod_split_of_eq
+alias prod_split_of_le := LeanProofs.IPRA.prod_split_of_le
 
 /-- Terms vanishing on `M + i` for `i < N ∸ M` can be dropped from a sum with bound `N ≥ M`. -/
 theorem sum_cut_at_bounded (g : PTm 2) {M N x : PTm n} (hMN : Γ ⊢[PRAAx] le M N)
@@ -131,11 +111,11 @@ theorem sum_cut_at_bounded (g : PTm 2) {M N x : PTm n} (hMN : Γ ⊢[PRAAx] le M
       (inst2 g (Syn.shift M + var 0) (Syn.shift x) ≐ zero))) :
     Γ ⊢[PRAAx] ap2 (sumF g) N x ≐ ap2 (sumF g) M x := by
   refine (sum_split_of_le g hMN).eqTrans ((congrAdd (.eqRefl _) ?_).eqTrans (add_zero _))
-  refine sum_zero_of_bounded _ _ _ (.allI (.impI ?_))
+  refine sum_zero_of_bounded _ _ _ (.allImpI ?_)
   have es : Syn.shift (pairT M x) = pairT (Syn.shift M) (Syn.shift x) := by
     simp [Syn.shift, subst_pairT]
   rw [es]
-  exact (inst2_offB_pair g _ _ _).eqTrans (Prf.impE hz.allOpen.wk Prf.hyp0)
+  exact (inst2_offB_pair g _ _ _).eqTrans hz.allImpOpen
 
 /-- Peel `i = 0` from a sum whose bound equals `succ M`. -/
 theorem sum_shift_of_eq (f : PTm 2) {N M x : PTm n} (hN : Γ ⊢[PRAAx] N ≐ succ M) :

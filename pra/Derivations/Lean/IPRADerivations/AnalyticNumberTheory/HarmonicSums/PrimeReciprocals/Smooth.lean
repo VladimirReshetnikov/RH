@@ -51,7 +51,7 @@ theorem pw_dvd_base_exp {x y e₁ e₂ : PTm n}
 theorem prod_prefix_dvd (f : PTm 2) (x : PTm n) {M N : PTm n}
     (_hp : Γ ⊢[PRAAx] ap2 (prodF f) M x ≐ succ (pred (ap2 (prodF f) M x)))
     (h : Γ ⊢[PRAAx] le M N) : Γ ⊢[PRAAx] dvd (ap2 (prodF f) M x) (ap2 (prodF f) N x) :=
-  dvd_of_multiple ((congrAp2 (prodF f) (eq_add_of_le h) (.eqRefl x)).eqTrans (prod_split_at f M (monus N M) x))
+  dvd_prod_prefix f x h
 
 /-! ## The primorial -/
 

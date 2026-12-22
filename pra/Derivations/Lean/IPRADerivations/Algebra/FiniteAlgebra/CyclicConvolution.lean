@@ -331,17 +331,8 @@ ipra_subst cofactorAt [PTm.subst_mul, subst_ap2, PTm.subst_monus, PTm.subst_succ
 /-- For every `i < m`, `vectorDenominator m Y ≐ denominatorOf (entry Y i) * cofactorAt m Y i`. -/
 theorem vectorDenominator_eq_mul (m Y i : PTm n) (hi : Γ ⊢[PRAAx] lt i m) :
     Γ ⊢[PRAAx] vectorDenominator m Y ≐ denominatorOf (entry Y i) * cofactorAt m Y i := by
-  have hm : Γ ⊢[PRAAx] m ≐ succ i + monus m (succ i) := eq_add_of_le hi
-  have hsp := prod_split_at (Γ := Γ) entryDenBody (succ i) (monus m (succ i)) Y
-  have hsucc : Γ ⊢[PRAAx] ap2 (prodF entryDenBody) (succ i) Y ≐
-      ap2 (prodF entryDenBody) i Y * denominatorOf (entry Y i) := by
-    have ps := prod_succ (Γ := Γ) entryDenBody i Y
-    rwa [show Syn.subst ![i, Y] entryDenBody = inst2 entryDenBody i Y from rfl,
-      entryDenBody_at] at ps
-  refine (congrAp2 (prodF entryDenBody) hm (.eqRefl Y)).eqTrans
-    (hsp.eqTrans ((congrMul hsucc (.eqRefl _)).eqTrans ?_))
-  unfold cofactorAt
-  ipra_ring
+  simpa only [vectorDenominator, cofactorAt, entryDenBody_at] using
+    prod_factor_at entryDenBody (x := Y) hi
 
 /-- Signed numerator body of `Y` scaled to `vectorDenominator m Y`, taking parameter `pairT m Y`. -/
 def scaledNumeratorZB : ZB :=

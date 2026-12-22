@@ -1,7 +1,6 @@
 import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalCode
 import IPRADerivations.Foundations.FiniteHausdorff
 import IPRADerivations.Core.IntOrder
-import IPRADerivations.Probability.TowerCommonDen
 
 /-!
 # Coded rational vectors: the actual sup metric and common scale
@@ -267,17 +266,13 @@ theorem commonDenominator_one_le (P d : PTm n) : Γ ⊢[PRAAx] le one (commonDen
 
 theorem inner_quotient_clears (v d i : PTm n) (hi : Γ ⊢[PRAAx] lt i d) :
     Γ ⊢[PRAAx] rowDenominator v d ≐ rationalDenominator v i * quo (rowDenominator v d) (rationalDenominator v i) := by
-  have hd := Probability.TowerCommonDen.dvd_prod_term denominatorBody
-    (x := v) (M := d) (i := i) (denominatorBody_positive _ _) hi
-  simpa only [denominatorBody_at, rowDenominator] using
-    DiophantineNumberTheory.Coprime.eq_of_dvd' (denominatorBody_positive v i) hd
+  simpa only [rowDenominator, denominatorBody_at] using
+    prod_eq_term_mul_quo denominatorBody (x := v) hi
 
 theorem outer_quotient_clears (P d j : PTm n) (hj : Γ ⊢[PRAAx] lt j (length P)) :
     Γ ⊢[PRAAx] commonDenominator P d ≐ rowDenominator (entry P j) d *
       quo (commonDenominator P d) (rowDenominator (entry P j) d) := by
-  have hd := Probability.TowerCommonDen.dvd_prod_term denominatorRows
-    (x := pairT d P) (M := length P) (i := j) (denominatorRows_positive _ _) hj
-  have e := DiophantineNumberTheory.Coprime.eq_of_dvd' (denominatorRows_positive (pairT d P) j) hd
+  have e := prod_eq_term_mul_quo denominatorRows (x := pairT d P) hj
   exact e.eqTrans (congrMul (denominatorRows_at P d j)
     (congrAp2 quoF (.eqRefl _) (denominatorRows_at P d j)))
 

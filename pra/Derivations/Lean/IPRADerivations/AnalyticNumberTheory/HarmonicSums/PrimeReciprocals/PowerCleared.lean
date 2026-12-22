@@ -102,7 +102,7 @@ theorem A_pos_step {N : PTm n} (ih : Γ ⊢[PRAAx] A N ≐ succ (pred (A N))) :
   eq_succ_pred ((A_succ N).eqTrans (pos_mul ih (pBt_pos N)))
 
 theorem A_pos (N : PTm n) : Γ ⊢[PRAAx] A N ≐ succ (pred (A N)) := by
-  refine prod_pos_bounded pB zero N (.allI (.impI ?_))
+  refine prod_pos_bounded pB zero N (.allImpI ?_)
   rw [show inst2 pB (var 0) (Syn.shift (zero : PTm n)) = pBt (var 0) from subst_pB _ _]
   exact pBt_pos _
 
@@ -146,21 +146,17 @@ theorem local_pow {N M : PTm n} (hd : Γ ⊢[PRAAx] dvd (pBt N) M) :
 theorem pc {N M : PTm n} (h : Γ ⊢[PRAAx] dvd (A N) M) :
     Γ ⊢[PRAAx] le (pw (A N) M) (pw (two * two) (E N M) * pw (Dn N) M) := by
   refine le_congr (.eqRefl _) (mul_comm _ _)
-    (prod_pow_le_bound pB dB eB zero zero M (two * two) M N (.allI (.impI ?_)))
+    (prod_pow_le_bound pB dB eB zero zero M (two * two) M N (.allImpI ?_))
   let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
   have shifted : (Γ.map Fm.shift) ⊢[PRAAx] dvd (A (Syn.shift N)) (Syn.shift M) := by
     simpa [Fm.shift, dvd, Syn.shift] using h.shift
   have belowBound : Δ ⊢[PRAAx] le (succ (var 0)) (Syn.shift N) := Prf.hyp0
-  have hp := pBt_pos (Γ := Δ) (var 0)
-  have step := (A_succ (Γ := Δ) (var 0)).eqTrans (mul_comm _ _)
-  have factor := dvd_of_eq' hp step
-  have split := (congrAp2 (prodF pB) (eq_add_of_le belowBound) (.eqRefl zero)).eqTrans
-    (prod_split_at pB (succ (var 0)) (monus (Syn.shift N) (succ (var 0))) zero)
-  have included := dvd_congr split.eqSymm (dvd_mul' hp _ factor)
+  have included : Δ ⊢[PRAAx] dvd (pBt (var 0)) (A (Syn.shift N)) := by
+    simpa only [inst2, subst_pB] using dvd_prod_at pB (x := zero) belowBound
   rw [show inst2 pB (var 0) (Syn.shift (zero : PTm n)) = pBt (var 0) from subst_pB _ _,
     show inst2 dB (var 0) (Syn.shift (zero : PTm n)) = dBt (var 0) from subst_dB _ _,
     inst2_eB, show Syn.shift ((two * two) : PTm n) = two * two by simp [Syn.shift]]
-  exact le_congr (.eqRefl _) (mul_comm _ _) (local_pow (dvd_trans' hp (A_pos _) included shifted.wk))
+  exact le_congr (.eqRefl _) (mul_comm _ _) (local_pow (dvd_trans_all included shifted.wk))
 
 set_option linter.unusedVariables false in
 theorem pc_step {N M : PTm n}

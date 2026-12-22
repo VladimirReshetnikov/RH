@@ -24,7 +24,6 @@ open LeanProofs.IPRA.Analysis.GaussianRationalHorner
   (represents ofGaussian qmul qmul_represents qmul_canonical canonical canonical_unique
     positive_product represents_congr represents_rescale)
 open LeanProofs.IPRA.Analysis.GaussianRationalL1 (rawDen rawGaussian raw_den_positive raw_represents)
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)
@@ -131,7 +130,7 @@ theorem bounded_product (q r A B C D : PTm n)
     GaussianRationalMetric.bounded (qmul q r) (A*C) (B*D) := by
   have qBound := (GaussianRationalMetric.bounded_iff q (rawGaussian q) (rawDen q) A B (raw_den_positive q) hB (raw_represents q)).iffMp hq
   have rBound := (GaussianRationalMetric.bounded_iff r (rawGaussian r) (rawDen r) C D (raw_den_positive r) hD (raw_represents r)).iffMp hr
-  have product := le_mul_mono qBound rBound
+  have product := Common.mul_le_mul qBound rBound
   have rep := qmul_represents (Γ := Γ) q r (rawGaussian q) (rawGaussian r) (rawDen q) (rawDen r)
     (raw_den_positive q) (raw_den_positive r) (raw_represents q) (raw_represents r)
   apply (GaussianRationalMetric.bounded_iff _ _ _ _ _

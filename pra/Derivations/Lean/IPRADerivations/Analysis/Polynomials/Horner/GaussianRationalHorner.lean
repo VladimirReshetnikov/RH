@@ -32,7 +32,6 @@ open LeanProofs.IPRA.Analysis.RationalNormalForm (wellFormed normalize_well_form
 open LeanProofs.IPRA.Analysis.RationalRepresentations
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence sequence_length sequence_decode subst_sequence)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)
@@ -174,7 +173,7 @@ theorem horner_congr_entries (C D y N k : PTm n)
     refine .impI ?_
     refine (horner_succ _ _ _).eqTrans (Prf.eqTrans ?_ (horner_succ _ _ _).eqSymm)
     ipra_congr (qadd (qmul (var 0) (var 1)) (var 2) : PTm 3) with
-      [Prf.hyp1, .eqRefl _, .impE h.allOpen.wk.wk Prf.hyp0]
+      [Prf.hyp1, .eqRefl _, h.atBoundedStep]
 
 theorem canonical_congr {q r : PTm n} (h : Γ ⊢[PRAAx] q ≐ r)
     (hr : Γ ⊢[PRAAx] canonical r) : Γ ⊢[PRAAx] canonical q := by

@@ -21,7 +21,6 @@ open_ipra
 open RationalPrimeProductFormula
 open Valuation (isP isP_01 prime_of_isP)
 open FactorVector (R)
-open PhiLower (le_mul_mono)
 open LeanProofs.IPRA.Analysis.RationalSupMetric (numeratorOf denominatorOf)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open LeanProofs.IPRA.Analysis.RationalNormalForm (denominator_positive)
@@ -34,17 +33,6 @@ open LeanProofs.IPRA.Analysis.RationalSupMetric (subst_numeratorOf subst_denomin
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence sequence_decode subst_sequence)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem prod_le_bounded (f g : PTm 2) (x y N : PTm n)
-    (h : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶
-      le (inst2 f (var 0) (Syn.shift x)) (inst2 g (var 0) (Syn.shift y)))) :
-    Γ ⊢[PRAAx] le (ap2 (prodF f) N x) (ap2 (prodF g) N y) := by
-  ipra_qfind_upto N with
-    (le (ap2 (prodF f) (var 0) (Syn.shift x)) (ap2 (prodF g) (var 0) (Syn.shift y)))
-    (le_QF _ _) [subst_le, subst_ap2]
-  · exact le_congr (prod_zero f x).eqSymm (prod_zero g y).eqSymm (le_refl _)
-  · exact le_congr (prod_succ f _ _).eqSymm (prod_succ g _ _).eqSymm
-      (le_mul_mono Prf.hyp1 (.impE h.allOpen.wk2 Prf.hyp0))
 
 private def mixedBody (f g : PTm 2) : PTm 2 := fstB f * sndB g
 

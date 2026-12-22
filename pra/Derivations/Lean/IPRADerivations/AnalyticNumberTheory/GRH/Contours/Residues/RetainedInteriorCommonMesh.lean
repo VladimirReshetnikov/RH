@@ -1,5 +1,4 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Residues.RetainedInteriorWeightedPole
-import IPRADerivations.Probability.TowerCommonDen
 
 /-! # One exact denominator refinement for all returned root occurrences -/
 
@@ -9,43 +8,30 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedInteriorCommonMesh
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open LeanProofs.IPRA.Probability.TowerCommonDen (dvd_prod_term)
-open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (eq_of_dvd')
-open GaussianRationalL1 (rawDen raw_den_positive subst_rawDen)
-open GaussianRationalHorner (positive_product)
+open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (pos_of_eq_mul)
+open GaussianRationalL1 (rawDen)
 open RetainedInteriorRootSquare (strictInterior)
 open RetainedInteriorWeightedPole (originalPole trimmedPole original_constant_pole_trim)
 open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def denominatorBody : PTm 2 := rawDen (entry (var 1) (var 0))
+def denominatorBody : PTm 2 := GaussianRationalNormalization.denominatorBody
 
 /-- Product of the original raw denominators, including every occurrence. -/
 def commonDenominator (R : PTm n) : PTm n := ap2 (prodF denominatorBody) (length R) R
 
 def localFactor (F R i : PTm n) : PTm n := F*quo (commonDenominator R) (rawDen (entry R i))
 
-private theorem denominator_at (R i : PTm n) :
-    inst2 denominatorBody i R = rawDen (entry R i) := by
-  simp only [denominatorBody,inst2,subst_rawDen,subst_entry,Syn.subst_var,
-    Matrix.cons_val_zero,Matrix.cons_val_one]
-
-private theorem factor_positive (R : PTm n) :
-    Γ.map Fm.shift ⊢[PRAAx] inst2 denominatorBody (var 0) (Syn.shift R) ≐
-      succ (pred (inst2 denominatorBody (var 0) (Syn.shift R))) := by
-  rw [denominator_at]
-  exact Common.pos_of_one_le (raw_den_positive _)
-
 theorem common_denominator_positive (R : PTm n) :
     Γ ⊢[PRAAx] le one (commonDenominator R) :=
-  Common.one_le_of_pos (prod_pos_bounded denominatorBody R (length R) (.allI (.impI (factor_positive R).wk)))
+  GaussianRationalNormalization.denominator_positive R
 
 theorem root_denominator_divides (R i : PTm n) (hi : Γ ⊢[PRAAx] lt i (length R)) :
-    Γ ⊢[PRAAx] dvd (rawDen (entry R i)) (commonDenominator R) := by
-  simpa only [commonDenominator,denominator_at] using dvd_prod_term denominatorBody (factor_positive R) hi
+    Γ ⊢[PRAAx] dvd (rawDen (entry R i)) (commonDenominator R) :=
+  dvd_of_multiple (GaussianRationalNormalization.prefix_denominator_clears (length R) R i hi)
 
 theorem local_factor_correct (F R i : PTm n)
     (hF : Γ ⊢[PRAAx] le one F) (hi : Γ ⊢[PRAAx] lt i (length R)) :
@@ -56,13 +42,9 @@ theorem local_factor_correct (F R i : PTm n)
   let q := quo C D
   have hC := common_denominator_positive (Γ := Γ) R
   have e : Γ ⊢[PRAAx] C ≐ D*q :=
-    eq_of_dvd' (Common.pos_of_one_le (raw_den_positive (entry R i))) (root_denominator_divides R i hi)
-  have hq : Γ ⊢[PRAAx] le one q := by
-    refine .orE (zero_or_succ q) ?_ (Order.zero_lt_of_eq_succ Prf.hyp0)
-    have z : (q ≐ zero) :: Γ ⊢[PRAAx] C ≐ zero :=
-      e.wk.eqTrans ((congrMul (.eqRefl D) Prf.hyp0).eqTrans (mul_zero D))
-    exact succ_ne_zero' _ (((Common.pos_of_one_le hC).wk).eqSymm.eqTrans z)
-  exact .andI (positive_product _ _ hF hq)
+    GaussianRationalNormalization.prefix_denominator_clears (length R) R i hi
+  have hq := Common.one_le_of_pos (pos_of_eq_mul (Common.pos_of_one_le hC) e)
+  exact .andI (Common.one_le_mul _ _ hF hq)
     ((congrMul (.eqRefl F) e).eqTrans (by unfold localFactor D q; ipra_ring))
 
 /-- On one common refinement of the original query arrays, every live

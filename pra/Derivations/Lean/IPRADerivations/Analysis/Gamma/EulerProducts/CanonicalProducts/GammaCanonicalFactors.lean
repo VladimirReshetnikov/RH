@@ -1,6 +1,6 @@
+import IPRADerivations.Core.ProdLemmas
 import IPRADerivations.Analysis.Logarithm.FiniteSeries.Remainders.ComplexLogarithmCauchy
 import IPRADerivations.Analysis.Series.ReciprocalSquares.ReciprocalSquareTail
-import IPRADerivations.Probability.TowerCommonDen
 import IPRADerivations.Core.BinderTactics
 
 /-!
@@ -30,7 +30,6 @@ open LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder
     bounded_mul bounded_mono bounded_series normSq_eval eval_re_code eval_im_code)
 open LeanProofs.IPRA.Analysis.LogarithmRemainder
   (numerator denominator denominator_positive three finite_taylor_bound)
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -59,14 +58,14 @@ theorem factorDenominator_positive (N L : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
     Γ ⊢[PRAAx] le one (factorDenominator N L) := by
   have twoPos : Γ ⊢[PRAAx] le one two := le_of_eq_add (d := one) (by ipra_ring)
   exact le_congr (by ipra_ring) (.eqRefl _)
-    (le_mul_mono (le_mul_mono (le_mul_mono twoPos hN) hN) (denominator_positive N L hN))
+    (Common.mul_le_mul (Common.mul_le_mul (Common.mul_le_mul twoPos hN) hN) (denominator_positive N L hN))
 
 /-- Numerator domination is proved from the exact Taylor recursor. -/
 theorem factor_domination (z N R L : PTm n) (hz : Γ ⊢[PRAAx] bounded z R) :
     Γ ⊢[PRAAx] bounded (factorNumerator z N L) (factorRadius R N L) := by
   have first := bounded_neg (bounded_scale (denominator N L) (bounded_mul hz hz))
   have second := bounded_scale (two*N*N) (bounded_series z N R L hz)
-  exact le_congr (.eqRefl _) (by unfold factorRadius <;> ipra_ring) (bounded_add first second)
+  exact le_congr (.eqRefl _) (by unfold factorRadius; ipra_ring) (bounded_add first second)
 
 /-- The cubic part leaves room for the negative quadratic term in (C3). -/
 theorem cubic_quadratic_budget (R N L : PTm n) (hN : Γ ⊢[PRAAx] le one N)
@@ -74,9 +73,9 @@ theorem cubic_quadratic_budget (R N L : PTm n) (hN : Γ ⊢[PRAAx] le one N)
     Γ ⊢[PRAAx] le (two*N*N*numerator R N L) (R*R*denominator N L) := by
   have tail := mul_le_mul_right two (finite_taylor_bound R N L hR)
   have radius : Γ ⊢[PRAAx] le (two*(two*R)) (three*N) :=
-    le_trans (le_mul_mono (le_refl two) hR)
+    le_trans (Common.mul_le_mul (le_refl two) hR)
       (le_of_eq_add (d := N) (by ipra_ring))
-  have radiusScaled := le_mul_mono radius (le_refl (R*R*denominator N L))
+  have radiusScaled := Common.mul_le_mul radius (le_refl (R*R*denominator N L))
   have scaled : Γ ⊢[PRAAx] le ((three*N)*(two*N*N*numerator R N L))
       ((three*N)*(R*R*denominator N L)) :=
     le_trans (b := two*R*R*R*denominator N L*two) (le_congr (by ipra_ring) (.eqRefl _) tail)
@@ -86,9 +85,9 @@ theorem cubic_quadratic_budget (R N L : PTm n) (hN : Γ ⊢[PRAAx] le one N)
 theorem factor_radius_bound (R N L : PTm n) (hN : Γ ⊢[PRAAx] le one N)
     (hR : Γ ⊢[PRAAx] le (two*R) N) :
     Γ ⊢[PRAAx] le (N*N*factorRadius R N L) (R*R*factorDenominator N L) := by
-  have half := add_le_add₂ (le_refl (denominator N L*R*R)) (cubic_quadratic_budget R N L hN hR)
-  exact le_congr (.eqRefl _) (by unfold factorDenominator <;> ipra_ring)
-    (le_mul_mono (le_refl (N*N)) half)
+  have half := Common.add_le_add (le_refl (denominator N L*R*R)) (cubic_quadratic_budget R N L hN hR)
+  exact le_congr (.eqRefl _) (by unfold factorDenominator; ipra_ring)
+    (Common.mul_le_mul (le_refl (N*N)) half)
 
 /-- Finite (C3): `|L_L(z/N)|≤R²/N²`, with all denominators cleared. -/
 theorem finite_factor_bound (z N R L : PTm n) (hz : Γ ⊢[PRAAx] bounded z R)
@@ -128,7 +127,7 @@ theorem finite_factor_cauchy (z N R L K : PTm n) (hz : Γ ⊢[PRAAx] bounded z R
     rw [normSq_eval, normSq_eval]
     simp only [scale, eval_re_code, eval_im_code, ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_mul, map_mul]
     ring
-  exact le_congr eq.eqSymm (by unfold factorDenominator <;> ipra_ring) h
+  exact le_congr eq.eqSymm (by unfold factorDenominator; ipra_ring) h
 
 /-- Fixed PR symbols for the actual signed numerator and positive denominator. -/
 def factorF : PR 3 := PTm.toPR (factorNumerator (var 0) (var 1) (var 2))
@@ -175,7 +174,7 @@ theorem radius_at (R B k L D : PTm n) :
       (termRadius (var 1) (var 2) (var 0) (var 3) (var 4)) k ![R, B, L, D])
 
 theorem positive_product {a b : PTm n} (ha : Γ ⊢[PRAAx] le one a) (hb : Γ ⊢[PRAAx] le one b) :
-    Γ ⊢[PRAAx] le one (a*b) := le_congr (one_mul one) (.eqRefl _) (le_mul_mono ha hb)
+    Γ ⊢[PRAAx] le one (a*b) := Common.one_le_mul _ _ ha hb
 
 /-- Derived reciprocal-square majorant, valid even when the quotient is not exact. -/
 theorem term_radius_bound (R B k L D : PTm n) (hB : Γ ⊢[PRAAx] le one B)
@@ -183,9 +182,9 @@ theorem term_radius_bound (R B k L D : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     Γ ⊢[PRAAx] le (B*B*k*k*termRadius R B k L D) (R*R*D) := by
   have hBk := positive_product hB hk
   have first := mul_le_mul_right (quo D (factorDenominator (B*k) L)) (factor_radius_bound R (B*k) L hBk hR)
-  have second := le_mul_mono (le_refl (R*R))
+  have second := Common.mul_le_mul (le_refl (R*R))
     (quotient_budget D (factorDenominator (B*k) L) (factorDenominator_positive _ _ hBk))
-  exact le_trans (le_congr (by unfold termRadius <;> ipra_ring) (by ipra_ring) first) second
+  exact le_trans (le_congr (by unfold termRadius; ipra_ring) (by ipra_ring) first) second
 
 /-- The pointwise majorant is proved from the actual Taylor radius, not supplied. -/
 theorem radius_majorant (R B N L D : PTm n) (hB : Γ ⊢[PRAAx] le one B)
@@ -196,7 +195,7 @@ theorem radius_majorant (R B N L D : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     le_trans (le_add_right _ _) (le_succ_self _)
   have cap := term_radius_bound (Syn.shift R) (Syn.shift B) (succ (Syn.shift N+var 0))
     (Syn.shift L) (Syn.shift D) b (le_trans start ge)
-    (le_trans radius (le_mul_mono (le_refl _) ge))
+    (le_trans radius (Common.mul_le_mul (le_refl _) ge))
   have result := le_congr
     ((Prf.eqRefl _).eqTrans
           (congrMul (.eqRefl _) (radius_at _ _ _ _ _).eqSymm)) (.eqRefl _) cap
@@ -334,17 +333,11 @@ theorem tailDenominator_positive (B N r L : PTm n) (hB : Γ ⊢[PRAAx] le one B)
   exact Order.zero_lt_of_eq_succ eq
 
 /-- Every actual quotient multiplier in the finite query clears its denominator exactly. -/
-theorem tail_quotient_clears (B N r L i : PTm n) (hB : Γ ⊢[PRAAx] le one B)
+theorem tail_quotient_clears (B N r L i : PTm n) (_hB : Γ ⊢[PRAAx] le one B)
     (hi : Γ ⊢[PRAAx] lt i r) :
     Γ ⊢[PRAAx] factorDenominator (B*succ (N+i)) L *
       quo (tailDenominator B N r L) (factorDenominator (B*succ (N+i)) L) ≐ tailDenominator B N r L := by
-  have fresh : Γ.map Fm.shift ⊢[PRAAx] inst2 tailDenominatorBody (var 0) (Syn.shift (denominatorData B N L)) ≐
-      succ (pred (inst2 tailDenominatorBody (var 0) (Syn.shift (denominatorData B N L)))) := by
-    have b : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift B) := by simpa [Fm.shift, Syn.shift] using hB.shift
-    simpa only [Syn.shift, subst_denominatorData] using
-      tail_denominator_body_positive (Syn.shift B) (Syn.shift N) (Syn.shift L) (var 0) b
-  have div := Probability.TowerCommonDen.dvd_prod_term tailDenominatorBody fresh hi
-  have eq := DiophantineNumberTheory.Coprime.eq_of_dvd' (tail_denominator_body_positive B N L i hB) div
+  have eq := prod_eq_term_mul_quo tailDenominatorBody (x := denominatorData B N L) hi
   exact (eq.eqTrans (congrMul (tailDenominatorBody_at B N L i)
     (congrAp2 quoF (.eqRefl _) (tailDenominatorBody_at B N L i)))).eqSymm
 
@@ -384,7 +377,7 @@ theorem rational_disk_tail_bound (z R B N r L : PTm n) (hz : Γ ⊢[PRAAx] bound
     (hR : Γ ⊢[PRAAx] le (two*R) N) :
     Γ ⊢[PRAAx] bounded (scale N (finiteTail z B N r L)) (R*R*tailDenominator B N r L) := by
   have radius : Γ ⊢[PRAAx] le (two*(R*B)) (B*N) :=
-    le_congr (by ipra_ring) (.eqRefl _) (le_mul_mono (le_refl B) hR)
+    le_congr (by ipra_ring) (.eqRefl _) (Common.mul_le_mul (le_refl B) hR)
   have original := Prf.andE₂ (finite_tail_bound z (R*B) B N r L hz hB hN radius)
   have eq : Γ ⊢[PRAAx] normSq (scale (B*B) (scale N (finiteTail z B N r L))) ≐
       normSq (scale (B*B*N) (finiteTail z B N r L)) := by

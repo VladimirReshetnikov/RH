@@ -17,23 +17,6 @@ open LeanProofs.IPRA.PTm (monus pred)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-/-- A bounded product with each factor at most `B` is at most `B^N`. -/
-theorem prod_le_pow_of_bounded (f : PTm 2) (x N B : PTm n)
-    (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
-      le (inst2 f (var 0) (Syn.shift x)) (Syn.shift B))) :
-    Γ ⊢[PRAAx] le (ap2 (prodF f) N x) (pw B N) := by
-  let P : Fm PTm (n + 1) :=
-    le (ap2 (prodF f) (var 0) (Syn.shift x)) (pw (Syn.shift B) (var 0))
-  suffices hP : Γ ⊢[PRAAx] P.subst (Syn.inst N) by
-    simpa only [P, pw, subst_le, subst_ap2, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using hP
-  refine qfIndUpTo (P := P) N (le_QF _ _) ?_ ?_
-  · simpa only [P, pw, subst_le, subst_ap2, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
-      using le_congr (prod_zero (Γ := Γ) f x).eqSymm (pw_zero B).eqSymm (le_refl one)
-  · simp only [P, pw, subst_le, subst_ap2, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
-    refine .impI ?_
-    exact le_congr (prod_succ f _ _).eqSymm (pw_succ _ _).eqSymm
-      (Common.mul_le_mul (Prf.hyp1 (φ := P)) (.impE h.allOpen.wk.wk Prf.hyp0))
-
 /-- Isolate a live factor and bound the remaining `N - 1` factors by `B`. -/
 theorem prod_le_selected_mul_pow_pred (f : PTm 2) (x N B i : PTm n)
     (hi : Γ ⊢[PRAAx] lt i N)
@@ -44,10 +27,10 @@ theorem prod_le_selected_mul_pow_pred (f : PTm 2) (x N B i : PTm n)
   let K := monus N M
   have splitLength : Γ ⊢[PRAAx] N ≐ M + K := eq_add_of_le hi
   have hpre : Γ ⊢[PRAAx] le (ap2 (prodF f) i x) (pw B i) := by
-    refine prod_le_pow_of_bounded f x i B (.allI (.impI ?_))
+    refine prod_le_pow_of_bounded f x i B (.allImpI ?_)
     exact .impE hbound.allOpen.wk (lt_of_lt_of_le Prf.hyp0 (le_of_lt (Order.shift_lt hi).wk))
   have htail : Γ ⊢[PRAAx] le (ap2 (prodF (offB f)) K (pairT M x)) (pw B K) := by
-    refine prod_le_pow_of_bounded (offB f) (pairT M x) K B (.allI (.impI ?_))
+    refine prod_le_pow_of_bounded (offB f) (pairT M x) K B (.allImpI ?_)
     rw [show Syn.shift (pairT M x) = pairT (Syn.shift M) (Syn.shift x) by
       simp only [Syn.shift, subst_pairT]]
     let j : PTm (n + 1) := var 0
@@ -65,17 +48,11 @@ theorem prod_le_selected_mul_pow_pred (f : PTm 2) (x N B i : PTm n)
       Syn.subst_var, Syn.repl_zero, subst_repl_shift] at h
     exact le_congr (inst2_offB_pair f j (Syn.shift M) (Syn.shift x)).eqSymm (.eqRefl _)
       (.impE h.wk hj)
-  have split := (congrAp2 (prodF f) splitLength (.eqRefl x)).eqTrans (prod_split_at f M K x)
-  have factors := split.eqTrans (congrMul (prod_succ f i x) (.eqRefl _))
   have exponent : Γ ⊢[PRAAx] pred N ≐ i + K :=
     (congrPred (splitLength.eqTrans (succ_add i K))).eqTrans (pred_succ _)
-  have combine : Γ ⊢[PRAAx] pw B i * inst2 f i x * pw B K ≐ inst2 f i x * pw B (pred N) := by
-    refine (show Γ ⊢[PRAAx] pw B i * inst2 f i x * pw B K ≐
-      inst2 f i x * (pw B i * pw B K) from by ipra_ring).eqTrans ?_
-    exact congrMul (.eqRefl _) ((pw_add B i K).eqSymm.eqTrans
-      (congrAp2 powF exponent.eqSymm (.eqRefl B)))
-  exact le_congr factors.eqSymm combine
-    (Common.mul_le_mul (Common.mul_le_mul hpre (le_refl (inst2 f i x))) htail)
+  exact le_congr (prod_factor_at f (x := x) hi).eqSymm
+    (congrMul (.eqRefl _) ((pw_add B i K).eqSymm.eqTrans (congrAp2 powF exponent.eqSymm (.eqRefl B))))
+    (mul_le_mul_left (inst2 f i x) (Common.mul_le_mul hpre htail))
 
 /-- Transfer a cleared product lower bound to any live factor. The
 second cleared inequality can account for the factor's scale or for a

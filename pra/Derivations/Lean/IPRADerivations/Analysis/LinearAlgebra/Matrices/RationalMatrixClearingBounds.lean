@@ -57,32 +57,12 @@ theorem input_coordinate_at (v d H i : PTm n) (h : Γ ⊢[PRAAx] inputRow v d H)
       RationalSupMetric.subst_rationalNumerator,RationalSupMetric.subst_rationalDenominator] using h.allE i
   exact .impE all hi
 
-private theorem product_bound (f : PTm 2) (x N H : PTm n)
-    (h : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶ le (inst2 f (var 0) (Syn.shift x)) (Syn.shift H))) :
-    Γ ⊢[PRAAx] le (ap2 (prodF f) N x) (pw H N) := by
-  have all : Γ ⊢[PRAAx] .all (le (var 0) (Syn.shift N) ⟶
-      le (ap2 (prodF f) (var 0) (Syn.shift x)) (pw (Syn.shift H) (var 0))) := by
-    ipra_qfind (⟨le_QF _ _,le_QF _ _⟩) [subst_le, subst_ap2]
-    · exact .impI (le_congr (prod_zero _ _).eqSymm (pw_zero _).eqSymm (le_refl one))
-    · refine .impI ?_
-      let k : PTm (n+1) := var 0
-      let Δ := le (succ k) (Syn.shift N) ::
-        (le k (Syn.shift N) ⟶ le (ap2 (prodF f) k (Syn.shift x)) (pw (Syn.shift H) k)) :: Γ.map Fm.shift
-      have next : Δ ⊢[PRAAx] le (inst2 f k (Syn.shift x)) (Syn.shift H) := Prf.impE h.allOpen.wk.wk Prf.hyp0
-      have previous : Δ ⊢[PRAAx] le (ap2 (prodF f) k (Syn.shift x)) (pw (Syn.shift H) k) :=
-        Prf.impE Prf.hyp1 (le_trans (le_succ_self _) Prf.hyp0)
-      exact le_congr (Probability.ProductReplacement.prod_succ' _ _ _).eqSymm (pw_succ _ _).eqSymm
-        (le_mul_mono previous next)
-  have atN : Γ ⊢[PRAAx] le N N ⟶ le (ap2 (prodF f) N x) (pw H N) := by
-    ipra_simpa_inst [Fm.subst_imp,subst_le,subst_ap2] using all.allE N
-  exact .impE atN (le_refl N)
-
 theorem row_denominator_bound (v d H : PTm n) (h : Γ ⊢[PRAAx] inputRow v d H) :
     Γ ⊢[PRAAx] le (rowDenominator v d) (pw H d) := by
-  apply product_bound
-  refine .allI (.impI ?_)
+  apply prod_le_pow_of_bounded
+  refine .allImpI ?_
   rw [denominatorBody_at]
-  exact .andE₂ (.impE h.allOpen.wk Prf.hyp0)
+  exact .andE₂ h.allImpOpen
 
 theorem denominator_bound (P d H : PTm n) (h : Γ ⊢[PRAAx] inputMatrix P d H) :
     Γ ⊢[PRAAx] le (commonDenominator P d) (pw H (length P*d)) := by
@@ -90,7 +70,7 @@ theorem denominator_bound (P d H : PTm n) (h : Γ ⊢[PRAAx] inputMatrix P d H) 
     simpa [Fm.shift,Syn.shift] using h.shift
   have rows : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift (length P)) ⟶
       le (inst2 denominatorRows (var 0) (Syn.shift (pairT d P))) (Syn.shift (pw H d))) := by
-    refine .allI (.impI ?_)
+    refine .allImpI ?_
     let P' := Syn.shift P
     let d' := Syn.shift d
     let H' := Syn.shift H
@@ -98,7 +78,7 @@ theorem denominator_bound (P d H : PTm n) (h : Γ ⊢[PRAAx] inputMatrix P d H) 
     have rb : Δ ⊢[PRAAx] le (rowDenominator (entry P' (var 0)) d') (pw H' d') :=
       row_denominator_bound _ _ _ (input_row_at P' d' H' (var 0) hs.wk Prf.hyp0)
     simpa [Δ,P',d',H',Syn.shift] using le_congr (denominatorRows_at _ _ _).eqSymm (.eqRefl _) rb
-  have bound := product_bound denominatorRows (pairT d P) (length P) (pw H d) rows
+  have bound := prod_le_pow_of_bounded denominatorRows (pairT d P) (length P) (pw H d) rows
   exact le_congr (.eqRefl _) ((AnalyticNumberTheory.RSA.pw_mul H d (length P)).eqTrans
     (congrAp2 powF (mul_comm d (length P)) (.eqRefl H))) bound
 
