@@ -56,8 +56,7 @@ theorem weighted_ratios (hp : Γ ⊢[PRAAx] prime p)
       (R.sum N z + ZT.ofNat S*total h p N u) := by
   ipra_induct_upto N using [subst_zle,ZT.subst_neg,ZT.subst_mul,ZT.subst_add,ZT.subst_ofNat,
     subst_total,subst_pairT,ZB.subst_sum]
-  · refine zle_of_comb 0 ?_ (by znn)
-    ipra_close [total,ZB.toZ_sum_zero]
+  · ipra_zle [total, ZB.toZ_sum_zero] 0
   · ipra_step [ih,hi] with [hp,hf,hg,hh] using [subst_zle,ZT.subst_neg,ZT.subst_mul,
       ZT.subst_add,ZT.subst_ofNat,subst_total,subst_pairT,ZB.subst_sum,subst_regular,subst_prime]
     have pt := cost.allOpen.wk.wk.impE hi

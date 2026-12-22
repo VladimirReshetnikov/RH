@@ -23,8 +23,7 @@ private theorem step (a b : ZB) (K L i x y : PTm n) (H : ZT n)
     (pt : Γ ⊢[PRAAx] zle (ZT.ofNat K*a.val i x + ZT.ofNat L*b.val i y) H) :
     Γ ⊢[PRAAx] zle (ZT.ofNat K*a.sum (succ i) x + ZT.ofNat L*b.sum (succ i) y)
       (ZT.ofNat (succ i)*H) := by
-  refine zle_of_comb (zsl ih + zsl pt) ?_ (by znn)
-  ipra_close [ZB.toZ_sum_succ]
+  ipra_zle [ZB.toZ_sum_succ] zsl ih + zsl pt
 
 theorem paired (a b : ZB) (K L m x y : PTm n) (H : ZT n)
     (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift m) ⟶
@@ -33,8 +32,7 @@ theorem paired (a b : ZB) (K L m x y : PTm n) (H : ZT n)
         (H.subst (fun i => var i.succ)))) :
     Γ ⊢[PRAAx] zle (ZT.ofNat K*a.sum m x + ZT.ofNat L*b.sum m y) (ZT.ofNat m*H) := by
   ipra_induct_upto m using [subst_zle,ZT.subst_add,ZT.subst_mul,ZT.subst_ofNat,ZB.subst_sum]
-  · refine zle_of_comb 0 ?_ (by znn)
-    ipra_close [ZB.toZ_sum_zero]
+  · ipra_zle [ZB.toZ_sum_zero] 0
   ipra_step [ih,hi] using [subst_zle,ZT.subst_add,ZT.subst_mul,ZT.subst_ofNat,ZB.subst_sum]
   have pt := h.allOpen.wk.wk.impE hi
   simp only [InductTactics.ztShift,ZT.subst_ofNat] at ih pt ⊢

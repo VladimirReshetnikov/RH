@@ -9,7 +9,8 @@ import IPRADerivations.Core.IntCertificates
 
 * `ipra_zle z with e` derives `Γ ⊢ zle u v` from the certificate `z`, a `Nonneg` combination of slacks and
   squares with `toZ v − toZ u = z` modulo the linear combination `e` (`ipra_zle2` for
-  `2 (toZ v − toZ u) = z`); `ipra_zle z` alone is for a polynomial identity;
+  `2 (toZ v − toZ u) = z`). Omit `with e` for a polynomial identity. Both forms allow
+  a list of simp lemmas immediately after the tactic name.
 * `ipra_absurd z with e` derives any formula from a `Nonneg` certificate `z` that equals `−1`;
 * `ipra_cast h` derives an equation between integer terms built from numerals from the fact `h : a = b` about
   natural numbers of the metatheory (a table checked by `decide`);
@@ -61,7 +62,11 @@ macro_rules
 
 /-- `ipra_zle z with e` derives `Γ ⊢ zle u v` from the `Nonneg` certificate `z`: `toZ v − toZ u = z` is checked
 as the linear combination `e` of ring equations (a polynomial identity when `with e` is absent). -/
-syntax "ipra_zle" (" [" Lean.Parser.Tactic.simpLemma,* "]")? ppSpace colGt term " with " term : tactic
+syntax "ipra_zle" ppSpace colGt term " with " term : tactic
+
+-- IntCertificates can also parse `[two] 0` as one term. Prefer the simp list on ties.
+syntax (priority := default+1) "ipra_zle" " [" Lean.Parser.Tactic.simpLemma,* "]" ppSpace colGt term
+  (" with " term)? : tactic
 
 /-- The same from `2 (toZ v − toZ u) = z`. -/
 syntax "ipra_zle2" (" [" Lean.Parser.Tactic.simpLemma,* "]")? ppSpace colGt term (" with " term)? : tactic
@@ -74,9 +79,9 @@ macro_rules
   | `(tactic| ipra_zle $z with $e) => `(tactic| (
       refine LeanProofs.IPRA.zle_of_comb $z ?_ (by znn)
       linear_combination (norm := ipra_close) $e:term))
-  | `(tactic| ipra_zle [$ls,*] $z with $e) => `(tactic| (
+  | `(tactic| ipra_zle [$ls,*] $z $[with $e]?) => `(tactic| (
       refine LeanProofs.IPRA.zle_of_comb $z ?_ (by znn)
-      linear_combination (norm := ipra_close [$ls,*]) $e:term))
+      linear_combination (norm := ipra_close [$ls,*]) $[$e:term]?))
 
 macro_rules
   | `(tactic| ipra_zle2 $z $[with $e]?) => `(tactic| (

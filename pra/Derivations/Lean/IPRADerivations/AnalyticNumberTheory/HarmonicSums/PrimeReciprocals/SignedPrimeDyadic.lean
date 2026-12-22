@@ -74,8 +74,7 @@ theorem dyadic_sum (c : PTm 1) (w : PTm 2) (N x M L : PTm n)
     fact,quo,pw,InductTactics.ztShift]
   · have hq := Division.quo_le_self (Γ := Γ) (x := scalarAt c x)
       (Common.pos_of_one_le (pw_one_le Common.one_le_two zero))
-    refine zle_of_comb (𝔞 (two*fact L)*sl hq) ?_ (by znn)
-    ipra_close [ZB.toZ_sum_zero,quo,pw]
+    ipra_zle [ZB.toZ_sum_zero, quo, pw] 𝔞 (two*fact L)*sl hq
   ipra_step [ih,hi] using [subst_zle,ZB.subst_sum,ZT.subst_ofNat,ZT.subst_add,subst_scalarAt,
     fact,quo,pw,InductTactics.ztShift]
   exact dyadic_step c w (var 0) (Syn.shift x) (Syn.shift M) (Syn.shift L) ih

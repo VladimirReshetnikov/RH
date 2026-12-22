@@ -59,8 +59,7 @@ private theorem remainder_zero (v : ZT n) (hd : Γ ⊢[PRAAx] le one d)
   let a := ZT.ofNat (d*quo P d)*v
   have z := zfloor_unique (ZT.ofNat (quo P d)*v) a d hd
     (by unfold a; ipra_zle 0) (by
-      refine zle_of_comb (sl hd) ?_ (by znn)
-      ipra_close [a,sl_def,one])
+      ipra_zle [a, sl_def, one] sl hd)
   have r := (zfloor_div_mod a d hd).andE₁
   change Γ ⊢[PRAAx] zrem a d ≐ zero
   ipra_lc [a,ZT.toZ_add,ZT.toZ_mul,ZT.toZ_ofNat] 𝔞 d*ZT.toZ_eq z - ZT.toZ_eq r

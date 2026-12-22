@@ -51,8 +51,7 @@ theorem weighted_valuation (D : PTm 1) (w : PTm 2) (N x M L : PTm n)
     Γ ⊢[PRAAx] zle ((weighted (valuationRow D) w).sum N x)
       (ZT.ofNat (fact L*digits N (scalarAt D x))) := by
   ipra_induct_upto N using [subst_zle,ZB.subst_sum,ZT.subst_ofNat,subst_digits,subst_scalarAt,fact]
-  · refine zle_of_comb 0 ?_ (by znn)
-    ipra_close [ZB.toZ_sum_zero,digits,natEq (sum_zero (Γ := Γ) FactorVector.digitBody (scalarAt D x))]
+  · ipra_zle [ZB.toZ_sum_zero, digits, natEq (sum_zero (Γ := Γ) FactorVector.digitBody (scalarAt D x))] 0
   ipra_step [ih,hi] using [subst_zle,ZB.subst_sum,ZT.subst_ofNat,subst_digits,subst_scalarAt,fact]
   exact sum_step D w (var 0) (Syn.shift x) (Syn.shift M) (Syn.shift L) ih
     (h.allOpen.wk.wk.impE hi)

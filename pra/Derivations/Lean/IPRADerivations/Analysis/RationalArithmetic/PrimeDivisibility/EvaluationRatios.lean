@@ -88,8 +88,7 @@ theorem charges_of_capped (S z : PTm n) (u : PTm 2)
   have c := cleared_charge (Syn.shift S) hp (regular_at hf hi) (regular_at hg hi) hH hB a
   rw [show ∀ i z : PTm (n+1), inst2 (natCode (var 1)) i z = natCode z from
     fun i z => by simp only [inst2,subst_natCode,Syn.subst_var,Matrix.cons_val_one,Matrix.cons_val_zero]]
-  refine zle_of_comb (zsl c) ?_ (nn_zsl c)
-  ipra_close [ZB.toZ_val,Syn.shift]
+  ipra_zle [ZB.toZ_val, Syn.shift] zsl c
 
 #print axioms charges_of_capped
 #print axioms discrete_bound

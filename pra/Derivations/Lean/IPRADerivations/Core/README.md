@@ -143,6 +143,24 @@ unfolds local definitions. For a mix of natural and signed equations,
 [`ipra_lc`](LinearCombination.lean) accepts `natEq h` and `ZT.toZ_eq g`
 in the same expression.
 
+## Proving signed inequalities
+
+[`ipra_zle`](CertificateTactics.lean) checks a nonnegative expression
+for the difference between the right and left sides. In this example
+`zsl h` represents `v − u`, so doubling both sides doubles the difference.
+
+```lean
+private def twice (x : ZT n) := x + x
+
+example (h : Γ ⊢[PRAAx] zle u v) : Γ ⊢[PRAAx] zle (twice u) (twice v) := by
+  ipra_zle [twice] 2 * zsl h
+```
+
+The optional list unfolds definitions or applies simp lemmas. If the
+calculation also needs equations, give their linear combination after
+`with`. The [certificate tests](../Checks/CertificateTacticsTests.lean)
+include both forms and a check that a wrong coefficient fails.
+
 ## Summing a pointwise identity
 
 [`ipra_sum_lin`](SumTactics.lean) reduces an equality or inequality of

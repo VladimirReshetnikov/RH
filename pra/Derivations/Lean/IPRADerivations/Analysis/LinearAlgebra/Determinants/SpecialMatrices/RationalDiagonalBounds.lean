@@ -46,8 +46,7 @@ theorem sum_factor_values (u : ZB) (p q m S y : PTm n)
   change Γ ⊢[PRAAx] valuePrefix u p q m S y
   ipra_induct_upto m (le_QF _ _) using [subst_valuePrefix]
   · unfold valuePrefix
-    refine zle_of_comb 0 ?_ (by znn)
-    ipra_close [diagonalValuation, ZB.toZ_sum_zero]
+    ipra_zle [diagonalValuation, ZB.toZ_sum_zero] 0
   ipra_step [ih, hi] using [subst_valuePrefix]
   exact add_row _ _ _ _ _ _ ih (localValues.allOpen.wk2.impE hi)
 where

@@ -934,8 +934,7 @@ theorem matrix_greedy_energy_upper (G A Ck Qproj b k s m : PTm n)
     have ra2 := represents_add rDelta2 _ _ _ _ _ hrDelta2 ra1
     have hz := zle_of_rationalLE_repr (natCode_represents zero) ra2 hUpperRat
     apply zt_mul_le_cancel_nat_left (positive_product hb6 hdE)
-    refine zle_of_comb (zsl hz) ?_ (by znn)
-    ipra_close [natEq h12_6]
+    ipra_zle [natEq h12_6] zsl hz
   have hContr_zle : Γ ⊢[PRAAx] zle (ZT.ofNat (pw b (num 6)) * tE)
       (ZT.ofNat (pw b (num 6)) * (ZT.ofNat (k * dE) + tCkDelta)) := by
     have hDecomp : Γ ⊢[PRAAx] matEq A (matAdd Qproj Delta m m) m m :=

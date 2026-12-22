@@ -60,8 +60,7 @@ private theorem empty_block (V : ZB) (m y j k : PTm n) (h : Γ ⊢[PRAAx] j ≐ 
     Γ ⊢[PRAAx] fromLeft V y j k ⋏ fromRight V m y j k := by
   ipra_rw [h] using [subst_fromLeft, subst_fromRight]
   unfold fromLeft fromRight
-  refine .andI ?_ ?_ <;> refine zle_of_comb 0 ?_ (by znn) <;>
-    ipra_close [natEq (monus_self (Γ := Γ) k)]
+  refine .andI ?_ ?_ <;> ipra_zle [natEq (monus_self (Γ := Γ) k)] 0
 
 private theorem extend_block (V : ZB) (m y j k : PTm n)
     (ord : Γ ⊢[PRAAx] sorted V m y) (hj : Γ ⊢[PRAAx] le j k) (hk : Γ ⊢[PRAAx] lt k m)

@@ -83,8 +83,7 @@ theorem single_cost (hp : Γ ⊢[PRAAx] prime p)
   have pos := integral_nonnegative _ _ _ hp
     (integralMatrix_of_integralRect (difference_integral _ _ _ hp int))
   apply PolynomialBisection.zle_scale_cancel hi
-  refine zle_of_comb (zsl cost + sl hi*(𝔞 m + 𝔞 (T*two*e)*zsl pos)) ?_ (by znn)
-  ipra_close [sl_def,one]
+  ipra_zle [sl_def, one] zsl cost + sl hi*(𝔞 m + 𝔞 (T*two*e)*zsl pos)
 
 theorem copied_cost (P : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (int : Γ ⊢[PRAAx] integralRect p U m m)

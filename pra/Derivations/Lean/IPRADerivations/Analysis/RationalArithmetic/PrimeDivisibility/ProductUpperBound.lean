@@ -33,8 +33,7 @@ ipra_subst bounded [subst_zle,ZT.subst_mul,ZT.subst_ofNat,subst_value,subst_inst
 theorem bounded_total (h : Γ ⊢[PRAAx] bounded f p N x d L) :
     Γ ⊢[PRAAx] zle (ZT.ofNat d * total f p N x) (ZT.ofNat (N*L)) := by
   ipra_induct_upto N using [subst_zle,ZT.subst_mul,ZT.subst_ofNat,subst_total]
-  · refine zle_of_comb 0 ?_ (by znn)
-    ipra_close [total,ZB.toZ_sum_zero]
+  · ipra_zle [total, ZB.toZ_sum_zero] 0
   ipra_step [ih,hi] using [subst_zle,ZT.subst_mul,ZT.subst_ofNat,subst_total]
   have term := h.allOpen.wk.wk.impE hi
   simp only [InductTactics.ztShift,ZT.subst_ofNat,Syn.shift] at ih term ⊢

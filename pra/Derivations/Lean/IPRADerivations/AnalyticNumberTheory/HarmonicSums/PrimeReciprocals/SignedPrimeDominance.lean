@@ -56,8 +56,7 @@ theorem weighted_below (A : Family) (P : ZB) (w : PTm 2) (i N x : PTm n)
     Γ ⊢[PRAAx] zle ((matrix A.finite A.weight w).rowBody.sum N (pairT i x))
       ((weighted P w).sum N x) := by
   ipra_induct_upto N using [subst_zle,ZB.subst_sum]
-  · refine zle_of_comb 0 ?_ (by znn)
-    ipra_close [ZB.toZ_sum_zero]
+  · ipra_zle [ZB.toZ_sum_zero] 0
   ipra_step [ih,hp] using [subst_zle,ZB.subst_sum]
   have pt := at_prime A P w (Syn.shift i) (Syn.shift x) _ _ _
     (logs.allOpen.wk.wk.impE hp) (h.allOpen.wk.wk.impE hp)

@@ -38,8 +38,7 @@ private theorem share_step
 theorem shares_total (h : Γ ⊢[PRAAx] shares f g p N x y d L) :
     Γ ⊢[PRAAx] zle (ZT.ofNat d*total f p N x) (ZT.ofNat (ap2 (sumF g) N y*L)) := by
   ipra_induct_upto N using [subst_zle,ZT.subst_mul,ZT.subst_ofNat,subst_total,subst_ap2]
-  · refine zle_of_comb (𝔞 (ap2 (sumF g) zero y*L)) ?_ (by znn)
-    ipra_close [total,ZB.toZ_sum_zero]
+  · ipra_zle [total, ZB.toZ_sum_zero] 𝔞 (ap2 (sumF g) zero y*L)
   ipra_step [ih,hi] using [subst_zle,ZT.subst_mul,ZT.subst_ofNat,subst_total,subst_ap2]
   have term := h.allOpen.wk.wk.impE hi
   simp only [InductTactics.ztShift,ZT.subst_ofNat,Syn.shift] at ih term ⊢

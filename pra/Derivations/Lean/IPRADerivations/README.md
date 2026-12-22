@@ -2,7 +2,7 @@
 
 Back to [`Lean/README.md`](../README.md) and [`pra/Derivations/README.md`](../../README.md).
 
-This directory contains **24,070 Lean modules** on 21 December 2026 (namespace `LeanProofs.IPRA`) constructing derivations inside `ConciseIPRA`'s embedded iPRA calculus `Prf PRAAx`, together with supporting metatheorems and axiom checks.
+This directory contains **24,071 Lean modules** on 21 December 2026 (namespace `LeanProofs.IPRA`) constructing derivations inside `ConciseIPRA`'s embedded iPRA calculus `Prf PRAAx`, together with supporting metatheorems and axiom checks.
 
 ## Architecture and reading distinctions
 
@@ -33,6 +33,6 @@ When reading any theorem, inspect its Lean type to distinguish four roles (expla
 | [`Geometry/`](Geometry/README.md) | 155 | Desargues, Pascal, Heron, Brahmagupta, Euler–Rodrigues, spherical trig, Platonic solids, isoperimetric/cuboid/oloid extrema, tilings. |
 | [`Probability/`](Probability/README.md) | 98 | Finite probability, independence, non-identical product laws, LOTUS, moments, `2^{-K}` Bernstein–Hoeffding concentration & dilation-net selection, CLT/normal bounds, medians, optional stopping, Kolmogorov iid gluing. |
 | [`Topology/`](Topology/README.md) | 79 | Simplicial carriers, approximate Brouwer/Sperner, Jordan curve, dimension invariance, hairy ball, knots, finite sheaves & rational homology. |
-| [`Checks/`](Checks/README.md) | 25 | Library-wide axiom audit (`Axioms.lean`), its command (`AxiomCommand.lean`), the stand-alone audit of the existence layer (`ExistenceMeans.lean`), and 22 tactic test suites (excluded from `IPRADerivations.lean`, except the command). |
+| [`Checks/`](Checks/README.md) | 26 | Library-wide axiom audit (`Axioms.lean`), its command (`AxiomCommand.lean`), the stand-alone audit of the existence layer (`ExistenceMeans.lean`), and 23 tactic test suites (excluded from `IPRADerivations.lean`, except the command). |
 
 See [`PATTERNS.md`](../../PATTERNS.md) for recurring proof techniques and [`ipra_source_guide`](../../../docs/reports/ipra_source_guide/README.md) for an in-depth library survey.
