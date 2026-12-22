@@ -1,6 +1,6 @@
 # `AnalyticNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 474 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 475 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|

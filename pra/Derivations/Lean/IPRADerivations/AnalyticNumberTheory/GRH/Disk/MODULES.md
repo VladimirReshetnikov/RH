@@ -1,6 +1,6 @@
 # `AnalyticNumberTheory/GRH/Disk` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../../README.md). Catalog of 134 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../../PROGRESS.md). For live obligation status, see [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../../README.md). Catalog of 132 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../../PROGRESS.md). For live obligation status, see [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|

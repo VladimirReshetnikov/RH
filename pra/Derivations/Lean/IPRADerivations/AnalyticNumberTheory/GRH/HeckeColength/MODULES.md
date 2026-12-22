@@ -1,6 +1,6 @@
 # `AnalyticNumberTheory/GRH/HeckeColength` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../../README.md). This catalog covers 266 modules from the library index. See newer additions in [`PROGRESS.md`](../../../../../PROGRESS.md). For live obligation status, see [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../../README.md). This catalog covers 270 modules from the library index. See newer additions in [`PROGRESS.md`](../../../../../PROGRESS.md). For live obligation status, see [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|

@@ -3,15 +3,16 @@ r"""Check, and optionally repair, links to Lean files in the ledger and the modu
 
 Usage: links.py /path/to/RH [--apply]
 
-Scans pra/Derivations/GRH-CLAIMS.md and every MODULES.md under pra/Derivations/Lean/IPRADerivations
-for relative links whose target does not exist. Lean files are moved between directories without
-the documents following; for a missing Lean target the script follows git's rename history
-(`git log -M`) to the file's current path, and falls back to a unique file name.
+Scan pra/Derivations/GRH-CLAIMS.md and every MODULES.md under pra/Derivations/Lean/IPRADerivations.
+For a missing Lean target, follow Git's rename history (`git log -M`) and fall back to a unique file name.
 
-Without --apply it prints the missing targets and what they resolve to. With --apply it
-  * re-points the links of GRH-CLAIMS.md (a backticked module path used as link text is updated);
-  * moves a stale catalog row to the MODULES.md nearest to the module's new directory, recomputing
-    every relative link in the row, or re-points it in place when that directory has no catalog.
+By default, report proposed repairs. With --apply, perform these updates.
+
+  * Repair links in GRH-CLAIMS.md and update backticked module paths used as link text.
+  * Move each stale catalog row to the MODULES.md nearest to its new location and
+    recompute its relative links. If that directory has no catalog, repair the row in place.
+  * Recount the distinct Lean modules listed in catalogs with an explicit total.
+
 Descriptions are never changed. The script is idempotent. Exit status 1 if unresolved links remain.
 """
 from pathlib import Path
@@ -22,6 +23,20 @@ import subprocess
 import sys
 
 LINK = re.compile(r"\]\(([^)#\s]+)((?:#[^)]*)?)\)")
+
+
+CATALOG_COUNT = re.compile(r"(?P<prefix>This catalog (?:lists|covers)|Catalog of) [\d,]+ modules\b")
+MODULE_ROW = re.compile(r"^\| \[`[^`]+`\]\(([^)#\s]+\.lean)\)", re.MULTILINE)
+
+
+def update_catalog_count(text: str) -> str:
+    """Count distinct Lean files in the first column. Some catalogs list only selected modules."""
+    intro, table, rest = text.partition("\n| Module |")
+    if not table or not CATALOG_COUNT.search(intro):
+        return text
+    total = len(set(MODULE_ROW.findall(rest)))
+    intro = CATALOG_COUNT.sub(lambda m: f"{m['prefix']} {total:,} modules", intro, count=1)
+    return intro + table + rest
 
 
 def posix(path) -> str:
@@ -175,6 +190,11 @@ def main() -> int:
             return "[`" + full + "`](" + link + ")"
 
         fixed = re.sub(r"\[`([\w./]+)`\]\(([^)#\s]+\.lean)\)", display, fixed)
+        if md.name == "MODULES.md":
+            counted = update_catalog_count(fixed)
+            if counted != fixed:
+                stats["catalog totals updated"] += 1
+                fixed = counted
         if apply and fixed != text:
             md.write_text(fixed, encoding="utf-8", newline="")
 
