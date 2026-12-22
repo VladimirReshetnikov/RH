@@ -24,11 +24,7 @@ def margin (N : PTm n) (b s : ZT n) := zabs (quotient b N) + zabs (quotient s N)
 def radius (N T : PTm n) (b s : ZT n) := margin N b s + succ T
 def width (N L : PTm n) (b s : ZT n) := succ (margin N b s + (L+L+one))
 
-@[simp] theorem subst_margin {m : ℕ} (σ : Fin n → PTm m) (N : PTm n) (b s : ZT n) :
-    Syn.subst σ (margin N b s) = margin (Syn.subst σ N) (b.subst σ) (s.subst σ) := by
-  unfold margin
-  rw [PTm.subst_add]
-  simp only [subst_zabs, subst_quotient]
+ipra_subst margin [↓subst_zabs]
 
 
 ipra_subst radius
@@ -37,9 +33,7 @@ ipra_subst width
 def inBox (L : PTm n) (i j : ZT n) : Fm PTm n :=
   le (zabs (first i j)) L ⋏ le (zabs (second i j)) L
 
-@[simp] theorem subst_inBox {m : ℕ} (σ : Fin n → PTm m) (L : PTm n) (i j : ZT n) :
-    (inBox L i j).subst σ = inBox (Syn.subst σ L) (i.subst σ) (j.subst σ) := by
-  simp only [inBox, Fm.subst_and, subst_le, subst_zabs, subst_first, subst_second]
+ipra_subst inBox [↓subst_zabs]
 
 theorem core (left right : Bool) (N T L j k : PTm n) (b s : ZT n)
     (fit : Γ ⊢[PRAAx] le (radius N T b s) L)

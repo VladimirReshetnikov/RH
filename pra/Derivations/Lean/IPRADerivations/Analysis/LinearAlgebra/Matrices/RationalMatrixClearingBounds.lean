@@ -39,11 +39,7 @@ def inputMatrix (P d H : PTm n) : Fm PTm n := .all
 
 def entryCap (P d H : PTm n) : PTm n := pw H (succ (length P*d))
 
-@[simp] theorem subst_inputRow {k : ℕ} (σ : Fin n → PTm k) (v d H : PTm n) :
-    (inputRow v d H).subst σ = inputRow (Syn.subst σ v) (Syn.subst σ d) (Syn.subst σ H) := by
-  simp only [inputRow,Fm.subst_all,Fm.subst_imp,Fm.subst_and,subst_lt,subst_le,
-    Foundations.GapDecision.subst_zabs,RationalSupMetric.subst_rationalNumerator,RationalSupMetric.subst_rationalDenominator,
-    Syn.subst_var,Syn.up_zero,Syn.up_succ,Syn.subst_shift,Syn.shift_subst]
+ipra_subst inputRow {k} [↓IntOrder.subst_zabs]
 
 ipra_subst inputMatrix [Syn.subst_shift, Syn.shift_subst]
 

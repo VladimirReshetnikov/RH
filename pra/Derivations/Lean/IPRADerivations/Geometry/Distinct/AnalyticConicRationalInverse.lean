@@ -48,7 +48,7 @@ def multiplier (m : PTm n) : PTm n := denominator m*pivot m
 def canonicalPoint (p : PTm n) : PTm n := pairT (coefficient 0 p) (coefficient 1 p)
 
 ipra_subst nativeDeterminant
-@[simp] theorem subst_pivot {j : ℕ} (σ : Fin n → PTm j) (m : PTm n) : Syn.subst σ (pivot m) = pivot (Syn.subst σ m) := by simp only [pivot,PTm.subst_mul,Foundations.GapDecision.subst_zabs,subst_nativeDeterminant]
+ipra_subst pivot {j} [↓IntOrder.subst_zabs]
 ipra_subst source
 ipra_subst inverseNumerators
 ipra_subst inverse

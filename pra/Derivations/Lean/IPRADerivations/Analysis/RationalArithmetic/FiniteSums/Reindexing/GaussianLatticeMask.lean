@@ -25,11 +25,7 @@ def mask (L : PTm n) (i j : ZT n) (z : PTm n) :=
   let u := sg (excess L i j)
   monus one u*z + u*qzero
 
-@[simp] theorem subst_excess {m : ℕ} (σ : Fin n → PTm m) (L : PTm n) (i j : ZT n) :
-    Syn.subst σ (excess L i j) = excess (Syn.subst σ L) (i.subst σ) (j.subst σ) := by
-  unfold excess
-  rw [PTm.subst_add]
-  simp only [PTm.subst_monus, subst_zabs, subst_first, subst_second]
+ipra_subst excess [↓subst_zabs]
 
 ipra_subst mask [sg, GaussianRationalHorner.subst_qzero]
 

@@ -40,9 +40,7 @@ def coordinateDistance (x y i : PTm n) : PTm n := zabs (coordinateDifference x y
 
 ipra_subst coordinate [ZT.subst]
 ipra_subst coordinateDifference
-@[simp] theorem subst_coordinateDistance {k : ℕ} (σ : Fin n → PTm k) (x y i : PTm n) :
-    Syn.subst σ (coordinateDistance x y i) = coordinateDistance (Syn.subst σ x) (Syn.subst σ y) (Syn.subst σ i) := by
-  simp only [coordinateDistance, subst_zabs, subst_coordinateDifference]
+ipra_subst coordinateDistance {k} [subst_zabs, subst_coordinateDifference]
 
 def distanceBody : PTm 2 := coordinateDistance (fstT (var 1)) (sndT (var 1)) (var 0)
 def supDistance (x y d : PTm n) : PTm n := finiteMaximum distanceBody d (pairT x y)

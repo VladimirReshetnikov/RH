@@ -80,12 +80,7 @@ theorem discrepancy_step (p q : PR 2) (x : PTm n) {N r : PTm n}
 def motion (p q : PR 2) (x : PTm n) : Fm PTm n :=
   .all (le (zabs (adjacent p q (var 0) (Syn.shift x))) one)
 
-@[simp] theorem subst_motion {m : ℕ} (σ : Fin n → PTm m)
-    (p q : PR 2) (x : PTm n) :
-    (motion p q x).subst σ = motion p q (Syn.subst σ x) := by
-  simp only [motion, Fm.subst_all, subst_le, subst_zabs, subst_adjacent,
-    Syn.subst_var, Syn.up_zero, Syn.subst_shift, Syn.shift_subst, Syn.up_succ,
-    ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
+ipra_subst motion [↓subst_zabs]
 
 @[simp] theorem shift_motion (p q : PR 2) (x : PTm n) :
     Fm.shift (motion p q x) = motion p q (Syn.shift x) := subst_motion _ _ _ _

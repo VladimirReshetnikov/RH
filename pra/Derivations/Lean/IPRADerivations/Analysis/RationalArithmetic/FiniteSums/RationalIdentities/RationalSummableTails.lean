@@ -202,12 +202,7 @@ def motion (p q d e f : PR 2) (x : PTm n) : Fm PTm n :=
     (ap2 e (var 0) (Syn.shift x) * ap2 d (var 0) (Syn.shift x) *
       ap2 d (succ (var 0)) (Syn.shift x)))
 
-@[simp] theorem subst_motion {m : ℕ} (σ : Fin n → PTm m)
-    (p q d e f : PR 2) (x : PTm n) :
-    (motion p q d e f x).subst σ = motion p q d e f (Syn.subst σ x) := by
-  simp only [motion, Fm.subst_all, subst_le, PTm.subst_mul, subst_zabs,
-    subst_difference, subst_ap2, ConciseIPRA.PTm.subst_succ,
-    Syn.subst_var, Syn.up_zero, Syn.subst_shift, Syn.shift_subst, Syn.up_succ]
+ipra_subst motion [↓subst_zabs]
 
 theorem motion_at (p q d e f : PR 2) {x : PTm n} (h : Γ ⊢[PRAAx] motion p q d e f x)
     (k : PTm n) :

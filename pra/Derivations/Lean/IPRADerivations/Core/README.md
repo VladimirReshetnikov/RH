@@ -113,6 +113,15 @@ a computation such as `gcd` intact until its substitution lemma applies.
 For example, `ipra_subst commonBound {k} [Gcd.subst_gcd]` uses
 the [two-input substitution law](Gcd.lean) for `gcd`.
 
+For nested operations you can mark both rules with `↓`. In
+[`RationalNormalForm`](../Analysis/RationalArithmetic/Representations/RationalNormalForm.lean), the outer rule pushes the
+substitution through `gcd`, then the inner rule handles the absolute
+value of the numerator.
+
+```lean
+ipra_subst wellFormed {k} [↓Gcd.subst_gcd, ↓IntOrder.subst_zabs, numeratorOf, ZT.subst]
+```
+
 Use `Syn.subst_up_shift` to rewrite
 `Syn.subst (Syn.up σ) (Syn.shift t)` as `Syn.shift (Syn.subst σ t)`.
 This rule works for any term syntax. If the binder tactic has already

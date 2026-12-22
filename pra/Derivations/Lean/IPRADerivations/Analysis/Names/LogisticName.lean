@@ -226,10 +226,7 @@ theorem orbit_valid (N A B seed : PTm n) (hA : Γ ⊢[PRAAx] le A (num 4*B))
 def budget (s t T R : PTm n) : Fm PTm n :=
   le (T*zabs (difference s t)) (R*sndT s*sndT t)
 
-@[simp] theorem subst_budget {m : ℕ} (σ : Fin n → PTm m) (s t T R : PTm n) :
-    (budget s t T R).subst σ = budget (Syn.subst σ s) (Syn.subst σ t)
-      (Syn.subst σ T) (Syn.subst σ R) := by
-  simp only [budget, subst_le, PTm.subst_mul, subst_zabs, subst_difference, subst_sndT]
+ipra_subst budget [↓subst_zabs]
 
 theorem budget_QF (s t T R : PTm n) : (budget s t T R).QF := le_QF _ _
 
@@ -317,12 +314,7 @@ def inputBudget (U : Input) (i j x : PTm n) : Fm PTm n :=
 
 ipra_subst inputDifference [ZT.subst, PTm.subst_add, PTm.subst_mul, subst_ap2]
 
-@[simp] theorem subst_inputBudget {m : ℕ} (σ : Fin n → PTm m) (U : Input) (i j x : PTm n) :
-    (inputBudget U i j x).subst σ =
-      inputBudget U (Syn.subst σ i) (Syn.subst σ j) (Syn.subst σ x) := by
-  simp only [inputBudget, subst_le, PTm.subst_mul]
-  rw [subst_zabs, subst_inputDifference]
-  simp only [PTm.subst_add, subst_ap2, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
+ipra_subst inputBudget [↓subst_zabs]
 
 /-- Literal finite input observation, including positivity of each used denominator. -/
 def observation (U : Input) (H x : PTm n) : Fm PTm n :=

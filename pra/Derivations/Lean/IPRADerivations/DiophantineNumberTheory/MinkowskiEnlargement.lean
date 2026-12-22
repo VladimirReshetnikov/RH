@@ -113,11 +113,7 @@ def absolute (dimension facets point i : PTm n) : PTm n := zabs (dot dimension (
 @[simp] theorem subst_row {m : ℕ} (σ : Fin n → PTm m) (facets i : PTm n) :
     Syn.subst σ (row facets i) = row (Syn.subst σ facets) (Syn.subst σ i) := by simp [row]
 ipra_subst bound
-@[simp] theorem subst_absolute {m : ℕ} (σ : Fin n → PTm m) (dimension facets point i : PTm n) :
-    Syn.subst σ (absolute dimension facets point i) =
-      absolute (Syn.subst σ dimension) (Syn.subst σ facets) (Syn.subst σ point) (Syn.subst σ i) := by
-  unfold absolute
-  rw [subst_zabs, subst_dot, subst_row]
+ipra_subst absolute [subst_zabs, subst_dot, subst_row]
 
 def boundBody : PTm 2 := bound (var 1) (var 0)
 def maximumBound (facets : PTm n) : PTm n := finiteMaximum boundBody (length facets) facets

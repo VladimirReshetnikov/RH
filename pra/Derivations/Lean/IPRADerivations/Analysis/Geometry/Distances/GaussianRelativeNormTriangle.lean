@@ -29,12 +29,8 @@ def determinant (u v : PTm n) : ZT n := re u*im v-im u*re v
 def absDot (u v : PTm n) : PTm n := zabs (dot u v)
 def absDeterminant (u v : PTm n) : PTm n := zabs (determinant u v)
 
-ipra_subst dot
-ipra_subst determinant
-@[simp] theorem subst_absDot {m : ℕ} (σ : Fin n → PTm m) (u v : PTm n) :
-    Syn.subst σ (absDot u v) = absDot (Syn.subst σ u) (Syn.subst σ v) := by simp only [absDot,subst_zabs,subst_dot]
-@[simp] theorem subst_absDeterminant {m : ℕ} (σ : Fin n → PTm m) (u v : PTm n) :
-    Syn.subst σ (absDeterminant u v) = absDeterminant (Syn.subst σ u) (Syn.subst σ v) := by simp only [absDeterminant,subst_zabs,subst_determinant]
+ipra_subst [dot, determinant]
+ipra_subst [absDot, absDeterminant] [subst_zabs, subst_dot, subst_determinant]
 
 theorem dot_value (u v : PTm n) : ZT.toZ Γ (dot u v) =
     ZT.toZ Γ (re u)*ZT.toZ Γ (re v)+ZT.toZ Γ (im u)*ZT.toZ Γ (im v) := by

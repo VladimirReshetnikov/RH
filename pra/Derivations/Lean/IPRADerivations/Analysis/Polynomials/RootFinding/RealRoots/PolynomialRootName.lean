@@ -64,9 +64,7 @@ ipra_subst coefficientDenominator
 
 ipra_subst initialState
 
-@[simp] theorem subst_initialWidth {m : ℕ} (σ : Fin n → PTm m) (x : PTm n) :
-    Syn.subst σ (initialWidth x) = initialWidth (Syn.subst σ x) := by
-  simp only [initialWidth, subst_zabs, ZT.subst_sub, subst_right, subst_left, subst_initialState]
+ipra_subst initialWidth [subst_zabs, ZT.subst_sub, subst_right, subst_left, subst_initialState]
 
 ipra_subst offset
 
@@ -667,12 +665,7 @@ theorem residual_bound (degree : ℕ) (N x : PTm n)
 #print axioms residual_width_budget
 #print axioms residual_bound
 
-@[simp] theorem subst_boxBound {m : ℕ} (σ : Fin n → PTm m) (x : PTm n) :
-    Syn.subst σ (boxBound x) = boxBound (Syn.subst σ x) := by
-  change Syn.subst σ (succ (initialWidth x + zabs (left (initialState x)))) =
-    succ (initialWidth (Syn.subst σ x) + zabs (left (initialState (Syn.subst σ x))))
-  rw [ConciseIPRA.PTm.subst_succ, PTm.subst_add, subst_initialWidth, subst_zabs,
-    subst_left, subst_initialState]
+ipra_subst boxBound [↓subst_zabs]
 
 @[simp] theorem subst_coefficientBound {m : ℕ} (σ : Fin n → PTm m)
     (degree : ℕ) (code B : PTm n) :
@@ -712,13 +705,7 @@ def residualAt (degree : ℕ) (N k x : PTm n) : Fm PTm n :=
       (sampleNumerator degree k x) (sampleDenominator degree k x)))
     (evaluationDenominator degree (coefficientDenominator x) (sampleDenominator degree k x))
 
-@[simp] theorem subst_residualAt {m : ℕ} (σ : Fin n → PTm m) (degree : ℕ) (N k x : PTm n) :
-    (residualAt degree N k x).subst σ =
-      residualAt degree (Syn.subst σ N) (Syn.subst σ k) (Syn.subst σ x) := by
-  simp only [residualAt, subst_le, subst_zabs, PTm.subst_mul, subst_evaluate,
-    subst_ap2, subst_coefficientCode, subst_sampleNumerator, subst_sampleDenominator,
-    evaluationDenominator, subst_coefficientDenominator, subst_naturalPower,
-    two, one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
+ipra_subst residualAt [↓subst_zabs, evaluationDenominator]
 
 /-- The residual estimate uses the actual generated PR schedule symbol. -/
 theorem residual_program_at (degree : ℕ) (N x : PTm n)

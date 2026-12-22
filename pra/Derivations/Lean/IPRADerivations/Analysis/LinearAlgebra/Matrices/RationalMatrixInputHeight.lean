@@ -28,11 +28,7 @@ def matrixBody : PTm 2 := rowTotal (entry (fstT (var 1)) (var 0)) (sndT (var 1))
 def matrixTotal (P d : PTm n) : PTm n := ap2 (sumF matrixBody) (length P) (pairT P d)
 def height (P d : PTm n) : PTm n := succ (matrixTotal P d)
 
-@[simp] theorem subst_entrySize {k : ℕ} (σ : Fin n → PTm k) (v i : PTm n) :
-    Syn.subst σ (entrySize v i) = entrySize (Syn.subst σ v) (Syn.subst σ i) := by
-  unfold entrySize
-  rw [PTm.subst_add, Foundations.GapDecision.subst_zabs, RationalSupMetric.subst_rationalNumerator,
-    RationalSupMetric.subst_rationalDenominator]
+ipra_subst entrySize {k} [↓IntOrder.subst_zabs]
 ipra_subst rowTotal
 ipra_subst height [matrixTotal]
 

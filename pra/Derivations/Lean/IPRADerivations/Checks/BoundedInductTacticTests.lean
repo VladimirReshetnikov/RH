@@ -76,6 +76,16 @@ private example {n r : ℕ} (σ : Fin n → PTm r) (x y : PTm n) :
     Syn.subst σ (commonBound x y) = commonBound (Syn.subst σ x) (Syn.subst σ y) :=
   subst_commonBound (k := r) σ (m := x) (y := y)
 
+-- Apply the outer gcd rule before the inner computation unfolds.
+private def commonGuard {n : ℕ} (m y : PTm n) : Fm PTm n :=
+  le (gcd (gcd m y) (succ y)) m
+
+ipra_subst commonGuard {k} [↓Gcd.subst_gcd]
+
+private example {n r : ℕ} (σ : Fin n → PTm r) (x y : PTm n) :
+    (commonGuard x y).subst σ = commonGuard (Syn.subst σ x) (Syn.subst σ y) :=
+  subst_commonGuard (k := r) σ (m := x) (y := y)
+
 end Helpers
 
 /-! ## Bounded syntax and its interpretation from a single predicate -/
