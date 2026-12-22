@@ -1,7 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Real.QuadraticSmoothingReciprocal
-import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.WeightedCharacterWindows
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.CharacterTableWindows
 import IPRADerivations.Analysis.Exponential.RationalPowers.RootWeight
-import IPRADerivations.Algebra.GroupAlgebra.EvaluatorTable
 import IPRADerivations.AnalyticNumberTheory.Riemann.ProductBounds
 import IPRADerivations.Foundations.DyadicGain
 import IPRADerivations.AnalyticNumberTheory.HarmonicSums.Elementary.HarmonicLogSum
@@ -53,35 +52,13 @@ def realOneTable (χp χm : PTm 2) (N q K t : PTm k) : ZT k :=
   ⟨evP (tabB rwG) (zero : PTm 2) χp χm q (tabPar N q (oneWeightParam K)) t,
     evM (tabB rwG) (zero : PTm 2) χp χm q (tabPar N q (oneWeightParam K)) t⟩
 
-/-- Move the residue support hypothesis under one binder. -/
-theorem shift_char_carries_units (χ : PTm 2) {q t : PTm k}
-    (hu : Γ ⊢[PRAAx] charCarriesUnits χ q t) :
-    Γ.map Fm.shift ⊢[PRAAx] charCarriesUnits χ (Syn.shift q) (Syn.shift t) := by
-  have h := hu.shift
-  simp only [charCarriesUnits, Fm.shift, Fm.subst_all, Fm.subst_imp, Fm.subst_eq,
-    subst_lt, subst_inst2, PTm.subst_mul, Syn.subst_var, Syn.up_zero, subst_up_shift_pal] at h
-  simpa only [charCarriesUnits, Syn.shift] using h
-
-private theorem evaluator_support_at (χ : PTm 2) {q t : PTm k}
-    (hq : Γ ⊢[PRAAx] le one q) (hu : Γ ⊢[PRAAx] charCarriesUnits χ q t) (n : PTm k) :
-    Γ ⊢[PRAAx] inst2 χ (rem n q) t ≐ eqb (gcd n q) one * inst2 χ (rem n q) t := by
-  have hp := Common.pos_of_one_le hq
-  have h := Prf.impE (by
-    simpa only [Fm.subst_imp, Fm.subst_eq, subst_lt, subst_inst2, PTm.subst_mul,
-      Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using hu.allE (rem n q)) (Multiplicative.rem_lt' hp n)
-  rw [inst2_gaUnitB] at h
-  exact h.eqTrans (congrMul (Common.congrEqb (Multiplicative.gcd_rem hp n) (.eqRefl _)) (.eqRefl _))
-
 /-- A signed table summand at one reads the periodic character times the compiled root weight. -/
 theorem real_one_table_series_at (χ : PTm 2) {q t : PTm k}
     (hq : Γ ⊢[PRAAx] le one q) (hu : Γ ⊢[PRAAx] charCarriesUnits χ q t) (i K : PTm k) :
     Γ ⊢[PRAAx] inst2 (tabSerB rwG χ) i (pairT q (pairT (oneWeightParam K) t)) ≐
-      inst2 (perB χ) (succ i) (pairT q t) * rootWeight K one one (succ i) := by
-  let n := succ i; let C := inst2 χ (rem n q) t; let A := eqb (gcd n q) one; let W := rootWeight K one one n
-  exact (et_ser_at rwG χ i q (oneWeightParam K) t).eqTrans
-    ((congrMul (congrMul (.eqRefl _) (rwG_at K one one n)) (.eqRefl _)).eqTrans
-      ((by ipra_ring : Γ ⊢[PRAAx] (A * W) * C ≐ (A * C) * W).eqTrans
-        (congrMul ((evaluator_support_at χ hq hu n).eqSymm.eqTrans (perB_at χ n q t).eqSymm) (.eqRefl _))))
+      inst2 (perB χ) (succ i) (pairT q t) * rootWeight K one one (succ i) :=
+  (table_series_at χ rwG i q (oneWeightParam K) t (evaluator_support_at χ hq hu _)).eqTrans
+    ((mul_comm _ _).eqTrans (congrMul (perB_at χ (succ i) q t).eqSymm (rwG_at K one one (succ i))))
 
 private theorem row_rounding (χ χ' : PTm 2) {N q K t : PTm k}
     (hq : Γ ⊢[PRAAx] le one q)

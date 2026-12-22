@@ -1,6 +1,5 @@
 import IPRADerivations.Algebra.GroupAlgebra.GaussianDistance
 import IPRADerivations.AnalyticNumberTheory.GRH.Certificates.Reports.CertificateTest
-import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Real.MeanZeroBridge
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.QuarticTail
 
 /-!
@@ -33,7 +32,6 @@ open LeanProofs.IPRA.Foundations.NaturalDistance (absd)
 open LeanProofs.IPRA.Algebra.GaussianNorm (norm_le_add_dist)
 open LeanProofs.ConciseIPRA.PTm (zero succ)
 open LeanProofs.IPRA.PTm (num)
-open LeanProofs.ConciseIPRA.Syn (var)
 open scoped Fm
 
 variable {k : Nat} {Γ : List (Fm PTm k)}
@@ -41,10 +39,8 @@ variable {k : Nat} {Γ : List (Fm PTm k)}
 /-- Weighting a quartic class by the unit bit preserves its sum over one period. -/
 theorem quartic_unit_sum (j : Fin 4) {p m : PTm k} (hpm : Γ ⊢[PRAAx] p ≐ qchP m) :
     Γ ⊢[PRAAx] ap2 (sumF (gaEvB gaUnitB (quarticClass j))) p (pairT p m) ≐
-      ap2 (sumF (quarticClass j)) p m := by
-  refine unit_absorb _ (.allI (.impI ?_))
-  rw [inst2_gaUnitB]
-  exact quartic_unit_at j (var 0) (qch_shift_pm hpm).wk
+      ap2 (sumF (quarticClass j)) p m :=
+  unit_absorb _ (quartic_class_carries_units j hpm)
 
 private theorem reg_component_norm (W cp cm : PTm 2) {N p y a b m : PTm k}
     (hmean : Γ ⊢[PRAAx] ap2 (sumF (gaEvB gaUnitB cp)) p (pairT p m) ≐
@@ -86,7 +82,7 @@ theorem quartic_cert_value (vp vm : PTm 2) (c D E : PTm k) {N p m y a b v : PTm 
     Γ ⊢[PRAAx] le E (D * regKt p b * quarticTableNorm rwG p m y N) := by
   have h := gauss_cert_test (regPB rwG) (regMB rwG) vp vm quartC0 quartC1 quartC2 quartC3 c D E
     (q := p) (u := regPar N p y a b) (v := v) (t := m)
-    (rcc_prime_one_le hp) (quart_mul0 hp hpm) (quart_mul1 hp hpm) (quart_mul2 hp hpm) (quart_mul3 hp hpm)
+    (Common.one_le_of_pos (prime_eq_succ_pred hp)) (quart_mul0 hp hpm) (quart_mul1 hp hpm) (quart_mul2 hp hpm) (quart_mul3 hp hpm)
     (quart_bound hp hpm) (quart_one0 hp hpm) (quart_one1 hp hpm) (quart_one2 hp hpm) (quart_one3 hp hpm) hV hT
   exact le_congr (.eqRefl _) ((congrMul (.eqRefl D) (quartic_reg_norm rwG hp hpm N y a b)).eqTrans
     (mul_assoc _ _ _).eqSymm) h

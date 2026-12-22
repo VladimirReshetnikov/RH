@@ -1,6 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.WeightedCharacterWindows
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.CharacterTableWindows
 import IPRADerivations.Analysis.Exponential.RationalPowers.RootWeight
-import IPRADerivations.Algebra.GroupAlgebra.EvaluatorTable
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Gaussian.GaussianEval
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.QuarticOrthogonality
 
@@ -92,41 +91,23 @@ theorem quartic_unit_at (j : Fin 4) (c : PTm k) {p m : PTm k} (hpm : Γ ⊢[PRAA
   exact et_absorb_bit (.eqRefl _) (Common.congrEqb
     (DiophantineNumberTheory.QuarticStep.congrGcd (.eqRefl c) hpm) (.eqRefl _))
 
+/-- Each class is supported on the units modulo `p`. -/
+theorem quartic_class_carries_units (j : Fin 4) {p m : PTm k} (hpm : Γ ⊢[PRAAx] p ≐ qchP m) :
+    Γ ⊢[PRAAx] charCarriesUnits (quarticClass j) p m := by
+  refine .allI (.impI ?_)
+  rw [inst2_gaUnitB]
+  exact quartic_unit_at j (var 0) (qch_shift_pm hpm).wk
+
 /-- Every class already carries the unit bit used in the evaluator table. -/
 theorem quartic_unit (j : Fin 4) (x : PTm k) {p m : PTm k}
     (hp : Γ ⊢[PRAAx] p ≐ succ (pred p)) (hpm : Γ ⊢[PRAAx] p ≐ qchP m) :
     Γ ⊢[PRAAx] inst2 (quarticClass j) (rem x p) m ≐
       eqb (gcd x p) (succ zero) * inst2 (quarticClass j) (rem x p) m :=
-  (quartic_unit_at j (rem x p) hpm).eqTrans
-    (congrMul (Common.congrEqb (Multiplicative.gcd_rem hp x) (.eqRefl _)) (.eqRefl _))
-
-/-- The series in the evaluator table and the weighted window use the same terms. -/
-private theorem quartic_suffix_at (G : PTm 2) (j : Fin 4) (i N z : PTm k) {p m : PTm k}
-    (hp : Γ ⊢[PRAAx] p ≐ succ (pred p)) (hpm : Γ ⊢[PRAAx] p ≐ qchP m) :
-    Γ ⊢[PRAAx] inst2 (offB (tabSerB G (quarticClass j))) i (pairT N (pairT p (pairT z m))) ≐
-      inst2 (tailB (quarticClass j) G) i (pairT (pairT (succ N) (pairT p m)) (pairT (succ N) z)) := by
-  let C := quarticClass j
-  exact (offB_at (tabSerB G C) i N (pairT p (pairT z m))).eqTrans
-    ((et_ser_at G C (N + i) p z m).eqTrans ((etl_ring_uwx _ _ _).eqTrans
-      ((congrMul (.eqRefl _) (quartic_unit j _ hp hpm).eqSymm).eqTrans (tailB_at_succ C G i N p m z).eqSymm)))
+  evaluator_support_at (quarticClass j) (Common.one_le_of_pos hp) (quartic_class_carries_units j hpm) x
 
 /-- The prefix series for a quartic class in the evaluator's weighted table. -/
 abbrev quarticSeriesSum (G : PTm 2) (p m z N : PTm k) (j : Fin 4) : PTm k :=
   ap2 (sumF (tabSerB G (quarticClass j))) N (pairT p (pairT z m))
-
-private theorem quartic_series_split (G : PTm 2) (j : Fin 4) {p m z N M : PTm k}
-    (hp : Γ ⊢[PRAAx] p ≐ succ (pred p)) (hpm : Γ ⊢[PRAAx] p ≐ qchP m)
-    (hNM : Γ ⊢[PRAAx] le N M) :
-    Γ ⊢[PRAAx] quarticSeriesSum G p m z M j ≐ quarticSeriesSum G p m z N j +
-      quarticWindowSum (quarticClass j) G p m z (succ N) (monus M N) := by
-  let body := tabSerB G (quarticClass j)
-  let R := monus M N
-  let param := pairT p (pairT z m)
-  refine ((congrAp2 (sumF body) (eq_add_of_le hNM) (.eqRefl _)).eqTrans (sum_split body N R param)).eqTrans ?_
-  refine congrAdd (.eqRefl _) (sum_congr_bounded (offB body) (tailB (quarticClass j) G)
-    (pairT N param) (pairT (pairT (succ N) (pairT p m)) (pairT (succ N) z)) R ?_)
-  ipra_enter [_hi] with [hp] using [body, param, subst_pairT]
-  exact quartic_suffix_at G j (var 0) (Syn.shift N) (Syn.shift z) hp (qch_shift_pm hpm).wk
 
 /-- The Gaussian L1 distance of two values stored as four nonnegative coefficients. -/
 abbrev quarticDist (a b : Fin 4 → PTm k) : PTm k :=
@@ -139,7 +120,8 @@ theorem quartic_series_cauchy_count (G : PTm 2) {p m z N M : PTm k} (hp : Γ ⊢
     (hNM : Γ ⊢[PRAAx] le N M) :
     Γ ⊢[PRAAx]
       le (quarticDist (quarticSeriesSum G p m z M) (quarticSeriesSum G p m z N)) (two * m * inst2 G (succ N) z) := by
-  have split (j : Fin 4) := quartic_series_split G j (z := z) (prime_eq_succ_pred hp) hpm hNM
+  have split (j : Fin 4) := real_table_split (quarticClass j) G z
+    (Common.one_le_of_pos (prime_eq_succ_pred hp)) (quartic_class_carries_units j hpm) hNM
   have e := congrAdd (cps_absd_cut (split 0) (split 2)) (cps_absd_cut (split 1) (split 3))
   exact le_congr e.eqSymm (.eqRefl _) (quartic_weighted_window_count G hp hpm hG (succ N) (monus M N))
 
