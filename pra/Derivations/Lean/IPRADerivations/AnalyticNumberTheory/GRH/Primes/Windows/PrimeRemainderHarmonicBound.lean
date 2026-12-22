@@ -3,7 +3,7 @@ import IPRADerivations.Core.ScaledSumOrder
 import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.PrimeLogarithmColumn
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mangoldt.HarmonicLambda
 import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Moduli.HarmonicChebyshev
-import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.QuadraticCharacter
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.TwistedResidue
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.SignedGammaWindowSelection
 
 /-! Harmonic bounds for the nonnegative prime-remainder weights, at the
@@ -73,17 +73,6 @@ theorem harmonic_mangoldt_le (N M L : PTm n)
         (add_le_add₂ (factorial_weight_bound N M L hN hM hL) (psi_le (N := N) (M := M) (L := L) hM hCheb)))))
 
 open SignedGammaWindowSelection.Grid (scalarAt)
-
-/-- The factor `1-χ_d(j)` on the residue class of one modulo `q`.
-The two natural character columns are the existing quadratic encoding. -/
-def twistedResidue (d q j : PTm n) : PTm n :=
-  eqb (rem j q) (rem one q) * (monus one (inst2 quadP j d)+inst2 quadM j d)
-
-/-- The restriction to one residue class preserves the quadratic twist bound. -/
-theorem twisted_residue_le_two (d q j : PTm n) :
-    Γ ⊢[PRAAx] le (twistedResidue d q j) two := by
-  ipra_le! with [Common.eqb_le_one (Γ := Γ) (rem j q) (rem one q), Common.monus_le_self (Γ := Γ) one (inst2 quadP j d),
-    qc_quad_split (Γ := Γ) j d, Common.eqb_le_one (Γ := Γ) (gcd j d) one] using [twistedResidue]
 
 /-- Primitive-recursive data shared by the summands for a single integer
 cutoff. Each scalar term reads the same packed input. -/

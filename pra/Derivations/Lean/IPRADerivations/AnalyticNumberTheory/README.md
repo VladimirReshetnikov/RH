@@ -8,9 +8,9 @@ This directory contains **12,435 Lean modules** on 22 December 2026, covering an
 
 | Directory | Lean files | Scope |
 |---|---:|---|
-| **[`GRH/`](GRH/README.md)** | **11,139** | **WIP proof of Dirichlet GRH embedded in iPRA**, targeting `Prf PRAAx [] RiemannIPRA.GRH`. Tracked live in [`GRH-CLAIMS.md`](../../../GRH-CLAIMS.md) and documented in [`grh_ipra_proof`](../../../../docs/reports/grh_ipra_proof/README.md). |
+| **[`GRH/`](GRH/README.md)** | **11,138** | **WIP proof of Dirichlet GRH embedded in iPRA**, targeting `Prf PRAAx [] RiemannIPRA.GRH`. Tracked live in [`GRH-CLAIMS.md`](../../../GRH-CLAIMS.md) and documented in [`grh_ipra_proof`](../../../../docs/reports/grh_ipra_proof/README.md). |
 | [`Riemann/`](Riemann/README.md) | 97 | Literal iPRA statements `RiemannIPRA.RH`, `GRH`, `ERH` (`Hypotheses.lean`), `StandardReading.lean`, internal equivalences, and prime criteria. |
-| [`DirichletCharacters/`](DirichletCharacters/) | 56 | [Root exponents](DirichletCharacters/RootExponents.lean) describe the values on units. [Digit vectors](DirichletCharacters/RawExponentVectors.lean) encode all the values, and [arithmetic tests](DirichletCharacters/ExponentValidity.lean) recognize nonprincipal characters. [Digit multiplication](DirichletCharacters/DigitProduct.lean) respects changes of root order. [Right cancellation](DirichletCharacters/DigitCancellation.lean) recovers a factor from equal products. [Periodic sums](DirichletCharacters/CharPartialSums.lean), [weighted windows](DirichletCharacters/WeightedCharacterWindows.lean), and [dyadic intervals](DirichletCharacters/DyadicCharacterIntervals.lean) control partial sums from arbitrary starting points. [Real characters](DirichletCharacters/Real/RealCharClosure.lean) and [quadratic smoothing](DirichletCharacters/Real/QuadraticSmoothingReciprocal.lean) give a finite lower bound for reciprocal sums. [Rounded prefixes](DirichletCharacters/RootWeightReading.lean) converge to the Dirichlet L-function for rational arguments above one. |
+| [`DirichletCharacters/`](DirichletCharacters/) | 57 | [Root exponents](DirichletCharacters/RootExponents.lean) describe the values on units. [Digit vectors](DirichletCharacters/RawExponentVectors.lean) encode all the values, and [arithmetic tests](DirichletCharacters/ExponentValidity.lean) recognize nonprincipal characters. [Digit multiplication](DirichletCharacters/DigitProduct.lean) respects changes of root order. [Right cancellation](DirichletCharacters/DigitCancellation.lean) recovers a factor from equal products. [Periodic sums](DirichletCharacters/CharPartialSums.lean), [weighted windows](DirichletCharacters/WeightedCharacterWindows.lean), and [dyadic intervals](DirichletCharacters/DyadicCharacterIntervals.lean) control partial sums from arbitrary starting points. [Real characters](DirichletCharacters/Real/RealCharClosure.lean) and [quadratic smoothing](DirichletCharacters/Real/QuadraticSmoothingReciprocal.lean) give a finite lower bound for reciprocal sums. [Rounded prefixes](DirichletCharacters/RootWeightReading.lean) converge to the Dirichlet L-function for rational arguments above one. |
 | [`ArithmeticFunctions/`](ArithmeticFunctions/README.md) | 126 | Dirichlet convolution, divisor sums (`τ`, `σ`, `σ_r`), prime-power factorization/valuations, von Mangoldt `Λ`, Möbius `μ` / Mertens / Liouville, Ramanujan sums and cyclic projector, and Euler's totient `φ`. |
 | [`PrimeNumberTheorem/`](PrimeNumberTheorem/README.md) | 79 | Effective elementary Prime Number Theorem in iPRA: Selberg's symmetry formula, contraction blocks, and explicit moduli (`Moduli/FinalPNT.lean`). |
 | [`Sieve/`](Sieve/README.md) | 39 | Finite/Legendre sieve counting, denominator smoothness bounds, quadratic-form bilinear expansions, and sieve weight bounds. |
@@ -32,6 +32,10 @@ with nonincreasing weights `G`. A principal twist of positive coprime
 modulus `Q` multiplies the count by `φ(Q)`.
 [Legendre correlation](ModularArithmetic/LegendreCorrelation.lean)
 computes the complete correlation of two shifts.
+The [quadratic twist on a progression](DirichletCharacters/TwistedResidue.lean)
+reduces to the progression indicator at nonunits. In particular, the
+ramified prime power `d^φ(q)` has positive harmonic weight for prime
+`d` coprime to `q ≥ 1` once the mesh is covered.
 
 [Dyadic refinement](DirichletCharacters/DyadicCharacterWindows.lean)
 bounds the change in a window when its weights gain precision. On a

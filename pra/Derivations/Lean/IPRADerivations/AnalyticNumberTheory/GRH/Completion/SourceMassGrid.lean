@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceMassRow
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.TwistedResidue
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistGridObstruction
 
 /-!
 # One row of positive weight makes the mass of a grid positive
@@ -38,7 +39,7 @@ open PrimeRemainderHarmonicBound (SmoothingData twistedResidue)
 open PrimeRemainderMellinPrimePrimitive (massBody mass)
 open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 open TwistGridObstruction (rowWeight mass_row)
-open SourceMassRow (row_weight_power)
+open LeanProofs.IPRA.AnalyticNumberTheory.TwistedResidue (row_weight_power)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
