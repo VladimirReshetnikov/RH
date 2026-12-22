@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiImprimitivePrefix
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiCharacter
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.DyadicCharacterReflection
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.DyadicCharacterReflection
 
 /-! Connect the exact signed Möbius prefix expansion to the literal
 reflected Jacobi evaluator at an imprimitive modulus. -/

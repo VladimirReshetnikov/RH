@@ -1,50 +1,31 @@
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Convolution.Multiplicative
 import IPRADerivations.Core.BlockSum
 import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Selberg.AbsDiff
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.QuadraticOrthogonality
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.ModArith
+import IPRADerivations.Core.BinderTactics
 
 /-!
-# GRH in iPRA, step 66: partial sums of a mean-zero real character are bounded by the modulus
+# Periodic sums at arbitrary starting points
 
-The evaluator's tail bound (`chapters/disks.tex`, `dsk:group-evaluator`) uses that the periodic remainder of a
-nonprincipal character is bounded. Here a real character modulo `q ≥ 1` is a pair of bodies `χp χm : PTm 2`
-(variable `0` = residue `c`, variable `1` = a parameter `t`), read periodically: `χ(n) := χ(n mod q, t)`. The
-hypotheses are the bound `χp(c, t) + χm(c, t) ≤ 1` for `c < q` (the `hb` shape of step 56/57,
-`QuadraticCharacter.quad_bound`) and the mean-zero equation `Σ_{c<q} χp(c, t) = Σ_{c<q} χm(c, t)`.
+The body `perB f` reads `f(i mod q,t)` at `(i,⟨q,t⟩)`. The sum over a window
+starting at `s` reads the same body at `s+i`. A window of length `q·M`
+contains exactly `M` complete periods, even when `s` is not a multiple of
+`q` (`per_window_block`). Splitting off these periods leaves a window
+of length `x mod q` at the original start.
 
-**Packing.** `perB χ` reads `(n, ⟨q, t⟩)` as `χ(n mod q, t)` (`perB_at`): the parameter is the pair `⟨q, t⟩`, the
-modulus first. A window starting at `s` is the `Core/SumSplit` tail `offB (perB χ)` read at
-`(n, ⟨s, ⟨q, t⟩⟩)` as `χ((s + n) mod q, t)` (`offPer_at`).
-
-1. **`per_block`**: `Σ_{n<qM} χ(n mod q, t) = M · Σ_{c<q} χ(c, t)`. The block sum groups the terms into
-   `M` consecutive windows of length `q`. Each window starts at a multiple of `q` and reads the same rows
-   (`per_aligned_sum`), so the outer sum is `M` times their sum (`cps_sum_const`).
-2. **`per_rest_le`**: when `r ≤ q`, the two windows of length `r` starting at `qM` read the initial `r`
-   rows by the same equality. The pointwise bound on their sum gives a total of at most `r`
-   (`Core/SumOrder.sum_le_uniform_bound`).
-3. **`char_partial_le`** (main): `|Σ_{n<x} χp(n mod q) − Σ_{n<x} χm(n mod q)| ≤ q` for every `x`. Division gives
-   `x = q · (x div q) + x mod q`; `sum_split` cuts the sum there (`cps_split`); the block parts are equal by 1 and
-   the mean-zero hypothesis, and the rest parts `u`, `v` satisfy `u + v ≤ x mod q < q` by 2, so the distance of
-   `B + u` and `B + v` is at most `q` (`cps_absd_rest`, `AbsDiff.absd_le`).
-4. **`quad_partial_le`**: the corollary for the quadratic character modulo an odd prime `p` (`q = t = p`), from
-   `quad_bound` and `quad_orth`; `quad_per_at` is the reading `perB quadP (n, ⟨p, p⟩) = quadP(n mod p, p)`.
-5. **`char_window_le`**: every window has `|Σ_{n<x} χp((s + n) mod q) − Σ_{n<x} χm((s + n) mod q)| ≤ 2q`. A window
-   is the difference of the prefixes at `s + x` and `s` (`sum_split`), and two prefix bounds give the window
-   bound in natural equations (`cps_absd_window`). The evaluator table reads `n + 1` (`s = 1`).
+For two rows with the same complete sum `B`, the whole periods cancel in
+the signed difference. The remaining parts each lie between zero and `B`,
+so the absolute difference is at most `B` at every start and length.
+If the two rows sum pointwise to at most one, then `2B ≤ q`. The cases
+`s = 0` and `s = 1` give the prefix bounds used in Abel summation.
 -/
 
-set_option linter.unusedSimpArgs false
+set_option autoImplicit false
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH
 
-open LeanProofs.ConciseIPRA
-open LeanProofs.IPRA
-open LeanProofs.IPRA.AnalyticNumberTheory.AbsDiff (absd absd_le absd_shift_eq)
-open scoped Fm
-open scoped LeanProofs.IPRA.Atoms
-open LeanProofs.ConciseIPRA.PTm (zero succ)
-open LeanProofs.IPRA.PTm (pred)
-open LeanProofs.ConciseIPRA.Syn (var)
+open_ipra
+open AbsDiff (absd absd_le absd_shift_eq)
 
 variable {k : Nat} {Γ : List (Fm PTm k)}
 
@@ -102,16 +83,12 @@ theorem offPer_at (χ : PTm 2) (i A q t : PTm k) :
 theorem per_aligned_sum (χ : PTm 2) {q r A : PTm k} (M t : PTm k) (hq : Γ ⊢[PRAAx] q ≐ succ (pred q))
     (hA : Γ ⊢[PRAAx] A ≐ q * M) (hr : Γ ⊢[PRAAx] le r q) :
     Γ ⊢[PRAAx] ap2 (sumF (offB (perB χ))) r (pairT A (pairT q t)) ≐ ap2 (sumF χ) r t := by
-  refine sum_congr_bounded _ _ _ _ r (.allI (.impI ?_))
-  simp only [shift_pairT]
-  let Δ : List (Fm PTm (k + 1)) := lt (var 0) (Syn.shift r) :: Γ.map Fm.shift
-  have hn : Δ ⊢[PRAAx] lt (var 0) (Syn.shift q) := lt_of_lt_of_le Prf.hyp0 (Order.shift_le hr).wk
-  have hAs := Order.shift_eq hA
-  rw [SumPhi.shift_mul'] at hAs
+  refine sum_congr_bounded _ _ _ _ r ?_
+  ipra_enter [hi] with [hq, hA, hr] using [subst_pairT]
   exact (offPer_at χ _ _ _ _).eqTrans (congrInst2 χ
-    (Multiplicative.rem_eq' (Common.pos_shift hq).wk (congrAdd hAs.wk (.eqRefl _)) hn) (.eqRefl _))
+    (Multiplicative.rem_eq' hq (congrAdd hA (.eqRefl _)) (lt_of_lt_of_le hi hr)) (.eqRefl _))
 
-/-! ## Target 1: whole periods -/
+/-! ## Whole periods -/
 
 /-- `χ(j, x)`, a body over `(i, j, x)` that ignores `i`. -/
 def perA (χ : PTm 2) : PTm 3 := Syn.subst ![var 1, var 2] χ
@@ -131,19 +108,89 @@ theorem cps_row (χ : PTm 2) (i q t : PTm k) :
   rw [inst2_rowB, inst3_perA]
   exact congrInst2 χ (.eqRefl _) (snd_pair _ _)
 
-/-- **Target 1**: `Σ_{n<qM} χ(n mod q, t) = M · Σ_{c<q} χ(c, t)` for `q ≥ 1`. -/
+/-- `Σ_{n<qM} χ(n mod q, t) = M · Σ_{c<q} χ(c, t)` for `q ≥ 1`. -/
 theorem per_block (χ : PTm 2) {q : PTm k} (M t : PTm k) (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) :
     Γ ⊢[PRAAx] ap2 (sumF (perB χ)) (q * M) (pairT q t) ≐ M * ap2 (sumF χ) q t := by
   refine (congrAp2 (sumF (perB χ)) (mul_comm q M) (.eqRefl _)).eqTrans
     ((BlockSum.block_sum (perB χ) M q (pairT q t)).eqTrans ?_)
-  refine cps_sum_const (BlockSum.blkB (perB χ)) (.allI (.impI ?_))
-  simp only [shift_pairT, cps_sh_ap2]
+  refine cps_sum_const (BlockSum.blkB (perB χ)) ?_
+  ipra_enter [_hi] with [hq] using [subst_pairT, subst_ap2]
   exact (BlockSum.blk_at (perB χ) _ _ _).eqTrans
-    (per_aligned_sum χ (var 0) (Syn.shift t) (Common.pos_shift hq).wk (mul_comm _ _) (le_refl _))
+    (per_aligned_sum χ (var 0) (Syn.shift t) hq (mul_comm _ _) (le_refl _))
 
-/-! ## Target 2: the incomplete period -/
+/-- A window of length `x` starting at `s` in a row read modulo `q`. -/
+abbrev perWindow (f : PTm 2) (s x q t : PTm k) : PTm k :=
+  ap2 (sumF (offB (perB f))) x (pairT s (pairT q t))
 
-/-- **Target 2**: for `r ≤ q`, `Σ_{n<r} χp((qM + n) mod q, t) + Σ_{n<r} χm((qM + n) mod q, t) ≤ r`. -/
+/-- Splitting the same prefix first at `s` and then at `q·M` shows that
+every length-`q·M` window has the same sum. -/
+theorem per_window_block (f : PTm 2) (s M q t : PTm k)
+    (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) :
+    Γ ⊢[PRAAx] perWindow f s (q*M) q t ≐ M * ap2 (sumF f) q t := by
+  let w := pairT q t
+  have rotate : Γ ⊢[PRAAx] perWindow f (q*M) s q t ≐ ap2 (sumF (perB f)) s w := by
+    refine sum_congr_bounded _ _ _ _ s ?_
+    ipra_enter [_hi] with [hq] using [w, subst_pairT]
+    refine (offPer_at f _ _ _ _).eqTrans (Prf.eqTrans ?_ (perB_at f _ _ _).eqSymm)
+    exact congrInst2 f ((congrAp2 remF (add_comm _ _) (.eqRefl _)).eqTrans (rem_add_mul' hq)) (.eqRefl _)
+  apply add_left_cancel (a := ap2 (sumF (perB f)) s w)
+  refine (sum_split (perB f) s (q*M) w).eqSymm.eqTrans ?_
+  refine (congrAp2 (sumF (perB f)) (add_comm s (q*M)) (.eqRefl w)).eqTrans ?_
+  exact (sum_split (perB f) (q*M) s w).eqTrans
+    ((congrAdd (per_block f M t hq) rotate).eqTrans (add_comm _ _))
+
+/-- A complete period gives the sum of the original row at every offset. -/
+theorem per_window_whole (f : PTm 2) (s q t : PTm k)
+    (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) :
+    Γ ⊢[PRAAx] perWindow f s q q t ≐ ap2 (sumF f) q t :=
+  (congrAp2 (sumF (offB (perB f))) (Common.mul_one_right q).eqSymm (.eqRefl _)).eqTrans
+    ((per_window_block f s one q t hq).eqTrans (one_mul _))
+
+/-- Keep the initial remainder and remove complete periods from the right. -/
+theorem per_window_split (f : PTm 2) (s x q t : PTm k)
+    (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) :
+    Γ ⊢[PRAAx] perWindow f s x q t ≐
+      perWindow f s (rem x q) q t + quo x q * ap2 (sumF f) q t := by
+  let w := pairT q t
+  let r := rem x q
+  let M := quo x q
+  have cut : Γ ⊢[PRAAx] s+x ≐ (s+r)+q*M :=
+    (congrAdd (.eqRefl s) (div_mod_at (x := x) hq).andE₁).eqTrans (by
+      dsimp only [r, M]
+      ipra_ring)
+  apply add_left_cancel (a := ap2 (sumF (perB f)) s w)
+  refine (sum_split (perB f) s x w).eqSymm.eqTrans ?_
+  refine (congrAp2 (sumF (perB f)) cut (.eqRefl w)).eqTrans ?_
+  exact (sum_split (perB f) (s+r) (q*M) w).eqTrans
+    ((congrAdd (sum_split (perB f) s r w) (per_window_block f (s+r) M q t hq)).eqTrans (add_assoc _ _ _))
+
+/-- Complete periods cancel from the signed difference at any offset. -/
+theorem per_window_reduce (f g : PTm 2) (s x q t : PTm k)
+    (hq : Γ ⊢[PRAAx] q ≐ succ (pred q))
+    (hc : Γ ⊢[PRAAx] ap2 (sumF f) q t ≐ ap2 (sumF g) q t) :
+    Γ ⊢[PRAAx] absd (perWindow f s x q t) (perWindow g s x q t) ≐
+      absd (perWindow f s (rem x q) q t) (perWindow g s (rem x q) q t) :=
+  (cps_absd_congr ((per_window_split f s x q t hq).eqTrans (congrAdd (.eqRefl _) (congrMul (.eqRefl _) hc)))
+    (per_window_split g s x q t hq)).eqTrans (absd_shift_eq _ _ _)
+
+/-- A window at zero is an ordinary prefix. -/
+theorem per_window_zero (f : PTm 2) (x q t : PTm k) :
+    Γ ⊢[PRAAx] perWindow f zero x q t ≐ ap2 (sumF (perB f)) x (pairT q t) := by
+  refine sum_congr_bounded _ _ _ _ x ?_
+  ipra_enter [_hi] using [subst_pairT]
+  exact (offB_at (perB f) _ _ _).eqTrans (congrInst2 (perB f) (zero_add _) (.eqRefl _))
+
+/-- A window at one is a prefix of the shifted body. -/
+theorem per_window_one (f : PTm 2) (x q t : PTm k) :
+    Γ ⊢[PRAAx] perWindow f one x q t ≐ ap2 (sumF (shiftBody (perB f))) x (pairT q t) := by
+  refine sum_congr_bounded _ _ _ _ x ?_
+  ipra_enter [_hi] using [subst_pairT]
+  rw [inst2_shiftBody]
+  exact (offB_at (perB f) _ _ _).eqTrans (congrInst2 (perB f) (by ipra_ring) (.eqRefl _))
+
+/-! ## Incomplete periods -/
+
+/-- for `r ≤ q`, `Σ_{n<r} χp((qM + n) mod q, t) + Σ_{n<r} χm((qM + n) mod q, t) ≤ r`. -/
 theorem per_rest_le (χp χm : PTm 2) {q t r : PTm k} (M : PTm k) (hq : Γ ⊢[PRAAx] q ≐ succ (pred q))
     (hb : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift q) ⟶
       le (inst2 χp (var 0) (Syn.shift t) + inst2 χm (var 0) (Syn.shift t)) (succ zero)))
@@ -156,7 +203,7 @@ theorem per_rest_le (χp χm : PTm 2) {q t r : PTm k} (M : PTm k) (hq : Γ ⊢[P
   rw [cps_sh_one, inst2_addBody]
   exact .impE hb.allOpen.wk (lt_of_lt_of_le Prf.hyp0 (Order.shift_le hr).wk)
 
-/-! ## Target 3: every prefix -/
+/-! ## Splitting a prefix -/
 
 /-- The cut at `q · (x div q)`: `Σ_{n<x} χ(n mod q) = (x div q) Σ_{c<q} χ(c) + Σ_{n < x mod q} χ((q (x div q) + n) mod q)`. -/
 theorem cps_split (χ : PTm 2) {q : PTm k} (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (x t : PTm k) :
@@ -176,32 +223,71 @@ theorem cps_absd_rest {P M B u v r c : PTm k} (eP : Γ ⊢[PRAAx] P ≐ B + u) (
   cps_absd_cancel (eP.eqTrans (add_comm B u)) (eM.eqTrans (add_comm B v))
     (le_trans (Common.add_le_add (Common.monus_le_self u v) (Common.monus_le_self v u)) (le_trans huv hr))
 
-/-- **Target 3**: for a real character modulo `q ≥ 1` with parts of equal period sums,
+/-! ## Common-count bounds -/
+
+/-- The common count is at most half the modulus for disjoint bit rows. -/
+theorem real_char_count_bound (χp χm : PTm 2) {q t : PTm k}
+    (hb : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift q) ⟶
+      le (inst2 χp (var 0) (Syn.shift t) + inst2 χm (var 0) (Syn.shift t)) one))
+    (hc : Γ ⊢[PRAAx] ap2 (sumF χp) q t ≐ ap2 (sumF χm) q t) :
+    Γ ⊢[PRAAx] le (two * ap2 (sumF χm) q t) q :=
+  le_congr ((sum_add χp χm q t).eqTrans ((congrAdd hc (.eqRefl _)).eqTrans (by ipra_ring)))
+    (Common.mul_one_right _)
+    (sum_le_uniform_bound (addBody χp χm) (N := q) (L := one) (x := t) (by simpa [Syn.shift, inst2_addBody] using hb))
+
+/-- Equal period sums bound the absolute difference over every interval.
+This estimate alone does not require a pointwise bound. -/
+theorem per_window_le_count (f g : PTm 2) (s x q t : PTm k)
+    (hq : Γ ⊢[PRAAx] q ≐ succ (pred q))
+    (hc : Γ ⊢[PRAAx] ap2 (sumF f) q t ≐ ap2 (sumF g) q t) :
+    Γ ⊢[PRAAx] le (absd (perWindow f s x q t) (perWindow g s x q t)) (ap2 (sumF g) q t) := by
+  have small := le_of_lt (Multiplicative.rem_lt' hq x)
+  have part (a : PTm 2) : Γ ⊢[PRAAx] le (perWindow a s (rem x q) q t) (ap2 (sumF a) q t) := by
+    refine le_congr (.eqRefl _) (per_window_whole a s q t hq) ?_
+    exact le_of_eq_add ((congrAp2 (sumF (offB (perB a))) (eq_add_of_le small) (.eqRefl _)).eqTrans
+      (sum_split (offB (perB a)) _ _ _))
+  refine le_congr (per_window_reduce f g s x q t hq hc).eqSymm (.eqRefl _) ?_
+  exact absd_le (le_trans (le_congr (.eqRefl _) hc (part f)) (le_add_left _ _))
+    (le_trans (part g) (le_add_left _ _))
+
+/-- The common period count bounds every signed prefix and is at most half the modulus. -/
+theorem real_char_prefix_budget (χp χm : PTm 2) {q t : PTm k}
+    (hq : Γ ⊢[PRAAx] q ≐ succ (pred q))
+    (hb : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift q) ⟶
+      le (inst2 χp (var 0) (Syn.shift t) + inst2 χm (var 0) (Syn.shift t)) one))
+    (hc : Γ ⊢[PRAAx] ap2 (sumF χp) q t ≐ ap2 (sumF χm) q t) (x : PTm k) :
+    let B := ap2 (sumF χm) q t
+    Γ ⊢[PRAAx] le (absd (ap2 (sumF (perB χp)) x (pairT q t)) (ap2 (sumF (perB χm)) x (pairT q t))) B ⋏
+      le (two * B) q :=
+  .andI (le_congr (cps_absd_congr (per_window_zero χp x q t) (per_window_zero χm x q t))
+    (.eqRefl _) (per_window_le_count χp χm zero x q t hq hc)) (real_char_count_bound χp χm hb hc)
+
+/-- The same budget for a prefix starting at the first positive argument. -/
+theorem real_char_shifted_prefix_budget (χp χm : PTm 2) {q t : PTm k}
+    (hq : Γ ⊢[PRAAx] q ≐ succ (pred q))
+    (hb : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift q) ⟶
+      le (inst2 χp (var 0) (Syn.shift t) + inst2 χm (var 0) (Syn.shift t)) one))
+    (hc : Γ ⊢[PRAAx] ap2 (sumF χp) q t ≐ ap2 (sumF χm) q t)
+    (x : PTm k) :
+    let B := ap2 (sumF χm) q t
+    Γ ⊢[PRAAx] le
+      (absd (ap2 (sumF (shiftBody (perB χp))) x (pairT q t))
+        (ap2 (sumF (shiftBody (perB χm))) x (pairT q t))) B ⋏
+      le (two * B) q :=
+  .andI (le_congr (cps_absd_congr (per_window_one χp x q t) (per_window_one χm x q t))
+    (.eqRefl _) (per_window_le_count χp χm one x q t hq hc)) (real_char_count_bound χp χm hb hc)
+
+/-- For a real character modulo `q ≥ 1` with parts of equal period sums,
 `|Σ_{n<x} χp(n mod q, t) − Σ_{n<x} χm(n mod q, t)| ≤ q` for every `x`. -/
 theorem char_partial_le (χp χm : PTm 2) {q t : PTm k} (hq : Γ ⊢[PRAAx] q ≐ succ (pred q))
     (hb : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift q) ⟶
       le (inst2 χp (var 0) (Syn.shift t) + inst2 χm (var 0) (Syn.shift t)) (succ zero)))
     (hm : Γ ⊢[PRAAx] ap2 (sumF χp) q t ≐ ap2 (sumF χm) q t) (x : PTm k) :
     Γ ⊢[PRAAx] le (absd (ap2 (sumF (perB χp)) x (pairT q t)) (ap2 (sumF (perB χm)) x (pairT q t))) q := by
-  have hR := le_of_lt (Multiplicative.rem_lt' hq x)
-  exact cps_absd_rest (cps_split χp hq x t)
-    ((cps_split χm hq x t).eqTrans (congrAdd (congrMul (.eqRefl _) hm.eqSymm) (.eqRefl _)))
-    (per_rest_le χp χm (quo x q) hq hb hR) hR
+  have h := real_char_prefix_budget χp χm hq hb hm x
+  exact le_trans h.andE₁ (le_trans (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right _ Common.one_le_two)) h.andE₂)
 
-/-! ## Target 5 (the corollary): the quadratic character -/
-
-/-- The periodic reading of the quadratic character: `perB quadP (n, ⟨p, p⟩) = quadP(n mod p, p)`. -/
-theorem quad_per_at (n p : PTm k) : Γ ⊢[PRAAx] inst2 (perB quadP) n (pairT p p) ≐ inst2 quadP (rem n p) p :=
-  perB_at quadP n p p
-
-/-- **Corollary**: for an odd prime `p`, the partial sums of the quadratic character modulo `p` satisfy
-`|Σ_{n<x} χp(n mod p) − Σ_{n<x} χm(n mod p)| ≤ p`. -/
-theorem quad_partial_le {p : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime p) (hodd : Γ ⊢[PRAAx] par p ≐ one)
-    (x : PTm k) :
-    Γ ⊢[PRAAx] le (absd (ap2 (sumF (perB quadP)) x (pairT p p)) (ap2 (sumF (perB quadM)) x (pairT p p))) p :=
-  char_partial_le quadP quadM (prime_eq_succ_pred hp) (quad_bound p) (quad_orth hp hodd) x
-
-/-! ## Target 4: windows -/
+/-! ## Distances between suffixes -/
 
 theorem cps_add_rotate (a w b : PTm k) : Γ ⊢[PRAAx] (a + w) + b ≐ w + (a + b) :=
   (congrAdd (add_comm a w) (.eqRefl b)).eqTrans (add_assoc w a b)
@@ -224,7 +310,7 @@ theorem cps_absd_window {a b w v A B c : PTm k} (eA : Γ ⊢[PRAAx] A ≐ a + w)
       (congrAdd (Common.mul_one_right c) (.eqRefl c)))).eqSymm
   exact le_congr (cps_absd_cut eA eB) hc (le_trans (AbsDiff.absd_add A b B a) h)
 
-/-- **Target 4**: every window of a mean-zero real character modulo `q ≥ 1` is bounded by `2q`:
+/-- Every window of a mean-zero real character modulo `q ≥ 1` is bounded by `2q`:
 `|Σ_{n<x} χp((s + n) mod q, t) − Σ_{n<x} χm((s + n) mod q, t)| ≤ 2q` (the window read through `offPer_at`). -/
 theorem char_window_le (χp χm : PTm 2) {q t : PTm k} (hq : Γ ⊢[PRAAx] q ≐ succ (pred q))
     (hb : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift q) ⟶

@@ -3,7 +3,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistCharacterPowerBo
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaCharacterFold
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaCandidateReadback
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaPairNorm
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.DyadicCharacterPrefix
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.DyadicCharacterPrefix
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.WeightedSums.GaussianAbelBounds
 
 /-! The literal positive-index Jacobi prefixes obey the squarefree

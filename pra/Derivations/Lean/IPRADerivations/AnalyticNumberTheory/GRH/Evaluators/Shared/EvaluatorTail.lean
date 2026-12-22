@@ -1,5 +1,6 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.QuadraticOrthogonality
 import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Selberg.AbelBound
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.CharPartialSums
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.CharPartialSums
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.RootWeight
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.EvaluatorTable
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RealCharClosure
@@ -11,7 +12,7 @@ The evaluator chapter of the translation report (`chapters/disks.tex`, `dsk:grou
 truncation error of a weighted character series by partial summation: for a nonprincipal character the tail
 from `N` on is at most `q N^(−u)` ("either tail is at most `q N^(−u)`"). This module derives the finite,
 rational-weight form of that statement from Abel's inequality (`GRH/Primes/Bounds/AbelBound.abel_bound`, step 65) and the window
-bound for real characters (`GRH/Characters/Arithmetic/CharPartialSums.char_window_le`, step 66), with the evaluator weights
+bound for real characters (`DirichletCharacters/CharPartialSums.char_window_le`, step 66), with the evaluator weights
 `⌊2^k n^(−a/b)⌋` of `GRH/Primes/Bounds/RootWeight` (step 62).
 
 **Packing.** `abel_bound` reads all three of its bodies at one parameter `y`. A window starting at `s` uses the
@@ -57,6 +58,19 @@ open LeanProofs.ConciseIPRA.Syn (var)
 open LeanProofs.IPRA.DiophantineNumberTheory.GaussLemma (rb)
 
 variable {d : Nat} {Γ : List (Fm PTm d)}
+
+/-! ## Quadratic character prefixes -/
+
+/-- The periodic reading of the quadratic character: `perB quadP (n, ⟨p, p⟩) = quadP(n mod p, p)`. -/
+theorem quad_per_at (n p : PTm d) : Γ ⊢[PRAAx] inst2 (perB quadP) n (pairT p p) ≐ inst2 quadP (rem n p) p :=
+  perB_at quadP n p p
+
+/-- **Corollary**: for an odd prime `p`, the partial sums of the quadratic character modulo `p` satisfy
+`|Σ_{n<x} χp(n mod p) − Σ_{n<x} χm(n mod p)| ≤ p`. -/
+theorem quad_partial_le {p : PTm d} (hp : Γ ⊢[PRAAx] Primes.prime p) (hodd : Γ ⊢[PRAAx] par p ≐ one)
+    (x : PTm d) :
+    Γ ⊢[PRAAx] le (absd (ap2 (sumF (perB quadP)) x (pairT p p)) (ap2 (sumF (perB quadM)) x (pairT p p))) p :=
+  char_partial_le quadP quadM (prime_eq_succ_pred hp) (quad_bound p) (quad_orth hp hodd) x
 
 /-! ## Target 2: the weights as a body -/
 

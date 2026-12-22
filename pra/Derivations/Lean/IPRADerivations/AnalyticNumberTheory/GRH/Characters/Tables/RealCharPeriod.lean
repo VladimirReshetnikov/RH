@@ -5,11 +5,11 @@ import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Core.RewriteTactics
 
 /-!
-# Cancellation and half-modulus prefix bounds for a real character
+# Cancellation of a real character over a complete period
 
-Multiplication by a unit with character value `−1` permutes the residues and
-negates the signed row. The equal period counts, together with the bit bound,
-bound every incomplete period by half the modulus.
+Multiplication by a negative unit permutes the residues and negates the
+signed row. The resulting equality of complete sums supplies the common
+count in `per_window_le_count`.
 -/
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH
@@ -151,52 +151,5 @@ theorem real_char_zero_cancel (χp χm : PTm 2) {u q t : PTm k}
     Q.mk_zero, Q.mk_one, map_zero, map_one] at h
   refine Common.two_mul_cancel ?_
   ipra_lc h
-
-private theorem residue_prefix_le (f : PTm 2) {r q : PTm k} (t : PTm k) (hr : Γ ⊢[PRAAx] le r q) :
-    Γ ⊢[PRAAx] le (ap2 (sumF f) r t) (ap2 (sumF f) q t) :=
-  le_of_eq_add ((congrAp2 (sumF f) (eq_add_of_le hr) (.eqRefl _)).eqTrans (sum_split f _ _ _))
-
-/-- The common period count bounds every signed prefix and is at most half the modulus. -/
-theorem real_char_prefix_budget (χp χm : PTm 2) {q t : PTm k}
-    (hq : Γ ⊢[PRAAx] q ≐ succ (pred q))
-    (hb : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift q) ⟶
-      le (inst2 χp (var 0) (Syn.shift t) + inst2 χm (var 0) (Syn.shift t)) one))
-    (hc : Γ ⊢[PRAAx] ap2 (sumF χp) q t ≐ ap2 (sumF χm) q t) (x : PTm k) :
-    let B := ap2 (sumF χm) q t
-    Γ ⊢[PRAAx] le (absd (ap2 (sumF (perB χp)) x (pairT q t)) (ap2 (sumF (perB χm)) x (pairT q t))) B ⋏
-      le (two * B) q := by
-  let r := rem x q
-  let m := quo x q
-  let B := ap2 (sumF χm) q t
-  have hr := le_of_lt (Multiplicative.rem_lt' hq x)
-  have ep (f : PTm 2) := (cps_split f hq x t).eqTrans
-    (congrAdd (.eqRefl (m * ap2 (sumF f) q t)) (per_aligned_sum f m t hq (.eqRefl _) hr))
-  exact .andI
-    (cps_absd_cancel ((ep χp).eqTrans ((congrAdd (congrMul (.eqRefl _) hc) (.eqRefl _)).eqTrans (add_comm _ _)))
-      ((ep χm).eqTrans (add_comm _ _))
-      (absd_le (le_trans (le_congr (.eqRefl _) hc (residue_prefix_le χp t hr)) (le_add_left B _))
-        (le_trans (residue_prefix_le χm t hr) (le_add_left B _))))
-    (le_congr ((sum_add χp χm q t).eqTrans ((congrAdd hc (.eqRefl _)).eqTrans (by ipra_ring)))
-      (Common.mul_one_right _)
-      (sum_le_uniform_bound (addBody χp χm) (N := q) (L := one) (x := t) (by simpa [Syn.shift, inst2_addBody] using hb)))
-
-/-- The same budget for a prefix starting at the first positive argument. -/
-theorem real_char_shifted_prefix_budget (χp χm : PTm 2) {q t : PTm k}
-    (hq : Γ ⊢[PRAAx] q ≐ succ (pred q))
-    (hb : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift q) ⟶
-      le (inst2 χp (var 0) (Syn.shift t) + inst2 χm (var 0) (Syn.shift t)) one))
-    (hc : Γ ⊢[PRAAx] ap2 (sumF χp) q t ≐ ap2 (sumF χm) q t)
-    (h0 : Γ ⊢[PRAAx] inst2 (perB χp) zero (pairT q t) ≐ inst2 (perB χm) zero (pairT q t))
-    (x : PTm k) :
-    let B := ap2 (sumF χm) q t
-    Γ ⊢[PRAAx] le
-      (absd (ap2 (sumF (shiftBody (perB χp))) x (pairT q t))
-        (ap2 (sumF (shiftBody (perB χm))) x (pairT q t))) B ⋏
-      le (two * B) q :=
-  have hp := real_char_prefix_budget χp χm hq hb hc (succ x)
-  .andI (le_congr ((cps_absd_congr
-      ((sum_shift (perB χp) x (pairT q t)).eqTrans ((congrAdd h0 (.eqRefl _)).eqTrans (add_comm _ _)))
-      ((sum_shift (perB χm) x (pairT q t)).eqTrans (add_comm _ _))).eqTrans
-      (AbsDiff.absd_shift_eq _ _ _)) (.eqRefl _) hp.andE₁) hp.andE₂
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH

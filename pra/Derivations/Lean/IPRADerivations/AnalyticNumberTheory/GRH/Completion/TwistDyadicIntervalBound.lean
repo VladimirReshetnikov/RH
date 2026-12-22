@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.DyadicCharacterPrefix
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.DyadicCharacterPrefix
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistMomentRectanglePayment
 
 /-!

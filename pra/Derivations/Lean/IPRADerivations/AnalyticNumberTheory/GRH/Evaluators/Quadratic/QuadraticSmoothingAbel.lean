@@ -15,7 +15,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis.Products (fact)
-open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_up_shift')
 open LeanProofs.IPRA.AnalyticNumberTheory.Totatives (sg_lt sg_le)
 open LeanProofs.IPRA.Signum (sg)
 
@@ -99,10 +98,7 @@ theorem smoothing_count_cutoff {B q : PTm k} (hq : Γ ⊢[PRAAx] le two q) (hB :
 /-- Abel's inequality for the exact factorial-cleared smoothing error of a real character. -/
 theorem real_char_smoothing_error_budget (χp χm : PTm 2) {q t X Y : PTm k}
     (hq : Γ ⊢[PRAAx] q ≐ succ (pred q))
-    (hb : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift q) ⟶
-      le (inst2 χp (var 0) (Syn.shift t) + inst2 χm (var 0) (Syn.shift t)) one))
     (hc : Γ ⊢[PRAAx] ap2 (sumF χp) q t ≐ ap2 (sumF χm) q t)
-    (h0 : Γ ⊢[PRAAx] inst2 (perB χp) zero (pairT q t) ≐ inst2 (perB χm) zero (pairT q t))
     (hX : Γ ⊢[PRAAx] le one X) (hY : Γ ⊢[PRAAx] le one Y) :
     let B := ap2 (sumF χm) q t
     let z := smoothingParam X Y (pairT q t)
@@ -115,31 +111,15 @@ theorem real_char_smoothing_error_budget (χp χm : PTm 2) {q t X Y : PTm k}
   let am := smoothingCharacterIndex χm
   let g := smoothingErrorWeight
   have hY' := Common.pos_of_one_le hY
-  let C := lt (var 0) (Syn.shift (succ (pred Y))) :: Γ.map Fm.shift
-  have bound := abel_bound (Γ := Γ) ap am g (pred Y) z B (.allI (.impI (by
-    simp only [z, smoothingParam, shift_pairT]
-    exact smoothing_error_weight_step _ (Order.shift_one_le hX).wk
-      (lt_congr (.eqRefl _) (Order.shift_eq hY').wk.eqSymm Prf.hyp0)))) (.allI (.impI (by
-    simp only [ap, am, z, smoothingParam, shift_pairT]
-    have hb' : Γ.map Fm.shift ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift (Syn.shift q)) ⟶
-        le (inst2 χp (var 0) (Syn.shift (Syn.shift t)) + inst2 χm (var 0) (Syn.shift (Syn.shift t))) one) := by
-      have h := hb.shift
-      simp only [Fm.shift, Fm.subst_all, Fm.subst_imp, subst_lt, subst_le, subst_inst2, PTm.subst_add,
-        subst_up_shift', Syn.subst_var, Syn.up_zero, ConciseIPRA.PTm.subst_succ,
-        ConciseIPRA.PTm.subst_zero] at h
-      exact h
-    have hc' : Γ.map Fm.shift ⊢[PRAAx]
-        ap2 (sumF χp) (Syn.shift q) (Syn.shift t) ≐ ap2 (sumF χm) (Syn.shift q) (Syn.shift t) := by
-      simpa [Syn.shift] using Order.shift_eq hc
-    have hz' : Γ.map Fm.shift ⊢[PRAAx] inst2 (perB χp) zero (pairT (Syn.shift q) (Syn.shift t)) ≐
-        inst2 (perB χm) zero (pairT (Syn.shift q) (Syn.shift t)) := by
-      simpa [Syn.shift] using Order.shift_eq h0
-    have h := (real_char_shifted_prefix_budget (Γ := C) χp χm (Common.pos_shift hq).wk hb'.wk hc'.wk hz'.wk
-      (succ (var 0))).andE₁
-    have atPrefix (χ : PTm 2) := smoothing_character_prefix_at (Γ := C) χ (succ (var 0))
-      (Syn.shift X) (Syn.shift Y) (pairT (Syn.shift q) (Syn.shift t))
-    have h' := le_congr (cps_absd_congr (atPrefix χp).eqSymm (atPrefix χm).eqSymm) (.eqRefl _) h
-    simpa [B, C, smoothingParam, Syn.shift] using h')))
+  have bound := abel_bound (Γ := Γ) ap am g (pred Y) z B (by
+    ipra_enter [hi] with [hX, hY'] using [z, smoothingParam, subst_pairT]
+    exact smoothing_error_weight_step _ hX (lt_congr (.eqRefl _) hY'.eqSymm hi)) (by
+    ipra_enter [_hi] with [hq, hc] using [ap, am, z, B, smoothingParam, subst_pairT, subst_ap2]
+    ipra_scope i sh Δ
+    have atPrefix (χ : PTm 2) := (smoothing_character_prefix_at (Γ := Δ) χ (succ i)
+      (sh X) (sh Y) (pairT (sh q) (sh t))).eqTrans (per_window_one χ _ _ _).eqSymm
+    exact le_congr (cps_absd_congr (atPrefix χp).eqSymm (atPrefix χm).eqSymm) (.eqRefl _)
+      (per_window_le_count χp χm one (succ i) _ _ hq hc))
   have hL := cps_absd_congr (congrAp2 (sumF (AbelParts.agB ap g)) hY'.eqSymm (.eqRefl z))
     (congrAp2 (sumF (AbelParts.agB am g)) hY'.eqSymm (.eqRefl z))
   have hR := mul_le_mul_left B (le_congr (smoothing_error_active X _ hY).eqSymm (.eqRefl _)

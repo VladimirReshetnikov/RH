@@ -2,13 +2,13 @@
 
 Back to [`GRH/README.md`](../README.md) and [`AnalyticNumberTheory/README.md`](../../README.md).
 
-This family contains **70 Lean modules**. Finite character tables, exact exponent codes, retained ordinals, and precision bounds for sampled character values.
+This family contains **66 Lean modules**. Finite character tables, exact exponent codes, retained ordinals, and precision bounds for sampled character values.
 
 ## Subdirectories
 
 | Subdirectory | Lean files | Focus |
 |---|---:|---|
-| `Arithmetic/` | 15 | Character group arithmetic, orthogonality, and exact exponent codes. See also the [group algebra](../../../Algebra/GroupAlgebra/README.md). |
+| `Arithmetic/` | 11 | Character group arithmetic, orthogonality, and exact exponent codes. See also the [group algebra](../../../Algebra/GroupAlgebra/README.md). |
 | `Phases/` | 5 | Apply [full-turn periodicity](Phases/RetainedCharacterFullTurn.lean) and [dyadic radius bounds](Phases/RetainedCharacterDyadicRadius.lean) to retained character values. |
 | `Tables/` | 50 | Generated character tables, retained-character ordinals, and cardinality (`RetainedCharacterCardinality`). |
 
@@ -42,6 +42,22 @@ The [residue decoder](../../ModularArithmetic/CrtResidueDecode.lean)
 reconstructs the summation index from its two residues. For three
 coordinates, [reassociation](../../ModularArithmetic/CrtResidueAssociated.lean)
 shows that either grouping reconstructs the same index.
+
+## Partial sums at arbitrary offsets
+
+The [periodic window bound](../../DirichletCharacters/CharPartialSums.lean)
+uses two rows of nonnegative terms with equal sums `B` over a period of
+length `q > 0`. For a window of length `x`, split off the complete periods
+at the right. They cancel in the signed difference, and each remaining sum
+is at most `B`. The same argument covers both zero and positive starts.
+The [smoothing estimate](../Evaluators/Quadratic/QuadraticSmoothingAbel.lean)
+therefore needs no special hypothesis at zero. For disjoint bit rows,
+`real_char_count_bound` also gives `2B ≤ q`.
+
+See [dyadic averaging](../../DirichletCharacters/DyadicCharacterIntervals.lean),
+[reduction to one period](../../DirichletCharacters/DyadicCharacterPrefix.lean)
+and [reflection](../../DirichletCharacters/DyadicCharacterReflection.lean) for
+the interval estimates used by the twisted characters.
 
 ## Catalog and status
 

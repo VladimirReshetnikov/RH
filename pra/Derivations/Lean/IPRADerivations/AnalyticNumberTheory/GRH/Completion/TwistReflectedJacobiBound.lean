@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.DyadicCharacterReflection
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.DyadicCharacterReflection
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistCharacterPowerBound
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistSquarefreeWindowBudget
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiMeanZero

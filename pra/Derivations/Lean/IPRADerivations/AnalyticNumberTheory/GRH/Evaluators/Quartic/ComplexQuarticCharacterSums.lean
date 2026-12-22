@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.ComplexQuarticAbel
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.CharPartialSums
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.CharPartialSums
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.QuarticTail
 
 /-!
@@ -156,45 +156,25 @@ theorem character_window_bound (start L K p m a b tpos tneg den : PTm k)
       (le_congr (by ipra_ring) (by dsimp only [q]; ipra_ring)
         (le_trans (GaussianL1.normSq_le_norm1_square z) (Common.mul_le_mul hn hn))))
 
-private theorem periodic_prefix (χ : PTm 2) (m J : PTm k) (hp : Γ ⊢[PRAAx] Primes.prime (qchP m)) : Γ ⊢[PRAAx]
-    ap2 (sumF (perB χ)) (succ (qchP m*J)) (pairT (qchP m) m) ≐
-      J*ap2 (sumF χ) (qchP m) m+inst2 χ zero m := by
+/-- In any window of whole periods the actual Gaussian character sum is zero. -/
+theorem character_window_zero (start L K p m a b tpos tneg den : PTm k) (hp : Γ ⊢[PRAAx] Primes.prime (qchP m)) :
+    Γ ⊢[PRAAx] characterWindow (qchP m*L) (pairT start (data K p m a b tpos tneg den)) ≐ qzero := by
   let q := qchP m
-  have hq := prime_eq_succ_pred hp
-  have ht : Γ ⊢[PRAAx] lt zero q := lt_congr (.eqRefl _) hq.eqSymm (zero_lt_succ _)
-  have remZero : Γ ⊢[PRAAx] rem (q*J) q ≐ zero := Multiplicative.rem_eq' hq (add_zero _).eqSymm ht
-  exact (sum_succ' _ _ _).eqTrans (congrAdd (per_block χ J m hq)
-    ((perB_at χ (q*J) q m).eqTrans (congrInst2 χ remZero (.eqRefl _))))
-
-private theorem count_whole_periods (χ : PTm 2) (m J L : PTm k) (hp : Γ ⊢[PRAAx] Primes.prime (qchP m)) :
-    Γ ⊢[PRAAx] classCount χ (qchP m*J) (qchP m*L) m ≐ L*ap2 (sumF χ) (qchP m) m := by
-  let q := qchP m
-  have split := natEq (sum_split (perB χ) (succ (q*J)) (q*L) (pairT q m) (Γ := Γ))
-  have left := natEq (periodic_prefix χ m J hp)
-  have right := natEq ((congrAp2 (sumF (perB χ)) (by ipra_ring : Γ ⊢[PRAAx] succ (q*J)+q*L ≐ succ (q*(J+L)))
-    (.eqRefl _)).eqTrans (periodic_prefix χ m (J+L) hp))
-  unfold classCount
-  apply deriveNat
-  ipra_simps
-  linear_combination -split+right-left
-
-/-- At any aligned window of whole periods the actual Gaussian character sum is zero. -/
-theorem character_window_zero (J L K p m a b tpos tneg den : PTm k) (hp : Γ ⊢[PRAAx] Primes.prime (qchP m)) :
-    Γ ⊢[PRAAx] characterWindow (qchP m*L) (pairT (qchP m*J) (data K p m a b tpos tneg den)) ≐ qzero := by
-  let q := qchP m
-  have eqparts (χ ψ : PTm 2) (he : Γ ⊢[PRAAx] ap2 (sumF χ) q m ≐ ap2 (sumF ψ) q m) :=
-    (count_whole_periods χ m J L hp).eqTrans ((congrMul (.eqRefl _) he).eqTrans (count_whole_periods ψ m J L hp).eqSymm)
+  have eqparts (χ ψ : PTm 2) (he : Γ ⊢[PRAAx] ap2 (sumF χ) q m ≐ ap2 (sumF ψ) q m) :
+      Γ ⊢[PRAAx] classCount χ start (q*L) m ≐ classCount ψ start (q*L) m :=
+    (per_window_block χ (succ start) L q m (prime_eq_succ_pred hp)).eqTrans
+      ((congrMul (.eqRefl _) he).eqTrans (per_window_block ψ (succ start) L q m (prime_eq_succ_pred hp)).eqSymm)
   have e := natEq (eqparts quartC0 quartC2 (quart_mean_re hp (.eqRefl _)))
   have f := natEq (eqparts quartC1 quartC3 (quart_mean_im hp (.eqRefl _)))
   have hz : Γ ⊢[PRAAx] GaussianRootAlgebra.equal
-      (parts (classCount quartC0 (q*J) (q*L) m) (classCount quartC1 (q*J) (q*L) m)
-        (classCount quartC2 (q*J) (q*L) m) (classCount quartC3 (q*J) (q*L) m)) zeroCode := by
+      (parts (classCount quartC0 start (q*L) m) (classCount quartC1 start (q*L) m)
+        (classCount quartC2 start (q*L) m) (classCount quartC3 start (q*L) m)) zeroCode := by
     apply GaussianRootAlgebra.equal_of_values
     · simp only [parts, ComplexLogarithmRemainder.eval_re_code, GaussianRootAlgebra.re_zero]
       exact sub_eq_zero.mpr e
     · simp only [parts, ComplexLogarithmRemainder.eval_im_code, GaussianRootAlgebra.im_zero]
       exact sub_eq_zero.mpr f
-  exact (character_sums (q*J) (q*L) K p m a b tpos tneg den).eqTrans
+  exact (character_sums start (q*L) K p m a b tpos tneg den).eqTrans
     (GaussianRationalHorner.canonical_unique _ _ zeroCode one (ofGaussian_canonical _ _ (le_refl one))
       GaussianRationalSyntheticDivision.qzero_canonical (le_refl one)
       (represents_congr (.eqRefl _) hz (.eqRefl _) (ofGaussian_represents _ _ (le_refl one)))
@@ -206,6 +186,6 @@ theorem whole_period_abel (J L K p m a b tpos tneg den : PTm k) (hp : Γ ⊢[PRA
     Γ ⊢[PRAAx] GaussianRationalMetric.qsub (finiteValue (q*J+q*L) K p m a b tpos tneg den)
       (finiteValue (q*J) K p m a b tpos tneg den) ≐
     variationWindow (q*L) (pairT (q*J) (data K p m a b tpos tneg den)) :=
-  ComplexQuarticAbel.window_abel_zero_boundary _ _ _ _ _ _ _ _ _ _ (character_window_zero J L K p m a b tpos tneg den hp)
+  ComplexQuarticAbel.window_abel_zero_boundary _ _ _ _ _ _ _ _ _ _ (character_window_zero (qchP m*J) L K p m a b tpos tneg den hp)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.ComplexQuarticCharacterSums

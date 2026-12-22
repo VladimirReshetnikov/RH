@@ -206,14 +206,14 @@ theorem real_char_finite_reciprocal_margin (χp χm : PTm 2) {u q t Y : PTm k}
   have hq1 := le_trans Common.one_le_two hq; have hq' := Common.pos_of_one_le hq1
   have mul := real_periodic_mul χp χm hq1 hp hm
   have hc := real_char_period_cancel χp χm hq hu huq mul huP huM
-  have hB := smoothing_count_cutoff hq (real_char_prefix_budget χp χm hq' hb hc zero).andE₂
+  have hB := smoothing_count_cutoff hq (real_char_count_bound χp χm hb hc)
   have hN : Γ ⊢[PRAAx] le one N := Common.one_le_mul two (succ B) Common.one_le_two (Common.one_le_succ B)
   have hX : Γ ⊢[PRAAx] le one X := Common.one_le_mul N N hN hN
   have hXY : Γ ⊢[PRAAx] le X Y :=
     le_trans (le_congr (.eqRefl _) (by dsimp only [square]; ipra_ring) (sq_le_sq (mul_le_mul_left two hB))) hY
   exact quadratic_margin_from_sums B q (fact Y) _ _ _ hB
     (real_char_smoothed_mass_lower χp χm hq1 hp hm hb h1P h1M hN)
-    (real_char_smoothing_error_budget χp χm hq' hb hc (real_char_zero_cancel χp χm hq huq mul huP huM) hX (le_trans hX hXY))
+    (real_char_smoothing_error_budget χp χm hq' hc hX (le_trans hX hXY))
     (real_char_reciprocal_split χp χm q t hXY)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH

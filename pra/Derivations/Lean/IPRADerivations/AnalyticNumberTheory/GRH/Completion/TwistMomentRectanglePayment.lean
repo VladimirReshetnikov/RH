@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.DyadicCharacterIntervals
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.DyadicCharacterIntervals
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistMomentRectangle
 
 /-!
