@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **583 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **587 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Distance between natural terms
 
@@ -81,6 +81,20 @@ only at the retained indices. The summand can carry its own parameter.
   the offset contributes `Q K Σ_j v(j)`.
 * [Reverse a geometric sum](DescendingPowers.lean) with stride `u ≥ 1`
   to evaluate it after multiplication by `p^u − 1` for `p ≥ 1`.
+
+## Neighbor counts for a family of permutations
+
+For each of `r` permutations, [store two slots](PermutationIncidence.lean)
+at each vertex. [Read the labels](PermutationIncidenceRead.lean) of
+the image and the preimage. [Count](PermutationIncidenceCounts.lean)
+every slot with a nonzero label, even if several slots visit the same
+vertex.
+
+If every permutation exchanges label tables `M` and `U`, then all
+`2r` slots at `s` in the list for `M` read `U(s)`. For `r ≥ 1`,
+[`envelope_exchange`](PermutationIncidenceExchange.lean) identifies
+the support of the count with the support of `U`. Use `map_exchange`
+to apply the same function to both tables before counting.
 
 ## Main themes
 - [Standard numeral evaluation](StandardModel/StandardNumeralEvaluation.lean) reads numerals with `eval_num` and `eval_one`. Use `prove_eq_at_numerals` to turn equality at a fixed valuation into a closed iPRA derivation.
@@ -293,7 +307,7 @@ induction step needs the bound `i < N`, use `ipra_binduct_upto N` and
 
 ## Catalog and ledgers
 
-- [`MODULES.md`](MODULES.md) — detailed module catalog (377 entries).
+- [`MODULES.md`](MODULES.md) — detailed module catalog (381 entries).
 - [`FIBER-CLAIMS.md`](../../../FIBER-CLAIMS.md) — claim-by-claim audit for the FIBER packet.
 - [`FINITE-DEMAND-CLAIMS.md`](../../../FINITE-DEMAND-CLAIMS.md) — claim-by-claim audit for the finite-demand packet.
 - [Prefix rules](SequencePrefixRules.lean) collect what every use of agreement through an index needs: it is reflexive, symmetric, transitive and monotone in the index; the two forms with a strict bound; a sequence computed at two lengths.

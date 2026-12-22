@@ -1,18 +1,18 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullIncidence
+import IPRADerivations.Foundations.PermutationIncidence
 
 /-! Read both endpoints of an edge. The common exponent index is a,
 and the opposite label is selected from the corresponding permutation
-or inverse. The list P can store marks, diagrams or pairing matrices. -/
+or inverse. The list P can store arbitrary data. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1540000
 set_option maxRecDepth 7200
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
+namespace LeanProofs.IPRA.Foundations.PermutationIncidence
 
 open_ipra
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_one sel_zero)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry subst_sequence)
+open LeanProofs.IPRA.Foundations.GuardedTotalization (sel_one sel_zero)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -69,4 +69,4 @@ theorem partner_list_at (P A B t r a s : PTm n) (ha : Γ ⊢[PRAAx] lt a r)
 #print axioms source_list_at
 #print axioms partner_list_at
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
+end LeanProofs.IPRA.Foundations.PermutationIncidence

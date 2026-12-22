@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,745 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,743 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -536,6 +536,13 @@ the two ends of an edge, [`deduction_gain_balance`](TerminalNullChoiceGain.lean)
 separates the correction terms from the saving due to marks. See
 [the exact formula](../../../../../GRH-CLAIMS.md#the-deduction-for-two-rows-of-one-lift).
 The selector construction below realizes these multiplicities.
+
+[`site_pair`](TerminalNullIncidencePair.lean) matches the outgoing
+slot at the source with the incoming slot at the destination.
+[`both_ends`](TerminalNullGradeBudgetEnvelope.lean) shows that a mark
+at either end gives a positive neighbor count at the other. For a
+nonempty family that exchanges two label tables, see
+[the exact support formula](../../../../../GRH-CLAIMS.md#exchanging-two-labels-along-every-permutation).
 
 [`incidence_sum`](TerminalNullIncidenceSum.lean) adds outgoing and
 incoming prices. It uses the [place permutation](../../../Foundations/PermutationTableSums.lean)

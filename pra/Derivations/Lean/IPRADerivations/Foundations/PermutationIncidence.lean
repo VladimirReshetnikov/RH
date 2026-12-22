@@ -1,19 +1,21 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullEdgeIncident
+import IPRADerivations.Foundations.GuardedTotalization
+import IPRADerivations.Foundations.SequenceEntries
+import IPRADerivations.Core.EvalTactics
+import IPRADerivations.Core.OrderTactics
 
 /-! Canonical incident slots at a site. The first r point forward under the
 edge permutations. The last r point backward under their inverses. The
-same indexing works for any table of place data. -/
+same indexing works for any table of vertex data. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1540000
 set_option maxRecDepth 7200
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
+namespace LeanProofs.IPRA.Foundations.PermutationIncidence
 
 open_ipra
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_one sel_zero)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -94,4 +96,4 @@ theorem opposite_list_at (P A B s r i : PTm n) (hi : Γ ⊢[PRAAx] lt i (r+r)) :
 #print axioms exponent_at
 #print axioms opposite_list_at
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
+end LeanProofs.IPRA.Foundations.PermutationIncidence

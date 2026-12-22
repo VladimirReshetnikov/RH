@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullIncidenceRead
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullEdgeIncident
+import IPRADerivations.Foundations.PermutationIncidenceRead
 import IPRADerivations.Foundations.PermutationTables
 
 /-! The two addresses of one directed edge use the same exponent and the
@@ -12,12 +13,18 @@ set_option maxRecDepth 7200
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
 
 open_ipra
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_one sel_zero)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry subst_sequence)
 open TerminalNullChoice (deduction)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+export LeanProofs.IPRA.Foundations.PermutationIncidence
+  (incoming edgeIndex flagBody exponentBody lookupSite lookupBody incidentFlags incidentExponents
+   oppositeList source_slot partner_slot incoming_source incoming_partner edge_index_source
+   edge_index_partner flag_at exponent_at opposite_list_at subst_incoming subst_edgeIndex
+   subst_lookupSite subst_incidentFlags subst_incidentExponents subst_oppositeList source_flag
+   partner_flag_one partner_flag source_exponent partner_exponent source_list partner_list
+   source_list_at partner_list_at)
 
 abbrev siteMap (A B Q : PTm n) := Foundations.PermutationTables.siteMap A B Q
 abbrev sitePermutation (A B Q : PTm n) := Foundations.PermutationTables.sitePermutation A B Q

@@ -3460,9 +3460,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullEdgeColumns`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullEdgeColumns.lean) | Count the row weights of each actual common frame, including the empty-height case. |
 | [`GRH/Completion/TerminalNullEdgeDiagram`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullEdgeDiagram.lean) | Bound the total row weights of the entire diagram by the sum of its incident prices. |
 | [`GRH/Completion/TerminalNullEdgeIncident`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullEdgeIncident.lean) | Recover the two selected summands at matching incident slots and incorporate the neighbor charges. |
-| [`GRH/Completion/TerminalNullIncidence`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullIncidence.lean) | Encode the source and partner slots for a list of place permutations and their inverses. |
-| [`GRH/Completion/TerminalNullIncidenceRead`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullIncidenceRead.lean) | Read the flags, exponents and opposite data at the matched source and partner slots. |
-| [`GRH/Completion/TerminalNullIncidencePair`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullIncidencePair.lean) | Pair the outgoing and incoming records at the two places specified by a bounded permutation and its inverse. Uses the general rules for [inverse permutation tables](Lean/IPRADerivations/Foundations/PermutationTables.lean). |
+| [`Foundations/PermutationIncidence`](Lean/IPRADerivations/Foundations/PermutationIncidence.lean) | Encode the forward and backward slots of a permutation family. `flag_at`, `exponent_at` and `opposite_list_at` read the direction, edge label and opposite vertex data. |
+| [`Foundations/PermutationIncidenceRead`](Lean/IPRADerivations/Foundations/PermutationIncidenceRead.lean) | For `a < r`, `source_list` and `partner_list` read vertex data along the forward and inverse maps. Slots `a` and `r+a` use the same exponent. |
+| [`Foundations/PermutationIncidenceCounts`](Lean/IPRADerivations/Foundations/PermutationIncidenceCounts.lean) | `envelope_at` counts incident slots whose opposite label is nonzero. `neighbor_le` bounds each such indicator by the indicator of a nonzero count. |
+| [`Foundations/PermutationIncidenceExchange`](Lean/IPRADerivations/Foundations/PermutationIncidenceExchange.lean) | If every permutation exchanges two label tables, `opposite_exchange` recovers the second label in every slot of the first. For a nonempty family, `envelope_exchange` identifies the support of the count with that of the second table. |
+| [`GRH/Completion/TerminalNullIncidencePair`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullIncidencePair.lean) | Reexport the incident slot and lookup rules in `TerminalNullFrame`. Using [inverse permutation tables](Lean/IPRADerivations/Foundations/PermutationTables.lean), `site_pair` adds the two incident prices of an edge to recover its directed cost. |
 | [`Foundations/PermutationTableSums`](Lean/IPRADerivations/Foundations/PermutationTableSums.lean) | `reindex_left_inverse` reindexes a finite sum using a forward table with a bounded image and a left inverse. `pair_reindex` adds an unchanged sum and a reindexed sum. |
 | [`GRH/Completion/TerminalNullIncidenceMatrix`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullIncidenceMatrix.lean) | Read the matrices of incident and directed prices and reexport the reindexing rules for permutation tables. |
 | [`GRH/Completion/TerminalNullIncidenceSum`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullIncidenceSum.lean) | Use the partner permutation and exchange the finite sums to count each directed deduction once in the sum of incident prices. |
@@ -4675,7 +4677,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullGradeBudgetLive`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradeBudgetLive.lean) | Bound the cost of every supported exponent and identify it exactly for exact counts. |
 | [`GRH/Completion/TerminalNullGradeBudgetNeighbors`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradeBudgetNeighbors.lean) | Build per-site charges from an upper bound on the marks of all neighbors. |
 | [`GRH/Completion/TerminalNullGradeBudgetDirection`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradeBudgetDirection.lean) | An active direction is covered by the common grade whenever the partner mark is covered. |
-| [`GRH/Completion/TerminalNullGradeBudgetEnvelope`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradeBudgetEnvelope.lean) | Cover both ends of every permutation edge using its forward and inverse lists. |
+| [`GRH/Completion/TerminalNullGradeBudgetEnvelope`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradeBudgetEnvelope.lean) | Apply the common neighbor count to a network of marks. For each permutation edge, `both_ends` bounds the mark indicator at either endpoint by the support indicator of the count at the other. |
 | [`GRH/Completion/TerminalNullGradeBudgetPair`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradeBudgetPair.lean) | Match an indexed prime power to its two slots and bound the grade by their weighted expense. |
 | [`GRH/Completion/TerminalNullGradeBudgetUsage`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradeBudgetUsage.lean) | Recover the exact expense from the two combined exponent vectors. |
 | [`GRH/Completion/TerminalNullGradeBudgetLedger`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradeBudgetLedger.lean) | Sum the exponent vectors for a list of selections with repetitions. |
@@ -11790,6 +11792,30 @@ records the effect of marking. If `qV` covers both `A` and `W` then
 `X` and `C` vanish. The calculation applies to the prescribed table.
 The [histogram construction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSiteHistogram.lean) realizes the counts.
 The resulting row must still agree with the determinant source.
+
+#### Exchanging two labels along every permutation
+
+Let `Aₐ` and `Bₐ` be mutually inverse permutations of the `Q` sites for
+each `a < r`. At site `s < Q`, the [two slots](Lean/IPRADerivations/Foundations/PermutationIncidence.lean) numbered
+`a` and `r+a` use the same exponent. For any label table `M` they
+[read](Lean/IPRADerivations/Foundations/PermutationIncidenceRead.lean) `M(Aₐ(s))` and `M(Bₐ(s))`, respectively.
+Along the edge from `s` to `t = Aₐ(s)`, [`site_pair`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullIncidencePair.lean)
+combines slot `a` at `s` with slot `r+a` at `t` to recover the directed
+cost when the exponent is at most the clearing exponent.
+
+The [neighbor count](Lean/IPRADerivations/Foundations/PermutationIncidenceCounts.lean) `C(s)` counts slots with a nonzero
+label, including repetitions. For network marks, [`both_ends`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradeBudgetEnvelope.lean)
+gives `[M(t) ≠ 0] ≤ [C(s) ≠ 0]` and the reverse endpoint bound
+`[M(s) ≠ 0] ≤ [C(t) ≠ 0]`. These bounds only need the permutation
+and index hypotheses.
+
+Suppose in addition that every forward permutation exchanges `M` and
+`U`, so `M(Aₐ(s)) = U(s)` and `U(Aₐ(s)) = M(s)`. Applying the second
+identity at `Bₐ(s)` gives `M(Bₐ(s)) = U(s)` as well. Thus
+[`flags_exchange`](Lean/IPRADerivations/Foundations/PermutationIncidenceExchange.lean) gives `C(s) = 2r · [U(s) ≠ 0]`.
+For `r ≥ 1`, `envelope_exchange` gives `[C(s) ≠ 0] = [U(s) ≠ 0]`.
+For `r = 0` the count always vanishes. The exchange hypothesis is
+preserved by applying the same function to both label tables.
 
 #### Summing over places and exponents
 
