@@ -15,7 +15,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.SignedPrimeHeight
 
 open_ipra
 open LeanProofs.IPRA.Foundations.SignedFloor (scaled_ceiling zceil)
-open GRH.TerminalGainFold (weighted)
+open GRH.TerminalGainFold (weighted toZ_sum_weighted_neg)
 open GRH.TerminalCorrectedGain (net net_at aggregate)
 open GRH.TerminalGainPrice (at_variable)
 open GRH.TerminalGainWeight (column)
@@ -43,19 +43,15 @@ theorem combine_at {n : ℕ} {Δ : List (Fm PTm n)} (A B : ZB) (u : PTm 1) (p x 
     Δ ⊢[PRAAx] ZT.eq ((combine A B u).val p x) (A.val p x+ZT.ofNat (scalarAt u x)*B.val p x) := by
   apply ZT.derive
   unfold combine
-  rw [ZT.toZ_eq (net_at B (-A) u p x),ZT.toZ_sub,ZT.toZ_add]
-  change _ - ZT.toZ Δ (-(A.val p x)) = _
-  rw [ZT.toZ_neg]
-  ring
+  rw [ZT.toZ_eq (net_at B (-A) u p x),ZT.toZ_sub,ZT.toZ_add,ZB.toZ_val_neg,
+    sub_neg_eq_add,_root_.add_comm]
 
 theorem total_combine (s : Scale) (A B : ZB) (u : PTm 1) :
     Γ ⊢[PRAAx] ZT.eq (total s (combine A B u)) (total s A+ZT.ofNat u*total s B) := by
   apply ZT.derive
   unfold total combine
-  rw [ZT.toZ_eq (aggregate B (-A) u s.w s.N (var 0)),at_variable,ZT.toZ_sub,ZT.toZ_add]
-  rw [show ZT.toZ Γ ((weighted (-A) s.w).sum s.N (var 0)) = _ from
-    ZB.toZ_sum_neg (weighted A s.w) s.N (var 0)]
-  ring
+  rw [ZT.toZ_eq (aggregate B (-A) u s.w s.N (var 0)),at_variable,ZT.toZ_sub,ZT.toZ_add,
+    toZ_sum_weighted_neg,sub_neg_eq_add,_root_.add_comm]
 
 variable {s : Scale} {A B : ZB} {a b H J : ZT 1}
 

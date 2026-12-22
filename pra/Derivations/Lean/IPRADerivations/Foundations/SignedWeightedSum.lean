@@ -32,6 +32,10 @@ end SignedGammaWindowSelection.Grid
 open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 open TerminalGainFold (weighted)
 
+theorem TerminalGainFold.toZ_sum_weighted_neg (a : ZB) (w : PTm 2) (N x : PTm n) :
+    ZT.toZ Γ ((weighted (-a) w).sum N x) = -ZT.toZ Γ ((weighted a w).sum N x) :=
+  ZB.toZ_sum_neg (weighted a w) N x
+
 namespace TerminalGainPrice
 
 theorem at_variable (f : PTm 1) : scalarAt f (var 0) = f := by
@@ -93,35 +97,24 @@ namespace TerminalCorrectedGain
 
 open TerminalGainCopies (copies copies_at repeated)
 
-private theorem difference_at (a b : ZB) (p x : PTm n) :
-    ZT.toZ Γ ((a + -b).val p x) = ZT.toZ Γ (a.val p x) - ZT.toZ Γ (b.val p x) := by
-  change ZT.toZ Γ ⟨inst2 (addBody a.pos b.neg) p x, inst2 (addBody a.neg b.pos) p x⟩ = _
-  simp only [ZB.val, ZT.toZ, inst2_addBody, Q.mk_add, map_add]
-  ring
-
 def net (a E : ZB) (c : PTm 1) := copies a c + -E
 
 theorem net_at (a E : ZB) (c : PTm 1) (p x : PTm n) :
     Γ ⊢[PRAAx] ZT.eq ((net a E c).val p x)
       (ZT.ofNat (scalarAt c x)*a.val p x-E.val p x) := by
   apply ZT.derive
-  rw [net, difference_at, copies_at, ZT.toZ_sub]
+  rw [net, ZB.toZ_val_add_neg, copies_at, ZT.toZ_sub]
 
 theorem aggregate (a E : ZB) (c : PTm 1) (w : PTm 2) (N x : PTm n) :
     Γ ⊢[PRAAx] ZT.eq ((weighted (net a E c) w).sum N x)
       (ZT.ofNat (scalarAt c x)*(weighted a w).sum N x-(weighted E w).sum N x) := by
-  let t := weighted (copies a c) w + -weighted E w
   apply ZT.derive
-  rw [ZT.toZ_sub,← ZT.toZ_eq (repeated a w c N x)]
-  suffices ZT.toZ Γ ((weighted (net a E c) w).sum N x) = ZT.toZ Γ (t.sum N x) by
-    rw [this]
-    unfold t
-    rw [ZB.toZ_sum_add,ZB.toZ_sum_neg,sub_eq_add_neg]
+  rw [ZT.toZ_sub, ← ZT.toZ_eq (repeated a w c N x), sub_eq_add_neg,
+    ← ZB.toZ_sum_neg, ← ZB.toZ_sum_add]
   apply ZB.toZ_sum_congr
   ipra_enter [_hi]
   apply ZT.derive
-  simp only [t, net, weighted_value, difference_at, ZT.toZ_mul]
-  ring
+  simp only [net, weighted_value, ZB.toZ_val_add_neg, ZT.toZ_mul, _root_.mul_sub]
 
 #print axioms net_at
 #print axioms aggregate

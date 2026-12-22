@@ -70,7 +70,7 @@ theorem band_add {a b : ZT n} {A B : PTm n}
 
 theorem band_neg {a : ZT n} {A : PTm n} (h : Γ ⊢[PRAAx] band a A) :
     Γ ⊢[PRAAx] band (-a) A :=
-  .andI (neg_order h.andE₂) (zle_congr rfl (by simp only [ZT.toZ_neg,neg_neg]) (neg_order h.andE₁))
+  .andI (neg_order h.andE₂) (neg_order h.andE₁)
 
 theorem band_scale (K : PTm n) {a : ZT n} {A : PTm n} (h : Γ ⊢[PRAAx] band a A) :
     Γ ⊢[PRAAx] band (ZT.ofNat K*a) (K*A) :=
@@ -224,11 +224,11 @@ theorem band_steps (b : ZB) (x N D : PTm n) (h : Γ ⊢[PRAAx] derivativeBand b 
   have raw : Δ ⊢[PRAAx] band ((difference b).val i X) (Syn.shift D) := .impE h.allOpen.wk Prf.hyp0
   refine .andI (.allI (.impI ?_)) (.allI (.impI ?_))
   · exact zle_congr
-      (by simp only [i,X,lift_is_subst,ZT.subst_neg,ZT.subst_ofNat,Syn.shift] <;> rfl)
+      (by simp only [i,X,lift_is_subst,ZT.subst_neg,ZT.subst_ofNat,Syn.shift]; rfl)
       (add_difference (Γ := Δ) b i X)
       (zle_add (zle_refl (b.val i X)) raw.andE₁)
   · exact zle_congr (add_difference (Γ := Δ) b i X)
-      (by simp only [i,X,lift_is_subst,ZT.subst_ofNat,Syn.shift] <;> rfl)
+      (by simp only [i,X,lift_is_subst,ZT.subst_ofNat,Syn.shift]; rfl)
       (zle_add (zle_refl (b.val i X)) raw.andE₂)
 
 def cubicBudget (N E : PTm n) : PTm n := N*(two*(N*(two*(N*E))))

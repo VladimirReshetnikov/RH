@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.FiniteOperations.PeriodicGrids.DiscreteDerivatives.SignedDiscreteDerivativeBlock
-import IPRADerivations.Foundations.SignedSumScale
+import IPRADerivations.Foundations.SignedSumDifference
 
 /-!
 # Block sums commute with the scaled stride difference
@@ -17,7 +17,7 @@ namespace LeanProofs.IPRA.Analysis.SignedDiscreteDerivativeOperators
 
 open_ipra
 open SignedDiscreteDerivativeBlock (sliceBody slice block slice_at)
-open SignedGridStepBounds (neg_value read_index)
+open SignedGridStepBounds (read_index)
 open LeanProofs.IPRA.Foundations.SignedSumScale (sum_scale)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -43,14 +43,12 @@ def accumulate (b : ZB) : ZB := ⟨sumBody b.pos,sumBody b.neg⟩
     Syn.subst σ (divisor x) = divisor (Syn.subst σ x) := by simp [divisor]
 
 theorem add_at (b c : ZB) (i x : PTm n) :
-    ZT.toZ Γ ((b+c).val i x) = ZT.toZ Γ (b.val i x)+ZT.toZ Γ (c.val i x) := by
-  show ZT.toZ Γ ((⟨addBody b.pos c.pos,addBody b.neg c.neg⟩ : ZB).val i x) = _
-  simp only [ZB.toZ_val,inst2_addBody,Q.mk_add,map_add]
-  ring
+    ZT.toZ Γ ((b+c).val i x) = ZT.toZ Γ (b.val i x)+ZT.toZ Γ (c.val i x) :=
+  ZB.toZ_val_add b c i x
 
 theorem subtract_at (b c : ZB) (x i : PTm n) :
-    ZT.toZ Γ ((subtract b c).val i x) = ZT.toZ Γ (b.val i x)-ZT.toZ Γ (c.val i x) := by
-  rw [subtract,add_at,neg_value,sub_eq_add_neg]
+    ZT.toZ Γ ((subtract b c).val i x) = ZT.toZ Γ (b.val i x)-ZT.toZ Γ (c.val i x) :=
+  ZB.toZ_val_add_neg b c i x
 
 theorem shifted_at (b : ZB) (x i : PTm n) :
     ZT.toZ Γ ((strideShift b).val i x) = ZT.toZ Γ (b.val (i+width x) x) := by
@@ -62,7 +60,7 @@ theorem shifted_at (b : ZB) (x i : PTm n) :
 
 theorem difference_at (b : ZB) (x i : PTm n) :
     ZT.toZ Γ ((difference b).val i x) = ZT.toZ Γ (b.val (i+width x) x)-ZT.toZ Γ (b.val i x) := by
-  rw [difference,add_at,shifted_at,neg_value,sub_eq_add_neg]
+  rw [difference,ZB.toZ_val_add_neg,shifted_at]
 
 theorem weighted_at (b : ZB) (x i : PTm n) :
     ZT.toZ Γ ((weight b).val i x) = ZT.toZ Γ (ZT.ofNat (divisor x))*ZT.toZ Γ (b.val i x) := by
@@ -83,44 +81,20 @@ theorem accumulate_at (b : ZB) (x i : PTm n) :
     simp [inst2,sumBody]
   simp only [accumulate,ZB.toZ_val,e,block,ZB.toZ_sum,slice]
 
-private def mixSigned (b c : ZB) : ZB := ⟨mixB b.pos c.pos,mixB b.neg c.neg⟩
-
-private theorem mix_value (b c : ZB) (x y j : PTm n) :
-    ZT.toZ Γ ((mixSigned b c).val j (pairT x y)) = ZT.toZ Γ (b.val j x)+ZT.toZ Γ (c.val j y) := by
-  have ep := natEq (mix_at (Γ := Γ) b.pos c.pos j x y)
-  have en := natEq (mix_at (Γ := Γ) b.neg c.neg j x y)
-  simp only [mixSigned,ZB.toZ_val]
-  simp only [Q.mk_add,map_add] at ep en
-  linear_combination ep-en
-
-private theorem mix_sum (b c : ZB) (x y M : PTm n) :
-    ZT.toZ Γ ((mixSigned b c).sum M (pairT x y)) = ZT.toZ Γ (b.sum M x)+ZT.toZ Γ (c.sum M y) := by
-  have ep := natEq (sum_mix (Γ := Γ) b.pos c.pos M x y)
-  have en := natEq (sum_mix (Γ := Γ) b.neg c.neg M x y)
-  simp only [mixSigned,ZB.toZ_sum]
-  simp only [Q.mk_add,map_add] at ep en
-  linear_combination ep-en
-
 theorem block_difference (b : ZB) (x i M : PTm n) :
     ZT.toZ Γ (block (difference b) x i M) =
       ZT.toZ Γ (block b x (i+width x) M)-ZT.toZ Γ (block b x i M) := by
   let P := pairT (i+width x) x
   let Q := pairT i x
-  have e := ZB.toZ_sum_congr (Γ := Γ) (slice (difference b)) (mixSigned (slice b) (-slice b))
-    Q (pairT P Q) M (by
-      refine .allI (.impI ?_)
-      let X := Syn.shift x
-      let I := Syn.shift i
-      let j : PTm (n+1) := var 0
-      let Δ := lt j (Syn.shift M) :: Γ.map Fm.shift
-      apply ZT.derive
-      have hs : Syn.shift (i+width x) = I+width X := by simp [I,X,Syn.shift]
-      simp only [P,Q,shift_pairT,hs]
-      rw [slice_at,difference_at,mix_value,neg_value,slice_at,slice_at]
-      have h : Δ ⊢[PRAAx] (I+j)+width X ≐ (I+width X)+j := by ipra_ring
-      rw [read_index b X h]
-      ring)
-  exact e.trans (by rw [mix_sum,ZB.toZ_sum_neg]; rfl)
+  refine (ZB.toZ_sum_congr (slice (difference b))
+    (Foundations.SignedSumDifference.difference (slice b) (slice b)) Q (pairT P Q) M ?_).trans
+      (Foundations.SignedSumDifference.total (slice b) (slice b) M P Q)
+  ipra_enter [_hj] using [P,Q,subst_pairT,subst_width]
+  apply ZT.derive
+  rw [slice_at,difference_at,Foundations.SignedSumDifference.value,slice_at,slice_at]
+  congr 1
+  apply read_index
+  ipra_ring
 
 theorem block_weight (b : ZB) (x i M : PTm n) :
     ZT.toZ Γ (block (weight b) x i M) =
@@ -142,7 +116,7 @@ theorem block_subtract (b c : ZB) (x i M : PTm n) :
     (pairT i x) (pairT i x) M (by
       refine .allI (.impI ?_)
       apply ZT.derive
-      rw [shift_pairT,slice_at,subtract_at,add_at,neg_value,slice_at,slice_at,sub_eq_add_neg])
+      rw [shift_pairT,slice_at,subtract_at,ZB.toZ_val_add_neg,slice_at,slice_at])
   exact e.trans (by rw [ZB.toZ_sum_add,ZB.toZ_sum_neg]; rfl)
 
 theorem delta_subtract (b c : ZB) (x i : PTm n) :

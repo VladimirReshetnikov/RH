@@ -65,8 +65,8 @@ theorem evaluate_at (j y : PTm n) : combination.val j y = evaluate j y := by
 
 theorem val_congr (a : ZB) {i i' x x' : PTm n} (hi : Γ ⊢[PRAAx] i ≐ i')
     (hx : Γ ⊢[PRAAx] x ≐ x') :
-    ZT.toZ Γ (a.val i x) = ZT.toZ Γ (a.val i' x') := by
-  rw [ZB.toZ_val,ZB.toZ_val,natEq (congrInst2 a.pos hi hx),natEq (congrInst2 a.neg hi hx)]
+    ZT.toZ Γ (a.val i x) = ZT.toZ Γ (a.val i' x') :=
+  ZB.toZ_val_congr a hi hx
 
 theorem term_at (c z f k i x j : PTm n) :
     ZT.toZ Γ (combination.val j (payload c z f k i x)) =

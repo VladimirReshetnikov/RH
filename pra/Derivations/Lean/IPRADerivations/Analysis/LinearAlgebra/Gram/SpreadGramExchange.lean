@@ -46,10 +46,8 @@ theorem col_sum (f : ZB3) (j L x : PTm n) :
   congrArg₂ (· - ·) (natEq (pB_at f.pos j L x)) (natEq (pB_at f.neg j L x))
 
 theorem val_add (b c : ZB) (i x : PTm n) :
-    ZT.toZ Γ ((b+c).val i x) = ZT.toZ Γ (b.val i x) + ZT.toZ Γ (c.val i x) := by
-  change ZT.toZ Γ (⟨inst2 (addBody b.pos c.pos) i x,inst2 (addBody b.neg c.neg) i x⟩ : ZT n) = _
-  rw [inst2_addBody,inst2_addBody]
-  exact ZT.toZ_add (b.val i x) (c.val i x)
+    ZT.toZ Γ ((b+c).val i x) = ZT.toZ Γ (b.val i x) + ZT.toZ Γ (c.val i x) :=
+  ZB.toZ_val_add b c i x
 
 private abbrev g (A : Coordinates) (dual imag : Bool) := gram (channel A dual imag)
 

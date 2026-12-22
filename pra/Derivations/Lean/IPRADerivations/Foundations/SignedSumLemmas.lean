@@ -82,10 +82,7 @@ theorem toZ_sum_zero_of_all (b : ZB) (N x : PTm n)
   ipra_enter [hi] using [ZB.subst_val]
   let S (v : PTm n) := Syn.subst (fun i => var i.succ) v
   let Δ := lt (var 0) (S N) :: Γ.map Fm.shift
-  have z0 : (0 : ZB).val (var 0 : PTm (n + 1)) zero = ZT.ofNat zero := by
-    change ZT.mk (inst2 (zero : PTm 2) (var 0) zero) (inst2 (zero : PTm 2) (var 0) zero) = ZT.mk zero zero
-    simp only [inst2, PTm.subst_zero]
-  rw [z0]
+  rw [ZB.val_zero]
   have ho : Δ ⊢[PRAAx] lt (var 0) (S N) ⟶ ZT.eq (b.val (var 0) (S x)) (ZT.ofNat zero) := by
     simpa [S, Syn.shift, ZB.subst_val] using h.allOpen.wk
   exact ho.impE hi
@@ -156,13 +153,13 @@ private theorem scale_part (f : PTm 2) (a b N y : PTm n) (first : Bool) :
   rw [e_mul, inst2_sndB]
   have hy : Δ ⊢[PRAAx] sndT z ≐ S y := snd_pair (pairT (S a) (S b)) (S y)
   cases first
-  · simp only [coeff, Bool.false_eq_true, if_false]
+  · simp only [coeff, Bool.false_eq_true, ite_false]
     have hb_eq : Δ ⊢[PRAAx] inst2 (sndT (fstT (var 1))) i z ≐ S b := by
       dsimp only [inst2]
       simp only [subst_sndT, subst_fstT, Syn.subst_var, Matrix.cons_val_one]
       exact (congrSnd (fst_pair (pairT (S a) (S b)) (S y))).eqTrans (snd_pair (S a) (S b))
     exact congrMul hb_eq (congrInst2 f (.eqRefl i) hy)
-  · simp only [coeff, if_true]
+  · simp only [coeff, ite_true]
     have ha_eq : Δ ⊢[PRAAx] inst2 (fstT (fstT (var 1))) i z ≐ S a := by
       dsimp only [inst2]
       simp only [subst_fstT, Syn.subst_var, Matrix.cons_val_one]
@@ -177,7 +174,7 @@ theorem toZ_sum_scaleZB (c : ZB) (K : ZT n) (N y : PTm n) :
     (congrAdd (scale_part c.pos K.pos K.neg N y true) (scale_part c.neg K.pos K.neg N y false)))
   have hn := natEq ((sum_add (Γ := Γ) _ _ N z).eqTrans
     (congrAdd (scale_part c.neg K.pos K.neg N y true) (scale_part c.pos K.pos K.neg N y false)))
-  simp only [if_true, Bool.false_eq_true, if_false, Q.mk_add, Q.mk_mul, map_add, map_mul] at hp hn
+  simp only [ite_true, Bool.false_eq_true, ite_false, Q.mk_add, Q.mk_mul, map_add, map_mul] at hp hn
   rw [toZ_sum, toZ_sum, ZT.toZ]
   dsimp only [scaleZB]
   linear_combination hp - hn

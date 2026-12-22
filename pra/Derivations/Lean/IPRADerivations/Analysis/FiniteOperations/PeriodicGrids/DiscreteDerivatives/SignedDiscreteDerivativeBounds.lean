@@ -94,18 +94,11 @@ theorem block_floor (b : ZB) (x L E i M : PTm n)
     (h : Γ ⊢[PRAAx] floorOn b x L E) (hi : Γ ⊢[PRAAx] le (i+M) L) :
     Γ ⊢[PRAAx] zle (-ZT.ofNat (M*E)) (block b x i M) := by
   apply zle_congr (by rw [ZB.toZ_sum_neg,constant_total,ZT.toZ_neg]) rfl
-  refine sum_order (-constantBody) (slice b) E (pairT i x) M (.allI (.impI ?_))
-  let sh (z : PTm n) := Syn.shift z
-  let j : PTm (n+1) := var 0
-  let Δ := lt j (sh M) :: Γ.map Fm.shift
-  have p : Δ ⊢[PRAAx] floorOn b (sh x) (sh L) (sh E) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_floorOn] using h.shift.wk
-  have w : Δ ⊢[PRAAx] le (sh i+sh M) (sh L) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_le,LeanProofs.IPRA.PTm.subst_add] using hi.shift.wk
-  rw [shift_pairT]
+  apply sum_order (-constantBody) (slice b) E (pairT i x) M
+  ipra_enter [hj] with [p := h,w := hi] using [subst_floorOn,subst_pairT,subst_le]
   exact zle_congr (by rw [neg_value,constant_at,ZT.toZ_neg])
-    (slice_at (Γ := Δ) b (sh x) (sh i) j).symm
-    (floor_at b (sh x) (sh L) (sh E) (sh i+j) p (in_block _ _ _ _ Prf.hyp0 w))
+    (slice_at b (Syn.shift x) (Syn.shift i) (var 0)).symm
+    (floor_at b _ _ _ _ p (in_block _ _ _ _ hj w))
 
 theorem block_band (b : ZB) (x L E i M : PTm n)
     (h : Γ ⊢[PRAAx] bandOn b x L E) (hi : Γ ⊢[PRAAx] le (i+M) L) :
@@ -113,14 +106,10 @@ theorem block_band (b : ZB) (x L E i M : PTm n)
   have floor : Γ ⊢[PRAAx] floorOn b x L E :=
     .allI (.impI ((Prf.impE h.allOpen.wk Prf.hyp0).andE₁))
   have ceiling : Γ ⊢[PRAAx] floorOn (-b) x L E := by
-    refine .allI (.impI ?_)
-    have r := neg_order ((Prf.impE h.allOpen.wk Prf.hyp0).andE₂)
-    exact zle_congr rfl (by rw [neg_value,ZT.toZ_neg]) r
-  have up := neg_order (block_floor (-b) x L E i M ceiling hi)
-  have neg : slice (-b) = -slice b := rfl
+    ipra_enter [hj]
+    exact neg_order (h.allOpen.wk.impE hj).andE₂
   exact .andI (block_floor b x L E i M floor hi)
-    (zle_congr (by simp only [block,neg,ZT.toZ_neg,ZB.toZ_sum_neg,neg_neg])
-      (by simp only [ZT.toZ_neg,neg_neg]) up)
+    (neg_order (block_floor (-b) x L E i M ceiling hi))
 
 theorem delta_band (b : ZB) (x L E i : PTm n)
     (h : Γ ⊢[PRAAx] bandOn b x L E) (hi : Γ ⊢[PRAAx] lt (i+width x) L) :

@@ -78,10 +78,7 @@ theorem finiteValues_each (q : PTm 2) (m : PTm 1) (hw : s.w = column M L)
   unfold Family.dominated Family.below
   ipra_enter [_hi]
   refine .andI ?_ ?_
-  · have zero_at : (finiteValues q).arch.val (var 0 : PTm 2) (var 1) = ZT.ofNat zero := by
-      change (⟨inst2 zero _ _,inst2 zero _ _⟩ : ZT 2) = _
-      simp [inst2,ZT.ofNat]
-    rw [zero_at]
+  · simp only [finiteValues,ZB.val_zero]
     exact zle_refl _
   refine .allI (.impI (.impI ?_))
   exact zle_congr (ZT.toZ_eq (finiteValues_at q (var 1) (var 0) (var 2))).symm rfl h

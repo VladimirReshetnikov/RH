@@ -17,7 +17,7 @@ open LeanProofs.IPRA.SumTactics (inst2_ap2)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def nextValue (a : ZB) : ZB := ⟨shiftBody a.pos,shiftBody a.neg⟩
+def nextValue (a : ZB) : ZB := a.shifted
 def diff (a : ZB) : ZB := nextValue a + -a
 
 def primitive (a : ZB) : ZB :=
@@ -31,20 +31,12 @@ theorem primitive_at (a : ZB) (i x : PTm n) : (primitive a).val i x = a.sum i x 
   rfl
 
 theorem diff_at (a : ZB) (i x : PTm n) :
-    ZT.toZ Γ ((diff a).val i x) = ZT.toZ Γ (a.val (succ i) x) - ZT.toZ Γ (a.val i x) := by
-  have val : (diff a).val i x = a.val (succ i) x - a.val i x := by
-    simp only [diff,ZB.val,nextValue,HAdd.hAdd,Add.add,Neg.neg,inst2_addBody,inst2_shiftBody]
-    rfl
-  rw [val,ZT.toZ_sub]
+    ZT.toZ Γ ((diff a).val i x) = ZT.toZ Γ (a.val (succ i) x) - ZT.toZ Γ (a.val i x) :=
+  ZB.toZ_val_step a i x
 
 theorem telescope (a : ZB) (Z x : PTm n) :
-    ZT.toZ Γ ((diff a).sum Z x) = ZT.toZ Γ (a.val Z x) - ZT.toZ Γ (a.val zero x) := by
-  have p := natEq (sum_shift_balance (Γ := Γ) a.pos Z x)
-  have m := natEq (sum_shift_balance (Γ := Γ) a.neg Z x)
-  simp only [Q.mk_add,map_add] at p m
-  rw [diff,ZB.toZ_sum_add,ZB.toZ_sum_neg]
-  simp only [ZB.toZ_sum,ZB.toZ_val,nextValue]
-  linear_combination p - m
+    ZT.toZ Γ ((diff a).sum Z x) = ZT.toZ Γ (a.val Z x) - ZT.toZ Γ (a.val zero x) :=
+  ZB.toZ_sum_step a Z x
 
 theorem sum_zero (a : ZB) (Z x : PTm n) (ends : Γ ⊢[PRAAx] endpoints a Z x) :
     Γ ⊢[PRAAx] ZT.eq ((diff a).sum Z x) (ZT.natLit 0) := by

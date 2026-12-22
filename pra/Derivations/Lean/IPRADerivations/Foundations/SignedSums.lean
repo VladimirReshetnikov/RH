@@ -14,6 +14,8 @@ commutative-ring computation followed by `ZT.derive` or an order certificate of 
 
 * `mixB`, `mix_at`, `sum_mix`: `Σ_{i<N} (f(i, x) + g(i, y)) = Σ_{i<N} f(i, x) + Σ_{i<N} g(i, y)` for two natural
   bodies with separate parameters;
+* `ZB.toZ_val_add`, `ZB.toZ_val_neg`, `ZB.toZ_val_step` and `ZB.toZ_val_congr` evaluate one summand.
+* `ZB.toZ_sum_step` telescopes forward differences. `ZB.toZ_sum_drop` gives the reverse difference.
 * `ZB.val`, `ZB.sum`, `ZB.toZ_sum_zero`, `ZB.toZ_sum_succ`: the recursion of the signed sum;
 * `ZB.toZ_sum_add`, `ZB.toZ_sum_neg`, `ZB.toZ_sum_zeroB`: additivity, negation and the zero body;
 * `ZB.toZ_sum_congr`: sums agree when the values agree as integers below the bound (the two bodies need not agree
@@ -95,6 +97,55 @@ def ofNat (f : PTm 2) : ZB := ⟨f, zero⟩
 theorem toZ_val (b : ZB) (i x : PTm n) :
     ZT.toZ Γ (b.val i x) = Groth.ι (Q.mk Γ (inst2 b.pos i x)) - Groth.ι (Q.mk Γ (inst2 b.neg i x)) := rfl
 
+/-! ### Pointwise evaluation -/
+
+theorem val_zero (i x : PTm n) : (0 : ZB).val i x = ZT.ofNat zero := by
+  change (⟨inst2 zero i x, inst2 zero i x⟩ : ZT n) = ZT.ofNat zero
+  simp only [inst2, PTm.subst_zero]
+  rfl
+
+theorem val_neg (b : ZB) (i x : PTm n) : (-b).val i x = -(b.val i x) := rfl
+
+theorem toZ_val_neg (b : ZB) (i x : PTm n) :
+    ZT.toZ Γ ((-b).val i x) = -ZT.toZ Γ (b.val i x) :=
+  ZT.toZ_neg (b.val i x)
+
+theorem val_add (b c : ZB) (i x : PTm n) :
+    (b + c).val i x = b.val i x + c.val i x := by
+  change (⟨inst2 (addBody b.pos c.pos) i x, inst2 (addBody b.neg c.neg) i x⟩ : ZT n) = _
+  rw [inst2_addBody, inst2_addBody]
+  rfl
+
+theorem toZ_val_add (b c : ZB) (i x : PTm n) :
+    ZT.toZ Γ ((b + c).val i x) = ZT.toZ Γ (b.val i x) + ZT.toZ Γ (c.val i x) := by
+  rw [val_add, ZT.toZ_add]
+
+theorem toZ_val_add_neg (b c : ZB) (i x : PTm n) :
+    ZT.toZ Γ ((b + -c).val i x) = ZT.toZ Γ (b.val i x) - ZT.toZ Γ (c.val i x) := by
+  rw [toZ_val_add, toZ_val_neg, sub_eq_add_neg]
+
+/-- Advance the index of a signed body by one. -/
+def shifted (b : ZB) : ZB := ⟨shiftBody b.pos, shiftBody b.neg⟩
+
+theorem val_shifted (b : ZB) (i x : PTm n) : b.shifted.val i x = b.val (succ i) x := by
+  simp only [val, shifted, inst2_shiftBody]
+
+/-- The difference between adjacent samples of a signed body. -/
+theorem toZ_val_step (b : ZB) (i x : PTm n) :
+    ZT.toZ Γ ((b.shifted + -b).val i x) =
+      ZT.toZ Γ (b.val (succ i) x) - ZT.toZ Γ (b.val i x) := by
+  rw [toZ_val_add_neg, val_shifted]
+
+theorem toZ_val_congr (b : ZB) {i j x y : PTm n} (hi : Γ ⊢[PRAAx] i ≐ j)
+    (hx : Γ ⊢[PRAAx] x ≐ y) :
+    ZT.toZ Γ (b.val i x) = ZT.toZ Γ (b.val j y) := by
+  rw [toZ_val, toZ_val, natEq (congrInst2 b.pos hi hx), natEq (congrInst2 b.neg hi hx)]
+
+#print axioms toZ_val_step
+#print axioms toZ_val_congr
+
+/-! ### Bounded sums -/
+
 theorem toZ_sum (b : ZB) (N x : PTm n) :
     ZT.toZ Γ (b.sum N x) =
       Groth.ι (Q.mk Γ (ap2 (sumF b.pos) N x)) - Groth.ι (Q.mk Γ (ap2 (sumF b.neg) N x)) := rfl
@@ -129,10 +180,24 @@ theorem toZ_sum_add (b c : ZB) (N x : PTm n) :
   linear_combination hp - hn
 
 /-- Negation. -/
-theorem toZ_sum_neg (b : ZB) (N x : PTm n) : ZT.toZ Γ ((-b).sum N x) = -ZT.toZ Γ (b.sum N x) := by
-  show Groth.ι (Q.mk Γ (ap2 (sumF b.neg) N x)) - Groth.ι (Q.mk Γ (ap2 (sumF b.pos) N x)) =
-    -(Groth.ι (Q.mk Γ (ap2 (sumF b.pos) N x)) - Groth.ι (Q.mk Γ (ap2 (sumF b.neg) N x)))
+theorem toZ_sum_neg (b : ZB) (N x : PTm n) : ZT.toZ Γ ((-b).sum N x) = -ZT.toZ Γ (b.sum N x) :=
+  ZT.toZ_neg (b.sum N x)
+
+/-- A sum of forward differences depends only on the two endpoint values. -/
+theorem toZ_sum_step (b : ZB) (N x : PTm n) :
+    ZT.toZ Γ ((b.shifted + -b).sum N x) = ZT.toZ Γ (b.val N x) - ZT.toZ Γ (b.val zero x) := by
+  rw [toZ_sum_add, toZ_sum_neg]
+  simp only [toZ_sum, toZ_val, shifted]
+  ipra_lc natEq (sum_shift_balance (Γ := Γ) b.pos N x) - natEq (sum_shift_balance (Γ := Γ) b.neg N x)
+
+/-- The same identity for the drops between successive observations. -/
+theorem toZ_sum_drop (b : ZB) (N x : PTm n) :
+    ZT.toZ Γ ((b + -b.shifted).sum N x) = ZT.toZ Γ (b.val zero x) - ZT.toZ Γ (b.val N x) := by
+  rw [← neg_sub, ← toZ_sum_step, toZ_sum_add, toZ_sum_neg, toZ_sum_add, toZ_sum_neg]
   ring
+
+#print axioms toZ_sum_step
+#print axioms toZ_sum_drop
 
 /-- The zero body. -/
 theorem toZ_sum_zeroB (N x : PTm n) : ZT.toZ Γ ((0 : ZB).sum N x) = 0 := by

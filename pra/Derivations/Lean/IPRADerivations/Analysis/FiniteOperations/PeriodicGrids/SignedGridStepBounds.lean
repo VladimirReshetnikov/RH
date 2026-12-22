@@ -15,7 +15,7 @@ set_option maxHeartbeats 1100000
 namespace LeanProofs.IPRA.Analysis.SignedGridStepBounds
 
 open_ipra
-open PolynomialBisection (slack zle_add zle_congr zle_refl zle_trans)
+open PolynomialBisection (zle_add zle_congr zle_refl zle_trans)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -24,33 +24,22 @@ def difference (b : ZB) : ZB :=
   ⟨addBody (nextBody b.pos) b.neg, addBody (nextBody b.neg) b.pos⟩
 
 @[simp] theorem subst_val {m : ℕ} (σ : Fin n → PTm m) (b : ZB) (i x : PTm n) :
-    (b.val i x).subst σ = b.val (Syn.subst σ i) (Syn.subst σ x) := by simp [ZB.val,ZT.subst]
+    (b.val i x).subst σ = b.val (Syn.subst σ i) (Syn.subst σ x) :=
+  ZB.subst_val σ b i x
 
 @[simp] theorem subst_order {m : ℕ} (σ : Fin n → PTm m) (u v : ZT n) :
     (zle u v).subst σ = zle (u.subst σ) (v.subst σ) := by simp [zle,ZT.subst]
 
-private theorem next_at (b : PTm 2) (i x : PTm n) :
-    inst2 (nextBody b) i x = inst2 b (succ i) x := by
-  change Syn.subst ![i,x] (inst2 b (succ (var 0)) (var 1)) = _
-  rw [subst_inst2]
-  rfl
-
 theorem difference_value (b : ZB) (i x : PTm n) :
-    ZT.toZ Γ ((difference b).val i x) = ZT.toZ Γ (b.val (succ i) x)-ZT.toZ Γ (b.val i x) := by
-  simp only [difference,ZB.toZ_val,inst2_addBody,next_at,Q.mk_add,map_add]
-  ring
+    ZT.toZ Γ ((difference b).val i x) = ZT.toZ Γ (b.val (succ i) x)-ZT.toZ Γ (b.val i x) :=
+  ZB.toZ_val_step b i x
 
 theorem neg_value (b : ZB) (i x : PTm n) :
-    ZT.toZ Γ ((-b).val i x) = -ZT.toZ Γ (b.val i x) := by
-  change Groth.ι (IPRA.Q.mk Γ (inst2 b.neg i x)) - Groth.ι (IPRA.Q.mk Γ (inst2 b.pos i x)) = _
-  rw [ZB.toZ_val]
-  ring
+    ZT.toZ Γ ((-b).val i x) = -ZT.toZ Γ (b.val i x) :=
+  ZB.toZ_val_neg b i x
 
-theorem neg_order {u v : ZT n} (h : Γ ⊢[PRAAx] zle u v) : Γ ⊢[PRAAx] zle (-v) (-u) := by
-  have e := zle_toZ h
-  apply zle_of_toZ (slack u v)
-  simp only [ZT.toZ_neg,slack]
-  linear_combination e
+theorem neg_order {u v : ZT n} (h : Γ ⊢[PRAAx] zle u v) : Γ ⊢[PRAAx] zle (-v) (-u) :=
+  le_congr (add_comm u.pos v.neg) (add_comm v.pos u.neg) h
 
 def liftZT (c : ZT n) : ZT (n+1) := ⟨Syn.shift c.pos,Syn.shift c.neg⟩
 
@@ -70,9 +59,8 @@ def liftZT (c : ZT n) : ZT (n+1) := ⟨Syn.shift c.pos,Syn.shift c.neg⟩
   simp only [liftZT,ZT.subst,subst_repl_shift]
 
 theorem read_index (b : ZB) (x : PTm n) {i j : PTm n} (h : Γ ⊢[PRAAx] i ≐ j) :
-    ZT.toZ Γ (b.val i x) = ZT.toZ Γ (b.val j x) := by
-  simp only [ZB.toZ_val]
-  rw [natEq (congrInst2 b.pos h (.eqRefl x)),natEq (congrInst2 b.neg h (.eqRefl x))]
+    ZT.toZ Γ (b.val i x) = ZT.toZ Γ (b.val j x) :=
+  ZB.toZ_val_congr b h (.eqRefl x)
 
 def lowerSteps (b : ZB) (x N : PTm n) (c : ZT n) : Fm PTm n :=
   .all (lt (var 0) (Syn.shift N) ⟶
@@ -140,20 +128,11 @@ theorem lower_span (b : ZB) (x N i k : PTm n) (c : ZT n)
 theorem upper_span (b : ZB) (x N i k : PTm n) (c : ZT n)
     (h : Γ ⊢[PRAAx] upperSteps b x N c) (hk : Γ ⊢[PRAAx] le (i+k) N) :
     Γ ⊢[PRAAx] zle (b.val (i+k) x) (b.val i x+ZT.ofNat k*c) := by
+  -- Negation swaps the two parts of a signed term. It commutes definitionally
+  -- with evaluation and lifting. Also -u + -v = -(u + v) and u * -v = -(u * v).
   have negSteps : Γ ⊢[PRAAx] lowerSteps (-b) x N (-c) := by
-    refine .allI (.impI ?_)
-    let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-    let cu := liftZT c
-    have step : Δ ⊢[PRAAx] zle (b.val (succ (var 0)) (Syn.shift x)) (b.val (var 0) (Syn.shift x)+cu) :=
-      .impE h.allOpen.wk Prf.hyp0
-    refine zle_congr ?_ ?_ (neg_order step)
-    · simp only [ZT.toZ_neg,ZT.toZ_add,neg_value,cu,show liftZT (-c) = -liftZT c from rfl]
-      ring
-    · simp only [ZT.toZ_neg,neg_value]
-  have bound := neg_order (lower_span (-b) x N i k (-c) negSteps hk)
-  refine zle_congr ?_ ?_ bound
-  · simp only [ZT.toZ_neg,neg_value,neg_neg]
-  · simp only [ZT.toZ_neg,ZT.toZ_add,ZT.toZ_mul,neg_value]
-    ring
+    ipra_enter [hi]
+    exact neg_order (h.allOpen.wk.impE hi)
+  exact neg_order (lower_span (-b) x N i k (-c) negSteps hk)
 
 end LeanProofs.IPRA.Analysis.SignedGridStepBounds
