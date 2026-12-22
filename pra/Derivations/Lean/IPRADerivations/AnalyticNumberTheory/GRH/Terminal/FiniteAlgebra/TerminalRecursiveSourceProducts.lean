@@ -103,7 +103,7 @@ theorem leading_source_border (S : SourceShape) (r : ℕ) (H P : PTm 0)
         exact i.isLt)).1
       rw [read_restoreLocal, rowVal]
       have le : ¬r ≤ termValue (entry (entry P (num j.val)) (num i.val)) assignment := Nat.not_le_of_gt old
-      simp only [le, if_false, Nat.add_zero, T, skipRow, old, if_true]
+      simp only [le, ite_false, Nat.add_zero, T, skipRow, old, ite_true]
       rfl
     · intro j _
       exact restored_row_at S r (e j)
@@ -160,13 +160,10 @@ theorem recursive_family_independent (S : SourceShape) (n : ℕ) (H : PTm 0) :
   | zero =>
     by_cases zero : ∀ j : Fin S.columns, heightAtCode H j.val = 0
     · refine linearIndependent_iff'.mpr fun t a h i hi => ?_
-      have only (j : FamilyMember S 0 H) : j = i := by
-        apply Subtype.ext
-        have hj := j.property
-        have hp := i.property
-        simp [recursiveFamily, zero] at hj hp
-        exact hj.trans hp.symm
-      have single : t = {i} := Finset.eq_singleton_iff_unique_mem.mpr ⟨hi, fun j _ => only j⟩
+      have atZero (j : FamilyMember S 0 H) : j.val = emptyFilling S := by
+        simpa [recursiveFamily, zero] using j.property
+      have single : t = {i} :=
+        Finset.eq_singleton_iff_unique_mem.mpr ⟨hi, fun j _ => Subtype.ext ((atZero j).trans (atZero i).symm)⟩
       rw [single, Finset.sum_singleton, empty_product R S H i.val zero] at h
       simpa using congrArg (fun p : MvPolynomial _ _ => p.coeff 0) h
     · have : IsEmpty (FamilyMember S 0 H) := ⟨fun i => by
