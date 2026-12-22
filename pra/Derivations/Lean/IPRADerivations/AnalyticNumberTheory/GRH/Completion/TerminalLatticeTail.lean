@@ -1,3 +1,4 @@
+import IPRADerivations.Core.PredecessorBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeNormalize
 
 /-! Lower bounds on a tail of the decreasing conjugate valuations.
@@ -55,11 +56,9 @@ theorem tail_minimum (V : ZB) (m y j k : PTm n)
     ipra_cases (lt_or_le i j') as [last,more] with [hl,a]
     · exact empty _ _ _ _ _ (le_antisymm hl last)
     · have hm := Common.pos_of_one_le (le_trans (Common.one_le_succ _) a)
-      have hi' : (le j' i :: le j' (succ i) :: Δ) ⊢[PRAAx] le i (pred m') := by
-        ipra_le sl a with natEq hm
       have hm' := Common.pred_lt hm
       exact next V m' y' j' i more
-        (TerminalNewtonPrefix.compare V m' y' i (pred m') ord.wk.wk hi' hm') (ih.wk.wk.impE more)
+        (TerminalNewtonPrefix.compare V m' y' i (pred m') ord.wk2 (Common.le_pred_of_lt a) hm') (ih.wk2.impE more)
 
 #print axioms tail_minimum
 

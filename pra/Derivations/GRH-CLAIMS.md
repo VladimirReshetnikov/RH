@@ -5872,8 +5872,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalDeterminantFactors`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantFactors.lean) | Combine independently bounded rational factors and their valuations before pricing the powered norm. |
 | [`GRH/Completion/TerminalDeterminantFactorsPlaces`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantFactorsPlaces.lean) | Merge the local inequalities for a rational determinant and a separately bounded multiplier. |
 | [`GRH/Completion/TerminalDeterminantFactorsFinite`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantFactorsFinite.lean) | Bound a variable-length determinant product by heterogeneous rational caps and price any power of the resulting norm. |
-| [`GRH/Completion/TerminalDeterminantFactorsRunning`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantFactorsRunning.lean) | Accumulate signed logarithm allowances along the list using a quantifier-free ceiling comparison with explicit rounding slack. |
-| [`GRH/Completion/TerminalDeterminantFactorsPrices`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantFactorsPrices.lean) | Remove all accumulated ceiling slack by dyadic refinement and sum the signed prices of a variable-length diagonal determinant. |
+| [`GRH/Completion/TerminalDeterminantFactorsRunning`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantFactorsRunning.lean) | Scale the exact sum of the signed logarithm bounds, then allow one unit per entry in a single ceiling comparison. |
+| [`GRH/Completion/TerminalDeterminantFactorsPrices`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantFactorsPrices.lean) | Use the exact signed sum from `under_product_sum` to bound the logarithm of a power of the diagonal determinant. |
 | [`GRH/Completion/TerminalDeterminantFactorsRows`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantFactorsRows.lean) | Sum prime valuations of a diagonal determinant from variable-length lower bounds on its factors. |
 | [`GRH/Completion/TerminalDeterminantFactorsPrincipal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantFactorsPrincipal.lean) | Obtain the principal and corrected local conditions from signed lower bounds on the individual determinant entries. |
 | [`GRH/Completion/TerminalDeterminantFactorsRational`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantFactorsRational.lean) | Derive nonvanishing, the rational cap and its exact logarithmic price for the same diagonal determinant. |
@@ -11345,9 +11345,9 @@ replicated rank. The remaining [joint price](Lean/IPRADerivations/AnalyticNumber
 is an estimate at the original rank on the actual replicated mesh.
 An alternative [factor criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFactorEstimates.lean)
 combines the [valuations](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantFactorsPrincipal.lean) and
-[logarithm prices](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantFactorsPrices.lean) of a variable
-number of rational factors. The ceiling errors disappear by dyadic
-refinement. For a width `v`, the [discriminant identity](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantJetPrice.lean)
+[logarithm bounds](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/SpecialMatrices/RationalDiagonalLogBound.lean)
+of a variable number of rational factors. The signed logarithm bounds
+add before the ceiling comparison. For a width `v`, the [discriminant identity](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantJetPrice.lean)
 pays the remaining `v − r` copies of the unit contribution against
 the corresponding jet term.
 

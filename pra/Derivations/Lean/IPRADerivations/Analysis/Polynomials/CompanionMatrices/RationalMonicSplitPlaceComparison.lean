@@ -1,8 +1,5 @@
 import IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalMonicPlaceComparison
-import IPRADerivations.Analysis.LinearAlgebra.Determinants.SpecialMatrices.GaussianScalarTriangularDeterminant
-import IPRADerivations.Foundations.SignedSums
-import IPRADerivations.Core.BinderTactics
-import IPRADerivations.Core.RewriteTactics
+import IPRADerivations.Analysis.LinearAlgebra.Determinants.SpecialMatrices.RationalDiagonalDeterminant
 
 /-!
 # Finite-place comparison with a completely split table
@@ -23,137 +20,26 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.RationalPrimeProductFormula (placeFactor)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open RationalSupMetric (numeratorOf denominatorOf)
-open LeanProofs.IPRA.AnalyticNumberTheory.ValuationMul (not_dvd_one)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalFiberVandermonde (table table_lookup)
-open GaussianScalarTriangularDeterminant (belowZeros upper_triangular_det diagonal_body_at)
-open RationalGaussianEmbedding (embed_congr embed_eq_iff scalarZero scalarOne embed_zero)
-open RationalRowSpanGaussianEmbedding (matrix matrix_lookup subst_matrix)
-open RationalScalarDeterminantGaussianEmbedding (product product_zero product_succ product_embedding determinant determinant_embedding)
-open RationalPrimeValuation (nonzero value congr_value value_multiply place_factor_of_value inverse_place_factor_of_value)
+open RationalScalarDeterminantGaussianEmbedding (determinant)
+open RationalPrimeValuation (nonzero value place_factor_of_value inverse_place_factor_of_value)
 open RationalMonicScalarNorm (norm)
 open RationalMonicPlaceComparison (basisComparisonBit norm_valuation_of_basis_comparison)
-open RationalPrimeCongruence (unit_value one_numerator_unit)
+
+export RationalDiagonalMatrix (subst_diagonalEntry diagonal subst_diagonal diagonalProduct subst_diagonalProduct
+  nonzeroEntries subst_nonzeroEntries)
+export RationalDiagonalDeterminant (diagonal_determinant diagonalValuation subst_diagonalValuation
+  diagonal_determinant_valuation)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private def diagonalEntry (S i j : PTm n) : PTm n :=
-  RationalArithmetic.select (eqb i j) scalarZero (entry S i)
-ipra_subst diagonalEntry [RationalArithmetic.select, RationalGaussianEmbedding.subst_scalarZero]
-
-private def diagonalBody : PTm 3 := diagonalEntry (var 2) (var 0) (var 1)
-
-def diagonal (S m : PTm n) : PTm n := table diagonalBody m m S
-ipra_subst diagonal
-
-private theorem diagonal_cell (S m i j : PTm n) (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j m) :
-    Γ ⊢[PRAAx] cell (diagonal S m) i j ≐ diagonalEntry S i j := by
-  simpa only [diagonal,diagonalBody,inst3,subst_diagonalEntry,Syn.subst_var, Matrix.cons_val_zero,
-    Matrix.cons_val_one,Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons] using
-    table_lookup diagonalBody m m S i j hi hj
-
-private def factorBody : PTm 2 := entry (var 1) (var 0)
-
-private theorem factor_body_at (S i : PTm n) : inst2 factorBody i S = entry S i := by
-  simp only [factorBody,inst2,subst_entry,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
-
-def diagonalProduct (S m : PTm n) : PTm n := product factorBody m S
-ipra_subst diagonalProduct
-
-theorem diagonal_determinant (S m : PTm n) :
-    Γ ⊢[PRAAx] RationalArgmin.rationalEq (determinant (diagonal S m) m) (diagonalProduct S m) := by
-  let A := matrix (diagonal S m) m m
-  have hz : Γ ⊢[PRAAx] belowZeros A m := by
-    unfold belowZeros
-    ipra_enter [hi, hj, hcut] using [A, subst_diagonal, subst_matrix, subst_cell]
-    have ne : _ ⊢[PRAAx] neg (var 1 ≐ var 0) := .impI (.impE (Common.ne_of_lt hcut).wk Prf.hyp0.eqSymm)
-    have z := (diagonal_cell (Syn.shift (Syn.shift S)) _ _ _ hi hj).eqTrans
-      (RationalArithmetic.select_zero _ _ _ (eqb_of_ne ne))
-    have e := ((matrix_lookup _ _ _ _ _ hi hj).eqTrans (embed_congr z)).eqTrans embed_zero
-    simpa only [A,Syn.shift,subst_matrix,subst_diagonal] using
-      (GaussianTranslatedNonconstant.recode_congr e).eqTrans GaussianRationalMonicReconstruction.recode_zero
-  have hterms : Γ ⊢[PRAAx] GaussianRationalFiniteSum.termsEqual
-      GaussianScalarTriangularDeterminant.diagonalBody (RationalGaussianRealPart.embedBody factorBody) m A S := by
-    unfold GaussianRationalFiniteSum.termsEqual
-    ipra_enter [hi] using [A, subst_diagonal, subst_matrix]
-    have d := (diagonal_cell (subst (fun i => var i.succ) S) _ _ _ hi hi).eqTrans
-      (RationalArithmetic.select_one _ _ _ (eqb_of_eq (.eqRefl (var 0))))
-    have e := (matrix_lookup _ _ _ _ _ hi hi).eqTrans (embed_congr d)
-    simpa only [RationalGaussianRealPart.embedBody,inst2,RationalGaussianEmbedding.subst_embed,factorBody,
-      subst_entry,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,A,Syn.shift,subst_matrix,subst_diagonal] using e
-  exact (embed_eq_iff _ _).iffMp ((determinant_embedding (diagonal S m) m).eqTrans
-    ((upper_triangular_det A m hz).eqTrans
-      ((GaussianRationalFiniteProduct.product_congr_bounded _ _ _ _ _ hterms).eqTrans
-        (product_embedding factorBody m S).eqSymm)))
-
-def nonzeroEntries (S m : PTm n) : Fm PTm n :=
-  .all (lt (var 0) (Syn.shift m) ⟶ nonzero (entry (Syn.shift S) (var 0)))
-ipra_subst nonzeroEntries [Syn.subst_shift,Syn.shift_subst]
-
-private theorem entry_nonzero (S m i : PTm n) (h : Γ ⊢[PRAAx] nonzeroEntries S m)
-    (hi : Γ ⊢[PRAAx] lt i m) : Γ ⊢[PRAAx] nonzero (entry S i) := by
-  ipra_elim h at i with [hi] using [nonzeroEntries]
-
-private def valueBody : ZB :=
-  let v := value (fstT (var 1)) (entry (sndT (var 1)) (var 0))
-  ⟨v.pos, v.neg⟩
-
-def diagonalValuation (p S m : PTm n) : ZT n := valueBody.sum m (pairT p S)
-ipra_subst diagonalValuation [ZT.subst,ZB.sum]
-
-private theorem value_body_at (p S i : PTm n) :
-    Γ ⊢[PRAAx] ZT.eq (valueBody.val i (pairT p S)) (value p (entry S i)) := by
-  have e := (RationalPrimeValuation.subst_value ![i,pairT p S] (fstT (var 1))
-    (entry (sndT (var 1)) (var 0)))
-  have h : valueBody.val i (pairT p S) = value (fstT (pairT p S)) (entry (sndT (pairT p S)) i) := by
-    simpa only [valueBody,ZB.val,inst2,ZT.subst,subst_fstT,subst_sndT,subst_entry,Syn.subst_var,
-      Matrix.cons_val_zero,Matrix.cons_val_one] using e
-  rw [h]
-  ipra_transport (ZT.derive (Γ := Γ) (u := value (fstT (pairT p S)) (entry (sndT (pairT p S)) i)) rfl)
-    with [fst_pair p S, snd_pair p S] using [RationalPrimeValuation.subst_value]
-
+/- Keep the formula used for substitution into split comparisons. -/
 private def diagonalLaw (p S m : PTm n) : Fm PTm n :=
   nonzero (diagonalProduct S m) ⋏ ZT.eq (value p (diagonalProduct S m)) (diagonalValuation p S m)
 ipra_subst diagonalLaw
 
-private theorem equality_of_code {x y : PTm n} (h : Γ ⊢[PRAAx] x ≐ y) :
-    Γ ⊢[PRAAx] RationalArgmin.rationalEq x y :=
-  RationalArgmin.rationalEq_congr h.eqSymm (.eqRefl _) (.eqRefl _)
-
 theorem diagonal_product_valuation (p S m : PTm n) (hp : Γ ⊢[PRAAx] prime p)
-    (hs : Γ ⊢[PRAAx] nonzeroEntries S m) : Γ ⊢[PRAAx] diagonalLaw p S m := by
-  ipra_qfind_upto m with (diagonalLaw (Syn.shift p) (Syn.shift S) (var 0))
-    (⟨le_QF _ _, trivial⟩) [subst_diagonalLaw]
-  · have d : Γ ⊢[PRAAx] RationalSupMetric.denominatorOf scalarOne ≐ one :=
-      RationalIntegerNormalization.normalize_unit_denominator (ZT.ofNat one)
-    have du : Γ ⊢[PRAAx] neg (dvd p (RationalSupMetric.denominatorOf scalarOne)) :=
-      .impI (.impE (not_dvd_one hp.andE₁).wk (dvd_congr d.wk Prf.hyp0))
-    have v := unit_value p scalarOne hp du (one_numerator_unit p hp)
-    have t := congr_value p (diagonalProduct S zero) scalarOne hp v.andE₁
-      (equality_of_code (product_zero factorBody S))
-    refine .andI t.andE₁ (ZT.derive ?_)
-    rw [ZT.toZ_eq t.andE₂, ZT.toZ_eq v.andE₂, diagonalValuation, ZB.toZ_sum_zero]
-    simp only [ZT.toZ_ofNat,Q.mk_zero,map_zero]
-  · ipra_step [ih, hi] with [hp, hs] using [AnalyticNumberTheory.Fermat.subst_prime, subst_nonzeroEntries]
-    have v := value_multiply _ (diagonalProduct (subst (fun i => var i.succ) S) (var 0))
-      (entry (subst (fun i => var i.succ) S) (var 0)) hp ih.andE₁ (entry_nonzero _ _ (var 0) hs hi)
-    have h := congr_value _ (diagonalProduct (subst (fun i => var i.succ) S) (succ (var 0))) _
-      hp v.andE₁ (equality_of_code (by
-        simpa only [diagonalProduct, factor_body_at] using
-          product_succ factorBody (var 0) (subst (fun i => var i.succ) S)))
-    refine .andI h.andE₁ (ZT.derive ?_)
-    rw [ZT.toZ_eq h.andE₂, ZT.toZ_eq v.andE₂, ZT.toZ_add, ZT.toZ_eq ih.andE₂,
-      diagonalValuation, diagonalValuation, ZB.toZ_sum_succ,
-      ZT.toZ_eq (value_body_at (subst (fun i => var i.succ) p) (subst (fun i => var i.succ) S) (var 0))]
-
-theorem diagonal_determinant_valuation (p S m : PTm n) (hp : Γ ⊢[PRAAx] prime p)
-    (hs : Γ ⊢[PRAAx] nonzeroEntries S m) :
-    Γ ⊢[PRAAx] nonzero (determinant (diagonal S m) m) ⋏
-      ZT.eq (value p (determinant (diagonal S m) m)) (diagonalValuation p S m) := by
-  have h := diagonal_product_valuation p S m hp hs
-  have t := congr_value p (determinant (diagonal S m) m) _ hp h.andE₁ (diagonal_determinant S m)
-  exact .andI t.andE₁ (ZT.derive ((ZT.toZ_eq t.andE₂).trans (ZT.toZ_eq h.andE₂)))
+    (hs : Γ ⊢[PRAAx] nonzeroEntries S m) : Γ ⊢[PRAAx] diagonalLaw p S m :=
+  RationalDiagonalDeterminant.diagonal_product_valuation p S m hp hs
 
 def splitComparisonBit (p F G S E m : PTm n) : PTm n := basisComparisonBit p F G (diagonal S m) E m
 

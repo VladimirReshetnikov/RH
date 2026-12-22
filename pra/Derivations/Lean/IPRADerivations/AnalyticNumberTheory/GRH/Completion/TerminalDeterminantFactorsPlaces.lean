@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalDeterminantFactors
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalCorrectedGain
 
 /-! Merge the prime tests for a determinant with those for a height multiplier.
 Only the determinant contributes the gain. Each rational pays its own signed row. -/
@@ -13,7 +13,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open Primes (prime)
 open RationalArithmetic (multiply subst_multiply)
-open RationalPrimeValuation (nonzero subst_nonzero value)
+open RationalPrimeValuation (nonzero subst_nonzero value value_multiply)
 open TerminalCorrectedGain (tests)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -57,9 +57,9 @@ theorem tests_of_factors (a R E : ZB) (c : PTm 1) (q z S m N C x : PTm n)
     Γ ⊢[PRAAx] tests a (R+E) c (multiply q z) S m N C x := by
   unfold tests
   ipra_enter [hi,hp] with [hq,hz] using [subst_nonzero,subst_multiply]
-  have f := factor_valuation _ _ _ hp hq hz
-  have l := (gram.allOpen.wk.wk.impE hi).impE hp
-  have r := (volume.allOpen.wk.wk.impE hi).impE hp
+  have f := value_multiply _ _ _ hp hq hz
+  have l := (gram.allOpen.wk2.impE hi).impE hp
+  have r := (volume.allOpen.wk2.impE hi).impE hp
   refine .andI (.impI (join_at a R E _ _ _ _ _ _ _ f.andE₂.wk
     (l.andE₁.wk.impE Prf.hyp0) (r.andE₁.wk.impE Prf.hyp0))) (.impI ?_)
   exact join_outside _ _ _ f.andE₂.wk (l.andE₂.wk.impE Prf.hyp0) (r.andE₂.wk.impE Prf.hyp0)

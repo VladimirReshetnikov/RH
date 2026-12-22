@@ -14,7 +14,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open Primes (prime)
 open Products (fact)
-open RationalMonicSplitPlaceComparison (diagonal subst_diagonal nonzeroEntries subst_nonzeroEntries)
+open RationalDiagonalMatrix (diagonal subst_diagonal nonzeroEntries subst_nonzeroEntries)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 open SignedGammaWindowSelection.Grid (scalarAt)
 open TerminalOriginalPrimeExponent (SourceData)

@@ -1,7 +1,7 @@
 import IPRADerivations.Core.BindTactic
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianScalarDotSupport
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGramFrame
-import IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalMonicSplitPlaceComparison
+import IPRADerivations.Analysis.LinearAlgebra.Determinants.SpecialMatrices.RationalDiagonalDeterminant
 import IPRADerivations.Analysis.RationalArithmetic.FiniteProducts.FactorOperations.RationalProductNonzero
 import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalRepresentationOrder
 
@@ -50,7 +50,8 @@ open RationalGaussianEmbedding (embed embed_congr embed_equal embed_zero)
 open RationalGaussianRealPart (embedBody)
 open RationalGramBound (ratio gram_bounded)
 open RationalGramHadamard (weight weight_at gram_hadamard gram_determinant)
-open RationalMonicSplitPlaceComparison (diagonal subst_diagonal diagonal_determinant)
+open RationalDiagonalMatrix (diagonal subst_diagonal diagonal_diag diagonal_off factorBody)
+open RationalDiagonalDeterminant (diagonal_determinant)
 open RationalDivision (positive_nonzero rationalEq_of_eq)
 open RationalPrimeValuation (nonzero subst_nonzero nonzero_iff_of_rationalEq)
 open RationalProductBounds (nonzero_product)
@@ -60,8 +61,6 @@ open RationalScalarDeterminantGaussianEmbedding (determinant product_embedding)
 open RationalScalarPowerGaussianEmbedding (power)
 open GaussianPositiveRealArithmetic (sign)
 open TerminalRowGramMixedHadamard (shortColumns auxiliaryColumns)
-open private factorBody diagonalEntry diagonal_cell from
-  IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalMonicSplitPlaceComparison
 open private natural_point_embed from IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramDiagonal
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -93,13 +92,11 @@ theorem right_map_metric_at (w : PTm 2) (A m b x i k : PTm n)
   refine (scalar_dot_single A (matrix (metric w b x) b b) k b i k hk ?_).eqTrans ?_
   · ipra_enter [hr,ne] with [hk] using [subst_matrix, subst_metric]
     ipra_scope r _ _ shifting [b,x,k]
-    have e := (diagonal_cell (weightList w b' x') b' r k' hr hk).eqTrans
-      (RationalArithmetic.select_zero _ _ _ (eqb_of_ne ne))
+    have e := diagonal_off (weightList w b' x') b' r k' hr hk ne
     have z := (matrix_lookup (metric w b' x') b' b' r k' hr hk).eqTrans
       ((embed_congr e).eqTrans embed_zero)
     exact (qmul_congr (.eqRefl _) z).eqTrans (qmul_zero_right _)
-  · have d := (diagonal_cell (weightList w b x) b k k hk hk).eqTrans
-      (RationalArithmetic.select_one _ _ _ (eqb_of_eq (.eqRefl k)))
+  · have d := diagonal_diag (weightList w b x) b k k hk hk (.eqRefl k)
     have e := weight_entry w b x k hk
     rw [weight_at] at e
     have v := (matrix_lookup (metric w b x) b b k k hk hk).eqTrans ((embed_congr d).eqTrans e)

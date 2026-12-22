@@ -76,15 +76,15 @@ open RationalGramDiagonal (weightList metric positiveWeights weight_read certifi
 open RationalIntegerNormalization (subst_normalize)
 open RationalMatrixAlgebra
   (diagMat subst_diagMat diagMat_diag diagMat_off matMul_diag_left matMul_diag_right matEq matEq_intro
-   matEq_symm matEq_trans subst_matEq matMul subst_matMul matEq_refl matMul_congr_left matMul_congr_right
+   matEq_symm matEq_trans subst_matEq matMul subst_matMul matEq_refl matMul_congr_left
    determinant_congr_matEq determinant_matMul determinant_identityMat
    wellFormedRect wellFormedRect_matMul cell_code product_code)
 open RationalMatrixProductDeterminant (product subst_product determinant_product)
-open RationalMonicSplitPlaceComparison (diagonal subst_diagonal nonzeroEntries subst_nonzeroEntries
-  diagonalValuation diagonal_determinant_valuation)
+open RationalDiagonalMatrix (diagonal subst_diagonal nonzeroEntries subst_nonzeroEntries)
+open RationalDiagonalDeterminant (diagonalValuation diagonal_determinant_valuation valueBody value_body_at)
 open RationalNormalForm (wellFormed well_formed_unique normalize_well_formed)
 open RationalPositiveDefiniteInverse (ratInv subst_ratInv ratInv_mul_right ratInv_mul_left
-  ratInv_nonzero_det metric_eq_diagMat)
+  ratInv_nonzero_det)
 open RationalPrimeValuation (nonzero subst_nonzero value subst_value value_of_representation
   congr_value value_multiply nonzero_one nonzero_multiply nonzero_iff_of_representation)
 open RationalPrimeValuationOrder (nonzero_of_rationalEq value_one)
@@ -97,8 +97,6 @@ open RationalTriangularDeterminant
    unit_upper_triangular_nonzero subst_upperTriangular subst_upperTriangularRow subst_lowerTriangular
    subst_nonzeroDiagonal subst_unitDiagonal subst_rowScale)
 
-open private diagonalEntry diagonal_cell valueBody value_body_at from
-  IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalMonicSplitPlaceComparison
 open private lower_triangular_at unit_diagonal_at from
   IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTriangularDeterminant
 
@@ -231,28 +229,8 @@ theorem nonzero_diagonal_of_unit (U m : PTm n)
 
 /-- `diagonal S m` and `diagMat m S` have equal rational cells. -/
 theorem diagonal_eq_diagMat (S m : PTm n) :
-    Γ ⊢[PRAAx] matEq (diagonal S m) (diagMat m S) m m := by
-  refine matEq_intro _ _ _ _ ?_
-  let S₂ := Syn.shift (Syn.shift S)
-  let m₂ := Syn.shift (Syn.shift m)
-  let Δ := lt (var 0) m₂ :: lt (var 1) m₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hD : Δ ⊢[PRAAx] cell (diagonal S₂ m₂) (var 1) (var 0) ≐
-      diagonalEntry S₂ (var 1) (var 0) :=
-    diagonal_cell S₂ m₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  have hres : Δ ⊢[PRAAx] rationalEq (cell (diagonal S₂ m₂) (var 1) (var 0))
-      (cell (diagMat m₂ S₂) (var 1) (var 0)) := by
-    refine .orE (eq_or_ne (var 1) (var 0)) ?_ ?_
-    · have hc := RationalArithmetic.select_one (Γ := (var 1 ≐ var 0) :: Δ)
-        _ scalarZero (entry S₂ (var 1)) (eqb_of_eq Prf.hyp0)
-      have hd := diagMat_diag (Γ := (var 1 ≐ var 0) :: Δ)
-        m₂ S₂ (var 1) (var 0) Prf.hyp1.wk Prf.hyp0.wk Prf.hyp0
-      exact rationalEq_of_eq ((hD.wk.eqTrans hc).eqTrans hd.eqSymm)
-    · have hc := RationalArithmetic.select_zero (Γ := neg (var 1 ≐ var 0) :: Δ)
-        _ scalarZero (entry S₂ (var 1)) (eqb_of_ne Prf.hyp0)
-      have hd := diagMat_off (Γ := neg (var 1 ≐ var 0) :: Δ)
-        m₂ S₂ (var 1) (var 0) Prf.hyp1.wk Prf.hyp0.wk Prf.hyp0
-      exact rationalEq_of_eq ((hD.wk.eqTrans hc).eqTrans hd.eqSymm)
-  simpa only [Δ, S₂, m₂, Syn.shift, subst_diagonal, subst_diagMat] using hres
+    Γ ⊢[PRAAx] matEq (diagonal S m) (diagMat m S) m m :=
+  matEq_refl (diagMat m S) m m
 
 export RationalMatrixTranspose (transpose_diagMat)
 
@@ -321,12 +299,10 @@ theorem invScale_metric_sandwich (a b : PTm 2) (m x : PTm n)
       (matMul (matMul (invScaleDiag b m x) (metric (abWeight a b) m x) m m m)
         (invScaleDiag b m x) m m m)
       (pivotRatioDiag a b m x) m m := by
-  let D := invScaleDiag b m x
-  have changeMetric := matMul_congr_left D m m m
-    (matMul_congr_right D m m m (metric_eq_diagMat (Γ := Γ) (abWeight a b) m x))
-  refine ipra_chain matEq_trans [changeMetric, ?_,
-    matEq_symm (diagonal_eq_diagMat (pivotRatioList a b m x) m)]
-  simp only [D, invScaleDiag, matEq, RationalMatrixAlgebra.matEqRow]
+  change Γ ⊢[PRAAx] matEq
+    (matMul (matMul (invScaleDiag b m x) (diagMat m (weightList (abWeight a b) m x)) m m m)
+      (invScaleDiag b m x) m m m) (diagMat m (pivotRatioList a b m x)) m m
+  unfold matEq RationalMatrixAlgebra.matEqRow invScaleDiag
   ipra_enter [hi, hj] with [hb] using [subst_positiveWeights, subst_weightList, subst_invScaleList,
     subst_pivotRatioList, subst_diagMat, subst_matMul]
   ipra_scope [i, j] _ _ shifting [m, x]
@@ -626,13 +602,9 @@ private theorem invScaleDiag_valuation (b : PTm 2) (p m x : PTm n)
     have nz := (invScaleBody_nonzero_all b m x hb).allOpen.wk.impE hi
     rw [invScaleBody_at] at nz
     exact nonzero_of_rationalEq nz (rationalEq_of_eq (invScaleList_read b _ _ _ hi))
-  have hDiagVal := diagonal_determinant_valuation p S m hp hNZ
-  have hDetEq : Γ ⊢[PRAAx] rationalEq (determinant (invScaleDiag b m x) m)
-      (determinant (diagonal S m) m) :=
-    determinant_congr_matEq (invScaleDiag b m x) (diagonal S m) m
-      (matEq_symm (diagonal_eq_diagMat S m))
-  have hValEq := congr_value p (determinant (invScaleDiag b m x) m) (determinant (diagonal S m) m)
-    hp hDiagVal.andE₁ hDetEq
+  have hDiagVal : Γ ⊢[PRAAx] nonzero (determinant (invScaleDiag b m x) m) ⋏
+      ZT.eq (value p (determinant (invScaleDiag b m x) m)) (diagonalValuation p S m) :=
+    diagonal_determinant_valuation p S m hp hNZ
   have hSumEq : ZT.toZ Γ (diagonalValuation p S m) =
       ZT.toZ Γ ((- ZB.ofNat (scaleValuationBody b)).sum m (pairT p x)) := by
     refine ZB.toZ_sum_congr valueBody (- ZB.ofNat (scaleValuationBody b))
@@ -640,33 +612,20 @@ private theorem invScaleDiag_valuation (b : PTm 2) (p m x : PTm n)
     ipra_enter [hi] with [hp' := hp, hb' := hb]
       using [S, ZB.subst_val, subst_pairT, subst_invScaleList,
         AnalyticNumberTheory.Fermat.subst_prime, subst_positiveWeights]
-    let p₁ := Syn.subst (fun i => var i.succ) p
-    let m₁ := Syn.subst (fun i => var i.succ) m
-    let x₁ := Syn.subst (fun i => var i.succ) x
-    let S₁ := invScaleList b m₁ x₁
-    let Δ₁ := lt (var 0) m₁ :: Γ.map Fm.shift
-    have hVbody := value_body_at (Γ := Δ₁) p₁ S₁ (var 0)
-    have hRead := invScaleList_read b m₁ x₁ (var 0) hi
-    have hbi := positiveWeights_at hb' hi
-    have hInv := value_invScale p₁ (inst2 b (var 0) x₁) hp' hbi
-    have hEntryVal := congr_value p₁ (entry S₁ (var 0)) (ratio one (inst2 b (var 0) x₁))
-      hp' hInv.andE₁ (rationalEq_of_eq hRead)
-    have hPos0 : Δ₁ ⊢[PRAAx] zero ≐ ((- ZB.ofNat (scaleValuationBody b)).val (var 0) (pairT p₁ x₁)).pos := by
-      change Δ₁ ⊢[PRAAx] zero ≐ inst2 (zero : PTm 2) (var 0) (pairT p₁ x₁)
+    ipra_scope i _ Δ shifting [p, m, x]
+    have inv := value_invScale p' (inst2 b i x') hp' (positiveWeights_at hb' hi)
+    have row := congr_value p' _ _ hp' inv.andE₁
+      (rationalEq_of_eq (invScaleList_read b m' x' i hi))
+    have rhs : Δ ⊢[PRAAx] ZT.eq (- ZT.ofNat (val p' (inst2 b i x')))
+        ((- ZB.ofNat (scaleValuationBody b)).val i (pairT p' x')) := by
+      refine ZT.eq_of_parts ?_ (scaleValuationBody_at b p' x' i).eqSymm
+      change Δ ⊢[PRAAx] zero ≐ inst2 (zero : PTm 2) i (pairT p' x')
       simp only [inst2, ConciseIPRA.PTm.subst_zero]
-      exact .eqRefl zero
-    have hScaleAt : Δ₁ ⊢[PRAAx]
-        val p₁ (inst2 b (var 0) x₁) ≐
-          ((- ZB.ofNat (scaleValuationBody b)).val (var 0) (pairT p₁ x₁)).neg :=
-      (scaleValuationBody_at (Γ := Δ₁) b p₁ x₁ (var 0)).eqSymm
-    have hRhsEq : Δ₁ ⊢[PRAAx]
-        ZT.eq (- ZT.ofNat (val p₁ (inst2 b (var 0) x₁)))
-          ((- ZB.ofNat (scaleValuationBody b)).val (var 0) (pairT p₁ x₁)) :=
-      ZT.eq_of_parts hPos0 hScaleAt
-    exact ZT.derive ((ZT.toZ_eq hVbody).trans
-      ((ZT.toZ_eq hEntryVal.andE₂).trans ((ZT.toZ_eq hInv.andE₂).trans (ZT.toZ_eq hRhsEq))))
-  refine .andI hValEq.andE₁ (ZT.derive ?_)
-  rw [ZT.toZ_eq hValEq.andE₂, ZT.toZ_eq hDiagVal.andE₂, hSumEq,
+      exact .eqRefl _
+    ipra_zlc [i, Δ, p', m', x', Syn.shift]
+      (value_body_at (Γ := Δ) p' (invScaleList b m' x') i) + row.andE₂ + inv.andE₂ + rhs
+  refine .andI hDiagVal.andE₁ (ZT.derive ?_)
+  rw [ZT.toZ_eq hDiagVal.andE₂, hSumEq,
     ZB.toZ_sum_neg, ZB.toZ_sum_ofNat]
   simp only [scaleValuationShift, scaleValuationSum, ZT.toZ_neg, ZT.toZ_ofNat]
 

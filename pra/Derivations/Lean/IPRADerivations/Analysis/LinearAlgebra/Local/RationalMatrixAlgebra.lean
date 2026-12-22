@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalDiagonalMatrix
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.RationalZeroPadding
 import IPRADerivations.Core.LogicTactics
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSquareComposition
@@ -992,25 +993,24 @@ theorem determinant_conj_inv (P Q X m : PTm n)
     (qmul_congr (.eqRefl dx) hPQdet).eqTrans (qmul_one_right dx (embed_canonical _))
   exact (embed_eq_iff _ _).iffMp (hProd.eqTrans (hAssoc.eqTrans hStep))
 
-private def diagBody : PTm 3 := condVal (isEq (var 0) (var 1)) (entry (var 2) (var 0)) scalarZero
+/-- The list-coded diagonal with dimensions first, as in `identityMat`. -/
+def diagMat (m d : PTm n) : PTm n := RationalDiagonalMatrix.diagonal d m
 
-def diagMat (m d : PTm n) : PTm n := table diagBody m m d
-
-ipra_subst diagMat [subst_table]
+ipra_subst diagMat [RationalDiagonalMatrix.subst_diagonal]
 
 theorem diagMat_at (m d i j : PTm n) (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j m) :
-    Γ ⊢[PRAAx] cell (diagMat m d) i j ≐ condVal (isEq i j) (entry d i) scalarZero := by
-  ipra_table hi hj [diagBody, subst_condVal, subst_isEq, subst_entry, subst_scalarZero]
+    Γ ⊢[PRAAx] cell (diagMat m d) i j ≐ condVal (isEq i j) (entry d i) scalarZero :=
+  RationalDiagonalMatrix.diagonal_cell d m i j hi hj
 
 theorem diagMat_diag (m d i j : PTm n) (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j m)
     (he : Γ ⊢[PRAAx] i ≐ j) :
     Γ ⊢[PRAAx] cell (diagMat m d) i j ≐ entry d i :=
-  (diagMat_at m d i j hi hj).eqTrans (condVal_one (isEq_of_eq he))
+  RationalDiagonalMatrix.diagonal_diag d m i j hi hj he
 
 theorem diagMat_off (m d i j : PTm n) (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j m)
     (hne : Γ ⊢[PRAAx] neg (i ≐ j)) :
     Γ ⊢[PRAAx] cell (diagMat m d) i j ≐ scalarZero :=
-  (diagMat_at m d i j hi hj).eqTrans (condVal_zero (isEq_of_ne hne))
+  RationalDiagonalMatrix.diagonal_off d m i j hi hj hne
 
 theorem integralRect_diagMat (p m d : PTm n)
     (hp : Γ ⊢[PRAAx] AnalyticNumberTheory.Primes.prime p)

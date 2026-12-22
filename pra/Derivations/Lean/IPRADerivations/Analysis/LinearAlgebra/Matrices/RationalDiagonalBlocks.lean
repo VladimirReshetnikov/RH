@@ -16,19 +16,16 @@ namespace LeanProofs.IPRA.Analysis.RationalBlockProjection
 open_ipra
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open GaussianRationalSyntheticBounds (natCode subst_natCode)
-open RationalArithmetic (select_one select_zero)
 open RationalBlockSchur (blk subst_blk matEq_of_blk blk_matKron blk_identityMat_diag blk_identityMat_off)
 open RationalBlockTriangular (matMul_zero_left matMul_zero_right)
 open RationalDivision (rationalEq_of_eq)
 open RationalFullRankSolver (blockBases subst_blockBases)
-open RationalGramDiagonal (metric subst_metric weight_read)
+open RationalGramDiagonal (metric subst_metric weightList weight_read)
 open RationalKroneckerProduct (matKron subst_matKron)
 open RationalLocalInversion (scaleMat subst_scaleMat scaleMat_congr_matEq)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (metricGram subst_metricGram)
 open RationalNaturalScaling (scale_zero)
-open private diagonal_cell from
-  IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalMonicSplitPlaceComparison
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {F m N x i j : PTm n} {w : PTm 2}
 
@@ -56,15 +53,14 @@ private theorem gram_at (h : Γ ⊢[PRAAx] scalarGrams w F m N x)
     refine matEq_trans (project_metric hi hi hi hi (project_cols F m hi) (project_cols F m hi)
       (blk_identityMat_diag N m i i hi (.eqRefl _))) (matEq_trans (scalarGrams_at h hi) ?_)
     refine matEq_symm (scaleMat_congr_matEq (rationalEq_of_eq ?_) (matEq_refl _ _ _))
-    exact (diagonal_cell _ _ _ _ hi hi).eqTrans
-      ((select_one _ _ _ (eqb_of_eq (.eqRefl i))).eqTrans (weight_read _ _ _ _ hi))
+    exact (diagMat_diag N (weightList w N x) i i hi hi (.eqRefl i)).eqTrans (weight_read w N x i hi)
   refine matEq_trans (project_metric hi hj hi hj (project_cols F m hi) (project_cols F m hj)
     (blk_identityMat_off N m i j hi hj ne)) ?_
   refine matEq_trans (matMul_congr_left _ _ _ _ (matMul_zero_right _ _ _ _))
     (matEq_trans (matMul_zero_left _ _ _ _) (matEq_symm ?_))
   refine matEq_trans (scaleMat_congr_matEq (rationalEq_of_eq ?_) (matEq_refl _ _ _))
     (scale_zero _ _ _)
-  exact (diagonal_cell _ _ _ _ hi hj).eqTrans (select_zero _ _ _ (eqb_of_ne ne))
+  exact diagMat_off N (weightList w N x) i j hi hj ne
 
 theorem scalar_block_gram (h : Γ ⊢[PRAAx] scalarGrams w F m N x) :
     Γ ⊢[PRAAx] matEq (metricGram (identityMat (N*m)) (blockBases F m N) (N*m) (N*m))

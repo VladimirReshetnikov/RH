@@ -70,11 +70,11 @@ open RationalLocalInversion
   (diagInvVec diagInvVec_at diagInvMat subst_diagInvMat matMul_diag_diagInv_right ratSmithInv
    subst_ratSmithInv ratSmithInv_mul_right ratSmithInv_mul_left)
 open RationalLocalOptimalCarry (transpose_congr_matEq transpose_transpose transpose_matMul)
-open RationalLocalSmith (isDiagMat isDiagMat_intro)
+open RationalLocalSmith (isDiagMat isDiagMat_diagMat)
 open RationalMatrixAlgebra
   (isEq isEq_of_eq isEq_of_ne subst_isEq condVal condVal_one condVal_zero subst_condVal cell_congr
-   identityMat subst_identityMat diagMat subst_diagMat diagMat_diag diagMat_off matMul_diag_left matEq
-   matEq_intro matEq_at matEq_refl matEq_symm matEq_trans subst_matEq matMul subst_matMul matMul_cell
+   identityMat subst_identityMat diagMat subst_diagMat diagMat_diag matMul_diag_left matEq
+   matEq_at matEq_refl matEq_symm matEq_trans subst_matEq matMul subst_matMul matMul_cell
    matMul_cell_single matEq_matMul matMul_congr_left matMul_congr_right matMul_assoc matMul_id_left
    determinant_congr_matEq determinant_matMul determinant_identityMat)
 open RationalPrimeValuation
@@ -88,8 +88,6 @@ open RationalSymmetricFactorization
    pivotWeight positive_pivots_weights positive_pivots_factor_nonzero symmetric_positive_certificate
    symmetric_positive_nonzero)
 
-open private diagonalEntry diagonal_cell from
-  IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalMonicSplitPlaceComparison
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -216,47 +214,12 @@ theorem sameCells_to_matEq {A B m : PTm n} (h : Γ ⊢[PRAAx] sameCells A B m) :
     Γ ⊢[PRAAx] matEq A B m m := h
 
 theorem metric_eq_diagMat (w : PTm 2) (m x : PTm n) :
-    Γ ⊢[PRAAx] matEq (metric w m x) (diagMat m (weightList w m x)) m m := by
-  refine matEq_intro _ _ _ _ ?_
-  let m₂ := Syn.shift (Syn.shift m)
-  let x₂ := Syn.shift (Syn.shift x)
-  let S₂ := weightList w m₂ x₂
-  let Δ := lt (var 0) m₂ :: lt (var 1) m₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hM : Δ ⊢[PRAAx] cell (metric w m₂ x₂) (var 1) (var 0) ≐
-      diagonalEntry S₂ (var 1) (var 0) :=
-    diagonal_cell S₂ m₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  have hres : Δ ⊢[PRAAx] rationalEq (cell (metric w m₂ x₂) (var 1) (var 0))
-      (cell (diagMat m₂ S₂) (var 1) (var 0)) := by
-    refine .orE (eq_or_ne (var 1) (var 0)) ?_ ?_
-    · have hc : ((var 1 ≐ var 0) :: Δ) ⊢[PRAAx]
-          diagonalEntry S₂ (var 1) (var 0) ≐ entry S₂ (var 1) :=
-        RationalArithmetic.select_one _ _ _ (eqb_of_eq Prf.hyp0)
-      have hd : ((var 1 ≐ var 0) :: Δ) ⊢[PRAAx]
-          cell (diagMat m₂ S₂) (var 1) (var 0) ≐ entry S₂ (var 1) :=
-        diagMat_diag m₂ S₂ (var 1) (var 0) Prf.hyp1.wk Prf.hyp0.wk Prf.hyp0
-      exact rationalEq_of_eq ((hM.wk.eqTrans hc).eqTrans hd.eqSymm)
-    · have hc : (neg (var 1 ≐ var 0) :: Δ) ⊢[PRAAx]
-          diagonalEntry S₂ (var 1) (var 0) ≐ scalarZero :=
-        RationalArithmetic.select_zero _ _ _ (eqb_of_ne Prf.hyp0)
-      have hd : (neg (var 1 ≐ var 0) :: Δ) ⊢[PRAAx]
-          cell (diagMat m₂ S₂) (var 1) (var 0) ≐ scalarZero :=
-        diagMat_off m₂ S₂ (var 1) (var 0) Prf.hyp1.wk Prf.hyp0.wk Prf.hyp0
-      exact rationalEq_of_eq ((hM.wk.eqTrans hc).eqTrans hd.eqSymm)
-  simpa only [Δ, m₂, x₂, S₂, Syn.shift, subst_metric, subst_diagMat, subst_weightList] using hres
+    Γ ⊢[PRAAx] matEq (metric w m x) (diagMat m (weightList w m x)) m m :=
+  matEq_refl (diagMat m (weightList w m x)) m m
 
 theorem pd_metric_isDiag (H m : PTm n) :
-    Γ ⊢[PRAAx] isDiagMat (metric pivotWeight m (pairT H m)) m := by
-  refine isDiagMat_intro _ _ ?_
-  let H₂ := Syn.shift (Syn.shift H)
-  let m₂ := Syn.shift (Syn.shift m)
-  let x₂ := pairT H₂ m₂
-  let Δ := neg (var 1 ≐ var 0) :: lt (var 0) m₂ :: lt (var 1) m₂ ::
-    Γ.map (Fm.shift ∘ Fm.shift)
-  have hD : Δ ⊢[PRAAx] _ := matEq_at (metric_eq_diagMat (Γ := Δ) pivotWeight m₂ x₂) Prf.hyp1.wk Prf.hyp0.wk
-  have hZ : Δ ⊢[PRAAx] _ := diagMat_off (Γ := Δ) m₂ (weightList pivotWeight m₂ x₂) (var 1) (var 0)
-    Prf.hyp1.wk Prf.hyp0.wk Prf.hyp0
-  have heq : Δ ⊢[PRAAx] _ := rationalEq_trans hD (rationalEq_of_eq hZ)
-  simpa only [Δ, H₂, m₂, x₂, Syn.shift, subst_metric, subst_pairT] using heq
+    Γ ⊢[PRAAx] isDiagMat (metric pivotWeight m (pairT H m)) m :=
+  isDiagMat_diagMat m (weightList pivotWeight m (pairT H m))
 
 private theorem positive_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b)
     (ha : Γ ⊢[PRAAx] positive a) : Γ ⊢[PRAAx] positive b := by
@@ -281,8 +244,7 @@ theorem pd_metric_diag_nonzero (H m : PTm n) (hPos : Γ ⊢[PRAAx] positivePivot
   let x := pairT H' m'
   have w := weight_at_positive H' m' (var 0) hPos hk
   refine nonzero_of_rationalEq (positive_nonzero w) ?_
-  exact rationalEq_trans (matEq_at (metric_eq_diagMat pivotWeight m' x) hk hk)
-    (rationalEq_of_eq (diagMat_diag m' (weightList pivotWeight m' x) _ _ hk hk (.eqRefl _)))
+  exact rationalEq_of_eq (diagMat_diag m' (weightList pivotWeight m' x) _ _ hk hk (.eqRefl _))
 
 /-- Any symmetric `m × m` matrix `H` with positive Schur pivots admits the rational
 matrix factorization `H = Lᵀ · D · L` where `L = scaledFactor H m` and `D` is the diagonal
@@ -878,11 +840,7 @@ private theorem bilinearForm_eq_diag_dot (H u v m : PTm n)
     Γ ⊢[PRAAx] rationalEq (bilinearForm H u v m)
       (dotForm (matMul L u m m one) (matMul (diagMat m W) (matMul L v m m one) m m one) m) := by
   intro L W
-  have h1 : Γ ⊢[PRAAx] _ := bilinearForm_cholesky_dot H L (metric pivotWeight m (pairT H m)) u v m
-    (pd_factor_matEq H m hSym hPos)
-  have h2 : Γ ⊢[PRAAx] _ := dotForm_congr_vec (matEq_refl (matMul L u m m one) m one)
-    (matMul_congr_left (matMul L v m m one) m m one (metric_eq_diagMat pivotWeight m (pairT H m)))
-  exact rationalEq_trans h1 h2
+  exact bilinearForm_cholesky_dot H L (diagMat m W) u v m (pd_factor_matEq H m hSym hPos)
 
 /-- **Metric Cauchy–Schwarz inequality and quadratic form nonnegativity**:
 for `symmetric H m` and `positivePivots H m`, `0 ≤ uᵀ H u`, `0 ≤ vᵀ H v`, and `(uᵀ H v)² ≤ (uᵀ H u)(vᵀ H v)`. -/
@@ -959,8 +917,7 @@ private theorem inv_diag_dotForm_eq_weightedDivSq (H u v m : PTm n)
   let D' := metric pivotWeight m' (pairT H' m')
   let W' := weightList pivotWeight m' (pairT H' m')
   have hDkk : Δ ⊢[PRAAx] rationalEq (cell D' k k) (entry W' k) :=
-    rationalEq_trans (matEq_at (metric_eq_diagMat pivotWeight m' (pairT H' m')) hk hk)
-      (rationalEq_of_eq (diagMat_diag m' W' k k hk hk (.eqRefl k)))
+    rationalEq_of_eq (diagMat_diag m' W' k k hk hk (.eqRefl k))
   have hDnz := nonzero_of_rationalEq (positive_nonzero (weight_at_positive H' m' k hPos hk)) hDkk
   have hInvEntry := (diagInvVec_at D' m' k hk).eqTrans
     (RationalDivision.reciprocal_rationalEq_congr hDnz hDkk)
