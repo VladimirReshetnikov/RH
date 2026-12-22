@@ -41,26 +41,6 @@ theorem prod_cross_cap (f g : PTm 2) (x N C E : PTm n)
     exact le_congr (step f (Syn.shift E)).eqSymm (step g (Syn.shift C)).eqSymm
       (Common.mul_le_mul (Prf.hyp1 (φ := P)) h.atBoundedStep)
 
-private theorem at_tail_index (N M K : PTm n) (P : Fm PTm (n + 1))
-    (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶ P))
-    (split : Γ ⊢[PRAAx] N ≐ M + K) :
-    (lt (var 0) (Syn.shift K) :: Γ.map Fm.shift) ⊢[PRAAx]
-      P.subst (Syn.repl (Syn.shift M + var 0)) := by
-  let j : PTm (n + 1) := var 0
-  let Δ := lt j (Syn.shift K) :: Γ.map Fm.shift
-  have e : Δ ⊢[PRAAx] Syn.shift N ≐ Syn.shift M + Syn.shift K := by
-    simpa only [Syn.shift, PTm.subst_add] using (Order.shift_eq split).wk
-  have hj : Δ ⊢[PRAAx] lt (Syn.shift M + j) (Syn.shift N) :=
-    le_congr (add_succ _ _) e.eqSymm (add_le_add_left (Syn.shift M) Prf.hyp0)
-  let index := Syn.shift M + j
-  have fixes (A : Fm PTm n) : A.shift.subst (Syn.repl index) = A.shift := by
-    simp only [Fm.shift, Fm.subst_subst]
-    rfl
-  have h := h.allOpen.subst (Syn.repl index)
-  simp only [List.map_map, Function.comp_def, fixes, Fm.subst_imp, subst_lt, Syn.subst_var,
-    Syn.repl_zero, subst_repl_shift] at h
-  exact .impE h.wk hj
-
 /-- Compare two products after singling out one factor from each. -/
 theorem prod_le_selected_ratio (f g : PTm 2) (x N i C E : PTm n)
     (hi : Γ ⊢[PRAAx] lt i N)
@@ -79,11 +59,17 @@ theorem prod_le_selected_ratio (f g : PTm 2) (x N i C E : PTm n)
   have shiftedPair : Syn.shift y = pairT (Syn.shift M) (Syn.shift x) := by
     simp only [y, Syn.shift, subst_pairT]
   have htail := prod_cross_cap (offB f) (offB g) y K C E (.allImpI (by
-    have h := at_tail_index N M K _ hcap split
-    simp only [subst_le, PTm.subst_mul, subst_inst2, Syn.subst_var, Syn.repl_zero, subst_repl_shift] at h
+    let Δ := lt (var 0) (Syn.shift K) :: Γ.map Fm.shift
+    have e : Δ ⊢[PRAAx] Syn.shift N ≐ Syn.shift M + Syn.shift K := by
+      simpa only [Syn.shift, PTm.subst_add] using (Order.shift_eq split).wk
+    have hj : Δ ⊢[PRAAx] lt (Syn.shift M + var 0) (Syn.shift N) :=
+      le_congr (add_succ _ _) e.eqSymm (add_le_add_left (Syn.shift M) Prf.hyp0)
+    have h := hcap.allOpenAt (Syn.shift M + var 0)
+    simp only [Fm.subst_imp, subst_lt, subst_le, PTm.subst_mul, subst_inst2, Syn.subst_var,
+      Syn.repl_zero, subst_repl_shift] at h
     rw [shiftedPair]
     exact le_congr (congrMul (.eqRefl _) (inst2_offB_pair f _ _ _).eqSymm)
-      (congrMul (.eqRefl _) (inst2_offB_pair g _ _ _).eqSymm) h))
+      (congrMul (.eqRefl _) (inst2_offB_pair g _ _ _).eqSymm) (h.wk.impE hj)))
   have exp : Γ ⊢[PRAAx] pred N ≐ i + K :=
     (congrPred (split.eqTrans (succ_add i K))).eqTrans (pred_succ _)
   have splitProduct (F : PTm 2) (B z : PTm n) : Γ ⊢[PRAAx]

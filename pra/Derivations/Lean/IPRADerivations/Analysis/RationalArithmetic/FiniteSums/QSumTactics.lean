@@ -310,7 +310,7 @@ theorem qsum_cut_tail_lt (f : PTm 2) {A N x : PTm n} (hAN : Γ ⊢[PRAAx] le A N
     (hz : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶ le (Syn.shift A) (var 0) ⟶
       inst2 f (var 0) (Syn.shift x) ≐ qzero)) :
     Γ ⊢[PRAAx] sum f N x ≐ sum f A x := by
-  refine qsum_cut_tail_offset f hAN (.allI (.impI ?_))
+  refine qsum_cut_tail_offset f hAN (.allImpI ?_)
   have hAN' : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift A) (Syn.shift N) := Order.shift_le hAN
   have hlt : lt (var 0) (Syn.shift (monus N A)) :: Γ.map Fm.shift ⊢[PRAAx]
       lt (Syn.shift A + var 0) (Syn.shift N) := by
@@ -327,11 +327,9 @@ theorem qsum_cut_tail_lt (f : PTm 2) {A N x : PTm n} (hAN : Γ ⊢[PRAAx] le A N
       lt (Syn.shift A + var 0) (Syn.shift N) ⟶
         le (Syn.shift A) (Syn.shift A + var 0) ⟶
           inst2 f (Syn.shift A + var 0) (Syn.shift x) ≐ qzero := by
-    have hs := hz.shift.allE (Syn.shift A + var 0)
-    simp only [Fm.subst_imp, Fm.subst_eq, subst_lt, subst_le,
-      subst_inst2, GaussianRationalHorner.subst_qzero, Syn.subst_var, Syn.up_zero,
-      Foundations.BoundedFormulas.subst_up_shift', Syn.inst_zero, Syn.subst_inst_shift] at hs
-    simpa only [Syn.shift] using hs
+    simpa only [Fm.subst_imp, Fm.subst_eq, subst_lt, subst_le, subst_inst2,
+      GaussianRationalHorner.subst_qzero, Syn.subst_var, Syn.repl_zero, subst_repl_shift] using
+      hz.allOpenAt (Syn.shift A + var 0)
   exact Prf.impE (Prf.impE hInst.wk hlt) hle
 
 theorem qsum_cut_head (f : PTm 2) (A B x : PTm n) (hz : Γ ⊢[PRAAx] zeroTerms f A x) :

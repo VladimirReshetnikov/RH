@@ -51,6 +51,9 @@ theorem subst_id (A : NFm n) : A.subst Syn.var = A := by
   | Q B ih => rw [subst_Q, up_var, ih]
   | D B ih => rw [subst_D, up_var, up_var, ih]
 
+theorem subst_repl_var (A : NFm (n + 1)) : A.subst (repl (Syn.var 0)) = A := by
+  rw [Syn.repl_var, subst_id]
+
 theorem subst_eq_self (A : NFm n) {σ : Fin n → Tm n} (h : ∀ i, σ i = Syn.var i) :
     A.subst σ = A :=
   (A.subst_ext h).trans A.subst_id

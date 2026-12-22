@@ -57,25 +57,6 @@ def principalBit (q J L H D : PTm n) : PTm n := bit (principalSyntax q J L H D) 
 /-- Run all nonprincipal rational vertex checks in a bounded primitive recursion. -/
 def nonprincipalBit (C q h J L H D : PTm n) : PTm n := bit (nonprincipalSyntax C q h J L H D) var
 
-private theorem move_first_bound (A : Fm PTm (n+1)) (B X : Fm PTm (n+2)) :
-    Γ ⊢[PRAAx] Fm.iff (.all (A ⟶ .all (B ⟶ X))) (.all (.all (A.shift ⟶ B ⟶ X))) := by
-  refine .andI (.impI (.allI (.allI (.impI (.impI ?_)))))
-    (.impI (.allI (.impI (.allI (.impI ?_)))))
-  · let F := Fm.all (A ⟶ .all (B ⟶ X))
-    have row := (Prf.hyp0 : F :: Γ ⊢[PRAAx] F).shift.allE (var 0)
-    rw [Fm.subst_up_succ_inst] at row
-    have col : B :: A.shift :: List.map Fm.shift (List.map Fm.shift (F :: Γ))
-        ⊢[PRAAx] (Fm.all (B ⟶ X)).shift := Prf.impE row.shift.wk.wk Prf.hyp1
-    have inst := col.allE (var 0)
-    rw [Fm.subst_up_succ_inst] at inst
-    exact .impE inst Prf.hyp0
-  · let F := Fm.all (Fm.all (A.shift ⟶ B ⟶ X))
-    have row := (Prf.hyp0 : F :: Γ ⊢[PRAAx] F).shift.allE (var 0)
-    rw [Fm.subst_up_succ_inst] at row
-    have col := row.shift.allE (var 0)
-    rw [Fm.subst_up_succ_inst] at col
-    exact Prf.impE (Prf.impE col.wk.wk Prf.hyp1) Prf.hyp0
-
 theorem verify_grid_syntax (q L H D : PTm n) (B : BFm (n+2)) :
     Γ ⊢[PRAAx] Fm.iff (bit (gridSyntax q L H D B) var ≐ one)
       (.all (.all (lt (var 1) (Syn.shift (Syn.shift (succ (num 4*denominatorT q L H D)))) ⟶
@@ -83,10 +64,10 @@ theorem verify_grid_syntax (q L H D : PTm n) (B : BFm (n+2)) :
         le (Syn.shift (Syn.shift (firstT q L H D))) (var 1) ⟶ formula B))) := by
   have compiled := bounded_reflection (Γ := Γ) (gridSyntax q L H D B) var
   rw [Fm.subst_id] at compiled
-  have bounds := move_first_bound (Γ := Γ)
+  have bounds := Prf.allImpAllIff (Ax := PRAAx) (Γ := Γ)
     (lt (var 0) (Syn.shift (succ (num 4*denominatorT q L H D))))
-    (lt (var 0) (Syn.shift (Syn.shift (succ (two*H*denominatorT q L H D)))))
-    (le (Syn.shift (Syn.shift (firstT q L H D))) (var 1) ⟶ formula B)
+    (lt (var 0) (Syn.shift (Syn.shift (succ (two*H*denominatorT q L H D)))) ⟶
+      le (Syn.shift (Syn.shift (firstT q L H D))) (var 1) ⟶ formula B)
   simp only [Fm.shift,subst_lt,Syn.shift,Syn.subst_var,Fin.succ_zero_eq_one] at bounds
   refine .andI (.impI (bounds.wk.iffMp (compiled.wk.iffMp Prf.hyp0)))
     (.impI (compiled.wk.iffMpr (bounds.wk.iffMpr Prf.hyp0)))

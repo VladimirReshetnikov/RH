@@ -257,13 +257,8 @@ private theorem nt_cross_of_rawDiagonal (f g : PR 2) (x y K : PTm n)
 private theorem nt_cross_of_all_sample_eq (f g : PR 2) (x y : PTm n)
     (hf : Γ ⊢[PRAAx] pointCN f x) (hg : Γ ⊢[PRAAx] pointCN g y)
     (h : Γ ⊢[PRAAx] .all (ap2 f (var 0) (Syn.shift x) ≐ ap2 g (var 0) (Syn.shift y))) :
-    Γ ⊢[PRAAx] crossEquivalent f g x y := by
-  refine cross_of_sample_eq f g x y hf hg ?_
-  have h1 := h.shift.allE (var 0)
-  simp only [Fm.subst_eq, subst_ap2, Syn.subst_var,
-    Syn.up_zero, Foundations.BoundedFormulas.subst_up_shift',
-    Syn.inst_zero, Syn.subst_inst_shift] at h1
-  simpa only [Syn.shift] using h1
+    Γ ⊢[PRAAx] crossEquivalent f g x y :=
+  cross_of_sample_eq f g x y hf hg h.allOpen
 
 theorem qnegative_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) :
     Γ ⊢[PRAAx] qnegative a ≐ qnegative b :=

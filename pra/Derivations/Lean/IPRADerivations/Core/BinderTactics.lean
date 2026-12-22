@@ -46,6 +46,20 @@ theorem hyp3 : θ :: χ :: ψ :: φ :: Γ ⊢[Ax] φ := hyp1.wk.wk
 theorem wk2 (h : Γ ⊢[Ax] φ) : χ :: ψ :: Γ ⊢[Ax] φ := h.wk.wk
 theorem wk3 (h : Γ ⊢[Ax] φ) : θ :: χ :: ψ :: Γ ⊢[Ax] φ := h.wk.wk.wk
 
+open scoped Fm
+
+/-- Exchange two premises inside a universal formula. -/
+theorem allSwapImp {P Q R : Fm T (n + 1)} (h : Γ ⊢[Ax] Fm.all (P ⟶ Q ⟶ R)) :
+    Γ ⊢[Ax] Fm.all (Q ⟶ P ⟶ R) :=
+  .allImpI (.impI ((h.allOpen.wk2.impE hyp0).impE hyp1))
+
+/-- An outer premise can be checked inside the second universal after shifting it. -/
+theorem allImpAllIff (A : Fm T (n + 1)) (R : Fm T (n + 2)) :
+    Γ ⊢[Ax] Fm.iff (.all (A ⟶ .all R)) (.all (.all (A.shift ⟶ R))) := by
+  refine .andI (.impI (.allI (.allImpI ?_))) (.impI (.allImpI (.allI ?_)))
+  · exact (hyp0 (Ax := Ax) (Γ := Γ) (φ := .all (A ⟶ .all R))).allImpOpen.allOpen
+  · exact (hyp0 (Ax := Ax) (Γ := Γ) (φ := .all (.all (A.shift ⟶ R)))).allOpen.allImpOpen
+
 end Structural
 
 end LeanProofs.ConciseIPRA.Prf

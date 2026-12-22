@@ -45,33 +45,21 @@ theorem repl_repl (φ : Fm PTm (n+1)) (s t : PTm (n+1)) :
   cases i using Fin.cases <;> simp
 
 theorem shifted_inst (φ : Fm PTm (n+1)) (t : PTm (n+1)) :
-    (φ.subst (Syn.up (fun i => var i.succ))).subst (Syn.inst t) = φ.subst (repl t) := by
-  rw [Fm.subst_subst]
-  congr 1
-  funext i
-  cases i using Fin.cases <;> simp [Syn.shift]
+    (φ.subst (Syn.up (fun i => var i.succ))).subst (Syn.inst t) = φ.subst (repl t) :=
+  Fm.subst_dummy_up_inst φ t
 
-theorem repl_identity (φ : Fm PTm (n+1)) : φ.subst (repl (var 0)) = φ := by
-  have e : (repl (var 0) : Fin (n+1) → PTm (n+1)) = var := by
-    funext i
-    cases i using Fin.cases <;> simp
-  rw [e,Fm.subst_id]
+theorem repl_identity (φ : Fm PTm (n+1)) : φ.subst (repl (var 0)) = φ :=
+  Fm.subst_repl_var φ
 
 theorem inst_congr (φ : Fm PTm (n+1)) {a b : PTm n}
     (h : Γ ⊢[PRAAx] a ≐ b) (ha : Γ ⊢[PRAAx] φ.subst (Syn.inst a)) : Γ ⊢[PRAAx]
     φ.subst (Syn.inst b) :=
-  .eqSubst φ (Syn.inst a) (Syn.inst b) (fun i => by
-    cases i using Fin.cases
-    · exact h
-    · exact .eqRefl _) ha
+  Prf.eqSubst1 φ h ha
 
 theorem repl_congr (φ : Fm PTm (n+1)) {Δ : List (Fm PTm (n+1))} {a b : PTm (n+1)}
     (h : Δ ⊢[PRAAx] a ≐ b) (ha : Δ ⊢[PRAAx] φ.subst (repl a)) : Δ ⊢[PRAAx]
     φ.subst (repl b) :=
-  .eqSubst φ (repl a) (repl b) (fun i => by
-    cases i using Fin.cases
-    · exact h
-    · exact .eqRefl _) ha
+  .eqSubst φ (repl a) (repl b) (fun i => Fin.cases h (fun _ => .eqRefl _) i) ha
 
 theorem reverse_le (N j : PTm n) (hj : Γ ⊢[PRAAx] le j N) : Γ ⊢[PRAAx] le (monus N j) N :=
   le_of_eq_add ((eq_add_of_le hj).eqTrans (add_comm _ _))
@@ -118,9 +106,8 @@ theorem reverse_induction (A : BFm (n+1)) (N : PTm n)
       repl_congr (formula A) (reverse_successor (Syn.shift N) (var 0) range).eqSymm previous
     have shifted : Γ.map Fm.shift ⊢[PRAAx]
         lt r (Syn.shift N) ⟶ (formula A).subst (repl (succ r)) ⟶ (formula A).subst (repl r) := by
-      simpa only [localStep,Fm.shift,Fm.subst_all,shifted_inst,Fm.subst_imp,subst_lt,
-        Syn.subst_var,Syn.up_zero,Syn.inst_zero,shifted_shift_inst,
-        Syn.repl_zero,subst_repl_shift,repl_repl,ConciseIPRA.PTm.subst_succ] using hStep.shift.allE r
+      simpa only [Fm.subst_imp, subst_lt, Syn.subst_var, Syn.repl_zero, subst_repl_shift,
+        repl_repl, ConciseIPRA.PTm.subst_succ] using hStep.allOpenAt r
     exact .impE (.impE shifted.wk.wk (reverse_strict (Syn.shift N) (var 0) range)) successor
 
 theorem backward_induction (A : BFm (n+1)) (N : PTm n)
@@ -132,10 +119,8 @@ theorem backward_induction (A : BFm (n+1)) (N : PTm n)
   have atReverse : Γ.map Fm.shift ⊢[PRAAx]
       le (monus (Syn.shift N) (var 0)) (Syn.shift N) ⟶
         (formula A).subst (repl (monus (Syn.shift N) (monus (Syn.shift N) (var 0)))) := by
-    simpa only [Fm.shift,Fm.subst_all,shifted_inst,reverse_formula,Fm.subst_imp,
-      subst_le,Syn.subst_var,Syn.up_zero,Syn.inst_zero,shifted_shift_inst,
-      Syn.repl_zero,subst_repl_shift,repl_repl,PTm.subst_monus] using
-      reversed.shift.allE (monus (Syn.shift N) (var 0))
+    simpa only [reverse_formula, Fm.subst_imp, subst_le, Syn.subst_var, Syn.repl_zero,
+      subst_repl_shift, repl_repl, PTm.subst_monus] using reversed.allOpenAt (monus (Syn.shift N) (var 0))
   have actual := Prf.impE atReverse.wk (reverse_le (Syn.shift N) (var 0) range)
   have recovered := repl_congr (formula A) (reverse_complement (Syn.shift N) (var 0) range) actual
   simpa only [repl_identity] using recovered

@@ -1301,8 +1301,7 @@ private theorem cpra_of_models_nil {n : ℕ} {φ : Fm PTm n}
   | succ n ih =>
     have hall : ([] : List (Fm PTm n)) ⊢[CPRAAx] Fm.all φ :=
       ih fun M e x => h M (Fin.cases x e)
-    have h' := Prf.allE (Syn.var 0) hall.shift
-    simpa only [List.map_nil, Fm.subst_up_succ_inst] using h'
+    exact hall.allOpen
 
 /-- Open-context completeness of classical `PRA` with respect to countable `PRAModel`s. -/
 theorem cpra_of_models_open {n : ℕ} {Γ : List (Fm PTm n)} {φ : Fm PTm n}

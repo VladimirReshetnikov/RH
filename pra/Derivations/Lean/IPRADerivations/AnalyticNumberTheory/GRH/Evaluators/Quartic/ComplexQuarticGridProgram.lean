@@ -32,18 +32,10 @@ private def primeSyntax (p : PTm n) : BFm n :=
 
 private theorem guard_prime (p : PTm n) : Γ ⊢[PRAAx] Fm.iff (formula (primeSyntax p)) (Primes.prime p) := by
   refine .andI (.impI ?_) (.impI ?_)
-  · refine .andI Prf.hyp0.andE₁ (.allI (.impI (.impI ?_)))
-    let a := formula (primeSyntax p)
-    have h := (Prf.hyp0 : a :: Γ ⊢[PRAAx] a).andE₂
-    have inst := h.shift.allE (var 0)
-    rw [Fm.subst_up_succ_inst] at inst
-    exact .impE (.impE inst.wk.wk Prf.hyp0) Prf.hyp1
-  · refine .andI Prf.hyp0.andE₁ (.allI (.impI (.impI ?_)))
-    let a := Primes.prime p
-    have h := (Prf.hyp0 : a :: Γ ⊢[PRAAx] a).andE₂
-    have inst := h.shift.allE (var 0)
-    rw [Fm.subst_up_succ_inst] at inst
-    exact .impE (.impE inst.wk.wk Prf.hyp0) Prf.hyp1
+  · have h : formula (primeSyntax p) :: Γ ⊢[PRAAx] formula (primeSyntax p) := .hyp0
+    exact .andI h.andE₁ h.andE₂.allSwapImp
+  · have h : Primes.prime p :: Γ ⊢[PRAAx] Primes.prime p := .hyp0
+    exact .andI h.andE₁ h.andE₂.allSwapImp
 
 /-- Bounded syntax for the original unchanged center guard. -/
 def centerSyntax (t m a b j y S H D : PTm n) : BFm n :=

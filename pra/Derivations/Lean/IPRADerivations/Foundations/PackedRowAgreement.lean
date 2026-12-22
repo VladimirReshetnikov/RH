@@ -18,15 +18,12 @@ theorem onRows_at (ok : Ξ ⊢[PRAAx] onRows K N x P) (j : PTm (n+1)) :
     Ξ.map Fm.shift ⊢[PRAAx] lt j (Syn.shift N) ⟶ neg (inst2 K j (Syn.shift x) ≐ zero) ⟶
       P.subst (replaceIndex j) := by
   unfold onRows at ok
-  have h := ok.shift.allE j
-  have e : (fun i : Fin (n+1) => Syn.subst (Syn.inst j)
-      (Syn.up (fun i : Fin n => (var i.succ : PTm (n+1))) i)) = replaceIndex j := by
+  have index : Syn.repl j = replaceIndex j := by
     funext i
     cases i using Fin.cases <;> rfl
-  simp only [Fm.subst_subst,e,Fm.subst_imp,subst_lt,subst_neg,Fm.subst_eq,subst_inst2,
-    Syn.subst_var,PTm.subst_zero,Syn.up_zero,Syn.inst_zero,
-    BoundedFormulas.subst_up_shift',Syn.subst_inst_shift] at h
-  exact h
+  rw [← index]
+  simpa only [Fm.subst_imp, subst_lt, subst_neg, Fm.subst_eq, subst_inst2,
+    Syn.subst_var, PTm.subst_zero, Syn.repl_zero, subst_repl_shift] using ok.allOpenAt j
 
 theorem onRows_match (key : PTm (n+1)) (ok : Ξ ⊢[PRAAx] onRows K N x P)
     (f : ∀ {Θ : List (Fm PTm (n+1))},

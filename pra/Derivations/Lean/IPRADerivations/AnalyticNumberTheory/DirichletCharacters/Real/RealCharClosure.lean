@@ -76,13 +76,10 @@ theorem rcc_allE2 {φ : Fm PTm (k + 2)} (h : Γ ⊢[PRAAx] Fm.all (Fm.all φ)) (
   simpa only [List.map_map, Function.comp_def, fixes] using h.allOpen.allOpen.subst (rccσ x y)
 
 /-- `∀x φ` gives `φ[0 := x]` in the shifted context, for a term `x` that may mention the new variable
-(as `PowerDivisorGrowth.allE_shift`). -/
+(by `Prf.allOpenAt`). -/
 theorem rcc_allE1 {φ : Fm PTm (k + 1)} (h : Γ ⊢[PRAAx] Fm.all φ) (x : PTm (k + 1)) :
-    Γ.map Fm.shift ⊢[PRAAx] φ.subst (Syn.repl x) := by
-  have fixes (A : Fm PTm k) : A.shift.subst (Syn.repl x) = A.shift := by
-    simp only [Fm.shift, Fm.subst_subst]
-    rfl
-  simpa only [List.map_map, Function.comp_def, fixes] using h.allOpen.subst (Syn.repl x)
+    Γ.map Fm.shift ⊢[PRAAx] φ.subst (Syn.repl x) :=
+  h.allOpenAt x
 
 /-- A shared multiplicativity hypothesis (`w = a b + a' b'` at `x y mod q`), opened at two terms `x`, `y` of the
 doubly shifted context. -/
@@ -109,7 +106,7 @@ theorem rcc_bound_hyp_at (a b : PTm 2) {q t : PTm k}
     (x : PTm (k + 1)) :
     Γ.map Fm.shift ⊢[PRAAx] lt x (Syn.shift q) ⟶
       le (inst2 a x (Syn.shift t) + inst2 b x (Syn.shift t)) (succ zero) := by
-  have h := rcc_allE1 hb x
+  have h := hb.allOpenAt x
   simpa only [Fm.subst_imp, subst_lt, subst_le, subst_inst2, PTm.subst_add, ConciseIPRA.PTm.subst_succ,
     ConciseIPRA.PTm.subst_zero, Syn.subst_var, Syn.repl_zero, subst_repl_shift] using h
 

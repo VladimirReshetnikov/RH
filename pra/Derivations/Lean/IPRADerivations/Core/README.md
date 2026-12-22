@@ -22,6 +22,19 @@ Both tactics accept an optional proof that `P` is quantifier-free and a
 list of substitution rules. Write `only [rules]` to rewrite the predicate
 first, before the standard substitutions simplify its arguments.
 
+## Opening a universal hypothesis
+
+If `h` proves `∀ i, P i` in `Γ`, use `h.allOpen` for `P i` in `Γ.map Fm.shift`.
+Use `h.allOpenAt t` when the argument can involve the fresh variable,
+for example `h.allOpenAt (succ (var 0))`. Its conclusion is
+`P.subst (Syn.repl t)`. Simplifying with `Syn.repl_zero` and
+`subst_repl_shift` replaces the index while preserving shifted parameters.
+The [backward induction proof](../Foundations/BoundedSyntaxBackwardInduction.lean)
+uses this rule to read its step at a reversed index.
+
+When the argument already lives in `Γ` and the conclusion should stay
+there, `h.allE t` instantiates the same universal without opening a new scope.
+
 ## Using a universally quantified implication
 
 For a goal of the form `∀ i, P i → Q i`, `refine .allImpI ?_` leaves
@@ -31,7 +44,7 @@ proves `R i`. The [scaled sum inequalities](ScaledSumOrder.lean) use
 this pair to compare summands at the same index.
 
 For an implication with no quantifier, `h.impOpen` uses the newest
-hypothesis as its premise. All three rules are
+hypothesis as its premise. The rules above are
 [derived in natural deduction](../../../../ConciseIPRA/Lean/ConciseIPRA/Deduction.lean)
 and work over any theory.
 

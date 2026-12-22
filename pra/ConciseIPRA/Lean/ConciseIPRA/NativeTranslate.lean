@@ -61,9 +61,6 @@ theorem map_ofFm_shift (Γ : List (Fm Tm n)) :
   | nil => rfl
   | cons φ Γ ih => simp only [List.map_cons, ih, ofFm_shift]
 
-theorem subst_repl_var (B : NFm (n + 1)) : B.subst (repl (Syn.var 0)) = B :=
-  B.subst_eq_self fun i => by refine Fin.cases ?_ (fun j => ?_) i <;> simp
-
 end NFm
 
 namespace NPrf

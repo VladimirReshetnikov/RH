@@ -78,7 +78,7 @@ The following modules in `Core/` were added after the main table above:
 | Module | Role |
 |---|---|
 | [`Core/AlgebraTactics`](AlgebraTactics.lean) | Proof-producing algebraic simplification and ring tactics in iPRA. |
-| [`Core/BinderTactics`](BinderTactics.lean) | Automation for pushing substitutions and hypotheses across binders. |
+| [`Core/BinderTactics`](BinderTactics.lean) | Automation for pushing substitutions and hypotheses across binders. `Prf.allSwapImp` exchanges the two premises of a universal implication. `Prf.allImpAllIff` moves a premise through a second universal binder. |
 | [`Core/BlockRepeat`](BlockRepeat.lean) | Repeated-block summation and indexing lemmas. |
 | [`Core/EvalTactics`](EvalTactics.lean) | Numeral and ground-term evaluation tactics. |
 | [`Core/InductTactics`](InductTactics.lean) | Quantifier-free induction automation helpers. |

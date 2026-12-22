@@ -145,7 +145,7 @@ theorem subst_repl_up (A : NFm (n + 1)) (d : Tm (n + 1)) (σ : Fin n → Tm m) :
   · rw [repl_succ, Syn.subst_var, up_succ, Syn.subst_repl_shift]
 
 theorem subst_repl_var0 (A : NFm (n + 1)) : A.subst (repl (Syn.var 0)) = A :=
-  A.subst_eq_self fun i => by refine Fin.cases ?_ (fun j => ?_) i <;> simp
+  A.subst_repl_var
 
 end NFm
 

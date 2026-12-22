@@ -47,12 +47,6 @@ variable {T : ℕ → Type} [Syn T]
 theorem subst_QF {φ : Fm T n} (h : φ.QF) (σ : Fin n → T m) : (φ.subst σ).QF := by
   induction φ generalizing m <;> simp_all [Fm.QF]
 
-/-- Instantiating a variable that was weakened under one binder. -/
-theorem subst_dummy_up_inst (φ : Fm T (n + 1)) (s : T (n + 1)) :
-    (φ.subst (up fun i => var i.succ)).subst (inst s) = φ.subst (repl s) := by
-  rw [Fm.subst_subst]
-  exact congrArg φ.subst (funext fun i => by refine Fin.cases ?_ (fun j => ?_) i <;> simp)
-
 end Fm
 
 namespace Teq
@@ -86,12 +80,8 @@ theorem closure_of_progress (hφ : φ.QF) :
 /-- A formula that holds everywhere is progressive. -/
 theorem progress_of_all :
     Γ ⊢[TeqAx] Fm.all φ ⟶ Fm.all (φ ⟶ φ.subst (repl (Tm.succ (var 0)))) := by
-  refine .impI (.allI (.impI ?_))
-  have h : φ :: (Fm.all φ :: Γ).map Fm.shift ⊢[TeqAx]
-      Fm.all (φ.subst (up fun i => var i.succ)) :=
-    .hyp (List.mem_cons_of_mem _ (List.mem_map_of_mem (f := Fm.shift) List.mem_cons_self))
-  have h' := Prf.allE (Tm.succ (var 0)) h
-  rwa [Fm.subst_dummy_up_inst] at h'
+  refine .impI (.allImpI ?_)
+  exact ((Prf.hyp0 (Γ := Γ) (φ := Fm.all φ)).allOpenAt (Tm.succ (var 0))).wk
 
 /-- **The closure criterion.**  The conditional and the progressive closure of
 a quantifier-free formula agree exactly when a false base gives progress. -/

@@ -89,14 +89,8 @@ theorem subst_cons_shift (t : PTm (n + 1)) (s : PTm n) :
 
 /-- `∀x φ` gives `φ[0 := t]` in the shifted context, for any term `t` (which may mention `var 0`). -/
 theorem allE_shift {φ : Fm PTm (n + 1)} (h : Γ ⊢[PRAAx] Fm.all φ) (t : PTm (n + 1)) :
-    (Γ.map Fm.shift) ⊢[PRAAx] φ.subst (Fin.cases t (fun j => var j.succ)) := by
-  have b := Prf.allE t h.shift
-  have e : (φ.subst (up (fun i => var i.succ))).subst (Syn.inst t) = φ.subst (Fin.cases t (fun j => var j.succ)) := by
-    rw [Fm.subst_subst]
-    congr 1
-    funext i
-    refine Fin.cases ?_ (fun j => ?_) i <;> simp
-  rwa [e] at b
+    (Γ.map Fm.shift) ⊢[PRAAx] φ.subst (Fin.cases t (fun j => var j.succ)) :=
+  h.allOpenAt t
 
 /-- The prefix `A(M, y)` as a body. -/
 def AB (a : PTm 2) : PTm 2 := ap2 (sumF (shiftBody a)) (var 0) (var 1)

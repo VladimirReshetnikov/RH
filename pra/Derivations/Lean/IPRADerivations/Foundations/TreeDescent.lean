@@ -53,18 +53,16 @@ theorem anc_succ (v j y : PTm n) : Γ ⊢[PRAAx] anc par v (succ j) y ≐ inst2 
 /-- A universal hypothesis of `Γ`, instantiated at a term of the shifted context. -/
 theorem inst_shifted {P : Fm PTm (n + 1)} (h : Γ ⊢[PRAAx] Fm.all P) (u : PTm (n + 1)) :
     Γ.map Fm.shift ⊢[PRAAx] P.subst (fun i => Syn.subst (Syn.inst u) (Syn.up (fun i => Syn.var i.succ) i)) := by
-  have a := Prf.allE u h.shift
-  rw [Fm.subst_subst] at a
-  exact a
+  rw [Syn.inst_comp_up_succ]
+  exact h.allOpenAt u
 
 theorem sub_shift (u : PTm (n + 1)) (y : PTm n) :
     Syn.subst (fun i => Syn.subst (Syn.inst u) (Syn.up (fun i => Syn.var i.succ) i)) (Syn.shift y) = Syn.shift y := by
-  rw [show Syn.shift y = Syn.subst (fun i => Syn.var i.succ) y from rfl, Syn.subst_subst]
-  congr 1
+  rw [Syn.inst_comp_up_succ, subst_repl_shift]
 
 theorem sub_zero' (u : PTm (n + 1)) :
-    (fun i => Syn.subst (Syn.inst u) (Syn.up (fun i => Syn.var i.succ) i)) (0 : Fin (n + 1)) = u := by
-  simp
+    (fun i => Syn.subst (Syn.inst u) (Syn.up (fun i => Syn.var i.succ) i)) (0 : Fin (n + 1)) = u :=
+  rfl
 
 /-- The descent step, at `j + 1 ≤ dep v`. -/
 theorem descent_step {v j y : PTm n}

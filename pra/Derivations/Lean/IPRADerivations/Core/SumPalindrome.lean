@@ -82,10 +82,9 @@ theorem sum_palindrome (t : PTm 2) (N x : PTm n)
         lt (monus (half (Syn.shift N)) (succ (var 0))) (Syn.shift N) ⟶
           (inst2 t (monus (Syn.shift N) (succ (monus (half (Syn.shift N)) (succ (var 0))))) (Syn.shift x) ≐
             inst2 t (monus (half (Syn.shift N)) (succ (var 0))) (Syn.shift x)) := by
-      have a := Prf.allE (monus (half (Syn.shift N)) (succ (var 0))) hs.shift
-      simp only [Fm.shift, Fm.subst_all, Fm.subst_imp, Fm.subst_eq, subst_lt, subst_inst2, PTm.subst_monus,
-        ConciseIPRA.PTm.subst_succ, Syn.subst_var, Syn.up_zero, Syn.inst_zero, subst_up_shift_pal,
-        Syn.subst_inst_shift] at a
+      have a := hs.allOpenAt (monus (half (Syn.shift N)) (succ (var 0)))
+      simp only [Fm.subst_imp, Fm.subst_eq, subst_lt, subst_inst2, PTm.subst_monus,
+        ConciseIPRA.PTm.subst_succ, Syn.subst_var, Syn.repl_zero, subst_repl_shift] at a
       exact a.wk
     refine (congrInst2 t (congrAdd (fst_pair _ _) (.eqRefl _)) (snd_pair _ _)).eqTrans
       ((pal_pt t Prf.hyp0 hsym).eqTrans ?_)

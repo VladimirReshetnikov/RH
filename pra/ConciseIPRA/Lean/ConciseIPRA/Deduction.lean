@@ -73,11 +73,8 @@ theorem map_shift_subst (Γ : List (Fm T n)) (σ : Fin n → T m) :
 
 /-- Opening a binder and instantiating it by its own variable is the identity. -/
 theorem subst_up_succ_inst (φ : Fm T (n + 1)) :
-    (φ.subst (up (fun i => var i.succ))).subst (inst (var 0)) = φ := by
-  have e : (fun i => Syn.subst (inst (var 0 : T (n + 1)))
-      (up (fun j : Fin n => (var j.succ : T (n + 1))) i)) = var := by
-    refine funext (Fin.cases ?_ fun j => ?_) <;> simp
-  rw [Fm.subst_subst, e, Fm.subst_id]
+    (φ.subst (up (fun i => var i.succ))).subst (inst (var 0)) = φ :=
+  (subst_dummy_up_inst φ (var 0)).trans (subst_repl_var φ)
 
 end Fm
 
@@ -165,10 +162,15 @@ theorem impTrans (h₁ : Γ ⊢[Ax] φ ⟶ ψ) (h₂ : Γ ⊢[Ax] ψ ⟶ χ) : �
 theorem axm (h : Ax n φ) : Γ ⊢[Ax] φ := by
   simpa only [Fm.subst_id] using Prf.ax (Γ := Γ) h var
 
+/-- Instantiate a universal hypothesis in the extended context, keeping the new variable in scope. -/
+theorem allOpenAt {φ : Fm T (n + 1)} (h : Γ ⊢[Ax] Fm.all φ) (t : T (n + 1)) :
+    Γ.map Fm.shift ⊢[Ax] φ.subst (repl t) := by
+  have h' := Prf.allE t h.shift
+  rwa [Fm.subst_dummy_up_inst] at h'
+
 /-- Universal elimination onto the bound variable itself. -/
 theorem allOpen {φ : Fm T (n + 1)} (h : Γ ⊢[Ax] Fm.all φ) : Γ.map Fm.shift ⊢[Ax] φ := by
-  have h' := Prf.allE (var 0) h.shift
-  rwa [Fm.subst_up_succ_inst] at h'
+  simpa only [Fm.subst_repl_var] using h.allOpenAt (var 0)
 
 /-- Prove the conclusion of an implication under its premise. -/
 theorem impOpen (h : Γ ⊢[Ax] φ ⟶ ψ) : φ :: Γ ⊢[Ax] ψ :=

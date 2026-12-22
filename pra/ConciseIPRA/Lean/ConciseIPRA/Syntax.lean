@@ -70,6 +70,9 @@ def repl (s : T (n + 1)) : Fin (n + 1) → T (n + 1) := Fin.cases s (fun i => va
 
 @[simp] theorem inst_one (t : T (n + 1)) : inst t 1 = var 0 := inst_succ t 0
 
+theorem repl_var : repl (var 0 : T (n + 1)) = var := by
+  refine funext (Fin.cases ?_ fun j => ?_) <;> simp
+
 theorem up_var : up (var : Fin n → T n) = var := by
   refine funext (Fin.cases ?_ fun j => ?_) <;> simp
 
@@ -97,6 +100,11 @@ theorem up_comp (σ : Fin n → T m) (τ : Fin m → T k) :
 
 theorem inst_comp_up (σ : Fin n → T m) (t : T n) :
     (fun i => subst (inst (subst σ t)) (up σ i)) = fun i => subst σ (inst t i) := by
+  refine funext (Fin.cases ?_ fun j => ?_) <;> simp
+
+/-- After weakening under a binder, instantiation fixes the original free variables. -/
+theorem inst_comp_up_succ (t : T (n + 1)) :
+    (fun i => subst (inst t) (up (fun j : Fin n => (var j.succ : T (n + 1))) i)) = repl t := by
   refine funext (Fin.cases ?_ fun j => ?_) <;> simp
 
 end Syn
@@ -169,6 +177,14 @@ theorem subst_subst (φ : Fm T n) :
     ∀ {m k : ℕ} (σ : Fin n → T m) (τ : Fin m → T k),
       (φ.subst σ).subst τ = φ.subst (fun i => Syn.subst τ (σ i)) := by
   induction φ <;> intro m k σ τ <;> simp_all [Syn.subst_subst, up_comp]
+
+/-- Instantiating a variable that was weakened under one binder. -/
+theorem subst_dummy_up_inst (φ : Fm T (n + 1)) (s : T (n + 1)) :
+    (φ.subst (up fun i => var i.succ)).subst (inst s) = φ.subst (repl s) := by
+  rw [subst_subst, Syn.inst_comp_up_succ]
+
+theorem subst_repl_var (φ : Fm T (n + 1)) : φ.subst (repl (var 0)) = φ := by
+  rw [Syn.repl_var, subst_id]
 
 theorem shift_subst (φ : Fm T n) (σ : Fin n → T m) :
     (φ.subst σ).shift = φ.subst (fun i => Syn.shift (σ i)) := by

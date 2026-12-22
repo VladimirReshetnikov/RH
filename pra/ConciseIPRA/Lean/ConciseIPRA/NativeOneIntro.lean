@@ -63,9 +63,6 @@ theorem start_iter (B : NFm (n + 2)) (c a : Tm n) (h : Tm (n + 1)) :
     start B (iter c a h) = zero :=
   start_of_not fun h' => by cases h'.2
 
-theorem subst_repl_var (A : NFm (n + 1)) : A.subst (repl (Syn.var 0)) = A :=
-  A.subst_eq_self fun i => by refine Fin.cases ?_ (fun j => ?_) i <;> simp
-
 /-- The substitution `y ↦ u`, `x ↦ s`, and two new variables below the rest. -/
 def rho (s u : Tm (n + 2)) : Fin (n + 2) → Tm (n + 2) :=
   Fin.cases u (Fin.cases s (fun i => Syn.var i.succ.succ))

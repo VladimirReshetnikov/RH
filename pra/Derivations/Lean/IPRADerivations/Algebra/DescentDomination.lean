@@ -114,10 +114,10 @@ theorem geo_dom_up (T : PTm 2) (K V x : PTm n)
   have e₁ : Syn.shift (pairT K x) = pairT (Syn.shift K) (Syn.shift x) := by simp [Syn.shift]
   rw [e₁, inst2_rflBody]
   have hv : (lt (var 0) (Syn.shift K) :: Γ.map Fm.shift) ⊢[PRAAx] lt (var 0) (Syn.shift K) := Prf.hyp0
-  have a := Prf.allE (monus (Syn.shift K) (succ (var 0))) h.shift
-  simp only [Fm.shift, Fm.subst_all, Fm.subst_imp, Fm.subst_eq, subst_le, subst_lt, subst_inst2, subst_ap2,
-    PTm.subst_mul, PTm.subst_monus, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, Syn.subst_var,
-    Syn.up_zero, Syn.inst_zero, subst_up_shift_pal, Syn.subst_inst_shift] at a
+  have a := h.allOpenAt (monus (Syn.shift K) (succ (var 0)))
+  simp only [Fm.subst_imp, subst_le, subst_lt, subst_inst2, subst_ap2, PTm.subst_mul,
+    ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, Syn.subst_var,
+    Syn.repl_zero, subst_repl_shift] at a
   have hh := Prf.impE a.wk (lt_rfl hv)
   refine le_congr (congrMul (congrAp2 powF (monus_pred hv).eqSymm (.eqRefl four))
     (congrInst2 T (congrMonus (fst_pair _ _) (.eqRefl _)).eqSymm (snd_pair _ _).eqSymm)) (.eqRefl _) hh

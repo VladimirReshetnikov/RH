@@ -39,7 +39,7 @@ namespace NFm
 /-- Instantiating a variable that was weakened under one binder. -/
 theorem subst_dummy_up_inst (B : NFm (n + 1)) (s : Tm (n + 1)) :
     (B.subst (up (fun i => Syn.var i.succ))).subst (inst s) = B.subst (repl s) :=
-  B.subst_comp fun i => by refine Fin.cases ?_ (fun j => ?_) i <;> simp
+  B.subst_comp (congrFun (Syn.inst_comp_up_succ s))
 
 theorem shift_subst_inst (B : NFm (n + 1)) (t : Tm n) :
     (B.subst (inst t)).shift = B.subst (repl (Syn.shift t)) :=

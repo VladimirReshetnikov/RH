@@ -41,15 +41,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- `Γ ⊢ ∀ j, φ(j)` gives `Γ.map shift ⊢ φ(t)` for every term `t` of the extended context. -/
 theorem allE_under {φ : Fm PTm (n + 1)} (H : Γ ⊢[PRAAx] Fm.all φ) (t : PTm (n + 1)) :
-    (Γ.map Fm.shift) ⊢[PRAAx] φ.subst (Syn.repl t) := by
-  have h := H.allOpen.subst (Syn.repl t)
-  have e : (Γ.map Fm.shift).map (fun ψ => ψ.subst (Syn.repl t)) = Γ.map Fm.shift := by
-    rw [List.map_map]
-    refine List.map_congr_left fun ψ _ => ?_
-    show (Fm.shift ψ).subst (Syn.repl t) = Fm.shift ψ
-    rw [Fm.subst_shift]
-    simp [Fm.shift, Syn.repl_succ]
-  rwa [e] at h
+    (Γ.map Fm.shift) ⊢[PRAAx] φ.subst (Syn.repl t) :=
+  H.allOpenAt t
 
 theorem subst_up_shift (t : PTm n) :
     Syn.subst (Syn.up fun i : Fin n => (Syn.var i.succ : PTm (n + 1))) (Syn.shift t) =
@@ -122,7 +115,7 @@ theorem block_cancel {M x : PTm n} (B : PTm n) (H : Γ ⊢[PRAAx] antiF p q M x)
     refine sum_pair_congr (offB (offB p)) (offB p) (offB (offB q)) (offB q) ?_
     ipra_enter [_hi]
     exact block_point p q (by
-      have h' := allE_under H (Syn.shift B + var 0)
+      have h' := H.allOpenAt (Syn.shift B + var 0)
       simp [subst_repl_shift, Syn.repl_zero] at h'
       exact h'.wk)
   ipra_sum_split
