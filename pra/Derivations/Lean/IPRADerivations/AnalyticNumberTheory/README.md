@@ -28,7 +28,8 @@ This directory contains **12,433 Lean modules** on 22 December 2026, covering an
 [Quadratic orthogonality](ModularArithmetic/QuadraticOrthogonality.lean) counts
 both signs modulo an odd prime `p`. The [weighted window bound](DirichletCharacters/QuadraticCharacterWindows.lean)
 uses this count to give the error `⌊p/2⌋ · G(s)` for a window starting at `s`
-with nonincreasing weights `G`.
+with nonincreasing weights `G`. A principal twist of positive coprime
+modulus `Q` multiplies the count by `φ(Q)`.
 [Legendre correlation](ModularArithmetic/LegendreCorrelation.lean)
 computes the complete correlation of two shifts.
 

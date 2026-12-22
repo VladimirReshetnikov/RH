@@ -38,6 +38,13 @@ splits a complete sum of `f(k mod m) · g(k mod N)` into two sums when
 use an indicator for the first factor. Each residue class then contributes
 one complete sum of the other factor.
 
+For a quadratic character modulo an odd prime `d` twisted by the
+principal character modulo a coprime `Q ≥ 1`, the two signs each
+occur `⌊d/2⌋ · φ(Q)` times per period. This count bounds the
+[truncation error](Arithmetic/TwistTail.lean) after multiplication
+by the first omitted weight. The [residual certificate](Arithmetic/TwistCertifiedLower.lean)
+uses the same factor.
+
 The [residue decoder](../../ModularArithmetic/CrtResidueDecode.lean)
 reconstructs the summation index from its two residues. For three
 coordinates, [reassociation](../../ModularArithmetic/CrtResidueAssociated.lean)

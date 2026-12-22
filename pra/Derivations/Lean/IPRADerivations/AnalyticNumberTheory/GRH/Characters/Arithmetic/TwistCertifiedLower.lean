@@ -1,46 +1,23 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Certificates.Reports.CertifiedLowerBound
+import IPRADerivations.Foundations.NaturalDistance
+import IPRADerivations.AnalyticNumberTheory.GRH.Certificates.Reports.CertificateTest
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.TwistTail
 
 /-!
-# GRH in iPRA, step 72: a passing certificate for the twisted vector
+# Certified lower bounds for the principal twist
 
-The auxiliary twist of the translation report (`chapters/disks.tex`, `dsk:group-twist`) is certified with the
-`φ(Q)`-dimensional twisted vector `U^κ_N = (twTabPB rwG, twTabMB rwG)` of `GRH/Characters/Arithmetic/TwistVector`, read at
-`twPar N Q y d` with the evaluator weights `w_n = rootWeight K a b n` (`Analysis/Exponential/RationalPowers/RootWeight.rwG`,
-`y = ⟨K, ⟨a, b⟩⟩`). At the principal character modulo `Q` (`χ⁺ = gaUnitB`, `χ⁻ = 0`, `t = Q`) its evaluation is
-the weighted `κ·χ₀` series (`tw_eval_principal_pos/neg`; no regularization), and `GRH/Characters/Arithmetic/TwistTail.twist_eval_cauchy`
-bounds the change from `N` to `M ≥ N` by `2dQ · w_{N+1}`. This module mirrors
-`GRH/Certificates/Reports/CertifiedLowerBound.quad_certified_lower` (step 70): for an arbitrary signed certificate `V = (vp, vm)` with
-parameter `v`, if
-
-  `D · ‖c · e − U^κ_N ∗ V‖₁ + ‖V‖₁ · E ≤ D · c` and `‖V‖₁ ≥ 1`,
-
-then for every `M ≥ N`, `E ≤ D · |Â^κ_M(χ₀)| + D · (2dQ · w_{N+1})`, with `|Â^κ_M(χ₀)|` the distance of the two
-evaluations of `U^κ_M`.
-
-**Results** (in the order of the targets).
-
-1. `gaUnit_mulP`, `gaUnit_mulM`, `gaUnit_bound`, `gaUnit_oneP`, `gaUnit_oneM`: the five real-character hypotheses
-   of `ga_cert_test` for the principal character `(gaUnitB, 0)` modulo `Q ≥ 1` (`q = t = Q`), transferred from
-   `QuadraticCharacter.prin_*`: `gaUnitB` and `prinP` read the same bit `[gcd(x, q) = 1]` (`inst2_gaUnitB`,
-   `inst2_prinP`), and `prinM` and `0` both read `0` (`inst2_prinM`, `GroupAlgebraEval.gev_inst2_zero`).
-2. `twist_cert_value`: `ga_cert_test` at `U^κ_N` and the principal character modulo `Q`:
-   `E ≤ D · |evP U^κ_N − evM U^κ_N|` (the evaluation is used as is).
-3. `twist_certified_lower`: for `N ≤ M`, `E ≤ D · |evP U^κ_M − evM U^κ_M| + D · (2 (d Q) · w_{N+1})`, from 2,
-   `twist_eval_cauchy` at `N ≤ M`, `CertifiedLowerBound.absd_cross_le` and `mul_le_mul_left`.
+A passing residual test at `N` gives `E ≤ D · |Â_N(χ₀)|`, where `χ₀`
+is the principal character modulo `Q` and `Â_N` evaluates the twisted
+vector. For `M ≥ N` the error in the same inequality at `M` is bounded
+by `D · ⌊d/2⌋ · φ(Q) · w(N+1)`. This is the finite principal-twist
+case of `thm:cert` in `chapters/disks.tex`.
 -/
 
-set_option linter.unusedSimpArgs false
+set_option autoImplicit false
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH
 
-open LeanProofs.ConciseIPRA
-open LeanProofs.IPRA
-open LeanProofs.IPRA.AnalyticNumberTheory.AbsDiff (absd)
-open scoped Fm
-open scoped LeanProofs.IPRA.Atoms
-open LeanProofs.ConciseIPRA.PTm (zero succ)
-open LeanProofs.ConciseIPRA.Syn (var)
+open_ipra
+open LeanProofs.IPRA.Foundations.NaturalDistance (absd absd_transfer)
 
 variable {k : Nat} {Γ : List (Fm PTm k)}
 
@@ -79,9 +56,8 @@ theorem gaUnit_oneP {Q : PTm k} (hQ : Γ ⊢[PRAAx] le (succ zero) Q) :
   prin_oneP hQ
 
 /-- **Target 1**, the unit, negative part: `0(1 mod Q) = 0`. -/
-theorem gaUnit_oneM (Q : PTm k) : Γ ⊢[PRAAx] inst2 (zero : PTm 2) (rem (succ zero) Q) Q ≐ zero := by
-  rw [gev_inst2_zero]
-  exact .eqRefl _
+theorem gaUnit_oneM (Q : PTm k) : Γ ⊢[PRAAx] inst2 (zero : PTm 2) (rem (succ zero) Q) Q ≐ zero :=
+  prin_oneM Q
 
 /-! ## Target 2: the residual test at the twisted vector -/
 
@@ -104,12 +80,25 @@ theorem twist_cert_value (vp vm : PTm 2) (c D E : PTm k) {N Q y d v : PTm k}
     (v := v) (t := Q) hQ (gaUnit_mulP hQ) (gaUnit_mulM Q) (gaUnit_bound Q) (gaUnit_oneP hQ) (gaUnit_oneM Q)
     hV hT
 
-/-! ## Target 3: every longer truncation -/
+/-- Transfer a passing residual test to any later truncation with the exact count factor. -/
+theorem twist_certified_lower_count (vp vm : PTm 2) (c D E : PTm k) {N M d Q K a b v : PTm k}
+    (hp : Γ ⊢[PRAAx] Primes.prime d) (hodd : Γ ⊢[PRAAx] par d ≐ one)
+    (hQ : Γ ⊢[PRAAx] le (succ zero) Q) (hc : Γ ⊢[PRAAx] gcd Q d ≐ one) (hNM : Γ ⊢[PRAAx] le N M)
+    (hV : Γ ⊢[PRAAx] le (succ zero) (gaNorm vp vm Q v))
+    (hT : Γ ⊢[PRAAx] le
+      (D * gaNorm (gaSubScPB (gaSNegB (twTabPB rwG) (twTabMB rwG) vp vm))
+            (gaSubNB (gaSPosB (twTabPB rwG) (twTabMB rwG) vp vm))
+          Q (pairT (pairT c Q) (gaPar Q (twPar N Q (pairT K (pairT a b)) d) v)) +
+        gaNorm vp vm Q v * E)
+      (D * c)) :
+    Γ ⊢[PRAAx] le E
+      (D * absd (evP (twTabPB rwG) (twTabMB rwG) gaUnitB (zero : PTm 2) Q (twPar M Q (pairT K (pairT a b)) d) Q)
+          (evM (twTabPB rwG) (twTabMB rwG) gaUnitB (zero : PTm 2) Q (twPar M Q (pairT K (pairT a b)) d) Q) +
+        D * (half d * Totient.phi Q * rootWeight K a b (succ N))) := by
+  have h := twist_cert_value vp vm c D E (N := N) (y := pairT K (pairT a b)) (d := d) hQ hV hT
+  exact absd_transfer h (twist_eval_cauchy_count hp hodd hQ hc K a b hNM)
 
-/-- **Target 3** (`thm:cert` for the auxiliary twist `dsk:group-twist`, finite form): for an odd prime `d`,
-`Q ≥ 1`, `gcd(Q, d) = 1` and the evaluator weights `w_n = rootWeight K a b n`, if the residual test passes for the
-twisted vector `U^κ_N` at the principal character modulo `Q`, then for every `M ≥ N`
-`E ≤ D · |evP U^κ_M − evM U^κ_M| + D · (2 (d Q) · w_{N+1})`. -/
+/-- The previous estimate with factor `2dQ`. -/
 theorem twist_certified_lower (vp vm : PTm 2) (c D E : PTm k) {N M d Q K a b v : PTm k}
     (hp : Γ ⊢[PRAAx] Primes.prime d) (hodd : Γ ⊢[PRAAx] par d ≐ one)
     (hQ : Γ ⊢[PRAAx] le (succ zero) Q) (hc : Γ ⊢[PRAAx] gcd Q d ≐ one) (hNM : Γ ⊢[PRAAx] le N M)
@@ -123,35 +112,8 @@ theorem twist_certified_lower (vp vm : PTm 2) (c D E : PTm k) {N M d Q K a b v :
     Γ ⊢[PRAAx] le E
       (D * absd (evP (twTabPB rwG) (twTabMB rwG) gaUnitB (zero : PTm 2) Q (twPar M Q (pairT K (pairT a b)) d) Q)
           (evM (twTabPB rwG) (twTabMB rwG) gaUnitB (zero : PTm 2) Q (twPar M Q (pairT K (pairT a b)) d) Q) +
-        D * (two * (d * Q) * rootWeight K a b (succ N))) := by
-  have h4 : Γ ⊢[PRAAx] le E (D *
-      absd (evP (twTabPB rwG) (twTabMB rwG) gaUnitB (zero : PTm 2) Q (twPar N Q (pairT K (pairT a b)) d) Q)
-        (evM (twTabPB rwG) (twTabMB rwG) gaUnitB (zero : PTm 2) Q (twPar N Q (pairT K (pairT a b)) d) Q)) :=
-    twist_cert_value vp vm c D E (N := N) (Q := Q) (y := pairT K (pairT a b)) (d := d) (v := v) hQ hV hT
-  have hy : Γ ⊢[PRAAx] le
-      (absd (evP (twTabPB rwG) (twTabMB rwG) gaUnitB (zero : PTm 2) Q (twPar M Q (pairT K (pairT a b)) d) Q +
-          evM (twTabPB rwG) (twTabMB rwG) gaUnitB (zero : PTm 2) Q (twPar N Q (pairT K (pairT a b)) d) Q)
-        (evM (twTabPB rwG) (twTabMB rwG) gaUnitB (zero : PTm 2) Q (twPar M Q (pairT K (pairT a b)) d) Q +
-          evP (twTabPB rwG) (twTabMB rwG) gaUnitB (zero : PTm 2) Q (twPar N Q (pairT K (pairT a b)) d) Q))
-      (two * (d * Q) * rootWeight K a b (succ N)) :=
-    twist_eval_cauchy hp hodd hQ hc K a b hNM
-  have h2 : Γ ⊢[PRAAx] le
-      (absd (evP (twTabPB rwG) (twTabMB rwG) gaUnitB (zero : PTm 2) Q (twPar N Q (pairT K (pairT a b)) d) Q)
-        (evM (twTabPB rwG) (twTabMB rwG) gaUnitB (zero : PTm 2) Q (twPar N Q (pairT K (pairT a b)) d) Q))
-      (absd (evP (twTabPB rwG) (twTabMB rwG) gaUnitB (zero : PTm 2) Q (twPar M Q (pairT K (pairT a b)) d) Q)
-          (evM (twTabPB rwG) (twTabMB rwG) gaUnitB (zero : PTm 2) Q (twPar M Q (pairT K (pairT a b)) d) Q) +
-        two * (d * Q) * rootWeight K a b (succ N)) :=
-    absd_cross_le hy
-  have h3 : Γ ⊢[PRAAx] le
-      (D *
-        absd (evP (twTabPB rwG) (twTabMB rwG) gaUnitB (zero : PTm 2) Q (twPar N Q (pairT K (pairT a b)) d) Q)
-          (evM (twTabPB rwG) (twTabMB rwG) gaUnitB (zero : PTm 2) Q (twPar N Q (pairT K (pairT a b)) d) Q))
-      (D *
-        (absd (evP (twTabPB rwG) (twTabMB rwG) gaUnitB (zero : PTm 2) Q (twPar M Q (pairT K (pairT a b)) d) Q)
-            (evM (twTabPB rwG) (twTabMB rwG) gaUnitB (zero : PTm 2) Q (twPar M Q (pairT K (pairT a b)) d) Q) +
-          two * (d * Q) * rootWeight K a b (succ N))) :=
-    mul_le_mul_left D h2
-  -- slacks: `(D A_N − E) + (D (A_M + B) − D A_N) = D A_M + D B − E`
-  ipra_le sl h4 + sl h3
+        D * (two * (d * Q) * rootWeight K a b (succ N))) :=
+  le_trans (twist_certified_lower_count vp vm c D E (K := K) (a := a) (b := b) hp hodd hQ hc hNM hV hT)
+    (add_le_add_left _ (mul_le_mul_left D (mul_le_mul_right _ (twist_count_le_budget d Q))))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH

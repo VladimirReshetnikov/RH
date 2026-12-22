@@ -1,49 +1,18 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.EvaluatorTable
-import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Real.RealCharClosure
-import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.QuadraticOrthogonality
-import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.CrtProductSum
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.QuadraticCharacterWindows
 
 /-!
-# GRH in iPRA, step 64: the evaluator at the quadratic and the twisted characters
+# Unit factors in quadratic and twisted evaluation
 
-Step 63 (`GRH/Evaluators/Shared/EvaluatorTable`) computes the eigenvalue of the regularized vector `Ũ = (Ũ⁺, Ũ⁻)` at a real
-character `χ = χ⁺ − χ⁻` under the hypothesis that the two parts have equal *unit-weighted* sums,
-`Σ_{c<q} S(c) χ⁺(c, t) = Σ_{c<q} S(c) χ⁻(c, t)` (`reg_eval_mean_zero`, with `S = gaUnitB`,
-`S(c) = [gcd(c, q) = 1]`, and the weighted sums the sums of `gaEvB gaUnitB χ^±` at `⟨q, t⟩`). Quadratic
-orthogonality is unweighted. The CRT product formula transports it to
-a twist by the principal character. This module supplies the weighted hypothesis
-for the quadratic character modulo an odd prime `p` (parameter `p`) and for the twisted character
-`quadTwistP`/`quadTwistM` of `DirichletCharacters/Real/RealCharClosure` (the quadratic character modulo `d` times the principal
-character modulo `Q`, both lifted to `d · Q`, parameter `quadTwistPar d Q = ⟨⟨d, d⟩, ⟨Q, Q⟩⟩`), and states the
-evaluator's eigenvalue at both.
+The regularized evaluator requires zero mean after weighting each term
+by the indicator of units. Both parts of the quadratic character already
+carry this factor. For the principal twist, a nonzero term must be a
+unit modulo both factors and hence modulo their product.
 
-**Results.**
-
-1. `unit_absorb` (any body `χ`): if `χ(c, t) = S(c, q) · χ(c, t)` for `c < q` (an `Fm.all` hypothesis in
-   the shape of `sum_congr_bounded`), the weighted sum is the plain sum,
-   `Σ_{c<q} S(c, q) χ(c, t) = Σ_{c<q} χ(c, t)`.
-2. `quad_unit_factor` (`quad_unit_factorP`, `quad_unit_factorM`): `quadP` and `quadM` (parameter `p`) satisfy
-   the hypothesis of 1 for every `p`: each is `[gcd(c, p) = 1] · X`, and a bit is idempotent as a factor
-   (`EvaluatorTable.et_bit_idem`).
-3. `quad_hz` (odd prime `p`): the weighted hypothesis for the quadratic character, from 1, 2 and `quad_orth`.
-4. For an odd prime `d`, `Q ≥ 1` and `gcd(Q, d) = 1`:
-   * `twist_unit_factor` (`twist_unit_factorP`, `twist_unit_factorM`): the twisted parts satisfy the
-     hypothesis of 1 with `q = d · Q`, `t = quadTwistPar d Q`. Pointwise the twisted parts read
-     `quadP(c mod d, d) · prinP(c mod Q, Q)` and `quadM(c mod d, d) · prinP(c mod Q, Q)` (`mzb_twistP_at`,
-     `mzb_twistM_at`, through `rcc_readP`/`rcc_readM`/`rcc_lift_read`); such a product vanishes unless
-     `gcd(c mod d, d) = gcd(c mod Q, Q) = 1`, and then `gcd(c, d Q) = 1` (`Multiplicative.cop_both`,
-     `Multiplicative.gcd_rem`). The twist carries this bit as a factor (`rcc_principal_factor`),
-     so it absorbs `S(c, d Q)` by idempotence.
-   * `twist_sum` (`twist_sumP`, `twist_sumM`): `Σ_{c<dQ} twistP(c) = (Σ_{b<d} quadP(b, d)) · Σ_{g<Q} prinP(g, Q)`
-     and the same with `quadM`. Apply `CrtProductSum.sum_product` to the quadratic
-     part and the principal part, with their two moduli in that order.
-5. `twist_mean` gives equality of the two period sums by 4 and `quad_orth`.
-   Absorbing the unit factors by 1 gives the weighted equality `twist_hz`.
-6. `reg_eval_quad`, `reg_eval_twist`: `reg_eval_mean_zero` at the two characters, i.e.
-   `evP (Ũ⁺, Ũ⁻) = b q φ(q) · evP (A, 0) + K` and `evM (Ũ⁺, Ũ⁻) = b q φ(q) · evM (A, 0) + K` with the same
-   `K`; `reg_series_quad`, `reg_series_twist` rewrite `evP (A, 0)`, `evM (A, 0)` as the truncated character
-   series (`tab_eval_pos`, `tab_eval_neg`), so the signed value of `Ũ` is `b q φ(q)` times the truncated
-   (twisted) series.
+Thus `unit_absorb` reduces the weighted identities `quad_hz` and `twist_hz`
+to `quad_orth` and `twist_mean`. The latter follows from the CRT product
+formula in `QuadraticCharacterWindows`. The two evaluations acquire the
+same additive term, which cancels in the signed difference.
 -/
 
 set_option linter.unusedSimpArgs false
@@ -156,33 +125,7 @@ theorem reg_series_quad (W : PTm 2) {N p y a b : PTm k} (hp : Γ ⊢[PRAAx] Prim
         regKt p b * ap2 (sumF (tabSerB W quadM)) N (pairT p (pairT y p)) + regK W quadP N p y a b p) :=
   reg_series_mean_zero W quadP quadM (rcc_prime_one_le hp) (quad_hz hp hodd)
 
-/-! ## Shifts -/
-
-theorem mzb_sh_par (d Q : PTm k) :
-    Syn.shift (quadTwistPar d Q) = quadTwistPar (Syn.shift d) (Syn.shift Q) := by
-  show Syn.shift (pairT (pairT d d) (pairT Q Q)) =
-    pairT (pairT (Syn.shift d) (Syn.shift d)) (pairT (Syn.shift Q) (Syn.shift Q))
-  simp only [shift_pairT]
-
-theorem mzb_sh_sum (F : PTm 2) (a b : PTm k) :
-    Syn.shift (ap2 (sumF F) a b) = ap2 (sumF F) (Syn.shift a) (Syn.shift b) :=
-  ga_sh_ap2 (sumF F) a b
-
-/-! ## Target 4(a): reading the twisted character and its unit factor -/
-
-/-- The lifted principal negative part vanishes. -/
-theorem mzb_prinM_lift (c Q : PTm k) : Γ ⊢[PRAAx] inst2 (liftB prinM) c (pairT Q Q) ≐ zero :=
-  rcc_prinM_lift c Q
-
-/-- `twistP(c) = quadP(c mod d, d) · prinP(c mod Q, Q)`. -/
-theorem mzb_twistP_at (c d Q : PTm k) :
-    Γ ⊢[PRAAx] inst2 quadTwistP c (quadTwistPar d Q) ≐ inst2 quadP (rem c d) d * inst2 prinP (rem c Q) Q :=
-  rcc_twist_readP c d Q
-
-/-- `twistM(c) = quadM(c mod d, d) · prinP(c mod Q, Q)`. -/
-theorem mzb_twistM_at (c d Q : PTm k) :
-    Γ ⊢[PRAAx] inst2 quadTwistM c (quadTwistPar d Q) ≐ inst2 quadM (rem c d) d * inst2 prinP (rem c Q) Q :=
-  rcc_twist_readM c d Q
+/-! ## Target 4: unit factors of the twisted character -/
 
 /-- A value that vanishes unless `gcd(c, q) = 1` is absorbed by `S(c, q)`. -/
 theorem mzb_absorb_of {T c q : PTm k} (h : Γ ⊢[PRAAx] (T ≐ zero) ⋎ (gcd c q ≐ succ zero)) :
@@ -253,53 +196,6 @@ theorem twist_unit_factor {d Q : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime d) (hQ 
         (inst2 quadTwistM (var 0) (Syn.shift (quadTwistPar d Q)) ≐
           inst2 gaUnitB (var 0) (Syn.shift (d * Q)) * inst2 quadTwistM (var 0) (Syn.shift (quadTwistPar d Q))))) :=
   .andI (twist_unit_factorP hp hQ) (twist_unit_factorM hp hQ)
-
-/-! ## Target 4(b): the sum of a twisted part -/
-
-private theorem twist_sum_of (T F : PTm 2) {d Q : PTm k}
-    (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (hQ : Γ ⊢[PRAAx] Q ≐ succ (pred Q))
-    (hc : Γ ⊢[PRAAx] gcd Q d ≐ one)
-    (read : ∀ {j : Nat} {Δ : List (Fm PTm j)} (c d Q : PTm j),
-      Δ ⊢[PRAAx] inst2 T c (quadTwistPar d Q) ≐ inst2 F (rem c d) d * inst2 prinP (rem c Q) Q) :
-    Γ ⊢[PRAAx] ap2 (sumF T) (d * Q) (quadTwistPar d Q) ≐ ap2 (sumF F) d d * ap2 (sumF prinP) Q Q := by
-  have cop := DiophantineNumberTheory.Coprime.gcd_comm_one hd hc
-  refine (sum_congr_bounded T (CrtProductSum.productBody F prinP) (quadTwistPar d Q)
-    (pairT (pairT d Q) (pairT d Q)) (d * Q) ?_).eqTrans
-      (CrtProductSum.sum_product F prinP d Q d Q hd hQ cop)
-  ipra_enter [_inside] using [quadTwistPar]
-  exact (read (var 0) (Syn.shift d) (Syn.shift Q)).eqTrans
-    (CrtProductSum.product_body_at F prinP _ _ _ _ _).eqSymm
-
-/-- Target 4(b), positive part: `Σ_{c<dQ} twistP(c) = (Σ_{b<d} quadP(b, d)) · Σ_{g<Q} prinP(g, Q)`. -/
-theorem twist_sumP {d Q : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime d) (hQ : Γ ⊢[PRAAx] le (succ zero) Q)
-    (hc : Γ ⊢[PRAAx] gcd Q d ≐ one) :
-    Γ ⊢[PRAAx] ap2 (sumF quadTwistP) (d * Q) (quadTwistPar d Q) ≐
-      ap2 (sumF quadP) d d * ap2 (sumF prinP) Q Q :=
-  twist_sum_of quadTwistP quadP (prime_eq_succ_pred hp) (Common.pos_of_one_le hQ) hc mzb_twistP_at
-
-/-- Target 4(b), negative part: `Σ_{c<dQ} twistM(c) = (Σ_{b<d} quadM(b, d)) · Σ_{g<Q} prinP(g, Q)`. -/
-theorem twist_sumM {d Q : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime d) (hQ : Γ ⊢[PRAAx] le (succ zero) Q)
-    (hc : Γ ⊢[PRAAx] gcd Q d ≐ one) :
-    Γ ⊢[PRAAx] ap2 (sumF quadTwistM) (d * Q) (quadTwistPar d Q) ≐
-      ap2 (sumF quadM) d d * ap2 (sumF prinP) Q Q :=
-  twist_sum_of quadTwistM quadM (prime_eq_succ_pred hp) (Common.pos_of_one_le hQ) hc mzb_twistM_at
-
-/-- Target 4(b): both parts. -/
-theorem twist_sum {d Q : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime d) (hQ : Γ ⊢[PRAAx] le (succ zero) Q)
-    (hc : Γ ⊢[PRAAx] gcd Q d ≐ one) :
-    Γ ⊢[PRAAx] (ap2 (sumF quadTwistP) (d * Q) (quadTwistPar d Q) ≐
-        ap2 (sumF quadP) d d * ap2 (sumF prinP) Q Q) ⋏
-      (ap2 (sumF quadTwistM) (d * Q) (quadTwistPar d Q) ≐
-        ap2 (sumF quadM) d d * ap2 (sumF prinP) Q Q) :=
-  .andI (twist_sumP hp hQ hc) (twist_sumM hp hQ hc)
-
-/-- Twisting by the principal character preserves the vanishing period sum. -/
-theorem twist_mean {d Q : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime d) (hodd : Γ ⊢[PRAAx] par d ≐ one)
-    (hQ : Γ ⊢[PRAAx] le (succ zero) Q) (hc : Γ ⊢[PRAAx] gcd Q d ≐ one) :
-    Γ ⊢[PRAAx] ap2 (sumF quadTwistP) (d * Q) (quadTwistPar d Q) ≐
-      ap2 (sumF quadTwistM) (d * Q) (quadTwistPar d Q) :=
-  (twist_sumP hp hQ hc).eqTrans
-    ((congrMul (quad_orth hp hodd) (.eqRefl _)).eqTrans (twist_sumM hp hQ hc).eqSymm)
 
 /-! ## Target 5: the weighted orthogonality of the twisted character -/
 
