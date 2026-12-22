@@ -1,6 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.BehrendDyadicGenerator
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.DyadicGenerator
 import IPRADerivations.Combinatorics.Behrend.BehrendShellPlaces
-import IPRADerivations.Foundations.PrimitiveScaling
 import IPRADerivations.Core.LogicTactics
 import IPRADerivations.Core.OrderTactics
 
@@ -13,16 +12,12 @@ set_option maxHeartbeats 1000000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.BehrendOriginalPlaces
 
 open_ipra
-open LeanProofs.IPRA.Foundations.PrimitiveScaling (gcd_congr')
 open LeanProofs.IPRA.Foundations.ChineseRemainder (rem_pow_congr rem_mul_congr_both)
 open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
-open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val cof_eq cof_eq_succ_pred cof_not_dvd exponent_le_of_dvd)
-open LeanProofs.IPRA.AnalyticNumberTheory.Order (ord pw_one_base gcd_pos_right)
-open LeanProofs.IPRA.AnalyticNumberTheory.Euler (gcd_remainder_left)
-open LeanProofs.IPRA.AnalyticNumberTheory.CrtBijection (rem_small)
-open LeanProofs.IPRA.DiophantineNumberTheory.Coprime
-  (eq_one_of_dvd_one coprime_mul)
-open BehrendDyadicGenerator (level generator level_power order_at_level generator_coprime)
+open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val cof_eq cof_not_dvd exponent_le_of_dvd)
+open LeanProofs.IPRA.AnalyticNumberTheory.Order (ord pw_one_base)
+open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (coprime_mul)
+open DyadicGenerator (level generator level_power level_multiply order_at_level generator_coprime rem_two_of_not_dvd)
 open BehrendShellPlaces (places representative)
 open BehrendDigitShell (shellCount)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
@@ -43,12 +38,6 @@ def dyadicIndex (q0 : PTm n) : PTm n := monus (val two q0) two
 def dyadicUnit (q0 : PTm n) : PTm n := quo q0 (pw two (val two q0))
 
 def dyadicModulus (q0 s : PTm n) : PTm n := level (dyadicIndex q0) s
-
-private theorem rem_two_of_not_dvd (x : PTm n) (h : Γ ⊢[PRAAx] neg (dvd two x)) :
-    Γ ⊢[PRAAx] rem x two ≐ one := by
-  ipra_rcases zero_or_succ (rem x two) as hz | hs with *
-  · exact .botE _ (h.impE hz)
-  · exact le_antisymm (Order.le_of_lt_succ (div_mod x one).andE₂) (Common.one_le_of_pos hs)
 
 /-- Read the exact dyadic factor and positive odd cofactor from the
 original modulus. -/
@@ -75,29 +64,16 @@ theorem base_dyadic_factor (q0 : PTm n) (qPos : Γ ⊢[PRAAx] q0 ≐ succ (pred 
 private theorem coefficient_odd (d u : PTm n) (odd : Γ ⊢[PRAAx] rem u two ≐ one) :
     Γ ⊢[PRAAx] rem (coefficient d*u) two ≐ one := by
   have tPos : Γ ⊢[PRAAx] (two : PTm n) ≐ succ (pred two) := Common.succ_pos one
-  have remOne := rem_small (Γ := Γ) tPos (le_refl two)
+  have remOne := (Division.div_mod_of_lt (Γ := Γ) tPos (le_refl two)).andE₂
   have three : Γ ⊢[PRAAx] rem (num 3) two ≐ rem one two := by
     have e : Γ ⊢[PRAAx] (num 3 : PTm n) ≐ one+two*one := by ipra_ring
-    exact (congrAp2 remF e (.eqRefl two)).eqTrans
-      (LeanProofs.IPRA.Division.div_mod_add_mul (x := one) (k := one) tPos).andE₂
+    exact (rem_of_eq e).eqTrans (Division.rem_add_mul _ _ _)
   have powOdd := (rem_pow_congr tPos three d).eqTrans (congrAp2 remF (pw_one_base d) (.eqRefl two))
   have cp : Γ ⊢[PRAAx] rem (coefficient d) two ≐ rem one two :=
     (rem_mul_congr_both tPos three powOdd).eqTrans
       (congrAp2 remF (one_mul one) (.eqRefl two))
   exact (rem_mul_congr_both tPos cp (odd.eqTrans remOne.eqSymm)).eqTrans
     ((congrAp2 remF (one_mul one) (.eqRefl two)).eqTrans remOne)
-
-private theorem level_multiply (k s : PTm n) :
-    Γ ⊢[PRAAx] level k s ≐ level k zero*pw two s := by
-  unfold level
-  have hp : Γ ⊢[PRAAx] pw two (k+s) ≐ pw two (k+zero)*pw two s :=
-    (pw_add two k s).eqTrans (congrMul (congrPw (.eqRefl two) (add_zero k).eqSymm) (.eqRefl _))
-  ipra_lc 𝔞 ((two : PTm n)*two) * natEq hp
-
-private theorem gcd_one (p : PTm n) (hp : Γ ⊢[PRAAx] p ≐ succ (pred p)) :
-    Γ ⊢[PRAAx] gcd one p ≐ one := by
-  have h : Γ ⊢[PRAAx] gcd one p ≐ succ (pred (gcd one p)) := gcd_pos_right hp
-  exact eq_one_of_dvd_one h (gcd_dvd_at h).andE₁
 
 /-- The exact dyadic modulus divides the full place modulus and the
 original generator has order (2^s) in that class. The original
@@ -128,19 +104,13 @@ theorem generator_guards (q0 d s : PTm n) (qPos : Γ ⊢[PRAAx] q0 ≐ succ (pre
   have ordRead : Γ ⊢[PRAAx] ord g M ≐ ord (generator k A) M := by
     simpa [inst2,ord,LeanProofs.IPRA.AnalyticNumberTheory.Order.mu] using
       congrInst2 (ord (var 0) (var 1) : PTm 2) readG (.eqRefl M)
-  have copM := (gcd_congr' readG (.eqRefl M)).eqTrans (generator_coprime k A s)
-  have uPos : Γ ⊢[PRAAx] u ≐ succ (pred u) := cof_eq_succ_pred (le_refl two) qPos
-  have aPos : Γ ⊢[PRAAx] A ≐ succ (pred A) := by ipra_pos [uPos] using [A, coefficient, l0]
-  have gOne : Γ ⊢[PRAAx] rem g A ≐ rem one A := by
-    have eq : Γ ⊢[PRAAx] g ≐ one+A*level k zero := readG.eqTrans
-      (congrAdd (.eqRefl one) (mul_comm _ _))
-    exact (congrAp2 remF eq (.eqRefl A)).eqTrans
-      (LeanProofs.IPRA.Division.div_mod_add_mul (x := one) (k := level k zero) aPos).andE₂
-  have copA := (gcd_remainder_left aPos g).eqSymm.eqTrans
-    ((gcd_congr' gOne (.eqRefl A)).eqTrans ((gcd_remainder_left aPos one).eqTrans (gcd_one A aPos)))
+  have copM := (Gcd.congrGcd readG (.eqRefl M)).eqTrans (generator_coprime k A s)
+  have copA : Γ ⊢[PRAAx] gcd g A ≐ one :=
+    Gcd.coprime_of_one_add_mul (u := level k zero)
+      (readG.eqTrans (congrAdd (.eqRefl one) (mul_comm _ _)))
   have gPos : Γ ⊢[PRAAx] g ≐ succ (pred g) := by ipra_pos using [g, placeGenerator]
   exact .andI (dvd_of_multiple readQ) (.andI (ordRead.eqTrans (order_at_level k A s odd))
-    (.andI copM ((gcd_congr' (.eqRefl g) readQ).eqTrans (coprime_mul gPos copM copA))))
+    (.andI copM ((Gcd.congrGcd (.eqRefl g) readQ).eqTrans (coprime_mul gPos copM copA))))
 
 
 /-- The original Behrend radix bound (2ell_0 H). -/
@@ -190,7 +160,7 @@ theorem place_list_member (N H q0 d s r : PTm n)
     (LeanProofs.IPRA.Division.div_mod_add_mul (x := one) (k := coefficient d) qPos).andE₂
   have cl := BehrendShellPlaces.representative_class g e Q q0 Qpos qPos qDiv gClass
   exact .andI (lt_congr read.eqSymm (.eqRefl Q) u1)
-    (.andI ((gcd_congr' read (.eqRefl Q)).eqTrans u2)
+    (.andI ((Gcd.congrGcd read (.eqRefl Q)).eqTrans u2)
       ((congrAp2 remF (congrAdd read (.eqRefl one)) (.eqRefl q0)).eqTrans cl))
 
 /-- The live marked places are distinct as soon as the original

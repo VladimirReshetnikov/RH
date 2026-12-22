@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.BehrendOddSparsePlaces
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.BehrendTriadicGenerator
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.TriadicGenerator
 
 /-! Exclude the literal two signed ratios on the original finite
 place list for every prime in range. -/

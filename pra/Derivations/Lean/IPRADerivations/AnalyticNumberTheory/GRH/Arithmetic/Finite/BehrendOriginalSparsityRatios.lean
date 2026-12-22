@@ -1,3 +1,5 @@
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.CrtBijection
+import IPRADerivations.Foundations.PrimitiveScaling
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.BehrendOriginalPlaces
 import IPRADerivations.Combinatorics.Behrend.BehrendSignedPlaceRatio
 

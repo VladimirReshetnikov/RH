@@ -459,6 +459,14 @@ theorem Gcd.coprime_of_rem_one {x d : PTm n} (h : Γ ⊢[PRAAx] rem x d ≐ one)
   (Gcd.gcd_rem x d).eqSymm.eqTrans ((Gcd.congrGcd h (.eqRefl _)).eqTrans
     ((Gcd.gcd_comm one d).eqTrans (Gcd.gcd_of_dvd (dvd_of_multiple (one_mul d).eqSymm))))
 
+/-- A number one more than a multiple of `M` is coprime to `M`,
+including `M = 0` and `M = 1`. -/
+theorem Gcd.coprime_of_one_add_mul {g M u : PTm n} (h : Γ ⊢[PRAAx] g ≐ one+M*u) :
+    Γ ⊢[PRAAx] gcd g M ≐ one := by
+  have d := Gcd.gcd_dvd_all (Γ := Γ) g M
+  exact dvd_antisymm (dvd_sub_all (dvd_congr h d.andE₁) (dvd_mul_all u d.andE₂))
+    (dvd_of_multiple (one_mul _).eqSymm)
+
 theorem Gcd.zero_not_coprime {b : PTm n} (hb : Γ ⊢[PRAAx] lt one b) :
     Γ ⊢[PRAAx] neg (gcd zero b ≐ one) :=
   .impI (lt_irrefl one _ (lt_congr (.eqRefl one) ((Gcd.gcd_zero_left b).eqSymm.eqTrans Prf.hyp0) hb.wk))

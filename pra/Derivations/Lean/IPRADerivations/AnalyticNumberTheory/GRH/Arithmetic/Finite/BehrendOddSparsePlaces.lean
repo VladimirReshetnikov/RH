@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.BehrendOriginalSparsityRatios
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.BehrendOddPrimePowerBound
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.OddBasePowerBound
 
 /-! Exclude the original pair of ratios for each odd prime in the
 fixed-place range. -/
