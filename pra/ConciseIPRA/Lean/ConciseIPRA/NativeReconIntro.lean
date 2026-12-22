@@ -461,15 +461,6 @@ theorem hyp0 : P (A :: Γ) A := hyp List.mem_cons_self
 
 theorem wk {B : NFm n} (h : P Γ A) : P (B :: Γ) A := weaken h (List.subset_cons_self _ _)
 
-theorem eqRefl (t : Tm n) : P Γ (.eq t t) := by
-  have h := trEq (Γ := Γ) (Syn.var 0) (Syn.shift t) (iterZero t (Syn.var 0))
-    (by simpa using iterZero (P := @P) (Γ := Γ) t (Syn.var 0))
-  simpa using h
-
-theorem eqSymm {s t : Tm n} (h : P Γ (.eq s t)) : P Γ (.eq t s) := by
-  have k := trEq (Syn.var 0) (Syn.shift s) h (by simpa using eqRefl (P := @P) (Γ := Γ) s)
-  simpa using k
-
 /-- The introduction at the marker of the matrix, in the mode of cases. -/
 theorem dIM (B : NFm (n + 2)) (t : Tm n)
     (h : P ((B.subst (up (inst (NFm.markD B t)))).subst (repl zero) :: Γ.map NFm.shift)
@@ -488,6 +479,13 @@ theorem qCases (B : NFm (n + 1))
     rw [NFm.subst_dummy_inst, ← NFm.shift_subst_inst_zero]
     exact h
   exact dE hD hyp0
+
+private theorem rules : AKernel.RankRules @P :=
+  ⟨hyp0, iterZero, trEq, aqE, dE, fun h => wk (shift h), qCases⟩
+
+theorem eqRefl (t : Tm n) : P Γ (.eq t t) := rules.eqRefl t
+
+theorem eqSymm {s t : Tm n} (h : P Γ (.eq s t)) : P Γ (.eq t s) := rules.eqSymm h
 
 /-- Introduction in the mode of cases at any witness, for matrices with at most `r`
 binders. -/
@@ -525,68 +523,21 @@ theorem di_of_tr {r : ℕ} (hT : AKernel.Tr @P r) : DI @P r := by
     · exact hyp (List.mem_cons_of_mem _ hψ)
   exact dIM B t (AKernel.Tr.atWitness hT B (succ (Syn.var 0)) hr (eqSymm eM) hC)
 
-/-- Elimination is `aqE` at the marker of the matrix followed by transport
-along the computation `marker = t`. -/
-theorem el_of_tr {r : ℕ} (hT : AKernel.Tr @P r) : AKernel.El @P r := by
-  intro n Γ B t hr hQ h0
-  have hK : P Γ (B.subst (inst (NFm.mark B t))) := by
-    refine aqE (NFm.mark B t) ?_ ?_
-    · rw [NFm.abs_mark]; exact hQ
-    · rw [NFm.rep_mark]; exact h0
-  exact hT _ _ B hr (iterZero t _) hK
+theorem el_of_tr {r : ℕ} (hT : AKernel.Tr @P r) : AKernel.El @P r := rules.el_of_tr hT
 
-/-- The step of a closure transported along `s = t`: from `B(t, 0)` to
-`B(t, S z)`, through `B(s, 0)` and the closure `Q_y B(s, y)`. -/
 theorem qStep {r : ℕ} (hT : AKernel.Tr @P r) (hE : AKernel.El @P r) {Θ : List (NFm m)} (G : NFm (m + 2))
     (hG : G.rk ≤ r) {s t : Tm m} (e : P Θ (.eq s t))
     (hQ : P Θ (.Q (G.subst (up (inst s))))) :
     P (((G.subst (up (inst t))).subst (inst zero)).shift :: Θ.map NFm.shift)
-      ((G.subst (up (inst t))).subst (repl (succ (Syn.var 0)))) := by
-  have e' : P (((G.subst (up (inst t))).subst (inst zero)).shift :: Θ.map NFm.shift)
-      (.eq (Syn.shift s) (Syn.shift t)) := wk (shift e)
-  have hQ' : P (((G.subst (up (inst t))).subst (inst zero)).shift :: Θ.map NFm.shift)
-      (.Q ((G.subst (up (inst s))).subst (up fun i => Syn.var i.succ))) := wk (shift hQ)
-  have h1 : P (((G.subst (up (inst t))).subst (inst zero)).shift :: Θ.map NFm.shift)
-      (((G.subst (up (inst s))).subst (up fun i => Syn.var i.succ)).subst (inst zero)) := by
-    rw [NFm.subst_dummy_up_inst]
-    exact AKernel.Tr.atWitness hT G zero hG (eqSymm e')
-      (by rw [← NFm.shift_subst_inst_zero]; exact hyp0)
-  have h2 := hE _ _ ((G.subst (up (inst s))).subst (up fun i => Syn.var i.succ)) (succ (Syn.var 0))
-    (by rw [NFm.rk_subst, NFm.rk_subst]; exact hG) hQ' h1
-  rw [NFm.subst_dummy_up_inst] at h2
-  exact AKernel.Tr.atWitness hT G (succ (Syn.var 0)) hG e' h2
+      ((G.subst (up (inst t))).subst (repl (succ (Syn.var 0)))) :=
+  rules.qStep hT hE G hG e hQ
 
-/-- **Transport and elimination**, by induction on the number of binders. -/
-theorem trEl : ∀ r, AKernel.Tr @P r ∧ AKernel.El @P r ∧ DI @P r
-  | 0 => by
-    have hT : AKernel.Tr @P 0 := by
-      intro n Γ F s t hr e h
-      match F, hr with
-      | .eq a b, _ => exact trEq a b e h
-    exact ⟨hT, el_of_tr hT, di_of_tr hT⟩
-  | r + 1 => by
-    obtain ⟨hT, hE, hD⟩ := trEl r
-    have hT' : AKernel.Tr @P (r + 1) := by
-      intro n Γ F s t hr e h
-      match F, hr with
-      | .eq a b, _ => exact trEq a b e h
-      | .Q B, hr =>
-        exact qCases _ (qStep hT hE B (Nat.le_of_succ_le_succ hr) e h)
-      | .D B, hr =>
-        refine dE h ?_
-        show P _ (.D ((B.subst (up (up (inst t)))).subst (up (up fun i => Syn.var i.succ))))
-        refine hD _ _ _ (Syn.var 0)
-          (by rw [NFm.rk_subst, NFm.rk_subst]; exact Nat.le_of_succ_le_succ hr) ?_
-        rw [NFm.subst_subst _ (up (up fun i => Syn.var i.succ)), Syn.up_comp,
-          Syn.inst_comp_up_succ, Syn.repl_var, Syn.up_var, NFm.subst_id]
-        have hq := qStep hT hE (Θ := .Q (B.subst (up (up (inst s)))) :: Γ.map NFm.shift)
-          (B.subst (up (witnessTemplate (Syn.var 0))))
-          (by rw [NFm.rk_subst]; exact Nat.le_of_succ_le_succ hr)
-          (by exact wk (shift e) : P _ (.eq (Syn.shift s) (Syn.shift t)))
-          (by rw [NFm.subst_up_witnessTemplate]; exact hyp0)
-        rwa [NFm.subst_up_witnessTemplate, NFm.shift_subst_inst_zero] at hq
-    exact ⟨hT', el_of_tr hT', di_of_tr hT'⟩
-
+/-- At each rank, reconstruct introduction using transport only at the smaller rank. -/
+theorem trEl : ∀ r, AKernel.Tr @P r ∧ AKernel.El @P r ∧ DI @P r := by
+  intro r
+  have hT : AKernel.Tr @P r := (rules (P := @P)).transport
+    (fun B hT hB h => di_of_tr hT _ _ B (Syn.var 0) hB h) r
+  exact ⟨hT, el_of_tr hT, di_of_tr hT⟩
 
 theorem NFm.recon_eqP (E : NFm (n + 1)) :
     NFm.abs (succ (Syn.var 0)) (E.subst (repl (succ (Syn.var 0)))) = E.subst skz := by
