@@ -8897,7 +8897,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/OrdinaryCofinalSamples`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryCofinalSamples.lean) | Obtain iPRA derivability of ordinary RH from samples only at these cutoffs, eliminating all separate standard cases. |
 | [`GRH/Completion/OrdinaryQueryScalarModels`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryScalarModels.lean) | `rh_of_scalar_at_cutoff` needs only `scalarModels cutoff`. The generated-model scalar inequality remains open. |
 | [`GRH/Completion/OrdinaryQueryScaleFree`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryScaleFree.lean) | `rh_of_scale_free_at_cutoff` needs one fixed scalar row. `scale_free_of_models` obtains it from the earlier choice of a positive scale. The estimate remains open. |
-| [`GRH/Completion/OrdinaryQuerySingleWindow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySingleWindow.lean) | `rh_of_single_window_at_cutoff` reduces ordinary RH to a difference of two remainders of the same progression with center zero. The estimate remains open. |
+| [`GRH/Completion/TerminalPrimeWindow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalPrimeWindow.lean) | `window_of_single_product` bounds this difference by the single weighted prime product under the source and cutoff guards. |
+| [`GRH/Completion/OrdinaryQuerySingleWindow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySingleWindow.lean) | `rh_of_single_window_at_cutoff` reduces ordinary RH to a difference of two remainders of the same progression with center zero. `rh_of_prime_product_at_cutoff` also suffices given the open prime-product inequality. |
 | [`GRH/Completion/OrdinaryQuerySignedModels`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySignedModels.lean) | `rh_of_signed_prime_at_cutoff` needs one signed comparison with `32/3` loss units. `signed_mesh_of_scalar` pays for any scheduled mesh from ten units at the original observations. |
 | [`GRH/Completion/OrdinaryQueryDeterminant`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDeterminant.lean) | `signed_models_of_witnesses` obtains the signed estimate from either the direct product or a corrected rational norm. `rh_of_determinant_at_cutoff` needs such witnesses only at the original cutoff. Their existence remains open. |
 | [`GRH/Completion/OrdinaryQueryDeterminantCases`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDeterminantCases.lean) | Derive ordinary RH from iPRA proofs of two finite disjunctions of direct or corrected determinant tests with explicit query thresholds. Each branch chooses its own positive scale and repetition count. |
@@ -11338,8 +11339,14 @@ mesh. Let `S = Σ h(p) U(p)` and `E = Σ h(p)` over primes through `Y`.
   [`paid_sum`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderWindowProduct.lean) is
   `m D U(Y) + φ D F ≤ m (D U(X) + S) + φ D F a^107`.
 
-The formal step combining these two estimates into `singleWindow`
-remains to be supplied.
+[`difference_of_prime_product`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalPrimeWindow.lean) now combines the two
+inequalities after clearing the common harmonic denominator.
+[`window_of_single_product`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalPrimeWindow.lean) supplies the mesh, rank and
+cutoff bounds from the original guards and gives `singleWindow`.
+Thus [`rh_of_prime_product_at_cutoff`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySingleWindow.lean) derives ordinary RH in iPRA
+if the displayed product inequality holds at the designated cutoff
+in every generated model satisfying the domination and cofinality
+conditions. This last hypothesis includes nonstandard cutoffs.
 
 #### The determinant inequality
 

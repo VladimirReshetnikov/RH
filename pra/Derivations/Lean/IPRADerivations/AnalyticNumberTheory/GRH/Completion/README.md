@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,703 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,704 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -372,6 +372,10 @@ The [prime multiplicities](../Primes/Windows/PrimeRemainderWindowMultiplicity.le
 bound the smoothed difference from below. The
 [integer product inequality](../Primes/Windows/PrimeRemainderWindowProduct.lean)
 needed for the harmonic comparison remains open.
+Given that inequality, [the two mesh estimates combine](TerminalPrimeWindow.lean)
+to give the required difference. Applying
+[`rh_of_prime_product_at_cutoff`](OrdinaryQuerySingleWindow.lean) then yields
+the ordinary RH derivation in iPRA.
 
 For either determinant test at the original cutoff, the [remaining allowance](TerminalDeterminantSlack.lean)
 lets us increase the exponent by two loss units per retained dimension
