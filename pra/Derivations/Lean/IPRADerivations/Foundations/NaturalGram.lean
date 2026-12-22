@@ -46,14 +46,12 @@ theorem dot_same (f g : PTm 2) (N x : PTm n) :
   simpa only [inst2,PTm.subst_mul,Syn.shift] using terms_at (Γ := _) f g (var 0) (Syn.shift x) (Syn.shift x)
 
 theorem row_at (A : PTm 3) (i j x : PTm n) :
-    Γ ⊢[PRAAx] inst2 (rowB A) j (pairT i x) ≐ inst3 A i j x := by
-  rw [inst2_rowB]
-  exact congrInst3 _ (fst_pair _ _) (.eqRefl _) (snd_pair _ _)
+    Γ ⊢[PRAAx] inst2 (rowB A) j (pairT i x) ≐ inst3 A i j x :=
+  Fubini.row_pt A i j x
 
 theorem col_at (A : PTm 3) (i j x : PTm n) :
-    Γ ⊢[PRAAx] inst2 (colB A) i (pairT j x) ≐ inst3 A i j x := by
-  rw [inst2_colB]
-  exact congrInst3 _ (.eqRefl _) (fst_pair _ _) (snd_pair _ _)
+    Γ ⊢[PRAAx] inst2 (colB A) i (pairT j x) ≐ inst3 A i j x :=
+  Fubini.col_pt A i j x
 
 def against (f : PTm 2) (A : PTm 3) : PTm 3 :=
   inst2 f (var 0) (fstT (var 2)) * inst3 A (var 0) (var 1) (sndT (var 2))

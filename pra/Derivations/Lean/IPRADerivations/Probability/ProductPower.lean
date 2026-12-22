@@ -144,9 +144,8 @@ end Peel
 
 /-! ## Totals of the `r`-fold law -/
 
-theorem shift_inst2' (g : PTm 2) (a b : PTm n) : Syn.shift (inst2 g a b) = inst2 g (Syn.shift a) (Syn.shift b) := by
-  simp only [inst2, Syn.shift, Syn.subst_subst]
-  congr 1; funext k; fin_cases k <;> simp
+theorem shift_inst2' (g : PTm 2) (a b : PTm n) : Syn.shift (inst2 g a b) = inst2 g (Syn.shift a) (Syn.shift b) :=
+  subst_inst2 _ g a b
 
 section Totals
 

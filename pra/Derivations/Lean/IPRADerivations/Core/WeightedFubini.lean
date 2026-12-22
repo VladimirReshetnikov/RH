@@ -32,10 +32,9 @@ theorem row_sum (f data w : PTm 2) (p Q y : PTm n) :
   refine (oB_at (matrix f data w) p Q y).eqTrans ?_
   refine sum_scale_bounded (rowB (matrix f data w)) f Q (inst2 w p y) (inst2 data p y) (pairT p y) ?_
   ipra_enter [_inside]
-  rw [inst2_rowB,entry]
-  refine (mul_comm _ _).eqTrans ?_
-  exact congrMul (congrInst2 w (fst_pair _ _) (snd_pair _ _))
-    (congrInst2 f (.eqRefl _) (congrInst2 data (fst_pair _ _) (snd_pair _ _)))
+  refine (Fubini.row_pt (matrix f data w) _ _ _).eqTrans ?_
+  rw [entry]
+  exact mul_comm _ _
 
 /-- Read the weighted sum in column order. -/
 def columnFirst (f data w : PTm 2) (N Q y : PTm n) :=

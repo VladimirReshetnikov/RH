@@ -7,6 +7,7 @@ import IPRADerivations.Core.MultiSums
 Reusable sum tools (the "finite Fubini" of `expected_value_ipra_2026-11-16`,
 Corollary `cor:finite-fubini`):
 
+* `Fubini.row_pt` and `Fubini.col_pt` read a single entry from either order of summation.
 * `fubini`: `∑_{i<M} ∑_{j<N} a(i, j, x) = ∑_{j<N} ∑_{i<M} a(i, j, x)` for a body `a : PTm 3`;
 * `sum_delta`: `∑_{j<N} [c = j] · G(j, x) = G(c, x)` for `c < N`.
 
@@ -54,6 +55,20 @@ theorem inst2_colB (a : PTm 3) (i z : PTm n) : inst2 (colB a) i z = inst3 a i (f
   simp only [inst2, inst3, colB, Syn.subst_subst]
   congr 1; funext k; fin_cases k <;> simp
 
+namespace Fubini
+
+/-- Read entry `(i,j)` in row `i`. -/
+theorem row_pt (a : PTm 3) (i j x : PTm n) : Γ ⊢[PRAAx] inst2 (rowB a) j (pairT i x) ≐ inst3 a i j x := by
+  rw [inst2_rowB]
+  exact congrInst3 a (fst_pair _ _) (.eqRefl _) (snd_pair _ _)
+
+/-- Read entry `(i,j)` in column `j`. -/
+theorem col_pt (a : PTm 3) (i j x : PTm n) : Γ ⊢[PRAAx] inst2 (colB a) i (pairT j x) ≐ inst3 a i j x := by
+  rw [inst2_colB]
+  exact congrInst3 a (.eqRefl _) (fst_pair _ _) (snd_pair _ _)
+
+end Fubini
+
 theorem inst2_oB (a : PTm 3) (i y : PTm n) :
     inst2 (oB a) i y = ap2 (sumF (rowB a)) (fstT y) (pairT i (sndT y)) := by simp [inst2, oB]
 
@@ -78,9 +93,7 @@ theorem fub_point (a : PTm 3) (M j x : PTm n) :
     Γ ⊢[PRAAx] inst2 (pB a) j (pairT (succ M) x) ≐ inst2 (addBody (pB a) (rowB a)) j (pairT M x) := by
   rw [inst2_addBody]
   refine (pB_at a j (succ M) x).eqTrans ((sum_succ' _ M (pairT j x)).eqTrans (congrAdd (pB_at a j M x).eqSymm ?_))
-  rw [inst2_colB, inst2_rowB]
-  exact (congrInst3 a (.eqRefl _) (fst_pair _ _) (snd_pair _ _)).eqTrans
-    (congrInst3 a (fst_pair _ _) (.eqRefl _) (snd_pair _ _)).eqSymm
+  exact (Fubini.col_pt a M j x).eqTrans (Fubini.row_pt a M j x).eqSymm
 
 theorem fub_step (a : PTm 3) {M N x : PTm n}
     (ih : Γ ⊢[PRAAx] ap2 (sumF (oB a)) M (pairT N x) ≐ ap2 (sumF (pB a)) N (pairT M x)) :

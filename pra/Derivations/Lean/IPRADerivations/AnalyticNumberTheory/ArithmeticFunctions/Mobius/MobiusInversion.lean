@@ -78,9 +78,8 @@ theorem dv_symm (N i j : PTm n) :
       have comm := congrEqb' (congrAp2 remF (.eqRefl N) (mul_comm (Γ := C) i j)) (.eqRefl zero)
       ipra_lc 𝔞 (sg i) * 𝔞 (sg j) * (natEq (dv_prod (N := N) hi hj) - natEq (dv_prod (N := N) hj hi) + natEq comm)
 
-theorem shift_inst2 (g : PTm 2) (a b : PTm n) : Syn.shift (inst2 g a b) = inst2 g (Syn.shift a) (Syn.shift b) := by
-  simp only [inst2, Syn.shift, Syn.subst_subst]
-  congr 1; funext k; fin_cases k <;> simp
+theorem shift_inst2 (g : PTm 2) (a b : PTm n) : Syn.shift (inst2 g a b) = inst2 g (Syn.shift a) (Syn.shift b) :=
+  subst_inst2 _ g a b
 
 /-- `[N/e = 1] = [N = e]` when `N = e k`, `e ≥ 1`. -/
 theorem eqb_quo {N e k : PTm n} (he : Γ ⊢[PRAAx] e ≐ succ (pred e)) (h : Γ ⊢[PRAAx] N ≐ e * k) :

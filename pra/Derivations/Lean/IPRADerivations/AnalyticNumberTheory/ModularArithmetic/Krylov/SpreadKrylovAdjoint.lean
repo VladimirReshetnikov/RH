@@ -28,14 +28,12 @@ theorem triple_at (X : PTm 3) (w v : PTm 2) (i j z x y : PTm n) :
     (congrInst2 v (.eqRefl _) ?_) <;> ipra_pair_simp
 
 theorem row_at (X : PTm 3) (i j z : PTm n) :
-    Γ ⊢[PRAAx] inst2 (rowB X) j (pairT i z) ≐ inst3 X i j z := by
-  rw [inst2_rowB]
-  exact congrInst3 _ (fst_pair _ _) (.eqRefl _) (snd_pair _ _)
+    Γ ⊢[PRAAx] inst2 (rowB X) j (pairT i z) ≐ inst3 X i j z :=
+  Fubini.row_pt X i j z
 
 theorem col_at (X : PTm 3) (i j z : PTm n) :
-    Γ ⊢[PRAAx] inst2 (colB X) i (pairT j z) ≐ inst3 X i j z := by
-  rw [inst2_colB]
-  exact congrInst3 _ (.eqRefl _) (fst_pair _ _) (snd_pair _ _)
+    Γ ⊢[PRAAx] inst2 (colB X) i (pairT j z) ≐ inst3 X i j z :=
+  Fubini.col_pt X i j z
 
 theorem left_at (X : PTm 3) (w v : PTm 2) (N j z x y : PTm n) :
     Γ ⊢[PRAAx] inst2 (pB (triple X w v)) j (pairT N (state z x y)) ≐

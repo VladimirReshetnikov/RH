@@ -109,9 +109,8 @@ theorem dom_alg {P Q R S p q r s : PTm n} (ih : Γ ⊢[PRAAx] le (R * S) (P * Q)
   ipra_lc natEq (eq_add_of_le ih) + natEq (eq_add_of_le hd) + natEq (eq_add_of_le hc)
 
 theorem shift_inst2 (f : PTm 2) (i x : PTm n) :
-    Syn.shift (inst2 f i x) = inst2 f (Syn.shift i) (Syn.shift x) := by
-  simp only [Syn.shift, inst2, Syn.subst_subst]
-  congr 1; funext j; fin_cases j <;> simp
+    Syn.shift (inst2 f i x) = inst2 f (Syn.shift i) (Syn.shift x) :=
+  subst_inst2 _ f i x
 
 /-- One more index: `(Σ_{j<L} r)(Σ_{j<L} s) ≤ (Σ_{j<L} p)(Σ_{j<L} q)`, the diagonal condition
 at `L` and the pair conditions `(j, L)`, `j < L`, give the inequality for `L + 1`. -/

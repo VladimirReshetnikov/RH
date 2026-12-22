@@ -38,20 +38,14 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-! ## Shifts and pointwise evaluations -/
 
 theorem shift_inst2 (f : PTm 2) (i x : PTm n) :
-    Syn.shift (inst2 f i x) = inst2 f (Syn.shift i) (Syn.shift x) := by
-  simp only [Syn.shift, subst_inst2]
+    Syn.shift (inst2 f i x) = inst2 f (Syn.shift i) (Syn.shift x) :=
+  subst_inst2 _ f i x
 
 theorem shift_sum (f : PTm 2) (N x : PTm n) :
-    Syn.shift (ap2 (sumF f) N x) = ap2 (sumF f) (Syn.shift N) (Syn.shift x) := by
-  simp only [Syn.shift, subst_ap2]
+    Syn.shift (ap2 (sumF f) N x) = ap2 (sumF f) (Syn.shift N) (Syn.shift x) :=
+  subst_ap2 _ (sumF f) N x
 
-theorem row_pt (a : PTm 3) (i j x : PTm n) : Γ ⊢[PRAAx] inst2 (rowB a) j (pairT i x) ≐ inst3 a i j x := by
-  rw [inst2_rowB]
-  exact congrInst3 a (fst_pair _ _) (.eqRefl _) (snd_pair _ _)
-
-theorem col_pt (a : PTm 3) (i j x : PTm n) : Γ ⊢[PRAAx] inst2 (colB a) i (pairT j x) ≐ inst3 a i j x := by
-  rw [inst2_colB]
-  exact congrInst3 a (.eqRefl _) (fst_pair _ _) (snd_pair _ _)
+export LeanProofs.IPRA.Fubini (row_pt col_pt)
 
 theorem cm_pt (f : PTm 2) (j K x : PTm n) : Γ ⊢[PRAAx] inst2 (cmB f) j (pairT K x) ≐ K * inst2 f j x :=
   PairedSum.scale_at f j K x
@@ -62,14 +56,7 @@ theorem inst3_mul' (a b : PTm 3) (i j x : PTm n) : inst3 (a * b) i j x = inst3 a
 theorem inst3_add' (a b : PTm 3) (i j x : PTm n) : inst3 (a + b) i j x = inst3 a i j x + inst3 b i j x := by
   simp [inst3]
 
-/-! ## Scaling a sum -/
-
-/-- If `h(j, y) = K · f(j, x)` for `j < N`, then `∑_{j<N} h(j, y) = K · ∑_{j<N} f(j, x)`. -/
-theorem sum_scale (h f : PTm 2) (N K x y : PTm n)
-    (hp : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
-      (inst2 h (var 0) (Syn.shift y) ≐ Syn.shift K * inst2 f (var 0) (Syn.shift x)))) :
-    Γ ⊢[PRAAx] ap2 (sumF h) N y ≐ K * ap2 (sumF f) N x :=
-  sum_scale_bounded h f N K x y hp
+alias sum_scale := LeanProofs.IPRA.sum_scale_bounded
 
 /-! ## Double sums -/
 

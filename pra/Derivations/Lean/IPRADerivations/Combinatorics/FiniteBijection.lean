@@ -32,9 +32,8 @@ open LeanProofs.IPRA.Probability.MedianCounts (congrSg)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem shift_inst2' (f : PTm 2) (t p : PTm n) : Syn.shift (inst2 f t p) = inst2 f (Syn.shift t) (Syn.shift p) := by
-  simp only [Syn.shift, inst2, Syn.subst_subst]
-  congr 1; funext k; fin_cases k <;> simp
+theorem shift_inst2' (f : PTm 2) (t p : PTm n) : Syn.shift (inst2 f t p) = inst2 f (Syn.shift t) (Syn.shift p) :=
+  subst_inst2 _ f t p
 
 theorem shift_zero' : Syn.shift (zero : PTm n) = zero := by simp [Syn.shift]
 

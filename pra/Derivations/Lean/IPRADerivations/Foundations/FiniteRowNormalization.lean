@@ -98,16 +98,6 @@ theorem row_total_mul_quotient (a : PTm 3) {d m j x : PTm n}
   have pos := Common.pos_of_one_le hp
   exact (eq_of_dvd' pos (dvd_of_eq' pos split)).eqSymm
 
-private theorem row_body_at (a : PTm 3) (j i x : PTm n) :
-    Γ ⊢[PRAAx] inst2 (rowB a) i (pairT j x) ≐ inst3 a j i x := by
-  rw [inst2_rowB]
-  exact congrInst3 a (fst_pair j x) (.eqRefl _) (snd_pair j x)
-
-private theorem column_body_at (a : PTm 3) (j i x : PTm n) :
-    Γ ⊢[PRAAx] inst2 (colB a) j (pairT i x) ≐ inst3 a j i x := by
-  rw [inst2_colB]
-  exact congrInst3 a (.eqRefl _) (fst_pair i x) (snd_pair i x)
-
 /-- Every scaled row has the common total. -/
 theorem scaled_row_sum (a : PTm 3) {d m j x : PTm n}
     (h : Γ ⊢[PRAAx] rowTotalsPositive a d m x) (hj : Γ ⊢[PRAAx] lt j d) :
@@ -116,8 +106,8 @@ theorem scaled_row_sum (a : PTm 3) {d m j x : PTm n}
       quo (totalProduct a d m x) (rowTotal a m j x) * rowTotal a m j x := by
     refine sum_scale_bounded (rowB (scaledBody a)) (rowB a) m _ (pairT j x) (pairT j (scaledData d m x)) ?_
     ipra_enter [hi]
-    exact (row_body_at _ _ _ _).eqTrans ((scaled_entry_at a _ _ _ _ _).eqTrans
-      ((mul_comm _ _).eqTrans (congrMul (.eqRefl _) (row_body_at a _ _ _).eqSymm)))
+    exact (Fubini.row_pt _ _ _ _).eqTrans ((scaled_entry_at a _ _ _ _ _).eqTrans
+      ((mul_comm _ _).eqTrans (congrMul (.eqRefl _) (Fubini.row_pt a _ _ _).eqSymm)))
   exact sum.eqTrans ((mul_comm _ _).eqTrans (row_total_mul_quotient a hj (row_total_positive_at a h hj)))
 
 private def pairedMulBody (f g : PTm 2) : PTm 2 := PairedSum.fstB f * PairedSum.sndB g
@@ -155,11 +145,11 @@ theorem scaled_column_product (a : PTm 3) (d m i x : PTm n)
     (paired_prod (var 1) (colB a) d (totalProduct a d m x) (pairT i x))
   ipra_enter [hj] with [h]
   refine ((paired_mul_at (oB a) (colB (scaledBody a)) _ _ _).eqTrans
-    (congrMul (oB_at a _ _ _) ((column_body_at (scaledBody a) _ _ _).eqTrans (scaled_entry_at a _ _ _ _ _)))).eqTrans
+    (congrMul (oB_at a _ _ _) ((Fubini.col_pt (scaledBody a) _ _ _).eqTrans (scaled_entry_at a _ _ _ _ _)))).eqTrans
     ((Prf.eqTrans (by unfold scaledEntry rowTotal; ipra_ring)
       (congrMul (row_total_mul_quotient a hj (row_total_positive_at a h hj)) (.eqRefl _))).eqTrans
       ((paired_mul_at (var 1) (colB a) _ _ _).eqTrans
-        (congrMul (by simp [inst2]; exact .eqRefl _) (column_body_at a _ _ _))).eqSymm)
+        (congrMul (by simp [inst2]; exact .eqRefl _) (Fubini.col_pt a _ _ _))).eqSymm)
 
 /-- The total over scaled columns is the number of rows times their common total. -/
 theorem scaled_total_column_sum (a : PTm 3) (d m x : PTm n)

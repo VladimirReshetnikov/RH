@@ -91,9 +91,8 @@ theorem sorted_shift {N p : PTm n} (hS : Γ ⊢[PRAAx] Sorted X N p) :
 theorem le_shift {a b : PTm n} (h : Γ ⊢[PRAAx] le a b) : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift a) (Syn.shift b) :=
   LeanProofs.IPRA.Order.shift_le h
 
-theorem shift_inst2 (a b : PTm n) : Syn.shift (inst2 X a b) = inst2 X (Syn.shift a) (Syn.shift b) := by
-  simp only [inst2, Syn.shift, Syn.subst_subst]
-  congr 1; funext k; fin_cases k <;> simp
+theorem shift_inst2 (a b : PTm n) : Syn.shift (inst2 X a b) = inst2 X (Syn.shift a) (Syn.shift b) :=
+  subst_inst2 _ X a b
 
 /-- `y_i ≤ y_{i+d}` for `i + d < N`. -/
 theorem mono_add {N p : PTm n} (hS : Γ ⊢[PRAAx] Sorted X N p) (i d : PTm n) (h : Γ ⊢[PRAAx] lt (i + d) N) :
