@@ -1,3 +1,4 @@
+import Mathlib.Tactic.Abel
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixDistributivity
 
 /-! # Signed sums of rectangular matrix products
