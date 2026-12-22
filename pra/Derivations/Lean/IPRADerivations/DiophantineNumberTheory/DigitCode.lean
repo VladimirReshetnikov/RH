@@ -68,8 +68,7 @@ theorem code_lt {V : PTm 2} {b x N M : PTm k} (hV : Γ ⊢[PRAAx] entriesLt V b 
       refine .impI ?_
       let Δ := lt (var 0) (Syn.shift N) :: P :: Γ.map Fm.shift
       have ih : Δ ⊢[PRAAx] P := Prf.hyp1
-      have hv : Δ ⊢[PRAAx] le (succ (inst2 V (var 0) (Syn.shift x))) (Syn.shift b) :=
-        .impE hV.allOpen.wk.wk Prf.hyp0
+      have hv := hV.atBoundedStep (P := P)
       have c := natEq (code_succ (Γ := Δ) V (Syn.shift b) (Syn.shift x) (var 0))
       have p := natEq (pw_succ (Γ := Δ) (Syn.shift b) (var 0))
       show Δ ⊢[PRAAx] le (succ (code V (Syn.shift b) (Syn.shift x) (succ (var 0)))) (pw (Syn.shift b) (succ (var 0)))

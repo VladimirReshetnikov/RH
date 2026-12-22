@@ -108,12 +108,9 @@ theorem code_lt (r d : PTm 2) (x m : PTm n)
     (hb : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift m) ⟶
       lt (inst2 d (var 0) (Syn.shift x)) (inst2 r (var 0) (Syn.shift x)))) :
     Γ ⊢[PRAAx] lt (Cd r d m x) (Pl r m x) := by
-  let invariant := lt (Cd r d (var 0) (Syn.shift x)) (Pl r (var 0) (Syn.shift x))
-  suffices result : Γ ⊢[PRAAx] invariant.subst (Syn.inst m) by simpa [invariant] using result
-  refine qfIndUpTo m (lt_QF _ _) ?_ ?_
-  · simpa [invariant] using lt_base (Γ := Γ) r d x
-  · simp [invariant]
-    exact .impI (lt_step (.impE hb.allOpen.wk.wk Prf.hyp0) Prf.hyp1)
+  ipra_qfind_upto m with (lt (Cd r d (var 0) (Syn.shift x)) (Pl r (var 0) (Syn.shift x))) (lt_QF _ _)
+  · exact lt_base r d x
+  · exact lt_step hb.atBoundedStep Prf.hyp1
 
 /-! ## Decoding -/
 

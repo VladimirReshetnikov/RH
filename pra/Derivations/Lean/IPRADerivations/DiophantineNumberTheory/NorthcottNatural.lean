@@ -46,12 +46,8 @@ theorem gv_congr_all (f g : PTm 2) {N x y : PTm k}
   · simpa using (gv_zero (Γ := Γ) f x).eqTrans (gv_zero g y).eqSymm
   · ipra_ind_simp [subst_ap2, subst_repl_shift]
     refine .impI ?_
-    let Δ := lt (var 0) (Syn.shift N) ::
-      (gv f (var 0) (Syn.shift x) ≐ gv g (var 0) (Syn.shift y)) :: Γ.map Fm.shift
-    have head : Δ ⊢[PRAAx] inst2 f (var 0) (Syn.shift x) ≐ inst2 g (var 0) (Syn.shift y) :=
-      .impE h.allOpen.wk.wk Prf.hyp0
     exact (gv_succ f (var 0) (Syn.shift x)).eqTrans
-      ((congrGcd Prf.hyp1 head).eqTrans (gv_succ g (var 0) (Syn.shift y)).eqSymm)
+      ((congrGcd Prf.hyp1 h.atBoundedStep).eqTrans (gv_succ g (var 0) (Syn.shift y)).eqSymm)
 
 /-- Pointwise-equal vectors have equal gcds. -/
 theorem gv_congr (f g : PTm 2) {N x y : PTm k}

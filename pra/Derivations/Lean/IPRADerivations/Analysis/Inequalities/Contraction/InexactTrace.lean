@@ -53,37 +53,23 @@ theorem step_alg {P D D₁ D₀ η : PTm n} (hk : Γ ⊢[PRAAx] le (two * D₁) 
 theorem inexact_trace (d : PTm 2) {N x η : PTm n} (hs : Γ ⊢[PRAAx] stepPrem d N x η) {j : PTm n}
     (hj : Γ ⊢[PRAAx] le j N) :
     Γ ⊢[PRAAx] le (pw two j * inst2 d j x + two * η) (inst2 d zero x + pw two (succ j) * η) := by
-  have hall : Γ ⊢[PRAAx] Fm.all (le (var 0) (Syn.shift N) ⟶
-      le (pw two (var 0) * inst2 d (var 0) (Syn.shift x) + two * Syn.shift η)
-        (inst2 d zero (Syn.shift x) + pw two (succ (var 0)) * Syn.shift η)) := by
-    ipra_qfind (⟨le_QF _ _, le_QF _ _⟩) [subst_le, subst_ap2, subst_inst2]
-    · refine .impI ?_
-      have e0 : (le zero N :: Γ) ⊢[PRAAx] pw two zero ≐ one := pw_zero two
-      have e1 : (le zero N :: Γ) ⊢[PRAAx] pw two (succ zero) ≐ one * two :=
-        (pw_succ two zero).eqTrans (congrMul e0 (.eqRefl _))
-      exact le_congr (congrAdd (congrMul e0.eqSymm (.eqRefl _)) (.eqRefl _))
-        (congrAdd (.eqRefl _) (congrMul e1.eqSymm (.eqRefl _))) (base_alg (inst2 d zero x) η)
-    · refine .impI ?_
-      have hlt : (le (succ (var 0)) (Syn.shift N) ::
-          (le (var 0) (Syn.shift N) ⟶
-            le (pw two (var 0) * inst2 d (var 0) (Syn.shift x) + two * Syn.shift η)
-              (inst2 d zero (Syn.shift x) + pw two (succ (var 0)) * Syn.shift η)) :: Γ.map Fm.shift) ⊢[PRAAx]
-          lt (var 0) (Syn.shift N) := Prf.hyp0
-      have ih := Prf.impE Prf.hyp1 (le_of_lt hlt)
-      have hk := Prf.impE hs.allOpen.wk.wk hlt
-      have e1 := pw_succ (Γ := le (succ (var 0)) (Syn.shift N) ::
-          (le (var 0) (Syn.shift N) ⟶
-            le (pw two (var 0) * inst2 d (var 0) (Syn.shift x) + two * Syn.shift η)
-              (inst2 d zero (Syn.shift x) + pw two (succ (var 0)) * Syn.shift η)) :: Γ.map Fm.shift)
-        two (var 0)
-      have e2 := (pw_succ two (succ (var 0))).eqTrans (congrMul e1 (.eqRefl _))
-      have ih' := le_congr (.eqRefl _) (congrAdd (.eqRefl _) (congrMul e1 (.eqRefl _))) ih
-      exact le_congr (congrAdd (congrMul e1.eqSymm (.eqRefl _)) (.eqRefl _))
-        (congrAdd (.eqRefl _) (congrMul e2.eqSymm (.eqRefl _))) (step_alg hk ih')
-  have h := Prf.allE j hall
-  simp only [Fm.subst_imp, subst_le, PTm.subst_mul, PTm.subst_add, subst_ap2, subst_inst2, Syn.subst_var,
-    Syn.inst_zero, Syn.subst_inst_shift, ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ] at h
-  exact Prf.impE h hj
+  let P := le (pw two (var 0) * inst2 d (var 0) (Syn.shift x) + two * Syn.shift η)
+    (inst2 d zero (Syn.shift x) + pw two (succ (var 0)) * Syn.shift η)
+  suffices atIndex : Γ ⊢[PRAAx] P.subst (Syn.inst j) by simpa [P] using atIndex
+  refine qfIndAtMost hj (le_QF _ _) ?_ ?_
+  · ipra_ind_simp [P, subst_le, subst_ap2, subst_inst2, Syn.subst_inst_shift]
+    have e0 := pw_zero (Γ := Γ) two
+    have e1 := (pw_succ two zero).eqTrans (congrMul e0 (.eqRefl _))
+    exact le_congr (congrAdd (congrMul e0.eqSymm (.eqRefl _)) (.eqRefl _))
+      (congrAdd (.eqRefl _) (congrMul e1.eqSymm (.eqRefl _))) (base_alg (inst2 d zero x) η)
+  · ipra_ind_simp [P, subst_le, subst_ap2, subst_inst2, subst_repl_shift]
+    refine .impI ?_
+    let Δ := lt (var 0) (Syn.shift N) :: P :: Γ.map Fm.shift
+    have e1 := pw_succ (Γ := Δ) two (var 0)
+    have e2 := (pw_succ two (succ (var 0))).eqTrans (congrMul e1 (.eqRefl _))
+    have ih := le_congr (.eqRefl _) (congrAdd (.eqRefl _) (congrMul e1 (.eqRefl _))) Prf.hyp1
+    exact le_congr (congrAdd (congrMul e1.eqSymm (.eqRefl _)) (.eqRefl _))
+      (congrAdd (.eqRefl _) (congrMul e2.eqSymm (.eqRefl _))) (step_alg hs.atBoundedStep ih)
 
 /-- `eq:finite-bound`, cleared by `2^j`: `2^j d_j ≤ d_0 + 2^{j+1} η`. -/
 theorem trace_bound (d : PTm 2) {N x η : PTm n} (hs : Γ ⊢[PRAAx] stepPrem d N x η) {j : PTm n}

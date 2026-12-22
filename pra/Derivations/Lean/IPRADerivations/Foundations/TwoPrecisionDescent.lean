@@ -321,10 +321,7 @@ theorem sum_lt_of_le_and_lt (g f : PTm 2) (m i₀ x y : PTm n)
         Syn.subst_var, Syn.repl_zero, subst_repl_shift]
       refine .impI ?_
       let Δ := lt (var 0) (Syn.shift m) :: P :: Γ.map Fm.shift
-      have hk_m : Δ ⊢[PRAAx] lt (var 0) (Syn.shift m) := Prf.hyp0
-      have hk_term : Δ ⊢[PRAAx]
-          le (inst2 g (var 0) (Syn.shift y)) (inst2 f (var 0) (Syn.shift x)) :=
-        hle.allOpen.wk.wk.impE hk_m
+      have hk_term := hle.atBoundedStep (P := P)
       have ih_le : Δ ⊢[PRAAx]
           le (ap2 (sumF g) (var 0) (Syn.shift y)) (ap2 (sumF f) (var 0) (Syn.shift x)) :=
         Prf.hyp1.andE₁

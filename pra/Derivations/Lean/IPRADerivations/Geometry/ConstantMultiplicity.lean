@@ -79,12 +79,9 @@ abbrev propF (F x : PTm n) : Fm PTm (n + 1) :=
 /-- All faces agree with the root. -/
 theorem propagate {F x : PTm n} (H : Γ ⊢[PRAAx] treeHyp c par F x) :
     Γ ⊢[PRAAx] allB (eqB c) F x ≐ one := by
-  let invariant := allB (eqB c) (var 0) (Syn.shift x) ≐ one
-  suffices result : Γ ⊢[PRAAx] invariant.subst (Syn.inst F) by simpa [invariant] using result
-  refine qfIndUpTo F trivial ?_ ?_
-  · simpa [invariant] using allB_zero (Γ := Γ) (eqB c) x
-  · simp [invariant]
-    exact .impI (prop_step c par Prf.hyp1 (.impE H.allOpen.wk.wk Prf.hyp0))
+  ipra_qfind_upto F with (allB (eqB c) (var 0) (Syn.shift x) ≐ one)
+  · exact allB_zero (eqB c) x
+  · exact prop_step c par Prf.hyp1 H.atBoundedStep
 
 /-- `lem:constantmultiplicity`: every coefficient equals the coefficient of the root. -/
 theorem constant_multiplicity {F x j : PTm n} (H : Γ ⊢[PRAAx] treeHyp c par F x)

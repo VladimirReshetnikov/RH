@@ -112,8 +112,7 @@ theorem trunc_all {η K N x : PTm n}
   · simpa [TInv] using trunc_base (Γ := Γ) w d G e₁ e₂ η K x
   · simp [TInv]
     exact .impI (trunc_step w d G e₁ e₂
-      (trunc_pt (.impE hd.allOpen.wk.wk Prf.hyp0) (.impE h₁.allOpen.wk.wk Prf.hyp0)
-        (.impE h₂.allOpen.wk.wk Prf.hyp0)) Prf.hyp1)
+      (trunc_pt hd.atBoundedStep h₁.atBoundedStep h₂.atBoundedStep) Prf.hyp1)
 
 /-- `lem:truncation`: `∑ w d ≤ η ∑ w + 2K ∑ w e₁ + 2 ∑ w G e₂`, the sums over `i < N`. -/
 theorem truncation {η K N x : PTm n}

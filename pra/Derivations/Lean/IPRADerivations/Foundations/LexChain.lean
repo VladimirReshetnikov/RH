@@ -95,8 +95,8 @@ theorem potential_chain
       (le_trans
         (G_descent hh (c := co w (var 0) (Syn.shift y))
           (c' := co w (succ (var 0)) (Syn.shift y)) (x := Syn.shift x)
-          (t := Syn.shift s + var 0) (.impE hdesc.allOpen.wk.wk Prf.hyp0)
-          (fun j => .impE (henv j).allOpen.wk.wk Prf.hyp0))
+          (t := Syn.shift s + var 0) hdesc.atBoundedStep
+          (fun j => (henv j).atBoundedStep))
         Prf.hyp1)
 
 /-- `thm:controlled-lex`: a controlled strictly descending chain with `L' + 1` members starting

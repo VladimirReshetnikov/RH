@@ -61,22 +61,10 @@ theorem prefix_upper (raw : PTm 2) (x N u : PTm n)
     (samples : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
       le (inst2 raw (var 0) (Syn.shift x)) (Syn.shift u))) :
     Γ ⊢[PRAAx] le (ap2 (prefixCode raw) N x) u := by
-  have hall : Γ ⊢[PRAAx] Fm.all (le (var 0) (Syn.shift N) ⟶
-      le (ap2 (prefixCode raw) (var 0) (Syn.shift x)) (Syn.shift u)) := by
-    refine PRA.qfInd _ ⟨le_QF _ _, le_QF _ _⟩ ?_ ?_
-    · simpa using Prf.impI (le_congr (prefix_zero (Γ := le zero N :: Γ) raw x).eqSymm
-        (.eqRefl u) (zero_le u))
-    · simp only [Fm.subst_imp, subst_le, subst_ap2, Syn.subst_var, Syn.repl_zero,
-        subst_repl_shift]
-      refine .impI ?_
-      have hi : (le (succ (var 0)) (Syn.shift N) ::
-          (le (var 0) (Syn.shift N) ⟶ le (ap2 (prefixCode raw) (var 0) (Syn.shift x)) (Syn.shift u)) ::
-          Γ.map Fm.shift) ⊢[PRAAx] le (var 0) (Syn.shift N) :=
-        le_trans (le_succ_self _) Prf.hyp0
-      exact le_congr (prefix_step raw (var 0) (Syn.shift x)).eqSymm (.eqRefl _)
-        (larger_le (Prf.impE Prf.hyp1 hi) (Prf.impE samples.allOpen.wk.wk Prf.hyp0))
-  have h := Prf.allE N hall
-  simpa using (show Γ ⊢[PRAAx] le (ap2 (prefixCode raw) N x) u from
-    Prf.impE (by simpa using h) (le_refl N))
+  ipra_qfind_upto N with
+    (le (ap2 (prefixCode raw) (var 0) (Syn.shift x)) (Syn.shift u)) (le_QF _ _)
+  · exact le_congr (prefix_zero raw x).eqSymm (.eqRefl u) (zero_le u)
+  · exact le_congr (prefix_step raw (var 0) (Syn.shift x)).eqSymm (.eqRefl _)
+      (larger_le Prf.hyp1 samples.atBoundedStep)
 
 end LeanProofs.IPRA.Analysis.Observation.PrefixObject

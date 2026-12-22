@@ -45,16 +45,11 @@ theorem stack_congr_bounded (f g : PTm 2) (N x y : PTm n)
     (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
       (inst2 f (var 0) (Syn.shift x) ≐ inst2 g (var 0) (Syn.shift y)))) :
     Γ ⊢[PRAAx] stack f N x ≐ stack g N y := by
-  let P : Fm PTm (n + 1) := stack f (var 0) (Syn.shift x) ≐ stack g (var 0) (Syn.shift y)
-  have atN : Γ ⊢[PRAAx] P.subst (Syn.inst N) := by
-    refine qfIndUpTo N trivial ?_ ?_
-    · simpa only [P, Fm.subst_eq, subst_ap2, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using
-        (stack_zero f x).eqTrans (stack_zero g y).eqSymm
-    · simp only [P, Fm.subst_eq, subst_ap2, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
-      refine .impI ((stack_succ f (var 0) (Syn.shift x)).eqTrans ?_)
-      exact (Common.congrPairT (.impE h.allOpen.wk.wk Prf.hyp0) Prf.hyp1).eqTrans
-        (stack_succ g (var 0) (Syn.shift y)).eqSymm
-  simpa only [P, Fm.subst_eq, subst_ap2, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using atN
+  ipra_qfind_upto N with
+    (stack f (var 0) (Syn.shift x) ≐ stack g (var 0) (Syn.shift y)) only [Fm.subst_eq, subst_ap2]
+  · exact (stack_zero f x).eqTrans (stack_zero g y).eqSymm
+  · refine (stack_succ f (var 0) (Syn.shift x)).eqTrans ?_
+    exact (Common.congrPairT h.atBoundedStep Prf.hyp1).eqTrans (stack_succ g _ _).eqSymm
 
 /-- Two sequences constructed at the same length are equal when their source entries agree
 below that length. -/

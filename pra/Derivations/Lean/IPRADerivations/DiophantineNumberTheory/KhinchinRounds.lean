@@ -35,23 +35,15 @@ theorem contract (b c T : PTm n) (R : PTm (n + 1))
     Γ ⊢[PRAAx] le (pw b T * Syn.subst (Syn.inst T) R) (pw c T * Syn.subst (Syn.inst zero) R) := by
   let P : Fm PTm (n + 1) := le (pw (Syn.shift b) (var 0) * R)
     (pw (Syn.shift c) (var 0) * Syn.shift (Syn.subst (Syn.inst zero) R))
-  have atEnd : Γ ⊢[PRAAx] P.subst (Syn.inst T) := by
-    refine qfIndUpTo T (le_QF _ _) ?_ ?_
-    · ipra_ind_simp [P, subst_le, subst_ap2, Syn.subst_inst_shift]
-      have eb := natEq (pw_zero (Γ := Γ) b)
-      have ec := natEq (pw_zero (Γ := Γ) c)
-      ipra_le 0 with 𝔞 (Syn.subst (Syn.inst zero) R) * (ec - eb)
-    · ipra_ind_simp [P, subst_le, subst_ap2, subst_repl_shift]
-      refine .impI ?_
-      let Θ := lt (var 0) (Syn.shift T) :: P :: Γ.map Fm.shift
-      have ih : Θ ⊢[PRAAx] P := Prf.hyp1
-      have pt : Θ ⊢[PRAAx] le (Syn.shift b * Syn.subst (repl (succ (var 0))) R) (Syn.shift c * R) :=
-        .impE h.allOpen.wk.wk Prf.hyp0
-      have eb := natEq (pw_succ (Γ := Θ) (Syn.shift b) (var 0))
-      have ec := natEq (pw_succ (Γ := Θ) (Syn.shift c) (var 0))
-      ipra_le 𝔞 (pw (Syn.shift b) (var 0)) * sl pt + 𝔞 (Syn.shift c) * sl ih with
-        𝔞 (Syn.shift (Syn.subst (Syn.inst zero) R)) * ec - 𝔞 (Syn.subst (repl (succ (var 0))) R) * eb
-  simpa only [P, subst_le, subst_ap2, PTm.subst_mul, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using atEnd
+  ipra_qfind_upto T with P (le_QF _ _) only [P, subst_le, PTm.subst_mul, subst_ap2]
+  · have eb := natEq (pw_zero (Γ := Γ) b)
+    have ec := natEq (pw_zero (Γ := Γ) c)
+    ipra_le 0 with 𝔞 (Syn.subst (Syn.inst zero) R) * (ec - eb)
+  · let Θ := lt (var 0) (Syn.shift T) :: P :: Γ.map Fm.shift
+    have eb := natEq (pw_succ (Γ := Θ) (Syn.shift b) (var 0))
+    have ec := natEq (pw_succ (Γ := Θ) (Syn.shift c) (var 0))
+    ipra_le 𝔞 (pw (Syn.shift b) (var 0)) * sl h.atBoundedStep + 𝔞 (Syn.shift c) * sl Prf.hyp1 with
+      𝔞 (Syn.shift (Syn.subst (Syn.inst zero) R)) * ec - 𝔞 (Syn.subst (repl (succ (var 0))) R) * eb
 
 /-- (K2) amplification count: if every round `j < T = (c+1)(m+1)` shrinks the residual by the factor
 `1 − 1/(c+1)`, then `R_T ≤ 2^{−(m+1)} R_0`. -/

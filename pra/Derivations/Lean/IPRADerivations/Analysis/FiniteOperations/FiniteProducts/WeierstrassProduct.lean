@@ -76,7 +76,7 @@ theorem w_all
     Γ ⊢[PRAAx] Fm.all (le (var 0) (Syn.shift N) ⟶ WInv a c (Syn.shift D) (var 0) (Syn.shift x)) := by
   ipra_qfind (⟨le_QF _ _, le_QF _ _, le_QF _ _⟩) [subst_le, subst_ap2]
   · exact .impI (w_base a c D x)
-  · exact .impI (w_guard Prf.hyp0 (Prf.impE hb.allOpen.wk.wk Prf.hyp0) Prf.hyp1)
+  · exact .impI (w_guard Prf.hyp0 hb.atBoundedStep Prf.hyp1)
 
 theorem w_at
     (hb : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶

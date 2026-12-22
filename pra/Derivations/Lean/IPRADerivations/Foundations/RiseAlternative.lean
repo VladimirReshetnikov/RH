@@ -70,7 +70,7 @@ theorem rise_all {N x : PTm n} (hno : Γ ⊢[PRAAx] NoW (riseB r) N x) :
   · ipra_ind_simp [subst_le, subst_inst2, Syn.subst_inst_shift]
     ipra_le 0
   · ipra_ind_simp [subst_le, subst_inst2, subst_repl_shift]
-    exact .impI (rise_step r (.impE hno.allOpen.wk.wk Prf.hyp0) Prf.hyp1)
+    exact .impI (rise_step r hno.atBoundedStep Prf.hyp1)
 
 /-- `lem:rise`: a nonrise below `N`, or `r(0) + N ≤ r(N)`. -/
 theorem rise_alternative (N x : PTm n) :

@@ -51,11 +51,9 @@ theorem dyadic_union {P : PTm 2} {c K B x J : PTm n}
     (hb : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift J) ⟶
       le (two * Syn.shift c * pw two (Syn.shift K + var 0) * inst2 P (var 0) (Syn.shift x)) (Syn.shift B))) :
     Γ ⊢[PRAAx] UF P c K B J x := by
-  let invariant := UF P (Syn.shift c) (Syn.shift K) (Syn.shift B) (var 0) (Syn.shift x)
-  suffices result : Γ ⊢[PRAAx] invariant.subst (Syn.inst J) by simpa [invariant] using result
-  refine qfIndUpTo J (le_QF _ _) ?_ ?_
-  · simpa [invariant] using union_base (Γ := Γ) P c K B x
-  · simp [invariant]
-    exact .impI (union_step (.impE hb.allOpen.wk.wk Prf.hyp0) Prf.hyp1)
+  ipra_qfind_upto J with
+    (UF P (Syn.shift c) (Syn.shift K) (Syn.shift B) (var 0) (Syn.shift x)) (le_QF _ _)
+  · exact union_base P c K B x
+  · exact union_step hb.atBoundedStep Prf.hyp1
 
 end LeanProofs.IPRA.Probability.DyadicUnion

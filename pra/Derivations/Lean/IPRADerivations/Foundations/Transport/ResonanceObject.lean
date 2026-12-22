@@ -50,21 +50,9 @@ abbrev RecThrough (a b v : PTm 2) (N x : PTm n) : Fm PTm n :=
 theorem telescope (a b v : PTm 2) (N x : PTm n)
     (h : Γ ⊢[PRAAx] RecThrough a b v N x) :
     Γ ⊢[PRAAx] Inv a b v N x := by
-  have hall : Γ ⊢[PRAAx] Fm.all
-      (le (var 0) (Syn.shift N) ⟶ Inv a b v (var 0) (Syn.shift x)) := by
-    ipra_qfind (⟨le_QF _ _, trivial⟩) [Inv, prod, subst_le, subst_ap2, subst_inst2]
-    · exact .impI (origin a b v x)
-    · refine .impI ?_
-      have hle : (le (succ (var 0)) (Syn.shift N) ::
-          (le (var 0) (Syn.shift N) ⟶ Inv a b v (var 0) (Syn.shift x)) ::
-          Γ.map Fm.shift) ⊢[PRAAx] le (var 0) (Syn.shift N) :=
-        le_trans (le_succ_self _) Prf.hyp0
-      exact advance a b v _ _ (.impE h.allOpen.wk.wk Prf.hyp0) (.impE Prf.hyp1 hle)
-  have he := Prf.allE N hall
-  simp only [Inv, prod, Fm.subst_imp, Fm.subst_eq, subst_le, subst_ap2,
-    PTm.subst_mul, subst_inst2, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift,
-    LeanProofs.ConciseIPRA.PTm.subst_zero] at he
-  exact .impE he (le_refl N)
+  ipra_qfind_upto N with (Inv a b v (var 0) (Syn.shift x)) [Inv, prod]
+  · exact origin a b v x
+  · exact advance a b v _ _ h.atBoundedStep Prf.hyp1
 
 theorem exceptional (a b v : PTm 2) (N x last coeff : PTm n)
     (hr : Γ ⊢[PRAAx] RecThrough a b v N x)

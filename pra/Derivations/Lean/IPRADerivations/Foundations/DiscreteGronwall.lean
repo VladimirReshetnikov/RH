@@ -58,14 +58,9 @@ theorem gronwall (e dl : PTm 2) (x N p q : PTm n) (hq : Γ ⊢[PRAAx] le q p)
       le (Syn.shift q * inst2 e (succ (var 0)) (Syn.shift x))
         (Syn.shift p * inst2 e (var 0) (Syn.shift x) + Syn.shift q * inst2 dl (var 0) (Syn.shift x)))) :
     Γ ⊢[PRAAx] GInv e dl N x p q := by
-  let P := GInv e dl (var 0) (Syn.shift x) (Syn.shift p) (Syn.shift q)
-  have atBound : Γ ⊢[PRAAx] P.subst (Syn.inst N) := by
-    refine qfIndUpTo N (le_QF _ _) ?_ ?_
-    · simpa [P] using g_base (Γ := Γ) e dl x p q
-    · ipra_ind_simp [P, subst_le, subst_ap2, subst_inst2, subst_repl_shift]
-      have hq' := LeanProofs.IPRA.Order.shift_le hq
-      exact .impI (g_step hq'.wk.wk (.impE h.allOpen.wk.wk Prf.hyp0) Prf.hyp1)
-  simpa [P] using atBound
+  ipra_qfind_upto N with (GInv e dl (var 0) (Syn.shift x) (Syn.shift p) (Syn.shift q)) (le_QF _ _)
+  · exact g_base e dl x p q
+  · exact g_step (LeanProofs.IPRA.Order.shift_le hq).wk.wk h.atBoundedStep Prf.hyp1
 
 /-! ## Bernoulli, cleared -/
 

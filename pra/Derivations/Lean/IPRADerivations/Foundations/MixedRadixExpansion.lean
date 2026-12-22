@@ -98,7 +98,7 @@ theorem exp_all
           fstT (Syn.shift y)))) := by
   ipra_qfind (⟨le_QF _ _, lt_QF _ _, trivial⟩) [subst_le, subst_lt, subst_ap2, subst_fstT]
   · exact .impI (.andI (lt_of_pos (prod_zero r y)) (exp_base r y))
-  · exact .impI (inv_step Prf.hyp0 (Prf.impE hpos.allOpen.wk.wk Prf.hyp0) Prf.hyp1)
+  · exact .impI (inv_step Prf.hyp0 hpos.atBoundedStep Prf.hyp1)
 
 theorem exp_at
     (hpos : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift m) ⟶ lt zero (inst2 r (var 0) (Syn.shift y))))

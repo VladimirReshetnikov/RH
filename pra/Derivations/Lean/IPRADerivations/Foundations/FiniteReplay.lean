@@ -58,7 +58,7 @@ theorem replay {T u : PTm n}
   · ipra_ind_simp [subst_ap2, Syn.subst_inst_shift]
     exact (run_zero u).eqTrans (run_zero u).eqSymm
   · ipra_ind_simp [subst_ap2, subst_repl_shift]
-    exact replay_step (Prf.impE hagree.allOpen.wk.wk Prf.hyp0) Prf.hyp1
+    exact replay_step hagree.atBoundedStep Prf.hyp1
 
 /-- The two runs agree at every stage `t ≤ T`. -/
 theorem replay_at {T u t : PTm n}
