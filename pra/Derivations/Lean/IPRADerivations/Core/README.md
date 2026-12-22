@@ -376,6 +376,19 @@ ways of evaluating the array give
 The [weighted Mangoldt proof](../AnalyticNumberTheory/ArithmeticFunctions/Mangoldt/MangoldtFold.lean)
 uses the row weight to select primes and the column index to run over integers.
 
+## Factoring bounded products
+
+Use [`prod_mul_of`](ProductFactors.lean) when `f(i,x) = g(i,y) b(i,z)`
+for every `i < N`. The three parameters may differ. If the identity
+only holds for `i < K`, with `K ≤ N`, and `f` agrees with `g` from
+`K` onward, `prod_mul_prefix` gives
+
+```
+∏_{i<N} f(i,x) = (∏_{i<N} g(i,y)) (∏_{i<K} b(i,z)).
+```
+
+This also works when a factor is zero.
+
 ## Rewriting recursive expressions
 
 [`ipra_rw`](RewriteTactics.lean) can infer the arguments of a rewrite rule.

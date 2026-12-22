@@ -2133,6 +2133,14 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/PrimeWindowWeight`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/PrimeWindowWeight.lean) | `prime_difference` bounds the change of a weighted Mangoldt summand from below by the prime indicator times the harmonic logarithm and the integer width, with the same natural weights on both sides. |
 | [`GRH/Primes/Windows/PrimeRemainderWindowMultiplicity`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderWindowMultiplicity.lean) | `smoothed_difference` sums the prime lower bound on one progression at two cutoffs on the same mesh. `mass_le` bounds the total exponent by `2φ(q)(Y+1)²`. |
 | [`GRH/Primes/Windows/PrimeRemainderWindowProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderWindowProduct.lean) | `paid_sum` assumes `productBound` and the numerical guards to bound the difference of the two harmonic logarithms using the weighted prime sum. The integer product inequality remains open. |
+| [`AnalyticNumberTheory/HarmonicSums/Elementary/ReciprocalWindowProduct`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/ReciprocalWindowProduct.lean) | `product_layers` rewrites a product with reciprocal multiplicities as a product of initial segments. The factors may vanish. |
+| [`Core/ProductFactors`](Lean/IPRADerivations/Core/ProductFactors.lean) | `prod_mul_of` multiplies a pointwise factorization with three independent parameters. `prod_mul_prefix` multiplies the extra factors on an initial segment. Both rules allow zero entries. |
+| [`AnalyticNumberTheory/HarmonicSums/Elementary/ReciprocalSquareBound`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/ReciprocalSquareBound.lean) | `sum_le` bounds a finite sum of weights with a uniform cap and an inverse-square bound. |
+| [`AnalyticNumberTheory/HarmonicSums/Elementary/ReciprocalWindowPowers`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/ReciprocalWindowPowers.lean) | `higher_power_le` and `product_le` bound the cost of every power beyond the first at once. |
+| [`AnalyticNumberTheory/HarmonicSums/Elementary/ReciprocalWindowPowerCost`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/ReciprocalWindowPowerCost.lean) | `remove_extra` pays the cost of higher powers by increasing the exponent of the scale from 105 to 106. |
+| [`AnalyticNumberTheory/HarmonicSums/Elementary/ReciprocalWindowFactorial`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/ReciprocalWindowFactorial.lean) | `factorial_higher` computes the total weight of all powers of a prime from a factorial and two corrections of length `X`. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Factorization/FactorialLcm`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Factorization/FactorialLcm.lean) | `factorial` splits a factorial valuation into the contributions of the first `k` least common multiples and the remaining prime powers. |
+| [`GRH/Primes/Windows/PrimeRemainderWindowClassProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderWindowClassProduct.lean) | `productBound_of_class` derives the prime bound from a lower bound with the same weight on every power of a prime and the smaller allowance `m Y a^105`. That lower bound remains open. |
 | [`GRH/Primes/Windows/PrimeRemainderWindowRemainderDistance`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderWindowRemainderDistance.lean) | Compares the complete signed selected row with the ordinary centered smoothed prime remainder at the same integer cutoff. |
 | [`GRH/Primes/Windows/PrimeRemainderWindowFloorPayment`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderWindowFloorPayment.lean) | Pays both selected-row flooring errors at the prescribed power tolerance. |
 | [`GRH/Primes/Windows/PrimeRemainderWindowSignedTransfer`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderWindowSignedTransfer.lean) | Transfers the selected signed window row to one ordinary integer cutoff with both cutoff bounds and exact weighted tolerance. |
@@ -11346,7 +11354,37 @@ cutoff bounds from the original guards and gives `singleWindow`.
 Thus [`rh_of_prime_product_at_cutoff`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySingleWindow.lean) derives ordinary RH in iPRA
 if the displayed product inequality holds at the designated cutoff
 in every generated model satisfying the domination and cofinality
-conditions. This last hypothesis includes nonstandard cutoffs.
+conditions. Domination forces the cutoff to exceed every standard
+numeral by [`dominates.high`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryDominantCutoff.lean).
+
+**A factorial expression for the multiplicities.** Put
+`e(j) = 0` for `j > Y`. For each `r`, [factor the initial segment](Lean/IPRADerivations/Core/ProductFactors.lean)
+without dividing by any entries. The [layer identity](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/ReciprocalWindowProduct.lean) writes
+`∏_{0≤j≤Y} b(j)^e(j)` with `e(0) = Y−X` as the product, over `X < r ≤ Y`, of the initial
+products through `⌊D/r⌋`. One can also keep the same weight `w(p)`
+on every power of a prime. This gives the product `Q′` with exponent
+`φ w(p) Σ_{1≤i≤Y+1} e(p^i)` at each prime `p ≤ Y`. The twist is
+evaluated at the prime itself, including for powers beyond the first.
+The sums are finite inside the model. The limit `Y+1` covers every
+nonzero term because `p^i > Y` for `p ≥ 2` and `i > Y`.
+
+Write `L(n) = lcm(1,…,n)`. [Removing an initial sequence of LCMs](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Factorization/FactorialLcm.lean)
+from Legendre’s formula gives the [exact identity](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/ReciprocalWindowFactorial.lean)
+below with two sums of length `X`.
+
+```
+v_p(D!) = Σ_{1≤r≤X} v_p(L(⌊D/r⌋)) + Σ_{1≤i≤Y+1} e(p^i)
+          + Σ_{1≤i≤X} max(0, ⌊D/p^i⌋ − Y)
+```
+
+For `1 ≤ X ≤ Y` and `X ≤ m²`, the [inverse-square estimate](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/ReciprocalSquareBound.lean) bounds
+`Σ_{1≤j≤Y} e(j²)` by `2mY`. For each prime, the [cost of higher powers](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/ReciprocalWindowPowers.lean)
+satisfies `p^{Σ_{2≤i≤Y+1} e(p^i)} ≤ Y^{e(p²)}`. Thus
+[`class_product_le`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderWindowClassProduct.lean) gives `Q′ ≤ Q Y^{4φmY}`.
+With `a ≥ 4`, `q ≤ a^6` and `Y ≤ 9^(a^4)`, the
+[exponent calculation](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/ReciprocalWindowPowerCost.lean) absorbs this cost. It suffices
+to prove `Y^D ≤ Q′ X^D 2^(m Y a^105)`. **This lower bound is open.**
+The factorial identity still requires the prescribed projection on primes.
 
 #### The determinant inequality
 
