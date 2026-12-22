@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.BoundedSumSearch
 import IPRADerivations.Combinatorics.WeightedTests.SpreadWeightedFibers
 import IPRADerivations.Foundations.SingleIndexSums
 import IPRADerivations.Foundations.BoundedReflection
@@ -14,7 +15,7 @@ namespace LeanProofs.IPRA.Combinatorics.WeightedTests.Fibers.Schur
 
 open_ipra
 open LeanProofs.IPRA.Foundations.SingleIndexSums (sum_supported_at)
-open LeanProofs.IPRA.Foundations.BoundedReflection (ex_cases ex_elim ex_none)
+open LeanProofs.IPRA.Foundations.BoundedReflection (sum_or_wit)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 variable {tag addr W K : PTm 2} {N z a x y D B i j t l : PTm n}
@@ -85,13 +86,10 @@ theorem pair_bound (t l : PTm n) (inj : Γ ⊢[PRAAx] distinct tag addr N z a)
       (B * inst2 K l y) := by
   let F := cell addr (cell tag W)
   let w := pairT l (pairT a (pairT t (pairT z x)))
-  ipra_rcases ex_cases F N w as miss | hit with [inj,cap]
-  · refine le_congr (congrMul (.eqRefl _) (sum_zero_of_bounded F w N ?_).eqSymm)
-      (.eqRefl _) (le_congr (mul_zero _).eqSymm (.eqRefl _) (zero_le _))
-    ipra_enter [hi] with [miss]
-    exact ex_none (f := F) miss hi
-  · have found := ex_elim (f := F) hit
-    have pos := coordinates found.andE₂
+  ipra_rcases sum_or_wit F N w as miss | found with [inj,cap]
+  · exact le_congr (congrMul (.eqRefl _) miss.eqSymm) (.eqRefl _)
+      (le_congr (mul_zero _).eqSymm (.eqRefl _) (zero_le _))
+  · have pos := coordinates found.andE₂
     exact le_congr (congrMul (.eqRefl _) (isolate W x t l inj found.andE₁ pos.andE₁ pos.andE₂).eqSymm)
       (congrMul (.eqRefl _) (congrInst2 K pos.andE₂ (.eqRefl _))) (price_at cap found.andE₁)
 

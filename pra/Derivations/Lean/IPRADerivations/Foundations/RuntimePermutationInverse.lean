@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.BoundedSumSearch
 import IPRADerivations.Foundations.RuntimePermutationDeletion
 
 /-!
@@ -40,14 +41,7 @@ theorem preimage_spec (m w i : PTm n) (hw : Γ ⊢[PRAAx] lt w (horizon m))
   let x := RuntimePermutationSums.data m w i
   have hit : Γ ⊢[PRAAx] total targetTest m w i ≐ one :=
     (RuntimePermutationSums.permutation_sum targetTest m w i hw hp).eqTrans (InjectionCount.delta_one hi)
-  have bit : Γ ⊢[PRAAx] BoundedReflection.exB f m x ≐ one := by
-    refine .orE (BoundedReflection.ex_cases f m x) ?_ Prf.hyp0
-    refine .botE _ (succ_ne_zero (hit.wk.eqSymm.eqTrans (sum_zero_of_bounded _ _ _ (.allI (.impI ?_)))))
-    have hs : ((BoundedReflection.exB f m x ≐ zero) :: Γ).map Fm.shift ⊢[PRAAx]
-        BoundedReflection.exB f (Syn.shift m) (Syn.shift x) ≐ zero := by
-      simpa [Fm.shift,Syn.shift] using (Prf.hyp0 : (BoundedReflection.exB f m x ≐ zero) :: Γ ⊢[PRAAx] _).shift
-    exact BoundedReflection.ex_none (f := f) hs.wk Prf.hyp0
-  have found := BoundedReflection.ex_elim (f := f) bit
+  have found := BoundedReflection.wit_of_sum_one f (N := m) (x := x) hit
   have hn : Γ ⊢[PRAAx] neg (read targetTest m w i (preimage m w i) ≐ zero) :=
     .impI (.impE found.andE₂.wk ((reader_at targetTest m w i (preimage m w i)).wk.eqTrans Prf.hyp0))
   exact .andI found.andE₁ (AnalyticNumberTheory.Valuation.eq_of_eqb_ne

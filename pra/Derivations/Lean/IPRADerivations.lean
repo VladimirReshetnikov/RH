@@ -15703,6 +15703,7 @@ import IPRADerivations.Foundations.ChineseRemainder
 import IPRADerivations.Foundations.DivisionBounds
 import IPRADerivations.Foundations.GcdSubstitution
 import IPRADerivations.Foundations.BoundedReflection
+import IPRADerivations.Foundations.BoundedSumSearch
 import IPRADerivations.Foundations.CrossingSearch
 import IPRADerivations.Foundations.BlockPartitionSum
 import IPRADerivations.Foundations.QuotientCoordinates

@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.BoundedSumSearch
 import IPRADerivations.Combinatorics.WeightedTests.SpreadPartialPartition
 import IPRADerivations.Foundations.SingleIndexSums
 import IPRADerivations.Foundations.BoundedReflection
@@ -15,7 +16,7 @@ namespace LeanProofs.IPRA.Combinatorics.WeightedTests.Fibers.Schur
 
 open_ipra
 open LeanProofs.IPRA.Foundations.SingleIndexSums (sum_supported_at)
-open LeanProofs.IPRA.Foundations.BoundedReflection (ex_cases ex_elim ex_none)
+open LeanProofs.IPRA.Foundations.BoundedReflection (sum_or_wit)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 variable {A B T : PTm 2} {L K x y t i j k : PTm n}
@@ -73,12 +74,9 @@ private theorem live (ne : Γ ⊢[PRAAx] neg (inst2 (cell T A) i (pairT k (pairT
 theorem pullback_mass (k : PTm n) (h : Γ ⊢[PRAAx] pullback A B T L K x y t) :
     Γ ⊢[PRAAx] le (mass T A L k t x) (inst2 B k y) := by
   let w := pairT k (pairT t x)
-  ipra_rcases ex_cases (cell T A) L w as empty | hit with [h]
-  · refine le_congr (sum_zero_of_bounded _ w L ?_).eqSymm (.eqRefl _) (zero_le _)
-    ipra_enter [hi] with [empty]
-    exact ex_none (f := cell T A) empty hi
-  · have src := ex_elim (f := cell T A) hit
-    have pos := live src.andE₂
+  ipra_rcases sum_or_wit (cell T A) L w as empty | src with [h]
+  · exact le_congr empty.eqSymm (.eqRefl _) (zero_le _)
+  · have pos := live src.andE₂
     have data := pullback_at h src.andE₁ pos.andE₂
     exact le_congr (unique_mass data.andE₂.andE₂ src.andE₁ pos.andE₁).eqSymm
       (congrInst2 B pos.andE₁ (.eqRefl _)) data.andE₂.andE₁

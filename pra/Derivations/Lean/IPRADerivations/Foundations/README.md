@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **566 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **567 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Reading a coded sequence
 
@@ -45,6 +45,9 @@ for a table indexed by a row and column.
 - [Find the least exponent that covers a ratio](BinaryRatio.lean).
 - [Pack signed entries in a weighted column](SignedColumnPacking.lean).
 - [Reindex a signed sum by bounded injection](SignedInjection.lean) and [cancel uniform repetitions](SignedBlocks.lean).
+- [Search a bounded sum](BoundedSumSearch.lean) with `sum_or_wit`. It gives either
+  a zero sum or the first nonzero term. Use `wit_of_sum_ne_zero` when the
+  sum is already known to be nonzero and `wit_of_sum_one` for permutation rows.
 - [Least witness search](BoundedSyntaxSearch.lean) and [minimum scores](BoundedScoreSearch.lean) compile bounded formulas with parameters to primitive-recursive choices.
   [Pair selection](BoundedPairSelection.lean) minimizes along either coordinate while fixing the other parameters.
   [Pair minima](BoundedPairMinima.lean) and [filtered rows](BoundedRowPairs.lean) turn checks at single rows into comparisons between rows.

@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.BoundedSumSearch
 import IPRADerivations.Combinatorics.SignedReindex
 import IPRADerivations.Foundations.BoundedReflection
 import IPRADerivations.Core.BoundedSums
@@ -16,7 +17,7 @@ set_option maxHeartbeats 550000
 namespace LeanProofs.IPRA.Combinatorics.FiniteRetraction
 
 open_ipra exports
-open LeanProofs.IPRA.Foundations.BoundedReflection (exB ex_cases ex_none ex_elim)
+open LeanProofs.IPRA.Foundations.BoundedReflection (sum_or_wit)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {N x y z i : PTm n} {f g p q : PTm 2}
 
@@ -54,12 +55,9 @@ theorem translates_at (h : Γ ⊢[PRAAx] translates f g p q N x y z)
 
 theorem fiber_cases (h : Γ ⊢[PRAAx] translates f g p q N x y z) :
     Γ ⊢[PRAAx] (ap2 (sumF f) N x ≐ zero) ⋎ (ap2 (sumF f) N x ≐ ap2 (sumF g) N y) := by
-  ipra_cases (ex_cases f N x) as [off,on] with [h]
-  · refine .orI₁ (sum_zero_of_bounded _ _ _ ?_)
-    ipra_enter [hi] with [off] using [exB]
-    exact ex_none f off hi
-  have a := ex_elim f on
-  exact .orI₂ (identifies_sum (translates_at h a.andE₁ a.andE₂))
+  ipra_cases (sum_or_wit f N x) as [off,on] with [h]
+  · exact .orI₁ off
+  exact .orI₂ (identifies_sum (translates_at h on.andE₁ on.andE₂))
 
 #print axioms identifies_sum
 #print axioms fiber_cases

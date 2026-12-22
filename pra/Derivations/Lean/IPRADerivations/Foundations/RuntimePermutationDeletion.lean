@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.BoundedSumSearch
 import IPRADerivations.Foundations.RuntimePermutationSums
 import IPRADerivations.Foundations.RuntimeWordAppend
 import IPRADerivations.Foundations.InjectionCount
@@ -60,13 +61,7 @@ theorem maximum_sum (m w : PTm n) (hw : Γ ⊢[PRAAx] lt w (horizon (succ m)))
 theorem maximum_correct (m w : PTm n) (hw : Γ ⊢[PRAAx] lt w (horizon (succ m)))
     (hp : Γ ⊢[PRAAx] permutationBit (succ m) w ≐ one) : Γ ⊢[PRAAx]
     lt (maximumPosition m w) (succ m) ⋏ digit (succ m) w (maximumPosition m w) ≐ m := by
-  have bit : Γ ⊢[PRAAx] BoundedReflection.exB maxTest (succ m) (data m w) ≐ one := by
-    refine .orE (BoundedReflection.ex_cases maxTest (succ m) (data m w)) ?_ Prf.hyp0
-    ipra_branch hzero with [hsum := maximum_sum m w hw hp]
-    refine .botE _ (succ_ne_zero (hsum.eqSymm.eqTrans (sum_zero_of_bounded _ _ _ ?_)))
-    ipra_enter [hi] with [hzero]
-    exact BoundedReflection.ex_none (f := maxTest) hzero hi
-  have found := BoundedReflection.ex_elim (f := maxTest) bit
+  have found := BoundedReflection.wit_of_sum_one maxTest (maximum_sum m w hw hp)
   have hit := AnalyticNumberTheory.Valuation.eq_of_eqb_ne
     (.impI (.impE (Prf.andE₂ found).wk ((max_test_at m w (maximumPosition m w)).wk.eqTrans Prf.hyp0)))
   exact .andI (.andE₁ found) hit.eqSymm

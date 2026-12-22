@@ -1,7 +1,6 @@
+import IPRADerivations.Foundations.BoundedSumSearch
 import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Real.QuadraticSmoothingReciprocal
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.MeanZeroBridge
-import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.Order
-import IPRADerivations.Foundations.EmptyWindow
 
 /-!
 # The literal twisted quadratic character has a finite reciprocal margin
@@ -17,18 +16,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH
 open_ipra exports
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (eq_of_eqb_ne)
-open LeanProofs.IPRA.Foundations.BoundedReflection (exB ex_cases ex_elim ex_none wit one_ne_zero)
+open LeanProofs.IPRA.Foundations.BoundedReflection (wit wit_of_sum_ne_zero one_ne_zero)
 
 set_option autoImplicit false
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}
-
-private theorem half_odd_prime_positive {d : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime d)
-    (ho : Γ ⊢[PRAAx] par d ≐ one) : Γ ⊢[PRAAx] le one (half d) := by
-  refine .orE (zero_or_succ (half d)) ?_ (Common.one_le_of_pos Prf.hyp0)
-  have e := (odd_of ho.wk).eqTrans
-    ((congrAdd (mul_eq_zero_of_right Prf.hyp0) (.eqRefl one)).eqTrans (zero_add one))
-  exact le_lt_absurd _ hp.andE₁.wk (lt_congr e.eqSymm (.eqRefl _) (le_refl two))
 
 /-- Search the actual negative table of the twisted character below its modulus. -/
 def twistedNegativeUnit (d Q : PTm k) : PTm k := wit quadTwistM (d * Q) (quadTwistPar d Q)
@@ -42,32 +34,19 @@ theorem twisted_negative_unit {d Q : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime d)
     Γ ⊢[PRAAx] lt u q ⋏ (gcd u q ≐ one) ⋏
       (inst2 quadTwistP u t ≐ zero) ⋏ (inst2 quadTwistM u t ≐ one) := by
   intro u q t
-  have count := (twist_sumM hp hQ hc).eqTrans
-    (congrMul (quad_orth_neg hp ho) (ga_unit_mass Q))
-  have countPos := le_congr (.eqRefl _) count.eqSymm
-    (Common.one_le_mul _ _ (half_odd_prime_positive hp ho)
-      (Common.one_le_of_pos (AnalyticNumberTheory.Order.phi_pos (Common.pos_of_one_le hQ))))
-  have some : Γ ⊢[PRAAx] exB quadTwistM q t ≐ one := by
-    refine .orE (ex_cases quadTwistM q t) ?_ Prf.hyp0
-    have no : (exB quadTwistM q t ≐ zero) :: Γ ⊢[PRAAx] exB quadTwistM q t ≐ zero := Prf.hyp0
-    have z : (exB quadTwistM q t ≐ zero) :: Γ ⊢[PRAAx] ap2 (sumF quadTwistM) q t ≐ zero := by
-      refine sum_zero_of_bounded quadTwistM t q (.allI (.impI ?_))
-      have no' : ((exB quadTwistM q t ≐ zero) :: Γ).map Fm.shift ⊢[PRAAx]
-          exB quadTwistM (Syn.shift q) (Syn.shift t) ≐ zero := by
-        simpa [Fm.shift, Syn.shift, exB, Foundations.BoundedReflection.allB] using no.shift
-      exact ex_none quadTwistM no'.wk Prf.hyp0
-    exact lt_zero_absurd _ (le_congr (.eqRefl _) z countPos.wk)
-  have found := ex_elim quadTwistM some
+  have hq : Γ ⊢[PRAAx] le two q :=
+    le_trans hp.andE₁ (le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left d hQ))
+  have pos : Γ ⊢[PRAAx] le one (ap2 (sumF quadTwistM) q t) :=
+    le_congr (twist_oneP hp hQ) (twist_mean hp ho hQ hc)
+      (sum_term_le quadTwistP (Euler.rem_lt hq one))
+  have found := wit_of_sum_ne_zero quadTwistM (OrderTactics.ne_zero_of_one_le pos)
   have hu : Γ ⊢[PRAAx] lt u q := found.andE₁
-  have b := Prf.allE u (twist_bound hp hQ)
-  have f := Prf.allE u (twist_unit_factorM hp hQ)
-  simp only [Fm.subst_imp, Fm.subst_eq, subst_lt, subst_le, PTm.subst_add, PTm.subst_mul,
-    subst_inst2, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift,
-    ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] at b f
-  have bits := Prf.impE b hu
-  have factor := Prf.impE f hu
+  have bits : Γ ⊢[PRAAx] le (inst2 quadTwistP u t + inst2 quadTwistM u t) one := by
+    ipra_elim (twist_bound hp hQ) at u with [hu] using [subst_inst2]
+  have factor : Γ ⊢[PRAAx] inst2 quadTwistM u t ≐ inst2 gaUnitB u q * inst2 quadTwistM u t := by
+    ipra_elim (twist_unit_factorM hp hQ) at u with [hu] using [subst_inst2]
   have minusOne := le_antisymm (le_trans (le_add_left _ _) bits)
-    (Foundations.EmptyWindow.pos_of_ne found.andE₂)
+    (OrderTactics.one_le_of_ne_zero found.andE₂)
   have plusZero := le_antisymm
     (le_of_add_le_add_right (le_congr (congrAdd (.eqRefl _) minusOne) (zero_add one).eqSymm bits))
     (zero_le _)

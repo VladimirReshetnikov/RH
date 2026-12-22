@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.BoundedSumSearch
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.CauchyBinet.RowRanks
 import IPRADerivations.Foundations.MixedRadix
 import IPRADerivations.Foundations.RuntimePermutationSums
@@ -25,7 +26,7 @@ open LeanProofs.IPRA.Foundations.RuntimePermutationWords
     checker_reflection encoded_tuple)
 open LeanProofs.IPRA.Foundations.RuntimePermutationSums
   (reader data read reader_at read_congr subst_data permutation_sum)
-open LeanProofs.IPRA.Foundations.BoundedReflection (allB exB wit ex_cases ex_none ex_elim one_ne_zero)
+open LeanProofs.IPRA.Foundations.BoundedReflection (wit wit_of_sum_one)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (eq_of_eqb_ne)
 open TerminalRowRanks (rankVector subst_rankVector rank_tuple rankedReadback selectedRowB rank_lt_of_row_lt rank_vector_at
   rank_entry_of_position_eq)
@@ -159,24 +160,11 @@ private def rankIndex (V N j : PTm n) : PTm n := wit markB N (pairT j V)
 private theorem permutation_hit {V j N : PTm n} (h : Γ ⊢[PRAAx] tuple V N)
     (hj : Γ ⊢[PRAAx] lt j N) :
     Γ ⊢[PRAAx] lt (rankIndex V N j) N ⋏ (entry V (rankIndex V N j) ≐ j) := by
-  let param := pairT j V
-  have total := permutation_hit_count h hj
-  refine .orE (ex_cases markB N param) ?_ ?_
-  · let Δ := (exB markB N param ≐ zero) :: Γ
-    have fails : Δ ⊢[PRAAx] exB markB N param ≐ zero := Prf.hyp0
-    have vanish : Δ ⊢[PRAAx] ap2 (sumF markB) N param ≐ zero := by
-      refine sum_zero_of_bounded markB param N (.allI (.impI ?_))
-      have fs : Δ.map Fm.shift ⊢[PRAAx] exB markB (Syn.shift N) (Syn.shift param) ≐ zero := by
-        simpa [Fm.shift, Syn.shift, exB, allB] using fails.shift
-      exact ex_none markB fs.wk Prf.hyp0
-    exact one_ne_zero _ (total.wk.eqSymm.eqTrans vanish)
-  · let Δ := (exB markB N param ≐ one) :: Γ
-    have on : Δ ⊢[PRAAx] exB markB N param ≐ one := Prf.hyp0
-    have hit := ex_elim markB on
-    refine .andI hit.andE₁ ?_
-    have pending : Δ ⊢[PRAAx] neg (eqb j (entry V (rankIndex V N j)) ≐ zero) :=
-      .impI (.impE hit.andE₂.wk ((mark_at V j (rankIndex V N j)).wk.eqTrans Prf.hyp0))
-    exact (eq_of_eqb_ne pending).eqSymm
+  have hit := wit_of_sum_one markB (N := N) (x := pairT j V) (permutation_hit_count h hj)
+  refine .andI hit.andE₁ ?_
+  have pending : Γ ⊢[PRAAx] neg (eqb j (entry V (rankIndex V N j)) ≐ zero) :=
+    .impI (.impE hit.andE₂.wk ((mark_at V j (rankIndex V N j)).wk.eqTrans Prf.hyp0))
+  exact (eq_of_eqb_ne pending).eqSymm
 
 /-- Original position of the row at the given rank. -/
 def inverseRank (P N j : PTm n) : PTm n := rankIndex (rankVector P N) N j

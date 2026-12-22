@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.BoundedSumSearch
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.QuarticCharacter
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.QuadraticOrthogonality
 import IPRADerivations.Core.SumLemmas
@@ -185,20 +186,14 @@ theorem qor_sums_eq {p m x : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime p) (hpm : �
 
 theorem qor_sh_exB (f : PTm 2) (N x : PTm k) :
     Syn.shift (Foundations.BoundedReflection.exB f N x) =
-      Foundations.BoundedReflection.exB f (Syn.shift N) (Syn.shift x) := by
-  simp only [Foundations.BoundedReflection.exB, Foundations.BoundedReflection.allB, Syn.shift, subst_ap2,
-      PTm.subst_monus, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
+      Foundations.BoundedReflection.exB f (Syn.shift N) (Syn.shift x) :=
+  Foundations.BoundedReflection.shift_exB f N x
 
 /-- A bounded sum that is not `0` has a nonzero term at the bounded-reflection witness `wit f N x`. -/
 theorem qor_sum_wit (f : PTm 2) {N x : PTm k} (h : Γ ⊢[PRAAx] neg (ap2 (sumF f) N x ≐ zero)) :
     Γ ⊢[PRAAx] lt (Foundations.BoundedReflection.wit f N x) N ⋏
-      neg (inst2 f (Foundations.BoundedReflection.wit f N x) x ≐ zero) := by
-  refine .orE (Foundations.BoundedReflection.ex_cases f N x) ?_
-    (Foundations.BoundedReflection.ex_elim f Prf.hyp0)
-  ipra_branch hz with [h]
-  refine .botE _ (.impE h (sum_zero_of_bounded f x N ?_))
-  ipra_enter [hi] with [hz]
-  exact Foundations.BoundedReflection.ex_none f hz hi
+      neg (inst2 f (Foundations.BoundedReflection.wit f N x) x ≐ zero) :=
+  Foundations.BoundedReflection.wit_of_sum_ne_zero f h
 
 /-- `p = 4m + 1` is odd. -/
 theorem qor_odd (m : PTm k) : Γ ⊢[PRAAx] par (qchP m) ≐ one :=
@@ -243,7 +238,7 @@ abbrev qchA (m : PTm k) : PTm k :=
 theorem qor_g_facts {m : PTm k} (hq : Γ ⊢[PRAAx] Primes.prime (qchP m)) :
     Γ ⊢[PRAAx] lt (qchG m) (qchP m) ⋏ ((gcd (qchG m) (qchP m) ≐ succ zero) ⋏
       (rem (qchR m (qchG m) * qchR m (qchG m)) (qchP m) ≐ pred (qchP m))) := by
-  have w := qor_sum_wit quadM (qor_quadM_pos hq)
+  have w := Foundations.BoundedReflection.wit_of_sum_ne_zero quadM (qor_quadM_pos hq)
   have hnz := w.andE₂
   have hu := qor_nr_unit hnz
   exact .andI w.andE₁ (.andI hu
