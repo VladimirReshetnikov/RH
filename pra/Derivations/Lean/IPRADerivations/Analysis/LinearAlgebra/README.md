@@ -2221,6 +2221,10 @@ For [rational matrices](Matrices/RationalKroneckerProduct.lean),
 can apply the same law to the embedded entries.
 [Kronecker operations](Matrices/GaussianKroneckerOperations.lean)
 also cover adjoints, identity matrices and comparison by four blocks.
+The theorem `inverseBlock_kron` combines two integral matrix pairs satisfying
+`C G = q I` and `G = M* M`. Their Kronecker product has scale `q q′` and
+Gram factor `M ⊗ M′`. The [cyclotomic inverse](Gram/GaussianCyclotomicInverse.lean)
+uses this result to extend a product by one prime power.
 A [bounded dual frame](Gram/RationalDualWitness.lean) controls
 the [inverse diagonal](Gram/RationalDualInverse.lean) and
 [positivity](Gram/RationalDualMetric.lean) by

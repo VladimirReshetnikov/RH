@@ -43,18 +43,19 @@ open GaussianRationalMatrixFiniteSums
   (scalarData scalarBody scalar_body_at deltaSum delta_body_at sum_delta_canonical matrixProduct
    product_lookup subst_scalarData subst_matrixProduct)
 open GaussianScalarDeterminant
-  (scalarCellsEqual scalarRowEqual scalar_cell_at subst_scalarCellsEqual subst_scalarRowEqual)
+  (scalarCellsEqual scalarRowEqual subst_scalarCellsEqual)
 open GaussianScalarDiagonalDeterminant (diagonal diagonal_lookup subst_diagonal weight_upper)
-open GaussianRationalValueEquality (value_equal_of_code value_equal_trans subst_valueEqual)
+open GaussianRationalValueEquality (value_equal_of_code)
 open SpreadOrthogonalProjector (adjoint gram adjoint_at subst_adjoint subst_gram)
 open TerminalRowWeightedGram (weightedGram)
 open SpreadCodedKroneckerDeterminant
   (integerRow integerCells isIntCell_congr isIntCell_qone isIntCell_qnegative isIntCell_qadd
    isIntCell_natural kron kron_isKron integerCells_of_isKron scalarCellsEqual_of_isKron gram_kron
-   matrixProduct_kron_diagonal subst_isIntCell subst_integerRow subst_integerCells subst_kron)
+   matrixProduct_kron_diagonal subst_isIntCell subst_integerRow subst_kron)
 
 open GaussianIntegerCells (rightMap_same_matrixProduct adjoint_at_integerRect)
-open GaussianKroneckerOperations (scalarCellsEqual_of_same diagonal_same_matScale_id diagonal_canonical
+open GaussianKroneckerOperations (inverseBlock subst_inverseBlock inverseBlock_kron
+  scalarCellsEqual_of_same diagonal_same_matScale_id diagonal_canonical
   self_adjoint_diagonal self_adjoint_kron)
 open GaussianPrimeScaling (point_naturalPoint)
 open SpreadCodedMatrixAlgebra (matId matScale_one matId_canonical rightMap_id_right
@@ -74,40 +75,6 @@ ipra_subst scaleDiag [subst_diagonal, subst_naturalPoint]
 private theorem natural_point_canonical (a : PTm n) :
     Γ ⊢[PRAAx] canonical (naturalPoint a) :=
   canonical_congr (signed_natural a).eqSymm (signed_canonical a zero)
-
-private theorem qmul_one_left (q : PTm n) (hq : Γ ⊢[PRAAx] canonical q) :
-    Γ ⊢[PRAAx] qmul qone q ≐ q :=
-  (qmul_commutative _ _).eqTrans (qmul_one_right q hq)
-
-private theorem diagonal_congr_scalar {c1 c2 m : PTm n} (h : Γ ⊢[PRAAx] c1 ≐ c2) :
-    Γ ⊢[PRAAx] diagonal c1 m m ≐ diagonal c2 m m := by
-  ipra_congr (diagonal (var 0) (var 1) (var 1) : PTm 2) with [h, .eqRefl m] using [subst_diagonal]
-
-private theorem cell_congr_mat {A1 A2 i j : PTm n} (hA : Γ ⊢[PRAAx] A1 ≐ A2) :
-    Γ ⊢[PRAAx] cell A1 i j ≐ cell A2 i j := by
-  ipra_congr (cell (var 0) (var 1) (var 2) : PTm 3) with [hA, .eqRefl i, .eqRefl j]
-    using [subst_cell]
-
-open GaussianIntegerCells (integerCells_congr)
-
-private theorem scalarCellsEqual_congr_right {A B1 B2 m : PTm n}
-    (hB : Γ ⊢[PRAAx] B1 ≐ B2) (h : Γ ⊢[PRAAx] scalarCellsEqual A B1 m) :
-    Γ ⊢[PRAAx] scalarCellsEqual A B2 m := by
-  unfold scalarCellsEqual scalarRowEqual
-  ipra_enter [hi, hj] with [hB, h] using [subst_valueEqual, subst_cell, subst_scalarCellsEqual]
-  exact value_equal_trans _ _ _ (scalar_cell_at _ _ _ _ _ h hi hj)
-    (value_equal_of_code (cell_congr_mat hB))
-
-private theorem scalarCellsEqual_congr {A1 A2 B1 B2 m1 m2 : PTm n}
-    (hA : Γ ⊢[PRAAx] A1 ≐ A2) (hB : Γ ⊢[PRAAx] B1 ≐ B2) (hm : Γ ⊢[PRAAx] m1 ≐ m2)
-    (h : Γ ⊢[PRAAx] scalarCellsEqual A1 B1 m1) : Γ ⊢[PRAAx] scalarCellsEqual A2 B2 m2 := by
-  unfold scalarCellsEqual scalarRowEqual
-  ipra_enter [hi, hj] with [hA, hB, hm, h] using [subst_valueEqual, subst_cell, subst_scalarCellsEqual]
-  have hi' := lt_congr (.eqRefl _) hm.eqSymm hi
-  have hj' := lt_congr (.eqRefl _) hm.eqSymm hj
-  exact value_equal_trans _ _ _ (value_equal_of_code (cell_congr_mat hA.eqSymm))
-    (value_equal_trans _ _ _ (scalar_cell_at _ _ _ _ _ h hi' hj')
-      (value_equal_of_code (cell_congr_mat hB)))
 
 export GaussianIntegerCells (isIntCell_delta integerCells_diagonal point_delta delta_symm_eq)
 
@@ -537,11 +504,8 @@ theorem ppInv_gram {p e : PTm n} (hp : Γ ⊢[PRAAx] le two p) :
   have hEqRaw : Γ ⊢[PRAAx] scalarCellsEqual (ppInv p e)
       (gram (ppInvFrame p e) (pw p e * p) (pw p e * pred p)) (pw p e * pred p) :=
     scalarCellsEqual_of_isKron (kron_isKron _ _ _ _ _ _) hGramKron (idMat_gram _) (primeInv_gram hp)
-  have hGramHeight : Γ ⊢[PRAAx] gram (ppInvFrame p e) (pw p e * p) (pw p e * pred p) ≐
-      gram (ppInvFrame p e) (pw p (succ e)) (pw p e * pred p) := by
-    ipra_congr (gram (var 0) (var 1) (var 2) : PTm 3)
-      with [.eqRefl _, (pw_succ p e).eqSymm, .eqRefl _] using [subst_gram]
-  exact scalarCellsEqual_congr_right hGramHeight hEqRaw
+  ipra_rw [pw_succ p e] using [subst_scalarCellsEqual, subst_gram]
+  exact hEqRaw
 
 theorem ppForm_mul_ppInv {p e : PTm n} (hp : Γ ⊢[PRAAx] le two p) :
     Γ ⊢[PRAAx] scalarCellsEqual (matrixProduct (ppForm p e) (ppInv p e) (pw p e * pred p))
@@ -551,11 +515,8 @@ theorem ppForm_mul_ppInv {p e : PTm n} (hp : Γ ⊢[PRAAx] le two p) :
     (kron_isKron (Γ := Γ) (scaleDiag (pw p e)) (primeBlock p) (pw p e) (pw p e) (pred p) (pred p))
     (kron_isKron (Γ := Γ) (idMat (pw p e)) (primeInv p) (pw p e) (pw p e) (pred p) (pred p))
     (scaleDiag_mul_id (pw p e)) (primeBlock_mul_inv hp)
-  have hDiag : Γ ⊢[PRAAx] diagonal (naturalPoint (pw p e * p)) (pw p e * pred p) (pw p e * pred p) ≐
-      diagonal (naturalPoint (pw p (succ e))) (pw p e * pred p) (pw p e * pred p) :=
-    diagonal_congr_scalar (by
-      ipra_congr (naturalPoint (var 0) : PTm 1) with [(pw_succ p e).eqSymm] using [subst_naturalPoint])
-  exact scalarCellsEqual_congr_right hDiag hProd
+  ipra_rw [pw_succ p e] using [subst_scalarCellsEqual, subst_diagonal, subst_naturalPoint]
+  exact hProd
 
 /-! ## Section 4: Iterated Kronecker Product Over Arbitrary Prime-Power Lists -/
 
@@ -674,137 +635,47 @@ theorem iterInvFrame_succ (P E : PTm 2) (k x : PTm n) :
     Γ ⊢[PRAAx] iterInvFrame P E (succ k) x ≐ kron (iterInvFrame P E k x) (ppInvFrame p e) q w q' w' :=
   (congrSnd ((congrSnd (iterState_succ P E k x)).eqTrans (snd_pair _ _))).eqTrans (snd_pair _ _)
 
+private theorem primePower_block {p : PTm n} (hp : Γ ⊢[PRAAx] le two p) (e : PTm n) :
+    Γ ⊢[PRAAx] inverseBlock (pw p e * pred p) (pw p (succ e)) (ppForm p e) (ppInv p e) (ppInvFrame p e) := by
+  have hp1 := le_trans (le_succ_self one) hp
+  have hPred := Order.le_of_lt_succ (le_congr (.eqRefl two) (Common.pos_of_one_le hp1) hp)
+  unfold inverseBlock
+  ipra_split!
+  · exact Common.one_le_mul _ _ (pw_one_le hp1 e) hPred
+  · exact pw_one_le hp1 _
+  · exact integerCells_ppForm p e
+  · exact integerCells_ppInv p e
+  · exact ppInv_gram hp
+  · exact ppForm_mul_ppInv hp
+
 def iterInvSpec (P E : PTm 2) (k x : PTm n) : Fm PTm n :=
-  le one (iterWidth P E k x) ⋏
-  le one (iterModulus P E k x) ⋏
-  integerCells (iterForm P E k x) (iterWidth P E k x) ⋏
-  integerCells (iterInv P E k x) (iterWidth P E k x) ⋏
-  scalarCellsEqual (iterInv P E k x)
-    (gram (iterInvFrame P E k x) (iterModulus P E k x) (iterWidth P E k x)) (iterWidth P E k x) ⋏
-  scalarCellsEqual (matrixProduct (iterForm P E k x) (iterInv P E k x) (iterWidth P E k x))
-    (diagonal (naturalPoint (iterModulus P E k x)) (iterWidth P E k x) (iterWidth P E k x))
-    (iterWidth P E k x)
+  inverseBlock (iterWidth P E k x) (iterModulus P E k x)
+    (iterForm P E k x) (iterInv P E k x) (iterInvFrame P E k x)
 
-ipra_subst iterInvSpec [subst_iterWidth, subst_iterModulus, subst_iterForm, subst_iterInv,
-  subst_iterInvFrame, subst_integerCells, subst_scalarCellsEqual, subst_matrixProduct,
-  subst_gram, subst_diagonal, subst_naturalPoint, one]
-
-private theorem one_le_pw {a : PTm n} (ha : Γ ⊢[PRAAx] le one a) (e : PTm n) :
-    Γ ⊢[PRAAx] le one (pw a e) := by
-  ipra_induct e using [pw, subst_ap2]
-  · exact le_congr (.eqRefl one) (pw_zero a).eqSymm (le_refl one)
-  · ipra_step [ih] with [ha] using [pw, subst_ap2]
-    exact le_congr (.eqRefl one) (pw_succ (Syn.shift a) (var 0)).eqSymm (Common.one_le_mul _ _ ih ha)
-
-private theorem gram_congr_args {M1 M2 q1 q2 w1 w2 : PTm n} (hM : Γ ⊢[PRAAx] M1 ≐ M2)
-    (hq : Γ ⊢[PRAAx] q1 ≐ q2) (hw : Γ ⊢[PRAAx] w1 ≐ w2) :
-    Γ ⊢[PRAAx] gram M1 q1 w1 ≐ gram M2 q2 w2 := by
-  ipra_congr (gram (var 0) (var 1) (var 2) : PTm 3) with [hM, hq, hw] using [subst_gram]
-
-private theorem matrixProduct_congr_args {A1 A2 B1 B2 w1 w2 : PTm n} (hA : Γ ⊢[PRAAx] A1 ≐ A2)
-    (hB : Γ ⊢[PRAAx] B1 ≐ B2) (hw : Γ ⊢[PRAAx] w1 ≐ w2) :
-    Γ ⊢[PRAAx] matrixProduct A1 B1 w1 ≐ matrixProduct A2 B2 w2 := by
-  ipra_congr (matrixProduct (var 0) (var 1) (var 2) : PTm 3) with [hA, hB, hw]
-    using [subst_matrixProduct]
-
-private theorem diagonal_nat_congr {q1 q2 w1 w2 : PTm n} (hq : Γ ⊢[PRAAx] q1 ≐ q2)
-    (hw : Γ ⊢[PRAAx] w1 ≐ w2) :
-    Γ ⊢[PRAAx] diagonal (naturalPoint q1) w1 w1 ≐ diagonal (naturalPoint q2) w2 w2 := by
-  ipra_congr (diagonal (naturalPoint (var 0)) (var 1) (var 1) : PTm 2) with [hq, hw]
-    using [subst_diagonal, subst_naturalPoint]
+ipra_subst iterInvSpec [subst_inverseBlock, subst_iterWidth, subst_iterModulus,
+  subst_iterForm, subst_iterInv, subst_iterInvFrame]
 
 theorem iter_spec (P E : PTm 2) (L x : PTm n)
     (hBases : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift L) ⟶ le two (inst2 P (var 0) (Syn.shift x)))) :
     Γ ⊢[PRAAx] iterInvSpec P E L x := by
   ipra_binduct_upto L using [subst_iterInvSpec]
-  · have hw0 := iterWidth_zero (Γ := Γ) P E x
-    have hq0 := iterModulus_zero (Γ := Γ) P E x
-    have hc0 := iterForm_zero (Γ := Γ) P E x
-    have hg0 := iterInv_zero (Γ := Γ) P E x
-    have hm0 := iterInvFrame_zero (Γ := Γ) P E x
-    have hPosW0 : Γ ⊢[PRAAx] le one (iterWidth P E zero x) := le_congr (.eqRefl one) hw0.eqSymm (le_refl one)
-    have hPosQ0 : Γ ⊢[PRAAx] le one (iterModulus P E zero x) := le_congr (.eqRefl one) hq0.eqSymm (le_refl one)
-    have hIntC0 : Γ ⊢[PRAAx] integerCells (iterForm P E zero x) (iterWidth P E zero x) :=
-      integerCells_congr hc0.eqSymm hw0.eqSymm (integerCells_idMat one)
-    have hIntG0 : Γ ⊢[PRAAx] integerCells (iterInv P E zero x) (iterWidth P E zero x) :=
-      integerCells_congr hg0.eqSymm hw0.eqSymm (integerCells_idMat one)
-    have hGramEq : Γ ⊢[PRAAx] gram (idMat one) one one ≐
-        gram (iterInvFrame P E zero x) (iterModulus P E zero x) (iterWidth P E zero x) := by
-      ipra_congr (gram (var 0) (var 1) (var 2) : PTm 3) with [hm0.eqSymm, hq0.eqSymm, hw0.eqSymm]
-        using [subst_gram]
-    have hGram0 := scalarCellsEqual_congr hg0.eqSymm hGramEq hw0.eqSymm (idMat_gram one)
-    have hProdEq : Γ ⊢[PRAAx] matrixProduct (idMat one) (idMat one) one ≐
-        matrixProduct (iterForm P E zero x) (iterInv P E zero x) (iterWidth P E zero x) := by
-      ipra_congr (matrixProduct (var 0) (var 1) (var 2) : PTm 3) with [hc0.eqSymm, hg0.eqSymm, hw0.eqSymm]
-        using [subst_matrixProduct]
-    have hDiagEq : Γ ⊢[PRAAx] diagonal (naturalPoint one) one one ≐
-        diagonal (naturalPoint (iterModulus P E zero x)) (iterWidth P E zero x) (iterWidth P E zero x) := by
-      ipra_congr (diagonal (naturalPoint (var 0)) (var 1) (var 1) : PTm 2) with [hq0.eqSymm, hw0.eqSymm]
-        using [subst_diagonal, subst_naturalPoint]
-    have hIdProd : Γ ⊢[PRAAx] scalarCellsEqual (matrixProduct (idMat one) (idMat one) one)
-        (diagonal (naturalPoint one) one one) one := by
-      have hScaleEq : Γ ⊢[PRAAx] scaleDiag one ≐ idMat one :=
-        diagonal_congr_scalar natural_point_one
-      have hLeft : Γ ⊢[PRAAx] matrixProduct (scaleDiag one) (idMat one) one ≐
-          matrixProduct (idMat one) (idMat one) one := by
-        ipra_congr (matrixProduct (var 0) (idMat one) one : PTm 1) with [hScaleEq]
-          using [subst_matrixProduct]
-      exact scalarCellsEqual_congr hLeft (.eqRefl _) (.eqRefl _) (scaleDiag_mul_id one)
-    have hProd0 := scalarCellsEqual_congr hProdEq hDiagEq hw0.eqSymm hIdProd
-    exact .andI hPosW0 (.andI hPosQ0 (.andI hIntC0 (.andI hIntG0 (.andI hGram0 hProd0))))
+  · unfold iterInvSpec
+    ipra_rw [iterWidth_zero P E x, iterModulus_zero P E x, iterForm_zero P E x, iterInv_zero P E x,
+      iterInvFrame_zero P E x] using [subst_inverseBlock]
+    refine .andI (le_refl _) (.andI (le_refl _) (.andI (integerCells_idMat one)
+      (.andI (integerCells_idMat one) (.andI (idMat_gram one) ?_))))
+    have eq : Γ ⊢[PRAAx] scaleDiag one ≐ idMat one := by
+      unfold scaleDiag idMat
+      ipra_congr! with [natural_point_one] using [subst_diagonal]
+    ipra_transport (scaleDiag_mul_id one) with [eq] using [subst_scalarCellsEqual, subst_matrixProduct]
   · ipra_step [ih, hlt] using [subst_iterInvSpec]
     let x1 := Syn.shift x
-    let p := inst2 P (var 0) x1
-    let e := inst2 E (var 0) x1
-    let w := iterWidth P E (var 0) x1
-    let q := iterModulus P E (var 0) x1
-    let C := iterForm P E (var 0) x1
-    let G := iterInv P E (var 0) x1
-    let M := iterInvFrame P E (var 0) x1
-    let w' := pw p e * pred p
-    let q' := pw p (succ e)
-    let wNext := iterWidth P E (succ (var 0)) x1
-    let qNext := iterModulus P E (succ (var 0)) x1
-    let CNext := iterForm P E (succ (var 0)) x1
-    let GNext := iterInv P E (succ (var 0)) x1
-    let MNext := iterInvFrame P E (succ (var 0)) x1
-    have hp : _ ⊢[PRAAx] le two p := hBases.allOpen.wk2.impE hlt
-    have hp1 : _ ⊢[PRAAx] le one p := le_trans (le_succ_self one) hp
-    have hPosPred := Order.le_of_lt_succ (le_congr (.eqRefl two) (Common.pos_of_one_le hp1) hp)
-    have hw'Pos : _ ⊢[PRAAx] le one w' := Common.one_le_mul _ _ (one_le_pw hp1 e) hPosPred
-    have hq'Pos : _ ⊢[PRAAx] le one q' := one_le_pw hp1 (succ e)
-    have hPosW : _ ⊢[PRAAx] le one w := ih.andE₁
-    have hPosQ : _ ⊢[PRAAx] le one q := ih.andE₂.andE₁
-    have hIntC : _ ⊢[PRAAx] integerCells C w := ih.andE₂.andE₂.andE₁
-    have hIntG : _ ⊢[PRAAx] integerCells G w := ih.andE₂.andE₂.andE₂.andE₁
-    have hGramG : _ ⊢[PRAAx] scalarCellsEqual G (gram M q w) w := ih.andE₂.andE₂.andE₂.andE₂.andE₁
-    have hProdCG : _ ⊢[PRAAx] scalarCellsEqual (matrixProduct C G w) (diagonal (naturalPoint q) w w) w :=
-      ih.andE₂.andE₂.andE₂.andE₂.andE₂
-    let Δ := lt (var 0) (Syn.shift L) :: iterInvSpec P E (var 0) x1 :: List.map Fm.shift Γ
-    have hwStep := iterWidth_succ (Γ := Δ) P E (var 0) x1
-    have hqStep := iterModulus_succ (Γ := Δ) P E (var 0) x1
-    have hCStep := iterForm_succ (Γ := Δ) P E (var 0) x1
-    have hGStep := iterInv_succ (Γ := Δ) P E (var 0) x1
-    have hMStep := iterInvFrame_succ (Γ := Δ) P E (var 0) x1
-    have hPosWNext : Δ ⊢[PRAAx] le one wNext :=
-      le_congr (.eqRefl one) hwStep.eqSymm (Common.one_le_mul _ _ hPosW hw'Pos)
-    have hPosQNext : Δ ⊢[PRAAx] le one qNext :=
-      le_congr (.eqRefl one) hqStep.eqSymm (Common.one_le_mul _ _ hPosQ hq'Pos)
-    have hKronC := kron_isKron (Γ := Δ) C (ppForm p e) w w w' w'
-    have hKronG := kron_isKron (Γ := Δ) G (ppInv p e) w w w' w'
-    have hKronM := kron_isKron (Γ := Δ) M (ppInvFrame p e) q w q' w'
-    have hIntCNext := integerCells_congr hCStep.eqSymm hwStep.eqSymm
-      (integerCells_of_isKron hKronC hIntC (integerCells_ppForm p e))
-    have hIntGNext := integerCells_congr hGStep.eqSymm hwStep.eqSymm
-      (integerCells_of_isKron hKronG hIntG (integerCells_ppInv p e))
-    have hGramKron := scalarCellsEqual_of_isKron hKronG (gram_kron hKronM) hGramG (ppInv_gram hp)
-    have hGramNextEq := gram_congr_args hMStep.eqSymm hqStep.eqSymm hwStep.eqSymm
-    have hGramNext := scalarCellsEqual_congr hGStep.eqSymm hGramNextEq hwStep.eqSymm hGramKron
-    have hProdKron := matrixProduct_kron_diagonal hKronC hKronG hProdCG (ppForm_mul_ppInv hp)
-    have hProdNextEq := matrixProduct_congr_args hCStep.eqSymm hGStep.eqSymm hwStep.eqSymm
-    have hDiagNextEq := diagonal_nat_congr hqStep.eqSymm hwStep.eqSymm
-    have hProdNext := scalarCellsEqual_congr hProdNextEq hDiagNextEq hwStep.eqSymm hProdKron
-    exact .andI hPosWNext (.andI hPosQNext (.andI hIntCNext (.andI hIntGNext (.andI hGramNext hProdNext))))
+    have hp : _ ⊢[PRAAx] le two (inst2 P (var 0) x1) := hBases.allOpen.wk2.impE hlt
+    unfold iterInvSpec at ih ⊢
+    ipra_rw [iterWidth_succ P E (var 0) x1, iterModulus_succ P E (var 0) x1,
+      iterForm_succ P E (var 0) x1, iterInv_succ P E (var 0) x1, iterInvFrame_succ P E (var 0) x1]
+      using [subst_inverseBlock]
+    exact inverseBlock_kron ih (primePower_block hp (inst2 E (var 0) x1))
 
 /-! ## Self-adjoint iterated cyclotomic blocks -/
 

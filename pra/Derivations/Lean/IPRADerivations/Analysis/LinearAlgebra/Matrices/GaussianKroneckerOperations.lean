@@ -28,7 +28,8 @@ open GaussianRationalSyntheticDivision
 open GaussianReciprocalHorner (qadd_zero_right qmul_associative)
 open GaussianScalarDiagonalDeterminant (diagonal diagonal_lookup weight_upper subst_diagonal)
 open GaussianRationalRightMapRank (rightMap)
-open GaussianRationalMatrixFiniteSums (matrixProduct)
+open GaussianRationalMatrixFiniteSums (matrixProduct subst_matrixProduct)
+open GaussianRationalNaturalScale (naturalPoint subst_naturalPoint)
 open GaussianRationalValueEquality (value_equal_of_code recode_equal_of_equal_values)
 open GaussianTranslatedNonconstant (recode_eq)
 open GaussianScalarDeterminant
@@ -36,13 +37,14 @@ open GaussianScalarDeterminant
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianIntegerCell (isIntCell_congr isIntCell_qzero)
 open GaussianIntegerCells
-  (integerCells integerRow rightMap_same_matrixProduct matrixProduct_canonical)
+  (integerCells integerRow subst_integerCells rightMap_same_matrixProduct matrixProduct_canonical)
 open SpreadCodedKroneckerDeterminant
   (kron subst_kron isKron isKron_at kron_isKron same_of_isKron adjoint_of_isKron
-   rightMap_of_isKron delta_kron_mul)
+   rightMap_of_isKron delta_kron_mul integerCells_of_isKron scalarCellsEqual_of_isKron
+   gram_kron matrixProduct_kron_diagonal)
 open SpreadCodedMatrixAlgebra
 open SpreadMatrixTrace (same row read flip chain pre post star reverse_product subst_same)
-open SpreadOrthogonalProjector (adjoint)
+open SpreadOrthogonalProjector (adjoint gram subst_gram)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -324,6 +326,36 @@ theorem kron_matZero_right (A m1 m2 : PTm n) :
       ((qmul_congr (.eqRefl _) (matZero_at _ _ _ _ r.andE₂ cBound.andE₂)).eqTrans (qmul_zero_right _))).eqTrans
     (matZero_at _ _ _ _ hr hc).eqSymm
 
+/-! ## Integral matrices with scaled Gram inverses -/
+
+/-- Integral matrices `C, G` of width `w` with `C G = q I` and `G = M* M` for a `q × w` matrix `M`. -/
+def inverseBlock (w q C G M : PTm n) : Fm PTm n :=
+  le one w ⋏ le one q ⋏ integerCells C w ⋏ integerCells G w ⋏
+  scalarCellsEqual G (gram M q w) w ⋏
+  scalarCellsEqual (matrixProduct C G w) (diagonal (naturalPoint q) w w) w
+
+ipra_subst inverseBlock [subst_integerCells, subst_scalarCellsEqual, subst_matrixProduct,
+  subst_gram, subst_diagonal, subst_naturalPoint, one]
+
+/-- Both the scaled inverse and its Gram presentation are preserved by Kronecker products. -/
+theorem inverseBlock_kron {w q C G M w' q' C' G' M' : PTm n}
+    (h : Γ ⊢[PRAAx] inverseBlock w q C G M) (h' : Γ ⊢[PRAAx] inverseBlock w' q' C' G' M') :
+    Γ ⊢[PRAAx] inverseBlock (w * w') (q * q') (kron C C' w w w' w')
+      (kron G G' w w w' w') (kron M M' q w q' w') := by
+  unfold inverseBlock at h h' ⊢
+  ipra_rcases h as ⟨hw, hq, hC, hG, hGram, hProd⟩
+  ipra_rcases h' as ⟨hw', hq', hC', hG', hGram', hProd'⟩
+  have kc := kron_isKron (Γ := Γ) C C' w w w' w'
+  have kg := kron_isKron (Γ := Γ) G G' w w w' w'
+  have km := kron_isKron (Γ := Γ) M M' q w q' w'
+  ipra_split!
+  · exact Common.one_le_mul _ _ hw hw'
+  · exact Common.one_le_mul _ _ hq hq'
+  · exact integerCells_of_isKron kc hC hC'
+  · exact integerCells_of_isKron kg hG hG'
+  · exact scalarCellsEqual_of_isKron kg (gram_kron km) hGram hGram'
+  · exact matrixProduct_kron_diagonal kc kg hProd hProd'
+
 /-! ## Equality by four equally sized blocks -/
 
 theorem block_zero_index (W x : PTm n) : Γ ⊢[PRAAx] W * zero + x ≐ x := by ipra_ring
@@ -404,6 +436,7 @@ theorem same_two_blocks {A B W : PTm n}
       ipra_specialize h at (monus j W') as hij with [y.andE₂] using [subst_cell, PTm.subst_add]
       exact hij
 
+#print axioms inverseBlock_kron
 #print axioms same_two_blocks
 #print axioms self_adjoint_diagonal
 #print axioms kron_matId
