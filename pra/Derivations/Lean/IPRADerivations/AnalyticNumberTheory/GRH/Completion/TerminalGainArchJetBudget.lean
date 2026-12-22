@@ -14,10 +14,9 @@ open_ipra
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open PrimeRemainderAdmissibleRanks (admissible_rank_bounds)
-open PrimeRemainderAdmissibleSeparation (selected_scale_separation)
 open PrimeRemainderCenterName (source)
 open PrimeRemainderCofinalNearScale (atNear cutoffFloor cofinal_guards nearExponent)
-open PrimeRemainderCofinalPlaces (cutoffWithPlaces fixed_place_ratio radix_room totalPlaceCount)
+open PrimeRemainderCofinalPlaces (cutoffWithPlaces fixed_scale_separation)
 open PrimeRemainderHarmonicBound (logNum)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
 open TerminalGainCofinalSource (data)
@@ -87,14 +86,10 @@ theorem cofinal (s : Inputs) (x t B P M L : PTm 1)
       (z.lifts*a*logNum M F a+a*logNum M F z.base) := by
   intro z a F
   let config := atNear s x t
-  let u := length z.places
-  let c := totalPlaceCount x
   let N := z.far
   let scale := config.geometry.scale
   have baseLarge : Δ ⊢[PRAAx] le (cutoffFloor s t) x := le_trans (le_add_right _ _) large
-  have ratio := fixed_place_ratio s x t baseLarge (radix_room s x t large)
-  have values := selected_scale_separation s x t u c scale B srcF srcG baseLarge ratio.andE₁
-    (le_refl scale) ratio.andE₂ hB
+  have values := fixed_scale_separation s x t B srcF srcG large hB
   have hx := values.andE₁
   have near := values.andE₂.andE₁
   have far := values.andE₂.andE₂.andE₁

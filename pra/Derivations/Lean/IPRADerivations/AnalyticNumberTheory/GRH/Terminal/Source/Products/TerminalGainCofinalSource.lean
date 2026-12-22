@@ -15,10 +15,9 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
 open PrimeRemainderAdmissibleConductor (conductor)
 open PrimeRemainderAdmissibleMultiple (weightBase)
 open PrimeRemainderAdmissibleRanks (nearRank auxiliaryRank)
-open PrimeRemainderAdmissibleSeparation (selected_scale_separation)
 open PrimeRemainderCenterName (source)
-open PrimeRemainderCofinalNearScale (atNear cutoffFloor)
-open PrimeRemainderCofinalPlaces (cutoffWithPlaces fixedPlaces fixed_place_ratio radix_room totalPlaceCount)
+open PrimeRemainderCofinalNearScale (atNear)
+open PrimeRemainderCofinalPlaces (cutoffWithPlaces fixedPlaces fixed_scale_separation totalPlaceCount)
 open PrimeRemainderCofinalWeightBase (logNumerator logDenominator)
 open PrimeRemainderPairedNearBound (selectedCutoff)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
@@ -61,13 +60,7 @@ theorem cofinal_ready (s : Inputs) (x t B P : PTm 1)
     (h3 : Γ ⊢[PRAAx] le (num 3) s.leftModulus)
     (h4 : Γ ⊢[PRAAx] dvd (two*two) s.leftModulus) (h6 : Γ ⊢[PRAAx] dvd (num 6) s.leftModulus) :
     Γ ⊢[PRAAx] ready (data s x t B P) (totalPlaceCount x) := by
-  let z := data s x t B P
-  let a := (atNear s x t).geometry.scale
-  let u := length z.places
-  let c := totalPlaceCount x
-  have baseLarge : Γ ⊢[PRAAx] le (cutoffFloor s t) x := le_trans (le_add_right _ _) large
-  have ratio := fixed_place_ratio s x t baseLarge (radix_room s x t large)
-  ipra_rcases selected_scale_separation s x t u c a B srcF srcG baseLarge ratio.andE₁ (le_refl a) ratio.andE₂ hB
+  ipra_rcases fixed_scale_separation s x t B srcF srcG large hB
     as ⟨hx,hnear,_,hb,hdiv,_⟩
   have hq := le_trans (le_succ_self two) h3
   have hQ := le_trans hq

@@ -14,13 +14,10 @@ set_option maxRecDepth 18000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRateHeckeBudget
 
 open_ipra
-open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open CenteredGeometricPrimeModelGuard (totient_positive)
 open PrimeRemainderAdmissibleRanks (auxiliaryRank)
-open PrimeRemainderAdmissibleSeparation (selected_scale_separation)
 open PrimeRemainderCenterName (source)
-open PrimeRemainderCofinalNearScale (atNear cutoffFloor)
-open PrimeRemainderCofinalPlaces (cutoffWithPlaces fixed_place_ratio radix_room totalPlaceCount)
+open PrimeRemainderCofinalPlaces (cutoffWithPlaces fixed_scale_separation totalPlaceCount)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
 open TerminalGainCofinalSource (data)
 open TerminalRateClearing (denominator)
@@ -81,13 +78,7 @@ theorem inverse_reserve (s : Inputs) (x t B p T : PTm 1)
     ⟨hx4,hr,hm,hk,_,_,_,high⟩
   have twoX : Λ ⊢[PRAAx] le two x := le_trans (by ipra_le!) hx4
   refine .andI (SpreadPairCofinal.even_rank twoX) ?_
-  let W := (atNear s x t).geometry.scale
-  let u := length o.places
-  let c := totalPlaceCount x
-  have large' : Λ ⊢[PRAAx] le (cutoffFloor s t) x := le_trans (le_add_right _ _) large
-  have ratio := fixed_place_ratio s x t large' (radix_room s x t large)
-  ipra_rcases selected_scale_separation s x t u c W B srcF srcG large' ratio.andE₁
-    (le_refl W) ratio.andE₂ hB as ⟨hx,near,far,_,_,_⟩
+  ipra_rcases fixed_scale_separation s x t B srcF srcG large hB as ⟨hx,near,far,_,_,_⟩
   have hn : Λ ⊢[PRAAx] le (pw x (num 34)) o.far :=
     le_trans (pw_le_pw_exp hx (by ipra_le!)) near
   have xn := le_trans (le_base_pw (Common.one_le_succ (num 33))) hn

@@ -17,9 +17,9 @@ open BehrendOriginalPlaces (coefficient)
 open BehrendSelectedOriginalPlaces (selectedPlaces selected_place_ratio)
 open PrimeRemainderAdmissibleRanks (admissible_rank_bounds fieldExponent field_exponent_binary_bound nearRank auxiliaryRank placePeriod placePeriodExponent place_period_bounds)
 open PrimeRemainderCofinalNearScale (atNear cofinal_guards cutoffFloor nearExponent)
-open PrimeRemainderAdmissibleConductor (conductor)
+open PrimeRemainderAdmissibleConductor (conductor selected_conductor)
 open PrimeRemainderAdmissibleMultiple (weightBase)
-open PrimeRemainderAdmissibleSeparation (near_bound_at_original_scales)
+open PrimeRemainderAdmissibleSeparation (near_bound_at_original_scales selected_scale_separation)
 open PrimeRemainderCenterName (source)
 open PrimeRemainderCofinalWeightBase (logDenominator logNumerator)
 open PrimeRemainderHarmonicBound (remainderDen remainderNeg remainderPos)
@@ -108,6 +108,35 @@ theorem radix_room (s : Inputs) (n t : PTm 1) (large : Γ ⊢[PRAAx] le (cutoffW
   have period : Γ ⊢[PRAAx] le (two*placePeriod S) (periodCost t*j) := by
     ipra_le! with [(place_period_bounds S hS).andE₂, field] using [periodCost]
   exact le_trans (pw_le_pw (width t) period) (DyadicPolynomialBound.dominates (periodCost t) (width t) j jRoom)
+
+/-- The conductor fits the far cutoff computed from the marked places. -/
+theorem fixed_conductor (s : Inputs) (n t : PTm 1)
+    (srcF : Γ ⊢[PRAAx] source s.leftModulus s.twist)
+    (srcG : Γ ⊢[PRAAx] source s.rightModulus s.twist)
+    (large : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) n) :
+    let N := selectedCutoff (atNear s n t) (length (fixedPlaces s n t)) (totalPlaceCount n)
+    let q := conductor s.leftModulus n
+    Γ ⊢[PRAAx] le one q ⋏ le q N := by
+  intro N q
+  have floor : Γ ⊢[PRAAx] le (cutoffFloor s t) n := le_trans (le_add_right _ _) large
+  have ratio := fixed_place_ratio s n t floor (radix_room s n t large)
+  exact selected_conductor s n t _ _ _ srcF srcG floor ratio.andE₁ (le_refl _) ratio.andE₂
+
+/-- Separation of the near rank, far cutoff and weight base for the computed place list. -/
+theorem fixed_scale_separation (s : Inputs) (n t M : PTm 1)
+    (srcF : Γ ⊢[PRAAx] source s.leftModulus s.twist)
+    (srcG : Γ ⊢[PRAAx] source s.rightModulus s.twist)
+    (large : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) n)
+    (hM : Γ ⊢[PRAAx] le one M) :
+    let N := selectedCutoff (atNear s n t) (length (fixedPlaces s n t)) (totalPlaceCount n)
+    let q := conductor s.leftModulus n
+    let b := weightBase q N
+    Γ ⊢[PRAAx] le one n ⋏ le (pw n (num 1000000)) N ⋏ le (pw N (num 1000000)) b ⋏
+      le (num 5) b ⋏ dvd (q*N) b ⋏ le (pw (logNumerator M q N) (num 100)) (n*pw (logDenominator M N) (num 100)) := by
+  intro N q b
+  have floor : Γ ⊢[PRAAx] le (cutoffFloor s t) n := le_trans (le_add_right _ _) large
+  have ratio := fixed_place_ratio s n t floor (radix_room s n t large)
+  exact selected_scale_separation s n t _ _ _ M srcF srcG floor ratio.andE₁ (le_refl _) ratio.andE₂ hM
 
 /-- Use the selected place list from the original field exponent in
 the cofinal remainder comparison. -/

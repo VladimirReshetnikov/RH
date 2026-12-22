@@ -13,12 +13,9 @@ set_option maxRecDepth 12000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRateHeckeBudget
 
 open_ipra
-open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open PrimeRemainderAdmissibleRanks (auxiliaryRank)
-open PrimeRemainderAdmissibleSeparation (selected_scale_separation)
 open PrimeRemainderCenterName (source)
-open PrimeRemainderCofinalNearScale (atNear cutoffFloor)
-open PrimeRemainderCofinalPlaces (cutoffWithPlaces fixed_place_ratio radix_room totalPlaceCount)
+open PrimeRemainderCofinalPlaces (cutoffWithPlaces fixed_scale_separation)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
 open TerminalGainCofinalSource (data)
 
@@ -54,11 +51,7 @@ theorem scalar_size {Λ : List (Fm PTm 1)} (s : Inputs) (x t B p : PTm 1)
   intro o
   ipra_rcases TerminalGainArchRowReserve.geometry s x t B p srcF srcG large hB as
     ⟨hx,hr,hm,_⟩
-  let W := (atNear s x t).geometry.scale
-  have floor : Λ ⊢[PRAAx] le (cutoffFloor s t) x := le_trans (le_add_right _ _) large
-  have ratio := fixed_place_ratio s x t floor (radix_room s x t large)
-  have sep := selected_scale_separation s x t (length o.places) (totalPlaceCount x) W B
-    srcF srcG floor ratio.andE₁ (le_refl W) ratio.andE₂ hB
+  have sep := fixed_scale_separation s x t B srcF srcG large hB
   have hN : Λ ⊢[PRAAx] le x o.far :=
     le_trans (le_base_pw (Common.one_le_succ (num 999999))) sep.andE₂.andE₁
   exact count _ _ _ _ _ hx hr hm hN

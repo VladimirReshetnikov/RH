@@ -9,12 +9,10 @@ set_option maxHeartbeats 680000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadBesselCofinal
 
 open_ipra
-open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open PrimeRemainderAdmissibleRanks (nearRank)
-open PrimeRemainderAdmissibleSeparation (selected_scale_separation)
 open PrimeRemainderCenterName (source)
-open PrimeRemainderCofinalNearScale (atNear cofinal_guards cutoffFloor)
-open PrimeRemainderCofinalPlaces (cutoffWithPlaces fixedPlaces fixed_place_ratio radix_room totalPlaceCount)
+open PrimeRemainderCofinalNearScale (cofinal_guards cutoffFloor)
+open PrimeRemainderCofinalPlaces (cutoffWithPlaces fixed_scale_separation)
 open PrimeRemainderCofinalPrincipalLevel (cofinalBase farCutoff)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
 open PrimeRemainderPlaceWeights (offWeight)
@@ -58,13 +56,8 @@ theorem base (s : Inputs) (x t : PTm 1)
     Γ ⊢[PRAAx] le (num 9) b ⋏ le (pw two (num 32)) b ⋏ le (num 32) x ⋏
       le (pw x (num 53)) w ⋏ le w b := by
   intro b w
-  let a := (atNear s x t).geometry.scale
-  let u := length (fixedPlaces s x t)
-  let c := totalPlaceCount x
   have floor : Γ ⊢[PRAAx] le (cutoffFloor s t) x := le_trans (le_add_right _ _) large
-  have ratio := fixed_place_ratio s x t floor (radix_room s x t large)
-  have scales := selected_scale_separation s x t u c a one srcF srcG floor ratio.andE₁
-    (le_refl a) ratio.andE₂ (le_refl one)
+  have scales := fixed_scale_separation s x t one srcF srcG large (le_refl one)
   ipra_rcases cofinal_guards s x t floor as ⟨_,_,_,_,ax,ha,_⟩
   have hx := le_trans ha (le_trans (le_base_pw (Common.one_le_succ (num 2499))) ax)
   exact sizes x (farCutoff s x t) b (le_trans (by ipra_le!) hx)

@@ -14,13 +14,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalGeneratorComparison
 
 open_ipra
 open LeanProofs.IPRA.Analysis.GammaEulerMesh (factorial_positive)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open NearRowsCofinal (cutoffCoordinate)
-open PrimeRemainderAdmissibleConductor (selected_conductor)
-open PrimeRemainderAdmissibleSeparation (selected_scale_separation)
 open PrimeRemainderCenterName (source)
-open PrimeRemainderCofinalNearScale (atNear cutoffFloor)
-open PrimeRemainderCofinalPlaces (cutoffWithPlaces fixed_place_ratio radix_room totalPlaceCount)
+open PrimeRemainderCofinalPlaces (cutoffWithPlaces fixed_conductor fixed_scale_separation)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
 open ScalarElevenCofinal (scalarAtCutoff11)
 open TerminalActionComparison (Full)
@@ -41,16 +37,8 @@ theorem source_at (S : Inputs) (x t M P : PTm 1) (u : TerminalCorrectedProducer.
     (large : Γ ⊢[PRAAx] le (cutoffWithPlaces S t) x) (hM : Γ ⊢[PRAAx] le one M)
     (far : Γ ⊢[PRAAx] le (data S x t M P).far P) :
     Γ ⊢[PRAAx] (u.data r (data S x t M P) b L).source := by
-  let s := data S x t M P
-  let a := (atNear S x t).geometry.scale
-  let v := length s.places
-  let c := totalPlaceCount x
-  have floor : Γ ⊢[PRAAx] le (cutoffFloor S t) x := le_trans (le_add_right _ _) large
-  have ratio := fixed_place_ratio S x t floor (radix_room S x t large)
-  have Q := selected_conductor S x t v c a sources.andE₁ sources.andE₂ floor
-    ratio.andE₁ (le_refl a) ratio.andE₂
-  ipra_rcases selected_scale_separation S x t v c a M sources.andE₁ sources.andE₂ floor
-    ratio.andE₁ (le_refl a) ratio.andE₂ hM as ⟨hx,pow,_,hb,div,_⟩
+  have Q := fixed_conductor S x t sources.andE₁ sources.andE₂ large
+  ipra_rcases fixed_scale_separation S x t M sources.andE₁ sources.andE₂ large hM as ⟨hx,pow,_,hb,div,_⟩
   have hN := le_trans (le_base_pw (Common.one_le_succ (num 999999))) pow
   have hB := le_trans (Common.one_le_succ (num 4)) hb
   exact .andI (factorial_positive _) (.andI Q.andE₁ (.andI hx

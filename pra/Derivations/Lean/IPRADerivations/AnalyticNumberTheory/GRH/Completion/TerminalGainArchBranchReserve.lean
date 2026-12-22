@@ -11,14 +11,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalGainArchBranchReserve
 open_ipra
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open BehrendOriginalPlaces (coefficient l0)
 open CenteredGeometricPrimeModelGuard (totient_positive)
 open PrimeRemainderAdmissibleRanks (admissible_rank_bounds auxiliaryRank)
-open PrimeRemainderAdmissibleSeparation (selected_scale_separation)
 open PrimeRemainderCenterName (source)
 open PrimeRemainderCofinalNearScale (atNear cutoffFloor cofinal_guards nearExponent)
-open PrimeRemainderCofinalPlaces (cutoffWithPlaces fixed_place_ratio radix_room totalPlaceCount)
+open PrimeRemainderCofinalPlaces (cutoffWithPlaces fixed_scale_separation totalPlaceCount)
 open PrimeRemainderCofinalPrincipalLevel (cofinal_cutoff_bounds)
 open PrimeRemainderHarmonicBound (logNum)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
@@ -159,14 +157,12 @@ theorem cofinal (s : Inputs) (x t B P M L : PTm 1)
       f*m*pw (auxiliaryRank x) (num 8)*logNum M F P+num 32*f*a*A))
       (f*a*pw A (num 3)) := by
   intro z A a F m f
-  let u := length z.places
   let c := totalPlaceCount x
   let W := (atNear s x t).geometry.scale
   let N := z.far
   let b := z.base
   have baseLarge : Δ ⊢[PRAAx] le (cutoffFloor s t) x := le_trans (le_add_right _ _) large
-  have ratio := fixed_place_ratio s x t baseLarge (radix_room s x t large)
-  have scales := selected_scale_separation s x t u c W B srcF srcG baseLarge ratio.andE₁ (le_refl W) ratio.andE₂ hB
+  have scales := fixed_scale_separation s x t B srcF srcG large hB
   have hx := scales.andE₁
   have rank := admissible_rank_bounds x hx
   have hm : Δ ⊢[PRAAx] le one m := pw_one_le Common.one_le_two _

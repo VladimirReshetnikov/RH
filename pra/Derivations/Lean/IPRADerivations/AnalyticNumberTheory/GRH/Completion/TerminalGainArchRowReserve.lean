@@ -10,12 +10,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalGainArchRowReserve
 
 open_ipra
 open LeanProofs.IPRA.Analysis.Products (fact)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open PrimeRemainderAdmissibleRanks (admissible_rank_bounds auxiliaryRank)
-open PrimeRemainderAdmissibleSeparation (selected_scale_separation)
 open PrimeRemainderCenterName (source)
 open PrimeRemainderCofinalNearScale (atNear cutoffFloor cofinal_guards nearExponent)
-open PrimeRemainderCofinalPlaces (cutoffWithPlaces fixed_place_ratio radix_room totalPlaceCount)
+open PrimeRemainderCofinalPlaces (cutoffWithPlaces fixed_scale_separation)
 open PrimeRemainderCofinalPrincipalLevel (cofinal_cutoff_bounds)
 open PrimeRemainderHarmonicBound (logNum)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
@@ -116,13 +114,10 @@ theorem geometry (s : Inputs) (x t B P : PTm 1)
   intro z r
   let b := z.base
   let W := (atNear s x t).geometry.scale
-  let u := length z.places
-  let c := totalPlaceCount x
   let N := z.far
   let q := z.conductor
   have baseLarge : Δ ⊢[PRAAx] le (cutoffFloor s t) x := le_trans (le_add_right _ _) large
-  have ratio := fixed_place_ratio s x t baseLarge (radix_room s x t large)
-  have scales := selected_scale_separation s x t u c W B srcF srcG baseLarge ratio.andE₁ (le_refl W) ratio.andE₂ hB
+  have scales := fixed_scale_separation s x t B srcF srcG large hB
   have hx := scales.andE₁
   have ranks := admissible_rank_bounds x hx
   have near := scales.andE₂.andE₁

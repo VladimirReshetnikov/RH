@@ -15,10 +15,9 @@ open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open PrimeRemainderAdmissibleMultiple (weightBaseHorizon)
 open PrimeRemainderAdmissibleRanks (admissible_rank_bounds)
-open PrimeRemainderAdmissibleSeparation (selected_scale_separation)
 open PrimeRemainderCenterName (source)
 open PrimeRemainderCofinalNearScale (atNear cutoffFloor)
-open PrimeRemainderCofinalPlaces (cutoffWithPlaces fixed_place_ratio radix_room totalPlaceCount)
+open PrimeRemainderCofinalPlaces (cutoffWithPlaces fixed_scale_separation fixed_place_ratio radix_room totalPlaceCount)
 open PrimeRemainderCofinalPrincipalLevel (cofinal_cutoff_bounds)
 open PrimeRemainderCofinalWeightBase (selected_weight_base)
 open PrimeRemainderHarmonicBound (logNum)
@@ -110,7 +109,7 @@ theorem cofinal (s : Inputs) (x t B P M L : PTm 1)
   let H := weightBaseHorizon B N
   have baseLarge : Δ ⊢[PRAAx] le (cutoffFloor s t) x := le_trans (le_add_right _ _) large
   have ratio := fixed_place_ratio s x t baseLarge (radix_room s x t large)
-  have scales := selected_scale_separation s x t u c a B srcF srcG baseLarge ratio.andE₁ (le_refl a) ratio.andE₂ hB
+  have scales := fixed_scale_separation s x t B srcF srcG large hB
   have hx := scales.andE₁
   have rank := admissible_rank_bounds x hx
   have hm : Δ ⊢[PRAAx] le one m := pw_one_le Common.one_le_two _

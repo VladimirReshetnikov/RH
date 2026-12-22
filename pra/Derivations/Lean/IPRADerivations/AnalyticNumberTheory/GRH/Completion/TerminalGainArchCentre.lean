@@ -12,12 +12,11 @@ open_ipra
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open PrimeRemainderAdmissibleScale (cutoff_log_dyadic_bounds)
-open PrimeRemainderAdmissibleSeparation (selected_scale_separation)
 open PrimeRemainderCenterName (source)
 open PrimeRemainderCenterObservation (center)
 open PrimeRemainderChosenCenterFloor (center_floor_le_chosen)
 open PrimeRemainderCofinalNearScale (atNear cutoffFloor cofinal_guards)
-open PrimeRemainderCofinalPlaces (cutoffWithPlaces fixed_place_ratio radix_room totalPlaceCount)
+open PrimeRemainderCofinalPlaces (cutoffWithPlaces fixed_scale_separation)
 open PrimeRemainderCofinalPrincipalLevel (cofinal_cutoff_bounds)
 open PrimeRemainderHarmonicBound (logNum)
 open PrimeRemainderPairedSourceConfiguration
@@ -107,8 +106,6 @@ theorem cofinal (s : Inputs) (x t B P M L : PTm 1)
   intro config H g
   let z := data s x t B P
   let a := config.geometry.scale
-  let u := length z.places
-  let c := totalPlaceCount x
   let N := z.far
   let q := config.leftModulus
   let m := config.rightModulus
@@ -125,9 +122,7 @@ theorem cofinal (s : Inputs) (x t B P M L : PTm 1)
   have small := le_trans (below_threshold q m d J _) (le_of_lt scale.andE₂.andE₂.andE₁)
   have bound := rescale H L (scalarAt g.centerPos (var 0)) (scalarAt g.centerNeg (var 0))
     (cap m d J) later center
-  have ratio := fixed_place_ratio s x t baseLarge (radix_room s x t large)
-  have separated := selected_scale_separation s x t u c a B srcF srcG baseLarge ratio.andE₁
-    (le_refl a) ratio.andE₂ hB
+  have separated := fixed_scale_separation s x t B srcF srcG large hB
   have bWide := le_trans cfd.andE₂.andE₂.andE₂.andE₁
     (le_trans (le_base_pw (Common.one_le_succ (num 999999))) separated.andE₂.andE₂.andE₁)
   have log := log_scale a z.base M L a₄ hM bWide

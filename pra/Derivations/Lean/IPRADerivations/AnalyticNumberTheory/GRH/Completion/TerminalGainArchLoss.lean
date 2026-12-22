@@ -14,13 +14,12 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open BehrendOriginalPlaces (coefficient l0)
 open CenteredGeometricPrimeModelGuard (totient_positive)
-open PrimeRemainderAdmissibleConductor (selected_conductor)
 open PrimeRemainderAdmissibleMultiple (weightBaseHorizon)
 open PrimeRemainderAdmissibleScale (cutoff_log_dyadic_bounds)
-open PrimeRemainderAdmissibleSeparation (selected_scale_separation)
 open PrimeRemainderCenterName (source)
 open PrimeRemainderCofinalNearScale (atNear cutoffFloor cofinal_guards nearExponent)
-open PrimeRemainderCofinalPlaces (cutoffWithPlaces fixed_place_ratio radix_room totalPlaceCount)
+open PrimeRemainderCofinalPlaces
+  (cutoffWithPlaces fixed_conductor fixed_scale_separation fixed_place_ratio radix_room totalPlaceCount)
 open PrimeRemainderCofinalWeightBase (selected_weight_base)
 open PrimeRemainderHarmonicBound (logNum)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
@@ -95,7 +94,7 @@ theorem cofinal (s : Inputs) (x t B P : PTm 1)
   let q := z.conductor
   have baseLarge : Δ ⊢[PRAAx] le (cutoffFloor s t) x := le_trans (le_add_right _ _) large
   have ratio := fixed_place_ratio s x t baseLarge (radix_room s x t large)
-  have scales := selected_scale_separation s x t u c a B srcF srcG baseLarge ratio.andE₁ (le_refl a) ratio.andE₂ hB
+  have scales := fixed_scale_separation s x t B srcF srcG large hB
   have hx := scales.andE₁
   have near := scales.andE₂.andE₁
   have far := scales.andE₂.andE₂.andE₁
@@ -110,7 +109,7 @@ theorem cofinal (s : Inputs) (x t B P : PTm 1)
   have range : Δ ⊢[PRAAx] le (pw two (num 34)) z.base :=
     le_trans (pw_le_pw (num 34) (le_trans hx₂ hN))
       (le_trans (pw_le_pw_exp (le_trans hx hN) (by ipra_le!)) far)
-  have conductor := selected_conductor s x t u c a srcF srcG baseLarge ratio.andE₁ (le_refl a) ratio.andE₂
+  have conductor := fixed_conductor s x t srcF srcG large
   have estimates := selected_weight_base s x t u c a B q srcF srcG baseLarge ratio.andE₁ (le_refl a) ratio.andE₂ hB
     conductor.andE₁ conductor.andE₂
   have factorial : Δ ⊢[PRAAx] le (B*z.base) z.baseLogDen :=

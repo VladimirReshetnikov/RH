@@ -51,12 +51,10 @@ open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open PrimeRemainderAdmissibleConductor (conductor)
 open PrimeRemainderAdmissibleMultiple (weightBase)
 open PrimeRemainderAdmissibleRanks (nearRank)
-open PrimeRemainderAdmissibleSeparation (selected_scale_separation)
 open PrimeRemainderCenterName (source)
-open PrimeRemainderCofinalNearScale (atNear cutoffFloor)
+open PrimeRemainderCofinalNearScale (atNear)
 open PrimeRemainderCofinalPlaces
-  (cutoffWithPlaces fixedPlaces fixed_place_ratio near_bound_with_computed_places radix_room
-    totalPlaceCount)
+  (cutoffWithPlaces fixedPlaces fixed_scale_separation near_bound_with_computed_places totalPlaceCount)
 open PrimeRemainderCofinalWeightBase (logDenominator logNumerator)
 open PrimeRemainderHarmonicBound (remainderDen remainderNeg remainderPos)
 open PrimeRemainderPairedNearBound (nearSource selectedCutoff terminalComparisons)
@@ -263,10 +261,7 @@ theorem far_cutoff_and_base (s : Inputs) (n t M : PTm 1)
     (large : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) n)
     (hM : Γ ⊢[PRAAx] le one M) :
     Γ ⊢[PRAAx] le one (farCutoff s n t) ⋏ le (num 5) (base s n t) :=
-  let baseLarge : Γ ⊢[PRAAx] le (cutoffFloor s t) n := le_trans (le_add_right _ _) large
-  let ratio := fixed_place_ratio s n t baseLarge (radix_room s n t large)
-  let scales := selected_scale_separation s n t (placeCount s n t) (totalPlaceCount n)
-    (atNear s n t).geometry.scale M srcF srcG baseLarge ratio.andE₁ (le_refl _) ratio.andE₂ hM
+  let scales := fixed_scale_separation s n t M srcF srcG large hM
   .andI (le_trans (pw_one_le scales.andE₁ (num 1000000)) scales.andE₂.andE₁) scales.andE₂.andE₂.andE₂.andE₁
 
 /-- **The main inequality `T ≤ W + 11·U`** at the computed places, the selected far cutoff and the

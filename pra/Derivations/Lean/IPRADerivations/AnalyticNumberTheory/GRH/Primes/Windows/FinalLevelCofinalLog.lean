@@ -16,9 +16,8 @@ open PrimeRemainderCenterName (source)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
 open PrimeRemainderAdmissibleRanks (admissible_rank_bounds nearRank)
 open PrimeRemainderAdmissibleConductor (conductor)
-open PrimeRemainderAdmissibleSeparation (selected_scale_separation)
 open PrimeRemainderCofinalNearScale (atNear cofinal_guards cutoffFloor nearExponent)
-open PrimeRemainderCofinalPlaces (cutoffWithPlaces fixedPlaces fixed_place_ratio radix_room totalPlaceCount)
+open PrimeRemainderCofinalPlaces (cutoffWithPlaces fixedPlaces fixed_conductor fixed_scale_separation)
 open PrimeRemainderCofinalPrincipalLevel (cofinalBase cutoffWithPrincipal farCutoff field_count_fits)
 open PrimeRemainderCofinalWeightBase (logDenominator logNumerator)
 open PrimeRemainderPlaceWeights (offWeight split_weight_bounds)
@@ -63,17 +62,13 @@ theorem cofinal_weight_guards (s : Inputs) (x t M : PTm 1)
   let a := (atNear s x t).geometry.scale
   let N := farCutoff s x t
   let u := length (fixedPlaces s x t)
-  let c := totalPlaceCount x
   have largePlaces : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) x := le_trans (le_add_right _ _) large
   have baseLarge : Γ ⊢[PRAAx] le (cutoffFloor s t) x := le_trans (le_add_right _ _) largePlaces
-  have ratio := fixed_place_ratio s x t baseLarge (radix_room s x t largePlaces)
-  have scales := selected_scale_separation s x t u c a one srcF srcG baseLarge ratio.andE₁
-    (le_refl a) ratio.andE₂ (le_refl one)
+  have scales := fixed_scale_separation s x t one srcF srcG largePlaces (le_refl one)
   have hxN : Γ ⊢[PRAAx] le x N :=
     le_trans (le_base_pw (Common.one_le_succ (num 999999))) scales.andE₂.andE₁
   have hb := le_trans (Common.one_le_succ (num 4)) scales.andE₂.andE₂.andE₂.andE₁
-  have hq := (PrimeRemainderAdmissibleConductor.selected_conductor s x t u c a srcF srcG baseLarge
-    ratio.andE₁ (le_refl a) ratio.andE₂).andE₁
+  have hq := (fixed_conductor s x t srcF srcG largePlaces).andE₁
   have div : Γ ⊢[PRAAx] dvd (q*N) b := scales.andE₂.andE₂.andE₂.andE₂.andE₁
   have weight := split_weight_bounds q x N b hq scales.andE₁ hxN hb div
   have sixPos : Γ ⊢[PRAAx] num 6 ≐ succ (pred (num 6)) := Common.succ_pos (num 5)

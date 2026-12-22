@@ -21,10 +21,9 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open CenteredGeometricPrimeModelGuard (totient_positive)
 open NearRowsCofinal (cutoffCoordinate scalarAtCutoff)
-open PrimeRemainderAdmissibleSeparation (selected_scale_separation)
 open PrimeRemainderCenterName (source)
-open PrimeRemainderCofinalNearScale (atNear cutoffFloor)
-open PrimeRemainderCofinalPlaces (cutoffWithPlaces fixed_place_ratio radix_room totalPlaceCount)
+open PrimeRemainderCofinalNearScale (atNear)
+open PrimeRemainderCofinalPlaces (cutoffWithPlaces fixed_scale_separation totalPlaceCount)
 open PrimeRemainderPairedSourceConfiguration (Inputs harmonicHorizon)
 open TerminalGainCofinalSource (data)
 open TerminalGainScalarAmounts (amount amounts errorUnit)
@@ -77,10 +76,7 @@ theorem transfer (s : Inputs) (x t B M L r R : PTm 1)
   let F := fact L
   let H := fact (harmonicHorizon cfg)
   let g (i : Bool) := gainAmount i cfg u c x M L
-  have floor : Γ ⊢[PRAAx] le (cutoffFloor s t) x := le_trans (le_add_right _ _) large
-  have ratio := fixed_place_ratio s x t floor (radix_room s x t large)
-  have far := selected_scale_separation s x t u c cfg.geometry.scale B srcF srcG floor ratio.andE₁
-    (le_refl _) ratio.andE₂ hB
+  have far := fixed_scale_separation s x t B srcF srcG large hB
   have hx := far.andE₁
   have hn : Γ ⊢[PRAAx] le x o.far :=
     le_trans (le_base_pw (Common.one_le_succ (num 999999))) far.andE₂.andE₁
