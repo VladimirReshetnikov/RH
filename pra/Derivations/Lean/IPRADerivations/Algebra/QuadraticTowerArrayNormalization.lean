@@ -35,7 +35,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem recode_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) :
     Γ ⊢[PRAAx] RationalArithmetic.recode a ≐ RationalArithmetic.recode b := by
-  ipra_congr (RationalArithmetic.recode (var 0) : PTm 1) with [h]
+  ipra_congr_app RationalArithmetic.recode [h]
 
 theorem normalized_proper (h A C : PTm n)
     (hV : Γ ⊢[PRAAx] equalValues h A C) : Γ ⊢[PRAAx]

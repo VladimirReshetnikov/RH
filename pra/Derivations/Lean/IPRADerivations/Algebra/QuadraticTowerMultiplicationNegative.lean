@@ -144,8 +144,7 @@ theorem norm_negative (h B D A b : PTm n) (hb : Γ ⊢[PRAAx] le b B)
 
 def source (h D A C b : PTm n) : Fm PTm n := radicandsHeight D h b ⋏ (arrayHeight h A b ⋏ arrayHeight h C b)
 def input (h B D A C b : PTm n) : Fm PTm n := le (amp b) B ⋏ source h D A C b
-ipra_subst source
-ipra_subst input
+ipra_subst [source, input]
 
 theorem query_negatives (h B D A C b : PTm n) (p : Γ ⊢[PRAAx] input h B D A C b) : Γ ⊢[PRAAx]
     (query h B D A (negated h C) ≐ negated h (query h B D A C)) ⋏
@@ -161,11 +160,10 @@ def output (h b D A C : PTm n) : PTm n := pairT (query h (amp b) D A (negated h 
     (pairT (query h (amp b) D (negated h A) (negated h C)) (pairT (query h (amp b) D A C) (amp b))))
 def outputF : PR 5 := PTm.toPR (output (var 0) (var 1) (var 2) (var 3) (var 4))
 def run (h b D A C : PTm n) : PTm n := PTm.app outputF ![h,b,D,A,C]
-ipra_subst output
-ipra_subst run
+ipra_subst [output, run]
 
 theorem program_at (h b D A C : PTm n) : Γ ⊢[PRAAx] run h b D A C ≐ output h b D A C := by
-  simpa [run,outputF] using toPR_eq (Γ := Γ) (output (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5) ![h,b,D,A,C]
+  ipra_eval [run, outputF]
 theorem returned_right (h b D A C : PTm n) : Γ ⊢[PRAAx] fstT (run h b D A C) ≐ query h (amp b) D A (negated h C) :=
   (program_at _ _ _ _ _).fstE
 theorem returned_tail (h b D A C : PTm n) : Γ ⊢[PRAAx] sndT (run h b D A C) ≐

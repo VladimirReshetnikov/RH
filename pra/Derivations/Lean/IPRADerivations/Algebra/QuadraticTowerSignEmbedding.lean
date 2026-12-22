@@ -49,7 +49,7 @@ theorem cap_floor (H B t D : PTm n) : Γ ⊢[PRAAx] le B (cap H B t D) :=
 
 theorem read_cap_congr (h B C S A : PTm n) (hB : Γ ⊢[PRAAx] B ≐ C) : Γ ⊢[PRAAx]
     read h B S A ≐ read h C S A := by
-  ipra_congr (read (var 0) (var 1) (var 2) (var 3) : PTm 4) with [.eqRefl h, hB, .eqRefl S, .eqRefl A]
+  ipra_congr_app read [.eqRefl h, hB, .eqRefl S, .eqRefl A]
 
 theorem dispatch_b_zero_total (s t u : PTm n) (ht : Γ ⊢[PRAAx] t ≐ zero) : Γ ⊢[PRAAx]
     dispatch s t u ≐ s := by
@@ -177,10 +177,9 @@ def output (h B D q : PTm n) : PTm n := pairT (QuadraticTowerSignTable.query h B
   (QuadraticTowerSignTable.query h B D (scalarArray h q))
 def outputF : PR 4 := PTm.toPR (output (var 0) (var 1) (var 2) (var 3))
 def run (h B D q : PTm n) : PTm n := PTm.app outputF ![h,B,D,q]
-ipra_subst output
-ipra_subst run
+ipra_subst [output, run]
 theorem program_at (h B D q : PTm n) : Γ ⊢[PRAAx] run h B D q ≐ output h B D q := by
-  simpa [run,outputF] using toPR_eq (Γ := Γ) (output (var 0) (var 1) (var 2) (var 3) : PTm 4) ![h,B,D,q]
+  ipra_eval [run, outputF]
 theorem produced_zero (h B D q : PTm n) (hB : Γ ⊢[PRAAx] le one B) : Γ ⊢[PRAAx]
     fstT (run h B D q) ≐ zero :=
   (program_at h B D q).fstE.eqTrans (zero_query h B D hB)

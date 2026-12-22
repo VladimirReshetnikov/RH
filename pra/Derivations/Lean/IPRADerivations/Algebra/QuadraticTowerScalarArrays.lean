@@ -33,8 +33,7 @@ def zeroArray (h : PTm n) : PTm n := sequence zeroBody (width h) zero
 def cell (i q : PTm n) : PTm n := sel (eqb i zero) (RationalArithmetic.recode q) zeroScalar
 def scalarBody : PTm 2 := cell (var 0) (var 1)
 def scalarArray (h q : PTm n) : PTm n := sequence scalarBody (width h) q
-ipra_subst zeroScalar
-ipra_subst zeroArray
+ipra_subst [zeroScalar, zeroArray]
 ipra_subst cell [sel]
 ipra_subst scalarArray
 
@@ -158,10 +157,9 @@ theorem right_scalar (h q : PTm n) : Γ ⊢[PRAAx]
 def output (h q : PTm n) : PTm n := pairT (zeroArray h) (scalarArray h q)
 def outputF : PR 2 := PTm.toPR (output (var 0) (var 1))
 def run (h q : PTm n) : PTm n := ap2 outputF h q
-ipra_subst output
-ipra_subst run
+ipra_subst [output, run]
 theorem program_at (h q : PTm n) : Γ ⊢[PRAAx] run h q ≐ output h q := by
-  simpa [run,outputF,ap2] using toPR_eq (Γ := Γ) (output (var 0) (var 1) : PTm 2) ![h,q]
+  ipra_eval [run, outputF]
 theorem returned_zero (h q : PTm n) : Γ ⊢[PRAAx] fstT (run h q) ≐ zeroArray h :=
   (program_at _ _).fstE
 theorem returned_scalar (h q : PTm n) : Γ ⊢[PRAAx] sndT (run h q) ≐ scalarArray h q :=

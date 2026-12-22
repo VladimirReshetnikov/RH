@@ -69,24 +69,13 @@ def stepSchema : PTm 4 := step (var 0) (var 1) (var 2) (var 3)
 def table (h B D : PTm n) : PTm n := DemandRecursion.X demandF baseSchema stepSchema h B D
 def query (h B D A C : PTm n) : PTm n := lookup h B (table h B D) A C
 
-ipra_subst sourceCost
-ipra_subst budget
-ipra_subst rows
-ipra_subst address
-ipra_subst lookup
-ipra_subst leftHalf
-ipra_subst rightHalf
-ipra_subst recipe
-ipra_subst rowValue
-ipra_subst rowData
-ipra_subst step
-ipra_subst baseRow
-ipra_subst base
+ipra_subst [sourceCost, budget, rows, address, lookup, leftHalf, rightHalf, recipe, rowValue,
+  rowData, step, baseRow, base]
 ipra_subst table [DemandRecursion.X, DemandRecursion.subst_V]
 ipra_subst query
 
 theorem budget_at (h B D : PTm n) : Γ ⊢[PRAAx] budget h B D ≐ majorant (sourceCost (succ h)) B := by
-  simpa [budget,demandF,demandBody,ap3] using toPR_eq (Γ := Γ) demandBody ![h,B,D]
+  ipra_eval [budget, demandF, demandBody]
 theorem table_zero (B D : PTm n) : Γ ⊢[PRAAx] table zero B D ≐ base B := by
   simpa only [table,baseSchema,subst_base,inst2,Syn.subst_var,Matrix.cons_val_zero] using
     DemandRecursion.demand_zero (Γ := Γ) demandF baseSchema stepSchema B D
@@ -97,10 +86,10 @@ theorem table_succ (h B D : PTm n) : Γ ⊢[PRAAx]
     Matrix.head_cons,Matrix.tail_cons] using DemandRecursion.demand_succ (Γ := Γ) demandF baseSchema stepSchema h B D
 theorem table_congr {h h' B B' D D' : PTm n} (hh : Γ ⊢[PRAAx] h ≐ h')
     (hb : Γ ⊢[PRAAx] B ≐ B') (hd : Γ ⊢[PRAAx] D ≐ D') : Γ ⊢[PRAAx] table h B D ≐ table h' B' D' := by
-  ipra_congr (table (var 0) (var 1) (var 2) : PTm 3) with [hh, hb, hd]
+  ipra_congr_app table [hh, hb, hd]
 theorem rows_congr {h h' B B' : PTm n} (hh : Γ ⊢[PRAAx] h ≐ h') (hb : Γ ⊢[PRAAx] B ≐ B') :
     Γ ⊢[PRAAx] rows h B ≐ rows h' B' := by
-  ipra_congr (rows (var 0) (var 1) : PTm 2) with [hh, hb]
+  ipra_congr_app rows [hh, hb]
 theorem table_length (h B D : PTm n) : Γ ⊢[PRAAx] length (table h B D) ≐ rows h B := by
   refine .orE (zero_or_succ h) ?_ ?_
   · exact (congrFst ((table_congr Prf.hyp0 (.eqRefl B) (.eqRefl D)).eqTrans (table_zero B D))).eqTrans
@@ -112,22 +101,19 @@ theorem row_value_congr {h h' B B' T T' D D' i i' : PTm n}
     (hh : Γ ⊢[PRAAx] h ≐ h') (hb : Γ ⊢[PRAAx] B ≐ B') (ht : Γ ⊢[PRAAx] T ≐ T')
     (hd : Γ ⊢[PRAAx] D ≐ D') (hi : Γ ⊢[PRAAx] i ≐ i') :
     Γ ⊢[PRAAx] rowValue h B T D i ≐ rowValue h' B' T' D' i' := by
-  ipra_congr (rowValue (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5) with [hh, hb, ht, hd, hi]
+  ipra_congr_app rowValue [hh, hb, ht, hd, hi]
 theorem recipe_congr {h h' B B' T T' D D' A A' C C' : PTm n}
     (hh : Γ ⊢[PRAAx] h ≐ h') (hb : Γ ⊢[PRAAx] B ≐ B') (ht : Γ ⊢[PRAAx] T ≐ T')
     (hd : Γ ⊢[PRAAx] D ≐ D') (ha : Γ ⊢[PRAAx] A ≐ A') (hc : Γ ⊢[PRAAx] C ≐ C') :
     Γ ⊢[PRAAx] recipe h B T D A C ≐ recipe h' B' T' D' A' C' := by
-  ipra_congr (recipe (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : PTm 6) with [hh, hb, ht, hd, ha, hc]
+  ipra_congr_app recipe [hh, hb, ht, hd, ha, hc]
 theorem decoded_congr {W W' S S' w w' : PTm n} (hW : Γ ⊢[PRAAx] W ≐ W')
     (hS : Γ ⊢[PRAAx] S ≐ S') (hw : Γ ⊢[PRAAx] w ≐ w') :
     Γ ⊢[PRAAx] QuadraticTowerArrayCodec.decoded W S w ≐ QuadraticTowerArrayCodec.decoded W' S' w' := by
-  ipra_congr (QuadraticTowerArrayCodec.decoded (var 0) (var 1) (var 2) : PTm 3) with [hW, hS, hw]
+  ipra_congr_app QuadraticTowerArrayCodec.decoded [hW, hS, hw]
 
 theorem row_body_at (h B T D i : PTm n) : Γ ⊢[PRAAx] inst2 rowBody i (rowData h B T D) ≐ rowValue h B T D i := by
-  simp only [rowBody,inst2,subst_rowValue,subst_fstT,subst_sndT,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
-  exact row_value_congr (fst_pair _ _) (snd_pair _ _).fstE
-    (snd_pair _ _).sndE.fstE
-    (snd_pair _ _).sndE.sndE (.eqRefl _)
+  ipra_eval [rowBody, rowData, subst_rowValue]
 theorem step_lookup (h B T D i : PTm n) (hi : Γ ⊢[PRAAx] lt i (rows (succ h) B)) :
     Γ ⊢[PRAAx] entry (step h B T D) i ≐ rowValue h B T D i :=
   (sequence_decode rowBody (x := rowData h B T D) hi).eqTrans (row_body_at _ _ _ _ _)
@@ -185,7 +171,7 @@ theorem query_zero (B D A C : PTm n)
   have row : Γ ⊢[PRAAx] baseRow B (address zero B A C) ≐ singleton (RationalArithmetic.multiply
       (QuadraticTowerArrayCodec.digit (codeCap B) (QuadraticTowerArrayCodec.code zero A B) zero)
       (QuadraticTowerArrayCodec.digit (codeCap B) (QuadraticTowerArrayCodec.code zero C B) zero)) := by
-    ipra_congr (singleton (var 0) : PTm 1) with [scalar] using [baseRow]
+    ipra_congr_app singleton [scalar] using [baseRow]
   exact (entry_congr (table_zero B D) (.eqRefl _)).eqTrans
     ((base_lookup B _ (address_bound _ _ _ _ ha hc)).eqTrans row)
 
@@ -234,9 +220,7 @@ def tableF : PR 3 := PTm.toPR (table (var 0) (var 1) (var 2))
 def queryF : PR 5 := PTm.toPR (query (var 0) (var 1) (var 2) (var 3) (var 4))
 def operandsF : PR 5 := PTm.toPR (operands (var 0) (var 1) (var 2) (var 3) (var 4))
 
-ipra_subst computedBe
-ipra_subst computedBed
-ipra_subst operands
+ipra_subst [computedBe, computedBed, operands]
 theorem table_program_at (h B D : PTm n) : Γ ⊢[PRAAx] ap3 tableF h B D ≐ table h B D := by
   ipra_eval [tableF]
 theorem query_program_at (h B D A C : PTm n) : Γ ⊢[PRAAx] PTm.app queryF ![h,B,D,A,C] ≐ query h B D A C := by

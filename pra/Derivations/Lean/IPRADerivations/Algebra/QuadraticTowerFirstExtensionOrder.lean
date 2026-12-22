@@ -45,7 +45,7 @@ theorem native_difference_pair (a b c e : PTm n) : Γ ⊢[PRAAx]
     (RationalAlgebra.add_congr (snd_pair _ _) ((snd_pair _ _).eqTrans (RationalAlgebra.negative_congr (snd_pair _ _))))
 theorem native_difference_congr {A A' C C' : PTm n} (ha : Γ ⊢[PRAAx] A ≐ A') (hc : Γ ⊢[PRAAx] C ≐ C') :
     Γ ⊢[PRAAx] QuadraticRationalEqualityOrder.difference A C ≐ QuadraticRationalEqualityOrder.difference A' C' := by
-  ipra_congr (QuadraticRationalEqualityOrder.difference (var 0) (var 1) : PTm 2) with [ha, hc]
+  ipra_congr_app QuadraticRationalEqualityOrder.difference [ha, hc]
 
 /-- Literal pair equality is only for the actual two returned coefficients. -/
 theorem difference_coefficients (A C : PTm n) : Γ ⊢[PRAAx]
@@ -138,7 +138,7 @@ theorem native_add_pair (a b c e : PTm n) : Γ ⊢[PRAAx]
     (RationalAlgebra.add_congr (snd_pair _ _) (snd_pair _ _))
 theorem native_add_congr {A A' C C' : PTm n} (ha : Γ ⊢[PRAAx] A ≐ A') (hc : Γ ⊢[PRAAx] C ≐ C') :
     Γ ⊢[PRAAx] QuadraticRationalPairArithmetic.add A C ≐ QuadraticRationalPairArithmetic.add A' C' := by
-  ipra_congr (QuadraticRationalPairArithmetic.add (var 0) (var 1) : PTm 2) with [ha, hc]
+  ipra_congr_app QuadraticRationalPairArithmetic.add [ha, hc]
 theorem added_coefficients (A C : PTm n) : Γ ⊢[PRAAx]
     coefficients (added one A C) ≐ QuadraticRationalPairArithmetic.add (coefficients A) (coefficients C) :=
   (coefficients_entries _).eqTrans
@@ -169,11 +169,10 @@ def output (b D A C : PTm n) : PTm n := pairT (difference one A C)
     (pairT (signDifference one (amp b) D C A) (amp b))))
 def outputF : PR 4 := PTm.toPR (output (var 0) (var 1) (var 2) (var 3))
 def run (b D A C : PTm n) : PTm n := PTm.app outputF ![b,D,A,C]
-ipra_subst output
-ipra_subst run
+ipra_subst [output, run]
 
 theorem program_at (b D A C : PTm n) : Γ ⊢[PRAAx] run b D A C ≐ output b D A C := by
-  simpa [run,outputF] using toPR_eq (Γ := Γ) (output (var 0) (var 1) (var 2) (var 3) : PTm 4) ![b,D,A,C]
+  ipra_eval [run, outputF]
 theorem returned_difference (b D A C : PTm n) : Γ ⊢[PRAAx] fstT (run b D A C) ≐ difference one A C :=
   (program_at _ _ _ _).fstE
 theorem returned_tail (b D A C : PTm n) : Γ ⊢[PRAAx] sndT (run b D A C) ≐

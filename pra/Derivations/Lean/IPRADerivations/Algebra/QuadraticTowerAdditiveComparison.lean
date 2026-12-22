@@ -88,11 +88,10 @@ def output (h b D A C E : PTm n) : PTm n := pairT (signDifference h (amp b) D A 
     (pairT (signDifference h (amp b) D (negated h (added h A E)) (negated h (added h C E))) (amp b)))
 def outputF : PR 6 := PTm.toPR (output (var 0) (var 1) (var 2) (var 3) (var 4) (var 5))
 def run (h b D A C E : PTm n) : PTm n := PTm.app outputF ![h,b,D,A,C,E]
-ipra_subst output
-ipra_subst run
+ipra_subst [output, run]
 
 theorem program_at (h b D A C E : PTm n) : Γ ⊢[PRAAx] run h b D A C E ≐ output h b D A C E := by
-  simpa [run,outputF] using toPR_eq (Γ := Γ) (output (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : PTm 6) ![h,b,D,A,C,E]
+  ipra_eval [run, outputF]
 theorem returned_original (h b D A C E : PTm n) : Γ ⊢[PRAAx] fstT (run h b D A C E) ≐ signDifference h (amp b) D A C :=
   (program_at _ _ _ _ _ _).fstE
 theorem returned_tail (h b D A C E : PTm n) : Γ ⊢[PRAAx] sndT (run h b D A C E) ≐

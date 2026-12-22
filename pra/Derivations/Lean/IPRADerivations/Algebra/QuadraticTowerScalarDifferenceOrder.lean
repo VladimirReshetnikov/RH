@@ -167,8 +167,7 @@ def output (h B D q r : PTm n) : PTm n := pairT (difference h (scalarArray h q) 
     (pairT (signDifference h B D (scalarArray h r) (scalarArray h q)) (pairT (scalarDifference q r) (scalarDifference r q))))
 def outputF : PR 5 := PTm.toPR (output (var 0) (var 1) (var 2) (var 3) (var 4))
 def run (h B D q r : PTm n) : PTm n := PTm.app outputF ![h,B,D,q,r]
-ipra_subst output
-ipra_subst run
+ipra_subst [output, run]
 theorem program_at (h B D q r : PTm n) : Γ ⊢[PRAAx] run h B D q r ≐ output h B D q r := by
   ipra_eval [run, outputF]
 theorem returned_array (h B D q r : PTm n) : Γ ⊢[PRAAx] fstT (run h B D q r) ≐ difference h (scalarArray h q) (scalarArray h r) :=

@@ -44,11 +44,7 @@ def stepSchema : PTm 4 := step (var 0) (var 1) (var 2) (var 3)
 def table (h B D : PTm n) : PTm n := DemandRecursion.X demandF baseSchema stepSchema h B D
 def query (h B D A : PTm n) : PTm n := QuadraticTowerSignRecipe.read h B (table h B D) A
 
-ipra_subst groundTag
-ipra_subst baseRow
-ipra_subst base
-ipra_subst rowValue
-ipra_subst step
+ipra_subst [groundTag, baseRow, base, rowValue, step]
 ipra_subst table [DemandRecursion.X, DemandRecursion.subst_V]
 ipra_subst query
 
@@ -84,21 +80,16 @@ theorem table_succ (h B D : PTm n) : Γ ⊢[PRAAx]
 
 theorem table_congr {h h' B B' D D' : PTm n} (hh : Γ ⊢[PRAAx] h ≐ h')
     (hb : Γ ⊢[PRAAx] B ≐ B') (hd : Γ ⊢[PRAAx] D ≐ D') : Γ ⊢[PRAAx] table h B D ≐ table h' B' D' := by
-  ipra_congr (table (var 0) (var 1) (var 2) : PTm 3) with [hh, hb, hd]
+  ipra_congr_app table [hh, hb, hd]
 theorem row_value_congr {h h' B B' S S' D D' i i' : PTm n} (hh : Γ ⊢[PRAAx] h ≐ h')
     (hb : Γ ⊢[PRAAx] B ≐ B') (hs : Γ ⊢[PRAAx] S ≐ S') (hd : Γ ⊢[PRAAx] D ≐ D') (hi : Γ ⊢[PRAAx] i ≐ i') :
     Γ ⊢[PRAAx] rowValue h B S D i ≐ rowValue h' B' S' D' i' := by
-  ipra_congr (rowValue (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5) with [hh, hb, hs, hd, hi]
+  ipra_congr_app rowValue [hh, hb, hs, hd, hi]
 
 theorem base_body_at (B i : PTm n) : inst2 baseBody i B = baseRow B i := by simp [baseBody,inst2]
 theorem row_body_at (h B S D i : PTm n) : Γ ⊢[PRAAx]
     inst2 rowBody i (QuadraticTowerMultiplicationTable.rowData h B S D) ≐ rowValue h B S D i := by
-  simp only [rowBody,inst2,subst_rowValue,subst_fstT,subst_sndT,Syn.subst_var,
-    Matrix.cons_val_zero,Matrix.cons_val_one]
-  have hp := snd_pair (Γ := Γ) h (pairT B (pairT S D))
-  have hq := (congrSnd hp).eqTrans (snd_pair B (pairT S D))
-  exact row_value_congr (fst_pair _ _) hp.fstE
-    hq.fstE hq.sndE (.eqRefl _)
+  ipra_eval [rowBody, QuadraticTowerMultiplicationTable.rowData, subst_rowValue]
 
 theorem base_lookup (B i : PTm n) (hi : Γ ⊢[PRAAx] lt i (horizon zero B)) : Γ ⊢[PRAAx]
     entry (base B) i ≐ baseRow B i := by
@@ -116,7 +107,7 @@ theorem step_entry_bound (h B S D i : PTm n) (hi : Γ ⊢[PRAAx] lt i (horizon (
 
 theorem horizon_congr {h h' B B' : PTm n} (hh : Γ ⊢[PRAAx] h ≐ h') (hb : Γ ⊢[PRAAx] B ≐ B') : Γ ⊢[PRAAx]
     horizon h B ≐ horizon h' B' := by
-  ipra_congr (horizon (var 0) (var 1) : PTm 2) with [hh, hb]
+  ipra_congr_app horizon [hh, hb]
 
 theorem table_length (h B D : PTm n) : Γ ⊢[PRAAx] length (table h B D) ≐ horizon h B := by
   refine .orE (zero_or_succ h) ?_ ?_
@@ -151,7 +142,7 @@ theorem query_exact (h B D A : PTm n) (ha : Γ ⊢[PRAAx] arrayHeight h A B) : �
     (table_entry_bound h B D (code h A B) (QuadraticTowerArrayCodec.code_bound h A B ha))
 
 theorem ground_tag_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) : Γ ⊢[PRAAx] groundTag a ≐ groundTag b := by
-  ipra_congr (groundTag (var 0) : PTm 1) with [h]
+  ipra_congr_app groundTag [h]
 
 theorem ground_tag_from_projection (q : PTm n) : Γ ⊢[PRAAx]
     QuadraticRationalZeroProjection.sign (pairT q zero) ≐ groundTag q :=
@@ -167,8 +158,7 @@ theorem ground_tag_proper (q r : PTm n) (h : Γ ⊢[PRAAx] RationalArgmin.ration
 
 theorem recipe_operand_congr (h B D S A E : PTm n) (ha : Γ ⊢[PRAAx] A ≐ E) : Γ ⊢[PRAAx]
     QuadraticTowerSignRecipe.recipe h B D S A ≐ QuadraticTowerSignRecipe.recipe h B D S E := by
-  ipra_congr (QuadraticTowerSignRecipe.recipe (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5) with
-    [.eqRefl h, .eqRefl B, .eqRefl D, .eqRefl S, ha]
+  ipra_congr_app QuadraticTowerSignRecipe.recipe [.eqRefl h, .eqRefl B, .eqRefl D, .eqRefl S, ha]
 
 theorem query_zero (B D A : PTm n) (ha : Γ ⊢[PRAAx] arrayHeight zero A B) : Γ ⊢[PRAAx]
     query zero B D A ≐ groundTag (RationalArithmetic.recode (entry A zero)) :=
@@ -206,8 +196,7 @@ def queryF : PR 4 := PTm.toPR (query (var 0) (var 1) (var 2) (var 3))
 def output (h B D A : PTm n) : PTm n := pairT (query h B D A) (pairT (table h B D) (horizon h B))
 def outputF : PR 4 := PTm.toPR (output (var 0) (var 1) (var 2) (var 3))
 def run (h B D A : PTm n) : PTm n := PTm.app outputF ![h,B,D,A]
-ipra_subst output
-ipra_subst run
+ipra_subst [output, run]
 
 theorem table_program_at (h B D : PTm n) : Γ ⊢[PRAAx] ap3 tableF h B D ≐ table h B D := by
   ipra_eval [tableF]

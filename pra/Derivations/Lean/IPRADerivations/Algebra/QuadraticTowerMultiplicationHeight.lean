@@ -125,16 +125,13 @@ def atHeight (h B D T b : PTm n) : Fm PTm n := .all
 def localLaw (h B D T : PTm n) : Fm PTm n := .all
   (lt (var 0) (succ (Syn.shift B)) ⟶ atHeight (Syn.shift h) (Syn.shift B) (Syn.shift D) (Syn.shift T) (var 0))
 
-ipra_subst word
-ipra_subst rowIndex
-ipra_subst rowLaw
+ipra_subst [word, rowIndex, rowLaw]
 theorem shift_horizon (h B : PTm n) :
     Syn.shift (QuadraticTowerArrayCodec.horizon h B) =
       QuadraticTowerArrayCodec.horizon (Syn.shift h) (Syn.shift B) := by
   simp [Syn.shift]
 
-ipra_subst atWord [Syn.subst_shift, Syn.shift_subst, shift_horizon]
-ipra_subst atHeight [Syn.subst_shift, Syn.shift_subst, shift_horizon]
+ipra_subst [atWord, atHeight] [Syn.subst_shift, Syn.shift_subst, shift_horizon]
 ipra_subst localLaw [Syn.subst_shift, Syn.shift_subst]
 
 ipra_bounded arrayHeight (h A b) as heightSyntax height_formula
@@ -262,7 +259,7 @@ theorem base_row_at_words (B u v : PTm n)
       QuadraticTowerArrayCodec.digit (codeCap B) w zero ≐ QuadraticTowerArrayCodec.digit (codeCap B) w' zero :=
     congrAp2 remF (congrAp2 quoF hw (.eqRefl _)) (.eqRefl _)
   have scalar := RationalAlgebra.multiply_congr (dig _ _ (Prf.andE₁ parts)) (dig _ _ (Prf.andE₂ parts))
-  ipra_congr (singleton (var 0) : PTm 1) with [scalar] using [QuadraticTowerMultiplicationTable.baseRow]
+  ipra_congr_app singleton [scalar] using [QuadraticTowerMultiplicationTable.baseRow]
 
 theorem base_height_at (B _D b u v : PTm n)
     (hu : Γ ⊢[PRAAx] lt u (QuadraticTowerArrayCodec.horizon zero B))
@@ -313,8 +310,7 @@ open QuadraticTowerMultiplicationTable (demandF baseSchema stepSchema table)
 
 def cap (H B t D : PTm n) : PTm n := BackwardDemand.horizon demandF H B t D
 def state (H B t D : PTm n) : PTm n := DemandRecursion.V demandF baseSchema stepSchema H B t D
-ipra_subst cap
-ipra_subst state
+ipra_subst [cap, state]
 
 def TowerLaw.fwd (L : TowerLaw) (H B D t : PTm n) : Fm PTm n :=
   le t H ⟶ L.law t (cap H B t D) D (state H B t D)

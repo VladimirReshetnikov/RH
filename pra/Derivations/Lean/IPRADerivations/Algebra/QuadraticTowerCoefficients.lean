@@ -1,3 +1,4 @@
+import IPRADerivations.Core.EvalTactics
 import IPRADerivations.Foundations.BoundedInductTactic
 import IPRADerivations.Foundations.SequenceComposition
 import IPRADerivations.Foundations.BoundedSyntaxInduction
@@ -39,9 +40,7 @@ def flatten (h x : PTm n) : PTm n := coefficients h (succ x) x
 
 ipra_subst singleton [one]
 ipra_subst width [two, one]
-ipra_subst table
-ipra_subst coefficients
-ipra_subst flatten
+ipra_subst [table, coefficients, flatten]
 
 theorem singleton_length (x : PTm n) : Γ ⊢[PRAAx] length (singleton x) ≐ one := sequence_length _ _ _
 theorem singleton_entry (x : PTm n) : Γ ⊢[PRAAx] entry (singleton x) zero ≐ x :=
@@ -61,7 +60,7 @@ theorem coefficients_congr {h h' K K' x x' : PTm n} (hh : Γ ⊢[PRAAx] h ≐ h'
     coefficients h K x ≐ coefficients h' K' x' := entry_congr (table_congr hh hK) hx
 theorem append_congr {a a' b b' : PTm n} (ha : Γ ⊢[PRAAx] a ≐ a')
     (hb : Γ ⊢[PRAAx] b ≐ b') : Γ ⊢[PRAAx] append a b ≐ append a' b' := by
-  ipra_congr (append (var 0) (var 1) : PTm 2) with [ha, hb]
+  ipra_congr_app append [ha, hb]
 theorem table_length (h K : PTm n) : Γ ⊢[PRAAx] length (table h K) ≐ K := by
   refine .orE (zero_or_succ h) ?_ ?_
   · exact (congrFst ((table_congr Prf.hyp0 (.eqRefl K)).eqTrans (table_zero K))).eqTrans (sequence_length _ _ _)
@@ -183,15 +182,13 @@ def run (h x : PTm n) : PTm n := ap2 flattenF h x
 def output (h K x : PTm n) : PTm n := pairT (table h K) (pairT (coefficients h K x) (flatten h x))
 def outputF : PR 3 := PTm.toPR (output (var 0) (var 1) (var 2))
 def tableRun (h K x : PTm n) : PTm n := ap3 outputF h K x
-ipra_subst run
-ipra_subst output
-ipra_subst tableRun
+ipra_subst [run, output, tableRun]
 theorem program_at (h x : PTm n) : Γ ⊢[PRAAx] run h x ≐ flatten h x := by
-  simpa [run,flattenF,ap2] using toPR_eq (Γ := Γ) (flatten (var 0) (var 1) : PTm 2) ![h,x]
+  ipra_eval [run, flattenF]
 theorem returned_length (h x : PTm n) : Γ ⊢[PRAAx] length (run h x) ≐ width h :=
   (congrFst (program_at _ _)).eqTrans (flatten_length _ _)
 theorem table_program_at (h K x : PTm n) : Γ ⊢[PRAAx] tableRun h K x ≐ output h K x := by
-  simpa [tableRun,outputF,ap3] using toPR_eq (Γ := Γ) (output (var 0) (var 1) (var 2) : PTm 3) ![h,K,x]
+  ipra_eval [tableRun, outputF]
 theorem returned_table (h K x : PTm n) : Γ ⊢[PRAAx] fstT (tableRun h K x) ≐ table h K :=
   (table_program_at _ _ _).fstE
 theorem returned_cell (h K x : PTm n) : Γ ⊢[PRAAx] fstT (sndT (tableRun h K x)) ≐ coefficients h K x :=

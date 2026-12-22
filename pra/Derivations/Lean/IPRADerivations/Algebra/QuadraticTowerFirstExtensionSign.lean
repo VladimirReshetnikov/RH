@@ -29,8 +29,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 def coefficients (A : PTm n) : PTm n := pairT (entry (leftHalf zero A) zero) (entry (rightHalf zero A) zero)
 def radicand (D : PTm n) : PTm n := entry (entry D zero) zero
-ipra_subst coefficients
-ipra_subst radicand
+ipra_subst [coefficients, radicand]
 
 theorem ground_read (B D A : PTm n) (ha : Γ ⊢[PRAAx] arrayHeight zero A B) : Γ ⊢[PRAAx]
     read zero B (QuadraticTowerSignTable.table zero B D) A ≐ scalarTag (entry A zero) :=
@@ -43,7 +42,7 @@ theorem ground_product_head (B D A C : PTm n) (ha : Γ ⊢[PRAAx] arrayHeight ze
     (QuadraticTowerCoefficients.singleton_entry _)
 
 theorem scalar_tag_congr {q r : PTm n} (h : Γ ⊢[PRAAx] q ≐ r) : Γ ⊢[PRAAx] scalarTag q ≐ scalarTag r := by
-  ipra_congr (scalarTag (var 0) : PTm 1) with [h]
+  ipra_congr_app scalarTag [h]
 theorem zero_test_congr {q r : PTm n} (h : Γ ⊢[PRAAx] q ≐ r) : Γ ⊢[PRAAx] eqb q zero ≐ eqb r zero := by
   ipra_congr (eqb (var 0) zero : PTm 1) with [h]
 
@@ -146,9 +145,7 @@ theorem query_sign (B D A : PTm n) (hd : Γ ⊢[PRAAx] radicandsHeight D one B)
 def scalarArray (q : PTm n) : PTm n := QuadraticTowerScalarArrays.scalarArray zero q
 def inputArray (x : PTm n) : PTm n := Foundations.SequenceComposition.append (scalarArray (fstT x)) (scalarArray (sndT x))
 def radicandArray (d : PTm n) : PTm n := QuadraticTowerCoefficients.singleton (scalarArray d)
-ipra_subst scalarArray
-ipra_subst inputArray
-ipra_subst radicandArray
+ipra_subst [scalarArray, inputArray, radicandArray]
 
 theorem input_height (B x : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     (ha : Γ ⊢[PRAAx] height (fstT x) B) (hb : Γ ⊢[PRAAx] height (sndT x) B) : Γ ⊢[PRAAx]
@@ -233,10 +230,9 @@ def output (B d x : PTm n) : PTm n := pairT (QuadraticTowerSignTable.query one B
   (pairT (QuadraticRationalNonnegativeRadicand.sign d x) (pairT (inputArray x) (radicandArray d)))
 def outputF : PR 3 := PTm.toPR (output (var 0) (var 1) (var 2))
 def run (B d x : PTm n) : PTm n := ap3 outputF B d x
-ipra_subst output
-ipra_subst run
+ipra_subst [output, run]
 theorem program_at (B d x : PTm n) : Γ ⊢[PRAAx] run B d x ≐ output B d x := by
-  simpa [run,outputF,ap3] using toPR_eq (Γ := Γ) (output (var 0) (var 1) (var 2) : PTm 3) ![B,d,x]
+  ipra_eval [run, outputF]
 theorem returned_query (B d x : PTm n) : Γ ⊢[PRAAx] fstT (run B d x) ≐ QuadraticTowerSignTable.query one B (radicandArray d) (inputArray x) :=
   (program_at B d x).fstE
 theorem returned_tail (B d x : PTm n) : Γ ⊢[PRAAx] sndT (run B d x) ≐

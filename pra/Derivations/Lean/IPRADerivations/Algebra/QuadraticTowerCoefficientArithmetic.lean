@@ -32,22 +32,19 @@ def negated (h A : PTm n) : PTm n := sequence negativeBody (width h) A
 def equalValues (h A B : PTm n) : Fm PTm n := .all (lt (var 0) (width (Syn.shift h)) ⟶
   rationalEq (entry (Syn.shift A) (var 0)) (entry (Syn.shift B) (var 0)))
 
-ipra_subst added
-ipra_subst negated
+ipra_subst [added, negated]
 ipra_subst equalValues [Syn.subst_shift, Syn.shift_subst]
 theorem added_congr {h h' A A' B B' : PTm n} (hh : Γ ⊢[PRAAx] h ≐ h')
     (hA : Γ ⊢[PRAAx] A ≐ A') (hB : Γ ⊢[PRAAx] B ≐ B') : Γ ⊢[PRAAx]
     added h A B ≐ added h' A' B' := by
-  ipra_congr (added (var 0) (var 1) (var 2) : PTm 3) with [hh, hA, hB]
+  ipra_congr_app added [hh, hA, hB]
 theorem negated_congr {h h' A A' : PTm n} (hh : Γ ⊢[PRAAx] h ≐ h')
     (hA : Γ ⊢[PRAAx] A ≐ A') : Γ ⊢[PRAAx] negated h A ≐ negated h' A' := by
-  ipra_congr (negated (var 0) (var 1) : PTm 2) with [hh, hA]
+  ipra_congr_app negated [hh, hA]
 
 theorem add_body_at (A B i : PTm n) : Γ ⊢[PRAAx] inst2 addBody i (pairT A B) ≐
     RationalArithmetic.add (entry A i) (entry B i) := by
-  simp only [addBody,inst2,RationalArithmetic.subst_add,Foundations.MasterCertificate.subst_entry,
-    subst_fstT,subst_sndT,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
-  exact RationalAlgebra.add_congr (entry_congr (fst_pair _ _) (.eqRefl _)) (entry_congr (snd_pair _ _) (.eqRefl _))
+  ipra_eval [addBody, RationalArithmetic.subst_add, Foundations.MasterCertificate.subst_entry]
 theorem negative_body_at (A i : PTm n) : inst2 negativeBody i A = RationalArithmetic.negative (entry A i) := by
   simp [negativeBody,inst2]
 theorem added_length (h A B : PTm n) : Γ ⊢[PRAAx] length (added h A B) ≐ width h := sequence_length _ _ _
@@ -135,8 +132,7 @@ theorem negated_involution_at (h A i : PTm n) (hi : Γ ⊢[PRAAx] lt i (width h)
 
 def addNested (h x y : PTm n) : PTm n := added h (flatten h x) (flatten h y)
 def negativeNested (h x : PTm n) : PTm n := negated h (flatten h x)
-ipra_subst addNested
-ipra_subst negativeNested
+ipra_subst [addNested, negativeNested]
 theorem add_nested_length (h x y : PTm n) : Γ ⊢[PRAAx] length (addNested h x y) ≐ width h := added_length _ _ _
 theorem negative_nested_length (h x : PTm n) : Γ ⊢[PRAAx] length (negativeNested h x) ≐ width h := negated_length _ _
 theorem base_index : Γ ⊢[PRAAx] lt (zero : PTm n) (width zero) :=
@@ -184,8 +180,7 @@ def negativeF : PR 2 := PTm.toPR (negated (var 0) (var 1))
 def output (h x y : PTm n) : PTm n := pairT (addNested h x y) (pairT (negativeNested h x) (width h))
 def outputF : PR 3 := PTm.toPR (output (var 0) (var 1) (var 2))
 def run (h x y : PTm n) : PTm n := ap3 outputF h x y
-ipra_subst output
-ipra_subst run
+ipra_subst [output, run]
 theorem add_program_at (h A B : PTm n) : Γ ⊢[PRAAx] ap3 addF h A B ≐ added h A B := by
   ipra_eval [addF]
 theorem negative_program_at (h A : PTm n) : Γ ⊢[PRAAx] ap2 negativeF h A ≐ negated h A := by

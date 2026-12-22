@@ -37,7 +37,7 @@ theorem native_negative_pair (a b : PTm n) : Γ ⊢[PRAAx]
   congrPairT (RationalAlgebra.negative_congr (fst_pair _ _)) (RationalAlgebra.negative_congr (snd_pair _ _))
 theorem native_negative_congr {A C : PTm n} (e : Γ ⊢[PRAAx] A ≐ C) : Γ ⊢[PRAAx]
     QuadraticRationalPairArithmetic.negative A ≐ QuadraticRationalPairArithmetic.negative C := by
-  ipra_congr (QuadraticRationalPairArithmetic.negative (var 0) : PTm 1) with [e]
+  ipra_congr_app QuadraticRationalPairArithmetic.negative [e]
 theorem negated_coefficients (A : PTm n) : Γ ⊢[PRAAx]
     coefficients (negated one A) ≐ QuadraticRationalPairArithmetic.negative (coefficients A) :=
   (coefficients_entries _).eqTrans
@@ -133,8 +133,7 @@ theorem positive_multiplication_order (M S D A C E b : PTm n) (hM : Γ ⊢[PRAAx
 def signCap (b : PTm n) : PTm n := amp (productBound b)
 def source (D A C E F b : PTm n) : Fm PTm n := QuadraticTowerFirstExtensionIdeal.source D A C b ⋏
   (arrayHeight one E b ⋏ arrayHeight one F b)
-ipra_subst signCap
-ipra_subst source
+ipra_subst [signCap, source]
 
 theorem growth_one (b : PTm n) : Γ ⊢[PRAAx] growth one b ≐ amp b :=
   (QuadraticTowerScalarBudget.growth_succ zero b).eqTrans (QuadraticTowerGrowth.amp_congr (QuadraticTowerScalarBudget.growth_zero b))
@@ -152,12 +151,10 @@ def output (b D A C E F : PTm n) : PTm n :=
       (pairT (signDifference one (signCap b) D (query one b D A E) (query one b D C F)) (signCap b)))
 def outputF : PR 6 := PTm.toPR (output (var 0) (var 1) (var 2) (var 3) (var 4) (var 5))
 def run (b D A C E F : PTm n) : PTm n := PTm.app outputF ![b,D,A,C,E,F]
-ipra_subst output
-ipra_subst run
+ipra_subst [output, run]
 
 theorem program_at (b D A C E F : PTm n) : Γ ⊢[PRAAx] run b D A C E F ≐ output b D A C E F := by
-  simpa [run,outputF] using toPR_eq (Γ := Γ)
-    (output (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : PTm 6) ![b,D,A,C,E,F]
+  ipra_eval [run, outputF]
 theorem returned_addition (b D A C E F : PTm n) : Γ ⊢[PRAAx] fstT (run b D A C E F) ≐
     signDifference one (signCap b) D (added one A E) (added one C F) :=
   (program_at _ _ _ _ _ _).fstE

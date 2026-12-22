@@ -40,9 +40,7 @@ theorem growth_congr {t u B C : PTm n} (ht : Γ ⊢[PRAAx] t ≐ u) (hB : Γ ⊢
 def monotoneLaw (t B C : PTm n) : Fm PTm n := le (growth t B) (growth t C)
 def inflationLaw (t B : PTm n) : Fm PTm n := le B (growth t B)
 def compositionLaw (t u B : PTm n) : Fm PTm n := growth t (growth u B) ≐ growth (t+u) B
-ipra_subst monotoneLaw
-ipra_subst inflationLaw
-ipra_subst compositionLaw
+ipra_subst [monotoneLaw, inflationLaw, compositionLaw]
 
 theorem growth_mono (t B C : PTm n) (hBC : Γ ⊢[PRAAx] le B C) : Γ ⊢[PRAAx] le (growth t B) (growth t C) := by
   have all : Γ ⊢[PRAAx] .all (monotoneLaw (var 0) (Syn.shift B) (Syn.shift C)) := by

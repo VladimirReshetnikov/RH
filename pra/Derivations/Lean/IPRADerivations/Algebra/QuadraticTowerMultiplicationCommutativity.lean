@@ -48,8 +48,8 @@ def localLaw (h B D T : PTm n) : Fm PTm n := .all
   (lt (var 0) (succ (Syn.shift B)) ⟶ atHeight (Syn.shift h) (Syn.shift B)
     (Syn.shift D) (Syn.shift T) (var 0))
 ipra_subst rowLaw
-ipra_subst atWord [Syn.subst_shift, Syn.shift_subst, QuadraticTowerMultiplicationHeight.shift_horizon]
-ipra_subst atHeight [Syn.subst_shift, Syn.shift_subst, QuadraticTowerMultiplicationHeight.shift_horizon]
+ipra_subst [atWord, atHeight]
+  [Syn.subst_shift, Syn.shift_subst, QuadraticTowerMultiplicationHeight.shift_horizon]
 ipra_subst localLaw [Syn.subst_shift, Syn.shift_subst]
 
 ipra_bounded rowLaw (h B D T b u v) as rowSyntax row_formula
@@ -188,11 +188,10 @@ def output (h B D A C : PTm n) : PTm n := pairT
     (pairT (QuadraticTowerMultiplicationTable.query h B D C A) (pairT A C))
 def outputF : PR 5 := PTm.toPR (output (var 0) (var 1) (var 2) (var 3) (var 4))
 def run (h B D A C : PTm n) : PTm n := PTm.app outputF ![h,B,D,A,C]
-ipra_subst output
-ipra_subst run
+ipra_subst [output, run]
 
 theorem program_at (h B D A C : PTm n) : Γ ⊢[PRAAx] run h B D A C ≐ output h B D A C := by
-  simpa [run,outputF] using toPR_eq (Γ := Γ) (output (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5) ![h,B,D,A,C]
+  ipra_eval [run, outputF]
 theorem returned_forward (h B D A C : PTm n) : Γ ⊢[PRAAx] fstT (run h B D A C) ≐
     QuadraticTowerMultiplicationTable.query h B D A C :=
   (program_at _ _ _ _ _).fstE

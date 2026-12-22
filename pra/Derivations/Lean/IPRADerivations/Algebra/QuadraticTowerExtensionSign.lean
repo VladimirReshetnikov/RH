@@ -130,10 +130,7 @@ def returnedNorm (h B D A : PTm n) : PTm n := fstT (sndT (sndT (sndT (sndT (Quad
 def returnedProduct (h B D A : PTm n) : PTm n := fstT (sndT (sndT (sndT (QuadraticTowerOppositeMultiplier.run h B D A))))
 def productSign (h B D A b : PTm n) : PTm n := QuadraticTowerSignTable.query (succ h) (sourceCap h b) D (returnedProduct h B D A)
 def normSign (h B D A : PTm n) : PTm n := QuadraticTowerSignTable.query h (budget h B D) D (returnedNorm h B D A)
-ipra_subst returnedNorm
-ipra_subst returnedProduct
-ipra_subst productSign
-ipra_subst normSign
+ipra_subst [returnedNorm, returnedProduct, productSign, normSign]
 
 theorem returned_norm_height (h B D A b : PTm n)
     (p : Γ ⊢[PRAAx] QuadraticTowerConeTest.source h B D A b) : Γ ⊢[PRAAx]
@@ -159,11 +156,10 @@ def output (h B D A b : PTm n) : PTm n := pairT (inserted h (returnedNorm h B D 
   (pairT (productSign h B D A b) (pairT (normSign h B D A) (sourceCap h b)))
 def outputF : PR 5 := PTm.toPR (output (var 0) (var 1) (var 2) (var 3) (var 4))
 def run (h B D A b : PTm n) : PTm n := PTm.app outputF ![h,B,D,A,b]
-ipra_subst output
-ipra_subst run
+ipra_subst [output, run]
 
 theorem program_at (h B D A b : PTm n) : Γ ⊢[PRAAx] run h B D A b ≐ output h B D A b := by
-  simpa [run,outputF] using toPR_eq (Γ := Γ) (output (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5) ![h,B,D,A,b]
+  ipra_eval [run, outputF]
 theorem returned_inserted (h B D A b : PTm n) : Γ ⊢[PRAAx]
     fstT (run h B D A b) ≐ inserted h (returnedNorm h B D A) :=
   (program_at _ _ _ _ _).fstE

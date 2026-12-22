@@ -33,8 +33,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 def wPlus (h A : PTm n) : PTm n := append (normalized h (leftHalf h A)) (negated h (rightHalf h A))
 def wMinus (h A : PTm n) : PTm n := append (negated h (leftHalf h A)) (normalized h (rightHalf h A))
-ipra_subst wPlus
-ipra_subst wMinus
+ipra_subst [wPlus, wMinus]
 
 /-- Original joined coefficients enter the actual five-call recipe by
 bounded field-value properness, without an arbitrary raw-code eta. -/
@@ -247,10 +246,8 @@ def oppositeTags (h B D A : PTm n) : Fm PTm n :=
       (QuadraticTowerConeTest.lowerRadicand h B D ≐ one)
 def input (h B D A b : PTm n) : Fm PTm n := QuadraticTowerConeTest.source h B D A b ⋏ oppositeTags h B D A
 ipra_subst choosePlus
-ipra_subst multiplier [sel]
-ipra_subst signedNorm [sel]
-ipra_subst oppositeTags
-ipra_subst input
+ipra_subst [multiplier, signedNorm] [sel]
+ipra_subst [oppositeTags, input]
 
 theorem choice_positive (h B D A : PTm n) (hs : Γ ⊢[PRAAx] QuadraticTowerConeTest.lowerFirst h B D A ≐ one) : Γ ⊢[PRAAx]
     choosePlus h B D A ≐ one := eqb_of_eq hs
@@ -268,8 +265,7 @@ theorem signedNorm_minus (h B D A : PTm n) (hs : Γ ⊢[PRAAx] QuadraticTowerCon
 
 theorem flag_operand_congr (h B D : PTm n) {A C : PTm n} (e : Γ ⊢[PRAAx] A ≐ C) : Γ ⊢[PRAAx]
     QuadraticTowerConeTest.flag h B D A ≐ QuadraticTowerConeTest.flag h B D C := by
-  ipra_congr (QuadraticTowerConeTest.flag (var 0) (var 1) (var 2) (var 3) : PTm 4) with
-    [.eqRefl h, .eqRefl B, .eqRefl D, e]
+  ipra_congr_app QuadraticTowerConeTest.flag [.eqRefl h, .eqRefl B, .eqRefl D, e]
 
 def certificate (h B D A : PTm n) : Fm PTm n :=
   (QuadraticTowerConeTest.flag h B D (multiplier h B D A) ≐ one) ⋏
@@ -318,11 +314,10 @@ def output (h B D A : PTm n) : PTm n := pairT (multiplier h B D A)
       (pairT (query (succ h) B D (multiplier h B D A) A) (pairT (signedNorm h B D A) (budget h B D)))))
 def outputF : PR 4 := PTm.toPR (output (var 0) (var 1) (var 2) (var 3))
 def run (h B D A : PTm n) : PTm n := PTm.app outputF ![h,B,D,A]
-ipra_subst output
-ipra_subst run
+ipra_subst [output, run]
 
 theorem program_at (h B D A : PTm n) : Γ ⊢[PRAAx] run h B D A ≐ output h B D A := by
-  simpa [run,outputF] using toPR_eq (Γ := Γ) (output (var 0) (var 1) (var 2) (var 3) : PTm 4) ![h,B,D,A]
+  ipra_eval [run, outputF]
 theorem returned_multiplier (h B D A : PTm n) : Γ ⊢[PRAAx] fstT (run h B D A) ≐ multiplier h B D A :=
   (program_at _ _ _ _).fstE
 theorem returned_tests (h B D A : PTm n) : Γ ⊢[PRAAx] sndT (run h B D A) ≐

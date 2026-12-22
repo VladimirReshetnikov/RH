@@ -32,11 +32,7 @@ def difference (h A B : PTm n) : PTm n := added h A (negated h B)
 def signDifference (h B D A C : PTm n) : PTm n := QuadraticTowerSignTable.query h B D (difference h A C)
 def equivalent (h B D A C : PTm n) : Fm PTm n := signDifference h B D A C ≐ zero
 def less (h B D A C : PTm n) : Fm PTm n := signDifference h B D C A ≐ one
-ipra_subst scalarDifference
-ipra_subst difference
-ipra_subst signDifference
-ipra_subst equivalent
-ipra_subst less
+ipra_subst [scalarDifference, difference, signDifference, equivalent, less]
 
 theorem scalar_difference_congr {a b c d : PTm n} (ha : Γ ⊢[PRAAx] a ≐ c) (hb : Γ ⊢[PRAAx] b ≐ d) : Γ ⊢[PRAAx]
     scalarDifference a b ≐ scalarDifference c d := RationalAlgebra.add_congr ha (RationalAlgebra.negative_congr hb)
@@ -138,10 +134,9 @@ def output (h B D A C E : PTm n) : PTm n := pairT (difference h A C)
     (pairT (signDifference h B D A C) (signDifference h B D (added h A E) (added h C E))))
 def outputF : PR 6 := PTm.toPR (output (var 0) (var 1) (var 2) (var 3) (var 4) (var 5))
 def run (h B D A C E : PTm n) : PTm n := PTm.app outputF ![h,B,D,A,C,E]
-ipra_subst output
-ipra_subst run
+ipra_subst [output, run]
 theorem program_at (h B D A C E : PTm n) : Γ ⊢[PRAAx] run h B D A C E ≐ output h B D A C E := by
-  simpa [run,outputF] using toPR_eq (Γ := Γ) (output (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : PTm 6) ![h,B,D,A,C,E]
+  ipra_eval [run, outputF]
 theorem returned_original (h B D A C E : PTm n) : Γ ⊢[PRAAx] fstT (run h B D A C E) ≐ difference h A C :=
   (program_at h B D A C E).fstE
 theorem returned_tail (h B D A C E : PTm n) : Γ ⊢[PRAAx] sndT (run h B D A C E) ≐

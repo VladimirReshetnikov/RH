@@ -53,14 +53,10 @@ def dispatch (s t u : PTm n) : PTm n := sel (eqb s zero) (tagProduct t u)
 def recipe (h B D S A : PTm n) : PTm n :=
   dispatch (firstTag h B D S A) (secondTag h B D S A) (thirdTag h B D S A)
 
-ipra_subst read
-ipra_subst firstTag
-ipra_subst secondTag
-ipra_subst norm
+ipra_subst [read, firstTag, secondTag, norm]
 ipra_subst thirdInput [sel]
 ipra_subst thirdTag
-ipra_subst tagProduct [sel]
-ipra_subst dispatch [sel]
+ipra_subst [tagProduct, dispatch] [sel]
 ipra_subst recipe
 
 theorem read_bound (h B S A : PTm n) : Γ ⊢[PRAAx] lt (read h B S A) (succ two) :=
@@ -192,11 +188,11 @@ theorem dispatch_opposite (s t u : PTm n) (hs : Γ ⊢[PRAAx] neg (s ≐ zero)) 
 
 theorem read_operand_congr (h B S A E : PTm n) (hA : Γ ⊢[PRAAx] A ≐ E) : Γ ⊢[PRAAx]
     read h B S A ≐ read h B S E := by
-  ipra_congr (read (var 0) (var 1) (var 2) (var 3) : PTm 4) with [.eqRefl h, .eqRefl B, .eqRefl S, hA]
+  ipra_congr_app read [.eqRefl h, .eqRefl B, .eqRefl S, hA]
 
 theorem tag_product_congr {s s' t t' : PTm n} (hs : Γ ⊢[PRAAx] s ≐ s') (ht : Γ ⊢[PRAAx] t ≐ t') : Γ ⊢[PRAAx]
     tagProduct s t ≐ tagProduct s' t' := by
-  ipra_congr (tagProduct (var 0) (var 1) : PTm 2) with [hs, ht]
+  ipra_congr_app tagProduct [hs, ht]
 
 theorem recipe_a_zero (h B D S A : PTm n) (ha : Γ ⊢[PRAAx] firstTag h B D S A ≐ zero) : Γ ⊢[PRAAx]
     recipe h B D S A ≐ tagProduct (secondTag h B D S A) (read h (budget h B D) S (entry D h)) :=
@@ -212,12 +208,10 @@ theorem recipe_a_d_zero (h B D S A : PTm n) (ha : Γ ⊢[PRAAx] firstTag h B D S
 def output (h B D S A : PTm n) : PTm n := pairT (thirdInput h B D S A) (recipe h B D S A)
 def outputF : PR 5 := PTm.toPR (output (var 0) (var 1) (var 2) (var 3) (var 4))
 def run (h B D S A : PTm n) : PTm n := PTm.app outputF ![h,B,D,S,A]
-ipra_subst output
-ipra_subst run
+ipra_subst [output, run]
 
 theorem program_at (h B D S A : PTm n) : Γ ⊢[PRAAx] run h B D S A ≐ output h B D S A := by
-  simpa [run,outputF] using toPR_eq (Γ := Γ)
-    (output (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5) ![h,B,D,S,A]
+  ipra_eval [run, outputF]
 theorem returned_third (h B D S A : PTm n) : Γ ⊢[PRAAx] fstT (run h B D S A) ≐ thirdInput h B D S A :=
   (program_at _ _ _ _ _).fstE
 theorem returned_tag (h B D S A : PTm n) : Γ ⊢[PRAAx] sndT (run h B D S A) ≐ recipe h B D S A :=

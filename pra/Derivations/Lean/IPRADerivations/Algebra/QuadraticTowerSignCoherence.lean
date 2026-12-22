@@ -104,7 +104,7 @@ theorem third_select_congr {s s' d d' q q' : PTm n}
 theorem dispatch_congr {s s' t t' u u' : PTm n}
     (hs : Γ ⊢[PRAAx] s ≐ s') (ht : Γ ⊢[PRAAx] t ≐ t') (hu : Γ ⊢[PRAAx] u ≐ u') : Γ ⊢[PRAAx]
     QuadraticTowerSignRecipe.dispatch s t u ≐ QuadraticTowerSignRecipe.dispatch s' t' u' := by
-  ipra_congr (QuadraticTowerSignRecipe.dispatch (var 0) (var 1) (var 2) : PTm 3) with [hs, ht, hu]
+  ipra_congr_app QuadraticTowerSignRecipe.dispatch [hs, ht, hu]
 
 theorem recipe_coherent (h B C D T U b A : PTm n)
     (hL : Γ ⊢[PRAAx] localLaw h (budget h B D) (budget h C D) D T U)

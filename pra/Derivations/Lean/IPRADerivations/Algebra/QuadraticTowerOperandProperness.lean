@@ -32,7 +32,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 theorem packed_congr {A C W V S T : PTm n}
     (hA : Γ ⊢[PRAAx] A ≐ C) (hW : Γ ⊢[PRAAx] W ≐ V) (hS : Γ ⊢[PRAAx] S ≐ T) : Γ ⊢[PRAAx]
     QuadraticTowerArrayCodec.packed A W S ≐ QuadraticTowerArrayCodec.packed C V T := by
-  ipra_congr (QuadraticTowerArrayCodec.packed (var 0) (var 1) (var 2) : PTm 3) with [hA, hW, hS]
+  ipra_congr_app QuadraticTowerArrayCodec.packed [hA, hW, hS]
 
 theorem code_proper (h A C B : PTm n) (hV : Γ ⊢[PRAAx] equalValues h A C) :
     Γ ⊢[PRAAx] code h A B ≐ code h C B :=
@@ -100,7 +100,7 @@ theorem ground_digit (A B : PTm n) (hA : Γ ⊢[PRAAx] arrayHeight zero A B) : �
 
 theorem singleton_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) : Γ ⊢[PRAAx]
     singleton a ≐ singleton b := by
-  ipra_congr (singleton (var 0) : PTm 1) with [h]
+  ipra_congr_app singleton [h]
 
 theorem query_zero_original (B D A C : PTm n)
     (hA : Γ ⊢[PRAAx] arrayHeight zero A B) (hC : Γ ⊢[PRAAx] arrayHeight zero C B) : Γ ⊢[PRAAx]

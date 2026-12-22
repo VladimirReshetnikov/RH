@@ -68,8 +68,7 @@ def firstComponent (h B T D A C : PTm n) : PTm n := added h
 def secondComponent (h B T D A C : PTm n) : PTm n := added h
   (lookup h (budget h B D) T (leftHalf h A) (rightHalf h C))
   (lookup h (budget h B D) T (rightHalf h A) (leftHalf h C))
-ipra_subst firstComponent
-ipra_subst secondComponent
+ipra_subst [firstComponent, secondComponent]
 theorem recipe_components (h B T D A C : PTm n) : Γ ⊢[PRAAx]
     recipe h B T D A C ≐ append (firstComponent h B T D A C) (secondComponent h B T D A C) := .eqRefl _
 

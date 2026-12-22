@@ -287,11 +287,10 @@ def output (h B D A : PTm n) : PTm n := pairT
     (pairT (QuadraticTowerMultiplicationTable.query h B D (unitArray h) A) (pairT (normalized h A) (unitArray h)))
 def outputF : PR 4 := PTm.toPR (output (var 0) (var 1) (var 2) (var 3))
 def run (h B D A : PTm n) : PTm n := PTm.app outputF ![h,B,D,A]
-ipra_subst output
-ipra_subst run
+ipra_subst [output, run]
 
 theorem program_at (h B D A : PTm n) : Γ ⊢[PRAAx] run h B D A ≐ output h B D A := by
-  simpa [run,outputF] using toPR_eq (Γ := Γ) (output (var 0) (var 1) (var 2) (var 3) : PTm 4) ![h,B,D,A]
+  ipra_eval [run, outputF]
 theorem returned_right (h B D A : PTm n) : Γ ⊢[PRAAx] fstT (run h B D A) ≐
     QuadraticTowerMultiplicationTable.query h B D A (unitArray h) :=
   (program_at _ _ _ _).fstE

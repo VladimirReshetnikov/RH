@@ -84,10 +84,7 @@ def lowerFirst (h B D A : PTm n) : PTm n := QuadraticTowerSignTable.query h (bud
 def lowerSecond (h B D A : PTm n) : PTm n := QuadraticTowerSignTable.query h (budget h B D) D (rightHalf h A)
 def lowerRadicand (h B D : PTm n) : PTm n := QuadraticTowerSignTable.query h (budget h B D) D (entry D h)
 def flag (h B D A : PTm n) : PTm n := tagBit (lowerFirst h B D A) (lowerSecond h B D A) (lowerRadicand h B D)
-ipra_subst lowerFirst
-ipra_subst lowerSecond
-ipra_subst lowerRadicand
-ipra_subst flag
+ipra_subst [lowerFirst, lowerSecond, lowerRadicand, flag]
 
 theorem flag_reflection (h B D A : PTm n) : Γ ⊢[PRAAx]
     Fm.iff (flag h B D A ≐ one) (tagCone (lowerFirst h B D A) (lowerSecond h B D A) (lowerRadicand h B D)) :=
@@ -120,9 +117,7 @@ def addresses (h B D A : PTm n) : Fm PTm n :=
     (lt (code h (rightHalf h A) (budget h B D)) (horizon h (budget h B D)) ⋏
       (lt (code h (entry D h) (budget h B D)) (horizon h (budget h B D)) ⋏
         lt (thirdCode h B D A) (horizon h (budget h B D))))
-ipra_subst source
-ipra_subst thirdCode
-ipra_subst addresses
+ipra_subst [source, thirdCode, addresses]
 
 theorem source_addresses (h B D A b : PTm n) (p : Γ ⊢[PRAAx] source h B D A b) : Γ ⊢[PRAAx] addresses h B D A := by
   have bK := le_trans p.andE₁ (QuadraticTowerSignEmbedding.budget_inflation h B D)
@@ -151,11 +146,10 @@ def output (h B D A : PTm n) : PTm n := pairT (flag h B D A)
     (pairT (lowerFirst h B D A) (pairT (lowerSecond h B D A) (pairT (lowerRadicand h B D) (budget h B D)))))
 def outputF : PR 4 := PTm.toPR (output (var 0) (var 1) (var 2) (var 3))
 def run (h B D A : PTm n) : PTm n := PTm.app outputF ![h,B,D,A]
-ipra_subst output
-ipra_subst run
+ipra_subst [output, run]
 
 theorem program_at (h B D A : PTm n) : Γ ⊢[PRAAx] run h B D A ≐ output h B D A := by
-  simpa [run,outputF] using toPR_eq (Γ := Γ) (output (var 0) (var 1) (var 2) (var 3) : PTm 4) ![h,B,D,A]
+  ipra_eval [run, outputF]
 theorem returned_flag (h B D A : PTm n) : Γ ⊢[PRAAx] fstT (run h B D A) ≐ flag h B D A :=
   (program_at _ _ _ _).fstE
 theorem returned_tail (h B D A : PTm n) : Γ ⊢[PRAAx] sndT (run h B D A) ≐

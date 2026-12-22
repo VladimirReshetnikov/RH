@@ -45,16 +45,8 @@ def code (h A B : PTm n) : PTm n := packed (normalized h A) (width h) (codeCap B
 def horizon (h B : PTm n) : PTm n := pw (codeCap B) (width h)
 def restored (h A B : PTm n) : PTm n := decoded (width h) (codeCap B) (code h A B)
 
-ipra_subst arrayHeight [Syn.subst_shift, Syn.shift_subst]
-ipra_subst boundedEntries [Syn.subst_shift, Syn.shift_subst]
-ipra_subst normalized
-ipra_subst data
-ipra_subst packed
-ipra_subst digit
-ipra_subst decoded
-ipra_subst code
-ipra_subst horizon
-ipra_subst restored
+ipra_subst [arrayHeight, boundedEntries] [Syn.subst_shift, Syn.shift_subst]
+ipra_subst [normalized, data, packed, digit, decoded, code, horizon, restored]
 
 theorem height_at (h A B i : PTm n) (ha : Γ ⊢[PRAAx] arrayHeight h A B)
     (hi : Γ ⊢[PRAAx] lt i (width h)) : Γ ⊢[PRAAx] height (entry A i) B :=
@@ -84,11 +76,9 @@ theorem normalized_bounded (h A B : PTm n) (ha : Γ ⊢[PRAAx] arrayHeight h A B
     (normalized_canonical _ _ (var 0) Prf.hyp0) (normalized_height _ _ _ (var 0) hs.wk Prf.hyp0)
 
 theorem radix_at (S A i : PTm n) : Γ ⊢[PRAAx] inst2 radixBody i (data S A) ≐ S := by
-  simpa [radixBody,inst2,data] using fst_pair (Γ := Γ) S A
+  ipra_eval [radixBody, data]
 theorem vector_at (S A i : PTm n) : Γ ⊢[PRAAx] inst2 vectorBody i (data S A) ≐ entry A i := by
-  simp only [vectorBody,inst2,Foundations.MasterCertificate.subst_entry,subst_sndT,Syn.subst_var,
-    Matrix.cons_val_zero,Matrix.cons_val_one]
-  exact entry_congr (snd_pair _ _) (.eqRefl _)
+  ipra_eval [vectorBody, data, Foundations.MasterCertificate.subst_entry]
 theorem places (S A i : PTm n) : Γ ⊢[PRAAx] MixedRadix.Pl radixBody i (data S A) ≐ pw S i := by
   refine prod_const_of _ _ _ _ (.allI (.impI ?_))
   simp [Syn.shift]
@@ -118,8 +108,7 @@ theorem packed_digit (A W S i : PTm n) (ha : Γ ⊢[PRAAx] boundedEntries A W S)
     ((MixedRadix.decode digits).eqTrans (vector_at _ _ _))
 
 theorem digit_body_at (S w i : PTm n) : Γ ⊢[PRAAx] inst2 digitBody i (data S w) ≐ digit S w i := by
-  simp only [digitBody,inst2,subst_digit,subst_fstT,subst_sndT,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
-  exact congrAp2 remF (congrAp2 quoF (snd_pair _ _) (congrAp2 powF (.eqRefl _) (fst_pair _ _))) (fst_pair _ _)
+  ipra_eval [digitBody, data, subst_digit]
 theorem decoded_length (W S w : PTm n) : Γ ⊢[PRAAx] length (decoded W S w) ≐ W := sequence_length _ _ _
 theorem decoded_lookup (W S w i : PTm n) (hi : Γ ⊢[PRAAx] lt i W) :
     Γ ⊢[PRAAx] entry (decoded W S w) i ≐ digit S w i :=
@@ -146,10 +135,9 @@ def output (h A B : PTm n) : PTm n := pairT (code h A B)
   (pairT (horizon h B) (pairT (normalized h A) (restored h A B)))
 def outputF : PR 3 := PTm.toPR (output (var 0) (var 1) (var 2))
 def run (h A B : PTm n) : PTm n := ap3 outputF h A B
-ipra_subst output
-ipra_subst run
+ipra_subst [output, run]
 theorem program_at (h A B : PTm n) : Γ ⊢[PRAAx] run h A B ≐ output h A B := by
-  simpa [run,outputF,ap3] using toPR_eq (Γ := Γ) (output (var 0) (var 1) (var 2) : PTm 3) ![h,A,B]
+  ipra_eval [run, outputF]
 theorem returned_code (h A B : PTm n) : Γ ⊢[PRAAx] fstT (run h A B) ≐ code h A B :=
   (program_at _ _ _).fstE
 theorem returned_horizon (h A B : PTm n) : Γ ⊢[PRAAx] fstT (sndT (run h A B)) ≐ horizon h B :=

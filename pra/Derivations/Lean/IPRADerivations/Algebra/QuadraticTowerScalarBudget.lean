@@ -151,8 +151,7 @@ def majorant (t B : PTm n) : PTm n := pw (two*B+two) (pw two t)
 def growthLaw (t B : PTm n) : Fm PTm n := le (two*growth t B) (majorant t B)
 
 ipra_subst growth
-ipra_subst majorant [two, one]
-ipra_subst growthLaw [two, one]
+ipra_subst [majorant, growthLaw] [two, one]
 
 theorem growth_zero (B : PTm n) : Γ ⊢[PRAAx] growth zero B ≐ B := by
   simpa [growth,growthF,growthBase] using rec2_zero (Γ := Γ) growthBase growthStep B
@@ -191,8 +190,7 @@ def budgetOutput (t B : PTm n) : PTm n := pairT (growth t B)
   (pairT (majorant t B) (codeCap (growth t B)))
 def budgetOutputF : PR 2 := PTm.toPR (budgetOutput (var 0) (var 1))
 def run (t B : PTm n) : PTm n := ap2 budgetOutputF t B
-ipra_subst budgetOutput
-ipra_subst run
+ipra_subst [budgetOutput, run]
 theorem program_at (t B : PTm n) : Γ ⊢[PRAAx] run t B ≐ budgetOutput t B := by
   ipra_eval [run, budgetOutputF]
 theorem returned_growth (t B : PTm n) : Γ ⊢[PRAAx] fstT (run t B) ≐ growth t B :=

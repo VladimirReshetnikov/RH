@@ -124,11 +124,11 @@ theorem product_coefficients (M D A C b : PTm n) (hb : Γ ⊢[PRAAx] le b M)
 
 theorem native_sign_code_congr (d : PTm n) {x y : PTm n} (e : Γ ⊢[PRAAx] x ≐ y) : Γ ⊢[PRAAx]
     QuadraticRationalNonnegativeRadicand.sign d x ≐ QuadraticRationalNonnegativeRadicand.sign d y := by
-  ipra_congr (QuadraticRationalNonnegativeRadicand.sign (var 0) (var 1) : PTm 2) with [.eqRefl d, e]
+  ipra_congr_app QuadraticRationalNonnegativeRadicand.sign [.eqRefl d, e]
 
 theorem projection_sign_code_congr {x y : PTm n} (e : Γ ⊢[PRAAx] x ≐ y) : Γ ⊢[PRAAx]
     QuadraticRationalZeroProjection.sign x ≐ QuadraticRationalZeroProjection.sign y := by
-  ipra_congr (QuadraticRationalZeroProjection.sign (var 0) : PTm 1) with [e]
+  ipra_congr_app QuadraticRationalZeroProjection.sign [e]
 
 theorem native_zero_multiply (d x y : PTm n)
     (hn : Γ ⊢[PRAAx] QuadraticRationalNonnegativeRadicand.nonnegative d)
@@ -183,8 +183,7 @@ theorem zero_multiply (M S D A C b : PTm n) (hM : Γ ⊢[PRAAx] le b M)
 
 theorem actual_sign_code_congr (S D : PTm n) {A C : PTm n} (e : Γ ⊢[PRAAx] A ≐ C) : Γ ⊢[PRAAx]
     QuadraticTowerSignTable.query one S D A ≐ QuadraticTowerSignTable.query one S D C := by
-  ipra_congr (QuadraticTowerSignTable.query (var 0) (var 1) (var 2) (var 3) : PTm 4) with
-    [.eqRefl one, .eqRefl S, .eqRefl D, e]
+  ipra_congr_app QuadraticTowerSignTable.query [.eqRefl one, .eqRefl S, .eqRefl D, e]
 
 theorem zero_multiply_right (M S D A C b : PTm n) (hM : Γ ⊢[PRAAx] le b M)
     (hS : Γ ⊢[PRAAx] le (productBound b) S) (hD : Γ ⊢[PRAAx] radicandsHeight D one b)
@@ -241,11 +240,10 @@ def output (b D A C : PTm n) : PTm n := pairT (query one b D A C)
       (pairT (QuadraticTowerSignTable.query one (productBound b) D C) (productBound b))))
 def outputF : PR 4 := PTm.toPR (output (var 0) (var 1) (var 2) (var 3))
 def run (b D A C : PTm n) : PTm n := PTm.app outputF ![b,D,A,C]
-ipra_subst output
-ipra_subst run
+ipra_subst [output, run]
 
 theorem program_at (b D A C : PTm n) : Γ ⊢[PRAAx] run b D A C ≐ output b D A C := by
-  simpa [run,outputF] using toPR_eq (Γ := Γ) (output (var 0) (var 1) (var 2) (var 3) : PTm 4) ![b,D,A,C]
+  ipra_eval [run, outputF]
 theorem returned_product (b D A C : PTm n) : Γ ⊢[PRAAx] fstT (run b D A C) ≐ query one b D A C :=
   (program_at _ _ _ _).fstE
 theorem returned_tail (b D A C : PTm n) : Γ ⊢[PRAAx] sndT (run b D A C) ≐

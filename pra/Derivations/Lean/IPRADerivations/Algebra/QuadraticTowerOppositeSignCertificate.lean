@@ -132,10 +132,10 @@ theorem product_inserted (h B D A b : PTm n) (p : Γ ⊢[PRAAx] QuadraticTowerOp
 
 theorem lower_first_congr (h B D : PTm n) {A C : PTm n} (e : Γ ⊢[PRAAx] A ≐ C) : Γ ⊢[PRAAx]
     lowerFirst h B D A ≐ lowerFirst h B D C := by
-  ipra_congr (lowerFirst (var 0) (var 1) (var 2) (var 3) : PTm 4) with [.eqRefl h, .eqRefl B, .eqRefl D, e]
+  ipra_congr_app lowerFirst [.eqRefl h, .eqRefl B, .eqRefl D, e]
 theorem lower_second_congr (h B D : PTm n) {A C : PTm n} (e : Γ ⊢[PRAAx] A ≐ C) : Γ ⊢[PRAAx]
     lowerSecond h B D A ≐ lowerSecond h B D C := by
-  ipra_congr (lowerSecond (var 0) (var 1) (var 2) (var 3) : PTm 4) with [.eqRefl h, .eqRefl B, .eqRefl D, e]
+  ipra_congr_app lowerSecond [.eqRefl h, .eqRefl B, .eqRefl D, e]
 
 theorem inserted_first (h B D L : PTm n) : Γ ⊢[PRAAx]
     lowerFirst h B D (QuadraticTowerExtensionSign.inserted h L) ≐ QuadraticTowerSignTable.query h (budget h B D) D L :=
@@ -260,11 +260,10 @@ def output (h B D A b : PTm n) : PTm n := pairT (QuadraticTowerSignTable.query (
       (pairT (QuadraticTowerConeTest.flag h (sourceCap h b) D (negativeProduct h B D A)) (sourceCap h b))))
 def outputF : PR 5 := PTm.toPR (output (var 0) (var 1) (var 2) (var 3) (var 4))
 def run (h B D A b : PTm n) : PTm n := PTm.app outputF ![h,B,D,A,b]
-ipra_subst output
-ipra_subst run
+ipra_subst [output, run]
 
 theorem program_at (h B D A b : PTm n) : Γ ⊢[PRAAx] run h B D A b ≐ output h B D A b := by
-  simpa [run,outputF] using toPR_eq (Γ := Γ) (output (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5) ![h,B,D,A,b]
+  ipra_eval [run, outputF]
 theorem returned_original_tag (h B D A b : PTm n) : Γ ⊢[PRAAx] fstT (run h B D A b) ≐ QuadraticTowerSignTable.query (succ h) B D A :=
   (program_at _ _ _ _ _).fstE
 theorem returned_product_tail (h B D A b : PTm n) : Γ ⊢[PRAAx] sndT (run h B D A b) ≐

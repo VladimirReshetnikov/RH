@@ -45,8 +45,8 @@ def localLaw (h B C D T U : PTm n) : Fm PTm n := .all
     atHeight (Syn.shift h) (Syn.shift B) (Syn.shift C) (Syn.shift D) (Syn.shift T) (Syn.shift U) (var 0))
 
 ipra_subst rowLaw
-ipra_subst atWord [Syn.subst_shift, Syn.shift_subst, QuadraticTowerMultiplicationHeight.shift_horizon]
-ipra_subst atHeight [Syn.subst_shift, Syn.shift_subst, QuadraticTowerMultiplicationHeight.shift_horizon]
+ipra_subst [atWord, atHeight]
+  [Syn.subst_shift, Syn.shift_subst, QuadraticTowerMultiplicationHeight.shift_horizon]
 ipra_subst localLaw [Syn.subst_shift, Syn.shift_subst]
 
 ipra_bounded rowLaw (h B C D T U b u v) as rowSyntax row_formula
@@ -91,7 +91,7 @@ theorem lookup_congr {h h' B B' T T' A A' E E' : PTm n}
     (hh : Γ ⊢[PRAAx] h ≐ h') (hb : Γ ⊢[PRAAx] B ≐ B') (ht : Γ ⊢[PRAAx] T ≐ T')
     (ha : Γ ⊢[PRAAx] A ≐ A') (he : Γ ⊢[PRAAx] E ≐ E') : Γ ⊢[PRAAx]
     lookup h B T A E ≐ lookup h' B' T' A' E' := by
-  ipra_congr (lookup (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5) with [hh, hb, ht, ha, he]
+  ipra_congr_app lookup [hh, hb, ht, ha, he]
 
 theorem recipe_coherent (h B C D T U b A E : PTm n)
     (hL : Γ ⊢[PRAAx] localLaw h (budget h B D) (budget h C D) D T U)
