@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.RationalValueBounds
 import IPRADerivations.Analysis.RationalArithmetic.RationalArithmetic
-import IPRADerivations.Analysis.Polynomials.RootFinding.RealRoots.PolynomialBisection
+import IPRADerivations.Core.IntOrder
 import IPRADerivations.Analysis.Polynomials.Horner.GaussianRationalHorner
 
 /-!
@@ -34,7 +34,7 @@ theorem upper_from_representations (a b P Q C D : PTm n) (u v : ZT n)
   have ea := ZT.toZ_eq ha
   have eb := ZT.toZ_eq hb
   have eg := natEq (eq_add_of_le h)
-  apply PolynomialBisection.zle_scale_cancel (c := da*db)
+  apply IntOrder.zle_scale_cancel (c := da*db)
     (GaussianRationalHorner.positive_product _ _ (RationalValueBounds.denominator_positive a) (RationalValueBounds.denominator_positive b))
   apply zle_of_toZ (gap*P*Q)
   simp only [ZT.toZ_mul,ZT.toZ_ofNat] at ea eb

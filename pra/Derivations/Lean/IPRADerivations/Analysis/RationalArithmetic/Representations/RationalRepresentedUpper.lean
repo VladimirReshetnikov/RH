@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalRepresentations
-import IPRADerivations.Analysis.Polynomials.RootFinding.RealRoots.PolynomialBisection
+import IPRADerivations.Core.IntOrder
 import IPRADerivations.Analysis.RationalArithmetic.RationalAlgebra
 
 /-!
@@ -18,7 +18,7 @@ open_ipra
 open RationalSupMetric (numeratorOf denominatorOf)
 open RationalValueBounds (upper crossLeft positive_cancel)
 open RationalArithmetic (represents)
-open PolynomialBisection (slack zle_scale_cancel)
+open LeanProofs.IPRA.IntOrder (slack zle_scale_cancel)
 open RationalAlgebra (positive_product)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

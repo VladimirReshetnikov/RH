@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianPositiveRealArithmetic
-import IPRADerivations.Analysis.Polynomials.RootFinding.RealRoots.PolynomialBisection
+import IPRADerivations.Core.IntOrder
 
 /-! Compare real coordinates of two Gaussian rationals with a common denominator.
 The coordinates can be represented by signed numerators before normalization. -/
@@ -15,7 +15,7 @@ open GaussianRationalMetric (qsub comparison_of_cleared)
 open RationalArithmetic (represents)
 open RationalArgmin (rationalLE)
 open GaussianPositiveRealArithmetic (positive)
-open PolynomialBisection (zle_scale_cancel)
+open LeanProofs.IPRA.IntOrder (zle_scale_cancel)
 open RationalSupMetric (numeratorOf denominatorOf)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

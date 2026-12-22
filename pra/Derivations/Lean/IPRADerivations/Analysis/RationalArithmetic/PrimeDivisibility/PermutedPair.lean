@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.PairMinimum
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.RationalPermutationParts
-import IPRADerivations.Analysis.Polynomials.RootFinding.RealRoots.PolynomialBisection
+import IPRADerivations.Core.IntOrder
 
 /-! # Pairing nonzero factors along a permutation
 
@@ -84,7 +84,7 @@ theorem pair_of_root
   have t := value_multiply p _ _ hp (value_product hp hf).andE₁ (value_product hp hg).andE₁
   have u := congr_value p _ _ hp t.andE₁ eq
   have v := value_power p L N hp nz
-  refine .andI m.andE₁ (.andI m.andE₂.andE₁ (PolynomialBisection.zle_scale_cancel hn ?_))
+  refine .andI m.andE₁ (.andI m.andE₂.andE₁ (IntOrder.zle_scale_cancel hn ?_))
   ipra_zle zsl m.andE₂.andE₂ with ZT.toZ_eq t.andE₂ + ZT.toZ_eq u.andE₂ - ZT.toZ_eq v.andE₂
 
 #print axioms permuted_pair

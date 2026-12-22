@@ -1,7 +1,7 @@
 import IPRADerivations.Analysis.Euler.Integration.GaussianEulerIntegrandName
 import IPRADerivations.Analysis.Exponential.Estimates.Magnitude.GaussianExponentialRealPartMajorant
 import IPRADerivations.Analysis.Euler.HarmonicLogarithms.OrderedNames.GaussianHarmonicLogarithmName
-import IPRADerivations.Analysis.Polynomials.RootFinding.RealRoots.PolynomialBisection
+import IPRADerivations.Core.IntOrder
 
 /-!
 # Actual real multipliers for the upper-time Euler power comparison
@@ -57,7 +57,7 @@ theorem native_real_upper (z S : PTm n) (h : Γ ⊢[PRAAx] ComplexLogarithmRemai
   have natural : Γ ⊢[PRAAx] zle (ZT.ofNat (zabs (re z))) (ZT.ofNat S) := by
     change Γ ⊢[PRAAx] le (zabs (re z)+zero) (S+zero)
     exact le_congr (add_zero _).eqSymm (add_zero _).eqSymm absolute
-  exact PolynomialBisection.zle_trans (GaussianRelativeNormTriangle.signed_le_absolute _) natural
+  exact IntOrder.zle_trans (GaussianRelativeNormTriangle.signed_le_absolute _) natural
 
 theorem coefficient_real_upper (z R B : PTm n) (h : Γ ⊢[PRAAx] source z R B) : Γ ⊢[PRAAx]
     RationalArgmin.rationalLE (fstT (coefficient z B)) (natCode R) := by
@@ -67,11 +67,11 @@ theorem coefficient_real_upper (z R B : PTm n) (h : Γ ⊢[PRAAx] source z R B) 
     simp only [s,GaussianRootAlgebra.re_sub,GaussianRootAlgebra.re_scale,GaussianRootAlgebra.re_one]
     try ipra_simps
     ring
-  have upper := PolynomialBisection.zle_trans below (native_real_upper z (R*B) h.andE₂)
+  have upper := IntOrder.zle_trans below (native_real_upper z (R*B) h.andE₂)
   apply RationalArithmetic.order_of_representations _ _ s (ZT.ofNat R) B one
     (GaussianEulerIntegrandName.coefficient_represents z B h.andE₁).andE₁
     (GaussianRationalSyntheticBounds.natCode_represents R) h.andE₁ (le_refl one)
-  apply PolynomialBisection.zle_congr _ _ upper
+  apply IntOrder.zle_congr _ _ upper
   · simp only [ZT.toZ_mul,ZT.toZ_ofNat]; ipra_simps; try ring
   · simp only [ZT.toZ_mul,ZT.toZ_ofNat]; ipra_simps; try ring
 

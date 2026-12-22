@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.Stirling.AllOrders.Bernoulli.GaussianStirlingAllOrderBernoulliShapeClearing
-import IPRADerivations.Analysis.Polynomials.RootFinding.RealRoots.PolynomialBisection
+import IPRADerivations.Core.IntOrder
 
 /-!
 # Actual monotonicity of the centered Bernoulli half-grid
@@ -84,7 +84,7 @@ theorem numerator_monotone (m : ℕ) (p q M : PTm n) (hM : Γ ⊢[PRAAx] le one 
   have hA := le_trans h hB
   let D := denominator (m+1) M
   let C := shapeDen m M
-  apply PolynomialBisection.zle_scale_cancel (c := C) (shape_den_positive m M hM)
+  apply IntOrder.zle_scale_cancel (c := C) (shape_den_positive m M hM)
   apply zle_of_comb (𝔞 D*(value m (𝔞(shapeInput q M)) (𝔞(M*M))-value m (𝔞(shapeInput p M)) (𝔞(M*M))))
   · simp only [ZT.toZ_mul,ZT.toZ_ofNat,C,numerator_identity m p M hA,numerator_identity m q M hB,D]
     ring

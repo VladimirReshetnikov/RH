@@ -1,7 +1,7 @@
 import IPRADerivations.Analysis.Exponential.FiniteSeries.Graded.OrderBudget
 import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.ExponentialScalar
 import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.RationalAdjustment
-import IPRADerivations.Analysis.Polynomials.RootFinding.RealRoots.PolynomialBisection
+import IPRADerivations.Core.IntOrder
 
 /-! Include the original exponential denominator and undo the integral part of the source scaling. The remaining price is the raw coefficient valuation. -/
 
@@ -22,7 +22,7 @@ open RationalPrimeValuation (nonzero value_of_representation val_prime_power val
 open Valuation (val)
 open ValuationMul (val_mul val_congr)
 open RationalArithmetic (multiply)
-open PolynomialBisection (zle_congr)
+open LeanProofs.IPRA.IntOrder (zle_congr)
 local notation "ν" => RationalPrimeValuation.value
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -62,9 +62,9 @@ theorem covered (p u m s q a y R X : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   refine zle_congr rfl ?_ (show nonzero (multiply (multiplier p m s q) X) :: Γ ⊢[PRAAx] zle (ν p R)
     (ZT.ofNat u + ((⟨q,s+factorialCost p m⟩ : ZT n) + ν p X)) from ?_)
   · simp only [ZT.toZ_add,ZT.toZ_eq prod,ZT.toZ_eq val.wk]
-  · refine PolynomialBisection.zle_trans mass.wk (PolynomialBisection.zle_trans ?_
-      (PolynomialBisection.zle_add (PolynomialBisection.zle_refl _)
-        (PolynomialBisection.zle_add (PolynomialBisection.zle_refl _) coeff)))
+  · refine IntOrder.zle_trans mass.wk (IntOrder.zle_trans ?_
+      (IntOrder.zle_add (IntOrder.zle_refl _)
+        (IntOrder.zle_add (IntOrder.zle_refl _) coeff)))
     change _ ⊢[PRAAx] le (a + (zero + (s + factorialCost p m + zero))) (u + (q + y) + zero)
     exact le_congr (by ipra_ring) (by ipra_ring) cost.wk
 

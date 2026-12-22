@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.ProductUpperBound
-import IPRADerivations.Analysis.Polynomials.RootFinding.RealRoots.PolynomialBisection
+import IPRADerivations.Core.IntOrder
 
 /-! # Fractional shares for a signed valuation sum
 
@@ -15,7 +15,7 @@ set_option maxRecDepth 14000
 namespace LeanProofs.IPRA.Analysis.RationalProductValues
 
 open_ipra
-open PolynomialBisection (zle_scale_cancel)
+open LeanProofs.IPRA.IntOrder (zle_scale_cancel)
 open RationalPrimeValuation (value subst_value)
 open SignedBlocks (subst_zle)
 

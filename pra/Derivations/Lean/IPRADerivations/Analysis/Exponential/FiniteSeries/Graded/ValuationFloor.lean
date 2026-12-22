@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.Exponential.FiniteSeries.Graded.ShiftPrice
-import IPRADerivations.Analysis.Polynomials.RootFinding.RealRoots.PolynomialBisection
+import IPRADerivations.Core.IntOrder
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalPrimeSumFloor
 
 /-! Convert the cleared selector estimate to a signed lower bound on the
@@ -16,7 +16,7 @@ open Primes (prime)
 open ExponentialScales (scales)
 open RationalPrimeValuation (value nonzero value_multiply)
 open RationalArithmetic (multiply)
-open PolynomialBisection (zle_scale_cancel)
+open LeanProofs.IPRA.IntOrder (zle_scale_cancel)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

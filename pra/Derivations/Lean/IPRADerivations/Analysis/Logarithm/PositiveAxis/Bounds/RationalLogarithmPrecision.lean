@@ -1,6 +1,5 @@
 import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.RationalLogarithmCeiling
 import IPRADerivations.AnalyticNumberTheory.Robin.Names.RobinLogWidth
-import IPRADerivations.Analysis.Polynomials.RootFinding.RealRoots.PolynomialBisection
 
 /-! # A common precision for signed rational logarithms
 

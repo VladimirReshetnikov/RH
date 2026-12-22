@@ -1,4 +1,4 @@
-import IPRADerivations.Analysis.Polynomials.RootFinding.RealRoots.PolynomialBisection
+import IPRADerivations.Core.IntOrder
 import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.ProductUpperBound
 import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.PrimePowerMixed
 
@@ -14,7 +14,7 @@ set_option maxHeartbeats 800000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.PrimePowerDyadic
 
 open_ipra
-open LeanProofs.IPRA.Analysis.PolynomialBisection (zle_scale_cancel)
+open LeanProofs.IPRA.IntOrder (zle_scale_cancel)
 open LeanProofs.IPRA.Analysis.RationalProductValues (bounded bounded_total total)
 open LeanProofs.IPRA.Foundations.SignedFloor (zle_quo_of_mul_le)
 open Valuation (val)

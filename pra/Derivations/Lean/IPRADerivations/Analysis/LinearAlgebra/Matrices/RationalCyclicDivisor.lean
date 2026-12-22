@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCyclicCopies
 import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.IntegralTail
-import IPRADerivations.Analysis.Polynomials.RootFinding.RealRoots.PolynomialBisection
+import IPRADerivations.Core.IntOrder
 
 /-! # A local divisibility test for cyclic factors
 
@@ -82,7 +82,7 @@ theorem single_cost (hp : Γ ⊢[PRAAx] prime p)
   have cost := divisor_cost hp free hx h
   have pos := integral_nonnegative _ _ _ hp
     (integralMatrix_of_integralRect (difference_integral _ _ _ hp int))
-  apply PolynomialBisection.zle_scale_cancel hi
+  apply IntOrder.zle_scale_cancel hi
   ipra_zle [sl_def, one] zsl cost + sl hi*(𝔞 m + 𝔞 (T*two*e)*zsl pos)
 
 theorem copied_cost (P : PTm n) (hp : Γ ⊢[PRAAx] prime p)

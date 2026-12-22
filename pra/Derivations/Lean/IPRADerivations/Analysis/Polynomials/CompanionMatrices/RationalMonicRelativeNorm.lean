@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalMonicNormLower
-import IPRADerivations.Analysis.Polynomials.RootFinding.RealRoots.PolynomialBisection
+import IPRADerivations.Core.IntOrder
 import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.NonzeroPower
 
 /-! # Comparing a norm after extending the coefficient field
@@ -50,7 +50,7 @@ theorem relative_lower (hp : Γ ⊢[PRAAx] prime p) (hm : Γ ⊢[PRAAx] le one m
     (g : Γ ⊢[PRAAx] RationalWeightedLocal.coefficients p (reciprocal c) G (d*m)) :
     Γ ⊢[PRAAx] zle (ZT.ofNat m*value p c) (value p V) := by
   have h := lower hp (Common.one_le_mul _ _ hd hm) hc hn.andE₁ f g
-  apply PolynomialBisection.zle_scale_cancel hd
+  apply IntOrder.zle_scale_cancel hd
   ipra_zle zsl h with -ZT.toZ_eq (relative_value hp hn)
 
 #print axioms relative_one

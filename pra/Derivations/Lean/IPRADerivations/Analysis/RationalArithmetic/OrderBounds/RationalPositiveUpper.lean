@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianReciprocalSign
-import IPRADerivations.Analysis.Polynomials.RootFinding.RealRoots.PolynomialBisection
+import IPRADerivations.Core.IntOrder
 import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalRepresentedUpper
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
 
@@ -37,7 +37,7 @@ open RationalArithmetic (represents)
 open RationalRepresentedUpper (to_signed from_signed)
 open GaussianPositiveRealArithmetic (sign numerator natural_representation)
 open GaussianReciprocalSign (zle_witness)
-open PolynomialBisection (zle_scale_cancel)
+open LeanProofs.IPRA.IntOrder (zle_scale_cancel)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)

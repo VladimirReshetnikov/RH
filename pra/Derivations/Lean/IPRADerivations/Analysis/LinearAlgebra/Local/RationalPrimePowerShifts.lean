@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalOrbitOrder
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPrimePowerRadius
-import IPRADerivations.Analysis.Polynomials.RootFinding.RealRoots.PolynomialBisection
+import IPRADerivations.Core.IntOrder
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.LogWeightValuation
 
 /-! # Simultaneous bounds for the shifts I − U^j
@@ -75,7 +75,7 @@ theorem radius_bound {x : PTm n} (e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (eq : Γ ⊢[PRAAx] ZT.eq (ZT.ofNat (pred p*pw p e) * value p x) (ZT.ofNat (m*pw p (val p j)))) :
     Γ ⊢[PRAAx] zle (ZT.ofNat T * value p x) (ZT.ofNat m) := by
   have pos := pw_one_le (le_trans Common.one_le_two hp.andE₁) e
-  apply PolynomialBisection.zle_scale_cancel (Common.one_le_mul _ _ (pred_positive hp) pos)
+  apply IntOrder.zle_scale_cancel (Common.one_le_mul _ _ (pred_positive hp) pos)
   ipra_zle 𝔞 m*sl level with -𝔞 T*ZT.toZ_eq eq
 
 theorem exponent_of_radius_level (e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
