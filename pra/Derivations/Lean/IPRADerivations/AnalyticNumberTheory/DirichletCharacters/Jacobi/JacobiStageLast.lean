@@ -15,7 +15,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.JacobiStageLast
 open_ipra
 open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr)
 open LeanProofs.IPRA.Probability.Variance (ad)
-open LeanProofs.IPRA.Analysis.PowerSums (sum_le)
 open JacobiTransformData (coordinates slice slice_at)
 open JacobiTransformEnergy (output_prime_le)
 open JacobiTensorEnergy (residualEnergy residualRows residual_row_at)
@@ -89,32 +88,21 @@ private theorem reindex_norms (f : ZB) (H p x : PTm n) (hH : Γ ⊢[PRAAx] H ≐
     ((two_coordinates f (Syn.shift A) (Syn.shift P) (var 0) (Syn.shift b) (Syn.shift X)).eqTrans
       (congrInst3 (decodedBody (inputBody f)) (fst_pair _ _) (.eqRefl _) (snd_pair _ _)).eqSymm)
 
-private abbrev cost (f : ZB) : PTm 2 := fstT (var 1)*inst2 (oB (slices f)) (var 0) (var 1)
-
-private theorem cost_at (f : ZB) (H p a x : PTm n) :
-    Γ ⊢[PRAAx] inst2 (cost f) a (rowData H p x) ≐ p*inst2 (oB (slices f)) a (rowData H p x) := by
-  change Γ ⊢[PRAAx] Syn.subst ![a, rowData H p x] (cost f) ≐ _
-  simp only [cost, subst_inst2, PTm.subst_mul, subst_fstT, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  exact congrMul (fst_pair _ _) (.eqRefl _)
-
 /-- At the last prime the residual energy is at most that prime times the original input norm. -/
 theorem last_prime (f : ZB) (H p x : PTm n) (hH : Γ ⊢[PRAAx] H ≐ succ (pred H))
     (hp : Γ ⊢[PRAAx] Primes.prime p) (odd : Γ ⊢[PRAAx] par p ≐ one) (coprime : Γ ⊢[PRAAx] gcd H p ≐ one) :
     Γ ⊢[PRAAx] le (residualEnergy f H p x) (p*JacobiPrimeEnergy.inputEnergy f (H*p) x) := by
   let data := rowData H p x
-  have bound : Γ ⊢[PRAAx] le (residualEnergy f H p x) (ap2 (sumF (cost f)) H data) := by
-    refine sum_le (residualRows f) (cost f) data H ?_
-    ipra_enter [_ha] with [hp, odd] using [data, rowData, parameter, Fermat.subst_prime]
-    let P := Syn.shift p
-    let A := Syn.shift H
-    let X := Syn.shift x
-    let a : PTm (n+1) := var 0
-    exact le_congr (residual_row_at f A P a X).eqSymm ((congrMul (.eqRefl P) (slice_norm f A P a X).eqSymm).eqTrans
-      (cost_at f A P a X).eqSymm) (output_prime_le (slice f) P (coordinates A P a X) hp odd)
-  have scalar := sum_scale_bounded (Γ := Γ) (cost f) (oB (slices f)) H p data data (by
-    ipra_enter [_ha] using [data, rowData, parameter]
-    exact cost_at f (Syn.shift H) (Syn.shift p) (var 0) (Syn.shift x))
-  exact le_congr (.eqRefl _) (scalar.eqTrans (congrMul (.eqRefl p) (reindex_norms f H p x hH hp.andE₁ coprime))) bound
+  refine le_congr (.eqRefl _) (congrMul (.eqRefl p) (reindex_norms f H p x hH hp.andE₁ coprime))
+    (sum_le_scaled_sum (residualRows f) (oB (slices f)) p H data data ?_)
+  ipra_enter [_ha] with [hp, odd] using [data, rowData, parameter, Fermat.subst_prime]
+  let P := Syn.shift p
+  let A := Syn.shift H
+  let X := Syn.shift x
+  let a : PTm (n+1) := var 0
+  exact le_congr (residual_row_at f A P a X).eqSymm
+    (congrMul (.eqRefl P) (slice_norm f A P a X).eqSymm)
+    (output_prime_le (slice f) P (coordinates A P a X) hp odd)
 
 #print axioms last_prime
 

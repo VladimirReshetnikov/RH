@@ -20,7 +20,6 @@ open JacobiTransformEnergy (outputEnergy subst_outputEnergy)
 open JacobiTensorEnergy (residualRows residualEnergy residual_row_at one_prime_step)
 open JacobiStageSlice (slice_assoc_energy)
 open CrtResidueDecode (decode decodedBody decoded_body_at sum_decoded_grid)
-open LeanProofs.IPRA.Analysis.PowerSums (sum_le)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -126,37 +125,6 @@ private theorem reassociate_sum (f : ZB) (H p N x : PTm n)
     simpa only [Δ, A, P, Q, B, Syn.shift, PTm.subst_mul] using (shifted_coprime new).wk (ψ := lt B P)
   exact reassociated_row f A P Q B (Syn.shift x) hH hp hN hpref' hrem' old' new' hb
 
-private theorem sum_le_separate (f g : PTm 2) (N x y : PTm n)
-    (pointwise : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
-      le (inst2 f (var 0) (Syn.shift x)) (inst2 g (var 0) (Syn.shift y)))) :
-    Γ ⊢[PRAAx] le (ap2 (sumF f) N x) (ap2 (sumF g) N y) := by
-  let data := pairT x y
-  have first : Γ ⊢[PRAAx] ap2 (sumF (fstB f)) N data ≐ ap2 (sumF f) N x := by
-    refine sum_congr_bounded _ _ _ _ _ ?_
-    ipra_enter [_hi] using [data]
-    rw [inst2_fstB]
-    exact congrInst2 f (.eqRefl _) (fst_pair _ _)
-  have second : Γ ⊢[PRAAx] ap2 (sumF (sndB g)) N data ≐ ap2 (sumF g) N y := by
-    refine sum_congr_bounded _ _ _ _ _ ?_
-    ipra_enter [_hi] using [data]
-    rw [inst2_sndB]
-    exact congrInst2 g (.eqRefl _) (snd_pair _ _)
-  refine le_congr first second (sum_le (fstB f) (sndB g) data N ?_)
-  ipra_enter [hi] using [data]
-  rw [inst2_fstB, inst2_sndB]
-  exact le_congr (congrInst2 f (.eqRefl _) (fst_pair _ _)).eqSymm
-    (congrInst2 g (.eqRefl _) (snd_pair _ _)).eqSymm (pointwise.allOpen.wk.impE hi)
-
-private abbrev scaled (f : ZB) : PTm 2 := fstT (var 1) * inst2 (oB (nestedEnergy f)) (var 0) (sndT (var 1))
-
-private theorem scaled_at (f : ZB) (H p N a x : PTm n) :
-    Γ ⊢[PRAAx] inst2 (scaled f) a (pairT p (pairT p (nestParameter H p N x))) ≐
-      p*inst2 (oB (nestedEnergy f)) a (pairT p (nestParameter H p N x)) := by
-  change Γ ⊢[PRAAx] Syn.subst ![a, pairT p (pairT p (nestParameter H p N x))] (scaled f) ≐ _
-  simp only [scaled, PTm.subst_mul, subst_fstT, subst_sndT, subst_inst2, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one]
-  exact congrMul (fst_pair _ _) (congrInst2 (oB (nestedEnergy f)) (.eqRefl a) (snd_pair _ _))
-
 /-- The next prime moves to the processed product with the exact energy payment `p`. -/
 theorem advance (f : ZB) (H p N x : PTm n) (hH : Γ ⊢[PRAAx] H ≐ succ (pred H))
     (hp : Γ ⊢[PRAAx] Primes.prime p) (odd : Γ ⊢[PRAAx] par p ≐ one) (hN : Γ ⊢[PRAAx] le two N)
@@ -165,25 +133,20 @@ theorem advance (f : ZB) (H p N x : PTm n) (hH : Γ ⊢[PRAAx] H ≐ succ (pred 
     Γ ⊢[PRAAx] le (residualEnergy f H (p*N) x) (p*residualEnergy f (H*p) N x) := by
   let input := rowParameter H (p*N) x
   let inner := pairT p (nestParameter H p N x)
-  let target := pairT p inner
-  have point : Γ ⊢[PRAAx] le (residualEnergy f H (p*N) x) (ap2 (sumF (scaled f)) H target) := by
-    refine sum_le_separate (residualRows f) (scaled f) H input target ?_
-    ipra_enter [ha] with [hp, odd, hN] using [input, target, inner, rowParameter, nestParameter, Fermat.subst_prime]
-    let A := Syn.shift H
-    let P := Syn.shift p
-    let Q := Syn.shift N
-    let X := Syn.shift x
-    let a : PTm (n+1) := var 0
-    let Δ := lt a A :: Γ.map Fm.shift
-    have unit : Δ ⊢[PRAAx] gcd P Q ≐ one := (shifted_coprime hrem).wk
-    exact le_congr (residual_row_at f A (P*Q) a X).eqSymm
-      ((congrMul (.eqRefl P) (nested_row f A P Q a X).eqSymm).eqTrans (scaled_at f A P Q a X).eqSymm)
-      (one_prime_step (slice f) P Q (coordinates A (P*Q) a X) hp odd hN unit)
-  have scale := sum_scale_bounded (Γ := Γ) (scaled f) (oB (nestedEnergy f)) H p inner target (by
-    ipra_enter [_ha] using [target, inner, nestParameter]
-    exact scaled_at f (Syn.shift H) (Syn.shift p) (Syn.shift N) (var 0) (Syn.shift x))
-  exact le_congr (.eqRefl _) (scale.eqTrans
-    (congrMul (.eqRefl p) (reassociate_sum f H p N x hH hp.andE₁ hN hpref hrem old new))) point
+  refine le_congr (.eqRefl _)
+    (congrMul (.eqRefl p) (reassociate_sum f H p N x hH hp.andE₁ hN hpref hrem old new))
+    (sum_le_scaled_sum (residualRows f) (oB (nestedEnergy f)) p H input inner ?_)
+  ipra_enter [_ha] with [hp, odd, hN] using [input, inner, rowParameter, nestParameter, Fermat.subst_prime]
+  let A := Syn.shift H
+  let P := Syn.shift p
+  let Q := Syn.shift N
+  let X := Syn.shift x
+  let a : PTm (n+1) := var 0
+  let Δ := lt a A :: Γ.map Fm.shift
+  have unit : Δ ⊢[PRAAx] gcd P Q ≐ one := (shifted_coprime hrem).wk
+  exact le_congr (residual_row_at f A (P*Q) a X).eqSymm
+    (congrMul (.eqRefl P) (nested_row f A P Q a X).eqSymm)
+    (one_prime_step (slice f) P Q (coordinates A (P*Q) a X) hp odd hN unit)
 
 #print axioms advance
 
