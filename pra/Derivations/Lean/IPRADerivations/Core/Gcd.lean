@@ -5,11 +5,11 @@ import IPRADerivations.Core.LinearCombination
 /-!
 # Divisibility and the Euclidean algorithm in iPRA
 
-`dvd d x` is the quantifier-free formula `rem x d = 0`; it is used for `d = S d' ≥ 1`.
-Derived:
+`dvd d x` is the quantifier-free formula `rem x d = 0`. The module derives
 
-* `dvd_iff`: `d ∣ x` exactly when `x = d w` for some term `w`, via `dvd_of_eq` and
-  `eq_of_dvd`; closure under sums, multiples and differences;
+* `dvd_of_multiple` and `factor_of_dvd`, the two directions of divisibility
+  as exact multiplication, with `quo x d` as a computed factor even for `d = 0`,
+* reflexivity, transitivity and closure under sums, differences and multiples for all divisors,
 * the Euclidean algorithm as a simultaneous recursion
   `(x₀, y₀) = (a, b)`, `(x_{k+1}, y_{k+1}) = (y_k, x_k mod y_k)` if `y_k ≠ 0`, unchanged
   otherwise, with `y_{b+1} = 0`;
@@ -40,34 +40,60 @@ theorem Gcd.shift_dvd {d x : PTm n} (h : Γ ⊢[PRAAx] dvd d x) :
     Γ.map Fm.shift ⊢[PRAAx] dvd (Syn.shift d) (Syn.shift x) := by
   simpa only [dvd, Syn.shift, subst_ap2, ConciseIPRA.PTm.subst_zero] using Order.shift_eq h
 
-theorem dvd_of_eq {d' x w : PTm n} (h : Γ ⊢[PRAAx] x ≐ succ d' * w) : Γ ⊢[PRAAx] dvd (succ d') x :=
-  Prf.andE₂ (div_mod_unique (h.eqTrans (add_zero _).eqSymm) (zero_lt_succ _))
-
-theorem eq_of_dvd {d' x : PTm n} (h : Γ ⊢[PRAAx] dvd (succ d') x) :
-    Γ ⊢[PRAAx] x ≐ succ d' * quo x (succ d') :=
-  (Prf.andE₁ (div_mod x d')).eqTrans ((congrAdd (.eqRefl _) h).eqTrans (add_zero _))
-
-theorem dvd_zero (d' : PTm n) : Γ ⊢[PRAAx] dvd (succ d') zero :=
-  dvd_of_eq (w := zero) (mul_zero _).eqSymm
-
-theorem dvd_self (d' : PTm n) : Γ ⊢[PRAAx] dvd (succ d') (succ d') :=
-  dvd_of_eq (w := one) ((mul_comm _ _).eqTrans (one_mul _)).eqSymm
-
-theorem dvd_add {d' x y : PTm n} (hx : Γ ⊢[PRAAx] dvd (succ d') x) (hy : Γ ⊢[PRAAx] dvd (succ d') y) :
-    Γ ⊢[PRAAx] dvd (succ d') (x + y) := by
-  refine dvd_of_eq (w := quo x (succ d') + quo y (succ d')) ?_
-  refine withEq (eq_of_dvd hx) fun e₁ => withEq (eq_of_dvd hy) fun e₂ => ?_
-  apply deriveNat; ipra_simps; rw [e₁, e₂]; ring
-
-theorem dvd_mul {d' x : PTm n} (c : PTm n) (hx : Γ ⊢[PRAAx] dvd (succ d') x) :
-    Γ ⊢[PRAAx] dvd (succ d') (x * c) := by
-  refine dvd_of_eq (w := quo x (succ d') * c) ?_
-  refine withEq (eq_of_dvd hx) fun e₁ => ?_
-  apply deriveNat; ipra_simps; rw [e₁]; ring
-
 theorem dvd_congr {d x x' : PTm n} (h : Γ ⊢[PRAAx] x ≐ x') (hx : Γ ⊢[PRAAx] dvd d x) :
     Γ ⊢[PRAAx] dvd d x' :=
   (congrAp2 remF h.eqSymm (.eqRefl d)).eqTrans hx
+
+/-- An explicit factorization implies divisibility, even if the divisor is zero. -/
+theorem dvd_of_multiple {d x k : PTm n} (h : Γ ⊢[PRAAx] x ≐ d * k) : Γ ⊢[PRAAx] dvd d x :=
+  dvd_congr ((zero_add _).eqTrans h.eqSymm) ((Division.rem_add_mul zero d k).eqTrans (rem_zero d))
+
+/-- The computed quotient is a factor for any exact division. -/
+theorem factor_of_dvd {d x : PTm n} (h : Γ ⊢[PRAAx] dvd d x) : Γ ⊢[PRAAx] x ≐ d * quo x d :=
+  (div_mod_eq x d).eqTrans ((congrAdd (.eqRefl _) h).eqTrans (add_zero _))
+
+theorem dvd_refl (d : PTm n) : Γ ⊢[PRAAx] dvd d d :=
+  dvd_of_multiple ((mul_comm d one).eqTrans (one_mul d)).eqSymm
+
+/-- Adding any term divisible by `d` preserves the residue modulo `d`. -/
+theorem rem_add_of_dvd {d y : PTm n} (x : PTm n) (hy : Γ ⊢[PRAAx] dvd d y) :
+    Γ ⊢[PRAAx] rem (x + y) d ≐ rem x d :=
+  (congrAp2 remF (congrAdd (.eqRefl x) (factor_of_dvd hy)) (.eqRefl d)).eqTrans (Division.rem_add_mul _ _ _)
+
+theorem dvd_add_all {d x y : PTm n} (hx : Γ ⊢[PRAAx] dvd d x) (hy : Γ ⊢[PRAAx] dvd d y) :
+    Γ ⊢[PRAAx] dvd d (x + y) :=
+  (rem_add_of_dvd x hy).eqTrans hx
+
+theorem dvd_sub_all {d x y : PTm n} (hxy : Γ ⊢[PRAAx] dvd d (x + y)) (hy : Γ ⊢[PRAAx] dvd d y) :
+    Γ ⊢[PRAAx] dvd d x :=
+  (rem_add_of_dvd x hy).eqSymm.eqTrans hxy
+
+theorem dvd_mul_all {d x : PTm n} (c : PTm n) (hx : Γ ⊢[PRAAx] dvd d x) :
+    Γ ⊢[PRAAx] dvd d (x * c) :=
+  dvd_of_multiple ((congrMul (factor_of_dvd hx) (.eqRefl c)).eqTrans (mul_assoc _ _ _))
+
+/-- Divisibility is transitive, zero divisors included. -/
+theorem dvd_trans_all {k : ℕ} {Γ : List (Fm PTm k)} {d e z : PTm k}
+    (h₁ : Γ ⊢[PRAAx] dvd d e) (h₂ : Γ ⊢[PRAAx] dvd e z) : Γ ⊢[PRAAx] dvd d z :=
+  dvd_congr (factor_of_dvd h₂).eqSymm (dvd_mul_all _ h₁)
+
+/-! ## Successor divisors -/
+
+theorem dvd_of_eq {d' x w : PTm n} (h : Γ ⊢[PRAAx] x ≐ succ d' * w) : Γ ⊢[PRAAx] dvd (succ d') x :=
+  dvd_of_multiple h
+
+theorem eq_of_dvd {d' x : PTm n} (h : Γ ⊢[PRAAx] dvd (succ d') x) :
+    Γ ⊢[PRAAx] x ≐ succ d' * quo x (succ d') := factor_of_dvd h
+
+theorem dvd_zero (d' : PTm n) : Γ ⊢[PRAAx] dvd (succ d') zero := rem_zero _
+
+theorem dvd_self (d' : PTm n) : Γ ⊢[PRAAx] dvd (succ d') (succ d') := dvd_refl (succ d')
+
+theorem dvd_add {d' x y : PTm n} (hx : Γ ⊢[PRAAx] dvd (succ d') x) (hy : Γ ⊢[PRAAx] dvd (succ d') y) :
+    Γ ⊢[PRAAx] dvd (succ d') (x + y) := dvd_add_all hx hy
+
+theorem dvd_mul {d' x : PTm n} (c : PTm n) (hx : Γ ⊢[PRAAx] dvd (succ d') x) :
+    Γ ⊢[PRAAx] dvd (succ d') (x * c) := dvd_mul_all c hx
 
 /-- Cancellation of a positive factor in `≤`. -/
 theorem mul_le_cancel {d' a b : PTm n} (h : Γ ⊢[PRAAx] le (succ d' * a) (succ d' * b)) :
@@ -89,16 +115,7 @@ theorem mul_eq_cancel_at {d c a b : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ c)
 
 /-- `d ∣ x + y` and `d ∣ y` give `d ∣ x`. -/
 theorem dvd_sub {d' x y : PTm n} (hxy : Γ ⊢[PRAAx] dvd (succ d') (x + y))
-    (hy : Γ ⊢[PRAAx] dvd (succ d') y) : Γ ⊢[PRAAx] dvd (succ d') x := by
-  have e₁ := eq_of_dvd hxy
-  have e₂ := eq_of_dvd hy
-  -- d t ≤ d s, so t ≤ s, and x = d (s − t).
-  have hle : Γ ⊢[PRAAx] le (quo y (succ d')) (quo (x + y) (succ d')) := by
-    refine mul_le_cancel (le_congr e₂ e₁ (le_add_left _ _))
-  refine dvd_of_eq (w := monus (quo (x + y) (succ d')) (quo y (succ d'))) ?_
-  refine add_right_cancel (c := y) ?_
-  refine withEq e₁ fun f₁ => withEq e₂ fun f₂ => withEq (eq_add_of_le hle) fun f₃ => ?_
-  ipra_lc f₁ - f₂ + (Groth.ι (Q.mk Γ d') + 1) * f₃
+    (hy : Γ ⊢[PRAAx] dvd (succ d') y) : Γ ⊢[PRAAx] dvd (succ d') x := dvd_sub_all hxy hy
 
 /-! ## The Euclidean algorithm -/
 

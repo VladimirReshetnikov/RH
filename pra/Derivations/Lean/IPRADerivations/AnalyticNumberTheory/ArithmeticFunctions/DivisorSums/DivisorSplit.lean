@@ -1,4 +1,4 @@
-import IPRADerivations.DiophantineNumberTheory.GcdList
+import IPRADerivations.DiophantineNumberTheory.Coprime
 import IPRADerivations.Foundations.BoundedReflection
 import IPRADerivations.Core.BinderTactics
 
@@ -34,15 +34,12 @@ alias mul_cancel := LeanProofs.IPRA.Common.mul_cancel_eq
 /-- A divisor of a positive number is positive. -/
 theorem pos_of_dvd {a m : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (h : Γ ⊢[PRAAx] dvd a m) :
     Γ ⊢[PRAAx] a ≐ succ (pred a) :=
-  .orE (zero_or_succ a)
-    (succ_ne_zero' _ (hm.wk.eqSymm.eqTrans ((rem_by_zero m).eqSymm.eqTrans
-      ((congrAp2 remF (.eqRefl _) Prf.hyp0).eqSymm.eqTrans h.wk))))
-    Prf.hyp0
+  pos_of_eq_mul hm ((factor_of_dvd h).eqTrans (mul_comm _ _))
 
 /-! ## Existence and uniqueness of the factorization -/
 
 /-- A divisor `d ≥ 1` of `mN` is `gcd(d, m) · (d / gcd(d, m))` with the factors dividing `m` and `N`. -/
-theorem split_exists {d m N : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (hc : Γ ⊢[PRAAx] gcd m N ≐ one)
+theorem split_exists {d m N : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (_hc : Γ ⊢[PRAAx] gcd m N ≐ one)
     (h : Γ ⊢[PRAAx] dvd d (m * N)) :
     (Γ ⊢[PRAAx] dvd (gcd d m) m) ∧ (Γ ⊢[PRAAx] dvd (quo d (gcd d m)) N) ∧
       (Γ ⊢[PRAAx] d ≐ gcd d m * quo d (gcd d m)) :=

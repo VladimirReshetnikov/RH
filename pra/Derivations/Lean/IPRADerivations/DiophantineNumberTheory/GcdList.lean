@@ -1,4 +1,4 @@
-import IPRADerivations.DiophantineNumberTheory.Coprime
+import IPRADerivations.Core.EuclidLemma
 import IPRADerivations.Core.BoundedSums
 
 /-!
@@ -20,25 +20,14 @@ The gcd of the entries `f(0, x), …, f(N − 1, x)` of a vector body `f`, by th
 
 namespace LeanProofs.IPRA.DiophantineNumberTheory.GcdList
 
-open_ipra exports
+open_ipra
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}
 
 /-! ## Division by zero and divisibility with zero -/
 
-/-- `x mod 0 = x`. -/
-theorem rem_by_zero (z : PTm k) : Γ ⊢[PRAAx] rem z zero ≐ z := by
-  have hall : Γ ⊢[PRAAx] Fm.all (rem (var 0 : PTm (k + 1)) zero ≐ var 0) := by
-    ipra_qfind (trivial) [subst_ap2]
-    · exact rem_zero _
-    · have ih : ((rem (var 0 : PTm (k + 1)) zero ≐ var 0) :: Γ.map Fm.shift) ⊢[PRAAx] rem (var 0) zero ≐ var 0 :=
-        Prf.hyp0
-      have e0 : ((rem (var 0 : PTm (k + 1)) zero ≐ var 0) :: Γ.map Fm.shift) ⊢[PRAAx]
-          eqb (succ (rem (var 0) zero)) zero ≐ zero :=
-        eqb_of_ne (.impI (succ_ne_zero Prf.hyp0))
-      exact (Prf.andE₂ (Division.div_mod_succ_no_carry (z := var 0) e0)).eqTrans (congrSucc ih)
-  have h := Prf.allE z hall
-  simpa only [Fm.subst_eq, subst_ap2, Syn.subst_var, Syn.inst_zero, ConciseIPRA.PTm.subst_zero] using h
+export LeanProofs.IPRA.Division (rem_by_zero)
+export LeanProofs.IPRA (dvd_trans_all)
 
 /-- `0 ∣ x` forces `x = 0`. -/
 theorem zero_dvd {x : PTm k} (h : Γ ⊢[PRAAx] dvd zero x) : Γ ⊢[PRAAx] x ≐ zero :=
@@ -56,19 +45,6 @@ theorem gcd_dvd_all (a b : PTm k) : Γ ⊢[PRAAx] dvd (gcd a b) a ⋏ dvd (gcd a
   have hb := Gcd.eq_zero_right hg
   exact .andI (dvd_congr_left hg.eqSymm (dvd_congr ha.eqSymm dvd_zero_zero))
     (dvd_congr_left hg.eqSymm (dvd_congr hb.eqSymm dvd_zero_zero))
-
-/-- Divisibility is transitive, zero divisors included. -/
-theorem dvd_trans_all {d e z : PTm k} (h₁ : Γ ⊢[PRAAx] dvd d e) (h₂ : Γ ⊢[PRAAx] dvd e z) : Γ ⊢[PRAAx] dvd d z := by
-  refine .orE (zero_or_succ e) ?_ ?_
-  · have he : ((e ≐ zero) :: Γ) ⊢[PRAAx] e ≐ zero := Prf.hyp0
-    have hz := zero_dvd (dvd_congr_left he h₂.wk)
-    exact dvd_congr hz.eqSymm (dvd_zero_any _)
-  · have he : ((e ≐ succ (pred e)) :: Γ) ⊢[PRAAx] e ≐ succ (pred e) := Prf.hyp0
-    refine .orE (zero_or_succ d) ?_ ?_
-    · have hd : ((d ≐ zero) :: (e ≐ succ (pred e)) :: Γ) ⊢[PRAAx] d ≐ zero := Prf.hyp0
-      have he0 := zero_dvd (dvd_congr_left hd h₁.wk.wk)
-      exact succ_ne_zero' _ (he.wk.eqSymm.eqTrans he0)
-    · exact dvd_trans' Prf.hyp0 he.wk h₁.wk.wk h₂.wk.wk
 
 /-! ## The recursion -/
 
@@ -96,25 +72,11 @@ theorem gv_step_dvd (f : PTm 2) (N x : PTm k) : Γ ⊢[PRAAx] dvd (gv f (succ N)
 
 /-- `G(M + D) ∣ G(M)`. -/
 theorem gv_dvd_prefix (f : PTm 2) (M D x : PTm k) : Γ ⊢[PRAAx] dvd (gv f (M + D) x) (gv f M x) := by
-  have hall : Γ ⊢[PRAAx] Fm.all (dvd (gv f (Syn.shift M + var 0) (Syn.shift x)) (gv f (Syn.shift M) (Syn.shift x))) := by
-    ipra_qfind (trivial) [subst_ap2]
-    · exact dvd_congr_left (congrAp2 _ (add_zero _) (.eqRefl _)).eqSymm
-        (dvd_congr (.eqRefl _) (by
-          refine .orE (zero_or_succ (gv f M x)) ?_ ?_
-          · exact dvd_congr_left Prf.hyp0.eqSymm (dvd_congr Prf.hyp0.eqSymm dvd_zero_zero)
-          · exact dvd_congr_left Prf.hyp0.eqSymm (dvd_congr Prf.hyp0.eqSymm (dvd_self _))))
-    · have ih : ((dvd (gv f (Syn.shift M + var 0) (Syn.shift x)) (gv f (Syn.shift M) (Syn.shift x))) ::
-          Γ.map Fm.shift) ⊢[PRAAx] dvd (gv f (Syn.shift M + var 0) (Syn.shift x)) (gv f (Syn.shift M) (Syn.shift x)) :=
-        Prf.hyp0
-      have st := gv_step_dvd (Γ := (dvd (gv f (Syn.shift M + var 0) (Syn.shift x)) (gv f (Syn.shift M) (Syn.shift x))) ::
-          Γ.map Fm.shift) f (Syn.shift M + var 0) (Syn.shift x)
-      have es : ((dvd (gv f (Syn.shift M + var 0) (Syn.shift x)) (gv f (Syn.shift M) (Syn.shift x))) ::
-          Γ.map Fm.shift) ⊢[PRAAx] gv f (Syn.shift M + succ (var 0)) (Syn.shift x) ≐
-            gv f (succ (Syn.shift M + var 0)) (Syn.shift x) := congrAp2 _ (by ipra_ring) (.eqRefl _)
-      exact dvd_trans_all (dvd_congr_left es.eqSymm st) ih
-  have h := Prf.allE D hall
-  simpa only [Fm.subst_eq, subst_ap2, PTm.subst_add, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift,
-    ConciseIPRA.PTm.subst_zero] using h
+  ipra_qfind_at D with
+    (dvd (gv f (Syn.shift M + var 0) (Syn.shift x)) (gv f (Syn.shift M) (Syn.shift x)))
+  · exact dvd_congr_left (congrAp2 (gvF f) (add_zero M) (.eqRefl x)).eqSymm (dvd_refl _)
+  · exact dvd_congr_left (congrAp2 (gvF f) (add_succ _ _) (.eqRefl _)).eqSymm
+      (dvd_trans_all (gv_step_dvd f _ _) Prf.hyp0)
 
 /-- `G(N)` divides `f(i)` for `i < N`. -/
 theorem gv_dvd (f : PTm 2) {i N x : PTm k} (h : Γ ⊢[PRAAx] lt i N) : Γ ⊢[PRAAx] dvd (gv f N x) (inst2 f i x) := by
@@ -139,4 +101,4 @@ theorem gv_eq_zero (f : PTm 2) {i N x : PTm k} (h0 : Γ ⊢[PRAAx] gv f N x ≐ 
 
 end LeanProofs.IPRA.DiophantineNumberTheory.GcdList
 
-export_ipra DiophantineNumberTheory.GcdList (gv_greatest gv_succ gv_zero rem_by_zero)
+export_ipra DiophantineNumberTheory.GcdList (gv_greatest gv_succ gv_zero)

@@ -1,3 +1,4 @@
+import IPRADerivations.DiophantineNumberTheory.GcdList
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.DivisorSums.DivisorFactor
 
 /-!
@@ -21,7 +22,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi totBody)
 open LeanProofs.IPRA.AnalyticNumberTheory.SumPhi (dpB inst2_dp sum_phi_at)
 open LeanProofs.IPRA.AnalyticNumberTheory.MobiusBounds (sum_ext shift_pos)
 open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (congrEqb')
-open LeanProofs.IPRA.DiophantineNumberTheory.GcdList (gcd_dvd_all dvd_trans_all)
+open LeanProofs.IPRA.DiophantineNumberTheory.GcdList (gcd_dvd_all)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

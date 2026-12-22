@@ -1,3 +1,4 @@
+import IPRADerivations.DiophantineNumberTheory.Coprime
 import IPRADerivations.DiophantineNumberTheory.GcdList
 import IPRADerivations.Core.OrderCertificates
 import IPRADerivations.Core.BoundedSums

@@ -7,7 +7,10 @@ For a divisor `K`, the remainder and the quotient are defined by recursion on th
 dividend:
 `rem 0 K = 0`, `rem (z + 1) K = (rem z K + 1) (1 ∸ eqb (rem z K + 1) K)`, and
 `quo 0 K = 0`, `quo (z + 1) K = quo z K + eqb (rem z K + 1) K`.
-Derived, for `K ≥ 1` (written `K = S K'`):
+`Division.rem_by_zero` proves `rem z 0 = z`. The reconstruction
+`x = d * quo x d + rem x d` (`div_mod_eq`) therefore holds for every divisor.
+
+For `K ≥ 1` (written `K = S K'`):
 
 * `div_mod`: `z = K quo z + rem z` and `rem z < K`, by induction on `z`;
 * `euclid_unique`: `Kq + r = Kq' + r'` with `r, r' < K` gives `q = q'` and `r = r'`;
@@ -78,6 +81,13 @@ theorem div_mod_succ_carry {z K : PTm n} (h : Γ ⊢[PRAAx] eqb (succ (rem z K))
     ((rem_succ z K).eqTrans ((congrMul (.eqRefl _)
       ((congrMonus (.eqRefl _) h).eqTrans (monus_self one))).eqTrans (mul_zero _)))
 
+/-- The remainder modulo zero is the dividend, since the carry bit stays zero. -/
+theorem rem_by_zero {k : ℕ} {Γ : List (Fm PTm k)} (z : PTm k) : Γ ⊢[PRAAx] rem z zero ≐ z := by
+  ipra_qfind_at z with (rem (var 0) zero ≐ var 0)
+  · exact rem_zero _
+  · exact (div_mod_succ_no_carry (z := var 0) (K := zero)
+      (eqb_of_ne (.impI (succ_ne_zero Prf.hyp0)))).andE₂.eqTrans (congrSucc Prf.hyp0)
+
 end Division
 
 /-- `0 < S K'`. -/
@@ -134,6 +144,12 @@ theorem div_mod_at {x y c : PTm n} (hy : Γ ⊢[PRAAx] y ≐ succ c) :
   have hr : Γ ⊢[PRAAx] rem x (succ c) ≐ rem x y := congrAp2 remF (.eqRefl _) hy.eqSymm
   refine .andI ((Prf.andE₁ d).eqTrans (congrAdd (congrMul hy.eqSymm hq) hr)) ?_
   exact lt_congr hr hy.eqSymm (Prf.andE₂ d)
+
+/-- Quotient and remainder reconstruct the dividend for every divisor, including zero. -/
+theorem div_mod_eq (x d : PTm n) : Γ ⊢[PRAAx] x ≐ d * quo x d + rem x d := by
+  refine .orE (zero_or_succ d) ?_ (div_mod_at (x := x) (y := d) (c := pred d) Prf.hyp0).andE₁
+  exact ((congrAdd (mul_eq_zero_of_left (b := quo x d) Prf.hyp0) (congrAp2 remF (.eqRefl x) Prf.hyp0)).eqTrans
+    ((zero_add _).eqTrans (Division.rem_by_zero x))).eqSymm
 
 /-! ## Uniqueness -/
 
@@ -259,6 +275,11 @@ theorem div_mod_add_mul {x d c k : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ c) :
   refine div_mod_unique_at hd ?_ (Prf.andE₂ div)
   exact (congrAdd (Prf.andE₁ div) (.eqRefl _)).eqTrans (by apply deriveNat; ipra_simps; ring)
 
+/-- Adding a multiple of the divisor preserves the residue, even modulo zero. -/
+theorem rem_add_mul (x d k : PTm n) : Γ ⊢[PRAAx] rem (x + d * k) d ≐ rem x d := by
+  refine .orE (zero_or_succ d) ?_ (div_mod_add_mul (x := x) (d := d) (k := k) (c := pred d) Prf.hyp0).andE₂
+  exact congrAp2 remF ((congrAdd (.eqRefl x) (mul_eq_zero_of_left Prf.hyp0)).eqTrans (add_zero x)) (.eqRefl d)
+
 /-- A dividend below a positive divisor has quotient zero and is its own remainder. -/
 theorem div_mod_of_lt {x d c : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ c)
     (h : Γ ⊢[PRAAx] lt x d) : Γ ⊢[PRAAx] (quo x d ≐ zero) ⋏ (rem x d ≐ x) :=
@@ -284,3 +305,5 @@ theorem rem_idempotent {x d c : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ c) :
 end Division
 
 end LeanProofs.IPRA
+
+export_ipra Division (rem_by_zero)

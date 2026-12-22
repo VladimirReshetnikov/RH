@@ -28,13 +28,13 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-! ## Divisibility by positive terms -/
 
-theorem dvd_of_eq' {d x w : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (h : Γ ⊢[PRAAx] x ≐ d * w) :
+theorem dvd_of_eq' {d x w : PTm n} (_hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (h : Γ ⊢[PRAAx] x ≐ d * w) :
     Γ ⊢[PRAAx] dvd d x :=
-  dvd_congr_left hd.eqSymm (dvd_of_eq (h.eqTrans (congrMul hd (.eqRefl _))))
+  dvd_of_multiple h
 
-theorem eq_of_dvd' {d x : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (h : Γ ⊢[PRAAx] dvd d x) :
+theorem eq_of_dvd' {d x : PTm n} (_hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (h : Γ ⊢[PRAAx] dvd d x) :
     Γ ⊢[PRAAx] x ≐ d * quo x d :=
-  (eq_of_dvd (dvd_congr_left hd h)).eqTrans (congrMul hd.eqSymm (congrAp2 quoF (.eqRefl _) hd.eqSymm))
+  factor_of_dvd h
 
 theorem dvd_le' {d x : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (h : Γ ⊢[PRAAx] dvd d x)
     (hx : Γ ⊢[PRAAx] x ≐ succ (pred x)) : Γ ⊢[PRAAx] le d x :=
@@ -47,10 +47,9 @@ theorem gcd_greatest' {a b d : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (
 theorem gcd_dvd' {a b : PTm n} (ha : Γ ⊢[PRAAx] a ≐ succ (pred a)) :
     Γ ⊢[PRAAx] dvd (gcd a b) a ⋏ dvd (gcd a b) b := gcd_dvd_at (gcd_pos ha)
 
-theorem dvd_trans' {d e z : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (he : Γ ⊢[PRAAx] e ≐ succ (pred e))
-    (h₁ : Γ ⊢[PRAAx] dvd d e) (h₂ : Γ ⊢[PRAAx] dvd e z) : Γ ⊢[PRAAx] dvd d z := by
-  refine dvd_of_eq' hd (w := quo e d * quo z e) ?_
-  ipra_lc natEq (eq_of_dvd' he h₂) + Groth.ι (IPRA.Q.mk Γ (quo z e)) * natEq (eq_of_dvd' hd h₁)
+theorem dvd_trans' {d e z : PTm n} (_hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (_he : Γ ⊢[PRAAx] e ≐ succ (pred e))
+    (h₁ : Γ ⊢[PRAAx] dvd d e) (h₂ : Γ ⊢[PRAAx] dvd e z) : Γ ⊢[PRAAx] dvd d z :=
+  dvd_trans_all h₁ h₂
 
 alias one_le_of_pos := Common.one_le_of_pos
 
@@ -58,20 +57,20 @@ theorem eq_one_of_dvd_one {e : PTm n} (he : Γ ⊢[PRAAx] e ≐ succ (pred e)) (
     Γ ⊢[PRAAx] e ≐ one :=
   le_antisymm (dvd_le' he h (congrSucc (pred_succ zero).eqSymm)) (one_le_of_pos he)
 
-theorem dvd_self' {d : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) : Γ ⊢[PRAAx] dvd d d :=
-  dvd_of_eq' hd (w := one) ((mul_comm _ _).eqTrans (one_mul _)).eqSymm
+theorem dvd_self' {d : PTm n} (_hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) : Γ ⊢[PRAAx] dvd d d :=
+  dvd_refl d
 
-theorem dvd_add' {d x y : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (hx : Γ ⊢[PRAAx] dvd d x)
+theorem dvd_add' {d x y : PTm n} (_hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (hx : Γ ⊢[PRAAx] dvd d x)
     (hy : Γ ⊢[PRAAx] dvd d y) : Γ ⊢[PRAAx] dvd d (x + y) :=
-  dvd_congr_left hd.eqSymm (dvd_add (dvd_congr_left hd hx) (dvd_congr_left hd hy))
+  dvd_add_all hx hy
 
-theorem dvd_sub' {d x y : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (hxy : Γ ⊢[PRAAx] dvd d (x + y))
+theorem dvd_sub' {d x y : PTm n} (_hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (hxy : Γ ⊢[PRAAx] dvd d (x + y))
     (hy : Γ ⊢[PRAAx] dvd d y) : Γ ⊢[PRAAx] dvd d x :=
-  dvd_congr_left hd.eqSymm (dvd_sub (dvd_congr_left hd hxy) (dvd_congr_left hd hy))
+  dvd_sub_all hxy hy
 
-theorem dvd_mul' {d x : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (c : PTm n) (hx : Γ ⊢[PRAAx] dvd d x) :
+theorem dvd_mul' {d x : PTm n} (_hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (c : PTm n) (hx : Γ ⊢[PRAAx] dvd d x) :
     Γ ⊢[PRAAx] dvd d (x * c) :=
-  dvd_congr_left hd.eqSymm (dvd_mul c (dvd_congr_left hd hx))
+  dvd_mul_all c hx
 
 /-! ## Gauss's lemma -/
 
