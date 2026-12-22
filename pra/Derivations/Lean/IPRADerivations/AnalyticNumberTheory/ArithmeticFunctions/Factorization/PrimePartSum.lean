@@ -2,7 +2,7 @@ import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.Va
 import IPRADerivations.Core.InductTactics
 import IPRADerivations.Core.SubstCommand
 import IPRADerivations.Core.EvalTactics
-import IPRADerivations.Core.AlgebraTactics
+import IPRADerivations.Core.OrderCertificates
 
 /-!
 # A uniform upper bound for the sum of the p-parts of consecutive integers
@@ -18,8 +18,7 @@ set_option maxHeartbeats 850000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.PrimePartSum
 
 open_ipra exports
-open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_le')
-open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val pw_val_pos val_dvd cof_eq)
+open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val pw_val_pos cof_eq)
 open LeanProofs.IPRA.Division (mul_quo_le quo_mono quo_lt_of_lt_mul)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {p N H k : PTm n}
@@ -40,11 +39,9 @@ theorem total_succ (p N : PTm n) :
   simpa [total,inst2,body] using (sum_succ' (Γ := Γ) body N p)
 
 theorem val_lt (hp : Γ ⊢[PRAAx] le two p) (hN : Γ ⊢[PRAAx] le one N)
-    (small : Γ ⊢[PRAAx] lt N (pw p H)) : Γ ⊢[PRAAx] lt (val p N) H := by
-  ipra_cases (lt_or_le (val p N) H) as [ok,bad] with [hp,hN,small]
-  · exact ok
-  · have e := dvd_le' (pw_val_pos hp) val_dvd (Common.pos_of_one_le hN)
-    exact le_lt_absurd _ (le_trans (pw_le_pw_exp (le_trans Common.one_le_two hp) bad) e) small
+    (small : Γ ⊢[PRAAx] lt N (pw p H)) : Γ ⊢[PRAAx] lt (val p N) H :=
+  let _ := hp
+  Valuation.val_lt_of_not_dvd (Common.not_dvd_of_lt hN small)
 
 private def block (p k N : PTm n) := pw p k * quo N (pw p k)
 ipra_subst block [pw,quo,subst_ap2]

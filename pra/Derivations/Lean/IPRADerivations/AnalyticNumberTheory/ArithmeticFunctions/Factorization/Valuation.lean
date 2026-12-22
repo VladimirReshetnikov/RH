@@ -12,6 +12,7 @@ Reusable infrastructure for the factorization-based results of
   The power `p^v` divides `m` (`val_dvd`). For `p ≥ 2` and `m > 0`, we have
   `v < m` (`val_lt`), `p^(v+1) ∤ m` (`val_not_dvd`) and a cofactor
   `m = p^v m′` with `p ∤ m′` (`cof_eq`, `cof_not_dvd`).
+* A power that fails to divide the input gives a strict upper bound (`val_lt_of_not_dvd`).
 * `exact_of_dvd_not_dvd` determines the valuation from divisibility by one
   power and failure of divisibility by the next.
 * the prime indicator `isP q = sg(q − 1) · [lpf q = q]`, with `isP q = 1 ⟺ prime q`
@@ -137,6 +138,11 @@ theorem divides_prime_complement (ℓ Q M : PTm n)
   let _ := mPos
   dvd_primeComplement ℓLarge divides cop
 
+/-- For any base, the power selected by the valuation is at most the positive input. -/
+theorem pw_val_le (p : PTm n) {m : PTm n} (hm : Γ ⊢[PRAAx] le one m) :
+    Γ ⊢[PRAAx] le (pw p (val p m)) m :=
+  dvd_le_of_pos val_dvd (Common.pos_of_one_le hm)
+
 /-- A positive input strictly bounds its valuation in every base at least two. -/
 theorem val_lt {p m : PTm n} (hp : Γ ⊢[PRAAx] le two p) (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) :
     Γ ⊢[PRAAx] lt (val p m) m :=
@@ -152,6 +158,16 @@ theorem dvd_of_exponent_le {p m e : PTm n} (h : Γ ⊢[PRAAx] le e (val p m)) :
     Γ ⊢[PRAAx] dvd (pw p e) m :=
   dvd_trans_all (Common.pw_dvd_of_le p h) val_dvd
 
+/-- If `pᵉ ∤ m` then `v_p(m) < e`, with no restrictions on the base or input. -/
+theorem val_lt_of_not_dvd {p m e : PTm n} (hn : Γ ⊢[PRAAx] neg (dvd (pw p e) m)) :
+    Γ ⊢[PRAAx] lt (val p m) e :=
+  .orE (lt_or_le (val p m) e) Prf.hyp0 (.botE _ (.impE hn.wk (dvd_of_exponent_le Prf.hyp0)))
+
+/-- Failure at the next power gives an inclusive upper bound. -/
+theorem val_le_of_not_dvd {p m e : PTm n} (hn : Γ ⊢[PRAAx] neg (dvd (pw p (succ e)) m)) :
+    Γ ⊢[PRAAx] le (val p m) e :=
+  Order.le_of_lt_succ (val_lt_of_not_dvd hn)
+
 /-- For positive inputs, every dividing power has exponent at most the valuation. -/
 theorem exponent_le_of_dvd {p m e : PTm n} (hp : Γ ⊢[PRAAx] le two p) (hm : Γ ⊢[PRAAx] m ≐ succ (pred m))
     (h : Γ ⊢[PRAAx] dvd (pw p e) m) : Γ ⊢[PRAAx] le e (val p m) := by
@@ -166,9 +182,7 @@ theorem exact_of_dvd_not_dvd {p m e : PTm n} (hp : Γ ⊢[PRAAx] le two p)
   have hm : Γ ⊢[PRAAx] m ≐ succ (pred m) := by
     refine .orE (zero_or_succ m) ?_ Prf.hyp0
     exact .botE _ (.impE hn.wk (dvd_congr Prf.hyp0.eqSymm (rem_zero _)))
-  refine .andI hm (le_antisymm ?_ (exponent_le_of_dvd hp hm hd))
-  refine .orE (lt_or_le e (val p m)) ?_ Prf.hyp0
-  exact .botE _ (.impE hn.wk (dvd_of_exponent_le Prf.hyp0))
+  exact .andI hm (le_antisymm (val_le_of_not_dvd hn) (exponent_le_of_dvd hp hm hd))
 
 /-- Divisibility by `p` forces its valuation to be positive. -/
 theorem val_eq_succ_pred_of_dvd {p m : PTm n} (hp : Γ ⊢[PRAAx] le two p)

@@ -12,8 +12,7 @@ set_option maxHeartbeats 1400000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.LogWeight
 
 open_ipra
-open LeanProofs.IPRA.DiophantineNumberTheory.Coprime
-open Valuation (val)
+open Valuation (val pw_val_le)
 open ValuationMul (p_pos)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -70,10 +69,6 @@ private theorem square_gap (p t : PTm n) (h3 : Γ ⊢[PRAAx] le (succ two) p)
   · refine le_lt_absurd _ (mul_le_mul_right (pred p) lo) ?_
     ipra_le! with [h,h3,p_pos hp]
 
-private theorem raw_val_le (p x : PTm n) (hp : Γ ⊢[PRAAx] le two p)
-    (hx : Γ ⊢[PRAAx] le one x) : Γ ⊢[PRAAx] le (pw p (val p x)) x :=
-  dvd_le' (Valuation.pw_val_pos hp) Valuation.val_dvd (Common.pos_of_one_le hx)
-
 theorem ramified_outer_high (p l : PTm n) (h3 : Γ ⊢[PRAAx] le (succ two) p)
     (hv : Γ ⊢[PRAAx] le two (val p (two + l * pred p))) :
     Γ ⊢[PRAAx] le ((two+two)*val p (two + l * pred p)) l := by
@@ -81,7 +76,7 @@ theorem ramified_outer_high (p l : PTm n) (h3 : Γ ⊢[PRAAx] le (succ two) p)
   have hp := le_of_lt h3
   have hj : Γ ⊢[PRAAx] le one j := le_trans Common.one_le_two (le_add_right _ _)
   ipra_cases (lt_or_eq_of_le hv) as [hi,eq] with [h3,hp,hj]
-  · exact cost _ _ _ h3 hi (raw_val_le p _ hp hj)
+  · exact cost _ _ _ h3 hi (pw_val_le p hj)
   have pos := Common.one_le_of_pos (Valuation.cof_eq_succ_pred hp (Common.pos_of_one_le hj))
   have e := (Valuation.cof_eq (m := j) hp).eqTrans
     (congrMul (congrAp2 powF eq.eqSymm (.eqRefl p)) (.eqRefl _))
@@ -100,7 +95,7 @@ theorem ramified_outer_high (p l : PTm n) (h3 : Γ ⊢[PRAAx] le (succ two) p)
 theorem ramified_inner_high (p r : PTm n) (h3 : Γ ⊢[PRAAx] le (succ two) p)
     (hu : Γ ⊢[PRAAx] le (succ two) (val p (one + r * pred p))) :
     Γ ⊢[PRAAx] le ((two+two)*val p (one + r * pred p)) r :=
-  cost _ _ _ h3 hu (le_trans (raw_val_le p _ (le_of_lt h3) (le_add_right _ _))
+  cost _ _ _ h3 hu (le_trans (pw_val_le p (le_add_right _ _))
     (add_le_add_right _ Common.one_le_two))
 
 theorem ramified_inner_strong (p r : PTm n) (h3 : Γ ⊢[PRAAx] le (succ two) p)
@@ -113,7 +108,7 @@ theorem ramified_inner_strong (p r : PTm n) (h3 : Γ ⊢[PRAAx] le (succ two) p)
   ipra_cases (lt_or_eq_of_le lo) as [tiny,eq] with [h3,hp,hr]
   · ipra_le! with [tiny,hr]
   have h := le_congr ((congrAp2 powF eq (.eqRefl p)).eqTrans (square_period p hp))
-    (.eqRefl _) (raw_val_le p k hp (le_add_right _ _))
+    (.eqRefl _) (pw_val_le p (m := k) (le_add_right _ _))
   have hd := period_pos p hp
   have g := mul_le_mul_right (pred p) (Common.succ_le_succ h3)
   ipra_rw [eq]

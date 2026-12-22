@@ -25,11 +25,9 @@ theorem gcd_power_dvd_of_val (p h x b : PTm n) (hp : Γ ⊢[PRAAx] prime p)
 
 theorem val_le_of_small (p x a : PTm n) (hp : Γ ⊢[PRAAx] le two p)
     (hx : Γ ⊢[PRAAx] le one x) (small : Γ ⊢[PRAAx] lt x (pw p (succ a))) :
-    Γ ⊢[PRAAx] le (val p x) a := by
-  clear hp
-  refine .orE (lt_or_le a (val p x)) ?_ Prf.hyp0
-  exact le_lt_absurd _ (dvd_le_of_pos (Valuation.dvd_of_exponent_le Prf.hyp0)
-    (Common.pos_of_one_le hx.wk)) small.wk
+    Γ ⊢[PRAAx] le (val p x) a :=
+  let _ := hp
+  Valuation.val_le_of_not_dvd (Common.not_dvd_of_lt hx small)
 
 theorem period_succ (p : PTm n) (hp : Γ ⊢[PRAAx] le two p) :
     Γ ⊢[PRAAx] succ (pred (pw p two)) ≐ p*p :=
