@@ -59,7 +59,7 @@ theorem total_range (f : PR 2) (H x : PTm n) (hH : Γ ⊢[PRAAx] le one H) :
   ipra_enter with [positive := hH] using [subst_le, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
   simpa only [Syn.shift, subst_pairT] using
     lt_congr (totalBody_at f (var 0) (Syn.shift H) (Syn.shift x)).eqSymm (.eqRefl _)
-      (rem_lt' (positive_successor positive) (ap2 f (var 0) (Syn.shift x)))
+      (div_mod_at (x := ap2 f (var 0) (Syn.shift x)) (positive_successor positive)).andE₂
 
 /-- The actual bounded searches on the totalized color program. -/
 def first (f : PR 2) (H x : PTm n) : PTm n := Pigeonhole.phpI (totalBody f) H (pairT H x)
@@ -82,8 +82,8 @@ def pairSearch (f : PR 2) (H x : PTm n) : PTm n := pairT (first f H x) (second f
 theorem remainder_original (f : PR 2) (H x i : PTm n) (hH : Γ ⊢[PRAAx] le one H)
     (hr : Γ ⊢[PRAAx] lt (ap2 f i x) H) :
     Γ ⊢[PRAAx] rem (ap2 f i x) H ≐ ap2 f i x :=
-  rem_eq' (positive_successor hH)
-    (((congrAdd (mul_zero H) (.eqRefl _)).eqTrans (zero_add _)).eqSymm) hr
+  (div_mod_unique_at (positive_successor hH)
+    (((congrAdd (mul_zero H) (.eqRefl _)).eqTrans (zero_add _)).eqSymm) hr).andE₂
 
 /-- Totalization preserves every original color in the supplied finite prefix. -/
 theorem prefix_preserved (f : PR 2) (H x i : PTm n) (hH : Γ ⊢[PRAAx] le one H)
@@ -175,7 +175,7 @@ theorem total_color_closed (f : PR 2) :
         (lt (ap3 (totalColorF f) (var 0) (var 1) (var 2)) (var 1) ⋏
           (lt (ap2 f (var 0) (var 2)) (var 1) ⟶
             (ap3 (totalColorF f) (var 0) (var 1) (var 2) ≐ ap2 f (var 0) (var 2))))) :=
-  closeUniv 3 (.impI (.andI (lt_congr (totalColor_at f _ _ _).eqSymm (.eqRefl _) (rem_lt' (positive_successor Prf.hyp0) _))
+  closeUniv 3 (.impI (.andI (lt_congr (totalColor_at f _ _ _).eqSymm (.eqRefl _) (div_mod_at (positive_successor Prf.hyp0)).andE₂)
     (.impI ((totalColor_at f _ _ _).eqTrans (remainder_original f _ _ _ Prf.hyp1 Prf.hyp0)))))
 
 /-! ## Literal source specialization to an actual finite sequence code -/

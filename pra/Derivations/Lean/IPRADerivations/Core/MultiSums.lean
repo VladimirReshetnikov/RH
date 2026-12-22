@@ -106,6 +106,40 @@ theorem sum2_congr_bounded (f g : PTm 3) (p q p' q' N : PTm n)
   · refine (sum2_succ f _ _ _).eqTrans (.eqTrans ?_ (sum2_succ g _ _ _).eqSymm)
     exact congrAdd Prf.hyp1 h.atBoundedStep
 
+namespace MultiSums
+
+/-- A body over `(y, a, n)` as a body over `(y, ⟨a, n⟩)`. -/
+def lift3 (b : PTm 3) : PTm 2 := Syn.subst ![var 0, fstT (var 1), sndT (var 1)] b
+
+theorem inst2_lift3 (b : PTm 3) (y x : PTm n) : inst2 (lift3 b) y x = inst3 b y (fstT x) (sndT x) := by
+  simp only [inst2, inst3, lift3, Syn.subst_subst]
+  congr 1; funext k; fin_cases k <;> simp
+
+theorem at_pair (b : PTm 3) (y a N : PTm n) : Γ ⊢[PRAAx] inst2 (lift3 b) y (pairT a N) ≐ inst3 b y a N := by
+  rw [inst2_lift3]; exact congrInst3 b (.eqRefl _) (fst_pair _ _) (snd_pair _ _)
+
+/-- A two-parameter sum whose terms vanish below the bound is zero. -/
+theorem sum2_zero_of_bounded (f : PTm 3) {N p q : PTm n}
+    (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶ (inst3 f (var 0) (Syn.shift p) (Syn.shift q) ≐ zero))) :
+    Γ ⊢[PRAAx] ap3 (sum2F f) N p q ≐ zero := by
+  ipra_qfind_upto N with (ap3 (sum2F f) (var 0) (Syn.shift p) (Syn.shift q) ≐ zero)
+  · exact sum2_zero f p q
+  · exact (sum2_succ f _ _ _).eqTrans ((congrAdd Prf.hyp1 h.atBoundedStep).eqTrans (add_zero _))
+
+/-- A product of `N` factors bounded by `B` is bounded by `B^N`. -/
+theorem prod2_le_pow_of_bounded (f : PTm 3) (p q N B : PTm n)
+    (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
+      le (inst3 f (var 0) (Syn.shift p) (Syn.shift q)) (Syn.shift B))) :
+    Γ ⊢[PRAAx] le (ap3 (prod2F f) N p q) (pw B N) := by
+  ipra_qfind_upto N with
+    (le (ap3 (prod2F f) (var 0) (Syn.shift p) (Syn.shift q)) (pw (Syn.shift B) (var 0)))
+    (le_QF _ _) [pw, subst_ap2]
+  · exact le_congr (prod2_zero f p q).eqSymm (pw_zero B).eqSymm (le_refl _)
+  · exact le_congr (prod2_succ f _ _ _).eqSymm (pw_succ _ _).eqSymm
+      (le_trans (mul_le_mul_right _ Prf.hyp1) (mul_le_mul_left _ h.atBoundedStep))
+
+end MultiSums
+
 /-- Evaluate a lifted body that ignores the middle parameter. -/
 theorem inst3_ignore_parameter (F : PTm 2) (i p x : PTm n) :
     inst3 (Syn.subst ![var 0, var 2] F) i p x = inst2 F i x := by

@@ -1,4 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.TotientCorollaries
+import IPRADerivations.Core.Permutation
+import IPRADerivations.Core.ProdLemmas
+import IPRADerivations.Core.Search
 
 /-!
 # The pigeonhole principle, with explicit search witnesses
@@ -11,9 +13,9 @@ For a body `σ(i, x)` with `σ(i, x) < K` for every `i`, the indices `0, …, K`
 `j₀ = μ j ≤ K. E(j) ≠ 0`, with `E(j) = #{i < j : σ(i) = σ(j)}`, and `i₀ = μ i < j₀. σ(i) = σ(j₀)`
 satisfy `i₀ < j₀ ≤ K` and `σ(i₀) = σ(j₀)`.
 
-If no `E(j)` were nonzero, every value count `c(v) = #{i ≤ K : σ(i) = v}` would be at most `1`
-(`count_le_one`: `E(M) = c_M(σ(M))`), while the counts add up to `K + 1`
-(`SumPhi.sum_fiber`), and `K` values counted at most once give at most `K`.
+If no `E(j)` were nonzero, each value would occur at most once among the first `K + 1`
+indices (`count_le_one`). Grouping the product of `K + 1` twos by value
+(`Permutation.fiber`) would then give `2^(K + 1) ≤ 2^K`.
 -/
 
 set_option linter.unusedSimpArgs false
@@ -21,12 +23,7 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Pigeonhole
 
 open LeanProofs.ConciseIPRA LeanProofs.IPRA
-open LeanProofs.IPRA.AnalyticNumberTheory.SumPhi (sum_fiber cB inst3_cB sum_ones)
-open LeanProofs.IPRA.AnalyticNumberTheory.Multiplicative (sum2_lift term_le_sum2)
-open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (eq_of_eqb_ne ne_of_eqb_zero)
-open LeanProofs.IPRA.AnalyticNumberTheory.TotientCorollaries (eqb_le_one)
-open LeanProofs.IPRA.AnalyticNumberTheory.Euler (lift3 inst2_lift3 at_pair)
-open LeanProofs.IPRA.AnalyticNumberTheory.EulerProduct (eq_of_viol)
+open LeanProofs.IPRA.MultiSums (lift3 at_pair prod2_le_pow_of_bounded sum2_zero_of_bounded)
 open Syn
 open scoped Fm
 open ConciseIPRA.PTm (app zero succ)
@@ -58,69 +55,46 @@ theorem count_le_one {M v x : PTm n}
     (hE : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift M) ⟶ (inst2 (EB S) (var 0) (Syn.shift x) ≐ zero))) :
     Γ ⊢[PRAAx] le (cnt S M v x) one := by
   let P := le (cnt S (var 0) (Syn.shift v) (Syn.shift x)) one
-  have atBound : Γ ⊢[PRAAx] P.subst (Syn.inst M) := by
-    refine qfIndUpTo M (le_QF _ _) ?_ ?_
-    · simp only [P, subst_le, subst_ap3, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift,
-        ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
-      exact le_congr (sum2_zero _ _ _).eqSymm (.eqRefl _) (zero_monus _)
-    · simp only [P, subst_le, subst_ap3, Syn.subst_var, Syn.repl_zero, subst_repl_shift,
-        ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
-      refine .impI ?_
-      let Δ := lt (var 0) (Syn.shift M) :: P :: Γ.map Fm.shift
-      have ih : Δ ⊢[PRAAx] P := Prf.hyp1
-      have hE0 := Prf.impE (hE.allOpen.wk.wk : Δ ⊢[PRAAx] _) Prf.hyp0
-      rw [inst2_E] at hE0
-      refine le_congr (cnt_succ _ _ _).eqSymm (.eqRefl _) ?_
-      refine .orE (eq_or_ne (inst2 S (var 0) (Syn.shift x)) (Syn.shift v)) ?_ ?_
-      · have c0 : ((inst2 S (var 0) (Syn.shift x) ≐ Syn.shift v) :: Δ) ⊢[PRAAx]
-            cnt S (var 0) (Syn.shift v) (Syn.shift x) ≐ zero :=
-          (congrAp3 _ (.eqRefl _) Prf.hyp0.eqSymm (.eqRefl _)).eqTrans hE0.wk
-        exact le_congr ((zero_add _).eqSymm.eqTrans (congrAdd c0.eqSymm (eqb_of_eq Prf.hyp0).eqSymm))
-          (.eqRefl _) (le_refl _)
-      · exact le_congr ((add_zero _).eqSymm.eqTrans (congrAdd (.eqRefl _) (eqb_of_ne Prf.hyp0).eqSymm))
-          (.eqRefl _) ih.wk
-  simpa [P] using atBound
-
-open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_up_shift')
+  ipra_qfind_upto M with P (le_QF _ _) only [P, cnt, subst_le, subst_ap3]
+  · exact le_congr (sum2_zero _ _ _).eqSymm (.eqRefl _) (zero_le one)
+  · have fresh := hE.atBoundedStep (P := P)
+    rw [inst2_E] at fresh
+    refine le_congr (cnt_succ _ _ _).eqSymm (.eqRefl _) ?_
+    refine .orE (eq_or_ne (inst2 S (var 0) (Syn.shift x)) (Syn.shift v)) ?_ ?_
+    · refine le_congr ?_ (.eqRefl _) (le_refl one)
+      refine (zero_add _).eqSymm.eqTrans (congrAdd ?_ (eqb_of_eq Prf.hyp0).eqSymm)
+      exact fresh.wk.eqSymm.eqTrans (congrAp3 _ (.eqRefl _) Prf.hyp0 (.eqRefl _))
+    · exact le_congr ((add_zero _).eqSymm.eqTrans (congrAdd (.eqRefl _) (eqb_of_ne Prf.hyp0).eqSymm))
+        (.eqRefl _) (Prf.hyp1 (φ := P)).wk
 
 /-- `∀ j < M. E(j) = 0`: no value repeats below `M`. -/
 def noRep (S : PTm 2) (M x : PTm n) : Fm PTm n :=
   Fm.all (lt (var 0) (Syn.shift M) ⟶ (inst2 (EB S) (var 0) (Syn.shift x) ≐ zero))
 
-ipra_subst noRep [subst_up_shift', Syn.up]
+ipra_subst noRep [Syn.subst_up_shift, Syn.up]
 
 theorem shift_noRep {M x : PTm n} (h : Γ ⊢[PRAAx] noRep S M x) :
     Γ.map Fm.shift ⊢[PRAAx] noRep S (Syn.shift M) (Syn.shift x) := by
-  have e := h.shift
-  simp only [Fm.shift, subst_noRep] at e
-  exact e
+  simpa only [Fm.shift, Syn.shift, subst_noRep] using h.shift
 
 theorem shift_le {a b : PTm n} (h : Γ ⊢[PRAAx] le a b) : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift a) (Syn.shift b) :=
   LeanProofs.IPRA.Order.shift_le h
 
-/-- The counts below `K + 1` add up to `K + 1`, but without a repetition they total at most `K`. -/
+/-- Without a repetition, each of the `K` fibers contributes at most two to the product. -/
 theorem no_rep_absurd {K x : PTm n} (hr : Γ ⊢[PRAAx] Permutation.rangeAll S K x)
     (hE : Γ ⊢[PRAAx] noRep S (succ K) x) : Γ ⊢[PRAAx] Fm.bot := by
-  have eFS : Permutation.FS (one : PTm 2) S = one := by simp [Permutation.FS]
-  have hf := sum_fiber (f := one) hr (succ K)
-  rw [eFS] at hf
-  have hs := (sum_ones (Γ := Γ) (succ K) x).eqSymm.eqTrans (hf.eqTrans (sum2_lift _ _ _ _))
-  have e₁ : ∀ {k : ℕ} (y z : PTm k), inst2 (one : PTm 2) y z = one := by intro k y z; simp [inst2]
-  have hE' := shift_noRep hE
-  have e : Syn.shift (succ K) = succ (Syn.shift K) := by simp [Syn.shift]
-  rw [e] at hE'
-  have hpt : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift K) ⟶
-      le (inst2 (lift3 (cB one S)) (var 0) (Syn.shift (pairT (succ K) x))) (inst2 (one : PTm 2) (var 0)
-        (Syn.shift (pairT (succ K) x)))) := by
-    refine .allImpI ?_
-    rw [AnalyticNumberTheory.Euler.shift_pair, inst2_lift3, e₁, inst3_cB, e₁, e]
-    have c := count_le_one (Γ := lt (var 0) (Syn.shift K) :: Γ.map Fm.shift) (v := var 0) hE'.wk
-    refine le_congr ?_ (.eqRefl _) c
-    refine .eqTrans ?_ (one_mul _).eqSymm
-    exact congrAp3 _ (fst_pair _ _).eqSymm (.eqRefl _) (snd_pair _ _).eqSymm
-  have hle := Analysis.PowerSums.sum_le (lift3 (cB one S)) one (pairT (succ K) x) K hpt
-  have hb := le_congr hs.eqSymm (sum_ones _ _) hle
-  exact not_succ_le_self K _ hb
+  have left : Γ ⊢[PRAAx] ap2 (prodF (Permutation.FS two S)) (succ K) x ≐ pw two (succ K) := by
+    refine prod_const_of _ _ _ _ (.allImpI ?_)
+    simp [Permutation.FS, inst2, Syn.shift]
+    exact .eqRefl _
+  have upper : Γ ⊢[PRAAx] le (ap3 (prod2F (Permutation.fB two S)) K (succ K) x) (pw two K) := by
+    refine prod2_le_pow_of_bounded _ _ _ _ _ (.allImpI ?_)
+    rw [Permutation.inst3_fB]
+    have c := count_le_one (Γ := lt (var 0) (Syn.shift K) :: Γ.map Fm.shift)
+      (v := var 0) (shift_noRep hE).wk
+    simpa [inst2, Syn.shift] using le_congr (.eqRefl _) (pw_one two) (pw_le_pw_exp Common.one_le_two c)
+  have bound := le_congr ((Permutation.fiber (F := two) hr (succ K)).eqSymm.eqTrans left) (.eqRefl _) upper
+  exact lt_irrefl _ _ (lt_of_lt_of_le (pw_lt_pw_exp (a := K) (le_refl two) (le_refl _)) bound)
 
 /-! ## The witnesses -/
 
@@ -143,15 +117,15 @@ theorem noRep_below {K x : PTm n} (h : Γ ⊢[PRAAx] le (succ K) (phpJ S K x)) :
       lt (var 0) (phpJ S (Syn.shift K) (Syn.shift x)) := le_trans Prf.hyp0 hle.wk
   have hne := Search.search_minimal (f := eqb (EB S) zero) hlt0
   rw [inst2_fJ] at hne
-  exact eq_of_eqb_ne hne
+  exact Common.eq_of_eqb_ne hne
 
 theorem phpJ_spec {K x : PTm n} (hr : Γ ⊢[PRAAx] Permutation.rangeAll S K x) :
     Γ ⊢[PRAAx] lt (phpJ S K x) (succ K) ⋏ neg (inst2 (EB S) (phpJ S K x) x ≐ zero) := by
   have sp := Search.search_spec (Γ := Γ) (f := eqb (EB S) zero) (succ K) zero x
   refine .orE (lt_or_le (phpJ S K x) (succ K)) ?_ ?_
-  · have f0 := Prf.impE (Prf.andE₁ (Prf.andE₂ sp)).wk Prf.hyp0
+  · have f0 := Prf.impE sp.andE₂.andE₁.wk Prf.hyp0
     rw [inst2_fJ] at f0
-    exact .andI Prf.hyp0 (ne_of_eqb_zero f0)
+    exact .andI Prf.hyp0 (Common.ne_of_eqb_zero f0)
   · exact .botE _ (no_rep_absurd hr.wk (noRep_below Prf.hyp0))
 
 /-- `[σ(i) ≠ σ(j)]`, over `0 = i`, `1 = j`, `2 = x`. -/
@@ -168,7 +142,7 @@ abbrev firstMatch (S : PTm 2) (J x : PTm n) : PTm n := Search.mu (lift3 (g3 S)) 
 
 theorem cnt_zero_of_none {J x : PTm n} (h : Γ ⊢[PRAAx] le J (firstMatch S J x)) :
     Γ ⊢[PRAAx] cnt S J (inst2 S J x) x ≐ zero := by
-  refine AnalyticNumberTheory.SumPhi.sum2_zero_of_bounded _ (.allImpI ?_)
+  refine sum2_zero_of_bounded _ (.allImpI ?_)
   have hle := shift_le h
   have e₂ : Syn.shift (firstMatch S J x) = firstMatch S (Syn.shift J) (Syn.shift x) := by simp [Syn.shift]
   have e₃ : Syn.shift (inst2 S J x) = inst2 S (Syn.shift J) (Syn.shift x) := by simp only [Syn.shift, subst_inst2]
@@ -180,9 +154,7 @@ theorem cnt_zero_of_none {J x : PTm n} (h : Γ ⊢[PRAAx] le J (firstMatch S J x
   have e := at_pair (g3 S) (var 0) (Syn.shift J) (Syn.shift x)
     (Γ := lt (var 0) (Syn.shift J) :: Γ.map Fm.shift)
   rw [inst3_g3] at e
-  refine .orE (eq_or_ne (inst2 S (var 0) (Syn.shift x)) (inst2 S (Syn.shift J) (Syn.shift x))) ?_ (eqb_of_ne Prf.hyp0)
-  refine .botE _ (.impE hne.wk (e.wk.eqTrans ?_))
-  exact (congrMonus (.eqRefl _) (eqb_of_eq Prf.hyp0)).eqTrans ((succ_monus_succ _ _).eqTrans (monus_zero _))
+  exact eqb_of_ne (.impI (.impE hne.wk (e.wk.eqTrans (Common.eqb_compl_zero_of_eq Prf.hyp0))))
 
 theorem firstMatch_spec {J x : PTm n} (hne : Γ ⊢[PRAAx] neg (cnt S J (inst2 S J x) x ≐ zero)) :
     Γ ⊢[PRAAx] lt (firstMatch S J x) J ⋏ (inst2 S (firstMatch S J x) x ≐ inst2 S J x) := by
@@ -190,10 +162,10 @@ theorem firstMatch_spec {J x : PTm n} (hne : Γ ⊢[PRAAx] neg (cnt S J (inst2 S
     refine .orE (lt_or_le (firstMatch S J x) J) Prf.hyp0 ?_
     exact .botE _ (.impE hne.wk (cnt_zero_of_none Prf.hyp0))
   have sp := Search.search_spec (Γ := Γ) (f := lift3 (g3 S)) J zero (pairT J x)
-  have f0 := Prf.impE (Prf.andE₁ (Prf.andE₂ sp)) hlt
+  have f0 := Prf.impE sp.andE₂.andE₁ hlt
   have e := (at_pair (g3 S) (firstMatch S J x) J x (Γ := Γ)).eqSymm.eqTrans f0
   rw [inst3_g3] at e
-  exact .andI hlt (eq_of_viol e)
+  exact .andI hlt (Common.eq_of_eqb_compl_zero e)
 
 /-- `i₀`. -/
 abbrev phpI (S : PTm 2) (K x : PTm n) : PTm n := firstMatch S (phpJ S K x) x
@@ -203,10 +175,9 @@ theorem pigeonhole {K x : PTm n} (hr : Γ ⊢[PRAAx] Permutation.rangeAll S K x)
     Γ ⊢[PRAAx] lt (phpI S K x) (phpJ S K x) ⋏
       (le (phpJ S K x) K ⋏ (inst2 S (phpI S K x) x ≐ inst2 S (phpJ S K x) x)) := by
   have hj := phpJ_spec hr
-  have hJK : Γ ⊢[PRAAx] le (phpJ S K x) K := (succ_monus_succ _ _).eqSymm.eqTrans (Prf.andE₁ hj)
-  have hE := Prf.andE₂ hj
+  have hE := hj.andE₂
   rw [inst2_E] at hE
   have fm := firstMatch_spec hE
-  exact .andI (Prf.andE₁ fm) (.andI hJK (Prf.andE₂ fm))
+  exact .andI fm.andE₁ (.andI (Order.le_of_lt_succ hj.andE₁) fm.andE₂)
 
 end LeanProofs.IPRA.Pigeonhole

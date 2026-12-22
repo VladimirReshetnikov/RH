@@ -46,12 +46,7 @@ theorem pw_pos' {p : PTm n} (hp : Γ ⊢[PRAAx] p ≐ succ (pred p)) (k : PTm n)
 
 /-! ## Indicator facts -/
 
-theorem eq_of_eqb_ne {a b : PTm n} (h : Γ ⊢[PRAAx] neg (eqb a b ≐ zero)) : Γ ⊢[PRAAx] a ≐ b := by
-  refine .orE (eq_or_ne a b) Prf.hyp0 ?_
-  exact .botE _ (.impE h.wk (eqb_of_ne Prf.hyp0))
-
-theorem ne_of_eqb_zero {a b : PTm n} (h : Γ ⊢[PRAAx] eqb a b ≐ zero) : Γ ⊢[PRAAx] neg (a ≐ b) :=
-  .impI (succ_ne_zero' _ (a := zero) ((eqb_of_eq Prf.hyp0).eqSymm.eqTrans h.wk))
+export LeanProofs.IPRA.Common (eq_of_eqb_ne ne_of_eqb_zero)
 
 /-! ## The valuation -/
 
@@ -308,5 +303,6 @@ theorem phi_prime_power_product {p N : PTm n}
 
 end LeanProofs.IPRA.AnalyticNumberTheory.Valuation
 
-export_ipra AnalyticNumberTheory.Valuation (cof_eq cof_not_dvd eq_of_eqb_ne isP isP_01 isP_of_prime lpf_congr lt_pw
+export_ipra Common (eq_of_eqb_ne)
+export_ipra AnalyticNumberTheory.Valuation (cof_eq cof_not_dvd isP isP_01 isP_of_prime lpf_congr lt_pw
   prime_congr prime_of_isP pw_pos' val_dvd val_not_dvd)

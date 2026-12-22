@@ -22,7 +22,6 @@ witnesses (`Core/Pigeonhole`) returns `I < J ≤ p` with equal labels.
 namespace LeanProofs.IPRA.DiophantineNumberTheory.FourSquaresSeed
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.Totatives (sg_lt sg_le)
 open LeanProofs.IPRA.DiophantineNumberTheory.ModularCertificate (rem_add_mul rem_add_congr shift_pos)
 open LeanProofs.IPRA.Pigeonhole (phpI phpJ pigeonhole)
 open LeanProofs.IPRA.Signum (sg)
@@ -108,14 +107,14 @@ theorem lab1 {S M1 a b : PTm k} (s1 : Γ ⊢[PRAAx] S ≐ one) (m0 : Γ ⊢[PRAA
 theorem seed_low {i p : PTm k} (h : Γ ⊢[PRAAx] le i (half p)) :
     Γ ⊢[PRAAx] inst2 seedB i p ≐ rem (i * i) p := by
   rw [seed_at]
-  have s0 : Γ ⊢[PRAAx] sg (monus i (half p)) ≐ zero := sg_le h
+  have s0 : Γ ⊢[PRAAx] sg (monus i (half p)) ≐ zero := (Common.congrSg h).eqTrans Signum.sg_zero
   exact lab0 s0 ((congrMonus (.eqRefl (one : PTm k)) s0).eqTrans (monus_zero one))
 
 /-- An index of the second list: the label is `(p − 1)(j² + 1) mod p`. -/
 theorem seed_high {i p : PTm k} (h : Γ ⊢[PRAAx] lt (half p) i) :
     Γ ⊢[PRAAx] inst2 seedB i p ≐ rem (pred p * (jv i p * jv i p + one)) p := by
   rw [seed_at]
-  have s1 : Γ ⊢[PRAAx] sg (monus i (half p)) ≐ one := sg_lt h
+  have s1 : Γ ⊢[PRAAx] sg (monus i (half p)) ≐ one := Common.sg_of_one_le (Common.one_le_monus_of_lt _ _ h)
   exact lab1 s1 ((congrMonus (.eqRefl (one : PTm k)) s1).eqTrans (monus_self one))
 
 theorem seed_range {p : PTm k} (hp1 : Γ ⊢[PRAAx] p ≐ succ (pred p)) :
@@ -123,8 +122,8 @@ theorem seed_range {p : PTm k} (hp1 : Γ ⊢[PRAAx] p ≐ succ (pred p)) :
   refine .allI ?_
   have hp' := shift_pos hp1
   refine .orE (lt_or_le (half (Syn.shift p)) (var 0)) ?_ ?_
-  · exact lt_congr (seed_high Prf.hyp0).eqSymm (.eqRefl _) (rem_lt' hp'.wk _)
-  · exact lt_congr (seed_low Prf.hyp0).eqSymm (.eqRefl _) (rem_lt' hp'.wk _)
+  · exact lt_congr (seed_high Prf.hyp0).eqSymm (.eqRefl _) (div_mod_at hp'.wk).andE₂
+  · exact lt_congr (seed_low Prf.hyp0).eqSymm (.eqRefl _) (div_mod_at hp'.wk).andE₂
 
 /-! ## The seed -/
 

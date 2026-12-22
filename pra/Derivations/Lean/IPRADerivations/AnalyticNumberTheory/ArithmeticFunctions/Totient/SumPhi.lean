@@ -56,13 +56,7 @@ theorem prod2_pw_two (e : PTm 3) (N p q : PTm n) :
   exact factors.eqTrans ((prod_pw_two (lift3 e) N (pairT p q)).eqTrans
     (congrAp2 powF (sum2_eq_packed_sum e N p q).eqSymm (.eqRefl _)))
 
-/-- A two-parameter sum whose terms vanish below the bound is zero. -/
-theorem sum2_zero_of_bounded (f : PTm 3) {N p q : PTm n}
-    (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶ (inst3 f (var 0) (Syn.shift p) (Syn.shift q) ≐ zero))) :
-    Γ ⊢[PRAAx] ap3 (sum2F f) N p q ≐ zero := by
-  refine (sum2_eq_packed_sum f N p q).eqTrans (sum_zero_of_bounded _ _ _ (.allI (.impI ?_)))
-  rw [shift_pair]
-  exact (at_pair f _ _ _).eqTrans (.impE h.allOpen.wk Prf.hyp0)
+export LeanProofs.IPRA.MultiSums (sum2_zero_of_bounded)
 
 theorem sum_ones (N x : PTm n) : Γ ⊢[PRAAx] ap2 (sumF one) N x ≐ N :=
   sum_one_body N x

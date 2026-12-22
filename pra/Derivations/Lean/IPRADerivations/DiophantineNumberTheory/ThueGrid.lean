@@ -1,3 +1,4 @@
+import IPRADerivations.Core.OrderCertificates
 import IPRADerivations.Core.Pigeonhole
 import IPRADerivations.DiophantineNumberTheory.ModularCertificate
 import IPRADerivations.Foundations.BoundedReflection
@@ -217,7 +218,7 @@ theorem grid_squares {n t : PTm k} (hn : Γ ⊢[PRAAx] n ≐ succ (pred n))
   have hr : Γ ⊢[PRAAx] Permutation.rangeAll sgB n (pairT n t) := by
     refine .allI ?_
     rw [shift_pairT]
-    exact lt_congr (sg_at _ _ _).eqSymm (.eqRefl _) (rem_lt' (shift_pos hn) _)
+    exact lt_congr (sg_at _ _ _).eqSymm (.eqRefl _) (div_mod_at (shift_pos hn)).andE₂
   have ph := pigeonhole (S := sgB) hr
   have hIJ := Prf.andE₁ ph
   have hJ := Prf.andE₁ (Prf.andE₂ ph)

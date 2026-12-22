@@ -1,5 +1,4 @@
 import IPRADerivations.Core.MultiSums
-import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.Fermat
 
 /-!
 # Products over a permuted range
@@ -21,7 +20,6 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Permutation
 
 open LeanProofs.ConciseIPRA LeanProofs.IPRA
-open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_up_shift')
 open Syn
 open scoped Fm
 open ConciseIPRA.PTm (app zero succ)
@@ -97,27 +95,15 @@ theorem fiber_bounded {N M x : PTm n}
     (hr : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift M) ⟶
       lt (inst2 S (var 0) (Syn.shift x)) (Syn.shift N))) :
     Γ ⊢[PRAAx] ap2 (prodF (FS F S)) M x ≐ ap3 (prod2F (fB F S)) N M x := by
-  let P : Fm PTm (n + 1) :=
-    ap2 (prodF (FS F S)) (var 0) (Syn.shift x) ≐
-      ap3 (prod2F (fB F S)) (Syn.shift N) (var 0) (Syn.shift x)
-  have result : Γ ⊢[PRAAx] P.subst (Syn.inst M) := by
-    refine qfIndUpTo M trivial ?_ ?_
-    · simp only [P, Fm.subst_eq, subst_ap2, subst_ap3, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
-      refine (prod_zero _ _).eqTrans (prod2_one _ _ _ _ (.allImpI ?_)).eqSymm
-      rw [inst3_fB]
-      have e : Syn.shift (zero : PTm n) = zero := by simp [Syn.shift]
-      rw [e]
-      exact (congrAp2 powF (sum2_zero _ _ _) (.eqRefl _)).eqTrans (pw_zero _)
-    · simp only [P, Fm.subst_eq, subst_ap2, subst_ap3, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
-      refine .impI ((prod_succ _ _ _).eqTrans ?_)
-      have hσ : lt (var 0) (Syn.shift M) :: P :: Γ.map Fm.shift ⊢[PRAAx]
-          lt (inst2 S (var 0) (Syn.shift x)) (Syn.shift N) :=
-        hr.atBoundedStep
-      have e : Syn.subst ![var 0, Syn.shift x] (FS F S) = inst2 F (inst2 S (var 0) (Syn.shift x)) (Syn.shift x) :=
-        inst2_FS (var 0) (Syn.shift x)
-      rw [e]
-      exact (congrMul Prf.hyp1 (.eqRefl _)).eqTrans (fiber_step (F := F) (S := S) hσ).eqSymm
-  simpa only [P, Fm.subst_eq, subst_ap2, subst_ap3, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using result
+  ipra_qfind_upto M with
+    (ap2 (prodF (FS F S)) (var 0) (Syn.shift x) ≐
+      ap3 (prod2F (fB F S)) (Syn.shift N) (var 0) (Syn.shift x))
+  · refine (prod_zero _ _).eqTrans (prod2_one _ _ _ _ (.allImpI ?_)).eqSymm
+    rw [inst3_fB, show Syn.shift (zero : PTm n) = zero by simp [Syn.shift]]
+    exact (congrAp2 powF (sum2_zero _ _ _) (.eqRefl _)).eqTrans (pw_zero _)
+  · refine (prod_succ' _ _ _).eqTrans ?_
+    rw [inst2_FS]
+    exact (congrMul Prf.hyp1 (.eqRefl _)).eqTrans (fiber_step (F := F) (S := S) hr.atBoundedStep).eqSymm
 
 /-- The fiber identity with a global range hypothesis. -/
 theorem fiber {N x : PTm n} (hr : Γ ⊢[PRAAx] rangeAll S N x) (M : PTm n) :
@@ -143,9 +129,9 @@ def invAll (S τ : PTm 2) (N x : PTm n) : Fm PTm n :=
 def retAll (S τ : PTm 2) (N x : PTm n) : Fm PTm n :=
   Fm.all (lt (var 0) (Syn.shift N) ⟶ (inst2 τ (inst2 S (var 0) (Syn.shift x)) (Syn.shift x) ≐ var 0))
 
-ipra_subst invAll [subst_up_shift', Syn.up]
+ipra_subst invAll [Syn.subst_up_shift, Syn.up]
 
-ipra_subst retAll [subst_up_shift', Syn.up]
+ipra_subst retAll [Syn.subst_up_shift, Syn.up]
 
 theorem shift_invAll {S τ : PTm 2} {N x : PTm n} (h : Γ ⊢[PRAAx] invAll S τ N x) :
     Γ.map Fm.shift ⊢[PRAAx] invAll S τ (Syn.shift N) (Syn.shift x) := by

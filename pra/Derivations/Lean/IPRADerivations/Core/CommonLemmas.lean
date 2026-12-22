@@ -180,6 +180,13 @@ theorem congrSg {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) : Γ ⊢[PRAAx] sg a �
 theorem eqb_zero_or_one (a b : PTm n) : Γ ⊢[PRAAx] (eqb a b ≐ zero) ⋎ (eqb a b ≐ one) :=
   .orE (eq_or_ne a b) (.orI₂ (eqb_of_eq Prf.hyp0)) (.orI₁ (eqb_of_ne Prf.hyp0))
 
+theorem eq_of_eqb_ne {a b : PTm n} (h : Γ ⊢[PRAAx] neg (eqb a b ≐ zero)) : Γ ⊢[PRAAx] a ≐ b := by
+  refine .orE (eq_or_ne a b) Prf.hyp0 ?_
+  exact .botE _ (.impE h.wk (eqb_of_ne Prf.hyp0))
+
+theorem ne_of_eqb_zero {a b : PTm n} (h : Γ ⊢[PRAAx] eqb a b ≐ zero) : Γ ⊢[PRAAx] neg (a ≐ b) :=
+  .impI (succ_ne_zero' _ (a := zero) ((eqb_of_eq Prf.hyp0).eqSymm.eqTrans h.wk))
+
 theorem eqb_le_one (a b : PTm n) : Γ ⊢[PRAAx] le (eqb a b) one := monus_le_self _ _
 
 theorem eq_of_eqb {a b : PTm n} (h : Γ ⊢[PRAAx] eqb a b ≐ one) : Γ ⊢[PRAAx] a ≐ b :=

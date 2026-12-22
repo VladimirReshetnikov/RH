@@ -99,15 +99,7 @@ end Coprime
 
 /-! ## Bodies over `0 = y`, `1 = a`, `2 = n`, read from the pair `x = ⟨a, n⟩` -/
 
-/-- A body over `(y, a, n)` as a body over `(y, ⟨a, n⟩)`. -/
-def lift3 (b : PTm 3) : PTm 2 := Syn.subst ![var 0, fstT (var 1), sndT (var 1)] b
-
-theorem inst2_lift3 (b : PTm 3) (y x : PTm n) : inst2 (lift3 b) y x = inst3 b y (fstT x) (sndT x) := by
-  simp only [inst2, inst3, lift3, Syn.subst_subst]
-  congr 1; funext k; fin_cases k <;> simp
-
-theorem at_pair (b : PTm 3) (y a N : PTm n) : Γ ⊢[PRAAx] inst2 (lift3 b) y (pairT a N) ≐ inst3 b y a N := by
-  rw [inst2_lift3]; exact congrInst3 b (.eqRefl _) (fst_pair _ _) (snd_pair _ _)
+export LeanProofs.IPRA.MultiSums (lift3 inst2_lift3 at_pair)
 
 /-- `[gcd(y, n) = 1]`. -/
 abbrev e3 : PTm 3 := eqb (gcd (var 0) (var 2)) one
