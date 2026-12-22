@@ -124,6 +124,22 @@ refine ipra_chain le_trans [hab, ?_, hcd]
 The [regression tests](../Checks/LogicTacticsTests.lean) include nested
 chains and examples where the endpoints fail to match.
 
+## Applying the same function to equal arguments
+
+When `ha` proves `a ≐ a'` and `hb` proves `b ≐ b'`, the following
+line proves `f k a b ≐ f k a' b'` with the parameter `k` fixed.
+
+```lean
+ipra_congr_app (f k) [ha, hb]
+```
+
+Use `ipra_congr_app f [ha, hb]` for a function with no fixed prefix.
+An unchanged argument after the prefix still takes a slot, so use
+`.eqRefl b` if the second argument stays equal to `b`.
+For a repeated or reordered variable, give [`ipra_congr`](CongruenceTactic.lean)
+the template explicitly. The [examples](../Checks/CongruenceTacticTests.lean)
+show how to unfold a definition using `using [f]`.
+
 ## Combining signed equations
 
 Use [`ipra_zlc`](SignedLinearCombination.lean) when all the equations

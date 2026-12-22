@@ -176,7 +176,7 @@ theorem pair_distance_bound (d e : PR 3) (S S' T T' p a b : PTm n)
 
 theorem distanceTo_congr_point (d : PR 3) {z z' T p : PTm n} (h : Γ ⊢[PRAAx] z ≐ z') :
     Γ ⊢[PRAAx] distanceTo d z T p ≐ distanceTo d z' T p := by
-  ipra_congr (distanceTo d (var 0) (var 1) (var 2) : PTm 3) with [h, .eqRefl T, .eqRefl p]
+  ipra_congr_app (distanceTo d) [h, .eqRefl T, .eqRefl p]
 
 /-- Every actual product-list point receives its computed pair of neighbors. -/
 theorem product_point_bound (d e : PR 3) (S S' T T' p i : PTm n)

@@ -1414,9 +1414,9 @@ theorem valSum_lt_of_lt (f g : PTm 2) (m x y : PTm n) (hm : Γ ⊢[PRAAx] le one
     ipra_enter [hi] with [hpos] using [subst_valLT, subst_inst2]
     exact h.allOpen.wk.impE (lt_congr (.eqRefl _) hpos.eqSymm hi)
   have he : Γ ⊢[PRAAx] valSum f (succ (pred m)) x ≐ valSum f m x := by
-    ipra_congr (valSum f (var 0) (var 1) : PTm 2) with [hpos.eqSymm, .eqRefl x]
+    ipra_congr_app (valSum f) [hpos.eqSymm, .eqRefl x]
   have he' : Γ ⊢[PRAAx] valSum g (succ (pred m)) y ≐ valSum g m y := by
-    ipra_congr (valSum g (var 0) (var 1) : PTm 2) with [hpos.eqSymm, .eqRefl y]
+    ipra_congr_app (valSum g) [hpos.eqSymm, .eqRefl y]
   exact valLT_congr (valEq_of_eq he) (valEq_of_eq he')
     (valSum_lt_of_lt_succ f g (pred m) x y h')
 
@@ -1660,14 +1660,14 @@ theorem valSum_shift_split (f : PTm 2) (m1 m2 x : PTm n) :
       (valAdd (valSum f m1 x) (valSum (valShiftBody f) m2 (pairT m1 x))) := by
   ipra_induct m2 using [subst_valSum, subst_valAdd, subst_valEq, PTm.subst_add]
   · have h0 : Γ ⊢[PRAAx] valSum f (m1 + zero) x ≐ valSum f m1 x := by
-      ipra_congr (valSum f (var 0) (var 1) : PTm 2) with [add_zero m1, .eqRefl x]
+      ipra_congr_app (valSum f) [add_zero m1, .eqRefl x]
     exact valEq_trans (valEq_of_eq h0)
       (valEq_symm (valEq_trans (valAdd_congr (valEq_refl _) (valEq_of_eq (valSum_zero (valShiftBody f) (pairT m1 x))))
         (valAdd_zero_right _)))
   · ipra_step [ih] using [subst_valSum, subst_valAdd, subst_valEq, PTm.subst_add]
     ipra_scope k sh Δ shifting [m1, x]
     have hsucc : Δ ⊢[PRAAx] valSum f (m1' + succ k) x' ≐ valSum f (succ (m1' + k)) x' := by
-      ipra_congr (valSum f (var 0) (var 1) : PTm 2) with [add_succ m1' k, .eqRefl x']
+      ipra_congr_app (valSum f) [add_succ m1' k, .eqRefl x']
     have hbody : Δ ⊢[PRAAx] valEq (inst2 (valShiftBody f) k (pairT m1' x')) (inst2 f (m1' + k) x') :=
       valEq_of_eq (valShiftBody_eval f m1' k x')
     have h1 := valEq_trans (valEq_of_eq (hsucc.eqTrans (valSum_succ f (m1' + k) x')))
@@ -1827,7 +1827,7 @@ theorem valArgmin_lt (f : PTm 2) {m : PTm n} (x : PTm n) (hm : Γ ⊢[PRAAx] le 
     Γ ⊢[PRAAx] lt (valArgmin f m x) m := by
   have hpos := Common.pos_of_one_le hm
   have he : Γ ⊢[PRAAx] valArgmin f (succ (pred m)) x ≐ valArgmin f m x := by
-    ipra_congr (valArgmin f (var 0) (var 1) : PTm 2) with [hpos.eqSymm, .eqRefl x]
+    ipra_congr_app (valArgmin f) [hpos.eqSymm, .eqRefl x]
   exact lt_congr he hpos.eqSymm (valArgmin_lt_succ f (pred m) x)
 
 private theorem valArgmin_le_succ (f : PTm 2) (i k x : PTm n) :
@@ -1871,7 +1871,7 @@ theorem valArgmin_le (f : PTm 2) {i m : PTm n} (x : PTm n)
   have hm : Γ ⊢[PRAAx] le one m := lt_of_le_of_lt (zero_le i) hi
   have hpos := Common.pos_of_one_le hm
   have he : Γ ⊢[PRAAx] valArgmin f (succ (pred m)) x ≐ valArgmin f m x := by
-    ipra_congr (valArgmin f (var 0) (var 1) : PTm 2) with [hpos.eqSymm, .eqRefl x]
+    ipra_congr_app (valArgmin f) [hpos.eqSymm, .eqRefl x]
   exact valLE_congr (valEq_of_eq (congrInst2 f he (.eqRefl x))) (valEq_refl _)
     ((valArgmin_le_succ f i (pred m) x).impE (lt_congr (.eqRefl i) hpos hi))
 
@@ -1905,11 +1905,11 @@ theorem valArgmin_strict_before (f : PTm 2) {i m : PTm n} (x : PTm n)
   ipra_cases (zero_or_succ m) as [hm0, hms] with [hi]
   · have harg : ((m ≐ zero) :: Γ) ⊢[PRAAx] valArgmin f m x ≐ zero := by
       have hc : ((m ≐ zero) :: Γ) ⊢[PRAAx] valArgmin f m x ≐ valArgmin f zero x := by
-        ipra_congr (valArgmin f (var 0) (var 1) : PTm 2) with [hm0, .eqRefl x]
+        ipra_congr_app (valArgmin f) [hm0, .eqRefl x]
       exact hc.eqTrans (valArgmin_zero f x)
     exact .botE _ (lt_irrefl zero Fm.bot (lt_of_le_of_lt (zero_le i) (lt_congr (.eqRefl i) harg hi)))
   · have harg : ((m ≐ succ (pred m)) :: Γ) ⊢[PRAAx] valArgmin f m x ≐ valArgmin f (succ (pred m)) x := by
-      ipra_congr (valArgmin f (var 0) (var 1) : PTm 2) with [hms, .eqRefl x]
+      ipra_congr_app (valArgmin f) [hms, .eqRefl x]
     exact valLT_congr (valEq_of_eq (congrInst2 f harg.eqSymm (.eqRefl x))) (valEq_refl _)
       ((valArgmin_strict_before_succ f i (pred m) x).impE (lt_congr (.eqRefl i) harg hi))
 
@@ -1975,7 +1975,7 @@ theorem valArgmax_lt (f : PTm 2) {m : PTm n} (x : PTm n) (hm : Γ ⊢[PRAAx] le 
     Γ ⊢[PRAAx] lt (valArgmax f m x) m := by
   have hpos := Common.pos_of_one_le hm
   have he : Γ ⊢[PRAAx] valArgmax f (succ (pred m)) x ≐ valArgmax f m x := by
-    ipra_congr (valArgmax f (var 0) (var 1) : PTm 2) with [hpos.eqSymm, .eqRefl x]
+    ipra_congr_app (valArgmax f) [hpos.eqSymm, .eqRefl x]
   exact lt_congr he hpos.eqSymm (valArgmax_lt_succ f (pred m) x)
 
 private theorem valArgmax_ge_succ (f : PTm 2) (i k x : PTm n) :
@@ -2019,7 +2019,7 @@ theorem valArgmax_ge (f : PTm 2) {i m : PTm n} (x : PTm n)
   have hm : Γ ⊢[PRAAx] le one m := lt_of_le_of_lt (zero_le i) hi
   have hpos := Common.pos_of_one_le hm
   have he : Γ ⊢[PRAAx] valArgmax f (succ (pred m)) x ≐ valArgmax f m x := by
-    ipra_congr (valArgmax f (var 0) (var 1) : PTm 2) with [hpos.eqSymm, .eqRefl x]
+    ipra_congr_app (valArgmax f) [hpos.eqSymm, .eqRefl x]
   exact valLE_congr (valEq_refl _) (valEq_of_eq (congrInst2 f he (.eqRefl x)))
     ((valArgmax_ge_succ f i (pred m) x).impE (lt_congr (.eqRefl i) hpos hi))
 
@@ -2104,11 +2104,11 @@ theorem valFirstLE_of_sum_lt (f g : PTm 2) {m : PTm n} (x y : PTm n)
     ipra_cases (zero_or_succ m) as [hm0, hms] with [hlt]
     · have hf0 : ((m ≐ zero) :: Γ) ⊢[PRAAx] valSum f m x ≐ valZero := by
         have he : ((m ≐ zero) :: Γ) ⊢[PRAAx] valSum f m x ≐ valSum f zero x := by
-          ipra_congr (valSum f (var 0) (var 1) : PTm 2) with [hm0, .eqRefl x]
+          ipra_congr_app (valSum f) [hm0, .eqRefl x]
         exact he.eqTrans (valSum_zero f x)
       have hg0 : ((m ≐ zero) :: Γ) ⊢[PRAAx] valSum g m y ≐ valZero := by
         have he : ((m ≐ zero) :: Γ) ⊢[PRAAx] valSum g m y ≐ valSum g zero y := by
-          ipra_congr (valSum g (var 0) (var 1) : PTm 2) with [hm0, .eqRefl y]
+          ipra_congr_app (valSum g) [hm0, .eqRefl y]
         exact he.eqTrans (valSum_zero g y)
       have hbot := valLT_congr (valEq_of_eq hf0) (valEq_of_eq hg0) hlt
       exact .botE _ (valLE_and_valLT_absurd (valLE_refl valZero) hbot)

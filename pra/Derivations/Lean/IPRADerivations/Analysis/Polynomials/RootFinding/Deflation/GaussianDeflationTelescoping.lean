@@ -53,8 +53,8 @@ theorem residual_body_at (step : PR 3) (C N e f i : PTm n) :
   dsimp only [data]
   simp only [residualBody, inst2, subst_residual, subst_fstT, subst_sndT, Syn.subst_var,
     Matrix.cons_val_zero, Matrix.cons_val_one]
-  ipra_congr (residual step (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-    with [tail.fstE, fst_pair _ _, rest.fstE, rest.sndE, .eqRefl _] using [subst_residual]
+  ipra_congr_app (residual step)
+    [tail.fstE, fst_pair _ _, rest.fstE, rest.sndE, .eqRefl _] using [subst_residual]
 
 theorem residuals_length (step : PR 3) (C N e f : PTm n) :
     Γ ⊢[PRAAx] length (residuals step C N e f) ≐ N := sequence_length _ _ _

@@ -16,7 +16,8 @@ through the term or formula. For a function application, supply the equations in
 * `eqCongrPairs t v` is `Prf.eqCongr` for such a vector;
 * `eqSubstPairs φ v h` and `eqSubstPairs_of_eq` specialize `Prf.eqSubst` to such a vector;
 * `ipra_congr_app f [h₀, …, h_{k−1}]` builds the template `f (var 0) … (var (k − 1))` in
-  argument order. For repeated, reordered or nested variables, use an explicit template.
+  argument order. Put a fixed prefix of parameters in parentheses, as in `ipra_congr_app (f k) [ha, hb]`.
+  For repeated, reordered or nested variables, use an explicit template.
 * `ipra_congr t with [h₀, …, h_{k−1}]` closes a goal `Γ ⊢ s ≐ s'` whose sides are `t` at the left and right sides
   of the `hᵢ`, up to `simp` using `Matrix.cons_val` at any arity (the lemmas `subst_f` that push substitutions
   through defined terms are simp lemmas); `ipra_congr t with [h₀, …] using [l₁, …]` adds simp lemmas, for
@@ -114,11 +115,12 @@ macro_rules
             LeanProofs.IPRA.eqCongrPairs tm ![$pairs,*]))
 
 /-- `ipra_congr_app f [ha, hb]` abbreviates `ipra_congr (f (var 0) (var 1)) with [ha, hb]`.
-Supply one derivation per argument, in order, including `.eqRefl x` for an unchanged argument. -/
-syntax "ipra_congr_app " ident " [" term,+ "]" (" using " "[" Lean.Parser.Tactic.simpLemma,* "]")? : tactic
+Supply one derivation per argument, in order, including `.eqRefl x` for an unchanged argument.
+For fixed parameters such as a coefficient or a summand, use `ipra_congr_app (f k) [ha, hb]`. -/
+syntax "ipra_congr_app " term:max " [" term,+ "]" (" using " "[" Lean.Parser.Tactic.simpLemma,* "]")? : tactic
 
 macro_rules
-  | `(tactic| ipra_congr_app $f:ident [$hs,*] $[using [$ls,*]]?) => do
+  | `(tactic| ipra_congr_app $f:term [$hs,*] $[using [$ls,*]]?) => do
       let mut args : Array Lean.Term := #[]
       for i in [:hs.getElems.size] do
         let idx := Lean.Syntax.mkNumLit (toString i)

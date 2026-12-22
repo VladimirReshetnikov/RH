@@ -129,7 +129,7 @@ private theorem gvs_lt_trans {a b c : PTm n}
 private theorem congrInst2 (g : PTm 2) {a a' b b' : PTm n}
     (ha : Γ ⊢[PRAAx] a ≐ a') (hb : Γ ⊢[PRAAx] b ≐ b') :
     Γ ⊢[PRAAx] inst2 g a b ≐ inst2 g a' b' := by
-  ipra_congr (inst2 g (var 0) (var 1) : PTm 2) with [ha, hb]
+  ipra_congr_app (inst2 g) [ha, hb]
 
 private theorem congrValFin {a a' d d' : PTm n}
     (ha : Γ ⊢[PRAAx] a ≐ a') (hd : Γ ⊢[PRAAx] d ≐ d') :
@@ -362,7 +362,7 @@ def valArgminLast (g : PTm 2) (m y : PTm n) : PTm n :=
 private theorem congrValArgminLast (g : PTm 2) {k k' y y' : PTm n}
     (hk : Γ ⊢[PRAAx] k ≐ k') (hy : Γ ⊢[PRAAx] y ≐ y') :
     Γ ⊢[PRAAx] valArgminLast g k y ≐ valArgminLast g k' y' := by
-  ipra_congr (valArgminLast g (var 0) (var 1) : PTm 2) with [hk, hy]
+  ipra_congr_app (valArgminLast g) [hk, hy]
 
 theorem valArgminLast_zero (g : PTm 2) (y : PTm n) :
     Γ ⊢[PRAAx] valArgminLast g zero y ≐ zero := by
@@ -476,11 +476,11 @@ theorem valArgmin_le_valArgminLast (g : PTm 2) (m y : PTm n) :
   ipra_cases (zero_or_succ m) as [hm0, hms]
   · have h1 : ((m ≐ zero) :: Γ) ⊢[PRAAx] valArgmin g m y ≐ zero := by
       have he : ((m ≐ zero) :: Γ) ⊢[PRAAx] valArgmin g m y ≐ valArgmin g zero y := by
-        ipra_congr (valArgmin g (var 0) (var 1) : PTm 2) with [hm0, .eqRefl y]
+        ipra_congr_app (valArgmin g) [hm0, .eqRefl y]
       exact he.eqTrans (valArgmin_zero g y)
     have h2 : ((m ≐ zero) :: Γ) ⊢[PRAAx] valArgminLast g m y ≐ zero := by
       have he : ((m ≐ zero) :: Γ) ⊢[PRAAx] valArgminLast g m y ≐ valArgminLast g zero y := by
-        ipra_congr (valArgminLast g (var 0) (var 1) : PTm 2) with [hm0, .eqRefl y]
+        ipra_congr_app (valArgminLast g) [hm0, .eqRefl y]
       exact he.eqTrans (valArgminLast_zero g y)
     exact le_congr h1.eqSymm h2.eqSymm (le_refl zero)
   · have hm : ((m ≐ succ (pred m)) :: Γ) ⊢[PRAAx] le one m := Order.zero_lt_of_eq_succ hms
@@ -568,13 +568,13 @@ theorem gaussWeightBody_eval (f : PTm 2) (i x sNum sDen : PTm n) :
     (congrFst hs).eqTrans (fst_pair _ _)
   have hsd : Γ ⊢[PRAAx] sndT (sndT (pairT x (pairT sNum sDen))) ≐ sDen :=
     (congrSnd hs).eqTrans (snd_pair _ _)
-  ipra_congr (gaussWeight f (var 0) (var 1) (var 2) (var 3) : PTm 4) with [.eqRefl i, hx, hsn, hsd]
+  ipra_congr_app (gaussWeight f) [.eqRefl i, hx, hsn, hsd]
 
 theorem gaussWeight_congr (f : PTm 2) {i i' x x' sNum sNum' sDen sDen' : PTm n}
     (hi : Γ ⊢[PRAAx] i ≐ i') (hx : Γ ⊢[PRAAx] x ≐ x')
     (hn : Γ ⊢[PRAAx] sNum ≐ sNum') (hd : Γ ⊢[PRAAx] sDen ≐ sDen') :
     Γ ⊢[PRAAx] gaussWeight f i x sNum sDen ≐ gaussWeight f i' x' sNum' sDen' := by
-  ipra_congr (gaussWeight f (var 0) (var 1) (var 2) (var 3) : PTm 4) with [hi, hx, hn, hd]
+  ipra_congr_app (gaussWeight f) [hi, hx, hn, hd]
 
 theorem gaussMinIdx_lt (f : PTm 2) {m : PTm n} (x sNum sDen : PTm n)
     (hm : Γ ⊢[PRAAx] le one m) :
@@ -628,7 +628,7 @@ theorem gaussVal_one_le_of_isFin (f : PTm 2) {m : PTm n} (x sNum sDen : PTm n)
   ipra_cases (zero_or_succ m) as [hm0, hms] with [hfin]
   · have hinf : ((m ≐ zero) :: Γ) ⊢[PRAAx] gaussVal f m x sNum sDen ≐ valInf := by
       have he : ((m ≐ zero) :: Γ) ⊢[PRAAx] gaussVal f m x sNum sDen ≐ gaussVal f zero x sNum sDen := by
-        ipra_congr (gaussVal f (var 0) (var 1) (var 2) (var 3) : PTm 4) with [hm0, .eqRefl x, .eqRefl sNum, .eqRefl sDen]
+        ipra_congr_app (gaussVal f) [hm0, .eqRefl x, .eqRefl sNum, .eqRefl sDen]
       exact he.eqTrans (valMinOver_zero (gaussWeightBody f) (pairT x (pairT sNum sDen)))
     exact .botE _ (valIsFin_and_valIsInf_absurd hfin (gvs_valIsInf_of_eq_inf hinf))
   · exact Order.zero_lt_of_eq_succ hms
@@ -658,7 +658,7 @@ theorem gaussMinIdx_strict_before (f : PTm 2) {i m : PTm n} (x sNum sDen : PTm n
     ipra_cases (zero_or_succ m) as [hm0, hms] with [hi]
     · have harg0 : ((m ≐ zero) :: Γ) ⊢[PRAAx] gaussMinIdx f m x sNum sDen ≐ zero := by
         have he : ((m ≐ zero) :: Γ) ⊢[PRAAx] gaussMinIdx f m x sNum sDen ≐ gaussMinIdx f zero x sNum sDen := by
-          ipra_congr (gaussMinIdx f (var 0) (var 1) (var 2) (var 3) : PTm 4) with [hm0, .eqRefl x, .eqRefl sNum, .eqRefl sDen]
+          ipra_congr_app (gaussMinIdx f) [hm0, .eqRefl x, .eqRefl sNum, .eqRefl sDen]
         exact he.eqTrans (valArgmin_zero (gaussWeightBody f) (pairT x (pairT sNum sDen)))
       exact lt_zero_absurd _ (lt_congr (.eqRefl i) harg0 hi)
     · exact Order.zero_lt_of_eq_succ hms
@@ -1144,8 +1144,7 @@ theorem cauchyTermValBody_eval (f g : PTm 2) (i k m₁ m₂ x y : PTm n) :
   have hs3 := (congrSnd hs2).eqTrans (snd_pair m₂ (pairT x y))
   have hx := (congrFst hs3).eqTrans (fst_pair x y)
   have hy := (congrSnd hs3).eqTrans (snd_pair x y)
-  ipra_congr (cauchyTermVal f g (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : PTm 6)
-    with [.eqRefl i, hk, hm₁, hm₂, hx, hy]
+  ipra_congr_app (cauchyTermVal f g) [.eqRefl i, hk, hm₁, hm₂, hx, hy]
 
 theorem cauchyMin_le_term (f g : PTm 2) {a b m₁ m₂ : PTm n} (x y : PTm n)
     (ha : Γ ⊢[PRAAx] lt a m₁) (hb : Γ ⊢[PRAAx] lt b m₂) :
@@ -2690,7 +2689,7 @@ def zSum (f : PTm 2) (m x : PTm n) : PTm n :=
 private theorem congrZSum (f : PTm 2) {m m' x x' : PTm n}
     (hm : Γ ⊢[PRAAx] m ≐ m') (hx : Γ ⊢[PRAAx] x ≐ x') :
     Γ ⊢[PRAAx] zSum f m x ≐ zSum f m' x' := by
-  ipra_congr (zSum f (var 0) (var 1) : PTm 2) with [hm, hx]
+  ipra_congr_app (zSum f) [hm, hx]
 
 theorem zSum_zero (f : PTm 2) (x : PTm n) : Γ ⊢[PRAAx] zSum f zero x ≐ zCodeZero := by
   simpa [zSum, subst_zCodeZero] using rec2_zero (Γ := Γ) zCodeZero (zSumStep f) x
@@ -3155,8 +3154,7 @@ theorem zPolyCauchyTermBody_eval (f g : PTm 2) (i k m₁ m₂ x y : PTm n) :
   have hs3 := (congrSnd hs2).eqTrans (snd_pair m₂ (pairT x y))
   have hx := (congrFst hs3).eqTrans (fst_pair x y)
   have hy := (congrSnd hs3).eqTrans (snd_pair x y)
-  ipra_congr (zPolyCauchyTerm f g (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : PTm 6)
-    with [.eqRefl i, hk, hm₁, hm₂, hx, hy]
+  ipra_congr_app (zPolyCauchyTerm f g) [.eqRefl i, hk, hm₁, hm₂, hx, hy]
 
 theorem zPolyCauchyCoeffBody_eval (f g : PTm 2) (k m₁ m₂ x y : PTm n) :
     Γ ⊢[PRAAx] inst2 (zPolyCauchyCoeffBody f g) k (pairT m₁ (pairT m₂ (pairT x y))) ≐
@@ -3173,8 +3171,7 @@ theorem zPolyCauchyCoeffBody_eval (f g : PTm 2) (k m₁ m₂ x y : PTm n) :
   have hs2 := (congrSnd hs1).eqTrans (snd_pair m₂ (pairT x y))
   have hx := (congrFst hs2).eqTrans (fst_pair x y)
   have hy := (congrSnd hs2).eqTrans (snd_pair x y)
-  ipra_congr (zPolyCauchyCoeff f g (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-    with [.eqRefl k, hm₁, hm₂, hx, hy]
+  ipra_congr_app (zPolyCauchyCoeff f g) [.eqRefl k, hm₁, hm₂, hx, hy]
 
 private theorem zPolyCauchyTerm_padic_eq (f g : PTm 2) (i k m₁ m₂ p x y : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) :

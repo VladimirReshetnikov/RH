@@ -52,7 +52,7 @@ theorem ordered_finite_gap (body : PTm 2) (x N C a b : PTm n)
     Γ ⊢[PRAAx] distanceBounded (sum body b x) (sum body a x) C (N+a) := by
   let c := monus b a
   have read : Γ ⊢[PRAAx] sum body (a+c) x ≐ sum body b x := by
-    ipra_congr (sum body (var 0) (var 1) : PTm 2) with [(eq_add_of_le hab).eqSymm, .eqRefl _]
+    ipra_congr_app (sum body) [(eq_add_of_le hab).eqSymm, .eqRefl _]
   exact distance_congr read (.eqRefl _) (.eqRefl _) (.eqRefl _) (finite_gap_at body x N C a c h)
 
 theorem late_prefix_error (body : PTm 2) (x N C p r : PTm n)

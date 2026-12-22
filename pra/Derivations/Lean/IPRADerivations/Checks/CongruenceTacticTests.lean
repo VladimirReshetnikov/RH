@@ -317,6 +317,16 @@ private example {n : ℕ} {Γ : List (Fm PTm n)} (a b c : PTm n)
   fail_if_success ipra_congr_app manualF [.eqRefl c, h] using [subst_manualF]
   ipra_congr_app manualF [h, .eqRefl _] using [subst_manualF]
 
+private def weighted {n : ℕ} (k : ℕ) (x y : PTm n) := num k * x + y
+
+-- The parameter is fixed. It uses no slot, and changing it must fail.
+private example {n : ℕ} {Γ : List (Fm PTm n)} (k : ℕ) (a b c : PTm n)
+    (h : Γ ⊢[PRAAx] a ≐ b) :
+    Γ ⊢[PRAAx] weighted k a c ≐ weighted k b c := by
+  fail_if_success ipra_congr_app (weighted (k + 1)) [h, .eqRefl c] using [weighted]
+  fail_if_success ipra_congr_app (weighted k) [.eqRefl c, h] using [weighted]
+  ipra_congr_app (weighted k) [h, .eqRefl c] using [weighted]
+
 -- In the original syntax a single identifier can already name an entire template.
 private example {n : ℕ} {Γ : List (Fm PTm n)} (a b c : PTm n)
     (h : Γ ⊢[PRAAx] a ≐ b) :

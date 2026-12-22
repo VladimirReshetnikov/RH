@@ -96,7 +96,7 @@ theorem order_queries_congr (L U : PR 3) (X Y Z X' Y' Z' A B o x : PTm n)
 
 theorem center_query_congr (L U : PR 3) (p x : PTm n) {q r : PTm n} (e : Γ ⊢[PRAAx] q ≐ r) :
     Γ ⊢[PRAAx] center L U q p x ≐ center L U r p x := by
-  ipra_congr (center L U (var 0) (var 1) (var 2) : PTm 3) with [e, .eqRefl p, .eqRefl x]
+  ipra_congr_app (center L U) [e, .eqRefl p, .eqRefl x]
 
 theorem original_named_modulus (L U : PR 3) (W : PR 2) (a b u v k t o x : PTm n)
     (h : Γ ⊢[PRAAx] arguments a b u v) (hi : Γ ⊢[PRAAx] sourceInputs L U W a b u v o x)

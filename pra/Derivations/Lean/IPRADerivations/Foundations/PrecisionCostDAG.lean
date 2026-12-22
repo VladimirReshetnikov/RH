@@ -118,8 +118,7 @@ theorem row_succ (G Eta v : PTm n) : Γ ⊢[PRAAx]
   have fields : Γ ⊢[PRAAx] ap4 nextF (fstT (data G Eta)) (sndT (data G Eta)) v (row G Eta v) ≐
       ap4 nextF G Eta v (row G Eta v) := by
     dsimp only [data]
-    ipra_congr (ap4 nextF (var 0) (var 1) (var 2) (var 3) : PTm 4) with
-      [fst_pair G Eta, snd_pair G Eta, .eqRefl v, .eqRefl _]
+    ipra_congr_app (ap4 nextF) [fst_pair G Eta, snd_pair G Eta, .eqRefl v, .eqRefl _]
   exact step.eqTrans (append_congr (.eqRefl _) (singleton_congr (fields.eqTrans (next_at _ _ _ _))))
 
 theorem row_length (G Eta r : PTm n) : Γ ⊢[PRAAx] length (row G Eta r) ≐ r := by

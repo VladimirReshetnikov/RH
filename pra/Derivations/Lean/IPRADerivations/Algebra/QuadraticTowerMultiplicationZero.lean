@@ -62,7 +62,7 @@ theorem scalar_add_zero_zero : Γ ⊢[PRAAx]
 theorem sequence_congr (f : PTm 2) {N M x y : PTm n}
     (hN : Γ ⊢[PRAAx] N ≐ M) (hx : Γ ⊢[PRAAx] x ≐ y) : Γ ⊢[PRAAx]
     sequence f N x ≐ sequence f M y := by
-  ipra_congr (sequence f (var 0) (var 1) : PTm 2) with [hN, hx]
+  ipra_congr_app (sequence f) [hN, hx]
 
 theorem singleton_zero : Γ ⊢[PRAAx] singleton (zeroScalar : PTm n) ≐ zeroArray zero :=
   (sequence_equal (var 1) QuadraticTowerScalarArrays.zeroBody one zeroScalar zero (.allI (.impI (by

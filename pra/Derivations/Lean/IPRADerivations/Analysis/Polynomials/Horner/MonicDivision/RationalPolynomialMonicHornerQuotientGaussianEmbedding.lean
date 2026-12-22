@@ -56,7 +56,7 @@ theorem quotient_zero (F H m a c : PTm n) : Γ ⊢[PRAAx] quotient F H m a c zer
     one,ConciseIPRA.PTm.subst_zero,ConciseIPRA.PTm.subst_succ] at base
   have widthField : Γ ⊢[PRAAx] fields (data F H m a c) 3 ≐ a := by simpa using data_fields F H m a c 3
   have e : Γ ⊢[PRAAx] zeroRows one (fields (data F H m a c) 3) ≐ zeroRows one a := by
-    ipra_congr (zeroRows one (var 0) : PTm 1) with [widthField]
+    ipra_congr_app (zeroRows one) [widthField]
   exact base.eqTrans e
 
 theorem quotient_succ (F H m a c j : PTm n) : Γ ⊢[PRAAx]

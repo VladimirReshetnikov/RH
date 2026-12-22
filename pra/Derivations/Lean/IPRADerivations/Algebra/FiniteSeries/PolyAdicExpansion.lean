@@ -412,8 +412,8 @@ private theorem poly_adic_eval_body (f : PTm 2) (q F R S N G m x : PTm n) :
 theorem poly_adic_eval_congr (f : PTm 2) (q F R S N G : PTm n) {k k' x x' : PTm n}
     (hk : Γ ⊢[PRAAx] k ≐ k') (hx : Γ ⊢[PRAAx] x ≐ x') :
     Γ ⊢[PRAAx] polyAdicEval f q F R S N G k x ≐ polyAdicEval f q F R S N G k' x' := by
-  ipra_congr (polyAdicEval f (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7) : PTm 8)
-    with [.eqRefl q, .eqRefl F, .eqRefl R, .eqRefl S, .eqRefl N, .eqRefl G, hk, hx]
+  ipra_congr_app (polyAdicEval f)
+    [.eqRefl q, .eqRefl F, .eqRefl R, .eqRefl S, .eqRefl N, .eqRefl G, hk, hx]
 
 theorem poly_adic_eval_zero (f : PTm 2) (q F R S N G x : PTm n) :
     Γ ⊢[PRAAx] polyAdicEval f q F R S N G zero x ≐ jetZero q F N :=

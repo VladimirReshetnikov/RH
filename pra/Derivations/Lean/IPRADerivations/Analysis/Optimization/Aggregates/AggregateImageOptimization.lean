@@ -100,7 +100,7 @@ theorem pullback_at (S : PR 2) (f g : PR 3) (i s c x : PTm n) : Γ ⊢[PRAAx]
       toPR_eq (Γ := Γ) (pullbackBody S f g) ![i,pullbackData s c x]
   refine raw.eqTrans ?_
   dsimp only [pullbackData]
-  ipra_congr (pullbackValue S f g (var 0) (var 1) (var 2) (var 3) : PTm 4) with
+  ipra_congr_app (pullbackValue S f g)
     [.eqRefl i, fst_pair s (pairT c x), (snd_pair s (pairT c x)).fstE, (snd_pair s (pairT c x)).sndE]
 
 theorem image_length (S : PR 2) (f : PR 3) (s c x : PTm n) : Γ ⊢[PRAAx]

@@ -31,7 +31,7 @@ theorem repeat_at (b : PTm 2) (i p x : PTm n) :
     Γ ⊢[PRAAx] inst2 (repeatBody b) i (pairT p x) ≐ inst2 b p x := by
   change Γ ⊢[PRAAx] Syn.subst ![i,pairT p x] (repeatBody b) ≐ inst2 b p x
   simp only [repeatBody,subst_inst2,subst_fstT,subst_sndT,Syn.subst_var,Matrix.cons_val_one,Matrix.cons_val_zero]
-  ipra_congr (inst2 b (var 0) (var 1) : PTm 2) with [fst_pair p x,snd_pair p x] using [subst_inst2]
+  ipra_congr_app (inst2 b) [fst_pair p x,snd_pair p x] using [subst_inst2]
 
 theorem uniform_at (A : ZB) (P : PTm 1) (i p x : PTm n) :
     Γ ⊢[PRAAx] ZT.eq ((uniform A P).val i (pairT p x)) (ZT.ofNat (scalarAt P x)*A.val p x) := by

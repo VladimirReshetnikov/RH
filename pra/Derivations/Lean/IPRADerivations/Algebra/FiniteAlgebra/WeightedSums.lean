@@ -61,15 +61,13 @@ theorem weighted_basis_sum_at (w t : PTm 2) (D N x l : PTm k) (hl : Γ ⊢[PRAAx
   refine (sequence_decode (vectorBody w t) hl).eqTrans ?_
   simp only [vectorBody, inst2, subst_weightedCoordinate, subst_fstT, subst_sndT,
     Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  ipra_congr (weightedCoordinate w t (var 0) (var 1) (var 2) : PTm 3)
-    with [fst_pair N x, snd_pair N x, .eqRefl l]
+  ipra_congr_app (weightedCoordinate w t) [fst_pair N x, snd_pair N x, .eqRefl l]
 
 private theorem coordinate_body_at (w t : PTm 2) (x j l : PTm k) :
     Γ ⊢[PRAAx] inst2 (coordinateBody w t) j (pairT x l) ≐ weightedTerm w t x j l := by
   simp only [coordinateBody, inst2, subst_weightedTerm, subst_fstT, subst_sndT,
     Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  ipra_congr (weightedTerm w t (var 0) (var 1) (var 2) : PTm 3)
-    with [fst_pair x l, .eqRefl j, snd_pair x l]
+  ipra_congr_app (weightedTerm w t) [fst_pair x l, .eqRefl j, snd_pair x l]
 
 private theorem read_weighted_coordinate (w t : PTm 2) (N x l : PTm k) (e : Fin k → ℕ) :
     readGaussian (weightedCoordinate w t N x l) e =
