@@ -34,7 +34,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-! ## Maximum, minimum and the network -/
 
 /-- `max(a, b) = a + (b ∸ a)`. -/
-abbrev mx (a b : PTm n) : PTm n := a + monus b a
+abbrev mx (a b : PTm n) : PTm n := Foundations.RangeMaximum.maxT a b
 /-- `min(a, b) = a ∸ (a ∸ b)`. -/
 abbrev mn (a b : PTm n) : PTm n := monus a (monus a b)
 /-- The median-of-three compare-swap network. -/
@@ -46,10 +46,11 @@ theorem congrMx {a a' b b' : PTm n} (h₁ : Γ ⊢[PRAAx] a ≐ a') (h₂ : Γ �
 theorem congrMn {a a' b b' : PTm n} (h₁ : Γ ⊢[PRAAx] a ≐ a') (h₂ : Γ ⊢[PRAAx] b ≐ b') :
     Γ ⊢[PRAAx] mn a b ≐ mn a' b' := congrMonus h₁ (congrMonus h₁ h₂)
 
-theorem mx_le {a b : PTm n} (h : Γ ⊢[PRAAx] le a b) : Γ ⊢[PRAAx] mx a b ≐ b := (eq_add_of_le h).eqSymm
+theorem mx_le {a b : PTm n} (h : Γ ⊢[PRAAx] le a b) : Γ ⊢[PRAAx] mx a b ≐ b :=
+  Foundations.RangeMaximum.maxT_eq_right h
 
 theorem mx_ge {a b : PTm n} (h : Γ ⊢[PRAAx] le b a) : Γ ⊢[PRAAx] mx a b ≐ a :=
-  (congrAdd (.eqRefl _) h).eqTrans (add_zero _)
+  Foundations.RangeMaximum.maxT_eq_left h
 
 theorem mn_le {a b : PTm n} (h : Γ ⊢[PRAAx] le a b) : Γ ⊢[PRAAx] mn a b ≐ a :=
   (congrMonus (.eqRefl _) h).eqTrans (monus_zero _)

@@ -200,18 +200,16 @@ theorem rowBd_congr {R : Type*} [CommRing R] {P : R → Prop} {d : ℕ} {M M' : 
 /-! ## The maximum norm -/
 
 /-- `max(a, b) = a + (b ∸ a)`. -/
-def mx (a b : PTm n) : PTm n := a + monus b a
+def mx (a b : PTm n) : PTm n := Foundations.RangeMaximum.maxT a b
 
-theorem le_mx_left (a b : PTm n) : Γ ⊢[PRAAx] le a (mx a b) := le_add_right a _
+theorem le_mx_left (a b : PTm n) : Γ ⊢[PRAAx] le a (mx a b) :=
+  RangeMaximum.le_maxT_l _ _
 
 theorem le_mx_right (a b : PTm n) : Γ ⊢[PRAAx] le b (mx a b) :=
-  Common.le_add_monus b a
+  RangeMaximum.le_maxT_r _ _
 
-theorem mx_le {a b c : PTm n} (ha : Γ ⊢[PRAAx] le a c) (hb : Γ ⊢[PRAAx] le b c) : Γ ⊢[PRAAx] le (mx a b) c := by
-  refine .orE (le_total a b) ?_ ?_
-  · exact le_congr (eq_add_of_le Prf.hyp0) (.eqRefl c) hb.wk
-  · have z : (le b a :: Γ) ⊢[PRAAx] monus b a ≐ zero := Prf.hyp0
-    exact le_congr ((congrAdd (.eqRefl a) z).eqTrans (add_zero a)).eqSymm (.eqRefl c) ha.wk
+theorem mx_le {a b c : PTm n} (ha : Γ ⊢[PRAAx] le a c) (hb : Γ ⊢[PRAAx] le b c) : Γ ⊢[PRAAx] le (mx a b) c :=
+  RangeMaximum.maxT_le ha hb
 
 /-- The maximum of finitely many natural terms (`0` for none). -/
 def maxFin : {d : ℕ} → (Fin d → PTm n) → PTm n
@@ -242,12 +240,8 @@ theorem le_nrm {d : ℕ} (v : Fin d → ZT n) (i : Fin d) : Γ ⊢[PRAAx] le (ab
   le_maxFin (fun i => abs (v i)) i
 
 theorem mul_mx_le {σ a b c : PTm n} (ha : Γ ⊢[PRAAx] le (σ * a) c) (hb : Γ ⊢[PRAAx] le (σ * b) c) :
-    Γ ⊢[PRAAx] le (σ * mx a b) c := by
-  refine .orE (le_total a b) ?_ ?_
-  · exact le_congr (congrMul (.eqRefl σ) (eq_add_of_le Prf.hyp0)) (.eqRefl c) hb.wk
-  · have z : (le b a :: Γ) ⊢[PRAAx] monus b a ≐ zero := Prf.hyp0
-    exact le_congr (congrMul (.eqRefl σ) ((congrAdd (.eqRefl a) z).eqTrans (add_zero a)).eqSymm) (.eqRefl c)
-      ha.wk
+    Γ ⊢[PRAAx] le (σ * mx a b) c :=
+  le_congr (RangeMaximum.mul_maxT _ _ _).eqSymm (.eqRefl _) (RangeMaximum.maxT_le ha hb)
 
 theorem mul_maxFin_le : {d : ℕ} → {f : Fin d → PTm n} → {σ c : PTm n} → (∀ i, Γ ⊢[PRAAx] le (σ * f i) c) →
     (Γ ⊢[PRAAx] le (σ * maxFin f) c)

@@ -53,12 +53,13 @@ variable {k : ℕ} {Γ : List (Fm PTm k)}
 /-! ## The height bound -/
 
 /-- `max(a, b) = a + (b ∸ a)`. -/
-abbrev mx (a b : PTm k) : PTm k := a + monus b a
+abbrev mx (a b : PTm k) : PTm k := Foundations.RangeMaximum.maxT a b
 
-theorem le_mx_left (a b : PTm k) : Γ ⊢[PRAAx] le a (mx a b) := le_add_right a _
+theorem le_mx_left (a b : PTm k) : Γ ⊢[PRAAx] le a (mx a b) :=
+  RangeMaximum.le_maxT_l _ _
 
 theorem le_mx_right (a b : PTm k) : Γ ⊢[PRAAx] le b (mx a b) :=
-  Common.le_add_monus b a
+  RangeMaximum.le_maxT_r _ _
 
 /-- `|a_i - b_i|`, the absolute value of the coefficient `c_i = a_i - b_i`. -/
 abbrev absd (a b : PTm 2) (i x : PTm k) : PTm k :=

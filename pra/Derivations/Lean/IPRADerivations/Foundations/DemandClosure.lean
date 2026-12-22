@@ -220,30 +220,19 @@ theorem rank_flat {r a b : PTm n} (h : Γ ⊢[PRAAx] ordered r a b)
   exact rank_flat_at hs.wk hrs.wk Prf.hyp0
 
 /-- The natural-number maximum, defined using truncated subtraction. -/
-def maximum (a b : PTm n) : PTm n := a + monus b a
+abbrev maximum (a b : PTm n) := RangeMaximum.maxT a b
 
-@[simp] theorem subst_maximum {m : ℕ} (σ : Fin n → PTm m) (a b : PTm n) :
-    Syn.subst σ (maximum a b) = maximum (Syn.subst σ a) (Syn.subst σ b) := by
-  simp only [maximum, PTm.subst_add, PTm.subst_monus]
+ipra_subst maximum [RangeMaximum.subst_maxT]
 
-theorem maximum_left (a b : PTm n) : Γ ⊢[PRAAx] le a (maximum a b) := le_add_right _ _
-
-theorem maximum_right (a b : PTm n) : Γ ⊢[PRAAx] le b (maximum a b) := by
-  refine .orE (le_total a b) ?_ ?_
-  · exact le_congr (.eqRefl _) (eq_add_of_le Prf.hyp0) (le_refl _)
-  · exact le_trans Prf.hyp0 (le_add_right _ _)
-
-theorem maximum_le {a b c : PTm n} (ha : Γ ⊢[PRAAx] le a c) (hb : Γ ⊢[PRAAx] le b c) :
-    Γ ⊢[PRAAx] le (maximum a b) c := by
-  refine .orE (le_total a b) ?_ ?_
-  · exact le_congr (eq_add_of_le Prf.hyp0) (.eqRefl _) hb.wk
-  · exact le_congr ((congrAdd (.eqRefl _) Prf.hyp0).eqTrans (add_zero _)).eqSymm (.eqRefl _) ha.wk
+alias maximum_left := RangeMaximum.le_maxT_l
+alias maximum_right := RangeMaximum.le_maxT_r
+alias maximum_le := RangeMaximum.maxT_le
 
 private def joinBody : PTm 2 := maximum leftBody rightBody
 
 private theorem joinBody_at (i a b : PTm n) :
     Γ ⊢[PRAAx] inst2 joinBody i (pairT a b) ≐ maximum (entry a i) (entry b i) := by
-  simp only [joinBody, maximum, inst2, PTm.subst_add, PTm.subst_monus]
+  simp only [joinBody, inst2, subst_maximum]
   exact congrAdd (leftBody_at _ _ _) (congrMonus (rightBody_at _ _ _) (leftBody_at _ _ _))
 
 /-- Construct an actual sequence code for the coordinatewise maximum. -/

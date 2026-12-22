@@ -24,7 +24,7 @@ open LeanProofs.IPRA.Foundations.FiniteHausdorff
 open LeanProofs.IPRA.Foundations.FiniteHausdorffOperations
   (mapList map_length map_lookup subst_mapList)
 open LeanProofs.IPRA.Foundations.FiniteQueryDemand
-  (finiteMaximum finiteMaximum_zero finiteMaximum_succ subst_finiteMaximum)
+  (finiteMaximum subst_finiteMaximum)
 open LeanProofs.IPRA.Foundations.DemandClosure
   (maximum subst_maximum maximum_left maximum_right maximum_le)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
@@ -32,36 +32,17 @@ open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem maximum_eq_right {a b : PTm n} (h : Γ ⊢[PRAAx] le a b) :
-    Γ ⊢[PRAAx] maximum a b ≐ b := (eq_add_of_le h).eqSymm
-
-private theorem maximum_eq_left {a b : PTm n} (h : Γ ⊢[PRAAx] le b a) :
-    Γ ⊢[PRAAx] maximum a b ≐ a :=
-  (congrAdd (.eqRefl _) h).eqTrans (add_zero _)
-
 /-- Homogeneity of the actual maximum term, including multiplier zero. -/
 theorem scale_maximum (c a b : PTm n) :
-    Γ ⊢[PRAAx] c*maximum a b ≐ maximum (c*a) (c*b) := by
-  refine .orE (le_total a b) ?_ ?_
-  · exact (congrMul (.eqRefl _) (maximum_eq_right Prf.hyp0)).eqTrans
-      (maximum_eq_right (le_mul_mono (le_refl c) Prf.hyp0)).eqSymm
-  · exact (congrMul (.eqRefl _) (maximum_eq_left Prf.hyp0)).eqTrans
-      (maximum_eq_left (le_mul_mono (le_refl c) Prf.hyp0)).eqSymm
+    Γ ⊢[PRAAx] c*maximum a b ≐ maximum (c*a) (c*b) :=
+  RangeMaximum.mul_maxT c a b
 
-/-- A weighted bound for an actual maximum fold, proved by QF induction. -/
+/-- A weighted bound for a finite maximum follows from the pointwise bound. -/
 theorem scaled_maximum_bound (body : PTm 2) (N x B R : PTm n)
     (h : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶
       le (Syn.shift B*inst2 body (var 0) (Syn.shift x)) (Syn.shift R))) :
-    Γ ⊢[PRAAx] le (B*finiteMaximum body N x) R := by
-  let invariant := le (Syn.shift B*finiteMaximum body (var 0) (Syn.shift x)) (Syn.shift R)
-  suffices result : Γ ⊢[PRAAx] invariant.subst (Syn.inst N) by simpa [invariant] using result
-  refine qfIndUpTo N (le_QF _ _) ?_ ?_
-  · simpa [invariant] using le_congr
-      (mul_eq_zero_of_right (finiteMaximum_zero body x)).eqSymm
-      (.eqRefl R) (zero_le (Γ := Γ) R)
-  · simp [invariant]
-    refine .impI (le_congr ?_ (.eqRefl _) (maximum_le Prf.hyp1 (.impE h.allOpen.wk.wk Prf.hyp0)))
-    exact ((congrMul (.eqRefl _) (finiteMaximum_succ body _ _)).eqTrans (scale_maximum _ _ _)).eqSymm
+    Γ ⊢[PRAAx] le (B*finiteMaximum body N x) R :=
+  RangeMaximum.mul_mx_le body N x B R h
 
 /-- Weighted directed distance follows from the actual weighted point minima. -/
 theorem weighted_directed_bound (d : PR 3) (S T B R p : PTm n)
