@@ -1642,7 +1642,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Primes/Progressions/OrdinaryInvolutionCompactEndpoint`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionCompactEndpoint.lean) | Use the filtered occurrence list at both cutoffs with a compact count bound, local estimates, table and selection hypotheses. |
 | [`GRH/Primes/Progressions/OrdinaryInvolutionFixedScale`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionFixedScale.lean) | Fix the continuation scale independently of the split stages and reduce the endpoint to selection, table and analytic estimates. |
 | [`GRH/Primes/Progressions/OrdinaryInvolutionShiftEndpoint`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionShiftEndpoint.lean) | Reduce ordinary RH to the table, its local bounds and the shifted seed at the two cutoffs, supplying the selected prime and double clearance internally. |
-| [`GRH/Primes/Progressions/OrdinaryInvolutionUnitEndpoint`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionUnitEndpoint.lean) | Prove count exclusion in the unit context and move just that formula into the high-stage root argument. |
+| [`GRH/Primes/Progressions/OrdinaryInvolutionUnitEndpoint`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionUnitEndpoint.lean) | `clear_at_smaller` reuses an empty contour at any coarser report resolution while keeping the height and root list fixed. |
 | [`GRH/Primes/Progressions/OrdinaryInvolutionMellinTable`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionMellinTable.lean) | Choose the polynomial degree and seed precision independently of its coefficients, and supply both caps and the seed from the unweighted estimates. |
 | [`GRH/Primes/Progressions/OrdinaryInvolutionSchedule`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionSchedule.lean) | Choose both stages in advance with room for any prescribed multiple of the shifted seed precision. |
 | [`GRH/Primes/Progressions/OrdinaryInvolutionMellinEndpoint`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionMellinEndpoint.lean) | Reduce the ordinary RH derivation to a physical bound and a right-disk sample estimate for the explicit Mellin grid at each cutoff. |
@@ -8884,10 +8884,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/OrdinaryEventualInterval`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryEventualInterval.lean) | Absorb a query-dependent lower bound on the cutoff into the dyadic interval guard. |
 | [`GRH/Completion/OrdinaryEventualRequest`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryEventualRequest.lean) | Use the original guarded row estimate on a new fixed grid with the same frame. |
 | [`GRH/Completion/OrdinaryEventualTransfer`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryEventualTransfer.lean) | Move the interval starting index without changing the row estimate. |
-| [`GRH/Completion/OrdinaryEventualRows`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryEventualRows.lean) | Obtain ordinary RH from two eventual row estimates with independent unary thresholds. |
+| [`GRH/Completion/OrdinaryEventualRows`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryEventualRows.lean) | `rh_of_eventual_at_cutoff` obtains ordinary RH from the eventual row at `N`. Instantiate its unconditional contour proof at `t + N` for the second cut at `2N`. |
 | [`GRH/Completion/OrdinaryDominantCutoff`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryDominantCutoff.lean) | Require the first coordinate to exceed every unary primitive recursive term in the second and preserve this property in the generated model. |
 | [`GRH/Completion/OrdinaryCofinalSamples`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryCofinalSamples.lean) | Obtain iPRA derivability of ordinary RH from samples only at these cutoffs, eliminating all separate standard cases. |
-| [`GRH/Completion/OrdinaryQueryScalarModels`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryScalarModels.lean) | Derive ordinary RH from the existence of a positive scalar scale in each of the two generated-model tests. |
+| [`GRH/Completion/OrdinaryQueryScalarModels`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryScalarModels.lean) | `rh_of_scalar_at_cutoff` needs only `scalarModels cutoff`. The generated-model scalar inequality remains open. |
+| [`GRH/Completion/OrdinaryQuerySignedModels`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySignedModels.lean) | `rh_of_signed_prime_at_cutoff` needs one signed prime comparison at the original cutoff, with model-dependent scale and mesh. The available budget is `32/3` loss units. This inequality remains open. |
 | [`GRH/Completion/OrdinaryQueryDeterminant`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDeterminant.lean) | Establish ordinary RH from one cleared determinant inequality in each generated query, with model-dependent scale and replication. |
 | [`GRH/Completion/OrdinaryQueryDeterminantCases`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDeterminantCases.lean) | Derive ordinary RH from iPRA proofs of two finite disjunctions of direct or corrected determinant tests with explicit query thresholds. Each branch chooses its own positive scale and repetition count. |
 | [`GRH/Completion/OrdinaryCofinalRates`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryCofinalRates.lean) | Apply the same restriction to the determinant samples with computed prices and one rate comparison. |
@@ -11188,7 +11189,23 @@ every nonstandard element of every countable model ([`GRH/Completion/OrdinaryHyp
 proposition: what has to be proved is that a derivation exists (see
 [What this allows](#grh-formalization-ledger) above and
 [`OrdinaryDerivability`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryDerivability.lean)).
-**The reduction is checked. The two scalar inequalities remain open.**
+**One scalar estimate remains open.** A uniform argument at the ordinary
+cutoff now suffices. The two evaluations of the prime product still
+occur in the RH sentence.
+
+The [single-query reduction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryEventualRows.lean)
+uses the first contour argument twice. The second application substitutes
+`t + cutoff` for the free input `t`, so that `100 + t` becomes twice
+its original value. This gives the right root count and height for the
+second cut. The [endpoint estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionUnitEndpoint.lean)
+allows the length and horizontal bounds at the doubled cutoff to be
+weakened to those at the original cutoff. The resulting second cut
+requires no second proof of a scalar inequality.
+
+[`rh_of_scalar_at_cutoff`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryScalarModels.lean)
+takes `scalarModels cutoff`. This is a statement for every generated
+arithmetic model and every point satisfying the domination and guard
+conditions. The logarithm scale may vary with the model and point.
 
 The [comparison with the OpenAI proof](RH-PRIME-BANDS.md) describes
 an alternative starting at the finite root cut. On a finite list
@@ -11202,7 +11219,7 @@ the common oscillation, the simultaneous prime excess and the
 tensor comparison remain open.
 
 The target is a proposition asserting the existence of an iPRA derivation.
-The current determinant route uses
+A separate two-query criterion uses
 [`OrdinaryInvolutionBounded.rh_of_local_scalars`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionLocalScalar.lean).
 For each of the two cofinal guards, consider any maximal consistent
 family of one-variable formulas containing that guard. Choose a term
@@ -11245,15 +11262,16 @@ instances would leave this quantifier open.
 
 #### The determinant inequality
 
-[`rh_of_determinant_witnesses`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDeterminant.lean) reduces the
-closed iPRA judgment to two existence statements. At each of `cutoff`
-and `two * cutoff`, take any generated arithmetic model and input
-satisfying the [domination condition](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryDominantCutoff.lean) and
-the cofinal guard. Find a positive logarithm scale `B` and positive
+[`rh_of_determinant_at_cutoff`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDeterminant.lean)
+reduces the closed iPRA judgment to `determinantWitnesses cutoff`. At
+`cutoff`, take any generated arithmetic model and input satisfying the
+[domination condition](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryDominantCutoff.lean)
+and the cofinal guard. Find a positive logarithm scale `B` and positive
 repetition count `k` in that model. Prove either of the two bounds
 below at those parameters. The [scalar reduction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryScalarModels.lean)
 reflects the resulting row to the original model and uses compactness
-to obtain the two eventual bounds. The choices may vary with the model.
+to obtain an eventual bound. The choices may vary with the model.
+The earlier two-query theorems remain available.
 
 Write `K` for the rank factor and `L/Z` for the computed logarithm of
 the weight base. The [numerical dimensions](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantDimensions.lean)

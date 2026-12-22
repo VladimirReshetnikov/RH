@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,702 Lean modules** on 21 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,703 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -346,6 +346,15 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Prove that the phase order identifies the two kernels](SpreadSplitBesselPhaseGrid.lean) and [supply all basis and denominator tests at an ordinary query](OrdinaryQueryPhaseTable.lean).
 [Fix the auxiliary data](OrdinaryQueryDefaultGrid.lean) and [reduce ordinary RH to two scheduled prime comparisons](OrdinaryQueryPhaseRemainder.lean).
 [Pay for the level error with 1/2000 of the loss](TerminalRatePrimeSuffices.lean) and [specialize to two signed prime comparisons](OrdinaryQuerySignedPrime.lean).
+[Allow a model-dependent mesh](OrdinaryQuerySignedModels.lean) and reserve one third of a loss unit for changing precision.
+
+Only the query at `N` is needed for the scalar estimate. The
+[unconditional contour proof](OrdinaryEventualRows.lean) at `t` also applies
+at `t+N`, where the cutoff is `2N`. Keeping that height and relaxing the
+[horizontal bound and length floor](../Primes/Progressions/OrdinaryInvolutionUnitEndpoint.lean)
+gives the second cut at the original resolution. The [scalar inequality](OrdinaryQueryScalarModels.lean)
+remains open. It suffices to supply [determinant witnesses](OrdinaryQueryDeterminant.lean)
+at the original cutoff in each generated model satisfying the guard.
 [Budget all positive lift charges](TerminalRateHeckeBudget.lean) and [retain the signed saving in the volume comparison](TerminalRateHeckeVolume.lean).
 [Round the signed chain height on the actual mesh](TerminalRateHeckeHeight.lean).
 [Reduce the chain volume to one scalar and the individual lifts](TerminalRateHeckeChain.lean).

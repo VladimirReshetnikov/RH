@@ -61,15 +61,61 @@ theorem exclude (N y L S X U : PTm n)
 
 def frame (N y L k : PTm n) : Chart n := ⟨reportJT one y,num 16*reportLT N,L,k⟩
 
-theorem high_cut (N y L k K κ Pw B : PTm n)
+/-- An empty contour at report height `y` and resolution indexed by `N`.
+The length, edges and count suffice to move between report resolutions. -/
+def clearContour (N y L S X U : PTm n) : Fm PTm n :=
+  let J := reportJT one y
+  let T := num 16*reportLT N
+  le (lengthFloor N y) L ⋏
+    le ((num 16*(two*T))*X) ((num 8*(two*T)+one)*S) ⋏
+    le (S*(J+num 4)) U ⋏ neg (le one (crossingCount J S X U (principalRoots towerLevel J L)))
+
+ipra_subst clearContour [lengthFloor, RHContourTowerContext.subst_minimumLength,
+  OneSidedReportScaleTerms.subst_reportJT, OneSidedReportScaleTerms.subst_reportLT,
+  subst_crossingCount, subst_tower, subst_principalRoots, neg]
+
+open LeanProofs.IPRA.Analysis.GaussianRootScheduleOrder (binary_length_mono)
+open LeanProofs.IPRA.Analysis.GaussianExponentialReference (unit_monotone)
+
+/-- Decreasing the requested resolution relaxes the horizontal bound and the
+length floor. The height, polynomial, root list and actual contour stay fixed. -/
+theorem clear_at_smaller {N M y L S X U : PTm n}
+    (hNM : Γ ⊢[PRAAx] le N M) (h : Γ ⊢[PRAAx] clearContour M y L S X U) :
+    Γ ⊢[PRAAx] clearContour N y L S X U := by
+  let R := num 16*reportLT N
+  let T := num 16*reportLT M
+  have lengths : Γ ⊢[PRAAx] le (reportLT N) (reportLT M) :=
+    binary_length_mono (add_le_add_left two (Order.monus_le_of_le_add
+      (le_trans (mul_le_mul_left two hNM) (Common.le_add_monus _ one))))
+  have widths : Γ ⊢[PRAAx] le R T := mul_le_mul_left _ lengths
+  have bits := binary_length_mono (mul_le_mul_left (num 128) widths)
+  have floors : Γ ⊢[PRAAx] le (lengthFloor N y) (lengthFloor M y) :=
+    Common.add_le_add (add_le_add_right _ widths) (mul_le_mul_left _ (mul_le_mul_left _
+      (unit_monotone (mul_le_mul_left _ (add_le_add_left _ (mul_le_mul_left _
+        (Common.succ_le_succ bits)))))))
+  refine .andI (le_trans floors h.andE₁) (.andI ?_ h.andE₂.andE₂)
+  have positive : Γ ⊢[PRAAx] le one T :=
+    Common.one_le_mul _ _ (by ipra_pos) (Foundations.StrictBinaryLength.strictBinaryLength_positive (two*M))
+  have left : Γ ⊢[PRAAx] le ((num 16*(two*T))*X) ((num 8*(two*T)+one)*S) := h.andE₂.andE₁
+  change Γ ⊢[PRAAx] le ((num 16*(two*R))*X) ((num 8*(two*R)+one)*S)
+  apply Common.mul_cancel_le positive
+  ipra_le 𝔞 R * sl left + 𝔞 S * sl widths
+
+theorem cut_of_contour {N y L S X U : PTm n}
     (hN : Γ ⊢[PRAAx] le (num 100) N) (hy : Γ ⊢[PRAAx] le (num 100) y)
+    (h : Γ ⊢[PRAAx] clearContour N y L S X U) :
+    HighStageCut Γ N y one (reportSplitStage one (reportJT one y) L)
+      (num 15) (gapDenominator (reportLT N)) :=
+  exclude N y L S X U hN hy h.andE₁ h.andE₂.andE₁ h.andE₂.andE₂.andE₁ h.andE₂.andE₂.andE₂
+
+theorem clear_contour (N y L k K κ Pw B : PTm n)
+    (hN : Γ ⊢[PRAAx] le (num 100) N)
     (hL : Γ ⊢[PRAAx] le (lengthFloor N y) L)
     (late : Γ ⊢[PRAAx] le (frame N y L k).r.split k) :
     let w := window (frame N y L k) K κ Pw
     (Γ ⊢[PRAAx] length Pw ≐ succ (degree w B)) →
     (Γ ⊢[PRAAx] analytic w B) →
-    HighStageCut Γ N y one (reportSplitStage one (reportJT one y) L)
-      (num 15) (gapDenominator (reportLT N)) := by
+    (Γ ⊢[PRAAx] clearContour N y L w.S w.X w.U) := by
   intro w table ready
   let c := frame N y L k
   let M := total c (bound modulus c.J)
@@ -81,8 +127,23 @@ theorem high_cut (N y L k K κ Pw B : PTm n)
     le_trans (short c _ (compact_count c h8 late)) (le_add_right _ _)
   have left := (horizontal c.J c.T M (list c) hT hW).andE₂.andE₂.andE₂.andE₁
   have low := (vertical c.J c.T M (list c) hT hW).andE₁
-  exact exclude N y L w.S w.X w.U hN hy hL left low
-    (.impI (contradiction c K κ Pw B hT.wk h8.wk late.wk table.wk ready.wk Prf.hyp0))
+  exact .andI hL (.andI left (.andI low
+    (.impI (contradiction c K κ Pw B hT.wk h8.wk late.wk table.wk ready.wk Prf.hyp0))))
+
+theorem high_cut (N y L k K κ Pw B : PTm n)
+    (hN : Γ ⊢[PRAAx] le (num 100) N) (hy : Γ ⊢[PRAAx] le (num 100) y)
+    (hL : Γ ⊢[PRAAx] le (lengthFloor N y) L)
+    (late : Γ ⊢[PRAAx] le (frame N y L k).r.split k) :
+    let w := window (frame N y L k) K κ Pw
+    (Γ ⊢[PRAAx] length Pw ≐ succ (degree w B)) →
+    (Γ ⊢[PRAAx] analytic w B) →
+    HighStageCut Γ N y one (reportSplitStage one (reportJT one y) L)
+      (num 15) (gapDenominator (reportLT N)) := by
+  intro w table ready
+  exact cut_of_contour hN hy (clear_contour N y L k K κ Pw B hN hL late table ready)
+
+#print axioms clear_at_smaller
+#print axioms clear_contour
 
 #print axioms exclude
 #print axioms high_cut

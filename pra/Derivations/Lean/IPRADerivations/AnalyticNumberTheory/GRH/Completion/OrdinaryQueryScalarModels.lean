@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryDominantCutoff
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryEventualRows
 
-/-! A scalar estimate at a model-dependent positive scale suffices. Compactness on generated hulls supplies the two eventual rows without a uniform choice of height data. -/
+/-! A scalar estimate at a model-dependent positive scale suffices. Compactness supplies the eventual row at the diagonal query. Its contour can be evaluated again at the doubled cutoff. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1460000
@@ -46,6 +46,12 @@ theorem rh_of_scalar_models (first : scalarModels cutoff) (second : scalarModels
     ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.RH :=
   rh_of_eventual_rows (eventual_of_scalar_models _ first) (eventual_of_scalar_models _ second)
 
+/-- It suffices to prove the scalar comparison for the query at `N`. -/
+theorem rh_of_scalar_at_cutoff (h : scalarModels cutoff) :
+    ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.RH :=
+  rh_of_eventual_at_cutoff (eventual_of_scalar_models cutoff h)
+
+#print axioms rh_of_scalar_at_cutoff
 #print axioms eventual_of_scalar_models
 #print axioms rh_of_scalar_models
 

@@ -82,6 +82,12 @@ theorem scalar_models_of_witnesses (y : PTm 1) (h : determinantWitnesses y) : sc
   exact ⟨B,hB,close (maximal M x) use
     (w.scalar r r.tailOrder B k (le_add_left _ _))⟩
 
+/-- A single family of determinant witnesses suffices. The second
+contour cut comes from the same assertion at a doubled input. -/
+theorem rh_of_determinant_at_cutoff (h : determinantWitnesses cutoff) :
+    ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.RH :=
+  rh_of_scalar_at_cutoff (scalar_models_of_witnesses cutoff h)
+
 theorem rh_of_determinant_witnesses (first : determinantWitnesses cutoff)
     (second : determinantWitnesses (two*cutoff)) :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.RH :=
@@ -116,6 +122,7 @@ theorem rh_of_determinant_products (first : determinantProducts cutoff)
 
 #print axioms DeterminantWitness.scalar
 #print axioms scalar_models_of_witnesses
+#print axioms rh_of_determinant_at_cutoff
 #print axioms rh_of_determinant_witnesses
 #print axioms scalar_of_determinant
 #print axioms scalar_models_of_products
