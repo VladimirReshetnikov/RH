@@ -1,6 +1,7 @@
 import IPRADerivations.Algebra.FiniteAlgebra.Products
 import IPRADerivations.Foundations.FixedSequence
 import Mathlib.LinearAlgebra.Basis.Basic
+import Mathlib.Algebra.Algebra.Hom
 import Mathlib.Algebra.Algebra.Rat
 
 /-!
