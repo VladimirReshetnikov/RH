@@ -40,15 +40,7 @@ private def compositionBody : PTm 2 :=
 
 private theorem composition_body_at (b N s w j : PTm n) :
     Γ ⊢[PRAAx] inst2 compositionBody j (compositionData b N s w) ≐ composedDigit b N s w j := by
-  simp only [compositionBody, inst2, subst_composedDigit, subst_fstT, subst_sndT, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one]
-  let d := compositionData b N s w
-  have first : Γ ⊢[PRAAx] fstT d ≐ b := fst_pair _ _
-  have rest : Γ ⊢[PRAAx] sndT d ≐ pairT N (pairT s w) := snd_pair _ _
-  have inner := (congrSnd rest).eqTrans (snd_pair N (pairT s w))
-  ipra_congr (composedDigit (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-    with [first, (congrFst rest).eqTrans (fst_pair _ _), (congrFst inner).eqTrans (fst_pair _ _),
-      (congrSnd inner).eqTrans (snd_pair _ _), .eqRefl j] using [subst_composedDigit]
+  ipra_eval [compositionBody, compositionData, subst_composedDigit]
 
 /-- Encode `j ↦ s[w[j]]` in base `b`, with the permutation code in base `N`. -/
 def permutedWord (b N s w : PTm n) : PTm n :=
@@ -94,23 +86,19 @@ theorem permuted_word_of_ordering (b N u : PTm n) (hb : Γ ⊢[PRAAx] le one b)
   refine SourceCoefficientReductionRadix.eq_of_digits b N
     (permutedWord b N (rankedWord b N u) (wordCode N (orderingOrdinal b N u))) u hb
     (permuted_word_bound _ _ _ _ hb) hu ?_
-  simp only [Syn.shift, subst_digit, subst_permutedWord, subst_rankedWord, subst_wordCode, subst_orderingOrdinal]
+  ipra_step [hi] with [positive := hb, hh := distinctRows] using
+    [subst_permutedWord, subst_rankedWord, subst_wordCode, subst_orderingOrdinal, subst_distinct, subst_digitRows]
   let b' := Syn.shift b
   let N' := Syn.shift N
   let u' := Syn.shift u
   let P := digitRows b' N' u'
   let V := rankVector P N'
   let i : PTm (n + 1) := var 0
-  let Δ := lt i N' :: Γ.map Fm.shift
-  have hh : Γ.map Fm.shift ⊢[PRAAx] distinct P N' := by
-    simpa only [Fm.shift, Syn.shift, subst_distinct, subst_digitRows, b', N', u', P] using distinctRows.shift
-  have hi : Δ ⊢[PRAAx] lt i N' := Prf.hyp0
-  have positive : Δ ⊢[PRAAx] le one b' := (Order.shift_one_le hb).wk
-  have rankBound := range_at V N' i (rank_tuple P N' hh.wk).andE₂.andE₁ hi
-  have d := ordering_word_digit b' N' u' i hh.wk hi
+  have rankBound := range_at V N' i (rank_tuple P N' hh).andE₂.andE₁ hi
+  have d := ordering_word_digit b' N' u' i hh hi
   refine (permuted_word_at b' N' (rankedWord b' N' u') (wordCode N' (orderingOrdinal b' N' u')) i positive hi).eqTrans ?_
   refine (digit_congr (.eqRefl _) (.eqRefl _) d).eqTrans ?_
-  exact (ranked_word_digit positive hh.wk rankBound).eqTrans
-    ((entry_at_rank P hh.wk hi).eqTrans (digit_rows_at b' u' hi))
+  exact (ranked_word_digit positive hh rankBound).eqTrans
+    ((entry_at_rank P hh hi).eqTrans (digit_rows_at b' u' hi))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRowFiberWords

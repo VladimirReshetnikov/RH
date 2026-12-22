@@ -82,12 +82,7 @@ private def rightFiberBody : PTm 2 :=
 
 private theorem right_fiber_at (B b N s t : PTm n) :
     Γ ⊢[PRAAx] inst2 rightFiberBody t (rightFiberData B b N s) ≐ rightFiberTerm B b N s t := by
-  simp only [rightFiberBody, inst2, subst_rightFiberTerm, subst_fstT, subst_sndT, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one]
-  have rest : Γ ⊢[PRAAx] sndT (rightFiberData B b N s) ≐ pairT b (pairT N s) := snd_pair _ _
-  ipra_congr (rightFiberTerm (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-    with [fst_pair _ _, rest.fstE, rest.sndE.fstE, rest.sndE.sndE, .eqRefl t]
-    using [subst_rightFiberTerm, rightFiberData]
+  ipra_eval [rightFiberBody, rightFiberData, subst_rightFiberTerm]
 
 /-- The signed sum of the right factors for this fixed subset word. -/
 def rightFiberSum (B b N s : PTm n) : PTm n :=
@@ -153,12 +148,7 @@ def orderedFiberBody : PTm 2 :=
 
 private theorem ordered_fiber_at (A B b N s t : PTm n) :
     Γ ⊢[PRAAx] inst2 orderedFiberBody t (orderedFiberData A B b N s) ≐ orderedFiberTerm A B b N s t := by
-  simp only [orderedFiberBody, inst2, subst_orderedFiberTerm, subst_fstT, subst_sndT, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one]
-  have inner : Γ ⊢[PRAAx] sndT (orderedFiberData A B b N s) ≐ pairT B (pairT b (pairT N s)) := snd_pair _ _
-  ipra_congr (orderedFiberTerm (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : PTm 6)
-    with [fst_pair _ _, inner.fstE, inner.sndE.fstE, inner.sndE.sndE.fstE, inner.sndE.sndE.sndE, .eqRefl t]
-    using [subst_orderedFiberTerm, orderedFiberData]
+  ipra_eval [orderedFiberBody, orderedFiberData, rightFiberData, subst_orderedFiberTerm]
 
 /-- The fiber summand is the original ordered summand of the composed word. -/
 theorem ordered_fiber_body_at (A B b N s t : PTm n) :

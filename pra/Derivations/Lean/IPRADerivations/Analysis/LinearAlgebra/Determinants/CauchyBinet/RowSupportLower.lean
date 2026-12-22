@@ -80,18 +80,7 @@ private def constantCut (w : PTm 2) : PTm 2 :=
 private theorem constant_cut_at (w : PTm 2) (A b N x R : PTm n) :
     Γ ⊢[PRAAx] inst2 (constantCut w) R (pairT b (pairT b (validityData A b N x))) ≐
       omega w A b N one (validityData A b N x) := by
-  let d := validityData A b N x
-  let input := pairT b (pairT b d)
-  have outer : Γ ⊢[PRAAx] sndT input ≐ pairT b d := snd_pair b _
-  have data := (congrSnd outer).eqTrans (snd_pair b d)
-  have cols := (congrSnd data).eqTrans (snd_pair b (pairT N (pairT A x)))
-  have tail := (congrSnd cols).eqTrans (snd_pair N (pairT A x))
-  change Γ ⊢[PRAAx] Syn.subst ![R, input] (constantCut w) ≐ _
-  simp only [constantCut, subst_omega, subst_sndT, subst_fstT, Syn.subst_var, Matrix.cons_val_one,
-    ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
-  ipra_congr (omega w (var 0) (var 1) (var 2) one (var 3) : PTm 4)
-    with [(congrFst tail).eqTrans (fst_pair _ _), (congrFst data).eqTrans (fst_pair _ _),
-      (congrFst cols).eqTrans (fst_pair _ _), data] using [subst_omega]
+  ipra_eval [constantCut, validityData, subst_omega]
 
 /-- Using the first cut at each depth gives a uniform support bound for the actual minors. -/
 theorem omega_one_power_le_terminal_support (w : PTm 2) (A b N x : PTm n)

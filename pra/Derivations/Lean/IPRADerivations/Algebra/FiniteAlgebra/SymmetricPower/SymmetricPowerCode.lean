@@ -53,13 +53,7 @@ private def factorBody : PTm 2 :=
 
 private theorem factor_body_at (M d J W i : PTm k) :
     Γ ⊢[PRAAx] inst2 factorBody i (factorData M d J W) ≐ rawFactor M d J W i := by
-  simp only [factorBody, factorData, inst2, subst_rawFactor, subst_fstT, subst_sndT,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  have md := fst_pair (Γ := Γ) (pairT M d) (pairT J W)
-  have jw := snd_pair (Γ := Γ) (pairT M d) (pairT J W)
-  ipra_congr (rawFactor (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-    with [(congrFst md).eqTrans (fst_pair M d), (congrSnd md).eqTrans (snd_pair M d),
-      (congrFst jw).eqTrans (fst_pair J W), (congrSnd jw).eqTrans (snd_pair J W), .eqRefl i]
+  ipra_eval [factorBody, factorData, subst_rawFactor]
 
 private def productTerm (P C M d N J W : PTm k) : PTm k :=
   productFold factorBody (modulus P) (productTable P C) (width P)
@@ -84,29 +78,11 @@ private def keepBody : PTm 2 :=
 
 private theorem product_body_at (P C M d N J A W : PTm k) :
     Γ ⊢[PRAAx] inst2 productBody W (assignmentData P C M d N J A) ≐ productTerm P C M d N J W := by
-  simp only [productBody, assignmentData, inst2, subst_productTerm, subst_fstT, subst_sndT,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  have pc := fst_pair (Γ := Γ) (pairT P C) (pairT (pairT M d) (pairT N (pairT J A)))
-  have tail := snd_pair (Γ := Γ) (pairT P C) (pairT (pairT M d) (pairT N (pairT J A)))
-  have md := (congrFst tail).eqTrans (fst_pair (pairT M d) (pairT N (pairT J A)))
-  have nja := (congrSnd tail).eqTrans (snd_pair (pairT M d) (pairT N (pairT J A)))
-  have ja := (congrSnd nja).eqTrans (snd_pair N (pairT J A))
-  ipra_congr (productTerm (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) : PTm 7)
-    with [(congrFst pc).eqTrans (fst_pair P C), (congrSnd pc).eqTrans (snd_pair P C),
-      (congrFst md).eqTrans (fst_pair M d), (congrSnd md).eqTrans (snd_pair M d),
-      (congrFst nja).eqTrans (fst_pair N (pairT J A)), (congrFst ja).eqTrans (fst_pair J A), .eqRefl W]
+  ipra_eval [productBody, assignmentData, subst_productTerm]
 
 private theorem keep_body_at (P C M d N J A W : PTm k) :
     Γ ⊢[PRAAx] inst2 keepBody W (assignmentData P C M d N J A) ≐ assignmentBit d N W A := by
-  simp only [keepBody, assignmentData, inst2, subst_assignmentBit, subst_fstT, subst_sndT,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  have tail := snd_pair (Γ := Γ) (pairT P C) (pairT (pairT M d) (pairT N (pairT J A)))
-  have md := (congrFst tail).eqTrans (fst_pair (pairT M d) (pairT N (pairT J A)))
-  have nja := (congrSnd tail).eqTrans (snd_pair (pairT M d) (pairT N (pairT J A)))
-  have ja := (congrSnd nja).eqTrans (snd_pair N (pairT J A))
-  ipra_congr (assignmentBit (var 0) (var 1) (var 2) (var 3) : PTm 4)
-    with [(congrSnd md).eqTrans (snd_pair M d), (congrFst nja).eqTrans (fst_pair N (pairT J A)),
-      .eqRefl W, (congrSnd ja).eqTrans (snd_pair J A)]
+  ipra_eval [keepBody, assignmentData, subst_assignmentBit]
 
 /-- Compile one original symmetric-power cell from its raw base
 matrix, ordered column factors and target exponent counts. -/
@@ -134,11 +110,11 @@ private theorem eval_assignment_guard (d N W A : PTm k) (e : Fin k → ℕ) :
     termValue (assignmentBit d N W A) e = termValue one e at h
   rw [eval_zero, show termValue (one : PTm k) e = 1 from eval_numeral 1 e] at h
   rcases h with h0 | h1
-  · rw [h0, if_neg]
+  · rw [h0, ite_eq_right]
     intro valid
     have h1 := (eval_assignment_bit_iff d N W A e).2 valid
     omega
-  · rw [h1, if_pos ((eval_assignment_bit_iff d N W A e).1 h1)]
+  · rw [h1, ite_eq_left ((eval_assignment_bit_iff d N W A e).1 h1)]
 
 /-- Each coefficient is the sum of the literal retained products,
 with its ordered factors and row counts visible. -/

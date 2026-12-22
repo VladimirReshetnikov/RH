@@ -64,15 +64,11 @@ private def matrix (f w : PTm 2) : PTm 3 := WeightedFubini.matrix (denseBody f) 
 
 private theorem log_at (w : PTm 2) (p y z : PTm n) :
     Γ ⊢[PRAAx] inst2 (logs w) p (pairT y z) ≐ isP p*inst2 w p z := by
-  change Γ ⊢[PRAAx] Syn.subst ![p,pairT y z] (isP (var 0)*inst2 w (var 0) (sndT (var 1))) ≐ _
-  rw [PTm.subst_mul,subst_isP]
-  simp only [subst_inst2,subst_sndT,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
-  exact congrMul (.eqRefl _) (congrInst2 w (.eqRefl _) (snd_pair y z))
+  ipra_eval! [logs, subst_isP, subst_inst2]
 
 private theorem data_at (p y z : PTm n) :
     Γ ⊢[PRAAx] inst2 packed p (pairT y z) ≐ pairT p y := by
-  simp only [inst2,packed,subst_pairT,subst_fstT,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
-  exact congrPairT (.eqRefl _) (fst_pair y z)
+  ipra_eval [packed]
 
 private theorem matrix_at (f w : PTm 2) (p j y z : PTm n) :
     Γ ⊢[PRAAx] inst3 (matrix f w) p j (pairT y z) ≐ inst2 f j y*inst2 (lamB w) p (pairT j z) := by
@@ -119,13 +115,7 @@ def primeWeighted (f w : PTm 2) : PTm 2 :=
 
 theorem prime_weighted_at (f w : PTm 2) (N p y z : PTm n) :
     Γ ⊢[PRAAx] inst2 (primeWeighted f w) p (pairT N (pairT y z)) ≐ primeTerm f w N p y z := by
-  simp only [primeWeighted,inst2,subst_primeTerm,subst_fstT,subst_sndT,
-    Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
-  let x := pairT N (pairT y z)
-  have data : Γ ⊢[PRAAx] sndT x ≐ pairT y z := snd_pair N (pairT y z)
-  ipra_congr (primeTerm f w (var 0) (var 1) (var 2) (var 3) : PTm 4)
-    with [fst_pair N (pairT y z),.eqRefl p,(congrFst data).eqTrans (fst_pair y z),
-      (congrSnd data).eqTrans (snd_pair y z)] using [subst_primeTerm]
+  ipra_eval [primeWeighted, subst_primeTerm]
 
 private theorem row_at (f w : PTm 2) (p N y z : PTm n) :
     Γ ⊢[PRAAx] inst2 (oB (matrix f w)) p (pairT N (pairT y z)) ≐ primeTerm f w N p y z := by

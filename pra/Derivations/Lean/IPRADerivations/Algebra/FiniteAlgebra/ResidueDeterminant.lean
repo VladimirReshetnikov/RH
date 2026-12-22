@@ -171,26 +171,11 @@ def signBody : PTm 2 :=
 
 theorem product_body_at (q T D U A m s : PTm k) :
     Γ ⊢[PRAAx] inst2 productBody s (termsData q T D U A m) ≐ productTerm q T D U A m s := by
-  simp only [productBody, termsData, inst2, subst_productTerm, subst_fstT, subst_sndT,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  have qt := fst_pair (Γ := Γ) (pairT q T) (pairT (pairT D U) (pairT A m))
-  have tail := snd_pair (Γ := Γ) (pairT q T) (pairT (pairT D U) (pairT A m))
-  have du := (congrFst tail).eqTrans (fst_pair (pairT D U) (pairT A m))
-  have am := (congrSnd tail).eqTrans (snd_pair (pairT D U) (pairT A m))
-  ipra_congr (productTerm (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) : PTm 7)
-    with [(congrFst qt).eqTrans (fst_pair q T), (congrSnd qt).eqTrans (snd_pair q T),
-      (congrFst du).eqTrans (fst_pair D U), (congrSnd du).eqTrans (snd_pair D U),
-      (congrFst am).eqTrans (fst_pair A m), (congrSnd am).eqTrans (snd_pair A m), .eqRefl s]
+  ipra_eval [productBody, termsData, subst_productTerm]
 
 theorem sign_body_at (q T D U A m s : PTm k) :
     Γ ⊢[PRAAx] inst2 signBody s (termsData q T D U A m) ≐ signTerm q m s := by
-  simp only [signBody, termsData, inst2, subst_signTerm, subst_fstT, subst_sndT,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  have qt := fst_pair (Γ := Γ) (pairT q T) (pairT (pairT D U) (pairT A m))
-  have tail := snd_pair (Γ := Γ) (pairT q T) (pairT (pairT D U) (pairT A m))
-  have am := (congrSnd tail).eqTrans (snd_pair (pairT D U) (pairT A m))
-  ipra_congr (signTerm (var 0) (var 1) (var 2) : PTm 3)
-    with [(congrFst qt).eqTrans (fst_pair q T), (congrSnd am).eqTrans (snd_pair A m), .eqRefl s]
+  ipra_eval [signBody, termsData, subst_signTerm]
 
 /-- One literal signed contribution before the final residue
 reduction of the determinant coordinate. -/

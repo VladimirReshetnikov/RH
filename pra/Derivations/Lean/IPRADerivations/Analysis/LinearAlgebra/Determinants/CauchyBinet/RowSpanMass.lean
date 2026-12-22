@@ -54,16 +54,7 @@ ipra_subst extensionRowMass [subst_ap2, subst_rowData]
 private theorem row_weight_at (w : PTm 2) (A b N x R v r : PTm n) :
     Γ ⊢[PRAAx] inst2 (rowWeightB w) r (rowData A b N x R v) ≐
       inst2 w r (validityData A b N x) * rowExtensionBit A (digitRows b R v) R N r := by
-  let z := rowData A b N x R v
-  have outer : Γ ⊢[PRAAx] sndT z ≐ pairT R (validityData A b N x) := snd_pair _ _
-  have middle := outer.sndE.sndE
-  change Γ ⊢[PRAAx] Syn.subst ![r, z] (rowWeightB w) ≐ _
-  simp only [rowWeightB, PTm.subst_mul, subst_inst2, subst_rowExtensionBit, subst_fstT, subst_sndT,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  refine congrMul (congrInst2 w (.eqRefl r) outer.sndE) ?_
-  ipra_congr (rowExtensionBit (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-    with [middle.sndE.fstE, fst_pair _ _, outer.fstE, middle.fstE, .eqRefl r]
-    using [subst_rowExtensionBit, z, rowData]
+  ipra_eval! [rowWeightB, rowData, validityData, subst_rowExtensionBit, subst_inst2]
 
 /-- Any pointwise lower bound on the available row weights also bounds their sum. -/
 theorem row_sum_le_extension_mass (q w : PTm 2) (A b N x R v y : PTm n)

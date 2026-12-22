@@ -47,11 +47,7 @@ ipra_subst data [subst_pairT]
 
 private theorem body_at (T A B i j l : PTm k) :
     Γ ⊢[PRAAx] inst3 body i j (data T A B l) ≐ summand T A B i j l := by
-  simp only [body, data, inst3, subst_summand, subst_fstT, subst_sndT, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two]
-  have tail := snd_pair (Γ := Γ) T (pairT A (pairT B l)); have bl := tail.sndE
-  ipra_congr (summand (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : PTm 6)
-    with [fst_pair T _, tail.fstE, bl.fstE, .eqRefl i, .eqRefl j, bl.sndE]
+  ipra_eval [body, data, subst_summand]
 
 theorem row_body_at (T A B i j l : PTm k) :
     Γ ⊢[PRAAx] inst2 (rowB body) j (pairT i (data T A B l)) ≐ summand T A B i j l := by
@@ -127,12 +123,7 @@ ipra_subst columnSum [subst_ap2, subst_data]
 
 private theorem coefficient_body_at (T A i j l : PTm k) :
     Γ ⊢[PRAAx] inst2 coefficientBody i (data T A j l) ≐ columnCoefficient T A i j l := by
-  simp only [coefficientBody, data, inst2, subst_columnCoefficient, subst_fstT, subst_sndT,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  have ajl := snd_pair (Γ := Γ) T (pairT A (pairT j l))
-  have jl := ajl.sndE
-  ipra_congr (columnCoefficient (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-    with [fst_pair T _, ajl.fstE, .eqRefl i, jl.fstE, jl.sndE]
+  ipra_eval [coefficientBody, data, subst_columnCoefficient]
 
 private theorem col_body_at (T A B i j l : PTm k) :
     Γ ⊢[PRAAx] inst2 (colB body) i (pairT j (data T A B l)) ≐ summand T A B i j l := by
@@ -159,11 +150,7 @@ private def columnBody : PTm 2 :=
 
 private theorem column_body_at (T D A B j l : PTm k) :
     Γ ⊢[PRAAx] inst2 columnBody j (pairT D (data T A B l)) ≐ columnTerm T D A B j l := by
-  simp only [columnBody, data, inst2, subst_columnTerm, subst_fstT, subst_sndT,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  have d := snd_pair (Γ := Γ) D (pairT T (pairT A (pairT B l))); have ab := d.sndE; have bl := ab.sndE
-  ipra_congr (columnTerm (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : PTm 6)
-    with [d.fstE, fst_pair D _, ab.fstE, bl.fstE, .eqRefl j, bl.sndE]
+  ipra_eval [columnBody, data, subst_columnTerm]
 
 private theorem product_coordinate_columns (q T D A B l : PTm k) :
     Γ ⊢[PRAAx] productCoordinate q T D A B l ≐
@@ -180,11 +167,7 @@ private def columnCoefficientsBody : PTm 2 :=
 
 private theorem column_coefficients_body_at (T D A B j l : PTm k) :
     Γ ⊢[PRAAx] inst2 columnCoefficientsBody j (pairT D (data T A B l)) ≐ columnSum T D A j l := by
-  simp only [columnCoefficientsBody, data, inst2, subst_columnSum, subst_fstT, subst_sndT,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  have d := snd_pair (Γ := Γ) D (pairT T (pairT A (pairT B l))); have ab := d.sndE
-  ipra_congr (columnSum (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-    with [d.fstE, fst_pair D _, ab.fstE, .eqRefl j, ab.sndE.sndE]
+  ipra_eval [columnCoefficientsBody, data, subst_columnSum]
 
 /-- Contracting against the elementary right vector reads the literal
 column coefficient. -/
@@ -211,11 +194,7 @@ private def basisColumnBody : PTm 2 :=
 
 private theorem basis_column_body_at (T i j l : PTm k) :
     Γ ⊢[PRAAx] inst2 basisColumnBody i (pairT T (pairT j l)) ≐ basisProductEntry T i j l := by
-  simp only [basisColumnBody, inst2, subst_basisProductEntry, subst_fstT, subst_sndT,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  have jl := snd_pair (Γ := Γ) T (pairT j l)
-  ipra_congr (basisProductEntry (var 0) (var 1) (var 2) (var 3) : PTm 4)
-    with [fst_pair T _, .eqRefl i, jl.fstE, jl.sndE]
+  ipra_eval [basisColumnBody, subst_basisProductEntry]
 
 /-- A left elementary vector contracts to the stated literal
 structure constant in the coefficient of each right coordinate. -/
@@ -265,11 +244,7 @@ private def scaleBody (f : PTm 2) : PTm 2 :=
 
 private theorem scale_body_at (f : PTm 2) (a i x : PTm k) :
     Γ ⊢[PRAAx] inst2 (scaleBody f) i (pairT a x) ≐ a * inst2 f i x := by
-  change Γ ⊢[PRAAx] Syn.subst ![i, pairT a x]
-    (fstT (var 1) * inst2 f (var 0) (sndT (var 1))) ≐ a * inst2 f i x
-  simp only [PTm.subst_mul, subst_inst2, subst_fstT, subst_sndT, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one]
-  exact congrMul (fst_pair a x) (congrInst2 f (.eqRefl i) (snd_pair a x))
+  ipra_eval! [scaleBody, subst_inst2]
 
 theorem rem_sum_factor (f g : PTm 2) (D q a x y : PTm k)
     (hq : Γ ⊢[PRAAx] le one q)

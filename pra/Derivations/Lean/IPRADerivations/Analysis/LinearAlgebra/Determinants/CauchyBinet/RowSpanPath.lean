@@ -45,20 +45,7 @@ private def stageB : PTm 2 :=
 
 private theorem stage_at (A b N R v i : PTm n) :
     Γ ⊢[PRAAx] inst2 stageB i (pathData A b N R v) ≐ stage A b N R v i := by
-  show Γ ⊢[PRAAx] Syn.subst ![i, pathData A b N R v] stageB ≐ _
-  simp only [stageB, subst_stage, subst_fstT, subst_sndT, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one]
-  let d := pathData A b N R v
-  change Γ ⊢[PRAAx] stage (fstT d) (fstT (sndT d)) (fstT (sndT (sndT d)))
-    (fstT (sndT (sndT (sndT d)))) (sndT (sndT (sndT (sndT d)))) i ≐ _
-  have first : Γ ⊢[PRAAx] fstT d ≐ A := fst_pair _ _
-  have inner : Γ ⊢[PRAAx] sndT d ≐ pairT b (pairT N (pairT R v)) := snd_pair _ _
-  have next := (congrSnd inner).eqTrans (snd_pair b (pairT N (pairT R v)))
-  have last := (congrSnd next).eqTrans (snd_pair N (pairT R v))
-  ipra_congr (stage (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : PTm 6)
-    with [first, (congrFst inner).eqTrans (fst_pair _ _), (congrFst next).eqTrans (fst_pair _ _),
-      (congrFst last).eqTrans (fst_pair _ _), (congrSnd last).eqTrans (snd_pair _ _), .eqRefl i]
-    using [subst_stage]
+  ipra_eval [stageB, pathData, subst_stage]
 
 /-- The primitive-recursive product of the actual extension bits along the word. -/
 def pathValid (A b N R v : PTm n) : PTm n := ap2 (prodF stageB) R (pathData A b N R v)

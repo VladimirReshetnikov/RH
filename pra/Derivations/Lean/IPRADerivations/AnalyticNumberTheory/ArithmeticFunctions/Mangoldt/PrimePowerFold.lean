@@ -28,13 +28,7 @@ private def matrix (f : PTm 2) : PTm 3 :=
 
 private theorem matrix_at (f : PTm 2) (j e p y : PTm n) :
     Γ ⊢[PRAAx] inst3 (matrix f) j e (pairT p y) ≐ address p j e*inst2 f j y := by
-  simp only [matrix,inst3,PTm.subst_mul,subst_address,subst_inst2,subst_fstT,subst_sndT,
-    Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,
-    Matrix.head_cons,Matrix.tail_cons]
-  apply congrMul
-  · ipra_congr (address (var 0) (var 1) (var 2) : PTm 3)
-      with [fst_pair p y,.eqRefl j,.eqRefl e] using [subst_address]
-  · exact congrInst2 f (.eqRefl j) (snd_pair p y)
+  ipra_eval! [matrix, subst_address, subst_inst2]
 
 private theorem row_at (f : PTm 2) (j N p y : PTm n)
     (hp : Γ ⊢[PRAAx] le two p) (inside : Γ ⊢[PRAAx] lt j N) :
@@ -106,22 +100,12 @@ def powerBody (f : PTm 2) : PTm 2 :=
 
 theorem dense_at (f : PTm 2) (j p y : PTm n) :
     Γ ⊢[PRAAx] inst2 (denseBody f) j (pairT p y) ≐ ppI p j*inst2 f j y := by
-  change Γ ⊢[PRAAx] Syn.subst ![j,pairT p y] (ppI (fstT (var 1)) (var 0)*inst2 f (var 0) (sndT (var 1))) ≐ _
-  simp only [ppI,val,Search.mu,sg,pw,PTm.subst_mul,PTm.subst_monus,subst_eqb,
-    subst_inst2,subst_ap2,subst_pairT,subst_fstT,subst_sndT,PTm.subst_succ,PTm.subst_zero,
-    Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
-  exact congrMul (LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt.congrPpI
-    (fst_pair p y) (.eqRefl j)) (congrInst2 f (.eqRefl j) (snd_pair p y))
+  ipra_eval! [denseBody, ppI, val, Search.mu, sg, pw, subst_inst2,
+    subst_ap2, subst_pairT, subst_eqb]
 
 theorem power_at (f : PTm 2) (e N p y : PTm n) :
     Γ ⊢[PRAAx] inst2 (powerBody f) e (pairT N (pairT p y)) ≐ powerTerm f N p e y := by
-  simp only [powerBody,inst2,subst_powerTerm,subst_fstT,subst_sndT,Syn.subst_var,
-    Matrix.cons_val_zero,Matrix.cons_val_one]
-  let z := pairT N (pairT p y)
-  have tail : Γ ⊢[PRAAx] sndT z ≐ pairT p y := snd_pair N (pairT p y)
-  ipra_congr (powerTerm f (var 0) (var 1) (var 2) (var 3) : PTm 4)
-    with [fst_pair N (pairT p y),(congrFst tail).eqTrans (fst_pair p y),.eqRefl e,
-      (congrSnd tail).eqTrans (snd_pair p y)] using [subst_powerTerm]
+  ipra_eval [powerBody, subst_powerTerm]
 
 /-- Reindex a finite sum on positive powers of any base at least two. -/
 theorem exchange (f : PTm 2) (N p y : PTm n) (hp : Γ ⊢[PRAAx] le two p) :

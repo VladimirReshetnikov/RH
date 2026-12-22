@@ -38,17 +38,7 @@ def validityB : PTm 3 :=
 /-- The mask used by the counting theorem is the computed span-path test. -/
 theorem validity_at (A b N x R v : PTm n) :
     Γ ⊢[PRAAx] inst3 validityB R v (validityData A b N x) ≐ pathValid A b N R v := by
-  show Γ ⊢[PRAAx] Syn.subst ![R, v, validityData A b N x] validityB ≐ _
-  simp only [validityB, subst_pathValid, subst_fstT, subst_sndT, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
-  let d := validityData A b N x
-  have radix : Γ ⊢[PRAAx] fstT d ≐ b := fst_pair _ _
-  have inner : Γ ⊢[PRAAx] sndT d ≐ pairT N (pairT A x) := snd_pair _ _
-  have columns := (congrFst inner).eqTrans (fst_pair N (pairT A x))
-  have table := (congrFst ((congrSnd inner).eqTrans (snd_pair N (pairT A x)))).eqTrans (fst_pair A x)
-  change Γ ⊢[PRAAx] pathValid (fstT (sndT (sndT d))) (fstT d) (fstT (sndT d)) R v ≐ _
-  ipra_congr (pathValid (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-    with [table, radix, columns, .eqRefl R, .eqRefl v] using [subst_pathValid]
+  ipra_eval [validityB, validityData, subst_pathValid]
 
 /-- The actual validity mask accepts the initial word. -/
 theorem validity_empty (A b N x : PTm n) :
