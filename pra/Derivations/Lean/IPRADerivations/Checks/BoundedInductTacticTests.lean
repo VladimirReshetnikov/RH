@@ -59,13 +59,22 @@ private example {n m : ℕ} (σ : Fin n → PTm m) (x : PTm n) :
 private def twiceBound {n : ℕ} (x : PTm n) := x + x
 private def lowerBound {n : ℕ} (x : PTm n) := twiceBound (succ x)
 private def upperBound {n : ℕ} (x : PTm n) := succ (twiceBound x)
-ipra_subst [lowerBound, upperBound] [twiceBound]
+ipra_subst [lowerBound, upperBound] {r} [twiceBound]
 
 private example {n m : ℕ} (σ : Fin n → PTm m) (x : PTm n) :
-    Syn.subst σ (lowerBound x) = lowerBound (Syn.subst σ x) := subst_lowerBound σ x
+    Syn.subst σ (lowerBound x) = lowerBound (Syn.subst σ x) := subst_lowerBound (r := m) σ x
 
 private example {n m : ℕ} (σ : Fin n → PTm m) (x : PTm n) :
-    Syn.subst σ (upperBound x) = upperBound (Syn.subst σ x) := subst_upperBound σ x
+    Syn.subst σ (upperBound x) = upperBound (Syn.subst σ x) := subst_upperBound (r := m) σ x
+
+-- Global simp can unfold the Euclidean recursion before the two-input rule fires.
+private def commonBound {n : ℕ} (m y : PTm n) := gcd m y
+
+ipra_subst commonBound {k} [Gcd.subst_gcd]
+
+private example {n r : ℕ} (σ : Fin n → PTm r) (x y : PTm n) :
+    Syn.subst σ (commonBound x y) = commonBound (Syn.subst σ x) (Syn.subst σ y) :=
+  subst_commonBound (k := r) σ (m := x) (y := y)
 
 end Helpers
 

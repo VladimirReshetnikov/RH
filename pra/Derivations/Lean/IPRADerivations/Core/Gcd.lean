@@ -258,10 +258,15 @@ theorem euclid_terminates :
 /-- `gcd(a, b) = x_{b+1}`. -/
 abbrev gcd (a b : PTm n) : PTm n := ex (succ b) ![a, b]
 
+/-- Substitution commutes with both inputs to the Euclidean algorithm. -/
+theorem Gcd.subst_gcd {r : ℕ} (σ : Fin n → PTm r) (a b : PTm n) :
+    Syn.subst σ (gcd a b) = gcd (Syn.subst σ a) (Syn.subst σ b) := by
+  simp only [gcd, subst_ex2, ConciseIPRA.PTm.subst_succ]
+
 /-- Shift a derivation of coprimality into a context with one fresh variable. -/
 theorem Gcd.shift_coprime {a b : PTm n} (h : Γ ⊢[PRAAx] gcd a b ≐ one) :
     Γ.map Fm.shift ⊢[PRAAx] gcd (Syn.shift a) (Syn.shift b) ≐ one := by
-  simpa only [Syn.shift, subst_ex2, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
+  simpa only [Syn.shift, Gcd.subst_gcd, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
     using Order.shift_eq h
 
 /-- Every common divisor `d = S d'` of `a` and `b` divides `gcd(a, b)`.

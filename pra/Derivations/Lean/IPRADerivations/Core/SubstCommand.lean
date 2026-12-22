@@ -13,6 +13,10 @@ use the lemmas generated for earlier members of the list. A final list of extra
 simplification rules works for both forms, as in `ipra_subst f [h]` or
 `ipra_subst [f, g] [h]`.
 
+The target dimension defaults to `m`. Use `ipra_subst f {k}` or
+`ipra_subst [f, g] {k}` to preserve an existing binder name or to leave
+`m` available for an input term.
+
 The command substitutes arguments of type `PTm n`, `ZT n` and `Fm PTm n` and keeps
 the remaining arguments fixed. For a formula or an integer the left side reads
 `(f a b).subst σ`. Under quantifiers the proof uses `Syn.subst_up_shift`.
@@ -43,11 +47,11 @@ def classify (n : Expr) (ty : Expr) : MetaM Kind := do
 end LeanProofs.IPRA.SubstCommand
 
 /-- `ipra_subst f` generates the simp lemma `subst_f` that pushes a substitution through the defined term `f`. -/
-syntax "ipra_subst " ident (" [" Lean.Parser.Tactic.simpLemma,* "]")? : command
+syntax "ipra_subst " ident (" {" ident "}")? (" [" Lean.Parser.Tactic.simpLemma,* "]")? : command
 
 open LeanProofs.IPRA.SubstCommand in
 elab_rules : command
-  | `(ipra_subst $id $[[$ext,*]]?) => do
+  | `(ipra_subst $id $[{$dim:ident}]? $[[$ext,*]]?) => do
   let c ← liftCoreM <| realizeGlobalConstNoOverloadWithInfo id
   let info ← getConstInfo c
   let short := c.components.getLast!
@@ -60,7 +64,7 @@ elab_rules : command
       unless n.isFVar && xs.contains n do throwError "ipra_subst: the dimension {n} is not a parameter"
       let resKind ← classify n body
       if resKind == .other then throwError "ipra_subst: unsupported result type {body}"
-      let m := mkIdent `m
+      let m := dim.getD (mkIdent `m)
       let σ := mkIdent `σ
       let mut binders : Array (TSyntax ``Lean.Parser.Term.bracketedBinder) := #[]
       let mut args : Array Term := #[]
@@ -100,15 +104,17 @@ elab_rules : command
       `(command| @[simp] theorem $thmName $binders* : $lhs = $rhs := by
           first
           | (simp [$lemmas,*]; done)
+          -- A global simp rule can expand a computation before its substitution law applies.
+          | (simp only [$lemmas,*]; done)
           | (simp only [$lemmas,*, LeanProofs.ConciseIPRA.PTm.subst_app]; congr 1; funext i; fin_cases i <;> rfl)
           | (simp [$lemmas,*]; funext i; fin_cases i <;> rfl))
   elabCommand cmd
 
 /-- Generate substitution rules in order, using the same optional lemmas for every proof. -/
-syntax "ipra_subst " "[" ident,+ "]" (" [" Lean.Parser.Tactic.simpLemma,* "]")? : command
+syntax "ipra_subst " "[" ident,+ "]" (" {" ident "}")? (" [" Lean.Parser.Tactic.simpLemma,* "]")? : command
 
 elab_rules : command
-  | `(ipra_subst [$ids,*] $[[$ext,*]]?) => do
+  | `(ipra_subst [$ids,*] $[{$dim:ident}]? $[[$ext,*]]?) => do
     for id in ids.getElems do
       withRef id do
-        elabCommand (← `(command| ipra_subst $id $[[$ext,*]]?))
+        elabCommand (← `(command| ipra_subst $id $[{$dim:ident}]? $[[$ext,*]]?))

@@ -94,7 +94,8 @@ for a table indexed by a row and column.
 - [Unary integer operations](StandardModel/StandardIntegerReading.lean) compute the floor square root, binary logarithm and signum in the standard model.
 - [Closed inequalities](StandardModel/StandardClosedOrder.lean) follow by evaluating truncated subtraction at the empty valuation.
 - [The initial segment](StandardModel/InitialSegment.lean) embeds standard numerals in every PRA model. A [numeral generator](StandardModel/NumeralGenerators.lean) gives agreement on all formulas.
-- [GCD substitution](GcdSubstitution.lean) distributes a term substitution over both arguments of the Euclidean algorithm.
+- [GCD substitution](GcdSubstitution.lean) re-exports [`Gcd.subst_gcd`](../Core/Gcd.lean),
+  which distributes a term substitution over both inputs of the Euclidean algorithm.
 - [Powers of fixed numerals](NumeralPowers.lean) rewrite a base such as `8` as a power of `2` and scale the exponent.
 - [Numeral divisors](NumeralDivisors.lean) splits noncoprimality with a positive numeral into cases on its prime divisors.
 - [Numeral parity](NumeralParity.lean) certifies oddness from a numeral or its square using the [remainder calculation](NumeralArithmetic.lean).

@@ -77,6 +77,12 @@ Without extra rules, write `ipra_subst [f, g]`. Keep separate commands
 when the proofs need different rules or a local option applies to just
 one declaration.
 
+The substitution target is normally `PTm m`. If a definition already uses
+`m` for another argument, or an existing proof takes a named dimension,
+write `ipra_subst f {k}` or `ipra_subst [f, g] {k}` to use `PTm k`.
+The [common bound test](../Checks/BoundedInductTacticTests.lean) checks
+both names in `subst_commonBound (k := r) σ (m := x) (y := y)`.
+
 If simplification expands an abbreviation too early, prefix its rule with
 `↓` to try it before simplifying the arguments. In the
 [Gaussian norm](../Analysis/RationalArithmetic/Complex/GaussianL1.lean),
@@ -86,6 +92,12 @@ real and imaginary parts are still visible.
 ```lean
 ipra_subst norm1 [↓subst_zabs, ComplexLogarithmRemainder.subst_re, ComplexLogarithmRemainder.subst_im]
 ```
+
+If ordinary simplification leaves a goal, `ipra_subst` also tries
+`simp only` with the definition and the supplied rules. This can keep
+a computation such as `gcd` intact until its substitution lemma applies.
+For example, `ipra_subst commonBound {k} [Gcd.subst_gcd]` uses
+the [two-input substitution law](Gcd.lean) for `gcd`.
 
 Use `Syn.subst_up_shift` to rewrite
 `Syn.subst (Syn.up σ) (Syn.shift t)` as `Syn.shift (Syn.subst σ t)`.
