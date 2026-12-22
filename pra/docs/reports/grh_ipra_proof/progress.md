@@ -5772,7 +5772,7 @@ For a fixed prime q, [scalar congruence](../../../Derivations/Lean/IPRADerivatio
 
 ## Share the exact integer square root and weighted square sums
 
-[ExactSquare](../../../Derivations/Lean/IPRADerivations/Foundations/ExactSquare.lean) recovers the integer root of any natural square and proves the exact square identity used to scale integral determinants. [PositiveSquareSum](../../../Derivations/Lean/IPRADerivations/Foundations/PositiveSquareSum.lean) reindexes a sum with arbitrary natural weights. [QuadraticSmoothing](../../../Derivations/Lean/IPRADerivations/Foundations/QuadraticSmoothing.lean) compares signed weights under pointwise bounds. [The real-character application](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Characters/Tables/RealCharSmoothingMass.lean) exports the existing names and supplies the character hypotheses.
+[ExactSquare](../../../Derivations/Lean/IPRADerivations/Foundations/ExactSquare.lean) recovers the integer root of any natural square and proves the exact square identity used to scale integral determinants. [PositiveSquareSum](../../../Derivations/Lean/IPRADerivations/Foundations/PositiveSquareSum.lean) reindexes a sum with arbitrary natural weights. [QuadraticSmoothing](../../../Derivations/Lean/IPRADerivations/Foundations/QuadraticSmoothing.lean) compares signed weights under pointwise bounds. [The real-character application](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/DirichletCharacters/Real/RealCharSmoothingMass.lean) exports the existing names and supplies the character hypotheses.
 
 ## Compute the square root of the ordinary trace discriminant
 

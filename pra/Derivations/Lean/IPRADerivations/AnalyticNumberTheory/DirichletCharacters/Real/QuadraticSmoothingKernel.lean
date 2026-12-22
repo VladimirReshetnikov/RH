@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RealCharSmoothingConvolution
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Real.RealCharSmoothingConvolution
 
 /-!
 # Exact arithmetic of the quadratic smoothing kernel

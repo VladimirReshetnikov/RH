@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.QuadraticSmoothingMonotone
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RealCharPeriod
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Real.QuadraticSmoothingMonotone
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Real.RealCharPeriod
 import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Selberg.AbelBound
 
 /-!

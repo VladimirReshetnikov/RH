@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RealCharSmoothingMass
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Real.RealCharSmoothingMass
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Convolution.ConvSummatory
 
 /-!

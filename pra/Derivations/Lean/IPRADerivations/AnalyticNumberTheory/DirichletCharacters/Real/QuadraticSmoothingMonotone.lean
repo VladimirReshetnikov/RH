@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.QuadraticSmoothingKernel
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Real.QuadraticSmoothingKernel
 import IPRADerivations.Geometry.TriangleIsoperimetry
 import IPRADerivations.AnalyticNumberTheory.HarmonicSums.Elementary.Harmonic
 
@@ -36,7 +36,7 @@ private theorem le_of_cube_le {a b : PTm k} (h : Γ ⊢[PRAAx] le (cube a) (cube
     (Order.mul_lt_mul_right hPos (Common.sq_lt_sq hlt))
   exact le_lt_absurd _ h.wk hCube
 
-/-- The cleared secant comparison from the GRH translation, using the repository's three-term AM–GM. -/
+/-- The secant comparison after clearing denominators follows from three-term AM–GM. -/
 theorem quadratic_smoothing_secant (h a b X : PTm k) :
     Γ ⊢[PRAAx] le (num 6 * prodIndex h * a * b * X)
       (polyIndex h * (a + b) * a * b + two * cube X) := by

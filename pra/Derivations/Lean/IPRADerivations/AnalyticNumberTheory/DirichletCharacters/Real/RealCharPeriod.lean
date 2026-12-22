@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RealCharDivisor
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Real.RealCharDivisor
 import IPRADerivations.AnalyticNumberTheory.Riemann.PrimeCriteria.PowerResidue
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.Totatives
 import IPRADerivations.Core.BinderTactics

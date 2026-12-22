@@ -1,5 +1,5 @@
 import IPRADerivations.Foundations.QuadraticSmoothing
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RealCharDivisorBounds
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Real.RealCharDivisorBounds
 import IPRADerivations.Core.LogicTactics
 import IPRADerivations.Core.OrderTactics
 import IPRADerivations.Core.RewriteTactics

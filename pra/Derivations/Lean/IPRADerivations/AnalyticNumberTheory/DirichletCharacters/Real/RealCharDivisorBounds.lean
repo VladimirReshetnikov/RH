@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RealCharPrimePower
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Real.RealCharPrimePower
 
 /-!
 # Positivity of the real character divisor sum

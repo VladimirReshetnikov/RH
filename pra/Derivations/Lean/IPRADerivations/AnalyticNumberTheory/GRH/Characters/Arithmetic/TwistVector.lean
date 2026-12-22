@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.EvaluatorTable
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RealCharClosure
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Real.RealCharClosure
 
 /-!
 # GRH in iPRA, step 69: the twisted evaluator vector and its evaluations
@@ -20,7 +20,7 @@ character, `et_tab_unit_mass`, `et_zero_weight` and `tab_mass`. The weights are 
 **Packings.**
 
 * `twWB W κ` (the twisted weight), read at `m` and `⟨y, ⟨d, d⟩⟩`: `W(m, y) · κ(m mod d, d)`. It is the
-  product `rccFstB W * rccSndB (liftB κ)` of the compiled bodies of `GRH/Characters/Tables/RealCharClosure` (`liftB κ` read at
+  product `rccFstB W * rccSndB (liftB κ)` of the compiled bodies of `DirichletCharacters/Real/RealCharClosure` (`liftB κ` read at
   `⟨d, d⟩` is `κ(m mod d, d)`); `tw_w_read`.
 * `twTabB W κ = tabB (twWB W κ)`, read at the residue `c` and `twPar N Q y d = ⟨N, ⟨Q, ⟨y, ⟨d, d⟩⟩⟩⟩`:
   `Σ_{n<N} [gcd(n+1, Q) = 1] · [(n+1) mod Q = c] · W(n+1, y) · κ((n+1) mod d, d)`.
@@ -47,7 +47,7 @@ character, `et_tab_unit_mass`, `et_zero_weight` and `tab_mass`. The weights are 
    why `dsk:group-twist` needs no principal correction. The intermediate forms `tw_eval_principal_pos_tab`,
    `tw_eval_principal_neg_tab` state the evaluations as the masses `Σ_{c<Q} U^±(c)`.
 3. `tw_series_twistP`, `tw_series_twistM` (`Q ≥ 1`): the principal summand of 2 is
-   `W(n+1, y) · quadTwistP(n+1)` (resp. `quadTwistM`), the twisted real character of `GRH/Characters/Tables/RealCharClosure`
+   `W(n+1, y) · quadTwistP(n+1)` (resp. `quadTwistM`), the twisted real character of `DirichletCharacters/Real/RealCharClosure`
    read at `n + 1` and `quadTwistPar d Q` (`tw_twistP_at`, `tw_twistM_at` via `rcc_readP`/`rcc_readM`/
    `rcc_lift_read`; `prinP((n+1) mod Q, Q) = [gcd(n+1, Q) = 1]` by `Multiplicative.gcd_rem`, `tw_prin_rem`).
 -/

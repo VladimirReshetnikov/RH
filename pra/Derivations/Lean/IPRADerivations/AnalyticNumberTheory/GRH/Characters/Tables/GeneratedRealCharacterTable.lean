@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.GeneratedRealSignBits
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RealCharClosure
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Real.RealCharClosure
 
 /-! The signed table used by the reciprocal margin is computed directly
 from the original generated character's retained exponent digits. -/

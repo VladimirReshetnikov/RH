@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md) and [`AnalyticNumberTheory/README.md`](../../README.md).
 
-This family contains **66 Lean modules**. Finite character tables, exact exponent codes, retained ordinals, and precision bounds for sampled character values.
+This family contains **59 Lean modules**. Finite character tables, exact exponent codes, retained ordinals, and precision bounds for sampled character values.
 
 ## Subdirectories
 
@@ -10,7 +10,7 @@ This family contains **66 Lean modules**. Finite character tables, exact exponen
 |---|---:|---|
 | `Arithmetic/` | 11 | Character group arithmetic, orthogonality, and exact exponent codes. See also the [group algebra](../../../Algebra/GroupAlgebra/README.md). |
 | `Phases/` | 5 | Apply [full-turn periodicity](Phases/RetainedCharacterFullTurn.lean) and [dyadic radius bounds](Phases/RetainedCharacterDyadicRadius.lean) to retained character values. |
-| `Tables/` | 50 | Generated character tables, retained-character ordinals, and cardinality (`RetainedCharacterCardinality`). |
+| `Tables/` | 43 | Generated character tables, retained-character ordinals, and cardinality (`RetainedCharacterCardinality`). |
 
 The [shared trigonometry library](../../../Analysis/Trigonometry/README.md) proves the Machin formula estimates, cyclic root identities, and separation bounds used here.
 
@@ -50,7 +50,7 @@ uses two rows of nonnegative terms with equal sums `B` over a period of
 length `q > 0`. For a window of length `x`, split off the complete periods
 at the right. They cancel in the signed difference, and each remaining sum
 is at most `B`. The same argument covers both zero and positive starts.
-The [smoothing estimate](../Evaluators/Quadratic/QuadraticSmoothingAbel.lean)
+The [smoothing estimate](../../DirichletCharacters/Real/QuadraticSmoothingAbel.lean)
 therefore needs no special hypothesis at zero. For disjoint bit rows,
 `real_char_count_bound` also gives `2B ≤ q`.
 

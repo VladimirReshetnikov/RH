@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md) and [`AnalyticNumberTheory/README.md`](../../README.md).
 
-This family contains **458 Lean modules**. Primitive-recursive principal, nonprincipal, quadratic, and quartic observations, Taylor coefficients and tails, Horner samples, logarithmic/phase clocks, and analytic reading comparisons.
+This family contains **452 Lean modules**. Primitive-recursive principal, nonprincipal, quadratic, and quartic observations, Taylor coefficients and tails, Horner samples, logarithmic/phase clocks, and analytic reading comparisons.
 
 ## Subdirectories
 
@@ -11,9 +11,20 @@ This family contains **458 Lean modules**. Primitive-recursive principal, nonpri
 | `CharacterSamples/` | 67 | Generated character sample tables and evaluation checks. |
 | `Nonprincipal/` | 50 | Nonprincipal Dirichlet L-function bounds (`Bounds/`), outer estimates (`Outer/`), and Taylor tables (`Taylor/`). |
 | `Principal/` | 181 | Principal-character bounds (`Bounds/`), right-line comparisons (`RightLine/`), samples (`Samples/`), and Taylor tables (`Taylor/`). |
-| `Quadratic/` | 48 | Real/quadratic character evaluators and bounds. |
+| `Quadratic/` | 42 | Real/quadratic character evaluators and bounds. |
 | `Quartic/` | 62 | Quartic character evaluators and Taylor tables (`Taylor/`). |
 | `Shared/` | 50 | Shared Horner evaluation, clock/schedule utilities, and analytic reading lemmas. |
+
+## Finite reciprocal sums
+
+The [real character bound](../../DirichletCharacters/Real/QuadraticSmoothingReciprocal.lean)
+gives a margin of `3/(8q)` through every cutoff `Y ≥ 4q²`. The
+[square contributions](../../DirichletCharacters/Real/QuadraticSmoothingMass.lean)
+bound the smoothed divisor sum from below. The
+[Abel estimate](../../DirichletCharacters/Real/QuadraticSmoothingAbel.lean)
+controls the error using the common positive and negative count in one
+period. The [quadratic twist](../Characters/Arithmetic/TwistedReciprocalMargin.lean)
+supplies the character laws and cancellation needed for this estimate.
 
 ## Catalog and status
 

@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.EvaluatorTable
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RealCharClosure
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Real.RealCharClosure
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.QuadraticOrthogonality
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.CrtProductSum
 
@@ -13,7 +13,7 @@ character `χ = χ⁺ − χ⁻` under the hypothesis that the two parts have eq
 orthogonality is unweighted. The CRT product formula transports it to
 a twist by the principal character. This module supplies the weighted hypothesis
 for the quadratic character modulo an odd prime `p` (parameter `p`) and for the twisted character
-`quadTwistP`/`quadTwistM` of `GRH/Characters/Tables/RealCharClosure` (the quadratic character modulo `d` times the principal
+`quadTwistP`/`quadTwistM` of `DirichletCharacters/Real/RealCharClosure` (the quadratic character modulo `d` times the principal
 character modulo `Q`, both lifted to `d · Q`, parameter `quadTwistPar d Q = ⟨⟨d, d⟩, ⟨Q, Q⟩⟩`), and states the
 evaluator's eigenvalue at both.
 

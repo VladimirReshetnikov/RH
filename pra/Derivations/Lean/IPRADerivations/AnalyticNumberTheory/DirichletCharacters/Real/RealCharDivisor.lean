@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.CharPartialSums
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RealCharClosure
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Real.RealCharClosure
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Convolution.ConvolutionSignedAlgebra
 import IPRADerivations.Core.IntOrder
 import IPRADerivations.Core.ParityArith
@@ -7,11 +7,10 @@ import IPRADerivations.Core.ParityArith
 /-!
 # The divisor row of a real character
 
-The signed periodic reading of a real character is completely multiplicative. Consequently its
-Dirichlet convolution with the constant-one row is multiplicative. This supplies the divisor row
-for the finite quadratic-smoothing argument at one in the GRH iPRA translation. The local geometric
-sum of character values on powers is nonnegative at every exponent, and at least one at each even
-exponent.
+The signed periodic row of a real character is completely multiplicative.
+Its Dirichlet convolution with the constant-one row is multiplicative.
+The sum of the character values on successive powers is nonnegative
+at every exponent and at least one at each even exponent.
 -/
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH

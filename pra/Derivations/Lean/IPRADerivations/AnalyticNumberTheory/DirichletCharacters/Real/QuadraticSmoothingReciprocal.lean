@@ -1,6 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.QuadraticSmoothingAbel
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.QuadraticSmoothingMass
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.QuadraticSmoothingMargin
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Real.QuadraticSmoothingAbel
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Real.QuadraticSmoothingMass
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Real.QuadraticSmoothingMargin
 
 /-!
 # The finite real character margin at one

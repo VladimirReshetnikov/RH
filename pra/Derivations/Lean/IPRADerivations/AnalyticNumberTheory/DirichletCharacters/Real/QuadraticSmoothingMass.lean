@@ -1,11 +1,11 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RealCharSmoothingMass
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Real.RealCharSmoothingMass
 
 /-!
 # The exact mass of the quadratic square weight
 
-The GRH translation computes the square mass by the second and fourth power sums.
-Here a single polynomial recurrence gives the same identity for the actual
-truncated-subtraction weight, and its coarse lower bound applies to the signed divisor sum.
+A polynomial recurrence evaluates the quadratic smoothing weight
+summed over positive squares. Its lower bound applies to the signed
+divisor sum of a real character.
 -/
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH

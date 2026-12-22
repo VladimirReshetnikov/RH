@@ -2,14 +2,15 @@ import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.QuadraticCharacter
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.ModArith
 
 /-!
-# GRH in iPRA, step 60: lifting and multiplying real characters
+# Lifting and multiplying real characters
 
-A *real character modulo `q`* (parameter `t`) is a pair of bodies `χp χm : PTm 2` (variable `0` = residue,
-variable `1` = parameter) satisfying the five shared hypotheses of step 56 (`Algebra/GroupAlgebra/RealEvaluation`):
-multiplicativity of the two parts (`realCharMulP`, `realCharMulM`, residue `rem (x y) q`, `x` the outer binder),
-the bound `χp + χm ≤ 1` below `q` (`hb`), and `χp(1 mod q) = 1`, `χm(1 mod q) = 0` (`h1P`, `h1M`). The twisted
-family of `dsk:group-twist` consists of products of real characters lifted to a common modulus. This module proves
-both closure operations at the level of the five hypotheses.
+A real character modulo `q` with parameter `t` is represented by two
+bodies `χp χm : PTm 2`. Variable zero is the residue and variable one
+the parameter. The signed difference is multiplicative
+(`realCharMulP`, `realCharMulM`), the two parts sum to at most one
+below `q`, and their values at `1 mod q` are one and zero respectively.
+These five conditions are preserved by lifting to a multiple of the
+modulus and by multiplying two characters.
 
 **Lift** along `q = q₁ · M` (`q₁, M ≥ 1`): `liftB χ` reads `χ(c mod q₁, t)` at the parameter `⟨q₁, t⟩`
 (`pairT q₁ t`). `lift_mulP`, `lift_mulM`, `lift_bound`, `lift_oneP`, `lift_oneM`: a real character modulo `q₁`
