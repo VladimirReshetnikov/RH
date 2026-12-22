@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,740 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,742 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -590,6 +590,12 @@ valuation bound on an entry of the changed row times a rational factor.
 It assumes a fitting word, a bound on the filling charges and the theta
 comparison for the actual coefficient function. See
 [the source conditions](../../../../../GRH-CLAIMS.md#from-a-histogram-to-a-bound-on-a-recorded-product).
+
+[Bound the box total](TerminalNullPrimeStageVolume.lean) by the square
+of the weight base. With the rank as the slot bound and the exact
+histogram, [`slots_and_denominator`](TerminalNullPrimeStageSlots.lean)
+bounds the slot cost and denominator allowance after scaling by `p L`.
+See [the size conditions and estimate](../../../../../GRH-CLAIMS.md#the-slot-cost-and-the-common-denominator).
 
 [A marked site in class one](TerminalNullMarkedSaving.lean) saves
 at least the first multiplicity times `N!` times the complementary

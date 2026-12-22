@@ -2154,6 +2154,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Primes/Windows/PrimeRemainderOneSidedTransfer`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderOneSidedTransfer.lean) | Derives the ordinary near remainder inequality from the selected far remainder and the exact admissible-data comparison. |
 | [`Foundations/CeilingDivision`](Lean/IPRADerivations/Foundations/CeilingDivision.lean) | Characterize ceiling quotients and round a cutoff up to the least covering multiple, with a sharp overshoot bound. |
 | [`AnalyticNumberTheory/Riemann/BinaryLogarithmBounds`](Lean/IPRADerivations/AnalyticNumberTheory/Riemann/BinaryLogarithmBounds.lean) | Compare terms with powers of two, including zero, and derive product and bit-length inequalities for binary logarithms. |
+| [`AnalyticNumberTheory/Riemann/BinaryLogarithmSquare`](Lean/IPRADerivations/AnalyticNumberTheory/Riemann/BinaryLogarithmSquare.lean) | For positive `N`, `succ_blog_le_self` bounds the binary length by `N`. Under the binary length and scale hypotheses, `square_lt_of_window` gives `b² < p^(N^(e+k))` for any base `p ≥ 2`. |
 | [`AnalyticNumberTheory/PrimeNumberTheorem/Moduli/DyadicCutoffBounds`](Lean/IPRADerivations/AnalyticNumberTheory/PrimeNumberTheorem/Moduli/DyadicCutoffBounds.lean) | Relate the near and far cutoffs to the level and bound the harmonic logarithm in a dyadic window. |
 | [`GRH/Primes/Windows/PrimeRemainderAdmissibleMultiple`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderAdmissibleMultiple.lean) | Computes the divisible weight base and pays the lower sixth-power logarithm condition and its upper scale bound on a single factorial. |
 | [`GRH/Primes/Windows/PrimeRemainderAdmissibleConductor`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderAdmissibleConductor.lean) | Computes the original conductor multiplier from the field exponent and place period and pays its size at the selected far cutoff. |
@@ -3407,6 +3408,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullSiteHistogram`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSiteHistogram.lean) | `selector_rows` realizes every prescribed histogram with identity labels. `selected_stage_counts` recovers the stage table and `selected_stage_degree` computes its degree. |
 | [`GRH/Completion/TerminalNullPrimeStageNetwork`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageNetwork.lean) | `price_at_records` obtains the partner permutation, gap and scale bounds, histogram comparison and selector ceiling on the network of the supplied bounded selectors with exact counts. |
 | [`GRH/Completion/TerminalNullPrimeStageProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageProduct.lean) | In a generated model, `comparison_product` derives the prime valuation bound for a scaled entry of the changed row from the stage, record, word, charge and theta comparison hypotheses. |
+| [`GRH/Completion/TerminalNullPrimeStageVolume`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageVolume.lean) | `residue_box_le` sums the per-site bounds on order and weight. Under the stage size and offset hypotheses, `degree_square` bounds the number of boxes by `b²`. |
+| [`GRH/Completion/TerminalNullPrimeStageSlots`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageSlots.lean) | `degree_digits` gives `d < p^(N^8)` for the stage degree. For bounded columns with the exact stage histogram and the prescribed weight base, `slots_and_denominator` bounds the scaled slot cost and denominator allowance together by `2Qxb` under the size hypotheses. |
 | [`AnalyticNumberTheory/Primes/Elementary/FactorialMinimum`](Lean/IPRADerivations/AnalyticNumberTheory/Primes/Elementary/FactorialMinimum.lean) | `factorial_removed` scales a removed minimum by `N!/p` for `1 ≤ p ≤ N`. When `a = NW ≤ NV` the resulting minimum is at least `N! W`, with equality for `V = W`. |
 | [`GRH/Completion/TerminalNullMarkedSaving`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMarkedSaving.lean) | `mask_partition` separates the marked and unmarked labels in class one. `saving_bound` gives a saving on every marked label at exponent one when `p ≤ N`, independently of the partner class. |
 | [`GRH/Completion/TerminalNullMarkedSavingSum`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMarkedSavingSum.lean) | `positive_saving_bound` uses the first positive gap to bound the full saving below by the number of marked class-one sites times the first multiplicity, the factorial and the complementary weight for `p ≤ N`. |
@@ -11963,6 +11966,38 @@ the specified coefficients for every word and coordinate. A proof
 through the ramified curve equations also needs the branch guard
 `p ≡ 1 mod 2`. The arithmetic selector bound alone does not prove
 these source conditions.
+
+#### The slot cost and the common denominator
+
+Fix a [valid stage](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStage.lean) with `Q = φ(D)`, rank
+`n₀ = m+(j+1)h` and box offset `H`. Assume `N ≥ 4`, `D,n₀,p ≤ N`,
+`H ≤ xb` and `b = weightBase D N ≥ N^13`. Use the rank as the slot
+bound. For bounded columns with the exact histogram, the
+[recorded degree](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSiteCanonicalDegree.lean) `d` equals the box total.
+Each order is at most `xb` and each weight at most `b`, so
+[`degree_square`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageVolume.lean) gives
+
+```
+d ≤ Q (xb + mb + H) ≤ 3 N² b ≤ b².
+```
+
+Write `ℓ = 1 + blog N`. The weight base satisfies `b < 2^(1+4ℓ^6)`.
+Since `ℓ ≤ N` and `2(1+4) ≤ N²`, the [bound for a square](Lean/IPRADerivations/AnalyticNumberTheory/Riemann/BinaryLogarithmSquare.lean)
+gives `b² < p^(N^8)`. Thus [`slot_cost_le`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullColumnCost.lean)
+gives `slotCost(p,Q,n₀,d) ≤ Q n₀³ N^8`.
+
+For any `L,R ≤ N` put `u = (j+1) Q R (h−1)`. Since
+`(j+1)(h−1) ≤ n₀`, we have `u ≤ N³`. Multiplying the slot cost by
+`p L` gives at most `Q N^13`, and `p L Q u ≤ Q N^5`.
+Each term is at most `Qb`, so
+[`slots_and_denominator`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageSlots.lean) gives
+
+```
+p L (slotCost(p,Q,n₀,d) + Q u) ≤ 2 Q x b.
+```
+
+The denominator term is a numerical allowance. Its use for a particular
+operator still requires a proof that the denominator suffices.
 
 #### Counting marked sites and active powers
 

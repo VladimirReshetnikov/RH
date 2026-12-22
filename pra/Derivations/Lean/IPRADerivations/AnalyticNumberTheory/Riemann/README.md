@@ -2,7 +2,7 @@
 
 Back to [`AnalyticNumberTheory/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **97 Lean modules** (68 at the top level plus 2 subdirectories). Formal statements of RH, Dirichlet GRH, and Dedekind ERH as literal iPRA sentences (`Hypotheses.lean`, `Hierarchy.lean`, `StandardReading.lean`), together with internal equivalences, Cayley/Taylor packets, and single-cutoff prime criteria. For the WIP proof of `RiemannIPRA.GRH`, see [`../GRH/README.md`](../GRH/README.md).
+This directory contains **98 Lean modules** (70 at the top level plus 2 subdirectories). Formal statements of RH, Dirichlet GRH, and Dedekind ERH as literal iPRA sentences (`Hypotheses.lean`, `Hierarchy.lean`, `StandardReading.lean`), together with internal equivalences, Cayley/Taylor packets, and single-cutoff prime criteria. For the WIP proof of `RiemannIPRA.GRH`, see [`../GRH/README.md`](../GRH/README.md).
 
 ## Subdirectories
 
@@ -19,6 +19,11 @@ This directory contains **97 Lean modules** (68 at the top level plus 2 subdirec
 [Trial division](PrimeReading.lean) and [its converse](PrimeTest.lean) identify the prime test with primality.
 [Prime products](PrimeProductReading.lean) give the two levels of the compiled product and the bound for a product with a cutoff.
 These modules share the namespace of [AggregateReading](AggregateReading.lean) for compatibility with existing proofs.
+
+For `N ≥ 1` the binary length `ℓ = 1 + blog N` is at most `N`.
+If `b < 2^(1+aℓ^k)` and `2(a+1) ≤ N^e`, then
+[`square_lt_of_window`](BinaryLogarithmSquare.lean) gives
+`b² < p^(N^(e+k))` for every `p ≥ 2`.
 
 ## Catalog
 
