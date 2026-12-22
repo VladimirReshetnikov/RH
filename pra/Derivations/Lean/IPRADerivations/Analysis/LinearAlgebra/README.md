@@ -249,6 +249,12 @@ two indices and their bounds. For example,
 In `RationalMatrixAlgebra`, `matMul_cell` identifies entry `(i,j)` of
 `matMul A B M N K` with the dot product of row `i` of `A` and column
 `j` of `B` over the shared dimension `N`.
+If a finite sum already has the summands `A[i,k] B[k,j]`, use
+[`matMul_cell_eq_sum`](Local/RationalMatrixAlgebra.lean) to identify the
+entry with the sum directly. The proof obligation is a pointwise equality
+of rational codes for each `k < N`. For the diagonal, the analogous
+[`matTrace_eq_sum`](Matrices/RationalMatrixTraceAndProjectors.lean) accepts
+any sum whose terms are the codes of the diagonal entries.
 
 ### Comparing rational values by a single code
 
@@ -927,6 +933,12 @@ The latter bounds the squared norms of the added vectors. In the product
 bound each factor occurs once for each column in its group.
 
 ### Rotating factors under the trace
+
+For an `M × N` matrix `A` and an `N × M` matrix `B`, the two traces
+`tr(A B)` and `tr(B A)` sum the same rectangular array of products
+`A[i,j] B[j,i]`. Summing by rows gives the first trace and summing by
+columns gives the second. The [cyclicity proof](Matrices/RationalMatrixTraceAndProjectors.lean)
+uses rational finite sums throughout. It includes either dimension being zero.
 
 Use [`ipra_mat_trace`](Matrices/RationalMatrixTraceTactic.lean) for
 equalities of traces of rational matrix products. The identity

@@ -39,12 +39,8 @@ open LeanProofs.IPRA.Order (zero_lt_one)
 open LeanProofs.IPRA (one)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalHorner (qmul)
-open GaussianRationalMatrixFiniteSums (scalarDot scalarData scalarBody subst_scalarData scalar_body_at)
 open GaussianRationalRowIndependence (transpose transpose_lookup subst_transpose)
 open GaussianRationalSyntheticBounds (natCode subst_natCode add_monotone)
-open GaussianRationalSyntheticDivision (qmul_congr)
-open GaussianEuclideanDistanceName (fraction)
 open RationalAlgebra (add_congr multiply_congr negative_congr multiply_commutative multiply_negative)
 open RationalArgmin (rationalLE rationalEq reflexive)
 open RationalArithmetic (add multiply negative recode multiply_guard negative_guard subst_add
@@ -58,17 +54,15 @@ open RationalDivision (subtract subst_subtract rationalEq_of_eq rationalEq_symm 
 open RationalFiniteFubini (row column rowFirst columnFirst rowSumBody columnSumBody
   row_sum_at column_sum_at)
 open RationalFiniteSum (sum subst_sum term sum_ext sum_well_formed termwiseEq)
-open RationalGaussianEmbedding (scalarZero scalarOne embed embed_congr embed_eq_iff embed_multiply
-  subst_scalarZero subst_scalarOne subst_embed)
-open RationalGaussianRealPart (embedBody embed_sum)
+open RationalGaussianEmbedding (scalarZero scalarOne subst_scalarZero subst_scalarOne)
 open RationalGramDiagonal (metric weightList subst_metric subst_weightList)
 open RationalLocalExceptional (matNeg_eq_scaleMat)
 open RationalLocalInversion (scaleMat subst_scaleMat scaleMat_at)
 open RationalLocalOptimalCarry (transpose_congr_matEq transpose_transpose transpose_matMul)
 open RationalMatrixAlgebra
-  (cell_congr identityMat subst_identityMat identityMat_diag matMul_diag_left matEq matEq_refl matEq_at matEq_symm
-   matEq_trans subst_matEq matMul subst_matMul matMul_cell_embedding matEq_matMul matMul_congr_left
-   matMul_congr_right matMul_assoc)
+  (identityMat subst_identityMat identityMat_diag matMul_diag_left matEq matEq_refl matEq_at matEq_symm
+   matEq_trans subst_matEq matMul subst_matMul matMul_cell matMul_term matMul_cell_eq_sum matEq_matMul
+   matMul_congr_left matMul_congr_right matMul_assoc)
 open RationalNonnegativeFiniteSums (sum_nonnegative product_nonnegative)
 open RationalFiniteCauchySchwarz (nonnegativeRows)
 open RationalNormalForm (normalize_well_formed normalize_fixed_point wellFormed)
@@ -78,7 +72,6 @@ open RationalPositiveDefiniteInverse (weight_at_positive ratInv subst_ratInv rat
   bilinearForm subst_bilinearForm quadForm subst_quadForm bilinearForm_stdBasisVec quadForm_nonneg
   stdBasisVec subst_stdBasisVec)
 open RationalPrimeValuation (nonzero)
-open RationalRowSpanGaussianEmbedding (matrix matrix_lookup subst_matrix)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
 open RationalSumAdditivity (addedBody sum_additive)
 open RationalSumConstants (constantBody term_constant sum_constant)
@@ -243,107 +236,61 @@ theorem matTrace_well_formed (A m : PTm n) :
     Γ ⊢[PRAAx] wellFormed (matTrace A m) :=
   sum_well_formed diagSumBody m A
 
+/-- Sum a different presentation of the diagonal entries. -/
+theorem matTrace_eq_sum (A m : PTm n) (f : PTm 2) (x : PTm n)
+    (rows : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m) ⟶
+      term f (var 0) (Syn.shift x) ≐ cell (Syn.shift A) (var 0) (var 0))) :
+    Γ ⊢[PRAAx] matTrace A m ≐ sum f m x := by
+  refine sum_ext diagSumBody f m A x ?_
+  unfold termwiseEq
+  ipra_enter [hi]
+  rw [term, inst2_diagSumBody]
+  exact rationalEq_of_eq (rows.allOpen.wk.impE hi).eqSymm
+
 theorem matTrace_congr_matEq {A B m : PTm n} (hAB : Γ ⊢[PRAAx] matEq A B m m) :
     Γ ⊢[PRAAx] matTrace A m ≐ matTrace B m := by
   refine sum_ext diagSumBody diagSumBody m A B ?_
-  refine .allI (.impI ?_)
-  let m₁ := Syn.shift m
-  let A₁ := Syn.shift A
-  let B₁ := Syn.shift B
-  let k : PTm (n + 1) := var 0
-  let Δ := lt k m₁ :: Γ.map Fm.shift
-  have hAB₁ : Δ ⊢[PRAAx] matEq A₁ B₁ m₁ m₁ := by
-    simpa only [Δ, A₁, B₁, m₁, Fm.shift, Syn.shift, subst_matEq] using hAB.shift.wk
-  simpa only [RationalFiniteSum.term, inst2_diagSumBody, Δ, A₁, B₁] using
-    matEq_at hAB₁ (Prf.hyp0 : Δ ⊢[PRAAx] lt k m₁) Prf.hyp0
+  unfold termwiseEq
+  ipra_enter [hi] with [hAB] using [subst_matEq]
+  simp only [term, inst2_diagSumBody]
+  exact matEq_at hAB hi hi
 
 theorem matTrace_zero (m : PTm n) :
     Γ ⊢[PRAAx] matTrace (zeroMat m m) m ≐ scalarZero := by
-  have hExt : Γ ⊢[PRAAx] termwiseEq diagSumBody constantBody m (zeroMat m m) scalarZero := by
-    refine .allI (.impI ?_)
-    let m₁ := Syn.shift m
-    let k : PTm (n + 1) := var 0
-    let Δ := lt k m₁ :: Γ.map Fm.shift
-    have hZ : Δ ⊢[PRAAx] cell (zeroMat m₁ m₁) k k ≐ scalarZero :=
-      zeroMat_at m₁ m₁ k k Prf.hyp0 Prf.hyp0
-    rw [RationalFiniteSum.term, inst2_diagSumBody, term_constant]
-    simpa only [Δ, k, m₁, Syn.shift, subst_zeroMat, subst_scalarZero] using rationalEq_of_eq hZ
-  have hC : Γ ⊢[PRAAx] sum constantBody m scalarZero ≐ multiply scalarZero (fraction m one) :=
-    sum_constant m scalarZero scalarZero_wellFormed
-  have hZ : Γ ⊢[PRAAx] multiply scalarZero (fraction m one) ≐ scalarZero :=
-    multiply_zero_left (fraction m one)
-  exact (sum_ext _ _ _ _ _ hExt).eqTrans (hC.eqTrans hZ)
+  refine (matTrace_eq_sum (zeroMat m m) m constantBody scalarZero ?_).eqTrans
+    ((sum_constant m scalarZero scalarZero_wellFormed).eqTrans (multiply_zero_left _))
+  ipra_enter [hi] using [subst_zeroMat, subst_scalarZero]
+  rw [term_constant]
+  exact (zeroMat_at _ _ _ _ hi hi).eqSymm
 
 theorem matTrace_id (m : PTm n) :
     Γ ⊢[PRAAx] matTrace (identityMat m) m ≐ natCode m := by
-  have hExt : Γ ⊢[PRAAx] termwiseEq diagSumBody constantBody m (identityMat m) scalarOne := by
-    refine .allI (.impI ?_)
-    let m₁ := Syn.shift m
-    let k : PTm (n + 1) := var 0
-    let Δ := lt k m₁ :: Γ.map Fm.shift
-    have hI : Δ ⊢[PRAAx] cell (identityMat m₁) k k ≐ scalarOne :=
-      identityMat_diag m₁ k k Prf.hyp0 Prf.hyp0 (.eqRefl k)
-    rw [RationalFiniteSum.term, inst2_diagSumBody, term_constant]
-    simpa only [Δ, k, m₁, Syn.shift, subst_identityMat, subst_scalarOne] using rationalEq_of_eq hI
-  have hC : Γ ⊢[PRAAx] sum constantBody m scalarOne ≐ multiply scalarOne (fraction m one) :=
-    sum_constant m scalarOne scalarOne_wellFormed
-  have hM : Γ ⊢[PRAAx] multiply scalarOne (fraction m one) ≐ recode (fraction m one) :=
-    multiply_one_left (fraction m one)
-  have hWF : Γ ⊢[PRAAx] recode (fraction m one) ≐ natCode m :=
-    normalize_fixed_point (natCode m) (natCode_wellFormed m)
-  exact (sum_ext _ _ _ _ _ hExt).eqTrans (hC.eqTrans (hM.eqTrans hWF))
+  refine (matTrace_eq_sum (identityMat m) m constantBody scalarOne ?_).eqTrans
+    ((sum_constant m scalarOne scalarOne_wellFormed).eqTrans
+      ((multiply_one_left _).eqTrans (normalize_fixed_point (natCode m) (natCode_wellFormed m))))
+  ipra_enter [hi] using [subst_identityMat, subst_scalarOne]
+  rw [term_constant]
+  exact (identityMat_diag _ _ _ hi hi (.eqRefl _)).eqSymm
 
 theorem matTrace_add (A B m : PTm n) :
     Γ ⊢[PRAAx] matTrace (matAdd A B m m) m ≐ add (matTrace A m) (matTrace B m) := by
-  have hExt : Γ ⊢[PRAAx] termwiseEq diagSumBody (addedBody diagSumBody diagSumBody) m
-      (matAdd A B m m) (pairT A B) := by
-    refine .allI (.impI ?_)
-    let A₁ := Syn.shift A
-    let B₁ := Syn.shift B
-    let m₁ := Syn.shift m
-    let k : PTm (n + 1) := var 0
-    let Δ := lt k m₁ :: Γ.map Fm.shift
-    have hL : Δ ⊢[PRAAx] term diagSumBody k (matAdd A₁ B₁ m₁ m₁) ≐
-        add (cell A₁ k k) (cell B₁ k k) := by
-      rw [RationalFiniteSum.term, inst2_diagSumBody]
-      exact matAdd_at A₁ B₁ m₁ m₁ k k Prf.hyp0 Prf.hyp0
-    have hR : Δ ⊢[PRAAx] term (addedBody diagSumBody diagSumBody) k (pairT A₁ B₁) ≐
-        add (cell A₁ k k) (cell B₁ k k) := by
-      have ht := RationalSumAdditivity.added_term (Γ := Δ) diagSumBody diagSumBody k A₁ B₁
-      simpa only [RationalFiniteSum.term, inst2_diagSumBody] using ht
-    have hs1 : Syn.shift (matAdd A B m m) = matAdd A₁ B₁ m₁ m₁ := by
-      simp only [A₁, B₁, m₁, Syn.shift, subst_matAdd]
-    have hs2 : Syn.shift (pairT A B) = pairT A₁ B₁ := by
-      simp only [A₁, B₁, Syn.shift, subst_pairT]
-    rw [hs1, hs2]
-    exact rationalEq_of_eq (hL.eqTrans hR.eqSymm)
-  exact (sum_ext _ _ _ _ _ hExt).eqTrans (sum_additive diagSumBody diagSumBody m A B)
+  refine (matTrace_eq_sum (matAdd A B m m) m (addedBody diagSumBody diagSumBody) (pairT A B)
+    ?_).eqTrans (sum_additive diagSumBody diagSumBody m A B)
+  ipra_enter [hi] using [subst_pairT, subst_matAdd]
+  ipra_scope i _ Δ shifting [A, B, m]
+  have row := RationalSumAdditivity.added_term (Γ := Δ) diagSumBody diagSumBody i A' B'
+  simp only [term, inst2_diagSumBody] at row
+  exact row.eqTrans (matAdd_at A' B' m' m' i i hi hi).eqSymm
 
 theorem matTrace_scale (s A m : PTm n) :
     Γ ⊢[PRAAx] matTrace (scaleMat s A m m) m ≐ multiply s (matTrace A m) := by
-  have hExt : Γ ⊢[PRAAx] termwiseEq diagSumBody (scaledBody diagSumBody) m
-      (scaleMat s A m m) (pairT s A) := by
-    refine .allI (.impI ?_)
-    let s₁ := Syn.shift s
-    let A₁ := Syn.shift A
-    let m₁ := Syn.shift m
-    let k : PTm (n + 1) := var 0
-    let Δ := lt k m₁ :: Γ.map Fm.shift
-    have hL : Δ ⊢[PRAAx] term diagSumBody k (scaleMat s₁ A₁ m₁ m₁) ≐
-        multiply s₁ (cell A₁ k k) := by
-      rw [RationalFiniteSum.term, inst2_diagSumBody]
-      exact scaleMat_at s₁ A₁ m₁ m₁ k k Prf.hyp0 Prf.hyp0
-    have hR : Δ ⊢[PRAAx] term (scaledBody diagSumBody) k (pairT s₁ A₁) ≐
-        multiply s₁ (cell A₁ k k) := by
-      have ht := RationalSumLinearity.scaled_term (Γ := Δ) diagSumBody k s₁ A₁
-      simpa only [RationalFiniteSum.term, inst2_diagSumBody] using ht
-    have hs1 : Syn.shift (scaleMat s A m m) = scaleMat s₁ A₁ m₁ m₁ := by
-      simp only [s₁, A₁, m₁, Syn.shift, subst_scaleMat]
-    have hs2 : Syn.shift (pairT s A) = pairT s₁ A₁ := by
-      simp only [s₁, A₁, Syn.shift, subst_pairT]
-    rw [hs1, hs2]
-    exact rationalEq_of_eq (hL.eqTrans hR.eqSymm)
-  exact (sum_ext _ _ _ _ _ hExt).eqTrans (sum_homogeneous diagSumBody m s A)
+  refine (matTrace_eq_sum (scaleMat s A m m) m (scaledBody diagSumBody) (pairT s A)
+    ?_).eqTrans (sum_homogeneous diagSumBody m s A)
+  ipra_enter [hi] using [subst_pairT, subst_scaleMat]
+  ipra_scope i _ Δ shifting [s, A, m]
+  have row := RationalSumLinearity.scaled_term (Γ := Δ) diagSumBody i s' A'
+  simp only [term, inst2_diagSumBody] at row
+  exact row.eqTrans (scaleMat_at s' A' m' m' i i hi hi).eqSymm
 
 theorem matTrace_neg (A m : PTm n) :
     Γ ⊢[PRAAx] matTrace (matNeg A m m) m ≐ negative (matTrace A m) := by
@@ -367,260 +314,70 @@ theorem matTrace_sub (A B m : PTm n) :
 
 theorem matTrace_transpose (A m : PTm n) :
     Γ ⊢[PRAAx] matTrace (transpose A m m) m ≐ matTrace A m := by
-  refine sum_ext diagSumBody diagSumBody m (transpose A m m) A (.allI (.impI ?_))
-  let A₁ := Syn.shift A
-  let m₁ := Syn.shift m
-  let k : PTm (n + 1) := var 0
-  let Δ := lt k m₁ :: Γ.map Fm.shift
-  rw [RationalFiniteSum.term, inst2_diagSumBody, RationalFiniteSum.term, inst2_diagSumBody]
-  have hs : Syn.shift (transpose A m m) = transpose A₁ m₁ m₁ := by
-    simp only [A₁, m₁, Syn.shift, subst_transpose]
-  rw [hs]
-  exact rationalEq_of_eq (transpose_lookup A₁ m₁ m₁ k k Prf.hyp0 Prf.hyp0)
+  refine matTrace_eq_sum (transpose A m m) m diagSumBody A ?_
+  ipra_enter [hi] using [subst_transpose]
+  rw [term, inst2_diagSumBody]
+  exact (transpose_lookup _ _ _ _ _ hi hi).eqSymm
 
 private def mulTraceTripleBody : PTm 3 :=
   multiply (cell (fstT (var 2)) (var 0) (var 1)) (cell (sndT (var 2)) (var 1) (var 0))
 
-private theorem inst3_mulTraceTripleBody (i j A B : PTm n) :
-    Γ ⊢[PRAAx] inst3 mulTraceTripleBody i j (pairT A B) ≐ multiply (cell A i j) (cell B j i) := by
-  simp only [mulTraceTripleBody, inst3, subst_multiply, subst_cell, subst_fstT, subst_sndT,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-    Matrix.head_cons, Matrix.tail_cons]
-  exact multiply_congr (cell_congr (fst_pair A B) (.eqRefl i) (.eqRefl j))
-    (cell_congr (snd_pair A B) (.eqRefl j) (.eqRefl i))
-
 private theorem row_mulTrace_eq_cell (A B M N i : PTm n) (hi : Γ ⊢[PRAAx] lt i M) :
-    Γ ⊢[PRAAx] rationalEq (row mulTraceTripleBody i N (pairT A B)) (cell (matMul A B M N M) i i) := by
-  have hEmbed : Γ ⊢[PRAAx] embed (row mulTraceTripleBody i N (pairT A B)) ≐
-      embed (cell (matMul A B M N M) i i) := by
-    have hL : Γ ⊢[PRAAx] embed (row mulTraceTripleBody i N (pairT A B)) ≐
-        scalarDot (matrix A M N) (matrix B N M) N i i := by
-      have hs : Γ ⊢[PRAAx] _ := embed_sum (GaussianRationalFubini.rowBody mulTraceTripleBody) N
-        (pairT i (pairT A B))
-      refine hs.eqTrans (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_)))
-      let A₁ := Syn.shift A
-      let B₁ := Syn.shift B
-      let M₁ := Syn.shift M
-      let N₁ := Syn.shift N
-      let i₁ := Syn.shift i
-      let j : PTm (n + 1) := var 0
-      let Δ := lt j N₁ :: Γ.map Fm.shift
-      have hi₁ : Δ ⊢[PRAAx] lt i₁ M₁ := (Order.shift_lt hi).wk
-      have hj : Δ ⊢[PRAAx] lt j N₁ := Prf.hyp0
-      have hEntry : Δ ⊢[PRAAx] inst2 (GaussianRationalFubini.rowBody mulTraceTripleBody) j
-          (Syn.shift (pairT i (pairT A B))) ≐ multiply (cell A₁ i₁ j) (cell B₁ j i₁) := by
-        have hs' : Syn.shift (pairT i (pairT A B)) = pairT i₁ (pairT A₁ B₁) := by
-          simp only [i₁, A₁, B₁, Syn.shift, subst_pairT]
-        rw [hs']
-        exact (GaussianRationalFubini.row_entry mulTraceTripleBody i₁ j (pairT A₁ B₁)).eqTrans
-          (inst3_mulTraceTripleBody i₁ j A₁ B₁)
-      have hEmb : Δ ⊢[PRAAx] inst2 (embedBody (GaussianRationalFubini.rowBody mulTraceTripleBody)) j
-          (Syn.shift (pairT i (pairT A B))) ≐
-          qmul (embed (cell A₁ i₁ j)) (embed (cell B₁ j i₁)) := by
-        simp only [embedBody, inst2, subst_embed]
-        rw [show Syn.subst ![j, Syn.shift (pairT i (pairT A B))]
-            (GaussianRationalFubini.rowBody mulTraceTripleBody) =
-            inst2 (GaussianRationalFubini.rowBody mulTraceTripleBody) j (Syn.shift (pairT i (pairT A B)))
-          by rfl]
-        exact (embed_congr hEntry).eqTrans (embed_multiply _ _)
-      have hA : Δ ⊢[PRAAx] cell (matrix A₁ M₁ N₁) i₁ j ≐ embed (cell A₁ i₁ j) :=
-        matrix_lookup A₁ M₁ N₁ i₁ j hi₁ hj
-      have hB : Δ ⊢[PRAAx] cell (matrix B₁ N₁ M₁) j i₁ ≐ embed (cell B₁ j i₁) :=
-        matrix_lookup B₁ N₁ M₁ j i₁ hj hi₁
-      have hR : Δ ⊢[PRAAx] inst2 scalarBody j
-          (Syn.shift (scalarData (matrix A M N) (matrix B N M) i i)) ≐
-          qmul (embed (cell A₁ i₁ j)) (embed (cell B₁ j i₁)) := by
-        have hsData : Syn.shift (scalarData (matrix A M N) (matrix B N M) i i) =
-            scalarData (matrix A₁ M₁ N₁) (matrix B₁ N₁ M₁) i₁ i₁ := by
-          simp only [A₁, B₁, M₁, N₁, i₁, Syn.shift, subst_scalarData, subst_matrix]
-        rw [hsData]
-        exact (scalar_body_at (Γ := Δ) (matrix A₁ M₁ N₁) (matrix B₁ N₁ M₁) i₁ i₁ j).eqTrans
-          (qmul_congr hA hB)
-      exact hEmb.eqTrans hR.eqSymm
-    have hMat : Γ ⊢[PRAAx] _ := matMul_cell_embedding A B M N M i i hi hi
-    exact hL.eqTrans hMat.eqSymm
-  exact (embed_eq_iff _ _).iffMp hEmbed
+    Γ ⊢[PRAAx] row mulTraceTripleBody i N (pairT A B) ≐ cell (matMul A B M N M) i i := by
+  refine Prf.eqSymm (matMul_cell_eq_sum (GaussianRationalFubini.rowBody mulTraceTripleBody)
+    (pairT i (pairT A B)) hi hi ?_)
+  ipra_enter [_hj] using [subst_pairT, subst_cell, subst_multiply, subst_inst2]
+  ipra_eval [mulTraceTripleBody, subst_multiply, subst_cell]
 
 private theorem column_mulTrace_eq_cell (A B M N j : PTm n) (hj : Γ ⊢[PRAAx] lt j N) :
-    Γ ⊢[PRAAx] rationalEq (column mulTraceTripleBody j M (pairT A B)) (cell (matMul B A N M N) j j) := by
-  have hEmbed : Γ ⊢[PRAAx] embed (column mulTraceTripleBody j M (pairT A B)) ≐
-      embed (cell (matMul B A N M N) j j) := by
-    have hL : Γ ⊢[PRAAx] embed (column mulTraceTripleBody j M (pairT A B)) ≐
-        scalarDot (matrix B N M) (matrix A M N) M j j := by
-      have hs : Γ ⊢[PRAAx] _ := embed_sum (GaussianRationalFubini.columnBody mulTraceTripleBody) M
-        (pairT j (pairT A B))
-      refine hs.eqTrans (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_)))
-      let A₁ := Syn.shift A
-      let B₁ := Syn.shift B
-      let M₁ := Syn.shift M
-      let N₁ := Syn.shift N
-      let j₁ := Syn.shift j
-      let i : PTm (n + 1) := var 0
-      let Δ := lt i M₁ :: Γ.map Fm.shift
-      have hi : Δ ⊢[PRAAx] lt i M₁ := Prf.hyp0
-      have hj₁ : Δ ⊢[PRAAx] lt j₁ N₁ := (Order.shift_lt hj).wk
-      have hEntry : Δ ⊢[PRAAx] inst2 (GaussianRationalFubini.columnBody mulTraceTripleBody) i
-          (Syn.shift (pairT j (pairT A B))) ≐ multiply (cell B₁ j₁ i) (cell A₁ i j₁) := by
-        have hs' : Syn.shift (pairT j (pairT A B)) = pairT j₁ (pairT A₁ B₁) := by
-          simp only [j₁, A₁, B₁, Syn.shift, subst_pairT]
-        rw [hs']
-        exact ((GaussianRationalFubini.column_entry mulTraceTripleBody i j₁ (pairT A₁ B₁)).eqTrans
-          (inst3_mulTraceTripleBody i j₁ A₁ B₁)).eqTrans (multiply_commutative _ _)
-      have hEmb : Δ ⊢[PRAAx] inst2 (embedBody (GaussianRationalFubini.columnBody mulTraceTripleBody)) i
-          (Syn.shift (pairT j (pairT A B))) ≐
-          qmul (embed (cell B₁ j₁ i)) (embed (cell A₁ i j₁)) := by
-        simp only [embedBody, inst2, subst_embed]
-        rw [show Syn.subst ![i, Syn.shift (pairT j (pairT A B))]
-            (GaussianRationalFubini.columnBody mulTraceTripleBody) =
-            inst2 (GaussianRationalFubini.columnBody mulTraceTripleBody) i (Syn.shift (pairT j (pairT A B)))
-          by rfl]
-        exact (embed_congr hEntry).eqTrans (embed_multiply _ _)
-      have hB : Δ ⊢[PRAAx] cell (matrix B₁ N₁ M₁) j₁ i ≐ embed (cell B₁ j₁ i) :=
-        matrix_lookup B₁ N₁ M₁ j₁ i hj₁ hi
-      have hA : Δ ⊢[PRAAx] cell (matrix A₁ M₁ N₁) i j₁ ≐ embed (cell A₁ i j₁) :=
-        matrix_lookup A₁ M₁ N₁ i j₁ hi hj₁
-      have hR : Δ ⊢[PRAAx] inst2 scalarBody i
-          (Syn.shift (scalarData (matrix B N M) (matrix A M N) j j)) ≐
-          qmul (embed (cell B₁ j₁ i)) (embed (cell A₁ i j₁)) := by
-        have hsData : Syn.shift (scalarData (matrix B N M) (matrix A M N) j j) =
-            scalarData (matrix B₁ N₁ M₁) (matrix A₁ M₁ N₁) j₁ j₁ := by
-          simp only [A₁, B₁, M₁, N₁, j₁, Syn.shift, subst_scalarData, subst_matrix]
-        rw [hsData]
-        exact (scalar_body_at (Γ := Δ) (matrix B₁ N₁ M₁) (matrix A₁ M₁ N₁) j₁ j₁ i).eqTrans
-          (qmul_congr hB hA)
-      exact hEmb.eqTrans hR.eqSymm
-    have hMat : Γ ⊢[PRAAx] _ := matMul_cell_embedding B A N M N j j hj hj
-    exact hL.eqTrans hMat.eqSymm
-  exact (embed_eq_iff _ _).iffMp hEmbed
+    Γ ⊢[PRAAx] column mulTraceTripleBody j M (pairT A B) ≐ cell (matMul B A N M N) j j := by
+  refine Prf.eqSymm (matMul_cell_eq_sum (GaussianRationalFubini.columnBody mulTraceTripleBody)
+    (pairT j (pairT A B)) hj hj ?_)
+  ipra_enter [_hi] using [subst_pairT, subst_cell, subst_multiply, subst_inst2]
+  refine Prf.eqTrans ?_ (multiply_commutative _ _)
+  ipra_eval [mulTraceTripleBody, subst_multiply, subst_cell]
 
-/-- **Rectangular trace cyclicity**: for any `M × N` matrix `A` and `N × M` matrix `B`,
-`tr(A B) = tr(B A)`. Proved by `RationalFiniteFubini.fubini` and `matMul_cell_embedding`. -/
+/-- Summing `Aᵢⱼ Bⱼᵢ` by rows or by columns proves rectangular trace cyclicity. -/
 theorem matTrace_mul_cyclic (A B M N : PTm n) :
     Γ ⊢[PRAAx] matTrace (matMul A B M N M) M ≐ matTrace (matMul B A N M N) N := by
-  have hRow : Γ ⊢[PRAAx] rowFirst mulTraceTripleBody M N (pairT A B) ≐
-      matTrace (matMul A B M N M) M := by
-    refine sum_ext (rowSumBody mulTraceTripleBody) diagSumBody M (pairT N (pairT A B)) (matMul A B M N M) (.allI (.impI ?_))
-    let A₁ := Syn.shift A
-    let B₁ := Syn.shift B
-    let M₁ := Syn.shift M
-    let N₁ := Syn.shift N
-    let i : PTm (n + 1) := var 0
-    let Δ := lt i M₁ :: Γ.map Fm.shift
-    have hs1 : Syn.shift (pairT N (pairT A B)) = pairT N₁ (pairT A₁ B₁) := by
-      simp only [N₁, A₁, B₁, Syn.shift, subst_pairT]
-    have hs2 : Syn.shift (matMul A B M N M) = matMul A₁ B₁ M₁ N₁ M₁ := by
-      simp only [A₁, B₁, M₁, N₁, Syn.shift, subst_matMul]
-    rw [hs1, hs2, RationalFiniteSum.term, RationalFiniteSum.term, inst2_diagSumBody]
-    exact rationalEq_trans (rationalEq_of_eq (row_sum_at mulTraceTripleBody i N₁ (pairT A₁ B₁)))
-      (row_mulTrace_eq_cell A₁ B₁ M₁ N₁ i Prf.hyp0)
-  have hCol : Γ ⊢[PRAAx] columnFirst mulTraceTripleBody M N (pairT A B) ≐
-      matTrace (matMul B A N M N) N := by
-    refine sum_ext (columnSumBody mulTraceTripleBody) diagSumBody N (pairT M (pairT A B)) (matMul B A N M N) (.allI (.impI ?_))
-    let A₁ := Syn.shift A
-    let B₁ := Syn.shift B
-    let M₁ := Syn.shift M
-    let N₁ := Syn.shift N
-    let j : PTm (n + 1) := var 0
-    let Δ := lt j N₁ :: Γ.map Fm.shift
-    have hs1 : Syn.shift (pairT M (pairT A B)) = pairT M₁ (pairT A₁ B₁) := by
-      simp only [M₁, A₁, B₁, Syn.shift, subst_pairT]
-    have hs2 : Syn.shift (matMul B A N M N) = matMul B₁ A₁ N₁ M₁ N₁ := by
-      simp only [A₁, B₁, M₁, N₁, Syn.shift, subst_matMul]
-    rw [hs1, hs2, RationalFiniteSum.term, RationalFiniteSum.term, inst2_diagSumBody]
-    exact rationalEq_trans (rationalEq_of_eq (column_sum_at mulTraceTripleBody j M₁ (pairT A₁ B₁)))
-      (column_mulTrace_eq_cell A₁ B₁ M₁ N₁ j Prf.hyp0)
-  exact hRow.eqSymm.eqTrans ((RationalFiniteFubini.fubini mulTraceTripleBody M N (pairT A B)).eqTrans hCol)
+  have hRow : Γ ⊢[PRAAx] matTrace (matMul A B M N M) M ≐
+      rowFirst mulTraceTripleBody M N (pairT A B) := by
+    refine matTrace_eq_sum _ _ (rowSumBody mulTraceTripleBody) (pairT N (pairT A B)) ?_
+    ipra_enter [hi] using [subst_pairT, subst_matMul]
+    ipra_scope i _ _ shifting [A, B, M, N]
+    exact (row_sum_at mulTraceTripleBody i N' (pairT A' B')).eqTrans
+      (row_mulTrace_eq_cell A' B' M' N' i hi)
+  have hCol : Γ ⊢[PRAAx] matTrace (matMul B A N M N) N ≐
+      columnFirst mulTraceTripleBody M N (pairT A B) := by
+    refine matTrace_eq_sum _ _ (columnSumBody mulTraceTripleBody) (pairT M (pairT A B)) ?_
+    ipra_enter [hj] using [subst_pairT, subst_matMul]
+    ipra_scope j _ _ shifting [A, B, M, N]
+    exact (column_sum_at mulTraceTripleBody j M' (pairT A' B')).eqTrans
+      (column_mulTrace_eq_cell A' B' M' N' j hj)
+  exact hRow.eqTrans ((RationalFiniteFubini.fubini mulTraceTripleBody M N (pairT A B)).eqTrans hCol.eqSymm)
 
-private def vecColDotSqBody : PTm 2 :=
-  multiply (cell (fstT (var 1)) (var 0) (sndT (var 1))) (cell (fstT (var 1)) (var 0) (sndT (var 1)))
+/-- A diagonal Gram entry is a sum of rational squares. -/
+theorem gram_diagonal_nonneg (V m r j : PTm n) (hj : Γ ⊢[PRAAx] lt j r) :
+    Γ ⊢[PRAAx] rationalLE scalarZero (cell (matMul (transpose V m r) V r m r) j j) := by
+  refine rationalLE_of_rationalEq_right
+    (rationalEq_of_eq (matMul_cell (transpose V m r) V r m r j j hj hj).eqSymm) ?_
+  unfold RationalRowSpanGaussianEmbedding.combinationAt
+  apply sum_nonnegative
+  unfold nonnegativeRows
+  ipra_enter [hi] with [hj] using [GaussianRationalRowSpan.subst_columnData, subst_entry,
+    subst_transpose, subst_inst2]
+  ipra_scope i _ Δ shifting [V, m, r, j]
+  have e := (matMul_term (Γ := Δ) (transpose V' m' r') V' j' j' i).eqTrans
+    (multiply_congr (transpose_lookup V' m' r' j' i hj hi) (.eqRefl _))
+  exact rationalLE_of_rationalEq_right (rationalEq_of_eq e.eqSymm) (sq_nonneg _)
 
 /-- Trace of a Gram matrix `Vᵀ V` is nonnegative: `0 ≤ tr(Vᵀ V)`. -/
 theorem matTrace_gram_nonneg (V m r : PTm n) :
     Γ ⊢[PRAAx] rationalLE scalarZero (matTrace (matMul (transpose V m r) V r m r) r) := by
   apply sum_nonnegative
   unfold nonnegativeRows
-  refine .allI (.impI ?_)
-  let V₁ := Syn.shift V
-  let m₁ := Syn.shift m
-  let r₁ := Syn.shift r
-  let j : PTm (n + 1) := var 0
-  let Δ := lt j r₁ :: Γ.map Fm.shift
-  have hj : Δ ⊢[PRAAx] lt j r₁ := Prf.hyp0
-  have hs : Δ ⊢[PRAAx] inst2 diagSumBody j (Syn.shift (matMul (transpose V m r) V r m r)) ≐
-      cell (matMul (transpose V₁ m₁ r₁) V₁ r₁ m₁ r₁) j j := by
-    rw [inst2_diagSumBody]
-    simp only [V₁, m₁, r₁, Syn.shift, subst_matMul, subst_transpose]
-    exact .eqRefl _
-  have hEmbed : Δ ⊢[PRAAx] embed (sum vecColDotSqBody m₁ (pairT V₁ j)) ≐
-      embed (cell (matMul (transpose V₁ m₁ r₁) V₁ r₁ m₁ r₁) j j) := by
-    have hL : Δ ⊢[PRAAx] embed (sum vecColDotSqBody m₁ (pairT V₁ j)) ≐
-        scalarDot (matrix (transpose V₁ m₁ r₁) r₁ m₁) (matrix V₁ m₁ r₁) m₁ j j := by
-      have hs0 : Δ ⊢[PRAAx] _ := embed_sum vecColDotSqBody m₁ (pairT V₁ j)
-      refine hs0.eqTrans (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_)))
-      let V₂ := Syn.shift V₁
-      let m₂ := Syn.shift m₁
-      let r₂ := Syn.shift r₁
-      let j₂ := Syn.shift j
-      let i : PTm (n + 1 + 1) := var 0
-      let Δ₂ := lt i m₂ :: Δ.map Fm.shift
-      have hi : Δ₂ ⊢[PRAAx] lt i m₂ := Prf.hyp0
-      have hj₂ : Δ₂ ⊢[PRAAx] lt j₂ r₂ := (Order.shift_lt hj).wk
-      have hEntry : Δ₂ ⊢[PRAAx] inst2 vecColDotSqBody i (Syn.shift (pairT V₁ j)) ≐
-          multiply (cell V₂ i j₂) (cell V₂ i j₂) := by
-        have hs' : Syn.shift (pairT V₁ j) = pairT V₂ j₂ := by
-          simp only [V₂, j₂, Syn.shift, subst_pairT]
-        rw [hs']
-        simp only [vecColDotSqBody, inst2, subst_multiply, subst_cell, subst_fstT, subst_sndT,
-          Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-        exact multiply_congr (cell_congr (fst_pair _ _) (.eqRefl i) (snd_pair _ _))
-          (cell_congr (fst_pair _ _) (.eqRefl i) (snd_pair _ _))
-      have hEmb : Δ₂ ⊢[PRAAx] inst2 (embedBody vecColDotSqBody) i (Syn.shift (pairT V₁ j)) ≐
-          qmul (embed (cell V₂ i j₂)) (embed (cell V₂ i j₂)) := by
-        simp only [embedBody, inst2, subst_embed]
-        rw [show Syn.subst ![i, Syn.shift (pairT V₁ j)] vecColDotSqBody =
-            inst2 vecColDotSqBody i (Syn.shift (pairT V₁ j)) by rfl]
-        exact (embed_congr hEntry).eqTrans (embed_multiply _ _)
-      have hT : Δ₂ ⊢[PRAAx] cell (matrix (transpose V₂ m₂ r₂) r₂ m₂) j₂ i ≐
-          embed (cell V₂ i j₂) :=
-        (matrix_lookup (transpose V₂ m₂ r₂) r₂ m₂ j₂ i hj₂ hi).eqTrans
-          (embed_congr (transpose_lookup V₂ m₂ r₂ j₂ i hj₂ hi))
-      have hV : Δ₂ ⊢[PRAAx] cell (matrix V₂ m₂ r₂) i j₂ ≐ embed (cell V₂ i j₂) :=
-        matrix_lookup V₂ m₂ r₂ i j₂ hi hj₂
-      have hR : Δ₂ ⊢[PRAAx] inst2 scalarBody i
-          (Syn.shift (scalarData (matrix (transpose V₁ m₁ r₁) r₁ m₁) (matrix V₁ m₁ r₁) j j)) ≐
-          qmul (embed (cell V₂ i j₂)) (embed (cell V₂ i j₂)) := by
-        have hsData : Syn.shift (scalarData (matrix (transpose V₁ m₁ r₁) r₁ m₁) (matrix V₁ m₁ r₁) j j) =
-            scalarData (matrix (transpose V₂ m₂ r₂) r₂ m₂) (matrix V₂ m₂ r₂) j₂ j₂ := by
-          simp only [V₂, m₂, r₂, j₂, Syn.shift, subst_scalarData, subst_matrix, subst_transpose]
-        rw [hsData]
-        exact (scalar_body_at (Γ := Δ₂) (matrix (transpose V₂ m₂ r₂) r₂ m₂) (matrix V₂ m₂ r₂) j₂ j₂ i).eqTrans
-          (qmul_congr hT hV)
-      exact hEmb.eqTrans hR.eqSymm
-    have hMat : Δ ⊢[PRAAx] _ := matMul_cell_embedding (transpose V₁ m₁ r₁) V₁ r₁ m₁ r₁ j j hj hj
-    exact hL.eqTrans hMat.eqSymm
-  have hRat : Δ ⊢[PRAAx] rationalEq (sum vecColDotSqBody m₁ (pairT V₁ j))
-      (cell (matMul (transpose V₁ m₁ r₁) V₁ r₁ m₁ r₁) j j) :=
-    (embed_eq_iff _ _).iffMp hEmbed
-  have hSumNN : Δ ⊢[PRAAx] rationalLE scalarZero (sum vecColDotSqBody m₁ (pairT V₁ j)) := by
-    apply sum_nonnegative
-    unfold nonnegativeRows
-    refine .allI (.impI ?_)
-    let V₂ := Syn.shift V₁
-    let m₂ := Syn.shift m₁
-    let j₂ := Syn.shift j
-    let i : PTm (n + 1 + 1) := var 0
-    let Δ₂ := lt i m₂ :: Δ.map Fm.shift
-    have hs' : Syn.shift (pairT V₁ j) = pairT V₂ j₂ := by
-      simp only [V₂, j₂, Syn.shift, subst_pairT]
-    rw [hs']
-    have he : Δ₂ ⊢[PRAAx] inst2 vecColDotSqBody i (pairT V₂ j₂) ≐
-        multiply (cell V₂ i j₂) (cell V₂ i j₂) := by
-      simp only [vecColDotSqBody, inst2, subst_multiply, subst_cell, subst_fstT, subst_sndT,
-        Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-      exact multiply_congr (cell_congr (fst_pair _ _) (.eqRefl i) (snd_pair _ _))
-        (cell_congr (fst_pair _ _) (.eqRefl i) (snd_pair _ _))
-    exact rationalLE_of_rationalEq_right (rationalEq_symm (rationalEq_of_eq he)) (sq_nonneg _)
-  exact rationalLE_of_rationalEq_right (rationalEq_trans hRat (rationalEq_of_eq hs.eqSymm)) hSumNN
+  ipra_enter [hj] using [subst_matMul, subst_transpose, subst_inst2, inst2_diagSumBody]
+  exact gram_diagonal_nonneg _ _ _ _ hj
 
 theorem matTrace_right_gram_nonneg (V m r : PTm n) :
     Γ ⊢[PRAAx] rationalLE scalarZero (matTrace (matMul V (transpose V m r) m r m) m) :=
@@ -1143,6 +900,7 @@ theorem matTrace_self_adjoint_sq_nonneg (G A m : PTm n)
 #print axioms matAdd_sub_cancel
 #print axioms matMul_sub_left
 #print axioms matMul_sub_right
+#print axioms matTrace_eq_sum
 #print axioms matTrace_zero
 #print axioms matTrace_id
 #print axioms matTrace_add
@@ -1151,6 +909,7 @@ theorem matTrace_self_adjoint_sq_nonneg (G A m : PTm n)
 #print axioms matTrace_scale
 #print axioms matTrace_transpose
 #print axioms matTrace_mul_cyclic
+#print axioms gram_diagonal_nonneg
 #print axioms matTrace_gram_nonneg
 #print axioms matTrace_metric_gram_nonneg
 #print axioms metricGram_symmetric

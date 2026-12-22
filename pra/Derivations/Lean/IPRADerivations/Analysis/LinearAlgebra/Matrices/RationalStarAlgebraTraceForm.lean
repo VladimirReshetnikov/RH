@@ -59,30 +59,23 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalFiberVandermonde (table subst_table)
 open GaussianRationalRowIndependence (transpose subst_transpose transpose_lookup)
-open RationalRowSpanGaussianEmbedding (matrix subst_matrix matrix_lookup)
-open GaussianRationalMatrixFiniteSums
-  (scalarDot subst_scalarDot scalarBody scalarData subst_scalarData scalar_body_at)
-open GaussianRationalHorner (qzero qmul subst_qzero canonical)
-open GaussianRationalSyntheticDivision (qmul_congr)
+open GaussianRationalHorner (qzero subst_qzero canonical)
 open GaussianRationalFiniteSum (sum subst_sum)
 open RationalGaussianEmbedding
-  (scalarZero scalarOne embed subst_embed subst_scalarZero subst_scalarOne embed_congr embed_equal
-   embed_eq_iff embed_zero embed_multiply embed_canonical)
-open RationalGaussianRealPart (embedBody embed_sum)
+  (scalarZero scalarOne embed subst_embed subst_scalarZero subst_scalarOne embed_equal embed_eq_iff
+   embed_zero embed_canonical)
 open GaussianRationalFubini (rowBody columnBody row_entry column_entry)
 open RationalFiniteFubini (row column rowSumBody columnSumBody row_sum_at column_sum_at)
 open RationalFiniteSum (term sum_ext subst_term termwiseEq)
 open RationalSumLinearity (scaledBody scaledSum scaled_term sum_homogeneous)
 open RationalSumSingle (supportedAt sum_value)
 open RationalArithmetic
-  (add multiply negative recode subst_add subst_multiply subst_negative subst_recode
-    recode_guard recode_equal)
+  (add multiply negative subst_add subst_multiply subst_negative multiply_guard)
 open RationalAlgebra (add_congr multiply_congr multiply_commutative multiply_associative multiply_add)
 open RationalArgmin (rationalEq subst_rationalEq)
 open RationalDivision
-  (rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans rationalEq_recode
-   rationalEq_multiply_congr multiply_zero_left rationalEq_multiply_zero_right rationalEq_multiply_one_left
-   rationalEq_multiply_one_right)
+  (rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans rationalEq_multiply_congr
+   multiply_zero_left multiply_eq_zero_right rationalEq_multiply_one_left rationalEq_multiply_one_right)
 open RationalNormalForm (wellFormed subst_wellFormed normalize_well_formed)
 open RationalLocalExceptional (matMul_add_left matNeg_eq_scaleMat matInv_unique)
 open RationalLocalInversion
@@ -91,10 +84,9 @@ open RationalLocalInversion
 open RationalLocalOptimalCarry (transpose_congr_matEq transpose_matMul)
 open RationalLocalDefect (matEq_subMat matMul_subMat_cols)
 open RationalMatrixAlgebra
-  (matMul_inverse_pair_left matMul_replace_left matMul_replace_right isEq subst_isEq condVal subst_condVal
-   isEq_of_eq isEq_of_ne condVal_one condVal_zero cell_congr identityMat subst_identityMat identityMat_diag
+  (matMul_inverse_pair_left matMul_replace_left matMul_replace_right cell_congr identityMat subst_identityMat identityMat_diag
    identityMat_off diagMat subst_diagMat matEq matEq_intro matEq_at matEq_refl matEq_symm matEq_trans
-   matEq_of_eq subst_matEq matMul subst_matMul matMul_cell_embedding matEq_matMul matMul_congr_left
+   matEq_of_eq subst_matEq matMul subst_matMul matMul_cell_eq_sum matEq_matMul matMul_congr_left
    matMul_congr_right matMul_assoc matMul_id_left matMul_id_right qsum_single_term subst_up_shift
    determinant_congr_matEq determinant_matMul determinant_identityMat)
 open RationalBlockMatrices (subMat subst_subMat subMat_at)
@@ -130,10 +122,6 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 private theorem scalarZero_wellFormed : Γ ⊢[PRAAx] wellFormed (scalarZero : PTm n) :=
   normalize_well_formed (ZT.ofNat zero) one (le_refl one)
 
-private theorem congrRecode {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) :
-    Γ ⊢[PRAAx] recode a ≐ recode b := by
-  ipra_congr_app recode [h] using [subst_recode]
-
 private theorem mul_middle_swap (a b c : PTm n) :
     Γ ⊢[PRAAx] rationalEq (multiply a (multiply b c)) (multiply b (multiply a c)) :=
   rationalEq_of_eq
@@ -146,88 +134,6 @@ private theorem ratInv_identityMat (m : PTm n) :
     nonzero_of_rationalEq scalar_one_nonzero (determinant_identityMat m)
   exact matInv_unique (identityMat m) (ratInv (identityMat m) m) (identityMat m) m
     (ratInv_mul_left (identityMat m) m hDet) (matMul_id_left (identityMat m) m m)
-
-private theorem ratSum_single (f : PTm 2) (N k x : PTm n)
-    (hk : Γ ⊢[PRAAx] lt k N)
-    (hOff : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶ neg (var 0 ≐ Syn.shift k) ⟶
-      rationalEq (term f (var 0) (Syn.shift x)) scalarZero)) :
-    Γ ⊢[PRAAx] rationalEq (RationalFiniteSum.sum f N x) (term f k x) := by
-  let g : PTm 2 := condVal (isEq (var 0) (fstT (var 1)))
-    (recode (term f (fstT (var 1)) (sndT (var 1)))) scalarZero
-  have hgOff : Γ ⊢[PRAAx] supportedAt g N k (pairT k x) := by
-    refine .allI (.impI (.impI ?_))
-    let N₁ := Syn.shift N; let k₁ := Syn.shift k; let x₁ := Syn.shift x
-    let r : PTm (n + 1) := var 0
-    let Δ := neg (r ≐ k₁) :: lt r N₁ :: Γ.map Fm.shift
-    have hp1 : Δ ⊢[PRAAx] fstT (Syn.shift (pairT k x)) ≐ k₁ := by
-      simp only [k₁, x₁, Syn.shift, subst_pairT]; exact fst_pair k₁ x₁
-    have hne' : Δ ⊢[PRAAx] neg (r ≐ fstT (Syn.shift (pairT k x))) :=
-      .impI ((Prf.hyp0 : Δ ⊢[PRAAx] neg (r ≐ k₁)).wk.impE (Prf.hyp0.eqTrans hp1.wk))
-    simp only [g, inst2, subst_condVal, subst_isEq, subst_recode, subst_term,
-      subst_fstT, subst_sndT, subst_scalarZero, Syn.subst_var,
-      Matrix.cons_val_zero, Matrix.cons_val_one]
-    exact condVal_zero (isEq_of_ne hne')
-  have hgHit : Γ ⊢[PRAAx] inst2 g k (pairT k x) ≐ recode (term f k x) := by
-    simp only [g, inst2, subst_condVal, subst_isEq, subst_recode, subst_term,
-      subst_fstT, subst_sndT, subst_scalarZero, Syn.subst_var,
-      Matrix.cons_val_zero, Matrix.cons_val_one]
-    have hc1 : Γ ⊢[PRAAx] condVal (isEq k (fstT (pairT k x)))
-        (recode (term f (fstT (pairT k x)) (sndT (pairT k x)))) scalarZero ≐
-        recode (term f (fstT (pairT k x)) (sndT (pairT k x))) :=
-      condVal_one (isEq_of_eq (fst_pair k x).eqSymm)
-    exact hc1.eqTrans (congrRecode (congrInst2 f (fst_pair k x) (snd_pair k x)))
-  have hSingle := sum_value g N k (pairT k x) (recode (term f k x)) hk hgOff hgHit
-    (recode_guard (term f k x))
-  have hExt : Γ ⊢[PRAAx] termwiseEq f g N x (pairT k x) := by
-    refine .allI (.impI ?_)
-    let N₁ := Syn.shift N; let k₁ := Syn.shift k; let x₁ := Syn.shift x
-    let r : PTm (n + 1) := var 0
-    let Δ := lt r N₁ :: Γ.map Fm.shift
-    have hr : Δ ⊢[PRAAx] lt r N₁ := Prf.hyp0
-    refine .orE (eq_or_ne r k₁) ?_ ?_
-    · have hp1 : ((r ≐ k₁) :: Δ) ⊢[PRAAx] fstT (Syn.shift (pairT k x)) ≐ r := by
-        simp only [k₁, x₁, Syn.shift, subst_pairT]; exact (fst_pair k₁ x₁).eqTrans Prf.hyp0.eqSymm
-      have hp2 : ((r ≐ k₁) :: Δ) ⊢[PRAAx] sndT (Syn.shift (pairT k x)) ≐ x₁ := by
-        simp only [k₁, x₁, Syn.shift, subst_pairT]; exact snd_pair k₁ x₁
-      have hgVal : ((r ≐ k₁) :: Δ) ⊢[PRAAx]
-          term g r (Syn.shift (pairT k x)) ≐ recode (term f r x₁) := by
-        change ((r ≐ k₁) :: Δ) ⊢[PRAAx] inst2 g r (Syn.shift (pairT k x)) ≐ recode (inst2 f r x₁)
-        simp only [g, inst2, subst_condVal, subst_isEq, subst_recode, subst_term,
-          subst_fstT, subst_sndT, subst_scalarZero, Syn.subst_var,
-          Matrix.cons_val_zero, Matrix.cons_val_one]
-        exact (condVal_one (isEq_of_eq hp1.eqSymm)).eqTrans
-          (congrRecode (congrInst2 f hp1 hp2))
-      exact rationalEq_trans (rationalEq_symm (rationalEq_recode (term f r x₁))) (rationalEq_of_eq hgVal.eqSymm)
-    · have hp1 : (neg (r ≐ k₁) :: Δ) ⊢[PRAAx] fstT (Syn.shift (pairT k x)) ≐ k₁ := by
-        simp only [k₁, x₁, Syn.shift, subst_pairT]; exact fst_pair k₁ x₁
-      have hne' : (neg (r ≐ k₁) :: Δ) ⊢[PRAAx] neg (r ≐ fstT (Syn.shift (pairT k x))) :=
-        .impI (Prf.hyp1.impE (Prf.hyp0.eqTrans hp1.wk))
-      have hgZero : (neg (r ≐ k₁) :: Δ) ⊢[PRAAx]
-          term g r (Syn.shift (pairT k x)) ≐ scalarZero := by
-        change (neg (r ≐ k₁) :: Δ) ⊢[PRAAx] inst2 g r (Syn.shift (pairT k x)) ≐ scalarZero
-        simp only [g, inst2, subst_condVal, subst_isEq, subst_recode, subst_term,
-          subst_fstT, subst_sndT, subst_scalarZero, Syn.subst_var,
-          Matrix.cons_val_zero, Matrix.cons_val_one]
-        exact condVal_zero (isEq_of_ne hne')
-      have hOff' : Δ ⊢[PRAAx] lt r N₁ ⟶ neg (r ≐ k₁) ⟶
-          rationalEq (term f r x₁) scalarZero := by
-        have h0 : Γ.map Fm.shift ⊢[PRAAx] .all (lt (var 0) (Syn.shift N₁) ⟶
-            neg (var 0 ≐ Syn.shift k₁) ⟶ rationalEq (term f (var 0) (Syn.shift x₁)) scalarZero) := by
-          have hs := hOff.shift
-          simp only [Fm.shift, Fm.subst_all, Fm.subst_imp, subst_lt, LeanProofs.IPRA.subst_neg,
-            Fm.subst_eq, subst_rationalEq, subst_term, subst_scalarZero, Syn.subst_var,
-            Syn.up_zero, subst_up_shift] at hs
-          exact hs
-        have h1 : Γ.map Fm.shift ⊢[PRAAx] lt r N₁ ⟶ neg (r ≐ k₁) ⟶
-            rationalEq (term f r x₁) scalarZero := by
-          simpa only [Fm.subst_imp, subst_lt, LeanProofs.IPRA.subst_neg, Fm.subst_eq,
-            subst_rationalEq, subst_term, subst_scalarZero, Syn.subst_var, Syn.inst_zero,
-            Syn.subst_inst_shift] using h0.allE r
-        exact h1.wk
-      have hTermZero := (hOff'.impE hr).wk.impE Prf.hyp0
-      exact rationalEq_trans hTermZero (rationalEq_of_eq hgZero.eqSymm)
-  exact rationalEq_trans (rationalEq_of_eq ((sum_ext f g N x (pairT k x) hExt).eqTrans hSingle))
-    (recode_equal (term f k x))
 
 /-- Canonical rational multiplication sum body: `(l, (A, B, i, j)) ↦ cell A i l * cell B l j`. -/
 def matMulSumBody : PTm 2 :=
@@ -244,38 +150,9 @@ theorem matMul_cell_eq_ratSum (A B M K N i j : PTm n)
     (hi : Γ ⊢[PRAAx] lt i M) (hj : Γ ⊢[PRAAx] lt j N) :
     Γ ⊢[PRAAx] rationalEq (cell (matMul A B M K N) i j)
       (RationalFiniteSum.sum matMulSumBody K (pairT A (pairT B (pairT i j)))) := by
-  let x := pairT A (pairT B (pairT i j))
-  have hMat := matMul_cell_embedding (Γ := Γ) A B M K N i j hi hj
-  have hSum : Γ ⊢[PRAAx] embed (RationalFiniteSum.sum matMulSumBody K x) ≐
-      scalarDot (matrix A M K) (matrix B K N) K i j := by
-    refine (embed_sum matMulSumBody K x).eqTrans ?_
-    refine GaussianRationalFiniteSum.sum_congr_bounded (embedBody matMulSumBody) scalarBody K x
-      (scalarData (matrix A M K) (matrix B K N) i j) (.allI (.impI ?_))
-    let l : PTm (n + 1) := var 0
-    let A₁ := Syn.shift A; let B₁ := Syn.shift B
-    let M₁ := Syn.shift M; let K₁ := Syn.shift K; let N₁ := Syn.shift N
-    let i₁ := Syn.shift i; let j₁ := Syn.shift j
-    let Δ := lt l K₁ :: Γ.map Fm.shift
-    have hl : Δ ⊢[PRAAx] lt l K₁ := Prf.hyp0
-    have hi₁ : Δ ⊢[PRAAx] lt i₁ M₁ := (Order.shift_lt hi).wk
-    have hj₁ : Δ ⊢[PRAAx] lt j₁ N₁ := (Order.shift_lt hj).wk
-    have hs1 : Syn.shift x = pairT A₁ (pairT B₁ (pairT i₁ j₁)) := by
-      simp only [x, A₁, B₁, i₁, j₁, Syn.shift, subst_pairT]
-    have hs2 : Syn.shift (scalarData (matrix A M K) (matrix B K N) i j) =
-        scalarData (matrix A₁ M₁ K₁) (matrix B₁ K₁ N₁) i₁ j₁ := by
-      simp only [A₁, B₁, M₁, K₁, N₁, i₁, j₁, Syn.shift, subst_scalarData, subst_matrix]
-    rw [hs1, hs2]
-    have hL : Δ ⊢[PRAAx] inst2 (embedBody matMulSumBody) l (pairT A₁ (pairT B₁ (pairT i₁ j₁))) ≐
-        qmul (embed (cell A₁ i₁ l)) (embed (cell B₁ l j₁)) := by
-      simp only [embedBody, inst2, subst_embed]
-      rw [show Syn.subst ![l, pairT A₁ (pairT B₁ (pairT i₁ j₁))] matMulSumBody =
-          inst2 matMulSumBody l (pairT A₁ (pairT B₁ (pairT i₁ j₁))) by rfl]
-      exact (embed_congr (inst2_matMulSumBody A₁ B₁ i₁ j₁ l)).eqTrans (embed_multiply _ _)
-    have hA := matrix_lookup (Γ := Δ) A₁ M₁ K₁ i₁ l hi₁ hl
-    have hB := matrix_lookup (Γ := Δ) B₁ K₁ N₁ l j₁ hl hj₁
-    have hR := scalar_body_at (Γ := Δ) (matrix A₁ M₁ K₁) (matrix B₁ K₁ N₁) i₁ j₁ l
-    exact hL.eqTrans ((qmul_congr hA.eqSymm hB.eqSymm).eqTrans hR.eqSymm)
-  exact (embed_eq_iff (Γ := Γ) _ _).iffMp (hMat.eqTrans hSum.eqSymm)
+  refine rationalEq_of_eq (matMul_cell_eq_sum matMulSumBody (pairT A (pairT B (pairT i j))) hi hj ?_)
+  ipra_enter [_hk] using [subst_pairT, subst_cell, subst_multiply, subst_inst2]
+  exact inst2_matMulSumBody _ _ _ _ _
 
 /-- Extract column `k` of an `m`-row matrix `A` as an `m × 1` column matrix. -/
 def colOfMat (A k m : PTm n) : PTm n := subMat A zero k m one
@@ -520,22 +397,20 @@ theorem regRep_stdCol (E h k : PTm n) (hk : Γ ⊢[PRAAx] lt k h) :
   ipra_scope [i, j] _ Δ shifting [E₂ := E, h₂ := h, k₂ := k]
   have hAt := regRep_at (Γ := Δ) E₂ h₂ (stdCol h₂ k₂) i j hi hj
   let d := pairT (stdCol h₂ k₂) (pairT E₂ (pairT i j))
-  have hOff : Δ ⊢[PRAAx] .all (lt (var 0) (Syn.shift h₂) ⟶ neg (var 0 ≐ Syn.shift k₂) ⟶
-      rationalEq (term regRepBody (var 0) (Syn.shift d)) scalarZero) := by
+  have hOff : Δ ⊢[PRAAx] supportedAt regRepBody h₂ k₂ d := by
+    unfold supportedAt
     dsimp only [d]
     ipra_enter [hr, hne] with [hk₃ := hk₂] using [subst_pairT, subst_stdCol]
     ipra_scope r _ Δ' shifting [E₃ := E₂, h₃ := h₂, k₃ := k₂, i₃ := i, j₃ := j]
     have ht := inst2_regRepBody (Γ := Δ') (stdCol h₃ k₃) E₃ i₃ j₃ r
     have h0 := stdCol_off (Γ := Δ') h₃ k₃ r hr hk₃ hne
-    exact rationalEq_of_eq (ht.eqTrans ((multiply_congr h0 (.eqRefl _)).eqTrans (multiply_zero_left _)))
-  have hSum := ratSum_single regRepBody h₂ k₂ d hk₂ hOff
+    exact ht.eqTrans ((multiply_congr h0 (.eqRefl _)).eqTrans (multiply_zero_left _))
   have hHit := inst2_regRepBody (Γ := Δ) (stdCol h₂ k₂) E₂ i j k₂
   have h1 := stdCol_diag (Γ := Δ) h₂ k₂ k₂ hk₂ hk₂ (.eqRefl k₂)
-  have hFinal := rationalEq_trans (rationalEq_of_eq hAt)
-    (ipra_chain rationalEq_trans [hSum,
-      rationalEq_of_eq (hHit.eqTrans (multiply_congr h1 (.eqRefl _))),
-      rationalEq_multiply_one_left (cell (entry E₂ k₂) i j)])
-  exact hFinal
+  have hSum := sum_value regRepBody h₂ k₂ d _ hk₂ hOff hHit (multiply_guard _ _)
+  exact rationalEq_trans
+    (rationalEq_of_eq (hAt.eqTrans (hSum.eqTrans (multiply_congr h1 (.eqRefl _)))))
+    (rationalEq_multiply_one_left (cell (entry E₂ k₂) i j))
 
 theorem regRep_zero (E h : PTm n) :
     Γ ⊢[PRAAx] matEq (regRep E h (zeroMat h one)) (zeroMat h h) h h := by
@@ -1035,8 +910,8 @@ theorem algCoords_regRep (E u h x : PTm n) (hAlg : Γ ⊢[PRAAx] isRatAlg E u h)
     (rationalEq_of_eq (cell_congr (.eqRefl (algCoords (regRep E₂ h₂ x₂) u₂ h₂)) (.eqRefl i) hj0))
     (matMul_regRep_right_at (Γ := Δ) u₂ E₂ h₂ one x₂ i zero hi (zero_lt_one (Γ := Δ)))
   let d := pairT x₂ (pairT u₂ (pairT E₂ (pairT h₂ (pairT one (pairT i zero)))))
-  have hOff : Δ ⊢[PRAAx] .all (lt (var 0) (Syn.shift h₂) ⟶ neg (var 0 ≐ Syn.shift i) ⟶
-      rationalEq (term matMulRegRepRightBody (var 0) (Syn.shift d)) scalarZero) := by
+  have hOff : Δ ⊢[PRAAx] supportedAt matMulRegRepRightBody h₂ i d := by
+    unfold supportedAt
     dsimp only [d]
     ipra_enter [hk, hne] with [hi₃ := hi, hAlg₃ := hAlg₂] using [subst_pairT, subst_one, subst_isRatAlg]
     ipra_scope k _ Δ' shifting [x₃ := x₂, u₃ := u₂, E₃ := E₂, h₃ := h₂, i₃ := i]
@@ -1044,16 +919,15 @@ theorem algCoords_regRep (E u h x : PTm n) (hAlg : Γ ⊢[PRAAx] isRatAlg E u h)
     have hStd := stdCol_off h₃ k i₃ hi₃ hk (Order.ne_symm hne)
     have hZero := rationalEq_trans hRU (rationalEq_of_eq hStd)
     have hEq := inst2_matMulRegRepRightBody (Γ := Δ') x₃ u₃ E₃ h₃ one i₃ zero k
-    exact rationalEq_trans (rationalEq_of_eq hEq) (rationalEq_multiply_zero_right hZero)
-  have hSingle := ratSum_single matMulRegRepRightBody h₂ i d hi hOff
+    exact hEq.eqTrans (multiply_eq_zero_right hZero)
   have hHit := inst2_matMulRegRepRightBody (Γ := Δ) x₂ u₂ E₂ h₂ one i zero i
   have hRUi := matEq_at (isRatAlg_rightUnit_at hAlg₂ hi) hi (zero_lt_one (Γ := Δ))
   have hStdi := stdCol_diag (Γ := Δ) h₂ i i hi hi (.eqRefl i)
-  have hHitVal := rationalEq_trans (rationalEq_of_eq hHit)
-    (rationalEq_trans (rationalEq_multiply_congr (rationalEq_refl _) (rationalEq_trans hRUi (rationalEq_of_eq hStdi)))
-      (rationalEq_multiply_one_right (cell x₂ i zero)))
-  have hR := rationalEq_of_eq (cell_congr (.eqRefl x₂) (.eqRefl i) hj0).eqSymm
-  exact ipra_chain rationalEq_trans [h1, hSingle, hHitVal, hR]
+  have hSingle := sum_value matMulRegRepRightBody h₂ i d _ hi hOff hHit (multiply_guard _ _)
+  exact ipra_chain rationalEq_trans [h1, rationalEq_of_eq hSingle,
+    rationalEq_multiply_congr (rationalEq_refl _) (rationalEq_trans hRUi (rationalEq_of_eq hStdi)),
+    rationalEq_multiply_one_right (cell x₂ i zero),
+    rationalEq_of_eq (cell_congr (.eqRefl x₂) (.eqRefl i) hj0).eqSymm]
 
 /-- Column `k` of `L(x)` has regular representation `L(x) · E_k`. -/
 theorem regRep_col_regRep (E u h x k : PTm n) (hAlg : Γ ⊢[PRAAx] isRatAlg E u h)

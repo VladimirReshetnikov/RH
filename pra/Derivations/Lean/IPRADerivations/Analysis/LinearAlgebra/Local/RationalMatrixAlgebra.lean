@@ -741,7 +741,8 @@ theorem integralMatrix_of_integralRect {p A m : PTm n} (h : Γ ⊢[PRAAx] integr
 theorem integralRect_of_integralMatrix {p A m : PTm n} (h : Γ ⊢[PRAAx] integralMatrix p A m) :
     Γ ⊢[PRAAx] integralRect p A m m := h
 
-private theorem matMul_term (A B i j k : PTm n) :
+/-- The summand used internally by a rectangular matrix product. -/
+theorem matMul_term (A B i j k : PTm n) :
     Γ ⊢[PRAAx] inst2 columnBody k (GaussianRationalRowSpan.columnData B (entry A i) j) ≐
       multiply (cell A i k) (cell B k j) :=
   RationalRowSpanGaussianEmbedding.column_body_at B (entry A i) j k
@@ -803,6 +804,22 @@ theorem wellFormedRect_identityMat (m : PTm n) :
   · exact wellFormed_congr (identityMat_diag _ _ _ hi hj he) wellFormed_scalarOne
   · exact wellFormed_congr (identityMat_off _ _ _ hi hj hne) wellFormed_scalarZero
 
+/-- Any presentation of the entrywise products gives the same encoded sum.
+In particular, row and column sums in a Fubini argument need no change of scalar type. -/
+theorem matMul_cell_eq_sum {A B M K N i j : PTm n} (f : PTm 2) (x : PTm n)
+    (hi : Γ ⊢[PRAAx] lt i M) (hj : Γ ⊢[PRAAx] lt j N)
+    (terms : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift K) ⟶
+      inst2 f (var 0) (Syn.shift x) ≐
+        multiply (cell (Syn.shift A) (Syn.shift i) (var 0)) (cell (Syn.shift B) (var 0) (Syn.shift j)))) :
+    Γ ⊢[PRAAx] cell (matMul A B M K N) i j ≐ RationalFiniteSum.sum f K x := by
+  refine (matMul_cell A B M K N i j hi hj).eqTrans ?_
+  unfold combinationAt
+  refine RationalFiniteSum.sum_ext columnBody f K _ x ?_
+  unfold RationalFiniteSum.termwiseEq
+  ipra_enter [hk] using [GaussianRationalRowSpan.subst_columnData, subst_entry,
+    RationalFiniteSum.subst_term, subst_rationalEq]
+  exact rationalEq_of_eq ((matMul_term _ _ _ _ _).eqTrans (terms.allOpen.wk.impE hk).eqSymm)
+
 /-- Equal summands give literally equal product entries. Only the inner dimension
 must agree, so the two entries can belong to different rectangles. -/
 theorem matMul_cell_ext {A B C D M N P Q K i j r s : PTm n}
@@ -812,15 +829,11 @@ theorem matMul_cell_ext {A B C D M N P Q K i j r s : PTm n}
       multiply (cell (Syn.shift A) (Syn.shift i) (var 0)) (cell (Syn.shift B) (var 0) (Syn.shift j)) ≐
       multiply (cell (Syn.shift C) (Syn.shift r) (var 0)) (cell (Syn.shift D) (var 0) (Syn.shift s)))) :
     Γ ⊢[PRAAx] cell (matMul A B M K N) i j ≐ cell (matMul C D P K Q) r s := by
-  refine (matMul_cell _ _ _ _ _ _ _ hi hj).eqTrans ?_
-  refine Prf.eqTrans ?_ (matMul_cell _ _ _ _ _ _ _ hr hs).eqSymm
+  refine Prf.eqTrans ?_ (matMul_cell C D P K Q r s hr hs).eqSymm
   unfold combinationAt
-  refine RationalFiniteSum.sum_ext columnBody columnBody K _ _ ?_
-  unfold RationalFiniteSum.termwiseEq
-  ipra_enter [hk] using [GaussianRationalRowSpan.subst_columnData, subst_entry,
-    RationalFiniteSum.subst_term, subst_rationalEq]
-  exact rationalEq_of_eq ((matMul_term _ _ _ _ _).eqTrans
-    ((terms.allOpen.wk.impE hk).eqTrans (matMul_term _ _ _ _ _).eqSymm))
+  refine matMul_cell_eq_sum columnBody _ hi hj ?_
+  ipra_enter [hk] using [GaussianRationalRowSpan.subst_columnData, subst_entry, subst_inst2]
+  exact (matMul_term _ _ _ _ _).eqTrans (terms.allOpen.wk.impE hk).eqSymm
 
 /-- Drop a zero tail of summands and compare the remaining prefix. -/
 theorem matMul_cell_prefix {A B C D M K N P m Q i j r s : PTm n}
@@ -1125,6 +1138,7 @@ theorem unimodular_congr (p A A' B B' m : PTm n)
 #print axioms matMul_cell_zero
 #print axioms matMul_cell_single
 #print axioms matMul_id_left
+#print axioms matMul_cell_eq_sum
 #print axioms matMul_id_right
 #print axioms determinant_identityMat
 #print axioms determinant_conj_inv
