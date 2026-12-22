@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistReflectedPairProduct
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianSignedPoint
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.WeightedSums.GaussianRationalOuterProductSum
 
 /-! At each reflection index, expand the squared magnitude of a finite
@@ -20,28 +21,10 @@ open GaussianRationalFubini (rowFirst)
 open GaussianRationalConjugation (point subst_point point_mul point_embed point_congr)
 open GaussianRationalConjugationFiniteOperations (pointBody point_body_at)
 open GaussianRationalOuterProductSum (entry_at conjugate_square)
-open RationalIntegerNormalization (normalize subst_normalize normalize_preserves_value)
-open RationalGaussianEmbedding (embed subst_embed embed_congr embed_multiply)
+
+export GaussianSignedPoint (signedPoint subst_signedPoint signed_mul)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-def signedPoint (p q : PTm n) : PTm n := embed (normalize (⟨p, q⟩ : ZT n) one)
-
-ipra_subst signedPoint [ZT.subst]
-
-theorem signed_mul (p q u v : PTm n) :
-    Γ ⊢[PRAAx] qmul (signedPoint p q) (signedPoint u v) ≐
-      signedPoint (p*u+q*v) (p*v+q*u) := by
-  unfold signedPoint
-  refine (embed_multiply _ _).eqSymm.eqTrans (embed_congr ?_)
-  refine RationalFiniteSum.canonical_equal _ _ _ _ _ _ (RationalArithmetic.multiply_guard _ _)
-    (RationalNormalForm.normalize_well_formed _ _ (le_refl one))
-    (RationalRepresentations.represents_multiply _ _ _ _ _ _
-      (normalize_preserves_value _ _ (le_refl one)) (normalize_preserves_value _ _ (le_refl one)))
-    (normalize_preserves_value _ _ (le_refl one)) (by ipra_le 0) (le_refl one) ?_
-  apply ZT.derive
-  simp
-  exact (ZT.toZ_mul (Γ := Γ) ⟨p, q⟩ ⟨u, v⟩).symm
 
 /-- The Gaussian real code for the reflected character of a positive input. -/
 def character (X a i : PTm n) : PTm n := signedPoint (rowPositive X a i) (rowNegative X a i)
