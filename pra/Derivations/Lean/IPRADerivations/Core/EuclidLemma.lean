@@ -20,7 +20,7 @@ namespace LeanProofs.IPRA
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open Syn
-open scoped Fm
+open scoped Fm Atoms
 open ConciseIPRA.PTm (app zero succ)
 open LeanProofs.IPRA.PTm (num monus pred)
 
@@ -86,6 +86,20 @@ theorem Gcd.gcd_mul_of_coprime {x b : PTm n} (y : PTm n) (h : Γ ⊢[PRAAx] gcd 
 theorem Gcd.gauss {d a b : PTm n} (hc : Γ ⊢[PRAAx] gcd d a ≐ one)
     (h : Γ ⊢[PRAAx] dvd d (a * b)) : Γ ⊢[PRAAx] dvd d b :=
   Gcd.dvd_of_coprime_pair (dvd_of_multiple (mul_comm b d)) (dvd_congr (mul_comm a b) h) hc
+
+/-- Multiplication by a factor coprime to the modulus reflects congruence.
+Gauss's lemma cancels the factor from the difference of the two products. -/
+theorem Gcd.rem_mul_cancel_of_coprime {a d x y : PTm n} (hc : Γ ⊢[PRAAx] gcd a d ≐ one)
+    (h : Γ ⊢[PRAAx] rem (a*x) d ≐ rem (a*y) d) : Γ ⊢[PRAAx] rem x d ≐ rem y d := by
+  have ordered {Δ : List (Fm PTm n)} {u v : PTm n} (cop : Δ ⊢[PRAAx] gcd d a ≐ one)
+      (leUV : Δ ⊢[PRAAx] le u v) (eq : Δ ⊢[PRAAx] rem (a*u) d ≐ rem (a*v) d) :
+      Δ ⊢[PRAAx] rem v d ≐ rem u d := by
+    have e : Δ ⊢[PRAAx] a * monus v u + d * quo (a*u) d ≐ d * quo (a*v) d := by
+      ipra_lc -(𝔞 a * natEq (eq_add_of_le leUV) + natEq (Division.add_mul_eq_of_rem_eq eq))
+    refine (rem_of_eq (eq_add_of_le leUV)).eqTrans (rem_add_of_dvd u (Gcd.gauss cop ?_))
+    exact dvd_sub_all (dvd_of_multiple e) (dvd_of_multiple (.eqRefl _))
+  have cop := Gcd.coprime_symm hc
+  exact .orE (le_total x y) (ordered cop.wk Prf.hyp0 h.wk).eqSymm (ordered cop.wk Prf.hyp0 h.eqSymm.wk)
 
 /-! ## Euclid's lemma -/
 

@@ -1,5 +1,5 @@
 import IPRADerivations.Combinatorics.Behrend.BehrendShellSparsity
-import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.OrderProduct
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.OrderDivides
 import IPRADerivations.DiophantineNumberTheory.ThueGrid
 import IPRADerivations.Foundations.ChineseRemainder
 
@@ -15,37 +15,27 @@ open_ipra
 open LeanProofs.IPRA.Foundations.ChineseRemainder (rem_mul_right_congr rem_pow_congr rem_mul_congr_both)
 open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
 open LeanProofs.IPRA.DiophantineNumberTheory.ThueGrid (ad ad_cases rem_cancel)
-open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_of_eq')
+open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (coprime_pow_left)
 open LeanProofs.IPRA.DiophantineNumberTheory.ModularCertificate (rem_add_congr)
 open LeanProofs.IPRA.AnalyticNumberTheory.Order (ord mu)
-open LeanProofs.IPRA.AnalyticNumberTheory.OrderDivides (order_dvd_of_pow pow_of_order_dvd)
+open LeanProofs.IPRA.AnalyticNumberTheory.OrderDivides (order_dvd_of_pow)
 open BehrendDigitShell (embeddedCode boxClass shellRadius)
 open BehrendShellSparsity (selected_shell_sparsity)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem power_factor_cancel (g t x M : PTm n) (hM : Γ ⊢[PRAAx] M ≐ succ (pred M))
+private theorem power_factor_cancel (g t x M : PTm n)
     (hg : Γ ⊢[PRAAx] gcd g M ≐ one)
     (same : Γ ⊢[PRAAx] rem (pw g t*x) M ≐ rem (pw g t) M) :
-    Γ ⊢[PRAAx] rem x M ≐ rem one M := by
-  let w := mu g M*t
-  have factor : Γ ⊢[PRAAx] pw g t*pw g w ≐ pw g (ord g M*t) := by
-    refine (pw_add g t w).eqSymm.eqTrans (congrPw (.eqRefl g) ?_)
-    unfold w
-    ipra_lc 𝔞 t * natEq (succ_eq_add_one (mu g M))
-  have onePower := pow_of_order_dvd hg hM (dvd_of_eq' (Common.succ_pos (mu g M))
-    (.eqRefl (ord g M*t)))
-  have unitPower := (rem_of_eq (M := M) factor).eqTrans onePower
-  have product := rem_mul_right_congr (pw g w) hM same
-  have swap : Γ ⊢[PRAAx] x*(pw g t*pw g w) ≐ (pw g t*x)*pw g w := by ipra_ring
-  exact LeanProofs.IPRA.AnalyticNumberTheory.OrderProduct.rem_cancel hM
-    ((rem_of_eq swap).eqTrans (product.eqTrans unitPower)) unitPower
+    Γ ⊢[PRAAx] rem x M ≐ rem one M :=
+  Gcd.rem_mul_cancel_of_coprime (coprime_pow_left hg t)
+    (same.eqTrans (rem_of_eq (Common.mul_one_right _).eqSymm))
 
 private theorem exponent_sum_congr (g u d M : PTm n)
     (hM : Γ ⊢[PRAAx] M ≐ succ (pred M)) (hg : Γ ⊢[PRAAx] gcd g M ≐ one)
     (same : Γ ⊢[PRAAx] rem (pw g (u+d)) M ≐ rem (pw g u) M) :
     Γ ⊢[PRAAx] rem d (ord g M) ≐ zero :=
-  order_dvd_of_pow hg hM (power_factor_cancel g u (pw g d) M hM hg
+  order_dvd_of_pow hg hM (power_factor_cancel g u (pw g d) M hg
     ((rem_of_eq (pw_add g u d).eqSymm).eqTrans same))
 
 /-- Equal residues of powers of a unit have equal exponents modulo
@@ -144,9 +134,10 @@ theorem weighted_exponent_congruence (g ℓ a i e₁ e₂ e₃ M : PTm n)
 theorem self_square_ratio (g ℓ i e M : PTm n)
     (hM : Γ ⊢[PRAAx] M ≐ succ (pred M)) (hg : Γ ⊢[PRAAx] gcd g M ≐ one)
     (ratio : Γ ⊢[PRAAx] squareRatio g ℓ i e e M) :
-    Γ ⊢[PRAAx] rem (pw ℓ (two*i)) M ≐ rem one M := by
-  refine power_factor_cancel g (two*e) (pw ℓ (two*i)) M hM hg ?_
-  exact (rem_of_eq (mul_comm _ _)).eqTrans ratio.eqSymm
+    Γ ⊢[PRAAx] rem (pw ℓ (two*i)) M ≐ rem one M :=
+  let _ := hM
+  power_factor_cancel g (two*e) (pw ℓ (two*i)) M hg
+    ((rem_of_eq (mul_comm _ _)).eqTrans ratio.eqSymm)
 
 /-- The exact squared place ratios of three selected Behrend codes
 force their underlying digit-box indices to agree. -/

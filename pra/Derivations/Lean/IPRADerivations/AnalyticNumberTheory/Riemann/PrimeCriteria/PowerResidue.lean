@@ -83,9 +83,7 @@ theorem res_spec {D q b : PTm n} (hq : Γ ⊢[PRAAx] le two q) (hD : Γ ⊢[PRAA
 theorem res_unique {D q b x : PTm n} (hq : Γ ⊢[PRAAx] le two q) (hD : Γ ⊢[PRAAx] gcd D q ≐ one)
     (hx : Γ ⊢[PRAAx] lt x q) (h : Γ ⊢[PRAAx] rem (D * x) q ≐ rem b q) : Γ ⊢[PRAAx] x ≐ res D q b :=
   (rem_small hq hx).eqSymm.eqTrans
-    ((((congrAp2 remF (by ipra_ring : Γ ⊢[PRAAx] inv D q * (D * x) ≐ D * inv D q * x) (.eqRefl _)).eqTrans
-      (mul_inv_rem hq hD x)).eqSymm).eqTrans ((rem_mul_rem hq (inv D q) (D * x)).eqSymm.eqTrans
-        ((congrAp2 remF (congrMul (.eqRefl _) h) (.eqRefl _)).eqTrans (rem_mul_rem hq (inv D q) b))))
+    ((Gcd.rem_mul_cancel_of_coprime hD (h.eqTrans (res_spec hq hD).eqSymm)).eqTrans (rem_rem hq _))
 
 theorem res_lt {D q b : PTm n} (hq : Γ ⊢[PRAAx] le two q) : Γ ⊢[PRAAx] lt (res D q b) q := rem_lt hq _
 

@@ -15,7 +15,6 @@ open LeanProofs.IPRA.Foundations.ConstantRadixPacking (subst_packed packed_lt)
 open LeanProofs.IPRA.Foundations.MasterCertificate (sequence entry subst_entry sequence_length sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
 open LeanProofs.IPRA.AnalyticNumberTheory.Order (ord)
-open LeanProofs.IPRA.AnalyticNumberTheory.CrtBijection (rem_small)
 open BehrendDigitShell (boxDigit boxClass box_digits_below shellCount shellRadius shell_cardinality
   embeddedCode embedded_code_injective)
 open BehrendPlaceCongruence (exponents_congruent)
@@ -102,8 +101,8 @@ theorem powers_distinct (N H B r s g M : PTm n)
     (shellRadius N H) r s hrs hs
   refine .impI ?_
   have residues := exponents_congruent g a b M hM.wk hg.wk Prf.hyp0
-  have same := (rem_small hO.wk aSmall.wk).eqSymm.eqTrans
-    (residues.eqTrans (rem_small hO.wk bSmall.wk))
+  have same := (Division.div_mod_of_lt hO.wk aSmall.wk).andE₂.eqSymm.eqTrans
+    (residues.eqTrans (Division.div_mod_of_lt hO.wk bSmall.wk).andE₂)
   have eqCodes := rCode.wk.eqSymm.eqTrans (same.eqTrans sCode.wk)
   have eqIndices := embedded_code_injective N (entry (indices N H) r) (entry (indices N H) s) H B
     hH.wk hB.wk (index_at N H r hr).andE₁.wk (index_at N H s hs).andE₁.wk eqCodes

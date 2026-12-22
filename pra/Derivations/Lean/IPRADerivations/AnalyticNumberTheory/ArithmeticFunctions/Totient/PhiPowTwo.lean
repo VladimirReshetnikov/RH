@@ -24,7 +24,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-- An odd positive `p` is coprime to `2`. -/
 theorem gcd_two_of_odd {p : PTm n} (_hp : Γ ⊢[PRAAx] p ≐ succ (pred p)) (hodd : Γ ⊢[PRAAx] rem p two ≐ one) :
     Γ ⊢[PRAAx] gcd p two ≐ one :=
-  Multiplicative.coprime_of_rem_one two_pos' hodd
+  Gcd.coprime_of_rem_one hodd
 
 /-- The proposition: `φ(p^{k+1}) = 2^m` forces `k = 0` and `p − 1 = 2^m`. -/
 theorem phi_ppow_two {p k m : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hodd : Γ ⊢[PRAAx] rem p two ≐ one)

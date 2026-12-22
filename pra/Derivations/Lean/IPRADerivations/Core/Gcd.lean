@@ -446,6 +446,19 @@ theorem Gcd.coprime_divisors {a b m N : PTm n} (hc : Γ ⊢[PRAAx] gcd m N ≐ o
 theorem Gcd.coprime_symm {a b : PTm n} (h : Γ ⊢[PRAAx] gcd a b ≐ one) : Γ ⊢[PRAAx] gcd b a ≐ one :=
   (Gcd.gcd_comm b a).eqTrans h
 
+/-- Reducing one argument modulo the other preserves their gcd, including at zero. -/
+theorem Gcd.gcd_rem (x d : PTm n) : Γ ⊢[PRAAx] gcd (rem x d) d ≐ gcd x d := by
+  have a := Gcd.gcd_dvd_all (Γ := Γ) (rem x d) d
+  have b := Gcd.gcd_dvd_all (Γ := Γ) x d
+  exact dvd_antisymm
+    (gcd_greatest_of_dvd ((rem_rem_of_dvd a.andE₂).eqSymm.eqTrans a.andE₁) a.andE₂)
+    (gcd_greatest_of_dvd ((rem_rem_of_dvd b.andE₂).eqTrans b.andE₁) b.andE₂)
+
+theorem Gcd.coprime_of_rem_one {x d : PTm n} (h : Γ ⊢[PRAAx] rem x d ≐ one) :
+    Γ ⊢[PRAAx] gcd x d ≐ one :=
+  (Gcd.gcd_rem x d).eqSymm.eqTrans ((Gcd.congrGcd h (.eqRefl _)).eqTrans
+    ((Gcd.gcd_comm one d).eqTrans (Gcd.gcd_of_dvd (dvd_of_multiple (one_mul d).eqSymm))))
+
 theorem Gcd.zero_not_coprime {b : PTm n} (hb : Γ ⊢[PRAAx] lt one b) :
     Γ ⊢[PRAAx] neg (gcd zero b ≐ one) :=
   .impI (lt_irrefl one _ (lt_congr (.eqRefl one) ((Gcd.gcd_zero_left b).eqSymm.eqTrans Prf.hyp0) hb.wk))

@@ -188,8 +188,8 @@ theorem gcd_rem {m : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (k : PTm n)
 /-- A residue of one certifies coprimality with the modulus. -/
 theorem coprime_of_rem_one {m k : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m))
     (hr : Γ ⊢[PRAAx] rem k m ≐ one) : Γ ⊢[PRAAx] gcd k m ≐ one :=
-  (gcd_rem hm k).eqSymm.eqTrans
-    ((congrGcd hr (.eqRefl m)).eqTrans (Gcd.coprime_symm (coprime_one m)))
+  let _ := hm
+  Gcd.coprime_of_rem_one hr
 
 section CRT
 
