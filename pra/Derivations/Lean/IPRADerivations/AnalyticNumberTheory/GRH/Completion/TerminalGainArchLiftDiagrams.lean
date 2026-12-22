@@ -12,7 +12,7 @@ set_option maxHeartbeats 1200000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalGainArchLiftDiagrams
 
 open_ipra
-open LeanProofs.IPRA.Foundations.BoundedSyntax (ltBit lt_bit_cases lt_bit_one_iff subst_ltBit)
+open LeanProofs.IPRA.Foundations.BoundedSyntax (ltBit subst_ltBit lt_bit_zero_of_le lt_bit_le_one)
 open TerminalGainArchRowReserve (finalRank)
 open TerminalGainArchChain (subst_finalRank)
 
@@ -32,17 +32,6 @@ def size (k r a w j i : PTm n) := eqb i zero*a+ltBit i k*initialColumns k r w+
 ipra_subst initialColumns [subst_finalRank,subst_ap2]
 ipra_subst laterColumns [subst_ap2]
 ipra_subst size [subst_eqb,subst_ltBit,subst_initialColumns,subst_laterColumns,subst_ap2]
-
-private theorem bit_le_one (i k : PTm n) : Γ ⊢[PRAAx] le (ltBit i k) one :=
-  .orE (lt_bit_cases i k) (le_congr Prf.hyp0.eqSymm (.eqRefl _) (zero_le one))
-    (le_congr Prf.hyp0.eqSymm (.eqRefl _) (le_refl one))
-
-private theorem past_bit (i k : PTm n) (past : Γ ⊢[PRAAx] le k i) : Γ ⊢[PRAAx] ltBit i k ≐ zero :=
-  .orE (lt_bit_cases i k) Prf.hyp0
-    (lt_irrefl i _ (le_trans ((lt_bit_one_iff i k).iffMp Prf.hyp0) past.wk))
-
-private theorem nonzero_bit (i : PTm n) (hi : Γ ⊢[PRAAx] le one i) : Γ ⊢[PRAAx] eqb i zero ≐ zero :=
-  eqb_of_ne (.impI (lt_zero_absurd _ (le_congr (.eqRefl _) Prf.hyp0 hi.wk)))
 
 /-- The largest number of added columns per row is covered by the original
 square of the half-gap. -/
@@ -65,7 +54,7 @@ private theorem head_and_middle_cost (k r a w m j i : PTm n)
   let J := monus j (quo (monus i k) (num 5*r+one))
   have hI : Γ ⊢[PRAAx] le (ltBit i k*I) (w+num 3*h) :=
     le_congr (.eqRefl _) (one_mul _)
-      (Common.mul_le_mul (bit_le_one i k) (Common.monus_le_self _ _))
+      (Common.mul_le_mul (lt_bit_le_one i k) (Common.monus_le_self _ _))
   have hC : Γ ⊢[PRAAx] le (J*C) (m*(two*h)) :=
     Common.mul_le_mul (le_trans (Common.monus_le_self _ _) hj) (Common.monus_le_self _ _)
   ipra_le! with [hI,hC,gap] using [size,h,I,C,J]
@@ -75,7 +64,7 @@ theorem first (k r a w m j : PTm n)
     (gap : Γ ⊢[PRAAx] le ((num 3+two*m)*pw r (num 8)) (pw r (num 8)*pw r (num 8))) :
     Γ ⊢[PRAAx] le (size k r a w j zero) (a+w+pw r (num 8)*pw r (num 8)) := by
   have eq : Γ ⊢[PRAAx] eqb (zero : PTm n) zero*a ≐ a :=
-    (congrMul (eqb_of_eq (.eqRefl zero)) (.eqRefl a)).eqTrans (one_mul a)
+    mul_eq_of_left_one (eqb_of_eq (.eqRefl zero))
   exact le_congr (.eqRefl _) (congrAdd (congrAdd eq (.eqRefl w)) (.eqRefl _))
     (head_and_middle_cost k r a w m j zero hj gap)
 
@@ -83,7 +72,7 @@ theorem middle (k r a w m j i : PTm n)
     (hj : Γ ⊢[PRAAx] le j m) (hi : Γ ⊢[PRAAx] le one i)
     (gap : Γ ⊢[PRAAx] le ((num 3+two*m)*pw r (num 8)) (pw r (num 8)*pw r (num 8))) :
     Γ ⊢[PRAAx] le (size k r a w j i) (w+pw r (num 8)*pw r (num 8)) := by
-  have no := mul_eq_zero_of_left (b := a) (nonzero_bit i hi)
+  have no := mul_eq_zero_of_left (b := a) (eqb_zero_of_gt (b := zero) hi)
   exact le_congr (.eqRefl _) ((congrAdd (congrAdd no (.eqRefl w)) (.eqRefl _)).eqTrans
     (congrAdd (zero_add w) (.eqRefl _))) (head_and_middle_cost k r a w m j i hj gap)
 
@@ -96,9 +85,9 @@ theorem tail (k r a w m j i : PTm n)
   let C := laterColumns r
   have left : Γ ⊢[PRAAx] size k r a w j i ≐ J*C := by
     unfold size
-    have hk₀ := mul_eq_zero_of_left (b := initialColumns k r w) (past_bit i k hi)
-    have h₀ := mul_eq_zero_of_left (b := a) (nonzero_bit i (le_trans hk hi))
-    exact (congrAdd ((congrAdd h₀ hk₀).eqTrans (zero_add zero)) (.eqRefl _)).eqTrans (zero_add _)
+    refine add_eq_of_left_zero ?_
+    exact (add_eq_of_left_zero (mul_eq_zero_of_left (eqb_zero_of_gt (b := zero) (le_trans hk hi)))).eqTrans
+      (mul_eq_zero_of_left (lt_bit_zero_of_le hi))
   have upper : Γ ⊢[PRAAx] le (J*C) (m*(two*h)) :=
     Common.mul_le_mul (le_trans (Common.monus_le_self _ _) hj) (Common.monus_le_self _ _)
   have reserve : Γ ⊢[PRAAx] le (m*(two*h)) ((num 3+two*m)*h) := by ipra_le!
