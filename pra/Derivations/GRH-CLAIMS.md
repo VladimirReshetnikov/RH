@@ -2550,6 +2550,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Fillings/TerminalFillingPolynomialMinor`](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/TerminalFillingPolynomialMinor.lean) | Compiles a selected minor into a polynomial coefficient buffer using power-indexed variable labels and a computed coefficient horizon. Specialization returns the original selected determinant. Reads the actual descending minor buffer coefficient as the sum of the retained permutation signs at the matching selected Kronecker exponent. Reads the actual address digits of each retained Leibniz term and excludes a signed contribution on a digit mismatch. |
 | [`Analysis/Polynomials/Products/Convolution/GaussianRationalDegreeConvolution`](Lean/IPRADerivations/Analysis/Polynomials/Products/Convolution/GaussianRationalDegreeConvolution.lean) | Proves finite ascending-degree coefficient convolution over the entire product horizon, with invalid splits zero. Extracts a valid nonzero degree split of the computed product coefficient. |
 | [`Analysis/RationalArithmetic/FiniteSums/GaussianRationalNonzeroSummand`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/GaussianRationalNonzeroSummand.lean) | Extracts a bounded concrete nonzero summand from a nonzero Gaussian rational finite sum. |
+| [`Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalNonzeroSummand`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalNonzeroSummand.lean) | `witness_of_nonzero` gives an index below the length and a nonzero summand using the same absolute-numerator test as the rational valuation. |
+| [`Analysis/RationalArithmetic/PrimeDivisibility/SumWitness`](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/SumWitness.lean) | `witness_of_sum` starts the minimum-valuation scan with a computed nonzero summand. For prime `p` the selected term has valuation at most that of the nonzero sum. |
 | [`Analysis/LinearAlgebra/Fillings/TerminalFillingMinorSupport`](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/TerminalFillingMinorSupport.lean) | Finds an actual retained permutation word from a nonzero computed minor coefficient. |
 | [`GRH/Terminal/Filling/TerminalFillingMarkedPairedRows`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Filling/TerminalFillingMarkedPairedRows.lean) | Composes the local selectors with the global fibre labels and proves the paired-prefix condition and conditional distinctness. |
 | [`Foundations/SequenceFlattenInverse`](Lean/IPRADerivations/Foundations/SequenceFlattenInverse.lean) | Recovers a live flattened position’s block and local index by least bounded search inside iPRA. Characterizes the exact coordinates by the live local address and proves their uniqueness, including for sequences with empty blocks. |
@@ -3887,6 +3889,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullChangeAction`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChangeAction.lean) | Specialize the signed change to the full retained-word radix of a family network. |
 | [`GRH/Completion/TerminalNullChangeDerivative`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChangeDerivative.lean) | Build the rational derivative row by applying the signed change to retained filling jets with a common width. |
 | [`GRH/Completion/TerminalNullChangeSummand`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChangeSummand.lean) | Identify each summand with the signed matrix entry times the jet at its own filling horizon. |
+| [`GRH/Completion/TerminalNullChangeLiveCoefficient`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChangeLiveCoefficient.lean) | From a nonzero entry of the changed row, `live_word_coefficient` computes a source word and a nonzero coefficient within the horizon of its filling. |
+| [`GRH/Completion/TerminalNullChangeLiveFilling`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChangeLiveFilling.lean) | `live_filling` realizes `MinorSource.live` for the supplied records from a nonzero entry of the changed row and its index bound. |
 | [`GRH/Completion/TerminalNullChangeModel`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChangeModel.lean) | Check the transformed polynomial identity separately for each source coefficient at a model point. |
 | [`GRH/Completion/TerminalNullChangeEstimate`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChangeEstimate.lean) | Deduce the cleared prime-power estimate for the changed derivative row from the projected coefficients and powered expansions. |
 | [`Analysis/LinearAlgebra/Fillings/TerminalFillingCompactProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/TerminalFillingCompactProduct.lean) | Filter a general filling action by the retained list using vanishing on rejected columns. Identify the left minor of the compact action on retained words. |
@@ -4308,6 +4312,12 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullSeriesMixedSparse`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSeriesMixedSparse.lean) | Cover the valuation budget using either the unit bound or the extra prime. |
 | [`GRH/Completion/TerminalNullSeriesMixedReplay`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSeriesMixedReplay.lean) | Derive the powered direction series using sparse support in place of gamma valuation tests. |
 | [`GRH/Completion/TerminalNullMinorSourceRecords`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorSourceRecords.lean) | Compute site records using local label and selector lists and a repeated site index. |
+| [`Analysis/LinearAlgebra/Fillings/SelectedFillingRepetition`](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/SelectedFillingRepetition.lean) | `scalar_zero_of_repeat` makes the selected determinant zero when two row labels agree. `filling_zero_of_repeat` propagates that zero through the product at every scalar substitution. |
+| [`GRH/Completion/TerminalNullMinorSourceRepetition`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorSourceRepetition.lean) | `row_zero_of_repeat` propagates a repeated row label in one target column through its site block to every evaluation of every source word in range. |
+| [`Analysis/RationalArithmetic/Grids/GaussianRationalGridExponentZero`](Lean/IPRADerivations/Analysis/RationalArithmetic/Grids/GaussianRationalGridExponentZero.lean) | For a coefficient buffer of length `N+1` vanishing on the full grid, `exponent_zero` identifies any canonical exponent coefficient with `qzero`, including exponents above `N`. |
+| [`GRH/Completion/TerminalNullMinorSourceRepeatCoefficient`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorSourceRepeatCoefficient.lean) | `coefficient_zero_of_repeat` uses the full grid of the filling polynomial to prove that a repeated label in one target column forces every coefficient to be zero. |
+| [`Foundations/RuntimePermutationNoRep`](Lean/IPRADerivations/Foundations/RuntimePermutationNoRep.lean) | `distinct_no_rep` converts pairwise distinct entries of a coded list into the zero counts of earlier occurrences used by `Pigeonhole.noRep`. |
+| [`GRH/Completion/TerminalNullMinorSourceDistinct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorSourceDistinct.lean) | `distinct_of_live` and `no_rep_of_live` derive both forms of distinctness in each target column from one source word with a nonzero coefficient. |
 | [`GRH/Completion/TerminalNullReplayLabelDirection`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplayLabelDirection.lean) | Read the actual direction table as basis vectors and compare with the site label powers. |
 | [`GRH/Completion/TerminalNullReplayLabelPrefix`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplayLabelPrefix.lean) | Recover paired labels from the prefix layout and source diagram shape. |
 | [`GRH/Completion/TerminalNullReplayLabelFibre`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplayLabelFibre.lean) | Show the global row recovered from a label is the same across columns and lies in range. |
@@ -12191,6 +12201,44 @@ retaining the unmarked count. To apply the
 record layout, filling charge and theta comparison still need their
 source proofs. The estimate alone supplies neither those proofs nor
 the global determinant inequalities needed for RH.
+
+#### Distinct labels from a nonzero changed entry
+
+Fix the source records and their table `V` of target columns. Suppose
+entry `i` of the changed row is nonzero and `i < a.words`. The
+[bounded search](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalNonzeroSummand.lean) for a nonzero rational summand
+applies twice. The first search gives a word `w < a.fullWords`.
+By [`changed_summand`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChangeSummand.lean), its contribution
+is a signed matrix entry times the jet of its filling `F`. Thus the jet
+is nonzero. The second search runs over that filling's own horizon.
+For width `s` and degree parameter `d`,
+[`live_word_coefficient`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChangeLiveCoefficient.lean) gives
+
+```
+j ≤ fillingHorizon F (d+1) s
+coefficient F s d j ≠ qzero.
+```
+
+The search also supplies a starting index for a separate
+[minimum-valuation scan](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/SumWitness.lean). The two searches above only
+use nonvanishing.
+
+For the filling family computed from the records,
+[`live_filling`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChangeLiveFilling.lean) gives one pair `w,j` for all sites and
+columns. To see why this suffices, suppose two row labels agree within
+one column of `V`. The word selects the other indices, so it cannot
+remove this repetition. The [selected determinant](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/SelectedFillingRepetition.lean)
+vanishes at every scalar substitution. So does its site block, hence
+the [whole row polynomial](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorSourceRepetition.lean) at every sample point.
+On the full grid, [`exponent_zero`](Lean/IPRADerivations/Analysis/RationalArithmetic/Grids/GaussianRationalGridExponentZero.lean) gives zero at any
+canonical coefficient. The [source calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorSourceRepeatCoefficient.lean)
+applies this to the very coefficient at `j`, a contradiction.
+
+Thus [each column has distinct row labels](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorSourceDistinct.lean).
+It follows that [each label has zero earlier occurrences](Lean/IPRADerivations/Foundations/RuntimePermutationNoRep.lean)
+in its column. This argument allows the
+same label in different columns. Bounds on the labels and the cost of
+the filling still require separate estimates.
 
 #### One coordinate at one precision
 

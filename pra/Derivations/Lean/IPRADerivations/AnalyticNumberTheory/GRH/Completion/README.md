@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,743 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,748 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -632,6 +632,18 @@ For a valid stage with `q ≥ 2` and `q ∣ D`,
 pair sum by a bound inside the signed ceiling. See
 [the exact counts](../../../../../GRH-CLAIMS.md#exact-stage-totals-from-two-residue-counts)
 and [the geometric estimate](../../../../../GRH-CLAIMS.md#a-geometric-bound-on-the-collision-charge).
+
+## Distinct row labels in the target columns
+
+For a nonzero entry of the changed row,
+[find a word and a nonzero coefficient](TerminalNullChangeLiveCoefficient.lean)
+within the horizon of its filling. [`live_filling`](TerminalNullChangeLiveFilling.lean)
+uses the actual records. A repeated label within any target column
+would force [every evaluation](TerminalNullMinorSourceRepetition.lean)
+and then [every coefficient](TerminalNullMinorSourceRepeatCoefficient.lean) to vanish.
+Thus [`distinct_of_live`](TerminalNullMinorSourceDistinct.lean) gives
+distinct labels within every column. See
+[the two searches and the grid argument](../../../../../GRH-CLAIMS.md#distinct-labels-from-a-nonzero-changed-entry).
 
 ## Module groups (by filename prefix)
 

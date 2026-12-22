@@ -18,16 +18,14 @@ namespace LeanProofs.IPRA.Analysis.RationalPrimeValuationOrder
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open RationalArgmin (rationalEq)
 open RationalArithmetic (multiply)
-open RationalDivision (rationalEq_of_eq rationalEq_zero_of_zabs_eq_zero)
-open RationalFiniteSum (sum witness_nonzero)
+open RationalDivision (rationalEq_of_eq)
+open RationalFiniteSum (sum witness_of_nonzero)
 open RationalSignedPairing (dot dotBody dot_at)
 open RationalDeterminantPrimeIntegral (integral integralTerms subst_integral)
 open RationalPrimeSumFloor (atLeast sum_floor)
 open RationalPrimeValuation (nonzero value congr_value value_multiply)
-open RationalSupMetric (numeratorOf)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {p N x : PTm n} {f : PTm 2}
 
@@ -37,13 +35,8 @@ theorem witness_of_sum (hp : Γ ⊢[PRAAx] prime p)
     Γ ⊢[PRAAx] lt j N ⋏ nonzero (inst2 f j x) ⋏
       zle (value p (inst2 f j x)) (value p (sum f N x)) := by
   let i := RationalFiniteSum.witness f N x
-  have seed := witness_nonzero (Γ := Γ) (F := f) (N := N) (x := x)
-    (.impI (not_nonzero_of_rationalEq_zero Prf.hyp0 nz.wk))
-  have live : Γ ⊢[PRAAx] nonzero (inst2 f i x) := by
-    ipra_cases zero_or_succ (zabs (numeratorOf (inst2 f i x))) as [zero,yes] with [seed]
-    · exact .botE _ (seed.andE₂.impE (rationalEq_zero_of_zabs_eq_zero zero))
-    exact Common.one_le_of_pos yes
-  have a := minValScan_spec f p N x i seed.andE₁ live
+  have seed := witness_of_nonzero nz
+  have a := minValScan_spec f p N x i seed.andE₁ seed.andE₂
   exact .andI a.andE₁ (.andI a.andE₂.andE₁
     ((sum_floor f p N x (value p (inst2 f (minValScan f p N x) x)) hp (by
       change Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶ atLeast (Syn.shift p)

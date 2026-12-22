@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.RationalNonzero
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.GaussianRationalNonzeroSummand
 import IPRADerivations.Analysis.RationalArithmetic.Embeddings.RationalGaussianRealPart
 
@@ -12,6 +13,8 @@ namespace LeanProofs.IPRA.Analysis.RationalFiniteSum
 
 open_ipra
 open GaussianRationalNonzeroSummand (firstNonzero subst_firstNonzero first_nonzero_of_sum)
+open RationalPrimeValuation (nonzero)
+open RationalNonzero (nonzero_or_rationalEq_zero not_nonzero_of_rationalEq_zero)
 open RationalArgmin (rationalEq)
 open RationalGaussianEmbedding (embed embed_eq_iff scalarZero subst_embed embed_zero)
 open RationalGaussianRealPart (embedBody embed_sum)
@@ -35,6 +38,18 @@ theorem witness_nonzero {F : PTm 2} {N x : PTm n}
   rw [show firstNonzero (embedBody F) N x = i from rfl,inst]
   exact ((embed_eq_iff _ _).iffMpr Prf.hyp0).eqTrans embed_zero
 
+/-- The same witness works with the absolute-numerator test used in valuations. -/
+theorem witness_of_nonzero {F : PTm 2} {N x : PTm n}
+    (nz : Γ ⊢[PRAAx] nonzero (sum F N x)) :
+    let i := witness F N x
+    Γ ⊢[PRAAx] lt i N ⋏ nonzero (inst2 F i x) := by
+  intro i
+  have seed := witness_nonzero (F := F) (N := N) (x := x) (Γ := Γ)
+    (.impI (not_nonzero_of_rationalEq_zero Prf.hyp0 nz.wk))
+  exact .andI seed.andE₁ (.orE (nonzero_or_rationalEq_zero (inst2 F i x))
+    Prf.hyp0 (.botE _ (seed.andE₂.wk.impE Prf.hyp0)))
+
 #print axioms witness_nonzero
+#print axioms witness_of_nonzero
 
 end LeanProofs.IPRA.Analysis.RationalFiniteSum
