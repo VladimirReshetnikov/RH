@@ -365,6 +365,14 @@ parameters. The [first](OrdinaryQueryScaleFree.lean) replaces the weight
 logarithm by its upper bound. The [second](OrdinaryQuerySingleWindow.lean)
 uses only the original left progression at two cutoffs. Either would
 suffice. Both inequalities remain open.
+
+For the second estimate the [original mesh](TerminalGainScalarClockBounds.lean)
+and horizon already cover the successor of the [selected far cutoff](TerminalGainScalarCofinalClock.lean).
+The [prime multiplicities](../Primes/Windows/PrimeRemainderWindowMultiplicity.lean)
+bound the smoothed difference from below. The
+[integer product inequality](../Primes/Windows/PrimeRemainderWindowProduct.lean)
+needed for the harmonic comparison remains open.
+
 For either determinant test at the original cutoff, the [remaining allowance](TerminalDeterminantSlack.lean)
 lets us increase the exponent by two loss units per retained dimension
 and still meet the eleven-unit scalar bound. The [product inequality at

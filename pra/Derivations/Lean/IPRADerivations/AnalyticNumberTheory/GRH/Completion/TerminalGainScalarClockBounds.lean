@@ -97,14 +97,19 @@ section Schedule
 
 variable {Δ : List (Fm PTm 1)}
 
+/-- Both precision and range of the harmonic row at the original mesh. -/
+def sourceBudget (s : Inputs) (q N : PTm 1) : Fm PTm 1 :=
+  let M := (originalSource s q).arithmetic.mesh
+  let H := harmonicHorizon s
+  le one M ⋏ le (rate N) M ⋏ le (succ N*M*rate N) (fact H) ⋏ le (M*succ N) H
+
 private theorem source_budget (s : Inputs) (q N : PTm 1)
     (hN : Δ ⊢[PRAAx] le (num 7) N)
     (active : Δ ⊢[PRAAx] le N (lastCutoff (commonGrid s) (pred (scan s))))
     (full : Δ ⊢[PRAAx] le (lastCutoff (commonGrid s) (pred (scan s))) (lastCutoff (commonGrid s) (scan s)))
     (floor : Δ ⊢[PRAAx] floorSourceReady (originalSource s q) (var 0)) :
-    let M := (originalSource s q).arithmetic.mesh
-    Δ ⊢[PRAAx] le one M ⋏ le (rate N) M ⋏ le (succ N*M*rate N) (fact (harmonicHorizon s)) := by
-  intro M
+    Δ ⊢[PRAAx] sourceBudget s q N := by
+  let M := (originalSource s q).arithmetic.mesh
   let X := lastCutoff (commonGrid s) (pred (scan s))
   let Y := lastCutoff (commonGrid s) (scan s)
   let p := (sourceStages s q).log
@@ -116,8 +121,37 @@ private theorem source_budget (s : Inputs) (q N : PTm 1)
   have hV := original_mesh N X p (commonGrid s).scale (fineDenominator s) (eulerStage s q) active hX clock
   dsimp only [floorSourceReady] at floor
   simp only [at_variable] at floor
-  exact .andI floor.andE₁ (.andI hV (factorial_budget N Y M (harmonicHorizon s) hN
-    (le_trans active full) floor.andE₂.andE₂.andE₁))
+  have fit : Δ ⊢[PRAAx] le N Y := le_trans active full
+  have exp : Δ ⊢[PRAAx] le N (two*(two*Y)) := le_trans fit (by ipra_le 3*𝔞 Y)
+  have room := floor.andE₂.andE₂.andE₁
+  have covered : Δ ⊢[PRAAx] le (M*succ N) (harmonicHorizon s) :=
+    le_trans (mul_le_mul_left M (le_trans (RationalClosure.succ_le_two_pow N) (unit_monotone exp))) room
+  have budget := factorial_budget N Y M (harmonicHorizon s) hN fit room
+  exact .andI floor.andE₁ (.andI hV (.andI budget covered))
+
+/-- The original clocks suffice on every row through the last scanned cutoff. -/
+theorem original_budgets (s : Inputs) (N : PTm 1)
+    (ha : Δ ⊢[PRAAx] le one s.geometry.scale)
+    (hQ : Δ ⊢[PRAAx] le one (fineDenominator s))
+    (hN : Δ ⊢[PRAAx] le (num 7) N)
+    (active : Δ ⊢[PRAAx] le N (lastCutoff (commonGrid s) (pred (scan s)))) :
+    Δ ⊢[PRAAx] sourceBudget s s.leftModulus N ⋏ sourceBudget s s.rightModulus N := by
+  have ca : Δ ⊢[PRAAx] le one (scalarAt (commonGrid s).scale (var 0)) := by
+    rw [at_variable]
+    exact ha
+  have hQ' : Δ ⊢[PRAAx] le one (scalarAt (fineDenominator s) (var 0)) := by
+    simpa only [at_variable] using hQ
+  have scanPaid := shared_scan_payments (commonGrid s) (fineDenominator s) (centerBound s)
+    (scanDemand s) (var 0) ca (coarse_grid_paid s (var 0)).andE₁ hQ'
+  have full := scanPaid.andE₂.andE₂.andE₁
+  simp only [at_variable] at full
+  have ha' : Δ ⊢[PRAAx] le one (scalarAt s.geometry.scale (var 0)) := by
+    rw [at_variable]
+    exact ha
+  have floor := pair_floor_paid s (var 0) ha' hQ'
+  have left := source_budget s s.leftModulus N hN active full floor.andE₁.andE₁
+  have right := source_budget s s.rightModulus N hN active full floor.andE₂.andE₁
+  exact .andI left right
 
 def mesh (s : Inputs) (u c M₀ : PTm 1) :=
   M₀+rate (selectedCutoff s u c)
@@ -141,21 +175,7 @@ theorem scheduled (s : Inputs) (u c M₀ L₀ : PTm 1)
   let W := rate N
   let H := harmonicHorizon s
   let E := succ N*M*W
-  have ca : Δ ⊢[PRAAx] le one (scalarAt (commonGrid s).scale (var 0)) := by
-    rw [at_variable]
-    exact ha
-  have hQ' : Δ ⊢[PRAAx] le one (scalarAt (fineDenominator s) (var 0)) := by
-    simpa only [at_variable] using hQ
-  have scanPaid := shared_scan_payments (commonGrid s) (fineDenominator s) (centerBound s)
-    (scanDemand s) (var 0) ca (coarse_grid_paid s (var 0)).andE₁ hQ'
-  have full := scanPaid.andE₂.andE₂.andE₁
-  simp only [at_variable] at full
-  have ha' : Δ ⊢[PRAAx] le one (scalarAt s.geometry.scale (var 0)) := by
-    rw [at_variable]
-    exact ha
-  have floor := pair_floor_paid s (var 0) ha' hQ'
-  have left := source_budget s s.leftModulus N hN active full floor.andE₁.andE₁
-  have right := source_budget s s.rightModulus N hN active full floor.andE₂.andE₁
+  ipra_rcases original_budgets s N ha hQ hN active as ⟨left,right⟩
   have reserve : Δ ⊢[PRAAx] le W M := le_add_left _ _
   have oneW : Δ ⊢[PRAAx] le one W := by ipra_pos using [W,rate]
   have late : Δ ⊢[PRAAx] le (H+E) L := le_add_left _ _
@@ -172,14 +192,15 @@ theorem scheduled (s : Inputs) (u c M₀ L₀ : PTm 1)
   · exact right.andE₂.andE₁
   · exact reserve
   · exact le_trans (le_add_right _ _) late
-  · exact left.andE₂.andE₂
-  · exact right.andE₂.andE₂
+  · exact left.andE₂.andE₂.andE₁
+  · exact right.andE₂.andE₂.andE₁
   · exact extension
 
 end Schedule
 
 #print axioms original_mesh
 #print axioms factorial_budget
+#print axioms original_budgets
 #print axioms scheduled
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalGainScalarClockBounds

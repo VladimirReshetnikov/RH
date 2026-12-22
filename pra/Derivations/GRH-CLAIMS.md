@@ -2128,6 +2128,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Primes/Windows/PrimeRemainderWindowRowCutoff`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderWindowRowCutoff.lean) | Compare each literal row cutoff with the full cutoff and bound the shorter arithmetic coefficient prefix on the original factorial. |
 | [`GRH/Primes/Windows/PrimeRemainderWindowFloorLog`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderWindowFloorLog.lean) | Compares the original selected-row harmonic slope with the logarithm at the exact integer cutoff. |
 | [`GRH/Primes/Windows/PrimeRemainderWindowIntegerSmoothing`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderWindowIntegerSmoothing.lean) | Bounds the difference between the original clipped prime numerator and the ordinary integer-smoothed sum at the selected cutoff. |
+| [`AnalyticNumberTheory/HarmonicSums/Elementary/ReciprocalWindow`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/ReciprocalWindow.lean) | `exact_width` computes the integer and fractional parts of a difference of clipped reciprocal weights after scaling by `XY`. `width_min` identifies the integer part with the smaller of the two truncated differences. |
+| [`AnalyticNumberTheory/HarmonicSums/Elementary/ReciprocalWindowBudget`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/ReciprocalWindowBudget.lean) | `pay` absorbs the harmonic mesh error and the extra `mY a^106` powers of two into the `a^107` allowance under the rank, scale, mass and mesh bounds. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/PrimeWindowWeight`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/PrimeWindowWeight.lean) | `prime_difference` bounds the change of a weighted Mangoldt summand from below by the prime indicator times the harmonic logarithm and the integer width, with the same natural weights on both sides. |
+| [`GRH/Primes/Windows/PrimeRemainderWindowMultiplicity`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderWindowMultiplicity.lean) | `smoothed_difference` sums the prime lower bound on one progression at two cutoffs on the same mesh. `mass_le` bounds the total exponent by `2φ(q)(Y+1)²`. |
+| [`GRH/Primes/Windows/PrimeRemainderWindowProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderWindowProduct.lean) | `paid_sum` assumes `productBound` and the numerical guards to bound the difference of the two harmonic logarithms using the weighted prime sum. The integer product inequality remains open. |
 | [`GRH/Primes/Windows/PrimeRemainderWindowRemainderDistance`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderWindowRemainderDistance.lean) | Compares the complete signed selected row with the ordinary centered smoothed prime remainder at the same integer cutoff. |
 | [`GRH/Primes/Windows/PrimeRemainderWindowFloorPayment`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderWindowFloorPayment.lean) | Pays both selected-row flooring errors at the prescribed power tolerance. |
 | [`GRH/Primes/Windows/PrimeRemainderWindowSignedTransfer`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderWindowSignedTransfer.lean) | Transfers the selected signed window row to one ordinary integer cutoff with both cutoff bounds and exact weighted tolerance. |
@@ -5977,6 +5982,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/Series/Harmonic/RationalHarmonicIntervalFraction`](Lean/IPRADerivations/Analysis/Series/Harmonic/RationalHarmonicIntervalFraction.lean) | `nonnegative_interval_fraction` represents an ordered harmonic interval by the difference of the two natural sums on a common factorial denominator. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/HarmonicLogarithmPower`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/HarmonicLogarithmPower.lean) | `row` bounds the mesh error for a positive base raised to exponent `e` by `2e/M`. A zero exponent needs no bound on the base in `step`. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/HarmonicLogarithmProduct`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/HarmonicLogarithmProduct.lean) | `product` combines the power estimates with error at most `4m/M` times the sum of the exponents before scaling by `m`. Only rows with a positive scaled exponent need a factorial horizon. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/HarmonicLogarithmComparison`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/HarmonicLogarithmComparison.lean) | `compare_sums` transfers an order between products to their harmonic logarithm sums with error controlled by both exponent totals. `sum_of_powers` includes two endpoint powers and an extra power of two. |
 | [`GRH/Completion/TerminalPlaceLog`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalPlaceLog.lean) | Read the two signed prime-cap products with error charged only on their support. |
 | [`GRH/Completion/TerminalPlaceReading`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalPlaceReading.lean) | Read the signed prime-cap ratio with harmonic error controlled by the exponent total. |
 | [`GRH/Completion/TerminalPlacePrice`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalPlacePrice.lean) | Pay the approximation errors by a mesh computed from the denominator and the signed exponent mass. |
@@ -5996,8 +6002,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalGainScalarCredit`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGainScalarCredit.lean) | Read the near and far comparison against the full source gain with its center and direction corrections. |
 | [`GRH/Completion/TerminalGainScalarSigned`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGainScalarSigned.lean) | Express the signed lower estimate on the full source gain at the scalar comparison scale. |
 | [`GRH/Completion/TerminalGainScalarMeshBudget`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGainScalarMeshBudget.lean) | Allow at most one third of a scalar loss unit for the combined harmonic error under the size and logarithm guards. |
-| [`GRH/Completion/TerminalGainScalarClockBounds`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGainScalarClockBounds.lean) | Choose a common mesh and horizon above supplied floors for the two scalar gain tables. |
-| [`GRH/Completion/TerminalGainScalarCofinalClock`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGainScalarCofinalClock.lean) | Derive the selected cutoff and precision bounds from the original source guards and cutoff floor. |
+| [`GRH/Completion/TerminalGainScalarClockBounds`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGainScalarClockBounds.lean) | `original_budgets` bounds both original meshes and the factorial horizon through the last scanned row. `scheduled` gives a common mesh and horizon above supplied floors. |
+| [`GRH/Completion/TerminalGainScalarCofinalClock`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGainScalarCofinalClock.lean) | `selected_bounds` places the selected cutoff between the near input and the last scanned cutoff. `single_budget` gives `128(Y+1)² ≤ M` and `M(Y+1) ≤ H` for weights one and zero under both source guards and the cutoff floor. |
 | [`GRH/Completion/TerminalGainScalarCofinalBudget`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGainScalarCofinalBudget.lean) | Pay the change of precision with one third of a scalar error unit for the cofinal ordinary source. |
 | [`GRH/Completion/TerminalGainScalarChosenGain`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGainScalarChosenGain.lean) | Obtain the signed prime gain and mesh allowance together on a computed grid above both requested floors. |
 | [`GRH/Completion/TerminalGainArchLoss`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGainArchLoss.lean) | Bound the projection, jet and rounding costs by half of the shortness allowance on the original cofinal data. |
@@ -11232,7 +11238,9 @@ near estimate to a uniform threshold.
   selected far remainder. The right source is still used to produce the
   window, but its prime sum has coefficient zero in the estimate.
 
-Neither reduction proves the required prime bound.
+Neither reduction proves the required prime bound. The
+[integer product for one progression](#a-prime-product-for-the-selected-progression) below isolates
+a lower bound involving only the primes in that progression.
 
 The [comparison with the OpenAI proof](RH-PRIME-BANDS.md) describes
 an alternative starting at the finite root cut. On a finite list
@@ -11286,6 +11294,52 @@ instances would leave this quantifier open.
 | [`rh_of_integer_ranges`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/OrdinaryInvolutionIntegerEndpoint.lean) | The two fixed-grid estimates imply the closed ordinary RH judgment. |
 
 ### Remaining work for ordinary RH
+
+#### A prime product for the selected progression
+
+For the [one-progression estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySingleWindow.lean), let `X` denote the
+near cutoff and `Y` the selected far cutoff for weights one and zero.
+Use the left modulus `q`, twist `d`, scale `a` and [rank](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderAdmissibleRanks.lean)
+`m = nearRank X`. Write `φ = φ(q)` and `D = XY`. The arithmetic question
+is whether the following [integer product bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderWindowProduct.lean) holds
+at the required inputs.
+
+```
+w(j) = [j ≡ 1 mod q] (1 − χ_d(j))
+e(j) = ⌊D / max(X,j)⌋ − X                      for 1 ≤ j ≤ Y
+h(p) = φ w(p) e(p)                              for p prime
+Q    = ∏_{prime p ≤ Y} p^{h(p)}
+τ    = m Y a^106
+
+Y^D ≤ Q X^D 2^τ
+```
+
+**This inequality remains open.** Each prime in the required progression
+with `χ_d(p) = 1` contributes the factor one. A lower bound on the
+number of such primes alone gives no increase in `Q`.
+
+Let `M` and `H` denote the original left mesh and harmonic horizon.
+Under the two source guards and the cutoff floor, [`single_budget`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGainScalarCofinalClock.lean)
+applies the [bounds on both meshes](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGainScalarClockBounds.lean) to give `1 ≤ X ≤ Y`, `7 ≤ Y`, `128(Y+1)² ≤ M` and
+`M(Y+1) ≤ H`. Set `F = H!` and `U(j) = logNum M F j`. Write `R(T)`
+for the unnormalized `smoothedNumerator` at cutoff `T` on that same
+mesh. Let `S = Σ h(p) U(p)` and `E = Σ h(p)` over primes through `Y`.
+
+* The [integer width](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/ReciprocalWindow.lean) is the floor of the increase in
+  `max(1/j − 1/T, 0)` from `T = X` to `T = Y` after scaling by `D`.
+  The [pointwise lower bound](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/PrimeWindowWeight.lean) allows the
+  higher prime powers to be dropped from the difference. The
+  [summed estimates](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderWindowMultiplicity.lean) are `X! Y! S + φ Y Y! R(X) ≤ φ X X! R(Y)`
+  (`smoothed_difference`) and `E ≤ 2φ(Y+1)²` (`mass_le`).
+* Assuming the product bound, [`sum_of_powers`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/HarmonicLogarithmComparison.lean) compares
+  harmonic logarithms. Only the individual bases need to fit the
+  horizon. The [mesh error estimate](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/ReciprocalWindowBudget.lean) uses `a ≥ 11`,
+  `m² ≤ 4X` and `φ ≥ 1` as well as the bounds above. The resulting
+  [`paid_sum`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderWindowProduct.lean) is
+  `m D U(Y) + φ D F ≤ m (D U(X) + S) + φ D F a^107`.
+
+The formal step combining these two estimates into `singleWindow`
+remains to be supplied.
 
 #### The determinant inequality
 

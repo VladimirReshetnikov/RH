@@ -18,9 +18,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianRadiusBounds (unit_radius)
 open LeanProofs.IPRA.Analysis.Products (fact)
-open LeanProofs.IPRA.AnalyticNumberTheory.EulerProduct (phi_one)
-open LeanProofs.IPRA.AnalyticNumberTheory.PowerResidue (gcd_one_left)
-open LeanProofs.IPRA.AnalyticNumberTheory.Totient (inst2_tot phi totBody)
+open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
 open CenteredGeometricPrimeModel (amplitudeScale normalizedModel original_model_normalized sourceDenominator)
 open CenteredGeometricPrimeMoment (Data common momentScale)
 open CenteredGeometricPrimeSource (sourceNeg sourcePos)
@@ -41,15 +39,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- The original integer totient is positive for every admissible
 positive modulus, including the single-residue case. -/
-theorem totient_positive (q : PTm n) (hq : Γ ⊢[PRAAx] le one q) : Γ ⊢[PRAAx] le one (phi q) := by
-  refine .orE (lt_or_eq_of_le hq) ?_ ?_
-  · have counted : lt one q :: Γ ⊢[PRAAx] inst2 totBody one q ≐ one := by
-      rw [inst2_tot]
-      exact eqb_of_eq (gcd_one_left q)
-    exact le_congr counted (.eqRefl _) (term_le_sum totBody (x := q) Prf.hyp0)
-  · have atModulus : (one ≐ q) :: Γ ⊢[PRAAx] phi one ≐ phi q :=
-      congrAp2 (sumF totBody) Prf.hyp0 Prf.hyp0
-    exact le_congr (.eqRefl one) (phi_one.eqSymm.eqTrans atModulus) (le_refl one)
+theorem totient_positive (q : PTm n) (hq : Γ ⊢[PRAAx] le one q) : Γ ⊢[PRAAx] le one (phi q) :=
+  LeanProofs.IPRA.AnalyticNumberTheory.Order.phi_positive hq
 
 /-- The cutoff factorial and positive growth base are positive in the
 actual centered source denominator. -/
@@ -108,9 +99,6 @@ theorem scaled_normalizer_fractional_bound (data : Data) (x : PTm n)
     Γ ⊢[PRAAx] bounded (scaledNormalizer data x) (pw (scalarAt data.grid.scale x) (num 3)) (scaledDenominator data x) :=
   radius_bounded _ _ (scaled_denominator_positive data x ha hS hq)
 
-private theorem le_product_right (u v : PTm n) (hv : Γ ⊢[PRAAx] le one v) : Γ ⊢[PRAAx] le u (u*v) :=
-  by ipra_le!
-
 /-- The original coarse grid floor can pay the outer scale by itself. -/
 theorem physical_scale_unit (data : Data) (x : PTm n)
     (hfloor : Γ ⊢[PRAAx] le (pw (scalarAt data.grid.scale x) (num 3)) (succ (scalarAt data.grid.denominator x))) :
@@ -127,7 +115,8 @@ theorem scaled_normalizer_unit_of_grid (data : Data) (x : PTm n)
     Γ ⊢[PRAAx] bounded (scaledNormalizer data x) one one := by
   ipra_rcases model_denominators_positive data x ha hS hq as ⟨hAmp, _, _, hD⟩
   exact unit_radius _ _ (scaled_denominator_positive data x ha hS hq)
-    (le_trans hfloor (le_product_right _ _ (by ipra_pos)))
+    (le_trans hfloor
+      (le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left _ (by ipra_pos))))
 
 /-- The original moment order can instead pay the cubic numerator from
 inside the amplitude. -/
@@ -139,11 +128,14 @@ theorem scaled_normalizer_unit_of_order (data : Data) (x : PTm n)
     Γ ⊢[PRAAx] bounded (scaledNormalizer data x) one one := by
   ipra_rcases model_denominators_positive data x ha hS hq as ⟨_, _, _, hD⟩
   have hP : Γ ⊢[PRAAx] le (pw (scalarAt data.grid.scale x) (num 3)) (momentScale data x) :=
-    le_trans (pw_le_pw_exp ha hK) (le_product_right _ _ (by ipra_pos))
+    le_trans (pw_le_pw_exp ha hK)
+      (le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left _ (by ipra_pos)))
   have hA : Γ ⊢[PRAAx] le (pw (scalarAt data.grid.scale x) (num 3)) (amplitudeScale data x) :=
-    le_trans hP (le_product_right _ _ (by ipra_pos using [weightDenominator]))
+    le_trans hP (le_congr (Common.mul_one_right _) (.eqRefl _)
+      (mul_le_mul_left _ (by ipra_pos using [weightDenominator])))
   exact unit_radius _ _ (scaled_denominator_positive data x ha hS hq)
-    (le_trans hA (le_trans (le_product_right _ _ hD) (by ipra_le! using [scaledDenominator])))
+    (le_trans hA (le_trans (le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left _ hD))
+      (by ipra_le! using [scaledDenominator])))
 
 /-- Multiplying the literal signed model by its exact normalization
 and cofinal scale is the same as scaling the normalized prime and charges. -/

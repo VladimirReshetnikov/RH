@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md) and [`AnalyticNumberTheory/README.md`](../../README.md).
 
-This family contains **684 Lean modules**. Prime-product and progression reductions, harmonic comparators, report-to-GRH assembly (`RetainedCharacterPerronGRHEndpoint`), paired windows, cofinal scales, and source remainder estimates.
+This family contains **686 Lean modules**. Prime-product and progression reductions, harmonic comparators, report-to-GRH assembly (`RetainedCharacterPerronGRHEndpoint`), paired windows, cofinal scales, and source remainder estimates.
 
 ## Subdirectories
 
@@ -10,7 +10,15 @@ This family contains **684 Lean modules**. Prime-product and progression reducti
 |---|---:|---|
 | `Bounds/` | 9 | Trivial range (`TrivialRange`), sieve-window endpoint (`SieveWindowEndpoint`), and higher-power error bounds. |
 | `Progressions/` | 278 | Progression-product reductions (`ProgressionEndpoint`, `RatioEndpoint`) and the final report receiver (`RetainedCharacterPerronGRHEndpoint`). |
-| `Windows/` | 397 | Paired prime windows, cofinal near-scale receiver (`PrimeRemainderCofinalNearScale`), [both principal modulus bounds](Windows/PrimeRemainderCofinalModulus.lean), and source remainder estimates. |
+| `Windows/` | 399 | Paired prime windows, cofinal near-scale receiver (`PrimeRemainderCofinalNearScale`), [both principal modulus bounds](Windows/PrimeRemainderCofinalModulus.lean), and source remainder estimates. |
+
+## One progression at two cutoffs
+
+[Sum the integer multiplicities](Windows/PrimeRemainderWindowMultiplicity.lean)
+on the common mesh and [compare the resulting prime product](Windows/PrimeRemainderWindowProduct.lean)
+with the two endpoint powers. The
+[required lower bound](../../../../../GRH-CLAIMS.md#a-prime-product-for-the-selected-progression)
+for the prime product remains open.
 
 ## Catalog and status
 
