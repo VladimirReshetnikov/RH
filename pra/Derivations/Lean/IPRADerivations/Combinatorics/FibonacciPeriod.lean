@@ -30,7 +30,7 @@ open LeanProofs.IPRA.Combinatorics.Fibonacci
 open LeanProofs.IPRA.Combinatorics.FibonacciGcd (docagne)
 open LeanProofs.IPRA.DiophantineNumberTheory.PellModular (digit_lt digit_eq)
 open LeanProofs.IPRA.AnalyticNumberTheory.Multiplicative (rem_lt')
-open LeanProofs.IPRA.Foundations.ChineseRemainder (rem_eq_of_eq rem_mul_right_congr rem_mul_congr_both
+open LeanProofs.IPRA.Foundations.ChineseRemainder (rem_mul_right_congr
   eq_add_quo_of_rem_eq rem_of_balanced_add)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -55,12 +55,6 @@ theorem cong_lin {x y d : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (h : �
     Γ ⊢[PRAAx] x + d * quo y d ≐ y + d * quo x d :=
   eq_add_quo_of_rem_eq hd h
 
-private theorem rem_add_congr {a b c e d : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d))
-    (h₁ : Γ ⊢[PRAAx] rem a d ≐ rem b d) (h₂ : Γ ⊢[PRAAx] rem c d ≐ rem e d) :
-    Γ ⊢[PRAAx] rem (a + c) d ≐ rem (b + e) d := by
-  refine rem_eq_of_eq hd (k₁ := quo b d + quo e d) (k₂ := quo a d + quo c d) ?_
-  ipra_lc natEq (cong_lin hd h₁) + natEq (cong_lin hd h₂)
-
 /-! ## The return to `(0, 1)` -/
 
 theorem doc_t {i j t : PTm n} (hj : Γ ⊢[PRAAx] j ≐ i + t) : Γ ⊢[PRAAx] fib j * fibS i + par i * fib t ≐ fibS j * fib i + monus one (par i) * fib t :=
@@ -74,17 +68,17 @@ theorem doc_t1 {i j t : PTm n} (hj : Γ ⊢[PRAAx] j ≐ i + t) : Γ ⊢[PRAAx] 
     𝔞 (fib i) * natEq ((congrFibS es).eqTrans (fibS_succ j)) -
     (𝔞 (par i) - 𝔞 (monus one (par i))) * natEq (fib_succ (Γ := Γ) t)
 
-private theorem cross_product_congr {i j d : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d))
+private theorem cross_product_congr {i j d : PTm n}
     (e₁ : Γ ⊢[PRAAx] rem (fib j) d ≐ rem (fib i) d) (e₂ : Γ ⊢[PRAAx] rem (fibS j) d ≐ rem (fibS i) d) :
     Γ ⊢[PRAAx] rem (fib j * fibS i) d ≐ rem (fibS j * fib i) d :=
-  (rem_mul_right_congr (fibS i) hd e₁).eqTrans
-    ((congrAp2 remF (mul_comm _ _) (.eqRefl _)).eqTrans (rem_mul_right_congr (fib i) hd e₂).eqSymm)
+  (Division.rem_mul_congr_all e₁ e₂.eqSymm).eqTrans (rem_of_eq (mul_comm _ _))
 
-private theorem next_products_congr {i j d : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d))
+private theorem next_products_congr {i j d : PTm n}
     (e₁ : Γ ⊢[PRAAx] rem (fib j) d ≐ rem (fib i) d) (e₂ : Γ ⊢[PRAAx] rem (fibS j) d ≐ rem (fibS i) d) :
     Γ ⊢[PRAAx] (rem (fibS j * fibS i) d ≐ rem (fibS i * fibS i) d) ⋏
       (rem ((fibS j + fib j) * fib i) d ≐ rem ((fibS i + fib i) * fib i) d) :=
-  .andI (rem_mul_right_congr (fibS i) hd e₂) (rem_mul_right_congr (fib i) hd (rem_add_congr hd e₂ e₁))
+  .andI (Division.rem_mul_congr_all e₂ (.eqRefl _))
+    (Division.rem_mul_congr_all (Division.rem_add_congr_all e₂ e₁) (.eqRefl _))
 
 section Return
 
@@ -95,25 +89,25 @@ include hd hj e₁ e₂
 theorem rz_even (hp : Γ ⊢[PRAAx] par i ≐ zero) : Γ ⊢[PRAAx] rem (fib t) d ≐ rem zero d := by
   have hq := (congrMonus (.eqRefl (one : PTm n)) hp).eqTrans (monus_zero one)
   refine rem_of_balanced_add hd (a := fibS j * fib i) (b := fib j * fibS i) ?_
-    (zero_add _) (cross_product_congr hd e₁ e₂).eqSymm (.eqRefl _)
+    (zero_add _) (cross_product_congr e₁ e₂).eqSymm (.eqRefl _)
   ipra_lc -natEq (doc_t hj) + 𝔞 (fib t) * (natEq hp - natEq hq)
 
 theorem rz_odd (hp : Γ ⊢[PRAAx] par i ≐ one) : Γ ⊢[PRAAx] rem (fib t) d ≐ rem zero d := by
   have hq := (congrMonus (.eqRefl (one : PTm n)) hp).eqTrans (monus_self one)
   refine rem_of_balanced_add hd (a := fib j * fibS i) (b := fibS j * fib i) ?_
-    (zero_add _) (cross_product_congr hd e₁ e₂) (.eqRefl _)
+    (zero_add _) (cross_product_congr e₁ e₂) (.eqRefl _)
   ipra_lc natEq (doc_t hj) + 𝔞 (fib t) * (natEq hq - natEq hp)
 
 theorem ro_even (hp : Γ ⊢[PRAAx] par i ≐ zero) : Γ ⊢[PRAAx] rem (fibS t) d ≐ rem one d := by
   have hq := (congrMonus (.eqRefl (one : PTm n)) hp).eqTrans (monus_zero one)
-  have r := next_products_congr hd e₁ e₂
+  have r := next_products_congr e₁ e₂
   refine rem_of_balanced_add hd ?_ ?_ r.andE₂ r.andE₁
   · ipra_lc -natEq (doc_t1 hj) + 𝔞 (fibS t) * (natEq hp - natEq hq)
   · ipra_lc natEq (cassini i) - 𝔞 (fib i) * natEq (fibS_succ i) + natEq hp - natEq hq
 
 theorem ro_odd (hp : Γ ⊢[PRAAx] par i ≐ one) : Γ ⊢[PRAAx] rem (fibS t) d ≐ rem one d := by
   have hq := (congrMonus (.eqRefl (one : PTm n)) hp).eqTrans (monus_self one)
-  have r := next_products_congr hd e₁ e₂
+  have r := next_products_congr e₁ e₂
   refine rem_of_balanced_add hd ?_ ?_ r.andE₁ r.andE₂
   · ipra_lc natEq (doc_t1 hj) + 𝔞 (fibS t) * (natEq hq - natEq hp)
   · ipra_lc -natEq (cassini i) + 𝔞 (fib i) * natEq (fibS_succ i) + natEq hq - natEq hp
@@ -158,13 +152,13 @@ theorem fib_period {d : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (N : PTm
   have atN : Γ ⊢[PRAAx] rem (fib (t + N)) d ≐ rem (fib N) d :=
     rem_of_balanced_add hd (fib_add_sym t N) (by ipra_ring)
       (rem_mul_right_congr (fib N) hd r.andE₁)
-      (rem_add_congr hd (rem_mul_right_congr (fibS N) hd r.andE₁) (rem_mul_right_congr (fib N) hd r.andE₂))
+      (Division.rem_add_congr_all (rem_mul_right_congr (fibS N) hd r.andE₁) (rem_mul_right_congr (fib N) hd r.andE₂))
   have afterN : Γ ⊢[PRAAx] rem (fibS (t + N)) d ≐ rem (fibS N) d :=
     (congrAp2 remF (fibS_add t N) (.eqRefl _)).eqTrans
-      ((rem_add_congr hd (rem_mul_right_congr (fibS N) hd r.andE₂) (rem_mul_right_congr (fib N) hd r.andE₁)).eqTrans
+      ((Division.rem_add_congr_all (rem_mul_right_congr (fibS N) hd r.andE₂) (rem_mul_right_congr (fib N) hd r.andE₁)).eqTrans
         (congrAp2 remF (by ipra_ring) (.eqRefl _)))
   have lucas := rem_of_balanced_add hd (luc_eq (t + N)) (luc_eq N) atN
-    (rem_mul_congr_both hd (.eqRefl _) afterN)
+    (Division.rem_mul_congr_all (.eqRefl _) afterN)
   exact .andI h.andE₁ (.andI h.andE₂.andE₁ (.andI atN (.andI afterN lucas)))
 
 /-- (19), closed: variables `0 = d − 1`, `1 = n`. -/

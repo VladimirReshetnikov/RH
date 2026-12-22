@@ -41,17 +41,12 @@ def modSub (P c u : PTm n) : PTm n := rem (c + monus P (rem u P)) P
 ipra_subst modSub
 
 theorem rem_cancel_left {m c a b : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m))
-    (h : Γ ⊢[PRAAx] rem (c + a) m ≐ rem (c + b) m) : Γ ⊢[PRAAx] rem a m ≐ rem b m := by
-  have d1 := natEq (Prf.andE₁ (dm hm (c + a)))
-  have d2 := natEq (Prf.andE₁ (dm hm (c + b)))
-  have e : Γ ⊢[PRAAx] m * quo (c + b) m + a ≐ m * quo (c + a) m + b := by
-    ipra_lc d1 - d2 + natEq h
-  exact (rem_add_mul hm (quo (c + b) m) a).eqSymm.eqTrans
-    ((congrAp2 remF e (.eqRefl _)).eqTrans (rem_add_mul hm (quo (c + a) m) b))
+    (h : Γ ⊢[PRAAx] rem (c + a) m ≐ rem (c + b) m) : Γ ⊢[PRAAx] rem a m ≐ rem b m :=
+  Foundations.ChineseRemainder.rem_of_balanced_add hm (add_comm a c) (add_comm b c) (.eqRefl _) h
 
 theorem rem_idem {m x : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) :
     Γ ⊢[PRAAx] rem (rem x m) m ≐ rem x m :=
-  (Division.div_mod_of_lt hm (dm hm x).andE₂).andE₂
+  Division.rem_idempotent hm
 
 theorem modSub_lt {P : PTm n} (hp : Γ ⊢[PRAAx] P ≐ succ (pred P)) (c u : PTm n) :
     Γ ⊢[PRAAx] lt (modSub P c u) P :=

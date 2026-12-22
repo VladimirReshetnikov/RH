@@ -22,7 +22,6 @@ namespace LeanProofs.IPRA.DiophantineNumberTheory.ModularCertificate
 
 open_ipra
 open LeanProofs.IPRA.DiophantineNumberTheory.GcdList (gv gv_greatest_all)
-open LeanProofs.IPRA.Foundations.ChineseRemainder (rem_eq_of_eq eq_add_quo_of_rem_eq)
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}
 
@@ -49,13 +48,13 @@ theorem unimodular {V : PTm 2} {N x m d : PTm k} (hg : Γ ⊢[PRAAx] gv V N x �
 /-- `(M q + z) mod M = z mod M`. -/
 theorem rem_add_mul {M : PTm k} (hM : Γ ⊢[PRAAx] M ≐ succ (pred M)) (q z : PTm k) :
     Γ ⊢[PRAAx] rem (M * q + z) M ≐ rem z M :=
-  (congrAp2 remF (add_comm _ _) (.eqRefl _)).eqTrans (Prf.andE₂ (Division.div_mod_add_mul hM))
+  (rem_of_eq (add_comm _ _)).eqTrans (Prf.andE₂ (Division.div_mod_add_mul hM))
 
 theorem rem_add_congr {M x y x' y' : PTm k} (hM : Γ ⊢[PRAAx] M ≐ succ (pred M))
     (h1 : Γ ⊢[PRAAx] rem x M ≐ rem y M) (h2 : Γ ⊢[PRAAx] rem x' M ≐ rem y' M) :
-    Γ ⊢[PRAAx] rem (x + x') M ≐ rem (y + y') M := by
-  refine rem_eq_of_eq hM (k₁ := quo y M + quo y' M) (k₂ := quo x M + quo x' M) ?_
-  ipra_lc natEq (eq_add_quo_of_rem_eq hM h1) + natEq (eq_add_quo_of_rem_eq hM h2)
+    Γ ⊢[PRAAx] rem (x + x') M ≐ rem (y + y') M :=
+  let _ := hM
+  Division.rem_add_congr_all h1 h2
 
 theorem rem_mul_congr2 {M x y x' y' : PTm k} (hM : Γ ⊢[PRAAx] M ≐ succ (pred M))
     (h1 : Γ ⊢[PRAAx] rem x M ≐ rem y M) (h2 : Γ ⊢[PRAAx] rem x' M ≐ rem y' M) :
@@ -71,8 +70,7 @@ theorem sum_congr_mod (f g : PTm 2) {N x y M : PTm k} (hM : Γ ⊢[PRAAx] M ≐ 
     (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
       rem (inst2 f (var 0) (Syn.shift x)) (Syn.shift M) ≐ rem (inst2 g (var 0) (Syn.shift y)) (Syn.shift M))) :
     Γ ⊢[PRAAx] rem (ap2 (sumF f) N x) M ≐ rem (ap2 (sumF g) N y) M :=
-  Foundations.ChineseRemainder.fold_congr_mod sumF (· + ·) f g hM h ((sum_zero f x).eqTrans (sum_zero g y).eqSymm)
-    (fun body i z => sum_succ body i z) (fun positive hPrefix hEntry => rem_add_congr positive hPrefix hEntry)
+  Foundations.ChineseRemainder.rem_sum_congr f g hM h
 
 /-- Finite products of pointwise-congruent bodies are congruent. -/
 theorem prod_congr_mod (f g : PTm 2) {N x y M : PTm k} (hM : Γ ⊢[PRAAx] M ≐ succ (pred M))

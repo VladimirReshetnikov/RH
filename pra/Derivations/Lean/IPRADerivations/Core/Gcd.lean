@@ -1,6 +1,5 @@
 import IPRADerivations.Core.Division
 import IPRADerivations.Core.Signum
-import IPRADerivations.Core.LinearCombination
 
 /-!
 # Divisibility and the Euclidean algorithm in iPRA

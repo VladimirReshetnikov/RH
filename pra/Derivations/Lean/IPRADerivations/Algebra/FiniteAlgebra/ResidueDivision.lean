@@ -43,8 +43,8 @@ theorem vector_division (q F p A : PTm n)
   have first := (scalar_vector_at q' F' p' (quotientVector p' F' A') l hl).eqTrans
     (congrAp2 remF (congrMul (.eqRefl _) (quotient_vector_at _ _ _ _ hl)) (.eqRefl _))
   refine (project_at _ _ _ _ hl).eqTrans (Prf.eqTrans ?_ (sum_vector_at _ _ _ _ _ hl).eqSymm)
-  exact (congrAp2 remF eq (.eqRefl _)).eqTrans (DiophantineNumberTheory.ModularCertificate.rem_add_congr pos
-    ((Division.rem_idempotent pos).eqSymm.eqTrans (congrAp2 remF first.eqSymm (.eqRefl _)))
+  exact (rem_of_eq eq).eqTrans (Division.rem_add_congr_all
+    ((Division.rem_idempotent pos).eqSymm.eqTrans (rem_of_eq first.eqSymm))
     (congrAp2 remF (project_at _ _ _ _ hl).eqSymm (.eqRefl _)))
 
 #print axioms subst_quotientVector

@@ -1,4 +1,5 @@
 import IPRADerivations.Core.Pairing
+import IPRADerivations.Core.LinearCombination
 
 /-!
 # Division with remainder in iPRA
@@ -9,6 +10,8 @@ dividend:
 `quo 0 K = 0`, `quo (z + 1) K = quo z K + eqb (rem z K + 1) K`.
 `Division.rem_by_zero` proves `rem z 0 = z`. The reconstruction
 `x = d * quo x d + rem x d` (`div_mod_eq`) therefore holds for every divisor.
+`Division.rem_add_congr_all` and `Division.rem_mul_congr_all` show that addition
+and multiplication preserve congruences for all moduli.
 
 For `K ≥ 1` (written `K = S K'`):
 
@@ -24,7 +27,7 @@ namespace LeanProofs.IPRA
 
 open LeanProofs.ConciseIPRA
 open Syn
-open scoped Fm
+open scoped Fm Atoms
 open ConciseIPRA.PTm (app zero succ)
 open LeanProofs.IPRA.PTm (num monus pred)
 
@@ -113,27 +116,19 @@ private abbrev Qv : PTm 2 := quo (var 0) (succ (var 1))
 private theorem div_mod₀ : ([] : List (Fm PTm 2)) ⊢[PRAAx] divModF := by
   ipra_ind (⟨trivial, lt_QF _ _⟩) [subst_lt, subst_ap2]
   · refine .andI ?_ (lt_congr (rem_zero _).eqSymm (.eqRefl _) (zero_lt_succ _))
-    refine withEq (rem_zero (Γ := ([] : List (Fm PTm 1))) (succ (var 0))) fun e₁ => ?_
-    refine withEq (quo_zero (Γ := ([] : List (Fm PTm 1))) (succ (var 0))) fun e₂ => ?_
-    apply deriveNat; ipra_simps; rw [e₁, e₂]; ring
+    exact ((congrAdd (mul_eq_zero_of_right (quo_zero _)) (rem_zero _)).eqTrans (zero_add _)).eqSymm
   · have hz : [divModF] ⊢[PRAAx] var 0 ≐ Kv * Qv + Rv := .andE₁ Prf.hyp0
     have hr : [divModF] ⊢[PRAAx] lt Rv Kv := .andE₂ Prf.hyp0
+    have step := (congrSucc hz).eqTrans (add_succ (Kv * Qv) Rv).eqSymm
     refine .orE (eq_or_ne (succ Rv) Kv) ?_ ?_
-    · -- S r = K: the remainder wraps to 0 and the quotient increases.
-      have h := Division.div_mod_succ_carry (Γ := _ :: [divModF]) (z := var 0) (K := Kv) (eqb_of_eq Prf.hyp0)
-      have e₀ := Prf.andE₂ h
-      have e₁ := Prf.andE₁ h
-      refine .andI ?_ (lt_congr e₀.eqSymm (.eqRefl _) (zero_lt_succ _))
-      refine withEq hz.wk fun f₁ => withEq Prf.hyp0 fun f₂ => withEq e₀ fun f₃ => withEq e₁ fun f₄ => ?_
-      apply deriveNat; ipra_simps; rw [f₃, f₄]; linear_combination f₁ + f₂
-    · -- S r ≠ K: the remainder increases.
-      have h := Division.div_mod_succ_no_carry (Γ := _ :: [divModF]) (z := var 0) (K := Kv) (eqb_of_ne Prf.hyp0)
-      have e₀ := Prf.andE₂ h
-      have e₁ := Prf.andE₁ h
-      refine .andI ?_ ?_
-      · refine withEq hz.wk fun f₁ => withEq e₀ fun f₃ => withEq e₁ fun f₄ => ?_
-        apply deriveNat; ipra_simps; rw [f₃, f₄]; linear_combination f₁
-      · exact lt_congr e₀.eqSymm (.eqRefl _) (Order.lt_of_le_of_ne hr.wk Prf.hyp0)
+    · have h := Division.div_mod_succ_carry (Γ := _ :: [divModF]) (z := var 0) (K := Kv) (eqb_of_eq Prf.hyp0)
+      refine .andI (step.wk.eqTrans ?_) (lt_congr h.andE₂.eqSymm (.eqRefl _) (zero_lt_succ _))
+      refine (congrAdd (.eqRefl _) Prf.hyp0).eqTrans ?_
+      have q := (congrMul (.eqRefl Kv) h.andE₁).eqTrans (mul_succ _ _)
+      exact ((congrAdd q h.andE₂).eqTrans (add_zero _)).eqSymm
+    · have h := Division.div_mod_succ_no_carry (Γ := _ :: [divModF]) (z := var 0) (K := Kv) (eqb_of_ne Prf.hyp0)
+      exact .andI (step.wk.eqTrans (congrAdd (congrMul (.eqRefl _) h.andE₁.eqSymm) h.andE₂.eqSymm))
+        (lt_congr h.andE₂.eqSymm (.eqRefl _) (Order.lt_of_le_of_ne hr.wk Prf.hyp0))
 
 /-- `z = K quo z + rem z` and `rem z < K`, for `K = S K'`. -/
 theorem div_mod (z K' : PTm n) :
@@ -166,11 +161,8 @@ theorem euclid_unique {K q q' r r' : PTm n} (h : Γ ⊢[PRAAx] K * q + r ≐ K *
       (Δ ⊢[PRAAx] lt r₁ K) → (Δ ⊢[PRAAx] lt q₁ q₂) → (Δ ⊢[PRAAx] Fm.bot) := by
     intro Δ q₁ q₂ r₁ r₂ he h₁ hq
     refine le_lt_absurd _ (a := K) (b := r₁) ?_ h₁
-    have w := eq_add_of_le hq
     refine le_of_eq_add (d := K * monus q₂ (succ q₁) + r₂) ?_
-    refine add_left_cancel (a := K * q₁) ?_
-    refine withEq he fun e₁ => withEq w fun e₂ => ?_
-    apply deriveNat; ipra_simps; rw [e₂] at e₁; linear_combination e₁
+    ipra_lc natEq he + 𝔞 K * natEq (eq_add_of_le hq)
   have hq : Γ ⊢[PRAAx] q ≐ q' := by
     refine .orE (lt_or_le q q') (.botE _ (key h.wk hr.wk Prf.hyp0)) ?_
     refine .orE (lt_or_le q' q) (.botE _ (key h.wk.wk.eqSymm hr'.wk.wk Prf.hyp0)) ?_
@@ -278,7 +270,7 @@ theorem div_mod_add_mul {x d c k : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ c) :
     Γ ⊢[PRAAx] (quo (x + d * k) d ≐ quo x d + k) ⋏ (rem (x + d * k) d ≐ rem x d) := by
   have div := div_mod_at (x := x) hd
   refine div_mod_unique_at hd ?_ (Prf.andE₂ div)
-  exact (congrAdd (Prf.andE₁ div) (.eqRefl _)).eqTrans (by apply deriveNat; ipra_simps; ring)
+  ipra_lc natEq div.andE₁
 
 /-- Adding a multiple of the divisor preserves the residue, even modulo zero. -/
 theorem rem_add_mul (x d k : PTm n) : Γ ⊢[PRAAx] rem (x + d * k) d ≐ rem x d := by
@@ -293,9 +285,21 @@ theorem rem_eq_of_add_mul_eq {x y d i j : PTm n} (h : Γ ⊢[PRAAx] x + d * i �
 /-- Exchanging the computed quotients turns a congruence into an equality. -/
 theorem add_mul_eq_of_rem_eq {x y d : PTm n} (h : Γ ⊢[PRAAx] rem x d ≐ rem y d) :
     Γ ⊢[PRAAx] x + d * quo y d ≐ y + d * quo x d := by
-  have split := (div_mod_eq x d).eqTrans (congrAdd (.eqRefl _) h)
-  refine (congrAdd split (.eqRefl _)).eqTrans (.eqTrans ?_ (congrAdd (div_mod_eq y d).eqSymm (.eqRefl _)))
-  ipra_ring
+  ipra_lc natEq (div_mod_eq x d) - natEq (div_mod_eq y d) + natEq h
+
+/-- Addition preserves congruences at every modulus, including zero. -/
+theorem rem_add_congr_all {x x' y y' d : PTm n}
+    (hx : Γ ⊢[PRAAx] rem x d ≐ rem x' d) (hy : Γ ⊢[PRAAx] rem y d ≐ rem y' d) :
+    Γ ⊢[PRAAx] rem (x + y) d ≐ rem (x' + y') d := by
+  refine rem_eq_of_add_mul_eq (i := quo x' d + quo y' d) (j := quo x d + quo y d) ?_
+  ipra_lc natEq (add_mul_eq_of_rem_eq hx) + natEq (add_mul_eq_of_rem_eq hy)
+
+/-- Multiply the two balances by `y` and `x'` so their common term `x' * y` cancels. -/
+theorem rem_mul_congr_all {x x' y y' d : PTm n}
+    (hx : Γ ⊢[PRAAx] rem x d ≐ rem x' d) (hy : Γ ⊢[PRAAx] rem y d ≐ rem y' d) :
+    Γ ⊢[PRAAx] rem (x * y) d ≐ rem (x' * y') d := by
+  refine rem_eq_of_add_mul_eq (i := y * quo x' d + x' * quo y' d) (j := y * quo x d + x' * quo y d) ?_
+  ipra_lc 𝔞 y * natEq (add_mul_eq_of_rem_eq hx) + 𝔞 x' * natEq (add_mul_eq_of_rem_eq hy)
 
 /-- A dividend below a positive divisor has quotient zero and is its own remainder. -/
 theorem div_mod_of_lt {x d c : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ c)
@@ -307,10 +311,8 @@ theorem div_mod_of_lt {x d c : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ c)
 This includes `M = 0` and `d = 0` because reduction modulo zero fixes the dividend. -/
 theorem rem_rem_of_factor {x d M k : PTm n} (factor : Γ ⊢[PRAAx] M ≐ d * k) :
     Γ ⊢[PRAAx] rem (rem x M) d ≐ rem x d := by
-  have m := (congrMul factor (.eqRefl (quo x M))).eqTrans (mul_assoc _ _ _)
-  have split := (div_mod_eq x M (Γ := Γ)).eqTrans
-    ((add_comm _ _).eqTrans (congrAdd (.eqRefl _) m))
-  exact ((rem_of_eq split).eqTrans (rem_add_mul _ _ _)).eqSymm
+  refine rem_eq_of_add_mul_eq (i := k * quo x M) (j := zero) ?_
+  ipra_lc -natEq (div_mod_eq x M) - 𝔞 (quo x M) * natEq factor
 
 /-- Reducing first modulo a positive multiple of `d` preserves the residue modulo `d`. -/
 theorem rem_rem_of_mul {x d M k c e : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ c)

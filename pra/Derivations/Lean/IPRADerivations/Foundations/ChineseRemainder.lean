@@ -57,17 +57,16 @@ theorem rem_of_balanced_add {x y a b c e M : PTm n} (hM : Γ ⊢[PRAAx] M ≐ su
 
 /-- Multiplying both sides of a congruence by a fixed factor preserves it. -/
 theorem rem_mul_right_congr {M x y : PTm n} (c : PTm n) (hM : Γ ⊢[PRAAx] M ≐ succ (pred M))
-    (h : Γ ⊢[PRAAx] rem x M ≐ rem y M) : Γ ⊢[PRAAx] rem (x * c) M ≐ rem (y * c) M := by
-  refine rem_eq_of_eq hM (k₁ := quo y M * c) (k₂ := quo x M * c) ?_
-  ipra_lc 𝔞 c * natEq (eq_add_quo_of_rem_eq hM h)
+    (h : Γ ⊢[PRAAx] rem x M ≐ rem y M) : Γ ⊢[PRAAx] rem (x * c) M ≐ rem (y * c) M :=
+  let _ := hM
+  Division.rem_mul_congr_all h (.eqRefl _)
 
 /-- Multiplication preserves congruence in both factors. -/
 theorem rem_mul_congr_both {M x y x' y' : PTm n} (hM : Γ ⊢[PRAAx] M ≐ succ (pred M))
     (h1 : Γ ⊢[PRAAx] rem x M ≐ rem y M) (h2 : Γ ⊢[PRAAx] rem x' M ≐ rem y' M) :
-    Γ ⊢[PRAAx] rem (x * x') M ≐ rem (y * y') M := by
-  exact (rem_mul_right_congr x' hM h1).eqTrans
-    ((congrAp2 remF (mul_comm y x') (.eqRefl _)).eqTrans
-      ((rem_mul_right_congr y hM h2).eqTrans (congrAp2 remF (mul_comm y' y) (.eqRefl _))))
+    Γ ⊢[PRAAx] rem (x * x') M ≐ rem (y * y') M :=
+  let _ := hM
+  Division.rem_mul_congr_all h1 h2
 
 /-- Compare two folds using the same operation on remainders at each successor step. -/
 theorem fold_congr_mod (fold : PTm 2 → PR 2)
@@ -85,10 +84,18 @@ theorem fold_congr_mod (fold : PTm 2 → PR 2)
   ipra_qfind_upto N with
     (rem (ap2 (fold f) (var 0) (Syn.shift x)) (Syn.shift M) ≐
       rem (ap2 (fold g) (var 0) (Syn.shift y)) (Syn.shift M)) [rem]
-  · exact congrAp2 remF base (.eqRefl M)
-  · refine (congrAp2 remF (advance f (var 0) (Syn.shift x)) (.eqRefl _)).eqTrans ?_
+  · exact rem_of_eq base
+  · refine (rem_of_eq (advance f (var 0) (Syn.shift x))).eqTrans ?_
     exact (combine_congr (Common.pos_shift hM).wk.wk Prf.hyp1 h.atBoundedStep).eqTrans
-      (congrAp2 remF (advance g (var 0) (Syn.shift y)) (.eqRefl _)).eqSymm
+      (rem_of_eq (advance g (var 0) (Syn.shift y))).eqSymm
+
+/-- Finite sums of pointwise-congruent bodies are congruent. -/
+theorem rem_sum_congr (f g : PTm 2) {N x y M : PTm n} (hM : Γ ⊢[PRAAx] M ≐ succ (pred M))
+    (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
+      rem (inst2 f (var 0) (Syn.shift x)) (Syn.shift M) ≐ rem (inst2 g (var 0) (Syn.shift y)) (Syn.shift M))) :
+    Γ ⊢[PRAAx] rem (ap2 (sumF f) N x) M ≐ rem (ap2 (sumF g) N y) M :=
+  fold_congr_mod sumF (· + ·) f g hM h ((sum_zero f x).eqTrans (sum_zero g y).eqSymm)
+    (fun body i z => sum_succ body i z) (fun _ hPrefix hEntry => Division.rem_add_congr_all hPrefix hEntry)
 
 /-- Finite products of pointwise-congruent bodies are congruent. -/
 theorem rem_prod_congr (f g : PTm 2) {N x y M : PTm n} (hM : Γ ⊢[PRAAx] M ≐ succ (pred M))
@@ -102,29 +109,14 @@ theorem rem_prod_congr (f g : PTm 2) {N x y M : PTm n} (hM : Γ ⊢[PRAAx] M ≐
 theorem rem_pow_congr {M x y : PTm n} (hM : Γ ⊢[PRAAx] M ≐ succ (pred M))
     (h : Γ ⊢[PRAAx] rem x M ≐ rem y M) (e : PTm n) :
     Γ ⊢[PRAAx] rem (pw x e) M ≐ rem (pw y e) M := by
-  let P : Fm PTm (n + 1) :=
-    rem (pw (Syn.shift x) (var 0)) (Syn.shift M) ≐ rem (pw (Syn.shift y) (var 0)) (Syn.shift M)
-  have all : Γ ⊢[PRAAx] Fm.all P := by
-    refine PRA.qfInd P trivial ?_ ?_
-    · simpa [P, rem] using congrAp2 remF ((pw_zero x).eqTrans (pw_zero y).eqSymm) (.eqRefl M)
-    · ipra_ind_simp [P, subst_ap2, subst_repl_shift]
-      have factor : Γ.map Fm.shift ⊢[PRAAx] rem (Syn.shift x) (Syn.shift M) ≐ rem (Syn.shift y) (Syn.shift M) := by
-        simpa [Fm.shift, Syn.shift] using h.shift
-      exact (congrAp2 remF (pw_succ _ _) (.eqRefl _)).eqTrans
-        ((rem_mul_congr_both (Common.pos_shift hM).wk Prf.hyp0 factor.wk).eqTrans
-          (congrAp2 remF (pw_succ _ _) (.eqRefl _)).eqSymm)
-  simpa [P, rem] using all.allE e
+  refine rem_prod_congr (var 1) (var 1) (N := e) (x := x) (y := y) hM (.allImpI (Prf.wk ?_))
+  simpa [inst2, Fm.shift, Syn.shift] using h.shift
 
 /-- `x ≡ x + z (mod M)` gives `M ∣ z`. -/
 theorem dvd_of_rem_eq {M' x z : PTm n} (h : Γ ⊢[PRAAx] rem x (succ M') ≐ rem (x + z) (succ M')) :
-    Γ ⊢[PRAAx] dvd (succ M') z := by
-  have dx := div_mod (Γ := Γ) x M'
-  have dxz := div_mod (Γ := Γ) (x + z) M'
-  have e : Γ ⊢[PRAAx] z + succ M' * quo x (succ M') ≐ succ M' * quo (x + z) (succ M') := by
-    refine add_right_cancel (c := rem x (succ M')) ?_
-    refine withEq (Prf.andE₁ dx) fun e₁ => withEq (Prf.andE₁ dxz) fun e₂ => withEq h fun e₃ => ?_
-    ipra_lc e₂ - e₁ - e₃
-  exact dvd_sub (dvd_of_eq e) (dvd_of_eq (.eqRefl _))
+    Γ ⊢[PRAAx] dvd (succ M') z :=
+  (rem_of_balanced_add (Common.succ_pos M') (add_comm z x) (zero_add x) (.eqRefl _) h.eqSymm).eqTrans
+    (rem_zero _)
 
 /-! ## The algebra -/
 
