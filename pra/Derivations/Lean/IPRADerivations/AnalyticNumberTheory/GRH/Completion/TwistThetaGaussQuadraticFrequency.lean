@@ -2,7 +2,7 @@ import IPRADerivations.Core.LogicTactics
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaGaussStabilizer
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderLegendreValidity
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RetainedCharacterColumn
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.CrtResidueDecode
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.CrtResidueDecode
 import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.GaussianRationalDyadicOrbit
 
 /-! When a frequency vanishes on the quadratic prime factor, the
@@ -25,7 +25,7 @@ open CharacterRootPhaseCutoffs (phasePrecisionFloor)
 open CrtResidueDecode (decode decode_coordinates)
 open GaussianCoefficientNameBounds (unit)
 open GaussianRationalDyadicOrbit (negative_one_chord)
-open GaussianRationalHorner (qmul canonical_unique represents_congr ofGaussian_represents)
+open GaussianRationalHorner (canonical_unique represents_congr ofGaussian_represents)
 open GaussianRationalLowerBounds (lower lower_congr)
 open GaussianRationalMatrixFiniteSums (minusOne)
 open GaussianRationalMetric (qsub bounded qnegative_canonical qnegative_represents)

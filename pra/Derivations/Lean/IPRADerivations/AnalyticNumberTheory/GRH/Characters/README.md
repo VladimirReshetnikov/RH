@@ -2,13 +2,13 @@
 
 Back to [`GRH/README.md`](../README.md) and [`AnalyticNumberTheory/README.md`](../../README.md).
 
-This family contains **73 Lean modules**. Finite character tables, exact exponent codes, retained ordinals, and precision bounds for sampled character values.
+This family contains **70 Lean modules**. Finite character tables, exact exponent codes, retained ordinals, and precision bounds for sampled character values.
 
 ## Subdirectories
 
 | Subdirectory | Lean files | Focus |
 |---|---:|---|
-| `Arithmetic/` | 18 | Character group arithmetic, orthogonality, and exact exponent codes. See also the [group algebra](../../../Algebra/GroupAlgebra/README.md). |
+| `Arithmetic/` | 15 | Character group arithmetic, orthogonality, and exact exponent codes. See also the [group algebra](../../../Algebra/GroupAlgebra/README.md). |
 | `Phases/` | 5 | Apply [full-turn periodicity](Phases/RetainedCharacterFullTurn.lean) and [dyadic radius bounds](Phases/RetainedCharacterDyadicRadius.lean) to retained character values. |
 | `Tables/` | 50 | Generated character tables, retained-character ordinals, and cardinality (`RetainedCharacterCardinality`). |
 
@@ -29,6 +29,19 @@ to infer `a ≐ b` from `digitMulT m a c ≐ digitMulT m b c`. Both `a` and `b`
 must lie between one and `m`, inclusive. The common multiplier `c` only
 needs to be positive. The previous GRH namespaces still export the digit
 lemmas. Calls to `digit_cancel_right` now omit the proof of `c ≤ m`.
+
+## Sums at coprime moduli
+
+The [CRT product formula](../../ModularArithmetic/CrtProductSum.lean)
+splits a complete sum of `f(k mod m) · g(k mod N)` into two sums when
+`m` and `N` are positive and coprime. The [twisted quadratic tables](Arithmetic/CrtTwist.lean)
+use an indicator for the first factor. Each residue class then contributes
+one complete sum of the other factor.
+
+The [residue decoder](../../ModularArithmetic/CrtResidueDecode.lean)
+reconstructs the summation index from its two residues. For three
+coordinates, [reassociation](../../ModularArithmetic/CrtResidueAssociated.lean)
+shows that either grouping reconstructs the same index.
 
 ## Catalog and status
 

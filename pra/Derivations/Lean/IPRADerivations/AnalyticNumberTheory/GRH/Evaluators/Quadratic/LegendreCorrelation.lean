@@ -1,4 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.QuadraticOrthogonality
+import IPRADerivations.Foundations.SingleIndexSums
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.EulerProduct
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.ModArith
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.Totatives
 import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Core.OrderTactics
@@ -268,11 +271,11 @@ private theorem neg_body_at (p h x : PTm n) :
 
 private theorem delta_sum (p h : PTm n) (hp : Γ ⊢[PRAAx] le two p) :
     Γ ⊢[PRAAx] ap2 (sumF delta) p (pairT p h) ≐ one := by
-  refine ga_sum_delta_const (c := zero) (X := one) delta (le_trans Common.one_le_two hp) ?_
+  refine Foundations.SingleIndexSums.single_sum delta p zero one (pairT p h)
+    (le_trans Common.one_le_two hp) ?_
   ipra_enter [_hx]
   simp only [inst2, subst_eqb, Syn.subst_var, Matrix.cons_val_zero, PTm.subst_zero]
-  exact (eqb_iff (.impI Prf.hyp0.eqSymm) (.impI Prf.hyp0.eqSymm)).eqTrans
-    (Common.mul_one_right _).eqSymm
+  exact (EulerProduct.eqb_comm' _ _).eqTrans (Common.mul_one_right _).eqSymm
 
 /-- The signed complete correlation is `−1` for a shift prime to the modulus. -/
 theorem correlation_unit_shift (p h : PTm n) (hp : Γ ⊢[PRAAx] Primes.prime p)

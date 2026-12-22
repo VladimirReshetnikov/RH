@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.CrtResidueDecode
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.CrtResidueDecode
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiCharacter
 import IPRADerivations.Core.OrderTactics
 

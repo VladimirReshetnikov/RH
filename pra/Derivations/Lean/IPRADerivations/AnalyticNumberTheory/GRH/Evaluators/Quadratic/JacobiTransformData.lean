@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiGramColumn
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.CrtResidueDecode
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.CrtResidueDecode
 
 /-!
 # Literal input bodies for composing Jacobi transforms

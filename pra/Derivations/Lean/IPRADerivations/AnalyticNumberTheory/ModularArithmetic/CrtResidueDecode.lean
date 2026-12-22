@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.CrtTwist
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.CrtProductSum
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.ModArith
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.CrtBijection
 import IPRADerivations.AnalyticNumberTheory.Riemann.PrimeCriteria.PowerResidue
 import IPRADerivations.Core.BinderTactics
@@ -74,7 +75,7 @@ theorem decode_residues (m N x : PTm n) (hm : Γ ⊢[PRAAx] m ≐ succ (pred m))
 /-- Repack the flat CRT transport index by applying the explicit representative decoder to its digits. -/
 def decodeIndex (m N i : PTm n) : PTm n := decode m N (rem i m) (quo i m)
 
-/-- The flat transport used in `CrtTwist.crt_transport` followed by the decoder is the original index. -/
+/-- The flat transport used in `crt_transport` followed by the decoder is the original index. -/
 theorem decode_transport (m N x : PTm n) (hm : Γ ⊢[PRAAx] m ≐ succ (pred m))
     (hN : Γ ⊢[PRAAx] le two N) (coprime : Γ ⊢[PRAAx] gcd m N ≐ one)
     (hx : Γ ⊢[PRAAx] lt x (m*N)) :
@@ -90,10 +91,7 @@ def decodedBody (f : PTm 2) : PTm 3 :=
 
 theorem decoded_body_at (f : PTm 2) (m N a b x : PTm n) :
     Γ ⊢[PRAAx] inst3 (decodedBody f) b a (pairT (pairT m N) x) ≐ inst2 f (decode m N a b) x := by
-  change Γ ⊢[PRAAx] Syn.subst ![b, a, pairT (pairT m N) x] (decodedBody f) ≐ _
-  simp only [decodedBody, subst_inst2, subst_decode, subst_fstT, subst_sndT,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two]
-  ipra_rw [ct_ff m N x, ct_sf m N x, snd_pair _ _] using [subst_decode]
+  ipra_eval! [decodedBody,subst_decode]
 
 /-- A sum over the original period equals the sum over the rectangular CRT coordinates. -/
 theorem sum_decoded_grid (f : PTm 2) (m N x : PTm n) (hm : Γ ⊢[PRAAx] m ≐ succ (pred m))

@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.SingleIndexSums
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiGramColumn
 import IPRADerivations.Core.OrderTactics
 
@@ -49,7 +50,9 @@ private theorem diagonal_flat_at (f : ZB) (t L x : PTm n) :
 
 private theorem diagonal_row (f : ZB) (i L x : PTm n) (hi : Γ ⊢[PRAAx] lt i L) :
     Γ ⊢[PRAAx] inst2 (oB (diagonal f)) i (pairT L x) ≐ inst2 (squareBody f) i x := by
-  refine (oB_at (diagonal f) i L x).eqTrans (ga_sum_delta_const (rowB (diagonal f)) hi ?_)
+  refine (oB_at (diagonal f) i L x).eqTrans
+    (Foundations.SingleIndexSums.single_sum (rowB (diagonal f)) L i
+      (inst2 (squareBody f) i x) (pairT i x) hi ?_)
   ipra_enter [_hj]
   rw [inst2_rowB]
   simp only [diagonal_at]

@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.LegendreCorrelation
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.CrtProductSum
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.CrtProductSum
 
 /-!
 # CRT composition of complete quadratic correlations

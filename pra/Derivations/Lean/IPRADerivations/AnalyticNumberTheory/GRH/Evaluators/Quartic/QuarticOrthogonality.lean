@@ -1,5 +1,8 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.QuarticCharacter
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.CrtTwist
+import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.QuadraticOrthogonality
+import IPRADerivations.Core.SumLemmas
+import IPRADerivations.Algebra.GroupAlgebra.ResidueConvolution
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.Radical
 import IPRADerivations.DiophantineNumberTheory.GaussLemma
 import IPRADerivations.Foundations.BoundedReflection
 import IPRADerivations.Core.BinderTactics
@@ -18,9 +21,9 @@ so the real part `c₀ − c₂` and the imaginary part `c₁ − c₃` have mea
 `quart_mean_im`). No roots are counted.
 
 1. **`sum_unit_translate`**: for `q ≥ 2`, a unit `a` and any body `f`,
-   `Σ_{c<q} f(a c mod q, u) = Σ_{c<q} f(c, u)`. As in `CrtTwist.crt_transport`, the map
-   `c ↦ a c mod q` (`qorMulS`, parameter `⟨a, q⟩`, read through `CrtTwist.fstS`) and the body
-   (`CrtTwist.sndS`) share the parameter `⟨⟨a, q⟩, u⟩`, and `SumPhi.sum_permute` applies: the fiber count
+   `Σ_{c<q} f(a c mod q, u) = Σ_{c<q} f(c, u)`. As in `crt_transport`, the map
+   `c ↦ a c mod q` (`qorMulS`, parameter `⟨a, q⟩`, read through `PairedSum.fstB`) and the body
+   (`PairedSum.sndB`) share the parameter `⟨⟨a, q⟩, u⟩`, and `SumPhi.sum_permute` applies: the fiber count
    of `j < q` is `Σ_{i<q} [a i mod q = j] = Σ_{i<q} [i = a⁻¹ j mod q] = 1`, by `GroupAlgebra.ga_point_hit`
    at the solution `PowerResidue.res` and `Core/MultiSums.sum2_delta` (`qor_count`).
 2. **`quart_shift`**: if the bits of `x` are `(0, 1, 0, 0)` (`χ(x) = i`), then
@@ -34,7 +37,7 @@ so the real part `c₀ − c₂` and the imaginary part `c₁ − c₃` have mea
    `g³ = ((g² mod p) g) mod p` in the second (`r(g³) ≡ (p − j)³ ≡ j`, table `qch_t33`, `qch_t23`), selected by
    the bit `[r(g) = j]`.
 4. **`quart_orth`**: pointwise `c₀ + c₁ + c₂ + c₃ = [gcd(c, p) = 1]` (`qor_split_at`: one bit at a unit,
-   none at a non-unit), so the four equal sums add up to `φ(p) = p − 1 = 4m` (`GoldbachPhi.phi_prime`);
+   none at a non-unit), so the four equal sums add up to `φ(p) = p − 1 = 4m` (`Radical.phi_prime`);
    cancel `4`.
 5. **`quart_mean_re`**, **`quart_mean_im`**: `Σ c₀ = Σ c₂`, `Σ c₁ = Σ c₃`.
 -/
@@ -63,22 +66,22 @@ theorem inst2_qorMulS (i w : PTm k) : inst2 qorMulS i w = rem (fstT w * i) (sndT
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
 
 /-- The translated body `f(a i mod q, u)`, read at `(i, ⟨⟨a, q⟩, u⟩)`. -/
-def qorTrB (f : PTm 2) : PTm 2 := Permutation.FS (sndS f) (fstS qorMulS)
+def qorTrB (f : PTm 2) : PTm 2 := Permutation.FS (PairedSum.sndB f) (PairedSum.fstB qorMulS)
 
 theorem qor_sig_at (i a q u : PTm k) :
-    Γ ⊢[PRAAx] inst2 (fstS qorMulS) i (pairT (pairT a q) u) ≐ rem (a * i) q := by
-  rw [inst2_fstS, inst2_qorMulS]
-  exact congrAp2 remF (congrMul (ct_ff a q u) (.eqRefl i)) (ct_sf a q u)
+    Γ ⊢[PRAAx] inst2 (PairedSum.fstB qorMulS) i (pairT (pairT a q) u) ≐ rem (a * i) q := by
+  rw [PairedSum.inst2_fstB, inst2_qorMulS]
+  exact congrAp2 remF (congrMul (Prf.fstE (fst_pair _ _)) (.eqRefl i)) (Prf.sndE (fst_pair _ _))
 
 /-- The reading of the translated body. -/
 theorem qor_tr_at (f : PTm 2) (i a q u : PTm k) :
     Γ ⊢[PRAAx] inst2 (qorTrB f) i (pairT (pairT a q) u) ≐ inst2 f (rem (a * i) q) u := by
-  rw [qorTrB, Permutation.inst2_FS, inst2_sndS]
+  rw [qorTrB, Permutation.inst2_FS, PairedSum.inst2_sndB]
   exact congrInst2 f (qor_sig_at i a q u) (snd_pair (pairT a q) u)
 
 /-- `i ↦ a i mod q` maps into `[0, q)`. -/
 theorem qor_range {q : PTm k} (hq1 : Γ ⊢[PRAAx] q ≐ succ (pred q)) (a u : PTm k) :
-    Γ ⊢[PRAAx] Permutation.rangeAll (fstS qorMulS) q (pairT (pairT a q) u) := by
+    Γ ⊢[PRAAx] Permutation.rangeAll (PairedSum.fstB qorMulS) q (pairT (pairT a q) u) := by
   ipra_enter with [hq1]
   exact lt_congr (qor_sig_at (var 0) _ _ _).eqSymm (.eqRefl _)
     (AnalyticNumberTheory.Multiplicative.rem_lt' hq1 _)
@@ -89,21 +92,24 @@ theorem qor_inst3_ind (i c x : PTm k) : inst3 indBody i c x = eqb i c := by
 /-- The fiber of `j < q` under `i ↦ a i mod q` is the single solution `x₀` of `a x₀ ≡ j`. -/
 theorem qor_count {q a j x0 u : PTm k} (hq : Γ ⊢[PRAAx] le two q) (ha : Γ ⊢[PRAAx] gcd a q ≐ succ zero)
     (hj : Γ ⊢[PRAAx] lt j q) (hx0lt : Γ ⊢[PRAAx] lt x0 q) (hx0 : Γ ⊢[PRAAx] rem (a * x0) q ≐ rem j q) :
-    Γ ⊢[PRAAx] ap3 (sum2F (Permutation.mB (fstS qorMulS))) q j (pairT (pairT a q) u) ≐ one := by
-  refine (sum2_congr_bounded (Permutation.mB (fstS qorMulS)) indBody j (pairT (pairT a q) u) x0 u q ?_).eqTrans
+    Γ ⊢[PRAAx] ap3 (sum2F (Permutation.mB (PairedSum.fstB qorMulS))) q j (pairT (pairT a q) u) ≐ one := by
+  refine (sum2_congr_bounded (Permutation.mB (PairedSum.fstB qorMulS)) indBody j (pairT (pairT a q) u) x0 u q ?_).eqTrans
     (sum2_delta hx0lt)
   ipra_enter [hi] with [hq, hj, hx0lt, hx0]
   rw [Permutation.inst3_mB, qor_inst3_ind]
   exact (Common.congrEqb
     ((qor_sig_at (var 0) _ _ _).eqTrans (congrAp2 remF (mul_comm _ (var 0)) (.eqRefl _))) (.eqRefl _)).eqTrans
-    ((ga_point_hit hq (AnalyticNumberTheory.Euler.shift_cop ha).wk hj hi hx0lt hx0).eqTrans (ct_eqb_comm _ _))
+    ((ga_point_hit hq (AnalyticNumberTheory.Euler.shift_cop ha).wk hj hi hx0lt hx0).eqTrans (AnalyticNumberTheory.EulerProduct.eqb_comm' _ _))
 
 /-- **Target 1**: `Σ_{c<q} f(a c mod q, u) = Σ_{c<q} f(c, u)` for `q ≥ 2` and a unit `a`. -/
 theorem sum_unit_translate (f : PTm 2) {q a u : PTm k} (hq : Γ ⊢[PRAAx] le two q)
     (ha : Γ ⊢[PRAAx] gcd a q ≐ succ zero) :
     Γ ⊢[PRAAx] ap2 (sumF (qorTrB f)) q (pairT (pairT a q) u) ≐ ap2 (sumF f) q u := by
-  refine (SumPhi.sum_permute (f := sndS f) (qor_range (Common.pos_of_two_le hq) a u) ?_).eqTrans
-    (sum_congr_bounded (sndS f) f (pairT (pairT a q) u) u q (by ipra_enter [hi]; rw [inst2_sndS]; exact congrInst2 f (.eqRefl _) (snd_pair _ _)))
+  refine (SumPhi.sum_permute (f := PairedSum.sndB f) (qor_range (Common.pos_of_two_le hq) a u) ?_).eqTrans
+    (sum_congr_bounded (PairedSum.sndB f) f (pairT (pairT a q) u) u q (by
+      ipra_enter [_hi]
+      rw [PairedSum.inst2_sndB]
+      exact congrInst2 f (.eqRefl _) (snd_pair _ _)))
   ipra_enter [hj] with [hq]
   have ha' := (AnalyticNumberTheory.Euler.shift_cop ha).wk (ψ := lt (var 0) (Syn.shift q))
   exact qor_count hq ha' hj (PowerResidue.res_lt (D := _) (b := var 0) hq) (PowerResidue.res_spec (b := var 0) hq ha')
@@ -375,10 +381,13 @@ theorem quart_orth {p m : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime p) (hpm : Γ �
   have w := quart_class1_witness (AnalyticNumberTheory.Valuation.prime_congr hpm hp)
   have es := qor_sums_eq hp hpm w.andE₂.andE₁ w.andE₂.andE₂
   have e01 := es.andE₁; have e12 := es.andE₂.andE₁; have e23 := es.andE₂.andE₂
+  have units : Γ ⊢[PRAAx] Totient.phi p ≐ two * (two * m) :=
+    (Radical.phi_prime hp).eqTrans
+      ((congrMonus (hpm.eqTrans (succ_eq_add_one _)) (.eqRefl one)).eqTrans (add_monus _ _))
   have h0 : Γ ⊢[PRAAx] ap2 (sumF quartC0) p m ≐ m :=
     Common.two_mul_cancel (Common.two_mul_cancel (by
       ipra_lc natEq ((qor_sum4 p m).eqSymm.eqTrans (qor_sum_units hp hpm)) +
-        natEq (AnalyticNumberTheory.GoldbachPhi.phi_prime hp) + natEq (hpm : Γ ⊢[PRAAx] p ≐ succ (two * (two * m))) +
+        natEq units +
         3 * natEq e01 + 2 * natEq e12 + natEq e23))
   have h1 := e01.eqSymm.eqTrans h0
   have h2 := e12.eqSymm.eqTrans h1

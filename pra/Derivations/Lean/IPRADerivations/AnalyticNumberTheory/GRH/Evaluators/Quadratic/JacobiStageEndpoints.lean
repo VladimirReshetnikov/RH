@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiTensorEnergy
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.CrtResidueAssociated
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.CrtResidueAssociated
 
 /-!
 # Endpoints of the exact Jacobi energy stages
@@ -16,7 +16,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.JacobiStageEndpoints
 
 open_ipra
 open JacobiTransformData (row row_at transform coordinates slice slice_at)
-open JacobiTransformEnergy (outputSquare outputBody output_body_at outputEnergy energy_congr_input)
+open JacobiTransformEnergy (outputBody output_body_at outputEnergy energy_congr_input)
 open JacobiTensorEnergy (residualRows residualEnergy residual_row_at)
 open CrtResidueDecode (decode decode_residues subst_decode)
 open CrtResidueAssociated (decode_one_right)

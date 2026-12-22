@@ -1,6 +1,6 @@
-import IPRADerivations.Algebra.GroupAlgebra.ResidueConvolution
+import IPRADerivations.Foundations.SingleIndexSums
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.QuadraticCharacter
-import IPRADerivations.AnalyticNumberTheory.GoldbachEuler.GoldbachPhi
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.Radical
 import IPRADerivations.DiophantineNumberTheory.SquareResidues
 import IPRADerivations.Core.Fubini
 import IPRADerivations.Core.SumOrder
@@ -33,7 +33,7 @@ the roots `x = y + 1 ∈ [1, h]` of `x² ≡ c`. In the nested-sum form of `Core
    delta sum `Σ_{c<p} [(y + 1)² mod p = c] = 1` since the residue is below `p` (`qo_col_one`); `h` ones add up
    to `h` (`Core/SumOrder.sum_one_body`). This is `quad_orth_pos`.
 3. `χp + χm = [gcd(c, p) = 1]` pointwise (`qc_quad_split`), so `Σ χp + Σ χm = φ(p) = p − 1 = 2h`
-   (`GoldbachPhi.phi_prime`), and `quad_orth_neg` follows from `quad_orth_pos`.
+   (`Radical.phi_prime`), and `quad_orth_neg` follows from `quad_orth_pos`.
 -/
 
 set_option linter.unusedSimpArgs false
@@ -45,7 +45,7 @@ open LeanProofs.IPRA
 open scoped Fm
 open scoped LeanProofs.IPRA.Atoms
 open LeanProofs.ConciseIPRA.PTm (zero succ)
-open LeanProofs.IPRA.PTm (monus pred)
+open LeanProofs.IPRA.PTm (pred)
 open LeanProofs.ConciseIPRA.Syn (var)
 open LeanProofs.IPRA.DiophantineNumberTheory.GaussLemma (rb)
 
@@ -57,17 +57,17 @@ theorem qo_shf_half (a : PTm k) : Syn.shift (half a) = half (Syn.shift a) := by
   simp only [Syn.shift, half, subst_ap1]
 
 theorem qo_shf_rem (x y : PTm k) : Syn.shift (rem x y) = rem (Syn.shift x) (Syn.shift y) :=
-  ga_sh_rem x y
+  SumPhi.shift_rem' x y
 
 theorem qo_shf_mul (a b : PTm k) : Syn.shift (a * b) = Syn.shift a * Syn.shift b :=
-  ga_sh_mul a b
+  SumPhi.shift_mul' a b
 
 theorem qo_shf_zero : Syn.shift (zero : PTm k) = zero := by
   simp only [Syn.shift, ConciseIPRA.PTm.subst_zero]
 
 theorem qo_shf_inst2 (b : PTm 2) (i x : PTm k) :
     Syn.shift (inst2 b i x) = inst2 b (Syn.shift i) (Syn.shift x) :=
-  ga_sh_inst2 b i x
+  MobiusInversion.shift_inst2 b i x
 
 /-- The constant body `1`. -/
 theorem qo_inst2_one (i x : PTm k) : inst2 (one : PTm 2) i x = one := by
@@ -172,8 +172,8 @@ theorem qo_sum_one {x c p : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime p) (hodd : �
   have hy' : Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift (pred x)) (half (Syn.shift p)) := by simpa only [qo_shf_half] using Order.shift_lt hy
   have hr' : Γ.map Fm.shift ⊢[PRAAx] rem (succ (Syn.shift (pred x)) * succ (Syn.shift (pred x))) (Syn.shift p) ≐ Syn.shift c := by
     simpa only [qo_shf_rem, qo_shf_mul, shift_succ''] using Order.shift_eq ((congrAp2 remF (congrMul hx1 hx1).eqSymm (.eqRefl p)).eqTrans hsq)
-  refine ga_sum_delta_const (rowB hitA) hy (.allI (.impI ?_))
-  rw [shift_pairT, qo_shf_half, ga_sh_one]
+  refine Foundations.SingleIndexSums.single_sum (rowB hitA) (half p) (pred x) one (pairT c p) hy (.allI (.impI ?_))
+  rw [shift_pairT, qo_shf_half, qc_shift_one]
   exact (qo_row_at _ _ _).eqTrans ((qo_hit_eqb (AnalyticNumberTheory.Fermat.prime_shift hp).wk
     (odd_of (qc_shift_odd hodd)).wk Prf.hyp0 hy'.wk hr'.wk).eqTrans (Common.mul_one_right' _))
 
@@ -217,11 +217,11 @@ theorem quad_hits {c p : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime p) (hodd : Γ �
 /-- Every root `y + 1` hits exactly one residue: `Σ_{c<p} [(y + 1)² mod p = c] = 1`. -/
 theorem qo_col_one (y : PTm k) {p : PTm k} (hp1 : Γ ⊢[PRAAx] p ≐ succ (pred p)) :
     Γ ⊢[PRAAx] inst2 (pB hitA) y (pairT p p) ≐ one := by
-  rw [inst2_pB]
-  refine (congrAp2 (sumF (colB hitA)) (fst_pair p p) (Common.congrPairT (.eqRefl y) (snd_pair p p))).eqTrans
-    (ga_sum_delta_const (colB hitA) (AnalyticNumberTheory.Multiplicative.rem_lt' hp1 (succ y * succ y)) (.allI (.impI ?_)))
-  rw [shift_pairT, qo_shf_rem, qo_shf_mul, shift_succ'', ga_sh_one]
-  exact (qo_col_at _ _ _).eqTrans (Common.mul_one_right' _)
+  refine (pB_at hitA y p p).eqTrans ?_
+  refine Foundations.SingleIndexSums.single_sum (colB hitA) p _ one (pairT y p)
+    (Multiplicative.rem_lt' hp1 (succ y * succ y)) ?_
+  ipra_enter [_hc] using [rem,subst_ap2]
+  exact (qo_col_at (var 0) (Syn.shift y) (Syn.shift p)).eqTrans (Common.mul_one_right' _)
 
 /-- **Step 2**: `Σ_{c<p} χp(c) = h` for an odd prime `p = 2h + 1`. -/
 theorem quad_orth_pos {p : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime p) (hodd : Γ ⊢[PRAAx] par p ≐ one) :
@@ -236,11 +236,16 @@ theorem quad_orth_pos {p : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime p) (hodd : Γ
 
 /-- **Step 3**: `Σ_{c<p} χm(c) = h` for an odd prime `p = 2h + 1`, from `Σ χp + Σ χm = φ(p) = 2h`. -/
 theorem quad_orth_neg {p : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime p) (hodd : Γ ⊢[PRAAx] par p ≐ one) :
-    Γ ⊢[PRAAx] ap2 (sumF quadM) p p ≐ half p :=
-  add_left_cancel ((congrAdd (quad_orth_pos hp hodd).eqSymm (.eqRefl _)).eqTrans
-    (((sum_add quadP quadM p p).eqSymm.eqTrans (sum_congr_bounded (addBody quadP quadM) AnalyticNumberTheory.Totient.totBody p p p
-      (.allI (.impI (by rw [inst2_addBody, AnalyticNumberTheory.Totient.inst2_tot]; exact qc_quad_split (var 0) (Syn.shift p)))))).eqTrans
-      ((add_right_cancel ((AnalyticNumberTheory.GoldbachPhi.phi_prime hp).eqTrans (odd_of hodd))).eqTrans (qo_double (half p)))))
+    Γ ⊢[PRAAx] ap2 (sumF quadM) p p ≐ half p := by
+  have size : Γ ⊢[PRAAx] Totient.phi p ≐ two * half p :=
+    (Radical.phi_prime hp).eqTrans ((congrMonus (odd_of hodd) (.eqRefl one)).eqTrans (add_monus _ _))
+  refine add_left_cancel ((congrAdd (quad_orth_pos hp hodd).eqSymm (.eqRefl _)).eqTrans ?_)
+  refine (sum_add quadP quadM p p).eqSymm.eqTrans ?_
+  refine (sum_congr_bounded (addBody quadP quadM) Totient.totBody p p p ?_).eqTrans
+    (size.eqTrans (qo_double (half p)))
+  ipra_enter [_hc]
+  rw [inst2_addBody, Totient.inst2_tot]
+  exact qc_quad_split (var 0) (Syn.shift p)
 
 /-- The signed reading: `Σ_{c<p} χ(c) = Σ χp − Σ χm = 0`, i.e. the two parts have equal sums. -/
 theorem quad_orth {p : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime p) (hodd : Γ ⊢[PRAAx] par p ≐ one) :

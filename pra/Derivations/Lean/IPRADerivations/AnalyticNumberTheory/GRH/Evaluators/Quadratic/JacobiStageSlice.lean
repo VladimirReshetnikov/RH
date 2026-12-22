@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiTransformEnergy
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.CrtResidueAssociated
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.CrtResidueAssociated
 
 /-!
 # Refining a slice of the original Jacobi-transform input

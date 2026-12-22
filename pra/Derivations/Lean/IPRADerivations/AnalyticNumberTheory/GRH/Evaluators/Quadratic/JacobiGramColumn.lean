@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.LinearAlgebra.Gram.FiniteGramEnergy
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.CrtProductSum
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.CrtProductSum
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiCorrelationComposition
 
 /-!

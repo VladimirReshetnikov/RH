@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.CrtResidueDecode
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.CrtResidueDecode
 
 /-!
 # Reassociation of three CRT coordinates

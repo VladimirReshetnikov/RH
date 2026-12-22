@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.EvaluatorTable
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RealCharClosure
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.CrtTwist
+import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.QuadraticOrthogonality
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.CrtProductSum
 
 /-!
 # GRH in iPRA, step 64: the evaluator at the quadratic and the twisted characters
@@ -8,9 +9,9 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.CrtTwist
 Step 63 (`GRH/Evaluators/Shared/EvaluatorTable`) computes the eigenvalue of the regularized vector `Ũ = (Ũ⁺, Ũ⁻)` at a real
 character `χ = χ⁺ − χ⁻` under the hypothesis that the two parts have equal *unit-weighted* sums,
 `Σ_{c<q} S(c) χ⁺(c, t) = Σ_{c<q} S(c) χ⁻(c, t)` (`reg_eval_mean_zero`, with `S = gaUnitB`,
-`S(c) = [gcd(c, q) = 1]`, and the weighted sums the sums of `gaEvB gaUnitB χ^±` at `⟨q, t⟩`). The compiled
-orthogonality results are unweighted: `QuadraticOrthogonality.quad_orth` (`Σ_{c<p} quadP = Σ_{c<p} quadM`)
-and `CrtTwist.crt_fiber_sum` (one residue class modulo `Q`). This module supplies the weighted hypothesis
+`S(c) = [gcd(c, q) = 1]`, and the weighted sums the sums of `gaEvB gaUnitB χ^±` at `⟨q, t⟩`). Quadratic
+orthogonality is unweighted. The CRT product formula transports it to
+a twist by the principal character. This module supplies the weighted hypothesis
 for the quadratic character modulo an odd prime `p` (parameter `p`) and for the twisted character
 `quadTwistP`/`quadTwistM` of `GRH/Characters/Tables/RealCharClosure` (the quadratic character modulo `d` times the principal
 character modulo `Q`, both lifted to `d · Q`, parameter `quadTwistPar d Q = ⟨⟨d, d⟩, ⟨Q, Q⟩⟩`), and states the
@@ -25,7 +26,7 @@ evaluator's eigenvalue at both.
    the hypothesis of 1 for every `p`: each is `[gcd(c, p) = 1] · X`, and a bit is idempotent as a factor
    (`EvaluatorTable.et_bit_idem`).
 3. `quad_hz` (odd prime `p`): the weighted hypothesis for the quadratic character, from 1, 2 and `quad_orth`.
-4. For an odd prime `d`, `Q ≥ 1` and `gcd(Q, d) = 1` (the form `CrtTwist.crt_fiber_sum` wants):
+4. For an odd prime `d`, `Q ≥ 1` and `gcd(Q, d) = 1`:
    * `twist_unit_factor` (`twist_unit_factorP`, `twist_unit_factorM`): the twisted parts satisfy the
      hypothesis of 1 with `q = d · Q`, `t = quadTwistPar d Q`. Pointwise the twisted parts read
      `quadP(c mod d, d) · prinP(c mod Q, Q)` and `quadM(c mod d, d) · prinP(c mod Q, Q)` (`mzb_twistP_at`,
@@ -34,12 +35,8 @@ evaluator's eigenvalue at both.
      `Multiplicative.gcd_rem`). The twist carries this bit as a factor (`rcc_principal_factor`),
      so it absorbs `S(c, d Q)` by idempotence.
    * `twist_sum` (`twist_sumP`, `twist_sumM`): `Σ_{c<dQ} twistP(c) = (Σ_{b<d} quadP(b, d)) · Σ_{g<Q} prinP(g, Q)`
-     and the same with `quadM`. The product `F(c mod d, d) · prinP(c mod Q, Q)` is the row sum
-     `Σ_{g<Q} cell(c, g)` of the cell `twCellB F` (`cell(c, g) = twistB F (c, ⟨⟨Q, d⟩, ⟨g, d⟩⟩) · prinP(g, Q)`,
-     collapsed by `ga_sum_delta_of` at `g = c mod Q`, `mzb_row`); `Core/Fubini.fubini` exchanges the sums, each
-     column is `prinP(g, Q) · Σ_{c<dQ} twistB F = prinP(g, Q) · Σ_{b<d} F(b, d)` (`gev_sum_scale`, then
-     `crt_fiber_sum` after `d Q = Q d`, `mzb_col`), and `gev_sum_scale` pulls the constant out of the outer sum
-     (`mzb_fiber_sum`).
+     and the same with `quadM`. Apply `CrtProductSum.sum_product` to the quadratic
+     part and the principal part, with their two moduli in that order.
 5. `twist_hz`: the weighted hypothesis for the twisted character, from 1, 4 and `quad_orth`.
 6. `reg_eval_quad`, `reg_eval_twist`: `reg_eval_mean_zero` at the two characters, i.e.
    `evP (Ũ⁺, Ũ⁻) = b q φ(q) · evP (A, 0) + K` and `evM (Ũ⁺, Ũ⁻) = b q φ(q) · evM (A, 0) + K` with the same
@@ -258,84 +255,19 @@ theorem twist_unit_factor {d Q : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime d) (hQ 
 
 /-! ## Target 4(b): the sum of a twisted part -/
 
-/-- The cell `twistB F (c, ⟨x, ⟨g, snd x⟩⟩) · prinP(g, fst x)`, i.e. at `x = ⟨Q, d⟩`
-`[c mod Q = g] · F(c mod d, d) · prinP(g, Q)`: variables `0 = c`, `1 = g`, `2 = x`. -/
-def twCellB (F : PTm 2) : PTm 3 :=
-  inst2 (twistB F) (var 0) (pairT (var 2) (pairT (var 1) (sndT (var 2)))) * inst2 prinP (var 1) (fstT (var 2))
-
-theorem inst3_twCellB (F : PTm 2) (c g x : PTm k) :
-    inst3 (twCellB F) c g x = inst2 (twistB F) c (pairT x (pairT g (sndT x))) * inst2 prinP g (fstT x) := by
-  simp only [inst3, twCellB, PTm.subst_mul, subst_inst2, subst_pairT, subst_fstT, subst_sndT, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
-
-/-- The cell at `x = ⟨Q, d⟩`. -/
-theorem mzb_cell_at (F : PTm 2) (c g Q d : PTm k) :
-    Γ ⊢[PRAAx] inst3 (twCellB F) c g (pairT Q d) ≐
-      inst2 (twistB F) c (pairT (pairT Q d) (pairT g d)) * inst2 prinP g Q := by
-  rw [inst3_twCellB]
-  exact congrMul
-    (congrInst2 (twistB F) (.eqRefl c) (congrPairT (.eqRefl _) (congrPairT (.eqRefl g) (snd_pair Q d))))
-    (congrInst2 prinP (.eqRefl g) (fst_pair Q d))
-
-/-- The cell as a row term: `[c mod Q = g] · F(c mod d, d) · prinP(g, Q)`. -/
-theorem mzb_cell_row (F : PTm 2) (g c Q d : PTm k) :
-    Γ ⊢[PRAAx] inst2 (rowB (twCellB F)) g (pairT c (pairT Q d)) ≐
-      (eqb (rem c Q) g * inst2 F (rem c d) d) * inst2 prinP g Q :=
-  (ga_row_at (twCellB F) c g (pairT Q d)).eqTrans
-    ((mzb_cell_at F c g Q d).eqTrans (congrMul (twistB_at F c Q d g d) (.eqRefl _)))
-
-/-- The cell as a column term: `prinP(g, Q) · twistB F (c, ⟨⟨Q, d⟩, ⟨g, d⟩⟩)`. -/
-theorem mzb_cell_col (F : PTm 2) (c g Q d : PTm k) :
-    Γ ⊢[PRAAx] inst2 (colB (twCellB F)) c (pairT g (pairT Q d)) ≐
-      inst2 prinP g Q * inst2 (twistB F) c (pairT (pairT Q d) (pairT g d)) :=
-  (ga_col_at (twCellB F) c g (pairT Q d)).eqTrans ((mzb_cell_at F c g Q d).eqTrans (mul_comm _ _))
-
-/-- The row of `c`: `Σ_{g<Q} cell(c, g) = F(c mod d, d) · prinP(c mod Q, Q)` for `Q ≥ 1`. -/
-theorem mzb_row (F : PTm 2) {c Q : PTm k} (d : PTm k) (hQ : Γ ⊢[PRAAx] Q ≐ succ (pred Q)) :
-    Γ ⊢[PRAAx] inst2 (oB (twCellB F)) c (pairT Q (pairT Q d)) ≐ inst2 F (rem c d) d * inst2 prinP (rem c Q) Q := by
-  let weight := inst2 F (rem c d) d
-  refine (oB_at (twCellB F) c Q (pairT Q d)).eqTrans ?_
-  refine (ga_sum_delta_of (rowB (twCellB F)) (Foundations.EigenvalueBound.mB prinP)
-    (x := pairT weight Q) (AnalyticNumberTheory.Multiplicative.rem_lt' hQ c) (.allI (.impI ?_))).eqTrans
-    (Foundations.EigenvalueBound.mB_at prinP (rem c Q) weight Q)
-  simp only [weight, shift_pairT, ga_sh_rem, ga_sh_inst2]
-  exact (mzb_cell_row F (var 0) (Syn.shift c) (Syn.shift Q) (Syn.shift d)).eqTrans
-    ((mul_assoc _ _ _).eqTrans (congrMul (.eqRefl _) (Foundations.EigenvalueBound.mB_at prinP _ _ _).eqSymm))
-
-/-- The column of `g < Q`: `Σ_{c<dQ} cell(c, g) = (Σ_{b<d} F(b, d)) · prinP(g, Q)` for coprime `Q, d ≥ 1`. -/
-theorem mzb_col (F : PTm 2) {Q d g : PTm k} (hQ : Γ ⊢[PRAAx] Q ≐ succ (pred Q))
-    (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (hc : Γ ⊢[PRAAx] gcd Q d ≐ one) (hg : Γ ⊢[PRAAx] lt g Q) :
-    Γ ⊢[PRAAx] inst2 (pB (twCellB F)) g (pairT (d * Q) (pairT Q d)) ≐ ap2 (sumF F) d d * inst2 prinP g Q := by
-  refine (ga_colSum_at (twCellB F) g (d * Q) (pairT Q d)).eqTrans ?_
-  refine (gev_sum_scale (colB (twCellB F)) (twistB F) (K := inst2 prinP g Q)
-    (x := pairT (pairT Q d) (pairT g d)) (.allI (.impI ?_))).eqTrans ?_
-  · simp only [shift_pairT, ga_sh_inst2]
-    exact mzb_cell_col F (var 0) (Syn.shift g) (Syn.shift Q) (Syn.shift d)
-  · exact (congrMul (.eqRefl _) ((congrAp2 (sumF (twistB F)) (mul_comm d Q) (.eqRefl _)).eqTrans
-      (crt_fiber_sum F d hQ hd hc hg))).eqTrans (mul_comm _ _)
-
-/-- `Σ_{c<dQ} Σ_{g<Q} cell(c, g) = (Σ_{b<d} F(b, d)) · Σ_{g<Q} prinP(g, Q)` for coprime `Q, d ≥ 1`. -/
-theorem mzb_fiber_sum (F : PTm 2) {d Q : PTm k} (hQ : Γ ⊢[PRAAx] Q ≐ succ (pred Q))
-    (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (hc : Γ ⊢[PRAAx] gcd Q d ≐ one) :
-    Γ ⊢[PRAAx] ap2 (sumF (oB (twCellB F))) (d * Q) (pairT Q (pairT Q d)) ≐
-      ap2 (sumF F) d d * ap2 (sumF prinP) Q Q := by
-  refine (fubini (twCellB F) (d * Q) Q (pairT Q d)).eqTrans ?_
-  refine gev_sum_scale (pB (twCellB F)) prinP (x := Q) (y := pairT (d * Q) (pairT Q d)) (.allI (.impI ?_))
-  simp only [shift_pairT, rcc_shift_mul, mzb_sh_sum]
-  exact mzb_col F (Common.pos_shift hQ).wk (Common.pos_shift hd).wk
-    (AnalyticNumberTheory.Euler.shift_cop hc).wk Prf.hyp0
-
 private theorem twist_sum_of (T F : PTm 2) {d Q : PTm k}
     (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (hQ : Γ ⊢[PRAAx] Q ≐ succ (pred Q))
     (hc : Γ ⊢[PRAAx] gcd Q d ≐ one)
     (read : ∀ {j : Nat} {Δ : List (Fm PTm j)} (c d Q : PTm j),
       Δ ⊢[PRAAx] inst2 T c (quadTwistPar d Q) ≐ inst2 F (rem c d) d * inst2 prinP (rem c Q) Q) :
     Γ ⊢[PRAAx] ap2 (sumF T) (d * Q) (quadTwistPar d Q) ≐ ap2 (sumF F) d d * ap2 (sumF prinP) Q Q := by
-  refine (sum_congr_bounded T (oB (twCellB F)) (quadTwistPar d Q) (pairT Q (pairT Q d)) (d * Q)
-    (.allI (.impI ?_))).eqTrans (mzb_fiber_sum F hQ hd hc)
-  simp only [mzb_sh_par, shift_pairT]
+  have cop := DiophantineNumberTheory.Coprime.gcd_comm_one hd hc
+  refine (sum_congr_bounded T (CrtProductSum.productBody F prinP) (quadTwistPar d Q)
+    (pairT (pairT d Q) (pairT d Q)) (d * Q) ?_).eqTrans
+      (CrtProductSum.sum_product F prinP d Q d Q hd hQ cop)
+  ipra_enter [_inside] using [quadTwistPar]
   exact (read (var 0) (Syn.shift d) (Syn.shift Q)).eqTrans
-    (mzb_row F (c := var 0) (Syn.shift d) (Common.pos_shift hQ).wk).eqSymm
+    (CrtProductSum.product_body_at F prinP _ _ _ _ _).eqSymm
 
 /-- Target 4(b), positive part: `Σ_{c<dQ} twistP(c) = (Σ_{b<d} quadP(b, d)) · Σ_{g<Q} prinP(g, Q)`. -/
 theorem twist_sumP {d Q : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime d) (hQ : Γ ⊢[PRAAx] le (succ zero) Q)
