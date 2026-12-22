@@ -87,12 +87,14 @@ theorem maximum_iff_valuation (y : PTm 1) : maximumNorms y ↔ valuationNorms y 
       (valuationClearing z h) h r (valuationRow z Q h r) (succ (denominatorOf Q)) v
       _ _ arch src.wk.wk.wk.wk large.wk.wk.wk.wk (item ctx 0) (item ctx 1) (item ctx 2) (item ctx 3))
 
-theorem rh_of_maximum_norms (first : maximumNorms cutoff)
-    (second : maximumNorms (two*cutoff)) :
-    ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.RH :=
-  rh_of_valuation_norms ((maximum_iff_valuation _).mp first) ((maximum_iff_valuation _).mp second)
+theorem rh_of_maximum_norms_at_cutoff (h : maximumNorms cutoff) : RHDerivable :=
+  rh_of_valuation_norms_at_cutoff ((maximum_iff_valuation _).mp h)
+
+theorem rh_of_maximum_norms (first : maximumNorms cutoff) (_second : maximumNorms (two*cutoff)) :
+    RHDerivable := rh_of_maximum_norms_at_cutoff first
 
 #print axioms maximum_iff_valuation
+#print axioms rh_of_maximum_norms_at_cutoff
 #print axioms rh_of_maximum_norms
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded

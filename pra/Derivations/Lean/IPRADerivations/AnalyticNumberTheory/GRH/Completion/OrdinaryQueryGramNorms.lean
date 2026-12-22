@@ -68,12 +68,15 @@ theorem valuation_of_gram_norms (y : PTm 1) (bound : gramNorms y) : valuationNor
 theorem local_of_gram_norms (y : PTm 1) (bound : gramNorms y) : localNorms y :=
   local_of_valuation_norms y (valuation_of_gram_norms y bound)
 
-theorem rh_of_gram_norms (first : gramNorms cutoff) (second : gramNorms (two*cutoff)) :
-    ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.RH :=
-  rh_of_valuation_norms (valuation_of_gram_norms _ first) (valuation_of_gram_norms _ second)
+theorem rh_of_gram_norms_at_cutoff (h : gramNorms cutoff) : RHDerivable :=
+  rh_of_valuation_norms_at_cutoff (valuation_of_gram_norms _ h)
+
+theorem rh_of_gram_norms (first : gramNorms cutoff) (_second : gramNorms (two*cutoff)) :
+    RHDerivable := rh_of_gram_norms_at_cutoff first
 
 #print axioms valuation_of_gram_norms
 #print axioms local_of_gram_norms
+#print axioms rh_of_gram_norms_at_cutoff
 #print axioms rh_of_gram_norms
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded

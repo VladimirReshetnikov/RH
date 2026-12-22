@@ -40,12 +40,14 @@ theorem selected_of_trace_norms (y : PTm 1) (bound : traceNorms y) :
     exact close (maximal M x) ctx
       (rank_of_gram_error H L W s _ k _ (item ctx 0) (item ctx 1) (item ctx 2))
 
-theorem rh_of_trace_norms (first : traceNorms cutoff)
-    (second : traceNorms (two*cutoff)) :
-    ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.RH :=
-  rh_of_selected_norms (selected_of_trace_norms _ first) (selected_of_trace_norms _ second)
+theorem rh_of_trace_norms_at_cutoff (h : traceNorms cutoff) : RHDerivable :=
+  rh_of_selected_norms_at_cutoff (selected_of_trace_norms _ h)
+
+theorem rh_of_trace_norms (first : traceNorms cutoff) (_second : traceNorms (two*cutoff)) :
+    RHDerivable := rh_of_trace_norms_at_cutoff first
 
 #print axioms selected_of_trace_norms
+#print axioms rh_of_trace_norms_at_cutoff
 #print axioms rh_of_trace_norms
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded

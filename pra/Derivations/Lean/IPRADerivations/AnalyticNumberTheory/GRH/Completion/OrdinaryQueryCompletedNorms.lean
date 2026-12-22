@@ -107,12 +107,14 @@ theorem gram_of_completed_norms (y : PTm 1) (bound : completedNorms y) : gramNor
   obtain ⟨U,a,b,g,rows,rest⟩ := budget
   exact ⟨U,a,b,g,local_stacks_of_menus _ H Y m h r c _ U dim metric basis rows,rest⟩
 
-theorem rh_of_completed_norms (first : completedNorms cutoff)
-    (second : completedNorms (two*cutoff)) :
-    ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.RH :=
-  rh_of_gram_norms (gram_of_completed_norms _ first) (gram_of_completed_norms _ second)
+theorem rh_of_completed_norms_at_cutoff (h : completedNorms cutoff) : RHDerivable :=
+  rh_of_gram_norms_at_cutoff (gram_of_completed_norms _ h)
+
+theorem rh_of_completed_norms (first : completedNorms cutoff) (_second : completedNorms (two*cutoff)) :
+    RHDerivable := rh_of_completed_norms_at_cutoff first
 
 #print axioms gram_of_completed_norms
+#print axioms rh_of_completed_norms_at_cutoff
 #print axioms rh_of_completed_norms
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded

@@ -71,12 +71,15 @@ theorem reserved_of_diagonal (y : PTm 1) (bound : diagonalCeilings y) :
   exact ⟨B,determinant (gramMatrix H Y (h*v)) (h*v),h,r,v,pos,rep,
     close (maximal M x) ctx hq.andE₁,fit,close (maximal M x) ctx hq.andE₂⟩
 
+theorem rh_of_diagonal_ceilings_at_cutoff (h : diagonalCeilings cutoff) : RHDerivable :=
+  rh_of_reserved_ceilings_at_cutoff (reserved_of_diagonal _ h)
+
 theorem rh_of_diagonal_ceilings (first : diagonalCeilings cutoff)
-    (second : diagonalCeilings (two*cutoff)) :
-    ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.RH :=
-  rh_of_reserved_ceilings (reserved_of_diagonal _ first) (reserved_of_diagonal _ second)
+    (_second : diagonalCeilings (two*cutoff)) :
+    RHDerivable := rh_of_diagonal_ceilings_at_cutoff first
 
 #print axioms reserved_of_diagonal
+#print axioms rh_of_diagonal_ceilings_at_cutoff
 #print axioms rh_of_diagonal_ceilings
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded

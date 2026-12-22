@@ -43,12 +43,15 @@ theorem completed_of_coordinate_norms (y : PTm 1) (bound : coordinateNorms y) :
   exact ⟨identityMat m,m,close (maximal M x) ctx row.andE₁,
     close (maximal M x) ctx row.andE₂.andE₁,close (maximal M x) ctx row.andE₂.andE₂⟩
 
+theorem rh_of_coordinate_norms_at_cutoff (h : coordinateNorms cutoff) : RHDerivable :=
+  rh_of_completed_norms_at_cutoff (completed_of_coordinate_norms _ h)
+
 theorem rh_of_coordinate_norms (first : coordinateNorms cutoff)
-    (second : coordinateNorms (two*cutoff)) :
-    ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.RH :=
-  rh_of_completed_norms (completed_of_coordinate_norms _ first) (completed_of_coordinate_norms _ second)
+    (_second : coordinateNorms (two*cutoff)) :
+    RHDerivable := rh_of_coordinate_norms_at_cutoff first
 
 #print axioms completed_of_coordinate_norms
+#print axioms rh_of_coordinate_norms_at_cutoff
 #print axioms rh_of_coordinate_norms
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded

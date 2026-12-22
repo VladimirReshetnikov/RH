@@ -60,12 +60,14 @@ theorem local_of_valuation_norms (y : PTm 1) (h : valuationNorms y) : localNorms
   have primeCtx : Uses (theory M x) [prime p] := by simp [Uses,hp]
   exact close (maximal M x) primeCtx (principal_valuation_row z Q h r p .hyp0)
 
-theorem rh_of_valuation_norms (first : valuationNorms cutoff)
-    (second : valuationNorms (two*cutoff)) :
-    ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.RH :=
-  rh_of_local_norms (local_of_valuation_norms _ first) (local_of_valuation_norms _ second)
+theorem rh_of_valuation_norms_at_cutoff (h : valuationNorms cutoff) : RHDerivable :=
+  rh_of_local_norms_at_cutoff (local_of_valuation_norms _ h)
+
+theorem rh_of_valuation_norms (first : valuationNorms cutoff) (_second : valuationNorms (two*cutoff)) :
+    RHDerivable := rh_of_valuation_norms_at_cutoff first
 
 #print axioms local_of_valuation_norms
+#print axioms rh_of_valuation_norms_at_cutoff
 #print axioms rh_of_valuation_norms
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded

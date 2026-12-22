@@ -101,10 +101,11 @@ theorem gram_of_definite_norms (y : PTm 1) (bound : definiteNorms y) : gramNorms
       (item ctx 7))
   exact ⟨B,H,Y,h,r,v,arch,pos,rep,nzH,hY,fit,size,prices⟩
 
-theorem rh_of_definite_norms (first : definiteNorms cutoff)
-    (second : definiteNorms (two*cutoff)) :
-    ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.RH :=
-  rh_of_gram_norms (gram_of_definite_norms _ first) (gram_of_definite_norms _ second)
+theorem rh_of_definite_norms_at_cutoff (h : definiteNorms cutoff) : RHDerivable :=
+  rh_of_gram_norms_at_cutoff (gram_of_definite_norms _ h)
+
+theorem rh_of_definite_norms (first : definiteNorms cutoff) (_second : definiteNorms (two*cutoff)) :
+    RHDerivable := rh_of_definite_norms_at_cutoff first
 
 /-- The reserved ceiling query with the same metric and caps, and one
 comparison of natural numbers in place of the price. -/
@@ -141,15 +142,18 @@ theorem ceiling_of_definite_ceilings (y : PTm 1) (bound : definiteCeilings y) :
   exact ⟨B,determinant (gramMatrix H Y (h*v)) (h*v),h,r,v,pos,rep,
     close (maximal M x) ctx both.andE₁,fit,close (maximal M x) ctx both.andE₂⟩
 
+theorem rh_of_definite_ceilings_at_cutoff (h : definiteCeilings cutoff) : RHDerivable :=
+  rh_of_reserved_ceilings_at_cutoff (ceiling_of_definite_ceilings _ h)
+
 theorem rh_of_definite_ceilings (first : definiteCeilings cutoff)
-    (second : definiteCeilings (two*cutoff)) :
-    ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.RH :=
-  rh_of_reserved_ceilings (ceiling_of_definite_ceilings _ first)
-    (ceiling_of_definite_ceilings _ second)
+    (_second : definiteCeilings (two*cutoff)) :
+    RHDerivable := rh_of_definite_ceilings_at_cutoff first
 
 #print axioms gram_of_definite_norms
+#print axioms rh_of_definite_norms_at_cutoff
 #print axioms rh_of_definite_norms
 #print axioms ceiling_of_definite_ceilings
+#print axioms rh_of_definite_ceilings_at_cutoff
 #print axioms rh_of_definite_ceilings
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded

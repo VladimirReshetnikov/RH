@@ -116,13 +116,15 @@ theorem norms_of_factors (y : PTm 1) (h : pricedFactors y) : principalNorms y :=
   have pay := principal_of_factors a a.tailOrder B f R A d r v arch allowance (le_add_left _ _)
   exact ⟨B,_,f.norm,A,d,r,v,_,_,arch,pos,rep,close (maximal M x) use pay⟩
 
-theorem rh_of_priced_factors (first : pricedFactors cutoff)
-    (second : pricedFactors (two*cutoff)) :
-    ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.RH :=
-  rh_of_principal_norms (norms_of_factors _ first) (norms_of_factors _ second)
+theorem rh_of_priced_factors_at_cutoff (h : pricedFactors cutoff) : RHDerivable :=
+  rh_of_principal_norms_at_cutoff (norms_of_factors _ h)
+
+theorem rh_of_priced_factors (first : pricedFactors cutoff) (_second : pricedFactors (two*cutoff)) :
+    RHDerivable := rh_of_priced_factors_at_cutoff first
 
 #print axioms principal_of_factors
 #print axioms norms_of_factors
+#print axioms rh_of_priced_factors_at_cutoff
 #print axioms rh_of_priced_factors
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded

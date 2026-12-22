@@ -95,9 +95,11 @@ theorem gram_of_column_norms (y : PTm 1) (bound : columnNorms y) : gramNorms y :
       (item ctx 6) (item ctx 7) (item ctx 8) (item ctx 9) (item ctx 10)).andE₂
   exact ⟨B,certified w L (h*v) p,Y,h,r,v,arch,pos,rep,nzH,hY,fit,rate,prices⟩
 
-theorem rh_of_column_norms (first : columnNorms cutoff) (second : columnNorms (two*cutoff)) :
-    ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.RH :=
-  rh_of_gram_norms (gram_of_column_norms _ first) (gram_of_column_norms _ second)
+theorem rh_of_column_norms_at_cutoff (h : columnNorms cutoff) : RHDerivable :=
+  rh_of_gram_norms_at_cutoff (gram_of_column_norms _ h)
+
+theorem rh_of_column_norms (first : columnNorms cutoff) (_second : columnNorms (two*cutoff)) :
+    RHDerivable := rh_of_column_norms_at_cutoff first
 
 /-- The reserved ceiling query with the norm taken to be the Gram
 determinant of the same frame, and its comparison replaced by one
@@ -142,15 +144,17 @@ theorem ceiling_of_column_ceilings (y : PTm 1) (bound : columnCeilings y) :
   exact ⟨B,determinant (gramMatrix (certified w L (h*v) p) Y (h*v)) (h*v),h,r,v,pos,rep,
     close (maximal M x) ctx both.andE₁,fit,close (maximal M x) ctx both.andE₂⟩
 
-theorem rh_of_column_ceilings (first : columnCeilings cutoff)
-    (second : columnCeilings (two*cutoff)) :
-    ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.RH :=
-  rh_of_reserved_ceilings (ceiling_of_column_ceilings _ first)
-    (ceiling_of_column_ceilings _ second)
+theorem rh_of_column_ceilings_at_cutoff (h : columnCeilings cutoff) : RHDerivable :=
+  rh_of_reserved_ceilings_at_cutoff (ceiling_of_column_ceilings _ h)
+
+theorem rh_of_column_ceilings (first : columnCeilings cutoff) (_second : columnCeilings (two*cutoff)) :
+    RHDerivable := rh_of_column_ceilings_at_cutoff first
 
 #print axioms gram_of_column_norms
+#print axioms rh_of_column_norms_at_cutoff
 #print axioms rh_of_column_norms
 #print axioms ceiling_of_column_ceilings
+#print axioms rh_of_column_ceilings_at_cutoff
 #print axioms rh_of_column_ceilings
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded

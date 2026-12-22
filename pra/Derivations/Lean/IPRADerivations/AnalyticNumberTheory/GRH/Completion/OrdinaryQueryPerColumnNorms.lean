@@ -93,10 +93,11 @@ theorem gram_of_per_column_norms (y : PTm 1) (bound : perColumnNorms y) : gramNo
   exact ⟨B,certified w L (h*v) p,Y,h,r,v,arch,pos,rep,nzH,hY,fit,
     close (maximal M x) ctx both.andE₂,prices⟩
 
-theorem rh_of_per_column_norms (first : perColumnNorms cutoff)
-    (second : perColumnNorms (two*cutoff)) :
-    ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.RH :=
-  rh_of_gram_norms (gram_of_per_column_norms _ first) (gram_of_per_column_norms _ second)
+theorem rh_of_per_column_norms_at_cutoff (h : perColumnNorms cutoff) : RHDerivable :=
+  rh_of_gram_norms_at_cutoff (gram_of_per_column_norms _ h)
+
+theorem rh_of_per_column_norms (first : perColumnNorms cutoff) (_second : perColumnNorms (two*cutoff)) :
+    RHDerivable := rh_of_per_column_norms_at_cutoff first
 
 /-- The reserved ceiling query with the norm taken to be the same Gram
 determinant, and its comparison replaced by one comparison of natural
@@ -136,15 +137,18 @@ theorem ceiling_of_per_column_ceilings (y : PTm 1) (bound : perColumnCeilings y)
   exact ⟨B,determinant (gramMatrix (certified w L (h*v) p) Y (h*v)) (h*v),h,r,v,pos,rep,
     close (maximal M x) ctx both.andE₁,fit,close (maximal M x) ctx both.andE₂⟩
 
+theorem rh_of_per_column_ceilings_at_cutoff (h : perColumnCeilings cutoff) : RHDerivable :=
+  rh_of_reserved_ceilings_at_cutoff (ceiling_of_per_column_ceilings _ h)
+
 theorem rh_of_per_column_ceilings (first : perColumnCeilings cutoff)
-    (second : perColumnCeilings (two*cutoff)) :
-    ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.RH :=
-  rh_of_reserved_ceilings (ceiling_of_per_column_ceilings _ first)
-    (ceiling_of_per_column_ceilings _ second)
+    (_second : perColumnCeilings (two*cutoff)) :
+    RHDerivable := rh_of_per_column_ceilings_at_cutoff first
 
 #print axioms gram_of_per_column_norms
+#print axioms rh_of_per_column_norms_at_cutoff
 #print axioms rh_of_per_column_norms
 #print axioms ceiling_of_per_column_ceilings
+#print axioms rh_of_per_column_ceilings_at_cutoff
 #print axioms rh_of_per_column_ceilings
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded

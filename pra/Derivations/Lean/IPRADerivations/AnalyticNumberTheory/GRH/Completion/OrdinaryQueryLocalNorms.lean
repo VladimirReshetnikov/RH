@@ -63,11 +63,14 @@ theorem principal_of_local_norms (y : PTm 1) (h : localNorms y) : principalNorms
   refine ⟨B,R,Q,A,d,r,v,zabs (numeratorOf Q),denominatorOf Q,arch,pos,rep,?_⟩
   exact ⟨nz,fit,loc,cap,rate,net⟩
 
-theorem rh_of_local_norms (first : localNorms cutoff) (second : localNorms (two*cutoff)) :
-    ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.RH :=
-  rh_of_principal_norms (principal_of_local_norms _ first) (principal_of_local_norms _ second)
+theorem rh_of_local_norms_at_cutoff (h : localNorms cutoff) : RHDerivable :=
+  rh_of_principal_norms_at_cutoff (principal_of_local_norms _ h)
+
+theorem rh_of_local_norms (first : localNorms cutoff) (_second : localNorms (two*cutoff)) :
+    RHDerivable := rh_of_local_norms_at_cutoff first
 
 #print axioms principal_of_local_norms
+#print axioms rh_of_local_norms_at_cutoff
 #print axioms rh_of_local_norms
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded

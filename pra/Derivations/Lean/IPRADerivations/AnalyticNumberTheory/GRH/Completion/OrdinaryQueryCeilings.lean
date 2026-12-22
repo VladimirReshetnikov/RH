@@ -79,13 +79,16 @@ theorem maximum_of_reserved_ceiling (y : PTm 1) (bound : ceilingNorms y true) :
     (ZT.ofNat h*maximumHeight a a.tailOrder B Q h r v) (item ctx 0)
     (.andI (item ctx 1) (RationalNormalForm.denominator_positive Q)) (item ctx 2))
 
+theorem rh_of_reserved_ceilings_at_cutoff (h : ceilingNorms cutoff true) : RHDerivable :=
+  rh_of_maximum_norms_at_cutoff (maximum_of_reserved_ceiling _ h)
+
 theorem rh_of_reserved_ceilings (first : ceilingNorms cutoff true)
-    (second : ceilingNorms (two*cutoff) true) :
-    ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.RH :=
-  rh_of_maximum_norms (maximum_of_reserved_ceiling _ first) (maximum_of_reserved_ceiling _ second)
+    (_second : ceilingNorms (two*cutoff) true) :
+    RHDerivable := rh_of_reserved_ceilings_at_cutoff first
 
 #print axioms ceiling_of_maximum
 #print axioms maximum_of_reserved_ceiling
+#print axioms rh_of_reserved_ceilings_at_cutoff
 #print axioms rh_of_reserved_ceilings
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded

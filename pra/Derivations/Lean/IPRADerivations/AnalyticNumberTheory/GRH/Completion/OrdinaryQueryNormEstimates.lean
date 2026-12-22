@@ -80,13 +80,18 @@ theorem witnesses_of_norms (y : PTm 1) (h : combinedNorms y) : determinantWitnes
   exact ⟨B,P*d*r,pos,rep,normWitness a a.tailOrder B R q P d,
     close (maximal M x) use (witness_of_estimates a a.tailOrder B R q P d r arch residual)⟩
 
-theorem rh_of_combined_norms (first : combinedNorms cutoff)
-    (second : combinedNorms (two*cutoff)) :
-    ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.RH :=
-  rh_of_determinant_witnesses (witnesses_of_norms _ first) (witnesses_of_norms _ second)
+/-- The closed iPRA judgment that expresses ordinary RH. -/
+abbrev RHDerivable := ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.RH
+
+theorem rh_of_combined_norms_at_cutoff (h : combinedNorms cutoff) : RHDerivable :=
+  rh_of_determinant_at_cutoff (witnesses_of_norms _ h)
+
+theorem rh_of_combined_norms (first : combinedNorms cutoff) (_second : combinedNorms (two*cutoff)) :
+    RHDerivable := rh_of_combined_norms_at_cutoff first
 
 #print axioms witness_of_estimates
 #print axioms witnesses_of_norms
+#print axioms rh_of_combined_norms_at_cutoff
 #print axioms rh_of_combined_norms
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded

@@ -100,13 +100,15 @@ theorem combined_of_principal (y : PTm 1) (h : principalNorms y) : combinedNorms
   have pay := estimates_of_principal a a.tailOrder B R q A d r v U V arch (le_add_left _ _)
   exact ⟨B,_,q,_,d,r,_,_,pos,rep,close (maximal M x) use pay⟩
 
-theorem rh_of_principal_norms (first : principalNorms cutoff)
-    (second : principalNorms (two*cutoff)) :
-    ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.RH :=
-  rh_of_combined_norms (combined_of_principal _ first) (combined_of_principal _ second)
+theorem rh_of_principal_norms_at_cutoff (h : principalNorms cutoff) : RHDerivable :=
+  rh_of_combined_norms_at_cutoff (combined_of_principal _ h)
+
+theorem rh_of_principal_norms (first : principalNorms cutoff) (_second : principalNorms (two*cutoff)) :
+    RHDerivable := rh_of_principal_norms_at_cutoff first
 
 #print axioms estimates_of_principal
 #print axioms combined_of_principal
+#print axioms rh_of_principal_norms_at_cutoff
 #print axioms rh_of_principal_norms
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded

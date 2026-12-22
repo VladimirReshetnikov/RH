@@ -11325,7 +11325,7 @@ gives the required rational ceiling. The theorem
 [`rh_of_combined_norms`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryNormEstimates.lean) also requires
 nonvanishing and the original local bounds for that same norm.
 
-#### Principal valuations and the two ordinary queries
+#### Principal valuations at the ordinary cutoff
 
 The [local norm criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLocalNorms.lean) is an existence
 statement. In each generated arithmetic model at each guarded query,
@@ -11336,8 +11336,15 @@ in the model, prove the corresponding valuation inequality. The
 different decomposition at each prime, as long as its valuation is
 at most that of `Q`. Generation covers the nonstandard primes too.
 The global logarithm estimate uses the actual numerator and denominator
-of this same `Q`. The theorem `rh_of_local_norms` combines the results
-at `cutoff` and `two * cutoff` by model completeness.
+of this same `Q`. The [one-query theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLocalNorms.lean)
+`rh_of_local_norms_at_cutoff` uses only `localNorms cutoff`. It passes
+that input through the principal and combined norms to the determinant
+criterion. The same reduction works for the
+[valuation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryValuationNorms.lean),
+[Gram](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryGramNorms.lean)
+and [trace](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryTraceNorms.lean)
+tests. Each corresponding theorem ending in `_at_cutoff` uses a single
+input. The two-query versions now follow by ignoring the second input.
 
 Here is the [principal inequality](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalPlaces.lean)
 before rounding. Put `P = S A` for the clearing factor, where `S` is

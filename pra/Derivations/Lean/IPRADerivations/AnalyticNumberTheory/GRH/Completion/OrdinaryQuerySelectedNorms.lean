@@ -107,14 +107,16 @@ theorem coordinate_of_selected_norms (y : PTm 1) (bound : selectedNorms y) :
     close (maximal M x) ctx cols.andE₁,close (maximal M x) ctx cols.andE₂,
     diag,left,right,total,budget⟩
 
-theorem rh_of_selected_norms (first : selectedNorms cutoff)
-    (second : selectedNorms (two*cutoff)) :
-    ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.RH :=
-  rh_of_coordinate_norms (coordinate_of_selected_norms _ first) (coordinate_of_selected_norms _ second)
+theorem rh_of_selected_norms_at_cutoff (h : selectedNorms cutoff) : RHDerivable :=
+  rh_of_coordinate_norms_at_cutoff (coordinate_of_selected_norms _ h)
+
+theorem rh_of_selected_norms (first : selectedNorms cutoff) (_second : selectedNorms (two*cutoff)) :
+    RHDerivable := rh_of_selected_norms_at_cutoff first
 
 #print axioms required_rank_fits
 #print axioms required_rank_least
 #print axioms coordinate_of_selected_norms
+#print axioms rh_of_selected_norms_at_cutoff
 #print axioms rh_of_selected_norms
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded
