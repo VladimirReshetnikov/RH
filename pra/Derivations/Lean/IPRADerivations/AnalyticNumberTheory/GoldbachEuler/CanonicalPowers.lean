@@ -1,4 +1,4 @@
-import IPRADerivations.DiophantineNumberTheory.PrimitiveReduction
+import IPRADerivations.DiophantineNumberTheory.Coprime
 
 /-!
 # Injectivity of canonical powering
@@ -13,7 +13,7 @@ The derivation here avoids factorizations altogether:
 * `pw_inj`: `x^e = y^e → x = y` for `e ≥ 1`;
 * `root_extract`: if `x a = y b + 1` and `r^a = u^b` (`r, u, b ≥ 1`) then `r = W^b` for the explicit
   integer `W = u^x / r^y`; that `r^y ∣ u^x` follows from `(r^y)^b ∣ (u^x)^b`
-  (`dvd_of_pw_dvd_pw`);
+  (`Coprime.dvd_of_pw_dvd_pw_all`);
 * `bezout_pos`: for coprime `a, b ≥ 1`, Bézout coefficients with `x a = y b + 1` (one of two
   explicit pairs, from the extended Euclidean algorithm `bezout_at`);
 * `exp_one`: if `r` is root-free, `r^a = u^b` and `gcd(a, b) = 1`, then `b = 1`;
@@ -25,9 +25,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.CanonicalPowers
 
 open_ipra exports
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime
-open LeanProofs.IPRA.DiophantineNumberTheory.PrimitiveReduction (dvd_of_pw_dvd_pw)
-open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
-open LeanProofs.IPRA.Combinatorics.BinomialIdentities (mul_cancel)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -35,9 +32,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 abbrev RF (r : PTm n) : Fm PTm n :=
   le two r ⋏ Fm.all (Fm.all (le two (var 0) ⟶ neg (pw (var 1) (var 0) ≐ Syn.shift (Syn.shift r))))
 
-theorem RF_pos {r : PTm n} (h : Γ ⊢[PRAAx] RF r) : Γ ⊢[PRAAx] r ≐ succ (pred r) := by
-  refine eq_succ_pred (y := one + monus r two) ?_
-  ipra_lc natEq (eq_add_of_le (Prf.andE₁ h))
+theorem RF_pos {r : PTm n} (h : Γ ⊢[PRAAx] RF r) : Γ ⊢[PRAAx] r ≐ succ (pred r) :=
+  Common.pos_of_two_le h.andE₁
 
 theorem subst_up_shift_rf {m : ℕ} (σ : Fin n → PTm m) (t : PTm n) :
     Syn.subst (Syn.up σ) (Syn.shift t) = Syn.shift (Syn.subst σ t) :=
@@ -52,29 +48,24 @@ theorem RF_inst {r : PTm n} (h : Γ ⊢[PRAAx] RF r) (w d : PTm n) :
   have i := Prf.allE d (Prf.allE w (Prf.andE₂ h))
   simpa [subst_sh2] using i
 
-export LeanProofs.IPRA.DiophantineNumberTheory.PrimitiveReduction (pw_inj)
+export LeanProofs.IPRA.Common (pw_inj)
 
 /-- `x a = y b + 1` and `r^a = u^b` give `r = W^b` for `W = u^x / r^y`. -/
 theorem root_extract {r u a b x y : PTm n} (hr : Γ ⊢[PRAAx] r ≐ succ (pred r))
-    (hu : Γ ⊢[PRAAx] u ≐ succ (pred u)) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b))
+    (_hu : Γ ⊢[PRAAx] u ≐ succ (pred u)) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b))
     (hxy : Γ ⊢[PRAAx] x * a ≐ y * b + one) (h : Γ ⊢[PRAAx] pw r a ≐ pw u b) :
     Γ ⊢[PRAAx] pw (quo (pw u x) (pw r y)) b ≐ r := by
   have e₁ : Γ ⊢[PRAAx] pw (pw u x) b ≐ pw (pw u b) x :=
-    (pw_mul u x b).eqTrans ((congrPw (.eqRefl u) (mul_comm x b)).eqTrans (pw_mul u b x).eqSymm)
-  have e₂ : Γ ⊢[PRAAx] pw (pw u b) x ≐ pw (pw r a) x := congrPw h.eqSymm (.eqRefl x)
+    (pw_pow u x b).eqTrans ((congrAp2 powF (mul_comm x b) (.eqRefl u)).eqTrans (pw_pow u b x).eqSymm)
+  have e₂ := congrAp2 powF (.eqRefl x) h.eqSymm
   have e₃ : Γ ⊢[PRAAx] pw (pw r a) x ≐ pw r (y * b + one) :=
-    (pw_mul r a x).eqTrans (congrPw (.eqRefl r) ((mul_comm a x).eqTrans hxy))
+    (pw_pow r a x).eqTrans (congrAp2 powF ((mul_comm a x).eqTrans hxy) (.eqRefl r))
   have e₄ : Γ ⊢[PRAAx] pw r (y * b + one) ≐ pw (pw r y) b * r :=
-    (pw_add r (y * b) one).eqTrans (congrMul (pw_mul r y b).eqSymm (pw_one r))
+    (pw_add r (y * b) one).eqTrans (congrMul (pw_pow r y b).eqSymm (pw_one r))
   have P := e₁.eqTrans (e₂.eqTrans (e₃.eqTrans e₄))
-  have hry := pw_pos' hr y
-  have hD := pw_pos' hry b
-  have dv : Γ ⊢[PRAAx] dvd (pw r y) (pw u x) :=
-    dvd_of_pw_dvd_pw hry (pw_pos' hu x) hb (dvd_of_eq' hD P)
-  have eW := eq_of_dvd' hry dv
-  have Q : Γ ⊢[PRAAx] pw (pw u x) b ≐ pw (pw r y) b * pw (quo (pw u x) (pw r y)) b :=
-    (congrPw eW (.eqRefl b)).eqTrans (pw_mul_base _ _ b)
-  exact mul_cancel hD (Q.eqSymm.eqTrans P)
+  have dv := dvd_of_pw_dvd_pw_all hb (dvd_of_multiple P)
+  exact Common.mul_cancel_eq (Common.pos_pw (Common.pos_pw hr y) b)
+    ((Common.pw_factor_of_dvd b dv).eqSymm.eqTrans P)
 
 /-- Bézout coefficients in the form `x a = y b + 1`, as one of two explicit pairs. -/
 theorem bezout_pos {a b : PTm n} (ha : Γ ⊢[PRAAx] a ≐ succ (pred a)) (hg : Γ ⊢[PRAAx] gcd a b ≐ one) :
@@ -82,23 +73,15 @@ theorem bezout_pos {a b : PTm n} (ha : Γ ⊢[PRAAx] a ≐ succ (pred a)) (hg : 
       (monus (b * Bezout.cur zero one (succ b) a b) (Bezout.cur one zero (succ b) a b) * a ≐
         monus (Bezout.cur zero one (succ b) a b * a) (Bezout.cur zero one (succ b) a b) * b + one) := by
   refine .orE (bezout_at a b) (.orI₁ ?_) (.orI₂ ?_)
-  · let C : List (Fm PTm n) := (gcd a b + Bezout.cur zero one (succ b) a b * b ≐
-      Bezout.cur one zero (succ b) a b * a) :: Γ
-    have e := natEq (Prf.hyp0 : C ⊢[PRAAx] _)
-    ipra_lc -e + natEq (hg.wk : C ⊢[PRAAx] _)
+  · exact Prf.hyp0.eqSymm.eqTrans ((congrAdd hg.wk (.eqRefl _)).eqTrans (add_comm _ _))
   · let U := Bezout.cur one zero (succ b) a b
     let V := Bezout.cur zero one (succ b) a b
     let C : List (Fm PTm n) := (gcd a b + U * a ≐ V * b) :: Γ
     have hz : C ⊢[PRAAx] gcd a b + U * a ≐ V * b := Prf.hyp0
-    have e := natEq hz
-    have g := natEq (hg.wk : C ⊢[PRAAx] _)
-    have lx : C ⊢[PRAAx] le U (b * V) := by
-      refine le_of_eq_add (d := U * pred a + one) ?_
-      ipra_lc -e + g + 𝔞 U * natEq (ha.wk : C ⊢[PRAAx] _)
-    have ly : C ⊢[PRAAx] le V (V * a) := by
-      refine le_of_eq_add (d := V * pred a) ?_
-      ipra_lc 𝔞 V * natEq (ha.wk : C ⊢[PRAAx] _)
-    ipra_lc -𝔞 a * natEq (eq_add_of_le lx) + 𝔞 b * natEq (eq_add_of_le ly) - e + g
+    have grow (x : PTm n) : C ⊢[PRAAx] le x (x * a) :=
+      le_congr (Common.mul_one_right x) (.eqRefl _) (mul_le_mul_left x (Common.one_le_of_pos ha.wk))
+    have lx := le_trans (grow U) (le_congr (.eqRefl _) (hz.eqTrans (mul_comm _ _)) (le_add_left _ _))
+    ipra_lc -𝔞 a * natEq (eq_add_of_le lx) + 𝔞 b * natEq (eq_add_of_le (grow V)) - natEq hz + natEq (hg.wk : C ⊢[PRAAx] _)
 
 /-- If `r` is root-free, `r^a = u^b`, `a, b ≥ 1` and `gcd(a, b) = 1`, then `b = 1`. -/
 theorem exp_one {r u a b : PTm n} (hRF : Γ ⊢[PRAAx] RF r) (hu : Γ ⊢[PRAAx] u ≐ succ (pred u))
@@ -123,21 +106,21 @@ theorem canonical_injective {r u i j : PTm n} (hr : Γ ⊢[PRAAx] RF r) (hu : Γ
     (hi : Γ ⊢[PRAAx] i ≐ succ (pred i)) (hj : Γ ⊢[PRAAx] j ≐ succ (pred j))
     (h : Γ ⊢[PRAAx] pw r i ≐ pw u j) : Γ ⊢[PRAAx] (r ≐ u) ⋏ (i ≐ j) := by
   have hg := gcd_pos (B := j) hi
-  have dv := gcd_dvd' (b := j) hi
-  have eI := eq_of_dvd' hg (Prf.andE₁ dv)
-  have eJ := eq_of_dvd' hg (Prf.andE₂ dv)
+  have dv := Gcd.gcd_dvd_all (Γ := Γ) i j
+  have eI := factor_of_dvd dv.andE₁
+  have eJ := factor_of_dvd dv.andE₂
   have ha := pos_of_eq_mul hi eI
   have hb := pos_of_eq_mul hj eJ
   have cop := coprime_quotients (c := j) hi
   have hab : Γ ⊢[PRAAx] pw r (quo i (gcd i j)) ≐ pw u (quo j (gcd i j)) := by
     refine pw_inj hg ?_
-    refine (pw_mul r _ _).eqTrans ((congrPw (.eqRefl r) ((mul_comm _ _).eqTrans eI.eqSymm)).eqTrans ?_)
-    refine h.eqTrans ((congrPw (.eqRefl u) (eJ.eqTrans (mul_comm _ _))).eqTrans (pw_mul u _ _).eqSymm)
+    refine (pw_pow r _ _).eqTrans ((congrAp2 powF ((mul_comm _ _).eqTrans eI.eqSymm) (.eqRefl r)).eqTrans ?_)
+    refine h.eqTrans ((congrAp2 powF (eJ.eqTrans (mul_comm _ _)) (.eqRefl u)).eqTrans (pw_pow u _ _).eqSymm)
   have b1 := exp_one hr (RF_pos hu) ha hb cop hab
-  have a1 := exp_one hu (RF_pos hr) hb ha (gcd_comm_one hb cop) hab.eqSymm
+  have a1 := exp_one hu (RF_pos hr) hb ha (Gcd.coprime_symm cop) hab.eqSymm
   refine .andI ?_ ?_
-  · exact (pw_one r).eqSymm.eqTrans ((congrPw (.eqRefl r) a1.eqSymm).eqTrans
-      (hab.eqTrans ((congrPw (.eqRefl u) b1).eqTrans (pw_one u))))
+  · exact (pw_one r).eqSymm.eqTrans ((congrAp2 powF a1.eqSymm (.eqRefl r)).eqTrans
+      (hab.eqTrans ((congrAp2 powF b1 (.eqRefl u)).eqTrans (pw_one u))))
   · exact eI.eqTrans ((congrMul (.eqRefl _) (a1.eqTrans b1.eqSymm)).eqTrans eJ.eqSymm)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.CanonicalPowers

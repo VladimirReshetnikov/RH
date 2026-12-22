@@ -183,11 +183,9 @@ theorem coprime_quotients {a c : PTm n} (ha : Γ ⊢[PRAAx] a ≐ succ (pred a))
 theorem gcd_pow (a b k : PTm n) :
     Γ ⊢[PRAAx] gcd (pw a k) (pw b k) ≐ pw (gcd a b) k := by
   let g := gcd a b
-  have split {x : PTm n} (h : Γ ⊢[PRAAx] dvd g x) :
-      Γ ⊢[PRAAx] pw x k ≐ pw g k * pw (quo x g) k :=
-    (congrAp2 powF (.eqRefl k) (factor_of_dvd h)).eqTrans (pw_mul_bases _ _ _)
   have d := Gcd.gcd_dvd_all (Γ := Γ) a b
-  have scaled := (Gcd.congrGcd (split d.andE₁) (split d.andE₂)).eqTrans (Gcd.gcd_mul_left _ _ _)
+  have scaled := (Gcd.congrGcd (Common.pw_factor_of_dvd k d.andE₁)
+    (Common.pw_factor_of_dvd k d.andE₂)).eqTrans (Gcd.gcd_mul_left _ _ _)
   refine .orE (zero_or_succ g) ?_ ?_
   · have z : (g ≐ zero) :: Γ ⊢[PRAAx] gcd a b ≐ zero := Prf.hyp0
     have x := (gcd_eq_zero z).eqTrans z.eqSymm
@@ -197,6 +195,12 @@ theorem gcd_pow (a b k : PTm n) :
   · have pos : (g ≐ succ (pred g)) :: Γ ⊢[PRAAx] gcd a b ≐ succ (pred g) := Prf.hyp0
     have cop := coprime_pow_left (coprime_pow_right (Gcd.coprime_quotients pos) k) k
     exact scaled.wk.eqTrans ((congrMul (.eqRefl _) cop).eqTrans (Common.mul_one_right _))
+
+/-- Taking a positive power reflects divisibility, allowing either base to vanish. -/
+theorem dvd_of_pw_dvd_pw_all {d z e : PTm n} (he : Γ ⊢[PRAAx] e ≐ succ (pred e))
+    (h : Γ ⊢[PRAAx] dvd (pw d e) (pw z e)) : Γ ⊢[PRAAx] dvd d z :=
+  dvd_congr_left (Common.pw_inj he ((gcd_pow z d e).eqSymm.eqTrans (Gcd.gcd_of_dvd h)))
+    (Gcd.gcd_dvd_all z d).andE₁
 
 theorem gcd_square (a b : PTm n) :
     Γ ⊢[PRAAx] gcd (a * a) (b * b) ≐ gcd a b * gcd a b :=

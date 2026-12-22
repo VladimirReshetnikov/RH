@@ -17,7 +17,7 @@ Packet: `analytic-number-theory/prime_reciprocal_ipra_2026-11-15`, Lemmas `lem:p
 `E(N, M) = ∑_{p < N} M/p`. The step multiplies by the local estimate
 `p^M = (p^p)^{M/p} ≤ (4 (p − 1)^p)^{M/p}` (`LocalFactor.local_factor`).
 
-Reusable: `pw_lt_pw` (strict monotonicity of `x ↦ x^{k+1}`), `pw_le_cancel`, `pw_le_exp`.
+The power estimates use `Common.pw_lt_pw` and `Common.pw_le_cancel`.
 -/
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.PowerCleared
@@ -33,18 +33,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-! ## Powers: strict monotonicity and cancellation -/
 
-/-- `b < a → b^{k+1} < a^{k+1}`. -/
-theorem pw_lt_pw {a b : PTm n} (k : PTm n) (h : Γ ⊢[PRAAx] lt b a) :
-    Γ ⊢[PRAAx] lt (pw b (succ k)) (pw a (succ k)) := by
-  refine le_trans ?_ (pw_le_pw (succ k) h)
-  refine le_of_eq_add (d := monus (pw (succ b) k) (pw b k) * b + pred (pw (succ b) k)) ?_
-  ipra_lc natEq (pw_succ (succ b) k) - natEq (pw_succ b k) + Groth.ι (IPRA.Q.mk Γ b) *
-    natEq (eq_add_of_le (pw_le_pw (Γ := Γ) k (le_succ_self b))) + natEq (pw_pos b k)
-
-/-- `a^{k+1} ≤ b^{k+1} → a ≤ b`. -/
-theorem pw_le_cancel {a b k : PTm n} (h : Γ ⊢[PRAAx] le (pw a (succ k)) (pw b (succ k))) :
-    Γ ⊢[PRAAx] le a b :=
-  .orE (lt_or_le b a) (le_lt_absurd _ h.wk (pw_lt_pw k Prf.hyp0)) Prf.hyp0
+alias pw_lt_pw := Common.pw_lt_pw
+alias pw_le_cancel := Common.pw_le_cancel
 
 /-- `e₁ ≤ e₂ → c^{e₁} ≤ c^{e₂}` for `c ≥ 1`. -/
 theorem pw_le_exp {c e₁ e₂ : PTm n} (hc : Γ ⊢[PRAAx] c ≐ succ (pred c)) (h : Γ ⊢[PRAAx] le e₁ e₂) :

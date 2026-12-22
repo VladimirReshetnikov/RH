@@ -1,5 +1,4 @@
 import IPRADerivations.AnalyticNumberTheory.Riemann.PrimeCriteria.PowerResidueRows
-import IPRADerivations.DiophantineNumberTheory.PrimitiveReduction
 
 /-!
 # The forward transfer for progression rows (`riemann_ipra_prime_criteria_2026-11-20`, `thm:powerdivisor`)
@@ -28,7 +27,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.PowerDivisorGrowth (InA transfer_quoti
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerDivisorInversion (Zp)
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerTransfer (k4 r8)
 open LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep (pos_of_one_le)
-open LeanProofs.IPRA.DiophantineNumberTheory.PrimitiveReduction (pw_zero_base)
+open LeanProofs.IPRA.Common (pw_zero_base)
 open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedBound (absd_congr)
 

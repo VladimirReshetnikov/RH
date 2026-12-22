@@ -228,10 +228,36 @@ theorem pw_two (a : PTm n) : Γ ⊢[PRAAx] pw a two ≐ a * a :=
 theorem pw_double (a k : PTm n) : Γ ⊢[PRAAx] pw a (two * k) ≐ pw a k * pw a k :=
   (congrAp2 powF (by ipra_ring) (.eqRefl a)).eqTrans (pw_add a k k)
 
+/-- A positive power is strictly increasing in its base. -/
+theorem pw_lt_pw {a b : PTm n} (k : PTm n) (h : Γ ⊢[PRAAx] lt b a) :
+    Γ ⊢[PRAAx] lt (pw b (succ k)) (pw a (succ k)) :=
+  lt_congr (pw_succ b k).eqSymm (pw_succ a k).eqSymm
+    (lt_of_le_of_lt (mul_le_mul_right b (pw_le_pw k (le_of_lt h)))
+      (Order.mul_lt_mul_left (pw_one_le (lt_of_le_of_lt (zero_le b) h) k) h))
+
+theorem pw_le_cancel {a b k : PTm n} (h : Γ ⊢[PRAAx] le (pw a (succ k)) (pw b (succ k))) :
+    Γ ⊢[PRAAx] le a b :=
+  .orE (lt_or_le b a) (le_lt_absurd _ h.wk (pw_lt_pw k Prf.hyp0)) Prf.hyp0
+
+/-- Equal powers with a common positive exponent have equal bases. -/
+theorem pw_inj {x y e : PTm n} (he : Γ ⊢[PRAAx] e ≐ succ (pred e)) (h : Γ ⊢[PRAAx] pw x e ≐ pw y e) :
+    Γ ⊢[PRAAx] x ≐ y := by
+  have h' := (congrAp2 powF he.eqSymm (.eqRefl x)).eqTrans (h.eqTrans (congrAp2 powF he (.eqRefl y)))
+  exact le_antisymm (pw_le_cancel (le_congr (.eqRefl _) h' (le_refl _)))
+    (pw_le_cancel (le_congr (.eqRefl _) h'.eqSymm (le_refl _)))
+
+theorem pw_zero_base {e : PTm n} (he : Γ ⊢[PRAAx] e ≐ succ (pred e)) : Γ ⊢[PRAAx] pw zero e ≐ zero :=
+  (congrAp2 powF he (.eqRefl zero)).eqTrans ((pw_succ _ _).eqTrans (mul_zero _))
+
+/-- An exact factorization also gives an explicit factorization of every power. -/
+theorem pw_factor_of_dvd (e : PTm n) {x y : PTm n} (h : Γ ⊢[PRAAx] dvd x y) :
+    Γ ⊢[PRAAx] pw y e ≐ pw x e * pw (quo y x) e :=
+  (congrAp2 powF (.eqRefl e) (factor_of_dvd h)).eqTrans (pw_mul_bases _ _ _)
+
 /-- Divisibility is preserved by taking a common power, including exponent zero. -/
 theorem pw_dvd_of_dvd (e : PTm n) {x y : PTm n} (h : Γ ⊢[PRAAx] dvd x y) :
     Γ ⊢[PRAAx] dvd (pw x e) (pw y e) :=
-  dvd_of_multiple ((congrAp2 powF (.eqRefl e) (factor_of_dvd h)).eqTrans (pw_mul_bases _ _ _))
+  dvd_of_multiple (pw_factor_of_dvd e h)
 
 /-- A lower power divides any higher power of the same base, even when the base is zero. -/
 theorem pw_dvd_of_le (x : PTm n) {a b : PTm n} (h : Γ ⊢[PRAAx] le a b) :
