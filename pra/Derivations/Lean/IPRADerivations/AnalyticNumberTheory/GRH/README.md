@@ -2,7 +2,7 @@
 
 Back to [`AnalyticNumberTheory/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains the **work-in-progress formalization of Dirichlet's Generalized Riemann Hypothesis inside intuitionistic primitive recursive arithmetic (iPRA)** (**11,147 Lean modules** on 22 December 2026, namespace `LeanProofs.IPRA.AnalyticNumberTheory.GRH`).
+This directory contains the **work-in-progress formalization of Dirichlet's Generalized Riemann Hypothesis inside intuitionistic primitive recursive arithmetic (iPRA)** (**11,146 Lean modules** on 22 December 2026, namespace `LeanProofs.IPRA.AnalyticNumberTheory.GRH`).
 
 The target is a Lean proof of the proposition:
 
@@ -51,7 +51,7 @@ No closed, hypothesis-free declaration of type `Prf PRAAx [] RiemannIPRA.GRH` ex
 
 | Family | Lean files | Mathematical responsibility |
 |---|---:|---|
-| [`Arithmetic/`](Arithmetic/README.md) | 64 | Finite counting/algebra, polynomial factor budgets, residue words, Gaussian arithmetic, and exact identities supporting the target and finite analysis. |
+| [`Arithmetic/`](Arithmetic/README.md) | 63 | Finite counting/algebra, polynomial factor budgets, residue words, Gaussian arithmetic, and exact identities supporting the target and finite analysis. |
 | [`Certificates/`](Certificates/README.md) | 22 | Arithmetic target receivers, accepted-report and zero-free-box interfaces, and explicit standard-model margin theorems. |
 | [`ChangedLevel/`](ChangedLevel/README.md) | 70 | Generated character transport between dividing moduli, literal Euler corrections, common meshes/resolutions, and report-margin transfer. |
 | [`Characters/`](Characters/README.md) | 53 | Finite character tables, exact exponent codes, retained ordinals, and precision bounds for sampled character values. |

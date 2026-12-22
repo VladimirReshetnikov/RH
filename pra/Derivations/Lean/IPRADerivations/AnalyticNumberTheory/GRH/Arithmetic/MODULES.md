@@ -1,6 +1,6 @@
 # `AnalyticNumberTheory/GRH/Arithmetic` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../../README.md). This catalog lists 50 modules. For newer additions see [`PROGRESS.md`](../../../../../PROGRESS.md). For live obligation status, see [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../../README.md). This catalog lists 49 modules. For newer additions see [`PROGRESS.md`](../../../../../PROGRESS.md). For live obligation status, see [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -41,7 +41,6 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../.
 | [`AnalyticNumberTheory/GRH/Arithmetic/Finite/PrimeWindowRealCharacterSamples`](Finite/PrimeWindowRealCharacterSamples.lean) | [GRH iPRA translation](../../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Builds a certified small-conductor character ordinal for the exact original real character and matches its finite weighted samples term by term. |
 | [`AnalyticNumberTheory/GRH/Arithmetic/Finite/PrimeWindowRealFixedMesh`](Finite/PrimeWindowRealFixedMesh.lean) | [GRH iPRA translation](../../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Identifies the actual high-conductor Taylor name with the small-conductor chart and pays a nonzero margin on a fixed rational radius. |
 | [`AnalyticNumberTheory/GRH/Arithmetic/Finite/PrimeWindowRealNewmanGuard`](Finite/PrimeWindowRealNewmanGuard.lean) | [GRH iPRA translation](../../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Supplies the original scheduled real-character value and logarithmic derivative guards on the rational reciprocal-radius disk. |
-| [`AnalyticNumberTheory/GRH/Arithmetic/Finite/BehrendSignedPlaceRatio`](Finite/BehrendSignedPlaceRatio.lean) | [GRH iPRA translation](../../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Projects the original signed place ratios modulo the prime-complement divisor to the squared congruences used by the selected shell. |
 | [`AnalyticNumberTheory/GRH/Arithmetic/Finite/BehrendOriginalSparsityRatios`](Finite/BehrendOriginalSparsityRatios.lean) | [GRH iPRA translation](../../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Uses the exact original dyadic and ternary moduli for the odd-prime and prime-two signed ratio branches. |
 | [`AnalyticNumberTheory/GRH/Arithmetic/Finite/BehrendOddPrimePowerBound`](Finite/BehrendOddPrimePowerBound.lean) | [GRH iPRA translation](../../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Proves the original short odd-prime order obstruction by the exact dyadic order of its square. |
 | [`AnalyticNumberTheory/GRH/Arithmetic/Finite/BehrendOddSparsePlaces`](Finite/BehrendOddSparsePlaces.lean) | [GRH iPRA translation](../../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Applies the short dyadic order obstruction to the two original odd-prime place ratios. |

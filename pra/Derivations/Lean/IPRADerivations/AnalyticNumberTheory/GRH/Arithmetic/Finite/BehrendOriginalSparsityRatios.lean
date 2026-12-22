@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.BehrendSignedPlaceRatio
+import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.BehrendOriginalPlaces
+import IPRADerivations.Combinatorics.Behrend.BehrendSignedPlaceRatio
 
 /-! The two original prime cases reduce to trivial residues of a
 short power of four or of a short even power of an odd prime. -/

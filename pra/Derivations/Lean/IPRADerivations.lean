@@ -121,6 +121,7 @@ import IPRADerivations.Combinatorics.Behrend.BehrendPlaceCongruence
 import IPRADerivations.Combinatorics.Behrend.BehrendShellExponents
 import IPRADerivations.Combinatorics.Behrend.BehrendShellPlaces
 import IPRADerivations.Combinatorics.Behrend.BehrendShellSparsity
+import IPRADerivations.Combinatorics.Behrend.BehrendSignedPlaceRatio
 import IPRADerivations.Combinatorics.Behrend.WeightedDigitSphere
 import IPRADerivations.Combinatorics.BinomialSigned
 import IPRADerivations.Combinatorics.FrameMoments.FrameProducts
@@ -14853,7 +14854,6 @@ import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.FrameNormalization
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.FramePeriod
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.UnitAction
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.NegativePower
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.BehrendSignedPlaceRatio
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.BehrendOriginalSparsityRatios
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.BehrendOddPrimePowerBound
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.BehrendOddSparsePlaces
