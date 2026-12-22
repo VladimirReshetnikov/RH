@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Principal.CountedDiskPrincipalRawReport
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.RawCharacterIntegralAnchor
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRationalLowerOrder
 
 /-! A positive lower bound at the physical point one for the actual
 pole-corrected principal evaluator, including its rounded root weight. -/
@@ -21,7 +22,6 @@ open GaussianExponentialReference (unit_monotone)
 open GaussianRationalHorner (qzero qadd qmul ofGaussian_represents ofGaussian_canonical
   positive_product qmul_canonical qadd_canonical canonical_unique represents_congr zero_represents)
 open GaussianRationalLowerBounds (lower lower_congr lower_from_representation product_lower)
-open GaussianRationalMetric (squaredTolerance comparison_of_cleared squared_tolerance_represents)
 open GaussianRationalSyntheticDivision (qone qzero_canonical qone_canonical qadd_congr qmul_congr
   qsub_congr qadd_sub_cancel qmul_zero_left)
 open GaussianReciprocalHorner (qadd_commutative qadd_zero_right)
@@ -46,11 +46,8 @@ local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
 /-- Weaken a certified squared-norm bound by a cleared rational comparison. -/
 theorem lower_weaken (z a b c d : PTm n) (hb : Γ ⊢[PRAAx] le one b) (hd : Γ ⊢[PRAAx] le one d)
     (fit : Γ ⊢[PRAAx] le (a*d) (c*b)) (h : Γ ⊢[PRAAx] lower z c d) :
-    Γ ⊢[PRAAx] lower z a b := by
-  apply RationalArgmin.transitive (b := squaredTolerance c d) _ h
-  exact comparison_of_cleared _ _ _ _ (b*b) (d*d) (positive_product _ _ hb hb)
-    (positive_product _ _ hd hd) (squared_tolerance_represents a b hb) (squared_tolerance_represents c d hd)
-    (le_congr (by ipra_ring) (by ipra_ring) (PhiLower.le_mul_mono fit fit))
+    Γ ⊢[PRAAx] lower z a b :=
+  GaussianRationalLowerOrder.lower_mono z c d a b hd hb fit h
 
 private theorem lower_radius (a d : PTm n) (hd : Γ ⊢[PRAAx] le one d) :
     Γ ⊢[PRAAx] lower (radiusPoint a d) a d :=

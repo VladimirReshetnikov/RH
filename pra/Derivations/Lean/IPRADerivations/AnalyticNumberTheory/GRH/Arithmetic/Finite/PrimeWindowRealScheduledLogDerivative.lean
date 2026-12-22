@@ -24,7 +24,6 @@ open GeneratedRealCharacterDigits (squarePrincipal)
 open PrimeWindowRealFixedMesh (fixed_lower_at)
 open PrimeWindowRealFixedNeighborhood (observationClock radiusDenominator)
 open PrimeWindowRealScheduledDerivative (derivativeCap derivativePrecision scheduled_bound)
-open PrincipalRawPoleSample (lower_weaken)
 open QuadraticRightBoxGrid (centeredVertex)
 open QuarticTaylorBudgets (coefficientPrecisionFor)
 open RetainedAxisGridDistance (withinAxis)
@@ -80,7 +79,7 @@ theorem scheduled_bounds (M k o J f S H i r : PTm n)
   have hz := vertex_source P o J S H i r hP ho hS hi₁ hi₂ (le_of_lt hr) (le_trans hH (le_add_left _ _))
   have base := fixed_lower_at M k o J s S H i r hM h4 hk ho h hs hS hi₁ hi₂ (le_of_lt hr) hH near
   have start : Γ ⊢[PRAAx] lower A (one+one) E :=
-    lower_weaken A (one+one) E one B hE hB
+    GaussianRationalLowerOrder.lower_mono A one B (one+one) E hB hE
       (le_of_eq_add (d := zero) (by dsimp only [E,B,Q]; ipra_ring)) base
   have dist : Γ ⊢[PRAAx] distanceBounded V A one (unit s) :=
     distance_congr (.eqRefl _) (sample_at s P o J z).eqSymm (.eqRefl _) (.eqRefl _)

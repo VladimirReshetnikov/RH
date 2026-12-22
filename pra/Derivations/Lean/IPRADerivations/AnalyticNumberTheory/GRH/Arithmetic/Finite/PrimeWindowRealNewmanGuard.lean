@@ -19,7 +19,6 @@ open GeneratedExponentTables (count)
 open GeneratedRealCharacterDigits (squarePrincipal)
 open PrimeWindowRealFixedNeighborhood (radiusDenominator)
 open PrimeWindowRealScheduledLogDerivative (logDerivativeCap scheduled_bounds stageFloor)
-open PrincipalRawPoleSample (lower_weaken)
 open QuadraticRightBoxGrid (centeredVertex)
 open QuarticTaylorBudgets (coefficientPrecisionFor)
 open RetainedAxisGridDistance (withinAxis axisDisplacement)
@@ -69,7 +68,8 @@ theorem uniform_guard (M k o J f S H i r X : PTm n)
   have val := le_trans (maximum_right B E) (le_trans (maximum_right A (maximum B E)) hX)
   have orig := scheduled_bounds M k o J f S H i r hM h4 hk ho h hS hH hi₁ hi₂ hr
     (narrow S H i r A X rad near) hf
-  exact .andI (lower_weaken V one X one E (le_trans hE val) hE (mul_le_mul_left one val) orig.andE₁)
+  exact .andI (GaussianRationalLowerOrder.lower_mono V one E one X hE (le_trans hE val)
+    (mul_le_mul_left one val) orig.andE₁)
     (bounded_radius_mono_same (le_refl one) der orig.andE₂)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowRealNewmanGuard

@@ -11,6 +11,7 @@ nonnegative real. All values are arbitrary Gaussian rationals.
 ## Results
 
 * `lower_mono`: `|q| ≥ A/B` and `C·B ≤ A·D` give `|q| ≥ C/D`;
+* `apart_of_eventual_lower` converts an eventual positive bound into a reciprocal-name clock.
 * `lower_upper_order`: `|q| ≥ A/B` and `|q| ≤ C/D` give `A·D ≤ C·B`;
 * `power_lower`: `|q| ≥ A/B`, `1 ≤ B` give `|q^k| ≥ A^k/B^k` (the numerator is kept;
   `GaussianBarnesCanonicalFactorApartness.power_lower` is the case `A = 1`);
@@ -27,6 +28,8 @@ set_option maxHeartbeats 1600000
 namespace LeanProofs.IPRA.Analysis.GaussianRationalLowerOrder
 
 open_ipra
+open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianRootSchedule (binaryLength binary_length_correct)
 open ComplexLogarithmRemainder (oneCode)
 open GaussianRationalHorner (qmul ofGaussian_represents positive_product)
 open GaussianRationalMetric (bounded squared_tolerance_represents comparison_to_cleared
@@ -45,6 +48,20 @@ theorem lower_mono (q A B C D : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hD : Γ �
   RationalArgmin.transitive (comparison_of_cleared _ _ (C*C) (A*A) (D*D) (B*B)
     (positive_product _ _ hD hD) (positive_product _ _ hB hB) (squared_tolerance_represents C D hD)
     (squared_tolerance_represents A B hB) (le_congr (by ipra_ring) (by ipra_ring) (sq_le_sq hCD))) h
+
+/-- If every observation from stage `k` has norm at least `A/B > 0`, the clock
+`k + binaryLength B` witnesses apartness from zero. -/
+theorem apart_of_eventual_lower (f : PR 2) (x k A B : PTm n)
+    (hA : Γ ⊢[PRAAx] le one A) (hB : Γ ⊢[PRAAx] le one B)
+    (h : ∀ s : PTm n, (Γ ⊢[PRAAx] le k s) → (Γ ⊢[PRAAx] lower (ap2 f s x) A B)) :
+    Γ ⊢[PRAAx] GaussianNameReciprocal.apart f (k + binaryLength B) x := by
+  let c := k + binaryLength B
+  let t := GaussianNameReciprocal.anchor c
+  have ht : Γ ⊢[PRAAx] le k t := le_trans (le_add_right _ _) (le_add_right _ _)
+  have den : Γ ⊢[PRAAx] le B (unit c) := le_trans (binary_length_correct B).andE₁
+    (GaussianFactorBudget.power_monotone_length two _ _ Common.one_le_two (le_add_left _ _))
+  exact lower_mono _ A B one (unit c) hB (unit_positive _)
+    (le_trans (mul_le_mul_left one den) (mul_le_mul_right _ hA)) (h t ht)
 
 /-- `|q| ≥ A/B` and `|q| ≤ C/D` give `A·D ≤ C·B`. -/
 theorem lower_upper_order (q A B C D : PTm n) (hB : Γ ⊢[PRAAx] le one B)
@@ -100,6 +117,7 @@ theorem scaled_power_denominator (l0d sd t : PTm n) (hl0d : Γ ⊢[PRAAx] le one
   positive_product _ _ hl0d (pw_one_le hsd t)
 
 #print axioms lower_mono
+#print axioms apart_of_eventual_lower
 #print axioms lower_upper_order
 #print axioms power_lower
 #print axioms scaled_power_positive

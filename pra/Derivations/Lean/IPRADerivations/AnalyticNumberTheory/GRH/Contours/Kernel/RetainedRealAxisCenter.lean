@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.GeneratedRealRawPrefix
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Kernel.RetainedFullReportEvaluatorAgreement
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Samples.PrincipalRawPoleSample
 import IPRADerivations.Analysis.Names.Arithmetic.GaussianNameReciprocal
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRationalLowerOrder
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRationalLowerWithError
 
 /-! The signed reciprocal margin reaches the genuine real-axis Taylor
@@ -33,9 +33,9 @@ open GaussianRationalMetric (distanceBounded)
 open GaussianRationalDistanceOrder (distance_radius_mono distance_symmetric distance_triangle_same)
 open RawCharacterPrunedSampling (shortCutoff shortPrefix inputPrecision stridedComparisonCost strided_name_against_prefix)
 open ComplexQuarticDyadicTail (dyadic)
-open GeneratedRealCharacterMargin (exactValue exact_value_lower)
+open GeneratedRealCharacterMargin (exactValue exact_value_lower_of_count)
+open GeneratedRealCharacterTable (modulus_two_le)
 open GeneratedRealRawPrefix (prefix_distance)
-open PrincipalRawPoleSample (lower_weaken)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -142,14 +142,37 @@ theorem center_lower_from_prefix (q o J s Q : PTm n)
   exact lower_after_error X Z two one B (le_refl one) hB
     (lower_congr (.eqRefl _) (by ipra_ring) (.eqRefl _) margin) err
 
+/-- A period-count margin at any scale between `1 + φ(q)/2` and `q` survives
+the transfer from the exact prefix to the original Taylor name at one. -/
+theorem center_lower_of_count (q o J s L : PTm n)
+    (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (ho : Γ ⊢[PRAAx] lt o (count q))
+    (hh : Γ ⊢[PRAAx] squarePrincipal q o)
+    (hL : Γ ⊢[PRAAx] le (succ (half (Totient.phi q))) L) (hLq : Γ ⊢[PRAAx] le L q)
+    (hs : Γ ⊢[PRAAx] le (centerMarginClock q L) s) :
+    Γ ⊢[PRAAx] lower (ap2 nameF s (centerData q o J)) two (num 8 * L) :=
+  center_lower_from_prefix q o J s L hq ho hh (le_trans (Common.one_le_succ _) hL) hs
+    (exact_value_lower_of_count q o L _ hq ho hh hL
+      (le_trans (mul_le_mul_left (num 4) (sq_le_sq hLq)) (center_cutoff_large q s)))
+
 /-- A positive margin for every sufficiently precise observation of the
 original Taylor name at the real center. -/
 theorem center_lower (q o J s : PTm n)
     (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (ho : Γ ⊢[PRAAx] lt o (count q))
     (hh : Γ ⊢[PRAAx] squarePrincipal q o) (hs : Γ ⊢[PRAAx] le (centerClock q) s) :
     Γ ⊢[PRAAx] lower (ap2 nameF s (centerData q o J)) two (num 8*q) :=
-  center_lower_from_prefix q o J s q hq ho hh (Common.one_le_of_pos hq) hs
-    (exact_value_lower q o _ hq ho hh (center_cutoff_large q s))
+  center_lower_of_count q o J s q hq ho hh (half_totient_succ_le (modulus_two_le q o hq ho)) (le_refl q) hs
+
+/-- Apartness with the same count-dependent scale in both clock terms. -/
+theorem center_apart_of_count (q o J L : PTm n)
+    (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (ho : Γ ⊢[PRAAx] lt o (count q))
+    (hh : Γ ⊢[PRAAx] squarePrincipal q o)
+    (hL : Γ ⊢[PRAAx] le (succ (half (Totient.phi q))) L) (hLq : Γ ⊢[PRAAx] le L q) :
+    Γ ⊢[PRAAx] GaussianNameReciprocal.apart nameF
+      (centerMarginClock q L + binaryLength (num 8 * L)) (centerData q o J) :=
+  GaussianRationalLowerOrder.apart_of_eventual_lower nameF (centerData q o J) (centerMarginClock q L)
+    two (num 8 * L) Common.one_le_two
+    (positive_product _ _ (Common.one_le_succ (num 7)) (le_trans (Common.one_le_succ _) hL))
+    (fun t ht => center_lower_of_count q o J t L hq ho hh hL hLq ht)
 
 def apartClock (q : PTm n) : PTm n := centerClock q+binaryLength (num 8*q)
 
@@ -158,18 +181,7 @@ zero at the center, for a computed object-iPRA clock. -/
 theorem center_apart (q o J : PTm n)
     (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (ho : Γ ⊢[PRAAx] lt o (count q))
     (hh : Γ ⊢[PRAAx] squarePrincipal q o) :
-    Γ ⊢[PRAAx] GaussianNameReciprocal.apart nameF (apartClock q) (centerData q o J) := by
-  let h := apartClock q
-  let t := GaussianNameReciprocal.anchor h
-  let B := num 8*q
-  have hb : Γ ⊢[PRAAx] le one B :=
-    positive_product _ _ (Common.one_le_succ (num 7)) (Common.one_le_of_pos hq)
-  have ht : Γ ⊢[PRAAx] le (centerClock q) t := le_trans (le_add_right _ _) (le_add_right _ _)
-  have den : Γ ⊢[PRAAx] le B (unit h) :=
-    le_trans (binary_length_correct B).andE₁ (unit_monotone (le_add_left _ _))
-  exact lower_weaken _ one (unit h) two B (unit_positive _) hb
-    (le_congr (one_mul _).eqSymm (.eqRefl _)
-      (le_trans den (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right _ (Common.one_le_succ one)))))
-    (center_lower q o J t hq ho hh ht)
+    Γ ⊢[PRAAx] GaussianNameReciprocal.apart nameF (apartClock q) (centerData q o J) :=
+  center_apart_of_count q o J q hq ho hh (half_totient_succ_le (modulus_two_le q o hq ho)) (le_refl q)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedRealAxisCenter
