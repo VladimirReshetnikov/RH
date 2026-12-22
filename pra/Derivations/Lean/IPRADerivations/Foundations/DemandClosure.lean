@@ -220,20 +220,26 @@ theorem rank_flat {r a b : PTm n} (h : Γ ⊢[PRAAx] ordered r a b)
   exact rank_flat_at hs.wk hrs.wk Prf.hyp0
 
 /-- The natural-number maximum, defined using truncated subtraction. -/
-abbrev maximum (a b : PTm n) := RangeMaximum.maxT a b
+def maximum (a b : PTm n) : PTm n := a + monus b a
 
-ipra_subst maximum [RangeMaximum.subst_maxT]
+ipra_subst maximum
 
-alias maximum_left := RangeMaximum.le_maxT_l
-alias maximum_right := RangeMaximum.le_maxT_r
-alias maximum_le := RangeMaximum.maxT_le
+theorem maximum_left (a b : PTm n) : Γ ⊢[PRAAx] le a (maximum a b) :=
+  RangeMaximum.le_maxT_l a b
+
+theorem maximum_right (a b : PTm n) : Γ ⊢[PRAAx] le b (maximum a b) :=
+  RangeMaximum.le_maxT_r a b
+
+theorem maximum_le {a b c : PTm n} (ha : Γ ⊢[PRAAx] le a c) (hb : Γ ⊢[PRAAx] le b c) :
+    Γ ⊢[PRAAx] le (maximum a b) c :=
+  RangeMaximum.maxT_le ha hb
 
 private def joinBody : PTm 2 := maximum leftBody rightBody
 
 private theorem joinBody_at (i a b : PTm n) :
     Γ ⊢[PRAAx] inst2 joinBody i (pairT a b) ≐ maximum (entry a i) (entry b i) := by
   simp only [joinBody, inst2, subst_maximum]
-  exact congrAdd (leftBody_at _ _ _) (congrMonus (rightBody_at _ _ _) (leftBody_at _ _ _))
+  exact RangeMaximum.maxT_congr (leftBody_at _ _ _) (rightBody_at _ _ _)
 
 /-- Construct an actual sequence code for the coordinatewise maximum. -/
 def join (r a b : PTm n) : PTm n := sequence joinBody r (pairT a b)

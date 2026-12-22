@@ -30,7 +30,7 @@ abbrev three : PTm n := num 3
 def ceilThird (s : PTm n) : PTm n := quo (s + two) (succ two)
 
 /-- The primitive recursive maximum. -/
-abbrev maximum (a b : PTm n) := Foundations.RangeMaximum.maxT a b
+def maximum (a b : PTm n) : PTm n := a + monus b a
 
 /-- The requested denominator multiplier `2^(p+5)`. -/
 def budget (p : PTm n) : PTm n := pw two (p + num 5)
@@ -43,7 +43,7 @@ def cutoff (R p : PTm n) : PTm n := maximum (two * R) (ceilThird (scale R p))
 
 ipra_subst ceilThird
 
-ipra_subst maximum [Foundations.RangeMaximum.subst_maxT]
+ipra_subst maximum
 
 ipra_subst budget
 
@@ -81,11 +81,23 @@ theorem ceil_zero : Γ ⊢[PRAAx] ceilThird (zero : PTm n) ≐ zero := by
       (by ipra_ring) (le_refl (succ two)))
   exact (congrAp2 quoF (zero_add two) (.eqRefl _)).eqTrans h
 
-alias maximum_left := Foundations.RangeMaximum.le_maxT_l
-alias maximum_right := Foundations.RangeMaximum.le_maxT_r
-alias maximum_of_left := Foundations.RangeMaximum.maxT_eq_left
-alias maximum_of_right := Foundations.RangeMaximum.maxT_eq_right
-alias maximum_least := Foundations.RangeMaximum.maxT_le
+theorem maximum_left (a b : PTm n) : Γ ⊢[PRAAx] le a (maximum a b) :=
+  Foundations.RangeMaximum.le_maxT_l a b
+
+theorem maximum_right (a b : PTm n) : Γ ⊢[PRAAx] le b (maximum a b) :=
+  Foundations.RangeMaximum.le_maxT_r a b
+
+theorem maximum_of_left {a b : PTm n} (h : Γ ⊢[PRAAx] le b a) :
+    Γ ⊢[PRAAx] maximum a b ≐ a :=
+  Foundations.RangeMaximum.maxT_eq_left h
+
+theorem maximum_of_right {a b : PTm n} (h : Γ ⊢[PRAAx] le a b) :
+    Γ ⊢[PRAAx] maximum a b ≐ b :=
+  Foundations.RangeMaximum.maxT_eq_right h
+
+theorem maximum_least {a b c : PTm n} (ha : Γ ⊢[PRAAx] le a c) (hb : Γ ⊢[PRAAx] le b c) :
+    Γ ⊢[PRAAx] le (maximum a b) c :=
+  Foundations.RangeMaximum.maxT_le ha hb
 
 /-- Both source guards are satisfied by the computed cutoff. -/
 theorem cutoff_guards (R p : PTm n) :
