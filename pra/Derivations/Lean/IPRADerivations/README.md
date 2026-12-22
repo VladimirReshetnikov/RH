@@ -2,7 +2,7 @@
 
 Back to [`Lean/README.md`](../README.md) and [`pra/Derivations/README.md`](../../README.md).
 
-This directory contains **24,082 Lean modules** on 22 December 2026 (namespace `LeanProofs.IPRA`) constructing derivations inside `ConciseIPRA`'s embedded iPRA calculus `Prf PRAAx`, together with supporting metatheorems and axiom checks.
+This directory contains **24,081 Lean modules** on 22 December 2026 (namespace `LeanProofs.IPRA`) constructing derivations inside `ConciseIPRA`'s embedded iPRA calculus `Prf PRAAx`, together with supporting metatheorems and axiom checks.
 
 ## Architecture and reading distinctions
 
@@ -23,7 +23,7 @@ When reading any theorem, inspect its Lean type to distinguish four roles (expla
 
 | Directory | Lean files | Scope |
 |---|---:|---|
-| [`Core/`](Core/README.md) | 84 | Basic arithmetic, `Q Γ` / `Groth`, order, pairing, search, gcd/Bézout, descent, bounded sums/products, and certificate/binder/induction tactics. |
+| [`Core/`](Core/README.md) | 83 | Basic arithmetic, `Q Γ` / `Groth`, order, pairing, search, gcd/Bézout, descent, bounded sums/products, and certificate/binder/induction tactics. |
 | [`Foundations/`](Foundations/README.md) | 569 | [Read strict comparison as the sign of a truncated difference](Foundations/ComparisonBits.lean). [Read a pair of naturals as a signed entry](Foundations/SignedSequence.lean). [Lift agreement of summands to equality of bounded sums](Foundations/GeneratedModels/SumEquality.lean). [Combine bounded tests on a common index](Foundations/GeneratedModels/BoundedConnectives.lean). [Compare scaled sums at a model point](Foundations/GeneratedModels/ScaledSums.lean). Bounded Boolean reflection, strong induction, negative translation, CRT, finite-demand/FIBER/contract frameworks, and 8 subdirectories. |
 | [`Algebra/`](Algebra/README.md) | 2,103 | [Check word orders one index at a time](Algebra/FiniteSeries/WordOrderModels.lean). [Detect a nonzero coordinate at a model point](Algebra/FiniteAlgebra/ResidueCoordinateModels.lean). [Find a nonzero summand in a weighted residue vector](Algebra/FiniteAlgebra/ResidueContributions.lean). [Finite series](Algebra/FiniteSeries/README.md), [divided powers](Algebra/DividedPowers/README.md), Cayley–Hamilton (fixed & arbitrary size), determinants/adjugates, Lagrange inversion, irrationality/impossibility, Bring radicals, stable spectral observables. |
 | [`Analysis/`](Analysis/README.md) | 7,785 | Represented analysis across 23 topic subdirectories: Gamma, Barnes G, Beta, Euler, Stirling/Binet, polynomials & FTA, quadrature, exp/log/trig, regular names, quantum. |

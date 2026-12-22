@@ -1,4 +1,4 @@
-import IPRADerivations.Core.SelectedRatioProductMargin
+import IPRADerivations.Core.SelectedProductMargin
 import IPRADerivations.Analysis.RationalArithmetic.FiniteProducts.Estimates.GaussianSampleProductMargin
 import IPRADerivations.Analysis.RationalArithmetic.FiniteProducts.Estimates.GaussianSampleMarginComparison
 

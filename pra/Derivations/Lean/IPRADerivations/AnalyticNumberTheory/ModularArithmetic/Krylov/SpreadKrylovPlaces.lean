@@ -1,3 +1,4 @@
+import IPRADerivations.Core.SelectedProductMargin
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.Krylov.SpreadKrylovPlaceMatrices
 
 /-! Multiply the bounds for all places. The local list lengths
@@ -22,20 +23,13 @@ def perPlace (U X R Y : PTm 3) (A b h d V S ρ v B : PTm 2) (p r k t s : PTm n) 
 
 ipra_subst perPlace [Syn.subst_shift,Syn.shift_subst]
 
-private theorem reorder (a b c d : PTm n) : Γ ⊢[PRAAx] (a*b)*(c*d) ≐ (a*c)*(b*d) := by
-  ipra_ring
-
 theorem product_bound (B : PTm 2) (a M s t : PTm n)
     (onePlace : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift s) ⟶
       le (Syn.shift a*inst2 B (var 0) (Syn.shift t)) (Syn.shift M))) :
     Γ ⊢[PRAAx] le (pw a s*ap2 (prodF B) s t) (pw M s) := by
-  ipra_induct_upto s using [subst_ap2]
-  · ipra_rw [pw_zero,prod_zero,pw_zero,one_mul]
-    exact le_refl _
-  · ipra_step [ih,hi] using [subst_ap2]
-    have term := onePlace.allOpen.wk2.impE hi
-    ipra_rw [pw_succ,pw_succ,LeanProofs.IPRA.prod_succ]
-    exact le_congr (reorder _ _ _ _) (.eqRefl _) (Common.mul_le_mul ih term)
+  refine le_congr (.eqRefl _) ((congrMul (.eqRefl _) (prod_one s t)).eqTrans (Common.mul_one_right _))
+    (prod_cross_cap B one t s M a (.allImpI ?_))
+  simpa [inst2] using le_congr (.eqRefl _) (Common.mul_one_right' _) onePlace.allImpOpen
 
 theorem count_places (U X R Y : PTm 3) (A b h d V S ρ v B : PTm 2) (p r k t s : PTm n)
     (hp : Γ ⊢[PRAAx] le two p)
