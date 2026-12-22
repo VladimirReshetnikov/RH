@@ -57,7 +57,6 @@ open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open LeanProofs.IPRA.Foundations.MasterCertificate (sequence entry sequence_decode subst_sequence subst_entry)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalFiberVandermonde (table table_lookup subst_table)
-open GaussianRationalMatrixFiniteSums (scalarData scalarBody subst_scalarData scalar_body_at)
 open GaussianRationalRowIndependence (transpose transpose_lookup subst_transpose)
 open GaussianRationalSyntheticBounds (natCode subst_natCode)
 open RationalAlgebra
@@ -87,13 +86,12 @@ open RationalDivision
    divide_multiply_right divide_congr add_rationalEq_congr multiply_rationalEq_congr
    subtract_rationalEq_congr positive_nonzero rationalEq_zero_of_zabs_eq_zero)
 open RationalGaussianEmbedding
-  (scalarZero scalarOne subst_scalarZero subst_scalarOne embed_congr embed_eq_iff embed_multiply)
-open RationalGaussianRealPart (embedBody embed_sum)
+  (scalarZero scalarOne subst_scalarZero subst_scalarOne)
 open RationalMatrixAlgebra
   (isLt condVal subst_isLt subst_condVal isLt_of_lt isLt_of_le condVal_one condVal_zero condVal_congr
    cell_congr identityMat subst_identityMat identityMat_at identityMat_diag identityMat_off diagMat
    subst_diagMat matMul_diag_left matEq subst_matEq matEq_intro matEq_at matEq_refl matEq_symm matEq_trans
-   matEq_of_eq matMul subst_matMul matMul_cell_embedding matMul_cell_zero matMul_cell_single
+   matEq_of_eq matMul subst_matMul matMul_cell_eq_sum matMul_cell_zero matMul_cell_single
    matEq_matMul matMul_congr_left matMul_congr_right matMul_assoc matMul_replace_left matMul_id_right
    determinant_congr_matEq)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
@@ -654,6 +652,31 @@ private theorem pivotSeq_at (M N p k : PTm n) (hk : Γ ⊢[PRAAx] lt k p) :
     Matrix.cons_val_zero, Matrix.cons_val_one]
   ipra_congr_app pivot [fst_pair M N, snd_pair M N, .eqRefl k] using [subst_pivot]
 
+/-- In the weighted row product, one of the two pivot denominators cancels. -/
+private theorem schurUnitRow_product_term (M p q i j k : PTm n)
+    (hPos : Γ ⊢[PRAAx] positivePivots (subMat M zero zero p p) p)
+    (hi : Γ ⊢[PRAAx] lt i (p + q)) (hj : Γ ⊢[PRAAx] lt j (p + q)) (hk : Γ ⊢[PRAAx] lt k p) :
+    let N := p + q
+    let U := schurUnitRow M N p
+    let D := diagMat p (pivotSeq M N p)
+    Γ ⊢[PRAAx] inst2 schurStepSumBody k (pairT (pairT M N) (pairT i j)) ≐
+      multiply (cell (transpose U p N) i k) (cell (matMul D U p p N) k j) := by
+  intro N U D
+  let a := cell (residual M N k) k i
+  let b := cell (residual M N k) k j
+  let d := pivot M N k
+  have hd : Γ ⊢[PRAAx] nonzero d := positive_nonzero (positive_pivot_sum_lt M p q k hPos hk)
+  have left := (transpose_lookup U p N i k hi hk).eqTrans (schurUnitRow_at M N p k i hk hi)
+  have right : Γ ⊢[PRAAx] rationalEq (cell (matMul D U p p N) k j) b := by
+    refine rationalEq_trans (matMul_diag_left (pivotSeq M N p) U p N k j hk hj) ?_
+    refine rationalEq_trans (rationalEq_of_eq ?_) (rationalEq_recode b)
+    exact (multiply_congr (pivotSeq_at M N p k hk) (schurUnitRow_at M N p k j hk hj)).eqTrans
+      ((multiply_commutative d (divide b d)).eqTrans (multiply_divide_cancel b d hd))
+  refine (schurStepSum_term M N k i j).eqTrans ?_
+  refine (divide_congr (multiply_commutative a b) (.eqRefl d)).eqTrans ?_
+  exact ((divide_multiply_right b a d).eqTrans (multiply_commutative b (divide a d))).eqTrans
+    (multiply_rationalEq_congr (rationalEq_of_eq left.eqSymm) (rationalEq_symm right))
+
 private theorem schurUnitRow_factor_eq (M p q : PTm n)
     (hPos1 : Γ ⊢[PRAAx] positivePivots (subMat M zero zero p p) p) :
     let N := p + q
@@ -662,110 +685,26 @@ private theorem schurUnitRow_factor_eq (M p q : PTm n)
     Γ ⊢[PRAAx] matEq
       (matAdd (matMul (transpose U p N) (matMul D U p p N) N p N) (residual M N p) N N) M N N := by
   intro N U D
-  refine matEq_intro _ _ N N ?_
-  let M₂ := Syn.shift (Syn.shift M)
-  let p₂ := Syn.shift (Syn.shift p)
-  let q₂ := Syn.shift (Syn.shift q)
+  dsimp only [D, U, N]
+  unfold matEq RationalMatrixAlgebra.matEqRow
+  ipra_enter [hi, hj] with [hPos1] using [subst_matAdd, subst_matMul, subst_transpose,
+    subst_schurUnitRow, subst_diagMat, subst_pivotSeq, subst_residual, subst_subMat,
+    subst_positivePivots, subst_cell, subst_rationalEq]
+  ipra_scope [i, j] _ Δ shifting [M₂ := M, p₂ := p, q₂ := q]
   let N₂ := p₂ + q₂
   let U₂ := schurUnitRow M₂ N₂ p₂
   let D₂ := diagMat p₂ (pivotSeq M₂ N₂ p₂)
-  let i : PTm (n + 2) := var 1
-  let j : PTm (n + 2) := var 0
-  let Δ := lt j N₂ :: lt i N₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hi : Δ ⊢[PRAAx] lt i N₂ := Prf.hyp1
-  have hj : Δ ⊢[PRAAx] lt j N₂ := Prf.hyp0
-  have hPos1₂ : Δ ⊢[PRAAx] positivePivots (subMat M₂ zero zero p₂ p₂) p₂ := by
-    simpa only [Δ, M₂, p₂, Fm.shift, Syn.shift, List.map_map, Function.comp_apply,
-      subst_positivePivots, subst_subMat, PTm.subst_zero] using hPos1.shift.shift.wk.wk
-  have hAddAt := matAdd_at (matMul (transpose U₂ p₂ N₂) (matMul D₂ U₂ p₂ p₂ N₂) N₂ p₂ N₂)
+  have quad : Δ ⊢[PRAAx] cell (matMul (transpose U₂ p₂ N₂) (matMul D₂ U₂ p₂ p₂ N₂) N₂ p₂ N₂) i j ≐
+      schurStepSum M₂ N₂ p₂ i j := by
+    dsimp only [U₂, D₂, N₂, schurStepSum]
+    refine matMul_cell_eq_sum schurStepSumBody _ hi hj ?_
+    ipra_enter [hk] with [hPos1, hi, hj] using [subst_pairT, subst_matMul, subst_transpose,
+      subst_schurUnitRow, subst_diagMat, subst_pivotSeq, subst_subMat, subst_positivePivots]
+    exact schurUnitRow_product_term _ _ _ _ _ _ hPos1 hi hj hk
+  have hAdd := matAdd_at (matMul (transpose U₂ p₂ N₂) (matMul D₂ U₂ p₂ p₂ N₂) N₂ p₂ N₂)
     (residual M₂ N₂ p₂) N₂ N₂ i j hi hj
-  have hQuadEq : Δ ⊢[PRAAx]
-      rationalEq (cell (matMul (transpose U₂ p₂ N₂) (matMul D₂ U₂ p₂ p₂ N₂) N₂ p₂ N₂) i j)
-        (schurStepSum M₂ N₂ p₂ i j) := by
-    have hMat := matMul_cell_embedding (Γ := Δ) (transpose U₂ p₂ N₂) (matMul D₂ U₂ p₂ p₂ N₂)
-      N₂ p₂ N₂ i j hi hj
-    have hSum := embed_sum (Γ := Δ) schurStepSumBody p₂ (pairT (pairT M₂ N₂) (pairT i j))
-    have hBody : Δ ⊢[PRAAx] GaussianRationalFiniteSum.termsEqual scalarBody
-        (embedBody schurStepSumBody) p₂
-        (scalarData (RationalRowSpanGaussianEmbedding.matrix (transpose U₂ p₂ N₂) N₂ p₂)
-          (RationalRowSpanGaussianEmbedding.matrix (matMul D₂ U₂ p₂ p₂ N₂) p₂ N₂) i j)
-        (pairT (pairT M₂ N₂) (pairT i j)) := by
-      refine .allI (.impI ?_)
-      let k : PTm (n + 3) := var 0
-      let M₃ := Syn.shift M₂
-      let p₃ := Syn.shift p₂
-      let q₃ := Syn.shift q₂
-      let N₃ := p₃ + q₃
-      let U₃ := schurUnitRow M₃ N₃ p₃
-      let D₃ := diagMat p₃ (pivotSeq M₃ N₃ p₃)
-      let i₃ := Syn.shift i
-      let j₃ := Syn.shift j
-      let Δ₃ := lt k p₃ :: Δ.map Fm.shift
-      have hk : Δ₃ ⊢[PRAAx] lt k p₃ := Prf.hyp0
-      have hi₃ : Δ₃ ⊢[PRAAx] lt i₃ N₃ := by
-        simpa only [Δ₃, i₃, N₃, N₂, p₃, q₃, Fm.shift, Syn.shift, subst_lt, PTm.subst_add] using hi.shift.wk
-      have hj₃ : Δ₃ ⊢[PRAAx] lt j₃ N₃ := by
-        simpa only [Δ₃, j₃, N₃, N₂, p₃, q₃, Fm.shift, Syn.shift, subst_lt, PTm.subst_add] using hj.shift.wk
-      have hPos1₃ : Δ₃ ⊢[PRAAx] positivePivots (subMat M₃ zero zero p₃ p₃) p₃ := by
-        simpa only [Δ₃, M₃, p₃, Fm.shift, Syn.shift, subst_positivePivots, subst_subMat,
-          PTm.subst_zero] using hPos1₂.shift.wk
-      have hPivPos := positive_pivot_sum_lt M₃ p₃ q₃ k hPos1₃ hk
-      have hPivNZ : Δ₃ ⊢[PRAAx] nonzero (pivot M₃ N₃ k) := positive_nonzero hPivPos
-      have hL1 := RationalRowSpanGaussianEmbedding.matrix_lookup (transpose U₃ p₃ N₃) N₃ p₃ i₃ k hi₃ hk
-      have hL2 := embed_congr (transpose_lookup U₃ p₃ N₃ i₃ k hi₃ hk)
-      have hUki := schurUnitRow_at M₃ N₃ p₃ k i₃ hk hi₃
-      have hUkj := schurUnitRow_at M₃ N₃ p₃ k j₃ hk hj₃
-      have hR1 := RationalRowSpanGaussianEmbedding.matrix_lookup (matMul D₃ U₃ p₃ p₃ N₃) p₃ N₃ k j₃ hk hj₃
-      have hDiag := matMul_diag_left (pivotSeq M₃ N₃ p₃) U₃ p₃ N₃ k j₃ hk hj₃
-      have hPivEq := pivotSeq_at (Γ := Δ₃) M₃ N₃ p₃ k hk
-      have hMulDiv : Δ₃ ⊢[PRAAx]
-          rationalEq (multiply (entry (pivotSeq M₃ N₃ p₃) k) (cell U₃ k j₃))
-            (cell (residual M₃ N₃ k) k j₃) := by
-        have h1 := multiply_rationalEq_congr (rationalEq_of_eq hPivEq) (rationalEq_of_eq hUkj)
-        have h2 := (multiply_commutative (pivot M₃ N₃ k)
-          (divide (cell (residual M₃ N₃ k) k j₃) (pivot M₃ N₃ k))).eqTrans
-          (multiply_divide_cancel (cell (residual M₃ N₃ k) k j₃) (pivot M₃ N₃ k) hPivNZ)
-        exact rationalEq_trans (rationalEq_of_eq (h1.eqTrans h2)) (rationalEq_recode _)
-      have hProd : Δ₃ ⊢[PRAAx]
-          rationalEq (multiply (cell U₃ k i₃) (cell (matMul D₃ U₃ p₃ p₃ N₃) k j₃))
-            (divide (multiply (cell (residual M₃ N₃ k) k i₃) (cell (residual M₃ N₃ k) k j₃))
-              (pivot M₃ N₃ k)) := by
-        have h1 := multiply_rationalEq_congr (rationalEq_of_eq hUki)
-          (rationalEq_trans hDiag hMulDiv)
-        have h3 : Δ₃ ⊢[PRAAx]
-            multiply (divide (cell (residual M₃ N₃ k) k i₃) (pivot M₃ N₃ k))
-              (cell (residual M₃ N₃ k) k j₃) ≐
-            divide (multiply (cell (residual M₃ N₃ k) k i₃) (cell (residual M₃ N₃ k) k j₃))
-              (pivot M₃ N₃ k) := by
-          have c1 := multiply_commutative (Γ := Δ₃) (divide (cell (residual M₃ N₃ k) k i₃) (pivot M₃ N₃ k))
-            (cell (residual M₃ N₃ k) k j₃)
-          have c2 := divide_multiply_right (Γ := Δ₃) (cell (residual M₃ N₃ k) k j₃)
-            (cell (residual M₃ N₃ k) k i₃) (pivot M₃ N₃ k)
-          have c3 := RationalDivision.divide_congr
-            (multiply_commutative (Γ := Δ₃) (cell (residual M₃ N₃ k) k j₃) (cell (residual M₃ N₃ k) k i₃))
-            (.eqRefl (pivot M₃ N₃ k))
-          exact ((c1.eqTrans c2.eqSymm).eqTrans c3)
-        exact rationalEq_trans (rationalEq_of_eq h1) (rationalEq_of_eq h3)
-      have hRHS_term := embed_congr (schurStepSum_term (Γ := Δ₃) M₃ N₃ k i₃ j₃)
-      have hLterm := scalar_body_at (Γ := Δ₃)
-        (RationalRowSpanGaussianEmbedding.matrix (transpose U₃ p₃ N₃) N₃ p₃)
-        (RationalRowSpanGaussianEmbedding.matrix (matMul D₃ U₃ p₃ p₃ N₃) p₃ N₃) i₃ j₃ k
-      have hEmbedEq := (embed_eq_iff _ _).iffMpr hProd
-      have hFin := (((hLterm.eqTrans (GaussianRationalSyntheticDivision.qmul_congr (hL1.eqTrans hL2)
-        hR1)).eqTrans (embed_multiply _ _).eqSymm).eqTrans hEmbedEq).eqTrans hRHS_term.eqSymm
-      simpa only [Δ₃, M₃, p₃, q₃, N₃, N₂, U₃, U₂, D₃, D₂, i₃, j₃, k, embedBody, inst2,
-        RationalGaussianEmbedding.subst_embed,
-        RationalFiniteSum.term, Syn.shift, subst_scalarData,
-        RationalRowSpanGaussianEmbedding.subst_matrix, subst_transpose, subst_matMul,
-        subst_diagMat, subst_pivotSeq, subst_schurUnitRow, subst_pairT, PTm.subst_add] using hFin
-    exact (embed_eq_iff _ _).iffMp
-      ((hMat.eqTrans (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ hBody)).eqTrans hSum.eqSymm)
-  have hTele := residual_telescoping_prefix M₂ p₂ q₂ p₂ i j (le_refl p₂) hi hj
-  have hFin := rationalEq_trans (rationalEq_of_eq hAddAt)
-    (rationalEq_trans (rationalEq_of_eq (add_rationalEq_congr hQuadEq (rationalEq_refl _))) hTele)
-  simpa only [Δ, N, U, D, M₂, p₂, q₂, N₂, U₂, D₂, i, j, Syn.shift, subst_matAdd, subst_matMul,
-    subst_transpose, subst_schurUnitRow, subst_diagMat, subst_pivotSeq, subst_residual,
-    PTm.subst_add] using hFin
+  exact rationalEq_trans (rationalEq_of_eq (hAdd.eqTrans (add_congr quad (.eqRefl _))))
+    (residual_telescoping_prefix M₂ p₂ q₂ p₂ i j (le_refl p₂) hi hj)
 
 theorem subMat_residual_eq_blockSchur (M p q : PTm n)
     (hSym : Γ ⊢[PRAAx] symmetric M (p + q))

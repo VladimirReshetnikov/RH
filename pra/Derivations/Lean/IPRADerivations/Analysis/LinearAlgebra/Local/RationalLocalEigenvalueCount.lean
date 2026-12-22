@@ -51,14 +51,10 @@ open LeanProofs.IPRA.Foundations.GapDecision (zabs subst_zabs zabs_ofNat zabs_ne
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalFiberVandermonde (table subst_table)
-open GaussianRationalHorner (qzero scalar_congr)
-open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_left)
+open GaussianRationalHorner (scalar_congr)
 open GaussianRationalSyntheticBounds (natCode subst_natCode natCode_represents)
-open GaussianRationalMatrixFiniteSums (scalarDot scalarBody scalarData subst_scalarData scalar_body_at)
-open RationalRowSpanGaussianEmbedding (matrix subst_matrix matrix_lookup)
 open RationalGaussianEmbedding
-  (scalarZero scalarOne subst_scalarZero subst_scalarOne embed subst_embed embed_eq_iff embed_zero
-   embed_multiply embed_canonical)
+  (scalarZero scalarOne subst_scalarZero subst_scalarOne)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 open RationalSupMetric (numeratorOf denominatorOf subst_numeratorOf subst_denominatorOf)
 open RationalArgmin (rationalEq subst_rationalEq)
@@ -86,7 +82,7 @@ open RationalMatrixAlgebra
    subst_condVal condVal_one condVal_zero cell_congr subst_succ_eq_shift subst_up_shift identityMat
    subst_identityMat identityMat_diag identityMat_off matEq matEq_intro matEq_at matEq_refl matEq_symm
    matEq_trans matEq_of_eq subst_matEq matMul matMul_congr_left matMul_congr_right matMul_assoc
-   matMul_id_left matMul_id_right subst_matMul matMul_cell_embedding qsum_single_term diagMat subst_diagMat
+   matMul_id_left matMul_id_right subst_matMul matMul_cell_single diagMat subst_diagMat
    integralRect_diagMat matMul_diag_left matMul_diag_right integralRect integralRect_intro integralRect_at
    integralRect_congr integralRect_congr_matEq integral_congr integralRect_matMul integralRect_identityMat
    integralMatrix_of_integralRect subst_integralRect unimodular)
@@ -508,38 +504,9 @@ theorem nthBadResidue_strict_mono (p U m N idx₁ idx₂ : PTm n)
 private theorem matMul_isDiag_left (S B m K i j : PTm n)
     (hS : Γ ⊢[PRAAx] isDiagMat S m) (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j K) :
     Γ ⊢[PRAAx] rationalEq (cell (matMul S B m m K) i j) (multiply (cell S i i) (cell B i j)) := by
-  have hit : Γ ⊢[PRAAx] inst2 scalarBody i (scalarData (matrix S m m) (matrix B m K) i j) ≐
-      embed (multiply (cell S i i) (cell B i j)) :=
-    (scalar_body_at (Γ := Γ) (matrix S m m) (matrix B m K) i j i).eqTrans
-      ((qmul_congr (matrix_lookup S m m i i hi hi) (matrix_lookup B m K i j hi hj)).eqTrans
-        (embed_multiply (cell S i i) (cell B i j)).eqSymm)
-  have hzero : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m) ⟶ neg (var 0 ≐ Syn.shift i) ⟶
-      inst2 scalarBody (var 0)
-        (Syn.shift (scalarData (matrix S m m) (matrix B m K) i j)) ≐ qzero) := by
-    ipra_enter [hk]
-    refine .impI ?_
-    let S₁ := Syn.shift S; let B₁ := Syn.shift B; let m₁ := Syn.shift m
-    let K₁ := Syn.shift K; let i₁ := Syn.shift i; let j₁ := Syn.shift j
-    let k : PTm (n + 1) := var 0
-    let Δ := neg (k ≐ i₁) :: lt k m₁ :: Γ.map Fm.shift
-    have hi₁ : Δ ⊢[PRAAx] lt i₁ m₁ := by
-      simpa only [Δ, i₁, m₁, Fm.shift, subst_lt, Syn.shift] using hi.shift.wk.wk
-    have hS₁ : Δ ⊢[PRAAx] isDiagMat S₁ m₁ := by
-      simpa only [Δ, S₁, m₁, Fm.shift, RationalLocalSmith.subst_isDiagMat, Syn.shift] using hS.shift.wk.wk
-    have hne : Δ ⊢[PRAAx] neg (i₁ ≐ k) :=
-      .impI (.impE (Prf.hyp0 : Δ ⊢[PRAAx] neg (k ≐ i₁)).wk Prf.hyp0.eqSymm)
-    have hS0 : Δ ⊢[PRAAx] cell (matrix S₁ m₁ m₁) i₁ k ≐ qzero :=
-      (matrix_lookup S₁ m₁ m₁ i₁ k hi₁ Prf.hyp1).eqTrans
-        (((embed_eq_iff (cell S₁ i₁ k) scalarZero).iffMpr
-          (isDiagMat_at hS₁ hi₁ Prf.hyp1 hne)).eqTrans embed_zero)
-    have hbody := scalar_body_at (Γ := Δ) (matrix S₁ m₁ m₁) (matrix B₁ m₁ K₁) i₁ j₁ k
-    simpa only [Δ, S₁, B₁, m₁, K₁, i₁, j₁, k, Syn.shift] using
-      hbody.eqTrans ((qmul_congr hS0 (.eqRefl _)).eqTrans (qmul_zero_left _))
-  have hsum : Γ ⊢[PRAAx] scalarDot (matrix S m m) (matrix B m K) m i j ≐
-      embed (multiply (cell S i i) (cell B i j)) :=
-    qsum_single_term scalarBody m i (scalarData (matrix S m m) (matrix B m K) i j)
-      (embed (multiply (cell S i i) (cell B i j))) hi (embed_canonical _) hit hzero
-  exact (embed_eq_iff _ _).iffMp ((matMul_cell_embedding S B m m K i j hi hj).eqTrans hsum)
+  refine rationalEq_of_eq (matMul_cell_single hi hj hi ?_)
+  ipra_enter [hk, hne] with [hi, hS] using [RationalLocalSmith.subst_isDiagMat]
+  exact RationalDivision.multiply_eq_zero_left (isDiagMat_at hS hi hk (Order.ne_symm hne))
 
 private theorem subst_diagValSum_pos {l : ℕ} (σ : Fin n → PTm l) (p A m : PTm n) :
     Syn.subst σ (diagValSum p A m).pos =

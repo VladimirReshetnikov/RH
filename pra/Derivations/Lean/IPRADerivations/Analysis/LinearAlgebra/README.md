@@ -467,6 +467,14 @@ Use [`matMul_add_row`](Local/RationalElementaryMatrices.lean) for this operation
 The column versions apply on the right. The
 [pivot proofs](Local/RationalPivotElimination.lean) use both versions.
 
+For example, left multiplication by the [commutation matrix](Matrices/RationalKroneckerProduct.lean)
+`commPermMat 2 3` reads the rows of its right factor in order
+`0, 2, 4, 1, 3, 5`. Write the output index as `r = 3q + s` with
+`s < 3`. The only nonzero entry of row `r` is a one in column
+`2s + q`, so `matMul_copy_row` selects that input row. Swapping the
+dimensions recovers `3q + s` by uniqueness of quotient and remainder.
+This gives the inverse in `commPermMat_mul_inv`.
+
 To show that a matrix entry is integral at a prime `p`, use
 [`integral_choice`](Local/RationalMatrixAlgebra.lean) when an equality
 test chooses between two integral values. For elimination at pivot `k`,
