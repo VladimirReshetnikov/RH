@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,706 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,708 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -527,6 +527,15 @@ The [decoder](../../../Analysis/LinearAlgebra/Gram/RationalFrameMatchedKeys.lean
 The three residue lists are computed from [lattices and columns](../../../Analysis/LinearAlgebra/Gram/RationalFrameLattices.lean).
 The [signed minor estimate](OrdinaryQueryMinorMixture.lean) uses the rank and coordinate bounds at the same query.
 [Compare the diagonal and identity amounts](OrdinaryQueryMomentSpace.lean) and [apply the gauge split](OrdinaryQueryPairSize.lean) to get the two size tests from one set of data.
+
+## Column counts and directed fees
+
+[`column_reads`](TerminalNullChoiceColumns.lean) computes the unmarked
+singletons and both totals for higher columns. With these counts at
+the two ends of an edge, [`deduction_gain_balance`](TerminalNullChoiceGain.lean)
+separates the correction terms from the saving due to marks. See
+[the exact formula](../../../../../GRH-CLAIMS.md#the-deduction-for-two-rows-of-one-lift).
+The determinant still requires columns with these multiplicities.
 
 ## Module groups (by filename prefix)
 

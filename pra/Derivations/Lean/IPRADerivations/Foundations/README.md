@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **570 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **573 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Distance between natural terms
 
@@ -18,6 +18,20 @@ If this is bounded by `B`, `absd_transfer` takes a lower bound
 When comparing finite sums, [`absd_sum`](NaturalDistance.lean) reduces the estimate to a sum
 of pointwise distances. The [eigenvalue bound](EigenvalueBound.lean)
 uses this inequality to bound a signed column sum.
+
+## Truncated subtraction and multiplicities
+
+[`monus_monus_add`](IteratedMonus.lean) replaces `(x ∸ y) ∸ z` by
+`x ∸ (y+z)`. Use [`minimum_add`](NaturalMinimum.lean) when a cap
+increases from `y` to `y+z`. The increase in the capped value is
+`min(x ∸ y, z)`. If the input also drops from `x` to `a ≤ x`,
+`minimum_removed` tracks the loss below the original cap.
+The same module proves `nonzero_le_self`, which bounds the indicator
+of a nonzero count by the count itself.
+
+When `g(i) < N` for all `i < J`, [`weighted_count`](NaturalHistogram.lean)
+rewrites `Σ_{u<N} f(u) · #{i < J | g(i) = u}` as `Σ_{i<J} f(g(i))`.
+Repeated values of `g` need no separate argument.
 
 ## Reading a coded sequence
 
@@ -251,7 +265,7 @@ induction step needs the bound `i < N`, use `ipra_binduct_upto N` and
 
 ## Catalog and ledgers
 
-- [`MODULES.md`](MODULES.md) — detailed module catalog (364 entries).
+- [`MODULES.md`](MODULES.md) — detailed module catalog (367 entries).
 - [`FIBER-CLAIMS.md`](../../../FIBER-CLAIMS.md) — claim-by-claim audit for the FIBER packet.
 - [`FINITE-DEMAND-CLAIMS.md`](../../../FINITE-DEMAND-CLAIMS.md) — claim-by-claim audit for the finite-demand packet.
 - [Prefix rules](SequencePrefixRules.lean) collect what every use of agreement through an index needs: it is reflexive, symmetric, transitive and monotone in the index; the two forms with a strict bound; a sequence computed at two lengths.

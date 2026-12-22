@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.NaturalMinimum
 import IPRADerivations.Core.LogicTactics
 import IPRADerivations.Core.SumTactics
 import IPRADerivations.Core.EvalTactics
@@ -17,21 +18,7 @@ open_ipra
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}
 
-def choose (x y : PTm k) := eqb (monus x y) zero
-def minimum (x y : PTm k) := monus x (monus x y)
-ipra_subst choose
-ipra_subst minimum
-
-theorem choose_minimum (x y : PTm k) :
-    Γ ⊢[PRAAx] choose x y * x + monus one (choose x y) * y ≐ minimum x y := by
-  unfold choose minimum
-  ipra_by_cases e : monus x y ≐ zero
-  · ipra_rw [eqb_of_eq e,monus_self,e,monus_zero]
-    ipra_ring
-  · ipra_rcases le_total x y as h | h with [e]
-    · ipra_tauto with [h,e] using [le]
-    · ipra_rw [eqb_of_ne e,monus_zero,Common.monus_monus_of_le h]
-      ipra_ring
+export LeanProofs.IPRA.Foundations.NaturalMinimum (choose minimum subst_choose subst_minimum choose_minimum)
 
 def low (h : PTm k) := monus one (eqb h one)
 def singleton (M h : PTm k) := eqb h one * eqb M zero

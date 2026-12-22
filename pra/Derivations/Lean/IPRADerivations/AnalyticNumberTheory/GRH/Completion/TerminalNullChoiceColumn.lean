@@ -68,14 +68,6 @@ theorem net_at (M F J r h i : PTm k) :
       net M (cnt weightBody r (entry F i) J) h := by
   ipra_eval [netBody,cnt]
 
-private theorem marked_le (x : PTm k) : Γ ⊢[PRAAx] le (marked x) x := by
-  unfold marked
-  ipra_by_cases e : x ≐ zero
-  · ipra_rw [eqb_of_eq e,monus_self]
-    exact zero_le _
-  · ipra_rw [eqb_of_ne e,monus_zero]
-    exact OrderTactics.one_le_of_ne_zero e
-
 private theorem tally (M F J r h m : PTm k) :
     Γ ⊢[PRAAx] le (ap2 (sumF netBody) m (pairT M (pairT h (pairT r (pairT J F)))))
       (marked M * (eqb h one * ap2 (sumF (one : PTm 2)) m zero + low h * hits F J r m)) := by
@@ -83,8 +75,7 @@ private theorem tally (M F J r h m : PTm k) :
   ipra_sum_lin on m [_hi]
   ipra_rw [net_at,hits_at]
   unfold net
-  try ipra_rw [Common.mul_one_right]
-  exact mul_le_mul_left _ (add_le_add_left _ (mul_le_mul_left _ (marked_le _)))
+  exact mul_le_mul_left _ (add_le_add_left _ (mul_le_mul_left _ (Foundations.NaturalMinimum.nonzero_le_self _)))
 
 /-- With r marked indices the net loss from a filled column at a
 marked place is one for a singleton, and at most r otherwise. -/

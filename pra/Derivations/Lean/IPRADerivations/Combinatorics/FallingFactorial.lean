@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.IteratedMonus
 import IPRADerivations.Combinatorics.StirlingPowers
 import IPRADerivations.Combinatorics.BinomialIdentities
 import IPRADerivations.Core.BinderTactics
@@ -35,12 +36,7 @@ local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk _ t)
 
 /-! ## Iterated truncated subtraction -/
 
-/-- `(X ∸ k) ∸ j = X ∸ (k + j)`. -/
-theorem monus_monus_add (X k j : PTm n) : Γ ⊢[PRAAx] monus (monus X k) j ≐ monus X (k + j) := by
-  ipra_qfind_at j with (monus (monus (Syn.shift X) (Syn.shift k)) (var 0) ≐ monus (Syn.shift X) (Syn.shift k + var 0))
-  · exact (monus_zero _).eqTrans (congrMonus (.eqRefl _) (add_zero _)).eqSymm
-  · refine (monus_succ _ _).eqTrans ((congrPred Prf.hyp0).eqTrans ?_)
-    exact (monus_succ _ _).eqSymm.eqTrans (congrMonus (.eqRefl _) (add_succ _ _).eqSymm)
+export LeanProofs.IPRA.Foundations.IteratedMonus (monus_monus_add)
 
 /-! ## The shift identity -/
 

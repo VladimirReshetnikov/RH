@@ -2817,7 +2817,10 @@ import IPRADerivations.Foundations.SignedMagnitude
 import IPRADerivations.Foundations.SignedSequence
 import IPRADerivations.Foundations.SignedSums
 import IPRADerivations.Foundations.NaturalDistance
+import IPRADerivations.Foundations.IteratedMonus
+import IPRADerivations.Foundations.NaturalMinimum
 import IPRADerivations.Foundations.NaturalGram
+import IPRADerivations.Foundations.NaturalHistogram
 import IPRADerivations.Foundations.SignedGram
 import IPRADerivations.Foundations.SignedSumDifference
 import IPRADerivations.Foundations.PrefixSum
@@ -9352,6 +9355,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullQuotient
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullZeroProduct
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullChoice
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullChoiceCost
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullChoiceGain
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullChoiceColumns
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullChoicePrices
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullChoiceTotal
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullChoiceCover

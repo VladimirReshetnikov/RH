@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.IteratedMonus
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalBlockMatrices
 import IPRADerivations.Core.LogicTactics
 import IPRADerivations.Core.OrderTactics
@@ -13,6 +14,7 @@ set_option maxHeartbeats 510000
 namespace LeanProofs.IPRA.Analysis.RationalRowPartition
 
 open_ipra
+open LeanProofs.IPRA.Foundations.IteratedMonus (monus_monus_add)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open RationalArgmin (subst_rationalEq)
 open RationalBlockMatrices (hcatMat subst_hcatMat hcatMat_left hcatMat_right)
@@ -20,12 +22,6 @@ open RationalDivision (rationalEq_of_eq)
 open RationalMatrixAlgebra (cell_congr matEq matEqRow)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem last_index {p q j : PTm n} (h : Γ ⊢[PRAAx] le (p+q) j) :
-    Γ ⊢[PRAAx] monus (monus j p) q ≐ monus j (p+q) := by
-  have split := (eq_add_of_le h).eqTrans (add_assoc _ _ _)
-  have tail := (congrMonus split (.eqRefl p)).eqTrans (add_monus' _ p)
-  exact (congrMonus tail (.eqRefl q)).eqTrans (add_monus' _ q)
 
 theorem assoc_at (X Y Z : PTm n) {b p q r i j : PTm n}
     (hi : Γ ⊢[PRAAx] lt i b) (hj : Γ ⊢[PRAAx] lt j (p+q+r)) :
@@ -41,7 +37,7 @@ theorem assoc_at (X Y Z : PTm n) {b p q r i j : PTm n}
   · exact (hcatMat_left _ _ _ _ _ _ _ hi (by ipra_le! with [e,mid])).eqTrans
       ((hcatMat_left _ _ _ _ _ _ _ hi mid).eqTrans (hcatMat_right _ _ _ _ _ _ _ hi later mid)).eqSymm
   exact (hcatMat_right _ _ _ _ _ _ _ hi (by ipra_le! with [e,last]) (by ipra_le! with [e,hj])).eqTrans
-    ((cell_congr (.eqRefl Z) (.eqRefl i) (last_index last)).eqTrans (hcatMat_right _ _ _ _ _ _ _ hi last hj).eqSymm)
+    ((cell_congr (.eqRefl Z) (.eqRefl i) (monus_monus_add j p q)).eqTrans (hcatMat_right _ _ _ _ _ _ _ hi last hj).eqSymm)
 
 theorem assoc (X Y Z b p q r : PTm n) :
     Γ ⊢[PRAAx] matEq (hcatMat (hcatMat X Y b p q) Z b (p+q) r)

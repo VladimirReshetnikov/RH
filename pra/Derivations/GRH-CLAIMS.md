@@ -3363,13 +3363,18 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullWeights`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullWeights.lean) | Add each form price to its selected row and prove the exact sum of the resulting row weights. |
 | [`GRH/Completion/TerminalNullQuotient`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullQuotient.lean) | Prove the bounded quotient search succeeds at every precision for a pivot whose reduction is nonzero. |
 | [`GRH/Completion/TerminalNullZeroProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullZeroProduct.lean) | Prove that residue matrix product cells are reduced and detect zero at precision one using the packed field word. |
-| [`GRH/Completion/TerminalNullChoice`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoice.lean) | Choose the cheaper side for singleton and box constraints and cover every nonexempt pair of heights. |
+| [`GRH/Completion/TerminalNullChoice`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoice.lean) | Use the natural minimum to choose the cheaper side for singleton and box constraints and cover every nonexempt pair of heights. |
 | [`GRH/Completion/TerminalNullChoiceCost`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceCost.lean) | Compute the exact combined cost of the source and partner flags with height multiplicities. |
+| [`Foundations/IteratedMonus`](Lean/IPRADerivations/Foundations/IteratedMonus.lean) | `monus_monus_add` combines two truncated subtractions into one, including when the first subtraction gives zero. |
+| [`Foundations/NaturalMinimum`](Lean/IPRADerivations/Foundations/NaturalMinimum.lean) | `minimum_removed` accounts for the change in a minimum when the input decreases and the cap increases. `scaled_minimum` handles a common offset on the two scaled inputs. |
+| [`Foundations/NaturalHistogram`](Lean/IPRADerivations/Foundations/NaturalHistogram.lean) | `weighted_count` sums a weight over a bounded family by multiplying each weight by the number of occurrences of its argument. |
+| [`GRH/Completion/TerminalNullChoiceGain`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceGain.lean) | `deduction_gain_balance` separates the saving from marks and the two corrections to the directed deduction. `covered_edge` gives zero excess and zero correction when the scaled partner weight covers both source terms. |
+| [`GRH/Completion/TerminalNullChoiceColumns`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceColumns.lean) | `column_reads` computes the unmarked singletons, the number of higher columns and their total height. `table_gain` gives the exact deduction identity between two rows of this table. |
 | [`GRH/Completion/TerminalNullChoicePrices`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoicePrices.lean) | Encode one pairing and h coordinate tests as a price list and compute its weight. |
 | [`GRH/Completion/TerminalNullChoiceTotal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceTotal.lean) | Show the scaled price blocks total the required deduction, including the unramified price case. |
 | [`GRH/Completion/TerminalNullChoiceCover`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceCover.lean) | Force a strict pairing or coordinate test on any underpaid edge once exempt edges have their ordinary charge. |
 | [`GRH/Completion/TerminalNullChoiceNeighbor`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceNeighbor.lean) | Discharge exempt pairs by the concrete neighbor charges and cancel the conjugate contribution. |
-| [`GRH/Completion/TerminalNullChoiceColumn`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceColumn.lean) | Bound the net neighbor charge on a column using distinctness of the filled entries. |
+| [`GRH/Completion/TerminalNullChoiceColumn`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceColumn.lean) | Bound the net neighbor charge using distinct entries and the fact that the indicator of a nonzero multiplicity is at most that multiplicity. |
 | [`GRH/Completion/TerminalNullChoiceHeight`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceHeight.lean) | Bound the sum of the marked charges on all filled columns at one height. |
 | [`GRH/Completion/TerminalNullChoiceNetTotal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceNetTotal.lean) | Bound the diagram's total net loss by its marked singletons and low-column allowance. |
 | [`GRH/Completion/TerminalNullChoiceChargeColumn`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceChargeColumn.lean) | Sum the exact neighbor charge identity on the rows of a filled column. |
@@ -11661,6 +11666,40 @@ with weights `p^(J−e)`. Neighbor charges are accounted for separately.
 The determinant product uses the same height multiplicities.
 [`cancel_network`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftProduct.lean) cancels it from a zero
 product modulo the **full** `p^(H+1)` using a computed inverse.
+
+#### The deduction for two rows of one lift
+
+Fix an initial rank `m ≥ 2`, step `h ≥ 1`, stage `j` and half-gap `g`
+with `⌊(m+h)/2⌋ ≤ 3g`. Set `b = 3g − ⌊(m+h)/2⌋` and `c = 2g ∸ h`,
+where `∸` denotes truncated subtraction. For order `A` and weight `W`
+the [column table](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceColumns.lean) has `A` columns of height one,
+`W+b` of height `m` and `c` of height `m+ih` for each `1 ≤ i ≤ j`.
+[Summing with multiplicities](Lean/IPRADerivations/Foundations/NaturalHistogram.lean) gives `W+B` higher columns
+of total height `mW+H`, where
+
+```
+B = b + jc
+H = mb + c Σ_{1≤i≤j} (m+ih).
+```
+
+For partner weight `V` and scale `q ≥ 1`, let `L,R` count the unmarked
+singletons at the source and partner. Write `D` for the directed
+deduction. [Combining truncated subtractions](Lean/IPRADerivations/Foundations/IteratedMonus.lean) and
+[tracking the change of a minimum](Lean/IPRADerivations/Foundations/NaturalMinimum.lean) gives the
+[exact balance](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceGain.lean) used by `table_gain`.
+
+```
+X = (A ∸ qV) + m(W ∸ qV)
+S = min(A,qV) − min(L,qV)
+C = min(L ∸ qV, q(B+R)) + min(m(W ∸ qV), (q−1)H)
+D + X + S = A + (mW+H) + (W+B) + C.
+```
+
+The height on the right includes all `A` singletons. The saving `S`
+records the effect of marking. If `qV` covers both `A` and `W` then
+`X` and `C` vanish. The calculation applies to the prescribed table.
+Matching its counts to the determinant still requires a choice of
+columns.
 
 #### One coordinate at one precision
 
