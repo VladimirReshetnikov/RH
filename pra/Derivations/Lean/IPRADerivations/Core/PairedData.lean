@@ -37,9 +37,9 @@ theorem sum_add_of {f g h : PTm 2} {x y z N : PTm n}
       inst2 f (var 0) (Syn.shift x) ≐ inst2 g (var 0) (Syn.shift y) + inst2 h (var 0) (Syn.shift z))) :
     Γ ⊢[PRAAx] ap2 (sumF f) N x ≐ ap2 (sumF g) N y + ap2 (sumF h) N z := by
   refine Prf.eqTrans ?_ (sum_mix g h N y z)
-  refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
+  refine sum_congr_bounded _ _ _ _ _ (.allImpI ?_)
   rw [shift_data_pair]
-  exact (hp.allOpen.wk.impE Prf.hyp0).eqTrans (mix_at g h _ _ _).eqSymm
+  exact hp.allImpOpen.eqTrans (mix_at g h _ _ _).eqSymm
 
 end
 
@@ -67,9 +67,9 @@ theorem sum_scale2_of (h f1 f2 : PTm 2) {N z K1 x1 K2 x2 : PTm k}
       Syn.shift K1 * inst2 f1 (var 0) (Syn.shift x1) + Syn.shift K2 * inst2 f2 (var 0) (Syn.shift x2)))) :
     Γ ⊢[PRAAx] ap2 (sumF h) N z ≐ K1 * ap2 (sumF f1) N x1 + K2 * ap2 (sumF f2) N x2 := by
   refine (sum_congr_bounded h (scale2B f1 f2) z (pairT (pairT K1 x1) (pairT K2 x2)) N
-    (.allI (.impI ?_))).eqTrans (sum_scale2 f1 f2 N K1 x1 K2 x2)
+    (.allImpI ?_)).eqTrans (sum_scale2 f1 f2 N K1 x1 K2 x2)
   simp only [shift_data_pair]
-  exact (hp.allOpen.wk.impE Prf.hyp0).eqTrans
+  exact hp.allImpOpen.eqTrans
     (scale2_at f1 f2 (var 0) (Syn.shift K1) (Syn.shift x1) (Syn.shift K2) (Syn.shift x2)).eqSymm
 
 /-- Sum a pointwise identity with four scaled terms and independent parameters. -/
@@ -81,10 +81,10 @@ theorem sum_scale4_of (h f0 f1 f2 f3 : PTm 2) {N z K0 x0 K1 x1 K2 x2 K3 x3 : PTm
       K0 * ap2 (sumF f0) N x0 + K1 * ap2 (sumF f1) N x1 + K2 * ap2 (sumF f2) N x2 + K3 * ap2 (sumF f3) N x3 := by
   refine (sum_add_of (f := h) (g := scale2B f0 f1) (h := scale2B f2 f3)
     (x := z) (y := pairT (pairT K0 x0) (pairT K1 x1)) (z := pairT (pairT K2 x2) (pairT K3 x3)) (N := N)
-    (.allI (.impI ?_))).eqTrans
+    (.allImpI ?_)).eqTrans
       ((congrAdd (sum_scale2 f0 f1 N K0 x0 K1 x1) (sum_scale2 f2 f3 N K2 x2 K3 x3)).eqTrans (add_assoc _ _ _).eqSymm)
   simp only [shift_data_pair]
-  exact (hp.allOpen.wk.impE Prf.hyp0).eqTrans ((add_assoc _ _ _).eqTrans
+  exact hp.allImpOpen.eqTrans ((add_assoc _ _ _).eqTrans
     (congrAdd (scale2_at f0 f1 (var 0) (Syn.shift K0) (Syn.shift x0) (Syn.shift K1) (Syn.shift x1)).eqSymm
       (scale2_at f2 f3 (var 0) (Syn.shift K2) (Syn.shift x2) (Syn.shift K3) (Syn.shift x3)).eqSymm))
 

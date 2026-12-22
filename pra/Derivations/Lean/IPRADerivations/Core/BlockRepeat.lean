@@ -29,7 +29,7 @@ private theorem repeat_block_at (f : PTm 2) (D i x : PTm n) :
     Γ ⊢[PRAAx] inst2 (oB (repeatCell f)) i (pairT D x) ≐ D*inst2 f i x := by
   refine (oB_at (repeatCell f) i D x).eqTrans ?_
   refine (sum_congr_bounded _ (var 1) (pairT i x) (inst2 f i x) D
-    (.allI (.impI ?_))).eqTrans (sum_const_param D _)
+    (.allImpI ?_)).eqTrans (sum_const_param D _)
   let sh (u : PTm n) := Syn.shift u
   let Δ := lt (var 0) (sh D) :: Γ.map Fm.shift
   rw [show inst2 (var 1) (var 0) (sh (inst2 f i x)) = sh (inst2 f i x) by simp [inst2]]
@@ -41,7 +41,7 @@ private theorem sum_repeat (f : PTm 2) (Q D x : PTm n)
     Γ ⊢[PRAAx] ap2 (sumF (LeanProofs.IPRA.BlockSum.flatB (repeatCell f))) (Q*D) (pairT D x) ≐
       D*ap2 (sumF f) Q x := by
   refine (LeanProofs.IPRA.BlockSum.flatten (repeatCell f) (Common.pos_of_one_le hD)).eqTrans
-    (sum_scale_bounded (oB (repeatCell f)) f Q D x (pairT D x) (.allI (.impI ?_)))
+    (sum_scale_bounded (oB (repeatCell f)) f Q D x (pairT D x) (.allImpI ?_))
   let sh (u : PTm n) := Syn.shift u
   let Δ := lt (var 0) (sh Q) :: Γ.map Fm.shift
   simpa only [sh,Δ,Syn.shift,subst_pairT] using (repeat_block_at (Γ := Δ) f (sh D) (var 0) (sh x))

@@ -89,7 +89,7 @@ theorem fub_step (a : PTm 3) {M N x : PTm n}
   have eR : Γ ⊢[PRAAx] ap2 (sumF (pB a)) N (pairT (succ M) x) ≐
       ap2 (sumF (pB a)) N (pairT M x) + ap2 (sumF (rowB a)) N (pairT M x) := by
     refine (sum_congr_bounded (pB a) (addBody (pB a) (rowB a)) (pairT (succ M) x) (pairT M x) N
-      (.allI (.impI ?_))).eqTrans (sum_add (pB a) (rowB a) N (pairT M x))
+      (.allImpI ?_)).eqTrans (sum_add (pB a) (rowB a) N (pairT M x))
     rw [shift_pairT, shift_pairT, shift_succ'']
     exact fub_point a _ _ _
   exact eL.eqTrans eR.eqSymm
@@ -103,7 +103,7 @@ private theorem fub₀ (a : PTm 3) : ([] : List (Fm PTm 3)) ⊢[PRAAx] fubF a :=
   · refine (sum_zero _ _).eqTrans (.eqSymm ?_)
     -- every column sum over `i < 0` vanishes
     refine (sum_congr_bounded (pB a) (zero : PTm 2) (pairT zero (var 1)) (pairT zero (var 1)) (var 0)
-      (.allI (.impI ?_))).eqTrans (sum_zeroB _ _)
+      (.allImpI ?_)).eqTrans (sum_zeroB _ _)
     have e : inst2 (zero : PTm 2) (var 0 : PTm 3) (Syn.shift (pairT (zero : PTm 2) (var 1))) = zero := by
       simp [inst2]
     have e0 : Syn.shift (zero : PTm 2) = zero := by simp [Syn.shift]

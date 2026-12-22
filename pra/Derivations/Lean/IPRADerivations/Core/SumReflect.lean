@@ -46,7 +46,7 @@ private theorem sum_reflect₀ (g : PTm 2) : ([] : List (Fm PTm 2)) ⊢[PRAAx] r
     · rw [inst2_rflBody]
       exact congrInst2 g (((congrMonus (fst_pair _ _) (.eqRefl _)).eqTrans
         ((succ_monus_succ _ _).eqTrans (monus_zero _))).eqSymm) (snd_pair _ _).eqSymm
-    · refine sum_congr_bounded (rflBody g) (shiftBody (rflBody g)) _ _ (var 0) (.allI (.impI ?_))
+    · refine sum_congr_bounded (rflBody g) (shiftBody (rflBody g)) _ _ (var 0) (.allImpI ?_)
       rw [inst2_shiftBody, inst2_rflBody, inst2_rflBody, shift_pairT, shift_pairT]
       refine congrInst2 g ?_ ((snd_pair _ _).eqTrans (snd_pair _ _).eqSymm)
       exact (congrMonus (fst_pair _ _) (.eqRefl _)).eqTrans ((succ_monus_succ _ _).eqSymm.eqTrans

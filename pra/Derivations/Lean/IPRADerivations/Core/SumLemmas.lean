@@ -135,11 +135,11 @@ theorem sum_mix (f g : PTm 2) (N x y : PTm n) :
     Γ ⊢[PRAAx] ap2 (sumF (mixB f g)) N (pairT x y) ≐ ap2 (sumF f) N x + ap2 (sumF g) N y := by
   have shifted : Syn.shift (pairT x y) = pairT (Syn.shift x) (Syn.shift y) := by simp [Syn.shift]
   have cf : Γ ⊢[PRAAx] ap2 (sumF (fstB f)) N (pairT x y) ≐ ap2 (sumF f) N x := by
-    refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
+    refine sum_congr_bounded _ _ _ _ _ (.allImpI ?_)
     rw [shifted, inst2_fstB]
     exact congrInst2 f (.eqRefl _) (fst_pair _ _)
   have cg : Γ ⊢[PRAAx] ap2 (sumF (sndB g)) N (pairT x y) ≐ ap2 (sumF g) N y := by
-    refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
+    refine sum_congr_bounded _ _ _ _ _ (.allImpI ?_)
     rw [shifted, inst2_sndB]
     exact congrInst2 g (.eqRefl _) (snd_pair _ _)
   exact (sum_add (fstB f) (sndB g) N (pairT x y)).eqTrans (congrAdd cf cg)
@@ -160,7 +160,7 @@ theorem scale_at (f : PTm 2) (i K x : PTm n) :
 /-- `Σ_{i<N} K * f(i,x) = K * Σ_{i<N} f(i,x)`. -/
 theorem sum_scale (f : PTm 2) (N K x : PTm n) :
     Γ ⊢[PRAAx] ap2 (sumF (scaleB f)) N (pairT K x) ≐ K * ap2 (sumF f) N x := by
-  refine sum_scale_bounded (scaleB f) f N K x (pairT K x) (.allI (.impI ?_))
+  refine sum_scale_bounded (scaleB f) f N K x (pairT K x) (.allImpI ?_)
   have shifted : Syn.shift (pairT K x) = pairT (Syn.shift K) (Syn.shift x) := by simp [Syn.shift]
   rw [shifted]
   exact scale_at _ _ _ _
@@ -176,9 +176,9 @@ private theorem inst2_powers (i b : PTm n) : inst2 powers i b = pw b i := by sim
 /-- Shifting a geometric sum multiplies its tail by the base. -/
 theorem sum_pow_succ (b N : PTm n) :
     Γ ⊢[PRAAx] ap2 (sumF powers) (succ N) b ≐ b * ap2 (sumF powers) N b + one := by
-  have scaled := sum_scale_bounded (Γ := Γ) (shiftBody powers) powers N b b b (.allI (.impI (by
+  have scaled := sum_scale_bounded (Γ := Γ) (shiftBody powers) powers N b b b (.allImpI (by
     rw [inst2_shiftBody, inst2_powers, inst2_powers]
-    exact (pw_succ _ _).eqTrans (mul_comm _ _))))
+    exact (pw_succ _ _).eqTrans (mul_comm _ _)))
   have first : Γ ⊢[PRAAx] inst2 powers zero b ≐ one := by
     rw [inst2_powers]
     exact pw_zero b
@@ -190,9 +190,9 @@ theorem sum_eq_pow (f : PTm 2) (N x : PTm n) {a b : PTm n} (hb : Γ ⊢[PRAAx] b
       (inst2 f (var 0) (Syn.shift x) ≐ pw (Syn.shift b) (var 0)))) :
     Γ ⊢[PRAAx] a * ap2 (sumF f) N x + one ≐ pw b N := by
   let total := ap2 (sumF powers) N b
-  have sums := sum_congr_bounded f powers x b N (.allI (.impI (by
+  have sums := sum_congr_bounded f powers x b N (.allImpI (by
     rw [inst2_powers]
-    exact .impE h.allOpen.wk Prf.hyp0)))
+    exact h.allImpOpen))
   have last : Γ ⊢[PRAAx] ap2 (sumF powers) (succ N) b ≐ total + pw b N := by
     have step := sum_succ' (Γ := Γ) powers N b
     rw [inst2_powers] at step

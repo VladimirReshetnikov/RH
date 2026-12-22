@@ -198,6 +198,6 @@ theorem sum_zero_of_all (body : PTm 2) (x : PTm n)
     (h : Γ ⊢[PRAAx] Fm.all (inst2 body (var 0) (Syn.shift x) ≐ zero)) (N : PTm n) :
     Γ ⊢[PRAAx] ap2 (sumF body) N x ≐ zero := by
   apply sum_zero_of_bounded body x N
-  exact .allI (.impI h.allOpen.wk)
+  exact .allImpI h.allOpen.wk
 
 end LeanProofs.IPRA

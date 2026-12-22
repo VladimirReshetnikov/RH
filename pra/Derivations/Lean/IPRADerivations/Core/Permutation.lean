@@ -73,7 +73,7 @@ theorem fiber_step {N M x : PTm n} (hσ : Γ ⊢[PRAAx] lt (inst2 S M x) N) :
     Γ ⊢[PRAAx] ap3 (prod2F (fB F S)) N (succ M) x ≐
       ap3 (prod2F (fB F S)) N M x * inst2 F (inst2 S M x) x := by
   have h₁ : Γ ⊢[PRAAx] ap3 (prod2F (fB F S)) N (succ M) x ≐ ap3 (prod2F (fB F S * dB F S)) N M x := by
-    refine prod2_congr_bounded _ _ _ _ _ _ _ (.allI (.impI ?_))
+    refine prod2_congr_bounded _ _ _ _ _ _ _ (.allImpI ?_)
     rw [inst3_fB, inst3_fB_mul, inst3_fB, inst3_dB]
     have e : Syn.shift (succ M) = succ (Syn.shift M) := by simp [Syn.shift]
     rw [e]
@@ -82,7 +82,7 @@ theorem fiber_step {N M x : PTm n} (hσ : Γ ⊢[PRAAx] lt (inst2 S M x) N) :
     exact pw_add _ _ _
   have h₂ := prod2_mul (Γ := Γ) (fB F S) (dB F S) N M x
   have h₃ : Γ ⊢[PRAAx] ap3 (prod2F (dB F S)) N M x ≐ inst2 F (inst2 S M x) x := by
-    refine (prod2_congr_bounded (dB F S) (deltaBody F) M x (inst2 S M x) x N (.allI (.impI ?_))).eqTrans
+    refine (prod2_congr_bounded (dB F S) (deltaBody F) M x (inst2 S M x) x N (.allImpI ?_)).eqTrans
       (prod2_delta F hσ)
     rw [inst3_dB, inst3_delta]
     simp only [Syn.shift, subst_inst2]
@@ -103,7 +103,7 @@ theorem fiber_bounded {N M x : PTm n}
   have result : Γ ⊢[PRAAx] P.subst (Syn.inst M) := by
     refine qfIndUpTo M trivial ?_ ?_
     · simp only [P, Fm.subst_eq, subst_ap2, subst_ap3, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
-      refine (prod_zero _ _).eqTrans (prod2_one _ _ _ _ (.allI (.impI ?_))).eqSymm
+      refine (prod_zero _ _).eqTrans (prod2_one _ _ _ _ (.allImpI ?_)).eqSymm
       rw [inst3_fB]
       have e : Syn.shift (zero : PTm n) = zero := by simp [Syn.shift]
       rw [e]
@@ -112,7 +112,7 @@ theorem fiber_bounded {N M x : PTm n}
       refine .impI ((prod_succ _ _ _).eqTrans ?_)
       have hσ : lt (var 0) (Syn.shift M) :: P :: Γ.map Fm.shift ⊢[PRAAx]
           lt (inst2 S (var 0) (Syn.shift x)) (Syn.shift N) :=
-        Prf.impE hr.allOpen.wk.wk Prf.hyp0
+        hr.atBoundedStep
       have e : Syn.subst ![var 0, Syn.shift x] (FS F S) = inst2 F (inst2 S (var 0) (Syn.shift x)) (Syn.shift x) :=
         inst2_FS (var 0) (Syn.shift x)
       rw [e]
@@ -122,7 +122,7 @@ theorem fiber_bounded {N M x : PTm n}
 /-- The fiber identity with a global range hypothesis. -/
 theorem fiber {N x : PTm n} (hr : Γ ⊢[PRAAx] rangeAll S N x) (M : PTm n) :
     Γ ⊢[PRAAx] ap2 (prodF (FS F S)) M x ≐ ap3 (prod2F (fB F S)) N M x :=
-  fiber_bounded (F := F) (S := S) (.allI (.impI hr.allOpen.wk))
+  fiber_bounded (F := F) (S := S) (.allImpI hr.allOpen.wk)
 
 /-! ## Counting with an inverse -/
 
@@ -131,8 +131,8 @@ theorem eqb_swap {si j i tj : PTm n}
     (h₁ : Γ ⊢[PRAAx] neg (si ≐ j) ⟶ neg (i ≐ tj)) (h₂ : Γ ⊢[PRAAx] (si ≐ j) ⟶ (i ≐ tj)) :
     Γ ⊢[PRAAx] eqb si j ≐ eqb i tj := by
   refine .orE (eq_or_ne si j) ?_ ?_
-  · exact (eqb_of_eq Prf.hyp0).eqTrans (eqb_of_eq (.impE h₂.wk Prf.hyp0)).eqSymm
-  · exact (eqb_of_ne Prf.hyp0).eqTrans (eqb_of_ne (.impE h₁.wk Prf.hyp0)).eqSymm
+  · exact (eqb_of_eq Prf.hyp0).eqTrans (eqb_of_eq h₂.impOpen).eqSymm
+  · exact (eqb_of_ne Prf.hyp0).eqTrans (eqb_of_ne h₁.impOpen).eqSymm
 
 /-- `∀ j < N. τ(j) < N ∧ σ(τ(j)) = j`. -/
 def invAll (S τ : PTm 2) (N x : PTm n) : Fm PTm n :=
@@ -167,7 +167,7 @@ theorem mult_one {τ : PTm 2} {N x j : PTm n} (hj : Γ ⊢[PRAAx] lt j N) (hinv 
     Syn.inst_zero, Syn.subst_inst_shift] at hj'
   have ht := Prf.andE₁ (Prf.impE hj' hj)
   have hst := Prf.andE₂ (Prf.impE hj' hj)
-  refine (sum2_congr_bounded (mB S) indBody j x (inst2 τ j x) x N (.allI (.impI ?_))).eqTrans (sum2_delta ht)
+  refine (sum2_congr_bounded (mB S) indBody j x (inst2 τ j x) x N (.allImpI ?_)).eqTrans (sum2_delta ht)
   rw [inst3_mB]
   have e : inst3 indBody (var 0 : PTm (n + 1)) (Syn.shift (inst2 τ j x)) (Syn.shift x) =
       eqb (var 0) (inst2 τ (Syn.shift j) (Syn.shift x)) := by simp [inst3, Syn.shift]
@@ -178,7 +178,7 @@ theorem mult_one {τ : PTm 2} {N x j : PTm n} (hj : Γ ⊢[PRAAx] lt j N) (hinv 
     simp only [Fm.shift, Fm.subst_eq, subst_inst2] at e'
     exact e'.wk
   have hr := hret.allOpen
-  have hr' := Prf.impE hr.wk Prf.hyp0
+  have hr' := hr.impOpen
   refine eqb_swap (.impI (.impI ?_)) (.impI ?_)
   · -- `i = τ(j)` gives `σ(i) = j`.
     exact .impE Prf.hyp1 ((congrInst2 S Prf.hyp0 (.eqRefl _)).eqTrans hst'.wk.wk)
@@ -205,7 +205,7 @@ theorem prod_perm_bounded {τ : PTm 2} {N x : PTm n}
     (hinv : Γ ⊢[PRAAx] invAll S τ N x) (hret : Γ ⊢[PRAAx] retAll S τ N x) :
     Γ ⊢[PRAAx] ap2 (prodF (FS F S)) N x ≐ ap2 (prodF F) N x := by
   refine (fiber_bounded (F := F) (S := S) hr).eqTrans (.eqTrans ?_ (prod2_eq_prod F N N x))
-  refine prod2_congr_bounded _ _ _ _ _ _ _ (.allI (.impI ?_))
+  refine prod2_congr_bounded _ _ _ _ _ _ _ (.allImpI ?_)
   rw [inst3_fB, inst3_ignore_parameter]
   have m := mult_one (j := var 0) Prf.hyp0 (shift_invAll hinv).wk (shift_retAll hret).wk
   exact (congrAp2 powF m (.eqRefl _)).eqTrans (pw_one _)
@@ -214,6 +214,6 @@ theorem prod_perm_bounded {τ : PTm 2} {N x : PTm n}
 theorem prod_perm {τ : PTm 2} {N x : PTm n} (hr : Γ ⊢[PRAAx] rangeAll S N x)
     (hinv : Γ ⊢[PRAAx] invAll S τ N x) (hret : Γ ⊢[PRAAx] retAll S τ N x) :
     Γ ⊢[PRAAx] ap2 (prodF (FS F S)) N x ≐ ap2 (prodF F) N x :=
-  prod_perm_bounded (F := F) (S := S) (.allI (.impI hr.allOpen.wk)) hinv hret
+  prod_perm_bounded (F := F) (S := S) (.allImpI hr.allOpen.wk) hinv hret
 
 end LeanProofs.IPRA.Permutation

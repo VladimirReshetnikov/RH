@@ -182,7 +182,7 @@ private theorem prod2_const_one₀ : ([] : List (Fm PTm 3)) ⊢[PRAAx] prodOneF 
   refine .eqTrans ?_ (drop.eqTrans (pw_base_one _))
   refine prod2_congr_bounded _ _ _ _ _ _ _ ?_
   simp [inst3, Syn.shift]
-  exact .allI (.impI (.eqRefl _))
+  exact .allImpI (.eqRefl _)
 
 /-- A product of ones below the bound is one. -/
 theorem prod2_one (f : PTm 3) (p q N : PTm n)

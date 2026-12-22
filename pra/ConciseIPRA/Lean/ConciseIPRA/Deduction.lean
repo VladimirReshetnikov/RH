@@ -170,6 +170,20 @@ theorem allOpen {φ : Fm T (n + 1)} (h : Γ ⊢[Ax] Fm.all φ) : Γ.map Fm.shift
   have h' := Prf.allE (var 0) h.shift
   rwa [Fm.subst_up_succ_inst] at h'
 
+/-- Prove the conclusion of an implication under its premise. -/
+theorem impOpen (h : Γ ⊢[Ax] φ ⟶ ψ) : φ :: Γ ⊢[Ax] ψ :=
+  h.wk.impE hyp0
+
+/-- Introduce a fresh variable and a hypothesis about it, as in a bounded universal. -/
+theorem allImpI {P Q : Fm T (n + 1)} (h : P :: Γ.map Fm.shift ⊢[Ax] Q) :
+    Γ ⊢[Ax] Fm.all (P ⟶ Q) :=
+  .allI (.impI h)
+
+/-- Use a universal implication at the fresh variable under its premise. -/
+theorem allImpOpen {P Q : Fm T (n + 1)} (h : Γ ⊢[Ax] Fm.all (P ⟶ Q)) :
+    P :: Γ.map Fm.shift ⊢[Ax] Q :=
+  h.allOpen.impOpen
+
 /-! ### Biimplication -/
 
 theorem iffI (h₁ : Γ ⊢[Ax] φ ⟶ ψ) (h₂ : Γ ⊢[Ax] ψ ⟶ φ) : Γ ⊢[Ax] Fm.iff φ ψ := .andI h₁ h₂

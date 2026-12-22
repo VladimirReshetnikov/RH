@@ -71,7 +71,7 @@ theorem sum_palindrome (t : PTm 2) (N x : PTm n)
     linear_combination a
   have up : Γ ⊢[PRAAx] ap2 (sumF (offB t)) (half N) (pairT (half N + par N) x) ≐
       ap2 (sumF (rflBody t)) (half N) (pairT (half N) x) := by
-    refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
+    refine sum_congr_bounded _ _ _ _ _ (.allImpI ?_)
     have e₁ : Syn.shift (pairT (half N + par N) x) = pairT (half (Syn.shift N) + par (Syn.shift N)) (Syn.shift x) := by
       simp [Syn.shift]
     have e₂ : Syn.shift (pairT (half N) x) = pairT (half (Syn.shift N)) (Syn.shift x) := by simp [Syn.shift]

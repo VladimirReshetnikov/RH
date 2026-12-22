@@ -61,19 +61,19 @@ open scoped Fm
 in the outer context so `ipra_enter` can shift and weaken outer hypotheses automatically. -/
 theorem step_of_all {n : ℕ} {Γ : List (Fm PTm n)} {P Q R : Fm PTm (n + 1)}
     (h : Γ ⊢[PRAAx] Fm.all (P ⟶ Q ⟶ R)) : Q :: P :: Γ.map Fm.shift ⊢[PRAAx] R :=
-  ((Prf.allOpen h).wk2.impE Prf.hyp1).impE Prf.hyp0
+  h.allImpOpen.impOpen
 
 /-- Convert a one-premise induction step goal into a universally quantified implication
 in the outer context so `ipra_enter` can shift and weaken outer hypotheses automatically. -/
 theorem step1_of_all {n : ℕ} {Γ : List (Fm PTm n)} {P R : Fm PTm (n + 1)}
     (h : Γ ⊢[PRAAx] Fm.all (P ⟶ R)) : P :: Γ.map Fm.shift ⊢[PRAAx] R :=
-  (Prf.allOpen h).wk.impE Prf.hyp0
+  h.allImpOpen
 
 /-- Convert a `Prf.orE` branch goal `p :: Γ ⊢ q` into an outer implication `Γ ⊢ p ⟶ q`
 so `ipra_enter` can weaken carried outer derivations automatically. -/
 theorem branch_of_imp {n : ℕ} {Γ : List (Fm PTm n)} {p q : Fm PTm n}
     (h : Γ ⊢[PRAAx] p ⟶ q) : p :: Γ ⊢[PRAAx] q :=
-  h.wk.impE Prf.hyp0
+  h.impOpen
 
 /-- Substitute an object-language equality into a formula template `φ`, matching source and goal
 up to simplification of `Syn.inst`. -/

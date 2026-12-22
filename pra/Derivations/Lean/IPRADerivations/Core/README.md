@@ -22,6 +22,19 @@ Both tactics accept an optional proof that `P` is quantifier-free and a
 list of substitution rules. Write `only [rules]` to rewrite the predicate
 first, before the standard substitutions simplify its arguments.
 
+## Using a universally quantified implication
+
+For a goal of the form `∀ i, P i → Q i`, `refine .allImpI ?_` leaves
+`Q i` to prove with `P i` as the newest hypothesis. In that context,
+if `h` proves `∀ i, P i → R i` in the original context, `h.allImpOpen`
+proves `R i`. The [scaled sum inequalities](ScaledSumOrder.lean) use
+this pair to compare summands at the same index.
+
+For an implication with no quantifier, `h.impOpen` uses the newest
+hypothesis as its premise. All three rules are
+[derived in natural deduction](../../../../ConciseIPRA/Lean/ConciseIPRA/Deduction.lean)
+and work over any theory.
+
 ## Naming bounded variables
 
 [`ipra_bind`](BindTactic.lean) enters a bounded universal statement and names

@@ -51,7 +51,7 @@ theorem square_step (a : PTm 3) (M x : PTm n) :
   -- rows below `M` gain one column
   have s₂ : Γ ⊢[PRAAx] ap2 (sumF (oB a)) M (pairT (succ M) x) ≐
       ap2 (sumF (addBody (oB a) (colB a))) M (pairT M x) := by
-    refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
+    refine sum_congr_bounded _ _ _ _ _ (.allImpI ?_)
     rw [inst2_addBody, inst2_oB, inst2_oB, inst2_colB, shift_pairT, shift_pairT, shift_succ'']
     refine (congrAp2 (sumF (rowB a)) (fst_pair _ _) (congrPairT (.eqRefl _) (snd_pair _ _))).eqTrans
       ((sum_succ' _ _ _).eqTrans ?_)

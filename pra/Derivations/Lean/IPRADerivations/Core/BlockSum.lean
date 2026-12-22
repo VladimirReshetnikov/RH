@@ -87,12 +87,12 @@ theorem flatten (a : PTm 3) {m N x : PTm n} (hN : Γ ⊢[PRAAx] N ≐ succ (pred
     Γ ⊢[PRAAx] ap2 (sumF (flatB a)) (m * N) (pairT N x) ≐ ap2 (sumF (oB a)) m (pairT N x) := by
   have hN' : Γ.map Fm.shift ⊢[PRAAx] Syn.shift N ≐ succ (pred (Syn.shift N)) := by
     simpa [Fm.shift, Syn.shift] using hN.shift
-  refine (block_sum (flatB a) m N (pairT N x)).eqTrans (sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_)))
+  refine (block_sum (flatB a) m N (pairT N x)).eqTrans (sum_congr_bounded _ _ _ _ _ (.allImpI ?_))
   simp only [shift_pairT]
   refine (blk_at (flatB a) _ _ _).eqTrans ?_
   rw [inst2_oB]
   refine .eqTrans ?_ (congrAp2 (sumF (rowB a)) (fst_pair _ _) (congrPairT (.eqRefl _) (snd_pair _ _))).eqSymm
-  refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
+  refine sum_congr_bounded _ _ _ _ _ (.allImpI ?_)
   rw [inst2_offB, inst2_rowB]
   simp only [shift_pairT]
   rw [show Syn.shift (var 0 * Syn.shift N) = Syn.shift (var 0) * Syn.shift (Syn.shift N) by simp [Syn.shift]]

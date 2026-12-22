@@ -112,7 +112,7 @@ theorem no_rep_absurd {K x : PTm n} (hr : Γ ⊢[PRAAx] Permutation.rangeAll S K
   have hpt : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift K) ⟶
       le (inst2 (lift3 (cB one S)) (var 0) (Syn.shift (pairT (succ K) x))) (inst2 (one : PTm 2) (var 0)
         (Syn.shift (pairT (succ K) x)))) := by
-    refine .allI (.impI ?_)
+    refine .allImpI ?_
     rw [AnalyticNumberTheory.Euler.shift_pair, inst2_lift3, e₁, inst3_cB, e₁, e]
     have c := count_le_one (Γ := lt (var 0) (Syn.shift K) :: Γ.map Fm.shift) (v := var 0) hE'.wk
     refine le_congr ?_ (.eqRefl _) c
@@ -138,7 +138,7 @@ theorem noRep_below {K x : PTm n} (h : Γ ⊢[PRAAx] le (succ K) (phpJ S K x)) :
   rw [e₁, e₂] at hle
   unfold noRep
   rw [e₁]
-  refine .allI (.impI ?_)
+  refine .allImpI ?_
   have hlt0 : (lt (var 0) (succ (Syn.shift K)) :: Γ.map Fm.shift) ⊢[PRAAx]
       lt (var 0) (phpJ S (Syn.shift K) (Syn.shift x)) := le_trans Prf.hyp0 hle.wk
   have hne := Search.search_minimal (f := eqb (EB S) zero) hlt0
@@ -168,7 +168,7 @@ abbrev firstMatch (S : PTm 2) (J x : PTm n) : PTm n := Search.mu (lift3 (g3 S)) 
 
 theorem cnt_zero_of_none {J x : PTm n} (h : Γ ⊢[PRAAx] le J (firstMatch S J x)) :
     Γ ⊢[PRAAx] cnt S J (inst2 S J x) x ≐ zero := by
-  refine AnalyticNumberTheory.SumPhi.sum2_zero_of_bounded _ (.allI (.impI ?_))
+  refine AnalyticNumberTheory.SumPhi.sum2_zero_of_bounded _ (.allImpI ?_)
   have hle := shift_le h
   have e₂ : Syn.shift (firstMatch S J x) = firstMatch S (Syn.shift J) (Syn.shift x) := by simp [Syn.shift]
   have e₃ : Syn.shift (inst2 S J x) = inst2 S (Syn.shift J) (Syn.shift x) := by simp only [Syn.shift, subst_inst2]

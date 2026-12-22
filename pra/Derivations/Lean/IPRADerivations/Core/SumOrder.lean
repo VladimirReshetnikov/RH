@@ -44,9 +44,9 @@ theorem sum_le_of_decrease (f g : PTm 2) (N x : PTm n)
       le (inst2 f (var 0) (Syn.shift x) + inst2 g (succ (var 0)) (Syn.shift x))
         (inst2 g (var 0) (Syn.shift x)))) :
     Γ ⊢[PRAAx] le (ap2 (sumF f) N x + inst2 g N x) (inst2 g zero x) := by
-  have compared := sum_le_params (addBody f (shiftBody g)) g x x N (.allI (.impI (by
+  have compared := sum_le_params (addBody f (shiftBody g)) g x x N (.allImpI (by
     rw [inst2_addBody, inst2_shiftBody]
-    exact .impE h.allOpen.wk Prf.hyp0)))
+    exact h.allImpOpen))
   refine le_of_eq_add (d := monus (ap2 (sumF g) N x) (ap2 (sumF (addBody f (shiftBody g))) N x)) ?_
   ipra_lc natEq (sum_shift_balance (Γ := Γ) g N x) + natEq (eq_add_of_le compared) +
     natEq (sum_add (Γ := Γ) f (shiftBody g) N x)
@@ -88,7 +88,7 @@ theorem le_sum_of_one_le (f : PTm 2) {N x : PTm n}
 
 /-- The sum of a body that always returns one is its length. -/
 theorem sum_one_body (N x : PTm n) : Γ ⊢[PRAAx] ap2 (sumF (one : PTm 2)) N x ≐ N := by
-  refine (sum_congr_bounded (one : PTm 2) (var 1) x one N (.allI (.impI ?_))).eqTrans
+  refine (sum_congr_bounded (one : PTm 2) (var 1) x one N (.allImpI ?_)).eqTrans
     ((sum_const_param N one).eqTrans (by ipra_ring))
   simp [inst2, Syn.shift]
   exact .eqRefl _
@@ -132,9 +132,9 @@ theorem sum_scaled_le_weighted_pair (f g1 g2 : PTm 2) (a c d x y1 y2 N : PTm n)
     Γ ⊢[PRAAx] le (a * ap2 (sumF f) N x)
       (c * ap2 (sumF g1) N y1 + d * ap2 (sumF g2) N y2) := by
   refine le_congr ((congrAdd (.eqRefl _) (zero_mul _)).eqTrans (add_zero _)) (.eqRefl _)
-    (sum_weighted_pair_le f f g1 g2 a zero c d x x y1 y2 N (.allI (.impI ?_)))
+    (sum_weighted_pair_le f f g1 g2 a zero c d x x y1 y2 N (.allImpI ?_))
   rw [show Syn.shift (zero : PTm n) = zero by simp [Syn.shift]]
   exact le_congr ((congrAdd (.eqRefl _) (zero_mul _)).eqTrans (add_zero _)).eqSymm (.eqRefl _)
-    (.impE h.allOpen.wk Prf.hyp0)
+    h.allImpOpen
 
 end LeanProofs.IPRA
