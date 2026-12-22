@@ -7,6 +7,7 @@ The integer tools of `flt_ipra` (Lemma `lem:integer-tools`) that the descent pro
 
 * `gauss`: `gcd(m, a) = 1 → m ∣ a y → m ∣ y`;
 * `coprime_dvd_left`, `coprime_mul`: coprimality passes to divisors and to products;
+* `coprime_pow_left` and `coprime_pow_right` allow either input to be raised to any power, including zero.
 * `square_of_coprime`: if `a b = c²` with `gcd(a, b) = 1` and `a ≥ 1`, then
   `a = gcd(a, c)²`.
 
@@ -139,6 +140,27 @@ theorem coprime_factor_right {x y b : PTm n} (h : Γ ⊢[PRAAx] gcd (x * y) b �
   · have e : (y ≐ zero) :: Γ ⊢[PRAAx] y ≐ zero := Prf.hyp0
     exact (Gcd.congrGcd (e.eqTrans (mul_eq_zero_of_right e).eqSymm) (.eqRefl b)).eqTrans h.wk
   · exact coprime_dvd_left Prf.hyp0 (dvd_of_eq' Prf.hyp0 (w := x) (mul_comm _ _)) h.wk
+
+/-- One is coprime to every natural number, including zero. -/
+theorem coprime_one (a : PTm n) : Γ ⊢[PRAAx] gcd a one ≐ one := by
+  have pos := Gcd.gcd_positive_of_right (Γ := Γ) (a := a) Common.one_pos
+  exact eq_one_of_dvd_one pos (gcd_dvd_at pos).andE₂
+
+/-- Coprimality passes to every power of the right input. -/
+theorem coprime_pow_right {a b : PTm n} (h : Γ ⊢[PRAAx] gcd a b ≐ one) (m : PTm n) :
+    Γ ⊢[PRAAx] gcd a (pw b m) ≐ one := by
+  have hall : Γ ⊢[PRAAx] Fm.all (gcd (Syn.shift a) (pw (Syn.shift b) (var 0)) ≐ one) := by
+    ipra_qfind [Gcd.subst_gcd, subst_ap2]
+    · exact (Gcd.congrGcd (.eqRefl a) (pw_zero b)).eqTrans (coprime_one a)
+    · exact (Gcd.congrGcd (.eqRefl (Syn.shift a)) (pw_succ (Syn.shift b) (var 0))).eqTrans
+        (coprime_mul_right Prf.hyp0 (Gcd.shift_coprime h).wk)
+  ipra_simpa_inst [Fm.subst_eq, Gcd.subst_gcd, subst_ap2, ConciseIPRA.PTm.subst_succ,
+    ConciseIPRA.PTm.subst_zero] using hall.allE m
+
+/-- Coprimality passes to every power of the left input. -/
+theorem coprime_pow_left {a b : PTm n} (h : Γ ⊢[PRAAx] gcd a b ≐ one) (m : PTm n) :
+    Γ ⊢[PRAAx] gcd (pw a m) b ≐ one :=
+  Gcd.coprime_symm (coprime_pow_right (Gcd.coprime_symm h) m)
 
 /-- A factor of a positive number is positive. -/
 theorem pos_of_eq_mul {x e q : PTm n} (hx : Γ ⊢[PRAAx] x ≐ succ (pred x)) (h : Γ ⊢[PRAAx] x ≐ e * q) :

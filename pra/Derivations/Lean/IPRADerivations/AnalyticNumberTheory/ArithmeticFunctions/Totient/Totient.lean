@@ -14,7 +14,7 @@ Packet: `analytic-number-theory/von_mangoldt_totient_ipra_2026-11-15`, Definitio
 `φ(p^{k+1}) + p^k = p^{k+1}`, so `φ(p) = p - 1` and `φ(p^a) = p^a - p^{a-1}` (`totient_prime_power`).
 
 * For every `j`, `[gcd(j, p^{k+1}) = 1] + [p ∣ j] = 1` (`indicator_sum`): a common divisor
-  argument in one direction, and `coprime_pow` (coprimality to `p` passes to its powers)
+  argument in one direction, and `coprime_pow_right` (coprimality to `p` passes to its powers)
   in the other.
 * `∑_{t<j} [p ∣ t] = ⌈j/p⌉ = (j + p − 1) / p` (`count_multiples`), the unit-weight case of `Multiples.reindex`.
 -/
@@ -50,19 +50,9 @@ theorem phi_le_self (q : PTm n) : Γ ⊢[PRAAx] le (phi q) q := by
 
 /-! ## Coprimality to powers -/
 
-theorem coprime_pow {j p : PTm n} (hj : Γ ⊢[PRAAx] j ≐ succ (pred j)) (h : Γ ⊢[PRAAx] gcd j p ≐ one)
-    (m : PTm n) : Γ ⊢[PRAAx] gcd j (pw p m) ≐ one := by
-  have hall : Γ ⊢[PRAAx] Fm.all (gcd (Syn.shift j) (pw (Syn.shift p) (var 0)) ≐ one) := by
-    ipra_qfind (trivial) [subst_ex2, subst_ap2]
-    · have hd := gcd_pos (B := pw p zero) hj
-      have hdd := gcd_dvd' (b := pw p zero) hj
-      exact eq_one_of_dvd_one hd (dvd_congr (pw_zero _) (Prf.andE₂ hdd))
-    · exact (Gcd.congrGcd (.eqRefl (Syn.shift j)) (pw_succ (Syn.shift p) (var 0))).eqTrans
-        (coprime_mul (Common.pos_shift hj).wk Prf.hyp0 (Gcd.shift_coprime h).wk)
-  have h2 := Prf.allE m hall
-  simp only [Fm.subst_eq, subst_ex2, subst_ap2, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift,
-    ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] at h2
-  exact h2
+theorem coprime_pow {j p : PTm n} (_hj : Γ ⊢[PRAAx] j ≐ succ (pred j)) (h : Γ ⊢[PRAAx] gcd j p ≐ one)
+    (m : PTm n) : Γ ⊢[PRAAx] gcd j (pw p m) ≐ one :=
+  coprime_pow_right h m
 
 /-! ## The indicators -/
 
@@ -83,11 +73,8 @@ theorem indicator_sum {p j k : PTm n} (hp : Γ ⊢[PRAAx] prime p) :
       exact lt_irrefl one _ (le_congr (.eqRefl _) p1 hp2.wk.wk)
     exact (congrAdd (eqb_of_ne hne) e₁).eqTrans (zero_add _)
   · have e₁ := eqb_of_ne (Prf.hyp0 : (neg (rem j p ≐ zero) :: Γ) ⊢[PRAAx] neg (rem j p ≐ zero))
-    have hj : (neg (rem j p ≐ zero) :: Γ) ⊢[PRAAx] j ≐ succ (pred j) := by
-      refine .orE (zero_or_succ j) ?_ Prf.hyp0
-      exact .botE _ (.impE Prf.hyp1 ((congrAp2 remF Prf.hyp0 (.eqRefl _)).eqTrans (rem_zero _)))
     have g₁ := gcd_prime hp.wk (Prf.hyp0 : (neg (rem j p ≐ zero) :: Γ) ⊢[PRAAx] neg (dvd p j))
-    have g₃ := coprime_pow hj (gcd_comm_one hj g₁) (succ k)
+    have g₃ := coprime_pow_right (Gcd.coprime_symm g₁) (succ k)
     exact (congrAdd (eqb_of_eq g₃) e₁).eqTrans (add_zero _)
 
 /-! ## Counting multiples -/

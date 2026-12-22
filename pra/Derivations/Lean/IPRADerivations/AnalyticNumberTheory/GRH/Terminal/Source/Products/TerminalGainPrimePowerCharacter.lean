@@ -1,7 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalLocalPrimeGain
-import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.RSA
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.ModArith
-import IPRADerivations.DiophantineNumberTheory.GcdNormalize
+import IPRADerivations.DiophantineNumberTheory.Coprime
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.CoprimePairs
 import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Core.RewriteTactics
@@ -15,10 +14,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalGainPrimePowerCharact
 
 open_ipra
 open LeanProofs.IPRA.Signum (sg_succ)
-open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (gcd_comm_one)
-open LeanProofs.IPRA.DiophantineNumberTheory.GcdNormalize (congrGcd)
-open LeanProofs.IPRA.AnalyticNumberTheory.RSA (gcd_distinct_primes)
-open LeanProofs.IPRA.AnalyticNumberTheory.Totient (coprime_pow)
+open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (coprime_pow_left)
 open LeanProofs.IPRA.AnalyticNumberTheory.CoprimePairs (gcd_self_two)
 open LeanProofs.IPRA.AnalyticNumberTheory.Multiplicative (gcd_rem)
 open TerminalLocalPrimeGain (multiplicity)
@@ -44,33 +40,23 @@ private theorem square_sign (d a : PTm n) (h : Γ ⊢[PRAAx] d ≐ succ (pred d)
   exact .andI ((congrMul bit square).eqTrans (one_mul one))
     (mul_eq_zero_of_right ((congrMonus (.eqRefl _) square).eqTrans (monus_self one)))
 
-private theorem square_power (p e : PTm n) :
-    Γ ⊢[PRAAx] pw p (two*half e) ≐ pw p (half e)*pw p (half e) :=
-  (congrAp2 powF (mul_comm _ _) (.eqRefl p)).eqTrans
-    ((pw_pow p (half e) two).eqSymm.eqTrans (Common.pw_two (pw p (half e))))
-
-private theorem power_unit (d p e : PTm n)
-    (hd : Γ ⊢[PRAAx] le two d) (hp : Γ ⊢[PRAAx] le one p)
-    (cop : Γ ⊢[PRAAx] gcd d p ≐ one) : Γ ⊢[PRAAx] gcd (pw p e) d ≐ one :=
-  gcd_comm_one (Common.pos_of_one_le (pw_one_le hp e)) (coprime_pow (Common.pos_of_two_le hd) cop e)
-
 private theorem power_negative (d p e : PTm n)
     (hd : Γ ⊢[PRAAx] Primes.prime d) (odd : Γ ⊢[PRAAx] par d ≐ one)
-    (hp : Γ ⊢[PRAAx] le one p) (cop : Γ ⊢[PRAAx] gcd d p ≐ one) :
+    (cop : Γ ⊢[PRAAx] gcd p d ≐ one) :
     Γ ⊢[PRAAx] inst2 quadM (pw p e) d ≐ inst2 quadM p d*par e := by
   let a := pw p (half e)
   have hD := Common.pos_of_two_le hd.andE₁
-  have signs := square_sign d a hD (power_unit d p (half e) hd.andE₁ hp cop)
+  have signs := square_sign d a hD (coprime_pow_left cop (half e))
   refine .orE (par_cases e) ?_ ?_
   · ipra_branch even with [signs]
     have e0 := (half_par e).eqTrans ((congrAdd (.eqRefl _) even).eqTrans (add_zero _))
-    have power := (congrAp2 powF e0 (.eqRefl p)).eqTrans (square_power p e)
+    have power := (congrAp2 powF e0 (.eqRefl p)).eqTrans (Common.pw_double p (half e))
     exact ((congrInst2 quadM power (.eqRefl d)).eqTrans signs.andE₂).eqTrans
       (mul_eq_zero_of_right even).eqSymm
   · ipra_branch oddIndex with [hd,odd,hD,signs]
     have e1 := (half_par e).eqTrans ((congrAdd (.eqRefl _) oddIndex).eqTrans (succ_eq_add_one _).eqSymm)
     have power := (congrAp2 powF e1 (.eqRefl p)).eqTrans
-      ((pw_succ p (two*half e)).eqTrans (congrMul (square_power p e) (.eqRefl p)))
+      ((pw_succ p (two*half e)).eqTrans (congrMul (Common.pw_double p (half e)) (.eqRefl p)))
     have mult := (negative_period d (a*a*p) hD).eqSymm.eqTrans
       (qc_quad_mul_atM (p := d) (x := a*a) (y := p) hd odd)
     refine (congrInst2 quadM power (.eqRefl d)).eqTrans (mult.eqTrans ?_)
@@ -88,9 +74,9 @@ theorem coefficient (d p e : PTm n)
   refine .orE (eq_or_ne p d) ?_ ?_
   · ipra_branch same with [hd,sd,he,se]
     have matchPrime := eqb_of_eq same
-    have primeBit := (Common.congrEqb (congrGcd same (.eqRefl d)) (.eqRefl one)).eqTrans (gcd_self_two hd.andE₁)
+    have primeBit := (Common.congrEqb (Gcd.congrGcd same (.eqRefl d)) (.eqRefl one)).eqTrans (gcd_self_two hd.andE₁)
     have power := (congrAp2 powF he (.eqRefl p)).eqTrans (pw_succ p (pred e))
-    have unit := (Common.congrEqb (congrGcd power (.eqRefl d)) (.eqRefl one)).eqTrans
+    have unit := (Common.congrEqb (Gcd.congrGcd power (.eqRefl d)) (.eqRefl one)).eqTrans
       ((unit_bit_mul d (pw p (pred e)) p sd).eqTrans (mul_eq_zero_of_right primeBit))
     let Δ := (p ≐ d)::Γ
     have posZero : Δ ⊢[PRAAx] inst2 quadP (pw p e) d ≐ zero := by
@@ -103,12 +89,11 @@ theorem coefficient (d p e : PTm n)
     ipra_rw [se,matchPrime,monus_self,posZero,negZero,monus_zero]
     ipra_ring
   · ipra_branch distinct with [hd,odd,hp,se]
-    have cop := gcd_distinct_primes hd hp (Order.ne_symm distinct)
-    have primePositive := le_trans Common.one_le_two hp.andE₁
-    have unit := eqb_of_eq (power_unit d p e hd.andE₁ primePositive cop)
+    have cop := Gcd.gcd_distinct_primes hp hd distinct
+    have unit := eqb_of_eq (coprime_pow_left cop e)
     have split := (qc_quad_split (pw p e) d).eqTrans unit
     have complement := (congrMonus split.eqSymm (.eqRefl _)).eqTrans (add_monus' _ _)
-    have negPower := power_negative d p e hd odd primePositive cop
+    have negPower := power_negative d p e hd odd cop
     have other := eqb_of_ne distinct
     dsimp only [TerminalLocalPrimeGain.multiplicity]
     ipra_rw [se,other,monus_zero,complement,negPower]

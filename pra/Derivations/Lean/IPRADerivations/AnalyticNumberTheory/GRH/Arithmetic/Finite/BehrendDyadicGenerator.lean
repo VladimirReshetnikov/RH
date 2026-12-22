@@ -2,7 +2,7 @@ import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.PrimePowerOrder
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.PhiLower
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.CrtBijection
 import IPRADerivations.Core.BinderTactics
-import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.RSA
+import IPRADerivations.DiophantineNumberTheory.Coprime
 import IPRADerivations.Foundations.ChineseRemainder
 import IPRADerivations.Core.OrderTactics
 import IPRADerivations.Core.RewriteTactics
@@ -16,11 +16,9 @@ set_option maxHeartbeats 850000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.BehrendDyadicGenerator
 
 open_ipra
-open LeanProofs.IPRA.AnalyticNumberTheory.RSA (pw_mul)
 open LeanProofs.IPRA.AnalyticNumberTheory.Order (ord)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (prime_two)
-open LeanProofs.IPRA.AnalyticNumberTheory.Totient (coprime_pow)
-open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (gcd_comm_one)
+open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (coprime_pow_right)
 open BehrendPrimePowerOrder (exact_order)
 open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
 open LeanProofs.IPRA.AnalyticNumberTheory.CrtBijection (rem_small)
@@ -66,9 +64,6 @@ private theorem witness_of_residue (k j x : PTm n)
   have read := (LeanProofs.IPRA.div_mod_at (x := x) pos).andE₁
   ipra_lc natEq read + natEq residue
 
-private theorem pw_two (x : PTm n) : Γ ⊢[PRAAx] pw x two ≐ x*x :=
-  (pw_succ x one).eqTrans (congrMul (Common.pw_one x) (.eqRefl x))
-
 private theorem repeat_base (k u : PTm n) (odd : Γ ⊢[PRAAx] rem u two ≐ one) :
     Γ ⊢[PRAAx] rem (pw (generator k u) (pw two zero)) (two*level k zero) ≐ one+level k zero := by
   apply residue_of_witness k zero _ (quo u two)
@@ -89,7 +84,7 @@ private theorem repeat_step (k u j : PTm n)
   let D := pw two (k+j)
   let Q := q+D*C*C
   apply residue_of_witness k (succ j) _ Q
-  ipra_rw [pw_succ two j, ← pw_mul g (pw two j) two, pw_two x, witness_of_residue k j x prev, level_succ k j]
+  ipra_rw [pw_succ two j, ← pw_pow g (pw two j) two, Common.pw_two x, witness_of_residue k j x prev, level_succ k j]
   dsimp only [q, Q, C, D, level]
   ipra_ring
 
@@ -151,14 +146,12 @@ theorem generator_coprime (k u j : PTm n) :
   have evenForm : Γ ⊢[PRAAx] G ≐ one+two*D := by
     dsimp only [G,generator,level,D]
     ipra_ring
-  have gPos : Γ ⊢[PRAAx] G ≐ succ (pred G) := Common.pos_of_one_le (le_add_right one _)
-  have twoPos : Γ ⊢[PRAAx] (two : PTm n) ≐ succ (pred two) := Common.succ_pos one
   have remG : Γ ⊢[PRAAx] rem G two ≐ one := by
-    ipra_rw [evenForm, (LeanProofs.IPRA.Division.div_mod_add_mul (x := one) (k := D) twoPos).andE₂,
-      rem_small twoPos (le_refl two)]
+    ipra_rw [evenForm, (LeanProofs.IPRA.Division.div_mod_add_mul (x := one) (k := D) Common.two_pos).andE₂,
+      rem_small Common.two_pos (le_refl two)]
   have notEven : Γ ⊢[PRAAx] neg (dvd two G) := .impI (succ_ne_zero (remG.wk.eqSymm.eqTrans Prf.hyp0))
   ipra_rw [level_power k j]
-  exact coprime_pow gPos (gcd_comm_one gPos (gcd_prime prime_two notEven)) (succ (succ (k+j)))
+  exact coprime_pow_right (Gcd.coprime_symm (gcd_prime prime_two notEven)) (succ (succ (k+j)))
 
 /-- The original generator 1+2^(k+2)u for odd u has exact order
 2^j modulo 2^(k+2+j). -/

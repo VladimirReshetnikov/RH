@@ -13,10 +13,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistPrimeReciprocity
 open_ipra
 open JacobiCharacter (positive negative prime_parts subst_positive subst_negative)
 open JacobiNumeratorProduct (law_at_prime)
-open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (not_dvd_prime)
 open LeanProofs.IPRA.DiophantineNumberTheory
 open ReciprocityClasses (qr_equal_left qr_opposite sign_cases)
-open Coprime (gcd_comm_one)
 open QuadraticReciprocity (sign_eq)
 open QuadraticReciprocityGoal (assumptions signBit)
 open QuadraticSupplements (minus_one_law rb_of_sign_zero rb_of_sign_one)
@@ -59,10 +57,9 @@ private theorem at_distinct (p q : PTm n) (hp : Γ ⊢[PRAAx] Primes.prime p)
   have oq := (TwistPrimeResidues.half_at_class q residue).andE₂
   have oqHalf := TwistPrimeResidues.half_odd_at_class q residue
   have qr : Γ ⊢[PRAAx] assumptions p q := .andI hp (.andI hq (.andI op (.andI oq hne)))
-  have atP := unit_parts p q hp
-    (gcd_comm_one (Common.pos_of_two_le hq.andE₁) (gcd_prime hp (not_dvd_prime hp hq hne)))
-  have atQ := unit_parts q p hq
-    (gcd_comm_one (Common.pos_of_two_le hp.andE₁) (gcd_prime hq (not_dvd_prime hq hp (Order.ne_symm hne))))
+  have cop := Gcd.gcd_distinct_primes hp hq hne
+  have atP := unit_parts p q hp (Gcd.coprime_symm cop)
+  have atQ := unit_parts q p hq cop
   have atMinus := unit_parts p (pred p) hp
     (unit_of_lt hp (pred_pos hp.andE₁) (Common.pred_lt (Common.pos_of_two_le hp.andE₁)))
   have minusSign := minus_one_law hp op

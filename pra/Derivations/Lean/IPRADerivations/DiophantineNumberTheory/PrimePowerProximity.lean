@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.Totient
+import IPRADerivations.DiophantineNumberTheory.Coprime
 import IPRADerivations.Core.InductTactics
 import IPRADerivations.Core.RewriteTactics
 import IPRADerivations.Core.OrderCertificates
@@ -53,9 +53,9 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- If `1 ≤ u` and `gcd(u, v) = 1`, then `gcd(u, v^b) = 1` for every exponent `b`. -/
 theorem coprime_pow_right (u v b : PTm n)
-    (hu : Γ ⊢[PRAAx] le one u) (huv : Γ ⊢[PRAAx] gcd u v ≐ one) :
+    (_hu : Γ ⊢[PRAAx] le one u) (huv : Γ ⊢[PRAAx] gcd u v ≐ one) :
     Γ ⊢[PRAAx] gcd u (pw v b) ≐ one :=
-  AnalyticNumberTheory.Totient.coprime_pow (Common.pos_of_one_le hu) huv b
+  Coprime.coprime_pow_right huv b
 
 private theorem coprime_not_dvd {d y : PTm n} (hd : Γ ⊢[PRAAx] le two d)
     (h : Γ ⊢[PRAAx] gcd d y ≐ one) : Γ ⊢[PRAAx] neg (dvd d y) :=
@@ -68,7 +68,7 @@ theorem unequal_coprime_powers (u v a b : PTm n)
     (hu2 : Γ ⊢[PRAAx] le two u) (huv : Γ ⊢[PRAAx] gcd u v ≐ one) (ha : Γ ⊢[PRAAx] le one a) :
     Γ ⊢[PRAAx] neg (pw u a ≐ pw v b) := by
   have hu := Common.pos_of_two_le hu2
-  have hcop := coprime_pow_right u v b (le_trans Common.one_le_two hu2) huv
+  have hcop := Coprime.coprime_pow_right huv b
   have hfac : Γ ⊢[PRAAx] pw u a ≐ u * pw u (pred a) :=
     (congrAp2 powF (Common.pos_of_one_le ha) (.eqRefl u)).eqTrans
       ((pw_succ u (pred a)).eqTrans (mul_comm _ _))

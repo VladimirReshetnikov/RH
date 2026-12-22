@@ -1,6 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Convolution.Multiplicative
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.PhiLower
-import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.RSA
 import IPRADerivations.DiophantineNumberTheory.Coprime
 import IPRADerivations.Foundations.NumeralPrimes
 import IPRADerivations.Foundations.GuardedTotalization
@@ -27,12 +26,11 @@ set_option maxHeartbeats 400000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborOrdinaryConductor
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi coprime_pow)
-open LeanProofs.IPRA.AnalyticNumberTheory.Multiplicative (phi_mul_at cop_both)
+open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
+open LeanProofs.IPRA.AnalyticNumberTheory.Multiplicative (phi_mul_at)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (phi_ppow)
 open LeanProofs.IPRA.AnalyticNumberTheory.Radical (phi_prime)
-open LeanProofs.IPRA.AnalyticNumberTheory.RSA (gcd_distinct_primes)
-open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (gcd_comm_one)
+open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (coprime_mul_right coprime_pow_left coprime_pow_right)
 open LeanProofs.IPRA.Foundations.NumeralPrimes (prime_num subst_num)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_one sel_zero)
 
@@ -48,7 +46,7 @@ private theorem p11 : Γ ⊢[PRAAx] prime (num 11 : PTm n) := prime_num 11 3 (by
 
 private theorem cop {a b : ℕ} (ha : Γ ⊢[PRAAx] prime (num a : PTm n)) (hb : Γ ⊢[PRAAx] prime (num b : PTm n))
     (h : a < b) : Γ ⊢[PRAAx] gcd (num a : PTm n) (num b) ≐ one :=
-  gcd_distinct_primes ha hb (Common.ne_of_lt (num_lt h))
+  Gcd.gcd_distinct_primes ha hb (Common.ne_of_lt (num_lt h))
 
 /-! ### The conductor and its totient -/
 
@@ -76,7 +74,7 @@ private theorem phi_pow (k : ℕ) (hp : Γ ⊢[PRAAx] prime (num (k+1) : PTm n))
 
 theorem odd_totient : Γ ⊢[PRAAx] phi (odd : PTm n) ≐ num 240 := by
   have c57 : Γ ⊢[PRAAx] gcd (num 5 : PTm n) (num 7 * num 11) ≐ one :=
-    cop_both (prime_eq_succ_pred p7) (prime_eq_succ_pred p11) (cop p5 p7 (by norm_num)) (cop p5 p11 (by norm_num))
+    coprime_mul_right (cop p5 p7 (by decide)) (cop p5 p11 (by decide))
   have e1 := phi_mul_at (prime_eq_succ_pred p5) pos7 c57
   have e2 := phi_mul_at (prime_eq_succ_pred p7) (prime_eq_succ_pred p11) (cop (Γ := Γ) p7 p11 (by norm_num))
   refine e1.eqTrans ((congrMul (phi_num 4 p5) (e2.eqTrans (congrMul (phi_num 6 p7) (phi_num 10 p11)))).eqTrans ?_)
@@ -90,18 +88,13 @@ theorem conductor_totient (a b : PTm n) :
     Common.pos_pw (prime_eq_succ_pred p2) _
   have posT : Γ ⊢[PRAAx] pw (num 3 : PTm n) (succ b) * odd ≐ succ (pred (pw (num 3) (succ b) * odd)) :=
     Common.pos_mul posB posOdd
-  have t2 : Γ ⊢[PRAAx] gcd (num 2 : PTm n) odd ≐ one :=
-    cop_both (prime_eq_succ_pred p5) pos7 (cop p2 p5 (by norm_num))
-      (cop_both (prime_eq_succ_pred p7) (prime_eq_succ_pred p11) (cop p2 p7 (by norm_num)) (cop p2 p11 (by norm_num)))
-  have t3 : Γ ⊢[PRAAx] gcd (num 3 : PTm n) odd ≐ one :=
-    cop_both (prime_eq_succ_pred p5) pos7 (cop p3 p5 (by norm_num))
-      (cop_both (prime_eq_succ_pred p7) (prime_eq_succ_pred p11) (cop p3 p7 (by norm_num)) (cop p3 p11 (by norm_num)))
-  have cB : Γ ⊢[PRAAx] gcd (pw (num 3 : PTm n) (succ b)) odd ≐ one :=
-    gcd_comm_one posB (coprime_pow posOdd (gcd_comm_one posOdd t3) _)
-  have g2 : Γ ⊢[PRAAx] gcd (num 2 : PTm n) (pw (num 3) (succ b) * odd) ≐ one :=
-    cop_both posB posOdd (coprime_pow (prime_eq_succ_pred p2) (cop p2 p3 (by norm_num)) _) t2
-  have cA : Γ ⊢[PRAAx] gcd (pw (num 2 : PTm n) (succ a)) (pw (num 3) (succ b) * odd) ≐ one :=
-    gcd_comm_one posA (coprime_pow posT (gcd_comm_one posT g2) _)
+  have copOdd {r : ℕ} (hr : Γ ⊢[PRAAx] prime (num r : PTm n)) (small : r < 5) :
+      Γ ⊢[PRAAx] gcd (num r : PTm n) odd ≐ one :=
+    coprime_mul_right (cop hr p5 small) (coprime_mul_right
+      (cop hr p7 (Nat.lt_trans small (by decide))) (cop hr p11 (Nat.lt_trans small (by decide))))
+  have cB := coprime_pow_left (copOdd p3 (by decide)) (succ b)
+  have g2 := coprime_mul_right (coprime_pow_right (cop (Γ := Γ) p2 p3 (by decide)) (succ b)) (copOdd p2 (by decide))
+  have cA := coprime_pow_left g2 (succ a)
   have e1 := phi_mul_at posA posT cA
   have e2 := phi_mul_at posB posOdd cB
   unfold conductor
@@ -111,10 +104,8 @@ theorem conductor_totient (a b : PTm n) :
 /-- With three more factors of two the conductor is `18480 · (3^b · 2^a)`. -/
 theorem conductor_ordinary (a b : PTm n) :
     Γ ⊢[PRAAx] conductor (succ (succ (succ a))) b ≐ num 18480 * (pw (num 3) b * pw (num 2) a) := by
-  have e : Γ ⊢[PRAAx] pw (num 2 : PTm n) (succ (succ (succ (succ a)))) ≐
-      pw (num 2) a * num 2 * num 2 * num 2 * num 2 :=
-    (pw_succ _ _).eqTrans (congrMul ((pw_succ _ _).eqTrans (congrMul ((pw_succ _ _).eqTrans
-      (congrMul (pw_succ _ _) (.eqRefl _))) (.eqRefl _))) (.eqRefl _))
+  have e : Γ ⊢[PRAAx] pw (num 2 : PTm n) (succ (succ (succ (succ a)))) ≐ pw (num 2) a * num 16 :=
+    (congrAp2 powF (by ipra_ring) (.eqRefl (num 2))).eqTrans (pw_add_numeral 2 4 a)
   unfold conductor odd
   refine (congrMul e (congrMul (pw_succ (num 3) b) (.eqRefl _))).eqTrans ?_
   ipra_ring
