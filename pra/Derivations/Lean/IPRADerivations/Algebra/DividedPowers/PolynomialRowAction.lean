@@ -2,6 +2,7 @@ import IPRADerivations.Algebra.DividedPowers.PolynomialRows
 import IPRADerivations.Algebra.DividedPowers.TableCoefficient
 import IPRADerivations.Algebra.FiniteSeries.UnitTail
 import IPRADerivations.Foundations.NumeralPrimes
+import Mathlib.Algebra.Polynomial.Degree.Lemmas
 
 /-! # Polynomial rows for a unit plus a scalar multiple
 

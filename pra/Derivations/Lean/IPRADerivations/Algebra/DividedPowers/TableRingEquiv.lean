@@ -1,4 +1,5 @@
 import IPRADerivations.Algebra.DividedPowers.TableCoefficientMap
+import Mathlib.Algebra.Ring.Equiv
 
 /-! # Mutually inverse coefficient homomorphisms give an isomorphism of table rings
 
