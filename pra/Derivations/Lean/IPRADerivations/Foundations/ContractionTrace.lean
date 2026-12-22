@@ -52,16 +52,12 @@ theorem contraction_iter (D : PTm 2) {a b x N : PTm n}
     (hs : Γ ⊢[PRAAx] Fm.all (lt (Syn.var 0) (Syn.shift N) ⟶
       le (Syn.shift b * inst2 D (succ (Syn.var 0)) (Syn.shift x)) (Syn.shift a * inst2 D (Syn.var 0) (Syn.shift x)))) :
     Γ ⊢[PRAAx] CInv D a b N x := by
-  let P := CInv D (Syn.shift a) (Syn.shift b) (Syn.var 0) (Syn.shift x)
-  have atBound : Γ ⊢[PRAAx] P.subst (Syn.inst N) := by
-    refine qfIndUpTo N (le_QF _ _) ?_ ?_
-    · ipra_ind_simp [P, subst_le, subst_ap2, subst_inst2, Syn.subst_inst_shift]
-      have p1 := natEq (pw_zero (Γ := Γ) b)
-      have p2 := natEq (pw_zero (Γ := Γ) a)
-      ipra_le 0 using rw [p1, p2]; ring
-    · ipra_ind_simp [P, subst_le, subst_ap2, subst_inst2, subst_repl_shift]
-      exact .impI (trace_step (.impE hs.allOpen.wk.wk Prf.hyp0) Prf.hyp1)
-  simpa [P] using atBound
+  ipra_qfind_upto N with
+    (CInv D (Syn.shift a) (Syn.shift b) (Syn.var 0) (Syn.shift x)) (le_QF _ _)
+  · have p1 := natEq (pw_zero (Γ := Γ) b)
+    have p2 := natEq (pw_zero (Γ := Γ) a)
+    ipra_le 0 using rw [p1, p2]; ring
+  · exact trace_step hs.atBoundedStep Prf.hyp1
 
 /-- Uniqueness: `b d ≤ a d` with `a < b` gives `d = 0`. -/
 theorem contraction_unique {a b d : PTm n} (hab : Γ ⊢[PRAAx] lt a b) (h : Γ ⊢[PRAAx] le (b * d) (a * d)) :

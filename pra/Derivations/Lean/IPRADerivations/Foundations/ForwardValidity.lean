@@ -39,18 +39,10 @@ abbrev Step (v : PTm 2) (L x : PTm n) : Fm PTm n :=
 /-- The forward run: every node of the order is valid, `∏_{i<L} v(i) = 1`. -/
 theorem forward_all (v : PTm 2) {L x : PTm n} (h : Γ ⊢[PRAAx] Step v L x) :
     Γ ⊢[PRAAx] ap2 (prodF v) L x ≐ one := by
-  let P : Fm PTm (n + 1) := ap2 (prodF v) (Syn.var 0) (Syn.shift x) ≐ one
-  have atBound : Γ ⊢[PRAAx] P.subst (Syn.inst L) := by
-    refine qfIndUpTo L trivial ?_ ?_
-    · simpa [P] using prod_zero (Γ := Γ) v x
-    · ipra_ind_simp [P, subst_ap2, subst_repl_shift]
-      refine .impI ?_
-      let Δ := lt (Syn.var 0) (Syn.shift L) :: P :: Γ.map Fm.shift
-      have ih : Δ ⊢[PRAAx] P := Prf.hyp1
-      have hv : Δ ⊢[PRAAx] inst2 v (Syn.var 0) (Syn.shift x) ≐ one :=
-        .impE (.impE h.allOpen.wk.wk Prf.hyp0) ih
-      exact (prod_succ v (Syn.var 0) (Syn.shift x)).eqTrans ((congrMul ih hv).eqTrans (one_mul _))
-  simpa [P] using atBound
+  ipra_qfind_upto L with (ap2 (prodF v) (Syn.var 0) (Syn.shift x) ≐ one)
+  · exact prod_zero v x
+  · refine (prod_succ v (Syn.var 0) (Syn.shift x)).eqTrans ?_
+    exact (congrMul Prf.hyp1 (h.atBoundedStep.impE Prf.hyp1)).eqTrans (one_mul _)
 
 /-- `thm:forward-validity`: every node `j < L` is valid at its computed demand. -/
 theorem forward_node (v : PTm 2) {L j x : PTm n} (h : Γ ⊢[PRAAx] Step v L x)

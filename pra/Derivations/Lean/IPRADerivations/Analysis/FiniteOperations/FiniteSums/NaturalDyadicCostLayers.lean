@@ -76,25 +76,13 @@ private theorem le_of_increments (V L : PTm 2) (K x y initial : PTm n)
       le (inst2 V (succ (var 0)) (Syn.shift x))
         (inst2 V (var 0) (Syn.shift x)+inst2 L (var 0) (Syn.shift y)))) :
     Γ ⊢[PRAAx] le (inst2 V K x) (initial+ap2 (sumF L) K y) := by
-  let P : Fm PTm (n+1) := le (inst2 V (var 0) (Syn.shift x))
-    (Syn.shift initial+ap2 (sumF L) (var 0) (Syn.shift y))
-  have result : Γ ⊢[PRAAx] P.subst (Syn.inst K) := by
-    refine qfIndUpTo K (le_QF _ _) ?_ ?_
-    · simpa only [P, subst_le, subst_ap2, subst_inst2, PTm.subst_add, Syn.subst_var,
-        Syn.inst_zero, Syn.subst_inst_shift] using le_congr (.eqRefl _)
-        ((congrAdd (.eqRefl initial) (sum_zero L y)).eqTrans (add_zero initial)).eqSymm base
-    · simp only [P, subst_le, subst_ap2, subst_inst2, PTm.subst_add, Syn.subst_var,
-        Syn.repl_zero, LeanProofs.IPRA.subst_repl_shift]
-      refine .impI ?_
-      let Δ := lt (var 0) (Syn.shift K) :: P :: Γ.map Fm.shift
-      have range : Δ ⊢[PRAAx] lt (var 0) (Syn.shift K) := Prf.hyp0
-      have bound := Prf.impE step.allOpen.wk.wk range
-      have sumRead := (congrAdd (.eqRefl (Syn.shift initial))
-        (sum_succ' (Γ := Δ) L (var 0) (Syn.shift y))).eqTrans (add_assoc _ _ _).eqSymm
-      exact le_congr (.eqRefl _) sumRead.eqSymm
-        (le_trans bound (add_le_add_right (inst2 L (var 0) (Syn.shift y)) Prf.hyp1))
-  simpa only [P, subst_le, subst_ap2, subst_inst2, PTm.subst_add, Syn.subst_var,
-    Syn.inst_zero, Syn.subst_inst_shift] using result
+  ipra_qfind_upto K with (le (inst2 V (var 0) (Syn.shift x))
+    (Syn.shift initial+ap2 (sumF L) (var 0) (Syn.shift y))) (le_QF _ _)
+  · exact le_congr (.eqRefl _)
+      ((congrAdd (.eqRefl initial) (sum_zero L y)).eqTrans (add_zero initial)).eqSymm base
+  · refine le_congr (.eqRefl _) ((congrAdd (.eqRefl (Syn.shift initial))
+      (sum_succ' L (var 0) (Syn.shift y))).eqTrans (add_assoc _ _ _).eqSymm).eqSymm ?_
+    exact le_trans step.atBoundedStep (add_le_add_right (inst2 L (var 0) (Syn.shift y)) Prf.hyp1)
 
 private def pointThreshold : PTm 2 := threshold (fstT (var 1)) (var 0)
 

@@ -152,18 +152,13 @@ theorem G_greatest {e s x N : PTm k} (he : Γ ⊢[PRAAx] e ≐ succ (pred e))
     (hall : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
       dvd (Syn.shift e) (inst2 ω (var 0) (Syn.shift x)))) :
     Γ ⊢[PRAAx] dvd e (G ω N s x) := by
-  let P : Fm PTm (k + 1) := dvd (Syn.shift e) (G ω (var 0) (Syn.shift s) (Syn.shift x))
-  have atEnd : Γ ⊢[PRAAx] P.subst (Syn.inst N) := by
-    refine qfIndUpTo N trivial ?_ ?_
-    · simpa [P] using dvd_congr (G_zero ω s x).eqSymm hse
-    · ipra_ind_simp [P, subst_ap2, subst_pairT, subst_repl_shift]
-      refine .impI ?_
-      have he' := he.shift
-      rw [shift_pos'] at he'
-      exact dvd_congr (G_succ ω (var 0) _ _).eqSymm
-        (gcd_greatest' he'.wk.wk Prf.hyp1 (.impE hall.allOpen.wk.wk Prf.hyp0))
-  simpa only [P, Fm.subst_eq, subst_ap2, subst_pairT, Syn.subst_var,
-    Syn.inst_zero, Syn.subst_inst_shift, ConciseIPRA.PTm.subst_zero] using atEnd
+  ipra_qfind_upto N with (dvd (Syn.shift e) (G ω (var 0) (Syn.shift s) (Syn.shift x)))
+    only [Fm.subst_eq, subst_ap2, subst_pairT]
+  · exact dvd_congr (G_zero ω s x).eqSymm hse
+  · have he' := he.shift
+    rw [shift_pos'] at he'
+    exact dvd_congr (G_succ ω (var 0) _ _).eqSymm
+      (gcd_greatest' he'.wk.wk Prf.hyp1 hall.atBoundedStep)
 
 /-- The scaled vector is primitive: if `d G_N` divides the seed and every entry below `N`,
 then `d = 1`. -/

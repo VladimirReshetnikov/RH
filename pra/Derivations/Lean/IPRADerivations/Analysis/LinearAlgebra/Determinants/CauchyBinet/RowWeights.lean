@@ -46,16 +46,11 @@ theorem product_le_last (mass bounds : PTm 2) (depth data : PTm n)
       le (inst2 mass (var 0) (Syn.shift data) * inst2 bounds (var 0) (Syn.shift data))
         (inst2 mass (succ (var 0)) (Syn.shift data)))) :
     Γ ⊢[PRAAx] le (ap2 (prodF bounds) depth data) (inst2 mass depth data) := by
-  let P : Fm PTm (n + 1) := le (ap2 (prodF bounds) (var 0) (Syn.shift data))
-    (inst2 mass (var 0) (Syn.shift data))
-  have h : Γ ⊢[PRAAx] P.subst (Syn.inst depth) := by
-    refine qfIndUpTo depth (le_QF _ _) ?_ ?_
-    · simpa only [P, subst_le, subst_ap2, subst_inst2, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
-        using le_congr (prod_zero bounds data).eqSymm (.eqRefl _) h0
-    · simp only [P, subst_le, subst_ap2, subst_inst2, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
-      refine .impI (le_congr (prod_succ bounds _ _).eqSymm (.eqRefl _) ?_)
-      exact le_trans (mul_le_mul_right _ Prf.hyp1) (.impE hs.allOpen.wk.wk Prf.hyp0)
-  simpa only [P, subst_le, subst_ap2, subst_inst2, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using h
+  ipra_qfind_upto depth with (le (ap2 (prodF bounds) (var 0) (Syn.shift data))
+    (inst2 mass (var 0) (Syn.shift data))) (le_QF _ _)
+  · exact le_congr (prod_zero bounds data).eqSymm (.eqRefl _) h0
+  · refine le_congr (prod_succ bounds _ _).eqSymm (.eqRefl _) ?_
+    exact le_trans (mul_le_mul_right _ Prf.hyp1) hs.atBoundedStep
 
 /-- Read the weight of one prefix from its length, its radix code and the shared data. -/
 def layerB (weight : PTm 3) : PTm 2 :=

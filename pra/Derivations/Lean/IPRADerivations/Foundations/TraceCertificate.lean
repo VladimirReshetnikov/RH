@@ -56,18 +56,11 @@ theorem trace_run {u L s₀ : PTm n} (hinit : Γ ⊢[PRAAx] inst2 s zero u ≐ s
     (htr : Γ ⊢[PRAAx] Fm.all (lt (Syn.var 0) (Syn.shift L) ⟶
       (inst2 s (succ (Syn.var 0)) (Syn.shift u) ≐ app1 T (inst2 s (Syn.var 0) (Syn.shift u))))) :
     Γ ⊢[PRAAx] inst2 s L u ≐ iter T L s₀ := by
-  let P : Fm PTm (n + 1) :=
-    inst2 s (Syn.var 0) (Syn.shift u) ≐ iter T (Syn.var 0) (Syn.shift s₀)
-  have atBound : Γ ⊢[PRAAx] P.subst (Syn.inst L) := by
-    refine qfIndUpTo L trivial ?_ ?_
-    · simpa [P] using hinit.eqTrans (iter_zero T s₀).eqSymm
-    · ipra_ind_simp [P, subst_inst2, subst_ap2, subst_repl_shift]
-      refine .impI ?_
-      let Δ := lt (Syn.var 0) (Syn.shift L) :: P :: Γ.map Fm.shift
-      have st : Δ ⊢[PRAAx] inst2 s (succ (Syn.var 0)) (Syn.shift u) ≐
-          app1 T (inst2 s (Syn.var 0) (Syn.shift u)) := .impE htr.allOpen.wk.wk Prf.hyp0
-      exact st.eqTrans ((congrApp1 T Prf.hyp1).eqTrans (iter_succ T _ _).eqSymm)
-  simpa [P] using atBound
+  ipra_qfind_upto L with
+    (inst2 s (Syn.var 0) (Syn.shift u) ≐ iter T (Syn.var 0) (Syn.shift s₀))
+  · exact hinit.eqTrans (iter_zero T s₀).eqSymm
+  · refine .eqTrans htr.atBoundedStep ?_
+    exact (congrApp1 T Prf.hyp1).eqTrans (iter_succ T _ _).eqSymm
 
 /-- Fold elimination: a good transition fold gives every transition. -/
 theorem transitions_of_fold {u L : PTm n} (h : Γ ⊢[PRAAx] ap2 (prodF (chkB s T)) L u ≐ one) :

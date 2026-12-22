@@ -30,29 +30,17 @@ theorem sum_le_of_binary_decay (a : PTm 2) (M x L : PTm n)
   let A : PTm (n+1) := two*Syn.shift L
   let S : PTm (n+1) := ap2 (sumF a) (var 0) (Syn.shift x)
   let D : PTm (n+1) := pw two (var 0)
-  let P : Fm PTm (n+1) := le (D*S+A) (D*A)
-  have inv : Γ ⊢[PRAAx] P.subst (Syn.inst M) := by
-    refine qfIndUpTo M (le_QF _ _) ?_ ?_
-    · have z : Γ ⊢[PRAAx] le (pw two zero*ap2 (sumF a) zero x+two*L) (pw two zero*(two*L)) :=
-        le_congr
-          ((congrAdd ((congrMul (pw_zero two) (sum_zero a x)).eqTrans (mul_zero one)) (.eqRefl _)).eqTrans (zero_add _)).eqSymm
-          ((congrMul (pw_zero two) (.eqRefl _)).eqTrans (one_mul _)).eqSymm (le_refl _)
-      simpa only [P, A, S, D, subst_le, PTm.subst_add, PTm.subst_mul, pw, subst_ap2, Syn.subst_var,
-        Syn.inst_zero, Syn.subst_inst_shift, two, one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using z
-    · simp only [P, A, S, D, subst_le, PTm.subst_add, PTm.subst_mul, pw, subst_ap2, Syn.subst_var,
-        Syn.repl_zero, subst_repl_shift, two, one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
-      refine .impI ?_
-      let Δ := lt (var 0) (Syn.shift M) :: P :: Γ.map Fm.shift
-      have range : Δ ⊢[PRAAx] lt (var 0) (Syn.shift M) := Prf.hyp0
-      have paid := h.allOpen.wk.wk.impE range
-      have arithmetic := step (pw two (var 0)) (ap2 (sumF a) (var 0) (Syn.shift x))
-        (inst2 a (var 0) (Syn.shift x)) (Syn.shift L) Prf.hyp1 paid
-      exact le_congr
-        (congrAdd (congrMul (pw_succ two (var 0)).eqSymm (sum_succ' a (var 0) (Syn.shift x)).eqSymm) (.eqRefl _))
-        (congrMul (pw_succ two (var 0)).eqSymm (.eqRefl _)) arithmetic
   have bound : Γ ⊢[PRAAx] le (pw two M*ap2 (sumF a) M x+two*L) (pw two M*(two*L)) := by
-    simpa only [P, A, S, D, subst_le, PTm.subst_add, PTm.subst_mul, pw, subst_ap2, Syn.subst_var,
-      Syn.inst_zero, Syn.subst_inst_shift, two, one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using inv
+    ipra_qfind_upto M with (le (D*S+A) (D*A)) (le_QF _ _) [A, S, D, pw, two, one]
+    · exact le_congr
+        ((congrAdd ((congrMul (pw_zero two) (sum_zero a x)).eqTrans (mul_zero one))
+          (.eqRefl _)).eqTrans (zero_add _)).eqSymm
+        ((congrMul (pw_zero two) (.eqRefl _)).eqTrans (one_mul _)).eqSymm (le_refl _)
+    · refine le_congr
+        (congrAdd (congrMul (pw_succ two (var 0)).eqSymm (sum_succ' a (var 0) (Syn.shift x)).eqSymm) (.eqRefl _))
+        (congrMul (pw_succ two (var 0)).eqSymm (.eqRefl _)) ?_
+      exact step D S (inst2 a (var 0) (Syn.shift x)) (Syn.shift L)
+        Prf.hyp1 h.atBoundedStep
   exact Common.mul_cancel_le (pw_one_le Common.one_le_two M) (le_trans (le_add_right _ _) bound)
 
 end LeanProofs.IPRA.Analysis.NaturalBinaryDecaySum

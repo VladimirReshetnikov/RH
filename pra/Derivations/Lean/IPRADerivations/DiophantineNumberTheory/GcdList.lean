@@ -127,17 +127,10 @@ theorem gv_dvd (f : PTm 2) {i N x : PTm k} (h : Γ ⊢[PRAAx] lt i N) : Γ ⊢[P
 theorem gv_greatest (f : PTm 2) {d' N x : PTm k}
     (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶ dvd (succ (Syn.shift d')) (inst2 f (var 0) (Syn.shift x)))) :
     Γ ⊢[PRAAx] dvd (succ d') (gv f N x) := by
-  let P : Fm PTm (k + 1) := dvd (succ (Syn.shift d')) (gv f (var 0) (Syn.shift x))
-  have atEnd : Γ ⊢[PRAAx] P.subst (Syn.inst N) := by
-    refine qfIndUpTo N trivial ?_ ?_
-    · simpa [P] using dvd_congr (gv_zero (Γ := Γ) f x).eqSymm (dvd_zero d')
-    · ipra_ind_simp [P, subst_ap2, subst_repl_shift]
-      refine .impI ?_
-      let Δ := lt (var 0) (Syn.shift N) :: P :: Γ.map Fm.shift
-      have hf : Δ ⊢[PRAAx] dvd (succ (Syn.shift d')) (inst2 f (var 0) (Syn.shift x)) :=
-        .impE h.allOpen.wk.wk Prf.hyp0
-      exact dvd_congr (gv_succ f (var 0) (Syn.shift x)).eqSymm (gcd_greatest_at Prf.hyp1 hf)
-  simpa [P] using atEnd
+  ipra_qfind_upto N with (dvd (succ (Syn.shift d')) (gv f (var 0) (Syn.shift x)))
+  · exact dvd_congr (gv_zero f x).eqSymm (dvd_zero d')
+  · exact dvd_congr (gv_succ f (var 0) (Syn.shift x)).eqSymm
+      (gcd_greatest_at Prf.hyp1 h.atBoundedStep)
 
 /-- `G(N) = 0` forces `f(i) = 0` for `i < N`. -/
 theorem gv_eq_zero (f : PTm 2) {i N x : PTm k} (h0 : Γ ⊢[PRAAx] gv f N x ≐ zero) (h : Γ ⊢[PRAAx] lt i N) :

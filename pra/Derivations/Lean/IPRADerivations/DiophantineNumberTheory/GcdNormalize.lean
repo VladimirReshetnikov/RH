@@ -39,16 +39,10 @@ theorem gcd_zero_zero : Γ ⊢[PRAAx] gcd (zero : PTm k) zero ≐ zero :=
 theorem gv_all_zero (f : PTm 2) {N x : PTm k}
     (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶ inst2 f (var 0) (Syn.shift x) ≐ zero)) :
     Γ ⊢[PRAAx] gv f N x ≐ zero := by
-  let P : Fm PTm (k + 1) := gv f (var 0) (Syn.shift x) ≐ zero
-  have atEnd : Γ ⊢[PRAAx] P.subst (Syn.inst N) := by
-    refine qfIndUpTo N trivial ?_ ?_
-    · simpa [P] using gv_zero (Γ := Γ) f x
-    · ipra_ind_simp [P, subst_ap2, subst_repl_shift]
-      refine .impI ?_
-      let Δ := lt (var 0) (Syn.shift N) :: P :: Γ.map Fm.shift
-      have hf : Δ ⊢[PRAAx] inst2 f (var 0) (Syn.shift x) ≐ zero := .impE h.allOpen.wk.wk Prf.hyp0
-      exact (gv_succ f (var 0) (Syn.shift x)).eqTrans ((congrGcd Prf.hyp1 hf).eqTrans gcd_zero_zero)
-  simpa [P] using atEnd
+  ipra_qfind_upto N with (gv f (var 0) (Syn.shift x) ≐ zero)
+  · exact gv_zero f x
+  · refine (gv_succ f (var 0) (Syn.shift x)).eqTrans ?_
+    exact (congrGcd Prf.hyp1 h.atBoundedStep).eqTrans gcd_zero_zero
 
 /-- The quotient vector `q_i = f_i / g`, over `0 = i`, `1 = ⟨N, x⟩`. -/
 abbrev qBody (f : PTm 2) : PTm 2 :=

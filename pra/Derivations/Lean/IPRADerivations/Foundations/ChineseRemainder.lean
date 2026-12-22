@@ -83,17 +83,13 @@ theorem fold_congr_mod (fold : PTm 2 → PR 2)
       (Δ ⊢[PRAAx] m ≐ succ (pred m)) → (Δ ⊢[PRAAx] rem a m ≐ rem b m) →
       (Δ ⊢[PRAAx] rem c m ≐ rem d m) → (Δ ⊢[PRAAx] rem (combine a c) m ≐ rem (combine b d) m)) :
     Γ ⊢[PRAAx] rem (ap2 (fold f) N x) M ≐ rem (ap2 (fold g) N y) M := by
-  let P : Fm PTm (n + 1) :=
-    rem (ap2 (fold f) (var 0) (Syn.shift x)) (Syn.shift M) ≐
-      rem (ap2 (fold g) (var 0) (Syn.shift y)) (Syn.shift M)
-  have atBound : Γ ⊢[PRAAx] P.subst (Syn.inst N) := by
-    refine qfIndUpTo N trivial ?_ ?_
-    · simpa [P, rem] using congrAp2 remF base (.eqRefl M)
-    · ipra_ind_simp [P, subst_ap2, subst_repl_shift]
-      refine .impI ((congrAp2 remF (advance f (var 0) (Syn.shift x)) (.eqRefl _)).eqTrans ?_)
-      exact (combine_congr (Common.pos_shift hM).wk.wk Prf.hyp1 (.impE h.allOpen.wk.wk Prf.hyp0)).eqTrans
-        (congrAp2 remF (advance g (var 0) (Syn.shift y)) (.eqRefl _)).eqSymm
-  simpa [P, rem] using atBound
+  ipra_qfind_upto N with
+    (rem (ap2 (fold f) (var 0) (Syn.shift x)) (Syn.shift M) ≐
+      rem (ap2 (fold g) (var 0) (Syn.shift y)) (Syn.shift M)) [rem]
+  · exact congrAp2 remF base (.eqRefl M)
+  · refine (congrAp2 remF (advance f (var 0) (Syn.shift x)) (.eqRefl _)).eqTrans ?_
+    exact (combine_congr (Common.pos_shift hM).wk.wk Prf.hyp1 h.atBoundedStep).eqTrans
+      (congrAp2 remF (advance g (var 0) (Syn.shift y)) (.eqRefl _)).eqSymm
 
 /-- Finite products of pointwise-congruent bodies are congruent. -/
 theorem rem_prod_congr (f g : PTm 2) {N x y M : PTm n} (hM : Γ ⊢[PRAAx] M ≐ succ (pred M))

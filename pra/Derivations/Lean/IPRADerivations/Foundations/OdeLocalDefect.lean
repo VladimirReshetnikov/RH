@@ -64,16 +64,11 @@ theorem defect_sum (u e : PTm 2) {x A B K : PTm n}
     (hc : Γ ⊢[PRAAx] Fm.all (lt (Syn.var 0) (Syn.shift K) ⟶
       Cell u e (Syn.shift x) (Syn.shift A) (Syn.shift B) (Syn.var 0))) :
     Γ ⊢[PRAAx] DInv u e x A B K := by
-  let P := DInv u e (Syn.shift x) (Syn.shift A) (Syn.shift B) (Syn.var 0)
-  have atBound : Γ ⊢[PRAAx] P.subst (Syn.inst K) := by
-    refine qfIndUpTo K (le_QF _ _) ?_ ?_
-    · ipra_ind_simp [P, subst_le, subst_ap2, subst_inst2, Syn.subst_inst_shift]
-      have z := natEq (sum_zero (Γ := Γ) e x)
-      ipra_le 0 using rw [z]; ring
-    · ipra_ind_simp [P, subst_le, subst_ap2, subst_inst2, subst_repl_shift]
-      exact .impI (defect_step (.impE hm.allOpen.wk.wk Prf.hyp0)
-        (.impE hc.allOpen.wk.wk Prf.hyp0) Prf.hyp1)
-  simpa [P] using atBound
+  ipra_qfind_upto K with
+    (DInv u e (Syn.shift x) (Syn.shift A) (Syn.shift B) (Syn.var 0)) (le_QF _ _)
+  · have z := natEq (sum_zero (Γ := Γ) e x)
+    ipra_le 0 using rw [z]; ring
+  · exact defect_step hm.atBoundedStep hc.atBoundedStep Prf.hyp1
 
 /-- `eq:ode-localdefect`: from the start `u(0) = 0` to `u(K) = v`, `2 ∑ e ≤ 2A v + B v²`. -/
 theorem local_defect (u e : PTm 2) {x A B K v : PTm n}

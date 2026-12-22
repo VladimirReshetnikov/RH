@@ -46,17 +46,11 @@ private theorem flat_step (F : PTm 2) (P W x : PTm n)
 /-- Flattening the rectangular index preserves the whole natural product. -/
 theorem flat_product_eq_blocks (F : PTm 2) (P W x : PTm n) :
     Γ ⊢[PRAAx] ap2 (prodF F) (P*W) x ≐ ap2 (prodF (blockBody F)) P (pairT W x) := by
-  let I : Fm PTm (n+1) :=
-    ap2 (prodF F) (var 0*Syn.shift W) (Syn.shift x) ≐
-      ap2 (prodF (blockBody F)) (var 0) (pairT (Syn.shift W) (Syn.shift x))
-  suffices h : Γ ⊢[PRAAx] I.subst (Syn.inst P) by
-    simpa only [I, Fm.subst_eq, subst_ap2, subst_pairT, PTm.subst_mul, Syn.subst_var,
-      Syn.inst_zero, Syn.subst_inst_shift] using h
-  refine qfIndUpTo P (P := I) trivial ?_ ?_
-  · simpa only [I, Fm.subst_eq, subst_ap2, subst_pairT, PTm.subst_mul, Syn.subst_var,
-      Syn.inst_zero, Syn.subst_inst_shift] using flat_zero F W x
-  · simp only [I, Fm.subst_eq, subst_ap2, subst_pairT, PTm.subst_mul, Syn.subst_var,
-      Syn.repl_zero, subst_repl_shift]
-    exact .impI (flat_step F _ _ _ Prf.hyp1)
+  ipra_qfind_upto P with
+    (ap2 (prodF F) (var 0*Syn.shift W) (Syn.shift x) ≐
+      ap2 (prodF (blockBody F)) (var 0) (pairT (Syn.shift W) (Syn.shift x)))
+    only [Fm.subst_eq, subst_ap2, subst_pairT]
+  · exact flat_zero F W x
+  · exact flat_step F _ _ _ Prf.hyp1
 
 end LeanProofs.IPRA.Foundations.BlockedProduct

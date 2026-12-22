@@ -80,14 +80,10 @@ theorem dvd_sum (f : PTm 2) {d' N x : PTm n}
     (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
       dvd (succ (Syn.shift d')) (inst2 f (var 0) (Syn.shift x)))) :
     Γ ⊢[PRAAx] dvd (succ d') (ap2 (sumF f) N x) := by
-  let P : Fm PTm (n + 1) := dvd (succ (Syn.shift d')) (ap2 (sumF f) (var 0) (Syn.shift x))
-  have atBound : Γ ⊢[PRAAx] P.subst (Syn.inst N) := by
-    refine qfIndUpTo N trivial ?_ ?_
-    · simpa [P] using dvd_congr (sum_zero (Γ := Γ) f x).eqSymm (dvd_zero d')
-    · ipra_ind_simp [P, subst_ap2, subst_repl_shift]
-      exact .impI (dvd_congr (sum_succ' f (var 0) _).eqSymm
-        (dvd_add Prf.hyp1 (.impE h.allOpen.wk.wk Prf.hyp0)))
-  simpa [P] using atBound
+  ipra_qfind_upto N with (dvd (succ (Syn.shift d')) (ap2 (sumF f) (var 0) (Syn.shift x)))
+  · exact dvd_congr (sum_zero f x).eqSymm (dvd_zero d')
+  · exact dvd_congr (sum_succ' f (var 0) _).eqSymm
+      (dvd_add Prf.hyp1 h.atBoundedStep)
 
 /-! ## The freshman's dream -/
 

@@ -67,13 +67,9 @@ theorem ftc_upper (G Fpos Fneg : PTm 2) (x N E : PTm n)
       le (inst2 G (succ (var 0)) (Syn.shift x) + inst2 Fneg (var 0) (Syn.shift x))
         (inst2 G (var 0) (Syn.shift x) + inst2 Fpos (var 0) (Syn.shift x) + Syn.shift E))) :
     Γ ⊢[PRAAx] UpInv G Fpos Fneg N x E := by
-  let P := UpInv G Fpos Fneg (var 0) (Syn.shift x) (Syn.shift E)
-  have atBound : Γ ⊢[PRAAx] P.subst (Syn.inst N) := by
-    refine qfIndUpTo N (le_QF _ _) ?_ ?_
-    · simpa [P, UpInv] using up_base (Γ := Γ) G Fpos Fneg x E
-    · ipra_ind_simp [P, UpInv, subst_le, subst_ap2, subst_inst2, subst_repl_shift]
-      exact .impI (up_step (.impE h.allOpen.wk.wk Prf.hyp0) Prf.hyp1)
-  simpa [P, UpInv] using atBound
+  ipra_qfind_upto N with (UpInv G Fpos Fneg (var 0) (Syn.shift x) (Syn.shift E)) (le_QF _ _) [UpInv]
+  · exact up_base G Fpos Fneg x E
+  · exact up_step h.atBoundedStep Prf.hyp1
 
 /-- `eq:FTCfinite`, lower half: if `G(j) + F⁺(j) ≤ G(j+1) + F⁻(j) + E` for `j < N`, then
 `G(0) + ∑_{j<N} F⁺(j) ≤ G(N) + ∑_{j<N} F⁻(j) + N E`. -/
@@ -82,12 +78,8 @@ theorem ftc_lower (G Fpos Fneg : PTm 2) (x N E : PTm n)
       le (inst2 G (var 0) (Syn.shift x) + inst2 Fpos (var 0) (Syn.shift x))
         (inst2 G (succ (var 0)) (Syn.shift x) + inst2 Fneg (var 0) (Syn.shift x) + Syn.shift E))) :
     Γ ⊢[PRAAx] DnInv G Fpos Fneg N x E := by
-  let P := DnInv G Fpos Fneg (var 0) (Syn.shift x) (Syn.shift E)
-  have atBound : Γ ⊢[PRAAx] P.subst (Syn.inst N) := by
-    refine qfIndUpTo N (le_QF _ _) ?_ ?_
-    · simpa [P, DnInv] using dn_base (Γ := Γ) G Fpos Fneg x E
-    · ipra_ind_simp [P, DnInv, subst_le, subst_ap2, subst_inst2, subst_repl_shift]
-      exact .impI (dn_step (.impE h.allOpen.wk.wk Prf.hyp0) Prf.hyp1)
-  simpa [P, DnInv] using atBound
+  ipra_qfind_upto N with (DnInv G Fpos Fneg (var 0) (Syn.shift x) (Syn.shift E)) (le_QF _ _) [DnInv]
+  · exact dn_base G Fpos Fneg x E
+  · exact dn_step h.atBoundedStep Prf.hyp1
 
 end LeanProofs.IPRA.Analysis.FiniteFTC
