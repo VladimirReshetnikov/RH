@@ -25,7 +25,7 @@ open LeanProofs.IPRA.Analysis.GaussianRationalHorner
 open LeanProofs.IPRA.Analysis.RationalSupMetric (numeratorOf denominatorOf)
 open LeanProofs.IPRA.Analysis.RationalIntegerNormalization (normalize normalize_preserves_value positivePart)
 open LeanProofs.IPRA.Analysis.RationalArgmin (rationalLE left denominator_positive)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr)
+open LeanProofs.IPRA.IntOrder (zabs zabs_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
@@ -39,12 +39,8 @@ def rawGaussian (q : PTm n) : PTm n := code
   (numeratorOf (fstT q)*ZT.ofNat (denominatorOf (sndT q)))
   (numeratorOf (sndT q)*ZT.ofNat (denominatorOf (fstT q)))
 
-ipra_subst scalarAbs [zabs, Probability.Variance.ad, ZT.subst, numeratorOf, ZT.ofNat]
-ipra_subst qL1
-ipra_subst oneCode
-ipra_subst baseBound
-ipra_subst rawDen
-ipra_subst rawGaussian
+ipra_subst scalarAbs [↓IntOrder.subst_zabs]
+ipra_subst [qL1, oneCode, baseBound, rawDen, rawGaussian]
 
 theorem raw_den_positive (q : PTm n) : Γ ⊢[PRAAx] le one (rawDen q) :=
   positive_product _ _ (denominator_positive _) (denominator_positive _)
@@ -90,7 +86,7 @@ theorem scalar_square_represents (z : PTm n) :
       (ZT.ofNat (zabs (numeratorOf z)*zabs (numeratorOf z))) (denominatorOf z*denominatorOf z) := by
   refine scalar_congr (.eqRefl _) ?_ (.eqRefl _) (RationalArithmetic.multiply_value z z)
   apply ZT.derive
-  rw [ZT.toZ_mul, ZT.toZ_ofNat, Foundations.GapDecision.zabs_sq]
+  rw [ZT.toZ_mul, ZT.toZ_ofNat, IntOrder.zabs_sq]
 
 theorem abs_le_of_square_bound {x y s A B : PTm n} (hB : Γ ⊢[PRAAx] le one B)
     (hy : Γ ⊢[PRAAx] RationalArithmetic.represents y (ZT.ofNat A) B)
@@ -226,7 +222,7 @@ end LeanProofs.IPRA.Analysis.GaussianRationalL1
 namespace LeanProofs.IPRA.Analysis.GaussianCoordinateRadius
 
 open_ipra
-open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr)
+open LeanProofs.IPRA.IntOrder (zabs zabs_congr)
 open ComplexLogarithmRemainder (re im normSq)
 open GaussianRationalL1 (rawDen rawGaussian raw_den_positive raw_represents)
 open GaussianRationalMetric (bounded bounded_to_cleared)

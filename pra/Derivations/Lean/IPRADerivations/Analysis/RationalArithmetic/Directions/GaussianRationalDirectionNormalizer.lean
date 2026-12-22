@@ -28,7 +28,7 @@ open LeanProofs.IPRA.Analysis.GaussianRationalCircleParametrization (bit)
 open LeanProofs.IPRA.Algebra.CubeRootTwo (sg)
 open LeanProofs.IPRA.Analysis.GaussianEuclideanDistanceName (fraction fraction_represents)
 open LeanProofs.IPRA.Analysis.GaussianRationalHorner (positive_product)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs subst_zabs)
+open LeanProofs.IPRA.IntOrder (zabs subst_zabs)
 open LeanProofs.IPRA.Foundations.DemandClosure (maximum maximum_left maximum_right)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 
@@ -54,53 +54,12 @@ def gap (c H : PTm n) : PTm n := monus (S c H*S c H) (norm c*factor c H*factor c
 def sixtyFour : PTm n := num 64
 def sixtyFive : PTm n := succ sixtyFour
 
-@[simp] theorem subst_negativeBit {m : ℕ} (σ : Fin n → PTm m) (a : ZT n) :
-    Syn.subst σ (negativeBit a) = negativeBit (a.subst σ) := by
-  simp only [negativeBit, sg, Signum.sg, ZT.subst, PTm.subst_monus, PTm.subst_succ, PTm.subst_zero]
-
+ipra_subst negativeBit [sg, Signum.sg, ZT.subst]
 ipra_subst norm
-
-@[simp] theorem subst_M {m : ℕ} (σ : Fin n → PTm m) (c : PTm n) :
-    Syn.subst σ (M c) = M (Syn.subst σ c) := by
-  simp only [M, Foundations.DemandClosure.subst_maximum, subst_zabs,
-    ComplexLogarithmRemainder.subst_re, ComplexLogarithmRemainder.subst_im,
-    GaussianRationalL1.subst_rawGaussian]
-
-ipra_subst Mhat
-
-ipra_subst realFlag
-
-ipra_subst rotated
-
-ipra_subst imagFlag
-
-ipra_subst factor
-
-ipra_subst W
-
-ipra_subst S
-
-@[simp] theorem subst_X {m : ℕ} (σ : Fin n → PTm m) (c H : PTm n) :
-    Syn.subst σ (X c H) = X (Syn.subst σ c) (Syn.subst σ H) := by
-  simp only [X, PTm.subst_mul, subst_zabs, ComplexLogarithmRemainder.subst_re,
-    GaussianRationalL1.subst_rawGaussian, subst_factor]
-
-@[simp] theorem subst_V {m : ℕ} (σ : Fin n → PTm m) (c H : PTm n) :
-    Syn.subst σ (V c H) = V (Syn.subst σ c) (Syn.subst σ H) := by
-  simp only [V, PTm.subst_mul, subst_zabs, ComplexLogarithmRemainder.subst_im,
-    subst_rotated, subst_factor]
-
-ipra_subst normalizer
-
-ipra_subst target
-
-ipra_subst initial
-
-ipra_subst gap
-
-ipra_subst sixtyFour
-
-ipra_subst sixtyFive
+ipra_subst M [↓subst_zabs]
+ipra_subst [Mhat, realFlag, rotated, imagFlag, factor, W, S]
+ipra_subst [X, V] [↓subst_zabs]
+ipra_subst [normalizer, target, initial, gap, sixtyFour, sixtyFive]
 
 theorem negative_bit_boolean (a : ZT n) : Γ ⊢[PRAAx] bit (negativeBit a) := Combinatorics.FiniteBijection.sg_bit _
 
@@ -115,7 +74,7 @@ theorem negative_bit_sign (a : ZT n) : ZT.toZ Γ (sign (negativeBit a))*ZT.toZ �
       apply ZT.derive
       simp only [ZT.toZ_sub,ZT.toZ_mul,ZT.toZ_ofNat]
       simp only [ZT.toZ]
-      unfold zabs Probability.Variance.ad negativeBit
+      unfold zabs Common.ad negativeBit
       ipra_simps
       have z := natEq ord
       ipra_simps
@@ -125,7 +84,7 @@ theorem negative_bit_sign (a : ZT n) : ZT.toZ Γ (sign (negativeBit a))*ZT.toZ �
       apply ZT.derive
       simp only [ZT.toZ_sub,ZT.toZ_mul,ZT.toZ_ofNat]
       simp only [ZT.toZ]
-      unfold zabs Probability.Variance.ad negativeBit
+      unfold zabs Common.ad negativeBit
       ipra_simps
       have z := natEq (Prf.hyp0 : (le a.neg a.pos)::Γ ⊢[PRAAx] _)
       ipra_simps

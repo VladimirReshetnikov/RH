@@ -20,7 +20,7 @@ namespace LeanProofs.IPRA.Analysis.RationalIntegerNormalization
 
 open_ipra
 open LeanProofs.IPRA.Analysis.RationalSupMetric (numeratorOf denominatorOf)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs)
+open LeanProofs.IPRA.IntOrder (zabs)
 open LeanProofs.IPRA.DiophantineNumberTheory
 open LeanProofs.IPRA.AnalyticNumberTheory.Order (gcd_pos_right)
 
@@ -57,9 +57,8 @@ def normalize (a : ZT n) (D : PTm n) : PTm n :=
   pairT (pairT (reducedNumerator a D).pos (reducedNumerator a D).neg) (pred (reducedDenominator a D))
 def integerCode (a : ZT n) : PTm n := pairT (pairT (positivePart a) (negativePart a)) zero
 
-@[simp] theorem subst_divisor {k : ℕ} (σ : Fin n → PTm k) (a : ZT n) (D : PTm n) :
-    Syn.subst σ (divisor a D) = divisor (a.subst σ) (Syn.subst σ D)  := by
-  simp only [divisor, subst_ex2, Foundations.GapDecision.subst_zabs, ConciseIPRA.PTm.subst_succ]
+ipra_subst divisor {k} [Gcd.subst_gcd, IntOrder.subst_zabs]
+
 ipra_subst reducedNumerator [ZT.subst]
 ipra_subst reducedDenominator
 ipra_subst normalize [reducedNumerator]

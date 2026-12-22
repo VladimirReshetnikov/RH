@@ -25,7 +25,7 @@ open RationalScalarPowerGaussianEmbedding (power power_zero power_succ subst_pow
 open RationalGaussianEmbedding (scalarOne)
 open RationalArithmetic (represents multiply multiply_value)
 open RationalArgmin (rationalEq)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr zabs_mul zabs_ofNat)
+open LeanProofs.IPRA.IntOrder (zabs zabs_congr zabs_mul zabs_ofNat)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val)
 open LeanProofs.IPRA.AnalyticNumberTheory.ValuationMul (val_congr val_mul val_unique not_dvd_one val_one)
@@ -38,15 +38,9 @@ def nonzero (x : PTm n) : Fm PTm n := le one (zabs (numeratorOf x))
 def value (p x : PTm n) : ZT n :=
   ⟨val p (zabs (numeratorOf x)), val p (denominatorOf x)⟩
 
-@[simp] theorem subst_nonzero {l : ℕ} (σ : Fin n → PTm l) (x : PTm n) :
-    Fm.subst (nonzero x) σ = nonzero (Syn.subst σ x) := by
-  simp only [nonzero, subst_le, PTm.subst_succ, PTm.subst_zero, Foundations.GapDecision.subst_zabs, RationalSupMetric.subst_numeratorOf]
+ipra_subst nonzero {l} [↓IntOrder.subst_zabs]
 
-@[simp] theorem subst_value {l : ℕ} (σ : Fin n → PTm l) (p x : PTm n) :
-    ZT.subst σ (value p x) = value (Syn.subst σ p) (Syn.subst σ x) := by
-  change (⟨Syn.subst σ (value p x).pos, Syn.subst σ (value p x).neg⟩ : ZT l) = _
-  simp only [value, AnalyticNumberTheory.FactorVector.subst_val,
-    Foundations.GapDecision.subst_zabs, RationalSupMetric.subst_numeratorOf, RationalSupMetric.subst_denominatorOf]
+ipra_subst value {l} [ZT.subst, AnalyticNumberTheory.FactorVector.subst_val, ↓IntOrder.subst_zabs, numeratorOf]
 
 theorem nonzero_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) (ha : Γ ⊢[PRAAx] nonzero a) :
     Γ ⊢[PRAAx] nonzero b := by

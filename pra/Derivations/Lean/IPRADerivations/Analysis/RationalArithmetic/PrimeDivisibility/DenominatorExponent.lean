@@ -14,11 +14,11 @@ namespace LeanProofs.IPRA.Analysis.RationalPrimeValuation
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_le')
-open LeanProofs.IPRA.Foundations.GapDecision (zabs subst_zabs)
+open LeanProofs.IPRA.IntOrder (zabs subst_zabs)
 open LeanProofs.IPRA.Foundations.SequenceBounds (first_projection_le second_projection_le)
 open FactorVector (subst_val)
 open Primes (prime)
-open RationalSupMetric (numeratorOf denominatorOf subst_denominatorOf subst_numeratorOf)
+open RationalSupMetric (numeratorOf denominatorOf)
 open LeanProofs.IPRA.Signum (sg sg_zero)
 open Valuation (val)
 open ValuationMul (val_zero_of_not_dvd)
@@ -31,11 +31,7 @@ def denominatorExponent (p x : PTm n) : ZT n :=
 
 def supportBound (M : PTm n) := succ (succ (M+M))
 
-@[simp] theorem subst_denominatorExponent {k : ℕ} (σ : Fin n → PTm k) (p x : PTm n) :
-    ZT.subst σ (denominatorExponent p x) =
-      denominatorExponent (Syn.subst σ p) (Syn.subst σ x) := by
-  simp only [denominatorExponent,ZT.subst,subst_val,subst_zabs,numeratorOf,subst_fstT,subst_sndT,subst_denominatorOf,
-    sg,PTm.subst_mul,PTm.subst_succ,PTm.subst_zero,PTm.subst_monus]
+ipra_subst denominatorExponent {k} [ZT.subst, subst_val, ↓subst_zabs, numeratorOf, sg]
 
 ipra_subst supportBound
 

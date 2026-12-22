@@ -23,7 +23,7 @@ open RationalGaussianEmbedding (rational_cross scalarOne)
 open RationalIntegerNormalization (normalize_preserves_value normalize_unit_denominator)
 open RationalNormalForm (denominator_positive absolute_scale_right)
 open LeanProofs.IPRA.AnalyticNumberTheory.ValuationMul (val_zero_of_not_dvd not_dvd_one)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr zabs_scale zabs_neg zabs_ofNat)
+open LeanProofs.IPRA.IntOrder (zabs zabs_congr zabs_scale zabs_neg zabs_ofNat)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime
   (dvd_of_eq' eq_of_dvd' dvd_mul' dvd_trans' gauss coprime_mul gcd_comm_one)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
@@ -106,7 +106,7 @@ private theorem multiple_add (p : PTm n) (u v : ZT n)
 private theorem multiple_mul (p : PTm n) (u v : ZT n)
     (hp : Γ ⊢[PRAAx] p ≐ succ (pred p)) (h : Γ ⊢[PRAAx] multiple p u) :
     Γ ⊢[PRAAx] multiple p (u * v) :=
-  dvd_congr (Foundations.GapDecision.zabs_mul u v).eqSymm (dvd_mul' hp (zabs v) h)
+  dvd_congr (IntOrder.zabs_mul u v).eqSymm (dvd_mul' hp (zabs v) h)
 
 private def cross (a b : ZT n) (A B : PTm n) : ZT n :=
   a * ZT.ofNat B - b * ZT.ofNat A
@@ -118,14 +118,11 @@ def congruent (p x y : PTm n) : Fm PTm n := dvd p (absoluteCrossDifference x y)
 @[simp] private theorem subst_cross {k : ℕ} (σ : Fin n → PTm k) (a b : ZT n) (A B : PTm n) :
     (cross a b A B).subst σ = cross (a.subst σ) (b.subst σ) (Syn.subst σ A) (Syn.subst σ B) := by
   simp only [cross, ZT.subst_sub, ZT.subst_mul, ZT.subst_ofNat]
-@[simp] theorem subst_absoluteCrossDifference {k : ℕ} (σ : Fin n → PTm k) (x y : PTm n) :
-    Syn.subst σ (absoluteCrossDifference x y) = absoluteCrossDifference (Syn.subst σ x) (Syn.subst σ y) := by
-  simp only [absoluteCrossDifference, Foundations.GapDecision.subst_zabs, subst_cross,
-    RationalSupMetric.subst_numeratorOf, RationalSupMetric.subst_denominatorOf]
 
-@[simp] theorem subst_congruent {k : ℕ} (σ : Fin n → PTm k) (p x y : PTm n) :
-    (congruent p x y).subst σ = congruent (Syn.subst σ p) (Syn.subst σ x) (Syn.subst σ y) := by
-  simp only [congruent, AnalyticNumberTheory.FactorVector.subst_dvd, subst_absoluteCrossDifference]
+ipra_subst absoluteCrossDifference {k} [IntOrder.subst_zabs, subst_cross,
+  RationalSupMetric.subst_numeratorOf, RationalSupMetric.subst_denominatorOf]
+
+ipra_subst congruent {k} [dvd]
 
 theorem congruent_QF (p x y : PTm n) : (congruent p x y).QF := by
   simp only [congruent, dvd, Fm.QF]
@@ -156,7 +153,7 @@ private theorem multiple_cancel_right (p D : PTm n) (u : ZT n)
     (hp : Γ ⊢[PRAAx] prime p) (hD : Γ ⊢[PRAAx] neg (dvd p D))
     (h : Γ ⊢[PRAAx] multiple p (u * ZT.ofNat D)) :
     Γ ⊢[PRAAx] multiple p u := by
-  have e := (Foundations.GapDecision.zabs_mul (Γ := Γ) u (ZT.ofNat D)).eqTrans
+  have e := (IntOrder.zabs_mul (Γ := Γ) u (ZT.ofNat D)).eqTrans
     (congrMul (.eqRefl _) (zabs_ofNat D))
   exact .orE (euclid_lemma_at hp (dvd_congr e h)) Prf.hyp0
     (.botE _ (.impE hD.wk Prf.hyp0))
@@ -176,7 +173,7 @@ private theorem represented_congruence (M x y A B : PTm n) (a b : ZT n)
   let X := denominatorOf x
   let Y := denominatorOf y
   let u := cross (numeratorOf x) (numeratorOf y) X Y
-  have e := (Foundations.GapDecision.zabs_mul (Γ := Γ) u (ZT.ofNat (A * B))).eqTrans
+  have e := (IntOrder.zabs_mul (Γ := Γ) u (ZT.ofNat (A * B))).eqTrans
     ((congrMul (.eqRefl _) (zabs_ofNat (A * B))).eqTrans (mul_comm _ _))
   apply gauss hM (coprime_mul hM hA hB)
   refine dvd_congr e (multiple_congr M ?_ (multiple_mul M (cross a b A B) (ZT.ofNat (X * Y)) hM h))

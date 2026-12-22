@@ -24,7 +24,7 @@ open RationalConvexSecants (nonnegative naturalNumerator nonnegative_representat
 open RationalConvexSecantWeights (leftPoint rightPoint modulus)
 open GaussianRationalSyntheticBounds (natCode natCode_represents natCode_nonnegative natCode_add add_monotone)
 open GaussianDescentClockArithmetic (ceiling ceiling_lower)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs)
+open LeanProofs.IPRA.IntOrder (zabs)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk _ t)
@@ -56,7 +56,7 @@ theorem below_absolute (q : PTm n) : Γ ⊢[PRAAx] rationalLE q (absolute q) := 
       ((eq_add_of_le Prf.hyp0).eqSymm.eqTrans ((add_zero _).eqSymm.eqTrans (congrAdd (.eqRefl _) Prf.hyp0.eqSymm)))
       ((congrAdd (.eqRefl _) Prf.hyp0).eqTrans ((add_zero _).eqTrans (eq_add_of_le Prf.hyp0)))
   have e := natEq balance
-  simp only [ZT.toZ_mul,ZT.toZ_ofNat]; simp only [ZT.toZ,zabs,LeanProofs.IPRA.Probability.Variance.ad]
+  simp only [ZT.toZ_mul,ZT.toZ_ofNat]; simp only [ZT.toZ,zabs,LeanProofs.IPRA.Common.ad]
   ipra_simps
   linear_combination 𝔞 D*e
 
@@ -148,10 +148,7 @@ def output (A : PR 3) (D P Q k x : PTm n) : PTm n :=
 def outputF (A : PR 3) : PR 5 := PTm.toPR (output A (var 0) (var 1) (var 2) (var 3) (var 4))
 def run (A : PR 3) (D P Q k x : PTm n) : PTm n := app (outputF A) ![D,P,Q,k,x]
 
-@[simp] theorem subst_absolute {j : ℕ} (σ : Fin n → PTm j) (q : PTm n) :
-    Syn.subst σ (absolute q) = absolute (Syn.subst σ q) := by
-  unfold absolute; rw [RationalCubeMidpoint.subst_fraction, LeanProofs.IPRA.Foundations.GapDecision.subst_zabs,
-    RationalSupMetric.subst_numeratorOf, RationalSupMetric.subst_denominatorOf]
+ipra_subst absolute {j} [↓IntOrder.subst_zabs]
 
 ipra_subst coarseBudget [coarseCeiling, observedBound, naturalNumerator, numeratorOf]
 

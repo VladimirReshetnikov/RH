@@ -43,10 +43,7 @@ ipra_subst cross
 
 ipra_subst upper
 
-@[simp] theorem subst_radius {m : ℕ} (σ : Fin n → PTm m) (a b A B : PTm n) :
-    (radius a b A B).subst σ = radius (Syn.subst σ a) (Syn.subst σ b)
-      (Syn.subst σ A) (Syn.subst σ B) := by
-  simp only [radius, subst_le, PTm.subst_mul, subst_zabs, subst_cross, subst_denominatorOf]
+ipra_subst radius [↓subst_zabs]
 
 theorem denominator_positive (a : PTm n) : Γ ⊢[PRAAx] le one (denominatorOf a) := by
   exact (succ_monus_succ zero _).eqTrans (zero_le _)

@@ -19,7 +19,7 @@ set_option maxHeartbeats 600000
 namespace LeanProofs.IPRA.Analysis.RationalDivision
 
 open_ipra
-open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_ofNat zabs_sq)
+open LeanProofs.IPRA.IntOrder (zabs zabs_ofNat zabs_sq)
 open GaussianRationalSyntheticBounds (natCode subst_natCode natCode_represents)
 open RationalAlgebra
   (add_congr multiply_congr negative_congr add_commutative multiply_commutative add_associative
@@ -31,11 +31,11 @@ open RationalArithmetic (add multiply negative recode represents add_value
 open RationalFiniteSum (canonical_equal)
 open RationalGaussianEmbedding (scalarZero scalarOne scalar_recode_equal
   rational_equal_of_scalar_recode rational_cross)
-open RationalIntegerNormalization (normalize normalize_preserves_value subst_normalize)
+open RationalIntegerNormalization (normalize normalize_preserves_value)
 open RationalNormalForm (normalize_fixed_point normalize_well_formed wellFormed)
 open RationalPrimeValuation (nonzero nonzero_iff_of_rationalEq nonzero_iff_of_representation)
 open RationalRepresentations (represents_self represents_add represents_multiply)
-open RationalSupMetric (numeratorOf denominatorOf subst_numeratorOf subst_denominatorOf)
+open RationalSupMetric (numeratorOf denominatorOf)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -49,12 +49,7 @@ def reciprocal (a : PTm n) : PTm n :=
   normalize (ZT.ofNat (denominatorOf a) * numeratorOf a)
     (succ (pred (zabs (numeratorOf a) * zabs (numeratorOf a))))
 
-@[simp] theorem subst_reciprocal {l : ℕ} (σ : Fin n → PTm l) (a : PTm n) :
-    Syn.subst σ (reciprocal a) = reciprocal (Syn.subst σ a) := by
-  simp only [reciprocal, subst_normalize, ZT.subst_mul, ZT.subst_ofNat, subst_denominatorOf,
-    subst_numeratorOf, PTm.subst_succ, PTm.subst_pred, PTm.subst_mul]
-  rw [LeanProofs.IPRA.Foundations.GapDecision.subst_zabs]
-  simp only [subst_numeratorOf]
+ipra_subst reciprocal {l} [↓IntOrder.subst_zabs]
 
 /-- Rational division `a / b = a * (1 / b)`. -/
 def divide (a b : PTm n) : PTm n := multiply a (reciprocal b)
@@ -64,9 +59,7 @@ ipra_subst divide [subst_multiply, subst_reciprocal]
 /-- Positivity of a rational code: `u.neg < u.pos`. -/
 def positive (a : PTm n) : Fm PTm n := lt (numeratorOf a).neg (numeratorOf a).pos
 
-@[simp] theorem subst_positive {l : ℕ} (σ : Fin n → PTm l) (a : PTm n) :
-    (positive a).subst σ = positive (Syn.subst σ a) := by
-  simp only [positive, subst_lt, RationalSupMetric.numeratorOf, subst_fstT, subst_sndT]
+ipra_subst positive {l} [numeratorOf]
 
 /-! ## Structural congruence and `rationalEq` algebra -/
 
@@ -304,7 +297,7 @@ theorem reciprocal_nonzero_iff (a : PTm n) :
   have rep := nonzero_iff_of_representation (Γ := Γ)
     (Common.one_le_succ (pred (zabs (numeratorOf a) * zabs (numeratorOf a))))
     (normalize_preserves_value (ZT.ofNat (denominatorOf a) * numeratorOf a) _ (Common.one_le_succ _))
-  have eq := Foundations.GapDecision.zabs_scale (Γ := Γ) (denominatorOf a) (numeratorOf a)
+  have eq := IntOrder.zabs_scale (Γ := Γ) (denominatorOf a) (numeratorOf a)
   refine .andI (.impI ?_) (.impI ?_)
   · exact Order.lt_of_mul_lt_mul_left (lt_congr (mul_zero _).eqSymm eq.wk (rep.wk.iffMp Prf.hyp0))
   · exact rep.wk.iffMpr (le_congr (.eqRefl _) eq.wk.eqSymm

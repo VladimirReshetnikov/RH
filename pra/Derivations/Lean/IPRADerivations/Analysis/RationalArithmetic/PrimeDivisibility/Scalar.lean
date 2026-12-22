@@ -19,7 +19,7 @@ namespace LeanProofs.IPRA.Analysis.RationalPrimeDivisibility
 
 open_ipra
 open LeanProofs.IPRA.DiophantineNumberTheory.SignedDivisibility (zabs_neg dvd_zabs_add)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr zabs_mul zabs_ofNat)
+open LeanProofs.IPRA.IntOrder (zabs zabs_congr zabs_mul zabs_ofNat)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime
   (dvd_of_eq' eq_of_dvd' dvd_trans' dvd_add' dvd_sub' dvd_mul' gcd_greatest')
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
@@ -30,7 +30,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.ValuationMul (val_mul val_zero_of_not_
 open LeanProofs.IPRA.AnalyticNumberTheory.ValuationAdd (le_val_of_dvd dvd_of_le_val)
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (pw_dvd_pw)
 open LeanProofs.IPRA.Combinatorics.LegendreDigits (pos_mul')
-open RationalSupMetric (numeratorOf denominatorOf subst_numeratorOf subst_denominatorOf)
+open RationalSupMetric (numeratorOf denominatorOf)
 open RationalNormalForm
   (wellFormed denominator_positive absolute_scale_right subst_wellFormed normalize_well_formed)
 open RationalIntegerNormalization
@@ -48,11 +48,7 @@ local notation "𝔞" t:max => Groth.ι (Q.mk _ t)
 def sDivisible (p k x : PTm n) : Fm PTm n :=
   integral p x ⋏ dvd (pw p k) (zabs (numeratorOf x))
 
-@[simp] theorem subst_sDivisible {l : ℕ} (σ : Fin n → PTm l) (p k x : PTm n) :
-    Fm.subst (sDivisible p k x) σ =
-      sDivisible (Syn.subst σ p) (Syn.subst σ k) (Syn.subst σ x) := by
-  simp only [sDivisible, Fm.subst_and, subst_integral, dvd, Fm.subst_eq, subst_ap2,
-    Foundations.GapDecision.subst_zabs, subst_numeratorOf, PTm.subst_zero]
+ipra_subst sDivisible {l} [dvd, ↓IntOrder.subst_zabs]
 
 theorem sDivisible_QF (p k x : PTm n) : (sDivisible p k x).QF := by
   simp [sDivisible, integral, dvd, neg, Fm.QF]
@@ -150,10 +146,10 @@ theorem sDivisible_add {p k a b : PTm n} (hp : Γ ⊢[PRAAx] prime p)
   have hpPos := pw_pos' (Common.pos_of_two_le hp.andE₁) k
   have hnd := prod_den_not_dvd hp ha.andE₁ hb.andE₁
   have ht1 : Γ ⊢[PRAAx] dvd (pw p k) (zabs (numeratorOf a * ZT.ofNat (denominatorOf b))) :=
-    dvd_congr (Foundations.GapDecision.zabs_mul _ _).eqSymm
+    dvd_congr (IntOrder.zabs_mul _ _).eqSymm
       (dvd_mul' hpPos (zabs (ZT.ofNat (denominatorOf b))) ha.andE₂)
   have ht2 : Γ ⊢[PRAAx] dvd (pw p k) (zabs (numeratorOf b * ZT.ofNat (denominatorOf a))) :=
-    dvd_congr (Foundations.GapDecision.zabs_mul _ _).eqSymm
+    dvd_congr (IntOrder.zabs_mul _ _).eqSymm
       (dvd_mul' hpPos (zabs (ZT.ofNat (denominatorOf a))) hb.andE₂)
   have hnum := dvd_zabs_add hpPos ht1 ht2
   exact sDivisible_of_represents hp (add_guard a b) (product_denominator_positive a b) hnd hnum
@@ -179,7 +175,7 @@ theorem sDivisible_multiply {p j k a b : PTm n} (hp : Γ ⊢[PRAAx] prime p)
   have hpPos := Common.pos_of_two_le hp.andE₁
   have hnd := prod_den_not_dvd hp ha.andE₁ hb.andE₁
   have hdvd : Γ ⊢[PRAAx] dvd (pw p j * pw p k) (zabs (numeratorOf a * numeratorOf b)) := by
-    refine dvd_congr (Foundations.GapDecision.zabs_mul (numeratorOf a) (numeratorOf b)).eqSymm ?_
+    refine dvd_congr (IntOrder.zabs_mul (numeratorOf a) (numeratorOf b)).eqSymm ?_
     exact dvd_mul_mul' (pw_pos' hpPos j) (pw_pos' hpPos k) ha.andE₂ hb.andE₂
   have hk : Γ ⊢[PRAAx] dvd (pw p (j + k)) (zabs (numeratorOf a * numeratorOf b)) :=
     dvd_congr_left (pw_add p j k).eqSymm hdvd

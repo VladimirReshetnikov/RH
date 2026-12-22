@@ -19,7 +19,7 @@ namespace LeanProofs.IPRA.Analysis.RationalNormalForm
 open_ipra
 open LeanProofs.IPRA.Analysis.RationalIntegerNormalization
 open LeanProofs.IPRA.Analysis.RationalSupMetric (numeratorOf denominatorOf rationalCode)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs)
+open LeanProofs.IPRA.IntOrder (zabs)
 open LeanProofs.IPRA.DiophantineNumberTheory
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime
 open LeanProofs.IPRA.AnalyticNumberTheory.Order (gcd_pos_right)
@@ -81,13 +81,8 @@ def wellFormed (c : PTm n) : Fm PTm n :=
 
 @[simp] theorem subst_wellFormed {k : ℕ} (σ : Fin n → PTm k) (c : PTm n) :
     (wellFormed c).subst σ = wellFormed (Syn.subst σ c) := by
-  have hg (u v : PTm n) : Syn.subst σ (gcd u v) = gcd (Syn.subst σ u) (Syn.subst σ v) := by
-    simp only [gcd,subst_ex2,ConciseIPRA.PTm.subst_succ]
-  simp only [wellFormed,Fm.subst_and,Fm.subst_or,Fm.subst_eq,hg,
-    Foundations.GapDecision.subst_zabs,RationalSupMetric.subst_numeratorOf,
-    RationalSupMetric.subst_denominatorOf,rationalCode,subst_pairT,PTm.subst_pred]
-  simp only [RationalSupMetric.numeratorOf,ZT.subst,subst_fstT,subst_sndT,
-    ConciseIPRA.PTm.subst_zero,ConciseIPRA.PTm.subst_succ]
+  simp only [wellFormed, Fm.subst_and, Fm.subst_or, Fm.subst_eq, Gcd.subst_gcd, IntOrder.subst_zabs]
+  simp [rationalCode, numeratorOf, ZT.subst]
 
 theorem code_parts (a : ZT n) (D : PTm n) :
     Γ ⊢[PRAAx] ((numeratorOf (rationalCode a D)).pos ≐ a.pos) ⋏
@@ -136,7 +131,7 @@ theorem absolute_scale_right (a : ZT n) (D : PTm n) :
     rw [ZT.toZ_mul,ZT.toZ_ofNat]
     simp only [ZT.toZ,Q.mk_mul,map_mul]
     ring
-  exact ((Foundations.GapDecision.zabs_congr equal).eqTrans
+  exact ((IntOrder.zabs_congr equal).eqTrans
     (Probability.MedianWeighted.ad_mul D a.pos a.neg)).eqTrans (mul_comm _ _)
 
 /-- The denominator of a reduced code divides every scale satisfying the
@@ -147,7 +142,7 @@ theorem denominator_dvd (c D : PTm n) (a : ZT n) (hc : Γ ⊢[PRAAx] wellFormed 
   have pc := positive_form (denominator_positive (Γ := Γ) c)
   have cp := (gcd_symmetric _ _ (denominator_positive (Γ := Γ) c)).eqSymm.eqTrans hc.andE₂.andE₂
   have cross := (absolute_scale_right (Γ := Γ) a (denominatorOf c)).eqSymm.eqTrans
-    ((Foundations.GapDecision.zabs_congr (ZT.toZ_eq h)).eqTrans (absolute_scale_right _ _))
+    ((IntOrder.zabs_congr (ZT.toZ_eq h)).eqTrans (absolute_scale_right _ _))
   exact gauss pc cp (dvd_congr cross (dvd_of_eq' pc (w := zabs a) (mul_comm _ _)))
 
 theorem normalize_denominator_dvd (a : ZT n) (D : PTm n) (hD : Γ ⊢[PRAAx] le one D) :
@@ -200,7 +195,7 @@ theorem zero_denominator (c : PTm n) (hc : Γ ⊢[PRAAx] wellFormed c)
     (hz : Γ ⊢[PRAAx] ZT.eq (numeratorOf c) (ZT.ofNat zero)) :
     Γ ⊢[PRAAx] denominatorOf c ≐ one := by
   have az : Γ ⊢[PRAAx] zabs (numeratorOf c) ≐ zero :=
-    (Foundations.GapDecision.zabs_congr (ZT.toZ_eq hz)).eqTrans
+    (IntOrder.zabs_congr (ZT.toZ_eq hz)).eqTrans
       ((congrAdd (monus_self zero) (monus_self zero)).eqTrans (zero_add zero))
   have gzero : Γ ⊢[PRAAx] gcd zero (denominatorOf c) ≐ denominatorOf c :=
     (QuarticStep.congrGcd (mul_zero _).eqSymm (.eqRefl _)).eqTrans

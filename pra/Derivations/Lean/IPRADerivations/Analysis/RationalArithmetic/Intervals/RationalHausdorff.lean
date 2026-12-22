@@ -34,7 +34,7 @@ open LeanProofs.IPRA.Foundations.FiniteHausdorff
 open LeanProofs.IPRA.Foundations.FiniteHausdorffImage
   (scaled_maximum_bound weighted_directed_bound scale_maximum)
 open LeanProofs.IPRA.Foundations.DemandClosure (maximum_left maximum_right maximum_le)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr subst_zabs)
+open LeanProofs.IPRA.IntOrder (zabs zabs_congr subst_zabs)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -160,7 +160,7 @@ theorem grid_difference (s t : Side) (S T d i j k : PTm n)
     rationalNumerator_value_congr memberI k, rationalNumerator_value_congr memberJ k] at actual
 
 private theorem abs_scale (c : PTm n) (u : ZT n) : Γ ⊢[PRAAx] zabs (ZT.ofNat c * u) ≐ c * zabs u :=
-  Foundations.GapDecision.zabs_scale c u
+  IntOrder.zabs_scale c u
 
 theorem grid_distance_clears (s t : Side) (S T d i j k : PTm n)
     (hi : Γ ⊢[PRAAx] lt i (length (source s S T))) (hj : Γ ⊢[PRAAx] lt j (length (source t S T)))
@@ -181,12 +181,8 @@ def coordinateRadius (x y k A B : PTm n) : Fm PTm n :=
 def pointRadius (x y d A B : PTm n) : Fm PTm n :=
   .all (lt (var 0) (Syn.shift d) ⟶ coordinateRadius (Syn.shift x) (Syn.shift y) (var 0) (Syn.shift A) (Syn.shift B))
 
-@[simp] theorem subst_coordinateRadius {m : ℕ} (σ : Fin n → PTm m) (x y k A B : PTm n) :
-    (coordinateRadius x y k A B).subst σ = coordinateRadius (Syn.subst σ x) (Syn.subst σ y)
-      (Syn.subst σ k) (Syn.subst σ A) (Syn.subst σ B) := by
-  simp only [coordinateRadius, subst_le, PTm.subst_mul, subst_zabs, subst_crossNumerator, subst_denominatorProduct]
-ipra_subst pointRadius [Fm.subst_all, Fm.subst_imp, subst_lt, subst_coordinateRadius, Syn.subst_var, Syn.up_zero,
-    Syn.up_succ, Syn.subst_shift, Syn.shift_subst]
+ipra_subst coordinateRadius [↓subst_zabs]
+ipra_subst pointRadius
 
 theorem pointRadius_at (x y d A B k : PTm n) (h : Γ ⊢[PRAAx] pointRadius x y d A B) (hk : Γ ⊢[PRAAx] lt k d) :
     Γ ⊢[PRAAx] coordinateRadius x y k A B := by
@@ -297,14 +293,7 @@ def originalCover (s t : Side) (S T d A B : PTm n) : Fm PTm n :=
 def originalClose (S T d A B : PTm n) : Fm PTm n :=
   originalCover .left .right S T d A B ⋏ originalCover .right .left S T d A B
 
-ipra_subst originalHit [Fm.subst_ex, Fm.subst_and, subst_lt, SequenceComposition.subst_length, subst_source,
-    MasterCertificate.subst_entry, subst_pointRadius, Syn.subst_var, Syn.up_zero, Syn.up_succ, Syn.subst_shift,
-    Syn.shift_subst]
-
-ipra_subst originalCover [Fm.subst_all, Fm.subst_imp, subst_lt, SequenceComposition.subst_length, subst_source,
-    subst_originalHit, Syn.subst_var, Syn.up_zero, Syn.up_succ, Syn.subst_shift, Syn.shift_subst]
-
-ipra_subst originalClose
+ipra_subst [originalHit, originalCover, originalClose]
 
 theorem originalCover_at (s t : Side) (S T d A B i : PTm n)
     (h : Γ ⊢[PRAAx] originalCover s t S T d A B) (hi : Γ ⊢[PRAAx] lt i (length (source s S T))) :
@@ -525,11 +514,7 @@ theorem original_code_cover_closed :
 
 def apply5 (f : PR 5) (a b c d e : PTm n) : PTm n := ConciseIPRA.PTm.app f ![a, b, c, d, e]
 
-@[simp] theorem subst_apply5 {m : ℕ} (σ : Fin n → PTm m) (f : PR 5) (a b c d e : PTm n) :
-    Syn.subst σ (apply5 f a b c d e) = apply5 f (Syn.subst σ a) (Syn.subst σ b)
-      (Syn.subst σ c) (Syn.subst σ d) (Syn.subst σ e) := by
-  show ConciseIPRA.PTm.app _ _ = ConciseIPRA.PTm.app _ _
-  congr 1; funext i; fin_cases i <;> rfl
+ipra_subst apply5
 
 def checkerTerm (S T d A B : PTm n) : PTm n :=
   eqb (monus (B * fstT (ap3 codeF S T d)) (A * sndT (ap3 codeF S T d))) zero
