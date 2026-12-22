@@ -13,8 +13,7 @@ Reduce by `g = gcd(q, p)`: `q = g s`, `p = g r`, `gcd(s, r) = 1`, and `r² = D s
 namespace LeanProofs.IPRA.DiophantineNumberTheory.IrrationalSqrt
 
 open_ipra exports
-open LeanProofs.IPRA.Combinatorics.Binomial (pos_mul)
-open LeanProofs.IPRA.Combinatorics.BinomialIdentities (mul_cancel)
+open LeanProofs.IPRA.Common (pos_mul)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -34,7 +33,7 @@ theorem square_of_rational_root {p q D : PTm n} (hq : Γ ⊢[PRAAx] q ≐ succ (
   have hs := pos_of_eq_mul hq eq
   have hc := coprime_quotients (c := p) hq
   -- `r² = D s²`.
-  have e := mul_cancel (pos_mul hg hg) (alg₁ h eq ep)
+  have e := mul_eq_cancel_at (pos_mul hg hg) (alg₁ h eq ep)
   -- `s ∣ r²`, so `s ∣ r`, so `s = 1`.
   have d₁ : Γ ⊢[PRAAx] dvd (quo q (gcd q p)) (quo p (gcd q p) * quo p (gcd q p)) :=
     dvd_of_eq' hs (w := D * quo q (gcd q p)) (by

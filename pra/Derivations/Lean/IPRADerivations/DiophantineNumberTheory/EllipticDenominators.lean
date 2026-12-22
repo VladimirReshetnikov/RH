@@ -26,8 +26,7 @@ open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (eq_of_dvd' dvd_of_eq' dvd_
   gcd_dvd' gcd_greatest' eq_one_of_dvd_one gcd_comm_one coprime_mul coprime_mul_left coprime_mul_right
   dvd_of_sq_dvd_sq)
 open LeanProofs.IPRA.DiophantineNumberTheory.ProjectiveNormalize (norm_unique)
-open LeanProofs.IPRA.Combinatorics.BinomialIdentities (mul_cancel)
-open LeanProofs.IPRA.Combinatorics.Binomial (pos_mul)
+open LeanProofs.IPRA.Common (pos_mul)
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}
 
@@ -75,7 +74,7 @@ theorem sq_cube {q e : PTm k} (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (h : Γ �
       Prf.hyp0
   have x := natEq (eq_of_dvd' hq (dvd_of_sq_dvd_sq hq he (dvd_of_eq' hqq (w := q) h)))
   have dd : Γ ⊢[PRAAx] quo e q * quo e q ≐ q :=
-    mul_cancel hqq (by ipra_lc natEq h - (𝔞 e + 𝔞 q * 𝔞 (quo e q)) * x)
+    mul_eq_cancel_at hqq (by ipra_lc natEq h - (𝔞 e + 𝔞 q * 𝔞 (quo e q)) * x)
   exact .andI dd.eqSymm (by ipra_lc x - 𝔞 (quo e q) * natEq dd)
 
 /-- `thm:denominators`, the arithmetic core: `y² = T/q³` in lowest terms (`c² q³ = T e²`, `gcd(c, e) = 1`),

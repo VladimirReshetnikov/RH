@@ -18,7 +18,7 @@ The strict inequalities come from the square identities of the paper:
 namespace LeanProofs.IPRA.DiophantineNumberTheory.PellNegDescent
 
 open_ipra exports
-open LeanProofs.IPRA.Combinatorics.Binomial (pos_mul)
+open LeanProofs.IPRA.Common (pos_mul)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime
 open LeanProofs.IPRA.DiophantineNumberTheory.PellDescent (lt_of_sq_lt A_pos rr tt residual_norm_balance positive_residual)
 

@@ -25,7 +25,6 @@ namespace LeanProofs.IPRA.DiophantineNumberTheory.SignedLine
 open_ipra exports
 open LeanProofs.IPRA.DiophantineNumberTheory.ProjectiveNormalize (norm_unique)
 open LeanProofs.IPRA.Gcd (congrGcd gcd_zero_right)
-open LeanProofs.IPRA.Combinatorics.BinomialIdentities (mul_cancel)
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}
 
@@ -52,7 +51,7 @@ theorem mag_zero {a b c d : PTm k} (g1 : Γ ⊢[PRAAx] gcd a b ≐ one) (g2 : Γ
 theorem mag_pos_zero {a b c d : PTm k} (g2 : Γ ⊢[PRAAx] gcd c d ≐ one)
     (h : Γ ⊢[PRAAx] a * d ≐ b * c) (ha : Γ ⊢[PRAAx] a ≐ succ (pred a)) (hc : Γ ⊢[PRAAx] c ≐ zero) :
     Γ ⊢[PRAAx] Fm.bot := by
-  have hd : Γ ⊢[PRAAx] d ≐ zero := by refine mul_cancel ha ?_; ipra_lc natEq h + 𝔞 b * natEq hc
+  have hd : Γ ⊢[PRAAx] d ≐ zero := by refine mul_eq_cancel_at ha ?_; ipra_lc natEq h + 𝔞 b * natEq hc
   have g0 := (congrGcd hc hd).eqTrans (gcd_zero_right zero)
   exact succ_ne_zero' _ (g2.eqSymm.eqTrans g0)
 

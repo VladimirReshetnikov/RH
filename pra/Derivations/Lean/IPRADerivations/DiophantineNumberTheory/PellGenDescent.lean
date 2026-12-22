@@ -24,7 +24,7 @@ of `w = y² − (A²K + 1) ≥ 0` (from `y > AK`, `K ≥ 1`):
 namespace LeanProofs.IPRA.DiophantineNumberTheory.PellGenDescent
 
 open_ipra exports
-open LeanProofs.IPRA.Combinatorics.Binomial (pos_mul)
+open LeanProofs.IPRA.Common (pos_mul)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime
 open LeanProofs.IPRA.DiophantineNumberTheory.PellDescent (lt_of_sq_lt A_pos rr tt residual_norm_balance positive_residual)
 

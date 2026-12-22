@@ -1,5 +1,4 @@
 import IPRADerivations.Core.EuclidLemma
-import IPRADerivations.Combinatorics.BinomialIdentities
 
 /-!
 # The two-modulus Chinese remainder theorem

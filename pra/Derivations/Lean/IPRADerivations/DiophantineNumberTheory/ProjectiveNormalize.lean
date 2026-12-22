@@ -25,8 +25,7 @@ then automatic):
 namespace LeanProofs.IPRA.DiophantineNumberTheory.ProjectiveNormalize
 
 open_ipra exports
-open LeanProofs.IPRA.Combinatorics.BinomialIdentities (mul_cancel)
-open LeanProofs.IPRA.Combinatorics.Binomial (pos_mul)
+open LeanProofs.IPRA.Common (pos_mul)
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}
 
@@ -64,7 +63,7 @@ theorem norm_unique {a b c d : PTm k} (ha : Γ ⊢[PRAAx] a ≐ succ (pred a)) (
   have ca : Γ ⊢[PRAAx] dvd c a := gauss hc hcd d2
   have eac : Γ ⊢[PRAAx] a ≐ c := le_antisymm (dvd_le' ha ac hc) (dvd_le' hc ca ha)
   refine Prf.andI eac ?_
-  refine (mul_cancel ha ?_).eqSymm
+  refine (mul_eq_cancel_at ha ?_).eqSymm
   ipra_lc natEq h - 𝔞 b * natEq eac
 
 /-- Proportional vectors have the same normalization. -/
@@ -81,7 +80,7 @@ theorem norm_class {a b c d : PTm k} (ha : Γ ⊢[PRAAx] a ≐ succ (pred a)) (h
   have pC : Γ ⊢[PRAAx] nA c d ≐ succ (pred (nA c d)) := pos_of_eq_mul hc (Prf.andE₁ n2)
   have hgh := pos_mul hg hh
   have prop : Γ ⊢[PRAAx] nA a b * nB c d ≐ nB a b * nA c d := by
-    refine mul_cancel hgh ?_
+    refine mul_eq_cancel_at hgh ?_
     ipra_lc natEq h - 𝔞 a * eD - 𝔞 (gcd c d) * 𝔞 (nB c d) * eA + 𝔞 b * eC + 𝔞 (gcd c d) * 𝔞 (nA c d) * eB
   exact norm_unique pA pC (Prf.andE₂ (Prf.andE₂ n1)) (Prf.andE₂ (Prf.andE₂ n2)) prop
 

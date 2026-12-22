@@ -18,7 +18,7 @@ The inequalities come from exact square identities, as in the paper:
 namespace LeanProofs.IPRA.DiophantineNumberTheory.PellDescent
 
 open_ipra exports
-open LeanProofs.IPRA.Combinatorics.Binomial (pos_mul)
+open LeanProofs.IPRA.Common (pos_mul)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

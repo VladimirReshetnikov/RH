@@ -21,8 +21,7 @@ namespace LeanProofs.IPRA.DiophantineNumberTheory.FermatQuartic
 
 open_ipra exports
 open LeanProofs.IPRA.Algebra.CubeRootTwo (sg sg_zero sg_succ)
-open LeanProofs.IPRA.Combinatorics.Binomial (pos_mul)
-open LeanProofs.IPRA.Combinatorics.BinomialIdentities (mul_cancel)
+open LeanProofs.IPRA.Common (pos_mul)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime
 open LeanProofs.IPRA.DiophantineNumberTheory.Pythagoras (two_pos)
 open LeanProofs.IPRA.DiophantineNumberTheory.QuarticStep
@@ -69,7 +68,7 @@ theorem nonprim_step {x y z c : PTm n} {φ : Fm PTm n} (k : Cont Γ z φ)
   have dz := dvd_of_sq_dvd_sq hG hz (dvd_of_eq' (pos_mul hG hG) hzz)
   have ez := eq_of_dvd' hG dz
   have hz₁ := pos_of_eq_mul hz ez
-  have eq₁ := mul_cancel (pos_mul hG hG) (alg_np₂ hzz ez)
+  have eq₁ := mul_eq_cancel_at (pos_mul hG hG) (alg_np₂ hzz ez)
   exact k.apply (.andI hx₁ (.andI hy₁ eq₁)) (le_of_eq_add (alg_lt ez hg2 hz₁))
 
 /-! ## The step for every solution -/

@@ -19,8 +19,7 @@ to the continuation under the hypotheses of its case.
 namespace LeanProofs.IPRA.DiophantineNumberTheory.QuarticStep
 
 open_ipra exports
-open LeanProofs.IPRA.Combinatorics.Binomial (pos_mul)
-open LeanProofs.IPRA.Combinatorics.BinomialIdentities (mul_cancel)
+open LeanProofs.IPRA.Common (pos_mul)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime
 open LeanProofs.IPRA.DiophantineNumberTheory.Pythagoras
 
@@ -77,7 +76,7 @@ theorem odd_sq_sum {p q c a b : PTm n} (φ : Fm PTm n) (hp : Γ ⊢[PRAAx] p ≐
   refine .orE (even_or_odd c) ?_ ?_
   · -- `4c'² = 2(2K + 1)`, so `2c'² = 2K + 1`.
     refine even_ne_odd _ (k := half c * half c) (m := a * a + a + b * b + b) ?_
-    refine mul_cancel two_pos.wk ?_
+    refine mul_eq_cancel_at two_pos.wk ?_
     refine withEq e.wk fun h₁ => withEq Prf.hyp0 fun h₂ => ?_
     apply deriveNat; ipra_simps; rw [h₂] at h₁; linear_combination h₁
   · refine even_ne_odd _ (k := two * (a * a + a + b * b + b) + one)
@@ -171,7 +170,7 @@ theorem step_B {x z M N y' : PTm n} {φ : Fm PTm n} (k : Cont Γ z φ)
   have hN' := pos_of_eq_mul hN.wk hNe
   have sq : ((N ≐ two * half N) :: Γ) ⊢[PRAAx] N * N ≐ (two * half N) * (two * half N) := congrMul hNe hNe
   have eY : ((N ≐ two * half N) :: Γ) ⊢[PRAAx] M * half N ≐ y' * y' := by
-    refine mul_cancel two_pos.wk ?_
+    refine mul_eq_cancel_at two_pos.wk ?_
     ipra_lc -natEq (e₂.wk (ψ := N ≐ two * half N)) - Groth.ι (IPRA.Q.mk _ M) * natEq hNe
   exact step_C (k.wk _) hx.wk hM.wk hN' ((congrAdd (.eqRefl _) sq).eqSymm.eqTrans e₁.wk) eY
     (e₃.wk.eqTrans (congrAdd (.eqRefl _) sq)) ((congrGcd (.eqRefl _) hNe).eqSymm.eqTrans e₄.wk)

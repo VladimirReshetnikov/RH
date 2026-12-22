@@ -17,8 +17,7 @@ Let `A, H ≥ 1`, `B = 2H`, `A² + B² = C²` and `gcd(A, B) = 1`. Then `A = 2a 
 namespace LeanProofs.IPRA.DiophantineNumberTheory.Pythagoras
 
 open_ipra exports
-open LeanProofs.IPRA.Combinatorics.Binomial (pos_mul)
-open LeanProofs.IPRA.Combinatorics.BinomialIdentities (mul_cancel)
+open LeanProofs.IPRA.Common (pos_mul)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -86,7 +85,7 @@ theorem pyth_at {A H C : PTm n} (hA : Γ ⊢[PRAAx] A ≐ succ (pred A)) (hH : �
   have hV : Γ ⊢[PRAAx] pV A C ≐ succ (pred (pV A C)) := Common.succ_pos _
   have hU : Γ ⊢[PRAAx] pU A C ≐ succ (pred (pU A C)) :=
     eq_succ_pred (y := half C + half A) (by ipra_ring)
-  have eUV := mul_cancel (pos_mul two_pos two_pos) (alg_UV hE oddA oddC ec)
+  have eUV := mul_eq_cancel_at (pos_mul two_pos two_pos) (alg_UV hE oddA oddC ec)
   have AUV : Γ ⊢[PRAAx] A + pV A C ≐ pU A C := by
     refine withEq oddA fun e₁ => withEq ec fun e₂ => ?_
     apply deriveNat; ipra_simps; rw [e₁, e₂]; ring
