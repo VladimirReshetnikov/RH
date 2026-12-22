@@ -159,10 +159,10 @@ and [rounding to integers](../Analysis/RationalArithmetic/Grids/GaussianRational
 For a nonincreasing sequence of zeros and ones,
 [`antitone_bool_sum_prefix`](AntitoneBits.lean) proves that its sum `r` is the
 cutoff. All entries before `r` are one and all remaining entries are zero.
-The induction needs just one comparison when the next bit is one. If the
-cutoff were earlier, the zero at the cutoff would contradict monotonicity.
-The [Smith decomposition application](../Analysis/LinearAlgebra/Local/RationalLocalExceptional.lean)
-uses this to identify the retained columns.
+Bounded search locates the first zero, with the upper bound as the default.
+The lemma `sum_of_prefix` splits the sum there. The [Smith decomposition](../Analysis/LinearAlgebra/Local/RationalLocalExceptional.lean)
+uses the cutoff to identify the retained columns. The dyadic power weights
+use `sum_threshold`, which specializes the same result at a single index.
 
 ## Deriving bounded syntax
 

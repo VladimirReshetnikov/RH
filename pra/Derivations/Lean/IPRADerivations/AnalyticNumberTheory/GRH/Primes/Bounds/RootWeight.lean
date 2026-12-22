@@ -1,7 +1,7 @@
 import IPRADerivations.Core.Powers
 import IPRADerivations.Core.SumOrder
 import IPRADerivations.Core.CommonLemmas
-import IPRADerivations.Core.Search
+import IPRADerivations.Foundations.AntitoneBits
 import IPRADerivations.Core.SumSplit
 import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Core.LogicTactics
@@ -20,9 +20,8 @@ as `Core/Pairing` defines `isqrt`:
 The body `rwB` reads its parameter from one nested pair `⟨b, ⟨A, T⟩⟩` (`rwPack`), with
 `A = n^a` and `T = 2^(kb)`; the comparison bit is `rwLe x y = 1 ∸ (x ∸ y)`.
 
-* `sum_threshold`: the sum `t = Σ_{j<M} P(j)` of a 0/1 body that is antitone in `j`
-  (`AntitoneBits`) satisfies `t ≤ M`, `P(j) = 1` for `j < t`, and `t < M → P(t) = 0`
-  (split at the first zero supplied by `Core/Search`);
+The threshold rules come from `Foundations/AntitoneBits`.
+
 * `rw_spec_le`: `w^b n^a ≤ 2^(kb)` for `1 ≤ b`;
 * `rw_le`: `w ≤ 2^k`; `rw_spec_gt`: `w < 2^k → 2^(kb) < (w + 1)^b n^a`;
 * `rw_one`: `rootWeight k a b 1 = 2^k`;
@@ -42,70 +41,6 @@ open LeanProofs.IPRA.PTm (monus pred)
 open LeanProofs.ConciseIPRA.Syn (var)
 
 variable {d : Nat} {Γ : List (Fm PTm d)}
-
-/-! ## Counting an antitone 0/1 body -/
-
-/-- A body whose values are bits and decrease in the index, in rule form (every context, every
-parameter). -/
-structure AntitoneBits (f : PTm 2) : Prop where
-  bit : ∀ {m : ℕ} {Δ : List (Fm PTm m)} (j y : PTm m),
-    (Δ ⊢[PRAAx] (inst2 f j y ≐ zero) ⋎ (inst2 f j y ≐ one))
-  anti : ∀ {m : ℕ} {Δ : List (Fm PTm m)} {i j : PTm m} (y : PTm m),
-    (Δ ⊢[PRAAx] le i j) → (Δ ⊢[PRAAx] le (inst2 f j y) (inst2 f i y))
-
-private theorem first_zero_one (f : PTm 2) (hf : AntitoneBits f) {M j x : PTm d}
-    (hj : Γ ⊢[PRAAx] lt j (Search.mu f M x)) : Γ ⊢[PRAAx] inst2 f j x ≐ one :=
-  .orE (hf.bit j x) (.botE _ (.impE (Search.search_minimal hj).wk Prf.hyp0)) Prf.hyp0
-
-/-- The sum is the length of its initial block of ones. -/
-private theorem sum_eq_first_zero (f : PTm 2) (hf : AntitoneBits f) (M x : PTm d) :
-    Γ ⊢[PRAAx] ap2 (sumF f) M x ≐ Search.mu f M x := by
-  let T := Search.mu f M x
-  let R := monus M T
-  have s := Search.search_spec (Γ := Γ) (f := f) M T x
-  have prefixSum : Γ ⊢[PRAAx] ap2 (sumF f) T x ≐ T := by
-    refine (sum_congr_bounded f (one : PTm 2) x x T ?_).eqTrans (sum_one_body T x)
-    ipra_enter [hj] using [T, Search.mu, subst_ap2]
-    simpa only [inst2, one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using first_zero_one f hf hj
-  ipra_rcases lt_or_eq_of_le s.andE₁ as hlt | heq with [s, prefixSum]
-  · let Δ := lt T M :: Γ
-    have atZero : Δ ⊢[PRAAx] inst2 f T x ≐ zero := .impE s.andE₂.andE₁ hlt
-    have shiftedZero : Δ.map Fm.shift ⊢[PRAAx] inst2 f (Syn.shift T) (Syn.shift x) ≐ zero := by
-      simpa only [Syn.shift, subst_inst2, ConciseIPRA.PTm.subst_zero] using Order.shift_eq atZero
-    have suffixSum : Δ ⊢[PRAAx] ap2 (sumF (offB f)) R (pairT T x) ≐ zero := by
-      refine sum_zero_of_all (offB f) (pairT T x) (.allI ?_) R
-      simp only [Syn.shift, subst_pairT]
-      exact (inst2_offB_pair f _ _ _).eqTrans
-        (le_antisymm (le_congr (.eqRefl _) shiftedZero (hf.anti _ (le_add_right _ _))) (zero_le _))
-    refine (congrAp2 (sumF f) (eq_add_of_le s.andE₁) (.eqRefl x)).eqTrans ?_
-    ipra_rw [sum_split f T R x, prefixSum, suffixSum, add_zero]
-  · exact (congrAp2 (sumF f) heq.eqSymm (.eqRefl x)).eqTrans prefixSum
-
-/-- The threshold count: for `t = Σ_{j<M} f(j, x)` with an antitone 0/1 body, `t ≤ M`, every term
-below `t` is `1`, and the term at `t` is `0` when `t < M`. -/
-theorem sum_threshold (f : PTm 2) (hf : AntitoneBits f) (M j x : PTm d) :
-    Γ ⊢[PRAAx] le (ap2 (sumF f) M x) M ⋏
-      ((lt j (ap2 (sumF f) M x) ⟶ (inst2 f j x ≐ one)) ⋏
-        (lt (ap2 (sumF f) M x) M ⟶ (inst2 f (ap2 (sumF f) M x) x ≐ zero))) := by
-  have h := sum_eq_first_zero (Γ := Γ) f hf M x
-  have s := Search.search_spec (Γ := Γ) (f := f) M j x
-  refine .andI (le_congr h.eqSymm (.eqRefl _) s.andE₁) (.andI (.impI ?_) (.impI ?_))
-  · exact first_zero_one f hf (lt_congr (.eqRefl _) h.wk Prf.hyp0)
-  · exact (congrInst2 f h.wk (.eqRefl _)).eqTrans
-      (.impE s.andE₂.andE₁.wk (lt_congr h.wk (.eqRefl _) Prf.hyp0))
-
-theorem sum_threshold_le (f : PTm 2) (hf : AntitoneBits f) (M x : PTm d) :
-    Γ ⊢[PRAAx] le (ap2 (sumF f) M x) M :=
-  .andE₁ (sum_threshold f hf M M x)
-
-theorem sum_threshold_below (f : PTm 2) (hf : AntitoneBits f) (M x : PTm d) {j : PTm d}
-    (hj : Γ ⊢[PRAAx] lt j (ap2 (sumF f) M x)) : Γ ⊢[PRAAx] inst2 f j x ≐ one :=
-  .impE (.andE₁ (.andE₂ (sum_threshold f hf M j x))) hj
-
-theorem sum_threshold_at (f : PTm 2) (hf : AntitoneBits f) (M x : PTm d)
-    (h : Γ ⊢[PRAAx] lt (ap2 (sumF f) M x) M) :
-    Γ ⊢[PRAAx] inst2 f (ap2 (sumF f) M x) x ≐ zero :=
-  .impE (.andE₂ (.andE₂ (sum_threshold f hf M M x))) h
 
 /-! ## The comparison bit -/
 

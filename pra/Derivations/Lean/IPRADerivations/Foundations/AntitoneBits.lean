@@ -1,26 +1,27 @@
 import IPRADerivations.Core.Header
-import IPRADerivations.Core.BoundedSums
+import IPRADerivations.Core.InductionSubstitution
 import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.Search
 import IPRADerivations.Core.RewriteTactics
-import IPRADerivations.Core.SpecializeTactic
 import IPRADerivations.Core.SubstCommand
-import IPRADerivations.Foundations.BoundedInductTactic
+import IPRADerivations.Core.SumOrder
+import IPRADerivations.Core.SumSplit
 
 /-!
 # Counting an initial segment of ones
 
-The sum of a decreasing sequence of bits is its cutoff. This applies, for
-example, to the column selection test in a Smith decomposition.
+Bounded search gives the index of the first zero, or the upper bound
+if the body never vanishes. Antitonicity makes the entire suffix zero,
+so this index is also the sum. Applications include column selection
+in Smith decomposition and dyadic approximation of rational powers.
 -/
 
 set_option autoImplicit false
-set_option linter.unusedSimpArgs false
 
 namespace LeanProofs.IPRA.Foundations.AntitoneBits
 
 open_ipra
 open LeanProofs.IPRA.InductTactics (subst_var_succ)
-open LeanProofs.IPRA (one inst2 subst_inst2 sumF sum_zero sum_succ')
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -30,42 +31,33 @@ private def sharpPrefix (f : PTm 2) (x k r : PTm n) : Fm PTm n :=
     .all (lt (var 0) (Syn.shift k) ⟶ le (Syn.shift r) (var 0) ⟶
       inst2 f (var 0) (Syn.shift x) ≐ zero)
 
-ipra_subst sharpPrefix [BoundedFormulas.subst_up_shift', one]
+ipra_subst sharpPrefix [one]
 
-private theorem sharpPrefix_step (f : PTm 2) (x k r : PTm n)
-    (h : Γ ⊢[PRAAx] sharpPrefix f x k r)
-    (bit : Γ ⊢[PRAAx] inst2 f k x ≐ zero ⋎ inst2 f k x ≐ one)
-    (down : Γ ⊢[PRAAx] le (inst2 f k x) (inst2 f r x)) :
-    Γ ⊢[PRAAx] sharpPrefix f x (succ k) (r + inst2 f k x) := by
-  ipra_cases bit as [hz, ho] with [h, down]
-  · ipra_rw [hz, add_zero r] using [subst_sharpPrefix]
-    unfold sharpPrefix
-    refine .andI (le_trans h.andE₁ (le_succ_self k)) (.andI h.andE₂.andE₁ ?_)
-    ipra_enter [hi, lower] with [hz, h] using [subst_sharpPrefix]
-    ipra_cases (Order.lt_succ_cases hi) as [old, last] with [hz, h, lower]
-    · ipra_elim h.andE₂.andE₂ at (var 0) with [old, lower]
-    · ipra_rw [last]
-      exact hz
-  · -- A one at k rules out an earlier zero at the cutoff r.
-    have full : (inst2 f k x ≐ one) :: Γ ⊢[PRAAx] r ≐ k := by
-      ipra_cases (lt_or_eq_of_le h.andE₁) as [before, eq] with [h, ho, down]
-      · have off : lt r k :: (inst2 f k x ≐ one) :: Γ ⊢[PRAAx] inst2 f r x ≐ zero := by
-          ipra_elim h.andE₂.andE₂ at r with [before, le_refl r]
-        exact lt_irrefl zero _ (le_congr ho off down)
-      · exact eq
-    ipra_rw [(congrAdd full ho).eqTrans (succ_eq_add_one k).eqSymm] using [subst_sharpPrefix]
-    unfold sharpPrefix
-    refine .andI (le_refl _) (.andI ?_ ?_)
-    · ipra_enter [hi] with [ho, full, h] using [subst_sharpPrefix]
-      ipra_cases (Order.lt_succ_cases hi) as [old, last] with [ho, full, h]
-      · ipra_elim h.andE₂.andE₁ at (var 0) with [lt_congr (.eqRefl _) full.eqSymm old]
-      · ipra_rw [last]
-        exact ho
-    · ipra_enter [hi, lower]
-      exact lt_irrefl _ _ (lt_of_lt_of_le hi lower)
+/-- A sum with ones below `t` and zeros from `t` to `m` counts exactly `t` terms. -/
+theorem sum_of_prefix (f : PTm 2) {m x t : PTm n} (cap : Γ ⊢[PRAAx] le t m)
+    (first : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift t) ⟶ inst2 f (var 0) (Syn.shift x) ≐ one))
+    (rest : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m) ⟶ le (Syn.shift t) (var 0) ⟶
+      inst2 f (var 0) (Syn.shift x) ≐ zero)) :
+    Γ ⊢[PRAAx] ap2 (sumF f) m x ≐ t := by
+  have prefixSum : Γ ⊢[PRAAx] ap2 (sumF f) t x ≐ t :=
+    (sum_congr_bounded f (one : PTm 2) x x t (by simpa [inst2] using first)).eqTrans (sum_one_body t x)
+  have split := eq_add_of_le cap
+  refine (congrAp2 (sumF f) split (.eqRefl x)).eqTrans ((sum_split f _ _ x).eqTrans
+    ((congrAdd prefixSum ?_).eqTrans (add_zero _)))
+  refine sum_zero_of_bounded _ _ _ (.allI (.impI ?_))
+  rw [show Syn.shift (pairT t x) = pairT (Syn.shift t) (Syn.shift x) by simp [Syn.shift]]
+  refine (inst2_offB_pair f _ _ _).eqTrans ?_
+  ipra_scope i _ Δ
+  have cutoff : Γ.map Fm.shift ⊢[PRAAx]
+      Syn.shift m ≐ Syn.shift t + Syn.shift (monus m t) := by
+    simpa only [Syn.shift, PTm.subst_add] using Order.shift_eq split
+  have hi : Δ ⊢[PRAAx] lt (Syn.shift t + i) (Syn.shift m) :=
+    le_congr (add_succ _ _) cutoff.wk.eqSymm (add_le_add_left _ Prf.hyp0)
+  ipra_elim (rest.shift.wk : Δ ⊢[PRAAx] _) at (Syn.shift t + i)
+    with [hi, le_add_right (Syn.shift t) i]
+    using [Fm.shift, Syn.subst_up_shift, subst_var_succ]
 
-/-- Summing a `{0, 1}`-valued antitone bounded predicate computes a sharp cutoff prefix `r ≤ m`:
-every `j < r` evaluates to `1`, and every `j` with `r ≤ j < m` evaluates to `0`. -/
+/-- The sum of a decreasing sequence of bits is its cutoff. -/
 theorem antitone_bool_sum_prefix (f : PTm 2) (m x : PTm n)
     (h01 : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m) ⟶
       (inst2 f (var 0) (Syn.shift x) ≐ zero ⋎ inst2 f (var 0) (Syn.shift x) ≐ one)))
@@ -80,24 +72,76 @@ theorem antitone_bool_sum_prefix (f : PTm 2) (m x : PTm n)
       .all (lt (var 0) (Syn.shift m) ⟶ le (Syn.shift r) (var 0) ⟶
         inst2 f (var 0) (Syn.shift x) ≐ zero) := by
   intro r
+  let t := Search.mu f m x
+  have cap : Γ ⊢[PRAAx] le t m := (Search.search_spec (f := f) m t x).andE₁
+  have first : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift t) ⟶
+      inst2 f (var 0) (Syn.shift x) ≐ one) := by
+    ipra_enter [hi] with [cap] using [t, Search.mu, subst_ap2]
+    exact .orE (h01.allOpen.wk.impE (lt_of_lt_of_le hi cap))
+      (.botE _ (.impE (Search.search_minimal hi).wk Prf.hyp0)) Prf.hyp0
+  have rest : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m) ⟶ le (Syn.shift t) (var 0) ⟶
+      inst2 f (var 0) (Syn.shift x) ≐ zero) := by
+    ipra_enter [hi, lower] using [t, Search.mu, subst_ap2]
+    ipra_scope _ _ Δ
+    let u := Search.mu f (Syn.shift m) (Syn.shift x)
+    have hit : Δ ⊢[PRAAx] lt u (Syn.shift m) := lt_of_le_of_lt lower hi
+    have off : Δ ⊢[PRAAx] inst2 f u (Syn.shift x) ≐ zero :=
+      (Search.search_spec (f := f) (Syn.shift m) u (Syn.shift x)).andE₂.andE₁.impE hit
+    refine le_antisymm (le_congr (.eqRefl _) off ?_) (zero_le _)
+    ipra_elim (hanti.shift.wk.wk : Δ ⊢[PRAAx] _) at u with [hit] using [Fm.shift, Syn.subst_up_shift, subst_var_succ]
+      at (var 0) with [hi, lower] using [subst_var_succ]
   change Γ ⊢[PRAAx] sharpPrefix f x m (ap2 (sumF f) m x)
-  ipra_binduct_upto m using [subst_sharpPrefix, subst_ap2]
-  · ipra_rw [sum_zero f x] using [subst_sharpPrefix]
-    unfold sharpPrefix
-    refine .andI (le_refl _) (.andI ?_ ?_)
-    · ipra_enter [hi]
-      exact lt_zero_absurd _ hi
-    · ipra_enter [hi]
-      exact lt_zero_absurd _ hi
-  · ipra_step [ih, hk]
-    ipra_scope k _ Δ shifting [x]
-    ipra_rw [sum_succ' f k x'] using [subst_sharpPrefix]
-    refine sharpPrefix_step f x' k _ ih (h01.allOpen.wk.wk.impE hk) ?_
-    have earlier := lt_of_le_of_lt ih.andE₁ hk
-    ipra_specialize (hanti.shift.wk.wk : Δ ⊢[PRAAx] _) at (ap2 (sumF f) k x') as row
-      with [earlier] using [Fm.shift, BoundedFormulas.subst_up_shift', subst_var_succ]
-    ipra_elim row at k with [hk, ih.andE₁] using [subst_var_succ]
+  ipra_rw [sum_of_prefix f cap first rest] using [subst_sharpPrefix]
+  exact .andI cap (.andI first rest)
 
 #print axioms antitone_bool_sum_prefix
 
 end LeanProofs.IPRA.Foundations.AntitoneBits
+
+/-! ## Pointwise consequences for a bit rule in every context
+
+These names retain the namespace of the original dyadic-weight application.
+-/
+
+namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH
+
+open_ipra
+
+variable {d : Nat} {Γ : List (Fm PTm d)}
+
+/-- A body whose values are bits and decrease in the index, in rule form (every context, every
+parameter). -/
+structure AntitoneBits (f : PTm 2) : Prop where
+  bit : ∀ {m : ℕ} {Δ : List (Fm PTm m)} (j y : PTm m),
+    (Δ ⊢[PRAAx] (inst2 f j y ≐ zero) ⋎ (inst2 f j y ≐ one))
+  anti : ∀ {m : ℕ} {Δ : List (Fm PTm m)} {i j : PTm m} (y : PTm m),
+    (Δ ⊢[PRAAx] le i j) → (Δ ⊢[PRAAx] le (inst2 f j y) (inst2 f i y))
+
+/-- For an antitone bit sequence, the sum `t` is at most `M`. Each term below `t` is one,
+and the term at `t` is zero if `t < M`. -/
+theorem sum_threshold (f : PTm 2) (hf : AntitoneBits f) (M j x : PTm d) :
+    Γ ⊢[PRAAx] le (ap2 (sumF f) M x) M ⋏
+      ((lt j (ap2 (sumF f) M x) ⟶ (inst2 f j x ≐ one)) ⋏
+        (lt (ap2 (sumF f) M x) M ⟶ (inst2 f (ap2 (sumF f) M x) x ≐ zero))) := by
+  have cut := Foundations.AntitoneBits.antitone_bool_sum_prefix (Γ := Γ) f M x
+    (.allI (.impI (hf.bit _ _))) (.allI (.impI (.allI (.impI (.impI (hf.anti _ Prf.hyp0))))))
+  refine .andI cut.andE₁ (.andI ?_ ?_)
+  · ipra_enter [hj] with [cut]
+    ipra_elim cut.andE₂.andE₁ at j with [hj]
+  · ipra_enter [ht] with [cut]
+    ipra_elim cut.andE₂.andE₂ at (ap2 (sumF f) M x) with [ht, le_refl (ap2 (sumF f) M x)]
+
+theorem sum_threshold_le (f : PTm 2) (hf : AntitoneBits f) (M x : PTm d) :
+    Γ ⊢[PRAAx] le (ap2 (sumF f) M x) M :=
+  .andE₁ (sum_threshold f hf M M x)
+
+theorem sum_threshold_below (f : PTm 2) (hf : AntitoneBits f) (M x : PTm d) {j : PTm d}
+    (hj : Γ ⊢[PRAAx] lt j (ap2 (sumF f) M x)) : Γ ⊢[PRAAx] inst2 f j x ≐ one :=
+  .impE (.andE₁ (.andE₂ (sum_threshold f hf M j x))) hj
+
+theorem sum_threshold_at (f : PTm 2) (hf : AntitoneBits f) (M x : PTm d)
+    (h : Γ ⊢[PRAAx] lt (ap2 (sumF f) M x) M) :
+    Γ ⊢[PRAAx] inst2 f (ap2 (sumF f) M x) x ≐ zero :=
+  .impE (.andE₂ (.andE₂ (sum_threshold f hf M M x))) h
+
+end LeanProofs.IPRA.AnalyticNumberTheory.GRH
