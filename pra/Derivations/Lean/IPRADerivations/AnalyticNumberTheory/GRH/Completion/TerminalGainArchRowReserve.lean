@@ -23,8 +23,6 @@ open PrimeRemainderPlaceWeights (offWeight split_weight_bounds)
 open TerminalGainCofinalSource (data)
 open private log_lower from
   IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGainArchLoss
-open private reflect_power from
-  IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGainArchLevelUpper
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -38,9 +36,7 @@ private theorem size (x m r k : PTm n)
     Γ ⊢[PRAAx] le m x ⋏ le (finalRank k m r*(pw r (num 8)*pw r (num 8))) (pw x (num 124)) := by
   have x₂ : Γ ⊢[PRAAx] le two x := le_trans (by ipra_le!) hx
   have x₁ := le_trans Common.one_le_two x₂
-  have square := le_congr (Common.pw_two m).eqSymm (Common.pw_two x).eqSymm
-    (le_trans hm (mul_le_mul_right x hx))
-  have mCap := reflect_power m x two x₁ Common.one_le_two square
+  have mCap := Common.le_of_sq_le (le_trans hm (mul_le_mul_right x hx))
   have three : Γ ⊢[PRAAx] le (num 3) (pw x two) :=
     le_trans (show Γ ⊢[PRAAx] le (num 3) (num 4) by ipra_le!)
       (le_congr (pw_numeral 2 2) (.eqRefl _) (pw_le_pw two x₂))

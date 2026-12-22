@@ -23,15 +23,13 @@ open TerminalGainSelectedCount (members)
 open TerminalGainClassFold (unitRows)
 open BehrendSelectedOriginalPlaces (selectedPlaces selected_place_member selected_places_distinct)
 open BehrendOriginalPlaces (q1 placeList placeGenerator coefficient radix l0)
-open BehrendShellScale (side)
+open BehrendShellScale (subst_side)
 open BehrendShellPlaces (places)
 open BehrendShellExponents (exponents indices)
 open BehrendDigitShell (shellCount shellRadius)
 open FiniteLargestFiber (classList selectedClass)
 open private leastExponent from
   IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderAdmissibleRanks
-open private firstOutside parameters from
-  IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.BehrendShellScale
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -46,7 +44,7 @@ private theorem subst_selectedPlaces {m : ℕ} (σ : Fin n → PTm m) (N W q s :
   simp only [selectedPlaces,placeList,places,exponents,indices,radix,placeGenerator,coefficient,l0,q1,
     shellCount,shellRadius,classList,selectedClass,Foundations.FilteredEnumerationCode.list,
     Foundations.FilteredEnumerationCode.data,Foundations.FilteredEnumerationCode.subst_count,FiniteLargestFiber.subst_count,subst_sequence,
-    side,firstOutside,parameters,placePeriodExponent,leastExponent,Search.mu,PTm.subst_pred,pw,
+    subst_side,placePeriodExponent,leastExponent,Search.mu,pw,
     subst_ap2,subst_pairT,PTm.subst_succ,PTm.subst_zero,PTm.subst_mul,PTm.subst_add,num,two,one]
 
 private theorem subst_q1 {m : ℕ} (σ : Fin n → PTm m) (q s : PTm n) :

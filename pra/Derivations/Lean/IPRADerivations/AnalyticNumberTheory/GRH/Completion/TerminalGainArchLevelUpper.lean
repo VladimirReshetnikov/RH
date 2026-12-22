@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.PowerTactics
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGainArchCofinal
 
 /-! The same exceptional prime is bounded above by the 25m-th
@@ -25,17 +26,8 @@ open PrimeRemainderPairedSourceConfiguration (Inputs)
 open PrimeRemainderPlaceWeights (offWeight)
 open PrincipalLevelComputedNorm (normData principalProduct principal_product_bounds)
 open PrincipalLevelModulus (progressionModulus)
-open private successor_power_strict from
-  IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.BehrendShellScale
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem reflect_power (a b e : PTm n)
-    (hb : Γ ⊢[PRAAx] le one b) (he : Γ ⊢[PRAAx] le one e)
-    (h : Γ ⊢[PRAAx] le (pw a e) (pw b e)) : Γ ⊢[PRAAx] le a b := by
-  ipra_cases (lt_or_le b a) as [excess,ordered] with [hb,he,h]
-  · exact le_lt_absurd _ h (lt_of_lt_of_le (successor_power_strict b e hb he) (pw_le_pw e excess))
-  · exact ordered
 
 private theorem from_window (m b U V E p R : PTm n)
     (hm : Γ ⊢[PRAAx] le one m) (hb : Γ ⊢[PRAAx] le one b)
@@ -52,7 +44,7 @@ private theorem from_window (m b U V E p R : PTm n)
   have rew : Γ ⊢[PRAAx] (V*pw B E)*pw R E ≐ V*pw (B*R) E :=
     (mul_assoc _ _ _).eqTrans (congrMul (.eqRefl V) (pw_mul_bases B R E).eqSymm)
   have h := le_trans window (le_congr (.eqRefl _) rew (mul_le_mul_right (pw R E) cap))
-  exact reflect_power p _ E (pw_one_le hb _) hE
+  exact PowerTactics.pt_le_of_pw_le_pw hE
     (Common.mul_cancel_le hV (le_trans h (mul_le_mul_left V (pw_le_pw E product))))
 
 variable {Δ : List (Fm PTm 1)}

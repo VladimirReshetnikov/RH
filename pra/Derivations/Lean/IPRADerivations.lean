@@ -120,6 +120,7 @@ import IPRADerivations.Combinatorics.Behrend.BehrendDigitShell
 import IPRADerivations.Combinatorics.Behrend.BehrendPlaceCongruence
 import IPRADerivations.Combinatorics.Behrend.BehrendShellExponents
 import IPRADerivations.Combinatorics.Behrend.BehrendShellPlaces
+import IPRADerivations.Combinatorics.Behrend.BehrendShellScale
 import IPRADerivations.Combinatorics.Behrend.BehrendShellSparsity
 import IPRADerivations.Combinatorics.Behrend.BehrendSignedPlaceRatio
 import IPRADerivations.Combinatorics.Behrend.WeightedDigitSphere
@@ -14861,7 +14862,6 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.BehrendOrigina
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.BehrendOddSparsePlaces
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.BehrendSparsePlaces
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.BehrendOriginalPlaces
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.BehrendShellScale
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.BehrendSelectedOriginalPlaces
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.DyadicPolynomialBound
 import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianFiniteSumSquaredNorm

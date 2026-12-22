@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **510 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
+This directory contains **511 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
 
 ## Main themes
 
@@ -183,6 +183,11 @@ Group the `H^N` vectors with `N` digits below `H` by squared length.
 [Bounded search](../Foundations/FiniteLargestFiber.lean) selects a
 [shell](Behrend/BehrendDigitShell.lean) of size `C` with
 `H^N ≤ N H² C` for positive `H` and `N`.
+For `W ≤ P ≤ W^N` and `(2ℓ)^N ≤ W` with `ℓ ≥ 1`,
+[choose the largest side](Behrend/BehrendShellScale.lean) with `H^N W ≤ P`.
+Since `2ℓ H ≤ W` and `H+1 ≤ 3H/2` for `H ≥ 2`, the estimate
+`3N·3^N ≤ 4·4^N` gives `3ℓ P ≤ W^4 C`. The case `H = 1` follows
+directly from the radix bound.
 
 Encode its points in radix `L H`. For positive weights `a,b` with
 `a+b ≤ L`, [packing without carries](Behrend/WeightedDigitSphere.lean)
@@ -199,7 +204,7 @@ reduces either choice of sign to a congruence between squared powers.
 
 ## Catalog
 
-- [`MODULES.md`](MODULES.md) — module-by-module catalog (122 entries) linking each file to its source packet and proved theorems.
+- [`MODULES.md`](MODULES.md) — module-by-module catalog (123 entries) linking each file to its source packet and proved theorems.
 - **Gaussian `Q`-binomials** ([`GaussianBinomial.lean`](GaussianBinomial.lean)) prove exact integrality and Pascal recurrence of `[m choose k]_Q = ∏_{i=1}^m (Q^i - 1) / (∏_{i=1}^k (Q^i - 1) ∏_{i=1}^{m-k} (Q^i - 1))` for `Q ≥ 2` together with exact divisibility `qFactorial Q d * qFactorial Q e * qBinom Q (d + e) d ≐ qFactorial Q (d + e)` for `Q ≥ 1`.
 - **Parabolic flag stabilizers and `Q`-multinomials** ([`ParabolicFlags.lean`](ParabolicFlags.lean)) prove multi-step parabolic orbit-stabilizer factorizations `|GL_{∑ n_i}(𝔽_Q)| ≐ |Stab(ℱ)| · qMultinomial`, the cleared Green flag-character identity `flag_cuspidal_identity_degree` at the origin, and the contingency-row diagonal/off-diagonal square decomposition `(∑ A_j)² ≐ ∑ A_j² + 2 ∑_{j₁ < j₂} A_{j₁} A_{j₂}` with unique nonempty cell extraction for unsplit rows.
 - **Two-flag contingency bijections and squarefree matching uniqueness** ([`TwoFlagMatching.lean`](TwoFlagMatching.lean)) prove double-sum Fubini conservation `totalByRows A r c x ≐ totalByCols A r c x`, mutually left-inverse row/column bijections `rowMatch`/`colMatch` with equal step counts `r ≐ c` and matched dimensions for unsplit contingency arrays (`unsplit_two_flag_bijection`), and uniqueness of label-compatible matchings and contingency arrays for squarefree factor lists (`squarefree_matching_unique`, `squarefree_self_matching_id`, `unsplit_contingency_unique_of_squarefree`).
