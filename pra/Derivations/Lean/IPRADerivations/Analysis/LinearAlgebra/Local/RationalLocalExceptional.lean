@@ -943,26 +943,7 @@ private def keepBody : PTm 2 :=
 private theorem keepBody_at (p S u0 i : PTm n) :
     Γ ⊢[PRAAx] inst2 keepBody i (pairT p (pairT S u0)) ≐
       isLt zero (zabs (numeratorOf (cell S i i))) * isLt (natVal p (cell S i i)) (natVal p u0) := by
-  have hsnd : Γ ⊢[PRAAx] sndT (pairT p (pairT S u0)) ≐ pairT S u0 := snd_pair p (pairT S u0)
-  have hS : Γ ⊢[PRAAx] fstT (sndT (pairT p (pairT S u0))) ≐ S := by
-    have h1 : Γ ⊢[PRAAx] fstT (sndT (pairT p (pairT S u0))) ≐ fstT (pairT S u0) := by
-      ipra_congr (fstT (var 0) : PTm 1) with [hsnd] using [subst_fstT]
-    exact h1.eqTrans (fst_pair S u0)
-  have hu0 : Γ ⊢[PRAAx] sndT (sndT (pairT p (pairT S u0))) ≐ u0 := by
-    have h1 : Γ ⊢[PRAAx] sndT (sndT (pairT p (pairT S u0))) ≐ sndT (pairT S u0) := by
-      ipra_congr (sndT (var 0) : PTm 1) with [hsnd] using [subst_sndT]
-    exact h1.eqTrans (snd_pair S u0)
-  change Γ ⊢[PRAAx] Syn.subst ![i, pairT p (pairT S u0)] keepBody ≐ _
-  simp only [keepBody, PTm.subst_mul, subst_isLt, subst_zabs, subst_numeratorOf,
-    subst_natVal, subst_cell, subst_fstT, subst_sndT, ConciseIPRA.PTm.subst_zero,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  refine congrMul (isLt_congr (.eqRefl zero) ?_) (isLt_congr ?_ ?_)
-  · ipra_congr (zabs (numeratorOf (cell (var 0) (var 1) (var 1))) : PTm 2)
-      with [hS, .eqRefl i] using [subst_zabs, subst_numeratorOf, subst_cell]
-  · ipra_congr (natVal (var 0) (cell (var 1) (var 2) (var 2)) : PTm 3)
-      with [fst_pair p (pairT S u0), hS, .eqRefl i] using [subst_natVal, subst_cell]
-  · ipra_congr (natVal (var 0) (var 1) : PTm 2)
-      with [fst_pair p (pairT S u0), hu0] using [subst_natVal]
+  ipra_eval [keepBody, subst_isLt, subst_zabs, subst_numeratorOf, subst_natVal, subst_cell]
 
 /-- Number of retained elementary-divisor columns `j < minNat N K` with `cell S j j ≠ 0` and
 `v_p(cell S j j) < v_p(u₀)` where `S = smithS p B' N K`. -/
@@ -1171,23 +1152,65 @@ private theorem local_smith_off_diag_all (p B' N K : PTm n)
     Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶
       .all (lt (var 0) (Syn.shift (Syn.shift K)) ⟶ neg (var 1 ≐ var 0) ⟶
         rationalEq (cell (Syn.shift (Syn.shift (smithS p B' N K))) (var 1) (var 0)) scalarZero)) := by
-  refine .allI (.impI (.allI (.impI (.impI ?_))))
-  let p₂ := Syn.shift (Syn.shift p); let B'₂ := Syn.shift (Syn.shift B')
-  let N₂ := Syn.shift (Syn.shift N); let K₂ := Syn.shift (Syn.shift K)
-  let Δ := neg ((var 1 : PTm (n + 2)) ≐ var 0) :: lt (var 0) K₂ ::
-    lt (var 1) N₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hp₂ : Δ ⊢[PRAAx] prime p₂ := by
-    simpa only [Δ, p₂, Fm.shift, List.map_map, Function.comp_apply, subst_prime, Syn.shift] using
-      hp.shift.shift.wk.wk.wk
-  have hB'₂ : Δ ⊢[PRAAx] integralRect p₂ B'₂ N₂ K₂ := by
-    simpa only [Δ, p₂, B'₂, N₂, K₂, Fm.shift, List.map_map, Function.comp_apply,
-      subst_integralRect, Syn.shift] using hB'.shift.shift.wk.wk.wk
-  have hiN : Δ ⊢[PRAAx] lt (var 1) N₂ := Prf.hyp1.wk
-  have res := local_smith_off_diag_zero p₂ B'₂ N₂ K₂ (var 1) (var 0) hp₂ hB'₂ hiN Prf.hyp1 Prf.hyp0
-  have hSEq : Syn.shift (Syn.shift (smithS p B' N K)) = smithS p₂ B'₂ N₂ K₂ := by
-    simp only [p₂, B'₂, N₂, K₂, Syn.shift, subst_smithS]
-  simpa only [Δ, hSEq, Fm.shift, List.map_cons, List.map_map, Function.comp_apply,
-    subst_lt, Syn.subst_var, subst_succ_eq_shift, Fin.succ_zero_eq_one] using res
+  ipra_enter [hi, hj, hne] with [hp, hB'] using [subst_prime, subst_integralRect, subst_smithS]
+  exact local_smith_off_diag_zero _ _ _ _ _ _ hp hB' hi hj hne
+
+private theorem keepBody_bit (p S u0 i : PTm n) :
+    Γ ⊢[PRAAx] (inst2 keepBody i (pairT p (pairT S u0)) ≐ zero) ⋎
+      (inst2 keepBody i (pairT p (pairT S u0)) ≐ one) := by
+  ipra_rw [keepBody_at p S u0 i]
+  exact Foundations.BooleanBits.band_bit (isLt_cases _ _) (isLt_cases _ _)
+
+/-- The two comparisons in the selection bit are exactly the retention conditions. -/
+private theorem keepBody_one_iff (p S u0 i : PTm n) :
+    Γ ⊢[PRAAx] Fm.iff (inst2 keepBody i (pairT p (pairT S u0)) ≐ one)
+      (nonzero (cell S i i) ⋏ lt (natVal p (cell S i i)) (natVal p u0)) := by
+  have test (a b : PTm n) : Γ ⊢[PRAAx] Fm.iff (isLt a b ≐ one) (lt a b) :=
+    Prf.iffI (.impI (.orE (lt_or_le a b) Prf.hyp0
+      (Foundations.BoundedFormulas.clash _ (isLt_of_le Prf.hyp0) Prf.hyp1)))
+      (.impI (isLt_of_lt Prf.hyp0))
+  refine (Prf.eqIff (keepBody_at p S u0 i) (.eqRefl one)).iffTrans ?_
+  refine (Foundations.BooleanBits.band_iff (isLt_cases _ _) (isLt_cases _ _)).iffTrans ?_
+  exact Prf.iffAnd (test zero (zabs (numeratorOf (cell S i i)))) (test _ _)
+
+private theorem diagonal_integral {p S N K i : PTm n}
+    (hS : Γ ⊢[PRAAx] integralRect p S N K) (hi : Γ ⊢[PRAAx] lt i (minNat N K)) :
+    Γ ⊢[PRAAx] integral p (cell S i i) :=
+  integralRect_at hS (lt_of_lt_of_le hi (minNat_le_left N K))
+    (lt_of_lt_of_le hi (minNat_le_right N K))
+
+/-- Divisibility along the Smith diagonal passes retention to every earlier entry. -/
+private theorem keepBody_antitone (p B N K u0 : PTm n) {i j : PTm n}
+    (hp : Γ ⊢[PRAAx] prime p) (hB : Γ ⊢[PRAAx] integralRect p B N K)
+    (hi : Γ ⊢[PRAAx] lt i (minNat N K)) (hj : Γ ⊢[PRAAx] lt j (minNat N K))
+    (hij : Γ ⊢[PRAAx] le i j) :
+    let x := pairT p (pairT (smithS p B N K) u0)
+    Γ ⊢[PRAAx] le (inst2 keepBody j x) (inst2 keepBody i x) := by
+  let S := smithS p B N K
+  have hS := local_smith_integral p B N K hp hB
+  have div := local_smith_diag_div p B N K i j hp hB hi hj hij
+  have ai := diagonal_integral hS hi
+  have aj := diagonal_integral hS hj
+  ipra_cases (keepBody_bit p S u0 j) as [off, onJ] with [hp, div, ai, aj]
+  · exact le_congr off.eqSymm (.eqRefl _) (zero_le _)
+  have hj' := (keepBody_one_iff p S u0 j).iffMp onJ
+  refine le_congr onJ.eqSymm (.eqSymm ?_) (le_refl one)
+  refine (keepBody_one_iff p S u0 i).iffMpr ?_
+  ipra_cases (nonzero_or_rationalEq_zero (cell S i i)) as [nz, hz] with [hp, div, ai, aj, hj']
+  · have hle := le_natVal_of_atLeast hp ai nz aj hj'.andE₁ div.andE₁
+    exact .andI nz (lt_of_le_of_lt hle hj'.andE₂)
+  · exact .botE _ (not_nonzero_of_rationalEq_zero (div.andE₂.impE hz) hj'.andE₁)
+
+private theorem atLeast_of_keepBody_zero {p S u0 i : PTm n}
+    (hp : Γ ⊢[PRAAx] prime p) (hu : Γ ⊢[PRAAx] nonzero u0)
+    (huInt : Γ ⊢[PRAAx] integral p u0) (hi : Γ ⊢[PRAAx] integral p (cell S i i))
+    (off : Γ ⊢[PRAAx] inst2 keepBody i (pairT p (pairT S u0)) ≐ zero) :
+    Γ ⊢[PRAAx] atLeast p (value p u0) (cell S i i) := by
+  ipra_cases (lt_or_le (natVal p (cell S i i)) (natVal p u0)) as [small, large]
+    with [hp, hu, huInt, hi, off]
+  · exact .impI (Foundations.BoundedFormulas.clash _ off.wk
+      ((keepBody_one_iff p S u0 i).iffMpr (.andI Prf.hyp0 small.wk)))
+  · exact atLeast_of_le_natVal hp huInt hu hi large
 
 private theorem keepCount_props (p B' N K u0 : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hu : Γ ⊢[PRAAx] nonzero u0)
@@ -1205,203 +1228,25 @@ private theorem keepCount_props (p B' N K u0 : PTm n)
           (cell (Syn.shift S) (var 0) (var 0))) := by
   intro S r
   have hSInt : Γ ⊢[PRAAx] integralRect p S N K := local_smith_integral p B' N K hp hB'Int
-  have hKeepProp : Γ ⊢[PRAAx] le r (minNat N K) ⋏
-      .all (lt (var 0) (Syn.shift r) ⟶
-        inst2 keepBody (var 0) (Syn.shift (pairT p (pairT S u0))) ≐ one) ⋏
-      .all (lt (var 0) (Syn.shift (minNat N K)) ⟶
-        le (Syn.shift r) (var 0) ⟶
-        inst2 keepBody (var 0) (Syn.shift (pairT p (pairT S u0))) ≐ zero) := by
-    refine antitone_bool_sum_prefix keepBody (minNat N K) (pairT p (pairT S u0)) ?_ ?_
-    · refine .allI (.impI ?_)
-      let p₁ := Syn.shift p; let S₁ := Syn.shift S; let u0₁ := Syn.shift u0
-      let Δ := lt (var 0) (Syn.shift (minNat N K)) :: Γ.map Fm.shift
-      have hk : Δ ⊢[PRAAx] inst2 keepBody (var 0) (pairT p₁ (pairT S₁ u0₁)) ≐
-          isLt zero (zabs (numeratorOf (cell S₁ (var 0) (var 0)))) *
-            isLt (natVal p₁ (cell S₁ (var 0) (var 0))) (natVal p₁ u0₁) :=
-        keepBody_at p₁ S₁ u0₁ (var 0 : PTm (n + 1))
-      have hk' : Δ ⊢[PRAAx] inst2 keepBody (var 0) (Syn.shift (pairT p (pairT S u0))) ≐
-          isLt zero (zabs (numeratorOf (cell S₁ (var 0) (var 0)))) *
-            isLt (natVal p₁ (cell S₁ (var 0) (var 0))) (natVal p₁ u0₁) := by
-        simpa only [Δ, p₁, S₁, u0₁, Syn.shift, subst_pairT] using hk
-      refine .orE (isLt_cases zero (zabs (numeratorOf (cell S₁ (var 0) (var 0))))) ?_ ?_
-      · have hk'' : ((isLt zero (zabs (numeratorOf (cell S₁ (var 0) (var 0)))) ≐ zero) :: Δ) ⊢[PRAAx]
-            inst2 keepBody (var 0) (Syn.shift (pairT p (pairT S u0))) ≐
-              isLt zero (zabs (numeratorOf (cell S₁ (var 0) (var 0)))) *
-                isLt (natVal p₁ (cell S₁ (var 0) (var 0))) (natVal p₁ u0₁) := hk'.wk
-        exact .orI₁ (hk''.eqTrans ((congrMul Prf.hyp0 (.eqRefl _)).eqTrans (zero_mul _)))
-      · refine .orE (isLt_cases (natVal p₁ (cell S₁ (var 0) (var 0))) (natVal p₁ u0₁)) ?_ ?_
-        · have hk'' : ((isLt (natVal p₁ (cell S₁ (var 0) (var 0))) (natVal p₁ u0₁) ≐ zero) ::
-              (isLt zero (zabs (numeratorOf (cell S₁ (var 0) (var 0)))) ≐ one) :: Δ) ⊢[PRAAx]
-              inst2 keepBody (var 0) (Syn.shift (pairT p (pairT S u0))) ≐
-                isLt zero (zabs (numeratorOf (cell S₁ (var 0) (var 0)))) *
-                  isLt (natVal p₁ (cell S₁ (var 0) (var 0))) (natVal p₁ u0₁) := hk'.wk.wk
-          exact .orI₁ (hk''.eqTrans ((congrMul (.eqRefl _) Prf.hyp0).eqTrans (mul_zero _)))
-        · have hk'' : ((isLt (natVal p₁ (cell S₁ (var 0) (var 0))) (natVal p₁ u0₁) ≐ one) ::
-              (isLt zero (zabs (numeratorOf (cell S₁ (var 0) (var 0)))) ≐ one) :: Δ) ⊢[PRAAx]
-              inst2 keepBody (var 0) (Syn.shift (pairT p (pairT S u0))) ≐
-                isLt zero (zabs (numeratorOf (cell S₁ (var 0) (var 0)))) *
-                  isLt (natVal p₁ (cell S₁ (var 0) (var 0))) (natVal p₁ u0₁) := hk'.wk.wk
-          exact .orI₂ (hk''.eqTrans ((congrMul Prf.hyp1 Prf.hyp0).eqTrans (one_mul one)))
-    · refine .allI (.impI (.allI (.impI (.impI ?_))))
-      let p₂ := Syn.shift (Syn.shift p); let B'₂ := Syn.shift (Syn.shift B')
-      let N₂ := Syn.shift (Syn.shift N); let K₂ := Syn.shift (Syn.shift K); let u0₂ := Syn.shift (Syn.shift u0)
-      let S₂ := smithS p₂ B'₂ N₂ K₂
-      let Δ := le (var 1) (var 0) :: lt (var 0) (minNat N₂ K₂) ::
-        lt (var 1) (minNat N₂ K₂) :: Γ.map (Fm.shift ∘ Fm.shift)
-      have hp₂ : Δ ⊢[PRAAx] prime p₂ := by
-        simpa only [Δ, p₂, Fm.shift, List.map_map, Function.comp_apply, subst_prime, Syn.shift] using
-          hp.shift.shift.wk.wk.wk
-      have hB'₂ : Δ ⊢[PRAAx] integralRect p₂ B'₂ N₂ K₂ := by
-        simpa only [Δ, p₂, B'₂, N₂, K₂, Fm.shift, List.map_map, Function.comp_apply,
-          subst_integralRect, Syn.shift] using hB'Int.shift.shift.wk.wk.wk
-      have hiMin : Δ ⊢[PRAAx] lt (var 1) (minNat N₂ K₂) := Prf.hyp1.wk
-      have hjMin : Δ ⊢[PRAAx] lt (var 0) (minNat N₂ K₂) := Prf.hyp1
-      have hiN : Δ ⊢[PRAAx] lt (var 1) N₂ := lt_of_lt_of_le hiMin (minNat_le_left N₂ K₂)
-      have hiK : Δ ⊢[PRAAx] lt (var 1) K₂ := lt_of_lt_of_le hiMin (minNat_le_right N₂ K₂)
-      have hjN : Δ ⊢[PRAAx] lt (var 0) N₂ := lt_of_lt_of_le hjMin (minNat_le_left N₂ K₂)
-      have hjK : Δ ⊢[PRAAx] lt (var 0) K₂ := lt_of_lt_of_le hjMin (minNat_le_right N₂ K₂)
-      have hS₂Int := local_smith_integral p₂ B'₂ N₂ K₂ hp₂ hB'₂
-      have hkj_eq : Δ ⊢[PRAAx] inst2 keepBody (var 0) (pairT p₂ (pairT S₂ u0₂)) ≐
-          isLt zero (zabs (numeratorOf (cell S₂ (var 0) (var 0)))) *
-            isLt (natVal p₂ (cell S₂ (var 0) (var 0))) (natVal p₂ u0₂) :=
-        keepBody_at p₂ S₂ u0₂ (var 0 : PTm (n + 2))
-      have hki_eq : Δ ⊢[PRAAx] inst2 keepBody (var 1) (pairT p₂ (pairT S₂ u0₂)) ≐
-          isLt zero (zabs (numeratorOf (cell S₂ (var 1) (var 1)))) *
-            isLt (natVal p₂ (cell S₂ (var 1) (var 1))) (natVal p₂ u0₂) :=
-        keepBody_at p₂ S₂ u0₂ (var 1 : PTm (n + 2))
-      have hMain : Δ ⊢[PRAAx] le (inst2 keepBody (var 0) (pairT p₂ (pairT S₂ u0₂)))
-          (inst2 keepBody (var 1) (pairT p₂ (pairT S₂ u0₂))) := by
-        refine .orE (lt_or_le zero (zabs (numeratorOf (cell S₂ (var 0) (var 0))))) ?_ ?_
-        · let Δnz := lt zero (zabs (numeratorOf (cell S₂ (var 0) (var 0)))) :: Δ
-          have hnzj : Δnz ⊢[PRAAx] nonzero (cell S₂ (var 0) (var 0)) := Prf.hyp0
-          refine .orE (lt_or_le (natVal p₂ (cell S₂ (var 0) (var 0))) (natVal p₂ u0₂)) ?_ ?_
-          · let Δlt := lt (natVal p₂ (cell S₂ (var 0) (var 0))) (natVal p₂ u0₂) :: Δnz
-            have hdiv : Δlt ⊢[PRAAx] _ := local_smith_diag_div p₂ B'₂ N₂ K₂ (var 1) (var 0)
-              (hp₂.wk.wk : Δlt ⊢[PRAAx] _) (hB'₂.wk.wk : Δlt ⊢[PRAAx] _)
-              (hiMin.wk.wk : Δlt ⊢[PRAAx] _) (hjMin.wk.wk : Δlt ⊢[PRAAx] _)
-              ((Prf.hyp0 : Δ ⊢[PRAAx] _).wk.wk : Δlt ⊢[PRAAx] _)
-            have hnzi : Δlt ⊢[PRAAx] nonzero (cell S₂ (var 1) (var 1)) := by
-              refine .orE (nonzero_or_rationalEq_zero (cell S₂ (var 1) (var 1))) Prf.hyp0 ?_
-              have hsz := Prf.impE hdiv.andE₂.wk Prf.hyp0
-              exact .botE _ (not_nonzero_of_rationalEq_zero hsz hnzj.wk.wk)
-            have hS₂Int' : Δlt ⊢[PRAAx] integralRect p₂ S₂ N₂ K₂ := hS₂Int.wk.wk
-            have hSiInt : Δlt ⊢[PRAAx] integral p₂ (cell S₂ (var 1) (var 1)) :=
-              integralRect_at hS₂Int' hiN.wk.wk hiK.wk.wk
-            have hSjInt : Δlt ⊢[PRAAx] integral p₂ (cell S₂ (var 0) (var 0)) :=
-              integralRect_at hS₂Int' hjN.wk.wk hjK.wk.wk
-            have hnatLe := le_natVal_of_atLeast hp₂.wk.wk hSiInt hnzi hSjInt hnzj.wk hdiv.andE₁
-            have hnati : Δlt ⊢[PRAAx] lt (natVal p₂ (cell S₂ (var 1) (var 1))) (natVal p₂ u0₂) :=
-              lt_of_le_of_lt hnatLe Prf.hyp0
-            have hnzj_lt : Δlt ⊢[PRAAx] lt zero (zabs (numeratorOf (cell S₂ (var 0) (var 0)))) :=
-              hnzj.wk
-            have hnzi_lt : Δlt ⊢[PRAAx] lt zero (zabs (numeratorOf (cell S₂ (var 1) (var 1)))) :=
-              hnzi
-            have hkj1 : Δlt ⊢[PRAAx] inst2 keepBody (var 0) (pairT p₂ (pairT S₂ u0₂)) ≐ one :=
-              hkj_eq.wk.wk.eqTrans ((congrMul (isLt_of_lt hnzj_lt) (isLt_of_lt Prf.hyp0)).eqTrans (one_mul one))
-            have hki1 : Δlt ⊢[PRAAx] inst2 keepBody (var 1) (pairT p₂ (pairT S₂ u0₂)) ≐ one :=
-              hki_eq.wk.wk.eqTrans ((congrMul (isLt_of_lt hnzi_lt) (isLt_of_lt hnati)).eqTrans (one_mul one))
-            exact le_congr hkj1.eqSymm hki1.eqSymm (le_refl one)
-          · have hltz : (le (natVal p₂ u0₂) (natVal p₂ (cell S₂ (var 0) (var 0))) :: Δnz) ⊢[PRAAx]
-                isLt (natVal p₂ (cell S₂ (var 0) (var 0))) (natVal p₂ u0₂) ≐ zero :=
-              isLt_of_le Prf.hyp0
-            have hkz := hkj_eq.wk.wk.eqTrans ((congrMul (.eqRefl _) hltz).eqTrans (mul_zero _))
-            exact le_congr hkz.eqSymm (.eqRefl _) (zero_le _)
-        · have hkz := hkj_eq.wk.eqTrans ((congrMul (isLt_of_le Prf.hyp0) (.eqRefl _)).eqTrans (zero_mul _))
-          exact le_congr hkz.eqSymm (.eqRefl _) (zero_le _)
-      have hS₂Eq : Syn.shift (Syn.shift S) = S₂ := by
-        simp only [S, S₂, p₂, B'₂, N₂, K₂, Syn.shift, subst_smithS]
-      have hmin₂Eq : Syn.shift (Syn.shift (minNat N K)) = minNat N₂ K₂ := by
-        simp only [N₂, K₂, Syn.shift, subst_minNat]
-      have hp₂Eq : Syn.shift (Syn.shift (pairT p (pairT S u0))) = pairT p₂ (pairT S₂ u0₂) := by
-        rw [← hS₂Eq]
-        simp only [p₂, u0₂, Syn.shift, subst_pairT]
-      simpa only [Δ, hmin₂Eq, hp₂Eq, Fm.shift, List.map_cons, List.map_map, Function.comp_apply,
-        subst_lt, Syn.subst_var, subst_succ_eq_shift, Fin.succ_zero_eq_one] using hMain
-  have hr : Γ ⊢[PRAAx] le r (minNat N K) := hKeepProp.andE₁
-  have hKeepLt : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift r) ⟶
-      nonzero (cell (Syn.shift S) (var 0) (var 0)) ⋏
-        lt (natVal (Syn.shift p) (cell (Syn.shift S) (var 0) (var 0)))
-          (natVal (Syn.shift p) (Syn.shift u0))) := by
-    refine .allI (.impI ?_)
-    let p₁ := Syn.shift p; let S₁ := Syn.shift S; let u0₁ := Syn.shift u0
-    let Δ := lt (var 0) (Syn.shift r) :: Γ.map Fm.shift
-    have hk : Δ ⊢[PRAAx] inst2 keepBody (var 0) (pairT p₁ (pairT S₁ u0₁)) ≐
-        isLt zero (zabs (numeratorOf (cell S₁ (var 0) (var 0)))) *
-          isLt (natVal p₁ (cell S₁ (var 0) (var 0))) (natVal p₁ u0₁) :=
-      keepBody_at p₁ S₁ u0₁ (var 0 : PTm (n + 1))
-    have hallE : Δ ⊢[PRAAx] lt (var 0) (Syn.shift r) ⟶
-        inst2 keepBody (var 0) (Syn.shift (pairT p (pairT S u0))) ≐ one := by
-      simpa only [Δ, Fm.subst_imp, Fm.subst_eq, subst_lt, subst_inst2, subst_one,
-        Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift, Syn.up_zero,
-        RationalMatrixAlgebra.subst_up_shift, subst_succ_eq_shift] using
-        hKeepProp.andE₂.andE₁.shift.wk.allE (var 0)
-    have hkeq1 : Δ ⊢[PRAAx] isLt zero (zabs (numeratorOf (cell S₁ (var 0) (var 0)))) *
-        isLt (natVal p₁ (cell S₁ (var 0) (var 0))) (natVal p₁ u0₁) ≐ one := by
-      have h1 := Prf.impE hallE Prf.hyp0
-      have h1' : Δ ⊢[PRAAx] inst2 keepBody (var 0) (pairT p₁ (pairT S₁ u0₁)) ≐ one := by
-        simpa only [p₁, S₁, u0₁, Syn.shift, subst_pairT] using h1
-      exact hk.eqSymm.eqTrans h1'
-    have hnzj : Δ ⊢[PRAAx] nonzero (cell S₁ (var 0) (var 0)) := by
-      refine .orE (lt_or_le zero (zabs (numeratorOf (cell S₁ (var 0) (var 0))))) Prf.hyp0 ?_
-      have h01 := ((zero_mul _).eqSymm.eqTrans (congrMul (isLt_of_le Prf.hyp0).eqSymm (.eqRefl _))).eqTrans hkeq1.wk
-      exact .botE _ (lt_irrefl zero Fm.bot (le_congr (.eqRefl one) h01.eqSymm (le_refl one)))
-    have hltj : Δ ⊢[PRAAx] lt (natVal p₁ (cell S₁ (var 0) (var 0))) (natVal p₁ u0₁) := by
-      refine .orE (lt_or_le (natVal p₁ (cell S₁ (var 0) (var 0))) (natVal p₁ u0₁)) Prf.hyp0 ?_
-      have h01 := ((mul_zero _).eqSymm.eqTrans (congrMul (.eqRefl _) (isLt_of_le Prf.hyp0).eqSymm)).eqTrans hkeq1.wk
-      exact .botE _ (lt_irrefl zero Fm.bot (le_congr (.eqRefl one) h01.eqSymm (le_refl one)))
-    exact .andI hnzj hltj
-  have hKeepGe : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift (minNat N K)) ⟶
-      le (Syn.shift r) (var 0) ⟶
-      atLeast (Syn.shift p) (value (Syn.shift p) (Syn.shift u0))
-        (cell (Syn.shift S) (var 0) (var 0))) := by
-    refine .allI (.impI (.impI ?_))
-    let p₁ := Syn.shift p; let S₁ := Syn.shift S; let u0₁ := Syn.shift u0
-    let N₁ := Syn.shift N; let K₁ := Syn.shift K
-    let Δ := le (Syn.shift r) (var 0) :: lt (var 0) (Syn.shift (minNat N K)) :: Γ.map Fm.shift
-    have hp₁ : Δ ⊢[PRAAx] prime p₁ := by
-      simpa only [Δ, p₁, Fm.shift, subst_prime, Syn.shift] using hp.shift.wk.wk
-    have hu0₁Int : Δ ⊢[PRAAx] integral p₁ u0₁ := by
-      simpa only [Δ, p₁, u0₁, Fm.shift, subst_integral, Syn.shift] using huInt.shift.wk.wk
-    have hu0₁Nz : Δ ⊢[PRAAx] nonzero u0₁ := by
-      simpa only [Δ, u0₁, Fm.shift, subst_nonzero, Syn.shift] using hu.shift.wk.wk
-    have hminEq : Syn.shift (minNat N K) = minNat N₁ K₁ := by
-      simp only [N₁, K₁, Syn.shift, subst_minNat]
-    have hltMin : Δ ⊢[PRAAx] lt (var 0) (minNat N₁ K₁) := by
-      rw [← hminEq]
-      exact Prf.hyp1
-    have hS₁Int : Δ ⊢[PRAAx] integralRect p₁ S₁ N₁ K₁ := by
-      simpa only [Δ, p₁, S₁, N₁, K₁, Fm.shift, subst_integralRect, Syn.shift] using hSInt.shift.wk.wk
-    have hScellInt : Δ ⊢[PRAAx] integral p₁ (cell S₁ (var 0) (var 0)) :=
-      integralRect_at hS₁Int (lt_of_lt_of_le hltMin (minNat_le_left N₁ K₁))
-        (lt_of_lt_of_le hltMin (minNat_le_right N₁ K₁))
-    refine .orE (nonzero_or_rationalEq_zero (cell S₁ (var 0) (var 0))) ?_
-      (atLeast_of_rationalEq_zero p₁ (cell S₁ (var 0) (var 0)) (value p₁ u0₁) Prf.hyp0)
-    let Δnz := nonzero (cell S₁ (var 0) (var 0)) :: Δ
-    have hk : Δnz ⊢[PRAAx] inst2 keepBody (var 0) (pairT p₁ (pairT S₁ u0₁)) ≐
-        isLt zero (zabs (numeratorOf (cell S₁ (var 0) (var 0)))) *
-          isLt (natVal p₁ (cell S₁ (var 0) (var 0))) (natVal p₁ u0₁) :=
-      keepBody_at p₁ S₁ u0₁ (var 0 : PTm (n + 1))
-    have hallE : Δnz ⊢[PRAAx] lt (var 0) (Syn.shift (minNat N K)) ⟶ le (Syn.shift r) (var 0) ⟶
-        inst2 keepBody (var 0) (Syn.shift (pairT p (pairT S u0))) ≐ zero := by
-      simpa only [Δnz, Δ, Fm.shift, List.map_cons, Fm.subst_imp, Fm.subst_eq, subst_lt, subst_le,
-        subst_inst2, ConciseIPRA.PTm.subst_zero, Syn.subst_var, Syn.inst_zero,
-        Syn.subst_inst_shift, Syn.up_zero, RationalMatrixAlgebra.subst_up_shift,
-        subst_succ_eq_shift] using hKeepProp.andE₂.andE₂.shift.wk.wk.wk.allE (var 0)
-    have hkeq0 : Δnz ⊢[PRAAx] isLt zero (zabs (numeratorOf (cell S₁ (var 0) (var 0)))) *
-        isLt (natVal p₁ (cell S₁ (var 0) (var 0))) (natVal p₁ u0₁) ≐ zero := by
-      have h1 := Prf.impE (Prf.impE hallE Prf.hyp1.wk) Prf.hyp0.wk
-      have h1' : Δnz ⊢[PRAAx] inst2 keepBody (var 0) (pairT p₁ (pairT S₁ u0₁)) ≐ zero := by
-        simpa only [p₁, S₁, u0₁, Syn.shift, subst_pairT] using h1
-      exact hk.eqSymm.eqTrans h1'
-    have hnz_lt : Δnz ⊢[PRAAx] lt zero (zabs (numeratorOf (cell S₁ (var 0) (var 0)))) := Prf.hyp0
-    have h2eq0 : Δnz ⊢[PRAAx] isLt (natVal p₁ (cell S₁ (var 0) (var 0))) (natVal p₁ u0₁) ≐ zero :=
-      (((one_mul _).eqSymm.eqTrans (congrMul (isLt_of_lt hnz_lt).eqSymm (.eqRefl _))).eqTrans hkeq0)
-    have hle : Δnz ⊢[PRAAx] le (natVal p₁ u0₁) (natVal p₁ (cell S₁ (var 0) (var 0))) := by
-      refine .orE (lt_or_le (natVal p₁ (cell S₁ (var 0) (var 0))) (natVal p₁ u0₁)) ?_ Prf.hyp0
-      have h10 := (isLt_of_lt Prf.hyp0).eqSymm.eqTrans h2eq0.wk
-      exact .botE _ (lt_irrefl zero Fm.bot (le_congr (.eqRefl one) h10 (le_refl one)))
-    exact atLeast_of_le_natVal hp₁.wk hu0₁Int.wk hu0₁Nz.wk hScellInt.wk hle
-  exact .andI hr (.andI hKeepLt hKeepGe)
+  have cutoff := antitone_bool_sum_prefix (Γ := Γ) keepBody (minNat N K) (pairT p (pairT S u0))
+    (by
+      ipra_enter [_hi] using [subst_pairT]
+      exact keepBody_bit _ _ _ _)
+    (by
+      ipra_enter [hi, hj, hij] with [hp, hB'Int] using
+        [S, subst_prime, subst_integralRect, subst_pairT, subst_smithS, subst_minNat]
+      exact keepBody_antitone _ _ _ _ _ hp hB'Int hi hj hij)
+  have before := cutoff.andE₂.andE₁.allOpen
+  have after := cutoff.andE₂.andE₂.allOpen
+  simp [Syn.shift, S, subst_ap2, subst_pairT, subst_smithS, subst_minNat] at before after
+  refine .andI cutoff.andE₁ (.andI ?_ ?_)
+  · ipra_enter [hi] using [r, keepCount, S, subst_ap2, subst_pairT, subst_smithS, subst_minNat]
+    exact (keepBody_one_iff _ _ _ _).iffMp (before.wk.impE hi)
+  · ipra_enter [hi, lower] with [hp, hu, huInt, hSInt] using
+      [r, keepCount, S, subst_ap2, subst_pairT, subst_smithS, subst_minNat, subst_prime,
+        subst_integral, subst_nonzero, subst_integralRect, subst_value]
+    exact atLeast_of_keepBody_zero hp hu huInt (diagonal_integral hSInt hi)
+      ((after.wk.wk.impE hi).impE lower)
 
 private theorem retract_smith_E_integral (p B' N K u0 r : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hu : Γ ⊢[PRAAx] nonzero u0)
