@@ -1962,6 +1962,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Primes/Windows/PrimeRemainderCofinalWeightBase`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderCofinalWeightBase.lean) | Uses the actual selected far cutoff to compute the two logarithm terms in the cofinal near remainder bound. |
 | [`AnalyticNumberTheory/HarmonicSums/Elementary/PrimeRemainderPlaceWeights`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/PrimeRemainderPlaceWeights.lean) | `place_weight_bounds` proves that the two cutoff and weight pairs have the same product. `weight_direction` determines both selection bits and a strict cutoff bound from a strict weight comparison. |
 | [`AnalyticNumberTheory/HarmonicSums/Elementary/PlaceWeightCorrections`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/PlaceWeightCorrections.lean) | `long_split` separates the contribution when both long columns survive. `short_bound` restricts the short correction to a selected source and an unselected partner with `xu < N`. |
+| [`AnalyticNumberTheory/HarmonicSums/Elementary/OppositePlaceWeights`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/OppositePlaceWeights.lean) | `opposite_minima` bounds the clipped contributions of two opposite labels using one full weight and one complementary weight, with the common offsets. |
 | [`GRH/Primes/Windows/PrimeRemainderAdmissibleSeparation`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderAdmissibleSeparation.lean) | Verifies both original millionth-power separations, the hundredth-power logarithm guard, and the selected place weights on the actual cofinal scales. |
 | [`GRH/Primes/Windows/PrimeRemainderCofinalPlaces`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderCofinalPlaces.lean) | Uses the computed original place list in the paired window and cofinal near estimate. `fixed_conductor` and `fixed_scale_separation` give the conductor bounds and scale separation directly at `cutoffWithPlaces`. `near_bound_at_auxiliary_rank` is the earlier form, with the auxiliary rank as the number of selected columns. |
 | [`GRH/Primes/Windows/PrimeRemainderCofinalPrincipalLevel`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderCofinalPrincipalLevel.lean) | Pays every principal-level arithmetic guard on the cofinal place list and weight base, leaving the actual prime-window existence premise. |
@@ -2274,6 +2275,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Terminal/Source/Products/TerminalGainLossCoordinates`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalGainLossCoordinates.lean) | Identify the two congruence loss coordinates for primes with m dividing p−1 or p+1. |
 | [`GRH/Terminal/Source/Products/TerminalLocalPrimeGain`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalLocalPrimeGain.lean) | Use the factorial excess to evaluate a prime-power row with its multiplicity and prove vanishing outside the supported range. |
 | [`AnalyticNumberTheory/Primes/Elementary/FactorialExcess`](Lean/IPRADerivations/AnalyticNumberTheory/Primes/Elementary/FactorialExcess.lean) | `factorial_excess` clears a truncated difference using `⌊X!/u⌋` for any positive denominator `u` under the bound `Y ≤ X W`. `same_fraction` compares two factorial scales. |
+| [`AnalyticNumberTheory/Primes/Elementary/FactorialWeights`](Lean/IPRADerivations/AnalyticNumberTheory/Primes/Elementary/FactorialWeights.lean) | `factorial_weighted_balance` uses `⌊N!/u⌋` on both adjustments to a scaled equality. Vanishing of the surcharge at `u ≥ N` suffices for the resulting inequality. |
 | [`GRH/Terminal/Source/Products/TerminalOriginalPrimeGain`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalOriginalPrimeGain.lean) | Read the two place weights at the source and its partner. The gain vanishes at exponent zero and whenever the power reaches the far cutoff. |
 | [`GRH/Terminal/Source/Products/TerminalOriginalPrimeGainSum`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalOriginalPrimeGainSum.lean) | Sum the original weighted rows over units and the finite exponent range. `zero_after_far` gives a uniform tail bound. |
 | [`GRH/Terminal/Source/Products/TerminalOriginalPrimeExponent`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalOriginalPrimeExponent.lean) | Read the original gain and loss cost in the signed exponent on the common denominator. |
@@ -3377,6 +3379,18 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullChoiceCollision`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceCollision.lean) | `correction_bound` bounds the two corrections using selection and mark bits. At a unit power `u`, `collision_read` tests the partner class by `q ∣ u+1` when the source lies in class one. |
 | [`GRH/Completion/TerminalNullChoiceGainStride`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceGainStride.lean) | Read the same site gain on the full or positive exponent table once `N ≤ p^r`. If `p ≠ d` the even terms vanish and `sum_at_odd` uses just the first `r` odd exponents. |
 | [`GRH/Completion/TerminalNullChoiceGainColumns`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceGainColumns.lean) | `unit_gain_columns`, `odd_gain_columns` and `full_gain_columns` express the prime numerator as the number of lifts times a sum indexed first by exponent. |
+| [`GRH/Completion/TerminalNullChoiceZero`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceZero.lean) | Use the original membership condition and the action by negation to derive the two exclusions at exponent zero and bound the unscaled deduction. |
+| [`GRH/Completion/TerminalNullZeroColumn`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullZeroColumn.lean) | `zero_column` extracts `p^J` from any directed column with exponent zero. `zero_sum_le` bounds the remaining sum by the site count times the common allowance. |
+| [`GRH/Completion/TerminalNullZeroCofinal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullZeroCofinal.lean) | For the computed place list above its cutoff and a positive base modulus divisible by four, prove the two exclusions with the actual conductor and partner at exponent zero. |
+| [`GRH/Completion/TerminalNullZeroColumnTable`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullZeroColumnTable.lean) | `zero_rows_of_table` verifies the column bounds from the prescribed counts. `table_zero_sum` applies the allowance when labels at the two ends are opposite. |
+| [`GRH/Completion/TerminalNullZeroColumnUnits`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullZeroColumnUnits.lean) | `actual_zero_column` reads the stage table on the reduced residue labels and bounds the zero column, without requiring `p` to be coprime to the conductor. |
+| [`Algebra/FiniteSeries/NegativePowerLabels`](Lean/IPRADerivations/Algebra/FiniteSeries/NegativePowerLabels.lean) | `forward_label_of_opposite` reads the label at the forward index using any representative `b` with `D ∣ p^e+b` for `p` coprime to `D`. |
+| [`GRH/Completion/TerminalNullPartnerRoute`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPartnerRoute.lean) | `forward_partner` identifies the image of the forward table with the residue used in the original prime gain for `gcd(p,D) = 1`. |
+| [`GRH/Completion/TerminalNullDirectedGain`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullDirectedGain.lean) | `directed_balance` clears a directed deduction and the matching site gain, retaining the saving from marks and the two correction terms. |
+| [`GRH/Completion/TerminalNullDirectedCredit`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullDirectedCredit.lean) | `directed_inequality` applies the factorial quotient to the savings and surcharge on one edge. Only the surcharge must vanish past the cutoff. |
+| [`GRH/Completion/TerminalNullDirectedCredits`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullDirectedCredits.lean) | `totalCredit` sums the factorial weights of all savings or all surcharges. `stageHeight` sums all heights before marking and the extra higher-column counts. |
+| [`GRH/Completion/TerminalNullDirectedBound`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullDirectedBound.lean) | `positive_fee_bound` sums the gain and both adjustments over the directed matrix at bounded exponents with a common rate. The geometric sum multiplies the total stage height. |
+| [`GRH/Completion/TerminalNullFeeSplit`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullFeeSplit.lean) | `full_fees` separates gap zero from the unit-stride fees without any permutation hypothesis. `full_zero_le` bounds the separated term before multiplication by `p^J`. |
 | [`GRH/Completion/TerminalNullChoicePrices`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoicePrices.lean) | Encode one pairing and h coordinate tests as a price list and compute its weight. |
 | [`GRH/Completion/TerminalNullChoiceTotal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceTotal.lean) | Show the scaled price blocks total the required deduction, including the unramified price case. |
 | [`GRH/Completion/TerminalNullChoiceCover`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceCover.lean) | Force a strict pairing or coordinate test on any underpaid edge once exempt edges have their ordinary charge. |
@@ -5136,6 +5150,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullCouplingThetaSum`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSum.lean) | Apply the filtered sum identity to a row that reads the selected tag, weighting the original indices by their test bits. |
 | [`Foundations/FilteredSequenceSum`](Lean/IPRADerivations/Foundations/FilteredSequenceSum.lean) | `sum_list` sums over the stored list of retained indices when the summand vanishes at rejected indices. The filter and the summand may use different parameters. |
 | [`AnalyticNumberTheory/ModularArithmetic/ReducedResidueSum`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/ReducedResidueSum.lean) | `label_bit` proves that each reduced residue label is a unit. `sum_labels` restricts a sum modulo `Q` to the `φ(Q)` labels if the summand vanishes on nonunits. |
+| [`AnalyticNumberTheory/ModularArithmetic/OppositeResidueLists`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/OppositeResidueLists.lean) | For `q ≥ 3` and a list in class `−1`, `opposite_labels` excludes class one at one endpoint and membership at the opposite endpoint. The list may repeat entries. |
 | [`GRH/Completion/TerminalNullCouplingSourceWordsCongr`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingSourceWordsCongr.lean) | Show that the source polynomial depends only on the used prefixes of the lists. |
 | [`GRH/Completion/TerminalNullCouplingThetaContribution`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaContribution.lean) | Evaluate one coordinate of the weighted ordered product and its source multiplicity. |
 | [`GRH/Completion/TerminalNullCouplingThetaContributionResidue`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaContributionResidue.lean) | Separates the factor common to degree d and matches each word-frequency-weighted coordinate with the ordered contribution modulo p^(2d). |
@@ -11780,6 +11795,51 @@ If the source is in class one, its partner is in class one precisely
 when `q ∣ u+1`. [`collision_read`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceCollision.lean) retains both mark
 tests. When both class-one singletons survive, the correction is
 `xb ∸ uV`, with no additional column offset for this term.
+
+#### The zero column and the positive fees
+
+At exponent zero the partner of `τ` is congruent to `−τ` modulo `q`.
+Suppose `q ≥ 3`, `q ∣ D` and all selected places are in class `−1`.
+[Opposite labels](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/OppositeResidueLists.lean) give two alternatives. Either the
+source misses class one and the partner is unselected, or the partner
+misses class one and the source is unselected. The [original membership
+condition](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceZero.lean) gives this property. For the [computed list](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullZeroCofinal.lean)
+the exclusions follow above the place cutoff for a positive base
+modulus divisible by four.
+
+Use `w = xb/N` and the offsets `B,H` of the column table. The
+[two minima](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/OppositePlaceWeights.lean) cost at most
+`Z = (b+B) + (w+B) + (mw+H)` per site, including the column term.
+The [sum over sites](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullZeroColumn.lean) therefore costs at most
+`φ(D) Z` before multiplication by `p^J`. The [stage counts](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullZeroColumnTable.lean)
+and [unit labels](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullZeroColumnUnits.lean) supply the required rows under the
+stage and membership hypotheses. [`full_fees`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullFeeSplit.lean) separates
+this initial column from the unit-stride fees. The split itself
+requires no permutation assumption.
+
+For the positive columns suppose `gcd(p,D) = 1`. Multiplication
+by [a representative of `−p^e`](Lean/IPRADerivations/Algebra/FiniteSeries/NegativePowerLabels.lean) sends the source label to
+[the original partner](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPartnerRoute.lean). Let `E` be a list of exponents
+`e ≤ J` with `den μ(e) = 2I` throughout, and set `v(e) = p^(J−e)`.
+Assume the cutoff, divisibility and rank conditions used in the gain
+and column identities. For each edge write `S` for its saving and
+`C` for its surcharge in [the directed balance](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullDirectedGain.lean).
+
+[Weight each adjustment](Lean/IPRADerivations/AnalyticNumberTheory/Primes/Elementary/FactorialWeights.lean) by `μ(e) ⌊N!/p^e⌋`.
+The [edge inequality](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullDirectedCredit.lean) uses the fact that `C` vanishes
+when `p^e ≥ N`. A saving can remain positive there, so the integer
+quotient only gives a lower bound for its contribution. Write
+`S′,C′` for the [two weighted sums](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullDirectedCredits.lean) and `T` for
+`stageHeight`, the sum of `A + (mW+H) + (W+B)` over the sites.
+Then [`positive_fee_bound`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullDirectedBound.lean) proves
+
+```
+den p^J (columnGain + S′) + 2I N! directedFees
+  ≤ 2I N! (Σ_{e in E} v(e)) T + den p^J C′.
+```
+
+This estimate retains both adjustments. It does not prove that
+the savings pay for all surcharges.
 
 #### One coordinate at one precision
 

@@ -362,6 +362,12 @@ gap zero or omit vanishing even terms. For positive stride `u` and
 `(p^u − 1) Σ_{i<r} p^(ur−1−ui) = p^(u−1) (p^(ur) − 1)`.
 Use `full_gap_split` to remove the initial term `p^J` at gap zero.
 
+[`forward_label_of_opposite`](NegativePowerLabels.lean) reads the
+unit label obtained by multiplying by `−p^e` modulo `D`. For `D ≥ 1`
+and `gcd(p,D) = 1`, any representative `b` with `D ∣ p^e + b` suffices.
+For the source label `x` and its image `y`, `forward_congruence` gives
+`D ∣ y + xp^e` directly.
+
 ## Clearing by homogeneous degree
 
 For a packed series on the [word mask](WordSupport.lean), let `D(A)`

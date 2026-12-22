@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,711 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,722 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -549,6 +549,20 @@ order with the weighted ordinary row on one factorial scale. Sum over
 [sum by columns](TerminalNullChoiceGainColumns.lean). The [collision
 test](TerminalNullChoiceCollision.lean) records when class one survives
 at both ends. See [the original gain formula](../../../../../GRH-CLAIMS.md#reading-the-original-gain-from-the-two-place-weights).
+
+At exponent zero, [opposite labels](TerminalNullChoiceZero.lean)
+bound each deduction. The [computed source](TerminalNullZeroCofinal.lean)
+gives the exclusions. [Sum over sites](TerminalNullZeroColumn.lean)
+using the [stage counts](TerminalNullZeroColumnTable.lean) and the
+[actual unit labels](TerminalNullZeroColumnUnits.lean), then
+[separate this fee](TerminalNullFeeSplit.lean) from the positive sum.
+
+For the positive exponents, identify [the routed partner](TerminalNullPartnerRoute.lean)
+and [clear the gain and fee](TerminalNullDirectedGain.lean).
+[Factorial weights](TerminalNullDirectedCredit.lean) give
+[separate sums](TerminalNullDirectedCredits.lean) for the saving
+and the surcharge. The [matrix inequality](TerminalNullDirectedBound.lean)
+retains both. See [the hypotheses and bounds](../../../../../GRH-CLAIMS.md#the-zero-column-and-the-positive-fees).
 
 ## Module groups (by filename prefix)
 
