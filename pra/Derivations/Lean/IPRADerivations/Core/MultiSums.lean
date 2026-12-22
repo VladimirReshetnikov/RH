@@ -88,31 +88,23 @@ theorem prod2_congr_bounded (f g : PTm 3) (p q p' q' N : PTm n)
     (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
       (inst3 f (var 0) (Syn.shift p) (Syn.shift q) ≐ inst3 g (var 0) (Syn.shift p') (Syn.shift q')))) :
     Γ ⊢[PRAAx] ap3 (prod2F f) N p q ≐ ap3 (prod2F g) N p' q' := by
-  let P : Fm PTm (n + 1) :=
-    ap3 (prod2F f) (var 0) (Syn.shift p) (Syn.shift q) ≐
-      ap3 (prod2F g) (var 0) (Syn.shift p') (Syn.shift q')
-  have atBound : Γ ⊢[PRAAx] P.subst (Syn.inst N) := by
-    refine qfIndUpTo N trivial ?_ ?_
-    · simpa [P] using (prod2_zero (Γ := Γ) f p q).eqTrans (prod2_zero g p' q').eqSymm
-    · simp only [P, Fm.subst_eq, subst_ap3, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
-      refine .impI ((prod2_succ f (var 0) _ _).eqTrans (.eqTrans ?_ (prod2_succ g (var 0) _ _).eqSymm))
-      exact congrMul Prf.hyp1 (.impE h.allOpen.wk.wk Prf.hyp0)
-  simpa [P] using atBound
+  ipra_qfind_upto N with
+    (ap3 (prod2F f) (var 0) (Syn.shift p) (Syn.shift q) ≐
+      ap3 (prod2F g) (var 0) (Syn.shift p') (Syn.shift q'))
+  · exact (prod2_zero f p q).eqTrans (prod2_zero g p' q').eqSymm
+  · refine (prod2_succ f _ _ _).eqTrans (.eqTrans ?_ (prod2_succ g _ _ _).eqSymm)
+    exact congrMul Prf.hyp1 h.atBoundedStep
 
 theorem sum2_congr_bounded (f g : PTm 3) (p q p' q' N : PTm n)
     (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
       (inst3 f (var 0) (Syn.shift p) (Syn.shift q) ≐ inst3 g (var 0) (Syn.shift p') (Syn.shift q')))) :
     Γ ⊢[PRAAx] ap3 (sum2F f) N p q ≐ ap3 (sum2F g) N p' q' := by
-  let P : Fm PTm (n + 1) :=
-    ap3 (sum2F f) (var 0) (Syn.shift p) (Syn.shift q) ≐
-      ap3 (sum2F g) (var 0) (Syn.shift p') (Syn.shift q')
-  have atBound : Γ ⊢[PRAAx] P.subst (Syn.inst N) := by
-    refine qfIndUpTo N trivial ?_ ?_
-    · simpa [P] using (sum2_zero (Γ := Γ) f p q).eqTrans (sum2_zero g p' q').eqSymm
-    · simp only [P, Fm.subst_eq, subst_ap3, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
-      refine .impI ((sum2_succ f (var 0) _ _).eqTrans (.eqTrans ?_ (sum2_succ g (var 0) _ _).eqSymm))
-      exact congrAdd Prf.hyp1 (.impE h.allOpen.wk.wk Prf.hyp0)
-  simpa [P] using atBound
+  ipra_qfind_upto N with
+    (ap3 (sum2F f) (var 0) (Syn.shift p) (Syn.shift q) ≐
+      ap3 (sum2F g) (var 0) (Syn.shift p') (Syn.shift q'))
+  · exact (sum2_zero f p q).eqTrans (sum2_zero g p' q').eqSymm
+  · refine (sum2_succ f _ _ _).eqTrans (.eqTrans ?_ (sum2_succ g _ _ _).eqSymm)
+    exact congrAdd Prf.hyp1 h.atBoundedStep
 
 /-- Evaluate a lifted body that ignores the middle parameter. -/
 theorem inst3_ignore_parameter (F : PTm 2) (i p x : PTm n) :

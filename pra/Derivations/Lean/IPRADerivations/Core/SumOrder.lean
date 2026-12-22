@@ -32,14 +32,11 @@ theorem sum_le_params (f g : PTm 2) (x y N : PTm n)
     (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
       le (inst2 f (var 0) (Syn.shift x)) (inst2 g (var 0) (Syn.shift y)))) :
     Γ ⊢[PRAAx] le (ap2 (sumF f) N x) (ap2 (sumF g) N y) := by
-  let P := le (ap2 (sumF f) (var 0) (Syn.shift x)) (ap2 (sumF g) (var 0) (Syn.shift y))
-  have atBound : Γ ⊢[PRAAx] P.subst (Syn.inst N) := by
-    refine qfIndUpTo N (le_QF _ _) ?_ ?_
-    · simpa [P] using le_congr (sum_zero (Γ := Γ) f x).eqSymm (sum_zero g y).eqSymm (le_refl zero)
-    · simp only [P, subst_le, subst_ap2, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
-      exact .impI (le_congr (sum_succ' f (var 0) _).eqSymm (sum_succ' g (var 0) _).eqSymm
-        (add_le_add₂ Prf.hyp1 (.impE h.allOpen.wk.wk Prf.hyp0)))
-  simpa [P] using atBound
+  ipra_qfind_upto N with
+    (le (ap2 (sumF f) (var 0) (Syn.shift x)) (ap2 (sumF g) (var 0) (Syn.shift y))) (le_QF _ _)
+  · exact le_congr (sum_zero f x).eqSymm (sum_zero g y).eqSymm (le_refl zero)
+  · exact le_congr (sum_succ' f _ _).eqSymm (sum_succ' g _ _).eqSymm
+      (add_le_add₂ Prf.hyp1 h.atBoundedStep)
 
 /-- Sum `f(i) + g(i + 1) ≤ g(i)` to obtain `∑ f(i) + g(N) ≤ g(0)`. -/
 theorem sum_le_of_decrease (f g : PTm 2) (N x : PTm n)
@@ -120,16 +117,12 @@ theorem sum_weighted_pair_le (f1 f2 g1 g2 : PTm 2) (a b c d x1 x2 y1 y2 N : PTm 
         Syn.shift b * ap2 (sumF f2) (var 0) (Syn.shift x2))
       (Syn.shift c * ap2 (sumF g1) (var 0) (Syn.shift y1) +
         Syn.shift d * ap2 (sumF g2) (var 0) (Syn.shift y2))
-  have atBound : Γ ⊢[PRAAx] P.subst (Syn.inst N) := by
-    refine qfIndUpTo N (le_QF _ _) ?_ ?_
-    · simpa [P] using le_congr (weighted_sum_pair_zero (Γ := Γ) f1 f2 a b x1 x2).eqSymm
-        (weighted_sum_pair_zero g1 g2 c d y1 y2).eqSymm (le_refl zero)
-    · simp only [P, subst_le, subst_ap2, PTm.subst_mul, PTm.subst_add, Syn.subst_var,
-        Syn.repl_zero, subst_repl_shift]
-      refine .impI (le_congr (weighted_sum_pair_succ f1 f2 _ _ _ _ (var 0)).eqSymm
-        (weighted_sum_pair_succ g1 g2 _ _ _ _ (var 0)).eqSymm ?_)
-      exact add_le_add₂ Prf.hyp1 (.impE h.allOpen.wk.wk Prf.hyp0)
-  simpa [P] using atBound
+  ipra_qfind_upto N with P (le_QF _ _) [P]
+  · exact le_congr (weighted_sum_pair_zero f1 f2 a b x1 x2).eqSymm
+      (weighted_sum_pair_zero g1 g2 c d y1 y2).eqSymm (le_refl zero)
+  · refine le_congr (weighted_sum_pair_succ f1 f2 _ _ _ _ _).eqSymm
+      (weighted_sum_pair_succ g1 g2 _ _ _ _ _).eqSymm ?_
+    exact add_le_add₂ Prf.hyp1 h.atBoundedStep
 
 /-- The weighted pair inequality when the left side has one summand. -/
 theorem sum_scaled_le_weighted_pair (f g1 g2 : PTm 2) (a c d x y1 y2 N : PTm n)

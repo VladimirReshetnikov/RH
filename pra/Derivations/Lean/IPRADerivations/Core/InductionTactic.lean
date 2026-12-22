@@ -93,29 +93,37 @@ macro_rules
     `(tactic| (refine LeanProofs.ConciseIPRA.PRA.qfInd _ $qf ?_ ?_ <;>
         ipra_ind_simp [$ls,*, LeanProofs.ConciseIPRA.Syn.subst_inst_shift, LeanProofs.IPRA.subst_repl_shift]))
 
+namespace LeanProofs.IPRA.InductionTactic
+
+open Lean
+
+/-- Both induction rules instantiate the predicate at the target index and
+reduce the same substitutions in the base and successor cases. -/
+def applyAt (rule N P : Term) (qf : Option Term) (strict : Bool)
+    (extra : Array (TSyntax ``Lean.Parser.Tactic.simpLemma)) : MacroM Lean.Syntax.Tactic := do
+  let h : Term ← match qf with
+    | some proof => pure proof
+    | none => `(term| by trivial)
+  if strict then
+    -- Rewrite abbreviations before simplifying their underlying arithmetic.
+    return ← `(tactic| (refine $rule $N $P ($h) ?_ ?_ ?_ <;>
+      (simp -failIfUnchanged only [$extra,*]) <;>
+      ipra_ind_simp [ConciseIPRA.Syn.subst_inst_shift, subst_repl_shift]))
+  `(tactic| (refine $rule $N $P ($h) (by
+      simp [ConciseIPRA.Syn.inst_zero, ConciseIPRA.Syn.subst_inst_shift, $extra,*]) ?_ ?_ <;>
+    simp [ConciseIPRA.Syn.inst_zero, ConciseIPRA.Syn.subst_inst_shift,
+      ConciseIPRA.Syn.repl_zero, subst_repl_shift, $extra,*]))
+
+end LeanProofs.IPRA.InductionTactic
+
 /-- `ipra_qfind_at N with P (hQF)? [l₁, …]?`: unbounded quantifier-free induction instantiated at `N`. -/
 syntax "ipra_qfind_at " term " with " term:max (" (" term ")")?
   (" only")? (" [" Lean.Parser.Tactic.simpLemma,* "]")? : tactic
 
 macro_rules
   | `(tactic| ipra_qfind_at $N with $P $[($qf)]? $[only%$strict]? $[[$ls,*]]?) => do
-    let qfTerm : Lean.Term ← match qf with
-      | some qf => pure qf
-      | none => `(term| by trivial)
-    let extra : Array (Lean.TSyntax ``Lean.Parser.Tactic.simpLemma) := match ls with
-      | some ls => ls.getElems
-      | none => #[]
-    if strict.isSome then
-      -- Respect user rules for abbreviations before simplifying the underlying arithmetic.
-      return ← `(tactic| (refine LeanProofs.IPRA.qfInd_of_eq $N $P ($qfTerm) ?_ ?_ ?_ <;>
-        (simp (config := { failIfUnchanged := false }) only [$extra,*]) <;>
-        ipra_ind_simp [LeanProofs.ConciseIPRA.Syn.subst_inst_shift, LeanProofs.IPRA.subst_repl_shift]))
-    `(tactic| (refine LeanProofs.IPRA.qfInd_of_eq $N $P ($qfTerm)
-                  (by simp [LeanProofs.ConciseIPRA.Syn.inst_zero,
-                    LeanProofs.ConciseIPRA.Syn.subst_inst_shift, $extra,*])
-                  ?_ ?_ <;>
-        simp [LeanProofs.ConciseIPRA.Syn.inst_zero, LeanProofs.ConciseIPRA.Syn.subst_inst_shift,
-          LeanProofs.ConciseIPRA.Syn.repl_zero, LeanProofs.IPRA.subst_repl_shift, $extra,*]))
+    LeanProofs.IPRA.InductionTactic.applyAt (← `(term| LeanProofs.IPRA.qfInd_of_eq))
+      N P qf strict.isSome ((ls.map (·.getElems)).getD #[])
 
 /-- Simplify the standard substitutions after instantiating a quantified proof.
 List the substitution rules specific to the predicate being instantiated. -/

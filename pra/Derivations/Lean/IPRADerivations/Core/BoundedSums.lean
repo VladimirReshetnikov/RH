@@ -16,6 +16,20 @@ how the descent proofs of `Algebra.CubeRootTwo` are organised.
 
 set_option linter.unusedSimpArgs false
 
+namespace LeanProofs.ConciseIPRA.Prf
+
+open scoped Fm
+
+/-- Use a universally quantified implication in a bounded induction step.
+The newest assumption supplies its premise, leaving the induction hypothesis
+immediately below it. -/
+theorem atBoundedStep {T : ℕ → Type} [Syn T] {Ax : Theory T} {n : ℕ}
+    {Γ : List (Fm T n)} {bound P Q : Fm T (n + 1)}
+    (h : Γ ⊢[Ax] Fm.all (bound ⟶ Q)) : bound :: P :: Γ.map Fm.shift ⊢[Ax] Q :=
+  .impE h.allOpen.wk.wk hyp0
+
+end LeanProofs.ConciseIPRA.Prf
+
 namespace LeanProofs.IPRA
 
 open LeanProofs.ConciseIPRA
@@ -60,6 +74,25 @@ theorem qfIndUpTo (N : PTm n) {P : Fm PTm (n + 1)} (hP : P.QF)
       lt (Syn.var 0) (Syn.shift N) ⟶ P.subst (Syn.repl (succ (Syn.var 0)))) :
     Γ ⊢[PRAAx] P.subst (Syn.inst N) :=
   qfIndAtMost (le_refl N) hP base step
+
+/-- Bounded quantifier-free induction matching the goal up to a substitution equality. -/
+theorem qfIndUpTo_of_eq {n : ℕ} {Γ : List (Fm PTm n)} (N : PTm n) (P : Fm PTm (n + 1)) (hP : P.QF)
+    {target : Fm PTm n} (heq : P.subst (Syn.inst N) = target)
+    (base : Γ ⊢[PRAAx] P.subst (Syn.inst zero))
+    (step : lt (Syn.var 0) (Syn.shift N) :: P :: Γ.map Fm.shift ⊢[PRAAx]
+      P.subst (Syn.repl (succ (Syn.var 0)))) :
+    Γ ⊢[PRAAx] target :=
+  heq ▸ qfIndUpTo N hP base (.impI step)
+
+/-- Induct to `N`, with a step hypothesis that the current index is below `N`.
+The optional `only [rules]` argument works as in `ipra_qfind_at`. -/
+syntax "ipra_qfind_upto " term " with " term:max (" (" term ")")?
+  (" only")? (" [" Lean.Parser.Tactic.simpLemma,* "]")? : tactic
+
+macro_rules
+  | `(tactic| ipra_qfind_upto $N with $P $[($qf)]? $[only%$strict]? $[[$ls,*]]?) => do
+    LeanProofs.IPRA.InductionTactic.applyAt (← `(term| LeanProofs.IPRA.qfIndUpTo_of_eq))
+      N P qf strict.isSome ((ls.map (·.getElems)).getD #[])
 
 /-- `body(i, x)`. -/
 def inst2 (body : PTm 2) (i x : PTm n) : PTm n := Syn.subst ![i, x] body
@@ -155,15 +188,10 @@ theorem sum_zero_elim_last (body : PTm 2) {N x : PTm n}
 theorem sum_zero_of_bounded (body : PTm 2) (x N : PTm n)
     (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶ (inst2 body (var 0) (Syn.shift x) ≐ zero))) :
     Γ ⊢[PRAAx] ap2 (sumF body) N x ≐ zero := by
-  let P : Fm PTm (n + 1) := ap2 (sumF body) (var 0) (Syn.shift x) ≐ zero
-  have atBound : Γ ⊢[PRAAx] P.subst (Syn.inst N) := by
-    refine qfIndUpTo N trivial ?_ ?_
-    · simpa [P] using sum_zero (Γ := Γ) body x
-    · simp only [P, Fm.subst_eq, subst_ap2, Syn.subst_var, Syn.repl_zero, subst_repl_shift,
-        ConciseIPRA.PTm.subst_zero]
-      refine .impI ((sum_succ' body (var 0) _).eqTrans ?_)
-      exact (congrAdd Prf.hyp1 (.impE h.allOpen.wk.wk Prf.hyp0)).eqTrans (add_zero _)
-  simpa [P] using atBound
+  ipra_qfind_upto N with (ap2 (sumF body) (var 0) (Syn.shift x) ≐ zero)
+  · exact sum_zero body x
+  · refine (sum_succ' body _ _).eqTrans ?_
+    exact (congrAdd Prf.hyp1 h.atBoundedStep).eqTrans (add_zero _)
 
 /-- `∀ i, f(i, x) = 0` gives `S(N, x) = 0`. -/
 theorem sum_zero_of_all (body : PTm 2) (x : PTm n)

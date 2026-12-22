@@ -86,15 +86,10 @@ theorem sum_congr_bounded (f g : PTm 2) (x y N : PTm n)
     (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
       (inst2 f (var 0) (Syn.shift x) ≐ inst2 g (var 0) (Syn.shift y)))) :
     Γ ⊢[PRAAx] ap2 (sumF f) N x ≐ ap2 (sumF g) N y := by
-  let P : Fm PTm (n + 1) :=
-    ap2 (sumF f) (var 0) (Syn.shift x) ≐ ap2 (sumF g) (var 0) (Syn.shift y)
-  have atBound : Γ ⊢[PRAAx] P.subst (Syn.inst N) := by
-    refine qfIndUpTo N trivial ?_ ?_
-    · simpa [P] using (sum_zero (Γ := Γ) f x).eqTrans (sum_zero g y).eqSymm
-    · simp only [P, Fm.subst_eq, subst_ap2, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
-      refine .impI ((sum_succ' f (var 0) _).eqTrans (.eqTrans ?_ (sum_succ' g (var 0) _).eqSymm))
-      exact congrAdd Prf.hyp1 (.impE h.allOpen.wk.wk Prf.hyp0)
-  simpa [P] using atBound
+  ipra_qfind_upto N with (ap2 (sumF f) (var 0) (Syn.shift x) ≐ ap2 (sumF g) (var 0) (Syn.shift y))
+  · exact (sum_zero f x).eqTrans (sum_zero g y).eqSymm
+  · refine (sum_succ' f _ _).eqTrans (.eqTrans ?_ (sum_succ' g _ _).eqSymm)
+    exact congrAdd Prf.hyp1 h.atBoundedStep
 
 theorem term_le_sum (f : PTm 2) {i M x : PTm n} (h : Γ ⊢[PRAAx] lt i M) :
     Γ ⊢[PRAAx] le (inst2 f i x) (ap2 (sumF f) M x) :=
@@ -105,18 +100,12 @@ theorem sum_scale_bounded (h f : PTm 2) (N K x y : PTm n)
     (hp : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
       (inst2 h (var 0) (Syn.shift y) ≐ Syn.shift K * inst2 f (var 0) (Syn.shift x)))) :
     Γ ⊢[PRAAx] ap2 (sumF h) N y ≐ K * ap2 (sumF f) N x := by
-  let P : Fm PTm (n + 1) :=
-    ap2 (sumF h) (var 0) (Syn.shift y) ≐ Syn.shift K * ap2 (sumF f) (var 0) (Syn.shift x)
-  have atBound : Γ ⊢[PRAAx] P.subst (Syn.inst N) := by
-    refine qfIndUpTo N trivial ?_ ?_
-    · have base := (sum_zero (Γ := Γ) h y).eqTrans
-        ((congrMul (.eqRefl K) (sum_zero f x)).eqTrans (mul_zero K)).eqSymm
-      simpa [P] using base
-    · simp only [P, Fm.subst_eq, subst_ap2, PTm.subst_mul, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
-      refine .impI ((sum_succ' h (var 0) _).eqTrans ?_)
-      refine (congrAdd Prf.hyp1 (.impE hp.allOpen.wk.wk Prf.hyp0)).eqTrans ?_
-      exact (mul_add _ _ _).eqSymm.eqTrans (congrMul (.eqRefl _) (sum_succ' f (var 0) _).eqSymm)
-  simpa [P] using atBound
+  ipra_qfind_upto N with
+    (ap2 (sumF h) (var 0) (Syn.shift y) ≐ Syn.shift K * ap2 (sumF f) (var 0) (Syn.shift x))
+  · exact (sum_zero h y).eqTrans ((congrMul (.eqRefl K) (sum_zero f x)).eqTrans (mul_zero K)).eqSymm
+  · refine (sum_succ' h _ _).eqTrans ?_
+    refine (congrAdd Prf.hyp1 hp.atBoundedStep).eqTrans ?_
+    exact (mul_add _ _ _).eqSymm.eqTrans (congrMul (.eqRefl _) (sum_succ' f _ _).eqSymm)
 
 /-! ## Adding sums with separate parameters -/
 

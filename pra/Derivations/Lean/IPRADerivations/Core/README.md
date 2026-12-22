@@ -8,6 +8,20 @@ Back to [`IPRADerivations/README.md`](../README.md).
 shared by [quantifier-free induction](InductTactics.lean) and
 [bounded induction](../Foundations/BoundedInduction.lean).
 
+## Induction up to a term
+
+Use [`ipra_qfind_at N with P`](InductionTactic.lean) to prove `P[N]`.
+If the step needs the bound `i < N`, use
+[`ipra_qfind_upto N with P`](BoundedSums.lean). In the bounded step,
+`Prf.hyp0` is the bound and `Prf.hyp1` is the induction hypothesis.
+Given a proof `h` of `∀ i, i < N → Q i`, write `h.atBoundedStep` for
+the proof of `Q i` at the current index. The [proof that a sum of zeros
+vanishes](BoundedSums.lean) uses it to show that the next term is zero.
+
+Both tactics accept an optional proof that `P` is quantifier-free and a
+list of substitution rules. Write `only [rules]` to rewrite the predicate
+first, before the standard substitutions simplify its arguments.
+
 ## Naming bounded variables
 
 [`ipra_bind`](BindTactic.lean) enters a bounded universal statement and names
