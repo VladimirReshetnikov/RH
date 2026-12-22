@@ -49,7 +49,7 @@ def sourceExpansion (Ω : Set (Fm PTm 1)) (P b d J D : PTm 1) (G : PTm 2) : Prop
 theorem rows_of_expansion (H b T S Y r D : PTm 1) (G : PTm 2)
     (hp : prime a.p ∈ theory M x) (perm : a.permutation ∈ theory M x) :
     let d := traceHeightSum Y r r
-    let W := outputWidth a.Q b a.m d (slotTerms b S Y r)
+    let W := outputWidth a.Q b d (slotTerms b S Y r)
     let J := sourceGrid a b T d W
     let F := jetFunctional d (volume a.Q b a.m) G
     let P := H + VectorGrid.depth (succ H + guardDigits a.p F J) J zero
@@ -64,7 +64,7 @@ theorem rows_of_expansion (H b T S Y r D : PTm 1) (G : PTm 2)
   have ctx := prepend hp (prepend perm u)
   apply close (maximal M x) ctx
   exact matches_of_evaluates a s (succ P) b d J W i l (item ctx 0) (item ctx 1) (item ctx 3)
-    (output_label _ _ _ _ _ _ (item ctx 2)) (output_room _ _ _ _ _)
+    (output_label _ _ _ _ _ (item ctx 2)) (output_room _ _ _ _)
     (source_grid_precision a b T d W H (guardDigits a.p F J)) (item ctx 4) (item ctx 5)
 
 #print axioms source_grid_words

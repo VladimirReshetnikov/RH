@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingBoundSource
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingContractionRecovery
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingOutputPrecision
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingSourceIdentity
@@ -32,7 +33,7 @@ theorem matches_of_evaluates {Δ : List (Fm PTm 1)} (a : FamilyNetwork 1) (s : S
     (H b d J W i l : PTm 1)
     (hp : Δ ⊢[PRAAx] prime a.p) (perm : Δ ⊢[PRAAx] a.permutation)
     (hl : Δ ⊢[PRAAx] lt l a.degree) (hi : Δ ⊢[PRAAx] lt i W)
-    (room : Δ ⊢[PRAAx] lt (outputBound a.Q b a.m d) W)
+    (room : Δ ⊢[PRAAx] lt (outputBound a.Q b d) W)
     (high : Δ ⊢[PRAAx] le (VectorGrid.depth d W zero) (succ H))
     (ok : Δ ⊢[PRAAx] s.admissible a b d) (ev : Δ ⊢[PRAAx] s.evaluates a H b d J) :
     let U := volume a.Q b a.m
@@ -45,19 +46,19 @@ theorem matches_of_evaluates {Δ : List (Fm PTm 1)} (a : FamilyNetwork 1) (s : S
      VectorGrid.subst_depth]
   let v := ReplayLinear.extend a
   have valid := ok.allOpen.wk.impE ht
-  have hd := le_trans (le_add_right _ _) valid.andE₂.andE₂.andE₁
+  have budget := valid.andE₂.andE₂
+  have hd := le_trans (le_add_right _ _) budget.andE₁
   have hP := source_product_bound v (Syn.shift H) (Syn.shift b) (Syn.shift d)
-    s.edges s.powers s.length s.prefactor hp hd
+    s.edges s.powers s.length s.prefactor hp budget.andE₁ budget.andE₂
   have e := ev.allOpen.wk.impE ht
   have recov := recover_contraction (Γ := lt (var 0) (Syn.shift s.size) :: Δ.map Fm.shift)
     a.p a.degree a.S H M d (slotCount a.Q b) U i s.coefficients (Syn.shift J) (Syn.shift W)
     (var 1 : PTm 2) (var 0) (Syn.shift l) (sourceProduct v (Syn.shift H) (Syn.shift b)
       (Syn.shift d) s.edges s.powers s.length s.prefactor)
-    (outputBound v.Q (Syn.shift b) v.m (Syn.shift d))
   unfold M U at recov
   simp only [MinorLift.substitute_slot,Syn.shift,subst_network_degree,subst_transpose,
     subst_slotCount,subst_volume] at recov
-  refine recov hp hl (lt_of_le_of_lt (le_add_left _ _) room) hP room hi high ?_
+  refine recov hp hl room hP hi high ?_
   intro z
   exact (s.read_input a H b d J _ e).eqTrans (eval_source_product v (Syn.shift H) (Syn.shift b)
     (Syn.shift d) s.edges s.powers s.length s.prefactor z hp perm valid.andE₁ hd).eqSymm

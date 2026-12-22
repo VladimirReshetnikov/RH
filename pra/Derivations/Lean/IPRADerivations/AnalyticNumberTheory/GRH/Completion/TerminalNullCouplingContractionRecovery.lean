@@ -23,10 +23,10 @@ open HeckeColengthResidueSums (weightedVector subst_weightedVector weighted_vect
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem recover_contraction (p F S H M d N U i : PTm 1) (R : PTm 3) (J W x t l P K : PTm n)
+theorem recover_contraction (p F S H M d N U i : PTm 1) (R : PTm 3) (J W x t l P : PTm n)
     (hp : Γ ⊢[PRAAx] prime (inst1 p x)) (hl : Γ ⊢[PRAAx] lt l (inst1 F x))
-    (hW : Γ ⊢[PRAAx] lt (pw (succ (inst1 d x)) (inst1 N x) * inst1 d x * inst1 U x) W)
-    (hP : Γ ⊢[PRAAx] bounded P K) (hK : Γ ⊢[PRAAx] lt K W)
+    (hW : Γ ⊢[PRAAx] lt (pw (succ (inst1 d x)) (inst1 N x) * inst1 d x) W)
+    (hP : Γ ⊢[PRAAx] bounded P (pw (succ (inst1 d x)) (inst1 N x) * inst1 d x))
     (hi : Γ ⊢[PRAAx] lt (inst1 i x) W)
     (hen : Γ ⊢[PRAAx] le (VectorGrid.depth (inst1 d x) W zero) (succ (inst1 H x))) :
     let q := pw (inst1 p x) (succ (inst1 H x))
@@ -39,8 +39,8 @@ theorem recover_contraction (p F S H M d N U i : PTm 1) (R : PTm 3) (J W x t l P
       rem (entry (coeff q (inst1 F x) P (inst1 i x)) l) m) := by
   intro q B m agrees
   refine (congrAp2 remF (contraction_function_at d U i R B J x t l).eqSymm (.eqRefl m)).eqTrans ?_
-  refine sample_separate (contractionFunction d U R B) _ _ _ W (pairT J (pairT (pairT x t) l)) _ P _ K (inst1 i x)
-    hp hl hP hK hi hen ?_
+  refine sample_separate (contractionFunction d U R B) _ _ _ W (pairT J (pairT (pairT x t) l)) _ P _ _ (inst1 i x)
+    hp hl hP hW hi hen ?_
   exact (evaluation_contraction p F S H M d N U R J W x t l _ hp hl hW).eqTrans
     (entry_congr (agrees _) (.eqRefl _))
 

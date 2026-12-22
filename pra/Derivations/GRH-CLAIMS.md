@@ -12405,7 +12405,11 @@ coordinate.
   [column congruence](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingSourceMatch.lean) modulo `p^d`.
 * For `N` output slots and `U` source variables put `T = (d+1)^N d`.
   The [exponents of the substituted product](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingBoundSource.lean) are at most
-  `T + TU`. Take output width `W` greater than this bound and
+  `T`. The number of coupling occurrences plus the prefactor degree is
+  at most `d`, and each factor contributes at most `(d+1)^N` to the
+  exponent. Projection removes source words of every degree other than
+  `d`, so the same bound suffices for every surviving row.
+  Take output width `W` greater than this bound and
   covering the output labels. The [input grid](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingSourceGrid.lean) covers
   the old grid, all `(d+1)^U` possible source words and `d+W+1`.
   Its existing guard then covers the [separation depth](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingOutputPrecision.lean)

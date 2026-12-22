@@ -15,6 +15,7 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open Primes (prime)
 open TerminalFillingTraceLabelCounts (degreeCounts subst_degreeCounts)
+open TerminalFillingKronecker (totalDegree)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -30,7 +31,8 @@ theorem packed_projection_at (B : PTm 3) (j i x t l : PTm n) :
 
 theorem eval_packed {Δ : List (Fm PTm n)} (p F S H M d U N : PTm 1) (x t i J l z : PTm n)
     (hp : Δ ⊢[PRAAx] prime (inst1 p x)) (hl : Δ ⊢[PRAAx] lt l (inst1 F x))
-    (hJ : Δ ⊢[PRAAx] lt (pw (succ (inst1 d x)) (inst1 U x) * inst1 d x * inst1 N x) J) :
+    (hJ : Δ ⊢[PRAAx] lt (pw (succ (inst1 d x)) (inst1 U x) *
+      totalDegree (degreeCounts (succ (inst1 d x)) i (inst1 N x)) (inst1 N x)) J) :
     let q := pw (inst1 p x) (succ (inst1 H x))
     let B := matrix p F S H M d U N
     let X := assignment q (inst1 F x) (inst1 M x) (inst1 d x) (inst1 U x) z (inst1 N x)
@@ -43,7 +45,7 @@ theorem eval_packed {Δ : List (Fm PTm n)} (p F S H M d U N : PTm 1) (x t i J l 
   refine Prf.eqTrans ?_ (entry_congr (eval_expansion _ _ _ _ _ _ _ _ _ z _
     (le_refl (inst1 N x)) hp hF) (.eqRefl l))
   refine collect (rowB (packedProjection B)) q (inst1 F x) _ l z J _
-    (pairT i (pairT (pairT x t) l)) hq hl (uniform _ _ _ _ _ _ _ i _) hJ ?_
+    (pairT i (pairT (pairT x t) l)) hq hl (expansion_bound _ _ _ _ _ _ _ _ _) hJ ?_
   unfold q B
   ipra_enter [_hj] using [subst_inst1,subst_expansion,subst_degreeCounts,pw]
   refine (VectorGrid.read_row _ _ _ _).eqTrans ((packed_projection_at _ _ _ _ _ _).eqTrans ?_)

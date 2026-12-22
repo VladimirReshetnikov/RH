@@ -48,7 +48,7 @@ theorem expansion_selector (g : Generated M x) (hp : prime a.p ∈ theory M x)
     let R := A.changedRow (fillings T A.records A.Q) r d U L
     let F := jetFunctional d U L
     let H := rowOrder A.p (A.shift D I d w) (clearRow R A.words) i
-    let K := LiftSubst.outputWidth A.Q b A.m d (slotTerms b S Y r)
+    let K := LiftSubst.outputWidth A.Q b d (slotTerms b S Y r)
     let J := LiftSubst.sourceGrid A b T d K
     let P := H + VectorGrid.depth (succ H + guardDigits A.p F J) J zero
     lt i A.words ∈ theory M x →

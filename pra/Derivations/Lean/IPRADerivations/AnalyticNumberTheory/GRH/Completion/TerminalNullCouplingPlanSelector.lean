@@ -57,7 +57,7 @@ theorem plan_selector (g : Generated M x) (hp : prime a.p ∈ theory M x)
   refine expansion_selector a g hp D I C hI hs perm lim b hb i V G Z w L columns hi fits num charge hq ?_
   have nil : Uses (theory M x) [] := by simp [Uses]
   exact LiftSubst.expansion_of_plan A _ b D d _ L hp perm (close (maximal M x) nil
-    (LiftSubst.source_grid_words A b T d (LiftSubst.outputWidth A.Q b A.m d (slotTerms b (sites T A.records A.Q) Y r)))) it
+    (LiftSubst.source_grid_words A b T d (LiftSubst.outputWidth A.Q b d (slotTerms b (sites T A.records A.Q) Y r)))) it
 
 #print axioms plan_selector
 
