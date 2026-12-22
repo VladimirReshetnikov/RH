@@ -37,6 +37,30 @@ theorem bezout_at (a b : PTm n) :
     Matrix.tail_cons, ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ] at h
   exact .orE h (.orI₁ (Prf.andE₁ (Prf.andE₂ Prf.hyp0))) (.orI₂ (Prf.andE₁ (Prf.andE₂ Prf.hyp0)))
 
+/-- Multiplying both sides of Bézout’s identity by `m` works even when a factor is zero. -/
+theorem Gcd.dvd_mul_gcd {d m a b : PTm n}
+    (ha : Γ ⊢[PRAAx] dvd d (m * a)) (hb : Γ ⊢[PRAAx] dvd d (m * b)) :
+    Γ ⊢[PRAAx] dvd d (m * gcd a b) := by
+  have oriented {Δ : List (Fm PTm n)} {x y s t : PTm n}
+      (e : Δ ⊢[PRAAx] gcd a b + t * y ≐ s * x)
+      (hx : Δ ⊢[PRAAx] dvd d (m * x)) (hy : Δ ⊢[PRAAx] dvd d (m * y)) :
+      Δ ⊢[PRAAx] dvd d (m * gcd a b) := by
+    have scaled : Δ ⊢[PRAAx] m * gcd a b + m * y * t ≐ m * x * s := by
+      ipra_lc Groth.ι (Q.mk Δ m) * natEq e
+    exact dvd_sub_all (dvd_congr scaled.eqSymm (dvd_mul_all s hx)) (dvd_mul_all t hy)
+  exact .orE (bezout_at a b) (oriented Prf.hyp0 ha.wk hb.wk) (oriented Prf.hyp0 hb.wk ha.wk)
+
+/-- A divisor common to `m * a` and `m * b` divides `m` if `a` and `b` are coprime. -/
+theorem Gcd.dvd_of_coprime_pair {d m a b : PTm n}
+    (ha : Γ ⊢[PRAAx] dvd d (m * a)) (hb : Γ ⊢[PRAAx] dvd d (m * b))
+    (hc : Γ ⊢[PRAAx] gcd a b ≐ one) : Γ ⊢[PRAAx] dvd d m :=
+  dvd_congr ((congrMul (.eqRefl m) hc).eqTrans (Common.mul_one_right m)) (Gcd.dvd_mul_gcd ha hb)
+
+/-- Cancel a factor coprime to the divisor. -/
+theorem Gcd.gauss {d a b : PTm n} (hc : Γ ⊢[PRAAx] gcd d a ≐ one)
+    (h : Γ ⊢[PRAAx] dvd d (a * b)) : Γ ⊢[PRAAx] dvd d b :=
+  Gcd.dvd_of_coprime_pair (dvd_of_multiple (mul_comm b d)) (dvd_congr (mul_comm a b) h) hc
+
 /-! ## Euclid's lemma -/
 
 /-- A prime is `S (S (p ∸ 2))`. -/
@@ -104,15 +128,8 @@ theorem euclid_alg₂ {g X Y a b p q w : PTm n} (e₁ : Γ ⊢[PRAAx] g + Y * p 
 /-- Euclid's lemma: a prime dividing `a b` divides `a` or `b`. -/
 theorem euclid_lemma_at {p a b : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hab : Γ ⊢[PRAAx] dvd p (a * b)) :
     Γ ⊢[PRAAx] dvd p a ⋎ dvd p b := by
-  have hq := prime_eq_succ_pred hp
-  have w := eq_of_dvd (dvd_congr_left hq hab)
   refine .orE (eq_or_ne (rem a p) zero) (.orI₁ Prf.hyp0) (.orI₂ ?_)
-  have hg := gcd_prime (Γ := neg (dvd p a) :: Γ) (a := a) hp.wk Prf.hyp0
-  refine dvd_congr_left hq.wk.eqSymm ?_
-  -- In both Bézout cases `b` plus a multiple of `p` is a multiple of `p`.
-  refine .orE (bezout_at p a) ?_ ?_
-  · exact dvd_sub (dvd_of_eq (euclid_alg₁ Prf.hyp0 hg.wk w.wk.wk hq.wk.wk)) (dvd_of_eq (.eqRefl _))
-  · exact dvd_sub (dvd_of_eq (euclid_alg₂ Prf.hyp0 hg.wk w.wk.wk hq.wk.wk)) (dvd_of_eq (.eqRefl _))
+  exact Gcd.gauss (gcd_prime hp.wk Prf.hyp0) hab.wk
 
 /-- `∀ p a b. prime p → p ∣ a b → p ∣ a ∨ p ∣ b`. Variables `0 = p`, `1 = a`, `2 = b`. -/
 abbrev euclidLemmaFormula : Fm PTm 3 :=

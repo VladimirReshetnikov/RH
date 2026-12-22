@@ -76,13 +76,9 @@ theorem dvd_mul' {d x : PTm n} (_hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (c : PT
 /-! ## Gauss's lemma -/
 
 /-- `gcd(m, a) = 1 → m ∣ a y → m ∣ y`. -/
-theorem gauss {m a y : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (hg : Γ ⊢[PRAAx] gcd m a ≐ one)
-    (h : Γ ⊢[PRAAx] dvd m (a * y)) : Γ ⊢[PRAAx] dvd m y := by
-  have w := eq_of_dvd (dvd_congr_left hm h)
-  refine dvd_congr_left hm.eqSymm ?_
-  refine .orE (bezout_at m a) ?_ ?_
-  · exact dvd_sub (dvd_of_eq (euclid_alg₁ Prf.hyp0 hg.wk w.wk hm.wk)) (dvd_of_eq (.eqRefl _))
-  · exact dvd_sub (dvd_of_eq (euclid_alg₂ Prf.hyp0 hg.wk w.wk hm.wk)) (dvd_of_eq (.eqRefl _))
+theorem gauss {m a y : PTm n} (_hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (hg : Γ ⊢[PRAAx] gcd m a ≐ one)
+    (h : Γ ⊢[PRAAx] dvd m (a * y)) : Γ ⊢[PRAAx] dvd m y :=
+  Gcd.gauss hg h
 
 /-! ## Coprimality of divisors and products -/
 

@@ -17,37 +17,20 @@ show that `g` divides `r s²` and `r t²`. Since `s², t²` are coprime, another
 namespace LeanProofs.IPRA.DiophantineNumberTheory.ConicGcd
 
 open_ipra exports
-open LeanProofs.IPRA.Combinatorics.Binomial (pos_mul)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- `g ∣ r a`, `g ∣ r b` and `gcd(a, b) = 1` give `g ∣ r`. -/
-theorem dvd_of_coprime_pair {g r a b : PTm n} (hg : Γ ⊢[PRAAx] g ≐ succ (pred g))
+theorem dvd_of_coprime_pair {g r a b : PTm n} (_hg : Γ ⊢[PRAAx] g ≐ succ (pred g))
     (h1 : Γ ⊢[PRAAx] dvd g (r * a)) (h2 : Γ ⊢[PRAAx] dvd g (r * b)) (hab : Γ ⊢[PRAAx] gcd a b ≐ one) :
-    Γ ⊢[PRAAx] dvd g r := by
-  refine .orE (bezout_at a b) ?_ ?_
-  · let X := Bezout.cur one zero (succ b) a b
-    let Y := Bezout.cur zero one (succ b) a b
-    have e := natEq (Prf.hyp0 : ((gcd a b + Y * b ≐ X * a) :: Γ) ⊢[PRAAx] gcd a b + Y * b ≐ X * a)
-    have u := natEq (hab.wk : ((gcd a b + Y * b ≐ X * a) :: Γ) ⊢[PRAAx] _)
-    have eq : ((gcd a b + Y * b ≐ X * a) :: Γ) ⊢[PRAAx] r + r * b * Y ≐ r * a * X := by
-      ipra_lc 𝔞 r * e - 𝔞 r * u
-    have d1 := dvd_congr eq.eqSymm (dvd_mul' hg.wk X h1.wk)
-    exact dvd_sub' hg.wk d1 (dvd_mul' hg.wk Y h2.wk)
-  · let X := Bezout.cur one zero (succ b) a b
-    let Y := Bezout.cur zero one (succ b) a b
-    have e := natEq (Prf.hyp0 : ((gcd a b + X * a ≐ Y * b) :: Γ) ⊢[PRAAx] gcd a b + X * a ≐ Y * b)
-    have u := natEq (hab.wk : ((gcd a b + X * a ≐ Y * b) :: Γ) ⊢[PRAAx] _)
-    have eq : ((gcd a b + X * a ≐ Y * b) :: Γ) ⊢[PRAAx] r + r * a * X ≐ r * b * Y := by
-      ipra_lc 𝔞 r * e - 𝔞 r * u
-    have d1 := dvd_congr eq.eqSymm (dvd_mul' hg.wk Y h2.wk)
-    exact dvd_sub' hg.wk d1 (dvd_mul' hg.wk X h1.wk)
+    Γ ⊢[PRAAx] dvd g r :=
+  Gcd.dvd_of_coprime_pair h1 h2 hab
 
 /-- With `r ≥ 1`, the common divisor is at most `r`. -/
 theorem le_of_coprime_pair {g r a b : PTm n} (hg : Γ ⊢[PRAAx] g ≐ succ (pred g)) (hr : Γ ⊢[PRAAx] r ≐ succ (pred r))
     (h1 : Γ ⊢[PRAAx] dvd g (r * a)) (h2 : Γ ⊢[PRAAx] dvd g (r * b)) (hab : Γ ⊢[PRAAx] gcd a b ≐ one) :
     Γ ⊢[PRAAx] le g r :=
-  dvd_le' hg (dvd_of_coprime_pair hg h1 h2 hab) hr
+  dvd_le_of_pos (dvd_of_coprime_pair hg h1 h2 hab) hr
 
 /-- `gcd(s, t) = 1` gives `gcd(s², t²) = 1` for `s ≥ 1`, `t ≥ 1`. -/
 alias coprime_squares := QuarticStep.coprime_sq
