@@ -19,7 +19,7 @@ open RationalArithmetic (multiply)
 open RationalDivision (divide)
 open RationalPrimeValuation (nonzero value value_power value_multiply congr_value)
 open RationalPrimeValuationOrder (value_divide)
-open RationalScalarDeterminantGaussianEmbedding (product)
+open RationalFiniteProduct (product)
 open RationalScalarPowerGaussianEmbedding (power)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {f g h : PTm 2} {R : ZB}
@@ -33,19 +33,14 @@ theorem charge_unit_power (d : PTm n) (hp : Γ ⊢[PRAAx] prime p)
       (multiply q (power (divide (product f N x) (product g N y)) d))) :
     Γ ⊢[PRAAx] zle (-(ZT.ofNat S*value p Q)) (ZT.ofNat d*R.sum N z +
       ZT.ofNat S*value p (power (product h N u) d)) := by
-  have a := value_product hp hf
-  have b := value_product hp hg
-  have c := value_product hp hh
-  have t := value_divide _ _ _ hp a.andE₁ b.andE₁
+  have t := value_divide _ _ _ hp (value_product hp hf).andE₁ (value_product hp hg).andE₁
   have r := value_power _ _ d hp t.andE₁
   have w := value_multiply _ _ _ hp hq r.andE₁
   have e := congr_value _ _ _ hp w.andE₁ eq
-  have v := value_power _ _ d hp c.andE₁
-  have price := weighted_ratios hp hf hg hh cost
-  ipra_zle 𝔞 d*zsl price with 𝔞 S*(ZT.toZ_eq e.andE₂ + ZT.toZ_eq w.andE₂ +
-    ZT.toZ_eq uq + ZT.toZ_eq r.andE₂ + ZT.toZ_eq v.andE₂ + 𝔞 d*(ZT.toZ_eq t.andE₂ +
-      ZT.toZ_eq a.andE₂ - ZT.toZ_eq b.andE₂ + ZT.toZ_eq c.andE₂ -
-      ZT.toZ_eq (total_quotients hp hf hg)))
+  have v := value_power _ _ d hp (value_product hp hh).andE₁
+  have price := weighted_product_values hp hf hg hh cost
+  ipra_zle 𝔞 d * zsl price with 𝔞 S * (ZT.toZ_eq e.andE₂ + ZT.toZ_eq w.andE₂ +
+    ZT.toZ_eq uq + ZT.toZ_eq r.andE₂ + ZT.toZ_eq v.andE₂ + 𝔞 d * ZT.toZ_eq t.andE₂)
 
 #print axioms charge_unit_power
 

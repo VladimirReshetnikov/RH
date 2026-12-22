@@ -14,17 +14,12 @@ set_option maxHeartbeats 800000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.PrimePowerDyadic
 
 open_ipra
-open LeanProofs.IPRA.Analysis.PolynomialBisection (zle_scale_cancel zle_trans)
+open LeanProofs.IPRA.Analysis.PolynomialBisection (zle_scale_cancel)
 open LeanProofs.IPRA.Analysis.RationalProductValues (bounded bounded_total total)
-open LeanProofs.IPRA.Foundations.SignedFloor (le_zfloor zfloor_le_quo)
+open LeanProofs.IPRA.Foundations.SignedFloor (zle_quo_of_mul_le)
 open Valuation (val)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {p A B L k u c m d R y : PTm n}
-
-private theorem round {a : ZT n} (hd : Γ ⊢[PRAAx] le one d)
-    (h : Γ ⊢[PRAAx] zle (ZT.ofNat d * a) (ZT.ofNat R)) :
-    Γ ⊢[PRAAx] zle a (ZT.ofNat (quo R d)) :=
-  zle_trans (le_zfloor _ _ _ hd h) (zfloor_le_quo _ _ hd)
 
 def numerator (p A B L k u c : PTm n) :=
   c*((L*val p A + k*val p B)*pw two p + k*u)
@@ -35,11 +30,10 @@ theorem le_cap {a : ZT n} (hk : Γ ⊢[PRAAx] le one k)
   have rearrange : Γ ⊢[PRAAx] zle
       (ZT.ofNat (pw two p)*(ZT.ofNat k*a - ZT.ofNat (c*(L*val p A + k*val p B))))
       (ZT.ofNat (c*k*u)) := by
-    unfold numerator at h
-    ipra_zle zsl h
-  have dyadic := round (pw_one_le Common.one_le_two _) rearrange
+    ipra_zle [numerator] zsl h
+  have dyadic := zle_quo_of_mul_le (pw_one_le Common.one_le_two _) rearrange
   unfold cap
-  apply round hk
+  apply zle_quo_of_mul_le hk
   ipra_zle zsl dyadic
 
 def fits (p A B L k u c m d R : PTm n) :=

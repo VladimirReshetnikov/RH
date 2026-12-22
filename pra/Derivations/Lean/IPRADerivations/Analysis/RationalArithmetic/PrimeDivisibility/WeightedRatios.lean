@@ -18,8 +18,9 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open RationalArithmetic (multiply subst_multiply)
 open RationalDivision (divide subst_divide)
-open RationalPrimeValuation (value subst_value value_multiply)
-open RationalPrimeValuationOrder (value_divide)
+open RationalFiniteProduct (product)
+open RationalPrimeValuation (value subst_value value_multiply value_eq_congr)
+open RationalPrimeValuationOrder (nonzero_divide)
 open SignedBlocks (subst_zle)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {f g h : PTm 2} {R : ZB} {p N S x y u z i : PTm n}
@@ -42,12 +43,12 @@ private theorem charge_step (hp : Γ ⊢[PRAAx] prime p)
       (R.sum i z + ZT.ofNat S*total h p i u)) :
     Γ ⊢[PRAAx] zle (-(ZT.ofNat S*total (quotients f g) p (succ i) (pairT x y)))
       (R.sum (succ i) z + ZT.ofNat S*total h p (succ i) u) := by
-  have d := value_divide _ _ _ hp (regular_at hf hi) (regular_at hg hi)
-  have v := value_multiply _ _ _ hp d.andE₁ (regular_at hh hi)
+  have d := nonzero_divide (regular_at hf hi) (regular_at hg hi)
+  have v := value_multiply _ _ _ hp d (regular_at hh hi)
+  have e := value_eq_congr (.eqRefl p) (quotients_at (Γ := Γ) f g i x y)
   ipra_zle [ZB.toZ_sum_succ] zsl ih + zsl pt with
     𝔞 S * (ZT.toZ_eq (total_succ (quotients f g) p i (pairT x y)) +
-      ZT.toZ_eq (total_succ h p i u) + ZT.toZ_eq (value_quotient hp hf hg hi) -
-      ZT.toZ_eq d.andE₂ - ZT.toZ_eq v.andE₂)
+      ZT.toZ_eq (total_succ h p i u) + ZT.toZ_eq e - ZT.toZ_eq v.andE₂)
 
 theorem weighted_ratios (hp : Γ ⊢[PRAAx] prime p)
     (hf : Γ ⊢[PRAAx] regular f N x) (hg : Γ ⊢[PRAAx] regular g N y)
@@ -63,6 +64,17 @@ theorem weighted_ratios (hp : Γ ⊢[PRAAx] prime p)
     simp only [InductTactics.ztShift,ZT.subst_ofNat,Syn.shift] at hp hf hg hh hi ih pt ⊢
     exact charge_step (R := R) (z := Syn.shift z) (S := Syn.shift S) hp hf hg hh hi pt ih
 
+/-- Express the charge bound in terms of the valuations of the three products. -/
+theorem weighted_product_values (hp : Γ ⊢[PRAAx] prime p)
+    (hf : Γ ⊢[PRAAx] regular f N x) (hg : Γ ⊢[PRAAx] regular g N y)
+    (hh : Γ ⊢[PRAAx] regular h N u) (cost : Γ ⊢[PRAAx] charges f g h R p N S x y u z) :
+    Γ ⊢[PRAAx] zle (-(ZT.ofNat S * (value p (product f N x) - value p (product g N y)
+      + value p (product h N u)))) (R.sum N z) := by
+  ipra_zle zsl (weighted_ratios hp hf hg hh cost) with
+    𝔞 S * (ZT.toZ_eq (value_product hp hf).andE₂ - ZT.toZ_eq (value_product hp hg).andE₂ +
+      ZT.toZ_eq (value_product hp hh).andE₂ - ZT.toZ_eq (total_quotients hp hf hg))
+
 #print axioms weighted_ratios
+#print axioms weighted_product_values
 
 end LeanProofs.IPRA.Analysis.RationalProductValues

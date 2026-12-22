@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.WeightedRatios
-import IPRADerivations.Core.LinearCombination
+import IPRADerivations.Core.SignedLinearCombination
 
 /-! # Prime charges of products with unit normalizations
 
@@ -21,7 +21,7 @@ open RationalArithmetic (multiply)
 open RationalDivision (divide rationalEq_refl)
 open RationalPrimeValuation (nonzero value value_power value_multiply congr_value)
 open RationalPrimeValuationOrder (value_divide)
-open RationalScalarDeterminantGaussianEmbedding (product)
+open RationalFiniteProduct (product)
 open RationalScalarPowerGaussianEmbedding (power)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {f g h : PTm 2} {R : ZB}
@@ -33,10 +33,7 @@ theorem charge_of_values (hp : Γ ⊢[PRAAx] prime p)
     (eq : Γ ⊢[PRAAx] ZT.eq (value p Q)
       (value p (product f N x) - value p (product g N y) + value p (product h N u))) :
     Γ ⊢[PRAAx] zle (-(ZT.ofNat S*value p Q)) (R.sum N z) := by
-  have paid := weighted_ratios hp hf hg hh cost
-  ipra_zle zsl paid with 𝔞 S*(ZT.toZ_eq eq +
-    ZT.toZ_eq (value_product hp hf).andE₂ - ZT.toZ_eq (value_product hp hg).andE₂ +
-    ZT.toZ_eq (value_product hp hh).andE₂ - ZT.toZ_eq (total_quotients hp hf hg))
+  ipra_zle zsl (weighted_product_values hp hf hg hh cost) with 𝔞 S * ZT.toZ_eq eq
 
 theorem value_unit_denominator (k : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hx : Γ ⊢[PRAAx] nonzero x) (hq : Γ ⊢[PRAAx] nonzero q)
@@ -47,7 +44,7 @@ theorem value_unit_denominator (k : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   have b := value_divide _ _ _ hp hx a.andE₁
   have d := congr_value _ _ _ hp b.andE₁ ec
   refine .andI d.andE₁ ?_
-  ipra_lc ZT.toZ_eq d.andE₂ + ZT.toZ_eq b.andE₂ - ZT.toZ_eq a.andE₂ - 𝔞 k*ZT.toZ_eq uq
+  ipra_zlc d.andE₂ + b.andE₂ - a.andE₂ - 𝔞 k * uq
 
 theorem charge_of_units_eq (k : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hf : Γ ⊢[PRAAx] regular f N x) (hg : Γ ⊢[PRAAx] regular g N y)
@@ -65,8 +62,7 @@ theorem charge_of_units_eq (k : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   have r := value_divide _ _ _ hp a.andE₁ b.andE₁
   have v := value_multiply _ _ _ hp r.andE₁ d.andE₁
   apply charge_of_values hp hf hg hh cost
-  ipra_lc ZT.toZ_eq v.andE₂ + ZT.toZ_eq r.andE₂ + ZT.toZ_eq a.andE₂ - ZT.toZ_eq b.andE₂ +
-    ZT.toZ_eq d.andE₂
+  ipra_zlc v.andE₂ + r.andE₂ + a.andE₂ - b.andE₂ + d.andE₂
 
 theorem charge_of_units (k : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hf : Γ ⊢[PRAAx] regular f N x) (hg : Γ ⊢[PRAAx] regular g N y)
