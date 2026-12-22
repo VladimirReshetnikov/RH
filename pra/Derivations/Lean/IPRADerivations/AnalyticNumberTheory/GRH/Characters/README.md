@@ -81,7 +81,21 @@ compares the rounded observation with the exact finite reciprocal sum.
 For any positive denominator `C`, `real_one_table_margin_with_rounding`
 transfers the lower bound `A/C` with a loss of at most `N/2^K`.
 
-The [one-sided rounding bound](../../DirichletCharacters/DyadicCharacterWindows.lean)
+The generated table and the principal twist can both take `L = B+1`,
+where `B` counts occurrences of either sign in one period. At `N = 4L²`,
+`⌈log₂(256L³)⌉` bits suffice for a finite margin of `23/(64L)`.
+This is the least precision satisfying `64LN ≤ 2^K`. The
+[bounded search](../../Zeta/ZetaFiniteContract.lean) checks exponents only
+through `8 + 3⌈log₂ L⌉`.
+For `L ≤ q`, `real_one_count_savings` proves that this uses at most one
+sixteenth of the terms and at least four fewer bits than the fixed schedule.
+For the twist, every later cutoff at equal or higher precision gives
+at least `1/(4L)`. More generally, `twisted_one_uniform_margin` gives
+`3/(8L) − 1/(8XL)` at any cutoff from `4L²` when `X ≥ 1` and
+`2^K ≥ 256X²L³`. The proof splits at `16XL²`, allowing `1/(16XL)`
+each for rounding and for the tail.
+
+For the fixed schedule, the [one-sided rounding bound](../../DirichletCharacters/DyadicCharacterWindows.lean)
 and the tail bound each cost at most `1/(128q)` for the principal twist.
 Consequently [later observations at one](../../DirichletCharacters/Real/TwistedEvaluatorOneEnclosure.lean)
 retain a signed margin of `22/(64q)`.

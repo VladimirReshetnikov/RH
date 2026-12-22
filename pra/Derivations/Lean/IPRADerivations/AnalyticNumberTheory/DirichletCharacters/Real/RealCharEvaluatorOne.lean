@@ -2,7 +2,8 @@ import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Real.QuadraticSm
 import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.WeightedCharacterWindows
 import IPRADerivations.Analysis.Exponential.RationalPowers.RootWeight
 import IPRADerivations.Algebra.GroupAlgebra.EvaluatorTable
-import IPRADerivations.AnalyticNumberTheory.Riemann.LogReading
+import IPRADerivations.AnalyticNumberTheory.Riemann.ProductBounds
+import IPRADerivations.AnalyticNumberTheory.Zeta.ZetaFiniteContract
 import IPRADerivations.AnalyticNumberTheory.HarmonicSums.Elementary.HarmonicLogSum
 
 /-!
@@ -20,7 +21,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH
 open_ipra exports
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogSum (fact_quo)
-open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.PacketLanguage (logCode)
+open LeanProofs.IPRA.AnalyticNumberTheory.ZetaFiniteContract (clog clog_spec
+  boundedClog bounded_clog_spec bounded_clog_least clog_le_of_le_pw)
 open LeanProofs.IPRA.AnalyticNumberTheory.AbsDiff (absd)
 
 variable {k : Nat} {Γ : List (Fm PTm k)}
@@ -148,19 +150,56 @@ abbrev realOnePrecision (q : PTm k) : PTm k :=
   let L := succ (blog q)
   (num 6 + num 6) + (L + (L + L))
 
+/-- A cutoff `C L²` with `C = 2^e` needs at most `6 + e + 3b` bits for
+the rounding budget `1/(64L)` whenever `L ≤ 2^b`. -/
+theorem real_one_precision_of_bound {L b C e : PTm k}
+    (h : Γ ⊢[PRAAx] le L (pw two b)) (hc : Γ ⊢[PRAAx] pw two e ≐ C) :
+    Γ ⊢[PRAAx] le (num 64 * L * (C * (L * L))) (pw two ((num 6 + e) + (b + (b + b)))) := by
+  have scale := (pw_add (Γ := Γ) two (num 6 + e) (b + (b + b))).eqTrans
+    (congrMul ((pw_add two (num 6) e).eqTrans (congrMul (pw_numeral 2 6) hc))
+      ((pw_add two b (b + b)).eqTrans (congrMul (.eqRefl _) (pw_add two b b))))
+  exact le_congr (by ipra_ring) scale.eqSymm (mul_le_mul_left (num 64 * C) (Common.mul_le_mul h (sq_le_sq h)))
+
 /-- At this precision rounding at most one unit per term contributes at most
 (1/(64q)) to the error of the signed table at the fixed cutoff. -/
 theorem real_one_precision (q : PTm k) (hq : Γ ⊢[PRAAx] le one q) :
-    Γ ⊢[PRAAx] le (num 64 * q * realOneCutoff q) (pw two (realOnePrecision q)) := by
-  let L := succ (blog q)
-  have hq' := Common.pos_of_one_le hq
-  have h : Γ ⊢[PRAAx] le q (pw two L) := le_of_lt
-    (lt_congr hq'.eqSymm (congrAp2 powF (congrSucc (congrAp1 logCode hq').eqSymm) (.eqRefl _)) (lt_blog (pred q)))
-  have scale := (pw_add (Γ := Γ) two (num 6 + num 6) (L + (L + L))).eqTrans
-    (congrMul ((pw_add two (num 6) (num 6)).eqTrans (congrMul (pw_numeral 2 6) (pw_numeral 2 6)))
-      ((pw_add two L (L + L)).eqTrans (congrMul (.eqRefl _) (pw_add two L L))))
-  exact le_congr (by dsimp only [realOneCutoff]; ipra_ring) scale.eqSymm
-    (mul_le_mul_left (num 64 * num 64) (Common.mul_le_mul h (Common.mul_le_mul h h)))
+    Γ ⊢[PRAAx] le (num 64 * q * realOneCutoff q) (pw two (realOnePrecision q)) :=
+  real_one_precision_of_bound (le_pw_blog hq) (pw_numeral 2 6)
+
+/-- The first cutoff allowed by the smoothing estimate at scale `L`. -/
+abbrev realOneCountCutoff (L : PTm k) : PTm k := num 4 * (L * L)
+
+/-- `8 + 3⌈log₂ L⌉` bits suffice to cover `64L · 4L²`. -/
+abbrev realOneCountBudget (L : PTm k) : PTm k :=
+  let b := clog L
+  (num 6 + num 2) + (b + (b + b))
+
+/-- Use the least precision meeting the rounding budget. The search
+for `⌈log₂(256L³)⌉` need only inspect exponents through `8 + 3⌈log₂ L⌉`. -/
+abbrev realOneCountPrecision (L : PTm k) : PTm k :=
+  boundedClog (num 64 * L * realOneCountCutoff L) (realOneCountBudget L)
+
+theorem real_one_count_precision (L : PTm k) :
+    Γ ⊢[PRAAx] le (num 64 * L * realOneCountCutoff L) (pw two (realOneCountPrecision L)) ⋏
+      le (realOneCountPrecision L) (realOneCountBudget L) :=
+  bounded_clog_spec _ _ (real_one_precision_of_bound (clog_spec L).andE₁ (pw_numeral 2 2))
+
+/-- A smaller precision cannot meet this uniform rounding budget. -/
+theorem real_one_count_precision_min {L K : PTm k} (h : Γ ⊢[PRAAx] lt K (realOneCountPrecision L)) :
+    Γ ⊢[PRAAx] lt (pw two K) (num 64 * L * realOneCountCutoff L) :=
+  bounded_clog_least (B := realOneCountBudget L) h
+
+/-- For scales at most the modulus, the shorter schedule uses
+at most one sixteenth of the terms and saves at least four bits. -/
+theorem real_one_count_savings {L q : PTm k} (hL : Γ ⊢[PRAAx] le L q) (hq : Γ ⊢[PRAAx] le one q) :
+    Γ ⊢[PRAAx] le (num 16 * realOneCountCutoff L) (realOneCutoff q) ⋏
+      le (num 4 + realOneCountPrecision L) (realOnePrecision q) := by
+  have bits := clog_le_of_le_pw (le_trans hL (le_pw_blog hq))
+  refine .andI (le_congr (by dsimp only [realOneCountCutoff]; ipra_ring) (.eqRefl _)
+    (mul_le_mul_left (num 64) (sq_le_sq hL))) ?_
+  refine le_trans (add_le_add_left (num 4) (real_one_count_precision L).andE₂) ?_
+  exact le_congr (by dsimp only [realOneCountBudget]; ipra_ring) (.eqRefl _)
+    (add_le_add_left (num 6 + num 6) (add_le_add₂ bits (add_le_add₂ bits bits)))
 
 /-- The signed table value agrees with the finite reciprocal value
 within (N/2^K). The comparison uses only natural numbers after clearing

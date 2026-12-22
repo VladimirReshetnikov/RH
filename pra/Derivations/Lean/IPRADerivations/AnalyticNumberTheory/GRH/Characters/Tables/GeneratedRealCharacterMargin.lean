@@ -62,6 +62,18 @@ theorem rounded_margin_of_count (q o L Y K : PTm n)
       (Common.one_le_of_pos hq) (signed_disjoint q o) carry.andE₁ carry.andE₂
       (reciprocal_margin_of_count q o L Y hq ho hSquare hL hY)) hR
 
+/-- Use the period count directly, with no cutoff or precision assumptions. -/
+theorem rounded_margin_at_count (q o : PTm n)
+    (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (ho : Γ ⊢[PRAAx] lt o (count q))
+    (hSquare : Γ ⊢[PRAAx] squarePrincipal q o) :
+    let L := succ (half (Totient.phi q))
+    let K := realOneCountPrecision L
+    let U := realOneTable positiveBody negativeBody (realOneCountCutoff L) q K (pairT q o)
+    Γ ⊢[PRAAx] le (num 23 * pw two K + num 64 * L * U.neg) (num 64 * L * U.pos) := by
+  intro L K U
+  exact rounded_margin_of_count q o L (realOneCountCutoff L) K hq ho hSquare
+    (le_refl L) (le_refl _) (real_one_count_precision L).andE₁
+
 /-- The fixed dyadic signed evaluator also has the checked lower margin. -/
 theorem rounded_margin (q o : PTm n)
     (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (ho : Γ ⊢[PRAAx] lt o (count q))
