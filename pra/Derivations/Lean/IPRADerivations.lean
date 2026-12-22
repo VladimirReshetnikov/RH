@@ -341,6 +341,7 @@ import IPRADerivations.AnalyticNumberTheory.Primes.Progressions.BrunCounting
 import IPRADerivations.AnalyticNumberTheory.Primes.Progressions.BrunElementary
 import IPRADerivations.AnalyticNumberTheory.HarmonicSums.Elementary.BinomialThree
 import IPRADerivations.AnalyticNumberTheory.HarmonicSums.Elementary.BinomialThreeMultiple
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.ResidueCancellation
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.ValuationMul
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.FactorialSupport
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.FactorialPrimeRange
@@ -3290,6 +3291,9 @@ import IPRADerivations.Algebra.PolynomialWords.DivUnique
 import IPRADerivations.Algebra.PolynomialWords.InverseSearch
 import IPRADerivations.Algebra.PolynomialWords.InverseStep
 import IPRADerivations.Algebra.PolynomialWords.PacketDivides
+import IPRADerivations.Algebra.PolynomialWords.NewtonBasis
+import IPRADerivations.Algebra.PolynomialWords.NewtonInversion
+import IPRADerivations.Algebra.PolynomialWords.NewtonGrid
 import IPRADerivations.Algebra.PolynomialWords.PowerGrid
 import IPRADerivations.Algebra.PolynomialWords.PowerGridPrecision
 import IPRADerivations.Algebra.PolynomialWords.ResidueMod

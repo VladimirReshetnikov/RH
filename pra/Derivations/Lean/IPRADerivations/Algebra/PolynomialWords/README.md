@@ -7,6 +7,7 @@ A word encodes coefficients as digits, with the constant coefficient first. At w
 - [Read coefficient arithmetic](MonicArithmeticReading.lean) over the residue ring. [Append a leading one](MonicWordReading.lean) to obtain a monic polynomial. [Read the divisor test](MonicDivisibilityReading.lean) in both directions over a prime field.
 
 - [Coefficient operations](PolyOps.lean), [convolution](Convolution.lean) and [ring laws](PolyRing.lean) support [degree bounds](MonicDegree.lean). [Translation by a word](AddTranslations.lean) permutes the words of a fixed width.
+- For a prime `p`, [one integer sample](NewtonGrid.lean) recovers `N` coefficients modulo `p^k` with only `v_p((N−1)!)` extra digits. [Expand in falling factorials](NewtonBasis.lean) and test the first factorial-scaled coefficient that differs. Use `N` if all tests pass. [Triangular inversion](NewtonInversion.lean) then recovers the original coefficients.
 - [An adaptive comparison](PowerGrid.lean) detects coefficient disagreement modulo `p^k` at a single power of any positive base `p`. For two lists of `N` coefficients, `separate_triangular` needs `k + N(N−1)/2` digits at the point selected from both lists.
 - [Precision for substitution](PowerGridPrecision.lean) bounds the digits needed for the factorial valuation of a degree and for another coefficient comparison.
 - [Coefficient agreement](ResidueAgreement.lean) is preserved by convolution and by [each step of monic division](MonicReductionStep.lean) and [monic addition](MonicAddition.lean) when the lower modulus divides the upper one.
