@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,735 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,740 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -590,6 +590,16 @@ valuation bound on an entry of the changed row times a rational factor.
 It assumes a fitting word, a bound on the filling charges and the theta
 comparison for the actual coefficient function. See
 [the source conditions](../../../../../GRH-CLAIMS.md#from-a-histogram-to-a-bound-on-a-recorded-product).
+
+[A marked site in class one](TerminalNullMarkedSaving.lean) saves
+at least the first multiplicity times `N!` times the complementary
+weight when `p ≤ N`. [Sum these savings](TerminalNullMarkedSavingSum.lean)
+at exponent one. The [offset charge](TerminalNullSurchargeBound.lean)
+uses the strict cutoff `p^e < N`, leaving a [collision sum](TerminalNullSurchargeSum.lean)
+on pairs of unmarked sites in class one. With a bound on that sum,
+[`counted_lower_le`](TerminalNullPrimeStageBudget.lean) gives a lower
+bound after rounding and deducting the same costs. See
+[the count formulas](../../../../../GRH-CLAIMS.md#counting-marked-sites-and-active-powers).
 
 ## Module groups (by filename prefix)
 

@@ -3406,6 +3406,14 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullSiteHistogram`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSiteHistogram.lean) | `selector_rows` realizes every prescribed histogram with identity labels. `selected_stage_counts` recovers the stage table and `selected_stage_degree` computes its degree. |
 | [`GRH/Completion/TerminalNullPrimeStageNetwork`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageNetwork.lean) | `price_at_records` obtains the partner permutation, gap and scale bounds, histogram comparison and selector ceiling on the network of the supplied bounded selectors with exact counts. |
 | [`GRH/Completion/TerminalNullPrimeStageProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageProduct.lean) | In a generated model, `comparison_product` derives the prime valuation bound for a scaled entry of the changed row from the stage, record, word, charge and theta comparison hypotheses. |
+| [`AnalyticNumberTheory/Primes/Elementary/FactorialMinimum`](Lean/IPRADerivations/AnalyticNumberTheory/Primes/Elementary/FactorialMinimum.lean) | `factorial_removed` scales a removed minimum by `N!/p` for `1 ≤ p ≤ N`. When `a = NW ≤ NV` the resulting minimum is at least `N! W`, with equality for `V = W`. |
+| [`GRH/Completion/TerminalNullMarkedSaving`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMarkedSaving.lean) | `mask_partition` separates the marked and unmarked labels in class one. `saving_bound` gives a saving on every marked label at exponent one when `p ≤ N`, independently of the partner class. |
+| [`GRH/Completion/TerminalNullMarkedSavingSum`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMarkedSavingSum.lean) | `positive_saving_bound` uses the first positive gap to bound the full saving below by the number of marked class-one sites times the first multiplicity, the factorial and the complementary weight for `p ≤ N`. |
+| [`Foundations/SeparableMatrixOffset`](Lean/IPRADerivations/Foundations/SeparableMatrixOffset.lean) | `matrix_cap_sum` sums a pointwise comparison of two rectangular matrices. An additive bound constant along a column contributes the row count times that bound. |
+| [`Algebra/FiniteSeries/ActiveGapCount`](Lean/IPRADerivations/Algebra/FiniteSeries/ActiveGapCount.lean) | `active_count_cut` counts the exponents `1+u i` with `i < r` and `p^(1+u i) < N`. At most `min(r,T)` qualify if `p ≥ 1` and `N ≤ p^(1+uT)`. |
+| [`GRH/Completion/TerminalNullSurchargeBound`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSurchargeBound.lean) | `surcharge_bound` charges the common offsets only below the strict cutoff. It keeps the clipped excess separately when two unmarked labels in class one meet. |
+| [`GRH/Completion/TerminalNullSurchargeSum`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSurchargeSum.lean) | `positive_surcharge_bound` sums the uniform offset over an initial segment of the positive gaps and retains the weighted collision sum on the actual partner table. |
+| [`GRH/Completion/TerminalNullPrimeStageBudget`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageBudget.lean) | Under `PrimeStage.valid`, `counted_lower_le` gives a lower bound for the signed ceiling after costs using a cutoff for the active powers and an upper bound on the collision sum. |
 | [`GRH/Completion/TerminalNullChoicePrices`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoicePrices.lean) | Encode one pairing and h coordinate tests as a price list and compute its weight. |
 | [`GRH/Completion/TerminalNullChoiceTotal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceTotal.lean) | Show the scaled price blocks total the required deduction, including the unramified price case. |
 | [`GRH/Completion/TerminalNullChoiceCover`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceCover.lean) | Force a strict pairing or coordinate test on any underpaid edge once exempt edges have their ordinary charge. |
@@ -11954,6 +11962,54 @@ the specified coefficients for every word and coordinate. A proof
 through the ramified curve equations also needs the branch guard
 `p ≡ 1 mod 2`. The arithmetic selector bound alone does not prove
 these source conditions.
+
+#### Counting marked sites and active powers
+
+Assume [`PrimeStage.valid`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStage.lean) and keep the notation of
+the signed valuation bound. Write `F = N!`, `Q = φ(D)` and `w = xb/N`.
+The first multiplicity `u = μ(1)` is also the stride, two in the inert
+case and one in the ramified case. The `r = t+1` positive exponents are
+`eᵢ = 1 + ui` for `0 ≤ i < r`. The ramified charge at zero stays separate.
+
+Let `M₁` count the marked sites in class one modulo `q`. For `p ≤ N`
+and partner weight `V`, the [scaled minimum](Lean/IPRADerivations/AnalyticNumberTheory/Primes/Elementary/FactorialMinimum.lean) gives
+
+```
+min((F/p) xb, F V) ≥ F w.
+```
+
+Indeed `Nw = xb ≤ NV`. At exponent one, [each such mark](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMarkedSaving.lean)
+saves `u` times this minimum. [Summing over that column](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMarkedSavingSum.lean)
+gives a lower bound `S₀` on the full saving `S′`.
+
+For any `j₀` with `N ≤ p^(1+u j₀)`, [at most `min(r,j₀)`](Lean/IPRADerivations/Algebra/FiniteSeries/ActiveGapCount.lean)
+of the positive powers are strictly below `N`. Only those powers pay
+the [uniform offset](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSurchargeBound.lean). Let `L_s` be one when site `s`
+is unmarked and in class one, and zero otherwise. For a site `s` and
+index `i` let `v` be the routed partner and `W_v` its weight.
+[Sum the offset by columns](Lean/IPRADerivations/Foundations/SeparableMatrixOffset.lean) and retain the
+[collision sum](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSurchargeSum.lean) on the actual pairs.
+
+```
+S₀ = [p ≤ N] u F w M₁                                  ≤ S′
+X  = u Σ_{i<r, s<Q} ⌊F/p^eᵢ⌋ L_s L_v (xb ∸ p^eᵢ W_v)
+C′ ≤ u F min(r,j₀) Q (B+H) + X.
+```
+
+At `p = N` the first saving still counts and `j₀ = 0` suffices.
+For any `U ≥ X` use `S₀` for the saving and
+`u F min(r,j₀) Q (B+H) + U` for the surcharge in the signed numerator.
+[Monotonicity before rounding](Lean/IPRADerivations/Analysis/Exponential/FiniteSeries/Graded/WeightedSelector.lean) and the monotonicity
+of the signed ceiling give [`counted_lower_le`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageBudget.lean).
+
+```
+countedLower j₀ U cost w₀ ≤ lower cost w₀.
+```
+
+One can always take `j₀ = r` and `U = X`. A smaller cutoff or a usable
+estimate of the collision sum needs its own proof. This comparison
+retains the degree, word and coefficient hypotheses of the recorded
+product bound.
 
 #### One coordinate at one precision
 

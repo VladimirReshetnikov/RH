@@ -368,6 +368,10 @@ and `gcd(p,D) = 1`, any representative `b` with `D ∣ p^e + b` suffices.
 For the source label `x` and its image `y`, `forward_congruence` gives
 `D ∣ y + xp^e` directly.
 
+[`active_count_cut`](ActiveGapCount.lean) counts the powers strictly
+below `N`. For `p ≥ 1` and `N ≤ p^(1+uT)`, at most `min(r,T)` indices
+`i < r` satisfy `p^(1+ui) < N`. A power equal to `N` contributes zero.
+
 ## Clearing by homogeneous degree
 
 For a packed series on the [word mask](WordSupport.lean), let `D(A)`

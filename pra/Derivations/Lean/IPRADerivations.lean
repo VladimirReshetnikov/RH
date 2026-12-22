@@ -341,6 +341,7 @@ import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Real.TwistedReci
 import IPRADerivations.AnalyticNumberTheory.Primes.Elementary.Primes
 import IPRADerivations.AnalyticNumberTheory.Primes.Elementary.FactorialExcess
 import IPRADerivations.AnalyticNumberTheory.Primes.Elementary.FactorialWeights
+import IPRADerivations.AnalyticNumberTheory.Primes.Elementary.FactorialMinimum
 import IPRADerivations.AnalyticNumberTheory.Primes.Progressions.BrunCounting
 import IPRADerivations.AnalyticNumberTheory.Primes.Progressions.BrunElementary
 import IPRADerivations.AnalyticNumberTheory.HarmonicSums.Elementary.BinomialThree
@@ -2562,6 +2563,7 @@ import IPRADerivations.Algebra.FiniteSeries.GapCoefficient
 import IPRADerivations.Algebra.FiniteSeries.GapProgression
 import IPRADerivations.Algebra.FiniteSeries.GapProgressionSum
 import IPRADerivations.Algebra.FiniteSeries.GapPowerSums
+import IPRADerivations.Algebra.FiniteSeries.ActiveGapCount
 import IPRADerivations.Algebra.FiniteSeries.DiagonalWeights
 import IPRADerivations.Algebra.FiniteSeries.GapDiagonalRow
 import IPRADerivations.Algebra.FiniteSeries.GapDiagonal
@@ -11602,6 +11604,11 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingT
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaReducedSeries
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCurveBranch
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPrimeStage
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMarkedSaving
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMarkedSavingSum
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSurchargeBound
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSurchargeSum
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPrimeStageBudget
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPrimeStageNetwork
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPrimeStageProduct
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCurveRow
@@ -15776,6 +15783,7 @@ import IPRADerivations.Foundations.CrossingSearch
 import IPRADerivations.Foundations.BlockPartitionSum
 import IPRADerivations.Foundations.DescendingPowers
 import IPRADerivations.Foundations.SeparableMatrixBound
+import IPRADerivations.Foundations.SeparableMatrixOffset
 import IPRADerivations.Foundations.QuotientCoordinates
 import IPRADerivations.Foundations.OppositeResidues
 import IPRADerivations.Foundations.CoverLocal
