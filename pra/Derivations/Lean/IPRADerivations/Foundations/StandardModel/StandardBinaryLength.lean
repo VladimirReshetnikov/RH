@@ -3,13 +3,14 @@ import IPRADerivations.Foundations.StandardModel.StandardArithmetic
 import IPRADerivations.Foundations.StandardModel.StandardNumeralEvaluation
 import Mathlib.Data.Nat.Log
 
-/-! # Standard values of the two binary searches -/
+/-! # Standard values of binary length and ceiling logarithm searches -/
 
 set_option autoImplicit false
 
 namespace LeanProofs.IPRA.Foundations.StrictBinaryLength
 
 open_ipra
+open LeanProofs.IPRA.Foundations.DyadicGain (clog)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms naturalTerms_sound)
 open LeanProofs.IPRA.AnalyticNumberTheory.GRH.StandardArithmetic
@@ -44,6 +45,12 @@ theorem read_binaryLength (x : PTm n) (e : Fin n → ℕ) :
     exact read_binaryLength_minimal x e h (Nat.le_pow_clog htwo _)
   · exact (Nat.clog_le_iff_le_pow htwo).2 (read_binaryLength_success x e)
 
+/-- Standard meaning of the bounded-witness version of the logarithm. -/
+theorem read_clog (x : PTm n) (e : Fin n → ℕ) :
+    termValue (clog x) e = Nat.clog 2 (termValue x e) :=
+  (LeanProofs.IPRA.AnalyticNumberTheory.GRH.StandardArithmetic.eval_eq e
+    (GaussianRootScheduleOrder.binary_length_eq_clog x)).symm.trans (read_binaryLength x e)
+
 /-- Exact readback of the bounded binary search at every natural input. -/
 theorem read_strictBinaryLength (x : PTm n) (e : Fin n → ℕ) :
     termValue (strictBinaryLength x) e = (Nat.log 2 (termValue x e)).succ := by
@@ -62,6 +69,7 @@ theorem read_strictBinaryLength (x : PTm n) (e : Fin n → ℕ) :
     · exact (Nat.log_lt_iff_lt_pow htwo ha).2 (Nat.le_pow_clog htwo (a+1))
 
 #print axioms read_binaryLength
+#print axioms read_clog
 #print axioms read_strictBinaryLength
 
 end LeanProofs.IPRA.Foundations.StrictBinaryLength

@@ -85,7 +85,7 @@ The generated table and the principal twist can both take `L = B+1`,
 where `B` counts occurrences of either sign in one period. At `N = 4L²`,
 `⌈log₂(256L³)⌉` bits suffice for a finite margin of `23/(64L)`.
 This is the least precision satisfying `64LN ≤ 2^K`. The
-[bounded search](../../Zeta/ZetaFiniteContract.lean) checks exponents only
+[bounded search](../../../Foundations/DyadicGain.lean) checks exponents only
 through `8 + 3⌈log₂ L⌉`.
 For `L ≤ q`, `real_one_count_savings` proves that this uses at most one
 sixteenth of the terms and at least four fewer bits than the fixed schedule.

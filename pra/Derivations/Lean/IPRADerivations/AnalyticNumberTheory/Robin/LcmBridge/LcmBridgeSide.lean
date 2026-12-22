@@ -7,7 +7,7 @@ Packet: `analytic-number-theory/robin_ipra_research_2026-11-19`, `paper/lcm_brid
 Chebyshev lower bound": "For every integer `m ≥ 16`, `ϑ(m²) ≥ m²/4`."
 
 `LcmBridgeTheta.theta_lower` proves the bound under the side condition `m ≤ 2^t`, `448(m+1)t + 448 ≤ 143 m²`. Here the
-side condition is discharged at `t = λ(m) = ⌈log₂ m⌉` (`ZetaFiniteContract.clog`) for every `m ≥ 16` (`side_cond`),
+side condition is discharged at `t = λ(m) = ⌈log₂ m⌉` (`DyadicGain.clog`) for every `m ≥ 16` (`side_cond`),
 by cases on `t`, using `2^j < m` where `j < t` (`clog_least`):
 
 * `t ≤ 4`: `448·4(m+1) + 448 ≤ 143m²` for `m ≥ 16`;
@@ -23,7 +23,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.LcmBridgeSide
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.LcmBridgeTheta (theta_lower)
 open LeanProofs.IPRA.AnalyticNumberTheory.RobinGammaInterval (k2)
-open LeanProofs.IPRA.AnalyticNumberTheory.ZetaFiniteContract (clog clog_spec clog_least)
+open LeanProofs.IPRA.Foundations.DyadicGain (amplitude_reserve clog clog_spec clog_least)
 open LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep (pos_of_one_le)
 open LeanProofs.IPRA.Geometry.HypercubeSplit (le_cancel_pos)
 
@@ -40,28 +40,20 @@ theorem l32_step {r : PTm n} (ih : Γ ⊢[PRAAx] le (num 5 * r + num 32) (num 32
   refine le_of_eq_add (d := two * monus (num 32 * pw two r) (num 5 * r + num 32) + num 5 * r + num 27) ?_
   ipra_lc 32 * natEq (pw_succ two r) + 2 * natEq (eq_add_of_le ih)
 
-private abbrev l32F : Fm PTm 1 := le (num 5 * var 0 + num 32) (num 32 * pw two (var 0))
-
-private theorem l32₀ : ([] : List (Fm PTm 1)) ⊢[PRAAx] l32F := by
-  ipra_ind (le_QF _ _) [subst_le, subst_ap2]
-  · exact l32_base
-  · exact l32_step Prf.hyp0
-
 theorem l32 (w : PTm n) : Γ ⊢[PRAAx] le (num 5 * w + num 32) (num 32 * pw two w) := by
-  have h := inst (Γ := Γ) l32₀ (![w] : Fin 1 → PTm n)
-  simp at h
-  exact h
+  have h := amplitude_reserve (Γ := Γ) w
+  ipra_le 27 * 𝔞 w + 32 * sl h
 
-/-- `2^{w+5} = 32 · 2^w`, by five steps. -/
+/-- `2^{w+5} = 32 · 2^w`. -/
 theorem pw5 (w : PTm n) :
     Γ ⊢[PRAAx] pw two (succ (succ (succ (succ (succ w))))) ≐ num 32 * pw two w := by
-  ipra_lc natEq (pw_succ two (succ (succ (succ (succ w))))) + 2 * natEq (pw_succ two (succ (succ (succ w)))) + 4 *
-    natEq (pw_succ two (succ (succ w))) + 8 * natEq (pw_succ two (succ w)) + 16 * natEq (pw_succ two w)
+  refine (congrAp2 powF ?_ (.eqRefl two)).eqTrans ((pw_add_numeral 2 5 w).eqTrans (mul_comm _ _))
+  ipra_ring
 
 /-- `2^{w+4} = 16 · 2^w`. -/
 theorem pw4 (w : PTm n) : Γ ⊢[PRAAx] pw two (succ (succ (succ (succ w)))) ≐ num 16 * pw two w := by
-  ipra_lc natEq (pw_succ two (succ (succ (succ w)))) + 2 * natEq (pw_succ two (succ (succ w))) +
-    4 * natEq (pw_succ two (succ w)) + 8 * natEq (pw_succ two w)
+  refine (congrAp2 powF ?_ (.eqRefl two)).eqTrans ((pw_add_numeral 2 4 w).eqTrans (mul_comm _ _))
+  ipra_ring
 
 /-! ## The side condition at `t = λ(m)` -/
 

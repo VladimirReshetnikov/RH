@@ -32,18 +32,9 @@ theorem pow_step {m : PTm n} (ih : Γ ⊢[PRAAx] le (succ m) (pw two m)) :
     (le_congr (.eqRefl _) (pw_succ _ _).eqSymm (le_mul_mono ih (le_refl two)))
   ipra_ring
 
-/-- Variables: `0 = m`. -/
-private abbrev powF' : Fm PTm 1 := le (succ (var 0)) (pw two (var 0))
-
-private theorem pow₀ : ([] : List (Fm PTm 1)) ⊢[PRAAx] powF' := by
-  ipra_ind (le_QF _ _) [subst_le, subst_ap2]
-  · exact le_congr (.eqRefl _) (pw_zero _).eqSymm (le_refl one)
-  · exact pow_step Prf.hyp0
-
 /-- `m + 1 ≤ 2^m`. -/
-theorem succ_le_two_pow (m : PTm n) : Γ ⊢[PRAAx] le (succ m) (pw two m) := by
-  have h := inst (Γ := Γ) pow₀ (![m] : Fin 1 → PTm n)
-  simpa using h
+theorem succ_le_two_pow (m : PTm n) : Γ ⊢[PRAAx] le (succ m) (pw two m) :=
+  AnalyticNumberTheory.BrunElementary.succ_le_two_pow m
 
 /-- `v < u` contradicts `2^C u ≤ 2^C v + C`. -/
 theorem closure_aux {u v C : PTm n} (φ : Fm PTm n) (hlt : Γ ⊢[PRAAx] lt v u)

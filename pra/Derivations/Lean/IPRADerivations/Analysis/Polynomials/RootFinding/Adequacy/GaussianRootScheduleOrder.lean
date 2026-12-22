@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.DyadicGain
 import IPRADerivations.Analysis.Polynomials.RootFinding.Adequacy.GaussianRootSchedule
 
 /-!
@@ -13,6 +14,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianRootScheduleOrder
 
 open_ipra
+open LeanProofs.IPRA.Foundations.DyadicGain (clog clog_le_of_le_pw clog_spec)
 open GaussianRootSchedule (binaryLength binary_length_correct binary_length_minimal)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -22,6 +24,12 @@ theorem binary_length_le_of_le_pow (x b : PTm n) (h : Γ ⊢[PRAAx] le x (pw two
     Γ ⊢[PRAAx] le (binaryLength x) b :=
   (lt_or_le b (binaryLength x)).orE
     (.botE _ (.impE (binary_length_minimal x b Prf.hyp0) h.wk)) Prf.hyp0
+
+/-- The least-zero search and the search for a true comparison bit agree,
+including at zero. -/
+theorem binary_length_eq_clog (x : PTm n) : Γ ⊢[PRAAx] binaryLength x ≐ clog x :=
+  le_antisymm (binary_length_le_of_le_pow _ _ (clog_spec x).andE₁)
+    (clog_le_of_le_pw (binary_length_correct x).andE₁)
 
 /-- `binaryLength` is monotone. -/
 theorem binary_length_mono {x y : PTm n} (h : Γ ⊢[PRAAx] le x y) :

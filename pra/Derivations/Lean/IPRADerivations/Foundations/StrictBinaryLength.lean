@@ -8,6 +8,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Foundations.StrictBinaryLength
 
 open_ipra
+open LeanProofs.IPRA.Foundations.DyadicGain (clog_pos)
 open LeanProofs.IPRA.Analysis
 open GaussianRootSchedule (binaryLength binary_length_correct)
 
@@ -20,27 +21,15 @@ def strictBinaryLength (x : PTm n) : PTm n :=
 ipra_subst strictBinaryLength [GaussianRootSchedule.subst_binaryLength]
 
 /-- Every successful strict binary-length search has a positive exponent. -/
-theorem strictBinaryLength_positive (x : PTm n) : Γ ⊢[PRAAx] le one (strictBinaryLength x) := by
-  let b := strictBinaryLength x
-  have hpow : Γ ⊢[PRAAx] le two (pw two b) :=
-    le_trans (le_add_right two (monus x (succ zero)))
-      (Prf.andE₁ (binary_length_correct (two+monus x (succ zero))))
-  refine .orE (lt_or_eq_of_le (zero_le b)) Prf.hyp0 ?_
-  have hb : (zero ≐ b) :: Γ ⊢[PRAAx] b ≐ zero := Prf.hyp0.eqSymm
-  have hval := (congrAp2 powF hb (.eqRefl two)).eqTrans (pw_zero two)
-  exact not_succ_le_self one _ (le_congr (.eqRefl _) hval hpow.wk)
+theorem strictBinaryLength_positive (x : PTm n) : Γ ⊢[PRAAx] le one (strictBinaryLength x) :=
+  le_congr (.eqRefl _) (GaussianRootScheduleOrder.binary_length_eq_clog _).eqSymm
+    (clog_pos (le_add_right two (monus x one)))
 
 /-- The strict binary length is a strict binary bound: `x + 1 ≤ 2 ^ λ(x)`. -/
 theorem succ_le_two_pow_strictBinaryLength (x : PTm n) :
     Γ ⊢[PRAAx] le (succ x) (pw two (strictBinaryLength x)) := by
-  refine le_trans (.orE (zero_or_succ x) ?_ ?_) (binary_length_correct _).andE₁
-  · have h0 := natEq (Prf.hyp0 : ((x ≐ zero) :: Γ) ⊢[PRAAx] _)
-    ipra_le 1 + 𝔞 (monus x (succ zero)) with h0
-  · have hp := (Prf.hyp0 : ((x ≐ succ (pred x)) :: Γ) ⊢[PRAAx] _)
-    have h1 := natEq hp
-    have h2 := natEq ((congrMonus hp (.eqRefl _)).eqTrans
-      ((succ_monus_succ (pred x) zero).eqTrans (monus_zero _)))
-    ipra_le 0 with h2 - h1
+  refine le_trans ?_ (binary_length_correct _).andE₁
+  exact le_congr (.eqRefl _) (by ipra_ring) (Common.succ_le_succ (Common.le_add_monus x one))
 
 theorem le_two_pow_strictBinaryLength (x : PTm n) :
     Γ ⊢[PRAAx] le x (pw two (strictBinaryLength x)) :=

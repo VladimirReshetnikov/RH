@@ -246,7 +246,7 @@ induction step needs the bound `i < N`, use `ipra_binduct_upto N` and
 | `Henkin/` | 2 | Naming a parameter and extracting a uniform threshold. |
 | `MaximalContexts/` | 10 | Consistency, closure, bounded search and model truth sets. |
 | `ObservationCut/` | 4 | Observation-cut closure, merging, nerve polarity, and path derivations. |
-| `StandardModel/` | 14 | [Strict binary length](StrictBinaryLength.lean) and its [interpretation](StandardModel/StandardBinaryLength.lean). Natural-number semantics and the standard initial segment in PRA models. |
+| `StandardModel/` | 14 | [Ceiling logarithms](DyadicGain.lean), [strict binary length](StrictBinaryLength.lean) and their [standard interpretation](StandardModel/StandardBinaryLength.lean). Natural-number semantics and the standard initial segment in PRA models. |
 | `Transport/` | 4 | Affine carry, object rewriting, pair bounds, and resonance transport. |
 
 ## Catalog and ledgers

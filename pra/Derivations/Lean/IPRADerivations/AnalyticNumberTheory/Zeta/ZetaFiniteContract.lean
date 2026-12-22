@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.Primes.Progressions.BrunElementary
 import IPRADerivations.DiophantineNumberTheory.KhinchinBlockScales
-import IPRADerivations.Foundations.BoundedReflection
+import IPRADerivations.Foundations.DyadicGain
 
 /-!
 # The elementary estimates of the zeta finite contract (`zeta_functional_equation_ipra`)
@@ -24,7 +24,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.ZetaFiniteContract
 
 open_ipra exports
 open LeanProofs.IPRA.Probability.FiniteCauchySchwarz (dist dist_sq)
-open LeanProofs.IPRA.Foundations.BoundedReflection (ex_intro ex_elim ex_least one_ne_zero zero_of_compl_ne)
 
 set_option autoImplicit false
 
@@ -96,64 +95,10 @@ theorem norm1_compare (x y : PTm n) :
   have e := natEq (dist_sq (Γ := Γ) x y)
   exact .andI (by ipra_le 2 * 𝔞 x * 𝔞 y) (by ipra_le 𝔞 (dist x y) * 𝔞 (dist x y) with e)
 
-/-! ## The ceiling binary logarithm `λ`
+/-! ## The ceiling binary logarithm `λ` used by the finite contract -/
 
-"For `n ≥ 1`, let `λ(n)` be the least `j ≤ n` such that `n ≤ 2^j` … This is a bounded search, hence primitive
-recursive. It satisfies `n ≤ 2^{λ(n)}` and is the ceiling binary logarithm." As a bounded witness
-(`Foundations/BoundedReflection.wit`) of the bit `[n ≤ 2^j]`: `clog_spec` (`n ≤ 2^{λ(n)}`, `λ(n) ≤ n`) and
-`clog_least` (`j < λ(n)` gives `2^j < n`). At `n = 0` it returns `0`, as the contract stipulates. -/
-
-/-- `[x ≤ 2^j]` over `0 = j`, `1 = x`. -/
-abbrev fitB : PTm 2 := monus one (monus (var 1) (pw two (var 0)))
-
-/-- Search for the ceiling binary logarithm only through a supplied exponent `B`.
-For `x ≤ 2^B` this returns the least exponent covering `x`. -/
-abbrev boundedClog (x B : PTm n) : PTm n := LeanProofs.IPRA.Foundations.BoundedReflection.wit fitB (succ B) x
-
-/-- `λ(x)`: the least `j ≤ x` with `x ≤ 2^j`. -/
-abbrev clog (x : PTm n) : PTm n := LeanProofs.IPRA.Foundations.BoundedReflection.wit fitB (succ x) x
-
-theorem inst2_fitB (j x : PTm n) : inst2 fitB j x = monus one (monus x (pw two j)) := by simp [inst2]
-
-def ltPowInv (x : PTm n) : Fm PTm n := le x (pw two x)
-
-ipra_subst ltPowInv
-
-/-- `x ≤ 2^x`. -/
-theorem le_pow_self (x : PTm n) : Γ ⊢[PRAAx] le x (pw two x) :=
-  le_trans (le_succ_self x) (BrunElementary.succ_le_two_pow x)
-
-/-- A certified upper bound on the exponent also bounds the search. -/
-theorem bounded_clog_spec (x B : PTm n) (h : Γ ⊢[PRAAx] le x (pw two B)) :
-    Γ ⊢[PRAAx] le x (pw two (boundedClog x B)) ⋏ le (boundedClog x B) B := by
-  have hfit : Γ ⊢[PRAAx] neg (inst2 fitB B x ≐ zero) := by
-    rw [inst2_fitB]
-    exact .impI (one_ne_zero _ ((Common.monus_one_of_zero h.wk).eqSymm.eqTrans Prf.hyp0))
-  have el := ex_elim fitB (ex_intro fitB hfit (le_refl (succ B)))
-  have hne := el.andE₂
-  rw [inst2_fitB] at hne
-  exact .andI (zero_of_compl_ne hne) (Order.le_of_lt_succ el.andE₁)
-
-/-- Every smaller exponent fails the test, even if `B` is insufficient. -/
-theorem bounded_clog_least {j x B : PTm n} (hj : Γ ⊢[PRAAx] lt j (boundedClog x B)) :
-    Γ ⊢[PRAAx] lt (pw two j) x := by
-  have z := ex_least fitB hj
-  rw [inst2_fitB] at z
-  exact LeanProofs.IPRA.Foundations.IntervalPacking.lt_of_monus_pos z
-
-/-- `x ≤ 2^{λ(x)}` and `λ(x) ≤ x`. -/
-theorem clog_spec (x : PTm n) : Γ ⊢[PRAAx] le x (pw two (clog x)) ⋏ le (clog x) x :=
-  bounded_clog_spec x x (le_pow_self x)
-
-/-- `j < λ(x)` gives `2^j < x`. -/
-theorem clog_least {j x : PTm n} (hj : Γ ⊢[PRAAx] lt j (clog x)) : Γ ⊢[PRAAx] lt (pw two j) x :=
-  bounded_clog_least (B := x) hj
-
-/-- Any exponent covering `x` is at least its ceiling binary logarithm. -/
-theorem clog_le_of_le_pw {x B : PTm n} (h : Γ ⊢[PRAAx] le x (pw two B)) :
-    Γ ⊢[PRAAx] le (clog x) B :=
-  .orE (lt_or_le B (clog x)) (le_lt_absurd _ h.wk (clog_least Prf.hyp0)) Prf.hyp0
+export LeanProofs.IPRA.Foundations.DyadicGain
+  (fitB boundedClog clog inst2_fitB ltPowInv subst_ltPowInv le_pow_self
+   bounded_clog_spec bounded_clog_least clog_spec clog_least clog_le_of_le_pw)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.ZetaFiniteContract
-
-export_ipra AnalyticNumberTheory.ZetaFiniteContract (clog clog_spec le_pow_self)

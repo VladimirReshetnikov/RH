@@ -24,7 +24,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.PowerTransfer
 
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerBudget (BudgetBelow budget_below log_absorb)
-open LeanProofs.IPRA.AnalyticNumberTheory.StepParams (ell clog_bracket)
+open LeanProofs.IPRA.Foundations.DyadicGain (ell clog_succ_bracket)
 open LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep (pos_of_one_le)
 open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
 
@@ -164,9 +164,9 @@ theorem transfer {N y r c : PTm n} (hr : Γ ⊢[PRAAx] le one r)
         (pos_of_one_le (by ipra_le sl hr.wk + 𝔞 r))).eqTrans ((pw_succ zero _).eqTrans (mul_zero _))).eqSymm
       (.eqRefl _) (by ipra_le 𝔞 (succ c * pw (r8 r) (two * r) * pw N (succ r)))
   let Θ : List (Fm PTm n) := lt zero N :: Γ
-  have br := clog_bracket (Γ := Θ) (x := succ N) (by ipra_le sl (Prf.hyp0 : Θ ⊢[PRAAx] le one N))
-  have b1 : Θ ⊢[PRAAx] le (pw two (ell (succ N))) N := by ipra_le sl (Prf.andE₁ br)
-  have b2 : Θ ⊢[PRAAx] le N (pw two (succ (ell (succ N)))) := by ipra_le sl (Prf.andE₂ br) + 1
+  have br := clog_succ_bracket (Γ := Θ) (x := N) Prf.hyp0
+  have b1 := br.andE₁
+  have b2 := le_of_lt br.andE₂
   have hX : Θ ⊢[PRAAx] le (pw (mx (wB tP tN) N y) (k4 r)) (c * pw N (succ (two * r))) := by
     refine mx_pow_bound (wB tP tN) hk.wk (.allI (.impI ?_))
     rw [inst2_wB, show Syn.shift (k4 r) = k4 (Syn.shift r) by simp [Syn.shift],

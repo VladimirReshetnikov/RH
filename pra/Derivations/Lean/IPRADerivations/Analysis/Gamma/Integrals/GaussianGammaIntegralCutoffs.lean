@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.Polynomials.Coefficients.NamedCoefficients.GaussianCoefficientNameBounds
 import IPRADerivations.Analysis.Exponential.Names.Evaluators.GaussianExponentialReference
-import IPRADerivations.AnalyticNumberTheory.Zeta.ZetaFiniteContract
+import IPRADerivations.Foundations.DyadicGain
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.RSA
 
 /-!
@@ -66,7 +66,7 @@ theorem omitted_tail_budget (p A R : PTm n) :
   let t := p+num 6+S
   have b : Γ ⊢[PRAAx] le (S*unit (p+num 6)) (unit t) :=
     le_congr (.eqRefl _) ((mul_comm _ _).eqTrans (pw_add two (p+num 6) S).eqSymm)
-      (mul_le_mul_right (unit (p+num 6)) (LeanProofs.IPRA.AnalyticNumberTheory.ZetaFiniteContract.le_pow_self S))
+      (mul_le_mul_right (unit (p+num 6)) (LeanProofs.IPRA.Foundations.DyadicGain.le_pow_self S))
   have later : Γ ⊢[PRAAx] le (succ t) (height p A R) := by
     unfold t S height
     ipra_le 3

@@ -25,7 +25,7 @@ bodies `a = a⁺ − a⁻`, and `M(N) = Σ_{m<N} a(m+1)`.
 namespace LeanProofs.IPRA.AnalyticNumberTheory.RateAbel
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.StepParams (ell clog_bracket)
+open LeanProofs.IPRA.Foundations.DyadicGain (ell clog_succ_bracket le_ell_succ_of_pw_le)
 open LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep (pos_of_one_le)
 open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
 open LeanProofs.IPRA.AnalyticNumberTheory.AbsDiff (absd_add absd_scale absd_symm absd_shift_eq)
@@ -42,18 +42,13 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 abbrev lg (x : PTm n) : PTm n := ell (succ x)
 
 theorem lg_bracket {x : PTm n} (hx : Γ ⊢[PRAAx] le one x) :
-    Γ ⊢[PRAAx] le (pw two (lg x)) x ⋏ lt x (pw two (succ (lg x))) := by
-  have b := clog_bracket (x := succ x) (Order.succ_le_succ hx)
-  exact .andI (Order.le_of_lt_succ b.andE₁) b.andE₂
+    Γ ⊢[PRAAx] le (pw two (lg x)) x ⋏ lt x (pw two (succ (lg x))) :=
+  clog_succ_bracket hx
 
 /-- A power-of-two lower bound on a positive input bounds its floor logarithm from below. -/
 theorem exp_le_lg {x e : PTm n} (h : Γ ⊢[PRAAx] le (pw two e) x) :
-    Γ ⊢[PRAAx] le e (lg x) := by
-  have hx := le_trans (one_le_pw' (Common.one_le_succ one) e) h
-  have upper := (lg_bracket hx).andE₂
-  refine .orE (lt_or_le (lg x) e) ?_ Prf.hyp0
-  have bound := pw_le_exp two_pos (Prf.hyp0 : (lt (lg x) e :: Γ) ⊢[PRAAx] lt (lg x) e)
-  exact le_lt_absurd _ h.wk (le_trans upper.wk bound)
+    Γ ⊢[PRAAx] le e (lg x) :=
+  le_ell_succ_of_pw_le (le_trans (pw_one_le Common.one_le_two e) h) h
 
 theorem lg_mono {x : PTm n} (hx : Γ ⊢[PRAAx] le one x) : Γ ⊢[PRAAx] le (lg x) (lg (succ x)) :=
   exp_le_lg (le_trans (lg_bracket hx).andE₁ (le_succ_self _))

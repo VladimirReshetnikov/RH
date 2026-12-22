@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Contraction.StepCondition
-import IPRADerivations.AnalyticNumberTheory.Zeta.ZetaFiniteContract
+import IPRADerivations.Foundations.DyadicGain
 
 /-!
 # The dyadic exponents of one contraction step (`pnt_ipra_constructive_2026-11-14`, `con:one-step`)
@@ -7,7 +7,7 @@ import IPRADerivations.AnalyticNumberTheory.Zeta.ZetaFiniteContract
 Packet: `analytic-number-theory/pnt_ipra_constructive_2026-11-14`, `contraction.tex`, proof of Lemma `con:one-step`:
 "There is no need to decide a floor of a real number: when `x = e^t` is rational, the permitted blocks are found
 by the rational test `(e^s Q^{mi})² ≤ x`." Here every choice is a primitive-recursive function of `x`, through
-the ceiling binary logarithm `λ = ZetaFiniteContract.clog x`:
+the ceiling binary logarithm `λ = DyadicGain.clog x`:
 
 * `ℓ = λ − 1`, so `2^ℓ < x ≤ 2^{ℓ+1}` for `x ≥ 2` (`clog_bracket`);
 * `μ = ⌊ℓ/2⌋` (the first block starts at `2^μ ≈ √x`), `B = ⌊(ℓ − μ − σ₀)/P⌋` blocks of exponent length `P`, and
@@ -20,7 +20,6 @@ the ceiling binary logarithm `λ = ZetaFiniteContract.clog x`:
 namespace LeanProofs.IPRA.AnalyticNumberTheory.StepParams
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.ZetaFiniteContract (clog clog_spec clog_least)
 open LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep (pos_of_one_le)
 
 set_option autoImplicit false
@@ -29,24 +28,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-! ## The binary logarithm bracket -/
 
-/-- `λ(x) ≥ 1` for `x ≥ 2`. -/
-theorem clog_pos {x : PTm n} (h : Γ ⊢[PRAAx] le two x) : Γ ⊢[PRAAx] le one (clog x) := by
-  refine .orE (lt_or_le (clog x) one) ?_ Prf.hyp0
-  have hz : (lt (clog x) one :: Γ) ⊢[PRAAx] le (clog x) zero := Order.le_of_lt_succ Prf.hyp0
-  have hc : (lt (clog x) one :: Γ) ⊢[PRAAx] clog x ≐ zero := (monus_zero _).eqSymm.eqTrans hz
-  have hp : (lt (clog x) one :: Γ) ⊢[PRAAx] le x one :=
-    le_congr (.eqRefl _) ((congrAp2 powF hc (.eqRefl two)).eqTrans (pw_zero two)) (Prf.andE₁ (clog_spec x))
-  exact lt_irrefl one _ (le_trans h.wk hp)
-
-/-- `ℓ = λ − 1`. -/
-abbrev ell (x : PTm n) : PTm n := pred (clog x)
-
-/-- `2^ℓ < x ≤ 2^{ℓ+1}`. -/
-theorem clog_bracket {x : PTm n} (h : Γ ⊢[PRAAx] le two x) :
-    Γ ⊢[PRAAx] lt (pw two (ell x)) x ⋏ le x (pw two (succ (ell x))) := by
-  have hp := pos_of_one_le (clog_pos h)
-  have hl : Γ ⊢[PRAAx] lt (ell x) (clog x) := le_congr (.eqRefl _) hp.eqSymm (le_refl _)
-  exact .andI (clog_least hl) (le_congr (.eqRefl _) (congrAp2 powF hp (.eqRefl two)) (Prf.andE₁ (clog_spec x)))
+export LeanProofs.IPRA.Foundations.DyadicGain (ell clog_pos clog_bracket)
 
 /-! ## The exponents -/
 
@@ -104,4 +86,4 @@ theorem params_spec {x s0 P : PTm n} (hs0 : Γ ⊢[PRAAx] le one s0) (hP : Γ �
 
 end LeanProofs.IPRA.AnalyticNumberTheory.StepParams
 
-export_ipra AnalyticNumberTheory.StepParams (clog_bracket clog_pos)
+export_ipra Foundations.DyadicGain (clog_bracket clog_pos)

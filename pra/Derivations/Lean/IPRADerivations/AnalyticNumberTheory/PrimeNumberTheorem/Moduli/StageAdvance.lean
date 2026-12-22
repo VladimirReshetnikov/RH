@@ -49,10 +49,7 @@ theorem stage_index_le (X : PTm n) {φ : Fm PTm (n + 1)} :
   Order.le_of_lt_succ (by simpa [Syn.shift] using
     (Prf.hyp1 : (φ :: lt (var 0) (Syn.shift (succ X)) :: Γ.map Fm.shift) ⊢[PRAAx] lt (var 0) (Syn.shift (succ X))))
 
-/-- `2^s ≤ m` gives `s ≤ λ(m)`. -/
-theorem clog_ge {s m : PTm n} (h : Γ ⊢[PRAAx] le (pw two s) m) : Γ ⊢[PRAAx] le s (clog m) :=
-  .orE (lt_or_le (clog m) s) (lt_irrefl _ _ (lt_of_lt_of_le
-    (WeightedMangoldt.pw_lt_exp (le_refl two) Prf.hyp0) (le_trans h.wk (clog_spec m).andE₁))) Prf.hyp0
+export LeanProofs.IPRA.Foundations.DyadicGain (clog_ge)
 
 /-- At least `c` blocks: `2(σ₀ + P(c + 1)) ≤ ℓ` gives `c ≤ ⌊(ℓ − μ − σ₀)/P⌋`. -/
 theorem B_lower {x s0 P c : PTm n} (hP : Γ ⊢[PRAAx] le one P)

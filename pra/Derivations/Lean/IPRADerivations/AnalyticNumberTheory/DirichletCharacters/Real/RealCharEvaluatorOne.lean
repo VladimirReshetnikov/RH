@@ -3,7 +3,7 @@ import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.WeightedCharacte
 import IPRADerivations.Analysis.Exponential.RationalPowers.RootWeight
 import IPRADerivations.Algebra.GroupAlgebra.EvaluatorTable
 import IPRADerivations.AnalyticNumberTheory.Riemann.ProductBounds
-import IPRADerivations.AnalyticNumberTheory.Zeta.ZetaFiniteContract
+import IPRADerivations.Foundations.DyadicGain
 import IPRADerivations.AnalyticNumberTheory.HarmonicSums.Elementary.HarmonicLogSum
 
 /-!
@@ -21,8 +21,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH
 open_ipra exports
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogSum (fact_quo)
-open LeanProofs.IPRA.AnalyticNumberTheory.ZetaFiniteContract (clog clog_spec
-  boundedClog bounded_clog_spec bounded_clog_least clog_le_of_le_pw)
+open LeanProofs.IPRA.Foundations.DyadicGain (clog clog_spec
+  boundedClog bounded_clog_spec bounded_clog_least bounded_clog_eq clog_le_of_le_pw)
 open LeanProofs.IPRA.AnalyticNumberTheory.AbsDiff (absd)
 
 variable {k : Nat} {Γ : List (Fm PTm k)}
@@ -183,6 +183,12 @@ theorem real_one_count_precision (L : PTm k) :
     Γ ⊢[PRAAx] le (num 64 * L * realOneCountCutoff L) (pw two (realOneCountPrecision L)) ⋏
       le (realOneCountPrecision L) (realOneCountBudget L) :=
   bounded_clog_spec _ _ (real_one_precision_of_bound (clog_spec L).andE₁ (pw_numeral 2 2))
+
+/-- The shorter search computes the full ceiling logarithm of the rounding cost. -/
+theorem real_one_count_precision_eq (L : PTm k) :
+    Γ ⊢[PRAAx] realOneCountPrecision L ≐ clog (num 64 * L * realOneCountCutoff L) :=
+  bounded_clog_eq (B := realOneCountBudget L)
+    (real_one_precision_of_bound (clog_spec L).andE₁ (pw_numeral 2 2))
 
 /-- A smaller precision cannot meet this uniform rounding budget. -/
 theorem real_one_count_precision_min {L K : PTm k} (h : Γ ⊢[PRAAx] lt K (realOneCountPrecision L)) :
