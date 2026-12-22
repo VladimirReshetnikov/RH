@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,704 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,706 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -376,6 +376,13 @@ Given that inequality, [the two mesh estimates combine](TerminalPrimeWindow.lean
 to give the required difference. Applying
 [`rh_of_prime_product_at_cutoff`](OrdinaryQuerySingleWindow.lean) then yields
 the ordinary RH derivation in iPRA.
+
+The [selected cutoff](TerminalPrimeClassWindow.lean) also supports three
+[conditional RH theorems](OrdinaryQueryClassWindow.lean). The class and
+factorial inequalities use the same weight on all powers of each prime.
+The initial segment inequality regroups the original prime product.
+Each estimate would suffice in every required generated model. All three
+[arithmetic estimates](../../../../../GRH-CLAIMS.md#a-prime-product-for-the-selected-progression) remain open.
 
 For either determinant test at the original cutoff, the [remaining allowance](TerminalDeterminantSlack.lean)
 lets us increase the exponent by two loss units per retained dimension

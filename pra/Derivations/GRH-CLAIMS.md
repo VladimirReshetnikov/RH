@@ -2139,8 +2139,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/HarmonicSums/Elementary/ReciprocalWindowPowers`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/ReciprocalWindowPowers.lean) | `higher_power_le` and `product_le` bound the cost of every power beyond the first at once. |
 | [`AnalyticNumberTheory/HarmonicSums/Elementary/ReciprocalWindowPowerCost`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/ReciprocalWindowPowerCost.lean) | `remove_extra` pays the cost of higher powers by increasing the exponent of the scale from 105 to 106. |
 | [`AnalyticNumberTheory/HarmonicSums/Elementary/ReciprocalWindowFactorial`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/ReciprocalWindowFactorial.lean) | `factorial_higher` computes the total weight of all powers of a prime from a factorial and two corrections of length `X`. |
+| [`AnalyticNumberTheory/HarmonicSums/Elementary/ReciprocalWindowProjection`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/ReciprocalWindowProjection.lean) | `projected_factorial` factors the product of weighted prime parts of `(XY)!` through `Y` into a window product and two corrections for arbitrary natural weights. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Factorization/FactorialLcm`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Factorization/FactorialLcm.lean) | `factorial` splits a factorial valuation into the contributions of the first `k` least common multiples and the remaining prime powers. |
 | [`GRH/Primes/Windows/PrimeRemainderWindowClassProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderWindowClassProduct.lean) | `productBound_of_class` derives the prime bound from a lower bound with the same weight on every power of a prime and the smaller allowance `m Y a^105`. That lower bound remains open. |
+| [`GRH/Primes/Windows/PrimeRemainderWindowFactorial`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderWindowFactorial.lean) | `class_factorial` specializes the weighted identity to the progression and twist at the base prime. `factorial_iff_class` cancels the positive correction factor to give the equivalent class bound. |
+| [`GRH/Primes/Windows/PrimeRemainderWindowPrimeLayers`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderWindowPrimeLayers.lean) | `prime_product_layers` writes the prime product as a product of initial segments of the same weighted prime table at cutoffs `⌊XY/r⌋` for `X < r ≤ Y`. |
 | [`GRH/Primes/Windows/PrimeRemainderWindowRemainderDistance`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderWindowRemainderDistance.lean) | Compares the complete signed selected row with the ordinary centered smoothed prime remainder at the same integer cutoff. |
 | [`GRH/Primes/Windows/PrimeRemainderWindowFloorPayment`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderWindowFloorPayment.lean) | Pays both selected-row flooring errors at the prescribed power tolerance. |
 | [`GRH/Primes/Windows/PrimeRemainderWindowSignedTransfer`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderWindowSignedTransfer.lean) | Transfers the selected signed window row to one ordinary integer cutoff with both cutoff bounds and exact weighted tolerance. |
@@ -8907,6 +8910,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/OrdinaryQueryScaleFree`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryScaleFree.lean) | `rh_of_scale_free_at_cutoff` needs one fixed scalar row. `scale_free_of_models` obtains it from the earlier choice of a positive scale. The estimate remains open. |
 | [`GRH/Completion/TerminalPrimeWindow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalPrimeWindow.lean) | `window_of_single_product` bounds this difference by the single weighted prime product under the source and cutoff guards. |
 | [`GRH/Completion/OrdinaryQuerySingleWindow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySingleWindow.lean) | `rh_of_single_window_at_cutoff` reduces ordinary RH to a difference of two remainders of the same progression with center zero. `rh_of_prime_product_at_cutoff` also suffices given the open prime-product inequality. |
+| [`GRH/Completion/TerminalPrimeClassWindow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalPrimeClassWindow.lean) | At the selected cutoff, the factorial bound implies the class bound. Both the class bound and the initial segment bound imply the original prime bound under the two source guards and the cutoff floor. |
+| [`GRH/Completion/OrdinaryQueryClassWindow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryClassWindow.lean) | `rh_of_class_product_at_cutoff`, `rh_of_factorial_at_cutoff` and `rh_of_layer_product_at_cutoff` each derive ordinary RH in iPRA from the corresponding open estimate in every required generated model. |
 | [`GRH/Completion/OrdinaryQuerySignedModels`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySignedModels.lean) | `rh_of_signed_prime_at_cutoff` needs one signed comparison with `32/3` loss units. `signed_mesh_of_scalar` pays for any scheduled mesh from ten units at the original observations. |
 | [`GRH/Completion/OrdinaryQueryDeterminant`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDeterminant.lean) | `signed_models_of_witnesses` obtains the signed estimate from either the direct product or a corrected rational norm. `rh_of_determinant_at_cutoff` needs such witnesses only at the original cutoff. Their existence remains open. |
 | [`GRH/Completion/OrdinaryQueryDeterminantCases`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDeterminantCases.lean) | Derive ordinary RH from iPRA proofs of two finite disjunctions of direct or corrected determinant tests with explicit query thresholds. Each branch chooses its own positive scale and repetition count. |
@@ -11384,7 +11389,27 @@ satisfies `p^{Σ_{2≤i≤Y+1} e(p^i)} ≤ Y^{e(p²)}`. Thus
 With `a ≥ 4`, `q ≤ a^6` and `Y ≤ 9^(a^4)`, the
 [exponent calculation](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/ReciprocalWindowPowerCost.lean) absorbs this cost. It suffices
 to prove `Y^D ≤ Q′ X^D 2^(m Y a^105)`. **This lower bound is open.**
-The factorial identity still requires the prescribed projection on primes.
+
+[Multiply the valuation identities](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/ReciprocalWindowProjection.lean) over primes
+`p ≤ Y`, weighting each exponent by `φ w(p)`. Denote the resulting
+product for `v_p(D!)` by `A` and the product for the two correction
+sums together by `C`. Only primes through `Y` enter these products,
+even when `D > Y`. Then [`class_factorial`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderWindowFactorial.lean) gives
+`A = Q′ C`. Since `C ≥ 1`, the class bound is equivalent to
+
+```
+C Y^D ≤ A X^D 2^(m Y a^105).
+```
+
+For the original prime bound, let `P(S) = ∏_{prime p≤S} p^{φ w(p)}`.
+The [initial segment identity](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderWindowPrimeLayers.lean) gives
+`Q = ∏_{X<r≤Y} P(⌊D/r⌋)` with the original allowance `m Y a^106`.
+
+[At the selected cutoff](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalPrimeClassWindow.lean) the two source guards and
+the cutoff floor supply the numerical hypotheses used above. The
+[three conditional RH theorems](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryClassWindow.lean) use the same generated
+models and cutoff as the prime bound. It suffices to prove one of the
+three estimates there. **All three estimates remain open.**
 
 #### The determinant inequality
 

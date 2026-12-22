@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md) and [`AnalyticNumberTheory/README.md`](../../README.md).
 
-This family contains **687 Lean modules**. Prime-product and progression reductions, harmonic comparators, report-to-GRH assembly (`RetainedCharacterPerronGRHEndpoint`), paired windows, cofinal scales, and source remainder estimates.
+This family contains **689 Lean modules**. Prime-product and progression reductions, harmonic comparators, report-to-GRH assembly (`RetainedCharacterPerronGRHEndpoint`), paired windows, cofinal scales, and source remainder estimates.
 
 ## Subdirectories
 
@@ -10,7 +10,7 @@ This family contains **687 Lean modules**. Prime-product and progression reducti
 |---|---:|---|
 | `Bounds/` | 9 | Trivial range (`TrivialRange`), sieve-window endpoint (`SieveWindowEndpoint`), and higher-power error bounds. |
 | `Progressions/` | 278 | Progression-product reductions (`ProgressionEndpoint`, `RatioEndpoint`) and the final report receiver (`RetainedCharacterPerronGRHEndpoint`). |
-| `Windows/` | 400 | Paired prime windows, cofinal near-scale receiver (`PrimeRemainderCofinalNearScale`), [both principal modulus bounds](Windows/PrimeRemainderCofinalModulus.lean), and source remainder estimates. |
+| `Windows/` | 402 | Paired prime windows, cofinal near-scale receiver (`PrimeRemainderCofinalNearScale`), [both principal modulus bounds](Windows/PrimeRemainderCofinalModulus.lean), and source remainder estimates. |
 
 ## One progression at two cutoffs
 
@@ -22,7 +22,11 @@ for the prime product remains open.
 
 The [prime-power comparison](Windows/PrimeRemainderWindowClassProduct.lean)
 keeps the weight of the base prime on every power and reduces the
-allowance to `m Y a^105`. The resulting lower bound remains open.
+allowance to `m Y a^105`. [The equivalent factorial inequality](Windows/PrimeRemainderWindowFactorial.lean)
+uses the same prime weights through `Y` and a positive correction factor.
+The original prime product also has an [exact expression in terms of initial
+segments](Windows/PrimeRemainderWindowPrimeLayers.lean) with allowance
+`m Y a^106`. Both lower bounds remain open.
 
 ## Catalog and status
 
