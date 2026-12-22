@@ -8,6 +8,7 @@ A word encodes coefficients as digits, with the constant coefficient first. At w
 
 - [Coefficient operations](PolyOps.lean), [convolution](Convolution.lean) and [ring laws](PolyRing.lean) support [degree bounds](MonicDegree.lean). [Translation by a word](AddTranslations.lean) permutes the words of a fixed width.
 - [An adaptive comparison](PowerGrid.lean) detects coefficient disagreement modulo `p^k` at a single power of any positive base `p`. For two lists of `N` coefficients, `separate_triangular` needs `k + N(N−1)/2` digits at the point selected from both lists.
+- [Precision for substitution](PowerGridPrecision.lean) bounds the digits needed for the factorial valuation of a degree and for another coefficient comparison.
 - [Coefficient agreement](ResidueAgreement.lean) is preserved by convolution and by [each step of monic division](MonicReductionStep.lean) and [monic addition](MonicAddition.lean) when the lower modulus divides the upper one.
 - [Long division](PolyDivide.lean) and [uniqueness](DivUnique.lean) give [residue arithmetic](ResidueMod.lean) and [inversion modulo an irreducible](InverseSearch.lean).
 - [Divisibility](PacketDivides.lean), [transfer through a quotient](ScanTransfer.lean) and [survival through the scan](ScanSurvival.lean) prove the [degree bound for distinct irreducible factors](FactorCount.lean).
