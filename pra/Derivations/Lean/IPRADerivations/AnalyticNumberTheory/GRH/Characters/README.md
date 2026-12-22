@@ -55,10 +55,15 @@ therefore needs no special hypothesis at zero. For disjoint bit rows,
 `real_char_count_bound` also gives `2B ≤ q`.
 
 For a nonincreasing weight `G`, [Abel summation](../../DirichletCharacters/WeightedCharacterWindows.lean)
-gives the bound `B · G(s)` for any window starting at `s`. The
+gives the bound `B · G(s)` for any window starting at `s`. For the
+[quadratic character](../../DirichletCharacters/QuadraticCharacterWindows.lean)
+modulo an odd prime `p`, the two signs each occur `B = ⌊p/2⌋` times.
+The
 [quadratic evaluator](../Evaluators/Shared/EvaluatorTail.lean) uses the
 [dyadic root weights](../../../Analysis/Exponential/RationalPowers/RootWeight.lean). Its tail starts
-at `N+1` when the first `N` terms have been summed.
+at `N+1` when the first `N` terms have been summed. The
+[residual certificate](../Certificates/Reports/CertifiedLowerBound.lean)
+uses this same count at all later truncations.
 
 See [dyadic averaging](../../DirichletCharacters/DyadicCharacterIntervals.lean),
 [reduction to one period](../../DirichletCharacters/DyadicCharacterPrefix.lean)

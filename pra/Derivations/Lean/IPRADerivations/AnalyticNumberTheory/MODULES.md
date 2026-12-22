@@ -1,6 +1,6 @@
 # `AnalyticNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 453 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 454 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -91,6 +91,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`AnalyticNumberTheory/DirichletCharacters/DigitCancellation`](DirichletCharacters/DigitCancellation.lean) | [GRH iPRA translation](../../../../docs/archived/grh_ipra_translation/) (E0) | Proves `digit_cancel_right` for digits from one to the root order. The common multiplier can be any positive digit. |
 | [`AnalyticNumberTheory/DirichletCharacters/CharPartialSums`](DirichletCharacters/CharPartialSums.lean) | [GRH ledger](../../../GRH-CLAIMS.md) | For two periodic rows with equal complete sums `B`, `per_window_le_count` bounds the absolute difference over every window by `B`. A pointwise bound of one on their sum gives `2B ≤ q` by `real_char_count_bound`. |
 | [`AnalyticNumberTheory/DirichletCharacters/WeightedCharacterWindows`](DirichletCharacters/WeightedCharacterWindows.lean) | [GRH ledger](../../../GRH-CLAIMS.md) | If the two rows have equal sums `B` over a period and `G` is nonincreasing, `window_tail_count` bounds the weighted difference over any window starting at `s` by `B · G(s)`. The bound also covers empty windows. |
+| [`AnalyticNumberTheory/DirichletCharacters/QuadraticCharacterWindows`](DirichletCharacters/QuadraticCharacterWindows.lean) | [GRH ledger](../../../GRH-CLAIMS.md) | For an odd prime `p`, both signs occur `⌊p/2⌋` times per period. With nonincreasing weights `G`, the absolute quadratic character sum on any window starting at `s` is at most `⌊p/2⌋ · G(s)` (`quad_weighted_window_count`). |
 | [`AnalyticNumberTheory/DirichletCharacters/DyadicCharacterIntervals`](DirichletCharacters/DyadicCharacterIntervals.lean) | [GRH ledger](../../../GRH-CLAIMS.md) | The identity `dyadic_balance` compares two rectangles of shifted finite sums. Iteration gives `interval_bound` from estimates on the two endpoint rectangles. |
 | [`AnalyticNumberTheory/DirichletCharacters/DyadicCharacterPrefix`](DirichletCharacters/DyadicCharacterPrefix.lean) | [GRH ledger](../../../GRH-CLAIMS.md) | Theorems `window_reduce` and `prefix_reduce` remove complete periods from a signed interval when the full sums agree. Congruent starts give equal windows by `window_congr_residue`. |
 | [`AnalyticNumberTheory/DirichletCharacters/DyadicCharacterReflection`](DirichletCharacters/DyadicCharacterReflection.lean) | [GRH ledger](../../../GRH-CLAIMS.md) | Reversing the interval turns a prefix read at negative indices into a forward window with the same magnitude (`reflected_magnitude`). |
