@@ -31,7 +31,6 @@ open RationalPowerWeights (weight subst_weight scaled pays)
 open RationalAlgebra (multiply_associative multiply_congr)
 open private integral_congr from IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalDeterminantPrimeIntegral
 open RationalGaussianEmbedding (scalarZero)
-open private value_zero_of_abs from IPRADerivations.Analysis.RationalArithmetic.Distances.Scalar.RationalSupMetric
 local notation "ν" => RationalPrimeValuation.value
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -116,17 +115,10 @@ theorem clears_sum (f : PTm 2) (p c N x : PTm n)
 theorem nonzero_code (y : PTm n) (hf : Γ ⊢[PRAAx] RationalNormalForm.wellFormed y)
     (hne : Γ ⊢[PRAAx] neg (y ≐ RationalGaussianEmbedding.scalarZero)) :
     Γ ⊢[PRAAx] nonzero y := by
-  ipra_cases (zero_or_succ (zabs (numeratorOf y))) as [hz,hs] with [hf,hne]
-  · refine .botE _ (hne.impE ?_)
-    refine RationalFiniteSum.canonical_equal _ _ _ _ _ _ hf
-      (RationalNormalForm.normalize_well_formed _ _ (le_refl one))
-      (RationalRepresentations.represents_self y)
-      (RationalIntegerNormalization.normalize_preserves_value _ _ (le_refl one))
-      (RationalNormalForm.denominator_positive y) (le_refl one) ?_
-    apply ZT.derive
-    simp only [ZT.toZ_mul,value_zero_of_abs _ hz,ZT.toZ_ofNat,Q.mk_zero,map_zero]
-    ring
-  exact Order.zero_lt_of_eq_succ hs
+  refine .orE (RationalNonzero.nonzero_or_rationalEq_zero y) Prf.hyp0 (.botE _ (hne.wk.impE ?_))
+  exact (RationalNormalForm.normalize_fixed_point y hf.wk).eqSymm.eqTrans
+    ((RationalGaussianEmbedding.scalar_recode_equal y scalarZero Prf.hyp0).eqTrans
+      RationalGaussianEmbedding.scalar_recode_zero)
 
 theorem clears_congr {p c x y : PTm n} (h : Γ ⊢[PRAAx] x ≐ y) (a : Γ ⊢[PRAAx] clears p c y) :
     Γ ⊢[PRAAx] clears p c x :=

@@ -26,11 +26,10 @@ namespace LeanProofs.IPRA.Combinatorics.LegendreFact
 open_ipra
 open LeanProofs.IPRA.Algebra.CubeRootTwo (sg sg_zero sg_succ)
 open LeanProofs.IPRA.AnalyticNumberTheory.Totatives (sg_lt sg_le)
-open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val val_dvd val_not_dvd pw_pos' lt_pw)
+open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val val_le dvd_of_exponent_le exponent_le_of_dvd pw_pos' lt_pw)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (prime_shift)
 open LeanProofs.IPRA.AnalyticNumberTheory.ValuationMul (p_pos val_one val_congr val_fact_succ)
-open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_of_eq' eq_of_dvd' dvd_trans' dvd_le')
 open LeanProofs.IPRA.Combinatorics.LegendreDigits (qB' qB'_at quo_small)
 open LeanProofs.IPRA.Probability.SortingBound (fct)
 open LeanProofs.IPRA.Probability.Variance (sum_one)
@@ -66,15 +65,10 @@ theorem pw_dvd_pw {p a b : PTm n} (_hp : Γ ⊢[PRAAx] p ≐ succ (pred p)) (h :
 /-- `[rem m p^{j+1} + 1 = p^{j+1}] = [j < v_p(m + 1)]`. -/
 theorem delta_eq {p : PTm n} (hp : Γ ⊢[PRAAx] le two p) (m j : PTm n) :
     Γ ⊢[PRAAx] eqb (succ (rem m (pw p (succ j)))) (pw p (succ j)) ≐ sg (monus (val p (succ m)) j) := by
-  have hp1 := p_pos hp
-  have hm : Γ ⊢[PRAAx] succ m ≐ succ (pred (succ m)) := pos_of_eq_succ (c := m) (.eqRefl _)
   refine .orE (lt_or_le j (val p (succ m))) ?_ ?_
-  · refine (inc_one (dvd_trans' (pw_pos' hp1.wk _) (pw_pos' hp1.wk _) (pw_dvd_pw hp1.wk Prf.hyp0) val_dvd)).eqTrans
-      (sg_lt Prf.hyp0).eqSymm
+  · exact (inc_one (dvd_of_exponent_le Prf.hyp0)).eqTrans (sg_lt Prf.hyp0).eqSymm
   · refine (inc_zero (.impI ?_)).eqTrans (sg_le Prf.hyp0).eqSymm
-    refine .impE (val_not_dvd hp.wk.wk hm.wk.wk) ?_
-    exact dvd_trans' (pw_pos' hp1.wk.wk _) (pw_pos' hp1.wk.wk _)
-      (pw_dvd_pw hp1.wk.wk ((succ_monus_succ _ _).eqTrans Prf.hyp1)) Prf.hyp0
+    exact not_succ_le_self j _ (le_trans (exponent_le_of_dvd hp.wk.wk (Common.succ_pos m) Prf.hyp0) Prf.hyp1)
 
 /-! ## Counting `j < v` -/
 
@@ -92,7 +86,7 @@ theorem inst2_one2 {m : ℕ} (i y : PTm m) : inst2 (one : PTm 2) i y = one := by
 theorem count_lt {v K : PTm n} (h : Γ ⊢[PRAAx] le v K) : Γ ⊢[PRAAx] ap2 (sumF ltB) K v ≐ v := by
   have sp := sum_split (Γ := Γ) ltB v (monus K v) v
   have first : Γ ⊢[PRAAx] ap2 (sumF ltB) v v ≐ v := by
-    refine (sum_congr_bounded ltB (one : PTm 2) v v v (.allI (.impI ?_))).eqTrans (sum_one v v)
+    refine (sum_congr_bounded ltB (one : PTm 2) v v v (.allImpI ?_)).eqTrans (sum_one v v)
     rw [inst2_one2, inst2_ltB]
     exact sg_lt Prf.hyp0
   have second : Γ ⊢[PRAAx] ap2 (sumF (offB ltB)) (monus K v) (pairT v v) ≐ zero := by
@@ -133,7 +127,7 @@ theorem L_succ {p : PTm n} (hp : Γ ⊢[PRAAx] le two p) (m : PTm n) :
   -- step 1: split each quotient
   have s₁ : Γ ⊢[PRAAx] ap2 (sumF qB') (succ m) (pairT p (succ m)) ≐
       ap2 (sumF (addBody qB' incB)) (succ m) (pairT p m) := by
-    refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
+    refine sum_congr_bounded _ _ _ _ _ (.allImpI ?_)
     rw [shift_pairT', shift_pairT', LeanProofs.IPRA.shift_succ'', inst2_addBody]
     exact (qB'_at _ _ _).eqTrans ((quo_succ _ _).eqTrans (congrAdd (qB'_at _ _ _).eqSymm (inc_at _ _ _).eqSymm))
   have s₂ := sum_add (Γ := Γ) qB' incB (succ m) (pairT p m)
@@ -143,13 +137,13 @@ theorem L_succ {p : PTm n} (hp : Γ ⊢[PRAAx] le two p) (m : PTm n) :
     exact (sum_succ' _ _ _).eqTrans ((congrAdd (.eqRefl _) ((qB'_at _ _ _).eqTrans
       (quo_small (pw_pos' hp1 _) lt₁))).eqTrans (add_zero _))
   -- step 4: the increments count `v_p(m + 1)`
-  have hm : Γ ⊢[PRAAx] succ m ≐ succ (pred (succ m)) := pos_of_eq_succ (c := m) (.eqRefl _)
+  have hm : Γ ⊢[PRAAx] succ m ≐ succ (pred (succ m)) := Common.succ_pos m
   have s₄ : Γ ⊢[PRAAx] ap2 (sumF incB) (succ m) (pairT p m) ≐ ap2 (sumF ltB) (succ m) (val p (succ m)) := by
-    refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
+    refine sum_congr_bounded _ _ _ _ _ (.allImpI ?_)
     rw [shift_pairT', shift_val, LeanProofs.IPRA.shift_succ'', inst2_ltB]
     exact (inc_at _ _ _).eqTrans (delta_eq (shift_le_two hp).wk _ _)
   have vle : Γ ⊢[PRAAx] le (val p (succ m)) (succ m) :=
-    le_of_lt (lt_of_lt_of_le (lt_pw hp _) (dvd_le' (pw_pos' hp1 _) val_dvd hm))
+    val_le hp hm
   have s₅ := count_lt vle
   exact s₁.eqTrans (s₂.eqTrans (congrAdd s₃ (s₄.eqTrans s₅)))
 

@@ -25,8 +25,8 @@ The packet's factor trace is replaced by the valuations, which are already primi
 namespace LeanProofs.IPRA.AnalyticNumberTheory.FactorVector
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val val_dvd cof_eq cof_not_dvd pw_pos' isP isP_01
-  prime_of_isP isP_of_prime lpf_congr prime_congr two_le_lpf lt_pw)
+open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val cof_eq cof_not_dvd pw_pos' isP isP_01
+  prime_of_isP isP_of_prime lpf_congr prime_congr two_le_lpf)
 open LeanProofs.IPRA.AnalyticNumberTheory.ValuationMul (p_pos not_dvd_one val_mul val_zero_of_not_dvd)
 open LeanProofs.IPRA.Combinatorics.Binomial (quo_of_eq)
 open LeanProofs.IPRA.Probability.ProductReplacement (prod_succ')
@@ -77,7 +77,7 @@ theorem f_pos (i e : PTm n) : Γ ⊢[PRAAx] pw i (isP i * e) ≐ succ (pred (pw 
     exact (f_one Prf.hyp0).eqTrans ((pw_pos' hp e).eqTrans (congrSucc (congrPred (f_one Prf.hyp0).eqSymm)))
 
 theorem R_pos (N m : PTm n) : Γ ⊢[PRAAx] R N m ≐ succ (pred (R N m)) := by
-  refine prod_pos_bounded _ _ _ (.allI (.impI ?_))
+  refine prod_pos_bounded _ _ _ (.allImpI ?_)
   rw [inst2_fB]
   exact f_pos _ _
 
@@ -97,7 +97,7 @@ theorem nd_case_one {q N m : PTm n} (hq : Γ ⊢[PRAAx] prime q) (h1 : Γ ⊢[PR
     (hd : Γ ⊢[PRAAx] dvd q (pw N (isP N * val N m))) : Γ ⊢[PRAAx] Fm.bot := by
   have d := Prf.impE pd ((congrAp2 remF (f_one h1).eqSymm (.eqRefl _)).eqTrans hd)
   have hN := p_pos (Prf.andE₁ (prime_of_isP h1))
-  have l := dvd_le' (p_pos (Prf.andE₁ hq)) d hN
+  have l := dvd_le' (p_pos hq.andE₁) d hN
   exact lt_irrefl N _ (le_trans hlt l)
 
 theorem nd_step {q N m : PTm n} (hq : Γ ⊢[PRAAx] prime q) (hlt : Γ ⊢[PRAAx] le (succ N) q)
@@ -132,18 +132,16 @@ theorem one_good {N c c'' P : PTm n} (hp : Γ ⊢[PRAAx] prime N) (cp : Γ ⊢[P
     (hc : Γ ⊢[PRAAx] good N c) (ce : Γ ⊢[PRAAx] c ≐ P * c'') (nd : Γ ⊢[PRAAx] neg (dvd N c'')) :
     Γ ⊢[PRAAx] good (succ N) c'' := by
   refine .orE (lt_or_le c'' two) (.orI₁ (lt_two_le_one Prf.hyp0)) ?_
-  have hp' := hp.wk (ψ := le two c''); have cp' := cp.wk (ψ := le two c'')
-  have c2 : (le two c'' :: Γ) ⊢[PRAAx] c'' ≐ succ (pred c'') := p_pos Prf.hyp0
+  let _ := hp
   have cdv : (le two c'' :: Γ) ⊢[PRAAx] dvd c'' c :=
-    dvd_of_eq' c2 (w := P) (ce.wk.eqTrans (mul_comm _ _))
-  have cle := dvd_le' c2 cdv cp'
+    dvd_of_multiple (ce.wk.eqTrans (mul_comm _ _))
+  have cle := dvd_le_of_pos cdv cp.wk
   refine .orE hc.wk ?_ ?_
   · exact lt_irrefl one _ (le_trans (le_trans Prf.hyp1 cle.wk) Prf.hyp0)
-  · have l2 := two_le_lpf (Γ := le N (lpf c) :: le two c'' :: Γ) c''
-    have d₁ := lpf_dvd' (Γ := le N (lpf c) :: le two c'' :: Γ) Prf.hyp1
-    have d₂ := dvd_trans' (p_pos l2) c2.wk d₁ cdv.wk
+  · have d₂ : (le N (lpf c) :: le two c'' :: Γ) ⊢[PRAAx] dvd (lpf c'') c :=
+      dvd_trans_all (lpf_dvd' Prf.hyp1) cdv.wk
     have hN : (le N (lpf c) :: le two c'' :: Γ) ⊢[PRAAx] le N (lpf c'') :=
-      le_trans Prf.hyp0 (lpf_min cp'.wk (two_le_lpf _) d₂)
+      le_trans Prf.hyp0 (lpf_min cp.wk.wk (two_le_lpf _) d₂)
     refine .orE (lt_or_le N (lpf c'')) (.orI₂ Prf.hyp0) ?_
     have e := le_antisymm Prf.hyp0 hN.wk
     exact .botE _ (.impE nd.wk.wk.wk ((congrAp2 remF (.eqRefl _) e.eqSymm).eqTrans (lpf_dvd' Prf.hyp1.wk)))
@@ -163,7 +161,7 @@ theorem inv_case_one {N m : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (h1 
   have hp := prime_of_isP h1
   have h2 : Γ ⊢[PRAAx] le two N := Prf.andE₁ hp
   have Rp := R_pos (Γ := Γ) N m
-  have me := eq_of_dvd' Rp (Prf.andE₁ ih)
+  have me := factor_of_dvd (Prf.andE₁ ih)
   have cp := pos_right hm me
   have vR : Γ ⊢[PRAAx] val N (R N m) ≐ zero :=
     val_zero_of_not_dvd h2 Rp nd
@@ -173,11 +171,10 @@ theorem inv_case_one {N m : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (h1 
   have nd'' := cof_not_dvd h2 cp
   have eR : Γ ⊢[PRAAx] R (succ N) m ≐ R N m * pw N (val N (quo m (R N m))) :=
     (R_succ N m).eqTrans (congrMul (.eqRefl _) ((f_one h1).eqTrans (congrAp2 powF vm (.eqRefl _))))
-  have R'p := R_pos (Γ := Γ) (succ N) m
   have meq : Γ ⊢[PRAAx] m ≐ R (succ N) m * quo (quo m (R N m)) (pw N (val N (quo m (R N m)))) := by
     ipra_lc natEq me + 𝔞 (R N m) * natEq ce - 𝔞 (quo (quo m (R N m)) (pw N (val N (quo m (R N m))))) * natEq eR
-  refine .andI (dvd_of_eq' R'p meq) ?_
-  exact good_congr (quo_of_eq R'p meq).eqSymm (one_good hp cp (Prf.andE₂ ih) ce nd'')
+  refine .andI (dvd_of_multiple meq) ?_
+  exact good_congr (quo_of_eq (R_pos (succ N) m) meq).eqSymm (one_good hp cp (Prf.andE₂ ih) ce nd'')
 
 theorem inv_zero (m : PTm n) : Γ ⊢[PRAAx] Inv zero m := by
   have e : Γ ⊢[PRAAx] R zero m ≐ one := prod_zero _ _
@@ -191,9 +188,7 @@ theorem subst_lpf {m : ℕ} (σ : Fin n → PTm m) (z : PTm n) : Syn.subst σ (l
 theorem subst_isP {m : ℕ} (σ : Fin n → PTm m) (q : PTm n) : Syn.subst σ (isP q) = isP (Syn.subst σ q) := by
   simp [isP]
 
-theorem subst_val {m : ℕ} (σ : Fin n → PTm m) (p x : PTm n) :
-    Syn.subst σ (val p x) = val (Syn.subst σ p) (Syn.subst σ x) := by
-  simp [val]
+export LeanProofs.IPRA.AnalyticNumberTheory.Valuation (subst_val val_le)
 
 theorem subst_R {m : ℕ} (σ : Fin n → PTm m) (N x : PTm n) : Syn.subst σ (R N x) = R (Syn.subst σ N) (Syn.subst σ x) := by
   simp [R]
@@ -257,26 +252,21 @@ alias one_le_pos := Common.one_le_of_pos
 theorem cof_one {N m c : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (h : Γ ⊢[PRAAx] lt m N)
     (cp : Γ ⊢[PRAAx] c ≐ succ (pred c)) (cle : Γ ⊢[PRAAx] le c m) (hg : Γ ⊢[PRAAx] good N c) :
     Γ ⊢[PRAAx] c ≐ one := by
+  let _ := hm
   refine .orE hg (le_antisymm Prf.hyp0 (one_le_pos cp.wk)) ?_
   refine .orE (lt_or_le c two) (le_antisymm (lt_two_le_one Prf.hyp0) (one_le_pos cp.wk.wk)) ?_
-  have l := dvd_le' (Γ := le two c :: le N (lpf c) :: Γ) (p_pos (two_le_lpf c)) (lpf_dvd' Prf.hyp0) cp.wk.wk
+  have l := dvd_le_of_pos (Γ := le two c :: le N (lpf c) :: Γ) (lpf_dvd' Prf.hyp0) cp.wk.wk
   exact lt_irrefl m _ (le_trans h.wk.wk (le_trans Prf.hyp1 (le_trans l cle.wk.wk)))
 
 /-- `eq:reconstruct`: `m = ∏_{p<N} p^{e_p(m)}` for `1 ≤ m < N`. -/
 theorem reconstruct {N m : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (h : Γ ⊢[PRAAx] lt m N) :
     Γ ⊢[PRAAx] R N m ≐ m := by
   have iv := inv_all (N := N) hm
-  have Rp := R_pos (Γ := Γ) N m
-  have me := eq_of_dvd' Rp (Prf.andE₁ iv)
+  have me := factor_of_dvd (Prf.andE₁ iv)
   have cp := pos_right hm me
-  have cle := dvd_le' cp (dvd_of_eq' cp (w := R N m) (me.eqTrans (mul_comm _ _))) hm
+  have cle := dvd_le_of_pos (dvd_of_multiple (me.eqTrans (mul_comm _ _))) hm
   have c1 := cof_one hm h cp cle (Prf.andE₂ iv)
   exact ((congrMul (.eqRefl _) c1).eqTrans (EulerDomination.mul_one' _)).eqSymm.eqTrans me.eqSymm
-
-/-- Every coordinate is at most `m`: `v_p(m) ≤ m`. -/
-theorem val_le {p m : PTm n} (hp : Γ ⊢[PRAAx] le two p) (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) :
-    Γ ⊢[PRAAx] le (val p m) m :=
-  le_of_lt (lt_of_lt_of_le (lt_pw hp _) (dvd_le' (pw_pos' (p_pos hp) _) val_dvd hm))
 
 /-- `lem:factor-injection`: integers `1 ≤ a, b < N` with the same exponent at every prime below `N`
 are equal. -/
@@ -284,11 +274,11 @@ theorem factor_injective {a b N : PTm n} (ha : Γ ⊢[PRAAx] a ≐ succ (pred a)
     (hla : Γ ⊢[PRAAx] lt a N) (hlb : Γ ⊢[PRAAx] lt b N)
     (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶ isP (var 0) ≐ one ⟶
       val (var 0) (Syn.shift a) ≐ val (var 0) (Syn.shift b))) : Γ ⊢[PRAAx] a ≐ b := by
-  have pc := prod_congr_bounded (Γ := Γ) fB fB a b N (.allI (.impI (by
+  have pc := prod_congr_bounded (Γ := Γ) fB fB a b N (.allImpI (by
     rw [inst2_fB, inst2_fB]
-    have hv := Prf.impE h.allOpen.wk Prf.hyp0
+    have hv := h.allImpOpen
     exact .orE (isP_01 (var 0)) ((f_zero Prf.hyp0).eqTrans (f_zero Prf.hyp0).eqSymm)
-      (congrAp2 powF (congrMul (.eqRefl _) (Prf.impE hv.wk Prf.hyp0)) (.eqRefl _)))))
+      (congrAp2 powF (congrMul (.eqRefl _) hv.impOpen) (.eqRefl _))))
   exact (reconstruct ha hla).eqSymm.eqTrans (pc.eqTrans (reconstruct hb hlb))
 
 /-! ## Constructive divergence -/

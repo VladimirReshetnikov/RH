@@ -1,9 +1,6 @@
 import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.Agreement
-import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.ValuationAdd
-import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.FactorVector
-import IPRADerivations.Combinatorics.LegendreDigits
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.ValuationMul
 import IPRADerivations.Core.SumLemmas
-import IPRADerivations.Core.LogicTactics
 
 /-! # Precision lost to the denominator of a rational multiplier
 
@@ -20,10 +17,8 @@ open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val)
-open LeanProofs.IPRA.AnalyticNumberTheory.ValuationAdd (le_val_of_dvd dvd_of_le_val)
 open LeanProofs.IPRA.AnalyticNumberTheory.ValuationMul (val_mul not_dvd_one val_zero_of_not_dvd)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr)
-open LeanProofs.IPRA.Combinatorics.LegendreDigits (pos_mul')
 open RationalNormalForm (wellFormed denominator_positive absolute_scale_right)
 open RationalArithmetic (multiply productDenominator product_denominator_positive multiply_guard)
 open RationalAlgebra (add_congr multiply_commutative multiply_add multiply_negative)
@@ -34,13 +29,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 theorem lose_denominator (p k v D X : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hd : Γ ⊢[PRAAx] le one D) (hv : Γ ⊢[PRAAx] le (val p D) v)
     (h : Γ ⊢[PRAAx] dvd (pw p (k+v)) (D*X)) :
-    Γ ⊢[PRAAx] dvd (pw p k) X := by
-  ipra_cases (zero_or_succ X) as [z,hx] with [hp,hd,hv,h]
-  · exact dvd_congr z.eqSymm (rem_zero _)
-  · have d := Common.pos_of_one_le hd
-    have a := le_val_of_dvd hp.andE₁ (pos_mul' d hx) h
-    have b := le_congr (.eqRefl _) (val_mul hp d hx) a
-    exact dvd_of_le_val hp.andE₁ (by ipra_le sl b + sl hv)
+    Γ ⊢[PRAAx] dvd (pw p k) X :=
+  ValuationMul.cancel_factor hp hd hv (dvd_congr (mul_comm _ _) h)
 
 theorem positive_order_integral (p k x : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hw : Γ ⊢[PRAAx] wellFormed x)
@@ -94,7 +84,7 @@ theorem guard_covers {Δ : List (Fm PTm 1)} (p : PTm 1) (F : PTm 2) (J j : PTm 1
     (hj : Δ ⊢[PRAAx] lt j J) :
     Δ ⊢[PRAAx] le (val p (denominatorOf (inst2 F j (var 0)))) (guardDigits p F J) := by
   have h := term_le_sum (denominatorOrders p F) (x := var 0) hj
-  rw [denominatorOrders,inst2,FactorVector.subst_val,subst_inst1,Syn.subst_var,
+  rw [denominatorOrders,inst2,Valuation.subst_val,subst_inst1,Syn.subst_var,
     RationalSupMetric.subst_denominatorOf] at h
   simp only [Matrix.cons_val_one,Matrix.cons_val_zero,inst1_var] at h
   exact h

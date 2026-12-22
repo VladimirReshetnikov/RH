@@ -27,7 +27,6 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Mobius
 open LeanProofs.IPRA.AnalyticNumberTheory.MobiusBounds (sum_ext shift_pos val_big)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val isP isP_01 isP_of_prime prime_of_isP pw_pos')
 open LeanProofs.IPRA.AnalyticNumberTheory.ValuationMul (val_unique not_dvd_one p_pos)
-open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_of_eq' eq_of_dvd' dvd_trans' dvd_le' one_le_of_pos)
 open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
 open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
 open LeanProofs.IPRA.AnalyticNumberTheory.MobiusInversion (shift_inst2)
@@ -69,16 +68,8 @@ theorem pw_dvd_pw {a b : PTm n} (_hp : Γ ⊢[PRAAx] le two p) (h : Γ ⊢[PRAAx
 /-- `p^j ∣ m ⟺ j ≤ v_p(m)` for `m ≥ 1`. -/
 theorem dvd_iff_le_val {j m : PTm n} (hp : Γ ⊢[PRAAx] le two p) (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) :
     ((Γ ⊢[PRAAx] dvd (pw p j) m) → (Γ ⊢[PRAAx] le j (val p m))) ∧
-      ((Γ ⊢[PRAAx] le j (val p m)) → (Γ ⊢[PRAAx] dvd (pw p j) m)) := by
-  have hp1 := p_pos hp
-  constructor
-  · intro h
-    refine .orE (lt_or_le (val p m) j) ?_ Prf.hyp0
-    have d₁ := pw_dvd_pw hp.wk (Prf.hyp0 : (lt (val p m) j :: Γ) ⊢[PRAAx] le (succ (val p m)) j)
-    have d₂ := dvd_trans' (pw_pos' hp1.wk _) (pw_pos' hp1.wk _) d₁ h.wk
-    exact .botE _ (Prf.impE (Valuation.val_not_dvd hp.wk hm.wk) d₂)
-  · intro h
-    exact dvd_trans' (pw_pos' hp1 _) (pw_pos' hp1 _) (pw_dvd_pw hp h) Valuation.val_dvd
+      ((Γ ⊢[PRAAx] le j (val p m)) → (Γ ⊢[PRAAx] dvd (pw p j) m)) :=
+  ⟨Valuation.exponent_le_of_dvd hp hm, Valuation.dvd_of_exponent_le⟩
 
 end Powers
 
@@ -241,7 +232,7 @@ theorem col_one {p m k : PTm n} (hp : Γ ⊢[PRAAx] Primes.prime p) (hm : Γ ⊢
     Γ ⊢[PRAAx] ap2 (sumF (colB a3)) (succ m) (pairT k (pairT p m)) ≐ one := by
   have hp2 := prime_two hp
   have dd := (dvd_iff_le_val (j := succ k) hp2 hm).2 hk
-  have le' := dvd_le' (pw_pos' (p_pos hp2) _) dd hm
+  have le' := dvd_le_of_pos dd hm
   have hlt : Γ ⊢[PRAAx] lt (pw p (succ k)) (succ m) := Order.succ_le_succ le'
   refine (sum_congr_bounded (colB a3) (dB (one : PTm 2)) _ (pairT (pw p (succ k)) zero) _ (.allI (.impI ?_))).eqTrans
     ((sum_delta (one : PTm 2) hlt).eqTrans (by rw [one_inst]; exact .eqRefl _))

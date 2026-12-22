@@ -45,7 +45,6 @@ open_ipra exports
 open LeanProofs.IPRA.InductTactics (subst_up_shift_raw subst_inst_shift_raw)
 open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
-open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (prime_two)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val pw_pos')
 open LeanProofs.IPRA.AnalyticNumberTheory.ValuationMul (val_one val_mul)
 open LeanProofs.IPRA.AnalyticNumberTheory.ValuationAdd (val_add_ge val_add_eq le_val_of_dvd dvd_of_le_val)
@@ -152,7 +151,7 @@ private theorem gvs_one_le_mul {a b : PTm n}
 
 private theorem gvs_prime_ge_two {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) :
     Γ ⊢[PRAAx] le two p :=
-  prime_two hp
+  hp.andE₁
 
 private theorem gvs_lt_succ_self (a : PTm n) :
     Γ ⊢[PRAAx] lt a (succ a) :=

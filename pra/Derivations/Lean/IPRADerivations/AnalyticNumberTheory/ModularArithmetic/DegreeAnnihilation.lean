@@ -1,5 +1,5 @@
 import IPRADerivations.Core.InductTactics
-import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.ValuationAdd
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.ValuationMul
 
 /-! # A degree annihilator at twice the truncation precision
 
@@ -14,8 +14,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.ModularArithmetic
 
 open_ipra
 open Primes (prime)
-open Valuation (val)
-open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_le')
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -23,16 +21,9 @@ theorem degree_annihilation_at (p k j x : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hj : Γ ⊢[PRAAx] le (j+j) k) (kill : Γ ⊢[PRAAx] dvd (pw p k) (j*x)) :
     Γ ⊢[PRAAx] dvd (pw p j) x := by
   ipra_cases (zero_or_succ j) as [z,pos] with [hp,hj,kill]
-  · exact (congrAp2 remF (.eqRefl x) ((congrAp2 powF z (.eqRefl p)).eqTrans (pw_zero _))).eqTrans
-      (Euler.rem_one _)
-  ipra_cases (zero_or_succ x) as [z,hx] with [hp,hj,kill,pos]
-  · exact (congrAp2 remF z (.eqRefl _)).eqTrans (rem_zero _)
-  have low := ValuationAdd.le_val_of_dvd hp.andE₁ (Common.pos_mul pos hx) kill
-  have high := dvd_le' (Valuation.pw_val_pos hp.andE₁) Valuation.val_dvd pos
-  have cost := le_trans (le_of_lt (Valuation.lt_pw hp.andE₁ (val p j))) high
-  have split := (ValuationMul.val_mul hp pos hx).eqTrans (add_comm _ _)
-  refine ValuationAdd.dvd_of_le_val hp.andE₁ (le_of_add_le_add_right (c := val p j) ?_)
-  exact le_trans (add_le_add_left _ cost) (le_trans hj (le_congr (.eqRefl _) split low))
+  · exact Valuation.dvd_of_exponent_le (le_congr z.eqSymm (.eqRefl _) (zero_le _))
+  exact ValuationMul.cancel_factor hp (Common.one_le_of_pos pos) (Valuation.val_le hp.andE₁ pos)
+    (dvd_trans_all (Common.pw_dvd_of_le p hj) (dvd_congr (mul_comm _ _) kill))
 
 theorem degree_annihilation (p d j x : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hj : Γ ⊢[PRAAx] le j d) (kill : Γ ⊢[PRAAx] dvd (pw p (d+d)) (j*x)) :

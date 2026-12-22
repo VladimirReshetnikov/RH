@@ -21,7 +21,7 @@ open_ipra exports
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val pw_val_pos)
 open LeanProofs.IPRA.Combinatorics.Binomial (binom)
-open LeanProofs.IPRA.Combinatorics.BinomialIdentities (mul_cancel binom_eq)
+open LeanProofs.IPRA.Combinatorics.BinomialIdentities (binom_eq)
 open LeanProofs.IPRA.Combinatorics.LegendreDigits (pos_mul')
 open LeanProofs.IPRA.Probability.SortingBound (fct fact_pos)
 open LeanProofs.IPRA.AnalyticNumberTheory.BinomialThree (pos_of_one_le)
@@ -32,37 +32,36 @@ alias p_pos := Common.pos_of_two_le
 
 /-! ## Uniqueness -/
 
-private theorem power_factor {p s t : PTm n} (c : PTm n) (h : Γ ⊢[PRAAx] le s t) :
-    Γ ⊢[PRAAx] pw p t * c ≐ pw p s * (pw p (monus t s) * c) :=
-  (congrMul ((congrAp2 powF (eq_add_of_le h) (.eqRefl p)).eqTrans (pw_add _ _ _)) (.eqRefl c)).eqTrans
-    (mul_assoc _ _ _)
-
 section Unique
 
 variable {p m e c : PTm n}
 
+/-- A cofactor not divisible by `p` already forces the input to be nonzero. -/
+theorem val_unique_all (hp : Γ ⊢[PRAAx] le two p) (h : Γ ⊢[PRAAx] m ≐ pw p e * c)
+    (hc : Γ ⊢[PRAAx] neg (dvd p c)) : Γ ⊢[PRAAx] val p m ≐ e := by
+  refine (Valuation.exact_of_dvd_not_dvd hp (dvd_of_multiple h) (.impI ?_)).andE₂
+  refine .impE hc.wk (dvd_of_multiple (k := quo m (pw p (succ e))) ?_)
+  refine Common.mul_cancel_eq (Common.pos_pw (p_pos hp.wk) e) ?_
+  exact h.wk.eqSymm.eqTrans ((factor_of_dvd Prf.hyp0).eqTrans
+    ((congrMul (pw_succ p e) (.eqRefl _)).eqTrans (mul_assoc _ _ _)))
+
 /-- `e < v_p(m)` is impossible: it would make `p ∣ c`. -/
 theorem not_lt_val (hp : Γ ⊢[PRAAx] le two p) (h : Γ ⊢[PRAAx] m ≐ pw p e * c) (hc : Γ ⊢[PRAAx] neg (dvd p c))
-    (hlt : Γ ⊢[PRAAx] lt e (val p m)) : Γ ⊢[PRAAx] le (val p m) e := by
-  let c' := quo m (pw p (val p m))
-  let r := pw p (monus (val p m) (succ e)) * c'
-  have eq : Γ ⊢[PRAAx] pw p e * c ≐ pw p e * (p * r) :=
-    h.eqSymm.eqTrans ((cof_eq hp).eqTrans ((power_factor c' hlt).eqTrans
-      ((congrMul (pw_succ p e) (.eqRefl r)).eqTrans (mul_assoc _ _ _))))
-  have hd := dvd_of_multiple (mul_cancel (pw_pos' (p_pos hp) e) eq)
-  exact .botE _ (.impE hc hd)
+    (hlt : Γ ⊢[PRAAx] lt e (val p m)) : Γ ⊢[PRAAx] le (val p m) e :=
+  let _ := hlt
+  le_congr (.eqRefl _) (val_unique_all hp h hc) (le_refl _)
 
 /-- `v_p(m) < e` is impossible: it would make `p^{v+1} ∣ m`. -/
 theorem not_val_lt (hp : Γ ⊢[PRAAx] le two p) (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (h : Γ ⊢[PRAAx] m ≐ pw p e * c)
-    (hlt : Γ ⊢[PRAAx] lt (val p m) e) : Γ ⊢[PRAAx] le e (val p m) := by
-  have hd := dvd_of_multiple (h.eqTrans (power_factor c hlt))
-  exact .botE _ (.impE (val_not_dvd hp hm) hd)
+    (hlt : Γ ⊢[PRAAx] lt (val p m) e) : Γ ⊢[PRAAx] le e (val p m) :=
+  let _ := hlt
+  Valuation.exponent_le_of_dvd hp hm (dvd_of_multiple h)
 
 /-- `m = p^e c` with `p ∤ c` gives `v_p(m) = e`. -/
 theorem val_unique (hp : Γ ⊢[PRAAx] le two p) (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (h : Γ ⊢[PRAAx] m ≐ pw p e * c)
     (hc : Γ ⊢[PRAAx] neg (dvd p c)) : Γ ⊢[PRAAx] val p m ≐ e :=
-  le_antisymm (.orE (lt_or_le e (val p m)) (not_lt_val hp.wk h.wk hc.wk Prf.hyp0) Prf.hyp0)
-    (.orE (lt_or_le (val p m) e) (not_val_lt hp.wk hm.wk h.wk Prf.hyp0) Prf.hyp0)
+  let _ := hm
+  val_unique_all hp h hc
 
 end Unique
 
@@ -88,12 +87,23 @@ theorem val_mul {p a b : PTm n} (hp : Γ ⊢[PRAAx] prime p) (ha : Γ ⊢[PRAAx]
     (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) : Γ ⊢[PRAAx] val p (a * b) ≐ val p a + val p b := by
   have h2 : Γ ⊢[PRAAx] le two p := Prf.andE₁ hp
   have ca := cof_eq (m := a) h2; have cb := cof_eq (m := b) h2
-  refine val_unique h2 (pos_mul' ha hb) (c := quo a (pw p (val p a)) * quo b (pw p (val p b))) ?_ ?_
+  refine val_unique_all h2 (c := quo a (pw p (val p a)) * quo b (pw p (val p b))) ?_ ?_
   · refine (congrMul ca cb).eqTrans (.eqTrans ?_ (congrMul (pw_add _ _ _).eqSymm (.eqRefl _)))
     ipra_ring
   · refine .impI (.orE (euclid_lemma_at hp.wk Prf.hyp0) ?_ ?_)
     · exact .impE (cof_not_dvd h2.wk.wk ha.wk.wk) Prf.hyp0
     · exact .impE (cof_not_dvd h2.wk.wk hb.wk.wk) Prf.hyp0
+
+/-- Removing a positive factor costs at most its valuation in the exponent. -/
+theorem cancel_factor {p k v d x : PTm n} (hp : Γ ⊢[PRAAx] prime p)
+    (hd : Γ ⊢[PRAAx] le one d) (hv : Γ ⊢[PRAAx] le (val p d) v)
+    (h : Γ ⊢[PRAAx] dvd (pw p (k + v)) (x * d)) : Γ ⊢[PRAAx] dvd (pw p k) x := by
+  refine .orE (zero_or_succ x) (dvd_congr Prf.hyp0.eqSymm (rem_zero _)) ?_
+  have hx : (x ≐ succ (pred x)) :: Γ ⊢[PRAAx] x ≐ succ (pred x) := Prf.hyp0
+  have pos := Common.pos_of_one_le hd
+  have bound := Valuation.exponent_le_of_dvd hp.andE₁.wk (Common.pos_mul hx pos.wk) h.wk
+  have sum := le_congr (.eqRefl _) (val_mul hp.wk hx pos.wk) bound
+  exact Valuation.dvd_of_exponent_le (le_of_add_le_add_right (le_trans (add_le_add_left k hv.wk) sum))
 
 /-- An in-range binomial coefficient is positive. -/
 theorem binom_pos {N K : PTm n} (h : Γ ⊢[PRAAx] le K N) :

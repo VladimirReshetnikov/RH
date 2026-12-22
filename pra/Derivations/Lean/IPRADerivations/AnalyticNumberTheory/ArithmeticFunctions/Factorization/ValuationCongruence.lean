@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.ValuationAdd
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.Valuation
 
 /-!
 # The exact precision needed to transfer a nonzero prime valuation
@@ -14,13 +14,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.ValuationCongruence
 
 open_ipra
 open Valuation (val pw_pos' val_dvd val_not_dvd)
-open ValuationAdd (le_val_of_dvd dvd_of_le_val)
 open Primes (prime)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 def cutoff (p x : PTm n) : PTm n := pw p (succ (val p x))
-ipra_subst cutoff [FactorVector.subst_val]
+ipra_subst cutoff [Valuation.subst_val]
 
 theorem cutoff_positive (p x : PTm n) (h₂ : Γ ⊢[PRAAx] le two p) :
     Γ ⊢[PRAAx] cutoff p x ≐ succ (pred (cutoff p x)) :=
@@ -40,16 +39,7 @@ theorem valuation_from_remainder (p x y : PTm n)
       ((congrAp2 remF h (.eqRefl d)).eqTrans (Division.rem_rem_of_mul (x := x) hd hm fac))
   have hy : Γ ⊢[PRAAx] neg (dvd M y) :=
     .impI (.impE (val_not_dvd h₂ hx).wk (h.wk.eqSymm.eqTrans Prf.hyp0))
-  have pos : Γ ⊢[PRAAx] y ≐ succ (pred y) := by
-    refine .orE (zero_or_succ y) ?_ Prf.hyp0
-    have e : (y ≐ zero) :: Γ ⊢[PRAAx] rem y M ≐ zero :=
-      (congrAp2 remF Prf.hyp0 (.eqRefl M)).eqTrans (rem_zero M)
-    exact .botE _ (.impE hy.wk e)
-  have below := le_val_of_dvd h₂ pos (r.eqTrans (val_dvd (p := p) (m := x)))
-  have above : Γ ⊢[PRAAx] le (val p y) (val p x) :=
-    .orE (lt_or_le (val p x) (val p y))
-      (.botE _ (.impE hy.wk (dvd_of_le_val h₂.wk Prf.hyp0))) Prf.hyp0
-  exact .andI pos (le_antisymm above below)
+  exact Valuation.exact_of_dvd_not_dvd h₂ (r.eqTrans (val_dvd (p := p) (m := x))) hy
 
 theorem valuation_from_remainder_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 3
     (le two (var 0) ⟶ var 1 ≐ succ (pred (var 1)) ⟶

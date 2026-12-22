@@ -16,7 +16,6 @@ open_ipra
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation
-open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_le')
 open KummerDigits (ds legendre_sum)
 open LegendreDigits (dB_at)
 
@@ -25,7 +24,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 theorem digit_sum_positive (p j : PTm n) (hp : Γ ⊢[PRAAx] le two p)
     (hj : Γ ⊢[PRAAx] le one j) : Γ ⊢[PRAAx] le one (ds p j) := by
   have pos := Common.pos_of_one_le hj
-  have index := lt_of_lt_of_le (lt_pw hp (val p j)) (dvd_le' (pw_val_pos hp) val_dvd pos)
+  have index := val_lt hp pos
   have digit := Common.one_le_of_pos (cof_rem_eq_succ_pred hp pos)
   exact le_trans digit (le_congr (dB_at _ _ _) (.eqRefl _) (term_le_sum LegendreDigits.dB index))
 

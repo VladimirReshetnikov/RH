@@ -1,7 +1,6 @@
 import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalPrimeCongruence
 import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.ClearedFraction
-import IPRADerivations.Core.OrderTactics
-import IPRADerivations.Core.LogicTactics
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.ValuationMul
 
 /-! Losing the valuation of a common denominator suffices for
 congruence of the normalized fractions. The cancellation removes a
@@ -16,7 +15,6 @@ namespace LeanProofs.IPRA.Analysis.RationalPrimeDivisibility
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory
 open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr zabs_scale)
-open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_of_eq' dvd_mul')
 open RationalSupMetric (numeratorOf denominatorOf)
 open RationalArithmetic (represents)
 open RationalPrimeCongruence (congruent absoluteCrossDifference)
@@ -24,23 +22,15 @@ open RationalNormalForm (absolute_scale_right)
 open RationalIntegerNormalization (normalize normalize_preserves_value)
 open Primes (prime)
 open LeanProofs.IPRA.Foundations.ChineseRemainder (eq_add_quo_of_rem_eq)
-open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val pw_pos')
-open ValuationMul (val_mul)
-open ValuationAdd (le_val_of_dvd dvd_of_le_val)
+open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem precision_cancel (p k d z : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hd : Γ ⊢[PRAAx] le one d)
     (h : Γ ⊢[PRAAx] dvd (pw p (k + val p d)) (z*d)) :
-    Γ ⊢[PRAAx] dvd (pw p k) z := by
-  ipra_cases (zero_or_succ z) as [empty,pos] with [hp,hd,h]
-  · exact dvd_of_eq' (pw_pos' (Common.pos_of_two_le hp.andE₁) k) (w := zero)
-      (empty.eqTrans (mul_zero _).eqSymm)
-  · have product := Common.one_le_mul _ _ (Common.one_le_of_pos pos) hd
-    have bound := le_val_of_dvd hp.andE₁ (Common.pos_of_one_le product) h
-    have sum := le_congr (.eqRefl _) (val_mul hp pos (Common.pos_of_one_le hd)) bound
-    exact dvd_of_le_val hp.andE₁ (by ipra_le sl sum)
+    Γ ⊢[PRAAx] dvd (pw p k) z :=
+  ValuationMul.cancel_factor hp hd (le_refl _) h
 
 theorem fraction_cross_same_denominator (x y d : PTm n) (a b : ZT n)
     (hx : Γ ⊢[PRAAx] represents x a d) (hy : Γ ⊢[PRAAx] represents y b d) :
@@ -63,14 +53,14 @@ theorem precision_fraction (p k d : PTm n) (a b : ZT n) (hp : Γ ⊢[PRAAx] prim
   refine precision_cancel p k d _ hp hd ?_
   have eq := fraction_cross_same_denominator _ _ d a b
     (normalize_preserves_value a d hd) (normalize_preserves_value b d hd)
-  exact dvd_congr eq.eqSymm (dvd_mul' (pw_pos' (Common.pos_of_two_le hp.andE₁) _) _ h)
+  exact dvd_congr eq.eqSymm (dvd_mul_all _ h)
 
 theorem precision_remainder (M x y : PTm n) (hM : Γ ⊢[PRAAx] le one M)
     (h : Γ ⊢[PRAAx] rem x M ≐ rem y M) :
     Γ ⊢[PRAAx] dvd M (zabs (ZT.ofNat x - ZT.ofNat y)) := by
   have pos := Common.pos_of_one_le hM
   let q := ZT.ofNat (quo x M) - ZT.ofNat (quo y M)
-  refine dvd_of_eq' pos (w := zabs q) ?_
+  refine dvd_of_multiple (k := zabs q) ?_
   refine .eqTrans ?_ (zabs_scale M q)
   apply zabs_congr
   simp only [q,ZT.toZ_sub,ZT.toZ_mul,ZT.toZ_ofNat]

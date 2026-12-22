@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalPrimeValuation
-import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.ValuationAdd
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.Valuation
 
 /-!
 # Congruence of prime-integral rational codes
@@ -25,10 +25,9 @@ open RationalNormalForm (denominator_positive absolute_scale_right)
 open LeanProofs.IPRA.AnalyticNumberTheory.ValuationMul (val_zero_of_not_dvd not_dvd_one)
 open LeanProofs.IPRA.IntOrder (zabs zabs_congr zabs_scale zabs_neg zabs_ofNat)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime
-  (dvd_of_eq' eq_of_dvd' dvd_mul' dvd_trans' gauss coprime_mul gcd_comm_one)
+  (dvd_of_eq' eq_of_dvd' dvd_mul' gauss coprime_mul gcd_comm_one)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val pw_pos' val_dvd val_not_dvd)
-open LeanProofs.IPRA.AnalyticNumberTheory.ValuationAdd (le_val_of_dvd dvd_of_le_val)
 open LeanProofs.IPRA.AnalyticNumberTheory.ValuationMul (val_congr val_mul)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -324,30 +323,18 @@ private theorem absolute_valuation_of_difference (p k : PTm n) (a b : ZT n)
   let j := val p (zabs b)
   let D := pw p j
   let E := pw p (succ j)
-  let M := pw p k
   have pd : Γ ⊢[PRAAx] D ≐ succ (pred D) := pw_pos' (Common.pos_of_two_le hp) _
   have pe : Γ ⊢[PRAAx] E ≐ succ (pred E) := pw_pos' (Common.pos_of_two_le hp) _
-  have pm : Γ ⊢[PRAAx] M ≐ succ (pred M) := pw_pos' (Common.pos_of_two_le hp) _
-  have eM := AnalyticNumberTheory.WeightedMangoldt.pw_dvd_pw hp hk
-  have e : Γ ⊢[PRAAx] multiple E (a - b) := dvd_trans' pe pm eM h
+  have e : Γ ⊢[PRAAx] multiple E (a - b) := dvd_trans_all (Common.pw_dvd_of_le p hk) h
   have nb : Γ ⊢[PRAAx] neg (multiple E b) := val_not_dvd hp hb
   have na : Γ ⊢[PRAAx] neg (multiple E a) := by
     refine .impI (.impE nb.wk ?_)
     exact multiple_congr E (by simp only [ZT.toZ_sub]; ring)
       (multiple_sub E a (a - b) pe.wk Prf.hyp0 e.wk)
-  have ha : Γ ⊢[PRAAx] zabs a ≐ succ (pred (zabs a)) := by
-    refine .orE (zero_or_succ (zabs a)) ?_ Prf.hyp0
-    have z : (zabs a ≐ zero) :: Γ ⊢[PRAAx] zabs a ≐ E * zero :=
-      Prf.hyp0.eqTrans (mul_zero E).eqSymm
-    exact .botE _ (.impE na.wk (dvd_of_eq' pe.wk z))
-  have dE := AnalyticNumberTheory.WeightedMangoldt.pw_dvd_pw hp (le_succ_self j)
-  have d : Γ ⊢[PRAAx] multiple D (a - b) := dvd_trans' pd pe dE e
+  have d := dvd_trans_all (Common.pw_dvd_of_le p (le_succ_self j)) e
   have da : Γ ⊢[PRAAx] multiple D a := multiple_congr D (by simp only [ZT.toZ_add,ZT.toZ_sub]; ring)
     (multiple_add D (a - b) b pd d (val_dvd (p := p) (m := zabs b)))
-  have lo := le_val_of_dvd hp ha da
-  have hi : Γ ⊢[PRAAx] le (val p (zabs a)) j :=
-    .orE (lt_or_le j (val p (zabs a))) (.botE _ (.impE na.wk (dvd_of_le_val hp.wk Prf.hyp0))) Prf.hyp0
-  exact .andI ha (le_antisymm hi lo)
+  exact AnalyticNumberTheory.Valuation.exact_of_dvd_not_dvd hp da na
 
 /-- A precision exceeding the reference numerator valuation transfers the
 exact signed valuation, when both actual rational denominators are prime-unit. -/

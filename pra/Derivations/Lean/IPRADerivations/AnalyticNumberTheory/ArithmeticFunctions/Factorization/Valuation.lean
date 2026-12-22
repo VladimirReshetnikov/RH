@@ -7,10 +7,13 @@ import IPRADerivations.AnalyticNumberTheory.Primes.Progressions.BrunElementary
 Reusable infrastructure for the factorization-based results of
 `analytic-number-theory/von_mangoldt_totient_ipra_2026-11-15`.
 
-* `lt_pw`: `m < p^m` for `p ≥ 2`;
-* the valuation `val p m = μ e ≤ m. p^{e+1} ∤ m` (a bounded search), with `p^v ∣ m`
-  (`val_dvd`), `p^{v+1} ∤ m` (`val_not_dvd`), and the cofactor `m = p^v m′` with `p ∤ m′`
-  (`cof_eq`, `cof_not_dvd`);
+* `lt_pw` proves `m < p^m` for `p ≥ 2`.
+* A bounded search for the first `e` with `p^(e+1) ∤ m` computes `v = val p m`.
+  The power `p^v` divides `m` (`val_dvd`). For `p ≥ 2` and `m > 0`, we have
+  `v < m` (`val_lt`), `p^(v+1) ∤ m` (`val_not_dvd`) and a cofactor
+  `m = p^v m′` with `p ∤ m′` (`cof_eq`, `cof_not_dvd`).
+* `exact_of_dvd_not_dvd` determines the valuation from divisibility by one
+  power and failure of divisibility by the next.
 * the prime indicator `isP q = sg(q − 1) · [lpf q = q]`, with `isP q = 1 ⟺ prime q`
   (`isP_of_prime`, `prime_of_isP`) and `isP q ∈ {0, 1}` (`isP_01`).
 -/
@@ -67,16 +70,19 @@ theorem at_vB (e p m : PTm n) :
 /-- `v_p(m)`: the least `e ≤ m` with `p^{e+1} ∤ m`. -/
 abbrev val (p m : PTm n) : PTm n := Search.mu vB (succ m) (pairT p m)
 
+theorem subst_val {m : ℕ} (σ : Fin n → PTm m) (p x : PTm n) :
+    Syn.subst σ (val p x) = val (Syn.subst σ p) (Syn.subst σ x) := by
+  simp [val]
+
 section Val
 
 variable {p m : PTm n} (hp : Γ ⊢[PRAAx] le two p) (hm : Γ ⊢[PRAAx] m ≐ succ (pred m))
 include hp hm
 
 theorem val_found : Γ ⊢[PRAAx] inst2 vB (val p m) (pairT p m) ≐ zero := by
-  have hp1 : Γ ⊢[PRAAx] p ≐ succ (pred p) := AnalyticNumberTheory.Euler.N_pos hp
   have hf : Γ ⊢[PRAAx] inst2 vB m (pairT p m) ≐ zero := by
     refine (at_vB m p m).eqTrans (eqb_of_ne (.impI ?_))
-    have l := dvd_le' (pw_pos' hp1.wk (succ m)) Prf.hyp0 hm.wk
+    have l := dvd_le_of_pos (d := pw p (succ m)) Prf.hyp0 hm.wk
     exact not_succ_le_self m _ (le_trans (le_succ_self _) (le_trans (lt_pw hp.wk (succ m)) l))
   exact Prf.andE₁ (Prf.andE₂ (Search.search_found (f := vB) (N := succ m) hf
     (Order.succ_le_succ (le_refl m))))
@@ -108,22 +114,50 @@ theorem cof_eq : Γ ⊢[PRAAx] m ≐ pw p (val p m) * quo m (pw p (val p m)) :=
 
 /-- `p ∤ m′`. -/
 theorem cof_not_dvd : Γ ⊢[PRAAx] neg (dvd p (quo m (pw p (val p m)))) := by
-  have hp1 : Γ ⊢[PRAAx] p ≐ succ (pred p) := AnalyticNumberTheory.Euler.N_pos hp
   refine .impI (.impE (val_not_dvd hp.wk hm.wk) ?_)
-  refine dvd_of_eq' (pw_pos' hp1.wk _) (w := quo (quo m (pw p (val p m))) p) ?_
-  refine (cof_eq hp.wk).eqTrans ((congrMul (.eqRefl _) (eq_of_dvd' hp1.wk Prf.hyp0)).eqTrans ?_)
-  exact (mul_assoc _ _ _).eqSymm.eqTrans (congrMul (pw_succ _ _).eqSymm (.eqRefl _))
+  exact dvd_congr_left (pw_succ p (val p m)).eqSymm
+    (dvd_congr (factor_of_dvd (val_dvd (p := p) (m := m))).eqSymm (dvd_mul_pair (dvd_refl _) Prf.hyp0))
 
 end Val
+
+/-- A positive input strictly bounds its valuation in every base at least two. -/
+theorem val_lt {p m : PTm n} (hp : Γ ⊢[PRAAx] le two p) (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) :
+    Γ ⊢[PRAAx] lt (val p m) m :=
+  lt_of_lt_of_le (lt_pw hp _) (dvd_le_of_pos val_dvd hm)
+
+/-- Every coordinate is at most `m`: `v_p(m) ≤ m`. -/
+theorem val_le {p m : PTm n} (hp : Γ ⊢[PRAAx] le two p) (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) :
+    Γ ⊢[PRAAx] le (val p m) m :=
+  le_of_lt (val_lt hp hm)
+
+/-- Powers up to the computed valuation divide the input. -/
+theorem dvd_of_exponent_le {p m e : PTm n} (h : Γ ⊢[PRAAx] le e (val p m)) :
+    Γ ⊢[PRAAx] dvd (pw p e) m :=
+  dvd_trans_all (Common.pw_dvd_of_le p h) val_dvd
+
+/-- For positive inputs, every dividing power has exponent at most the valuation. -/
+theorem exponent_le_of_dvd {p m e : PTm n} (hp : Γ ⊢[PRAAx] le two p) (hm : Γ ⊢[PRAAx] m ≐ succ (pred m))
+    (h : Γ ⊢[PRAAx] dvd (pw p e) m) : Γ ⊢[PRAAx] le e (val p m) := by
+  refine .orE (lt_or_le (val p m) e) ?_ Prf.hyp0
+  exact .botE _ (.impE (val_not_dvd hp.wk hm.wk)
+    (dvd_trans_all (Common.pw_dvd_of_le p Prf.hyp0) h.wk))
+
+/-- Consecutive powers detect both nonzero input and exact valuation. -/
+theorem exact_of_dvd_not_dvd {p m e : PTm n} (hp : Γ ⊢[PRAAx] le two p)
+    (hd : Γ ⊢[PRAAx] dvd (pw p e) m) (hn : Γ ⊢[PRAAx] neg (dvd (pw p (succ e)) m)) :
+    Γ ⊢[PRAAx] (m ≐ succ (pred m)) ⋏ (val p m ≐ e) := by
+  have hm : Γ ⊢[PRAAx] m ≐ succ (pred m) := by
+    refine .orE (zero_or_succ m) ?_ Prf.hyp0
+    exact .botE _ (.impE hn.wk (dvd_congr Prf.hyp0.eqSymm (rem_zero _)))
+  refine .andI hm (le_antisymm ?_ (exponent_le_of_dvd hp hm hd))
+  refine .orE (lt_or_le e (val p m)) ?_ Prf.hyp0
+  exact .botE _ (.impE hn.wk (dvd_of_exponent_le Prf.hyp0))
 
 /-- Divisibility by `p` forces its valuation to be positive. -/
 theorem val_eq_succ_pred_of_dvd {p m : PTm n} (hp : Γ ⊢[PRAAx] le two p)
     (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (hd : Γ ⊢[PRAAx] dvd p m) :
-    Γ ⊢[PRAAx] val p m ≐ succ (pred (val p m)) := by
-  refine .orE (zero_or_succ (val p m)) ?_ Prf.hyp0
-  have e : ((val p m ≐ zero) :: Γ) ⊢[PRAAx] p ≐ pw p (succ (val p m)) :=
-    (pw_one _).eqSymm.eqTrans (congrAp2 powF (congrSucc Prf.hyp0).eqSymm (.eqRefl _))
-  exact .botE _ (.impE (val_not_dvd hp.wk hm.wk) (dvd_congr_left e hd.wk))
+    Γ ⊢[PRAAx] val p m ≐ succ (pred (val p m)) :=
+  Common.pos_of_one_le (exponent_le_of_dvd hp hm (dvd_congr_left (pw_one p).eqSymm hd))
 
 /-- A positive input has a positive cofactor. -/
 theorem cof_eq_succ_pred {p m : PTm n} (hp : Γ ⊢[PRAAx] le two p)
