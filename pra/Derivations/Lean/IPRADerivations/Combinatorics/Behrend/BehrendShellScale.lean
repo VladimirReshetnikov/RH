@@ -20,7 +20,8 @@ namespace LeanProofs.IPRA.Combinatorics.BehrendShellScale
 
 open_ipra
 open LeanProofs.IPRA.Foundations.DyadicGain (amplitude_reserve)
-open BehrendDigitShell (shellCount shell_cardinality)
+open BehrendDigitShell (boxClass shellCount shellRadius shell_cardinality)
+open LeanProofs.IPRA.Foundations.FiniteLargestFiber (count_le_size)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -73,6 +74,17 @@ theorem side_bounds (P N W : PTm n)
     ipra_rw [← eRead]
     exact past
   exact .andI H₁ (.andI H₂ (.andI fit top))
+
+/-- The whole box fits after scaling by `W`, hence so does its chosen shell.
+This upper bound needs no restriction on the radix. -/
+theorem selected_shell_upper (P N W : PTm n)
+    (hW : Γ ⊢[PRAAx] le one W) (hN : Γ ⊢[PRAAx] le one N)
+    (lo : Γ ⊢[PRAAx] le W P) (hi : Γ ⊢[PRAAx] le P (pw W N)) :
+    Γ ⊢[PRAAx] le (shellCount N (side P N W)*W) P := by
+  let H := side P N W
+  have count : Γ ⊢[PRAAx] le (shellCount N H) (pw H N) :=
+    count_le_size boxClass (pw H N) (pairT N H) (shellRadius N H)
+  exact le_trans (mul_le_mul_right W count) (side_bounds P N W hW hN lo hi).andE₂.andE₂.andE₁
 
 /-- The radix condition pays the full counting factor. -/
 theorem shell_count_room (N W l : PTm n)
@@ -191,7 +203,7 @@ end LeanProofs.IPRA.Combinatorics.BehrendShellScale
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.BehrendShellScale
 export LeanProofs.IPRA.Combinatorics.BehrendShellScale
-  (side subst_side side_bounds shell_count_room
+  (side subst_side side_bounds selected_shell_upper shell_count_room
     three_four_gain adjacent_power selected_shell_budget_fourth
     selected_shell_budget)
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.BehrendShellScale

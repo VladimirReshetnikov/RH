@@ -12,13 +12,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRateMainAmount
 
 open_ipra
 open LeanProofs.IPRA.Analysis.Products (fact)
-open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open FinalLevelPlaceCount (fullCount full_count_eq)
+open FinalLevelPlaceCount (cofinal_full_count_bound fullCount)
 open FinalLevelTargetPower (levelPower)
-open PrimeRemainderAdmissibleRanks (admissible_rank_bounds place_ratio_payment)
+open PrimeRemainderAdmissibleRanks (admissible_rank_bounds)
 open PrimeRemainderCofinalNearScale (atNear cutoffFloor cofinal_guards)
-open PrimeRemainderCofinalPlaces (cutoffWithPlaces fixed_place_ratio radix_room totalPlaceCount)
+open PrimeRemainderCofinalPlaces (cutoffWithPlaces)
 open PrimeRemainderHarmonicBound (logNum)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
 open TerminalGainArchCofinal (level)
@@ -28,16 +27,13 @@ open TerminalRateDirection (amount scale)
 variable {Γ : List (Fm PTm 1)}
 
 private theorem half (x m r : PTm 1)
-    (hx : Γ ⊢[PRAAx] le (num 8) x) (hm : Γ ⊢[PRAAx] le one m)
+    (hx : Γ ⊢[PRAAx] le (num 8) x)
     (cap : Γ ⊢[PRAAx] le (m*m) (num 4*x)) (hr : Γ ⊢[PRAAx] le (pw x (num 5)) r) :
     Γ ⊢[PRAAx] le (pw x (num 5)) (two*monus (succ r) m) := by
-  have small : Γ ⊢[PRAAx] le m (num 4*x) :=
-    le_trans (le_congr (one_mul m) (.eqRefl _) (mul_le_mul_right m hm)) cap
-  have room := mul_le_mul_right x (le_trans hx (le_base_pw (Common.one_le_succ (num 3))))
-  have twice : Γ ⊢[PRAAx] le (two*m) (pw x (num 5)) := by
-    exact le_trans (mul_le_mul_left two small) (le_congr (by ipra_ring) (pw_succ x (num 4)).eqSymm room)
-  have fit : Γ ⊢[PRAAx] le m (succ r) := by ipra_le! with [twice,hr]
-  ipra_le! with [twice,hr,eq_add_of_le fit]
+  have small := le_trans (le_congr (.eqRefl _) (Common.pw_two m) (le_base_pw Common.one_le_two)) cap
+  have twice : Γ ⊢[PRAAx] le (two*m) (pw x (num 5)) :=
+    le_trans (mul_le_mul_left two small) (by ipra_pow_le with [hx])
+  ipra_le sl twice + 2*sl hr + 2*sl (Common.le_add_monus (succ r) m) + 2
 
 theorem capacity (s : Inputs) (x t B P : PTm 1)
     (large : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) x)
@@ -47,25 +43,17 @@ theorem capacity (s : Inputs) (x t B P : PTm 1)
     Γ ⊢[PRAAx] le f (length z.places*z.lifts) ⋏ le (pw x (num 5)) (two*z.rank) := by
   intro z f
   let a := (atNear s x t).geometry.scale
-  let u := length z.places
-  let c := totalPlaceCount x
   have floor : Γ ⊢[PRAAx] le (cutoffFloor s t) x := le_trans (le_add_right _ _) large
-  have ratio := fixed_place_ratio s x t floor (radix_room s x t large)
-  ipra_rcases cofinal_guards s x t floor as ⟨_,_,phiRoom,_,room,wide,_⟩
+  ipra_rcases cofinal_guards s x t floor as ⟨_,_,_,_,room,wide,_⟩
   have hx : Γ ⊢[PRAAx] le (num 8) x :=
     le_trans (le_trans (by ipra_le!) wide) (le_trans (le_base_pw (Common.one_le_succ (num 2499))) room)
   have rank := admissible_rank_bounds x (le_trans (by ipra_le!) hx)
-  have covers : Γ ⊢[PRAAx] le (pw a (num 12)) z.lifts := by
+  have covers : Γ ⊢[PRAAx] le (pw a (num 5)) z.lifts := by
     apply Common.le_of_sq_le
-    have sq := (pw_add (Γ := Γ) a (num 12) (num 12)).eqSymm
-    exact le_congr sq.eqSymm (.eqRefl _) (le_trans
-      (pw_le_pw_exp (le_trans (by ipra_le!) wide) (by ipra_le!)) (le_trans room rank.andE₁))
-  have mod : Γ ⊢[PRAAx] le (phi s.leftModulus) (pw a (num 6)) :=
-    le_trans (by ipra_le! with [phiRoom] using [a]) (le_base_pw (Common.one_le_succ (num 5)))
-  have fit := place_ratio_payment a a u c (phi s.leftModulus) (le_refl _) ratio.andE₂ mod
-  have read : Γ ⊢[PRAAx] f ≐ c*phi s.leftModulus := full_count_eq s.leftModulus x hq six
-  exact .andI (le_congr read.eqSymm (.eqRefl _) (le_trans fit (mul_le_mul_left u covers)))
-    (half x z.lifts _ hx (pw_one_le Common.one_le_two _) rank.andE₂.andE₁ rank.andE₂.andE₂.andE₁)
+    exact le_trans (by ipra_pow_le with [wide] using [a]) (le_trans room rank.andE₁)
+  exact .andI (le_trans (cofinal_full_count_bound s x t large hq six)
+    (mul_le_mul_left (length z.places) covers))
+    (half x z.lifts _ hx rank.andE₂.andE₁ rank.andE₂.andE₂.andE₁)
 
 theorem lower (s : Inputs) (x t B D M L : PTm 1)
     (large : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) x)

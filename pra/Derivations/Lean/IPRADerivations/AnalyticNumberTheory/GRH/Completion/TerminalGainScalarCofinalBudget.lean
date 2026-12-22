@@ -13,19 +13,17 @@ open_ipra
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open BehrendOriginalPlaces (coefficient l0)
 open CenteredGeometricPrimeModelGuard (totient_positive)
-open FinalLevelPlaceCount (marked_count_le_binary_order)
+open FinalLevelPlaceCount (cofinal_place_bounds)
 open PrimeRemainderAdmissibleConductor (selected_conductor)
 open PrimeRemainderAdmissibleMultiple
   (baseExponent cutoffExponent weightBase weightBaseHorizon weight_base_window)
-open PrimeRemainderAdmissibleRanks (admissible_rank_bounds fieldExponent placePeriodExponent)
+open PrimeRemainderAdmissibleRanks (admissible_rank_bounds)
 open PrimeRemainderAdmissibleScale (cutoff_log_dyadic_bounds)
 open PrimeRemainderAdmissibleSeparation (selected_scale_separation)
 open PrimeRemainderCenterName (source)
 open PrimeRemainderCofinalNearScale (atNear cutoffFloor cofinal_guards nearExponent)
-open PrimeRemainderCofinalPlaces
-  (cutoffWithPlaces field_fit fixed_place_ratio radix_room totalPlaceCount width)
+open PrimeRemainderCofinalPlaces (cutoffWithPlaces totalPlaceCount)
 open PrimeRemainderCofinalWeightBase (selected_weight_base)
 open PrimeRemainderHarmonicBound (logNum)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
@@ -86,26 +84,20 @@ theorem paid (s : Inputs) (x t B P L : PTm 1)
   let N := z.far
   let Q := z.conductor
   have baseLarge : Δ ⊢[PRAAx] le (cutoffFloor s t) x := le_trans (le_add_right _ _) large
-  have room := radix_room s x t large
-  have fit := field_fit s x t baseLarge
-  have ratio := fixed_place_ratio s x t baseLarge room
-  let e := fieldExponent x
-  have size := marked_count_le_binary_order (width t) a s.leftModulus e fit.andE₂.andE₁ fit.andE₁
-    fit.andE₂.andE₂.andE₁ fit.andE₂.andE₂.andE₂ room
-  have factor : Δ ⊢[PRAAx] le one (coefficient (placePeriodExponent e)) := by ipra_pos using [coefficient,l0]
-  have marked : Δ ⊢[PRAAx] le u c := le_trans size
-    (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (pw two e) factor))
-  have scales := selected_scale_separation s x t u c a B srcF srcG baseLarge ratio.andE₁ (le_refl a) ratio.andE₂ hB
+  have guards := cofinal_guards s x t baseLarge
+  have ha₂ : Δ ⊢[PRAAx] le two a := le_trans (by ipra_le!) guards.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
+  ipra_rcases cofinal_place_bounds s x t large as ⟨hu,marked,fourth⟩
+  have ratio : Δ ⊢[PRAAx] le c (u*pw a (num 6)) :=
+    le_trans fourth (mul_le_mul_left u (pw_le_pw_exp (le_trans Common.one_le_two ha₂) (by ipra_le 2)))
+  have scales := selected_scale_separation s x t u c a B srcF srcG baseLarge hu (le_refl a) ratio hB
   have high := scales.andE₂.andE₁
   have hx := scales.andE₁
   have hN : Δ ⊢[PRAAx] le x N := le_trans (le_base_pw (Common.one_le_succ (num 999999))) high
-  have guards := cofinal_guards s x t baseLarge
-  have ha₂ : Δ ⊢[PRAAx] le two a := le_trans (by ipra_le!) guards.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
   have hx₂ := le_trans (le_trans ha₂ (le_base_pw (show Δ ⊢[PRAAx] le one (nearExponent t) by ipra_pos using [nearExponent])))
     guards.andE₁.andE₁
   have hm := lifts x z.lifts N hx₂ (admissible_rank_bounds x hx).andE₂.andE₁ high
-  have conductor := selected_conductor s x t u c a srcF srcG baseLarge ratio.andE₁ (le_refl a) ratio.andE₂
-  have logs := selected_weight_base s x t u c a B Q srcF srcG baseLarge ratio.andE₁ (le_refl a) ratio.andE₂ hB
+  have conductor := selected_conductor s x t u c a srcF srcG baseLarge hu (le_refl a) ratio
+  have logs := selected_weight_base s x t u c a B Q srcF srcG baseLarge hu (le_refl a) ratio hB
     conductor.andE₁ conductor.andE₂
   have factorial : Δ ⊢[PRAAx] le (B*z.base) z.baseLogDen :=
     le_trans logs.andE₂.andE₂.andE₂.andE₁
