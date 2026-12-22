@@ -187,6 +187,10 @@ theorem div_mod_unique {z q r K' : PTm n} (hz : Γ ⊢[PRAAx] z ≐ succ K' * q 
 
 namespace Division
 
+/-- The only possible remainder modulo one is zero. -/
+theorem rem_by_one (x : PTm n) : Γ ⊢[PRAAx] rem x one ≐ zero :=
+  le_antisymm (Order.le_of_lt_succ (div_mod x zero).andE₂) (zero_le _)
+
 /-- The multiple selected by division is at most the dividend. -/
 theorem mul_quo_le {x d c : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ c) :
     Γ ⊢[PRAAx] le (d * quo x d) x :=
@@ -256,14 +260,34 @@ theorem div_mod_mul {x d e c f : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ c)
   · exact lt_congr (congrAdd (mul_comm _ _) (.eqRefl _)) (mul_comm _ _)
       (Order.mul_add_lt_mul (Prf.andE₂ he') (Prf.andE₂ hd'))
 
+/-- Positive simultaneous scaling leaves the quotient unchanged and scales the remainder. -/
+theorem div_mod_scale {x d k c f : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ c)
+    (hk : Γ ⊢[PRAAx] k ≐ succ f) :
+    Γ ⊢[PRAAx] (quo (k * x) (k * d) ≐ quo x d) ⋏ (rem (k * x) (k * d) ≐ k * rem x d) := by
+  have div := div_mod_at (x := x) hd
+  refine div_mod_unique_at (mul_eq_succ hk hd) ?_ ?_
+  · exact (congrMul (.eqRefl k) div.andE₁).eqTrans
+      ((mul_add _ _ _).eqTrans (congrAdd (mul_assoc _ _ _).eqSymm (.eqRefl _)))
+  · exact Order.mul_lt_mul_left (Order.zero_lt_of_eq_succ hk) div.andE₂
+
 /-- Dividing a scaled dividend by the equally scaled divisor preserves the quotient. -/
 theorem quo_mul_mul {x d k c f : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ c)
-    (hk : Γ ⊢[PRAAx] k ≐ succ f) : Γ ⊢[PRAAx] quo (k * x) (k * d) ≐ quo x d := by
-  have div := div_mod_at (x := x) hd
-  refine Prf.andE₁ (div_mod_unique_at (mul_eq_succ hk hd) (r := k * rem x d) ?_ ?_)
-  · exact (congrMul (.eqRefl _) (Prf.andE₁ div)).eqTrans
-      ((mul_add _ _ _).eqTrans (congrAdd (mul_assoc _ _ _).eqSymm (.eqRefl _)))
-  · exact Order.mul_lt_mul_left (Order.zero_lt_of_eq_succ hk) (Prf.andE₂ div)
+    (hk : Γ ⊢[PRAAx] k ≐ succ f) : Γ ⊢[PRAAx] quo (k * x) (k * d) ≐ quo x d :=
+  (div_mod_scale hd hk).andE₁
+
+/-- The remainder scales even if the factor or the modulus is zero. -/
+theorem rem_scale (s x m : PTm n) : Γ ⊢[PRAAx] rem (s * x) (s * m) ≐ s * rem x m := by
+  refine .orE (zero_or_succ s) ?_ (.orE (zero_or_succ m) ?_ ?_)
+  · exact ((rem_of_eq (mul_eq_zero_of_left Prf.hyp0)).eqTrans (rem_zero _)).eqTrans
+      (mul_eq_zero_of_left Prf.hyp0).eqSymm
+  · exact ((congrAp2 remF (.eqRefl _) (mul_eq_zero_of_right Prf.hyp0)).eqTrans (rem_by_zero _)).eqTrans
+      (congrMul (.eqRefl s) ((congrAp2 remF (.eqRefl x) Prf.hyp0).eqTrans (rem_by_zero x)).eqSymm)
+  · exact (div_mod_scale (c := pred m) (f := pred s) Prf.hyp0 Prf.hyp1).andE₂
+
+/-- Right-hand scaling of the remainder, including zero factors and moduli. -/
+theorem rem_scale_right (s x m : PTm n) : Γ ⊢[PRAAx] rem (x * s) (m * s) ≐ rem x m * s :=
+  (congrAp2 remF (mul_comm x s) (mul_comm m s)).eqTrans
+    ((rem_scale s x m).eqTrans (mul_comm s _))
 
 /-- Adding a multiple of a positive divisor translates the quotient and preserves the remainder. -/
 theorem div_mod_add_mul {x d c k : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ c) :

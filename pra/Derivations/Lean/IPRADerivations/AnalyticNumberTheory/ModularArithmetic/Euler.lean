@@ -350,8 +350,7 @@ theorem euler_core {a N : PTm n} {b : PTm 2} (hN : Γ ⊢[PRAAx] le two N) (ha :
 
 /-- `rem z 1 = 0`. -/
 theorem rem_one (z : PTm n) : Γ ⊢[PRAAx] rem z one ≐ zero :=
-  Prf.andE₂ (div_mod_unique (K' := zero) (q := z) (r := zero)
-    ((add_zero _).eqSymm.eqTrans (congrAdd (one_mul _).eqSymm (.eqRefl _))) (zero_lt_succ _))
+  Division.rem_by_one z
 
 /-- The Bézout inverse, in the two cases; over `0 = a`, `1 = n`. -/
 abbrev b₁ : PTm 2 := Bezout.cur one zero (succ (var 1)) (var 0) (var 1)

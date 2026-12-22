@@ -20,10 +20,9 @@ theorem rem_of_scaled_all {q g t x y : PTm n}
     (ht : Γ ⊢[PRAAx] le one t) (reserve : Γ ⊢[PRAAx] dvd (g*t) q)
     (eq : Γ ⊢[PRAAx] rem (t*x) q ≐ rem (t*y) q) :
     Γ ⊢[PRAAx] rem x g ≐ rem y g := by
-  have e := Division.add_mul_eq_of_rem_eq (rem_congr_of_dvd reserve eq)
-  refine Division.rem_eq_of_add_mul_eq (i := quo (t*y) (g*t)) (j := quo (t*x) (g*t)) ?_
-  apply mul_eq_cancel_at ((eq_add_of_le ht).eqTrans (succ_add _ _))
-  ipra_lc natEq e
+  have h := rem_congr_of_dvd (dvd_congr_left (mul_comm g t) reserve) eq
+  exact mul_eq_cancel_at ((eq_add_of_le ht).eqTrans (succ_add _ _))
+    ((Division.rem_scale t x g).eqSymm.eqTrans (h.eqTrans (Division.rem_scale t y g)))
 
 theorem rem_of_scaled {q g t x y : PTm n}
     (hq : Γ ⊢[PRAAx] le one q) (hg : Γ ⊢[PRAAx] le one g)

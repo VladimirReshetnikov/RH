@@ -41,7 +41,7 @@ theorem shift_four (f : PR 4) (a b c d : PTm k) :
 
 /-- `rem x 1 = 0`. -/
 theorem rem_one (x : PTm k) : Γ ⊢[PRAAx] rem x (succ zero) ≐ zero :=
-  AnalyticNumberTheory.Euler.rem_one x
+  Division.rem_by_one x
 
 /-! ## Word extensionality -/
 
