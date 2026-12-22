@@ -1,6 +1,6 @@
 # `Algebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 168 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 170 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -163,6 +163,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`Algebra/FiniteSeries/GapProgressionSum`](FiniteSeries/GapProgressionSum.lean) | Gap progressions | `sum_unit_gaps` separates the initial term. `sum_odd_gaps` restricts a sum of length `2r` to its `r` odd indices when the even terms vanish. |
 | [`Algebra/FiniteSeries/GapPowerSums`](FiniteSeries/GapPowerSums.lean) | Gap progressions | `positive_gap_sum` evaluates the scaled sum of the powers at gaps `1 + u i`. `full_gap_split` separates the term `p^J` for gap zero from the positive gaps of stride one. |
 | [`Algebra/FiniteSeries/ActiveGapCount`](FiniteSeries/ActiveGapCount.lean) | Gap progressions | `active_count_cut` counts the exponents `1+u i` with `i < r` and `p^(1+u i) < N`. At most `min(r,T)` qualify if `p ≥ 1` and `N ≤ p^(1+uT)`. |
+| [`Algebra/FiniteSeries/GeometricQuotientSum`](FiniteSeries/GeometricQuotientSum.lean) | Geometric sums | Bound a sum of multiples of integer quotients on a geometric progression. `sum_le_of_skipped` uses vanishing at small denominators to improve the bound. |
+| [`Algebra/FiniteSeries/GeometricQuotientZero`](FiniteSeries/GeometricQuotientZero.lean) | Geometric sums | If a positive multiple of a finite natural sum vanishes, `skipped_of_scaled_zero` gives the vanishing condition at every cutoff. |
 | [`Algebra/FiniteSeries/NegativePowerLabels`](FiniteSeries/NegativePowerLabels.lean) | Reduced residues | `forward_label_of_opposite` reads the label at the forward index using any representative `b` with `D ∣ p^e+b` for `p` coprime to `D`. |
 | [`Algebra/LagrangeInversion`](LagrangeInversion.lean) | [`lagrange_inversion_ipra`](../../../../docs/proofs/algebra/lagrange_inversion_ipra/) (`thm:lb-alt`, `thm:lb-der`, `cor:basic`) | For every fixed point `G ≡ ZΦ(G) (mod Z^{N+1})` and `1 ≤ n ≤ N`, as iPRA equations between coefficient terms: the power formula `n [Zⁿ] G^k = k [W^{n−k}] Φⁿ` (`ipra_power`), basic inversion `n [Zⁿ] G = [W^{n−1}] Φⁿ` (`ipra_basic`), `n [Zⁿ] H(G) = [W^{n−1}] H' Φⁿ` (`ipra_lb_der`) and `n [Zⁿ] H(G) = n [Wⁿ] H Φ^{n−1}(Φ − WΦ')` (`ipra_lb_alt`). Proved without residues by strong induction on `n` over a characteristic-zero domain (`power_formula`), transported to every commutative ring through a generic `Φ` over `ℤ[x₀, …]` (`power_formula_ring`), with list-level powers and derivatives (`pw`, `deriv`). |
 | [`Algebra/SymmetricAssignment`](SymmetricAssignment.lean) | [GRH iPRA translation](../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Identifies the symmetric-power coefficient in a commutative residue ring as an exact sum of raw matrix-entry products over ordered assignments with the prescribed histogram. |

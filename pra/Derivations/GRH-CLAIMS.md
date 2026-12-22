@@ -3380,7 +3380,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullChoiceColumns`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceColumns.lean) | `column_reads` computes the unmarked singletons, the number of higher columns and their total height. `table_gain` gives the exact deduction identity between two rows of this table. |
 | [`GRH/Completion/TerminalNullChoicePrimeGain`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoicePrimeGain.lean) | `site_gain_read` clears the original class-one and ordinary rows together at each prime power. `site_price` inserts their gain into the exact deduction identity. |
 | [`GRH/Completion/TerminalNullChoiceSiteSum`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceSiteSum.lean) | `gain_sites` sums over the reduced residue labels and combines both original rows at each exponent. Only the number of lifts remains outside the sum. |
-| [`GRH/Completion/TerminalNullChoiceCollision`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceCollision.lean) | `correction_bound` bounds the two corrections using selection and mark bits. At a unit power `u`, `collision_read` tests the partner class by `q ∣ u+1` when the source lies in class one. |
+| [`GRH/Completion/TerminalNullChoiceCollision`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceCollision.lean) | Use the common mask for unmarked sites in class one. `collision_read` tests both endpoints of a directed edge against this mask. |
 | [`GRH/Completion/TerminalNullChoiceGainStride`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceGainStride.lean) | Read the same site gain on the full or positive exponent table once `N ≤ p^r`. If `p ≠ d` the even terms vanish and `sum_at_odd` uses just the first `r` odd exponents. |
 | [`GRH/Completion/TerminalNullChoiceGainColumns`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceGainColumns.lean) | `unit_gain_columns`, `odd_gain_columns` and `full_gain_columns` express the prime numerator as the number of lifts times a sum indexed first by exponent. |
 | [`GRH/Completion/TerminalNullChoiceZero`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceZero.lean) | Use the original membership condition and the action by negation to derive the two exclusions at exponent zero and bound the unscaled deduction. |
@@ -3414,20 +3414,28 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullPrimeStageVolume`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageVolume.lean) | `residue_box_le` sums the per-site bounds on order and weight. Under the stage size and offset hypotheses, `degree_square` bounds the number of boxes by `b²`. |
 | [`GRH/Completion/TerminalNullPrimeStageSlots`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageSlots.lean) | `degree_digits` gives `d < p^(N^8)` for the stage degree. For bounded columns with the exact stage histogram and the prescribed weight base, `slots_and_denominator` bounds the scaled slot cost and denominator allowance together by `2Qxb` under the size hypotheses. |
 | [`AnalyticNumberTheory/Primes/Elementary/FactorialMinimum`](Lean/IPRADerivations/AnalyticNumberTheory/Primes/Elementary/FactorialMinimum.lean) | `factorial_removed` scales a removed minimum by `N!/p` for `1 ≤ p ≤ N`. When `a = NW ≤ NV` the resulting minimum is at least `N! W`, with equality for `V = W`. |
-| [`GRH/Completion/TerminalNullMarkedSaving`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMarkedSaving.lean) | `mask_partition` separates the marked and unmarked labels in class one. `saving_bound` gives a saving on every marked label at exponent one when `p ≤ N`, independently of the partner class. |
-| [`GRH/Completion/TerminalNullMarkedSavingSum`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMarkedSavingSum.lean) | `positive_saving_bound` uses the first positive gap to bound the full saving below by the number of marked class-one sites times the first multiplicity, the factorial and the complementary weight for `p ≤ N`. |
+| [`GRH/Completion/TerminalNullMarkedSaving`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMarkedSaving.lean) | Use the partition of class one to show that each marked site in this class saves at least the first multiplicity times `N!` times the complementary weight at exponent one when `p ≤ N`. |
+| [`GRH/Completion/TerminalNullMarkedSavingSum`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMarkedSavingSum.lean) | Sum the saving at exponent one using the common marked count. `positive_saving_bound` retains this credit in the full sum over positive exponents. |
 | [`Foundations/SeparableMatrixOffset`](Lean/IPRADerivations/Foundations/SeparableMatrixOffset.lean) | `matrix_cap_sum` sums a pointwise comparison of two rectangular matrices. An additive bound constant along a column contributes the row count times that bound. |
 | [`Algebra/FiniteSeries/ActiveGapCount`](Lean/IPRADerivations/Algebra/FiniteSeries/ActiveGapCount.lean) | `active_count_cut` counts the exponents `1+u i` with `i < r` and `p^(1+u i) < N`. At most `min(r,T)` qualify if `p ≥ 1` and `N ≤ p^(1+uT)`. |
 | [`GRH/Completion/TerminalNullSurchargeBound`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSurchargeBound.lean) | `surcharge_bound` charges the common offsets only below the strict cutoff. It keeps the clipped excess separately when two unmarked labels in class one meet. |
 | [`GRH/Completion/TerminalNullSurchargeSum`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSurchargeSum.lean) | `positive_surcharge_bound` sums the uniform offset over an initial segment of the positive gaps and retains the weighted collision sum on the actual partner table. |
 | [`GRH/Completion/TerminalNullPrimeStageBudget`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageBudget.lean) | Under `PrimeStage.valid`, `counted_lower_le` gives a lower bound for the signed ceiling after costs using a cutoff for the active powers and an upper bound on the collision sum. |
-| [`AnalyticNumberTheory/HarmonicSums/Elementary/OppositePowerSum`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/OppositePowerSum.lean) | `geometric` bounds the factorial quotients for powers `p^(1+ui) < N` congruent to `−1` modulo `q`. For `p ≥ 1` and `1+I ≤ p^u` the sum times `I(q−1)` is at most `(1+I)N!`, with truncated subtraction. |
-| [`GRH/Completion/TerminalNullCollisionCap`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCollisionCap.lean) | `collision_cap` keeps the reciprocal sum over eligible powers and counts the surviving sites in class one. `collision_of_no_hit` gives zero when no eligible power occurs. `geometric_collision_cap` bounds the sum uniformly in the table length. |
-| [`GRH/Completion/TerminalNullCollisionCounts`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCollisionCounts.lean) | `count_partition` counts all class-one units as the marked sites plus the unmarked sites. For `D = cq` and `q ≥ 2`, `live_count_le` bounds the latter by `c` minus the marked count. |
+| [`AnalyticNumberTheory/HarmonicSums/Elementary/OppositePowerSum`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/OppositePowerSum.lean) | Apply the geometric quotient bound to reciprocal weights supported on powers below `N` congruent to `−1` modulo `q`. `geometric` bounds their sum using the stride and `q−1`. |
+| [`GRH/Completion/TerminalNullCollisionCap`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCollisionCap.lean) | Use the common unmarked count in `collision_cap` to bound the charge by that count times a weighted sum of reciprocal powers. `collision_of_no_hit` gives zero when no eligible power occurs. |
+| [`GRH/Completion/TerminalNullCollisionCounts`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCollisionCounts.lean) | Reexport the partition, exact count and upper bounds for the marked and unmarked sites in class one from `ClassOneMarks`. |
 | [`Foundations/TwoValueSum`](Lean/IPRADerivations/Foundations/TwoValueSum.lean) | `sum_by_bit` computes the sum of a function selected by a bit at each index. The formula also applies when the two values coincide. |
 | [`GRH/Completion/TerminalNullStageMass`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullStageMass.lean) | `residue_totals` evaluates the box and column totals using two counts of unit labels. `stage_totals` replaces them by the class size and list length under the unit, distinctness and membership hypotheses. |
 | [`Analysis/Exponential/FiniteSeries/Graded/ScaledCharge`](Lean/IPRADerivations/Analysis/Exponential/FiniteSeries/Graded/ScaledCharge.lean) | `clear_rate` cancels the positive rate in a scaled charge bound. `scaled_charge` incorporates a rational upper bound on the charge before taking a single signed ceiling. |
 | [`GRH/Completion/TerminalNullPrimeStageCharge`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageCharge.lean) | Under `PrimeStage.valid`, `q ≥ 2` and `q ∣ D`, `geometric_lower` bounds the signed prime price below without summing over partners. `geometric_lower_le` allows an earlier cutoff when it has been proved sufficient. |
+| [`Foundations/PowerCutoff`](Lean/IPRADerivations/Foundations/PowerCutoff.lean) | For `p ≥ 2` and positive stride `s`, `covers` proves that `p^(1+sT)` reaches `N` at `T = ⌊(N ∸ 1)/p⌋`. For positive `N`, `prefix_lt` gives `p min(r,T) < N`. |
+| [`Algebra/FiniteSeries/GeometricQuotientSum`](Lean/IPRADerivations/Algebra/FiniteSeries/GeometricQuotientSum.lean) | Bound a sum of multiples of integer quotients on a geometric progression. `sum_le_of_skipped` uses vanishing at small denominators to improve the bound. |
+| [`Algebra/FiniteSeries/GeometricQuotientZero`](Lean/IPRADerivations/Algebra/FiniteSeries/GeometricQuotientZero.lean) | If a positive multiple of a finite natural sum vanishes, `skipped_of_scaled_zero` gives the vanishing condition at every cutoff. |
+| [`AnalyticNumberTheory/ModularArithmetic/ClassOneMarks`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/ClassOneMarks.lean) | Partition units in class one by the nonzero entries of a table. `marked_mono` compares marked counts when one table covers the marks of another on this class. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Factorization/ExponentialScaleBounds`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Factorization/ExponentialScaleBounds.lean) | Under the exponential scale equations and `I ≤ D`, `rate_bounds` gives `p(C−1) = I+1` and `2(I+1) ≤ 3D`. |
+| [`GRH/Completion/TerminalNullCollisionScale`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCollisionScale.lean) | For a valid stage with `q ≥ 1` and `q ∣ D`, `scaled_charge` bounds the collision sum from vanishing of the columns at powers `y` with `V y < p L`. |
+| [`GRH/Completion/TerminalNullPrimeStageCutoff`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageCutoff.lean) | `covers_active` bounds the number of positive powers below the cutoff. `active_count_lt` controls this bound after multiplication by the prime. `counted_at_cutoff` applies it to the signed selector. |
+| [`GRH/Completion/TerminalNullCollisionZero`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCollisionZero.lean) | On a valid stage `covered_of_collision_zero` turns a zero collision sum into `earlyCovered L V` for arbitrary `L,V`. |
 | [`GRH/Completion/TerminalNullChoicePrices`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoicePrices.lean) | Encode one pairing and h coordinate tests as a price list and compute its weight. |
 | [`GRH/Completion/TerminalNullChoiceTotal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceTotal.lean) | Show the scaled price blocks total the required deduction, including the unramified price case. |
 | [`GRH/Completion/TerminalNullChoiceCover`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceCover.lean) | Force a strict pairing or coordinate test on any underpaid edge once exempt edges have their ordinary charge. |
@@ -12239,6 +12247,42 @@ It follows that [each label has zero earlier occurrences](Lean/IPRADerivations/F
 in its column. This argument allows the
 same label in different columns. Bounds on the labels and the cost of
 the filling still require separate estimates.
+
+#### Pricing the columns beyond a cutoff
+
+Let `F = N!`, `Q = φ(D)` and `μ` be the stride of the positive powers
+`yᵢ = p^(1+μi)` for `i < r`. A valid stage has `N ≥ 1` and `p ≥ 2`.
+Set `T = ⌊(N−1)/p⌋` and `a = min(r,T)`. The [cutoff](Lean/IPRADerivations/Foundations/PowerCutoff.lean)
+gives `N ≤ p^(1+μT)` and `p a < N`. Thus [at most `a` columns](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageCutoff.lean)
+have `yᵢ < N`, including when `T` exceeds the length of the table.
+For `p ≥ N` the cutoff is zero.
+
+Write `M₁,U₁` for the [marked and unmarked counts](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/ClassOneMarks.lean) of
+units in class one modulo `q`. The [collision test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceCollision.lean)
+and [saving at exponent one](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMarkedSaving.lean) use complementary
+bits there. The [saving sum](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMarkedSavingSum.lean) uses `M₁`, and the
+[collision bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCollisionCap.lean) uses `U₁` from the same
+[partition](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCollisionCounts.lean).
+
+Let `X` be the collision sum, including its multiplicity `μ`. The test
+`earlyCovered L V` requires each column with `V yᵢ < p L` to vanish.
+It holds whenever `L ≤ V`. It also holds at every scale if
+[`X = 0`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCollisionZero.lean), because a [positive multiple of a natural
+sum](Lean/IPRADerivations/Algebra/FiniteSeries/GeometricQuotientZero.lean) can vanish only if every summand does.
+
+Assume `q ≥ 1` and `q ∣ D`. A column before multiplication by `μ` is
+at most `xb U₁ ⌊F/yᵢ⌋`. The [geometric quotient estimate](Lean/IPRADerivations/Algebra/FiniteSeries/GeometricQuotientSum.lean)
+also used for [opposite residues](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/OppositePowerSum.lean) applies with
+`1+I ≤ p^μ`. With early coverage, [`scaled_charge`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCollisionScale.lean)
+and the [scale equations](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Factorization/ExponentialScaleBounds.lean) give
+
+```
+p L δ X ≤ 2 (I+1) F V xb U₁
+δ μ = 2 I,     p (κ−1) = I+1,     2 (I+1) ≤ 3 δ.
+```
+
+The test concerns only positive powers. The ramified column at exponent
+zero retains its own allowance.
 
 #### One coordinate at one precision
 

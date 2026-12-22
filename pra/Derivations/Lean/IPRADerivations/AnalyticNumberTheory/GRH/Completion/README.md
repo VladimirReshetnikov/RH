@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,748 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,751 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -644,6 +644,16 @@ and then [every coefficient](TerminalNullMinorSourceRepeatCoefficient.lean) to v
 Thus [`distinct_of_live`](TerminalNullMinorSourceDistinct.lean) gives
 distinct labels within every column. See
 [the two searches and the grid argument](../../../../../GRH-CLAIMS.md#distinct-labels-from-a-nonzero-changed-entry).
+
+## Early collision columns
+
+[Clip the cutoff](TerminalNullPrimeStageCutoff.lean) at the length of
+the positive gap list. The clipped count times `p` is strictly below
+`N`. For every positive power `y` with `V y < p L`, prove the collision
+column vanishes. This gives a [scaled charge bound](TerminalNullCollisionScale.lean).
+A [zero collision sum](TerminalNullCollisionZero.lean) supplies the
+condition at every scale.
+See [the full conditions](../../../../../GRH-CLAIMS.md#pricing-the-columns-beyond-a-cutoff).
 
 ## Module groups (by filename prefix)
 

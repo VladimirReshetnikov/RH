@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.ClassOneMarks
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSurchargeSum
 import IPRADerivations.AnalyticNumberTheory.HarmonicSums.Elementary.OppositePowerSum
 
@@ -21,24 +22,14 @@ open LeanProofs.IPRA.Foundations.SeparableMatrixBound (byColumns)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (coprime_pow_left)
 open OppositePowerSum (excess_cap oppositeWeight subst_oppositeWeight oppositeSum opposite_at subst_parameters)
 open PrimeRemainderPlaceWeights (weight_cap)
-open ReducedResidues (label subst_label forwardTable subst_forwardTable)
-open TerminalNullChoice (liveMask subst_liveMask collision_read)
+open ReducedResidues (subst_label forwardTable subst_forwardTable)
+open TerminalNullChoice (liveMask collision_read)
 open Totient (phi)
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}
 
-def liveBody : PTm 2 :=
-  let z := sndT (var 1)
-  liveMask (fstT (var 1)) (label (fstT z) (var 0)) (entry (sndT z) (var 0))
-
-def liveCount (q D M : PTm k) :=
-  ap2 (sumF liveBody) (phi D) (pairT q (pairT D M))
-ipra_subst liveCount [phi]
-
-theorem live_at (q D M s : PTm k) :
-    Γ ⊢[PRAAx] inst2 liveBody s (pairT q (pairT D M)) ≐
-      liveMask q (label D s) (entry M s) := by
-  ipra_eval [liveBody,subst_liveMask,subst_label,subst_entry]
+export LeanProofs.IPRA.AnalyticNumberTheory.ClassOneMarks
+  (liveBody liveCount subst_liveCount live_at)
 
 theorem collision_fee_cap (p q D places x N b τ υ M M' e : PTm k)
     (hq : Γ ⊢[PRAAx] le one q) (hD : Γ ⊢[PRAAx] le one D) (hd : Γ ⊢[PRAAx] dvd q D)
@@ -55,7 +46,7 @@ theorem collision_fee_cap (p q D places x N b τ υ M M' e : PTm k)
   ipra_rw [masks]
   ipra_le [oppositeWeight] 𝔞 (quo (fact N) (pw p e)*liveMask q τ M*eqb (rem (pw p e+one) q) zero)*sl drop
 
-private theorem collision_column_le (p q D places x N b M E r a : PTm k)
+theorem collision_column_le (p q D places x N b M E r a : PTm k)
     (hq : Γ ⊢[PRAAx] le one q) (hD : Γ ⊢[PRAAx] le one D) (hd : Γ ⊢[PRAAx] dvd q D)
     (hx : Γ ⊢[PRAAx] le one x) (hN : Γ ⊢[PRAAx] le x N)
     (hb : Γ ⊢[PRAAx] le one b) (div : Γ ⊢[PRAAx] dvd (D*N) b)
@@ -120,7 +111,6 @@ theorem geometric_collision_cap (μ p q D places x N b M s r t : PTm k)
   have geometric := OppositePowerSum.geometric p q N t s r hp rate
   ipra_le 𝔞 (t*monus q one)*sl total + 𝔞 (μ*(x*b)*liveCount q D M)*sl geometric
 
-#print axioms live_at
 #print axioms collision_fee_cap
 #print axioms collision_cap
 #print axioms collision_of_no_hit

@@ -372,6 +372,12 @@ For the source label `x` and its image `y`, `forward_congruence` gives
 below `N`. For `p ≥ 1` and `N ≤ p^(1+uT)`, at most `min(r,T)` indices
 `i < r` satisfy `p^(1+ui) < N`. A power equal to `N` contributes zero.
 
+For `yᵢ = p^(1+si)` with `p ≥ 1` and `p^s ≥ t+1`, suppose
+`aᵢ ≤ B ⌊F/yᵢ⌋` and `aᵢ = 0` when `V yᵢ < L`.
+[`sum_le_of_skipped`](GeometricQuotientSum.lean) gives
+`t L Σ_{i<r} aᵢ ≤ (t+1) B V F`. A [vanishing positive multiple](GeometricQuotientZero.lean)
+of the sum implies the vanishing condition for any `L,V`.
+
 ## Clearing by homogeneous degree
 
 For a packed series on the [word mask](WordSupport.lean), let `D(A)`

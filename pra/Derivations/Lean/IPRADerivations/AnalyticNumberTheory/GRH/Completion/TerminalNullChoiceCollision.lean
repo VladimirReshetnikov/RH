@@ -1,8 +1,8 @@
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.ClassOneMarks
 import IPRADerivations.AnalyticNumberTheory.HarmonicSums.Elementary.PlaceWeightCorrections
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullChoiceGain
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalOriginalPrimeGainSum
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalGainPartnerUnit
-import IPRADerivations.Foundations.BackwardViability
 import IPRADerivations.Foundations.ChineseRemainder
 
 /-! # The collision term in a marked edge
@@ -18,21 +18,16 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullChoice
 
 open_ipra
 open LeanProofs.IPRA.Signum (sg)
-open LeanProofs.IPRA.Foundations.BackwardViability (mul_bit)
 open LeanProofs.IPRA.Foundations.ChineseRemainder (rem_of_balanced_add)
 open PrimeRemainderPlaceWeights (placeWeight placeCutoff place_weight_bounds long_bound short_bound)
 open TerminalOriginalPrimeGain (partnerAt selected)
-open TerminalOriginalPrimeGainSum (classOneMask subst_classOneMask)
+open TerminalOriginalPrimeGainSum (classOneMask)
 open TerminalGainPartnerUnit (factor opposite partner_readback)
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}
 
-def liveMask (q τ M : PTm k) := classOneMask q τ*eqb M zero
-ipra_subst liveMask [subst_classOneMask]
-
-theorem live_bit (q τ M : PTm k) :
-    Γ ⊢[PRAAx] (liveMask q τ M ≐ zero) ⋎ (liveMask q τ M ≐ one) :=
-  mul_bit (Common.eqb_zero_or_one _ _) (Common.eqb_zero_or_one _ _)
+export LeanProofs.IPRA.AnalyticNumberTheory.ClassOneMarks
+  (liveMask subst_liveMask live_bit)
 
 /-- A long collision costs only the remaining excess. In particular
 it never costs both the long order and the column offset. -/
@@ -95,8 +90,6 @@ theorem collision_read (q D u τ σ M M' : PTm k)
   · unfold liveMask classOneMask
     ipra_rw* [eqb_of_ne absent,zero_mul]
 
-#print axioms subst_liveMask
-#print axioms live_bit
 #print axioms correction_bound
 #print axioms partner_class_one
 #print axioms collision_read

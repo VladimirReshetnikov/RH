@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.ClassOneMarks
 import IPRADerivations.AnalyticNumberTheory.Primes.Elementary.FactorialMinimum
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullChoiceCollision
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullDirectedCredit
@@ -22,22 +23,15 @@ open LeanProofs.IPRA.Foundations.NaturalMinimum (minimum subst_removed)
 open PrimeRemainderPlaceWeights (offWeight weight_cap split_weight_bounds)
 open ReducedResidues (label labels)
 open TerminalLocalPrimeGain (multiplicity)
-open TerminalOriginalPrimeGainSum (classOneMask subst_classOneMask)
+open TerminalOriginalPrimeGainSum (classOneMask)
 open Totient (phi)
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}
 
 namespace TerminalNullChoice
 
-def markedMask (q τ M : PTm k) := classOneMask q τ*monus one (eqb M zero)
-ipra_subst markedMask [subst_classOneMask]
-
-theorem mask_partition (q τ M : PTm k) :
-    Γ ⊢[PRAAx] markedMask q τ M + liveMask q τ M ≐ classOneMask q τ := by
-  ipra_lc [markedMask,liveMask] 𝔞 (classOneMask q τ)*natEq (Common.eqb_compl_add (Γ := Γ) M zero)
-
-#print axioms subst_markedMask
-#print axioms mask_partition
+export LeanProofs.IPRA.AnalyticNumberTheory.ClassOneMarks
+  (markedMask subst_markedMask mask_partition)
 
 end TerminalNullChoice
 

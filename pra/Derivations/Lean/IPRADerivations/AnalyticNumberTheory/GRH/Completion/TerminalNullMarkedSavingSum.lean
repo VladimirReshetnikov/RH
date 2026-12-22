@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.ClassOneMarks
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMarkedSaving
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullDirectedCredits
 import IPRADerivations.Foundations.GcdSubstitution
@@ -17,26 +18,15 @@ open LeanProofs.IPRA.Algebra.FiniteSeries (positiveGaps positive_gap_at)
 open LeanProofs.IPRA.Signum (sg sg_zero)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open PrimeRemainderPlaceWeights (offWeight subst_offWeight)
-open ReducedResidues (label subst_label forwardTable subst_forwardTable)
+open ReducedResidues (subst_label forwardTable subst_forwardTable)
 open TerminalLocalPrimeGain (multiplicity)
 open TerminalOriginalPrimeGainSum (subst_multiplicity)
-open TerminalNullChoice (markedMask subst_markedMask)
 open Totient (phi)
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}
 
-def markedBody : PTm 2 :=
-  let z := sndT (var 1)
-  markedMask (fstT (var 1)) (label (fstT z) (var 0)) (entry (sndT z) (var 0))
-
-def markedCount (q D M : PTm k) :=
-  ap2 (sumF markedBody) (phi D) (pairT q (pairT D M))
-ipra_subst markedCount [phi]
-
-theorem marked_at (q D M s : PTm k) :
-    Γ ⊢[PRAAx] inst2 markedBody s (pairT q (pairT D M)) ≐
-      markedMask q (label D s) (entry M s) := by
-  ipra_eval [markedBody,subst_markedMask,subst_label,subst_entry]
+export LeanProofs.IPRA.AnalyticNumberTheory.ClassOneMarks
+  (markedBody markedCount subst_markedCount marked_at)
 
 theorem total_saving_bound (d p q D places x N b M m B H E r a : PTm k)
     (hp : Γ ⊢[PRAAx] le one p) (cut : Γ ⊢[PRAAx] le p N)
@@ -85,8 +75,6 @@ theorem positive_saving_bound (d p q D places x N b M m B H u t : PTm k)
   · ipra_rw [(Common.congrSg large).eqTrans sg_zero,zero_mul]
     exact zero_le _
 
-#print axioms subst_markedCount
-#print axioms marked_at
 #print axioms total_saving_bound
 #print axioms positive_saving_bound
 

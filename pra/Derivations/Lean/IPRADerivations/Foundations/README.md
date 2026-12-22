@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **588 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **589 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Distance between natural terms
 
@@ -102,6 +102,12 @@ Given pairwise distinct entries in the first `m` positions of a coded
 list, [`distinct_no_rep`](RuntimePermutationNoRep.lean) gives
 `Pigeonhole.noRep`. For each `i < m` the count of positions `j < i`
 with the same entry is zero. The conversion needs no bound on the entries.
+
+## A cutoff for a progression of powers
+
+For `p ≥ 2` and `s ≥ 1`, [`covers`](PowerCutoff.lean) gives
+`N ≤ p^(1+sT)` with `T = ⌊(N ∸ 1)/p⌋`. Clipping `T` at any table
+length `r` gives `p min(r,T) < N` for positive `N`.
 
 ## Main themes
 - [Standard numeral evaluation](StandardModel/StandardNumeralEvaluation.lean) reads numerals with `eval_num` and `eval_one`. Use `prove_eq_at_numerals` to turn equality at a fixed valuation into a closed iPRA derivation.
@@ -314,7 +320,7 @@ induction step needs the bound `i < N`, use `ipra_binduct_upto N` and
 
 ## Catalog and ledgers
 
-- [`MODULES.md`](MODULES.md) — detailed module catalog (382 entries).
+- [`MODULES.md`](MODULES.md) — detailed module catalog (383 entries).
 - [`FIBER-CLAIMS.md`](../../../FIBER-CLAIMS.md) — claim-by-claim audit for the FIBER packet.
 - [`FINITE-DEMAND-CLAIMS.md`](../../../FINITE-DEMAND-CLAIMS.md) — claim-by-claim audit for the finite-demand packet.
 - [Prefix rules](SequencePrefixRules.lean) collect what every use of agreement through an index needs: it is reflexive, symmetric, transitive and monotone in the index; the two forms with a strict bound; a sequence computed at two lengths.
