@@ -1,3 +1,4 @@
+import IPRADerivations.Core.SumTactics
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Residues.RetainedReportChargeOrder
 import IPRADerivations.Analysis.Series.Harmonic.RationalHarmonicDyadicUpper
 
@@ -11,8 +12,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedReportWeightedHead
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB inst2_h)
-open LeanProofs.IPRA.AnalyticNumberTheory.Primes (dvd_fact)
-open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (eq_of_dvd')
 open GaussianCoefficientNameBounds (unit)
 open RetainedLeftBinWeights (weightNumerator subst_weightNumerator weightDenominator)
 open RetainedLeftCommonCharge (chargeBody chargeNumerator charge_body_at subst_chargeNumerator)
@@ -39,62 +38,37 @@ theorem weight_body_at (J H i : PTm n) :
   ipra_congr (weightNumerator (var 0) (var 1) (var 2) : PTm 3)
     with [fst_pair J H,snd_pair J H,.eqRefl i] using [subst_weightNumerator]
 
-private theorem below_weight (J H j : PTm n) (hj : Γ ⊢[PRAAx] le one j) (hh : Γ ⊢[PRAAx] lt j H)
-    (hJ : Γ ⊢[PRAAx] le j J) :
-    Γ ⊢[PRAAx] weightNumerator J H j ≐ (two*fact (succ J))*quo (fact (succ J)) j := by
-  let F := fact (succ J)
-  let q := quo F j
-  have p := Common.pos_of_one_le hj
-  have clear : Γ ⊢[PRAAx] F ≐ j*q :=
-    eq_of_dvd' p (dvd_congr_left p.eqSymm (dvd_fact (le_congr p (.eqRefl _) (by ipra_le! with [hJ]))))
-  have rhs : Γ ⊢[PRAAx] two*weightDenominator J ≐ j*((two*F)*q) := by
-    dsimp only [weightDenominator, F]
-    exact (by ipra_ring : Γ ⊢[PRAAx] two*(F*F) ≐ (two*F)*F).eqTrans
-      ((congrMul (.eqRefl (two*F)) clear).eqTrans (by ipra_ring))
-  exact Common.mul_cancel_eq p ((RetainedLeftBinWeights.weight_numerator_below J H j hj hh hJ).eqTrans rhs)
-
-/-- The original head weight is the zero-bin weight plus its exact harmonic sum. -/
+/-- The sum before the transition consists of the zero term and a scaled
+harmonic sum. Quotients need not divide exactly here, so the cutoff `J`
+is unrestricted. -/
 theorem head_weight_exact_before (J H N : PTm n) (hN : Γ ⊢[PRAAx] le one N)
-    (hH : Γ ⊢[PRAAx] le N H) (hJ : Γ ⊢[PRAAx] le N (succ J)) :
+    (hH : Γ ⊢[PRAAx] le N H) :
     Γ ⊢[PRAAx] ap2 (sumF weightBody) N (pairT J H) ≐
       num 8*weightDenominator J+(two*fact (succ J))*S (pred N) (fact (succ J)) := by
-  let F := fact (succ J)
-  let M := pred N
-  let x := pairT J H
-  have hs : Γ ⊢[PRAAx] N ≐ succ M := Common.pos_of_one_le hN
-  have splitAt : Γ ⊢[PRAAx] N ≐ one+M := by
-    ipra_rw [hs]
-    ipra_ring
-  have base : Γ ⊢[PRAAx] ap2 (sumF weightBody) one x ≐ num 8*weightDenominator J :=
-    (sum_singleton weightBody x).eqTrans ((weight_body_at J H zero).eqTrans
-      (RetainedLeftBinWeights.weight_numerator_at_zero J H zero (.eqRefl _)))
-  refine (congrAp2 (sumF weightBody) splitAt (.eqRefl x)).eqTrans ((sum_split weightBody one M x).eqTrans (congrAdd base ?_))
-  refine sum_scale_bounded (offB weightBody) hB M (two*F) F (pairT one x) ?_
-  ipra_enter [hin] with [hs' := hs, up := hJ, hH' := hH] using [Fm.subst_eq, PTm.subst_succ, subst_le]
-  let j := succ (var 0 : PTm (n+1))
-  have jForm : lt (var 0) (Syn.shift M) :: Γ.map Fm.shift ⊢[PRAAx] one+var 0 ≐ j := by
-    dsimp only [j]
-    ipra_ring
-  have read := (inst2_offB_pair weightBody (var 0) one (pairT (Syn.shift J) (Syn.shift H))).eqTrans
-    ((congrInst2 weightBody jForm (.eqRefl _)).eqTrans ((weight_body_at (Syn.shift J) (Syn.shift H) j).eqTrans
-      (below_weight (Syn.shift J) (Syn.shift H) j (by ipra_pos)
-        (by ipra_le! with [hin, hs', hH'] using [j, Syn.shift])
-        (by ipra_le! with [hin, hs', up] using [j, Syn.shift]))))
-  rw [inst2_h]
-  simpa only [j,F,x,Syn.shift,subst_pairT,PTm.subst_mul,Products.fact,subst_ap2,PTm.subst_succ,
-    PTm.subst_zero,one,two] using read
+  have hs : Γ ⊢[PRAAx] N ≐ succ (pred N) := Common.pos_of_one_le hN
+  ipra_sum_shift with hs
+  refine congrAdd ((weight_body_at J H zero).eqTrans
+    (RetainedLeftBinWeights.weight_numerator_at_zero J H zero (.eqRefl _))) ?_
+  refine sum_scale_bounded (shiftBody weightBody) hB (pred N) (two*fact (succ J)) (fact (succ J)) (pairT J H) ?_
+  ipra_enter [hin] with [hs' := hs, hH' := hH] using [Fm.subst_eq, PTm.subst_succ, subst_le]
+  rw [inst2_shiftBody, inst2_h]
+  have read := (weight_body_at (Syn.shift J) (Syn.shift H) (succ (var 0))).eqTrans
+    (RetainedLeftBinWeights.weight_below _ _ _ (Common.one_le_succ _)
+      (by ipra_le! with [hin, hs', hH'] using [Syn.shift]))
+  simpa only [Syn.shift, subst_pairT, PTm.subst_mul, Products.fact, subst_ap2,
+    PTm.subst_succ, PTm.subst_zero, one, two] using read
 
-theorem head_weight_exact (J H : PTm n) (hh : Γ ⊢[PRAAx] le one H) (hJ : Γ ⊢[PRAAx] le H (succ J)) :
+theorem head_weight_exact (J H : PTm n) (hh : Γ ⊢[PRAAx] le one H) :
     Γ ⊢[PRAAx] ap2 (sumF weightBody) H (pairT J H) ≐ num 8*weightDenominator J+(two*fact (succ J))*S (pred H) (fact (succ J)) :=
-  head_weight_exact_before J H H hh (le_refl H) hJ
+  head_weight_exact_before J H H hh (le_refl H)
 
 /-- Upper bound for the original weight through any positive cutoff at or below the transition. -/
-theorem head_weight_before_le (J H N r : PTm n) (hN : Γ ⊢[PRAAx] le one N) (hJ : Γ ⊢[PRAAx] le N (succ J))
+theorem head_weight_before_le (J H N r : PTm n) (hN : Γ ⊢[PRAAx] le one N)
     (hH : Γ ⊢[PRAAx] le N H) (hr : Γ ⊢[PRAAx] le H (unit r)) :
     Γ ⊢[PRAAx] le (ap2 (sumF weightBody) N (pairT J H)) ((num 10+two*r)*weightDenominator J) := by
   have pr : Γ ⊢[PRAAx] le (pred N) N := le_congr (.eqRefl _) (Common.pos_of_one_le hN).eqSymm (le_succ_self _)
   have mass := RationalHarmonicDyadicUpper.upper (pred N) r (fact (succ J)) (le_trans pr (le_trans hH hr))
-  ipra_le! with [head_weight_exact_before J H N hN hH hJ, mul_le_mul_left (two*fact (succ J)) mass]
+  ipra_le! with [head_weight_exact_before J H N hN hH, mul_le_mul_left (two*fact (succ J)) mass]
     using [weightDenominator]
 
 private theorem head_le_transition (q J H : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
@@ -116,9 +90,9 @@ private theorem head_le_transition (q J H : PTm n) (hq : Γ ⊢[PRAAx] le one q)
 
 /-- The weighted head is bounded by the transition charge times the original harmonic head weight. -/
 theorem weighted_head_le (q J H r : PTm n) (hq : Γ ⊢[PRAAx] le one q)
-    (hh : Γ ⊢[PRAAx] le one H) (hJ : Γ ⊢[PRAAx] le H (succ J)) (hr : Γ ⊢[PRAAx] le H (unit r)) :
+    (hh : Γ ⊢[PRAAx] le one H) (hr : Γ ⊢[PRAAx] le H (unit r)) :
     Γ ⊢[PRAAx] le (headMass q J H) (((num 10+two*r)*weightDenominator J)*chargeNumerator q H) := by
-  ipra_le! with [head_le_transition q J H hq, head_weight_before_le J H H r hh hJ (le_refl H) hr]
+  ipra_le! with [head_le_transition q J H hq, head_weight_before_le J H H r hh (le_refl H) hr]
 
 /-- The report width fits the prescribed half-clock dyadic bound. -/
 theorem report_head_clock (n₀ y : PTm n) (hy : Γ ⊢[PRAAx] le (num 100) y)
@@ -146,14 +120,13 @@ theorem report_head_clock (n₀ y : PTm n) (hy : Γ ⊢[PRAAx] le (num 100) y)
 /-- The exact weighted head bound at the report's width and binary clock. -/
 theorem weighted_head_at_report_clock (q n₀ y J : PTm n) (hn : Γ ⊢[PRAAx] le (num 100) n₀)
     (hy : Γ ⊢[PRAAx] le (num 100) y) (hyn : Γ ⊢[PRAAx] le y (two*n₀))
-    (hq : Γ ⊢[PRAAx] le one q) (hqn : Γ ⊢[PRAAx] le q n₀)
-    (hJ : Γ ⊢[PRAAx] le (reportHT y) (succ J)) :
+    (hq : Γ ⊢[PRAAx] le one q) (hqn : Γ ⊢[PRAAx] le q n₀) :
     let H := reportHT y
     let T := reportLT n₀
     Γ ⊢[PRAAx] le (headMass q J H) (((num 12+T)*weightDenominator J)*(num 48*T+two)) := by
   intro H T
   ipra_rcases report_head_clock n₀ y hy hyn as ⟨hr, upperExponent⟩
-  have head := weighted_head_le q J H (succ (quo (reportLT n₀) two)) hq (report_smoothing_guards y hy).andE₁ hJ hr
+  have head := weighted_head_le q J H (succ (quo (reportLT n₀) two)) hq (report_smoothing_guards y hy).andE₁ hr
   have tr : Γ ⊢[PRAAx] le (chargeNumerator q H) (num 48*T+two) :=
     transition_charge_at_report_clock q n₀ y hn hy hyn hq hqn
   ipra_le! with [head, upperExponent, tr] using [T]

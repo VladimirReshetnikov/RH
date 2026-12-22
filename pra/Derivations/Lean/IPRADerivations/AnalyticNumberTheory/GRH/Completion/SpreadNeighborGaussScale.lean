@@ -12,7 +12,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSeries
 
 open_ipra
 open LeanProofs.IPRA.Analysis.Products (fact)
-open LeanProofs.IPRA.AnalyticNumberTheory.Primes (dvd_fact fact_pos)
+open LeanProofs.IPRA.Analysis.GammaEulerMesh (factorial_positive factorial_quotient)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 def resolution (K f L : PTm n) :=
@@ -31,32 +31,17 @@ ipra_subst pointScale [subst_resolution,fact]
 
 theorem common_positive (K f L d : PTm n) :
     Γ ⊢[PRAAx] le one (common K f L d) := by
-  have p := pw_one_le (Γ := Γ) (Common.one_le_succ K) (f+num 3)
-  unfold common resolution
-  exact Common.one_le_mul _ _ (Common.one_le_mul _ _ (Common.one_le_mul _ _
-    (Common.one_le_mul _ _ (by ipra_le!) p) p) (Common.one_le_succ _))
-    (pw_one_le (Common.one_le_of_pos (fact_pos _)) _)
-
-private theorem divide (q m : PTm n) (pos : Γ ⊢[PRAAx] le one q)
-    (h : Γ ⊢[PRAAx] le q m) :
-    Γ ⊢[PRAAx] fact m ≐ q*quo (fact m) q := by
-  have eq := Common.pos_of_one_le pos
-  exact (eq_of_dvd (dvd_fact (le_congr eq (.eqRefl _) h))).eqTrans
-    (congrMul eq.eqSymm (congrAp2 quoF (.eqRefl _) eq.eqSymm))
+  ipra_pos [factorial_positive (Γ := Γ) (succ K)] using [common, resolution]
 
 theorem scale_paid (K f L d q : PTm n) (pos : Γ ⊢[PRAAx] le one q)
     (h : Γ ⊢[PRAAx] le q (succ K)) :
     Γ ⊢[PRAAx] le (num 4*pw q (f+num 3)*pw q (f+num 3)*L) (pointScale K f L d q) ⋏
       (pw q d*pointScale K f L d q ≐ common K f L d) := by
-  have eq := divide q (succ K) pos h
+  have eq := (factorial_quotient _ _ pos h).eqSymm
   unfold pointScale common
   refine .andI ?_ ?_
-  · have a : Γ ⊢[PRAAx] le one (quo (fact (succ K)) q) := by
-      ipra_rcases zero_or_succ (quo (fact (succ K)) q) as z | w with [eq]
-      · have b := (eq.eqTrans (congrMul (.eqRefl _) z)).eqTrans (mul_zero _)
-        exact le_lt_absurd _ (le_congr (.eqRefl _) b
-          (Common.one_le_of_pos (fact_pos _))) (le_refl one)
-      · exact Common.one_le_of_pos w
+  · have a := OrderTactics.one_le_of_mul_right
+      (le_congr (.eqRefl _) eq (factorial_positive (succ K)))
     have b := pw_le_pw (f+num 3) h
     have r := Common.mul_le_mul (Common.mul_le_mul (Common.mul_le_mul
       (le_refl (Γ := Γ) (num 4)) b) b) (le_succ_self (Γ := Γ) L)

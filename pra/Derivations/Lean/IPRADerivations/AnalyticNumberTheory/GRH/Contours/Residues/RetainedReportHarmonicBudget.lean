@@ -47,7 +47,7 @@ theorem total_weight_le (J H r : PTm n) (hH : Γ ⊢[PRAAx] le (num 5) H)
   · let Δ := lt H M :: Γ
     let N := monus M H
     have split : Δ ⊢[PRAAx] M ≐ H+N := eq_add_of_le (le_of_lt hlt)
-    have head := head_weight_before_le J H H r (by ipra_pos [hH]) (le_of_lt hlt) (le_refl H) hr
+    have head := head_weight_before_le J H H r (by ipra_pos [hH]) (le_refl H) hr
     have power : Δ ⊢[PRAAx] unit zero ≐ one := pw_zero two
     have start : Δ ⊢[PRAAx] unit zero*H ≐ H := (congrMul power (.eqRefl H)).eqTrans (one_mul H)
     have offset : Δ ⊢[PRAAx] tailWeight J H (unit zero*H) N ≐ tailWeight J H H N :=
@@ -57,7 +57,7 @@ theorem total_weight_le (J H r : PTm n) (hH : Γ ⊢[PRAAx] le (num 5) H)
         (dyadic_tail_weight J H zero N hH)
     exact le_congr (((congrAp2 (sumF weightBody) split (.eqRefl x)).eqTrans (sum_split weightBody H N x)).eqSymm)
       (by ipra_ring) (add_le_add₂ head tail)
-  · have head := head_weight_before_le J H M r (by ipra_pos) (le_refl M) hle hr
+  · have head := head_weight_before_le J H M r (by ipra_pos) hle hr
     ipra_le! with [head] using [D]
 
 /-- Every charge is paid by the transition charge and the original dyadic suffix columns. -/
