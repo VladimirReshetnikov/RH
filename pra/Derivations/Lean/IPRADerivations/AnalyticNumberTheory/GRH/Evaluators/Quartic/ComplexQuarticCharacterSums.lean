@@ -122,39 +122,39 @@ private theorem character_sums (start L K p m a b tpos tneg den : PTm k) : Γ �
         ((qadd_congr h read).eqTrans (counted_succ s (var 0) m'))
   simpa only [subst_law, s, K', p', m', a', b', tp, tm, d, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using all.allE L
 
-/-- The actual character prefix of any offset window is bounded by four times the modulus. -/
-theorem character_window_bound (start L K p m a b tpos tneg den : PTm k)
+/-- The actual complex character sum on any interval has magnitude at most
+`2m = (p - 1)/2`, from one period count for each component. -/
+theorem character_window_count (start L K p m a b tpos tneg den : PTm k)
     (hp : Γ ⊢[PRAAx] Primes.prime (qchP m)) : Γ ⊢[PRAAx]
-    GaussianRationalMetric.bounded (characterWindow L (pairT start (data K p m a b tpos tneg den))) (num 4*qchP m) one := by
+    GaussianRationalMetric.bounded (characterWindow L (pairT start (data K p m a b tpos tneg den))) (two * m) one := by
   let q := qchP m
-  let g : PTm 2 := var 1
   let s := succ start
   let A := classCount quartC0 start L m
   let B := classCount quartC1 start L m
   let C := classCount quartC2 start L m
   let D := classCount quartC3 start L m
   let z := parts A B C D
-  have hg : Γ ⊢[PRAAx] .all (le (inst2 g (succ (var 0)) (Syn.shift one)) (inst2 g (var 0) (Syn.shift one))) := by
-    exact .allI (le_refl _)
-  have raw := quartic_weighted_window g hp (.eqRefl _) hg s L
-  have same (χ : PTm 2) : Γ ⊢[PRAAx] quarticWindowSum χ g q m one s L ≐ classCount χ start L m := by
-    refine sum_congr_bounded _ _ _ _ L (.allI (.impI ?_))
-    simp only [shift_pairT, cps_sh_one]
-    refine (tailB_at χ _ _ _ _ _ _).eqTrans ?_
-    rw [cps_inst2_var1]
-    exact (Common.mul_one_right _).eqTrans (offPer_at χ _ _ _ _).eqSymm
+  have pos := prime_eq_succ_pred hp
+  have re := per_window_le_count quartC0 quartC2 s L q m pos (quart_mean_re hp (.eqRefl _))
+  have im := per_window_le_count quartC1 quartC3 s L q m pos (quart_mean_im hp (.eqRefl _))
   have normRead : Γ ⊢[PRAAx] GaussianL1.norm1 z ≐ gnorm A B C D :=
     congrAdd (Foundations.GapDecision.zabs_congr (ComplexLogarithmRemainder.eval_re_code (Γ := Γ) ⟨A,C⟩ ⟨B,D⟩))
       (Foundations.GapDecision.zabs_congr (ComplexLogarithmRemainder.eval_im_code (Γ := Γ) ⟨A,C⟩ ⟨B,D⟩))
-  have hn : Γ ⊢[PRAAx] le (GaussianL1.norm1 z) (num 4*q) :=
-    le_congr ((congrAdd (cps_absd_congr (same quartC0) (same quartC2))
-      (cps_absd_congr (same quartC1) (same quartC3))).eqTrans normRead.eqSymm)
-      (Common.mul_one_right _) raw
-  exact GaussianRationalReciprocal.bound_congr (character_sums start L K p m a b tpos tneg den).eqSymm (.eqRefl _) (.eqRefl _)
-    (GaussianRationalMetric.bounded_of_cleared _ z one _ one (le_refl one) (le_refl one)
-      (ofGaussian_represents _ _ (le_refl one))
-      (le_congr (by ipra_ring) (by dsimp only [q]; ipra_ring)
-        (le_trans (GaussianL1.normSq_le_norm1_square z) (Common.mul_le_mul hn hn))))
+  have hn : Γ ⊢[PRAAx] le (GaussianL1.norm1 z) (two * m) :=
+    le_congr normRead.eqSymm (quartic_window_count hp (.eqRefl _)) (Common.add_le_add re im)
+  exact GaussianRationalReciprocal.bound_congr (character_sums start L K p m a b tpos tneg den).eqSymm
+    (.eqRefl _) (.eqRefl _) (GaussianRationalMetric.bounded_of_same_denominator (le_refl one)
+      (ofGaussian_represents z one (le_refl one))
+      (le_trans (GaussianL1.normSq_le_norm1_square z) (Common.mul_le_mul hn hn)))
+
+/-- The original bound for consumers using the factor `4p`. -/
+theorem character_window_bound (start L K p m a b tpos tneg den : PTm k)
+    (hp : Γ ⊢[PRAAx] Primes.prime (qchP m)) : Γ ⊢[PRAAx]
+    GaussianRationalMetric.bounded (characterWindow L (pairT start (data K p m a b tpos tneg den))) (num 4*qchP m) one :=
+  GaussianCoefficientNameBounds.bounded_radius_mono_same (le_refl one) (quartic_count_le_budget (.eqRefl _))
+    (character_window_count start L K p m a b tpos tneg den hp)
+
+#print axioms character_window_count
 
 /-- In any window of whole periods the actual Gaussian character sum is zero. -/
 theorem character_window_zero (start L K p m a b tpos tneg den : PTm k) (hp : Γ ⊢[PRAAx] Primes.prime (qchP m)) :
