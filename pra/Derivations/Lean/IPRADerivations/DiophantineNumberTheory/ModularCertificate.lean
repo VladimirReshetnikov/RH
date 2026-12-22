@@ -1,5 +1,5 @@
-import IPRADerivations.DiophantineNumberTheory.GcdUnique
-import IPRADerivations.Combinatorics.LegendreDigits
+import IPRADerivations.DiophantineNumberTheory.GcdList
+import IPRADerivations.Foundations.ChineseRemainder
 
 /-!
 # Modular certificates of no rational point
@@ -12,7 +12,7 @@ number of factors, and a finite sum does as well."
 
 For natural vectors (bodies `V(i, x)`):
 
-* `unimodular`: if `gcd(V) = 1` then every positive common divisor of `m` and the residues `V_i mod m` is `1`;
+* `unimodular_all` proves that any common divisor of `m` and the residues is `1` when `gcd(V) = 1`, including at `m = 0`.
 * `rem_add_mul`, `rem_add_congr`, `rem_mul_congr2`: congruence mod `m` respects `+` and `×`;
 * `sum_congr_mod`, `prod_congr_mod`: finite sums and products of pointwise-congruent bodies are congruent, by
   induction on the number of terms or factors.
@@ -20,34 +20,29 @@ For natural vectors (bodies `V(i, x)`):
 
 namespace LeanProofs.IPRA.DiophantineNumberTheory.ModularCertificate
 
-open_ipra exports
-open LeanProofs.IPRA.DiophantineNumberTheory.GcdList (gv gv_greatest)
-open LeanProofs.IPRA.DiophantineNumberTheory.GcdUnique (shift_pred')
-open LeanProofs.IPRA.Combinatorics.LegendreDigits (dm dmu)
+open_ipra
+open LeanProofs.IPRA.DiophantineNumberTheory.GcdList (gv gv_greatest_all)
+open LeanProofs.IPRA.Foundations.ChineseRemainder (rem_eq_of_eq eq_add_quo_of_rem_eq)
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}
+
+/-- A common divisor of the modulus and all residues divides every original entry. -/
+theorem unimodular_all {V : PTm 2} {N x m d : PTm k} (hg : Γ ⊢[PRAAx] gv V N x ≐ one)
+    (hdm : Γ ⊢[PRAAx] dvd d m)
+    (hdr : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
+      dvd (Syn.shift d) (rem (inst2 V (var 0) (Syn.shift x)) (Syn.shift m)))) : Γ ⊢[PRAAx] d ≐ one := by
+  refine dvd_antisymm (dvd_congr hg ?_) (dvd_of_multiple (one_mul d).eqSymm)
+  refine gv_greatest_all V (.allImpI ?_)
+  exact (rem_rem_of_dvd (Gcd.shift_dvd hdm).wk).eqSymm.eqTrans hdr.allImpOpen
 
 /-- A positive common divisor of `m` and all residues `V_i mod m` of a primitive vector is `1`. -/
 theorem unimodular {V : PTm 2} {N x m d : PTm k} (hg : Γ ⊢[PRAAx] gv V N x ≐ one)
     (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (hdm : Γ ⊢[PRAAx] dvd d m)
     (hdr : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
-      dvd (Syn.shift d) (rem (inst2 V (var 0) (Syn.shift x)) (Syn.shift m)))) : Γ ⊢[PRAAx] d ≐ one := by
-  have all : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
-      dvd (succ (Syn.shift (pred d))) (inst2 V (var 0) (Syn.shift x))) := by
-    refine .allI (.impI ?_)
-    rw [shift_pred']
-    have hds : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx] Syn.shift d ≐ succ (pred (Syn.shift d)) :=
-      (Common.pos_shift hd).wk
-    have hms : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx] Syn.shift m ≐ succ (pred (Syn.shift m)) :=
-      (Common.pos_shift hm).wk
-    have hdms : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx] dvd (Syn.shift d) (Syn.shift m) :=
-      (Gcd.shift_dvd hdm).wk
-    have dv := Prf.andE₁ (dm hms (inst2 V (var 0) (Syn.shift x)))
-    have d1 := dvd_add' hds (dvd_mul' hds (quo (inst2 V (var 0) (Syn.shift x)) (Syn.shift m)) hdms)
-      (Prf.impE hdr.allOpen.wk Prf.hyp0)
-    exact dvd_congr_left hds (dvd_congr dv.eqSymm d1)
-  have g := gv_greatest V all
-  exact eq_one_of_dvd_one hd (dvd_congr_left hd.eqSymm (dvd_congr hg g))
+      dvd (Syn.shift d) (rem (inst2 V (var 0) (Syn.shift x)) (Syn.shift m)))) : Γ ⊢[PRAAx] d ≐ one :=
+  let _ := hm
+  let _ := hd
+  unimodular_all hg hdm hdr
 
 /-! ## Congruences -/
 
@@ -56,17 +51,11 @@ theorem rem_add_mul {M : PTm k} (hM : Γ ⊢[PRAAx] M ≐ succ (pred M)) (q z : 
     Γ ⊢[PRAAx] rem (M * q + z) M ≐ rem z M :=
   (congrAp2 remF (add_comm _ _) (.eqRefl _)).eqTrans (Prf.andE₂ (Division.div_mod_add_mul hM))
 
-/-- Replace both summands by their remainders before taking the remainder of their sum. -/
-private theorem rem_add_reduce {M : PTm k} (hM : Γ ⊢[PRAAx] M ≐ succ (pred M)) (x y : PTm k) :
-    Γ ⊢[PRAAx] rem (x + y) M ≐ rem (rem x M + rem y M) M := by
-  refine (congrAp2 remF ?_ (.eqRefl _)).eqTrans (rem_add_mul hM (quo x M + quo y M) _)
-  ipra_lc natEq (Prf.andE₁ (dm hM x)) + natEq (Prf.andE₁ (dm hM y))
-
 theorem rem_add_congr {M x y x' y' : PTm k} (hM : Γ ⊢[PRAAx] M ≐ succ (pred M))
     (h1 : Γ ⊢[PRAAx] rem x M ≐ rem y M) (h2 : Γ ⊢[PRAAx] rem x' M ≐ rem y' M) :
     Γ ⊢[PRAAx] rem (x + x') M ≐ rem (y + y') M := by
-  exact (rem_add_reduce hM x x').eqTrans
-    ((congrAp2 remF (congrAdd h1 h2) (.eqRefl _)).eqTrans (rem_add_reduce hM y y').eqSymm)
+  refine rem_eq_of_eq hM (k₁ := quo y M + quo y' M) (k₂ := quo x M + quo x' M) ?_
+  ipra_lc natEq (eq_add_quo_of_rem_eq hM h1) + natEq (eq_add_quo_of_rem_eq hM h2)
 
 theorem rem_mul_congr2 {M x y x' y' : PTm k} (hM : Γ ⊢[PRAAx] M ≐ succ (pred M))
     (h1 : Γ ⊢[PRAAx] rem x M ≐ rem y M) (h2 : Γ ⊢[PRAAx] rem x' M ≐ rem y' M) :

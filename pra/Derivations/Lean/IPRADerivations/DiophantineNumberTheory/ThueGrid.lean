@@ -1,6 +1,7 @@
 import IPRADerivations.Core.Pigeonhole
 import IPRADerivations.DiophantineNumberTheory.ModularCertificate
 import IPRADerivations.Foundations.BoundedReflection
+import IPRADerivations.Core.SumReflect
 
 /-!
 # A modular root of `−1` gives a sum of two squares
@@ -32,7 +33,6 @@ The outputs are not sorted (the paper returns `min`, `max`).
 namespace LeanProofs.IPRA.DiophantineNumberTheory.ThueGrid
 
 open_ipra exports
-open LeanProofs.IPRA.Combinatorics.LegendreDigits (dm)
 open LeanProofs.IPRA.DiophantineNumberTheory.ModularCertificate (rem_add_mul rem_add_congr rem_mul_congr2 shift_pos)
 open LeanProofs.IPRA.Foundations.BoundedReflection (eqb_cases eq_of_eqb one_ne_zero)
 open LeanProofs.IPRA.Pigeonhole (phpI phpJ pigeonhole)
@@ -68,12 +68,8 @@ theorem le_of_diff {a a' X h : PTm k} (hx : Γ ⊢[PRAAx] (a' ≐ a + X) ⋎ (a 
 
 /-- Additive cancellation modulo `n`. -/
 theorem rem_cancel {n c a b : PTm k} (hn : Γ ⊢[PRAAx] n ≐ succ (pred n))
-    (h : Γ ⊢[PRAAx] rem (c + a) n ≐ rem (c + b) n) : Γ ⊢[PRAAx] rem a n ≐ rem b n := by
-  have d1 := natEq (Prf.andE₁ (dm hn (c + a))); have d2 := natEq (Prf.andE₁ (dm hn (c + b)))
-  have e : Γ ⊢[PRAAx] n * quo (c + b) n + a ≐ n * quo (c + a) n + b := by
-    ipra_lc d1 - d2 + natEq h
-  exact (rem_add_mul hn (quo (c + b) n) a).eqSymm.eqTrans
-    ((congrAp2 remF e (.eqRefl _)).eqTrans (rem_add_mul hn (quo (c + a) n) b))
+    (h : Γ ⊢[PRAAx] rem (c + a) n ≐ rem (c + b) n) : Γ ⊢[PRAAx] rem a n ≐ rem b n :=
+  Foundations.ChineseRemainder.rem_of_balanced_add hn (add_comm a c) (add_comm b c) (.eqRefl _) h
 
 theorem sq_alg1 (X T : PTm k) : Γ ⊢[PRAAx] (X + T) * X ≐ T * X + X * X := by
   ipra_ring
@@ -145,40 +141,12 @@ theorem pos_of_not_both {X Y : PTm k} (h : ((Y ≐ zero) :: (X ≐ zero) :: Γ) 
 theorem finish {n h X Y : PTm k} (hn : Γ ⊢[PRAAx] n ≐ succ (pred n)) (hlo : Γ ⊢[PRAAx] lt (h * h) n)
     (hX : Γ ⊢[PRAAx] le X h) (hY : Γ ⊢[PRAAx] le Y h) (hdv : Γ ⊢[PRAAx] dvd n (X * X + Y * Y))
     (hS1 : Γ ⊢[PRAAx] le one (X * X + Y * Y)) : Γ ⊢[PRAAx] X * X + Y * Y ≐ n := by
-  have dS : Γ ⊢[PRAAx] X * X + Y * Y ≐ n * quo (X * X + Y * Y) n + zero :=
-    (Prf.andE₁ (dm hn (X * X + Y * Y))).eqTrans (congrAdd (.eqRefl _) hdv)
-  have hS2 : Γ ⊢[PRAAx] lt (X * X + Y * Y) (two * n) := by
+  have lower := dvd_le_of_pos hdv (Common.pos_of_one_le hS1)
+  have upper : Γ ⊢[PRAAx] lt (X * X + Y * Y) (n * two) := by
     ipra_le 2 * sl hlo + sl hX * (𝔞 h + 𝔞 X) + sl hY * (𝔞 h + 𝔞 Y) + 1
-  refine .orE (lt_or_le (quo (X * X + Y * Y) n) two) ?_ ?_
-  · refine .orE (lt_succ_cases (Prf.hyp0 (Γ := Γ) (φ := lt (quo (X * X + Y * Y) n) two))) ?_ ?_
-    · refine .orE (lt_succ_cases (Prf.hyp0 (Γ := lt (quo (X * X + Y * Y) n) two :: Γ)
-        (φ := lt (quo (X * X + Y * Y) n) one))) (lt_zero_absurd _ Prf.hyp0) ?_
-      -- the quotient is `0`
-      have q0 := natEq (Prf.hyp0 (Γ := lt (quo (X * X + Y * Y) n) one :: lt (quo (X * X + Y * Y) n) two :: Γ)
-        (φ := quo (X * X + Y * Y) n ≐ zero))
-      have dS' : ((quo (X * X + Y * Y) n ≐ zero) :: lt (quo (X * X + Y * Y) n) one ::
-          lt (quo (X * X + Y * Y) n) two :: Γ) ⊢[PRAAx]
-          X * X + Y * Y ≐ n * quo (X * X + Y * Y) n + zero := dS.wk.wk.wk
-      have dSn := natEq dS'
-      have hS1' : ((quo (X * X + Y * Y) n ≐ zero) :: lt (quo (X * X + Y * Y) n) one ::
-          lt (quo (X * X + Y * Y) n) two :: Γ) ⊢[PRAAx] le one (X * X + Y * Y) := hS1.wk.wk.wk
-      have bad : ((quo (X * X + Y * Y) n ≐ zero) :: lt (quo (X * X + Y * Y) n) one ::
-          lt (quo (X * X + Y * Y) n) two :: Γ) ⊢[PRAAx] le one zero := by
-        ipra_le sl hS1' with dSn + 𝔞 n * q0
-      exact lt_zero_absurd _ bad
-    · -- the quotient is `1`
-      have q1 := natEq (Prf.hyp0 (Γ := lt (quo (X * X + Y * Y) n) two :: Γ)
-        (φ := quo (X * X + Y * Y) n ≐ one))
-      have dS' : ((quo (X * X + Y * Y) n ≐ one) :: lt (quo (X * X + Y * Y) n) two :: Γ) ⊢[PRAAx]
-          X * X + Y * Y ≐ n * quo (X * X + Y * Y) n + zero := dS.wk.wk
-      ipra_lc natEq dS' + 𝔞 n * q1
-  · -- the quotient is at least `2`
-    have hq : (le two (quo (X * X + Y * Y) n) :: Γ) ⊢[PRAAx] le two (quo (X * X + Y * Y) n) := Prf.hyp0
-    have dSn := natEq (dS.wk (ψ := le two (quo (X * X + Y * Y) n)))
-    have hS2' : (le two (quo (X * X + Y * Y) n) :: Γ) ⊢[PRAAx] lt (X * X + Y * Y) (two * n) := hS2.wk
-    have bad : (le two (quo (X * X + Y * Y) n) :: Γ) ⊢[PRAAx] le one zero := by
-      ipra_le sl hS2' + 𝔞 n * sl hq with dSn
-    exact lt_zero_absurd _ bad
+  have small := Order.le_of_lt_succ (Division.quo_lt_of_lt_mul hn upper)
+  exact le_antisymm
+    (le_congr (factor_of_dvd hdv).eqSymm (Common.mul_one_right n) (mul_le_mul_left n small)) lower
 
 /-! ## The statement for abstract points of the grid -/
 
@@ -254,7 +222,8 @@ theorem grid_squares {n t : PTm k} (hn : Γ ⊢[PRAAx] n ≐ succ (pred n))
   have hIJ := Prf.andE₁ ph
   have hJ := Prf.andE₁ (Prf.andE₂ ph)
   have hc := (sg_at (gI n t) n t).eqSymm.eqTrans ((Prf.andE₂ (Prf.andE₂ ph)).eqTrans (sg_at (gJ n t) n t))
-  have dI := dm Bpos (gI n t); have dJ := dm Bpos (gJ n t)
+  have dI := div_mod_at (x := gI n t) Bpos
+  have dJ := div_mod_at (x := gJ n t) Bpos
   have hhi := lt_isqrt_succ_sq (Γ := Γ) n
   have huI : Γ ⊢[PRAAx] le (rem (gI n t) (succ (isqrt n))) (isqrt n) :=
     Order.le_of_lt_succ (Prf.andE₂ dI)

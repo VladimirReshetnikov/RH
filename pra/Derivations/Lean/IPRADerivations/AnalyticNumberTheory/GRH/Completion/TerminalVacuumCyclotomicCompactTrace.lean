@@ -88,7 +88,7 @@ private theorem ends_equal (p P k : PTm n) (hP : Γ ⊢[PRAAx] le one P) :
   have m := CyclotomicExactDegree.rem_self_pos step
   have g : Γ ⊢[PRAAx] gcd P P ≐ gcd zero P := by
     refine (Euler.gcd_remainder_left step P).eqSymm.eqTrans ?_
-    exact DiophantineNumberTheory.GcdNormalize.congrGcd m (.eqRefl P)
+    exact Gcd.congrGcd m (.eqRefl P)
   have t1 := Combinatorics.Binomial.rem_zero_of_eq step (mul_comm k P)
   have t0 : Γ ⊢[PRAAx] rem (k*zero) P ≐ zero := (congrAp2 remF (mul_zero k) (.eqRefl P)).eqTrans (rem_zero P)
   have obs : Γ ⊢[PRAAx] powerSample p P k P ≐ powerSample p P k zero := by

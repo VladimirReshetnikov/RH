@@ -8,7 +8,7 @@ Packet: `diophantine-number-theory/number_theory_ipra_2026-11-22`, `chapters/ele
 `el:linearcong`, first assertion: for `m > 0` and `g = gcd(a, m)`, the congruence `a x ≡ b (mod m)` is solvable
 exactly when `g ∣ b`.
 
-Here `a ≥ 1`, `b ≥ 0`, and a congruence is an equation of remainders.
+A congruence is an equality of remainders. Necessity also holds at zero, for both `a` and `m`.
 
 * **`congruence_necessary`**: `a x ≡ b (mod m)` gives `gcd(a, m) ∣ b`;
 * **`congruence_solvable`**: if `gcd(a, m) ∣ b`, one of two explicit numbers solves the congruence: with the
@@ -22,7 +22,6 @@ uniqueness is `PowerResidue.res_spec`, `res_unique`.
 namespace LeanProofs.IPRA.DiophantineNumberTheory.LinearCongruence
 
 open_ipra exports
-open LeanProofs.IPRA.Combinatorics.LegendreDigits (dm)
 open LeanProofs.IPRA.DiophantineNumberTheory.LinearDiophantine (linear_solution)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -33,17 +32,19 @@ theorem cross_alg {A m b q1 q2 r1 r2 : PTm n} (d1 : Γ ⊢[PRAAx] A ≐ m * q1 +
     (d2 : Γ ⊢[PRAAx] b ≐ m * q2 + r2) (h : Γ ⊢[PRAAx] r1 ≐ r2) : Γ ⊢[PRAAx] A + m * q2 ≐ b + m * q1 := by
   ipra_lc natEq d1 - natEq d2 + natEq h
 
+/-- Reduce modulo the gcd, which divides both the modulus and the left side. -/
+theorem congruence_necessary_all {a m b x : PTm n}
+    (h : Γ ⊢[PRAAx] rem (a * x) m ≐ rem b m) : Γ ⊢[PRAAx] dvd (gcd a m) b := by
+  have d := Gcd.gcd_dvd_all (Γ := Γ) a m
+  exact (rem_congr_of_dvd d.andE₂ h.eqSymm).eqTrans (dvd_mul_all x d.andE₁)
+
 /-- `a x ≡ b (mod m)` gives `gcd(a, m) ∣ b`. -/
 theorem congruence_necessary {a m b x : PTm n} (ha : Γ ⊢[PRAAx] a ≐ succ (pred a))
     (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (h : Γ ⊢[PRAAx] rem (a * x) m ≐ rem b m) :
-    Γ ⊢[PRAAx] dvd (gcd a m) b := by
-  have hg := gcd_pos (B := m) ha
-  have d := gcd_dvd' (b := m) ha
-  have e := cross_alg (Prf.andE₁ (dm hm (a * x))) (Prf.andE₁ (dm hm b)) h
-  have dax : Γ ⊢[PRAAx] dvd (gcd a m) (a * x) := dvd_mul' hg x (Prf.andE₁ d)
-  have dm1 : Γ ⊢[PRAAx] dvd (gcd a m) (m * quo b m) := dvd_mul' hg _ (Prf.andE₂ d)
-  have dm2 : Γ ⊢[PRAAx] dvd (gcd a m) (m * quo (a * x) m) := dvd_mul' hg _ (Prf.andE₂ d)
-  exact dvd_sub' hg (dvd_congr e (dvd_add' hg dax dm1)) dm2
+    Γ ⊢[PRAAx] dvd (gcd a m) b :=
+  let _ := ha
+  let _ := hm
+  congruence_necessary_all h
 
 /-! ## The solution -/
 

@@ -79,7 +79,7 @@ theorem row_sum (x i : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
     (congrAp2 remF (congrAdd (.eqRefl i) (Common.mul_one_right q).eqSymm) (.eqRefl q)).eqTrans
       (Division.div_mod_add_mul u).andE₂
   have e := (Euler.gcd_remainder_left u (i+q)).eqSymm.eqTrans
-    ((DiophantineNumberTheory.GcdNormalize.congrGcd r (.eqRefl _)).eqTrans (Euler.gcd_remainder_left u i))
+    ((Gcd.congrGcd r (.eqRefl _)).eqTrans (Euler.gcd_remainder_left u i))
   have a := mask_expansion q (i+q) hq (le_trans hq (le_add_left _ _))
   ipra_rw [oB_at,oB_at,row_prefix,row_prefix,unit_at]
   unfold unitTerm

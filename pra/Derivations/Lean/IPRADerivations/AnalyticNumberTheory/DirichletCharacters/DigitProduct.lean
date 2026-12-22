@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.ModArith
 import IPRADerivations.Core.CongruenceTactic
+import IPRADerivations.Core.MultiSums
 
 /-!
 # Arithmetic of exponent digits for Dirichlet characters
@@ -16,7 +17,6 @@ set_option maxHeartbeats 600000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.CharacterDigits
 
 open_ipra
-open LeanProofs.IPRA.AnalyticNumberTheory.Multiplicative (rem_lt')
 open LeanProofs.IPRA.AnalyticNumberTheory.GRH (rem_add_rems)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -98,7 +98,7 @@ theorem digit_product_bound (m a b : PTm n) (hm : Γ ⊢[PRAAx] m ≐ succ (pred
       (Common.mul_le_mul (Common.monus_le_self _ _) (Common.monus_le_self _ _))
   refine lt_of_le_of_lt (mul_le_mul_right _ bits) ?_
   exact lt_congr ((one_mul _).eqTrans ((add_comm _ _).eqTrans (succ_eq_add_one _).eqSymm)).eqSymm
-    (.eqRefl _) (Common.succ_le_succ (rem_lt' hm _))
+    (.eqRefl _) (Common.succ_le_succ (div_mod_at hm).andE₂)
 
 private theorem decoded (m a b : PTm n)
     (ha : Γ ⊢[PRAAx] nonzeroT a ≐ one) (hb : Γ ⊢[PRAAx] nonzeroT b ≐ one) :

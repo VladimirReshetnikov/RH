@@ -33,7 +33,7 @@ private theorem bit (d e i : PTm n) (hd : Γ ⊢[PRAAx] le one d) :
   · exact (eqb_of_eq (coprime_pow (Common.succ_pos i) Prf.hyp0 _)).eqTrans (eqb_of_eq Prf.hyp0).eqSymm
   · have bad : neg (gcd (succ i) d ≐ one) :: Γ ⊢[PRAAx] neg (gcd (succ i) (pw d (succ e)) ≐ one) := by
       refine .impI (.impE Prf.hyp1 (cop_right (m := pw d e) (Common.pos_of_one_le hd.wk.wk) ?_))
-      exact (LeanProofs.IPRA.DiophantineNumberTheory.GcdNormalize.congrGcd (.eqRefl _) (pw_succ d e)).eqSymm.eqTrans Prf.hyp0
+      exact (LeanProofs.IPRA.Gcd.congrGcd (.eqRefl _) (pw_succ d e)).eqSymm.eqTrans Prf.hyp0
     exact (eqb_of_ne bad).eqTrans (eqb_of_ne Prf.hyp0).eqSymm
 
 /-- Raising any positive modulus to a positive power preserves the

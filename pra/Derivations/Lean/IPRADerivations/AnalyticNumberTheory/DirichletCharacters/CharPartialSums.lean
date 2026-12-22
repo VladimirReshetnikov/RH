@@ -3,6 +3,7 @@ import IPRADerivations.Core.BlockSum
 import IPRADerivations.Foundations.NaturalDistance
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.ModArith
 import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.OrderCertificates
 
 /-!
 # Periodic sums at arbitrary starting points

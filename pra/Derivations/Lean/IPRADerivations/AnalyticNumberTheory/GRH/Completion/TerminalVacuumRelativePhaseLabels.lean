@@ -76,12 +76,12 @@ theorem residues (P d a : PTm n) (hP : Γ ⊢[PRAAx] le one P) (hd : Γ ⊢[PRAA
   have first := Common.eq_of_eqb_compl_zero (add_eq_zero_left picked.andE₂)
   have second := Common.eq_of_eqb_compl_zero (add_eq_zero_right picked.andE₂)
   have reduced₁ : Γ ⊢[PRAAx] gcd (rem z P) P ≐ one :=
-    (LeanProofs.IPRA.DiophantineNumberTheory.GcdNormalize.congrGcd first (.eqRefl P)).eqTrans unitAct
+    (LeanProofs.IPRA.Gcd.congrGcd first (.eqRefl P)).eqTrans unitAct
   have oneRel : Γ ⊢[PRAAx] gcd one d ≐ one :=
     eq_one_of_dvd_one (LeanProofs.IPRA.AnalyticNumberTheory.Euler.gcd_positive_of_right dPos)
       (gcd_dvd_at (LeanProofs.IPRA.AnalyticNumberTheory.Euler.gcd_positive_of_right (a := one) dPos)).andE₁
   have reduced₂ : Γ ⊢[PRAAx] gcd (rem z d) d ≐ one :=
-    (LeanProofs.IPRA.DiophantineNumberTheory.GcdNormalize.congrGcd second (.eqRefl d)).eqTrans oneRel
+    (LeanProofs.IPRA.Gcd.congrGcd second (.eqRefl d)).eqTrans oneRel
   exact .andI picked.andE₁ (.andI first (.andI second (crt_reduced_inv pPos dPos reduced₁ reduced₂)))
 
 /-- Reducing a multiple in the common conductor scales the original residue. -/

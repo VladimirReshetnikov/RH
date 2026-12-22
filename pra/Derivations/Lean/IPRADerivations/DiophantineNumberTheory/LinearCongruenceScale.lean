@@ -13,7 +13,6 @@ namespace LeanProofs.IPRA.DiophantineNumberTheory.LinearCongruence
 
 open_ipra exports
 open LeanProofs.IPRA.DiophantineNumberTheory.ModularCertificate (rem_add_mul)
-open LeanProofs.IPRA.Combinatorics.LegendreDigits (dm)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -26,13 +25,13 @@ theorem rem_of_scaled {q g t x y : PTm n}
   let z := quo q (g*t)
   have pos := Common.pos_of_one_le hq
   have pg := Common.pos_of_one_le hg
-  have e := eq_of_dvd' (Common.pos_of_one_le (Common.one_le_mul _ _ hg ht)) reserve
+  have e := factor_of_dvd reserve
   have lift (a b : PTm n) :
       Γ ⊢[PRAAx] t*a + q*b ≐ t*(g*(z*b) + a) := by
     refine (congrAdd (.eqRefl _) (congrMul e (.eqRefl b))).eqTrans ?_
     unfold z
     ipra_ring
-  have cross := cross_alg (dm pos (t*x)).andE₁ (dm pos (t*y)).andE₁ eq
+  have cross := Foundations.ChineseRemainder.eq_add_quo_of_rem_eq pos eq
   have down := Common.mul_cancel_eq (Common.pos_of_one_le ht)
     ((lift x _).eqSymm.eqTrans (cross.eqTrans (lift y _)))
   exact (rem_add_mul pg (z*quo (t*y) q) x).eqSymm.eqTrans

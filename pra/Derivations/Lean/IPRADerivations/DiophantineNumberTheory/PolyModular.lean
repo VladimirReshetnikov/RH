@@ -2,6 +2,7 @@ import IPRADerivations.DiophantineNumberTheory.ModularCertificate
 import IPRADerivations.DiophantineNumberTheory.DigitCode
 import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Core.CongruenceTactic
+import IPRADerivations.Core.SumReflect
 
 /-!
 # Polynomial systems and the modular certificate

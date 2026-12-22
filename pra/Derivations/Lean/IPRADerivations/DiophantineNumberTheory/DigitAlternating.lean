@@ -1,6 +1,7 @@
 import IPRADerivations.DiophantineNumberTheory.ModularCertificate
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.ValuationMul
 import IPRADerivations.Core.SumTactics
+import IPRADerivations.Combinatorics.LegendreDigits
 
 /-!
 # The alternating digit rule modulo `b + 1`

@@ -1,5 +1,6 @@
 import IPRADerivations.DiophantineNumberTheory.ModularCertificate
 import IPRADerivations.Foundations.CrossingSearch
+import IPRADerivations.Combinatorics.LegendreDigits
 
 /-!
 # Base-expansion divisibility rules
