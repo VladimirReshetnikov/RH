@@ -16059,6 +16059,7 @@ import IPRADerivations.Foundations.HurwitzProduct
 import IPRADerivations.Foundations.TriangularUniqueness
 import IPRADerivations.Foundations.HurwitzUniqueness
 import IPRADerivations.Foundations.SumLinear
+import IPRADerivations.Foundations.TriangleWeights
 import IPRADerivations.Foundations.WeightedDimension
 import IPRADerivations.Foundations.ResiduePermutation
 import IPRADerivations.Foundations.CofactorAnnihilator
