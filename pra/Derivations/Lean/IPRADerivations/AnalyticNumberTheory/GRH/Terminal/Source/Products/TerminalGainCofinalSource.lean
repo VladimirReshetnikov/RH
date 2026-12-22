@@ -14,13 +14,14 @@ open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
 open PrimeRemainderAdmissibleConductor (conductor)
 open PrimeRemainderAdmissibleMultiple (weightBase)
-open PrimeRemainderAdmissibleRanks (nearRank auxiliaryRank)
+open PrimeRemainderAdmissibleRanks (admissible_rank_bounds nearRank auxiliaryRank)
 open PrimeRemainderCenterName (source)
-open PrimeRemainderCofinalNearScale (atNear)
-open PrimeRemainderCofinalPlaces (cutoffWithPlaces fixedPlaces fixed_scale_separation totalPlaceCount)
+open PrimeRemainderCofinalNearScale (atNear cutoffFloor cofinal_guards nearExponent)
+open PrimeRemainderCofinalPlaces (cutoffWithPlaces fixedPlaces fixed_conductor fixed_scale_separation totalPlaceCount)
 open PrimeRemainderCofinalWeightBase (logNumerator logDenominator)
 open PrimeRemainderPairedNearBound (selectedCutoff)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
+open PrimeRemainderPlaceWeights (offWeight split_weight_bounds)
 open TerminalOriginalPrimeExponent (SourceData)
 open TerminalGainClassFold (unitRows)
 open TerminalGainPlaceMembership (distinct)
@@ -46,6 +47,54 @@ def data (s : Inputs) (x t B P : PTm 1) : SourceData :=
     exceptionPrime := P
     baseLogNum := logNumerator B Q N
     baseLogDen := logDenominator B N }
+
+/-- Each positive left modulus gives a positive total number of places. -/
+theorem placeCount_positive (s : Inputs) (x t B P : PTm 1)
+    (hq : Γ ⊢[PRAAx] le one s.leftModulus) :
+    Γ ⊢[PRAAx] le one (data s x t B P).placeCount := by
+  change Γ ⊢[PRAAx] le one (totalPlaceCount x * phi s.leftModulus)
+  ipra_pos [CenteredGeometricPrimeModelGuard.totient_positive _ hq] using
+    [totalPlaceCount, BehrendOriginalPlaces.coefficient, BehrendOriginalPlaces.l0]
+
+/-- The common branch and row bounds at the actual near and far cutoffs.
+These are independent of the later harmonic-logarithm mesh. -/
+theorem geometry {Δ : List (Fm PTm 1)} (s : Inputs) (x t B P : PTm 1)
+    (srcF : Δ ⊢[PRAAx] source s.leftModulus s.twist)
+    (srcG : Δ ⊢[PRAAx] source s.rightModulus s.twist)
+    (large : Δ ⊢[PRAAx] le (cutoffWithPlaces s t) x) (hB : Δ ⊢[PRAAx] le one B) :
+    let z := data s x t B P
+    let r := auxiliaryRank x
+    Δ ⊢[PRAAx] le (num 4) x ⋏ le r (num 3*pw x (num 5)) ⋏ le (z.lifts*z.lifts) (num 4*x) ⋏
+      le z.rank (succ r) ⋏ le (pw x (num 124)) z.base ⋏ le (offWeight x z.far z.base) z.base ⋏
+      le (pw two (num 34)) z.base ⋏ le (pw x (num 5)) r := by
+  intro z r
+  let b := z.base
+  let W := (atNear s x t).geometry.scale
+  let N := z.far
+  let q := z.conductor
+  have baseLarge : Δ ⊢[PRAAx] le (cutoffFloor s t) x := le_trans (le_add_right _ _) large
+  ipra_rcases fixed_scale_separation s x t B srcF srcG large hB as ⟨hx,near,far,_,div,_⟩
+  ipra_rcases admissible_rank_bounds x hx as ⟨_,hm,lo,hi,_⟩
+  have xN : Δ ⊢[PRAAx] le x N := le_trans (le_base_pw (Common.one_le_succ (num 999999))) near
+  have Nb : Δ ⊢[PRAAx] le N b := le_trans (le_base_pw (Common.one_le_succ (num 999999))) far
+  have x124 : Δ ⊢[PRAAx] le (pw x (num 124)) b :=
+    le_trans (pw_le_pw_exp hx (by ipra_le!)) (le_trans near Nb)
+  ipra_rcases cofinal_guards s x t baseLarge as ⟨⟨low,_⟩,_,_,_,_,wide,_⟩
+  have w₄ : Δ ⊢[PRAAx] le (num 4) W := le_trans (by ipra_le!) wide
+  have x₄ : Δ ⊢[PRAAx] le (num 4) x :=
+    le_trans w₄ (le_trans (le_base_pw (show Δ ⊢[PRAAx] le one (nearExponent t) by ipra_pos using [nearExponent])) low)
+  have x₂ : Δ ⊢[PRAAx] le two x := le_trans (by ipra_le!) x₄
+  have hq := (fixed_conductor s x t srcF srcG large).andE₁
+  have weights := split_weight_bounds q x N b hq hx xN (le_trans hx (le_trans xN Nb)) div
+  ipra_split!
+  · exact x₄
+  · exact hi
+  · exact hm
+  · exact Common.monus_le_self _ _
+  · exact x124
+  · exact weights.andE₂.andE₂.andE₂.andE₁
+  · exact le_trans (pw_le_pw (num 34) x₂) (le_trans (pw_le_pw_exp hx (by ipra_le!)) x124)
+  · exact lo
 
 def ready (s : SourceData) (c : PTm 1) : Fm PTm 1 :=
   Primes.prime s.twist ⋏ (par s.twist ≐ one) ⋏ le (num 3) s.modulus ⋏ le two s.conductor ⋏

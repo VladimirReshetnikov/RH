@@ -18,14 +18,13 @@ set_option maxRecDepth 18000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRateHeckeBudget
 
 open_ipra
-open CenteredGeometricPrimeModelGuard (totient_positive)
 open PrimeRemainderAdmissibleRanks (nearRank auxiliaryRank)
 open PrimeRemainderCenterName (source)
-open PrimeRemainderCofinalPlaces (cutoffWithPlaces totalPlaceCount)
+open PrimeRemainderCofinalPlaces (cutoffWithPlaces)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
 open QuarticTaylorBudgets (strictBinaryLength subst_strictBinaryLength)
 open SpreadWeightLogNear (far_cutoff_guards)
-open TerminalGainCofinalSource (data)
+open TerminalGainCofinalSource (data placeCount_positive)
 open TerminalJoinNearBound (loss)
 open TerminalRateClearing (denominator)
 open private size from IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGainArchRowReserve
@@ -125,9 +124,7 @@ theorem cofinal (s : Inputs) (x t B p T : PTm 1)
   have digits := TerminalIndexBinary.length B o.conductor o.far hB far.andE₂.andE₁ far.andE₁ far.andE₂.andE₂
   have scale := TerminalRateVolumeScale.cofinal s x t B p right srcF srcG large hB hJ
   have first := arch_paid K T o.placeCount m x o.base o.baseLogDen o.baseLogNum ℓ hm U.andE₁ U.andE₂ digits scale
-  have hf : Δ ⊢[PRAAx] le one o.placeCount := by
-    change Δ ⊢[PRAAx] le one (totalPlaceCount x*LeanProofs.IPRA.AnalyticNumberTheory.Totient.phi s.leftModulus)
-    ipra_pos [totient_positive _ srcF.andE₁] using [totalPlaceCount,BehrendOriginalPlaces.coefficient,BehrendOriginalPlaces.l0]
+  have hf := placeCount_positive s x t B p srcF.andE₁
   have col := TerminalRateColumnReserve.cofinal s x t B p right srcF srcG large hB
   have low := small K T o.placeCount m x o.base o.far ℓ hK hf (le_trans (Common.one_le_succ (num 3)) hx4)
     hm (le_trans (pw_one_le Common.one_le_two _) width)

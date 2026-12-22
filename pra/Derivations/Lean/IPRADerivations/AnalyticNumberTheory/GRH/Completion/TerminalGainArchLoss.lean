@@ -10,10 +10,7 @@ set_option maxHeartbeats 1000000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalGainArchLoss
 
 open_ipra
-open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open BehrendOriginalPlaces (coefficient l0)
-open CenteredGeometricPrimeModelGuard (totient_positive)
 open PrimeRemainderAdmissibleMultiple (weightBaseHorizon)
 open PrimeRemainderAdmissibleScale (cutoff_log_dyadic_bounds)
 open PrimeRemainderCenterName (source)
@@ -23,7 +20,7 @@ open PrimeRemainderCofinalPlaces
 open PrimeRemainderCofinalWeightBase (selected_weight_base)
 open PrimeRemainderHarmonicBound (logNum)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
-open TerminalGainCofinalSource (data)
+open TerminalGainCofinalSource (data placeCount_positive)
 open TerminalOriginalPrimeExponent (SourceData)
 
 def projection (z : SourceData) := pw z.near (num 99)*pw z.baseLogDen (num 4)
@@ -116,10 +113,7 @@ theorem cofinal (s : Inputs) (x t B P : PTm 1)
     le_trans estimates.andE₂.andE₂.andE₂.andE₁
       (LeanProofs.IPRA.AnalyticNumberTheory.PsiModulus.le_fact (weightBaseHorizon B N))
   have log := log_lower B z.baseLogDen z.base hB range factorial
-  have tot := totient_positive s.leftModulus srcF.andE₁
-  have hPlaces : Δ ⊢[PRAAx] le one z.placeCount := by
-    change Δ ⊢[PRAAx] le one (c*phi s.leftModulus)
-    ipra_pos [tot] using [c,totalPlaceCount,coefficient,l0]
+  have hPlaces := placeCount_positive s x t B P srcF.andE₁
   exact absorb x z.base z.placeCount z.baseLogNum z.baseLogDen hx hPlaces cover log
 
 #print axioms cofinal

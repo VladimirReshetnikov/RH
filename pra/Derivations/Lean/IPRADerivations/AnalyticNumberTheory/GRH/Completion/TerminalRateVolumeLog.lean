@@ -15,18 +15,16 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRateVolumeLog
 open_ipra
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.AnalyticNumberTheory.PsiModulus (le_fact)
-open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
-open CenteredGeometricPrimeModelGuard (totient_positive)
 open FinalLevelPlaceCount (fullCount full_count_eq)
 open PrimeRemainderAdmissibleMultiple (weight_base_window weightBaseHorizon)
 open PrimeRemainderCenterName (source)
 open PrimeRemainderCofinalNearScale (cutoffFloor)
-open PrimeRemainderCofinalPlaces (cutoffWithPlaces totalPlaceCount)
+open PrimeRemainderCofinalPlaces (cutoffWithPlaces)
 open PrimeRemainderHarmonicBound (logNum)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
 open SpreadWeightLogNear (far_cutoff_guards)
 open TerminalAmountReserve (level)
-open TerminalGainCofinalSource (data)
+open TerminalGainCofinalSource (data placeCount_positive)
 open TerminalGainLogMesh (integer_log_le)
 open TerminalRateClearing (denominator)
 open TerminalRateSchedule (window)
@@ -105,9 +103,7 @@ theorem tight (s : Inputs) (x t B p M L : PTm 1)
     ipra_le! with [mul_le_mul_left (num 4) bound,mul_le_mul_left F hJ]
   have floor : Γ ⊢[PRAAx] le (cutoffFloor s t) x := le_trans (le_add_right _ _) large
   have hx : Γ ⊢[PRAAx] le one x := le_trans (pw_one_le Common.one_le_two _) floor
-  have hg : Γ ⊢[PRAAx] le one z.placeCount := by
-    change Γ ⊢[PRAAx] le one (totalPlaceCount x*phi s.leftModulus)
-    ipra_pos [totient_positive _ srcF.andE₁] using [totalPlaceCount,BehrendOriginalPlaces.coefficient,BehrendOriginalPlaces.l0]
+  have hg := placeCount_positive s x t B p srcF.andE₁
   have floorJ : Γ ⊢[PRAAx] le Z J := le_trans (by ipra_le!) hJ
   have scale := TerminalRateVolumeScale.cofinal s x t B p right srcF srcG large hB (le_trans hZ floorJ)
   have rounding := TerminalGainArchRounding.cofinal s x t B p M L srcF srcG large hB hM win.andE₂ fit

@@ -10,14 +10,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalGainArchRowReserve
 
 open_ipra
 open LeanProofs.IPRA.Analysis.Products (fact)
-open PrimeRemainderAdmissibleRanks (admissible_rank_bounds auxiliaryRank)
+open PrimeRemainderAdmissibleRanks (auxiliaryRank)
 open PrimeRemainderCenterName (source)
-open PrimeRemainderCofinalNearScale (atNear cutoffFloor cofinal_guards nearExponent)
-open PrimeRemainderCofinalPlaces (cutoffWithPlaces fixed_scale_separation)
-open PrimeRemainderCofinalPrincipalLevel (cofinal_cutoff_bounds)
+open PrimeRemainderCofinalPlaces (cutoffWithPlaces)
 open PrimeRemainderHarmonicBound (logNum)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
-open PrimeRemainderPlaceWeights (offWeight split_weight_bounds)
+open PrimeRemainderPlaceWeights (offWeight)
 open TerminalGainCofinalSource (data)
 open private log_lower from
   IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGainArchLoss
@@ -100,55 +98,7 @@ theorem paid (x b w m r k f A F : PTm n)
 
 variable {Δ : List (Fm PTm 1)}
 
-/-- The common row and rank bounds at the actual near and far cutoffs.
-These are independent of the later harmonic-logarithm mesh. -/
-theorem geometry (s : Inputs) (x t B P : PTm 1)
-    (srcF : Δ ⊢[PRAAx] source s.leftModulus s.twist)
-    (srcG : Δ ⊢[PRAAx] source s.rightModulus s.twist)
-    (large : Δ ⊢[PRAAx] le (cutoffWithPlaces s t) x) (hB : Δ ⊢[PRAAx] le one B) :
-    let z := data s x t B P
-    let r := auxiliaryRank x
-    Δ ⊢[PRAAx] le (num 4) x ⋏ le r (num 3*pw x (num 5)) ⋏ le (z.lifts*z.lifts) (num 4*x) ⋏
-      le z.rank (succ r) ⋏ le (pw x (num 124)) z.base ⋏ le (offWeight x z.far z.base) z.base ⋏
-      le (pw two (num 34)) z.base ⋏ le (pw x (num 5)) r := by
-  intro z r
-  let b := z.base
-  let W := (atNear s x t).geometry.scale
-  let N := z.far
-  let q := z.conductor
-  have baseLarge : Δ ⊢[PRAAx] le (cutoffFloor s t) x := le_trans (le_add_right _ _) large
-  have scales := fixed_scale_separation s x t B srcF srcG large hB
-  have hx := scales.andE₁
-  have ranks := admissible_rank_bounds x hx
-  have near := scales.andE₂.andE₁
-  have far := scales.andE₂.andE₂.andE₁
-  have xN : Δ ⊢[PRAAx] le x N := le_trans (le_base_pw (Common.one_le_succ (num 999999))) near
-  have Nb : Δ ⊢[PRAAx] le N b := le_trans (le_base_pw (Common.one_le_succ (num 999999))) far
-  have x124 : Δ ⊢[PRAAx] le (pw x (num 124)) b :=
-    le_trans (pw_le_pw_exp hx (by ipra_le!)) (le_trans near Nb)
-  have guards := cofinal_guards s x t baseLarge
-  have w₄ : Δ ⊢[PRAAx] le (num 4) W := le_trans (by ipra_le!) guards.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
-  have x₄ : Δ ⊢[PRAAx] le (num 4) x :=
-    le_trans w₄ (le_trans (le_base_pw (show Δ ⊢[PRAAx] le one (nearExponent t) by ipra_pos using [nearExponent]))
-      guards.andE₁.andE₁)
-  have cfd := cofinal_cutoff_bounds s x t srcF srcG large
-  have wide : Δ ⊢[PRAAx] le (pw two (num 34)) b :=
-    le_trans (pw_le_pw_exp Common.one_le_two
-      (le_trans (show Δ ⊢[PRAAx] le (num 34) (num 62501) by ipra_le!)
-        (le_trans cfd.andE₁ (le_base_pw Common.one_le_two))))
-      (le_trans cfd.andE₂.andE₂.andE₂.andE₁ Nb)
-  have weights := split_weight_bounds q x N b cfd.andE₂.andE₁ hx xN (le_trans hx (le_trans xN Nb))
-    scales.andE₂.andE₂.andE₂.andE₂.andE₁
-  have hk : Δ ⊢[PRAAx] le z.rank (succ r) := Common.monus_le_self _ _
-  ipra_split!
-  · exact x₄
-  · exact ranks.andE₂.andE₂.andE₂.andE₁
-  · exact ranks.andE₂.andE₁
-  · exact hk
-  · exact x124
-  · exact weights.andE₂.andE₂.andE₂.andE₁
-  · exact wide
-  · exact ranks.andE₂.andE₂.andE₁
+export TerminalGainCofinalSource (geometry)
 
 theorem cofinal (s : Inputs) (x t B P M L : PTm 1)
     (srcF : Δ ⊢[PRAAx] source s.leftModulus s.twist)
