@@ -1,5 +1,4 @@
 import IPRADerivations.Foundations.SignedSums
-import IPRADerivations.Foundations.GapDecision
 import IPRADerivations.Foundations.BoundedInductTactic
 
 /-! # Bounding a signed sum by a sum of natural majorants -/
@@ -9,7 +8,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.RationalEnergyComparison
 
 open_ipra
-open LeanProofs.IPRA.Foundations.GapDecision (zabs subst_zabs zabs_ofNat zabs_congr zabs_tri)
+open LeanProofs.IPRA.IntOrder (zabs subst_zabs zabs_ofNat zabs_congr zabs_tri)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {f : ZB} {A : PTm 2} {i N x y : PTm n}
 

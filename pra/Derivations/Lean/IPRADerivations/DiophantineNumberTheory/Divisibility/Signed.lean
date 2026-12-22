@@ -1,5 +1,5 @@
 import IPRADerivations.DiophantineNumberTheory.Coprime
-import IPRADerivations.Foundations.GapDecision
+import IPRADerivations.Core.IntOrder
 
 /-! # Divisibility of signed integers under addition and congruence
 
@@ -12,7 +12,7 @@ set_option maxHeartbeats 700000
 namespace LeanProofs.IPRA.DiophantineNumberTheory.SignedDivisibility
 
 open_ipra
-open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr zabs_ofNat)
+open LeanProofs.IPRA.IntOrder (zabs zabs_congr zabs_ofNat)
 open Coprime (dvd_of_eq' eq_of_dvd' dvd_trans' dvd_add' dvd_sub' dvd_mul' gcd_greatest')
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

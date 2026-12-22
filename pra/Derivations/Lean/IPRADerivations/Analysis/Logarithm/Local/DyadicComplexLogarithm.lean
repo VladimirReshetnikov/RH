@@ -1,5 +1,5 @@
+import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Analysis.Logarithm.FiniteSeries.Remainders.ComplexLogarithmCauchy
-import IPRADerivations.Foundations.GapDecision
 
 /-!
 # Primitive-recursive dyadic observations of finite complex log tails
@@ -20,8 +20,7 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.DyadicComplexLogarithm
 
 open_ipra
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_sq zabs_congr)
+open LeanProofs.IPRA.IntOrder (zabs zabs_sq zabs_congr)
 open LeanProofs.IPRA.Probability.MedianWeighted (ad_le_of)
 open LeanProofs.IPRA.Analysis.LogarithmRemainder (denominator denominator_positive)
 open LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder
@@ -85,7 +84,7 @@ theorem bounded_code_abs (x y : ZT n) (a b : PTm n)
     rw [normSq_code]
     linear_combination -p - q
   exact le_trans (le_congr e.eqSymm (.eqRefl _)
-      (add_le_add₂ (le_mul_mono hx hx) (le_mul_mono hy hy)))
+      (Common.add_le_add (Common.mul_le_mul hx hx) (Common.mul_le_mul hy hy)))
     (le_of_eq_add (d := two * a * b) (by ipra_ring))
 
 theorem eval_rounding_error_re (c D A : PTm n) (hD : Γ ⊢[PRAAx] le one D) :
@@ -169,7 +168,7 @@ theorem rounded_comparison (a b D E A B : PTm n) (hD : Γ ⊢[PRAAx] le one D)
         ((D * E) * (two + num 3 * B)) :=
     le_congr (comparison_identity _ _ _ _ _ _).eqSymm (by ipra_ring) sum
   have positive : Γ ⊢[PRAAx] le one (D * E) :=
-    le_congr (one_mul one) (.eqRefl _) (le_mul_mono hD hE)
+    le_congr (one_mul one) (.eqRefl _) (Common.mul_le_mul hD hE)
   exact cancel_bounded_scale positive total
 
 /-- Variables `0=a`, `1=b`, `2=D`, `3=E`, `4=A`, `5=B`. -/

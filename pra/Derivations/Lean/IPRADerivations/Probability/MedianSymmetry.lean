@@ -29,7 +29,6 @@ open LeanProofs.IPRA.Probability.Expectation (Ew Wt inst2_mul')
 open LeanProofs.IPRA.Probability.Lotus (cmB inst2_cmB sum_const_mul)
 open LeanProofs.IPRA.Probability.MedianCounts
 open LeanProofs.IPRA.Probability.MedianWeighted
-open LeanProofs.IPRA.Geometry.HypercubeSplit (le_cancel_pos two_pos)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -160,8 +159,7 @@ theorem sym_mean {τ : PTm 2} {N c p : PTm n} (hr : Γ ⊢[PRAAx] Permutation.ra
   have e2 : Γ ⊢[PRAAx] two * Ew w X N p ≐ two * (c * Wt w N p) := by
     ipra_lc natEq ((sum_add _ _ _ _).eqSymm.eqTrans (eC.eqTrans (sum_const_mul (Γ := Γ) w N (two * c) p))) + 2 * s1 -
       s2
-  exact le_antisymm (le_cancel_pos two_pos (le_congr (.eqRefl _) e2 (le_refl _)))
-    (le_cancel_pos two_pos (le_congr (.eqRefl _) e2.eqSymm (le_refl _)))
+  exact Common.two_mul_cancel e2
 
 end Law
 

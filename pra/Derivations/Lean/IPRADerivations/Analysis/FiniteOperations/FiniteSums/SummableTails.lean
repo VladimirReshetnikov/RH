@@ -1,4 +1,5 @@
-import IPRADerivations.Foundations.GapDecision
+import IPRADerivations.Core.MultiSums
+import IPRADerivations.Core.IntOrder
 import IPRADerivations.Core.BinderTactics
 
 /-!
@@ -17,7 +18,7 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.SummableTails
 
 open_ipra
-open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr zabs_tri subst_zabs)
+open LeanProofs.IPRA.IntOrder (zabs zabs_congr zabs_tri subst_zabs)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -79,7 +80,7 @@ theorem discrepancy_step (p q e : PR 2) (x : PTm n) {N r : PTm n}
     simp only [difference, adjacent, ZT.toZ_sub, hN]
     ring
   exact le_trans (zabs_tri hd)
-    (le_congr (.eqRefl _) (intervalSum_succ e N r x).eqSymm (add_le_add₂ ih motion))
+    (le_congr (.eqRefl _) (intervalSum_succ e N r x).eqSymm (Common.add_le_add ih motion))
 
 /-- The adjacent discrepancy contract at the supplied runtime parameter. -/
 def motion (p q e : PR 2) (x : PTm n) : Fm PTm n :=

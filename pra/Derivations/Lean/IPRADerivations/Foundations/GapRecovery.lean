@@ -1,4 +1,6 @@
-import IPRADerivations.Foundations.GapDecision
+import IPRADerivations.Core.MultiSums
+import IPRADerivations.Core.Search
+import IPRADerivations.Core.IntOrder
 
 /-!
 # Exact label recovery from a separation gap
@@ -21,7 +23,7 @@ hypotheses are object-level iPRA formulas: the triangle inequality through the o
 * `gap_recover`: if some `i₀ < M` is within `e`, the bounded search `μ_{i<M} [δ(i) ≤ e]` returns
   exactly `i₀`; in particular every valid candidate recovers the same label;
 * `exact_gap_above`, `exact_gap_below` (`thm:exact-gap`, on the integer line, `abs` as in
-  `Foundations/GapDecision`): if `x ≥ q + d` (resp. `x + d ≤ q`) and `2 abs (a − x) < d`, then
+  `Core/IntOrder`): if `x ≥ q + d` (resp. `x + d ≤ q`) and `2 abs (a − x) < d`, then
   `a > q` (resp. `a < q`), so the rational sign of `a − q` is that of `x − q` and nonzero.
 -/
 
@@ -111,7 +113,7 @@ theorem abs_add (u : ZT n) :
     ZT.toZ Γ u + 𝔞 (zabs u) = 2 * 𝔞 (monus u.pos u.neg) := by
   have e := natEq (monus_max (Γ := Γ) u.pos u.neg)
   rw [toZ_def]
-  simp only [zabs, LeanProofs.IPRA.Probability.Variance.ad, Q.mk_add, map_add] at e ⊢
+  simp only [zabs, Common.ad, Q.mk_add, map_add] at e ⊢
   linear_combination -e
 
 /-- `−u + abs u = 2 (u⁻ ∸ u⁺)`. -/
@@ -119,7 +121,7 @@ theorem abs_sub (u : ZT n) :
     -ZT.toZ Γ u + 𝔞 (zabs u) = 2 * 𝔞 (monus u.neg u.pos) := by
   have e := natEq (monus_max (Γ := Γ) u.pos u.neg)
   rw [toZ_def]
-  simp only [zabs, LeanProofs.IPRA.Probability.Variance.ad, Q.mk_add, map_add] at e ⊢
+  simp only [zabs, Common.ad, Q.mk_add, map_add] at e ⊢
   linear_combination e
 
 variable {x q a : ZT n} {d : PTm n}

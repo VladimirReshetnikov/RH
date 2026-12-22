@@ -11,6 +11,8 @@ For integer terms `u = u⁺ − u⁻` (`ZT`), `zle u v` is the iPRA formula `u�
 * `IntOrder` contains transitivity, congruence, addition, negation, natural scaling,
   cancellation of positive scales, and the bit that tests for a nonpositive value.
 * `sq_nat`: `x² = abs(x⁺ − x⁻)²` is a natural number;
+* `IntOrder.zabs` gives the natural magnitude of an integer. It respects equality of values,
+  negation and multiplication, and satisfies the triangle inequality.
 * `nat_sqrt_mono`: `S² ≤ T² → S ≤ T` for natural numbers;
 * `dot_le`: if `x₁² + y₁² ≤ a²` and `x₂² + y₂² ≤ b²` (with `a, b` natural), then
   `x₁x₂ + y₁y₂ ≤ ab`, from the Lagrange identity;
@@ -188,6 +190,59 @@ theorem sq_nat (x : ZT n) :
   simp only [Q.mk_add, Q.mk_mul, map_add, map_mul] at e ⊢
   linear_combination -e
 
+/-! ## Absolute value of an integer -/
+
+namespace IntOrder
+
+/-- `|u|` for an integer term, as a natural-number term. -/
+abbrev zabs (u : ZT n) : PTm n := ad u.pos u.neg
+
+ipra_subst zabs [ad, ZT.subst]
+
+theorem zabs_sq (u : ZT n) : Groth.ι (Q.mk Γ (zabs u * zabs u)) = ZT.toZ Γ u * ZT.toZ Γ u := by
+  rw [← sq_nat, ZT.toZ_sq, pow_two]
+
+/-- `|u|` depends only on the value of `u`. -/
+theorem zabs_congr {u v : ZT n} (h : ZT.toZ Γ u = ZT.toZ Γ v) : Γ ⊢[PRAAx] zabs u ≐ zabs v := by
+  apply Common.eq_of_sq_eq
+  apply deriveNat
+  rw [zabs_sq, zabs_sq, h]
+
+/-- The signed absolute value of an embedded natural number. -/
+theorem zabs_ofNat (a : PTm n) : Γ ⊢[PRAAx] zabs (ZT.ofNat a) ≐ a :=
+  (congrAdd (monus_zero a) (zero_monus a)).eqTrans (add_zero a)
+
+/-- Multiplicativity of signed absolute value, via equality of natural squares. -/
+theorem zabs_mul (a b : ZT n) : Γ ⊢[PRAAx] zabs (a * b) ≐ zabs a * zabs b := by
+  apply Common.eq_of_sq_eq
+  apply deriveNat
+  rw [zabs_sq, ZT.toZ_mul]
+  have ha := zabs_sq (Γ := Γ) a
+  have hb := zabs_sq (Γ := Γ) b
+  simp only [Q.mk_mul, map_mul] at ha hb ⊢
+  rw [mul_mul_mul_comm, ← ha, ← hb]
+  ring
+
+theorem zabs_scale (a : PTm n) (b : ZT n) : Γ ⊢[PRAAx] zabs (ZT.ofNat a * b) ≐ a * zabs b :=
+  (zabs_mul _ _).eqTrans (congrMul (zabs_ofNat a) (.eqRefl _))
+
+/-- The triangle inequality: `w = u + v` gives `|w| ≤ |u| + |v|`. -/
+theorem zabs_tri {u v w : ZT n} (h : ZT.toZ Γ w = ZT.toZ Γ u + ZT.toZ Γ v) :
+    Γ ⊢[PRAAx] le (zabs w) (zabs u + zabs v) :=
+  le_congr (zabs_congr (u := u + v) (by rw [ZT.toZ_add, h])) (.eqRefl _)
+    (Foundations.NaturalDistance.absd_add u.pos v.pos u.neg v.neg)
+
+/-- `|−u| = |u|`. -/
+theorem zabs_neg (u : ZT n) : Γ ⊢[PRAAx] zabs (-u) ≐ zabs u := add_comm _ _
+
+end IntOrder
+
+-- Keep the original names for proofs that use the gap decision test.
+namespace Foundations.GapDecision
+export LeanProofs.IPRA.IntOrder
+  (zabs subst_zabs zabs_sq zabs_congr zabs_ofNat zabs_mul zabs_scale zabs_tri zabs_neg)
+end Foundations.GapDecision
+
 /-- `S² ≤ T² → S ≤ T` for natural numbers. -/
 alias nat_sqrt_mono := Common.le_of_sq_le
 
@@ -266,3 +321,5 @@ theorem triangle (h₁ : Γ ⊢[PRAAx] zle (ZT.sq x₁ + ZT.sq y₁) (ZT.ofNat (
 end Triangle
 
 end LeanProofs.IPRA
+
+export_ipra IntOrder (zabs zabs_congr zabs_neg zabs_sq zabs_tri)

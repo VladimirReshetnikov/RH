@@ -1,7 +1,6 @@
 import IPRADerivations.Analysis.Polynomials.Valuations.ExtendedRationalValuation
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.ValuationAdd
 import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.FactorVector
-import IPRADerivations.Foundations.GapDecision
 
 /-!
 # Constructive Gauss Valuation, Newton Polygon Slopes, and Specialization in iPRA
@@ -51,7 +50,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val pw_pos')
 open LeanProofs.IPRA.AnalyticNumberTheory.ValuationMul (val_one val_mul)
 open LeanProofs.IPRA.AnalyticNumberTheory.ValuationAdd (val_add_ge val_add_eq le_val_of_dvd dvd_of_le_val)
 open LeanProofs.IPRA.AnalyticNumberTheory.FactorVector (subst_val subst_dvd)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr zabs_ofNat zabs_mul zabs_neg)
+open LeanProofs.IPRA.IntOrder (zabs zabs_congr zabs_ofNat zabs_mul zabs_neg)
 open LeanProofs.IPRA.Probability.Variance (ad)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -2349,7 +2348,7 @@ theorem zCodeAbs_ofNat (a : PTm n) : Γ ⊢[PRAAx] zCodeAbs (zCodeOfNat a) ≐ a
 theorem zCodeAbs_mul (c d : PTm n) : Γ ⊢[PRAAx] zCodeAbs (zCodeMul c d) ≐ zCodeAbs c * zCodeAbs d := by
   have heq : ZT.toZ Γ (zDecode (zCodeMul c d)) = ZT.toZ Γ (zDecode c * zDecode d) := by
     rw [zCodeMul, zDecode_pairT_toZ]; rfl
-  exact (zabs_congr heq).eqTrans (LeanProofs.IPRA.Foundations.GapDecision.zabs_mul (zDecode c) (zDecode d))
+  exact (zabs_congr heq).eqTrans (LeanProofs.IPRA.IntOrder.zabs_mul (zDecode c) (zDecode d))
 
 theorem zCodeAbs_pow (c k : PTm n) : Γ ⊢[PRAAx] zCodeAbs (zCodePow c k) ≐ pw (zCodeAbs c) k := by
   ipra_induct k using [subst_zCodeAbs, subst_zCodePow, gvs_subst_pw]

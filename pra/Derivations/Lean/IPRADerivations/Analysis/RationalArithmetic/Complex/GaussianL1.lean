@@ -1,5 +1,4 @@
 import IPRADerivations.Analysis.Polynomials.RootFinding.GaussianRootAlgebra
-import IPRADerivations.Foundations.GapDecision
 
 /-!
 # The actual Gaussian coefficient L1 norm
@@ -11,8 +10,6 @@ norm are ordinary iPRA derivations. No canonical signed-part condition,
 positive norm, supplied norm law or externally fixed degree is assumed.
 -/
 
-set_option linter.unusedSimpArgs false
-
 namespace LeanProofs.IPRA.Analysis.GaussianL1
 
 open_ipra
@@ -20,29 +17,24 @@ open LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder
   (re im add mul scale zeroCode oneCode normSq bounded)
 open LeanProofs.IPRA.Analysis.GaussianRootAlgebra
   (equal equal_re equal_im re_add im_add re_mul im_mul re_neg im_neg re_scale im_scale re_zero im_zero re_one im_one)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs subst_zabs zabs_congr zabs_tri zabs_neg)
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
+open LeanProofs.IPRA.IntOrder (zabs subst_zabs zabs_congr zabs_tri zabs_neg)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem abs_ofNat (a : PTm n) : Γ ⊢[PRAAx] zabs (ZT.ofNat a) ≐ a :=
-  Foundations.GapDecision.zabs_ofNat a
+  IntOrder.zabs_ofNat a
 
 /-- Multiplicativity of signed absolute value uses natural square
 comparison, not an integral-domain assumption on the metatheory quotient. -/
 theorem abs_multiply (a b : ZT n) : Γ ⊢[PRAAx] zabs (a*b) ≐ zabs a*zabs b :=
-  Foundations.GapDecision.zabs_mul a b
+  IntOrder.zabs_mul a b
 
 theorem abs_scale (C : PTm n) (a : ZT n) : Γ ⊢[PRAAx] zabs (ZT.ofNat C*a) ≐ C*zabs a :=
-  Foundations.GapDecision.zabs_scale C a
+  IntOrder.zabs_scale C a
 
 def norm1 (a : PTm n) : PTm n := zabs (re a)+zabs (im a)
 
-@[simp] theorem subst_norm1 {m : ℕ} (σ : Fin n → PTm m) (a : PTm n) :
-    Syn.subst σ (norm1 a) = norm1 (Syn.subst σ a) := by
-  unfold norm1
-  rw [PTm.subst_add,subst_zabs,subst_zabs]
-  simp only [ComplexLogarithmRemainder.subst_re,ComplexLogarithmRemainder.subst_im]
+ipra_subst norm1 [↓subst_zabs, ComplexLogarithmRemainder.subst_re, ComplexLogarithmRemainder.subst_im]
 
 theorem norm1_equal {a b : PTm n} (h : Γ ⊢[PRAAx] equal a b) : Γ ⊢[PRAAx] norm1 a ≐ norm1 b :=
   congrAdd (zabs_congr (equal_re h)) (zabs_congr (equal_im h))
@@ -56,7 +48,7 @@ theorem norm1_zero : Γ ⊢[PRAAx] norm1 (zeroCode : PTm n) ≐ zero := by
 
 theorem norm1_one : Γ ⊢[PRAAx] norm1 (oneCode : PTm n) ≐ one := by
   have r : Γ ⊢[PRAAx] zabs (re (oneCode : PTm n)) ≐ one :=
-    (zabs_congr (v := ZT.ofNat one) (by rw [re_one,ZT.toZ_ofNat]; ipra_simps <;> ring)).eqTrans (abs_ofNat one)
+    (zabs_congr (v := ZT.ofNat one) (by rw [re_one, ZT.toZ_ofNat, Q.mk_one, map_one])).eqTrans (abs_ofNat one)
   have i : Γ ⊢[PRAAx] zabs (im (oneCode : PTm n)) ≐ zero :=
     (zabs_congr (v := ZT.ofNat zero) (by rw [im_one,ZT.toZ_ofNat]; ipra_simps)).eqTrans (abs_ofNat zero)
   exact (congrAdd r i).eqTrans (add_zero one)
@@ -64,7 +56,7 @@ theorem norm1_one : Γ ⊢[PRAAx] norm1 (oneCode : PTm n) ≐ one := by
 theorem norm1_add (a b : PTm n) : Γ ⊢[PRAAx] le (norm1 (add a b)) (norm1 a+norm1 b) := by
   have r := zabs_tri (Γ := Γ) (u := re a) (v := re b) (w := re (add a b)) (re_add a b)
   have i := zabs_tri (Γ := Γ) (u := im a) (v := im b) (w := im (add a b)) (im_add a b)
-  exact le_congr (.eqRefl _) (by unfold norm1; ipra_ring) (add_le_add₂ r i)
+  exact le_congr (.eqRefl _) (by unfold norm1; ipra_ring) (Common.add_le_add r i)
 
 theorem norm1_negative (a : PTm n) : Γ ⊢[PRAAx] norm1 (ComplexLogarithmRemainder.neg a) ≐ norm1 a :=
   congrAdd
@@ -77,13 +69,13 @@ theorem norm1_sub (a b : PTm n) : Γ ⊢[PRAAx]
 
 theorem norm1_multiply (a b : PTm n) : Γ ⊢[PRAAx] le (norm1 (mul a b)) (norm1 a*norm1 b) := by
   have r := zabs_tri (Γ := Γ) (u := re a*re b) (v := -(im a*im b)) (w := re (mul a b))
-    (by simp only [re_mul,ZT.toZ_mul,ZT.toZ_neg] <;> ring)
+    (by simp only [re_mul, ZT.toZ_mul, ZT.toZ_neg, sub_eq_add_neg])
   have i := zabs_tri (Γ := Γ) (u := re a*im b) (v := im a*re b) (w := im (mul a b))
-    (by simp only [im_mul,ZT.toZ_mul] <;> ring)
+    (by simp only [im_mul, ZT.toZ_mul])
   have r' := le_congr (.eqRefl _)
     (congrAdd (abs_multiply _ _) ((zabs_neg _).eqTrans (abs_multiply _ _))) r
   have i' := le_congr (.eqRefl _) (congrAdd (abs_multiply _ _) (abs_multiply _ _)) i
-  exact le_congr (.eqRefl _) (by unfold norm1; ipra_ring) (add_le_add₂ r' i')
+  exact le_congr (.eqRefl _) (by unfold norm1; ipra_ring) (Common.add_le_add r' i')
 
 theorem norm1_scale (C a : PTm n) : Γ ⊢[PRAAx] norm1 (scale C a) ≐ C*norm1 a := by
   have r : Γ ⊢[PRAAx] zabs (re (scale C a)) ≐ C*zabs (re a) :=
@@ -98,20 +90,16 @@ theorem normSq_le_norm1_square (a : PTm n) : Γ ⊢[PRAAx] le (normSq a) (norm1 
   ipra_ring
 
 theorem norm1_square_le_two_normSq (a : PTm n) : Γ ⊢[PRAAx] le (norm1 a*norm1 a) (two*normSq a) := by
-  have e := natEq (Probability.Variance.ad_sq (Γ := Γ) (zabs (re a)) (zabs (im a)))
-  refine le_of_eq_add (d := Probability.Variance.ad (zabs (re a)) (zabs (im a))*
-    Probability.Variance.ad (zabs (re a)) (zabs (im a))) ?_
-  apply deriveNat
-  unfold norm1 normSq
-  ipra_simps
-  linear_combination -e
+  let d := Common.ad (zabs (re a)) (zabs (im a))
+  refine le_of_eq_add (d := d * d) ?_
+  ipra_lc [d, norm1, normSq] -natEq (Common.ad_sq (Γ := Γ) (zabs (re a)) (zabs (im a)))
 
 /-- The source estimate ||z||1≤2R follows from its actual squared
 Euclidean comparison, including zero R. -/
 theorem norm1_of_bounded (a R : PTm n) (h : Γ ⊢[PRAAx] bounded a R) :
     Γ ⊢[PRAAx] le (norm1 a) (two*R) := by
   apply nat_sqrt_mono
-  have h' := le_trans (norm1_square_le_two_normSq a) (le_mul_mono (le_refl two) h)
+  have h' := le_trans (norm1_square_le_two_normSq a) (Common.mul_le_mul (le_refl two) h)
   exact le_trans h' (le_of_eq_add (d := two*(R*R)) (by ipra_ring))
 
 def norm1F : PR 1 := PTm.toPR (norm1 (var 0))

@@ -1,5 +1,4 @@
 import IPRADerivations.Analysis.Polynomials.RootFinding.GaussianRootAlgebra
-import IPRADerivations.Foundations.GapDecision
 
 /-!
 # Relative squared-norm triangle for actual coded Gaussian integers
@@ -19,9 +18,8 @@ namespace LeanProofs.IPRA.Analysis.GaussianRelativeNormTriangle
 open_ipra
 open LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder
   (re im add scale zeroCode normSq normSq_eval normSq_code normSq_scale normSq_zero)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_sq subst_zabs)
+open LeanProofs.IPRA.IntOrder (zabs zabs_sq subst_zabs)
 open LeanProofs.IPRA.Probability.MedianWeighted (le_add_ad)
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
@@ -69,7 +67,7 @@ theorem relative_dot (u v A B R : PTm n)
     (hv : Γ ⊢[PRAAx] le (normSq v) (B*B*R)) : Γ ⊢[PRAAx]
     le (absDot u v) (A*B*R) :=
   nat_sqrt_mono (le_trans (cauchy u v)
-    (le_congr (.eqRefl _) (by ipra_ring) (le_mul_mono hu hv)))
+    (le_congr (.eqRefl _) (by ipra_ring) (Common.mul_le_mul hu hv)))
 
 theorem signed_le_absolute (s : ZT n) : Γ ⊢[PRAAx] zle s (ZT.ofNat (zabs s)) := by
   change Γ ⊢[PRAAx] le (s.pos+zero) (zabs s+s.neg)
@@ -98,13 +96,13 @@ theorem relative_triangle (u v A B R : PTm n)
     (hu : Γ ⊢[PRAAx] le (normSq u) (A*A*R))
     (hv : Γ ⊢[PRAAx] le (normSq v) (B*B*R)) : Γ ⊢[PRAAx]
     le (normSq (add u v)) ((A+B)*(A+B)*R) := by
-  have dotBound := le_mul_mono (le_refl two) (relative_dot u v A B R hu hv)
-  have combined := add_le_add₂ (add_le_add₂ hu hv) dotBound
+  have dotBound := Common.mul_le_mul (le_refl two) (relative_dot u v A B R hu hv)
+  have combined := Common.add_le_add (Common.add_le_add hu hv) dotBound
   exact le_trans (triangle_absolute u v) (le_congr (.eqRefl _) (by ipra_ring) combined)
 
 theorem relative_scale (u A R C : PTm n) (hu : Γ ⊢[PRAAx] le (normSq u) (A*A*R)) : Γ ⊢[PRAAx]
     le (normSq (scale C u)) ((C*A)*(C*A)*R) :=
-  le_congr (normSq_scale C u).eqSymm (by ipra_ring) (le_mul_mono (le_refl (C*C)) hu)
+  le_congr (normSq_scale C u).eqSymm (by ipra_ring) (Common.mul_le_mul (le_refl (C*C)) hu)
 
 theorem relative_zero (R : PTm n) : Γ ⊢[PRAAx] le (normSq (zeroCode : PTm n)) (zero*zero*R) :=
   le_congr normSq_zero.eqSymm (by ipra_ring) (le_refl zero)
@@ -193,8 +191,8 @@ common power denominator. -/
 theorem finite_sum_budget (f g : PR 2) (N R x C D : PTm n)
     (h : Γ ⊢[PRAAx] termBounds f g N R x) (hWeights : Γ ⊢[PRAAx] le (C*weightSum g N x) D) : Γ ⊢[PRAAx]
     le (C*C*normSq (gaussianSum f N x)) (D*D*R) := by
-  have first := le_mul_mono (le_refl (C*C)) (finite_sum_bound f g N R x h)
-  have second := le_mul_mono (le_mul_mono hWeights hWeights) (le_refl R)
+  have first := Common.mul_le_mul (le_refl (C*C)) (finite_sum_bound f g N R x h)
+  have second := Common.mul_le_mul (Common.mul_le_mul hWeights hWeights) (le_refl R)
   exact le_trans first (le_congr (by ipra_ring) (.eqRefl _) second)
 
 /-! Actual uniform PR3 output and literal returned-value/budget fields. -/

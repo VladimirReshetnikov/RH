@@ -1,7 +1,6 @@
 import IPRADerivations.Core.OrderTactics
 import IPRADerivations.Core.InductTactics
 import IPRADerivations.Core.OffsetOrder
-import IPRADerivations.Foundations.GapDecision
 
 /-! # Nearest multiples of an integer
 
@@ -15,7 +14,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Foundations.NearestMultiple
 
 open_ipra
-open GapDecision (zabs zabs_congr zabs_neg zabs_scale zabs_tri)
+open LeanProofs.IPRA.IntOrder (zabs zabs_congr zabs_neg zabs_scale zabs_tri)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {u a b : ZT n} {D : PTm n}
 

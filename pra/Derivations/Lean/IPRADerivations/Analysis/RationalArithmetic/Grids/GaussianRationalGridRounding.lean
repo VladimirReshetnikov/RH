@@ -1,7 +1,6 @@
 import IPRADerivations.Foundations.NearestMultiple
 import IPRADerivations.Analysis.RationalArithmetic.Distances.GaussianRationalMetric
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Convolution.Multiplicative
-import IPRADerivations.Foundations.GapDecision
 
 /-!
 # Actual nearest signed coordinate on a protected rational mesh
@@ -18,7 +17,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianRationalGridRounding
 
 open_ipra
-open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_sq)
+open LeanProofs.IPRA.IntOrder (zabs zabs_sq)
 open LeanProofs.IPRA.Probability.MedianWeighted (le_add_ad)
 open GaussianRationalHorner (positive_product)
 

@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.LinearAlgebra.DifferenceTensor.SpreadRamifiedDifference
 import IPRADerivations.Analysis.Inequalities.Weighted.WeightedCauchySchwarz
-import IPRADerivations.Foundations.SignedMagnitude
+import IPRADerivations.Foundations.SignedSums
 
 /-! A lower frame bound for the adjacent differences. On a fibre
 of length Z the inverse is prefix summation, of squared norm at
@@ -13,7 +13,7 @@ namespace LeanProofs.IPRA.Analysis.SpreadRamifiedDifference
 
 open_ipra
 open LeanProofs.IPRA.Analysis.WeightedCauchySchwarz (cs_alg)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs subst_zabs zabs_tri zabs_congr)
+open LeanProofs.IPRA.IntOrder (zabs subst_zabs zabs_tri zabs_congr)
 open LeanProofs.IPRA.SumTactics (sum_split_of_le)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

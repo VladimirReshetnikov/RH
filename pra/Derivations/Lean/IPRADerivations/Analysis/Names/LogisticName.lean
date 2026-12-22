@@ -1,4 +1,4 @@
-import IPRADerivations.Foundations.GapDecision
+import IPRADerivations.Core.IntOrder
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.SlackRemoval.RationalClosure
 import IPRADerivations.Probability.Minkowski
 import IPRADerivations.Core.BinderTactics

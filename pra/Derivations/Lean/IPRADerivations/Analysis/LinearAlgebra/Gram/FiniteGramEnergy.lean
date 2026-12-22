@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.LinearAlgebra.Gram.SignedDot
 import IPRADerivations.Foundations.SignedGridProduct
-import IPRADerivations.Foundations.SignedMagnitude
+import IPRADerivations.Foundations.SignedSums
 
 /-!
 # Finite signed Gram expansion
@@ -16,7 +16,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.FiniteGramEnergy
 
 open_ipra
-open LeanProofs.IPRA.Foundations.GapDecision (zabs_sq)
+open LeanProofs.IPRA.IntOrder (zabs_sq)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

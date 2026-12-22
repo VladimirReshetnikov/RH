@@ -1,5 +1,6 @@
+import IPRADerivations.Core.OrderCertificates
 import IPRADerivations.DiophantineNumberTheory.SignedLatticeParity
-import IPRADerivations.Foundations.GapDecision
+import IPRADerivations.Core.IntOrder
 
 /-! # Bounds for squares under the two lattice parametrizations -/
 
@@ -9,7 +10,7 @@ set_option maxHeartbeats 180000
 namespace LeanProofs.IPRA.DiophantineNumberTheory.SignedLatticeBounds
 
 open_ipra
-open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_ofNat zabs_tri zabs_neg zabs_scale zabs_congr)
+open LeanProofs.IPRA.IntOrder (zabs zabs_ofNat zabs_tri zabs_neg zabs_scale zabs_congr)
 open SignedLatticeParity (column first second cover comesFrom)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

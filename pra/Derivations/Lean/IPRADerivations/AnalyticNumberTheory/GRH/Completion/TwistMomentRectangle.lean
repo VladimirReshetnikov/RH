@@ -3,7 +3,7 @@ import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Core.Fubini
 import IPRADerivations.Core.SumOrder
 import IPRADerivations.Core.SumSplit
-import IPRADerivations.Foundations.GapDecision
+import IPRADerivations.Core.IntOrder
 
 /-!
 # From convolution energy to a short rectangular character sum
@@ -19,7 +19,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistMomentRectangle
 
 open_ipra
-open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr zabs_ofNat zabs_tri)
+open LeanProofs.IPRA.IntOrder (zabs zabs_congr zabs_ofNat zabs_tri)
 open LeanProofs.IPRA.Probability.FiniteCauchySchwarz (cauchy_schwarz)
 open LeanProofs.IPRA.Probability.Variance (ad)
 

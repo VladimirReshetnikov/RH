@@ -33,7 +33,7 @@ theorem sum_energy (r l u v : PTm n) :
     Γ ⊢[PRAAx] le (normSq (axialSum r l u v)) (num 4*axialEnergy r l u v) :=
   le_trans (pair_energy (add r l) (add u v))
     (le_congr (.eqRefl _) (by unfold axialEnergy; ipra_ring)
-      (mul_le_mul_left two (add_le_add₂ (pair_energy r l) (pair_energy u v))))
+      (mul_le_mul_left two (Common.add_le_add (pair_energy r l) (pair_energy u v))))
 
 /-- The norm loss from u to v is paid by twice the absolute dot product
 of u with the actual error u-v. -/
@@ -61,7 +61,7 @@ theorem center_energy (c r l u v A E R : PTm n)
   Common.mul_cancel_le (Common.one_le_succ (num 3))
     (le_congr ((normSq_scale _ _).eqTrans (by ipra_ring)) (by ipra_ring)
       (le_trans (squared_drop p s)
-        (add_le_add₂ (sum_energy r l u v)
+        (Common.add_le_add (sum_energy r l u v)
           (mul_le_mul_left two (relative_dot p (sub p s) (num 4*A) E R
             (GaussianRelativeNormTriangle.relative_scale c A R (num 4) hc) he)))))
 

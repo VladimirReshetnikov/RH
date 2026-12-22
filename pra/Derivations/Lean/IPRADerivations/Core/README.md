@@ -77,6 +77,16 @@ Without extra rules, write `ipra_subst [f, g]`. Keep separate commands
 when the proofs need different rules or a local option applies to just
 one declaration.
 
+If simplification expands an abbreviation too early, prefix its rule with
+`↓` to try it before simplifying the arguments. In the
+[Gaussian norm](../Analysis/RationalArithmetic/Complex/GaussianL1.lean),
+`↓subst_zabs` moves the substitution through the absolute value while the
+real and imaginary parts are still visible.
+
+```lean
+ipra_subst norm1 [↓subst_zabs, ComplexLogarithmRemainder.subst_re, ComplexLogarithmRemainder.subst_im]
+```
+
 Use `Syn.subst_up_shift` to rewrite
 `Syn.subst (Syn.up σ) (Syn.shift t)` as `Syn.shift (Syn.subst σ t)`.
 This rule works for any term syntax. If the binder tactic has already
@@ -216,6 +226,12 @@ For a natural distance, [`Common.ad a b`](CommonLemmas.lean) adds the
 two truncated differences. Use `Common.ad_sq a b` to expand its square
 without splitting on the order of the endpoints. The formula
 `|a − b|² + 2ab = a² + b²` keeps both sides natural.
+The same module supplies the scalar laws `Foundations.NaturalDistance.absd_add`
+and `absd_scale_eq`. For the triangle inequality over finite sums, use
+[`absd_sum`](../Foundations/NaturalDistance.lean). For signed inputs,
+[`IntOrder.zabs`](IntOrder.lean) has the natural value `Common.ad u.pos u.neg`.
+Use `zabs_congr` to change the representation of the same integer and
+`zabs_tri` to bound the magnitude of a sum.
 
 ## Summing a pointwise identity
 

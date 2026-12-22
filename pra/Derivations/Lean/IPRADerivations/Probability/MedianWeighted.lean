@@ -1,5 +1,4 @@
 import IPRADerivations.Probability.MedianCounts
-import IPRADerivations.Geometry.HypercubeSplit
 
 /-!
 # Weighted medians: the `L¹` theorem and the mean–median bound
@@ -40,11 +39,11 @@ namespace LeanProofs.IPRA.Probability.MedianWeighted
 open_ipra
 open LeanProofs.IPRA.Algebra.CubeRootTwo (sg sg_zero sg_succ)
 open LeanProofs.IPRA.AnalyticNumberTheory.Totatives (sg_lt sg_le)
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open LeanProofs.IPRA.Probability.Expectation (Ew Wt inst2_mul' second_moment)
-open LeanProofs.IPRA.Probability.Variance (ad dvB dS Vr variance_identity)
+open LeanProofs.IPRA.Common (ad)
+open LeanProofs.IPRA.Probability.Variance (dvB dS Vr variance_identity)
 open LeanProofs.IPRA.Probability.MedianCounts
-open LeanProofs.IPRA.Geometry.HypercubeSplit (le_cancel_pos)
+open LeanProofs.IPRA.Foundations.NaturalDistance (absd_congr absd_le)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -52,22 +51,9 @@ local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk _ t)
 
 /-! ## Pointwise estimates for abstract indicators -/
 
-theorem up_below {X M : PTm n} (d : PTm n) {β ε α : PTm n} (h : Γ ⊢[PRAAx] le X M)
-    (hs : Γ ⊢[PRAAx] β + ε ≐ one) (ha : Γ ⊢[PRAAx] α ≐ zero) :
-    Γ ⊢[PRAAx] le (ad X M + d * (β + ε)) (ad X (M + d) + d * α) :=
-  MedianCounts.deviation_up_below d h hs ha
-
-theorem up_above₁ {X M : PTm n} (d : PTm n) {β ε α : PTm n} (h : Γ ⊢[PRAAx] le M X)
-    (hb : Γ ⊢[PRAAx] β ≐ zero) (he : Γ ⊢[PRAAx] ε ≐ zero) (ha : Γ ⊢[PRAAx] α ≐ one)
-    (hle : Γ ⊢[PRAAx] le X (M + d)) :
-    Γ ⊢[PRAAx] le (ad X M + d * (β + ε)) (ad X (M + d) + d * α) :=
-  MedianCounts.deviation_up_above₁ d h hb he ha hle
-
-theorem up_above₂ {X M : PTm n} (d : PTm n) {β ε α : PTm n} (h : Γ ⊢[PRAAx] le M X)
-    (hb : Γ ⊢[PRAAx] β ≐ zero) (he : Γ ⊢[PRAAx] ε ≐ zero) (ha : Γ ⊢[PRAAx] α ≐ one)
-    (hge : Γ ⊢[PRAAx] le (M + d) X) :
-    Γ ⊢[PRAAx] le (ad X M + d * (β + ε)) (ad X (M + d) + d * α) :=
-  MedianCounts.deviation_up_above₂ d h hb he ha hge
+alias up_below := MedianCounts.deviation_up_below
+alias up_above₁ := MedianCounts.deviation_up_above₁
+alias up_above₂ := MedianCounts.deviation_up_above₂
 
 /-- For `M ≤ X` with indicators `β = ε = 0`, `α = 1`:
 `|X − M| + d (β + ε) ≤ |X − (M + d)| + d α`. -/
@@ -77,22 +63,9 @@ theorem up_above {X M : PTm n} (d : PTm n) {β ε α : PTm n} (h : Γ ⊢[PRAAx]
   .orE (le_total X (M + d)) (up_above₁ d h.wk hb.wk he.wk ha.wk Prf.hyp0)
     (up_above₂ d h.wk hb.wk he.wk ha.wk Prf.hyp0)
 
-theorem down_above {X t : PTm n} (d : PTm n) {β ε α : PTm n} (h : Γ ⊢[PRAAx] le (t + d) X)
-    (hs : Γ ⊢[PRAAx] α + ε ≐ one) (hb : Γ ⊢[PRAAx] β ≐ zero) :
-    Γ ⊢[PRAAx] le (ad X (t + d) + d * (α + ε)) (ad X t + d * β) :=
-  MedianCounts.deviation_down_above d h hs hb
-
-theorem down_below₁ {X t : PTm n} (d : PTm n) {β ε α : PTm n} (h : Γ ⊢[PRAAx] le X (t + d))
-    (ha : Γ ⊢[PRAAx] α ≐ zero) (he : Γ ⊢[PRAAx] ε ≐ zero) (hb : Γ ⊢[PRAAx] β ≐ one)
-    (hle : Γ ⊢[PRAAx] le t X) :
-    Γ ⊢[PRAAx] le (ad X (t + d) + d * (α + ε)) (ad X t + d * β) :=
-  MedianCounts.deviation_down_below₁ d h ha he hb hle
-
-theorem down_below₂ {X t : PTm n} (d : PTm n) {β ε α : PTm n} (h : Γ ⊢[PRAAx] le X (t + d))
-    (ha : Γ ⊢[PRAAx] α ≐ zero) (he : Γ ⊢[PRAAx] ε ≐ zero) (hb : Γ ⊢[PRAAx] β ≐ one)
-    (hge : Γ ⊢[PRAAx] le X t) :
-    Γ ⊢[PRAAx] le (ad X (t + d) + d * (α + ε)) (ad X t + d * β) :=
-  MedianCounts.deviation_down_below₂ d h ha he hb hge
+alias down_above := MedianCounts.deviation_down_above
+alias down_below₁ := MedianCounts.deviation_down_below₁
+alias down_below₂ := MedianCounts.deviation_down_below₂
 
 /-- For `X ≤ t + d` with indicators `α = ε = 0`, `β = 1`:
 `|X − (t + d)| + d (α + ε) ≤ |X − t| + d β`. -/
@@ -109,11 +82,11 @@ theorem ptc_up (x m c d : PTm n) :
     Γ ⊢[PRAAx] le (ad (c * x) (c * m) + d * (sg (monus m x) + eqb x m))
       (ad (c * x) (c * m + d) + d * sg (monus x m)) := by
   refine .orE (lt_or_le x m) ?_ (.orE (lt_or_eq_of_le Prf.hyp0) ?_ ?_)
-  · exact up_below d (le_mul_mono (le_refl c) (le_of_lt Prf.hyp0))
+  · exact up_below d (Common.mul_le_mul (le_refl c) (le_of_lt Prf.hyp0))
       ((congrAdd (sg_lt Prf.hyp0) (eqb_zero_of_lt Prf.hyp0)).eqTrans (add_zero _)) (sg_le (le_of_lt Prf.hyp0))
-  · exact up_above d (le_mul_mono (le_refl c) (le_of_lt Prf.hyp0)) (sg_le (le_of_lt Prf.hyp0))
+  · exact up_above d (Common.mul_le_mul (le_refl c) (le_of_lt Prf.hyp0)) (sg_le (le_of_lt Prf.hyp0))
       (eqb_zero_of_gt Prf.hyp0) (sg_lt Prf.hyp0)
-  · exact up_below d (le_mul_mono (le_refl c) (le_congr Prf.hyp0 (.eqRefl _) (le_refl m)))
+  · exact up_below d (Common.mul_le_mul (le_refl c) (le_congr Prf.hyp0 (.eqRefl _) (le_refl m)))
       ((congrAdd (sg_le (le_congr (.eqRefl _) Prf.hyp0 (le_refl m))) (eqb_of_eq Prf.hyp0.eqSymm)).eqTrans
         (zero_add _))
       (sg_le (le_congr Prf.hyp0 (.eqRefl _) (le_refl m)))
@@ -121,12 +94,12 @@ theorem ptc_up (x m c d : PTm n) :
 theorem ptc_down_core {x m c t d : PTm n} (hM : Γ ⊢[PRAAx] c * m ≐ t + d) :
     Γ ⊢[PRAAx] le (ad (c * x) (t + d) + d * (sg (monus x m) + eqb x m)) (ad (c * x) t + d * sg (monus m x)) := by
   refine .orE (lt_or_le x m) ?_ (.orE (lt_or_eq_of_le Prf.hyp0) ?_ ?_)
-  · exact down_below d (le_congr (.eqRefl _) hM.wk (le_mul_mono (le_refl c) (le_of_lt Prf.hyp0)))
+  · exact down_below d (le_congr (.eqRefl _) hM.wk (Common.mul_le_mul (le_refl c) (le_of_lt Prf.hyp0)))
       (sg_le (le_of_lt Prf.hyp0)) (eqb_zero_of_lt Prf.hyp0) (sg_lt Prf.hyp0)
-  · exact down_above d (le_congr hM.wk.wk (.eqRefl _) (le_mul_mono (le_refl c) (le_of_lt Prf.hyp0)))
+  · exact down_above d (le_congr hM.wk.wk (.eqRefl _) (Common.mul_le_mul (le_refl c) (le_of_lt Prf.hyp0)))
       ((congrAdd (sg_lt Prf.hyp0) (eqb_zero_of_gt Prf.hyp0)).eqTrans (add_zero _)) (sg_le (le_of_lt Prf.hyp0))
   · exact down_above d
-      (le_congr hM.wk.wk (.eqRefl _) (le_mul_mono (le_refl c) (le_congr (.eqRefl _) Prf.hyp0 (le_refl m))))
+      (le_congr hM.wk.wk (.eqRefl _) (Common.mul_le_mul (le_refl c) (le_congr (.eqRefl _) Prf.hyp0 (le_refl m))))
       ((congrAdd (sg_le (le_congr Prf.hyp0 (.eqRefl _) (le_refl m))) (eqb_of_eq Prf.hyp0.eqSymm)).eqTrans
         (zero_add _))
       (sg_le (le_congr (.eqRefl _) Prf.hyp0 (le_refl m)))
@@ -137,53 +110,29 @@ theorem ptc_down (x m c : PTm n) {t : PTm n} (ht : Γ ⊢[PRAAx] le t (c * m)) :
     Γ ⊢[PRAAx] le (ad (c * x) (c * m) + monus (c * m) t * (sg (monus x m) + eqb x m))
       (ad (c * x) t + monus (c * m) t * sg (monus m x)) := by
   have hM := eq_add_of_le ht
-  exact le_congr (congrAdd (congrAdd (congrMonus (.eqRefl _) hM.eqSymm) (congrMonus hM.eqSymm (.eqRefl _)))
-    (.eqRefl _)) (.eqRefl _) (ptc_down_core (x := x) hM)
+  exact le_congr (congrAdd (absd_congr (.eqRefl _) hM.eqSymm) (.eqRefl _)) (.eqRefl _)
+    (ptc_down_core (x := x) hM)
 
-/-! ## Absolute differences -/
+/-! ## One-sided specializations of the distance bounds -/
 
-theorem le_add_ad₁ {a b : PTm n} (h : Γ ⊢[PRAAx] le a b) : Γ ⊢[PRAAx] le a (b + ad a b) := by
-  have f1 := natEq h; have f2 := natEq (eq_add_of_le h)
-  refine le_of_eq_add (d := monus b a + monus b a) ?_
-  ipra_lc f2 + f1
+theorem le_add_ad₁ {a b : PTm n} (h : Γ ⊢[PRAAx] le a b) : Γ ⊢[PRAAx] le a (b + ad a b) :=
+  le_trans h (le_add_right _ _)
 
-theorem le_add_ad₂ {a b : PTm n} (h : Γ ⊢[PRAAx] le b a) : Γ ⊢[PRAAx] le a (b + ad a b) := by
-  have f1 := natEq h; have f2 := natEq (eq_add_of_le h)
-  refine le_of_eq_add (d := zero) ?_
-  ipra_lc f1 - f2
-
-theorem le_add_ad (a b : PTm n) : Γ ⊢[PRAAx] le a (b + ad a b) :=
-  .orE (le_total a b) (le_add_ad₁ Prf.hyp0) (le_add_ad₂ Prf.hyp0)
+theorem le_add_ad₂ {a b : PTm n} (h : Γ ⊢[PRAAx] le b a) : Γ ⊢[PRAAx] le a (b + ad a b) :=
+  le_of_eq_add (d := zero) (by ipra_lc natEq h - natEq (eq_add_of_le h))
 
 theorem ad_le_of₁ {a b c : PTm n} (h : Γ ⊢[PRAAx] le a b) (h2 : Γ ⊢[PRAAx] le b (a + c)) :
     Γ ⊢[PRAAx] le (ad a b) c :=
-  le_congr ((congrAdd h (.eqRefl _)).eqTrans (zero_add _)).eqSymm (.eqRefl _)
-    (Order.monus_le_of_le_add h2)
+  absd_le (le_trans h (le_add_right _ _)) h2
 
 theorem ad_le_of₂ {a b c : PTm n} (h : Γ ⊢[PRAAx] le b a) (h1 : Γ ⊢[PRAAx] le a (b + c)) :
     Γ ⊢[PRAAx] le (ad a b) c :=
-  le_congr ((congrAdd (.eqRefl _) h).eqTrans (add_zero _)).eqSymm (.eqRefl _)
-    (Order.monus_le_of_le_add h1)
+  absd_le h1 (le_trans h (le_add_right _ _))
 
-theorem ad_le_of {a b c : PTm n} (h1 : Γ ⊢[PRAAx] le a (b + c)) (h2 : Γ ⊢[PRAAx] le b (a + c)) :
-    Γ ⊢[PRAAx] le (ad a b) c :=
-  .orE (le_total a b) (ad_le_of₁ Prf.hyp0 h2.wk) (ad_le_of₂ Prf.hyp0 h1.wk)
-
-/-- `|(u + u′) − (v + v′)| ≤ |u − v| + |u′ − v′|`. -/
-theorem ad_add_le (u u' v v' : PTm n) : Γ ⊢[PRAAx] le (ad (u + u') (v + v')) (ad u v + ad u' v') := by
-  refine ad_le_of ?_ ?_
-  · exact le_congr (.eqRefl _) (by ipra_ring) (add_le_add₂ (le_add_ad u v) (le_add_ad u' v'))
-  · exact le_congr (.eqRefl _) (by ipra_ring) (add_le_add₂ (le_add_ad v u) (le_add_ad v' u'))
-
-theorem ad_mul_of_le (c : PTm n) {a b : PTm n} (h : Γ ⊢[PRAAx] le a b) :
-    Γ ⊢[PRAAx] ad (c * a) (c * b) ≐ c * ad a b := by
-  have hc := le_mul_mono (le_refl c) h
-  ipra_lc natEq hc - natEq (eq_add_of_le hc) + 𝔞 c * natEq (eq_add_of_le h) - 𝔞 c * natEq h
-
-/-- `|c a − c b| = c |a − b|`. -/
-theorem ad_mul (c a b : PTm n) : Γ ⊢[PRAAx] ad (c * a) (c * b) ≐ c * ad a b := by
-  refine .orE (le_total a b) (ad_mul_of_le c Prf.hyp0) ?_
-  exact (add_comm _ _).eqTrans ((ad_mul_of_le c Prf.hyp0).eqTrans (congrMul (.eqRefl _) (add_comm _ _)))
+/-- The original ordered specialization. The general identity is `ad_mul`. -/
+theorem ad_mul_of_le (c : PTm n) {a b : PTm n} :
+    (h : Γ ⊢[PRAAx] le a b) → Γ ⊢[PRAAx] ad (c * a) (c * b) ≐ c * ad a b :=
+  fun _ => ad_mul c a b
 
 /-! ## Weighted counts -/
 
@@ -265,7 +214,7 @@ theorem dw_pt (i c T p : PTm n) :
   have hB : Γ ⊢[PRAAx] fstT (sndT (pairT c (pairT T p))) ≐ T := (snd_pair _ _).fstE
   have hx : Γ ⊢[PRAAx] sndT (sndT (pairT c (pairT T p))) ≐ p := (snd_pair _ _).sndE
   have ht := congrMul hA (congrInst2 X (.eqRefl i) hx)
-  exact congrMul (congrInst2 w (.eqRefl i) hx) (congrAdd (congrMonus ht hB) (congrMonus hB ht))
+  exact congrMul (congrInst2 w (.eqRefl i) hx) (absd_congr ht hB)
 
 theorem congrDw (N c p : PTm n) {T T' : PTm n} (h : Γ ⊢[PRAAx] T ≐ T') : Γ ⊢[PRAAx] Dw w X N c T p ≐ Dw w X N c T' p :=
   congrAp2 (sumF (wY w * Yb X)) (.eqRefl _) (LeanProofs.IPRA.congrPairT (.eqRefl _)
@@ -292,7 +241,7 @@ theorem upW_step {N m d c p : PTm n}
   have sD' := natEq (sum_succ' (Γ := Γ) (wY w * Yb X) N (pairT c (pairT (c * m + d) p)))
   have dv := natEq (dw_pt (Γ := Γ) w X N c (c * m) p); have dv' := natEq (dw_pt (Γ := Γ) w X N c (c * m + d) p)
   have bp := natEq (wb_pt (Γ := Γ) w X N m p); have ep := natEq (we_pt (Γ := Γ) w X N m p)
-  refine le_congr ?_ ?_ (add_le_add₂ ih (le_mul_mono (le_refl (inst2 w N p)) (ptc_up (inst2 X N p) m c d)))
+  refine le_congr ?_ ?_ (add_le_add₂ ih (Common.mul_le_mul (le_refl (inst2 w N p)) (ptc_up (inst2 X N p) m c d)))
   · ipra_lc -sD - 𝔞 d * natEq (sum_succ' (Γ := Γ) (wL w * belowB X) N (pairT m p)) -
       𝔞 d * natEq (sum_succ' (Γ := Γ) (wL w * equalB X) N (pairT m p)) - dv - 𝔞 d * bp - 𝔞 d * ep
   · ipra_lc -sD' - 𝔞 d * natEq (sum_succ' (Γ := Γ) (wL w * aboveB X) N (pairT m p)) - dv' -
@@ -339,7 +288,7 @@ theorem downW_step {N m t c p : PTm n} (ht : Γ ⊢[PRAAx] le t (c * m))
   have sD' := natEq (sum_succ' (Γ := Γ) (wY w * Yb X) N (pairT c (pairT t p)))
   have dv := natEq (dw_pt (Γ := Γ) w X N c (c * m) p); have dv' := natEq (dw_pt (Γ := Γ) w X N c t p)
   have bp := natEq (wb_pt (Γ := Γ) w X N m p); have ep := natEq (we_pt (Γ := Γ) w X N m p)
-  refine le_congr ?_ ?_ (add_le_add₂ ih (le_mul_mono (le_refl (inst2 w N p)) (ptc_down (inst2 X N p) m c ht)))
+  refine le_congr ?_ ?_ (add_le_add₂ ih (Common.mul_le_mul (le_refl (inst2 w N p)) (ptc_down (inst2 X N p) m c ht)))
   · ipra_lc -sD - 𝔞 (monus (c * m) t) * natEq (sum_succ' (Γ := Γ) (wL w * aboveB X) N (pairT m p)) -
       𝔞 (monus (c * m) t) * natEq (sum_succ' (Γ := Γ) (wL w * equalB X) N (pairT m p)) - dv -
       𝔞 (monus (c * m) t) * natEq (wa_pt (Γ := Γ) w X N m p) - 𝔞 (monus (c * m) t) * ep
@@ -403,10 +352,7 @@ theorem tri_base (c T p : PTm n) :
     Γ ⊢[PRAAx] le (ad (c * Ew w X zero p) (T * Wt w zero p)) (Dw w X zero c T p) := by
   have z₁ : Γ ⊢[PRAAx] c * Ew w X zero p ≐ zero := (congrMul (.eqRefl _) (sum_zero _ _)).eqTrans (mul_zero _)
   have z₂ : Γ ⊢[PRAAx] T * Wt w zero p ≐ zero := (congrMul (.eqRefl _) (sum_zero _ _)).eqTrans (mul_zero _)
-  have z : Γ ⊢[PRAAx] ad (c * Ew w X zero p) (T * Wt w zero p) ≐ zero :=
-    (congrAdd ((congrMonus z₁ z₂).eqTrans (zero_monus _)) ((congrMonus z₂ z₁).eqTrans (zero_monus _))).eqTrans
-      (add_zero _)
-  exact le_congr z.eqSymm (.eqRefl _) (zero_le _)
+  exact absd_le (Common.le_of_eq_zero z₁) (Common.le_of_eq_zero z₂)
 
 theorem tri_step {N c T p : PTm n}
     (ih : Γ ⊢[PRAAx] le (ad (c * Ew w X N p) (T * Wt w N p)) (Dw w X N c T p)) :
@@ -418,7 +364,7 @@ theorem tri_step {N c T p : PTm n}
     ipra_lc 𝔞 c * sS'
   have c2 : Γ ⊢[PRAAx] T * Wt w (succ N) p ≐ T * Wt w N p + inst2 w N p * T := by
     ipra_lc 𝔞 T * sW
-  have hA := congrAdd (congrMonus c1 c2) (congrMonus c2 c1)
+  have hA := absd_congr c1 c2
   have DE : Γ ⊢[PRAAx] Dw w X (succ N) c T p ≐ Dw w X N c T p + inst2 w N p * ad (c * inst2 X N p) T :=
     (sum_succ' _ _ _).eqTrans (congrAdd (.eqRefl _) (dw_pt w X N c T p))
   refine le_congr hA.eqSymm DE.eqSymm (le_trans (ad_add_le _ _ _ _) (add_le_add₂ ih ?_))
@@ -458,19 +404,19 @@ theorem mean_median {N m p : PTm n} (hm : Γ ⊢[PRAAx] isMedW w X N m p)
   have t1 := sum_triangle (Γ := Γ) w X N (Wt w N p) (Wt w N p * m) p
   have adm : Γ ⊢[PRAAx] ad (Wt w N p * Ew w X N p) (Wt w N p * m * Wt w N p) ≐
       Wt w N p * ad (Ew w X N p) (Wt w N p * m) :=
-    (congrAdd (congrMonus (.eqRefl _) (mul_comm _ _)) (congrMonus (mul_comm _ _) (.eqRefl _))).eqTrans (ad_mul _ _ _)
+    (absd_congr (.eqRefl _) (mul_comm _ _)).eqTrans (ad_mul _ _ _)
   have e1 := le_trans (le_congr adm (.eqRefl _) t1) (weighted_l1 w X hm (Wt w N p) (Ew w X N p))
   have cs := second_moment (Γ := Γ) (wY w) (Yb X) N (pairT (Wt w N p) (pairT (Ew w X N p) p))
   have cs' : Γ ⊢[PRAAx] le (Dw w X N (Wt w N p) (Ew w X N p) p * Dw w X N (Wt w N p) (Ew w X N p) p)
       (Vr w X N p * Wt w N p) :=
     le_congr (.eqRefl _) (congrMul (.eqRefl _) (wt_wY w N _ _ p)) cs
-  have c := le_trans (le_mul_mono e1 e1) cs'
+  have c := le_trans (Common.mul_le_mul e1 e1) cs'
   have big : Γ ⊢[PRAAx] le (Wt w N p * (Wt w N p * (ad (Ew w X N p) (Wt w N p * m) * ad (Ew w X N p) (Wt w N p * m) +
       Ew w X N p * Ew w X N p))) (Wt w N p * (Wt w N p * (Wt w N p * Ew w (X * X) N p))) := by
     refine le_of_eq_add (d := monus (Vr w X N p * Wt w N p)
       (Wt w N p * ad (Ew w X N p) (Wt w N p * m) * (Wt w N p * ad (Ew w X N p) (Wt w N p * m)))) ?_
     ipra_lc natEq (eq_add_of_le c) - 𝔞 (Wt w N p) * natEq (variance_identity (Γ := Γ) w X N p)
-  exact le_cancel_pos hW (le_cancel_pos hW big)
+  exact mul_le_cancel_at hW (mul_le_cancel_at hW big)
 
 end Weighted
 

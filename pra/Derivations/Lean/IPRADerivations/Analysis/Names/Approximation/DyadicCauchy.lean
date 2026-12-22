@@ -1,4 +1,4 @@
-import IPRADerivations.Foundations.GapDecision
+import IPRADerivations.Core.IntOrder
 import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Core.OrderCertificates
 
@@ -20,8 +20,7 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.DyadicCauchy
 
 open_ipra
-open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr zabs_tri subst_zabs)
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
+open LeanProofs.IPRA.IntOrder (zabs zabs_congr zabs_tri subst_zabs)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -49,7 +48,7 @@ private theorem value_congr (p q : PR 2) (x : PTm n) {a b : PTm n} (h : Γ ⊢[P
 
 private theorem abs_scale (c : PTm n) (u : ZT n) :
     Γ ⊢[PRAAx] zabs (ZT.ofNat c * u) ≐ c * zabs u :=
-  Foundations.GapDecision.zabs_scale c u
+  IntOrder.zabs_scale c u
 
 private theorem difference_zero (p q : PR 2) (N x : PTm n) :
     Γ ⊢[PRAAx] zabs (difference p q N zero x) ≐ zero := by

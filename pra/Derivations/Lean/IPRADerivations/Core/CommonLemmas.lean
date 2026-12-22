@@ -15,6 +15,8 @@ proved once here, in the namespace `LeanProofs.IPRA.Common`, and the module-loca
   `mul_le_mul`, cancellation `mul_cancel_le`, `mul_cancel_eq`, `two_mul_cancel`, and `le_of_sq_le`, `eq_of_sq_eq`, `lt_of_sq_lt`;
 * truncated subtraction: `monus_le_self`, `monus_of_eq`, `monus_succ_of_le`, `monus_monus_of_le`,
   `add_eq_zero_left`, `add_eq_zero_right`, `monus_one_of_zero`, absolute difference `ad` and its square `ad_sq`;
+* `Foundations.NaturalDistance` supplies the scalar bounds, triangle inequality, translation
+  and scaling laws for `ad`. The sum estimates are in `Foundations/NaturalDistance`.
 * congruences: `congrPairT`, `congrEqb`, `congrSg`;
 * the equality test and the signum: `eqb_zero_or_one`, `eqb_le_one`, `eq_of_eqb`, `sg_le_one`,
   `sg_zero_or_one`, `sg_of_one_le`;
@@ -259,6 +261,8 @@ theorem monus_succ_lt (a b : PTm n) (h : Γ ⊢[PRAAx] lt b a) : Γ ⊢[PRAAx] l
 theorem le_add_monus (a b : PTm n) : Γ ⊢[PRAAx] le a (b + monus a b) :=
   le_of_eq_add (d := monus b a) (by ipra_lc natEq (monus_max (Γ := Γ) a b))
 
+/-! ## Natural distance -/
+
 /-- The natural distance between two terms. -/
 abbrev ad (a b : PTm n) : PTm n := monus a b + monus b a
 
@@ -274,3 +278,94 @@ end LeanProofs.IPRA.Common
 namespace LeanProofs.IPRA.Probability.Variance
 export LeanProofs.IPRA.Common (ad ad_sq)
 end LeanProofs.IPRA.Probability.Variance
+
+namespace LeanProofs.IPRA.Foundations.NaturalDistance
+
+open_ipra
+
+set_option autoImplicit false
+
+variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+/-- `|a − b| = (a ∸ b) + (b ∸ a)`. -/
+abbrev absd (a b : PTm n) : PTm n := Common.ad a b
+
+theorem absd_le {a b c : PTm n} (h₁ : Γ ⊢[PRAAx] le a (b + c)) (h₂ : Γ ⊢[PRAAx] le b (a + c)) :
+    Γ ⊢[PRAAx] le (absd a b) c := by
+  refine .orE (le_total a b) ?_ ?_
+  · exact le_congr ((congrAdd Prf.hyp0 (.eqRefl _)).eqTrans (zero_add _)).eqSymm (.eqRefl _)
+      (Order.monus_le_of_le_add h₂.wk)
+  · exact le_congr ((congrAdd (.eqRefl _) Prf.hyp0).eqTrans (add_zero _)).eqSymm (.eqRefl _)
+      (Order.monus_le_of_le_add h₁.wk)
+
+theorem le_absd_l (a b : PTm n) : Γ ⊢[PRAAx] le a (b + absd a b) :=
+  le_trans (Common.le_add_monus a b)
+    (le_congr (.eqRefl _) (add_assoc _ _ _) (le_add_right _ _))
+
+theorem le_absd_r (a b : PTm n) : Γ ⊢[PRAAx] le b (a + absd a b) :=
+  le_congr (.eqRefl _) (congrAdd (.eqRefl _) (add_comm _ _)) (le_absd_l b a)
+
+theorem absd_symm (a b : PTm n) : Γ ⊢[PRAAx] absd a b ≐ absd b a := add_comm _ _
+
+theorem absd_congr {a a' b b' : PTm n} (ha : Γ ⊢[PRAAx] a ≐ a') (hb : Γ ⊢[PRAAx] b ≐ b') :
+    Γ ⊢[PRAAx] absd a b ≐ absd a' b' :=
+  congrAdd (congrMonus ha hb) (congrMonus hb ha)
+
+theorem absd_triangle (a b c : PTm n) : Γ ⊢[PRAAx] le (absd a c) (absd a b + absd b c) := by
+  refine absd_le (le_trans (le_absd_l a b) ?_) (le_trans (le_absd_r b c) ?_)
+  · exact le_congr (.eqRefl _) ((add_right_comm _ _ _).eqTrans (add_assoc _ _ _))
+      (add_le_add_right _ (le_absd_l b c))
+  · exact le_congr (.eqRefl _) (add_assoc _ _ _) (add_le_add_right _ (le_absd_r a b))
+
+/-- Adding the same term to both arguments preserves the distance. -/
+theorem absd_shift_eq (a b e : PTm n) : Γ ⊢[PRAAx] absd (a + e) (b + e) ≐ absd a b :=
+  congrAdd (monus_add_add a b e) (monus_add_add b a e)
+
+theorem absd_add (a b c d : PTm n) : Γ ⊢[PRAAx] le (absd (a + b) (c + d)) (absd a c + absd b d) :=
+  le_congr (.eqRefl _)
+    (congrAdd (absd_shift_eq a c b) ((absd_congr (add_comm _ _) (add_comm _ _)).eqTrans (absd_shift_eq b d c)))
+    (absd_triangle (a + b) (c + b) (c + d))
+
+theorem absd_shift (a b e : PTm n) : Γ ⊢[PRAAx] le (absd (a + e) (b + e)) (absd a b) :=
+  le_congr (absd_shift_eq a b e).eqSymm (.eqRefl _) (le_refl _)
+
+private theorem scaled_monus (k a b : PTm n) : Γ ⊢[PRAAx] monus (k * a) (k * b) ≐ k * monus a b := by
+  refine .orE (le_total a b) ?_ ?_
+  · exact (mul_le_mul_left k Prf.hyp0).eqTrans (mul_eq_zero_of_right Prf.hyp0).eqSymm
+  · have h : le b a :: Γ ⊢[PRAAx] le b a := Prf.hyp0
+    exact Common.monus_of_eq ((congrMul (.eqRefl _) (eq_add_of_le h)).eqTrans (mul_add _ _ _))
+
+/-- Scaling both arguments scales their distance. -/
+theorem absd_scale_eq (k a b : PTm n) : Γ ⊢[PRAAx] absd (k * a) (k * b) ≐ k * absd a b :=
+  (congrAdd (scaled_monus k a b) (scaled_monus k b a)).eqTrans (mul_add _ _ _).eqSymm
+
+theorem absd_scale (k a b : PTm n) : Γ ⊢[PRAAx] le (absd (k * a) (k * b)) (k * absd a b) :=
+  le_congr (.eqRefl _) (absd_scale_eq k a b) (le_refl _)
+
+theorem scale_absd (k a b : PTm n) : Γ ⊢[PRAAx] le (k * absd a b) (absd (k * a) (k * b)) :=
+  le_congr (absd_scale_eq k a b) (.eqRefl _) (le_refl _)
+
+end LeanProofs.IPRA.Foundations.NaturalDistance
+
+-- Preserve the original scalar API for clients of the weighted median estimates.
+namespace LeanProofs.IPRA.Probability.MedianWeighted
+
+open_ipra
+open LeanProofs.IPRA.Common (ad)
+open LeanProofs.IPRA.Foundations.NaturalDistance (le_absd_l absd_le absd_add absd_scale_eq)
+
+variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+theorem le_add_ad (a b : PTm n) : Γ ⊢[PRAAx] le a (b + ad a b) := le_absd_l a b
+
+theorem ad_le_of {a b c : PTm n} (h1 : Γ ⊢[PRAAx] le a (b + c)) (h2 : Γ ⊢[PRAAx] le b (a + c)) :
+    Γ ⊢[PRAAx] le (ad a b) c :=
+  absd_le h1 h2
+
+theorem ad_add_le (u u' v v' : PTm n) : Γ ⊢[PRAAx] le (ad (u + u') (v + v')) (ad u v + ad u' v') :=
+  absd_add u u' v v'
+
+theorem ad_mul (c a b : PTm n) : Γ ⊢[PRAAx] ad (c * a) (c * b) ≐ c * ad a b :=
+  absd_scale_eq c a b
+
+end LeanProofs.IPRA.Probability.MedianWeighted

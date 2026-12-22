@@ -1,4 +1,4 @@
-import IPRADerivations.Foundations.GapDecision
+import IPRADerivations.Core.IntOrder
 
 /-!
 # Rational coherence from finite adjacent-error sums
@@ -20,9 +20,8 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.RationalSummableTails
 
 open_ipra
-open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr zabs_tri subst_zabs)
+open LeanProofs.IPRA.IntOrder (zabs zabs_congr zabs_tri subst_zabs)
 open LeanProofs.IPRA.Probability.MedianWeighted (ad_mul)
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -134,12 +133,12 @@ theorem sumDen_positive (e f : PR 2) (N r x : PTm n)
     · have shifted : Γ.map Fm.shift ⊢[PRAAx] positive f (Syn.shift x) := by
         simpa only [Fm.shift, subst_positive, Syn.shift] using hf.shift
       exact le_congr (one_mul one) (sumDen_succ e f _ _ _).eqSymm
-        (le_mul_mono Prf.hyp0 (positive_at shifted (Syn.shift N + var 0)).wk)
+        (Common.mul_le_mul Prf.hyp0 (positive_at shifted (Syn.shift N + var 0)).wk)
   ipra_simpa_inst [subst_le, subst_one, subst_sumDen] using Prf.allE r hall
 
 private theorem abs_scale (c : PTm n) (u : ZT n) :
     Γ ⊢[PRAAx] zabs (ZT.ofNat c * u) ≐ c * zabs u :=
-  Foundations.GapDecision.zabs_scale c u
+  IntOrder.zabs_scale c u
 
 /-- The denominator-cleared triangle inequality for three rational samples. -/
 theorem cross_triangle (a b c : ZT n) (da db dc : PTm n) :
@@ -171,7 +170,7 @@ theorem rational_step (a b c : ZT n) (da db dc E D e f : PTm n)
   have combined : Γ ⊢[PRAAx]
       le (db * ((D * f) * zabs (cross a c da dc)))
         (db * ((E * f + e * D) * da * dc)) :=
-    le_trans triangle (le_congr (.eqRefl _) (by ipra_ring) (add_le_add₂ old next))
+    le_trans triangle (le_congr (.eqRefl _) (by ipra_ring) (Common.add_le_add old next))
   exact cancel_positive hdb combined
 
 private theorem value_congr (p q : PR 2) (x : PTm n) {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) :

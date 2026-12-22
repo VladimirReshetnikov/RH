@@ -1,4 +1,3 @@
-import IPRADerivations.Foundations.GapDecision
 import IPRADerivations.Foundations.SignedFloor
 import IPRADerivations.Foundations.SignedPriceAccounting
 import IPRADerivations.Foundations.SignedSumLemmas
@@ -52,7 +51,7 @@ namespace LeanProofs.IPRA.Foundations.SignedNetBudget
 
 open_ipra
 open LeanProofs.IPRA (one two)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs)
+open LeanProofs.IPRA.IntOrder (zabs)
 open LeanProofs.IPRA.Foundations.SignedFloor (zfloor zrem zceil zfloor_bounds le_zfloor
   zfloor_unique zceil_bounds zfloor_sub_split_gap zfloor_sub_split_gap_one)
 open LeanProofs.IPRA.Foundations.SignedPriceAccounting (zlt zle_or_zlt zle_congr)

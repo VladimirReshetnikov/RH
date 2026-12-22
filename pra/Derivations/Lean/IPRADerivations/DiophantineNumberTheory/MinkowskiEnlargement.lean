@@ -1,5 +1,5 @@
 import IPRADerivations.Foundations.FiniteQueryDemand
-import IPRADerivations.Foundations.GapDecision
+import IPRADerivations.Core.IntOrder
 import IPRADerivations.Foundations.SequenceComposition
 import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Core.OrderCertificates
@@ -39,7 +39,7 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open LeanProofs.IPRA.Foundations.FiniteQueryDemand
   (finiteMaximum finiteMaximum_at finiteMaximum_zero finiteMaximum_succ subst_finiteMaximum)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs subst_zabs)
+open LeanProofs.IPRA.IntOrder (zabs subst_zabs)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -142,7 +142,7 @@ theorem integer_rounding {v b M : PTm n} (hb : Γ ⊢[PRAAx] le b M)
 
 theorem original_to_enlarged (v b M : PTm n) (h : Γ ⊢[PRAAx] le v b) :
     Γ ⊢[PRAAx] le (succ M * v) (succ (succ M) * b) :=
-  le_mul_mono (le_succ_self (succ M)) h
+  Common.mul_le_mul (le_succ_self (succ M)) h
 
 def member (dimension facets point : PTm n) : Fm PTm n :=
   .all (lt (var 0) (length (Syn.shift facets)) ⟶

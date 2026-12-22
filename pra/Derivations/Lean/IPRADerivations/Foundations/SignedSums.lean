@@ -16,6 +16,8 @@ commutative-ring computation followed by `ZT.derive` or an order certificate of 
 
 * `mixB`, `mix_at`, `sum_mix`: `Σ_{i<N} (f(i, x) + g(i, y)) = Σ_{i<N} f(i, x) + Σ_{i<N} g(i, y)` for two natural
   bodies with separate parameters;
+* `ZB.absSquare_at` evaluates a squared magnitude. `ZB.absSquare_of_toZ_eq` lets the signed
+  value be presented by a different pair of natural terms.
 * `ZB.toZ_val_add`, `ZB.toZ_val_neg`, `ZB.toZ_val_step` and `ZB.toZ_val_congr` evaluate one summand.
 * `ZB.toZ_sum_step` telescopes forward differences. `ZB.toZ_sum_drop` gives the reverse difference.
 * `ZB.val`, `ZB.sum`, `ZB.toZ_sum_zero`, `ZB.toZ_sum_succ`: the recursion of the signed sum;
@@ -73,6 +75,25 @@ namespace ZB
 
 /-- The value `b(i, x)`. -/
 def val (b : ZB) (i x : PTm n) : ZT n := ⟨inst2 b.pos i x, inst2 b.neg i x⟩
+
+open LeanProofs.IPRA.IntOrder (zabs subst_zabs zabs_congr)
+
+/-- A natural-valued body for the squared magnitudes of a signed input. -/
+abbrev absSquare (f : ZB) : PTm 2 :=
+  let u := zabs (⟨f.pos, f.neg⟩ : ZT 2)
+  u * u
+
+theorem absSquare_at (f : ZB) (i x : PTm n) :
+    inst2 f.absSquare i x = zabs (f.val i x) * zabs (f.val i x) := by
+  simp only [absSquare, inst2, PTm.subst_mul, subst_zabs, ZT.subst, ZB.val]
+
+/-- Read a squared magnitude using only equality of the signed values. -/
+theorem absSquare_of_toZ_eq {f : ZB} {i x : PTm n} {u : ZT n}
+    (h : ZT.toZ Γ (f.val i x) = ZT.toZ Γ u) :
+    Γ ⊢[PRAAx] inst2 f.absSquare i x ≐ zabs u * zabs u := by
+  rw [absSquare_at]
+  have e := zabs_congr h
+  exact congrMul e e
 
 /-- The bounded sum `Σ_{i<N} b(i, x)`. -/
 def sum (b : ZB) (N x : PTm n) : ZT n := ⟨ap2 (sumF b.pos) N x, ap2 (sumF b.neg) N x⟩

@@ -25,7 +25,6 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.ComplexLogarithmName
 
 open_ipra
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open LeanProofs.IPRA.Analysis.LogarithmRemainder (denominator denominator_positive)
 open LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder
   (re im add mul scale normSq bounded series bounded_scale bounded_add bounded_neg
@@ -88,12 +87,12 @@ def finiteDenominator (N L : PTm n) : PTm n := baseDenominator N * denominator N
 theorem base_positive (N : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
     Γ ⊢[PRAAx] le one (baseDenominator N) := by
   have square : Γ ⊢[PRAAx] le one (N * N) :=
-    le_congr (one_mul one) (.eqRefl _) (le_mul_mono hN hN)
+    le_congr (one_mul one) (.eqRefl _) (Common.mul_le_mul hN hN)
   exact le_trans square (le_of_eq_add (d := N * N) (by unfold baseDenominator; ipra_ring))
 
 theorem finite_positive (N L : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
     Γ ⊢[PRAAx] le one (finiteDenominator N L) :=
-  le_congr (one_mul one) (.eqRefl _) (le_mul_mono (base_positive N hN) (denominator_positive N L hN))
+  le_congr (one_mul one) (.eqRefl _) (Common.mul_le_mul (base_positive N hN) (denominator_positive N L hN))
 
 theorem base_re (z N : PTm n) :
     Γ ⊢[PRAAx] ZT.eq (re (baseNumerator z N))

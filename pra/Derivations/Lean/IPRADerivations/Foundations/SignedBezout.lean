@@ -1,7 +1,7 @@
 import IPRADerivations.Core.EuclidLemma
 import IPRADerivations.Core.LogicTactics
 import IPRADerivations.Foundations.ChineseRemainder
-import IPRADerivations.Foundations.GapDecision
+import IPRADerivations.Core.IntOrder
 import IPRADerivations.Foundations.GcdSubstitution
 
 /-! # A signed Bézout step with a positive first entry
@@ -15,7 +15,7 @@ set_option maxHeartbeats 600000
 namespace LeanProofs.IPRA.Foundations.SignedBezout
 
 open_ipra
-open GapDecision (zabs subst_zabs)
+open LeanProofs.IPRA.IntOrder (zabs subst_zabs)
 open GcdSubstitution (subst_gcd)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -51,20 +51,14 @@ theorem signed_abs (b : ZT n) :
     Γ ⊢[PRAAx] ZT.eq (sign b * ZT.ofNat (zabs b)) b := by
   unfold sign
   ipra_rcases eq_or_ne (monus b.neg b.pos) zero as e | e
-  · have h := eq_add_of_le e
-    apply ZT.derive
-    rw [ZT.toZ_mul,orient_eq e,ZT.toZ_ofNat]
-    simp only [zabs,Probability.Variance.ad,ZT.toZ,Q.mk_add,Q.sound e,Q.mk_zero,map_zero,map_add,
-      Q.sound h]
-    ring
+  · apply ZT.derive
+    rw [ZT.toZ_mul, orient_eq e, ZT.toZ_ofNat]
+    ipra_lc [zabs, Common.ad, ZT.toZ] natEq e - natEq (eq_add_of_le e)
   · have h : _ ⊢[PRAAx] le b.pos b.neg :=
       .orE (le_total b.pos b.neg) Prf.hyp0 (.botE _ (e.wk.impE Prf.hyp0))
-    have t := eq_add_of_le h
     apply ZT.derive
-    rw [ZT.toZ_mul,orient_ne e,ZT.toZ_ofNat]
-    simp only [zabs,Probability.Variance.ad,ZT.toZ,Q.mk_add,Q.sound h,Q.mk_zero,map_zero,map_add,
-      Q.sound t]
-    ring
+    rw [ZT.toZ_mul, orient_ne e, ZT.toZ_ofNat]
+    ipra_lc [zabs, Common.ad, ZT.toZ] natEq (eq_add_of_le h) - natEq h
 
 private abbrev s (a d : PTm n) := Bezout.cur one zero (succ d) a d
 private abbrev t (a d : PTm n) := Bezout.cur zero one (succ d) a d

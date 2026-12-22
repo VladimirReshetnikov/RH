@@ -1,5 +1,5 @@
 import IPRADerivations.DiophantineNumberTheory.SignedQuotients
-import IPRADerivations.Foundations.GapDecision
+import IPRADerivations.Core.IntOrder
 
 /-!
 # Enumerating integers around a signed quotient
@@ -14,7 +14,7 @@ namespace LeanProofs.IPRA.DiophantineNumberTheory.SignedQuotientOffsets
 
 open_ipra
 open SignedEuclidean (quotient subst_quotient)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_ofNat zabs_neg zabs_congr zabs_tri)
+open LeanProofs.IPRA.IntOrder (zabs zabs_ofNat zabs_neg zabs_congr zabs_tri)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

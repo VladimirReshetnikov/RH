@@ -1,5 +1,4 @@
 import IPRADerivations.Core.LogicTactics
-import IPRADerivations.Foundations.GapDecision
 import IPRADerivations.Foundations.BoundedInductTactic
 import IPRADerivations.Analysis.RationalArithmetic.Distances.Scalar.RationalSupMetric
 import IPRADerivations.Core.OrderTactics
@@ -17,7 +16,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith.Tern
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr zabs_scale zabs_tri zabs_neg subst_zabs)
+open LeanProofs.IPRA.IntOrder (zabs zabs_congr zabs_scale zabs_tri zabs_neg subst_zabs)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm)
 open RationalSupMetric (numeratorOf subst_numeratorOf)
 

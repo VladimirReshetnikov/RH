@@ -1,5 +1,5 @@
 import IPRADerivations.Foundations.FiniteHausdorff
-import IPRADerivations.Foundations.GapDecision
+import IPRADerivations.Core.IntOrder
 import IPRADerivations.Probability.TowerCommonDen
 
 /-!
@@ -30,7 +30,7 @@ open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
 open LeanProofs.IPRA.Foundations.FiniteQueryDemand
   (finiteMaximum finiteMaximum_at subst_finiteMaximum)
 open LeanProofs.IPRA.Foundations.FiniteHausdorff (maximum_bound sum_mono)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr zabs_tri zabs_neg subst_zabs)
+open LeanProofs.IPRA.IntOrder (zabs zabs_congr zabs_tri zabs_neg subst_zabs)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
