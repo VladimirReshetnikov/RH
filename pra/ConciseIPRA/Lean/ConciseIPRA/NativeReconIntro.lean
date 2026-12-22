@@ -65,25 +65,16 @@ theorem occ_shift_zero (u : Tm n) : occ 0 (Syn.shift u) = false := by
 /-- Replacing `S(var z)` in a term in which `z` does not occur only renames. -/
 theorem rpl_succ_not_occ (u : Tm n) : ∀ {m : ℕ} {z : Fin n} (v : Tm m) (ρ : Fin n → Tm m),
     occ z u = false → rpl (succ (Syn.var z)) v ρ u = Syn.subst ρ u := by
-  induction u with
-  | var j => intro m z v ρ _; simp only [rpl]; rw [if_neg (by intro e; cases e)]; rfl
-  | zero => intro m z v ρ _; simp only [rpl]; rw [if_neg (by intro e; cases e)]; rfl
+  induction u with intro m z v ρ hz
+  | var j => change rpl _ v ρ (Tm.var j) = ρ j; simp [rpl]
+  | zero => simp [rpl]
   | succ a ih =>
-    intro m z v ρ hz
-    simp only [rpl]
-    rw [if_neg (by
-      intro e
-      have e' := Tm.succ.inj e
-      subst e'
-      change occ z (Tm.var z) = false at hz
-      simp [occ] at hz), ih v ρ hz]
-    rfl
+    change occ z a = false at hz
+    have hne : a ≠ Syn.var z := by intro e; rw [e] at hz; simp at hz
+    simp [rpl, hne, ih v ρ hz]
   | iter c a h ihc iha ihh =>
-    intro m z v ρ hz
     simp only [occ, Bool.or_eq_false_iff] at hz
-    simp only [rpl]
-    rw [if_neg (by intro e; cases e), ihc v ρ hz.1.1, iha v ρ hz.1.2]
-    rw [Tm.subst_iter]
+    simp only [rpl, reduceCtorEq, ite_false, ihc v ρ hz.1.1, iha v ρ hz.1.2, Tm.subst_iter]
     congr 1
     exact ihh (Syn.shift v) (Syn.up ρ) hz.2
 
@@ -116,8 +107,7 @@ theorem rpl_subst_succ (h : Tm k) : ∀ {n m : ℕ} {z : Fin n} {S : Tm m} {ρ :
     · rw [e₂]; exact rpl_succ_not_occ _ S ρ e₁
   | zero =>
     intro n m z S ρ σm σs _
-    show rpl _ S ρ Tm.zero = Tm.zero
-    simp only [rpl]; rw [if_neg (by intro e; cases e)]
+    simp [rpl]
   | succ a ih =>
     intro n m z S ρ σm σs hσ
     show rpl _ S ρ (Tm.succ (Syn.subst σm a)) = Tm.succ (Syn.subst σs a)
@@ -137,8 +127,7 @@ theorem rpl_subst_succ (h : Tm k) : ∀ {n m : ℕ} {z : Fin n} {S : Tm m} {ρ :
     simp only [rpl]; rw [if_neg hne, ih hσ]
   | iter c a b ihc iha ihb =>
     intro n m z S ρ σm σs hσ
-    rw [Tm.subst_iter, Tm.subst_iter]; simp only [rpl]
-    rw [if_neg (by intro e; cases e), ihc hσ, iha hσ]
+    simp only [Tm.subst_iter, rpl, reduceCtorEq, ite_false, ihc hσ, iha hσ]
     congr 1
     exact ihb hσ.up
 
@@ -504,48 +493,31 @@ def DI (P : ∀ {n : ℕ}, List (NFm n) → NFm n → Prop) (r : ℕ) : Prop :=
 theorem i0 (G : NFm (m + 2)) (x : Tm m) :
     (G.subst (Fin.cases zero (Fin.cases (Syn.var 0)
       fun j => Syn.var j.succ.succ))).subst (inst (Syn.shift x))
-      = ((G.subst (up (inst x))).subst (inst zero)).shift := by
-  simp only [NFm.shift, NFm.subst_subst]
-  refine G.subst_ext fun i => ?_
-  refine Fin.cases ?_ (fun j => Fin.cases ?_ (fun l => ?_) j) i <;>
-    first | rfl | simp [Syn.shift, Syn.subst_subst]
+      = ((G.subst (up (inst x))).subst (inst zero)).shift :=
+  (NFm.subst_witnessTemplate G zero x).trans (NFm.shift_subst_inst_zero _).symm
 
 theorem i1 (G : NFm (m + 2)) (x : Tm m) :
     (G.subst (Fin.cases (succ (Syn.var 1)) (Fin.cases (Syn.var 0)
       fun j => Syn.var j.succ.succ))).subst (inst (Syn.shift x))
-      = (G.subst (up (inst x))).subst (repl (succ (Syn.var 0))) := by
-  simp only [NFm.subst_subst]
-  refine G.subst_ext fun i => ?_
-  refine Fin.cases ?_ (fun j => Fin.cases ?_ (fun l => ?_) j) i <;>
-    first | rfl | simp [Syn.shift, Syn.subst_subst]
+      = (G.subst (up (inst x))).subst (repl (succ (Syn.var 0))) :=
+  NFm.subst_witnessTemplate G (succ (Syn.var 0)) x
 
 /-- **Introduction at any witness from transport**: move the assumption to the marker by
 transport and cut, derive the conclusion there, and introduce at the marker. -/
 theorem di_of_tr {r : ℕ} (hT : AKernel.Tr @P r) : DI @P r := by
   intro n Γ B t hr h
-  have hA0 : ((B.subst (up (inst (NFm.markD B t)))).subst (repl zero))
-      = ((B.subst (up (inst (NFm.markD B t)))).subst (inst zero)).shift :=
-    (NFm.shift_subst_inst_zero _).symm
   have eM : P (((B.subst (up (inst (NFm.markD B t)))).subst (repl zero)) :: Γ.map NFm.shift)
       (.eq (Syn.shift (NFm.markD B t)) (Syn.shift t)) :=
     wk (shift (iterZero (P := @P) (Γ := Γ) t (Tm.big (NFm.sz B))))
   have hA : P (((B.subst (up (inst (NFm.markD B t)))).subst (repl zero)) :: Γ.map NFm.shift)
-      ((B.subst (up (inst t))).subst (repl zero)) := by
-    have k := hT _ _ (B.subst (Fin.cases zero (Fin.cases (Syn.var 0)
-      fun j => Syn.var j.succ.succ))) (by rw [NFm.rk_subst]; exact hr) eM
-      (by rw [i0, ← hA0]; exact hyp0)
-    rw [i0, NFm.shift_subst_inst_zero] at k
-    exact k
+      ((B.subst (up (inst t))).subst (repl zero)) :=
+    AKernel.Tr.atWitness hT B zero hr eM hyp0
   have hC := cut (Δ := ((B.subst (up (inst (NFm.markD B t)))).subst (repl zero))
       :: Γ.map NFm.shift) h fun ψ hψ => by
     rcases List.mem_cons.1 hψ with rfl | hψ
     · exact hA
     · exact hyp (List.mem_cons_of_mem _ hψ)
-  have hC' := hT _ _ (B.subst (Fin.cases (succ (Syn.var 1)) (Fin.cases (Syn.var 0)
-      fun j => Syn.var j.succ.succ))) (by rw [NFm.rk_subst]; exact hr) (eqSymm eM)
-      (by rw [i1]; exact hC)
-  rw [i1] at hC'
-  exact dIM B t hC'
+  exact dIM B t (AKernel.Tr.atWitness hT B (succ (Syn.var 0)) hr (eqSymm eM) hC)
 
 /-- Elimination is `aqE` at the marker of the matrix followed by transport
 along the computation `marker = t`. -/
@@ -568,35 +540,15 @@ theorem qStep {r : ℕ} (hT : AKernel.Tr @P r) (hE : AKernel.El @P r) {Θ : List
       (.eq (Syn.shift s) (Syn.shift t)) := wk (shift e)
   have hQ' : P (((G.subst (up (inst t))).subst (inst zero)).shift :: Θ.map NFm.shift)
       (.Q ((G.subst (up (inst s))).subst (up fun i => Syn.var i.succ))) := wk (shift hQ)
-  -- the template of the instances at zero
-  have i0 : ∀ x : Tm m, (G.subst (Fin.cases zero (Fin.cases (Syn.var 0)
-      fun j => Syn.var j.succ.succ))).subst (inst (Syn.shift x))
-      = ((G.subst (up (inst x))).subst (inst zero)).shift := by
-    intro x
-    simp only [NFm.shift, NFm.subst_subst]
-    refine G.subst_ext fun i => ?_
-    refine Fin.cases ?_ (fun j => Fin.cases ?_ (fun l => ?_) j) i <;>
-      first | rfl | simp [Syn.shift, Syn.subst_subst]
-  -- the template of the instances at `S z`
-  have i1 : ∀ x : Tm m, (G.subst (Fin.cases (succ (Syn.var 1)) (Fin.cases (Syn.var 0)
-      fun j => Syn.var j.succ.succ))).subst (inst (Syn.shift x))
-      = (G.subst (up (inst x))).subst (repl (succ (Syn.var 0))) := by
-    intro x
-    simp only [NFm.subst_subst]
-    refine G.subst_ext fun i => ?_
-    refine Fin.cases ?_ (fun j => Fin.cases ?_ (fun l => ?_) j) i <;>
-      first | rfl | simp [Syn.shift, Syn.subst_subst]
   have h1 : P (((G.subst (up (inst t))).subst (inst zero)).shift :: Θ.map NFm.shift)
       (((G.subst (up (inst s))).subst (up fun i => Syn.var i.succ)).subst (inst zero)) := by
-    rw [NFm.subst_dummy_up_inst, ← NFm.shift_subst_inst_zero, ← i0 s]
-    exact hT _ _ (G.subst (Fin.cases zero (Fin.cases (Syn.var 0) fun j => Syn.var j.succ.succ)))
-      (by rw [NFm.rk_subst]; exact hG) (eqSymm e') (by rw [i0]; exact hyp0)
+    rw [NFm.subst_dummy_up_inst]
+    exact AKernel.Tr.atWitness hT G zero hG (eqSymm e')
+      (by rw [← NFm.shift_subst_inst_zero]; exact hyp0)
   have h2 := hE _ _ ((G.subst (up (inst s))).subst (up fun i => Syn.var i.succ)) (succ (Syn.var 0))
     (by rw [NFm.rk_subst, NFm.rk_subst]; exact hG) hQ' h1
-  rw [NFm.subst_dummy_up_inst, ← i1] at h2
-  have h3 := hT _ _ (G.subst (Fin.cases (succ (Syn.var 1)) (Fin.cases (Syn.var 0)
-      fun j => Syn.var j.succ.succ))) (by rw [NFm.rk_subst]; exact hG) e' h2
-  rwa [i1] at h3
+  rw [NFm.subst_dummy_up_inst] at h2
+  exact AKernel.Tr.atWitness hT G (succ (Syn.var 0)) hG e' h2
 
 /-- **Transport and elimination**, by induction on the number of binders. -/
 theorem trEl : ∀ r, AKernel.Tr @P r ∧ AKernel.El @P r ∧ DI @P r
@@ -619,33 +571,14 @@ theorem trEl : ∀ r, AKernel.Tr @P r ∧ AKernel.El @P r ∧ DI @P r
         show P _ (.D ((B.subst (up (up (inst t)))).subst (up (up fun i => Syn.var i.succ))))
         refine hD _ _ _ (Syn.var 0)
           (by rw [NFm.rk_subst, NFm.rk_subst]; simp only [NFm.rk] at hr; omega) ?_
-        -- the instance at the eigenvariable of the reintroduced closure is the matrix itself
-        have hτ : ((B.subst (up (up (inst t)))).subst (up (up fun i => Syn.var i.succ))).subst
-            (up (inst (Syn.var 0))) = B.subst (up (up (inst t))) := by
-          rw [NFm.subst_subst _ (up (up fun i => Syn.var i.succ))]
-          refine NFm.subst_eq_self _ fun i => ?_
-          refine Fin.cases ?_ (fun j => Fin.cases ?_ (fun q => ?_) j) i <;> simp
-        rw [hτ]
-        -- the matrix with the eigenvariable in the place of the witness, and a hole for `v`
-        have gx : ∀ x : Tm n, (B.subst (Fin.cases (Syn.var 0) (Fin.cases
-            (Syn.var (Fin.succ (Fin.succ 0))) (Fin.cases (Syn.var (Fin.succ 0))
-              fun j => Syn.var j.succ.succ.succ)))).subst (up (inst (Syn.shift x)))
-            = B.subst (up (up (inst x))) := by
-          intro x
-          simp only [NFm.subst_subst]
-          refine B.subst_ext fun i => ?_
-          refine Fin.cases ?_ (fun j => Fin.cases ?_ (fun l => Fin.cases ?_ (fun q => ?_) l) j)
-            i <;> simp only [Fin.cases_succ, Fin.cases_zero, Syn.up_succ, Syn.up_zero,
-              Syn.inst_zero, Syn.inst_succ, Syn.subst_var]
-          all_goals simp
+        rw [NFm.subst_subst _ (up (up fun i => Syn.var i.succ)), Syn.up_comp,
+          Syn.inst_comp_up_succ, Syn.repl_var, Syn.up_var, NFm.subst_id]
         have hq := qStep hT hE (Θ := .Q (B.subst (up (up (inst s)))) :: Γ.map NFm.shift)
-          (B.subst (Fin.cases (Syn.var 0) (Fin.cases (Syn.var (Fin.succ (Fin.succ 0)))
-            (Fin.cases (Syn.var (Fin.succ 0)) fun j => Syn.var j.succ.succ.succ))))
+          (B.subst (up (witnessTemplate (Syn.var 0))))
           (by rw [NFm.rk_subst]; simp only [NFm.rk] at hr; omega)
           (by exact wk (shift e) : P _ (.eq (Syn.shift s) (Syn.shift t)))
-          (by rw [gx]; exact hyp0)
-        rw [gx, NFm.shift_subst_inst_zero] at hq
-        exact hq
+          (by rw [NFm.subst_up_witnessTemplate]; exact hyp0)
+        rwa [NFm.subst_up_witnessTemplate, NFm.shift_subst_inst_zero] at hq
     exact ⟨hT', el_of_tr hT', di_of_tr hT'⟩
 
 
