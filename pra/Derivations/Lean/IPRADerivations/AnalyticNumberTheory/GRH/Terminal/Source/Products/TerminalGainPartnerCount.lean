@@ -1,6 +1,8 @@
 import IPRADerivations.Foundations.GcdSubstitution
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalGainPartnerMatch
 import IPRADerivations.Core.EvalTactics
+import IPRADerivations.Foundations.SingleIndexSums
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.EulerProduct
 
 /-! Count the single source coordinate that takes the selected
 place's marking under the actual partner action. -/
@@ -10,7 +12,8 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalGainPartnerCount
 
 open_ipra
-open TerminalOriginalPrimeGain (partnerAt)
+open LeanProofs.IPRA.Foundations.SingleIndexSums (single_sum)
+open LeanProofs.IPRA.AnalyticNumberTheory.EulerProduct (eqb_comm')
 open TerminalGainPartnerUnit (factor)
 open TerminalGainPartnerMatch (preimage preimage_range marked_hit)
 open TerminalOriginalPrimeGainSum (unitMask classOneMask subst_classOneMask)
@@ -69,31 +72,16 @@ theorem count (q Q j r : PTm n)
     (unitLift : Γ ⊢[PRAAx] (rem j q ≐ rem one q) ⟶ gcd j Q ≐ one)
     (unit : Γ ⊢[PRAAx] gcd r Q ≐ one) (minus : Γ ⊢[PRAAx] rem (r+one) q ≐ zero) :
     Γ ⊢[PRAAx] ap2 (sumF body) Q (data q Q j r) ≐ classOneMask q j := by
-  let P := preimage Q j r
-  let m := classOneMask q j
-  let oneBody : PTm 2 := one
+  refine single_sum body Q (preimage Q j r) (classOneMask q j) (data q Q j r)
+    (preimage_range Q j r hQ) ?_
   have lift := shift_unit_lift q Q j unitLift
-  have unitShift := Gcd.shift_coprime unit
-  have outer := sum_scale_bounded (Γ := Γ) body (dB oneBody) Q m (pairT P zero) (data q Q j r) (by
-    ipra_enter [τRange] with [hq,hQ,div,hr,minus]
-      using [P,m,subst_data,subst_preimage,subst_classOneMask,rem,subst_gcd,subst_ap2]
-    let Δ := lt (var 0) (Syn.shift Q)::Γ.map Fm.shift
-    let sh (t : PTm n) := Syn.shift t
-    let i : PTm (n+1) := var 0
-    let p := preimage (sh Q) (sh j) (sh r)
-    let k := classOneMask (sh q) (sh j)
-    rw [inst2_dB]
-    simp only [oneBody,inst2,one,PTm.subst_succ,PTm.subst_zero]
-    have marked := marked_hit (sh q) (sh Q) (sh j) i (sh r) hq hQ div τRange hr lift.wk unitShift.wk minus
-    have swap : Δ ⊢[PRAAx] eqb i p ≐ eqb p i := by
-      unfold eqb
-      exact congrMonus (.eqRefl _) (add_comm _ _)
-    have projection := (Common.congrEqb (fst_pair (Γ := Δ) p zero).eqSymm (.eqRefl i))
-    have right := (swap.eqTrans projection).eqTrans (Common.mul_one_right _).eqSymm
-    exact (body_at (sh q) (sh Q) (sh j) i (sh r)).eqTrans (marked.eqTrans (congrMul (.eqRefl k) right)))
-  have point := sum_delta (x := zero) oneBody (preimage_range Q j r hQ)
-  simp only [oneBody,inst2,one,PTm.subst_succ,PTm.subst_zero] at point
-  exact outer.eqTrans ((congrMul (.eqRefl m) point).eqTrans (Common.mul_one_right m))
+  have coprime := Gcd.shift_coprime unit
+  ipra_enter [τRange] with [hq,hQ,div,hr,minus]
+    using [subst_data,subst_preimage,subst_classOneMask,rem,subst_gcd,subst_ap2]
+  ipra_scope i _ _ shifting [q,Q,j,r]
+  have marked := marked_hit q' Q' j' i r' hq hQ div τRange hr lift.wk coprime.wk minus
+  refine (body_at q' Q' j' i r').eqTrans (marked.eqTrans ((mul_comm _ _).eqTrans ?_))
+  exact congrMul (eqb_comm' _ _) (.eqRefl _)
 
 #print axioms count
 

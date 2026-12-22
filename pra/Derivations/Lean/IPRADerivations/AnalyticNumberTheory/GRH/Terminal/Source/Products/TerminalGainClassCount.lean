@@ -2,6 +2,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.Termina
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalOriginalPrimeGainSum
 import IPRADerivations.Foundations.SumFlatten
 import IPRADerivations.Core.SumTactics
+import IPRADerivations.Foundations.SingleIndexSums
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.EulerProduct
 
 /-! The class-one fibre of the source conductor has one coordinate
 in each block of length the base modulus. -/
@@ -11,12 +13,12 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalGainClassCount
 
 open_ipra
+open LeanProofs.IPRA.Foundations.SingleIndexSums (single_sum)
+open LeanProofs.IPRA.AnalyticNumberTheory.EulerProduct (eqb_comm')
 open LeanProofs.IPRA.SumTactics (sum_const_of)
 open LeanProofs.IPRA.Foundations.SumFlatten (flB inst2_flB flatten)
 open TerminalOriginalPrimeGainSum (classOneMask unitMask subst_classOneMask)
-open TerminalGainConductorUnits (lift_unit)
 open PrimeRemainderAdmissibleConductor (conductor)
-open PrimeRemainderCofinalPlaces (totalPlaceCount)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -46,19 +48,10 @@ private theorem slot_at (k r z : PTm n) : inst3 slot k r z = eqb r one := by
 private theorem slot_sum (q k : PTm n) (hq : Γ ⊢[PRAAx] le two q) :
     Γ ⊢[PRAAx] inst2 (oB slot) k (pairT q zero) ≐ one := by
   refine (oB_at slot k q zero).eqTrans ?_
-  let oneBody : PTm 2 := one
-  have eq := sum_congr_bounded (Γ := Γ) (rowB slot) (dB oneBody) (pairT k zero) (pairT one zero) q (by
-    ipra_enter [_inside]
-    rw [inst2_rowB,slot_at,inst2_dB]
-    simp only [oneBody,inst2,one,PTm.subst_succ,PTm.subst_zero]
-    have read := fst_pair (Γ := lt (var 0) (Syn.shift q)::Γ.map Fm.shift) one zero
-    have swap : lt (var 0) (Syn.shift q)::Γ.map Fm.shift ⊢[PRAAx] eqb (var 0) one ≐ eqb one (var 0) := by
-      unfold eqb
-      exact congrMonus (.eqRefl _) (add_comm _ _)
-    exact swap.eqTrans ((Common.congrEqb read.eqSymm (.eqRefl _)).eqTrans (Common.mul_one_right _).eqSymm))
-  have point := sum_delta (x := zero) oneBody hq
-  simp only [oneBody,inst2,one,PTm.subst_succ,PTm.subst_zero] at point
-  exact eq.eqTrans point
+  refine single_sum (rowB slot) q one one (pairT k zero) hq ?_
+  ipra_enter [_inside]
+  rw [inst2_rowB,slot_at]
+  exact (eqb_comm' _ _).eqTrans (Common.mul_one_right _).eqSymm
 
 theorem raw_count (q c : PTm n) (hq : Γ ⊢[PRAAx] le two q) :
     Γ ⊢[PRAAx] ap2 (sumF rawBody) (c*q) q ≐ c := by
