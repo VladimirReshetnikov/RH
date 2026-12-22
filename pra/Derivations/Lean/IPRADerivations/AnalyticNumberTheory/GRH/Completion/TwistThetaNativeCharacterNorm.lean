@@ -26,42 +26,30 @@ open GaussianRationalPowerAlgebra (qmul_commutative qmul_shuffle)
 open GaussianRationalSyntheticDivision (qone qmul_congr qmul_zero_right qmul_zero_left)
 open GaussianReciprocalHorner (qmul_one_right)
 open GeneratedExponentTables (block count block_entry)
-open JacobiCharacter (positive negative denominator_product square_parts)
+open JacobiCharacter (positive negative unit_square_parts)
 open RawExponentTableProgram (totientT)
 open RetainedCharacterColumn (sample_at_nonunit)
 open RetainedCharacterColumnSeparation (sample_unit_root)
 open RetainedCharacterCycle (packet_exponent_lt)
 open TwistThetaCandidateReadback (primeCharacter)
 open TwistThetaGaussPairEnergy (coefficientPair)
-open TwistThetaPairExpansion (signedPoint signed_mul)
+open GaussianSignedPoint (signed_zero signed_square_one)
 open TwistThetaResidueClasses (nativeTwist)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 private theorem quadratic_norm (d a : PTm n)
     (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (hu : Γ ⊢[PRAAx] gcd a d ≐ one) :
-    Γ ⊢[PRAAx] qmul (primeCharacter d a) (point (primeCharacter d a)) ≐ qone := by
-  let u := positive d a
-  let v := negative d a
-  have mulBits := denominator_product d d a hd hd
-  have sqBits := square_parts d a hd
-  have pos : Γ ⊢[PRAAx] u*u+v*v ≐ one :=
-    mulBits.andE₁.eqSymm.eqTrans (sqBits.andE₁.eqTrans (eqb_of_eq hu))
-  have neg : Γ ⊢[PRAAx] u*v+v*u ≐ zero := mulBits.andE₂.eqSymm.eqTrans sqBits.andE₂
-  have sign : Γ ⊢[PRAAx] signedPoint (u*u+v*v) (u*v+v*u) ≐ signedPoint one zero := by
-    ipra_congr (signedPoint (var 0) (var 1) : PTm 2) with [pos, neg]
-  exact (qmul_congr (.eqRefl (primeCharacter d a)) (point_embed _)).eqTrans
-    ((signed_mul u v u v).eqTrans (sign.eqTrans RationalGaussianEmbedding.embed_one))
+    Γ ⊢[PRAAx] qmul (primeCharacter d a) (point (primeCharacter d a)) ≐ qone :=
+  (qmul_congr (.eqRefl (primeCharacter d a)) (point_embed _)).eqTrans
+    (signed_square_one (unit_square_parts d a hd hu))
 
 private theorem quadratic_zero (d a : PTm n) (h : Γ ⊢[PRAAx] neg (gcd a d ≐ one)) :
     Γ ⊢[PRAAx] primeCharacter d a ≐ qzero := by
   have bit := eqb_of_ne h
   have pos : Γ ⊢[PRAAx] positive d a ≐ zero := (congrMul bit (.eqRefl _)).eqTrans (zero_mul _)
   have neg : Γ ⊢[PRAAx] negative d a ≐ zero := (congrMul bit (.eqRefl _)).eqTrans (zero_mul _)
-  have sign : Γ ⊢[PRAAx] primeCharacter d a ≐ signedPoint zero zero := by
-    change Γ ⊢[PRAAx] signedPoint (positive d a) (negative d a) ≐ _
-    ipra_congr (signedPoint (var 0) (var 1) : PTm 2) with [pos, neg]
-  exact sign.eqTrans RationalGaussianEmbedding.embed_zero
+  exact signed_zero (pos.eqTrans neg.eqSymm)
 
 theorem native_nonunit (q o d c a : PTm n)
     (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (hd : Γ ⊢[PRAAx] d ≐ succ (pred d))

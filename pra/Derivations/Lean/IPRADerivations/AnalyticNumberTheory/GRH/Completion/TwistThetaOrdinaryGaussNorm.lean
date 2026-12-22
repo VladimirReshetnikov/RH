@@ -1,7 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaOrdinaryGaussPhase
 import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.AdditiveCycleCancellation
 import IPRADerivations.Analysis.Polynomials.Coefficients.GaussianRationalCoefficientScaling
-import IPRADerivations.Analysis.Euler.Integration.Decay.GaussianEulerDecayOrder
 
 /-! The literal Gauss sum of the ordinary quadratic twist has squared
 norm approaching its prime modulus at an explicit native rate. -/
@@ -33,34 +32,12 @@ open GaussianRationalNormSquareTransport (value)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalSyntheticDivision (qone qadd_congr qmul_congr qsub_congr qadd_sub_cancel qmul_zero_right)
 open GaussianReciprocalHorner (qmul_one_right)
-open RationalGaussianEmbedding (embed embed_congr embed_add embed_one)
-open RationalIntegerNormalization (normalize normalize_preserves_value)
+open RationalGaussianEmbedding (embed)
 open TwistThetaOrdinaryGaussPhase (shiftedPhaseMatrix shifted_phase_column shifted_phase_distance)
 open TwistThetaOrdinaryGaussRows (gaussSum gauss_square_as_matrix pairedMatrix)
 open TwistThetaPairExpansion (signedPoint)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem embedded_natural (A : PTm n) : Γ ⊢[PRAAx] embed (fraction A one) ≐ naturalPoint A :=
-  GaussianEulerDecayOrder.fraction_embedding A one (le_refl one)
-
-private theorem complete_signed_increment (A : PTm n) :
-    Γ ⊢[PRAAx] qadd (signedPoint A one) qone ≐ naturalPoint A := by
-  let a : ZT n := ⟨A, one⟩
-  let b : ZT n := ZT.ofNat one
-  have read : Γ ⊢[PRAAx] RationalArithmetic.add (normalize a one) (normalize b one) ≐ fraction A one := by
-    refine RationalFiniteSum.canonical_equal _ _ _ _ _ _ (RationalArithmetic.add_guard _ _)
-      (RationalNormalForm.normalize_well_formed _ _ (le_refl one))
-      (RationalRepresentations.represents_add _ _ _ _ _ _
-        (normalize_preserves_value _ _ (le_refl one)) (normalize_preserves_value _ _ (le_refl one)))
-      (normalize_preserves_value _ _ (le_refl one)) (by ipra_le 0) (le_refl one) (ZT.derive ?_)
-    simp only [ZT.toZ_mul, ZT.toZ_add, ZT.toZ_ofNat]
-    dsimp only [a, b, ZT.toZ, ZT.ofNat]
-    ipra_simps
-    ring
-  have bOne : Γ ⊢[PRAAx] embed (normalize b one) ≐ qone := embed_one
-  have sum := (qadd_congr (.eqRefl (embed (normalize a one))) bOne.eqSymm).eqTrans (embed_add _ _).eqSymm
-  exact sum.eqTrans ((embed_congr read).eqTrans (embedded_natural A))
 
 def phaseBody : PTm 2 :=
   let d := sndT (var 1)
@@ -106,7 +83,7 @@ private theorem phase_column_increment (P p h : PTm n)
   have exactColumn := shifted_phase_column P p h hp odd
   have read : Γ ⊢[PRAAx] qadd (qmul r (signedPoint Z one)) r ≐ qmul r (naturalPoint Z) :=
     (qadd_congr (.eqRefl _) (qmul_one_right r (rootSample_canonical _ _ _)).eqSymm).eqTrans
-      ((qmul_add r (signedPoint Z one) qone).eqSymm.eqTrans (qmul_congr (.eqRefl _) (complete_signed_increment Z)))
+      ((qmul_add r (signedPoint Z one) qone).eqSymm.eqTrans (qmul_congr (.eqRefl _) (GaussianSignedPoint.signed_add_one Z)))
   exact (qadd_congr exactColumn (.eqRefl r)).eqTrans (read.eqTrans (impulse_at P p h hP hh))
 
 set_option maxHeartbeats 850000 in
@@ -162,7 +139,7 @@ theorem ordinary_gauss_norm_square (P p s : PTm n)
   have first := distance_congr (gauss_square_as_matrix P p hP) (.eqRefl F) (.eqRefl _) (.eqRefl _)
     (shifted_phase_distance P p s hp clock)
   have total := distance_triangle_same (value G) F v _ _ _ (unit_positive s) first second
-  exact distance_congr (.eqRefl _) (embedded_natural P).eqSymm (.eqRefl _) (.eqRefl _) total
+  exact distance_congr (.eqRefl _) (GaussianSignedPoint.signed_natural P).eqSymm (.eqRefl _) (.eqRefl _) total
 
 #print axioms model_plus_additive_cycle
 #print axioms ordinary_gauss_norm_square

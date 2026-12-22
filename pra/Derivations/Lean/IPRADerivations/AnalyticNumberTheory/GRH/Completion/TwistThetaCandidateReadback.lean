@@ -12,7 +12,8 @@ open LeanProofs.IPRA.Analysis
 open GaussianRationalFiniteSum (sum)
 open GaussianRationalHorner (qmul)
 open GaussianRationalSyntheticDivision (qmul_congr)
-open JacobiCharacter (positive negative subst_positive subst_negative)
+open GaussianSignedPoint (signed_congr_parts)
+open JacobiCharacter (positive negative subst_positive subst_negative prime_parts)
 open TwistOddPartSquare (oddPart)
 open TwistPairReciprocity (reflected_parts)
 open TwistReciprocity (reflected_at_positive)
@@ -27,6 +28,11 @@ def primeCharacter (q a : PTm n) : PTm n := signedPoint (positive q a) (negative
 
 ipra_subst primeCharacter
 
+theorem character_scalar (P a : PTm n) (hp : Γ ⊢[PRAAx] Primes.prime P) :
+    Γ ⊢[PRAAx] primeCharacter P a ≐ signedPoint (inst2 quadP a P) (inst2 quadM a P) := by
+  have bits := prime_parts P a hp
+  exact signed_congr_parts bits.andE₁ bits.andE₂
+
 /-- The two literal Jacobi sign parts agree at every positive input of
 a candidate prime in class seven modulo eight. -/
 theorem character_at_candidate (X i a : PTm n) (hi : Γ ⊢[PRAAx] lt i X)
@@ -35,10 +41,8 @@ theorem character_at_candidate (X i a : PTm n) (hi : Γ ⊢[PRAAx] lt i X)
     Γ ⊢[PRAAx] character X a i ≐ primeCharacter (succ i) a := by
   have reflected := reflected_parts X (oddPart a) i (Common.one_le_of_pos (odd_part_pos a ha)) hi
   have prime := reflected_at_positive a (succ i) ha hq residue
-  unfold character primeCharacter
-  ipra_congr (signedPoint (var 0) (var 1) : PTm 2)
-    with [reflected.andE₁.eqTrans prime.andE₁.eqSymm, reflected.andE₂.eqTrans prime.andE₂.eqSymm]
-    using [subst_signedPoint]
+  exact signed_congr_parts (reflected.andE₁.eqTrans prime.andE₁.eqSymm)
+    (reflected.andE₂.eqTrans prime.andE₂.eqSymm)
 
 /-- The same coefficient multiplied by the original prime character. -/
 def primeThetaTerm (f : PTm 2) (q x a : PTm n) : PTm n :=

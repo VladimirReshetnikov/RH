@@ -1,7 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaResidueClasses
 import IPRADerivations.AnalyticNumberTheory.GRH.ChangedLevel.Characters.RetainedPrimitivePacket
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderLegendreSampleReadback
-import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianScalarDifferenceEmbedding
 
 /-! The literal coefficients of the tested twisted table and the primitive
 coefficients of the original theta detector share the same quadratic sign.
@@ -15,20 +14,14 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_one sel_zero)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open GaussianEuclideanDistanceName (fraction fraction_represents)
-open GaussianRationalHorner (canonical_unique ofGaussian_canonical ofGaussian_represents qmul qzero)
-open GaussianRationalMetric (distanceBounded qsub)
-open GaussianRationalSyntheticDivision (qmul_congr qsub_congr)
+open GaussianRationalHorner (qmul qzero)
+open GaussianRationalMetric (distanceBounded)
+open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianCoefficientNameBounds (unit_positive)
 open GaussianRationalDistanceOrder
   (distance_congr distance_radius_mono_same distance_symmetric distance_triangle_same)
 open GaussianRationalPowerAlgebra (qmul_commutative)
-open RationalGaussianEmbedding (embed embed_canonical embed_from_representation native embed_congr)
-open RationalArithmetic (add negative)
-open RationalRepresentations (represents_add represents_negative)
-open RationalIntegerNormalization (normalize normalize_preserves_value)
 open StandardGaussianFiniteFolds (naturalPoint)
-open JacobiCharacter (prime_parts)
 open CharacterCyclicRootMultiplication (cyclicProductBudget)
 open ChangedLevelCharacterSamples (sample)
 open GeneratedExponentTables (count)
@@ -37,45 +30,17 @@ open RetainedPrimitivePacket (conductor primitiveOrdinal induces selected_induce
 open PrimeRemainderLegendreSampleReadback (signedQuadraticValue twistPhaseClock twist_sample_signed)
 open PrimeRemainderTwistOrdinal (table)
 open TwistThetaCandidateReadback (primeCharacter)
-open TwistThetaPairExpansion (signedPoint subst_signedPoint)
 open TwistThetaResidueClasses (nativeTwist)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
 
-private theorem natural_as_fraction (a : PTm n) : Γ ⊢[PRAAx] naturalPoint a ≐ embed (fraction a one) :=
-  canonical_unique _ _ (native (ZT.ofNat a)) one (ofGaussian_canonical _ _ (le_refl one))
-    (embed_canonical _) (le_refl one) (ofGaussian_represents _ _ (le_refl one))
-    (embed_from_representation _ _ _ (fraction_represents _ _ (le_refl one)))
-
-theorem signed_as_difference (a b : PTm n) :
-    Γ ⊢[PRAAx] signedPoint a b ≐ qsub (naturalPoint a) (naturalPoint b) := by
-  let A := fraction a one
-  let B := fraction b one
-  let z : ZT n := ⟨a,b⟩
-  have rep := represents_add (Γ := Γ) A (negative B) _ _ one one (fraction_represents a one (le_refl one))
-    (represents_negative B _ _ (fraction_represents b one (le_refl one)))
-  have code : Γ ⊢[PRAAx] add A (negative B) ≐ normalize z one := by
-    refine RationalFiniteSum.canonical_equal _ _ _ _ _ _ (RationalArithmetic.add_guard _ _)
-      (RationalNormalForm.normalize_well_formed _ _ (le_refl one)) rep
-      (normalize_preserves_value z one (le_refl one)) (RationalAlgebra.positive_product (le_refl one) (le_refl one))
-      (le_refl one) ?_
-    apply ZT.derive
-    simp only [ZT.toZ_mul, ZT.toZ_add, ZT.toZ_neg, ZT.toZ_ofNat]
-    change (𝔞 a*𝔞 one + -𝔞 b*𝔞 one)*𝔞 one = (𝔞 a-𝔞 b)*𝔞(one*one)
-    ipra_simps; ring
-  exact (embed_congr code).eqSymm.eqTrans ((GaussianScalarDifferenceEmbedding.embed_difference A B).eqTrans
-    (qsub_congr (natural_as_fraction a).eqSymm (natural_as_fraction b).eqSymm))
+export GaussianSignedPoint (signed_as_difference)
 
 /-- The detector's exact Jacobi coefficient at a prime is the signed
 quadratic value used by the native table readback. -/
 theorem quadratic_coefficient_eq (d t : PTm n) (hd : Γ ⊢[PRAAx] Primes.prime d) :
-    Γ ⊢[PRAAx] primeCharacter d t ≐ signedQuadraticValue d t := by
-  ipra_rcases (prime_parts d t hd) as ⟨plus, minus⟩
-  have read : Γ ⊢[PRAAx] primeCharacter d t ≐ signedPoint (inst2 quadP t d) (inst2 quadM t d) := by
-    unfold primeCharacter
-    ipra_congr (signedPoint (var 0) (var 1) : PTm 2) with [plus, minus] using [subst_signedPoint]
-  exact read.eqTrans (signed_as_difference _ _)
+    Γ ⊢[PRAAx] primeCharacter d t ≐ signedQuadraticValue d t :=
+  (TwistThetaCandidateReadback.character_scalar d t hd).eqTrans (signed_as_difference _ _)
 
 /-- The native rectangular detector coefficient is read from the exact
 selected inducing packet, with the target modulus's unit mask. -/

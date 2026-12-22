@@ -130,6 +130,17 @@ theorem square_parts (b x : PTm n) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) :
     parity_at_zero.andE₂
   exact .andI ((congrMul units (eqb_of_eq even)).eqTrans (Common.mul_one_right _)) (mul_eq_zero_of_right odd)
 
+/-- Squaring the two sign parts at a unit gives exactly one positive copy
+and no negative copy. The denominator need only be positive. -/
+theorem unit_square_parts (b x : PTm n) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b))
+    (hu : Γ ⊢[PRAAx] gcd x b ≐ one) :
+    Γ ⊢[PRAAx] (positive b x*positive b x + negative b x*negative b x ≐ one) ⋏
+      (positive b x*negative b x + negative b x*positive b x ≐ zero) := by
+  have product := denominator_product b b x hb hb
+  have square := square_parts b x hb
+  exact .andI (product.andE₁.eqSymm.eqTrans (square.andE₁.eqTrans (eqb_of_eq hu)))
+    (product.andE₂.eqSymm.eqTrans square.andE₂)
+
 /-- Removing a square factor of the denominator leaves only a coprimality mask. -/
 theorem square_factor_parts (d b x : PTm n)
     (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) :

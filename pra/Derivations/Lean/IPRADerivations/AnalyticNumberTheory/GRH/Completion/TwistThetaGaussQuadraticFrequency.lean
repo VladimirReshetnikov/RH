@@ -19,16 +19,15 @@ open LeanProofs.IPRA.AnalyticNumberTheory.PowerResidue (gcd_one_left)
 open LeanProofs.IPRA.AnalyticNumberTheory.Multiplicative (gcd_rem rem_lt')
 open LeanProofs.IPRA.DiophantineNumberTheory.ModularCertificate (rem_mul_congr2)
 open LeanProofs.IPRA.Foundations.ChineseRemainder (crt_unique_at)
-open LeanProofs.IPRA.AnalyticNumberTheory.SievePairSum (subst_gcd')
+open LeanProofs.IPRA.DiophantineNumberTheory.GcdNormalize (congrGcd)
 open CharacterCyclicRootMultiplication (cyclicProductBudget)
 open CharacterRootPhaseCutoffs (phasePrecisionFloor)
 open CrtResidueDecode (decode decode_coordinates)
 open GaussianCoefficientNameBounds (unit)
 open GaussianRationalDyadicOrbit (negative_one_chord)
-open GaussianRationalHorner (canonical_unique represents_congr ofGaussian_represents)
 open GaussianRationalLowerBounds (lower lower_congr)
 open GaussianRationalMatrixFiniteSums (minusOne)
-open GaussianRationalMetric (qsub bounded qnegative_canonical qnegative_represents)
+open GaussianRationalMetric (qsub bounded)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalSyntheticDivision (qone qsub_congr qmul_congr)
 open GaussianReciprocalHorner (qmul_one_right)
@@ -39,38 +38,12 @@ open RetainedCharacterColumn (sample_at_identity_residue)
 open TwistThetaCandidateReadback (primeCharacter)
 open TwistThetaGaussFrequency (frequencySum)
 open TwistThetaGaussStabilizer (stabilized_frequency_bound)
-open TwistThetaPairExpansion (signedPoint subst_signedPoint)
+open TwistThetaPairExpansion (signedPoint)
 open TwistThetaResidueClasses (nativeTwist)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem signed_negative_one : Γ ⊢[PRAAx] (signedPoint zero one : PTm n) ≐ minusOne := by
-  let t : ZT n := ⟨zero, one⟩
-  let g := RationalGaussianEmbedding.native t
-  let u : PTm n := ComplexLogarithmRemainder.oneCode
-  let v := ComplexLogarithmRemainder.neg u
-  have original := RationalGaussianEmbedding.embed_from_representation (Γ := Γ) _ t one
-    (RationalIntegerNormalization.normalize_preserves_value t one (le_refl one))
-  have negative := qnegative_represents (Γ := Γ) qone u one (ofGaussian_represents u one (le_refl one))
-  have coords : Γ ⊢[PRAAx] GaussianRootAlgebra.equal g v := by
-    apply GaussianRootAlgebra.equal_of_values
-    · change ZT.toZ Γ (ComplexLogarithmRemainder.re (ComplexLogarithmRemainder.code t (ZT.ofNat zero))) =
-        ZT.toZ Γ (ComplexLogarithmRemainder.re (ComplexLogarithmRemainder.neg u))
-      rw [ComplexLogarithmRemainder.eval_re_code, GaussianRootAlgebra.re_neg]
-      have one_real : ZT.toZ Γ (ComplexLogarithmRemainder.re u) = 1 := GaussianRootAlgebra.re_one
-      rw [one_real]
-      simp only [t, ZT.toZ, Q.mk_zero, map_zero, Q.mk_one, map_one, zero_sub]
-    · change ZT.toZ Γ (ComplexLogarithmRemainder.im (ComplexLogarithmRemainder.code t (ZT.ofNat zero))) =
-        ZT.toZ Γ (ComplexLogarithmRemainder.im (ComplexLogarithmRemainder.neg u))
-      rw [ComplexLogarithmRemainder.eval_im_code, GaussianRootAlgebra.im_neg]
-      simp only [u, GaussianRootAlgebra.im_one, ZT.toZ_ofNat, Q.mk_zero, map_zero, neg_zero]
-  exact canonical_unique _ _ _ one (RationalGaussianEmbedding.embed_canonical _) (qnegative_canonical qone)
-    (le_refl one) (represents_congr (.eqRefl _) coords (.eqRefl _) original) negative
-
-private theorem gcd_congr (u v m : PTm n) (h : Γ ⊢[PRAAx] u ≐ v) :
-    Γ ⊢[PRAAx] gcd u m ≐ gcd v m := by
-  simpa only [inst2, subst_gcd', Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one] using
-    congrInst2 (gcd (var 0) (var 1) : PTm 2) h (.eqRefl m)
+export GaussianSignedPoint (signed_negative_one)
 
 /-- A unit that fixes a frequency on each coprime factor fixes it on
 the full twist modulus. -/
@@ -110,15 +83,14 @@ theorem prime_multiple_frequency_bound (q o d c p k s : PTm n)
   have read := decode_coordinates q d (rem one q) r hq hd.andE₁ hcop (rem_lt' hq one) hr
   have uq := read.andE₂.andE₁
   have ud := read.andE₂.andE₂
-  have cq := (gcd_congr (rem u q) (rem one q) q uq).eqTrans ((gcd_rem hq one).eqTrans (gcd_one_left q))
-  have cd := (gcd_congr (rem u d) r d ud).eqTrans hunit
+  have cq := (congrGcd uq (.eqRefl q)).eqTrans ((gcd_rem hq one).eqTrans (gcd_one_left q))
+  have cd := (congrGcd ud (.eqRefl d)).eqTrans hunit
   have hU := crt_reduced_inv hq dpos cq cd
   have mask := congr_argument dpos (ud.eqTrans (rem_small dpos hr).eqSymm)
   have bits := prime_parts d r hd
-  have sign : Γ ⊢[PRAAx] primeCharacter d u ≐ signedPoint zero one := by
-    unfold primeCharacter
-    ipra_congr (signedPoint (var 0) (var 1) : PTm 2) with
-      [mask.andE₁.eqTrans (bits.andE₁.eqTrans plus), mask.andE₂.eqTrans (bits.andE₂.eqTrans minus)]
+  have sign : Γ ⊢[PRAAx] primeCharacter d u ≐ signedPoint zero one :=
+    GaussianSignedPoint.signed_congr_parts (mask.andE₁.eqTrans (bits.andE₁.eqTrans plus))
+      (mask.andE₂.eqTrans (bits.andE₂.eqTrans minus))
   have coeff : Γ ⊢[PRAAx] nativeTwist q o d c u ≐ minusOne :=
     (qmul_congr sign (sample_at_identity_residue q o c u hq ho uq)).eqTrans
       ((qmul_one_right _ (RationalGaussianEmbedding.embed_canonical _)).eqTrans signed_negative_one)
