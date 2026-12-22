@@ -20,10 +20,9 @@ theorem divisor_of_difference (p Q c : PTm n) (_hp : Γ ⊢[PRAAx] le one p)
 theorem divisor_of_negative (p Q c : PTm n) (hp : Γ ⊢[PRAAx] le one p)
     (hQ : Γ ⊢[PRAAx] le one Q) (hdiv : Γ ⊢[PRAAx] dvd p Q)
     (hc : Γ ⊢[PRAAx] dvd p c) (bound : Γ ⊢[PRAAx] le c Q) :
-    Γ ⊢[PRAAx] dvd p (rem (monus Q c) Q) := by
-  have pos := Common.pos_of_one_le hp
-  exact (Division.rem_rem_of_mul pos (Common.pos_of_one_le hQ) (factor_of_dvd hdiv)).eqTrans
-    (divisor_of_difference _ _ _ hp hdiv hc bound)
+    Γ ⊢[PRAAx] dvd p (rem (monus Q c) Q) :=
+  let _ := hQ
+  (rem_rem_of_dvd hdiv).eqTrans (divisor_of_difference _ _ _ hp hdiv hc bound)
 
 theorem base_divides_power (p k : PTm n) (_hp : Γ ⊢[PRAAx] le two p)
     (hk : Γ ⊢[PRAAx] le one k) : Γ ⊢[PRAAx] dvd p (pw p k) :=

@@ -10,7 +10,6 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.AnalyticNumberTheory.ModularArithmetic
 
 open_ipra
-open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (eq_of_dvd')
 open LeanProofs.IPRA.DiophantineNumberTheory.ModularCertificate (rem_add_congr rem_add_mul)
 open LeanProofs.IPRA.Foundations.ChineseRemainder (rem_of_balanced_add)
 
@@ -45,12 +44,10 @@ theorem balance_zero (Q p a b t : PTm n) (hQ : Γ ⊢[PRAAx] le one Q)
     (hp : Γ ⊢[PRAAx] le one p) (hdvd : Γ ⊢[PRAAx] dvd p Q)
     (h : Γ ⊢[PRAAx] rem (b+t) Q ≐ rem a Q) (eq : Γ ⊢[PRAAx] rem a p ≐ rem b p) :
     Γ ⊢[PRAAx] rem t p ≐ zero := by
-  have pos := Common.pos_of_one_le hp
-  have reduce (x : PTm n) : Γ ⊢[PRAAx] rem (rem x Q) p ≐ rem x p :=
-    Division.rem_rem_of_mul pos (Common.pos_of_one_le hQ) (eq_of_dvd' pos hdvd)
-  have e := (reduce (b+t)).eqSymm.eqTrans ((congrAp2 remF h (.eqRefl _)).eqTrans
-    ((reduce a).eqTrans eq))
-  exact (rem_of_balanced_add pos (add_comm t b) (zero_add b) (.eqRefl _) e).eqTrans (rem_zero p)
+  let _ := hQ
+  have e := (rem_congr_of_dvd hdvd h).eqTrans eq
+  exact (rem_of_balanced_add (Common.pos_of_one_le hp) (add_comm t b) (zero_add b)
+    (.eqRefl _) e).eqTrans (rem_zero p)
 
 #print axioms difference_balance
 #print axioms split_balance

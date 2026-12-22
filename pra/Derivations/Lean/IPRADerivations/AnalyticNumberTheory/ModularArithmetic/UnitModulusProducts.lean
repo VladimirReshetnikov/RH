@@ -36,7 +36,8 @@ theorem remainder_product_down {r s q Q : PTm n}
     (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (hQ : Γ ⊢[PRAAx] Q ≐ succ (pred Q))
     (hqQ : Γ ⊢[PRAAx] dvd q Q) :
     Γ ⊢[PRAAx] rem (rem (r * s) Q) q ≐ rem (rem r q * rem s q) q :=
-  (Division.rem_rem_of_mul hq hQ (eq_of_dvd' hq hqQ)).eqTrans
+  let _ := hQ
+  (rem_rem_of_dvd hqQ).eqTrans
     (Foundations.ChineseRemainder.rem_mul_congr_both hq
       (Division.rem_idempotent hq).eqSymm (Division.rem_idempotent hq).eqSymm)
 

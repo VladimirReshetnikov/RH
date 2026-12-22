@@ -8,7 +8,6 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.AnalyticNumberTheory.ModularArithmetic
 
 open_ipra exports
-open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (eq_of_dvd')
 open LeanProofs.IPRA.Foundations.ChineseRemainder (rem_mul_congr_both)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -25,12 +24,8 @@ theorem cancel_two_mod (p x y : PTm n) (hp : Γ ⊢[PRAAx] le one p) (op : Γ �
 theorem half_reduction (p Q : PTm n) (hp : Γ ⊢[PRAAx] le one p) (hQ : Γ ⊢[PRAAx] le one Q)
     (hdiv : Γ ⊢[PRAAx] dvd p Q) (op : Γ ⊢[PRAAx] rem p two ≐ one) (oQ : Γ ⊢[PRAAx] rem Q two ≐ one) :
     Γ ⊢[PRAAx] rem (halfUnit Q) p ≐ rem (halfUnit p) p := by
-  have pos := Common.pos_of_one_le hp
-  have reduce (z : PTm n) : Γ ⊢[PRAAx] rem (rem z Q) p ≐ rem z p :=
-    Division.rem_rem_of_mul pos (Common.pos_of_one_le hQ) (eq_of_dvd' pos hdiv)
-  refine cancel_two_mod p _ _ hp op ?_
-  exact (reduce _).eqSymm.eqTrans ((congrAp2 remF (twice_half_mod Q hQ oQ) (.eqRefl _)).eqTrans
-    ((reduce one).eqTrans (twice_half_mod p hp op).eqSymm))
+  apply cancel_two_mod p _ _ hp op
+  exact (rem_congr_of_dvd hdiv (twice_half_mod Q hQ oQ)).eqTrans (twice_half_mod p hp op).eqSymm
 
 #print axioms cancel_two_mod
 #print axioms half_reduction

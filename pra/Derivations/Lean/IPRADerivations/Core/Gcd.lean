@@ -60,6 +60,16 @@ theorem rem_add_of_dvd {d y : PTm n} (x : PTm n) (hy : Γ ⊢[PRAAx] dvd d y) :
     Γ ⊢[PRAAx] rem (x + y) d ≐ rem x d :=
   (congrAp2 remF (congrAdd (.eqRefl x) (factor_of_dvd hy)) (.eqRefl d)).eqTrans (Division.rem_add_mul _ _ _)
 
+/-- A divisor sees the same residue before or after reduction by the larger modulus. -/
+theorem rem_rem_of_dvd {x d M : PTm n} (h : Γ ⊢[PRAAx] dvd d M) :
+    Γ ⊢[PRAAx] rem (rem x M) d ≐ rem x d :=
+  Division.rem_rem_of_factor (factor_of_dvd h)
+
+/-- A congruence descends to every divisor of its modulus, including at modulus zero. -/
+theorem rem_congr_of_dvd {x y d M : PTm n} (hd : Γ ⊢[PRAAx] dvd d M)
+    (h : Γ ⊢[PRAAx] rem x M ≐ rem y M) : Γ ⊢[PRAAx] rem x d ≐ rem y d :=
+  (rem_rem_of_dvd hd).eqSymm.eqTrans ((congrAp2 remF h (.eqRefl _)).eqTrans (rem_rem_of_dvd hd))
+
 theorem dvd_add_all {d x y : PTm n} (hx : Γ ⊢[PRAAx] dvd d x) (hy : Γ ⊢[PRAAx] dvd d y) :
     Γ ⊢[PRAAx] dvd d (x + y) :=
   (rem_add_of_dvd x hy).eqTrans hx

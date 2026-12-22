@@ -17,9 +17,9 @@ theorem power_factor_of_le (b : PTm n) {i j : PTm n} (h : Γ ⊢[PRAAx] le i j) 
 
 theorem rem_rem_power {b i j x : PTm n}
     (hb : Γ ⊢[PRAAx] le one b) (h : Γ ⊢[PRAAx] le i j) :
-    Γ ⊢[PRAAx] rem (rem x (pw b j)) (pw b i) ≐ rem x (pw b i) := by
-  have pos := Common.pos_of_one_le hb
-  exact Division.rem_rem_of_mul (Common.pos_pw pos i) (Common.pos_pw pos j) (power_factor_of_le b h)
+    Γ ⊢[PRAAx] rem (rem x (pw b j)) (pw b i) ≐ rem x (pw b i) :=
+  let _ := hb
+  rem_rem_of_dvd (Common.pw_dvd_of_le b h)
 
 #print axioms power_factor_of_le
 #print axioms rem_rem_power

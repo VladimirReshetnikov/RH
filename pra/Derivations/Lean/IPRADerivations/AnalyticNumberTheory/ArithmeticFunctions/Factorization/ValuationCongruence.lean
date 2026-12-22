@@ -29,14 +29,8 @@ theorem valuation_from_remainder (p x y : PTm n)
     (h₂ : Γ ⊢[PRAAx] le two p) (hx : Γ ⊢[PRAAx] x ≐ succ (pred x))
     (h : Γ ⊢[PRAAx] rem y (cutoff p x) ≐ rem x (cutoff p x)) :
     Γ ⊢[PRAAx] (y ≐ succ (pred y)) ⋏ (val p y ≐ val p x) := by
-  let d := pw p (val p x)
   let M := cutoff p x
-  have hm : Γ ⊢[PRAAx] M ≐ succ (pred M) := cutoff_positive p x h₂
-  have hd : Γ ⊢[PRAAx] d ≐ succ (pred d) := pw_pos' (Common.pos_of_two_le h₂) _
-  have fac : Γ ⊢[PRAAx] M ≐ d*p := pw_succ _ _
-  have r : Γ ⊢[PRAAx] rem y d ≐ rem x d :=
-    (Division.rem_rem_of_mul (x := y) hd hm fac).eqSymm.eqTrans
-      ((congrAp2 remF h (.eqRefl d)).eqTrans (Division.rem_rem_of_mul (x := x) hd hm fac))
+  have r := rem_congr_of_dvd (Common.pw_dvd_of_le p (le_succ_self (val p x))) h
   have hy : Γ ⊢[PRAAx] neg (dvd M y) :=
     .impI (.impE (val_not_dvd h₂ hx).wk (h.wk.eqSymm.eqTrans Prf.hyp0))
   exact Valuation.exact_of_dvd_not_dvd h₂ (r.eqTrans (val_dvd (p := p) (m := x))) hy
