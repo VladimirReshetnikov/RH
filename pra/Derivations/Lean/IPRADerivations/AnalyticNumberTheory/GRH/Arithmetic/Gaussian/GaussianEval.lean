@@ -73,57 +73,16 @@ abbrev gevNorm (fp fm c0 c1 c2 c3 : PTm 2) (q u t : PTm k) : PTm k :=
   gnorm (evP fp fm c0 c2 q u t) (evP fp fm c1 c3 q u t) (evP fp fm c2 c0 q u t) (evP fp fm c3 c1 q u t)
 
 /-- `K f(i, x) + K' f'(i, x')`, read at `⟨⟨K, x⟩, ⟨K', x'⟩⟩` (two scaled bodies with one parameter). -/
-def gaScale2B (f f' : PTm 2) : PTm 2 :=
-  addBody (FactorialLambda.fB (Foundations.EigenvalueBound.mB f))
-    (FactorialLambda.sB (Foundations.EigenvalueBound.mB f'))
+def gaScale2B (f f' : PTm 2) : PTm 2 := PairedSum.scale2B f f'
 
 theorem gauss_scale2_at (f f' : PTm 2) (i K x K' x' : PTm k) :
     Γ ⊢[PRAAx] inst2 (gaScale2B f f') i (pairT (pairT K x) (pairT K' x')) ≐
-      K * inst2 f i x + K' * inst2 f' i x' := by
-  rw [show inst2 (gaScale2B f f') i (pairT (pairT K x) (pairT K' x')) =
-      inst2 (FactorialLambda.fB (Foundations.EigenvalueBound.mB f)) i (pairT (pairT K x) (pairT K' x')) +
-        inst2 (FactorialLambda.sB (Foundations.EigenvalueBound.mB f')) i (pairT (pairT K x) (pairT K' x')) from
-    inst2_addBody (FactorialLambda.fB (Foundations.EigenvalueBound.mB f))
-      (FactorialLambda.sB (Foundations.EigenvalueBound.mB f')) i (pairT (pairT K x) (pairT K' x')),
-    FactorialLambda.inst2_fB, FactorialLambda.inst2_sB]
-  exact congrAdd
-    ((congrInst2 (Foundations.EigenvalueBound.mB f) (.eqRefl i) (fst_pair _ _)).eqTrans
-      (Foundations.EigenvalueBound.mB_at f i K x))
-    ((congrInst2 (Foundations.EigenvalueBound.mB f') (.eqRefl i) (snd_pair _ _)).eqTrans
-      (Foundations.EigenvalueBound.mB_at f' i K' x'))
+      K * inst2 f i x + K' * inst2 f' i x' :=
+  PairedSum.scale2_at f f' i K x K' x'
 
 /-! ## Target 3: evaluation of a product -/
 
-/-- `Σ h = K₀ Σ f₀ + K₁ Σ f₁ + K₂ Σ f₂ + K₃ Σ f₃` when `h = K₀ f₀ + K₁ f₁ + K₂ f₂ + K₃ f₃` below `N`
-(`gev_sum_scale2` on the bodies `gaScale2B`). -/
-theorem gauss_sum_scale4 (h f0 f1 f2 f3 : PTm 2) {N z K0 x0 K1 x1 K2 x2 K3 x3 : PTm k}
-    (hp : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶ (inst2 h (var 0) (Syn.shift z) ≐
-      Syn.shift K0 * inst2 f0 (var 0) (Syn.shift x0) + Syn.shift K1 * inst2 f1 (var 0) (Syn.shift x1) +
-        Syn.shift K2 * inst2 f2 (var 0) (Syn.shift x2) + Syn.shift K3 * inst2 f3 (var 0) (Syn.shift x3)))) :
-    Γ ⊢[PRAAx] ap2 (sumF h) N z ≐
-      K0 * ap2 (sumF f0) N x0 + K1 * ap2 (sumF f1) N x1 + K2 * ap2 (sumF f2) N x2 + K3 * ap2 (sumF f3) N x3 := by
-  have hA : Γ ⊢[PRAAx] ap2 (sumF (gaScale2B f0 f1)) N (pairT (pairT K0 x0) (pairT K1 x1)) ≐
-      K0 * ap2 (sumF f0) N x0 + K1 * ap2 (sumF f1) N x1 := by
-    refine gev_sum_scale2 (gaScale2B f0 f1) f0 f1 (N := N) (z := pairT (pairT K0 x0) (pairT K1 x1))
-      (K1 := K0) (x1 := x0) (K2 := K1) (x2 := x1) (.allI (.impI ?_))
-    simp only [shift_pairT]
-    exact gauss_scale2_at f0 f1 (var 0) (Syn.shift K0) (Syn.shift x0) (Syn.shift K1) (Syn.shift x1)
-  have hB : Γ ⊢[PRAAx] ap2 (sumF (gaScale2B f2 f3)) N (pairT (pairT K2 x2) (pairT K3 x3)) ≐
-      K2 * ap2 (sumF f2) N x2 + K3 * ap2 (sumF f3) N x3 := by
-    refine gev_sum_scale2 (gaScale2B f2 f3) f2 f3 (N := N) (z := pairT (pairT K2 x2) (pairT K3 x3))
-      (K1 := K2) (x1 := x2) (K2 := K3) (x2 := x3) (.allI (.impI ?_))
-    simp only [shift_pairT]
-    exact gauss_scale2_at f2 f3 (var 0) (Syn.shift K2) (Syn.shift x2) (Syn.shift K3) (Syn.shift x3)
-  have hs : Γ ⊢[PRAAx] ap2 (sumF h) N z ≐
-      ap2 (sumF (gaScale2B f0 f1)) N (pairT (pairT K0 x0) (pairT K1 x1)) +
-        ap2 (sumF (gaScale2B f2 f3)) N (pairT (pairT K2 x2) (pairT K3 x3)) := by
-    refine FactorialLambda.sum_add2 (gaScale2B f0 f1) (gaScale2B f2 f3) h (.allI (.impI ?_))
-    simp only [shift_pairT]
-    exact (Prf.impE hp.allOpen.wk Prf.hyp0).eqTrans
-      ((gauss_ring_assoc4 _ _ _ _).eqTrans
-        (congrAdd (gauss_scale2_at f0 f1 (var 0) (Syn.shift K0) (Syn.shift x0) (Syn.shift K1) (Syn.shift x1)).eqSymm
-          (gauss_scale2_at f2 f3 (var 0) (Syn.shift K2) (Syn.shift x2) (Syn.shift K3) (Syn.shift x3)).eqSymm))
-  exact hs.eqTrans ((congrAdd hA hB).eqTrans (gauss_ring_assoc4 _ _ _ _).eqSymm)
+alias gauss_sum_scale4 := PairedSum.sum_scale4_of
 
 /-- The four-term separation hypothesis, read with `x` the variable of the outer binder
 (`gev_row_hyp` for four terms). -/

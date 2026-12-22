@@ -275,6 +275,13 @@ If the summand has a different encoding, `sum_scale_bounded` accepts
 a pointwise proof for `i < N`. The [signed version](../Foundations/SignedSumScale.lean)
 handles the four products of positive and negative parts.
 
+When each term has its own scale and parameter, use
+[`PairedSum.sum_scale2_of` or `PairedSum.sum_scale4_of`](PairedData.lean).
+For example, to sum `h(i,z) = A · f(i,x) + B · g(i,y)`, supply the
+pointwise identity under `i < N` to `sum_scale2_of`. The result is
+`Σ h = A · Σ f + B · Σ g`. The proof handles the pairing of `(A,x)`
+and `(B,y)` internally.
+
 ### Exchanging weighted finite sums
 
 For a rectangular array in which each row has its own parameter and

@@ -1,3 +1,4 @@
+import IPRADerivations.Core.PairedData
 import IPRADerivations.Foundations.SingleIndexSums
 import IPRADerivations.Algebra.PolynomialWords.Convolution
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.ModArith
@@ -538,22 +539,7 @@ theorem ga_push (φ F G W : PTm 2) {R0 p q U V : PTm k} (hq : Γ ⊢[PRAAx] le (
 
 theorem gev_inst2_zero (c u : PTm k) : inst2 (zero : PTm 2) c u = zero := by simp [inst2]
 
-/-- `Σ h = K₁ Σ f₁ + K₂ Σ f₂` when `h = K₁ f₁ + K₂ f₂` below `N`. -/
-theorem gev_sum_scale2 (h f1 f2 : PTm 2) {N z K1 x1 K2 x2 : PTm k}
-    (hp : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶ (inst2 h (var 0) (Syn.shift z) ≐
-      Syn.shift K1 * inst2 f1 (var 0) (Syn.shift x1) + Syn.shift K2 * inst2 f2 (var 0) (Syn.shift x2)))) :
-    Γ ⊢[PRAAx] ap2 (sumF h) N z ≐ K1 * ap2 (sumF f1) N x1 + K2 * ap2 (sumF f2) N x2 := by
-  let g1 := Foundations.EigenvalueBound.mB f1
-  let g2 := Foundations.EigenvalueBound.mB f2
-  refine (sum_congr_bounded h (PairedSum.mixB g1 g2) z (pairT (pairT K1 x1) (pairT K2 x2)) N
-    (.allI (.impI ?_))).eqTrans ((PairedSum.sum_mix g1 g2 N (pairT K1 x1) (pairT K2 x2)).eqTrans
-      (congrAdd (Foundations.EigenvalueBound.sum_scale f1 N K1 x1)
-        (Foundations.EigenvalueBound.sum_scale f2 N K2 x2)))
-  simp only [shift_pairT]
-  exact ((Prf.impE hp.allOpen.wk Prf.hyp0).eqTrans (congrAdd
-    (Foundations.EigenvalueBound.mB_at f1 (var 0) (Syn.shift K1) (Syn.shift x1)).eqSymm
-    (Foundations.EigenvalueBound.mB_at f2 (var 0) (Syn.shift K2) (Syn.shift x2)).eqSymm)).eqTrans
-      (PairedSum.mix_at g1 g2 (var 0) _ _).eqSymm
+alias gev_sum_scale2 := PairedSum.sum_scale2_of
 
 /-- Factor a row whose cells are a sum of two scaled terms. -/
 theorem ga_factor_row (a : PTm 3) (g g' : PTm 2) {x N z K K' v v' : PTm k}
