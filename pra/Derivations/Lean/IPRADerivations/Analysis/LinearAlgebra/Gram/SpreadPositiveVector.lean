@@ -84,7 +84,7 @@ theorem term (X : Coordinates) (A L d g x R t j : PTm n)
   refine represents_congr e.eqSymm ?_ (.eqRefl _) (qmul_represents _ _ _ _ _ _ hR hR left right)
   apply equal_of_values <;>
     simp only [z,re_mul,im_mul,re_conjugate,im_conjugate,eval_re_code,eval_im_code,
-      term_at,dotCell,product,atIndex,Bool.false_eq_true,if_false,if_true,
+      term_at,dotCell,product,atIndex,Bool.false_eq_true,ite_false,ite_true,
       ZT.toZ_add,ZT.toZ_sub,ZT.toZ_mul] <;> ring
 
 theorem row_at (X : Coordinates) (A L d g x R t : PTm n)

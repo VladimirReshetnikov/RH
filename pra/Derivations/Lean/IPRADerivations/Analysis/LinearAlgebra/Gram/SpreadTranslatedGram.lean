@@ -69,7 +69,7 @@ theorem term (X : Coordinates) (Y Z L d g h x R i j t N : PTm n)
   apply equal_of_values <;>
     simp only [y,re_mul,im_mul,re_conjugate,im_conjugate,eval_re_code,eval_im_code,
       term_at X _ N (g*d+i) (h*d+j) t x hN hcol,dotCell,product,atIndex,
-      Bool.false_eq_true,if_false,if_true,ZT.toZ_add,ZT.toZ_sub,ZT.toZ_mul] <;> ring
+      Bool.false_eq_true,ite_false,ite_true,ZT.toZ_add,ZT.toZ_sub,ZT.toZ_mul] <;> ring
 
 theorem gram_at (X : Coordinates) (Y Z L G d g h x R i j : PTm n)
     (hY : Γ ⊢[PRAAx] clears X Y L d g x R) (hZ : Γ ⊢[PRAAx] clears X Z L d h x R)

@@ -39,18 +39,18 @@ theorem determinant_of_columns {A C : PTm n}
     Γ ⊢[PRAAx] rationalEq (determinant W (j+h))
       (multiply (determinant A j) (determinant R h)) := by
   let S := blockUpperTri (identityMat j) Y (identityMat h) j h
-  have unit := rationalEq_trans (determinant_blockUpperTri (Γ := Γ) (identityMat j) Y (identityMat h) j h)
-    (rationalEq_trans (rationalEq_multiply_congr (determinant_identityMat j) (determinant_identityMat h))
-      (rationalEq_multiply_one_right _))
-  have keep := rationalEq_trans (determinant_matMul W S (j+h))
-    (rationalEq_trans (rationalEq_multiply_congr (rationalEq_refl _) unit)
-      (rationalEq_multiply_one_right _))
-  have lower := matEq_trans (matMul_congr_right W (j+h) (j+h) (j+h)
-      (matEq_symm (interchange (identityMat j) Y (zeroMat h j) (identityMat h) j h j h)))
-    (matEq_trans (matMul_hcat_right _ _ _ _ _ _ _)
-      (matEq_trans (matEq_hcatMat first last) (interchange A (zeroMat j h) C R j h j h)))
-  exact rationalEq_trans (rationalEq_symm keep)
-    (rationalEq_trans (determinant_congr_matEq _ _ _ lower) (determinant_blockLowerTri A C R j h))
+  have unit := ipra_chain rationalEq_trans [
+    determinant_blockUpperTri (Γ := Γ) (identityMat j) Y (identityMat h) j h,
+    rationalEq_multiply_congr (determinant_identityMat j) (determinant_identityMat h),
+    rationalEq_multiply_one_right _]
+  have keep := ipra_chain rationalEq_trans [determinant_matMul W S (j+h),
+    rationalEq_multiply_congr (rationalEq_refl _) unit, rationalEq_multiply_one_right _]
+  have lower := ipra_chain matEq_trans [
+    matMul_congr_right W (j+h) (j+h) (j+h)
+      (matEq_symm (interchange (identityMat j) Y (zeroMat h j) (identityMat h) j h j h)),
+    matMul_hcat_right _ _ _ _ _ _ _, matEq_hcatMat first last, interchange A (zeroMat j h) C R j h j h]
+  exact ipra_chain rationalEq_trans with rationalEq_symm [
+    ← keep, determinant_congr_matEq _ _ _ lower, determinant_blockLowerTri A C R j h]
 
 theorem determinant_of_last
     (last : Γ ⊢[PRAAx] matEq (matMul W (vcatMat Y (identityMat h) j h h) (j+h) (j+h) h)

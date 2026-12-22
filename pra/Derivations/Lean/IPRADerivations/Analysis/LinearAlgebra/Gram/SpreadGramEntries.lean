@@ -79,7 +79,7 @@ theorem rectangle (A : Coordinates) (u w L N x : PTm n) :
     ZT.toZ Γ (entry (gram (channel A false true)) u w (pairT N (pairT L x))) =
     ZT.toZ Γ (entry (gram (channel A true false)) w u (pairT L (pairT N x))) +
     ZT.toZ Γ (entry (gram (channel A true true)) w u (pairT L (pairT N x))) := by
-  simp only [gram_at,dotCell,atIndex,product,Bool.false_eq_true,if_false,if_true,
+  simp only [gram_at,dotCell,atIndex,product,Bool.false_eq_true,ite_false,ite_true,
     ZT.toZ_mul,ZT.toZ_add,ZT.toZ_sub]
   ring
 

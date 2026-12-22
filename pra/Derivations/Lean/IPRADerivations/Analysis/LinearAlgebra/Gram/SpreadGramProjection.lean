@@ -46,7 +46,7 @@ theorem cell (A : Coordinates) (k j L x : PTm n)
     ipra_rw [pos.andE₂,pos.andE₁] using [ZT.subst_eq,subst_dotCell]
     exact ZT.derive rfl
   rw [ZT.toZ_eq read,squares_at,Q.mk_add,map_add,zabs_sq,zabs_sq]
-  simp only [dotCell,product,atIndex,Bool.false_eq_true,if_false,ZT.toZ_add,ZT.toZ_mul]
+  simp only [dotCell,product,atIndex,Bool.false_eq_true,ite_false,ZT.toZ_add,ZT.toZ_mul]
 
 theorem diagonal_value (A : Coordinates) (k L N x : PTm n)
     (hL : Γ ⊢[PRAAx] L ≐ succ (pred L)) (hk : Γ ⊢[PRAAx] lt k L) :

@@ -21,8 +21,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)} {E a C h i x y A : PTm n}
 theorem equal_of_regular (alg : Γ ⊢[PRAAx] isRatAlg E a h)
     (same : Γ ⊢[PRAAx] matEq (regRep E h x) (regRep E h y) h h) :
     Γ ⊢[PRAAx] matEq x y h one :=
-  matEq_trans (matEq_symm (algCoords_regRep E a h x alg))
-    (matEq_trans (matMul_congr_left a h h one same) (algCoords_regRep E a h y alg))
+  ipra_chain matEq_trans with matEq_symm [← algCoords_regRep E a h x alg,
+    matMul_congr_left a h h one same, algCoords_regRep E a h y alg]
 
 theorem imaginary_of_action (star : Γ ⊢[PRAAx] isStarAlg E a C h)
     (act : Γ ⊢[PRAAx] matEq (regRep E h i) A h h)
@@ -31,19 +31,15 @@ theorem imaginary_of_action (star : Γ ⊢[PRAAx] isStarAlg E a C h)
     Γ ⊢[PRAAx] imaginary E a C h i := by
   have alg := star.andE₁.andE₁
   refine .andI (equal_of_regular alg ?_) (equal_of_regular alg ?_)
-  · have neg := matEq_trans (regRep_neg E h a)
-      (matNeg_congr_matEq (isRatAlg_leftUnit alg))
-    exact matEq_trans (regRep_algMul E a h i i alg)
-      (matEq_trans (matMul_congr_left _ _ _ _ act)
-        (matEq_trans (matMul_congr_right _ _ _ _ act) (matEq_trans sq (matEq_symm neg))))
-  · have cancel := matEq_trans (matMul_assoc A C C h h h h)
-      (matEq_trans (matMul_congr_right A h h h (isStarAlg_invol_C star)) (matMul_id_right A h h))
-    have neg := matEq_trans (regRep_neg E h i) (matNeg_congr_matEq act)
-    refine matEq_trans (regRep_algStar E a C h i star) (matEq_trans
-      (matMul_congr_right C h h h (matMul_congr_left C h h h act)) ?_)
-    exact matEq_trans (matEq_symm (matMul_assoc C A C h h h h))
-      (matEq_trans (matMul_congr_left C h h h swap) (matEq_trans (matMul_neg_left _ C h h h)
-        (matEq_trans (matNeg_congr_matEq cancel) (matEq_symm neg))))
+  · exact ipra_chain matEq_trans with matEq_symm [
+      regRep_algMul E a h i i alg, matEq_matMul act act, sq,
+      ← matNeg_congr_matEq (isRatAlg_leftUnit alg), ← regRep_neg E h a]
+  · have cancel := ipra_chain matEq_trans [matMul_assoc A C C h h h h,
+      matMul_congr_right A h h h (isStarAlg_invol_C star), matMul_id_right A h h]
+    exact ipra_chain matEq_trans with matEq_symm [
+      regRep_algStar E a C h i star, matMul_congr_right C h h h (matMul_congr_left C h h h act),
+      ← matMul_assoc C A C h h h h, matMul_congr_left C h h h swap, matMul_neg_left _ C h h h,
+      matNeg_congr_matEq cancel, ← matNeg_congr_matEq act, ← regRep_neg E h i]
 
 #print axioms equal_of_regular
 #print axioms imaginary_of_action

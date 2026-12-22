@@ -61,10 +61,10 @@ theorem transport_det (C X : PTm n) (hg : Γ ⊢[PRAAx] fullColumns G m m) :
     Γ ⊢[PRAAx] rationalEq (multiply (determinant (transport C X G m) m) (determinant G m))
       (multiply (determinant C m) (determinant X m)) := by
   let A := matMul C X m m m
-  have eq := matEq_trans (matMul_assoc A (leftInverse G m m) G m m m m)
-    (matEq_trans (matMul_congr_right A m m m (left_inverse G m m hg)) (matMul_id_right A m m))
-  exact rationalEq_trans (rationalEq_symm (determinant_matMul _ _ _))
-    (rationalEq_trans (determinant_congr_matEq _ _ _ eq) (determinant_matMul C X m))
+  have eq := ipra_chain matEq_trans [matMul_assoc A (leftInverse G m m) G m m m m,
+    matMul_congr_right A m m m (left_inverse G m m hg), matMul_id_right A m m]
+  exact ipra_chain rationalEq_trans with rationalEq_symm [← determinant_matMul _ _ _,
+    determinant_congr_matEq _ _ _ eq, determinant_matMul C X m]
 
 private def transportBody : PTm 2 :=
   let j := var 0
@@ -102,16 +102,15 @@ theorem transport_weight_eq (C X : PTm n) (hg : Γ ⊢[PRAAx] regular G m N) :
     Γ ⊢[PRAAx] multiply (transportWeight C X G m N) (weight G m N) ≐
       multiply (weight C m N) (weight X m N) := by
   ipra_induct_upto N using [subst_multiply,subst_weight,subst_transportWeight]
-  · exact (multiply_congr (product_zero _ _) (weight_zero G m)).eqTrans
-      (multiply_congr (weight_zero C m) (weight_zero X m)).eqSymm
+  · exact ipra_chain [multiply_congr (product_zero _ _) (weight_zero G m),
+      ← multiply_congr (weight_zero C m) (weight_zero X m)]
   · ipra_step [ih,hi] with [hg] using
       [subst_regular,subst_multiply,subst_weight,subst_transportWeight]
     ipra_scope j sh Δ shifting [C,X,G,m]
-    refine (multiply_congr (transport_weight_succ C' X' G' m' j) (weight_succ G' m' j)).eqTrans ?_
-    refine Prf.eqTrans ?_ (multiply_congr (weight_succ C' m' j) (weight_succ X' m' j)).eqSymm
-    exact (multiply_shuffle _ _ _ _).eqTrans
-      ((multiply_rationalEq_congr (rationalEq_of_eq ih)
-        (transport_det (entry C' j) (entry X' j) (regular_at hg hi))).eqTrans (multiply_shuffle _ _ _ _))
+    exact ipra_chain [multiply_congr (transport_weight_succ C' X' G' m' j) (weight_succ G' m' j),
+      multiply_shuffle _ _ _ _, multiply_rationalEq_congr (rationalEq_of_eq ih)
+        (transport_det (entry C' j) (entry X' j) (regular_at hg hi)),
+      multiply_shuffle _ _ _ _, ← multiply_congr (weight_succ C' m' j) (weight_succ X' m' j)]
 
 theorem weight_transport (hp : Γ ⊢[PRAAx] prime p) (hg : Γ ⊢[PRAAx] regular G m N)
     (h : Γ ⊢[PRAAx] transportInputs p C X G m N) :
@@ -119,10 +118,9 @@ theorem weight_transport (hp : Γ ⊢[PRAAx] prime p) (hg : Γ ⊢[PRAAx] regula
       (reciprocal (weight G m N))) := by
   refine integral_of_rationalEq hp (multiply_guard _ _) ?_ (transport_integral hp h)
   refine rationalEq_trans (rationalEq_of_eq ?_) (rationalEq_recode _)
-  refine (multiply_congr (transport_weight_eq C X hg).eqSymm (.eqRefl _)).eqTrans ?_
-  exact (multiply_associative _ _ _).eqTrans
-    ((multiply_congr (.eqRefl _) (multiply_reciprocal_right _ (weight_nonzero hg))).eqTrans
-      (multiply_one_right _))
+  exact ipra_chain [← multiply_congr (transport_weight_eq C X hg) (.eqRefl _),
+    multiply_associative _ _ _, multiply_congr (.eqRefl _) (multiply_reciprocal_right _ (weight_nonzero hg)),
+    multiply_one_right _]
 
 #print axioms transport_integral
 #print axioms transport_weight_eq
