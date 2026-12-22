@@ -317,3 +317,47 @@ theorem Order.monus_le_of_le_add {x y z : PTm n} (h : Γ ⊢[PRAAx] le x (y + z)
     exact le_of_add_le_add_right (le_congr ((eq_add_of_le hyx).eqTrans (add_comm _ _)) (add_comm _ _) h.wk)
 
 end LeanProofs.IPRA
+
+namespace LeanProofs.IPRA.Foundations.RangeMaximum
+open_ipra
+
+variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+/-! ## Binary maximum -/
+
+/-- The larger of two natural numbers, computed with truncated subtraction. -/
+abbrev maxT (a b : PTm n) : PTm n := a + monus b a
+
+ipra_subst maxT [PTm.subst_add, PTm.subst_monus]
+
+theorem maxT_congr {a a' b b' : PTm n} (ha : Γ ⊢[PRAAx] a ≐ a') (hb : Γ ⊢[PRAAx] b ≐ b') :
+    Γ ⊢[PRAAx] maxT a b ≐ maxT a' b' :=
+  congrAdd ha (congrMonus hb ha)
+
+theorem maxT_eq_left {a b : PTm n} (h : Γ ⊢[PRAAx] le b a) : Γ ⊢[PRAAx] maxT a b ≐ a :=
+  (congrAdd (.eqRefl a) h).eqTrans (add_zero a)
+
+theorem maxT_eq_right {a b : PTm n} (h : Γ ⊢[PRAAx] le a b) : Γ ⊢[PRAAx] maxT a b ≐ b :=
+  (eq_add_of_le h).eqSymm
+
+theorem le_maxT_l (a b : PTm n) : Γ ⊢[PRAAx] le a (maxT a b) := le_add_right a _
+
+theorem le_maxT_r (a b : PTm n) : Γ ⊢[PRAAx] le b (maxT a b) :=
+  le_congr (.eqRefl _) ((monus_max a b).eqTrans (add_comm _ _)) (le_add_left _ _)
+
+theorem maxT_cases (a b : PTm n) : Γ ⊢[PRAAx] (maxT a b ≐ a) ⋎ (maxT a b ≐ b) :=
+  .orE (le_total b a) (.orI₁ (maxT_eq_left Prf.hyp0)) (.orI₂ (maxT_eq_right Prf.hyp0))
+
+theorem maxT_le {a b c : PTm n} (ha : Γ ⊢[PRAAx] le a c) (hb : Γ ⊢[PRAAx] le b c) :
+    Γ ⊢[PRAAx] le (maxT a b) c :=
+  .orE (maxT_cases a b) (le_congr Prf.hyp0.eqSymm (.eqRefl _) ha.wk)
+    (le_congr Prf.hyp0.eqSymm (.eqRefl _) hb.wk)
+
+theorem mul_maxT (c a b : PTm n) : Γ ⊢[PRAAx] c * maxT a b ≐ maxT (c * a) (c * b) :=
+  .orE (le_total b a)
+    ((congrMul (.eqRefl c) (maxT_eq_left Prf.hyp0)).eqTrans
+      (maxT_eq_left (mul_le_mul_left c Prf.hyp0)).eqSymm)
+    ((congrMul (.eqRefl c) (maxT_eq_right Prf.hyp0)).eqTrans
+      (maxT_eq_right (mul_le_mul_left c Prf.hyp0)).eqSymm)
+
+end LeanProofs.IPRA.Foundations.RangeMaximum

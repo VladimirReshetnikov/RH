@@ -206,3 +206,109 @@ theorem sum_zero_of_all (body : PTm 2) (x : PTm n)
   exact .allImpI h.allOpen.wk
 
 end LeanProofs.IPRA
+
+namespace LeanProofs.IPRA.Foundations.RangeMaximum
+open_ipra
+
+variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+/-! ## Maximum on an initial segment -/
+
+/-- Primitive recursive fold of the body values at indices strictly below the bound.
+The maximum over the empty interval is zero. -/
+def mxF (body : PTm 2) : PR 2 := rec2 zero (maxT (var 1) (bodyStep body))
+
+abbrev mx (body : PTm 2) (N x : PTm n) : PTm n := ap2 (mxF body) N x
+
+ipra_subst mx [subst_ap2]
+
+theorem mx_zero (body : PTm 2) (x : PTm n) : Γ ⊢[PRAAx] mx body zero x ≐ zero := by
+  simpa only [mx, mxF, ConciseIPRA.PTm.subst_zero] using
+    rec2_zero (Γ := Γ) zero (maxT (var 1) (bodyStep body)) x
+
+theorem mx_succ (body : PTm 2) (y x : PTm n) :
+    Γ ⊢[PRAAx] mx body (succ y) x ≐ maxT (mx body y x) (inst2 body y x) := by
+  simpa only [mx, mxF, inst2, subst_maxT, subst_bodyStep, Syn.subst_var,
+    Matrix.cons_val_one, Matrix.cons_val_zero] using
+    rec2_succ (Γ := Γ) zero (maxT (var 1) (bodyStep body)) y x
+
+theorem mx_increasing (body : PTm 2) (N x : PTm n) :
+    Γ ⊢[PRAAx] le (mx body N x) (mx body (succ N) x) :=
+  le_congr (.eqRefl _) (mx_succ body N x).eqSymm (le_maxT_l _ _)
+
+/-- Every in-range body value is at most the maximum. -/
+theorem le_mx (body : PTm 2) {i N x : PTm n} (h : Γ ⊢[PRAAx] lt i N) :
+    Γ ⊢[PRAAx] le (inst2 body i x) (mx body N x) := by
+  refine .impE ?_ h
+  ipra_qfind_at N with (lt (Syn.shift i) (var 0) ⟶
+    le (inst2 body (Syn.shift i) (Syn.shift x)) (mx body (var 0) (Syn.shift x)))
+    (⟨lt_QF _ _, le_QF _ _⟩) [subst_lt, subst_le, subst_inst2, subst_mx]
+  · exact .impI (lt_zero_absurd _ Prf.hyp0)
+  · refine .impI (.orE (lt_succ_cases Prf.hyp0) ?_ ?_)
+    · exact le_trans (.impE hyp2 Prf.hyp0) (mx_increasing body _ _)
+    · exact le_congr (congrInst2 body Prf.hyp0.eqSymm (.eqRefl _))
+        (mx_succ body _ _).eqSymm (le_maxT_r _ _)
+
+/-- A common bound on the scaled entries bounds the scaled maximum. -/
+theorem mul_mx_le (body : PTm 2) (N x B R : PTm n)
+    (h : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶
+      le (Syn.shift B * inst2 body (var 0) (Syn.shift x)) (Syn.shift R))) :
+    Γ ⊢[PRAAx] le (B * mx body N x) R := by
+  ipra_qfind_upto N with (le (Syn.shift B * mx body (var 0) (Syn.shift x)) (Syn.shift R))
+    (le_QF _ _) [subst_le, PTm.subst_mul, subst_mx]
+  · exact le_congr ((congrMul (.eqRefl _) (mx_zero body x)).eqTrans (mul_zero _)).eqSymm
+      (.eqRefl _) (zero_le _)
+  · exact le_congr ((congrMul (.eqRefl _) (mx_succ body _ _)).eqTrans (mul_maxT _ _ _)).eqSymm
+      (.eqRefl _) (maxT_le Prf.hyp1 h.atBoundedStep)
+
+/-- The maximum is the least common upper bound, including for an empty interval. -/
+theorem mx_le (body : PTm 2) {N x K : PTm n}
+    (h : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶
+      le (inst2 body (var 0) (Syn.shift x)) (Syn.shift K))) :
+    Γ ⊢[PRAAx] le (mx body N x) K := by
+  refine le_congr (one_mul _) (.eqRefl _) (mul_mx_le body N x one K (.allImpI ?_))
+  rw [show Syn.shift (one : PTm n) = one by simp [Syn.shift]]
+  exact le_congr (one_mul _).eqSymm (.eqRefl _) (.impE h.allOpen.wk Prf.hyp0)
+
+theorem mx_le_sum (body : PTm 2) (N x : PTm n) :
+    Γ ⊢[PRAAx] le (mx body N x) (ap2 (sumF body) N x) := by
+  refine mx_le body (.allImpI ?_)
+  simp only [Syn.shift, subst_ap2]
+  exact sum_term_le body Prf.hyp0
+
+theorem mx_mono (body : PTm 2) {M N x : PTm n} (h : Γ ⊢[PRAAx] le M N) :
+    Γ ⊢[PRAAx] le (mx body M x) (mx body N x) := by
+  refine mx_le body (.allImpI ?_)
+  simp only [Syn.shift, subst_mx]
+  exact le_mx body (lt_of_lt_of_le Prf.hyp0 (Order.shift_le h).wk)
+
+theorem mx_congr {f g : PTm 2} {N x y : PTm n}
+    (h : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶
+      (inst2 f (var 0) (Syn.shift x) ≐ inst2 g (var 0) (Syn.shift y)))) :
+    Γ ⊢[PRAAx] mx f N x ≐ mx g N y := by
+  ipra_qfind_upto N with (mx f (var 0) (Syn.shift x) ≐ mx g (var 0) (Syn.shift y))
+    [subst_mx]
+  · exact (mx_zero f x).eqTrans (mx_zero g y).eqSymm
+  · exact (mx_succ f _ _).eqTrans ((maxT_congr Prf.hyp1 h.atBoundedStep).eqTrans (mx_succ g _ _).eqSymm)
+
+private theorem maxT_pow_le {a b R K : PTm n}
+    (ha : Γ ⊢[PRAAx] le (pw a R) K) (hb : Γ ⊢[PRAAx] le (pw b R) K) :
+    Γ ⊢[PRAAx] le (pw (maxT a b) R) K :=
+  .orE (maxT_cases a b)
+    (le_congr (congrAp2 powF (.eqRefl _) Prf.hyp0).eqSymm (.eqRefl _) ha.wk)
+    (le_congr (congrAp2 powF (.eqRefl _) Prf.hyp0).eqSymm (.eqRefl _) hb.wk)
+
+/-- A uniform bound on positive powers of the entries extends to the same power of the maximum. -/
+theorem mx_pow_bound (body : PTm 2) {N x R K : PTm n} (hR : Γ ⊢[PRAAx] le one R)
+    (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
+      le (pw (inst2 body (var 0) (Syn.shift x)) (Syn.shift R)) (Syn.shift K))) :
+    Γ ⊢[PRAAx] le (pw (mx body N x) R) K := by
+  ipra_qfind_upto N with (le (pw (mx body (var 0) (Syn.shift x)) (Syn.shift R)) (Syn.shift K))
+    (le_QF _ _) [subst_le, subst_ap2, subst_mx]
+  · have e := (eq_add_of_le hR).eqTrans (succ_add _ _)
+    exact le_congr ((congrAp2 powF e (mx_zero body x)).eqTrans
+      ((pw_succ _ _).eqTrans (mul_zero _))).eqSymm (.eqRefl _) (zero_le _)
+  · exact le_congr (congrAp2 powF (.eqRefl _) (mx_succ body _ _)).eqSymm
+      (.eqRefl _) (maxT_pow_le Prf.hyp1 h.atBoundedStep)
+
+end LeanProofs.IPRA.Foundations.RangeMaximum

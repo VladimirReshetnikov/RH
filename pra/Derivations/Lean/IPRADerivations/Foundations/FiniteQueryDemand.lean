@@ -1,6 +1,5 @@
 import IPRADerivations.Foundations.BackwardDemand
 import IPRADerivations.Foundations.BoundedSyntax
-import IPRADerivations.Foundations.DemandClosure
 
 /-!
 # Observational induction with variable finite query families
@@ -21,8 +20,8 @@ contract and actual envelope inequalities.
 namespace LeanProofs.IPRA.Foundations.FiniteQueryDemand
 
 open_ipra exports
-open LeanProofs.IPRA.Foundations.DemandClosure
-  (maximum subst_maximum maximum_left maximum_right maximum_le)
+open LeanProofs.IPRA.Foundations.RangeMaximum (maxT)
+open LeanProofs.IPRA.Foundations.RangeMaximum (mx mxF mx_zero mx_succ mx_increasing le_mx)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -42,9 +41,9 @@ private theorem congrApply4 (q : PR 4) {a a' b b' c c' d d' : PTm n}
     Γ ⊢[PRAAx] apply4 q a b c d ≐ apply4 q a' b' c' d' :=
   congrApp q (fun i => by fin_cases i <;> assumption)
 
-def maximumStep (body : PTm 2) : PTm 3 := maximum (var 1) (inst2 body (var 0) (var 2))
-def maximumF (body : PTm 2) : PR 2 := rec2 zero (maximumStep body)
-def finiteMaximum (body : PTm 2) (N x : PTm n) : PTm n := ap2 (maximumF body) N x
+def maximumStep (body : PTm 2) : PTm 3 := maxT (var 1) (inst2 body (var 0) (var 2))
+def maximumF (body : PTm 2) : PR 2 := mxF body
+def finiteMaximum (body : PTm 2) (N x : PTm n) : PTm n := mx body N x
 
 @[simp] theorem subst_finiteMaximum {m : ℕ} (σ : Fin n → PTm m)
     (body : PTm 2) (N x : PTm n) :
@@ -52,38 +51,22 @@ def finiteMaximum (body : PTm 2) (N x : PTm n) : PTm n := ap2 (maximumF body) N 
   subst_ap2 _ _ _ _
 
 theorem finiteMaximum_zero (body : PTm 2) (x : PTm n) :
-    Γ ⊢[PRAAx] finiteMaximum body zero x ≐ zero := by
-  simpa only [finiteMaximum, maximumF, ConciseIPRA.PTm.subst_zero] using
-    rec2_zero (Γ := Γ) zero (maximumStep body) x
+    Γ ⊢[PRAAx] finiteMaximum body zero x ≐ zero :=
+  mx_zero body x
 
 theorem finiteMaximum_succ (body : PTm 2) (N x : PTm n) :
-    Γ ⊢[PRAAx] finiteMaximum body (succ N) x ≐ maximum (finiteMaximum body N x) (inst2 body N x) := by
-  simpa only [finiteMaximum, maximumF, maximumStep, subst_maximum, subst_inst2, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-    Matrix.head_cons, Matrix.tail_cons] using rec2_succ (Γ := Γ) zero (maximumStep body) N x
+    Γ ⊢[PRAAx] finiteMaximum body (succ N) x ≐ maxT (finiteMaximum body N x) (inst2 body N x) :=
+  mx_succ body N x
 
 theorem finiteMaximum_increasing (body : PTm 2) (N x : PTm n) :
     Γ ⊢[PRAAx] le (finiteMaximum body N x) (finiteMaximum body (succ N) x) :=
-  le_congr (.eqRefl _) (finiteMaximum_succ body N x).eqSymm (maximum_left _ _)
+  mx_increasing body N x
 
 /-- Every in-range body value is bounded by the actual maximum fold. -/
 theorem finiteMaximum_at (body : PTm 2) {N i x : PTm n}
     (hi : Γ ⊢[PRAAx] lt i N) :
-    Γ ⊢[PRAAx] le (inst2 body i x) (finiteMaximum body N x) := by
-  have all : Γ ⊢[PRAAx] .all (lt (Syn.shift i) (var 0) ⟶
-      le (inst2 body (Syn.shift i) (Syn.shift x)) (finiteMaximum body (var 0) (Syn.shift x))) := by
-    ipra_qfind (⟨lt_QF _ _, le_QF _ _⟩) [subst_lt, subst_le, subst_inst2, subst_finiteMaximum]
-    · exact .impI (lt_zero_absurd _ Prf.hyp0)
-    · refine .impI ?_
-      refine .orE (Order.lt_succ_cases Prf.hyp0) ?_ ?_
-      · exact le_trans (Prf.impE Prf.hyp1.wk Prf.hyp0) (finiteMaximum_increasing body _ _)
-      · exact le_congr (congrInst2 body Prf.hyp0 (.eqRefl _)).eqSymm
-          (finiteMaximum_succ body _ _).eqSymm (maximum_right _ _)
-  have one := Prf.allE N all
-  have guarded : Γ ⊢[PRAAx] lt i N ⟶ le (inst2 body i x) (finiteMaximum body N x) := by
-    simpa only [Fm.subst_imp, subst_lt, subst_le, subst_inst2, subst_finiteMaximum,
-      Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using one
-  exact Prf.impE guarded hi
+    Γ ⊢[PRAAx] le (inst2 body i x) (finiteMaximum body N x) :=
+  le_mx body hi
 
 /-- A decoded query at or below the horizon has its successor bounded by
 the successor of the maximum fold. -/

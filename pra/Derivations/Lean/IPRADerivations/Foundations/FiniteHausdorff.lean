@@ -1,6 +1,7 @@
 import IPRADerivations.Core.PredecessorBounds
 import IPRADerivations.Foundations.ApproximateWitness
 import IPRADerivations.Foundations.FiniteQueryDemand
+import IPRADerivations.Foundations.DemandClosure
 import IPRADerivations.Foundations.SequenceComposition
 import IPRADerivations.Core.BinderTactics
 

@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.Riemann.PrimeCriteria.PowerBudget
-import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Contraction.StepParams
+import IPRADerivations.Foundations.DyadicGain
 
 /-!
 # The witness transfer along perfect powers (`riemann_ipra_prime_criteria_2026-11-20`, `thm:powerdivisor`)
@@ -25,7 +25,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.PowerTransfer
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerBudget (BudgetBelow budget_below log_absorb)
 open LeanProofs.IPRA.Foundations.DyadicGain (ell clog_succ_bracket)
-open LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep (pos_of_one_le)
 open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
 
 set_option autoImplicit false
@@ -34,74 +33,9 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-! ## The bounded maximum -/
 
-/-- `max(a, b) = a + (b ∸ a)`. -/
-abbrev maxT (a b : PTm n) : PTm n := a + monus b a
-
-theorem le_maxT_l (a b : PTm n) : Γ ⊢[PRAAx] le a (maxT a b) := le_add_right a _
-
-theorem le_maxT_r (a b : PTm n) : Γ ⊢[PRAAx] le b (maxT a b) := by
-  ipra_le 𝔞 (monus a b) with natEq (monus_max (Γ := Γ) a b)
-
-/-- `max(a, b)` is `a` or `b`. -/
-theorem maxT_cases (a b : PTm n) : Γ ⊢[PRAAx] (maxT a b ≐ a) ⋎ (maxT a b ≐ b) :=
-  .orE (lt_or_le b a) (.orI₁ ((congrAdd (.eqRefl a) (le_trans (le_succ_self b) Prf.hyp0)).eqTrans (add_zero a)))
-    (.orI₂ (eq_add_of_le Prf.hyp0).eqSymm)
-
-/-- `M(N, x) = max_{i<N} f(i, x)` (`0` for `N = 0`). -/
-def mxF (body : PTm 2) : PR 2 := rec2 zero (maxT (var 1) (bodyStep body))
-
-abbrev mx (body : PTm 2) (N x : PTm n) : PTm n := ap2 (mxF body) N x
-
-@[simp] theorem subst_mx {m : ℕ} (σ : Fin n → PTm m) (body : PTm 2) (N x : PTm n) :
-    Syn.subst σ (mx body N x) = mx body (Syn.subst σ N) (Syn.subst σ x) := by simp only [mx, subst_ap2]
-
-theorem mx_zero (body : PTm 2) (x : PTm n) : Γ ⊢[PRAAx] mx body zero x ≐ zero := by
-  simpa only [mx, mxF, ConciseIPRA.PTm.subst_zero] using rec2_zero (Γ := Γ) zero (maxT (var 1) (bodyStep body)) x
-
-theorem mx_succ (body : PTm 2) (y x : PTm n) :
-    Γ ⊢[PRAAx] mx body (succ y) x ≐ maxT (mx body y x) (inst2 body y x) := by
-  simpa only [mx, mxF, maxT, inst2, PTm.subst_add, PTm.subst_monus, subst_bodyStep, Syn.subst_var,
-    Matrix.cons_val_one, Matrix.cons_val_zero]
-    using rec2_succ (Γ := Γ) zero (maxT (var 1) (bodyStep body)) y x
-
-/-- Every term below `N` is at most the maximum. -/
-theorem le_mx (body : PTm 2) {i N x : PTm n} (h : Γ ⊢[PRAAx] lt i N) :
-    Γ ⊢[PRAAx] le (inst2 body i x) (mx body N x) := by
-  have hall : Γ ⊢[PRAAx] Fm.all (lt (Syn.shift i) (var 0) ⟶
-      le (inst2 body (Syn.shift i) (Syn.shift x)) (mx body (var 0) (Syn.shift x))) := by
-    ipra_qfind (⟨le_QF _ _, le_QF _ _⟩) [subst_le, subst_lt, subst_inst2, subst_mx]
-    · exact .impI (lt_zero_absurd _ Prf.hyp0)
-    · refine .impI ?_
-      let φ : Fm PTm (n + 1) := lt (Syn.shift i) (var 0) ⟶
-        le (inst2 body (Syn.shift i) (Syn.shift x)) (mx body (var 0) (Syn.shift x))
-      let Δ : List (Fm PTm (n + 1)) := lt (Syn.shift i) (succ (var 0)) :: φ :: Γ.map Fm.shift
-      exact le_congr (.eqRefl _) (mx_succ (Γ := Δ) body (var 0) (Syn.shift x)).eqSymm
-        (.orE (lt_succ_cases (Prf.hyp0 : Δ ⊢[PRAAx] lt (Syn.shift i) (succ (var 0))))
-          (le_trans (.impE (hyp2 : (lt (Syn.shift i) (var 0) :: Δ) ⊢[PRAAx] φ) Prf.hyp0) (le_maxT_l _ _))
-          (le_congr (congrInst2 body Prf.hyp0 (.eqRefl _)).eqSymm (.eqRefl _) (le_maxT_r _ _)))
-  exact .impE (by simpa only [Fm.subst_imp, subst_le, subst_lt, subst_inst2, subst_mx, Syn.subst_var, Syn.inst_zero,
-    Syn.subst_inst_shift] using Prf.allE N hall) h
-
-/-- `f(i)^R ≤ K` for every `i < N` and `R ≥ 1` give `(max_{i<N} f(i))^R ≤ K`. -/
-theorem mx_pow_bound (body : PTm 2) {N x R K : PTm n} (hR : Γ ⊢[PRAAx] le one R)
-    (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
-      le (pw (inst2 body (var 0) (Syn.shift x)) (Syn.shift R)) (Syn.shift K))) :
-    Γ ⊢[PRAAx] le (pw (mx body N x) R) K := by
-  let P : Fm PTm (n + 1) := le (pw (mx body (var 0) (Syn.shift x)) (Syn.shift R)) (Syn.shift K)
-  have atBound : Γ ⊢[PRAAx] P.subst (Syn.inst N) := by
-    refine qfIndUpTo N (le_QF _ _) ?_ ?_
-    · simp only [P, subst_le, subst_ap2, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
-      exact le_congr ((congrPw (mx_zero body x) (pos_of_one_le hR)).eqTrans ((pw_succ zero (pred R)).eqTrans (mul_zero _))).eqSymm
-        (.eqRefl _) (by ipra_le 𝔞 K)
-    · simp only [P, subst_le, subst_ap2, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
-      refine .impI ?_
-      let Δ := lt (var 0) (Syn.shift N) :: P :: Γ.map Fm.shift
-      have hs : Δ ⊢[PRAAx] mx body (succ (var 0)) (Syn.shift x) ≐
-          maxT (mx body (var 0) (Syn.shift x)) (inst2 body (var 0) (Syn.shift x)) := mx_succ _ _ _
-      exact .orE (maxT_cases (Γ := Δ) (mx body (var 0) (Syn.shift x)) (inst2 body (var 0) (Syn.shift x)))
-        (le_congr (congrPw (hs.wk.eqTrans Prf.hyp0) (.eqRefl _)).eqSymm (.eqRefl _) (Prf.hyp1 : Δ ⊢[PRAAx] P).wk)
-        (le_congr (congrPw (hs.wk.eqTrans Prf.hyp0) (.eqRefl _)).eqSymm (.eqRefl _) (Prf.impE h.allOpen.wk.wk (Prf.hyp0 : Δ ⊢[PRAAx] _)).wk)
-  simpa [P] using atBound
+export LeanProofs.IPRA.Foundations.RangeMaximum
+  (maxT subst_maxT maxT_congr maxT_eq_left maxT_eq_right le_maxT_l le_maxT_r maxT_cases maxT_le mul_maxT
+   mxF mx subst_mx mx_zero mx_succ mx_increasing le_mx mul_mx_le mx_le mx_le_sum mx_mono mx_congr mx_pow_bound)
 
 /-! ## The transfer -/
 
@@ -137,7 +71,7 @@ theorem term_pow {i N r c : PTm n} {u m : PTm n}
     Γ ⊢[PRAAx] le (pw (succ i * u) (k4 r)) (c * pw N (succ (two * r))) :=
   le_congr (pw_mul_base _ _ _).eqSymm (.eqRefl _)
     (le_trans (le_mul_mono (le_congr (.eqRefl _) (pw_mul (succ i) two (succ (two * r))).eqSymm
-        (pw_le_exp (pos_of_one_le (by ipra_le 𝔞 i)) (by ipra_le 2))) hterm)
+        (pw_le_exp (Common.succ_pos i) (by ipra_le 2))) hterm)
       (le_congr (by ipra_lc -(𝔞 c) * natEq (pw_mul_base (Γ := Γ) (pw (succ i) two) m (succ (two * r))) :
           Γ ⊢[PRAAx] pw (pw (succ i) two) (succ (two * r)) * (c * pw m (succ (two * r))) ≐ c * pw (pw (succ i) two * m) (succ (two * r))).eqSymm
         (.eqRefl _) (le_mul_mono (le_refl c) (pw_le_pw (succ (two * r)) harg))))
@@ -161,7 +95,7 @@ theorem transfer {N y r c : PTm n} (hr : Γ ⊢[PRAAx] le one r)
     have s2 : (le N zero :: Γ) ⊢[PRAAx] ap2 (sumF tN) N y ≐ zero := (congrAp2 _ hN (.eqRefl _)).eqTrans (sum_zero _ _)
     exact le_congr ((congrPw ((congrAdd (congrMonus s1 s2) (congrMonus s2 s1)).eqTrans
         ((congrAdd (monus_zero _) (monus_zero _)).eqTrans (add_zero _)))
-        (pos_of_one_le (by ipra_le sl hr.wk + 𝔞 r))).eqTrans ((pw_succ zero _).eqTrans (mul_zero _))).eqSymm
+        (Common.pos_of_one_le (by ipra_le sl hr.wk + 𝔞 r))).eqTrans ((pw_succ zero _).eqTrans (mul_zero _))).eqSymm
       (.eqRefl _) (by ipra_le 𝔞 (succ c * pw (r8 r) (two * r) * pw N (succ r)))
   let Θ : List (Fm PTm n) := lt zero N :: Γ
   have br := clog_succ_bracket (Γ := Θ) (x := N) Prf.hyp0

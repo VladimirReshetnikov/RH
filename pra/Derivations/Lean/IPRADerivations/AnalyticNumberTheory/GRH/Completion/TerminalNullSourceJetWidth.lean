@@ -1,53 +1,24 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSourceJetTable
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingPolynomialProduct
 
-/-! A primitive recursive common width from the sum of the individual
-filling lengths. Every valid index is covered without a maximum witness. -/
+/-! The common width is the least bound on the filling lengths below
+the word count. The empty family has width zero. -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1600000
-set_option maxRecDepth 7000
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
 
 open_ipra
-open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open HeckeColengthResidueSums (weightedVector subst_weightedVector weighted_vector_at coordinateBody coordinate_body_at)
-open Primes (prime)
-open RationalArithmetic (multiply subst_multiply)
-open RationalAlgebra (multiply_congr)
-open RationalIntegerNormalization (normalize)
-open RationalFiniteFubini (subst_row subst_column)
-open TerminalJetChain (column_pair pairing pushes pullback_at adjoint_scale covariant)
-open TerminalJetChain (pulls value_eq)
-open TerminalFillingTraceLabelCounts (traceHeightSum degreeCounts)
-open TerminalJetDivisibility (coordinates factorialTerms coefficient)
-open TerminalFillingKronecker (totalDegree)
-open GaussianRationalHorner (qzero)
-open RationalSupMetric (rowDenominator)
-open TerminalJetDivisibility (coordinates_at subst_coefficient)
-open RationalIntegerNormalization (normalize_preserves_value)
-open RationalAlgebra (multiply_associative multiply_commutative)
-open RationalSignedCommonDenominator (represented_normalize)
-open TerminalJetExponential (rationalJet rational_body_at)
-open RationalArithmetic (multiply_guard)
-open LeanProofs.IPRA.Foundations.MasterCertificate (sequence sequence_decode sequence_length)
-open TerminalFillingPolynomialProduct (fillingHorizon)
-open RationalGaussianEmbedding (scalarZero subst_scalarZero)
-open TerminalFillingPolynomialProduct (subst_fillingHorizon)
-open GaussianRationalLowCoefficientConvolution (exponent_outside)
-open TerminalJetExponential (rationalBody add_zero_right multiply_zero_left)
-open RationalFiniteSum (subst_sum sum_succ sum_well_formed)
+open LeanProofs.IPRA.Foundations.RangeMaximum (mx le_mx mx_le mx_le_sum)
+open TerminalFillingPolynomialProduct (fillingHorizon subst_fillingHorizon)
 
-variable {n : ℕ} {Γ : List (Fm PTm n)}
+variable {n : ℕ}
 
 variable (A : PTm 2) (r d : PTm 1)
 
 def widthBody : PTm 2 :=
   succ (fillingHorizon A (succ (inst1 d (var 1))) (inst1 r (var 1)))
 
-def commonWidth (W : PTm 1) := ap2 (sumF (widthBody A r d)) W (var 0 : PTm 1)
+def commonWidth (W : PTm 1) := mx (widthBody A r d) W (var 0 : PTm 1)
 
 theorem width_body_at (i x : PTm n) :
     Syn.subst ![i,x] (widthBody A r d) =
@@ -58,15 +29,28 @@ theorem width_body_at (i x : PTm n) :
 theorem width_covered {Δ : List (Fm PTm 1)} (W i : PTm 1) (hi : Δ ⊢[PRAAx] lt i W) :
     Δ ⊢[PRAAx] le (succ (fillingHorizon (inst2 A i (var 0)) (succ d) r))
       (commonWidth A r d W) := by
-  let b := widthBody A r d
-  have eq := (congrAp2 (sumF b) (eq_add_of_le hi) (.eqRefl (var 0 : PTm 1))).eqTrans
-    (sum_split _ _ _ _)
-  refine le_trans ?_ (le_congr (.eqRefl _) eq.eqSymm (le_add_right _ _))
-  have h := sum_succ (Γ := Δ) (widthBody A r d) i (var 0 : PTm 1)
-  rw [width_body_at,slot_inst,slot_inst] at h
-  exact le_congr (.eqRefl _) h.eqSymm (le_add_left _ _)
+  have h := le_mx (widthBody A r d) (x := var 0) hi
+  rw [inst2, width_body_at, inst1_var, inst1_var] at h
+  exact h
+
+variable {Δ : List (Fm PTm 1)}
+
+/-- It suffices to prove the requested bound separately for each filling. -/
+theorem commonWidth_le (W J : PTm 1)
+    (h : Δ ⊢[PRAAx] .all (lt (var 0) (Syn.shift W) ⟶ le (widthBody A r d) (Syn.shift J))) :
+    Δ ⊢[PRAAx] le (commonWidth A r d W) J := by
+  refine mx_le (widthBody A r d) ?_
+  rw [inst2_shift_var]
+  exact h
+
+/-- The former sum of the lengths remains a sufficient width. -/
+theorem commonWidth_le_sum (W : PTm 1) :
+    Δ ⊢[PRAAx] le (commonWidth A r d W) (ap2 (sumF (widthBody A r d)) W (var 0)) :=
+  mx_le_sum (widthBody A r d) W (var 0)
 
 #print axioms width_body_at
 #print axioms width_covered
+#print axioms commonWidth_le
+#print axioms commonWidth_le_sum
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
