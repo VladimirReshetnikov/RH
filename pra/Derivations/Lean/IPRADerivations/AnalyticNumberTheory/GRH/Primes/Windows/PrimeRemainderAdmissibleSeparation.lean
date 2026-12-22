@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderPlaceWeights
+import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderCofinalWeightBase
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.Elementary.PrimeRemainderPlaceWeights
 import IPRADerivations.Core.LogicTactics
 import IPRADerivations.Core.OrderTactics
 import IPRADerivations.Foundations.PowerTactics

@@ -2,7 +2,7 @@
 
 Back to [`AnalyticNumberTheory/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **29 Lean modules** across 4 subdirectories. Prime number theorems: elementary infinitude and least prime factors, Bertrand's postulate, Chebyshev counting bounds, and Brun/Vaughan progression identities.
+This directory contains **30 Lean modules** across 4 subdirectories. Prime number theorems: elementary infinitude and least prime factors, Bertrand's postulate, Chebyshev counting bounds, and Brun/Vaughan progression identities.
 
 ## Subdirectories
 
@@ -10,8 +10,14 @@ This directory contains **29 Lean modules** across 4 subdirectories. Prime numbe
 |---|---:|---|
 | `Bertrand/` | 7 | Constructive Bertrand's postulate via central binomial factors, growth bounds, and finite prime certificates. |
 | `Counting/` | 10 | Chebyshev upper/lower bounds on π(x) and θ(x), primorial bounds, and Golomb's theorem. |
-| `Elementary/` | 4 | Least prime factor, Euclid's theorem, Frobenius binomial congruence, Mersenne exponents, and primes mod 4. |
+| `Elementary/` | 5 | Least prime factor, Euclid's theorem, Frobenius binomial congruence, Mersenne exponents, and primes mod 4. |
 | `Progressions/` | 8 | Brun elementary counting, Gram bounds/certificates, [Vaughan’s identity](Progressions/VaughanIdentity.lean), [character sums for gcd weights](Progressions/OneSidedCharacterTransfer.lean), [conductor corrections](Progressions/OneSidedConductorCorrection.lean), and [binary logarithm bounds](Progressions/OneSidedDyadicTransfer.lean). |
+
+## Truncated differences at factorial scale
+
+For `u ≥ 1` and `Y ≤ X W`, [`factorial_excess`](Elementary/FactorialExcess.lean)
+proves `u (⌊X!/u⌋ Y ∸ X! W) = X! (Y ∸ uW)`. Use this identity even
+if `u > X`, when both differences are zero.
 
 ## Catalog
 

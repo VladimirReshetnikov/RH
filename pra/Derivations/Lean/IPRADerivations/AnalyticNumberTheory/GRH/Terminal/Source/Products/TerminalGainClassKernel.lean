@@ -12,7 +12,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalGainClassKernel
 
 open_ipra
 open LeanProofs.IPRA.Analysis.Products (fact)
-open LeanProofs.IPRA.Analysis.LogisticName (monus_scale)
+open LeanProofs.IPRA.Common (monus_scale)
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (Lam lamB)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (wt)
 open LeanProofs.IPRA.AnalyticNumberTheory.FactorialLambda (lam_zero)

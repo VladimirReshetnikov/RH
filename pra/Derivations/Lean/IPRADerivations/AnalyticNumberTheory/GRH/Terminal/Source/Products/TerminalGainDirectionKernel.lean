@@ -20,18 +20,7 @@ open PrimeRemainderPlaceWeights (placeWeight offWeight split_weight_bounds)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem weight_unselected (a x N b : PTm n) (off : Γ ⊢[PRAAx] a ≐ zero) :
-    Γ ⊢[PRAAx] placeWeight a x N b ≐ offWeight x N b := by
-  have bit := (Common.congrEqb off (.eqRefl one)).eqTrans (eqb_zero_of_lt (le_refl one))
-  dsimp only [placeWeight]
-  ipra_rw [bit,monus_zero]
-  ipra_ring
-
-private theorem weight_selected (a x N b : PTm n) (on : Γ ⊢[PRAAx] a ≐ one) :
-    Γ ⊢[PRAAx] placeWeight a x N b ≐ b := by
-  dsimp only [placeWeight]
-  ipra_rw [eqb_of_eq on,monus_self]
-  ipra_ring
+open PrimeRemainderPlaceWeights (weight_unselected weight_selected)
 
 private theorem clipped_zero (d j Y W H : PTm n)
     (hj : Γ ⊢[PRAAx] le one j) (hW : Γ ⊢[PRAAx] le Y W) :

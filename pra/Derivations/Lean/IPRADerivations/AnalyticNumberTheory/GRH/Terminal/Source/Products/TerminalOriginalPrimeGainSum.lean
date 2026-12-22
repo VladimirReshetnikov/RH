@@ -1,3 +1,4 @@
+import IPRADerivations.Core.EvalTactics
 import IPRADerivations.Foundations.GcdSubstitution
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalOriginalPrimeGain
 import IPRADerivations.Core.SumTactics
@@ -13,16 +14,12 @@ open_ipra
 open LeanProofs.IPRA.Analysis.GaussianRootSchedule (binaryLength subst_binaryLength)
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.Signum (sg)
-open TerminalLocalPrimeGain (positivePart row)
+open TerminalLocalPrimeGain (multiplicity positivePart row)
 open TerminalOriginalPrimeGain (partner selected gainRow)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem subst_multiplicity {m : ℕ} (σ : Fin n → PTm m) (d p e : PTm n) :
-    Syn.subst σ (TerminalLocalPrimeGain.multiplicity d p e) =
-      TerminalLocalPrimeGain.multiplicity (Syn.subst σ d) (Syn.subst σ p) (Syn.subst σ e) := by
-  simp only [TerminalLocalPrimeGain.multiplicity,sg,subst_inst2,par,subst_ap1,
-    subst_eqb,PTm.subst_mul,PTm.subst_add,PTm.subst_monus,PTm.subst_succ,PTm.subst_zero,one,two]
+ipra_subst multiplicity [sg,subst_inst2,par,subst_ap1,subst_eqb]
 ipra_subst positivePart [pw,quo,subst_ap2]
 ipra_subst row [subst_multiplicity,subst_positivePart]
 
@@ -59,27 +56,9 @@ ipra_subst powerTerm [subst_gainRow]
 theorem power_term_at (d p e Q places x N b Y τ : PTm n) :
     Γ ⊢[PRAAx] inst2 powerBody e (placeData (data d p Q places x N b) Y τ) ≐
       gainRow d p e Q places x N b Y τ := by
-  simp only [powerBody,inst2,subst_powerTerm,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
-  let z := data d p Q places x N b
-  let y := placeData z Y τ
-  let lo := pairT (pairT x N) b
-  let hi := pairT (pairT Q places) lo
-  have first : Γ ⊢[PRAAx] fstT (fstT y) ≐ pairT d p :=
-    (congrFst (fst_pair z (pairT Y τ))).eqTrans (fst_pair (pairT d p) hi)
-  have second : Γ ⊢[PRAAx] sndT (fstT y) ≐ hi :=
-    (congrSnd (fst_pair z (pairT Y τ))).eqTrans (snd_pair (pairT d p) hi)
-  have placesPair := (congrFst second).eqTrans (fst_pair (pairT Q places) lo)
-  have lower := (congrSnd second).eqTrans (snd_pair (pairT Q places) lo)
-  have cutoffs := (congrFst lower).eqTrans (fst_pair (pairT x N) b)
-  have last : Γ ⊢[PRAAx] sndT y ≐ pairT Y τ := snd_pair z (pairT Y τ)
-  unfold powerTerm
-  ipra_congr (gainRow (var 0) (var 1) (var 2) (var 3) (var 4)
-    (var 5) (var 6) (var 7) (var 8) (var 9) : PTm 10)
-    with [(congrFst first).eqTrans (fst_pair d p), (congrSnd first).eqTrans (snd_pair d p),
-      .eqRefl e, (congrFst placesPair).eqTrans (fst_pair Q places),
-      (congrSnd placesPair).eqTrans (snd_pair Q places), (congrFst cutoffs).eqTrans (fst_pair x N),
-      (congrSnd cutoffs).eqTrans (snd_pair x N), (congrSnd lower).eqTrans (snd_pair (pairT x N) b),
-      (congrFst last).eqTrans (fst_pair Y τ), (congrSnd last).eqTrans (snd_pair Y τ)] using [subst_gainRow]
+  ipra_eval [powerBody,subst_powerTerm]
+  dsimp only [powerTerm,placeData,data]
+  ipra_pair_simp using [subst_gainRow]
 
 def localSum (N z Y τ : PTm n) :=
   ap2 (sumF powerBody) (binaryLength N) (placeData z Y τ)
@@ -143,47 +122,14 @@ ipra_subst classOneMask [rem,subst_ap2]
 theorem a_body_at (d p q Q places x N b τ : PTm n) :
     Γ ⊢[PRAAx] inst2 aBody τ (pairT (data d p Q places x N b) (pairT q (x*b))) ≐
       unitMask Q τ*classOneMask q τ*localSum N (data d p Q places x N b) (x*b) τ := by
-  simp only [inst2,aBody,PTm.subst_mul,subst_unitMask,subst_classOneMask,subst_localSum,subst_fstT,subst_sndT,
-    Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
-  let z := data d p Q places x N b
-  let r := pairT (pairT Q places) (pairT (pairT x N) b)
-  let v := pairT q (x*b)
-  let y := pairT z v
-  have zRead : Γ ⊢[PRAAx] fstT y ≐ z := fst_pair z v
-  have vRead : Γ ⊢[PRAAx] sndT y ≐ v := snd_pair z v
-  have rRead := (congrSnd zRead).eqTrans (snd_pair (pairT d p) r)
-  have QRead := (congrFst ((congrFst rRead).eqTrans (fst_pair (pairT Q places) (pairT (pairT x N) b)))).eqTrans
-    (fst_pair Q places)
-  have cutRead := (congrFst ((congrSnd rRead).eqTrans (snd_pair (pairT Q places) (pairT (pairT x N) b)))).eqTrans
-    (fst_pair (pairT x N) b)
-  have NRead := (congrSnd cutRead).eqTrans (snd_pair x N)
-  have qRead := (congrFst vRead).eqTrans (fst_pair q (x*b))
-  have yRead := (congrSnd vRead).eqTrans (snd_pair q (x*b))
-  ipra_congr (unitMask (var 0) (var 1)*classOneMask (var 2) (var 1)*
-      localSum (var 3) (var 4) (var 5) (var 1) : PTm 6)
-    with [QRead,.eqRefl τ,qRead,NRead,zRead,yRead] using [subst_unitMask,subst_classOneMask,subst_localSum]
+  ipra_eval [aBody,data,subst_unitMask,subst_classOneMask,subst_localSum]
 
 theorem total_body_at (d p Q places x N b τ : PTm n) :
     Γ ⊢[PRAAx] inst2 totalBody τ (data d p Q places x N b) ≐
       unitMask Q τ*localSum N (data d p Q places x N b)
         (PrimeRemainderPlaceWeights.placeWeight (selected places τ) x N b) τ := by
-  simp only [inst2,totalBody,PTm.subst_mul,subst_unitMask,subst_localSum,subst_fstT,subst_sndT,
-    PrimeRemainderPlaceWeights.subst_placeWeight,subst_selected,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
-  let r := pairT (pairT Q places) (pairT (pairT x N) b)
-  have rRead : Γ ⊢[PRAAx] sndT (data d p Q places x N b) ≐ r := snd_pair (pairT d p) r
-  have address := (congrFst rRead).eqTrans (fst_pair (pairT Q places) (pairT (pairT x N) b))
-  have bounds := (congrSnd rRead).eqTrans (snd_pair (pairT Q places) (pairT (pairT x N) b))
-  have cuts := (congrFst bounds).eqTrans (fst_pair (pairT x N) b)
-  have qRead := (congrFst address).eqTrans (fst_pair Q places)
-  have placesRead := (congrSnd address).eqTrans (snd_pair Q places)
-  have xRead := (congrFst cuts).eqTrans (fst_pair x N)
-  have nRead := (congrSnd cuts).eqTrans (snd_pair x N)
-  have bRead := (congrSnd bounds).eqTrans (snd_pair (pairT x N) b)
-  ipra_congr (unitMask (var 0) (var 1)*localSum (var 2) (var 3)
-      (PrimeRemainderPlaceWeights.placeWeight (selected (var 4) (var 1)) (var 5) (var 2) (var 6))
-      (var 1) : PTm 7)
-    with [qRead,.eqRefl τ,nRead,.eqRefl _,placesRead,xRead,bRead]
-    using [subst_unitMask,subst_localSum,PrimeRemainderPlaceWeights.subst_placeWeight,subst_selected]
+  ipra_eval [totalBody,data,subst_unitMask,subst_localSum,
+    PrimeRemainderPlaceWeights.subst_placeWeight,subst_selected]
 
 /-- The aggregate of the original place gains vanishes at or above
 the far cutoff. -/

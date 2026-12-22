@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.FinalLevelPlaceCount
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderPlaceWeights
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.Elementary.PrimeRemainderPlaceWeights
 
 /-! Cleared logarithms in the original target for the final prime.
 The average uses every infinite place and the two actual weights. -/

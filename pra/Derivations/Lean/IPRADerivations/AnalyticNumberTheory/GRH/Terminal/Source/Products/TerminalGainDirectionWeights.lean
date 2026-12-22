@@ -17,8 +17,7 @@ open TerminalOriginalPrimeGainSum (unitMask subst_selected)
 open TerminalGainPlaceMembership (distinct)
 open TerminalGainSelectedCount (members)
 open PrimeRemainderPlaceWeights (placeWeight offWeight subst_placeWeight subst_offWeight)
-open private weight_selected weight_unselected from
-  IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalGainDirectionKernel
+open PrimeRemainderPlaceWeights (weight_selected weight_unselected)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

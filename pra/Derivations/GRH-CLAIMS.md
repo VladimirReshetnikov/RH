@@ -1960,7 +1960,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Primes/Windows/PrimeRemainderNearPowerBound`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderNearPowerBound.lean) | Derives an exact one-sided positive-remainder power bound on the computed dyadic near rank, using the original terminal comparison. The number of selected columns of the comparison is a separate argument `familyRank` with `1 ≤ familyRank ≤ dim`; the wrappers `cofinal_near_bound`, `near_bound_at_weight_base`, `near_bound_at_original_scales` and `near_bound_with_computed_places` pass it through unchanged. |
 | [`GRH/Primes/Windows/PrimeRemainderCofinalNearScale`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderCofinalNearScale.lean) | Computes a cofinal cutoff threshold and pays the fixed arithmetic guards of the original near remainder decay bound. |
 | [`GRH/Primes/Windows/PrimeRemainderCofinalWeightBase`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderCofinalWeightBase.lean) | Uses the actual selected far cutoff to compute the two logarithm terms in the cofinal near remainder bound. |
-| [`GRH/Primes/Windows/PrimeRemainderPlaceWeights`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderPlaceWeights.lean) | Computes the exact selected and complementary place weights and proves their divisibility and long-order identities. |
+| [`AnalyticNumberTheory/HarmonicSums/Elementary/PrimeRemainderPlaceWeights`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/PrimeRemainderPlaceWeights.lean) | `place_weight_bounds` proves that the two cutoff and weight pairs have the same product. `weight_direction` determines both selection bits and a strict cutoff bound from a strict weight comparison. |
+| [`AnalyticNumberTheory/HarmonicSums/Elementary/PlaceWeightCorrections`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/PlaceWeightCorrections.lean) | `long_split` separates the contribution when both long columns survive. `short_bound` restricts the short correction to a selected source and an unselected partner with `xu < N`. |
 | [`GRH/Primes/Windows/PrimeRemainderAdmissibleSeparation`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderAdmissibleSeparation.lean) | Verifies both original millionth-power separations, the hundredth-power logarithm guard, and the selected place weights on the actual cofinal scales. |
 | [`GRH/Primes/Windows/PrimeRemainderCofinalPlaces`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderCofinalPlaces.lean) | Uses the computed original place list in the paired window and cofinal near estimate. `fixed_conductor` and `fixed_scale_separation` give the conductor bounds and scale separation directly at `cutoffWithPlaces`. `near_bound_at_auxiliary_rank` is the earlier form, with the auxiliary rank as the number of selected columns. |
 | [`GRH/Primes/Windows/PrimeRemainderCofinalPrincipalLevel`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderCofinalPrincipalLevel.lean) | Pays every principal-level arithmetic guard on the cofinal place list and weight base, leaving the actual prime-window existence premise. |
@@ -2271,19 +2272,20 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Terminal/Source/Products/TerminalGainColumnBudget`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalGainColumnBudget.lean) | Compare the short-column net gain with the finite sum of signed local floors. |
 | [`GRH/Terminal/Source/Products/TerminalGainCommonScale`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalGainCommonScale.lean) | Clear the common denominator of the weighted integer exponent sum. |
 | [`GRH/Terminal/Source/Products/TerminalGainLossCoordinates`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalGainLossCoordinates.lean) | Identify the two congruence loss coordinates for primes with m dividing p−1 or p+1. |
-| [`GRH/Terminal/Source/Products/TerminalLocalPrimeGain`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalLocalPrimeGain.lean) | Read the positive part at each prime power on the factorial denominator and bound the exponent range. |
-| [`GRH/Terminal/Source/Products/TerminalOriginalPrimeGain`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalOriginalPrimeGain.lean) | Compute the original local gain using the selected places and negative prime-power partner action. |
-| [`GRH/Terminal/Source/Products/TerminalOriginalPrimeGainSum`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalOriginalPrimeGainSum.lean) | Evaluate the original weighted place sum over the finite prime-power exponent range. |
+| [`GRH/Terminal/Source/Products/TerminalLocalPrimeGain`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalLocalPrimeGain.lean) | Use the factorial excess to evaluate a prime-power row with its multiplicity and prove vanishing outside the supported range. |
+| [`AnalyticNumberTheory/Primes/Elementary/FactorialExcess`](Lean/IPRADerivations/AnalyticNumberTheory/Primes/Elementary/FactorialExcess.lean) | `factorial_excess` clears a truncated difference using `⌊X!/u⌋` for any positive denominator `u` under the bound `Y ≤ X W`. `same_fraction` compares two factorial scales. |
+| [`GRH/Terminal/Source/Products/TerminalOriginalPrimeGain`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalOriginalPrimeGain.lean) | Read the two place weights at the source and its partner. The gain vanishes at exponent zero and whenever the power reaches the far cutoff. |
+| [`GRH/Terminal/Source/Products/TerminalOriginalPrimeGainSum`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalOriginalPrimeGainSum.lean) | Sum the original weighted rows over units and the finite exponent range. `zero_after_far` gives a uniform tail bound. |
 | [`GRH/Terminal/Source/Products/TerminalOriginalPrimeExponent`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalOriginalPrimeExponent.lean) | Read the original gain and loss cost in the signed exponent on the common denominator. |
 | [`GRH/Terminal/Source/Products/TerminalPrimeExponentSupport`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalPrimeExponentSupport.lean) | Prove zero for both rounded exponent halves past the far cutoff except at the level prime. |
 | [`GRH/Terminal/Source/Products/TerminalPrimeWeightSupport`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalPrimeWeightSupport.lean) | Restrict the weighted sum to its actual support and bound the associated logarithm cost. |
 | [`Core/WeightedFubini`](Lean/IPRADerivations/Core/WeightedFubini.lean) | The lemma `row_sum` factors out the weight of each row while retaining its parameter. The theorem `exchange` sums the same array by columns. |
 | [`GRH/Terminal/Source/Products/TerminalOriginalGainTranspose`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalOriginalGainTranspose.lean) | Read the positive part of the supported source numerator as a class-one sum and a full-unit sum. |
-| [`GRH/Terminal/Source/Products/TerminalGainSmoothing`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalGainSmoothing.lean) | Normalize the clipped prime-power terms of the class-one and full-unit sums. |
+| [`GRH/Terminal/Source/Products/TerminalGainSmoothing`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalGainSmoothing.lean) | Apply the factorial kernel for the class-one and full-unit rows at the two place weights. |
 | [`GRH/Terminal/Source/Products/TerminalGainPrimePowerCharacter`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalGainPrimePowerCharacter.lean) | Identify the complementary quadratic character on ramified, split and inert prime powers. |
 | [`GRH/Terminal/Source/Products/TerminalGainMangoldtRow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalGainMangoldtRow.lean) | Identify the weighted prime-power contribution with the smoothed harmonic Mangoldt row. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Mangoldt/PrimePowerAddress`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Mangoldt/PrimePowerAddress.lean) | For a base `p ≥ 2`, `delta` identifies the unique positive exponent when `j` is a positive power of `p`. The lemma `exponent_lt` bounds the exponent when the power is below the cutoff. |
-| [`GRH/Terminal/Source/Products/TerminalGainSmoothingScale`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalGainSmoothingScale.lean) | Relate the reciprocal factors at the far factorial and at the individual place cutoff. |
+| [`GRH/Terminal/Source/Products/TerminalGainSmoothingScale`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalGainSmoothingScale.lean) | Reexport `FactorialExcess.same_fraction` to compare the reciprocal factors on the far factorial and the factorial at the individual place cutoff. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Mangoldt/PrimePowerCount`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Mangoldt/PrimePowerCount.lean) | For `j < N`, `count` sums the positive exponent indicators below `binaryLength N` to obtain `ppI p j`. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Mangoldt/PrimePowerFold`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Mangoldt/PrimePowerFold.lean) | For any base `p ≥ 2`, `exchange` replaces a sum supported on positive powers of `p` by a bounded exponent sum with the same strict cutoff. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Mangoldt/MangoldtFold`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Mangoldt/MangoldtFold.lean) | The theorem `exchange` sums `f(j) Λ_w(j)` for `j < N` over primes `p` and positive exponents `e` with `p^e < N`. |
@@ -2300,13 +2302,13 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Terminal/Source/Products/TerminalGainPartnerCount`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalGainPartnerCount.lean) | Count the unique partner address of a marked residue under the unit action. |
 | [`GRH/Terminal/Source/Products/TerminalGainSelectedCount`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalGainSelectedCount.lean) | Compute the selected class-one multiplicity as the list length times the class-one indicator. |
 | [`GRH/Terminal/Source/Products/TerminalGainDirectionCount`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalGainDirectionCount.lean) | Count the selected places within the full unit sum using distinctness and the source guards. |
-| [`GRH/Terminal/Source/Products/TerminalGainDirectionWeights`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalGainDirectionWeights.lean) | Split a function of the actual direction weights into selected and complementary contributions. |
+| [`GRH/Terminal/Source/Products/TerminalGainDirectionWeights`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalGainDirectionWeights.lean) | Sum a function of the two place weights over the full unit list, separating the selected and complementary terms. |
 | [`GRH/Terminal/Source/Products/TerminalGainClassCount`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalGainClassCount.lean) | Count the class-one units by blocks under the conductor lift. |
 | [`GRH/Terminal/Source/Products/TerminalGainClassBalance`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalGainClassBalance.lean) | Split the original class-one place fold at each dense index into the far baseline and selected correction. |
-| [`GRH/Terminal/Source/Products/TerminalGainClassKernel`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalGainClassKernel.lean) | Compute both smoothing kernels at their own denominators with the original prime logarithm. |
+| [`GRH/Terminal/Source/Products/TerminalGainClassKernel`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalGainClassKernel.lean) | Evaluate the two class-one smoothing kernels on their own denominators using the original prime logarithm. |
 | [`GRH/Terminal/Source/Products/TerminalGainClassExchange`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalGainClassExchange.lean) | Exchange the original class-one place fold with the dense prime indices. |
 | [`GRH/Terminal/Source/Products/TerminalGainClassFold`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalGainClassFold.lean) | Compute the total far baseline and selected correction with an arbitrary common prime weight. |
-| [`GRH/Terminal/Source/Products/TerminalGainDirectionKernel`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalGainDirectionKernel.lean) | Evaluate each full-unit gain as a selected source with unselected partner times the clipped weight and prime logarithm. |
+| [`GRH/Terminal/Source/Products/TerminalGainDirectionKernel`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalGainDirectionKernel.lean) | Evaluate a full-unit gain using the shared selected and unselected weights. A positive contribution requires a selected source and an unselected partner. |
 | [`GRH/Terminal/Source/Products/TerminalGainClassSmooth`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalGainClassSmooth.lean) | Identify the weighted class folds at the near and far smoothing scales. |
 | [`GRH/Terminal/Source/Products/TerminalGainClassNumerator`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalGainClassNumerator.lean) | Read the original class-one gain as three smoothed prime numerators after clearing a common factorial. |
 | [`GRH/Terminal/Source/Products/TerminalGainCofinalPlaces`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalGainCofinalPlaces.lean) | Derive the class counting hypotheses for the actual selected places at the cofinal cutoff. |
@@ -3370,6 +3372,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Foundations/NaturalHistogram`](Lean/IPRADerivations/Foundations/NaturalHistogram.lean) | `weighted_count` sums a weight over a bounded family by multiplying each weight by the number of occurrences of its argument. |
 | [`GRH/Completion/TerminalNullChoiceGain`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceGain.lean) | `deduction_gain_balance` separates the saving from marks and the two corrections to the directed deduction. `covered_edge` gives zero excess and zero correction when the scaled partner weight covers both source terms. |
 | [`GRH/Completion/TerminalNullChoiceColumns`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceColumns.lean) | `column_reads` computes the unmarked singletons, the number of higher columns and their total height. `table_gain` gives the exact deduction identity between two rows of this table. |
+| [`GRH/Completion/TerminalNullChoicePrimeGain`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoicePrimeGain.lean) | `site_gain_read` clears the original class-one and ordinary rows together at each prime power. `site_price` inserts their gain into the exact deduction identity. |
+| [`GRH/Completion/TerminalNullChoiceSiteSum`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceSiteSum.lean) | `gain_sites` sums over the reduced residue labels and combines both original rows at each exponent. Only the number of lifts remains outside the sum. |
+| [`GRH/Completion/TerminalNullChoiceCollision`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceCollision.lean) | `correction_bound` bounds the two corrections using selection and mark bits. At a unit power `u`, `collision_read` tests the partner class by `q ∣ u+1` when the source lies in class one. |
+| [`GRH/Completion/TerminalNullChoiceGainStride`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceGainStride.lean) | Read the same site gain on the full or positive exponent table once `N ≤ p^r`. If `p ≠ d` the even terms vanish and `sum_at_odd` uses just the first `r` odd exponents. |
+| [`GRH/Completion/TerminalNullChoiceGainColumns`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceGainColumns.lean) | `unit_gain_columns`, `odd_gain_columns` and `full_gain_columns` express the prime numerator as the number of lifts times a sum indexed first by exponent. |
 | [`GRH/Completion/TerminalNullChoicePrices`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoicePrices.lean) | Encode one pairing and h coordinate tests as a price list and compute its weight. |
 | [`GRH/Completion/TerminalNullChoiceTotal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceTotal.lean) | Show the scaled price blocks total the required deduction, including the unramified price case. |
 | [`GRH/Completion/TerminalNullChoiceCover`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceCover.lean) | Force a strict pairing or coordinate test on any underpaid edge once exempt edges have their ordinary charge. |
@@ -5835,7 +5842,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullShear`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullShear.lean) | Prove determinant preservation for a shear at an arbitrary prescribed pivot in the finite monic algebra. |
 | [`GRH/Completion/TerminalNullAction`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullAction.lean) | Compute a weighted pivot shear on a rectangular family of linear forms in the monic residue algebra. |
 | [`GRH/Completion/TerminalNullPreserve`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPreserve.lean) | Clear the current nonpivot evaluation and preserve earlier zeros under the two local safety conditions. |
-| [`GRH/Completion/TerminalPrincipalRow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalPrincipalRow.lean) | Control the local row by integer quotients after removing the zero exponent. |
+| [`GRH/Completion/TerminalPrincipalRow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalPrincipalRow.lean) | Use the shared `subtract_weight` estimate to bound the local row by a quotient of the incoming weight. |
 | [`GRH/Completion/TerminalPrincipalLocal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalPrincipalLocal.lean) | Bound the complete local gain by the factorial digit telescope for every base at least two. |
 | [`GRH/Completion/TerminalPrincipalPlaces`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalPrincipalPlaces.lean) | Sum the individual local bounds over the class-one fibre and retain the exact place count. |
 | [`GRH/Completion/TerminalPrincipalCofinal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalPrincipalCofinal.lean) | Bound the principal contribution for cofinal sources using the actual place and base sizes. |
@@ -9213,7 +9220,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalModelPrimeContributor`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalModelPrimeContributor.lean) | Recover a specific unit place and exponent from nonzero aggregate gain. Retain the class-one constraint on the first sum and the place-dependent weight on the second. |
 | [`GRH/Completion/TerminalModelPrimeMultiplicity`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalModelPrimeMultiplicity.lean) | A nonzero local row has a positive exponent and strictly decreasing weight after multiplication by the prime power. The prime is ramified or the power is odd and inert. |
 | [`GRH/Completion/TerminalModelPrimeThreshold`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalModelPrimeThreshold.lean) | A positive valuation debit forces the gross gain to cover all original losses and one full unit of the floor scale. In particular the original gain numerator is at least twice the far factorial. |
-| [`GRH/Completion/TerminalModelPrimeCutoffs`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalModelPrimeCutoffs.lean) | Cancel the common long order to prove that a contributing direction crosses from a selected source to an unselected partner and that the near cutoff times the prime power is below the far cutoff. |
+| [`GRH/Completion/TerminalModelPrimeCutoffs`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalModelPrimeCutoffs.lean) | `direction_cut` specializes the strict weight comparison to the two membership bits and recovers the strict cutoff inequality. |
 | [`GRH/Completion/TerminalModelPrimeProfile`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalModelPrimeProfile.lean) | Distinguish the power range of a class-one row from that of a direction row, retaining both masks and the exact partner cutoff. |
 | [`GRH/Completion/TerminalModelPrimeSupport`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalModelPrimeSupport.lean) | Recover the gain threshold, a unit place and a nonzero ramified or odd inert exponent in the appropriate range from a positive common debit in a generated model. |
 | [`GRH/Completion/TerminalPrimeRecurrenceReverse`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalPrimeRecurrenceReverse.lean) | Reverse the rational relation coefficients with their signs and identify the resulting first companion column on embedded entries. |
@@ -11732,6 +11739,47 @@ on [the positive gaps](Lean/IPRADerivations/Algebra/FiniteSeries/GapPowerSums.le
 
 The full table `0,…,r` contributes `p^J` at gap zero before summing
 the positive gaps with stride one. These identities allow `r = 0`.
+
+#### Reading the original gain from the two place weights
+
+Take a positive conductor `D`, cutoffs `1 ≤ x ≤ N` and `b ≥ 1` with
+`DN ∣ b`. At a selected place use weight `b` and cutoff `x`.
+At any other place use weight `w = xb/N` and cutoff `N`.
+[Both weights](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/PrimeRemainderPlaceWeights.lean) are positive multiples of `D`. Their
+products with their own cutoffs are equal to `xb`. These facts and
+the [factorial calculation](Lean/IPRADerivations/AnalyticNumberTheory/Primes/Elementary/FactorialExcess.lean) depend only on natural
+arithmetic. The [separation argument](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderAdmissibleSeparation.lean) supplies
+the conditions on the original scales.
+
+Let `u = p^e` with `p ≥ 2`. At unit label `τ` take `A = xb` in class
+one modulo `q` and `A = 0` elsewhere. Write `W,V` for the weights
+at `τ` and its [original partner](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalOriginalPrimeGain.lean), and `μ(e)` for
+the prime-power multiplicity. Then [`site_gain_read`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoicePrimeGain.lean)
+computes the gain `G` before multiplying by the number of lifts.
+
+```
+u G = μ(e) N! ((A ∸ uV) + m (W ∸ uV)).
+```
+
+Indeed, for `Y ≤ NV` the integer quotient gives
+`u (⌊N!/u⌋ Y ∸ N! V) = N! (Y ∸ uV)`. This remains true when `u > N`
+because both differences vanish. The [same calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalGainSmoothingScale.lean)
+also compares the factorials used in smoothing.
+
+[`gain_sites`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceSiteSum.lean) combines both rows over the reduced residue
+list. For `N ≤ p^r`, [extend the exponent sum](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceGainStride.lean) from
+its binary length to the full list `0,…,r` or to `1,…,r`. When
+`p ≠ d` the even terms vanish, so `1,3,…,2r−1` works as well.
+[Summing by exponent](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceGainColumns.lean) gives the [original prime
+numerator](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalOriginalPrimeGainSum.lean) as the number of lifts times `columnGain`.
+
+The [short correction](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/PlaceWeightCorrections.lean) can only be positive
+from a selected source to an unselected partner with `xu < N`.
+For the long correction, suppose `q ∣ D`, `q ≥ 1` and `gcd(u,D) = 1`.
+If the source is in class one, its partner is in class one precisely
+when `q ∣ u+1`. [`collision_read`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceCollision.lean) retains both mark
+tests. When both class-one singletons survive, the correction is
+`xb ∸ uV`, with no additional column offset for this term.
 
 #### One coordinate at one precision
 

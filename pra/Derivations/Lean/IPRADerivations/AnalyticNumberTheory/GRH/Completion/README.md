@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,706 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,711 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -541,6 +541,14 @@ The determinant still requires columns with these multiplicities.
 incoming prices. It uses the [place permutation](../../../Foundations/PermutationTableSums.lean)
 to count both contributions at the source of each directed edge.
 See [the place and exponent sums](../../../../../GRH-CLAIMS.md#summing-over-places-and-exponents).
+
+[The site gain](TerminalNullChoicePrimeGain.lean) combines the long
+order with the weighted ordinary row on one factorial scale. Sum over
+[reduced residue labels](TerminalNullChoiceSiteSum.lean), choose a
+[supported exponent list](TerminalNullChoiceGainStride.lean) and
+[sum by columns](TerminalNullChoiceGainColumns.lean). The [collision
+test](TerminalNullChoiceCollision.lean) records when class one survives
+at both ends. See [the original gain formula](../../../../../GRH-CLAIMS.md#reading-the-original-gain-from-the-two-place-weights).
 
 ## Module groups (by filename prefix)
 

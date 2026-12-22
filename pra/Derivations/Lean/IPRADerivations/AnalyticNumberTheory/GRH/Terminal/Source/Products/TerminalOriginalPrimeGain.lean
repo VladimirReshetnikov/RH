@@ -1,6 +1,6 @@
 import IPRADerivations.Foundations.SequenceMembership
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalLocalPrimeGain
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderPlaceWeights
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.Elementary.PrimeRemainderPlaceWeights
 import IPRADerivations.Core.BinderTactics
 
 /-! Read the local gain at the original weighted place. Each partner
@@ -16,7 +16,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis.GaussianRootSchedule (binaryLength)
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.Signum (sg_zero)
-open PrimeRemainderPlaceWeights (placeCutoff placeWeight place_weight_bounds)
+open PrimeRemainderPlaceWeights (placeWeight weight_cap)
 open TerminalLocalPrimeGain (row zero_at_cutoff zero_at_exponent)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -34,27 +34,6 @@ export LeanProofs.IPRA.Foundations.SequenceMembership (selected)
 def gainRow (d p e Q places x N b Y τ : PTm n) :=
   let W := placeWeight (selected places (partner Q p e τ)) x N b
   row d p e Y W (fact N)
-
-private theorem cutoff_le (member x N : PTm n) (h : Γ ⊢[PRAAx] le x N) :
-    Γ ⊢[PRAAx] le (placeCutoff member x N) N := by
-  refine .orE (eq_or_ne member one) ?_ ?_
-  · ipra_branch chosen with [small := h]
-    unfold placeCutoff
-    ipra_rw [eqb_of_eq chosen,monus_self]
-    exact le_congr (by ipra_ring) (.eqRefl _) small
-  · ipra_branch other
-    unfold placeCutoff
-    ipra_rw [eqb_of_ne other,monus_zero]
-    ipra_le!
-
-private theorem weight_cap (member Q x N b Y : PTm n)
-    (hQ : Γ ⊢[PRAAx] le one Q) (hx : Γ ⊢[PRAAx] le one x) (hN : Γ ⊢[PRAAx] le x N)
-    (hb : Γ ⊢[PRAAx] le one b) (div : Γ ⊢[PRAAx] dvd (Q*N) b)
-    (hY : Γ ⊢[PRAAx] le Y (x*b)) :
-    Γ ⊢[PRAAx] le Y (N*placeWeight member x N b) := by
-  have weights := place_weight_bounds member Q x N b hQ hx hN hb div
-  exact le_trans hY (le_congr weights.andE₂.andE₂.andE₂ (.eqRefl _)
-    (mul_le_mul_right _ (cutoff_le member x N hN)))
 
 /-- A prime-power exponent beyond the computed finite length has
 zero gain at either original place weight. -/
