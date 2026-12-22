@@ -13,12 +13,12 @@ set_option maxHeartbeats 750000
 namespace LeanProofs.IPRA.Analysis.FiniteInjectionInverse
 
 open_ipra
-open LeanProofs.IPRA.Foundations.BoundedSyntax (ltBit subst_ltBit lt_bit_cases lt_bit_one_iff)
+open LeanProofs.IPRA.Foundations.BoundedSyntax (ltBit subst_ltBit lt_bit_zero_of_le lt_bit_one_iff)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_zero sel_one)
 open LeanProofs.IPRA.Pigeonhole (phpI phpJ pigeonhole)
 open LeanProofs.IPRA.Analysis.GaussianRationalPermutationSum
   (boundedRange subst_boundedRange range_at inverseLaw contract permutation_sum mappedBody inst2_mappedBody)
-open LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum (sum sum_congr_bounded)
+open LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum (sum)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -72,11 +72,8 @@ private theorem extended_live (f : PTm 2) (N x y i : PTm n) (hi : Γ ⊢[PRAAx] 
   (extended_at f N x y i).eqTrans (sel_one ((lt_bit_one_iff i N).iffMpr hi))
 
 private theorem extended_after (f : PTm 2) (N x y i : PTm n) (hi : Γ ⊢[PRAAx] le N i) :
-    Γ ⊢[PRAAx] inst2 (extendBody f) i (appendData N x y) ≐ y := by
-  have out : Γ ⊢[PRAAx] ltBit i N ≐ zero := by
-    refine .orE (lt_bit_cases i N) Prf.hyp0 ?_
-    exact le_lt_absurd _ hi.wk ((lt_bit_one_iff i N).iffMp Prf.hyp0)
-  exact (extended_at f N x y i).eqTrans (sel_zero out)
+    Γ ⊢[PRAAx] inst2 (extendBody f) i (appendData N x y) ≐ y :=
+  (extended_at f N x y i).eqTrans (sel_zero (lt_bit_zero_of_le hi))
 
 private theorem extended_range (f : PTm 2) (N x y : PTm n)
     (h : Γ ⊢[PRAAx] boundedRange f N x) (hy : Γ ⊢[PRAAx] lt y N) :

@@ -197,18 +197,13 @@ theorem checker_at (m w : PTm n) : Γ ⊢[PRAAx] permutationBit m w ≐
   simpa only [permutationBit,checkerF,ap2] using
     LeanProofs.IPRA.Foundations.BoundedSyntax.program_correct (permutationSyntax (var 0) (var 1)) ![m,w]
 theorem checker_reflection (m w : PTm n) : Γ ⊢[PRAAx] Fm.iff (permutationBit m w ≐ one) (permutation m w) := by
-  have r : Γ ⊢[PRAAx] Fm.iff
-      (LeanProofs.IPRA.Foundations.BoundedSyntax.bit (permutationSyntax (var 0) (var 1)) ![m,w] ≐ one)
-      (permutation m w) := by
-    simpa only [permutationSyntax,tuple_syntax_formula,subst_tuple,subst_word,Syn.subst_var,
-      Matrix.cons_val_zero,Matrix.cons_val_one,permutation] using
-      LeanProofs.IPRA.Foundations.BoundedSyntax.bounded_reflection (permutationSyntax (var 0) (var 1)) ![m,w]
-  exact .iffI (.impI (.iffMp r.wk ((checker_at _ _).eqSymm.eqTrans Prf.hyp0)))
-    (.impI ((checker_at _ _).eqTrans (.iffMpr r.wk Prf.hyp0)))
+  simpa only [permutationBit, checkerF, ap2, permutationSyntax, tuple_syntax_formula,
+    subst_tuple, subst_word, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,
+    permutation] using
+    BoundedSyntax.bitF_reflection (Γ := Γ) (permutationSyntax (var 0) (var 1)) ![m, w]
 theorem checker_cases (m w : PTm n) : Γ ⊢[PRAAx]
     (permutationBit m w ≐ zero) ⋎ (permutationBit m w ≐ one) :=
-  .orE (LeanProofs.IPRA.Foundations.BoundedSyntax.bit_cases (permutationSyntax (var 0) (var 1)) ![m,w])
-    (.orI₁ ((checker_at _ _).eqTrans Prf.hyp0)) (.orI₂ ((checker_at _ _).eqTrans Prf.hyp0))
+  BoundedSyntax.bitF_cases (permutationSyntax (var 0) (var 1)) ![m, w]
 
 /-- Increasing stored word codes, filtered by the proved bounded test. -/
 def keepBody : PTm 2 := permutationBit (var 1) (var 0)
@@ -315,17 +310,11 @@ theorem inversion_at (m w i j : PTm n) : Γ ⊢[PRAAx] inversionBit m w i j ≐
     LeanProofs.IPRA.Foundations.BoundedSyntax.program_correct (inversionSyntax (var 0) (var 1) (var 2) (var 3)) ![m,w,i,j]
 theorem inversion_reflection (m w i j : PTm n) : Γ ⊢[PRAAx] Fm.iff
     (inversionBit m w i j ≐ one) (lt i j ⋏ lt (digit m w j) (digit m w i)) := by
-  have r : Γ ⊢[PRAAx] Fm.iff
-      (LeanProofs.IPRA.Foundations.BoundedSyntax.bit (inversionSyntax (var 0) (var 1) (var 2) (var 3)) ![m,w,i,j] ≐ one)
-      (lt i j ⋏ lt (digit m w j) (digit m w i)) := by
-    simpa [inversionSyntax,formula,BFm.lt,BFm.le,lt,le] using
-      LeanProofs.IPRA.Foundations.BoundedSyntax.bounded_reflection (inversionSyntax (var 0) (var 1) (var 2) (var 3)) ![m,w,i,j]
-  exact .iffI (.impI (.iffMp r.wk ((inversion_at _ _ _ _).eqSymm.eqTrans Prf.hyp0)))
-    (.impI ((inversion_at _ _ _ _).eqTrans (.iffMpr r.wk Prf.hyp0)))
+  simpa [inversionBit, inversionF, inversionSyntax, formula, BFm.lt, BFm.le, lt, le] using
+    BoundedSyntax.bitF_reflection (Γ := Γ) (inversionSyntax (var 0) (var 1) (var 2) (var 3)) ![m, w, i, j]
 theorem inversion_cases (m w i j : PTm n) : Γ ⊢[PRAAx]
     (inversionBit m w i j ≐ zero) ⋎ (inversionBit m w i j ≐ one) :=
-  .orE (LeanProofs.IPRA.Foundations.BoundedSyntax.bit_cases (inversionSyntax (var 0) (var 1) (var 2) (var 3)) ![m,w,i,j])
-    (.orI₁ ((inversion_at _ _ _ _).eqTrans Prf.hyp0)) (.orI₂ ((inversion_at _ _ _ _).eqTrans Prf.hyp0))
+  BoundedSyntax.bitF_cases (inversionSyntax (var 0) (var 1) (var 2) (var 3)) ![m, w, i, j]
 theorem inversion_diagonal (m w i : PTm n) : Γ ⊢[PRAAx] inversionBit m w i i ≐ zero :=
   .orE (inversion_cases m w i i) Prf.hyp0
     (lt_irrefl _ _ (.andE₁ ((inversion_reflection m w i i).iffMp Prf.hyp0)))

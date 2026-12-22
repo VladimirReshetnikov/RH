@@ -20,8 +20,7 @@ set_option maxRecDepth 8192
 namespace LeanProofs.IPRA.Analysis.GaussianBalancedRadiusSearch
 
 open_ipra
-open LeanProofs.IPRA.Analysis.GaussianBalancedRadiusSyntax
-  (score cap fitAt numerator denominator input nonconstant)
+open LeanProofs.IPRA.Analysis.GaussianBalancedRadiusSyntax (score cap fitAt numerator input nonconstant)
 open LeanProofs.IPRA.Foundations.BoundedSyntax
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -53,23 +52,16 @@ theorem atom_program (C N E j h : PTm n) : Γ ⊢[PRAAx]
 
 theorem atom_reflection (C N E j h : PTm n) : Γ ⊢[PRAAx]
     Fm.iff (atom C N E j h ≐ one) (fitAt C N E j (succ h)) := by
-  have logical : Γ ⊢[PRAAx] Fm.iff
-      (bit (atomSyntax (var 0) (var 1) (var 2) (var 3) (var 4) : BFm 5) ![C,N,E,j,h] ≐ one)
-      (fitAt C N E j (succ h)) := by
-    simpa only [atomSyntax,formula,BFm.le,Fm.subst_eq,PTm.subst_monus,ConciseIPRA.PTm.subst_zero,
-      GaussianBalancedRadiusSyntax.fitAt,le,GaussianBalancedRadiusSyntax.subst_score,
-      GaussianBalancedRadiusSyntax.subst_cap,ConciseIPRA.PTm.subst_succ,Syn.subst_var,
-      Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,Matrix.cons_val_three,
-      Matrix.cons_val_four,Matrix.head_cons,Matrix.tail_cons] using
-      bounded_reflection (Γ := Γ) (atomSyntax (var 0) (var 1) (var 2) (var 3) (var 4) : BFm 5) ![C,N,E,j,h]
-  have program := atom_program (Γ := Γ) C N E j h
-  exact .iffI (.impI (logical.wk.iffMp (program.wk.eqSymm.eqTrans Prf.hyp0)))
-    (.impI (program.wk.eqTrans (logical.wk.iffMpr Prf.hyp0)))
+  simpa only [atom, atomF, atomSyntax, formula, BFm.le, Fm.subst_eq, PTm.subst_monus,
+    ConciseIPRA.PTm.subst_zero, GaussianBalancedRadiusSyntax.fitAt, le,
+    GaussianBalancedRadiusSyntax.subst_score, GaussianBalancedRadiusSyntax.subst_cap,
+    ConciseIPRA.PTm.subst_succ, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val_two, Matrix.cons_val_three, Matrix.cons_val_four, Matrix.head_cons,
+    Matrix.tail_cons] using
+      bitF_reflection (Γ := Γ) (atomSyntax (var 0) (var 1) (var 2) (var 3) (var 4) : BFm 5) ![C, N, E, j, h]
 
 theorem atom_boolean (C N E j h : PTm n) : Γ ⊢[PRAAx] (atom C N E j h ≐ zero) ⋎ (atom C N E j h ≐ one) :=
-  .orE (bit_cases (atomSyntax (var 0) (var 1) (var 2) (var 3) (var 4) : BFm 5) ![C,N,E,j,h])
-    (.orI₁ ((atom_program C N E j h).wk.eqTrans Prf.hyp0))
-    (.orI₂ ((atom_program C N E j h).wk.eqTrans Prf.hyp0))
+  bitF_cases (atomSyntax (var 0) (var 1) (var 2) (var 3) (var 4) : BFm 5) ![C, N, E, j, h]
 
 theorem atom_congr {C C' N N' E E' j j' h h' : PTm n}
     (hc : Γ ⊢[PRAAx] C ≐ C') (hn : Γ ⊢[PRAAx] N ≐ N') (he : Γ ⊢[PRAAx] E ≐ E')

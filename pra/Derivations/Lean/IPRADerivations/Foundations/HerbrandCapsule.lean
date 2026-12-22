@@ -117,14 +117,11 @@ theorem checker_meaning (A : BFm 2) (W q : PTm n) :
 
 theorem check_reflection (A : BFm 2) (W q : PTm n) : Γ ⊢[PRAAx]
     Fm.iff (check A W q ≐ one) (contains (BoundedSyntax.formula A) W q) := by
-  have e := BoundedSyntax.program_correct (checkerFormula A) ![W,q] (Γ := Γ)
-  exact (RealizerMasterInterface.eq_one_iff e).iffTrans (by
-    simpa only [checker_meaning] using BoundedSyntax.bounded_reflection (Γ := Γ) (checkerFormula A) ![W,q])
+  rw [← checker_meaning A W q]
+  exact BoundedSyntax.bitF_reflection (checkerFormula A) ![W, q]
 theorem check_cases (A : BFm 2) (W q : PTm n) : Γ ⊢[PRAAx]
-    (check A W q ≐ zero) ⋎ (check A W q ≐ one) := by
-  have e := BoundedSyntax.program_correct (checkerFormula A) ![W,q] (Γ := Γ)
-  exact .orE (BoundedSyntax.bit_cases (checkerFormula A) ![W,q])
-    (.orI₁ (e.wk.eqTrans Prf.hyp0)) (.orI₂ (e.wk.eqTrans Prf.hyp0))
+    (check A W q ≐ zero) ⋎ (check A W q ≐ one) :=
+  BoundedSyntax.bitF_cases (checkerFormula A) ![W, q]
 theorem check_empty (A : BFm 2) (W q : PTm n) (hW : Γ ⊢[PRAAx] length W ≐ zero) :
     Γ ⊢[PRAAx] check A W q ≐ zero := by
   refine .orE (check_cases A W q) Prf.hyp0 ?_
@@ -243,14 +240,11 @@ ipra_subst searchData
 ipra_subst leastIndex [BooleanizationCorollaries.first, Search.mu]
 ipra_subst chosen
 theorem member_bit_reflection (A : BFm 2) (W q i : PTm n) : Γ ⊢[PRAAx]
-    Fm.iff (memberBit A W q i ≐ one) (memberAt (BoundedSyntax.formula A) q (entry W i)) := by
-  have e := BoundedSyntax.program_correct A ![q,entry W i] (Γ := Γ)
-  exact (RealizerMasterInterface.eq_one_iff e).iffTrans (BoundedSyntax.bounded_reflection A ![q,entry W i])
+    Fm.iff (memberBit A W q i ≐ one) (memberAt (BoundedSyntax.formula A) q (entry W i)) :=
+  BoundedSyntax.bitF_reflection A ![q, entry W i]
 theorem member_bit_cases (A : BFm 2) (W q i : PTm n) : Γ ⊢[PRAAx]
-    (memberBit A W q i ≐ zero) ⋎ (memberBit A W q i ≐ one) := by
-  have e := BoundedSyntax.program_correct A ![q,entry W i] (Γ := Γ)
-  exact .orE (BoundedSyntax.bit_cases A ![q,entry W i])
-    (.orI₁ (e.wk.eqTrans Prf.hyp0)) (.orI₂ (e.wk.eqTrans Prf.hyp0))
+    (memberBit A W q i ≐ zero) ⋎ (memberBit A W q i ≐ one) :=
+  BoundedSyntax.bitF_cases A ![q, entry W i]
 theorem search_body_at (A : BFm 2) (W q i : PTm n) : Γ ⊢[PRAAx]
     inst2 (searchBody A) i (searchData W q) ≐ memberBit A W q i := by
   simpa [searchBody,memberBit,searchData,inst2] using

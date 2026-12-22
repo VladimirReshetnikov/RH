@@ -36,19 +36,12 @@ theorem checker_program (N C : PTm n) : Γ ⊢[PRAAx] check N C ≐
 
 theorem check_reflection (N C : PTm n) :
     Γ ⊢[PRAAx] Fm.iff (check N C ≐ one) (vectorGuard N C) := by
-  have h : Γ ⊢[PRAAx] Fm.iff
-      (bit (vectorSyntax (var 0) (var 1) : BFm 2) ![N,C] ≐ one) (vectorGuard N C) := by
-    have r := bounded_reflection (Γ := Γ) (vectorSyntax (var 0) (var 1) : BFm 2) ![N,C]
-    rw [vector_formula] at r
-    simpa only [subst_vectorGuard,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one] using r
-  have p := checker_program (Γ := Γ) N C
-  exact .iffI (.impI (h.wk.iffMp (p.wk.eqSymm.eqTrans Prf.hyp0)))
-    (.impI (p.wk.eqTrans (h.wk.iffMpr Prf.hyp0)))
+  simpa only [check, guardF, ap2, vector_formula, subst_vectorGuard, Syn.subst_var, Matrix.cons_val_zero,
+    Matrix.cons_val_one] using
+    bitF_reflection (Γ := Γ) (vectorSyntax (var 0) (var 1) : BFm 2) ![N, C]
 
-theorem check_boolean (N C : PTm n) : Γ ⊢[PRAAx] (check N C ≐ zero) ⋎ (check N C ≐ one) := by
-  have p := checker_program (Γ := Γ) N C
-  exact .orE (bit_cases (vectorSyntax (var 0) (var 1) : BFm 2) ![N,C])
-    (.orI₁ (p.wk.eqTrans Prf.hyp0)) (.orI₂ (p.wk.eqTrans Prf.hyp0))
+theorem check_boolean (N C : PTm n) : Γ ⊢[PRAAx] (check N C ≐ zero) ⋎ (check N C ≐ one) :=
+  bitF_cases (vectorSyntax (var 0) (var 1) : BFm 2) ![N, C]
 
 theorem guard_checker_reflection_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 2
     (Fm.iff (check (var 0) (var 1) ≐ one) (vectorGuard (var 0) (var 1))) :=

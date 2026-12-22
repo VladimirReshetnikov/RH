@@ -259,21 +259,13 @@ theorem finite_checker_program (f : PR 2) (S T d e A B x : PTm n) :
 
 theorem finite_checker_reflection (f : PR 2) (S T d e A B x : PTm n) :
     Γ ⊢[PRAAx] Fm.iff (checkFinite f S T d e A B x ≐ one) (finiteLaw f S T d e A B x) := by
-  have reflected := bounded_reflection (Γ := Γ)
-    (finiteSyntax f (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6)) ![S,T,d,e,A,B,x]
-  rw [finite_formula] at reflected
-  simp only [subst_finiteLaw, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.cons_val_two, Matrix.cons_val_three, Matrix.cons_val_four, Matrix.cons_val_succ,
-    Matrix.head_cons, Matrix.tail_cons] at reflected
-  have p := finite_checker_program (Γ := Γ) f S T d e A B x
-  exact .iffI (.impI (reflected.wk.iffMp (p.wk.eqSymm.eqTrans Prf.hyp0)))
-    (.impI (p.wk.eqTrans (reflected.wk.iffMpr Prf.hyp0)))
+  simpa only [finite_formula, subst_finiteLaw, Syn.subst_var] using!
+    bitF_reflection (Γ := Γ)
+      (finiteSyntax f (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6)) ![S, T, d, e, A, B, x]
 
 theorem finite_checker_boolean (f : PR 2) (S T d e A B x : PTm n) :
-    Γ ⊢[PRAAx] (checkFinite f S T d e A B x ≐ zero) ⋎ (checkFinite f S T d e A B x ≐ one) := by
-  have p := finite_checker_program (Γ := Γ) f S T d e A B x
-  exact .orE (bit_cases (finiteSyntax f (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6)) ![S,T,d,e,A,B,x])
-    (.orI₁ (p.wk.eqTrans Prf.hyp0)) (.orI₂ (p.wk.eqTrans Prf.hyp0))
+    Γ ⊢[PRAAx] (checkFinite f S T d e A B x ≐ zero) ⋎ (checkFinite f S T d e A B x ≐ one) :=
+  bitF_cases (finiteSyntax f (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6)) ![S, T, d, e, A, B, x]
 
 /-! ## Actual output programs and all-parameter endpoints -/
 

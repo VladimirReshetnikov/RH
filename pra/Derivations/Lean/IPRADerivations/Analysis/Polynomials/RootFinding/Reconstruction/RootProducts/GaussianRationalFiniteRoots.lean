@@ -261,13 +261,12 @@ def check (C N R : PTm n) : PTm n := PTm.app checkerF ![C,N,R]
 ipra_subst check
 
 theorem eq_one_iff {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) : Γ ⊢[PRAAx] Fm.iff (a ≐ one) (b ≐ one) :=
-  .andI (.impI (h.wk.eqSymm.eqTrans Prf.hyp0)) (.impI (h.wk.eqTrans Prf.hyp0))
+  Prf.eqIff h (.eqRefl one)
 
 theorem checker_reflection (C N R : PTm n) : Γ ⊢[PRAAx] Fm.iff (check C N R ≐ one) (input C N R) := by
-  have e := Foundations.BoundedSyntax.program_correct (inputSyntax (var 0) (var 1) (var 2)) ![C,N,R] (Γ := Γ)
-  have r := Foundations.BoundedSyntax.bounded_reflection (inputSyntax (var 0) (var 1) (var 2)) ![C,N,R] (Γ := Γ)
-  simpa only [check,checkerF,input_formula,subst_input,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,
-    Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons] using (eq_one_iff e).iffTrans r
+  simpa only [check, checkerF, input_formula, subst_input, Syn.subst_var, Matrix.cons_val_zero,
+    Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons] using
+    Foundations.BoundedSyntax.bitF_reflection (Γ := Γ) (inputSyntax (var 0) (var 1) (var 2)) ![C, N, R]
 
 theorem checker_sound (C N R : PTm n) (h : Γ ⊢[PRAAx] check C N R ≐ one) : Γ ⊢[PRAAx] le (length R) N := by
   have source := (checker_reflection C N R).iffMp h

@@ -10,9 +10,9 @@ set_option maxHeartbeats 490000
 namespace LeanProofs.IPRA.Analysis.GaussianReciprocalSquarePrefixDistance
 
 open_ipra
-open LeanProofs.IPRA.Foundations.BoundedSyntax (ltBit subst_ltBit lt_bit_cases lt_bit_one_iff)
+open LeanProofs.IPRA.Foundations.BoundedSyntax (ltBit subst_ltBit lt_bit_zero_of_le lt_bit_one_iff)
 open GaussianMonicResidualRadius (zero_bounded)
-open GaussianRationalFiniteSum (sum sum_congr_bounded)
+open GaussianRationalFiniteSum (sum)
 open GaussianRationalHorner (positive_product qzero)
 open GaussianRationalMetric (bounded distanceBounded qsub)
 open GaussianRationalQuadratureDifference (differenceBody difference_body_at finite_sum_difference)
@@ -62,13 +62,8 @@ private theorem mask_live (f g : PTm 2) (r x y i : PTm n) (hi : Γ ⊢[PRAAx] lt
   (masked_at f g r x y i).eqTrans (select_one _ _ _ ((lt_bit_one_iff i r).iffMpr hi))
 
 private theorem mask_dead (f g : PTm 2) (r x y i : PTm n) (hi : Γ ⊢[PRAAx] le r i) :
-    Γ ⊢[PRAAx] inst2 (masked f g) i (maskData r x y) ≐ qzero := by
-  have h : Γ ⊢[PRAAx] ltBit i r ≐ zero := by
-    refine .orE (lt_bit_cases i r) .hyp0 ?_
-    have hit : ((ltBit i r ≐ one) :: Γ) ⊢[PRAAx] lt i r :=
-      (lt_bit_one_iff (Γ := Γ) i r).wk.iffMp Prf.hyp0
-    exact .botE _ (lt_irrefl i _ (lt_of_lt_of_le hit hi.wk))
-  exact (masked_at f g r x y i).eqTrans (select_zero _ _ _ h)
+    Γ ⊢[PRAAx] inst2 (masked f g) i (maskData r x y) ≐ qzero :=
+  (masked_at f g r x y i).eqTrans (select_zero _ _ _ (lt_bit_zero_of_le hi))
 
 /-- Sum a reciprocal-square error on a positive finite prefix, using
 only bounds on its actual rows. No conditions are imposed off the prefix. -/

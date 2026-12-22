@@ -176,6 +176,18 @@ theorem must have the form `formula (code xs) = P xs` with the same
 parameters in the same order. For a single decidability proof,
 `ipra_bdec` can construct the syntax internally.
 
+For a [compiled bounded formula](BoundedSyntax.lean) `A : BFm n`, let
+`xs : Fin n → PTm m` supply its arguments. Both of the following are
+derivations in the current iPRA context.
+
+* `bitF_reflection A xs` proves that `app (bitF A) xs` equals one if and
+  only if the instantiated formula `(formula A).subst xs` holds.
+* `bitF_cases A xs` proves that the same term equals zero or one.
+
+Use these when reasoning about the primitive recursive symbol `bitF A`.
+For the term `bit A xs`, the corresponding lemmas are `bounded_reflection`
+and `bit_cases`.
+
 For a goal `Γ ⊢[PRAAx] .all P`, use `ipra_binduct_all` when the body
 `P` is bounded. Lean reads the invariant from the goal, derives its
 bounded code and checks the interpretation. The two subgoals keep the

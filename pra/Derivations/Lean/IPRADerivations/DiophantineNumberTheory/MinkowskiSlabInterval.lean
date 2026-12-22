@@ -219,19 +219,12 @@ theorem checker_program (N F l u : PTm n) : Γ ⊢[PRAAx] check N F l u ≐
 
 theorem checker_reflection (N F l u : PTm n) : Γ ⊢[PRAAx]
     Fm.iff (check N F l u ≐ one) (facetsCertificate N F l u) := by
-  have reflect := BoundedSyntax.bounded_reflection (Γ := Γ)
-    (certificateSyntax (var 0) (var 1) (var 2) (var 3) : BoundedSyntax.BFm 4) ![N,F,l,u]
-  rw [certificate_formula] at reflect
-  simp only [subst_facetsCertificate,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,
-    Matrix.cons_val_two,Matrix.cons_val_three] at reflect
-  have p := checker_program (Γ := Γ) N F l u
-  exact .iffI (.impI (reflect.wk.iffMp (p.wk.eqSymm.eqTrans Prf.hyp0)))
-    (.impI (p.wk.eqTrans (reflect.wk.iffMpr Prf.hyp0)))
+  simpa only [certificate_formula, subst_facetsCertificate, Syn.subst_var] using!
+    BoundedSyntax.bitF_reflection (Γ := Γ)
+      (certificateSyntax (var 0) (var 1) (var 2) (var 3) : BoundedSyntax.BFm 4) ![N, F, l, u]
 
-theorem checker_boolean (N F l u : PTm n) : Γ ⊢[PRAAx] (check N F l u ≐ zero) ⋎ (check N F l u ≐ one) := by
-  have p := checker_program (Γ := Γ) N F l u
-  exact .orE (BoundedSyntax.bit_cases (certificateSyntax (var 0) (var 1) (var 2) (var 3) : BoundedSyntax.BFm 4) ![N,F,l,u])
-    (.orI₁ (p.wk.eqTrans Prf.hyp0)) (.orI₂ (p.wk.eqTrans Prf.hyp0))
+theorem checker_boolean (N F l u : PTm n) : Γ ⊢[PRAAx] (check N F l u ≐ zero) ⋎ (check N F l u ≐ one) :=
+  BoundedSyntax.bitF_cases (certificateSyntax (var 0) (var 1) (var 2) (var 3) : BoundedSyntax.BFm 4) ![N, F, l, u]
 
 theorem accepted_containment (N F l u q : PTm n) (hc : Γ ⊢[PRAAx] check N F l u ≐ one)
     (hq : Γ ⊢[PRAAx] coordinateBox N l u q) : Γ ⊢[PRAAx] facetsMember N F q :=

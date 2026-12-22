@@ -1,4 +1,6 @@
+import ConciseIPRA.Interpretation
 import IPRADerivations.Analysis.RationalArithmetic.Covers.Subspaces.RationalSubspaceCoverCandidates
+import IPRADerivations.Foundations.BooleanBits
 import IPRADerivations.Foundations.BoundedSyntax
 
 /-!
@@ -25,6 +27,7 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula bit bit_cases bit_subst)
 open LeanProofs.IPRA.Foundations.BoundedReflection (wit)
+open LeanProofs.IPRA.Foundations.BooleanBits (band_iff)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -40,31 +43,8 @@ def certified (T M N w : PTm n) : Fm PTm n := family (candidate T M w) N ⋏ cov
 def test (T M N w : PTm n) : PTm n := eqb
   (properTest (candidate T M w) N * coverTest T (candidate T M w) N) one
 
-ipra_subst properTest [bit_subst]
-ipra_subst coverTest [bit_subst]
-ipra_subst certified
-ipra_subst test
-
-private theorem iff_and {a b c d : Fm PTm n} (h : Γ ⊢[PRAAx] Fm.iff a b) (j : Γ ⊢[PRAAx] Fm.iff c d) :
-    Γ ⊢[PRAAx] Fm.iff (a ⋏ c) (b ⋏ d) :=
-  .iffI (.impI (.andI (.iffMp h.wk (.andE₁ Prf.hyp0)) (.iffMp j.wk (.andE₂ Prf.hyp0))))
-    (.impI (.andI (.iffMpr h.wk (.andE₁ Prf.hyp0)) (.iffMpr j.wk (.andE₂ Prf.hyp0))))
-private theorem iff_imp {a b c d : Fm PTm n} (h : Γ ⊢[PRAAx] Fm.iff a b) (j : Γ ⊢[PRAAx] Fm.iff c d) :
-    Γ ⊢[PRAAx] Fm.iff (a ⟶ c) (b ⟶ d) :=
-  .iffI (.impI (.impI (.iffMp j.wk.wk (.impE Prf.hyp1 (.iffMpr h.wk.wk Prf.hyp0)))))
-    (.impI (.impI (.iffMpr j.wk.wk (.impE Prf.hyp1 (.iffMp h.wk.wk Prf.hyp0)))))
-private theorem iff_all {a b : Fm PTm (n+1)} (h : Γ.map Fm.shift ⊢[PRAAx] Fm.iff a b) :
-    Γ ⊢[PRAAx] Fm.iff (Fm.all a) (Fm.all b) := by
-  refine .iffI (.impI (.allI ?_)) (.impI (.allI ?_))
-  · exact .iffMp h.wk (Prf.hyp0 (Γ := Γ) (φ := Fm.all a)).allOpen
-  · exact .iffMpr h.wk (Prf.hyp0 (Γ := Γ) (φ := Fm.all b)).allOpen
-private theorem iff_ex {a b : Fm PTm (n+1)} (h : Γ.map Fm.shift ⊢[PRAAx] Fm.iff a b) :
-    Γ ⊢[PRAAx] Fm.iff (Fm.ex a) (Fm.ex b) := by
-  refine .iffI (.impI (.exE Prf.hyp0 ?_)) (.impI (.exE Prf.hyp0 ?_))
-  · have hb : (a :: (Fm.ex a).shift :: Γ.map Fm.shift) ⊢[PRAAx] b := .iffMp h.wk.wk Prf.hyp0
-    exact .exI (var 0) (by simpa only [Fm.shift,Fm.subst_ex,Fm.subst_up_succ_inst,List.map_cons] using hb)
-  · have ha : (b :: (Fm.ex b).shift :: Γ.map Fm.shift) ⊢[PRAAx] a := .iffMpr h.wk.wk Prf.hyp0
-    exact .exI (var 0) (by simpa only [Fm.shift,Fm.subst_ex,Fm.subst_up_succ_inst,List.map_cons] using ha)
+ipra_subst [properTest, coverTest] [bit_subst]
+ipra_subst [certified, test]
 
 private theorem up_two {k q : ℕ} (σ : Fin (k+2) → PTm q) : Syn.up σ 2 = Syn.shift (σ 1) := Syn.up_succ σ 1
 private theorem up_three {k q : ℕ} (σ : Fin (k+3) → PTm q) : Syn.up σ 3 = Syn.shift (σ 2) := Syn.up_succ σ 2
@@ -73,7 +53,8 @@ private theorem up_four {k q : ℕ} (σ : Fin (k+4) → PTm q) : Syn.up σ 4 = S
 theorem proper_test_iff (D N : PTm n) : Γ ⊢[PRAAx] Fm.iff (properTest D N ≐ one) (family D N) := by
   have body := RationalSuperellipticSubspace.proper_iff_deficit (Γ := Γ.map Fm.shift)
     (entry (Syn.shift D) (var 0)) (length (entry (Syn.shift D) (var 0))) (Syn.shift N)
-  have logical := iff_all (iff_imp (Prf.iffRefl (lt (var 0) (length (Syn.shift D)))) body.iffSymm)
+  have logical := Prf.iffAll
+    (Prf.iffImp (Prf.iffRefl (lt (var 0) (length (Syn.shift D)))) body.iffSymm)
   have law : Γ ⊢[PRAAx] Fm.iff ((formula properBF).subst ![D,N]) (family D N) := by
     simpa [properBF,formula,BFm.lt,BFm.le,family,lt,le,Syn.subst_shift,Syn.shift_subst,Syn.up_one,up_two,up_three,up_four] using logical
   exact (Foundations.BoundedSyntax.bounded_reflection properBF ![D,N]).iffTrans law
@@ -82,29 +63,31 @@ theorem cover_test_iff (T D N : PTm n) : Γ ⊢[PRAAx] Fm.iff (coverTest T D N �
   have body := RationalOriginalSpanMembership.test_iff (Γ := (Γ.map Fm.shift).map Fm.shift)
     (entry (Syn.shift (Syn.shift D)) (var 0)) (length (entry (Syn.shift (Syn.shift D)) (var 0)))
     (Syn.shift (Syn.shift N)) (entry (Syn.shift (Syn.shift T)) (var 1))
-  have logical := iff_all (iff_imp (Prf.iffRefl (lt (var 0) (length (Syn.shift T))))
-    (iff_ex (iff_and (Prf.iffRefl (lt (var 0) (length (Syn.shift (Syn.shift D))))) body)))
+  have logical := Prf.iffAll (Prf.iffImp (Prf.iffRefl (lt (var 0) (length (Syn.shift T))))
+    (Prf.iffEx (Prf.iffAnd (Prf.iffRefl (lt (var 0) (length (Syn.shift (Syn.shift D))))) body)))
   have law : Γ ⊢[PRAAx] Fm.iff ((formula coverBF).subst ![T,D,N]) (covered T D N) := by
     simpa [coverBF,formula,covered,coveredAt,Syn.subst_shift,Syn.shift_subst,Syn.up_one,up_two,up_three,up_four,Syn.shift_var,Fin.succ_zero_eq_one,Syn.shift] using logical
   exact (Foundations.BoundedSyntax.bounded_reflection coverBF ![T,D,N]).iffTrans law
 
 theorem test_cases (T M N w : PTm n) : Γ ⊢[PRAAx] (test T M N w ≐ zero) ⋎ (test T M N w ≐ one) :=
   Foundations.BoundedReflection.eqb_cases _ _
-theorem test_complete (T M N w : PTm n) (h : Γ ⊢[PRAAx] certified T M N w) : Γ ⊢[PRAAx] test T M N w ≐ one := by
-  have hp := (proper_test_iff (candidate T M w) N).iffMpr (.andE₁ h)
-  have hc := (cover_test_iff T (candidate T M w) N).iffMpr (.andE₂ h)
-  exact eqb_of_eq ((congrMul hp hc).eqTrans (one_mul one))
-theorem test_sound (T M N w : PTm n) (h : Γ ⊢[PRAAx] test T M N w ≐ one) : Γ ⊢[PRAAx] certified T M N w := by
-  have product := Foundations.BoundedReflection.eq_of_eqb h
-  have hp : Γ ⊢[PRAAx] properTest (candidate T M w) N ≐ one := by
-    refine .orE (bit_cases properBF ![candidate T M w,N]) ?_ Prf.hyp0
-    exact .botE _ (succ_ne_zero (product.wk.eqSymm.eqTrans ((congrMul Prf.hyp0 (.eqRefl _)).eqTrans (zero_mul _))))
-  have hc : Γ ⊢[PRAAx] coverTest T (candidate T M w) N ≐ one := by
-    refine .orE (bit_cases coverBF ![T,candidate T M w,N]) ?_ Prf.hyp0
-    exact .botE _ (succ_ne_zero (product.wk.eqSymm.eqTrans ((congrMul (.eqRefl _) Prf.hyp0).eqTrans (mul_zero _))))
-  exact .andI ((proper_test_iff _ _).iffMp hp) ((cover_test_iff _ _ _).iffMp hc)
-theorem test_iff (T M N w : PTm n) : Γ ⊢[PRAAx] Fm.iff (test T M N w ≐ one) (certified T M N w) :=
-  .andI (.impI (test_sound _ _ _ _ Prf.hyp0)) (.impI (test_complete _ _ _ _ Prf.hyp0))
+
+theorem test_iff (T M N w : PTm n) :
+    Γ ⊢[PRAAx] Fm.iff (test T M N w ≐ one) (certified T M N w) := by
+  let D := candidate T M w
+  have bits := band_iff (bit_cases (Γ := Γ) properBF ![D,N]) (bit_cases coverBF ![T,D,N])
+  have valid := bits.iffTrans (Prf.iffAnd (proper_test_iff D N) (cover_test_iff T D N))
+  exact .iffI (.impI (valid.wk.iffMp (Common.eq_of_eqb Prf.hyp0)))
+    (.impI (eqb_of_eq (valid.wk.iffMpr Prf.hyp0)))
+
+theorem test_complete (T M N w : PTm n) (h : Γ ⊢[PRAAx] certified T M N w) :
+    Γ ⊢[PRAAx] test T M N w ≐ one :=
+  (test_iff _ _ _ _).iffMpr h
+
+theorem test_sound (T M N w : PTm n) (h : Γ ⊢[PRAAx] test T M N w ≐ one) :
+    Γ ⊢[PRAAx] certified T M N w :=
+  (test_iff _ _ _ _).iffMp h
+
 theorem test_nonzero_one (T M N w : PTm n) (h : Γ ⊢[PRAAx] neg (test T M N w ≐ zero)) : Γ ⊢[PRAAx] test T M N w ≐ one :=
   .orE (test_cases _ _ _ _) (.botE _ (.impE h.wk Prf.hyp0)) Prf.hyp0
 theorem test_zero_iff (T M N w : PTm n) : Γ ⊢[PRAAx] Fm.iff (test T M N w ≐ zero) (neg (certified T M N w)) := by
@@ -121,17 +104,13 @@ ipra_subst data
 ipra_subst selected [Foundations.BoundedReflection.wit, Search.mu]
 ipra_subst chosen
 
-private theorem test_congr {T S M P N Q w v : PTm n} (hT : Γ ⊢[PRAAx] T ≐ S)
-    (hM : Γ ⊢[PRAAx] M ≐ P) (hN : Γ ⊢[PRAAx] N ≐ Q) (hw : Γ ⊢[PRAAx] w ≐ v) : Γ ⊢[PRAAx]
-    test T M N w ≐ test S P Q v := by
-  ipra_congr (test (var 0) (var 1) (var 2) (var 3) : PTm 4) with [hT, hM, hN, hw]
 theorem test_body_at (T M N w : PTm n) : Γ ⊢[PRAAx] inst2 testBody w (data T M N) ≐ test T M N w := by
   simp only [testBody,inst2,subst_test,subst_fstT,subst_sndT,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
-  exact test_congr (fst_pair _ _) (snd_pair _ _).fstE
-    (snd_pair _ _).sndE (.eqRefl _)
+  ipra_congr_app test [fst_pair T (pairT M N), (snd_pair T (pairT M N)).fstE,
+    (snd_pair T (pairT M N)).sndE, .eqRefl w] using [data]
 
 theorem selected_bound (T M N : PTm n) : Γ ⊢[PRAAx] le (selected T M N) (bound T M) :=
-  .andE₁ (Search.search_spec (f := Foundations.BoundedReflection.nB testBody) (bound T M) zero (data T M N))
+  Foundations.BooleanizationCorollaries.first_le testBody (bound T M) (data T M N)
 theorem selected_success (T M N : PTm n) (hs : Γ ⊢[PRAAx] lt (selected T M N) (bound T M)) : Γ ⊢[PRAAx]
     test T M N (selected T M N) ≐ one := by
   have z := Prf.impE (.andE₁ (.andE₂ (Search.search_spec (Γ := Γ) (f := Foundations.BoundedReflection.nB testBody)
@@ -211,8 +190,7 @@ def output (T M N : PTm n) : PTm n := pairT (selected T M N)
   (pairT (chosen T M N) (pairT (bound T M) (coverBit T M N)))
 def outputF : PR 3 := PTm.toPR (output (var 0) (var 1) (var 2))
 def run (T M N : PTm n) : PTm n := app outputF ![T,M,N]
-ipra_subst output
-ipra_subst run
+ipra_subst [output, run]
 
 theorem test_program_at (T M N w : PTm n) : Γ ⊢[PRAAx] app testF ![T,M,N,w] ≐ test T M N w := by
   simpa [testF] using toPR_eq (Γ := Γ) (test (var 0) (var 1) (var 2) (var 3) : PTm 4) ![T,M,N,w]

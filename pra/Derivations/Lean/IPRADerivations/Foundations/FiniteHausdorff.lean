@@ -185,11 +185,8 @@ def coverF (d : PR 3) : PR 4 := BoundedSyntax.bitF (coverSyntax d)
 
 theorem cover_reflection (d : PR 3) (S T r p : PTm n) :
     Γ ⊢[PRAAx] Fm.iff (FiniteQueryDemand.apply4 (coverF d) S T r p ≐ one) (cover d S T r p) := by
-  have prog := BoundedSyntax.program_correct (Γ := Γ) (coverSyntax d) ![S, T, r, p]
-  have reflect := BoundedSyntax.bounded_reflection (Γ := Γ) (coverSyntax d) ![S, T, r, p]
-  rw [coverSyntax_at] at reflect
-  refine (Prf.iffI (.impI (prog.eqSymm.wk.eqTrans Prf.hyp0))
-    (.impI (prog.wk.eqTrans Prf.hyp0))).iffTrans reflect
+  rw [← coverSyntax_at d S T r p]
+  exact BoundedSyntax.bitF_reflection (coverSyntax d) ![S, T, r, p]
 
 /-- One bounded nearest-neighbor witness. -/
 def hit (d : PR 3) (z T r p : PTm n) : Fm PTm n :=
@@ -286,11 +283,8 @@ theorem closeSyntax_at (d : PR 3) (S T r p : PTm n) :
 
 theorem close_reflection (d : PR 3) (S T r p : PTm n) :
     Γ ⊢[PRAAx] Fm.iff (FiniteQueryDemand.apply4 (closeF d) S T r p ≐ one) (close d S T r p) := by
-  have prog := BoundedSyntax.program_correct (Γ := Γ) (closeSyntax d) ![S, T, r, p]
-  have reflect := BoundedSyntax.bounded_reflection (Γ := Γ) (closeSyntax d) ![S, T, r, p]
-  rw [closeSyntax_at] at reflect
-  exact (Prf.iffI (.impI (prog.eqSymm.wk.eqTrans Prf.hyp0))
-    (.impI (prog.wk.eqTrans Prf.hyp0))).iffTrans reflect
+  rw [← closeSyntax_at d S T r p]
+  exact BoundedSyntax.bitF_reflection (closeSyntax d) ![S, T, r, p]
 
 theorem close_of_bound (d : PR 3) {S T r p : PTm n}
     (hS : Γ ⊢[PRAAx] le one (length S)) (hT : Γ ⊢[PRAAx] le one (length T))

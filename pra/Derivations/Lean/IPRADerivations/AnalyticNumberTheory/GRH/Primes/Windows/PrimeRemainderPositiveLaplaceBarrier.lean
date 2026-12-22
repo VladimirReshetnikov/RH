@@ -34,19 +34,12 @@ private def accepted (x r : PTm n) : Fm PTm n :=
 
 private theorem verifier_correct (x r : PTm n) :
     Γ ⊢[PRAAx] Fm.iff (ap2 verifier x r ≐ one) (accepted x r) := by
-  have program := BoundedSyntax.program_correct (Γ := Γ) predicate ![x,r]
-  have reflected := BoundedSyntax.bounded_reflection (Γ := Γ) predicate ![x,r]
-  have bit : Γ ⊢[PRAAx] Fm.iff (ap2 verifier x r ≐ one) (BoundedSyntax.bit predicate ![x,r] ≐ one) :=
-    .iffI (.impI (program.eqSymm.wk.eqTrans Prf.hyp0)) (.impI (program.wk.eqTrans Prf.hyp0))
-  simpa [predicate,accepted,BoundedSyntax.formula,BoundedSyntax.BFm.le,le,pw] using bit.iffTrans reflected
+  simpa only [predicate, BoundedSyntax.formula, BoundedSyntax.BFm.le, le, Fm.subst_eq,
+    PTm.subst_monus, PTm.subst_zero, PTm.subst_mul, subst_sndT, subst_fstT, pw, subst_ap2, Syn.subst_var] using!
+    BoundedSyntax.bitF_reflection (Γ := Γ) predicate ![x, r]
 
-private theorem verifier_bits (x : PTm n) : Γ ⊢[PRAAx] BoundedSelection.bits verifier x := by
-  unfold BoundedSelection.bits
-  apply Prf.allI
-  have program := BoundedSyntax.program_correct (Γ := Γ.map Fm.shift) predicate ![Syn.shift x, var 0]
-  ipra_rcases BoundedSyntax.bit_cases predicate ![Syn.shift x, var 0] as h0 | h1 with [program]
-  · exact .orI₁ (program.eqTrans h0)
-  · exact .orI₂ (program.eqTrans h1)
+private theorem verifier_bits (x : PTm n) : Γ ⊢[PRAAx] BoundedSelection.bits verifier x :=
+  Prf.allI (BoundedSyntax.bitF_cases predicate ![Syn.shift x, var 0])
 
 private def query (a b j w D : PTm n) : PTm n := pairT (pw a j) (pairT w (pw b j*pw (two*D) w))
 

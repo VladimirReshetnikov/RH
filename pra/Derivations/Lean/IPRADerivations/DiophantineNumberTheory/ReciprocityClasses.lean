@@ -24,7 +24,7 @@ With the sign bits (`0` for a square, `1` for a nonsquare):
 namespace LeanProofs.IPRA.DiophantineNumberTheory.ReciprocityClasses
 
 open_ipra exports
-open LeanProofs.IPRA.Foundations.BoundedSyntax (bit bit_cases program_correct)
+open LeanProofs.IPRA.Foundations.BoundedSyntax (bitF_cases)
 open LeanProofs.IPRA.Foundations.BoundedReflection (one_ne_zero)
 open LeanProofs.IPRA.DiophantineNumberTheory.QuadraticReciprocityGoal (signBit nonsquare assumptions conclusion
   assemble)
@@ -44,10 +44,8 @@ theorem qr_open {p q : PTm n} (h : Γ ⊢[PRAAx] assumptions p q) :
   exact c
 
 /-- A sign bit is `0` or `1`. -/
-theorem sign_cases (p a : PTm n) : Γ ⊢[PRAAx] (signBit p a ≐ zero) ⋎ (signBit p a ≐ one) := by
-  have pc : Γ ⊢[PRAAx] signBit p a ≐ bit nonsquare ![p, a] := program_correct nonsquare ![p, a]
-  exact .orE (bit_cases (Γ := Γ) nonsquare ![p, a]) (.orI₁ (pc.wk.eqTrans Prf.hyp0))
-    (.orI₂ (pc.wk.eqTrans Prf.hyp0))
+theorem sign_cases (p a : PTm n) : Γ ⊢[PRAAx] (signBit p a ≐ zero) ⋎ (signBit p a ≐ one) :=
+  bitF_cases nonsquare ![p, a]
 
 /-! ## Two bits and the parity of their sum -/
 

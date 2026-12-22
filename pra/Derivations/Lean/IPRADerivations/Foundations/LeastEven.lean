@@ -45,20 +45,12 @@ def accepted (lower candidate : PTm n) : Fm PTm n :=
 
 theorem verifier_correct (a i : PTm n) :
     Γ ⊢[PRAAx] Fm.iff (ap2 verifier a i ≐ one) (accepted a i) := by
-  have program := BoundedSyntax.program_correct (Γ := Γ) predicate ![a, i]
-  have reflected := BoundedSyntax.bounded_reflection (Γ := Γ) predicate ![a, i]
-  have iffBit : Γ ⊢[PRAAx]
-      Fm.iff (ap2 verifier a i ≐ one) (BoundedSyntax.bit predicate ![a, i] ≐ one) :=
-    .iffI (.impI (program.eqSymm.wk.eqTrans Prf.hyp0))
-      (.impI (program.wk.eqTrans Prf.hyp0))
-  have result := iffBit.iffTrans reflected
-  simpa [verifier, predicate, accepted, BoundedSyntax.formula, BoundedSyntax.BFm.le, le] using result
+  simpa [ap2, verifier, predicate, accepted, BoundedSyntax.formula, BoundedSyntax.BFm.le, le] using
+    BoundedSyntax.bitF_reflection (Γ := Γ) predicate ![a, i]
 
 theorem verifier_cases (a i : PTm n) :
-    Γ ⊢[PRAAx] (ap2 verifier a i ≐ zero) ⋎ (ap2 verifier a i ≐ one) := by
-  have p := BoundedSyntax.program_correct (Γ := Γ) predicate ![a, i]
-  exact .orE (BoundedSyntax.bit_cases predicate ![a, i])
-    (.orI₁ (p.wk.eqTrans Prf.hyp0)) (.orI₂ (p.wk.eqTrans Prf.hyp0))
+    Γ ⊢[PRAAx] (ap2 verifier a i ≐ zero) ⋎ (ap2 verifier a i ≐ one) :=
+  BoundedSyntax.bitF_cases predicate ![a, i]
 
 theorem verifier_bits (a : PTm n) : Γ ⊢[PRAAx] BoundedSelection.bits verifier a := by
   apply Prf.allI

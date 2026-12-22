@@ -70,18 +70,12 @@ theorem checker_program (N B : PTm n) : Γ ⊢[PRAAx] check N B ≐
   program_correct (certificateSyntax (var 0) (var 1) : BFm 2) ![N,B]
 
 theorem checker_reflection (N B : PTm n) : Γ ⊢[PRAAx] Fm.iff (check N B ≐ one) (boxOK N B) := by
-  have h : Γ ⊢[PRAAx] Fm.iff (bit (certificateSyntax (var 0) (var 1) : BFm 2) ![N,B] ≐ one) (boxOK N B) := by
-    have r := bounded_reflection (Γ := Γ) (certificateSyntax (var 0) (var 1) : BFm 2) ![N,B]
-    rw [certificate_formula] at r
-    simpa only [subst_boxOK,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one] using r
-  have p := checker_program (Γ := Γ) N B
-  exact .iffI (.impI (h.wk.iffMp (p.wk.eqSymm.eqTrans Prf.hyp0)))
-    (.impI (p.wk.eqTrans (h.wk.iffMpr Prf.hyp0)))
+  simpa only [check, checkerF, ap2, certificate_formula, subst_boxOK, Syn.subst_var,
+    Matrix.cons_val_zero, Matrix.cons_val_one] using
+    bitF_reflection (Γ := Γ) (certificateSyntax (var 0) (var 1) : BFm 2) ![N, B]
 
-theorem checker_boolean (N B : PTm n) : Γ ⊢[PRAAx] (check N B ≐ zero) ⋎ (check N B ≐ one) := by
-  have p := checker_program (Γ := Γ) N B
-  exact .orE (bit_cases (certificateSyntax (var 0) (var 1) : BFm 2) ![N,B])
-    (.orI₁ (p.wk.eqTrans Prf.hyp0)) (.orI₂ (p.wk.eqTrans Prf.hyp0))
+theorem checker_boolean (N B : PTm n) : Γ ⊢[PRAAx] (check N B ≐ zero) ⋎ (check N B ≐ one) :=
+  bitF_cases (certificateSyntax (var 0) (var 1) : BFm 2) ![N, B]
 
 theorem accepted_mesh (N B : PTm n) (h : Γ ⊢[PRAAx] check N B ≐ one) :
     Γ ⊢[PRAAx] MinkowskiMesh.correct N (mesh N B) (MinkowskiBoxes.boxes N (integerBoxes N B))

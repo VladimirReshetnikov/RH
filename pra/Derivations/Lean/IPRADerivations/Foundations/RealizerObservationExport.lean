@@ -79,9 +79,8 @@ theorem checker_meaning (X : Interface) (v q p : PTm n) :
   simp [checkerFormula,BoundedSyntax.formula,rawImage,Syn.up,Syn.shift]
 theorem verifier_reflection (X : Interface) (v q p : PTm n) : Γ ⊢[PRAAx]
     Fm.iff (ap3 (output X).verify v q p ≐ one) (rawImage X v q p) := by
-  have e := BoundedSyntax.program_correct (checkerFormula X) ![v,q,p] (Γ := Γ)
-  exact (RealizerMasterInterface.eq_one_iff e).iffTrans (by
-    simpa only [checker_meaning] using BoundedSyntax.bounded_reflection (Γ := Γ) (checkerFormula X) ![v,q,p])
+  rw [← checker_meaning X v q p]
+  exact BoundedSyntax.bitF_reflection (checkerFormula X) ![v, q, p]
 theorem image_intro (X : Interface) (c v q p : PTm n) (hc : Γ ⊢[PRAAx] valid X c q p)
     (hv : Γ ⊢[PRAAx] v ≐ ap3 X.observe c q p) : Γ ⊢[PRAAx] image X v q p := by
   ipra_witness c using [subst_valid, subst_ap3]

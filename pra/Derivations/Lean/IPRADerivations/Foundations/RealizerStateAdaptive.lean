@@ -377,10 +377,8 @@ theorem parity_output_valid (s N p : PTm n) (h : Γ ⊢[PRAAx] parityState N s p
   have eb : Γ ⊢[PRAAx] ap2 parityOutput.bound N p ≐ succ (pairT (N*p) one) := by
     simpa [parityOutput,ap2] using toPR_eq (Γ := Γ) (succ (pairT (var 0*var 1) one) : PTm 2) ![N,p]
   refine .andI (lt_congr (.eqRefl _) eb.eqSymm bound) ?_
-  have e := BoundedSyntax.program_correct parityOutputFormula ![s,N,p] (Γ := Γ)
-  have accepted : Γ ⊢[PRAAx] (BoundedSyntax.formula parityOutputFormula).subst ![s,N,p] := by
-    simpa [parityOutputFormula,BoundedSyntax.formula,BoundedSyntax.BFm.le,parityState,le] using h
-  exact e.eqTrans ((BoundedSyntax.bounded_reflection parityOutputFormula ![s,N,p]).iffMpr accepted)
+  apply (BoundedSyntax.bitF_reflection parityOutputFormula ![s, N, p]).iffMpr
+  simpa [parityOutputFormula, BoundedSyntax.formula, BoundedSyntax.BFm.le, parityState, le] using h
 theorem parity_output_related (s s' N p : PTm n) (h : Γ ⊢[PRAAx] parityRelation s s') :
     Γ ⊢[PRAAx] related parityOutput s s' N p := by
   have ol : Γ ⊢[PRAAx] ap3 parityOutput.observe s N p ≐ fstT s := by
@@ -470,11 +468,8 @@ theorem parity_recurrence (i C N p : PTm n) (hi : Γ ⊢[PRAAx] lt i N) : Γ ⊢
 
 theorem parity_output_state (s N p : PTm n) (h : Γ ⊢[PRAAx] valid parityOutput s N p) :
     Γ ⊢[PRAAx] parityState N s p := by
-  have v : Γ ⊢[PRAAx] app (BoundedSyntax.bitF parityOutputFormula) ![s,N,p] ≐ one := by
-    simpa only [parityOutput,ap3] using Prf.andE₂ h
-  have e := BoundedSyntax.program_correct parityOutputFormula ![s,N,p] (Γ := Γ)
-  have accepted := (BoundedSyntax.bounded_reflection parityOutputFormula ![s,N,p]).iffMp (e.eqSymm.eqTrans v)
-  simpa [parityOutputFormula,BoundedSyntax.formula,BoundedSyntax.BFm.le,parityState,le] using accepted
+  have accepted := (BoundedSyntax.bitF_reflection (Γ := Γ) parityOutputFormula ![s, N, p]).iffMp (Prf.andE₂ h)
+  simpa [parityOutputFormula, BoundedSyntax.formula, BoundedSyntax.BFm.le, parityState, le] using accepted
 theorem parity_accumulated_bound (C N p : PTm n)
     (hC : Γ ⊢[PRAAx] masterValid parityInput (demands parityCode N p) C p) : Γ ⊢[PRAAx]
     le (fstT (ap3 (transformF parityCode) C N p)) (N*p) :=

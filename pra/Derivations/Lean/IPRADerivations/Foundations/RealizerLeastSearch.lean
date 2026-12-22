@@ -90,17 +90,11 @@ theorem test_body_at (X : Interface) (D : Code) (C q p i : PTm n) : Γ ⊢[PRAAx
   · exact hq
   · exact hp
 theorem test_reflection (X : Interface) (D : Code) (C q p i : PTm n) : Γ ⊢[PRAAx]
-    Fm.iff (test X D C q p i ≐ one) (accepted X D C q p i) := by
-  have e := BoundedSyntax.program_correct D.predicate
-    ![i,ap3 X.observe (entry C i) (ap3 D.query i q p) p,q,p] (Γ := Γ)
-  exact (RealizerMasterInterface.eq_one_iff e).iffTrans
-    (BoundedSyntax.bounded_reflection D.predicate ![i,ap3 X.observe (entry C i) (ap3 D.query i q p) p,q,p])
+    Fm.iff (test X D C q p i ≐ one) (accepted X D C q p i) :=
+  BoundedSyntax.bitF_reflection D.predicate ![i, ap3 X.observe (entry C i) (ap3 D.query i q p) p, q, p]
 theorem test_cases (X : Interface) (D : Code) (C q p i : PTm n) : Γ ⊢[PRAAx]
-    (test X D C q p i ≐ zero) ⋎ (test X D C q p i ≐ one) := by
-  have e := BoundedSyntax.program_correct D.predicate
-    ![i,ap3 X.observe (entry C i) (ap3 D.query i q p) p,q,p] (Γ := Γ)
-  exact .orE (BoundedSyntax.bit_cases D.predicate ![i,ap3 X.observe (entry C i) (ap3 D.query i q p) p,q,p])
-    (.orI₁ (e.wk.eqTrans Prf.hyp0)) (.orI₂ (e.wk.eqTrans Prf.hyp0))
+    (test X D C q p i ≐ zero) ⋎ (test X D C q p i ≐ one) :=
+  BoundedSyntax.bitF_cases D.predicate ![i, ap3 X.observe (entry C i) (ap3 D.query i q p) p, q, p]
 
 theorem selected_bound (X : Interface) (D : Code) (C q p : PTm n) : Γ ⊢[PRAAx]
     le (selected X D C q p) (ap2 D.bound q p) := BooleanizationCorollaries.first_le _ _ _
@@ -265,10 +259,8 @@ theorem verifier_reflection (X : Interface) (D : Code) (c q p : PTm n) : Γ ⊢[
     Fm.iff (ap3 (output X D).verify c q p ≐ one)
       ((masterBit X (demands D q p) (fstT c) p ≐ one) ⋏
         (sndT c ≐ selected X D (fstT c) q p)) := by
-  have e := BoundedSyntax.program_correct (verifierFormula X D) ![c,q,p] (Γ := Γ)
-  have h := (RealizerMasterInterface.eq_one_iff e).iffTrans
-    (BoundedSyntax.bounded_reflection (verifierFormula X D) ![c,q,p])
-  simpa [output,ap3,verifierFormula,BoundedSyntax.formula] using h
+  simpa [output, ap3, verifierFormula, BoundedSyntax.formula] using
+    BoundedSyntax.bitF_reflection (Γ := Γ) (verifierFormula X D) ![c, q, p]
 theorem verifier_sound (X : Interface) (D : Code) (c q p : PTm n)
     (h : Γ ⊢[PRAAx] ap3 (output X D).verify c q p ≐ one) : Γ ⊢[PRAAx]
     masterValid X (demands D q p) (fstT c) p ⋏ (sndT c ≐ selected X D (fstT c) q p) := by

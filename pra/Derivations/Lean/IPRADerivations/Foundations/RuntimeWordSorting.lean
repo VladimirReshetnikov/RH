@@ -48,16 +48,10 @@ theorem descent_at (m w i : PTm n) : Γ ⊢[PRAAx] descentBit m w i ≐
   BoundedSyntax.program_correct _ _
 theorem descent_reflection (m w i : PTm n) : Γ ⊢[PRAAx] Fm.iff (descentBit m w i ≐ one)
     (lt (succ i) m ⋏ lt (RuntimePermutationWords.digit m w (succ i)) (RuntimePermutationWords.digit m w i)) := by
-  have r : Γ ⊢[PRAAx] Fm.iff
-      (BoundedSyntax.bit (descentSyntax (var 0) (var 1) (var 2)) ![m,w,i] ≐ one)
-      (lt (succ i) m ⋏ lt (RuntimePermutationWords.digit m w (succ i)) (RuntimePermutationWords.digit m w i)) := by
-    simpa [descentSyntax,formula,BFm.lt,BFm.le,lt,le] using
-      BoundedSyntax.bounded_reflection (descentSyntax (var 0) (var 1) (var 2)) ![m,w,i]
-  exact .iffI (.impI (r.wk.iffMp ((descent_at _ _ _).eqSymm.eqTrans Prf.hyp0)))
-    (.impI ((descent_at _ _ _).eqTrans (r.wk.iffMpr Prf.hyp0)))
+  simpa [descentBit, descentF, descentSyntax, formula, BFm.lt, BFm.le, lt, le] using
+    BoundedSyntax.bitF_reflection (Γ := Γ) (descentSyntax (var 0) (var 1) (var 2)) ![m, w, i]
 theorem descent_cases (m w i : PTm n) : Γ ⊢[PRAAx] (descentBit m w i ≐ zero) ⋎ (descentBit m w i ≐ one) :=
-  .orE (BoundedSyntax.bit_cases (descentSyntax (var 0) (var 1) (var 2)) ![m,w,i])
-    (.orI₁ ((descent_at _ _ _).eqTrans Prf.hyp0)) (.orI₂ ((descent_at _ _ _).eqTrans Prf.hyp0))
+  BoundedSyntax.bitF_cases (descentSyntax (var 0) (var 1) (var 2)) ![m, w, i]
 theorem descent_body_at (m w i : PTm n) : Γ ⊢[PRAAx]
     inst2 descentBody i (RuntimePermutationWords.data m w) ≐ descentBit m w i := by
   simp only [descentBody,inst2,subst_descentBit,subst_fstT,subst_sndT,Syn.subst_var,
@@ -328,16 +322,10 @@ theorem tie_at (m w i : PTm n) : Γ ⊢[PRAAx] tieBit m w i ≐
     BoundedSyntax.bit (tieSyntax (var 0) (var 1) (var 2)) ![m,w,i] := BoundedSyntax.program_correct _ _
 theorem tie_reflection (m w i : PTm n) : Γ ⊢[PRAAx] Fm.iff (tieBit m w i ≐ one)
     (lt (succ i) m ⋏ RuntimePermutationWords.digit m w i ≐ RuntimePermutationWords.digit m w (succ i)) := by
-  have r : Γ ⊢[PRAAx] Fm.iff
-      (BoundedSyntax.bit (tieSyntax (var 0) (var 1) (var 2)) ![m,w,i] ≐ one)
-      (lt (succ i) m ⋏ RuntimePermutationWords.digit m w i ≐ RuntimePermutationWords.digit m w (succ i)) := by
-    simpa [tieSyntax,formula,BFm.lt,BFm.le,lt,le] using
-      BoundedSyntax.bounded_reflection (tieSyntax (var 0) (var 1) (var 2)) ![m,w,i]
-  exact .iffI (.impI (r.wk.iffMp ((tie_at _ _ _).eqSymm.eqTrans Prf.hyp0)))
-    (.impI ((tie_at _ _ _).eqTrans (r.wk.iffMpr Prf.hyp0)))
+  simpa [tieBit, tieF, tieSyntax, formula, BFm.lt, BFm.le, lt, le] using
+    BoundedSyntax.bitF_reflection (Γ := Γ) (tieSyntax (var 0) (var 1) (var 2)) ![m, w, i]
 theorem tie_cases (m w i : PTm n) : Γ ⊢[PRAAx] (tieBit m w i ≐ zero) ⋎ (tieBit m w i ≐ one) :=
-  .orE (BoundedSyntax.bit_cases (tieSyntax (var 0) (var 1) (var 2)) ![m,w,i])
-    (.orI₁ ((tie_at _ _ _).eqTrans Prf.hyp0)) (.orI₂ ((tie_at _ _ _).eqTrans Prf.hyp0))
+  BoundedSyntax.bitF_cases (tieSyntax (var 0) (var 1) (var 2)) ![m, w, i]
 theorem tie_body_at (m w i : PTm n) : Γ ⊢[PRAAx] inst2 tieBody i (RuntimePermutationWords.data m w) ≐ tieBit m w i := by
   simp only [tieBody,inst2,subst_tieBit,subst_fstT,subst_sndT,Syn.subst_var,
     Matrix.cons_val_zero,Matrix.cons_val_one,RuntimePermutationWords.data]

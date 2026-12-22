@@ -178,19 +178,14 @@ theorem checker_program (N B F : PTm n) : Γ ⊢[PRAAx] check N B F ≐
   BoundedSyntax.program_correct _ _
 
 theorem checker_reflection (N B F : PTm n) : Γ ⊢[PRAAx] Fm.iff (check N B F ≐ one) (certificateInput N B F) := by
-  have r := BoundedSyntax.bounded_reflection (Γ := Γ)
-    (certificateSyntax (var 0) (var 1) (var 2) : BoundedSyntax.BFm 3) ![N,B,F]
-  rw [certificate_formula] at r
-  simp only [subst_certificateInput,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,
-    Matrix.head_cons,Matrix.tail_cons] at r
-  have p := checker_program (Γ := Γ) N B F
-  exact .iffI (.impI (r.wk.iffMp (p.wk.eqSymm.eqTrans Prf.hyp0)))
-    (.impI (p.wk.eqTrans (r.wk.iffMpr Prf.hyp0)))
+  simpa only [check, checkerF, ap3, certificate_formula, subst_certificateInput, Syn.subst_var,
+    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
+    Matrix.tail_cons] using
+    BoundedSyntax.bitF_reflection (Γ := Γ)
+      (certificateSyntax (var 0) (var 1) (var 2) : BoundedSyntax.BFm 3) ![N, B, F]
 
-theorem checker_boolean (N B F : PTm n) : Γ ⊢[PRAAx] (check N B F ≐ zero) ⋎ (check N B F ≐ one) := by
-  have p := checker_program (Γ := Γ) N B F
-  exact .orE (BoundedSyntax.bit_cases (certificateSyntax (var 0) (var 1) (var 2) : BoundedSyntax.BFm 3) ![N,B,F])
-    (.orI₁ (p.wk.eqTrans Prf.hyp0)) (.orI₂ (p.wk.eqTrans Prf.hyp0))
+theorem checker_boolean (N B F : PTm n) : Γ ⊢[PRAAx] (check N B F ≐ zero) ⋎ (check N B F ≐ one) :=
+  BoundedSyntax.bitF_cases (certificateSyntax (var 0) (var 1) (var 2) : BoundedSyntax.BFm 3) ![N, B, F]
 
 /-- Original numerical box validity and the computed doubled-row interval
 tests supply every geometric contract of the actual extractor. -/

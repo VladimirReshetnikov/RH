@@ -172,20 +172,13 @@ theorem checker_program (S T A B : PTm n) : Γ ⊢[PRAAx] check S T A B ≐
 
 theorem checker_reflection (S T A B : PTm n) : Γ ⊢[PRAAx]
     Fm.iff (check S T A B ≐ one) (close S T A B) := by
-  have r := bounded_reflection (Γ := Γ) (closeSyntax (var 0) (var 1) (var 2) (var 3)) ![S,T,A,B]
-  rw [close_formula] at r
-  have h : Γ ⊢[PRAAx] Fm.iff
-      (bit (closeSyntax (var 0) (var 1) (var 2) (var 3)) ![S,T,A,B] ≐ one) (close S T A B) := by
-    simpa only [subst_close,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,
-      Matrix.cons_val_two,Matrix.cons_val_three,Matrix.head_cons,Matrix.tail_cons] using r
-  have p := checker_program (Γ := Γ) S T A B
-  exact .iffI (.impI (h.wk.iffMp (p.wk.eqSymm.eqTrans Prf.hyp0)))
-    (.impI (p.wk.eqTrans (h.wk.iffMpr Prf.hyp0)))
+  simpa only [check, closeCheckF, close_formula, subst_close, Syn.subst_var, Matrix.cons_val_zero,
+    Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons,
+    Matrix.tail_cons] using
+    bitF_reflection (Γ := Γ) (closeSyntax (var 0) (var 1) (var 2) (var 3)) ![S, T, A, B]
 
-theorem checker_boolean (S T A B : PTm n) : Γ ⊢[PRAAx] (check S T A B ≐ zero) ⋎ (check S T A B ≐ one) := by
-  have p := checker_program (Γ := Γ) S T A B
-  exact .orE (bit_cases (closeSyntax (var 0) (var 1) (var 2) (var 3)) ![S,T,A,B])
-    (.orI₁ (p.wk.eqTrans Prf.hyp0)) (.orI₂ (p.wk.eqTrans Prf.hyp0))
+theorem checker_boolean (S T A B : PTm n) : Γ ⊢[PRAAx] (check S T A B ≐ zero) ⋎ (check S T A B ≐ one) :=
+  bitF_cases (closeSyntax (var 0) (var 1) (var 2) (var 3)) ![S, T, A, B]
 
 theorem checker_accepts (S T z A B : PTm n)
     (hS : Γ ⊢[PRAAx] le one (length S)) (hT : Γ ⊢[PRAAx] le one (length T))

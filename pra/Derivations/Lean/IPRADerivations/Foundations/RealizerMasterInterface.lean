@@ -71,17 +71,12 @@ theorem relation_formula (X : Interface) (inner : PR 2) (C C' q p : PTm n) :
   simp [relationFormula,BoundedSyntax.formula,masterRelated,related,Syn.up,Syn.shift]
 
 theorem eq_one_iff {a b : PTm n} (e : Γ ⊢[PRAAx] a ≐ b) : Γ ⊢[PRAAx] Fm.iff (a ≐ one) (b ≐ one) :=
-  .andI (.impI (e.wk.eqSymm.eqTrans Prf.hyp0)) (.impI (e.wk.eqTrans Prf.hyp0))
+  Prf.eqIff e (.eqRefl one)
 
 theorem relation_reflection (X : Interface) (inner : PR 2) (C C' q p : PTm n) : Γ ⊢[PRAAx]
     Fm.iff (ap4 (bundle X inner).related C C' q p ≐ one) (masterRelated X (ap2 inner q p) C C' p) := by
-  have e : Γ ⊢[PRAAx] ap4 (bundle X inner).related C C' q p ≐
-      BoundedSyntax.bit (relationFormula X inner) ![C,C',q,p] :=
-    BoundedSyntax.program_correct (relationFormula X inner) ![C,C',q,p]
-  have eqbits := eq_one_iff e
-  exact eqbits.iffTrans (by
-    simpa only [relation_formula] using BoundedSyntax.bounded_reflection (Γ := Γ)
-      (relationFormula X inner) ![C,C',q,p])
+  rw [← relation_formula X inner C C' q p]
+  exact BoundedSyntax.bitF_reflection (relationFormula X inner) ![C, C', q, p]
 
 theorem relatedness (X : Interface) (inner : PR 2) (C C' q p : PTm n) : Γ ⊢[PRAAx]
     Fm.iff (related (bundle X inner) C C' q p) (masterRelated X (ap2 inner q p) C C' p) := by

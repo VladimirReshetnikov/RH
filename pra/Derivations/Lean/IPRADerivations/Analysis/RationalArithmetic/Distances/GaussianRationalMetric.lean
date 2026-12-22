@@ -18,13 +18,12 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.GaussianRationalMetric
 
 open_ipra
-open LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder (re im normSq normSq_eval)
-open LeanProofs.IPRA.Analysis.GaussianRootAlgebra
-  (equal_re equal_im re_neg im_neg re_sub im_sub equal_of_values)
+open LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder (normSq normSq_eval)
+open LeanProofs.IPRA.Analysis.GaussianRootAlgebra (re_neg im_neg)
 open LeanProofs.IPRA.Analysis.GaussianRationalHorner
-  (represents canonical ofGaussian qadd qadd_represents qadd_canonical canonical_pair
-    scalar_congr scalar_add_same positive_product represents_congr)
-open LeanProofs.IPRA.Analysis.RationalSupMetric (numeratorOf denominatorOf)
+  (represents canonical qadd qadd_represents qadd_canonical canonical_pair scalar_congr scalar_add_same
+   positive_product)
+open LeanProofs.IPRA.Analysis.RationalSupMetric (denominatorOf)
 open LeanProofs.IPRA.Analysis.RationalIntegerNormalization (normalize normalize_preserves_value)
 open LeanProofs.IPRA.Analysis.RationalRepresentations
 open LeanProofs.IPRA.Foundations.BoundedSyntax
@@ -223,28 +222,19 @@ theorem checker_program (q A B : PTm n) : Γ ⊢[PRAAx] check q A B ≐
 
 theorem checker_reflection (q A B : PTm n) : Γ ⊢[PRAAx]
     Fm.iff (check q A B ≐ one) (bounded q A B) := by
-  have h : Γ ⊢[PRAAx] Fm.iff
-      (bit (boundedSyntax (var 0) (var 1) (var 2)) ![q,A,B] ≐ one) (bounded q A B) := by
-    have r := bounded_reflection (Γ := Γ) (boundedSyntax (var 0) (var 1) (var 2)) ![q,A,B]
-    rw [bounded_formula] at r
-    simpa only [subst_bounded,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons] using r
-  have p := checker_program (Γ := Γ) q A B
-  exact .iffI (.impI (h.wk.iffMp (p.wk.eqSymm.eqTrans Prf.hyp0)))
-    (.impI (p.wk.eqTrans (h.wk.iffMpr Prf.hyp0)))
+  simpa only [check, boundedCheckF, ap3, bounded_formula, subst_bounded, Syn.subst_var,
+    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
+    Matrix.tail_cons] using
+    bitF_reflection (Γ := Γ) (boundedSyntax (var 0) (var 1) (var 2)) ![q, A, B]
 
-theorem checker_boolean (q A B : PTm n) : Γ ⊢[PRAAx] (check q A B ≐ zero) ⋎ (check q A B ≐ one) := by
-  have p := checker_program (Γ := Γ) q A B
-  exact .orE (bit_cases (boundedSyntax (var 0) (var 1) (var 2)) ![q,A,B])
-    (.orI₁ (p.wk.eqTrans Prf.hyp0)) (.orI₂ (p.wk.eqTrans Prf.hyp0))
+theorem checker_boolean (q A B : PTm n) : Γ ⊢[PRAAx] (check q A B ≐ zero) ⋎ (check q A B ≐ one) :=
+  bitF_cases (boundedSyntax (var 0) (var 1) (var 2)) ![q, A, B]
 
 theorem checker_cleared_iff (q a E A B : PTm n)
     (hE : Γ ⊢[PRAAx] le one E) (hB : Γ ⊢[PRAAx] le one B)
     (hq : Γ ⊢[PRAAx] represents q a E) : Γ ⊢[PRAAx]
-    Fm.iff (check q A B ≐ one) (le ((B*B)*normSq a) ((A*A)*(E*E))) := by
-  have comp := checker_reflection (Γ := Γ) q A B
-  have raw := bounded_iff q a E A B hE hB hq
-  exact .iffI (.impI (raw.wk.iffMp (comp.wk.iffMp Prf.hyp0)))
-    (.impI (comp.wk.iffMpr (raw.wk.iffMpr Prf.hyp0)))
+    Fm.iff (check q A B ≐ one) (le ((B*B)*normSq a) ((A*A)*(E*E))) :=
+  (checker_reflection q A B).iffTrans (bounded_iff q a E A B hE hB hq)
 
 /-! Closed schemes quantify all numerical values and denominator data. -/
 

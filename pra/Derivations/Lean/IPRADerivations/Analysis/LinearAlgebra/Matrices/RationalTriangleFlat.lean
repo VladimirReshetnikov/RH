@@ -17,7 +17,7 @@ namespace LeanProofs.IPRA.Analysis.RationalLiftChainExchange
 
 open_ipra
 open LeanProofs.IPRA.BlockSum (qr_block)
-open LeanProofs.IPRA.Foundations.BoundedSyntax (ltBit subst_ltBit lt_bit_cases lt_bit_one_iff)
+open LeanProofs.IPRA.Foundations.BoundedSyntax (ltBit subst_ltBit lt_bit_zero_of_le lt_bit_one_iff)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_zero sel_one)
 open RationalArgmin (rationalEq)
 open RationalDivision (rationalEq_of_eq rationalEq_symm rationalEq_trans)
@@ -61,10 +61,8 @@ theorem flat_active (C : PTm 3) (x : PTm n) (h : Γ ⊢[PRAAx] lt j (monus m (su
 
 theorem flat_pad (C : PTm 3) (x : PTm n) (hj : Γ ⊢[PRAAx] lt j m)
     (h : Γ ⊢[PRAAx] le (monus m (succ i)) j) :
-    Γ ⊢[PRAAx] inst2 (flatTriangle C) (i*m+j) (pairT m x) ≐ scalarOne := by
-  refine (flat_at_pair C i x hj).eqTrans (sel_zero ?_)
-  refine .orE (lt_bit_cases _ _) Prf.hyp0 ?_
-  exact le_lt_absurd _ h.wk ((lt_bit_one_iff _ _).iffMp Prf.hyp0)
+    Γ ⊢[PRAAx] inst2 (flatTriangle C) (i*m+j) (pairT m x) ≐ scalarOne :=
+  (flat_at_pair C i x hj).eqTrans (sel_zero (lt_bit_zero_of_le h))
 
 private theorem row_block (C : PTm 3) (i m x : PTm n) :
     Γ ⊢[PRAAx] rationalEq (rowProd C i (monus m (succ i)) x)
