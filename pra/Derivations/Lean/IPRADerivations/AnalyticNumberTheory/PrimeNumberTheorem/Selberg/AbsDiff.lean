@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Selberg.SymmetryBound
+import IPRADerivations.Core.CommonLemmas
+import IPRADerivations.Core.SumOrder
 
 /-!
 # The natural distance `|a − b|` (`pnt_ipra_constructive_2026-11-14`, towards `sb:weighted-sum`)
@@ -67,7 +68,7 @@ theorem absd_shift (a b e : PTm n) : Γ ⊢[PRAAx] le (absd (a + e) (b + e)) (ab
 
 private theorem scaled_monus (k a b : PTm n) : Γ ⊢[PRAAx] monus (k * a) (k * b) ≐ k * monus a b := by
   refine .orE (le_total a b) ?_ ?_
-  · exact (le_scale k Prf.hyp0).eqTrans (mul_eq_zero_of_right Prf.hyp0).eqSymm
+  · exact (mul_le_mul_left k Prf.hyp0).eqTrans (mul_eq_zero_of_right Prf.hyp0).eqSymm
   · have h : le b a :: Γ ⊢[PRAAx] le b a := Prf.hyp0
     exact Common.monus_of_eq ((congrMul (.eqRefl _) (eq_add_of_le h)).eqTrans (mul_add _ _ _))
 

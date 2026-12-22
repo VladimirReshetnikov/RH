@@ -1,5 +1,4 @@
 import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Selberg.AbsDiff
-import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Core.OrderCertificates
 
 /-!
@@ -24,27 +23,20 @@ splits": same sign and opposite sign, on the magnitudes. With `|a − b|` the na
   (`(M − σ) + σ = M` for `σ ≤ M`).
 -/
 
-set_option linter.unusedSimpArgs false
+set_option autoImplicit false
 
 namespace LeanProofs.IPRA.Topology.OpenCubeHomeo
 
 open_ipra
-open LeanProofs.IPRA.AnalyticNumberTheory.AbsDiff (absd)
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
+open LeanProofs.IPRA.AnalyticNumberTheory.AbsDiff (absd absd_congr absd_shift_eq absd_scale_eq)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk _ t)
 
 /-- `monus (x + c) (y + c) = monus x y`. -/
-theorem monus_add_cancel (x y c : PTm n) : Γ ⊢[PRAAx] monus (x + c) (y + c) ≐ monus x y := by
-  refine .orE (le_total y x) ?_ ?_
-  · ipra_branch h
-    have h1 : le y x :: Γ ⊢[PRAAx] le (y + c) (x + c) := by ipra_le sl h
-    ipra_lc natEq (eq_add_of_le h) - natEq (eq_add_of_le h1)
-  · ipra_branch h
-    have h1 : le x y :: Γ ⊢[PRAAx] le (x + c) (y + c) := by ipra_le sl h
-    exact h1.eqTrans h.eqSymm
+theorem monus_add_cancel (x y c : PTm n) : Γ ⊢[PRAAx] monus (x + c) (y + c) ≐ monus x y :=
+  monus_add_add x y c
 
 /-! ## The forward map -/
 
@@ -52,8 +44,7 @@ theorem monus_add_cancel (x y c : PTm n) : Γ ⊢[PRAAx] monus (x + c) (y + c) �
 theorem fwd_same (t u : PTm n) : Γ ⊢[PRAAx] absd (t * succ u) (u * succ t) ≐ absd t u := by
   have e1 : Γ ⊢[PRAAx] t * succ u ≐ t + t * u := by ipra_ring
   have e2 : Γ ⊢[PRAAx] u * succ t ≐ u + t * u := by ipra_ring
-  exact congrAdd ((congrMonus e1 e2).eqTrans (monus_add_cancel _ _ _))
-    ((congrMonus e2 e1).eqTrans (monus_add_cancel _ _ _))
+  exact (absd_congr e1 e2).eqTrans (absd_shift_eq t u (t * u))
 
 /-- `|h(t) − h(u)| ≤ |t − u|` for `t, u ≥ 0`, cleared: `|t(1+u) − u(1+t)| ≤ |t − u| (1+t)(1+u)`. -/
 theorem fwd_same_le (t u : PTm n) :
@@ -77,18 +68,8 @@ theorem inv_same {σ τ M : PTm n} (hs : Γ ⊢[PRAAx] le σ M) (ht : Γ ⊢[PRA
     ipra_lc (-(𝔞 σ)) * natEq (eq_add_of_le ht)
   have a2 : Γ ⊢[PRAAx] τ * monus M σ + σ * τ ≐ M * τ := by
     ipra_lc (-(𝔞 τ)) * natEq (eq_add_of_le hs)
-  have m1 : Γ ⊢[PRAAx] monus (σ * monus M τ) (τ * monus M σ) ≐ monus (M * σ) (M * τ) :=
-    (monus_add_cancel _ _ (σ * τ)).eqSymm.eqTrans (congrMonus a1 a2)
-  have m2 : Γ ⊢[PRAAx] monus (τ * monus M σ) (σ * monus M τ) ≐ monus (M * τ) (M * σ) :=
-    (monus_add_cancel _ _ (σ * τ)).eqSymm.eqTrans (congrMonus a2 a1)
-  refine (congrAdd m1 m2).eqTrans ?_
-  refine .orE (le_total σ τ) ?_ ?_
-  · ipra_branch h
-    have hM : le σ τ :: Γ ⊢[PRAAx] le (M * σ) (M * τ) := by ipra_le 𝔞 M * sl h
-    ipra_lc natEq hM - natEq (eq_add_of_le hM) - 𝔞 M * natEq h + 𝔞 M * natEq (eq_add_of_le h)
-  · ipra_branch h
-    have hM : le τ σ :: Γ ⊢[PRAAx] le (M * τ) (M * σ) := by ipra_le 𝔞 M * sl h
-    ipra_lc natEq hM - natEq (eq_add_of_le hM) - 𝔞 M * natEq h + 𝔞 M * natEq (eq_add_of_le h)
+  refine (absd_shift_eq _ _ (σ * τ)).eqSymm.eqTrans ?_
+  exact (absd_congr a1 a2).eqTrans (absd_scale_eq M σ τ)
 
 /-- `D² ≤ (M − σ)(M − τ)` for `σ, τ ≤ M − D`. -/
 theorem inv_den {σ τ M D : PTm n} (hs : Γ ⊢[PRAAx] le (σ + D) M) (ht : Γ ⊢[PRAAx] le (τ + D) M) :
