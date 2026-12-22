@@ -38,9 +38,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-- `M₀! ⌊L!/(m+1)⌋ = L! ⌊M₀!/(m+1)⌋` for `m + 1 ≤ M₀ ≤ L`. -/
 theorem quo_scale {m M0 L : PTm n} (h1 : Γ ⊢[PRAAx] le (succ m) M0) (h2 : Γ ⊢[PRAAx] le M0 L) :
     Γ ⊢[PRAAx] fact M0 * quo (fact L) (succ m) ≐ fact L * quo (fact M0) (succ m) := by
-  have hm := Common.succ_pos (Γ := Γ) m
-  have eM := eq_of_dvd' hm (dvd_fact h1)
-  have eL := eq_of_dvd' hm (dvd_fact (le_trans h1 h2))
+  have eM := Primes.fact_quo h1
+  have eL := Primes.fact_quo (le_trans h1 h2)
   ipra_lc 𝔞 (quo (fact L) (succ m)) * natEq eM - 𝔞 (quo (fact M0) (succ m)) * natEq eL
 
 /-- `M₀! S(m, L!) = L! S(m, M₀!)` for `m ≤ M₀ ≤ L`. -/

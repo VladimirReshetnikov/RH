@@ -45,31 +45,10 @@ variable {n : ℕ}
 /-- `R!`. -/
 abbrev fact (R : PTm n) : PTm n := ap2 factF R zero
 
-/-- Variables `0 = R`, `1 = q`. -/
-private abbrev dvdF : Fm PTm 2 :=
-  le one (var 1) ⟶ (le (var 1) (var 0) ⟶ (fact (var 0) ≐ var 1 * quo (fact (var 0)) (var 1)))
-
-private theorem fact_dvd₀ : ([] : List (Fm PTm 2)) ⊢[PRAAx] dvdF := by
-  ipra_ind (⟨le_QF _ _, le_QF _ _, trivial⟩) [dvdF, subst_le, subst_ap2]
-  · exact .impI (.impI (.botE _ (not_succ_le_self zero _ (le_trans Prf.hyp1 Prf.hyp0))))
-  · refine .impI (.impI ?_)
-    let Δ : List (Fm PTm 2) := le (var 1) (succ (var 0)) :: le one (var 1) :: [dvdF]
-    have hq : Δ ⊢[PRAAx] var 1 ≐ succ (pred (var 1)) :=
-      .orE (zero_or_succ (var 1)) (.botE _ (not_succ_le_self zero _ (le_congr (.eqRefl _) Prf.hyp0 hyp2))) Prf.hyp0
-    have fin {Γ' : List (Fm PTm 2)} {q' : PTm 2} (hq' : Γ' ⊢[PRAAx] var 1 ≐ succ (pred (var 1)))
-        (e : Γ' ⊢[PRAAx] fact (succ (var 0)) ≐ var 1 * q') :
-        Γ' ⊢[PRAAx] fact (succ (var 0)) ≐ var 1 * quo (fact (succ (var 0))) (var 1) :=
-      e.eqTrans (congrMul (.eqRefl _) (quo_eq hq' (r := zero) (e.eqTrans (add_zero _).eqSymm)
-        (le_congr (.eqRefl _) hq'.eqSymm (Order.succ_le_succ (zero_monus _)))).eqSymm)
-    refine .orE (lt_or_le (var 0) (var 1))
-      (fin hq.wk ((fact_succ _ _).eqTrans ((mul_comm _ _).eqTrans (congrMul (le_antisymm Prf.hyp1 Prf.hyp0).eqSymm (.eqRefl _)))))
-      (fin hq.wk ((fact_succ _ _).eqTrans ((congrMul (Prf.impE (Prf.impE
-        (show (le (var 1) (var 0) :: Δ) ⊢[PRAAx] dvdF from .hyp (by simp [Δ])) hyp2) Prf.hyp0) (.eqRefl _)).eqTrans (mul_assoc _ _ _))))
-
 /-- `q ∣ R!` for `1 ≤ q ≤ R`. -/
 theorem fact_dvd {Γ : List (Fm PTm n)} {q R : PTm n} (h1 : Γ ⊢[PRAAx] le one q) (h2 : Γ ⊢[PRAAx] le q R) :
     Γ ⊢[PRAAx] fact R ≐ q * quo (fact R) q :=
-  .impE (.impE (by simpa [dvdF] using inst (Γ := Γ) fact_dvd₀ ![R, q]) h1) h2
+  (LeanProofs.IPRA.AnalyticNumberTheory.Primes.factorial_quotient q R h1 h2).eqSymm
 
 /-! ## The intervals -/
 

@@ -28,8 +28,6 @@ namespace LeanProofs.IPRA.Analysis.BaselSquares
 
 open_ipra
 open LeanProofs.IPRA.Combinatorics.BinomialIdentities (mul_cancel)
-open LeanProofs.IPRA.AnalyticNumberTheory.Primes (dvd_fact)
-open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (eq_of_dvd')
 open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (quo_anti)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open LeanProofs.IPRA.DiophantineNumberTheory.Hurwitz (add_le_add)
@@ -67,7 +65,7 @@ theorem O_succ (N L : PTm n) : Γ ⊢[PRAAx] O (succ N) L ≐ O N L + qq (succ (
 /-- `L! = j q_j` for `1 ≤ j = a + 1 ≤ L`. -/
 theorem fact_eq {a L : PTm n} (h : Γ ⊢[PRAAx] le (succ a) L) :
     Γ ⊢[PRAAx] fact L ≐ succ a * qf (succ a) L :=
-  eq_of_dvd' (odd_pos a) (dvd_fact h)
+  AnalyticNumberTheory.Primes.fact_quo h
 
 /-! ## The pointwise comparison -/
 

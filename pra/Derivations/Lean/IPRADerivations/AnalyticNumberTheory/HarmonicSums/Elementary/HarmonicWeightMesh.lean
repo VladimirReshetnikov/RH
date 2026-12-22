@@ -81,7 +81,7 @@ theorem weight_close_one (M M' H H' p L : PTm n)
   have e1 : Γ ⊢[PRAAx] fact L ≐ quo (fact L) (fact H) * fact H := (fact_dvd_fact hH).eqTrans (mul_comm _ _)
   have e2 : Γ ⊢[PRAAx] fact L ≐ quo (fact L) (fact H') * fact H' := (fact_dvd_fact hH').eqTrans (mul_comm _ _)
   cancel_chain _ _ _ _ (fact H) (fact H') (fact L) M M' p (quo (fact L) M')
-    (GammaEulerMesh.factorial_positive L) e1 e2 (Division.quo_mul_le (Common.pos_of_one_le hM'))
+    (Primes.factorial_positive L) e1 e2 (Division.quo_mul_le (Common.pos_of_one_le hM'))
     (weight_chain M M' p (fact H) (fact H') (fact L) (quo (fact L) (fact H)) (quo (fact L) (fact H')) hp
       (weight_rounding M p _ (fact H) (fact L) hp e1).andE₁
       (weight_rounding M' p _ (fact H') (fact L) hp e2).andE₂

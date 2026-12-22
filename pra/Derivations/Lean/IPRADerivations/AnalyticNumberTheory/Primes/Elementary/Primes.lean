@@ -45,13 +45,29 @@ theorem not_dvd_one {p' : PTm n} (φ : Fm PTm n) (h : Γ ⊢[PRAAx] dvd (succ (s
 /-- Variables: `0 = m`, `1 = d'` with `d = S d'`. -/
 abbrev dvdFactF : Fm PTm 2 := le (succ (var 1)) (var 0) ⟶ dvd (succ (var 1)) (fact (var 0))
 
+/-- Split the factorial product at any earlier index. -/
+theorem factorial_split {H L : PTm n} (h : Γ ⊢[PRAAx] le H L) :
+    Γ ⊢[PRAAx] fact L ≐ fact H * ap2 (prodF (offB (succ (var 0)))) (monus L H) (pairT H zero) :=
+  (congrAp2 factF (eq_add_of_le h) (.eqRefl zero)).eqTrans
+    (prod_split_at (succ (var 0)) H (monus L H) zero)
+
 theorem dvd_fact {d' m : PTm n} (h : Γ ⊢[PRAAx] le (succ d') m) : Γ ⊢[PRAAx] dvd (succ d') (fact m) := by
   let suffix := ap2 (prodF (offB (succ (var 0)))) (monus m (succ d')) (pairT (succ d') zero)
-  have split : Γ ⊢[PRAAx] fact m ≐ fact (succ d') * suffix :=
-    (congrAp2 factF (eq_add_of_le h) (.eqRefl zero)).eqTrans
-      (prod_split_at (succ (var 0)) (succ d') (monus m (succ d')) zero)
+  have split := factorial_split h
   refine dvd_of_eq (w := fact d' * suffix) (split.eqTrans ((congrMul (fact_succ d' zero) (.eqRefl _)).eqTrans ?_))
   exact (congrMul (mul_comm _ _) (.eqRefl _)).eqTrans (mul_assoc _ _ _)
+
+/-- A successor at most `L` divides `L!` with zero remainder. -/
+theorem fact_quo {N L : PTm n} (h : Γ ⊢[PRAAx] le (succ N) L) :
+    Γ ⊢[PRAAx] fact L ≐ succ N * quo (fact L) (succ N) :=
+  eq_of_dvd (dvd_fact h)
+
+/-- For `1 ≤ d ≤ L`, multiplication by `d` recovers `L!` after integer division. -/
+theorem factorial_quotient (d L : PTm n) (hd : Γ ⊢[PRAAx] le one d) (hL : Γ ⊢[PRAAx] le d L) :
+    Γ ⊢[PRAAx] d*quo (fact L) d ≐ fact L := by
+  have pos := Common.pos_of_one_le hd
+  exact (congrMul pos (congrAp2 quoF (.eqRefl (fact L)) pos)).eqTrans
+    (fact_quo (le_congr pos (.eqRefl L) hL)).eqSymm
 
 theorem dvd_fact_open : ([] : List (Fm PTm 2)) ⊢[PRAAx] dvdFactF :=
   .impI (dvd_fact Prf.hyp0)
@@ -66,6 +82,15 @@ theorem fact_pos (m : PTm n) : Γ ⊢[PRAAx] fact m ≐ succ (pred (fact m)) := 
   refine prod_pos_bounded (succ (var 0)) zero m (.allI (.impI ?_))
   simp only [inst2, ConciseIPRA.PTm.subst_succ, Syn.subst_var, Matrix.cons_val_zero]
   exact Common.succ_pos _
+
+theorem factorial_positive (L : PTm n) : Γ ⊢[PRAAx] le one (fact L) :=
+  Common.one_le_of_pos (fact_pos L)
+
+/-- The quotient of two factorials is exact when `H ≤ L`. -/
+theorem fact_dvd_fact {H L : PTm n} (h : Γ ⊢[PRAAx] le H L) :
+    Γ ⊢[PRAAx] fact L ≐ fact H * quo (fact L) (fact H) := by
+  have split := factorial_split h
+  exact split.eqTrans (congrMul (.eqRefl _) (Division.quo_eq_mul (fact_pos H) split).eqSymm)
 
 theorem fact_pos_open : ([] : List (Fm PTm 1)) ⊢[PRAAx] factPosF :=
   fact_pos (var 0)

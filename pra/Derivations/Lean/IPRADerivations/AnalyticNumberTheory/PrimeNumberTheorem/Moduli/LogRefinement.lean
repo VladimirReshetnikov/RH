@@ -115,7 +115,7 @@ theorem block_lower {K c F u : PTm n} (hK : Γ ⊢[PRAAx] K ≐ succ (pred K)) (
 theorem block_lower_fact {K c L : PTm n} (hK : Γ ⊢[PRAAx] K ≐ succ (pred K))
     (hL : Γ ⊢[PRAAx] le (K * succ c) L) : Γ ⊢[PRAAx] le (quo (fact L) (succ c)) (blk K c (fact L)) := by
   have hd := pos_mul' hK (Common.succ_pos c)
-  exact block_lower hK (eq_of_dvd' hd (dvd_congr_left hd.eqSymm (dvd_fact (le_congr hd (.eqRefl _) hL))))
+  exact block_lower hK ((Primes.factorial_quotient _ _ (Common.one_le_of_pos hd) hL).eqSymm)
 
 private theorem mesh_sum (c t K F : PTm n) : Γ ⊢[PRAAx]
     S (K * (c + t)) F ≐ S (K * c) F +

@@ -21,7 +21,6 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogSquareSum (S_succ)
 open LeanProofs.IPRA.AnalyticNumberTheory.MeshChange (S_denom)
 open LeanProofs.IPRA.AnalyticNumberTheory.LogRefinement (log_refine)
-open LeanProofs.IPRA.AnalyticNumberTheory.Primes (fact_pos dvd_fact)
 open LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep (pos_of_one_le)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open Products (fact)
@@ -41,8 +40,7 @@ ipra_subst numerator [ZT.subst, S]
 ipra_subst commonSample
 ipra_subst sample
 
-theorem factorial_positive (L : PTm n) : Γ ⊢[PRAAx] le one (fact L) :=
-  Order.zero_lt_of_eq_succ (fact_pos L)
+alias factorial_positive := LeanProofs.IPRA.AnalyticNumberTheory.Primes.factorial_positive
 
 theorem common_value (N K L : PTm n) : Γ ⊢[PRAAx] represents (commonSample N K L) (numerator N K L) (fact L) :=
   RationalIntegerNormalization.normalize_preserves_value _ _ (factorial_positive L)
@@ -68,14 +66,7 @@ theorem sample_at_common (N K L : PTm n) (hN : Γ ⊢[PRAAx] le one N)
   ipra_simps
   linear_combination eN+eK-eKN
 
-/-- Every positive small divisor cancels the chosen factorial exactly. -/
-theorem factorial_quotient (d L : PTm n) (hd : Γ ⊢[PRAAx] le one d) (hL : Γ ⊢[PRAAx] le d L) :
-    Γ ⊢[PRAAx] d*quo (fact L) d ≐ fact L := by
-  have pos := pos_of_one_le hd
-  have dv := dvd_fact (le_congr pos (.eqRefl _) hL)
-  have rem : Γ ⊢[PRAAx] rem (fact L) d ≐ zero := (congrAp2 remF (.eqRefl _) pos).eqTrans dv
-  exact ((Prf.andE₁ (div_mod_at (Γ := Γ) (x := fact L) pos)).eqTrans
-    ((congrAdd (.eqRefl _) rem).eqTrans (add_zero _))).eqSymm
+alias factorial_quotient := LeanProofs.IPRA.AnalyticNumberTheory.Primes.factorial_quotient
 
 /-- The two sharp C1 inequalities on one proved exact factorial scale. -/
 theorem synchronous_cleared (N M K L : PTm n) (hN : Γ ⊢[PRAAx] le one N)

@@ -1,7 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Moduli.HarmonicChebyshev
 import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Moduli.LogRefinement
-import IPRADerivations.DiophantineNumberTheory.Coprime
-import IPRADerivations.Analysis.Gamma.EulerProducts.GammaEulerMesh
+import IPRADerivations.AnalyticNumberTheory.Primes.Elementary.Primes
 import IPRADerivations.Core.AlgebraTactics
 
 /-!
@@ -36,29 +35,12 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB)
-open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_mul' dvd_self' eq_of_dvd')
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-! ### Factorial divisibility -/
 
-/-- Variables `0 = d`, `1 = H`. -/
-private abbrev factDvdF : Fm PTm 2 := dvd (fact (var 1)) (fact (var 1 + var 0))
-
-private theorem fact_dvd₀ : ([] : List (Fm PTm 2)) ⊢[PRAAx] factDvdF := by
-  ipra_ind (trivial) [factDvdF, subst_ap2]
-  · exact dvd_congr (congrAp2 factF (add_zero _).eqSymm (.eqRefl _))
-      (dvd_self' (Common.pos_of_one_le (GammaEulerMesh.factorial_positive _)))
-  · exact dvd_congr ((congrAp2 factF (add_succ _ _) (.eqRefl _)).eqTrans (fact_succ _ _)).eqSymm
-      (dvd_mul' (Common.pos_of_one_le (GammaEulerMesh.factorial_positive _)) _ Prf.hyp0)
-
-/-- **`H! ∣ L!` for `H ≤ L`**, as the equation `L! = H! · ⌊L!/H!⌋`. -/
-theorem fact_dvd_fact {H L : PTm n} (h : Γ ⊢[PRAAx] le H L) :
-    Γ ⊢[PRAAx] fact L ≐ fact H * quo (fact L) (fact H) := by
-  have i := inst (Γ := Γ) fact_dvd₀ (![monus L H, H] : Fin 2 → PTm n)
-  simp [factDvdF] at i
-  exact eq_of_dvd' (Common.pos_of_one_le (GammaEulerMesh.factorial_positive _))
-    (dvd_congr (congrAp2 factF (eq_add_of_le h).eqSymm (.eqRefl _)) i)
+alias fact_dvd_fact := LeanProofs.IPRA.AnalyticNumberTheory.Primes.fact_dvd_fact
 
 /-! ### Rounding of one quotient and of the harmonic sum -/
 

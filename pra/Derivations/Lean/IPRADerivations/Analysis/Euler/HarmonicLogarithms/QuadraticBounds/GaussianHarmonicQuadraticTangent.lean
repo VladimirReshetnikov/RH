@@ -1,4 +1,4 @@
-import IPRADerivations.Analysis.Gamma.EulerProducts.GammaEulerMesh
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.Elementary.HarmonicLogSquareSum
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.PhiLower
 
 /-!
@@ -20,7 +20,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogSquareSum (S_succ)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open Products (fact)
-open GammaEulerMesh (factorial_quotient)
+open LeanProofs.IPRA.AnalyticNumberTheory.Primes (factorial_quotient)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)

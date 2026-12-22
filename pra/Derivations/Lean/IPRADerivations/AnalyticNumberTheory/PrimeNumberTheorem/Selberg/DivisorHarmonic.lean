@@ -35,7 +35,7 @@ theorem floor_pt (k y : PTm n) {L : PTm n} (hk : Γ ⊢[PRAAx] le (succ k) L) :
       le (y * quo (fact L) (succ k)) (fact L * quo y (succ k) + fact L) := by
   have lo := Division.mul_quo_le (Γ := Γ) (x := y) (.eqRefl (succ k))
   have hi := le_of_lt (Division.lt_mul_succ_quo (Γ := Γ) (x := y) (.eqRefl (succ k)))
-  have exactF := natEq (eq_of_dvd' (Common.succ_pos _) (dvd_fact hk))
+  have exactF := natEq (Primes.fact_quo hk)
   exact .andI
     (by ipra_le 𝔞 (quo (fact L) (succ k)) * sl lo with -𝔞 (quo y (succ k)) * exactF)
     (by ipra_le 𝔞 (quo (fact L) (succ k)) * sl hi with (𝔞 (quo y (succ k)) + 1) * exactF)

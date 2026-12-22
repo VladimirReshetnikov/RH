@@ -29,10 +29,7 @@ set_option autoImplicit false
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-/-- `(N + 1) ⌊F/(N+1)⌋ = F` for `F = L!`, `N + 1 ≤ L`. -/
-theorem fact_quo {N L : PTm n} (h : Γ ⊢[PRAAx] le (succ N) L) :
-    Γ ⊢[PRAAx] fact L ≐ succ N * quo (fact L) (succ N) :=
-  eq_of_dvd' (Common.succ_pos _) (dvd_fact h)
+alias fact_quo := LeanProofs.IPRA.AnalyticNumberTheory.Primes.fact_quo
 
 /-- The unscaled index also lies below the cutoff if its scale is at least one. -/
 theorem index_le_of_scaled_le {K N L : PTm n} (hK : Γ ⊢[PRAAx] le one K)
