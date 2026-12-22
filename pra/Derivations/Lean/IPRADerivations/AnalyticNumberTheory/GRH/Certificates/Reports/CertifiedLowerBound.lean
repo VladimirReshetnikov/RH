@@ -9,7 +9,7 @@ Proposition `thm:cert` of the translation report (`chapters/disks.tex`) turns a 
 truncation `N` into a lower bound for the truncated `L`-values at every longer truncation. This module proves the
 finite, real-character form for the quadratic character `χ` modulo an odd prime `p`, the regularized vector
 `Ũ = (regPB rwG, regMB rwG)` of `GRH/Evaluators/Shared/EvaluatorTable` read at `regPar N p y a b` with the evaluator weights
-`w_n = rootWeight K a' b' n` (`GRH/Evaluators/Shared/EvaluatorTail.rwG`, `y = ⟨K, ⟨a', b'⟩⟩`), and an arbitrary signed certificate
+`w_n = rootWeight K a' b' n` (`GRH/Primes/Bounds/RootWeight.rwG`, `y = ⟨K, ⟨a', b'⟩⟩`), and an arbitrary signed certificate
 `V = (vp, vm)` with parameter `v`: if
 
   `D · ‖c · e − Ũ ∗ V‖₁ + ‖V‖₁ · E ≤ D · c` and `‖V‖₁ ≥ 1`,

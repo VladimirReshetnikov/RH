@@ -1,5 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.QuadraticSmoothingReciprocal
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.EvaluatorTail
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.WeightedCharacterWindows
+import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.RootWeight
+import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.EvaluatorTable
 import IPRADerivations.AnalyticNumberTheory.Riemann.LogReading
 import IPRADerivations.AnalyticNumberTheory.HarmonicSums.Elementary.HarmonicLogSum
 

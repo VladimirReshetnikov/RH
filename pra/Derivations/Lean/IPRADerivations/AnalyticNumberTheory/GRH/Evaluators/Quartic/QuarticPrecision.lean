@@ -125,7 +125,7 @@ theorem quartic_eval_precision {p m : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime p)
     Γ ⊢[PRAAx] le (quarticDist (quarticTableValues rwG p m (pairT (K + r) (pairT a b)) N)
       (fun j => pw two r * quarticTableValues rwG p m (pairT K (pairT a b)) N j))
       (N * pred (pw two r)) := by
-  have hpos := rcc_prime_one_le hp
+  have hpos := Common.one_le_of_pos (prime_eq_succ_pred hp)
   have split (j : Fin 4) := precision_table_split j N p m K r a b hpos hb
   exact le_congr (congrAdd (cps_absd_cut (split 0) (split 2)) (cps_absd_cut (split 1) (split 3))).eqSymm
     (.eqRefl _) (le_trans (gauss_eval_le_norm (tabB precisionRemainder) (zero : PTm 2)

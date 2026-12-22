@@ -1,4 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.EvaluatorTail
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.WeightedCharacterWindows
+import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.RootWeight
+import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.EvaluatorTable
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Gaussian.GaussianEval
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.QuarticOrthogonality
 
@@ -52,23 +54,11 @@ theorem quartic_weighted_window (G : PTm 2) {p m z : PTm k} (hp : Γ ⊢[PRAAx] 
     Γ ⊢[PRAAx] le (gnorm (quarticWindowSum quartC0 G p m z s R) (quarticWindowSum quartC1 G p m z s R)
       (quarticWindowSum quartC2 G p m z s R) (quarticWindowSum quartC3 G p m z s R))
       (num 4 * p * inst2 G s z) := by
-  refine .orE (zero_or_succ R) ?_ ?_
-  · let Δ := (R ≐ zero) :: Γ
-    have er (C : PTm 2) : Δ ⊢[PRAAx] quarticWindowSum C G p m z s R ≐ zero :=
-      (congrAp2 (sumF (tailB C G)) Prf.hyp0 (.eqRefl _)).eqTrans (sum_zero _ _)
-    have re := (AbsDiff.absd_congr (er quartC0) (er quartC2)).eqTrans (ga_absd_zero zero)
-    have im := (AbsDiff.absd_congr (er quartC1) (er quartC3)).eqTrans (ga_absd_zero zero)
-    exact Common.le_of_eq_zero ((congrAdd re im).eqTrans (add_zero _))
-  · let Δ := (R ≐ succ (pred R)) :: Γ
-    have endAt (C : PTm 2) : Δ ⊢[PRAAx] quarticWindowSum C G p m z s (succ (pred R)) ≐ quarticWindowSum C G p m z s R :=
-      congrAp2 (sumF (tailB C G)) Prf.hyp0.eqSymm (.eqRefl _)
-    have pair := quartic_pair_bounds hp hpm
-    have pos := prime_eq_succ_pred hp
-    have re := window_tail (Γ := Δ) quartC0 quartC2 G pos.wk pair.andE₁.wk (quart_mean_re hp hpm).wk hG.wk s (pred R)
-    have im := window_tail (Γ := Δ) quartC1 quartC3 G pos.wk pair.andE₂.wk (quart_mean_im hp hpm).wk hG.wk s (pred R)
-    exact le_congr (congrAdd (AbsDiff.absd_congr (endAt quartC0) (endAt quartC2))
-      (AbsDiff.absd_congr (endAt quartC1) (endAt quartC3))) (by ipra_ring) (Common.add_le_add re im)
-
+  have pair := quartic_pair_bounds hp hpm
+  have pos := prime_eq_succ_pred hp
+  have re := window_tail_length quartC0 quartC2 G pos pair.andE₁ (quart_mean_re hp hpm) hG s R
+  have im := window_tail_length quartC1 quartC3 G pos pair.andE₂ (quart_mean_im hp hpm) hG s R
+  exact le_congr (.eqRefl _) (by ipra_ring) (Common.add_le_add re im)
 
 /-! ## The actual evaluator table -/
 
@@ -103,13 +93,9 @@ private theorem quartic_suffix_at (G : PTm 2) (j : Fin 4) (i N z : PTm k) {p m :
     Γ ⊢[PRAAx] inst2 (offB (tabSerB G (quarticClass j))) i (pairT N (pairT p (pairT z m))) ≐
       inst2 (tailB (quarticClass j) G) i (pairT (pairT (succ N) (pairT p m)) (pairT (succ N) z)) := by
   let C := quarticClass j
-  have es := succ_add (Γ := Γ) N i
-  have src := (offB_at (Γ := Γ) (tabSerB G C) i N (pairT p (pairT z m))).eqTrans
-    (et_ser_at G C (N + i) p z m)
-  have dst := (tailB_at (Γ := Γ) C G i (succ N) p m z).eqTrans
-    (congrMul (congrInst2 C (congrAp2 remF es (.eqRefl _)) (.eqRefl _)) (congrInst2 G es (.eqRefl _)))
-  exact src.eqTrans ((etl_ring_uwx _ _ _).eqTrans
-    ((congrMul (.eqRefl _) (quartic_unit j _ hp hpm).eqSymm).eqTrans ((mul_comm _ _).eqTrans dst.eqSymm)))
+  exact (offB_at (tabSerB G C) i N (pairT p (pairT z m))).eqTrans
+    ((et_ser_at G C (N + i) p z m).eqTrans ((etl_ring_uwx _ _ _).eqTrans
+      ((congrMul (.eqRefl _) (quartic_unit j _ hp hpm).eqSymm).eqTrans (tailB_at_succ C G i N p m z).eqSymm)))
 
 /-- The prefix series for a quartic class in the evaluator's weighted table. -/
 abbrev quarticSeriesSum (G : PTm 2) (p m z N : PTm k) (j : Fin 4) : PTm k :=
@@ -125,11 +111,9 @@ private theorem quartic_series_split (G : PTm 2) (j : Fin 4) {p m z N M : PTm k}
   let param := pairT p (pairT z m)
   refine ((congrAp2 (sumF body) (eq_add_of_le hNM) (.eqRefl _)).eqTrans (sum_split body N R param)).eqTrans ?_
   refine congrAdd (.eqRefl _) (sum_congr_bounded (offB body) (tailB (quarticClass j) G)
-    (pairT N param) (pairT (pairT (succ N) (pairT p m)) (pairT (succ N) z)) R (.allI (.impI ?_)))
-  let Δ : List (Fm PTm (k + 1)) := lt (var 0) (Syn.shift R) :: Γ.map Fm.shift
-  simp only [body, param, shift_pairT, shift_succ'']
-  exact quartic_suffix_at (Γ := Δ) G j (var 0) (Syn.shift N) (Syn.shift z)
-    (p := Syn.shift p) (m := Syn.shift m) (Common.pos_shift hp).wk (qch_shift_pm hpm).wk
+    (pairT N param) (pairT (pairT (succ N) (pairT p m)) (pairT (succ N) z)) R ?_)
+  ipra_enter [_hi] with [hp] using [body, param, subst_pairT]
+  exact quartic_suffix_at G j (var 0) (Syn.shift N) (Syn.shift z) hp (qch_shift_pm hpm).wk
 
 /-- The Gaussian L1 distance of two values stored as four nonnegative coefficients. -/
 abbrev quarticDist (a b : Fin 4 → PTm k) : PTm k :=
@@ -160,7 +144,7 @@ theorem quartic_eval_cauchy {p m N M : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime p
   let z := pairT K (pairT a b)
   have read (n : PTm k) (j : Fin 4) :
       Γ ⊢[PRAAx] quarticTableValues rwG p m z n j ≐ quarticSeriesSum rwG p m z n j :=
-    tab_eval_pos rwG (quarticClass j) (quarticClass (j + 2)) (rcc_prime_one_le hp)
+    tab_eval_pos rwG (quarticClass j) (quarticClass (j + 2)) (Common.one_le_of_pos (prime_eq_succ_pred hp))
   have re := AbsDiff.absd_congr (congrAdd (read M 0) (read N 2)) (congrAdd (read M 2) (read N 0))
   have im := AbsDiff.absd_congr (congrAdd (read M 1) (read N 3)) (congrAdd (read M 3) (read N 1))
   exact le_congr (congrAdd re im).eqSymm (congrMul (.eqRefl _) (rwG_at K a b (succ N)))

@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.EvaluatorTail
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.WeightedCharacterWindows
+import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.RootWeight
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.MeanZeroBridge
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.TwistVector
 import IPRADerivations.Core.LogicTactics
@@ -12,14 +13,14 @@ real `u` are bounded by `Q d N^(−u)`". This module derives the finite, rationa
 character `κ·χ₀` modulo `d · Q` (`RealCharClosure.quadTwistP`/`quadTwistM`, parameter
 `quadTwistPar d Q = ⟨⟨d, d⟩, ⟨Q, Q⟩⟩`; `d` an odd prime, `Q ≥ 1`, `gcd(Q, d) = 1`), mirroring the quadratic results
 `quad_tail`, `quad_series_cauchy`, `quad_eval_cauchy` of `GRH/Evaluators/Shared/EvaluatorTail` (step 67), with the evaluator weights
-`w_n = ⌊2^k n^(−a/b)⌋` (`EvaluatorTail.rwG`).
+`w_n = ⌊2^k n^(−a/b)⌋` (`RootWeight.rwG`).
 
 **Results** (in the order of the targets).
 
 1. `twist_mean`: the two parts of the twisted character have equal sums over a period,
    `Σ_{c<dQ} twistP(c) = Σ_{c<dQ} twistM(c)` (`MeanZeroBridge.twist_sumP`/`twist_sumM`: both are
    `(Σ_{b<d} quad^±(b, d)) · Σ_{g<Q} prinP(g, Q)`, and `quad_orth` equates the first factors).
-2. `twist_tail`: `EvaluatorTail.window_tail` at `q = d Q`, `t = quadTwistPar d Q` (bound `twist_bound`, mean zero
+2. `twist_tail`: `WeightedCharacterWindows.window_tail` at `q = d Q`, `t = quadTwistPar d Q` (bound `twist_bound`, mean zero
    from 1, `d Q ≥ 1` by `Common.pos_mul`, antitone weights `rwG_anti`):
    `|Σ_{i≤L} twist(s + i) w_{s+i}| ≤ 2 (d Q) w_s` as the distance of the two parts. `twist_tail_at` reads the
    summand `twist^±((s + i) mod dQ) · w_{s+i}`; `twist_tail_atP`, `twist_tail_atM` drop the reduction modulo
@@ -32,7 +33,7 @@ character `κ·χ₀` modulo `d · Q` (`RealCharClosure.quadTwistP`/`quadTwistM`
    `|(S⁺(M) + S⁻(N)) − (S⁻(M) + S⁺(N))| ≤ 2 (d Q) · w_{N+1}`. The tail `Σ_{N≤n<M}` is cut off by `sum_split`, its
    summand is re-indexed `(N + i) + 1 = (N + 1) + i` and reduced modulo `d Q` (`ttl_ser_tail_pt`,
    `ttl_ser_tail_sum`), so target 2 at `s = N + 1` applies (an empty tail is `0`, `ttl_twist_tail_le`); the common
-   head cancels (`EvaluatorTail.etl_absd_cancel`).
+   head cancels (`cps_absd_cut`).
 4. `twist_eval_cauchy`: the same through the evaluations `evP`, `evM` of the twisted vector
    `(twTabPB rwG, twTabMB rwG)` at the principal character modulo `Q` (`gaUnitB`, `0`, `t = Q`), at
    `twPar N Q ⟨k, ⟨a, b⟩⟩ d` and `twPar M Q ⟨k, ⟨a, b⟩⟩ d`.
@@ -136,18 +137,9 @@ theorem ttl_ser_tail_pt (W κ χ : PTm 2) (i N Q y d : PTm k)
       inst2 χ (succ (N + i)) (quadTwistPar d Q)) :
     Γ ⊢[PRAAx] inst2 (offB (tabMassB (twWB W κ))) i (pairT N (pairT Q (pairT y (pairT d d)))) ≐
       inst2 (tailB χ W) i (pairT (pairT (succ N) (pairT (d * Q) (quadTwistPar d Q))) (pairT (succ N) y)) := by
-  have l1 : Γ ⊢[PRAAx] inst2 (offB (tabMassB (twWB W κ))) i (pairT N (pairT Q (pairT y (pairT d d)))) ≐
-      inst2 (tabMassB (twWB W κ)) (N + i) (pairT Q (pairT y (pairT d d))) := by
-    rw [inst2_offB]
-    exact congrInst2 (tabMassB (twWB W κ))
-      (congrAdd (LeanProofs.IPRA.fst_pair N (pairT Q (pairT y (pairT d d)))) (.eqRefl i))
-      (LeanProofs.IPRA.snd_pair N (pairT Q (pairT y (pairT d d))))
-  have es : Γ ⊢[PRAAx] succ N + i ≐ succ (N + i) := by ipra_ring
-  have r1 := tailB_at (Γ := Γ) χ W i (succ N) (d * Q) (quadTwistPar d Q) y
-  have r2 := congrMul (congrInst2 χ (congrAp2 remF es (.eqRefl (d * Q))) (.eqRefl (quadTwistPar d Q)))
-    (congrInst2 W es (.eqRefl y))
-  have r3 := (congrMul hr (.eqRefl (inst2 W (succ (N + i)) y))).eqTrans (mul_comm _ _)
-  exact l1.eqTrans (hs.eqTrans (r1.eqTrans (r2.eqTrans r3)).eqSymm)
+  exact (offB_at (tabMassB (twWB W κ)) i N (pairT Q (pairT y (pairT d d)))).eqTrans
+    (hs.eqTrans ((congrMul (.eqRefl _) hr.eqSymm).eqTrans
+      (tailB_at_succ χ W i N (d * Q) (quadTwistPar d Q) y).eqSymm))
 
 /-- The series tail `Σ_{i<R} tabMassB (twWB W κ) (N + i)` is the window sum at `s = N + 1`. -/
 theorem ttl_ser_tail_sum (W κ χ : PTm 2) {d Q : PTm k} (hd : Γ ⊢[PRAAx] le (succ zero) d)
@@ -178,24 +170,15 @@ theorem ttl_twist_tail_le {d Q : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime d) (hod
           (pairT N (pairT Q (pairT (pairT K (pairT a b)) (pairT d d))))))
       (two * (d * Q) * rootWeight K a b (succ N)) := by
   let y := pairT K (pairT a b)
-  let z := pairT (pairT (succ N) (pairT (d * Q) (quadTwistPar d Q))) (pairT (succ N) y)
   have hd : Γ ⊢[PRAAx] le (succ zero) d := rcc_prime_one_le hp
   have cP := ttl_ser_tail_sum (Γ := Γ) rwG quadP quadTwistP hd hQ (fun n y' d' Q' h => tw_series_twistP rwG n y' d' h)
     (fun c d' Q' h1 h2 => ttl_twistP_rem h1 h2 c) R N y
   have cM := ttl_ser_tail_sum (Γ := Γ) rwG quadM quadTwistM hd hQ (fun n y' d' Q' h => tw_series_twistM rwG n y' d' h)
     (fun c d' Q' h1 h2 => ttl_twistM_rem h1 h2 c) R N y
-  ipra_rcases zero_or_succ R as hR | hR with [hp, hodd, hQ, hc, cP, cM]
-  · -- an empty tail
-    have zP := (congrAp2 (sumF (tailB quadTwistP rwG)) hR (.eqRefl z)).eqTrans (sum_zero _ z)
-    have zM := (congrAp2 (sumF (tailB quadTwistM rwG)) hR (.eqRefl z)).eqTrans (sum_zero _ z)
-    have e0 := (cps_absd_congr (cP.eqTrans zP) (cM.eqTrans zM)).eqTrans
-      ((congrAdd (zero_monus zero) (zero_monus zero)).eqTrans (add_zero zero))
-    exact Common.le_of_eq_zero e0
-  · -- a nonempty tail: target 2 at `s = N + 1`
-    have qt := twist_tail hp hodd hQ hc K a b (succ N) (pred R)
-    have fP := cP.eqTrans (congrAp2 (sumF (tailB quadTwistP rwG)) hR (.eqRefl z))
-    have fM := cM.eqTrans (congrAp2 (sumF (tailB quadTwistM rwG)) hR (.eqRefl z))
-    exact le_congr (cps_absd_congr fP fM).eqSymm (.eqRefl _) qt
+  have hq := Common.pos_mul (prime_eq_succ_pred hp) (Common.pos_of_one_le hQ)
+  exact le_congr (cps_absd_congr cP cM).eqSymm (congrMul (.eqRefl _) (rwG_at K a b (succ N)))
+    (window_tail_length quadTwistP quadTwistM rwG (q := d * Q) (t := quadTwistPar d Q)
+      hq (twist_bound hp hQ) (twist_mean hp hodd hQ hc) (rwG_anti y) (succ N) R)
 
 /-- **Target 3**: the truncations of the weighted twisted series at `N ≤ M` differ by at most `2 (d Q) · w_{N+1}`:
 with `S±(N) = Σ_{n<N} [gcd(n+1, Q) = 1] w_{n+1} quad^±((n+1) mod d, d) = Σ_{n<N} w_{n+1} twist^±(n+1)`
@@ -212,13 +195,11 @@ theorem twist_series_cauchy {d Q : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime d) (h
           ap2 (sumF (tabMassB (twWB rwG quadP))) N (pairT Q (pairT (pairT K (pairT a b)) (pairT d d)))))
       (two * (d * Q) * rootWeight K a b (succ N)) := by
   let y := pairT Q (pairT (pairT K (pairT a b)) (pairT d d))
-  have eM : Γ ⊢[PRAAx] M ≐ N + monus M N := eq_add_of_le hNM
-  have sP := (congrAp2 (sumF (tabMassB (twWB rwG quadP))) eM (.eqRefl _)).eqTrans
-    (sum_split (Γ := Γ) (tabMassB (twWB rwG quadP)) N (monus M N) y)
-  have sM := (congrAp2 (sumF (tabMassB (twWB rwG quadM))) eM (.eqRefl _)).eqTrans
-    (sum_split (Γ := Γ) (tabMassB (twWB rwG quadM)) N (monus M N) y)
-  exact etl_absd_cancel ((congrAdd sP (.eqRefl _)).eqTrans (etl_ring_a _ _ _))
-    ((congrAdd sM (.eqRefl _)).eqTrans (etl_ring_b _ _ _)) (ttl_twist_tail_le hp hodd hQ hc K a b N (monus M N))
+  let R := monus M N
+  have split (χ : PTm 2) := (congrAp2 (sumF (tabMassB (twWB rwG χ))) (eq_add_of_le hNM) (.eqRefl y)).eqTrans
+    (sum_split (tabMassB (twWB rwG χ)) N R y)
+  exact le_congr (cps_absd_cut (split quadP) (split quadM)).eqSymm (.eqRefl _)
+    (ttl_twist_tail_le hp hodd hQ hc K a b N R)
 
 /-! ## Target 4: the evaluation form -/
 

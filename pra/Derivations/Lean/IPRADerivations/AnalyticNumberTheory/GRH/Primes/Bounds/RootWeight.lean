@@ -260,4 +260,35 @@ theorem rw_one (k a b : PTm d) : Γ ⊢[PRAAx] rootWeight k a b one ≐ pw two k
   ipra_rw [pw_base_one a, Common.mul_one_right, pw_pow two k b]
   exact le_refl _
 
+/-! ## Weights as a summand -/
+
+/-- The evaluator weight `⌊2^k n^(−a/b)⌋` as a body: variable `0 = n`, variable `1 = ⟨k, ⟨a, b⟩⟩`. -/
+def rwG : PTm 2 := rootWeight (fstT (var 1)) (fstT (sndT (var 1))) (sndT (sndT (var 1))) (var 0)
+
+theorem inst2_rwG (n w : PTm d) :
+    inst2 rwG n w = rootWeight (fstT w) (fstT (sndT w)) (sndT (sndT w)) n := by
+  simp only [inst2, rwG, subst_rootWeight, subst_fstT, subst_sndT, Syn.subst_var, Matrix.cons_val_zero,
+    Matrix.cons_val_one, Matrix.head_cons]
+
+/-- `rootWeight` respects equations in all four arguments. -/
+theorem etl_rw_congr {K K' a a' b b' n n' : PTm d} (hK : Γ ⊢[PRAAx] K ≐ K') (ha : Γ ⊢[PRAAx] a ≐ a')
+    (hb : Γ ⊢[PRAAx] b ≐ b') (hn : Γ ⊢[PRAAx] n ≐ n') :
+    Γ ⊢[PRAAx] rootWeight K a b n ≐ rootWeight K' a' b' n' :=
+  congrAp2 (sumF rwB) (congrAp2 powF hK (.eqRefl two))
+    (Common.congrPairT hb (Common.congrPairT (congrAp2 powF ha hn)
+      (congrAp2 powF (congrMul hK hb) (.eqRefl two))))
+
+/-- `rwG(n, ⟨k, ⟨a, b⟩⟩) = ⌊2^k n^(−a/b)⌋`. -/
+theorem rwG_at (K a b n : PTm d) :
+    Γ ⊢[PRAAx] inst2 rwG n (pairT K (pairT a b)) ≐ rootWeight K a b n := by
+  rw [inst2_rwG]
+  exact etl_rw_congr (fst_pair _ _) (Prf.fstE (snd_pair _ _)) (Prf.sndE (snd_pair _ _)) (.eqRefl _)
+
+/-- `∀ n, rwG(n + 1, z) ≤ rwG(n, z)`. -/
+theorem rwG_anti (z : PTm d) :
+    Γ ⊢[PRAAx] Fm.all (le (inst2 rwG (succ (var 0)) (Syn.shift z)) (inst2 rwG (var 0) (Syn.shift z))) := by
+  refine .allI ?_
+  simp only [inst2_rwG]
+  exact rw_anti _ _ _ (le_succ_self (var 0))
+
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH

@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **12,437 Lean modules** on 21 December 2026, covering analytic number theory in `Prf PRAAx`, including the **work-in-progress formalization of Dirichlet GRH in iPRA** ([`GRH/`](GRH/README.md), about 11,000 modules).
+This directory contains **12,438 Lean modules** on 21 December 2026, covering analytic number theory in `Prf PRAAx`, including the **work-in-progress formalization of Dirichlet GRH in iPRA** ([`GRH/`](GRH/README.md), about 11,000 modules).
 
 ## Subdirectories
 
@@ -10,7 +10,7 @@ This directory contains **12,437 Lean modules** on 21 December 2026, covering an
 |---|---:|---|
 | **[`GRH/`](GRH/README.md)** | **11,204** | **WIP proof of Dirichlet GRH embedded in iPRA**, targeting `Prf PRAAx [] RiemannIPRA.GRH`. Tracked live in [`GRH-CLAIMS.md`](../../../GRH-CLAIMS.md) and documented in [`grh_ipra_proof`](../../../../docs/reports/grh_ipra_proof/README.md). |
 | [`Riemann/`](Riemann/README.md) | 97 | Literal iPRA statements `RiemannIPRA.RH`, `GRH`, `ERH` (`Hypotheses.lean`), `StandardReading.lean`, internal equivalences, and prime criteria. |
-| [`DirichletCharacters/`](DirichletCharacters/) | 9 | [Root exponents](DirichletCharacters/RootExponents.lean) describe the values on units. [Digit vectors](DirichletCharacters/RawExponentVectors.lean) encode all the values, and [arithmetic tests](DirichletCharacters/ExponentValidity.lean) recognize nonprincipal characters. [Digit multiplication](DirichletCharacters/DigitProduct.lean) respects changes of root order. [Right cancellation](DirichletCharacters/DigitCancellation.lean) recovers a factor from equal products. [Periodic sums](DirichletCharacters/CharPartialSums.lean) and [dyadic intervals](DirichletCharacters/DyadicCharacterIntervals.lean) control partial sums from arbitrary starting points. |
+| [`DirichletCharacters/`](DirichletCharacters/) | 10 | [Root exponents](DirichletCharacters/RootExponents.lean) describe the values on units. [Digit vectors](DirichletCharacters/RawExponentVectors.lean) encode all the values, and [arithmetic tests](DirichletCharacters/ExponentValidity.lean) recognize nonprincipal characters. [Digit multiplication](DirichletCharacters/DigitProduct.lean) respects changes of root order. [Right cancellation](DirichletCharacters/DigitCancellation.lean) recovers a factor from equal products. [Periodic sums](DirichletCharacters/CharPartialSums.lean), [weighted windows](DirichletCharacters/WeightedCharacterWindows.lean), and [dyadic intervals](DirichletCharacters/DyadicCharacterIntervals.lean) control partial sums from arbitrary starting points. |
 | [`ArithmeticFunctions/`](ArithmeticFunctions/README.md) | 122 | Dirichlet convolution, divisor sums (`τ`, `σ`, `σ_r`), prime-power factorization/valuations, von Mangoldt `Λ`, Möbius `μ` / Mertens / Liouville, Ramanujan sums and cyclic projector, and Euler's totient `φ`. |
 | [`PrimeNumberTheorem/`](PrimeNumberTheorem/README.md) | 80 | Effective elementary Prime Number Theorem in iPRA: Selberg's symmetry formula, contraction blocks, and explicit moduli (`Moduli/FinalPNT.lean`). |
 | [`Sieve/`](Sieve/README.md) | 39 | Finite/Legendre sieve counting, denominator smoothness bounds, quadratic-form bilinear expansions, and sieve weight bounds. |
@@ -25,6 +25,6 @@ This directory contains **12,437 Lean modules** on 21 December 2026, covering an
 
 ## Catalogs and ledgers
 
-- [`MODULES.md`](MODULES.md) — catalog of 413 non-GRH modules, including the Dirichlet character modules.
+- [`MODULES.md`](MODULES.md) — catalog of 414 non-GRH modules, including the Dirichlet character modules.
 - [`GRH/README.md`](GRH/README.md) — overview and family-by-family map of the WIP GRH formalization.
 - [`GRH-CLAIMS.md`](../../../GRH-CLAIMS.md) & [`NUMBER-THEORY-CLAIMS.md`](../../../NUMBER-THEORY-CLAIMS.md) — claim-level audits.

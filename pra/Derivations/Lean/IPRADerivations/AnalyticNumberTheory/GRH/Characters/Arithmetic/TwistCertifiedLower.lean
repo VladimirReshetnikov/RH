@@ -6,7 +6,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.TwistTail
 
 The auxiliary twist of the translation report (`chapters/disks.tex`, `dsk:group-twist`) is certified with the
 `φ(Q)`-dimensional twisted vector `U^κ_N = (twTabPB rwG, twTabMB rwG)` of `GRH/Characters/Arithmetic/TwistVector`, read at
-`twPar N Q y d` with the evaluator weights `w_n = rootWeight K a b n` (`GRH/Evaluators/Shared/EvaluatorTail.rwG`,
+`twPar N Q y d` with the evaluator weights `w_n = rootWeight K a b n` (`GRH/Primes/Bounds/RootWeight.rwG`,
 `y = ⟨K, ⟨a, b⟩⟩`). At the principal character modulo `Q` (`χ⁺ = gaUnitB`, `χ⁻ = 0`, `t = Q`) its evaluation is
 the weighted `κ·χ₀` series (`tw_eval_principal_pos/neg`; no regularization), and `GRH/Characters/Arithmetic/TwistTail.twist_eval_cauchy`
 bounds the change from `N` to `M ≥ N` by `2dQ · w_{N+1}`. This module mirrors

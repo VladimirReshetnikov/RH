@@ -32,17 +32,17 @@ The antitone identity sums the pointwise decomposition of `g(n)` into `g(n+1)` a
 nonnegative difference, then applies `Core/Telescoping.tele_nat`.
 -/
 
-set_option linter.unusedSimpArgs false
+set_option autoImplicit false
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH
 
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA
-open LeanProofs.IPRA.AnalyticNumberTheory.AbsDiff (absd absd_add absd_scale_eq absd_sum adB inst2_adB)
+open LeanProofs.IPRA.AnalyticNumberTheory.AbsDiff (absd absd_congr absd_le absd_add absd_scale_eq absd_sum adB inst2_adB)
 open scoped Fm
 open scoped LeanProofs.IPRA.Atoms
 open LeanProofs.ConciseIPRA.PTm (zero succ)
-open LeanProofs.IPRA.PTm (monus)
+open LeanProofs.IPRA.PTm (monus pred)
 open LeanProofs.ConciseIPRA.Syn (var)
 
 variable {k : Nat} {Γ : List (Fm PTm k)}
@@ -131,12 +131,9 @@ theorem abel_bound (ap am g : PTm 2) (N y K : PTm k)
   -- the boundary term
   have hN : Γ ⊢[PRAAx] le (absd (ap2 (sumF ap) (succ N) y) (ap2 (sumF am) (succ N) y)) K := by
     have t := Prf.allE N hK
-    first
-    | (simp only [Fm.subst_imp, subst_lt, subst_le, absd, PTm.subst_add, PTm.subst_monus, subst_ap2,
-        ConciseIPRA.PTm.subst_succ, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at t
-       exact .impE t (le_refl (succ N)))
-    | (simp at t
-       exact .impE t (le_refl (succ N)))
+    simp only [Fm.subst_imp, subst_lt, subst_le, absd, PTm.subst_add, PTm.subst_monus, subst_ap2,
+      ConciseIPRA.PTm.subst_succ, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at t
+    exact t.impE (le_refl (succ N))
   have hb : Γ ⊢[PRAAx] le (absd (ap2 (sumF ap) (succ N) y * inst2 g (succ N) y)
       (ap2 (sumF am) (succ N) y * inst2 g (succ N) y)) (K * inst2 g (succ N) y) :=
     abel_absd_mul_le hN
@@ -178,5 +175,26 @@ theorem abel_signed (ap am g : PTm 2) (N y : PTm k)
   have ep := abel_antitone ap g N y hg
   have em := abel_antitone am g N y hg
   exact (congrAdd ep (.eqRefl _)).eqTrans ((add_comm _ _).eqTrans (congrAdd em.eqSymm (.eqRefl _)))
+
+/-- Uniform antitonicity and prefix bounds give Abel's inequality at
+any length, including zero. -/
+theorem abel_bound_all (ap am g : PTm 2) (N y K : PTm k)
+    (hg : Γ ⊢[PRAAx] Fm.all (le (inst2 g (succ (var 0)) (Syn.shift y)) (inst2 g (var 0) (Syn.shift y))))
+    (hK : Γ ⊢[PRAAx] Fm.all
+      (le (absd (ap2 (sumF ap) (succ (var 0)) (Syn.shift y)) (ap2 (sumF am) (succ (var 0)) (Syn.shift y)))
+        (Syn.shift K))) :
+    Γ ⊢[PRAAx] le (absd (ap2 (sumF (AbelParts.agB ap g)) N y) (ap2 (sumF (AbelParts.agB am g)) N y))
+      (K * inst2 g zero y) := by
+  refine .orE (zero_or_succ N) ?_ ?_
+  · have empty (a : PTm 2) : (N ≐ zero) :: Γ ⊢[PRAAx] ap2 (sumF (AbelParts.agB a g)) N y ≐ zero :=
+      (congrAp2 (sumF (AbelParts.agB a g)) Prf.hyp0 (.eqRefl y)).eqTrans (sum_zero _ _)
+    exact le_congr (absd_congr (empty ap) (empty am)).eqSymm (.eqRefl _) (absd_le (zero_le _) (zero_le _))
+  · have endAt (a : PTm 2) : (N ≐ succ (pred N)) :: Γ ⊢[PRAAx]
+        ap2 (sumF (AbelParts.agB a g)) (succ (pred N)) y ≐ ap2 (sumF (AbelParts.agB a g)) N y :=
+      congrAp2 (sumF (AbelParts.agB a g)) Prf.hyp0.eqSymm (.eqRefl y)
+    exact le_congr (absd_congr (endAt ap) (endAt am)) (.eqRefl _)
+      (abel_bound ap am g (pred N) y K (.allI (.impI hg.allOpen.wk)) (.allI (.impI hK.allOpen.wk))).wk
+
+#print axioms abel_bound_all
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH

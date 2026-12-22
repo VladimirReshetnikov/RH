@@ -70,7 +70,7 @@ theorem equivalent_exponent_at (s t : PTm k) {p m a b c d : PTm k}
   have h₂ := later_table t c d Kₛ N hp hm hc hd (le_add_left Nₜ Nₛ)
   have common : Γ ⊢[PRAAx] tableValue N (Kₜ + Kₛ) p m c d ≐ tableValue N K p m a b :=
     (tableValue_precision_congr N p m c d (add_comm Kₜ Kₛ)).eqTrans
-      (tableValue_exponent_congr N K p m (rcc_prime_one_le hp) hb hd h).eqSymm
+      (tableValue_exponent_congr N K p m (Common.one_le_of_pos (prime_eq_succ_pred hp)) hb hd h).eqSymm
   have hs := pw_one_le (Γ := Γ) (le_succ_self one) s
   have ht := pw_one_le (Γ := Γ) (le_succ_self one) t
   have triangle := GaussianReconstructionRoots.distance_triangle _ _ _ _ _ _ _ hs ht
