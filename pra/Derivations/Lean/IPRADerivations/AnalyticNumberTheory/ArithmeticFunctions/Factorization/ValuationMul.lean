@@ -49,13 +49,13 @@ theorem not_lt_val (hp : Γ ⊢[PRAAx] le two p) (h : Γ ⊢[PRAAx] m ≐ pw p e
   have eq : Γ ⊢[PRAAx] pw p e * c ≐ pw p e * (p * r) :=
     h.eqSymm.eqTrans ((cof_eq hp).eqTrans ((power_factor c' hlt).eqTrans
       ((congrMul (pw_succ p e) (.eqRefl r)).eqTrans (mul_assoc _ _ _))))
-  have hd := dvd_of_eq' (p_pos hp) (mul_cancel (pw_pos' (p_pos hp) e) eq)
+  have hd := dvd_of_multiple (mul_cancel (pw_pos' (p_pos hp) e) eq)
   exact .botE _ (.impE hc hd)
 
 /-- `v_p(m) < e` is impossible: it would make `p^{v+1} ∣ m`. -/
 theorem not_val_lt (hp : Γ ⊢[PRAAx] le two p) (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (h : Γ ⊢[PRAAx] m ≐ pw p e * c)
     (hlt : Γ ⊢[PRAAx] lt (val p m) e) : Γ ⊢[PRAAx] le e (val p m) := by
-  have hd := dvd_of_eq' (pw_pos' (p_pos hp) (succ (val p m))) (h.eqTrans (power_factor c hlt))
+  have hd := dvd_of_multiple (h.eqTrans (power_factor c hlt))
   exact .botE _ (.impE (val_not_dvd hp hm) hd)
 
 /-- `m = p^e c` with `p ∤ c` gives `v_p(m) = e`. -/
@@ -66,10 +66,7 @@ theorem val_unique (hp : Γ ⊢[PRAAx] le two p) (hm : Γ ⊢[PRAAx] m ≐ succ 
 
 end Unique
 
-theorem not_dvd_one {p : PTm n} (hp : Γ ⊢[PRAAx] le two p) : Γ ⊢[PRAAx] neg (dvd p one) := by
-  refine .impI ?_
-  have l := LeanProofs.IPRA.DiophantineNumberTheory.Coprime.dvd_le' (p_pos hp.wk) Prf.hyp0 (pos_of_eq_succ (c := zero) (.eqRefl _))
-  exact lt_irrefl one _ (le_trans hp.wk l)
+alias not_dvd_one := Common.not_dvd_one
 
 /-- An input not divisible by the valuation base has valuation zero. -/
 theorem val_zero_of_not_dvd {p m : PTm n} (hp : Γ ⊢[PRAAx] le two p)

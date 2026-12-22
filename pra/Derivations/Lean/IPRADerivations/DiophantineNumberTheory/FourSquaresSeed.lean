@@ -1,5 +1,4 @@
 import IPRADerivations.DiophantineNumberTheory.ThueGrid
-import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Convolution.ConvolutionAssoc
 
 /-!
 # Four squares: a small multiple of an odd prime of the form `a² + b² + 1`
@@ -23,8 +22,6 @@ witnesses (`Core/Pigeonhole`) returns `I < J ≤ p` with equal labels.
 namespace LeanProofs.IPRA.DiophantineNumberTheory.FourSquaresSeed
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (prime_two)
-open LeanProofs.IPRA.AnalyticNumberTheory.ConvolutionAssoc (rem_small)
 open LeanProofs.IPRA.AnalyticNumberTheory.Totatives (sg_lt sg_le)
 open LeanProofs.IPRA.DiophantineNumberTheory.ModularCertificate (rem_add_mul rem_add_congr shift_pos)
 open LeanProofs.IPRA.Pigeonhole (phpI phpJ pigeonhole)
@@ -36,28 +33,34 @@ variable {k : ℕ} {Γ : List (Fm PTm k)}
 
 theorem not_dvd_small {p x : PTm k} (hx1 : Γ ⊢[PRAAx] x ≐ succ (pred x)) (hxp : Γ ⊢[PRAAx] lt x p)
     (h : Γ ⊢[PRAAx] dvd p x) : Γ ⊢[PRAAx] Fm.bot :=
-  succ_ne_zero' _ (hx1.eqSymm.eqTrans ((rem_small hxp).eqSymm.eqTrans h))
+  le_lt_absurd _ (dvd_le_of_pos h hx1) hxp
 
 theorem diff_alg {i j d : PTm k} (e : Γ ⊢[PRAAx] j ≐ i + d) : Γ ⊢[PRAAx] j * j ≐ i * i + d * (j + i) := by
   ipra_lc (𝔞 j + 𝔞 i) * natEq e
+
+/-- **The roots of `X² − y²`**: for a prime `p` and `y ≤ x`, `x² ≡ y² (mod p)` gives `p ∣ x − y` or
+`p ∣ x + y`. -/
+theorem sq_roots {p x y : PTm k} (hp : Γ ⊢[PRAAx] prime p) (hxy : Γ ⊢[PRAAx] le y x)
+    (h : Γ ⊢[PRAAx] rem (x * x) p ≐ rem (y * y) p) :
+    Γ ⊢[PRAAx] dvd p (monus x y) ⋎ dvd p (x + y) := by
+  have hp1 := prime_eq_succ_pred hp
+  have e := diff_alg (eq_add_of_le hxy)
+  have h1 : Γ ⊢[PRAAx] rem (y * y + monus x y * (x + y)) p ≐ rem (y * y + zero) p :=
+    (congrAp2 remF e.eqSymm (.eqRefl _)).eqTrans (h.eqTrans (congrAp2 remF (add_zero _).eqSymm (.eqRefl _)))
+  have h2 : Γ ⊢[PRAAx] dvd p (monus x y * (x + y)) := (rem_cancel hp1 h1).eqTrans (rem_zero p)
+  exact euclid_lemma_at hp h2
 
 /-- For a prime `p = 2h + 1`: `i < j ≤ h` and `i² ≡ j² (mod p)` are contradictory. -/
 theorem sq_inj {p i j : PTm k} (hp : Γ ⊢[PRAAx] prime p) (ep : Γ ⊢[PRAAx] p ≐ two * half p + one)
     (hij : Γ ⊢[PRAAx] lt i j) (hj : Γ ⊢[PRAAx] le j (half p))
     (e : Γ ⊢[PRAAx] rem (i * i) p ≐ rem (j * j) p) : Γ ⊢[PRAAx] Fm.bot := by
-  have hp1 := p_pos (prime_two hp)
-  have ed := eq_add_of_le (le_of_lt hij)
-  have edn := natEq ed; have epn := natEq ep
-  have e' : Γ ⊢[PRAAx] rem (i * i + zero) p ≐ rem (i * i + monus j i * (j + i)) p :=
-    (congrAp2 remF (add_zero _) (.eqRefl _)).eqTrans (e.eqTrans (congrAp2 remF (diff_alg ed) (.eqRefl _)))
-  have hd : Γ ⊢[PRAAx] dvd p (monus j i * (j + i)) := (rem_cancel hp1 e').eqSymm.eqTrans (rem_zero p)
-  have d1 : Γ ⊢[PRAAx] le one (monus j i) := by ipra_le sl hij with edn
-  have dp : Γ ⊢[PRAAx] lt (monus j i) p := by ipra_le sl hj + 𝔞 (half p) + 𝔞 i with epn + edn
-  have s1 : Γ ⊢[PRAAx] le one (j + i) := by ipra_le sl hij + 2 * 𝔞 i
-  have sp : Γ ⊢[PRAAx] lt (j + i) p := by ipra_le sl hj + sl hj + sl hij + 1 with epn
-  refine .orE (euclid_lemma_at hp hd) ?_ ?_
-  · exact not_dvd_small (AnalyticNumberTheory.BinomialThree.pos_of_one_le d1).wk dp.wk Prf.hyp0
-  · exact not_dvd_small (AnalyticNumberTheory.BinomialThree.pos_of_one_le s1).wk sp.wk Prf.hyp0
+  have sumPos : Γ ⊢[PRAAx] le one (j + i) := by ipra_le sl hij + 2 * 𝔞 i
+  have sumLt : Γ ⊢[PRAAx] lt (j + i) p := by
+    ipra_le sl hj + sl hj + sl hij + 1 with natEq ep
+  have diffLt := lt_of_le_of_lt (le_trans (Common.monus_le_self j i) (le_add_right j i)) sumLt
+  refine .orE (sq_roots hp (le_of_lt hij) e.eqSymm) ?_ ?_
+  · exact (Common.not_dvd_of_lt (Common.one_le_monus_of_lt _ _ hij) diffLt).impOpen
+  · exact (Common.not_dvd_of_lt sumPos sumLt).impOpen
 
 theorem neg_alg {p A B : PTm k} (hp1 : Γ ⊢[PRAAx] p ≐ succ (pred p)) :
     Γ ⊢[PRAAx] pred p * A + (A + B) ≐ p * A + B := by
@@ -141,7 +144,7 @@ theorem cross_alg {p B : PTm k} (hp1 : Γ ⊢[PRAAx] p ≐ succ (pred p)) :
 satisfy `p ∣ a² + b² + 1` and `a, b ≤ h`. -/
 theorem seed {p : PTm k} (hp : Γ ⊢[PRAAx] prime p) (ep : Γ ⊢[PRAAx] p ≐ two * half p + one) :
     Γ ⊢[PRAAx] dvd p (sa p * sa p + (sb p * sb p + one)) ⋏ (le (sa p) (half p) ⋏ le (sb p) (half p)) := by
-  have hp1 := p_pos (prime_two hp)
+  have hp1 := prime_eq_succ_pred hp
   have ph := pigeonhole (S := seedB) (seed_range hp1)
   have hIJ := Prf.andE₁ ph
   have hJ := Prf.andE₁ (Prf.andE₂ ph)

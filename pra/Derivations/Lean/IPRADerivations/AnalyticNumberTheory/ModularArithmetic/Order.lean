@@ -152,6 +152,10 @@ theorem order_dvd_totient : Γ ⊢[PRAAx] dvd (ord a N) (phi N) :=
 
 end Spec
 
+/-- The totient of a positive modulus is at least one. -/
+theorem phi_positive {q : PTm n} (hq : Γ ⊢[PRAAx] le one q) : Γ ⊢[PRAAx] le one (phi q) :=
+  Common.one_le_of_pos (phi_pos (Common.pos_of_one_le hq))
+
 /-- `cor:order-divides`; variables `0 = a`, `1 = n`. -/
 abbrev orderFormula : Fm PTm 2 :=
   gcd (var 0) (var 1) ≐ one ⟶ (var 1 ≐ succ (pred (var 1))) ⟶

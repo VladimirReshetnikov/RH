@@ -18,14 +18,9 @@ theorem rem_congr_left {a1 a2 p : PTm n} (h : Γ ⊢[PRAAx] a1 ≐ a2) :
 theorem prime_not_dvd_mul {p a b : PTm n} (hp : Γ ⊢[PRAAx] prime p)
     (ha : Γ ⊢[PRAAx] neg (rem a p ≐ zero)) (hb : Γ ⊢[PRAAx] neg (rem b p ≐ zero)) :
     Γ ⊢[PRAAx] neg (rem (a*b) p ≐ zero) :=
-  .impI (.orE (euclid_lemma_at hp.wk Prf.hyp0) (ha.wk.wk.impE .hyp0) (hb.wk.wk.impE .hyp0))
+  .impI (.orE (euclid_lemma_at hp.wk Prf.hyp0) (ha.wk.impOpen) (hb.wk.impOpen))
 
-theorem not_dvd_of_lt {c p : PTm n} (hc : Γ ⊢[PRAAx] le one c) (hlt : Γ ⊢[PRAAx] lt c p) :
-    Γ ⊢[PRAAx] neg (rem c p ≐ zero) := by
-  have pos := Common.pos_of_one_le (le_trans hc (le_of_lt hlt))
-  refine .impI ?_
-  have eq : (rem c p ≐ zero) :: Γ ⊢[PRAAx] c ≐ zero := (Division.div_mod_of_lt pos.wk hlt.wk).andE₂.eqSymm.eqTrans Prf.hyp0
-  exact lt_irrefl zero _ (le_congr (.eqRefl one) eq hc.wk)
+alias not_dvd_of_lt := Common.not_dvd_of_lt
 
 theorem prime_inverse_of_lt {p a : PTm n} (hp : Γ ⊢[PRAAx] prime p)
     (ha : Γ ⊢[PRAAx] le one a) (ltp : Γ ⊢[PRAAx] lt a p) :

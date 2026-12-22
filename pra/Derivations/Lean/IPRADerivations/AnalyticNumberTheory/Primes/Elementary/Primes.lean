@@ -29,18 +29,13 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-! ## Divisibility lemmas -/
 
 theorem dvd_trans {d' e' z : PTm n} (h₁ : Γ ⊢[PRAAx] dvd (succ d') (succ e'))
-    (h₂ : Γ ⊢[PRAAx] dvd (succ e') z) : Γ ⊢[PRAAx] dvd (succ d') z := by
-  refine dvd_of_eq (w := quo (succ e') (succ d') * quo z (succ e')) ?_
-  refine withEq (eq_of_dvd h₁) fun e₁ => withEq (eq_of_dvd h₂) fun e₂ => ?_
-  apply deriveNat; ipra_simps; rw [e₂]; nth_rewrite 1 [e₁]; ring
+    (h₂ : Γ ⊢[PRAAx] dvd (succ e') z) : Γ ⊢[PRAAx] dvd (succ d') z :=
+  dvd_trans_all h₁ h₂
 
-/-- `1 < p` gives `1 mod p = 1`, so `p ∤ 1`. -/
+/-- A divisor of one cannot be a double successor. -/
 theorem not_dvd_one {p' : PTm n} (φ : Fm PTm n) (h : Γ ⊢[PRAAx] dvd (succ (succ p')) one) :
-    Γ ⊢[PRAAx] φ := by
-  have u := div_mod_unique (Γ := Γ) (z := one) (q := zero) (r := one) (K' := succ p')
-    ((zero_add _).eqSymm.eqTrans (congrAdd (mul_zero _).eqSymm (.eqRefl _)))
-    (Order.succ_le_succ ((succ_monus_succ _ _).eqTrans (zero_monus _)))
-  exact succ_ne_zero' φ (a := zero) ((Prf.andE₂ u).eqSymm.eqTrans h)
+    Γ ⊢[PRAAx] φ :=
+  .botE φ ((Common.not_dvd_one (Common.succ_le_succ (Common.one_le_succ p'))).impE h)
 
 /-- Variables: `0 = m`, `1 = d'` with `d = S d'`. -/
 abbrev dvdFactF : Fm PTm 2 := le (succ (var 1)) (var 0) ⟶ dvd (succ (var 1)) (fact (var 0))
@@ -79,7 +74,7 @@ theorem eq_succ_pred {x y : PTm n} (h : Γ ⊢[PRAAx] x ≐ succ y) : Γ ⊢[PRA
 abbrev factPosF : Fm PTm 1 := fact (var 0) ≐ succ (pred (fact (var 0)))
 
 theorem fact_pos (m : PTm n) : Γ ⊢[PRAAx] fact m ≐ succ (pred (fact m)) := by
-  refine prod_pos_bounded (succ (var 0)) zero m (.allI (.impI ?_))
+  refine prod_pos_bounded (succ (var 0)) zero m (.allImpI ?_)
   simp only [inst2, ConciseIPRA.PTm.subst_succ, Syn.subst_var, Matrix.cons_val_zero]
   exact Common.succ_pos _
 
@@ -158,6 +153,11 @@ theorem lpf_dvd (z' : PTm n) :
 def prime (p : PTm n) : Fm PTm n :=
   le two p ⋏ Fm.all (le two (var 0) ⟶ lt (var 0) (Syn.shift p) ⟶ neg (dvd (var 0) (Syn.shift p)))
 
+/-- A prime does not divide one. -/
+theorem not_dvd_one_of_prime {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) :
+    Γ ⊢[PRAAx] neg (dvd p one) :=
+  Common.not_dvd_one hp.andE₁
+
 /-- For `z ≥ 2`, `lpf z` is prime. -/
 theorem lpf_prime (z' : PTm n) : Γ ⊢[PRAAx] prime (lpf (succ (succ z'))) := by
   unfold prime
@@ -174,11 +174,7 @@ theorem lpf_prime (z' : PTm n) : Γ ⊢[PRAAx] prime (lpf (succ (succ z'))) := b
       le two (var 0) :: Γ.map Fm.shift) ⊢[PRAAx] var 0 ≐ succ (succ (monus (var 0) two)) := by
     refine (eq_add_of_le hyp2).eqTrans ?_
     ipra_ring
-  have hde := (congrAp2 remF (.eqRefl _) he.eqSymm).eqTrans
-    (Prf.hyp0 : (dvd (var 0) (lpf (succ (succ z''))) :: lt (var 0) (lpf (succ (succ z''))) ::
-      le two (var 0) :: Γ.map Fm.shift) ⊢[PRAAx] dvd (var 0) (lpf (succ (succ z''))))
-  have hdz := dvd_trans (d' := succ (monus (var 0) two)) (e' := succ (μz (succ (succ z'')))) hde
-    (Prf.andE₁ hz)
+  have hdz := dvd_trans_all (dvd_congr_left he Prf.hyp0) hz.andE₁
   have hlt : (dvd (var 0) (lpf (succ (succ z''))) :: lt (var 0) (lpf (succ (succ z''))) ::
       le two (var 0) :: Γ.map Fm.shift) ⊢[PRAAx] lt (monus (var 0) two) (μz (succ (succ z''))) := by
     refine Order.le_of_lt_succ ((succ_monus_succ _ _).eqSymm.eqTrans ?_)

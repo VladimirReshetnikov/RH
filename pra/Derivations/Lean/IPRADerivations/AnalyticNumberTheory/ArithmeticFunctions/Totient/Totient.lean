@@ -44,7 +44,7 @@ theorem inst2_mul (a x : PTm n) : inst2 mulBody a x = eqb (rem a x) zero := by s
 interval. This includes the empty interval at modulus zero. -/
 theorem phi_le_self (q : PTm n) : Γ ⊢[PRAAx] le (phi q) q := by
   refine le_congr (.eqRefl _) (Common.mul_one_right q)
-    (sum_le_uniform_bound (L := one) totBody (.allI (.impI ?_)))
+    (sum_le_uniform_bound (L := one) totBody (.allImpI ?_))
   rw [inst2_tot, show Syn.shift (one : PTm n) = one by simp [Syn.shift]]
   exact Common.eqb_le_one _ _
 
@@ -56,26 +56,28 @@ theorem coprime_pow {j p : PTm n} (_hj : Γ ⊢[PRAAx] j ≐ succ (pred j)) (h :
 
 /-! ## The indicators -/
 
+/-- Any common divisor greater than one forces the coprimality test to return zero. -/
+theorem coprime_bit_zero_of_common_divisor {a b d : PTm n} (hd : Γ ⊢[PRAAx] le two d)
+    (ha : Γ ⊢[PRAAx] dvd d a) (hb : Γ ⊢[PRAAx] dvd d b) :
+    Γ ⊢[PRAAx] eqb (gcd a b) one ≐ zero :=
+  eqb_of_ne (.impI ((Common.not_dvd_one hd).wk.impE
+    (dvd_congr Prf.hyp0 (gcd_greatest_of_dvd ha hb).wk)))
+
+/-- A base greater than one and its positive power share the base as a divisor. -/
+theorem eqb_gcd_pw_self {d k : PTm n} (h2 : Γ ⊢[PRAAx] le two d) (hk : Γ ⊢[PRAAx] le one k) :
+    Γ ⊢[PRAAx] eqb (gcd (pw d k) d) one ≐ zero :=
+  coprime_bit_zero_of_common_divisor h2 (Common.dvd_pw d hk) (dvd_refl d)
+
 /-- `[gcd(j, p^{k+1}) = 1] + [p ∣ j] = 1` for a prime `p`. -/
 theorem indicator_sum {p j k : PTm n} (hp : Γ ⊢[PRAAx] prime p) :
     Γ ⊢[PRAAx] eqb (gcd j (pw p (succ k))) one + eqb (rem j p) zero ≐ one := by
-  have hq := prime_eq_succ_pred hp
-  have hp2 : Γ ⊢[PRAAx] le two p := by unfold prime at hp; exact Prf.andE₁ hp
   refine .orE (eq_or_ne (rem j p) zero) ?_ ?_
-  · have e₁ := eqb_of_eq (Prf.hyp0 : ((rem j p ≐ zero) :: Γ) ⊢[PRAAx] rem j p ≐ zero)
-    have hne : ((rem j p ≐ zero) :: Γ) ⊢[PRAAx] neg (gcd j (pw p (succ k)) ≐ one) := by
-      refine .impI ?_
-      have dpP := dvd_of_eq' (Γ := (gcd j (pw p (succ k)) ≐ one) :: (rem j p ≐ zero) :: Γ) hq.wk.wk
-        (w := pw p k) ((pw_succ p k).eqTrans (mul_comm _ _))
-      have d := gcd_greatest' hq.wk.wk (Prf.hyp1 : ((gcd j (pw p (succ k)) ≐ one) :: (rem j p ≐ zero) :: Γ)
-        ⊢[PRAAx] dvd p j) dpP
-      have p1 := eq_one_of_dvd_one hq.wk.wk (dvd_congr Prf.hyp0 d)
-      exact lt_irrefl one _ (le_congr (.eqRefl _) p1 hp2.wk.wk)
-    exact (congrAdd (eqb_of_ne hne) e₁).eqTrans (zero_add _)
-  · have e₁ := eqb_of_ne (Prf.hyp0 : (neg (rem j p ≐ zero) :: Γ) ⊢[PRAAx] neg (rem j p ≐ zero))
-    have g₁ := gcd_prime hp.wk (Prf.hyp0 : (neg (rem j p ≐ zero) :: Γ) ⊢[PRAAx] neg (dvd p j))
-    have g₃ := coprime_pow_right (Gcd.coprime_symm g₁) (succ k)
-    exact (congrAdd (eqb_of_eq g₃) e₁).eqTrans (add_zero _)
+  · have h : dvd p j :: Γ ⊢[PRAAx] dvd p j := .hyp0
+    have e := coprime_bit_zero_of_common_divisor hp.wk.andE₁ h (Common.dvd_pw p (Common.one_le_succ k))
+    exact (congrAdd e (eqb_of_eq h)).eqTrans (zero_add _)
+  · have h : neg (dvd p j) :: Γ ⊢[PRAAx] neg (dvd p j) := .hyp0
+    have g := coprime_pow_right (Gcd.coprime_symm (gcd_prime hp.wk h)) (succ k)
+    exact (congrAdd (eqb_of_eq g) (eqb_of_ne h)).eqTrans (add_zero _)
 
 /-! ## Counting multiples -/
 
@@ -178,7 +180,7 @@ end Multiples
 theorem count_multiples {j p : PTm n} (hp : Γ ⊢[PRAAx] p ≐ succ (pred p)) :
     Γ ⊢[PRAAx] ap2 (sumF mulBody) j p ≐ quo (j + pred p) p := by
   refine (sum2_eq_sum_ignore_parameter mulBody j p p).eqSymm.eqTrans ?_
-  refine (sum2_congr_bounded _ (Multiples.rB one) p p p p j (.allI (.impI ?_))).eqTrans
+  refine (sum2_congr_bounded _ (Multiples.rB one) p p p p j (.allImpI ?_)).eqTrans
     ((Multiples.reindex one hp).eqTrans (sum_one_body _ _))
   rw [inst3_ignore_parameter, inst2_mul, Multiples.inst3_rB]
   simp only [inst2, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
@@ -197,7 +199,7 @@ theorem totient_prime_power_at {p k : PTm n} (hp : Γ ⊢[PRAAx] prime p) :
   let N := pw p (succ k)
   let z := pairT N p
   have total : Γ ⊢[PRAAx] ap2 (sumF (PairedSum.mixB totBody mulBody)) N z ≐ N := by
-    refine (sum_congr_bounded _ one z z N (.allI (.impI ?_))).eqTrans (sum_one_body N z)
+    refine (sum_congr_bounded _ one z z N (.allImpI ?_)).eqTrans (sum_one_body N z)
     have shifted : Syn.shift z = pairT (Syn.shift N) (Syn.shift p) := by simp [z, Syn.shift]
     rw [shifted]
     refine (PairedSum.mix_at totBody mulBody _ _ _).eqTrans ?_

@@ -81,6 +81,21 @@ theorem wt_at (q M F : PTm n) : Γ ⊢[PRAAx] inst2 wt q (pairT M F) ≐ monus (
   exact congrMonus (congrAp2 (sumF hB) (congrMul (fst_pair _ _) (.eqRefl _)) (snd_pair _ _))
     (congrAp2 (sumF hB) (fst_pair _ _) (snd_pair _ _))
 
+/-- `w(p) = S(pM, F) − S(M, F) ≥ 1` for `p ≥ 2`, `1 ≤ M` and `M + 1 ≤ F`. -/
+theorem wt_positive (p M F : PTm n) (hp : Γ ⊢[PRAAx] le two p) (hM : Γ ⊢[PRAAx] le one M)
+    (hF : Γ ⊢[PRAAx] le (succ M) F) :
+    Γ ⊢[PRAAx] le one (inst2 wt p (pairT M F)) := by
+  have wide : Γ ⊢[PRAAx] le (succ M) (M*p) := by ipra_le sl hM + sl (mul_le_mul_left M hp)
+  have term : Γ ⊢[PRAAx] le one (quo F (succ M)) :=
+    Division.le_quo_of_mul_le (.eqRefl _) (le_congr (Common.mul_one_right _).eqSymm (.eqRefl _) hF)
+  refine le_congr (.eqRefl _) (wt_at p M F).eqSymm (Common.one_le_monus_of_lt _ _ ?_)
+  ipra_le sl term + sl (S_mono F wide) with natEq (Harmonic.S_at_succ M F)
+
+/-- The Mangoldt weight at a prime raised to a positive totient is its weight at that prime. -/
+theorem lam_power {d q : PTm n} (hq : Γ ⊢[PRAAx] le one q) (hd : Γ ⊢[PRAAx] Primes.prime d) (y : PTm n) :
+    Γ ⊢[PRAAx] WeightedMangoldt.Lam wt (pw d (Totient.phi q)) y ≐ inst2 wt d y :=
+  PrimePowerMangoldt.lam_pw' wt hd (AnalyticNumberTheory.Order.phi_pos (Common.pos_of_one_le hq)) y
+
 /-- `L_w(p) = λ_M(p)` for a prime `p`. -/
 theorem lw_prime {p : PTm n} (M F : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
     Γ ⊢[PRAAx] Lw wt p (pairT M F) ≐ monus (S (M * p) F) (S M F) := by

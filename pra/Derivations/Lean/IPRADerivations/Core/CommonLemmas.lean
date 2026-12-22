@@ -287,6 +287,16 @@ theorem one_le_mul (a b : PTm n) (ha : Γ ⊢[PRAAx] le one a) (hb : Γ ⊢[PRAA
 theorem one_le_two_mul (a : PTm n) (h : Γ ⊢[PRAAx] le one a) : Γ ⊢[PRAAx] le one (two * a) :=
   one_le_mul two a one_le_two h
 
+/-! ## Divisibility bounds -/
+
+/-- A positive natural number smaller than the divisor has nonzero remainder. -/
+theorem not_dvd_of_lt {c p : PTm n} (hc : Γ ⊢[PRAAx] le one c) (hlt : Γ ⊢[PRAAx] lt c p) :
+    Γ ⊢[PRAAx] neg (dvd p c) :=
+  .impI (le_lt_absurd _ (dvd_le_of_pos Prf.hyp0 (pos_of_one_le hc.wk)) hlt.wk)
+
+theorem not_dvd_one {p : PTm n} (hp : Γ ⊢[PRAAx] le two p) : Γ ⊢[PRAAx] neg (dvd p one) :=
+  not_dvd_of_lt (le_refl one) hp
+
 /-! ## Strict differences -/
 
 theorem monus_succ_of_lt {a b : PTm n} (h : Γ ⊢[PRAAx] lt a b) :

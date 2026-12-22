@@ -31,7 +31,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.SieveSurvivors
 
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val isP isP_01 prime_of_isP isP_of_prime)
-open LeanProofs.IPRA.AnalyticNumberTheory.ValuationMul (p_pos not_dvd_one)
 open LeanProofs.IPRA.AnalyticNumberTheory.ValuationAdd (le_val_of_dvd dvd_of_le_val)
 open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (prime_two congrSg zero_mul_l)
 open LeanProofs.IPRA.AnalyticNumberTheory.FactorVector (lpf_prime' lpf_dvd' one_le_pos)
@@ -72,11 +71,8 @@ theorem le_of_dvd_pri {q z : PTm n} (hq : Γ ⊢[PRAAx] prime q) (h : Γ ⊢[PRA
 
 /-- A common prime divisor makes the coprimality bit `0`. -/
 theorem not_coprime {m P q : PTm n} (hq : Γ ⊢[PRAAx] prime q) (h1 : Γ ⊢[PRAAx] dvd q m)
-    (h2 : Γ ⊢[PRAAx] dvd q P) : Γ ⊢[PRAAx] eqb (gcd m P) one ≐ zero := by
-  have hq2 := prime_two hq
-  refine eqb_of_ne (.impI ?_)
-  have hg : ((gcd m P ≐ one) :: Γ) ⊢[PRAAx] gcd m P ≐ one := Prf.hyp0
-  exact .impE (not_dvd_one hq2.wk) (dvd_congr hg (gcd_greatest' (p_pos hq2).wk h1.wk h2.wk))
+    (h2 : Γ ⊢[PRAAx] dvd q P) : Γ ⊢[PRAAx] eqb (gcd m P) one ≐ zero :=
+  Totient.coprime_bit_zero_of_common_divisor hq.andE₁ h1 h2
 
 /-! ## The three kinds of `m ≥ 2` -/
 
@@ -85,7 +81,7 @@ theorem surv_small {m z : PTm n} (h2 : Γ ⊢[PRAAx] le two m) (hmz : Γ ⊢[PRA
     Γ ⊢[PRAAx] eqb (gcd m (pri z)) one ≐ zero := by
   have hq := lpf_prime' h2
   have hd := lpf_dvd' h2
-  have hl : Γ ⊢[PRAAx] le (lpf m) m := dvd_le' (p_pos (prime_two hq)) hd (p_pos h2)
+  have hl : Γ ⊢[PRAAx] le (lpf m) m := dvd_le_of_pos hd (Common.pos_of_two_le h2)
   exact not_coprime hq hd (dvd_pri hq (le_trans hl hmz))
 
 /-- A prime above `z` is a survivor. -/

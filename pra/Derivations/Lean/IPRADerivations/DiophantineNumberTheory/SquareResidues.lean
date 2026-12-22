@@ -19,26 +19,15 @@ Distinctness is `FourSquaresSeed.sq_inj`. Here:
 namespace LeanProofs.IPRA.DiophantineNumberTheory.SquareResidues
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (prime_two)
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}
 
 /-! ## The two roots -/
 
-theorem diff_alg {x y d : PTm k} (e : Γ ⊢[PRAAx] x ≐ y + d) : Γ ⊢[PRAAx] x * x ≐ y * y + d * (x + y) := by
-  ipra_lc (𝔞 x + 𝔞 y) * natEq e
+theorem diff_alg {x y d : PTm k} (e : Γ ⊢[PRAAx] x ≐ y + d) : Γ ⊢[PRAAx] x * x ≐ y * y + d * (x + y) :=
+  FourSquaresSeed.diff_alg e
 
-/-- **The roots of `X² − y²`**: for a prime `p` and `y ≤ x`, `x² ≡ y² (mod p)` gives `p ∣ x − y` or
-`p ∣ x + y`. -/
-theorem sq_roots {p x y : PTm k} (hp : Γ ⊢[PRAAx] prime p) (hxy : Γ ⊢[PRAAx] le y x)
-    (h : Γ ⊢[PRAAx] rem (x * x) p ≐ rem (y * y) p) :
-    Γ ⊢[PRAAx] dvd p (monus x y) ⋎ dvd p (x + y) := by
-  have hp1 := p_pos (prime_two hp)
-  have e := diff_alg (eq_add_of_le hxy)
-  have h1 : Γ ⊢[PRAAx] rem (y * y + monus x y * (x + y)) p ≐ rem (y * y + zero) p :=
-    (congrAp2 remF e.eqSymm (.eqRefl _)).eqTrans (h.eqTrans (congrAp2 remF (add_zero _).eqSymm (.eqRefl _)))
-  have h2 : Γ ⊢[PRAAx] dvd p (monus x y * (x + y)) := (rem_cancel hp1 h1).eqTrans (rem_zero p)
-  exact euclid_lemma_at hp h2
+export LeanProofs.IPRA.DiophantineNumberTheory.FourSquaresSeed (sq_roots)
 
 /-! ## Exhaustion -/
 
