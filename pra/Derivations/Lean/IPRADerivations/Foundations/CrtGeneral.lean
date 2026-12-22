@@ -28,7 +28,7 @@ modulo `m_i`) are given by bodies, `i < K`. With `L = Lc K y = lcm(m_0, …, m_{
 namespace LeanProofs.IPRA.Foundations.CrtGeneral
 
 open_ipra exports
-open LeanProofs.IPRA.Foundations.CrtCoprime (mS m_pos fB rem_down left_zero right_zero)
+open LeanProofs.IPRA.Foundations.CrtCoprime (mS m_pos fB left_zero right_zero)
 open LeanProofs.IPRA.Foundations.CrtLcm (Lc Lc_zero Lc_succ Lc_pos m_dvd_Lc Lc_cong lcm_mono_all gcd_lcm_distrib)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -94,10 +94,8 @@ theorem necessary {x i j y : PTm n}
     (hi : Γ ⊢[PRAAx] rem x (inst2 (mS mB) i y) ≐ rem (inst2 aB i y) (inst2 (mS mB) i y))
     (hj : Γ ⊢[PRAAx] rem x (inst2 (mS mB) j y) ≐ rem (inst2 aB j y) (inst2 (mS mB) j y)) :
     Γ ⊢[PRAAx] rem (inst2 aB i y) (g mB i j y) ≐ rem (inst2 aB j y) (g mB i j y) := by
-  have mi := m_pos (Γ := Γ) mB i y
-  have gp := gcd_pos (B := inst2 (mS mB) j y) mi
-  have gd := gcd_dvd' (b := inst2 (mS mB) j y) mi
-  exact (rem_down gp mi gd.andE₁ hi).eqSymm.eqTrans (rem_down gp (m_pos mB j y) gd.andE₂ hj)
+  have gd := Gcd.gcd_dvd_all (Γ := Γ) (inst2 (mS mB) i y) (inst2 (mS mB) j y)
+  exact (rem_congr_of_dvd gd.andE₁ hi).eqSymm.eqTrans (rem_congr_of_dvd gd.andE₂ hj)
 
 /-! ## The lcm of the gcds -/
 
@@ -130,7 +128,7 @@ theorem gcd_dvd_G (K J y : PTm n) :
     Γ ⊢[PRAAx] dvd (gcd (Lc mB K y) (inst2 (mS mB) J y)) (G mB K J y) := by
   ipra_qfind_at K with (dvd (gcd (Lc mB (var 0) (Syn.shift y)) (inst2 (mS mB) (Syn.shift J) (Syn.shift y)))
       (G mB (var 0) (Syn.shift J) (Syn.shift y))) (by trivial)
-    [subst_dvd, subst_pairT, InductTactics.subst_vecCons, InductTactics.vecFun_singleton]
+    [dvd, rem, subst_pairT, InductTactics.subst_vecCons, InductTactics.vecFun_singleton]
   · ipra_rw [Lc_zero mB y]; exact gcd_one_dvd _ _
   · exact gd_step mB Prf.hyp0
 
@@ -148,10 +146,9 @@ theorem sol_at {x K y i : PTm n} (h : Γ ⊢[PRAAx] CrtCoprime.V mB aB x K y ≐
 theorem pt_compat {x K y i : PTm n} (hV : Γ ⊢[PRAAx] CrtCoprime.V mB aB x K y ≐ zero)
     (hrow : Γ ⊢[PRAAx] ap2 (sumF (cB mB aB)) K (pairT K y) ≐ zero) (hi : Γ ⊢[PRAAx] lt i K) :
     Γ ⊢[PRAAx] rem x (inst2 (mS (gB mB)) i (pairT K y)) ≐ rem (inst2 aB K y) (inst2 (mS (gB mB)) i (pairT K y)) := by
-  have mi := m_pos (Γ := Γ) mB i y
   ipra_rw [g_at mB i K y]
-  exact (rem_down (gcd_pos (B := inst2 (mS mB) K y) mi) mi
-    (Prf.andE₁ (gcd_dvd' (b := inst2 (mS mB) K y) mi)) (sol_at mB aB hV hi)).eqTrans (compat_row mB aB hrow hi)
+  have gd := Gcd.gcd_dvd_all (Γ := Γ) (inst2 (mS mB) i y) (inst2 (mS mB) K y)
+  exact (rem_congr_of_dvd gd.andE₁ (sol_at mB aB hV hi)).eqTrans (compat_row mB aB hrow hi)
 
 /-- A common solution `x` of `X` modulo `L` and of `a_K` modulo `m_K`, reduced modulo `L(K + 1)`, solves the first
 `K + 1` congruences; the search finds the least one. -/
@@ -177,8 +174,7 @@ theorem step {K y : PTm n}
     refine Lc_cong (gB mB) ?_
     ipra_enter [hi] with [hV, hrow0]
     exact pt_compat mB aB hV hrow0 hi
-  have hg := rem_down (gcd_pos (B := inst2 (mS mB) K y) (Lc_pos mB K y)) (Lc_pos (gB mB) K (pairT K y))
-    (gcd_dvd_G mB K K y) hG
+  have hg := rem_congr_of_dvd (gcd_dvd_G mB K K y) hG
   exact CrtCoprime.extend_with_bound mB aB (rec2 (succ zero) (CrtLcm.stepB mB))
     (fun j y => Lc_pos mB j y) (fun hi => m_dvd_Lc mB hi) hV hg
 

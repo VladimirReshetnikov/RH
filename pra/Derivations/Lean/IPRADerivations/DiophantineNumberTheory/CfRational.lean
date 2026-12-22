@@ -1,4 +1,3 @@
-import IPRADerivations.Foundations.CrtCoprime
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.CoprimeModulus
 import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Core.CongruenceTactic
@@ -35,7 +34,6 @@ The uniqueness of the canonical expansion is not derived here.
 namespace LeanProofs.IPRA.DiophantineNumberTheory.CfRational
 
 open_ipra exports
-open LeanProofs.IPRA.Foundations.CrtCoprime (left_zero right_zero)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -159,10 +157,10 @@ theorem dec_alg {E B j b r : PTm n} (h : Γ ⊢[PRAAx] le (B + j) b) (hr : Γ �
 /-- The step of the invariant at a positive divisor `EB j`. -/
 theorem inv_step {j a b : PTm n} (hI : Γ ⊢[PRAAx] Inv j a b)
     (hB : Γ ⊢[PRAAx] EB j a b ≐ succ (pred (EB j a b))) : Γ ⊢[PRAAx] Inv (succ j) a b := by
-  have hd : Γ ⊢[PRAAx] EA j a b ≐ EB j a b * cf j a b + rem (EA j a b) (EB j a b) := div_eq hB
-  refine .andI (inv_alg hI.andE₁ (Pc_succ j a b) (Pc'_succ j a b) (EA_succ j a b) (EB_succ j a b) hd)
-    (.andI (inv_alg hI.andE₂.andE₁ (Qc_succ j a b) (Qc'_succ j a b) (EA_succ j a b) (EB_succ j a b) hd)
-      (dec_alg hI.andE₂.andE₂ (rem_lt' hB _) (EB_succ j a b)))
+  have hd := div_mod_at (x := EA j a b) hB
+  refine .andI (inv_alg hI.andE₁ (Pc_succ j a b) (Pc'_succ j a b) (EA_succ j a b) (EB_succ j a b) hd.andE₁)
+    (.andI (inv_alg hI.andE₂.andE₁ (Qc_succ j a b) (Qc'_succ j a b) (EA_succ j a b) (EB_succ j a b) hd.andE₁)
+      (dec_alg hI.andE₂.andE₂ hd.andE₂ (EB_succ j a b)))
 
 theorem pos_of_eqb {x : PTm n} (h : Γ ⊢[PRAAx] eqb x zero ≐ zero) : Γ ⊢[PRAAx] x ≐ succ (pred x) := by
   refine .orE (zero_or_succ x) ?_ Prf.hyp0
@@ -171,8 +169,8 @@ theorem pos_of_eqb {x : PTm n} (h : Γ ⊢[PRAAx] eqb x zero ≐ zero) : Γ ⊢[
 theorem inv_succ {j a b : PTm n} (ih : Γ ⊢[PRAAx] (Z j a b ≐ zero) ⟶ Inv j a b)
     (h : Γ ⊢[PRAAx] Z (succ j) a b ≐ zero) : Γ ⊢[PRAAx] Inv (succ j) a b := by
   have hs := (sum_succ' zB j (pairT a b)).eqSymm.eqTrans h
-  have hz := (z_at j a b).eqSymm.eqTrans (right_zero hs)
-  exact inv_step (Prf.impE ih (left_zero hs)) (pos_of_eqb hz)
+  have hz := (z_at j a b).eqSymm.eqTrans (Common.add_eq_zero_right hs)
+  exact inv_step (Prf.impE ih (Common.add_eq_zero_left hs)) (pos_of_eqb hz)
 
 /-- **The invariant**: while no remainder has vanished (`Z j = 0`), the backward substitution and the decrease of
 the remainders hold. -/
@@ -212,7 +210,7 @@ theorem M_found (a b : PTm n) : Γ ⊢[PRAAx] lt (M a b) (succ (succ b)) ⋏ (EB
   · ipra_branch e
     have Zb := (congrAp2 (sumF zB) e.eqSymm (.eqRefl _)).eqTrans (Z_M a b)
     have hs := (sum_succ' zB (succ b) (pairT a b)).eqSymm.eqTrans Zb
-    exact le_zero_absurd' _ (Prf.impE (invariant a b (succ b)) (left_zero hs)).andE₂.andE₂
+    exact le_zero_absurd' _ (Prf.impE (invariant a b (succ b)) (Common.add_eq_zero_left hs)).andE₂.andE₂
 
 /-- `M ≥ 1` for `b ≥ 1`: the first remainder is `b`. -/
 theorem M_pos {a b : PTm n} (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) : Γ ⊢[PRAAx] M a b ≐ succ (pred (M a b)) := by
@@ -243,9 +241,9 @@ theorem EB_pos {a b j : PTm n} (hj : Γ ⊢[PRAAx] lt j (M a b)) : Γ ⊢[PRAAx]
   refine .orE (zero_or_succ (EB j a b)) ?_ Prf.hyp0
   exact .botE _ (.impE ne.wk ((f_at _ _ _).eqTrans Prf.hyp0))
 
-theorem Z_below {a b j : PTm n} (hj : Γ ⊢[PRAAx] le j (M a b)) : Γ ⊢[PRAAx] Z j a b ≐ zero := by
-  have s := AnalyticNumberTheory.SumReindex.sum_le_bound (Γ := Γ) zB (x := pairT a b) hj
-  exact (monus_zero _).eqSymm.eqTrans (le_congr (.eqRefl _) (Z_M a b) s)
+theorem Z_below {a b j : PTm n} (hj : Γ ⊢[PRAAx] le j (M a b)) : Γ ⊢[PRAAx] Z j a b ≐ zero :=
+  Common.add_eq_zero_left ((sum_split zB j (monus (M a b) j) (pairT a b)).eqSymm.eqTrans
+    ((congrAp2 (sumF zB) (eq_add_of_le hj).eqSymm (.eqRefl _)).eqTrans (Z_M a b)))
 
 theorem quo_le_self' {A B : PTm n} (hB : Γ ⊢[PRAAx] B ≐ succ (pred B)) : Γ ⊢[PRAAx] le (quo A B) A :=
   Division.quo_le_self hB
@@ -267,7 +265,7 @@ theorem cf_le {a b j : PTm n} (hj : Γ ⊢[PRAAx] lt j (M a b)) : Γ ⊢[PRAAx] 
 theorem EB_lt_EA {a b j : PTm n} (hj : Γ ⊢[PRAAx] lt j (M a b)) (h1 : Γ ⊢[PRAAx] j ≐ succ (pred j)) :
     Γ ⊢[PRAAx] lt (EB j a b) (EA j a b) := by
   have hj' : Γ ⊢[PRAAx] lt (pred j) (M a b) := by ipra_le! with [h1, hj]
-  have hrem := rem_lt' (EB_pos hj') (EA (pred j) a b)
+  have hrem := (div_mod_at (x := EA (pred j) a b) (EB_pos hj')).andE₂
   ipra_le! with [(congrEB_j h1).eqTrans (EB_succ _ a b), (congrEA_j h1).eqTrans (EA_succ _ a b), hrem]
 
 /-- `B ≤ A` with `B ≥ 1` gives `⌊A/B⌋ ≥ 1`. -/
@@ -283,14 +281,13 @@ theorem cf_pos {a b j : PTm n} (hj : Γ ⊢[PRAAx] lt j (M a b)) (h1 : Γ ⊢[PR
 /-- **The last coefficient is at least `2`** when there are at least two coefficients (`m ≥ 2`). -/
 theorem cf_last {a b : PTm n} (h2 : Γ ⊢[PRAAx] le two (M a b)) :
     Γ ⊢[PRAAx] le two (cf (pred (M a b)) a b) := by
-  have eM : Γ ⊢[PRAAx] M a b ≐ succ (pred (M a b)) :=
-    AnalyticNumberTheory.Primes.eq_succ_pred (AnalyticNumberTheory.Smooth.K_eq h2)
+  have eM := Common.pos_of_two_le h2
   have hj : Γ ⊢[PRAAx] lt (pred (M a b)) (M a b) := by ipra_le! with [eM]
   have h1 : Γ ⊢[PRAAx] pred (M a b) ≐ succ (pred (pred (M a b))) := by
-    refine AnalyticNumberTheory.Primes.eq_succ_pred (y := monus (M a b) two) ?_
+    refine Common.pos_of_succ (c := monus (M a b) two) ?_
     ipra_lc natEq (eq_add_of_le h2) - natEq eM
   have lt' := EB_lt_EA hj h1
-  have d := Coprime.eq_of_dvd' (EB_pos hj)
+  have d := factor_of_dvd
     ((EB_succ _ a b).eqSymm.eqTrans ((congrEB_j eM.eqSymm).eqTrans (M_found a b).andE₂))
   refine AnalyticNumberTheory.CoprimeModulus.two_le_of_ne (cf_pos hj h1) ?_
   ipra_enter [hcf] with [d, lt']

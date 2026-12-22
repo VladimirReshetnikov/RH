@@ -30,6 +30,8 @@ open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
+export LeanProofs.IPRA.AnalyticNumberTheory.TotientCorollaries (lcm_pos)
+
 /-! ## The valuation of an lcm -/
 
 theorem pdvd_of_val_pos {p A : PTm n} (hp : Γ ⊢[PRAAx] le two p) (hA : Γ ⊢[PRAAx] A ≐ succ (pred A))
@@ -53,7 +55,7 @@ theorem val_lcm {p m N : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hm : Γ ⊢[PRAAx]
   have hp2 := prime_two hp
   have prod := product_div_gcd (N := N) hm
   have gpos := gcd_pos (B := N) hm
-  have lpos := pos_of_eq_mul (Common.pos_mul hm hN) prod
+  have lpos := lcm_pos hm hN
   have total : Γ ⊢[PRAAx] g + val p (lcm m N) ≐ a + b :=
     (ValuationMul.val_mul hp gpos lpos).eqSymm.eqTrans
       ((ValuationMul.val_congr p prod).eqSymm.eqTrans (ValuationMul.val_mul hp hm hN))
@@ -96,25 +98,10 @@ theorem pos_of_lt_zero {X : PTm n} (h : Γ ⊢[PRAAx] lt zero X) : Γ ⊢[PRAAx]
 theorem lt_zero_of_pos {X : PTm n} (h : Γ ⊢[PRAAx] X ≐ succ (pred X)) : Γ ⊢[PRAAx] lt zero X :=
   Common.one_le_of_pos h
 
-/-- `lcm(m, N) ≥ 1` for `m, N ≥ 1`. -/
-theorem lcm_pos {m N : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (hN : Γ ⊢[PRAAx] N ≐ succ (pred N)) :
-    Γ ⊢[PRAAx] lcm m N ≐ succ (pred (lcm m N)) :=
-  pos_of_eq_mul (Common.pos_mul hm hN) (product_div_gcd hm)
-
-private abbrev posF : Fm PTm 1 := lt zero (lcmu (var 0))
-
-private theorem pos₀ : ([] : List (Fm PTm 1)) ⊢[PRAAx] posF := by
-  refine ind _ trivial ?_ ?_
-  · ipra_ind_simp [posF, subst_lt, subst_ap2]
-    exact lt_congr (.eqRefl _) lcmu_zero.eqSymm (le_refl _)
-  · ipra_ind_simp [posF, subst_lt, subst_ap2]
-    exact lt_congr (.eqRefl _) (lcmu_succ _).eqSymm
-      (lt_zero_of_pos (lcm_pos (pos_of_lt_zero Prf.hyp0) (Common.succ_pos _)))
-
 theorem lcmu_pos (N : PTm n) : Γ ⊢[PRAAx] lcmu N ≐ succ (pred (lcmu N)) := by
-  have i := inst (Γ := Γ) pos₀ (![N] : Fin 1 → PTm n)
-  simp only [posF, subst_lt, subst_ap2, Syn.subst_var, Matrix.cons_val_zero, ConciseIPRA.PTm.subst_zero] at i
-  exact pos_of_lt_zero i
+  ipra_qfind_at N with (lcmu (var 0) ≐ succ (pred (lcmu (var 0)))) [lcmu, subst_ap2]
+  · exact Common.pos_of_succ lcmu_zero
+  · exact Common.pos_of_succ ((lcmu_succ _).eqTrans (lcm_pos Prf.hyp0 (Common.succ_pos _)))
 
 /-! ## The valuation step -/
 

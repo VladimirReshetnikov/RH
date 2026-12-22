@@ -17,8 +17,6 @@ Packet: `analytic-number-theory/von_mangoldt_totient_ipra_2026-11-15`:
 namespace LeanProofs.IPRA.AnalyticNumberTheory.TotientCorollaries
 
 open_ipra exports
-open LeanProofs.IPRA.Combinatorics.Binomial (pos_mul)
-open LeanProofs.IPRA.Combinatorics.BinomialIdentities (mul_cancel)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi totBody inst2_tot quo_eq pred_lt)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiDouble (phi_two two_pos')
@@ -29,36 +27,55 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 abbrev lcm (m N : PTm n) : PTm n := quo (m * N) (gcd m N)
 
+/-- The gcd times the lcm recovers the product even at zero. -/
+theorem product_div_gcd_all (m N : PTm n) : Γ ⊢[PRAAx] m * N ≐ gcd m N * lcm m N :=
+  factor_of_dvd (dvd_mul_all N (Gcd.gcd_dvd_all m N).andE₁)
+
 /-- Multiplying the exact LCM quotient by the gcd recovers the product. -/
 theorem product_div_gcd {m N : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) :
-    Γ ⊢[PRAAx] m * N ≐ gcd m N * lcm m N := by
-  have hd := gcd_pos (B := N) hm
-  exact eq_of_dvd' hd (dvd_mul' hd N (gcd_dvd' (b := N) hm).andE₁)
+    Γ ⊢[PRAAx] m * N ≐ gcd m N * lcm m N :=
+  let _ := hm
+  product_div_gcd_all m N
+
+/-- `lcm(m, N) ≥ 1` for `m, N ≥ 1`. -/
+theorem lcm_pos {m N : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (hN : Γ ⊢[PRAAx] N ≐ succ (pred N)) :
+    Γ ⊢[PRAAx] lcm m N ≐ succ (pred (lcm m N)) :=
+  pos_of_eq_mul (Common.pos_mul hm hN) (product_div_gcd hm)
+
+/-- The two reduced factors and the gcd recover the lcm.
+When the gcd is zero, both input terms and the quotient vanish. -/
+theorem lcm_eq_all (m N : PTm n) :
+    Γ ⊢[PRAAx] lcm m N ≐ gcd m N * (quo m (gcd m N) * quo N (gcd m N)) := by
+  refine .orE (zero_or_succ (gcd m N)) ?_ ?_
+  · exact ((congrAp2 quoF (mul_eq_zero_of_left (gcd_eq_zero Prf.hyp0)) (.eqRefl _)).eqTrans
+      (quo_zero _)).eqTrans (mul_eq_zero_of_left Prf.hyp0).eqSymm
+  · have d := Gcd.gcd_dvd_all (Γ := Γ) m N
+    exact Division.quo_eq_mul Prf.hyp0
+      ((congrMul (factor_of_dvd d.andE₁.wk) (factor_of_dvd d.andE₂.wk)).eqTrans (by ipra_ring))
+
+/-- `lcm(m, n) = d (m/d)(n/d)` with `d = gcd(m, n)`. -/
+theorem lcm_eq {m N : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (hN : Γ ⊢[PRAAx] N ≐ succ (pred N)) :
+    Γ ⊢[PRAAx] lcm m N ≐ gcd m N * (quo m (gcd m N) * quo N (gcd m N)) :=
+  let _ := hm
+  let _ := hN
+  lcm_eq_all m N
 
 section GL
 
 variable {m N : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (hN : Γ ⊢[PRAAx] N ≐ succ (pred N))
 include hm hN
 
-/-- `lcm(m, n) = d (m/d)(n/d)` with `d = gcd(m, n)`. -/
-theorem lcm_eq : Γ ⊢[PRAAx] lcm m N ≐ gcd m N * (quo m (gcd m N) * quo N (gcd m N)) := by
-  have hd := gcd_pos (B := N) hm
-  have div := gcd_dvd' (b := N) hm
-  refine mul_cancel hd ((product_div_gcd (N := N) hm).eqSymm.eqTrans
-    ((congrMul (eq_of_dvd' hd div.andE₁) (eq_of_dvd' hd div.andE₂)).eqTrans ?_))
-  ipra_ring
-
 /-- `φ(gcd) φ(lcm) = φ(m) φ(n)`. -/
 theorem gcd_lcm_at : Γ ⊢[PRAAx] phi (gcd m N) * phi (lcm m N) ≐ phi m * phi N := by
   have hd := gcd_pos (B := N) hm
   have prod := product_div_gcd (N := N) hm
-  have hLp := pos_of_eq_mul (pos_mul hm hN) prod
+  have hLp := lcm_pos hm hN
   have hdL : Γ ⊢[PRAAx] dvd (gcd m N) (pw (lcm m N) one) :=
-    dvd_congr (pw_one _).eqSymm (dvd_of_eq' hd (lcm_eq hm hN))
+    dvd_congr (pw_one _).eqSymm (dvd_of_multiple (lcm_eq_all m N))
   have hmn := prod.eqTrans (mul_comm _ _)
   have hφ := (congrAp2 (sumF totBody) hmn hmn).eqTrans (PhiPower.phi_mul_pow_at hLp hd hdL)
   have hg := GeneralMul.general_mul_at hm hN
-  refine mul_cancel hd (Prf.eqTrans ?_ ((congrMul hφ.eqSymm (.eqRefl _)).eqTrans (hg.eqTrans (mul_comm _ _))))
+  refine mul_eq_cancel_at hd (Prf.eqTrans ?_ ((congrMul hφ.eqSymm (.eqRefl _)).eqTrans (hg.eqTrans (mul_comm _ _))))
   exact (congrMul (.eqRefl _) (mul_comm _ _)).eqTrans (mul_assoc _ _ _).eqSymm
 
 end GL

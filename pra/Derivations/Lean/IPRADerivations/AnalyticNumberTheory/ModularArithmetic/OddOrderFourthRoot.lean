@@ -1,6 +1,4 @@
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.TeichmullerPrecision
-import IPRADerivations.DiophantineNumberTheory.ModularCertificate
-import IPRADerivations.Foundations.CrtCoprime
 
 /-! # Fourth roots of elements of odd order, and lifting a unit congruence
 
@@ -20,7 +18,6 @@ set_option maxHeartbeats 1000000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.ModularArithmetic
 
 open_ipra
-open LeanProofs.IPRA.DiophantineNumberTheory.ModularCertificate (rem_mul_congr2)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -42,7 +39,7 @@ theorem fourth_root_of_odd_order (X P h g : PTm n) (hP : Γ ⊢[PRAAx] P ≐ suc
   have e3 : Γ ⊢[PRAAx] pw X (h * (h + two) + one) ≐ pw (pw X h) (h + two) * X :=
     (pw_add X _ one).eqTrans (congrMul (pw_pow X h (h + two)).eqSymm (pw_one X))
   have e4 : Γ ⊢[PRAAx] rem (pw (pw X h) (h + two) * X) P ≐ rem (one * X) P :=
-    rem_mul_congr2 hP ((Order.pw_rem_congr hP unit (h + two)).eqTrans
+    Division.rem_mul_congr_all ((Order.pw_rem_congr hP unit (h + two)).eqTrans
       (congrAp2 remF (Order.pw_one_base _) (.eqRefl P))) (.eqRefl (rem X P))
   exact (congrAp2 remF (e1.eqTrans ((congrAp2 powF e2 (.eqRefl X)).eqTrans e3)) (.eqRefl P)).eqTrans
     (e4.eqTrans (congrAp2 remF (one_mul X) (.eqRefl P)))
@@ -60,13 +57,9 @@ theorem teichmuller_lift_one (p K X m : PTm n) (hp : Γ ⊢[PRAAx] le two p)
 /-- A congruence modulo `p^N` holds modulo `p^M` for `M ≤ N`. -/
 theorem congruence_at_lower_power (p M N a b : PTm n) (hp : Γ ⊢[PRAAx] le two p)
     (hMN : Γ ⊢[PRAAx] le M N) (h : Γ ⊢[PRAAx] rem a (pw p N) ≐ rem b (pw p N)) :
-    Γ ⊢[PRAAx] rem a (pw p M) ≐ rem b (pw p M) := by
-  have hp1 := Common.pos_of_two_le hp
-  have hM := Common.pos_of_one_le (pw_one_le (le_trans Common.one_le_two hp) M)
-  have hN := Common.pos_of_one_le (pw_one_le (le_trans Common.one_le_two hp) N)
-  have dv := Combinatorics.LegendreFact.pw_dvd_pw hp1 hMN
-  exact (Foundations.CrtCoprime.remdvd hM hN dv).eqSymm.eqTrans
-    ((congrAp2 remF h (.eqRefl _)).eqTrans (Foundations.CrtCoprime.remdvd hM hN dv))
+    Γ ⊢[PRAAx] rem a (pw p M) ≐ rem b (pw p M) :=
+  let _ := hp
+  rem_congr_of_dvd (Common.pw_dvd_of_le p hMN) h
 
 #print axioms fourth_root_of_odd_order
 #print axioms teichmuller_lift_one

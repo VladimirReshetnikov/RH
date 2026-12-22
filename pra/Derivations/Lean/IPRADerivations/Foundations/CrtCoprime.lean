@@ -1,5 +1,6 @@
-import IPRADerivations.Foundations.MixedRadix
-import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mobius.MobiusInversion
+import IPRADerivations.Foundations.ChineseRemainder
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.ProdLemmas
 import IPRADerivations.Core.Reindex
 
 /-!
@@ -32,7 +33,6 @@ The general compatible system and the uniqueness of the representative are not d
 namespace LeanProofs.IPRA.Foundations.CrtCoprime
 
 open_ipra exports
-open LeanProofs.IPRA.Combinatorics.LegendreDigits (dm)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -65,7 +65,7 @@ theorem w_at (i x y : PTm n) :
   have ey := snd_pair (Γ := Γ) x y
   have em : Γ ⊢[PRAAx] succ (inst2 mB i (sndT (pairT x y))) ≐ succ (inst2 mB i y) :=
     congrSucc (congrInst2 mB (.eqRefl _) ey)
-  exact congrMonus (.eqRefl _) (AnalyticNumberTheory.Euler.congrEqb
+  exact congrMonus (.eqRefl _) (Common.congrEqb
     (congrAp2 remF (fst_pair _ _) em) (congrAp2 remF (congrInst2 aB (.eqRefl _) ey) em))
 
 /-- `V x K y = ∑_{i<K} [x ≢ a_i (mod m_i)]`. -/
@@ -108,19 +108,23 @@ theorem m_dvd {i K y : PTm n} (hi : Γ ⊢[PRAAx] lt i K) : Γ ⊢[PRAAx] dvd (i
   dvd_prod_at (mS mB) (x := y) hi
 
 theorem L_succ (K y : PTm n) : Γ ⊢[PRAAx] L mB (succ K) y ≐ L mB K y * inst2 (mS mB) K y :=
-  Foundations.MixedRadix.prod_succ' (mS mB) K y
+  prod_succ' (mS mB) K y
 
 end System
 
 /-- `(x mod M) mod d = x mod d` for `d ∣ M`, `d, M ≥ 1`. -/
 theorem remdvd {d M x : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (hM : Γ ⊢[PRAAx] M ≐ succ (pred M))
     (h : Γ ⊢[PRAAx] dvd d M) : Γ ⊢[PRAAx] rem (rem x M) d ≐ rem x d :=
-  Division.rem_rem_of_mul hd hM (eq_of_dvd' hd h)
+  let _ := hd
+  let _ := hM
+  rem_rem_of_dvd h
 
 /-- `x ≡ X (mod M)` and `d ∣ M` give `x ≡ X (mod d)`. -/
 theorem rem_down {d M x X : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (hM : Γ ⊢[PRAAx] M ≐ succ (pred M))
     (h : Γ ⊢[PRAAx] dvd d M) (hx : Γ ⊢[PRAAx] rem x M ≐ rem X M) : Γ ⊢[PRAAx] rem x d ≐ rem X d :=
-  (remdvd hd hM h).eqSymm.eqTrans ((congrAp2 remF hx (.eqRefl _)).eqTrans (remdvd hd hM h))
+  let _ := hd
+  let _ := hM
+  rem_congr_of_dvd h hx
 
 alias left_zero := Common.add_eq_zero_left
 
@@ -134,11 +138,10 @@ variable (mB aB : PTm 2)
 `x ≡ X (mod L K)`. -/
 theorem term_eq {x X K y i : PTm n} (hi : Γ ⊢[PRAAx] lt i K) (hx : Γ ⊢[PRAAx] rem x (L mB K y) ≐ rem X (L mB K y)) :
     Γ ⊢[PRAAx] inst2 (wB mB aB) i (pairT (rem x (L mB (succ K) y)) y) ≐ inst2 (wB mB aB) i (pairT X y) := by
-  have hmi := m_pos (Γ := Γ) mB i y
-  have e := (remdvd (x := x) hmi (L_pos mB (succ K) y) (m_dvd mB (y := y) (le_trans hi (le_succ_self _)))).eqTrans
-    (rem_down hmi (L_pos mB K y) (m_dvd mB (y := y) hi) hx)
+  have e := (rem_rem_of_dvd (x := x) (m_dvd mB (y := y) (le_trans hi (le_succ_self _)))).eqTrans
+    (rem_congr_of_dvd (m_dvd mB (y := y) hi) hx)
   rw [mS_at] at e
-  exact (w_at mB aB i _ y).eqTrans ((congrMonus (.eqRefl _) (AnalyticNumberTheory.Euler.congrEqb e (.eqRefl _))).eqTrans
+  exact (w_at mB aB i _ y).eqTrans ((congrMonus (.eqRefl _) (Common.congrEqb e (.eqRefl _))).eqTrans
     (w_at mB aB i X y).eqSymm)
 
 /-- A vanishing violation count certifies each congruence in the prefix. -/
@@ -146,13 +149,13 @@ theorem solution_at {x K y i : PTm n} (hV : Γ ⊢[PRAAx] V mB aB x K y ≐ zero
     (hi : Γ ⊢[PRAAx] lt i K) :
     Γ ⊢[PRAAx] rem x (inst2 (mS mB) i y) ≐ rem (inst2 aB i y) (inst2 (mS mB) i y) := by
   rw [mS_at]
-  exact eq_of_viol ((w_at mB aB i x y).eqSymm.eqTrans (sum_zero_elim (wB mB aB) hV hi))
+  exact Common.eq_of_eqb_compl_zero ((w_at mB aB i x y).eqSymm.eqTrans (sum_zero_elim (wB mB aB) hV hi))
 
 private theorem zero_violation {x y i : PTm n}
     (h : Γ ⊢[PRAAx] rem x (inst2 (mS mB) i y) ≐ rem (inst2 aB i y) (inst2 (mS mB) i y)) :
     Γ ⊢[PRAAx] inst2 (wB mB aB) i (pairT x y) ≐ zero := by
   rw [mS_at] at h
-  exact (w_at mB aB i x y).eqTrans (viol_of_eq h)
+  exact (w_at mB aB i x y).eqTrans (Common.eqb_compl_zero_of_eq h)
 
 /-- The bounded search finds a solution whenever a witness lies below its bound. -/
 theorem search_solution_of_witness {z K y M : PTm n}
@@ -175,17 +178,15 @@ theorem found_with_bound (B : PR 2)
       lt (Search.mu (fB mB aB) (ap2 B (succ K) y) (pairT (succ K) y)) (ap2 B (succ K) y) := by
   let z := rem x (ap2 B (succ K) y)
   have hprefix : Γ ⊢[PRAAx] V mB aB z K y ≐ zero := by
-    refine sum_zero_of_bounded (wB mB aB) (pairT z y) K (.allI (.impI ?_))
-    have hmi := m_pos (Γ := lt (var 0) (Syn.shift K) :: Γ.map Fm.shift) mB (var 0) (Syn.shift y)
-    simpa [z, Syn.shift] using zero_violation mB aB
-      ((remdvd (x := Syn.shift x) hmi (positive (succ (Syn.shift K)) (Syn.shift y)) (divides (le_trans Prf.hyp0 (le_succ_self (Syn.shift K))))).eqTrans
-        ((rem_down hmi (positive (Syn.shift K) (Syn.shift y)) (divides Prf.hyp0)
-          (by simpa [Fm.shift, Syn.shift] using hx1.shift : Γ.map Fm.shift ⊢[PRAAx] _).wk).eqTrans
-          (solution_at mB aB (by simpa [Fm.shift, Syn.shift] using hV.shift : Γ.map Fm.shift ⊢[PRAAx] _).wk Prf.hyp0)))
+    refine sum_zero_of_bounded (wB mB aB) (pairT z y) K ?_
+    ipra_enter [hi] with [hx1, hV] using [z, V]
+    exact zero_violation mB aB
+      ((rem_rem_of_dvd (divides (le_trans hi (le_succ_self _)))).eqTrans
+        ((rem_congr_of_dvd (divides hi) hx1).eqTrans (solution_at mB aB hV hi)))
   exact search_solution_of_witness mB aB
     ((sum_succ' (wB mB aB) K (pairT z y)).eqTrans ((congrAdd hprefix
-      (zero_violation mB aB ((remdvd (m_pos mB K y) (positive (succ K) y) (divides (le_refl (succ K)))).eqTrans hx2))).eqTrans (add_zero zero)))
-    (rem_lt' (positive (succ K) y) x)
+      (zero_violation mB aB ((rem_rem_of_dvd (divides (y := y) (le_refl (succ K)))).eqTrans hx2))).eqTrans (add_zero zero)))
+    (div_mod_at (x := x) (positive (succ K) y)).andE₂
 
 /-- Merge a compatible congruence and find an extended solution below the next search bound. -/
 theorem extend_with_bound (B : PR 2)
@@ -211,7 +212,7 @@ theorem found {x K y : PTm n} (hx1 : Γ ⊢[PRAAx] rem x (L mB K y) ≐ rem (X m
     Γ ⊢[PRAAx] (V mB aB (X mB aB (succ K) y) (succ K) y ≐ zero) ⋏ lt (X mB aB (succ K) y) (L mB (succ K) y) :=
   found_with_bound mB aB (prodF (mS mB)) (fun j y => L_pos mB j y) (fun hi => m_dvd mB hi) hx1 hx2 hV
 
-alias rem_one' := LeanProofs.IPRA.AnalyticNumberTheory.Euler.rem_one
+theorem rem_one' (z : PTm n) : Γ ⊢[PRAAx] rem z one ≐ zero := dvd_of_multiple (one_mul z).eqSymm
 
 /-- The induction step. -/
 theorem step {K y : PTm n}
@@ -221,7 +222,7 @@ theorem step {K y : PTm n}
   have hs : Γ ⊢[PRAAx] H mB K y + inst2 (hB mB) K y ≐ zero := (sum_succ' (hB mB) K y).eqSymm.eqTrans hH
   have g0 := right_zero hs
   rw [inst2_h] at g0
-  have gL : Γ ⊢[PRAAx] gcd (L mB K y) (inst2 (mS mB) K y) ≐ one := gcd_comm_one (L_pos (Γ := Γ) mB K y) (eq_of_viol g0)
+  have gL : Γ ⊢[PRAAx] gcd (L mB K y) (inst2 (mS mB) K y) ≐ one := Gcd.coprime_symm (Common.eq_of_eqb_compl_zero g0)
   exact extend_with_bound mB aB (prodF (mS mB)) (fun j y => L_pos mB j y) (fun hi => m_dvd mB hi)
     (Prf.impE ih (left_zero hs)).andE₁
     ((congrAp2 remF (.eqRefl _) gL).eqTrans ((rem_one' _).eqTrans ((rem_one' _).eqSymm.eqTrans (congrAp2 remF (.eqRefl _) gL.eqSymm))))

@@ -33,10 +33,8 @@ open LeanProofs.IPRA.Foundations.SequenceComposition
   (length subst_length flatten flatMap fold subst_fold flattenedPrefix flatten_lookup identityInner
     identity_block identity_prefix)
 open LeanProofs.IPRA.Foundations.RealizerComposition (flat_offset_bound)
-open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_of_eq' dvd_trans' dvd_le')
-open LeanProofs.IPRA.AnalyticNumberTheory.TotientCorollaries (lcm)
-open LeanProofs.IPRA.AnalyticNumberTheory.LcmUpto (lcm_pos)
-open LeanProofs.IPRA.Foundations.CrtLcm (Lc Lc_pos m_dvd_Lc Lc_cong dvd_lcm_left dvd_lcm_right lcm_dvd_of)
+open LeanProofs.IPRA.AnalyticNumberTheory.TotientCorollaries (lcm lcm_pos)
+open LeanProofs.IPRA.Foundations.CrtLcm (Lc Lc_pos m_dvd_Lc Lc_cong lcm_factors lcm_dvd_of_all)
 open LeanProofs.IPRA.Foundations.CrtCoprime (mS mS_at)
 open RationalIntegerNormalization (positive_form)
 open RationalSupMetric (denominatorOf subst_denominatorOf)
@@ -109,8 +107,8 @@ private theorem entries_have_den_at (P E k : PTm n) (h : Γ ⊢[PRAAx] entriesHa
 private theorem product_entries_have_den (P : PTm n) : Γ ⊢[PRAAx] entriesHaveDen P (length P) (denominator P) := by
   unfold entriesHaveDen
   ipra_enter [hk]
-  exact .andI (dvd_of_eq' (positive_form (denominator_positive _)) (cofactor_clears .real _ (var 0) hk).eqSymm)
-    (dvd_of_eq' (positive_form (denominator_positive _)) (cofactor_clears .imag _ (var 0) hk).eqSymm)
+  exact .andI (dvd_of_multiple (cofactor_clears .real _ (var 0) hk).eqSymm)
+    (dvd_of_multiple (cofactor_clears .imag _ (var 0) hk).eqSymm)
 
 private theorem flattened_cell_has_den (A i j E : PTm n)
     (hi : Γ ⊢[PRAAx] lt i (length A)) (hj : Γ ⊢[PRAAx] lt j (length (entry A i)))
@@ -174,12 +172,9 @@ private theorem lcm_entries_have_den (P : PTm n) : Γ ⊢[PRAAx] entriesHaveDen 
   unfold entriesHaveDen
   ipra_enter [hk]
   let P' := subst (fun i => var i.succ) P
-  let q := entry P' (var 0)
   have lcmDivides := dvd_congr_left (point_lcm_at P' (var 0)) (m_dvd_Lc pointDenPred hk)
-  exact .andI (dvd_trans' (positive_form (denominator_positive _)) (point_lcm_positive q)
-      (dvd_lcm_left (positive_form (denominator_positive _)) (positive_form (denominator_positive _))) lcmDivides)
-    (dvd_trans' (positive_form (denominator_positive _)) (point_lcm_positive q)
-      (dvd_lcm_right (positive_form (denominator_positive _)) (positive_form (denominator_positive _))) lcmDivides)
+  exact .andI (dvd_trans_all (dvd_of_multiple (lcm_factors _ _).andE₁) lcmDivides)
+    (dvd_trans_all (dvd_of_multiple (lcm_factors _ _).andE₂) lcmDivides)
 
 /-- The lcm clears every cell of the original shaped table. -/
 theorem table_cells_have_lcm_den (A M N : PTm n) (hA : Γ ⊢[PRAAx] shape A M N) :
@@ -191,7 +186,7 @@ private theorem list_lcm_den_dvd (P E : PTm n) (h : Γ ⊢[PRAAx] entriesHaveDen
   refine (Lc_cong pointDenPred (x := E) (z := zero) (K := length P) (y := P) ?_).eqTrans (rem_zero _)
   ipra_enter [hk] with [h]
   have den := entries_have_den_at _ _ (var 0) h hk
-  have hq := lcm_dvd_of (positive_form (denominator_positive _)) (positive_form (denominator_positive _)) den.andE₁ den.andE₂
+  have hq := lcm_dvd_of_all den.andE₁ den.andE₂
   exact (dvd_congr_left (point_lcm_at _ (var 0)).eqSymm hq).eqTrans (rem_zero _).eqSymm
 
 /-- The computed lcm divides the previously computed product of scalar denominators. -/
@@ -200,7 +195,6 @@ theorem table_lcm_den_dvd_product (A : PTm n) : Γ ⊢[PRAAx] dvd (tableLcmDen A
 
 /-- The lcm gives a denominator no larger than the product receiver's denominator. -/
 theorem table_lcm_den_le_product (A : PTm n) : Γ ⊢[PRAAx] le (tableLcmDen A) (tableCommonDen A) :=
-  dvd_le' (positive_form (table_lcm_den_positive A)) (table_lcm_den_dvd_product A)
-    (positive_form (table_common_den_positive A))
+  dvd_le_of_pos (table_lcm_den_dvd_product A) (positive_form (table_common_den_positive A))
 
 end LeanProofs.IPRA.Analysis.GaussianScalarDeterminantDenominator

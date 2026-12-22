@@ -1,5 +1,6 @@
 import IPRADerivations.Foundations.CrtCoprime
-import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.LcmUpto
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.TotientCorollaries
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.ValuationMul
 
 /-!
 # Least common multiples of finite families
@@ -24,7 +25,7 @@ namespace LeanProofs.IPRA.Foundations.CrtLcm
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val)
 open LeanProofs.IPRA.AnalyticNumberTheory.ValuationMul (val_congr)
-open LeanProofs.IPRA.AnalyticNumberTheory.LcmUpto (lcm_pos)
+open LeanProofs.IPRA.AnalyticNumberTheory.TotientCorollaries (lcm_eq_all lcm_pos)
 open LeanProofs.IPRA.Foundations.CrtCoprime (mS mS_at m_pos)
 
 local notation "lcm" => AnalyticNumberTheory.TotientCorollaries.lcm
@@ -38,15 +39,11 @@ alias mul_one_r := Common.mul_one_right
 /-- Both factorizations use the same gcd. When it vanishes, both inputs vanish. -/
 theorem lcm_factors (A B : PTm n) :
     Γ ⊢[PRAAx] (lcm A B ≐ A * quo B (gcd A B)) ⋏ (lcm A B ≐ B * quo A (gcd A B)) := by
-  refine .orE (zero_or_succ (gcd A B)) ?_ ?_
-  · have hz : ((gcd A B ≐ zero) :: Γ) ⊢[PRAAx] lcm A B ≐ zero :=
-      (congrAp2 quoF (mul_eq_zero_of_left (gcd_eq_zero Prf.hyp0)) (.eqRefl _)).eqTrans (quo_zero _)
-    exact .andI (hz.eqTrans (mul_eq_zero_of_left (gcd_eq_zero Prf.hyp0)).eqSymm)
-      (hz.eqTrans (mul_eq_zero_of_left (Gcd.eq_zero_right Prf.hyp0)).eqSymm)
-  · have d := Gcd.gcd_dvd_all (Γ := Γ) A B
-    exact .andI
-      (Division.quo_eq_mul Prf.hyp0 ((congrMul (.eqRefl A) (factor_of_dvd d.andE₂.wk)).eqTrans (by ipra_ring)))
-      (Division.quo_eq_mul Prf.hyp0 ((congrMul (factor_of_dvd d.andE₁.wk) (.eqRefl B)).eqTrans (by ipra_ring)))
+  have e := lcm_eq_all (Γ := Γ) A B
+  have d := Gcd.gcd_dvd_all (Γ := Γ) A B
+  refine .andI ?_ ?_
+  · ipra_lc natEq e - 𝔞 (quo B (gcd A B)) * natEq (factor_of_dvd d.andE₁)
+  · ipra_lc natEq e - 𝔞 (quo A (gcd A B)) * natEq (factor_of_dvd d.andE₂)
 
 /-- Congruences combine at the least common multiple even if a modulus is zero. -/
 theorem lcm_cong_all {A B x z : PTm n} (h1 : Γ ⊢[PRAAx] rem x A ≐ rem z A)
