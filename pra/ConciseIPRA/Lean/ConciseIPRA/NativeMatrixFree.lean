@@ -24,6 +24,7 @@ transport in formulas, `QE` and the introductions of the kernel.
 namespace LeanProofs.ConciseIPRA
 
 open Syn
+open Reconstructed (RRPrf rrprf_iff_nprf)
 open Tm (zero succ iter)
 
 variable {n m k : ℕ}

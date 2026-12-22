@@ -6,7 +6,7 @@ import ConciseIPRA.NativeBiInterpretation
 This is the module proposed by the package `Research/reversal_core`
 (`formalization/Reversal.lean`), compiled here; `NFm.rho` is renamed `NFm.rev`.
 
-`RPrf` replaces equational transport by crossed transport in an arbitrary
+`Reversal.RPrf` replaces equational transport by crossed transport in an arbitrary
 native template, restricted to sources other than literal `0`. It also
 reverses the result of closure elimination. Reversal exchanges the endpoints
 of a root equation and does not descend under `Q` or `D`.
@@ -51,6 +51,19 @@ theorem rev_subst (A : NFm n) (σ : Fin n → Tm m) :
 
 end NFm
 
+namespace NPrf
+
+/-- Root reversal is already admissible in the old native kernel. -/
+theorem rev {Γ : List (NFm n)} {A : NFm n} (h : NPrf Γ A) : NPrf Γ A.rev := by
+  cases A with
+  | eq s t => exact eqSymm h
+  | Q B => exact h
+  | D B => exact h
+
+end NPrf
+
+namespace Reversal
+
 /-- The crossed calculus, with exactly eight primitive constructors. -/
 inductive RPrf : {n : ℕ} → List (NFm n) → NFm n → Prop
   | hyp {n : ℕ} {Γ : List (NFm n)} {A : NFm n} (h : A ∈ Γ) : RPrf Γ A
@@ -76,17 +89,6 @@ inductive RPrf : {n : ℕ} → List (NFm n) → NFm n → Prop
       (h : RPrf (NFm.eq s₁ s₂ :: Γ.map NFm.shift)
         ((NFm.eq s₁ s₂).subst (repl (succ (var 0))))) :
       RPrf Γ (.Q (.eq s₁ s₂))
-
-namespace NPrf
-
-/-- Root reversal is already admissible in the old native kernel. -/
-theorem rev {Γ : List (NFm n)} {A : NFm n} (h : NPrf Γ A) : NPrf Γ A.rev := by
-  cases A with
-  | eq s t => exact eqSymm h
-  | Q B => exact h
-  | D B => exact h
-
-end NPrf
 
 namespace RPrf
 
@@ -209,6 +211,10 @@ theorem qE {B : NFm (n + 1)} (t : Tm n)
 
 end RPrf
 
+end Reversal
+
+open Reversal
+
 theorem NPrf.toRPrf {Γ : List (NFm n)} {A : NFm n} (h : NPrf Γ A) : RPrf Γ A := by
   induction h with
   | hyp h => exact .hyp h
@@ -223,7 +229,7 @@ theorem NPrf.toRPrf {Γ : List (NFm n)} {A : NFm n} (h : NPrf Γ A) : RPrf Γ A 
   | qIInd s t _ ih => exact .qIInd s t ih
 
 /-- Identity-language equivalence over arbitrary retained contexts. -/
-theorem rprf_iff_nprf {Γ : List (NFm n)} {A : NFm n} : RPrf Γ A ↔ NPrf Γ A :=
+theorem Reversal.rprf_iff_nprf {Γ : List (NFm n)} {A : NFm n} : RPrf Γ A ↔ NPrf Γ A :=
   ⟨RPrf.toNPrf, NPrf.toRPrf⟩
 
 /-- The inherited native interpretation remains faithful. -/

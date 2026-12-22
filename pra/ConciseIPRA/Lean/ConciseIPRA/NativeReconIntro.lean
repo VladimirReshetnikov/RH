@@ -166,6 +166,8 @@ other variables after `x`, `y`, `z`. -/
 def tauC : Fin (n + 2) → Tm (n + 3) :=
   Fin.cases (Syn.var (Fin.succ 0)) (Fin.cases (Syn.var 0) fun i => Syn.var i.succ.succ.succ)
 
+namespace Reconstructed
+
 /-- `W_r`: the kernel with the introduction reconstructed from the conclusion of its
 premise, in the mode of progress (`dIrP`, witness `0`, literal equations) and of cases
 (`dIrC`). -/
@@ -190,6 +192,10 @@ inductive RPrf : {n : ℕ} → List (NFm n) → NFm n → Prop
       (hC : NFm.abs (Syn.shift (Syn.shift w)) (NFm.abs (succ (Syn.var 0)) C) = B.subst tauC)
       (h : RPrf ((B.subst (up (inst w))).subst (repl zero) :: Γ.map NFm.shift) C) :
       RPrf Γ (.D B)
+
+end Reconstructed
+
+open Reconstructed
 
 variable {Γ : List (NFm n)} {A : NFm n}
 
@@ -217,7 +223,7 @@ theorem NFm.recon_cases {C : NFm (n + 1)} (B : NFm (n + 2)) (w : Tm n)
 
 /-- **Soundness**: every instance of the reconstructed introduction is an instance of
 the single introduction. -/
-theorem RPrf.toNPrf (h : RPrf Γ A) : NPrf Γ A := by
+theorem Reconstructed.RPrf.toNPrf (h : RPrf Γ A) : NPrf Γ A := by
   induction h with
   | hyp h => exact .hyp h
   | iterZero a h => exact .iterZero a h
@@ -311,7 +317,7 @@ theorem NFm.abs2_rn (C : NFm (n + 1)) (w : Tm n) {ξ : Fin n → Fin m}
     Tm.shift_eq_ren, Tm.ren_ren, Tm.ren_ren, Tm.ren_ren, Tm.ren_ren]
   rfl
 
-namespace RPrf
+namespace Reconstructed.RPrf
 
 theorem hyp0 : RPrf (A :: Γ) A := .hyp List.mem_cons_self
 
@@ -409,7 +415,7 @@ theorem cut (h : RPrf Γ A) : ∀ {Δ : List (NFm n)}, (∀ B ∈ Γ, RPrf Δ B)
   | dIrP a b hC _ ih => exact .dIrP a b hC (ih (cutLift hΔ _))
   | dIrC B w hm hC _ ih => exact .dIrC B w hm hC (ih (cutLift hΔ _))
 
-end RPrf
+end Reconstructed.RPrf
 
 /-! ### Completeness, generically over the class `RKernel` -/
 
@@ -612,6 +618,8 @@ theorem ofNPrf (h : NPrf Γ A) : P Γ A := by
 
 end RKernel
 
+namespace Reconstructed
+
 theorem RPrf.trEq (a b : Tm (n + 1)) {s t : Tm n} (h₁ : RPrf Γ (.eq s t))
     (h₂ : RPrf Γ (.eq (Syn.subst (inst s) a) (Syn.subst (inst s) b))) :
     RPrf Γ (.eq (Syn.subst (inst t) a) (Syn.subst (inst t) b)) :=
@@ -627,8 +635,6 @@ instance : RKernel @RPrf :=
 /-- **The reconstructed introduction** (`wit:thm:recon`): `W_r` and the kernel derive the
 same sequents. -/
 theorem rprf_iff_nprf : RPrf Γ A ↔ NPrf Γ A := ⟨RPrf.toNPrf, RKernel.ofNPrf⟩
-
-
 
 /-! ### Both matrices reconstructed: `W_rr` -/
 
@@ -801,5 +807,7 @@ instance : RKernel @RRPrf :=
 /-- **Both matrices reconstructed** (`wit:q:recon`): `W_r` with elimination by abstraction
 in place of `QE` is still equivalent to the kernel. -/
 theorem rrprf_iff_nprf : RRPrf Γ A ↔ NPrf Γ A := ⟨RRPrf.toNPrf, RKernel.ofNPrf⟩
+
+end Reconstructed
 
 end LeanProofs.ConciseIPRA
