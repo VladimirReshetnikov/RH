@@ -2827,6 +2827,7 @@ import IPRADerivations.Foundations.Table
 import IPRADerivations.Foundations.TableEntries
 import IPRADerivations.Foundations.TwoPrecisionDescent
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianIntegerCells
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianKroneckerProduct
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianKroneckerOperations
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianMatrixQuotient
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianMatrixTransport

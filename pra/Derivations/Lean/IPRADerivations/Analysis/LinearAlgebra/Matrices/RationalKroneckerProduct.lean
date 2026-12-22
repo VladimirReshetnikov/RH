@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMetricTraceInequalities
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalBlockMatrices
-import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.GaussianRationalBlockSums
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianKroneckerProduct
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalDeterminantPrimeIntegral
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalDeterminantGramMatrix
 import IPRADerivations.Analysis.RationalArithmetic.Powers.RationalScalarPowerGaussianEmbedding
@@ -54,13 +54,12 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalFiberVandermonde (table subst_table table_lookup)
 open GaussianRationalRowIndependence (transpose subst_transpose transpose_lookup)
-open RationalRowSpanGaussianEmbedding (matrix subst_matrix)
-open GaussianRationalMatrixFiniteSums
-  (subst_scalarDot scalarBody scalarData subst_scalarData scalar_body_at)
+open RationalRowSpanGaussianEmbedding (matrix subst_matrix matrix_lookup)
+open GaussianKroneckerProduct (isKron isKronRow subst_isKron isKron_at rightMap_of_isKron)
+open GaussianRationalRightMapRank (subst_rightMap)
 open GaussianRationalHorner (qmul subst_qmul)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianReciprocalHorner (qmul_associative)
 open GaussianRationalFiniteSum (sum subst_sum sum_index_congr multiplyBody sum_multiply)
 open GaussianRationalBlockSums (blockBody blockTotal block_body_at sum_blocks)
 open RationalGaussianRealPart (embedBody embed_sum)
@@ -80,7 +79,7 @@ open RationalElementaryMatrices (matMul_copy_row matMul_copy_col)
 open RationalMatrixAlgebra
   (isEq subst_isEq condVal subst_condVal isEq_of_eq isEq_of_ne condVal_one condVal_zero condVal_congr
    isEq_congr cell_congr identityMat subst_identityMat identityMat_diag identityMat_off matEq matEq_intro
-   matEq_at matEq_refl matEq_symm matEq_trans subst_matEq matMul subst_matMul matMul_cell_embedding
+   matEq_at matEq_refl matEq_symm matEq_trans subst_matEq matMul subst_matMul matMul_cell_rightMap
    matMul_congr_left matMul_congr_right matMul_id_left matMul_id_right determinant_congr
    determinant_congr_matEq determinant_matMul determinant_identityMat determinant_conj_inv
    unimodular subst_unimodular integralRect subst_integralRect integralRect_intro integralRect_at
@@ -119,9 +118,8 @@ private theorem eq_of_rationalEq_wellFormed {a b : PTm n}
     ((recode_eq_of_rationalEq h).eqTrans (normalize_fixed_point b hb))
 
 theorem lt_factor_right {r m₁ m₂ : PTm n} (hr : Γ ⊢[PRAAx] lt r (m₁ * m₂)) :
-    Γ ⊢[PRAAx] m₂ ≐ succ (pred m₂) := by
-  refine .orE (zero_or_succ m₂) ?_ Prf.hyp0
-  exact lt_zero_absurd _ (lt_congr (.eqRefl r) (mul_eq_zero_of_right Prf.hyp0) hr.wk)
+    Γ ⊢[PRAAx] m₂ ≐ succ (pred m₂) :=
+  GaussianKroneckerProduct.lt_factor_right hr
 
 theorem lt_factor_left {r m₁ m₂ : PTm n} (hr : Γ ⊢[PRAAx] lt r (m₁ * m₂)) :
     Γ ⊢[PRAAx] m₁ ≐ succ (pred m₁) :=
@@ -134,19 +132,15 @@ private theorem succ_pred_of_lt {x y : PTm n} (h : Γ ⊢[PRAAx] lt x y) :
 theorem kron_lt_mul {i₁ m₁ i₂ m₂ : PTm n}
     (hi₁ : Γ ⊢[PRAAx] lt i₁ m₁) (hi₂ : Γ ⊢[PRAAx] lt i₂ m₂) :
     Γ ⊢[PRAAx] lt (m₂ * i₁ + i₂) (m₁ * m₂) :=
-  lt_congr (congrAdd (mul_comm i₁ m₂) (.eqRefl i₂)) (.eqRefl _) (Order.mul_add_lt_mul hi₁ hi₂)
+  GaussianKroneckerProduct.kron_lt_mul hi₁ hi₂
 
 theorem kron_quo_lt {r m₁ m₂ : PTm n} (hr : Γ ⊢[PRAAx] lt r (m₁ * m₂)) :
     Γ ⊢[PRAAx] lt (quo r m₂) m₁ :=
   Division.quo_lt_of_lt_mul (lt_factor_right hr) (lt_congr (.eqRefl r) (mul_comm m₁ m₂) hr)
 
 theorem qmul_middle_swap (a b c d : PTm n) :
-    Γ ⊢[PRAAx] qmul (qmul a b) (qmul c d) ≐ qmul (qmul a c) (qmul b d) := by
-  have h1 : Γ ⊢[PRAAx] qmul b (qmul c d) ≐ qmul c (qmul b d) :=
-    (qmul_associative b c d).eqSymm.eqTrans
-      ((qmul_congr (qmul_commutative b c) (.eqRefl d)).eqTrans (qmul_associative c b d))
-  exact (qmul_associative a b (qmul c d)).eqTrans
-    ((qmul_congr (.eqRefl a) h1).eqTrans (qmul_associative a c (qmul b d)).eqSymm)
+    Γ ⊢[PRAAx] qmul (qmul a b) (qmul c d) ≐ qmul (qmul a c) (qmul b d) :=
+  GaussianRationalPowerAlgebra.qmul_shuffle a b c d
 
 theorem matMul_congr_matEq {A A' B B' M K N : PTm n}
     (hA : Γ ⊢[PRAAx] matEq A A' M K) (hB : Γ ⊢[PRAAx] matEq B B' K N) :
@@ -191,26 +185,12 @@ theorem matKron_congr {A A' B B' m₁ m₁' n₁ n₁' m₂ m₂' n₂ n₂' : P
     Γ ⊢[PRAAx] matKron A B m₁ n₁ m₂ n₂ ≐ matKron A' B' m₁' n₁' m₂' n₂' := by
   ipra_congr_app matKron [hA, hB, hm₁, hn₁, hm₂, hn₂] using [subst_matKron]
 
-private theorem kronBody_at (A B m₂ n₂ r c : PTm n) :
-    Γ ⊢[PRAAx] inst3 kronBody r c (pairT (pairT A B) (pairT m₂ n₂)) ≐ kronEntry A B m₂ n₂ r c := by
-  have h1 := fst_pair (Γ := Γ) (pairT A B) (pairT m₂ n₂)
-  have h2 := snd_pair (Γ := Γ) (pairT A B) (pairT m₂ n₂)
-  have hA := (congrFst h1).eqTrans (fst_pair A B)
-  have hB := (congrSnd h1).eqTrans (snd_pair A B)
-  have hm₂ := (congrFst h2).eqTrans (fst_pair m₂ n₂)
-  have hn₂ := (congrSnd h2).eqTrans (snd_pair m₂ n₂)
-  simp only [inst3, kronBody, subst_kronEntry, subst_fstT, subst_sndT, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
-  exact multiply_congr
-    (cell_congr hA (congrAp2 quoF (.eqRefl r) hm₂) (congrAp2 quoF (.eqRefl c) hn₂))
-    (cell_congr hB (congrAp2 remF (.eqRefl r) hm₂) (congrAp2 remF (.eqRefl c) hn₂))
-
 theorem matKron_at (A B m₁ n₁ m₂ n₂ r c : PTm n)
     (hr : Γ ⊢[PRAAx] lt r (m₁ * m₂)) (hc : Γ ⊢[PRAAx] lt c (n₁ * n₂)) :
     Γ ⊢[PRAAx] cell (matKron A B m₁ n₁ m₂ n₂) r c ≐
-      multiply (cell A (quo r m₂) (quo c n₂)) (cell B (rem r m₂) (rem c n₂)) :=
-  (table_lookup kronBody (m₁ * m₂) (n₁ * n₂) (pairT (pairT A B) (pairT m₂ n₂)) r c hr hc).eqTrans
-    (kronBody_at A B m₂ n₂ r c)
+      multiply (cell A (quo r m₂) (quo c n₂)) (cell B (rem r m₂) (rem c n₂)) := by
+  change Γ ⊢[PRAAx] cell (matKron A B m₁ n₁ m₂ n₂) r c ≐ kronEntry A B m₂ n₂ r c
+  ipra_table hr hc [kronBody, subst_kronEntry]
 
 theorem matKron_read (A B m₁ n₁ m₂ n₂ i₁ i₂ j₁ j₂ : PTm n)
     (hi₁ : Γ ⊢[PRAAx] lt i₁ m₁) (hi₂ : Γ ⊢[PRAAx] lt i₂ m₂)
@@ -500,229 +480,34 @@ theorem matKron_sub_right (A B₁ B₂ m₁ n₁ m₂ n₂ : PTm n) :
   matEq_trans (matKron_add_right A B₁ (matNeg B₂ m₂ n₂) m₁ n₁ m₂ n₂)
     (matAdd_congr_matEq (matEq_refl _ _ _) (matKron_neg_right A B₂ m₁ n₁ m₂ n₂))
 
+/-- Entrywise Gaussian embedding preserves the four-index Kronecker formula. -/
+theorem matrix_matKron (A B m₁ n₁ m₂ n₂ : PTm n) :
+    Γ ⊢[PRAAx] isKron (matrix (matKron A B m₁ n₁ m₂ n₂) (m₁*m₂) (n₁*n₂))
+      (matrix A m₁ n₁) (matrix B m₂ n₂) m₁ n₁ m₂ n₂ := by
+  unfold isKron isKronRow
+  ipra_enter [hi₁, hi₂, hj₁, hj₂] using [subst_matrix, subst_matKron, subst_cell, subst_qmul]
+  exact ipra_chain [matrix_lookup _ _ _ _ _ (kron_lt_mul hi₁ hi₂) (kron_lt_mul hj₁ hj₂),
+    embed_congr (matKron_read _ _ _ _ _ _ _ _ _ _ hi₁ hi₂ hj₁ hj₂), embed_multiply _ _,
+    ← qmul_congr (matrix_lookup _ _ _ _ _ hi₁ hj₁) (matrix_lookup _ _ _ _ _ hi₂ hj₂)]
+
+/-- Transport the Gaussian mixed-product law back through the entrywise embedding. -/
 theorem matMul_matKron (A₁ B₁ A₂ B₂ m₁ k₁ n₁ m₂ k₂ n₂ : PTm n) :
     Γ ⊢[PRAAx] matEq
       (matMul (matKron A₁ B₁ m₁ k₁ m₂ k₂) (matKron A₂ B₂ k₁ n₁ k₂ n₂) (m₁ * m₂) (k₁ * k₂) (n₁ * n₂))
       (matKron (matMul A₁ A₂ m₁ k₁ n₁) (matMul B₁ B₂ m₂ k₂ n₂) m₁ n₁ m₂ n₂)
       (m₁ * m₂) (n₁ * n₂) := by
-  refine matEq_intro _ _ _ _ ?_
-  simp only [Syn.shift, subst_matMul, subst_matKron, PTm.subst_mul]
-  let A₁₂ := Syn.shift (Syn.shift A₁)
-  let B₁₂ := Syn.shift (Syn.shift B₁)
-  let A₂₂ := Syn.shift (Syn.shift A₂)
-  let B₂₂ := Syn.shift (Syn.shift B₂)
-  let m₁₂ := Syn.shift (Syn.shift m₁)
-  let k₁₂ := Syn.shift (Syn.shift k₁)
-  let n₁₂ := Syn.shift (Syn.shift n₁)
-  let m₂₂ := Syn.shift (Syn.shift m₂)
-  let k₂₂ := Syn.shift (Syn.shift k₂)
-  let n₂₂ := Syn.shift (Syn.shift n₂)
-  let r : PTm (n + 2) := var 1
-  let c : PTm (n + 2) := var 0
-  let Δ := lt c (n₁₂ * n₂₂) :: lt r (m₁₂ * m₂₂) :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hr : Δ ⊢[PRAAx] lt r (m₁₂ * m₂₂) := Prf.hyp1
-  have hc : Δ ⊢[PRAAx] lt c (n₁₂ * n₂₂) := Prf.hyp0
-  let K₁ := matKron A₁₂ B₁₂ m₁₂ k₁₂ m₂₂ k₂₂
-  let K₂ := matKron A₂₂ B₂₂ k₁₂ n₁₂ k₂₂ n₂₂
-  let r₁ := quo r m₂₂
-  let r₂ := rem r m₂₂
-  let c₁ := quo c n₂₂
-  let c₂ := rem c n₂₂
-  have hm₂ := lt_factor_right hr
-  have hn₂ := lt_factor_right hc
-  have hr₁ : Δ ⊢[PRAAx] lt r₁ m₁₂ := kron_quo_lt hr
-  have hc₁ : Δ ⊢[PRAAx] lt c₁ n₁₂ := kron_quo_lt hc
-  have hdr := div_mod_at (x := r) hm₂
-  have hdc := div_mod_at (x := c) hn₂
-  have hr₂ : Δ ⊢[PRAAx] lt r₂ m₂₂ := hdr.andE₂
-  have hc₂ : Δ ⊢[PRAAx] lt c₂ n₂₂ := hdc.andE₂
-  let dataK := scalarData (matrix K₁ (m₁₂ * m₂₂) (k₁₂ * k₂₂)) (matrix K₂ (k₁₂ * k₂₂) (n₁₂ * n₂₂)) r c
-  let dataA := scalarData (matrix A₁₂ m₁₂ k₁₂) (matrix A₂₂ k₁₂ n₁₂) r₁ c₁
-  let dataB := scalarData (matrix B₁₂ m₂₂ k₂₂) (matrix B₂₂ k₂₂ n₂₂) r₂ c₂
-  let SB := sum scalarBody k₂₂ dataB
-  have hL : Δ ⊢[PRAAx] embed (cell (matMul K₁ K₂ (m₁₂ * m₂₂) (k₁₂ * k₂₂) (n₁₂ * n₂₂)) r c) ≐
-      blockTotal scalarBody k₂₂ k₁₂ dataK :=
-    (matMul_cell_embedding K₁ K₂ (m₁₂ * m₂₂) (k₁₂ * k₂₂) (n₁₂ * n₂₂) r c hr hc).eqTrans
-      ((sum_index_congr scalarBody (mul_comm k₁₂ k₂₂) (.eqRefl dataK)).eqTrans
-        (sum_blocks scalarBody k₂₂ k₁₂ dataK))
-  have hR : Δ ⊢[PRAAx] embed (cell (matKron (matMul A₁₂ A₂₂ m₁₂ k₁₂ n₁₂) (matMul B₁₂ B₂₂ m₂₂ k₂₂ n₂₂)
-      m₁₂ n₁₂ m₂₂ n₂₂) r c) ≐ sum (multiplyBody scalarBody) k₁₂ (pairT SB dataA) :=
-    (embed_congr (matKron_at _ _ _ _ _ _ r c hr hc)).eqTrans
-      ((embed_multiply _ _).eqTrans
-        ((qmul_congr (matMul_cell_embedding A₁₂ A₂₂ m₁₂ k₁₂ n₁₂ r₁ c₁ hr₁ hc₁)
-            (matMul_cell_embedding B₁₂ B₂₂ m₂₂ k₂₂ n₂₂ r₂ c₂ hr₂ hc₂)).eqTrans
-          ((qmul_commutative (sum scalarBody k₁₂ dataA) SB).eqTrans
-            (sum_multiply scalarBody SB k₁₂ dataA).eqSymm)))
-  have hMid : Δ ⊢[PRAAx] blockTotal scalarBody k₂₂ k₁₂ dataK ≐
-      sum (multiplyBody scalarBody) k₁₂ (pairT SB dataA) := by
-    unfold blockTotal
-    refine GaussianRationalFiniteSum.sum_congr_bounded (blockBody scalarBody) (multiplyBody scalarBody) k₁₂
-      (pairT k₂₂ dataK) (pairT SB dataA) (.allI (.impI ?_))
-    let j₁ : PTm (n + 3) := var 0
-    let A₁₃ := Syn.shift A₁₂
-    let B₁₃ := Syn.shift B₁₂
-    let A₂₃ := Syn.shift A₂₂
-    let B₂₃ := Syn.shift B₂₂
-    let m₁₃ := Syn.shift m₁₂
-    let k₁₃ := Syn.shift k₁₂
-    let n₁₃ := Syn.shift n₁₂
-    let m₂₃ := Syn.shift m₂₂
-    let k₂₃ := Syn.shift k₂₂
-    let n₂₃ := Syn.shift n₂₂
-    let r₃ := Syn.shift r
-    let c₃ := Syn.shift c
-    let r₁₃ := Syn.shift r₁
-    let r₂₃ := Syn.shift r₂
-    let c₁₃ := Syn.shift c₁
-    let c₂₃ := Syn.shift c₂
-    let K₁₃ := Syn.shift K₁
-    let K₂₃ := Syn.shift K₂
-    let dataK₃ := Syn.shift dataK
-    let dataA₃ := Syn.shift dataA
-    let dataB₃ := Syn.shift dataB
-    let SB₃ := Syn.shift SB
-    let Δ' := lt j₁ k₁₃ :: Δ.map Fm.shift
-    have hj₁ : Δ' ⊢[PRAAx] lt j₁ k₁₃ := Prf.hyp0
-    have hr₁₃ : Δ' ⊢[PRAAx] lt r₁₃ m₁₃ := (Order.shift_lt hr₁).wk
-    have hc₁₃ : Δ' ⊢[PRAAx] lt c₁₃ n₁₃ := (Order.shift_lt hc₁).wk
-    have hr₂₃ : Δ' ⊢[PRAAx] lt r₂₃ m₂₃ := (Order.shift_lt hr₂).wk
-    have hc₂₃ : Δ' ⊢[PRAAx] lt c₂₃ n₂₃ := (Order.shift_lt hc₂).wk
-    have hdr₃ : Δ' ⊢[PRAAx] r₃ ≐ m₂₃ * r₁₃ + r₂₃ := by
-      simpa only [Δ', r₃, m₂₃, r₁₃, r₂₃, Fm.shift, Fm.subst_eq, PTm.subst_add, PTm.subst_mul,
-        Syn.shift] using hdr.andE₁.shift.wk
-    have hdc₃ : Δ' ⊢[PRAAx] c₃ ≐ n₂₃ * c₁₃ + c₂₃ := by
-      simpa only [Δ', c₃, n₂₃, c₁₃, c₂₃, Fm.shift, Fm.subst_eq, PTm.subst_add, PTm.subst_mul,
-        Syn.shift] using hdc.andE₁.shift.wk
-    have hShift1 : Syn.shift (pairT k₂₂ dataK) = pairT k₂₃ dataK₃ := by
-      simp only [k₂₃, dataK₃, Syn.shift, subst_pairT]
-    have hShift2 : Syn.shift (pairT SB dataA) = pairT SB₃ dataA₃ := by
-      simp only [SB₃, dataA₃, Syn.shift, subst_pairT]
-    rw [hShift1, hShift2]
-    let fac := qmul (cell (matrix A₁₃ m₁₃ k₁₃) r₁₃ j₁) (cell (matrix A₂₃ k₁₃ n₁₃) j₁ c₁₃)
-    have hBlock : Δ' ⊢[PRAAx] inst2 (blockBody scalarBody) j₁ (pairT k₂₃ dataK₃) ≐
-        sum (offB scalarBody) k₂₃ (pairT (k₂₃ * j₁) dataK₃) :=
-      block_body_at scalarBody k₂₃ j₁ dataK₃
-    have hdataA : dataA₃ = scalarData (matrix A₁₃ m₁₃ k₁₃) (matrix A₂₃ k₁₃ n₁₃) r₁₃ c₁₃ := by
-      simp only [dataA₃, dataA, A₁₃, A₂₃, m₁₃, k₁₃, n₁₃, r₁₃, c₁₃, Syn.shift, subst_scalarData, subst_matrix]
-    have hSB : SB₃ = sum scalarBody k₂₃ dataB₃ := by
-      simp only [SB₃, SB, k₂₃, dataB₃, Syn.shift, subst_sum]
-    have hMul : Δ' ⊢[PRAAx] inst2 (multiplyBody scalarBody) j₁ (pairT SB₃ dataA₃) ≐
-        sum (multiplyBody scalarBody) k₂₃ (pairT fac dataB₃) := by
-      rw [hdataA, hSB]
-      exact (GaussianRationalFiniteSum.multiply_body_at scalarBody (sum scalarBody k₂₃ dataB₃) j₁ _).eqTrans
-        ((qmul_congr (.eqRefl _) (scalar_body_at (matrix A₁₃ m₁₃ k₁₃) (matrix A₂₃ k₁₃ n₁₃) r₁₃ c₁₃ j₁)).eqTrans
-          ((qmul_commutative (sum scalarBody k₂₃ dataB₃) fac).eqTrans
-            (sum_multiply scalarBody fac k₂₃ dataB₃).eqSymm))
-    refine hBlock.eqTrans (Prf.eqTrans ?_ hMul.eqSymm)
-    refine GaussianRationalFiniteSum.sum_congr_bounded (offB scalarBody) (multiplyBody scalarBody) k₂₃
-      (pairT (k₂₃ * j₁) dataK₃) (pairT fac dataB₃) (.allI (.impI ?_))
-    let j₂ : PTm (n + 4) := var 0
-    let A₁₄ := Syn.shift A₁₃
-    let B₁₄ := Syn.shift B₁₃
-    let A₂₄ := Syn.shift A₂₃
-    let B₂₄ := Syn.shift B₂₃
-    let m₁₄ := Syn.shift m₁₃
-    let k₁₄ := Syn.shift k₁₃
-    let n₁₄ := Syn.shift n₁₃
-    let m₂₄ := Syn.shift m₂₃
-    let k₂₄ := Syn.shift k₂₃
-    let n₂₄ := Syn.shift n₂₃
-    let j₁₄ := Syn.shift j₁
-    let r₄ := Syn.shift r₃
-    let c₄ := Syn.shift c₃
-    let r₁₄ := Syn.shift r₁₃
-    let r₂₄ := Syn.shift r₂₃
-    let c₁₄ := Syn.shift c₁₃
-    let c₂₄ := Syn.shift c₂₃
-    let K₁₄ := Syn.shift K₁₃
-    let K₂₄ := Syn.shift K₂₃
-    let dataK₄ := Syn.shift dataK₃
-    let dataB₄ := Syn.shift dataB₃
-    let fac₄ := Syn.shift fac
-    let Δ'' := lt j₂ k₂₄ :: Δ'.map Fm.shift
-    have hj₁₄ : Δ'' ⊢[PRAAx] lt j₁₄ k₁₄ := (Order.shift_lt hj₁).wk
-    have hj₂ : Δ'' ⊢[PRAAx] lt j₂ k₂₄ := Prf.hyp0
-    have hr₁₄ : Δ'' ⊢[PRAAx] lt r₁₄ m₁₄ := (Order.shift_lt hr₁₃).wk
-    have hc₁₄ : Δ'' ⊢[PRAAx] lt c₁₄ n₁₄ := (Order.shift_lt hc₁₃).wk
-    have hr₂₄ : Δ'' ⊢[PRAAx] lt r₂₄ m₂₄ := (Order.shift_lt hr₂₃).wk
-    have hc₂₄ : Δ'' ⊢[PRAAx] lt c₂₄ n₂₄ := (Order.shift_lt hc₂₃).wk
-    have hdr₄ : Δ'' ⊢[PRAAx] r₄ ≐ m₂₄ * r₁₄ + r₂₄ := by
-      simpa only [Δ'', r₄, m₂₄, r₁₄, r₂₄, Fm.shift, Fm.subst_eq, PTm.subst_add, PTm.subst_mul,
-        Syn.shift] using hdr₃.shift.wk
-    have hdc₄ : Δ'' ⊢[PRAAx] c₄ ≐ n₂₄ * c₁₄ + c₂₄ := by
-      simpa only [Δ'', c₄, n₂₄, c₁₄, c₂₄, Fm.shift, Fm.subst_eq, PTm.subst_add, PTm.subst_mul,
-        Syn.shift] using hdc₃.shift.wk
-    have hk_row : Δ'' ⊢[PRAAx] lt (k₂₄ * j₁₄ + j₂) (k₁₄ * k₂₄) := kron_lt_mul hj₁₄ hj₂
-    have hr_row : Δ'' ⊢[PRAAx] lt r₄ (m₁₄ * m₂₄) :=
-      lt_congr hdr₄.eqSymm (.eqRefl _) (kron_lt_mul hr₁₄ hr₂₄)
-    have hc_col : Δ'' ⊢[PRAAx] lt c₄ (n₁₄ * n₂₄) :=
-      lt_congr hdc₄.eqSymm (.eqRefl _) (kron_lt_mul hc₁₄ hc₂₄)
-    have hShift3 : Syn.shift (pairT (k₂₃ * j₁) dataK₃) = pairT (k₂₄ * j₁₄) dataK₄ := by
-      simp only [k₂₄, j₁₄, dataK₄, Syn.shift, subst_pairT, PTm.subst_mul]
-    have hShift4 : Syn.shift (pairT fac dataB₃) = pairT fac₄ dataB₄ := by
-      simp only [fac₄, dataB₄, Syn.shift, subst_pairT]
-    have hdataK : dataK₄ = scalarData (matrix K₁₄ (m₁₄ * m₂₄) (k₁₄ * k₂₄))
-        (matrix K₂₄ (k₁₄ * k₂₄) (n₁₄ * n₂₄)) r₄ c₄ := by
-      simp only [dataK₄, dataK₃, dataK, K₁₄, K₁₃, K₂₄, K₂₃, m₁₄, m₁₃, m₂₄, m₂₃,
-        k₁₄, k₁₃, k₂₄, k₂₃, n₁₄, n₁₃, n₂₄, n₂₃, r₄, r₃, c₄, c₃,
-        Syn.shift, subst_scalarData, subst_matrix, PTm.subst_mul]
-    have hdataB : dataB₄ = scalarData (matrix B₁₄ m₂₄ k₂₄) (matrix B₂₄ k₂₄ n₂₄) r₂₄ c₂₄ := by
-      simp only [dataB₄, dataB₃, dataB, B₁₄, B₁₃, B₂₄, B₂₃, m₂₄, m₂₃, k₂₄, k₂₃, n₂₄, n₂₃,
-        r₂₄, r₂₃, c₂₄, c₂₃, Syn.shift, subst_scalarData, subst_matrix]
-    have hfac : fac₄ = qmul (cell (matrix A₁₄ m₁₄ k₁₄) r₁₄ j₁₄) (cell (matrix A₂₄ k₁₄ n₁₄) j₁₄ c₁₄) := by
-      simp only [fac₄, fac, A₁₄, A₂₄, m₁₄, k₁₄, n₁₄, r₁₄, c₁₄, j₁₄,
-        Syn.shift, subst_qmul, subst_cell, subst_matrix]
-    rw [hShift3, hShift4]
-    have hLHS_in : Δ'' ⊢[PRAAx] inst2 (offB scalarBody) j₂ (pairT (k₂₄ * j₁₄) dataK₄) ≐
-        qmul (qmul (embed (cell A₁₄ r₁₄ j₁₄)) (embed (cell B₁₄ r₂₄ j₂)))
-             (qmul (embed (cell A₂₄ j₁₄ c₁₄)) (embed (cell B₂₄ j₂ c₂₄))) := by
-      rw [hdataK]
-      have hK14 : K₁₄ = matKron A₁₄ B₁₄ m₁₄ k₁₄ m₂₄ k₂₄ := by
-        simp only [K₁₄, K₁₃, K₁, A₁₄, A₁₃, B₁₄, B₁₃, m₁₄, m₁₃, k₁₄, k₁₃, m₂₄, m₂₃, k₂₄, k₂₃,
-          Syn.shift, subst_matKron]
-      have hK24 : K₂₄ = matKron A₂₄ B₂₄ k₁₄ n₁₄ k₂₄ n₂₄ := by
-        simp only [K₂₄, K₂₃, K₂, A₂₄, A₂₃, B₂₄, B₂₃, k₁₄, k₁₃, n₁₄, n₁₃, k₂₄, k₂₃, n₂₄, n₂₃,
-          Syn.shift, subst_matKron]
-      have s1 := (LeanProofs.IPRA.inst2_offB_pair (Γ := Δ'') scalarBody j₂ (k₂₄ * j₁₄)
-        (scalarData (matrix K₁₄ (m₁₄ * m₂₄) (k₁₄ * k₂₄))
-          (matrix K₂₄ (k₁₄ * k₂₄) (n₁₄ * n₂₄)) r₄ c₄)).eqTrans
-        (scalar_body_at (matrix K₁₄ (m₁₄ * m₂₄) (k₁₄ * k₂₄))
-          (matrix K₂₄ (k₁₄ * k₂₄) (n₁₄ * n₂₄)) r₄ c₄ (k₂₄ * j₁₄ + j₂))
-      have hcK1 : Δ'' ⊢[PRAAx] cell K₁₄ r₄ (k₂₄ * j₁₄ + j₂) ≐
-          multiply (cell A₁₄ r₁₄ j₁₄) (cell B₁₄ r₂₄ j₂) := by
-        rw [hK14]
-        exact (cell_congr (.eqRefl _) hdr₄ (.eqRefl _)).eqTrans
-          (matKron_read A₁₄ B₁₄ m₁₄ k₁₄ m₂₄ k₂₄ r₁₄ r₂₄ j₁₄ j₂ hr₁₄ hr₂₄ hj₁₄ hj₂)
-      have sK1 : Δ'' ⊢[PRAAx] cell (matrix K₁₄ (m₁₄ * m₂₄) (k₁₄ * k₂₄)) r₄ (k₂₄ * j₁₄ + j₂) ≐
-          qmul (embed (cell A₁₄ r₁₄ j₁₄)) (embed (cell B₁₄ r₂₄ j₂)) :=
-        (RationalRowSpanGaussianEmbedding.matrix_lookup K₁₄ (m₁₄ * m₂₄) (k₁₄ * k₂₄) r₄ (k₂₄ * j₁₄ + j₂)
-          hr_row hk_row).eqTrans ((embed_congr hcK1).eqTrans (embed_multiply _ _))
-      have hcK2 : Δ'' ⊢[PRAAx] cell K₂₄ (k₂₄ * j₁₄ + j₂) c₄ ≐
-          multiply (cell A₂₄ j₁₄ c₁₄) (cell B₂₄ j₂ c₂₄) := by
-        rw [hK24]
-        exact (cell_congr (.eqRefl _) (.eqRefl _) hdc₄).eqTrans
-          (matKron_read A₂₄ B₂₄ k₁₄ n₁₄ k₂₄ n₂₄ j₁₄ j₂ c₁₄ c₂₄ hj₁₄ hj₂ hc₁₄ hc₂₄)
-      have sK2 : Δ'' ⊢[PRAAx] cell (matrix K₂₄ (k₁₄ * k₂₄) (n₁₄ * n₂₄)) (k₂₄ * j₁₄ + j₂) c₄ ≐
-          qmul (embed (cell A₂₄ j₁₄ c₁₄)) (embed (cell B₂₄ j₂ c₂₄)) :=
-        (RationalRowSpanGaussianEmbedding.matrix_lookup K₂₄ (k₁₄ * k₂₄) (n₁₄ * n₂₄) (k₂₄ * j₁₄ + j₂) c₄
-          hk_row hc_col).eqTrans ((embed_congr hcK2).eqTrans (embed_multiply _ _))
-      exact s1.eqTrans (qmul_congr sK1 sK2)
-    have hRHS_in : Δ'' ⊢[PRAAx] inst2 (multiplyBody scalarBody) j₂ (pairT fac₄ dataB₄) ≐
-        qmul (qmul (embed (cell A₁₄ r₁₄ j₁₄)) (embed (cell A₂₄ j₁₄ c₁₄)))
-             (qmul (embed (cell B₁₄ r₂₄ j₂)) (embed (cell B₂₄ j₂ c₂₄))) := by
-      rw [hdataB, hfac]
-      have sA1 := RationalRowSpanGaussianEmbedding.matrix_lookup (Γ := Δ'') A₁₄ m₁₄ k₁₄ r₁₄ j₁₄ hr₁₄ hj₁₄
-      have sA2 := RationalRowSpanGaussianEmbedding.matrix_lookup (Γ := Δ'') A₂₄ k₁₄ n₁₄ j₁₄ c₁₄ hj₁₄ hc₁₄
-      have sB1 := RationalRowSpanGaussianEmbedding.matrix_lookup (Γ := Δ'') B₁₄ m₂₄ k₂₄ r₂₄ j₂ hr₂₄ hj₂
-      have sB2 := RationalRowSpanGaussianEmbedding.matrix_lookup (Γ := Δ'') B₂₄ k₂₄ n₂₄ j₂ c₂₄ hj₂ hc₂₄
-      exact (GaussianRationalFiniteSum.multiply_body_at scalarBody
-          (qmul (cell (matrix A₁₄ m₁₄ k₁₄) r₁₄ j₁₄) (cell (matrix A₂₄ k₁₄ n₁₄) j₁₄ c₁₄)) j₂
-          (scalarData (matrix B₁₄ m₂₄ k₂₄) (matrix B₂₄ k₂₄ n₂₄) r₂₄ c₂₄)).eqTrans
-        (qmul_congr (qmul_congr sA1 sA2)
-          ((scalar_body_at (matrix B₁₄ m₂₄ k₂₄) (matrix B₂₄ k₂₄ n₂₄) r₂₄ c₂₄ j₂).eqTrans
-            (qmul_congr sB1 sB2)))
-    exact hLHS_in.eqTrans ((qmul_middle_swap _ _ _ _).eqTrans hRHS_in.eqSymm)
-  exact (embed_eq_iff _ _).iffMp (hL.eqTrans (hMid.eqTrans hR.eqSymm))
+  have prod := rightMap_of_isKron (matrix_matKron (Γ := Γ) A₁ B₁ m₁ k₁ m₂ k₂)
+    (matrix_matKron A₂ B₂ k₁ n₁ k₂ n₂)
+  unfold matEq RationalMatrixAlgebra.matEqRow
+  ipra_enter [hr, hc] with [prod] using [subst_rationalEq, subst_matMul, subst_matKron, subst_cell,
+    subst_isKron, subst_matrix, subst_rightMap, PTm.subst_mul]
+  have hr₂ := (div_mod_at (x := var 1) (lt_factor_right hr)).andE₂
+  have hc₂ := (div_mod_at (x := var 0) (lt_factor_right hc)).andE₂
+  exact (embed_eq_iff _ _).iffMp (ipra_chain [
+    matMul_cell_rightMap _ _ _ _ _ _ _ hr hc, isKron_at prod hr hc,
+    ← qmul_congr (matMul_cell_rightMap _ _ _ _ _ _ _ (kron_quo_lt hr) (kron_quo_lt hc))
+      (matMul_cell_rightMap _ _ _ _ _ _ _ hr₂ hc₂),
+    ← embed_multiply _ _, ← embed_congr (matKron_at _ _ _ _ _ _ _ _ hr hc)])
 
 theorem symmetric_matKron (A B m₁ m₂ : PTm n)
     (hA : Γ ⊢[PRAAx] symmetric A m₁) (hB : Γ ⊢[PRAAx] symmetric B m₂) :
