@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.DyadicCharacterWindows
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RealCharEvaluatorOne
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.TwistedReciprocalMargin
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Real.TwistedReciprocalMargin
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.TwistTail
 
 /-!

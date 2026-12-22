@@ -24,7 +24,7 @@ fewer than `L` times in a period. In particular, `L = q` works for `q ≥ 2`. Th
 bound the smoothed divisor sum from below. The
 [Abel estimate](../../DirichletCharacters/Real/QuadraticSmoothingAbel.lean)
 controls the error using the common positive and negative count in one
-period. The [quadratic twist](../Characters/Arithmetic/TwistedReciprocalMargin.lean)
+period. The [quadratic twist](../../DirichletCharacters/Real/TwistedReciprocalMargin.lean)
 supplies the character laws and cancellation needed for this estimate.
 
 ## Catalog and status

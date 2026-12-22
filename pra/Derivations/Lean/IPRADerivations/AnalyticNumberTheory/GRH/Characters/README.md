@@ -2,13 +2,13 @@
 
 Back to [`GRH/README.md`](../README.md) and [`AnalyticNumberTheory/README.md`](../../README.md).
 
-This family contains **59 Lean modules**. Finite character tables, exact exponent codes, retained ordinals, and precision bounds for sampled character values.
+This family contains **58 Lean modules**. Finite character tables, exact exponent codes, retained ordinals, and precision bounds for sampled character values.
 
 ## Subdirectories
 
 | Subdirectory | Lean files | Focus |
 |---|---:|---|
-| `Arithmetic/` | 11 | Character group arithmetic, orthogonality, and exact exponent codes. See also the [group algebra](../../../Algebra/GroupAlgebra/README.md). |
+| `Arithmetic/` | 10 | Character group arithmetic, orthogonality, and exact exponent codes. See also the [group algebra](../../../Algebra/GroupAlgebra/README.md). |
 | `Phases/` | 5 | Apply [full-turn periodicity](Phases/RetainedCharacterFullTurn.lean) and [dyadic radius bounds](Phases/RetainedCharacterDyadicRadius.lean) to retained character values. |
 | `Tables/` | 43 | Generated character tables, retained-character ordinals, and cardinality (`RetainedCharacterCardinality`). |
 
@@ -77,7 +77,8 @@ and the tail bound each cost at most `1/(128q)` for the principal twist.
 Consequently [later observations at one](Arithmetic/TwistedEvaluatorOneEnclosure.lean)
 retain a signed margin of `22/(64q)`.
 
-The principal twist has `B = ⌊d/2⌋ · φ(Q)` residues of each sign. For any
+The [principal twist](../../DirichletCharacters/Real/TwistedReciprocalMargin.lean)
+has `B = ⌊d/2⌋ · φ(Q)` residues of each sign. For any
 `L > B`, its [finite margin](Arithmetic/TwistedEvaluatorOne.lean) is at least
 `3/(8L) − M/2^K` once `M ≥ 4L²`. Along `M = 2^s` and `K = 2s`, the error
 is `2^(−s)`. Taking `L = B+1` in the
