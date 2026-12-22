@@ -40,4 +40,23 @@ theorem quadratic_margin_from_sums (B q F : PTm k) (S E T : ZT k)
   ipra_lc [zsl, sl, X, cutoff, cube, square, two, toZ_def E, toZ_def T]
     𝔞 q * ZT.toZ_eq hT - 3 * 𝔞 q * 𝔞 F * 𝔞 (square X) * natEq hn
 
+/-- If `T/F ≥ A/C` and `|F U − D T| ≤ F R`, then `U/D ≥ A/C − R/D`
+for positive denominators. Only `F` must be positive for the cleared inequality. -/
+theorem transfer_margin_with_rounding (A C F D R : PTm k) (T U : ZT k)
+    (hF : Γ ⊢[PRAAx] F ≐ succ (pred F))
+    (hT : Γ ⊢[PRAAx] le (A * F + C * T.neg) (C * T.pos))
+    (hR : Γ ⊢[PRAAx] le (absd (F * U.pos + D * T.neg) (D * T.pos + F * U.neg)) (F * R)) :
+    Γ ⊢[PRAAx] le (A * D + C * U.neg) (C * U.pos + C * R) := by
+  have err : Γ ⊢[PRAAx] le (D * T.pos + F * U.neg) (F * U.pos + D * T.neg + F * R) :=
+    le_trans (le_absd_r _ _) (add_le_add_left _ hR)
+  refine mul_le_cancel_at hF ?_
+  ipra_le 𝔞 D * sl hT + 𝔞 C * sl err
+
+/-- A rounding allowance of at most `1/(64q)` leaves `23/(64q)` of a `3/(8q)` margin. -/
+theorem reciprocal_margin_after_rounding {q D R : PTm k} (U : ZT k)
+    (h : Γ ⊢[PRAAx] le (num 3 * D + num 8 * q * U.neg) (num 8 * q * U.pos + num 8 * q * R))
+    (hR : Γ ⊢[PRAAx] le (num 64 * q * R) D) :
+    Γ ⊢[PRAAx] le (num 23 * D + num 64 * q * U.neg) (num 64 * q * U.pos) := by
+  ipra_le 8 * sl h + sl hR
+
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH

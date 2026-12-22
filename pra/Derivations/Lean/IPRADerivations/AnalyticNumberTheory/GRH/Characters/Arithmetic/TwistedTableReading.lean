@@ -1,15 +1,16 @@
 import IPRADerivations.Foundations.StandardModel.StandardNumeralEvaluation
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.TwistedCharacterReading
 import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.RootWeightReading
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.TwistedEvaluatorOneEnclosure
+import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.TwistedEvaluatorOne
 
 /-!
 # The standard value of the compiled twisted evaluator at one
 
 The actual principal-twist table has the rounded series reading at every
 cutoff and precision. A cofinal sequence of observations converges to the
-named Dirichlet L-function. The finite object bounds give a positive lower
-bound on its real part at one.
+named Dirichlet L-function. The error `M / 2^K` in the finite iPRA margin
+tends to zero along this sequence. With `B = ⌊d/2⌋ · φ(Q)`, the resulting
+lower bound is `3/(8(B+1))`.
 -/
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistedTableReading
@@ -18,6 +19,7 @@ open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue term_subst naturalTerms naturalTerms_sound)
 open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_num)
 open StandardArithmetic
+open LeanProofs.IPRA.Foundations.StandardArithmeticFunctions (eval_half_par eval_phi)
 open TwistedCharacterReading
 open scoped BigOperators
 open Filter
@@ -132,99 +134,117 @@ theorem standardSample_tendsto_LFunction {d Q : Nat} (hd : Nat.Prime d) (ho : d 
   refine h.congr (fun s => ?_)
   simpa only [standardSample, Nat.one_mul, χ] using (tableValue_eq_roundedPrefix hd ho hQ hc (2^s) (s+s)).symm
 
-local notation "𝔞" a:max => Groth.ι (Q.mk _ a)
+private theorem finite_margin (d Q A M K : PTm k) :
+    let V := twistedOneTable M d Q K
+    context d Q ⊢[PRAAx] le (succ (half d * Totient.phi Q)) A ⟶ le (num 4 * (A * A)) M ⟶
+      le (num 3 * pw two K + num 8 * A * V.neg) (num 8 * A * V.pos + num 8 * A * M) := by
+  refine .impI (.impI ?_)
+  exact twisted_one_table_margin_with_rounding_of_count (N := M) K (primeProof d Q).wk.wk
+    (oddProof d Q).wk.wk (secondPositive d Q).wk.wk (coprimeProof d Q).wk.wk Prf.hyp1 Prf.hyp0
 
-private theorem later_margin (d Q M r : PTm k) :
-    let q := d*Q
-    let K := realOnePrecision q
-    let V := twistedOneTable M d Q (K+r)
-    context d Q ⊢[PRAAx] le (realOneCutoff q) M ⟶
-      le (num 19 * pw two (K+r) + num 64 * q * V.neg) (num 64 * q * V.pos) := by
-  refine .impI ?_
-  let Γ := le (realOneCutoff (d*Q)) M :: context d Q
-  let q := d*Q
-  let K := realOnePrecision q
-  let D := pw two K
-  let E := pw two (K+r)
-  let S := pw two r
-  let C := num 64 * q
-  let U := twistedOneTable (realOneCutoff q) d Q K
-  let V := twistedOneTable M d Q (K+r)
-  let A := V.pos + S * U.neg
-  let B := V.neg + S * U.pos
-  have h := twisted_one_later_table_enclosure (Γ := Γ) r (primeProof d Q).wk (oddProof d Q).wk
-    (secondPositive d Q).wk (coprimeProof d Q).wk Prf.hyp0
-  have base := twisted_one_table_margin (Γ := Γ) (primeProof d Q).wk (oddProof d Q).wk
-    (secondPositive d Q).wk (coprimeProof d Q).wk
-  have delta : Γ ⊢[PRAAx] le (C * B) (C * A + num 4 * E) :=
-    le_trans (le_congr (.eqRefl _) (mul_add _ _ _) (mul_le_mul_left C (AbsDiff.le_absd_r A B)))
-      (add_le_add_left _ h)
-  have ebase := natEq (eq_add_of_le base)
-  have edelta := natEq (eq_add_of_le delta)
-  have eK := natEq (pw_add (Γ := Γ) two K r)
-  refine le_of_eq_add (d := S * monus (C * U.pos) (num 23 * D + C * U.neg) +
-    monus (C * A + num 4 * E) (C * B)) ?_
-  ipra_lc [A, B, C, D, E, K, S, q] 𝔞 S * ebase + edelta - 23 * eK
-
-private def basePrecision (d Q : Nat) : Nat :=
-  termValue (realOnePrecision ((var 0 : PTm 2) * var 1)) ![d,Q]
-
-private theorem table_lower {d Q : Nat} (hd : Nat.Prime d) (ho : d % 2 = 1)
-    (hQ : 0 < Q) (hc : Nat.Coprime Q d) (M r : Nat) (hM : 64 * ((d*Q)*(d*Q)) ≤ M) :
-    (19 : ℝ) / (64 * (d : ℝ) * Q) ≤ (tableValue M d Q (basePrecision d Q+r)).re := by
-  let D : PTm 2 := var 0
-  let P : PTm 2 := var 1
-  let e : Fin 2 → Nat := ![d,Q]
-  let L := num (n := 2) M
-  let R := num (n := 2) r
-  let K := realOnePrecision (D*P) + R
-  let V := twistedOneTable L D P K
-  have hL : naturalTerms.Holds (le (realOneCutoff (D*P)) L) e := by
+/-- At every precision and cutoff `M ≥ 4L²`, the rounding allowance `M/2^K`
+suffices for the reciprocal bound with parameter `L`. -/
+theorem tableValue_re_lower_with_rounding_of_count {d Q L : Nat} (hd : Nat.Prime d) (ho : d % 2 = 1)
+    (hQ : 0 < Q) (hc : Nat.Coprime Q d) (hL : d / 2 * Q.totient < L) (M K : Nat) (hM : 4 * (L*L) ≤ M) :
+    (3 : ℝ) / (8 * (L : ℝ)) ≤ (tableValue M d Q K).re + (M : ℝ) / (2 : ℝ)^K := by
+  let N : PTm 4 := var 0
+  let D : PTm 4 := var 1
+  let P : PTm 4 := var 2
+  let J : PTm 4 := var 3
+  let A : PTm 4 := num L
+  let e : Fin 4 → Nat := ![M,d,Q,K]
+  let V := twistedOneTable N D P J
+  have ha : naturalTerms.Holds (le (succ (half D * Totient.phi P)) A) e := by
     apply (holds_le _ _ e).2
-    simp only [realOneCutoff, L, eval_mul, eval_num]
+    simp only [A, eval_num, eval_succ, eval_mul, (eval_half_par D e).1, eval_phi P e]
+    exact hL
+  have hn : naturalTerms.Holds (le (num 4 * (A*A)) N) e := by
+    apply (holds_le _ _ e).2
+    simp only [A, eval_mul, eval_num]
     exact hM
   have sem := context_sound D P e hd ho hQ hc
-  have he := (holds_le _ _ e).1 ((naturalTerms_sound (later_margin D P L R) e sem) hL)
-  have hK : termValue K e = basePrecision d Q+r := by rw [eval_add, eval_num]; rfl
-  have hRead : readTable L D P K e = tableValue M d Q (basePrecision d Q+r) := by
-    rw [readTable_eq_roundedPrefix L K D P e hd ho hQ hc, eval_num, hK,
-      tableValue_eq_roundedPrefix hd ho hQ hc]
-    rfl
-  change termValue (num 19 * pw two K + num 64 * (D*P) * V.neg) e ≤
-    termValue (num 64 * (D*P) * V.pos) e at he
-  simp only [eval_add, eval_mul, eval_num, eval_pw, eval_two, eval_var, D, P, e,
-    Matrix.cons_val_zero, Matrix.cons_val_one] at he
-  have hr : (19 : ℝ)*(2 : ℝ)^(termValue K e) +
-      (64 * ((d : ℝ) * Q))*(termValue V.neg e : ℝ) ≤ (64 * ((d : ℝ) * Q))*(termValue V.pos e : ℝ) := by
+  have he := (holds_le _ _ e).1 ((naturalTerms_sound (finite_margin D P A N J) e sem) ha hn)
+  change termValue (num 3 * pw two J + num 8 * A * V.neg) e ≤
+    termValue (num 8 * A * V.pos + num 8 * A * N) e at he
+  simp only [A, eval_add, eval_mul, eval_num, eval_pw, eval_two] at he
+  change 3 * 2^K + 8 * L * termValue V.neg e ≤
+    8 * L * termValue V.pos e + 8 * L * M at he
+  have hr : (3 : ℝ) * (2 : ℝ)^K + 8 * (L : ℝ) * (termValue V.neg e : ℝ) ≤
+      8 * (L : ℝ) * (termValue V.pos e : ℝ) + 8 * (L : ℝ) * M := by
     exact_mod_cast he
-  rw [← hRead]
-  have hRe : (readTable L D P K e).re =
-      ((termValue V.pos e : ℝ) - termValue V.neg e) / (2 : ℝ)^(termValue K e) := by
-    have v : readTable L D P K e =
-        (((termValue V.pos e : ℝ) - termValue V.neg e) / (2 : ℝ)^(termValue K e) : ℝ) := by
+  have hRe : (tableValue M d Q K).re =
+      ((termValue V.pos e : ℝ) - termValue V.neg e) / (2 : ℝ)^K := by
+    have v : tableValue M d Q K =
+        (((termValue V.pos e : ℝ) - termValue V.neg e) / (2 : ℝ)^K : ℝ) := by
       push_cast
       rfl
     exact congrArg Complex.re v
-  have hd' : 0 < (d : ℝ) := Nat.cast_pos.mpr hd.pos
-  rw [hRe, div_le_div_iff₀ (by positivity) (by positivity)]
+  have hL' : 0 < (L : ℝ) := Nat.cast_pos.mpr (_root_.lt_of_le_of_lt (Nat.zero_le _) hL)
+  rw [hRe, ← add_div, div_le_div_iff₀ (by positivity) (by positivity)]
   nlinarith only [hr]
 
-/-- The positive margin at one survives every sufficiently fine observation
-and hence holds for the named Mathlib L-function itself. -/
+private theorem count_lt_modulus {d Q : Nat} (hd : Nat.Prime d) (hQ : 0 < Q) :
+    d / 2 * Q.totient < d * Q :=
+  _root_.lt_of_le_of_lt (Nat.mul_le_mul_left _ (Nat.totient_le Q))
+    (Nat.mul_lt_mul_of_pos_right (Nat.div_lt_self hd.pos (show 1 < (2 : Nat) by decide)) hQ)
+
+/-- The rounding estimate with `L = dQ`. -/
+theorem tableValue_re_lower_with_rounding {d Q : Nat} (hd : Nat.Prime d) (ho : d % 2 = 1)
+    (hQ : 0 < Q) (hc : Nat.Coprime Q d) (M K : Nat) (hM : 4 * ((d*Q)*(d*Q)) ≤ M) :
+    (3 : ℝ) / (8 * (d : ℝ) * Q) ≤ (tableValue M d Q K).re + (M : ℝ) / (2 : ℝ)^K := by
+  simpa only [Nat.cast_mul, _root_.mul_assoc] using
+    tableValue_re_lower_with_rounding_of_count hd ho hQ hc (count_lt_modulus hd hQ) M K hM
+
+/-- The samples `M = 2^s` and `K = 2s` have vanishing rounding error.
+The entire reciprocal margin survives in the limit. -/
+theorem LFunction_one_re_lower_of_count {d Q L : Nat} (hd : Nat.Prime d) (ho : d % 2 = 1)
+    (hQ : 0 < Q) (hc : Nat.Coprime Q d) (hL : d / 2 * Q.totient < L) :
+    letI : NeZero (d*Q) := ⟨(Nat.mul_pos hd.pos hQ).ne'⟩
+    (3 : ℝ) / (8 * (L : ℝ)) ≤ ((character d Q hd ho hQ hc).LFunction 1).re := by
+  let : NeZero (d*Q) := ⟨(Nat.mul_pos hd.pos hQ).ne'⟩
+  have samples : Tendsto (fun s => (standardSample s d Q).re) atTop
+      (nhds ((character d Q hd ho hQ hc).LFunction 1).re) :=
+    Complex.continuous_re.continuousAt.tendsto.comp (standardSample_tendsto_LFunction hd ho hQ hc)
+  have err : Tendsto (fun s : Nat => (1 : ℝ) / (2 : ℝ)^s) atTop (nhds 0) := by
+    simpa only [one_div_pow] using tendsto_pow_atTop_nhds_zero_of_lt_one
+      (show 0 ≤ (1/2 : ℝ) by norm_num) (by norm_num)
+  have limit := samples.add err
+  rw [_root_.add_zero] at limit
+  apply ge_of_tendsto limit
+  filter_upwards [eventually_ge_atTop (4 * (L*L))] with s hs
+  have h := tableValue_re_lower_with_rounding_of_count hd ho hQ hc hL (2^s) (s+s)
+    (hs.trans Nat.lt_two_pow_self.le)
+  have cost : ((2^s : Nat) : ℝ) / (2 : ℝ)^(s+s) = (1 : ℝ) / (2 : ℝ)^s := by
+    simp only [Nat.cast_pow, Nat.cast_ofNat, pow_add]
+    field_simp
+  rw [cost] at h
+  exact h
+
+/-- The smallest admissible parameter is one more than the count of either sign. -/
+theorem LFunction_one_re_lower_exact {d Q : Nat} (hd : Nat.Prime d) (ho : d % 2 = 1)
+    (hQ : 0 < Q) (hc : Nat.Coprime Q d) :
+    letI : NeZero (d*Q) := ⟨(Nat.mul_pos hd.pos hQ).ne'⟩
+    (3 : ℝ) / (8 * ((d / 2 * Q.totient + 1 : Nat) : ℝ)) ≤ ((character d Q hd ho hQ hc).LFunction 1).re :=
+  LFunction_one_re_lower_of_count hd ho hQ hc (Nat.lt_succ_self _)
+
+/-- The weaker estimate using the full modulus as denominator parameter. -/
+theorem LFunction_one_re_lower_reciprocal {d Q : Nat} (hd : Nat.Prime d) (ho : d % 2 = 1)
+    (hQ : 0 < Q) (hc : Nat.Coprime Q d) :
+    letI : NeZero (d*Q) := ⟨(Nat.mul_pos hd.pos hQ).ne'⟩
+    (3 : ℝ) / (8 * (d : ℝ) * Q) ≤ ((character d Q hd ho hQ hc).LFunction 1).re := by
+  simpa only [Nat.cast_mul, _root_.mul_assoc] using
+    LFunction_one_re_lower_of_count hd ho hQ hc (count_lt_modulus hd hQ)
+
+/-- The original lower bound at one. -/
 theorem LFunction_one_re_lower {d Q : Nat} (hd : Nat.Prime d) (ho : d % 2 = 1)
     (hQ : 0 < Q) (hc : Nat.Coprime Q d) :
     letI : NeZero (d*Q) := ⟨(Nat.mul_pos hd.pos hQ).ne'⟩
     (19 : ℝ) / (64 * (d : ℝ) * Q) ≤ ((character d Q hd ho hQ hc).LFunction 1).re := by
   let : NeZero (d*Q) := ⟨(Nat.mul_pos hd.pos hQ).ne'⟩
-  have h₁ : ∀ᶠ s : Nat in atTop, 64*((d*Q)*(d*Q)) ≤ 2^s :=
-    (eventually_ge_atTop (64*((d*Q)*(d*Q)))).mono fun s hs => hs.trans Nat.lt_two_pow_self.le
-  have h₂ : ∀ᶠ s : Nat in atTop, basePrecision d Q ≤ s+s :=
-    (eventually_ge_atTop (basePrecision d Q)).mono (fun s hs => by omega)
-  apply ge_of_tendsto (Complex.continuous_re.continuousAt.tendsto.comp (standardSample_tendsto_LFunction hd ho hQ hc))
-  filter_upwards [h₁, h₂] with s hs hK
-  obtain ⟨r, hr⟩ := Nat.exists_eq_add_of_le hK
-  change _ ≤ (tableValue (2^s) d Q (s+s)).re
-  rw [hr]
-  exact table_lower hd ho hQ hc _ _ hs
+  have h : (19 : ℝ) / (64 * (d : ℝ) * Q) ≤ 3 / (8 * (d : ℝ) * Q) := by
+    have hd' : 0 < (d : ℝ) := Nat.cast_pos.mpr hd.pos
+    rw [div_le_div_iff₀ (by positivity) (by positivity)]
+    nlinarith only [show 0 ≤ (d : ℝ) * Q by positivity]
+  exact h.trans (LFunction_one_re_lower_reciprocal hd ho hQ hc)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistedTableReading

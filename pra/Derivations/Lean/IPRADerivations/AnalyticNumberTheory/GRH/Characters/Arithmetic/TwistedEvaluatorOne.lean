@@ -6,14 +6,16 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.TwistTail
 /-!
 # The compiled twisted quadratic evaluator at one
 
-The principal-twist table has the same signed reading as the real character
-at the product modulus. At the fixed cutoff it clears the positive real-part
-check with the enclosure radius used in the translation plan.
+The principal-twist table has the same signed reading as the real
+character at the product modulus. For each `L > ⌊d/2⌋ · φ(Q)` and `N ≥ 4L²` the
+reciprocal margin survives with error at most `N / 2^K` at precision `K`.
+The fixed observation therefore has margin `23/(64q)`.
 -/
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH
 
 open_ipra exports
+open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.AnalyticNumberTheory.AbsDiff (absd)
 
 variable {k : Nat} {Γ : List (Fm PTm k)}
@@ -75,6 +77,39 @@ theorem twisted_one_table_parts {d Q : PTm k} (N K : PTm k)
     (fun i z d' _ hh => tw_series_twistM rwG i z d' hh) ttl_twistM_rem
   exact .andI (eP.eqTrans (p.eqTrans e.andE₁.eqSymm)) (eM.eqTrans (m.eqTrans e.andE₂.eqSymm))
 
+/-- Each sign occurs fewer than `L` times per period. After division
+by `8L · 2^K`, this gives the lower bound `3/(8L) − N/2^K`. -/
+theorem twisted_one_table_margin_with_rounding_of_count {d Q L N : PTm k} (K : PTm k)
+    (hd : Γ ⊢[PRAAx] Primes.prime d) (ho : Γ ⊢[PRAAx] par d ≐ one)
+    (hQ : Γ ⊢[PRAAx] le one Q) (hc : Γ ⊢[PRAAx] gcd Q d ≐ one)
+    (hL : Γ ⊢[PRAAx] le (succ (half d * Totient.phi Q)) L)
+    (hN : Γ ⊢[PRAAx] le (num 4 * (L * L)) N) :
+    let V := twistedOneTable N d Q K
+    Γ ⊢[PRAAx] le (num 3 * pw two K + num 8 * L * V.neg) (num 8 * L * V.pos + num 8 * L * N) := by
+  intro V
+  let q := d * Q
+  let t := quadTwistPar d Q
+  let T := (reciprocalCharacter quadTwistP quadTwistM).sum N (pairT N (pairT q t))
+  let U := realOneTable quadTwistP quadTwistM N q K t
+  have hq := rcc_one_le_mod (rcc_prime_one_le hd) hQ (.eqRefl q)
+  have h := transfer_margin_with_rounding (num 3) (num 8 * L) (fact N) (pw two K) N T U
+    (Primes.fact_pos N) (twisted_finite_reciprocal_margin_of_count hd ho hQ hc hL hN)
+    (real_one_table_rounding quadTwistP quadTwistM (N := N) (K := K) hq (twist_bound hd hQ)
+      (twist_unit_factorP hd hQ) (twist_unit_factorM hd hQ))
+  have e := twisted_one_table_parts N K hd hQ
+  exact le_congr (congrAdd (.eqRefl _) (congrMul (.eqRefl _) e.andE₂.eqSymm))
+    (congrAdd (congrMul (.eqRefl _) e.andE₁.eqSymm) (.eqRefl _)) h
+
+/-- Specialize the finite rounding estimate to the full modulus. -/
+theorem twisted_one_table_margin_with_rounding {d Q N : PTm k} (K : PTm k)
+    (hd : Γ ⊢[PRAAx] Primes.prime d) (ho : Γ ⊢[PRAAx] par d ≐ one)
+    (hQ : Γ ⊢[PRAAx] le one Q) (hc : Γ ⊢[PRAAx] gcd Q d ≐ one)
+    (hN : Γ ⊢[PRAAx] le (num 4 * ((d * Q) * (d * Q))) N) :
+    let q := d * Q
+    let V := twistedOneTable N d Q K
+    Γ ⊢[PRAAx] le (num 3 * pw two K + num 8 * q * V.neg) (num 8 * q * V.pos + num 8 * q * N) :=
+  twisted_one_table_margin_with_rounding_of_count K hd ho hQ hc (twist_period_succ_le hd.andE₁ hQ) hN
+
 /-- The signed value of the compiled principal-twisted table at the fixed Z1
 cutoff is at least (23/(64q)), with (q=dQ). -/
 theorem twisted_one_table_margin {d Q : PTm k}
@@ -84,15 +119,10 @@ theorem twisted_one_table_margin {d Q : PTm k}
     let K := realOnePrecision q
     let U := twistedOneTable (realOneCutoff q) d Q K
     Γ ⊢[PRAAx] le (num 23 * pw two K + num 64 * q * U.neg) (num 64 * q * U.pos) := by
-  intro q K
-  let N := realOneCutoff q
-  have hq := rcc_one_le_mod (rcc_prime_one_le hd) hQ (.eqRefl q)
-  have h := real_one_table_margin_from_exact quadTwistP quadTwistM hq (twist_bound hd hQ)
-    (twist_unit_factorP hd hQ) (twist_unit_factorM hd hQ)
-    (twisted_finite_reciprocal_margin hd ho hQ hc (real_one_cutoff_ge q))
-  have e := twisted_one_table_parts N K hd hQ
-  exact le_congr (congrAdd (.eqRefl _) (congrMul (.eqRefl _) e.andE₂.eqSymm))
-    (congrMul (.eqRefl _) e.andE₁.eqSymm) h
+  intro q K U
+  have h := twisted_one_table_margin_with_rounding K hd ho hQ hc (real_one_cutoff_ge q)
+  have p := real_one_precision q (rcc_one_le_mod (rcc_prime_one_le hd) hQ (.eqRefl q))
+  exact reciprocal_margin_after_rounding U h p
 
 /-- At any common precision, later tables differ by at most `1/(128q)`. -/
 theorem twisted_one_table_tail_count (K : PTm k) {d Q M : PTm k}

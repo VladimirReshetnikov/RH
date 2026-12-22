@@ -77,6 +77,13 @@ and the tail bound each cost at most `1/(128q)` for the principal twist.
 Consequently [later observations at one](Arithmetic/TwistedEvaluatorOneEnclosure.lean)
 retain a signed margin of `22/(64q)`.
 
+The principal twist has `B = ⌊d/2⌋ · φ(Q)` residues of each sign. For any
+`L > B`, its [finite margin](Arithmetic/TwistedEvaluatorOne.lean) is at least
+`3/(8L) − M/2^K` once `M ≥ 4L²`. Along `M = 2^s` and `K = 2s`, the error
+is `2^(−s)`. Taking `L = B+1` in the
+[standard reading](Arithmetic/TwistedTableReading.lean) gives
+`Re L(1,χ) ≥ 3/(8(B+1))`.
+
 See [dyadic averaging](../../DirichletCharacters/DyadicCharacterIntervals.lean),
 [reduction to one period](../../DirichletCharacters/DyadicCharacterPrefix.lean)
 and [reflection](../../DirichletCharacters/DyadicCharacterReflection.lean) for

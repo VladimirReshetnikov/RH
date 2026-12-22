@@ -20,7 +20,6 @@ open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogSum (fact_quo)
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.PacketLanguage (logCode)
 open LeanProofs.IPRA.AnalyticNumberTheory.AbsDiff (absd)
-open LeanProofs.IPRA.Geometry.HypercubeSplit (le_cancel_pos)
 
 variable {k : Nat} {Γ : List (Fm PTm k)}
 
@@ -197,26 +196,6 @@ theorem real_one_table_rounding (χp χm : PTm 2) {N q K t : PTm k}
         (show Γ ⊢[PRAAx] (F * U.pos + F * N) + D * T.neg ≐ (F * U.pos + D * T.neg) + F * N by ipra_ring))
       (add_le_add₂ hp.andE₂ hm.andE₁))
 
-/-- Carry an exact reciprocal margin of (3/(8q)) through the rounding
-comparison when the dyadic precision spends at most (1/(64q)). -/
-private theorem rounded_margin (q N K : PTm k) (T U : ZT k)
-    (hT : Γ ⊢[PRAAx] le (num 3 * fact N + num 8 * q * T.neg) (num 8 * q * T.pos))
-    (hR : Γ ⊢[PRAAx] le
-      (absd (fact N * U.pos + pw two K * T.neg) (pw two K * T.pos + fact N * U.neg)) (fact N * N))
-    (hK : Γ ⊢[PRAAx] le (num 64 * q * N) (pw two K)) :
-    Γ ⊢[PRAAx] le (num 23 * pw two K + num 64 * q * U.neg) (num 64 * q * U.pos) := by
-  let F := fact N; let D := pw two K
-  let A := F * U.pos + D * T.neg; let B := D * T.pos + F * U.neg
-  let L := num 23 * D + num 64 * q * U.neg; let R := num 64 * q * U.pos
-  have eT := natEq (eq_add_of_le hT)
-  have eR := natEq (eq_add_of_le (le_trans (AbsDiff.le_absd_r A B) (add_le_add_left A hR)))
-  have eK := natEq (eq_add_of_le hK)
-  exact le_cancel_pos (Primes.fact_pos N) (le_of_eq_add (by
-    ipra_lc [A, B, F, D, L, R] 8 * 𝔞 D * eT + 64 * 𝔞 q * eR + 𝔞 F * eK :
-      Γ ⊢[PRAAx] F * R ≐ F * L +
-        (num 8 * D * monus (num 8 * q * T.pos) (num 3 * F + num 8 * q * T.neg) +
-          num 64 * q * monus (A + F * N) B + F * monus D (num 64 * q * N))))
-
 /-- Transfer a checked exact reciprocal margin directly to the compiled signed
 table, using the fixed cutoff and the proved sufficient dyadic precision. -/
 theorem real_one_table_margin_from_exact (χp χm : PTm 2) {q t : PTm k}
@@ -229,9 +208,13 @@ theorem real_one_table_margin_from_exact (χp χm : PTm 2) {q t : PTm k}
       Γ ⊢[PRAAx] le (num 3 * fact N + num 8 * q * T.neg) (num 8 * q * T.pos)) :
     let K := realOnePrecision q
     let U := realOneTable χp χm (realOneCutoff q) q K t
-    Γ ⊢[PRAAx] le (num 23 * pw two K + num 64 * q * U.neg) (num 64 * q * U.pos) :=
-  rounded_margin q (realOneCutoff q) (realOnePrecision q) _ _ hT
-    (real_one_table_rounding χp χm hq hb hup hum) (real_one_precision q hq)
+    Γ ⊢[PRAAx] le (num 23 * pw two K + num 64 * q * U.neg) (num 64 * q * U.pos) := by
+  intro K U
+  let N := realOneCutoff q
+  let T := (reciprocalCharacter χp χm).sum N (pairT N (pairT q t))
+  have h := transfer_margin_with_rounding (num 3) (num 8 * q) (fact N) (pw two K) N T U
+    (Primes.fact_pos N) hT (real_one_table_rounding χp χm (N := N) (K := K) hq hb hup hum)
+  exact reciprocal_margin_after_rounding U h (real_one_precision q hq)
 
 /-- The fixed evaluator cutoff is beyond the minimum cutoff of quadratic smoothing. -/
 theorem real_one_cutoff_ge (q : PTm k) :
