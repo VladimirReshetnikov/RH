@@ -14,7 +14,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedLeftMaskedPoleFold
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.BoundedSyntax (ltBit lt_bit_cases lt_bit_one_iff)
+open LeanProofs.IPRA.Foundations.BoundedSyntax (lt_bit_one_iff lt_bit_zero_of_le)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel_one sel_zero)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
@@ -419,11 +419,8 @@ private theorem computed_signed_mask_at (J R N a b A j lowerRadii upperRadii : P
   · let Δ := le U j :: Γ
     let t := quo (reportIndex F j U true) Q
     have above : Δ ⊢[PRAAx] le U j := .hyp0
-    have bit : Δ ⊢[PRAAx] ltBit j U ≐ zero := by
-      refine .orE (lt_bit_cases j U) Prf.hyp0 ?_
-      exact .botE _ (le_lt_absurd _ above.wk ((lt_bit_one_iff _ _).wk.iffMp Prf.hyp0))
     have live := (actual_left_report_cell J R N a b A j true hA.wk hN.wk hb.wk hj.wk above).andE₁
-    have same : Δ ⊢[PRAAx] p ≐ entry hi t := sel_zero bit
+    have same : Δ ⊢[PRAAx] p ≐ entry hi t := sel_zero (lt_bit_zero_of_le above)
     exact binary_mask_congr mask R same.eqSymm (table_binary_at J R upperRadii t true live)
 
 /-- The original radius tables provide the binary masks required by the

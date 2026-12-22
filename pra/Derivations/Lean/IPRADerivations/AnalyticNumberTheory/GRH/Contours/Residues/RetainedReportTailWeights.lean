@@ -10,31 +10,16 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedReportTailWeights
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.BoundedSyntax (ltBit lt_bit_cases lt_bit_one_iff)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open RetainedLeftBinWeights (weightNumerator weightDenominator subst_weightDenominator)
+open RetainedLeftBinWeights (weightNumerator weightDenominator subst_weightDenominator weight_square_above)
 open RetainedReportWeightedHead (weightBody weight_body_at)
-open Products (fact)
 open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 private theorem point (J H j : PTm n) (pos : Γ ⊢[PRAAx] le one j) (above : Γ ⊢[PRAAx] le H j) :
-    Γ ⊢[PRAAx] le ((j*j)*weightNumerator J H j) ((num 4*H)*weightDenominator J) := by
-  let F := fact (succ J)
-  let Q := quo F j
-  have bitZero : Γ ⊢[PRAAx] ltBit j H ≐ zero :=
-    .orE (lt_bit_cases j H) Prf.hyp0 (le_lt_absurd _ above.wk ((lt_bit_one_iff j H).wk.iffMp Prf.hyp0))
-  have bitOne := (congrMonus (.eqRefl one) bitZero).eqTrans (monus_zero one)
-  have ne : Γ ⊢[PRAAx] neg (j ≐ zero) :=
-    .impI (.impE (Common.ne_of_lt pos).wk Prf.hyp0.eqSymm)
-  have atWeight : Γ ⊢[PRAAx] weightNumerator J H j ≐ num 4*H*(Q*Q) := by
-    unfold weightNumerator
-    exact (congrAdd (congrMul (eqb_of_ne ne) (.eqRefl _)) (congrMul (Common.sg_of_one_le pos)
-      (congrAdd (congrMul bitZero (.eqRefl _)) (congrMul bitOne (.eqRefl _))))).eqTrans (by ipra_ring)
-  have read : Γ ⊢[PRAAx] (j*j)*weightNumerator J H j ≐ (num 4*H)*((j*Q)*(j*Q)) :=
-    (congrMul (.eqRefl (j*j)) atWeight).eqTrans (by ipra_ring)
-  exact le_congr read.eqSymm (.eqRefl _)
+    Γ ⊢[PRAAx] le ((j*j)*weightNumerator J H j) ((num 4*H)*weightDenominator J) :=
+  le_congr (weight_square_above J H j pos above).eqSymm (.eqRefl _)
     (mul_le_mul_left (num 4*H) (sq_le_sq (Division.mul_quo_le (Common.pos_of_one_le pos))))
 
 private def weightF : PR 2 := PTm.toPR weightBody

@@ -91,7 +91,7 @@ def rowBody : PTm 2 :=
 variable {Γ : List (Fm PTm n)}
 
 theorem base_retained (s u q o J b g : PTm n) (ho : Γ ⊢[PRAAx] lt o (count q)) :
-    Γ ⊢[PRAAx] base s u q o J b g ≐ retained s q o b g := sel_zero (eqb_of_ne (Common.ne_of_lt ho))
+    Γ ⊢[PRAAx] base s u q o J b g ≐ retained s q o b g := sel_zero (eqb_zero_of_lt ho)
 
 theorem base_principal (s u q o J b g : PTm n) (ho : Γ ⊢[PRAAx] o ≐ count q) :
     Γ ⊢[PRAAx] base s u q o J b g ≐ principal u q J b g := sel_one (eqb_of_eq ho)

@@ -12,7 +12,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedLeftExteriorFoldBudge
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.BoundedSyntax (ltBit subst_ltBit lt_bit_cases lt_bit_one_iff)
+open LeanProofs.IPRA.Foundations.BoundedSyntax (ltBit subst_ltBit lt_bit_one_iff lt_bit_zero_of_le)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_zero sel_one)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
@@ -177,10 +177,7 @@ theorem assigned_exterior_row_of_side (p y h J R N a b A j R' E' : PTm n)
     exact bound_congr row (.eqRefl _) (.eqRefl _) (sideBound ψ top live pos k dataRead assigned)
   refine .orE (lt_or_le j U) ?_ ?_
   · exact ofSide (lt j U) false (le_of_lt .hyp0) ((lt_bit_one_iff _ _).iffMpr .hyp0)
-  · have bit : le U j :: Γ ⊢[PRAAx] ltBit j U ≐ zero := by
-      refine .orE (lt_bit_cases j U) .hyp0 ?_
-      exact .botE _ (le_lt_absurd _ (Prf.hyp0 : le U j :: Γ ⊢[PRAAx] le U j).wk ((lt_bit_one_iff _ _).wk.iffMp .hyp0))
-    exact ofSide (le U j) true .hyp0 bit
+  · exact ofSide (le U j) true .hyp0 (lt_bit_zero_of_le Prf.hyp0)
 
 /-- Match the literal signed assignment in the original contour fold,
 including the zero-ordinate row at the positive bin center. -/

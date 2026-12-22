@@ -9,7 +9,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedLeftExteriorReportBud
 
 open_ipra
 open LeanProofs.IPRA.BlockRepeat (repeatOffsetBody repeatOffsetData subst_repeatOffsetData repeat_offset_at sum_repeat_offset_le)
-open LeanProofs.IPRA.Foundations.BoundedSyntax (ltBit lt_bit_cases lt_bit_one_iff)
+open LeanProofs.IPRA.Foundations.BoundedSyntax (ltBit lt_bit_one_iff lt_bit_zero_of_le)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel_zero sel_one)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open RetainedHorizontalCostSample (subst_reportHeightDivisions)
@@ -83,10 +83,6 @@ private theorem assigned_node_at (q J H R F U lo hi j x : PTm n) (top : Bool)
   ipra_congr (binCost (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : PTm 6)
     with [.eqRefl q,.eqRefl J,.eqRefl H,.eqRefl R,.eqRefl T,congrAp2 quoF index (.eqRefl Q)] using [subst_binCost]
 
-private theorem nonnegative_bit (j U : PTm n) (h : Γ ⊢[PRAAx] le U j) :
-    Γ ⊢[PRAAx] ltBit j U ≐ zero :=
-  .orE (lt_bit_cases j U) .hyp0 (.botE _ (le_lt_absurd _ h.wk ((lt_bit_one_iff _ _).wk.iffMp .hyp0)))
-
 private theorem exterior_cost_mass_le_bins (q J H R F U lo hi : PTm n)
     (hF : Γ ⊢[PRAAx] le one F) (hU : Γ ⊢[PRAAx] le one U)
     (fit : Γ ⊢[PRAAx] le U ((succ J*reportHeightDivisions R)*F)) :
@@ -107,7 +103,7 @@ private theorem exterior_cost_mass_le_bins (q J H R F U lo hi : PTm n)
         (node_at q' J' H' R' (if top then hi' else lo') x).eqSymm)
   refine le_trans (left_row_sum_le_report exteriorCostBody node node U (succ J*Q) F (exteriorCostData q J H R F U lo hi)
       (d lo) (d hi) hU hF fit ?_ ?_ (le_congr (.eqRefl _) (read q J H R F U lo hi U zero true
-        (nonnegative_bit U U (le_refl U)) (center_report_index F U true)) (le_refl _))) ?_
+        (lt_bit_zero_of_le (le_refl U)) (center_report_index F U true)) (le_refl _))) ?_
   · ipra_enter [hk] using [d, Q, subst_exteriorCostData, subst_repeatOffsetData, subst_binData,
       subst_reportHeightDivisions, PTm.subst_zero]
     have parts := lower_reflected_report_index (Syn.shift F) (Syn.shift U) (var 0) hk
@@ -118,7 +114,7 @@ private theorem exterior_cost_mass_le_bins (q J H R F U lo hi : PTm n)
     have parts := upper_shifted_report_index (Syn.shift F) (Syn.shift U) (var 0)
       (lt_of_le_of_lt hk (Common.pred_lt (Common.pos_of_one_le hU)))
     exact le_congr (.eqRefl _) (read _ _ _ _ _ _ _ _ _ _ true
-      (nonnegative_bit _ _ parts.andE₂.andE₁) parts.andE₂.andE₂) (le_refl _)
+      (lt_bit_zero_of_le parts.andE₂.andE₁) parts.andE₂.andE₂) (le_refl _)
   have collapse (T : PTm n) : Γ ⊢[PRAAx] le (ap2 (sumF node) (succ J*Q) (d T)) (Q*sum T) :=
     sum_repeat_offset_le binBody (succ J) Q zero (succ J*Q) (binData q J H R T)
       (RetainedHorizontalMarkedResidual.height_mesh_positive (Γ := Γ) R)

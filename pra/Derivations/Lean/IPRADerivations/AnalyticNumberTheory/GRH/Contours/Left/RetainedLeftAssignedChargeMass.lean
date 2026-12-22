@@ -10,7 +10,7 @@ set_option maxHeartbeats 625000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedLeftAssignedChargeMass
 
 open_ipra
-open LeanProofs.IPRA.Foundations.BoundedSyntax (ltBit lt_bit_cases lt_bit_one_iff)
+open LeanProofs.IPRA.Foundations.BoundedSyntax (ltBit lt_bit_one_iff lt_bit_zero_of_le)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel_zero sel_one)
 open RetainedHorizontalCostSample (subst_reportHeightDivisions)
 open RetainedLeftBinWeights (weightNumerator)
@@ -73,10 +73,6 @@ private theorem read_report_charge (charge : PTm 2) (J H R F U u j t : PTm n) (t
     ((congrMul (w.eqTrans weight) (congrInst2 charge (b.eqTrans index) (.eqRefl u))).eqTrans
       (weighted_charge_at charge J H u t).eqSymm)
 
-private theorem nonnegative_bit (j U : PTm n) (h : Γ ⊢[PRAAx] le U j) : Γ ⊢[PRAAx] ltBit j U ≐ zero := by
-  refine .orE (lt_bit_cases j U) .hyp0 ?_
-  exact .botE _ (le_lt_absurd _ h.wk ((lt_bit_one_iff _ _).wk.iffMp .hyp0))
-
 /-- The original refined left rows spend one mesh multiple of the signed
 charge and the charge of the original center row. -/
 theorem actual_charge_mass_le_report (charge : PTm 2) (J H R N b A u : PTm n)
@@ -101,7 +97,7 @@ theorem actual_charge_mass_le_report (charge : PTm 2) (J H R N b A u : PTm n)
     le_congr (by dsimp only [U,F,heightNumerator]; ipra_ring) (by ipra_ring)
       (mul_le_mul_left F (add_le_add_left (J*Q) hb))
   have center := read_report_charge (Γ := Γ) charge J H R F U u U zero true
-    (nonnegative_bit U U (le_refl U))
+    (lt_bit_zero_of_le (le_refl U))
     ((congrAp2 quoF (center_report_index F U true) (.eqRefl Q)).eqTrans (quo_zero Q))
   have read {ψ : Fm PTm (n+1)} (j : PTm (n+1)) (top : Bool)
       (bit : ψ :: Γ.map Fm.shift ⊢[PRAAx] ltBit j (sh U) ≐ if top then zero else one)
@@ -132,7 +128,7 @@ theorem actual_charge_mass_le_report (charge : PTm 2) (J H R N b A u : PTm n)
     have live : Δ ⊢[PRAAx] lt k (pred (sh U)) := by
       simpa only [Δ,sh,Syn.shift,PTm.subst_pred] using (Prf.hyp0 : Δ ⊢[PRAAx] lt k (sh (pred U)))
     have ord := upper_shifted_report_index (sh F) (sh U) k (lt_of_le_of_lt live (Common.pred_lt (Common.pos_of_one_le pos)))
-    have eq := read (ψ := lt k (sh (pred U))) j true (nonnegative_bit j (sh U) ord.andE₂.andE₁) ord.andE₂.andE₂
+    have eq := read (ψ := lt k (sh (pred U))) j true (lt_bit_zero_of_le ord.andE₂.andE₁) ord.andE₂.andE₂
     simpa only [Δ,sh,k,j,z,Syn.shift,PTm.subst_mul,subst_pairT,subst_chargeData] using
       le_congr (.eqRefl _) eq (le_refl _)
 

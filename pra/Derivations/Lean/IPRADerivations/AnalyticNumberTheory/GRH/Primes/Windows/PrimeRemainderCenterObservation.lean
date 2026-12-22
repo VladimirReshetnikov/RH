@@ -59,7 +59,7 @@ def baseObservation (s q o J : PTm n) : PTm n :=
 
 theorem base_retained (s q o J : PTm n) (ho : Γ ⊢[PRAAx] lt o (count q)) :
     Γ ⊢[PRAAx] baseObservation s q o J ≐ retainedObservation s q o J :=
-  sel_zero (eqb_of_ne (Common.ne_of_lt ho))
+  sel_zero (eqb_zero_of_lt ho)
 
 theorem base_principal (s q o J : PTm n) (ho : Γ ⊢[PRAAx] o ≐ count q) :
     Γ ⊢[PRAAx] baseObservation s q o J ≐ principalObservation s q J :=

@@ -114,7 +114,7 @@ theorem base_against_progression (r t k u q o J b g : PTm n)
   apply (lt_or_le o (count q)).orE
   · have h : (lt o (count q) :: Γ) ⊢[PRAAx] lt o (count q) := Prf.hyp0
     have read : (lt o (count q) :: Γ) ⊢[PRAAx] baseChart k u q o J b g ≐ retainedChart k q o J b g :=
-      sel_zero (eqb_of_ne (Common.ne_of_lt h))
+      sel_zero (eqb_zero_of_lt h)
     exact distance_congr read.eqSymm (PrimeRemainderRealMeanRows.base_retained t u q o J b g h).eqSymm
       (.eqRefl _) (.eqRefl _) (retained_against_progression r t k q o J b g hq.wk hb.wk hg.wk h3.wk h hk.wk ht.wk)
   · let Δ := le (count q) o :: Γ

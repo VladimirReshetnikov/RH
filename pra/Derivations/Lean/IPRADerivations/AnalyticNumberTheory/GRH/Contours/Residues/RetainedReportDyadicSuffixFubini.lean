@@ -11,7 +11,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedReportDyadicSuffixFub
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.BoundedSyntax (ltBit subst_ltBit lt_bit_cases lt_bit_one_iff)
+open LeanProofs.IPRA.Foundations.BoundedSyntax (ltBit subst_ltBit lt_bit_one_iff lt_bit_zero_of_le)
 open GaussianCoefficientNameBounds (unit subst_unit)
 open RetainedLeftBinWeights (weightNumerator weightDenominator subst_weightNumerator)
 open RetainedReportWeightedHead (weightBody weight_body_at)
@@ -32,11 +32,8 @@ private theorem cell_active (J H c j : PTm n) (h : Γ ⊢[PRAAx] le c j) :
     (Common.mul_one_right _)
 
 private theorem cell_inactive (J H c j : PTm n) (h : Γ ⊢[PRAAx] lt j c) :
-    Γ ⊢[PRAAx] cell J H c j ≐ zero := by
-  have flag : Γ ⊢[PRAAx] ltBit c (succ j) ≐ zero :=
-    .orE (lt_bit_cases c (succ j)) Prf.hyp0
-      (le_lt_absurd _ (Common.le_of_lt_succ ((lt_bit_one_iff c (succ j)).wk.iffMp Prf.hyp0)) h.wk)
-  exact (congrMul (.eqRefl _) flag).eqTrans (mul_zero _)
+    Γ ⊢[PRAAx] cell J H c j ≐ zero :=
+  mul_eq_zero_of_right (lt_bit_zero_of_le h)
 
 /-- Coordinates are original bin, dyadic level, and paired `(J,H)`. -/
 def grid : PTm 3 :=
@@ -51,8 +48,7 @@ private theorem grid_at (J H j k : PTm n) :
   refine congrMul ?_ ?_
   · simpa only [weightBody,inst2,subst_weightNumerator,subst_fstT,subst_sndT,
       Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one] using weight_body_at (Γ := Γ) J H j
-  · ipra_congr (ltBit (var 0) (var 1) : PTm 2)
-      with [congrMul (.eqRefl (unit k)) (snd_pair J H),.eqRefl (succ j)] using [subst_ltBit]
+  · ipra_congr_app ltBit [congrMul (.eqRefl (unit k)) (snd_pair J H),.eqRefl (succ j)] using [subst_ltBit]
 
 private theorem col_at (J H j k : PTm n) :
     Γ ⊢[PRAAx] inst2 (colB grid) j (pairT k (pairT J H)) ≐ cell J H (unit k*H) j := by

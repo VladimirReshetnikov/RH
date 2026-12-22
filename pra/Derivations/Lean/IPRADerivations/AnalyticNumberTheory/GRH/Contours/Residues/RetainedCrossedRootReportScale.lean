@@ -40,7 +40,7 @@ private theorem root_enclosure (y : PTm n) :
   refine .andI (le_add_right _ _) (.andI (add_le_add_left s (GaussianRationalMonicReconstruction.monus_le_left _ _)) ?_)
   refine .orE (lt_or_eq_of_le (isqrt_le y)) ?_ ?_
   · have less : (lt (s*s) y :: Γ) ⊢[PRAAx] lt (s*s) y := Prf.hyp0
-    have eq := (congrAdd (.eqRefl s) ((congrMonus (.eqRefl one) (eqb_of_ne (Common.ne_of_lt less))).eqTrans (monus_zero _)))
+    have eq := (congrAdd (.eqRefl s) ((congrMonus (.eqRefl one) (eqb_zero_of_lt less)).eqTrans (monus_zero _)))
     exact le_congr (.eqRefl _) (congrMul eq.eqSymm eq.eqSymm) (le_of_lt (lt_isqrt_succ_sq y))
   · have same : ((s*s ≐ y) :: Γ) ⊢[PRAAx] s*s ≐ y := Prf.hyp0
     have eq : ((s*s ≐ y) :: Γ) ⊢[PRAAx] h ≐ s :=

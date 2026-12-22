@@ -11,7 +11,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedLeftSignedKernelWeigh
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.BoundedSyntax (ltBit lt_bit_cases lt_bit_one_iff)
+open LeanProofs.IPRA.Foundations.BoundedSyntax (ltBit lt_bit_one_iff lt_bit_zero_of_le)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel_one sel_zero)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open GaussianCoefficientNameBounds (unit subst_unit)
@@ -85,10 +85,8 @@ private theorem signed_weight_at (p k y h J H R N a b A j : PTm n)
   ipra_rcases lt_or_le j U as below | above with *
   · exact side_weight_at p k y h J H R N a b A j false hy hh hA hN ha hb hj
       (le_of_lt below) ((lt_bit_one_iff _ _).iffMpr below) hsmall hH hHpos hscale hp clock
-  · have zeroBit : le U j :: Γ ⊢[PRAAx] ltBit j U ≐ zero :=
-      .orE (lt_bit_cases j U) .hyp0 (.botE _ (le_lt_absurd _ above.wk ((lt_bit_one_iff _ _).wk.iffMp .hyp0)))
-    exact side_weight_at p k y h J H R N a b A j true hy hh hA hN ha hb hj
-      above zeroBit hsmall hH hHpos hscale hp clock
+  · exact side_weight_at p k y h J H R N a b A j true hy hh hA hN ha hb hj
+      above (lt_bit_zero_of_le above) hsmall hH hHpos hscale hp clock
 
 /-- Every literal stored weight has the assigned signed bin weight and
 the same computed three-eighths amplitude and mesh denominator. -/

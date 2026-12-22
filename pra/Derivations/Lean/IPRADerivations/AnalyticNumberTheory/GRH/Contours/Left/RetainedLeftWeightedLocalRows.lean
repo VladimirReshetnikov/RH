@@ -11,7 +11,8 @@ set_option maxHeartbeats 680000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedLeftWeightedLocalRows
 
 open_ipra
-open LeanProofs.IPRA.Foundations.BoundedSyntax (ltBit subst_ltBit lt_bit_cases lt_bit_one_iff)
+open LeanProofs.IPRA.Foundations.BoundedSyntax
+  (ltBit subst_ltBit lt_bit_cases lt_bit_one_iff lt_bit_zero_of_le)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_zero sel_one)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
@@ -137,11 +138,8 @@ theorem negative_node_cost (mask : PTm 2) (J H R F U V lowerBins upperBins j : P
   sel_one ((lt_bit_one_iff _ _).iffMpr hj)
 
 theorem nonnegative_node_cost (mask : PTm 2) (J H R F U V lowerBins upperBins j : PTm n) (hj : Γ ⊢[PRAAx] le U j) :
-    Γ ⊢[PRAAx] signedNodeCost mask J H R F U V lowerBins upperBins j ≐ actualNodeCost mask J H R F U V upperBins j true := by
-  have zeroBit : Γ ⊢[PRAAx] ltBit j U ≐ zero := by
-    refine .orE (lt_bit_cases j U) Prf.hyp0 ?_
-    exact .botE _ (le_lt_absurd _ hj.wk ((lt_bit_one_iff _ _).wk.iffMp Prf.hyp0))
-  exact sel_zero zeroBit
+    Γ ⊢[PRAAx] signedNodeCost mask J H R F U V lowerBins upperBins j ≐ actualNodeCost mask J H R F U V upperBins j true :=
+  sel_zero (lt_bit_zero_of_le hj)
 
 /-- The literal bin mask parameter used on the signed contour row. -/
 def assignedBinData (R F U lowerBins upperBins j : PTm n) : PTm n :=
@@ -173,13 +171,9 @@ theorem signed_node_factors (mask : PTm 2) (J H R F U V lowerBins upperBins j : 
     apply congrMul w
     ipra_congr (maskedRowCost mask (var 0) (var 1) (var 2) : PTm 3)
       with [.eqRefl R,p,.eqRefl Z] using [subst_maskedRowCost]
-  refine .orE (lt_bit_cases j U) ?_ ?_
-  · let Δ := (ltBit j U ≐ zero) :: Γ
-    have bit : Δ ⊢[PRAAx] ltBit j U ≐ zero := .hyp0
-    exact (sel_zero bit).eqTrans (factor (sel_zero bit) (sel_zero bit)).eqSymm
-  · let Δ := (ltBit j U ≐ one) :: Γ
-    have bit : Δ ⊢[PRAAx] ltBit j U ≐ one := .hyp0
-    exact (sel_one bit).eqTrans (factor (sel_one bit) (sel_one bit)).eqSymm
+  ipra_cases (lt_bit_cases j U) as [off, on]
+  · exact (sel_zero off).eqTrans (factor (sel_zero off) (sel_zero off)).eqSymm
+  · exact (sel_one on).eqTrans (factor (sel_one on) (sel_one on)).eqSymm
 
 /-- All literal refined rows use the same signed report masks and bin weights.
 Each report node pays for a block of refined rows, with a separate center
