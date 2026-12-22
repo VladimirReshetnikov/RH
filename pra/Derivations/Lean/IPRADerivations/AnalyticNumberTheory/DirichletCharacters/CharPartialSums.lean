@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Convolution.Multiplicative
 import IPRADerivations.Core.BlockSum
-import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Selberg.AbsDiff
+import IPRADerivations.Foundations.NaturalDistance
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.ModArith
 import IPRADerivations.Core.BinderTactics
 

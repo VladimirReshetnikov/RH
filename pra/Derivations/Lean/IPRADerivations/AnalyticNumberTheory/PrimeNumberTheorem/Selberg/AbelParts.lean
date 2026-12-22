@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Selberg.AbsDiff
+import IPRADerivations.Foundations.NaturalDistance
 
 /-!
 # Finite summation by parts with signed increments (`pnt_ipra_constructive_2026-11-14`, `sb:finite-abel`)

@@ -14,7 +14,7 @@ open SpreadSingular
 open SpreadDualVolume (dimension upper support subst_dimension subst_upper subst_support)
 open SpreadKrylov (args subst_args word read_word subst_word)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit)
-open LeanProofs.IPRA.Foundations.EigenvalueBound (mB_at sum_scale)
+open LeanProofs.IPRA.PairedSum (scale_at sum_scale)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -31,7 +31,7 @@ theorem diagonal_row (p N s r k a l u i : PTm n) (hp : Γ ⊢[PRAAx] le two p)
   unfold rowValue
   refine rem_sum_congr _ _ _ _ _ (Common.pos_of_two_le hp) ?_
   ipra_enter [hj] with [hp,hl,hi] using [subst_rowData,subst_diagonal,subst_weight]
-  ipra_rw [mB_at,delta_at,coordinates_at,factor_at,diag_cell _ _ _ _ _ _ _ _ _ hp hl hi hj]
+  ipra_rw [scale_at,delta_at,coordinates_at,factor_at,diag_cell _ _ _ _ _ _ _ _ _ hp hl hi hj]
     using [subst_inst2,subst_digit,subst_cell,subst_diagonal,subst_weight]
   have pos := Common.pos_of_two_le hp
   exact (rem_mul_congr pos (rem_rem' _ pos) (.eqRefl _)).eqTrans

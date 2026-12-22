@@ -126,15 +126,15 @@ theorem psmul_padd (c a b : PTm k) :
 /-- `conv(c · a, b, j) ≡ c · conv(a, b, j)` modulo `p`, for `j < N`. -/
 theorem conv_psmul_left (c a b : PTm k) {j : PTm k} (hj : Γ ⊢[PRAAx] lt j N) :
     Γ ⊢[PRAAx] rem (conv p (psmul p N c a) b j) p ≐ rem (c * conv p a b j) p := by
-  refine (rem_conv_eq_sum (Foundations.EigenvalueBound.mB convB) _ _ _ _ _ hp
-    ?_).eqTrans (congrAp2 remF (Foundations.EigenvalueBound.sum_scale convB _ _ _) (.eqRefl _))
+  refine (rem_conv_eq_sum (PairedSum.scaleB convB) _ _ _ _ _ hp
+    ?_).eqTrans (congrAp2 remF (PairedSum.sum_scale convB _ _ _) (.eqRefl _))
   simp only [pack4, psmul, shift_pairT, shift_four]
   have hps : (lt (var 0) (succ (Syn.shift j)) :: Γ.map Fm.shift) ⊢[PRAAx] le (succ zero) (Syn.shift p) := (Order.shift_one_le hp).wk
   have hMs := Common.pos_of_one_le hps
   exact (rem_mul_congr hMs (rem_eq_of_eq_rem hMs (psmul_coef _ _ _ _ hps (lt_of_le_of_lt (Order.le_of_lt_succ Prf.hyp0) (Order.shift_lt hj).wk))) (.eqRefl _)).eqTrans
     ((congrAp2 remF (mul_assoc _ _ _) (.eqRefl _)).eqTrans
       ((congrAp2 remF (congrMul (.eqRefl _) (conv_term _ _ _ _ _).eqSymm) (.eqRefl _)).eqTrans
-        (congrAp2 remF (Foundations.EigenvalueBound.mB_at convB _ _ _).eqSymm (.eqRefl _))))
+        (congrAp2 remF (PairedSum.scale_at convB _ _ _).eqSymm (.eqRefl _))))
 
 /-- `(c · a) · b = c · (a · b)`. -/
 theorem pmul_psmul_left (c a b : PTm k) :

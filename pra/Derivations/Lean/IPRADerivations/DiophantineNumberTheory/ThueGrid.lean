@@ -41,17 +41,14 @@ variable {k : ℕ} {Γ : List (Fm PTm k)}
 
 /-! ## Absolute differences -/
 
-/-- `|a − b|`. -/
-abbrev ad (a b : PTm k) : PTm k := monus a b + monus b a
+export LeanProofs.IPRA.Common (ad)
 
 theorem ad_cases (a b : PTm k) : Γ ⊢[PRAAx] (b ≐ a + ad a b) ⋎ (a ≐ b + ad a b) := by
   refine .orE (le_total a b) ?_ ?_
-  · have hz : (le a b :: Γ) ⊢[PRAAx] monus a b ≐ zero := Prf.hyp0
-    have z := natEq hz
-    exact .orI₁ (by ipra_lc natEq (eq_add_of_le (Prf.hyp0 (Γ := Γ) (φ := le a b))) - z)
-  · have hz : (le b a :: Γ) ⊢[PRAAx] monus b a ≐ zero := Prf.hyp0
-    have z := natEq hz
-    exact .orI₂ (by ipra_lc natEq (eq_add_of_le (Prf.hyp0 (Γ := Γ) (φ := le b a))) - z)
+  · have h : (le a b :: Γ) ⊢[PRAAx] le a b := Prf.hyp0
+    exact .orI₁ (by ipra_lc [ad] natEq (eq_add_of_le h) - natEq h)
+  · have h : (le b a :: Γ) ⊢[PRAAx] le b a := Prf.hyp0
+    exact .orI₂ (by ipra_lc [ad] natEq (eq_add_of_le h) - natEq h)
 
 /-- A vanishing difference identifies the two numbers. -/
 theorem eq_of_zero {a a' X : PTm k} (hx : Γ ⊢[PRAAx] (a' ≐ a + X) ⋎ (a ≐ a' + X))

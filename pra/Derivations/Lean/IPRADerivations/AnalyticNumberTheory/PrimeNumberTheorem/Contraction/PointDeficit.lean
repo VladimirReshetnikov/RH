@@ -1,5 +1,5 @@
 import IPRADerivations.Core.OrderCertificates
-import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Selberg.AbsDiff
+import IPRADerivations.Foundations.NaturalDistance
 
 /-!
 # The pointwise deficit inequalities (`pnt_ipra_constructive_2026-11-14`, `con:deficit`)

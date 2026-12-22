@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Selberg.WeightedSplit
-import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Selberg.AbsDiff
+import IPRADerivations.Foundations.NaturalDistance
 
 /-!
 # The first weighted bound (`pnt_ipra_constructive_2026-11-14`, `sb:first-weighted-bound`)

@@ -22,7 +22,7 @@ namespace LeanProofs.IPRA.DiophantineNumberTheory.TwoSquaresDescent
 
 open_ipra exports
 open LeanProofs.IPRA.Combinatorics.LegendreDigits (quo_small)
-open LeanProofs.IPRA.DiophantineNumberTheory.ThueGrid (ad)
+open LeanProofs.IPRA.Common (ad)
 open LeanProofs.IPRA.DiophantineNumberTheory.FourSquaresAlgebra (N4 ad_sq w1 w2 w3 w4)
 open LeanProofs.IPRA.DiophantineNumberTheory.FourSquaresDescent (sgn av uv res_low Af sf Uf mq descent)
 

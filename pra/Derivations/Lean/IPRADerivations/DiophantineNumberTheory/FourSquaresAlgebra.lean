@@ -1,4 +1,4 @@
-import IPRADerivations.DiophantineNumberTheory.ThueGrid
+import IPRADerivations.Core.CommonLemmas
 
 /-!
 # Four squares: Euler's identity and the algebra of one descent step
@@ -27,9 +27,8 @@ a certificate in the ring of differences.
 
 namespace LeanProofs.IPRA.DiophantineNumberTheory.FourSquaresAlgebra
 
-open_ipra exports
-open LeanProofs.IPRA.Combinatorics.BinomialIdentities (mul_cancel)
-open LeanProofs.IPRA.DiophantineNumberTheory.ThueGrid (ad)
+open_ipra
+open LeanProofs.IPRA.Common (ad)
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}
 
@@ -48,11 +47,7 @@ theorem ad_alg' {m1 m2 P Q : PTm k} (z : Γ ⊢[PRAAx] m2 ≐ zero) (e : Γ ⊢[
 
 /-- `|P − Q|² + 2PQ = P² + Q²`. -/
 theorem ad_sq (P Q : PTm k) : Γ ⊢[PRAAx] ad P Q * ad P Q + two * (P * Q) ≐ P * P + Q * Q := by
-  refine .orE (le_total P Q) ?_ ?_
-  · have hz : (le P Q :: Γ) ⊢[PRAAx] monus P Q ≐ zero := Prf.hyp0
-    exact ad_alg hz (eq_add_of_le (Prf.hyp0 (Γ := Γ) (φ := le P Q)))
-  · have hz : (le Q P :: Γ) ⊢[PRAAx] monus Q P ≐ zero := Prf.hyp0
-    exact ad_alg' hz (eq_add_of_le (Prf.hyp0 (Γ := Γ) (φ := le Q P)))
+  ipra_lc natEq (Common.ad_sq (Γ := Γ) P Q)
 
 /-! ## Euler's identity -/
 
@@ -66,12 +61,9 @@ theorem euler4 (a b c d e f g h : PTm k) : Γ ⊢[PRAAx]
 
 /-! ## Entries are bounded by the norm -/
 
-theorem le_sq_part {a R n : PTm k} (e : Γ ⊢[PRAAx] a * a + R ≐ n) : Γ ⊢[PRAAx] le a n := by
-  refine .orE (zero_or_succ a) ?_ ?_
-  · exact le_congr Prf.hyp0.eqSymm (.eqRefl _) (zero_le n)
-  · have ea := natEq (Prf.hyp0 (Γ := Γ) (φ := a ≐ succ (pred a)))
-    have en := natEq (e.wk (ψ := a ≐ succ (pred a)))
-    ipra_le 𝔞 (pred a) * 𝔞 (pred a) + 𝔞 (pred a) + 𝔞 R with (𝔞 a + 𝔞 (pred a)) * ea - en
+theorem le_sq_part {a R n : PTm k} (e : Γ ⊢[PRAAx] a * a + R ≐ n) : Γ ⊢[PRAAx] le a n :=
+  le_trans (le_congr (.eqRefl a) (Common.pw_two a) (le_base_pw Common.one_le_two))
+    (le_of_eq_add e.eqSymm)
 
 theorem le_N4_1 {a b c d n : PTm k} (e : Γ ⊢[PRAAx] N4 a b c d ≐ n) : Γ ⊢[PRAAx] le a n := by
   exact le_sq_part (R := b * b + (c * c + d * d)) (by ipra_lc natEq e)
@@ -117,7 +109,7 @@ theorem star (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (he : ∀ i, Γ ⊢[PRAAx]
     (n1 : Γ ⊢[PRAAx] N4 (x 0) (x 1) (x 2) (x 3) ≐ m * p)
     (n2 : Γ ⊢[PRAAx] N4 (A 0) (A 1) (A 2) (A 3) ≐ m * mp) :
     Γ ⊢[PRAAx] mp + two * dotUA A U + m * N4 (U 0) (U 1) (U 2) (U 3) ≐ p + (two * two) * dotUSA A s U :=
-  mul_cancel hm (prestar x A s U m mp p he ht n1 n2)
+  Common.mul_cancel_eq hm (prestar x A s U m mp p he ht n1 n2)
 
 /-- The first coordinate of the new tuple: `|m' + ⟨U, y⟩|`. -/
 abbrev w1 : PTm k := ad (mp + dotUA A U) (two * dotUSA A s U)

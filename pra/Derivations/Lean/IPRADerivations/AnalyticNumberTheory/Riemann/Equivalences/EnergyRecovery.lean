@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.Riemann.Equivalences.EnergyJordan
 import IPRADerivations.AnalyticNumberTheory.Riemann.Equivalences.EnergyMobius
 import IPRADerivations.Analysis.Inequalities.Weighted.WeightedCauchySchwarz
-import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Selberg.AbsDiff
+import IPRADerivations.Foundations.NaturalDistance
 
 /-!
 # Recovery of `M` from the energy: `(N!)² M(N)² ≤ 8 Q_N` (`thm:energy`)

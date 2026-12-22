@@ -2,12 +2,11 @@ import IPRADerivations.Core.CommonLemmas
 import IPRADerivations.Core.SumOrder
 
 /-!
-# The natural distance `|a − b|` (`pnt_ipra_constructive_2026-11-14`, towards `sb:weighted-sum`)
+# Natural distance and finite sums
 
-Packet: `analytic-number-theory/pnt_ipra_constructive_2026-11-14`, `lean_plan.tex` §"An exact arithmetic statement":
-"`dist(a, b) = (a ∸ b) + (b ∸ a)`, where `∸` is truncated subtraction". Selberg's weighted inequality
-(`selberg.tex`, `sb:weighted-sum`) and its successors take absolute values `|R(x/n)|` inside finite sums, so they
-need the distance as a term. This module develops its order calculus once:
+`absd a b` denotes `Common.ad a b`, the sum of the two truncated differences.
+Its square is given by `Common.ad_sq`. Eigenvalue estimates and finite error
+bounds both use the triangle inequality for its sums.
 
 * `absd_le`: `a ≤ b + c` and `b ≤ a + c` give `|a − b| ≤ c`; `le_absd_l`/`le_absd_r`: `a ≤ b + |a − b|`,
   `b ≤ a + |a − b|` — together, `|a − b| ≤ c` is equivalent to the two one-sided bounds;
@@ -16,16 +15,16 @@ need the distance as a term. This module develops its order calculus once:
 * `absd_sum`: `|Σ f − Σ g| ≤ Σ |f − g|` for two sum bodies with a common parameter.
 -/
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.AbsDiff
+namespace LeanProofs.IPRA.Foundations.NaturalDistance
 
-open_ipra exports
+open_ipra
 
 set_option autoImplicit false
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- `|a − b| = (a ∸ b) + (b ∸ a)`. -/
-abbrev absd (a b : PTm n) : PTm n := monus a b + monus b a
+abbrev absd (a b : PTm n) : PTm n := Common.ad a b
 
 theorem absd_le {a b c : PTm n} (h₁ : Γ ⊢[PRAAx] le a (b + c)) (h₂ : Γ ⊢[PRAAx] le b (a + c)) :
     Γ ⊢[PRAAx] le (absd a b) c := by
@@ -88,7 +87,7 @@ theorem scale_absd (k a b : PTm n) : Γ ⊢[PRAAx] le (k * absd a b) (absd (k * 
 abbrev adB (f g : PTm 2) : PTm 2 := absd f g
 
 theorem inst2_adB (f g : PTm 2) (k y : PTm n) : inst2 (adB f g) k y = absd (inst2 f k y) (inst2 g k y) := by
-  simp [inst2]
+  simp only [inst2, adB, absd, Common.ad, PTm.subst_add, PTm.subst_monus]
 
 /-- `|Σ_{k<N} f(k) − Σ_{k<N} g(k)| ≤ Σ_{k<N} |f(k) − g(k)|`. -/
 theorem absd_sum (f g : PTm 2) (N y : PTm n) :
@@ -103,6 +102,13 @@ theorem absd_sum (f g : PTm 2) (N y : PTm n) :
     rw [inst2_addBody, inst2_adB]
     exact le_absd_r _ _
 
+end LeanProofs.IPRA.Foundations.NaturalDistance
+
+-- Keep the names originally used for the Selberg inequalities.
+namespace LeanProofs.IPRA.AnalyticNumberTheory.AbsDiff
+export LeanProofs.IPRA.Foundations.NaturalDistance
+  (absd absd_le le_absd_l le_absd_r absd_symm absd_congr absd_triangle absd_shift_eq
+   absd_add absd_shift absd_scale_eq absd_scale scale_absd adB inst2_adB absd_sum)
 end LeanProofs.IPRA.AnalyticNumberTheory.AbsDiff
 
-export_ipra AnalyticNumberTheory.AbsDiff (absd absd_le absd_sum adB inst2_adB le_absd_l le_absd_r scale_absd)
+export_ipra Foundations.NaturalDistance (absd absd_le absd_sum adB inst2_adB le_absd_l le_absd_r scale_absd)

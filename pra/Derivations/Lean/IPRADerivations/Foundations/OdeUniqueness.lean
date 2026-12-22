@@ -1,6 +1,6 @@
 import IPRADerivations.Foundations.DiscreteGronwall
 import IPRADerivations.Probability.MedianWeighted
-import IPRADerivations.Foundations.EigenvalueBound
+import IPRADerivations.Foundations.NaturalDistance
 
 /-!
 # Quantitative uniqueness of controlled flows at the nodes
@@ -37,9 +37,9 @@ families (regularity and reindexing) are not derived here.
 
 namespace LeanProofs.IPRA.Foundations.OdeUniqueness
 
-open_ipra exports
+open_ipra
 open LeanProofs.IPRA.Probability.Variance (ad sum_const_of)
-open LeanProofs.IPRA.Foundations.EigenvalueBound (ad_le_of le_add_ad)
+open LeanProofs.IPRA.Foundations.NaturalDistance (absd_le le_absd_l)
 open LeanProofs.IPRA.Foundations.DiscreteGronwall (gronwall_three)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -51,16 +51,16 @@ theorem step_tri {y₁ y₁' y₂ y₂' p₁ m₁ p₂ m₂ c₁ c₂ : PTm n}
     (d₁ : Γ ⊢[PRAAx] le (ad (y₁' + m₁) (y₁ + p₁)) c₁)
     (d₂ : Γ ⊢[PRAAx] le (ad (y₂' + m₂) (y₂ + p₂)) c₂) :
     Γ ⊢[PRAAx] le (ad y₁' y₂') (c₁ + c₂ + ad y₁ y₂ + ad (p₁ + m₂) (p₂ + m₁)) := by
-  refine ad_le_of ?_ ?_
-  · have a1 := le_add_ad (Γ := Γ) (y₁' + m₁) (y₁ + p₁)
-    have a2 := le_add_ad (Γ := Γ) y₁ y₂
-    have a3 := le_add_ad (Γ := Γ) (p₁ + m₂) (p₂ + m₁)
-    have a4 := le_add_ad (Γ := Γ) (y₂ + p₂) (y₂' + m₂)
+  refine absd_le ?_ ?_
+  · have a1 := le_absd_l (Γ := Γ) (y₁' + m₁) (y₁ + p₁)
+    have a2 := le_absd_l (Γ := Γ) y₁ y₂
+    have a3 := le_absd_l (Γ := Γ) (p₁ + m₂) (p₂ + m₁)
+    have a4 := le_absd_l (Γ := Γ) (y₂ + p₂) (y₂' + m₂)
     ipra_le sl a1 + sl a2 + sl a3 + sl a4 + sl d₁ + sl d₂
-  · have b1 := le_add_ad (Γ := Γ) (y₁ + p₁) (y₁' + m₁)
-    have b2 := le_add_ad (Γ := Γ) y₂ y₁
-    have b3 := le_add_ad (Γ := Γ) (p₂ + m₁) (p₁ + m₂)
-    have b4 := le_add_ad (Γ := Γ) (y₂' + m₂) (y₂ + p₂)
+  · have b1 := le_absd_l (Γ := Γ) (y₁ + p₁) (y₁' + m₁)
+    have b2 := le_absd_l (Γ := Γ) y₂ y₁
+    have b3 := le_absd_l (Γ := Γ) (p₂ + m₁) (p₁ + m₂)
+    have b4 := le_absd_l (Γ := Γ) (y₂' + m₂) (y₂ + p₂)
     ipra_le sl b1 + sl b2 + sl b3 + sl b4 + sl d₁ + sl d₂
 
 /-- The error recurrence `k e' ≤ (k + A) e + k (c₁ + c₂ + ε)`. -/
@@ -123,8 +123,7 @@ theorem recurrence {N x k A : PTm n}
   have b := Prf.impE h₂.allOpen.wk Prf.hyp0
   have c := Prf.impE hl.allOpen.wk Prf.hyp0
   rw [eB_at, eB_at, dB_at, shift_add]
-  have s := unique_step a b c
-  exact le_congr (.eqRefl _) (by apply deriveNat; ipra_simps; try ring) s
+  exact unique_step a b c
 
 /-- `thm:ode-unique` at the nodes: `e(N) ≤ 3^A (e(0) + ∑_{j<N} δ(j))` for `N ≤ k = k₀ + 1`. -/
 theorem uniqueness_nodes {N d k₀ A x : PTm n} (hk : Γ ⊢[PRAAx] N + d ≐ succ k₀)

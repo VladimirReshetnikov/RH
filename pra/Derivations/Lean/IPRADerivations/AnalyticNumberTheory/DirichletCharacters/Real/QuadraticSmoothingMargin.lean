@@ -1,5 +1,5 @@
 import IPRADerivations.Core.IntCertificates
-import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Selberg.AbsDiff
+import IPRADerivations.Foundations.NaturalDistance
 
 /-!
 # Clearing the constants in the quadratic smoothing margin

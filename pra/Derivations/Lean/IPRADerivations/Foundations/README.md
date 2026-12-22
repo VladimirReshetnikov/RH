@@ -2,7 +2,16 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **567 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **568 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+
+## Distance between natural terms
+
+[See the natural-distance bounds](NaturalDistance.lean) for
+`absd x y = (x ∸ y) + (y ∸ x)`. To prove an upper bound `c`, apply
+`absd_le` to the two inequalities `x ≤ y + c` and `y ≤ x + c`.
+When comparing finite sums, `absd_sum` reduces the estimate to a sum
+of pointwise distances. The [eigenvalue bound](EigenvalueBound.lean)
+uses this inequality to bound a signed column sum.
 
 ## Reading a coded sequence
 

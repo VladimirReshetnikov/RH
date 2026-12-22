@@ -1,8 +1,5 @@
-import IPRADerivations.Core.Gcd
-import IPRADerivations.Core.SumOrder
+import IPRADerivations.Foundations.NaturalDistance
 import IPRADerivations.Core.SumReflect
-import IPRADerivations.Core.InductionTactic
-import IPRADerivations.Core.Header
 
 /-!
 # The eigenvalue bound in every dimension (`ipra_presentations_to_witnesses`, `lem:integer-eigenvalue`)
@@ -21,8 +18,8 @@ quantities are pairs of natural terms, with `|P - N| = (P ∸ N) + (N ∸ P)` (`
 
 * `ad_le_of`, `le_add_ad`, `ad_triangle`: `|x - y| ≤ z` from the two one-sided bounds, and
   `|(a + c) - (b + d)| ≤ |a - b| + |c - d|`;
-* `sum_triangle`: `|∑_{i<D} p_i - ∑_{i<D} n_i| ≤ ∑_{i<D} |p_i - n_i|`, by quantifier-free
-  induction on `D`;
+* `sum_triangle`: `|∑_{i<D} p_i - ∑_{i<D} n_i| ≤ ∑_{i<D} |p_i - n_i|`, by the finite-sum bound in
+  `NaturalDistance.absd_sum`;
 * `sum_scale`, `major`: `∑_{i<D} ω_i α_i ≤ W ∑_{i<D} α_i` when `ω_i ≤ W` for `i < D`;
 * `eigen_bound`: let `p_i`, `n_i` be the positive and negative parts of `w_i A_ij`,
   `ω_i = |w_i|`, `α_i = |A_ij|`, with `|p_i - n_i| ≤ ω_i α_i` and `ω_i ≤ W` for `i < D`, and
@@ -36,57 +33,42 @@ the maximizing index by a bounded scan, the integrality of `λ` for a variable d
 
 namespace LeanProofs.IPRA.Foundations.EigenvalueBound
 
-open_ipra exports
+open_ipra
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}
 
 /-! ## Absolute differences -/
 
-/-- `|a - b|` for natural numbers. -/
-abbrev ad (a b : PTm k) : PTm k := monus a b + monus b a
+export LeanProofs.IPRA.Common (ad)
 
 theorem ad_congr {a a' b b' : PTm k} (h₁ : Γ ⊢[PRAAx] a ≐ a') (h₂ : Γ ⊢[PRAAx] b ≐ b') :
     Γ ⊢[PRAAx] ad a b ≐ ad a' b' :=
-  congrAdd (congrMonus h₁ h₂) (congrMonus h₂ h₁)
+  NaturalDistance.absd_congr h₁ h₂
 
 /-- `x ≤ y + |x - y|`. -/
-theorem le_add_ad (x y : PTm k) : Γ ⊢[PRAAx] le x (y + ad x y) := by
-  refine .orE (lt_or_le x y) ?_ ?_
-  · have e := natEq (eq_add_of_le (le_of_lt (Prf.hyp0 (Γ := Γ) (φ := lt x y))))
-    refine le_of_eq_add (d := monus y x + monus x y + monus y x) ?_
-    ipra_lc e
-  · have e := natEq (eq_add_of_le (Prf.hyp0 (Γ := Γ) (φ := le y x)))
-    refine le_of_eq_add (d := monus y x) ?_
-    ipra_lc -e
+theorem le_add_ad (x y : PTm k) : Γ ⊢[PRAAx] le x (y + ad x y) :=
+  NaturalDistance.le_absd_l x y
 
 /-- `|x - y| ≤ z` from `x ≤ y + z` and `y ≤ x + z`. -/
 theorem ad_le_of {x y z : PTm k} (h₁ : Γ ⊢[PRAAx] le x (y + z))
-    (h₂ : Γ ⊢[PRAAx] le y (x + z)) : Γ ⊢[PRAAx] le (ad x y) z := by
-  refine .orE (le_total x y) ?_ ?_
-  · exact le_congr ((congrAdd Prf.hyp0 (.eqRefl _)).eqTrans (zero_add _)).eqSymm (.eqRefl _)
-      (Order.monus_le_of_le_add h₂.wk)
-  · exact le_congr ((congrAdd (.eqRefl _) Prf.hyp0).eqTrans (add_zero _)).eqSymm (.eqRefl _)
-      (Order.monus_le_of_le_add h₁.wk)
+    (h₂ : Γ ⊢[PRAAx] le y (x + z)) : Γ ⊢[PRAAx] le (ad x y) z :=
+  NaturalDistance.absd_le h₁ h₂
 
 /-- `|(a + c) - (b + d)| ≤ |a - b| + |c - d|`. -/
 theorem ad_triangle (a b c d : PTm k) :
-    Γ ⊢[PRAAx] le (ad (a + c) (b + d)) (ad a b + ad c d) := by
-  refine ad_le_of ?_ ?_
-  · exact le_congr (.eqRefl _) (by ipra_ring)
-      (add_le_add₂ (le_add_ad a b) (le_add_ad c d))
-  · exact le_congr (.eqRefl _) (by ipra_ring)
-      (add_le_add₂ (le_add_ad b a) (le_add_ad d c))
+    Γ ⊢[PRAAx] le (ad (a + c) (b + d)) (ad a b + ad c d) :=
+  NaturalDistance.absd_add a c b d
 
 /-! ## The triangle inequality for a signed finite sum -/
 
 variable (p n : PTm 2)
 
 /-- The body `|p(i, x) - n(i, x)|`. -/
-def adB : PTm 2 := monus p n + monus n p
+def adB : PTm 2 := NaturalDistance.adB p n
 
 theorem inst2_adB (i x : PTm k) :
-    inst2 (adB p n) i x = ad (inst2 p i x) (inst2 n i x) := by
-  simp [inst2, adB]
+    inst2 (adB p n) i x = ad (inst2 p i x) (inst2 n i x) :=
+  NaturalDistance.inst2_adB p n i x
 
 theorem tri_step {D x : PTm k}
     (ih : Γ ⊢[PRAAx] le (ad (ap2 (sumF p) D x) (ap2 (sumF n) D x)) (ap2 (sumF (adB p n)) D x)) :
@@ -102,26 +84,10 @@ theorem tri_step {D x : PTm k}
     exact s.eqSymm
   exact le_congr (ad_congr (sum_succ' p D x).eqSymm (sum_succ' n D x).eqSymm) e₂ (le_trans t u)
 
-/-- Variables: `0 = D`, `1 = x`. -/
-private abbrev triF : Fm PTm 2 :=
-  le (ad (ap2 (sumF p) (var 0) (var 1)) (ap2 (sumF n) (var 0) (var 1)))
-    (ap2 (sumF (adB p n)) (var 0) (var 1))
-
-private theorem tri₀ : ([] : List (Fm PTm 2)) ⊢[PRAAx] triF p n := by
-  ipra_ind [subst_le, subst_ap2]
-  · have e₁ := natEq ((congrMonus (sum_zero (Γ := ([] : List (Fm PTm 1))) p (var 0))
-      (sum_zero n (var 0))).eqTrans (le_refl zero))
-    have e₂ := natEq ((congrMonus (sum_zero (Γ := ([] : List (Fm PTm 1))) n (var 0))
-      (sum_zero p (var 0))).eqTrans (le_refl zero))
-    refine le_of_eq_add (d := zero) ?_
-    ipra_lc natEq (sum_zero (Γ := ([] : List (Fm PTm 1))) (adB p n) (var 0)) - e₁ - e₂
-  · exact tri_step p n Prf.hyp0
-
 /-- `|∑_{i<D} p_i - ∑_{i<D} n_i| ≤ ∑_{i<D} |p_i - n_i|`. -/
 theorem sum_triangle (D x : PTm k) :
-    Γ ⊢[PRAAx] le (ad (ap2 (sumF p) D x) (ap2 (sumF n) D x)) (ap2 (sumF (adB p n)) D x) := by
-  have i := inst (Γ := Γ) (tri₀ p n) (![D, x] : Fin 2 → PTm k)
-  simpa using i
+    Γ ⊢[PRAAx] le (ad (ap2 (sumF p) D x) (ap2 (sumF n) D x)) (ap2 (sumF (adB p n)) D x) :=
+  NaturalDistance.absd_sum p n D x
 
 /-! ## Majorization of a weighted sum -/
 

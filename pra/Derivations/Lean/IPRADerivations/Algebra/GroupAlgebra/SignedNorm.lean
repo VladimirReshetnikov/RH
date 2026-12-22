@@ -1,5 +1,5 @@
 import IPRADerivations.Algebra.GroupAlgebra.ResidueConvolution
-import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Selberg.AbsDiff
+import IPRADerivations.Foundations.NaturalDistance
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mangoldt.FactorialLambda
 
 /-!

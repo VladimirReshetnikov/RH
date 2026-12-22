@@ -1,5 +1,5 @@
 import IPRADerivations.Core.LinearAlgebra
-import IPRADerivations.Foundations.EigenvalueBound
+import IPRADerivations.Foundations.NaturalDistance
 import IPRADerivations.Foundations.RationalRootScan
 
 /-!
@@ -40,11 +40,11 @@ object, and the mixed-radix indexing of the exponent box (the digits are
 
 namespace LeanProofs.IPRA.Foundations.AnnihilatorGrid
 
-open_ipra exports
+open_ipra
 open LeanProofs.IPRA.Foundations.RationalRootDegree (Bez P leading_dvd)
 open LeanProofs.IPRA.Foundations.RationalRootConstant (num_bound)
 open LeanProofs.IPRA.Foundations.RationalRootScan (bez_swap absd mx le_mx_left le_mx_right)
-open LeanProofs.IPRA.Foundations.EigenvalueBound (adB inst2_adB)
+open LeanProofs.IPRA.Foundations.NaturalDistance (adB inst2_adB)
 
 section Ring
 

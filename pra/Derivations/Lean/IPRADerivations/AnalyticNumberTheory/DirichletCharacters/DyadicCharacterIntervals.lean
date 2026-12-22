@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Selberg.AbsDiff
+import IPRADerivations.Foundations.NaturalDistance
 import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Core.OrderTactics
 import IPRADerivations.Core.RewriteTactics

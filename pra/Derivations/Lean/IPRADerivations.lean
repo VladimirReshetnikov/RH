@@ -2794,6 +2794,7 @@ import IPRADerivations.Foundations.SequenceLookupTactic
 import IPRADerivations.Foundations.SignedMagnitude
 import IPRADerivations.Foundations.SignedSequence
 import IPRADerivations.Foundations.SignedSums
+import IPRADerivations.Foundations.NaturalDistance
 import IPRADerivations.Foundations.NaturalGram
 import IPRADerivations.Foundations.SignedGram
 import IPRADerivations.Foundations.SignedSumDifference
@@ -3078,7 +3079,6 @@ import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Selberg.SymmetryP
 import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Selberg.SymmetryBound
 import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Selberg.ChebyshevAbel
 import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Selberg.ErrorEquation
-import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Selberg.AbsDiff
 import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Selberg.SummatoryCompose
 import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Selberg.FactorialError
 import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Selberg.WeightedReorder

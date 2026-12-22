@@ -1,6 +1,5 @@
 import IPRADerivations.Algebra.PolynomialWords.PolyLaws
 import IPRADerivations.Core.SumSplit
-import IPRADerivations.Foundations.EigenvalueBound
 
 /-!
 # Associativity of the product modulo `p`
@@ -89,18 +88,18 @@ theorem assoc_tail (p a b c J i t : PTm k) :
 /-- A row term up to the diagonal, as a scaled convolution term. -/
 theorem assoc_head_term {p a b c J i l : PTm k} (hl : Γ ⊢[PRAAx] le l i) :
     Γ ⊢[PRAAx] inst2 (rowB assocB) l (pairT i (pack5 p a b c J)) ≐
-      inst2 (Foundations.EigenvalueBound.mB convB) l (pairT (coef p c (monus J i)) (pack4 p a b i)) := by
+      inst2 (PairedSum.scaleB convB) l (pairT (coef p c (monus J i)) (pack4 p a b i)) := by
   rw [inst2_rowB]
   exact (congrInst3 assocB (fst_pair _ _) (.eqRefl _) (snd_pair _ _)).eqTrans ((assocB_at _ _ _ _ _ _ _).eqTrans
     (((congrMul (leBit_of_le hl) (.eqRefl _)).eqTrans ((one_mul _).eqTrans (mul_comm _ _))).eqTrans
-      ((congrMul (.eqRefl _) (conv_term _ _ _ _ _).eqSymm).eqTrans (Foundations.EigenvalueBound.mB_at convB _ _ _).eqSymm)))
+      ((congrMul (.eqRefl _) (conv_term _ _ _ _ _).eqSymm).eqTrans (PairedSum.scale_at convB _ _ _).eqSymm)))
 
 theorem assoc_head (p a b c J i : PTm k) :
     Γ ⊢[PRAAx] ap2 (sumF (rowB assocB)) (succ i) (pairT i (pack5 p a b c J)) ≐
       conv p a b i * coef p c (monus J i) := by
-  refine (sum_congr_bounded (rowB assocB) (Foundations.EigenvalueBound.mB convB) _
+  refine (sum_congr_bounded (rowB assocB) (PairedSum.scaleB convB) _
     (pairT (coef p c (monus J i)) (pack4 p a b i)) (succ i) (.allI (.impI ?_))).eqTrans
-    ((Foundations.EigenvalueBound.sum_scale convB _ _ _).eqTrans (mul_comm _ _))
+    ((PairedSum.sum_scale convB _ _ _).eqTrans (mul_comm _ _))
   simp only [pack4, pack5, shift_pairT, shift_succ'', sh_coef, sh_monus]
   exact assoc_head_term (Order.le_of_lt_succ Prf.hyp0)
 
@@ -124,23 +123,23 @@ theorem assoc_col_low {p a b c J i l : PTm k} (h : Γ ⊢[PRAAx] lt i l) :
 theorem assoc_col_term {p a b c J l m : PTm k} (hl : Γ ⊢[PRAAx] le l J)
     (hm : Γ ⊢[PRAAx] le m (monus J l)) :
     Γ ⊢[PRAAx] inst2 (offB (colB assocB)) m (pairT l (pairT l (pack5 p a b c J))) ≐
-      inst2 (Foundations.EigenvalueBound.mB convB) m (pairT (coef p a l) (pack4 p b c (monus J l))) := by
+      inst2 (PairedSum.scaleB convB) m (pairT (coef p a l) (pack4 p b c (monus J l))) := by
   refine (inst2_offB_pair (colB assocB) m l _).eqTrans ?_
   rw [inst2_colB]
   exact (congrInst3 assocB (.eqRefl _) (fst_pair _ _) (snd_pair _ _)).eqTrans ((assocB_at _ _ _ _ _ _ _).eqTrans
     (((congrMul (leBit_of_le (le_add_right l m)) (.eqRefl _)).eqTrans ((one_mul _).eqTrans
       ((congrMul (congrMul (.eqRefl _) (coef_congr (.eqRefl _) (.eqRefl _) (add_monus' m l)))
         (coef_congr (.eqRefl _) (.eqRefl _) (monus_add_eq hl hm))).eqTrans (mul_assoc _ _ _)))).eqTrans
-      ((congrMul (.eqRefl _) (conv_term _ _ _ _ _).eqSymm).eqTrans (Foundations.EigenvalueBound.mB_at convB _ _ _).eqSymm)))
+      ((congrMul (.eqRefl _) (conv_term _ _ _ _ _).eqSymm).eqTrans (PairedSum.scale_at convB _ _ _).eqSymm)))
 
 theorem assoc_col (p a b c : PTm k) {l J : PTm k} (hl : Γ ⊢[PRAAx] le l J) :
     Γ ⊢[PRAAx] ap2 (sumF (colB assocB)) (succ J) (pairT l (pack5 p a b c J)) ≐
       coef p a l * conv p b c (monus J l) := by
   refine (congrAp2 (sumF (colB assocB)) ((congrSucc (eq_add_of_le hl)).eqTrans (add_succ _ _).eqSymm) (.eqRefl _)).eqTrans
     ((sum_split _ _ _ _).eqTrans ((congrAdd (sum_zero_of_bounded _ _ _ (by simp only [pack5, shift_pairT]; exact .allI (.impI (assoc_col_low Prf.hyp0))))
-      ((sum_congr_bounded (offB (colB assocB)) (Foundations.EigenvalueBound.mB convB) _
+      ((sum_congr_bounded (offB (colB assocB)) (PairedSum.scaleB convB) _
         (pairT (coef p a l) (pack4 p b c (monus J l))) _ (.allI (.impI ?_))).eqTrans
-        (Foundations.EigenvalueBound.sum_scale convB _ _ _))).eqTrans ((add_comm _ _).eqTrans (add_zero _))))
+        (PairedSum.sum_scale convB _ _ _))).eqTrans ((add_comm _ _).eqTrans (add_zero _))))
   simp only [pack4, pack5, shift_pairT, shift_succ'', sh_coef, sh_monus]
   exact assoc_col_term (Order.shift_le hl).wk (Order.le_of_lt_succ Prf.hyp0)
 

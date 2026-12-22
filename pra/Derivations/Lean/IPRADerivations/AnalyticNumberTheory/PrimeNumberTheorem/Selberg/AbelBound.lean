@@ -1,8 +1,8 @@
 import IPRADerivations.Core.SumOrder
 import IPRADerivations.Core.Telescoping
-import IPRADerivations.Foundations.EigenvalueBound
+import IPRADerivations.Core.SumReflect
 import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Selberg.AbelParts
-import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Selberg.AbsDiff
+import IPRADerivations.Foundations.NaturalDistance
 
 /-!
 # GRH in iPRA, step 65: Abel's inequality for signed coefficients and antitone weights
@@ -64,11 +64,11 @@ theorem abel_sum_le_scale (f h : PTm 2) (x y K N : PTm k)
     (hf : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
       le (inst2 f (var 0) (Syn.shift x)) (Syn.shift K * inst2 h (var 0) (Syn.shift y)))) :
     Γ ⊢[PRAAx] le (ap2 (sumF f) N x) (K * ap2 (sumF h) N y) := by
-  refine le_congr (.eqRefl _) (Foundations.EigenvalueBound.sum_scale h N K y) ?_
-  refine sum_le_params f (Foundations.EigenvalueBound.mB h) x (pairT K y) N (.allI (.impI ?_))
+  refine le_congr (.eqRefl _) (PairedSum.sum_scale h N K y) ?_
+  refine sum_le_params f (PairedSum.scaleB h) x (pairT K y) N (.allI (.impI ?_))
   rw [shift_pairT]
   exact le_congr (.eqRefl _)
-    (Foundations.EigenvalueBound.mB_at h (var 0) (Syn.shift K) (Syn.shift y)).eqSymm
+    (PairedSum.scale_at h (var 0) (Syn.shift K) (Syn.shift y)).eqSymm
     (.impE hf.allOpen.wk Prf.hyp0)
 
 /-! ## Target 1: antitone weights -/

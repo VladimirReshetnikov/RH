@@ -4,7 +4,6 @@ import IPRADerivations.Core.InductTactics
 import IPRADerivations.Core.RewriteTactics
 import IPRADerivations.Core.SumSplit
 import IPRADerivations.Foundations.RationalRootConstant
-import IPRADerivations.Foundations.EigenvalueBound
 import IPRADerivations.DiophantineNumberTheory.FLTMultiples
 
 /-!
@@ -42,7 +41,7 @@ namespace LeanProofs.IPRA.Foundations.RationalRootFactor
 open_ipra exports
 open LeanProofs.IPRA.Combinatorics.BinomialIdentities (mul_cancel)
 open LeanProofs.IPRA.Foundations.RationalRootDegree (tB tB_at P)
-open LeanProofs.IPRA.Foundations.EigenvalueBound (mB mB_at sum_scale)
+open LeanProofs.IPRA.PairedSum (scaleB scale_at sum_scale)
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}
 
@@ -71,10 +70,10 @@ theorem shC_at (j e x : PTm k) :
 theorem high_pt (j p q e m x : PTm k) :
     Γ ⊢[PRAAx]
       inst2 (offB (tB a)) j (pairT e (pairT p (pairT q (pairT (e + m) x)))) ≐
-        inst2 (mB (tB (shC a))) j
+        inst2 (scaleB (tB (shC a))) j
           (pairT (pw p e) (pairT p (pairT q (pairT m (pairT e x))))) := by
   rw [inst2_offB]
-  ipra_rw! [fst_pair, snd_pair, tB_at, mB_at, tB_at, shC_at, pw_add,
+  ipra_rw! [fst_pair, snd_pair, tB_at, scale_at, tB_at, shC_at, pw_add,
     (congrMonus (add_comm e m) (add_comm e j)).eqTrans (monus_add_add m j e)]
 
 variable (b : PTm 2)

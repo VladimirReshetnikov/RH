@@ -13,7 +13,7 @@ open_ipra exports
 open SpreadKrylov hiding digit
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit)
 open LeanProofs.IPRA.Foundations.BoundedReflection (allB exB wit all_elim all_intro all_cases ex_elim ex_intro ex_least ex_cases one_ne_zero)
-open LeanProofs.IPRA.Foundations.EigenvalueBound (mB_at sum_scale)
+open LeanProofs.IPRA.PairedSum (scale_at sum_scale)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -35,7 +35,7 @@ theorem scale_row (p N w l u c i : PTm n) (hp : Γ ⊢[PRAAx] le two p) :
   ipra_scope j sh Δ shifting [c,u]
   have pos := Common.pos_of_two_le hp
   have e := psmul_coef _ _ c' u' (le_trans Common.one_le_two hp) hj
-  ipra_rw [mB_at,factor_at,factor_at] using [subst_rowData,subst_digit,subst_cell,subst_scaleWord]
+  ipra_rw [scale_at,factor_at,factor_at] using [subst_rowData,subst_digit,subst_cell,subst_scaleWord]
   refine (rem_mul_congr pos (.eqRefl _) (rem_eq_of_eq_rem pos e)).eqTrans ?_
   exact congrAp2 remF ((mul_assoc _ _ _).eqSymm.eqTrans
     ((congrMul (mul_comm _ _) (.eqRefl _)).eqTrans (mul_assoc _ _ _))) (.eqRefl _)
