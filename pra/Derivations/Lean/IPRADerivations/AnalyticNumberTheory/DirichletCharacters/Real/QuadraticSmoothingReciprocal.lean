@@ -186,6 +186,33 @@ theorem real_char_reciprocal_split (χp χm : PTm 2) {X Y : PTm k} (q t : PTm k)
   simp only [Q.mk_mul, Q.mk_add, map_mul, map_add] at hP hM ⊢
   linear_combination hP - hM
 
+/-- If both signs occur `B` times in a period, every `L ≥ B+1` gives
+`Σ_{b≤Y} χ(b)/b ≥ 3/(8L)` through each cutoff `Y ≥ 4L²`.
+Choosing `L = B+1` gives both the largest margin and the shortest cutoff. -/
+theorem real_char_finite_reciprocal_margin_of_count (χp χm : PTm 2) {q t L Y : PTm k}
+    (hq : Γ ⊢[PRAAx] le one q)
+    (hp : Γ ⊢[PRAAx] realCharMulP χp χm q t)
+    (hm : Γ ⊢[PRAAx] realCharMulM χp χm q t)
+    (hb : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift q) ⟶
+      le (inst2 χp (var 0) (Syn.shift t) + inst2 χm (var 0) (Syn.shift t)) one))
+    (h1P : Γ ⊢[PRAAx] inst2 χp (rem one q) t ≐ one)
+    (h1M : Γ ⊢[PRAAx] inst2 χm (rem one q) t ≐ zero)
+    (hc : Γ ⊢[PRAAx] ap2 (sumF χp) q t ≐ ap2 (sumF χm) q t)
+    (hL : Γ ⊢[PRAAx] le (succ (ap2 (sumF χm) q t)) L)
+    (hY : Γ ⊢[PRAAx] le (num 4 * square L) Y) :
+    let T := (reciprocalCharacter χp χm).sum Y (pairT Y (pairT q t))
+    Γ ⊢[PRAAx] le (num 3 * fact Y + num 8 * L * T.neg) (num 8 * L * T.pos) := by
+  let B := ap2 (sumF χm) q t
+  let N := two * succ B
+  let X := square N
+  have hN : Γ ⊢[PRAAx] le one N := Common.one_le_two_mul _ (Common.one_le_succ B)
+  have hX : Γ ⊢[PRAAx] le one X := Common.one_le_mul N N hN hN
+  have hXY : Γ ⊢[PRAAx] le X Y :=
+    le_trans (le_congr (.eqRefl _) (by dsimp only [square]; ipra_ring) (sq_le_sq (mul_le_mul_left two hL))) hY
+  exact quadratic_margin_from_sums B L (fact Y) _ _ _ hL
+    (real_char_smoothed_mass_lower χp χm hq hp hm hb h1P h1M hN)
+    (real_char_smoothing_error_budget χp χm (Common.pos_of_one_le hq) hc hX (le_trans hX hXY))
+    (real_char_reciprocal_split χp χm q t hXY)
 
 /-- For a real character of mean zero, `Σ_{b≤Y} χ(b)/b ≥ 3/(8q)` after
 clearing denominators, at every cutoff `Y ≥ 4q²`. -/
@@ -200,21 +227,9 @@ theorem real_char_finite_reciprocal_margin_of_mean (χp χm : PTm 2) {q t Y : PT
     (hc : Γ ⊢[PRAAx] ap2 (sumF χp) q t ≐ ap2 (sumF χm) q t)
     (hY : Γ ⊢[PRAAx] le (num 4 * square q) Y) :
     let T := (reciprocalCharacter χp χm).sum Y (pairT Y (pairT q t))
-    Γ ⊢[PRAAx] le (num 3 * fact Y + num 8 * q * T.neg) (num 8 * q * T.pos) := by
-  let B := ap2 (sumF χm) q t
-  let N := two * succ B
-  let X := square N
-  have hq1 := le_trans Common.one_le_two hq
-  have hq' := Common.pos_of_one_le hq1
-  have hB := smoothing_count_cutoff hq (real_char_count_bound χp χm hb hc)
-  have hN : Γ ⊢[PRAAx] le one N := Common.one_le_mul two (succ B) Common.one_le_two (Common.one_le_succ B)
-  have hX : Γ ⊢[PRAAx] le one X := Common.one_le_mul N N hN hN
-  have hXY : Γ ⊢[PRAAx] le X Y :=
-    le_trans (le_congr (.eqRefl _) (by dsimp only [square]; ipra_ring) (sq_le_sq (mul_le_mul_left two hB))) hY
-  exact quadratic_margin_from_sums B q (fact Y) _ _ _ hB
-    (real_char_smoothed_mass_lower χp χm hq1 hp hm hb h1P h1M hN)
-    (real_char_smoothing_error_budget χp χm hq' hc hX (le_trans hX hXY))
-    (real_char_reciprocal_split χp χm q t hXY)
+    Γ ⊢[PRAAx] le (num 3 * fact Y + num 8 * q * T.neg) (num 8 * q * T.pos) :=
+  real_char_finite_reciprocal_margin_of_count χp χm (le_trans Common.one_le_two hq) hp hm hb h1P h1M hc
+    (smoothing_count_cutoff hq (real_char_count_bound χp χm hb hc)) hY
 
 /-- The factorial-cleared finite lower bound `Σ_{b≤Y} χ(b)/b ≥ 3/(8q)` for a real
 character with a negative unit, valid at every cutoff `Y≥4q²`. -/

@@ -58,17 +58,35 @@ theorem twisted_negative_unit {d Q : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime d)
     exact one_ne_zero _ (minusOne.wk.eqSymm.eqTrans (factor.wk.eqTrans (mul_eq_zero_of_left z)))
   exact .andI hu (.andI unit (.andI plusZero minusOne))
 
-/-- The factorial-cleared margin for the actual principal-twisted quadratic row. -/
+/-- The full product modulus is an admissible choice of `L`. -/
+theorem twist_period_succ_le {d Q : PTm k} (hd : Γ ⊢[PRAAx] le two d) (hQ : Γ ⊢[PRAAx] le one Q) :
+    Γ ⊢[PRAAx] le (succ (half d * Totient.phi Q)) (d * Q) :=
+  smoothing_count_cutoff (le_trans hd (le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left d hQ)))
+    (twist_period_mass d Q)
+
+/-- The reciprocal margin for a principal twist with either sign occurring
+`⌊d/2⌋ · φ(Q)` times in one period. -/
+theorem twisted_finite_reciprocal_margin_of_count {d Q L Y : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime d)
+    (ho : Γ ⊢[PRAAx] par d ≐ one) (hQ : Γ ⊢[PRAAx] le one Q) (hc : Γ ⊢[PRAAx] gcd Q d ≐ one)
+    (hL : Γ ⊢[PRAAx] le (succ (half d * Totient.phi Q)) L)
+    (hY : Γ ⊢[PRAAx] le (num 4 * (L * L)) Y) :
+    let q := d * Q
+    let t := quadTwistPar d Q
+    let T := (reciprocalCharacter quadTwistP quadTwistM).sum Y (pairT Y (pairT q t))
+    Γ ⊢[PRAAx] le (num 3 * fact Y + num 8 * L * T.neg) (num 8 * L * T.pos) := by
+  obtain ⟨hP, hM, hb, h1P, h1M⟩ := twist_char hp ho hQ
+  have hq := rcc_one_le_mod (rcc_prime_one_le hp) hQ (.eqRefl (d * Q))
+  exact real_char_finite_reciprocal_margin_of_count quadTwistP quadTwistM hq hP hM hb h1P h1M
+    (twist_mean hp ho hQ hc) (le_congr (congrSucc (twist_period_count hp ho hQ hc)).eqSymm (.eqRefl _) hL) hY
+
+/-- The factorial-cleared margin at the full product modulus. -/
 theorem twisted_finite_reciprocal_margin {d Q Y : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime d)
     (ho : Γ ⊢[PRAAx] par d ≐ one) (hQ : Γ ⊢[PRAAx] le one Q) (hc : Γ ⊢[PRAAx] gcd Q d ≐ one)
     (hY : Γ ⊢[PRAAx] le (num 4 * ((d * Q) * (d * Q))) Y) :
     let q := d * Q
     let t := quadTwistPar d Q
     let T := (reciprocalCharacter quadTwistP quadTwistM).sum Y (pairT Y (pairT q t))
-    Γ ⊢[PRAAx] le (num 3 * fact Y + num 8 * q * T.neg) (num 8 * q * T.pos) := by
-  obtain ⟨hP, hM, hb, h1P, h1M⟩ := twist_char hp ho hQ
-  have q := le_trans hp.andE₁ (le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left d hQ))
-  exact real_char_finite_reciprocal_margin_of_mean quadTwistP quadTwistM q hP hM hb h1P h1M
-    (twist_mean hp ho hQ hc) hY
+    Γ ⊢[PRAAx] le (num 3 * fact Y + num 8 * q * T.neg) (num 8 * q * T.pos) :=
+  twisted_finite_reciprocal_margin_of_count hp ho hQ hc (twist_period_succ_le hp.andE₁ hQ) hY
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH

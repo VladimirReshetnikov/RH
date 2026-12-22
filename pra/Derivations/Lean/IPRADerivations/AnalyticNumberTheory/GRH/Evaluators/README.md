@@ -18,7 +18,8 @@ This family contains **425 Lean modules**. Primitive-recursive principal, nonpri
 ## Finite reciprocal sums
 
 The [real character bound](../../DirichletCharacters/Real/QuadraticSmoothingReciprocal.lean)
-gives a margin of `3/(8q)` through every cutoff `Y ≥ 4q²`. The
+gives a margin of `3/(8L)` through every cutoff `Y ≥ 4L²` if each sign occurs
+fewer than `L` times in a period. In particular, `L = q` works for `q ≥ 2`. The
 [square contributions](../../DirichletCharacters/Real/QuadraticSmoothingMass.lean)
 bound the smoothed divisor sum from below. The
 [Abel estimate](../../DirichletCharacters/Real/QuadraticSmoothingAbel.lean)
