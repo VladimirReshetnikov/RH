@@ -189,28 +189,13 @@ theorem pos_of_eq_mul {x e q : PTm n} (hx : Γ ⊢[PRAAx] x ≐ succ (pred x)) (
     (mul_eq_zero_of_right Prf.hyp0)))
 
 theorem square_alg₁ {a a₁ u e t : PTm n} (eA : Γ ⊢[PRAAx] a ≐ u * a₁) (e₁ : Γ ⊢[PRAAx] a₁ ≐ e * t) :
-    Γ ⊢[PRAAx] a ≐ (u * e) * t := by
-  ipra_lc natEq eA + Groth.ι (IPRA.Q.mk Γ u) * natEq e₁
+    Γ ⊢[PRAAx] a ≐ (u * e) * t :=
+  eA.eqTrans ((congrMul (.eqRefl _) e₁).eqTrans (mul_assoc _ _ _).eqSymm)
 
 /-- `gcd(a / g, c / g) = 1` for `g = gcd(a, c)`, `a ≥ 1`. -/
 theorem coprime_quotients {a c : PTm n} (ha : Γ ⊢[PRAAx] a ≐ succ (pred a)) :
-    Γ ⊢[PRAAx] gcd (quo a (gcd a c)) (quo c (gcd a c)) ≐ one := by
-  have hu := gcd_pos (B := c) ha
-  have hud := gcd_dvd' (b := c) ha
-  have eA := eq_of_dvd' hu (Prf.andE₁ hud)
-  have eC := eq_of_dvd' hu (Prf.andE₂ hud)
-  have ha₁ := pos_of_eq_mul ha eA
-  have he := gcd_pos (B := quo c (gcd a c)) ha₁
-  have hed := gcd_dvd' (b := quo c (gcd a c)) ha₁
-  have hue := pos_mul hu he
-  have hueA := dvd_of_eq' hue (square_alg₁ eA (eq_of_dvd' he (Prf.andE₁ hed)))
-  have hueC := dvd_of_eq' hue (square_alg₁ eC (eq_of_dvd' he (Prf.andE₂ hed)))
-  have hle := dvd_le' hue (gcd_greatest' hue hueA hueC) hu
-  have hle' : Γ ⊢[PRAAx] le (succ (pred (gcd a c)) * gcd (quo a (gcd a c)) (quo c (gcd a c)))
-      (succ (pred (gcd a c)) * one) :=
-    le_congr (congrMul hu (.eqRefl _)) ((mul_comm _ _).eqTrans (one_mul _) |>.eqSymm.eqTrans
-      (congrMul hu (.eqRefl _))) hle
-  exact le_antisymm (mul_le_cancel hle') (one_le_of_pos he)
+    Γ ⊢[PRAAx] gcd (quo a (gcd a c)) (quo c (gcd a c)) ≐ one :=
+  Gcd.coprime_quotients (gcd_pos (B := c) ha)
 
 /-! ## Coprime factors of a square -/
 

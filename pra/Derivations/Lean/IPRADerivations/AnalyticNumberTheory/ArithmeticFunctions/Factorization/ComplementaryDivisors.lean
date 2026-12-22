@@ -4,6 +4,7 @@ import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.Totient
 import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Core.InductTactics
 import IPRADerivations.Core.EvalTactics
+import IPRADerivations.Core.LogicTactics
 
 /-! # Common multiples of two divisors in one period
 
@@ -32,24 +33,14 @@ theorem multiple_mask (u : PTm n) (hp : Γ ⊢[PRAAx] P ≐ succ (pred P))
   refine (eqb_of_ne bad).eqTrans (eqb_of_ne (.impI ?_)).eqSymm
   exact bad.wk.impE (cancel_dvd ha.wk hx.wk (dvd_congr_left e.wk (dvd_congr (mul_comm _ _) .hyp0)))
 
-private theorem forward {z g : PTm n} (hp : Γ ⊢[PRAAx] P ≐ succ (pred P))
-    (hg : Γ ⊢[PRAAx] g ≐ succ (pred g))
-    (div : Γ ⊢[PRAAx] dvd P (g*u)) (h : Γ ⊢[PRAAx] dvd g z) :
-    Γ ⊢[PRAAx] dvd P (z*u) := by
-  have e := eq_of_dvd' hg h
-  refine dvd_congr ?_ (dvd_mul' hp (quo z g) div)
-  exact Prf.eqTrans (by ipra_ring) (congrMul e.eqSymm (.eqRefl _))
-
 theorem gcd_mask (u : PTm n) (hp : Γ ⊢[PRAAx] P ≐ succ (pred P))
     (ex : Γ ⊢[PRAAx] P ≐ a*x) (ey : Γ ⊢[PRAAx] P ≐ b*y) :
     Γ ⊢[PRAAx] eqb (rem u a) zero * eqb (rem u b) zero ≐ eqb (rem (gcd x y*u) P) zero := by
-  have hx := pos_of_eq_mul hp ex
-  have hg := gcd_pos (B := y) hx
-  have parts := gcd_dvd_at hg
+  have parts := Gcd.gcd_dvd_all (Γ := Γ) x y
   refine (congrMul (multiple_mask _ hp ex) (multiple_mask _ hp ey)).eqTrans ?_
-  ipra_cases (eq_or_ne (rem (gcd x y*u) P) zero) as [div,miss] with [hp,hg,parts]
-  · have left := forward hp hg div parts.andE₁
-    have right := forward hp hg div parts.andE₂
+  ipra_cases (eq_or_ne (rem (gcd x y*u) P) zero) as [div,miss] with [hp,parts]
+  · have left := dvd_trans_all div (dvd_mul_pair parts.andE₁ (dvd_refl u))
+    have right := dvd_trans_all div (dvd_mul_pair parts.andE₂ (dvd_refl u))
     exact (congrMul (eqb_of_eq left) (eqb_of_eq right)).eqTrans
       ((one_mul _).eqTrans (eqb_of_eq div).eqSymm)
   refine Prf.eqTrans ?_ (eqb_of_ne miss).eqSymm
@@ -74,13 +65,11 @@ theorem subst_modulus {r : ℕ} (σ : Fin n → PTm r) (P x y : PTm n) :
     Syn.subst σ (modulus P x y) = modulus (Syn.subst σ P) (Syn.subst σ x) (Syn.subst σ y) := by
   simp only [modulus,quo,subst_ap2,Foundations.GcdSubstitution.subst_gcd]
 
-theorem modulus_spec (hp : Γ ⊢[PRAAx] P ≐ succ (pred P))
+theorem modulus_spec (_hp : Γ ⊢[PRAAx] P ≐ succ (pred P))
     (ex : Γ ⊢[PRAAx] P ≐ a*x) (y : PTm n) :
     Γ ⊢[PRAAx] P ≐ modulus P x y*gcd x y := by
-  have hg := gcd_pos (B := y) (pos_of_eq_mul hp ex)
-  have dx := dvd_of_eq' (pos_of_eq_mul hp ex) (ex.eqTrans (mul_comm _ _))
-  have dg := dvd_trans' hg (pos_of_eq_mul hp ex) (gcd_dvd_at hg).andE₁ dx
-  exact (eq_of_dvd' hg dg).eqTrans (mul_comm _ _)
+  have dx := dvd_of_multiple (ex.eqTrans (mul_comm _ _))
+  exact (factor_of_dvd (dvd_trans_all (Gcd.gcd_dvd_all x y).andE₁ dx)).eqTrans (mul_comm _ _)
 
 theorem count_eq (hp : Γ ⊢[PRAAx] P ≐ succ (pred P))
     (ex : Γ ⊢[PRAAx] P ≐ a*x) (ey : Γ ⊢[PRAAx] P ≐ b*y) :
@@ -106,20 +95,14 @@ theorem count_swap (P a b : PTm n) : Γ ⊢[PRAAx] count P a b ≐ count P b a :
 theorem duality (hp : Γ ⊢[PRAAx] P ≐ succ (pred P))
     (ex : Γ ⊢[PRAAx] P ≐ a*x) (ey : Γ ⊢[PRAAx] P ≐ b*y) :
     Γ ⊢[PRAAx] x*y*count P x y ≐ P*count P a b := by
-  have hx := pos_of_eq_mul hp ex
-  have hy := pos_of_eq_mul hp ey
   have ea := ex.eqTrans (mul_comm _ _)
   have eb := ey.eqTrans (mul_comm _ _)
-  have ha := pos_of_eq_mul hp ea
   refine (congrMul (.eqRefl _) (count_eq hp ea eb)).eqTrans
-    (Prf.eqTrans ?_ (congrMul (.eqRefl _) ((count_swap _ _ _).eqTrans (count_eq hp ey ex)).eqSymm))
-  refine (mul_comm _ _).eqTrans ((gcd_scale b ha (Common.pos_mul hx hy)).eqSymm.eqTrans
-    (Prf.eqTrans ?_ ((gcd_scale x hy hp).eqTrans (mul_comm _ _))))
-  have left : Γ ⊢[PRAAx] a*(x*y) ≐ y*P := by
-    exact Prf.eqTrans (by ipra_ring) (congrMul (.eqRefl y) ex.eqSymm)
-  have right : Γ ⊢[PRAAx] b*(x*y) ≐ x*P := by
-    exact Prf.eqTrans (by ipra_ring) (congrMul (.eqRefl x) ey.eqSymm)
-  ipra_rw [left,right] using [Foundations.GcdSubstitution.subst_gcd]
+    (Prf.eqTrans ?_ (congrMul (.eqRefl _) (count_eq hp ex ey).eqSymm))
+  refine (Gcd.gcd_mul_left _ _ _).eqSymm.eqTrans (Prf.eqTrans ?_ (Gcd.gcd_mul_left P x y))
+  refine (Gcd.gcd_comm _ _).eqTrans (Gcd.congrGcd ?_ ?_)
+  · exact Prf.eqTrans (by ipra_ring) (congrMul ey.eqSymm (.eqRefl x))
+  · exact Prf.eqTrans (by ipra_ring) (congrMul ex.eqSymm (.eqRefl y))
 
 #print axioms duality
 

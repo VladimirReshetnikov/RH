@@ -50,6 +50,23 @@ theorem Gcd.dvd_mul_gcd {d m a b : PTm n}
     exact dvd_sub_all (dvd_congr scaled.eqSymm (dvd_mul_all s hx)) (dvd_mul_all t hy)
   exact .orE (bezout_at a b) (oriented Prf.hyp0 ha.wk hb.wk) (oriented Prf.hyp0 hb.wk ha.wk)
 
+/-- A common factor scales the gcd, even if the factor or both inputs are zero. -/
+theorem Gcd.gcd_mul_left (m a b : PTm n) :
+    Γ ⊢[PRAAx] gcd (m * a) (m * b) ≐ m * gcd a b := by
+  have scaled := Gcd.gcd_dvd_all (Γ := Γ) (m * a) (m * b)
+  have parts := Gcd.gcd_dvd_all (Γ := Γ) a b
+  exact dvd_antisymm (Gcd.dvd_mul_gcd scaled.andE₁ scaled.andE₂)
+    (gcd_greatest_of_dvd (dvd_mul_pair (dvd_refl m) parts.andE₁)
+      (dvd_mul_pair (dvd_refl m) parts.andE₂))
+
+/-- Dividing by a positive gcd gives coprime quotients. Either input may be zero. -/
+theorem Gcd.coprime_quotients {a b c : PTm n} (hg : Γ ⊢[PRAAx] gcd a b ≐ succ c) :
+    Γ ⊢[PRAAx] gcd (quo a (gcd a b)) (quo b (gcd a b)) ≐ one := by
+  have parts := Gcd.gcd_dvd_all (Γ := Γ) a b
+  apply mul_eq_cancel_at hg
+  refine (Gcd.gcd_mul_left _ _ _).eqSymm.eqTrans (.eqTrans ?_ (Common.mul_one_right' _))
+  exact Gcd.congrGcd (factor_of_dvd parts.andE₁).eqSymm (factor_of_dvd parts.andE₂).eqSymm
+
 /-- A divisor common to `m * a` and `m * b` divides `m` if `a` and `b` are coprime. -/
 theorem Gcd.dvd_of_coprime_pair {d m a b : PTm n}
     (ha : Γ ⊢[PRAAx] dvd d (m * a)) (hb : Γ ⊢[PRAAx] dvd d (m * b))

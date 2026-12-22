@@ -1,4 +1,4 @@
-import IPRADerivations.DiophantineNumberTheory.Coprime
+import IPRADerivations.Core.EuclidLemma
 import IPRADerivations.Core.IntCancel
 import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalIntegerNormalization
 
@@ -21,8 +21,6 @@ open_ipra
 open LeanProofs.IPRA.Analysis.RationalIntegerNormalization
 open LeanProofs.IPRA.Analysis.RationalSupMetric (numeratorOf denominatorOf rationalCode)
 open LeanProofs.IPRA.IntOrder (zabs)
-open LeanProofs.IPRA.DiophantineNumberTheory
-open LeanProofs.IPRA.DiophantineNumberTheory.Coprime
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -55,14 +53,9 @@ theorem reduced_absolute (a : ZT n) (D : PTm n) :
       (congrAp2 quoF ab.eqSymm (.eqRefl _))
 
 theorem reduced_coprime (a : ZT n) (D : PTm n) (hD : Γ ⊢[PRAAx] le one D) :
-    Γ ⊢[PRAAx] gcd (zabs (reducedNumerator a D)) (reducedDenominator a D) ≐ one := by
-  have comm := gcd_symmetric (zabs a) D hD
-  have cp := coprime_quotients (c := zabs a) (positive_form hD)
-  have cp' : Γ ⊢[PRAAx] gcd (reducedDenominator a D) (quo (zabs a) (divisor a D)) ≐ one :=
-    (Gcd.congrGcd (congrAp2 quoF (.eqRefl _) comm)
-      (congrAp2 quoF (.eqRefl _) comm)).eqTrans cp
-  exact (gcd_symmetric _ _ (reduced_denominator_positive a D hD)).eqTrans
-    ((Gcd.congrGcd (.eqRefl _) (reduced_absolute a D)).eqTrans cp')
+    Γ ⊢[PRAAx] gcd (zabs (reducedNumerator a D)) (reducedDenominator a D) ≐ one :=
+  (Gcd.congrGcd (reduced_absolute a D) (.eqRefl _)).eqTrans
+    (Gcd.coprime_quotients (a := zabs a) (b := D) (divisor_positive a D hD))
 
 /-- The raw scalar code is reconstructed from its decoded fields, its
 signed numerator has no cancellation, and the decoded numerator and
@@ -104,24 +97,18 @@ theorem unmixed_parts (a : ZT n)
       (((congrMonus Prf.hyp0 (.eqRefl _)).eqTrans (zero_monus _)).eqTrans Prf.hyp0.eqSymm)
 
 theorem absolute_scale_right (a : ZT n) (D : PTm n) :
-    Γ ⊢[PRAAx] zabs (a*ZT.ofNat D) ≐ zabs a*D := by
-  have equal : ZT.toZ Γ (a*ZT.ofNat D) = ZT.toZ Γ (⟨D*a.pos,D*a.neg⟩ : ZT n) := by
-    rw [ZT.toZ_mul,ZT.toZ_ofNat]
-    simp only [ZT.toZ,Q.mk_mul,map_mul]
-    ring
-  exact ((IntOrder.zabs_congr equal).eqTrans
-    (Probability.MedianWeighted.ad_mul D a.pos a.neg)).eqTrans (mul_comm _ _)
+    Γ ⊢[PRAAx] zabs (a*ZT.ofNat D) ≐ zabs a*D :=
+  (IntOrder.zabs_mul _ _).eqTrans (congrMul (.eqRefl _) (IntOrder.zabs_ofNat D))
 
 /-- The denominator of a reduced code divides every scale satisfying the
 cross-multiplication identity, including a zero scale. -/
 theorem denominator_dvd (c D : PTm n) (a : ZT n) (hc : Γ ⊢[PRAAx] wellFormed c)
     (h : Γ ⊢[PRAAx] ZT.eq (a*ZT.ofNat (denominatorOf c)) (numeratorOf c*ZT.ofNat D)) :
     Γ ⊢[PRAAx] dvd (denominatorOf c) D := by
-  have pc := positive_form (denominator_positive (Γ := Γ) c)
-  have cp := (gcd_symmetric _ _ (denominator_positive (Γ := Γ) c)).eqSymm.eqTrans hc.andE₂.andE₂
   have cross := (absolute_scale_right (Γ := Γ) a (denominatorOf c)).eqSymm.eqTrans
     ((IntOrder.zabs_congr (ZT.toZ_eq h)).eqTrans (absolute_scale_right _ _))
-  exact gauss pc cp (dvd_congr cross (dvd_of_multiple (k := zabs a) (mul_comm _ _)))
+  exact Gcd.gauss (Gcd.coprime_symm hc.andE₂.andE₂)
+    (dvd_congr cross (dvd_of_multiple (k := zabs a) (mul_comm _ _)))
 
 theorem normalize_denominator_dvd (a : ZT n) (D : PTm n) (hD : Γ ⊢[PRAAx] le one D) :
     Γ ⊢[PRAAx] dvd (denominatorOf (normalize a D)) D :=
@@ -171,8 +158,7 @@ theorem zero_denominator (c : PTm n) (hc : Γ ⊢[PRAAx] wellFormed c)
     (hz : Γ ⊢[PRAAx] ZT.eq (numeratorOf c) (ZT.ofNat zero)) :
     Γ ⊢[PRAAx] denominatorOf c ≐ one := by
   have az : Γ ⊢[PRAAx] zabs (numeratorOf c) ≐ zero :=
-    (IntOrder.zabs_congr (ZT.toZ_eq hz)).eqTrans
-      ((congrAdd (monus_self zero) (monus_self zero)).eqTrans (zero_add zero))
+    (IntOrder.zabs_congr (ZT.toZ_eq hz)).eqTrans (IntOrder.zabs_ofNat zero)
   exact (Gcd.gcd_zero_left _).eqSymm.eqTrans ((Gcd.congrGcd az.eqSymm (.eqRefl _)).eqTrans hc.andE₂.andE₂)
 
 theorem normalize_fixed_point (c : PTm n) (hc : Γ ⊢[PRAAx] wellFormed c) :
