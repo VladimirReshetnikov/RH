@@ -28,22 +28,20 @@ open scoped Fm
 
 /-! ## Variable matrices -/
 
-private theorem idx_lt (k : ℕ) (i j : Fin k) : 2 * (k * i + j) + 1 < 2 * (k * k) := by
-  have h₁ : k * (i : ℕ) + j < k * k :=
+/-- A pair of consecutive variables represents each signed entry in row-major order.
+`place` picks the variables in the surrounding formula. -/
+private def matrixVars {n : ℕ} (k : ℕ) (place : Fin (2 * (k * k)) → Fin n) : Mat k n := fun i j =>
+  have h : k * (i : ℕ) + j < k * k :=
     Nat.lt_of_lt_of_le (Nat.add_lt_add_left j.isLt _)
       (by rw [← Nat.mul_succ]; exact Nat.mul_le_mul_left _ i.isLt)
-  omega
+  have last : 2 * (k * i + j) + 1 < 2 * (k * k) := by omega
+  ZT.var2 (place ⟨_, Nat.lt_of_succ_lt last⟩) (place ⟨_, last⟩)
 
-/-- The `k × k` integer matrix whose entry `(i, j)` is the integer variable
-number `k i + j`, read from `2 (k i + j)` and `2 (k i + j) + 1`. -/
-def matVar (k : ℕ) : Mat k (2 * (k * k)) := fun i j =>
-  ZT.var2 ⟨2 * (k * i + j), by have := idx_lt k i j; omega⟩
-    ⟨2 * (k * i + j) + 1, by have := idx_lt k i j; omega⟩
+/-- The integer matrix with variables `2 (k i + j)` and `2 (k i + j) + 1` at `(i, j)`. -/
+def matVar (k : ℕ) : Mat k (2 * (k * k)) := matrixVars k id
 
 /-- `matVar` shifted by `off` natural-number variables. -/
-def matVarAt (k off : ℕ) : Mat k (off + 2 * (k * k)) := fun i j =>
-  ZT.var2 ⟨off + 2 * (k * i + j), by have := idx_lt k i j; omega⟩
-    ⟨off + 2 * (k * i + j) + 1, by have := idx_lt k i j; omega⟩
+def matVarAt (k off : ℕ) : Mat k (off + 2 * (k * k)) := matrixVars k (Fin.natAdd off)
 
 /-! ## The adjugate and determinant identities for every size -/
 
@@ -57,14 +55,12 @@ theorem mul_adjugate (k : ℕ) : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ _ (adjug
 /-- `det (M N) = det M · det N` for `k × k` integer matrices `M`, `N` with
 independent variable entries. -/
 def detMulFormula (k : ℕ) : Fm PTm (2 * (k * k) + 2 * (k * k)) :=
-  let M : Mat k (2 * (k * k) + 2 * (k * k)) := fun i j =>
-    ZT.var2 ⟨2 * (k * i + j), by have := idx_lt k i j; omega⟩
-      ⟨2 * (k * i + j) + 1, by have := idx_lt k i j; omega⟩
+  let M := matrixVars k (Fin.castAdd (2 * (k * k)))
   let N := matVarAt k (2 * (k * k))
   ZT.eq (Mat.det (Mat.mul M N)) (Mat.det M * Mat.det N)
 
-theorem det_mul (k : ℕ) : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ _ (detMulFormula k) := by
-  exact closeUniv _ <| ZT.derive (by simp [detMulFormula, Matrix.det_mul])
+theorem det_mul (k : ℕ) : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ _ (detMulFormula k) :=
+  closeUniv _ (ZT.derive (by simp [Matrix.det_mul]))
 
 /-! ## Cayley–Hamilton in sizes 2 and 3 -/
 
@@ -133,14 +129,14 @@ theorem leftMul_hom : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 16 leftMulFormula :
   refine closeUniv 16 (Mat.derive ?_)
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [leftMulFormula, L, qmul, Mat.mul, Fin.sum_univ_four] <;> ring
+    simp [L, qmul, Mat.mul, Fin.sum_univ_four] <;> ring
 
 /-- Euler's four-square identity `N(q) N(r) = N(q r)`. -/
 def fourSquareFormula : Fm PTm 16 := ZT.eq (qnorm q₁ * qnorm q₂) (qnorm (qmul q₁ q₂))
 
 theorem euler_four_squares : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 16 fourSquareFormula :=
   closeUniv 16 (ZT.derive (by
-    simp [fourSquareFormula, qnorm, qmul, dotProduct, Fin.sum_univ_four]; ring))
+    simp [qnorm, qmul, dotProduct, Fin.sum_univ_four]; ring))
 
 end Quaternions
 
