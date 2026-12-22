@@ -1,4 +1,4 @@
-import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianBudgets.GaussianRationalSyntheticBounds
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.RationalSignedInteger
 
 /-! # Polynomial identities on canonical rational codes of integers -/
 
@@ -7,7 +7,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.NaturalCodeTactic
 
 open_ipra
-open GaussianRationalSyntheticBounds (natCode natCode_represents)
+open RationalSignedInteger (natCode natCode_represents)
 open RationalRepresentations (represents_add represents_multiply represents_negative)
 open RationalNormalForm (normalize_well_formed)
 open RationalAlgebra (positive_product)

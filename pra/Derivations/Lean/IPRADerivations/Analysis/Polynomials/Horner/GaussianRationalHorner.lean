@@ -65,40 +65,7 @@ ipra_subst qzero
 ipra_subst qadd
 ipra_subst qmul
 
-theorem scalar_congr {c d : PTm n} {a b : ZT n} {A B : PTm n}
-    (hcd : Γ ⊢[PRAAx] c ≐ d) (hab : Γ ⊢[PRAAx] ZT.eq a b) (hAB : Γ ⊢[PRAAx] A ≐ B)
-    (h : Γ ⊢[PRAAx] RationalArithmetic.represents c a A) :
-    Γ ⊢[PRAAx] RationalArithmetic.represents d b B := by
-  apply ZT.derive
-  have e := ZT.toZ_eq h
-  have num : ZT.toZ Γ (numeratorOf c) = ZT.toZ Γ (numeratorOf d) := by
-    simp only [numeratorOf,ZT.toZ]
-    rw [natEq (congrFst (congrFst hcd)),natEq (congrSnd (congrFst hcd))]
-  have den : 𝔞(denominatorOf c) = 𝔞(denominatorOf d) := natEq (congrSucc (congrSnd hcd))
-  simp only [RationalArithmetic.represents,ZT.toZ_mul,ZT.toZ_ofNat] at e ⊢
-  rwa [ZT.toZ_eq hab,num,den,natEq hAB] at e
-
-theorem scalar_rescale (c : PTm n) (a : ZT n) (A t : PTm n)
-    (h : Γ ⊢[PRAAx] RationalArithmetic.represents c a A) :
-    Γ ⊢[PRAAx] RationalArithmetic.represents c (a*ZT.ofNat t) (A*t) := by
-  ipra_lc [RationalArithmetic.represents] 𝔞(t)*ZT.toZ_eq h
-
-theorem scalar_cancel (c : PTm n) (a : ZT n) (A t : PTm n)
-    (ht : Γ ⊢[PRAAx] le one t)
-    (h : Γ ⊢[PRAAx] RationalArithmetic.represents c (a*ZT.ofNat t) (A*t)) :
-    Γ ⊢[PRAAx] RationalArithmetic.represents c a A := by
-  apply RationalNormalForm.positive_integer_cancel t _ _ ht
-  ipra_lc [RationalArithmetic.represents] ZT.toZ_eq h
-
-theorem scalar_add_same (c d : PTm n) (a b : ZT n) (A : PTm n)
-    (hA : Γ ⊢[PRAAx] le one A)
-    (hc : Γ ⊢[PRAAx] RationalArithmetic.represents c a A)
-    (hd : Γ ⊢[PRAAx] RationalArithmetic.represents d b A) :
-    Γ ⊢[PRAAx] RationalArithmetic.represents (RationalArithmetic.add c d) (a+b) A := by
-  apply scalar_cancel _ _ _ A hA
-  have h := represents_add c d a b A A hc hd
-  refine scalar_congr (.eqRefl _) ?_ (.eqRefl _) h
-  ipra_lc
+export RationalRepresentations (scalar_congr scalar_rescale scalar_cancel scalar_add_same)
 
 theorem represents_congr {q r a b A B : PTm n}
     (hqr : Γ ⊢[PRAAx] q ≐ r) (hab : Γ ⊢[PRAAx] equal a b) (hAB : Γ ⊢[PRAAx] A ≐ B)

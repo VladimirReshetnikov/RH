@@ -1,6 +1,5 @@
 import IPRADerivations.Analysis.Exponential.FiniteSeries.FiniteExponential
 import IPRADerivations.Analysis.RationalArithmetic.Embeddings.RationalSignedInteger
-import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianBudgets.GaussianRationalSyntheticBounds
 
 /-! # Signed powers as canonical rational numbers -/
 
@@ -12,8 +11,7 @@ open_ipra
 open LogarithmExponentialCoefficients (value)
 open RationalIntegerNormalization (normalize)
 open RationalArithmetic (multiply)
-open RationalSignedInteger (normalize_one_congr normalize_one_mul)
-open GaussianRationalSyntheticBounds (natCode)
+open RationalSignedInteger (natCode normalize_one_congr normalize_one_mul)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

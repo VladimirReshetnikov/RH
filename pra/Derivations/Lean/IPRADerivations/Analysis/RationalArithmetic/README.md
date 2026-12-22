@@ -8,6 +8,13 @@ This directory contains **608 Lean modules** (namespace `LeanProofs.IPRA.Analysi
 Gaussian rationals with independent denominators. The resulting codes
 are equal even when the input codes are not canonical.
 
+The [integer embedding](Embeddings/RationalSignedInteger.lean) represents
+a natural number `a` by the normalized fraction `a/1`. The code `natCode`
+preserves addition, multiplication and order. The lemma `natural_sum`
+turns a sum of embedded naturals into the code of their sum. For a signed
+integer `z`, `signed_square` identifies its squared code with the code of
+`|z|²`.
+
 A canonical Gaussian rational represents a [real integer](Embeddings/GaussianIntegerCell.lean)
 when its imaginary part vanishes and its real denominator is one.
 The [signed point](Embeddings/GaussianSignedPoint.lean) represents the

@@ -24,7 +24,7 @@ open GammaEulerMesh (numerator commonSample sample common_value common_canonical
   factorial_positive factorial_quotient synchronous_samples sample_range)
 open RationalArgmin (rationalLE rationalLE_congr)
 open RationalValueBounds (upper upper_mono upper_triangle upper_order_left radius radius_of_upper)
-open GaussianRationalSyntheticBounds (natCode)
+open RationalSignedInteger (natCode)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk _ t)
@@ -105,7 +105,7 @@ ipra_subst fixedValue
 ipra_subst gammaValue
 
 theorem unit_positive (p : PTm n) : Γ ⊢[PRAAx] le one (unit p) :=
-  GaussianFactorBudget.power_positive two p (le_succ_self one)
+  pw_one_le (le_succ_self one) p
 theorem mesh_positive (p : PTm n) : Γ ⊢[PRAAx] le one (mesh p) := by
   unfold mesh; ipra_le 4*sl (unit_positive p)+3
 

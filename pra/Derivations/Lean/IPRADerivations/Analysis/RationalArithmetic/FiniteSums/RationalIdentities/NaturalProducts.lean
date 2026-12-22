@@ -1,4 +1,4 @@
-import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianBudgets.GaussianRationalSyntheticBounds
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.RationalSignedInteger
 
 /-! # Reordering rational factors and splitting natural multipliers -/
 
@@ -9,7 +9,7 @@ namespace LeanProofs.IPRA.Analysis.RationalNaturalProducts
 open_ipra
 open RationalArithmetic (add multiply)
 open RationalAlgebra (multiply_associative multiply_congr multiply_commutative add_congr)
-open GaussianRationalSyntheticBounds (natCode natCode_add)
+open RationalSignedInteger (natCode natCode_add)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

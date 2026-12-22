@@ -1,7 +1,7 @@
 import IPRADerivations.Analysis.Polynomials.Division.GaussianRationalSyntheticDivision
 import IPRADerivations.Analysis.RationalArithmetic.Distances.GaussianRationalL1Algebra
 import IPRADerivations.Analysis.Polynomials.RootFinding.Deflation.FactorTransport.GaussianFactorBudget
-import IPRADerivations.Analysis.RationalArithmetic.RationalAlgebra
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.RationalSignedInteger
 
 /-!
 # Bounds for actual Gaussian-rational synthetic division
@@ -22,13 +22,15 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.GaussianRationalSyntheticBounds
 
 open_ipra
+export RationalSignedInteger
+  (natCode subst_natCode natCode_represents natCode_congr natCode_nonnegative natCode_order
+   natCode_add natCode_multiply)
 open LeanProofs.IPRA.Analysis.GaussianRationalL1 (qL1 qL1_guard qL1_nonnegative)
 open LeanProofs.IPRA.Analysis.GaussianRationalHorner (horner qadd qmul)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (quotient qone quotient_lookup quotient_successor)
 open LeanProofs.IPRA.Analysis.RationalArgmin (rationalLE left)
 open LeanProofs.IPRA.Analysis.RationalArithmetic (add multiply)
-open LeanProofs.IPRA.Analysis.RationalSupMetric (numeratorOf denominatorOf)
-open LeanProofs.IPRA.Analysis.RationalIntegerNormalization (normalize)
+open LeanProofs.IPRA.Analysis.RationalSupMetric (denominatorOf)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
@@ -36,37 +38,9 @@ open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk _ t)
 
-def natCode (a : PTm n) : PTm n := normalize (ZT.ofNat a) one
 def majorant (A Z k : PTm n) : PTm n := (A+one)*pw (one+Z) k
 
-ipra_subst natCode
 ipra_subst majorant
-
-theorem natCode_represents (a : PTm n) : Γ ⊢[PRAAx] RationalArithmetic.represents (natCode a) (ZT.ofNat a) one :=
-  RationalIntegerNormalization.normalize_preserves_value _ _ (le_refl one)
-
-theorem natCode_nonnegative (a : PTm n) : Γ ⊢[PRAAx] le (numeratorOf (natCode a)).neg (numeratorOf (natCode a)).pos :=
-  GaussianRationalL1.nonnegative_of_representation _ _ one (le_refl _) (natCode_represents a)
-
-theorem natCode_order (a b : PTm n) (h : Γ ⊢[PRAAx] le a b) : Γ ⊢[PRAAx] rationalLE (natCode a) (natCode b) :=
-  GaussianRationalMetric.comparison_of_cleared _ _ _ _ one one (le_refl _) (le_refl _)
-    (natCode_represents a) (natCode_represents b) (le_congr (by ipra_ring) (by ipra_ring) h)
-
-theorem natCode_add (a b : PTm n) : Γ ⊢[PRAAx] add (natCode a) (natCode b) ≐ natCode (a+b) := by
-  have h := RationalRepresentations.represents_add (Γ := Γ) (natCode a) (natCode b) _ _ _ _
-    (natCode_represents a) (natCode_represents b)
-  apply RationalFiniteSum.canonical_equal _ _ _ _ _ _ (RationalArithmetic.add_guard _ _)
-    (RationalNormalForm.normalize_well_formed _ _ (le_refl one)) h (natCode_represents (a+b))
-    (RationalAlgebra.positive_product (le_refl one) (le_refl one)) (le_refl one)
-  ipra_lc
-
-theorem natCode_multiply (a b : PTm n) : Γ ⊢[PRAAx] multiply (natCode a) (natCode b) ≐ natCode (a*b) := by
-  have h := RationalRepresentations.represents_multiply (Γ := Γ) (natCode a) (natCode b) _ _ _ _
-    (natCode_represents a) (natCode_represents b)
-  apply RationalFiniteSum.canonical_equal _ _ _ _ _ _ (RationalArithmetic.multiply_guard _ _)
-    (RationalNormalForm.normalize_well_formed _ _ (le_refl one)) h (natCode_represents (a*b))
-    (RationalAlgebra.positive_product (le_refl one) (le_refl one)) (le_refl one)
-  ipra_lc
 
 /-- Rational addition is monotone in both independently denominated inputs.
 The two actual input comparison gaps give the exact cross-numerator gap. -/
@@ -148,9 +122,6 @@ theorem quotient_step (C z N A Z k : PTm n) (hk : Γ ⊢[PRAAx] lt (succ k) N)
   exact RationalArgmin.transitive
     (RationalArgmin.rationalLE_congr actual.eqSymm code estimate)
     (natCode_order _ _ coarse)
-
-theorem natCode_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) : Γ ⊢[PRAAx] natCode a ≐ natCode b := by
-  ipra_congr (natCode (var 0) : PTm 1) with [h]
 
 /-- Induction on the actual quotient indices uses only original coefficient
 bounds, the original root bound and literal monicity of the input. -/

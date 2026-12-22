@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Moduli.MeshChange
 import IPRADerivations.Analysis.Optimization.CubeInfimum.RationalCubeInfimumIntervals
-import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianBudgets.GaussianRationalSyntheticBounds
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.RationalSignedInteger
 
 /-!
 # Exact Euler-constant mesh approximants
@@ -25,6 +25,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep (pos_of_one_le)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open Products (fact)
 open RationalIntegerNormalization (normalize)
+open RationalSignedInteger (natCode natCode_represents)
 open RationalArgmin (rationalLE rationalLE_congr)
 open RationalArithmetic (represents)
 
@@ -143,8 +144,8 @@ theorem synchronous_samples (N M K : PTm n) (hN : Γ ⊢[PRAAx] le one N)
 
 theorem common_range (N K L : PTm n) (hN : Γ ⊢[PRAAx] le one N)
     (hK : Γ ⊢[PRAAx] le one K) (hL : Γ ⊢[PRAAx] le (K*N) L) : Γ ⊢[PRAAx]
-    rationalLE (GaussianRationalSyntheticBounds.natCode zero) (commonSample N K L) ⋏
-      rationalLE (commonSample N K L) (GaussianRationalSyntheticBounds.natCode one) := by
+    rationalLE (natCode zero) (commonSample N K L) ⋏
+      rationalLE (commonSample N K L) (natCode one) := by
   have pos := pos_of_one_le hN
   have e : Γ ⊢[PRAAx] succ zero+pred N ≐ N := (by ipra_ring : Γ ⊢[PRAAx] succ zero+pred N ≐ succ (pred N)).eqTrans pos.eqSymm
   have lr := log_refine (pos_of_one_le hK) (le_congr (congrMul (.eqRefl K) e).eqSymm (.eqRefl _) hL)
@@ -163,7 +164,7 @@ theorem common_range (N K L : PTm n) (hN : Γ ⊢[PRAAx] le one N)
     ipra_le sl lr.andE₁ using linear_combination ea+ec-eb-e1+epow
   refine .andI ?_ ?_
   · apply RationalArithmetic.order_of_representations _ _ _ _ _ _
-      (GaussianRationalSyntheticBounds.natCode_represents zero) (common_value N K L)
+      (natCode_represents zero) (common_value N K L)
       (le_refl one) (factorial_positive L)
     apply zle_of_toZ (monus (S N (fact L)+S K (fact L)) (S (K*N) (fact L)))
     have e := natEq (eq_add_of_le nonneg)
@@ -172,7 +173,7 @@ theorem common_range (N K L : PTm n) (hN : Γ ⊢[PRAAx] le one N)
     ipra_simps
     linear_combination -e
   · apply RationalArithmetic.order_of_representations _ _ _ _ _ _ (common_value N K L)
-      (GaussianRationalSyntheticBounds.natCode_represents one) (factorial_positive L) (le_refl one)
+      (natCode_represents one) (factorial_positive L) (le_refl one)
     apply zle_of_toZ (monus (S (K*N) (fact L)+fact L) (S N (fact L)+S K (fact L)))
     have e := natEq (eq_add_of_le upper)
     simp only [ZT.toZ_mul,ZT.toZ_ofNat]
@@ -181,8 +182,8 @@ theorem common_range (N K L : PTm n) (hN : Γ ⊢[PRAAx] le one N)
     linear_combination -e
 
 theorem sample_range (N K : PTm n) (hN : Γ ⊢[PRAAx] le one N) (hK : Γ ⊢[PRAAx] le one K) : Γ ⊢[PRAAx]
-    rationalLE (GaussianRationalSyntheticBounds.natCode zero) (sample N K) ⋏
-      rationalLE (sample N K) (GaussianRationalSyntheticBounds.natCode one) :=
+    rationalLE (natCode zero) (sample N K) ⋏
+      rationalLE (sample N K) (natCode one) :=
   common_range N K (K*N) hN hK (le_refl _)
 
 def sampleF : PR 2 := PTm.toPR (sample (var 0) (var 1))
@@ -203,8 +204,8 @@ theorem original_synchronous_C1_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 
 
 theorem original_mesh_gamma_range_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 2
     (le one (var 0) ⟶ le one (var 1) ⟶
-      rationalLE (GaussianRationalSyntheticBounds.natCode zero) (sample (var 0) (var 1)) ⋏
-      rationalLE (sample (var 0) (var 1)) (GaussianRationalSyntheticBounds.natCode one)) :=
+      rationalLE (natCode zero) (sample (var 0) (var 1)) ⋏
+      rationalLE (sample (var 0) (var 1)) (natCode one)) :=
   closeUniv 2 (.impI (.impI (sample_range _ _ Prf.hyp1 Prf.hyp0)))
 
 end LeanProofs.IPRA.Analysis.GammaEulerMesh

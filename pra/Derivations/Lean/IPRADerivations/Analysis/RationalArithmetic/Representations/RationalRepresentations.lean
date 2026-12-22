@@ -47,6 +47,42 @@ theorem represents_negative (c : PTm n) (a : ZT n) (A : PTm n)
     (RationalArgmin.denominator_positive c)
   ipra_lc [represents] -𝔞(denominatorOf (negative c))*ZT.toZ_eq hc+𝔞(A)*ZT.toZ_eq (negative_value (Γ := Γ) c)
 
+theorem scalar_congr {c d : PTm n} {a b : ZT n} {A B : PTm n}
+    (hcd : Γ ⊢[PRAAx] c ≐ d) (hab : Γ ⊢[PRAAx] ZT.eq a b) (hAB : Γ ⊢[PRAAx] A ≐ B)
+    (h : Γ ⊢[PRAAx] represents c a A) :
+    Γ ⊢[PRAAx] represents d b B := by
+  apply ZT.derive
+  have e := ZT.toZ_eq h
+  have num : ZT.toZ Γ (numeratorOf c) = ZT.toZ Γ (numeratorOf d) := by
+    simp only [numeratorOf,ZT.toZ]
+    rw [natEq (congrFst (congrFst hcd)),natEq (congrSnd (congrFst hcd))]
+  have den : Groth.ι (IPRA.Q.mk Γ (denominatorOf c)) = Groth.ι (IPRA.Q.mk Γ (denominatorOf d)) :=
+    natEq (congrSucc (congrSnd hcd))
+  simp only [represents,ZT.toZ_mul,ZT.toZ_ofNat] at e ⊢
+  rwa [ZT.toZ_eq hab,num,den,natEq hAB] at e
+
+theorem scalar_rescale (c : PTm n) (a : ZT n) (A t : PTm n)
+    (h : Γ ⊢[PRAAx] represents c a A) :
+    Γ ⊢[PRAAx] represents c (a*ZT.ofNat t) (A*t) := by
+  ipra_lc [represents] 𝔞(t)*ZT.toZ_eq h
+
+theorem scalar_cancel (c : PTm n) (a : ZT n) (A t : PTm n)
+    (ht : Γ ⊢[PRAAx] le one t)
+    (h : Γ ⊢[PRAAx] represents c (a*ZT.ofNat t) (A*t)) :
+    Γ ⊢[PRAAx] represents c a A := by
+  apply RationalNormalForm.positive_integer_cancel t _ _ ht
+  ipra_lc [represents] ZT.toZ_eq h
+
+theorem scalar_add_same (c d : PTm n) (a b : ZT n) (A : PTm n)
+    (hA : Γ ⊢[PRAAx] le one A)
+    (hc : Γ ⊢[PRAAx] represents c a A)
+    (hd : Γ ⊢[PRAAx] represents d b A) :
+    Γ ⊢[PRAAx] represents (add c d) (a+b) A := by
+  apply scalar_cancel _ _ _ A hA
+  have h := represents_add c d a b A A hc hd
+  refine scalar_congr (.eqRefl _) ?_ (.eqRefl _) h
+  ipra_lc
+
 theorem representation_composition_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 8
     (represents (var 0) (⟨var 2,var 3⟩ : ZT 8) (var 6) ⟶
       represents (var 1) (⟨var 4,var 5⟩ : ZT 8) (var 7) ⟶

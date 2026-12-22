@@ -12,19 +12,16 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.RationalSignedEnergy
 
 open_ipra
-open LeanProofs.IPRA.IntOrder (zabs zabs_sq)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalSyntheticBounds (natCode subst_natCode natCode_add natCode_congr)
 open GaussianRationalRowIndependence (transpose transpose_lookup subst_transpose)
 open GaussianRationalRowSpan (columnData subst_columnData)
 open RationalIntegerNormalization (normalize subst_normalize)
-open RationalSignedInteger (normalize_one normalize_one_mul normalize_one_congr)
+open RationalSignedInteger (natCode subst_natCode)
 open RationalRowSpanGaussianEmbedding (columnBody column_body_at combinationAt)
 open RationalMatrixAlgebra
-open RationalFiniteSum (term subst_term)
-open RationalAlgebra (add_congr multiply_congr)
-open RationalArithmetic (multiply)
+open RationalFiniteSum (subst_term)
+open RationalAlgebra (multiply_congr)
 open SpreadRamifiedDifference (square square_at energy)
 open RationalPositiveDefiniteInverse (quadForm bilinearForm)
 open RationalArgmin (rationalEq)
@@ -32,22 +29,7 @@ open RationalDivision (rationalEq_trans rationalEq_of_eq)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem signed_square (a : ZT n) :
-    Γ ⊢[PRAAx] multiply (normalize a one) (normalize a one) ≐ natCode (zabs a*zabs a) :=
-  (normalize_one_mul a a).eqTrans (normalize_one_congr (b := ZT.ofNat (zabs a*zabs a))
-    (ZT.derive (by rw [ZT.toZ_mul, ZT.toZ_ofNat, zabs_sq])))
-
-theorem natural_sum (A B : PTm 2) (N x y : PTm n)
-    (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
-      term A (var 0) (Syn.shift x) ≐ natCode (inst2 B (var 0) (Syn.shift y)))) :
-    Γ ⊢[PRAAx] RationalFiniteSum.sum A N x ≐ natCode (ap2 (sumF B) N y) := by
-  ipra_induct_upto N using [RationalFiniteSum.subst_sum,subst_natCode]
-  · exact (RationalFiniteSum.sum_zero _ _).eqTrans
-      ((normalize_one (ZT.natLit 0)).eqSymm.eqTrans (natCode_congr (sum_zero B y).eqSymm))
-  · ipra_step [ih,hi] using [RationalFiniteSum.subst_sum,subst_natCode]
-    exact (RationalFiniteSum.sum_succ _ _ _).eqTrans
-      ((add_congr ih (h.allOpen.wk2.impE hi)).eqTrans
-        ((natCode_add _ _).eqTrans (natCode_congr (sum_succ' _ _ _).eqSymm)))
+export RationalSignedInteger (signed_square natural_sum)
 
 def signedColumn (a : ZB) (V m x : PTm n) :=
   Fm.all (lt (var 0) (Syn.shift m) ⟶

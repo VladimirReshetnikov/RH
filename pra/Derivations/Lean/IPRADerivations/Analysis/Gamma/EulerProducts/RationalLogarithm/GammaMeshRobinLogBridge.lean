@@ -239,7 +239,7 @@ theorem harmonic_value (N Q : PTm n) (hN : Γ ⊢[PRAAx] le one N) : Γ ⊢[PRAA
     RationalArithmetic.represents (harmonicLog N Q) (ZT.ofNat (rightSum Q (count N Q) (fact (Q*N)))) (fact (Q*N)) := by
   have e : Γ ⊢[PRAAx] S (Q*N) (fact (Q*N)) ≐ S Q (fact (Q*N))+rightSum Q (count N Q) (fact (Q*N)) :=
     (congrAp2 (sumF hB) (grid_endpoint N Q hN).eqSymm (.eqRefl _)).eqTrans (sum_split hB Q (count N Q) (fact (Q*N)))
-  apply GaussianRationalHorner.scalar_congr (.eqRefl _) ?_ (.eqRefl _)
+  apply RationalRepresentations.scalar_congr (.eqRefl _) ?_ (.eqRefl _)
     (RationalIntegerNormalization.normalize_preserves_value (harmonicNumerator N Q) _ (factorial_positive _))
   apply ZT.derive
   have p := natEq e
@@ -299,7 +299,7 @@ ipra_subst robinClock
 
 theorem binary_gain (k : PTm n) : Γ ⊢[PRAAx] le (unit k) (gain k) := by
   have h := le_trans (Γ := Γ)
-    (GaussianFactorBudget.power_monotone_length two k (two*k) (le_succ_self one)
+    (pw_le_pw_exp (m := k) (k := two*k) (le_succ_self one)
       (le_of_eq_add (d := k) (by ipra_ring)))
     (pw_le_pw (two*k) (le_succ_self two))
   simpa only [unit,gain,Rv,c3] using h
@@ -313,8 +313,8 @@ theorem clock_error_budget (N p : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
     (le_of_lt (LeanProofs.IPRA.AnalyticNumberTheory.Valuation.lt_pw (le_refl two) N))
   have small : Γ ⊢[PRAAx] le (pred N*unit p) (unit (N+p)) :=
     le_congr (.eqRefl _) (pw_add two N p).eqSymm (le_mul_mono hp (le_refl (unit p)))
-  have grow := GaussianFactorBudget.power_monotone_length (Γ := Γ) two (N+p) (robinClock N p) (le_succ_self one)
-    (by unfold robinClock; ipra_le 4)
+  have grow : Γ ⊢[PRAAx] le (unit (N+p)) (unit (robinClock N p)) :=
+    pw_le_pw_exp (le_succ_self one) (by unfold robinClock; ipra_le 4)
   exact le_trans small (le_trans grow (binary_gain _))
 
 theorem clocked_values (N p q : PTm n) (hN : Γ ⊢[PRAAx] le one N) : Γ ⊢[PRAAx]

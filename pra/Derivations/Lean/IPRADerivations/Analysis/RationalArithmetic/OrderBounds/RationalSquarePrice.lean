@@ -1,4 +1,5 @@
-import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianBudgets.GaussianRationalSyntheticBounds
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.RationalSignedInteger
+import IPRADerivations.Analysis.RationalArithmetic.Distances.GaussianRationalMetric
 
 /-! # Bounding a scaled rational square by its cleared price -/
 
@@ -8,12 +9,11 @@ namespace LeanProofs.IPRA.Analysis.RationalEnergyComparison
 
 open_ipra
 open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_sq)
-open GaussianRationalHorner (scalar_congr)
 open GaussianRationalMetric (comparison_of_cleared)
-open GaussianRationalSyntheticBounds (natCode natCode_represents)
+open RationalSignedInteger (natCode natCode_represents)
 open RationalArgmin (rationalLE denominator_positive)
 open RationalArithmetic (multiply multiply_value represents)
-open RationalRepresentations (represents_multiply)
+open RationalRepresentations (represents_multiply scalar_congr)
 open RationalSupMetric (numeratorOf denominatorOf)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
