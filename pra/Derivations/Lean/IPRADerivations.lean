@@ -3290,6 +3290,7 @@ import IPRADerivations.Algebra.PolynomialWords.DivUnique
 import IPRADerivations.Algebra.PolynomialWords.InverseSearch
 import IPRADerivations.Algebra.PolynomialWords.InverseStep
 import IPRADerivations.Algebra.PolynomialWords.PacketDivides
+import IPRADerivations.Algebra.PolynomialWords.PowerGrid
 import IPRADerivations.Algebra.PolynomialWords.ResidueMod
 import IPRADerivations.Algebra.PolynomialWords.ResidueAgreement
 import IPRADerivations.Algebra.PolynomialWords.MonicReductionStep
