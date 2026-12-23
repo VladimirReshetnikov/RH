@@ -2,7 +2,17 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,825 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,827 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+
+## A lift criterion for ordinary RH at the cutoff
+
+[`rh_of_lift_norms_at_cutoff`](OrdinaryQueryLiftNorms.lean) would give
+the closed ordinary RH judgment in iPRA from `liftNorms cutoff`.
+The query supplies the [twist residue](OrdinaryQueryTwistResidue.lean)
+and the discriminant bounds. The remaining task is to construct
+`liftData` at every dominating generated point, using one chart and
+norm for the rank, copy, height and prime tests. See the
+[full list of obligations](../../../../../GRH-CLAIMS.md#a-lift-criterion-for-ordinary-rh-at-the-cutoff).
 
 ## Conventions
 
@@ -674,6 +684,10 @@ Keep the candidate residue `9239` modulo `18480` to obtain ramified
 coverage at rate zero. See [the common threshold](../../../../../GRH-CLAIMS.md#supported-row-codes-and-the-common-threshold).
 
 ## A common threshold for the lifts
+
+At the [ordinary cutoff](OrdinaryQueryLiftNorms.lean), the threshold
+enters the active pairing test. The finite expansions and determinant
+comparisons for the actual entries still have to be supplied.
 
 For `N ≥ 3` bounding the last level, stage index and gap parameter,
 [bound the two offsets](TerminalNullChoiceOffsets.lean) by `N³` and
