@@ -1,6 +1,6 @@
 # `Algebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 197 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 200 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -43,6 +43,9 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`Algebra/FiniteFields/Words/FieldResponseRows`](FiniteFields/Words/FieldResponseRows.lean) | Finite fields | Theorem `response_rows` evaluates the sum in matrix order. Theorem `response_column` collects the common coefficient at fixed degree. |
 | [`Algebra/FiniteFields/Words/FieldResponseTransfer`](FiniteFields/Words/FieldResponseTransfer.lean) | Finite fields | For a response vector depending on the input matrix, `response_transfer` evaluates the triangular row acting on the sums over all field rectangles. |
 | [`Algebra/FiniteFields/Words/CompanionFrameCompletion`](FiniteFields/Words/CompanionFrameCompletion.lean) | Finite fields | For a valid field presentation, `companion_frame_grow` extends a frame up to the dimension of the intertwiner space. Theorem `dual_representative_completion` completes each selected image representative for the transposed companion blocks to a basis. |
+| [`Algebra/FiniteFields/Words/FieldRectangleRecovery`](FiniteFields/Words/FieldRectangleRecovery.lean) | Finite fields | Read each field entry from the first column of its multiplication block by `fieldRectangle_read`. For a bounded input, `zero_of_fieldRectangle` reflects vanishing of the expansion. |
+| [`Algebra/FiniteFields/Words/FieldCosetTest`](FiniteFields/Words/FieldCosetTest.lean) | Finite fields | The completed basis gives the image incidence bit at depth zero and zero at positive minimal depth. Theorems `field_coset_test` and `field_transpose_coset_test` cover the input and its field transpose. |
+| [`Algebra/FiniteFields/Words/FieldCosetPowers`](FiniteFields/Words/FieldCosetPowers.lean) | Finite fields | For compatible lifts in prime coordinates, `field_coset_powers` reduces the two divisibility tests to the leading test. Theorems `field_power_test` and `field_transpose_power_test` use an explicit lift of the completed basis. |
 | [`Algebra/FiniteAlgebra/ResidueScalarIteration`](FiniteAlgebra/ResidueScalarIteration.lean) | Residue vectors | For a fixed right factor, `residue_iter_add` adds iteration lengths for any multiplication table. For `M ≥ 1` and `j ≤ i`, `residue_iter_scale_split` moves a scale at step `j` to the end of `i` steps. |
 | [`Algebra/FiniteAlgebra/SignedResidueSum`](FiniteAlgebra/SignedResidueSum.lean) | Residue vectors | For `M ≥ 1`, `signed_scalar_vector` gives the same vector for equal signed values. If every term acts on one fixed vector, `signed_residue_sum` replaces the vector sum by the action of the signed sum. |
 | [`Algebra/FiniteAlgebra/ResidueFilteredSum`](FiniteAlgebra/ResidueFilteredSum.lean) | Residue vectors | For `M ≥ 1`, `sum_hits` sums a fixed vector once per nonzero test result. With weight `a`, `sum_hits_weighted` scales the vector by `a` times the number of hits. |

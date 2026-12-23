@@ -3541,6 +3541,12 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameGrowth`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameGrowth.lean) | At each step `grow_succ` appends the first available intertwiner outside the current image when one exists. Theorem `grow_first` recovers the original frame by selecting its initial columns. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameCompletion`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameCompletion.lean) | If the extended matrix is a full invariant frame, `completion_spec` gives a change of basis and an inverse intertwining the two actions in reverse. The inverse sends the prescribed frame to the initial columns of the identity. |
 | [`Algebra/FiniteFields/Words/CompanionFrameCompletion`](Lean/IPRADerivations/Algebra/FiniteFields/Words/CompanionFrameCompletion.lean) | For a valid field presentation, `companion_frame_grow` extends a frame up to the dimension of the intertwiner space. Theorem `dual_representative_completion` completes each selected image representative for the transposed companion blocks to a basis. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameLeading`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameLeading.lean) | For a completed frame, `completion_prefix` recovers the product with its prescribed first columns. Under the minimal depth condition, `representative_leading` identifies the test with the incidence bit multiplied by the indicator of depth zero. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedReduction`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedReduction.lean) | Repack entries at a new modulus. Theorem `changeBase_section` gives a section via least residues, and `changeBase_mul` shows that reduction to a factor commutes with multiplication of rectangular matrices. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFramePowers`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFramePowers.lean) | At minimal depth δ, `powerBit_product` reduces divisibility by p^δ on all columns and p^(δ+1) on the first k blocks to a test modulo p, for any lifts of the input and basis. |
+| [`Algebra/FiniteFields/Words/FieldRectangleRecovery`](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldRectangleRecovery.lean) | Read each field entry from the first column of its multiplication block by `fieldRectangle_read`. For a bounded input, `zero_of_fieldRectangle` reflects vanishing of the expansion. |
+| [`Algebra/FiniteFields/Words/FieldCosetTest`](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldCosetTest.lean) | The completed basis gives the image incidence bit at depth zero and zero at positive minimal depth. Theorems `field_coset_test` and `field_transpose_coset_test` cover the input and its field transpose. |
+| [`Algebra/FiniteFields/Words/FieldCosetPowers`](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldCosetPowers.lean) | For compatible lifts in prime coordinates, `field_coset_powers` reduces the two divisibility tests to the leading test. Theorems `field_power_test` and `field_transpose_power_test` use an explicit lift of the completed basis. |
 | [`Algebra/FiniteAlgebra/ResidueVectorFubini`](Lean/IPRADerivations/Algebra/FiniteAlgebra/ResidueVectorFubini.lean) | At positive modulus, `fold_add` separates the sum of pointwise vector additions. Theorem `vector_fubini` interchanges the row and column sums of any finite array, including either empty dimension. |
 | [`Algebra/FiniteAlgebra/ResidueActionFold`](Lean/IPRADerivations/Algebra/FiniteAlgebra/ResidueActionFold.lean) | Theorem `iterateScale_fold` moves a fixed scalar and repeated right multiplication through a finite sum, even with different layouts. |
 | [`Algebra/FiniteFields/Words/FieldResponseGrid`](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldResponseGrid.lean) | The matrix index determines the input to a vector program. Theorem `responseGrid_at` reads one term at a matrix and degree. |
@@ -12998,6 +13004,33 @@ T L = L C,    C R = R T,    L E = X,    R X = E,    R L = L R = I.
 
 These identities hold in prime coordinates, including at `k = 0`
 and `k = s`. Lifting the basis to the local ring is a separate step.
+
+#### Testing divisibility after completing a frame
+
+Let `Y` be the expansion of a field matrix `A` in prime coordinates.
+Assume that `A` is a canonical word and that the depth `δ` is minimal
+in the sense that `A = 0` implies `δ = 0`. The same implication holds
+for `Y`, since the [first column of each multiplication block](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldRectangleRecovery.lean)
+recovers the corresponding entry of `A`.
+
+Take any positive multiple `Q` of `p`. Lift `Y` and the completed basis
+`L` to matrices `Z` and `U` modulo `Q`. On the least residues of the
+entries of `ZU`, [test two divisibility conditions](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFramePowers.lean).
+
+* Every entry is divisible by `p^δ`.
+* Every entry in the first `k` blocks of columns is divisible by `p^(δ+1)`.
+
+[Reduction of the product](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedReduction.lean) modulo `p` gives `YL`.
+At positive depth the first condition forces `YL = 0`, contradicting
+invertibility of `L` and minimality. At depth zero the first condition
+is automatic, and [the second tests](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameLeading.lean) whether `YLE = YX = 0`.
+
+Thus the joint test equals the [image incidence bit](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldCosetTest.lean)
+times the indicator of `δ = 0`, for both `A` and its field transpose.
+The [explicit coordinate lift](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldCosetPowers.lean) uses least residues
+for the basis. Identifying these divisibilities with integrality of
+a translate over the local field still requires a compatible integral
+basis and the interpretation of the depth as a denominator exponent.
 
 #### Exchanging the two sums of a residue vector array
 

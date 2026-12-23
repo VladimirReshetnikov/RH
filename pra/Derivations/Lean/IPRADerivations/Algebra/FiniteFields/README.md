@@ -71,6 +71,12 @@ the resulting vector sums using a single input and right factor.
 for transposed companion blocks. The basis and inverse intertwine the
 ordinary and transposed actions in opposite directions.
 
+[Read the field entries back](Words/FieldRectangleRecovery.lean)
+from the expansion. At minimal depth the [leading test](Words/FieldCosetTest.lean)
+vanishes at positive depth and gives the incidence bit at depth zero.
+[Coordinate lifts](Words/FieldCosetPowers.lean) give the same result
+for every positive modulus divisible by the prime.
+
 For one response per field matrix, [read the incidence array](Words/FieldResponseGrid.lean),
 [sum its rows and columns](Words/FieldResponseRows.lean) and
 [transfer the total responses](Words/FieldResponseTransfer.lean).

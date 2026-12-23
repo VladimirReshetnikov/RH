@@ -65,6 +65,9 @@ Back to the [proof guide](README.md).
 | [`FieldResponseRows`](Words/FieldResponseRows.lean) | Theorem `response_rows` evaluates the sum in matrix order. Theorem `response_column` collects the common coefficient at fixed degree. |
 | [`FieldResponseTransfer`](Words/FieldResponseTransfer.lean) | For a response vector depending on the input matrix, `response_transfer` evaluates the triangular row acting on the sums over all field rectangles. |
 | [`CompanionFrameCompletion`](Words/CompanionFrameCompletion.lean) | For a valid field presentation, `companion_frame_grow` extends a frame up to the dimension of the intertwiner space. Theorem `dual_representative_completion` completes each selected image representative for the transposed companion blocks to a basis. |
+| [`FieldRectangleRecovery`](Words/FieldRectangleRecovery.lean) | Read each field entry from the first column of its multiplication block by `fieldRectangle_read`. For a bounded input, `zero_of_fieldRectangle` reflects vanishing of the expansion. |
+| [`FieldCosetTest`](Words/FieldCosetTest.lean) | The completed basis gives the image incidence bit at depth zero and zero at positive minimal depth. Theorems `field_coset_test` and `field_transpose_coset_test` cover the input and its field transpose. |
+| [`FieldCosetPowers`](Words/FieldCosetPowers.lean) | For compatible lifts in prime coordinates, `field_coset_powers` reduces the two divisibility tests to the leading test. Theorems `field_power_test` and `field_transpose_power_test` use an explicit lift of the completed basis. |
 
 ## Orbits
 
