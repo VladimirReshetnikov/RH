@@ -18,6 +18,12 @@ The field is represented by base-`p` coefficient words modulo a monic irreducibl
 - [Monic polynomials](Monic/MonicCode.lean) encode the product over a Frobenius orbit and [descend to the prime field](Monic/MonicDescent.lean).
 - [Annihilators](Annihilators/AnnihilatorLeast.lean) give [irreducibility](Annihilators/AnnihilatorIrreducible.lean) and [existence of a field in every positive degree](Annihilators/Existence.lean).
 
+## Kernels in prime coordinates
+
+For `WY = YU`, assume `p^l` maps from the companion to `U` on `l`
+coordinates. [Count the kernel vectors](Words/CompanionKernelDimension.lean)
+as `q^b` for `q = p^f` and recover the prime nullity `f b`.
+
 See the [module catalog](MODULES.md) for individual theorems.
 
 ## Quadratic fields

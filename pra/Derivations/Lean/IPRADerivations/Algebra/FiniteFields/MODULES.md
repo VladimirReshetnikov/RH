@@ -47,6 +47,7 @@ Back to the [proof guide](README.md).
 | [`Separation`](Words/Separation.lean) | Compute the inverse D of one minus a field word A distinct from one, and prove D = 1 + A D for the geometric sum. |
 | [`ScalarAction`](Words/ScalarAction.lean) | Read a sum and a product with a scalar digit by digit. |
 | [`CompanionImageCount`](Words/CompanionImageCount.lean) | In a valid field presentation of size `q = p^d`, `companion_image_count` gives `[b choose k]_q` distinct images from `k` companion copies when there are `q^b` intertwiners from one copy. |
+| [`CompanionKernelDimension`](Words/CompanionKernelDimension.lean) | For `q = p^f` and `WY = YU` with full companion count for `U`, `kernel_count` gives `q^b` vectors in the kernel. Then `kernel_dimension` gives prime nullity `f b`. |
 
 ## Orbits
 

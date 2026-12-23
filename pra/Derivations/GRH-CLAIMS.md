@@ -3511,6 +3511,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Algebra/FiniteFields/Words/CompanionImageCount`](Lean/IPRADerivations/Algebra/FiniteFields/Words/CompanionImageCount.lean) | In a valid field presentation of size `q = p^d`, `companion_image_count` gives `[b choose k]_q` distinct images from `k` companion copies when there are `q^b` intertwiners from one copy. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCompanionBound`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCompanionBound.lean) | Modulo `p ≥ 1`, for companion `C`, `companion_row_retraction` recovers each solution of `CX = XU` from its first row. With `l` columns there are at most `p^l` solutions. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCompanionRestriction`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCompanionRestriction.lean) | Over a prime field, suppose `LV = I` and `UV = VS` on a frame of width `k`. If a companion block of positive size admits `p^l` maps to `U` on `l` coordinates, `companion_restrict` gives `p^k` maps to `S`. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKernelRestriction`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKernelRestriction.lean) | Given `WY = YU`, `kernelAction_spec` restricts `U` to a basis of the kernel of `Y`. Theorem `kernelAction_full` transfers a full companion count to this action. |
+| [`Algebra/FiniteFields/Words/CompanionKernelDimension`](Lean/IPRADerivations/Algebra/FiniteFields/Words/CompanionKernelDimension.lean) | For `q = p^f` and `WY = YU` with full companion count for `U`, `kernel_count` gives `q^b` vectors in the kernel. Then `kernel_dimension` gives prime nullity `f b`. |
 | [`GRH/Completion/TerminalNullChoicePrices`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoicePrices.lean) | Encode one pairing and h coordinate tests as a price list and compute its weight. |
 | [`GRH/Completion/TerminalNullChoiceTotal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceTotal.lean) | Show the scaled price blocks total the required deduction, including the unramified price case. |
 | [`GRH/Completion/TerminalNullChoiceCover`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceCover.lean) | Force a strict pairing or coordinate test on any underpaid edge once exempt edges have their ordinary charge. |
@@ -12695,6 +12697,18 @@ For a frame `V` of width `k` with `LV = I` and `UV = VS`, prescribe
 the first row `yL`. Then `Z = XV` satisfies `CZ = ZS` with first row
 `y`. [Reversing the count again](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCompanionRestriction.lean) gives `p^k` maps
 from `C` to `S`, including when `k = 0`. Only `LV = I` is required of `L`.
+
+#### The extension dimension of an invariant kernel
+
+Let `WY = YU` over the prime field. In the chosen basis `V` of the
+kernel of `Y`, with left inverse `L`, the [restricted action](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKernelRestriction.lean)
+`S = LUV` satisfies `UV = VS`. If the number of maps from the
+companion of a valid degree-`f` field presentation to `U` is `p^l`
+for `l` columns of `Y`, the count for `S` is `p^k` for nullity `k`.
+
+Set `q = p^f`. The same count is `q^b` for the [extension dimension](Lean/IPRADerivations/Algebra/FiniteFields/Words/CompanionKernelDimension.lean)
+`b` of this kernel. Thus the kernel contains `q^b` vectors and
+`k = f b`, also for the zero kernel.
 
 #### One coordinate at one precision
 

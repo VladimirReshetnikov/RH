@@ -1,6 +1,6 @@
 # `Algebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 173 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 174 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -25,6 +25,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`Algebra/PolynomialWords/QuadraticNumeral`](PolynomialWords/QuadraticNumeral.lean) | Polynomial words | A nonsquare residue gives an iPRA proof of `noRoot` at a fixed positive modulus. |
 | [`Algebra/PolynomialWords/QuadraticIrreducible`](PolynomialWords/QuadraticIrreducible.lean) | Polynomial words | Reduce the constant in a root exclusion (`noRoot_mod`), rule out monic linear divisors (`no_linear_divisor`) and derive acceptance by the bounded test (`quadratic_irreducible`). |
 | [`Algebra/FiniteFields/Words/CompanionImageCount`](FiniteFields/Words/CompanionImageCount.lean) | Finite fields | In a valid field presentation of size `q = p^d`, `companion_image_count` gives `[b choose k]_q` distinct images from `k` companion copies when there are `q^b` intertwiners from one copy. |
+| [`Algebra/FiniteFields/Words/CompanionKernelDimension`](FiniteFields/Words/CompanionKernelDimension.lean) | Finite fields | For `q = p^f` and `WY = YU` with full companion count for `U`, `kernel_count` gives `q^b` vectors in the kernel. Then `kernel_dimension` gives prime nullity `f b`. |
 | [`Algebra/PolynomialWords/MonicDegree`](PolynomialWords/MonicDegree.lean) | [`riemann_hypotheses_ipra_2026-11-20`](../../../../docs/proofs/analytic-number-theory/riemann_hypotheses_ipra_2026-11-20/) (`GRH`; grh_ipra_translation obligation F2, `factorWordBound`; [GRH ledger](../../../GRH-CLAIMS.md)) | object iPRA: `coef_trunc`, `lt_of_high` (a word whose coefficients from `w` on vanish is below `p^w`), `lt_of_mul_monic` (the degree of a product with a monic), `sub_of_add`, `eq_of_sub_zero`, `sub_mul_rem`, `rem_sub_low`, `cof_sub_lt`, `rem_eq_of_split` (the remainder of long division is unique), `rem_of_low`, `quot_small` (the size of the quotient) |
 | [`Algebra/PolynomialWords/FirstLayerRead`](PolynomialWords/FirstLayerRead.lean) | [`riemann_hypotheses_ipra_2026-11-20`](../../../../docs/proofs/analytic-number-theory/riemann_hypotheses_ipra_2026-11-20/) (`GRH`; grh_ipra_translation obligation F2, first layer; [GRH ledger](../../../GRH-CLAIMS.md)) | object iPRA: `mask_one_succ`, `mask_one_zero`, `fs_row_succ`, `fs_first_layer`, `irred_one` (every degree-1 label is irreducible), `inner_first`, `linB`, `lin_term`, `first_layer_count` (`factorSum(p, 1, d, w)` is the sum over `a < p` of `divides(p, 1, a, d, w)`) |
 | [`Algebra/PolynomialWords/IrreducibleCertificate`](PolynomialWords/IrreducibleCertificate.lean) | [GRH iPRA translation](../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Compiles the uniform open bounded divisor-exclusion derivations into the original packed monic irreducible acceptance bit. |

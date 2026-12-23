@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **2,116 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
+This directory contains **2,117 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
 
 ## Main themes
 
@@ -54,6 +54,10 @@ is `[b choose k]_q` when the number of maps intertwining one
 companion block with the target action is `q^b`. The source of
 each frame consists of `k` such blocks.
 
+For `WY = YU` with a full companion count for `U`, a field
+presentation of degree `f` gives [prime nullity `f b`](FiniteFields/Words/CompanionKernelDimension.lean)
+for a kernel of extension dimension `b`.
+
 ## Catalog
 
-- [`MODULES.md`](MODULES.md) — 173-module catalog linking each Lean file to its source packet and proved theorems.
+- [`MODULES.md`](MODULES.md) — 174-module catalog linking each Lean file to its source packet and proved theorems.

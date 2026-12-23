@@ -1,6 +1,6 @@
 # `AnalyticNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 536 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 537 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -540,3 +540,4 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImageIndex`](ModularArithmetic/MatrixTuples/PackedFrameImageIndex.lean) | Images of residue frames | `representative_spec` returns a frame at each image index. For any two frames in the family, `index_eq_iff` identifies equality of indices with vanishing of the projection test. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCompanionBound`](ModularArithmetic/MatrixTuples/PackedCompanionBound.lean) | Companion intertwiners | Modulo `p ≥ 1`, for companion `C`, `companion_row_retraction` recovers each solution of `CX = XU` from its first row. With `l` columns there are at most `p^l` solutions. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCompanionRestriction`](ModularArithmetic/MatrixTuples/PackedCompanionRestriction.lean) | Companion intertwiners | Over a prime field, suppose `LV = I` and `UV = VS` on a frame of width `k`. If a companion block of positive size admits `p^l` maps to `U` on `l` coordinates, `companion_restrict` gives `p^k` maps to `S`. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKernelRestriction`](ModularArithmetic/MatrixTuples/PackedKernelRestriction.lean) | Companion intertwiners | Given `WY = YU`, `kernelAction_spec` restricts `U` to a basis of the kernel of `Y`. Theorem `kernelAction_full` transfers a full companion count to this action. |
