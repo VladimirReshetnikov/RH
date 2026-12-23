@@ -3350,6 +3350,21 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/Logarithm/PositiveAxis/Bounds/RationalHarmonicRootTable`](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalHarmonicRootTable.lean) | For y ≠ 0 and D ≥ 1, `absolutePrice_under` and `absolutePrice_le` bound log |y| by a harmonic ceiling within three price units of any upper bound at scale D. At any index and parameter, `root_prices_of_cap` gives e(A − D) ≤ b + e(2D + 6) for degree e ≥ 1, table price A and input bound log |y| ≤ b/D. |
 | [`GRH/Completion/TerminalRateHeckeAbsolutePrices`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeAbsolutePrices.lean) | Given positive scale, degree and column count, the prescribed clearing, a nonzero factor and the rounding reserve, `comparison_of_absolute` obtains the signed comparison from a bound using the harmonic ceiling for the original absolute value and the weighted finite total. |
 | [`GRH/Completion/TerminalDyadicAbsoluteBudget`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDyadicAbsoluteBudget.lean) | With clearing eP, positive e,K,v, the archimedean reserve and a nonzero product of factors, `price_of_absolute` derives the indexed price test from the absolute budget at each lift. All indices use the same weighted finite sum. |
+| [`Foundations/SignedCeilingRow`](Lean/IPRADerivations/Foundations/SignedCeilingRow.lean) | For D,m ≥ 1 and signed X,Y,E,C, `leastRow_fits` and `leastRow_le` show that the ceiling of (D(X − Y − E) − C)/(Dm) is the least integer a satisfying D(X − Y − ma − E) ≤ C. |
+| [`GRH/Completion/TerminalDyadicMinimalFees`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDyadicMinimalFees.lean) | For positive lift count and a threshold matching the chosen row, `minimal_at` reads one signed ceiling, `minimal_gain` verifies the local bound for this row and `minimal_le` proves that every feasible fee at that prime is at least as large for the same powered raw product and error data. |
+| [`GRH/Completion/OrdinaryQueryNormFactors`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryNormFactors.lean) | Theorem `priced_of_factors` constructs the price criterion from four natural terms and two rational inputs, a Gram factor and a family of lift factors. Theorem `rh_of_factors_at_cutoff` proves RHDerivable conditional on `factorNorms cutoff`. Witnesses with admissible rank and degree, a nonzero product, the Gram bound and the indexed lift bound remain to be supplied. |
+| [`Analysis/RationalArithmetic/FiniteProducts/FactorOperations/RationalRepeatedProduct`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteProducts/FactorOperations/RationalRepeatedProduct.lean) | If each factor below m equals the same rational code y, `constant_product` identifies the product code with the code for y to the power m. Theorem `repeated_product` gives the identity for the shifted term y, including unreduced bases and the empty product. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeConstantIndex`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeConstantIndex.lean) | For any formula independent of the index, `allIndices_of_constant` derives the universal index test from the original formula. When m ≥ 1, `constant_of_allIndices` recovers the formula by instantiating index zero. |
+| [`GRH/Completion/TerminalDyadicConstantBudget`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDyadicConstantBudget.lean) | For a repeated rational factor, `absolute_of_constant` derives every indexed absolute budget from one scalar comparison. Theorem `constant_of_absolute` proves the converse when there is at least one lift. |
+| [`Foundations/CubicQuotientBounds`](Lean/IPRADerivations/Foundations/CubicQuotientBounds.lean) | For positive Z,B,m,k and a cap d on L/Z + 1/B, `gap` bounds an upper integer approximation γ to A(L/Z + 1/B)³/(mk) by kBγ ≤ kB(β + 2) + 3W when Ad² ≤ mW and A(L/Z)³ ≤ mk(β + 1). Under 12s ≤ kB and 64s ≤ W, `weighted_gap` gives 32sγ ≤ 32sβ + 9W. |
+| [`AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicDyadicSharp`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicDyadicSharp.lean) | Theorem `sharp_double_upper` bounds each doubling of the integer harmonic sum by 17F/24. Theorem `sharp_scaled_dyadic` iterates the estimate from B to B·2^d for arbitrary F, including denominators with inexact floor quotients. |
+| [`AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicDyadicEndpoint`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicDyadicEndpoint.lean) | For L = S(Bb,F) ∸ S(B,F) and strict binary length d of b, `sharp_log_digits` gives 24L ≤ 17dF. For B ≥ 24, `log_digits_with_endpoint` gives 4(BL + F) ≤ 3dBF, including b = 0. |
+| [`GRH/Completion/OrdinaryQueryPairedFactors`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPairedFactors.lean) | Theorem `factors_of_pairs` reduces the rational factor criterion to a Gram factor G and a single repeated lift factor Y at degree em. Theorem `original_eq` identifies the product code with (GY)^m. Theorem `rh_of_pairs_at_cutoff` requires `pairNorms cutoff`, including both estimates at the recomputed mesh. |
+| [`GRH/Completion/TerminalRateHeckeCubicMargin`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeCubicMargin.lean) | Under the scale identity, logarithm cap, positivity, B ≥ 72, x ≤ m², R ≤ 2k and W ≥ 384k, `cubic_margin` bounds the cost of replacing the Hecke budget β by the upper rounded cube γ. The increase weighted by R + 4k is at most 9W/32 for W equal to the archimedean allowance. |
+| [`GRH/Completion/TerminalRateHeckeCofinalMargin`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeCofinalMargin.lean) | For both sources above the place cutoff, `cofinal_rank_bounds` with `base_rank_room` and `cubic_rank_room` give 1 ≤ k, R ≤ 2k, x ≤ m², 384k ≤ b and 384Tk ≤ W at positive precision. With right modulus one, B ≥ 72 and T ≥ 1, `cubic_margin_cofinal` bounds the weighted cubic gap by 9W/32. |
+| [`GRH/Completion/TerminalRateHeckeSplitBudget`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeSplitBudget.lean) | For nonzero y and K ≥ 1, `absolute_of_split` combines a harmonic upper bound, a rounding allowance, the cubic gap and separate real and finite estimates into the absolute budget at rank 2n. The correction J enters the real estimate alone. |
+| [`GRH/Completion/TerminalRateHeckeActualRank`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeActualRank.lean) | For k = 2n, `absolute_of_estimates` accepts the real and finite estimates at the full rank k. The scale, power and weighted sum stay fixed. |
+| [`GRH/Completion/OrdinaryQuerySplitEstimates`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySplitEstimates.lean) | At the ordinary query, `lift_of_split` proves the paired lift bound given the supply guard, positive degree and dimension, nonzero lift product, a volume test and a finite prime test. The upper quotient includes 1/B before cubing. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ActionOrbit`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ActionOrbit.lean) | For `m = φ(D)`, `action_orbit_at_of_lt` reads the companion coordinates from reduction column `j + m − 1 − b` whenever it is below `D`. Under `2m ≤ D`, `action_orbit_at` covers all `i,j,b < m`. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ActionResidueColumn`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ActionResidueColumn.lean) | For `q,D ≥ 1`, `2φ(D) ≤ D` and integral input rows, `reads_action_column` represents each column of the cyclotomic multiplication matrix by a weighted sum of shifted reduction columns. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicPowerAction`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicPowerAction.lean) | Assuming the reduction columns evaluate to the corresponding powers, `cyclotomic_power_action` gives the multiplier of the action for integral input. Under the same degree and coefficient bounds, `cyclotomic_product_value` makes evaluation multiplicative on remainders of two integral inputs. |
@@ -13435,6 +13450,190 @@ For clearing `eP` and `e,K,v ≥ 1`, a nonzero product supplies
 nonvanishing at each index. The [indexed argument](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDyadicAbsoluteBudget.lean)
 then derives the [price test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDyadicRootPrices.lean) from these
 inequalities. The absolute budgets still require proofs.
+
+#### Find the least signed entry for a repeated row
+
+For `D,m ≥ 1`, the least integer `a` satisfying
+`D(X − Y − ma − E) ≤ C` is the [signed ceiling](Lean/IPRADerivations/Foundations/SignedCeilingRow.lean)
+
+    a = ⌈(D(X − Y − E) − C)/(Dm)⌉.
+
+Theorem `leastRow_fits` gives the inequality for this entry,
+and `leastRow_le` bounds it above by any other feasible entry.
+The terms `X,Y,E,C` may have either sign.
+
+#### Compute the least fee at each prime for the fixed raw product
+
+Use the [selected threshold](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDyadicTwistChoice.lean) `w` at `p`. In
+the [local inequality](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDyadicPooledGain.lean) write `D = 2^p`, `m`
+for the positive lift count, `h = eP` and `i` for the index
+row. Set `X = 2hrw − 2ei` and let `Y` be the valuation
+of the raw product raised to `P`. For error data `G,Z,A,C`
+take `E = hZA νₚ(G)`.
+
+The [computed fee](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDyadicMinimalFees.lean) is the [least entry](Lean/IPRADerivations/Foundations/SignedCeilingRow.lean)
+for `D(X − Y − ma − E) ≤ hC`. It satisfies the local test
+and is no larger than any feasible fee at that prime with
+these inputs. Bounding the weighted total in the
+[absolute budgets](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDyadicAbsoluteBudget.lean) remains a separate task.
+
+#### Ordinary RH from a Gram factor and a family of lift factors
+
+The [factor criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryNormFactors.lean) implies the
+[computed price criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDyadicPrices.lean). In particular,
+`rh_of_factors_at_cutoff` derives `RHDerivable` from
+`factorNorms cutoff`. This premise remains open.
+
+At each dominating generated point, choose the rank `r`,
+dimension `v`, common degree `e` and power index `P`, a
+rational Gram factor and a family of rational lift factors.
+The power is `P + 1`. The earlier matrix interface reads only
+`e` and `v` here, so this criterion requires no matrix
+hypothesis. The proof fixes width one and uses the full
+translate count for the copies. It takes the mesh budget
+plus 72 as precision.
+
+The normalized product determines the principal price.
+The [least fees](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDyadicMinimalFees.lean) use the powered original
+product and satisfy both local tests at the selected thresholds.
+The remaining conditions are
+
+1. `1 ≤ r ≤ v`, the rank fraction bound and `e ≥ 1`.
+2. Nonvanishing of the original product and the upper bound
+   for the Gram factor at the principal column limit.
+3. The [absolute budget](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDyadicAbsoluteBudget.lean) for every lift
+   factor with one common weighted sum of the computed fees.
+
+#### Read a repeated rational product as a power
+
+Suppose each factor with index below `m` equals the same
+rational code `y`. The [constant product identity](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteProducts/FactorOperations/RationalRepeatedProduct.lean)
+gives equality of the product code and the power code for
+`y^m` by the [finite product laws](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteProducts/FactorOperations/RationalProductLaws.lean). A shifted
+term `Syn.shift y` has the required value at every index.
+The identity also holds for `m = 0` and for unreduced bases.
+
+#### Use one absolute budget for a repeated lift factor
+
+If a formula depends only on the original parameter, the
+[constant index rule](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeConstantIndex.lean) gives the universal
+test from the formula itself. For positive count the test
+at index zero recovers the formula, including when the
+formula contains quantifiers.
+
+For a [repeated rational factor](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteProducts/FactorOperations/RationalRepeatedProduct.lean) the
+[scalar budget](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDyadicConstantBudget.lean) has the same absolute
+logarithm and the same weighted finite total at every
+index. It therefore suffices for the [full family of
+budgets](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDyadicAbsoluteBudget.lean). The converse requires a positive
+lift count. One must still prove the scalar inequality.
+
+#### Bound the effect of a mesh step on a rounded cube
+
+For `Z,B,m,k ≥ 1`, set `x = L/Z`. The [cubic estimate](Lean/IPRADerivations/Foundations/CubicQuotientBounds.lean)
+uses `x + 1/B ≤ d` to bound the change in the cube by
+`3d²/B`. Define `γ` as one plus the floor of
+`A(x + 1/B)³/(mk)`. Assuming `Ad² ≤ mW` and
+`Ax³ ≤ mk(β + 1)`, clearing denominators gives
+
+    kBγ ≤ kB(β + 2) + 3W.
+
+If `12s ≤ kB` and `64s ≤ W`, the weighted bound is
+`32sγ ≤ 32sβ + 9W`. The proof works with natural integer
+inequalities throughout.
+
+#### A harmonic bound with an endpoint allowance
+
+Write `S(t,F)` for the sum of `floor(F/j)` over `1 ≤ j ≤ t`. On a
+[doubling interval](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicDyadicSharp.lean) take `1 ≤ j ≤ K`.
+The identity
+
+    (K+j)(4K² − 3Kj + j²) − 4K³ = j(K−j)²
+
+gives a quadratic majorant for each summand. A cumulative
+cubic bound then gives `24 S(2K,F) ≤ 24 S(K,F) + 17F`.
+This holds for any integer mesh `F`, including inexact divisions.
+
+Put `L = S(Bb,F) ∸ S(B,F)` and let `d` be the [strict binary
+length](Lean/IPRADerivations/Foundations/StrictBinaryLength.lean) of `b`. Iterating the bound yields
+`24L ≤ 17dF`. For `B ≥ 24` the [endpoint estimate](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicDyadicEndpoint.lean)
+uses `d ≥ 1` to absorb one extra `F` and obtain
+`4(BL + F) ≤ 3dBF`. This includes `b = 0`.
+
+#### Ordinary RH from two rational factors at a common degree
+
+At each dominating generated point choose rank, dimension,
+degree `e`, power index and two nonzero rational codes `G,Y`.
+For `m` lifts the [pair construction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPairedFactors.lean) uses
+degree `em`, Gram factor `G^m` and lift factor `Y` at every
+index. The [repeated product formula](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteProducts/FactorOperations/RationalRepeatedProduct.lean) gives
+the original code `(GY)^m`. One [scalar comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDyadicConstantBudget.lean)
+supplies the full family of lift budgets.
+
+Theorem `factors_of_pairs` implies the [factor criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryNormFactors.lean).
+At the cutoff `rh_of_pairs_at_cutoff` derives `RHDerivable`
+from `pairNorms cutoff`. This premise remains open. The
+witnesses must meet the rank and degree conditions, and the
+Gram and scalar lift bounds must hold at the mesh recomputed
+from the new factors and degree.
+
+#### Bound the weighted cost of increasing the cubic allowance
+
+Let `β = floor(Tℓ/(Dmk))` be the [Hecke budget](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeBudget.lean),
+`W = arch(T,f,m,b)` and `γ` the [upper rounding](Lean/IPRADerivations/Foundations/CubicQuotientBounds.lean)
+of `Tfxb (L/Z + 1/B)³/(mk)`. Assume `D,T,m,k,Z ≥ 1`,
+`B ≥ 72`, `x ≤ m²`, `R ≤ 2k` and `384k ≤ W`. Under the
+scale identity `Dfxb L³ = ℓ Z³` and the cap
+`BL + Z ≤ dBZ` for the strict binary length `d` of `b`,
+the [weighted inequality](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeCubicMargin.lean) is
+
+    32(R + 4k) γ ≤ 32(R + 4k) β + 9W.
+
+The [harmonic endpoint estimate](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicDyadicEndpoint.lean) supplies
+a stronger cap for the harmonic numerator at this mesh.
+The remaining hypotheses must be checked at each application.
+
+#### Pay for the upper cubic quotient at the ordinary cutoff
+
+Assume both sources and take `x` at least the cutoff with
+places. For positive precision the [rank bounds](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeCofinalMargin.lean)
+give `1 ≤ k`, `R ≤ 2k` and `x ≤ m²`. The rank satisfies
+`k ≤ x⁶` and the base is at least `x¹²⁴`, giving `384Tk ≤ W`.
+
+With right modulus one, `B ≥ 72` and `T ≥ 1`, the
+[harmonic bound](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicDyadicEndpoint.lean) supplies the endpoint
+estimate in the [cubic comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeCubicMargin.lean).
+Thus replacing the principal quotient `β` by the upper
+quotient `γ` costs at most `9W/32` after weighting by `R + 4k`.
+
+#### Combine separate real and finite allowances
+
+For `k = 2n`, [combine the two estimates](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeSplitBudget.lean) in
+units of `W/64`. The real bound uses 109 units. Assuming
+`192(UF)P ≤ KcvW`, rounding a harmonic upper bound for
+nonzero `y` with `K ≥ 1` takes one more. The
+[weighted cubic gap](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeCofinalMargin.lean) uses the remaining
+18 units, giving the [absolute budget](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeAbsolutePrices.lean).
+
+The real estimate includes the correction `J`. The finite
+estimate uses the signed prime total and the allowance `Y`.
+Both estimates and the harmonic upper bound are hypotheses.
+
+#### Test volume and finite charges at the actual rank
+
+The [even rank identity](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeActualRank.lean) lets the
+[combined estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeSplitBudget.lean) use `k` throughout
+the hypotheses while the paired budget uses `n = k/2`.
+
+At the [ordinary query](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySplitEstimates.lean), the upper
+quotient includes `1/B` before cubing. The principal mesh
+still supplies the comparison prices. The supply guard
+yields the sources and cutoff needed for the
+[cubic gap](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeCofinalMargin.lean). With positive degree
+and dimension and a nonzero lift product, `volumeTest` at a
+signed price and `primeTest` suffice for the
+[paired lift bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPairedFactors.lean). The two tests, the
+Gram bound and the remaining witness conditions stay open.
 
 #### A prime product for the selected progression
 

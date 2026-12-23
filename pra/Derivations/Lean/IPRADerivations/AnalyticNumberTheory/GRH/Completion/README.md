@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,886 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,895 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -255,6 +255,47 @@ with [one weighted prime sum for all lift indices](TerminalDyadicAbsoluteBudget.
 For a nonzero product, the prescribed clearing, positive degree,
 scale and column count, and sufficient rounding allowance, the
 absolute budget at each lift suffices for the indexed price test.
+
+[Compute the least local fee](TerminalDyadicMinimalFees.lean).
+With a positive lift count and the selected threshold, this
+row satisfies the local test and is pointwise least for the
+fixed powered product. The weighted total still needs a bound.
+
+[Reduce the ordinary query to rational factors](OrdinaryQueryNormFactors.lean).
+Theorem `rh_of_factors_at_cutoff` assumes `factorNorms cutoff`.
+The width, copy count, precision and local fees are fixed by
+the construction. Witnesses must meet the rank and degree
+conditions, nonvanishing and the Gram and lift bounds.
+
+[Use a scalar budget for a repeated factor](TerminalDyadicConstantBudget.lean).
+The scalar comparison implies the absolute budget at each lift.
+For a positive lift count it is equivalent to the entire family.
+
+[Use two rational factors at common degree em](OrdinaryQueryPairedFactors.lean).
+Theorem `rh_of_pairs_at_cutoff` requires `pairNorms cutoff`.
+For `m` lifts use `G^m` and repeat `Y`. The Gram estimate and
+one scalar lift comparison still require proofs at the new mesh.
+
+[Bound the weighted change in the cubic Hecke budget](TerminalRateHeckeCubicMargin.lean).
+Given the scale identity, logarithm cap, size and positivity
+conditions, the weighted increase costs at most `9/32` of
+the archimedean allowance `W`.
+
+[Bound the cubic gap at the cutoff](TerminalRateHeckeCofinalMargin.lean).
+Both sources and the cutoff with places give `384Tk ≤ W`.
+With right modulus one, `B ≥ 72` and `T ≥ 1` the weighted
+increase from `β` to `γ` is at most `9W/32`.
+
+[Combine real and finite bounds](TerminalRateHeckeSplitBudget.lean).
+In units of `W/64` the real allowance uses 109, the harmonic
+rounding uses one and the weighted cubic gap uses 18.
+The two input bounds still need proofs.
+
+[Use the full even rank](TerminalRateHeckeActualRank.lean)
+in the [two ordinary tests](OrdinaryQuerySplitEstimates.lean).
+For a guarded query with positive degree and dimension and a
+nonzero lift product, the volume and prime estimates imply
+the paired lift bound. The Gram bound is separate.
 
 ## Conventions
 
