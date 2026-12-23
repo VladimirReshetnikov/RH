@@ -71,6 +71,7 @@ Back to the [proof guide](README.md).
 | [`FieldRectangleDecode`](Words/FieldRectangleDecode.lean) | Theorems `fieldDecode_rectangle` and `fieldRectangle_decode` give inverse maps between bounded field matrices and bounded prime-coordinate rectangles intertwining the dual companion actions. |
 | [`FieldCosetAdjustment`](Words/FieldCosetAdjustment.lean) | The adjusted basis LK and its inverse commute with the dual action. Theorem `adjusted_prefix` gives the first k blocks as X Kₖ, and `adjusted_leading` preserves the test for every input and depth. |
 | [`FieldCosetDecode`](Words/FieldCosetDecode.lean) | The decoded basis and inverse expand to inverse matrices by `coset_words_basis`. Theorem `coset_word_powers` reduces both power tests for any compatible coordinate lift of this basis to incidence at depth zero. |
+| [`FieldCosetLift`](Words/FieldCosetLift.lean) | Each coordinate lift of the decoded basis has a computed inverse reducing to the decoded inverse by `coset_lift_basis`. Theorem `coset_lift_intertwines` carries a commuting action to that inverse. |
 
 ## Orbits
 

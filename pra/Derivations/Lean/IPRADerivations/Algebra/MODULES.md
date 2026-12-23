@@ -1,6 +1,6 @@
 # `Algebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 204 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 205 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -49,6 +49,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`Algebra/FiniteFields/Words/FieldRectangleDecode`](FiniteFields/Words/FieldRectangleDecode.lean) | Finite fields | Theorems `fieldDecode_rectangle` and `fieldRectangle_decode` give inverse maps between bounded field matrices and bounded prime-coordinate rectangles intertwining the dual companion actions. |
 | [`Algebra/FiniteFields/Words/FieldCosetAdjustment`](FiniteFields/Words/FieldCosetAdjustment.lean) | Finite fields | The adjusted basis LK and its inverse commute with the dual action. Theorem `adjusted_prefix` gives the first k blocks as X Kₖ, and `adjusted_leading` preserves the test for every input and depth. |
 | [`Algebra/FiniteFields/Words/FieldCosetDecode`](FiniteFields/Words/FieldCosetDecode.lean) | Finite fields | The decoded basis and inverse expand to inverse matrices by `coset_words_basis`. Theorem `coset_word_powers` reduces both power tests for any compatible coordinate lift of this basis to incidence at depth zero. |
+| [`Algebra/FiniteFields/Words/FieldCosetLift`](FiniteFields/Words/FieldCosetLift.lean) | Finite fields | Each coordinate lift of the decoded basis has a computed inverse reducing to the decoded inverse by `coset_lift_basis`. Theorem `coset_lift_intertwines` carries a commuting action to that inverse. |
 | [`Algebra/FiniteAlgebra/ResidueScalarIteration`](FiniteAlgebra/ResidueScalarIteration.lean) | Residue vectors | For a fixed right factor, `residue_iter_add` adds iteration lengths for any multiplication table. For `M ≥ 1` and `j ≤ i`, `residue_iter_scale_split` moves a scale at step `j` to the end of `i` steps. |
 | [`Algebra/FiniteAlgebra/SignedResidueSum`](FiniteAlgebra/SignedResidueSum.lean) | Residue vectors | For `M ≥ 1`, `signed_scalar_vector` gives the same vector for equal signed values. If every term acts on one fixed vector, `signed_residue_sum` replaces the vector sum by the action of the signed sum. |
 | [`Algebra/FiniteAlgebra/ResidueFilteredSum`](FiniteAlgebra/ResidueFilteredSum.lean) | Residue vectors | For `M ≥ 1`, `sum_hits` sums a fixed vector once per nonzero test result. With weight `a`, `sum_hits_weighted` scales the vector by `a` times the number of hits. |

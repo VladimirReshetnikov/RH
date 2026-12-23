@@ -3573,6 +3573,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Algebra/FiniteFields/Words/FieldRectangleDecode`](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldRectangleDecode.lean) | Theorems `fieldDecode_rectangle` and `fieldRectangle_decode` give inverse maps between bounded field matrices and bounded prime-coordinate rectangles intertwining the dual companion actions. |
 | [`Algebra/FiniteFields/Words/FieldCosetAdjustment`](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldCosetAdjustment.lean) | The adjusted basis LK and its inverse commute with the dual action. Theorem `adjusted_prefix` gives the first k blocks as X Kₖ, and `adjusted_leading` preserves the test for every input and depth. |
 | [`Algebra/FiniteFields/Words/FieldCosetDecode`](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldCosetDecode.lean) | The decoded basis and inverse expand to inverse matrices by `coset_words_basis`. Theorem `coset_word_powers` reduces both power tests for any compatible coordinate lift of this basis to incidence at depth zero. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCongruenceGain`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCongruenceGain.lean) | If A vanishes modulo m and B and C agree modulo p, then `changeBase_mul_gain` proves AB = AC modulo mp. The ambient modulus may be any positive multiple of mp. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedBasisLift`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedBasisLift.lean) | For p ≥ 2 and a ≥ 1, `basisChange_lift` gives a computed inverse modulo p^a for each bounded matrix invertible modulo p. Theorem `changeBase_inverse` identifies the reduced inverse at any divisor at least two. |
+| [`Algebra/FiniteFields/Words/FieldCosetLift`](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldCosetLift.lean) | Each coordinate lift of the decoded basis has a computed inverse reducing to the decoded inverse by `coset_lift_basis`. Theorem `coset_lift_intertwines` carries a commuting action to that inverse. |
 | [`Algebra/FiniteAlgebra/ResidueVectorFubini`](Lean/IPRADerivations/Algebra/FiniteAlgebra/ResidueVectorFubini.lean) | At positive modulus, `fold_add` separates the sum of pointwise vector additions. Theorem `vector_fubini` interchanges the row and column sums of any finite array, including either empty dimension. |
 | [`Algebra/FiniteAlgebra/ResidueActionFold`](Lean/IPRADerivations/Algebra/FiniteAlgebra/ResidueActionFold.lean) | Theorem `iterateScale_fold` moves a fixed scalar and repeated right multiplication through a finite sum, even with different layouts. |
 | [`Algebra/FiniteFields/Words/FieldResponseGrid`](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldResponseGrid.lean) | The matrix index determines the input to a vector program. Theorem `responseGrid_at` reads one term at a matrix and degree. |
@@ -13169,6 +13172,23 @@ matrices](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldCosetDecode.lean)
 coordinate lift of the expanded basis satisfies the preceding power
 test identity at minimal depth. Establishing the integral action over
 the local ring remains a separate step.
+
+#### Lifting an invertible matrix to a power of the modulus
+
+Fix `p ≥ 2`, `a ≥ 1` and `Q = p^a`. Let `U` be a square matrix
+modulo `Q` with invertible reduction modulo `p`. Choose a lift `V` of
+the reduced inverse, so `W = UV` agrees with the identity modulo `p`.
+If `XU = 0` then `XW = 0`. Whenever `X` vanishes modulo `p^t` with
+`t < a`, [each dot product](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCongruenceGain.lean) in `XW` agrees with
+the corresponding one in `XI` modulo `p^(t+1)`. This gives the next
+digit of `X = 0`.
+
+The trivial left kernel gives a [computed inverse](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedBasisLift.lean)
+for `U`. In particular, for any [lift of the decoded basis](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldCosetLift.lean)
+the inverse reduces to the expansion of the decoded inverse. If the
+lift commutes with a specified action at modulus `Q`, its inverse
+commutes with the same action. Constructing a lift that respects
+the chosen coefficient action is a further step.
 
 #### Exchanging the two sums of a residue vector array
 
