@@ -1,6 +1,6 @@
 # `AnalyticNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 516 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 518 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -65,9 +65,11 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`AnalyticNumberTheory/ModularArithmetic/UnitActionInvariance`](ModularArithmetic/UnitActionInvariance.lean) | Residue classes | `invariant_power` propagates invariance of a table under multiplication by one unit to every power of that unit. |
 | [`AnalyticNumberTheory/ModularArithmetic/EvenPowerSupportCount`](ModularArithmetic/EvenPowerSupportCount.lean) | Residue classes | `large_count` identifies the supported count with the marked count in class one when the base reaches the threshold. `weighted_count_add` bounds the full weighted count including a column offset. |
 | [`AnalyticNumberTheory/ModularArithmetic/OddUnitExchange`](ModularArithmetic/OddUnitExchange.lean) | Residue classes | For a table invariant under `p²`, `odd_exchange` exchanges it with its pullback by `−p` under every negative odd power of `p`. |
+| [`AnalyticNumberTheory/ModularArithmetic/OppositeCodeSum`](ModularArithmetic/OppositeCodeSum.lean) | Residue classes | For a unit `p` modulo `D ≥ 1`, `opposite_sum` preserves the sum of any function of the row codes under multiplication of the labels by `−p`. |
 | [`AnalyticNumberTheory/ModularArithmetic/EvenPowerSupportExchange`](ModularArithmetic/EvenPowerSupportExchange.lean) | Residue classes | `supported_exchange` combines invariance of the support, the dyadic bit and the row data under `p²` to exchange the two restricted tables at every odd gap. |
 | [`AnalyticNumberTheory/ModularArithmetic/EvenPowerSupportCodes`](ModularArithmetic/EvenPowerSupportCodes.lean) | Residue classes | `supported_disjoint` rules out simultaneous nonzero codes in the two orientations. `supported_covers_dyadic` covers all dyadic marks in class one for positive row codes. |
 | [`AnalyticNumberTheory/ModularArithmetic/EvenPowerSupportChoice`](ModularArithmetic/EvenPowerSupportChoice.lean) | Residue classes | If the original row data are invariant under `−p`, `opposite_code_choice` identifies the opposite entry as zero or the original code at the current site. |
+| [`AnalyticNumberTheory/ModularArithmetic/EvenPowerSupportOpposite`](ModularArithmetic/EvenPowerSupportOpposite.lean) | Residue classes | Given an odd exponent with `p^e ≡ −1 mod q`, `opposite_at` commutes the pullback by `−p` with restriction to the even-power support at each site. |
 | [`AnalyticNumberTheory/ModularArithmetic/OppositeResidueLists`](ModularArithmetic/OppositeResidueLists.lean) | Residue classes | For `q ≥ 3` and a list in class `−1`, `opposite_labels` excludes class one at one endpoint and membership at the opposite endpoint. The list may repeat entries. |
 | [`AnalyticNumberTheory/ModularArithmetic/PrimitiveLog`](ModularArithmetic/PrimitiveLog.lean) | Arithmetic infrastructure | Invert the permutation of nonzero residues by primitive powers. |
 | [`AnalyticNumberTheory/ModularArithmetic/PrimitiveQuarter`](ModularArithmetic/PrimitiveQuarter.lean) | Arithmetic infrastructure | Compute a fourth root of unity at prime-power precision using the primitive Teichmüller lift. |

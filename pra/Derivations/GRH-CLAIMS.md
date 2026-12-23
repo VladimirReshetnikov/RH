@@ -3474,6 +3474,12 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullPrimeStageSize`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageSize.lean) | `residue_column_le` bounds the total number of higher columns. `price_bound` reduces the stage price bound to size conditions and an estimate for the adjusted cost. |
 | [`GRH/Completion/TerminalNullPrimeStageSource`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageSource.lean) | At an active small nonsplit prime, `cleared_loss` computes the exact scaled loss. `price_threshold` uses it to transfer the stage comparison to the original source threshold. |
 | [`GRH/Completion/TerminalNullPrimeStageSupport`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageSupport.lean) | For inert stages with marks restricted by a short power, `support_price` bounds the signed price from the size conditions, the repeated row cost and a bound on the remaining costs. |
+| [`Foundations/PermutationIncidenceBalance`](Lean/IPRADerivations/Foundations/PermutationIncidenceBalance.lean) | `pullback_sum` preserves a sum of functions of entries along a bounded map with a left inverse. `exchange_sum` uses the first permutation of a nonempty family. |
+| [`Foundations/PermutationIncidenceWeights`](Lean/IPRADerivations/Foundations/PermutationIncidenceWeights.lean) | If the function vanishes at zero, `weighted_constant` needs a constant weight only on the support. `balanced_shift` balances two equal masses after a common signed shift. |
+| [`AnalyticNumberTheory/ModularArithmetic/OppositeCodeSum`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/OppositeCodeSum.lean) | For a unit `p` modulo `D ≥ 1`, `opposite_sum` preserves the sum of any function of the row codes under multiplication of the labels by `−p`. |
+| [`AnalyticNumberTheory/ModularArithmetic/EvenPowerSupportOpposite`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/EvenPowerSupportOpposite.lean) | Given an odd exponent with `p^e ≡ −1 mod q`, `opposite_at` commutes the pullback by `−p` with restriction to the even-power support at each site. |
+| [`Foundations/WeightedFibers`](Lean/IPRADerivations/Foundations/WeightedFibers.lean) | `fiber_sum` sums weights on one fiber of a bounded map. `total_fibers` recovers the sum of all the weights, allowing repeated images and empty fibers. |
+| [`Analysis/RationalArithmetic/PrimeDivisibility/RatioFiberProducts`](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/RatioFiberProducts.lean) | For prime `p`, `grouped_product` adds the numerator exponents by summing weights over fibers. Each factor contributes the same denominator exponent, including empty fibers. |
 | [`GRH/Completion/TerminalNullChoicePrices`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoicePrices.lean) | Encode one pairing and h coordinate tests as a price list and compute its weight. |
 | [`GRH/Completion/TerminalNullChoiceTotal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceTotal.lean) | Show the scaled price blocks total the required deduction, including the unramified price case. |
 | [`GRH/Completion/TerminalNullChoiceCover`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceCover.lean) | Force a strict pairing or coordinate test on any underpaid edge once exempt edges have their ordinary charge. |
@@ -12440,6 +12446,41 @@ Finally, if the combined valuation `k` satisfies `L K ≤ k`, the
 When the gain also covers the omitted units, the [signed fee
 calculation](Lean/IPRADerivations/Foundations/SignedStackCredit.lean) retains their credit subject to the
 remaining cost inequality.
+
+#### Balancing opposite tables and grouping prime powers
+
+For a table `M` of length `Q` let `S(M) = Σ_{s<Q} f(M[s],x)`. If
+`U[s] = M[A[s]]` for a bounded map `A` with a left inverse, then
+[`pullback_sum`](Lean/IPRADerivations/Foundations/PermutationIncidenceBalance.lean) gives `S(U) = S(M)`. A nonempty
+family of permutations exchanging the tables supplies such a map.
+
+In particular, on the `Q = φ(D)` unit labels for `D ≥ 1` and
+`gcd(p,D) = 1`, the [opposite table](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/OppositeCodeSum.lean) defined by
+multiplication by `−p` has the same sum for arbitrary row codes. If
+`q ≥ 1` divides `D` and `q ∣ p^e+1` for odd `e`, this operation
+[commutes at each site](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/EvenPowerSupportOpposite.lean) with restriction to the
+even-power support of length `e`.
+
+Suppose `f(0,x) = 0` and `W[s] = w` wherever either table has a
+nonzero entry. For `T(M) = Σ_{s<Q} f(M[s],x) (W[s]+G)`,
+[`weighted_constant` and `balanced_shift`](Lean/IPRADerivations/Foundations/PermutationIncidenceWeights.lean) give
+
+```
+T(M) = (w+G) S(M)
+H S(U) + T(M) = H S(M) + T(U).
+```
+
+A different grouping applies to a product. Let `g(j) < N` for
+`j < J` and put `bᵢ = Σ_{j<J, g(j)=i} aⱼ`. [Summing over fibers](Lean/IPRADerivations/Foundations/WeightedFibers.lean)
+gives `Σ_{i<N} bᵢ = Σ_{j<J} aⱼ`. For prime `p` the
+[product identity](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/RatioFiberProducts.lean) holds for the rational codes.
+
+```
+∏_{i<N} ratio(p,K bᵢ,u) = ratio(p,K Σ_{j<J} aⱼ,N u).
+```
+
+An empty fiber contributes zero to the numerator exponent and `u`
+to the denominator exponent.
 
 #### One coordinate at one precision
 
