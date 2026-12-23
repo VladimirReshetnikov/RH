@@ -3484,6 +3484,15 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/UnitOrbitScore`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/UnitOrbitScore.lean) | `rep_spec` computes a site of minimum score in a modular unit orbit and an exponent reaching it. The score breaks ties in priority by site index. |
 | [`AnalyticNumberTheory/ModularArithmetic/UnitOrbitShift`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/UnitOrbitShift.lean) | `endpoint` closes the orbit after `φ(D)` steps. `shift_rep` preserves the selected site when the starting point advances by one unit action. |
 | [`AnalyticNumberTheory/ModularArithmetic/UnitOrbitMinimum`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/UnitOrbitMinimum.lean) | `least_zero` shows that any site of priority zero reached in the search makes the selected representative a site of priority zero with no larger index. |
+| [`Foundations/FiberMembers`](Lean/IPRADerivations/Foundations/FiberMembers.lean) | `member_spec` finds an input of nonzero weight in a fiber of nonzero total. `member_le` bounds each input weight by the total at its image. |
+| [`AnalyticNumberTheory/ModularArithmetic/UnitOrbitAddresses`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/UnitOrbitAddresses.lean) | `rep_power` preserves the chosen site under every power of a modular unit. `assign_fixed` gives an invariant table by reading data at the chosen sites. |
+| [`AnalyticNumberTheory/ModularArithmetic/UnitOrbitChoice`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/UnitOrbitChoice.lean) | `least_on_orbit` accepts a witness of priority zero at any exponent and gives the least such site index. `idempotent` shows that selecting again returns the same site. |
+| [`AnalyticNumberTheory/ModularArithmetic/UnitOrbitPeriod`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/UnitOrbitPeriod.lean) | For a unit `a` modulo `D ≥ 1`, `site_eq_self_iff` characterizes returns by divisibility by the order of `a`. `site_injective` separates the visits within one period. |
+| [`AnalyticNumberTheory/ModularArithmetic/OppositeRelativeOrder`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/OppositeRelativeOrder.lean) | For `q ∣ D` let `o` and `O` be the orders of `−p` modulo `q` and `D`. `relative_period` gives order `O/o` for `(−p)^o` modulo `D`. An odd exponent with `p^e ≡ −1 mod q` makes `o` odd. |
+| [`AnalyticNumberTheory/ModularArithmetic/EvenPowerSupportOrbit`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/EvenPowerSupportOrbit.lean) | If `q` and twice the dyadic width divide `D`, `marked_witness` uses the even power from the support search to reach a marked site in class one from any supported marked site. |
+| [`AnalyticNumberTheory/ModularArithmetic/MarkedOrbitChoice`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MarkedOrbitChoice.lean) | `chosen_shift` preserves the choice along the action of `−p`. If the orbit visits a marked site in class one, `choose_in_class` gives both properties at the chosen site. |
+| [`AnalyticNumberTheory/ModularArithmetic/MarkedOrbitFibers`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MarkedOrbitFibers.lean) | Count marked sites in class one by their chosen representative. `occupied` and `positive_at` characterize positive multiplicity by eligibility and a fixed point of the choice. |
+| [`AnalyticNumberTheory/ModularArithmetic/MarkedOrbitScales`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MarkedOrbitScales.lean) | `scale_product` collects the prime powers from all representative addresses. `marked_eq` preserves the marked count in class one when the search length is positive and every row code is nonzero. |
 | [`GRH/Completion/TerminalNullChoicePrices`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoicePrices.lean) | Encode one pairing and h coordinate tests as a price list and compute its weight. |
 | [`GRH/Completion/TerminalNullChoiceTotal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceTotal.lean) | Show the scaled price blocks total the required deduction, including the unramified price case. |
 | [`GRH/Completion/TerminalNullChoiceCover`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceCover.lean) | Force a strict pairing or coordinate test on any underpaid edge once exempt edges have their ordinary charge. |
@@ -12510,6 +12519,50 @@ Hence [`least_zero`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic
 `rep(s) ≤ tᵢ`. The representative minimizes the site index among
 eligible sites. The exponent witnessing its position can depend on
 the starting site.
+
+#### Counting marked sites by orbit
+
+Let `a` be a unit modulo `D ≥ 1` and `Q = φ(D)`. Multiplication by
+`a^i` sends the unit label at site `s < Q` to the label at `tᵢ`.
+The [return times](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/UnitOrbitPeriod.lean) are exactly the multiples of
+`ord_D(a)`, so the first period visits each site of the orbit once.
+The [representative](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/UnitOrbitAddresses.lean) satisfies `rep(tᵢ) = rep(s)`
+for every `i`. Thus a table read at these representatives is invariant.
+If any visit has priority zero, [the choice](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/UnitOrbitChoice.lean) is the
+least site index on the orbit with priority zero. Applying the choice
+again leaves the site fixed.
+
+Now take `a = −p` with `gcd(p,D) = 1` and `q ≥ 1` dividing `D`.
+Write `o = ord_q(−p)` and `O = ord_D(−p)`. Then `o ∣ O` and
+multiplication by `(−p)^o` has [period `O/o` modulo `D`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/OppositeRelativeOrder.lean).
+If `q ∣ p^(2j+1)+1`, then `o ∣ 2j+1`. Hence every power of two
+dividing `O` also divides `O/o`.
+
+Set `U = 2^(v₂(p+1))`. A label `x` is marked when `x mod (2U) ≥ U`.
+Give priority zero exactly to marked sites with `x ≡ 1 mod q`.
+Suppose `2U ∣ D` and the support search of length `e` finds
+`i < e` with `x p^(2i) ≡ 1 mod q` at a marked site. After `2i` steps
+the label is in class one and [retains its mark](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/EvenPowerSupportOrbit.lean).
+This witnesses priority zero, so its [chosen representative](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MarkedOrbitChoice.lean)
+is also marked and in class one.
+
+Let `bₜ` count the sites of priority zero with representative `t`.
+A [contributing input](Lean/IPRADerivations/Foundations/FiberMembers.lean) witnesses any nonzero count.
+Conversely, an eligible fixed point contributes itself. Thus
+[the occupied sites](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MarkedOrbitFibers.lean) are precisely the `t < Q`
+of priority zero with `rep(t) = t`.
+
+For prime `p`, let `M` be the total number of marked sites in class
+one. The [product over all addresses](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MarkedOrbitScales.lean) satisfies
+
+```
+∏_{t<Q} ratio(p,K bₜ,u) = ratio(p,K M,Q u).
+```
+
+Every address contributes `u` to the denominator exponent, even when
+`bₜ = 0`. This product uses only the unit condition and `D ≥ 1`
+besides primality. For `e ≥ 1` and positive row codes, restricting
+the marked rows to the even-power support preserves `M`.
 
 #### One coordinate at one precision
 
