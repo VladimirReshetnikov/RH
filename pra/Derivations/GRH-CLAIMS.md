@@ -3284,14 +3284,22 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/Polynomials/CompanionMatrices/RationalMonicResidueProduct`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicResidueProduct.lean) | Given an action with multiplier `X` on the power row and integral right input `H`, `product_of_power_action` evaluates the monic product remainder as `X` times the value of `H`. Reading column zero removes a separate integrality premise on the output. |
 | [`Analysis/Polynomials/CompanionMatrices/RationalAffineResidue`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalAffineResidue.lean) | At positive modulus `q`, `affine_holds` reads a stored entry of `G + AH` for integer rows and a represented scalar. In ascending degree order `affine_coefficient` gives the corresponding residue. `subtract_multiple_coefficient` uses `(q−1)d` for `−d`. |
 | [`Analysis/Polynomials/CompanionMatrices/RationalAffineValue`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalAffineValue.lean) | `affine_value` evaluates the affine combination of integral rows using a residue of its scalar. `add_value` handles addition, and `subtract_multiple_value` uses the weight `(q−1)d` for subtracting a natural multiple. |
+| [`Analysis/Polynomials/CompanionMatrices/RationalConstantValue`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalConstantValue.lean) | For `q,m ≥ 1` and an integral reading `a` of the scalar, `constant_row_value` evaluates the constant row at any point as `a` times the unit. The lemmas `natural_value`, `zero_value` and `one_value` specialize this formula. |
+| [`Analysis/Polynomials/CompanionMatrices/RationalIntegerRows`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalIntegerRows.lean) | Theorem `integer_constant` constructs integral rows for a scalar of denominator one. The rules `integer_affine_natural` and `integer_affine_negative` preserve integral rows under addition and subtraction of natural multiples. |
+| [`Analysis/Polynomials/CompanionMatrices/RationalAffineClosure`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalAffineClosure.lean) | For integral inputs, `integer_affine_of_holds` gives integral output rows from an integral residue reading of the embedded multiplier. The multiplier may have an unreduced rational code. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ActionOrbit`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ActionOrbit.lean) | For `m = φ(D)`, `action_orbit_at_of_lt` reads the companion coordinates from reduction column `j + m − 1 − b` whenever it is below `D`. Under `2m ≤ D`, `action_orbit_at` covers all `i,j,b < m`. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ActionResidueColumn`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ActionResidueColumn.lean) | For `q,D ≥ 1`, `2φ(D) ≤ D` and integral input rows, `reads_action_column` represents each column of the cyclotomic multiplication matrix by a weighted sum of shifted reduction columns. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicPowerAction`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicPowerAction.lean) | Assuming the reduction columns evaluate to the corresponding powers, `cyclotomic_power_action` gives the multiplier of the action for integral input. Under the same degree and coefficient bounds, `cyclotomic_product_value` makes evaluation multiplicative on remainders of two integral inputs. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/QuadraticProductRows`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/QuadraticProductRows.lean) | At positive conductor `D`, `product_shape` gives two scalar tables of height `φ(D)` for the quadratic product with relation `B² = −d`. `integer_product_rows` proves integrality of both tables from integrality of the inputs. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/QuadraticProductValue`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/QuadraticProductValue.lean) | Under the power readings, the coefficient bounds and `2φ(D) ≤ D`, `quadratic_product_values` gives both evaluated coefficients of the product in the basis `1, B` with `B² = −d`, for integral input rows. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/QuadraticEvaluation`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/QuadraticEvaluation.lean) | For integral pairs of coefficient rows and `B² = −δ e₀`, `quadratic_value_mul` shows that `quadraticValue` preserves the stored quadratic product under the power readings and the bound `2φ(D) ≤ D`. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/QuadraticAffineValue`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/QuadraticAffineValue.lean) | For integral pairs at arbitrary evaluation points, `quadratic_value_add` preserves componentwise addition at `q ≥ 1`. For `F ≥ 1`, `quadratic_value_affine` also preserves an affine combination given a residue of the scalar. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/QuadraticConstantValue`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/QuadraticConstantValue.lean) | For `q,m ≥ 1`, `quadratic_value_constant` evaluates a constant and a zero basis row as the residue of the constant times the unit, for arbitrary `W,B`. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/QuadraticValueMap`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/QuadraticValueMap.lean) | At a common modulus `q ≥ 2`, `coeff_map_row_value` maps the evaluation point and `coeff_map_quadratic_value` maps both points. Both identities keep the input rows unchanged. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/StandardOppositeValue`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/StandardOppositeValue.lean) | At positive prime power precision, `opposite_value_mul_of_powers` evaluates the stored product of integral pairs using the computed point and the lifted square root. It assumes the reduction column readings for that point, together with the dyadic and rootlessness hypotheses. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/StandardOppositeMatrixValue`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/StandardOppositeMatrixValue.lean) | For `p ≥ 2` and `k ≥ 1`, `opposite_block_value` reads each block of the lifted matrix applied to two packed rows as evaluation at the chosen cycle leader. Given the power readings and the prime, dyadic and rootlessness hypotheses, `opposite_block_mul_of_powers` preserves products of integral pairs in that block. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/StandardOppositeAffine`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/StandardOppositeAffine.lean) | For `p ≥ 2`, `k ≥ 1` and any valid block, `opposite_block_add` preserves the sum of two integral pairs. In `opposite_block_affine` the scalar acts by word multiplication with its remainder modulo `p^k`. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/StandardOppositeConstant`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/StandardOppositeConstant.lean) | For `p ≥ 2`, `k,D ≥ 1` and a block in range, `opposite_block_constant` returns `a mod p^k` given an integral reading `a` of the scalar. The values in `opposite_block_zero` and `opposite_block_one` are zero and one. |
 | [`GRH/Completion/CyclotomicProgramCyclotomicLevel`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/CyclotomicProgramCyclotomicLevel.lean) | **Checked (conditional).** A program for the cyclotomic polynomials and the integer division cofactor. `CyclotomicProgramCofactor`: `cofactorProgram`, the quotient of `X^(k+1) − 1` by a monic `F` from the Horner division, with integer rows when `F` is integer (`program_integer`) and the coefficients of the Gaussian cofactor (`program_match`, through the uniqueness of the quotient, `CyclotomicProgramQuotientUniqueness.quotient_entry_unique`); `CyclotomicProgramDivisorLevel.selected_level_at_monic_divisor` is the final level with the cofactor hypotheses removed. `CyclotomicProgramTable`: `cyclotomicRow n`, defined by course-of-values recursion as the quotient digits of `X^n − 1` by the product of `Φ_d` over the proper divisors `d` of `n` (`CyclotomicProgramDivisorProduct`, `CyclotomicProgramMonicLists.cyclotomicStep`), with the recursion equation (`cyclotomic_list_succ`), integer monic rows (`cyclotomic_row_integer`) and a table readback (`table_entry`). `CyclotomicProgramCyclotomicLevel.selected_level_at_cyclotomic_program`: the final level at the discriminant term of `cyclotomicRow q₁`. **Open:** that the division is exact for every `n ≤ q₁`, from which both remaining hypotheses follow: `deg Φ_{q₁} = φ(q₁)` (with `SumPhi.sum_phi_at`) and `Φ_{q₁} ∣ X^{q₁} − 1`. Exactness needs coprimality of the `Φ_d` over `ℚ[X]` or roots of unity, neither of which the tree has. |
 | [`GRH/Completion/CyclotomicExactLevel`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/CyclotomicExactLevel.lean) | **Checked (conditional).** The degree of the cyclotomic program without exactness, and the level from exactness alone. `CyclotomicExactDegree.cyclotomic_degree_phi`: `deg Φ_N = φ(N)` for every `N ≥ 1`, with no hypothesis: degrees are list lengths, which add under the product whether or not the division is exact (bounded strong induction with `SumPhi.sum_phi_at`). `CyclotomicExactRemainder.zero_remainder_of_factor`: a pointwise factorization `X^(k+1) − 1 = W·C` with `W` monic gives a zero remainder. `CyclotomicExactQuotient`: the cofactor of an exact division has the expected leading digits. `CyclotomicExactDivides`: `exactAt k`, the division of `X^(k+1) − 1` by `P_(k+1) = ∏_{d ∣ k+1, d ≤ k} Φ_d` is exact, and `cyclotomicExact N`, exactness for every `k < N`; `cyclotomic_divides` derives `Φ_(k+1) ∣ X^(k+1) − 1` from `exactAt k`. `CyclotomicExactLevel.selected_level_at_exact_cyclotomic`: the final level at the discriminant term of `cyclotomicRow q₁` with `cyclotomicExact q₁` as the only hypothesis beyond the public guards; `exact_at_of_factor` reduces `exactAt k` to any cofactor of `P_(k+1)` in `X^(k+1) − 1`. **Open:** `cyclotomicExact q₁`; only `m = 1` is proved. |
 | [`GRH/Completion/CyclotomicBinomialValue`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/CyclotomicBinomialValue.lean) | Evaluate monomials and X^m−1 independently of the prime-level construction. |
@@ -3636,6 +3644,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Algebra/FiniteSeries/ScalarPowerDelta`](Lean/IPRADerivations/Algebra/FiniteSeries/ScalarPowerDelta.lean) | Evaluate a weighted sum on a single slot. If `c(i) = a [i = j]` for `i < m` and `j < m`, `scalar_power_delta` gives `a W^j`. The identically zero case is `scalar_power_sum_zero`. |
 | [`Algebra/FiniteSeries/ScalarPowerCalculus`](Lean/IPRADerivations/Algebra/FiniteSeries/ScalarPowerCalculus.lean) | Add and scale scalar power sums. `scalar_power_sum_congr` replaces weights by congruent ones and `cancel_unit_scale` cancels a scalar with a modular inverse on normalized values. |
 | [`Algebra/FiniteSeries/ScalarPowerAffine`](Lean/IPRADerivations/Algebra/FiniteSeries/ScalarPowerAffine.lean) | For `q ≥ 1`, `scalar_power_affine` maps a pointwise congruence `hᵢ ≡ fᵢ + a gᵢ` to the same affine identity between finite power sums in a modular coefficient algebra. |
+| [`Algebra/FiniteSeries/ScalarPowerSupport`](Lean/IPRADerivations/Algebra/FiniteSeries/ScalarPowerSupport.lean) | For `q ≥ 1` and `j < m`, `scalar_power_delta_mod` evaluates a sum with coefficient `a` at `j` and zeros elsewhere modulo `q` as `a` times the `j`th power. |
+| [`Algebra/FiniteSeries/ScalarPowerMap`](Lean/IPRADerivations/Algebra/FiniteSeries/ScalarPowerMap.lean) | Given a coefficient homomorphism and the size bounds in both algebras, `coeff_map_scalar_power_sum` maps a power sum to the sum at the image of its point with the same natural coefficients. |
 | [`Algebra/FiniteSeries/QuadraticProduct`](Lean/IPRADerivations/Algebra/FiniteSeries/QuadraticProduct.lean) | For `B² = c · 1`, `coeff_quadratic_product_of_square` expands the product of `G + B H` and `K + B L` on arbitrary input vectors. In modular coefficients `coeff_quadratic_product` accepts the relation `B² + δ · 1 = 0`. |
 | [`Algebra/FiniteSeries/MonicQuadraticProduct`](Lean/IPRADerivations/Algebra/FiniteSeries/MonicQuadraticProduct.lean) | For a monic quotient, `monic_quadratic_product` uses `B² = −δ e₀` to obtain the constant part `GK − δ HL` and the coefficient of `B` equal to `GL + HK`. |
 | [`Algebra/FiniteSeries/PowerCombination`](Lean/IPRADerivations/Algebra/FiniteSeries/PowerCombination.lean) | Suppose testing column `j` against `W^i` gives `d W^j`. For any weights on these columns, `column_power_sum` gives `d` times the power sum of the weights. |
@@ -13728,6 +13738,68 @@ block `v` gives the product of the two individual blocks. The word
 multiplication uses modulus `p^k` and degree `ord_D(−p)`.
 Relating these integral pairs to specific source coefficients
 requires the corresponding representation and integrality proofs.
+
+#### Addition and scalar multiples in a selected block
+
+Write `P = (G,H)` and `Q = (K,L)` for integral pairs of length `m`.
+For `q ≥ 1` the [pair evaluation](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/QuadraticAffineValue.lean) at any `W,B`
+preserves componentwise addition. With `F ≥ 1` and a reading `a`
+of the embedded scalar `A` modulo `q`, applying the
+[affine row identity](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalAffineValue.lean) to each component gives
+`E(P + A Q) = E(P) + a E(Q)`. Neither point needs a root equation.
+
+Set `q = p^k` with `p ≥ 2` and `k ≥ 1`. For any selected block `v`
+in range and `m = φ(D)`, [`opposite_block_affine`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/StandardOppositeAffine.lean)
+uses [packed scalar multiplication](Lean/IPRADerivations/Algebra/FiniteSeries/PackedWordEvaluation.lean) to read the scalar
+as the constant word `a mod q`. The same block preserves addition.
+The [product law](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassBlockProduct.lean) has the additional prime,
+coprimality, dyadic and rootlessness hypotheses.
+
+#### Constant rows in a finite algebra
+
+For `q ≥ 1` and `j < m`, a [power sum](Lean/IPRADerivations/Algebra/FiniteSeries/ScalarPowerSupport.lean) with
+coefficients congruent to `a` at `j` and zero elsewhere modulo `q`
+evaluates to `a W^j`. In a [constant row](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalConstantValue.lean) of positive
+length, reversing the stored order places the scalar at exponent zero.
+An integral reading `a` of the scalar gives `a` times the unit at every
+point. The constant zero row evaluates to zero. For `q ≥ 2`, `F ≥ 1` and
+`R < q^F` the row for one evaluates to the unit.
+
+#### Constants in a selected block
+
+For `m,q ≥ 1`, pair a [constant row](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalConstantValue.lean) with the
+constant zero row. Given a reading `a` of the embedded scalar modulo
+`q`, the [quadratic evaluation](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/QuadraticConstantValue.lean) gives `a` times
+the unit for every choice of `W,B`.
+
+Set `q = p^k` and `m = φ(D)`. For `p ≥ 2` and `k,D ≥ 1`,
+each [block in range](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/StandardOppositeConstant.lean)
+returns the word `a mod p^k`. Thus every such block sends the constant
+pairs `(0,0)` and `(1,0)` to zero and one respectively.
+
+#### Transport through a coefficient homomorphism
+
+Given a coefficient homomorphism `φ`, [transport a power sum](Lean/IPRADerivations/Algebra/FiniteSeries/ScalarPowerMap.lean)
+by replacing `W` with `φ(W)` and retaining its natural coefficients.
+Each algebra must satisfy `q ≥ 2`, `F ≥ 1` and `R < q^F` for its own
+parameters. The two moduli may differ.
+
+For a common modulus the stored rows give identical scalar residues
+in both algebras. The [row and quadratic identities](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/QuadraticValueMap.lean)
+therefore hold for arbitrary stored rows. In the quadratic identity
+the target evaluates the same pair at `φ(W), φ(B)`.
+
+#### Integrality of affine outputs
+
+[Constant and affine tables](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalIntegerRows.lean) preserve denominator one.
+This includes the constant rows for zero and one and the operations
+`G + a H` and `G − a H` for natural `a` and integral rows `G,H`.
+
+The scalar reading in [quadratic affine evaluation](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/QuadraticAffineValue.lean)
+also suffices for [integrality of each output](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalAffineClosure.lean).
+It gives denominator one for the normalized multiplier. Replacing
+the multiplier by this normalization preserves every affine entry.
+The resulting rows can serve as integral inputs to further operations.
 
 #### Counting marked sites by orbit
 

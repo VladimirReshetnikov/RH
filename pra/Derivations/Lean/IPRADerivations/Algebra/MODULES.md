@@ -1,6 +1,6 @@
 # `Algebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 280 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 282 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -272,6 +272,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`Algebra/FiniteSeries/ScalarPowerDelta`](FiniteSeries/ScalarPowerDelta.lean) | Finite series | Evaluate a weighted sum on a single slot. If `c(i) = a [i = j]` for `i < m` and `j < m`, `scalar_power_delta` gives `a W^j`. The identically zero case is `scalar_power_sum_zero`. |
 | [`Algebra/FiniteSeries/ScalarPowerCalculus`](FiniteSeries/ScalarPowerCalculus.lean) | Finite series | Add and scale scalar power sums. `scalar_power_sum_congr` replaces weights by congruent ones and `cancel_unit_scale` cancels a scalar with a modular inverse on normalized values. |
 | [`Algebra/FiniteSeries/ScalarPowerAffine`](FiniteSeries/ScalarPowerAffine.lean) | Finite series | For `q ≥ 1`, `scalar_power_affine` maps a pointwise congruence `hᵢ ≡ fᵢ + a gᵢ` to the same affine identity between finite power sums in a modular coefficient algebra. |
+| [`Algebra/FiniteSeries/ScalarPowerSupport`](FiniteSeries/ScalarPowerSupport.lean) | Finite series | For `q ≥ 1` and `j < m`, `scalar_power_delta_mod` evaluates a sum with coefficient `a` at `j` and zeros elsewhere modulo `q` as `a` times the `j`th power. |
+| [`Algebra/FiniteSeries/ScalarPowerMap`](FiniteSeries/ScalarPowerMap.lean) | Finite series | Given a coefficient homomorphism and the size bounds in both algebras, `coeff_map_scalar_power_sum` maps a power sum to the sum at the image of its point with the same natural coefficients. |
 | [`Algebra/FiniteSeries/QuadraticProduct`](FiniteSeries/QuadraticProduct.lean) | Finite series | For `B² = c · 1`, `coeff_quadratic_product_of_square` expands the product of `G + B H` and `K + B L` on arbitrary input vectors. In modular coefficients `coeff_quadratic_product` accepts the relation `B² + δ · 1 = 0`. |
 | [`Algebra/FiniteSeries/MonicQuadraticProduct`](FiniteSeries/MonicQuadraticProduct.lean) | Finite series | For a monic quotient, `monic_quadratic_product` uses `B² = −δ e₀` to obtain the constant part `GK − δ HL` and the coefficient of `B` equal to `GL + HK`. |
 | [`Algebra/FiniteSeries/PowerCombination`](FiniteSeries/PowerCombination.lean) | Finite series | Suppose testing column `j` against `W^i` gives `d W^j`. For any weights on these columns, `column_power_sum` gives `d` times the power sum of the weights. |
