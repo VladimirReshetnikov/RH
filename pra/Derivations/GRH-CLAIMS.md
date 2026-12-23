@@ -3480,6 +3480,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/EvenPowerSupportOpposite`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/EvenPowerSupportOpposite.lean) | Given an odd exponent with `p^e ≡ −1 mod q`, `opposite_at` commutes the pullback by `−p` with restriction to the even-power support at each site. |
 | [`Foundations/WeightedFibers`](Lean/IPRADerivations/Foundations/WeightedFibers.lean) | `fiber_sum` sums weights on one fiber of a bounded map. `total_fibers` recovers the sum of all the weights, allowing repeated images and empty fibers. |
 | [`Analysis/RationalArithmetic/PrimeDivisibility/RatioFiberProducts`](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/RatioFiberProducts.lean) | For prime `p`, `grouped_product` adds the numerator exponents by summing weights over fibers. Each factor contributes the same denominator exponent, including empty fibers. |
+| [`Foundations/PeriodicMinimum`](Lean/IPRADerivations/Foundations/PeriodicMinimum.lean) | If the final value repeats the initial one at a positive endpoint, `attained_lt` finds a minimizer before that endpoint. `cyclic_shift` preserves the minimum under a one-step rotation. |
+| [`AnalyticNumberTheory/ModularArithmetic/UnitOrbitScore`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/UnitOrbitScore.lean) | `rep_spec` computes a site of minimum score in a modular unit orbit and an exponent reaching it. The score breaks ties in priority by site index. |
+| [`AnalyticNumberTheory/ModularArithmetic/UnitOrbitShift`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/UnitOrbitShift.lean) | `endpoint` closes the orbit after `φ(D)` steps. `shift_rep` preserves the selected site when the starting point advances by one unit action. |
+| [`AnalyticNumberTheory/ModularArithmetic/UnitOrbitMinimum`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/UnitOrbitMinimum.lean) | `least_zero` shows that any site of priority zero reached in the search makes the selected representative a site of priority zero with no larger index. |
 | [`GRH/Completion/TerminalNullChoicePrices`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoicePrices.lean) | Encode one pairing and h coordinate tests as a price list and compute its weight. |
 | [`GRH/Completion/TerminalNullChoiceTotal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceTotal.lean) | Show the scaled price blocks total the required deduction, including the unramified price case. |
 | [`GRH/Completion/TerminalNullChoiceCover`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceCover.lean) | Force a strict pairing or coordinate test on any underpaid edge once exempt edges have their ordinary charge. |
@@ -12481,6 +12485,31 @@ gives `Σ_{i<N} bᵢ = Σ_{j<J} aⱼ`. For prime `p` the
 
 An empty fiber contributes zero to the numerator exponent and `u`
 to the denominator exponent.
+
+#### Choosing a representative of a unit orbit
+
+Take `D ≥ 1`, `gcd(a,D) = 1` and `Q = φ(D)`. Starting at site `s < Q`,
+let `tⱼ` be the index of the unit label obtained by multiplying its
+label by `a^j` modulo `D`. For a natural priority `f(t,x)`, use the
+[score and representative](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/UnitOrbitScore.lean)
+
+```
+C(t) = t + Q f(t,x)
+B(s) = min_{0≤j≤Q} C(tⱼ)
+rep(s) = B(s) mod Q.
+```
+
+The remainder recovers the selected site since `tⱼ < Q`. Euler's
+theorem makes `t_Q = t₀`. The [periodic minimum](Lean/IPRADerivations/Foundations/PeriodicMinimum.lean)
+is attained before the repeated endpoint and is unchanged by rotating
+the scores. Thus [`shift_rep`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/UnitOrbitShift.lean) gives
+`rep(t₁) = rep(s)` even when several powers visit the minimizing site.
+
+If `f(tᵢ,x) = 0` at any `i ≤ Q`, the score of that site is below `Q`.
+Hence [`least_zero`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/UnitOrbitMinimum.lean) gives `f(rep(s),x) = 0` and
+`rep(s) ≤ tᵢ`. The representative minimizes the site index among
+eligible sites. The exponent witnessing its position can depend on
+the starting site.
 
 #### One coordinate at one precision
 

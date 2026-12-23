@@ -1,6 +1,6 @@
 # `AnalyticNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 518 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 521 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -63,6 +63,9 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`AnalyticNumberTheory/ModularArithmetic/EvenPowerSupportAction`](ModularArithmetic/EvenPowerSupportAction.lean) | Residue classes | Given an odd power congruent to `−1`, `action` preserves support under negative odd powers. `excludes_minus` excludes the class of `−1` for `q > 2`. |
 | [`AnalyticNumberTheory/ModularArithmetic/EvenPowerSupportTable`](ModularArithmetic/EvenPowerSupportTable.lean) | Residue classes | Keep the original row codes where the support bit is one. `marked_preserved` retains the marked count in class one for any positive search length. |
 | [`AnalyticNumberTheory/ModularArithmetic/UnitActionInvariance`](ModularArithmetic/UnitActionInvariance.lean) | Residue classes | `invariant_power` propagates invariance of a table under multiplication by one unit to every power of that unit. |
+| [`AnalyticNumberTheory/ModularArithmetic/UnitOrbitScore`](ModularArithmetic/UnitOrbitScore.lean) | Residue classes | `rep_spec` computes a site of minimum score in a modular unit orbit and an exponent reaching it. The score breaks ties in priority by site index. |
+| [`AnalyticNumberTheory/ModularArithmetic/UnitOrbitShift`](ModularArithmetic/UnitOrbitShift.lean) | Residue classes | `endpoint` closes the orbit after `φ(D)` steps. `shift_rep` preserves the selected site when the starting point advances by one unit action. |
+| [`AnalyticNumberTheory/ModularArithmetic/UnitOrbitMinimum`](ModularArithmetic/UnitOrbitMinimum.lean) | Residue classes | `least_zero` shows that any site of priority zero reached in the search makes the selected representative a site of priority zero with no larger index. |
 | [`AnalyticNumberTheory/ModularArithmetic/EvenPowerSupportCount`](ModularArithmetic/EvenPowerSupportCount.lean) | Residue classes | `large_count` identifies the supported count with the marked count in class one when the base reaches the threshold. `weighted_count_add` bounds the full weighted count including a column offset. |
 | [`AnalyticNumberTheory/ModularArithmetic/OddUnitExchange`](ModularArithmetic/OddUnitExchange.lean) | Residue classes | For a table invariant under `p²`, `odd_exchange` exchanges it with its pullback by `−p` under every negative odd power of `p`. |
 | [`AnalyticNumberTheory/ModularArithmetic/OppositeCodeSum`](ModularArithmetic/OppositeCodeSum.lean) | Residue classes | For a unit `p` modulo `D ≥ 1`, `opposite_sum` preserves the sum of any function of the row codes under multiplication of the labels by `−p`. |
