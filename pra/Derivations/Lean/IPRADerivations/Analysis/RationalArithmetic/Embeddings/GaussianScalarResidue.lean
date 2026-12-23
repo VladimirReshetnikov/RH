@@ -1,10 +1,8 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborNumerator
-import IPRADerivations.Analysis.Polynomials.Division.GaussianRationalSyntheticCoefficientValues
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNumeratorReading
 
-/-! Arithmetic for a split trace test with a common denominator.
-The unsigned residue of an integer x is x⁺ + (D−1)x⁻. This permits
-the split-coordinate forms and their rearrangement to use natural
-finite sums, even when the underlying coefficients are negative. -/
+/-! Read a Gaussian rational with a common denominator, add readings and
+multiply by an integer. The natural representative of the signed integer
+x modulo D is x⁺ + (D−1)x⁻. It need not lie below D. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 380000
@@ -13,8 +11,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborScalar
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open RationalIntegerNormalization (normalize normalize_integer normalize_preserves_value)
-open RationalGaussianEmbedding (embed native embed_congr embed_canonical embed_from_representation)
+open RationalIntegerNormalization (normalize_integer normalize_preserves_value)
+open RationalGaussianEmbedding (native embed_congr embed_canonical embed_from_representation)
 open GaussianTranslatedNonconstant (recode recode_eq)
 open GaussianRationalHorner (qmul qadd qzero represents represents_congr canonical canonical_unique
   qmul_canonical qadd_canonical ofGaussian_canonical qmul_represents qadd_represents zero_represents)
@@ -22,20 +20,32 @@ open GaussianRationalSyntheticCoefficientValues (qmul_recode_left qmul_recode_ri
   qadd_recode_left qadd_recode_right)
 open GaussianRootAlgebra (equal_of_values equal_refl re_add im_add re_mul im_mul re_zero im_zero)
 open ComplexLogarithmRemainder (eval_re_code eval_im_code)
+open SourceCoefficientReductionSignedScalar (signed signed_canonical)
+open SourceCoefficientReductionIntegerReading (integerPos integerNeg subst_integerPos subst_integerNeg
+  integer_parts_of_reading)
 open SpreadNeighborNumerator (reads)
 open SpreadNeighborIntegral (integer)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def plus (x : PTm n) := fstT (fstT (fstT (recode x)))
-def minus (x : PTm n) := sndT (fstT (fstT (recode x)))
+def plus (x : PTm n) := integerPos x
+def minus (x : PTm n) := integerNeg x
 def residue (x D : PTm n) := plus x + pred D*minus x
 
-ipra_subst plus
-ipra_subst minus
+ipra_subst plus [subst_integerPos]
+ipra_subst minus [subst_integerNeg]
 ipra_subst residue [subst_plus,subst_minus]
 
 variable {q x a b c d D r s : PTm n}
+
+theorem parts_of_reading (e : Γ ⊢[PRAAx] recode q ≐ signed a b) :
+    Γ ⊢[PRAAx] (plus q ≐ monus a b) ⋏ (minus q ≐ monus b a) :=
+  integer_parts_of_reading q a b e
+
+theorem nat_residue (a D : PTm n) : Γ ⊢[PRAAx] residue (signed a zero) D ≐ a := by
+  have parts := parts_of_reading (recode_eq (Γ := Γ) _ (signed_canonical a zero))
+  unfold residue
+  ipra_rw* [parts.andE₁,parts.andE₂,monus_zero,zero_monus,mul_zero,add_zero]
 
 theorem scalar (hD : Γ ⊢[PRAAx] le one D) (h : Γ ⊢[PRAAx] reads q D a b r) :
     Γ ⊢[PRAAx] represents (recode q) (native ⟨a,b⟩) D :=
@@ -96,6 +106,7 @@ theorem product (hD : Γ ⊢[PRAAx] le one D) (h : Γ ⊢[PRAAx] reads q D a b r
     ZT.toZ_ofNat,IPRA.Q.mk_zero,map_zero] <;> simp [ZT.toZ]
   ring
 
+#print axioms nat_residue
 #print axioms product
 #print axioms add
 #print axioms zero_read

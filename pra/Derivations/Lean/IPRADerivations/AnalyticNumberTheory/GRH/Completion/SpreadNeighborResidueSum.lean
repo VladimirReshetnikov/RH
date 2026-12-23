@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborScalar
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianScalarResidue
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborDualChart
 import IPRADerivations.Core.InductTactics
 

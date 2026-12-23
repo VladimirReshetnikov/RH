@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborIntegralResidue
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborIntegralProduct
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianIntegralResidue
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborLinear
 
 /-! The kernel of a residue row is closed under right multiplication

@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianIntegerReading
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborIntegral
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.ModArith
 
 /-! Integer reading of a rational coordinate with known denominator.
 The two numerator parts need not be reduced. It suffices to give a
@@ -7,6 +7,19 @@ residue for their signed difference and prove that residue vanishes. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 430000
+
+namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborIntegral
+
+open_ipra
+
+variable {n : ℕ}
+
+/-- The signed integer reading on canonical Gaussian scalar codes. -/
+def integer (q : PTm n) := SourceCoefficientReductionIntegerReading.integral q
+
+ipra_subst integer [SourceCoefficientReductionIntegerReading.subst_integral]
+
+end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborIntegral
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborNumerator
 

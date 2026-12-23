@@ -1,9 +1,8 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborBoxTrace
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianIntegralResidue
 
-/-! Follow an integral Gaussian scalar by its natural residue
-and an L¹ bound for its reduced signed parts. This provides a
-uniform modulus for a whole centered box, without enumerating
-its columns to choose that modulus. -/
+/-! Track a natural residue and an upper bound on the sum of the reduced
+positive and negative parts of a signed Gaussian integer. Both bounds
+propagate through products and finite sums. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 170000
@@ -19,7 +18,7 @@ open GaussianRationalSyntheticDivision (qadd_congr qmul_congr)
 open GaussianTranslatedNonconstant (recode recode_eq recode_congr)
 open GaussianRationalFiniteSum (sum subst_sum)
 open SourceCoefficientReductionSignedScalar (signed signed_zero signed_add signed_mul
-  signed_canonical recode_code)
+  signed_canonical)
 open SpreadNeighborScalar (plus minus subst_plus subst_minus)
 open SpreadNeighborIntegralResidue (holds subst_holds read add multiply)
 
@@ -37,10 +36,9 @@ variable {q x a b D r s A B : PTm n}
 
 theorem from_pair (e : Γ ⊢[PRAAx] recode q ≐ signed a b) :
     Γ ⊢[PRAAx] le (magnitude q) (a+b) := by
-  have u : Γ ⊢[PRAAx] fstT (fstT (recode q)) ≐ pairT (monus a b) (monus b a) :=
-    (congrFst ((congrFst e).eqTrans ((fst_pair _ _).eqTrans (recode_code _)))).eqTrans (fst_pair _ _)
-  unfold magnitude plus minus
-  ipra_rw* [u,fst_pair,snd_pair]
+  have u := SpreadNeighborScalar.parts_of_reading e
+  unfold magnitude
+  ipra_rw [u.andE₁,u.andE₂]
   ipra_le sl (Common.monus_le_self a b) + sl (Common.monus_le_self b a)
 
 theorem plus_rule (hd : Γ ⊢[PRAAx] le one D)

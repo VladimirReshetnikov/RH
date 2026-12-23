@@ -13,17 +13,13 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborCoefficientCoun
 open_ipra
 open LeanProofs.IPRA.Analysis
 
-open GaussianRationalHorner (qmul subst_qmul)
-open GaussianRationalSyntheticDivision (qmul_congr)
+open GaussianRationalHorner (subst_qmul)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open SourceCoefficientReductionSignedScalar (signed signed_congr_parts subst_signed)
-open SpreadNeighborSeries.Family.Regular (Structure forms targets)
-open SpreadNeighborSquareShell (trace subst_trace value subst_value shell subst_shell)
-open SpreadNeighborTraceFamily (Family)
-open SpreadNeighborRankWeights (Program)
-open SpreadMatrixTrace (same subst_same)
+open SourceCoefficientReductionSignedScalar (signed subst_signed)
+open SpreadNeighborSquareShell (subst_trace subst_value subst_shell)
+open SpreadMatrixTrace (subst_same)
 open SpreadNeighborObservation
-open SpreadNeighborObservation.Basis (traces functional traceMatrix subst_traceMatrix traceTargets)
+open SpreadNeighborObservation.Basis (subst_traceMatrix)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 open SpreadNeighborOrdinaryBlock (block block00 block01 block10 block11)
@@ -58,10 +54,9 @@ theorem block_det : Γ ⊢[PRAAx] scalarDet (block : PTm n) two ≐ signed (num 
 theorem read_det {M N D : PTm n} (h : Γ ⊢[PRAAx] scalarDet M N ≐ signed D zero) :
     Γ ⊢[PRAAx] discriminantOf M N ≐ D := by
   have v := (recode_eq _ (scalar_det_canonical _ _)).eqTrans h
-  unfold discriminantOf SpreadNeighborScalar.plus SpreadNeighborScalar.minus
-  dsimp only
-  ipra_rw [v]
-  exact Basis.read_numerator _
+  have parts := SpreadNeighborScalar.parts_of_reading v
+  dsimp only [discriminantOf]
+  ipra_rw* [parts.andE₁,parts.andE₂,monus_zero,zero_monus]
 
 theorem binary_disc (S : PTm 1) (X : PTm 2) (x : PTm n) :
     Γ ⊢[PRAAx] inst1 (binary S X).measured.discriminant x ≐ num 9239 := by

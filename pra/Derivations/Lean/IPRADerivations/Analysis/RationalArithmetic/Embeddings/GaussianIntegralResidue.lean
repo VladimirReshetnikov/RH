@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborIntegralProduct
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianScalarResidue
 
 /-! Reduce signed integer sums and products of Gaussian codes
 modulo a positive integer without assuming reduced input codes. -/
@@ -17,10 +17,10 @@ open GaussianRationalSyntheticDivision (qadd_congr qmul_congr)
 open GaussianRationalFiniteSum (sum subst_sum)
 open GaussianTranslatedNonconstant (recode recode_eq)
 open SourceCoefficientReductionSignedScalar (signed signed_zero signed_add signed_mul
-  signed_canonical recode_code)
+  signed_canonical)
 open SpreadNeighborIntegral (integer subst_integer)
 open SpreadNeighborNumerator (integer_of_signed)
-open SpreadNeighborScalar (plus minus residue subst_residue)
+open SpreadNeighborScalar (plus minus residue subst_residue parts_of_reading)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -35,14 +35,21 @@ theorem read (hD : Γ ⊢[PRAAx] le one D) (e : Γ ⊢[PRAAx] recode q ≐ signe
     Γ ⊢[PRAAx] holds q D (a + pred D*b) := by
   refine .andI (integer_of_signed e) ?_
   have pos := Common.pos_of_one_le hD
-  have parts : Γ ⊢[PRAAx] fstT (fstT (recode q)) ≐ pairT (monus a b) (monus b a) :=
-    (congrFst ((congrFst e).eqTrans ((fst_pair _ _).eqTrans (recode_code _)))).eqTrans (fst_pair _ _)
-  unfold residue plus minus
-  ipra_rw* [parts,fst_pair,snd_pair]
+  have parts := parts_of_reading e
+  unfold residue
+  ipra_rw [parts.andE₁,parts.andE₂]
   refine (rem_add_mul' (q := b) pos).eqSymm.eqTrans ((congrAp2 remF ?_ (.eqRefl _)).eqTrans
     (rem_add_mul' (q := monus b a) pos))
   ipra_rw [pos,pred_succ]
   ipra_lc natEq (monus_max (Γ := Γ) a b)
+
+theorem recoded (h : Γ ⊢[PRAAx] holds q D r) : Γ ⊢[PRAAx] holds (recode q) D r := by
+  have e := recode_eq (Γ := Γ) (recode q) (GaussianTranslatedNonconstant.recode_canonical q)
+  refine .andI (SourceCoefficientReductionIntegerReading.integral_of_recode e.eqSymm h.andE₁) ?_
+  unfold residue plus minus SourceCoefficientReductionIntegerReading.integerPos
+    SourceCoefficientReductionIntegerReading.integerNeg
+  ipra_rw* [e]
+  exact h.andE₂
 
 theorem add (hD : Γ ⊢[PRAAx] le one D)
     (h : Γ ⊢[PRAAx] holds q D r) (g : Γ ⊢[PRAAx] holds x D s) :
@@ -83,6 +90,7 @@ theorem total (T R : PTm 2) (N x z D : PTm n) (hd : Γ ⊢[PRAAx] le one D)
     ipra_rw [GaussianRationalFiniteSum.sum_succ,sum_succ'] using [subst_holds]
     exact add hd ih (h.allOpen.wk2.impE hj)
 
+#print axioms recoded
 #print axioms multiply
 #print axioms total
 

@@ -11,15 +11,12 @@ open_ipra exports
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {p q i j k x y : PTm n}
 
-open Totient (phi)
-open SpreadNeighborLinear (contract contract_at summand summand_at)
-open SpreadNeighborMatrix (transpose transpose_at)
-open SpreadNeighborIntegralBasis (Basis shape data subst_data)
-open SpreadNeighborTraceTable (gram address subst_address)
-open SpreadNeighborTraceProducts (agrees row subst_agrees)
+open SpreadNeighborIntegralBasis (Basis data subst_data)
+open SpreadNeighborTraceTable (gram subst_address)
+open SpreadNeighborTraceProducts (agrees subst_agrees)
 open SpreadNeighborIntegralResidue (holds subst_holds)
 
-open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_one sel_zero)
+open LeanProofs.IPRA.Foundations.GuardedTotalization (sel_one)
 open SpreadNeighborPadding (flag_off)
 variable (R M : PTm 1) (B C : Basis) (U V W Z : PTm 2)
 variable {r a b m f t : PTm n}
@@ -27,7 +24,7 @@ variable {r a b m f t : PTm n}
 open LeanProofs.IPRA.Analysis
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalHorner (qzero)
-open GaussianTranslatedNonconstant (recode recode_eq recode_canonical)
+open GaussianTranslatedNonconstant (recode)
 open SourceCoefficientReductionSignedScalar (signed signed_zero subst_signed)
 open SpreadNeighborAssembledForm (append subst_append)
 open SpreadNeighborDiscriminantMatrix (scale scales scale_at subst_scale)
@@ -40,12 +37,8 @@ def enlarged (T K c m N : PTm n) :=
   append (scale (signed c zero) T m) K (reciprocal c) m N
 ipra_subst enlarged [subst_append,subst_scale,subst_signed,subst_reciprocal]
 
-theorem recoded (h : Γ ⊢[PRAAx] holds x D r) : Γ ⊢[PRAAx] holds (recode x) D r := by
-  unfold holds SpreadNeighborIntegral.integer SpreadNeighborScalar.residue SpreadNeighborScalar.plus
-    SpreadNeighborScalar.minus
-  dsimp only
-  ipra_rw [recode_eq _ (recode_canonical _)] using [subst_signed]
-  exact h
+theorem recoded (h : Γ ⊢[PRAAx] holds x D r) : Γ ⊢[PRAAx] holds (recode x) D r :=
+  SpreadNeighborIntegralResidue.recoded h
 
 theorem null (hd : Γ ⊢[PRAAx] le one D) : Γ ⊢[PRAAx] holds qzero D zero := by
   apply reads hd (a := zero) (b := zero)

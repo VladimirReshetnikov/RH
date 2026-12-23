@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborBoxLinear
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborResidueRecovery
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianResidueRecovery
 
 /-! A natural quadratic residue for the full Hermitian
 pairing on the centered box. Its magnitude bound reads the

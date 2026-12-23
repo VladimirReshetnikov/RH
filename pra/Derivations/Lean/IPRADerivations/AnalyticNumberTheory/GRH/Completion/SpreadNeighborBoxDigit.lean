@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborBoundedResidue
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborBoxTrace
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianBoundedResidue
 
 /-! The natural residue of a centered coordinate, valid at every
 positive modulus. Its bound R also applies to the adjoint row. -/
@@ -11,11 +12,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborBox
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit)
-open GaussianTranslatedNonconstant (recode recode_eq)
+open GaussianTranslatedNonconstant (recode_eq)
 open GaussianPolynomialDeterminantTerms (cell)
 open GaussianRationalConjugation (point_congr point_embed)
-open SourceCoefficientReductionSignedScalar (signed signed_canonical recode_code)
-open SpreadNeighborScalar (plus minus)
+open SourceCoefficientReductionSignedScalar (signed_canonical)
 open SpreadNeighborIntegralResidue (read)
 open SpreadOrthogonalProjector (adjoint adjoint_at)
 
@@ -44,10 +44,9 @@ theorem extent (R w i : PTm n) :
   have h : Γ ⊢[PRAAx] lt a (base R) := (div_mod_at (Common.pos_of_one_le
     (Common.one_le_succ (two*R)))).andE₂
   have e := recode_eq (Γ := Γ) _ (signed_canonical a R)
-  have u : Γ ⊢[PRAAx] fstT (fstT (recode (edge R w i))) ≐ pairT (monus a R) (monus R a) :=
-    (congrFst ((congrFst e).eqTrans ((fst_pair _ _).eqTrans (recode_code _)))).eqTrans (fst_pair _ _)
-  unfold magnitude plus minus
-  ipra_rw* [u,fst_pair,snd_pair]
+  have u := SpreadNeighborScalar.parts_of_reading (q := edge R w i) (a := a) (b := R) e
+  unfold magnitude
+  ipra_rw [u.andE₁,u.andE₂]
   exact span (Common.le_of_lt_succ h)
 
 theorem scalar_digit (R w i : PTm n) (hd : Γ ⊢[PRAAx] le one D) :

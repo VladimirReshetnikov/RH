@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborIntegralResidue
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborIntegralProduct
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianIntegralResidue
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceTable
 
 /-! Lift the trace agreement on pairs of basis vectors to the
@@ -14,7 +15,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianRationalSyntheticDivision (qmul_congr qadd_congr qzero_add)
+open GaussianRationalSyntheticDivision (qadd_congr qzero_add)
 open GaussianRationalSyntheticCoefficientValues (qmul_recode_right)
 open GaussianTranslatedNonconstant (recode)
 open GaussianRationalConjugation (point point_add point_zero point_canonical point_embed point_congr)

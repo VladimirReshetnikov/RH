@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborScalar
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborIntegral
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianScalarResidue
 import IPRADerivations.Analysis.Polynomials.Horner.GaussianReciprocalHorner
 
 /-! Read the signed parts of a rational coordinate by clearing its

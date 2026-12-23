@@ -14,7 +14,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborInverseBound
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalRightMapRank (subst_rightMap)
 open GaussianRationalRightMapComposition (left_inverse_map_at)
 open GaussianTranslatedNonconstant (recode recode_eq recode_canonical)
 open GaussianPolynomialDeterminantTerms (subst_cell)
@@ -30,12 +29,9 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 variable {X Y N S T H U L C I : PTm n}
 
 theorem fixed {q r : PTm n} (e : Γ ⊢[PRAAx] r ≐ recode q) (h : Γ ⊢[PRAAx] integer q) :
-    Γ ⊢[PRAAx] integer r := by
-  have v := recode_eq (Γ := Γ) (recode q) (recode_canonical q)
-  ipra_rw [e] using [subst_integer]
-  dsimp only [integer]
-  ipra_rw* [v] using [SourceCoefficientReductionSignedScalar.subst_signed]
-  exact h
+    Γ ⊢[PRAAx] integer r :=
+  SourceCoefficientReductionIntegerReading.integral_of_recode
+    ((GaussianTranslatedNonconstant.recode_congr e).eqTrans (recode_eq _ (recode_canonical q))).eqSymm h
 
 theorem normalized (h : Γ ⊢[PRAAx] inverse X Y N) (g : Γ ⊢[PRAAx] integral Y N) :
     Γ ⊢[PRAAx] integral (normalize X Y N) N := by

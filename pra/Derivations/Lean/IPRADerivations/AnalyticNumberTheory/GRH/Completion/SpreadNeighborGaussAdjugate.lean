@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborGaussCombination
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborAdjugateIdentity
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborIntegralResidue
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianIntegralResidue
 
 /-! Reduce the integral adjugate identity modulo any positive q.
 The residue of the signed determinant is retained, even for
@@ -14,12 +14,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSeries.Rank
 open_ipra
 open LeanProofs.IPRA.Analysis
 
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit)
+open LeanProofs.IPRA.Foundations.RuntimePermutationWords (subst_digit)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open SpreadNeighborScalar (residue subst_residue)
 open GaussianScalarDeterminant (scalarDet subst_scalarDet)
 open SpreadNeighborAdjugate (adjugate subst_adjugate)
-open SpreadNeighborIntegral (integer integral subst_integer subst_integral)
+open SpreadNeighborIntegral (integral subst_integer subst_integral)
 open SpreadNeighborIntegralResidue (holds subst_holds)
 open GaussianRationalMatrixFiniteSums (scalarBody scalarData scalar_body_at subst_scalarData)
 open GaussianRationalLagrangeCardinals (delta_equal delta_unequal)

@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborCongruence
 import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianPullback
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborCancellation
-import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianSignedScalar
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNumeratorReading
 
 /-! The integral image of a marked lattice in its split coordinates.
 
@@ -24,16 +24,9 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalRightMapRank (rightMap subst_rightMap)
-open GaussianTranslatedNonconstant (recode)
-open SourceCoefficientReductionSignedScalar (signed)
 open SpreadNeighborCongruence (Split accepts subst_accepts code subst_code transfer)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-/-- The signed integer reading on canonical Gaussian scalar codes. -/
-def integer (q : PTm n) :=
-  let a := fstT (fstT (recode q))
-  recode q ≐ signed (fstT a) (sndT a)
 
 def integralRow (X N i : PTm n) :=
   Fm.all (lt (var 0) (Syn.shift N) ⟶ integer (cell (Syn.shift X) (Syn.shift i) (var 0)))
@@ -53,7 +46,6 @@ def coordinates (D : Split) (p i f N x y G : PTm n) :=
     (Syn.shift x) (Syn.shift y) (var 0) ⟶
     integral (rightMap (Syn.shift G) (var 0) (Syn.shift N) (Syn.shift N) (Syn.shift N)) (Syn.shift N))
 
-ipra_subst integer
 ipra_subst integralRow [Syn.subst_shift,Syn.shift_subst,subst_cell,subst_integer]
 ipra_subst integral [Syn.subst_shift,Syn.shift_subst,subst_integralRow]
 ipra_subst column

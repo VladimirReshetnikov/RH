@@ -14,9 +14,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborLiftMatrix
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianTranslatedNonconstant (recode recode_eq)
-open SourceCoefficientReductionSignedScalar (signed subst_signed signed_canonical recode_code)
-open SpreadNeighborIntegral (integer subst_integer integral subst_integral column subst_column)
+open GaussianTranslatedNonconstant (recode_eq)
+open SourceCoefficientReductionSignedScalar (signed subst_signed signed_canonical)
+open SpreadNeighborIntegral (subst_integer integral subst_integral column subst_column)
 open SpreadNeighborNumerator (integer_of_signed)
 open SpreadNeighborIntegralBasis (Basis shape subst_shape subst_data)
 open SpreadNeighborPartMatrix (table subst_table at_cell tests)
@@ -45,12 +45,8 @@ ipra_subst lift [subst_table]
 
 variable {V : PTm 2} {N D j t : PTm n}
 
-theorem nat_residue (a D : PTm n) : Γ ⊢[PRAAx] residue (signed a zero) D ≐ a := by
-  have e := recode_eq (Γ := Γ) _ (signed_canonical a zero)
-  have parts : Γ ⊢[PRAAx] fstT (fstT (recode (signed a zero))) ≐ pairT (monus a zero) (monus zero a) :=
-    (congrFst ((congrFst e).eqTrans ((fst_pair _ _).eqTrans (recode_code _)))).eqTrans (fst_pair _ _)
-  unfold residue SpreadNeighborScalar.plus SpreadNeighborScalar.minus
-  ipra_rw* [parts,fst_pair,snd_pair,monus_zero,zero_monus,mul_zero,add_zero]
+theorem nat_residue (a D : PTm n) : Γ ⊢[PRAAx] residue (signed a zero) D ≐ a :=
+  SpreadNeighborScalar.nat_residue a D
 
 theorem cleared_at (G D : PTm n) (hj : Γ ⊢[PRAAx] lt j N) (ht : Γ ⊢[PRAAx] lt t N) :
     Γ ⊢[PRAAx] cell (cleared G N D) j t ≐ clear (cell G t j) D := by

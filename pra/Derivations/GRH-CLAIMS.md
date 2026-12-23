@@ -9733,7 +9733,6 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/SpreadNeighborGeneratorRows`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGeneratorRows.lean) | Replaces forward and lift membership by two vanishing products on marked generator rows in split coordinates. |
 | [`GRH/Completion/SpreadNeighborGeneratorAtlas`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGeneratorAtlas.lean) | Converts the generator tests and integrality of the forward and cleared inverse matrices into the coordinate chart at a mark. |
 | [`GRH/Completion/SpreadNeighborGeneratorDescent`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGeneratorDescent.lean) | Derives the dimension estimate with generator products as the local tests at each marked matrix pair. The split data, shells and global cardinalities remain inputs. |
-| [`GRH/Completion/SpreadNeighborScalar`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborScalar.lean) | Read signed trace numerators as natural residues, preserving products and sums at one denominator. |
 | [`GRH/Completion/SpreadNeighborResidueSum`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborResidueSum.lean) | Collect signed numerators through a finite sum before passing to the scalar congruence. |
 | [`GRH/Completion/SpreadNeighborResidueMatrix`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborResidueMatrix.lean) | Extend the trace tests on a finite row to arbitrary integral columns by linearity. |
 | [`GRH/Completion/SpreadNeighborLinear`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborLinear.lean) | Exchange the order of the two linear combinations over split places and local coordinates. |
@@ -9766,7 +9765,6 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/SpreadNeighborProgramStep`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborProgramStep.lean) | Derive a single mass inequality from chart tests and the half-density shell bound. |
 | [`GRH/Completion/SpreadNeighborProgramSeries`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborProgramSeries.lean) | Obtain the endpoint volume bound by iterating the estimates with the same computed weights across ranks. |
 | [`GRH/Completion/SpreadNeighborIntegralProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborIntegralProduct.lean) | Compose integral isometries through a common target. |
-| [`GRH/Completion/SpreadNeighborIntegralResidue`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborIntegralResidue.lean) | Reduce signed products and finite sums of integral codes modulo a positive integer. |
 | [`GRH/Completion/SpreadNeighborTraceProducts`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceProducts.lean) | Extend the fixed trace agreement to columns of the integral forward map. |
 | [`GRH/Completion/SpreadNeighborSourceAdjoint`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborSourceAdjoint.lean) | Derive the dual lifts for the source trace times the inverse from the original forward columns. |
 | [`GRH/Completion/SpreadNeighborSourceCancellation`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborSourceCancellation.lean) | Apply the source Bézout identity to the inverse acting on a column. |
@@ -9878,8 +9876,6 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/SpreadNeighborBoxTrace`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborBoxTrace.lean) | Trace equations in the centered box separate the trial columns. |
 | [`GRH/Completion/SpreadNeighborBoxRows`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborBoxRows.lean) | The rank conditions reduce to a count of admissible columns in the box. |
 | [`GRH/Completion/SpreadNeighborBoxDimension`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborBoxDimension.lean) | `dimension_of_box` reduces the dimension test to the weighted inequality on the generated counts. |
-| [`GRH/Completion/SpreadNeighborBoundedResidue`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborBoundedResidue.lean) | `tracks` records a signed integer bound together with a natural residue. |
-| [`GRH/Completion/SpreadNeighborResidueRecovery`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborResidueRecovery.lean) | One congruence recovers equality inside the signed magnitude bounds. |
 | [`GRH/Completion/SpreadNeighborBoxDigit`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborBoxDigit.lean) | Compute the residues of signed box entries. |
 | [`GRH/Completion/SpreadNeighborBoxLinear`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborBoxLinear.lean) | Bound and reduce the linear rows of the shell equations. |
 | [`GRH/Completion/SpreadNeighborBoxQuadratic`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborBoxQuadratic.lean) | `quadratic_at` computes a residue and a uniform bound for each quadratic trace. |
@@ -10633,7 +10629,6 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/SpreadNeighborCongruence`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborCongruence.lean) | Transfer the two local column tests at each split place between equal packed records. |
 | [`GRH/Completion/SpreadNeighborPairing`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborPairing.lean) | Prove vanishing of the split trace pairing modulo p² on the reverse congruence columns. |
 | [`GRH/Completion/SpreadNeighborIntegral`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborIntegral.lean) | Read integral coordinates for the transition between two lattices with equal local congruence records. |
-| [`GRH/Completion/SpreadNeighborNumerator`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborNumerator.lean) | Recover an integral rational coordinate from the signed numerator modulo its known denominator. |
 | [`GRH/Completion/SpreadNeighborDualChart`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborDualChart.lean) | Deduce integrality of the inverse on the congruence preimage using lifts of the trace-dual basis. |
 | [`GRH/Completion/SpreadNeighborLattice`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborLattice.lean) | Prove integrality in both directions and preservation of the family of trace forms for two compatible charts. |
 | [`GRH/Completion/SpreadNeighborGroup`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborGroup.lean) | Locate a relative integral isometry in a complete finite automorphism table by bounded search. |
@@ -10658,6 +10653,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/SpreadCodedCyclotomicGramInverse`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadCodedCyclotomicGramInverse.lean) | Coded cyclotomic block Gram inverses and discriminant coprimality: scaled/identity matrix blocks (`idMat_gram`, `scaleDiag_mul_id`), prime cyclotomic block and partner inverse (`primeInv_gram`, `primeBlock_mul_inv`), prime-power tensor blocks (`ppForm`, `ppInv`, `ppInvFrame`, `ppInv_gram`, `ppForm_mul_ppInv`), iterated Kronecker conductor invariant via `rec2` and bounded QF induction (`iter_spec`), and discharged discriminant-coprimality guards (`general_conductor_discriminant_coprime`, `ordinary_conductor_discriminant_coprime`, `ordinary_tower_discriminant_coprime_of_room`). Uses the general rules for [nonzero residues](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/NonzeroResidue.lean). |
 | [`Analysis/RationalArithmetic/Embeddings/GaussianSignedProducts`](Lean/IPRADerivations/Analysis/RationalArithmetic/Embeddings/GaussianSignedProducts.lean) | Compares signed integer encodings and transfers divisibility through a product. |
 | [`Analysis/RationalArithmetic/Embeddings/GaussianSignedPoint`](Lean/IPRADerivations/Analysis/RationalArithmetic/Embeddings/GaussianSignedPoint.lean) | Embed the integer `p − q` as a Gaussian rational (`signedPoint`). The embedding preserves multiplication (`signed_mul`), and a bound on `|p − q|` bounds the norm (`signed_point_bounded`). The integer scalar sum law gives the exact prefix (`signed_prefix`). The theta modules retain their existing names through exports. |
+| [`Analysis/RationalArithmetic/Embeddings/GaussianNumeratorReading`](Lean/IPRADerivations/Analysis/RationalArithmetic/Embeddings/GaussianNumeratorReading.lean) | Read an integer as a signed difference. Given a signed numerator over a positive denominator, `integral` infers integrality from a zero residue of the numerator. |
+| [`Analysis/RationalArithmetic/Embeddings/GaussianScalarResidue`](Lean/IPRADerivations/Analysis/RationalArithmetic/Embeddings/GaussianScalarResidue.lean) | `parts_of_reading` recovers the reduced positive and negative parts of a signed reading. `nat_residue` gives the natural representative of an embedded natural. Add and multiply readings at a common denominator. |
+| [`Analysis/RationalArithmetic/Embeddings/GaussianIntegralResidue`](Lean/IPRADerivations/Analysis/RationalArithmetic/Embeddings/GaussianIntegralResidue.lean) | `holds` relates an integral Gaussian code to a natural representative modulo `D`. For positive `D`, `read` represents `a − b` by `a + (D − 1)b`. The relation is preserved by recoding, sums, products and finite summation. |
+| [`Analysis/RationalArithmetic/Embeddings/GaussianBoundedResidue`](Lean/IPRADerivations/Analysis/RationalArithmetic/Embeddings/GaussianBoundedResidue.lean) | Track an upper bound on the sum of the reduced positive and negative parts alongside the residue. `from_pair` starts the bound and `plus_rule`, `times_rule` and `sum_rule` propagate it. |
+| [`Analysis/RationalArithmetic/Embeddings/GaussianResidueRecovery`](Lean/IPRADerivations/Analysis/RationalArithmetic/Embeddings/GaussianResidueRecovery.lean) | For canonical integer codes, `recover` turns agreement modulo `D ≥ 2` into equality when the magnitude bound for the first plus the magnitude of the second is strictly below `D`. |
 | [`Analysis/RationalArithmetic/Embeddings/GaussianIntegerCell`](Lean/IPRADerivations/Analysis/RationalArithmetic/Embeddings/GaussianIntegerCell.lean) | Recognizes real integers among canonical Gaussian rationals and relates the test to reading a signed pair after normalization. |
 | [`Analysis/RationalArithmetic/PrimeDivisibility/GaussianIntegerDescent`](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/GaussianIntegerDescent.lean) | Recovers an integer by coprime cancellation and proves exact division by a prime power from local divisibility. |
 | [`Analysis/RationalArithmetic/Complex/GaussianProductCancellation`](Lean/IPRADerivations/Analysis/RationalArithmetic/Complex/GaussianProductCancellation.lean) | Cancel a nonzero Gaussian rational factor, recover a value after clearing a positive denominator, and cancel halving against doubling. |
@@ -13286,6 +13286,20 @@ Integer rows give integral [remainders](Lean/IPRADerivations/Analysis/Polynomial
 `X^N − 1` the [rows for `X F′` and the cofactor](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRowsEulerRows.lean) feed the
 [product decomposition](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRowsProductDecomposition.lean) and [constant remainder
 identity](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRowsConstantBridge.lean), used by the [level argument](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/CyclotomicRowsDivisorLevel.lean).
+
+#### Gaussian integers and natural residues
+
+The [signed numerator test](Lean/IPRADerivations/Analysis/RationalArithmetic/Embeddings/GaussianNumeratorReading.lean) and
+[common denominator arithmetic](Lean/IPRADerivations/Analysis/RationalArithmetic/Embeddings/GaussianScalarResidue.lean) supply integer readings.
+For positive `D`, [`holds q D r`](Lean/IPRADerivations/Analysis/RationalArithmetic/Embeddings/GaussianIntegralResidue.lean) says that the code
+`q` is integral and its residue agrees with `r` modulo `D`. The
+representative `r` may exceed the modulus. This lets `multiply` and
+`total` transfer a dot product directly to an ordinary natural sum.
+
+[Track a magnitude bound](Lean/IPRADerivations/Analysis/RationalArithmetic/Embeddings/GaussianBoundedResidue.lean) in the same calculation.
+If both codes are canonical integers, the residues agree and `D ≥ 2`
+strictly exceeds the combined magnitude bound, [`recover`](Lean/IPRADerivations/Analysis/RationalArithmetic/Embeddings/GaussianResidueRecovery.lean)
+gives equality of the codes.
 
 #### Counting marked sites by orbit
 

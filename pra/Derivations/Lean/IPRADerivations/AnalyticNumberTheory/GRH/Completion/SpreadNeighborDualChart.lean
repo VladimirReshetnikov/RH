@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborPairing
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborNumerator
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborIntegral
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNumeratorReading
 
 /-! A dual basis criterion for the reverse coordinate map.
 

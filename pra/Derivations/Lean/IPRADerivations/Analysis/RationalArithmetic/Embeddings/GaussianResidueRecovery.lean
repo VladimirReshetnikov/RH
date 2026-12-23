@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborBoundedResidue
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianBoundedResidue
+import IPRADerivations.Core.OrderTactics
 
 /-! A congruence is exact when the modulus exceeds the sum
 of the signed magnitudes of the two entries. -/
