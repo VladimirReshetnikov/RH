@@ -3509,6 +3509,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImageClasses`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImageClasses.lean) | `count_mul` factors the number of intertwining frames as the number of source automorphisms times the number of distinct images. The two enumerations of each fiber are inverse. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImageIndex`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImageIndex.lean) | `representative_spec` returns a frame at each image index. For any two frames in the family, `index_eq_iff` identifies equality of indices with vanishing of the projection test. |
 | [`Algebra/FiniteFields/Words/CompanionImageCount`](Lean/IPRADerivations/Algebra/FiniteFields/Words/CompanionImageCount.lean) | In a valid field presentation of size `q = p^d`, `companion_image_count` gives `[b choose k]_q` distinct images from `k` companion copies when there are `q^b` intertwiners from one copy. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCompanionBound`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCompanionBound.lean) | Modulo `p ≥ 1`, for companion `C`, `companion_row_retraction` recovers each solution of `CX = XU` from its first row. With `l` columns there are at most `p^l` solutions. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCompanionRestriction`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCompanionRestriction.lean) | Over a prime field, suppose `LV = I` and `UV = VS` on a frame of width `k`. If a companion block of positive size admits `p^l` maps to `U` on `l` coordinates, `companion_restrict` gives `p^k` maps to `S`. |
 | [`GRH/Completion/TerminalNullChoicePrices`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoicePrices.lean) | Encode one pairing and h coordinate tests as a price list and compute its weight. |
 | [`GRH/Completion/TerminalNullChoiceTotal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceTotal.lean) | Show the scaled price blocks total the required deduction, including the unramified price case. |
 | [`GRH/Completion/TerminalNullChoiceCover`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceCover.lean) | Force a strict pairing or coordinate test on any underpaid edge once exempt edges have their ordinary charge. |
@@ -12680,6 +12682,19 @@ fiber size is `frames(q,k,k)`. Cancelling it in the natural numbers
 gives [the exact count](Lean/IPRADerivations/Algebra/FiniteFields/Words/CompanionImageCount.lean) `[b choose k]_q`.
 This includes the standard target of `b` copies and gives zero
 when `k > b`.
+
+#### Restricting companion intertwiners to an invariant frame
+
+Over a prime field, let `C` be a companion matrix of positive size and
+`U` an action on `l` coordinates. Suppose there are `p^l` maps from
+`C` to `U`, that is, solutions of `UT = TC`. Reversing the count
+gives as many solutions of `CX = XU`.
+The [first row](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCompanionBound.lean) determines `X`, so every row occurs.
+
+For a frame `V` of width `k` with `LV = I` and `UV = VS`, prescribe
+the first row `yL`. Then `Z = XV` satisfies `CZ = ZS` with first row
+`y`. [Reversing the count again](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCompanionRestriction.lean) gives `p^k` maps
+from `C` to `S`, including when `k = 0`. Only `LV = I` is required of `L`.
 
 #### One coordinate at one precision
 
