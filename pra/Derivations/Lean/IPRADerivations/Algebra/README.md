@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **2,263 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
+This directory contains **2,267 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
 
 ## Main themes
 
@@ -340,6 +340,13 @@ to [read the original block](DividedPowers/TranslatedFourierBlock.lean).
 [Compute the theta correction from the first denominator row](DividedPowers/CurveThetaCalibration.lean)
 when the initial point is zero and the denominator has constant term one.
 
+[Compute a horizontal coordinate](DividedPowers/HorizontalMotion.lean)
+and [transport its weighted form](DividedPowers/HorizontalRescale.lean)
+to [test the theta equation over the base](DividedPowers/HorizontalThetaTest.lean).
+
+[Express the horizontal theta test as an arithmetic formula](DividedPowers/HorizontalThetaFormula.lean)
+using the polynomial and its derivatives in the table algebra.
+
 [Interchange row and column sums of residue vectors](FiniteAlgebra/ResidueVectorFubini.lean)
 at any positive modulus.
 
@@ -350,4 +357,4 @@ to [transfer a table of responses](FiniteFields/Words/FieldResponseTransfer.lean
 
 ## Catalog
 
-- [`MODULES.md`](MODULES.md) — 321-module catalog linking each Lean file to its source packet and proved theorems.
+- [`MODULES.md`](MODULES.md) — 325-module catalog linking each Lean file to its source packet and proved theorems.

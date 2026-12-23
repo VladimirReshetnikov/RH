@@ -5573,6 +5573,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullCouplingLocalSplit`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingLocalSplit.lean) | Construct the residual plan and all term splittings from the root relation. |
 | [`GRH/Completion/TerminalNullCouplingParameterPrimitive`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingParameterPrimitive.lean) | Verify primitivity at the modulus p^(2d) for every positive degree. |
 | [`GRH/Completion/TerminalNullCouplingLocalExpansion`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingLocalExpansion.lean) | Derive all simultaneous scalar congruences from the original monic equality at positive degree. |
+| [`GRH/Completion/TerminalNullCouplingCoordinateSource`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingCoordinateSource.lean) | `finite_of_projection` obtains `finiteSource` from a fitting plan, the parameter relation and one common projection of the twisted raw coefficient vectors. The cofactor is arbitrary. The coordinate and positive denominator prime to `p` are fixed for the whole degree. |
 | [`GRH/Completion/TerminalNullCouplingLocalConstant`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingLocalConstant.lean) | Handle degree zero directly using the integrality of the constant term. |
 | [`GRH/Completion/TerminalNullCouplingLocalSource`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingLocalSource.lean) | Combine the positive and zero degree cases without assuming an inverse at modulus one. |
 | [`GRH/Completion/TerminalNullCouplingLocalSelector`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingLocalSelector.lean) | Use the untwisted coefficient calculation for the cleared estimate. |
@@ -5839,6 +5840,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Algebra/DividedPowers/TranslatedRescale`](Lean/IPRADerivations/Algebra/DividedPowers/TranslatedRescale.lean) | At positive common multiplicity, `translated_matrix_rescaled_read` uses the inverse unit to pull back the integral prefactor. Theorem `translated_matrix_rescaled_block` recovers the top block comparison given the degree and scalar power conditions or a zero reading and target. |
 | [`Algebra/DividedPowers/TranslatedFourierBlock`](Lean/IPRADerivations/Algebra/DividedPowers/TranslatedFourierBlock.lean) | For `p ∤ c` and `p ∤ b`, `translated_fourier_block` uses a rational grid at multiplier one to prove a block comparison at inverse multiplier `c⁻¹`. In degree `d = gj` the denominator from the argument change is `(c^g b)^j`. The simultaneous zero case also suffices. |
 | [`Algebra/DividedPowers/CurveThetaCalibration`](Lean/IPRADerivations/Algebra/DividedPowers/CurveThetaCalibration.lean) | At the zero initial point with `P(0) = 1`, `curve_theta_first_row` identifies the correction with `2P′(0)` in the table algebra. For an invertible exponent and a linear coefficient from the base, `curve_theta_calibrated` computes the quadratic shift from that coefficient. |
+| [`Algebra/DividedPowers/HorizontalMotion`](Lean/IPRADerivations/Algebra/DividedPowers/HorizontalMotion.lean) | `horizontal_motion` computes derivatives of the solution of `X″ = A + 6X² + CX` with zero initial position and velocity. `horizontal_unique` gives uniqueness of the horizontal coordinate at the requested truncation. |
+| [`Algebra/DividedPowers/HorizontalRescale`](Lean/IPRADerivations/Algebra/DividedPowers/HorizontalRescale.lean) | When a coefficient homomorphism sends `B` to `z²`, `horizontal_square_map` identifies the image of the solution with forcing `2B²` and linear coefficient `Ba²` as `z² X(zZ)`, with no unit assumption on `z`. |
+| [`Algebra/DividedPowers/HorizontalThetaTest`](Lean/IPRADerivations/Algebra/DividedPowers/HorizontalThetaTest.lean) | Given a map sending `B` to `z²`, `horizontal_theta_map` transports the theta test at speed one with the weighted coordinate to the curve test at speed `z` and initial point zero. |
+| [`Algebra/DividedPowers/HorizontalThetaFormula`](Lean/IPRADerivations/Algebra/DividedPowers/HorizontalThetaFormula.lean) | `horizontal_theta_formula_iff` identifies derivability of the reduced table equation `D D″ + W D² = D′² + (kX + e) D²` for `D = P(X)` with the horizontal theta test. The derivative uses the extra curve row. |
 | [`GRH/Completion/TerminalNullCouplingThetaThreeFixedSource`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeFixedSource.lean) | At precision 2d, compute the degree-4j coefficient of the complete common source after rescaling both the residual table and the corrected curves at three. Recover the original entry using the inverse of 28^j without losing precision. |
 | [`GRH/Completion/TerminalNullCouplingThetaThreeMatrixEntry`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeMatrixEntry.lean) | For arbitrary matrices, compute the top entry at three and positive degree d = 4j using the fixed rational table, residual rescaling and one scalar inverse. |
 | [`GRH/Completion/TerminalNullCouplingThetaThreeMatrixResidual`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeMatrixResidual.lean) | Construct a single residual table at three realizing all top reads of the fixed rational calculation for any prescribed word coefficients. |
@@ -5896,6 +5901,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullCouplingThetaTowerCoefficient`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerCoefficient.lean) | **Checked (conditional).** `tower_network_coefficient`: the counterpart of `network_coefficient` over the tower packet. In the theory of a generated model, under `towerProjection`, the scale conditions, a word of degree `d` and a coordinate `l < F`, the normalized read of the extended source equals `coefficient a b D d F R S X V W' Λ j l` with `X = f(Y)` and the corrected words `towerWords`. It composes `tower_network_read` with `word_exponential_read`. `towerProjection` is not derived for any network. |
 | [`GRH/Completion/TerminalNullCouplingThetaTowerJet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerJet.lean) | **Checked (conditional).** `original_jet_of_tower`: `originalJet` from `towerProjectedJet`, the counterpart of `projectedJet` over the tower packet `(Z/q)[Y]/(f(Y)^D - pU)`, `q = p^(2d)`, `X = f(Y)`: integrality of the coefficients, and for `1 <= d` a packet with `towerProjection` and the normalized read of the extended source equal to the target at every word and coordinate. The existential clause of `originalJet` is witnessed by the tower packet, its parameter and the word residual (`tower_network_lift`). `comparison_of_tower_jet` is the resulting comparison. First statement giving `originalJet` with a residue field of degree greater than one. **Open:** `towerProjection` and the read of the source, which carry the curve; no network is constructed. |
 | [`GRH/Completion/TerminalNullCouplingThetaTowerClearedRead`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerClearedRead.lean) | **Checked (conditional).** `tower_cleared_source_read`: the counterpart of `cleared_source_read` over the tower packet: inside a normalized read at a word of degree `d`, the extended source equals the homogeneously cleared product `towerClearedSource`. Uses the support and vanishing conjuncts of `towerProjection` and `cleared_product_top`. |
+| [`GRH/Completion/TerminalNullCouplingThetaProjectedSource`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaProjectedSource.lean) | Under primality, positive degree, the permutation, scales, tower projection and cleared source identity, `finite_of_projected_tower` derives `finiteSource` from a common projected reading of the normalized jet at every word of that degree. |
 | [`GRH/Completion/TerminalNullCouplingThetaTowerProjection`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerProjection.lean) | **Checked.** `tower_projection_of_full`: `towerProjection` from its other conjuncts and agreement of the exponent jet with the coupling exponent in all coordinates modulo `p` (the hypothesis of `full_network_lift`). By `FiniteSeries.tower_residue_of_projection`: the residue map is reduction modulo `p` followed by evaluation at the generator of the residue packet. The converse is not claimed. |
 | [`GRH/Completion/TerminalNullCouplingThetaHomAtom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaHomAtom.lean) | **Checked.** `degree_list_hom`: a coefficient homomorphism maps a packed occurrence list to the list with the image coefficient (`project_degree_list` had this for the projection only). `coupling_atom_hom`: for a coefficient homomorphism `f` to a packet `(p, G, r, T)` of prime modulus `p`, the image of the word table of a coupling atom with coefficient `Z` is `jetAct (f Z) (routed^(p^j))`, the routed sum computed in `(p, G, r, T)`; `project_atom` is the case of the projection, and the residue map of a ramified tower is another. **Open:** the rows, the whole coupling exponent and a tower counterpart of `projection_of_routed_sum`. |
 | [`GRH/Completion/TerminalNullCouplingThetaHomExponent`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaHomExponent.lean) | **Checked.** `coupling_exponent_hom` (with `xi_word_row_hom`, `xi_words_hom`): a coefficient homomorphism `f` to a packet `(p, G, ρ, σ)` of prime modulus `p` maps the word table of the coupling exponent with coefficients `Λ` to the word table of the coupling exponent of the target packet with coefficients `Λ'`, where `arrayImage f Λ Λ' x r d` says that the entries of `Λ'` are the images of those of `Λ` for `i < r`, `j < d`. By `FiniteSeries.jet_map_word_sum` and `coupling_atom_hom`. `project_xi_words` is the case of the degree-one projection, written there as an explicit double sum. `coupling_exponent_hom_array` takes the array of images `imageArray f Λ x r d` (`Foundations/SequenceImageArray`, where `arrayImage` now lives) as `Λ'`, with no hypothesis on the coefficients. The application to `towerProjection` is `tower_projection_of_residue`. |
@@ -5929,6 +5935,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullCouplingThetaFrameLog`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFrameLog.lean) | Given the packet, slope tests, projected table and parameter test, `frame_curve_of_log` supplies the Fourier curve correction. With a rootless quadratic and even extension degree, `frame_curve_of_inert_log` uses the translated twist and inert logarithm. |
 | [`GRH/Completion/TerminalNullCouplingThetaInertSymmetryLog`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertSymmetryLog.lean) | Under the odd prime, unit and rootlessness conditions, `inert_log_of_symmetry` derives the parameter packet, curve dilation and inert logarithm from the translated coordinate symmetry and the derivative test for `d ≥ p²`. |
 | [`GRH/Completion/TerminalNullCouplingThetaInertSymmetryTwist`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertSymmetryTwist.lean) | Under the odd prime, unit and rootlessness conditions, `inert_twist_of_symmetry` gives the packet, dilation, translated twist and inert logarithm from the coordinate symmetry, derivative test for `d ≥ p²`, normalized denominator with a linear coefficient from the base and theta test. |
+| [`GRH/Completion/TerminalNullCouplingThetaInertBaseTwist`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertBaseTwist.lean) | For an odd prime and positive degree, `inert_twist_of_base` uses the normalized denominator and horizontal theta test over the base with `B = −δ`. Under the unit, rootlessness, symmetry and derivative hypotheses it gives the packet, dilation, translated twist and inert logarithm. |
 | [`GRH/Completion/TerminalNullCouplingThetaRamifiedFrameLog`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedFrameLog.lean) | At an odd prime, `frame_curve_of_ramified_log` uses the parameter packet, a unit twist and the ramified logarithm at width `(p−1)+(p−1)` to obtain `p ∤ u` and the frame correction with projected coefficient `2A`. |
 | [`GRH/Completion/TerminalNullCouplingThetaLocalLog`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaLocalLog.lean) | For an odd prime, `d ≥ 1` and even `c ≥ 2`, `log_frame_of_local` derives the scalar unit condition and the frame correction from `localLog`. The inert branch also assumes rootlessness of the twist quadratic. |
 | [`GRH/Completion/TerminalNullCouplingThetaFrameFunctional`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFrameFunctional.lean) | Under the prime and branch guards, `d ≥ 1`, `c ≥ 2` and `p ∤ u`, `frame_curve_of_functional` derives `frameCurve` from `functionalData` and `parameterTest` with the computed slope correction. |
@@ -14496,6 +14503,63 @@ remains available. It takes a theta comparison to a
 [local source](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSource.lean) and then to the
 [finite source](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingLocalSource.lean) using primality and positivity of the
 branch denominator. A direct finite source suffices as well.
+
+#### Testing the inert denominator over the base
+
+Compute the [horizontal solution](Lean/IPRADerivations/Algebra/DividedPowers/HorizontalMotion.lean) with zero
+position and velocity and equation `W″ = 2B² + 6W² + Ba²W`.
+If a coefficient map sends `B` to `z²`, the [image of the
+solution](Lean/IPRADerivations/Algebra/DividedPowers/HorizontalRescale.lean) is `z² X(zZ)` for the target curve
+coordinate `X`. Uniqueness works even when `z` is a zero divisor.
+This lets the [theta test](Lean/IPRADerivations/Algebra/DividedPowers/HorizontalThetaTest.lean) use speed one and
+`W` over the base, then recover the test at speed `z` over the
+extension.
+
+For an odd prime `p`, `d ≥ 1`, `p ∤ b` and `Y² + δ` rootless modulo
+`p`, take `B = −δ` in the parameter algebra modulo `p^(2d)`. With
+`P(0) = 1`, the [base test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertBaseTwist.lean) uses `β = δ⁻¹ P′(0)`.
+The mapped denominator has the required constant and linear terms
+for the [inert twist and logarithm](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertSymmetryTwist.lean). The coordinate
+symmetry and, when `p² ≤ d`, the derivative test remain inputs.
+
+#### One projection for each degree of the jet
+
+For `q = p^(2d)`, choose a cofactor `A` in the monic algebra, a
+coordinate `ℓ < F` and a positive integer `u` prime to `p`. Keep all
+three fixed for every word `j` of degree `d`. With parameter relation
+`X^D = pU`, `D ≥ 1`, and a fitting plan, [`finite_of_projection`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingCoordinateSource.lean)
+uses the following `projectedRead` agreement at precision `2d` for
+the raw vector `Yⱼ` and rational coefficient `G(j)`.
+
+`p^d ((p^d G(j)) u) ≡ (A (X^(D−1) Yⱼ))[ℓ] mod p^(2d)`.
+
+Multiplication by `A` preserves the fit and splitting conditions
+through `weighted_fits` and `weighted_split`. The cofactor can be
+a nonunit and the remaining coordinates can be nonzero.
+
+For a prime and positive degree, [`finite_of_projected_tower`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaProjectedSource.lean)
+identifies the raw vector with the degree factor times the indexed
+entry of the [cleared tower source](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerClearedRead.lean). This uses the
+network permutation, scales, tower projection and source identity.
+The common projection agreements are still required. The resulting
+[finite source](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingFiniteSource.lean) supplies the coefficient
+condition at the prime stage. The factor reading also needs the
+filling, a fitting word and the exact corrected entry identity.
+
+#### An arithmetic formula for the horizontal theta test
+
+Let `X` be the curve coordinate at zero initial point, `W` the
+weighted horizontal coordinate and `D = P(X)`. The
+[reduced table equation](Lean/IPRADerivations/Algebra/DividedPowers/HorizontalThetaFormula.lean) is
+
+`D D″ + W D² = D′² + (kX + e) D²`.
+
+The curve history includes the extra row needed to differentiate
+`D′`. For modular coefficients, `horizontal_theta_formula_iff`
+equates derivability of this formula with the
+[horizontal theta test](Lean/IPRADerivations/Algebra/DividedPowers/HorizontalThetaTest.lean). In particular a proof
+of the formula supplies that test in the [inert application](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertBaseTwist.lean).
+The equation for the chosen polynomial remains to be established.
 
 #### Counting marked sites by orbit
 

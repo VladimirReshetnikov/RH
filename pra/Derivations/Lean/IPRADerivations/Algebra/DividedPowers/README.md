@@ -902,6 +902,16 @@ correction `2P′(0)` from the theta test with `P(0) = 1` at the zero
 initial point. If the linear coefficient comes from the base and the
 exponent is invertible, the base parameter gives the same correction.
 
+[HorizontalMotion](HorizontalMotion.lean) solves the second-order
+equation with zero initial data. [HorizontalRescale](HorizontalRescale.lean)
+uses the square of the speed to compute the weighted coordinate.
+[HorizontalThetaTest](HorizontalThetaTest.lean) transports the base
+test to the target speed under a compatible coefficient map.
+
+[HorizontalThetaFormula](HorizontalThetaFormula.lean) relates the
+horizontal theta test to a reduced table equation for `D = P(X)`.
+Its first derivative uses the extra row of the curve history.
+
 [TranslatedCurveUnits](TranslatedCurveUnits.lean) proves that the corrected
 curve and the two exponential factors have unit constant coefficient.
 [TranslatedSplitSlope](TranslatedSplitSlope.lean) and

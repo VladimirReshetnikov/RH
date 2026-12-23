@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,823 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,826 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -783,6 +783,21 @@ identity remain inputs.
 from the coordinate symmetry, the derivative test when `p² ≤ d`
 and the normalized denominator test. The linear coefficient of the
 denominator must come from the base algebra.
+
+## Inert denominator over the base
+
+[Test the denominator](TerminalNullCouplingThetaInertBaseTwist.lean)
+over the parameter algebra with squared speed `−δ`. The normalized
+constant term and linear coefficient pass to the extension. Supply
+the coordinate symmetry and the derivative test when `p² ≤ d`.
+
+## Projecting a jet to one coordinate
+
+[Multiply by a fixed cofactor and take one coordinate](TerminalNullCouplingCoordinateSource.lean)
+for every word of a degree, with a common denominator prime to `p`.
+[Read the normalized jet](TerminalNullCouplingThetaProjectedSource.lean)
+under the tower and scale conditions. Supply the rational agreements
+for that projection. Other coordinates can remain nonzero.
 
 ## Column counts and directed fees
 
