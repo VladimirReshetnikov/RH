@@ -2,7 +2,7 @@
 
 Back to [`AnalyticNumberTheory/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **147 Lean modules** across 7 subdirectories. Classical arithmetic functions in iPRA: Dirichlet convolution algebra, divisor sums, prime-power factorization and valuations, von Mangoldt's function, Möbius/Mertens/Liouville identities, Ramanujan sums and cyclic projector, and Euler's totient.
+This directory contains **148 Lean modules** across 7 subdirectories. Classical arithmetic functions in iPRA: Dirichlet convolution algebra, divisor sums, prime-power factorization and valuations, von Mangoldt's function, Möbius/Mertens/Liouville identities, Ramanujan sums and cyclic projector, and Euler's totient.
 
 ## Subdirectories
 
@@ -14,7 +14,7 @@ This directory contains **147 Lean modules** across 7 subdirectories. Classical 
 | `Mangoldt/` | 10 | Von Mangoldt Λ identities, factorial/harmonic Λ sums, and Möbius–Mangoldt relations. |
 | `Mobius/` | 18 | [Expand coprimality masks](Mobius/CoprimePrefix.lean) in finite signed sums. Möbius cancellation and inversion, multiplicativity, Mertens recursions/bounds, Liouville λ and the [coprimality mask](Mobius/CoprimeMask.lean) on [all residues](Mobius/ResidueMask.lean). |
 | `Ramanujan/` | 27 | [Cancel the Ramanujan weights in each norm fiber](Ramanujan/NormFibers.lean). [Cancel on each residue class of a proper divisor](Ramanujan/ResidueSum.lean). [Divisor coefficients](Ramanujan/Trace.lean), [column pairings](Ramanujan/DivisorGram.lean), [signed transform](Ramanujan/Transform.lean) and [the exact square sum](Ramanujan/Norm.lean). [Unit invariance](Ramanujan/Invariance.lean) and [rational samples](Ramanujan/Rational.lean) give the same budget in rational arithmetic, and [the cyclic Ramanujan projector](Ramanujan/CyclicProjector.lean) proves subgroup annihilation, Hölder's formula, scaled idempotence and unit-invariant scalar readout, and [the normalized rational projector](Ramanujan/RationalProjector.lean) lifts `E_P` and its unit-invariant readout to `rationalProduct (cyclicTensor P) P`. |
-| `Totient/` | 24 | Euler's totient φ: Euler product, divisor sum ∑ φ(d) = n, totatives, and gcd-fiber sums. |
+| `Totient/` | 25 | Euler's totient φ: Euler product, divisor sum ∑ φ(d) = n, totatives, and gcd-fiber sums. |
 
 ## Computing Ramanujan sums by prime powers
 
@@ -64,6 +64,12 @@ Apply this to [powers of the companion](Ramanujan/PowerTrace.lean) and
 [read a matrix product](Ramanujan/ReductionReadout.lean) from one
 arithmetic row or column. The modules retain the original declaration
 namespaces.
+
+## Totient bounds
+
+[PhiRange](Totient/PhiRange.lean) proves `2φ(D) ≤ D` for even `D ≥ 2`
+by counting multiples of two, with a separate argument at `D = 2`.
+The inequality `D ≤ 2φ(D)²` implies `φ(D) ≥ 2` for every `D ≥ 3`.
 
 ## Sums over prime powers
 

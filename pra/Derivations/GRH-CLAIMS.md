@@ -3612,9 +3612,13 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Algebra/FiniteSeries/TwistedBlocks`](Lean/IPRADerivations/Algebra/FiniteSeries/TwistedBlocks.lean) | If block `b` is the initial block scaled by `A^b`, `fold_twisted_blocks` factors the whole sum. For periodic weights, `fold_periodic_powers_zero` proves cancellation when `W^(w m) = 1` and `W^w` is separated from one. |
 | [`Algebra/FiniteSeries/CoprimePowers`](Lean/IPRADerivations/Algebra/FiniteSeries/CoprimePowers.lean) | For `D ≥ 1`, `separated_powers_of_coprime` preserves separated powers under `A ↦ A^u` when `gcd(u,D) = 1`. If `D = m w` with `m ≥ 2` and `w ≥ 1`, `separated_root_of_factor` makes `A^w` a separated `m`th root. |
 | [`Algebra/FiniteSeries/ScalarPowerExchange`](Lean/IPRADerivations/Algebra/FiniteSeries/ScalarPowerExchange.lean) | If `c(i)` is the sum of row `i`, `scalar_power_exchange` rewrites the sum of `c(i) W^i` as the sum of the columns weighted by those same powers. The two cell programs need agree only on the rectangle. |
+| [`Algebra/FiniteSeries/PackedScalarPower`](Lean/IPRADerivations/Algebra/FiniteSeries/PackedScalarPower.lean) | `scalar_power_sum_eq_packed_eval` identifies a weighted sum of powers with evaluation of its coefficient sequence in ascending degree order, including length zero. |
+| [`Algebra/FiniteSeries/MonicScalarPower`](Lean/IPRADerivations/Algebra/FiniteSeries/MonicScalarPower.lean) | Given `W^k = Σ_{i < k} r(i) W^i`, `monic_eval_hom_of_scalar_power` proves that evaluation is a homomorphism from the monic algebra defined by the stored coefficients. `monic_eval_mul_of_scalar_power` gives the product identity directly. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Totient/PhiRange`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Totient/PhiRange.lean) | For even `D ≥ 2`, `phi_add_phi_le` gives `φ(D) + φ(D) ≤ D`. For every `D ≥ 3`, `two_le_phi` gives `2 ≤ φ(D)` by the quadratic lower bound on the totient. |
 | [`Algebra/FiniteSeries/ScalarPowerDelta`](Lean/IPRADerivations/Algebra/FiniteSeries/ScalarPowerDelta.lean) | Evaluate a weighted sum on a single slot. If `c(i) = a [i = j]` for `i < m` and `j < m`, `scalar_power_delta` gives `a W^j`. The identically zero case is `scalar_power_sum_zero`. |
 | [`Algebra/FiniteSeries/ScalarPowerCalculus`](Lean/IPRADerivations/Algebra/FiniteSeries/ScalarPowerCalculus.lean) | Add and scale scalar power sums. `scalar_power_sum_congr` replaces weights by congruent ones and `cancel_unit_scale` cancels a scalar with a modular inverse on normalized values. |
 | [`Algebra/FiniteSeries/PowerCombination`](Lean/IPRADerivations/Algebra/FiniteSeries/PowerCombination.lean) | Suppose testing column `j` against `W^i` gives `d W^j`. For any weights on these columns, `column_power_sum` gives `d` times the power sum of the weights. |
+| [`Algebra/FiniteSeries/ColumnPowerProduct`](Lean/IPRADerivations/Algebra/FiniteSeries/ColumnPowerProduct.lean) | If each weighted column evaluates to `A u_b`, `column_power_product` evaluates their combination as `A Σ_b u_b`. The reversed version `column_power_product_reverse` accepts `u_{k−1−b}`, and `fold_reflect` handles reversal even for an empty sum. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImages`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImages.lean) | For split frames of equal width, `test_symm` recovers the reverse containment of images from a single projection test. For intertwiners, `coordinate_frame` gives a change of basis commuting with the source action. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImageClasses`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImageClasses.lean) | `count_mul` factors the number of intertwining frames as the number of source automorphisms times the number of distinct images. The two enumerations of each fiber are inverse. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImageIndex`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImageIndex.lean) | `representative_spec` returns a frame at each image index. For any two frames in the family, `index_eq_iff` identifies equality of indices with vanishing of the projection test. |
@@ -10195,6 +10199,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/SpreadNeighborTraceClassReductionTrace`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassReductionTrace.lean) | Identify every shifted trace of a reduction column with the corresponding Ramanujan value. |
 | [`GRH/Completion/SpreadNeighborTraceClassReductionRead`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassReductionRead.lean) | Identify the shifted Ramanujan weight and the coordinate numerator of a reduced power with the corresponding trace entries. |
 | [`GRH/Completion/SpreadNeighborTraceClassReductionProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassReductionProduct.lean) | `full_row` identifies each row on the first `φ(q)` columns, and `reconstruct` recovers each shifted trace entry by multiplying those columns by the power reduction. |
+| [`GRH/Completion/SpreadNeighborTraceClassReductionPower`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassReductionPower.lean) | For positive conductor `D` and `j < D`, `reduction_reproduces` reconstructs column `j` of the Ramanujan table modulo every positive integer. At modulus `p^h` with prime `p ∤ D`, `h ≥ 1` and separated powers of period `D`, `reduced_power` evaluates the reduction column as `W^j`. |
 | [`GRH/Completion/SpreadNeighborTraceClassReductionFactor`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassReductionFactor.lean) | Compute the front and back products using row and column numerator identities, then factor the full Ramanujan table as the reduction transpose times the trace form times the reduction. |
 | [`GRH/Completion/SpreadNeighborTraceClassReductionProjector`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassReductionProjector.lean) | Transfer the primitive-mode projector estimate through arbitrary monomial tests. |
 | [`GRH/Completion/SpreadNeighborTraceClassReductionPair`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassReductionPair.lean) | Identify the shifted traces of the transformed and conductor-scaled inputs by exact separation. |
@@ -13327,8 +13332,8 @@ in descending order, so row `i` uses `slot (φ(q)) i`.
 across equality of row counts. The [coefficient and recurrence
 lemmas](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/PowerReductionInteger.lean) then prove [integrality at every exponent](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/PowerReductionIntegral.lean).
 This supplies integer entries to the [metric calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassReductionMeasure.lean).
-Evaluating the column relation at a separated root still requires a
-proof that these coefficients reproduce the relevant trace column.
+The [column calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassReductionPower.lean) also recovers the corresponding
+Ramanujan column modulo every positive integer.
 
 #### Testing a Ramanujan column relation at a root
 
@@ -13389,6 +13394,59 @@ entries of one row or column. Its signed reconstruction takes the
 shifted trace equality as a hypothesis. The [application](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassReductionTrace.lean)
 uses the estimate at a computed precision and the
 [canonical equality criterion](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/SlackRemoval/GaussianCanonicalEquality.lean) to supply that identity.
+
+#### Evaluating every reduced power at a separated root
+
+For `D ≥ 1` and `j < D`, [`reduction_reproduces`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassReductionPower.lean)
+combines [exact trace reconstruction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassReductionProduct.lean) and the
+[integer entries of the companion matrix of powers](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/PowerReductionIntegral.lean)
+with the [row congruence](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/GaussianReconstruction.lean). The coefficients
+of column `j` in the reduction matrix reproduce Ramanujan column `j`
+from the first `φ(D)` columns at any positive modulus.
+
+Now let `q = p^h` for prime `p ∤ D` and `h ≥ 1`. With `F ≥ 1`,
+`R < q^F` and powers of `W` separated over period `D`,
+[`reduced_power`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassReductionPower.lean) evaluates each such column as `W^j`.
+The argument cancels `D`, so it also works when `p` divides `φ(D)`.
+For `D ≥ 2` this includes the column at `j = φ(D)` giving the
+companion relation.
+
+#### Evaluation from a scalar power relation
+
+[Store the weights](Lean/IPRADerivations/Algebra/FiniteSeries/PackedScalarPower.lean) of a scalar power sum in increasing
+exponent order. If `W^k = Σ_{i < k} r(i) W^i`, the stored vector is
+the value prescribed for the generator's `k`th power. With `q ≥ 2`,
+`k ≥ 2`, `F ≥ 1` and `R < q^F`, [evaluation at `W`](Lean/IPRADerivations/Algebra/FiniteSeries/MonicScalarPower.lean)
+is a homomorphism from the monic algebra of width `k` into the target
+of width `F`. It preserves products even when the widths differ.
+
+At `k = φ(D)` the [companion column](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassReductionPower.lean) supplies the
+power relation under its separation and prime-power hypotheses for
+`D ≥ 2`. The homomorphism requires `φ(D) ≥ 2` as well. Applying the
+product identity to rational rows requires identifying the row product
+with this algebra product or evaluating those rows directly.
+
+#### The range of the companion exponents
+
+[`phi_add_phi_le`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Totient/PhiRange.lean) proves `2φ(D) ≤ D` for even
+`D ≥ 2`. Thus if `i,j < φ(D)`, then `i+j < D` and the
+[reduced power formula](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassReductionPower.lean) applies at their sum.
+[`two_le_phi`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Totient/PhiRange.lean) gives `2 ≤ φ(D)` for all `D ≥ 3`,
+as required for the [monic evaluation map](Lean/IPRADerivations/Algebra/FiniteSeries/MonicScalarPower.lean)
+at width `φ(D)`. The upper bound also covers `D = 2`, where the
+width is one.
+
+#### A common factor in column evaluations
+
+Let `E` sum the entries of a column against the powers of `W`.
+At a positive modulus, suppose the weighted value `r(b) E(C_b)`
+equals `A u_b` for each `b < k`. Then [`column_power_product`](Lean/IPRADerivations/Algebra/FiniteSeries/ColumnPowerProduct.lean)
+gives `E(Σ_b r(b) C_b) = A Σ_b u_b`. The common factor `A` may be a
+coefficient vector. The same conclusion holds if the input terms
+are supplied in the reverse order `u_{k−1−b}`. This allows the
+stored polynomial rows and the ascending power coordinates to be read
+in their respective orders. Instantiating the lemma still requires the
+individual column identities.
 
 #### Counting marked sites by orbit
 

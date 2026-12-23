@@ -2104,6 +2104,17 @@ replacement of weights by congruent representatives. To combine
 columns with a common eigenvalue for the row of powers use
 [PowerCombination](PowerCombination.lean).
 
+[PackedScalarPower](PackedScalarPower.lean) reads the coefficient
+sequence of a scalar power sum in ascending degree order.
+[MonicScalarPower](MonicScalarPower.lean) uses the equation for the
+`k`th power to evaluate the monic algebra of width `k ≥ 2` in another
+coefficient algebra. The source and target widths may differ.
+
+[ColumnPowerProduct](ColumnPowerProduct.lean) factors the evaluation
+of a weighted column sum. Use `column_power_product_reverse` when the
+remaining terms are stored in reverse order. The reversal lemma
+`fold_reflect` also covers length zero.
+
 [TowerCopiedFourier](TowerCopiedFourier.lean): block-copied route tables (`copiedRouteMap`, `copiedRouteTable`, `copied_route_map_spec`, `copied_site_map`, `copied_routes`), block-copied Fourier tower resolution across general `TowerFourierContract` and monic word-encoded cyclotomic extensions (`tower_copied_fourier_resolution`, `tower_copied_cyclotomic_fourier_resolution`, `monic_word_seq_copied_cyclotomic_resolution`, `four_site_copied_fourier_resolution_p3_H5`), weighted and scalar source lifts (`tower_copied_weighted_source_lift`, `tower_copied_weighted_source_lift_scalar`, `tower_copied_cyclotomic_weighted_source_lift`, `tower_copied_cyclotomic_weighted_source_lift_scalar`), and normalized word reads preserving unit-adjusted and retracted carriers (`tower_copied_normalized_read_target`, `tower_copied_normalized_read_of_retract`, `tower_copied_unit_adjust_normalized_read`).
 
 [FourierRankObstruction](FourierRankObstruction.lean): single-form outer-product pairings and 2×2 minor vanishing in `𝒜̄` and modulo `p` (`singleFormMatrix`, `singleFormPairing`, `single_form_frobenius_gram`, `single_form_first_block_entry`, `rank_one_outer_minor_eq`, `rank_one_outer_minor_zero`, `rank_one_scalar_minor_mod_p`), `ℤ/p`-linear functionals and constant-term coordinate projection (`linearFunctionalModP`, `coordFuncBody`, `coord_functional_linear`, `coord_zero_on_unit`), rank-1 impossibility theorems for `frobenius_pairing_not_rank_one`, `functional_pairing_not_rank_one`, `fourier_row_not_single_form`, `hom_rank_one_not_unit_zero`, `fourier_row_not_hom_single_form`, `fourier_row_functional_not_rank_one`, and `fourier_row_coord0_not_rank_one`, together with unconditional 4-site `p = 3, H = 5` rank-1 obstructions (`four_site_not_single_form_p3_H5`, `four_site_not_hom_single_form_p3_H5`, `four_site_coord0_not_rank_one_p3_H5`, `four_site_row_not_rank_one_p3_H5`).
