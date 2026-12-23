@@ -1,6 +1,6 @@
 # `AnalyticNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 566 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 568 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -553,6 +553,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCompanionBound`](ModularArithmetic/MatrixTuples/PackedCompanionBound.lean) | Companion intertwiners | Modulo `p ≥ 1`, for companion `C`, `companion_row_retraction` recovers each solution of `CX = XU` from its first row. With `l` columns there are at most `p^l` solutions. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCompanionRestriction`](ModularArithmetic/MatrixTuples/PackedCompanionRestriction.lean) | Companion intertwiners | Over a prime field, suppose `LV = I` and `UV = VS` on a frame of width `k`. If a companion block of positive size admits `p^l` maps to `U` on `l` coordinates, `companion_restrict` gives `p^k` maps to `S`. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKernelRestriction`](ModularArithmetic/MatrixTuples/PackedKernelRestriction.lean) | Companion intertwiners | Given `WY = YU`, `kernelAction_spec` restricts `U` to a basis of the kernel of `Y`. Theorem `kernelAction_full` transfers a full companion count to this action. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedStackKernel`](ModularArithmetic/MatrixTuples/PackedStackKernel.lean) | Packed matrices | For a positive modulus and positive block height, `block_kernel` recovers the homogeneous equation for each specified bounded block of a stack. Theorem `zero_of_parts` recovers a zero matrix from its two zero row parts. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedColumnKernel`](ModularArithmetic/MatrixTuples/PackedColumnKernel.lean) | Packed matrices | Theorem `rectangle_vanishes` extends a trivial right kernel on bounded columns to bounded rectangles. For any modulus at least two, `basisChange_of_columns` gives a packed inverse for a bounded square matrix satisfying the column test. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCopiesBlocks`](ModularArithmetic/MatrixTuples/PackedCopiesBlocks.lean) | Matrices over prime fields | For positive block size, `copies_intertwine` derives the intertwining equation for two direct sums from `BZ = ZC` on every square block `Z`. Theorem `transpose_copies` transposes each summand. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImageEmbedding`](ModularArithmetic/MatrixTuples/PackedFrameImageEmbedding.lean) | Matrices over prime fields | The theorem `index_mul_iff` reflects image equality through a frame. Theorem `kill_of_index` transfers annihilation to any representative. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKernelFrameImages`](ModularArithmetic/MatrixTuples/PackedKernelFrameImages.lean) | Matrices over prime fields | Given `WY = YU`, `kernel_push` and `kernel_pull` convert between invariant frames in kernel coordinates and ambient frames killed by `Y`. |

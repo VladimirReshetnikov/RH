@@ -149,6 +149,25 @@ cost. [UnitPowerTest](Words/UnitPowerTest.lean) gives both polynomial
 zeros at every point. For base-`p` words of width `φ(D)`, use
 [`zero_of_test`](Words/UnitPowerSeparation.lean) to conclude `A = C = 0`.
 
+## Evaluation in prime coordinates
+
+[ScanPrefix](Words/ScanPrefix.lean) tracks how one new coefficient
+changes each output digit. [ScanMatrix](Words/ScanMatrix.lean)
+places the digits of `b x^j` in column `j`. Use two multipliers,
+`1` and `b`, to form the [signed matrix](Words/SignedMatrix.lean).
+Its product with a column of length `2L` reads `A(x) + b C(x)`
+from two halves of length `L`.
+
+## The signed orbit matrix
+
+[UnitPowerMatrix](Words/UnitPowerMatrix.lean) uses `p²` to choose the
+same leaders at any coefficient modulus `q`. At `q = p` the blocks
+read the signed polynomial test. [UnitPowerBasis](Words/UnitPowerBasis.lean)
+deduces a trivial column kernel and, given the dimension identity,
+an inverse. At every modulus `p^k` with `k ≥ 1`, any bounded square
+matrix reducing to this exact residue matrix has an inverse reducing
+to the residue inverse.
+
 ## Polynomial applications
 
 - [`CyclotomicRoots.lean`](CyclotomicRoots.lean): modular equivalence `rmod(X^j − 1) = 0 ↔ x^j = 1` (`power_of_rmod`, `rmod_of_power`), unit property of roots (`member_of_root`), iterated Frobenius (`frobenius_iter`, `power_pred_pw`), and Bézout gcd powers (`power_comb`, `power_gcd`).

@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **2,193 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
+This directory contains **2,198 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
 
 ## Main themes
 
@@ -184,6 +184,15 @@ and the [distinct powers of a root of unity](FiniteFields/Words/UnitPowerVector.
 [forces both coefficient words to vanish](FiniteFields/Words/UnitPowerSeparation.lean)
 at width `φ(D)` when the words are below `p^φ(D)`.
 
+[Track one more Horner digit](FiniteFields/Words/ScanPrefix.lean)
+to read the [weighted evaluation matrix](FiniteFields/Words/ScanMatrix.lean).
+Two such blocks give the [signed evaluation matrix](FiniteFields/Words/SignedMatrix.lean)
+over the prime field.
+
+[Stack the signed evaluations](FiniteFields/Words/UnitPowerMatrix.lean)
+over the prime field. With the dimension identity, [invert that matrix and any
+square lift reducing to it](FiniteFields/Words/UnitPowerBasis.lean).
+
 [Interchange row and column sums of residue vectors](FiniteAlgebra/ResidueVectorFubini.lean)
 at any positive modulus.
 
@@ -194,4 +203,4 @@ to [transfer a table of responses](FiniteFields/Words/FieldResponseTransfer.lean
 
 ## Catalog
 
-- [`MODULES.md`](MODULES.md) — 251-module catalog linking each Lean file to its source packet and proved theorems.
+- [`MODULES.md`](MODULES.md) — 256-module catalog linking each Lean file to its source packet and proved theorems.

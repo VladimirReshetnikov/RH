@@ -3594,6 +3594,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCompanionBound`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCompanionBound.lean) | Modulo `p ≥ 1`, for companion `C`, `companion_row_retraction` recovers each solution of `CX = XU` from its first row. With `l` columns there are at most `p^l` solutions. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCompanionRestriction`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCompanionRestriction.lean) | Over a prime field, suppose `LV = I` and `UV = VS` on a frame of width `k`. If a companion block of positive size admits `p^l` maps to `U` on `l` coordinates, `companion_restrict` gives `p^k` maps to `S`. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKernelRestriction`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKernelRestriction.lean) | Given `WY = YU`, `kernelAction_spec` restricts `U` to a basis of the kernel of `Y`. Theorem `kernelAction_full` transfers a full companion count to this action. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedStackKernel`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedStackKernel.lean) | For a positive modulus and positive block height, `block_kernel` recovers the homogeneous equation for each specified bounded block of a stack. Theorem `zero_of_parts` recovers a zero matrix from its two zero row parts. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedColumnKernel`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedColumnKernel.lean) | Theorem `rectangle_vanishes` extends a trivial right kernel on bounded columns to bounded rectangles. For any modulus at least two, `basisChange_of_columns` gives a packed inverse for a bounded square matrix satisfying the column test. |
 | [`Algebra/FiniteFields/Words/CompanionKernelDimension`](Lean/IPRADerivations/Algebra/FiniteFields/Words/CompanionKernelDimension.lean) | For `q = p^f` and `WY = YU` with full companion count for `U`, `kernel_count` gives `q^b` vectors in the kernel. Then `kernel_dimension` gives prime nullity `f b`. |
 | [`Algebra/FiniteFields/Words/CompanionKernelImages`](Lean/IPRADerivations/Algebra/FiniteFields/Words/CompanionKernelImages.lean) | For `WY = YU` with `f h` excess rows and full companion counts for `U` and `Wᵀ`, `kernel_image_pair` counts distinct images of frames from `j` companion blocks in the two kernels as `[b choose j]_q` and `[b+h choose j]_q`. |
 | [`Algebra/FiniteFields/Words/CompanionKernelPair`](Lean/IPRADerivations/Algebra/FiniteFields/Words/CompanionKernelPair.lean) | For a rectangle intertwining sums of transposed companion blocks, `standard_kernel_image_pair` supplies both Gaussian image counts. The transpose uses the original companion blocks. |
@@ -3659,6 +3661,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Algebra/FiniteFields/Words/UnitPowerInputs`](Lean/IPRADerivations/Algebra/FiniteFields/Words/UnitPowerInputs.lean) | The predicate `signedOrbit` records the field, order, coprimality and two distinct conjugates. Under the dyadic and inert hypotheses, `opposite_orbit` supplies these inputs and the separate dimension identity in degree ord_D(−p). |
 | [`Algebra/FiniteFields/Words/UnitPowerTest`](Lean/IPRADerivations/Algebra/FiniteFields/Words/UnitPowerTest.lean) | From one zero signed value per p² cycle, `two_values` gives both conjugate evaluations at each reduced residue power. Then `two_scans` gives vanishing of the two polynomial scans separately. |
 | [`Algebra/FiniteFields/Words/UnitPowerSeparation`](Lean/IPRADerivations/Algebra/FiniteFields/Words/UnitPowerSeparation.lean) | For words A,C below p^φ(D), `zero_of_test` gives A = C = 0 from the signed orbit test at width φ(D). The proof applies the finite field root bound twice to the same list of distinct powers. |
+| [`Algebra/FiniteFields/Words/ScanPrefix`](Lean/IPRADerivations/Algebra/FiniteFields/Words/ScanPrefix.lean) | Theorem `scan_prepend` tracks a new leading coefficient through the remaining Horner steps. Theorem `weighted_scan_digit` gives the corresponding recurrence for each digit of a weighted evaluation. |
+| [`Algebra/FiniteFields/Words/ScanMatrix`](Lean/IPRADerivations/Algebra/FiniteFields/Words/ScanMatrix.lean) | Column j of `scanMatrix` stores the d base-p digits of b x^j. Theorem `scan_matrix_action` reads the product with a coefficient column of length L as the field word for b A(x). |
+| [`Algebra/FiniteFields/Words/SignedMatrix`](Lean/IPRADerivations/Algebra/FiniteFields/Words/SignedMatrix.lean) | For a valid field and bounded x,b, `signed_matrix_action` reads A(x) + b C(x) from the d by 2L matrix on the stacked input. Theorem `signed_matrix_column` splits a bounded column into its two coefficient words. |
+| [`Algebra/FiniteFields/Words/UnitPowerMatrix`](Lean/IPRADerivations/Algebra/FiniteFields/Words/UnitPowerMatrix.lean) | The construction `matrixOver` fixes the p² orbit leaders while varying the coefficient modulus q. At q = p, `test_of_kernel` turns a column killed by the stacked signed evaluation matrix into the polynomial test on its two halves. |
+| [`Algebra/FiniteFields/Words/UnitPowerBasis`](Lean/IPRADerivations/Algebra/FiniteFields/Words/UnitPowerBasis.lean) | Theorem `column_kernel` gives a trivial right kernel for the residue matrix. With the dimension identity, `matrix_basis` gives its inverse and `lifted_basis` inverts any bounded square lift reducing to that matrix, with matching inverse modulo p. |
 | [`Algebra/FiniteAlgebra/ResidueVectorFubini`](Lean/IPRADerivations/Algebra/FiniteAlgebra/ResidueVectorFubini.lean) | At positive modulus, `fold_add` separates the sum of pointwise vector additions. Theorem `vector_fubini` interchanges the row and column sums of any finite array, including either empty dimension. |
 | [`Algebra/FiniteAlgebra/ResidueActionFold`](Lean/IPRADerivations/Algebra/FiniteAlgebra/ResidueActionFold.lean) | Theorem `iterateScale_fold` moves a fixed scalar and repeated right multiplication through a finite sum, even with different layouts. |
 | [`Algebra/FiniteFields/Words/FieldResponseGrid`](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldResponseGrid.lean) | The matrix index determines the input to a vector program. Theorem `responseGrid_at` reads one term at a matrix and degree. |
@@ -13008,6 +13015,64 @@ the field of degree `d = ord_D(−p)`, a root of order `D` and a
 square root of `−δ`. It also proves `d · cycleCount = 2φ(D)`.
 Using the criterion for a matrix requires a separate calculation
 identifying its rows with these polynomial evaluations.
+
+#### The matrix of one signed evaluation
+
+In a valid field of size `p^d` let `x,b < p^d`. Column `j < L` of
+[`scanMatrix`](Lean/IPRADerivations/Algebra/FiniteFields/Words/ScanMatrix.lean) contains the `d` base-`p` digits of
+`b x^j`. The [Horner recurrence](Lean/IPRADerivations/Algebra/FiniteFields/Words/ScanPrefix.lean) reads each digit
+of the weighted evaluation as a partial dot product modulo `p`.
+Thus multiplication by the input column gives the word for `b A(x)`
+using the low `L` digits of `A`. This works for any width `L`.
+
+Place the matrices with multipliers `1` and `b` side by side.
+The [signed matrix](Lean/IPRADerivations/Algebra/FiniteFields/Words/SignedMatrix.lean) over the prime field has `d`
+rows and `2L` columns. On the vertical concatenation of `A` and
+`C` it gives the word for `A(x) + b C(x)`. For any bounded column
+of length `2L`, `signed_matrix_column` reads the same value from
+its upper and lower halves.
+
+#### From a column test to a packed inverse
+
+The [stack equations](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedStackKernel.lean) apply for any positive modulus.
+If a stack of blocks of positive height kills a rectangle `X`, each
+in-range block also kills `X`. One can supply any bounded expression
+equal to the selected block. If the upper and lower row parts of a
+bounded rectangle both vanish, `zero_of_parts` recovers `X = 0`.
+
+The [column test](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedColumnKernel.lean) asks whether every bounded column
+`v` with `Av = 0` is zero. Applying it to each column of a bounded
+rectangle gives `AX = 0 → X = 0`. Transposition gives the left
+kernel condition for `Aᵀ`. For a bounded square matrix over any
+modulus `q ≥ 2`, this yields the frame test and hence the packed
+inverse `frameInverse`. Primality of `q` is unnecessary.
+
+#### The signed orbit matrix and its lifts
+
+Write `L = φ(D)` and `N = 2L`. The [stacked matrix](Lean/IPRADerivations/Algebra/FiniteFields/Words/UnitPowerMatrix.lean)
+`matrixOver f p q d H z b D x` uses coefficient modulus `q`.
+Its leaders always come from multiplication by `p²` with cost term
+`f` and parameter `x`. Holding `p,D,f,x` fixed preserves their order
+as `q` varies.
+
+For `q = p` let `M = matrix f p d H z b D x`. Under the
+[`signedOrbit` hypotheses](Lean/IPRADerivations/Algebra/FiniteFields/Words/UnitPowerInputs.lean), this is a matrix over
+the prime field with `d · cycleCount(f,D,p²,x)` rows and `N` columns.
+Each leader `t` contributes a [block of d rows](Lean/IPRADerivations/Algebra/FiniteFields/Words/SignedMatrix.lean) for
+`A(y_t) + b C(y_t)`, where `y_t = z^label(t)`. If `M` kills a
+bounded column, [every block kills it](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedStackKernel.lean). The two
+halves encode words `A,C < p^L`. The [polynomial criterion](Lean/IPRADerivations/Algebra/FiniteFields/Words/UnitPowerSeparation.lean)
+makes both zero, proving the column test even before a row count
+is supplied.
+
+With `d · cycleCount(f,D,p²,x) = N` the matrix is square. The
+[column test](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedColumnKernel.lean) now yields the inverse in
+[`matrix_basis`](Lean/IPRADerivations/Algebra/FiniteFields/Words/UnitPowerBasis.lean). For `k ≥ 1`, `lifted_basis` applies
+to any bounded `N` by `N` matrix `U` modulo `p^k` satisfying
+`changeBase (p^k) p N N U = M`. It gives a packed inverse of `U`
+whose reduction modulo `p` is `frameInverse p N N M`. For a
+particular higher precision stack one must establish this projection
+to the same residue matrix, including the chosen row order.
 
 #### Counting marked sites by orbit
 
