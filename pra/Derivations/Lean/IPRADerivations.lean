@@ -1166,6 +1166,7 @@ import IPRADerivations.Algebra.FiniteAlgebra.ResidueAdditionLaws
 import IPRADerivations.Algebra.FiniteAlgebra.ResidueScalarLaws
 import IPRADerivations.Algebra.FiniteAlgebra.ResidueScalarIteration
 import IPRADerivations.Algebra.FiniteAlgebra.SignedResidueSum
+import IPRADerivations.Algebra.FiniteAlgebra.ResidueFilteredSum
 import IPRADerivations.Algebra.FiniteAlgebra.ResidueProjection
 import IPRADerivations.Algebra.FiniteAlgebra.ResidueBasis
 import IPRADerivations.Algebra.FiniteAlgebra.ResidueSums
@@ -16366,6 +16367,8 @@ import IPRADerivations.Algebra.FiniteFields.Words.FieldHankel
 import IPRADerivations.Algebra.FiniteFields.Words.FieldRectangleTranspose
 import IPRADerivations.Algebra.FiniteFields.Words.OppositeOrderAction
 import IPRADerivations.Algebra.FiniteFields.Words.FieldTransposeIncidence
+import IPRADerivations.Algebra.FiniteFields.Words.FieldIncidenceSum
+import IPRADerivations.Algebra.FiniteFields.Words.FieldIncidenceAction
 import IPRADerivations.Algebra.FiniteFields.Words.CompanionBasis
 import IPRADerivations.Algebra.FiniteFields.Words.PrimaryWeight
 import IPRADerivations.Algebra.FiniteFields.Words.CompanionRelation

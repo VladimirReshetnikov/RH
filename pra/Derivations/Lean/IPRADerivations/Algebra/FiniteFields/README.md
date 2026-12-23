@@ -61,6 +61,12 @@ order `D` and a packed action at any precision `p^K`.
 by expanding the transposed matrix. The pairing matches the resulting
 images with those killed by the transpose of the original expansion.
 
+Keep the ambient image lists fixed and [test each representative
+against an expansion](Words/FieldIncidenceSum.lean) of the input matrix
+on the source side and of its field transpose on the target side.
+[Apply the triangular row](Words/FieldIncidenceAction.lean) to
+the resulting vector sums using a single input and right factor.
+
 See the [module catalog](MODULES.md) for individual theorems.
 
 ## Quadratic fields

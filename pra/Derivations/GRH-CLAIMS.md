@@ -3535,6 +3535,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Algebra/FiniteFields/Words/OppositeOrderAction`](Lean/IPRADerivations/Algebra/FiniteFields/Words/OppositeOrderAction.lean) | For prime `p` and even order `f` of `−p` modulo `D`, `opposite_root` constructs a root of order `D` in the first field presentation of degree `f`. Under the dyadic condition, `image_action_dyadic` specializes the triangular row through `i ≤ r < h` at every precision `p^K`. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKilledImageBasis`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKilledImageBasis.lean) | Suppose the basis change `V` satisfies `UV = VS` and `Y(VX) = 0 ↔ ZX = 0` for all bounded matrices of the chosen width. Then `killedCount_basis` equates the filtered image counts for `S` and `U`. |
 | [`Algebra/FiniteFields/Words/FieldTransposeIncidence`](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldTransposeIncidence.lean) | For any field matrix and dimension, `fieldRectangle_transpose_count` equates the number of invariant images killed by the expansion of the field transpose with the count for the transpose of the expansion. |
+| [`Algebra/FiniteAlgebra/ResidueFilteredSum`](Lean/IPRADerivations/Algebra/FiniteAlgebra/ResidueFilteredSum.lean) | For `M ≥ 1`, `sum_hits` sums a fixed vector once per nonzero test result. With weight `a`, `sum_hits_weighted` scales the vector by `a` times the number of hits. |
+| [`Algebra/FiniteFields/Words/FieldIncidenceSum`](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldIncidenceSum.lean) | For an intertwiner `Y`, `incidence_sum` sums a weighted vector over ambient images with `YX = 0`. Theorems `source_incidence` and `target_incidence` give the two weighted counts by expanding a field matrix and its field transpose separately. |
+| [`Algebra/FiniteFields/Words/FieldIncidenceAction`](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldIncidenceAction.lean) | At any positive modulus, `incidence_action` expresses the cleared source incidence sum as an integral triangular combination of target incidence sums. The same input vector and right factor are used throughout the row. |
 | [`GRH/Completion/TerminalNullChoicePrices`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoicePrices.lean) | Encode one pairing and h coordinate tests as a price list and compute its weight. |
 | [`GRH/Completion/TerminalNullChoiceTotal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceTotal.lean) | Show the scaled price blocks total the required deduction, including the unramified price case. |
 | [`GRH/Completion/TerminalNullChoiceCover`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceCover.lean) | Force a strict pairing or coordinate test on any underpaid edge once exempt edges have their ordinary charge. |
@@ -12902,6 +12905,35 @@ and `Z` using a diagonal copy of the symmetric pairing per row of `A`.
 The [count for the field transpose](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldTransposeIncidence.lean) with the
 transposed companion action equals the count for `Yᵀ` with the
 companion action, in every dimension.
+
+#### Image transfer over fixed lists of representatives
+
+Fix a field of size `q = p^f` and a matrix `A` of shape `(n+h) × n`.
+Expand `A` and its field transpose `Aᵀ` separately in prime coordinates,
+giving `Y` and `Z`. For each dimension, use one representative `X` per
+invariant image in the ambient space. Both lists use the transposed
+companion action and are independent of `A`. In the [incidence sums](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldIncidenceSum.lean),
+a source representative in dimension `i` contributes weight `z^((n+h)i)`
+when `YX = 0`. A target representative in dimension `j` contributes
+weight `z^(nj)` when `ZX = 0`. The [change of basis](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldTransposeIncidence.lean)
+identifies this last count with the one for `Yᵀ` in the triangular row.
+
+At any coefficient modulus `M ≥ 1`, [summing a fixed vector](Lean/IPRADerivations/Algebra/FiniteAlgebra/ResidueFilteredSum.lean)
+with one weight per hit scales the vector by that weight times
+the number of hits. Let `S_i` and `A_j` denote the source and target
+incidence sums acting on vectors. Write `U_j` for `j` right multiplications
+by one fixed factor and `E(i,j)` for the signed integral table entry.
+For `z = p^b`, `q = z²`, `h = T+1` and `μ ≥ b(Ti+i²)`,
+[the row identity](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldIncidenceAction.lean) on one common input `V` is
+
+```
+Σᵛ_{j≤i} E(i,j) · U_(i−j)(A_j(U_j(V))) = p^μ · S_i(U_i(V)).
+```
+
+The formula retains the factor `p^μ` even when it vanishes modulo
+`M`. The interpretation of the incidence tests as local translates
+and the identification of the right factor with the character
+remain separate obligations.
 
 #### One coordinate at one precision
 

@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **2,130 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
+This directory contains **2,133 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
 
 ## Main themes
 
@@ -96,6 +96,12 @@ as the uniform bound on that degree.
 and use the symmetric pairing to recover the count for the transpose
 in prime coordinates.
 
+[Sum a fixed residue vector over a filtered list](FiniteAlgebra/ResidueFilteredSum.lean).
+For the [two lists of ambient images](FiniteFields/Words/FieldIncidenceSum.lean),
+expand a field matrix and its field transpose separately. Test each
+representative against the corresponding expansion. The
+[weighted vector sums satisfy the triangular identity](FiniteFields/Words/FieldIncidenceAction.lean).
+
 ## Catalog
 
-- [`MODULES.md`](MODULES.md) — 187-module catalog linking each Lean file to its source packet and proved theorems.
+- [`MODULES.md`](MODULES.md) — 190-module catalog linking each Lean file to its source packet and proved theorems.

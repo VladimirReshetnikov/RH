@@ -123,6 +123,10 @@ table. At positive modulus the iterates preserve addition and scaling.
 `a−b` at modulus `M ≥ 1`. Equal differences give the same scaling,
 so a sum of multiples of a fixed vector uses only the signed total.
 
+[Sum a common vector on successful tests](ResidueFilteredSum.lean)
+by multiplying it by the number of nonzero test results. A common
+weight multiplies this count at any positive modulus.
+
 ## Rational representatives
 
 [ClearedCoordinates](ClearedCoordinates.lean) relates a rational vector

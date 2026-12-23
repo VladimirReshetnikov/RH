@@ -59,6 +59,8 @@ Back to the [proof guide](README.md).
 | [`FieldRectangleTranspose`](Words/FieldRectangleTranspose.lean) | Let `Y` and `Z` expand a field matrix `A` of shape `r × s` and its field transpose. For diagonal copies of the pairing, `fieldRectangle_transpose` gives `Yᵀ K_r = K_s Z`, and `fieldRectangle_transpose_kernel` gives `Yᵀ(K_r X) = 0 ↔ ZX = 0`. |
 | [`OppositeOrderAction`](Words/OppositeOrderAction.lean) | For prime `p` and even order `f` of `−p` modulo `D`, `opposite_root` constructs a root of order `D` in the first field presentation of degree `f`. Under the dyadic condition, `image_action_dyadic` specializes the triangular row through `i ≤ r < h` at every precision `p^K`. |
 | [`FieldTransposeIncidence`](Words/FieldTransposeIncidence.lean) | For any field matrix and dimension, `fieldRectangle_transpose_count` equates the number of invariant images killed by the expansion of the field transpose with the count for the transpose of the expansion. |
+| [`FieldIncidenceSum`](Words/FieldIncidenceSum.lean) | For an intertwiner `Y`, `incidence_sum` sums a weighted vector over ambient images with `YX = 0`. Theorems `source_incidence` and `target_incidence` give the two weighted counts by expanding a field matrix and its field transpose separately. |
+| [`FieldIncidenceAction`](Words/FieldIncidenceAction.lean) | At any positive modulus, `incidence_action` expresses the cleared source incidence sum as an integral triangular combination of target incidence sums. The same input vector and right factor are used throughout the row. |
 
 ## Orbits
 
