@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicRowsFinalLevel
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicRowsEulerRows
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.CyclotomicRowsEulerRows
 
 /-!
 # The final level at the discriminant of a monic integer divisor of `X^(q₁) − 1`

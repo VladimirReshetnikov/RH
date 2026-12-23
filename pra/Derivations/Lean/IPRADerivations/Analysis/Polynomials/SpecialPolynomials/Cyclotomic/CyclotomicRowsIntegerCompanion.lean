@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalMonicScalarNorm
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicRowsIntegerScalars
+import IPRADerivations.Analysis.Polynomials.Products.RationalIntegerCoefficients
 import IPRADerivations.Foundations.BoundedSyntaxInduction
 import IPRADerivations.Foundations.BoundedInductTactic
 

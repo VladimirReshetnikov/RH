@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,820 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,806 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -568,6 +568,14 @@ The [degree ratio](SpreadNeighborTraceClassFactorStep.lean) uses the
 The [trace product](SpreadNeighborTraceClassUnitSieve.lean) applies the
 [prime-power formula](../../ArithmeticFunctions/Ramanujan/PrimePowerValue.lean)
 to identify the two signs of the Ramanujan sum.
+
+## Cyclotomic rows at the selected level
+
+The [discriminant rows](CyclotomicRowsDivisorLevel.lean) use the
+[cyclotomic polynomial programs](../../../Analysis/Polynomials/README.md).
+The [computed degree](../../../Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicExactDegree.lean)
+comes from list lengths. The [level argument](CyclotomicExactLevel.lean)
+uses an additional exactness hypothesis.
 
 ## Column counts and directed fees
 

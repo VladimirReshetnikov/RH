@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicTowerTail
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicRowsEulerRows
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.CyclotomicRowsEulerRows
 
 /-! The computed rational different is exactly the tail of the Euler polynomial after leading cancellation. Remainder uniqueness needs no restriction on the lengths of the two quotient lists. -/
 
@@ -11,24 +11,21 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CyclotomicTowerReduction
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalHorner (qzero qadd qmul horner hornerF evaluate horner_zero horner_succ
-  canonical_congr horner_canonical)
-open GaussianRationalSyntheticDivision (qone qmul_congr qadd_congr qsub_congr)
-open GaussianRationalMetric (qsub qsub_canonical)
-open GaussianTranslatedNonconstant (recode)
+open GaussianRationalHorner (qadd qmul hornerF evaluate)
+open GaussianRationalSyntheticDivision (qone qmul_congr qadd_congr)
 open GaussianRationalMonicReduction (singleton singleton_length singleton_evaluation)
 open GaussianRationalMonicRemainderUniqueness (sameDecomposition remainder_coefficients_unique_lengths)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_length sequence_decode subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr subst_length)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
 open GaussianRationalSyntheticCoefficientValues (qmul_recode_right)
-open GaussianRationalEulerDerivative (eulerCoefficients euler_length euler_coefficient)
-open GaussianRationalNaturalScale (natScale natScale_as_product natScale_congr)
+open GaussianRationalEulerDerivative (eulerCoefficients euler_length)
 open GaussianPolynomialMonicCompanion (rowShape)
 open CyclotomicRowsProductDecomposition (remainderQuotient remainder_quotient_length
   remainder_decomposition)
 open CyclotomicRowsEulerRows (differentRows eulerRows euler_rows_match different_input)
-open CyclotomicRowsConstantBridge (monicList rowList sameEntries entries_at monic_list_length
-  monic_list_lead row_list_length row_list_canonical value_of_entries)
+open CyclotomicRowsConstantBridge
+  (monicList rowList sameEntries monic_list_length monic_list_lead row_list_length row_list_canonical
+   value_of_entries)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

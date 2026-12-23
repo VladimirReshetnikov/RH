@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumCyclotomicOriginalCoordinate
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumIntegralMatrixTrace
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumRamanujanDenominators
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicRowsIntegerCompanion
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.CyclotomicRowsIntegerCompanion
 
 /-! Inverse powers of the cyclotomic generator preserve the integer
 representatives, and the exact shifted moments are their multiplication

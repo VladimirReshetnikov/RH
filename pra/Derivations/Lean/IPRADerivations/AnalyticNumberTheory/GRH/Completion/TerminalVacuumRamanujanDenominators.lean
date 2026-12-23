@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumRamanujanCoefficientRecovery
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumGaussianIntegralRemainder
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicRowsEulerRows
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.CyclotomicRowsEulerRows
 
 /-! Integral shifted trace moments imply that the conductor clears
 the corresponding native cyclotomic power-basis denominators. -/
@@ -17,7 +17,7 @@ open CyclotomicProgramTable (cyclotomicRow cyclotomicDegree subst_cyclotomicDegr
 open CyclotomicRowsConstantBridge (monic_list_length)
 open GaussianRationalHorner (qmul)
 open GaussianRationalNaturalScale (naturalPoint)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (subst_entry)
 open RationalGaussianEmbedding (scalarZero)
 open TerminalVacuumGaussianIntegral (integer subst_integer entries subst_entries integer_congr embedded entry_at)
 open TerminalVacuumGaussianIntegralRemainder (reduced_integral)

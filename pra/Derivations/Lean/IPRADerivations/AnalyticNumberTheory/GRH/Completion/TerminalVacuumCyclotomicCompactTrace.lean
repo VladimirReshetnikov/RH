@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.ReducedResidues
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumRamanujanTrace
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicExactDegree
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.CyclotomicExactDegree
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.GaussianRationalBlockSums
 
 /-! The masked Ramanujan fold and the compact primitive label fold

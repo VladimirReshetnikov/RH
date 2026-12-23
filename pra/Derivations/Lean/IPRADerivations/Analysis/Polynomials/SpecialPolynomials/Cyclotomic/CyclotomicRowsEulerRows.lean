@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicRowsConstantBridge
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicRowsRemainderInteger
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.CyclotomicRowsConstantBridge
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.CyclotomicRowsRemainderInteger
 
 /-!
 # The different row and the cofactor row of a monic integer divisor of `X^n − 1`

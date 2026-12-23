@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumFourierShiftRows
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumIntegralCoordinateRows
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumRamanujanPolynomial
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicRowsIntegerCompanion
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.CyclotomicRowsIntegerCompanion
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumQuadraticSourceRows
 
 /-! The cleared Fourier shift in the original trace argument has
@@ -21,12 +21,12 @@ open CyclotomicRowsIntegerScalars (integerEntries denominator_congr)
 open GaussianPolynomialMonicCompanion (rowShape)
 open GaussianRationalHorner (scalar_cancel scalar_congr)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr length)
+open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open RationalArithmetic (represents subst_represents multiply_guard)
 open RationalIntegerNormalization (normalize subst_normalize normalize_unit_denominator normalize_preserves_value)
 open RationalRepresentations (represents_multiply)
 open RationalSignedCommonDenominator (represented_normalize)
-open RationalSupMetric (denominatorOf subst_denominatorOf)
+open RationalSupMetric (subst_denominatorOf)
 open TerminalVacuumFourierShiftDenominator (denominator denominator_positive)
 open TerminalVacuumFourierShiftRows (signedBody rationalBody powerRow sourceData represented_rows)
 open TerminalVacuumIntegralCoordinateRows (scaled)

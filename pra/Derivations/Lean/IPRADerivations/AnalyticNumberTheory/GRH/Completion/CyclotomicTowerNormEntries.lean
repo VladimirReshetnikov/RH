@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicTowerNormMagnitude
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicRowsEulerRows
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.CyclotomicRowsEulerRows
 
 /-! A pointwise rational multiplier on the singleton rows suffices to scale the norm. -/
 

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicProgramDivisorProduct
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.CyclotomicProgramDivisorProduct
 
 /-!
 # The cyclotomic program
@@ -92,7 +92,7 @@ theorem table_zero : Γ ⊢[PRAAx] table (zero : PTm n) ≐ singleton (singleton
 theorem table_succ (N : PTm n) : Γ ⊢[PRAAx] table (succ N) ≐ tableStep (table N) N := by
   have e : Γ ⊢[PRAAx] table (succ N) ≐ app tableStepF ![table N, N] :=
     rec2_succ_app tableInitial tableStepF ![var 1, var 0] N zero _
-      (by funext i; fin_cases i <;> simp; all_goals rfl)
+      (by funext i; fin_cases i <;> simp; rfl)
   exact e.eqTrans (step_program _ _)
 
 theorem table_length (N : PTm n) : Γ ⊢[PRAAx] length (table N) ≐ succ N := by

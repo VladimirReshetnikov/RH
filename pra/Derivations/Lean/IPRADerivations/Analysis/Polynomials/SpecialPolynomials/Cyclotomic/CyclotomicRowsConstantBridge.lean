@@ -1,7 +1,7 @@
 import IPRADerivations.Analysis.Polynomials.RootFinding.Reconstruction.RootProducts.GaussianPowerFactorDerivativeRemainder
 import IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalMonicConstantNorm
 import IPRADerivations.Analysis.Exponential.Estimates.Magnitude.GaussianExponentialRealPartMajorant
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicRowsProductDecomposition
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.CyclotomicRowsProductDecomposition
 import IPRADerivations.Core.LogicTactics
 
 /-!

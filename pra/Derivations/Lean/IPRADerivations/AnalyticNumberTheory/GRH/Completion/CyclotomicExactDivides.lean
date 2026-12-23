@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicExactQuotient
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicExactDegree
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.CyclotomicExactDegree
 import IPRADerivations.Core.LogicTactics
 import IPRADerivations.Core.AlgebraTactics
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics

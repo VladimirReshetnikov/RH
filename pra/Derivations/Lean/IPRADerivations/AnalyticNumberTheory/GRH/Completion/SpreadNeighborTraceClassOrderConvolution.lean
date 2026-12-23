@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassOrderDefect
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicRowsRemainderInteger
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.CyclotomicRowsRemainderInteger
 
 /-! The native bivariate product respects coefficient integrality.
 The bounded induction follows the actual running row sum, including
@@ -13,30 +13,15 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborOrderEvaluation
 open_ipra
 open LeanProofs.IPRA.Analysis
 
-open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
-open SpreadNeighborCyclotomic (upperRoot binaryMesh binaryRoot omega mesh_positive order_samples)
-open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianRationalDistanceOrder (distance_congr distance_triangle_same distance_radius_mono)
-open GaussianRationalHorner (qadd qmul canonical)
-open GaussianRationalMetric (bounded distanceBounded qsub qnegative)
-open GaussianRationalConjugation (point point_bound)
-open GaussianRationalNaturalScale (naturalPoint)
-open GaussianRationalReciprocal (bound_congr bounded_product_one bounded_product_one_left bounded_negative)
-open GaussianRationalSyntheticDivision (qadd_congr qmul_congr)
-open GaussianRationalRoundedPower (distance_mul_left_one)
-open TerminalVacuumQuadraticSpecialization (specialize normFactor)
-open TerminalVacuumQuadraticCyclotomicProduct (observation remainder operandCap)
-open TerminalVacuumCyclotomicComputedProduct (paidClock)
-open CyclotomicProgramTable (cyclotomicDegree cyclotomicRow)
-open GaussianPolynomialMonicCompanion (rowShape)
+open GaussianRationalMetric (bounded)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {q a p r t : PTm n}
 
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
+open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open RationalSupMetric (denominatorOf)
-open CyclotomicRowsIntegerScalars (integerEntries integer_entry_at entries_congr denominator_congr
-  integer_add integer_multiply integer_negative integer_zero integer_one product_integer)
+open CyclotomicRowsIntegerScalars
+  (integerEntries integer_entry_at entries_congr denominator_congr integer_add product_integer)
 open CyclotomicRowsIntegerCompanion (integerRows integer_row_at zeros_integer)
 
 open RationalBivariatePolynomialProductGaussianEmbedding

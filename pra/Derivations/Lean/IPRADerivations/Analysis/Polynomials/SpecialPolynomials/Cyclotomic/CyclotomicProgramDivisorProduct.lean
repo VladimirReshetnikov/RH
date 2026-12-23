@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicProgramMonicLists
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.CyclotomicProgramMonicLists
 
 /-!
 # The product over the proper divisors
@@ -96,7 +96,7 @@ theorem stage_succ (T m d : PTm n) :
   have e : Γ ⊢[PRAAx] divisorStage T m (succ d) ≐
       app divisorStepF ![fstT (pairT T m), sndT (pairT T m), d, divisorStage T m d] :=
     rec2_succ_app divisorInitial divisorStepF ![fstT (var 2), sndT (var 2), var 0, var 1] d (pairT T m) _
-      (by funext i; fin_cases i <;> simp; all_goals rfl)
+      (by funext i; fin_cases i <;> simp; rfl)
   exact e.eqTrans ((step_program _ _ _ _).eqTrans (step_congr (fst_pair T m) (snd_pair T m)))
 
 /-! ### Good products -/

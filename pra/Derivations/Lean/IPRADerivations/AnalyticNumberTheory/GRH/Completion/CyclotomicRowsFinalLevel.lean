@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SelectedLevelDiscriminant
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicRowsIntegerCompanion
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicRowsConstantBridge
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.CyclotomicRowsIntegerCompanion
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.CyclotomicRowsConstantBridge
 
 /-!
 # The final level at the discriminant of monic integer rows dividing `X^n − 1`

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicProgramTable
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.CyclotomicProgramTable
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.SumPhi
 import IPRADerivations.Core.RewriteTactics
 import IPRADerivations.Core.InductTactics
@@ -59,7 +59,8 @@ theorem degree_congr {A B : PTm n} (h : Γ ⊢[PRAAx] A ≐ B) :
 theorem phi_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) : Γ ⊢[PRAAx] phi a ≐ phi b :=
   congrAp2 (sumF totBody) h h
 
-theorem phi_zero : Γ ⊢[PRAAx] phi (zero : PTm n) ≐ zero := sum_zero _ _
+theorem phi_zero : Γ ⊢[PRAAx] phi (zero : PTm n) ≐ zero :=
+  LeanProofs.IPRA.AnalyticNumberTheory.TotientCorollaries.phi_zero
 
 theorem cyclotomic_degree_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) :
     Γ ⊢[PRAAx] cyclotomicDegree a ≐ cyclotomicDegree b := by

@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumCyclotomicEvaluation
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicRowsProductDecomposition
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.CyclotomicRowsProductDecomposition
 
 /-! The computed monic product remainder has the same value as the
 product of the original power-basis observations, with separate costs
@@ -16,8 +16,8 @@ open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianPolynomialMonicCompanion (rowShape values monicValues values_length)
 open GaussianRationalDistanceOrder (distance_congr distance_triangle_same)
-open GaussianRationalHorner (evaluate qmul qadd horner_canonical)
-open GaussianRationalMetric (bounded distanceBounded qsub)
+open GaussianRationalHorner (evaluate qmul qadd)
+open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalReciprocal (bounded_product_one_right bound_congr)
 open GaussianRationalRoundedPower (distance_mul_left_one)

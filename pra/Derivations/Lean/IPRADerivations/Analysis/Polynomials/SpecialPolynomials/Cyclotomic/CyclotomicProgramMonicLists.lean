@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicProgramCofactor
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.CyclotomicProgramCofactor
 import IPRADerivations.Foundations.BoundedSyntaxInduction
 
 /-!

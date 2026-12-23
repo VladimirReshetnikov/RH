@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicProgramBinomialRows
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicProgramQuotientUniqueness
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.CyclotomicProgramBinomialRows
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.CyclotomicProgramQuotientUniqueness
 
 /-!
 # The integer cofactor of a monic integer divisor of `X^(k+1) − 1`

@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicProgramDivisorLevel
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicProgramTable
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.CyclotomicProgramTable
 
 /-!
 # The final level at the discriminant of the computed `Φ_(q₁)`

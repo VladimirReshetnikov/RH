@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalMonicSplitProduct
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicRowsHornerQuotient
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.CyclotomicRowsHornerQuotient
 
 /-!
 # The division identity of the rational monic remainder at every point
@@ -29,25 +29,28 @@ Hypotheses: `1 ≤ m`, `length F = m` and the row shapes. No root of `F` is assu
 -/
 
 set_option autoImplicit false
-set_option linter.unusedSimpArgs false
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CyclotomicRowsProductDecomposition
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalHorner (qmul qadd evaluate hornerF)
-open GaussianRationalSyntheticDivision (qadd_congr qmul_congr)
-open GaussianPolynomialMonicCompanion (rowShape values monicValues values_lookup values_length)
-open RationalPolynomialMonicCompanionGaussianEmbedding (rowsEmbedded row_embedded_at)
+open GaussianRationalHorner (qmul qadd evaluate)
+open GaussianRationalSyntheticDivision (qadd_congr)
+open GaussianPolynomialMonicCompanion (rowShape values monicValues)
+open RationalPolynomialMonicCompanionGaussianEmbedding (rowsEmbedded)
 open RationalPolynomialMonicHornerReductionGaussianEmbedding (input remainder width)
 open RationalMonicSplitProduct (productRemainder)
 open RationalGaussianEmbedding (embed scalarZero)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 
 local notation "embedRows" => RationalRowSpanGaussianEmbedding.matrix
 local notation "RationalProduct" => RationalBivariatePolynomialProductGaussianEmbedding.product
 local notation "atZero" => embed scalarZero
+open private RationalMonicSplitProduct.embedded_rows_evaluation
+    RationalMonicSplitProduct.embedded_evaluation_congr
+    RationalMonicSplitProduct.product_shape
+    RationalMonicSplitProduct.product_evaluation
+  from IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalMonicSplitProduct
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -56,37 +59,14 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 theorem embedded_rows_evaluation (P Q m c z y : PTm n)
     (hP : Γ ⊢[PRAAx] rowShape P m c) (hQ : Γ ⊢[PRAAx] rowShape Q m c)
     (hE : Γ ⊢[PRAAx] rowsEmbedded P Q m c) : Γ ⊢[PRAAx]
-    evaluate (values (embedRows P m (succ c)) m (embed z)) y ≐ evaluate (values Q m (embed z)) y := by
-  let C := values (embedRows P m (succ c)) m (embed z)
-  let D := values Q m (embed z)
-  have entries : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m) ⟶
-      entry (Syn.shift C) (var 0) ≐ entry (Syn.shift D) (var 0)) := by
-    ipra_enter [hi] with [ps := hP, qs := hQ,
-      es := hE] using [GaussianPolynomialMonicCompanion.subst_rowShape,
-      RationalPolynomialMonicCompanionGaussianEmbedding.subst_rowsEmbedded]
-    let P' := Syn.shift P; let Q' := Syn.shift Q; let m' := Syn.shift m
-    let c' := Syn.shift c; let z' := Syn.shift z
-    simpa only [P',Q',m',c',z',C,D,Syn.shift,GaussianPolynomialMonicCompanion.subst_values,
-      RationalRowSpanGaussianEmbedding.subst_matrix,ConciseIPRA.PTm.subst_succ,
-      RationalGaussianEmbedding.subst_embed] using
-      (values_lookup (embedRows P' m' (succ c')) m' (embed z') (var 0) hi).eqTrans
-        ((RationalBivariateGaussianEmbedding.row_evaluation P' m' c' z' (var 0) ps hi).eqSymm.eqTrans
-          ((RationalPolynomialBuffersGaussianEmbedding.evaluation_transport (entry P' (var 0))
-            (entry Q' (var 0)) (succ c') z'
-            (GaussianPolynomialMonicCompanion.row_shape_at _ _ _ _ ps hi)
-            (GaussianPolynomialMonicCompanion.row_shape_at _ _ _ _ qs hi)
-            (row_embedded_at _ _ _ _ _ es hi)).eqTrans
-            (values_lookup Q' m' (embed z') (var 0) hi).eqSymm))
-  exact (congrAp3 hornerF (values_length _ _ _) (.eqRefl _) (.eqRefl _)).eqTrans
-    ((GaussianRationalLinearProduct.horner_ext C D y m m entries (le_refl _)).eqTrans
-      (congrAp3 hornerF (values_length _ _ _).eqSymm (.eqRefl _) (.eqRefl _)))
+    evaluate (values (embedRows P m (succ c)) m (embed z)) y ≐ evaluate (values Q m (embed z)) y :=
+  RationalMonicSplitProduct.embedded_rows_evaluation P Q m c z y hP hQ hE
 
 theorem embedded_evaluation_congr {P Q m k d e : PTm n} (y : PTm n)
     (hP : Γ ⊢[PRAAx] P ≐ Q) (hm : Γ ⊢[PRAAx] m ≐ k) (hd : Γ ⊢[PRAAx] d ≐ e) :
     Γ ⊢[PRAAx] evaluate (values (embedRows P m (succ d)) m atZero) y ≐
-      evaluate (values (embedRows Q k (succ e)) k atZero) y := by
-  ipra_congr (evaluate (values (embedRows (var 0) (var 1) (succ (var 2))) (var 1) atZero) (var 3) : PTm 4)
-    with [hP, hm, hd, Prf.eqRefl y]
+      evaluate (values (embedRows Q k (succ e)) k atZero) y :=
+  RationalMonicSplitProduct.embedded_evaluation_congr y hP hm hd
 
 /-! ### The rational remainder -/
 
@@ -141,9 +121,7 @@ theorem product_rows_length (G H m : PTm n) :
 
 theorem product_shape (G H m : PTm n) :
     Γ ⊢[PRAAx] rowShape (productRows G H m) (productCount m) zero :=
-  RationalPolynomialMonicHornerReductionGaussianEmbedding.row_shape_congr
-    (.eqRefl _) (.eqRefl _) (add_zero zero)
-    (RationalBivariatePolynomialProductGaussianEmbedding.product_shape G H (pred m) (pred m) zero zero)
+  RationalMonicSplitProduct.product_shape G H m
 
 /-- The product rows evaluate to the product of the values. -/
 theorem product_evaluation (G H m y : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
@@ -151,23 +129,7 @@ theorem product_evaluation (G H m y : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
       (productCount m) atZero) y ≐
       qmul (evaluate (values (embedRows G m one) m atZero) y)
         (evaluate (values (embedRows H m one) m atZero) y) :=
-  let p := pred m; let G' := embedRows G (succ p) one; let H' := embedRows H (succ p) one
-  let pos := Common.pos_of_one_le hm
-  (embedded_evaluation_congr y (.eqRefl _) (.eqRefl _) (add_zero zero).eqSymm).eqTrans
-    ((embedded_rows_evaluation (productRows G H m)
-        (GaussianBivariatePolynomialProduct.product G' H' p p zero zero) (productCount m)
-        (zero+zero) scalarZero y
-        (RationalBivariatePolynomialProductGaussianEmbedding.product_shape _ _ _ _ _ _)
-        (GaussianBivariatePolynomialProduct.product_stored G' H' p p zero zero).andE₂.andE₁
-        (RationalBivariatePolynomialProductGaussianEmbedding.product_rows_embedded (Γ := Γ) G G' H H'
-          p p zero zero
-          (RationalPolynomialMonicCompanionGaussianEmbedding.original_rows_embedded _ _ _)
-          (RationalPolynomialMonicCompanionGaussianEmbedding.original_rows_embedded _ _ _))).eqTrans
-      ((GaussianBivariatePolynomialProduct.product_evaluation G' H' p p zero zero atZero y
-          (RationalBivariateGaussianEmbedding.embedded_row_shape (Γ := Γ) G (succ p) zero)
-          (RationalBivariateGaussianEmbedding.embedded_row_shape (Γ := Γ) H (succ p) zero)).eqTrans
-        (qmul_congr (embedded_evaluation_congr y (.eqRefl G) pos.eqSymm (.eqRefl zero))
-          (embedded_evaluation_congr y (.eqRefl H) pos.eqSymm (.eqRefl zero)))))
+  RationalMonicSplitProduct.product_evaluation G H m y hm
 
 /-! ### The product remainder -/
 

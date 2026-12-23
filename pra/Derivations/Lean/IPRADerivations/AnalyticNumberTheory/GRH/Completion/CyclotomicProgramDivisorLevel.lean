@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicRowsDivisorLevel
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicProgramCofactor
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.CyclotomicProgramCofactor
 
 /-!
 # The final level at a monic integer divisor of `X^(q₁) − 1`, with the computed cofactor

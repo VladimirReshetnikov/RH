@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicTowerNormOrbit
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicRowsConstantBridge
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.CyclotomicRowsConstantBridge
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianScalarDeterminantColumnScaling
 
 /-! Pull a common coefficient multiplier through the determinant at every positive monic degree. -/
