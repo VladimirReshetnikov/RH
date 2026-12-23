@@ -799,6 +799,14 @@ for every word of a degree, with a common denominator prime to `p`.
 under the tower and scale conditions. Supply the rational agreements
 for that projection. Other coordinates can remain nonzero.
 
+## Tower witnesses and coefficient readings
+
+[Obtain the projection and cleared product](TerminalNullCouplingThetaTowerFactorJet.lean)
+before choosing the final reading. [Use the block identity](TerminalNullCouplingThetaTowerRescaledJet.lean)
+with the scaled integrality bound for the scalar comparison, or
+[read one common projection](TerminalNullCouplingThetaProjectedSource.lean)
+at positive degree with the network, scale and agreement hypotheses.
+
 ## Column counts and directed fees
 
 [`column_reads`](TerminalNullChoiceColumns.lean) computes the unmarked

@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GeneratedModels.Membership
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaTowerClearedJet
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaFactorInputs
 
@@ -16,6 +17,10 @@ parameter `X = f₀(Y)`.
   factors times the dilated residual is the cleared source
   `towerClearedSource` with the total prefactor and the weighted sum of the
   exponents.
+* `tower_source_of_factor_rows`: the projection data and equality of the
+  product with its cleared source, before imposing any scalar comparison.
+* `tower_jet_of_source`: pass from those data to the scalar comparison using
+  a normalized read for each word and coordinate.
 * `tower_projected_jet_of_factor_rows`, `original_jet_of_factor_rows`,
   `comparison_of_factor_rows`: the curve theorems over the tower with the
   read of the cleared source replaced by the read of that product, given the
@@ -55,12 +60,9 @@ open LeanProofs.IPRA.Foundations.SequenceImageArray (imageArray)
 open ModularArithmetic (frameInverse)
 open Coefficients
 
-open LeanProofs.IPRA.Foundations.SequenceImageArray (arrayImage)
 open LeanProofs.IPRA.Algebra.FiniteAlgebra.MonicBasis (generatorRelation generator_relation_lt)
 
-open LeanProofs.IPRA.Foundations.SequenceImageArray (composedAs subst_composedAs array_image_compose
-  array_image_map)
-open LeanProofs.IPRA.Combinatorics.LegendreFact (pw_dvd_pw)
+open LeanProofs.IPRA.Foundations.SequenceImageArray (subst_composedAs)
 
 open LeanProofs.IPRA.Foundations.SequenceImageArray (imageArray)
 
@@ -103,9 +105,86 @@ theorem word_orders_of_hom_curve_inputs (φ : PTm 2) (s : CurveBranch) (gen : Ge
     subst_wordLength,subst_pairT,subst_inst2,Syn.subst_inst_shift,Syn.subst_var,Syn.inst_zero]
   intro i hi
   obtain ⟨Y,E,row⟩ := rows i hi
-  have ctx := prepend row (by simp [Uses] : Uses (theory M x) [])
-  have r := item ctx 0
-  exact close (maximal M x) ctx (.andI r.andE₁ r.andE₂.andE₁)
+  have e := ipra_fact [row] => Prf.andI row.andE₁ row.andE₂.andE₁
+  exact e
+
+/-- The actual product Y is computed in the tower. The same witnesses work
+for every word, before choosing a scalar read or a linear projection. -/
+def towerSourceData (v : FamilyNetwork 1) (Ω : Set (Fm PTm 1))
+    (b F G N f D I E c S T U V d Y : PTm 1) : Prop :=
+  ∃ W Λ P : PTm 1, towerProjection v b F G N f D I E c S T U V d Λ P ∈ Ω ∧
+    (Y ≐ towerClearedSource v b d F N f D c S U W P) ∈ Ω
+
+/-- The factor equations determine the cleared source without requiring
+its coefficients to descend to the scalar subring. -/
+theorem tower_source_of_factor_rows (s : CurveBranch) (a₀ v : FamilyNetwork 1) (gen : Generated M x)
+    (h g gp : PTm 2)
+    (b F G₀ N₀ D I E c S T U V d S₀ μ H e B k y Cc Xc Cr z yp : PTm 1)
+    (hv : v = curveNetwork s a₀ H d) (hd : le one d ∈ theory M x)
+    (hp : prime v.p ∈ theory M x) (valid : s.guard v.p ∈ theory M x)
+    (hF : le two F ∈ theory M x) (hFD : (D * c ≐ F) ∈ theory M x) (size : lt (succ F) N₀ ∈ theory M x)
+    (hG : le two G₀ ∈ theory M x) (hGI : (I * c ≐ G₀) ∈ theory M x) (hIE : (I + E ≐ D) ∈ theory M x)
+    (hcN : lt c N₀ ∈ theory M x) (hI : le one I ∈ theory M x) (hc : le two c ∈ theory M x)
+    (hμ : le I (pw v.p μ) ∈ theory M x)
+    (inv :
+      let q := pw v.p (d+d)
+      let R := towerRelation v d F N₀ (fieldSequence v.p c N₀) D U
+      (coeffMul q F R S U V ≐ coeffUnit q F R S) ∈ theory M x)
+    (hdiv : dvd H (WordField.size v.p c) ∈ theory M x)
+    (sq : (H*e ≐ B*B) ∈ theory M x) (hB : neg (dvd v.p B) ∈ theory M x) (hk : neg (dvd v.p k) ∈ theory M x)
+    (rows :
+      let J := generatorRelation v.p G₀ (substitutionVector v.p G₀ N₀ (fieldSequence v.p c N₀)
+        I (coeffZero v.p G₀))
+      let t := MonicBasis.basis v.p G₀ one
+      let Z := packedEval v.p G₀ J T (coeffPower v.p G₀ J T t (pw v.p μ)) c (fieldRoot v.p c S₀ H)
+      let M₀ := fourierForms v.p G₀ J T Z H v.Q b v.m (ReducedResidues.labels H) (frameInverse v.p B k)
+      homCurveInputs (composeBody projectBody packedEvalBody) s (theory M x) g (pw v.p (d+d)) F v.p G₀
+        J T (pairT (pairT v.p F) (packedEvalData v.p G₀ J T t F)) d (volume v.Q b v.m) M₀
+        ((b*v.m)*H) Cc Xc y)
+    (factors : factorInputs (theory M x) h g gp v.p (d+d) F
+      (towerRelation v d F N₀ (fieldSequence v.p c N₀) D U) S
+      (towerParameter v d F N₀ (fieldSequence v.p c N₀) D c S U) d (volume v.Q b v.m) ((b*v.m)*H) z y yp) :
+    let f := fieldSequence v.p c N₀
+    let Y := residualProduct h (pw v.p (d+d)) F (towerRelation v d F N₀ f D U) S v.p d
+      (volume v.Q b v.m) Cr ((b*v.m)*H) (fourierWeights H b v.m (e*(k*k))) z
+    towerSourceData v (theory M x) b F G₀ N₀ f D I E c S T U V d Y := by
+  intro f Y
+  have proj := tower_projection_of_curve_rows s a₀ v gen g b F G₀ N₀ D I E c S T U V d S₀ μ H e B
+    k y Cc Xc hv hd hp valid hF hFD size hG hGI hIE hcN hI hc hμ inv hdiv sq hB hk rows
+  have ord := word_orders_of_hom_curve_inputs _ s gen g _ _ _ _ _ _ _ _ _ _ _ _ _ y rows
+  have eqs := matches_of_factor_inputs gen h g gp _ _ _ _ _ _ _ _ _ z y yp factors
+  let Wt := fourierWeights H b v.m (e*(k*k))
+  let W := totalPrefactor gp (pw v.p (d+d)) F (towerRelation v d F N₀ f D U) S d
+    (volume v.Q b v.m) Cr ((b*v.m)*H) Wt yp
+  refine ⟨W,_,_,proj,?_⟩
+  ipra_derive [hp,hd,hF,ord,eqs]
+  exact tower_factor_source_eq h g gp v b F N₀ f D c S U d Cr ((b*v.m)*H) Wt z y yp
+    hp hd (le_trans Common.one_le_two hF) ord eqs
+
+/-- The scalar route consumes the same source data and adds the
+integrality and normalized read of the chosen coefficient. -/
+theorem tower_jet_of_source (v : FamilyNetwork 1)
+    (b F G N f D I E c S T U V d Y : PTm 1) (Gt : PTm 2)
+    (hp : prime v.p ∈ theory M x)
+    (data : le one d ∈ theory M x → towerSourceData v (theory M x) b F G N f D I E c S T U V d Y)
+    (ints : ∀ j : PTm 1, degreeWord d (volume v.Q b v.m) j d ∈ theory M x →
+      integral v.p (multiply (natCode (pw v.p (d+d))) (inst2 Gt j (var 0))) ∈ theory M x)
+    (read :
+      let R := towerRelation v d F N f D U
+      let X := towerParameter v d F N f D c S U
+      le one d ∈ theory M x → ∀ j l : PTm 1, degreeWord d (volume v.Q b v.m) j d ∈ theory M x →
+      lt l F ∈ theory M x →
+      (normalizedRead v.p D d (volume v.Q b v.m) F R S X V Y j l ≐
+        entry (target v.p d F R S (inst2 Gt j (var 0))) l) ∈ theory M x) :
+    towerProjectedJet v (theory M x) b D I d Gt := by
+  refine ⟨ints, fun hd => ?_⟩
+  obtain ⟨W,Λ,P,proj,src⟩ := data hd
+  refine ⟨F,G,N,f,E,c,S,T,U,V,W,Λ,P,proj,?_⟩
+  intro j l w hl
+  ipra_derive [hp,proj,w,src,row := read hd j l w hl]
+  have clr := tower_cleared_source_read v b F G N f D I E c S T U V d Λ W P j l hp proj w
+  exact clr.eqTrans ((normalized_read_congr v.p D d (volume v.Q b v.m) F _ S _ V _ Y j l
+    src.eqSymm).eqTrans row)
 
 /-- The projection data over the tower from curve rows and factor equations, with the read of
 the product of the factors. -/
@@ -156,27 +235,10 @@ theorem tower_projected_jet_of_factor_rows (s : CurveBranch) (a₀ v : FamilyNet
         entry (target v.p d F
           (towerRelation v d F N₀ (fieldSequence v.p c N₀) D U) S (inst2 Gt j (var 0))) l) ∈ theory M x) :
     towerProjectedJet v (theory M x) b D I d Gt := by
-  refine ⟨coeffs, fun hd => ?_⟩
-  have proj := tower_projection_of_curve_rows s a₀ v gen g b F G₀ N₀ D I E c S T U V d S₀ μ H e B
-    k y Cc Xc hv hd hp valid hF hFD size hG hGI hIE hcN hI hc hμ inv hdiv sq hB hk rows
-  have ord := word_orders_of_hom_curve_inputs _ s gen g _ _ _ _ _ _ _ _ _ _ _ _ _ y rows
-  have eqs := matches_of_factor_inputs gen h g gp _ _ _ _ _ _ _ _ _ z y yp factors
-  refine ⟨F, G₀, N₀, _, E, c, S, T, U, V,
-    (totalPrefactor gp (pw v.p (d+d)) F
-            (towerRelation v d F N₀ (fieldSequence v.p c N₀) D U) S d (volume v.Q b v.m) Cr ((b*v.m)*H)
-            (fourierWeights H b v.m (e*(k*k))) yp), _, _, proj, ?_⟩
-  intro j l w hl
-  have ctx := prepend hp (prepend hd (prepend hF (prepend proj (prepend w (prepend ord
-    (prepend eqs (prepend (read j l w hl) (by simp [Uses] : Uses (theory M x) []))))))))
-  have clr := tower_cleared_source_read v b F G₀ N₀ (fieldSequence v.p c N₀) D I E c S T U V d _
-    (totalPrefactor gp (pw v.p (d+d)) F
-            (towerRelation v d F N₀ (fieldSequence v.p c N₀) D U) S d (volume v.Q b v.m) Cr ((b*v.m)*H)
-            (fourierWeights H b v.m (e*(k*k))) yp) _ j l (item ctx 0) (item ctx 3) (item ctx 4)
-  have src := tower_factor_source_eq h g gp v b F N₀ (fieldSequence v.p c N₀) D c S U d Cr ((b*v.m)*H)
-    (fourierWeights H b v.m (e*(k*k))) z y yp (item ctx 0) (item ctx 1)
-    (le_trans Common.one_le_two (item ctx 2)) (item ctx 5) (item ctx 6)
-  exact close (maximal M x) ctx (clr.eqTrans ((normalized_read_congr v.p D d (volume v.Q b v.m) F
-    _ S _ V _ _ j l src.eqSymm).eqTrans (item ctx 7)))
+  exact tower_jet_of_source v b F G₀ N₀ (fieldSequence v.p c N₀) D I E c S T U V d _ Gt hp
+    (fun hd => tower_source_of_factor_rows s a₀ v gen h g gp b F G₀ N₀ D I E c S T U V d S₀ μ H e
+      B k y Cc Xc Cr z yp hv hd hp valid hF hFD size hG hGI hIE hcN hI hc hμ inv hdiv sq hB hk rows factors)
+    coeffs (fun _ => read)
 
 /-- The original jet test from curve rows and factor equations. -/
 theorem original_jet_of_factor_rows (s : CurveBranch) (a₀ v : FamilyNetwork 1) (gen : Generated M x)
@@ -293,6 +355,8 @@ theorem comparison_of_factor_rows (s : CurveBranch) (a₀ v : FamilyNetwork 1) (
 
 #print axioms tower_factor_source_eq
 #print axioms word_orders_of_hom_curve_inputs
+#print axioms tower_source_of_factor_rows
+#print axioms tower_jet_of_source
 #print axioms tower_projected_jet_of_factor_rows
 #print axioms original_jet_of_factor_rows
 #print axioms comparison_of_factor_rows
