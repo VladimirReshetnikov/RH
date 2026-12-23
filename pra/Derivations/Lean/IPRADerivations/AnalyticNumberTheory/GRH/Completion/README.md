@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,759 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,765 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -673,6 +673,19 @@ cost of repeated rows after credit. The [source calculation](TerminalNullPrimeSt
 supplies the loss identity at a small nonsplit prime. The resulting
 budget must still fit this loss.
 See [the full conditions](../../../../../GRH-CLAIMS.md#supported-row-codes-and-the-common-threshold).
+
+## Charging the recorded columns
+
+Read the [price of each box](TerminalNullMinorBudgetPackedCharge.lean)
+from its stored height and row label. The [column estimate](TerminalNullMinorBudgetPackedBound.lean)
+needs distinct labels only on marked columns away from height one.
+[Bound the residual](TerminalNullMinorBudgetPackedTotal.lean) by
+the height histogram while keeping both [row counts](TerminalNullMinorBudgetRowTotals.lean)
+on the original filling. On even-power support the [residual](TerminalNullMinorBudgetTailPrice.lean)
+uses two marked counts and the [signed determinant terms](TerminalNullMinorBudgetDeterminant.lean)
+agree after pullback by `−p`.
+
+See [the hypotheses and estimate](../../../../../GRH-CLAIMS.md#charging-the-recorded-columns).
 
 ## Module groups (by filename prefix)
 

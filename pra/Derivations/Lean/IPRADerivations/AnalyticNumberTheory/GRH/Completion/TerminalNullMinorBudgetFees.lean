@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.ColumnCharge
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMinorBudgetSplit
 
 /-! Read each determinant price by the height of its column, and
@@ -11,14 +12,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.MinorBudget
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry subst_sequence)
 open MinorSite (count subst_count)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-def boxCharge (W v : PTm n) := ap2 (sumF MinorSubst.weightBody) (sndT v) (pairT W v)
-ipra_subst boxCharge
 
 def detBody : PTm 2 := entry (fstT (var 1)) (sndT (entry (sndT (var 1)) (var 0)))
 def chargeBody : PTm 2 := boxCharge (fstT (var 1)) (entry (sndT (var 1)) (var 0))

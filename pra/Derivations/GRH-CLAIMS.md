@@ -3546,6 +3546,13 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Algebra/FiniteFields/Words/FieldResponseGrid`](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldResponseGrid.lean) | The matrix index determines the input to a vector program. Theorem `responseGrid_at` reads one term at a matrix and degree. |
 | [`Algebra/FiniteFields/Words/FieldResponseRows`](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldResponseRows.lean) | Theorem `response_rows` evaluates the sum in matrix order. Theorem `response_column` collects the common coefficient at fixed degree. |
 | [`Algebra/FiniteFields/Words/FieldResponseTransfer`](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldResponseTransfer.lean) | For a response vector depending on the input matrix, `response_transfer` evaluates the triangular row acting on the sums over all field rectangles. |
+| [`Analysis/LinearAlgebra/Fillings/ColumnCharge`](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/ColumnCharge.lean) | `box_charge_as_sum` reads the charge of a packed column from any summand agreeing with its prices on the allowed labels. |
+| [`GRH/Completion/TerminalNullMinorBudgetPackedCharge`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorBudgetPackedCharge.lean) | `box_charge_column` sums the neighboring charges at the labels of one packed column. The selection list may repeat indices. |
+| [`GRH/Completion/TerminalNullMinorBudgetPackedBound`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorBudgetPackedBound.lean) | `packed_sequence_le` bounds charges on a list of columns. It requires distinct labels within a column only at a marked site and height different from one. |
+| [`GRH/Completion/TerminalNullMinorBudgetPackedTotal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorBudgetPackedTotal.lean) | `packed_total_signed` bounds the charge by a difference of selected row counts and a residual computed from upper bounds on the height multiplicities. |
+| [`GRH/Completion/TerminalNullMinorBudgetRowTotals`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorBudgetRowTotals.lean) | `row_budget` uses the actual selection length in both row counts and a common upper bound on the length in the residual. |
+| [`GRH/Completion/TerminalNullMinorBudgetTailPrice`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorBudgetTailPrice.lean) | `support_tail` computes the residual for the stage histogram on even-power support. The singleton contribution counts marks in class one and the remaining term counts all supported marks. |
+| [`GRH/Completion/TerminalNullMinorBudgetDeterminant`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorBudgetDeterminant.lean) | `determinant_balance` equates the signed last-entry contributions on the supported table and its pullback by `−p` for every multiplicity function vanishing at zero. |
 | [`GRH/Completion/TerminalNullChoicePrices`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoicePrices.lean) | Encode one pairing and h coordinate tests as a price list and compute its weight. |
 | [`GRH/Completion/TerminalNullChoiceTotal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceTotal.lean) | Show the scaled price blocks total the required deduction, including the unramified price case. |
 | [`GRH/Completion/TerminalNullChoiceCover`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceCover.lean) | Force a strict pairing or coordinate test on any underpaid edge once exempt edges have their ordinary charge. |
@@ -4736,7 +4743,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullDegreeMarkAddress`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullDegreeMarkAddress.lean) | Separate homogeneous degrees by an extra block of addresses. |
 | [`GRH/Completion/TerminalNullDegreeMarkWeight`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullDegreeMarkWeight.lean) | Prove additivity of the marked Kronecker exponent and recover degree on a hit. |
 | [`GRH/Completion/TerminalNullMinorBudgetSplit`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorBudgetSplit.lean) | Keep two independent costs throughout the local product. |
-| [`GRH/Completion/TerminalNullMinorBudgetFees`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorBudgetFees.lean) | Sum determinant and label valuations over the records. |
+| [`GRH/Completion/TerminalNullMinorBudgetFees`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorBudgetFees.lean) | Read the determinant price by height and the box charge by the selected labels. `site_at` sums the columns at one site up to its recorded count. |
 | [`GRH/Completion/TerminalNullMinorBudgetColumn`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorBudgetColumn.lean) | Compute the order of each column and of the entire site. |
 | [`GRH/Completion/TerminalNullMinorBudgetMass`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorBudgetMass.lean) | Prove nonvanishing and the exact order of the actual grid mass. |
 | [`GRH/Completion/TerminalNullMinorBudgetPowers`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorBudgetPowers.lean) | Construct a table of powers of the prime for the selected rows. |
@@ -12994,6 +13001,52 @@ The [resulting row](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldRespons
 responses and gives `p^μ` times the total source response.
 All matrices share the same right factor. The interpretation of
 these input vectors as local pairing values is a separate step.
+
+#### Charging the recorded columns
+
+Write `[m]` for the indicator of `m ≠ 0`. A packed column stores its
+height `h` and a list of `h` labels. Its [box charge](Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/ColumnCharge.lean)
+sums the entries of the price table at that height and those labels.
+The [record totals](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorBudgetFees.lean) sum the charges in column order.
+
+Fix two site codes `M,H` and a list `J` of `k` selected indices.
+For each label `i` let `X` be its multiplicity in `J`. With the
+[neighboring prices](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorBudgetPackedCharge.lean), a box costs
+
+```
+c(M,H,X,h) = [M] [h=1] [X=0] + [H] [X].
+```
+
+Assume the heights and labels are in range. At a site with `M ≠ 0`
+require distinct labels in each column of height different from one.
+The [column bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorBudgetPackedBound.lean) allows repetitions in `J`.
+Let `R` count the boxes whose labels occur in `J`. Let `K` bound
+the multiplicity of each column height and write `K₁` for the count
+at height one and `Kₒ` for the sum at all other heights. For `k ≤ r`
+the [histogram estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorBudgetPackedTotal.lean) and [row bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorBudgetRowTotals.lean)
+give
+
+```
+[M] R + total box charge ≤ [H] R + [M] (K₁ + r Kₒ).
+```
+
+For the stage histogram let `q > 2`, let all listed places lie in
+class `−1` modulo `q`, and take odd `e` with `q ∣ p^e+1`. Restrict
+a table to its even-power support of length `e`. Let `C₁` count
+nonzero entries in class one and `C` count all its nonzero entries.
+When `m > 1`, `h ≥ 1` and `baseShift(m,h) ≤ 3g`, the
+[sum of residuals](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorBudgetTailPrice.lean) is
+
+```
+x b C₁ + r (offWeight + columnOffset) C.
+```
+
+If also `D ≥ 1`, `q ∣ D` and `gcd(p,D) = 1`, the pullback by `−p`
+[preserves the signed determinant contribution](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorBudgetDeterminant.lean).
+For any function of the entries vanishing at zero, sum its values
+with weights `⌊(m+jh)/2⌋ − placeWeight − (2j+3)g`. On both supports
+the local weight equals `offWeight`, and the pullback preserves the
+unweighted sum.
 
 #### One coordinate at one precision
 
