@@ -52,20 +52,14 @@ open LeanProofs.IPRA.Foundations.SequenceImageArray (imageArray)
 open ModularArithmetic (frameInverse)
 open Coefficients
 
-open LeanProofs.IPRA.Foundations.SequenceImageArray (arrayImage)
 open LeanProofs.IPRA.Algebra.FiniteAlgebra.MonicBasis (generatorRelation generator_relation_lt)
 
-open LeanProofs.IPRA.Foundations.SequenceImageArray (composedAs subst_composedAs array_image_compose
-  array_image_map)
-open LeanProofs.IPRA.Combinatorics.LegendreFact (pw_dvd_pw)
+open LeanProofs.IPRA.Foundations.SequenceImageArray (subst_composedAs)
 
 open LeanProofs.IPRA.Foundations.SequenceImageArray (imageArray)
 
 open LeanProofs.IPRA.Algebra.FiniteAlgebra.MonicBasis (generator_relation_lt)
-open TerminalModelInstances (all_iff)
 
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open HeckeColengthResidueAlgebra (product_congr)
 open LeanProofs.IPRA.Foundations.BlockComplement
 
 variable {M : PRAModel} {x : M.V}
@@ -90,8 +84,9 @@ theorem factor_inputs_of_hom_computed (φ : PTm 2) (s : CurveBranch) (l f : PTm 
     (inst2 l i z) (inst2 f i u) (item ctx 0) (item ctx 1) (item ctx 2) (item ctx 3)
     corr.andE₁ corr.andE₂.andE₁ (item ctx 5) (item ctx 6) (item ctx 7))
 
-/-- The same with the tests required only for `1 ≤ d`, the case in which they are used. -/
-theorem tower_projected_jet_of_computed_core (s : CurveBranch) (a₀ v : FamilyNetwork 1) (gen : Generated M x)
+section
+
+variable (s : CurveBranch) (a₀ v : FamilyNetwork 1) (gen : Generated M x)
     (l g Gt : PTm 2)
     (b F G₀ N₀ D I E c S T U V d S₀ μ H e B k y Cc Xc Cr r hh z : PTm 1)
     (hv : v = curveNetwork s a₀ H d)
@@ -127,6 +122,40 @@ theorem tower_projected_jet_of_computed_core (s : CurveBranch) (a₀ v : FamilyN
     (tests : le one d ∈ theory M x → computedInputs (theory M x) l g v.p (d+d) F
       (towerRelation v d F N₀ (fieldSequence v.p c N₀) D U) S
       (towerParameter v d F N₀ (fieldSequence v.p c N₀) D c S U) d (volume v.Q b v.m) ((b*v.m)*H) r hh z y)
+
+include hv hp valid hF hFD size hG hGI hIE hcN hI hc hμ inv hdiv sq hB hk rows hD tests gen
+
+/-- Retain the tower projection and its residual product before choosing
+a rational coefficient or a coordinate for the valuation test. -/
+theorem tower_source_of_computed_core :
+    le one d ∈ theory M x →
+    towerSourceData v (theory M x) b F G₀ N₀ (fieldSequence v.p c N₀) D I E c S T U V d
+      (residualProduct
+        (curveProgram l v.p (d+d) F
+          (towerRelation v d F N₀ (fieldSequence v.p c N₀) D U) S
+          (towerParameter v d F N₀ (fieldSequence v.p c N₀) D c S U) d (volume v.Q b v.m) r hh z)
+        (pw v.p (d+d)) F
+        (towerRelation v d F N₀ (fieldSequence v.p c N₀) D U) S v.p d (volume v.Q b v.m) Cr ((b*v.m)*H)
+        (fourierWeights H b v.m (e*(k*k))) (var 0)) := by
+  refine tower_source_of_rescaled_core s a₀ v gen
+    (curveProgram l v.p (d+d) F
+              (towerRelation v d F N₀ (fieldSequence v.p c N₀) D U) S
+              (towerParameter v d F N₀ (fieldSequence v.p c N₀) D c S U) d (volume v.Q b v.m) r hh z) g
+    (prefactorProgram l g v.p (d+d) F
+      (towerRelation v d F N₀ (fieldSequence v.p c N₀) D U) S
+      (towerParameter v d F N₀ (fieldSequence v.p c N₀) D c S U) d (volume v.Q b v.m) r hh z y)
+    b F G₀ N₀ D I E c S T U V d S₀ μ H e B k y Cc Xc Cr (var 0) (var 0) hv
+    hp valid hF hFD size hG hGI hIE hcN hI hc hμ inv hdiv sq hB hk rows hD (fun hd => ?_)
+  have ctx := prepend hp (prepend hd (prepend hF (by simp [Uses] : Uses (theory M x) [])))
+  have hq := le_trans (item ctx 0).andE₁ (le_base_pw (le_trans (item ctx 1) (le_add_right d d)))
+  exact factor_inputs_of_hom_computed _ s l g v.p (d+d) F _ S _ d _ _ r hh z y _ _ _ _ _ _ Cc Xc
+    hp (close (maximal M x) ctx hq)
+    (close (maximal M x) ctx (le_trans Common.one_le_two (item ctx 2)))
+    (close (maximal M x) ctx (generator_relation_lt _ F _ (le_trans Common.one_le_two hq)))
+    (rows hd) (tests hd)
+
+/-- The same with the tests required only for `1 ≤ d`, the case in which they are used. -/
+theorem tower_projected_jet_of_computed_core
     (ints : ∀ j : PTm 1, degreeWord d (volume v.Q b v.m) j d ∈ theory M x →
       integral v.p (multiply (natCode (pw v.p (d+quo d D))) (inst2 Gt j (var 0))) ∈ theory M x)
     (top : ∀ j : PTm 1, degreeWord d (volume v.Q b v.m) j d ∈ theory M x →
@@ -142,23 +171,12 @@ theorem tower_projected_jet_of_computed_core (s : CurveBranch) (a₀ v : FamilyN
           (towerRelation v d F N₀ (fieldSequence v.p c N₀) D U) S
           (towerParameter v d F N₀ (fieldSequence v.p c N₀) D c S U) U d (quo d D) (rem d D)
           (inst2 Gt j (var 0))) ∈ theory M x) :
-    towerProjectedJet v (theory M x) b D I d Gt := by
-  refine tower_projected_jet_of_rescaled_core s a₀ v gen
-    (curveProgram l v.p (d+d) F
-              (towerRelation v d F N₀ (fieldSequence v.p c N₀) D U) S
-              (towerParameter v d F N₀ (fieldSequence v.p c N₀) D c S U) d (volume v.Q b v.m) r hh z) g
-    (prefactorProgram l g v.p (d+d) F
-      (towerRelation v d F N₀ (fieldSequence v.p c N₀) D U) S
-      (towerParameter v d F N₀ (fieldSequence v.p c N₀) D c S U) d (volume v.Q b v.m) r hh z y)
-    Gt b F G₀ N₀ D I E c S T U V d S₀ μ H e B k y Cc Xc Cr (var 0) (var 0) hv
-    hp valid hF hFD size hG hGI hIE hcN hI hc hμ inv hdiv sq hB hk rows hD (fun hd => ?_) ints top
-  have ctx := prepend hp (prepend hd (prepend hF (by simp [Uses] : Uses (theory M x) [])))
-  have hq := le_trans (item ctx 0).andE₁ (le_base_pw (le_trans (item ctx 1) (le_add_right d d)))
-  exact factor_inputs_of_hom_computed _ s l g v.p (d+d) F _ S _ d _ _ r hh z y _ _ _ _ _ _ Cc Xc
-    hp (close (maximal M x) ctx hq)
-    (close (maximal M x) ctx (le_trans Common.one_le_two (item ctx 2)))
-    (close (maximal M x) ctx (generator_relation_lt _ F _ (le_trans Common.one_le_two hq)))
-    (rows hd) (tests hd)
+    towerProjectedJet v (theory M x) b D I d Gt :=
+  tower_projected_jet_of_source v b F G₀ N₀ D I E c S T U V d _ Gt hp hF hFD size hcN inv hD
+    (tower_source_of_computed_core s a₀ v gen l g b F G₀ N₀ D I E c S T U V d S₀ μ H e B k y Cc Xc Cr r hh
+      z hv hp valid hF hFD size hG hGI hIE hcN hI hc hμ inv hdiv sq hB hk rows hD tests) ints top
+
+end
 
 /-- The projection data over the tower from curve rows and the tests on the computed family. -/
 theorem tower_projected_jet_of_computed_rows (s : CurveBranch) (a₀ v : FamilyNetwork 1) (gen : Generated M x)
@@ -341,6 +359,7 @@ theorem comparison_of_computed_rows (s : CurveBranch) (a₀ v : FamilyNetwork 1)
   exact comparison_of_tower_jet (curveNetwork s a₀ H d) gen b D I C d Gt hp perm hs jet
 
 #print axioms factor_inputs_of_hom_computed
+#print axioms tower_source_of_computed_core
 #print axioms tower_projected_jet_of_computed_core
 #print axioms tower_projected_jet_of_computed_rows
 #print axioms original_jet_of_computed_rows

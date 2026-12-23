@@ -56,20 +56,14 @@ open LeanProofs.IPRA.Foundations.SequenceImageArray (imageArray)
 open ModularArithmetic (frameInverse)
 open Coefficients
 
-open LeanProofs.IPRA.Foundations.SequenceImageArray (arrayImage)
 open LeanProofs.IPRA.Algebra.FiniteAlgebra.MonicBasis (generatorRelation generator_relation_lt)
 
-open LeanProofs.IPRA.Foundations.SequenceImageArray (composedAs subst_composedAs array_image_compose
-  array_image_map)
-open LeanProofs.IPRA.Combinatorics.LegendreFact (pw_dvd_pw)
+open LeanProofs.IPRA.Foundations.SequenceImageArray (subst_composedAs)
 
 open LeanProofs.IPRA.Foundations.SequenceImageArray (imageArray)
 
 open LeanProofs.IPRA.Algebra.FiniteAlgebra.MonicBasis (generator_relation_lt)
-open TerminalModelInstances (all_iff)
 
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open HeckeColengthResidueAlgebra (product_congr)
 open LeanProofs.IPRA.Foundations.BlockComplement
 
 variable {M : PRAModel} {x : M.V}
@@ -142,9 +136,9 @@ theorem slope_inputs_of_packet_matrix (s : CurveBranch) (f : PTm 2)
     (item ctx 0) hq (item ctx 2) (item ctx 3) (network_form_support _ _ _ _ _ _ _ _)
     (network_form_homogeneous _ _ _ _ _ _ _ _) (item ctx 4))
 
-/-- The same with the twist relations required only for `1 ≤ d`, the case in which they are
-used. -/
-theorem tower_projected_jet_of_matrix_core (s : CurveBranch) (a₀ v : FamilyNetwork 1) (gen : Generated M x)
+section
+
+variable (s : CurveBranch) (a₀ v : FamilyNetwork 1) (gen : Generated M x)
     (f Gt : PTm 2)
     (b F G₀ N₀ D I E c S T U V d S₀ μ H e B k Cc Xc Cr r hh Pm u : PTm 1)
     (hv : v = curveNetwork s a₀ H d)
@@ -185,6 +179,49 @@ theorem tower_projected_jet_of_matrix_core (s : CurveBranch) (a₀ v : FamilyNet
     (twists : le one d ∈ theory M x → matrixTwists s (theory M x) v.p (d+d) F
       (towerRelation v d F N₀ (fieldSequence v.p c N₀) D U) S
       (towerParameter v d F N₀ (fieldSequence v.p c N₀) D c S U) d (volume v.Q b v.m) ((b*v.m)*H) r hh Pm)
+
+include hv hp valid hF hFD size hG hGI hIE hcN hI hc hμ inv hdiv sq hB hk low rrows hD slopes twists
+    gen
+
+/-- Retain the tower projection and its residual product before choosing
+a rational coefficient or a coordinate for the valuation test. -/
+theorem tower_source_of_matrix_core :
+    le one d ∈ theory M x →
+    towerSourceData v (theory M x) b F G₀ N₀ (fieldSequence v.p c N₀) D I E c S T U V d
+      (residualProduct
+        (curveProgram
+          (matrixProgram (pw v.p (d+d)) F
+          (towerRelation v d F N₀ (fieldSequence v.p c N₀) D U) S d (volume v.Q b v.m) Pm)
+          v.p (d+d) F
+          (towerRelation v d F N₀ (fieldSequence v.p c N₀) D U) S
+          (towerParameter v d F N₀ (fieldSequence v.p c N₀) D c S U) d (volume v.Q b v.m) r hh (var 0))
+        (pw v.p (d+d)) F
+        (towerRelation v d F N₀ (fieldSequence v.p c N₀) D U) S v.p d (volume v.Q b v.m) Cr ((b*v.m)*H)
+        (fourierWeights H b v.m (e*(k*k))) (var 0)) := by
+  refine tower_source_of_euler_core s a₀ v gen
+    (matrixProgram (pw v.p (d+d)) F
+              (towerRelation v d F N₀ (fieldSequence v.p c N₀) D U) S d (volume v.Q b v.m) Pm)
+    (correctionProgram f (pw v.p (d+d)) F
+              (towerRelation v d F N₀ (fieldSequence v.p c N₀) D U) S d (volume v.Q b v.m) Pm u)
+    b F G₀ N₀ D I E c S T U V d S₀ μ H e B k (var 0) Cc Xc Cr r hh (var 0) hv
+    hp valid hF hFD size hG hGI hIE hcN hI hc hμ inv hdiv sq hB hk
+    (fun hd => (hom_curve_inputs_of_reduced _ s f _ F _ S v.p G₀ _ T _ d _ _ _ Cc Xc Pm u low
+      (rrows hd))) hD (fun hd => ?_)
+  have ctx := prepend hp (prepend hd (prepend hF (by simp [Uses] : Uses (theory M x) [])))
+  have hq := le_trans (item ctx 0).andE₁ (le_base_pw (le_trans (item ctx 1) (le_add_right d d)))
+  have hF1 := close (maximal M x) ctx (le_trans Common.one_le_two (item ctx 2))
+  have hR := close (maximal M x) ctx
+    (generator_relation_lt (Γ := _) _ F
+      (substitutionVector (pw v.p (d+d)) F N₀ (fieldSequence v.p c N₀) D (coeffScale (pw v.p (d+d)) F v.p U))
+      (le_trans Common.one_le_two hq))
+  exact euler_of_hom_slope _ s _ _ v.p F _ S _ d _ _ r hh (var 0) (var 0) _ _ _ _ _ _ Cc Xc
+    hp hd hF1 hR (hom_curve_inputs_of_reduced _ s f _ F _ S v.p G₀ _ T _ d _ _ _ Cc Xc Pm u low
+      (rrows hd))
+    (slope_inputs_of_packet_matrix s f v.p F _ S _ d _ _ r hh Pm u hp hd hF1 hR slopes (twists hd))
+
+/-- The same with the twist relations required only for `1 ≤ d`, the case in which they are
+used. -/
+theorem tower_projected_jet_of_matrix_core
     (ints : ∀ j : PTm 1, degreeWord d (volume v.Q b v.m) j d ∈ theory M x →
       integral v.p (multiply (natCode (pw v.p (d+quo d D))) (inst2 Gt j (var 0))) ∈ theory M x)
     (top : ∀ j : PTm 1, degreeWord d (volume v.Q b v.m) j d ∈ theory M x →
@@ -203,27 +240,12 @@ theorem tower_projected_jet_of_matrix_core (s : CurveBranch) (a₀ v : FamilyNet
           (towerRelation v d F N₀ (fieldSequence v.p c N₀) D U) S
           (towerParameter v d F N₀ (fieldSequence v.p c N₀) D c S U) U d (quo d D) (rem d D)
           (inst2 Gt j (var 0))) ∈ theory M x) :
-    towerProjectedJet v (theory M x) b D I d Gt := by
-  refine tower_projected_jet_of_euler_core s a₀ v gen
-    (matrixProgram (pw v.p (d+d)) F
-              (towerRelation v d F N₀ (fieldSequence v.p c N₀) D U) S d (volume v.Q b v.m) Pm)
-    (correctionProgram f (pw v.p (d+d)) F
-              (towerRelation v d F N₀ (fieldSequence v.p c N₀) D U) S d (volume v.Q b v.m) Pm u)
-    Gt b F G₀ N₀ D I E c S T U V d S₀ μ H e B k (var 0) Cc Xc Cr r hh (var 0) hv
-    hp valid hF hFD size hG hGI hIE hcN hI hc hμ inv hdiv sq hB hk
-    (fun hd => (hom_curve_inputs_of_reduced _ s f _ F _ S v.p G₀ _ T _ d _ _ _ Cc Xc Pm u low
-      (rrows hd))) hD (fun hd => ?_) ints top
-  have ctx := prepend hp (prepend hd (prepend hF (by simp [Uses] : Uses (theory M x) [])))
-  have hq := le_trans (item ctx 0).andE₁ (le_base_pw (le_trans (item ctx 1) (le_add_right d d)))
-  have hF1 := close (maximal M x) ctx (le_trans Common.one_le_two (item ctx 2))
-  have hR := close (maximal M x) ctx
-    (generator_relation_lt (Γ := _) _ F
-      (substitutionVector (pw v.p (d+d)) F N₀ (fieldSequence v.p c N₀) D (coeffScale (pw v.p (d+d)) F v.p U))
-      (le_trans Common.one_le_two hq))
-  exact euler_of_hom_slope _ s _ _ v.p F _ S _ d _ _ r hh (var 0) (var 0) _ _ _ _ _ _ Cc Xc
-    hp hd hF1 hR (hom_curve_inputs_of_reduced _ s f _ F _ S v.p G₀ _ T _ d _ _ _ Cc Xc Pm u low
-      (rrows hd))
-    (slope_inputs_of_packet_matrix s f v.p F _ S _ d _ _ r hh Pm u hp hd hF1 hR slopes (twists hd))
+    towerProjectedJet v (theory M x) b D I d Gt :=
+  tower_projected_jet_of_source v b F G₀ N₀ D I E c S T U V d _ Gt hp hF hFD size hcN inv hD
+    (tower_source_of_matrix_core s a₀ v gen f b F G₀ N₀ D I E c S T U V d S₀ μ H e B k Cc Xc Cr r hh Pm u
+      hv hp valid hF hFD size hG hGI hIE hcN hI hc hμ inv hdiv sq hB hk low rrows hD slopes twists) ints top
+
+end
 
 /-- The projection data over the tower for the forms of a matrix. -/
 theorem tower_projected_jet_of_matrix_rows (s : CurveBranch) (a₀ v : FamilyNetwork 1) (gen : Generated M x)
@@ -432,6 +454,7 @@ theorem comparison_of_matrix_rows (s : CurveBranch) (a₀ v : FamilyNetwork 1) (
 #print axioms euler_of_hom_slope
 #print axioms hom_curve_inputs_of_reduced
 #print axioms slope_inputs_of_packet_matrix
+#print axioms tower_source_of_matrix_core
 #print axioms tower_projected_jet_of_matrix_core
 #print axioms tower_projected_jet_of_matrix_rows
 #print axioms original_jet_of_matrix_rows

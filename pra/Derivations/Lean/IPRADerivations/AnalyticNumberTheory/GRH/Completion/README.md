@@ -663,9 +663,9 @@ comparison when `p` is prime and `D ≥ 1`.
 
 [Use the specified Fourier frame](TerminalNullCouplingThetaTowerFrameJet.lean)
 with entry scale `(Hk)⁻¹` and weight `Hk²` under the branch, scale,
-divisibility and unit conditions. The denominator bound remains in
-every degree. Only positive degrees require the curve tests and
-the top coefficient identity for each word.
+divisibility and unit conditions. The scalar comparison requires
+the denominator bound in every degree. Only positive degrees
+require the curve tests and the top coefficient identity for each word.
 
 ## The inert prime quadratic
 
@@ -774,8 +774,8 @@ twist equations.
 [Check the packet, twist and logarithm](TerminalNullCouplingThetaLocalLog.lean)
 in the parameter algebra. The [factor criterion](TerminalNullCofinalLocalLog.lean)
 derives the parameter unit and frame correction. The scale unit,
-filling and word tests, cleared comparisons and corrected entry
-identity remain inputs.
+filling and word tests, scalar or projected comparisons and
+corrected entry identity remain inputs.
 
 ## Inert twist and logarithm
 
@@ -806,6 +806,33 @@ before choosing the final reading. [Use the block identity](TerminalNullCoupling
 with the scaled integrality bound for the scalar comparison, or
 [read one common projection](TerminalNullCouplingThetaProjectedSource.lean)
 at positive degree with the network, scale and agreement hypotheses.
+
+## Sharing the tower source across curve tests
+
+Start with [computed factors](TerminalNullCouplingThetaTowerComputedJet.lean),
+[Euler tests](TerminalNullCouplingThetaTowerEulerJet.lean),
+[matrix forms](TerminalNullCouplingThetaTowerMatrixJet.lean) or
+[matched forms](TerminalNullCouplingThetaTowerMatchedJet.lean).
+Each supplies the residual product and projection under its own
+curve conditions and the tower hypotheses in positive degree.
+The final scalar or coordinate reading remains separate.
+
+## Projected Fourier frame
+
+[Read the same Fourier product](TerminalNullCouplingThetaTowerFrameJet.lean)
+in positive degree using one cofactor, one coordinate and a common
+positive denominator prime to `p`. With the frame guards and curve
+tests, [the projected reading](TerminalNullCouplingThetaProjectedSource.lean)
+gives a finite source when the agreements hold for every word.
+
+## Scalar or projected coefficients for a factor
+
+[Choose the comparison for the whole degree](TerminalNullCofinalLocalLog.lean).
+Give scalar agreements at all words or fix a cofactor, a coordinate
+and a positive denominator prime to `p` for every
+[projected reading](TerminalNullCouplingThetaTowerFrameJet.lean).
+Both choices use the same local logarithm and require the exact
+corrected entry identity.
 
 ## Column counts and directed fees
 

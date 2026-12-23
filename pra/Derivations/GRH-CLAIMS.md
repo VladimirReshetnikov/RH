@@ -3567,7 +3567,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullCofinalSelectedStage`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalSelectedStage.lean) | For active data, an applicable route and a lift with bounded columns and exact counts, `selected_valid` gives validity at the trace cutoff. With these table bounds and counts, `factor_of_selected` turns a reading of the selected row into a factor. |
 | [`GRH/Completion/TerminalNullCofinalFrameReading`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalFrameReading.lean) | Given the active prime and route conditions, filling and word tests, two units, Fourier tests and corrected entry identity, `factor_of_frame` converts the theta comparison to `finiteSource` for the factor reading. |
 | [`GRH/Completion/TerminalNullCofinalFrameAgreement`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalFrameAgreement.lean) | For a selected lift with bounded columns and exact counts, `selected_degree_positive` derives positive trace degree from the active data and route. With the units, fitting word, curve test and corrected entry identity, `factor_of_frame_agreement` needs just one cleared comparison per word. |
-| [`GRH/Completion/TerminalNullCofinalLocalLog`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalLocalLog.lean) | For an active prime and an applicable route, `factor_of_local_log` constructs a factor reading from the local packet, twist and logarithm, a unit scale, the filling and word tests, the cleared Fourier comparisons and the exact corrected entry identity. |
+| [`GRH/Completion/TerminalNullCofinalLocalLog`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalLocalLog.lean) | Under the active prime, route, filling and word conditions, `factor_of_local_log` uses the local logarithm and scale unit with either scalar agreements at all words or `projectedWords` for one common projection. Both require the exact rational identity for the corrected entry. |
 | [`GRH/Completion/TerminalNullCofinalLiftProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalLiftProduct.lean) | In a generated model, `choose` selects the main case once per active prime. Given a product representation with a p-integral base coefficient and the required factor readings, `weighted` accounts for all lifts, including the extra prime power on auxiliary summands. |
 | [`GRH/Completion/TerminalNullCofinalLiftExpansion`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalLiftExpansion.lean) | Given a normalized finite sum of such products, `expansion_integral` proves integrality of a well-formed entry. Theorem `matrix_expansion` reduces the lift expansion to those representations for selected columns and integrality of the other columns. |
 | [`GRH/Completion/TerminalNullPrimeStageMarkedFloor`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageMarkedFloor.lean) | The identity `orbit_correction` factors the correction into a diagonal ratio and the product over orbit addresses. With `finiteSource` and the marked stage hypotheses, `marked_floor` bounds the valuation of the corrected entry for a fitting word. |
@@ -5919,15 +5919,15 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullCouplingThetaTowerClearedJet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerClearedJet.lean) | **Checked.** `tower_projection_of_curve_rows` (`towerProjection` in a generated model for explicit witnesses: the tower over the computed field, the entrywise section of the table of the branch, the weighted sum of the form series), and `tower_projected_jet_of_cleared_rows`, `original_jet_of_cleared_rows`, `comparison_of_cleared_rows`: the curve theorems over the tower with the read of the extended source replaced by the read of `towerClearedSource` (by `tower_cleared_source_read`). The counterpart over the tower of `comparison_of_cleared_jet`. **Open:** the curve rows and the read of the cleared source. |
 | [`GRH/Completion/TerminalNullCouplingThetaTowerFactorJet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerFactorJet.lean) | Given positive degree, the curve rows, factor equations and tower conditions, `tower_source_of_factor_rows` supplies `towerSourceData`. The identity `tower_factor_source_eq` identifies the residual product with the cleared source. With scaled integrality and the normalized reads, `tower_jet_of_source` recovers the scalar criterion used in `comparison_of_factor_rows`. |
 | [`GRH/Completion/TerminalNullCouplingThetaTowerRescaledJet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerRescaledJet.lean) | `tower_source_of_rescaled_core` obtains the tower witnesses for positive degree. Under the tower size and inverse conditions, `tower_projected_jet_of_source` uses `tower_rescaled_read` to recover the scalar criterion from integrality after scaling by `p^(d+⌊d/D⌋)` and the block identity at each top word. These remain inputs to `comparison_of_rescaled_rows`. |
-| [`GRH/Completion/TerminalNullCouplingThetaTowerComputedJet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerComputedJet.lean) | **Checked.** `factor_inputs_of_hom_computed` (in any packet with any parameter: `factorInputs` for `curveProgram` and `prefactorProgram` from the support and vanishing of the exponents and the tests `computedInputs`; by `curve_at_form_factor`), and `tower_projected_jet_of_computed_rows`, `original_jet_of_computed_rows`, `comparison_of_computed_rows`: the curve theorems over the tower with the factor equations replaced by the divisibility tests on the computed family. The counterpart over the tower of `comparison_of_computed_jet`. **Open:** the curve rows, the tests, the integrality bound and the entry equality. |
-| [`GRH/Completion/TerminalNullCouplingThetaTowerEulerJet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerEulerJet.lean) | **Checked.** `computed_of_hom_euler` (in any packet with any parameter: `computedInputs` from `eulerInputs`, for both branches; by `curve_prime_euler_divisible` and `curve_square_euler_divisible`), and `tower_projected_jet_of_euler_rows`, `original_jet_of_euler_rows`, `comparison_of_euler_rows`: the curve theorems over the tower with the divisibility tests replaced by two Euler equations and one integral twist at each form. The counterpart over the tower of `computed_of_euler_inputs`. **Open:** the curve rows, the Euler tests, the integrality bound and the entry equality. |
-| [`GRH/Completion/TerminalNullCouplingThetaTowerMatrixJet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerMatrixJet.lean) | **Checked.** `euler_of_hom_slope` (any packet: `eulerInputs` from `slopeInputs`), `homReducedRows` and `hom_curve_inputs_of_reduced` (curve rows of the correction program of a matrix of forms, under a coefficient map), `slope_inputs_of_packet_matrix` (any packet), and `tower_projected_jet_of_matrix_rows`, `original_jet_of_matrix_rows`, `comparison_of_matrix_rows`: the curve theorems over the tower for the forms of a matrix `P` over the tower packet. Inputs: reduced rows in the residue packet, `correctionOrder`, one `slopeRows` check, `matrixTwists`, the integrality bound, the entry equality. The counterpart over the tower of `curve_rows_of_reduced`, `slope_inputs_of_matrix`, `euler_of_slope_inputs`. **Open:** all of these inputs. |
+| [`GRH/Completion/TerminalNullCouplingThetaTowerComputedJet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerComputedJet.lean) | The curve rows and divisibility tests on the computed family give the factor inputs via `factor_inputs_of_hom_computed`. Under the tower hypotheses `tower_source_of_computed_core` supplies the positive-degree source before the scalar integrality and entry tests of `comparison_of_computed_rows`. |
+| [`GRH/Completion/TerminalNullCouplingThetaTowerEulerJet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerEulerJet.lean) | `computed_of_hom_euler` converts the two Euler equations and integral twist at each form into computed tests. With the curve rows and tower hypotheses, `tower_source_of_euler_core` gives the positive-degree source. `comparison_of_euler_rows` also requires the scalar integrality and entry tests. |
+| [`GRH/Completion/TerminalNullCouplingThetaTowerMatrixJet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerMatrixJet.lean) | Given reduced rows, correction order, a slope test and the matrix twists under the tower hypotheses, `tower_source_of_matrix_core` obtains the positive-degree source via `hom_curve_inputs_of_reduced`, `slope_inputs_of_packet_matrix` and `euler_of_hom_slope`. `comparison_of_matrix_rows` adds the scalar tests. |
 | [`GRH/Completion/TerminalNullCouplingThetaTowerSeedJet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerSeedJet.lean) | **Checked.** `computed_of_hom_seed`, `computed_of_hom_twisted` (any packet: `computedInputs` from `seedInputs` and from `twistedInputs`), and `comparison_of_seed_rows`, `comparison_of_twisted_rows` with the statements for `towerProjectedJet` and `originalJet`: the curve theorems over the tower with the divisibility tests replaced by the seed tests or the twist-cycle tests. The counterparts over the tower of `computed_of_seed_inputs` and `computed_of_twisted_inputs`. **Open:** the curve rows, the tests, the integrality bound and the entry equality. |
 | [`GRH/Completion/TerminalNullCouplingThetaTowerSeriesJet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerSeriesJet.lean) | **Checked.** `matrix_twists_of_packet_series` (any packet: the twist relation at every row of a matrix from one `seriesTest` on the one-variable curve series), and `tower_projected_jet_of_series_rows`, `original_jet_of_series_rows`, `comparison_of_series_rows`: the curve theorems over the tower with `matrixTwists` replaced by `seriesTest` over the tower packet. Inputs: reduced rows in the residue packet, `correctionOrder`, and three form-independent statements (`slopeRows`, `seriesTest`, the entry equality with its integrality bound). **Open:** all of these; in particular the transport of the criteria's integral twist from their own packets to the tower packet. |
-| [`GRH/Completion/TerminalNullCouplingThetaTowerMatchedJet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerMatchedJet.lean) | **Checked.** `hom_reduced_rows_of_matched` (any coefficient homomorphism into a packet of prime modulus: `homReducedRows` from `liftedForms`, a matrix whose rows map to the rows of the forms, and `reducedCorrection`, the coefficients of the correction map to the entries of the reduced series), and `tower_projected_jet_of_matched_rows`, `original_jet_of_matched_rows`, `comparison_of_matched_rows`: the curve theorems over the tower with the reduced rows replaced by these two statements. Curve inputs left, none depending on the form: `reducedCorrection`, `slopeRows`, `seriesTest`. **Open:** these three; a matrix with `liftedForms` is assumed here (constructed in `TerminalNullCouplingThetaTowerSectionJet`); `correctionOrder`; the entry equality with its integrality bound. |
+| [`GRH/Completion/TerminalNullCouplingThetaTowerMatchedJet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerMatchedJet.lean) | `hom_reduced_rows_of_matched` uses the lifted forms and reduced correction. With the correction order, slope and series tests and tower hypotheses, `tower_source_of_matched_rows` gives the positive-degree source. `comparison_of_matched_rows` retains the scalar integrality and entry tests. |
 | [`GRH/Completion/TerminalNullCouplingThetaTowerLiftedForms`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerLiftedForms.lean) | At precision `2d` with Frobenius exponent `c`, `tower_forms_image` projects the computed theta matrix onto its residue forms. Under the tower and unit hypotheses, `lifted_tower_forms` supplies the row premise of `comparison_of_matched_rows` in the model theory. |
 | [`GRH/Completion/TerminalNullCouplingThetaTowerFrameData`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerFrameData.lean) | For prime `p` and `D ≥ 1`, `comparison_of_positive` reduces comparison to the denominator bound and the positive degree case. Theorems `frame_dimensions` and `frame_inverse_pair` supply the tower sizes and inverse pair under the scale and unit hypotheses. |
-| [`GRH/Completion/TerminalNullCouplingThetaTowerFrameJet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerFrameJet.lean) | Under the branch, scale, divisibility and unit conditions, `comparison_of_fourier_frame` reduces the jet comparison to a denominator bound in every degree and to `frameCurve` and `frameTop` in positive degree. It fixes the matrix, its scale and the common weight. |
+| [`GRH/Completion/TerminalNullCouplingThetaTowerFrameJet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerFrameJet.lean) | With the frame guards and `frameCurve` in positive degree, `source_of_fourier_frame` gives the permutation and tower witnesses for `frameProduct`. The scalar `comparison_of_fourier_frame` retains the denominator and top coefficient tests. In positive degree `finite_of_projected_frame` obtains `finiteSource` from the common coordinate agreements under the same guards. |
 | [`GRH/Completion/TerminalNullCouplingThetaTowerFrameAgreement`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerFrameAgreement.lean) | For prime `p`, `d,D ≥ 1`, `c ≥ 2` and `p ∤ u`, `frame_readback` turns one `frameAgreement` at a degree-`d` word into integrality of `p^(d+⌊d/D⌋)y` and the top coefficient identity for the same Fourier product. |
 | [`GRH/Completion/TerminalNullCouplingThetaTowerInertTest`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerInertTest.lean) | Given the parameter image, inverse norm and integral twist with `p ∤ g`, `inert_series_test_of_parameter` transports the inert series test at the same precision. The identity supplies both split maps in the target. |
 | [`GRH/Completion/TerminalNullCouplingThetaFrameParameter`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFrameParameter.lean) | For the guarded branch at positive degree and `c ≥ 2`, `frame_curve_of_parameter` transports the correction order, slope rows and projected table to the frame. The branch series condition is supplied by `parameterTest`. |
@@ -14099,8 +14099,9 @@ In a generated model take `v = curveNetwork s a H d`. Assume `p = v.p`
 is prime, the branch guard and scale equations hold, `I ≤ D`,
 `c ≥ 2`, `H ∣ p^c − 1`, `p ∤ u`, `p ∤ H` and `p ∤ k`. With the
 [tower data](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerFrameData.lean) at `F = Dc`, `G = Ic` and `N = F + 2`,
-[`comparison_of_fourier_frame`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerFrameJet.lean) instantiates the
-[matched row comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerMatchedJet.lean) with `B = e = H`. It uses the
+[`comparison_of_fourier_frame`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerFrameJet.lean) uses the
+[matched row witnesses](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerMatchedJet.lean) at positive degree with
+`B = e = H`. The scalar comparison uses the
 [computed Fourier matrix](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerLiftedForms.lean) at precision `2d`, with
 entry scale `(Hk)⁻¹` and common weight `Hk²`.
 
@@ -14437,10 +14438,11 @@ the [extension guards](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/
 rootlessness conditions where needed. A bounded filling with exact
 counts gives positive trace degree. In a generated model,
 [`factor_of_local_log`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalLocalLog.lean) derives the parameter unit
-and curve correction for the [factor comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalFrameAgreement.lean).
+and curve correction for either the [scalar comparisons](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalFrameAgreement.lean)
+or the [projected readings](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerFrameJet.lean).
 
-Still supply the local test, `p ∤ k`, an in-range fitting word, one
-cleared Fourier comparison per degree-`d` word at the evaluated curve
+Still supply the local test, `p ∤ k`, an in-range fitting word, the
+chosen comparisons for all degree-`d` words at the evaluated curve
 constants and the exact rational identity for the corrected entry.
 
 #### The common Fourier denominator
@@ -14582,6 +14584,69 @@ These witnesses are shared across the words.
   network permutation, the scales and the common projected readings
   of `Y` after multiplication by the degree factor. This yields
   `finiteSource` and permits nonzero entries in the other coordinates.
+
+#### Sharing the residual product across the curve tests
+
+The following sufficient inputs to [`towerSourceData`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerFactorJet.lean)
+use the same tower, curve network and arithmetic guards. Each
+construction returns witnesses for `d ≥ 1` before choosing the
+rational coefficient or its final reading.
+
+1. [Computed factors](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerComputedJet.lean) use the curve rows and
+   divisibility tests on the computed family.
+2. [Euler tests](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerEulerJet.lean) give those tests from two equations
+   and an integral twist at each form.
+3. [Matrix forms](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerMatrixJet.lean) use reduced rows, the correction
+   order, a common slope check and twists for the matrix.
+4. [Matched forms](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerMatchedJet.lean) use a lift of the forms, a reduced
+   correction, the correction order, a slope check and a series test.
+
+The [scalar criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerRescaledJet.lean) still needs integrality and
+the block identity at each top word. Using one projected coordinate
+requires the corresponding agreements for a fixed cofactor,
+coordinate and denominator across the degree.
+
+#### Projecting the specified Fourier frame
+
+Use the same frame, branch, scale, divisibility and unit conditions
+as in the scalar comparison. For `d ≥ 1` the four `frameCurve` tests
+and the [matched forms](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerMatchedJet.lean) give the permutation
+and [tower witnesses](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerFactorJet.lean) for the actual residual product
+[`frameProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerFrameJet.lean). Both readings take `frameEntry` at
+the same word index.
+
+For `finite_of_projected_frame`, choose one cofactor `A`, a coordinate
+`ℓ < Dc` and a positive `t` prime to `p`. Each `frameProjection`
+must identify `p^(2d) t Gt(j)` modulo `p^(2d)` with coordinate `ℓ`
+after applying the degree factor, the twist `X^(D−1)` and `A` to
+the entry. The [projected tower criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaProjectedSource.lean) then
+gives the [finite source](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingFiniteSource.lean) on the frame network.
+The cofactor can be a nonunit. These agreements remain to be proved
+for the chosen rational coefficients.
+
+This positive-degree criterion uses the projected agreements in
+place of the scalar block identity and separate integrality bound.
+The scalar comparison still applies in degree zero with the
+integrality hypothesis alone under the frame guards.
+
+#### One coefficient test for the whole trace degree
+
+For a fixed lift and filling, [`factor_of_local_log`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalLocalLog.lean)
+uses the [local logarithm](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaLocalLog.lean) to obtain the unit and
+curve correction. The selected trace degree `d` is positive.
+Choose one of two conditions at the evaluated curve parameters.
+
+* Supply [`frameAgreement`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerFrameAgreement.lean) for every degree-`d`
+  word.
+* Supply `projectedWords` by fixing one cofactor `B`, one index
+  `i < Dc` and one positive integer `t` prime to `p`. For every
+  degree-`d` word the [projected frame agreement](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerFrameJet.lean)
+  must hold with that same triple. The cofactor can be a nonunit.
+
+Either condition supplies the coefficient data for the
+[factor reading](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalRowReading.lean). The same coefficient function
+must occur in the changed row, and the corrected entry at the
+chosen fitting word must equal the requested rational factor.
 
 #### Counting marked sites by orbit
 
