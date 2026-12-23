@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **606 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **607 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Distance between natural terms
 
@@ -381,13 +381,14 @@ induction step needs the bound `i < N`, use `ipra_binduct_upto N` and
 
 ## Catalog and ledgers
 
-- [`MODULES.md`](MODULES.md) — detailed module catalog (400 entries).
+- [`MODULES.md`](MODULES.md) — detailed module catalog (401 entries).
 - [`FIBER-CLAIMS.md`](../../../FIBER-CLAIMS.md) — claim-by-claim audit for the FIBER packet.
 - [`FINITE-DEMAND-CLAIMS.md`](../../../FINITE-DEMAND-CLAIMS.md) — claim-by-claim audit for the finite-demand packet.
 - [Prefix rules](SequencePrefixRules.lean) collect what every use of agreement through an index needs: it is reflexive, symmetric, transitive and monotone in the index; the two forms with a strict bound; a sequence computed at two lengths.
 - [Arrays of images](SequenceImageArray.lean): the relation that the entries of one coded array are the images `inst2 f a x` of the entries of another (`columnImage`, `arrayImage`, read by `array_image_at`), and the array of images as a term (`imageArray`, `image_array_entry`, `array_image_map`).
 - [Arrays of images under a composite](SequenceImageCompose.lean): if `g` followed by `f` agrees with `h` on every argument (`composedAs`), mapping an array by `g` and then by `f` gives an array of images under `h` (`array_image_compose`).
 - [Ceiling division](CeilingDivision.lean) proves that `ceilDiv G D ≤ t` is equivalent to `G ≤ D * t` for positive `D`. The least multiple of `D` covering `G` is strictly below `G + D`. Rounding up a power of two therefore stays below the next power when `D` is at most the original power.
+- [Read a prefix of a mapped row](SequenceImageRows.lean) or compose two array maps through a given intermediate array.
 - [Compare two bounded intervals](BoundedSections.lean) using `sectionInto`. Prove the range bound and the return identity together for each direction, then apply `size_of_sections`.
 - [Bounded inverse and cardinality](BoundedInverse.lean) proves via `Core/Pigeonhole` that every bounded injection on `[0, N)` has a primitive-recursive preimage (`bounded_preimage_spec`), every left inverse on `[0, N)` to a self-map of `[0, N)` maps `[0, N)` into `[0, N)` and is a right inverse (`bounded_right_of_left_inv`), and mutually left-inverse maps between `[0, M)` and `[0, N)` force `M = N` (`bounded_injection_le`, `bounded_bijection_card_eq`).
 - [Signed price accounting and tariff selection](SignedPriceAccounting.lean) embeds strict signed order trichotomy and positive multiplier cancellation (`zlt`, `zle_or_zlt`, `zle_cancel_pos_left`, `zle_cancel_pos_right`), determinant basis-change fee invariance (`fee_invariance`, `change_of_basis`, `stack_fee_invariance`, `principal_accounting_fee_invariance`), stack-fee and mesh accounting (`principal_of_stack`, `bound_of_minor`, `fee_mono`, `optimal_stack`, `scalar_eleven`, `net_of_split`), and filtered tariff selection (`filtered_mono`, `filtered_quotient`, `defect_nonneg`, `tariff_le`) in `Prf PRAAx`.

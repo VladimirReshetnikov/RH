@@ -2547,6 +2547,7 @@ import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.OppositeOrder
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.OppositeRelativeOrder
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.DyadicOddPower
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.DyadicConductor
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.PrimePowerFrame
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.HalfPeriodBit
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.DyadicOrder
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.HalfPeriodOrbit
@@ -2933,6 +2934,7 @@ import IPRADerivations.Foundations.WeightedExponent
 import IPRADerivations.Foundations.ShortExponent
 import IPRADerivations.Foundations.SignedStackCredit
 import IPRADerivations.Foundations.NonzeroEntries
+import IPRADerivations.Foundations.SequenceImageRows
 import IPRADerivations.Foundations.NaturalGram
 import IPRADerivations.Foundations.NaturalHistogram
 import IPRADerivations.Foundations.WeightedFibers
@@ -3452,6 +3454,12 @@ import IPRADerivations.Algebra.FiniteSeries.WordDerivativeInverse
 import IPRADerivations.Algebra.FiniteSeries.WordFieldFrobenius
 import IPRADerivations.Algebra.FiniteSeries.WordRootEmbedding
 import IPRADerivations.Algebra.FiniteSeries.StandardOppositeEmbedding
+import IPRADerivations.Algebra.FiniteSeries.WordTowerProjection
+import IPRADerivations.Algebra.FiniteSeries.MappedFourierCopies
+import IPRADerivations.Algebra.FiniteSeries.WordRootFourierCopies
+import IPRADerivations.Algebra.FiniteSeries.SignedScalarUnits
+import IPRADerivations.Algebra.FiniteSeries.SignedScalarParameter
+import IPRADerivations.Algebra.FiniteSeries.WordTowerFrame
 import IPRADerivations.Algebra.FiniteSeries.WordFieldSeparation
 import IPRADerivations.Algebra.FiniteSeries.WordFieldRoot
 import IPRADerivations.Algebra.FiniteSeries.WordRootLift

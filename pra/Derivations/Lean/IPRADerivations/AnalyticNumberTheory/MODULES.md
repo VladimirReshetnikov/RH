@@ -1,6 +1,6 @@
 # `AnalyticNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 591 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 592 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -59,6 +59,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`AnalyticNumberTheory/ModularArithmetic/OppositeRelativeOrder`](ModularArithmetic/OppositeRelativeOrder.lean) | Residue classes | For `q ∣ D` let `o` and `O` be the orders of `−p` modulo `q` and `D`. `relative_period` gives order `O/o` for `(−p)^o` modulo `D`. An odd exponent with `p^e ≡ −1 mod q` makes `o` odd. |
 | [`AnalyticNumberTheory/ModularArithmetic/DyadicOddPower`](ModularArithmetic/DyadicOddPower.lean) | Residue classes | For odd `p`, `at_odd_power` identifies the exact power of two dividing one plus any odd power of `p`. |
 | [`AnalyticNumberTheory/ModularArithmetic/DyadicConductor`](ModularArithmetic/DyadicConductor.lean) | Residue classes | If `2^j ∣ D` but `2^j ∤ p + 1`, then `D` is even. Under `gcd(p,D) = 1`, `four_dvd` gives `4 ∣ D`. For positive `D`, `three_le` and `phi_range` then give `D ≥ 3`, `φ(D) ≥ 2` and `2φ(D) ≤ D`. |
+| [`AnalyticNumberTheory/ModularArithmetic/PrimePowerFrame`](ModularArithmetic/PrimePowerFrame.lean) | Residue classes | For `p` prime, `d ≥ 1` and `p ∤ bk`, `frame_inverse_reduces` identifies the inverse of `bk` modulo `p^d` with the frame inverse after reduction modulo `p`. Under `mr = b²`, `prime_power_frame_normalization` gives the normalization at full precision. |
 | [`AnalyticNumberTheory/ModularArithmetic/HalfPeriodBit`](ModularArithmetic/HalfPeriodBit.lean) | Residue classes | `mark_flip` exchanges the halves of a period `2U` on odd labels under multiplication by `−y` when `U ∣ y+1` and `2U ∤ y+1`. |
 | [`AnalyticNumberTheory/ModularArithmetic/DyadicOrder`](ModularArithmetic/DyadicOrder.lean) | Residue classes | `dvd_square_return` forces a power of two to divide each return time of the square. `dyadic_dvd` transfers it to the order of `−p`. |
 | [`AnalyticNumberTheory/ModularArithmetic/HalfPeriodOrbit`](ModularArithmetic/HalfPeriodOrbit.lean) | Residue classes | For even `U` and odd `p` with `(p+1)/U` an odd integer, `mark_pow` preserves the half-period bit of an odd label under all powers of `p`. Negation reverses it. |

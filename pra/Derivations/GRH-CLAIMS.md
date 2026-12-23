@@ -3530,6 +3530,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/OppositeOrder`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/OppositeOrder.lean) | `hit_iff` detects odd powers congruent to `−1` by the order of `−p`. `test_or_short_hit` gives an order test or the first odd hit with preceding power below the threshold. |
 | [`AnalyticNumberTheory/ModularArithmetic/DyadicOddPower`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/DyadicOddPower.lean) | For odd `p`, `at_odd_power` identifies the exact power of two dividing one plus any odd power of `p`. |
 | [`AnalyticNumberTheory/ModularArithmetic/DyadicConductor`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/DyadicConductor.lean) | If `2^j ∣ D` but `2^j ∤ p + 1`, then `D` is even. Under `gcd(p,D) = 1`, `four_dvd` gives `4 ∣ D`. For positive `D`, `three_le` and `phi_range` then give `D ≥ 3`, `φ(D) ≥ 2` and `2φ(D) ≤ D`. |
+| [`AnalyticNumberTheory/ModularArithmetic/PrimePowerFrame`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/PrimePowerFrame.lean) | For `p` prime, `d ≥ 1` and `p ∤ bk`, `frame_inverse_reduces` identifies the inverse of `bk` modulo `p^d` with the frame inverse after reduction modulo `p`. Under `mr = b²`, `prime_power_frame_normalization` gives the normalization at full precision. |
 | [`AnalyticNumberTheory/ModularArithmetic/HalfPeriodBit`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/HalfPeriodBit.lean) | `mark_flip` exchanges the halves of a period `2U` on odd labels under multiplication by `−y` when `U ∣ y+1` and `2U ∤ y+1`. |
 | [`AnalyticNumberTheory/ModularArithmetic/DyadicOrder`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/DyadicOrder.lean) | `dvd_square_return` forces a power of two to divide each return time of the square. `dyadic_dvd` transfers it to the order of `−p`. |
 | [`AnalyticNumberTheory/ModularArithmetic/HalfPeriodOrbit`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/HalfPeriodOrbit.lean) | For even `U` and odd `p` with `(p+1)/U` an odd integer, `mark_pow` preserves the half-period bit of an odd label under all powers of `p`. Negation reverses it. |
@@ -3562,6 +3563,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Foundations/ShortExponent`](Lean/IPRADerivations/Foundations/ShortExponent.lean) | `short_exponent_le` compares an exponent below the power threshold with the first covering exponent. `short_large` forces the exponent to be zero when the base already reaches the threshold. |
 | [`Foundations/SignedStackCredit`](Lean/IPRADerivations/Foundations/SignedStackCredit.lean) | `stack_fee_residual` retains the credit for omitted units in the signed stack fee under a bound on the remaining comparison costs. `stack_fee_unit_credit` takes zero residual. |
 | [`Foundations/NonzeroEntries`](Lean/IPRADerivations/Foundations/NonzeroEntries.lean) | Count nonzero entries regardless of their values. `masked` multiplies the nonzero indicator by the restricting bit. |
+| [`Foundations/SequenceImageRows`](Lean/IPRADerivations/Foundations/SequenceImageRows.lean) | Given an entrywise map of arrays, `array_image_row` reads any prefix of a row in range. The theorem `array_image_trans` composes two such maps through a specified intermediate array. |
 | [`AnalyticNumberTheory/ModularArithmetic/EvenPowerSupport`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/EvenPowerSupport.lean) | `witness` returns an index `i < e` with `x p^(2i) ≡ 1 mod q` when the support bit is one. A positive search length includes class one. |
 | [`AnalyticNumberTheory/ModularArithmetic/EvenPowerSupportAction`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/EvenPowerSupportAction.lean) | Given an odd power congruent to `−1`, `action` preserves support under negative odd powers. `excludes_minus` excludes the class of `−1` for `q > 2`. |
 | [`AnalyticNumberTheory/ModularArithmetic/EvenPowerSupportTable`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/EvenPowerSupportTable.lean) | Keep the original row codes where the support bit is one. `marked_preserved` retains the marked count in class one for any positive search length. |
@@ -3628,6 +3630,12 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Algebra/FiniteSeries/WordFieldFrobenius`](Lean/IPRADerivations/Algebra/FiniteSeries/WordFieldFrobenius.lean) | For a valid field word of degree `d`, `field_frobenius_fixed` gives `X^(p^d) = X` for each reduced coefficient vector. In degree `d ≥ 2`, `generator_frobenius_fixed` specializes the identity to the generator. |
 | [`Algebra/FiniteSeries/WordRootEmbedding`](Lean/IPRADerivations/Algebra/FiniteSeries/WordRootEmbedding.lean) | For a valid degree `a ≥ 2` field word and a positive divisor `H` of `p^a − 1`, `embed_root_at` maps the computed lift to a reduced root with separated powers and identifies its projection. The tower dimensions, precision bounds and the unit equation for the tower parameter are hypotheses. |
 | [`Algebra/FiniteSeries/StandardOppositeEmbedding`](Lean/IPRADerivations/Algebra/FiniteSeries/StandardOppositeEmbedding.lean) | For prime `p ∤ H` under the dyadic hypotheses, `embed_opposite_root` maps the computed root into the tower of degree `I ord_H(−p)` and identifies its projection. It takes the precision, width and sequence bounds and a witness to `UV = 1`. |
+| [`Algebra/FiniteSeries/WordTowerProjection`](Lean/IPRADerivations/Algebra/FiniteSeries/WordTowerProjection.lean) | For `p,a ≥ 2`, `k ≥ 1`, `1 ≤ I ≤ D` and `N > Da + 1`, `tower_projection` gives the bounds on the two relation words and a coefficient homomorphism from degree `Da` modulo `p^k` to degree `Ia` modulo `p`. |
+| [`Algebra/FiniteSeries/MappedFourierCopies`](Lean/IPRADerivations/Algebra/FiniteSeries/MappedFourierCopies.lean) | Given a coefficient homomorphism that maps the root and scale, `array_image_fourier_copies` maps any number of repeated Fourier blocks. With the unit identities in both algebras, `map_network_form_of_array_image` transports a linear form on a row prefix. |
+| [`Algebra/FiniteSeries/WordRootFourierCopies`](Lean/IPRADerivations/Algebra/FiniteSeries/WordRootFourierCopies.lean) | Given a root embedding, a projection homomorphism and congruent scales modulo the target modulus, `embed_fourier_copies` maps the repeated Fourier table along both maps and their composite. |
+| [`Algebra/FiniteSeries/SignedScalarUnits`](Lean/IPRADerivations/Algebra/FiniteSeries/SignedScalarUnits.lean) | For prime `p`, `k ≥ 1` and `b` nonzero modulo `p`, take `j` inverse to `b` modulo `p^k`. In a positive degree monic algebra with a bounded relation word, `negative_prime_unit` and `negative_prime_square_unit` give the inverse pairs `(−j,−b)` and `(−j²,−b²)`. |
+| [`Algebra/FiniteSeries/SignedScalarParameter`](Lean/IPRADerivations/Algebra/FiniteSeries/SignedScalarParameter.lean) | Given `X^I = −p j`, `negative_parameter_sign` yields `Pj + X^I = 0` with `P = p`. Given `X^(2I) = −p j²` and `jb ≡ 1` modulo the base, `negative_square_parameter_sign` gives the same identity and `P² = −p` for `P = −b X^I`. |
+| [`Algebra/FiniteSeries/WordTowerFrame`](Lean/IPRADerivations/Algebra/FiniteSeries/WordTowerFrame.lean) | For a valid field word of degree `a ≥ 2` and `H` a positive divisor of `p^a − 1`, `tower_fourier_rows` projects the computed Fourier matrix modulo `p^k` to the residue matrix. It uses the tower bounds, a unit witness for `U` and `p ∤ bt`. |
 | [`Algebra/FiniteSeries/WordFieldSeparation`](Lean/IPRADerivations/Algebra/FiniteSeries/WordFieldSeparation.lean) | Theorem `field_inverse_read` reads the equation y = 1 + xy. For a group element x distinct from one, `field_separated` gives an inverse of one minus its coefficient representative. |
 | [`Algebra/FiniteSeries/WordFieldRoot`](Lean/IPRADerivations/Algebra/FiniteSeries/WordFieldRoot.lean) | For every positive divisor m of p^d − 1, `field_root` gives a coefficient representation of an m-th root of unity with separated powers in the given finite field presentation. |
 | [`Algebra/FiniteSeries/WordRootLift`](Lean/IPRADerivations/Algebra/FiniteSeries/WordRootLift.lean) | For a valid field word and m dividing p^d − 1, `period_inverse` computes the inverse of m modulo p. For d ≥ 2 and m ≥ 1, `root_at` gives a normalized m-th root with separated powers at every positive precision and recovers the chosen root modulo p. |
@@ -13905,6 +13913,76 @@ follows from `a ≥ 2`. Given `UV = 1` in the target algebra modulo `p^k`,
 on both sides of the projection. The image is a reduced `H`th root
 with separated powers. Its projection is the residue root evaluated at the
 `p^a`th power of the degree `F` generator.
+
+#### Frame normalization modulo a prime power
+
+Take `p` prime, `d ≥ 1`, `p ∤ b` and `p ∤ k`. The [computed inverse](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/PrimePowerFrame.lean)
+`t` of `bk` modulo `p^d` reduces to the [frame inverse](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/FrameNormalization.lean)
+modulo `p`. If `mr = b²`, then `m r k² t² ≡ 1` modulo `p^d`.
+This also applies at `p = 2`.
+
+#### Projecting a tower over a monic word
+
+Take a monic word of degree `a ≥ 2` in base `p ≥ 2`, precision
+`k ≥ 1`, `1 ≤ I ≤ D` and sequence length `N > Da + 1`.
+The [tower projection](Lean/IPRADerivations/Algebra/FiniteSeries/WordTowerProjection.lean) reduces coefficients
+modulo `p` and sends the generator to the generator. The source uses
+`f(Y)^D = pU` in degree `Da` and the target uses `f(Y)^I = 0`
+in degree `Ia`.
+
+The projection works for arbitrary `U`. The [opposite root map](Lean/IPRADerivations/Algebra/FiniteSeries/StandardOppositeEmbedding.lean)
+uses `I = D` and still requires an inverse `V` with `UV = 1` in
+the larger algebra modulo `p^k`.
+
+#### Repeated Fourier tables and their row forms
+
+A coefficient map carrying the root and scale to their target values
+[maps every copy](Lean/IPRADerivations/Algebra/FiniteSeries/MappedFourierCopies.lean) of the Fourier table, including the
+zeros between blocks. The table has `wH` rows and `Qw` columns.
+The identity allows `w = 0`.
+
+Given a [root embedding](Lean/IPRADerivations/Algebra/FiniteSeries/WordRootEmbedding.lean) and a separate
+[projection homomorphism](Lean/IPRADerivations/Algebra/FiniteSeries/WordTowerProjection.lean),
+[`embed_fourier_copies`](Lean/IPRADerivations/Algebra/FiniteSeries/WordRootFourierCopies.lean) gives the two entrywise
+maps and their composite. The final scale can change to any
+representative congruent modulo the target modulus, as in the
+[frame inverse calculation](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/PrimePowerFrame.lean).
+
+For a row in range, [read any prefix](Lean/IPRADerivations/Foundations/SequenceImageRows.lean) to transport its
+linear form. This step uses the unit identities in both algebras.
+For monic coefficients, [`monic_same_unit`](Lean/IPRADerivations/Algebra/FiniteSeries/MonicVariables.lean)
+supplies each identity at modulus `q ≥ 2`, degree `F ≥ 1` and
+relation word `R < q^F`.
+
+#### Signed units and the parameter equation
+
+Use a monic coefficient algebra with `q ≥ 2`, `F ≥ 1` and `R < q^F`.
+For `q = p^k`, `p` prime, `k ≥ 1` and `p ∤ b`, compute `j = b⁻¹`
+modulo `q`. The [signed inverse pairs](Lean/IPRADerivations/Algebra/FiniteSeries/SignedScalarUnits.lean) give `UV = 1`
+for `(U,V) = (−j,−b)` or `(−j²,−b²)`. The second pair negates
+each square. The scalars are defined independently of `R`, so the
+[opposite root map](Lean/IPRADerivations/Algebra/FiniteSeries/StandardOppositeEmbedding.lean) can use a relation depending on `U`.
+Other choices of `U` still require a unit witness.
+
+The [parameter identities](Lean/IPRADerivations/Algebra/FiniteSeries/SignedScalarParameter.lean) assume a power equation
+for `X`. If `X^I = −p j`, take `P = p`. If `X^(2I) = −p j²` and
+`jb ≡ 1` modulo `q`, take `P = −b X^I`. Both cases give `Pj + X^I = 0`.
+The second also gives `P² = −p`.
+
+#### Projection of the computed Fourier matrix
+
+Use a valid word `f` of degree `a ≥ 2` over `F_p`, `k ≥ 1` and
+a positive divisor `H` of `p^a − 1`. Take `1 ≤ I ≤ D`, `I ≤ p^a`
+and `N > Da + 1`. Assume `UV = 1` in the degree `Da` tower modulo
+`p^k` and `p ∤ bt`.
+
+The [tower projection](Lean/IPRADerivations/Algebra/FiniteSeries/WordTowerProjection.lean) sends the lifted root to
+the residue root evaluated at the `p^a`th power of the generator in
+degree `Ia`. The residue root may use a word `g` with `f = g`.
+The [inverse of `bt`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/PrimePowerFrame.lean) reduces to the frame scalar.
+Together these give the [entrywise image](Lean/IPRADerivations/Algebra/FiniteSeries/WordTowerFrame.lean) of all
+[`w` Fourier copies](Lean/IPRADerivations/Algebra/FiniteSeries/WordRootFourierCopies.lean), with the same column labels
+and dimensions `wH` by `Qw`.
 
 #### Counting marked sites by orbit
 

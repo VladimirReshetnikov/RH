@@ -2165,6 +2165,24 @@ the even order of `−p` modulo `H` to obtain the field degree and
 period bounds. For `1 ≤ I ≤ p²` the tower still needs a sufficiently
 long sequence and an inverse for its parameter.
 
+[WordTowerProjection](WordTowerProjection.lean) reduces the coefficients
+and sends the generator to the generator. The projection allows
+arbitrary `U` in the relation `f(Y)^D = pU`.
+
+[MappedFourierCopies](MappedFourierCopies.lean) transports repeated
+tables. Row forms also need compatible unit vectors.
+[WordRootFourierCopies](WordRootFourierCopies.lean) applies the
+embedding and projection in sequence and as a single map.
+
+[SignedScalarUnits](SignedScalarUnits.lean) supplies the unit equation
+for `−j` and `−j²` when `j` is the inverse of a nonzero residue at
+full precision. [SignedScalarParameter](SignedScalarParameter.lean)
+derives the sign and square identities from the power equations.
+
+[WordTowerFrame](WordTowerFrame.lean) projects each repeated Fourier
+block from degree `Da` to degree `Ia`. Its hypotheses include `UV = 1`
+in the source tower and a scale denominator prime to `p`.
+
 [TowerCopiedFourier](TowerCopiedFourier.lean): block-copied route tables (`copiedRouteMap`, `copiedRouteTable`, `copied_route_map_spec`, `copied_site_map`, `copied_routes`), block-copied Fourier tower resolution across general `TowerFourierContract` and monic word-encoded cyclotomic extensions (`tower_copied_fourier_resolution`, `tower_copied_cyclotomic_fourier_resolution`, `monic_word_seq_copied_cyclotomic_resolution`, `four_site_copied_fourier_resolution_p3_H5`), weighted and scalar source lifts (`tower_copied_weighted_source_lift`, `tower_copied_weighted_source_lift_scalar`, `tower_copied_cyclotomic_weighted_source_lift`, `tower_copied_cyclotomic_weighted_source_lift_scalar`), and normalized word reads preserving unit-adjusted and retracted carriers (`tower_copied_normalized_read_target`, `tower_copied_normalized_read_of_retract`, `tower_copied_unit_adjust_normalized_read`).
 
 [FourierRankObstruction](FourierRankObstruction.lean): single-form outer-product pairings and 2×2 minor vanishing in `𝒜̄` and modulo `p` (`singleFormMatrix`, `singleFormPairing`, `single_form_frobenius_gram`, `single_form_first_block_entry`, `rank_one_outer_minor_eq`, `rank_one_outer_minor_zero`, `rank_one_scalar_minor_mod_p`), `ℤ/p`-linear functionals and constant-term coordinate projection (`linearFunctionalModP`, `coordFuncBody`, `coord_functional_linear`, `coord_zero_on_unit`), rank-1 impossibility theorems for `frobenius_pairing_not_rank_one`, `functional_pairing_not_rank_one`, `fourier_row_not_single_form`, `hom_rank_one_not_unit_zero`, `fourier_row_not_hom_single_form`, `fourier_row_functional_not_rank_one`, and `fourier_row_coord0_not_rank_one`, together with unconditional 4-site `p = 3, H = 5` rank-1 obstructions (`four_site_not_single_form_p3_H5`, `four_site_not_hom_single_form_p3_H5`, `four_site_coord0_not_rank_one_p3_H5`, `four_site_row_not_rank_one_p3_H5`).
