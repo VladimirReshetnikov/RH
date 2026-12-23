@@ -3366,6 +3366,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Determinants/RationalPrimeProductCoefficient`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalPrimeProductCoefficient.lean) | With a p-integral coefficient, use `weighted_integral` for zero shortfall or `weighted_prime_power` when a factor `p^J` covers `Lw`. For a rational coefficient, `weighted_power_of_floor` requires a valuation bound of `Lw−J`. |
 | [`Analysis/LinearAlgebra/Determinants/RationalPrimeProductCollision`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalPrimeProductCollision.lean) | For `w = ⌊2U/p⌋`, `weighted_collision` covers the shortfall on all L factors with a p-integral coefficient multiplied by `p^⌈2LU/p⌉`. |
 | [`Analysis/LinearAlgebra/Determinants/RationalPairedPrimeFloor`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalPairedPrimeFloor.lean) | For a locally integral product PJV with nonzero determinants, `paired_floor` bounds the valuation of Q using the determinant costs of the two transformations and the comparison of det J with Q. On a fixed basis, `gram_metric_charge` transfers the metric cost to the Gram determinant. |
+| [`Analysis/LinearAlgebra/Determinants/RationalPrimePairReplay`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalPrimePairReplay.lean) | In a generated model, `integral_of_pairs` proves integrality of a reduced entry from a finite sum of p-integral coefficients times pairs of p-integral factors. Theorem `integral_transform_of_pairs` applies the criterion to a triple matrix product with separate row and column tests. |
 | [`GRH/Completion/TerminalDeterminantGramReplay`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantGramReplay.lean) | Deduce local determinant bounds from replay of the first h times r columns, integrality of the auxiliary block and both determinant costs. |
 | [`GRH/Completion/TerminalDeterminantThreshold`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantThreshold.lean) | The identity `single_gain_split` separates the principal and unit rows for one lift. With the signed reserve for the metric and rows, `stack_fee_at_source` pays the fee at the common threshold and the projected carry cap. |
 | [`GRH/Completion/TerminalDeterminantCarry`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantCarry.lean) | Read the projected carry as a quotient with the lift multiplier at an ordinary prime, as the level exponent at a level above the cutoff, and as zero outside both cases. |
@@ -3376,6 +3377,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalDeterminantCombinedModels`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantCombinedModels.lean) | In a generated model, `local_stacks_of_combined` needs a valuation floor at active primes. The inactive tests are confined to denominator primes and primes with negative adjusted charge. |
 | [`GRH/Completion/TerminalDeterminantPairing`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPairing.lean) | Theorem `chart_paired_floor` counts the index twice, the auxiliary fee once per auxiliary column and the volume once. In a generated model, `local_stacks_of_chart_pairings` uses one such pairing at each active prime and the remaining inactive tests. |
 | [`GRH/Completion/TerminalDeterminantCombinedPrice`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantCombinedPrice.lean) | At a cutoff covering the far range, `measured_of_combined` uses the weighted charge and the archimedean bound. With a chart, `measured_of_chart` computes the three finite ceilings at that same cutoff. |
+| [`GRH/Completion/TerminalDeterminantLiftPairing`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantLiftPairing.lean) | Given the chart costs, `chart_pair_of_lifts` proves the pairing condition from weighted pair expansions of all transformed entries. Both factors use one prime classification, with lift expansions at selected indices and separate integrality proofs elsewhere. |
+| [`GRH/Completion/TerminalDeterminantLiftStacks`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantLiftStacks.lean) | Under the cofinal source guards, `local_stacks_of_lift_pairs` derives the local stacks from active pair expansions with both determinant comparisons and the inactive valuation checks. The transformations may depend on the prime. |
 | [`GRH/Completion/TerminalDeterminantPrincipalPlaces`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalPlaces.lean) | Derive the full finite-place tests from principal valuations at the original rank with an explicit residual. |
 | [`GRH/Completion/TerminalDeterminantPrincipalNet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalNet.lean) | Cancel the complete unit correction in the replicated price and retain a single inequality at the original rank. |
 | [`GRH/Completion/TerminalDeterminantJetDebit`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantJetDebit.lean) | Debit the excess unit copies against the jet term and allow a signed transfer of the remaining finite costs. |
@@ -13648,6 +13651,36 @@ checks remain hypotheses.
 For the [finite budget](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantCombinedPrice.lean), choose the prime range first
 and compute separate ceilings for the index, auxiliary and volume
 fees on that range. The archimedean estimate is a separate input.
+
+#### Pairing two families of lifts
+
+In a generated model, an entry of `(D J) V` can be treated as a
+[finite sum of weighted pairs](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalPrimePairReplay.lean), `Σ_l c_l a_l b_l`.
+The left test depends on the row and the right test on the column.
+Each cell can have its own sum. If the weights and both factors are
+p-integral, rational equality transfers the valuation bound to the
+entry. Matrix multiplication supplies the reduced target entries.
+
+For [the two families of lifts](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantLiftPairing.lean), use the same main
+case at a prime on both sides. Below the index cutoff `h r`, each
+factor needs a well-formed value and its normalized lift expansion.
+At other indices it needs a direct integrality proof. The
+[local stack criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantLiftStacks.lean) fixes the source, chart and
+norm `Q` across the prime range. The matrices can vary with the prime.
+
+**Remaining obligations for the pairing.** For every active prime
+in the range and every applicable main case, construct the matrices
+and the actual finite sums for all cells. Prove the weight and factor
+conditions, including the selected lift expansions and their coefficient
+comparisons. Prove that the three determinants are nonzero and verify
+both fee bounds for these same matrices, with `G = h r L k`,
+
+- `vₚ(det D) + vₚ(det V) ≤ 2I + A − 2G`,
+- `vₚ(det J) ≤ vₚ(Q) + Z`.
+
+At inactive primes dividing the denominator of `Q` or having negative
+adjusted charge, the test `−vₚ(Q) ≤ C + credit` remains to be proved
+with `C = 2I + A + Z` and the level credit above.
 
 #### Detecting integrality from a cleared comparison
 

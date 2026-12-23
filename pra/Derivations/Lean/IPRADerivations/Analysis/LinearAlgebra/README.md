@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **3,089 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Analytic linear algebra over rationals and Gaussian rationals: cofactors, scalar determinants, Gram/Hadamard estimates, `p`-local Smith normal form, lattices, and optimal carry, and matrix finite sums/estimates.
+This directory contains **3,090 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Analytic linear algebra over rationals and Gaussian rationals: cofactors, scalar determinants, Gram/Hadamard estimates, `p`-local Smith normal form, lattices, and optimal carry, and matrix finite sums/estimates.
 
 [Composition of rational matrices](Matrices/RationalSquareComposition.lean)
 preserves [equality of columns](Matrices/RationalColumnComposition.lean).
@@ -1127,7 +1127,7 @@ the ring `Groth (Q Γ)` into an iPRA derivation of that conjunction.
 | Subdirectory | Lean files | Focus |
 |---|---:|---|
 | `Cofactors/` | 14 | Minor determinants, clearing, bounds, and cofactor annihilator vectors. |
-| `Determinants/` | 116 | [Bound a diagonal determinant from bounds on its entries](Determinants/SpecialMatrices/RationalDiagonalBounds.lean). [Compute a diagonal determinant and its prime valuations](Determinants/SpecialMatrices/RationalDiagonalDeterminant.lean). [Add signed logarithm bounds for diagonal entries](Determinants/SpecialMatrices/RationalDiagonalLogBound.lean). [Prove local integrality of a Gaussian determinant from its entries](Determinants/GaussianDeterminantPrimeIntegral.lean). Laplace/last-row expansions, special matrices, and determinant sign transport. |
+| `Determinants/` | 117 | [Bound a diagonal determinant from bounds on its entries](Determinants/SpecialMatrices/RationalDiagonalBounds.lean). [Compute a diagonal determinant and its prime valuations](Determinants/SpecialMatrices/RationalDiagonalDeterminant.lean). [Add signed logarithm bounds for diagonal entries](Determinants/SpecialMatrices/RationalDiagonalLogBound.lean). [Prove local integrality of a Gaussian determinant from its entries](Determinants/GaussianDeterminantPrimeIntegral.lean). Laplace/last-row expansions, special matrices, and determinant sign transport. |
 | `DifferenceTensor/` | 44 | Signed tensor differences on finite grids, line sums, entry bounds, Gaussian denominator clearing and full column rank. |
 | `Fillings/` | 43 | [Check column selections below their respective heights](Fillings/BoundedValidity.lean). [A repeated row label in one column](Fillings/SelectedFillingRepetition.lean) makes the whole filling product zero at every scalar substitution. Selected minors, their polynomial expansions and the Cauchy–Binet formula for products with varying column heights. |
 | `Gram/` | 1,582 | [Read squared magnitudes at a given denominator](Gram/Frobenius/GaussianSquareReading.lean). [Bound the Frobenius norm from entrywise estimates](Gram/Frobenius/GaussianFrobeniusBound.lean). Gram determinants, Hadamard bounds, pivot schedules, weighted covolumes, universal rational inverse `H⁻¹ = L⁻¹ D⁻¹ (L⁻¹)ᵀ`, root-free weighted & metric Cauchy–Schwarz, dual-coordinate short-vector box bounds (`RationalPositiveDefiniteInverse`), and general logarithmic Gram determinant bounds (`RationalGramLogBound`), and exact Gram-factor column & witness transformation with literal determinant-code preservation and `stackFee` invariance (`RationalGramTransformFee`). |
@@ -2782,6 +2782,11 @@ of a scaled sum follows from a [signed valuation bound](Determinants/RationalPri
 on each nonzero term. [Transport through rational equality](Determinants/RationalPrimeIntegralTransfer.lean)
 requires a reduced destination. [Matrix product entries](Matrices/RationalMatrixProductGuard.lean)
 satisfy this condition automatically.
+
+For a [sum of weighted pairs](Determinants/RationalPrimePairReplay.lean),
+check the coefficient and each factor for integrality at the prime.
+The row and column tests can differ. A triple matrix product supplies
+the reduced entries required by the criterion.
 
 For a [locally integral pairing](Determinants/RationalPairedPrimeFloor.lean)
 `P J V`, bound the sum of the determinant valuations of the two changes

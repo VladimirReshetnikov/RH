@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,818 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,820 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -823,6 +823,12 @@ For the [binary index request](TerminalDeterminantEffectiveCarry.lean)
 charge nine times the replicated dimension. The
 [cofinal replay](TerminalDeterminantThresholdReplay.lean) also needs
 the determinant estimates and the remaining signed comparison.
+
+To [pair two families of lifts](TerminalDeterminantLiftPairing.lean),
+use one prime classification on both sides. The
+[local stack criterion](TerminalDeterminantLiftStacks.lean) still
+requires the actual finite expansions, both determinant comparisons
+and the inactive valuation tests.
 
 For a common chart, [bound the determinant at active primes](TerminalDeterminantPairing.lean)
 using two changes of basis. At [inactive primes](TerminalDeterminantInactive.lean),
