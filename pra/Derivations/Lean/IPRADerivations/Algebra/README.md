@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **2,204 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
+This directory contains **2,206 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
 
 ## Main themes
 
@@ -202,6 +202,10 @@ and [read the root equations](FiniteSeries/MonicPacketRoots.lean)
 at full precision. The [two lifted root words](FiniteSeries/StandardOppositeWords.lean)
 reduce digit by digit to the chosen field values.
 
+[Project the full stack of signed evaluations](FiniteFields/Words/UnitPowerProjection.lean).
+The [explicit basis at modulus `p^k`](FiniteSeries/StandardOppositeBasis.lean)
+and its inverse reduce to the corresponding residue matrices.
+
 [Interchange row and column sums of residue vectors](FiniteAlgebra/ResidueVectorFubini.lean)
 at any positive modulus.
 
@@ -212,4 +216,4 @@ to [transfer a table of responses](FiniteFields/Words/FieldResponseTransfer.lean
 
 ## Catalog
 
-- [`MODULES.md`](MODULES.md) — 262-module catalog linking each Lean file to its source packet and proved theorems.
+- [`MODULES.md`](MODULES.md) — 264-module catalog linking each Lean file to its source packet and proved theorems.

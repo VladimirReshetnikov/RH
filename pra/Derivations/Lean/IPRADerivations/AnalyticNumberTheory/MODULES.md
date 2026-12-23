@@ -1,6 +1,6 @@
 # `AnalyticNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 569 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 570 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -556,6 +556,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedStackKernel`](ModularArithmetic/MatrixTuples/PackedStackKernel.lean) | Packed matrices | For a positive modulus and positive block height, `block_kernel` recovers the homogeneous equation for each specified bounded block of a stack. Theorem `zero_of_parts` recovers a zero matrix from its two zero row parts. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedColumnKernel`](ModularArithmetic/MatrixTuples/PackedColumnKernel.lean) | Packed matrices | Theorem `rectangle_vanishes` extends a trivial right kernel on bounded columns to bounded rectangles. For any modulus at least two, `basisChange_of_columns` gives a packed inverse for a bounded square matrix satisfying the column test. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedHorizontalReduction`](ModularArithmetic/MatrixTuples/PackedHorizontalReduction.lean) | Packed matrices | For positive moduli, `changeBase_horizontal` repacks two adjacent blocks separately. A size bound on the left block keeps its digits out of the right block. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedStackProjection`](ModularArithmetic/MatrixTuples/PackedStackProjection.lean) | Packed matrices | For positive moduli, `changeBase_block` commutes with extraction of a row block. For positive block height, `changeBase_stack` combines bounds and individual block projections into equality of the repacked stacks. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCopiesBlocks`](ModularArithmetic/MatrixTuples/PackedCopiesBlocks.lean) | Matrices over prime fields | For positive block size, `copies_intertwine` derives the intertwining equation for two direct sums from `BZ = ZC` on every square block `Z`. Theorem `transpose_copies` transposes each summand. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImageEmbedding`](ModularArithmetic/MatrixTuples/PackedFrameImageEmbedding.lean) | Matrices over prime fields | The theorem `index_mul_iff` reflects image equality through a frame. Theorem `kill_of_index` transfers annihilation to any representative. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKernelFrameImages`](ModularArithmetic/MatrixTuples/PackedKernelFrameImages.lean) | Matrices over prime fields | Given `WY = YU`, `kernel_push` and `kernel_pull` convert between invariant frames in kernel coordinates and ambient frames killed by `Y`. |

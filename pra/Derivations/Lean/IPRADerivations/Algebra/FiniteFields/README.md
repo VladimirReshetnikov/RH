@@ -177,6 +177,14 @@ at matching arguments and weights. For `q = p^k` with `k ≥ 1`,
 [MonicSignedMatrix](Words/MonicSignedMatrix.lean) projects the block
 at `Z^u,B` to the block at `z^u,b` in the residue field, for every `u`.
 
+## Projecting the signed matrix
+
+[UnitPowerProjection](Words/UnitPowerProjection.lean) reduces each
+block at the same `p²` cycle leader for every precision. The projection
+needs the signed orbit data and two bounded words with matching residues.
+Given the dimension identity, `monic_basis` also supplies the inverse
+and its reduction modulo `p`.
+
 ## Polynomial applications
 
 - [`CyclotomicRoots.lean`](CyclotomicRoots.lean): modular equivalence `rmod(X^j − 1) = 0 ↔ x^j = 1` (`power_of_rmod`, `rmod_of_power`), unit property of roots (`member_of_root`), iterated Frobenius (`frobenius_iter`, `power_pred_pw`), and Bézout gcd powers (`power_comb`, `power_gcd`).

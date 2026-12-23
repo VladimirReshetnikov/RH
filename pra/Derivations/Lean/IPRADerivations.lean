@@ -771,6 +771,7 @@ import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.Packe
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.PackedStackKernel
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.PackedColumnKernel
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.PackedHorizontalReduction
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.PackedStackProjection
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.PackedFrameImageEmbedding
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.PackedKernelFrameImages
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.PackedKernelImageIndex
@@ -3470,6 +3471,7 @@ import IPRADerivations.Algebra.FiniteFields.Words.UnitPowerBasis
 import IPRADerivations.Algebra.FiniteFields.Words.MonicPowerAgreement
 import IPRADerivations.Algebra.FiniteFields.Words.MonicScanMatrix
 import IPRADerivations.Algebra.FiniteFields.Words.MonicSignedMatrix
+import IPRADerivations.Algebra.FiniteFields.Words.UnitPowerProjection
 import IPRADerivations.Algebra.FiniteSeries.WordFieldSquare
 import IPRADerivations.Algebra.FiniteSeries.TowerMonicSquare
 import IPRADerivations.Algebra.FiniteSeries.WordSquareLift
@@ -3481,6 +3483,7 @@ import IPRADerivations.Algebra.FiniteSeries.StandardMonic
 import IPRADerivations.Algebra.FiniteSeries.StandardOppositeRoot
 import IPRADerivations.Algebra.FiniteSeries.MonicPacketRoots
 import IPRADerivations.Algebra.FiniteSeries.StandardOppositeWords
+import IPRADerivations.Algebra.FiniteSeries.StandardOppositeBasis
 import IPRADerivations.Algebra.FiniteSeries.TowerMonicLift
 import IPRADerivations.Algebra.FiniteSeries.TowerMonicRoot
 import IPRADerivations.Algebra.PolynomialWords.RootCount

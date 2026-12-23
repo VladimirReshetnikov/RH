@@ -3590,6 +3590,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Algebra/FiniteSeries/StandardOppositeRoot`](Lean/IPRADerivations/Algebra/FiniteSeries/StandardOppositeRoot.lean) | For the standard presentation, `opposite_root` computes the separated D-th root at degree ord_D(−p) under the dyadic hypotheses. With X² + δ rootless modulo p, `opposite_pair` includes a square root of −δ and its inverse. |
 | [`Algebra/FiniteSeries/MonicPacketRoots`](Lean/IPRADerivations/Algebra/FiniteSeries/MonicPacketRoots.lean) | Theorem `pack_field_agreement` converts reduction of a coordinate vector to digitwise agreement with the field word. Theorems `pack_monic_period`, `pack_monic_power_rem`, `pack_monic_inverse` and `pack_monic_square` transfer root equations at full precision. |
 | [`Algebra/FiniteSeries/StandardOppositeWords`](Lean/IPRADerivations/Algebra/FiniteSeries/StandardOppositeWords.lean) | In degree ord_D(−p), `opposite_root_word` packs the lifted D-th root. Under the extra rootlessness hypothesis, `opposite_square_word` packs the square root of −δ and its inverse. Each root agrees digitwise modulo p with its prescribed field value. |
+| [`Algebra/FiniteSeries/StandardOppositeBasis`](Lean/IPRADerivations/Algebra/FiniteSeries/StandardOppositeBasis.lean) | With the dyadic and inert hypotheses, `opposite_basis` computes an invertible signed matrix modulo p^k of size 2φ(D) for every k ≥ 1 and any representative cost. The matrix and its inverse reduce to the prescribed pair modulo p. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImages`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImages.lean) | For split frames of equal width, `test_symm` recovers the reverse containment of images from a single projection test. For intertwiners, `coordinate_frame` gives a change of basis commuting with the source action. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImageClasses`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImageClasses.lean) | `count_mul` factors the number of intertwining frames as the number of source automorphisms times the number of distinct images. The two enumerations of each fiber are inverse. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImageIndex`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImageIndex.lean) | `representative_spec` returns a frame at each image index. For any two frames in the family, `index_eq_iff` identifies equality of indices with vanishing of the projection test. |
@@ -3600,6 +3601,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedStackKernel`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedStackKernel.lean) | For a positive modulus and positive block height, `block_kernel` recovers the homogeneous equation for each specified bounded block of a stack. Theorem `zero_of_parts` recovers a zero matrix from its two zero row parts. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedColumnKernel`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedColumnKernel.lean) | Theorem `rectangle_vanishes` extends a trivial right kernel on bounded columns to bounded rectangles. For any modulus at least two, `basisChange_of_columns` gives a packed inverse for a bounded square matrix satisfying the column test. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedHorizontalReduction`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedHorizontalReduction.lean) | For positive moduli, `changeBase_horizontal` repacks two adjacent blocks separately. A size bound on the left block keeps its digits out of the right block. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedStackProjection`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedStackProjection.lean) | For positive moduli, `changeBase_block` commutes with extraction of a row block. For positive block height, `changeBase_stack` combines bounds and individual block projections into equality of the repacked stacks. |
 | [`Algebra/FiniteFields/Words/CompanionKernelDimension`](Lean/IPRADerivations/Algebra/FiniteFields/Words/CompanionKernelDimension.lean) | For `q = p^f` and `WY = YU` with full companion count for `U`, `kernel_count` gives `q^b` vectors in the kernel. Then `kernel_dimension` gives prime nullity `f b`. |
 | [`Algebra/FiniteFields/Words/CompanionKernelImages`](Lean/IPRADerivations/Algebra/FiniteFields/Words/CompanionKernelImages.lean) | For `WY = YU` with `f h` excess rows and full companion counts for `U` and `Wᵀ`, `kernel_image_pair` counts distinct images of frames from `j` companion blocks in the two kernels as `[b choose j]_q` and `[b+h choose j]_q`. |
 | [`Algebra/FiniteFields/Words/CompanionKernelPair`](Lean/IPRADerivations/Algebra/FiniteFields/Words/CompanionKernelPair.lean) | For a rectangle intertwining sums of transposed companion blocks, `standard_kernel_image_pair` supplies both Gaussian image counts. The transpose uses the original companion blocks. |
@@ -3673,6 +3675,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Algebra/FiniteFields/Words/MonicPowerAgreement`](Lean/IPRADerivations/Algebra/FiniteFields/Words/MonicPowerAgreement.lean) | For moduli p,q ≥ 2 with p dividing q and positive degree, `monic_power_agreement` preserves digitwise agreement of bounded words under powers when the relation words also fit and agree. |
 | [`Algebra/FiniteFields/Words/MonicScanMatrix`](Lean/IPRADerivations/Algebra/FiniteFields/Words/MonicScanMatrix.lean) | Theorem `scan_matrix_project` reduces a weighted evaluation matrix entry by entry when the bounded relation, argument and weight agree modulo the smaller modulus. |
 | [`Algebra/FiniteFields/Words/MonicSignedMatrix`](Lean/IPRADerivations/Algebra/FiniteFields/Words/MonicSignedMatrix.lean) | Theorem `signed_matrix_project` compares both halves of a signed block. For q = p^k with k ≥ 1, `signed_matrix_power_project` specializes to an argument Z^u in the lifted monic relation and gives the block at z^u modulo p. |
+| [`Algebra/FiniteFields/Words/UnitPowerProjection`](Lean/IPRADerivations/Algebra/FiniteFields/Words/UnitPowerProjection.lean) | For bounded lifts of the two field words with matching residues, `project_matrix` reduces all signed blocks in the same leader order. Given the dimension identity, `monic_basis` also gives the inverse and its reduction. |
 | [`Algebra/FiniteAlgebra/ResidueVectorFubini`](Lean/IPRADerivations/Algebra/FiniteAlgebra/ResidueVectorFubini.lean) | At positive modulus, `fold_add` separates the sum of pointwise vector additions. Theorem `vector_fubini` interchanges the row and column sums of any finite array, including either empty dimension. |
 | [`Algebra/FiniteAlgebra/ResidueActionFold`](Lean/IPRADerivations/Algebra/FiniteAlgebra/ResidueActionFold.lean) | Theorem `iterateScale_fold` moves a fixed scalar and repeated right multiplication through a finite sum, even with different layouts. |
 | [`Algebra/FiniteFields/Words/FieldResponseGrid`](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldResponseGrid.lean) | The matrix index determines the input to a vector program. Theorem `responseGrid_at` reads one term at a matrix and degree. |
@@ -13131,6 +13134,34 @@ irreducible word in degree `d`. In the relation `residueRelation p q d H`,
 These are the bounds and residue agreements for the
 [projection of a signed block](Lean/IPRADerivations/Algebra/FiniteFields/Words/MonicSignedMatrix.lean). In particular,
 the same exponent `u` can be used for the lifted and residue powers.
+
+#### A signed basis at every positive precision
+
+For two positive moduli and a positive block height,
+[`changeBase_stack`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedStackProjection.lean) combines the projections of
+corresponding row blocks. It suffices to bound each source block
+and to identify its reduction with the target block at the same
+index.
+
+Let `q = p^k`, `k ≥ 1`, and assume `signedOrbit p d H z b D`.
+For any cost term `f` and parameter `x`, use the same leaders for
+multiplication by `p²` at both precisions. Let `Z,B < q^d` agree
+digitwise modulo `p` with `z,b`. Apply the [single block projection](Lean/IPRADerivations/Algebra/FiniteFields/Words/MonicSignedMatrix.lean)
+at each leader with relation `residueRelation p q d H`. Then
+[`project_matrix`](Lean/IPRADerivations/Algebra/FiniteFields/Words/UnitPowerProjection.lean) gives the entire residue matrix.
+If `d · cycleCount(f,D,p²,x) = 2φ(D)`, this verifies the projection
+required by [`lifted_basis`](Lean/IPRADerivations/Algebra/FiniteFields/Words/UnitPowerBasis.lean) and gives the reduction
+of the inverse as well.
+
+For prime `p` and `D ≥ 1`, assume `p ∤ D`, `2^j ∣ D`, `2^j ∤ p + 1`
+and `X² + δ` rootless modulo `p`. Choose `d = ord_D(−p)` and the first
+monic irreducible word of that degree. With the [two lifted root
+words](Lean/IPRADerivations/Algebra/FiniteSeries/StandardOppositeWords.lean), [`opposite_basis`](Lean/IPRADerivations/Algebra/FiniteSeries/StandardOppositeBasis.lean) gives
+an explicit square matrix `U = oppositeMatrix f p D δ k x` of size
+`N = 2φ(D)` and its inverse `V = frameInverse q N N U`. Their
+reductions modulo `p` are the signed residue matrix `M` and
+`frameInverse p N N M`. Identifying this basis with a particular
+source determinant requires a further argument.
 
 #### Counting marked sites by orbit
 
