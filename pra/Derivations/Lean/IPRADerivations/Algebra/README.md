@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **2,267 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
+This directory contains **2,274 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
 
 ## Main themes
 
@@ -347,6 +347,17 @@ to [test the theta equation over the base](DividedPowers/HorizontalThetaTest.lea
 [Express the horizontal theta test as an arithmetic formula](DividedPowers/HorizontalThetaFormula.lean)
 using the polynomial and its derivatives in the table algebra.
 
+[Expand multiplication in the power basis](FiniteSeries/MonicMultiplicationRows.lean)
+and [use the companion relation](FiniteSeries/MonicCompanionStep.lean)
+to [read the trace in the top coordinate](FiniteSeries/MonicMultiplicationTrace.lean).
+
+[Evaluate the derivative of a polynomial power](FiniteSeries/TowerDerivativeEvaluation.lean),
+[account for the scalar offset](FiniteSeries/MonicSubstitutionCoefficients.lean)
+and [read the multiplication trace after substitution](FiniteSeries/MonicSubstitutionDerivative.lean).
+
+[Compute a weighted trace from one coordinate](FiniteSeries/TowerWordTrace.lean)
+with a common multiplier for every input to a monic tower.
+
 [Interchange row and column sums of residue vectors](FiniteAlgebra/ResidueVectorFubini.lean)
 at any positive modulus.
 
@@ -357,4 +368,4 @@ to [transfer a table of responses](FiniteFields/Words/FieldResponseTransfer.lean
 
 ## Catalog
 
-- [`MODULES.md`](MODULES.md) — 325-module catalog linking each Lean file to its source packet and proved theorems.
+- [`MODULES.md`](MODULES.md) — 332-module catalog linking each Lean file to its source packet and proved theorems.

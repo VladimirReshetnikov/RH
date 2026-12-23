@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,826 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,827 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -833,6 +833,13 @@ and a positive denominator prime to `p` for every
 [projected reading](TerminalNullCouplingThetaTowerFrameJet.lean).
 Both choices use the same local logarithm and require the exact
 corrected entry identity.
+
+## From trace agreement to a projected reading
+
+[Use one weight for all words](TerminalNullCofinalTrace.lean) at a
+positive degree. The trace criterion requires agreement with the
+prescribed rational coefficients for every word. This simultaneous
+agreement remains to be proved, even after choosing a trace-dual weight.
 
 ## Column counts and directed fees
 

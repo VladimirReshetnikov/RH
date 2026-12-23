@@ -2223,6 +2223,23 @@ applies this to any copied Fourier matrix with `L ≤ Qw`.
 [ScaledArgumentUnit](ScaledArgumentUnit.lean) combines the argument
 change with an inverse scalar at the given precision.
 
+[MonicMultiplicationRows](MonicMultiplicationRows.lean) expands each
+coordinate as a sum over basis vectors. [MonicCompanionStep](MonicCompanionStep.lean)
+computes the generator action. [MonicMultiplicationTrace](MonicMultiplicationTrace.lean)
+identifies the trace of multiplication by `Y` with the last coordinate
+of `Y P′` modulo the monic polynomial `P`, even with repeated roots.
+
+[TowerDerivativeEvaluation](TowerDerivativeEvaluation.lean) evaluates
+the power rule under a support bound. [MonicSubstitutionCoefficients](MonicSubstitutionCoefficients.lean)
+recovers the low coefficients after subtracting a scalar.
+[MonicSubstitutionDerivative](MonicSubstitutionDerivative.lean)
+computes the trace for `f(t)^D − pu` by a fixed projection with
+cofactor `D f′(t)`. This works even when `D` is a nonunit.
+
+[TowerWordTrace](TowerWordTrace.lean) reads the trace of multiplication
+by `BY` in the top coordinate with cofactor `D f′(T) B` and fixed
+twist `f(T)^(D−1)`. The monic word may have repeated roots.
+
 [TowerCopiedFourier](TowerCopiedFourier.lean): block-copied route tables (`copiedRouteMap`, `copiedRouteTable`, `copied_route_map_spec`, `copied_site_map`, `copied_routes`), block-copied Fourier tower resolution across general `TowerFourierContract` and monic word-encoded cyclotomic extensions (`tower_copied_fourier_resolution`, `tower_copied_cyclotomic_fourier_resolution`, `monic_word_seq_copied_cyclotomic_resolution`, `four_site_copied_fourier_resolution_p3_H5`), weighted and scalar source lifts (`tower_copied_weighted_source_lift`, `tower_copied_weighted_source_lift_scalar`, `tower_copied_cyclotomic_weighted_source_lift`, `tower_copied_cyclotomic_weighted_source_lift_scalar`), and normalized word reads preserving unit-adjusted and retracted carriers (`tower_copied_normalized_read_target`, `tower_copied_normalized_read_of_retract`, `tower_copied_unit_adjust_normalized_read`).
 
 [FourierRankObstruction](FourierRankObstruction.lean): single-form outer-product pairings and 2×2 minor vanishing in `𝒜̄` and modulo `p` (`singleFormMatrix`, `singleFormPairing`, `single_form_frobenius_gram`, `single_form_first_block_entry`, `rank_one_outer_minor_eq`, `rank_one_outer_minor_zero`, `rank_one_scalar_minor_mod_p`), `ℤ/p`-linear functionals and constant-term coordinate projection (`linearFunctionalModP`, `coordFuncBody`, `coord_functional_linear`, `coord_zero_on_unit`), rank-1 impossibility theorems for `frobenius_pairing_not_rank_one`, `functional_pairing_not_rank_one`, `fourier_row_not_single_form`, `hom_rank_one_not_unit_zero`, `fourier_row_not_hom_single_form`, `fourier_row_functional_not_rank_one`, and `fourier_row_coord0_not_rank_one`, together with unconditional 4-site `p = 3, H = 5` rank-1 obstructions (`four_site_not_single_form_p3_H5`, `four_site_not_hom_single_form_p3_H5`, `four_site_coord0_not_rank_one_p3_H5`, `four_site_row_not_rank_one_p3_H5`).

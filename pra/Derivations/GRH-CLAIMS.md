@@ -3530,6 +3530,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/ClassOneMarks`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/ClassOneMarks.lean) | Partition units in class one by the nonzero entries of a table. `marked_mono` compares marked counts when one table covers the marks of another on this class. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Factorization/ExponentialScaleBounds`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Factorization/ExponentialScaleBounds.lean) | Under the exponential scale equations and `I ≤ D`, `rate_bounds` gives `p(C−1) = I+1` and `2(I+1) ≤ 3D`. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Factorization/ExponentialWidth`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Factorization/ExponentialWidth.lean) | The scale equations with `p ≥ 1` and `I ≤ D` give `p − 1 ≤ I` and `D < p²`. For `p,c ≥ 2`, `width_bounds` yields `1 ≤ I ≤ p^c`. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Factorization/ExponentialScaleUnits`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Factorization/ExponentialScaleUnits.lean) | For a prime `p`, `inert_unit` proves `p ∤ p²−1`. For odd `p`, `ramified_unit` gives `p ∤ 2(p−1)`. |
 | [`GRH/Completion/TerminalNullCollisionScale`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCollisionScale.lean) | For a valid stage with `q ≥ 1` and `q ∣ D`, `scaled_charge` bounds the collision sum from vanishing of the columns at powers `y` with `V y < p L`. |
 | [`GRH/Completion/TerminalNullPrimeStageCutoff`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageCutoff.lean) | `covers_active` bounds the number of positive powers below the cutoff. `active_count_lt` controls this bound after multiplication by the prime. `counted_at_cutoff` applies it to the signed selector. |
 | [`GRH/Completion/TerminalNullCollisionZero`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCollisionZero.lean) | On a valid stage `covered_of_collision_zero` turns a zero collision sum into `earlyCovered L V` for arbitrary `L,V`. |
@@ -3568,6 +3569,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullCofinalFrameReading`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalFrameReading.lean) | Given the active prime and route conditions, filling and word tests, two units, Fourier tests and corrected entry identity, `factor_of_frame` converts the theta comparison to `finiteSource` for the factor reading. |
 | [`GRH/Completion/TerminalNullCofinalFrameAgreement`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalFrameAgreement.lean) | For a selected lift with bounded columns and exact counts, `selected_degree_positive` derives positive trace degree from the active data and route. With the units, fitting word, curve test and corrected entry identity, `factor_of_frame_agreement` needs just one cleared comparison per word. |
 | [`GRH/Completion/TerminalNullCofinalLocalLog`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalLocalLog.lean) | Under the active prime, route, filling and word conditions, `factor_of_local_log` uses the local logarithm and scale unit with either scalar agreements at all words or `projectedWords` for one common projection. Both require the exact rational identity for the corrected entry. |
+| [`GRH/Completion/TerminalNullCofinalTrace`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalTrace.lean) | For an odd prime and positive `d,c`, `projected_of_trace` derives `projectedWords` assuming `frameTraceRead` with a single weight `B` for every degree-`d` word. Proving this simultaneous agreement with the prescribed rational coefficients remains open. |
 | [`GRH/Completion/TerminalNullCofinalLiftProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalLiftProduct.lean) | In a generated model, `choose` selects the main case once per active prime. Given a product representation with a p-integral base coefficient and the required factor readings, `weighted` accounts for all lifts, including the extra prime power on auxiliary summands. |
 | [`GRH/Completion/TerminalNullCofinalLiftExpansion`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalLiftExpansion.lean) | Given a normalized finite sum of such products, `expansion_integral` proves integrality of a well-formed entry. Theorem `matrix_expansion` reduces the lift expansion to those representations for selected columns and integrality of the other columns. |
 | [`GRH/Completion/TerminalNullPrimeStageMarkedFloor`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageMarkedFloor.lean) | The identity `orbit_correction` factors the correction into a diagonal ratio and the product over orbit addresses. With `finiteSource` and the marked stage hypotheses, `marked_floor` bounds the valuation of the corrected entry for a fitting word. |
@@ -3633,6 +3635,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedNullityTranspose`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedNullityTranspose.lean) | `kernelCount_nullity` enumerates the kernel vectors over a prime field in coordinates of a maximal frame. For a matrix with `h` more rows than columns, `nullity_transpose` gives the increase `h`. |
 | [`Analysis/RationalArithmetic/PrimeDivisibility/ScalarResidueValuation`](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/ScalarResidueValuation.lean) | For `p` prime and `p^δ y` integral at `p`, `cleared_value_of_scalar_residue` recovers valuation `r−δ` from residue order `r < k`. A zero residue certifies any natural lower bound `s` with `s+δ ≤ k`. |
 | [`Analysis/RationalArithmetic/PrimeDivisibility/PowerReadback`](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/PowerReadback.lean) | For a reduced rational `a/b`, prime `p` and `r < min(k,D)`, `integral_of_power_congruence` derives `p ∤ b` from `p^r a^D ≡ b^D z mod p^k`. |
+| [`Analysis/RationalArithmetic/PrimeDivisibility/ScaledAgreement`](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/ScaledAgreement.lean) | For prime `p` and `t ≥ 1`, `scaled_sample_agreement` clears the rational sample `y/(p^(2d)t)` to recover `y` exactly and hence modulo `p^(2d)`. The scale `t` can be divisible by `p`. |
+| [`Analysis/RationalArithmetic/PrimeDivisibility/ValuationTransfer`](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/ValuationTransfer.lean) | Given agreement of `p^b x` and `p^b y` at precision `a`, `atLeast_subtract_of_scaled_agreement` gives the signed valuation bound `a−b` for the difference. With this bound on `y`, `atLeast_of_scaled_agreement` transfers it to `x`. |
+| [`Analysis/RationalArithmetic/PrimeDivisibility/MonicTraceSamples`](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/MonicTraceSamples.lean) | `traceSamples` takes the same weighted multiplication trace at each word index and divides the resulting natural representative by `p^(2d)t`. For prime `p` and `t ≥ 1`, `trace_samples_at` gives the cleared agreement for these constructed samples. |
 | [`Algebra/FiniteSeries/TowerFourSiteNetwork`](Lean/IPRADerivations/Algebra/FiniteSeries/TowerFourSiteNetwork.lean) | `four_site_target_valuations` uses precision and clearing exponent eight at `p = 3`. The four routed targets have valuation `−1` and the other 31 satisfy a lower bound of zero. |
 | [`Algebra/FiniteSeries/TowerMonicLift`](Lean/IPRADerivations/Algebra/FiniteSeries/TowerMonicLift.lean) | For 1 ≤ p ≤ q, `monic_word_seq_lift` preserves every prefix of the monic coefficient sequence. Theorem `prescribed_monic_word_generator_relation` recovers the prescribed relation from a sequence including its leading one at positive precision. |
 | [`Algebra/FiniteSeries/TowerMonicRoot`](Lean/IPRADerivations/Algebra/FiniteSeries/TowerMonicRoot.lean) | Given separated powers and an inverse of H modulo p, `monic_lifted_root` preserves separation and the original residue coordinates modulo p. For prime p, `prescribed_lifted_root` lifts directly from precision one to any positive precision for the selected relation. |
@@ -3666,6 +3671,13 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Algebra/FiniteSeries/MatrixArgumentAction`](Lean/IPRADerivations/Algebra/FiniteSeries/MatrixArgumentAction.lean) | `linear_form_action` moves a common multiplier into the coefficients of a linear form. Given the action on each row, `matrix_product_rescale_of_rows` moves the change of argument from the jet into the matrix. |
 | [`Algebra/FiniteSeries/FourierArgumentAction`](Lean/IPRADerivations/Algebra/FiniteSeries/FourierArgumentAction.lean) | If `ca ≡ b mod q`, `act_fourier_copy` scales each copied Fourier entry from multiplier `a` to `b`. For `L ≤ Qw`, `fourier_product_argument` transfers the rescaling of the jet to the rows for any choice of the root parameter. |
 | [`Algebra/FiniteSeries/ScaledArgumentUnit`](Lean/IPRADerivations/Algebra/FiniteSeries/ScaledArgumentUnit.lean) | If `ac ≡ 1 mod q`, `uz = 1` and `z^g = b`, `scaled_argument_unit` gives the inverse `au` of `cz` and the power `(cz)^g = c^g b`. Theorem `fourier_scaled_words` uses the rational table at multiplier one for the jet rescaled by `c` at multiplier `a`. |
+| [`Algebra/FiniteSeries/MonicMultiplicationRows`](Lean/IPRADerivations/Algebra/FiniteSeries/MonicMultiplicationRows.lean) | For `q ≥ 2` and positive width, `multiplication_row` computes coordinate `i` of `YV` as the reduced sum of the coordinates of `Y eⱼ` weighted by `Vⱼ`. The input coordinates may be unreduced. |
+| [`Algebra/FiniteSeries/MonicCompanionStep`](Lean/IPRADerivations/Algebra/FiniteSeries/MonicCompanionStep.lean) | For `i + 1 < D`, `companion_step` computes coordinate `i+1` after multiplication by the generator from coordinate `i` and the last coordinate, using the low coefficient of the monic relation. |
+| [`Algebra/FiniteSeries/MonicMultiplicationTrace`](Lean/IPRADerivations/Algebra/FiniteSeries/MonicMultiplicationTrace.lean) | For any encoded monic polynomial `P` of degree `D ≥ 1` modulo `q ≥ 2`, `monic_multiplication_trace` identifies the trace of multiplication by `Y` with coordinate `D−1` of `Y P′`. The proof uses `weighted_telescope_mod` and allows repeated roots. |
+| [`Algebra/FiniteSeries/TowerDerivativeEvaluation`](Lean/IPRADerivations/Algebra/FiniteSeries/TowerDerivativeEvaluation.lean) | With `D ≥ 1` and `N > Da+1`, `tower_eval_deriv_power` evaluates the derivative of a power of a jet supported through degree `a`. The positive coefficients determine the derivative, and `scalar_power_derivative` handles a scalar polynomial. |
+| [`Algebra/FiniteSeries/MonicSubstitutionCoefficients`](Lean/IPRADerivations/Algebra/FiniteSeries/MonicSubstitutionCoefficients.lean) | `monic_substitution_low` recovers the low coefficients of the monic relation from a power and a reduced offset. A scalar offset changes only the constant coefficient by `scalar_unit_off_origin`. |
+| [`Algebra/FiniteSeries/MonicSubstitutionDerivative`](Lean/IPRADerivations/Algebra/FiniteSeries/MonicSubstitutionDerivative.lean) | For the scalar relation `f(t)^D − pu` of degree `F = Da ≥ 2`, `monic_substitution_derivative_mul` supplies the product with the derivative. Theorem `monic_substitution_trace` reads the trace of multiplication by `Y` in coordinate `F−1` of `D f′(t) f(t)^(D−1) Y` without dividing by `D`. |
+| [`Algebra/FiniteSeries/TowerWordTrace`](Lean/IPRADerivations/Algebra/FiniteSeries/TowerWordTrace.lean) | In the tower with relation `f(T)^D − pu` for a monic word `f`, `tower_word_trace` computes the trace of multiplication by `BY` as the top coordinate of `(D f′(T) B)(f(T)^(D−1) Y)`. The multiplier is independent of `Y`. |
 | [`Algebra/FiniteSeries/WordFieldSeparation`](Lean/IPRADerivations/Algebra/FiniteSeries/WordFieldSeparation.lean) | Theorem `field_inverse_read` reads the equation y = 1 + xy. For a group element x distinct from one, `field_separated` gives an inverse of one minus its coefficient representative. |
 | [`Algebra/FiniteSeries/WordFieldRoot`](Lean/IPRADerivations/Algebra/FiniteSeries/WordFieldRoot.lean) | For every positive divisor m of p^d − 1, `field_root` gives a coefficient representation of an m-th root of unity with separated powers in the given finite field presentation. |
 | [`Algebra/FiniteSeries/WordRootLift`](Lean/IPRADerivations/Algebra/FiniteSeries/WordRootLift.lean) | For a valid field word and m dividing p^d − 1, `period_inverse` computes the inverse of m modulo p. For d ≥ 2 and m ≥ 1, `root_at` gives a normalized m-th root with separated powers at every positive precision and recovers the chosen root modulo p. |
@@ -14647,6 +14659,92 @@ Either condition supplies the coefficient data for the
 [factor reading](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalRowReading.lean). The same coefficient function
 must occur in the changed row, and the corrected entry at the
 chosen fitting word must equal the requested rational factor.
+
+#### The top coordinate computes the multiplication trace
+
+Let `P` be monic of degree `D ≥ 1` with relation word `R < q^D`
+over the residues modulo `q ≥ 2`. In the power basis,
+[`multiplication_row`](Lean/IPRADerivations/Algebra/FiniteSeries/MonicMultiplicationRows.lean) computes each coordinate of
+`YV` by summing the coordinates of `Y eⱼ` with weights `Vⱼ`.
+The input coordinates can be unreduced.
+
+Write `gᵢ` for diagonal entry `i` of multiplication by `Y`. The
+[companion relation](Lean/IPRADerivations/Algebra/FiniteSeries/MonicCompanionStep.lean) writes the contributions to
+the top coordinate of `Y P′` as `(i+1)(gᵢ−gᵢ₊₁)` for `i < D−1`
+and `D g_{D−1}` for the final term, all modulo `q`. The sum
+[telescopes to the trace](Lean/IPRADerivations/Algebra/FiniteSeries/MonicMultiplicationTrace.lean) `Σᵢ gᵢ`. The calculation
+also covers `D = 1`, composite moduli and repeated roots.
+
+#### Trace as a fixed projection after monic substitution
+
+Take a scalar monic polynomial `f` of degree `a`, `D ≥ 1`,
+`F = Da ≥ 2`, `N > F+1` and `q ≥ 2`. Assume the scalar image
+has leading coefficient one and vanishes above `a`. The
+[derivative power rule](Lean/IPRADerivations/Algebra/FiniteSeries/TowerDerivativeEvaluation.lean) uses the support
+bound to retain every term needed for evaluation. Subtracting a
+scalar `pu` changes only the [constant coefficient](Lean/IPRADerivations/Algebra/FiniteSeries/MonicSubstitutionCoefficients.lean).
+
+Let `t` be the generator for `P(t) = f(t)^D − pu` and `X = f(t)`.
+The [trace identity](Lean/IPRADerivations/Algebra/FiniteSeries/MonicMultiplicationTrace.lean) now gives the
+[following projection](Lean/IPRADerivations/Algebra/FiniteSeries/MonicSubstitutionDerivative.lean) for every `Y`.
+
+`Tr(multiplication by Y) ≡ (D f′(t) (X^(D−1) Y))[F−1] mod q`.
+
+The cofactor `D f′(t)` and index `F−1` work simultaneously for
+all inputs. This realizes the algebraic part of a
+[common projected reading](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingCoordinateSource.lean) even when `D` is a
+nonunit. To read a rational coefficient one still needs the
+corresponding agreement with the trace at the required precision.
+
+#### A common trace agreement suffices for the projection
+
+Let `f` be a monic word of degree `c`, `D ≥ 1`, `F = Dc ≥ 2` and
+`N > F+1`. In the algebra modulo `q ≥ 2` with relation
+`f(T)^D − pu`, put `X = f(T)`. For any fixed weight `B` the
+[weighted trace](Lean/IPRADerivations/Algebra/FiniteSeries/TowerWordTrace.lean) specializes the
+[derivative formula](Lean/IPRADerivations/Algebra/FiniteSeries/MonicSubstitutionDerivative.lean) to every input `Y`.
+
+`Tr(multiplication by BY) ≡ ((D f′(T) B)(X^(D−1) Y))[F−1] mod q`.
+
+For an odd prime `p` and positive `d,c`, take `q = p^(2d)`.
+The [branch denominator](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Factorization/ExponentialScaleUnits.lean) `D` is `p²−1` in the inert
+case and `2(p−1)` in the ramified case. Both are prime to `p`.
+Write `Yⱼ` for the frame entry at word `j` multiplied by its degree
+factor. The [trace criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalTrace.lean) assumes one weight
+`B` such that for **every** degree-`d` word `j` the prescribed
+rational coefficient `G(j)` satisfies `frameTraceRead`.
+
+`p^(2d) D G(j) ≡ Tr(multiplication by B Yⱼ) mod p^(2d)`.
+
+Under this hypothesis, `projected_of_trace` supplies the
+[common projection](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalLocalLog.lean) with cofactor `D f′(T) B`,
+coordinate `F−1` and denominator `D`. The extension degree `c`
+need not be a unit. The remaining task is to exhibit a single `B`
+and prove the displayed agreement for the whole family. Choosing
+a trace-dual weight alone does not establish these agreements.
+
+#### Rational samples of a weighted trace
+
+For prime `p` and `t ≥ 1`, the [scaled sample](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/ScaledAgreement.lean)
+`y/(p^(2d)t)` clears exactly to `y`. Given a jet `J`, take
+`Yⱼ = J[wordIndex(d,L,j,d)]`. The [trace sample program](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/MonicTraceSamples.lean)
+uses the natural representative of the multiplication trace of
+`B(A Yⱼ)` as `y`, with the same `A,B` at every index. Thus
+`trace_samples_at` proves the agreement at precision `2d` for
+the coefficients computed by this program. The samples can have
+denominators divisible by `p`.
+
+For a signed target `k = a−b`, [transfer the valuation bound](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/ValuationTransfer.lean)
+from a sample `y` to another rational `x` by proving `atLeast p k y`
+and agreement of `p^b x` with `p^b y` modulo `p^a`. The latter gives
+the bound on `x−y`. Both arguments allow zero and unreduced codes.
+
+For the [common trace criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalTrace.lean), the sample
+program supplies the agreements when the coefficients are defined
+by these traces with the specified parameters. For independently
+prescribed coefficients one still needs the simultaneous trace
+agreements or a separate comparison at the required precision.
+The exact identity for the corrected rational entry remains separate.
 
 #### Counting marked sites by orbit
 
