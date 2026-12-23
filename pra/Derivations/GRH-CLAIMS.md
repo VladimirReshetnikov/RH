@@ -3379,6 +3379,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalDeterminantCombinedPrice`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantCombinedPrice.lean) | At a cutoff covering the far range, `measured_of_combined` uses the weighted charge and the archimedean bound. With a chart, `measured_of_chart` computes the three finite ceilings at that same cutoff. |
 | [`GRH/Completion/TerminalDeterminantLiftPairing`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantLiftPairing.lean) | Given the chart costs, `chart_pair_of_lifts` proves the pairing condition from weighted pair expansions of all transformed entries. Both factors use one prime classification, with lift expansions at selected indices and separate integrality proofs elsewhere. |
 | [`GRH/Completion/TerminalDeterminantLiftStacks`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantLiftStacks.lean) | Under the cofinal source guards, `local_stacks_of_lift_pairs` derives the local stacks from active pair expansions with both determinant comparisons and the inactive valuation checks. The transformations may depend on the prime. |
+| [`GRH/Completion/TerminalDeterminantChartHeight`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartHeight.lean) | For positive weight, `quote_joint` attains the integer height cap in the joint chart inequality and `le_chart_cap` bounds every admissible allocation by that cap. The index has a separate allowance. |
+| [`GRH/Completion/TerminalDeterminantChartIndex`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartIndex.lean) | Under the cofinal guards and the copy bound, `chart_index_at_price` bounds the rounded fee of the prescribed index table on the chosen prime range and schedule. |
+| [`GRH/Completion/TerminalDeterminantChartEstimate`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartEstimate.lean) | With that index table, `upper_net_at_chart_cap` bounds the combined row on the principal mesh. Theorem `under_of_chart_test` derives the logarithmic estimate from an integer comparison for the nonzero norm. |
+| [`GRH/Completion/TerminalDeterminantChartHeights`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartHeights.lean) | Under the stated rank and scale hypotheses, `chart_cap_of_heights` bounds the aggregate archimedean charge by the cap given covolume and short-column estimates and signed height bounds for the auxiliary and volume rows. |
+| [`GRH/Completion/TerminalDeterminantChartModels`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartModels.lean) | In a generated model, `chart_estimates_at_point` combines the source, rank and index conditions, the integer height test and the local stacks to give the logarithmic estimate and the principal net inequality for the same norm. |
 | [`GRH/Completion/TerminalDeterminantPrincipalPlaces`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalPlaces.lean) | Derive the full finite-place tests from principal valuations at the original rank with an explicit residual. |
 | [`GRH/Completion/TerminalDeterminantPrincipalNet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalNet.lean) | Cancel the complete unit correction in the replicated price and retain a single inequality at the original rank. |
 | [`GRH/Completion/TerminalDeterminantJetDebit`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantJetDebit.lean) | Debit the excess unit copies against the jet term and allow a signed transfer of the remaining finite costs. |
@@ -13681,6 +13686,49 @@ both fee bounds for these same matrices, with `G = h r L k`,
 At inactive primes dividing the denominator of `Q` or having negative
 adjusted charge, the test `−vₚ(Q) ≤ C + credit` remains to be proved
 with `C = 2I + A + Z` and the level credit above.
+
+#### The chart height test at the principal price
+
+Let `Q` be the nonzero rational norm, `h = degree · power` the chart
+clearing factor and `δ` the common denominator of the rate estimates.
+Use the prime range `N = count(z) + den(Q) + 1`. The norm's valuation
+row determines the principal mesh and horizon. On that schedule let
+`g` be the chart geometry, `u` the auxiliary count and `P` the rounded
+finite price of a row. For positive weight the [largest integer
+height allowed by the joint inequality](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartHeight.lean) is
+
+`H = ⌊g.available / g.weight⌋ − P(volume) − u P(gamma)`.
+
+The [index estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartIndex.lean) is separate. It uses the prescribed
+table at the chart power and an actual copy count `T ≤ copiesAt(s,t,B,v,d)`.
+One can also [bound a proposed allocation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartHeights.lean) by `H`
+using the covolume and short-column estimates, the two signed height
+bounds for gamma and volume, and `u ≤ v ∸ r`. This bounds the
+allocation and leaves the comparison with the actual norm to prove.
+
+**Remaining archimedean test.** Put `b = h H − 1`. Prove
+
+`|num(Q)| · bottom(δ,b) ≤ top(δ,b) · den(Q)`.
+
+Here `top` and `bottom` give the rational upper approximation to
+`exp(b/δ)`. The one-unit margin covers rounding. This [sufficient
+test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartEstimate.lean) gives `log |Q| ≤ h H / δ`.
+
+The [generated-model theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartModels.lean) also needs the following
+data for that same chart and norm.
+
+- Supply the two source conditions with moduli `18480` and `1`, the
+  divisibility of twice the twist successor by `18480`, the supply
+  cutoff, `B ≥ 1` and `1 ≤ I ≤ limit`.
+- Give positive chart degree and power, `d ≥ 1`, `1 ≤ r ≤ v` and
+  `R v ≤ (R+1) r` with `R = 2 · far² · base`. Identify the index
+  row with the specified table and prove the copy bound.
+- Prove the local stacks for the combined row up to `N`. The lift
+  pairing construction still needs the actual finite expansions,
+  coefficient and determinant comparisons and inactive prime tests.
+
+With these inputs the theorem gives the principal net inequality
+for the valuation row together with the logarithmic estimate.
 
 #### Detecting integrality from a cleared comparison
 

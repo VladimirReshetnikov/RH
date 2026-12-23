@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,820 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,825 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -829,6 +829,16 @@ use one prime classification on both sides. The
 [local stack criterion](TerminalDeterminantLiftStacks.lean) still
 requires the actual finite expansions, both determinant comparisons
 and the inactive valuation tests.
+
+At the principal price, [compute the chart cap](TerminalDeterminantChartHeight.lean)
+and [bound the index separately](TerminalDeterminantChartIndex.lean).
+The [four component estimates](TerminalDeterminantChartHeights.lean)
+can justify an allocation within the cap. The
+[integer test](TerminalDeterminantChartEstimate.lean) for the norm
+uses the preceding numerator to cover rounding. The
+[model theorem](TerminalDeterminantChartModels.lean) still requires
+that test, the source, rank and copy conditions and the local stacks
+on the same prime range.
 
 For a common chart, [bound the determinant at active primes](TerminalDeterminantPairing.lean)
 using two changes of basis. At [inactive primes](TerminalDeterminantInactive.lean),
