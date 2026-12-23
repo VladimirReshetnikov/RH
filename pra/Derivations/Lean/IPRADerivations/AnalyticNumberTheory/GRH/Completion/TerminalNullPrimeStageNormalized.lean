@@ -61,7 +61,7 @@ theorem normalized_product (gen : Generated M x) (S t V G Z i U J k r j H loss :
     exchangeFamily A.forward a.marks U A.Q A.r ∈ theory M x →
     lt i A.words ∈ theory M x →
     tupleFits A.Q A.base A.records i ∈ theory M x →
-    LiftSubst.Theta.comparison A (theory M x) a.rank (a.branch.denominator a.p) d L →
+    LiftSubst.finiteSource A (theory M x) a.rank (a.branch.denominator a.p) d L →
     atLeast a.p (a.lower (cost+loss) err)
       (multiply (a.correction U V J k loss) (entry R i)) ∈ theory M x := by
   intro A T d X R cost B err swap hi fits compare

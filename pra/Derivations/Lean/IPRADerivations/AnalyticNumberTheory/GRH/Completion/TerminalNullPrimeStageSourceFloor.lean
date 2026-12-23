@@ -4,7 +4,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPrimeStag
 /-! # Valuation floors for an actual zero-mark source row
 
 Use the empty sequence as the mark table. The same fitting tuple and
-theta comparison give the floor with credit, and the full floor if the
+finite source give the floor with credit, and the full floor if the
 early columns are covered at the original multiplier. -/
 
 set_option autoImplicit false
@@ -21,7 +21,8 @@ open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open LeanProofs.IPRA.Foundations.GeneratedModels (theory Generated)
 open LeanProofs.IPRA.Foundations.PermutationIncidence (constantOn constant_of_zero)
 open TerminalNullFrame (slotCost tupleFits)
-open TerminalNullFrame.LiftSubst.Theta (CurveBranch comparison)
+open TerminalNullFrame.LiftSubst.Theta (CurveBranch)
+open TerminalNullFrame.LiftSubst (finiteSource)
 open TerminalNullFrame.MinorSource (records width)
 open TerminalNullFrame.MinorSubst (volume)
 open TerminalNullFrame.SiteRead (tableBounds exactCounts fullLabels)
@@ -48,7 +49,7 @@ theorem zero_mark_floors (gen : Generated M x) (p : PTm 1) (branch : CurveBranch
     exactCounts V a.counts A.Q a.rank ∈ theory M x →
     lt i A.words ∈ theory M x →
     tupleFits A.Q A.base A.records i ∈ theory M x →
-    comparison A (theory M x) a.rank (branch.denominator p) d P →
+    finiteSource A (theory M x) a.rank (branch.denominator p) d P →
     atLeast p (k - ZT.ofNat w) (entry R i) ∈ theory M x ∧
       (a.earlyCovered z.lifts (liftMultiplier z.lifts p) ∈ theory M x →
         atLeast p k (entry R i) ∈ theory M x) := by

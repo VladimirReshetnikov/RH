@@ -83,7 +83,7 @@ theorem marked_floor (gen : Generated M x) (L i W S r V G Z j : PTm 1) (P : PTm 
     let R := A.changedRow (fillings T A.records A.Q) (width A.records A.Q) d (volume A.Q a.rank r) P
     lt j A.words ∈ theory M x →
     tupleFits A.Q A.base A.records j ∈ theory M x →
-    LiftSubst.Theta.comparison A (theory M x) a.rank (a.branch.denominator a.p) d P →
+    LiftSubst.finiteSource A (theory M x) a.rank (a.branch.denominator a.p) d P →
     zle k (a.markedLower L i W r V G Z) ∈ theory M x →
     atLeast a.p k (multiply (a.orbitCorrection L i W V) (entry R j)) ∈ theory M x := by
   intro b A T d R hj fits compare low

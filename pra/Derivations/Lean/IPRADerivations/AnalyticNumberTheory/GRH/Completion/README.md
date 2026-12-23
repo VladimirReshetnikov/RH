@@ -695,7 +695,7 @@ preserve validity after this change.
 [unmarked bounds](TerminalNullCofinalEarlyThreshold.lean) and
 [fixed lift estimate](TerminalNullCofinalFixedStage.lean).
 [Read and price each factor](TerminalNullCofinalRowReading.lean)
-at its own trace cutoff. The filling, word, theta comparison and
+at its own trace cutoff. The filling, word, finite source and
 factor identity remain inputs.
 
 ## Fourier comparison at the trace cutoff
@@ -725,6 +725,7 @@ the marked route uses the orbit correction.
 
 [Construct the factor reading](TerminalNullCofinalFrameReading.lean)
 using the selected stage and the extension degree for the route.
+The Fourier comparison supplies the finite source via the local source.
 The filling, fitting word, units, coefficient estimates and identity
 for the corrected entry remain inputs. In positive degree include
 the curve and top coefficient tests.
@@ -857,8 +858,9 @@ uses the counts on the same network as the prime calculation.
 
 [`comparison_product`](TerminalNullPrimeStageProduct.lean) gives the
 valuation bound on an entry of the changed row times a rational factor.
-It assumes a fitting word, a bound on the filling charges and the theta
-comparison for the actual coefficient function. See
+It assumes a fitting word, a bound on the filling charges and a
+[finite source](TerminalNullCouplingFiniteSource.lean) for the actual
+coefficient function. See
 [the source conditions](../../../../../GRH-CLAIMS.md#from-a-histogram-to-a-bound-on-a-recorded-product).
 
 For the [projected coordinate tables](TerminalNullVectorGridRepresentatives.lean),
@@ -958,7 +960,7 @@ use the same filling and slot cost for both branches. Check
 [coverage at the source multiplier](TerminalNullPrimeStagePaidCoverage.lean)
 to remove the collision credit. At the [principal cutoff](TerminalNullCofinalEarlyThreshold.lean)
 this works at the twist prime and at inert primes with the full multiplier
-or a successful order test. With a fitting word and the theta comparison,
+or a successful order test. With a fitting word and a finite source,
 [pass to the changed entry](TerminalNullPrimeStageSourceFloor.lean).
 
 For a product of lifts, [classify the prime](TerminalNullCofinalPrimeCases.lean)
@@ -978,7 +980,7 @@ and [charge the supported rows](TerminalNullPrimeStageMarkedThreshold.lean).
 The [cofinal alternatives](TerminalNullCofinalMarkedThreshold.lean) give
 the full threshold on the ordinary or the marked stage. For the latter,
 [apply the diagonal and orbit factors](TerminalNullPrimeStageMarkedFloor.lean)
-to each entry under the theta comparison.
+to each entry with a finite source.
 
 Use [`threshold_le`](TerminalNullPrimeStageThreshold.lean) with early
 coverage and a signed price bound. The [uniform estimate](TerminalNullPrimeStageSize.lean)
@@ -1039,7 +1041,7 @@ For a nonzero changed entry, [bound its filling charge](TerminalNullPrimeStageFi
 by two row totals and the residual. The [diagonal estimate](TerminalNullPrimeStageDiagonal.lean)
 separates the singleton term. [`normalized_product`](TerminalNullPrimeStageNormalized.lean)
 uses a ratio of prime powers to remove these contributions from
-the valuation bound, assuming the theta comparison.
+the valuation bound, assuming a finite source.
 
 See [the hypotheses and estimate](../../../../../GRH-CLAIMS.md#normalizing-one-entry-of-the-changed-row).
 
@@ -1058,7 +1060,7 @@ See [the hypotheses and estimate](../../../../../GRH-CLAIMS.md#the-plain-price-a
 
 For zero marks throughout the domain, [all sparse charges vanish](TerminalNullSiteUnmarkedCharge.lean)
 on bounded fillings. This holds for [either branch](TerminalNullPrimeStageUnmarked.lean).
-With exact counts, a fitting word and the theta comparison,
+With exact counts, a fitting word and a finite source,
 [`unmarked_comparison`](TerminalNullPrimeStageUnmarkedProduct.lean)
 retains just the slot cost and the multiplier valuation.
 
@@ -1068,7 +1070,7 @@ See [the hypotheses and estimate](../../../../../GRH-CLAIMS.md#zero-charges-at-a
 
 Under the size and loss assumptions, [allow a shortfall](TerminalNullPrimeStageAugmented.lean)
 of `⌊2U/p⌋` at each lift to cover every early collision. With the
-theta comparison at rank width, [the unmarked entry](TerminalNullPrimeStageAugmentedProduct.lean)
+finite source at rank width, [the unmarked entry](TerminalNullPrimeStageAugmentedProduct.lean)
 inherits this bound. See [the product estimate](../../../../../GRH-CLAIMS.md#one-prime-power-for-the-unmarked-product)
 for the common exponent.
 

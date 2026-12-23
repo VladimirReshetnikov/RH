@@ -6,8 +6,8 @@ import IPRADerivations.Foundations.GeneratedModels.Membership
 
 /-! # Reading one factor of a product at a fixed prime
 
-A reading supplies a fitting word, the filling, and the comparison
-of the theta coefficients on the network with the exact last digit
+A reading supplies a fitting word, the filling, and the finite
+source identities on the network with the exact last digit
 of the trace degree. The short route
 includes the orbit correction in the rational factor. The auxiliary
 route uses the unmarked row with a common valuation credit. -/
@@ -32,7 +32,7 @@ open PrimeRemainderPairedSourceConfiguration (Inputs)
 open SpreadBesselScale (halfGap)
 open TerminalNullChoice.Stage (rankIncrement)
 open TerminalNullFrame (PrimeStage slotCost tupleFits)
-open TerminalNullFrame.LiftSubst.Theta (comparison)
+open TerminalNullFrame.LiftSubst (finiteSource)
 open TerminalNullFrame.MinorSource (records width)
 open TerminalNullFrame.MinorSubst (volume)
 open TerminalNullFrame.SiteRead (tableBounds exactCounts fullLabels)
@@ -68,7 +68,7 @@ def reads (Ω : Set (Fm PTm 1)) (a : PrimeStage 1) (S r V G Z n : PTm 1)
   let d := a.traceDegree r V a.rank G Z
   let R := A.changedRow (fillings T A.records A.Q) (width A.records A.Q) d (volume A.Q a.rank r) F
   lt n A.words ∈ Ω ∧ tupleFits A.Q A.base A.records n ∈ Ω ∧
-    comparison A Ω a.rank (a.branch.denominator a.p) d F ∧
+    finiteSource A Ω a.rank (a.branch.denominator a.p) d F ∧
     rationalEq y (correct (entry R n)) ∈ Ω
 
 def factor (Ω : Set (Fm PTm 1)) (z : SourceData) (p j y : PTm 1) (route : LiftRoute) : Prop :=
@@ -96,8 +96,8 @@ private theorem plain_floor (gen : Generated M x) (a : PrimeStage 1) (S r V G Z 
     rw [off]
     ipra_derive []
     exact constant_of_zero _ (.eqRefl _)
-  obtain ⟨hn,fits,theta,eq⟩ := row
-  have bound := a.unmarked_floor gen S r V G Z n F k ok unmarked columns hist hn fits theta low
+  obtain ⟨hn,fits,source,eq⟩ := row
+  have bound := a.unmarked_floor gen S r V G Z n F k ok unmarked columns hist hn fits source low
   ipra_derive [hp,eq,bound]
   exact floor_of_equal a.p y _ k hp eq bound
 
@@ -131,10 +131,10 @@ theorem factor_floor (gen : Generated M x) (s : Inputs) (u t B P p j y : PTm 1)
   | marked =>
     obtain ⟨_,_,_,special⟩ := inert mode.1
     obtain ⟨short,low⟩ := special mode
-    obtain ⟨hn,fits,theta,eq⟩ := word
+    obtain ⟨hn,fits,source,eq⟩ := word
     let i := half (OppositeOrder.order p z.modulus)
     have bound := a.marked_floor gen z.lifts i W S r V G Z n F (z.primeThreshold p)
-      hq minus mode.2.2.2.2 short columns hist hn fits theta low
+      hq minus mode.2.2.2.2 short columns hist hn fits source low
     ipra_derive [hp,eq,bound]
     exact floor_of_equal p y _ (z.primeThreshold p) hp eq bound
 

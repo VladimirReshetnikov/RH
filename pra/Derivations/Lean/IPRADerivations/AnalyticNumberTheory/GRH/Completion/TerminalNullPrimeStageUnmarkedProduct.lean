@@ -3,7 +3,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPrimeStag
 
 /-! # The unmarked comparison has no recorded charge
 
-The theta comparison is still required. The resulting valuation
+The finite coefficient identities are still required. The resulting valuation
 estimate applies to every multiplier, including the identity. -/
 
 set_option autoImplicit false
@@ -41,7 +41,7 @@ theorem unmarked_comparison (gen : Generated M x) (S t V b G Z i c : PTm 1) (L :
     let cost := slotCost a.p A.Q b d
     lt i A.words ∈ theory M x →
     tupleFits A.Q A.base A.records i ∈ theory M x →
-    LiftSubst.Theta.comparison A (theory M x) b (a.branch.denominator a.p) d L →
+    LiftSubst.finiteSource A (theory M x) b (a.branch.denominator a.p) d L →
     atLeast a.p (RationalPrimeValuation.value a.p c + a.lower cost zero)
       (multiply c (entry R i)) ∈ theory M x := by
   intro A T d r R cost hi fits compare

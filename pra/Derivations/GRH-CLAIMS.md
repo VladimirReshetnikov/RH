@@ -3504,7 +3504,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullPrimeStageCurveLast`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageCurveLast.lean) | Given source readiness and prime `p`, `stage_last_far` gives `far ≤ p^(stageLast + 1)` before stage validity. With the rank, shift and table conditions, `trace_last_far` gives the bound at the trace degree of the unmarked inert stage. |
 | [`GRH/Completion/TerminalNullPrimeStageAtTrace`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageAtTrace.lean) | For a valid prime stage with `D ≥ 2`, bounded columns and exact counts, `valid_at_trace` preserves validity when `atTrace` sets the cutoff to the last digit of the full rank trace degree. |
 | [`GRH/Completion/TerminalNullPrimeStageFrame`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageFrame.lean) | `short_at_trace` commutes short orbit marking with the trace cutoff. For an odd twist, a valid stage at that cutoff and the field and unit conditions, `comparison_at_trace` reduces the row comparison to the denominator bound in every degree and the curve and top coefficient tests in positive degree. |
-| [`GRH/Completion/TerminalNullPrimeStageProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageProduct.lean) | In a generated model, `comparison_product` derives the prime valuation bound for a scaled entry of the changed row from the stage, record, word, charge and theta comparison hypotheses. |
+| [`GRH/Completion/TerminalNullPrimeStageProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageProduct.lean) | In a generated model, `comparison_product` uses `finiteSource` with the stage, record, word and charge hypotheses to bound the valuation of a changed entry times a rational multiplier. |
 | [`Foundations/GeneratedModels/Membership`](Lean/IPRADerivations/Foundations/GeneratedModels/Membership.lean) | At any point of a PRA model, read conjunction, disjunction, implication, negation and equivalence as statements about membership. Use `mem_and_iff` before splitting a pair and `mem_imp_iff` before applying an implication. |
 | [`GRH/Completion/TerminalNullPrimeStageVolume`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageVolume.lean) | `residue_box_le` sums the per-site bounds on order and weight. Under the stage size and offset hypotheses, `degree_square` bounds the number of boxes by `b²`. |
 | [`GRH/Completion/TerminalNullPrimeStageSlots`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageSlots.lean) | `degree_digits` gives `d < p^(N^8)` for the stage degree. For bounded columns with the exact stage histogram and the prescribed weight base, `slots_and_denominator` bounds the scaled slot cost and denominator allowance together by `2Qxb` under the size hypotheses. |
@@ -3555,22 +3555,22 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullInertCoverage`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullInertCoverage.lean) | The lift count divides the computed conductor. Theorem `inert_rates` gives a common choice for every lift before any row selection. For a valid inert stage with `q ∣ D` and `L = 2^k ∣ D`, `inert_row_cases` gives full or unit coverage on the original table, or a short hit with the chosen orbit table and the unit loss multiplier. |
 | [`GRH/Completion/TerminalNullPrimeStagePaidCoverage`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStagePaidCoverage.lean) | Use `covered_at_rate` to raise any covered rate. At a valid inert stage, the full multiplier or the order test gives `inert_paid_coverage` at the source multiplier. |
 | [`GRH/Completion/TerminalNullPrimeStageSourceThreshold`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageSourceThreshold.lean) | For the original loss, `cleared_stage_loss` uses the totient of the conductor. With the common bounds and the exact filling, `stage_thresholds` gives the threshold less the collision credit, and the full threshold under early coverage. |
-| [`GRH/Completion/TerminalNullPrimeStageSourceFloor`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageSourceFloor.lean) | In a generated model with a fitting word and the theta comparison, `zero_mark_floors` transfers both bounds to the valuation of every nonzero changed entry of the unmarked source. |
+| [`GRH/Completion/TerminalNullPrimeStageSourceFloor`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageSourceFloor.lean) | Given `finiteSource`, a fitting word and the stage and size conditions, `zero_mark_floors` gives the threshold less the collision credit and gives the full threshold under early coverage. |
 | [`GRH/Completion/TerminalNullCofinalEarlyThreshold`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalEarlyThreshold.lean) | For a common filling and a supplied cutoff, `cofinal_zero_thresholds` gives the full threshold on the ramified branch. On the inert branch the bound uses a credit unless the full multiplier or the order test suffices. |
 | [`GRH/Completion/TerminalNullPrimeStageMarkedThreshold`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageMarkedThreshold.lean) | For the source loss and a short-hit table, `marked_threshold` gives the full threshold after the slot cost, the loss at every orbit address and the residual charge on the supported rows. |
 | [`GRH/Completion/TerminalNullCofinalMarkedRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalMarkedRoom.lean) | At the place cutoff, `cofinal_marked_room` gives `L³ ≤ N` and `NL²B ≤ xb` for the computed ranks and column offset at every lift. |
 | [`GRH/Completion/TerminalNullCofinalMarkedThreshold`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalMarkedThreshold.lean) | For a bounded filling with exact counts at the principal cutoff, `cofinal_marked_thresholds` gives the full threshold on the unmarked stage or on a marked stage at a short hit. The inert branch also has the bound with credit for the auxiliary columns. |
 | [`GRH/Completion/TerminalNullCofinalPrimeCases`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalPrimeCases.lean) | For an active prime at the principal cutoff, `fixed_prime_cases` gives the twist case, the ordinary rate or a short odd hit. The alternatives are independent of the lift and the filling. |
 | [`GRH/Completion/TerminalNullCofinalFixedStage`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalFixedStage.lean) | With bounded columns and exact counts, `fixed_stage` gives the full threshold at the chosen cutoff for the unmarked row at the twist and ordinary rates and for the marked row at the fixed short hit. Both inert cases retain the auxiliary bound with credit. |
-| [`GRH/Completion/TerminalNullCofinalRowReading`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalRowReading.lean) | `factor` reads the row at the trace cutoff. Given the active prime data, route conditions and a reading at a lift, `factor_floor` uses the same cutoff to prove the full threshold for a main factor or the threshold less the collision credit for an auxiliary factor. |
+| [`GRH/Completion/TerminalNullCofinalRowReading`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalRowReading.lean) | The reading for `factor` uses `finiteSource` on the network at the trace cutoff. With the active prime and route conditions, `factor_floor` gives the full threshold for a main factor or the threshold less the collision credit for an auxiliary factor. |
 | [`GRH/Completion/TerminalNullCofinalExtension`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalExtension.lean) | For active data and an applicable route, `extension_guards` gives an odd prime and twist, an even extension degree for the conductor and the route conditions. Away from the twist it excludes roots of `X² + twist` modulo `p`. Theorem `auxiliary_marked_degree` identifies the two degrees at a short hit. |
 | [`GRH/Completion/TerminalNullCofinalSelectedStage`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalSelectedStage.lean) | For active data, an applicable route and a lift with bounded columns and exact counts, `selected_valid` gives validity at the trace cutoff. With these table bounds and counts, `factor_of_selected` turns a reading of the selected row into a factor. |
-| [`GRH/Completion/TerminalNullCofinalFrameReading`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalFrameReading.lean) | For an applicable route at an active prime, `factor_of_frame` constructs a factor reading from the filling and word conditions, two units, the Fourier coefficient tests and the rational identity for the corrected entry. |
+| [`GRH/Completion/TerminalNullCofinalFrameReading`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalFrameReading.lean) | Given the active prime and route conditions, filling and word tests, two units, Fourier tests and corrected entry identity, `factor_of_frame` converts the theta comparison to `finiteSource` for the factor reading. |
 | [`GRH/Completion/TerminalNullCofinalFrameAgreement`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalFrameAgreement.lean) | For a selected lift with bounded columns and exact counts, `selected_degree_positive` derives positive trace degree from the active data and route. With the units, fitting word, curve test and corrected entry identity, `factor_of_frame_agreement` needs just one cleared comparison per word. |
 | [`GRH/Completion/TerminalNullCofinalLocalLog`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalLocalLog.lean) | For an active prime and an applicable route, `factor_of_local_log` constructs a factor reading from the local packet, twist and logarithm, a unit scale, the filling and word tests, the cleared Fourier comparisons and the exact corrected entry identity. |
 | [`GRH/Completion/TerminalNullCofinalLiftProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalLiftProduct.lean) | In a generated model, `choose` selects the main case once per active prime. Given a product representation with a p-integral base coefficient and the required factor readings, `weighted` accounts for all lifts, including the extra prime power on auxiliary summands. |
 | [`GRH/Completion/TerminalNullCofinalLiftExpansion`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalLiftExpansion.lean) | Given a normalized finite sum of such products, `expansion_integral` proves integrality of a well-formed entry. Theorem `matrix_expansion` reduces the lift expansion to those representations for selected columns and integrality of the other columns. |
-| [`GRH/Completion/TerminalNullPrimeStageMarkedFloor`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageMarkedFloor.lean) | The identity `orbit_correction` factors the correction into a diagonal ratio and the product over orbit addresses. In a generated model, `marked_floor` gives the valuation bound for a nonzero corrected entry of a fitting word under the theta comparison. |
+| [`GRH/Completion/TerminalNullPrimeStageMarkedFloor`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageMarkedFloor.lean) | The identity `orbit_correction` factors the correction into a diagonal ratio and the product over orbit addresses. With `finiteSource` and the marked stage hypotheses, `marked_floor` bounds the valuation of the corrected entry for a fitting word. |
 | [`Foundations/LeastExponent`](Lean/IPRADerivations/Foundations/LeastExponent.lean) | `least_exponent_found` computes the least covering exponent for a base at least two. `digit_count_cover` applies it to the successor to count digits, assigning zero digits to zero. |
 | [`Foundations/WeightedExponent`](Lean/IPRADerivations/Foundations/WeightedExponent.lean) | `weighted_exponent` bounds a weighted multiple of the least exponent by using the cube bound for small bases and a separate multiplicity bound for large bases. |
 | [`Foundations/ShortExponent`](Lean/IPRADerivations/Foundations/ShortExponent.lean) | `short_exponent_le` compares an exponent below the power threshold with the first covering exponent. `short_large` forces the exponent to be zero when the base already reaches the threshold. |
@@ -3813,19 +3813,19 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullSiteOrbitRows`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSiteOrbitRows.lean) | For any table of row lists, `orbit_routes` uses prefixes of length at most `r` at the chosen addresses. Under the power and dyadic guards these marks give coverage, exchange and alignment. For a positive search length, `orbit_marked_count` preserves the class-one count. |
 | [`GRH/Completion/TerminalNullPrimeStageFillingCost`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageFillingCost.lean) | `charge_of_nonzero` bounds the recorded filling cost from a nonzero changed entry, exact counts and aligned selections along the permutations. |
 | [`GRH/Completion/TerminalNullPrimeStageDiagonal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageDiagonal.lean) | `adjusted_cost` compares a proposed multiplier valuation with the row difference, singleton charge and additional costs. The remaining bound uses the supported count and the allowed slack. |
-| [`GRH/Completion/TerminalNullPrimeStageNormalized`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageNormalized.lean) | With the theta comparison and a fitting word, `normalized_product` bounds the valuation after multiplying the changed entry by an explicit ratio of prime powers. |
+| [`GRH/Completion/TerminalNullPrimeStageNormalized`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageNormalized.lean) | With `finiteSource` and a fitting word, `normalized_product` bounds the valuation after multiplying the changed entry by an explicit ratio of prime powers. |
 | [`AnalyticNumberTheory/HarmonicSums/Elementary/ScaledOppositeWeights`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/ScaledOppositeWeights.lean) | `scaled_zero_allowance` bounds the exceptional column after multiplication by `p L`. `layer_bounds` supplies the two size inequalities from bounds on the prime, period, rank and cutoff. |
 | [`GRH/Completion/TerminalNullPrimeStagePlainPrice`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStagePlainPrice.lean) | `plain_price` bounds the stage price with zero row cost and zero multiplier valuation. Only the ramified branch requires the two exceptional column size inequalities. |
 | [`GRH/Completion/TerminalNullPrimeStageSupportedThreshold`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageSupportedThreshold.lean) | On a valid inert stage with short support and early coverage, `supported_threshold` gives a common lower bound after the slot cost, the denominator at every site and the residual for the marked sites. |
 | [`Foundations/PermutationConstantExchange`](Lean/IPRADerivations/Foundations/PermutationConstantExchange.lean) | `constant_exchange` makes every permutation in the family exchange a table with itself when the entries on the common domain are constant. |
 | [`GRH/Completion/TerminalNullSiteUnmarkedCharge`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSiteUnmarkedCharge.lean) | `unmarked_total` gives zero total sparse charge for bounded columns and zero marks on every site. Labels may repeat and the height histogram is arbitrary. |
 | [`GRH/Completion/TerminalNullPrimeStageUnmarked`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageUnmarked.lean) | `unmarked_charge` gives zero charge on both branches of a valid prime stage with zero marks and a bounded filling. |
-| [`GRH/Completion/TerminalNullPrimeStageUnmarkedProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageUnmarkedProduct.lean) | Under the theta comparison, `unmarked_comparison` gives a valuation bound for any rational multiplier times a changed entry. It retains the slot cost and has zero filling charge. |
+| [`GRH/Completion/TerminalNullPrimeStageUnmarkedProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageUnmarkedProduct.lean) | With `finiteSource` and a fitting word, `unmarked_comparison` retains the slot cost and gives zero filling charge for any rational multiplier. |
 | [`Analysis/Exponential/FiniteSeries/Graded/CollisionCredit`](Lean/IPRADerivations/Analysis/Exponential/FiniteSeries/Graded/CollisionCredit.lean) | For `U ≥ 2p` and `p ≥ 1`, `collision_credit_lower` gives `2p⌊2U/p⌋ ≥ 3U`. If `a live ≤ U`, `net_price_credit` uses this quotient to cover the surcharge `3L a live`. |
 | [`Analysis/LinearAlgebra/Local/RationalPrimeProductFloor`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeProductFloor.lean) | `product_floor` sums a common signed lower bound on the valuations of the nonzero factors. `prepaid_product` restores a deficit of `w` per factor using one power `p^J` with `J ≥ N w`. |
 | [`Analysis/Exponential/FiniteSeries/Graded/CollisionProduct`](Lean/IPRADerivations/Analysis/Exponential/FiniteSeries/Graded/CollisionProduct.lean) | In a generated model, `collision_product` uses `p^⌈2LU/p⌉` to reach the valuation bound `L k` from the individual bounds `k − ⌊2U/p⌋` on `L` rational factors. |
 | [`GRH/Completion/TerminalNullPrimeStageAugmented`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageAugmented.lean) | Under the stage size bounds and the loss identity, `augmented_threshold` bounds the common threshold less `⌊2U/p⌋` by `lower(slotCost,0)` on either branch. |
-| [`GRH/Completion/TerminalNullPrimeStageAugmentedProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageAugmentedProduct.lean) | With zero marks, a fitting word and the theta comparison at rank width, `unmarked_floor` transfers any lower bound on `lower(slotCost,0)` to the changed entry itself. |
+| [`GRH/Completion/TerminalNullPrimeStageAugmentedProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageAugmentedProduct.lean) | For an unmarked filling with a fitting word and `finiteSource` at rank width, `unmarked_floor` transfers a lower bound on `lower(slotCost,0)` to the changed entry itself. |
 | [`GRH/Completion/TerminalNullChoicePrices`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoicePrices.lean) | Encode one pairing and h coordinate tests as a price list and compute its weight. |
 | [`GRH/Completion/TerminalNullChoiceTotal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceTotal.lean) | Show the scaled price blocks total the required deduction, including the unramified price case. |
 | [`GRH/Completion/TerminalNullChoiceCover`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceCover.lean) | Force a strict pairing or coordinate test on any underpaid edge once exempt edges have their ordinary charge. |
@@ -12519,8 +12519,9 @@ bound is then a formula in the same model theory.
 **Remaining source conditions.** Use the actual selectors or identify
 the constructed row with the required source. Prove that `i` is in
 range and fits the record tuple, and bound the sum of the filling
-charges by `w₀`. Supply the [theta comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaComparison.lean)
-on this same network and coefficient function. It requires integrality
+charges by `w₀`. Supply a [finite source](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingFiniteSource.lean) on this
+same network and coefficient function. One sufficient input is the
+[theta comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaComparison.lean). It requires integrality
 after multiplication by `p^(2T₀)` for every degree-`T₀` word. At positive
 degree one common local algebra, inverse and pair of tables must give
 the specified coefficients for every word and coordinate. A proof
@@ -12688,7 +12689,7 @@ The recorded `t` always works as `j₀` because `N ≤ p^(1+t)` and
 `u ≥ 1`. This removes the pair sum from the lower estimate while
 retaining the unmarked count. To apply the
 [recorded product bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageProduct.lean), the actual coefficient,
-record layout, filling charge and theta comparison still need their
+record layout, filling charge and finite source still need their
 source proofs. The estimate alone supplies neither those proofs nor
 the global determinant inequalities needed for RH.
 
@@ -12951,7 +12952,7 @@ the weaker bound even at a short hit with unit multiplier.
 
 In a generated model the [changed entry](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageSourceFloor.lean) of a fitting
 word has the corresponding valuation bound if nonzero. This still
-requires the theta comparison for that network.
+requires a finite source for that network.
 
 At a short hit the [two extra estimates](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalMarkedRoom.lean) are
 `L³ ≤ N` and `NL²B ≤ xb`. Indeed `L ≤ x`, `x⁴⁸ ≤ N`, `B ≤ N³`
@@ -12973,7 +12974,7 @@ may vary with the lift, subject to its bounds and exact counts.
 In both inert cases the unmarked row still supplies the auxiliary
 bound with credit.
 
-For a fitting word and the corresponding theta comparison, multiply
+For a fitting word and the corresponding finite source, multiply
 the changed entry by the [diagonal ratio and the orbit product](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageMarkedFloor.lean).
 The ratio has exponent equal to the opposite row count minus the
 marked row count. Each orbit address contributes exponent
@@ -14170,7 +14171,7 @@ route changes the marks after setting the cutoff and includes the
 orbit correction. The auxiliary route retains the collision credit.
 
 A factor reading still needs bounded columns, exact counts, a fitting
-word, the theta comparison on that network and the rational identity
+word, a finite source on that network and the rational identity
 for the factor.
 
 #### Fourier comparison on the filling network
@@ -14236,7 +14237,7 @@ lift `j < L`. Use the [extension degree](Lean/IPRADerivations/AnalyticNumberTheo
 route and the [selected stage](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalSelectedStage.lean) at the trace
 cutoff. With `p ∤ v` and `p ∤ k`, [`factor_of_frame`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalFrameReading.lean)
 uses the [comparison on the filling network](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageFrame.lean) to
-supply the theta comparison in a [factor reading](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalRowReading.lean).
+derive the finite source in a [factor reading](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalRowReading.lean).
 
 The remaining inputs include a bounded filling with exact counts,
 an in-range fitting word `n` and a rational identity identifying `y`
@@ -14475,6 +14476,26 @@ logarithm](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNull
 curve dilation. This supplies the data for the inert
 [local logarithm](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaLocalLog.lean) at the prescribed base parameters.
 The symmetry and denominator identities remain hypotheses.
+
+#### A finite source at the prime stage
+
+At trace degree `d`, [`finiteSource`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingFiniteSource.lean) asks for one
+fitting plan with scalars below `p^d`. Its row sums must satisfy the
+residue equations for `p^d G(j)` simultaneously at every degree-`d`
+word `j`. The [finite selector](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingFiniteSelector.lean) applies this plan to
+the [product estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageProduct.lean), including the
+[normalized](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageNormalized.lean) and [marked](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageMarkedFloor.lean) cases.
+For [unmarked products](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageUnmarkedProduct.lean) the filling charge vanishes.
+At rank width this yields [the entry bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageAugmentedProduct.lean) and,
+with the stage and size conditions, [both thresholds](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageSourceFloor.lean)
+under their respective coverage conditions.
+
+A [factor reading](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalRowReading.lean) still needs the exact rational
+identity for the corrected entry. The [Fourier construction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalFrameReading.lean)
+remains available. It takes a theta comparison to a
+[local source](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSource.lean) and then to the
+[finite source](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingLocalSource.lean) using primality and positivity of the
+branch denominator. A direct finite source suffices as well.
 
 #### Counting marked sites by orbit
 
@@ -15328,7 +15349,7 @@ A [valid prime stage](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/T
 branch. In a generated model, assume the filling width is at most
 the rank, the columns satisfy their bounds, and the histogram agrees
 with the stage counts up to the rank. For a fitting word in range
-and the theta comparison at that width, [`unmarked_comparison`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageUnmarkedProduct.lean)
+and a finite source at that width, [`unmarked_comparison`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageUnmarkedProduct.lean)
 gives the following valuation bound whenever the product is nonzero.
 
 ```
@@ -15352,7 +15373,7 @@ price(L,L,c,0,w) − price(L,0,c,0,0)
 
 The rate `L` covers the early collisions. The [stage estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageAugmented.lean)
 therefore gives `k − w ≤ lower(c,0)`, even for `R = 1`. Under the
-unmarked comparison hypotheses at rank width, the [changed entry](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageAugmentedProduct.lean)
+unmarked finite source hypotheses at rank width, the [changed entry](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageAugmentedProduct.lean)
 has valuation at least `k − w` whenever nonzero.
 
 In a generated model take a coded product of `L` rational factors
@@ -15364,7 +15385,7 @@ suffices for the full product whenever it is nonzero.
 vₚ(p^J · ∏ᵢ aᵢ) ≥ L k,     J = ⌈2LU/p⌉.
 ```
 
-The application to a determinant still needs the theta comparisons
+The application to a determinant still needs the finite sources
 and the expansion of the chosen columns into sums of such products.
 
 #### Passing from the lifts to matrix entries
@@ -15391,8 +15412,8 @@ In a generated model, fix an active prime `p`, the number of lifts
 `L` and their common threshold `k`. [Choose the main case](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalLiftProduct.lean)
 once for the prime, before specifying any entries. It is ramified,
 ordinary or marked. Each [factor reading](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalRowReading.lean) uses a
-fitting word, a bounded filling with exact counts and a comparison
-of theta coefficients. In the marked case the factor includes the
+fitting word, a bounded filling with exact counts and a finite
+source for the coefficient function. In the marked case the factor includes the
 orbit correction at the fixed short hit.
 
 For a well-formed entry `y`, [the integrality criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalLiftExpansion.lean)

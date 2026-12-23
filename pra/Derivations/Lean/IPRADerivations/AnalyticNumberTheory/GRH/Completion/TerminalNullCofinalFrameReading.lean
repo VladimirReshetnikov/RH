@@ -65,10 +65,13 @@ theorem factor_of_frame (gen : Generated M x) (s : Inputs) (u t B P p j y : PTm 
   have ok := selected_valid s u t B P p j W r V G Z route cfg hj mode columns hist
   have guards := ipra_fact [cfg,mode] => extension_guards s u t B P p route cfg mode
   simp only [mem_and_iff,WordField.evenExtension] at guards
-  obtain ⟨_,_,odd,_,_,⟨hc,hdiv,_⟩,_⟩ := guards
+  obtain ⟨hp,_,odd,_,_,⟨hc,hdiv,_⟩,_⟩ := guards
   have theta := a.comparison_at_trace gen f F S r V G Z c v k Cc Xc Cr l h w
     ok odd hc hv hdiv hk curve ints top
-  exact factor_of_selected _ z p j y S r V G Z n W F route columns hist ⟨hn,fits,theta,eq⟩
+  have hD := ipra_fact [hp] => (a.branch.scale_laws p hp).andE₂.andE₁
+  have src := TerminalNullFrame.LiftSubst.finite_of_local A gen a.rank _ d F hp hD
+    (TerminalNullFrame.LiftSubst.Theta.local_of_comparison A gen a.rank _ d F hp theta)
+  exact factor_of_selected _ z p j y S r V G Z n W F route columns hist ⟨hn,fits,src,eq⟩
 
 #print axioms factor_of_frame
 

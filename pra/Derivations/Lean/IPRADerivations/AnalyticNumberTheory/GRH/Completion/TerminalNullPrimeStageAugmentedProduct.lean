@@ -45,7 +45,7 @@ theorem unmarked_floor (a : PrimeStage 1) (gen : Generated M x)
     let cost := slotCost a.p A.Q a.rank d
     lt i A.words ∈ theory M x →
     tupleFits A.Q A.base A.records i ∈ theory M x →
-    LiftSubst.Theta.comparison A (theory M x) a.rank (a.branch.denominator a.p) d P →
+    LiftSubst.finiteSource A (theory M x) a.rank (a.branch.denominator a.p) d P →
     zle k (a.lower cost zero) ∈ theory M x →
     atLeast a.p k (entry R i) ∈ theory M x := by
   intro A T d r R cost hi fits compare low
