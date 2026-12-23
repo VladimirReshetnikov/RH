@@ -119,6 +119,36 @@ The norm has [order p − 1](QuadraticNormOrder.lean). The [inverse norm constru
 
 [Scalar order](ScalarOrder.lean) converts an order in the extension into a test on ordinary powers. In particular, an inverse of the primitive norm has no positive return before `p − 1`.
 
+## Signed evaluation over the residue field
+
+[SignedFrobenius](Words/SignedFrobenius.lean) tracks the exponent of
+a root of unity and the alternating conjugates of `b` when `b + b^p = 0`.
+[SignedEvaluation](Words/SignedEvaluation.lean) transports a zero of
+`A(y) + b C(y)` along these conjugates. At the same `y`, two distinct
+second coordinates [force both terms to vanish](Words/SignedSeparation.lean).
+For `b² = −δ`, [InertPairEvaluation](Words/InertPairEvaluation.lean)
+deduces distinctness from rootlessness of `X² + δ` modulo `p`.
+
+## A root bound independent of extension degree
+
+[WordRootBound](WordRootBound.lean) proves that a word below `r^N`
+vanishing at `N` distinct points is zero for `1 ≤ r ≤ p^d`.
+The [synthetic quotient](WordSyntheticQuotient.lean) has field
+elements as coefficients even when the input uses base `p`.
+The [division identity](WordSyntheticDivision.lean) preserves
+[every other root](WordRootRows.lean). A zero quotient and a zero
+at the division point [recover the zero word](WordSyntheticRecovery.lean).
+
+## A polynomial test on unit cycles
+
+[UnitPowerInputs](Words/UnitPowerInputs.lean) specifies `z` of order
+`D` and `b` with `b + b^p = 0` and `b ≠ b^p`. For every reduced
+residue label take [the corresponding power of z](Words/UnitPowerVector.lean).
+Test `A(y) + b C(y) = 0` once per `p²` cycle for any representative
+cost. [UnitPowerTest](Words/UnitPowerTest.lean) gives both polynomial
+zeros at every point. For base-`p` words of width `φ(D)`, use
+[`zero_of_test`](Words/UnitPowerSeparation.lean) to conclude `A = C = 0`.
+
 ## Polynomial applications
 
 - [`CyclotomicRoots.lean`](CyclotomicRoots.lean): modular equivalence `rmod(X^j − 1) = 0 ↔ x^j = 1` (`power_of_rmod`, `rmod_of_power`), unit property of roots (`member_of_root`), iterated Frobenius (`frobenius_iter`, `power_pred_pw`), and Bézout gcd powers (`power_comb`, `power_gcd`).

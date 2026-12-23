@@ -3646,6 +3646,19 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Algebra/FiniteFields/Words/PacketArithmetic`](Lean/IPRADerivations/Algebra/FiniteFields/Words/PacketArithmetic.lean) | Theorem `pack_sum_vector` sends coordinate addition to word addition. For p ≥ 2 and R < p^d, `monic_product_code_eq_mul` identifies the packed monic product with word multiplication despite the different working widths. |
 | [`Algebra/FiniteFields/EvenScalarSquare`](Lean/IPRADerivations/Algebra/FiniteFields/EvenScalarSquare.lean) | In an even degree extension of an odd prime field, `scalar_square_pair` computes b and t with b² = x and bt = 1 for any nonzero scalar x. |
 | [`Algebra/FiniteFields/InertScalarSquare`](Lean/IPRADerivations/Algebra/FiniteFields/InertScalarSquare.lean) | If X² + δ has no root modulo the odd prime p, `inert_square_pair` gives a square root b of −δ, its inverse and b + b^p = 0 in any even degree word field. |
+| [`Algebra/FiniteFields/Words/SignedFrobenius`](Lean/IPRADerivations/Algebra/FiniteFields/Words/SignedFrobenius.lean) | For z of order D and b + b^p = 0, `frobenius_pair_even` and `frobenius_pair_odd` compute the k-th Frobenius iterate of (z^u,b). Its exponent is u p^k modulo D and its second coordinate alternates between b and b^p. |
+| [`Algebra/FiniteFields/Words/SignedEvaluation`](Lean/IPRADerivations/Algebra/FiniteFields/Words/SignedEvaluation.lean) | Theorems `signed_zero_even` and `signed_zero_odd` transport vanishing of A(z^u) + b C(z^u) to the two parities of the Frobenius orbit, for any coefficient width. |
+| [`Algebra/FiniteFields/Words/SignedSeparation`](Lean/IPRADerivations/Algebra/FiniteFields/Words/SignedSeparation.lean) | Given two distinct field elements b and t, `signed_zero_parts` deduces A(y) = C(y) = 0 from vanishing of A(y) + b C(y) and A(y) + t C(y) by cancellation. |
+| [`Algebra/FiniteFields/Words/InertPairEvaluation`](Lean/IPRADerivations/Algebra/FiniteFields/Words/InertPairEvaluation.lean) | If b² = −δ and X² + δ has no root in the prime field, `inert_distinct` gives b ≠ b^p. Then `inert_zero_parts` separates the two evaluations at b and b^p. |
+| [`Algebra/FiniteFields/WordSyntheticQuotient`](Lean/IPRADerivations/Algebra/FiniteFields/WordSyntheticQuotient.lean) | Evaluate words of radix r by a Horner scan. For a word of length L + 1, `quotient_at` reads digit i of the synthetic quotient as the first L − i steps at the division point. Quotient digits use radix p^d. |
+| [`Algebra/FiniteFields/WordSyntheticDivision`](Lean/IPRADerivations/Algebra/FiniteFields/WordSyntheticDivision.lean) | The identity `balance` compares scans at x and y. When both points are roots and y ≠ x, `quotient_root` proves that y is a root of the quotient by X − x. |
+| [`Algebra/FiniteFields/WordSyntheticRecovery`](Lean/IPRADerivations/Algebra/FiniteFields/WordSyntheticRecovery.lean) | For a bounded word, `recover_zero` uses a zero quotient and vanishing at the division point to recover the zero word from consecutive Horner values. |
+| [`Algebra/FiniteFields/WordRootRows`](Lean/IPRADerivations/Algebra/FiniteFields/WordRootRows.lean) | The predicate `points` records a bounded list of distinct field elements. Theorem `quotient_roots` preserves the first L roots after synthetic division at the last of L + 1 points. |
+| [`Algebra/FiniteFields/WordRootBound`](Lean/IPRADerivations/Algebra/FiniteFields/WordRootBound.lean) | For 1 ≤ r ≤ p^d, `zero_of_word_roots` proves that a word below r^N vanishing at N distinct field points is zero. Theorem `zero_of_roots` takes r = p, with no condition N ≤ d. |
+| [`Algebra/FiniteFields/Words/UnitPowerVector`](Lean/IPRADerivations/Algebra/FiniteFields/Words/UnitPowerVector.lean) | For z of order D, `entry_point` reads the power of z at each reduced residue label. Theorem `entry_distinct` separates the entries by their exponents below D. |
+| [`Algebra/FiniteFields/Words/UnitPowerInputs`](Lean/IPRADerivations/Algebra/FiniteFields/Words/UnitPowerInputs.lean) | The predicate `signedOrbit` records the field, order, coprimality and two distinct conjugates. Under the dyadic and inert hypotheses, `opposite_orbit` supplies these inputs and the separate dimension identity in degree ord_D(−p). |
+| [`Algebra/FiniteFields/Words/UnitPowerTest`](Lean/IPRADerivations/Algebra/FiniteFields/Words/UnitPowerTest.lean) | From one zero signed value per p² cycle, `two_values` gives both conjugate evaluations at each reduced residue power. Then `two_scans` gives vanishing of the two polynomial scans separately. |
+| [`Algebra/FiniteFields/Words/UnitPowerSeparation`](Lean/IPRADerivations/Algebra/FiniteFields/Words/UnitPowerSeparation.lean) | For words A,C below p^φ(D), `zero_of_test` gives A = C = 0 from the signed orbit test at width φ(D). The proof applies the finite field root bound twice to the same list of distinct powers. |
 | [`Algebra/FiniteAlgebra/ResidueVectorFubini`](Lean/IPRADerivations/Algebra/FiniteAlgebra/ResidueVectorFubini.lean) | At positive modulus, `fold_add` separates the sum of pointwise vector additions. Theorem `vector_fubini` interchanges the row and column sums of any finite array, including either empty dimension. |
 | [`Algebra/FiniteAlgebra/ResidueActionFold`](Lean/IPRADerivations/Algebra/FiniteAlgebra/ResidueActionFold.lean) | Theorem `iterateScale_fold` moves a fixed scalar and repeated right multiplication through a finite sum, even with different layouts. |
 | [`Algebra/FiniteFields/Words/FieldResponseGrid`](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldResponseGrid.lean) | The matrix index determines the input to a vector program. Theorem `responseGrid_at` reads one term at a matrix and degree. |
@@ -12925,6 +12938,76 @@ The leaders may differ. In each case `i < ord_D(p²)`. If
 `d = ord_D(−p)` is even, the [paired order identity](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/OppositeOrderPairs.lean)
 gives `2i + 1 < d`. Thus in the even case both exponents fit the
 same degree used in the dimension calculation.
+
+#### Signed polynomial values under Frobenius
+
+In a valid word field of size `p^d` take an element `z` of order
+`D` and an element `b` with `b + b^p = 0`. For polynomials `A,C`
+over the prime field, write `V(y,t) = A(y) + t C(y)`. Both Horner
+evaluations use width `L`, independent of `d`. After `k` steps of
+[Frobenius](Lean/IPRADerivations/Algebra/FiniteFields/Words/SignedFrobenius.lean) the pair `(z^u,b)` becomes
+`(z^v,t)` with `v = u p^k mod D`. The second coordinate `t` is `b`
+for even `k` and `b^p` for odd `k`. Consequently,
+[vanishing of V](Lean/IPRADerivations/Algebra/FiniteFields/Words/SignedEvaluation.lean) at the starting pair gives
+vanishing at every such pair.
+
+If `V(y,b) = V(y,t) = 0` for distinct `b,t`, [cancel the common
+term](Lean/IPRADerivations/Algebra/FiniteFields/Words/SignedSeparation.lean) to obtain `b C(y) = t C(y)`. A nonzero
+`C(y)` would imply `b = t`, so both `C(y)` and `A(y)` vanish.
+This argument requires no division by two. In particular, if
+`X² + δ` has no root modulo `p` and `b² = −δ`, the
+[two conjugates are distinct](Lean/IPRADerivations/Algebra/FiniteFields/Words/InertPairEvaluation.lean). A Frobenius fixed
+point would give a root in the prime field.
+
+#### The root bound for polynomial words of arbitrary width
+
+Let `q = p^d` be the field size. For `1 ≤ r ≤ q` a word `u < r^N`
+gives `N` coefficients, each interpreted as a field element.
+The [root bound](Lean/IPRADerivations/Algebra/FiniteFields/WordRootBound.lean) says that if the polynomial vanishes
+at `N` distinct points in this field then `u = 0`. Taking `r = p`
+gives `zero_of_roots` for the ordinary prime-field Horner scan.
+The proof allows `N > d` and needs no assumption on the leading
+coefficient. At `N = 0` the bound `u < 1` suffices.
+
+For `N = L + 1`, divide at the final point `x`. Pack the
+[synthetic quotient](Lean/IPRADerivations/Algebra/FiniteFields/WordSyntheticQuotient.lean) in radix `q` since its
+coefficients can lie outside the prime field. For input polynomial
+`F` and quotient `G` the [division identity](Lean/IPRADerivations/Algebra/FiniteFields/WordSyntheticDivision.lean) is
+`G(y)y + F(x) = G(y)x + F(y)`. If `y ≠ x` and both input values
+vanish, cancellation gives `G(y) = 0`. This retains the
+[first L roots](Lean/IPRADerivations/Algebra/FiniteFields/WordRootRows.lean). Induction over the width includes
+all radices up to `q`, so it applies to this quotient. Once its
+digits vanish, consecutive Horner values and the final value `F(x)`
+[recover the zero input word](Lean/IPRADerivations/Algebra/FiniteFields/WordSyntheticRecovery.lean).
+
+#### A polynomial criterion at the cycle representatives
+
+Use a valid field of size `p^d` and an element `z` of order `D ≥ 1`
+with `gcd(p,D) = 1`. Take a field element `b` with `b + b^p = 0`
+and `b ≠ b^p`. These conditions form [`signedOrbit`](Lean/IPRADerivations/Algebra/FiniteFields/Words/UnitPowerInputs.lean).
+Let `N = φ(D)` and `y_s = z^label(s)`. The
+[vector of these powers](Lean/IPRADerivations/Algebra/FiniteFields/Words/UnitPowerVector.lean) has `N` distinct entries
+because the reduced residue labels are distinct and below `D`.
+
+For any representative cost term and parameter, use one leader `t`
+of each cycle of multiplication by `p²`. The [polynomial test](Lean/IPRADerivations/Algebra/FiniteFields/Words/UnitPowerTest.lean)
+requires `A(y_t) + b C(y_t) = 0` at every leader. For each site `s`,
+[even and odd steps](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/UnitOrbitSigns.lean) transport these zeros to
+`A(y_s) + b C(y_s) = 0` and `A(y_s) + b^p C(y_s) = 0`. The two
+steps may start at different leaders. Distinctness of the conjugates
+gives `A(y_s) = C(y_s) = 0` for every site.
+
+At width `N`, suppose both base-`p` words satisfy `A,C < p^N`.
+Applying the [root bound](Lean/IPRADerivations/Algebra/FiniteFields/WordRootBound.lean) to each word gives
+[`zero_of_test`](Lean/IPRADerivations/Algebra/FiniteFields/Words/UnitPowerSeparation.lean), namely `A = 0` and `C = 0`.
+This polynomial criterion uses no dimension identity.
+
+For prime `p` with `p ∤ D`, assume `2^j ∣ D`, `2^j ∤ p + 1` and
+`X² + δ` rootless modulo `p`. Theorem `opposite_orbit` chooses
+the field of degree `d = ord_D(−p)`, a root of order `D` and a
+square root of `−δ`. It also proves `d · cycleCount = 2φ(D)`.
+Using the criterion for a matrix requires a separate calculation
+identifying its rows with these polynomial evaluations.
 
 #### Counting marked sites by orbit
 

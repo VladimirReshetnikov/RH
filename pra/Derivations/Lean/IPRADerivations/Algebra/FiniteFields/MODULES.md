@@ -45,6 +45,14 @@ Back to the [proof guide](README.md).
 | [`Binomial`](Words/Binomial.lean) | `shift_power` derives (1+x)^p = 1+x^p by evaluating the binomial expansion at row p. |
 | [`FrobeniusAdd`](Words/FrobeniusAdd.lean) | `frobenius_add` proves that the p-power map preserves addition for arbitrary field words. |
 | [`FrobeniusProduct`](Words/FrobeniusProduct.lean) | `frobenius_product` proves F(x)^p = F(x^p) for the complete product of linear factors. |
+| [`SignedFrobenius`](Words/SignedFrobenius.lean) | For z of order D and b + b^p = 0, `frobenius_pair_even` and `frobenius_pair_odd` compute the k-th Frobenius iterate of (z^u,b). Its exponent is u p^k modulo D and its second coordinate alternates between b and b^p. |
+| [`SignedEvaluation`](Words/SignedEvaluation.lean) | Theorems `signed_zero_even` and `signed_zero_odd` transport vanishing of A(z^u) + b C(z^u) to the two parities of the Frobenius orbit, for any coefficient width. |
+| [`SignedSeparation`](Words/SignedSeparation.lean) | Given two distinct field elements b and t, `signed_zero_parts` deduces A(y) = C(y) = 0 from vanishing of A(y) + b C(y) and A(y) + t C(y) by cancellation. |
+| [`InertPairEvaluation`](Words/InertPairEvaluation.lean) | If b² = −δ and X² + δ has no root in the prime field, `inert_distinct` gives b ≠ b^p. Then `inert_zero_parts` separates the two evaluations at b and b^p. |
+| [`UnitPowerVector`](Words/UnitPowerVector.lean) | For z of order D, `entry_point` reads the power of z at each reduced residue label. Theorem `entry_distinct` separates the entries by their exponents below D. |
+| [`UnitPowerInputs`](Words/UnitPowerInputs.lean) | The predicate `signedOrbit` records the field, order, coprimality and two distinct conjugates. Under the dyadic and inert hypotheses, `opposite_orbit` supplies these inputs and the separate dimension identity in degree ord_D(−p). |
+| [`UnitPowerTest`](Words/UnitPowerTest.lean) | From one zero signed value per p² cycle, `two_values` gives both conjugate evaluations at each reduced residue power. Then `two_scans` gives vanishing of the two polynomial scans separately. |
+| [`UnitPowerSeparation`](Words/UnitPowerSeparation.lean) | For words A,C below p^φ(D), `zero_of_test` gives A = C = 0 from the signed orbit test at width φ(D). The proof applies the finite field root bound twice to the same list of distinct powers. |
 | [`Separation`](Words/Separation.lean) | Compute the inverse D of one minus a field word A distinct from one, and prove D = 1 + A D for the geometric sum. |
 | [`ScalarAction`](Words/ScalarAction.lean) | Read a sum and a product with a scalar digit by digit. |
 | [`CompanionImageCount`](Words/CompanionImageCount.lean) | In a valid field presentation of size `q = p^d`, `companion_image_count` gives `[b choose k]_q` distinct images from `k` companion copies when there are `q^b` intertwiners from one copy. |
@@ -163,6 +171,11 @@ Back to the [proof guide](README.md).
 | [`ConjugateSquare`](ConjugateSquare.lean) | Frobenius sends a nonscalar with scalar square to its additive inverse. |
 | [`EvenScalarSquare`](EvenScalarSquare.lean) | In an even degree extension of an odd prime field, `scalar_square_pair` computes b and t with b² = x and bt = 1 for any nonzero scalar x. |
 | [`InertScalarSquare`](InertScalarSquare.lean) | If X² + δ has no root modulo the odd prime p, `inert_square_pair` gives a square root b of −δ, its inverse and b + b^p = 0 in any even degree word field. |
+| [`WordSyntheticQuotient`](WordSyntheticQuotient.lean) | Evaluate words of radix r by a Horner scan. For a word of length L + 1, `quotient_at` reads digit i of the synthetic quotient as the first L − i steps at the division point. Quotient digits use radix p^d. |
+| [`WordSyntheticDivision`](WordSyntheticDivision.lean) | The identity `balance` compares scans at x and y. When both points are roots and y ≠ x, `quotient_root` proves that y is a root of the quotient by X − x. |
+| [`WordSyntheticRecovery`](WordSyntheticRecovery.lean) | For a bounded word, `recover_zero` uses a zero quotient and vanishing at the division point to recover the zero word from consecutive Horner values. |
+| [`WordRootRows`](WordRootRows.lean) | The predicate `points` records a bounded list of distinct field elements. Theorem `quotient_roots` preserves the first L roots after synthetic division at the last of L + 1 points. |
+| [`WordRootBound`](WordRootBound.lean) | For 1 ≤ r ≤ p^d, `zero_of_word_roots` proves that a word below r^N vanishing at N distinct field points is zero. Theorem `zero_of_roots` takes r = p, with no condition N ≤ d. |
 | [`ConjugateNorm`](ConjugateNorm.lean) | Multiply a sum by its conjugate to evaluate the norm. |
 | [`QuadraticNorm`](QuadraticNorm.lean) | Compute the generator norm from its two base-p digits. |
 | [`QuadraticNormOrder`](QuadraticNormOrder.lean) | Prove that the norm has order p − 1 for an arbitrary defining constant. |

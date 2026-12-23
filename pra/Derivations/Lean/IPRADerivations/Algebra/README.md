@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **2,180 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
+This directory contains **2,193 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
 
 ## Main themes
 
@@ -166,6 +166,24 @@ Use [the standard instances](FiniteSeries/StandardMonic.lean) to
 [compute the two roots](FiniteSeries/StandardOppositeRoot.lean)
 without an auxiliary matrix.
 
+[Track Frobenius on a pair](FiniteFields/Words/SignedFrobenius.lean)
+and [transport a zero of A(y) + b C(y)](FiniteFields/Words/SignedEvaluation.lean).
+[Separate the two polynomial values](FiniteFields/Words/SignedSeparation.lean)
+using [distinct conjugates of a quadratic root](FiniteFields/Words/InertPairEvaluation.lean).
+
+[Form the synthetic quotient](FiniteFields/WordSyntheticQuotient.lean)
+and [apply the division identity](FiniteFields/WordSyntheticDivision.lean)
+to [retain the other roots](FiniteFields/WordRootRows.lean).
+[Recover the input word](FiniteFields/WordSyntheticRecovery.lean)
+to prove the [finite field root bound](FiniteFields/WordRootBound.lean)
+for any coefficient width.
+
+Use the [signed orbit hypotheses](FiniteFields/Words/UnitPowerInputs.lean)
+and the [distinct powers of a root of unity](FiniteFields/Words/UnitPowerVector.lean).
+[One signed zero per cycle](FiniteFields/Words/UnitPowerTest.lean)
+[forces both coefficient words to vanish](FiniteFields/Words/UnitPowerSeparation.lean)
+at width `φ(D)` when the words are below `p^φ(D)`.
+
 [Interchange row and column sums of residue vectors](FiniteAlgebra/ResidueVectorFubini.lean)
 at any positive modulus.
 
@@ -176,4 +194,4 @@ to [transfer a table of responses](FiniteFields/Words/FieldResponseTransfer.lean
 
 ## Catalog
 
-- [`MODULES.md`](MODULES.md) — 238-module catalog linking each Lean file to its source packet and proved theorems.
+- [`MODULES.md`](MODULES.md) — 251-module catalog linking each Lean file to its source packet and proved theorems.
