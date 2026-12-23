@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,782 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,785 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -738,6 +738,16 @@ allows the slot cost, a denominator at every site and the residual
 on the marked sites.
 
 See [the hypotheses and estimate](../../../../../GRH-CLAIMS.md#the-plain-price-and-the-supported-threshold).
+
+## Zero charges at an unmarked stage
+
+For zero marks throughout the domain, [all sparse charges vanish](TerminalNullSiteUnmarkedCharge.lean)
+on bounded fillings. This holds for [either branch](TerminalNullPrimeStageUnmarked.lean).
+With exact counts, a fitting word and the theta comparison,
+[`unmarked_comparison`](TerminalNullPrimeStageUnmarkedProduct.lean)
+retains just the slot cost and the multiplier valuation.
+
+See [the hypotheses and estimate](../../../../../GRH-CLAIMS.md#zero-charges-at-an-unmarked-stage).
 
 ## Module groups (by filename prefix)
 

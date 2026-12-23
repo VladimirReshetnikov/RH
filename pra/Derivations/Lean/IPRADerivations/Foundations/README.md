@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **602 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **603 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Distance between natural terms
 
@@ -113,6 +113,10 @@ permutation of a nonempty family to equate the sums of a function
 of the two tables' entries. When the function vanishes at zero,
 [`balanced_shift`](PermutationIncidenceWeights.lean) also permits a
 weight `H − (W[s]+G)` if `W` is constant on the union of the supports.
+
+If a table is constant on the permutation domain,
+[`constant_exchange`](PermutationConstantExchange.lean) gives an
+exchange of the table with itself for the whole family.
 
 ## Counting earlier occurrences
 
@@ -371,7 +375,7 @@ induction step needs the bound `i < N`, use `ipra_binduct_upto N` and
 
 ## Catalog and ledgers
 
-- [`MODULES.md`](MODULES.md) — detailed module catalog (396 entries).
+- [`MODULES.md`](MODULES.md) — detailed module catalog (397 entries).
 - [`FIBER-CLAIMS.md`](../../../FIBER-CLAIMS.md) — claim-by-claim audit for the FIBER packet.
 - [`FINITE-DEMAND-CLAIMS.md`](../../../FINITE-DEMAND-CLAIMS.md) — claim-by-claim audit for the finite-demand packet.
 - [Prefix rules](SequencePrefixRules.lean) collect what every use of agreement through an index needs: it is reflexive, symmetric, transitive and monotone in the index; the two forms with a strict bound; a sequence computed at two lengths.

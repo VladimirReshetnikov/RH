@@ -3572,6 +3572,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/HarmonicSums/Elementary/ScaledOppositeWeights`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/ScaledOppositeWeights.lean) | `scaled_zero_allowance` bounds the exceptional column after multiplication by `p L`. `layer_bounds` supplies the two size inequalities from bounds on the prime, period, rank and cutoff. |
 | [`GRH/Completion/TerminalNullPrimeStagePlainPrice`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStagePlainPrice.lean) | `plain_price` bounds the stage price with zero row cost and zero multiplier valuation. Only the ramified branch requires the two exceptional column size inequalities. |
 | [`GRH/Completion/TerminalNullPrimeStageSupportedThreshold`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageSupportedThreshold.lean) | On a valid inert stage with short support and early coverage, `supported_threshold` gives a common lower bound after the slot cost, the denominator at every site and the residual for the marked sites. |
+| [`Foundations/PermutationConstantExchange`](Lean/IPRADerivations/Foundations/PermutationConstantExchange.lean) | `constant_exchange` makes every permutation in the family exchange a table with itself when the entries on the common domain are constant. |
+| [`GRH/Completion/TerminalNullSiteUnmarkedCharge`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSiteUnmarkedCharge.lean) | `unmarked_total` gives zero total sparse charge for bounded columns and zero marks on every site. Labels may repeat and the height histogram is arbitrary. |
+| [`GRH/Completion/TerminalNullPrimeStageUnmarked`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageUnmarked.lean) | `unmarked_charge` gives zero charge on both branches of a valid prime stage with zero marks and a bounded filling. |
+| [`GRH/Completion/TerminalNullPrimeStageUnmarkedProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageUnmarkedProduct.lean) | Under the theta comparison, `unmarked_comparison` gives a valuation bound for any rational multiplier times a changed entry. It retains the slot cost and has zero filling charge. |
 | [`GRH/Completion/TerminalNullChoicePrices`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoicePrices.lean) | Encode one pairing and h coordinate tests as a price list and compute its weight. |
 | [`GRH/Completion/TerminalNullChoiceTotal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceTotal.lean) | Show the scaled price blocks total the required deduction, including the unramified price case. |
 | [`GRH/Completion/TerminalNullChoiceCover`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceCover.lean) | Force a strict pairing or coordinate test on any underpaid edge once exempt edges have their ordinary charge. |
@@ -13195,6 +13199,27 @@ p Y = 2 N! (2U X R),
 where `C` counts the nonzero entries of the restricted table.
 Then `commonThreshold(L,H,Y) ≤ lower(slotCost + Q u,E)`.
 Each of the `Q` sites contributes the same denominator exponent.
+
+#### Zero charges at an unmarked stage
+
+Suppose the mark table is zero on all `Q` sites. A
+[constant table](Lean/IPRADerivations/Foundations/PermutationConstantExchange.lean) is exchanged with itself by
+every permutation of those sites. For a nonempty family of routes,
+[`unmarked_total`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSiteUnmarkedCharge.lean) gives zero sparse charge for any
+bounded filling. Repetitions of row labels are allowed.
+
+A [valid prime stage](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageUnmarked.lean) provides such routes on either
+branch. In a generated model, assume the filling width is at most
+the rank, the columns satisfy their bounds, and the histogram agrees
+with the stage counts up to the rank. For a fitting word in range
+and the theta comparison at that width, [`unmarked_comparison`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageUnmarkedProduct.lean)
+gives the following valuation bound whenever the product is nonzero.
+
+```
+vₚ(c · changedEntry) ≥ vₚ(c) + lower(slotCost,0).
+```
+
+The multiplier `c` can be any rational code, including the identity.
 
 #### One coordinate at one precision
 
