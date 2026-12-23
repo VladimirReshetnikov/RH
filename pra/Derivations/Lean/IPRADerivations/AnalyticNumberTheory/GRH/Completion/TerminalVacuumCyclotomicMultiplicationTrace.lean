@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumCyclotomicMatrixResidual
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumCyclotomicEmbeddingTrace
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianRationalTraceTransfer
-import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.SlackRemoval.GaussianRationalSlackRemoval
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.SlackRemoval.GaussianCanonicalEquality
 
 /-! The trace of the stored rational multiplication matrix is the
 exact coefficient fold of signed cyclotomic Ramanujan traces. -/
@@ -19,9 +19,8 @@ open GaussianPolynomialMonicCompanion (rowShape)
 open GaussianRationalDistanceOrder (distance_symmetric distance_triangle_same)
 open GaussianRationalFiniteSum (sum_canonical)
 open GaussianRationalMatrixTrace (trace)
-open GaussianRationalMetric (distanceBounded qsub qsub_canonical)
-open GaussianRationalSlackRemoval (precision slack slack_removal_at)
-open GaussianTranslatedNonconstant (recode_eq)
+open GaussianRationalMetric (distanceBounded qsub)
+open GaussianRationalSlackRemoval (precision)
 open TerminalVacuumCyclotomicEmbeddingTrace (coefficients degree)
 open TerminalVacuumCyclotomicHornerTrace (exactTrace)
 open TerminalVacuumCyclotomicMatrixResidual (diagonal multiplication residualCap)
@@ -76,18 +75,8 @@ theorem exact_trace (k G : PTm n) (shape : Γ ⊢[PRAAx] rowShape G (phi (succ k
   let t := precision D zero one C
   let p := observation G P t
   have near : Γ ⊢[PRAAx] distanceBounded U V C (unit t) := observed k G p t shape (le_refl _)
-  have guard : Γ ⊢[PRAAx] slack D zero one C t :=
-    GaussianRationalReciprocal.bound_congr (.eqRefl _) (by ipra_ring)
-      (show Γ ⊢[PRAAx] pw two t ≐ one*pw two t from (one_mul _).eqSymm) near
-  have vanish := slack_removal_at D zero one C (le_refl _) guard
-  have norm := GaussianRationalMetric.bounded_zero_norm D (GaussianRationalL1.rawGaussian D)
-    (GaussianRationalL1.rawDen D) one (GaussianRationalL1.raw_den_positive D) (le_refl _)
-    (GaussianRationalL1.raw_represents D) vanish
-  have diff := GaussianRationalFiniteRoots.canonical_zero_of_norm_zero D (qsub_canonical U V) norm
-  have same := (GaussianRationalValueEquality.recode_eq_iff_difference_zero U V).iffMpr diff
-  have uCanonical : Γ ⊢[PRAAx] GaussianRationalHorner.canonical U := sum_canonical _ _ _
-  have vCanonical : Γ ⊢[PRAAx] GaussianRationalHorner.canonical V := sum_canonical _ _ _
-  exact (recode_eq U uCanonical).eqSymm.eqTrans (same.eqTrans (recode_eq V vCanonical))
+  exact SpreadNeighborTraceReduction.remove (x := U) (y := V) (c := C)
+    (sum_canonical _ _ _) (sum_canonical _ _ _) near
 
 #print axioms observed
 #print axioms exact_trace

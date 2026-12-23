@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.CoefficientTrace
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumCyclotomicCompactTrace
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumCyclotomicComputedProduct
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumCyclotomicPrimitiveNodes
@@ -18,11 +19,10 @@ open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianBalancedRadiusSyntax (coefficient subst_coefficient)
 open GaussianCoefficientNameBounds (unit unit_positive subst_unit)
 open GaussianRationalDistanceOrder (distance_congr)
-open GaussianRationalFiniteSum (sum multiplyBody)
-open GaussianRationalFubini (row column rowFirst columnFirst row_entry column_entry)
+open GaussianRationalFiniteSum (sum)
+open GaussianRationalFubini (row column rowFirst columnFirst)
 open GaussianRationalHorner (evaluate qmul)
-open GaussianRationalMetric (distanceBounded qsub)
-open GaussianRationalNaturalScale (naturalPoint subst_naturalPoint)
+open GaussianRationalMetric (distanceBounded)
 open GaussianRationalRoundedPower (distance_mul_left_one)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianUniformFiniteSumBound (summandsBounded subst_summandsBounded summand_bound_at)
@@ -30,7 +30,6 @@ open ReducedResidues (label subst_label)
 open TerminalVacuumCyclotomicPrimitiveNodes (nodes subst_nodes generator_at)
 open TerminalVacuumCyclotomicEvaluation (coeffBody coefficient_at evaluate_distance)
 open TerminalVacuumCyclotomicCompactTrace (powerTrace subst_powerTrace compactTerm subst_compactTerm compact_at)
-open TerminalVacuumRamanujanTrace (part subst_part)
 open TerminalVacuumRamanujanSchedule (phase subst_phase)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -39,11 +38,6 @@ def data (C N p P : PTm n) := pairT (pairT C N) (pairT p P)
 def hornerTerm (C p P i : PTm n) := evaluate C (entry (nodes p P) i)
 def hornerBody : PTm 2 := hornerTerm (fstT (var 1)) (fstT (sndT (var 1))) (sndT (sndT (var 1))) (var 0)
 def sampled (C p P : PTm n) := sum hornerBody (phi P) (pairT C (pairT p P))
-def arithmetic (P i : PTm n) := qsub (naturalPoint (part true P i)) (naturalPoint (part false P i))
-def exactTerm (C N P i : PTm n) := qmul (coefficient C N i) (arithmetic P i)
-def exactBody : PTm 2 := exactTerm (fstT (var 1)) (fstT (sndT (var 1))) (sndT (sndT (var 1))) (var 0)
-def exactTrace (C N P : PTm n) := sum exactBody (succ N) (pairT C (pairT N P))
-
 def matrixTerm (C N p P r i : PTm n) := qmul (coefficient C N i) (compactTerm p P i r)
 def matrix : PTm 3 :=
   let left := fstT (var 2)
@@ -52,8 +46,6 @@ def matrix : PTm 3 :=
 
 ipra_subst data
 ipra_subst hornerTerm [GaussianRationalHorner.subst_evaluate,subst_entry,subst_nodes]
-ipra_subst arithmetic [GaussianRationalMetric.subst_qsub,subst_naturalPoint,subst_part]
-ipra_subst exactTerm [GaussianRationalHorner.subst_qmul,subst_coefficient,subst_arithmetic]
 ipra_subst matrixTerm [GaussianRationalHorner.subst_qmul,subst_coefficient,subst_compactTerm]
 
 theorem horner_at (C p P r : PTm n) :
@@ -64,15 +56,6 @@ theorem horner_at (C p P r : PTm n) :
   ipra_congr (hornerTerm (var 0) (var 1) (var 2) (var 3) : PTm 4)
     with [fst_pair _ _,(congrFst inner).eqTrans (fst_pair p P),(congrSnd inner).eqTrans (snd_pair p P),.eqRefl r]
     using [subst_hornerTerm]
-
-private theorem exact_at (C N P i : PTm n) :
-    Γ ⊢[PRAAx] inst2 exactBody i (pairT C (pairT N P)) ≐ exactTerm C N P i := by
-  simp only [exactBody,inst2,subst_exactTerm,subst_fstT,subst_sndT,Syn.subst_var,
-    Matrix.cons_val_zero,Matrix.cons_val_one]
-  have inner := snd_pair (Γ := Γ) C (pairT N P)
-  ipra_congr (exactTerm (var 0) (var 1) (var 2) (var 3) : PTm 4)
-    with [fst_pair _ _,(congrFst inner).eqTrans (fst_pair N P),(congrSnd inner).eqTrans (snd_pair N P),.eqRefl i]
-    using [subst_exactTerm]
 
 private theorem matrix_at (C N p P r i : PTm n) :
     Γ ⊢[PRAAx] inst3 matrix r i (data C N p P) ≐ matrixTerm C N p P r i := by
@@ -133,7 +116,7 @@ theorem coefficient_trace (C N p P A t : PTm n) (hP : Γ ⊢[PRAAx] le one P)
   have err := distance_congr power.eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _) signedTrace
   have weight := GaussianRationalReciprocal.bound_congr (coefficient_at C' N' i) (.eqRefl _) (.eqRefl _)
     (summand_bound_at coeffBody (succ N') (pairT C' N') A' one i caps hi)
-  exact distance_congr read.eqSymm (exact_at C' N' P' i).eqSymm (Common.mul_one_right A') (.eqRefl _)
+  exact distance_congr read.eqSymm (exact_term_at C' N' P' i).eqSymm (Common.mul_one_right A') (.eqRefl _)
     (distance_mul_left_one (unit_positive t') weight err)
 
 /-- The original Horner sum over the stored primitive nodes is cofinally

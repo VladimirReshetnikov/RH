@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalDifference
 import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.RootOffset
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumCyclotomicCompactTrace
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassUnitSieve
@@ -15,22 +16,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborCyclotomic
 open_ipra
 open LeanProofs.IPRA.Analysis
 
-open LeanProofs.IPRA.DiophantineNumberTheory.Coprime
-open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (muP muN)
-open LeanProofs.IPRA.AnalyticNumberTheory.ConvolutionSigned (convolution weight productLaw)
-open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
-open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val isP)
-open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
-open TerminalVacuumRamanujanCycle (amount subst_amount)
-open SourceCoefficientReductionSignedScalar (signed signed_congr signed_congr_parts signed_mul subst_signed)
-
-variable {n : ℕ} {Γ : List (Fm PTm n)} {a b m p q k y d e : PTm n}
-
-open SpreadNeighborCoefficientCount (natural_signed)
-open SourceCoefficientReductionSignedScalar (signed_neg signed_add)
-open GaussianRationalMetric (distanceBounded qsub)
-open GaussianRationalNaturalScale (naturalPoint)
-open GaussianRationalSyntheticDivision (qsub_congr qadd_congr)
+open GaussianRationalMetric (distanceBounded)
 open TerminalVacuumRamanujanTrace (observed_at)
 open TerminalVacuumRamanujanSchedule (phase)
 open TerminalVacuumCyclotomicCompactTrace (powerTrace power_trace_eq)
@@ -39,12 +25,7 @@ open GaussianRationalDistanceOrder (distance_congr)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
 
-theorem signed_difference (a b : PTm n) :
-    Γ ⊢[PRAAx] qsub (naturalPoint a) (naturalPoint b) ≐ signed a b := by
-  refine (qsub_congr (natural_signed _) (natural_signed _)).eqTrans ?_
-  unfold qsub
-  exact (qadd_congr (.eqRefl _) (signed_neg _ _)).eqTrans ((signed_add _ _ _ _).eqTrans
-     (signed_congr (by ipra_ring)))
+variable {n : ℕ} {Γ : List (Fm PTm n)} {p q : PTm n}
 
 theorem sampled_power (p k t : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     (late : Γ ⊢[PRAAx] le (phase q t) p) :

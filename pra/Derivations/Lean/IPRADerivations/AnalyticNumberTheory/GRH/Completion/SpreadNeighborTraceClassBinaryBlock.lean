@@ -1,4 +1,4 @@
-import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalMultiples
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalDifference
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassNativeDimension
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborOrdinaryBlock
 
@@ -14,28 +14,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborCoefficientCoun
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianNaturalMultiples (signed_natural)
-
-open GaussianRationalHorner (qmul subst_qmul)
-open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open SourceCoefficientReductionSignedScalar (signed)
-open SpreadNeighborSeries.Family.Regular (Structure forms targets)
-open SpreadNeighborSquareShell (trace subst_trace value subst_value shell subst_shell)
-open SpreadNeighborTraceFamily (Family)
-open SpreadNeighborRankWeights (Program)
-open SpreadMatrixTrace (same subst_same)
-open SpreadNeighborObservation
-open SpreadNeighborObservation.Basis (traces functional traceMatrix subst_traceMatrix traceTargets)
-variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-open GaussianRationalNaturalScale (naturalPoint)
-open SourceCoefficientReductionSignedScalar (signed_canonical)
-open SpreadNeighborIntegral (integral integer subst_integer)
+open SourceCoefficientReductionSignedScalar (signed signed_canonical)
+open SpreadNeighborIntegral (integral subst_integer)
 open SpreadNeighborOrdinaryBlock (block subst_block block_at blockValue)
 
-theorem natural_signed (p : PTm n) : Γ ⊢[PRAAx] naturalPoint p ≐ signed p zero :=
-  (signed_natural p).eqSymm
+variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem block_cell (i j : PTm n) (hi : Γ ⊢[PRAAx] lt i two) (hj : Γ ⊢[PRAAx] lt j two) :
     Γ ⊢[PRAAx] cell block i j ≐ signed (blockValue i j) zero :=

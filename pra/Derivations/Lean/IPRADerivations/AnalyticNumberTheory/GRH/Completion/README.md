@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,798 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,797 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -591,6 +591,13 @@ The [metric calculation](SpreadNeighborTraceClassReductionMeasure.lean)
 uses [integrality of the power matrix](../../../Analysis/Polynomials/SpecialPolynomials/Cyclotomic/PowerReductionIntegral.lean).
 The [generator estimate](SpreadNeighborTraceClassReductionEstimate.lean)
 uses the [companion recurrence](../../../Analysis/Polynomials/SpecialPolynomials/Cyclotomic/PowerReduction.lean).
+
+## From the shifted estimate to the trace product
+
+The [exact shifted trace](SpreadNeighborTraceClassReductionTrace.lean)
+uses a [canonical equality test](../../../Analysis/RationalArithmetic/OrderBounds/SlackRemoval/GaussianCanonicalEquality.lean).
+The [matrix product](SpreadNeighborTraceClassReductionProduct.lean)
+uses the [arithmetic reconstruction](../../ArithmeticFunctions/Ramanujan/ReductionReadout.lean).
 
 ## Column counts and directed fees
 

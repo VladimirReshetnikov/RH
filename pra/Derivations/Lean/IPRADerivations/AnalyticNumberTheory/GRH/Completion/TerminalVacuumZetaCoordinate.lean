@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.CoordinateNumerator
 import IPRADerivations.Analysis.FiniteOperations.FiniteSums.GaussianUniformFiniteSumBound
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumRamanujanUnit
 
@@ -18,30 +19,17 @@ open GaussianDominantPairAlgebra (radiusPoint radius_bounded)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalFiniteSum (sum)
 open GaussianRationalHorner (qmul)
-open GaussianRationalMetric (distanceBounded qsub qnegative)
+open GaussianRationalMetric (distanceBounded qnegative)
 open GaussianRationalSyntheticDivision (qmul_congr)
-open GaussianRationalNaturalScale (naturalPoint)
 open GaussianRationalReciprocal (bounded_negative)
 open GaussianRationalRoundedPower (distance_mul_left distance_mul_left_one)
 open GaussianUniformFiniteSumBound (summandsBounded subst_summandsBounded summand_bound_at)
 open TerminalVacuumRamanujanMobius (trace)
 open TerminalVacuumRamanujanSchedule (phase)
-open TerminalVacuumRamanujanTrace (part)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def exponent (P k i : PTm n) := monus (i+P) k
-
-def data (P k x : PTm n) := pairT (pairT P k) x
-
-def arithmetic (P k i : PTm n) :=
-  qsub (naturalPoint (part true P (exponent P k i))) (naturalPoint (part false P (exponent P k i)))
-
 def sampled (P a k i t : PTm n) := trace (phase P t) P (a*exponent P k i)
-
-def exactBody (f : PTm 2) : PTm 2 :=
-  qmul (inst2 f (var 0) (sndT (var 1)))
-    (arithmetic (fstT (fstT (var 1))) (sndT (fstT (var 1))) (var 0))
 
 def sampledBody (f : PTm 2) : PTm 2 :=
   let x := fstT (var 1)
@@ -49,8 +37,6 @@ def sampledBody (f : PTm 2) : PTm 2 :=
   let k := sndT (fstT x)
   let p := sndT (var 1)
   qmul (inst2 f (var 0) (sndT x)) (sampled P (fstT p) k (var 0) (sndT p))
-
-def numerator (f : PTm 2) (P k N x : PTm n) := sum (exactBody f) N (data P k x)
 
 def observedNumeratorAtUnit (f : PTm 2) (P a k N x t : PTm n) :=
   sum (sampledBody f) N (pairT (data P k x) (pairT a t))
@@ -67,22 +53,8 @@ def observedCoordinateAtUnit (f : PTm 2) (P a k N x t : PTm n) :=
 def observedCoordinate (f : PTm 2) (P k N x t : PTm n) :=
   qmul (qnegative (radiusPoint one P)) (observedNumerator f P k N x t)
 
-ipra_subst exponent
-ipra_subst data
-ipra_subst arithmetic [subst_exponent,TerminalVacuumRamanujanTrace.subst_part]
 ipra_subst trace [TerminalVacuumRamanujanMobius.subst_data,GaussianRationalFiniteSum.subst_sum]
 ipra_subst sampled [subst_trace,subst_exponent,TerminalVacuumRamanujanSchedule.subst_phase]
-
-/-- Adding one period converts the exponent of the conjugated power
-into a nonnegative exponent before evaluating its trace. -/
-theorem exponent_read (P k i : PTm n) (hk : Γ ⊢[PRAAx] le k P) :
-    Γ ⊢[PRAAx] exponent P k i+k ≐ i+P :=
-  (add_comm _ _).eqTrans (eq_add_of_le (le_trans hk (le_add_left _ _))).eqSymm
-
-private theorem exact_at (f : PTm 2) (P k x i : PTm n) :
-    Γ ⊢[PRAAx] inst2 (exactBody f) i (data P k x) ≐ qmul (inst2 f i x) (arithmetic P k i) := by
-  ipra_eval [exactBody,data,subst_arithmetic]
-  exact qmul_congr (congrInst2 f (.eqRefl i) (snd_pair (pairT P k) x)) (.eqRefl _)
 
 private theorem sampled_at (f : PTm 2) (P a k x i t : PTm n) :
     Γ ⊢[PRAAx] inst2 (sampledBody f) i (pairT (data P k x) (pairT a t)) ≐
@@ -108,7 +80,7 @@ theorem numerator_distance_at_unit (f : PTm 2) (P a k N x A t : PTm n)
       (arithmetic (S P) (S k) i) one (unit (S t)) :=
     TerminalVacuumRamanujanUnit.observed_at_unit (S P) (S a) (exponent (S P) (S k) i) (S t) hP shifted.wk
   exact distance_congr (sampled_at f (S P) (S a) (S k) (S x) i (S t)).eqSymm
-    (exact_at f (S P) (S k) (S x) i).eqSymm (Common.mul_one_right (S A)) (.eqRefl _)
+    (exact_body_at f (S P) (S k) (S x) i).eqSymm (Common.mul_one_right (S A)) (.eqRefl _)
     (distance_mul_left_one (unit_positive (S t)) weight traceError)
 
 private theorem canonical_unit (P : PTm n) (hP : Γ ⊢[PRAAx] le one P) :

@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.PowerTrace
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassReductionEstimate
 
 /-! Shift the reduced polynomial by any nonnegative exponent. On each primitive node
@@ -12,57 +13,27 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_congr)
-open GaussianRationalHorner (qadd qmul qzero canonical evaluate)
-open GaussianPolynomialMonicCompanion (rowShape values values_length monicValues)
-open GaussianMonicCyclicBasis (orbit subst_orbit orbit_basis orbit_zero orbit_succ basis)
-open GaussianPolynomialMultiplicationMatrix (slot slot_range slot_pred)
-open GaussianRationalFiberVandermonde (table subst_table table_lookup delta)
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianBalancedRadiusSyntax (coefficient)
-open RationalMonicVandermondeResidual (coefficientRows subst_coefficientRows)
-open RationalGaussianEmbedding (embed scalarZero subst_embed subst_scalarZero)
-open CyclotomicProgramTable (cyclotomicRow cyclotomicDegree subst_cyclotomicRow)
-open CenteredGeometricPrimeModelGuard (totient_positive)
-
-variable {n : ℕ} {Γ : List (Fm PTm n)} {q i j k r : PTm n}
-
-open GaussianMonicCyclicBasis (unitRows unit_shape subst_unitRows)
-open GaussianRationalSyntheticDivision (qone qone_canonical qmul_congr)
-open GaussianRationalMonicReduction (constant constant_length constant_evaluation subst_constant
-  singleton_lookup singleton_length)
-open GaussianTranslatedNonconstant (recode_eq)
-open GaussianRationalLagrangeCardinals (delta_equal delta_unequal)
-open GaussianRationalPolynomialBuffers (pad_leading pad_tail)
-open GaussianPolynomialMonicCompanion (subst_values)
-open GaussianRationalHorner (hornerF subst_evaluate)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same
-  distance_symmetric)
-open GaussianRationalMetric (distanceBounded bounded)
-open GaussianRationalReciprocal (power bound_congr)
+open GaussianRationalHorner (evaluate)
+open GaussianRationalDistanceOrder (distance_congr distance_triangle_same distance_symmetric)
+open GaussianRationalMetric (distanceBounded)
 open GaussianCoefficientNameBounds (unit unit_positive subst_unit)
-open GaussianPolynomialMultiplicationResidualBound (leadingRows approximate_stage_evaluation)
-open GaussianRationalVariableHornerBudget (denominator denominator_positive)
-open TerminalVacuumCyclotomicPowers (generator cap)
+open TerminalVacuumCyclotomicPowers (generator cap uniform_at)
 open TerminalVacuumCyclotomicResidualClock (clock)
-
-open ReducedResidues (label unit_label)
-open TerminalVacuumCyclotomicPrimitiveNodes (nodes generator_at)
-open TerminalVacuumCyclotomicHornerTrace (sampled hornerTerm horner_at exactTrace arithmetic)
-open TerminalVacuumCyclotomicCompactTrace (powerTrace compactTerm compact_at power_trace_eq)
+open ReducedResidues (unit_label)
+open TerminalVacuumCyclotomicPrimitiveNodes (generator_at)
+open TerminalVacuumCyclotomicHornerTrace (sampled hornerTerm horner_at)
+open TerminalVacuumCyclotomicCompactTrace (powerTrace compactTerm compact_at)
 open TerminalVacuumRamanujanMobius (subst_data)
-open TerminalVacuumCyclotomicPowers (uniform_at)
-open GaussianRationalRightPadding (pad pad_length evaluate_pad subst_pad)
+open GaussianRationalRightPadding (evaluate_pad)
 open GaussianRationalPowerAlgebra (qmul_commutative power_add)
 open GaussianRationalRoundedPower (distance_mul_left_one)
 
-def shifted (P j b : PTm n) := pad (powers P j) b
+variable {n : ℕ} {Γ : List (Fm PTm n)}
+
 def penalty (P j b : PTm n) := pw cap b * loss P j + one
 def precision (P j b t : PTm n) :=
   clock P t + TerminalVacuumCyclotomicPowers.clock (j+b) t
 
-ipra_subst shifted [subst_pad,subst_powers]
 ipra_subst penalty [pw,cap,PTm.subst_num,subst_loss]
 ipra_subst precision [TerminalVacuumCyclotomicNativeResidual.subst_clock,
   TerminalVacuumCyclotomicPowers.subst_clock]

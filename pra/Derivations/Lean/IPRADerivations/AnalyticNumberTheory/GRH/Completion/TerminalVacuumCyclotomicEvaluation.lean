@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.CoefficientTrace
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumCyclotomicPowers
 import IPRADerivations.Analysis.Polynomials.Elimination.Bivariate.Gaussian.GaussianBivariatePowerExpansion
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.QSumTactics
@@ -23,14 +24,11 @@ open GaussianRationalHorner (evaluate qmul)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalPowerExpansion (term_body_at)
 open GaussianRationalRoundedPower (distance_mul_left_one)
-open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianUniformFiniteSumBound (summandsBounded subst_summandsBounded summand_bound_at)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open TerminalVacuumCyclotomicPowers (generator subst_generator clock subst_clock)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-def coeffBody : PTm 2 := coefficient (fstT (var 1)) (sndT (var 1)) (var 0)
 
 def data (C N p P a : PTm n) := pairT (pairT C N) (pairT p (pairT P a))
 
@@ -46,14 +44,6 @@ def observed (C N p P a : PTm n) := sum body (succ N) (data C N p P a)
 ipra_subst data
 ipra_subst term [subst_coefficient,TerminalVacuumCyclotomicPowers.subst_observed]
 ipra_subst observed [GaussianRationalFiniteSum.subst_sum,subst_data]
-
-/-- Read the original coefficient used in a power-basis term. -/
-theorem coefficient_at (C N i : PTm n) :
-    Γ ⊢[PRAAx] inst2 coeffBody i (pairT C N) ≐ coefficient C N i := by
-  simp only [coeffBody,inst2,subst_coefficient,subst_fstT,subst_sndT,Syn.subst_var,
-    Matrix.cons_val_zero,Matrix.cons_val_one]
-  ipra_congr (coefficient (var 0) (var 1) (var 2) : PTm 3)
-    with [fst_pair C N,snd_pair C N,.eqRefl i] using [subst_coefficient]
 
 theorem body_at (C N p P a i : PTm n) :
     Γ ⊢[PRAAx] inst2 body i (data C N p P a) ≐ term C N p P a i := by

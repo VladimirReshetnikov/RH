@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumCyclotomicOrbitTrace
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumCyclotomicShiftedTrace
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.ShiftedTrace
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumZetaCoordinate
 
 /-! The original negative trace coordinate is computed from the
 rational companion orbit and agrees exactly with the native arithmetic
