@@ -56,6 +56,12 @@ Back to [finite algebras](README.md).
 | [`DivisionReduction`](Monic/DivisionReduction.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Reduce a monic relation and carry agreement through the bounded long-division loop. |
 | [`ProductReduction`](Monic/ProductReduction.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Reduce every coefficient of a packed product in a monic quotient at full width. |
 
+## Residue vectors
+
+| Module | Packet | Theorems |
+|---|---|---|
+| [`ResidueScalarIteration`](ResidueScalarIteration.lean) | Residue vectors | For a fixed right factor, `residue_iter_add` adds iteration lengths for any multiplication table. For `M ≥ 1` and `j ≤ i`, `residue_iter_scale_split` moves a scale at step `j` to the end of `i` steps. |
+
 ## Cyclic rational algebras
 
 | Module | Packet | Theorems |

@@ -115,6 +115,10 @@ assembles the results into vectors and iterates multiplication.
   [resulting layout](ResidueRowLayout.lean) preserves the order of
   the rows left behind.
 
+[Iterate right multiplication](ResidueScalarIteration.lean) by a fixed
+vector. The lengths add under composition, even for a nonassociative
+table. At positive modulus the iterates preserve addition and scaling.
+
 ## Rational representatives
 
 [ClearedCoordinates](ClearedCoordinates.lean) relates a rational vector

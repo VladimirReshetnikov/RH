@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **2,122 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
+This directory contains **2,123 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
 
 ## Main themes
 
@@ -72,6 +72,10 @@ For a field of square size, the [weighted image counts](FiniteFields/Words/Field
 satisfy an [integer sum identity](FiniteFields/Words/FieldImageTransfer.lean)
 at each packed matrix. A common power of `p` suffices across the covered rows.
 
+For a fixed multiplication table, [multiply repeatedly on the right](FiniteAlgebra/ResidueScalarIteration.lean)
+by one factor. At positive modulus a scalar applied partway through
+can be moved to the end.
+
 ## Catalog
 
-- [`MODULES.md`](MODULES.md) — 179-module catalog linking each Lean file to its source packet and proved theorems.
+- [`MODULES.md`](MODULES.md) — 180-module catalog linking each Lean file to its source packet and proved theorems.
