@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,772 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,777 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -704,6 +704,19 @@ After [separating the payments](TerminalNullReplayGradeDiscount.lean),
 and keeps only the frame expense.
 
 See [the hypotheses and estimate](../../../../../GRH-CLAIMS.md#sparse-tariffs-for-the-replayed-directions).
+
+## Summing the sparse charges over a filling
+
+[Read the sparse column prices](TerminalNullMinorBudgetSparsePrice.lean)
+at each site. With aligned selections, [`charge_sum`](TerminalNullSiteChargeSum.lean)
+sums the signed estimate over the recorded filling. The
+[canonical selectors](TerminalNullSiteHistogramCharge.lean) have
+distinct labels. For other bounded fillings, [a live word](TerminalNullSiteLiveUsable.lean)
+supplies the required distinctness. Invariance of the selection codes
+under `−p` gives [alignment on supported rows](TerminalNullSiteSupportedRows.lean)
+under the dyadic and power conditions.
+
+See [the hypotheses and estimate](../../../../../GRH-CLAIMS.md#summing-the-sparse-charges-over-a-filling).
 
 ## Module groups (by filename prefix)
 

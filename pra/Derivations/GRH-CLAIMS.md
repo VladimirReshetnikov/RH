@@ -3561,6 +3561,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullGradeBudgetSparsePair`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradeBudgetSparsePair.lean) | `sparse_item_bound` bounds the grade of an edge using the union of the endpoint selections. The two slots retain the actual row index. |
 | [`GRH/Completion/TerminalNullGradeBudgetRowAgreement`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradeBudgetRowAgreement.lean) | `sparse_fee_eq` recovers the exact neighboring charge under a nonempty family of exchanges with disjoint, agreeing row codes at the site. |
 | [`GRH/Completion/TerminalNullGradeBudgetDiagonalSize`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradeBudgetDiagonalSize.lean) | `diagonal_zero` gives size zero for an absent code. `diagonal_code` counts the active rows by the length of a selection with distinct labels in range. |
+| [`GRH/Completion/TerminalNullMinorBudgetSparsePrice`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorBudgetSparsePrice.lean) | `sparse_column_prices` gives the neighboring charge at every bounded height and row when the exchanged tables agree on the selection at a site. |
+| [`GRH/Completion/TerminalNullSiteChargeSum`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSiteChargeSum.lean) | `charge_sum` bounds the total sparse charge by the difference of two row totals on the same filling plus the residual from its exact height counts. |
+| [`GRH/Completion/TerminalNullSiteHistogramCharge`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSiteHistogramCharge.lean) | `selector_charge` proves the signed charge bound for the canonical histogram filling. The initial segment of labels in each column supplies distinctness. |
+| [`GRH/Completion/TerminalNullSiteLiveUsable`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSiteLiveUsable.lean) | `usable_of_live` combines the original table bounds with one surviving word to give usable columns at every site for any marks. |
+| [`GRH/Completion/TerminalNullSiteSupportedRows`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSiteSupportedRows.lean) | Given codes invariant under `−p`, the dyadic divisibility conditions and a power reaching `−1`, `supported_routes` gives coverage of the dyadic marks, exchange along odd gaps and aligned row selections. |
 | [`GRH/Completion/TerminalNullChoicePrices`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoicePrices.lean) | Encode one pairing and h coordinate tests as a price list and compute its weight. |
 | [`GRH/Completion/TerminalNullChoiceTotal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceTotal.lean) | Show the scaled price blocks total the required deduction, including the unramified price case. |
 | [`GRH/Completion/TerminalNullChoiceCover`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceCover.lean) | Force a strict pairing or coordinate test on any underpaid edge once exempt edges have their ordinary charge. |
@@ -13090,6 +13095,35 @@ For the [contracted pairing](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Compl
 `rowTariffs` and `contracted_grade` instantiates the flag with
 `pairFlag`. The row index still addresses both slots. Paying the two
 sparse charges leaves the frame expense.
+
+#### Summing the sparse charges over a filling
+
+Let a nonempty family of permutations exchange the site tables `M,U`.
+At each site `s`, supply a selection `Jₛ` of length `kₛ ≤ r`.
+The two entries are disjoint and any nonzero entry must encode that
+selection. Then [the sparse prices](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorBudgetSparsePrice.lean) agree with the
+neighboring charges on all bounded columns.
+
+Write `R(M)` and `R(U)` for the two marked row totals of a single
+filling `V`. With usable columns and exact height counts `K`, the
+[sum over the recorded sites](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSiteChargeSum.lean) satisfies
+
+```
+R(M) + charge(V) ≤ R(U) + tailTotal(M,K,r).
+```
+
+The [canonical selectors](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSiteHistogramCharge.lean) use the initial segment
+of labels in each column. For an arbitrary bounded filling, one
+[surviving word](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSiteLiveUsable.lean) gives the required distinctness.
+The comparison uses the recorded columns at each site independently.
+
+For `D ≥ 1`, take `gcd(p,D) = 1`, `q ≥ 1` dividing `D` and `e ≥ 1`
+with `q ∣ p^e+1`. Suppose `2^l ∣ D` and `2^l ∤ p+1` for some `l`.
+Start with a table of selection codes invariant under `−p` with
+`kₛ ≤ r`. After dyadic marking and restriction to even-power support,
+[`supported_routes`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSiteSupportedRows.lean) gives coverage of the dyadic
+marks in class one, exchange with the opposite table along the odd
+gaps and the required alignment.
 
 #### One coordinate at one precision
 
