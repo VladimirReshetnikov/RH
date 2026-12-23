@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **2,253 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
+This directory contains **2,263 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
 
 ## Main themes
 
@@ -324,6 +324,22 @@ to [map into an even degree tower](FiniteSeries/WordTowerTranslation.lean).
 The [curve twist](DividedPowers/TranslatedCurveTwist.lean) uses the
 quadratic extension of the parameter algebra.
 
+[Read a scalar inverse in coordinate zero](FiniteSeries/MonicScalarInverse.lean)
+of the monic algebra.
+
+[Compute the rational Fourier grid](FiniteSeries/WordTowerGrid.lean)
+from [a single jet comparison](DividedPowers/TranslatedGrid.lean).
+[Undo a common rescaling](DividedPowers/TranslatedRescale.lean) and
+[clear the resulting block comparison](FiniteSeries/ScaledBlockAgreement.lean).
+
+[Move a change of argument into the matrix](FiniteSeries/MatrixArgumentAction.lean)
+and [apply it to repeated Fourier rows](FiniteSeries/FourierArgumentAction.lean).
+[Combine the scalar with a unit](FiniteSeries/ScaledArgumentUnit.lean)
+to [read the original block](DividedPowers/TranslatedFourierBlock.lean).
+
+[Compute the theta correction from the first denominator row](DividedPowers/CurveThetaCalibration.lean)
+when the initial point is zero and the denominator has constant term one.
+
 [Interchange row and column sums of residue vectors](FiniteAlgebra/ResidueVectorFubini.lean)
 at any positive modulus.
 
@@ -334,4 +350,4 @@ to [transfer a table of responses](FiniteFields/Words/FieldResponseTransfer.lean
 
 ## Catalog
 
-- [`MODULES.md`](MODULES.md) — 311-module catalog linking each Lean file to its source packet and proved theorems.
+- [`MODULES.md`](MODULES.md) — 321-module catalog linking each Lean file to its source packet and proved theorems.

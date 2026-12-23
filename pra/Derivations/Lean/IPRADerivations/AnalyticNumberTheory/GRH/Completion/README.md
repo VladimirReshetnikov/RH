@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,817 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,823 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -758,6 +758,30 @@ with the lifted product at precision `2d`. For the
 degree is positive, so this test gives both integrality and the top
 coefficient identity. The curve test and the exact rational identity
 for the corrected entry remain inputs.
+
+## Fourier correction from logarithms
+
+[Use the slope tests and projected logarithm](TerminalNullCouplingThetaFrameLog.lean)
+to compute the correction. The [inert case](TerminalNullCouplingThetaInertSymmetryLog.lean)
+uses a coordinate symmetry and the derivative test when `d ≥ p²`.
+The [ramified case](TerminalNullCouplingThetaRamifiedFrameLog.lean)
+uses twice the projected coefficient. Both require the respective
+twist equations.
+
+## A local logarithm for each prime branch
+
+[Check the packet, twist and logarithm](TerminalNullCouplingThetaLocalLog.lean)
+in the parameter algebra. The [factor criterion](TerminalNullCofinalLocalLog.lean)
+derives the parameter unit and frame correction. The scale unit,
+filling and word tests, cleared comparisons and corrected entry
+identity remain inputs.
+
+## Inert twist and logarithm
+
+[Derive the twist and logarithm together](TerminalNullCouplingThetaInertSymmetryTwist.lean)
+from the coordinate symmetry, the derivative test when `p² ≤ d`
+and the normalized denominator test. The linear coefficient of the
+denominator must come from the base algebra.
 
 ## Column counts and directed fees
 

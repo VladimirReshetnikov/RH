@@ -885,6 +885,23 @@ field to choose the speed and inverse norm. Given the integral twist
 in the translated extension it recovers the twist for the packed
 curve constants.
 
+[TranslatedGrid](TranslatedGrid.lean) computes a rational table for
+the matrix product from a single jet identity at an odd prime.
+[TranslatedRescale](TranslatedRescale.lean) pulls the prefactor back
+by the inverse unit. If `z^g = b` and `d = gj`, it recovers the
+degree-`d` target by dividing the reading by `b^j`. It also covers
+the case in which both the reading and target vanish.
+
+[TranslatedFourierBlock](TranslatedFourierBlock.lean) uses the grid
+at multiplier one to read a product at inverse multiplier `c⁻¹`.
+When `z^g = b` and `d = gj`, divide the raw reading by `(c^g b)^j`.
+A zero reading with zero target works in any positive degree.
+
+[CurveThetaCalibration](CurveThetaCalibration.lean) recovers the
+correction `2P′(0)` from the theta test with `P(0) = 1` at the zero
+initial point. If the linear coefficient comes from the base and the
+exponent is invertible, the base parameter gives the same correction.
+
 [TranslatedCurveUnits](TranslatedCurveUnits.lean) proves that the corrected
 curve and the two exponential factors have unit constant coefficient.
 [TranslatedSplitSlope](TranslatedSplitSlope.lean) and

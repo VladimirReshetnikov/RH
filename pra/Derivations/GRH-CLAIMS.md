@@ -3567,6 +3567,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullCofinalSelectedStage`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalSelectedStage.lean) | For active data, an applicable route and a lift with bounded columns and exact counts, `selected_valid` gives validity at the trace cutoff. With these table bounds and counts, `factor_of_selected` turns a reading of the selected row into a factor. |
 | [`GRH/Completion/TerminalNullCofinalFrameReading`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalFrameReading.lean) | For an applicable route at an active prime, `factor_of_frame` constructs a factor reading from the filling and word conditions, two units, the Fourier coefficient tests and the rational identity for the corrected entry. |
 | [`GRH/Completion/TerminalNullCofinalFrameAgreement`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalFrameAgreement.lean) | For a selected lift with bounded columns and exact counts, `selected_degree_positive` derives positive trace degree from the active data and route. With the units, fitting word, curve test and corrected entry identity, `factor_of_frame_agreement` needs just one cleared comparison per word. |
+| [`GRH/Completion/TerminalNullCofinalLocalLog`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalLocalLog.lean) | For an active prime and an applicable route, `factor_of_local_log` constructs a factor reading from the local packet, twist and logarithm, a unit scale, the filling and word tests, the cleared Fourier comparisons and the exact corrected entry identity. |
 | [`GRH/Completion/TerminalNullCofinalLiftProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalLiftProduct.lean) | In a generated model, `choose` selects the main case once per active prime. Given a product representation with a p-integral base coefficient and the required factor readings, `weighted` accounts for all lifts, including the extra prime power on auxiliary summands. |
 | [`GRH/Completion/TerminalNullCofinalLiftExpansion`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalLiftExpansion.lean) | Given a normalized finite sum of such products, `expansion_integral` proves integrality of a well-formed entry. Theorem `matrix_expansion` reduces the lift expansion to those representations for selected columns and integrality of the other columns. |
 | [`GRH/Completion/TerminalNullPrimeStageMarkedFloor`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageMarkedFloor.lean) | The identity `orbit_correction` factors the correction into a diagonal ratio and the product over orbit addresses. In a generated model, `marked_floor` gives the valuation bound for a nonzero corrected entry of a fitting word under the theta comparison. |
@@ -3659,6 +3660,12 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Algebra/FiniteSeries/TranslatedParameterMap`](Lean/IPRADerivations/Algebra/FiniteSeries/TranslatedParameterMap.lean) | Given a reduced `B` with `B² + δ = X` and `X^D = pu`, `translated_parameter_map` sends the translated parameter `Y² + δ` to `X`. |
 | [`Algebra/FiniteSeries/TranslatedSquarePreimage`](Lean/IPRADerivations/Algebra/FiniteSeries/TranslatedSquarePreimage.lean) | For reduced `X,b` modulo `p^k` with `X^D = pU` and `b² = −δ`, `translated_preimage` uses inverses of `U,b` and a half modulo `p` to compute a reduced `B` with `B² + δ = X`. |
 | [`Algebra/FiniteSeries/WordTowerTranslation`](Lean/IPRADerivations/Algebra/FiniteSeries/WordTowerTranslation.lean) | With an odd prime, a valid field word of even degree, rootlessness of `Y² + δ` and the tower size and unit hypotheses, `translated_tower_map` maps the degree-`2D` quotient to the tower and preserves the parameter. |
+| [`Algebra/FiniteSeries/MonicScalarInverse`](Lean/IPRADerivations/Algebra/FiniteSeries/MonicScalarInverse.lean) | If `V` inverts the scalar `u` in a monic algebra, `scalar_inverse_at_zero` gives `u V₀ ≡ 1 mod q`. In a parameter packet, `packet_scalar_unit` gives `p ∤ u`. |
+| [`Algebra/FiniteSeries/ScaledBlockAgreement`](Lean/IPRADerivations/Algebra/FiniteSeries/ScaledBlockAgreement.lean) | For `d,D ≥ 1` and `X^D = pU`, `block_agreement_of_scaled_entry` derives `blockAgreement` at precision `2d` from a degree-`d` scaled entry. Each complete block contributes an extra factor of `p` to the scalar. |
+| [`Algebra/FiniteSeries/WordTowerGrid`](Lean/IPRADerivations/Algebra/FiniteSeries/WordTowerGrid.lean) | Under the tower size and unit hypotheses, `tower_root_separated` separates powers of the lifted root. For `H ≥ 2` dividing `p^c − 1` and `L ≤ Qw`, `tower_rational_grid` evaluates the copied Fourier product from a scaled rational prefix. |
+| [`Algebra/FiniteSeries/MatrixArgumentAction`](Lean/IPRADerivations/Algebra/FiniteSeries/MatrixArgumentAction.lean) | `linear_form_action` moves a common multiplier into the coefficients of a linear form. Given the action on each row, `matrix_product_rescale_of_rows` moves the change of argument from the jet into the matrix. |
+| [`Algebra/FiniteSeries/FourierArgumentAction`](Lean/IPRADerivations/Algebra/FiniteSeries/FourierArgumentAction.lean) | If `ca ≡ b mod q`, `act_fourier_copy` scales each copied Fourier entry from multiplier `a` to `b`. For `L ≤ Qw`, `fourier_product_argument` transfers the rescaling of the jet to the rows for any choice of the root parameter. |
+| [`Algebra/FiniteSeries/ScaledArgumentUnit`](Lean/IPRADerivations/Algebra/FiniteSeries/ScaledArgumentUnit.lean) | If `ac ≡ 1 mod q`, `uz = 1` and `z^g = b`, `scaled_argument_unit` gives the inverse `au` of `cz` and the power `(cz)^g = c^g b`. Theorem `fourier_scaled_words` uses the rational table at multiplier one for the jet rescaled by `c` at multiplier `a`. |
 | [`Algebra/FiniteSeries/WordFieldSeparation`](Lean/IPRADerivations/Algebra/FiniteSeries/WordFieldSeparation.lean) | Theorem `field_inverse_read` reads the equation y = 1 + xy. For a group element x distinct from one, `field_separated` gives an inverse of one minus its coefficient representative. |
 | [`Algebra/FiniteSeries/WordFieldRoot`](Lean/IPRADerivations/Algebra/FiniteSeries/WordFieldRoot.lean) | For every positive divisor m of p^d − 1, `field_root` gives a coefficient representation of an m-th root of unity with separated powers in the given finite field presentation. |
 | [`Algebra/FiniteSeries/WordRootLift`](Lean/IPRADerivations/Algebra/FiniteSeries/WordRootLift.lean) | For a valid field word and m dividing p^d − 1, `period_inverse` computes the inverse of m modulo p. For d ≥ 2 and m ≥ 1, `root_at` gives a normalized m-th root with separated powers at every positive precision and recovers the chosen root modulo p. |
@@ -5828,6 +5835,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Algebra/DividedPowers/PackedCurveTwist`](Lean/IPRADerivations/Algebra/DividedPowers/PackedCurveTwist.lean) | For prime `p` and `d ≤ k`, `packed_curve_twist_map` transports the integral twist through a coefficient homomorphism modulo `p^k` sending `X` to `Y`. It evaluates both lists of curve coefficients at `Y`. |
 | [`Algebra/DividedPowers/TranslatedMatrixPower`](Lean/IPRADerivations/Algebra/DividedPowers/TranslatedMatrixPower.lean) | For a common multiplicity `r`, `translated_matrix_power` factors the residual product into the dilated prefactor and the `r`th power of one matrix product. Given `r ≥ 1`, an integral prefactor and a scaled rational reading of that product, `translated_matrix_read` gives each supported coefficient through degree `d`. |
 | [`Algebra/DividedPowers/TranslatedCurveTwist`](Lean/IPRADerivations/Algebra/DividedPowers/TranslatedCurveTwist.lean) | For an odd prime, `k ≥ 1`, `D ≥ 2` and rootless `Y² + δ`, `translated_curve_twist` derives the scalar unit, inverse norm and packed twist from `translatedCurveTwist` in the degree-`2D` extension. |
+| [`Algebra/DividedPowers/TranslatedGrid`](Lean/IPRADerivations/Algebra/DividedPowers/TranslatedGrid.lean) | For odd `p` and the Fourier tower hypotheses, `translated_grid_words` turns one jet identity with a scaled rational series into a rational word table for the product of the matrix rows. |
+| [`Algebra/DividedPowers/TranslatedRescale`](Lean/IPRADerivations/Algebra/DividedPowers/TranslatedRescale.lean) | At positive common multiplicity, `translated_matrix_rescaled_read` uses the inverse unit to pull back the integral prefactor. Theorem `translated_matrix_rescaled_block` recovers the top block comparison given the degree and scalar power conditions or a zero reading and target. |
+| [`Algebra/DividedPowers/TranslatedFourierBlock`](Lean/IPRADerivations/Algebra/DividedPowers/TranslatedFourierBlock.lean) | For `p ∤ c` and `p ∤ b`, `translated_fourier_block` uses a rational grid at multiplier one to prove a block comparison at inverse multiplier `c⁻¹`. In degree `d = gj` the denominator from the argument change is `(c^g b)^j`. The simultaneous zero case also suffices. |
+| [`Algebra/DividedPowers/CurveThetaCalibration`](Lean/IPRADerivations/Algebra/DividedPowers/CurveThetaCalibration.lean) | At the zero initial point with `P(0) = 1`, `curve_theta_first_row` identifies the correction with `2P′(0)` in the table algebra. For an invertible exponent and a linear coefficient from the base, `curve_theta_calibrated` computes the quadratic shift from that coefficient. |
 | [`GRH/Completion/TerminalNullCouplingThetaThreeFixedSource`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeFixedSource.lean) | At precision 2d, compute the degree-4j coefficient of the complete common source after rescaling both the residual table and the corrected curves at three. Recover the original entry using the inverse of 28^j without losing precision. |
 | [`GRH/Completion/TerminalNullCouplingThetaThreeMatrixEntry`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeMatrixEntry.lean) | For arbitrary matrices, compute the top entry at three and positive degree d = 4j using the fixed rational table, residual rescaling and one scalar inverse. |
 | [`GRH/Completion/TerminalNullCouplingThetaThreeMatrixResidual`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeMatrixResidual.lean) | Construct a single residual table at three realizing all top reads of the fixed rational calculation for any prescribed word coefficients. |
@@ -5915,6 +5926,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullCouplingThetaTowerInertTest`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerInertTest.lean) | Given the parameter image, inverse norm and integral twist with `p ∤ g`, `inert_series_test_of_parameter` transports the inert series test at the same precision. The identity supplies both split maps in the target. |
 | [`GRH/Completion/TerminalNullCouplingThetaFrameParameter`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFrameParameter.lean) | For the guarded branch at positive degree and `c ≥ 2`, `frame_curve_of_parameter` transports the correction order, slope rows and projected table to the frame. The branch series condition is supplied by `parameterTest`. |
 | [`GRH/Completion/TerminalNullCouplingThetaInertFrameParameter`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertFrameParameter.lean) | At positive degree and even field degree `c ≥ 2`, `inert_parameter_test` uses `translatedCurveTwist` at precision `2d` to supply the inert parameter test for an odd prime, `p ∤ u` and rootless `Y² + δ`. |
+| [`GRH/Completion/TerminalNullCouplingThetaFrameLog`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFrameLog.lean) | Given the packet, slope tests, projected table and parameter test, `frame_curve_of_log` supplies the Fourier curve correction. With a rootless quadratic and even extension degree, `frame_curve_of_inert_log` uses the translated twist and inert logarithm. |
+| [`GRH/Completion/TerminalNullCouplingThetaInertSymmetryLog`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertSymmetryLog.lean) | Under the odd prime, unit and rootlessness conditions, `inert_log_of_symmetry` derives the parameter packet, curve dilation and inert logarithm from the translated coordinate symmetry and the derivative test for `d ≥ p²`. |
+| [`GRH/Completion/TerminalNullCouplingThetaInertSymmetryTwist`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertSymmetryTwist.lean) | Under the odd prime, unit and rootlessness conditions, `inert_twist_of_symmetry` gives the packet, dilation, translated twist and inert logarithm from the coordinate symmetry, derivative test for `d ≥ p²`, normalized denominator with a linear coefficient from the base and theta test. |
+| [`GRH/Completion/TerminalNullCouplingThetaRamifiedFrameLog`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedFrameLog.lean) | At an odd prime, `frame_curve_of_ramified_log` uses the parameter packet, a unit twist and the ramified logarithm at width `(p−1)+(p−1)` to obtain `p ∤ u` and the frame correction with projected coefficient `2A`. |
+| [`GRH/Completion/TerminalNullCouplingThetaLocalLog`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaLocalLog.lean) | For an odd prime, `d ≥ 1` and even `c ≥ 2`, `log_frame_of_local` derives the scalar unit condition and the frame correction from `localLog`. The inert branch also assumes rootlessness of the twist quadratic. |
 | [`GRH/Completion/TerminalNullCouplingThetaFrameFunctional`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFrameFunctional.lean) | Under the prime and branch guards, `d ≥ 1`, `c ≥ 2` and `p ∤ u`, `frame_curve_of_functional` derives `frameCurve` from `functionalData` and `parameterTest` with the computed slope correction. |
 | [`GRH/Completion/TerminalNullCouplingThetaTowerSectionJet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerSectionJet.lean) | **Checked.** `towerFormMatrix` (the entries of the Fourier forms evaluated at the generator of the tower packet), `hom_reduced_rows_of_section` (`homReducedRows` for the matrix of images under a section, any coefficient homomorphism into a packet of prime modulus), and `tower_projected_jet_of_section_rows`, `original_jet_of_section_rows`, `comparison_of_section_rows`: the curve theorems over the tower for `towerFormMatrix`, with no hypothesis on a matrix. Curve inputs, none depending on the form: `reducedCorrection`, `slopeRows`, `seriesTest`. **Open:** these three; `correctionOrder`; the entry equality with its integrality bound, for the constructed matrix. |
 | [`GRH/Completion/TerminalNullCouplingThetaTowerParameterSlopes`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerParameterSlopes.lean) | **Checked.** `tower_slopes_of_parameter`: `correctionOrder` and `slopeRows` over the tower packet of the computed field, at the tower parameter, for the composite program and the images of the curve constants, from `correctionOrder` and `slopeRows` over a packet of degree `D` whose generator has `D`-th power `p·u` with `u` a scalar. By `parameter_tower_hom_of_lead` and `slope_rows_compose` of the general library. **Open:** the same for `seriesTest` and `reducedCorrection`; a combined comparison; the degree-one statements for a family of curves. |
@@ -14350,6 +14366,115 @@ This supplies two inputs to the [factor reading](Lean/IPRADerivations/AnalyticNu
 It remains to prove each cleared comparison and the curve test,
 give the unit scalars and an in-range fitting word, and verify the
 exact rational identity for the entry after the route correction.
+
+#### The Fourier correction from the curve logarithm
+
+In a generated model take an odd prime `p`, `d ≥ 1`, `c ≥ 2` and
+`q = p^(2d)`. The [logarithm](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFrameLog.lean) supplies the slope
+tests and the complete projected table. Use the same inverse `V`
+from the parameter packet for the correction. Its
+[constant coordinate](Lean/IPRADerivations/Algebra/FiniteSeries/MonicScalarInverse.lean) gives `u V₀ ≡ 1 mod q`,
+hence `p ∤ u`.
+
+* In the inert case take even `c`, `p ∤ b` and `Y² + δ` rootless
+  modulo `p`. Set `u = −b⁻¹ mod q`. The
+  [coordinate symmetry](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertSymmetryLog.lean) at the corrected root of
+  `−δ`, together with the derivative test when `p² ≤ d`, gives the
+  packet, curve dilation and inert logarithm. The
+  [translated twist](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertFrameParameter.lean) remains an input.
+* In the [ramified case](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedFrameLog.lean) take `I = p−1`. Supply
+  the packet, twist at a unit `w` and logarithm at width `I+I`.
+  The comparison at width `2I` uses projected coefficient `2A`.
+
+These results address the curve hypothesis. Each
+[cleared word comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerFrameAgreement.lean) and the rational
+identity for the corrected entry remain separate.
+
+#### A rational grid and the change of scale
+
+Use a valid field word of degree `c ≥ 2`, `k,D ≥ 1`, `N > Dc + 1`
+and a tower unit pair modulo `p^k`. For `H ≥ 2` dividing `p^c − 1`
+and `L ≤ Qw`, the [rational cyclic grid](Lean/IPRADerivations/Algebra/FiniteSeries/WordTowerGrid.lean) computes the
+product of `w` copies of the Fourier matrix rows from a scaled
+rational prefix. This includes composite periods. At an odd prime,
+[one identity of jets](Lean/IPRADerivations/Algebra/DividedPowers/TranslatedGrid.lean) with the scaled rational
+series supplies the word table before choosing the multiplicity.
+
+For common multiplicity `r ≥ 1`, let `z` rescale the curve jet to
+the jet used in the grid. Use its inverse to pull back the integral
+prefactor. The [rescaled coefficient](Lean/IPRADerivations/Algebra/DividedPowers/TranslatedRescale.lean) comes from
+the rational prefactor times the `r`th power of the grid.
+
+At degree `d ≥ 1` and precision `2d` take `X^D = pU`, `z^g = b`,
+`b ≥ 1` and `p ∤ b`. If `d = gj`, divide the rational reading by
+`b^j`. The other allowed case has both the reading and the target
+equal to zero. Under these hypotheses the [cleared comparison](Lean/IPRADerivations/Algebra/FiniteSeries/ScaledBlockAgreement.lean)
+holds for the original product. Applying it still requires the
+rescaling identity, prefactor and target in the stated form.
+
+#### Reading a factor from a local logarithm
+
+The [local test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaLocalLog.lean) uses the weighted parameter algebra
+modulo `p^(2d)` before passing to the conductor extension. Write `I`
+for the branch rate. Both branches require a parameter packet.
+
+* The inert branch uses width `I`, the translated quadratic twist
+  and the inert logarithm. Its projected coefficient is `C`.
+* The [ramified branch](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedFrameLog.lean) uses width `2I`, a unit
+  `w`, the integral twist at `w` and the ramified logarithm. Its
+  projected coefficient is `2C`.
+
+For an active prime, an applicable route and a lift within range,
+the [extension guards](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalExtension.lean) supply the parity and
+rootlessness conditions where needed. A bounded filling with exact
+counts gives positive trace degree. In a generated model,
+[`factor_of_local_log`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalLocalLog.lean) derives the parameter unit
+and curve correction for the [factor comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalFrameAgreement.lean).
+
+Still supply the local test, `p ∤ k`, an in-range fitting word, one
+cleared Fourier comparison per degree-`d` word at the evaluated curve
+constants and the exact rational identity for the corrected entry.
+
+#### The common Fourier denominator
+
+A [row identity](Lean/IPRADerivations/Algebra/FiniteSeries/MatrixArgumentAction.lean) moves a change of argument into
+the matrix. For `L ≤ Qw` and `ca ≡ b mod q`, evaluating the jet
+rescaled by `c` at the [copied Fourier rows](Lean/IPRADerivations/Algebra/FiniteSeries/FourierArgumentAction.lean) of
+multiplier `a` gives the original jet product at multiplier `b`.
+This calculation works for any root parameter.
+
+At prime `p` and degree `d ≥ 1` set `q = p^(2d)`, `p ∤ c` and
+`a = c⁻¹ mod q`. Take `uz = 1` and `z^g = b` with `p ∤ b`.
+The [combined change of argument](Lean/IPRADerivations/Algebra/FiniteSeries/ScaledArgumentUnit.lean) uses `cz` and
+pulls the prefactor back by `au`. Its `g`th power is `c^g b`.
+
+Give an integral prefactor, a rational word table at multiplier one
+for the jet rescaled by `z`, and the univariate rescaling identity.
+With `X^D = pU`, `D ≥ 1` and positive common multiplicity, the
+[block comparison](Lean/IPRADerivations/Algebra/DividedPowers/TranslatedFourierBlock.lean) uses the raw rational reading
+divided by `(c^g b)^j` when `d = gj`. In any positive degree it also accepts
+a zero reading with zero target. The corresponding identity for the
+intended rational coefficient remains an input.
+
+#### Inert twist and logarithm from the same symmetry
+
+For a positive truncation order and zero initial point, the
+[theta test](Lean/IPRADerivations/Algebra/DividedPowers/CurveThetaCalibration.lean) with `P(0) = 1` forces the
+correction to be `2P′(0)` in the table algebra. If the linear
+coefficient is the image of `B` under a map preserving natural
+scaling and `jk ≡ 1 mod q`, the base parameter `β = jB` gives the
+same correction through the quadratic shift.
+
+For an odd prime `p`, `d ≥ 1` and `p ∤ b`, take `q = p^(2d)`,
+`u = −b⁻¹ mod q` and `Y² + δ` rootless modulo `p`. With the linear
+coefficient above, set `β = δ⁻¹B` and `h = −pβ/2`. The
+[coordinate symmetry](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertSymmetryLog.lean) at the corrected root of
+`−δ`, the derivative test when `p² ≤ d` and the normalized denominator
+and theta test yield [both the translated twist and the inert
+logarithm](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertSymmetryTwist.lean), together with the parameter packet and
+curve dilation. This supplies the data for the inert
+[local logarithm](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaLocalLog.lean) at the prescribed base parameters.
+The symmetry and denominator identities remain hypotheses.
 
 #### Counting marked sites by orbit
 
