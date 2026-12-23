@@ -3572,6 +3572,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullCofinalFrameAgreement`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalFrameAgreement.lean) | For a selected lift with bounded columns and exact counts, `selected_degree_positive` derives positive trace degree from the active data and route. With the units, fitting word, curve test and corrected entry identity, `factor_of_frame_agreement` needs just one cleared comparison per word. |
 | [`GRH/Completion/TerminalNullCofinalLocalLog`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalLocalLog.lean) | Under the active prime, route, filling and word conditions, `factor_of_local_log` uses the local logarithm and scale unit with either scalar agreements at all words or `projectedWords` for one common projection. Both require the exact rational identity for the corrected entry. |
 | [`GRH/Completion/TerminalNullCofinalTrace`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalTrace.lean) | For an odd prime and positive `d,c`, `projected_of_trace` derives `projectedWords` assuming `frameTraceRead` with a single weight `B` for every degree-`d` word. Proving this simultaneous agreement with the prescribed rational coefficients remains open. |
+| [`GRH/Completion/TerminalNullCofinalFunctional`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalFunctional.lean) | For prime `p`, `d ≥ 1`, positive tower width and a positive denominator prime to `p`, `projected_of_functional` supplies `projectedWords` from a common linear functional on shifted entries and agreement with the prescribed rational coefficient at every degree-`d` word. |
 | [`GRH/Completion/TerminalNullCofinalTraceSamples`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalTraceSamples.lean) | For an odd prime, positive trace degree and positive extension degree, `projected_samples` gives `projectedWords` for the computed `frameSamples` with any one common weight. |
 | [`GRH/Completion/TerminalNullCofinalTraceFloor`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalTraceFloor.lean) | With active prime data, a valid lift and route, unit scale, filling and word tests and the local logarithm, `sampled_of_trace_samples` gives a `sampledFactor` for the lift product from one agreement at the route target with the corrected entry of the transformed sample row. |
 | [`GRH/Completion/TerminalNullCofinalLiftProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalLiftProduct.lean) | After `choose` fixes the main route at an active prime, `summand` accepts a `sampledFactor` for each lift. Exact readings use `sampled_of_factor`. Theorem `sampled_floor` transfers the route bound to the actual factor, and `weighted` retains the coefficient and auxiliary prime power conditions on the exact product. |
@@ -3682,6 +3683,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Algebra/FiniteSeries/MonicSubstitutionCoefficients`](Lean/IPRADerivations/Algebra/FiniteSeries/MonicSubstitutionCoefficients.lean) | `monic_substitution_low` recovers the low coefficients of the monic relation from a power and a reduced offset. A scalar offset changes only the constant coefficient by `scalar_unit_off_origin`. |
 | [`Algebra/FiniteSeries/MonicSubstitutionDerivative`](Lean/IPRADerivations/Algebra/FiniteSeries/MonicSubstitutionDerivative.lean) | For the scalar relation `f(t)^D − pu` of degree `F = Da ≥ 2`, `monic_substitution_derivative_mul` supplies the product with the derivative. Theorem `monic_substitution_trace` reads the trace of multiplication by `Y` in coordinate `F−1` of `D f′(t) f(t)^(D−1) Y` without dividing by `D`. |
 | [`Algebra/FiniteSeries/TowerWordTrace`](Lean/IPRADerivations/Algebra/FiniteSeries/TowerWordTrace.lean) | In the tower with relation `f(T)^D − pu` for a monic word `f`, `tower_word_trace` computes the trace of multiplication by `BY` as the top coordinate of `(D f′(T) B)(f(T)^(D−1) Y)`. The multiplier is independent of `Y`. |
+| [`Algebra/FiniteSeries/MonicDualWeight`](Lean/IPRADerivations/Algebra/FiniteSeries/MonicDualWeight.lean) | For `q ≥ 2`, `D ≥ 1`, `R < q^D` and `i < D`, `top_dual` recovers coordinate `i` modulo `q` as the top coefficient of the product with the corresponding dual weight in the monic quotient. |
+| [`Algebra/FiniteSeries/LinearFunctionalRules`](Lean/IPRADerivations/Algebra/FiniteSeries/LinearFunctionalRules.lean) | For a program satisfying `linearFunctionalModP`, `linear_functional_add` and `linear_functional_scale` specialize additivity and compatibility with scalar multiplication modulo the given modulus. |
+| [`Algebra/FiniteSeries/MonicFunctional`](Lean/IPRADerivations/Algebra/FiniteSeries/MonicFunctional.lean) | For `q ≥ 2`, `D ≥ 1` and `R < q^D`, `top_functional` represents a modular linear functional on the monic quotient as the top coefficient of multiplication by one weight independent of its input. |
+| [`Algebra/FiniteSeries/TowerSlotFunctional`](Lean/IPRADerivations/Algebra/FiniteSeries/TowerSlotFunctional.lean) | Under the monic tower hypotheses, `tower_slot_linear` gives linearity modulo `p^k` of coordinate `i < a` of digit `j < D`. With a compatible coefficient map lifting the scalar, `tower_slot_retract` identifies the last digit after the shift with the base retraction at the same precision. |
 | [`Algebra/FiniteSeries/WordFieldSeparation`](Lean/IPRADerivations/Algebra/FiniteSeries/WordFieldSeparation.lean) | Theorem `field_inverse_read` reads the equation y = 1 + xy. For a group element x distinct from one, `field_separated` gives an inverse of one minus its coefficient representative. |
 | [`Algebra/FiniteSeries/WordFieldRoot`](Lean/IPRADerivations/Algebra/FiniteSeries/WordFieldRoot.lean) | For every positive divisor m of p^d − 1, `field_root` gives a coefficient representation of an m-th root of unity with separated powers in the given finite field presentation. |
 | [`Algebra/FiniteSeries/WordRootLift`](Lean/IPRADerivations/Algebra/FiniteSeries/WordRootLift.lean) | For a valid field word and m dividing p^d − 1, `period_inverse` computes the inverse of m modulo p. For d ≥ 2 and m ≥ 1, `root_at` gives a normalized m-th root with separated powers at every positive precision and recovers the chosen root modulo p. |
@@ -15048,6 +15053,79 @@ The actual norm estimates, nonvanishing of `q` and four price
 bounds remain inputs. The [combined theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartModels.lean) also
 uses the rank, index, copy and local stack conditions for the
 same chart and prime range.
+
+#### Dual weights for the top coefficient
+
+Take a monic quotient of degree `D ≥ 1` modulo `q ≥ 2` with lower
+coefficients `rᵢ` encoded by `R < q^D`. Starting at `W_(D−1) = 1`,
+compute `Wᵢ = T W_(i+1) + r_(i+1)` downwards. These
+[dual weights](Lean/IPRADerivations/Algebra/FiniteSeries/MonicDualWeight.lean) recover each coordinate of a product
+input `Z`, even if the input coefficients have yet to be reduced.
+
+`(Wᵢ Z)[D−1] = Z[i] mod q` for `i < D`.
+
+This works at composite moduli, including when the trace pairing
+is degenerate. For a [tower](Lean/IPRADerivations/Algebra/FiniteSeries/TowerWordTrace.lean) with shifted input
+`Z = X^(D₀−1) Y`, the formula reads a coordinate of `Z`. Recovering
+a prescribed value on `Y` requires additional information.
+
+#### Representing a functional of the shifted product
+
+In the degree-`D` monic quotient modulo `q ≥ 2`, let `L` be a
+program satisfying `linearFunctionalModP` at fixed data. It sends
+zero to zero and [preserves sums and scalar multiples](Lean/IPRADerivations/Algebra/FiniteSeries/LinearFunctionalRules.lean)
+modulo `q`. Form `W = Σᵢ L(T^i) Wᵢ` for `0 ≤ i < D` from the
+[dual weights](Lean/IPRADerivations/Algebra/FiniteSeries/MonicDualWeight.lean). One [functional weight](Lean/IPRADerivations/Algebra/FiniteSeries/MonicFunctional.lean)
+then works for every `Z`.
+
+`(W Z)[D−1] = L(Z) mod q`.
+
+For the [tower projection](Lean/IPRADerivations/Algebra/FiniteSeries/TowerWordTrace.lean) put `Z = X^(D₀−1) Y`,
+where `D₀` is the exponent in the tower relation. One can choose
+any linear functional of this shifted product. A prescribed
+functional `F` of the original `Y` needs a factorization
+`F(Y) = L(X^(D₀−1) Y) mod q` on the relevant inputs. The shift
+can lose information. Neither this factorization nor the
+[agreement with a prescribed rational row](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalTraceFloor.lean) follows
+from the weight construction alone.
+
+#### A common linear functional for the shifted frame
+
+Fix a prime `p`, `d ≥ 1`, `q = p^(2d)`, `F = Dc ≥ 1` and `t ≥ 1`
+prime to `p`. For a degree-`d` word `j`, multiply the frame entry by
+the degree factor to get `Yⱼ`. The [shifted entry](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalFunctional.lean)
+is `Zⱼ = X^(D−1) Yⱼ`. Assume one functional `L` with fixed data
+satisfying `linearFunctionalModP` modulo `q` on the width-`F` algebra
+and the following agreement for **every** such word.
+
+`p^(2d) t G(j) ≡ L(Zⱼ) mod p^(2d)`.
+
+The [functional weight](Lean/IPRADerivations/Algebra/FiniteSeries/MonicFunctional.lean) supplies a single
+multiplier for the [common projection](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalLocalLog.lean) at coordinate
+`F−1` with denominator `t`. This extends the range of sufficient
+readings beyond the [trace criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalTrace.lean). Applying it
+to prescribed `G` requires the stated agreement on the shifted
+entries. A reading on `Yⱼ` must first factor through the shift.
+
+#### A tower reading that factors through the shift
+
+Take `q = p^k` with `p ≥ 2` and `k ≥ 1`, `D,a ≥ 1`, `F = Da ≥ 2`
+and `N > F+1`. Assume the monicity and support conditions on the
+degree-`a` polynomial `A`, the prescribed tower relation with generator
+`Y`, `X = A(Y)`, `X^D = p U₀` and `W = Y + XC`. The [tower digit
+functional](Lean/IPRADerivations/Algebra/FiniteSeries/TowerSlotFunctional.lean) reads coordinate `i < a` of digit `j < D`.
+It is linear modulo `q`, so the [top coefficient representation](Lean/IPRADerivations/Algebra/FiniteSeries/MonicFunctional.lean)
+applies to this reading.
+
+If evaluation at `W` gives a coefficient homomorphism from the base
+algebra sending `u_E` to `U₀`, the reading at `j = D−1` satisfies
+
+`slot_(D−1,i)(X^(D−1) Z) = (towerBaseRetract Z)[i]`.
+
+This equality of entries preserves the full precision. It gives a
+specific factorization for the [shifted frame criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalFunctional.lean).
+One still needs the tower hypotheses and the comparison with the
+prescribed rational values for the intended inputs.
 
 #### Counting marked sites by orbit
 

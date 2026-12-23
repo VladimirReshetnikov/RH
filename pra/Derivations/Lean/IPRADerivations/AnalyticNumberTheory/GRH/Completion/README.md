@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,836 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,837 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -889,6 +889,14 @@ modulo `p^(2d)`. The symmetry and leading row follow internally.
 [Use the local logarithm in `theory M x`](TerminalNullCouplingThetaInertSampleLog.lean)
 with `h = −p δ⁻¹ P′(0)/2`. The longer identity and comparison with
 the prescribed rational row remain to be supplied.
+
+## A common functional on shifted entries
+
+[Use a modular linear functional](TerminalNullCofinalFunctional.lean)
+on the products after multiplication by the degree factor and
+`X^(D−1)`. A single weight reads the whole degree at the top
+coordinate if the same functional gives the prescribed agreement
+for every word with one positive denominator prime to `p`.
 
 ## Column counts and directed fees
 

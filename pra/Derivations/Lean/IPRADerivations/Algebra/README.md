@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **2,291 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
+This directory contains **2,295 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
 
 ## Main themes
 
@@ -394,6 +394,17 @@ to an algebra containing that root, preserving the modulus.
 The [scalar choice](DividedPowers/InertScalarReduction.lean) depends
 only on the constant coefficient of the parameter modulo `p`.
 
+[Compute dual weights in a monic quotient](FiniteSeries/MonicDualWeight.lean)
+to read any coordinate as the top coefficient of a product.
+
+[Use modular linearity](FiniteSeries/LinearFunctionalRules.lean)
+to [represent a functional by one top coefficient](FiniteSeries/MonicFunctional.lean)
+over a monic quotient, including at composite moduli.
+
+[Read a coordinate of a tower digit](FiniteSeries/TowerSlotFunctional.lean)
+linearly at full precision. With a compatible base map, the last
+digit after shifting recovers the base retraction.
+
 [Interchange row and column sums of residue vectors](FiniteAlgebra/ResidueVectorFubini.lean)
 at any positive modulus.
 
@@ -404,4 +415,4 @@ to [transfer a table of responses](FiniteFields/Words/FieldResponseTransfer.lean
 
 ## Catalog
 
-- [`MODULES.md`](MODULES.md) — 351-module catalog linking each Lean file to its source packet and proved theorems.
+- [`MODULES.md`](MODULES.md) — 355-module catalog linking each Lean file to its source packet and proved theorems.
