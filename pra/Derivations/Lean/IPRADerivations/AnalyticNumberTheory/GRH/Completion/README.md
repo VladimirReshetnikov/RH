@@ -631,6 +631,13 @@ pairs and `X² + δ` rootless modulo `p`, `opposite_block_mul` preserves
 the stored quadratic product in each selected block at positive
 prime power precision under the dyadic and coprimality assumptions.
 
+## Projecting quadratic coefficient tables
+
+[Column projection](../../../Analysis/Polynomials/Representation/RationalComponentRows.lean)
+extracts the constant from column one and the basis coefficient
+from column zero. The [relative phase estimate](TerminalVacuumQuadraticSourceRows.lean)
+uses both columns in the original row order.
+
 ## Column counts and directed fees
 
 [`column_reads`](TerminalNullChoiceColumns.lean) computes the unmarked

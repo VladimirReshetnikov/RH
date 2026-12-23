@@ -1,6 +1,6 @@
 # `Analysis/Polynomials` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 319 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 320 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -282,6 +282,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRowsHornerQuotient`](SpecialPolynomials/Cyclotomic/CyclotomicRowsHornerQuotient.lean) | Cyclotomic polynomials | For a monic divisor of positive degree, `full_decomposition` evaluates the polynomial as divisor times quotient plus remainder at every point, using the quotient from the Horner fold on rows. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRowsIntegerCompanion`](SpecialPolynomials/Cyclotomic/CyclotomicRowsIntegerCompanion.lean) | Cyclotomic polynomials | For two integral row lists of the prescribed shapes and positive degree, `multiplication_matrix_integer` proves integrality of the multiplication matrix in the monic quotient. |
 | [`Analysis/Polynomials/Representation/RationalAffineRows`](Representation/RationalAffineRows.lean) | Coefficient rows | `affine_entry` reads each stored scalar of `G + AH`. The corresponding Gaussian formula is `affine_embed`. Integral input rows and an integer multiplier give integral output by `integral_affine`. |
+| [`Analysis/Polynomials/Representation/RationalComponentRows`](Representation/RationalComponentRows.lean) | Coefficient rows | Projection keeps the order of the rows. Given `integerRows T m c` and `s ≤ c`, `integer_component` gives integral scalar rows for column `s`. The theorem `integer_components` applies this to both columns of a quadratic table. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRowsProductDecomposition`](SpecialPolynomials/Cyclotomic/CyclotomicRowsProductDecomposition.lean) | Cyclotomic polynomials | For positive degree and the required row shapes, `product_remainder_decomposition` expresses a product at any point as a multiple of the monic polynomial plus the computed remainder. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRowsRemainderInteger`](SpecialPolynomials/Cyclotomic/CyclotomicRowsRemainderInteger.lean) | Cyclotomic polynomials | For integral constant rows satisfying the monic division input conditions, `remainder_integer` preserves integrality through the Horner remainder calculation. |
 | [`Analysis/Polynomials/Products/RationalIntegerConvolution`](Products/RationalIntegerConvolution.lean) | Integer polynomials | `integer_convolution` preserves integrality of bivariate product rows. For an integral monic polynomial of positive degree with the required row shape, `integral_reduction` preserves integrality of a product remainder. |

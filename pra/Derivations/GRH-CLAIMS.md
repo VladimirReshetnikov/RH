@@ -3265,6 +3265,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRowsHornerQuotient`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRowsHornerQuotient.lean) | For a monic divisor of positive degree, `full_decomposition` evaluates the polynomial as divisor times quotient plus remainder at every point, using the quotient from the Horner fold on rows. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRowsIntegerCompanion`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRowsIntegerCompanion.lean) | For two integral row lists of the prescribed shapes and positive degree, `multiplication_matrix_integer` proves integrality of the multiplication matrix in the monic quotient. |
 | [`Analysis/Polynomials/Representation/RationalAffineRows`](Lean/IPRADerivations/Analysis/Polynomials/Representation/RationalAffineRows.lean) | `affine_entry` reads each stored scalar of `G + AH`. The corresponding Gaussian formula is `affine_embed`. Integral input rows and an integer multiplier give integral output by `integral_affine`. |
+| [`Analysis/Polynomials/Representation/RationalComponentRows`](Lean/IPRADerivations/Analysis/Polynomials/Representation/RationalComponentRows.lean) | Projection keeps the order of the rows. Given `integerRows T m c` and `s ≤ c`, `integer_component` gives integral scalar rows for column `s`. The theorem `integer_components` applies this to both columns of a quadratic table. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRowsProductDecomposition`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRowsProductDecomposition.lean) | For positive degree and the required row shapes, `product_remainder_decomposition` expresses a product at any point as a multiple of the monic polynomial plus the computed remainder. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRowsRemainderInteger`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRowsRemainderInteger.lean) | For integral constant rows satisfying the monic division input conditions, `remainder_integer` preserves integrality through the Horner remainder calculation. |
 | [`Analysis/Polynomials/Products/RationalIntegerConvolution`](Lean/IPRADerivations/Analysis/Polynomials/Products/RationalIntegerConvolution.lean) | `integer_convolution` preserves integrality of bivariate product rows. For an integral monic polynomial of positive degree with the required row shape, `integral_reduction` preserves integrality of a product remainder. |
@@ -6551,7 +6552,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalVacuumQuadraticGaussBasis`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumQuadraticGaussBasis.lean) | Read the quadratic basis from the Gauss sum and control the change of precision. |
 | [`GRH/Completion/TerminalVacuumRelativePhaseLabels`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumRelativePhaseLabels.lean) | Select the full unit label with specified cyclotomic residue and quadratic residue one. |
 | [`GRH/Completion/TerminalVacuumRelativeGaussCoordinate`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumRelativeGaussCoordinate.lean) | Fix the quadratic basis across the relative phases and certify the sampled coordinate. |
-| [`GRH/Completion/TerminalVacuumQuadraticSourceRows`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumQuadraticSourceRows.lean) | Build the two rational coefficient columns for a relative trace sample from a single quadratic coefficient table. |
+| [`GRH/Completion/TerminalVacuumQuadraticSourceRows`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumQuadraticSourceRows.lean) | The estimate `source_packet` applies the relative phase calculation to the constant and basis columns of a single quadratic table, using the scalar shapes supplied by projection. |
 | [`GRH/Completion/TerminalVacuumQuadraticGaussReflection`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumQuadraticGaussReflection.lean) | Compare conjugation of the actual Gauss sample with reflection of its residue labels. |
 | [`GRH/Completion/TerminalVacuumQuadraticGaussSquare`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumQuadraticGaussSquare.lean) | Derive the signed square relation for the quadratic basis at a computed precision. |
 | [`GRH/Completion/TerminalVacuumQuadraticSpecialization`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumQuadraticSpecialization.lean) | Apply the signed Gauss relation to multiplication of specialized quadratic entries. |
@@ -13801,6 +13802,18 @@ It gives denominator one for the normalized multiplier. Replacing
 the multiplier by this normalization preserves every affine entry.
 The resulting rows can serve as integral inputs to further operations.
 
+#### Two scalar columns from one table
+
+[Projecting column `s`](Lean/IPRADerivations/Analysis/Polynomials/Representation/RationalComponentRows.lean) keeps the row order and puts
+one scalar in each output row. For `integerRows T m c` and `s ≤ c`
+the projected rows are integral. The projection uses the same
+[singleton rows](Lean/IPRADerivations/Analysis/Polynomials/Representation/RationalAffineRows.lean) as affine combinations.
+
+For a table of height `φ(P)` with two integral columns,
+`integer_components` supplies the constant row from column one
+and the basis row from column zero. The [relative phase estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumQuadraticSourceRows.lean)
+uses the projected shapes for arbitrary input coefficients.
+
 #### Counting marked sites by orbit
 
 Let `a` be a unit modulo `D ≥ 1` and `Q = φ(D)`. Multiplication by
@@ -18288,9 +18301,9 @@ determinant argument.
   and its observation at each coprime label. For quadratic rows the
   [relative phase](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumRelativePhaseLabels.lean)
   fixes the quadratic Gauss sum while varying the cyclotomic label.
-  A [single table](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumQuadraticSourceRows.lean)
-  now gives both rational operands and a bound on the sampled
-  coordinate. The [signed Gauss square](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumQuadraticGaussSquare.lean)
+  [Column projection](Lean/IPRADerivations/Analysis/Polynomials/Representation/RationalComponentRows.lean) gives both rational
+  operands from one table. The [relative phase estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumQuadraticSourceRows.lean)
+  bounds the sampled coordinate. The [signed Gauss square](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumQuadraticGaussSquare.lean)
   controls specialization of a [product](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumQuadraticProductRows.lean).
   The [frame bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumFrameCoordinateBound.lean)
   uses the stored coefficients. Given integral coefficient rows,
