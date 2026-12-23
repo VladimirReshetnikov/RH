@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **820 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive polynomial algebra and complex root finding (including the Fundamental Theorem of Algebra in iPRA): coefficients, companion matrices, determinants, division, elimination, evaluation, Horner, interpolation, products, root finding, special polynomials, Taylor estimates, translation, and valuations.
+This directory contains **824 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive polynomial algebra and complex root finding (including the Fundamental Theorem of Algebra in iPRA): coefficients, companion matrices, determinants, division, elimination, evaluation, Horner, interpolation, products, root finding, special polynomials, Taylor estimates, translation, and valuations.
 
 ## Cyclotomic polynomials
 
@@ -56,6 +56,19 @@ modulo an integral monic polynomial. [Affine combinations](Representation/Ration
 assemble the constant and basis rows of a
 [quadratic product](SpecialPolynomials/Cyclotomic/QuadraticProductRows.lean)
 in a cyclotomic quotient.
+
+[Read affine coefficients modulo `q`](CompanionMatrices/RationalAffineResidue.lean)
+in ascending degree order. For `G − dH` use the scalar representative
+`(q−1)d` at every coefficient.
+
+[Evaluate affine combinations](CompanionMatrices/RationalAffineValue.lean)
+using the residue of the scalar. The [two quadratic coefficients](SpecialPolynomials/Cyclotomic/QuadraticProductValue.lean)
+then evaluate as `gk − dhl` and `gl + hk` from the cyclotomic power readings.
+
+[Evaluate a pair of integral rows](SpecialPolynomials/Cyclotomic/QuadraticEvaluation.lean)
+by `E(G) + B E(H)`. For `B² = −δ e₀`, `quadratic_value_mul` preserves
+the stored product given the reduction column evaluations and
+`2φ(D) ≤ D`.
 
 ## Polynomial operations
 
@@ -165,7 +178,7 @@ give [overlap estimates](Translation/ChartOverlap.lean) at a half step and
 |---|---:|---|
 | `Annihilators/` | 4 | Polynomial annihilator constructions. |
 | `Coefficients/` | 19 | Finite norms, named coefficients, and coefficient operations/recursions. |
-| `CompanionMatrices/` | 134 | [Test the quotient domain in an arithmetic model](CompanionMatrices/RationalMonicModel.lean). [Clear a cyclic divisor with one small shift](CompanionMatrices/RationalMonicShiftDivisor.lean). [Estimate small powers of a prime power root in a monic quotient](CompanionMatrices/RationalMonicPrimePowerShifts.lean). Companion matrix constructions and bounds. |
+| `CompanionMatrices/` | 136 | [Test the quotient domain in an arithmetic model](CompanionMatrices/RationalMonicModel.lean). [Clear a cyclic divisor with one small shift](CompanionMatrices/RationalMonicShiftDivisor.lean). [Estimate small powers of a prime power root in a monic quotient](CompanionMatrices/RationalMonicPrimePowerShifts.lean). Companion matrix constructions and bounds. |
 | `Determinants/` | 29 | Coefficient selection, error bounds, rational embeddings, and multilinearity. |
 | `Division/` | 5 | Polynomial division with remainder. |
 | `Elimination/` | 46 | Bivariate Gaussian/rational elimination, Vandermonde, and superelliptic elimination. |
@@ -177,7 +190,7 @@ give [overlap estimates](Translation/ChartOverlap.lean) at a half step and
 | `Products/` | 118 | [Apply a rational matrix to addressed polynomials](Products/RationalAddressFilling.lean) with [separate local weights](Products/RationalWeightedChange.lean). [Solve for polynomial duals by rational elimination](Products/RationalPolynomialDualSolver.lean). [Form the rational coefficient system](Products/RationalPolynomialSystem.lean) and [assemble weighted monomials](Products/RationalPolynomialAssembly.lean). [Bound a rectangular polynomial dual at approximate roots](Products/RationalPolynomialDual.lean). Coefficient convolution, [weighted sums of products](Products/RationalConvolutionLinear.lean), [rescaling weights](Products/RationalWeightScaling.lean), [prime-integral combinations](Products/RationalWeightedPolynomial.lean), linear factors, and polynomial powers. |
 | `Representation/` | 19 | Polynomial representations and Gaussian embeddings. |
 | `RootFinding/` | 158 | Adequacy, deflation, residual descent, dominant terms, Fundamental Theorem of Algebra (trajectory & root names), and reconstruction. |
-| `SpecialPolynomials/` | 24 | Chebyshev, cyclotomic and other classical special polynomials. |
+| `SpecialPolynomials/` | 26 | Chebyshev, cyclotomic and other classical special polynomials. |
 | `Taylor/` | 12 | Gaussian-rational Taylor bounds and weighted tails. |
 | `Translation/` | 18 | Polynomial shift/translation identities. |
 | `Valuations/` | 85 | [Select twists from the line hypotheses](Valuations/CyclotomicLine/Selection.lean). [Choose the initial torsion point](Valuations/CyclotomicLine/Source.lean). [Choose simultaneous twists with a prescribed error](Valuations/CyclotomicTwists/Selection.lean). [Control the twisted group ring determinants together](Valuations/CyclotomicMultivariate/GroupNorm.lean). [Read the twisted group ring evaluation](Valuations/CyclotomicMultivariate/GroupRing.lean). [Evaluate a twist and control its powers](Valuations/CyclotomicMultivariate/TwistGenerators.lean). [Sum the distances of generator powers from the identity](Valuations/CyclotomicMultivariate/Generators.lean). [Choose one tuple for all positive powers through a bound](Valuations/CyclotomicMultivariate/Uniform.lean). [Read the resulting determinant bounds](Valuations/CyclotomicMultivariate/Norm.lean). [Evaluate the family at one tuple of roots](Valuations/CyclotomicMultivariate/Evaluation.lean). [Choose roots successively with a common valuation bound](Valuations/CyclotomicMultivariate/Iteration.lean). [Update a single cyclotomic coordinate](Valuations/CyclotomicMultivariate/Update.lean). [Bound the normalized determinant valuations at the selected powers](Valuations/CyclotomicPowers/Norm.lean). [Select one root simultaneously for several powers](Valuations/CyclotomicPowers/Specialization.lean). [Control a common prefix for powers of a single root](Valuations/CyclotomicPowers/Rows.lean). [Read the specialized costs as normalized determinant valuations](Valuations/CyclotomicAverage/Norm.lean). [Move from different initial points to one root](Valuations/CyclotomicAverage/OldPoint.lean). [Specialize a whole family at one root of unity](Valuations/CyclotomicAverage/Specialization.lean). [Choose one level for a family of Gauss profiles](Valuations/TropicalProduct/Level.lean). [Sum the clipped valuations over the full grid](Valuations/CyclotomicAverage/Iteration.lean). [Clip valuations](Valuations/ClippedValue.lean), [sum losses on both sides](Valuations/SymmetricLoss.lean) and [select a pivot on the cyclotomic grid](Valuations/CyclotomicAverage/Pivot.lean). [Compute the specialization from a matrix polynomial](Valuations/CyclotomicMatrixEvaluation.lean). [Select a cyclotomic node of controlled valuation](Valuations/CyclotomicMatrixSpecialization.lean). [Compare synthetic quotients and consecutive rows in a cyclotomic lattice](Valuations/CyclotomicMatrixComparison.lean). [Choose a specialization by divided differences](Valuations/PrimePowerDividedDifferences.lean). [Bounded search for a prime-power radius](Valuations/PrimePowerGaussSearch.lean). Extended nonnegative rational valuations `ℚ≥0 ∪ {∞}`, finite valuation sums, bounded search, Gauss valuation, Newton polygon slopes, Gauss's Lemma, and $p$-adic specialization. |

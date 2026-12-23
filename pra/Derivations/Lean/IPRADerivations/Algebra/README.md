@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **2,217 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
+This directory contains **2,220 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
 
 ## Main themes
 
@@ -237,6 +237,13 @@ then gives a homomorphism by evaluation.
 when the weighted column evaluations share a coefficient factor.
 The remaining terms may be in ascending or descending order.
 
+[Evaluate affine combinations of scalar power sums](FiniteSeries/ScalarPowerAffine.lean)
+when the input coefficient programs agree modulo the given positive modulus.
+
+[Multiply in quadratic coordinates](FiniteSeries/QuadraticProduct.lean)
+given a scalar value for `B²`. In a [monic quotient](FiniteSeries/MonicQuadraticProduct.lean)
+the relation `B² = −δ e₀` gives constant part `GK − δ HL`.
+
 [Interchange row and column sums of residue vectors](FiniteAlgebra/ResidueVectorFubini.lean)
 at any positive modulus.
 
@@ -247,4 +254,4 @@ to [transfer a table of responses](FiniteFields/Words/FieldResponseTransfer.lean
 
 ## Catalog
 
-- [`MODULES.md`](MODULES.md) — 275-module catalog linking each Lean file to its source packet and proved theorems.
+- [`MODULES.md`](MODULES.md) — 278-module catalog linking each Lean file to its source packet and proved theorems.
