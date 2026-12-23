@@ -1,6 +1,6 @@
 # `Algebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 283 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 285 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -66,6 +66,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`Algebra/FiniteFields/WordSyntheticRecovery`](FiniteFields/WordSyntheticRecovery.lean) | Finite fields | For a bounded word, `recover_zero` uses a zero quotient and vanishing at the division point to recover the zero word from consecutive Horner values. |
 | [`Algebra/FiniteFields/WordRootRows`](FiniteFields/WordRootRows.lean) | Finite fields | The predicate `points` records a bounded list of distinct field elements. Theorem `quotient_roots` preserves the first L roots after synthetic division at the last of L + 1 points. |
 | [`Algebra/FiniteFields/WordRootBound`](FiniteFields/WordRootBound.lean) | Finite fields | For 1 ≤ r ≤ p^d, `zero_of_word_roots` proves that a word below r^N vanishing at N distinct field points is zero. Theorem `zero_of_roots` takes r = p, with no condition N ≤ d. |
+| [`Algebra/FiniteFields/SeparableWord`](FiniteFields/SeparableWord.lean) | Finite fields | For a valid field word of degree `d ≥ 2`, `pderiv_member` shows that the derivative word represents a nonzero element. If the derivative vanished, `dvd_exponent_of_pderiv_zero` would force `p` to divide every positive period of the class of `X`. |
 | [`Algebra/FiniteFields/Words/UnitPowerVector`](FiniteFields/Words/UnitPowerVector.lean) | Finite fields | For z of order D, `entry_point` reads the power of z at each reduced residue label. Theorem `entry_distinct` separates the entries by their exponents below D. |
 | [`Algebra/FiniteFields/Words/UnitPowerInputs`](FiniteFields/Words/UnitPowerInputs.lean) | Finite fields | The predicate `signedOrbit` records the field, order, coprimality and two distinct conjugates. Under the dyadic and inert hypotheses, `opposite_orbit` supplies these inputs and the separate dimension identity in degree ord_D(−p). |
 | [`Algebra/FiniteFields/Words/UnitPowerTest`](FiniteFields/Words/UnitPowerTest.lean) | Finite fields | From one zero signed value per p² cycle, `two_values` gives both conjugate evaluations at each reduced residue power. Then `two_scans` gives vanishing of the two polynomial scans separately. |
@@ -248,6 +249,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`Algebra/FiniteSeries/WordFieldEvaluation`](FiniteSeries/WordFieldEvaluation.lean) | Finite series | For a coefficient relation equal to a valid field word, `pack_unit`, `pack_sum`, `pack_product` and `pack_power` read coefficient arithmetic as finite field arithmetic. |
 | [`Algebra/FiniteSeries/MonicPacketArithmetic`](FiniteSeries/MonicPacketArithmetic.lean) | Finite series | For q ≥ 2, d ≥ 1 and R < q^d, `pack_monic_unit`, `pack_monic_product` and `pack_monic_power` read the coefficient operations as word operations in the monic quotient. |
 | [`Algebra/FiniteSeries/WordFieldCode`](FiniteSeries/WordFieldCode.lean) | Finite series | For x < p^d, `field_code_read` recovers x from its coefficient code. Theorem `field_code_power` reads every power and `field_code_period` transfers x^m = 1 to the coefficient ring. |
+| [`Algebra/FiniteSeries/WordDerivativeDigits`](FiniteSeries/WordDerivativeDigits.lean) | Finite series | For `p ≥ 2`, `f < p^a` and `N > a`, `pack_derivative_sequence` identifies the first `a` packed derivative coefficients of the monic sequence with the formal derivative word. |
 | [`Algebra/FiniteSeries/WordFieldSeparation`](FiniteSeries/WordFieldSeparation.lean) | Finite series | Theorem `field_inverse_read` reads the equation y = 1 + xy. For a group element x distinct from one, `field_separated` gives an inverse of one minus its coefficient representative. |
 | [`Algebra/FiniteSeries/WordFieldRoot`](FiniteSeries/WordFieldRoot.lean) | Finite series | For every positive divisor m of p^d − 1, `field_root` gives a coefficient representation of an m-th root of unity with separated powers in the given finite field presentation. |
 | [`Algebra/FiniteSeries/WordRootLift`](FiniteSeries/WordRootLift.lean) | Finite series | For a valid field word and m dividing p^d − 1, `period_inverse` computes the inverse of m modulo p. For d ≥ 2 and m ≥ 1, `root_at` gives a normalized m-th root with separated powers at every positive precision and recovers the chosen root modulo p. |

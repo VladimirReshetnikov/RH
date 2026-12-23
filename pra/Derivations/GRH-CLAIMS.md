@@ -191,7 +191,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Algebra/PolynomialWords/RootCount`](Lean/IPRADerivations/Algebra/PolynomialWords/RootCount.lean) | The first-layer exponent at a prime: `factorSum(p, 1, m, p ∸ 1) = gcd(m, p − 1)` (`first_layer_gcd`) and `rootDegree(m, 0, 0, 1, p, 1) = gcd(m, p − 1)` (`root_degree_one`). Roots of `X^m − 1` are roots of `X^g − 1` by Fermat and Bézout (`count_eq_gcd`); at most `g` of them by `factor_budget`; at least `g` because `X^(p−1) − 1 = J·(X^g − 1)` (`cyc_cofactor`), every nonzero residue is a root of it, and `J` has at most `p − 1 − g` roots (`count_gcd_lower`). No primitive root is used. |
 | [`Riemann/AggregateOrder`](Lean/IPRADerivations/AnalyticNumberTheory/Riemann/AggregateOrder.lean) | **Checked.** General comparison (`agg_le_agg`), zero-tail extension (`agg_extend`), and upper-bound monotonicity (`agg_mono`) for running bounded aggregates. |
 | [`Algebra/FiniteFields/CyclotomicRoots`](Lean/IPRADerivations/Algebra/FiniteFields/CyclotomicRoots.lean) | **Checked.** General finite-field cyclotomic root equivalence over `F_p[X]/(X^e + a)`: `x^j = 1` ↔ `rmod(X^j − 1) = 0` (`power_of_rmod`, `rmod_of_power`), Frobenius iteration (`frobenius_iter`, `power_pred_pw`), and Bézout gcd power reduction (`power_comb`, `power_gcd`). |
-| [`Algebra/FiniteFields/FormalDerivative`](Lean/IPRADerivations/Algebra/FiniteFields/FormalDerivative.lean) | **Checked.** Formal derivative over `F_p[X]` and squarefree cyclotomic separation: no monic irreducible `(e, a)` over `F_p` divides `X^g − 1` with multiplicity `≥ 2` (`not_sq_dvd_cyc`). |
+| [`Algebra/FiniteFields/FormalDerivative`](Lean/IPRADerivations/Algebra/FiniteFields/FormalDerivative.lean) | For `LQ = X^g − 1`, the lemma `dvd_exponent_of_pderiv_product_zero` deduces `p ∣ g` if `L′Q` vanishes modulo the field polynomial `L`. This yields `not_sq_dvd_cyc` when `g,K ≥ 1` and `g ∣ p^K − 1`. |
+| [`Algebra/FiniteFields/SeparableWord`](Lean/IPRADerivations/Algebra/FiniteFields/SeparableWord.lean) | For a valid field word of degree `d ≥ 2`, `pderiv_member` shows that the derivative word represents a nonzero element. If the derivative vanished, `dvd_exponent_of_pderiv_zero` would force `p` to divide every positive period of the class of `X`. |
 | [`Algebra/FiniteFields/FrobeniusDegree`](Lean/IPRADerivations/Algebra/FiniteFields/FrobeniusDegree.lean) | **Checked.** Frobenius minimal-degree divisibility over finite fields: `x^(p^K) = x` or `x^(p^K − 1) = 1` in `F_p[X]/(X^e + a)` implies `e ∣ K` (`degree_dvd_of_frobenius_fix`, `degree_dvd_of_power_one`). |
 | [`Algebra/FiniteFields/RootDegreeBridge`](Lean/IPRADerivations/Algebra/FiniteFields/RootDegreeBridge.lean) | **Checked.** For a prime `p` (`primeCode(p) ≥ 1`), `k ≥ 1`, `m ≥ 1`, and a valid irreducible label `(e, a)` dividing `X^m − 1` with `e ∣ k`: bridges `PacketPolynomial.divides` to `rmod(X^j − 1) = 0` (`rmod_cyc_of_divides`, `divides_of_rmod`) and via `Algebra/FiniteFields/CyclotomicRoots.power_gcd` gives `divides(p, e, a, gcd(m, p^k − 1), p ∸ 1) = 1` (`divides_gcd`). |
 | [`Algebra/FiniteFields/RootDegreeUpper`](Lean/IPRADerivations/Algebra/FiniteFields/RootDegreeUpper.lean) | **Checked.** For `p` passing `primeCode`, `p ≥ 2`, `m ≥ 1`, `k ≥ 1`, termwise comparison (`AggregateOrder.agg_le_agg`, `row_le`, `label_le`), tail vanishing past `g = gcd(m, p^k − 1)` (`AggregateOrder.agg_extend`, `row_vanish`), and `FactorBudget.factor_budget` give `factorSum(p, k, m, p ∸ 1) ≤ gcd(m, p^k − 1)` (`factor_sum_gcd_le`) and `rootDegree(m, 0, 0, 1, p, k) ≤ gcd(m, p^k − 1)` (`root_degree_le_gcd`). |
@@ -3621,6 +3622,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Algebra/FiniteSeries/WordFieldEvaluation`](Lean/IPRADerivations/Algebra/FiniteSeries/WordFieldEvaluation.lean) | For a coefficient relation equal to a valid field word, `pack_unit`, `pack_sum`, `pack_product` and `pack_power` read coefficient arithmetic as finite field arithmetic. |
 | [`Algebra/FiniteSeries/MonicPacketArithmetic`](Lean/IPRADerivations/Algebra/FiniteSeries/MonicPacketArithmetic.lean) | For q ≥ 2, d ≥ 1 and R < q^d, `pack_monic_unit`, `pack_monic_product` and `pack_monic_power` read the coefficient operations as word operations in the monic quotient. |
 | [`Algebra/FiniteSeries/WordFieldCode`](Lean/IPRADerivations/Algebra/FiniteSeries/WordFieldCode.lean) | For x < p^d, `field_code_read` recovers x from its coefficient code. Theorem `field_code_power` reads every power and `field_code_period` transfers x^m = 1 to the coefficient ring. |
+| [`Algebra/FiniteSeries/WordDerivativeDigits`](Lean/IPRADerivations/Algebra/FiniteSeries/WordDerivativeDigits.lean) | For `p ≥ 2`, `f < p^a` and `N > a`, `pack_derivative_sequence` identifies the first `a` packed derivative coefficients of the monic sequence with the formal derivative word. |
 | [`Algebra/FiniteSeries/WordFieldSeparation`](Lean/IPRADerivations/Algebra/FiniteSeries/WordFieldSeparation.lean) | Theorem `field_inverse_read` reads the equation y = 1 + xy. For a group element x distinct from one, `field_separated` gives an inverse of one minus its coefficient representative. |
 | [`Algebra/FiniteSeries/WordFieldRoot`](Lean/IPRADerivations/Algebra/FiniteSeries/WordFieldRoot.lean) | For every positive divisor m of p^d − 1, `field_root` gives a coefficient representation of an m-th root of unity with separated powers in the given finite field presentation. |
 | [`Algebra/FiniteSeries/WordRootLift`](Lean/IPRADerivations/Algebra/FiniteSeries/WordRootLift.lean) | For a valid field word and m dividing p^d − 1, `period_inverse` computes the inverse of m modulo p. For d ≥ 2 and m ≥ 1, `root_at` gives a normalized m-th root with separated powers at every positive precision and recovers the chosen root modulo p. |
@@ -13830,6 +13832,20 @@ Suppose `X² + δ` has no root modulo `p`. Negating `B` preserves its square.
 With the inverse power readings established, [`conjugate_value_mul`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassConjugateProduct.lean)
 sends the stored quadratic product of two integral pairs to the
 product of their conjugate evaluations at each label.
+
+#### The derivative of a defining word
+
+Let `L` define a valid field of degree `d ≥ 2` over `F_p`.
+The class of `X` is a unit, so `X^g = 1` for `g = p^d − 1`.
+Write `X^g − 1 = LQ`. If `L′Q` vanishes modulo `L`,
+[differentiating the product](Lean/IPRADerivations/Algebra/FiniteFields/FormalDerivative.lean) forces `p ∣ g`.
+This excludes a zero derivative and gives a
+[nonzero derivative word](Lean/IPRADerivations/Algebra/FiniteFields/SeparableWord.lean).
+
+The [digit identity](Lean/IPRADerivations/Algebra/FiniteSeries/WordDerivativeDigits.lean) works for every base `p ≥ 2`.
+For `f < p^a` and `N > a` the sequence `monicWordSeq p a f N`
+includes the leading one. Packing the first `a` derivative coefficients
+therefore recovers the formal derivative word even when `N = a + 1`.
 
 #### Counting marked sites by orbit
 

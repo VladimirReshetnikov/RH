@@ -13,6 +13,7 @@ Proves the library laws and applies them to `X^g − 1`:
 * `pderiv_mul`: the product rule `D(a · b) = D(a) · b + a · D(b)`;
 * `pderiv_cyc`: `D(X^g − 1) = g · X^{g − 1}`;
 * `not_dvd_pred_pw`: `p ∤ p^K − 1` for `p ≥ 2`, `K ≥ 1`;
+* `dvd_exponent_of_pderiv_product_zero`: the derivative obstruction for one factor and its cofactor;
 * `not_sq_dvd_cyc`: no monic irreducible `(e, a)` over `F_p` divides `X^g − 1` with multiplicity `≥ 2`
   whenever `g ≥ 1` and `g ∣ p^K − 1` (`K ≥ 1`), because a repeated factor divides `g · X^{g − 1}`,
   forcing `p ∣ g` and contradicting `g ∣ p^K − 1`.
@@ -345,85 +346,52 @@ theorem not_dvd_pred_pw {p K : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p)
       (Prf.andE₂ (Division.div_mod_of_lt hM (pred_word_lt hp))))
   exact lt_zero_absurd _ (le_congr (.eqRefl _) (hrem.eqSymm.eqTrans hdvd) (Common.one_le_monus_of_lt (succ zero) p hp2))
 
-/-- A monic irreducible `(e, a)` over `F_p` cannot appear with square multiplicity in `X^g − 1`
-when `g ≥ 1` divides `p^K − 1` (`K ≥ 1`). -/
-theorem not_sq_dvd_cyc {p K e a g B : PTm k}
+/-- If a defining polynomial L divides X^g − 1 with cofactor Q and
+L′Q vanishes modulo L, then the characteristic divides the exponent. -/
+theorem dvd_exponent_of_pderiv_product_zero {p M e a g Q : PTm k}
     (f : Γ ⊢[PRAAx] WordField.valid p e a)
-    (hK : Γ ⊢[PRAAx] le (succ zero) K)
     (hg : Γ ⊢[PRAAx] le (succ zero) g)
-    (hgp : Γ ⊢[PRAAx] dvd g (monus (pw p K) (succ zero)))
-    (heg : Γ ⊢[PRAAx] le e g)
-    (hB : Γ ⊢[PRAAx] lt B (pw p g))
-    (hsq : Γ ⊢[PRAAx] pmul p (succ (WordField.width (g + g))) (fullWord p e a)
-      (pmul p (succ (WordField.width (g + g))) (fullWord p e a) B) ≐ fullWord p g (monus p (succ zero))) :
-    Γ ⊢[PRAAx] Fm.bot := by
-  let M := g + g
+    (heM : Γ ⊢[PRAAx] le e M) (hgM : Γ ⊢[PRAAx] le g M)
+    (hQ : Γ ⊢[PRAAx] lt Q (pw p (monus (WordField.width M) e)))
+    (factor : Γ ⊢[PRAAx] pmul p (succ (WordField.width M)) (fullWord p e a) Q ≐ cyc p g)
+    (hr1 : Γ ⊢[PRAAx] rmod p (WordField.width M) e a
+      (pmul p (WordField.width M) (pderiv p (WordField.width M) (fullWord p e a)) Q) ≐ zero) :
+    Γ ⊢[PRAAx] dvd p g := by
   let N := WordField.width M
-  let N' := succ N
   let L := fullWord p e a
-  let Q := pmul p N' L B
   let cyc := fullWord p g (monus p (succ zero))
   have hp2 := WordField.base f
   have hp := WordField.pos f
   have ha := f.andE₂.andE₂.andE₁
   have he1 := f.andE₂.andE₁
-  -- Width inequalities.
-  have heM : Γ ⊢[PRAAx] le e M := le_trans heg (le_add_right g g)
-  have hgM : Γ ⊢[PRAAx] le g M := le_add_right g g
   have hMN : Γ ⊢[PRAAx] le M N := WordField.fits M
   have heN : Γ ⊢[PRAAx] le e N := le_trans heM hMN
   have hgN : Γ ⊢[PRAAx] lt g N := lt_of_le_of_lt hgM (WordField.Annihilator.room M)
-  have hegM : Γ ⊢[PRAAx] le (e + g) M := Common.add_le_add heg (le_refl g)
-  have hegN : Γ ⊢[PRAAx] le (succ (e + g)) N :=
-    le_trans (Order.succ_le_succ hegM)
-      (le_trans (le_add_left (succ M) M) (le_add_right (M + succ M) M))
-  have he_sub : Γ ⊢[PRAAx] le (e + succ (e + g)) N :=
-    le_trans (Common.add_le_add heM (Order.succ_le_succ hegM))
-      (le_add_right (M + succ M) M)
-  have hsub : Γ ⊢[PRAAx] le (succ (e + g)) (monus N e) :=
-    le_congr (.eqRefl _) (Common.monus_of_eq ((eq_add_of_le he_sub).eqTrans (add_assoc _ _ _))).eqSymm
-      (le_add_right _ _)
-  have hes : Γ ⊢[PRAAx] le (e + g) (monus N e) := le_trans (le_succ_self _) hsub
   have hpg_le : Γ ⊢[PRAAx] le (pred g) g :=
     le_congr (.eqRefl _) (Common.pos_of_one_le hg).eqSymm (le_succ_self (pred g))
-  -- `Q` and `cyc` at width `N`.
-  have hL : Γ ⊢[PRAAx] lt L (pw p (succ e)) := full_lt hp2 ha
-  have hQlow : Γ ⊢[PRAAx] lt Q (pw p (succ (e + g))) :=
-    lt_congr (.eqRefl _) (congrAp2 powF (succ_add e g) (.eqRefl p))
-      (pmul_low hp hL hB (le_congr (succ_add e g).eqSymm (.eqRefl _) (le_trans hegN (le_succ_self N))))
-  have hQN : Γ ⊢[PRAAx] lt Q (pw p N) := lt_of_lt_of_le hQlow (pw_le_pw_exp hp hegN)
-  have hQeq : Γ ⊢[PRAAx] Q ≐ pmul p N L B := pmul_shrink hp (le_succ_self N) hQN
   have hcycN : Γ ⊢[PRAAx] lt cyc (pw p (succ g)) :=
     full_lt hp2 (lt_of_lt_of_le (pred_word_lt hp) (le_base_pw hg))
   have hcycW : Γ ⊢[PRAAx] lt cyc (pw p N) := lt_of_lt_of_le hcycN (pw_le_pw_exp hp hgN)
   have hsqN : Γ ⊢[PRAAx] pmul p N L Q ≐ cyc :=
-    (pmul_shrink hp (le_succ_self N) (lt_congr hsq.eqSymm (.eqRefl _) hcycW)).eqSymm.eqTrans hsq
+    (pmul_shrink hp (le_succ_self N) (lt_congr factor.eqSymm (.eqRefl _) hcycW)).eqSymm.eqTrans factor
   -- `L` divides `X^g − 1`, so `point` is a unit of `WordField`.
   have hrmodCyc : Γ ⊢[PRAAx] rmod p N e a cyc ≐ zero :=
     (rmod_congr_arg (hsqN.eqSymm.eqTrans (pmul_comm _ _ _ _ hp))).eqTrans
-      (red_mul_zero hp2 ha heN (lt_of_lt_of_le hQlow (pw_le_pw_exp hp hsub)))
+      (red_mul_zero hp2 ha heN hQ)
   have hpowG : Γ ⊢[PRAAx] WordField.power p e a (WordField.Annihilator.point p e a) g ≐ succ zero :=
     power_of_rmod f hg heM hgM hrmodCyc
   have hxm := member_of_root f (WordField.Annihilator.point_lt f) hg hpowG
   -- Differentiate `L · Q = cyc` at width `N` and reduce mod `L`.
   have hd : Γ ⊢[PRAAx] pderiv p N cyc ≐ padd p N (pmul p N (pderiv p N L) Q) (pmul p N L (pderiv p N Q)) :=
-    (pderiv_congr (.eqRefl p) (.eqRefl N) hsq.eqSymm).eqTrans (pderiv_mul p N L Q hp)
+    (pderiv_congr (.eqRefl p) (.eqRefl N) factor.eqSymm).eqTrans (pderiv_mul p N L Q hp)
   have hLHS : Γ ⊢[PRAAx] rmod p N e a (pderiv p N cyc) ≐
       rmod p N e a (psmul p N g (xw p (pred g))) :=
     rmod_congr_arg (pderiv_cyc hp2 hg hgN)
-  have hdL : Γ ⊢[PRAAx] lt (pderiv p N L) (pw p e) := pderiv_low hp hL heN
-  have hdQ : Γ ⊢[PRAAx] lt (pderiv p N Q) (pw p (e + g)) :=
-    pderiv_low hp hQlow (le_trans (le_succ_self (e + g)) hegN)
-  have hr1 : Γ ⊢[PRAAx] rmod p N e a (pmul p N (pderiv p N L) Q) ≐ zero :=
-    (rmod_congr_arg ((four_congr mulProg (.eqRefl _) (.eqRefl _) (.eqRefl _) hQeq).eqTrans
-      ((pmul_assoc p N (pderiv p N L) L B hp).eqSymm.eqTrans
-        (four_congr mulProg (.eqRefl _) (.eqRefl _) (pmul_comm _ _ _ _ hp) (.eqRefl _)) |>.eqTrans
-          (pmul_assoc p N L (pderiv p N L) B hp) |>.eqTrans (pmul_comm _ _ _ _ hp)))).eqTrans
-      (red_mul_zero hp2 ha heN (lt_of_lt_of_le (pmul_low hp hdL hB (le_trans hes (Common.monus_le_self N e)))
-        (pw_le_pw_exp hp hes)))
+  have hdQ : Γ ⊢[PRAAx] lt (pderiv p N Q) (pw p (monus N e)) :=
+    pderiv_low hp (lt_of_lt_of_le hQ (pw_le_pw_exp hp (le_succ_self _))) (Common.monus_le_self N e)
   have hr2 : Γ ⊢[PRAAx] rmod p N e a (pmul p N L (pderiv p N Q)) ≐ zero :=
     (rmod_congr_arg (pmul_comm _ _ _ _ hp)).eqTrans
-      (red_mul_zero hp2 ha heN (lt_of_lt_of_le hdQ (pw_le_pw_exp hp hes)))
+      (red_mul_zero hp2 ha heN hdQ)
   have hRHS : Γ ⊢[PRAAx] rmod p N e a (padd p N (pmul p N (pderiv p N L) Q) (pmul p N L (pderiv p N Q))) ≐ zero :=
     (red_add hp2 ha heN (pmul_lt _ _ _ _ hp) (pmul_lt _ _ _ _ hp)).eqTrans
       ((four_congr addProg (.eqRefl _) (.eqRefl _) hr1 hr2).eqTrans
@@ -443,22 +411,69 @@ theorem not_sq_dvd_cyc {p K e a g B : PTm k}
     (WordField.Annihilator.product_at f heM (lt_of_lt_of_le (rem_lt g p hp) (le_base_pw he1))
       (WordField.power_lt f _ _)).eqSymm.eqTrans
       ((rmod_congr_arg hyP).eqTrans (rmod_low hp2 ha heN (zero_lt_pw hp e)))
-  have hrg : Γ ⊢[PRAAx] rem g p ≐ zero :=
-    WordField.cancel f (WordField.power_mem f hxm (pred g))
+  exact WordField.cancel f (WordField.power_mem f hxm (pred g))
       (lt_of_lt_of_le (rem_lt g p hp) (le_base_pw he1)) (zero_lt_pw hp e)
       ((WordField.comm f _ _).eqTrans (hmul.eqTrans (WordField.right_zero f y).eqSymm))
-  -- Hence `p ∣ g ∣ p^K − 1`, impossible.
-  have hpg := DiophantineNumberTheory.Coprime.eq_of_dvd' (Common.pos_of_one_le hp) hrg
-  have hpk := DiophantineNumberTheory.Coprime.eq_of_dvd' (Common.pos_of_one_le hg) hgp
-  have hdpk : Γ ⊢[PRAAx] dvd p (monus (pw p K) (succ zero)) :=
-    (congrAp2 remF ((hpk.eqTrans (congrMul hpg (.eqRefl _))).eqTrans
-      ((mul_assoc _ _ _).eqTrans (zero_add _).eqSymm)) (.eqRefl p)).eqTrans
-      ((rem_add_mul' (Common.pos_of_one_le hp)).eqTrans (rem_zero_left hp))
-  exact not_dvd_pred_pw hp2 hK hdpk
+
+/-- A monic irreducible `(e, a)` over `F_p` cannot appear with square multiplicity in `X^g − 1`
+when `g ≥ 1` divides `p^K − 1` (`K ≥ 1`). -/
+theorem not_sq_dvd_cyc {p K e a g B : PTm k}
+    (f : Γ ⊢[PRAAx] WordField.valid p e a)
+    (hK : Γ ⊢[PRAAx] le (succ zero) K)
+    (hg : Γ ⊢[PRAAx] le (succ zero) g)
+    (hgp : Γ ⊢[PRAAx] dvd g (monus (pw p K) (succ zero)))
+    (heg : Γ ⊢[PRAAx] le e g)
+    (hB : Γ ⊢[PRAAx] lt B (pw p g))
+    (hsq : Γ ⊢[PRAAx] pmul p (succ (WordField.width (g + g))) (fullWord p e a)
+      (pmul p (succ (WordField.width (g + g))) (fullWord p e a) B) ≐ fullWord p g (monus p (succ zero))) :
+    Γ ⊢[PRAAx] Fm.bot := by
+  let M := g + g
+  let N := WordField.width M
+  let N' := succ N
+  let L := fullWord p e a
+  let Q := pmul p N' L B
+  have hp2 := WordField.base f
+  have hp := WordField.pos f
+  have ha := f.andE₂.andE₂.andE₁
+  -- Width inequalities.
+  have heM : Γ ⊢[PRAAx] le e M := le_trans heg (le_add_right g g)
+  have hgM : Γ ⊢[PRAAx] le g M := le_add_right g g
+  have hMN : Γ ⊢[PRAAx] le M N := WordField.fits M
+  have heN : Γ ⊢[PRAAx] le e N := le_trans heM hMN
+  have hegM : Γ ⊢[PRAAx] le (e + g) M := Common.add_le_add heg (le_refl g)
+  have hegN : Γ ⊢[PRAAx] le (succ (e + g)) N :=
+    le_trans (Order.succ_le_succ hegM)
+      (le_trans (le_add_left (succ M) M) (le_add_right (M + succ M) M))
+  have he_sub : Γ ⊢[PRAAx] le (e + succ (e + g)) N :=
+    le_trans (Common.add_le_add heM (Order.succ_le_succ hegM))
+      (le_add_right (M + succ M) M)
+  have hsub : Γ ⊢[PRAAx] le (succ (e + g)) (monus N e) :=
+    le_congr (.eqRefl _) (Common.monus_of_eq ((eq_add_of_le he_sub).eqTrans (add_assoc _ _ _))).eqSymm
+      (le_add_right _ _)
+  have hes : Γ ⊢[PRAAx] le (e + g) (monus N e) := le_trans (le_succ_self _) hsub
+  -- Shrink the cofactor to the derivative width.
+  have hL : Γ ⊢[PRAAx] lt L (pw p (succ e)) := full_lt hp2 ha
+  have hQlow : Γ ⊢[PRAAx] lt Q (pw p (succ (e + g))) :=
+    lt_congr (.eqRefl _) (congrAp2 powF (succ_add e g) (.eqRefl p))
+      (pmul_low hp hL hB (le_congr (succ_add e g).eqSymm (.eqRefl _) (le_trans hegN (le_succ_self N))))
+  have hQN : Γ ⊢[PRAAx] lt Q (pw p N) := lt_of_lt_of_le hQlow (pw_le_pw_exp hp hegN)
+  have hQeq : Γ ⊢[PRAAx] Q ≐ pmul p N L B := pmul_shrink hp (le_succ_self N) hQN
+  have hdL : Γ ⊢[PRAAx] lt (pderiv p N L) (pw p e) := pderiv_low hp hL heN
+  have hr1 : Γ ⊢[PRAAx] rmod p N e a (pmul p N (pderiv p N L) Q) ≐ zero :=
+    (rmod_congr_arg ((four_congr mulProg (.eqRefl _) (.eqRefl _) (.eqRefl _) hQeq).eqTrans
+      ((pmul_assoc p N (pderiv p N L) L B hp).eqSymm.eqTrans
+        (four_congr mulProg (.eqRefl _) (.eqRefl _) (pmul_comm _ _ _ _ hp) (.eqRefl _)) |>.eqTrans
+          (pmul_assoc p N L (pderiv p N L) B hp) |>.eqTrans (pmul_comm _ _ _ _ hp)))).eqTrans
+      (red_mul_zero hp2 ha heN (lt_of_lt_of_le (pmul_low hp hdL hB (le_trans hes (Common.monus_le_self N e)))
+        (pw_le_pw_exp hp hes)))
+  have hrg := dvd_exponent_of_pderiv_product_zero f hg heM hgM
+    (lt_of_lt_of_le hQlow (pw_le_pw_exp hp hsub)) hsq hr1
+  exact not_dvd_pred_pw hp2 hK (dvd_trans_all hrg hgp)
 
 #print axioms pderiv_mul
 #print axioms pderiv_cyc
 #print axioms not_dvd_pred_pw
+#print axioms dvd_exponent_of_pderiv_product_zero
 #print axioms not_sq_dvd_cyc
 
 end LeanProofs.IPRA.Algebra.FiniteFields

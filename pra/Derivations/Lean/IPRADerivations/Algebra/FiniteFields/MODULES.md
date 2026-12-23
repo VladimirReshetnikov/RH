@@ -187,6 +187,7 @@ Back to the [proof guide](README.md).
 | [`WordSyntheticRecovery`](WordSyntheticRecovery.lean) | For a bounded word, `recover_zero` uses a zero quotient and vanishing at the division point to recover the zero word from consecutive Horner values. |
 | [`WordRootRows`](WordRootRows.lean) | The predicate `points` records a bounded list of distinct field elements. Theorem `quotient_roots` preserves the first L roots after synthetic division at the last of L + 1 points. |
 | [`WordRootBound`](WordRootBound.lean) | For 1 ≤ r ≤ p^d, `zero_of_word_roots` proves that a word below r^N vanishing at N distinct field points is zero. Theorem `zero_of_roots` takes r = p, with no condition N ≤ d. |
+| [`SeparableWord`](SeparableWord.lean) | For a valid field word of degree `d ≥ 2`, `pderiv_member` shows that the derivative word represents a nonzero element. If the derivative vanished, `dvd_exponent_of_pderiv_zero` would force `p` to divide every positive period of the class of `X`. |
 | [`ConjugateNorm`](ConjugateNorm.lean) | Multiply a sum by its conjugate to evaluate the norm. |
 | [`QuadraticNorm`](QuadraticNorm.lean) | Compute the generator norm from its two base-p digits. |
 | [`QuadraticNormOrder`](QuadraticNormOrder.lean) | Prove that the norm has order p − 1 for an arbitrary defining constant. |

@@ -3446,6 +3446,7 @@ import IPRADerivations.Algebra.FiniteFields.Words.PacketArithmetic
 import IPRADerivations.Algebra.FiniteSeries.WordFieldEvaluation
 import IPRADerivations.Algebra.FiniteSeries.MonicPacketArithmetic
 import IPRADerivations.Algebra.FiniteSeries.WordFieldCode
+import IPRADerivations.Algebra.FiniteSeries.WordDerivativeDigits
 import IPRADerivations.Algebra.FiniteSeries.WordFieldSeparation
 import IPRADerivations.Algebra.FiniteSeries.WordFieldRoot
 import IPRADerivations.Algebra.FiniteSeries.WordRootLift
@@ -16603,6 +16604,7 @@ import IPRADerivations.Algebra.FiniteFields.Orbits.OrbitMinimalConstant
 import IPRADerivations.Algebra.FiniteFields.Orbits.OrbitExponentCycle
 import IPRADerivations.Algebra.FiniteFields.Orbits.OrbitExponentLabels
 import IPRADerivations.Algebra.FiniteFields.FormalDerivative
+import IPRADerivations.Algebra.FiniteFields.SeparableWord
 import IPRADerivations.Algebra.FiniteFields.FrobeniusDegree
 import IPRADerivations.Algebra.PolynomialWords.MonicProjection
 import IPRADerivations.Algebra.PolynomialWords.MonicProjectionProduct
