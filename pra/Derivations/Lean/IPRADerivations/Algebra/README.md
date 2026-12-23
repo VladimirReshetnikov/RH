@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **2,283 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
+This directory contains **2,289 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
 
 ## Main themes
 
@@ -380,6 +380,16 @@ using normalized multiplicative weights.
 and [obtain a ramified action from a rational map](DividedPowers/RamifiedSamplePolynomial.lean)
 with normalized constant rows on the translated cubic.
 
+[Substitute in arbitrary Taylor sums](DividedPowers/OrdinaryTaylorComposition.lean),
+[evaluate the theta numerators](DividedPowers/ThetaActionExpressions.lean)
+and [construct the parameter action](DividedPowers/ThetaJetAction.lean).
+[Recover the translated coordinate symmetry](DividedPowers/TranslatedThetaAction.lean)
+from a normalized theta test with two extra rows at unit speed.
+
+[Invert a root of a negative unit](DividedPowers/NegativeRootInverse.lean)
+and [transport a horizontal theta test](DividedPowers/HorizontalThetaAction.lean)
+to an algebra containing that root, preserving the modulus.
+
 [Interchange row and column sums of residue vectors](FiniteAlgebra/ResidueVectorFubini.lean)
 at any positive modulus.
 
@@ -390,4 +400,4 @@ to [transfer a table of responses](FiniteFields/Words/FieldResponseTransfer.lean
 
 ## Catalog
 
-- [`MODULES.md`](MODULES.md) — 343-module catalog linking each Lean file to its source packet and proved theorems.
+- [`MODULES.md`](MODULES.md) — 349-module catalog linking each Lean file to its source packet and proved theorems.

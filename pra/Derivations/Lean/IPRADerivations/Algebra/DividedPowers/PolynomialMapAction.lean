@@ -1,7 +1,7 @@
 import IPRADerivations.Algebra.DividedPowers.RationalAction
 import IPRADerivations.Algebra.DividedPowers.WeightedPolynomialMap
 import IPRADerivations.Algebra.FiniteSeries.EvaluationOrigin
-import IPRADerivations.Algebra.FiniteSeries.EvaluationComposition
+import IPRADerivations.Algebra.DividedPowers.OrdinaryTaylorComposition
 import IPRADerivations.Algebra.FiniteSeries.CubicInitial
 
 /-! # Construct the rational action on a single parameter
@@ -18,8 +18,7 @@ namespace LeanProofs.IPRA.Algebra.DividedPowers.OrdinaryRing
 
 open_ipra
 open LeanProofs.IPRA.Algebra.FiniteSeries
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr sequence_congr_bounded)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence)
 open Coefficients
 
 variable [Coefficients] {n : ℕ} {Γ : List (Fm PTm n)}
@@ -65,10 +64,8 @@ theorem polynomial_map_action (w : PTm 2) (t a b z m A B C X Y : PTm n)
   let y := W (sequence readY N H)
   let D := jetRescale c.q c.F c.R c.S N z
   have sub (P : PTm n) : j (evalJet c.q c.F c.R c.S c.N N Y (E P)) =
-      j (evalJet c.q c.F c.R c.S (succ m) N x P) := by
-    refine of_jet_congr _ ((eval_jet_comp _ _ _ _ _ _ _ _ _ _ _ c.hq c.hF c.hR low
-      (le_congr (.eqRefl _) (one_mul _).eqSymm (le_refl _))).eqTrans ?_)
-    exact eval_jet_congr _ _ _ _ _ _ (hx.eqTrans recover).eqSymm (.eqRefl _)
+      j (evalJet c.q c.F c.R c.S (succ m) N x P) :=
+    evaluation_taylor c jetEntry Y U x (succ (succ m)) P low (hx.eqTrans recover)
   have dx : j (D X) = j (D x) := of_jet_congr _ (jet_rescale_congr _ _ _ _ _ (.eqRefl _) hx.eqSymm)
   have dy : j (D Y) = j (D y) := of_jet_congr _ (jet_rescale_congr _ _ _ _ _ (.eqRefl _) hy.eqSymm)
   dsimp only [j, D, N] at sub dx dy ⊢

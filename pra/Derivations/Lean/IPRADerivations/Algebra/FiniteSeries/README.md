@@ -699,6 +699,11 @@ and [divisibility](CongruenceDivisibility.lean). It
 [fixes a constructed sequence](CongruenceFixed.lean) already
 supported in the chosen class.
 
+[Taylor composition](EvaluationComposition.lean) allows any
+coefficient program and term count. If `Z` vanishes to order `a`
+and `N ≤ a(d+1)`, keeping the intermediate jet through degree `d`
+suffices for substitution at length `N`, even for an empty sum.
+
 To pass from `Y` to `T = H(Y)` with [generator](CoordinateGenerator.lean)
 `H = X − E` and `E` of order at
 least two, compute [the inverse iteration](InverseIteration.lean)

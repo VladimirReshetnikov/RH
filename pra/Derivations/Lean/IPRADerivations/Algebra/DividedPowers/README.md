@@ -943,6 +943,24 @@ by two equalities of reduced rows. Differentiate before truncating.
 or at the indeterminate. For odd prime `p` and `d ≥ 1` it constructs
 the action in `quadraticActionTest` at the required longer length.
 
+[OrdinaryTaylorComposition](OrdinaryTaylorComposition.lean) handles
+Taylor substitution for any term count, including zero, in both
+the rational map and theta actions.
+[ThetaActionExpressions](ThetaActionExpressions.lean) gives the two
+numerators used in [ThetaJetAction](ThetaJetAction.lean).
+[TranslatedThetaAction](TranslatedThetaAction.lean) derives
+`Y(zT) = g(Y(T))` through degree `d ≥ 1` for odd prime `p`, unit
+speed `z` and `P(0) = 1` from a theta test of length `d+2` at the
+zero initial point. The modulus stays fixed.
+
+[NegativeRootInverse](NegativeRootInverse.lean) turns `z² = −δ`
+and `jδ ≡ 1 mod q` into the inverse speed `−jz`.
+[HorizontalThetaAction](HorizontalThetaAction.lean) transports
+a normalized horizontal formula from the source algebra to the
+one containing `z`. For odd prime `p` and `d ≥ 1`, the length-`d+2`
+formula yields a degree-`d` translated action, the denominator's
+constant and linear rows, and the length-`d` theta test.
+
 [TranslatedCurveUnits](TranslatedCurveUnits.lean) proves that the corrected
 curve and the two exponential factors have unit constant coefficient.
 [TranslatedSplitSlope](TranslatedSplitSlope.lean) and

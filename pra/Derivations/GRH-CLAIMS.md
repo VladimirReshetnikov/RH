@@ -5870,6 +5870,14 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Algebra/DividedPowers/WeightedThetaCoordinates`](Lean/IPRADerivations/Algebra/DividedPowers/WeightedThetaCoordinates.lean) | Under the same theta and speed hypotheses, `weighted_theta_coordinates` transfers both coordinate equations to ordinary jets of length `d+1` for multiplicative weights with initial weight one. |
 | [`Algebra/DividedPowers/JetPolynomialTest`](Lean/IPRADerivations/Algebra/DividedPowers/JetPolynomialTest.lean) | The equivalence `jet_polynomial_identities_iff` expresses the two differential identities in the ordinary jet quotient by finite equalities after reduction. At the indeterminate, `jet_polynomial_test_iff` identifies the resulting iPRA test with the jet certificate. |
 | [`Algebra/DividedPowers/RamifiedSamplePolynomial`](Lean/IPRADerivations/Algebra/DividedPowers/RamifiedSamplePolynomial.lean) | For odd prime `p` and `d ≥ 1`, `quadratic_action_of_curve_polynomial` and `quadratic_action_of_jet` produce the explicit quadratic action from the normalized constant rows and the differential identities checked on the curve or at the indeterminate, respectively. |
+| [`Algebra/FiniteSeries/EvaluationComposition`](Lean/IPRADerivations/Algebra/FiniteSeries/EvaluationComposition.lean) | Under the vanishing and truncation bounds, `eval_jet_taylor_comp` commutes substitution with a Taylor sum for any coefficient program and term count. The original `eval_jet_comp` specializes this to a nonempty sum of jet coefficients. |
+| [`Algebra/DividedPowers/OrdinaryTaylorComposition`](Lean/IPRADerivations/Algebra/DividedPowers/OrdinaryTaylorComposition.lean) | For a jet vanishing at the origin, `evaluation_taylor` substitutes into a Taylor sum with any number of terms. `hom_jet_expr` evaluates fixed jet expressions under a ring homomorphism. |
+| [`Algebra/DividedPowers/PolynomialMapAction`](Lean/IPRADerivations/Algebra/DividedPowers/PolynomialMapAction.lean) | For the weighted coordinates and a normalized rational map on the curve, `polynomial_map_action` recovers the parameter action under the odd modulus and cubic recovery hypotheses. It uses the same Taylor substitution as the theta action. |
+| [`Algebra/DividedPowers/ThetaActionExpressions`](Lean/IPRADerivations/Algebra/DividedPowers/ThetaActionExpressions.lean) | The fixed numerators `value_coordinateExpr` and `value_velocityExpr` evaluate to the scaled coordinate and velocity numerators. The constant correction cancels from the latter. |
+| [`Algebra/DividedPowers/ThetaJetAction`](Lean/IPRADerivations/Algebra/DividedPowers/ThetaJetAction.lean) | For positive degree and odd modulus, `theta_action_of_coordinates` uses the cleared equations, cubic recovery, zero initial parameter and `P(0) = 1` to express the rescaled parameter as a jet in the original parameter. |
+| [`Algebra/DividedPowers/TranslatedThetaAction`](Lean/IPRADerivations/Algebra/DividedPowers/TranslatedThetaAction.lean) | For odd prime `p` and `d ≥ 1`, `translated_theta_action` derives the degree-`d` parameter action at unit speed from a length-`d+2` theta test at the zero initial point with `P(0) = 1`, at the original modulus. |
+| [`Algebra/DividedPowers/NegativeRootInverse`](Lean/IPRADerivations/Algebra/DividedPowers/NegativeRootInverse.lean) | If `z² = −δ` and `jδ ≡ 1 mod q`, `negative_root_inverse` proves that the constant table for `−jz` inverts the constant table for `z`. |
+| [`Algebra/DividedPowers/HorizontalThetaAction`](Lean/IPRADerivations/Algebra/DividedPowers/HorizontalThetaAction.lean) | For odd prime `p` and `d ≥ 1`, `horizontal_action_map` transports a normalized horizontal test of length `d+2` along a coefficient homomorphism to a ring with `z² = −δ` and invertible `δ`. It gives the degree-`d` translated action, the mapped constant and linear rows and the length-`d` theta test. |
 | [`GRH/Completion/TerminalNullCouplingThetaThreeFixedSource`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeFixedSource.lean) | At precision 2d, compute the degree-4j coefficient of the complete common source after rescaling both the residual table and the corrected curves at three. Recover the original entry using the inverse of 28^j without losing precision. |
 | [`GRH/Completion/TerminalNullCouplingThetaThreeMatrixEntry`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeMatrixEntry.lean) | For arbitrary matrices, compute the top entry at three and positive degree d = 4j using the fixed rational table, residual rescaling and one scalar inverse. |
 | [`GRH/Completion/TerminalNullCouplingThetaThreeMatrixResidual`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeMatrixResidual.lean) | Construct a single residual table at three realizing all top reads of the fixed rational calculation for any prescribed word coefficients. |
@@ -14892,9 +14900,8 @@ B² V = w³ (B Aₓ − Bₓ A) x′
 
 This calculation works for arithmetic `m`, including `m = 0`, and
 uses no inverse of `B` or `x′`. For the inert application at degree
-`d`, `N = d+1` requires a test at length `d+2`. Passing from these
-table identities to the translated coordinate symmetry and supplying
-the longer test for the intended curve remain separate steps.
+`d`, `N = d+1` requires a test at length `d+2`. The longer test
+for the intended curve remains an input.
 
 #### Theta coordinates on the weighted curve history
 
@@ -14909,10 +14916,9 @@ and the polynomial evaluations to the `d+1` entries through degree `d`.
 [Multiplicative weights](Lean/IPRADerivations/Algebra/DividedPowers/WeightedThetaCoordinates.lean) with initial value one
 carry these equations into ordinary jets at that length. Evaluating
 `P` and its first three derivatives uses `m+3`, `m+2`, `m+1` and
-`m` terms respectively, allowing an empty last sum. To use these
-identities for inert symmetry we still need the longer test on the
-intended curve and a substitution giving the translated coordinate
-action.
+`m` terms respectively, allowing an empty last sum. The
+[translated action](Lean/IPRADerivations/Algebra/DividedPowers/TranslatedThetaAction.lean) uses these identities with
+derivative weights and a normalized denominator.
 
 #### A finite rational map test for the ramified action
 
@@ -14934,6 +14940,42 @@ the input rows are unreduced.
 For the [ramified sample](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaQuadraticSample.lean) it remains to supply the
 normalized rows and identities for the intended point and compare
 the resulting parameter and correction with the rational data.
+
+#### Translated coordinate symmetry from the longer theta test
+
+Take `d ≥ 1` and a monic coefficient algebra modulo `p^k ≥ 2` for
+an odd prime `p`. Assume `P(0) = 1`, an inverse `w` for the speed
+`z` and the curve theta test at the zero initial point with constant
+correction `e` at length `d+2`. The [translated action](Lean/IPRADerivations/Algebra/DividedPowers/TranslatedThetaAction.lean)
+computes a jet `g` with `Y(zT) = g(Y(T))` through degree `d` at the
+same modulus. These hypotheses supply the coordinate symmetry.
+The longer test on the intended curve and any separate derivative
+condition still require proof.
+
+The [weighted equations](Lean/IPRADerivations/Algebra/DividedPowers/WeightedThetaCoordinates.lean) determine the two
+[theta numerators](Lean/IPRADerivations/Algebra/DividedPowers/ThetaActionExpressions.lean). The [jet construction](Lean/IPRADerivations/Algebra/DividedPowers/ThetaJetAction.lean)
+substitutes the cubic expression for the first coordinate into `P`
+and its first three derivatives. The [Taylor composition rule](Lean/IPRADerivations/Algebra/FiniteSeries/EvaluationComposition.lean)
+allows any coefficient program and term count, including the empty
+sum for the third derivative when `m = 0`. Its [ordinary jet form](Lean/IPRADerivations/Algebra/DividedPowers/OrdinaryTaylorComposition.lean)
+also gives the substitution in the [rational map action](Lean/IPRADerivations/Algebra/DividedPowers/PolynomialMapAction.lean).
+
+#### A horizontal theta test before adjoining a speed
+
+Work at modulus `q = p^k ≥ 2` for an odd prime `p` and fix `d ≥ 1`.
+Assume `P(0) = 1` and the horizontal theta formula of length `d+2`
+over the source algebra with squared speed `−δ`. Take a coefficient
+homomorphism into a second algebra at the same modulus, a root
+`z² = −δ` there and `jδ ≡ 1 mod q`. The [inverse speed](Lean/IPRADerivations/Algebra/DividedPowers/NegativeRootInverse.lean)
+is `−jz`. Only the target needs the root.
+
+The [change of coefficients](Lean/IPRADerivations/Algebra/DividedPowers/HorizontalThetaAction.lean) maps the curve
+parameter, the correction and the `m+3` denominator coefficients.
+It gives the [translated action](Lean/IPRADerivations/Algebra/DividedPowers/TranslatedThetaAction.lean) through
+degree `d` and the theta test at length `d`. The mapped denominator
+has constant term one and its linear term equals the image of the
+original linear term as a constant table. The longer source identity
+and any additional derivative condition remain separate inputs.
 
 #### Counting marked sites by orbit
 

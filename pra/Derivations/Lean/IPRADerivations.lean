@@ -1743,6 +1743,12 @@ import IPRADerivations.Algebra.DividedPowers.CurveThetaCoordinates
 import IPRADerivations.Algebra.DividedPowers.WeightedThetaCoordinates
 import IPRADerivations.Algebra.DividedPowers.JetPolynomialTest
 import IPRADerivations.Algebra.DividedPowers.RamifiedSamplePolynomial
+import IPRADerivations.Algebra.DividedPowers.OrdinaryTaylorComposition
+import IPRADerivations.Algebra.DividedPowers.ThetaActionExpressions
+import IPRADerivations.Algebra.DividedPowers.ThetaJetAction
+import IPRADerivations.Algebra.DividedPowers.TranslatedThetaAction
+import IPRADerivations.Algebra.DividedPowers.NegativeRootInverse
+import IPRADerivations.Algebra.DividedPowers.HorizontalThetaAction
 import IPRADerivations.Algebra.DividedPowers.InertModelInputs
 import IPRADerivations.Algebra.DividedPowers.InertModelTests
 import IPRADerivations.Algebra.DividedPowers.LemniscaticInert
