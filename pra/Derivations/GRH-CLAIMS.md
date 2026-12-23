@@ -3471,6 +3471,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullPrimeStageSourceThreshold`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageSourceThreshold.lean) | For the original loss, `cleared_stage_loss` uses the totient of the conductor. With the common bounds and the exact filling, `stage_thresholds` gives the threshold less the collision credit, and the full threshold under early coverage. |
 | [`GRH/Completion/TerminalNullPrimeStageSourceFloor`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageSourceFloor.lean) | In a generated model with a fitting word and the theta comparison, `zero_mark_floors` transfers both bounds to the valuation of every nonzero changed entry of the unmarked source. |
 | [`GRH/Completion/TerminalNullCofinalEarlyThreshold`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalEarlyThreshold.lean) | For a common filling at the principal cutoff, `cofinal_zero_thresholds` gives the full threshold on the ramified branch. On the inert branch the bound uses a credit unless the full multiplier or the order test suffices. |
+| [`GRH/Completion/TerminalNullPrimeStageMarkedThreshold`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageMarkedThreshold.lean) | For the source loss and a short-hit table, `marked_threshold` gives the full threshold after the slot cost, the loss at every orbit address and the residual charge on the supported rows. |
+| [`GRH/Completion/TerminalNullCofinalMarkedRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalMarkedRoom.lean) | At the place cutoff, `cofinal_marked_room` gives `L³ ≤ N` and `NL²B ≤ xb` for the computed ranks and column offset at every lift. |
+| [`GRH/Completion/TerminalNullCofinalMarkedThreshold`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalMarkedThreshold.lean) | For a bounded filling with exact counts at the principal cutoff, `cofinal_marked_thresholds` gives the full threshold on the unmarked stage or on a marked stage at a short hit. The inert branch also has the bound with credit for the auxiliary columns. |
+| [`GRH/Completion/TerminalNullPrimeStageMarkedFloor`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageMarkedFloor.lean) | The identity `orbit_correction` factors the correction into a diagonal ratio and the product over orbit addresses. In a generated model, `marked_floor` gives the valuation bound for a nonzero corrected entry of a fitting word under the theta comparison. |
 | [`Foundations/LeastExponent`](Lean/IPRADerivations/Foundations/LeastExponent.lean) | `least_exponent_found` computes the least covering exponent for a base at least two. `digit_count_cover` applies it to the successor to count digits, assigning zero digits to zero. |
 | [`Foundations/WeightedExponent`](Lean/IPRADerivations/Foundations/WeightedExponent.lean) | `weighted_exponent` bounds a weighted multiple of the least exponent by using the cube bound for small bases and a separate multiplicity bound for large bases. |
 | [`Foundations/ShortExponent`](Lean/IPRADerivations/Foundations/ShortExponent.lean) | `short_exponent_le` compares an exponent below the power threshold with the first covering exponent. `short_large` forces the exponent to be zero when the base already reaches the threshold. |
@@ -12655,6 +12659,25 @@ the weaker bound even at a short hit with unit multiplier.
 In a generated model the [changed entry](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageSourceFloor.lean) of a fitting
 word has the corresponding valuation bound if nonzero. This still
 requires the theta comparison for that network.
+
+At a short hit the [two extra estimates](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalMarkedRoom.lean) are
+`L³ ≤ N` and `NL²B ≤ xb`. Indeed `L ≤ x`, `x⁴⁸ ≤ N`, `B ≤ N³`
+and `N⁶ ≤ b`. Put `u = (j+1) Q r₀ (h−1)`. The [marked threshold](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageMarkedThreshold.lean)
+uses the same `k` with cost `c + Qu` and residual charge
+`r₀ (xb/N + B) t` for `t` nonzero sites of the supported table.
+
+At the [principal cutoff](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalMarkedThreshold.lean) the inert alternatives now
+give the full bound either on the original unmarked stage or on
+the marked stage. The auxiliary bound with credit holds in both
+cases. The ramified stage uses the full unmarked bound.
+
+For a fitting word and the corresponding theta comparison, multiply
+the changed entry by the [diagonal ratio and the orbit product](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageMarkedFloor.lean).
+The ratio has exponent equal to the opposite row count minus the
+marked row count. Each orbit address contributes exponent
+`xb · multiplicity − u`, including addresses of multiplicity zero.
+The corrected entry, if nonzero, has valuation at least `k`.
+It remains to realize these factors in the operator calculation.
 
 For inert stages with the restricted marks, [`support_price`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageSupport.lean)
 uses the first two size bounds and the short-power hypotheses above.
