@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,837 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,838 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -1211,6 +1211,15 @@ and [bound the logarithm of its power](TerminalCorrectedGramRates.lean).
 from the selected norm estimates, covolume with two units to spare,
 the short-column bound and signed gamma and volume bounds. Evaluate
 them at the principal price of the powered norm.
+
+[Prove the two signed height estimates](TerminalDeterminantChartFees.lean)
+on the same mesh as the powered norm. For volume,
+[apply the indexed lift tests](TerminalRateHeckeIndexed.lean),
+[sum the factors](TerminalRateHeckeProduct.lean) and
+[transfer the product once](TerminalRateHeckePayment.lean).
+[Use the square ratios for gamma](TerminalRateHeckeGamma.lean).
+Both transfers require local comparisons, real and integral bounds
+and a mesh allowance. The covolume reserve is separate.
 
 At the principal price, [compute the chart cap](TerminalDeterminantChartHeight.lean)
 and [bound the index separately](TerminalDeterminantChartIndex.lean).

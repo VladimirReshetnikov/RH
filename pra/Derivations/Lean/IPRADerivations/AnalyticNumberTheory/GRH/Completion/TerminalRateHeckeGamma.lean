@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.SignedPrimeMultiplierTransfer
 import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.SignedPrimeSquareRatios
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateHeckePadding
 
@@ -18,7 +19,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRateHeckeBudget
 open_ipra
 open LeanProofs.IPRA.Analysis
 open Products (fact)
-open SignedPrimeHeight (Family Scale SquareRatios allowance bound square squareRow transfer_tail)
+open SignedPrimeHeight (Family Scale SquareRatios allowance bound square squareRow transferMesh transfer_on_mesh)
 open PrimeRemainderAdmissibleRanks (auxiliaryRank)
 open PrimeRemainderCenterName (source)
 open PrimeRemainderCofinalPlaces (cutoffWithPlaces)
@@ -26,7 +27,7 @@ open PrimeRemainderPairedSourceConfiguration (Inputs)
 open RationalLogarithmRate (scalarFactors regular_of_scalarFactors)
 open RationalPrimeValuation (integralFactors)
 open TerminalGainCofinalSource (data)
-open TerminalGainWeight (size size_add)
+open TerminalGainWeight (size size_add column)
 open TerminalEmbeddingSource (fees)
 open TerminalDeterminantProduct (localBounds)
 open TerminalLocalHeight (Chart)
@@ -80,6 +81,28 @@ private theorem price_square {s : Scale} {A : Family} {n m r N T b : PTm 1} {a :
   unfold squareRow
   ipra_zle zsl paid + 𝔞 (s.U*s.F*s.c)*zsl norm + 𝔞 (s.K*s.c*T)*sl spare
 
+/-- The auxiliary ratio estimate before the finite fee is rounded.
+The prescribed mesh can come from the powered principal norm. -/
+theorem gamma_bound_of_local (V : Scale) (M L : PTm 1) (A : Family) (n : PTm 1)
+    (d : SquareRatios) (R : ZB) (a : ZT 1) {m r N b : PTm 1}
+    (hw : V.w = column M L) (hf : V.F = fact L)
+    (hd : Γ ⊢[PRAAx] le one V.K) (hm : Γ ⊢[PRAAx] le one M)
+    (hl : Γ ⊢[PRAAx] le (M*V.N) L)
+    (size : Γ ⊢[PRAAx] le (num 4*pairs m r*N) b) (hb : Γ ⊢[PRAAx] le two b)
+    (normalized : Γ ⊢[PRAAx] zle a (ZT.ofNat zero))
+    (rows : Γ ⊢[PRAAx] ramified V A n m r N (V.U*V.F))
+    (real : Γ ⊢[PRAAx] scalarFactors d.h A.arch n d.u V.K (var 0))
+    (tail : Γ ⊢[PRAAx] integralFactors d.h n d.u V.N)
+    (localTest : Γ ⊢[PRAAx] localBounds R (squareRow A n) (d.multiplier n) V.c V.N (var 0))
+    (mass : Γ ⊢[PRAAx] transferMesh V R (squareRow A n) (d.multiplier n) M one (V.U*V.F)) :
+    Γ ⊢[PRAAx] bound V a R (ZT.ofNat (V.U*V.F*b)) := by
+  have price := price_square size hb rows normalized
+  have room : Γ ⊢[PRAAx] le (V.U*V.F*one) (V.U*V.F) :=
+    le_congr (Common.mul_one_right (V.U*V.F)).eqSymm (.eqRefl _) (le_refl _)
+  have pay := transfer_on_mesh hw hf hd hm hl (d.under_multiplier (A := A) hd real)
+    (d.tail tail) localTest room mass price
+  exact SignedPrimeHeight.mono pay (le_refl _) (le_refl _) (by ipra_zle 0)
+
 theorem gamma_of_local (s : Inputs) (x t B p I r E : PTm 1) (z : Chart) (a : Arch) (W : ZB)
     (A : Family) (n : PTm 1) (d : SquareRatios)
     (right : s.rightModulus = one)
@@ -112,12 +135,11 @@ theorem gamma_of_local (s : Inputs) (x t B p I r E : PTm 1) (z : Chart) (a : Arc
   have geometry := TerminalGainArchRowReserve.geometry s x t B p srcF srcG large hB
   have hb : Γ ⊢[PRAAx] le two o.base := le_trans (le_base_pw (Common.one_le_succ (num 33)))
     geometry.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
-  have price := price_square (scalar_size s x t B p srcF srcG large hB) hb rows normalized
-  have pay := transfer_tail (s := P) (M := c.mesh) (L := c.horizon) rfl rfl hd hm schedule.andE₂
-    (d.under_multiplier hd real) (d.tail tail) localTest mass price
+  have pay := gamma_bound_of_local P c.mesh c.horizon A n d (gammaRow z) a.gamma
+    rfl rfl hd hm schedule.andE₂ (scalar_size s x t B p srcF srcG large hB) hb normalized
+    rows real tail localTest (.orI₁ mass)
   have level := (cofinal s x t B p T right srcF srcG large hB).andE₁
-  apply auxiliary_price o z a K E c.mesh c.horizon _ degree power hE level
-  exact SignedPrimeHeight.mono pay (le_refl _) (le_refl _) (by ipra_zle 0)
+  exact auxiliary_price o z a K E c.mesh c.horizon _ degree power hE level pay
 
 theorem gamma_of_ratios (s : Inputs) (x t B p I r E : PTm 1) (z : Chart) (a : Arch) (W : ZB)
     (A : Family) (n : PTm 1) (d : SquareRatios)
@@ -145,6 +167,7 @@ theorem gamma_of_ratios (s : Inputs) (x t B p I r E : PTm 1) (z : Chart) (a : Ar
     normalized rows real tail (d.local_bounds (regular_of_scalarFactors real) tests)
 
 #print axioms joint_mass
+#print axioms gamma_bound_of_local
 #print axioms gamma_of_local
 #print axioms gamma_of_ratios
 

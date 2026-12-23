@@ -16,22 +16,19 @@ set_option maxRecDepth 22000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRateHeckeBudget
 
 open_ipra
-open LeanProofs.IPRA.Analysis.GammaEulerMesh (factorial_positive)
 open LeanProofs.IPRA.Analysis.Products (fact)
-open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_of_eq')
 open SignedPrimeHeight (Family bound indexed family combine product)
 open TerminalEmbeddingSource (fees)
 open TerminalOriginalPrimeExponent (SourceData)
 open TerminalRateAccount (demand schedule)
 open PrimeRemainderAdmissibleRanks (auxiliaryRank)
-open FinalLevelPlaceCount (fullCount cofinal_count_bounds)
+open FinalLevelPlaceCount (fullCount)
 open FinalLevelTargetPower (levelPower)
 open PrimeRemainderCenterName (source)
 open PrimeRemainderCofinalPlaces (cutoffWithPlaces)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
 open PrimeWindowSupplyCofinal (cutoffWithSupply)
 open PrimeWindowTowerFinalSubstitution (supplyThreshold)
-open TerminalDeterminantProduct (primeMajorant)
 open TerminalGainArchCofinal (level)
 open TerminalGainCofinalSource (data)
 open TerminalGainWeight (column)
@@ -91,6 +88,14 @@ theorem accumulate_weighted {V : SignedPrimeHeight.Scale} {o : SourceData} {A : 
   unfold bound at price ⊢
   ipra_zle zsl price + 𝔞 (V.U*V.F*V.c)*zsl real
 
+theorem weighted_of_factors {V : SignedPrimeHeight.Scale} {m v T η : PTm 1}
+    {a R : ZB} {h : ZT 1}
+    (rest : Γ ⊢[PRAAx] le T (m*η) ⋏ SignedPrimeHeight.factors V m a R one
+      (ZT.ofNat v*(h-ZT.ofNat η))) :
+    Γ ⊢[PRAAx] weightedLifts V m v T a R h := by
+  have all := family _ _ _ _ _ _ rest.andE₂
+  exact SignedPrimeHeight.mono all (le_refl _) (le_refl _) (by ipra_zle 𝔞 v*sl rest.andE₁)
+
 theorem weighted_of_parts (s : Inputs) (x t B D r v : PTm 1) (z : Chart)
     (A : ProductData)
     (left : s.leftModulus = num 18480) (right : s.rightModulus = one)
@@ -122,8 +127,7 @@ theorem weighted_of_parts (s : Inputs) (x t B D r v : PTm 1) (z : Chart)
     srcF srcG places
   have rest := scheduled_lifts s x t B D c.mesh c.horizon z A.parts v A.cost A.rows
     left right srcF srcG large div hB bounds clocks.andE₁ clocks.andE₂.andE₁ lifted
-  have all := family _ _ _ _ _ _ rest.andE₂
-  exact SignedPrimeHeight.mono all (le_refl _) (le_refl _) (by ipra_zle 𝔞 v*sl rest.andE₁)
+  exact weighted_of_factors rest
 
 theorem product_price (s : Inputs) (x t B D r v : PTm 1) (z : Chart)
     (A : ProductData) (d : ZT 1)
@@ -161,6 +165,7 @@ theorem product_price (s : Inputs) (x t B D r v : PTm 1) (z : Chart)
   exact accumulate_weighted (A := A) (o := o) (V := V) (h := h) (v := v) first rest real
 
 #print axioms accumulate_weighted
+#print axioms weighted_of_factors
 #print axioms weighted_of_parts
 #print axioms product_price
 

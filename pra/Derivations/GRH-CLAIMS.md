@@ -2137,6 +2137,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/HarmonicSums/Elementary/ReciprocalWindow`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/ReciprocalWindow.lean) | `exact_width` computes the integer and fractional parts of a difference of clipped reciprocal weights after scaling by `XY`. `width_min` identifies the integer part with the smaller of the two truncated differences. |
 | [`AnalyticNumberTheory/HarmonicSums/Elementary/ReciprocalWindowBudget`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/ReciprocalWindowBudget.lean) | `pay` absorbs the harmonic mesh error and the extra `mY a^106` powers of two into the `a^107` allowance under the rank, scale, mass and mesh bounds. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/PrimeWindowWeight`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/PrimeWindowWeight.lean) | `prime_difference` bounds the change of a weighted Mangoldt summand from below by the prime indicator times the harmonic logarithm and the integer width, with the same natural weights on both sides. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeIntegral`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeIntegral.lean) | Given a nonnegative valuation tail and clearing inequalities at the primes below the cutoff, `upper_of_clears` supplies the upper bounds for the negated row. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeMultiplierTransfer`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeMultiplierTransfer.lean) | With a local comparison, a real multiplier bound, a nonnegative tail and enough room on the harmonic mesh, `transfer_on_mesh` transfers a signed height estimate using a bound on the row difference or on the multiplier alone. |
 | [`GRH/Primes/Windows/PrimeRemainderWindowMultiplicity`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderWindowMultiplicity.lean) | `smoothed_difference` sums the prime lower bound on one progression at two cutoffs on the same mesh. `mass_le` bounds the total exponent by `2φ(q)(Y+1)²`. |
 | [`GRH/Primes/Windows/PrimeRemainderWindowProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderWindowProduct.lean) | `paid_sum` assumes `productBound` and the numerical guards to bound the difference of the two harmonic logarithms using the weighted prime sum. The integer product inequality remains open. |
 | [`AnalyticNumberTheory/HarmonicSums/Elementary/ReciprocalWindowProduct`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/ReciprocalWindowProduct.lean) | `product_layers` rewrites a product with reciprocal multiplicities as a product of initial segments. The factors may vanish. |
@@ -3436,6 +3438,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalDeterminantChartHeights`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartHeights.lean) | Under the stated rank and scale hypotheses, `chart_cap_of_heights` bounds the aggregate archimedean charge by the cap given covolume and short-column estimates and signed height bounds for the auxiliary and volume rows. |
 | [`GRH/Completion/TerminalDeterminantChartModels`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartModels.lean) | In a generated model, `chart_estimates_at_point` combines the source, rank and index conditions, the integer height test and the local stacks to give the logarithmic estimate and the principal net inequality for the same norm. |
 | [`GRH/Completion/TerminalDeterminantChartNorms`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartNorms.lean) | Under the source and positivity conditions, `chart_test_of_norms` proves nonvanishing of the powered norm and the ordinary chart height test from nonvanishing of the base norm, the selected norm estimates, a two-unit covolume reserve and the short, gamma and volume bounds. |
+| [`GRH/Completion/TerminalRateHeckeIndexed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeIndexed.lean) | Under the source and supply conditions and the mesh and horizon bounds, `scheduled_lifts_at` converts the indexed part tests to per-lift factor estimates with enough slack for the final transfer. |
+| [`GRH/Completion/TerminalRateHeckeProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeProduct.lean) | Given the factor estimates and `T ≤ mη`, `weighted_of_factors` sums the lift contributions, reserving `Tv` for a single transfer of the product in dimension `v`. |
+| [`GRH/Completion/TerminalRateHeckePayment`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckePayment.lean) | Under the size, scalar and weighted lift bounds, `volume_bound_of_weighted` transfers the product estimate to the volume row using the correction’s real and local bounds, tail and mesh allowance. |
+| [`GRH/Completion/TerminalRateHeckeGamma`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeGamma.lean) | For a nonpositive real charge, `gamma_bound_of_local` prices the gamma row using the ramified scalar bounds, square ratios, integrality, local comparison and a transfer allowance. |
+| [`GRH/Completion/TerminalDeterminantChartFees`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartFees.lean) | Under the ordinary source conditions with nonpositive gamma and volume charges, `chart_fees_of_diagrams` derives both signed height bounds on the principal mesh from the lift diagrams, ratio tests, real and integral estimates and two transfer allowances. |
 | [`GRH/Completion/TerminalDeterminantPrincipalPlaces`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalPlaces.lean) | Derive the full finite-place tests from principal valuations at the original rank with an explicit residual. |
 | [`GRH/Completion/TerminalDeterminantPrincipalNet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalNet.lean) | Cancel the complete unit correction in the replicated price and retain a single inequality at the original rank. |
 | [`GRH/Completion/TerminalDeterminantJetDebit`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantJetDebit.lean) | Debit the excess unit copies against the jet term and allow a signed transfer of the remaining finite costs. |
@@ -15049,8 +15056,9 @@ two extra numerator units. The short-column bound and the signed
 gamma and volume bounds then give room for rounding at `h H − 1`.
 This proves `Q ≠ 0` and the [integer height test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartEstimate.lean).
 
-The actual norm estimates, nonvanishing of `q` and four price
-bounds remain inputs. The [combined theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartModels.lean) also
+The [diagram criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartFees.lean) supplies the two signed
+price bounds from local data. The norm estimates, nonvanishing
+of `q` and the short and covolume estimates remain inputs. The [combined theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartModels.lean) also
 uses the rank, index, copy and local stack conditions for the
 same chart and prime range.
 
@@ -15126,6 +15134,33 @@ This equality of entries preserves the full precision. It gives a
 specific factorization for the [shifted frame criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalFunctional.lean).
 One still needs the tower hypotheses and the comparison with the
 prescribed rational values for the intended inputs.
+
+#### Both signed chart heights on the principal mesh
+
+For the powered norm `Q` take the principal mesh `M` and horizon `L`
+with prime range `N = count(z) + den(Q) + 1`. The
+[diagram criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartFees.lean) supplies the gamma and volume
+bounds in the [chart test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartNorms.lean). It assumes the source
+moduli `18480` and `1`, both source tests, the supply cutoff,
+`18480 ∣ 2(twist+1)`, positive `B`, the selected level bounds and
+nonpositive gamma and volume charges.
+
+* For volume, the [indexed lift tests](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeIndexed.lean) give factor
+  estimates. [Sum them](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeProduct.lean) with `Tv` held back for
+  one [transfer of the product](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckePayment.lean). The scalar and lift
+  comparisons need their real estimates, energies, integral tails
+  and matrix identities.
+* For [gamma](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeGamma.lean) use the ramified scalar estimates,
+  real bounds, integrality and square ratio tests. Each row needs
+  its own [mesh allowance](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeMultiplierTransfer.lean). One may bound the
+  row difference or show `|num(q)| den(q) ≤ 2^(Md)` for the
+  corresponding rational multiplier `q`, using `d = v` for volume
+  and `d = 1` for gamma. The [clearing lemma](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeIntegral.lean)
+  uses the nonnegative tail to extend the finite valuation bounds.
+
+These are sufficient tests. Their witnesses, the norm bounds and
+nonvanishing, the short-column estimate and the covolume estimate
+with two numerator units to spare still have to be supplied.
 
 #### Counting marked sites by orbit
 

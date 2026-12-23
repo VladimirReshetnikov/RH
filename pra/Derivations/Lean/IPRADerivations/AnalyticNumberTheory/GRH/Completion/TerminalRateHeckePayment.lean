@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.SignedPrimeMultiplierTransfer
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateHeckeProduct
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateHeckeTail
 
@@ -23,22 +24,19 @@ open TerminalDeterminantProduct (localBounds)
 open TerminalGainWeight (size)
 open TerminalJoinNearBound (loss)
 open TerminalRateExactFees (Arch)
-open LeanProofs.IPRA.Analysis.GammaEulerMesh (factorial_positive)
 open LeanProofs.IPRA.Analysis.Products (fact)
-open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_of_eq')
-open SignedPrimeHeight (Family bound indexed family combine product)
-open TerminalEmbeddingSource (fees)
+open SignedPrimeHeight (bound indexed product transferMesh transfer_on_mesh)
+open private mesh_bounds from IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateHeckeTransfer
 open TerminalOriginalPrimeExponent (SourceData)
-open TerminalRateAccount (demand schedule)
+open TerminalRateAccount (schedule)
 open PrimeRemainderAdmissibleRanks (auxiliaryRank)
-open FinalLevelPlaceCount (fullCount cofinal_count_bounds)
+open FinalLevelPlaceCount (fullCount)
 open FinalLevelTargetPower (levelPower)
 open PrimeRemainderCenterName (source)
 open PrimeRemainderCofinalPlaces (cutoffWithPlaces)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
 open PrimeWindowSupplyCofinal (cutoffWithSupply)
 open PrimeWindowTowerFinalSubstitution (supplyThreshold)
-open TerminalDeterminantProduct (primeMajorant)
 open TerminalGainArchCofinal (level)
 open TerminalGainCofinalSource (data)
 open TerminalGainWeight (column)
@@ -48,6 +46,28 @@ open TerminalRateClearing (denominator)
 open TerminalRateDirection (amount jets)
 
 variable {Γ : List (Fm PTm 1)}
+
+/-- Compare the entire weighted lift product to the volume row on the
+given mesh, before cancellation of the direction term. -/
+theorem volume_bound_of_weighted (o : SourceData) (V : SignedPrimeHeight.Scale)
+    (M L v : PTm 1) (A : ProductData) (R : ZB) (a h : ZT 1) {r q : PTm 1} {ζ : ZT 1}
+    (hw : V.w = column M L) (hf : V.F = fact L)
+    (hd : Γ ⊢[PRAAx] le one V.K) (hm : Γ ⊢[PRAAx] le one M)
+    (hl : Γ ⊢[PRAAx] le (M*V.N) L)
+    (size : Γ ⊢[PRAAx] le (num 4*pairs o.lifts r*o.far) o.base)
+    (scalar : Γ ⊢[PRAAx] ramified V A.scalar A.count o.lifts r o.far (V.U*V.F))
+    (lifted : Γ ⊢[PRAAx] weightedLifts V o.lifts v (V.U*V.F) A.cost A.rows h)
+    (real : Γ ⊢[PRAAx] zle (a+ζ) (A.arch o v))
+    (arch : Γ ⊢[PRAAx] under (zabs (numeratorOf q)) (denominatorOf q) V.K ζ)
+    (tail : Γ ⊢[PRAAx] nonnegativeTail q V.N)
+    (places : Γ ⊢[PRAAx] localBounds R (A.table o v) q V.c V.N (var 0))
+    (mass : Γ ⊢[PRAAx] transferMesh V R (A.table o v) q M v (V.U*V.F*v)) :
+    Γ ⊢[PRAAx] bound V a R (target o (V.U*V.F) v h) := by
+  have first := (scalar_prices size scalar).andE₁
+  have cost := accumulate_weighted (A := A) (o := o) (V := V) (h := h) (v := v)
+    first lifted real
+  have combined := transfer_on_mesh hw hf hd hm hl arch tail places (le_refl _) mass cost
+  exact SignedPrimeHeight.mono combined (le_refl _) (le_refl _) (by ipra_zle 0)
 
 theorem volume_of_weighted (s : Inputs) (x t B D r v : PTm 1) (z : Chart)
     (A : ProductData) (a : Arch) (q : PTm 1) (ζ : ZT 1)
@@ -83,15 +103,12 @@ theorem volume_of_weighted (s : Inputs) (x t B D r v : PTm 1) (z : Chart)
   have hc : Γ ⊢[PRAAx] le one z.clearing := Common.one_le_mul _ _ degree power
   let β := budget K T o.lifts k (TerminalAmountReserve.level s x t B)
   let h := lift T o.placeCount o.lifts o.base o.far (auxiliaryRank x) k β Δ
-  have first := (scalar_prices (scalar_size s x t B p srcF srcG high hB) scalar).andE₁
-  have cost := accumulate_weighted (A := A) (o := o) (V := V) (h := h) (v := v)
-    first lifted real
   have paid := scheduled_allowance s x t B p D r z E v (W := W) hd hc hv mass
-  have combined := scheduled_tail s x t B p D r z E v hd arch tail places paid cost
-  apply volume_of_height s x t B D c.mesh c.horizon v z a right srcF srcG high hB hv degree power
-  exact SignedPrimeHeight.mono combined (le_refl _) (le_refl _) (by
-    unfold target
-    ipra_zle 0)
+  have clocks := mesh_bounds s x t B p D r z hd
+  exact volume_of_height s x t B D c.mesh c.horizon v z a right srcF srcG high hB hv degree power
+    (volume_bound_of_weighted o V c.mesh c.horizon v A (volumeRow z) a.volume h rfl rfl hd
+      clocks.andE₁ clocks.andE₂.andE₁ (scalar_size s x t B p srcF srcG high hB) scalar lifted
+      real arch tail places (.orI₁ paid))
 
 theorem volume_of_product (s : Inputs) (x t B D r v : PTm 1) (z : Chart)
     (A : ProductData) (a : Arch) (q : PTm 1) (ζ : ZT 1)
@@ -136,6 +153,7 @@ theorem volume_of_product (s : Inputs) (x t B D r v : PTm 1) (z : Chart)
   exact volume_of_weighted s x t B D r v z A a q ζ right srcF srcG high hB hv degree power
     scalar rows real arch tail places mass
 
+#print axioms volume_bound_of_weighted
 #print axioms volume_of_weighted
 #print axioms volume_of_product
 
