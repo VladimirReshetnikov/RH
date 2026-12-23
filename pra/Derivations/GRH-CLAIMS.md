@@ -3502,6 +3502,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullPrimeStageDegreeFloor`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageDegreeFloor.lean) | For `D ≥ 2`, `stage_degree_long` bounds the degree below by `xb` using label one. For a valid stage with `D ≥ 2`, bounded columns and exact counts, `trace_last_far` gives `N ≤ p^(curveLast p d + 1)` at the full rank trace degree `d`. |
 | [`GRH/Completion/TerminalNullPrimeStageCurveLast`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageCurveLast.lean) | Given source readiness and prime `p`, `stage_last_far` gives `far ≤ p^(stageLast + 1)` before stage validity. With the rank, shift and table conditions, `trace_last_far` gives the bound at the trace degree of the unmarked inert stage. |
 | [`GRH/Completion/TerminalNullPrimeStageAtTrace`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageAtTrace.lean) | For a valid prime stage with `D ≥ 2`, bounded columns and exact counts, `valid_at_trace` preserves validity when `atTrace` sets the cutoff to the last digit of the full rank trace degree. |
+| [`GRH/Completion/TerminalNullPrimeStageFrame`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageFrame.lean) | `short_at_trace` commutes short orbit marking with the trace cutoff. For an odd twist, a valid stage at that cutoff and the field and unit conditions, `comparison_at_trace` reduces the row comparison to the denominator bound in every degree and the curve and top coefficient tests in positive degree. |
 | [`GRH/Completion/TerminalNullPrimeStageProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageProduct.lean) | In a generated model, `comparison_product` derives the prime valuation bound for a scaled entry of the changed row from the stage, record, word, charge and theta comparison hypotheses. |
 | [`Foundations/GeneratedModels/Membership`](Lean/IPRADerivations/Foundations/GeneratedModels/Membership.lean) | At any point of a PRA model, read conjunction, disjunction, implication, negation and equivalence as statements about membership. Use `mem_and_iff` before splitting a pair and `mem_imp_iff` before applying an implication. |
 | [`GRH/Completion/TerminalNullPrimeStageVolume`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageVolume.lean) | `residue_box_le` sums the per-site bounds on order and weight. Under the stage size and offset hypotheses, `degree_square` bounds the number of boxes by `b²`. |
@@ -14133,6 +14134,24 @@ orbit correction. The auxiliary route retains the collision credit.
 A factor reading still needs bounded columns, exact counts, a fitting
 word, the theta comparison on that network and the rational identity
 for the factor.
+
+#### Fourier comparison on the filling network
+
+[Marking the short orbit](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageShortHit.lean) commutes with setting
+[the trace cutoff](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageAtTrace.lean). For a plain or marked stage `a`
+use the network at the last digit of its full rank trace degree `d`.
+In a generated model, validity there and an odd twist supply the
+branch guard. The scale equations and `I ≤ D` follow from primality,
+where `D` is the branch denominator and `I` its rate.
+
+Take `H = a.D`, the conductor, with `H ∣ p^c − 1`, `c ≥ 2`, `p ∤ u`
+and `p ∤ k`. Validity gives `p ∤ H`. Then
+[`comparison_at_trace`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageFrame.lean) applies the
+[Fourier comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerFrameJet.lean) directly to the network of a
+[factor reading](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalRowReading.lean). For each degree-`d` word `j`
+one must still prove `p`-integrality of `p^(d + ⌊d/D⌋) Gt(j)`.
+For `d ≥ 1` the curve tests and the top coefficient identity at the
+same lift are also required.
 
 #### Counting marked sites by orbit
 

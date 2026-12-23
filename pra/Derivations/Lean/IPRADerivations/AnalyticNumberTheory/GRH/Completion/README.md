@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,808 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,809 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -697,6 +697,14 @@ preserve validity after this change.
 [Read and price each factor](TerminalNullCofinalRowReading.lean)
 at its own trace cutoff. The filling, word, theta comparison and
 factor identity remain inputs.
+
+## Fourier comparison at the trace cutoff
+
+[Apply the comparison to a plain or marked stage](TerminalNullPrimeStageFrame.lean).
+For an odd twist, validity at the trace cutoff supplies the branch
+guard. The field and unit conditions, the denominator estimate and
+the positive degree tests for the curve and top coefficient remain
+inputs.
 
 ## Column counts and directed fees
 
