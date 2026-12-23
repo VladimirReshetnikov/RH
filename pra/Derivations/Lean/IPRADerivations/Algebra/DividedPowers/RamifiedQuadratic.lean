@@ -6,25 +6,23 @@ import IPRADerivations.Algebra.FiniteSeries.EvaluationKernel
 /-! # The ramified action from the quadratic packet
 
 Let `p` be an odd prime, `I = p − 1 ≥ 2`, `D = I + I`, `q = p^k`. Over the
-quadratic packet `(ℤ/q)[w]/(w² + p)` consider the curve with a scalar
-parameter `c₀` and the action of `w` on its translated coordinate, a series
+quadratic packet `(ℤ/q)[w]/(w² + p)`, take any curve parameter `a₀`.
+Assume `w` acts on the translated coordinate by a series
 `g₀` with `Y(w t) = g₀(Y)` through a length `d`, `2p² + 2p ≤ d < k`.
 
-Let `b` be the constant coordinate of the coefficient of `g₀` at `p`. Then
-(`ramified_quadratic_action`):
-
-* `b` is nonzero modulo `p`;
-* in the weighted packet `X^D = p·u` with `u = −1/b²`, the element
-  `P = (−b)·X^I` acts on the translated coordinate of the curve with
-  parameter `c₀·1` by the image `f` of `g₀`, and the projection of `f` at
-  the width `I` vanishes below `p` and has the coefficient `b·1` at `p`.
+Let `b` be the constant coordinate of the coefficient of `g₀` at `p`.
+The theorem `ramified_quadratic_action` proves `b` is nonzero modulo `p`.
+In the weighted packet `X^D = p·u` with `u = −1/b²`, evaluate `w` at
+`P = (−b)·X^I`. Then `P` acts on the translated coordinate with parameter
+`a₀(P)` by the image `f` of `g₀`. The projection of `f` at width `I`
+vanishes below `p` and has coefficient `b·1` at `p`.
 
 That is `scalarCurveAction p k D I R S d a P b f`, the first input of the
 ramified criterion, with its scalar.
 
 The scalar is found in the weighted packet with unit `−1`, where `X^I` is a
-square root of `−p`: the quadratic packet maps into it, the composite with
-the projection kills `w`, so the coefficient at `p` of the projected action
+square root of `−p`. The composite of the quadratic map with the projection
+kills `w`, so the coefficient at `p` of the projected action
 is `b·1` (`null_point_image`), and `ramified_leading_product` makes it a
 unit. With `b` invertible the packet of the criterion is defined, and the
 same argument gives the residue test there (`projected_null_speed_vanish`). -/
@@ -71,24 +69,22 @@ theorem quadratic_projected_coefficient (p q D I R S d P g₀ i : PTm n)
 
 /-- The scalar curve action of the ramified criterion, with its scalar nonzero modulo `p`, from
 the action of `w = √−p` over the quadratic packet. -/
-theorem ramified_quadratic_action (p k I S S₀ d c₀ g₀ : PTm n)
+theorem ramified_quadratic_action (p k I S S₀ d a₀ g₀ : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (odd : Γ ⊢[PRAAx] rem p two ≐ one)
     (hI : Γ ⊢[PRAAx] le two I) (hIp : Γ ⊢[PRAAx] succ I ≐ p)
     (hd : Γ ⊢[PRAAx] le (p * p + p * p + p + p) d) (hdk : Γ ⊢[PRAAx] lt d k)
-    (sym : Γ ⊢[PRAAx] jetRescale (pw p k) two (weightedRoot (pw p k) (pred (pw p k)) p) S₀ (succ d)
-        (basis (pw p k) two one)
-        (translatedCoordinate p k two (weightedRoot (pw p k) (pred (pw p k)) p) S₀ d
-          (coeffScalar (pw p k) two (weightedRoot (pw p k) (pred (pw p k)) p) S₀ c₀)) ≐
-      evalJet (pw p k) two (weightedRoot (pw p k) (pred (pw p k)) p) S₀ d (succ d)
-        (translatedCoordinate p k two (weightedRoot (pw p k) (pred (pw p k)) p) S₀ d
-          (coeffScalar (pw p k) two (weightedRoot (pw p k) (pred (pw p k)) p) S₀ c₀)) g₀) :
+    (sym : let q := pw p k
+      let R₂ := weightedRoot q (pred q) p
+      let Y := translatedCoordinate p k two R₂ S₀ d a₀
+      Γ ⊢[PRAAx] jetRescale q two R₂ S₀ (succ d) (basis q two one) Y ≐
+        evalJet q two R₂ S₀ d (succ d) Y g₀) :
     let q := pw p k
     let D := I + I
     let b := entry (entry g₀ p) zero
     let j := primePowerInverse p k b
     let R := weightedRoot q p (pred q * (j * j))
     let P := coeffScale q D (pred q * b) (generatorPower q D R S I)
-    let a := coeffScalar q D R S c₀
+    let a := inst2 packedEvalBody a₀ (packedEvalData q D R S P two)
     let f := jetMap packedEvalBody (succ d) (packedEvalData q D R S P two) g₀
     Γ ⊢[PRAAx] neg (rem b p ≐ zero) ⋏ scalarCurveAction p k D I R S d a P b f := by
   intro q D b j R P a f
@@ -117,7 +113,7 @@ theorem ramified_quadratic_action (p k I S S₀ d c₀ g₀ : PTm n)
     (congrAp2 remF (one_mul one) (.eqRefl q)).eqTrans (Division.div_mod_of_lt hMq hq).andE₂
   have m1 := ramified_multiplier p q I S one one h2 hq dvdq hI one_rem
   have hR1 := weighted_root_lt q p D (pred q * (one * one)) qpos hD1
-  have real1 := quadratic_action_transport p k S₀ D _ S d _ _ p g₀ hq hD1 hR1 m1.andE₁ m1.andE₂.andE₁ sym
+  have real1 := quadratic_action_transport p k S₀ D _ S d a₀ _ p g₀ hq hD1 hR1 m1.andE₁ m1.andE₂.andE₁ sym
   have prod1 := ramified_leading_product p k D I _ S zero d _ _ _ D hp odd hd hdk hR1 hI hID hU0
     m1.andE₂.andE₂.andE₁ m1.andE₂.andE₂.andE₂.andE₂ m1.andE₁ m1.andE₂.andE₁ real1 m1.andE₂.andE₂.andE₂.andE₁
   have beta1 := quadratic_projected_coefficient p q D I _ S d _ g₀ p pos qpos
@@ -133,11 +129,7 @@ theorem ramified_quadratic_action (p k I S S₀ d c₀ g₀ : PTm n)
   have inv := prime_power_inverse p k b hp hk hb
   have m := ramified_multiplier p q I S b j h2 hq dvdq hI inv
   have hR : Γ ⊢[PRAAx] lt R (pw q D) := weighted_root_lt q p D (pred q * (j * j)) qpos hD1
-  have inc := quadratic_inclusion q S₀ D R S P p hq hD1 hR m.andE₁ m.andE₂.andE₁
-  have hpar : Γ ⊢[PRAAx] inst2 packedEvalBody
-      (coeffScalar q two (weightedRoot q (pred q) p) S₀ c₀) (packedEvalData q D R S P two) ≐ a :=
-    map_scalar_value packedEvalBody q two _ S₀ q D R S _ c₀ qpos qpos inc.andE₁
-  have real := quadratic_action_at p k S₀ D R S d _ P p g₀ a hq hD1 hR m.andE₁ m.andE₂.andE₁ sym hpar
+  have real := quadratic_action_transport p k S₀ D R S d a₀ P p g₀ hq hD1 hR m.andE₁ m.andE₂.andE₁ sym
   have van := projected_null_speed_vanish p k D I R S zero zero d a P f hp hd1 hdk hD1 hR hI1 hID hU0
     m.andE₂.andE₂.andE₁ m.andE₁ real m.andE₂.andE₂.andE₂.andE₁ size
   have van' := jet_vanish_index p I (succ d) _ p (succ I) hIp.eqSymm van

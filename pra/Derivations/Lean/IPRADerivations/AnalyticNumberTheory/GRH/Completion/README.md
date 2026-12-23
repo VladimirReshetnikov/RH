@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,829 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,831 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -856,6 +856,20 @@ construction. [Supply one sampled factor](TerminalNullCofinalTraceFloor.lean)
 for the lift product by proving agreement after the row change
 and any orbit correction at the signed route target. The filling,
 word, unit and local logarithm conditions still apply.
+
+## A local correction in the ramified case
+
+[Choose a quarter of the horizontal derivative](TerminalNullCouplingThetaRamifiedSample.lean)
+modulo the odd prime `p`. For `d ≥ 1` and `p ∤ b`, the scalar curve
+action gives a local logarithm with correction `h = X^(p−1) A` for
+this quarter `A`. The action for the intended point and agreement
+with the prescribed rational correction remain open.
+
+[Derive this local logarithm from one quadratic action test](TerminalNullCouplingThetaQuadraticSample.lean)
+through degree `d+t` modulo `p^(2d+t)` with `t = 2p²+2p`. This
+supplies the scalar action at the projected parameter. The test for
+the intended point and comparison with the prescribed rational
+parameter and correction remain open.
 
 ## Column counts and directed fees
 

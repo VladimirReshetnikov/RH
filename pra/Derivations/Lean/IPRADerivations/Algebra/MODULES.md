@@ -1,6 +1,6 @@
 # `Algebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 332 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 335 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -297,6 +297,9 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`Algebra/DividedPowers/HorizontalRescale`](DividedPowers/HorizontalRescale.lean) | Divided powers | When a coefficient homomorphism sends `B` to `z²`, `horizontal_square_map` identifies the image of the solution with forcing `2B²` and linear coefficient `Ba²` as `z² X(zZ)`, with no unit assumption on `z`. |
 | [`Algebra/DividedPowers/HorizontalThetaTest`](DividedPowers/HorizontalThetaTest.lean) | Divided powers | Given a map sending `B` to `z²`, `horizontal_theta_map` transports the theta test at speed one with the weighted coordinate to the curve test at speed `z` and initial point zero. |
 | [`Algebra/DividedPowers/HorizontalThetaFormula`](DividedPowers/HorizontalThetaFormula.lean) | Divided powers | `horizontal_theta_formula_iff` identifies derivability of the reduced table equation `D D″ + W D² = D′² + (kX + e) D²` for `D = P(X)` with the horizontal theta test. The derivative uses the extra curve row. |
+| [`Algebra/DividedPowers/RamifiedQuadratic`](DividedPowers/RamifiedQuadratic.lean) | Divided powers | For odd prime `p` and `2p²+2p ≤ d < k`, `ramified_quadratic_action` takes an action on the translated coordinate over the quadratic algebra with arbitrary parameter `a₀`. It derives a unit from coefficient `p` and a scalar curve action at the evaluated parameter. |
+| [`Algebra/DividedPowers/RamifiedPrecision`](DividedPowers/RamifiedPrecision.lean) | Divided powers | For `2p²+2p ≤ e+t < k`, `e ≥ 1` and `1 ≤ m ≤ k`, `ramified_quadratic_action_at` transfers the given quadratic action to length `e` and precision `m`. Its parameter is the projection of the evaluation at precision `k`. `projected_curve_action_congr` transports a projected action across equalities of the parameter and multiplier. |
+| [`Algebra/DividedPowers/RamifiedSampleAction`](DividedPowers/RamifiedSampleAction.lean) | Divided powers | For odd prime `p`, `d ≥ 1` and `t = 2p²+2p`, `ramified_sample_action` takes a quadratic action through degree `d+t` modulo `p^(2d+t)`. It derives `p ∤ b` and the scalar action through degree `d` modulo `p^(2d)` at the projected parameter with multiplier `X^(p−1)(−b)`. |
 | [`Algebra/FiniteSeries/WordFieldSeparation`](FiniteSeries/WordFieldSeparation.lean) | Finite series | Theorem `field_inverse_read` reads the equation y = 1 + xy. For a group element x distinct from one, `field_separated` gives an inverse of one minus its coefficient representative. |
 | [`Algebra/FiniteSeries/WordFieldRoot`](FiniteSeries/WordFieldRoot.lean) | Finite series | For every positive divisor m of p^d − 1, `field_root` gives a coefficient representation of an m-th root of unity with separated powers in the given finite field presentation. |
 | [`Algebra/FiniteSeries/WordRootLift`](FiniteSeries/WordRootLift.lean) | Finite series | For a valid field word and m dividing p^d − 1, `period_inverse` computes the inverse of m modulo p. For d ≥ 2 and m ≥ 1, `root_at` gives a normalized m-th root with separated powers at every positive precision and recovers the chosen root modulo p. |

@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **2,274 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
+This directory contains **2,275 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
 
 ## Main themes
 
@@ -358,6 +358,14 @@ and [read the multiplication trace after substitution](FiniteSeries/MonicSubstit
 [Compute a weighted trace from one coordinate](FiniteSeries/TowerWordTrace.lean)
 with a common multiplier for every input to a monic tower.
 
+[Evaluate a quadratic curve parameter](DividedPowers/RamifiedQuadratic.lean)
+and [project its ramified action to shorter lengths](DividedPowers/RamifiedPrecision.lean)
+given a translated coordinate identity over the quadratic algebra.
+
+[Recover a scalar curve action at every positive length](DividedPowers/RamifiedSampleAction.lean)
+from a quadratic identity with `2p²+2p` extra degrees and the same
+increase in the precision exponent.
+
 [Interchange row and column sums of residue vectors](FiniteAlgebra/ResidueVectorFubini.lean)
 at any positive modulus.
 
@@ -368,4 +376,4 @@ to [transfer a table of responses](FiniteFields/Words/FieldResponseTransfer.lean
 
 ## Catalog
 
-- [`MODULES.md`](MODULES.md) — 332-module catalog linking each Lean file to its source packet and proved theorems.
+- [`MODULES.md`](MODULES.md) — 335-module catalog linking each Lean file to its source packet and proved theorems.

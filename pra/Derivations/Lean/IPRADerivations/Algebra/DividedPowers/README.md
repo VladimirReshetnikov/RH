@@ -912,6 +912,12 @@ test to the target speed under a compatible coefficient map.
 horizontal theta test to a reduced table equation for `D = P(X)`.
 Its first derivative uses the extra row of the curve history.
 
+[RamifiedSampleAction](RamifiedSampleAction.lean) takes an odd prime
+`p`, `d ≥ 1` and `quadraticActionTest` through degree `d+t` at precision
+`2d+t`, where `t = 2p²+2p`. It obtains the unit `b` and the scalar
+action at degree `d` and precision `2d`. The multiplier is expressed
+as the product `X^(p−1)(−b)`.
+
 [TranslatedCurveUnits](TranslatedCurveUnits.lean) proves that the corrected
 curve and the two exponential factors have unit constant coefficient.
 [TranslatedSplitSlope](TranslatedSplitSlope.lean) and
@@ -1240,11 +1246,12 @@ p satisfies β·β^p = ((q − 1)·c)·1; `ramified_scalar_nonzero`: a scalar
 X^(2I) = p·u with u = −j², j·b ≡ 1, the element (−b)·X^I is fixed by the
 unit, squares to −p and projects to zero at the width I, and the
 generator of the projected packet is nilpotent (`ramified_multiplier`).
-[RamifiedQuadratic](RamifiedQuadratic.lean): `ramified_quadratic_action`
-derives the first input of the ramified criterion, `scalarCurveAction`
-with its scalar b nonzero modulo p, from the action of w = √−p over the
-quadratic packet (ℤ/q)[w]/(w² + p) at a scalar parameter; b is the
-constant coordinate of the coefficient at p of that action.
+[RamifiedQuadratic](RamifiedQuadratic.lean) takes an action of `w`
+on the translated coordinate for any curve parameter `a₀` in
+`(ℤ/p^k)[w]/(w²+p)`. For odd prime `p` and `2p²+2p ≤ d < k`,
+`ramified_quadratic_action` proves that the constant coordinate `b`
+of coefficient `p` is a unit. It gives `scalarCurveAction` at the
+parameter obtained by evaluating `w` at `−b X^(p−1)`.
 
 [InertModelInputs](InertModelInputs.lean): `inert_scalar_inputs_of_model`
 composes `exists_translated_odd_tests` with `inert_scalar_inputs`: from an
@@ -1353,10 +1360,14 @@ precision j (`realization_precision`).
 action at precision p^j, 1 ≤ j ≤ k, for the reduced packet (`curve_action_precision`), and
 at a shorter length as well (`curve_action_shorter_precision`).
 
-[RamifiedPrecision](RamifiedPrecision.lean): the ramified action and its scalar at every length e
-and precision m below one long length and precision (`ramified_quadratic_action_at`), with
-`inverse_precision`, `pred_power_precision`, `ramified_unit_precision` and
-`weighted_root_precision` for the packet at two precisions.
+[RamifiedPrecision](RamifiedPrecision.lean) transfers a given
+quadratic action through degree `e+t` to length `e ≥ 1` at precision
+`1 ≤ m ≤ k`. For `2p²+2p ≤ e+t < k`, `ramified_quadratic_action_at`
+projects the evaluated parameter from precision `k`. It uses
+`inverse_precision`, `pred_power_precision`, `ramified_unit_precision`
+and `weighted_root_precision` to identify the reduced relation.
+`projected_curve_action_congr` lets the user replace the parameter
+and multiplier by equal terms in a projected action.
 
 [TableLength](TableLength.lean): the entries of index at most j of a table power, a table
 Taylor sum and a table evaluation are the same at every length above j and depend only on

@@ -3539,6 +3539,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/OppositeOrder`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/OppositeOrder.lean) | `hit_iff` detects odd powers congruent to `−1` by the order of `−p`. `test_or_short_hit` gives an order test or the first odd hit with preceding power below the threshold. |
 | [`AnalyticNumberTheory/ModularArithmetic/DyadicOddPower`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/DyadicOddPower.lean) | For odd `p`, `at_odd_power` identifies the exact power of two dividing one plus any odd power of `p`. |
 | [`AnalyticNumberTheory/ModularArithmetic/DyadicConductor`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/DyadicConductor.lean) | If `2^j ∣ D` but `2^j ∤ p + 1`, then `D` is even. Under `gcd(p,D) = 1`, `four_dvd` gives `4 ∣ D`. For positive `D`, `three_le` and `phi_range` then give `D ≥ 3`, `φ(D) ≥ 2` and `2φ(D) ≤ D`. |
+| [`AnalyticNumberTheory/ModularArithmetic/VectorHalving`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/VectorHalving.lean) | For every positive odd modulus, `four_times_quarter` shows that doubling `quarterVector` twice recovers the input reduced to the given width and modulus. |
 | [`AnalyticNumberTheory/ModularArithmetic/PrimePowerFrame`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/PrimePowerFrame.lean) | For `p` prime, `d ≥ 1` and `p ∤ bk`, `frame_inverse_reduces` identifies the inverse of `bk` modulo `p^d` with the frame inverse after reduction modulo `p`. Under `mr = b²`, `prime_power_frame_normalization` gives the normalization at full precision. |
 | [`AnalyticNumberTheory/ModularArithmetic/HalfPeriodBit`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/HalfPeriodBit.lean) | `mark_flip` exchanges the halves of a period `2U` on odd labels under multiplication by `−y` when `U ∣ y+1` and `2U ∤ y+1`. |
 | [`AnalyticNumberTheory/ModularArithmetic/DyadicOrder`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/DyadicOrder.lean) | `dvd_square_return` forces a power of two to divide each return time of the square. `dyadic_dvd` transfers it to the order of `−p`. |
@@ -5858,6 +5859,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Algebra/DividedPowers/HorizontalRescale`](Lean/IPRADerivations/Algebra/DividedPowers/HorizontalRescale.lean) | When a coefficient homomorphism sends `B` to `z²`, `horizontal_square_map` identifies the image of the solution with forcing `2B²` and linear coefficient `Ba²` as `z² X(zZ)`, with no unit assumption on `z`. |
 | [`Algebra/DividedPowers/HorizontalThetaTest`](Lean/IPRADerivations/Algebra/DividedPowers/HorizontalThetaTest.lean) | Given a map sending `B` to `z²`, `horizontal_theta_map` transports the theta test at speed one with the weighted coordinate to the curve test at speed `z` and initial point zero. |
 | [`Algebra/DividedPowers/HorizontalThetaFormula`](Lean/IPRADerivations/Algebra/DividedPowers/HorizontalThetaFormula.lean) | `horizontal_theta_formula_iff` identifies derivability of the reduced table equation `D D″ + W D² = D′² + (kX + e) D²` for `D = P(X)` with the horizontal theta test. The derivative uses the extra curve row. |
+| [`Algebra/DividedPowers/RamifiedQuadratic`](Lean/IPRADerivations/Algebra/DividedPowers/RamifiedQuadratic.lean) | For odd prime `p` and `2p²+2p ≤ d < k`, `ramified_quadratic_action` takes an action on the translated coordinate over the quadratic algebra with arbitrary parameter `a₀`. It derives a unit from coefficient `p` and a scalar curve action at the evaluated parameter. |
+| [`Algebra/DividedPowers/RamifiedPrecision`](Lean/IPRADerivations/Algebra/DividedPowers/RamifiedPrecision.lean) | For `2p²+2p ≤ e+t < k`, `e ≥ 1` and `1 ≤ m ≤ k`, `ramified_quadratic_action_at` transfers the given quadratic action to length `e` and precision `m`. Its parameter is the projection of the evaluation at precision `k`. `projected_curve_action_congr` transports a projected action across equalities of the parameter and multiplier. |
+| [`Algebra/DividedPowers/RamifiedSampleAction`](Lean/IPRADerivations/Algebra/DividedPowers/RamifiedSampleAction.lean) | For odd prime `p`, `d ≥ 1` and `t = 2p²+2p`, `ramified_sample_action` takes a quadratic action through degree `d+t` modulo `p^(2d+t)`. It derives `p ∤ b` and the scalar action through degree `d` modulo `p^(2d)` at the projected parameter with multiplier `X^(p−1)(−b)`. |
 | [`GRH/Completion/TerminalNullCouplingThetaThreeFixedSource`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeFixedSource.lean) | At precision 2d, compute the degree-4j coefficient of the complete common source after rescaling both the residual table and the corrected curves at three. Recover the original entry using the inverse of 28^j without losing precision. |
 | [`GRH/Completion/TerminalNullCouplingThetaThreeMatrixEntry`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeMatrixEntry.lean) | For arbitrary matrices, compute the top entry at three and positive degree d = 4j using the fixed rational table, residual rescaling and one scalar inverse. |
 | [`GRH/Completion/TerminalNullCouplingThetaThreeMatrixResidual`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeMatrixResidual.lean) | Construct a single residual table at three realizing all top reads of the fixed rational calculation for any prescribed word coefficients. |
@@ -5952,6 +5956,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullCouplingThetaInertBaseTwist`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertBaseTwist.lean) | For an odd prime and positive degree, `inert_twist_of_base` uses the normalized denominator and horizontal theta test over the base with `B = −δ`. Under the unit, rootlessness, symmetry and derivative hypotheses it gives the packet, dilation, translated twist and inert logarithm. |
 | [`GRH/Completion/TerminalNullCouplingThetaRamifiedFrameLog`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedFrameLog.lean) | At an odd prime, `frame_curve_of_ramified_log` uses the parameter packet, a unit twist and the ramified logarithm at width `(p−1)+(p−1)` to obtain `p ∤ u` and the frame correction with projected coefficient `2A`. |
 | [`GRH/Completion/TerminalNullCouplingThetaLocalLog`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaLocalLog.lean) | For an odd prime, `d ≥ 1` and even `c ≥ 2`, `log_frame_of_local` derives the scalar unit condition and the frame correction from `localLog`. The inert branch also assumes rootlessness of the twist quadratic. |
+| [`GRH/Completion/TerminalNullCouplingThetaRamifiedSample`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedSample.lean) | For odd prime `p`, `ramified_quarter_read` supplies the residue read by dividing the horizontal derivative by four. For `d ≥ 1` and `p ∤ b`, `ramified_sample` takes a scalar curve action and gives a local ramified logarithm for the resulting choice of correction. |
+| [`GRH/Completion/TerminalNullCouplingThetaQuadraticSample`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaQuadraticSample.lean) | Under the odd prime and positive length hypotheses, `ramified_quadratic_sample` gives the local ramified logarithm directly from `quadraticActionTest`. The degree-`p` coefficient determines the unit, and the curve history determines the correction. |
 | [`GRH/Completion/TerminalNullCouplingThetaFrameFunctional`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFrameFunctional.lean) | Under the prime and branch guards, `d ≥ 1`, `c ≥ 2` and `p ∤ u`, `frame_curve_of_functional` derives `frameCurve` from `functionalData` and `parameterTest` with the computed slope correction. |
 | [`GRH/Completion/TerminalNullCouplingThetaTowerSectionJet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerSectionJet.lean) | **Checked.** `towerFormMatrix` (the entries of the Fourier forms evaluated at the generator of the tower packet), `hom_reduced_rows_of_section` (`homReducedRows` for the matrix of images under a section, any coefficient homomorphism into a packet of prime modulus), and `tower_projected_jet_of_section_rows`, `original_jet_of_section_rows`, `comparison_of_section_rows`: the curve theorems over the tower for `towerFormMatrix`, with no hypothesis on a matrix. Curve inputs, none depending on the form: `reducedCorrection`, `slopeRows`, `seriesTest`. **Open:** these three; `correctionOrder`; the entry equality with its integrality bound, for the constructed matrix. |
 | [`GRH/Completion/TerminalNullCouplingThetaTowerParameterSlopes`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerParameterSlopes.lean) | **Checked.** `tower_slopes_of_parameter`: `correctionOrder` and `slopeRows` over the tower packet of the computed field, at the tower parameter, for the composite program and the images of the curve constants, from `correctionOrder` and `slopeRows` over a packet of degree `D` whose generator has `D`-th power `p·u` with `u` a scalar. By `parameter_tower_hom_of_lead` and `slope_rows_compose` of the general library. **Open:** the same for `seriesTest` and `reducedCorrection`; a combined comparison; the degree-one statements for a family of curves. |
@@ -14803,6 +14809,60 @@ The summand uses `sampled_floor` to [transfer the bound](Lean/IPRADerivations/An
 to `y`. For a determinant application one still needs such evidence
 for each actual factor, the prescribed coefficient bounds and the
 exact product and finite sum identities.
+
+#### Ramified action with a quadratic curve parameter
+
+For an odd prime `p` take `I = p−1` and `D = 2I`. In the algebra
+`(ℤ/p^k)[w]/(w²+p)` let `a₀` be any element. Assume the translated
+coordinate satisfies `Y(wZ) = g₀(Y(Z))` through degree `d` for
+`2p²+2p ≤ d < k`. The [quadratic action theorem](Lean/IPRADerivations/Algebra/DividedPowers/RamifiedQuadratic.lean)
+extracts `b` from the constant coordinate of the degree-`p`
+coefficient of `g₀` and proves `p ∤ b`. In the algebra with
+`X^D = −p/b²`, evaluate `w` at `P = −b X^I`. This gives
+`scalarCurveAction` at `a₀(P)`. The scalar refers to the projected
+coefficient `b`, while the curve parameter may have a linear term
+in `w`.
+
+For `d = e+t`, `e ≥ 1` and `1 ≤ m ≤ k`, [lower the precision](Lean/IPRADerivations/Algebra/DividedPowers/RamifiedPrecision.lean)
+to `m` and restrict the action to length `e`. The resulting curve
+parameter is the reduction of `a₀(P)` from precision `k`.
+The action identity for the point used in the ramified application
+and its compatibility with this parameter remain to be proved.
+
+#### Choosing a correction for the local ramified logarithm
+
+Fix an odd prime `p`, `d ≥ 1` and `p ∤ b`. Put `I = p−1`, `D = 2I`
+and `u = −(b⁻¹)²` modulo `p^(2d)`. Work in the algebra `X^D = pu`.
+For the curve parameter `a`, [divide by four](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/VectorHalving.lean) the
+width-`I` horizontal derivative read from the length-`d` curve
+history at zero, modulo `p`. The resulting vector `A` satisfies the
+ramified read. Set `h = X^I A`.
+
+Given `scalarCurveAction` at `a` with multiplier `−b X^I`, the
+[ramified sample](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedSample.lean) uses `primitiveSeed p` to give the
+[local logarithm](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaLocalLog.lean) for this choice of `h`. The
+[quadratic action criterion](Lean/IPRADerivations/Algebra/DividedPowers/RamifiedPrecision.lean) is one way to
+supply the action given a matching translated coordinate identity.
+For the intended point we still need to prove the action and show
+that the chosen correction agrees with the correction in the
+[prescribed rational row](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalTraceFloor.lean).
+
+#### A quadratic test for the ramified logarithm at any positive length
+
+Take an odd prime `p` and `d ≥ 1`. Set `t = 2p²+2p` and `k = 2d+t`.
+The [quadratic test](Lean/IPRADerivations/Algebra/DividedPowers/RamifiedSampleAction.lean) asks for `a₀` and `g₀` over
+`(ℤ/p^k)[w]/(w²+p)` satisfying `Y(wZ) = g₀(Y(Z))` through degree
+`d+t` for the translated coordinate at `a₀`. Then `t ≤ d+t < k`
+even for small `d`. The [precision theorem](Lean/IPRADerivations/Algebra/DividedPowers/RamifiedPrecision.lean) gives
+a unit `b` from the constant coordinate of coefficient `p` of `g₀`.
+Evaluate `a₀` at `−b X^(p−1)` before projecting to precision `2d`.
+The resulting scalar action has multiplier `X^(p−1)(−b)`.
+
+The [local ramified logarithm](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaQuadraticSample.lean) now follows for the
+projected parameter with the [chosen correction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedSample.lean)
+`h = X^(p−1) A`. At the intended point we still need the quadratic
+identity at the longer length and precision, and agreement of the
+projected parameter and correction with the prescribed rational data.
 
 #### Counting marked sites by orbit
 
