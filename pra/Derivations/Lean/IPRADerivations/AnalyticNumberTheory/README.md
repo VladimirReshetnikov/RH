@@ -2,16 +2,16 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **12,652 Lean modules** on 22 December 2026, covering analytic number theory in `Prf PRAAx`, including the **work-in-progress formalization of Dirichlet GRH in iPRA** ([`GRH/`](GRH/README.md), about 11,000 modules).
+This directory contains **12,653 Lean modules** on 22 December 2026, covering analytic number theory in `Prf PRAAx`, including the **work-in-progress formalization of Dirichlet GRH in iPRA** ([`GRH/`](GRH/README.md), about 11,000 modules).
 
 ## Subdirectories
 
 | Directory | Lean files | Scope |
 |---|---:|---|
-| **[`GRH/`](GRH/README.md)** | **11,261** | **WIP proof of Dirichlet GRH embedded in iPRA**, targeting `Prf PRAAx [] RiemannIPRA.GRH`. Tracked live in [`GRH-CLAIMS.md`](../../../GRH-CLAIMS.md) and documented in [`grh_ipra_proof`](../../../../docs/reports/grh_ipra_proof/README.md). |
+| **[`GRH/`](GRH/README.md)** | **11,254** | **WIP proof of Dirichlet GRH embedded in iPRA**, targeting `Prf PRAAx [] RiemannIPRA.GRH`. Tracked live in [`GRH-CLAIMS.md`](../../../GRH-CLAIMS.md) and documented in [`grh_ipra_proof`](../../../../docs/reports/grh_ipra_proof/README.md). |
 | [`Riemann/`](Riemann/README.md) | 98 | Literal iPRA statements `RiemannIPRA.RH`, `GRH`, `ERH` (`Hypotheses.lean`), `StandardReading.lean`, internal equivalences, and prime criteria. |
 | [`DirichletCharacters/`](DirichletCharacters/) | 60 | [Root exponents](DirichletCharacters/RootExponents.lean) describe the values on units. [Digit vectors](DirichletCharacters/RawExponentVectors.lean) encode all the values, and [arithmetic tests](DirichletCharacters/ExponentValidity.lean) recognize nonprincipal characters. [Digit multiplication](DirichletCharacters/DigitProduct.lean) respects changes of root order. [Right cancellation](DirichletCharacters/DigitCancellation.lean) recovers a factor from equal products. [Periodic sums](DirichletCharacters/CharPartialSums.lean), [weighted windows](DirichletCharacters/WeightedCharacterWindows.lean), and [dyadic intervals](DirichletCharacters/DyadicCharacterIntervals.lean) control partial sums from arbitrary starting points. [Real characters](DirichletCharacters/Real/RealCharClosure.lean) and [quadratic smoothing](DirichletCharacters/Real/QuadraticSmoothingReciprocal.lean) give a finite lower bound for reciprocal sums. [Rounded prefixes](DirichletCharacters/RootWeightReading.lean) converge to the Dirichlet L-function for rational arguments above one. |
-| [`ArithmeticFunctions/`](ArithmeticFunctions/README.md) | 128 | Dirichlet convolution, divisor sums (`τ`, `σ`, `σ_r`), prime-power factorization/valuations, von Mangoldt `Λ`, Möbius `μ` / Mertens / Liouville, Ramanujan sums and cyclic projector, and Euler's totient `φ`. |
+| [`ArithmeticFunctions/`](ArithmeticFunctions/README.md) | 136 | Dirichlet convolution, divisor sums (`τ`, `σ`, `σ_r`), prime-power factorization/valuations, von Mangoldt `Λ`, Möbius `μ` / Mertens / Liouville, Ramanujan sums and cyclic projector, and Euler's totient `φ`. |
 | [`PrimeNumberTheorem/`](PrimeNumberTheorem/README.md) | 80 | Effective elementary Prime Number Theorem in iPRA: Selberg's symmetry formula, contraction blocks, and explicit moduli (`Moduli/FinalPNT.lean`). |
 | [`Sieve/`](Sieve/README.md) | 39 | Finite/Legendre sieve counting, denominator smoothness bounds, quadratic-form bilinear expansions, and sieve weight bounds. |
 | [`Robin/`](Robin/README.md) | 30 | Robin's inequality estimates, lcm-bridge bounds, and regular-name infrastructure for $\exp/\gamma$. |
@@ -132,6 +132,14 @@ the even step for the label itself. For the odd step, find its
 predecessor under multiplication by `p` and advance once from there.
 Coverage works for either parity of `ord_D(−p)`. If the order is
 even, both exponents are strictly below it.
+
+## Ramanujan sums at prime powers
+
+The [Möbius convolution](ArithmeticFunctions/Ramanujan/Convolution.lean)
+is multiplicative on coprime positive arguments. Its
+[prime-power formula](ArithmeticFunctions/Ramanujan/PrimePowerValue.lean)
+uses two divisibility tests. See the [arithmetic guide](ArithmeticFunctions/README.md)
+for the list of factors and the two signed sums.
 
 ## Counting marked sites by orbit
 
@@ -304,6 +312,6 @@ in the real and imaginary parts of the sum over a full period.
 
 ## Catalogs and ledgers
 
-- [`MODULES.md`](MODULES.md) — catalog of 570 non-GRH modules, including the Dirichlet character modules.
+- [`MODULES.md`](MODULES.md) — catalog of 578 non-GRH modules, including the Dirichlet character modules.
 - [`GRH/README.md`](GRH/README.md) — overview and family-by-family map of the WIP GRH formalization.
 - [`GRH-CLAIMS.md`](../../../GRH-CLAIMS.md) & [`NUMBER-THEORY-CLAIMS.md`](../../../NUMBER-THEORY-CLAIMS.md) — claim-level audits.

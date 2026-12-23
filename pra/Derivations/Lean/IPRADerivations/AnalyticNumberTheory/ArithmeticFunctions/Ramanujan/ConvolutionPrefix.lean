@@ -1,5 +1,8 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassUnitRows
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassUnitSupport
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.ConvolutionRows
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mobius.PrimePowerSupport
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.PrimePowerSteps
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalMultiples
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.Euler
 
 /-! Initialize the coprime product and verify the precise gcd
 condition when the sieve appends a maximal prime power. -/
@@ -13,19 +16,15 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime
-open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (muP muN)
-open LeanProofs.IPRA.AnalyticNumberTheory.ConvolutionSigned (convolution weight productLaw)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
-open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val isP)
-open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
+open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val)
 open TerminalVacuumRamanujanCycle (amount subst_amount)
-open SourceCoefficientReductionSignedScalar (signed signed_congr signed_congr_parts signed_mul subst_signed)
+open SourceCoefficientReductionSignedScalar (signed_congr_parts signed_mul subst_signed)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {a b m p q k y d e : PTm n}
 
 open FactorVector (R R_pos R_succ not_dvd_R)
 open EulerProduct (eB)
-open Valuation (prime_of_isP)
 open SourceCoefficientReductionSignedScalar (signed_one)
 
 theorem total_one (k : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
@@ -41,7 +40,7 @@ theorem total_one (k : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
   dsimp only [ZT.ofNat]
   ipra_rw [fst_pair,snd_pair,u.andE₁,u.andE₂,y] using [Mobius.muP,Mobius.muN,Mobius.sq,Mobius.om,
     subst_amount,subst_signed,GaussianRationalHorner.subst_qmul]
-  exact (SpreadNeighborDeterminantScaling.natural_mul _ _).eqTrans
+  exact (GaussianNaturalMultiples.signed_prod _ _).eqTrans
     (signed_congr_parts (one_mul _) (.eqRefl _))
 
 theorem append_power (hq : Γ ⊢[PRAAx] le one q) (h : Γ ⊢[PRAAx] neg (inst2 eB p q ≐ zero)) :

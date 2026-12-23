@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassUnitDelta
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.PrimePowerTerms
+import IPRADerivations.Core.Fubini
 
 /-! Evaluate the signed convolution at an arbitrary prime power.
 The two surviving terms give precisely the adjacent residue tests
@@ -13,13 +14,10 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime
-open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (muP muN)
-open LeanProofs.IPRA.AnalyticNumberTheory.ConvolutionSigned (convolution weight productLaw)
+open LeanProofs.IPRA.AnalyticNumberTheory.ConvolutionSigned (convolution)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
-open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val isP)
-open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
 open TerminalVacuumRamanujanCycle (amount subst_amount)
-open SourceCoefficientReductionSignedScalar (signed signed_congr signed_congr_parts signed_mul subst_signed)
+open SourceCoefficientReductionSignedScalar (signed signed_congr_parts subst_signed)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {a b m p q k y d e : PTm n}
 
@@ -55,13 +53,10 @@ theorem negative_prime (e k : PTm n) (hp : Γ ⊢[PRAAx] prime p) (h : Γ ⊢[PR
   ipra_enter [_hd] with [hp,h] using [subst_amount,pw]
   exact (side_at _ _ _ _ _).eqTrans (term_delta (Syn.shift e) (Syn.shift k) (var 0) hp h).andE₂
 
-theorem total_prime (e k : PTm n) (hp : Γ ⊢[PRAAx] prime p) (h : Γ ⊢[PRAAx] lt p (succ q)) :
-    Γ ⊢[PRAAx] total (pw p (succ e)) q k ≐ ramanujanFactor p e k zero := by
-  refine (signed_congr_parts (positive_prime e k hp h) (negative_prime e k hp h)).eqTrans ?_
-  unfold ramanujanFactor amount
-  dsimp only
-  ipra_rw [rem_zero,rem_zero] using [subst_signed]
+theorem convolution_prime (e k : PTm n) (hp : Γ ⊢[PRAAx] prime p) (h : Γ ⊢[PRAAx] lt p (succ q)) :
+    Γ ⊢[PRAAx] total (pw p (succ e)) q k ≐ signed (amount (pw p (succ e)) k) (amount (pw p e) k) :=
+  signed_congr_parts (positive_prime e k hp h) (negative_prime e k hp h)
 
-#print axioms total_prime
+#print axioms convolution_prime
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborCyclotomic

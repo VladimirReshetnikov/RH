@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassUnitProduct
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.Convolution
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Convolution.DirichletLeibniz
 
 /-! Read the natural components of the signed convolution. At the
 full conductor the two components are exactly the Möbius parts
@@ -14,17 +15,15 @@ open LeanProofs.IPRA.Analysis
 
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime
 open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (muP muN)
-open LeanProofs.IPRA.AnalyticNumberTheory.ConvolutionSigned (convolution weight productLaw)
-open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
-open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val isP)
-open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
+open LeanProofs.IPRA.AnalyticNumberTheory.ConvolutionSigned (convolution)
+open LeanProofs.IPRA.Signum (sg)
 open TerminalVacuumRamanujanCycle (amount subst_amount)
-open SourceCoefficientReductionSignedScalar (signed signed_congr signed_congr_parts signed_mul subst_signed)
+open SourceCoefficientReductionSignedScalar (signed signed_congr_parts subst_signed)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {a b m p q k y d e : PTm n}
 
 open DirichletLeibniz (cv_at)
-open TerminalVacuumRamanujanTrace (part part_at partBody mobius contribution)
+open TerminalVacuumRamanujanTrace (part part_at mobius contribution)
 open JacobiCoprimeMobius (positiveMobius negativeMobius coefficient)
 
 def side (sign : Bool) : PTm 2 :=

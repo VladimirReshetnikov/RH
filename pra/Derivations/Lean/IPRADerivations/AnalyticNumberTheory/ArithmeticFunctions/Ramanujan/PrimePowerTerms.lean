@@ -1,5 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassUnitRows
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassUnitSupport
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.ConvolutionRows
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mobius.PrimePowerSupport
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.Euler
 
 /-! On a prime power the positive convolution row has support at 1
 and the negative row at p. Keep the quotient readback explicit
@@ -14,13 +15,11 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime
-open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (muP muN)
-open LeanProofs.IPRA.AnalyticNumberTheory.ConvolutionSigned (convolution weight productLaw)
+open LeanProofs.IPRA.AnalyticNumberTheory.ConvolutionSigned (convolution)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
-open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val isP)
-open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
+open LeanProofs.IPRA.Signum (sg_zero sg_succ)
 open TerminalVacuumRamanujanCycle (amount subst_amount)
-open SourceCoefficientReductionSignedScalar (signed signed_congr signed_mul subst_signed)
+open SourceCoefficientReductionSignedScalar (subst_signed)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {a b m p q k y d e : PTm n}
 

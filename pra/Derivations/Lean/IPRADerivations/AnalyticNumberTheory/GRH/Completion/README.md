@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,827 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,820 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -560,6 +560,14 @@ then specialize the [field code](TerminalNullCouplingThetaFieldCode.lean),
 [separation](TerminalNullCouplingThetaFieldSeparation.lean) and
 [root](TerminalNullCouplingThetaFieldRoot.lean) from
 [the general construction](../../../Algebra/FiniteSeries/WordFieldRoot.lean).
+
+## Prime factors of the cyclotomic tensor
+
+The [degree ratio](SpreadNeighborTraceClassFactorStep.lean) uses the
+[prime-power updates](../../ArithmeticFunctions/Factorization/PrimePowerSteps.lean).
+The [trace product](SpreadNeighborTraceClassUnitSieve.lean) applies the
+[prime-power formula](../../ArithmeticFunctions/Ramanujan/PrimePowerValue.lean)
+to identify the two signs of the Ramanujan sum.
 
 ## Column counts and directed fees
 

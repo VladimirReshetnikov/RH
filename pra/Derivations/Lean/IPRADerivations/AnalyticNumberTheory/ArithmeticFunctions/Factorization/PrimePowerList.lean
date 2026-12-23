@@ -1,7 +1,7 @@
+import IPRADerivations.Core.RewriteTactics
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.EulerProduct
 import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.FactorVector
 import IPRADerivations.Foundations.FilteredEnumeration
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassPeriodDegree
 
 /-! Compute the list of prime-power blocks directly from the conductor.
 Selection is the bounded inverse of prefix rank on prime divisors.
@@ -14,16 +14,13 @@ set_option maxHeartbeats 145000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborCyclotomic
 
 open_ipra
-open LeanProofs.IPRA.Analysis
 
-open SourceCoefficientReductionSignedScalar (signed signed_congr_parts subst_signed)
 open LeanProofs.IPRA.Foundations
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
-open LeanProofs.IPRA.Foundations.FilteredEnumeration (rank rank_zero rank_succ sel_spec sel_rank)
-open LeanProofs.IPRA.AnalyticNumberTheory.EulerProduct (eB inst2_e pB F₁ F₂ PP inst2_pB inst2_F₁ inst2_F₂)
-open LeanProofs.IPRA.AnalyticNumberTheory.FactorVector (R R_succ subst_R subst_val)
+open LeanProofs.IPRA.Foundations.FilteredEnumeration (rank sel_spec)
+open LeanProofs.IPRA.AnalyticNumberTheory.EulerProduct (eB inst2_e)
+open LeanProofs.IPRA.AnalyticNumberTheory.FactorVector (subst_R subst_val)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (isP isP_01 prime_of_isP val val_dvd val_not_dvd val_eq_succ_pred_of_dvd)
-open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {i k p q : PTm n}
 

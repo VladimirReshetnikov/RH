@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Convolution.ConvolutionSigned
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mobius.MobiusMult
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumRamanujanTrace
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassRamanujanCells
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.Trace
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianSignedScalar
 
 /-! The arithmetic trace from the primitive-root observations is
 the Dirichlet convolution of Möbius and the function t ↦ t[t∣k].
@@ -18,10 +18,8 @@ open LeanProofs.IPRA.Analysis
 
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime
 open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (muP muN)
-open LeanProofs.IPRA.AnalyticNumberTheory.ConvolutionSigned (convolution weight productLaw)
+open LeanProofs.IPRA.AnalyticNumberTheory.ConvolutionSigned (convolution)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
-open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val isP)
-open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
 open TerminalVacuumRamanujanCycle (amount subst_amount)
 open SourceCoefficientReductionSignedScalar (signed signed_congr signed_mul subst_signed)
 

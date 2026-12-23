@@ -1,4 +1,8 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassUnitProduct
+import IPRADerivations.Core.RewriteTactics
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mobius.MobiusBounds
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.Totient
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.ValuationMul
 
 /-! On the divisor set of a prime power only the indices one and p
 contribute. The proof keeps a common Möbius cutoff covering p. -/
@@ -9,16 +13,10 @@ set_option maxHeartbeats 145000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborCyclotomic
 
 open_ipra
-open LeanProofs.IPRA.Analysis
 
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime
 open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (muP muN)
-open LeanProofs.IPRA.AnalyticNumberTheory.ConvolutionSigned (convolution weight productLaw)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
-open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val isP)
-open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
-open TerminalVacuumRamanujanCycle (amount subst_amount)
-open SourceCoefficientReductionSignedScalar (signed signed_congr signed_mul subst_signed)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {a b m p q k y d e : PTm n}
 

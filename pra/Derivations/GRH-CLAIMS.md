@@ -10103,8 +10103,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/SpreadNeighborTraceClassPrimePowers`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassPrimePowers.lean) | Express each prime-power term as the difference of two multiples of residue indicators. |
 | [`GRH/Completion/SpreadNeighborTraceClassPeriodLattice`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassPeriodLattice.lean) | Compute the full tensor Gram at the consecutive power-basis coordinates. |
 | [`GRH/Completion/SpreadNeighborTraceClassPeriodDegree`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassPeriodDegree.lean) | Evaluate the diagonal as the product of prime-power degree factors. |
-| [`GRH/Completion/SpreadNeighborTraceClassFactorList`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassFactorList.lean) | Construct the list of maximal prime powers by the rank of each conductor prime divisor. |
-| [`GRH/Completion/SpreadNeighborTraceClassFactorStep`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassFactorStep.lean) | Compute the cleared Euler factor at each conductor index. |
+| [`GRH/Completion/SpreadNeighborTraceClassFactorStep`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassFactorStep.lean) | Apply the prime-power list updates to the cyclotomic tensor degree. `degree_ratio` gives the Euler factor at each index with the denominator cleared. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Factorization/PrimePowerList`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Factorization/PrimePowerList.lean) | Enumerate the prime divisors of `q` with exponent `vₚ(q) − 1`. `maximal_block` recovers each maximal prime power and `prime_floor` bounds each selected prime below by two. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Factorization/PrimePowerSteps`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Factorization/PrimePowerSteps.lean) | Update the prime-power list across skipped and retained indices. `prime_at_rank` reads the retained prime and `take_power` recovers its valuation factor. |
 | [`GRH/Completion/SpreadNeighborTraceClassFactorPeriod`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassFactorPeriod.lean) | Recover the exact conductor as the period of the reconstructed factor list. |
 | [`GRH/Completion/SpreadNeighborTraceClassFactorDegree`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassFactorDegree.lean) | Prove the degree and diagonal are the Euler totient of the actual conductor. |
 | [`GRH/Completion/SpreadNeighborTraceClassConductor`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassConductor.lean) | Specialize the integral trace frame and its totient diagonal at the actual cofinal conductor. |
@@ -10118,13 +10119,13 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/SpreadNeighborTraceClassRamanujanCells`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassRamanujanCells.lean) | Compute each cell of the cyclotomic power basis from the order of the gap and the signed Möbius counters. |
 | [`GRH/Completion/SpreadNeighborTraceClassConductorLattice`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassConductorLattice.lean) | Read the integral tensor metric of the ordinary conductor at every pair of basis positions. |
 | [`GRH/Completion/SpreadNeighborTraceClassConductorDimension`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassConductorDimension.lean) | Supply the dimension program with the computed conductor Gram, leaving the arithmetic rows and packing conditions explicit. |
-| [`GRH/Completion/SpreadNeighborTraceClassUnitProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassUnitProduct.lean) | Prove multiplicativity of the signed Möbius convolution with the divisibility-weighted identity at fixed cutoff. |
-| [`GRH/Completion/SpreadNeighborTraceClassUnitSupport`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassUnitSupport.lean) | Identify the surviving prime-power divisors in the primitive-phase trace. |
-| [`GRH/Completion/SpreadNeighborTraceClassUnitRows`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassUnitRows.lean) | Identify the signed divisor totals with the two components of the primitive-phase trace. |
-| [`GRH/Completion/SpreadNeighborTraceClassUnitDelta`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassUnitDelta.lean) | Isolate the contributions from the two surviving divisors. |
-| [`GRH/Completion/SpreadNeighborTraceClassUnitPrime`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassUnitPrime.lean) | Compute the prime-power primitive-phase trace as the local power-basis entry. |
-| [`GRH/Completion/SpreadNeighborTraceClassUnitStart`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassUnitStart.lean) | Initialize the primitive residue comparison at modulus one. |
-| [`GRH/Completion/SpreadNeighborTraceClassUnitSieve`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassUnitSieve.lean) | Identify the conductor product with the signed Möbius parts of the primitive residue sum. |
+| [`GRH/Completion/SpreadNeighborTraceClassUnitSieve`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassUnitSieve.lean) | Apply the prime-power convolution to the tensor trace product. `unit_parts` identifies `traceProduct q k zero` with the signed Ramanujan sum for positive `q`. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Mobius/PrimePowerSupport`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Mobius/PrimePowerSupport.lean) | At cutoff `q + 1` with prime `p ≤ q`, `unit_mu` and `prime_mu` give opposite signs at one and `p`. `square_mu` eliminates the other positive divisors of a power of `p`. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/Convolution`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/Convolution.lean) | For fixed cutoff `q + 1` and frequency `k`, `total_product` proves multiplicativity on positive coprime arguments of the signed Möbius convolution with `h ↦ h [h ∣ k]`. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ConvolutionRows`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ConvolutionRows.lean) | Read the two signs of the convolution term by term. `total_parts` identifies `total q q k` with the signed Ramanujan sum at modulus `q`. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/PrimePowerTerms`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/PrimePowerTerms.lean) | For prime `p ≤ q`, `term_delta` leaves just the positive term at divisor one and the negative term at divisor `p` in the convolution for `p^(e + 1)`. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/PrimePowerValue`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/PrimePowerValue.lean) | For prime `p ≤ q`, `convolution_prime` evaluates `total (p^(e + 1)) q k` as the difference of the divisibility weights at `p^(e + 1)` and `p^e`. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ConvolutionPrefix`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ConvolutionPrefix.lean) | Start the convolution at one with `total_one`. `append_power` appends a maximal prime power and `coprime_prefix` gives coprimality with the preceding product. |
 | [`GRH/Completion/SpreadNeighborTraceClassUnitTrace`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassUnitTrace.lean) | Recover each power-basis metric entry from the sampled primitive residues. |
 | [`GRH/Completion/SpreadNeighborTraceClassUnitPair`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassUnitPair.lean) | Compare a sampled conjugate product with the phase at the difference of the two powers. |
 | [`GRH/Completion/SpreadNeighborTraceClassUnitGram`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassUnitGram.lean) | Compare the full sampled primitive embedding Gram with the rational trace metric. |
@@ -13184,6 +13185,23 @@ The power bound permits any `Z`. For a bounded single column,
 take `A,C` to be the two halves. At each `i < d` the output digit
 `j d + i` equals digit `i` of that signed value. This gives the
 linear evaluation needed for subsequent divisibility comparisons.
+
+#### Möbius convolution for the tensor trace
+
+Fix the cutoff `q + 1` and frequency `k`. The
+[convolution](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/Convolution.lean) of the bounded Möbius function with
+`a(h) = h [h ∣ k]` is multiplicative on positive coprime arguments.
+For a prime `p ≤ q`, [Möbius support](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Mobius/PrimePowerSupport.lean) leaves
+[two terms](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/PrimePowerTerms.lean) at `p^(e + 1)`, giving the
+[difference](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/PrimePowerValue.lean) `a(p^(e + 1)) − a(p^e)`.
+
+The [list of maximal prime powers](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Factorization/PrimePowerList.lean) and its
+[updates](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Factorization/PrimePowerSteps.lean) give [coprime prefixes](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ConvolutionPrefix.lean).
+At modulus `q` the [two signs](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ConvolutionRows.lean) match the Ramanujan sum.
+The [degree calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassFactorStep.lean) and
+[trace product](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassUnitSieve.lean) specialize these arithmetic facts to the
+cyclotomic tensor. The arithmetic modules retain their original
+`SpreadNeighborCyclotomic` namespace for existing proofs.
 
 #### Counting marked sites by orbit
 

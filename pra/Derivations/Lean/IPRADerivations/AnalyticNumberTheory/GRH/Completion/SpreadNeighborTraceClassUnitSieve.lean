@@ -1,5 +1,7 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassUnitStart
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassUnitPrime
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.ConvolutionPrefix
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.PrimePowerValue
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassRamanujanCells
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumRamanujanTrace
 
 /-! Factor the arithmetic unit trace by the same ascending sieve
 used in the metric. The convolution runs at the original cutoff q
@@ -14,21 +16,25 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime
-open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (muP muN)
-open LeanProofs.IPRA.AnalyticNumberTheory.ConvolutionSigned (convolution weight productLaw)
-open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
-open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val isP)
-open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
+open LeanProofs.IPRA.AnalyticNumberTheory.ConvolutionSigned (convolution)
+open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val prime_of_isP)
 open TerminalVacuumRamanujanCycle (amount subst_amount)
-open SourceCoefficientReductionSignedScalar (signed signed_congr signed_congr_parts signed_mul subst_signed)
+open Primes (prime)
+open SourceCoefficientReductionSignedScalar (signed subst_signed)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {a b m p q k y d e : PTm n}
 
 open FactorVector (R R_pos R_succ subst_R)
-open EulerProduct (eB)
-open Valuation (prime_of_isP)
+open LeanProofs.IPRA.AnalyticNumberTheory.EulerProduct (eB)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open LeanProofs.IPRA.Foundations.FilteredEnumeration (rank_zero)
+
+theorem total_prime (e k : PTm n) (hp : Γ ⊢[PRAAx] prime p) (h : Γ ⊢[PRAAx] lt p (succ q)) :
+    Γ ⊢[PRAAx] total (pw p (succ e)) q k ≐ ramanujanFactor p e k zero := by
+  refine (convolution_prime e k hp h).eqTrans ?_
+  unfold ramanujanFactor amount
+  dsimp only
+  ipra_rw [rem_zero,rem_zero] using [subst_signed]
 
 theorem unit_advance (hq : Γ ⊢[PRAAx] le one q)
     (ih : Γ ⊢[PRAAx] total (R p q) q k ≐ traceAt p q k) :
