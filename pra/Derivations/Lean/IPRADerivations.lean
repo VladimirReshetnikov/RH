@@ -3487,11 +3487,13 @@ import IPRADerivations.Algebra.FiniteSeries.StandardMonic
 import IPRADerivations.Algebra.FiniteSeries.StandardOppositeRoot
 import IPRADerivations.Algebra.FiniteSeries.MonicPacketRoots
 import IPRADerivations.Algebra.FiniteSeries.StandardOppositeWords
+import IPRADerivations.Algebra.FiniteSeries.StandardOppositePoint
 import IPRADerivations.Algebra.FiniteSeries.StandardOppositeBasis
 import IPRADerivations.Algebra.FiniteSeries.TwistedBlocks
 import IPRADerivations.Algebra.FiniteSeries.CoprimePowers
 import IPRADerivations.Algebra.FiniteSeries.ScalarPowerExchange
 import IPRADerivations.Algebra.FiniteSeries.PackedScalarPower
+import IPRADerivations.Algebra.FiniteSeries.PackedWordEvaluation
 import IPRADerivations.Algebra.FiniteSeries.MonicScalarPower
 import IPRADerivations.Algebra.FiniteSeries.ScalarPowerDelta
 import IPRADerivations.Algebra.FiniteSeries.ScalarPowerCalculus
@@ -23198,6 +23200,8 @@ import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.Cyclot
 import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.QuadraticProductRows
 import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.QuadraticProductValue
 import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.QuadraticEvaluation
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.StandardOppositeValue
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.StandardOppositeMatrixValue
 import IPRADerivations.Analysis.Series.Bernoulli.BernoulliBounds
 import IPRADerivations.Analysis.Series.Bernoulli.BernoulliIncrements
 import IPRADerivations.Foundations.FiniteQueryTable

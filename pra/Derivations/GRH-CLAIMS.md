@@ -3290,6 +3290,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/QuadraticProductRows`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/QuadraticProductRows.lean) | At positive conductor `D`, `product_shape` gives two scalar tables of height `φ(D)` for the quadratic product with relation `B² = −d`. `integer_product_rows` proves integrality of both tables from integrality of the inputs. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/QuadraticProductValue`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/QuadraticProductValue.lean) | Under the power readings, the coefficient bounds and `2φ(D) ≤ D`, `quadratic_product_values` gives both evaluated coefficients of the product in the basis `1, B` with `B² = −d`, for integral input rows. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/QuadraticEvaluation`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/QuadraticEvaluation.lean) | For integral pairs of coefficient rows and `B² = −δ e₀`, `quadratic_value_mul` shows that `quadraticValue` preserves the stored quadratic product under the power readings and the bound `2φ(D) ≤ D`. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/StandardOppositeValue`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/StandardOppositeValue.lean) | At positive prime power precision, `opposite_value_mul_of_powers` evaluates the stored product of integral pairs using the computed point and the lifted square root. It assumes the reduction column readings for that point, together with the dyadic and rootlessness hypotheses. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/StandardOppositeMatrixValue`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/StandardOppositeMatrixValue.lean) | For `p ≥ 2` and `k ≥ 1`, `opposite_block_value` reads each block of the lifted matrix applied to two packed rows as evaluation at the chosen cycle leader. Given the power readings and the prime, dyadic and rootlessness hypotheses, `opposite_block_mul_of_powers` preserves products of integral pairs in that block. |
 | [`GRH/Completion/CyclotomicProgramCyclotomicLevel`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/CyclotomicProgramCyclotomicLevel.lean) | **Checked (conditional).** A program for the cyclotomic polynomials and the integer division cofactor. `CyclotomicProgramCofactor`: `cofactorProgram`, the quotient of `X^(k+1) − 1` by a monic `F` from the Horner division, with integer rows when `F` is integer (`program_integer`) and the coefficients of the Gaussian cofactor (`program_match`, through the uniqueness of the quotient, `CyclotomicProgramQuotientUniqueness.quotient_entry_unique`); `CyclotomicProgramDivisorLevel.selected_level_at_monic_divisor` is the final level with the cofactor hypotheses removed. `CyclotomicProgramTable`: `cyclotomicRow n`, defined by course-of-values recursion as the quotient digits of `X^n − 1` by the product of `Φ_d` over the proper divisors `d` of `n` (`CyclotomicProgramDivisorProduct`, `CyclotomicProgramMonicLists.cyclotomicStep`), with the recursion equation (`cyclotomic_list_succ`), integer monic rows (`cyclotomic_row_integer`) and a table readback (`table_entry`). `CyclotomicProgramCyclotomicLevel.selected_level_at_cyclotomic_program`: the final level at the discriminant term of `cyclotomicRow q₁`. **Open:** that the division is exact for every `n ≤ q₁`, from which both remaining hypotheses follow: `deg Φ_{q₁} = φ(q₁)` (with `SumPhi.sum_phi_at`) and `Φ_{q₁} ∣ X^{q₁} − 1`. Exactness needs coprimality of the `Φ_d` over `ℚ[X]` or roots of unity, neither of which the tree has. |
 | [`GRH/Completion/CyclotomicExactLevel`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/CyclotomicExactLevel.lean) | **Checked (conditional).** The degree of the cyclotomic program without exactness, and the level from exactness alone. `CyclotomicExactDegree.cyclotomic_degree_phi`: `deg Φ_N = φ(N)` for every `N ≥ 1`, with no hypothesis: degrees are list lengths, which add under the product whether or not the division is exact (bounded strong induction with `SumPhi.sum_phi_at`). `CyclotomicExactRemainder.zero_remainder_of_factor`: a pointwise factorization `X^(k+1) − 1 = W·C` with `W` monic gives a zero remainder. `CyclotomicExactQuotient`: the cofactor of an exact division has the expected leading digits. `CyclotomicExactDivides`: `exactAt k`, the division of `X^(k+1) − 1` by `P_(k+1) = ∏_{d ∣ k+1, d ≤ k} Φ_d` is exact, and `cyclotomicExact N`, exactness for every `k < N`; `cyclotomic_divides` derives `Φ_(k+1) ∣ X^(k+1) − 1` from `exactAt k`. `CyclotomicExactLevel.selected_level_at_exact_cyclotomic`: the final level at the discriminant term of `cyclotomicRow q₁` with `cyclotomicExact q₁` as the only hypothesis beyond the public guards; `exact_at_of_factor` reduces `exactAt k` to any cofactor of `P_(k+1)` in `X^(k+1) − 1`. **Open:** `cyclotomicExact q₁`; only `m = 1` is proved. |
 | [`GRH/Completion/CyclotomicBinomialValue`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/CyclotomicBinomialValue.lean) | Evaluate monomials and X^m−1 independently of the prime-level construction. |
@@ -3622,11 +3624,13 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Algebra/FiniteSeries/StandardOppositeRoot`](Lean/IPRADerivations/Algebra/FiniteSeries/StandardOppositeRoot.lean) | For the standard presentation, `opposite_root` computes the separated D-th root at degree ord_D(−p) under the dyadic hypotheses. With X² + δ rootless modulo p, `opposite_pair` includes a square root of −δ and its inverse. |
 | [`Algebra/FiniteSeries/MonicPacketRoots`](Lean/IPRADerivations/Algebra/FiniteSeries/MonicPacketRoots.lean) | Theorem `pack_field_agreement` converts reduction of a coordinate vector to digitwise agreement with the field word. Theorems `pack_monic_period`, `pack_monic_power_rem`, `pack_monic_inverse` and `pack_monic_square` transfer root equations at full precision. |
 | [`Algebra/FiniteSeries/StandardOppositeWords`](Lean/IPRADerivations/Algebra/FiniteSeries/StandardOppositeWords.lean) | In degree ord_D(−p), `opposite_root_word` packs the lifted D-th root. Under the extra rootlessness hypothesis, `opposite_square_word` packs the square root of −δ and its inverse. Each root agrees digitwise modulo p with its prescribed field value. |
+| [`Algebra/FiniteSeries/StandardOppositePoint`](Lean/IPRADerivations/Algebra/FiniteSeries/StandardOppositePoint.lean) | At `p ≥ 2` and `k ≥ 1`, `opposite_point_word` packs the lifted root raised to a residue label as the corresponding word power. For prime `p` under the dyadic and coprimality hypotheses, `opposite_point_separated` preserves separation over period `D` at every index below `φ(D)`. |
 | [`Algebra/FiniteSeries/StandardOppositeBasis`](Lean/IPRADerivations/Algebra/FiniteSeries/StandardOppositeBasis.lean) | With the dyadic and inert hypotheses, `opposite_basis` computes an invertible signed matrix modulo p^k of size 2φ(D) for every k ≥ 1 and any representative cost. The matrix and its inverse reduce to the prescribed pair modulo p. |
 | [`Algebra/FiniteSeries/TwistedBlocks`](Lean/IPRADerivations/Algebra/FiniteSeries/TwistedBlocks.lean) | If block `b` is the initial block scaled by `A^b`, `fold_twisted_blocks` factors the whole sum. For periodic weights, `fold_periodic_powers_zero` proves cancellation when `W^(w m) = 1` and `W^w` is separated from one. |
 | [`Algebra/FiniteSeries/CoprimePowers`](Lean/IPRADerivations/Algebra/FiniteSeries/CoprimePowers.lean) | For `D ≥ 1`, `separated_powers_of_coprime` preserves separated powers under `A ↦ A^u` when `gcd(u,D) = 1`. If `D = m w` with `m ≥ 2` and `w ≥ 1`, `separated_root_of_factor` makes `A^w` a separated `m`th root. |
 | [`Algebra/FiniteSeries/ScalarPowerExchange`](Lean/IPRADerivations/Algebra/FiniteSeries/ScalarPowerExchange.lean) | If `c(i)` is the sum of row `i`, `scalar_power_exchange` rewrites the sum of `c(i) W^i` as the sum of the columns weighted by those same powers. The two cell programs need agree only on the rectangle. |
 | [`Algebra/FiniteSeries/PackedScalarPower`](Lean/IPRADerivations/Algebra/FiniteSeries/PackedScalarPower.lean) | `scalar_power_sum_eq_packed_eval` identifies a weighted sum of powers with evaluation of its coefficient sequence in ascending degree order, including length zero. |
+| [`Algebra/FiniteSeries/PackedWordEvaluation`](Lean/IPRADerivations/Algebra/FiniteSeries/PackedWordEvaluation.lean) | For `q ≥ 2`, `d ≥ 1` and `J < q^d`, `scan_eq_packed_eval_of_digits` identifies a Horner scan with packed evaluation if the low `m` digits agree with the coefficient residues. `signed_value_eq_scalar_power` reads the signed value as two combined sums of powers. |
 | [`Algebra/FiniteSeries/MonicScalarPower`](Lean/IPRADerivations/Algebra/FiniteSeries/MonicScalarPower.lean) | Given `W^k = Σ_{i < k} r(i) W^i`, `monic_eval_hom_of_scalar_power` proves that evaluation is a homomorphism from the monic algebra defined by the stored coefficients. `monic_eval_mul_of_scalar_power` gives the product identity directly. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Totient/PhiRange`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Totient/PhiRange.lean) | For even `D ≥ 2`, `phi_add_phi_le` gives `φ(D) + φ(D) ≤ D`. For every `D ≥ 3`, `two_le_phi` gives `2 ≤ φ(D)` by the quadratic lower bound on the totient. |
 | [`Algebra/FiniteSeries/ScalarPowerDelta`](Lean/IPRADerivations/Algebra/FiniteSeries/ScalarPowerDelta.lean) | Evaluate a weighted sum on a single slot. If `c(i) = a [i = j]` for `i < m` and `j < m`, `scalar_power_delta` gives `a W^j`. The identically zero case is `scalar_power_sum_zero`. |
@@ -13638,6 +13642,71 @@ The [separated root calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/C
 at a prime power under its hypotheses. The square relation for `B`
 is an independent input. The quadratic relation `B² = B − 2310`
 would require a further `HL` term in the coefficient of `B`.
+
+#### A separated root at each reduced residue label
+
+For `q = p^k` and `d = ord_D(−p)`, raise the [lifted root](Lean/IPRADerivations/Algebra/FiniteSeries/StandardOppositeWords.lean)
+to the exponent `label D i` in the coefficient algebra. With `p ≥ 2`
+and `k ≥ 1`, [`opposite_point_word`](Lean/IPRADerivations/Algebra/FiniteSeries/StandardOppositePoint.lean) packs this
+vector as the [word power at the same label](Lean/IPRADerivations/Algebra/FiniteFields/Words/UnitPowerVector.lean).
+
+Now take `p` prime, `D ≥ 1`, `p ∤ D`, `2^j ∣ D` and `2^j ∤ p + 1`.
+For `i < φ(D)` the label is a unit modulo `D`. Applying the
+[coprime exponent lemma](Lean/IPRADerivations/Algebra/FiniteSeries/CoprimePowers.lean) gives full separation over
+period `D` for `oppositePoint p D k i`, even for composite `D`.
+This supplies the root condition of the [reduced power calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassRootEvaluation.lean).
+The choice of a square root for the quadratic coordinate is separate.
+
+#### Evaluation at the prescribed pair of roots
+
+Take `p` prime, `k,D ≥ 1` and `p ∤ D`. Suppose `2^j ∣ D`,
+`2^j ∤ p + 1` and `X² + δ` has no root modulo `p`. At precision
+`p^k` in degree `ord_D(−p)`, [`oppositeValue`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/StandardOppositeValue.lean)
+uses the [point at label `i`](Lean/IPRADerivations/Algebra/FiniteSeries/StandardOppositePoint.lean) and the
+[lifted square root of `−δ`](Lean/IPRADerivations/Algebra/FiniteSeries/StandardOppositeRoot.lean).
+
+Assume `readsPowers` for that point. The [dyadic bound](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/DyadicConductor.lean)
+supplies `2φ(D) ≤ D` and the lifted square root supplies `B² = −δ e₀`.
+Applying the [quadratic evaluation law](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/QuadraticEvaluation.lean) gives
+`opposite_value_mul_of_powers` for the product of two integral pairs.
+With the column readings given, this theorem needs no index bound.
+For `i < φ(D)` the point has separated powers, as required by
+[`reads_reduced_powers`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassRootEvaluation.lean).
+
+#### Horner scans of two packed rows
+
+Take a monic word algebra with `q ≥ 2`, `d ≥ 1` and `J < q^d`.
+For any length `m`, including zero, the [Horner scan](Lean/IPRADerivations/Algebra/FiniteFields/Words/ScanPrefix.lean)
+reads the `m` low digits from highest to lowest. If they agree
+with the coefficient sequence modulo `q`,
+[`scan_eq_packed_eval_of_digits`](Lean/IPRADerivations/Algebra/FiniteSeries/PackedWordEvaluation.lean) identifies the result
+with the packed value of the ascending power sum. There is no
+relation required between `m` and `d`, and `q` may be composite.
+
+For sequences `a,c` of length `m` and vectors `Y,b` of width `d`,
+[`signed_value_eq_packed_eval`](Lean/IPRADerivations/Algebra/FiniteSeries/PackedWordEvaluation.lean) reads the
+[signed word value](Lean/IPRADerivations/Algebra/FiniteFields/Words/SignedEvaluation.lean) as the packing of
+`a(Y) + b c(Y)`. Using [generated coefficient sequences](Lean/IPRADerivations/Algebra/FiniteSeries/PackedScalarPower.lean)
+gives `signed_value_eq_scalar_power` for two scalar power sums.
+The formula requires no square relation on `b`.
+
+#### Reading the product through a selected matrix block
+
+Let `m = φ(D)`, `q = p^k` and `d = ord_D(−p)`. Pack the coefficients
+of `G,H` in increasing degree as two words of length `m`. Apply the
+[lifted matrix](Lean/IPRADerivations/Algebra/FiniteSeries/StandardOppositeBasis.lean) to their vertical stack and take output
+block `v` of height `d`. Choose any representative cost and parameter.
+For `p ≥ 2`, `k ≥ 1` and `v` below the number of `p²` cycles,
+[`opposite_block_value`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/StandardOppositeMatrixValue.lean) identifies this block with
+the packed value of the two rows at the leader of cycle `v`.
+This uses the [block formula](Lean/IPRADerivations/Algebra/FiniteFields/Words/UnitPowerReading.lean) and the
+[Horner calculation](Lean/IPRADerivations/Algebra/FiniteSeries/PackedWordEvaluation.lean).
+
+For prime `p` under the dyadic, coprimality and rootlessness
+hypotheses, [`opposite_block_mul_of_powers`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/StandardOppositeMatrixValue.lean) transfers
+the [product law](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/StandardOppositeValue.lean) on integral pairs to word
+multiplication in that block. It takes the reduction column readings
+at the chosen leader as a premise.
 
 #### Counting marked sites by orbit
 
