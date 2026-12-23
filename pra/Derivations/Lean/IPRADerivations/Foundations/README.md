@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **610 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **613 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Distance between natural terms
 
@@ -99,6 +99,10 @@ only at the retained indices. The summand can carry its own parameter.
 * [Reverse a geometric sum](DescendingPowers.lean) with stride `u ≥ 1`
   to evaluate it after multiplication by `p^u − 1` for `p ≥ 1`.
 
+[Extend row sums by zero](SignedWeightedFubini.lean).
+For any cutoff at least the row count, weighting the extended
+sums and adding gives the original total in column order.
+
 ## Neighbor counts for a family of permutations
 
 For each of `r` permutations, [store two slots](PermutationIncidence.lean)
@@ -183,6 +187,8 @@ as a power of `p` with exponent `2b binom(i,2)`.
 - [Combine rounding allowances](SignedRoundingReserve.lean) using `rounding_reserve`. For `D,v ≥ 1` and `W ≥ T(8 + 3k)` the amount `DvW` covers both `T(2D + 6)` and `3Tvk` together.
 - [Find the least signed entry in a repeated row](SignedCeilingRow.lean). For `D,m ≥ 1` a single ceiling gives the least `a` satisfying `D(X − Y − ma − E) ≤ C`.
 - [Control rounding after a cubic increment](CubicQuotientBounds.lean). A cap on the larger input bounds the change from one mesh step and the cost of integer rounding.
+- [Keep lower bounds under a cubic increment](CubicQuotientLower.lean). A lower estimate before the endpoint term remains valid after adding it and rounding up.
+- [Allow one unit per copy of a signed floor](SignedFloorAllowance.lean). For `D ≥ 1`, `D(a+c) ≤ cN + Db` gives `a ≤ c·floor(N/D) + b`.
 - [Signed floor division](SignedFloorOffset.lean) handles fixed charges. If a natural multiple of the quotient exceeds a nonnegative charge, the dividend is at least the denominator.
 
 - [Split a signed sum into independent coordinates](SignedSplit.lean).
@@ -384,7 +390,7 @@ induction step needs the bound `i < N`, use `ipra_binduct_upto N` and
 
 ## Catalog and ledgers
 
-- [`MODULES.md`](MODULES.md) — detailed module catalog (404 entries).
+- [`MODULES.md`](MODULES.md) — detailed module catalog (407 entries).
 - [`FIBER-CLAIMS.md`](../../../FIBER-CLAIMS.md) — claim-by-claim audit for the FIBER packet.
 - [`FINITE-DEMAND-CLAIMS.md`](../../../FINITE-DEMAND-CLAIMS.md) — claim-by-claim audit for the finite-demand packet.
 - [Prefix rules](SequencePrefixRules.lean) collect what every use of agreement through an index needs: it is reflexive, symmetric, transitive and monotone in the index; the two forms with a strict bound; a sequence computed at two lengths.

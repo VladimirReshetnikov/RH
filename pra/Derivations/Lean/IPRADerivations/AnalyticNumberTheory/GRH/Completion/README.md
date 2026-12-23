@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,895 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,907 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -296,6 +296,63 @@ in the [two ordinary tests](OrdinaryQuerySplitEstimates.lean).
 For a guarded query with positive degree and dimension and a
 nonzero lift product, the volume and prime estimates imply
 the paired lift bound. The Gram bound is separate.
+
+[Keep the original unit total](TerminalRateHeckeUnitRow.lean).
+The row vanishes from the far cutoff onward. Increasing the
+prime range beyond that cutoff leaves its weighted sum unchanged.
+
+[Separate the projection and unit rows](OrdinaryQueryPrimeAllowances.lean).
+If the exceptional prime covers the far cutoff and `c = l·far!`,
+the prime test follows from a projection estimate and pointwise
+domination at primes. Local tests give that domination in a
+generated model.
+
+[Evaluate the paired product at a prime](OrdinaryQueryPairValue.lean).
+If both factors are nonzero, the sum of their valuations is
+multiplied by the lift count and the outer exponent.
+
+[Bound the original digit cost](TerminalRateHeckeCubicDigits.lean).
+With both sources, right modulus one and the cutoff with places,
+the upper cubic quotient covers the scaled digit allowance
+at any positive mesh.
+
+[Cover the extended prime range](TerminalDeterminantPriceRange.lean)
+and [price the projection row](OrdinaryQueryProjectionPrice.lean).
+The supply guard and `1 ≤ d ≤ 2^(c·digits)` give the weighted
+projection estimate. Each local deficit still needs a bound.
+
+[Build the projection denominator](OrdinaryQueryProjectorDivisor.lean).
+The supply guard, a multiple of the rank and bounds on both
+class inputs give positivity and the required binary size.
+The local valuation inequalities remain open.
+
+[Read the local inequality](OrdinaryQueryLocalValue.lean).
+At each prime, write the paired valuation as a common
+multiple of the two factor valuations. The resulting
+inequality suffices for the local test if both factors
+are nonzero.
+
+[Choose a common outer power](OrdinaryQueryClearingPair.lean).
+The rank times the far factorial can be computed at precision
+one. Under the supply guard it clears both the projection and
+unit denominators at the final precision.
+
+[A sufficient criterion with two rational factors](OrdinaryQueryClearedValues.lean).
+In each dominating generated model one needs the rank fraction,
+positive degree, two nonzero norms with their real estimates
+and one integer meeting both the size bound and every local
+test in range. The implication to `RHDerivable` at the cutoff
+is conditional on constructing these data.
+
+[Bound the powered Gram factor](TerminalRateGramUpper.lean).
+The reciprocal bound uses the negated total price.
+At positive scale a bound on the original factor suffices
+for the comparison after raising both sides to their powers.
+
+[Test the original Gram norm](OrdinaryQueryGramEstimate.lean).
+Given the supply guard, a logarithmic upper bound and a
+column estimate with `er` units reserved for the signed floor
+give the Gram bound after repetition over the lifts.
 
 ## Conventions
 

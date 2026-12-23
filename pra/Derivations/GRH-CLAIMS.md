@@ -3365,6 +3365,26 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalRateHeckeSplitBudget`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeSplitBudget.lean) | For nonzero y and K ≥ 1, `absolute_of_split` combines a harmonic upper bound, a rounding allowance, the cubic gap and separate real and finite estimates into the absolute budget at rank 2n. The correction J enters the real estimate alone. |
 | [`GRH/Completion/TerminalRateHeckeActualRank`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeActualRank.lean) | For k = 2n, `absolute_of_estimates` accepts the real and finite estimates at the full rank k. The scale, power and weighted sum stay fixed. |
 | [`GRH/Completion/OrdinaryQuerySplitEstimates`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySplitEstimates.lean) | At the ordinary query, `lift_of_split` proves the paired lift bound given the supply guard, positive degree and dimension, nonzero lift product, a volume test and a finite prime test. The upper quotient includes 1/B before cubing. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeTwoAllowances`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeTwoAllowances.lean) | For signed rows X and Y, `two_allowances_at` and `total_two_allowances` evaluate aX + bY at one entry and in the weighted sum. For a prime logarithm column, `two_allowances` bounds a row dominated at primes by aX + bY using separate total bounds. |
+| [`Foundations/SignedWeightedFubini`](Lean/IPRADerivations/Foundations/SignedWeightedFubini.lean) | For a natural matrix, `row_at` and `row_after` give its row sums extended by zero. At any larger cutoff `row_total` identifies the signed weighted sum with the original sum in column order. |
+| [`GRH/Completion/TerminalRateHeckeUnitRow`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeUnitRow.lean) | Theorems `unit_at` and `unit_after` read the sum over units below the far cutoff and zero thereafter. For N at least that cutoff, `unit_total` identifies the weighted total with the original sum over units. |
+| [`GRH/Completion/OrdinaryQueryPrimeAllowances`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPrimeAllowances.lean) | Given the far cutoff bound, the factorization c = l·far! and a projection estimate, `prime_of_allowances` reduces the prime test to domination by the projection and unit rows. Theorem `fee_le_allowances` supplies that comparison from a local test and `prime_of_local` combines the tests in a generated model. |
+| [`GRH/Completion/OrdinaryQueryPairValue`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPairValue.lean) | For prime p and nonzero Gram and lift factors, `power_value` expresses the valuation of the original product raised to P as mP times the sum of the two factor valuations, where m is the lift count. |
+| [`Foundations/CubicQuotientLower`](Lean/IPRADerivations/Foundations/CubicQuotientLower.lean) | For positive Z,B,m,k, `le_upper` carries the lower bound mkZ³a ≤ AL³ through adding 1/B to L/Z, cubing, scaling by A/(mk) and taking one plus the floor. |
+| [`GRH/Completion/TerminalRateHeckeCubicDigits`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeCubicDigits.lean) | Given both sources, right modulus one and the cutoff with places, `digits_le_upper` bounds T times the original digit allowance by the upper cubic quotient at every positive mesh B. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeValuationCopies`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeValuationCopies.lean) | For 1 ≤ d ≤ 2^H and a prime logarithm column with M ≥ 1 and MN ≤ L, `valuation_dyadic` bounds the weighted valuation total by L!·H. Theorems `valuation_copies_at` and `valuation_copies_total` read u copies at one index and bound their total by u·L!·H. |
+| [`GRH/Completion/TerminalDeterminantPriceRange`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPriceRange.lean) | With both sources and the cutoff with places, `principal_range` gives a positive principal mesh M and horizon L ≥ M(count + extra) for any extension of the prime range. |
+| [`GRH/Completion/OrdinaryQueryProjectionPrice`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryProjectionPrice.lean) | Under the supply guard, `projection_of_size` proves the weighted projection test for the valuation row of any positive integer d ≤ 2^(c·digits). The local inequalities remain separate. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Factorization/ValuationPowerProduct`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Factorization/ValuationPowerProduct.lean) | For positive A,H, `power_product_bound` bounds A^u H^v from binary bounds on each base and `scaled_power_product_bound` handles exponents jL and c = jk. At a prime, `val_power_product` gives uνₚ(A) + vνₚ(H), allowing zero exponents. |
+| [`GRH/Completion/OrdinaryQueryProjectorDivisor`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryProjectorDivisor.lean) | Assuming the supply guard, c = jk and the size bounds for O and J, `projector_fits` proves positivity and the required binary size bound for a product of powers of the defect and class factors. Local coverage remains to be shown. |
+| [`GRH/Completion/OrdinaryQueryLocalValue`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLocalValue.lean) | At prime p with both rational factors nonzero, `local_of_value` derives the local test for the valuation row of d from an inequality involving the two factor valuations, the unit row and the threshold and error terms. |
+| [`GRH/Completion/OrdinaryQueryClearingPair`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryClearingPair.lean) | For a guarded query, `clearing_pair_scales` uses the outer power k·far! to make the scale divisible by both the rank k and the far factorial. The rank and far cutoff can be read at precision one. |
+| [`GRH/Completion/OrdinaryQueryClearedValues`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryClearedValues.lean) | Theorem `pairs_of_cleared` derives the paired norm criterion from common data in each dominating generated model. Theorem `rh_of_cleared_at_cutoff` gives RHDerivable conditional on these data at the cutoff. Constructing them and proving all bounds together remain open. |
+| [`Analysis/Logarithm/PositiveAxis/Bounds/RationalCeilingReciprocal`](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalCeilingReciprocal.lean) | For the rational exponential ceiling C of a/D, `ceiling_lower_rate` shows that any logarithmic upper rate b/E for C satisfies Ea ≤ Db when D,E ≥ 1. At positive D, `under_ceiling_reciprocal` gives the rate −a/D for 1/C. |
+| [`Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmSign`](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmSign.lean) | At positive scale D, `le_of_under_nonpos` recovers A ≤ B from a nonpositive logarithmic upper bound for A/B. Theorem `cross_le_of_under_nonpos` gives AY ≤ XB when the upper rates for A/B and Y/X have nonpositive sum. |
+| [`GRH/Completion/TerminalRateGramUpper`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateGramUpper.lean) | For positive D, `inverse_rates` bounds the logarithm of the reciprocal Gram rate by the negative of the total signed price divided by D. Given the corresponding logarithmic bound on g, `powered_gram` bounds the embedded power g^m by the rate raised to em. |
+| [`Foundations/SignedFloorAllowance`](Lean/IPRADerivations/Foundations/SignedFloorAllowance.lean) | For D ≥ 1, natural c and signed a,N,b, `le_weighted_floor` derives a ≤ c·floor(N/D) + b from D(a+c) ≤ cN + Db. |
+| [`GRH/Completion/OrdinaryQueryGramEstimate`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryGramEstimate.lean) | Under the supply guard, `gram_scales` gives D,W ≥ 1 and `gram_of_estimate` derives the Gram bound for the paired factors from an upper logarithmic rate on the original norm and a column inequality reserving er units for the signed floor. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ActionOrbit`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ActionOrbit.lean) | For `m = φ(D)`, `action_orbit_at_of_lt` reads the companion coordinates from reduction column `j + m − 1 − b` whenever it is below `D`. Under `2m ≤ D`, `action_orbit_at` covers all `i,j,b < m`. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ActionResidueColumn`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ActionResidueColumn.lean) | For `q,D ≥ 1`, `2φ(D) ≤ D` and integral input rows, `reads_action_column` represents each column of the cyclotomic multiplication matrix by a weighted sum of shifted reduction columns. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicPowerAction`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicPowerAction.lean) | Assuming the reduction columns evaluate to the corresponding powers, `cyclotomic_power_action` gives the multiplier of the action for integral input. Under the same degree and coefficient bounds, `cyclotomic_product_value` makes evaluation multiplicative on remainders of two integral inputs. |
@@ -13634,6 +13654,226 @@ and dimension and a nonzero lift product, `volumeTest` at a
 signed price and `primeTest` suffice for the
 [paired lift bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPairedFactors.lean). The two tests, the
 Gram bound and the remaining witness conditions stay open.
+
+#### Combine two signed allowances at primes
+
+The [weighted sum of two rows](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeTwoAllowances.lean) respects
+their separate multiplicities `a,b`, even when the rows have
+negative entries. For a prime logarithm column, assume
+`A ≤ aX + bY` at each prime in range. If `U total(X) ≤ γ`
+and `U total(Y) ≤ Q` then `U total(A) ≤ aγ + bQ`. Applying
+this to a finite estimate requires both row bounds and the
+pointwise comparison.
+
+#### Extend the unit row by zero
+
+[Sum each row of a natural matrix](Lean/IPRADerivations/Foundations/SignedWeightedFubini.lean) and
+extend the resulting row sums by zero. For any cutoff at
+least the row count, their signed weighted sum equals the
+original sum in column order.
+
+For the [unit contribution](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeUnitRow.lean), the matrix has
+one row per index below the far cutoff. Thus a larger prime
+range leaves the [sum over units](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalOriginalGainTranspose.lean) unchanged.
+This supplies the exact total of one of the
+[two allowances](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeTwoAllowances.lean).
+
+#### Separate the unit cost from the projection estimate
+
+For dimension `v` and ranks `R,k`, use the
+[two allowances](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeTwoAllowances.lean) with projection row `X`
+and [unit row](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeUnitRow.lean). Their multiplicities are
+`v(R+k)` and `vkl`. Assume the exceptional prime is at least
+the far cutoff and `c = l·far!`. The unit total now has the
+required scale.
+
+For the [ordinary prime test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySplitEstimates.lean) it suffices
+to bound `U total(X)` by `cγ` and to show the two rows together
+cover the fees at primes below `N`. In a generated model,
+[local tests](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPrimeAllowances.lean) at each such prime imply this
+comparison. The projection bound, the scale assumptions and
+the local tests still have to be supplied.
+
+#### Read the paired product at a prime
+
+For the [paired factors](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPairedFactors.lean), write `g` for
+the Gram factor and `y` for the lift product. Given prime
+`p` and nonzero `g,y`, the [valuation identity](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPairValue.lean)
+gives `νₚ(original^P) = mP(νₚ(g) + νₚ(y))` for the lift
+count `m`. This computes the product term in the
+[local comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPrimeAllowances.lean). The required lower
+bound on the sum remains open.
+
+#### Retain the original digit allowance in the upper quotient
+
+For `Z,B,m,k ≥ 1`, a [lower bound](Lean/IPRADerivations/Foundations/CubicQuotientLower.lean)
+`mkZ³a ≤ AL³` gives `a ≤ γ`, where `γ` is one plus
+the floor of `A(L/Z + 1/B)³/(mk)`.
+
+Assume both sources, right modulus one and the cutoff
+with places. At every positive mesh, the
+[original digit count](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeDyadic.lean) multiplied by `T`
+is at most the [upper cubic allowance](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeCubicDigits.lean).
+A projection bound proved with the original digit count
+can therefore be used at this larger allowance.
+
+#### Price repeated valuations using a binary size bound
+
+Let a prime logarithm column have positive mesh `M`,
+cutoff `N` and horizon `L ≥ MN`. For `1 ≤ d ≤ 2^H`,
+the [dyadic estimate](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmTest.lean) and
+[divisor bound](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeExactDivisor.lean) give a weighted total
+at most `L!·H`. The [row with multiplicity](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeValuationCopies.lean)
+has value `u νₚ(d)` at index `p` and total at most
+`u·L!·H`. Applying the estimate requires a positive
+integer and a proof of its binary size bound.
+
+#### Pay the projection cost with a binary size bound
+
+The [principal mesh](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPriceRange.lean) covers the full prime
+range including any extra indices. Under the supply guard,
+choose a positive integer `d ≤ 2^(c·digits)`. The
+[weighted valuation estimate](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeValuationCopies.lean) and
+[digit comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeCubicDigits.lean) then give
+`U total(ν(d)) ≤ cγ` at this mesh.
+
+The [projection test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryProjectionPrice.lean) therefore needs only
+the size bound and positivity. Using this row in the
+[prime comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPrimeAllowances.lean) still requires local
+bounds at the primes in range.
+
+#### Bound the size and valuation of two powers
+
+For `1 ≤ A ≤ 2^a` and `1 ≤ H ≤ 2^b`, the
+[product of powers](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Factorization/ValuationPowerProduct.lean) `A^u H^v` lies between
+one and `2^T` whenever `ua + vb ≤ T`. If `c = jk` and
+`La + kb ≤ kD`, this gives `A^(jL) H^c ≤ 2^(cD)`.
+
+At any prime `p`, the valuation is `uνₚ(A) + vνₚ(H)`.
+The valuation formula needs only positivity of the two
+bases. Both exponents may be zero.
+
+#### Form the projection denominator from the two level primes
+
+Let `k` be the rank and suppose `c = jk`. Use the selected
+level primes to form the [defect factor](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeDefect.lean) `A`
+and the [class factor](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeClassLoss.lean) `H` with inputs
+`O,J`. The [proposed denominator](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryProjectorDivisor.lean) is
+`A^(jL) H^c`, where `L` is the defect multiplicity.
+
+Assume the supply guard and `1 ≤ O,J ≤ 2^(x^2001)` at
+the cutoff `x`. The [two-power estimate](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Factorization/ValuationPowerProduct.lean)
+gives the [projection size bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryProjectionPrice.lean). One still
+has to choose the class inputs and prove that the resulting
+valuation row covers the local deficits with the unit row.
+
+#### Write the local test in terms of the two factor valuations
+
+For nonzero Gram and lift factors `g,y` at prime `p`, use
+the [paired valuation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPairValue.lean) `mP(νₚ(g) + νₚ(y))`.
+With dimension `v`, ranks `R,k` and unit multiplicity
+parameter `l`, the allowance at this prime is
+`v(R+k)νₚ(d) + vkl·unitₚ`.
+
+The [expanded inequality](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLocalValue.lean) keeps the
+threshold, index and local error terms. It implies the
+[local test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPrimeAllowances.lean) for the valuation row of `d`.
+Proving this inequality for the
+[chosen denominator](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryProjectorDivisor.lean) remains open.
+
+#### Choose one power for both divisibility conditions
+
+At precision one, read the rank `k` and the far cutoff `n`.
+These are unchanged at the final precision. Set the
+[outer power](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryClearingPair.lean) to `k·n!`. Under the
+supply guard this product is positive. Writing `D` for
+the degree of the repeated factors, the resulting scale
+is `c = (D·n!)k = (Dk)n!`.
+
+Thus `j = D·n!` works for the
+[projection denominator](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryProjectorDivisor.lean) and `l = Dk`
+for the [unit allowance](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPrimeAllowances.lean). The two scale
+identities leave the [local inequality](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLocalValue.lean)
+and the other estimates to prove.
+
+#### A sufficient test with two rational factors and one integer
+
+At the ordinary request, [use the common power](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryClearingPair.lean)
+for the projection and unit costs. In each dominating
+generated model, the [sufficient data](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryClearedValues.lean) are
+
+* a rank `r` and dimension `v` with `1 ≤ r ≤ v` satisfying
+  the rank fraction, and positive degree `e`,
+* two nonzero rational factors `g,y`, the Gram bound and the
+  volume estimate at a signed price `a`,
+* one positive integer `d` within the projection size bound,
+  with the [local inequality](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLocalValue.lean) for the
+  same `g,y,d` at every prime below the computed cutoff.
+
+Here `localInputs` groups the arithmetic conditions apart from
+nonvanishing. Adding both nonvanishing results gives `clearedArithmetic`.
+The supply guard and field window follow from domination.
+These tests give the paired norm criterion. The theorem
+`rh_of_cleared_at_cutoff` yields `RHDerivable` conditional on
+`clearedNorms cutoff`. Constructing such data and proving
+all the estimates for those same choices remain open.
+
+#### Bound the reciprocal of an exponential ceiling
+
+Let `D ≥ 1` and let `C` be the rational ceiling for
+`exp(a/D)`. If `log C ≤ b/E` with `E ≥ 1`, then
+[order reflection](Lean/IPRADerivations/Analysis/Exponential/PositiveAxis/NamedValues/GaussianSignedExponentialRationalReflection.lean) gives `Ea ≤ Db`.
+
+Apply this to the [harmonic estimate](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmHarmonic.lean) at
+each mesh. Swapping numerator and denominator negates the
+harmonic numerator. The order envelope removes the mesh
+error and gives the [reciprocal estimate](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalCeilingReciprocal.lean)
+`log(1/C) ≤ −a/D` with no extra integer charge.
+
+#### Recover rational order from signed logarithm bounds
+
+At a positive scale `D`, a nonpositive logarithmic upper
+bound for `A/B` gives `A ≤ B`. Otherwise `A ≥ B + 1`, and
+the [negative bound for one step](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmStep.lean) from
+`B + 1` to `B` contradicts the [comparison](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmComparison.lean).
+
+For the [cross product test](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmSign.lean), use upper
+bounds `a/D` and `b/D` for `log(A/B)` and `log(Y/X)`.
+The single condition `a + b ≤ 0` gives `AY ≤ XB`.
+
+#### Derive a powered Gram bound from one logarithm estimate
+
+For dimension `v` and rank `r` put `u = v ∸ r`. The signed
+total `S` adds the covolume and volume prices and `u` copies
+of each short and gamma price. For the resulting rate `R`
+and `D ≥ 1`, the [reciprocal ceilings](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalCeilingReciprocal.lean)
+give `log(1/R) ≤ −S/D`.
+
+Given `log |g| ≤ eS/D`, the [scalar power bound](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmCappedPower.lean)
+and the reciprocal estimate have nonpositive sum after
+raising `g` to `m` and `1/R` to `em`. The
+[cross product test](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmSign.lean) then yields the
+[Gram comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateGramUpper.lean) `|g^m| ≤ R^(em)`.
+
+#### Pay for the signed floor in the Gram estimate
+
+For `D ≥ 1`, `c` natural and `a,N,b` signed, the
+[weighted floor estimate](Lean/IPRADerivations/Foundations/SignedFloorAllowance.lean) gives
+`a ≤ c·floor(N/D) + b` whenever `D(a+c) ≤ cN + Db`.
+
+For the [paired factors](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPairedFactors.lean), let `D` be
+the rate denominator, `W` the column weight and `N` the
+column numerator. At cutoff `x` set
+`b = e(rDx^99 + (v ∸ r)·auxiliary)`. Under the supply
+guard, [`gram_scales`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryGramEstimate.lean) proves `D,W ≥ 1`.
+The Gram test follows from
+
+    log |g| ≤ a/D,      W(a + er) ≤ erN + Wb.
+
+These bounds are on the original norm and the actual column
+data. After allowing one unit for each of the `er` copies,
+the [powered estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateGramUpper.lean) applies to all
+lifts. The two displayed estimates remain to be proved.
 
 #### A prime product for the selected progression
 
