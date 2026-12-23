@@ -3381,6 +3381,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Foundations/NaturalHistogram`](Lean/IPRADerivations/Foundations/NaturalHistogram.lean) | `weighted_count` sums a weight over a bounded family by multiplying each weight by the number of occurrences of its argument. |
 | [`GRH/Completion/TerminalNullChoiceGain`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceGain.lean) | `deduction_gain_balance` separates the saving from marks and the two corrections to the directed deduction. `covered_edge` gives zero excess and zero correction when the scaled partner weight covers both source terms. |
 | [`GRH/Completion/TerminalNullChoiceColumns`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceColumns.lean) | `column_reads` computes the unmarked singletons, the number of higher columns and their total height. `table_gain` gives the exact deduction identity between two rows of this table. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/ProductBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/ProductBounds.lean) | From `L² ≤ ux` and `ua² ≤ x`, `mul_le_of_scaled_squares` gives `aL ≤ x`. For `x ≥ 2`, `2L ≤ x`, `B,J ≤ s ≤ b` and `NLs ≤ b`, `repeated_pair_le` gives `L(b+B) ≤ xb` and `NL(B+J) ≤ xb`. |
+| [`GRH/Completion/TerminalNullChoiceOffsets`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceOffsets.lean) | Suppose `m+(j+1)h`, `j` and `g` are at most `N ≥ 3`. Then `stage_offsets` bounds the column offset by `N³` and the box offset by `N⁴`, including at stage zero. |
+| [`GRH/Completion/TerminalNullChoiceOffsetCosts`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceOffsetCosts.lean) | Under the stage offset hypotheses with `N⁶ ≤ b`, `L ≤ N`, `x ≥ 2` and `2L ≤ x`, `offset_costs` gives `L(b+B) ≤ xb`, `NL(B+J) ≤ xb`, `N³ ≤ b` and `J ≤ xb`. |
 | [`GRH/Completion/TerminalNullChoicePrimeGain`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoicePrimeGain.lean) | `site_gain_read` clears the original class-one and ordinary rows together at each prime power. `site_price` inserts their gain into the exact deduction identity. |
 | [`GRH/Completion/TerminalNullChoiceSiteSum`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceSiteSum.lean) | `gain_sites` sums over the reduced residue labels and combines both original rows at each exponent. Only the number of lifts remains outside the sum. |
 | [`GRH/Completion/TerminalNullChoiceCollision`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceCollision.lean) | Use the common mask for unmarked sites in class one. `collision_read` tests both endpoints of a directed edge against this mask. |
@@ -12578,6 +12581,13 @@ Put `U = Q xb`. The [price budget](Lean/IPRADerivations/Analysis/Exponential/Fin
 L (b+B) ≤ xb,     N L (B+J) ≤ xb,     p L Z ≤ 3U
 2 p L (c−W) ≤ 8U + p L μ w M₁.
 ```
+
+The first two bounds follow from the [stage offsets](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceOffsets.lean).
+Suppose `N ≥ 3` and the last level `m+(j+1)h`, index `j` and gap
+parameter `g` are at most `N`. The previous `j` levels sum to at most
+`N²`, giving `B ≤ N³` and `J ≤ N⁴`. For `L ≤ N` and `N⁶ ≤ b`, even
+`NL·N⁴ ≤ b`. Thus `x ≥ 2` and `2L ≤ x` suffice for [both costs](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceOffsetCosts.lean).
+For instance, `L² ≤ 4x` and `x ≥ 16` give `2L ≤ x` by [squaring](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/ProductBounds.lean).
 
 For inert stages with the restricted marks, [`support_price`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageSupport.lean)
 uses the first two size bounds and the short-power hypotheses above.

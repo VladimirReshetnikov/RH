@@ -1,6 +1,6 @@
 # `Analysis/Inequalities` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 18 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 19 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -12,6 +12,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/Inequalities/WeightedComparison/RationalWeightedMonomialEvaluation`](WeightedComparison/RationalWeightedMonomialEvaluation.lean) | [`ipra_finite_demand`](../../../../../docs/proofs/foundations/ipra_finite_demand/) | Evaluates the actual stored weighted monomials over the original rationals and proves that the embedded vector equals the actual Gaussian vector. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/GaussianRationalNonnegativeFractions`](NonnegativeArithmetic/GaussianRationalNonnegativeFractions.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Reconstructs canonical nonnegative Gaussian rationals from exact numerator and denominator fields. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/RationalNonnegativeFloor`](NonnegativeArithmetic/RationalNonnegativeFloor.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Compute monotone original floor indices for nonnegative rational observations and retain the exact inverse-mesh quantization error. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/ProductBounds`](NonnegativeArithmetic/ProductBounds.lean) | Product bounds | From `L² ≤ ux` and `ua² ≤ x`, `mul_le_of_scaled_squares` gives `aL ≤ x`. For `x ≥ 2`, `2L ≤ x`, `B,J ≤ s ≤ b` and `NLs ≤ b`, `repeated_pair_le` gives `L(b+B) ≤ xb` and `NL(B+J) ≤ xb`. |
 | [`Analysis/Inequalities/PositiveRadius/GaussianCompactPositiveRadiusDominance`](PositiveRadius/GaussianCompactPositiveRadiusDominance.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Sum the original weighted row dominance bounds on a true compact quadrature. |
 | [`Analysis/Inequalities/PositiveRadius/GaussianCompactPositiveRadiusObservations`](PositiveRadius/GaussianCompactPositiveRadiusObservations.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Obtain independent observation bounds for a compact quadrature dominated by its actual real companion. |
 | [`Analysis/Inequalities/WeightedComparison/GaussianWeightedHalfDecayEndpoint`](WeightedComparison/GaussianWeightedHalfDecayEndpoint.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Bounds the original half-decay quadrature using its lower endpoint and an explicit mesh error. |

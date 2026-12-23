@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,786 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,788 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -674,6 +674,11 @@ Keep the candidate residue `9239` modulo `18480` to obtain ramified
 coverage at rate zero. See [the common threshold](../../../../../GRH-CLAIMS.md#supported-row-codes-and-the-common-threshold).
 
 ## A common threshold for the lifts
+
+For `N ≥ 3` bounding the last level, stage index and gap parameter,
+[bound the two offsets](TerminalNullChoiceOffsets.lean) by `N³` and
+`N⁴`. With `L ≤ N`, `x ≥ 2` and `2L ≤ x`, the [two repeated costs](TerminalNullChoiceOffsetCosts.lean)
+each fit in `xb` as soon as `N⁶ ≤ b`.
 
 Use [`threshold_le`](TerminalNullPrimeStageThreshold.lean) with early
 coverage and a signed price bound. The [uniform estimate](TerminalNullPrimeStageSize.lean)
