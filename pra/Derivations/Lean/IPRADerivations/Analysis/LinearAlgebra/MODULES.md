@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 114 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 115 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -33,6 +33,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Determinants/SpecialMatrices/GaussianScalarTriangularDeterminant`](Determinants/SpecialMatrices/GaussianScalarTriangularDeterminant.lean) | [`ipra_finite_demand`](../../../../../docs/proofs/foundations/ipra_finite_demand/) | Both field-triangular orientations reduce the actual scalar determinant to its actual diagonal product. |
 | [`Analysis/LinearAlgebra/Matrices/RationalPrimeDiagonal`](Matrices/RationalPrimeDiagonal.lean) | Diagonal determinants | For the diagonal with entries `p^(−Dᵢ)`, `partial_product` gives the exact ratio for each prefix. The determinant is nonzero and `valuation` gives its prime valuation as `−Σᵢ Dᵢ`. |
 | [`Analysis/LinearAlgebra/Local/RationalPrimeProductFloor`](Local/RationalPrimeProductFloor.lean) | Prime valuations | `product_floor` sums a common signed lower bound on the valuations of the nonzero factors. `prepaid_product` restores a deficit of `w` per factor using one power `p^J` with `J ≥ N w`. |
+| [`Analysis/LinearAlgebra/Local/RationalScaledLattice`](Local/RationalScaledLattice.lean) | Prime valuations | For prime `p`, nonzero determinant and signed `t`, `scaled_lattice_floor` gives `valₚ det A ≥ m t` if `p^(−t) A` preserves a full local lattice of rank `m`. |
 | [`Analysis/LinearAlgebra/Determinants/RationalPrimeMatrixReplay`](Determinants/RationalPrimeMatrixReplay.lean) | Prime valuations | In a generated model, `replay_matrix` proves integrality of a triple matrix product from entry expansions on the selected columns and integrality on the complementary columns. |
 | [`Analysis/LinearAlgebra/Determinants/RationalPrimeProductReplay`](Determinants/RationalPrimeProductReplay.lean) | Prime valuations | If each of L factors has valuation at least `k−w` and the coefficient has valuation at least `Lw`, `weighted_floor` gives `Lk`. Theorem `replay_of_products` applies this argument separately to each summand of a scaled rational sum. |
 | [`Analysis/LinearAlgebra/Determinants/RationalPrimeProductCoefficient`](Determinants/RationalPrimeProductCoefficient.lean) | Prime valuations | With a p-integral coefficient, use `weighted_integral` for zero shortfall or `weighted_prime_power` when a factor `p^J` covers `Lw`. For a rational coefficient, `weighted_power_of_floor` requires a valuation bound of `Lw−J`. |

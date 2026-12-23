@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,854 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,858 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -73,6 +73,28 @@ global norm, live ratios and a funded index, use the stack threshold
 at active primes. At the required inactive primes use zero or the
 negative level threshold. These bounds give the local stacks for the
 same powered norm and signed row.
+
+[Use a full lattice for the mixed determinant](SpreadIndexTwistLattice.lean).
+For rank `r` and threshold `w`, apply the
+[determinant valuation bound](../../../Analysis/LinearAlgebra/Local/RationalScaledLattice.lean)
+with exponent `2 r w`. This requires a lattice preserved by the
+scaled action, both determinant comparisons and a priced graph
+divisor, with the stated rank, degree, width and nonvanishing tests.
+
+[Use the same Gram norm for the height and local steps](OrdinaryQueryUnitTwist.lean).
+Use `directRows` with the actual target dimensions and signed fee
+rows, or obtain those rows from ratios for one twist at each prime.
+The [supply guard](OrdinaryQueryTwistGains.lean) provides the index
+allowance at the actual field prime. To apply the conditional RH
+theorem at the cutoff, construct a unit frame with the required
+column tests, nonzero local ratios and unpowered twisted gains
+at each dominating generated point. These obligations remain open.
+
+[Price the graph of the selected basis](OrdinaryQuerySelectedGraph.lean).
+Given the orbit data, the supply guard and request size give the
+graph divisor bound at every prime. To obtain a twisted gain,
+prove nonvanishing and both comparisons, then supply graph
+column estimates or lattice stability for the scaled mixed action.
 
 ## Conventions
 

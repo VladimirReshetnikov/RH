@@ -3433,6 +3433,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalDeterminantCombinedModels`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantCombinedModels.lean) | In a generated model, `local_stacks_of_combined` needs a valuation floor at active primes. The inactive tests are confined to denominator primes and primes with negative adjusted charge. |
 | [`GRH/Completion/TerminalDeterminantInactiveTwist`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantInactiveTwist.lean) | For positive field degree and nonzero original norm and local ratios, `combined_twist_value` cancels the two ratio valuations exactly. In a model, `inactive_of_twist` uses a lower bound on the valuation of the local norm at the required inactive primes, retaining the index and level credits. |
 | [`GRH/Completion/TerminalDeterminantTwistGains`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantTwistGains.lean) | For valid source data with positive lift count and field degree, a nonzero Gram norm, live ratios and a funded index, `local_stacks_of_twist_gains` obtains the local stacks for the powered norm from unpowered twisted norm bounds at active primes and the required inactive primes. |
+| [`GRH/Completion/SpreadIndexTwistLattice`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTwistLattice.lean) | Given a priced graph divisor, the two determinant comparisons, positive field degree, nonzero original norm, rank and width bounds, `gain_of_lattice` obtains the local norm gain from a full lattice preserved by the scaled multiplication action of the changed determinant. |
 | [`GRH/Completion/TerminalDeterminantPairing`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPairing.lean) | Theorem `chart_paired_floor` counts the index twice, the auxiliary fee once per auxiliary column and the volume once. In a generated model, `local_stacks_of_chart_pairings` uses one such pairing at each active prime and the remaining inactive tests. |
 | [`GRH/Completion/TerminalDeterminantCombinedPrice`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantCombinedPrice.lean) | At a cutoff covering the far range, `measured_of_combined` uses the weighted charge and the archimedean bound. With a chart, `measured_of_chart` computes the three finite ceilings at that same cutoff. |
 | [`GRH/Completion/TerminalDeterminantLiftPairing`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantLiftPairing.lean) | Given the chart costs, `chart_pair_of_lifts` proves the pairing condition from weighted pair expansions of all transformed entries. Both factors use one prime classification, with lift expansions at selected indices and separate integrality proofs elsewhere. |
@@ -3862,6 +3863,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullPrimeStageUnmarkedProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageUnmarkedProduct.lean) | With `finiteSource` and a fitting word, `unmarked_comparison` retains the slot cost and gives zero filling charge for any rational multiplier. |
 | [`Analysis/Exponential/FiniteSeries/Graded/CollisionCredit`](Lean/IPRADerivations/Analysis/Exponential/FiniteSeries/Graded/CollisionCredit.lean) | For `U ≥ 2p` and `p ≥ 1`, `collision_credit_lower` gives `2p⌊2U/p⌋ ≥ 3U`. If `a live ≤ U`, `net_price_credit` uses this quotient to cover the surcharge `3L a live`. |
 | [`Analysis/LinearAlgebra/Local/RationalPrimeProductFloor`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeProductFloor.lean) | `product_floor` sums a common signed lower bound on the valuations of the nonzero factors. `prepaid_product` restores a deficit of `w` per factor using one power `p^J` with `J ≥ N w`. |
+| [`Analysis/LinearAlgebra/Local/RationalScaledLattice`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalScaledLattice.lean) | For prime `p`, nonzero determinant and signed `t`, `scaled_lattice_floor` gives `valₚ det A ≥ m t` if `p^(−t) A` preserves a full local lattice of rank `m`. |
 | [`Analysis/Exponential/FiniteSeries/Graded/CollisionProduct`](Lean/IPRADerivations/Analysis/Exponential/FiniteSeries/Graded/CollisionProduct.lean) | In a generated model, `collision_product` uses `p^⌈2LU/p⌉` to reach the valuation bound `L k` from the individual bounds `k − ⌊2U/p⌋` on `L` rational factors. |
 | [`GRH/Completion/TerminalNullPrimeStageAugmented`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageAugmented.lean) | Under the stage size bounds and the loss identity, `augmented_threshold` bounds the common threshold less `⌊2U/p⌋` by `lower(slotCost,0)` on either branch. |
 | [`GRH/Completion/TerminalNullPrimeStageAugmentedProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageAugmentedProduct.lean) | For an unmarked filling with a fitting word and `finiteSource` at rank width, `unmarked_floor` transfers a lower bound on `lower(slotCost,0)` to the changed entry itself. |
@@ -6463,6 +6465,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/OrdinaryQueryColumnHeight`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryColumnHeight.lean) | For a request of length at least 100 with the supply guard and lift rank bounds, `height_of_column_observations` derives nonvanishing and the height test of the powered norm at the query discriminant from the sample, column and signed height tests in the same model. |
 | [`GRH/Completion/OrdinaryQueryUnitColumn`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnitColumn.lean) | For a request of length at least 100 with the supply guard and the orbit data, `height_of_unit_column` gives nonvanishing and the chart height test from the conjugation, field, coefficient rank, grid, polynomial and signed height tests. Global correction factors are one. Both local fee rows may vary with the prime. |
 | [`GRH/Completion/OrdinaryQueryIndexFunding`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryIndexFunding.lean) | Under the supply guard for a request with `N ≥ 100`, `index_ready_of_supply` gives all five index conditions at the selected field prime for any width `h` and scale `m + 1`. Then `index_funded_of_supply` bounds the powered request by the actual index row at every prime. |
+| [`GRH/Completion/OrdinaryQueryTwistGains`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryTwistGains.lean) | Under the supply and request size guards, `local_stacks_of_supply` gives the local stacks at the principal data from positive field degree, nonzero powered Gram norm, live ratios and the local twisted gains. |
+| [`GRH/Completion/OrdinaryQueryUnitTwist`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnitTwist.lean) | The criterion `rh_of_direct_rows_at_cutoff` accepts dimensions, a rational value and signed rows directly. The specialization `rh_of_unit_twists_at_cutoff` derives ordinary RH in iPRA from `unitTwistNorms cutoff`. This premise requires orbit data, compatible unit column tests, nonzero local ratios and twisted norm gains at every dominating generated point. Construction and estimates remain open. |
+| [`GRH/Completion/OrdinaryQuerySelectedGraph`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySelectedGraph.lean) | With the orbit data, ordinary supply guard and request size at least 100, `selected_graph_of_supply` bounds the valuation of the selected graph divisor at every prime. For the unit orbit, `unit_gain_of_selected_tests` needs a nonzero twisted norm, the two comparisons and either graph column tests or a stable lattice for the scaled mixed action. |
 | [`GRH/Completion/SpreadIndexPairedCorrections`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexPairedCorrections.lean) | With orbit and rank bounds, a certified conjugate at one label, field data, coefficient rank and live correction entries, `full_of_corrected_pair` proves admissibility and full rank of the fixed paired Gram data. |
 | [`GRH/Completion/SpreadIndexPairedColumn`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexPairedColumn.lean) | For any orbit with a certified conjugate, `sample_of_paired_polynomials` supplies the column sample with unit global corrections from field and rank data, a positive denominator and polynomial estimates on both sides at sufficient precision. The filling bound and response rate are computed. The two local correction rows remain free. |
 | [`GRH/Completion/OrdinaryQueryFramedFull`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFramedFull.lean) | For the ordinary request under the size and supply conditions, `framed_rank_of_recovery` proves coefficient rank from a rational recovery matrix for the completed translated basis. With a certified conjugate, field input, coefficient rank and live entries, `framed_full` gives full rank and nonvanishing of the base and powered Gram norms. |
@@ -12209,6 +12214,91 @@ power this retains the entire level allowance. The local
 inequalities are hypotheses. The criterion can replace the
 active pairing and inactive tests when the desired conclusion
 is the local stacks.
+
+#### A full local lattice for the changed determinant
+
+For a rational square matrix `A` of size `m` with nonzero
+determinant, [lattice stability](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalScaledLattice.lean) gives
+`valₚ det A ≥ m t` for any signed `t`. At prime `p` exhibit
+a full basis in which `p^(−t) A` has integral entries. The
+determinant of the basis cancels under conjugation.
+
+In the [mixed determinant comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTwistLattice.lean), apply
+the same graph change to the two selected blocks. The operator
+`mixedAction` is multiplication by the changed determinant in
+the fixed field. Its scale exponent is `2 r w` for selected
+rank `r` and signed threshold `w`. A full lattice for this
+scaled action suffices for the [unpowered gain](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantTwistGains.lean)
+when the graph divisor fits the request, both determinant
+comparisons hold and the degree, rank, width and nonvanishing
+hypotheses are satisfied. A basis witnessing stability still
+has to be supplied.
+
+#### Ordinary RH from one Gram norm with local twists
+
+The [direct determinant criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnitTwist.lean) accepts the source
+width, number of steps, selected rank and Gram dimensions
+without fixing any orbit. The rational value `Q` can be a
+product of norms from different fields. Supply the rank fraction, dimension
+and index bounds, nonzero `Q`, chart height estimate,
+and local stacks with the same signed gamma and volume rows.
+These rows can account for the entire field at a prime. They
+need no common twist over the embeddings in this criterion.
+All these conditions refer to one choice at each dominating
+generated point.
+
+The theorem [`rh_of_unit_twists_at_cutoff`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnitTwist.lean)
+has a single premise, `unitTwistNorms cutoff`. It implies the
+closed iPRA judgment `[] ⊢[PRAAx] Riemann.RiemannIPRA.RH`.
+**The construction and estimates in this premise remain open.**
+
+For each dominating generated point choose an orbit with its
+source, action and trace data, a conjugate and label `C, i`,
+precision `u` and two local programs `g, v`. Verify the orbit data
+at scale `m + 1`, field degree `e + 1` and power `P + 1`. These
+data and the request fix the translates. There is no prescribed
+number of copies of the regular representation.
+The paired frame with unit global corrections gives
+`selectedField` and its powered Gram norm `Q`. For that same
+choice the required `unitTwistTests` consist of
+
+1. The [unit column tests](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnitColumn.lean) with the two local
+   norm ratios determining the signed rows.
+2. Nonzero ratios at each prime below `count(z) + den(Q) + 1`.
+3. The [local twisted gains](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantTwistGains.lean) at that cutoff.
+
+For the last step the [supply guard](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryTwistGains.lean) gives the
+source conditions and [index allowance](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryIndexFunding.lean) used to
+obtain the local stacks. The estimates are on the unpowered
+twisted norms. The height calculation uses the fixed global
+norm `Q`. The witnesses must fulfill all three requirements
+together at every such point.
+
+#### The graph divisor of the selected columns
+
+For the ordinary request of length at least 100, the supply
+guard and orbit data give [the graph bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySelectedGraph.lean) at every prime.
+Take `W` to be the measured matrix of the selected translates,
+`R` its row count, `r` the selected rank, `τ` the scheduled
+number of steps and `h` the width of the source. Then
+
+    valₚ divisor(W,R,r) ≤ request(z,1,τ,h,p).
+
+The [unit frame](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnitTwist.lean) preserves these data.
+For any prime and signed threshold `u`, supply a nonzero
+twisted Gram norm, the two determinant comparisons for the
+local blocks and one of the following witnesses for those
+same blocks.
+
+* Prove the [graph column tests](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTwistGain.lean) after the
+  change of basis with scalar `p^(−u)`.
+* Exhibit a [full local lattice](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTwistLattice.lean) preserved by
+  `p^(−2ru)` times the mixed multiplication action.
+
+Either proves the unpowered gain for this prime and threshold.
+The graph divisor bound needs no further local estimate. The
+witnesses for the required primes and the column and ratio
+conditions of `unitTwistNorms cutoff` still require proof.
 
 #### A prime product for the selected progression
 
