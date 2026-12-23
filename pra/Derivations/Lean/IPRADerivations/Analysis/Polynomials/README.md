@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **836 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive polynomial algebra and complex root finding (including the Fundamental Theorem of Algebra in iPRA): coefficients, companion matrices, determinants, division, elimination, evaluation, Horner, interpolation, products, root finding, special polynomials, Taylor estimates, translation, and valuations.
+This directory contains **838 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive polynomial algebra and complex root finding (including the Fundamental Theorem of Algebra in iPRA): coefficients, companion matrices, determinants, division, elimination, evaluation, Horner, interpolation, products, root finding, special polynomials, Taylor estimates, translation, and valuations.
 
 ## Cyclotomic polynomials
 
@@ -104,6 +104,14 @@ from a rational table. Integrality passes to each column in range.
 
 [Evaluate at the conjugate point](SpecialPolynomials/Cyclotomic/StandardConjugateValue.lean)
 using the inverse cyclotomic root and the negative quadratic generator.
+
+[Prove regularity by recovering a full column rank table](Products/RationalPolynomialSystemRecovery.lean)
+from a polynomial coefficient system. The recovered table may
+use a basis padded with auxiliary unit rows.
+
+[Recover the output of a restricted chain](Products/RationalPolynomialChainRecovery.lean)
+to prove coefficient rank. Use the same independent rational
+columns in each slot or one matrix of all expanded columns.
 
 ## Polynomial operations
 
@@ -222,7 +230,7 @@ give [overlap estimates](Translation/ChartOverlap.lean) at a half step and
 | `GridSums/` | 5 | Polynomial sums over finite grids. |
 | `Horner/` | 83 | [Translate every ordered matrix variable](Horner/MultivariateMatrices/Translation/Evaluation.lean). [Translate one matrix variable by the identity](Horner/MultivariateMatrices/Translation/Coordinate.lean). [Evaluate a character sum at matrix increments](Horner/MultivariateMatrices/Increment.lean). [Recover coordinates from products of commuting matrices](Horner/MultivariateMatrices/CharacterExtraction.lean). [Commute substitutions through matrix evaluation](Horner/MultivariateMatrices/Commutation.lean). [Reduce a polynomial substitution and preserve constants](Horner/MonicDivision/RationalReducedComposition.lean). [Transport multivariate matrix evaluation by equal entries](Horner/MultivariateMatrices/Congruence.lean). [Isolate one variable in a sparse matrix polynomial](Horner/MultivariateMatrices/Slices.lean). [Collect sparse matrix monomials](Horner/SparseMatrices/Evaluation.lean). [Transfer matrix evaluations at a prescribed point](Horner/MatrixTables/PointTransfer.lean). [Preserve commutation through matrix evaluation](Horner/MatrixTables/Commutation.lean). [Control a matrix evaluation by the lattice gauge](Horner/MatrixTables/Lattice.lean). [Evaluate a synthetic quotient at a second commuting matrix](Horner/MatrixTables/TwoPoints.lean). [Compute successive quotients and divided differences for commuting matrix nodes](Horner/MatrixTables/Slices.lean). [Read rational remainder coordinates](Horner/MonicDivision/RationalResidueCoordinates.lean) and [update one input coefficient](Horner/MonicDivision/RationalResidueUpdate.lean). [Evaluate polynomial matrices congruent to the identity](Horner/MonicDivision/GaussianIdentityRemainder.lean). Monic division, perturbation, and Lipschitz bounds via Horner evaluation. |
 | `Interpolation/` | 6 | Lagrange cardinal polynomials and [interpolation at roots of unity](Interpolation/RootsOfUnitySampling.lean). |
-| `Products/` | 118 | [Apply a rational matrix to addressed polynomials](Products/RationalAddressFilling.lean) with [separate local weights](Products/RationalWeightedChange.lean). [Solve for polynomial duals by rational elimination](Products/RationalPolynomialDualSolver.lean). [Form the rational coefficient system](Products/RationalPolynomialSystem.lean) and [assemble weighted monomials](Products/RationalPolynomialAssembly.lean). [Bound a rectangular polynomial dual at approximate roots](Products/RationalPolynomialDual.lean). Coefficient convolution, [weighted sums of products](Products/RationalConvolutionLinear.lean), [rescaling weights](Products/RationalWeightScaling.lean), [prime-integral combinations](Products/RationalWeightedPolynomial.lean), linear factors, and polynomial powers. |
+| `Products/` | 120 | [Apply a rational matrix to addressed polynomials](Products/RationalAddressFilling.lean) with [separate local weights](Products/RationalWeightedChange.lean). [Solve for polynomial duals by rational elimination](Products/RationalPolynomialDualSolver.lean). [Form the rational coefficient system](Products/RationalPolynomialSystem.lean) and [assemble weighted monomials](Products/RationalPolynomialAssembly.lean). [Bound a rectangular polynomial dual at approximate roots](Products/RationalPolynomialDual.lean). Coefficient convolution, [weighted sums of products](Products/RationalConvolutionLinear.lean), [rescaling weights](Products/RationalWeightScaling.lean), [prime-integral combinations](Products/RationalWeightedPolynomial.lean), linear factors, and polynomial powers. |
 | `Representation/` | 20 | Polynomial representations and Gaussian embeddings. |
 | `RootFinding/` | 158 | Adequacy, deflation, residual descent, dominant terms, Fundamental Theorem of Algebra (trajectory & root names), and reconstruction. |
 | `SpecialPolynomials/` | 34 | Chebyshev, cyclotomic and other classical special polynomials. |

@@ -3275,6 +3275,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRowsProductDecomposition`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRowsProductDecomposition.lean) | For positive degree and the required row shapes, `product_remainder_decomposition` expresses a product at any point as a multiple of the monic polynomial plus the computed remainder. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRowsRemainderInteger`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRowsRemainderInteger.lean) | For integral constant rows satisfying the monic division input conditions, `remainder_integer` preserves integrality through the Horner remainder calculation. |
 | [`Analysis/Polynomials/Products/RationalIntegerConvolution`](Lean/IPRADerivations/Analysis/Polynomials/Products/RationalIntegerConvolution.lean) | `integer_convolution` preserves integrality of bivariate product rows. For an integral monic polynomial of positive degree with the required row shape, `integral_reduction` preserves integrality of a product remainder. |
+| [`Analysis/Polynomials/Products/RationalPolynomialSystemRecovery`](Lean/IPRADerivations/Analysis/Polynomials/Products/RationalPolynomialSystemRecovery.lean) | If a rational matrix recovers `V ⊗ I` from a polynomial coefficient system and `V` has full column rank, `regular_of_recovery` proves regularity. The variant `regular_of_padded_recovery` uses a completed basis for a specified larger width. |
+| [`Analysis/Polynomials/Products/RationalPolynomialChainRecovery`](Lean/IPRADerivations/Analysis/Polynomials/Products/RationalPolynomialChainRecovery.lean) | Given the diagram tests, regular determinant factors and independent input columns, `regular_of_chain_columns` proves regularity by recovering the lifted table in each coefficient slot. The variant `regular_of_chain_slots` recovers all expanded columns at once. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRowsConstantBridge`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRowsConstantBridge.lean) | Given a monic divisor `F` of `X^q − 1` and matching reduced rows for `X F′` and the cofactor, `constant_of_cyclotomic_rows` identifies their product modulo `F` with the constant `q`. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRowsEulerRows`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRowsEulerRows.lean) | Compute reduced rows for `X F′` and a supplied cofactor. `different_match` and `cofactor_match` compare the rational rows with Gaussian remainders, assuming the input cofactor entries match for the latter. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicProgramBinomialRows`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicProgramBinomialRows.lean) | Represent `X^(k+1) − 1` by integral rational rows. `binomial_rows_match` identifies the embedded coefficient list and `binomial_input` gives the Horner division input conditions. |
@@ -6457,6 +6459,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/OrdinaryQueryOrbitLift`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryOrbitLift.lean) | For each dominating generated point, `lift_norms_of_coset_tests` requires a Gaussian witness and a choice of `LiftRows` with positive field degree, a nonzero powered norm satisfying the chart height test, active pairings and inactive checks for the same selected basis. These suffice for `liftNorms y`. |
 | [`GRH/Completion/OrdinaryQueryFramedLift`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFramedLift.lean) | The request and `m` fix the translated columns at scale `m + 1`. With degree `e + 1` and power `P + 1`, `lift_norms_of_framed_tests` gives `liftNorms y` if each dominating generated point admits trace data and parameters meeting the powered norm, active pairing and inactive prime tests. |
 | [`GRH/Completion/OrdinaryQueryColumnHeight`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryColumnHeight.lean) | For a request of length at least 100 with the supply guard and lift rank bounds, `height_of_column_observations` derives nonvanishing and the height test of the powered norm at the query discriminant from the sample, column and signed height tests in the same model. |
+| [`GRH/Completion/OrdinaryQueryUnitColumn`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnitColumn.lean) | For a request of length at least 100 with the supply guard and the orbit data, `height_of_unit_column` gives nonvanishing and the chart height test from the conjugation, field, coefficient rank, grid, polynomial and signed height tests. Global correction factors are one. Both local fee rows may vary with the prime. |
+| [`GRH/Completion/SpreadIndexPairedCorrections`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexPairedCorrections.lean) | With orbit and rank bounds, a certified conjugate at one label, field data, coefficient rank and live correction entries, `full_of_corrected_pair` proves admissibility and full rank of the fixed paired Gram data. |
+| [`GRH/Completion/SpreadIndexPairedColumn`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexPairedColumn.lean) | For any orbit with a certified conjugate, `sample_of_paired_polynomials` supplies the column sample with unit global corrections from field and rank data, a positive denominator and polynomial estimates on both sides at sufficient precision. The filling bound and response rate are computed. The two local correction rows remain free. |
+| [`GRH/Completion/OrdinaryQueryFramedFull`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFramedFull.lean) | For the ordinary request under the size and supply conditions, `framed_rank_of_recovery` proves coefficient rank from a rational recovery matrix for the completed translated basis. With a certified conjugate, field input, coefficient rank and live entries, `framed_full` gives full rank and nonvanishing of the base and powered Gram norms. |
 | [`GRH/Completion/OrdinaryQueryGramNorms`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryGramNorms.lean) | Reduce RH to a shared Gram determinant at each of the two queries. Compute nonvanishing, the valuation row and principal net from the stated matrix hypotheses, cap and stack estimates. |
 | [`GRH/Completion/OrdinaryQueryMaximum`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryMaximum.lean) | `scalar_of_full_rank_price` computes the correction directly from the rational norm and takes the original width equal to the retained rank. The extra two loss units scale exactly under replication. |
 | [`GRH/Completion/OrdinaryQueryCeilings`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCeilings.lean) | `rh_of_full_rank_ceilings` requires four terms and an integer comparison at the cutoff. The original unreserved ceiling suffices by `rh_of_unreserved_ceilings`. Finding the terms and proving the comparison remain open. |
@@ -10849,6 +10855,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/RationalArithmetic/Embeddings/GaussianIntegralResidue`](Lean/IPRADerivations/Analysis/RationalArithmetic/Embeddings/GaussianIntegralResidue.lean) | `holds` relates an integral Gaussian code to a natural representative modulo `D`. For positive `D`, `read` represents `a − b` by `a + (D − 1)b`. The relation is preserved by recoding, sums, products and finite summation. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianResidueDot`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianResidueDot.lean) | For a positive modulus, `holds_scalar_dot` transfers a Gaussian dot product to a natural sum of products of representatives. `holds_column_sum` allows the stored row and program index to differ. `holds_right_map_cell` gives the corresponding product entry and `holds_rem_eq` compares any two readings. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianPowerAction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianPowerAction.lean) | When column `b` of `A` evaluates to `X W^b`, `apply_power_action` evaluates a column of `AB` as `X` times the value of the corresponding column of `B`. `reads_column_value` makes the evaluation independent of the chosen representatives. |
+| [`Analysis/LinearAlgebra/Matrices/RationalChainInclusion`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalChainInclusion.lean) | Under the diagram tests and regularity of the determinant factors, `ratio_nonzero` proves that the restricted ratio is nonzero. Then `lifted_full` gives full column rank on the selected inputs. |
 | [`Analysis/RationalArithmetic/Embeddings/GaussianBoundedResidue`](Lean/IPRADerivations/Analysis/RationalArithmetic/Embeddings/GaussianBoundedResidue.lean) | Track an upper bound on the sum of the reduced positive and negative parts alongside the residue. `from_pair` starts the bound and `plus_rule`, `times_rule` and `sum_rule` propagate it. |
 | [`Analysis/RationalArithmetic/Embeddings/GaussianResidueRecovery`](Lean/IPRADerivations/Analysis/RationalArithmetic/Embeddings/GaussianResidueRecovery.lean) | For canonical integer codes, `recover` turns agreement modulo `D ≥ 2` into equality when the magnitude bound for the first plus the magnitude of the second is strictly below `D`. |
 | [`Analysis/RationalArithmetic/Embeddings/GaussianIntegerCell`](Lean/IPRADerivations/Analysis/RationalArithmetic/Embeddings/GaussianIntegerCell.lean) | Recognizes real integers among canonical Gaussian rationals and relates the test to reading a signed pair after normalization. |
@@ -11996,7 +12003,9 @@ The remaining `framedLiftTests` for these choices are
    test. The [ordinary observation criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryColumnHeight.lean)
    gives this from a fixed Gram sample and the column and signed
    bounds. The [algebraic slot criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartSlots.lean)
-   also gives sufficient conditions for this step.
+   also gives sufficient conditions for this step. For the
+   [unit frame](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnitColumn.lean), both global factors are one
+   and the local fee rows retain their signed height tests.
 2. Active pairings and determinant comparisons.
 3. The inactive prime bounds.
 
@@ -12014,8 +12023,9 @@ in both trace tables. It separates two choices of precision.
 
 * The [sample](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleColumn.lean) uses the fixed Gram data at the
   trace cut. Supply an admissible generator, positive row, class
-  and support counts and `(fixed a L r).full r`. This rank test
-  still needs proof for the fixed data. Choose margins and any
+  and support counts and `(fixed a L r).full r`. The [paired frame](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFramedFull.lean)
+  supplies admissibility and this rank test under its field,
+  conjugation, coefficient rank and correction hypotheses. Choose margins and any
   `u ≥ grid` with the filling, strict margin, two trace and two
   scalar estimates. The base norm is then nonzero and satisfies
   the four rate bounds.
@@ -12028,6 +12038,102 @@ These observations give `Q ≠ 0` and `chartHeightTest`, the first
 of the [framed lift tests](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFramedLift.lean). The observation precision
 `u` does not enter `Q`. The observation hypotheses and the active
 and inactive prime tests remain to be proved for the same data.
+
+#### Full rank of the conjugate trace frame
+
+Use the [framed selection](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFramedLift.lean) under the ordinary
+supply guard with request size at least 100. The
+[paired construction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexPairedCorrections.lean) keeps both correction
+addresses when adjoining the conjugate table. Choose one label
+`i < e + 1` and certify the conjugate image of the generator
+there. Supply the field input, coefficient rank and live entries
+at both correction addresses.
+
+For coefficient rank it suffices to [recover the completed
+basis](Lean/IPRADerivations/Analysis/Polynomials/Products/RationalPolynomialSystemRecovery.lean) from the system of the original polynomial
+table. Supply a rational matrix `W` whose product with that
+system equals the completed basis tensored with `I_(e+1)`.
+The selected columns already have full rank. Padding them to
+the target width therefore gives the required independent table.
+
+Under these hypotheses [the framed theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFramedFull.lean)
+gives admissibility, the fixed Gram rank test, and nonvanishing
+of the base norm and its power for any `J : LiftRows`. The
+recovery identity, conjugation, field and correction hypotheses
+remain to be established. The [height calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryColumnHeight.lean)
+also needs the dimension and observation estimates, column
+inequality and signed bounds. The local prime tests are separate.
+
+#### Coefficient rank from a restricted chain
+
+For a rational diagram `X` the [restricted chain](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalChainInclusion.lean)
+has full column rank on its `k` chosen inputs if `X.tests` holds
+and the determinant factors `X.D` are regular. The volume
+factorization gives a nonzero ratio, hence a nonzero Gram
+determinant for the lifted columns. Write `L` for this lift.
+
+For a polynomial system `S` with `v` columns before expansion
+into `e` coefficient slots, the [chain criteria](Lean/IPRADerivations/Analysis/Polynomials/Products/RationalPolynomialChainRecovery.lean)
+give two ways to use [rational recovery](Lean/IPRADerivations/Analysis/Polynomials/Products/RationalPolynomialSystemRecovery.lean).
+
+* For a full column rank `k × v` matrix `U`, supply
+  `W S = (L U) ⊗ I_e`.
+* For a full column rank `k × (v e)` matrix `U`, supply
+  `W S = L U` directly.
+
+Either recovery proves regularity of `S`. The diagram tests,
+regularity of the factors, input independence and the chosen
+matrix identity remain hypotheses.
+
+#### Unit corrections in the paired sample
+
+For any orbit witness, [insert the unit](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexPairedColumn.lean) in the
+paired trace data before appending the selected basis. Both
+global correction factors are one, so `unitArch c v` sets
+the gamma and volume charges to zero. The two local
+correction rows may still depend on the prime.
+
+To obtain [the column sample](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleColumn.lean), supply the orbit
+data, one certified conjugate at an in-range label, a positive
+denominator, the selected rank bounds, field input and coefficient
+rank of the paired table. At a precision meeting the grid bound,
+give `polynomialSides` for the original and conjugate tables at
+the [computed response rate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexComputedSides.lean).
+The paired orbit determines the filling bound and the rate from
+the table, basis and requested charge. These hypotheses give
+admissibility, positive dimensions, full rank and
+the sample estimates. The column price, signed prime bounds and
+local determinant tests remain separate.
+
+#### Ordinary height with unit global corrections
+
+In the [ordinary unit construction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnitColumn.lean) use
+`B = m + 1`, degree `e + 1` and power `P + 1`. Both global
+correction factors in the [paired trace data](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexPairedColumn.lean)
+are one. The real gamma
+and volume charges in `columnArch` are therefore zero.
+The [local rows](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryOrbitLift.lean) `J.gamma` and `J.volume` remain
+signed functions of the prime. They may be nonzero and must
+satisfy `chartFees` at these zero real charges.
+
+The selected source, target dimension and action come from the
+supplied orbit. The [framed coset](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFramedLift.lean) is one possible
+input to this construction. For a request of length at least 100
+the supply guard and orbit data give the rank and level bounds.
+Use the fixed powered Gram norm `Q`
+to compute the principal price at the query discriminant and
+choose the [greatest admissible column charge](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartColumn.lean)
+there. Only then choose observation precision `u`. The
+`unitColumnTests` require a certified conjugate at a label
+`i < e + 1`, field input, coefficient rank, the grid bound,
+polynomial estimates on both sides at the computed rate and
+the signed heights for primes below `count(z) + den(Q) + 1`.
+
+With these tests in the theory of the point, the
+[observation criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryColumnHeight.lean) gives `Q ≠ 0` and
+`chartHeightTest`. For the coset choice this supplies the first
+[framed test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFramedLift.lean). The witnesses, active pairings and inactive
+prime bounds for that same choice still have to be supplied.
 
 #### A prime product for the selected progression
 

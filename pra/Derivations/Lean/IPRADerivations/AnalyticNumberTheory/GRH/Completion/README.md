@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,847 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,851 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -34,6 +34,27 @@ at any sufficiently fine observation precision.
 using one column estimate and the signed heights at the principal
 price of the same powered norm. Its active and inactive prime
 tests remain separate.
+
+[Pair the trace tables at one certified conjugate](SpreadIndexPairedCorrections.lean)
+and retain both scalar corrections. To [prove full rank and
+nonvanishing](OrdinaryQueryFramedFull.lean), supply field data,
+live correction entries and coefficient rank. A
+[rational recovery matrix](../../../Analysis/Polynomials/Products/RationalPolynomialSystemRecovery.lean)
+for the completed basis suffices for coefficient rank.
+
+[Set both global corrections to one](SpreadIndexPairedColumn.lean)
+before adjoining the selected basis. For any orbit, the certified
+conjugate, field and rank inputs, positive denominator and two
+polynomial estimates at the [computed rate](SpreadIndexComputedSides.lean)
+give the paired column sample on a sufficiently fine grid. The local correction
+rows can still vary with the prime.
+
+[Use the ordinary unit frame](OrdinaryQueryUnitColumn.lean)
+to fix the Gram determinant and compute the largest column charge
+before observing the polynomials. Both global corrections are one.
+Local gamma and volume fees may vary by prime. Supply their signed
+height bounds at zero real charge together with the conjugation,
+field, coefficient rank, precision and polynomial tests.
 
 ## Conventions
 
