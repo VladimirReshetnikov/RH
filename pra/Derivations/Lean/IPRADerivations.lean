@@ -3437,6 +3437,8 @@ import IPRADerivations.Algebra.FiniteSeries.WordFieldEvaluation
 import IPRADerivations.Algebra.FiniteSeries.WordFieldCode
 import IPRADerivations.Algebra.FiniteSeries.WordFieldSeparation
 import IPRADerivations.Algebra.FiniteSeries.WordFieldRoot
+import IPRADerivations.Algebra.FiniteSeries.WordRootLift
+import IPRADerivations.Algebra.FiniteSeries.OppositeOrderRoot
 import IPRADerivations.Algebra.FiniteSeries.TowerMonicLift
 import IPRADerivations.Algebra.FiniteSeries.TowerMonicRoot
 import IPRADerivations.Algebra.PolynomialWords.RootCount

@@ -3573,6 +3573,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Algebra/FiniteSeries/WordFieldCode`](Lean/IPRADerivations/Algebra/FiniteSeries/WordFieldCode.lean) | For x < p^d, `field_code_read` recovers x from its coefficient code. Theorem `field_code_power` reads every power and `field_code_period` transfers x^m = 1 to the coefficient ring. |
 | [`Algebra/FiniteSeries/WordFieldSeparation`](Lean/IPRADerivations/Algebra/FiniteSeries/WordFieldSeparation.lean) | Theorem `field_inverse_read` reads the equation y = 1 + xy. For a group element x distinct from one, `field_separated` gives an inverse of one minus its coefficient representative. |
 | [`Algebra/FiniteSeries/WordFieldRoot`](Lean/IPRADerivations/Algebra/FiniteSeries/WordFieldRoot.lean) | For every positive divisor m of p^d − 1, `field_root` gives a coefficient representation of an m-th root of unity with separated powers in the given finite field presentation. |
+| [`Algebra/FiniteSeries/WordRootLift`](Lean/IPRADerivations/Algebra/FiniteSeries/WordRootLift.lean) | For a valid field word and m dividing p^d − 1, `period_inverse` computes the inverse of m modulo p. For d ≥ 2 and m ≥ 1, `root_at` gives a normalized m-th root with separated powers at every positive precision and recovers the chosen root modulo p. |
+| [`Algebra/FiniteSeries/OppositeOrderRoot`](Lean/IPRADerivations/Algebra/FiniteSeries/OppositeOrderRoot.lean) | For prime p and positive D with p ∤ D, suppose a power of two divides D but does not divide p + 1. Then `opposite_root_at` uses degree ord_D(−p) to construct a normalized D-th root with separated powers modulo p^k for every k ≥ 1. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImages`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImages.lean) | For split frames of equal width, `test_symm` recovers the reverse containment of images from a single projection test. For intertwiners, `coordinate_frame` gives a change of basis commuting with the source action. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImageClasses`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImageClasses.lean) | `count_mul` factors the number of intertwining frames as the number of source automorphisms times the number of distinct images. The two enumerations of each fiber are inverse. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImageIndex`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImageIndex.lean) | `representative_spec` returns a frame at each image index. For any two frames in the family, `index_eq_iff` identifies equality of indices with vanishing of the projection test. |
@@ -13391,6 +13393,26 @@ The theta modules use these results for [decoding](Lean/IPRADerivations/Analytic
 After [identifying the searched relation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFieldEvaluation.lean), they specialize
 the [code](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFieldCode.lean), [inverse](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFieldSeparation.lean) and
 [separated root](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFieldRoot.lean) to the concrete operations.
+
+#### Choosing the root at the order of −p
+
+For a valid field word `H` of degree `d ≥ 2` and `m ≥ 1` dividing
+`p^d − 1`, both inputs to the [monic lift](Lean/IPRADerivations/Algebra/FiniteSeries/TowerMonicRoot.lean) are
+available. Take the [separated root modulo p](Lean/IPRADerivations/Algebra/FiniteSeries/WordFieldRoot.lean) and
+[compute the inverse of m modulo p](Lean/IPRADerivations/Algebra/FiniteSeries/WordRootLift.lean) using coprimality.
+For every `k ≥ 1`, `root_at` gives normalized coordinates for a
+root in the monic quotient over `ℤ/(p^k)` with the lifted relation
+`residueRelation p (p^k) d H`. Its m-th power is one and `1 − z^i`
+is a unit for `0 < i < m`. The coordinates reduce modulo `p` to
+those of the chosen field root.
+
+For prime `p`, positive `D` and `p ∤ D`, suppose `2^j ∣ D` and
+`2^j ∤ p + 1`. Then `d = ord_D(−p)` is even, so `d ≥ 2` and
+`D ∣ p^d − 1`. The [specialization to this degree](Lean/IPRADerivations/Algebra/FiniteSeries/OppositeOrderRoot.lean)
+selects the first monic irreducible word and takes `m = D`. All
+precisions share the same residue modulo `p`. Compatibility under
+reduction between arbitrary higher precisions would require a further
+argument.
 
 #### Lifting a coset basis over a monic quotient
 
