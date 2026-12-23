@@ -3361,6 +3361,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalDeterminantReplay`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantReplay.lean) | For the common column transformation, `replay_of_lifts` uses the number of lifts and the prime threshold of the given source. The expansion of each selected entry and integrality of the other columns are hypotheses. |
 | [`Analysis/LinearAlgebra/Determinants/RationalPrimeMatrixReplay`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalPrimeMatrixReplay.lean) | In a generated model, `replay_matrix` proves integrality of a triple matrix product from entry expansions on the selected columns and integrality on the complementary columns. |
 | [`Analysis/LinearAlgebra/Determinants/RationalPrimeProductReplay`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalPrimeProductReplay.lean) | If each of L factors has valuation at least `k−w` and the coefficient has valuation at least `Lw`, `weighted_floor` gives `Lk`. Theorem `replay_of_products` applies this argument separately to each summand of a scaled rational sum. |
+| [`Analysis/LinearAlgebra/Determinants/RationalPrimeProductCoefficient`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalPrimeProductCoefficient.lean) | With a p-integral coefficient, use `weighted_integral` for zero shortfall or `weighted_prime_power` when a factor `p^J` covers `Lw`. For a rational coefficient, `weighted_power_of_floor` requires a valuation bound of `Lw−J`. |
+| [`Analysis/LinearAlgebra/Determinants/RationalPrimeProductCollision`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalPrimeProductCollision.lean) | For `w = ⌊2U/p⌋`, `weighted_collision` covers the shortfall on all L factors with a p-integral coefficient multiplied by `p^⌈2LU/p⌉`. |
 | [`GRH/Completion/TerminalDeterminantGramReplay`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantGramReplay.lean) | Deduce local determinant bounds from replay of the first h times r columns, integrality of the auxiliary block and both determinant costs. |
 | [`GRH/Completion/TerminalDeterminantThreshold`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantThreshold.lean) | The identity `single_gain_split` separates the principal and unit rows for one lift. With the signed reserve for the metric and rows, `stack_fee_at_source` pays the fee at the common threshold and the projected carry cap. |
 | [`GRH/Completion/TerminalDeterminantCarry`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantCarry.lean) | Read the projected carry as a quotient with the lift multiplier at an ordinary prime, as the level exponent at a level above the cutoff, and as zero outside both cases. |
@@ -13524,6 +13526,13 @@ valuation bound `Lk` even if k is negative. The [matrix argument](Lean/IPRADeriv
 requires the resulting sum identity for this same entry. The auxiliary
 columns require a separate integrality proof. In the [source application](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantReplay.lean),
 L is the lift count and k is the common threshold at the chosen prime.
+
+If every factor contributes at least `k`, a [p-integral coefficient](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalPrimeProductCoefficient.lean)
+`c` suffices. If each factor contributes at least `k−w`, use the
+coefficient `c p^J` with `J ≥ Lw`. More generally, a nonzero rational `c` may have a denominator
+provided `vₚ(c) ≥ Lw−J`. For the [collision credit](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalPrimeProductCollision.lean)
+`w = ⌊2U/p⌋`, the single exponent `J = ⌈2LU/p⌉` suffices when `c`
+is p-integral. Zero coefficients or factors are allowed throughout.
 
 #### Charging the carry at the common threshold
 
