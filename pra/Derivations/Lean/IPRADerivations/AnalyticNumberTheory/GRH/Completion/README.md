@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,827 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,829 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -841,6 +841,22 @@ positive degree. The trace criterion requires agreement with the
 prescribed rational coefficients for every word. This simultaneous
 agreement remains to be proved, even after choosing a trace-dual weight.
 
+## Sampled factors of a lift product
+
+[Certify each actual factor](TerminalNullCofinalLiftProduct.lean)
+by agreement with a corrected reading at the signed route threshold.
+An exact reading works as its own sample. The summand still requires
+the exact product identity and the prescribed coefficient.
+
+## One comparison on a transformed sample row
+
+[Compute rational frame samples](TerminalNullCofinalTraceSamples.lean)
+with one trace weight for the degree. The word agreements hold by
+construction. [Supply one sampled factor](TerminalNullCofinalTraceFloor.lean)
+for the lift product by proving agreement after the row change
+and any orbit correction at the signed route target. The filling,
+word, unit and local logarithm conditions still apply.
+
 ## Column counts and directed fees
 
 [`column_reads`](TerminalNullChoiceColumns.lean) computes the unmarked
@@ -1025,12 +1041,12 @@ before choosing the filling. [Apply the resulting threshold](TerminalNullCofinal
 at each lift with its own bounded filling and exact counts. In the short
 case the hit index stays fixed.
 
-Given a [reading of each row factor](TerminalNullCofinalRowReading.lean),
-[combine all lifts](TerminalNullCofinalLiftProduct.lean) with one main
-choice per prime. The [matrix criterion](TerminalNullCofinalLiftExpansion.lean)
-still requires the actual finite sum identities for selected entries,
-the coefficient and factor comparisons, and integrality on the other
-columns.
+Use a [corrected reading](TerminalNullCofinalRowReading.lean) for
+each sampled factor to [combine all lifts](TerminalNullCofinalLiftProduct.lean)
+with one main choice per prime. The [matrix criterion](TerminalNullCofinalLiftExpansion.lean)
+requires the exact finite sums and products for selected entries,
+coefficient bounds, agreement at the route target for each factor
+and integrality on the other columns.
 
 At a short hit, [check the two additional size bounds](TerminalNullCofinalMarkedRoom.lean)
 and [charge the supported rows](TerminalNullPrimeStageMarkedThreshold.lean).

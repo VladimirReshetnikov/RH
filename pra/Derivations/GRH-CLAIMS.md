@@ -3570,7 +3570,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullCofinalFrameAgreement`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalFrameAgreement.lean) | For a selected lift with bounded columns and exact counts, `selected_degree_positive` derives positive trace degree from the active data and route. With the units, fitting word, curve test and corrected entry identity, `factor_of_frame_agreement` needs just one cleared comparison per word. |
 | [`GRH/Completion/TerminalNullCofinalLocalLog`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalLocalLog.lean) | Under the active prime, route, filling and word conditions, `factor_of_local_log` uses the local logarithm and scale unit with either scalar agreements at all words or `projectedWords` for one common projection. Both require the exact rational identity for the corrected entry. |
 | [`GRH/Completion/TerminalNullCofinalTrace`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalTrace.lean) | For an odd prime and positive `d,c`, `projected_of_trace` derives `projectedWords` assuming `frameTraceRead` with a single weight `B` for every degree-`d` word. Proving this simultaneous agreement with the prescribed rational coefficients remains open. |
-| [`GRH/Completion/TerminalNullCofinalLiftProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalLiftProduct.lean) | In a generated model, `choose` selects the main case once per active prime. Given a product representation with a p-integral base coefficient and the required factor readings, `weighted` accounts for all lifts, including the extra prime power on auxiliary summands. |
+| [`GRH/Completion/TerminalNullCofinalTraceSamples`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalTraceSamples.lean) | For an odd prime, positive trace degree and positive extension degree, `projected_samples` gives `projectedWords` for the computed `frameSamples` with any one common weight. |
+| [`GRH/Completion/TerminalNullCofinalTraceFloor`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalTraceFloor.lean) | With active prime data, a valid lift and route, unit scale, filling and word tests and the local logarithm, `sampled_of_trace_samples` gives a `sampledFactor` for the lift product from one agreement at the route target with the corrected entry of the transformed sample row. |
+| [`GRH/Completion/TerminalNullCofinalLiftProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalLiftProduct.lean) | After `choose` fixes the main route at an active prime, `summand` accepts a `sampledFactor` for each lift. Exact readings use `sampled_of_factor`. Theorem `sampled_floor` transfers the route bound to the actual factor, and `weighted` retains the coefficient and auxiliary prime power conditions on the exact product. |
 | [`GRH/Completion/TerminalNullCofinalLiftExpansion`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalLiftExpansion.lean) | Given a normalized finite sum of such products, `expansion_integral` proves integrality of a well-formed entry. Theorem `matrix_expansion` reduces the lift expansion to those representations for selected columns and integrality of the other columns. |
 | [`GRH/Completion/TerminalNullPrimeStageMarkedFloor`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageMarkedFloor.lean) | The identity `orbit_correction` factors the correction into a diagonal ratio and the product over orbit addresses. With `finiteSource` and the marked stage hypotheses, `marked_floor` bounds the valuation of the corrected entry for a fitting word. |
 | [`Foundations/LeastExponent`](Lean/IPRADerivations/Foundations/LeastExponent.lean) | `least_exponent_found` computes the least covering exponent for a base at least two. `digit_count_cover` applies it to the successor to count digits, assigning zero digits to zero. |
@@ -14744,7 +14746,63 @@ program supplies the agreements when the coefficients are defined
 by these traces with the specified parameters. For independently
 prescribed coefficients one still needs the simultaneous trace
 agreements or a separate comparison at the required precision.
-The exact identity for the corrected rational entry remains separate.
+An exact factor reading requires the corrected rational identity.
+A sampled factor may use agreement at the route target instead.
+
+#### Sampled factors in a lift product
+
+For a prime `p` and a lift `j`, let `K` be the [route target](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalRowReading.lean),
+including the collision credit in the auxiliary case.
+[`sampledFactor`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalLiftProduct.lean) for an actual rational factor `y`
+asks for a reading `w` at that same prime, lift and route. Apply
+any orbit correction to the reading before requiring
+
+`p^(K.neg) y ≡ p^(K.neg) w mod p^(K.pos)`.
+
+An exact reading gives this condition with `w = y` by
+`sampled_of_factor`. For an applicable route under the active
+prime conditions, `sampled_floor` uses the [signed transfer](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/ValuationTransfer.lean)
+to give `atLeast p K y`. In the [lift expansion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalLiftExpansion.lean)
+each summand still equals its specified coefficient times the
+product of the actual factors. The base coefficient must be
+`p`-integral and the auxiliary coefficient includes the extra
+prime power. Only the comparison of each factor to its reading
+can use the signed precision above.
+
+#### One comparison after changing the sample row
+
+For odd prime `p`, trace degree `d ≥ 1` and extension degree
+`c ≥ 1`, fix a weight for the frame. [`frameSamples`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalTraceSamples.lean)
+takes the [rational samples](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/MonicTraceSamples.lean) of the weighted
+trace of the frame product after multiplying by the degree factor.
+The denominator is `p^(2d) D` for branch denominator `D`.
+[The trace criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalTrace.lean) applies to these computed
+samples at every word by construction.
+
+Fix one lift at an active prime, an applicable route, a bounded
+filling with exact counts and a fitting word `n` in range. Assume
+`p ∤ k` and the [local logarithm test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalLocalLog.lean). Form the
+changed row from these samples, take its entry at `n` and apply the
+route correction to obtain `y′`. The marked route includes its
+orbit correction before comparison. The [route target](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalRowReading.lean)
+`K = K.pos − K.neg` is the full threshold for the main routes and
+the threshold less the collision credit for the auxiliary route.
+
+For the intended rational factor `y` the remaining agreement is
+
+`p^(K.neg) y ≡ p^(K.neg) y′ mod p^(K.pos)`.
+
+[`sampled_of_trace_samples`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalTraceFloor.lean) supplies
+[`sampledFactor`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalLiftProduct.lean) for this one factor of the
+summand. The caller supplies the agreement on the corrected
+entry. The construction proves the word agreements for the
+computed samples, so the caller need not compare separately
+prescribed coefficients at every word.
+
+The summand uses `sampled_floor` to [transfer the bound](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/ValuationTransfer.lean)
+to `y`. For a determinant application one still needs such evidence
+for each actual factor, the prescribed coefficient bounds and the
+exact product and finite sum identities.
 
 #### Counting marked sites by orbit
 
@@ -15660,10 +15718,10 @@ is p-integral. Zero coefficients or factors are allowed throughout.
 In a generated model, fix an active prime `p`, the number of lifts
 `L` and their common threshold `k`. [Choose the main case](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalLiftProduct.lean)
 once for the prime, before specifying any entries. It is ramified,
-ordinary or marked. Each [factor reading](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalRowReading.lean) uses a
-fitting word, a bounded filling with exact counts and a finite
-source for the coefficient function. In the marked case the factor includes the
-orbit correction at the fixed short hit.
+ordinary or marked. Each factor has a [sample reading](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalRowReading.lean)
+using a fitting word, a bounded filling with exact counts and a
+finite source. In the marked case apply the orbit correction at
+the fixed short hit before comparing with the actual factor.
 
 For a well-formed entry `y`, [the integrality criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalLiftExpansion.lean)
 takes a representation
@@ -15683,12 +15741,11 @@ applicable main case and each selected entry of `(D J) V`, construct
 the finite sum and prove its equality to the entry after scaling.
 Identify each summand with the stated product. Prove integrality of
 the base coefficient and account for the extra prime power on every
-auxiliary summand. Realize each factor as the specified row entry
-with its required correction. Prove the theta
-coefficient comparisons, including integrality after clearing and
-the coordinate equalities at positive degree. The complementary
-columns still require their own integrality proofs, independently
-of the auxiliary summands in selected columns.
+auxiliary summand. For each factor construct the corrected reading
+and prove agreement at the signed route target. Exact readings
+suffice by reflexivity. The complementary columns still require
+their own integrality proofs, independently of the auxiliary
+summands in selected columns.
 
 #### Charging the carry at the common threshold
 
@@ -15766,8 +15823,9 @@ norm `Q` across the prime range. The matrices can vary with the prime.
 **Remaining obligations for the pairing.** For every active prime
 in the range and every applicable main case, construct the matrices
 and the actual finite sums for all cells. Prove the weight and factor
-conditions, including the selected lift expansions and their coefficient
-comparisons. Prove that the three determinants are nonzero and verify
+conditions, including the selected lift expansions, their coefficients
+and the sampled factor agreements. Prove that the three determinants
+are nonzero and verify
 both fee bounds for these same matrices, with `G = h r L k`,
 
 - `vₚ(det D) + vₚ(det V) ≤ 2I + A − 2G`,
