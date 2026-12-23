@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **2,134 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
+This directory contains **2,135 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
 
 ## Main themes
 
@@ -105,6 +105,9 @@ representative against the corresponding expansion. The
 [Complete a prescribed companion frame](FiniteFields/Words/CompanionFrameCompletion.lean)
 by choosing a new block outside its image at each step.
 
+[Interchange row and column sums of residue vectors](FiniteAlgebra/ResidueVectorFubini.lean)
+at any positive modulus.
+
 ## Catalog
 
-- [`MODULES.md`](MODULES.md) — 191-module catalog linking each Lean file to its source packet and proved theorems.
+- [`MODULES.md`](MODULES.md) — 192-module catalog linking each Lean file to its source packet and proved theorems.

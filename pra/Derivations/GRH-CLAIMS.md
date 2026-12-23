@@ -3541,6 +3541,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameGrowth`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameGrowth.lean) | At each step `grow_succ` appends the first available intertwiner outside the current image when one exists. Theorem `grow_first` recovers the original frame by selecting its initial columns. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameCompletion`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameCompletion.lean) | If the extended matrix is a full invariant frame, `completion_spec` gives a change of basis and an inverse intertwining the two actions in reverse. The inverse sends the prescribed frame to the initial columns of the identity. |
 | [`Algebra/FiniteFields/Words/CompanionFrameCompletion`](Lean/IPRADerivations/Algebra/FiniteFields/Words/CompanionFrameCompletion.lean) | For a valid field presentation, `companion_frame_grow` extends a frame up to the dimension of the intertwiner space. Theorem `dual_representative_completion` completes each selected image representative for the transposed companion blocks to a basis. |
+| [`Algebra/FiniteAlgebra/ResidueVectorFubini`](Lean/IPRADerivations/Algebra/FiniteAlgebra/ResidueVectorFubini.lean) | At positive modulus, `fold_add` separates the sum of pointwise vector additions. Theorem `vector_fubini` interchanges the row and column sums of any finite array, including either empty dimension. |
 | [`GRH/Completion/TerminalNullChoicePrices`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoicePrices.lean) | Encode one pairing and h coordinate tests as a price list and compute its weight. |
 | [`GRH/Completion/TerminalNullChoiceTotal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceTotal.lean) | Show the scaled price blocks total the required deduction, including the unramified price case. |
 | [`GRH/Completion/TerminalNullChoiceCover`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceCover.lean) | Force a strict pairing or coordinate test on any underpaid edge once exempt edges have their ordinary charge. |
@@ -12959,6 +12960,22 @@ T L = L C,    C R = R T,    L E = X,    R X = E,    R L = L R = I.
 
 These identities hold in prime coordinates, including at `k = 0`
 and `k = s`. Lifting the basis to the local ring is a separate step.
+
+#### Exchanging the two sums of a residue vector array
+
+Take any rectangular array of packed residue vectors of fixed
+width and positive modulus. Associativity and commutativity give
+`(A+B)+(C+E) = (A+C)+(B+E)`. Applying this identity at each step
+separates the sum of two arrays added pointwise. Adding one row
+at a time then [interchanges the two finite sums](Lean/IPRADerivations/Algebra/FiniteAlgebra/ResidueVectorFubini.lean).
+
+```
+Σᵛ_{i<m} Σᵛ_{j<k} V(i,j) = Σᵛ_{j<k} Σᵛ_{i<m} V(i,j).
+```
+
+The equality is between packed codes. Both sums start at the
+packed zero vector, so the inputs may be unreduced and either
+dimension may be zero.
 
 #### One coordinate at one precision
 
