@@ -10,14 +10,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open Primes (prime)
-open TerminalFillingTraceLabelCounts (degreeCounts subst_degreeCounts)
-open TerminalFillingKronecker (totalDegree)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry subst_sequence)
+open TerminalFillingTraceLabelCounts (subst_degreeCounts)
 open Fermat (subst_prime)
-open MinorSubst (degreeWord subst_degreeWord)
-open ReplayLinear (gradesAt transposeInput tariffsAt)
+open MinorSubst (subst_degreeWord)
+open ReplayLinear (transposeInput tariffsAt)
 open MinorSubst (subst_volume)
 open LiftDual (subst_flipMatrix)
 open GaussianRationalFiberVandermonde (subst_table)
@@ -41,8 +38,7 @@ theorem live_row (H b d C J T m i : PTm n)
       FamilyNetwork.degree,FamilyNetwork.spacing,subst_tupleWidth,transposeInput,
       subst_flipMatrix,ReplayLinear.network,ReplayLinear.subst_coefficients,unitInput,subst_unitTable,subst_volume,
       ReplaySource.replayTables,ReplaySource.subst_tables,ReplaySource.subst_powers,FamilyNetwork.directions,
-      subst_radixNetwork,subst_tupleRadices,tariffsAt,GradeBudget.tariffs,GradeBudget.subst_neighbors,
-      GradeBudget.opposite,GradeBudget.subst_envelope,subst_table,subst_slotCount,subst_entry,pw,
+      subst_radixNetwork,subst_tupleRadices,tariffsAt,GradeBudget.rowTariffs,GradeBudget.subst_sparseTable,subst_table,subst_slotCount,subst_entry,pw,
       subst_factorLabels,subst_factorDegrees,subst_factorGrades]
   ipra_scope v sh Δ shifting [H,b,d,C,J,T,m,i]
   exact priced_factor (ReplayLinear.extend a) H' b' d' C' J' T' m' i' v room live hi hv
@@ -62,8 +58,7 @@ theorem live_word (H b d C J T m : PTm n)
       FamilyNetwork.degree,FamilyNetwork.spacing,subst_tupleWidth,transposeInput,
       subst_flipMatrix,ReplayLinear.network,ReplayLinear.subst_coefficients,unitInput,subst_unitTable,subst_volume,
       ReplaySource.replayTables,ReplaySource.subst_tables,ReplaySource.subst_powers,FamilyNetwork.directions,
-      subst_radixNetwork,subst_tupleRadices,tariffsAt,GradeBudget.tariffs,GradeBudget.subst_neighbors,
-      GradeBudget.opposite,GradeBudget.subst_envelope,subst_table,subst_slotCount,subst_entry,pw,
+      subst_radixNetwork,subst_tupleRadices,tariffsAt,GradeBudget.rowTariffs,GradeBudget.subst_sparseTable,subst_table,subst_slotCount,subst_entry,pw,
       subst_factorLabels,subst_factorDegrees,subst_factorGrades]
   ipra_scope i sh Δ shifting [H,b,d,C,J,T,m]
   exact live_row (ReplayLinear.extend a) H' b' d' C' J' T' m' i room live hi

@@ -11,22 +11,17 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
+open LeanProofs.IPRA.Foundations.MasterCertificate (subst_entry subst_sequence)
 open Primes (prime)
-open TerminalFillingTraceLabelCounts (degreeCounts subst_degreeCounts)
-open TerminalFillingKronecker (totalDegree)
+open TerminalFillingTraceLabelCounts (subst_degreeCounts)
 open Fermat (subst_prime)
-open MinorSubst (degreeWord subst_degreeWord)
+open MinorSubst (subst_degreeWord)
 open ReplayLinear (gradesAt transposeInput tariffsAt)
 open RationalArithmetic (multiply subst_multiply)
 open GaussianRationalSyntheticBounds (natCode)
-open RationalDeterminantPrimeIntegral (integral subst_integral integral_multiply integral_normalize)
-open TerminalJetExponential (scales divisor_positive)
-open RationalIntegerNormalization (subst_normalize)
-open TerminalFillingKronecker (substitutedExponent)
+open RationalDeterminantPrimeIntegral (integral subst_integral)
+open TerminalJetExponential (scales)
 open ReplayLinear (needed)
-open RationalAlgebra (multiply_associative multiply_commutative multiply_congr)
 open private integral_congr from
   IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalDeterminantPrimeIntegral
 open MinorSubst (subst_volume)
@@ -51,8 +46,7 @@ theorem word_sum_integral (a : FamilyNetwork n) (H b D I C d j V L : PTm n)
       FamilyNetwork.permutation,subst_routes,FamilyNetwork.limited,subst_boundedEdges,
       FamilyNetwork.degree,FamilyNetwork.spacing,subst_tupleWidth,gradesAt,ReplayLinear.subst_padded,
       ReplayLinear.residual,GradeBudget.labels,GradeBudget.subst_grades,MinorBudget.rows,subst_table,
-      MinorBudget.net,subst_networkData,tariffsAt,GradeBudget.tariffs,GradeBudget.subst_neighbors,
-      GradeBudget.opposite,GradeBudget.subst_envelope,transposeInput,subst_flipMatrix,ReplayLinear.network,
+      MinorBudget.net,subst_networkData,tariffsAt,GradeBudget.rowTariffs,GradeBudget.subst_sparseTable,transposeInput,subst_flipMatrix,ReplayLinear.network,
       ReplayLinear.subst_coefficients,unitInput,subst_unitTable,subst_volume,ReplaySource.replayTables,
       ReplaySource.subst_tables,ReplaySource.subst_powers,FamilyNetwork.directions,
       subst_radixNetwork,subst_tupleRadices,pw,subst_valueData]

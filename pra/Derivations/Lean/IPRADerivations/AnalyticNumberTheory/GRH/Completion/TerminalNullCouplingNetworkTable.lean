@@ -12,22 +12,20 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
+open LeanProofs.IPRA.Foundations.MasterCertificate (subst_entry subst_sequence)
 open Primes (prime)
 open Fermat (subst_prime)
-open MinorSubst (address subst_address volume subst_volume)
+open MinorSubst (subst_address subst_volume)
 open TerminalFillingKronecker (labelRange subst_labelRange)
 open ReplayLinear (transposeInput tariffsAt)
-open RationalDeterminantPrimeIntegral (integral subst_integral)
+open RationalDeterminantPrimeIntegral (subst_integral)
 open RationalArithmetic (multiply subst_multiply)
 open GaussianRationalSyntheticBounds (natCode subst_natCode)
-open RationalDeterminantPrimeIntegral (integral_multiply)
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit)
+open LeanProofs.IPRA.Foundations.RuntimePermutationWords (subst_digit)
 open LiftDual (subst_flipMatrix)
 open GaussianRationalFiberVandermonde (subst_table)
 open SiteRead (unitInput)
-open TerminalFillingKronecker (totalDegree substitutedExponent)
+open TerminalFillingKronecker (substitutedExponent)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -59,7 +57,7 @@ theorem polynomial_indices (a : FamilyNetwork n) (H b d A J L R B : PTm n)
       subst_selectedSeries,substitutedExponent,subst_pairT,
       FamilyNetwork.degree,FamilyNetwork.spacing,subst_tupleWidth,
       MinorBudget.rows,subst_table,MinorBudget.net,subst_networkData,tariffsAt,
-      GradeBudget.tariffs,GradeBudget.subst_neighbors,GradeBudget.opposite,GradeBudget.subst_envelope,
+      GradeBudget.rowTariffs,GradeBudget.subst_sparseTable,
       transposeInput,subst_flipMatrix,ReplayLinear.network,ReplayLinear.subst_coefficients,unitInput,
       subst_unitTable,subst_volume,ReplaySource.replayTables,ReplaySource.subst_tables,
       ReplaySource.subst_powers,FamilyNetwork.directions,subst_radixNetwork,subst_tupleRadices,

@@ -31,8 +31,7 @@ theorem subst_needed (b D I d j : PTm n) :
     Syn.subst σ (needed a b D I d j) = needed (mapNetwork σ a)
       (Syn.subst σ b) (Syn.subst σ D) (Syn.subst σ I) (Syn.subst σ d) (Syn.subst σ j) := by
   simp [needed,ReplayLinear.due,ReplayLinear.gradesAt,ReplayLinear.residual,
-    GradeBudget.labels,MinorBudget.rows,MinorBudget.net,tariffsAt,GradeBudget.tariffs,
-    GradeBudget.opposite,FamilyNetwork.directions,FamilyNetwork.degree,FamilyNetwork.spacing,
+    GradeBudget.labels,MinorBudget.rows,MinorBudget.net,tariffsAt,GradeBudget.rowTariffs,FamilyNetwork.directions,FamilyNetwork.degree,FamilyNetwork.spacing,
     mapNetwork,pw,quo]
 
 theorem subst_transpose (H b : PTm n) :
@@ -41,7 +40,7 @@ theorem subst_transpose (H b : PTm n) :
         (tariffsAt (mapNetwork σ a) (Syn.subst σ b)) (Syn.subst σ b) := by
   simp [transposeInput,ReplayLinear.network,unitInput,ReplaySource.replayTables,FamilyNetwork.directions,
     FamilyNetwork.degree,FamilyNetwork.spacing,
-    tariffsAt,GradeBudget.tariffs,GradeBudget.opposite,mapNetwork,pw]
+    tariffsAt,GradeBudget.rowTariffs,mapNetwork,pw]
 
 theorem subst_networkBlocks (H b d A J L : PTm n) :
     Syn.subst σ (networkBlocks a H b d A J L) =

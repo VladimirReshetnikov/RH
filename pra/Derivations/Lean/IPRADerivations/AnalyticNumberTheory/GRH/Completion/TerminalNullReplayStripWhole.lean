@@ -11,23 +11,19 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.ReplayLinea
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open MinorSubst (linearIndex subst_linearIndex linear_index_lt volume subst_volume address subst_address
-  slotSite slotHeight slotOrdinal slotRow slot_indices subst_slotSite subst_slotHeight subst_slotOrdinal subst_slotRow)
-open GaussianRationalFiberVandermonde (table subst_table table_lookup)
-open HeckeColengthResidueSums (scalarVector subst_scalarVector scalar_vector_at)
-open TerminalJetResidueProducts (scaledCoordinates subst_scaledCoordinates)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry subst_sequence)
+open GaussianPolynomialDeterminantTerms (subst_cell)
+open MinorSubst
+  (subst_linearIndex subst_volume subst_address subst_slotSite subst_slotHeight subst_slotOrdinal
+   subst_slotRow)
+open GaussianRationalFiberVandermonde (subst_table)
+open HeckeColengthResidueSums (subst_scalarVector)
+open TerminalJetResidueProducts (subst_scaledCoordinates)
 open Primes (prime)
 open Fermat (subst_prime)
-open LiftDual (flipMatrix subst_flipMatrix)
-open GaussianRationalRowIndependence (transpose_lookup)
-open GradeBudget (index partner)
+open LiftDual (subst_flipMatrix)
+open GradeBudget (partner)
 open SiteRead (unitInput)
-open HeckeColengthPrimePrecision (rem_of_multiple_precision)
-open GradeBudget (labels tariffs opposite expense item fits both_ends)
-open TerminalFillingKronecker (totalDegree)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -54,8 +50,8 @@ theorem all_pairs (H b D I e s r j l : PTm n)
     [subst_prime,subst_slotCount,FamilyNetwork.permutation,subst_routes,
       FamilyNetwork.limited,subst_boundedEdges,FamilyNetwork.degree,FamilyNetwork.spacing,subst_tupleWidth,
       gradesAt,subst_padded,residual,GradeBudget.labels,GradeBudget.subst_grades,MinorBudget.rows,
-      subst_table,MinorBudget.net,subst_networkData,tariffsAt,GradeBudget.tariffs,GradeBudget.subst_neighbors,
-      GradeBudget.opposite,GradeBudget.subst_envelope,sourceRows,restricted,subst_strip,transposeInput,
+      subst_table,MinorBudget.net,subst_networkData,tariffsAt,GradeBudget.rowTariffs,
+      GradeBudget.subst_sparseTable,sourceRows,restricted,subst_strip,transposeInput,
       subst_flipMatrix,network,subst_coefficients,unitInput,subst_unitTable,subst_volume,
       ReplaySource.replayTables,ReplaySource.subst_tables,ReplaySource.subst_powers,FamilyNetwork.directions,
       subst_radixNetwork,subst_tupleRadices,GradeBudget.partner,subst_entry,pw]

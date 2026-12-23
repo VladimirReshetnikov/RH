@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,765 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,772 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -686,6 +686,24 @@ uses two marked counts and the [signed determinant terms](TerminalNullMinorBudge
 agree after pullback by `−p`.
 
 See [the hypotheses and estimate](../../../../../GRH-CLAIMS.md#charging-the-recorded-columns).
+
+## Sparse tariffs for the replayed directions
+
+Read the [row flags](TerminalNullGradeBudgetRowFlags.lean) from each
+selection code and [count its active rows](TerminalNullGradeBudgetDiagonalSize.lean).
+The [sparse charge](TerminalNullChoiceSparse.lean) adds one unit for a
+row selected by any neighbor. [Two indicator identities](TerminalNullChoiceSparseTransfer.lean)
+give the [exact charge](TerminalNullGradeBudgetRowAgreement.lean)
+under row agreement.
+
+The [table](TerminalNullGradeBudgetSparseTable.lean) is indexed by the
+actual row. [Both endpoint flags](TerminalNullGradeBudgetSparsePair.lean)
+supply the union used by [`flag_grade`](TerminalNullReplayGradeIndex.lean).
+After [separating the payments](TerminalNullReplayGradeDiscount.lean),
+[`contracted_grade`](TerminalNullReplayStripGrade.lean) uses `rowTariffs`
+and keeps only the frame expense.
+
+See [the hypotheses and estimate](../../../../../GRH-CLAIMS.md#sparse-tariffs-for-the-replayed-directions).
 
 ## Module groups (by filename prefix)
 

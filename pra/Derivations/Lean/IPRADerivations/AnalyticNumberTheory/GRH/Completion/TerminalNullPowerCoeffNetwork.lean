@@ -13,14 +13,13 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open TerminalFillingTraceLabelCounts (degreeCounts subst_degreeCounts)
 open TerminalFillingKronecker (totalDegree)
-open HeckeColengthPrimePrecision (rem_of_multiple_precision)
-open ReplayLinear (sum_grade_prf transfer_grade gradedSummands)
+open ReplayLinear (gradedSummands)
 open Primes (prime)
 open Fermat (subst_prime)
 open ReplayLinear (gradesAt transposeInput tariffsAt)
 open GradeBudget (partner)
-open MinorSubst (volume subst_volume)
-open LiftDual (flipMatrix subst_flipMatrix)
+open MinorSubst (subst_volume)
+open LiftDual (subst_flipMatrix)
 open GaussianRationalFiberVandermonde (subst_table)
 open SiteRead (unitInput)
 
@@ -53,8 +52,8 @@ theorem edge_grade_at_degree (H b D I e s r d j l : PTm n)
     [subst_prime,subst_slotCount,FamilyNetwork.permutation,subst_routes,
       FamilyNetwork.limited,subst_boundedEdges,FamilyNetwork.degree,FamilyNetwork.spacing,subst_tupleWidth,
       gradesAt,ReplayLinear.subst_padded,ReplayLinear.residual,GradeBudget.labels,GradeBudget.subst_grades,
-      MinorBudget.rows,subst_table,MinorBudget.net,subst_networkData,tariffsAt,GradeBudget.tariffs,
-      GradeBudget.subst_neighbors,GradeBudget.opposite,GradeBudget.subst_envelope,transposeInput,
+      MinorBudget.rows,subst_table,MinorBudget.net,subst_networkData,tariffsAt,GradeBudget.rowTariffs,
+      GradeBudget.subst_sparseTable,transposeInput,
       subst_flipMatrix,ReplayLinear.network,ReplayLinear.subst_coefficients,unitInput,subst_unitTable,subst_volume,
       ReplaySource.replayTables,ReplaySource.subst_tables,ReplaySource.subst_powers,FamilyNetwork.directions,
       subst_radixNetwork,subst_tupleRadices,GradeBudget.partner,subst_entry,pw,subst_productData,

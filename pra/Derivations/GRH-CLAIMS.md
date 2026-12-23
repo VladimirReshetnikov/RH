@@ -3553,6 +3553,14 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullMinorBudgetRowTotals`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorBudgetRowTotals.lean) | `row_budget` uses the actual selection length in both row counts and a common upper bound on the length in the residual. |
 | [`GRH/Completion/TerminalNullMinorBudgetTailPrice`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorBudgetTailPrice.lean) | `support_tail` computes the residual for the stage histogram on even-power support. The singleton contribution counts marks in class one and the remaining term counts all supported marks. |
 | [`GRH/Completion/TerminalNullMinorBudgetDeterminant`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullMinorBudgetDeterminant.lean) | `determinant_balance` equates the signed last-entry contributions on the supported table and its pullback by `−p` for every multiplicity function vanishing at zero. |
+| [`Foundations/HistogramSupport`](Lean/IPRADerivations/Foundations/HistogramSupport.lean) | For an in-range list with no repetitions, `support_sum` counts its distinct values by summing the nonzero indicators of the histogram. |
+| [`GRH/Completion/TerminalNullChoiceSparse`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceSparse.lean) | `sparse_dominates` bounds the charge for a union of selections using the local selection and a set covering the selected rows of the other endpoint. |
+| [`GRH/Completion/TerminalNullChoiceSparseTransfer`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceSparseTransfer.lean) | `sparse_transfer` identifies a sparse charge with a single neighboring charge from two identities of indicators. |
+| [`GRH/Completion/TerminalNullGradeBudgetRowFlags`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradeBudgetRowFlags.lean) | `row_present` decodes the multiplicity of a selected row from a positive code. `flag_ends` includes the row flags at both ends of a permutation edge in the opposite envelopes. |
+| [`GRH/Completion/TerminalNullGradeBudgetSparseTable`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradeBudgetSparseTable.lean) | `sparse_at` reads a tariff by site, column height and actual row index. The tariff includes the row flags of incoming and outgoing neighbors. |
+| [`GRH/Completion/TerminalNullGradeBudgetSparsePair`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradeBudgetSparsePair.lean) | `sparse_item_bound` bounds the grade of an edge using the union of the endpoint selections. The two slots retain the actual row index. |
+| [`GRH/Completion/TerminalNullGradeBudgetRowAgreement`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradeBudgetRowAgreement.lean) | `sparse_fee_eq` recovers the exact neighboring charge under a nonempty family of exchanges with disjoint, agreeing row codes at the site. |
+| [`GRH/Completion/TerminalNullGradeBudgetDiagonalSize`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradeBudgetDiagonalSize.lean) | `diagonal_zero` gives size zero for an absent code. `diagonal_code` counts the active rows by the length of a selection with distinct labels in range. |
 | [`GRH/Completion/TerminalNullChoicePrices`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoicePrices.lean) | Encode one pairing and h coordinate tests as a price list and compute its weight. |
 | [`GRH/Completion/TerminalNullChoiceTotal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceTotal.lean) | Show the scaled price blocks total the required deduction, including the unramified price case. |
 | [`GRH/Completion/TerminalNullChoiceCover`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceCover.lean) | Force a strict pairing or coordinate test on any underpaid edge once exempt edges have their ordinary charge. |
@@ -4287,11 +4295,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullVariableRaw`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullVariableRaw.lean) | Evaluate all selected entries of a determinant term as one encoded monomial. |
 | [`GRH/Completion/TerminalNullSeriesLiftMatrix`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSeriesLiftMatrix.lean) | Read the paired index from a table of directions. |
 | [`GRH/Completion/TerminalNullSeriesLiftIndex`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSeriesLiftIndex.lean) | Specify the bounded direction choices used for a network entry. |
-| [`GRH/Completion/TerminalNullReplayGradeIndex`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplayGradeIndex.lean) | Derive the graded equations directly for a live pair of replay directions. |
+| [`GRH/Completion/TerminalNullReplayGradeIndex`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplayGradeIndex.lean) | `flag_grade` proves the graded equations with an arbitrary selection flag in the grade. `indexed_grade` specializes it to the row index. |
 | [`GRH/Completion/TerminalNullReplayGradeTransfer`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplayGradeTransfer.lean) | Transport the grade to a larger allowance and a scalar multiple modulo the prime. |
 | [`GRH/Completion/TerminalNullReplayGradeSum`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplayGradeSum.lean) | Transfer the grade of each summand to the total modulo the prime in iPRA and generated models. Uses the general rules for [divisibility of finite sums](Lean/IPRADerivations/DiophantineNumberTheory/Divisibility/SignedSum.lean). |
 | [`GRH/Completion/TerminalNullReplayGradePaid`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplayGradePaid.lean) | Remove a prime power already carried by an input coefficient from its grade. |
-| [`GRH/Completion/TerminalNullReplayGradeDiscount`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplayGradeDiscount.lean) | Separate the exact network payment from the residual grade of a slot pair. |
+| [`GRH/Completion/TerminalNullReplayGradeDiscount`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplayGradeDiscount.lean) | `flag_discount` separates the two actual tariff payments from any grade bounded by the expense. `discount` specializes this to the dense table. |
 | [`GRH/Completion/TerminalNullReplayGradeSlots`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplayGradeSlots.lean) | Decode any rectangular slot and recover the determinant index for an active ordinal. |
 | [`GRH/Completion/TerminalNullReplayResidualBound`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplayResidualBound.lean) | Bound the residual allowance of every nonzero determinant coefficient by the remaining shift. |
 | [`GRH/Completion/TerminalNullReplayResidualPad`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplayResidualPad.lean) | Assign a fallback grade off the active slots while preserving every determinant label. |
@@ -5028,7 +5036,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullReplayStripNetwork`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplayStripNetwork.lean) | Restrict precisely the transpose of the network with canonical inputs. |
 | [`GRH/Completion/TerminalNullReplayStripCharge`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplayStripCharge.lean) | Combine both row factors as a single prime power before precision reduction. |
 | [`GRH/Completion/TerminalNullReplayStripPair`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplayStripPair.lean) | Contract actual transposed network rows at one routed edge and retain the whole residue. |
-| [`GRH/Completion/TerminalNullReplayStripGrade`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplayStripGrade.lean) | Obtain the divisibility equations on these contracted coordinates with only residual grades. |
+| [`GRH/Completion/TerminalNullReplayStripGrade`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplayStripGrade.lean) | `contracted_grade` uses the union of the endpoint flags and the sparse row tariffs in the contracted pairing. Only the frame expense remains in the grade. |
 | [`GRH/Completion/TerminalNullReplayStripSupport`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplayStripSupport.lean) | Recover both address tests from a nonvanishing product of selectors. |
 | [`GRH/Completion/TerminalNullReplayStripAddresses`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplayStripAddresses.lean) | Identify the place and row of both slots from a nonzero contracted coordinate. |
 | [`GRH/Completion/TerminalNullReplayStripWord`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplayStripWord.lean) | Encode the surviving slot data and certify its height and ordinal bounds. |
@@ -13047,6 +13055,41 @@ For any function of the entries vanishing at zero, sum its values
 with weights `⌊(m+jh)/2⌋ − placeWeight − (2j+3)g`. On both supports
 the local weight equals `offWeight`, and the pullback preserves the
 unweighted sum.
+
+#### Sparse tariffs for the replayed directions
+
+A site code is zero for absence or `1 + pair(k,J)` for a list `J`
+of length `k`. At the actual row `i`, the [flag](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradeBudgetRowFlags.lean) is
+zero for absence and otherwise counts occurrences of `i` in `J`.
+The [histogram identity](Lean/IPRADerivations/Foundations/HistogramSupport.lean) gives the [diagonal size](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradeBudgetDiagonalSize.lean)
+as `k` for distinct labels in range. The size of the absent code is zero.
+
+At a site with code `M`, let `X` be its row flag, `H` the envelope of
+neighbor codes and `R` the envelope of their flags at `i`. Both
+envelopes use incoming and outgoing neighbors. With the neighboring
+charge `c` above, the [sparse table](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradeBudgetSparseTable.lean) has fee
+
+```
+c(M,H,X,h) + [R].
+```
+
+This [bounds the fee](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceSparse.lean) for the union of the two
+endpoint selections on every edge. It also [equals](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceSparseTransfer.lean)
+`c(M,H,Y,h)` when `[M][X] = [M][Y]` and `[H][X]+[R] = [H][Y]`.
+In a nonempty exchange family, suppose the two codes at the site
+are disjoint and each nonzero code gives the same selection `J,k`.
+Then [`sparse_fee_eq`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradeBudgetRowAgreement.lean) gives the exact fee using
+the opposite code and the multiplicity of `i` in `J`.
+
+The replay uses the [sum of the two endpoint flags](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullGradeBudgetSparsePair.lean)
+as a test of membership in the union. The [graded equations](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplayGradeIndex.lean)
+accept an arbitrary flag. The [payment bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplayGradeDiscount.lean) accepts
+any table dominating that grade and separates the charges at the two
+actual slots. The dense versions use the row index itself as the flag.
+For the [contracted pairing](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplayStripGrade.lean), `tariffsAt` now uses
+`rowTariffs` and `contracted_grade` instantiates the flag with
+`pairFlag`. The row index still addresses both slots. Paying the two
+sparse charges leaves the frame expense.
 
 #### One coordinate at one precision
 
