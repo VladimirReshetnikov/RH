@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **3,090 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Analytic linear algebra over rationals and Gaussian rationals: cofactors, scalar determinants, Gram/Hadamard estimates, `p`-local Smith normal form, lattices, and optimal carry, and matrix finite sums/estimates.
+This directory contains **3,091 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Analytic linear algebra over rationals and Gaussian rationals: cofactors, scalar determinants, Gram/Hadamard estimates, `p`-local Smith normal form, lattices, and optimal carry, and matrix finite sums/estimates.
 
 [Composition of rational matrices](Matrices/RationalSquareComposition.lean)
 preserves [equality of columns](Matrices/RationalColumnComposition.lean).
@@ -90,6 +90,10 @@ summand need only agree at the labels within the stated bound.
 [Add valuation bounds over a product](Local/RationalPrimeProductFloor.lean)
 of rational codes. For `N` factors with signed bound `k−w`, multiplying
 by `p^J` with `J ≥ N w` gives the bound `N k`. A zero factor is allowed.
+
+[Integral signs and deltas](Determinants/GaussianIntegralSigns.lean)
+give integer readings of minus one, the sign of a permutation and each
+entry of an identity matrix in Gaussian arithmetic.
 
 ## How matrices are represented
 
@@ -1127,7 +1131,7 @@ the ring `Groth (Q Γ)` into an iPRA derivation of that conjunction.
 | Subdirectory | Lean files | Focus |
 |---|---:|---|
 | `Cofactors/` | 14 | Minor determinants, clearing, bounds, and cofactor annihilator vectors. |
-| `Determinants/` | 117 | [Bound a diagonal determinant from bounds on its entries](Determinants/SpecialMatrices/RationalDiagonalBounds.lean). [Compute a diagonal determinant and its prime valuations](Determinants/SpecialMatrices/RationalDiagonalDeterminant.lean). [Add signed logarithm bounds for diagonal entries](Determinants/SpecialMatrices/RationalDiagonalLogBound.lean). [Prove local integrality of a Gaussian determinant from its entries](Determinants/GaussianDeterminantPrimeIntegral.lean). Laplace/last-row expansions, special matrices, and determinant sign transport. |
+| `Determinants/` | 118 | [Bound a diagonal determinant from bounds on its entries](Determinants/SpecialMatrices/RationalDiagonalBounds.lean). [Compute a diagonal determinant and its prime valuations](Determinants/SpecialMatrices/RationalDiagonalDeterminant.lean). [Add signed logarithm bounds for diagonal entries](Determinants/SpecialMatrices/RationalDiagonalLogBound.lean). [Prove local integrality of a Gaussian determinant from its entries](Determinants/GaussianDeterminantPrimeIntegral.lean). Laplace/last-row expansions, special matrices, and determinant sign transport. |
 | `DifferenceTensor/` | 44 | Signed tensor differences on finite grids, line sums, entry bounds, Gaussian denominator clearing and full column rank. |
 | `Fillings/` | 43 | [Check column selections below their respective heights](Fillings/BoundedValidity.lean). [A repeated row label in one column](Fillings/SelectedFillingRepetition.lean) makes the whole filling product zero at every scalar substitution. Selected minors, their polynomial expansions and the Cauchy–Binet formula for products with varying column heights. |
 | `Gram/` | 1,582 | [Read squared magnitudes at a given denominator](Gram/Frobenius/GaussianSquareReading.lean). [Bound the Frobenius norm from entrywise estimates](Gram/Frobenius/GaussianFrobeniusBound.lean). Gram determinants, Hadamard bounds, pivot schedules, weighted covolumes, universal rational inverse `H⁻¹ = L⁻¹ D⁻¹ (L⁻¹)ᵀ`, root-free weighted & metric Cauchy–Schwarz, dual-coordinate short-vector box bounds (`RationalPositiveDefiniteInverse`), and general logarithmic Gram determinant bounds (`RationalGramLogBound`), and exact Gram-factor column & witness transformation with literal determinant-code preservation and `stackFee` invariance (`RationalGramTransformFee`). |

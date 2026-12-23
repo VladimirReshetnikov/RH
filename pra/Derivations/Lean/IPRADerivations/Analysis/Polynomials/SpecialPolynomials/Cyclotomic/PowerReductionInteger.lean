@@ -1,5 +1,7 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassReduction
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.PowerReduction
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.CyclotomicExactDegree
 import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianIntegerCell
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNumeratorReading
 
 /-! The embedded cyclotomic tail coefficients are signed integers. Subtracting a
 product of two such integers preserves the signed integer interpretation. -/

@@ -13,30 +13,18 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
-open SpreadNeighborCyclotomic (upperRoot binaryMesh binaryRoot omega mesh_positive order_samples)
-open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianRationalDistanceOrder (distance_congr distance_triangle_same distance_radius_mono)
-open GaussianRationalHorner (qadd qmul canonical)
-open GaussianRationalMetric (bounded distanceBounded qsub qnegative)
-open GaussianRationalConjugation (point point_bound)
-open GaussianRationalNaturalScale (naturalPoint)
-open GaussianRationalReciprocal (bound_congr bounded_product_one bounded_product_one_left bounded_negative)
-open GaussianRationalSyntheticDivision (qadd_congr qmul_congr)
-open GaussianRationalRoundedPower (distance_mul_left_one)
-open TerminalVacuumQuadraticSpecialization (specialize normFactor)
-open TerminalVacuumQuadraticCyclotomicProduct (observation remainder operandCap)
-open TerminalVacuumCyclotomicComputedProduct (paidClock)
+open TerminalVacuumQuadraticCyclotomicProduct (remainder)
 open CyclotomicProgramTable (cyclotomicDegree cyclotomicRow)
 open GaussianPolynomialMonicCompanion (rowShape)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {q a p r t : PTm n}
 
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open RationalSupMetric (denominatorOf)
-open CyclotomicRowsIntegerScalars (integerEntries integer_entry_at entries_congr denominator_congr
-  integer_add integer_multiply integer_negative integer_zero integer_one product_integer)
-open CyclotomicRowsIntegerCompanion (integerRows integer_row_at zeros_integer)
+open CyclotomicRowsIntegerScalars
+  (integerEntries integer_entry_at denominator_congr integer_add integer_multiply integer_negative
+   integer_one)
+open CyclotomicRowsIntegerCompanion (integerRows integer_row_at)
 
 open CyclotomicRowsProductDecomposition (productRows product_shape product_rows_length)
 open CyclotomicProgramTable (cyclotomic_row_length cyclotomic_row_shape cyclotomic_row_integer)
@@ -46,12 +34,6 @@ open RationalGaussianEmbedding (scalarOne)
 open RationalMonicSplitProduct (productRemainder)
 open RationalSupMetric (subst_denominatorOf)
 open LeanProofs.IPRA.Foundations.MasterCertificate (subst_entry)
-
-theorem change_count {F m m' : PTm n} (e : Γ ⊢[PRAAx] m ≐ m')
-    (h : Γ ⊢[PRAAx] integerRows F m zero) :
-    Γ ⊢[PRAAx] integerRows F m' zero := by
-  ipra_rw [← e] using [CyclotomicRowsIntegerCompanion.subst_integerRows]
-  exact h
 
 theorem integral_reduction (F G H m : PTm n) (hm : Γ ⊢[PRAAx] le one m)
     (len : Γ ⊢[PRAAx] length F ≐ m) (sh : Γ ⊢[PRAAx] rowShape F m zero)

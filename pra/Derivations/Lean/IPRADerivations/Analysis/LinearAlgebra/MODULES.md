@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 110 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 111 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -79,6 +79,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Gram/RowGramDiagonal`](Gram/RowGramDiagonal.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (S0–S2) | Identifies each original weighted Gram diagonal with an embedded nonnegative finite rational squared norm. |
 | [`Analysis/LinearAlgebra/Gram/RowGramPivotDeterminant`](Gram/RowGramPivotDeterminant.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (S0–S2) | Proves the exact fraction-free determinant recurrence on the original weighted row table and the actual residual columns. |
 | [`Analysis/LinearAlgebra/Determinants/GaussianFirstBlockDeterminant`](Determinants/GaussianFirstBlockDeterminant.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (S0–S2) | Proves the determinant first-block expansion in iPRA from the off-diagonal zeros of the original first row. |
+| [`Analysis/LinearAlgebra/Determinants/GaussianIntegralSigns`](Determinants/GaussianIntegralSigns.lean) | Integral determinant entries | `integral_neg_one`, `integral_sign` and `integral_delta` give integer readings of minus one, permutation signs and Kronecker deltas in Gaussian arithmetic. |
 | [`Analysis/LinearAlgebra/Gram/RowGramPivotBlock`](Gram/RowGramPivotBlock.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (S0–S2) | Identifies the first scalar block and the remaining weighted Gram cells of the actual determinant-scaled pivot table. |
 | [`Analysis/LinearAlgebra/Gram/RowGramPivot`](Gram/RowGramPivot.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (S0–S2) | Compiles the first-pivot column change from the original Gram cells and verifies its exact determinant multiplier. Reads the determinant-scaled table cellwise as the actual cleared residual columns and the canonically recoded first column. |
 | [`Analysis/LinearAlgebra/Gram/RowGramMixedHadamard`](Gram/RowGramMixedHadamard.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (S0–S2) | Proves the mixed Hadamard bound for separate original and auxiliary column cohorts using the exact fraction-free Gram table. |

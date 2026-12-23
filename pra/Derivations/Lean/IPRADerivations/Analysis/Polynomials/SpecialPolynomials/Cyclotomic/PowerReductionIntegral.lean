@@ -1,8 +1,12 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassReductionInteger
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.PowerReductionInteger
+import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianIntegralSigns
+import IPRADerivations.Analysis.RationalArithmetic.FiniteProducts.PolynomialFactors.GaussianRationalLinearProduct
+import IPRADerivations.Foundations.BoundedInductTactic
 
-/-! The complete rectangular reduction array consists of signed integers.
-The induction uses the companion recurrence for every exponent, not
-only the columns lying in the first period. -/
+/-! # Integral coordinates of cyclotomic powers
+
+The companion recurrence preserves integrality for every exponent.
+Reading the first period gives the rectangular reduction matrix. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 180000
@@ -14,37 +18,18 @@ open LeanProofs.IPRA.Analysis
 
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_congr)
-open GaussianRationalHorner (qadd qmul qzero canonical evaluate)
-open GaussianPolynomialMonicCompanion (rowShape values values_length monicValues)
-open GaussianMonicCyclicBasis (orbit subst_orbit orbit_basis orbit_zero orbit_succ basis)
-open GaussianPolynomialMultiplicationMatrix (slot slot_range slot_pred)
-open GaussianRationalFiberVandermonde (table subst_table table_lookup delta)
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianBalancedRadiusSyntax (coefficient)
-open RationalMonicVandermondeResidual (coefficientRows subst_coefficientRows)
-open RationalGaussianEmbedding (embed scalarZero subst_embed subst_scalarZero)
-open CyclotomicProgramTable (cyclotomicRow cyclotomicDegree subst_cyclotomicRow)
-open CenteredGeometricPrimeModelGuard (totient_positive)
-
-variable {n : ℕ} {Γ : List (Fm PTm n)} {q i j k r : PTm n}
-
-open GaussianTranslatedNonconstant (recode_eq recode_congr)
-open GaussianRationalSyntheticDivision (qmul_congr)
-open GaussianRationalMetric (qnegative qsub)
-open SourceCoefficientReductionSignedScalar (signed signed_zero signed_one signed_neg recode_code)
-open RationalIntegerNormalization (integerCode normalize_integer)
-open RationalSupMetric (numeratorOf denominatorOf)
-open SpreadNeighborIntegral (integer subst_integer)
-open SpreadNeighborNumerator (integer_of_signed)
-open SpreadNeighborDiscriminantScalar (integer_signed)
-open CyclotomicRowsIntegerCompanion (integer_row_at)
-open CyclotomicRowsIntegerScalars (integer_entry_at)
-open GaussianRationalLagrangeCardinals (delta_equal delta_unequal)
-
+open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm)
+open GaussianMonicCyclicBasis (orbit_zero orbit_succ)
+open GaussianPolynomialMultiplicationMatrix (slot_range)
+open GaussianPolynomialDeterminantTerms (cell)
 open GaussianRationalLinearProduct (padded padded_inside padded_outside)
 open GaussianTranslatedNonconstant (recode)
-open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm)
+open SourceCoefficientReductionSignedScalar (signed)
+open SourceCoefficientReductionIntegerReading (integral_zero)
+open SourceCoefficientReductionIntegralCoefficients (integral_delta)
+open SpreadNeighborIntegral (integer subst_integer)
+
+variable {n : ℕ} {Γ : List (Fm PTm n)} {q i j : PTm n}
 
 def integral (C m : PTm n) : Fm PTm n :=
   .all (lt (var 0) (Syn.shift m) ⟶ integer (entry (Syn.shift C) (var 0)))
@@ -64,17 +49,13 @@ theorem pad {C m : PTm n} (h : Γ ⊢[PRAAx] integral C m) (i : PTm n) :
     Γ ⊢[PRAAx] integer (padded C m i) := by
   ipra_rcases lt_or_le i m as hi | hi with [h]
   · exact transport (padded_inside _ _ _ hi) (get h hi)
-  · exact transport ((padded_outside _ _ _ hi).eqTrans signed_zero.eqSymm) (integer_signed _ _)
+  · exact transport (padded_outside _ _ _ hi) integral_zero
 
 theorem initial (q : PTm n) : Γ ⊢[PRAAx] integral (powers q zero) (phi q) := by
   unfold integral
   ipra_enter [hi] using [subst_powers,subst_integer,subst_entry,phi]
-  refine transport (orbit_zero _ _ _ _ _ hi) ?_
   ipra_scope i sh Δ
-  unfold basis
-  ipra_rcases eq_or_ne (i+succ zero) (phi (sh q)) as e | e
-  · exact transport ((delta_equal _ _ e).eqTrans signed_one.eqSymm) (integer_signed _ _)
-  · exact transport ((delta_unequal _ _ e).eqTrans signed_zero.eqSymm) (integer_signed _ _)
+  exact transport (orbit_zero _ _ _ _ _ hi) (integral_delta (i+succ zero) (phi (sh q)))
 
 theorem advance (hq : Γ ⊢[PRAAx] le one q)
     (ih : Γ ⊢[PRAAx] integral (powers q j) (phi q)) :
@@ -82,7 +63,7 @@ theorem advance (hq : Γ ⊢[PRAAx] le one q)
   unfold integral
   ipra_enter [hi] with [hq,ih] using [subst_powers,subst_integer,subst_entry,subst_integral,phi]
   ipra_scope i sh Δ
-  have hm := totient_positive _ hq
+  have hm := AnalyticNumberTheory.Order.phi_positive hq
   exact transport (orbit_succ _ _ _ _ _ _ hm (shape _) hi)
     (difference (pad ih _) (get ih hm) (tail hq hi))
 

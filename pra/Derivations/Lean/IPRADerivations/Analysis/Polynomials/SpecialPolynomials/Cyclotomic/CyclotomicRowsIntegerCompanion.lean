@@ -194,3 +194,18 @@ theorem multiplication_matrix_integer (F G m : PTm n) (hm : Γ ⊢[PRAAx] le one
       (integer_row_at _ _ _ _ rows sr) integer_zero)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CyclotomicRowsIntegerCompanion
+
+namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborOrderEvaluation
+
+open_ipra
+open CyclotomicRowsIntegerCompanion (integerRows)
+
+variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+theorem change_count {F m m' : PTm n} (e : Γ ⊢[PRAAx] m ≐ m')
+    (h : Γ ⊢[PRAAx] integerRows F m zero) :
+    Γ ⊢[PRAAx] integerRows F m' zero := by
+  ipra_rw [← e] using [CyclotomicRowsIntegerCompanion.subst_integerRows]
+  exact h
+
+end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborOrderEvaluation

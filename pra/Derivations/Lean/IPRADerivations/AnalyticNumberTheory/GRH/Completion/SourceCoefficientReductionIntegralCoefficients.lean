@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalDiagramRadix
-import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianIntegerReading
+import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianIntegralSigns
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingPolynomialRows
 import IPRADerivations.Foundations.BoundedSyntaxInduction
 import IPRADerivations.Foundations.BoundedInductTactic
@@ -31,21 +31,17 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionInt
 open_ipra
 open LeanProofs.ConciseIPRA.PTm (succ)
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell signPoint sign_even sign_odd)
+open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
 open LeanProofs.IPRA.Analysis.GaussianRationalDegreeConvolution (degreeTerm degreeConvolution)
-open LeanProofs.IPRA.Analysis.GaussianRationalFiberVandermonde (delta)
-open LeanProofs.IPRA.Analysis.GaussianRationalLagrangeCardinals (delta_equal delta_unequal)
 open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution
   (exponentCoefficient exponent_inside exponent_outside)
-open LeanProofs.IPRA.Analysis.GaussianRationalMetric (qnegative)
 open LeanProofs.IPRA.Analysis.GaussianRationalMonicReduction (singleton_lookup)
-open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qone)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (count parity_cases)
+open LeanProofs.IPRA.Foundations.RuntimePermutationWords (count)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open SourceCoefficientReductionIntegerReading
-  (integerPos integerNeg integral integral_zero integral_one integral_negative integral_congr integral_mul integer_parts_le)
+  (integerPos integerNeg integral integral_zero integral_one integral_congr integral_mul integer_parts_le)
 open TerminalDiagramRadix (entry_le_code)
 open TerminalFillingPolynomialMinor
   (polynomialMinor horizon signedTermAtDegree signedBody signed_body_at signedWordsAtDegree
@@ -60,19 +56,6 @@ open private fold_zero from
   IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingPolynomialProduct
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-/-! ## Closure under the remaining scalar operations -/
-
-theorem integral_neg_one : Γ ⊢[PRAAx] integral (qnegative (qone : PTm n)) :=
-  integral_negative _ integral_one
-
-theorem integral_sign (m w : PTm n) : Γ ⊢[PRAAx] integral (signPoint m w) :=
-  .orE (parity_cases m w) (integral_congr (sign_even m w Prf.hyp0).eqSymm integral_one)
-    (integral_congr (sign_odd m w Prf.hyp0).eqSymm integral_neg_one)
-
-theorem integral_delta (r j : PTm n) : Γ ⊢[PRAAx] integral (delta r j) :=
-  .orE (eq_or_ne r j) (integral_congr (delta_equal r j Prf.hyp0).eqSymm integral_one)
-    (integral_congr (delta_unequal r j Prf.hyp0).eqSymm integral_zero)
 
 export SourceCoefficientReductionIntegerReading (integral_select integral_sum)
 

@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassReductionContraction
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassReductionIntegral
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.PowerReductionIntegral
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborReferenceGram
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborDeterminantDivisor
 
@@ -14,45 +14,31 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_congr)
-open GaussianRationalHorner (qadd qmul qzero canonical evaluate)
-open GaussianPolynomialMonicCompanion (rowShape values values_length monicValues)
-open GaussianMonicCyclicBasis (orbit subst_orbit orbit_basis orbit_zero orbit_succ basis)
-open GaussianPolynomialMultiplicationMatrix (slot slot_range slot_pred)
-open GaussianRationalFiberVandermonde (table subst_table table_lookup delta)
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianBalancedRadiusSyntax (coefficient)
-open RationalMonicVandermondeResidual (coefficientRows subst_coefficientRows)
-open RationalGaussianEmbedding (embed scalarZero subst_embed subst_scalarZero)
-open CyclotomicProgramTable (cyclotomicRow cyclotomicDegree subst_cyclotomicRow)
-open CenteredGeometricPrimeModelGuard (totient_positive)
+open LeanProofs.IPRA.Foundations.MasterCertificate (subst_entry)
+open LeanProofs.IPRA.Foundations.SequenceComposition (subst_length)
+open GaussianMonicCyclicBasis (subst_orbit)
+open GaussianRationalFiberVandermonde (subst_table)
+open GaussianPolynomialDeterminantTerms (subst_cell)
+open RationalMonicVandermondeResidual (subst_coefficientRows)
+open RationalGaussianEmbedding (subst_embed subst_scalarZero)
+open CyclotomicProgramTable (subst_cyclotomicRow)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {q i j k r : PTm n}
 
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime
-open SpreadNeighborCyclotomic (traceProduct subst_traceProduct signed_difference unit_parts
-  read_scan translated_product exchanged_product basis_entry powerBasis form subst_powerBasis subst_form)
-open TerminalVacuumCyclotomicHornerTrace (arithmetic subst_arithmetic exactTrace)
-open TerminalVacuumCyclotomicEvaluation (coeffBody)
-open TerminalVacuumZetaCoordinate (numerator exponent exponent_read)
-open GaussianRationalFiniteSum (sum_index_congr)
-open GaussianRationalSyntheticDivision (qmul_congr)
-open GaussianRationalPowerAlgebra (qmul_commutative)
+open SpreadNeighborCyclotomic (subst_traceProduct subst_powerBasis subst_form)
+open TerminalVacuumCyclotomicHornerTrace (subst_arithmetic)
 open GaussianRationalRightMapRank (rightMap subst_rightMap right_map_cell)
 open GaussianRationalMatrixFiniteSums (scalar_body_at subst_scalarData)
 
-open SpreadNeighborCyclotomic (factorScan factorCount subst_factorScan subst_factorCount)
-open GaussianRationalRowIndependence (transpose transpose_lookup subst_transpose)
-open GaussianRationalRightMapComposition (right_map_assoc_at)
-open GaussianRationalMatrixFiniteSums (scalarBody scalarData)
-open GaussianRationalFiniteSum (sum_congr_bounded)
+open SpreadNeighborCyclotomic (subst_factorScan subst_factorCount)
+open GaussianRationalRowIndependence (transpose_lookup subst_transpose)
 
 open GaussianScalarDeterminant (scalarDet scalar_det_canonical subst_scalarDet)
 open GaussianTranslatedNonconstant (recode_eq)
-open GaussianRationalNaturalScale (naturalPoint subst_naturalPoint)
+open GaussianRationalNaturalScale (subst_naturalPoint)
 open GaussianPositiveRealArithmetic (positive_congr)
-open SourceCoefficientReductionSignedScalar (signed signed_zero)
+open SourceCoefficientReductionSignedScalar (signed)
 open SpreadNeighborIntegral (integer subst_integer)
 open SpreadNeighborIntegralProduct (multiply total)
 open SpreadNeighborScalar (plus minus)
