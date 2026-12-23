@@ -10,7 +10,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open MinorSubst (address subst_address)
+open MinorSubst (subst_address)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -27,7 +27,7 @@ theorem product_prefix (p F S H M d N b m s t r k j l a u : PTm n) :
   · ipra_step [ih] using [subst_productData,subst_primary,subst_partnerForm,subst_product,
       subst_partialSum,subst_count]
     ipra_rw [sum_succ',partial_block]
-    exact congrAdd ih ((VectorGrid.read_column _ _ _ _).eqTrans
+    exact congrAdd ih ((Fubini.col_pt _ _ _ _).eqTrans
       (product_grid_at _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _))
 
 def productTotalBody : PTm 2 := pB productGrid

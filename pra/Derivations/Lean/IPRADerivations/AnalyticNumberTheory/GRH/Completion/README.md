@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,787 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,785 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -605,6 +605,11 @@ valuation bound on an entry of the changed row times a rational factor.
 It assumes a fitting word, a bound on the filling charges and the theta
 comparison for the actual coefficient function. See
 [the source conditions](../../../../../GRH-CLAIMS.md#from-a-histogram-to-a-bound-on-a-recorded-product).
+
+For the [projected coordinate tables](TerminalNullVectorGridRepresentatives.lean),
+[evaluate the weighted polynomial](../../../Algebra/PolynomialWords/PowerGridFubini.lean)
+by evaluating each row at the same point before summing. The source
+and slot values at that point still need to agree at the required precision.
 
 [Bound the box total](TerminalNullPrimeStageVolume.lean) by the square
 of the weight base. With the rank as the slot bound and the exact

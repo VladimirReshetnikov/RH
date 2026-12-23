@@ -4902,12 +4902,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullVectorJetPrices`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullVectorJetPrices.lean) | A vanishing cleared row at the guard plus the slot factorial order suffices for every coordinate. |
 | [`GRH/Completion/TerminalNullVectorJetEstimate`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullVectorJetEstimate.lean) | Obtain the cleared derivative estimate from one matrix satisfying the two vector tests. |
 | [`Algebra/PolynomialWords/PowerGrid`](Lean/IPRADerivations/Algebra/PolynomialWords/PowerGrid.lean) | Recover `N` coefficient congruences modulo `p^k` by one adaptive evaluation at a power of any positive `p`, with `k + N(N−1)/2` digits. |
+| [`Algebra/PolynomialWords/PowerGridFubini`](Lean/IPRADerivations/Algebra/PolynomialWords/PowerGridFubini.lean) | With any natural row weights, `evaluate_columns` evaluates the polynomial of weighted column sums. By `row_term` this equals the weighted sum of the individual row evaluations. |
 | [`GRH/Completion/TerminalNullVectorGridComparison`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullVectorGridComparison.lean) | Recover agreement from a single test on representatives in a model. |
 | [`GRH/Completion/TerminalNullVectorGridCoordinates`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullVectorGridCoordinates.lean) | Relate scalar coordinates to the lifted source and divided target. |
 | [`GRH/Completion/TerminalNullVectorGridWeighted`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullVectorGridWeighted.lean) | Spend just the recovered digits when multiplying by each rational weight. |
 | [`GRH/Completion/TerminalNullVectorGridEstimate`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullVectorGridEstimate.lean) | Reduce the derivative bound to one adaptive evaluation per coordinate and supported row tests. |
-| [`GRH/Completion/TerminalNullVectorGridKernel`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullVectorGridKernel.lean) | Read weighted coefficients with their evaluation powers in either order. |
-| [`GRH/Completion/TerminalNullVectorGridFubini`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullVectorGridFubini.lean) | Evaluate the weighted column polynomial by evaluating the individual rows. |
 | [`GRH/Completion/TerminalNullSourceEvaluationTerm`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSourceEvaluationTerm.lean) | Transfer the residue of a real filling coefficient through its monomial. |
 | [`GRH/Completion/TerminalNullSourceEvaluationExpansion`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSourceEvaluationExpansion.lean) | Expand evaluation up to a padded width beyond the filling horizon. |
 | [`GRH/Completion/TerminalNullSourceEvaluationFilling`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSourceEvaluationFilling.lean) | Prove prime-power agreement for the entire evaluated source filling. |
@@ -5010,7 +5009,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullLiftDualBudgetComparison`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualBudgetComparison.lean) | Compare each scaled rational with the powered expansion at the exact jet clearing order. Uses the general rules for [recovering integrality](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/ClearedAgreement.lean). |
 | [`GRH/Completion/TerminalNullLiftDualBudgetPowered`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualBudgetPowered.lean) | Recover per-word integrality from powered comparisons with actual edge factors. |
 | [`GRH/Completion/TerminalNullLiftDualBudgetPoweredSelectors`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullLiftDualBudgetPoweredSelectors.lean) | Specialize the derivative estimate to the explicit tariff and the powered comparison. |
-| [`GRH/Completion/TerminalNullVectorGridRepresentatives`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullVectorGridRepresentatives.lean) | Form the source weight table and the projected natural coefficient table. |
+| [`GRH/Completion/TerminalNullVectorGridRepresentatives`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullVectorGridRepresentatives.lean) | Read the natural residue table and the projected coordinates. Reuse the polynomial evaluation and row and column identities in `VectorGrid`. |
 | [`GRH/Completion/TerminalNullVectorGridColumnSums`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullVectorGridColumnSums.lean) | Identify each natural column sum, including the scalar on the source side. |
 | [`GRH/Completion/TerminalNullVectorGridCombination`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullVectorGridCombination.lean) | Read the two vector coordinates as reductions of the natural column sums. |
 | [`GRH/Completion/TerminalNullVectorGridRowValues`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullVectorGridRowValues.lean) | Substitute one row evaluation inside each weighted term. |
@@ -13875,6 +13874,16 @@ The same vector matrix must pass both tests.
 
 [VectorJet.derivative_estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullVectorJetEstimate.lean) is also available
 when the column vectors already agree at the smaller working precision.
+
+For [natural representatives](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullVectorGridRepresentatives.lean), form an `M × J`
+coefficient table `A` with natural row weights `w`. The
+[polynomial identity](Lean/IPRADerivations/Algebra/PolynomialWords/PowerGridFubini.lean) holds before reduction
+at any modulus. It allows the row evaluations and the column
+comparison to use the same point `z`.
+
+```
+Σ_{j<J} (Σ_{i<M} wᵢ Aᵢⱼ) zʲ = Σ_{i<M} wᵢ (Σ_{j<J} Aᵢⱼ zʲ).
+```
 
 **Inputs to these tests.** [ReplaySource.record_coordinate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplaySourceActual.lean)
 computes the actual charged slot coordinate as the raw product

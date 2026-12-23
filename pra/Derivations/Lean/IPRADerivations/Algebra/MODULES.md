@@ -1,6 +1,6 @@
 # `Algebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 196 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 197 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -70,6 +70,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`Algebra/PolynomialWords/NewtonInversion`](PolynomialWords/NewtonInversion.lean) | Polynomial evaluation | Read the last differing coefficient to invert the triangular Stirling transform modulo any positive integer. |
 | [`Algebra/PolynomialWords/NewtonGrid`](PolynomialWords/NewtonGrid.lean) | Polynomial evaluation | Recover N coefficient congruences modulo `p^k` from a single adaptive sample using only `v_p((N−1)!)` extra digits for prime p. |
 | [`Algebra/PolynomialWords/PowerGrid`](PolynomialWords/PowerGrid.lean) | Polynomial evaluation | `separate_triangular` recovers coefficient congruences modulo `p^k` from one comparison modulo `p^(k+N(N−1)/2)`. Bounded searches select a power of the positive base `p` using both lists of `N` coefficients. |
+| [`Algebra/PolynomialWords/PowerGridFubini`](PolynomialWords/PowerGridFubini.lean) | Polynomial evaluation | With any natural row weights, `evaluate_columns` evaluates the polynomial of weighted column sums. By `row_term` this equals the weighted sum of the individual row evaluations. |
 | [`Algebra/PolynomialWords/PowerGridPrecision`](PolynomialWords/PowerGridPrecision.lean) | Polynomial substitution | `factorial_degree_room` includes the degree and the prime valuation of its factorial. `additive_output_precision` preserves the denominator allowance for a second comparison. |
 | [`Algebra/PolynomialWords/ResidueMod`](PolynomialWords/ResidueMod.lean) | [`riemann_hypotheses_ipra_2026-11-20`](../../../../docs/proofs/analytic-number-theory/riemann_hypotheses_ipra_2026-11-20/) (`GRH`; grh_ipra_translation obligation F2, `factorWordBound`; [GRH ledger](../../../GRH-CLAIMS.md)) | object iPRA: `conv_high_zero`, `pmul_low` (product degrees), `psmul_low`, `pneg_low`, `padd_low`, `padd_swap`, `pmul_add_left`, `pmul_right_comm`, `rmod`, `qmod`, `msplit`, `rmod_lt`, `qmod_lt`, `qmod_small`, `rmod_eq_of_split`, `rmod_low`, `red_mul_zero`, `red_add`, `red_smul`, `red_mul` (residues modulo a monic at one working width) |
 | [`Algebra/PolynomialWords/RootDegreeReading`](PolynomialWords/RootDegreeReading.lean) | Polynomial words | Read the branches of `rootDegree` (`readRootDegree`), prove `degree_core`, `degree_inst` and `degree_of_factor` and compute the lower word of `X^m − 1` (`residue_eq`). |

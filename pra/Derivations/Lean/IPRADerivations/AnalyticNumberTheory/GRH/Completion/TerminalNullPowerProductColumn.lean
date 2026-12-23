@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPowerCoeffBlock
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullLiftSubstLinear
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMinorWordsGrid
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullVectorGridKernel
+import IPRADerivations.Core.Fubini
 
 /-! Group the final letter of the sparse product while summing over the common source column. -/
 
@@ -68,7 +68,7 @@ theorem column_body_at (p F S H M d N b m s t r k j l v a : PTm n) :
     Γ ⊢[PRAAx] inst2 columnBody a (columnData p F S H M d N b m s t r k j l v) ≐
       chunk p F S H (primary p F S H M d N b m s r k a)
         (partnerForm M d N b m t r a) v j l :=
-  (VectorGrid.read_row _ _ _ _).eqTrans (product_grid_at _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _)
+  (Fubini.row_pt _ _ _ _).eqTrans (product_grid_at _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _)
 
 #print axioms product_grid_at
 #print axioms column_body_at

@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullVectorGridFubini
+import IPRADerivations.Algebra.PolynomialWords.PowerGridFubini
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullVectorGridEstimate
 
 /-! Natural representatives for the coefficient table and the lifted vector coordinates. -/
 
@@ -9,14 +10,20 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.VectorGrid
 
 open_ipra
+export LeanProofs.IPRA.Algebra.PolynomialWords.PowerGrid
+  (kernel evaluated kernel_at evaluated_at column_term row_term evaluate_columns)
+alias read_row := LeanProofs.IPRA.Fubini.row_pt
+alias read_column := LeanProofs.IPRA.Fubini.col_pt
+
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open HeckeColengthResidueSums (weightedVector weighted_vector_at weightedCoordinate coordinateBody
-  coordinate_body_at scalarVector scalar_vector_at)
-open VectorJet (residue subst_residue fixedColumn fixed_column_at weights weights_at combine)
+open VectorJet (residue subst_residue)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+theorem power_term_at (f : PTm 2) (i x z : PTm n) :
+    Γ ⊢[PRAAx] inst2 (monomial f) i (pairT z x) ≐ inst2 f i x * pw z i :=
+  LeanProofs.IPRA.Algebra.PolynomialWords.PowerGrid.monomial_value f x z i
 
 def naturalTable (p k : PTm 1) (A : PTm 3) : PTm 3 :=
   residue (pw (inst1 p (var 2)) (inst1 k (var 2))) A
