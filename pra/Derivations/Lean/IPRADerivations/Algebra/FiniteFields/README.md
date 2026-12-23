@@ -67,6 +67,10 @@ on the source side and of its field transpose on the target side.
 [Apply the triangular row](Words/FieldIncidenceAction.lean) to
 the resulting vector sums using a single input and right factor.
 
+[Extend a selected image representative to a basis](Words/CompanionFrameCompletion.lean)
+for transposed companion blocks. The basis and inverse intertwine the
+ordinary and transposed actions in opposite directions.
+
 See the [module catalog](MODULES.md) for individual theorems.
 
 ## Quadratic fields

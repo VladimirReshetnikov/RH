@@ -61,6 +61,7 @@ Back to the [proof guide](README.md).
 | [`FieldTransposeIncidence`](Words/FieldTransposeIncidence.lean) | For any field matrix and dimension, `fieldRectangle_transpose_count` equates the number of invariant images killed by the expansion of the field transpose with the count for the transpose of the expansion. |
 | [`FieldIncidenceSum`](Words/FieldIncidenceSum.lean) | For an intertwiner `Y`, `incidence_sum` sums a weighted vector over ambient images with `YX = 0`. Theorems `source_incidence` and `target_incidence` give the two weighted counts by expanding a field matrix and its field transpose separately. |
 | [`FieldIncidenceAction`](Words/FieldIncidenceAction.lean) | At any positive modulus, `incidence_action` expresses the cleared source incidence sum as an integral triangular combination of target incidence sums. The same input vector and right factor are used throughout the row. |
+| [`CompanionFrameCompletion`](Words/CompanionFrameCompletion.lean) | For a valid field presentation, `companion_frame_grow` extends a frame up to the dimension of the intertwiner space. Theorem `dual_representative_completion` completes each selected image representative for the transposed companion blocks to a basis. |
 
 ## Orbits
 

@@ -1,6 +1,6 @@
 # `Algebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 190 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 191 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -39,6 +39,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`Algebra/FiniteFields/Words/FieldTransposeIncidence`](FiniteFields/Words/FieldTransposeIncidence.lean) | Finite fields | For any field matrix and dimension, `fieldRectangle_transpose_count` equates the number of invariant images killed by the expansion of the field transpose with the count for the transpose of the expansion. |
 | [`Algebra/FiniteFields/Words/FieldIncidenceSum`](FiniteFields/Words/FieldIncidenceSum.lean) | Finite fields | For an intertwiner `Y`, `incidence_sum` sums a weighted vector over ambient images with `YX = 0`. Theorems `source_incidence` and `target_incidence` give the two weighted counts by expanding a field matrix and its field transpose separately. |
 | [`Algebra/FiniteFields/Words/FieldIncidenceAction`](FiniteFields/Words/FieldIncidenceAction.lean) | Finite fields | At any positive modulus, `incidence_action` expresses the cleared source incidence sum as an integral triangular combination of target incidence sums. The same input vector and right factor are used throughout the row. |
+| [`Algebra/FiniteFields/Words/CompanionFrameCompletion`](FiniteFields/Words/CompanionFrameCompletion.lean) | Finite fields | For a valid field presentation, `companion_frame_grow` extends a frame up to the dimension of the intertwiner space. Theorem `dual_representative_completion` completes each selected image representative for the transposed companion blocks to a basis. |
 | [`Algebra/FiniteAlgebra/ResidueScalarIteration`](FiniteAlgebra/ResidueScalarIteration.lean) | Residue vectors | For a fixed right factor, `residue_iter_add` adds iteration lengths for any multiplication table. For `M ≥ 1` and `j ≤ i`, `residue_iter_scale_split` moves a scale at step `j` to the end of `i` steps. |
 | [`Algebra/FiniteAlgebra/SignedResidueSum`](FiniteAlgebra/SignedResidueSum.lean) | Residue vectors | For `M ≥ 1`, `signed_scalar_vector` gives the same vector for equal signed values. If every term acts on one fixed vector, `signed_residue_sum` replaces the vector sum by the action of the signed sum. |
 | [`Algebra/FiniteAlgebra/ResidueFilteredSum`](FiniteAlgebra/ResidueFilteredSum.lean) | Residue vectors | For `M ≥ 1`, `sum_hits` sums a fixed vector once per nonzero test result. With weight `a`, `sum_hits_weighted` scales the vector by `a` times the number of hits. |

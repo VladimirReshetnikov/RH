@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **2,133 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
+This directory contains **2,134 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
 
 ## Main themes
 
@@ -102,6 +102,9 @@ expand a field matrix and its field transpose separately. Test each
 representative against the corresponding expansion. The
 [weighted vector sums satisfy the triangular identity](FiniteFields/Words/FieldIncidenceAction.lean).
 
+[Complete a prescribed companion frame](FiniteFields/Words/CompanionFrameCompletion.lean)
+by choosing a new block outside its image at each step.
+
 ## Catalog
 
-- [`MODULES.md`](MODULES.md) — 190-module catalog linking each Lean file to its source packet and proved theorems.
+- [`MODULES.md`](MODULES.md) — 191-module catalog linking each Lean file to its source packet and proved theorems.

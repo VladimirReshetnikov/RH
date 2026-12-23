@@ -3538,6 +3538,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Algebra/FiniteAlgebra/ResidueFilteredSum`](Lean/IPRADerivations/Algebra/FiniteAlgebra/ResidueFilteredSum.lean) | For `M ≥ 1`, `sum_hits` sums a fixed vector once per nonzero test result. With weight `a`, `sum_hits_weighted` scales the vector by `a` times the number of hits. |
 | [`Algebra/FiniteFields/Words/FieldIncidenceSum`](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldIncidenceSum.lean) | For an intertwiner `Y`, `incidence_sum` sums a weighted vector over ambient images with `YX = 0`. Theorems `source_incidence` and `target_incidence` give the two weighted counts by expanding a field matrix and its field transpose separately. |
 | [`Algebra/FiniteFields/Words/FieldIncidenceAction`](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldIncidenceAction.lean) | At any positive modulus, `incidence_action` expresses the cleared source incidence sum as an integral triangular combination of target incidence sums. The same input vector and right factor are used throughout the row. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameGrowth`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameGrowth.lean) | At each step `grow_succ` appends the first available intertwiner outside the current image when one exists. Theorem `grow_first` recovers the original frame by selecting its initial columns. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameCompletion`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameCompletion.lean) | If the extended matrix is a full invariant frame, `completion_spec` gives a change of basis and an inverse intertwining the two actions in reverse. The inverse sends the prescribed frame to the initial columns of the identity. |
+| [`Algebra/FiniteFields/Words/CompanionFrameCompletion`](Lean/IPRADerivations/Algebra/FiniteFields/Words/CompanionFrameCompletion.lean) | For a valid field presentation, `companion_frame_grow` extends a frame up to the dimension of the intertwiner space. Theorem `dual_representative_completion` completes each selected image representative for the transposed companion blocks to a basis. |
 | [`GRH/Completion/TerminalNullChoicePrices`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoicePrices.lean) | Encode one pairing and h coordinate tests as a price list and compute its weight. |
 | [`GRH/Completion/TerminalNullChoiceTotal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceTotal.lean) | Show the scaled price blocks total the required deduction, including the unramified price case. |
 | [`GRH/Completion/TerminalNullChoiceCover`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceCover.lean) | Force a strict pairing or coordinate test on any underpaid edge once exempt edges have their ordinary charge. |
@@ -12934,6 +12937,28 @@ The formula retains the factor `p^μ` even when it vanishes modulo
 `M`. The interpretation of the incidence tests as local translates
 and the identification of the right factor with the character
 remain separate obligations.
+
+#### Completing a prescribed invariant frame
+
+Fix a field of size `q = p^d` and an ambient action with `q^s`
+intertwiners from one companion block. A split invariant frame of
+`k < s` blocks leaves `q^s − q^k > 0` possible next blocks.
+[Select the first one](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameGrowth.lean) and store only the new
+columns in the recursion. [Iterating the choice](Lean/IPRADerivations/Algebra/FiniteFields/Words/CompanionFrameCompletion.lean)
+extends the frame to `s` blocks.
+
+For the action `T` of `s` transposed companion blocks, take any
+representative `X` of an image in the ambient list. Its width gives
+`k ≤ s`. Write `C` for `s` ordinary companion blocks and `E` for
+the first `dk` columns of the identity of size `ds`. The resulting
+[basis and inverse](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameCompletion.lean) satisfy
+
+```
+T L = L C,    C R = R T,    L E = X,    R X = E,    R L = L R = I.
+```
+
+These identities hold in prime coordinates, including at `k = 0`
+and `k = s`. Lifting the basis to the local ring is a separate step.
 
 #### One coordinate at one precision
 
