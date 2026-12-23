@@ -1,6 +1,6 @@
 # `Algebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 203 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 204 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -196,6 +196,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`Algebra/FiniteSeries/ActiveGapCount`](FiniteSeries/ActiveGapCount.lean) | Gap progressions | `active_count_cut` counts the exponents `1+u i` with `i < r` and `p^(1+u i) < N`. At most `min(r,T)` qualify if `p ≥ 1` and `N ≤ p^(1+uT)`. |
 | [`Algebra/FiniteSeries/GeometricQuotientSum`](FiniteSeries/GeometricQuotientSum.lean) | Geometric sums | Bound a sum of multiples of integer quotients on a geometric progression. `sum_le_of_skipped` uses vanishing at small denominators to improve the bound. |
 | [`Algebra/FiniteSeries/GeometricQuotientZero`](FiniteSeries/GeometricQuotientZero.lean) | Geometric sums | If a positive multiple of a finite natural sum vanishes, `skipped_of_scaled_zero` gives the vanishing condition at every cutoff. |
+| [`Algebra/FiniteSeries/GeometricQuotientRate`](FiniteSeries/GeometricQuotientRate.lean) | Geometric sums | For `V ≤ W`, `skipped_mono` transfers vanishing on the prefix `V yᵢ < L` to the prefix `W yᵢ < L`. |
 | [`Algebra/FiniteSeries/NegativePowerLabels`](FiniteSeries/NegativePowerLabels.lean) | Reduced residues | `forward_label_of_opposite` reads the label at the forward index using any representative `b` with `D ∣ p^e+b` for `p` coprime to `D`. |
 | [`Algebra/FiniteSeries/NegativePowerExchange`](FiniteSeries/NegativePowerExchange.lean) | Reduced residues | `odd_gap_exchange` proves the same exchange along a whole progression of odd exponents. `opposite_first` reads the opposite code from the first row of a nonempty progression. |
 | [`Algebra/FiniteSeries/TowerFourSiteNetwork`](FiniteSeries/TowerFourSiteNetwork.lean) | Finite series | `four_site_target_valuations` uses precision and clearing exponent eight at `p = 3`. The four routed targets have valuation `−1` and the other 31 satisfy a lower bound of zero. |

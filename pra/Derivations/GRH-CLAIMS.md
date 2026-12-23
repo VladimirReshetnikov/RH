@@ -3443,6 +3443,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Foundations/PowerCutoff`](Lean/IPRADerivations/Foundations/PowerCutoff.lean) | For `p ≥ 2` and positive stride `s`, `covers` proves that `p^(1+sT)` reaches `N` at `T = ⌊(N ∸ 1)/p⌋`. For positive `N`, `prefix_lt` gives `p min(r,T) < N`. |
 | [`Algebra/FiniteSeries/GeometricQuotientSum`](Lean/IPRADerivations/Algebra/FiniteSeries/GeometricQuotientSum.lean) | Bound a sum of multiples of integer quotients on a geometric progression. `sum_le_of_skipped` uses vanishing at small denominators to improve the bound. |
 | [`Algebra/FiniteSeries/GeometricQuotientZero`](Lean/IPRADerivations/Algebra/FiniteSeries/GeometricQuotientZero.lean) | If a positive multiple of a finite natural sum vanishes, `skipped_of_scaled_zero` gives the vanishing condition at every cutoff. |
+| [`Algebra/FiniteSeries/GeometricQuotientRate`](Lean/IPRADerivations/Algebra/FiniteSeries/GeometricQuotientRate.lean) | For `V ≤ W`, `skipped_mono` transfers vanishing on the prefix `V yᵢ < L` to the prefix `W yᵢ < L`. |
 | [`AnalyticNumberTheory/ModularArithmetic/ClassOneMarks`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/ClassOneMarks.lean) | Partition units in class one by the nonzero entries of a table. `marked_mono` compares marked counts when one table covers the marks of another on this class. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Factorization/ExponentialScaleBounds`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Factorization/ExponentialScaleBounds.lean) | Under the exponential scale equations and `I ≤ D`, `rate_bounds` gives `p(C−1) = I+1` and `2(I+1) ≤ 3D`. |
 | [`GRH/Completion/TerminalNullCollisionScale`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCollisionScale.lean) | For a valid stage with `q ≥ 1` and `q ∣ D`, `scaled_charge` bounds the collision sum from vanishing of the columns at powers `y` with `V y < p L`. |
@@ -3466,6 +3467,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullOrderCoverage`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullOrderCoverage.lean) | `covered_of_order` proves early coverage at scale one for any marks on a valid inert stage passing the order test. |
 | [`GRH/Completion/TerminalNullPrimeStageShortHit`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageShortHit.lean) | At an inert short hit `e = 2i+1`, `short_hit` bounds `e` by the first exponent covering `L` and gives a valid marked stage with coverage at rate zero, exchange and aligned row selections at the original depth. |
 | [`GRH/Completion/TerminalNullInertCoverage`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullInertCoverage.lean) | The lift count divides the computed conductor. Theorem `inert_rates` gives a common choice for every lift before any row selection. For a valid inert stage with `q ∣ D` and `L = 2^k ∣ D`, `inert_row_cases` gives full or unit coverage on the original table, or a short hit with the chosen orbit table and the unit loss multiplier. |
+| [`GRH/Completion/TerminalNullPrimeStagePaidCoverage`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStagePaidCoverage.lean) | Use `covered_at_rate` to raise any covered rate. At a valid inert stage, the full multiplier or the order test gives `inert_paid_coverage` at the source multiplier. |
+| [`GRH/Completion/TerminalNullPrimeStageSourceThreshold`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageSourceThreshold.lean) | For the original loss, `cleared_stage_loss` uses the totient of the conductor. With the common bounds and the exact filling, `stage_thresholds` gives the threshold less the collision credit, and the full threshold under early coverage. |
+| [`GRH/Completion/TerminalNullPrimeStageSourceFloor`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageSourceFloor.lean) | In a generated model with a fitting word and the theta comparison, `zero_mark_floors` transfers both bounds to the valuation of every nonzero changed entry of the unmarked source. |
+| [`GRH/Completion/TerminalNullCofinalEarlyThreshold`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalEarlyThreshold.lean) | For a common filling at the principal cutoff, `cofinal_zero_thresholds` gives the full threshold on the ramified branch. On the inert branch the bound uses a credit unless the full multiplier or the order test suffices. |
 | [`Foundations/LeastExponent`](Lean/IPRADerivations/Foundations/LeastExponent.lean) | `least_exponent_found` computes the least covering exponent for a base at least two. `digit_count_cover` applies it to the successor to count digits, assigning zero digits to zero. |
 | [`Foundations/WeightedExponent`](Lean/IPRADerivations/Foundations/WeightedExponent.lean) | `weighted_exponent` bounds a weighted multiple of the least exponent by using the cube bound for small bases and a separate multiplicity bound for large bases. |
 | [`Foundations/ShortExponent`](Lean/IPRADerivations/Foundations/ShortExponent.lean) | `short_exponent_le` compares an exponent below the power threshold with the first covering exponent. `short_large` forces the exponent to be zero when the base already reaches the threshold. |
@@ -12631,6 +12636,22 @@ powers for `e` steps. This [marked stage](Lean/IPRADerivations/AnalyticNumberThe
 at rate zero and exchanges its codes with the opposite table at
 every original gap. Identifying the lists used by the actual operator
 and checking the filling identities remain separate.
+
+For the empty mark table put `k = primeThreshold(p)` and
+`w = ⌊2φ(D)xb/p⌋`. Give both branches the same column table with
+the prescribed bounds and counts. The [original loss](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageSourceThreshold.lean)
+gives `k − w ≤ lower(c,0)` at the resulting slot cost `c`. Coverage
+at the loss multiplier strengthens this to `k ≤ lower(c,0)`.
+
+[Raising the rate](Lean/IPRADerivations/Algebra/FiniteSeries/GeometricQuotientRate.lean) shortens the prefix that must vanish.
+Thus rate zero suffices at the twist prime. At an inert prime,
+[the full multiplier or the order test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStagePaidCoverage.lean) suffices for
+the stronger bound. The [cofinal estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalEarlyThreshold.lean) keeps
+the weaker bound even at a short hit with unit multiplier.
+
+In a generated model the [changed entry](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageSourceFloor.lean) of a fitting
+word has the corresponding valuation bound if nonzero. This still
+requires the theta comparison for that network.
 
 For inert stages with the restricted marks, [`support_price`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageSupport.lean)
 uses the first two size bounds and the short-power hypotheses above.

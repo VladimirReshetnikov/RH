@@ -378,6 +378,9 @@ For `yᵢ = p^(1+si)` with `p ≥ 1` and `p^s ≥ t+1`, suppose
 `t L Σ_{i<r} aᵢ ≤ (t+1) B V F`. A [vanishing positive multiple](GeometricQuotientZero.lean)
 of the sum implies the vanishing condition for any `L,V`.
 
+If `V ≤ W`, [raise the rate](GeometricQuotientRate.lean) to `W`
+without checking any new vanishing conditions.
+
 For a unit `p` modulo `D ≥ 1` and a table invariant under `p²`,
 [`odd_gap_exchange`](NegativePowerExchange.lean) exchanges the table
 with its pullback by `−p` along every gap `1,3,…,2r−1`. When `r ≥ 1`,

@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,796 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,800 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -693,6 +693,14 @@ original table for full or unit coverage. At a short odd hit,
 [replace the marks](TerminalNullPrimeStageShortHit.lean) to obtain
 rate zero. The hit exponent fixes the support, and the original
 stage depth fixes the routes.
+
+The [source thresholds](TerminalNullPrimeStageSourceThreshold.lean)
+use the same filling and slot cost for both branches. Check
+[coverage at the source multiplier](TerminalNullPrimeStagePaidCoverage.lean)
+to remove the collision credit. At the [principal cutoff](TerminalNullCofinalEarlyThreshold.lean)
+this works at the twist prime and at inert primes with the full multiplier
+or a successful order test. With a fitting word and the theta comparison,
+[pass to the changed entry](TerminalNullPrimeStageSourceFloor.lean).
 
 Use [`threshold_le`](TerminalNullPrimeStageThreshold.lean) with early
 coverage and a signed price bound. The [uniform estimate](TerminalNullPrimeStageSize.lean)
