@@ -3564,6 +3564,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullCofinalFixedStage`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalFixedStage.lean) | With bounded columns and exact counts, `fixed_stage` gives the full threshold at the chosen cutoff for the unmarked row at the twist and ordinary rates and for the marked row at the fixed short hit. Both inert cases retain the auxiliary bound with credit. |
 | [`GRH/Completion/TerminalNullCofinalRowReading`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalRowReading.lean) | `factor` reads the row at the trace cutoff. Given the active prime data, route conditions and a reading at a lift, `factor_floor` uses the same cutoff to prove the full threshold for a main factor or the threshold less the collision credit for an auxiliary factor. |
 | [`GRH/Completion/TerminalNullCofinalExtension`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalExtension.lean) | For active data and an applicable route, `extension_guards` gives an odd prime and twist, an even extension degree for the conductor and the route conditions. Away from the twist it excludes roots of `X² + twist` modulo `p`. Theorem `auxiliary_marked_degree` identifies the two degrees at a short hit. |
+| [`GRH/Completion/TerminalNullCofinalSelectedStage`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalSelectedStage.lean) | For active data, an applicable route and a lift with bounded columns and exact counts, `selected_valid` gives validity at the trace cutoff. With these table bounds and counts, `factor_of_selected` turns a reading of the selected row into a factor. |
+| [`GRH/Completion/TerminalNullCofinalFrameReading`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalFrameReading.lean) | For an applicable route at an active prime, `factor_of_frame` constructs a factor reading from the filling and word conditions, two units, the Fourier coefficient tests and the rational identity for the corrected entry. |
 | [`GRH/Completion/TerminalNullCofinalLiftProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalLiftProduct.lean) | In a generated model, `choose` selects the main case once per active prime. Given a product representation with a p-integral base coefficient and the required factor readings, `weighted` accounts for all lifts, including the extra prime power on auxiliary summands. |
 | [`GRH/Completion/TerminalNullCofinalLiftExpansion`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalLiftExpansion.lean) | Given a normalized finite sum of such products, `expansion_integral` proves integrality of a well-formed entry. Theorem `matrix_expansion` reduces the lift expansion to those representations for selected columns and integrality of the other columns. |
 | [`GRH/Completion/TerminalNullPrimeStageMarkedFloor`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageMarkedFloor.lean) | The identity `orbit_correction` factors the correction into a diagonal ratio and the product over orbit addresses. In a generated model, `marked_floor` gives the valuation bound for a nonzero corrected entry of a fitting word under the theta comparison. |
@@ -14177,6 +14179,39 @@ For active data and an applicable [route](Lean/IPRADerivations/AnalyticNumberThe
 The [quadratic has no root](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageInert.lean) on the three routes away
 from the twist. The ramified route supplies the divisibility tests
 at `16`. The curve and coefficient tests remain separate.
+
+#### Selecting the stage and the correction
+
+At lift `j` the [selected stage](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalSelectedStage.lean) uses the short orbit
+marks only on the marked route. Every other route uses zero marks.
+The rank and counts agree across the four choices. For active data,
+an applicable route and `j < L`, bounded columns and exact counts
+let the [fixed lift estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalFixedStage.lean) establish validity at
+[the trace cutoff](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageAtTrace.lean).
+
+Given those column bounds and counts, `factor_of_selected` turns a
+reading on that network into a [factor](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalRowReading.lean). The marked
+route multiplies the entry by the orbit correction with index
+`⌊ord_q(−p)/2⌋` for the source modulus `q`. The other routes leave
+the entry unchanged.
+
+#### A factor reading from the Fourier tests
+
+In a generated model fix active data, an applicable route and a
+lift `j < L`. Use the [extension degree](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalExtension.lean) of the
+route and the [selected stage](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalSelectedStage.lean) at the trace
+cutoff. With `p ∤ v` and `p ∤ k`, [`factor_of_frame`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalFrameReading.lean)
+uses the [comparison on the filling network](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageFrame.lean) to
+supply the theta comparison in a [factor reading](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalRowReading.lean).
+
+The remaining inputs include a bounded filling with exact counts,
+an in-range fitting word `n` and a rational identity identifying `y`
+with the changed entry at `n` after the route correction. For each
+degree-`d` word `i`, prove `p`-integrality of `p^(d + ⌊d/D⌋) F(i)`,
+where `d` is the trace degree and `D` the branch denominator.
+Positive degree also requires `frameCurve` and `frameTop` at the
+same network and lift. This constructs one factor reading. A finite
+sum representation of the entry remains a separate step.
 
 #### Counting marked sites by orbit
 

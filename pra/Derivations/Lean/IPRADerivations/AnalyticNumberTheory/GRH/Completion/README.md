@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,810 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,812 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -713,6 +713,21 @@ The auxiliary and marked degrees agree at a short hit. At the twist,
 the [progression modulo sixteen](TerminalNullRamifiedCollision.lean)
 justifies using the opposite order. The other routes also supply
 rootlessness of the twist quadratic.
+
+## Selecting a stage for a lift
+
+[Select the stage and correction](TerminalNullCofinalSelectedStage.lean)
+by route. Given the active data, route and lift conditions, bounded
+columns and exact counts give validity at the trace cutoff. Only
+the marked route uses the orbit correction.
+
+## Reading one factor from the Fourier tests
+
+[Construct the factor reading](TerminalNullCofinalFrameReading.lean)
+using the selected stage and the extension degree for the route.
+The filling, fitting word, units, coefficient estimates and identity
+for the corrected entry remain inputs. In positive degree include
+the curve and top coefficient tests.
 
 ## Column counts and directed fees
 
