@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **2,117 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
+This directory contains **2,119 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
 
 ## Main themes
 
@@ -58,6 +58,12 @@ For `WY = YU` with a full companion count for `U`, a field
 presentation of degree `f` gives [prime nullity `f b`](FiniteFields/Words/CompanionKernelDimension.lean)
 for a kernel of extension dimension `b`.
 
+With `f h` excess rows and a full count for the transposed target
+action as well, [the two kernels](FiniteFields/Words/CompanionKernelImages.lean)
+give Gaussian image counts in dimensions `b` and `b+h`.
+[Transposed companion blocks](FiniteFields/Words/CompanionKernelPair.lean)
+supply both full counts.
+
 ## Catalog
 
-- [`MODULES.md`](MODULES.md) — 174-module catalog linking each Lean file to its source packet and proved theorems.
+- [`MODULES.md`](MODULES.md) — 176-module catalog linking each Lean file to its source packet and proved theorems.

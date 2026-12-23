@@ -3513,6 +3513,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCompanionRestriction`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCompanionRestriction.lean) | Over a prime field, suppose `LV = I` and `UV = VS` on a frame of width `k`. If a companion block of positive size admits `p^l` maps to `U` on `l` coordinates, `companion_restrict` gives `p^k` maps to `S`. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKernelRestriction`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKernelRestriction.lean) | Given `WY = YU`, `kernelAction_spec` restricts `U` to a basis of the kernel of `Y`. Theorem `kernelAction_full` transfers a full companion count to this action. |
 | [`Algebra/FiniteFields/Words/CompanionKernelDimension`](Lean/IPRADerivations/Algebra/FiniteFields/Words/CompanionKernelDimension.lean) | For `q = p^f` and `WY = YU` with full companion count for `U`, `kernel_count` gives `q^b` vectors in the kernel. Then `kernel_dimension` gives prime nullity `f b`. |
+| [`Algebra/FiniteFields/Words/CompanionKernelImages`](Lean/IPRADerivations/Algebra/FiniteFields/Words/CompanionKernelImages.lean) | For `WY = YU` with `f h` excess rows and full companion counts for `U` and `Wᵀ`, `kernel_image_pair` counts distinct images of frames from `j` companion blocks in the two kernels as `[b choose j]_q` and `[b+h choose j]_q`. |
+| [`Algebra/FiniteFields/Words/CompanionKernelPair`](Lean/IPRADerivations/Algebra/FiniteFields/Words/CompanionKernelPair.lean) | For a rectangle intertwining sums of transposed companion blocks, `standard_kernel_image_pair` supplies both Gaussian image counts. The transpose uses the original companion blocks. |
 | [`GRH/Completion/TerminalNullChoicePrices`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoicePrices.lean) | Encode one pairing and h coordinate tests as a price list and compute its weight. |
 | [`GRH/Completion/TerminalNullChoiceTotal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceTotal.lean) | Show the scaled price blocks total the required deduction, including the unramified price case. |
 | [`GRH/Completion/TerminalNullChoiceCover`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceCover.lean) | Force a strict pairing or coordinate test on any underpaid edge once exempt edges have their ordinary charge. |
@@ -12709,6 +12711,20 @@ for `l` columns of `Y`, the count for `S` is `p^k` for nullity `k`.
 Set `q = p^f`. The same count is `q^b` for the [extension dimension](Lean/IPRADerivations/Algebra/FiniteFields/Words/CompanionKernelDimension.lean)
 `b` of this kernel. Thus the kernel contains `q^b` vectors and
 `k = f b`, also for the zero kernel.
+
+#### Counting images in the two kernels of a rectangle
+
+Let `Y` have `l` columns and `m = l + f h` rows, with `WY = YU`.
+For a valid presentation of size `q = p^f`, suppose there are
+`p^l` maps from its companion `C` to `U` and `p^m` to `Wᵀ`.
+If `ker Y` has extension dimension `b`, then `ker Yᵀ` has dimension
+`b+h`. The [numbers of distinct images](Lean/IPRADerivations/Algebra/FiniteFields/Words/CompanionKernelImages.lean) of intertwining
+frames from `j` copies of `C` are `[b choose j]_q` and `[b+h choose j]_q`
+respectively, including zero when the dimension is too small.
+
+For `U` and `W` made of `n` and `n+h` [copies of `Cᵀ`](Lean/IPRADerivations/Algebra/FiniteFields/Words/CompanionKernelPair.lean),
+both map counts follow from the field presentation. The action on
+the domain of `Yᵀ` uses copies of `C`.
 
 #### One coordinate at one precision
 

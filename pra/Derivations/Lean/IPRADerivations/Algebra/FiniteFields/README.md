@@ -24,6 +24,12 @@ For `WY = YU`, assume `p^l` maps from the companion to `U` on `l`
 coordinates. [Count the kernel vectors](Words/CompanionKernelDimension.lean)
 as `q^b` for `q = p^f` and recover the prime nullity `f b`.
 
+For `f h` excess rows and a full count for `Wᵀ`, [count images](Words/CompanionKernelImages.lean)
+from `j` companion copies in `ker Y` and `ker Yᵀ` by the Gaussian
+coefficients with upper indices `b` and `b+h`.
+[Specialize to transposed companion blocks](Words/CompanionKernelPair.lean)
+for `U` and `W`.
+
 See the [module catalog](MODULES.md) for individual theorems.
 
 ## Quadratic fields
