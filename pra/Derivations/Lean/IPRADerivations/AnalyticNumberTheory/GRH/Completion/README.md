@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,777 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,780 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -717,6 +717,16 @@ under `−p` gives [alignment on supported rows](TerminalNullSiteSupportedRows.l
 under the dyadic and power conditions.
 
 See [the hypotheses and estimate](../../../../../GRH-CLAIMS.md#summing-the-sparse-charges-over-a-filling).
+
+## Normalizing one entry of the changed row
+
+For a nonzero changed entry, [bound its filling charge](TerminalNullPrimeStageFillingCost.lean)
+by two row totals and the residual. The [diagonal estimate](TerminalNullPrimeStageDiagonal.lean)
+separates the singleton term. [`normalized_product`](TerminalNullPrimeStageNormalized.lean)
+uses a ratio of prime powers to remove these contributions from
+the valuation bound, assuming the theta comparison.
+
+See [the hypotheses and estimate](../../../../../GRH-CLAIMS.md#normalizing-one-entry-of-the-changed-row).
 
 ## Module groups (by filename prefix)
 

@@ -3566,6 +3566,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullSiteHistogramCharge`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSiteHistogramCharge.lean) | `selector_charge` proves the signed charge bound for the canonical histogram filling. The initial segment of labels in each column supplies distinctness. |
 | [`GRH/Completion/TerminalNullSiteLiveUsable`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSiteLiveUsable.lean) | `usable_of_live` combines the original table bounds with one surviving word to give usable columns at every site for any marks. |
 | [`GRH/Completion/TerminalNullSiteSupportedRows`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSiteSupportedRows.lean) | Given codes invariant under `−p`, the dyadic divisibility conditions and a power reaching `−1`, `supported_routes` gives coverage of the dyadic marks, exchange along odd gaps and aligned row selections. |
+| [`GRH/Completion/TerminalNullPrimeStageFillingCost`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageFillingCost.lean) | `charge_of_nonzero` bounds the recorded filling cost from a nonzero changed entry, exact counts and aligned selections along the permutations. |
+| [`GRH/Completion/TerminalNullPrimeStageDiagonal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageDiagonal.lean) | `adjusted_cost` compares a proposed multiplier valuation with the row difference, singleton charge and additional costs. The remaining bound uses the supported count and the allowed slack. |
+| [`GRH/Completion/TerminalNullPrimeStageNormalized`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageNormalized.lean) | With the theta comparison and a fitting word, `normalized_product` bounds the valuation after multiplying the changed entry by an explicit ratio of prime powers. |
 | [`GRH/Completion/TerminalNullChoicePrices`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoicePrices.lean) | Encode one pairing and h coordinate tests as a price list and compute its weight. |
 | [`GRH/Completion/TerminalNullChoiceTotal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceTotal.lean) | Show the scaled price blocks total the required deduction, including the unramified price case. |
 | [`GRH/Completion/TerminalNullChoiceCover`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceCover.lean) | Force a strict pairing or coordinate test on any underpaid edge once exempt edges have their ordinary charge. |
@@ -13124,6 +13127,38 @@ Start with a table of selection codes invariant under `−p` with
 [`supported_routes`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSiteSupportedRows.lean) gives coverage of the dyadic
 marks in class one, exchange with the opposite table along the odd
 gaps and the required alignment.
+
+#### Normalizing one entry of the changed row
+
+Use the rank as the width of the filling table. Assume the column
+bounds, the exact stage histogram and aligned selections with
+`kₛ ≤ r`. For a nonzero changed entry at a word in range, the
+[recorded cost](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageFillingCost.lean) satisfies
+
+```
+fillingCost ≤ Δ + tailTotal,     Δ = R(U) − R(M),
+```
+
+where the permutations exchange the two tables `M,U`. Take a valid
+stage with `q > 2`, a list in class `−1` and a supported mark table
+`M` at an odd exponent `e` with `q ∣ p^e+1`. Write the residual as
+`S + E`, where `S = x b C₁` and `E = r (offWeight + columnOffset) C`.
+Here `C₁` counts the marks in class one and `C` counts all marks.
+If `Δ + S + cost ≤ W + other`, the [adjusted cost](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageDiagonal.lean)
+satisfies `fillingCost + cost − W ≤ E + other`.
+
+In a generated model, fix a fitting word `i` and assume the theta
+comparison for the actual coefficient function. For a denominator
+loss `u`, the [normalization](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageNormalized.lean) uses
+
+```
+correction = p^(R(U)+S) / p^(R(M)+u).
+```
+
+The product of this ratio with entry `i` of the changed row has
+valuation at least `lower(slotCost+u,E)` whenever nonzero. The
+operator argument still has to realize this multiplier on the same
+filling.
 
 #### One coordinate at one precision
 
