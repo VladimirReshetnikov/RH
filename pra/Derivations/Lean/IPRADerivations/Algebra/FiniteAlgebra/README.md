@@ -62,6 +62,10 @@ See the [module catalog](MODULES.md) for the derivations and their source packet
 at a common working width. The relation and inputs may be specified
 as words of their respective coefficient moduli.
 
+[Identify the packed relation with the lifted coefficient word](Monic/MonicLiftAgreement.lean)
+at any positive target modulus. For the selected word this gives the prescribed
+monic relation at prime-power precision.
+
 [MonicWordProjection](Monic/MonicWordProjection.lean) proves that packed multiplication commutes with reduction modulo (p, X^I) when the defining relation vanishes there.
 
 [Build the multiplication tensor](Monic/MonicTensor.lean) from a monic relation.

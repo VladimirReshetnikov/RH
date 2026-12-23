@@ -3427,6 +3427,10 @@ import IPRADerivations.Algebra.PolynomialWords.FactorCount
 import IPRADerivations.Algebra.PolynomialWords.PrimePolynomialInverse
 import IPRADerivations.Algebra.PolynomialWords.IrreducibleCertificate
 import IPRADerivations.Algebra.PolynomialWords.IrreducibleSearch
+import IPRADerivations.Algebra.PolynomialWords.MonicWordLift
+import IPRADerivations.Algebra.FiniteAlgebra.Monic.MonicLiftAgreement
+import IPRADerivations.Algebra.FiniteSeries.TowerMonicLift
+import IPRADerivations.Algebra.FiniteSeries.TowerMonicRoot
 import IPRADerivations.Algebra.PolynomialWords.RootCount
 import IPRADerivations.Algebra.PolynomialWords.FirstLayerRead
 import IPRADerivations.Algebra.PolynomialWords.MonicPower

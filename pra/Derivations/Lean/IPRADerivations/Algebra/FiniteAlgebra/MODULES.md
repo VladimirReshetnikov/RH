@@ -56,6 +56,7 @@ Back to [finite algebras](README.md).
 | [`EvenVector`](Monic/EvenVector.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Select even coordinates, preserve addition and scalar multiplication and evaluate both parities of basis vectors. |
 | [`DivisionReduction`](Monic/DivisionReduction.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Reduce a monic relation and carry agreement through the bounded long-division loop. |
 | [`MonicWordAgreement`](Monic/MonicWordAgreement.lean) | Monic quotients | Repacking coefficients at a larger radix preserves them after reduction. Theorem `reduced_product_agreement` compares reduced products at a common working width when one coefficient modulus divides the other. |
+| [`MonicLiftAgreement`](Monic/MonicLiftAgreement.lean) | Monic quotients | For positive target base q, `residue_relation_eq_lift` identifies the packed residue relation with the repacked coefficient word. Theorem `residue_relation_eq_prescribed` specializes to the selected word at modulus p^k. |
 | [`ProductReduction`](Monic/ProductReduction.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Reduce every coefficient of a packed product in a monic quotient at full width. |
 
 ## Residue vectors

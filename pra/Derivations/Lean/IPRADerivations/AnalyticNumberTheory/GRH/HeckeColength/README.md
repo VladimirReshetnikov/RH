@@ -11,6 +11,11 @@ The [cofactor inverse](../../ModularArithmetic/CofactorInverse.lean),
 [interpretation in the standard model](../../ModularArithmetic/ScalarQuotientReading.lean)
 work at any prime-power precision.
 
+For the [selected determinant](LocalArithmetic/HeckeColengthMonicWordLift.lean),
+use the [monic coefficient lift](../../../Algebra/PolynomialWords/MonicWordLift.lean)
+at the tensor precision. The [tower root construction](../../../Algebra/FiniteSeries/TowerMonicRoot.lean)
+uses the same repacked relation.
+
 ## Subdirectories
 
 | Subdirectory | Lean files | Focus |

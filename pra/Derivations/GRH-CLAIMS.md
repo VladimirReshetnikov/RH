@@ -2467,8 +2467,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Algebra/PolynomialWords/MonicWordReading`](Lean/IPRADerivations/Algebra/PolynomialWords/MonicWordReading.lean) | Identifies a word with a leading one as a monic polynomial over the residue ring. |
 | [`Algebra/PolynomialWords/MonicDivisibilityReading`](Lean/IPRADerivations/Algebra/PolynomialWords/MonicDivisibilityReading.lean) | Relates the packed divisor test and its quotient word to factorization into monic polynomials over the same prime field. |
 | [`GRH/HeckeColength/LocalArithmetic/HeckeColengthIrreducibleTestReading`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/LocalArithmetic/HeckeColengthIrreducibleTestReading.lean) | Unfolds the literal packet test to all canonical bounded proper-degree divisibility queries. |
-| [`GRH/HeckeColength/LocalArithmetic/HeckeColengthMonicWordLift`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/LocalArithmetic/HeckeColengthMonicWordLift.lean) | Lifts the least passing coefficient word to the prescribed prime power and supplies it directly to the original tensor and determinant. |
+| [`GRH/HeckeColength/LocalArithmetic/HeckeColengthMonicWordLift`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/LocalArithmetic/HeckeColengthMonicWordLift.lean) | The wrapper `selectedRawDeterminantFromPrime` uses the prescribed monic word and the multiplication tensor at the same prime-power precision. The coefficient lift is in `Algebra.PolynomialWords.MonicWordLift`. |
 | [`Algebra/PolynomialWords/IrreducibleSearch`](Lean/IPRADerivations/Algebra/PolynomialWords/IrreducibleSearch.lean) | Computes the least accepted monic word over the literal finite range and proves its exact bounded search behavior. |
+| [`Algebra/PolynomialWords/MonicWordLift`](Lean/IPRADerivations/Algebra/PolynomialWords/MonicWordLift.lean) | For positive target base q, `lift_monic_word_digit_mod` reads each low coefficient modulo q. Theorem `lift_monic_word_self` recovers a bounded word at its original base. At precision one `prescribed_monic_word_one` recovers the selected word when the search succeeds. |
 | [`Algebra/FiniteAlgebra/Monic/MonicTensorReading`](Lean/IPRADerivations/Algebra/FiniteAlgebra/Monic/MonicTensorReading.lean) | Identifies the literal monic remainder and computed tensor product law on powers of a root of the supplied original monic relation. |
 | [`Foundations/StandardModel/RadixWords`](Lean/IPRADerivations/Foundations/StandardModel/RadixWords.lean) | Reads base digits of coded words, calculates the effect of appending a leading one and proves uniqueness from bounded digits. |
 | [`Algebra/PolynomialWords/MonicArithmeticReading`](Lean/IPRADerivations/Algebra/PolynomialWords/MonicArithmeticReading.lean) | Reads the literal packed modular addition and convolution as polynomial coefficients over the base residue ring. |
@@ -2842,6 +2843,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/HeckeColength/LocalArithmetic/HeckeColengthPrimeTensorContraction`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/LocalArithmetic/HeckeColengthPrimeTensorContraction.lean) | Identifies the prime reduction of the contracted word action with its original generated prime tensor on reduced input words. |
 | [`Algebra/FiniteAlgebra/Monic/DivisionReduction`](Lean/IPRADerivations/Algebra/FiniteAlgebra/Monic/DivisionReduction.lean) | Reduce a monic relation and carry agreement through the bounded long-division loop. |
 | [`Algebra/FiniteAlgebra/Monic/MonicWordAgreement`](Lean/IPRADerivations/Algebra/FiniteAlgebra/Monic/MonicWordAgreement.lean) | Repacking coefficients at a larger radix preserves them after reduction. Theorem `reduced_product_agreement` compares reduced products at a common working width when one coefficient modulus divides the other. |
+| [`Algebra/FiniteAlgebra/Monic/MonicLiftAgreement`](Lean/IPRADerivations/Algebra/FiniteAlgebra/Monic/MonicLiftAgreement.lean) | For positive target base q, `residue_relation_eq_lift` identifies the packed residue relation with the repacked coefficient word. Theorem `residue_relation_eq_prescribed` specializes to the selected word at modulus p^k. |
 | [`GRH/HeckeColength/LocalArithmetic/HeckeColengthPrimePrecision`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/LocalArithmetic/HeckeColengthPrimePrecision.lean) | Reads multiplication modulo the prime as the contraction of the original monic tensor at prime precision. |
 | [`GRH/HeckeColength/LocalArithmetic/HeckeColengthPrimeInverse`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/LocalArithmetic/HeckeColengthPrimeInverse.lean) | Uses object pigeonhole search to compute a prime inverse in the same monic tensor from injectivity of its prime-reduced multiplication map. |
 | [`GRH/HeckeColength/Residue/HeckeColengthResiduePrimeDefect`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Residue/HeckeColengthResiduePrimeDefect.lean) | Computes a prime-multiple defect from coordinatewise prime congruence and invokes the same-packet exact inverse lift. |
@@ -3564,6 +3566,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedNullityTranspose`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedNullityTranspose.lean) | `kernelCount_nullity` enumerates the kernel vectors over a prime field in coordinates of a maximal frame. For a matrix with `h` more rows than columns, `nullity_transpose` gives the increase `h`. |
 | [`Analysis/RationalArithmetic/PrimeDivisibility/ScalarResidueValuation`](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/ScalarResidueValuation.lean) | For `p` prime and `p^δ y` integral at `p`, `cleared_value_of_scalar_residue` recovers valuation `r−δ` from residue order `r < k`. A zero residue certifies any natural lower bound `s` with `s+δ ≤ k`. |
 | [`Algebra/FiniteSeries/TowerFourSiteNetwork`](Lean/IPRADerivations/Algebra/FiniteSeries/TowerFourSiteNetwork.lean) | `four_site_target_valuations` uses precision and clearing exponent eight at `p = 3`. The four routed targets have valuation `−1` and the other 31 satisfy a lower bound of zero. |
+| [`Algebra/FiniteSeries/TowerMonicLift`](Lean/IPRADerivations/Algebra/FiniteSeries/TowerMonicLift.lean) | For 1 ≤ p ≤ q, `monic_word_seq_lift` preserves every prefix of the monic coefficient sequence. Theorem `prescribed_monic_word_generator_relation` recovers the prescribed relation from a sequence including its leading one at positive precision. |
+| [`Algebra/FiniteSeries/TowerMonicRoot`](Lean/IPRADerivations/Algebra/FiniteSeries/TowerMonicRoot.lean) | Given separated powers and an inverse of H modulo p, `monic_lifted_root` preserves separation and the original residue coordinates modulo p. For prime p, `prescribed_lifted_root` lifts directly from precision one to any positive precision for the selected relation. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImages`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImages.lean) | For split frames of equal width, `test_symm` recovers the reverse containment of images from a single projection test. For intertwiners, `coordinate_frame` gives a change of basis commuting with the source action. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImageClasses`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImageClasses.lean) | `count_mul` factors the number of intertwining frames as the number of source automorphisms times the number of distinct images. The two enumerations of each fiber are inverse. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImageIndex`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImageIndex.lean) | `representative_spec` returns a frame at each image index. For any two frames in the family, `index_eq_iff` identifies equality of indices with vanishing of the projection test. |
@@ -13313,6 +13317,32 @@ the inverse reduces to the expansion of the decoded inverse. If the
 lift commutes with a specified action at modulus `Q`, its inverse
 commutes with the same action. The next construction supplies such a lift
 for the monic coefficient ring.
+
+#### The monic relation for matrices and the tower
+
+For a degree `d` word `W` in base `p`, [repack the low coefficients](Lean/IPRADerivations/Algebra/PolynomialWords/MonicWordLift.lean)
+in any positive base `q`. Digit `i < d` becomes its remainder modulo
+`q`. The result is [the same word](Lean/IPRADerivations/Algebra/FiniteAlgebra/Monic/MonicLiftAgreement.lean) as the residue
+relation obtained by packing the coordinate vector. For `1 ≤ p ≤ q`
+the actual digits agree. The [tower coefficient sequence](Lean/IPRADerivations/Algebra/FiniteSeries/TowerMonicLift.lean)
+therefore agrees at every length, even for a prefix ending before the
+leading one. With `q = p^k`, `k ≥ 1`, and the selected word, the
+generator relation from a sequence of length greater than `d` is
+the prescribed word used by the [source determinant](Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/LocalArithmetic/HeckeColengthMonicWordLift.lean).
+At `k = 1` this is the original search result whenever it is below
+`p^d`.
+
+For the [root of unity specialization](Lean/IPRADerivations/Algebra/FiniteSeries/TowerMonicRoot.lean), assume
+`p,d ≥ 2`, `W < p^d`, `k,H ≥ 1` and `H u ≡ 1 mod p`.
+Start with an H-th root `Z` modulo `p` such that `1 − Z^i` is
+invertible for every `0 < i < H`. Newton iteration in the coefficient
+ring for the repacked word gives a reduced H-th root modulo `p^k`
+with the same separation property and the original coordinates modulo
+`p`. For prime `p` and `d ≥ 2`, the search supplies the word bound.
+Then `prescribed_lifted_root` starts with the relation
+`prescribedMonicWord p one d` and gives the root for
+`prescribedMonicWord p k d`. The initial separated root and the inverse
+of `H` are inputs.
 
 #### Lifting a coset basis over a monic quotient
 
