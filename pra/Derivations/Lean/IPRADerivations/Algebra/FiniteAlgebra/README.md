@@ -119,6 +119,10 @@ assembles the results into vectors and iterates multiplication.
 vector. The lengths add under composition, even for a nonassociative
 table. At positive modulus the iterates preserve addition and scaling.
 
+[Act by a signed pair](SignedResidueSum.lean) using `a + (M−1)b` for
+`a−b` at modulus `M ≥ 1`. Equal differences give the same scaling,
+so a sum of multiples of a fixed vector uses only the signed total.
+
 ## Rational representatives
 
 [ClearedCoordinates](ClearedCoordinates.lean) relates a rational vector

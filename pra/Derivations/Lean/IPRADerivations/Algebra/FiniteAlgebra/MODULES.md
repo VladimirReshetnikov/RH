@@ -61,6 +61,7 @@ Back to [finite algebras](README.md).
 | Module | Packet | Theorems |
 |---|---|---|
 | [`ResidueScalarIteration`](ResidueScalarIteration.lean) | Residue vectors | For a fixed right factor, `residue_iter_add` adds iteration lengths for any multiplication table. For `M ≥ 1` and `j ≤ i`, `residue_iter_scale_split` moves a scale at step `j` to the end of `i` steps. |
+| [`SignedResidueSum`](SignedResidueSum.lean) | Residue vectors | For `M ≥ 1`, `signed_scalar_vector` gives the same vector for equal signed values. If every term acts on one fixed vector, `signed_residue_sum` replaces the vector sum by the action of the signed sum. |
 
 ## Cyclic rational algebras
 

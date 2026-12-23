@@ -3520,6 +3520,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Algebra/FiniteFields/Words/FieldImageCounts`](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldImageCounts.lean) | For a field rectangle with `n+h` rows, `n` columns and extension nullity `d`, `source_count` and `target_count` give the weighted Gaussian coefficients `z^((n+h)i) [d choose i]_q` and `z^(nj) [d+h choose j]_q`. |
 | [`Algebra/FiniteFields/Words/FieldImageTransfer`](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldImageTransfer.lean) | For `q = p^f = z²`, `z = p^b`, `h = T+1` and `μ ≥ b(Ti+i²)`, `image_transfer` evaluates the signed sum of weighted target counts as `p^μ` times the weighted source count. For `i ≤ r ≤ T` and `2b ≤ B`, `image_transfer_box` takes `μ = B r T`. |
 | [`Algebra/FiniteAlgebra/ResidueScalarIteration`](Lean/IPRADerivations/Algebra/FiniteAlgebra/ResidueScalarIteration.lean) | For a fixed right factor, `residue_iter_add` adds iteration lengths for any multiplication table. For `M ≥ 1` and `j ≤ i`, `residue_iter_scale_split` moves a scale at step `j` to the end of `i` steps. |
+| [`Algebra/FiniteAlgebra/SignedResidueSum`](Lean/IPRADerivations/Algebra/FiniteAlgebra/SignedResidueSum.lean) | For `M ≥ 1`, `signed_scalar_vector` gives the same vector for equal signed values. If every term acts on one fixed vector, `signed_residue_sum` replaces the vector sum by the action of the signed sum. |
 | [`GRH/Completion/TerminalNullChoicePrices`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoicePrices.lean) | Encode one pairing and h coordinate tests as a price list and compute its weight. |
 | [`GRH/Completion/TerminalNullChoiceTotal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceTotal.lean) | Show the scaled price blocks total the required deduction, including the unramified price case. |
 | [`GRH/Completion/TerminalNullChoiceCover`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceCover.lean) | Force a strict pairing or coordinate test on any underpaid edge once exempt edges have their ordinary charge. |
@@ -12787,6 +12788,18 @@ The iterates preserve vector addition and scaling, so for `j ≤ i`,
 ```
 U_(i−j)(S(k,U_j(V))) = S(k,U_i(V)).
 ```
+
+#### Summing signed multiples of a residue vector
+
+For `M ≥ 1`, represent the signed pair `u = (a,b)` by
+`L(u) = a + (M−1)b`. This lift preserves addition exactly. Pairs
+with the same difference have equal residues and hence induce the
+same scaling, including for `M = 1`.
+
+Suppose the term at each `j < N` is `S(L(u_j),W)` for a fixed
+vector `W`. The [vector sum](Lean/IPRADerivations/Algebra/FiniteAlgebra/SignedResidueSum.lean) then equals
+`S(L(Σ_{j<N} u_j),W)`. The proof keeps `W` fixed throughout induction
+on the length of the prefix.
 
 #### One coordinate at one precision
 

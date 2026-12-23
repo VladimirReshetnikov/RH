@@ -1158,6 +1158,7 @@ import IPRADerivations.Algebra.FiniteAlgebra.ResidueVectorSumReading
 import IPRADerivations.Algebra.FiniteAlgebra.ResidueAdditionLaws
 import IPRADerivations.Algebra.FiniteAlgebra.ResidueScalarLaws
 import IPRADerivations.Algebra.FiniteAlgebra.ResidueScalarIteration
+import IPRADerivations.Algebra.FiniteAlgebra.SignedResidueSum
 import IPRADerivations.Algebra.FiniteAlgebra.ResidueProjection
 import IPRADerivations.Algebra.FiniteAlgebra.ResidueBasis
 import IPRADerivations.Algebra.FiniteAlgebra.ResidueSums
