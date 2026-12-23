@@ -3515,6 +3515,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Algebra/FiniteFields/Words/CompanionKernelDimension`](Lean/IPRADerivations/Algebra/FiniteFields/Words/CompanionKernelDimension.lean) | For `q = p^f` and `WY = YU` with full companion count for `U`, `kernel_count` gives `q^b` vectors in the kernel. Then `kernel_dimension` gives prime nullity `f b`. |
 | [`Algebra/FiniteFields/Words/CompanionKernelImages`](Lean/IPRADerivations/Algebra/FiniteFields/Words/CompanionKernelImages.lean) | For `WY = YU` with `f h` excess rows and full companion counts for `U` and `Wᵀ`, `kernel_image_pair` counts distinct images of frames from `j` companion blocks in the two kernels as `[b choose j]_q` and `[b+h choose j]_q`. |
 | [`Algebra/FiniteFields/Words/CompanionKernelPair`](Lean/IPRADerivations/Algebra/FiniteFields/Words/CompanionKernelPair.lean) | For a rectangle intertwining sums of transposed companion blocks, `standard_kernel_image_pair` supplies both Gaussian image counts. The transpose uses the original companion blocks. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCopiesBlocks`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCopiesBlocks.lean) | For positive block size, `copies_intertwine` derives the intertwining equation for two direct sums from `BZ = ZC` on every square block `Z`. Theorem `transpose_copies` transposes each summand. |
 | [`GRH/Completion/TerminalNullChoicePrices`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoicePrices.lean) | Encode one pairing and h coordinate tests as a price list and compute its weight. |
 | [`GRH/Completion/TerminalNullChoiceTotal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceTotal.lean) | Show the scaled price blocks total the required deduction, including the unramified price case. |
 | [`GRH/Completion/TerminalNullChoiceCover`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceCover.lean) | Force a strict pairing or coordinate test on any underpaid edge once exempt edges have their ordinary charge. |
@@ -12725,6 +12726,14 @@ respectively, including zero when the dimension is too small.
 For `U` and `W` made of `n` and `n+h` [copies of `Cᵀ`](Lean/IPRADerivations/Algebra/FiniteFields/Words/CompanionKernelPair.lean),
 both map counts follow from the field presentation. The action on
 the domain of `Yᵀ` uses copies of `C`.
+
+#### Intertwining direct sums one block at a time
+
+Write `Y` as `r` by `s` square blocks of size `d ≥ 1` at radix
+`p ≥ 1`. The [block extraction formula](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCopiesBlocks.lean) reads entry
+`(u,v)` of block `(i,j)` at `(i d + u, j d + v)` in `Y`.
+If `BZ = ZC` on every block `Z`, then `diag_r(B) Y = Y diag_s(C)`.
+The transpose of `diag_r(B)` is `diag_r(Bᵀ)`.
 
 #### One coordinate at one precision
 
