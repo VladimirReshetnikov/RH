@@ -3516,6 +3516,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Algebra/FiniteFields/Words/CompanionKernelImages`](Lean/IPRADerivations/Algebra/FiniteFields/Words/CompanionKernelImages.lean) | For `WY = YU` with `f h` excess rows and full companion counts for `U` and `Wᵀ`, `kernel_image_pair` counts distinct images of frames from `j` companion blocks in the two kernels as `[b choose j]_q` and `[b+h choose j]_q`. |
 | [`Algebra/FiniteFields/Words/CompanionKernelPair`](Lean/IPRADerivations/Algebra/FiniteFields/Words/CompanionKernelPair.lean) | For a rectangle intertwining sums of transposed companion blocks, `standard_kernel_image_pair` supplies both Gaussian image counts. The transpose uses the original companion blocks. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCopiesBlocks`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCopiesBlocks.lean) | For positive block size, `copies_intertwine` derives the intertwining equation for two direct sums from `BZ = ZC` on every square block `Z`. Theorem `transpose_copies` transposes each summand. |
+| [`Algebra/FiniteFields/Words/FieldRectangle`](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldRectangle.lean) | For a valid field presentation, `fieldRectangle_block` expands each entry as the transpose of its multiplication matrix. For `n+h` rows and `n` columns, `fieldRectangle_images` counts frame images in both kernels in prime coordinates. |
 | [`GRH/Completion/TerminalNullChoicePrices`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoicePrices.lean) | Encode one pairing and h coordinate tests as a price list and compute its weight. |
 | [`GRH/Completion/TerminalNullChoiceTotal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceTotal.lean) | Show the scaled price blocks total the required deduction, including the unramified price case. |
 | [`GRH/Completion/TerminalNullChoiceCover`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceCover.lean) | Force a strict pairing or coordinate test on any underpaid edge once exempt edges have their ordinary charge. |
@@ -12734,6 +12735,16 @@ Write `Y` as `r` by `s` square blocks of size `d ≥ 1` at radix
 `(u,v)` of block `(i,j)` at `(i d + u, j d + v)` in `Y`.
 If `BZ = ZC` on every block `Z`, then `diag_r(B) Y = Y diag_s(C)`.
 The transpose of `diag_r(B)` is `diag_r(Bᵀ)`.
+
+#### Kernel image counts for a matrix over a finite extension
+
+For a valid presentation with companion `C` and size `q = p^f`, read an `(n+h) × n`
+matrix in radix `q`. Its [expansion `Y` in prime coordinates](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldRectangle.lean)
+replaces each entry `x` by `M(x)ᵀ`, since the multiplication matrix
+`M(x)` acts on rows. Each block commutes with `Cᵀ`, the transpose of
+the companion. The two image counts therefore apply to `Y` and its
+prime-coordinate transpose `Yᵀ` for every `j`, with no separate
+intertwining hypothesis.
 
 #### One coordinate at one precision
 

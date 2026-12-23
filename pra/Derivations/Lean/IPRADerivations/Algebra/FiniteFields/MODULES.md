@@ -50,6 +50,7 @@ Back to the [proof guide](README.md).
 | [`CompanionKernelDimension`](Words/CompanionKernelDimension.lean) | For `q = p^f` and `WY = YU` with full companion count for `U`, `kernel_count` gives `q^b` vectors in the kernel. Then `kernel_dimension` gives prime nullity `f b`. |
 | [`CompanionKernelImages`](Words/CompanionKernelImages.lean) | For `WY = YU` with `f h` excess rows and full companion counts for `U` and `Wᵀ`, `kernel_image_pair` counts distinct images of frames from `j` companion blocks in the two kernels as `[b choose j]_q` and `[b+h choose j]_q`. |
 | [`CompanionKernelPair`](Words/CompanionKernelPair.lean) | For a rectangle intertwining sums of transposed companion blocks, `standard_kernel_image_pair` supplies both Gaussian image counts. The transpose uses the original companion blocks. |
+| [`FieldRectangle`](Words/FieldRectangle.lean) | For a valid field presentation, `fieldRectangle_block` expands each entry as the transpose of its multiplication matrix. For `n+h` rows and `n` columns, `fieldRectangle_images` counts frame images in both kernels in prime coordinates. |
 
 ## Orbits
 

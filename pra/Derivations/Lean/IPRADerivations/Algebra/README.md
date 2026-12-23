@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **2,119 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
+This directory contains **2,120 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
 
 ## Main themes
 
@@ -64,6 +64,10 @@ give Gaussian image counts in dimensions `b` and `b+h`.
 [Transposed companion blocks](FiniteFields/Words/CompanionKernelPair.lean)
 supply both full counts.
 
+[Expand an extension-field matrix](FiniteFields/Words/FieldRectangle.lean)
+in prime coordinates to obtain the two counts directly for the
+expanded matrix and its transpose.
+
 ## Catalog
 
-- [`MODULES.md`](MODULES.md) — 176-module catalog linking each Lean file to its source packet and proved theorems.
+- [`MODULES.md`](MODULES.md) — 177-module catalog linking each Lean file to its source packet and proved theorems.

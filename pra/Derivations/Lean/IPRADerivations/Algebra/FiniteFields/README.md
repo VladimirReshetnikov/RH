@@ -30,6 +30,10 @@ coefficients with upper indices `b` and `b+h`.
 [Specialize to transposed companion blocks](Words/CompanionKernelPair.lean)
 for `U` and `W`.
 
+[Replace each scalar by its transposed multiplication matrix](Words/FieldRectangle.lean).
+The resulting blocks commute with the transposed companion, so the
+two counts apply for every `(n+h) × n` matrix of field elements.
+
 See the [module catalog](MODULES.md) for individual theorems.
 
 ## Quadratic fields

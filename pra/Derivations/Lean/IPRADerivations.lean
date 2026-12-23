@@ -16347,6 +16347,7 @@ import IPRADerivations.Algebra.FiniteFields.Words.CompanionImageCount
 import IPRADerivations.Algebra.FiniteFields.Words.CompanionKernelDimension
 import IPRADerivations.Algebra.FiniteFields.Words.CompanionKernelImages
 import IPRADerivations.Algebra.FiniteFields.Words.CompanionKernelPair
+import IPRADerivations.Algebra.FiniteFields.Words.FieldRectangle
 import IPRADerivations.Algebra.FiniteFields.Words.CompanionBasis
 import IPRADerivations.Algebra.FiniteFields.Words.PrimaryWeight
 import IPRADerivations.Algebra.FiniteFields.Words.CompanionRelation
