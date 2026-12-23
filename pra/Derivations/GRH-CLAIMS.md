@@ -3612,6 +3612,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Algebra/FiniteSeries/CoprimePowers`](Lean/IPRADerivations/Algebra/FiniteSeries/CoprimePowers.lean) | For `D ≥ 1`, `separated_powers_of_coprime` preserves separated powers under `A ↦ A^u` when `gcd(u,D) = 1`. If `D = m w` with `m ≥ 2` and `w ≥ 1`, `separated_root_of_factor` makes `A^w` a separated `m`th root. |
 | [`Algebra/FiniteSeries/ScalarPowerExchange`](Lean/IPRADerivations/Algebra/FiniteSeries/ScalarPowerExchange.lean) | If `c(i)` is the sum of row `i`, `scalar_power_exchange` rewrites the sum of `c(i) W^i` as the sum of the columns weighted by those same powers. The two cell programs need agree only on the rectangle. |
 | [`Algebra/FiniteSeries/ScalarPowerDelta`](Lean/IPRADerivations/Algebra/FiniteSeries/ScalarPowerDelta.lean) | Evaluate a weighted sum on a single slot. If `c(i) = a [i = j]` for `i < m` and `j < m`, `scalar_power_delta` gives `a W^j`. The identically zero case is `scalar_power_sum_zero`. |
+| [`Algebra/FiniteSeries/ScalarPowerCalculus`](Lean/IPRADerivations/Algebra/FiniteSeries/ScalarPowerCalculus.lean) | Add and scale scalar power sums. `scalar_power_sum_congr` replaces weights by congruent ones and `cancel_unit_scale` cancels a scalar with a modular inverse on normalized values. |
+| [`Algebra/FiniteSeries/PowerCombination`](Lean/IPRADerivations/Algebra/FiniteSeries/PowerCombination.lean) | Suppose testing column `j` against `W^i` gives `d W^j`. For any weights on these columns, `column_power_sum` gives `d` times the power sum of the weights. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImages`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImages.lean) | For split frames of equal width, `test_symm` recovers the reverse containment of images from a single projection test. For intertwiners, `coordinate_frame` gives a change of basis commuting with the source action. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImageClasses`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImageClasses.lean) | `count_mul` factors the number of intertwining frames as the number of source automorphisms times the number of distinct images. The two enumerations of each fiber are inverse. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImageIndex`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImageIndex.lean) | `representative_spec` returns a frame at each image index. For any two frames in the family, `index_eq_iff` identifies equality of indices with vanishing of the projection test. |
@@ -10146,6 +10148,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ShiftedDivisor`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ShiftedDivisor.lean) | At a divisor `a` of positive `D`, `divisor_residue` selects the indices `i ≡ j mod (D/a)` in either sign of the shifted sum. At `a = 1`, `divisor_one` gives just the positive weight `D` at `i = j` when both indices are below `D`. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/DivisorCancellation`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/DivisorCancellation.lean) | For separated powers of period `D ≥ 1`, `off_unit_sum` shows that each divisor index other than one contributes zero to either sum weighted by `W^i`. For `a > 1` dividing `D`, the weights repeat with block width `D/a`. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/PrimitivePower`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/PrimitivePower.lean) | For `j < D` and separated powers of period `D`, `primitive_power_ramanujan` evaluates the shifted Ramanujan sums weighted by `W^i`. The positive part gives `D W^j` and the negative part gives zero. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ResidueEigenvalue`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ResidueEigenvalue.lean) | Encode each signed Ramanujan entry `a − b` by `a + (q − 1)b`. For powers of `W` separated over period `D` and `j < D`, `residue_eigenvalue` tests column `j` against this power row and gives `D W^j`. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/PowerRelation`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/PowerRelation.lean) | Given a relation modulo `q` reproducing Ramanujan column `j` from the first `k` columns, `scaled_power_relation` gives the corresponding power relation after scaling by `D`. For `q = p^h` with prime `p ∤ D` and `h ≥ 1`, `power_relation` cancels that scale. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/GaussianReconstruction`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/GaussianReconstruction.lean) | `residue_column_holds` reads the two signs of a shifted Ramanujan entry modulo a positive integer. Given the row readings, an integral coefficient column and a target reading of the product entry, `reproduces_row` gives the row congruence for the power test. |
 | [`GRH/Completion/SpreadNeighborTraceClassUnitTrace`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassUnitTrace.lean) | Recover each power-basis metric entry from the sampled primitive residues. |
 | [`GRH/Completion/SpreadNeighborTraceClassUnitPair`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassUnitPair.lean) | Compare a sampled conjugate product with the phase at the difference of the two powers. |
 | [`GRH/Completion/SpreadNeighborTraceClassUnitGram`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassUnitGram.lean) | Compare the full sampled primitive embedding Gram with the rational trace metric. |
@@ -10657,6 +10662,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/RationalArithmetic/Embeddings/GaussianNumeratorReading`](Lean/IPRADerivations/Analysis/RationalArithmetic/Embeddings/GaussianNumeratorReading.lean) | Read an integer as a signed difference. Given a signed numerator over a positive denominator, `integral` infers integrality from a zero residue of the numerator. |
 | [`Analysis/RationalArithmetic/Embeddings/GaussianScalarResidue`](Lean/IPRADerivations/Analysis/RationalArithmetic/Embeddings/GaussianScalarResidue.lean) | `parts_of_reading` recovers the reduced positive and negative parts of a signed reading. `nat_residue` gives the natural representative of an embedded natural. Add and multiply readings at a common denominator. |
 | [`Analysis/RationalArithmetic/Embeddings/GaussianIntegralResidue`](Lean/IPRADerivations/Analysis/RationalArithmetic/Embeddings/GaussianIntegralResidue.lean) | `holds` relates an integral Gaussian code to a natural representative modulo `D`. For positive `D`, `read` represents `a − b` by `a + (D − 1)b`. The relation is preserved by recoding, sums, products and finite summation. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianResidueDot`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianResidueDot.lean) | For a positive modulus, `holds_scalar_dot` transfers a Gaussian dot product to a natural sum of products of representatives. `holds_column_sum` allows the stored row and program index to differ. `holds_right_map_cell` gives the corresponding product entry and `holds_rem_eq` compares any two readings. |
 | [`Analysis/RationalArithmetic/Embeddings/GaussianBoundedResidue`](Lean/IPRADerivations/Analysis/RationalArithmetic/Embeddings/GaussianBoundedResidue.lean) | Track an upper bound on the sum of the reduced positive and negative parts alongside the residue. `from_pair` starts the bound and `plus_rule`, `times_rule` and `sum_rule` propagate it. |
 | [`Analysis/RationalArithmetic/Embeddings/GaussianResidueRecovery`](Lean/IPRADerivations/Analysis/RationalArithmetic/Embeddings/GaussianResidueRecovery.lean) | For canonical integer codes, `recover` turns agreement modulo `D ≥ 2` into equality when the magnitude bound for the first plus the magnitude of the second is strictly below `D`. |
 | [`Analysis/RationalArithmetic/Embeddings/GaussianIntegerCell`](Lean/IPRADerivations/Analysis/RationalArithmetic/Embeddings/GaussianIntegerCell.lean) | Recognizes real integers among canonical Gaussian rationals and relates the test to reading a signed pair after normalization. |
@@ -13317,6 +13323,51 @@ lemmas](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/
 This supplies integer entries to the [metric calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassReductionMeasure.lean).
 Evaluating the column relation at a separated root still requires a
 proof that these coefficients reproduce the relevant trace column.
+
+#### Testing a Ramanujan column relation at a root
+
+Let `D ≥ 1`, `j < D` and `k ≤ D`. Work with `q ≥ 2`, `F ≥ 1`,
+`R < q^F` and separated powers of `W` of period `D`. A signed entry
+`a − b` has natural representative `a + (q − 1)b`. For this
+[residue matrix](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ResidueEigenvalue.lean) the row of powers sends column
+`j` to `D W^j`.
+
+Suppose weights `r(i)` on the first `k` columns reproduce column `j`
+modulo `q`. Testing the [column combination](Lean/IPRADerivations/Algebra/FiniteSeries/PowerCombination.lean) and
+using [congruence of scalar power sums](Lean/IPRADerivations/Algebra/FiniteSeries/ScalarPowerCalculus.lean) gives
+`D Σ_{i < k} r(i) W^i = D W^j`. If `q = p^h`, `p` is prime, `h ≥ 1`
+and `p ∤ D`, [`power_relation`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/PowerRelation.lean) cancels `D`.
+The column congruence remains an input for any chosen coefficients.
+
+#### Gaussian dot products modulo a positive integer
+
+The [residue calculation](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianResidueDot.lean) accepts arbitrary natural
+programs for the entries along a row and a column. If their values
+represent those entries modulo `q ≥ 1`, the sum of their products
+represents the Gaussian dot product. The natural sum may place the
+column factor first. With the two outer indices in range,
+`holds_right_map_cell` gives the same reading of the rectangular
+matrix product entry. A second reading of that entry then gives
+equality of remainders by `holds_rem_eq`.
+
+For a [sum of weighted columns](Lean/IPRADerivations/Algebra/FiniteSeries/PowerCombination.lean),
+`holds_column_sum` reads the dot product in row `a` at program
+index `i`. It suffices that the entries read at `i` represent
+row `a`. This covers both `a = i` and reversed storage.
+
+#### From Gaussian entries to a Ramanujan column congruence
+
+[`residue_column_holds`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/GaussianReconstruction.lean) takes an exact
+signed Ramanujan entry at `j + (D − i)`, with `i < D` and `D ≥ 1`,
+to the residue column at any positive modulus `q`.
+[`reproduces_row`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/GaussianReconstruction.lean) uses the readings of the
+first `k` entries of row `i` and integral coordinates in column `j` of
+a second matrix. It applies [`holds_column_sum`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianResidueDot.lean)
+with `i` as both stored row and program index, then compares
+remainders. If the product entry has the required target reading
+and `j < D`, the resulting congruence is the row at `i` of
+[`reproduces`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/PowerRelation.lean). Applying the power test requires this
+calculation for every row.
 
 #### Counting marked sites by orbit
 
