@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,811 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,814 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -734,6 +734,14 @@ the curve and top coefficient tests.
 [Compare the fixed table at three](TerminalNullCouplingThetaThreeFixedProduct.lean)
 using the [general curve product identities](../../../Algebra/DividedPowers/TranslatedCurveProduct.lean).
 Each coefficient of degree `4j` gains one factor `28^j`.
+
+## Curve tests for the Fourier frame
+
+[Compute the correction from the functional equations](TerminalNullCouplingThetaFrameFunctional.lean)
+and [evaluate it in the tower](TerminalNullCouplingThetaFrameParameter.lean).
+The ramified series test stays in the weighted algebra. For an inert
+prime, [transport the inverse norm and twist](TerminalNullCouplingThetaTowerInertTest.lean)
+along a coefficient map taking the parameter to the tower parameter.
 
 ## Column counts and directed fees
 

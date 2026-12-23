@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **2,242 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
+This directory contains **2,248 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
 
 ## Main themes
 
@@ -306,6 +306,17 @@ with `H ∣ p^c − 1` using a power of two dividing `H`.
 [Pass a univariate rescaling to a product of curve evaluations](DividedPowers/TranslatedCurveProduct.lean)
 on supported homogeneous linear forms.
 
+[Transport the inverse norm](FiniteSeries/InverseNormMap.lean) and
+[the twist of a curve](DividedPowers/PackedCurveTwist.lean) through
+coefficient homomorphisms at the same precision.
+
+[Read a residual product with equal multiplicities](DividedPowers/TranslatedMatrixPower.lean)
+from its integral prefactor and the scaled coefficients of one matrix product.
+
+[Raise a parameter block to its defining degree](FiniteSeries/ParameterPartPower.lean),
+[recover the rational scalar](FiniteSeries/BlockCoefficientReadback.lean)
+and [identify a word coefficient of a jet product](FiniteSeries/WordBlockReadback.lean).
+
 [Interchange row and column sums of residue vectors](FiniteAlgebra/ResidueVectorFubini.lean)
 at any positive modulus.
 
@@ -316,4 +327,4 @@ to [transfer a table of responses](FiniteFields/Words/FieldResponseTransfer.lean
 
 ## Catalog
 
-- [`MODULES.md`](MODULES.md) — 300-module catalog linking each Lean file to its source packet and proved theorems.
+- [`MODULES.md`](MODULES.md) — 306-module catalog linking each Lean file to its source packet and proved theorems.

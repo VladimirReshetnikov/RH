@@ -870,6 +870,16 @@ jet product of the program as evaluations of one curve series on
 supported linear forms. A single rescaling of that series then
 determines the rescaling of any power of the full product.
 
+[PackedCurveTwist](PackedCurveTwist.lean) transports an integral
+twist when the coefficient map takes `X` to `Y`. Both curve constants
+are then obtained from the same coefficient lists evaluated at `Y`.
+
+[TranslatedMatrixPower](TranslatedMatrixPower.lean) separates the
+dilated prefactor from a power of the matrix product when all row
+multiplicities agree. At positive multiplicity an integral prefactor
+and a scaled rational reading of that product give each supported
+coefficient through degree `d`.
+
 [TranslatedCurveUnits](TranslatedCurveUnits.lean) proves that the corrected
 curve and the two exponential factors have unit constant coefficient.
 [TranslatedSplitSlope](TranslatedSplitSlope.lean) and
