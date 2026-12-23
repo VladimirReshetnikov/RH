@@ -8085,6 +8085,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalReferenceGramMarking`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalReferenceGramMarking.lean) | Obtain a full column rank filling and a coefficient bound from the marking and expansion codes returned by the outer diagram search. |
 | [`GRH/Completion/TerminalReferenceGramOccupied`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalReferenceGramOccupied.lean) | Bound the height of every column in an occupied source cell by the number of rows of its colour. |
 | [`GRH/Completion/TerminalReferenceGramCell`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalReferenceGramCell.lean) | Use any occupied source cell to obtain a full rank rational filling and a computed bound without assuming search success. |
+| [`GRH/Completion/TerminalLatticeSampleFillingRank`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleFillingRank.lean) | At positive degree and positive filling dimensions, `coefficient_rank_of_unfilled` transfers the coefficient rank test along a filling of full column rank. At an occupied source cell in range, `coefficient_rank_of_cell` obtains the filling rank and positive row count from the reference construction and a positive coordinate count. |
 | [`GRH/Completion/TerminalReferenceGramEmptyTable`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalReferenceGramEmptyTable.lean) | Compute the retained row and its constant coefficient for an empty product of filling spaces. |
 | [`GRH/Completion/TerminalReferenceGramEmptyRank`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalReferenceGramEmptyRank.lean) | Prove that an accepted zero-column search has exactly one marked coordinate. |
 | [`GRH/Completion/TerminalReferenceGramSeed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalReferenceGramSeed.lean) | Select the occupied family of the empty shape and compute the source dimension one at its initial cell. |
@@ -8191,6 +8192,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalThetaMetric`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalThetaMetric.lean) | Lift the constant rational filling map to the polynomial rows and evaluate it at the common sample. |
 | [`GRH/Completion/TerminalThetaProjection`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalThetaProjection.lean) | Identify the computed theta polynomial with the original projected class and column observation. |
 | [`GRH/Completion/TerminalThetaRows`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalThetaRows.lean) | Read the entire stack of projected polynomial rows through the filling map and its conjugate. |
+| [`GRH/Completion/TerminalThetaRowsFilling`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalThetaRowsFilling.lean) | For `b,N ≥ 1`, `filling_row_map` identifies the map from identity filling to a `b × N` filling `F` on the projected theta polynomials as `I_c ⊗ F`. At positive relation degree, `regular_of_filling` transfers regularity from the identity filling if `F` has full column rank. |
 | [`GRH/Completion/TerminalGramConjugation`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGramConjugation.lean) | Read Gram entries under conjugation for any selected prefix of the sampled columns. |
 | [`GRH/Completion/TerminalGramSide`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalGramSide.lean) | Preserve the selected covolume determinant and the auxiliary length bounds under conjugation. |
 | [`GRH/Completion/TerminalThetaSamples`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalThetaSamples.lean) | Derive the Gram tests on the projected polynomial samples from the two ordinary class sums. |
@@ -10872,6 +10874,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/GaussianPowerAction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianPowerAction.lean) | When column `b` of `A` evaluates to `X W^b`, `apply_power_action` evaluates a column of `AB` as `X` times the value of the corresponding column of `B`. `reads_column_value` makes the evaluation independent of the chosen representatives. |
 | [`Analysis/LinearAlgebra/Matrices/RationalChainInclusion`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalChainInclusion.lean) | Under the diagram tests and regularity of the determinant factors, `ratio_nonzero` proves that the restricted ratio is nonzero. Then `lifted_full` gives full column rank on the selected inputs. |
 | [`Analysis/LinearAlgebra/Matrices/RationalIdentityTensorDot`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalIdentityTensorDot.lean) | For a rational `b × k` matrix `A`, `dot_id_right_step` shows that block `t` in row `aN+s` of `(A ⊗ I_N) Y` contributes just `A[a,t] Y[tN+s,j]` to column `j`. |
+| [`Analysis/LinearAlgebra/Matrices/RationalKroneckerIdentityLeft`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKroneckerIdentityLeft.lean) | For a rational `b × N` matrix `F`, `scalar_dot_id_left` computes row `bp+r` of `(I_c ⊗ F) Y` from block `p` of the input column, including `N = 0`. The theorem `full_columns_id_left` preserves full column rank under this repetition. |
+| [`Analysis/LinearAlgebra/Matrices/RationalIdentityDot`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalIdentityDot.lean) | For `i < N` and arbitrary column `j`, `identity_dot_recode` computes the dot product of row `i` of the embedded rational identity with column `j` of `Z` as the canonical recoding of `Z[i,j]`. Theorem `identity_dot` gives the entry itself when it is canonical. |
 | [`Analysis/RationalArithmetic/Embeddings/GaussianBoundedResidue`](Lean/IPRADerivations/Analysis/RationalArithmetic/Embeddings/GaussianBoundedResidue.lean) | Track an upper bound on the sum of the reduced positive and negative parts alongside the residue. `from_pair` starts the bound and `plus_rule`, `times_rule` and `sum_rule` propagate it. |
 | [`Analysis/RationalArithmetic/Embeddings/GaussianResidueRecovery`](Lean/IPRADerivations/Analysis/RationalArithmetic/Embeddings/GaussianResidueRecovery.lean) | For canonical integer codes, `recover` turns agreement modulo `D ≥ 2` into equality when the magnitude bound for the first plus the magnitude of the second is strictly below `D`. |
 | [`Analysis/RationalArithmetic/Embeddings/GaussianIntegerCell`](Lean/IPRADerivations/Analysis/RationalArithmetic/Embeddings/GaussianIntegerCell.lean) | Recognizes real integers among canonical Gaussian rationals and relates the test to reading a signed pair after normalization. |
@@ -12361,6 +12365,65 @@ The [selected graph calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/C
 comparisons. One must still verify the changed columns or exhibit
 a stable lattice at the required threshold. The comparisons alone
 do not establish that both local norm ratios are nonzero.
+
+#### Apply one rational map to each block
+
+For a rational `b × N` matrix `F`, take `p < c` and `r < b`.
+Suppose `Y[Np+t,j] = Z[t,j]` for every `t < N`. Then
+[repeating the map](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKroneckerIdentityLeft.lean) gives
+
+    ((I_c ⊗ F) Y)[bp+r,j] = (F Z)[r,j].
+
+Only the indicated column of block `p` needs to agree. The
+identity also holds at width zero. Repeating a left inverse
+proves full column rank of `I_c ⊗ F` whenever `F` has full
+column rank. The [right identity factor](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalIdentityTensorDot.lean)
+keeps one coordinate fixed across blocks.
+
+#### Read one entry with an embedded rational identity
+
+For `i < N`, the [identity dot product](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalIdentityDot.lean) in
+column `j` of a Gaussian rational table `Z` gives
+`recode(Z[i,j])`. If this entry is canonical, its code is
+unchanged. There is no restriction on `j` and no assumption
+on the other entries. This identifies the input to a
+[repeated row map](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKroneckerIdentityLeft.lean) one block at a time.
+
+#### Regularity of the projected theta rows after filling
+
+Use the same polynomial width `2 degree(d)` for the
+[theta rows](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalThetaRows.lean) with a rational `b × N` filling
+`F` and with `I_N`. For `b,N ≥ 1`, the [filling identity](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalThetaRowsFilling.lean)
+at every argument is
+
+    U(z) = (I_c ⊗ F) V(z),
+
+where `V` uses `I_N`, `U` uses `F` and `c` counts classes.
+The projected entries are canonical, so the [identity row](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalIdentityDot.lean)
+recovers each entry exactly. The [repeated matrix](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKroneckerIdentityLeft.lean)
+then applies `F` to the corresponding block.
+
+For a relation of degree `m ≥ 1`, the [coefficient system](Lean/IPRADerivations/Analysis/Polynomials/Products/RationalPolynomialSystemRowMap.lean)
+of `U` is regular if `F` has full column rank and the system
+of `V` is regular. For an arbitrary filling the two rank conditions
+are separate inputs.
+
+#### The coefficient rank test at an occupied cell
+
+For a source cell in range whose family is nonempty, the
+[reference construction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalReferenceGramCell.lean) supplies a
+filling of full column rank. Its row count is at least the
+coordinate count. Assume the generator degree and coordinate
+count are both positive.
+
+To prove the [coefficient rank test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleFillingRank.lean) for this
+filling, replace the filling by the identity on the coordinates
+and set its row count to the coordinate count. The packet,
+polynomial width and parameters `L,r` stay fixed. The
+[theta row map](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalThetaRowsFilling.lean) transfers rank back to the
+selected filling. This gives the rank hypothesis used by
+[`computed_dual`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSamplePolynomialDual.lean). The coefficient system with
+the identity filling still needs a rank proof.
 
 #### A prime product for the selected progression
 

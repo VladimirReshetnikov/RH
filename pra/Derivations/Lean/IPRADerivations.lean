@@ -22406,6 +22406,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalEmbeddedLength
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRegularDelta
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalIdentityTensorBounds
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalFullRows
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalKroneckerIdentityLeft
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalFullProduct
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalGaussianProduct
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalGaussianProjection
@@ -24399,6 +24400,9 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPrimeValuationOrder
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPrimeProductFloor
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalScaledLattice
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalMatrixAlgebra
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalIdentityDot
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalThetaRowsFilling
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeSampleFillingRank
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalElementaryMatrices
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalBlockMatrices
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPivotElimination

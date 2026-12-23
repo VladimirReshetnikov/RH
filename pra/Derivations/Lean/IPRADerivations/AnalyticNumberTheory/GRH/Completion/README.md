@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,860 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,862 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -102,6 +102,19 @@ test, [choose a common conjugate label](TerminalLatticeSamplePairCross.lean)
 for every partner comparison in a finite list. The
 [polynomial error bound](../../../Analysis/Polynomials/Representation/GaussianEmbedding/RationalApproximateConjugation.lean)
 uses the precision specified by `crossBudget`.
+
+[Reduce regularity to the identity filling](TerminalThetaRowsFilling.lean).
+For positive filling dimensions and positive relation degree,
+prove full column rank of the filling and regularity of the
+[projected theta rows](TerminalThetaRows.lean) with the identity
+at the same polynomial width.
+
+[Transfer coefficient rank at an occupied cell](TerminalLatticeSampleFillingRank.lean).
+For positive degree and coordinate count, the
+[reference filling](TerminalReferenceGramCell.lean) supplies its
+own rank condition. Prove coefficient rank with the identity
+filling for the same packet to obtain the hypothesis of
+[`computed_dual`](TerminalLatticeSamplePolynomialDual.lean).
 
 ## Conventions
 
