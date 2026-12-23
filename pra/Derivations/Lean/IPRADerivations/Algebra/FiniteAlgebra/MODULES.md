@@ -59,6 +59,7 @@ Back to [finite algebras](README.md).
 | [`MonicLiftAgreement`](Monic/MonicLiftAgreement.lean) | Monic quotients | For positive target base q, `residue_relation_eq_lift` identifies the packed residue relation with the repacked coefficient word. Theorem `residue_relation_eq_prescribed` specializes to the selected word at modulus p^k. |
 | [`PrescribedMonicReading`](Monic/PrescribedMonicReading.lean) | Monic quotients | In the standard model, `prescribed_monic_word_polynomial` reads the lifted polynomial over ℤ/(p^h). Given a root in a commutative algebra, `prescribed_monic_tensor_reads_powers` evaluates the multiplication table on powers of that root. |
 | [`MonicTensorPrime`](Monic/MonicTensorPrime.lean) | Monic quotients | For 2 ≤ p ≤ q with p dividing q, `monic_power_word_prime_at` reduces each coefficient of a basis product modulo p. The iPRA theorem `monic_product_word_prime_at` reads the reduced tensor digit at its original address. |
+| [`PacketEquality`](Monic/PacketEquality.lean) | Monic quotients | For a positive base, `project_eq_of_pack_eq` recovers equal projections from equal packed words. Theorem `eq_of_pack_eq` recovers equal normalized vectors, and `pack_bounded_word` repacks the digits of a bounded word. |
 | [`ProductReduction`](Monic/ProductReduction.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Reduce every coefficient of a packed product in a monic quotient at full width. |
 
 ## Residue vectors

@@ -71,6 +71,10 @@ at a root in a commutative algebra over the residue ring. For
 `2 ≤ p ≤ q` with `p ∣ q`, [reduce a basis product](Monic/MonicTensorPrime.lean)
 modulo `p` at the same packed address.
 
+[PacketEquality](Monic/PacketEquality.lean) recovers a bounded word
+from its digits. For any positive base it also gives equality of
+normalized vectors from equality of their packed words.
+
 [MonicWordProjection](Monic/MonicWordProjection.lean) proves that packed multiplication commutes with reduction modulo (p, X^I) when the defining relation vanishes there.
 
 [Build the multiplication tensor](Monic/MonicTensor.lean) from a monic relation.

@@ -3431,6 +3431,12 @@ import IPRADerivations.Algebra.PolynomialWords.MonicWordLift
 import IPRADerivations.Algebra.FiniteAlgebra.Monic.MonicLiftAgreement
 import IPRADerivations.Algebra.FiniteAlgebra.Monic.PrescribedMonicReading
 import IPRADerivations.Algebra.FiniteAlgebra.Monic.MonicTensorPrime
+import IPRADerivations.Algebra.FiniteAlgebra.Monic.PacketEquality
+import IPRADerivations.Algebra.FiniteFields.Words.PacketArithmetic
+import IPRADerivations.Algebra.FiniteSeries.WordFieldEvaluation
+import IPRADerivations.Algebra.FiniteSeries.WordFieldCode
+import IPRADerivations.Algebra.FiniteSeries.WordFieldSeparation
+import IPRADerivations.Algebra.FiniteSeries.WordFieldRoot
 import IPRADerivations.Algebra.FiniteSeries.TowerMonicLift
 import IPRADerivations.Algebra.FiniteSeries.TowerMonicRoot
 import IPRADerivations.Algebra.PolynomialWords.RootCount

@@ -538,6 +538,16 @@ The three residue lists are computed from [lattices and columns](../../../Analys
 The [signed minor estimate](OrdinaryQueryMinorMixture.lean) uses the rank and coordinate bounds at the same query.
 [Compare the diagonal and identity amounts](OrdinaryQueryMomentSpace.lean) and [apply the gauge split](OrdinaryQueryPairSize.lean) to get the two size tests from one set of data.
 
+## The theta root in coefficient coordinates
+
+The theta construction uses [decoding](TerminalNullPackDecode.lean),
+[addition](TerminalNullPackSum.lean) and [equality of packed coordinates](TerminalNullCouplingThetaPackEquality.lean).
+[Identify the searched relation](TerminalNullCouplingThetaFieldEvaluation.lean),
+then specialize the [field code](TerminalNullCouplingThetaFieldCode.lean),
+[separation](TerminalNullCouplingThetaFieldSeparation.lean) and
+[root](TerminalNullCouplingThetaFieldRoot.lean) from
+[the general construction](../../../Algebra/FiniteSeries/WordFieldRoot.lean).
+
 ## Column counts and directed fees
 
 [`column_reads`](TerminalNullChoiceColumns.lean) computes the unmarked
