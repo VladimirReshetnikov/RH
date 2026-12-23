@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **107 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive logarithm: finite series, local/near-one Mercator comparisons, positive-axis values/increments/bounds (including rational-rate `under` calculus and Robin artanh bounds in `RationalLogarithmRate`), right-half-plane charts, and Robin logarithm estimates.
+This directory contains **113 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive logarithm: finite series, local/near-one Mercator comparisons, positive-axis values/increments/bounds (including rational-rate `under` calculus and Robin artanh bounds in `RationalLogarithmRate`), right-half-plane charts, and Robin logarithm estimates.
 
 The [square root bound](PositiveAxis/Bounds/LogSqrtBound.lean) for the real logarithm is a standard-model estimate used in the Euler series and contour sums.
 
@@ -29,6 +29,31 @@ For factor bounds `(Aᵢ/Bᵢ)^e`, multiply each factor by
 by this product preserves the given bound on a fixed rational.
 The same scales restore the original product code.
 
+[Choose a dyadic upper bound for a rational root](PositiveAxis/Bounds/RationalDyadicRoot.lean).
+For `a,b,e ≥ 1`, the binary lengths of `a` and `b` give
+a dyadic ratio `A/B` with `a B^e ≤ b A^e ≤ 2^(2e) a B^e`.
+
+[Apply a dyadic root bound to an embedded rational](PositiveAxis/Bounds/RationalDyadicRootCap.lean).
+For `y ≠ 0` and `e ≥ 1` the computed ratio satisfies
+`|y| ≤ (A/B)^e ≤ 2^(2e)|y|`, including for unreduced input fractions.
+
+[Compute dyadic bounds for every factor](PositiveAxis/Bounds/RationalDyadicRootFamily.lean).
+Nonvanishing of the product and a positive degree suffice to
+construct positive tables bounding all embedded factors.
+
+[Tabulate signed logarithm prices](PositiveAxis/Bounds/RationalHarmonicPrices.lean).
+The price at each positive ratio includes the harmonic ceiling
+and a reserve of one real unit at the common scale.
+
+[Bound the harmonic ceiling of a dyadic root](PositiveAxis/Bounds/RationalDyadicRootPrice.lean).
+For positive degree and scale, the additional cost per root
+is at most `2D + 3` in the integer price before the reserve.
+
+[Compare a root price with the original logarithm](PositiveAxis/Bounds/RationalHarmonicRootTable.lean).
+For nonzero input `y`, positive degree `e` and scale `D`,
+a bound `log |y| ≤ b/D` gives `e(A − D) ≤ b + e(2D + 6)`
+for the table price `A` at that entry.
+
 For nonzero rationals, the [scalar logarithm bounds](PositiveAxis/Bounds/RationalLogarithmCappedPower.lean)
 add the bounds on `log |x|` and `log |y|` to bound `log |xy|`.
 At the same positive scale `D`, a bound of `a/D` on `log |x|` gives
@@ -42,7 +67,7 @@ upper bound on its absolute value.
 |---|---:|---|
 | `FiniteSeries/` | 19 | Exponential composition and finite-series remainders. |
 | `Local/` | 9 | Local logarithm estimates. |
-| `PositiveAxis/` | 61 | [Bound the rounded finite logarithm of the unit](PositiveAxis/Bounds/RationalFiniteUnitRows.lean). [Fit a product of three powers below an exponential ceiling](PositiveAxis/Bounds/RationalDyadicCeiling.lean). [Preserve the cost under rational equality](PositiveAxis/Bounds/RationalLogPriceCongruence.lean). [Pay for the box with a single-column rate](PositiveAxis/Bounds/RationalLogarithmBoxScale.lean). [Compute the largest rate for the chosen box estimate](PositiveAxis/Bounds/RationalLogarithmBoxRate.lean). [Bound the rate of a scaled square](PositiveAxis/Bounds/RationalLogarithmSquaredCharge.lean). [Compute the logarithmic cost of a finite part](PositiveAxis/Bounds/RationalFinitePartLog.lean). [Compute logarithms for a row of rational factors](PositiveAxis/Bounds/RationalLogarithmFactorRows.lean). [Bound products and powers of rational scalars](PositiveAxis/Bounds/RationalLogarithmCappedPower.lean) and [divide a signed allowance among equal factors](PositiveAxis/Bounds/RationalLogarithmColumnBudget.lean). [Bound a harmonic ceiling on both sides](PositiveAxis/Bounds/RationalHarmonicCeilingBand.lean) and [use a power of an adjacent ratio](PositiveAxis/Bounds/RationalLogarithmStep.lean). [A harmonic lower estimate](PositiveAxis/Bounds/RationalLogarithmHarmonicFloor.lean). [Cancel a common logarithm in a ratio](PositiveAxis/Bounds/RationalLogarithmCancellation.lean). [Test a price at a specified scale](PositiveAxis/Bounds/RationalLogarithmTest.lean). [Combine two rounded harmonic estimates](PositiveAxis/Bounds/RationalHarmonicCancellation.lean). [Products of rational factors](PositiveAxis/Bounds/RationalLogarithmFactors.lean). [Logarithm of a finite product](PositiveAxis/Bounds/RationalLogarithmProductSum.lean). [Compare with a power bounding the absolute value](PositiveAxis/Bounds/RationalLogarithmPower.lean). Named values, increments, and bounds on the positive real axis including [signed logarithm ceilings](PositiveAxis/Bounds/RationalLogarithmCeiling.lean), [common precision](PositiveAxis/Bounds/RationalLogarithmPrecision.lean), [reciprocal error](PositiveAxis/Bounds/RationalLogarithmReciprocal.lean) and [signed comparisons](PositiveAxis/Bounds/RationalLogarithmComparison.lean). [Combine prices and errors](PositiveAxis/Bounds/RationalLogarithmEnclosures.lean), [test a signed budget](PositiveAxis/Bounds/RationalLogarithmBudget.lean) and [obtain strict rational bounds](PositiveAxis/Bounds/RationalLogarithmGap.lean). [Use a fixed harmonic mesh](PositiveAxis/Bounds/RationalLogarithmHarmonic.lean) and [bound the logarithm of a pair of powers](PositiveAxis/Bounds/RationalLogarithmPair.lean). [Sum prime logarithm bounds](PositiveAxis/Bounds/RationalPrimeProductRate.lean) and [price prescribed signed valuations](PositiveAxis/Bounds/RationalPrescribedRate.lean). [Bound prime products with rounded exponents](PositiveAxis/Bounds/RationalRoundedPrimeRate.lean). [Round down the target after a change of scale](PositiveAxis/Bounds/RationalLogarithmFloorBound.lean). [Bound a logarithm by a dyadic exponent](PositiveAxis/Bounds/RationalLogarithmDyadic.lean) and [price a scaled cyclic bound](PositiveAxis/Bounds/RationalCyclicLogarithm.lean). [Bound a natural logarithm at a prescribed price](PositiveAxis/Bounds/RationalNaturalLogarithm.lean). |
+| `PositiveAxis/` | 67 | [Bound the rounded finite logarithm of the unit](PositiveAxis/Bounds/RationalFiniteUnitRows.lean). [Fit a product of three powers below an exponential ceiling](PositiveAxis/Bounds/RationalDyadicCeiling.lean). [Preserve the cost under rational equality](PositiveAxis/Bounds/RationalLogPriceCongruence.lean). [Pay for the box with a single-column rate](PositiveAxis/Bounds/RationalLogarithmBoxScale.lean). [Compute the largest rate for the chosen box estimate](PositiveAxis/Bounds/RationalLogarithmBoxRate.lean). [Bound the rate of a scaled square](PositiveAxis/Bounds/RationalLogarithmSquaredCharge.lean). [Compute the logarithmic cost of a finite part](PositiveAxis/Bounds/RationalFinitePartLog.lean). [Compute logarithms for a row of rational factors](PositiveAxis/Bounds/RationalLogarithmFactorRows.lean). [Bound products and powers of rational scalars](PositiveAxis/Bounds/RationalLogarithmCappedPower.lean) and [divide a signed allowance among equal factors](PositiveAxis/Bounds/RationalLogarithmColumnBudget.lean). [Bound a harmonic ceiling on both sides](PositiveAxis/Bounds/RationalHarmonicCeilingBand.lean) and [use a power of an adjacent ratio](PositiveAxis/Bounds/RationalLogarithmStep.lean). [A harmonic lower estimate](PositiveAxis/Bounds/RationalLogarithmHarmonicFloor.lean). [Cancel a common logarithm in a ratio](PositiveAxis/Bounds/RationalLogarithmCancellation.lean). [Test a price at a specified scale](PositiveAxis/Bounds/RationalLogarithmTest.lean). [Combine two rounded harmonic estimates](PositiveAxis/Bounds/RationalHarmonicCancellation.lean). [Products of rational factors](PositiveAxis/Bounds/RationalLogarithmFactors.lean). [Logarithm of a finite product](PositiveAxis/Bounds/RationalLogarithmProductSum.lean). [Compare with a power bounding the absolute value](PositiveAxis/Bounds/RationalLogarithmPower.lean). Named values, increments, and bounds on the positive real axis including [signed logarithm ceilings](PositiveAxis/Bounds/RationalLogarithmCeiling.lean), [common precision](PositiveAxis/Bounds/RationalLogarithmPrecision.lean), [reciprocal error](PositiveAxis/Bounds/RationalLogarithmReciprocal.lean) and [signed comparisons](PositiveAxis/Bounds/RationalLogarithmComparison.lean). [Combine prices and errors](PositiveAxis/Bounds/RationalLogarithmEnclosures.lean), [test a signed budget](PositiveAxis/Bounds/RationalLogarithmBudget.lean) and [obtain strict rational bounds](PositiveAxis/Bounds/RationalLogarithmGap.lean). [Use a fixed harmonic mesh](PositiveAxis/Bounds/RationalLogarithmHarmonic.lean) and [bound the logarithm of a pair of powers](PositiveAxis/Bounds/RationalLogarithmPair.lean). [Sum prime logarithm bounds](PositiveAxis/Bounds/RationalPrimeProductRate.lean) and [price prescribed signed valuations](PositiveAxis/Bounds/RationalPrescribedRate.lean). [Bound prime products with rounded exponents](PositiveAxis/Bounds/RationalRoundedPrimeRate.lean). [Round down the target after a change of scale](PositiveAxis/Bounds/RationalLogarithmFloorBound.lean). [Bound a logarithm by a dyadic exponent](PositiveAxis/Bounds/RationalLogarithmDyadic.lean) and [price a scaled cyclic bound](PositiveAxis/Bounds/RationalCyclicLogarithm.lean). [Bound a natural logarithm at a prescribed price](PositiveAxis/Bounds/RationalNaturalLogarithm.lean). |
 | `RightHalfPlane/` | 15 | Right-half-plane increments, continuity, and Mercator comparisons near one. |
 | `Robin/` | 3 | Logarithm estimates used by the Robin inequality development. |
 

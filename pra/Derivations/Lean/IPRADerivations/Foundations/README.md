@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **607 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **608 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Distance between natural terms
 
@@ -180,6 +180,7 @@ as a power of `p` with exponent `2b binom(i,2)`.
   For a [signed body](SignedSums.lean) `f`, the natural body `f.absSquare` represents `|f(i,x)|²`.
   Use `ZB.absSquare_at` to read a term or `ZB.absSquare_of_toZ_eq` when the
   same value is written with a different pair of natural terms.
+- [Combine rounding allowances](SignedRoundingReserve.lean) using `rounding_reserve`. For `D,v ≥ 1` and `W ≥ T(8 + 3k)` the amount `DvW` covers both `T(2D + 6)` and `3Tvk` together.
 - [Signed floor division](SignedFloorOffset.lean) handles fixed charges. If a natural multiple of the quotient exceeds a nonnegative charge, the dividend is at least the denominator.
 
 - [Split a signed sum into independent coordinates](SignedSplit.lean).
@@ -381,7 +382,7 @@ induction step needs the bound `i < N`, use `ipra_binduct_upto N` and
 
 ## Catalog and ledgers
 
-- [`MODULES.md`](MODULES.md) — detailed module catalog (401 entries).
+- [`MODULES.md`](MODULES.md) — detailed module catalog (402 entries).
 - [`FIBER-CLAIMS.md`](../../../FIBER-CLAIMS.md) — claim-by-claim audit for the FIBER packet.
 - [`FINITE-DEMAND-CLAIMS.md`](../../../FINITE-DEMAND-CLAIMS.md) — claim-by-claim audit for the finite-demand packet.
 - [Prefix rules](SequencePrefixRules.lean) collect what every use of agreement through an index needs: it is reflexive, symmetric, transitive and monotone in the index; the two forms with a strict bound; a sequence computed at two lengths.

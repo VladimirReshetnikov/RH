@@ -3326,6 +3326,30 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimePooledFees`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimePooledFees.lean) | For the row hZA νₚ(G) + floor(hC/2^p), `pooled_floor` gives a local test before rounding. On a logarithm column with F = L! and 1 ≤ G ≤ 2^J, `pooled_total` gives the weighted bound hF(2ZAJ + 2C). Theorem `balanced_add_total` uses a real reserve to add a finite row. |
 | [`GRH/Completion/TerminalDyadicNormProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDyadicNormProduct.lean) | For a dyadic lift satisfying its price bounds, `recover` restores the raw rational product from the scaled value. With nonzero raw product and both orders at least two, `scaled_lower` transfers local lower bounds to the actual two multipliers. Given positive clearing, individual factor bounds and the selected column estimate, `scaled_log` supplies the chart logarithm bound. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimePooledThreshold`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimePooledThreshold.lean) | For m ≥ 1, `pooled_repeat` bounds a signed quantity by m copies of a signed row plus a pooled error, given the local inequality before rounding. Theorem `dyadic_sum_nonnegative` makes the two further dyadic charges available in `pooled_threshold` at multiplicities 2u and v. |
+| [`GRH/Completion/TerminalRateHeckePooledSize`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckePooledSize.lean) | For x ≥ 2673, m ≤ x, r ≤ 3x^5, k ≤ r+1 and f ≤ x^12, `pooled_size` bounds 2ZA x^34 + 2C by v x^59 using the pair count and the specified valuation and dyadic multiplicities. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeUniformIndex`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeUniformIndex.lean) | With unit weights, `row_uniform` reads the original signed row at the second projection of an index code. Theorem `total_uniform_index` preserves its weighted sum, and `total_uniform_index_le` carries one upper bound into the indexed context. |
+| [`GRH/Completion/TerminalRateHeckePooledGeometry`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckePooledGeometry.lean) | Under both source conditions, the cutoff, level and order bounds and divisibility of the left modulus by six, `pooled_geometry` gives a positive lift count, bounds the empty-row factor G at the actual place count by 1 ≤ G ≤ 2^(x^34), and bounds the pooled coefficient by v times the far cutoff. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeUniformBudget`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeUniformBudget.lean) | Theorem `total_uniform_combine` commutes adding two uniform rows with taking their indexed weighted total. Theorem `balanced_uniform_extra` adds a common signed fee to each indexed comparison given one bound on the extra row and sufficient real reserve at each index. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeIndexIntroduction`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeIndexIntroduction.lean) | Theorem `allIndices_of_indexed` introduces the universal test from one derivation in the indexed context. Theorem `allIndices_iff_indexed` gives equivalence of the two derivability judgments for arbitrary formulas and hypotheses, including quantified ones. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeLocalErrors`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeLocalErrors.lean) | The structure LocalErrors fixes a single order G, two multiplicities Z and A and a remainder C. Under 1 ≤ G ≤ 2^J and 2ZAJ + 2C ≤ vN, `total_le` bounds the weighted charge at clearing c by cFvN for logarithm weights and F = L!. |
+| [`GRH/Completion/TerminalDyadicPooledFees`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDyadicPooledFees.lean) | The definition ordinaryErrors selects the four local error parameters at the ordinary cutoff. Given the size bounds and the original indexed tests, `pooled_tests` uses the reserve for v times the far cutoff to add the common fee to every lift while preserving the comparison price. |
+| [`GRH/Completion/TerminalDyadicPooledGain`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDyadicPooledGain.lean) | Given a positive lift count, both orders at least two, lift prices and a nonzero raw product, `pooled_gain` transfers one local inequality on the raw product to the scaled multiplier gain after the common error row is added. |
+| [`GRH/Completion/OrdinaryQueryRawNorms`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryRawNorms.lean) | Theorem `dyadic_of_raw` reduces the dyadic query to witnesses and estimates on an unscaled product. Theorem `rh_of_raw_at_cutoff` gives the closed iPRA judgment for ordinary RH conditional on `rawNorms cutoff`. The required witnesses, size and lift estimates, nonvanishing and local inequalities remain open. |
+| [`Analysis/Logarithm/PositiveAxis/Bounds/RationalDyadicRoot`](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalDyadicRoot.lean) | For x,e ≥ 1, `dyadic_root_window` brackets 2x between the powers of two with exponents ke and (k+1)e. For a,b ≥ 1, `dyadic_root` constructs a positive dyadic ratio A/B with a B^e ≤ b A^e ≤ 2^(2e) a B^e. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeConstantPrices`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeConstantPrices.lean) | For a constant signed price a, `signed_arch` gives the real sum ma and `signed_fees` and `signed_total` give zero finite charges. If UF ≥ 1, `signed_floor_each` proves every row test at price floor(KH/(UF)) for any signed target H. |
+| [`Analysis/Logarithm/PositiveAxis/Bounds/RationalDyadicRootCap`](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalDyadicRootCap.lean) | For a nonzero rational y and e ≥ 1, `dyadic_root_cap` bounds the embedded value by A^e/B^e using positive dyadic terms A and B. The reverse estimate gives (A/B)^e ≤ 2^(2e)|y| for any representation of y. |
+| [`GRH/Completion/TerminalRateHeckeFloorRows`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeFloorRows.lean) | With UF ≥ 1, `floor_tests` verifies the norm, projection and pairing rows using signed floors. The finite total vanishes by `floor_total` and `floor_allowance` bounds the loss by three units per copy. Theorem `floor_balance` reduces the balanced budget to one comparison on the original row. |
+| [`Analysis/Logarithm/PositiveAxis/Bounds/RationalDyadicRootFamily`](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalDyadicRootFamily.lean) | Given e ≥ 1 and a nonzero rational product, `root_ratios` constructs two positive tables of powers of two. The e-th power of their ratio at each index bounds the magnitude of the corresponding embedded factor. |
+| [`Analysis/Logarithm/PositiveAxis/Bounds/RationalHarmonicPrices`](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalHarmonicPrices.lean) | Theorem `harmonicPrices_at` reads each signed price as D plus the harmonic ceiling at mesh and scale D. Given D ≥ 1 and positive ratios, `harmonicPrices_under` bounds every logarithm by the price minus D, divided by D. |
+| [`Analysis/Logarithm/PositiveAxis/Bounds/RationalDyadicRootPrice`](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalDyadicRootPrice.lean) | Given y ≠ 0, e,D ≥ 1 and log |y| ≤ a/D, `dyadic_root_price` bounds e times the harmonic ceiling of the chosen dyadic root ratio at scale D by a + e(2D + 3). |
+| [`GRH/Completion/TerminalDyadicRootPrices`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDyadicRootPrices.lean) | Given e,K,UF ≥ 1, a nonzero raw product and the indexed price comparison, `priced_tests` verifies the factor bounds, logarithm prices and original lift tests. The ratios depend only on the factors and degree. The prices and three inverse rows use the resulting scale. |
+| [`GRH/Completion/OrdinaryQueryDyadicPrices`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDyadicPrices.lean) | Theorem `raw_of_priced` supplies the raw norm criterion using computed ratios and prices. Theorem `rh_of_priced_at_cutoff` proves RHDerivable conditional on `pricedNorms cutoff`. This still requires witnesses, dimension and mesh estimates, nonvanishing, the column bound, the signed row comparison and local estimates. |
+| [`GRH/Completion/TerminalRateHeckeRootRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeRootRoom.lean) | Under both source conditions, the place cutoff and B ≥ 1, `root_room` bounds T(8 + 3k) by a single archimedean allowance at the actual place count, lift count and base, with k twice the integer half of the rank. |
+| [`Foundations/SignedRoundingReserve`](Lean/IPRADerivations/Foundations/SignedRoundingReserve.lean) | Given D,v ≥ 1, W ≥ T(8 + 3k) and ea ≤ b + e(2D + 6), `rounding_reserve` transfers the bound TPb + C ≤ DePH to TePa + C + 3TePvk ≤ DeP(H + vW) for signed a,b,C,H. |
+| [`GRH/Completion/TerminalDyadicTwistChoice`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDyadicTwistChoice.lean) | A single signed row selects the local threshold. When the small nonsplit indicator is one, `threshold_on` reads the stack threshold. When it is zero, `threshold_off` reads the level threshold. |
+| [`Analysis/Logarithm/PositiveAxis/Bounds/RationalHarmonicRootTable`](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalHarmonicRootTable.lean) | For y ≠ 0 and D ≥ 1, `absolutePrice_under` and `absolutePrice_le` bound log |y| by a harmonic ceiling within three price units of any upper bound at scale D. At any index and parameter, `root_prices_of_cap` gives e(A − D) ≤ b + e(2D + 6) for degree e ≥ 1, table price A and input bound log |y| ≤ b/D. |
+| [`GRH/Completion/TerminalRateHeckeAbsolutePrices`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeAbsolutePrices.lean) | Given positive scale, degree and column count, the prescribed clearing, a nonzero factor and the rounding reserve, `comparison_of_absolute` obtains the signed comparison from a bound using the harmonic ceiling for the original absolute value and the weighted finite total. |
+| [`GRH/Completion/TerminalDyadicAbsoluteBudget`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDyadicAbsoluteBudget.lean) | With clearing eP, positive e,K,v, the archimedean reserve and a nonzero product of factors, `price_of_absolute` derives the indexed price test from the absolute budget at each lift. All indices use the same weighted finite sum. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ActionOrbit`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ActionOrbit.lean) | For `m = φ(D)`, `action_orbit_at_of_lt` reads the companion coordinates from reduction column `j + m − 1 − b` whenever it is below `D`. Under `2m ≤ D`, `action_orbit_at` covers all `i,j,b < m`. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ActionResidueColumn`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ActionResidueColumn.lean) | For `q,D ≥ 1`, `2φ(D) ≤ D` and integral input rows, `reads_action_column` represents each column of the cyclotomic multiplication matrix by a weighted sum of shifted reduction columns. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicPowerAction`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicPowerAction.lean) | Assuming the reduction columns evaluate to the corresponding powers, `cyclotomic_power_action` gives the multiplier of the action for integral input. Under the same degree and coefficient bounds, `cyclotomic_product_value` makes evaluation multiplicative on remainders of two integral inputs. |
@@ -13073,6 +13097,344 @@ summed over `j` terms. It is nonnegative, so the
     X − u (2 Bₚ) − (m (Rₚ + Eₚ) + v Bₚ) ≤ Y.
 
 The initial local inequality remains a hypothesis.
+
+#### Bound the pooled cost for one lift
+
+Take `x ≥ 2673`, `m ≤ x`, `r ≤ 3x^5`, `k ≤ r+1` and `f ≤ x^12`.
+Using the [pair count](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeScalarSize.lean) `5rm²`, the
+[size estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckePooledSize.lean) takes
+
+    Z = 3v (5rm²),    A = (4f + 3)r,
+    C = Z + mv (r + k) (1 + 10r).
+
+These satisfy `Z ≤ 45v x^7`, `A ≤ 21 x^17` and
+`C ≤ 262v x^11`. Thus `2ZA x^34 + 2C ≤ 2414v x^58 ≤ v x^59`.
+For `1 ≤ G ≤ 2^(x^34)`, this bounds the coefficient of `hF`
+in the [weighted sum](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimePooledFees.lean) at `J = x^34`.
+The bound on `G` and the [local inequality](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimePooledThreshold.lean)
+must still be proved for the chosen data.
+
+#### Read a uniform signed row at every index
+
+Repeat a signed prime row `R` in a [uniform column](Lean/IPRADerivations/Foundations/SignedUniformColumns.lean)
+with unit weight. At each index code the [row value](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeUniformIndex.lean)
+depends only on the second projection. Pulling the weights back
+along that same projection preserves the [signed total](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeIndexedResidual.lean).
+
+Consequently any bound `total s R ≤ H` gives the corresponding
+bound at the indexed scale with right side `atIndexZ H`. The
+result applies to signed entries without separate estimates
+for the positive and negative parts.
+
+#### Evaluate the pooled size bound at the ordinary cutoff
+
+Assume both source conditions, `x ≥ cutoffWithPlaces s t`,
+`B ≥ 1`, `2 ≤ q₁,q₂ ≤ cofinalBase^11` and divisibility of
+the left modulus by six. The [source geometry](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckePooledGeometry.lean)
+identifies the full count with the actual place count.
+At this count the [empty-row factor](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeFlatSize.lean) satisfies
+`1 ≤ G ≤ 2^(x^34)` and the lift count `m` is positive.
+
+For the source rank and auxiliary rank, the [size
+estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckePooledSize.lean) gives `2ZA x^34 + 2C ≤ v · far`.
+This supplies the numerical bounds for the [pooled
+row](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimePooledFees.lean). The local valuation comparison and the
+real reserve for the resulting charge remain separate inputs.
+
+#### Pay a common extra fee across indexed comparisons
+
+Let `R` and `E` be signed prime rows. Taking their sum
+before forming the [uniform column](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeUniformIndex.lean) gives
+the same indexed weighted total as adding the two indexed
+rows. The [indexed budget theorem](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeUniformBudget.lean) therefore
+uses a single bound `total s E ≤ cFq` on the extra fee.
+
+At each index start with a balanced comparison for `R` at
+real cost `a`. The [reserve rule](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimePooledFees.lean) pays for
+`R + E` at cost `b` when `b + Kq ≤ a` at that index.
+The comparison row, multiplicity and price are unchanged.
+The reserve still has to be checked at each index.
+
+#### Introduce the universal index test from one derivation
+
+A derivation of `A` in `indexed Γ m` gives a derivation
+of [the guarded formula](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeAllIndices.lean) `allIndices m A`
+in `Γ`. The [introduction rule](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeIndexIntroduction.lean) takes an
+arbitrary code with first projection below `m` and second
+projection equal to the original parameter. Substitution of
+equals transports each original hypothesis, including those
+with quantifiers.
+
+Together with `of_allIndices` this gives an equivalence
+of derivability judgments. An indexed proof suffices for
+all codes satisfying the guards, including any outside
+the image of the pairing function.
+
+#### Pay the same local error in every ordinary lift
+
+Choose [local error data](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeLocalErrors.lean) `G,Z,A,C` before
+selecting a prime. For `1 ≤ G ≤ 2^J` and `2ZAJ + 2C ≤ vN`,
+the [pooled fee](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimePooledFees.lean) has total at most `cFvN`
+at clearing `c` on a logarithm column with `F = L!`.
+
+The [ordinary choice](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDyadicPooledFees.lean) uses the empty-row
+factor at the actual place count and the three multiplicities
+from the [cutoff estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckePooledGeometry.lean). Take `N` to be
+the far cutoff. Starting from the tests for a uniform row,
+apply the [reserve rule](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeUniformBudget.lean) at each index. The
+adjusted real cost decreases by `KvN` and the comparison price
+is unchanged. The [introduction rule](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeIndexIntroduction.lean)
+returns the full family of tests.
+
+The size bounds and original tests are hypotheses. This step
+still leaves the factor estimates and local lower bounds for
+the [rational product](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDyadicNormProduct.lean) to be supplied.
+
+#### Test a local valuation on the raw product
+
+At a prime `p` and threshold `w`, let `e` denote the field
+degree, `h = eP`, `m` the lift count and `i` the index row
+at the prescribed width. Put `X = 2hrw − 2ei` and let `Y`
+be the valuation of the [raw product](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDyadicNormProduct.lean) raised
+to `P`. For local error data `G,Z,A,C` and a signed row `R`
+the [sufficient inequality](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDyadicPooledGain.lean) is
+
+    2^p (X − Y − m Rₚ − hZA νₚ(G)) ≤ hC.
+
+Assume `m ≥ 1`, both orders at least two, the lift prices
+and a nonzero raw product. The [threshold estimate](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimePooledThreshold.lean)
+then accounts for the [common fee](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDyadicPooledFees.lean) and
+both dyadic charges. Restoring the scales gives the required
+multiplier gain at `w`. The displayed inequality still needs
+a proof at every required prime and threshold.
+
+#### Ordinary RH from bounds on an unscaled product
+
+The [raw product criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryRawNorms.lean) implies the
+[dyadic lift criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDyadicRows.lean). At the cutoff,
+`rh_of_raw_at_cutoff` proves `RHDerivable` from
+`rawNorms cutoff`. This hypothesis remains open.
+
+For each dominating generated point, choose `m,P,τ,d,r`,
+a rational contribution `R` for the selected columns, a
+family `f` of rational factors, Gram data `a` and a dyadic
+lift `F`. The supply guard gives the two level primes and
+the [numerical bounds](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckePooledGeometry.lean) needed to pay the
+common fee. The following estimates are still required.
+
+1. Verify positive width, rank and field degree, the dimension
+   and rank fraction bounds, the copy bound and the mesh budget.
+2. Show that the [raw product](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDyadicNormProduct.lean) is nonzero.
+   Supply the individual factor bounds and the rate bound for
+   `R` at the principal column limit. Check the lift prices and
+   the [original indexed tests](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDyadicPooledFees.lean).
+3. Put `U` equal to the scaled value, `Q = U^(P+1)` and
+   `N = count(z) + den(Q) + 1`. At every prime below `N`
+   supply the [local inequality](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDyadicPooledGain.lean) for the
+   raw product at the stack threshold when active and at the
+   level threshold when inactive. The latter applies even when
+   the dyadic criterion would skip that prime.
+
+#### Bound the root of a positive rational by a dyadic ratio
+
+For positive `x,e` let `k` be the quotient of the
+[binary length](Lean/IPRADerivations/Analysis/Polynomials/RootFinding/Adequacy/GaussianRootSchedule.lean) of `x` by `e`. Then
+`(2^k)^e ≤ 2x ≤ (2^(k+1))^e`. For positive `a,b` take
+the upper choice `A` for `a` and the lower choice `B` for
+`b`. The [dyadic root estimate](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalDyadicRoot.lean) gives
+
+    a B^e ≤ b A^e ≤ 2^(2e) a B^e.
+
+Thus `A/B` bounds the positive root of degree `e` of `a/b`
+from above within a factor of four. The inequalities are
+expressed using natural powers. They can provide the ratios
+for [rational normalization](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalDyadicNormalization.lean) once individual
+rational bounds are available.
+
+#### Round a signed target down at every index
+
+A [constant signed price](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeConstantPrices.lean) `a` contributes
+`ma` over `m` entries at the real place. Every finite charge
+and the weighted total vanish. The row tests follow from
+`(UF)a ≤ KH`. For `UF ≥ 1` the [signed floor](Lean/IPRADerivations/Foundations/SignedFloor.lean)
+of `KH/(UF)` satisfies this inequality even for negative
+`H`.
+
+#### Control the cost of a dyadic bound for an embedded rational
+
+For a nonzero rational `y` and `e ≥ 1` apply the
+[dyadic estimate](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalDyadicRoot.lean) to the absolute numerator
+and positive denominator. The [embedded bound](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalDyadicRootCap.lean)
+gives positive `A,B` with
+
+    |y| ≤ (A/B)^e ≤ 2^(2e) |y|.
+
+The first inequality uses the [radius of the embedding](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalEmbeddedRadius.lean).
+The reverse estimate holds for the code's own numerator and
+denominator, so reducing the fraction is unnecessary.
+
+#### Choose the three inverse prices by signed division
+
+Put `T = UF ≥ 1` and use the [constant signed price](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeConstantPrices.lean)
+`floor(KH/T)` for each target `H = β − J, β, 2β + Y`.
+These [three rows](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeFloorRows.lean) pass the norm, projection
+and pairing tests, including when `β − J` is negative. Their
+finite total is zero. For `k = 2n` their real sum `S` satisfies
+
+    Kk (4β + Y − J) ≤ T (S + 3k).
+
+The [residual budget](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeResidualRows.lean) therefore follows
+from one comparison on the original row with a rounding
+allowance of `3Tcvk`. That comparison still requires a proof.
+
+#### Choose dyadic bounds for all factors from a nonzero product
+
+A [nonzero product](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/WeightedProductRatio.lean) makes every rational
+factor nonzero. For one degree `e ≥ 1` the [two tables](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalDyadicRootFamily.lean)
+`rootT` and `rootB` apply the [dyadic root bound](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalDyadicRootCap.lean)
+at each index. Their entries are positive and satisfy
+`|fᵢ| ≤ (Aᵢ/Bᵢ)^e`. This supplies both `positiveRatios` and
+`factorCaps` for [product normalization](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteProducts/Estimates/RationalProductNormalization.lean).
+
+#### Reserve one unit in each logarithm price
+
+At a common mesh and scale `D ≥ 1` the [signed table](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalHarmonicPrices.lean)
+assigns the price `Pᵢ = D + harmonicCeiling(Aᵢ,Bᵢ,D,D)`.
+For any [positive ratios](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteProducts/Estimates/RationalProductNormalization.lean), including
+[dyadic bounds for a product](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalDyadicRootFamily.lean), the
+[harmonic ceiling](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalHarmonicCancellation.lean) gives
+
+    log(Aᵢ/Bᵢ) ≤ (Pᵢ − D)/D.
+
+This reserves one real unit in `Pᵢ/D` at every index.
+
+#### Bound the logarithm cost of a dyadic root
+
+Let `y ≠ 0`, `e,D ≥ 1` and suppose `log |y| ≤ a/D` in the
+rational logarithm test. For the [dyadic root ratio](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalDyadicRootCap.lean)
+`A/B`, let `C` be its harmonic ceiling at mesh and scale `D`.
+The [price bound](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalDyadicRootPrice.lean) is
+
+    eC ≤ a + e(2D + 3).
+
+The [dyadic comparison](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmTest.lean) costs `2D` per
+root and the [reverse ceiling bound](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalHarmonicCeilingBand.lean) costs
+three more. The [signed table](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalHarmonicPrices.lean) adds its
+separate reserve of `D` to `C`.
+
+#### Compute the lift prices from the factors and degree
+
+The [computed lift](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDyadicRootPrices.lean) first takes the
+[dyadic ratios](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalDyadicRootFamily.lean) from the rational factors
+and the degree `e`. Once the scale is known, it uses the
+[harmonic prices](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalHarmonicPrices.lean) at scale `K` and
+[three signed floors](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeFloorRows.lean) at each index.
+
+Suppose `e,K,UF ≥ 1` and the raw product is nonzero.
+For a supplied signed row `A`, the formula `priceTest` asks
+for one comparison at every lift index. It accounts for the
+three rounding errors. Given this comparison, `priced_tests`
+derives the individual factor bounds, the logarithm prices
+and the original lift tests.
+
+#### Ordinary RH from the computed price criterion
+
+The [ordinary price criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDyadicPrices.lean) implies the
+[raw norm criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryRawNorms.lean). In particular
+`rh_of_priced_at_cutoff` derives `RHDerivable` given
+`pricedNorms cutoff`. This premise remains open.
+
+For each dominating generated point choose `m,P,τ,d,r`,
+a column contribution `R`, rational factors `f`, Gram data
+`a` and a signed row `A`. The factors and degree determine
+the normalized value `U` before the principal mesh is chosen.
+The supply guard gives positive scales for the
+[computed lift](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDyadicRootPrices.lean). It remains to prove
+
+1. The dimension, rank fraction, copy and mesh bounds,
+   including positive width, rank and field degree.
+2. Nonvanishing of the raw product, the rate bound for `R`
+   and the indexed comparison `priceTest` for `A`.
+3. With `Q = U^(P+1)` and `N = count(z) + den(Q) + 1`,
+   the [local estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDyadicPooledGain.lean) at each prime below `N`
+   at the stack threshold when active and at the level
+   threshold when inactive.
+
+#### Reserve a single allowance for the rounding errors
+
+Let `k = 2 floor(rank/2)`. Given both source conditions,
+`x ≥ cutoffWithPlaces(s,t)` and `B ≥ 1`, the
+[rounding estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeRootRoom.lean) gives
+
+    T (8 + 3k) ≤ arch(T, placeCount, lifts, base).
+
+Indeed `8 + 3k ≤ 20x^5 ≤ x^8 ≤ base`. The place count,
+lift count and strict binary length of the base are positive.
+Thus one [archimedean allowance](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeBudget.lean) covers this
+amount at any common scale `T`. The full indexed comparison
+in the [ordinary criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDyadicPrices.lean) remains open.
+
+#### Pay two rounding costs from a common reserve
+
+For natural parameters with `D,v ≥ 1` and `W ≥ T(8 + 3k)`,
+the [signed estimate](Lean/IPRADerivations/Foundations/SignedRoundingReserve.lean) uses
+
+    T(2D + 6) + 3Tvk ≤ DvW.
+
+Given `ea ≤ b + e(2D + 6)` and `TPb + C ≤ DePH`, this yields
+
+    TePa + C + 3TePvk ≤ DeP(H + vW).
+
+The quantities `a,b,C,H` may have either sign. The
+[archimedean allowance](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeRootRoom.lean) provides the
+required size of `W` at the ordinary cutoff.
+
+#### Select both local thresholds with a signed row
+
+Let `c` be the small nonsplit indicator at `p`. The
+[threshold row](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDyadicTwistChoice.lean) has value
+
+    c (stackThreshold − levelThreshold) + levelThreshold.
+
+Under `c = 1` this gives the stack threshold. Under
+`c = 0` it gives the [level threshold](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantTwistGains.lean).
+These identities select the right input to the
+[ordinary price criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDyadicPrices.lean). The local
+valuation inequalities still require proofs.
+
+#### Compare each root price with the original logarithm
+
+At any index and parameter let `y` be the nonzero input
+factor, `e ≥ 1` the degree and `D ≥ 1` the common scale.
+For `log |y| ≤ b/D`, the [harmonic ceiling](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalHarmonicRootTable.lean)
+`C` for `|y|` satisfies `C ≤ b + 3`.
+
+For the [signed table price](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalHarmonicPrices.lean) `A` of the
+[dyadic root ratio](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalDyadicRootFamily.lean), subtract the reserve
+`D`. The [root estimate](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalDyadicRootPrice.lean) then gives
+
+    e(A − D) ≤ C + e(2D + 3) ≤ b + e(2D + 6).
+
+This is the cost hypothesis of the [signed reserve
+estimate](Lean/IPRADerivations/Foundations/SignedRoundingReserve.lean) with `a = A − D`. The estimate
+applies to each entry separately.
+
+#### Compare the original factors using one weighted finite sum
+
+For a signed row `A` compute the weighted total `B = total S A`
+once. At each lift index let `y` be the original rational factor,
+`L` the [harmonic ceiling](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalHarmonicRootTable.lean) for `|y|` at scale
+`K`, `T = UF` and `k = 2 floor(rank/2)`. The [absolute budget](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeAbsolutePrices.lean)
+uses two copies of the archimedean allowance `W`. It asks for
+
+    TP L + KU B ≤ K(eP) v (2W + rβ + k(4β + Y − J)).
+
+Here `r` is the auxiliary rank. The [remaining allowance](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeRootRoom.lean)
+`W ≥ T(8 + 3k)` covers [both rounding costs](Lean/IPRADerivations/Foundations/SignedRoundingReserve.lean).
+For clearing `eP` and `e,K,v ≥ 1`, a nonzero product supplies
+nonvanishing at each index. The [indexed argument](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDyadicAbsoluteBudget.lean)
+then derives the [price test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDyadicRootPrices.lean) from these
+inequalities. The absolute budgets still require proofs.
 
 #### A prime product for the selected progression
 

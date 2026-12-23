@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,874 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,886 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -194,6 +194,67 @@ the scales to the common power recovers the raw product.
 With nonzero raw product and both orders at least two, local
 bounds transfer to the two multipliers. The chart logarithm
 also needs positive clearing and the factor and column bounds.
+
+[Bound the cost of the pooled row](TerminalRateHeckePooledSize.lean).
+With `x ≥ 2673`, `m ≤ x`, `r ≤ 3x^5`, `k ≤ r+1` and `f ≤ x^12`,
+the two terms `2ZA x^34 + 2C` fit within `v x^59` per lift.
+Applying this to the row requires the corresponding bit bound
+on the factor whose valuations it uses.
+
+[Evaluate the pooled cost at the actual place count](TerminalRateHeckePooledGeometry.lean).
+Under the source, cutoff and order bounds, with the left
+modulus divisible by six, the lift count is positive. The
+empty-row factor lies between one and `2^(x^34)` and the
+pooled coefficient is at most `v` times the far cutoff.
+
+[Pay the pooled fee on every lift](TerminalDyadicPooledFees.lean).
+Use the reserve for `v` times the far cutoff to add a common
+local error to the uniform row. The original indexed tests
+and the size bounds for this error suffice for the resulting
+family of tests at the same comparison price.
+
+[Test the original product at one prime](TerminalDyadicPooledGain.lean).
+With positive lift count, both orders at least two, lift prices
+and a nonzero raw product, one inequality before rounding
+suffices for the multiplier gain at the chosen threshold.
+
+[Use an unscaled product in the ordinary query](OrdinaryQueryRawNorms.lean).
+Theorem `rh_of_raw_at_cutoff` requires `rawNorms cutoff`.
+The supply guard supplies the bounds for the pooled fee.
+Witnesses, dimension and mesh estimates, factor and column
+bounds, lift prices and original tests, nonvanishing and local
+inequalities for the raw product still need proofs.
+
+[Choose the norm, projection and pairing rows by signed floors](TerminalRateHeckeFloorRows.lean).
+When `UF ≥ 1` these rows add zero finite charge. One comparison
+with three units of rounding allowance per copy suffices for
+the balanced budget.
+
+[Compute the lift ratios and prices](TerminalDyadicRootPrices.lean).
+Given positive degree and scales, a nonzero raw product and
+one indexed comparison on the supplied signed row, `priced_tests`
+establishes the factor bounds, prices and original lift tests.
+
+[Use computed prices in the ordinary query](OrdinaryQueryDyadicPrices.lean).
+Theorem `rh_of_priced_at_cutoff` requires `pricedNorms cutoff`.
+Given the factors and degree, the lift ratios and prices are
+determined. The witnesses, size bounds, nonvanishing, column
+estimate, signed row comparison and local estimates remain open.
+
+[Bound the rounding allowance](TerminalRateHeckeRootRoom.lean).
+At the place cutoff with both source conditions and positive `B`,
+one archimedean allowance covers `T(8 + 3k)` for `k` twice the
+integer half of the rank.
+
+[Select both local thresholds in one row](TerminalDyadicTwistChoice.lean).
+The small nonsplit indicator selects the stack threshold at
+one and the level threshold at zero.
+
+[Use the original absolute logarithms](TerminalRateHeckeAbsolutePrices.lean)
+with [one weighted prime sum for all lift indices](TerminalDyadicAbsoluteBudget.lean).
+For a nonzero product, the prescribed clearing, positive degree,
+scale and column count, and sufficient rounding allowance, the
+absolute budget at each lift suffices for the indexed price test.
 
 ## Conventions
 
