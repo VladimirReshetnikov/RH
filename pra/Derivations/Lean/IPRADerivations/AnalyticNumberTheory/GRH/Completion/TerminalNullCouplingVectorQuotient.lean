@@ -13,14 +13,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry subst_sequence)
 open LeanProofs.IPRA.Algebra.FiniteAlgebra (exact_vector_quotient)
-open HeckeColengthResidueSums (scalarVector subst_scalarVector scalar_vector_at)
-open HeckeColengthRawPivotUnitReading (raw_packet_tensor_unit_fields raw_packet_modulus_positive)
-open HeckeColengthMonicTensor (monicProductWord)
+open HeckeColengthResidueSums (scalarVector subst_scalarVector)
 open Primes (prime)
-open private scalar_unit_one from
-  IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingTwistPower
+open LeanProofs.IPRA.Algebra.FiniteSeries (one_fixes_power)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -39,16 +36,8 @@ theorem imprimitive_at (p F T l : PTm n) (h : Γ ⊢[PRAAx] neg (primitiveVector
 theorem monic_power_reduced (q F R S X i : PTm n)
     (hq : Γ ⊢[PRAAx] le two q) (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw q F)) :
     Γ ⊢[PRAAx] scalarVector q F one (monicPower q F R S X i) ≐ monicPower q F R S X i := by
-  have pos := le_trans Common.one_le_two hq
-  let C := monicProductWord q F R
-  have e := scalar_unit_one (monicPacket q F R S) (raw_packet_modulus_positive q F C S pos)
-  have fields := raw_packet_tensor_unit_fields (Γ := Γ) q F C S
-  unfold monicPacket at e
-  ipra_rw [fields.andE₁,fields.andE₂.andE₁] at e using [subst_scalarVector,subst_unit]
-  have red := monic_power_unit q F R S X i hq hF hR
-  ipra_rw [red.eqSymm] using [subst_scalarVector]
-  refine (monic_scalar_left _ _ _ _ _ _ _ pos).eqSymm.eqTrans ?_
-  ipra_rw [e] using [subst_monicMul]
+  let _ := rawPresentation.coefficients
+  exact one_fixes_power q F R S X i hq hF hR
 
 theorem power_of_imprimitive (q F R S p X i : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hq : Γ ⊢[PRAAx] le two q)

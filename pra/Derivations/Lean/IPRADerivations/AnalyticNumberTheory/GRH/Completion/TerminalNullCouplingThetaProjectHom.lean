@@ -10,8 +10,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.T
 
 open LeanProofs.IPRA.Algebra.FiniteSeries
 
-scoped instance packetMonicProduct : PackedMonicCoefficients where
-  read_product := monic_mul_words
+scoped instance packetMonicProduct : PackedMonicCoefficients := rawPresentation.packed
 
 export LeanProofs.IPRA.Algebra.FiniteAlgebra (residueRelation subst_residueRelation
   residue_relation_lt residue_relation_agrees full_product_digit)

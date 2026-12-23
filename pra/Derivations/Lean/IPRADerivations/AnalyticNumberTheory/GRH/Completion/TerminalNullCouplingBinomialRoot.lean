@@ -12,9 +12,8 @@ set_option maxRecDepth 6600
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
 
-scoped instance packetMonic : LeanProofs.IPRA.Algebra.FiniteSeries.MonicCoefficients where
-  unit_basis := @MonicBasis.unit_basis
-  basis_product := @MonicBasis.basis_product
+scoped instance packetMonic : LeanProofs.IPRA.Algebra.FiniteSeries.MonicCoefficients :=
+  rawPresentation.monic
 
 #print axioms packetMonic
 

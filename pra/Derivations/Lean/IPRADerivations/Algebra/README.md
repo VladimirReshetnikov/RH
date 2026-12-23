@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **2,175 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
+This directory contains **2,180 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
 
 ## Main themes
 
@@ -159,6 +159,13 @@ and [compute the conjugate for a rootless quadratic](FiniteFields/InertScalarSqu
 [compute the square root and its inverse](FiniteSeries/WordSquareLift.lean)
 in the [same quotient as the root of unity](FiniteSeries/OppositeOrderSquareLift.lean).
 
+[Identify a certified unit](FiniteAlgebra/Monic/PacketUnit.lean)
+and [compare monic presentations](FiniteAlgebra/Monic/MonicPresentation.lean).
+Each presentation supplies the [finite series operations](FiniteSeries/PresentedCoefficients.lean).
+Use [the standard instances](FiniteSeries/StandardMonic.lean) to
+[compute the two roots](FiniteSeries/StandardOppositeRoot.lean)
+without an auxiliary matrix.
+
 [Interchange row and column sums of residue vectors](FiniteAlgebra/ResidueVectorFubini.lean)
 at any positive modulus.
 
@@ -169,4 +176,4 @@ to [transfer a table of responses](FiniteFields/Words/FieldResponseTransfer.lean
 
 ## Catalog
 
-- [`MODULES.md`](MODULES.md) — 233-module catalog linking each Lean file to its source packet and proved theorems.
+- [`MODULES.md`](MODULES.md) — 238-module catalog linking each Lean file to its source packet and proved theorems.

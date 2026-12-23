@@ -75,6 +75,11 @@ modulo `p` at the same packed address.
 from its digits. For any positive base it also gives equality of
 normalized vectors from equality of their packed words.
 
+[PacketUnit](Monic/PacketUnit.lean) reads the constant basis vector
+from a unit certificate. Given this vector and the packet dimensions,
+[MonicPresentation](Monic/MonicPresentation.lean) compares products
+and powers across presentations of the same relation.
+
 [MonicWordProjection](Monic/MonicWordProjection.lean) proves that packed multiplication commutes with reduction modulo (p, X^I) when the defining relation vanishes there.
 
 [Build the multiplication tensor](Monic/MonicTensor.lean) from a monic relation.

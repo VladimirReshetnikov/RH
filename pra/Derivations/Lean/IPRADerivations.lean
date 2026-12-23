@@ -3445,6 +3445,11 @@ import IPRADerivations.Algebra.FiniteSeries.WordFieldSquare
 import IPRADerivations.Algebra.FiniteSeries.TowerMonicSquare
 import IPRADerivations.Algebra.FiniteSeries.WordSquareLift
 import IPRADerivations.Algebra.FiniteSeries.OppositeOrderSquareLift
+import IPRADerivations.Algebra.FiniteAlgebra.Monic.PacketUnit
+import IPRADerivations.Algebra.FiniteAlgebra.Monic.MonicPresentation
+import IPRADerivations.Algebra.FiniteSeries.PresentedCoefficients
+import IPRADerivations.Algebra.FiniteSeries.StandardMonic
+import IPRADerivations.Algebra.FiniteSeries.StandardOppositeRoot
 import IPRADerivations.Algebra.FiniteSeries.TowerMonicLift
 import IPRADerivations.Algebra.FiniteSeries.TowerMonicRoot
 import IPRADerivations.Algebra.PolynomialWords.RootCount

@@ -540,6 +540,19 @@ The [signed minor estimate](OrdinaryQueryMinorMixture.lean) uses the rank and co
 
 ## The theta root in coefficient coordinates
 
+The [raw presentation](TerminalNullCouplingTwistPower.lean) keeps the
+actual determinant packet. It supplies the [basis laws](TerminalNullCouplingMonicBasis.lean),
+[binomial parameter](TerminalNullCouplingBinomialRoot.lean) and
+[division of imprimitive powers](TerminalNullCouplingVectorQuotient.lean).
+The [coefficient instances](TerminalNullCouplingThetaCoefficients.lean)
+give [distributivity](TerminalNullCouplingThetaDistribute.lean),
+[zero products](TerminalNullCouplingThetaZeroProduct.lean),
+[modular laws](TerminalNullCouplingThetaFrobenius.lean),
+[packed multiplication](TerminalNullCouplingThetaMonicProjection.lean)
+and [projection maps](TerminalNullCouplingThetaProjectHom.lean).
+For another presentation of the same relation, compare the operations
+by [`mul_eq` and `power_eq`](../../../Algebra/FiniteAlgebra/Monic/MonicPresentation.lean).
+
 The theta construction uses [decoding](TerminalNullPackDecode.lean),
 [addition](TerminalNullPackSum.lean) and [equality of packed coordinates](TerminalNullCouplingThetaPackEquality.lean).
 [Identify the searched relation](TerminalNullCouplingThetaFieldEvaluation.lean),

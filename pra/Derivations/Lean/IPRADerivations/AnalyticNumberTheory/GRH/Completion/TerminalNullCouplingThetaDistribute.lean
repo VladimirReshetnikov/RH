@@ -12,30 +12,19 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
 
 open_ipra
-open HeckeColengthMonicTensor (monicProductWord)
-open HeckeColengthRawPivotUnitReading (raw_packet_tensor_unit_fields)
-open HeckeColengthResidueAdd (sumVector subst_sumVector sum_vector_at product_vector_add_left
-  product_vector_add_right)
-open HeckeColengthResidueAlgebra (subst_productVector packed_vectors_eq_of_entries)
-open HeckeColengthResidueSums (scalarVector subst_scalarVector scalar_vector_at)
+open HeckeColengthResidueAdd (sumVector)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem mul_add_vec (q F R S A B C : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] monicMul q F R S A (sumVector q F B C) ≐
-      sumVector q F (monicMul q F R S A B) (monicMul q F R S A C) := by
-  have fields := raw_packet_tensor_unit_fields (Γ := Γ) q F (monicProductWord q F R) S
-  dsimp only [monicMul,monicPacket]
-  ipra_rw [fields.andE₁,fields.andE₂.andE₁] using [subst_sumVector,subst_productVector]
-  exact product_vector_add_right _ _ _ _ _ _ hq
+      sumVector q F (monicMul q F R S A B) (monicMul q F R S A C) :=
+  rawPresentation.mul_add q F R S A B C hq
 
 theorem add_mul_vec (q F R S A B C : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] monicMul q F R S (sumVector q F A B) C ≐
-      sumVector q F (monicMul q F R S A C) (monicMul q F R S B C) := by
-  have fields := raw_packet_tensor_unit_fields (Γ := Γ) q F (monicProductWord q F R) S
-  dsimp only [monicMul,monicPacket]
-  ipra_rw [fields.andE₁,fields.andE₂.andE₁] using [subst_sumVector,subst_productVector]
-  exact product_vector_add_left _ _ _ _ _ _ hq
+      sumVector q F (monicMul q F R S A C) (monicMul q F R S B C) :=
+  rawPresentation.add_mul q F R S A B C hq
 
 export LeanProofs.IPRA.Algebra.FiniteAlgebra (scalar_add_vec)
 

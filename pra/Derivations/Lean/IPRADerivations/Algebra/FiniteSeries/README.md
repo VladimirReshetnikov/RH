@@ -10,6 +10,15 @@ see [TruncatedSeries](../TruncatedSeries.lean).
 
 ## Using a coefficient system
 
+[PresentedCoefficients](PresentedCoefficients.lean) derives the five
+coefficient interfaces from any monic packet presentation. For the
+[standard presentation](StandardMonic.lean) use
+`open scoped LeanProofs.IPRA.Algebra.FiniteSeries.StandardMonic`.
+[StandardOppositeRoot](StandardOppositeRoot.lean) gives the separated
+D-th root in degree `ord_D(−p)` under the dyadic assumptions. If
+`X² + δ` is rootless modulo `p`, it also supplies a square root
+of `−δ` and its inverse.
+
 Import the module that proves the required result and open
 `LeanProofs.IPRA.Algebra.FiniteSeries`. Generic proofs take
 `[Coefficients]`. A concrete application supplies the programs and the

@@ -21,6 +21,11 @@ is used in the Smith calculations. The
 [reduction of tensor digits](../../../Algebra/FiniteAlgebra/Monic/MonicTensorPrime.lean)
 is used in [prime tensor contraction](LocalArithmetic/HeckeColengthPrimeTensorContraction.lean).
 
+[Read the raw packet](Residue/HeckeColengthRawPivotUnitReading.lean)
+and [identify its searched unit](Residue/HeckeColengthResidueProductUnits.lean)
+with the constant basis vector using the
+[general unit certificate](../../../Algebra/FiniteAlgebra/Monic/PacketUnit.lean).
+
 ## Subdirectories
 
 | Subdirectory | Lean files | Focus |

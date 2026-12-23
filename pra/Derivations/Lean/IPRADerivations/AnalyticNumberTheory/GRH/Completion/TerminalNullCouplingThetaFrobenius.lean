@@ -13,8 +13,7 @@ open_ipra
 open LeanProofs.IPRA.Algebra.FiniteSeries (ModularCoefficients)
 export LeanProofs.IPRA.Algebra.FiniteAlgebra (scalar_vector_dvd)
 
-scoped instance residueModularCoefficients : ModularCoefficients where
-  coeff_scale_dvd := @scalar_vector_dvd
+scoped instance residueModularCoefficients : ModularCoefficients := rawPresentation.modular
 
 #print axioms scalar_vector_dvd
 #print axioms residueModularCoefficients

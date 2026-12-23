@@ -1,3 +1,4 @@
+import IPRADerivations.Algebra.FiniteAlgebra.Monic.PacketUnit
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Source.HeckeColengthMixedRadixRawMinor
 import IPRADerivations.Algebra.FiniteAlgebra.Pivot.PivotUnitReading
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueUnitDeterminant
@@ -14,6 +15,7 @@ laws for the actual pivot matrix.
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthRawPivotUnitReading
 
 open_ipra exports
+open LeanProofs.IPRA.Algebra.FiniteAlgebra.MonicBasis (seed_fields)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open HeckeColengthMixedRadixRawMinor (mixed_radix_raw_packet_fields)
 open HeckeColengthPackedMinor (modulus width unitWord residuePacket)
@@ -30,16 +32,6 @@ set_option autoImplicit false
 set_option maxHeartbeats 430000
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}
-
-private theorem seed_fields (q D U : PTm k) :
-    let P := residuePacket q D zero zero U
-    Γ ⊢[PRAAx] (modulus P ≐ q) ⋏ (width P ≐ D) ⋏ (unitWord P ≐ U) := by
-  have readDims := fst_pair (Γ := Γ) (pairT q D) (pairT zero (pairT zero U))
-  have readTail := snd_pair (Γ := Γ) (pairT q D) (pairT zero (pairT zero U))
-  have readWord := (congrSnd ((congrSnd readTail).eqTrans (snd_pair zero (pairT zero U)))).eqTrans
-    (snd_pair zero U)
-  exact .andI ((congrFst readDims).eqTrans (fst_pair q D))
-    (.andI ((congrSnd readDims).eqTrans (snd_pair q D)) readWord)
 
 /-- The generated raw matrix retains the exact unit word from its
 dimension-only search and the same two tensor dimensions. -/
