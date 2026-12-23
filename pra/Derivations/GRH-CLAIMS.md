@@ -3523,6 +3523,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Algebra/FiniteAlgebra/SignedResidueSum`](Lean/IPRADerivations/Algebra/FiniteAlgebra/SignedResidueSum.lean) | For `M ≥ 1`, `signed_scalar_vector` gives the same vector for equal signed values. If every term acts on one fixed vector, `signed_residue_sum` replaces the vector sum by the action of the signed sum. |
 | [`Algebra/FiniteFields/Words/FieldImageAction`](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldImageAction.lean) | For `M ≥ 1` and a row satisfying `appliesImageAction`, `image_action_contract` combines the `j` and `i−j` right multiplications in each term. The resulting vector is the common iterate scaled by the signed integer row sum. |
 | [`Algebra/FiniteFields/Words/PackedImageAction`](Lean/IPRADerivations/Algebra/FiniteFields/Words/PackedImageAction.lean) | For `q = p^f = z²`, `z = p^b`, `h = T+1`, `μ ≥ b(Ti+i²)` and `M ≥ 1`, `image_action` evaluates the packed row as the common iterate scaled by the weighted source count and `p^μ`. For `i ≤ r ≤ T` and `2b ≤ B`, `image_action_box` uses `μ = B r T`. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImageEmbedding`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImageEmbedding.lean) | The theorem `index_mul_iff` reflects image equality through a frame. Theorem `kill_of_index` transfers annihilation to any representative. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKernelFrameImages`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKernelFrameImages.lean) | Given `WY = YU`, `kernel_push` and `kernel_pull` convert between invariant frames in kernel coordinates and ambient frames killed by `Y`. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKernelImageIndex`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKernelImageIndex.lean) | The maps in `to_kernel` and `from_kernel` preserve image indices on both round trips. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKilledImageCount`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKilledImageCount.lean) | For prime `p` and `WY = YU`, `count_killed` equates the filtered ambient image count with the image count of the restricted action. |
 | [`GRH/Completion/TerminalNullChoicePrices`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoicePrices.lean) | Encode one pairing and h coordinate tests as a price list and compute its weight. |
 | [`GRH/Completion/TerminalNullChoiceTotal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceTotal.lean) | Show the scaled price blocks total the required deduction, including the unramified price case. |
 | [`GRH/Completion/TerminalNullChoiceCover`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceCover.lean) | Force a strict pairing or coordinate test on any underpaid edge once exempt edges have their ordinary charge. |
@@ -12827,6 +12831,18 @@ For `i ≤ r ≤ T` and `2b ≤ B`, one can take `μ = B r T`. The equality
 retains `p^μ`, which may vanish modulo `M`. A local operator application
 still needs the actual character and multiplication table at compatible
 precisions, together with the interpretation of the two counts.
+
+#### Counting ambient images annihilated by a matrix
+
+For prime `p`, let `Y` intertwine the actions `U` and `W`.
+Select one frame `X` per invariant image in the domain. The condition
+`YX = 0` [depends only on the image](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImageEmbedding.lean).
+The [kernel basis and its left inverse](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKernelFrameImages.lean) move frames
+between this filtered list and the coordinates of the kernel.
+The [induced maps on image indices](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKernelImageIndex.lean) are inverse even
+when selecting a new representative changes the frame. Thus
+[`count_killed`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKilledImageCount.lean) identifies the filtered count with
+the full image count for the restricted action.
 
 #### One coordinate at one precision
 

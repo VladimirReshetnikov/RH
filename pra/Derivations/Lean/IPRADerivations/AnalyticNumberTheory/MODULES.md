@@ -1,6 +1,6 @@
 # `AnalyticNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 538 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 542 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -542,3 +542,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCompanionRestriction`](ModularArithmetic/MatrixTuples/PackedCompanionRestriction.lean) | Companion intertwiners | Over a prime field, suppose `LV = I` and `UV = VS` on a frame of width `k`. If a companion block of positive size admits `p^l` maps to `U` on `l` coordinates, `companion_restrict` gives `p^k` maps to `S`. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKernelRestriction`](ModularArithmetic/MatrixTuples/PackedKernelRestriction.lean) | Companion intertwiners | Given `WY = YU`, `kernelAction_spec` restricts `U` to a basis of the kernel of `Y`. Theorem `kernelAction_full` transfers a full companion count to this action. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCopiesBlocks`](ModularArithmetic/MatrixTuples/PackedCopiesBlocks.lean) | Matrices over prime fields | For positive block size, `copies_intertwine` derives the intertwining equation for two direct sums from `BZ = ZC` on every square block `Z`. Theorem `transpose_copies` transposes each summand. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImageEmbedding`](ModularArithmetic/MatrixTuples/PackedFrameImageEmbedding.lean) | Matrices over prime fields | The theorem `index_mul_iff` reflects image equality through a frame. Theorem `kill_of_index` transfers annihilation to any representative. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKernelFrameImages`](ModularArithmetic/MatrixTuples/PackedKernelFrameImages.lean) | Matrices over prime fields | Given `WY = YU`, `kernel_push` and `kernel_pull` convert between invariant frames in kernel coordinates and ambient frames killed by `Y`. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKernelImageIndex`](ModularArithmetic/MatrixTuples/PackedKernelImageIndex.lean) | Matrices over prime fields | The maps in `to_kernel` and `from_kernel` preserve image indices on both round trips. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKilledImageCount`](ModularArithmetic/MatrixTuples/PackedKilledImageCount.lean) | Matrices over prime fields | For prime `p` and `WY = YU`, `count_killed` equates the filtered ambient image count with the image count of the restricted action. |
