@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,838 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,840 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -1220,6 +1220,20 @@ on the same mesh as the powered norm. For volume,
 [Use the square ratios for gamma](TerminalRateHeckeGamma.lean).
 Both transfers require local comparisons, real and integral bounds
 and a mesh allowance. The covolume reserve is separate.
+
+[Choose the initial mesh bound](TerminalDeterminantChartMesh.lean)
+for the two rational corrections before selecting the columns.
+Given the two source tests, the place cutoff and positive dimension,
+`B ≥ chartMeshBudget` ensures both transfer allowances at the
+principal price for every rank, chart and powered norm.
+
+[Obtain the covolume reserve from one column](TerminalDeterminantChartProjection.lean)
+at the principal price for positive rank and any `1 ≤ I ≤ limit`. The
+[branch allowance](TerminalRateProjectionAllowance.lean) covers
+the projection cost and two numerator units. Carry both through
+the [diagram estimate](TerminalRateDiagramUpper.lean) and
+the [scheduled volume bound](TerminalRateVolumeDiagram.lean).
+Supply the column estimate for the same chart and mesh.
 
 At the principal price, [compute the chart cap](TerminalDeterminantChartHeight.lean)
 and [bound the index separately](TerminalDeterminantChartIndex.lean).

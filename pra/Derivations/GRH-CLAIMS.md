@@ -2139,6 +2139,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/PrimeWindowWeight`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/PrimeWindowWeight.lean) | `prime_difference` bounds the change of a weighted Mangoldt summand from below by the prime indicator times the harmonic logarithm and the integer width, with the same natural weights on both sides. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeIntegral`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeIntegral.lean) | Given a nonnegative valuation tail and clearing inequalities at the primes below the cutoff, `upper_of_clears` supplies the upper bounds for the negated row. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeMultiplierTransfer`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeMultiplierTransfer.lean) | With a local comparison, a real multiplier bound, a nonnegative tail and enough room on the harmonic mesh, `transfer_on_mesh` transfers a signed height estimate using a bound on the row difference or on the multiplier alone. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeMultiplierBudget`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeMultiplierBudget.lean) | For two rational multipliers and positive dimensions, `transfer_meshes` supplies both mesh allowances when the mesh reaches `multiplierBudget`. The budget depends only on the two numerators and denominators. |
 | [`GRH/Primes/Windows/PrimeRemainderWindowMultiplicity`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderWindowMultiplicity.lean) | `smoothed_difference` sums the prime lower bound on one progression at two cutoffs on the same mesh. `mass_le` bounds the total exponent by `2φ(q)(Y+1)²`. |
 | [`GRH/Primes/Windows/PrimeRemainderWindowProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderWindowProduct.lean) | `paid_sum` assumes `productBound` and the numerical guards to bound the difference of the two harmonic logarithms using the weighted prime sum. The integer product inequality remains open. |
 | [`AnalyticNumberTheory/HarmonicSums/Elementary/ReciprocalWindowProduct`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/ReciprocalWindowProduct.lean) | `product_layers` rewrites a product with reciprocal multiplicities as a product of initial segments. The factors may vanish. |
@@ -3443,6 +3444,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalRateHeckePayment`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckePayment.lean) | Under the size, scalar and weighted lift bounds, `volume_bound_of_weighted` transfers the product estimate to the volume row using the correction’s real and local bounds, tail and mesh allowance. |
 | [`GRH/Completion/TerminalRateHeckeGamma`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeGamma.lean) | For a nonpositive real charge, `gamma_bound_of_local` prices the gamma row using the ramified scalar bounds, square ratios, integrality, local comparison and a transfer allowance. |
 | [`GRH/Completion/TerminalDeterminantChartFees`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartFees.lean) | Under the ordinary source conditions with nonpositive gamma and volume charges, `chart_fees_of_diagrams` derives both signed height bounds on the principal mesh from the lift diagrams, ratio tests, real and integral estimates and two transfer allowances. |
+| [`GRH/Completion/TerminalDeterminantChartProjection`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartProjection.lean) | For `1 ≤ I ≤ limit`, positive rank and the ordinary source conditions, `chart_covolume_of_column` derives the two-unit covolume reserve for `r(C + Kx^99)` from the first column bound at the principal price, with clearing denominator `K`. |
+| [`GRH/Completion/TerminalDeterminantChartMesh`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartMesh.lean) | Under the source tests and place cutoff with positive `B`, `denominator_floor` and `principal_mesh_floor` bound the clearing denominator and principal mesh below by `B`. For positive dimension and `chartMeshBudget ≤ B`, `chart_transfer_meshes` supplies both chart transfer allowances. |
 | [`GRH/Completion/TerminalDeterminantPrincipalPlaces`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalPlaces.lean) | Derive the full finite-place tests from principal valuations at the original rank with an explicit residual. |
 | [`GRH/Completion/TerminalDeterminantPrincipalNet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalNet.lean) | Cancel the complete unit correction in the replicated price and retain a single inequality at the original rank. |
 | [`GRH/Completion/TerminalDeterminantJetDebit`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantJetDebit.lean) | Debit the excess unit copies against the jet term and allow a signed transfer of the remaining finite costs. |
@@ -8114,8 +8117,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalRatePlaceLower`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRatePlaceLower.lean) | The full row sum at each place covers the excess jet and k weight jets. |
 | [`GRH/Completion/TerminalRateLiftLower`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateLiftLower.lean) | Fold the jet lower bound over all places of every lift. |
 | [`GRH/Completion/TerminalRateDiagramLower`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateDiagramLower.lean) | Bound the complete two-row diagram below by both main contributions at the computed rank and horizon. |
-| [`GRH/Completion/TerminalRateProjectionAllowance`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateProjectionAllowance.lean) | Bound the extra projection term using the cofinal scale and the unused branch reserve. |
-| [`GRH/Completion/TerminalRateDiagramUpper`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateDiagramUpper.lean) | Bound the diagram and branch contributions at the same computed place count. |
+| [`GRH/Completion/TerminalRateProjectionAllowance`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateProjectionAllowance.lean) | Under the source, divisibility, size and horizon conditions, `with_rounding` bounds `F(x^99 + 2)` by the unused branch allowance at the full place count. |
+| [`GRH/Completion/TerminalRateDiagramUpper`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateDiagramUpper.lean) | Given the window, horizon and period bounds, `projected_with_rounding` includes the class and projection cost and two extra units in the diagram estimate at the same full place count. |
 | [`GRH/Completion/TerminalRateDiagramMean`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateDiagramMean.lean) | Charge the nonnegative mean defect to the branch reserve using the exceptional prime logarithm and computed mesh. |
 | [`GRH/Completion/TerminalRateDiagramSurplus`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateDiagramSurplus.lean) | Bound the diagram surplus after the mean defect between zero and the cubic logarithm allowance. |
 | [`GRH/Completion/TerminalRateChainCredit`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateChainCredit.lean) | Cancel the common main terms and the totient factor at any credit up to the certified surplus. |
@@ -8126,7 +8129,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalRateVolumeReserve`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateVolumeReserve.lean) | The retained scalar reserve covers eleven cubic units per selected column and four fixed units. |
 | [`GRH/Completion/TerminalRateVolumeLog`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateVolumeLog.lean) | Pay the exceptional-prime rounding, cubic jet and base logarithm errors at the two mesh precisions. |
 | [`GRH/Completion/TerminalRateVolumeBalance`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateVolumeBalance.lean) | At the selected rank the four signed volume estimates imply the chain balance on the computed schedule. |
-| [`GRH/Completion/TerminalRateVolumeDiagram`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateVolumeDiagram.lean) | Pay the jet inequality with a bound on the actual three diagram sums and branch charges. |
+| [`GRH/Completion/TerminalRateVolumeDiagram`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateVolumeDiagram.lean) | At the scheduled price for any level from one to the selected limit under the ordinary source conditions, `rounded_at_price` converts an upper bound involving the diagrams, branch, debit and `F(x^99 + 2)` to the main volume bound. |
 | [`GRH/Completion/TerminalRateVolumeForms`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateVolumeForms.lean) | Derive the volume inequalities from individual form, norm, index and height bounds at the selected rank. |
 | [`GRH/Completion/TerminalRateProjectedColumn`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateProjectedColumn.lean) | Compute the projected Gram and auxiliary allowances from one restricted column rate. |
 | [`Analysis/LinearAlgebra/Determinants/GaussianScalarDeterminantDeficiency`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/GaussianScalarDeterminantDeficiency.lean) | Derive full computed rank from a nonzero scalar determinant using the annihilator at a missing pivot. |
@@ -15057,8 +15060,10 @@ gamma and volume bounds then give room for rounding at `h H − 1`.
 This proves `Q ≠ 0` and the [integer height test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartEstimate.lean).
 
 The [diagram criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartFees.lean) supplies the two signed
-price bounds from local data. The norm estimates, nonvanishing
-of `q` and the short and covolume estimates remain inputs. The [combined theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartModels.lean) also
+price bounds from local data. The [column criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartProjection.lean) gives
+the covolume reserve from a first column estimate at positive rank.
+The norm estimates, nonvanishing of `q` and the short-column
+bound remain inputs. The [combined theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartModels.lean) also
 uses the rank, index, copy and local stack conditions for the
 same chart and prime range.
 
@@ -15152,15 +15157,58 @@ nonpositive gamma and volume charges.
   and matrix identities.
 * For [gamma](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeGamma.lean) use the ramified scalar estimates,
   real bounds, integrality and square ratio tests. Each row needs
-  its own [mesh allowance](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeMultiplierTransfer.lean). One may bound the
-  row difference or show `|num(q)| den(q) ≤ 2^(Md)` for the
+  its own [mesh allowance](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeMultiplierTransfer.lean). The
+  [common budget](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartMesh.lean) covers both from the
+  initial mesh bound. One may also bound the row difference or show `|num(q)| den(q) ≤ 2^(Md)` for the
   corresponding rational multiplier `q`, using `d = v` for volume
   and `d = 1` for gamma. The [clearing lemma](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeIntegral.lean)
   uses the nonnegative tail to extend the finite valuation bounds.
 
-These are sufficient tests. Their witnesses, the norm bounds and
-nonvanishing, the short-column estimate and the covolume estimate
-with two numerator units to spare still have to be supplied.
+These are sufficient tests. Supply their witnesses, the norm
+bounds and nonvanishing, the short-column estimate and the
+covolume reserve. At positive rank the [first column bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartProjection.lean)
+suffices for this reserve with the indicated covolume charge.
+
+#### Two numerator units for the principal chart
+
+Use the [column criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartProjection.lean) at any level
+`1 ≤ I ≤ TerminalRateSelected.limit(s,x)` with `x` the cutoff
+coordinate. Take moduli `18480` and `1`, both source tests, the
+supply cutoff, `18480 ∣ 2(twist+1)` and positive `B` and rank `r`.
+At the principal price let `F = L!`, `E` be the level power and
+`K` the clearing denominator. The input is a signed column
+estimate `EF C ≤ K(R + E O − debit)` for diagram sum `R`
+and branch term `O`.
+
+The [branch allowance](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateProjectionAllowance.lean) covers `F(x^99 + 2)`.
+The [diagram estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateDiagramUpper.lean) carries this term into
+the [volume bound at the scheduled price](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateVolumeDiagram.lean).
+Since `Kr ≥ 1`, the result includes two numerator units even
+when `r = 1`. With `b.covolume = r(C + Kx^99)` this gives
+`EF(b.covolume + 2) ≤ chartGeometry.covolume` as required
+by the [norm criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartNorms.lean). The first column
+estimate and its identification with the chosen chart data
+remain inputs.
+
+#### A common mesh bound before column selection
+
+For a rational multiplier `q` put `s(q) = |num(q)| den(q)`.
+For positive dimensions the [common budget](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeMultiplierBudget.lean)
+`1 + binaryLength(s(q) + s(q′))` suffices for both
+[transfer allowances](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeMultiplierTransfer.lean) on any mesh at least
+that large. This bound is independent of the signed rows, prime
+cutoff and scale.
+
+For the [principal mesh](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartMesh.lean) fix the target
+dimension `v ≥ 1`, product count, comparison data and square ratio
+index. Take the gamma multiplier and the volume correction for `v`
+at the near rank. Choose `B ≥ chartMeshBudget` for this pair.
+The two source tests and the place cutoff ensure that the clearing
+denominator and then the principal mesh are at least `B`, uniformly
+in the selected rank, chart and powered norm. This gives the two
+mesh hypotheses of the [diagram criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartFees.lean) in
+dimensions `1` and `v`. Its local, real and integral comparisons
+and the other diagram hypotheses still have to be supplied.
 
 #### Counting marked sites by orbit
 
