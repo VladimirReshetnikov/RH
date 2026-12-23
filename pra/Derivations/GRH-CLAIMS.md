@@ -3363,11 +3363,17 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Determinants/RationalPrimeProductReplay`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalPrimeProductReplay.lean) | If each of L factors has valuation at least `k−w` and the coefficient has valuation at least `Lw`, `weighted_floor` gives `Lk`. Theorem `replay_of_products` applies this argument separately to each summand of a scaled rational sum. |
 | [`Analysis/LinearAlgebra/Determinants/RationalPrimeProductCoefficient`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalPrimeProductCoefficient.lean) | With a p-integral coefficient, use `weighted_integral` for zero shortfall or `weighted_prime_power` when a factor `p^J` covers `Lw`. For a rational coefficient, `weighted_power_of_floor` requires a valuation bound of `Lw−J`. |
 | [`Analysis/LinearAlgebra/Determinants/RationalPrimeProductCollision`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalPrimeProductCollision.lean) | For `w = ⌊2U/p⌋`, `weighted_collision` covers the shortfall on all L factors with a p-integral coefficient multiplied by `p^⌈2LU/p⌉`. |
+| [`Analysis/LinearAlgebra/Determinants/RationalPairedPrimeFloor`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalPairedPrimeFloor.lean) | For a locally integral product PJV with nonzero determinants, `paired_floor` bounds the valuation of Q using the determinant costs of the two transformations and the comparison of det J with Q. On a fixed basis, `gram_metric_charge` transfers the metric cost to the Gram determinant. |
 | [`GRH/Completion/TerminalDeterminantGramReplay`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantGramReplay.lean) | Deduce local determinant bounds from replay of the first h times r columns, integrality of the auxiliary block and both determinant costs. |
 | [`GRH/Completion/TerminalDeterminantThreshold`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantThreshold.lean) | The identity `single_gain_split` separates the principal and unit rows for one lift. With the signed reserve for the metric and rows, `stack_fee_at_source` pays the fee at the common threshold and the projected carry cap. |
 | [`GRH/Completion/TerminalDeterminantCarry`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantCarry.lean) | Read the projected carry as a quotient with the lift multiplier at an ordinary prime, as the level exponent at a level above the cutoff, and as zero outside both cases. |
 | [`GRH/Completion/TerminalDeterminantEffectiveCarry`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantEffectiveCarry.lean) | Under the cofinal guards, `cofinal_effective_carry` bounds the binary index request by the carry cap for nine times the source dimension times the copy and translate counts. |
 | [`GRH/Completion/TerminalDeterminantThresholdReplay`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantThresholdReplay.lean) | In a generated model, `local_stacks_at_cofinal_threshold` derives the local stacks from the lifted entry expansions, auxiliary integrality, determinant bounds and the signed reserve for the same transformation. |
+| [`GRH/Completion/TerminalDeterminantCombined`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantCombined.lean) | Theorem `combined_stack_fee` bounds the local stack by the signed charge after subtracting the unit contribution. The identity `combined_row_sum` recovers the weighted sum of the original charge when that contribution is added back. |
+| [`GRH/Completion/TerminalDeterminantInactive`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantInactive.lean) | Outside the small nonsplit primes, `inactive_loss` evaluates the loss as a credit supported at the level. Theorem `inactive_stack_fee` uses this credit in the valuation test. |
+| [`GRH/Completion/TerminalDeterminantCombinedModels`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantCombinedModels.lean) | In a generated model, `local_stacks_of_combined` needs a valuation floor at active primes. The inactive tests are confined to denominator primes and primes with negative adjusted charge. |
+| [`GRH/Completion/TerminalDeterminantPairing`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPairing.lean) | Theorem `chart_paired_floor` counts the index twice, the auxiliary fee once per auxiliary column and the volume once. In a generated model, `local_stacks_of_chart_pairings` uses one such pairing at each active prime and the remaining inactive tests. |
+| [`GRH/Completion/TerminalDeterminantCombinedPrice`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantCombinedPrice.lean) | At a cutoff covering the far range, `measured_of_combined` uses the weighted charge and the archimedean bound. With a chart, `measured_of_chart` computes the three finite ceilings at that same cutoff. |
 | [`GRH/Completion/TerminalDeterminantPrincipalPlaces`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalPlaces.lean) | Derive the full finite-place tests from principal valuations at the original rank with an explicit residual. |
 | [`GRH/Completion/TerminalDeterminantPrincipalNet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalNet.lean) | Cancel the complete unit correction in the replicated price and retain a single inequality at the original rank. |
 | [`GRH/Completion/TerminalDeterminantJetDebit`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantJetDebit.lean) | Debit the excess unit copies against the jet term and allow a signed transfer of the remaining finite costs. |
@@ -3507,6 +3513,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/Exponential/FiniteSeries/Graded/NetPriceBudget`](Lean/IPRADerivations/Analysis/Exponential/FiniteSeries/Graded/NetPriceBudget.lean) | `net_price_of_bounds` combines the adjusted cost, offset, higher columns and remaining surcharge into one bound. `cost_of_credit` splits the adjusted cost into two allowances. |
 | [`Analysis/Exponential/FiniteSeries/Graded/ThresholdStack`](Lean/IPRADerivations/Analysis/Exponential/FiniteSeries/Graded/ThresholdStack.lean) | `half_threshold_stack` scales the common threshold to the whole product. `stack_credit_of_threshold` retains the unit credit if the remaining costs fit the reserved loss. |
 | [`Analysis/Exponential/FiniteSeries/Graded/ThresholdCarry`](Lean/IPRADerivations/Analysis/Exponential/FiniteSeries/Graded/ThresholdCarry.lean) | For a carry bounded by half the loss on d columns, `stack_fee_of_carry` retains the signed difference from the number of columns earning the threshold. |
+| [`Analysis/Exponential/FiniteSeries/Graded/ThresholdCombined`](Lean/IPRADerivations/Analysis/Exponential/FiniteSeries/Graded/ThresholdCombined.lean) | For a signed charge C covering `2(e+t)−g`, `stack_fee_of_combined` keeps the unit credit at the common threshold. When both gain rows vanish, `stack_fee_of_zero_rows` retains the whole loss. |
 | [`GRH/Completion/TerminalNullPrimeStageThreshold`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageThreshold.lean) | For a valid stage, `threshold_le` compares the common threshold to the lower bound for one lift plus the signed multiplier valuation, assuming early coverage and the price and loss conditions. |
 | [`GRH/Completion/TerminalNullPrimeStageSize`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageSize.lean) | `residue_column_le` bounds the total number of higher columns. `price_bound` reduces the stage price bound to size conditions and an estimate for the adjusted cost. |
 | [`GRH/Completion/TerminalNullPrimeStageSource`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageSource.lean) | At an active small nonsplit prime, `cleared_loss` computes the exact scaled loss. `price_threshold` uses it to transfer the stage comparison to the original source threshold. |
@@ -13567,6 +13574,40 @@ In a generated model the [cofinal replay](Lean/IPRADerivations/AnalyticNumberThe
 cap and the threshold for the same matrices. It requires their entry
 expansions and auxiliary integrality, the determinant bounds, and the
 displayed comparison with the chosen majorant `U`.
+
+#### A single signed charge for the determinant
+
+Let `C = 2I + A + Z`, where `I` is the index fee, `A` is the
+total auxiliary fee and `Z` is the volume fee. In a
+[two-sided pairing](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalPairedPrimeFloor.lean) with nonzero determinants,
+require `P J V` to be integral at `p`. If the valuations of
+`det P` and `det V` sum to at most `2I + A − 2G` and
+`vₚ(det J) ≤ vₚ(Q) + Z`, then `vₚ(Q) ≥ 2G − C`. When comparing
+two Gram determinants on the same basis, only the change of
+metric contributes to the difference of valuations.
+
+At an active prime, use `G = h r L k` for `L` lifts at threshold `k`.
+The [chart calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPairing.lean) sums each fee over embeddings
+and counts one auxiliary fee per auxiliary column. The
+[signed estimate](Lean/IPRADerivations/Analysis/Exponential/FiniteSeries/Graded/ThresholdCombined.lean) gives the [same row](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantCombined.lean)
+for both the local stack and the weighted sum,
+
+`H F C − h H r L M W`,
+
+where `H` is the squared logarithm denominator, `F` the far factorial,
+`M` the rank and `W` the unit row. The weighted sum identity restores
+the subtracted unit contribution once the range covers the far cutoff.
+
+At inactive primes both gain rows vanish. The [remaining credit](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantInactive.lean)
+is zero away from the level, and at the level it is
+`4 h r L · placeCount · base`. In a [generated model](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantCombinedModels.lean),
+check `−vₚ(Q) ≤ C + credit` only at denominator primes or when the
+right-hand side is negative. The active pairings and these inactive
+checks remain hypotheses.
+
+For the [finite budget](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantCombinedPrice.lean), choose the prime range first
+and compute separate ceilings for the index, auxiliary and volume
+fees on that range. The archimedean estimate is a separate input.
 
 #### One coordinate at one precision
 

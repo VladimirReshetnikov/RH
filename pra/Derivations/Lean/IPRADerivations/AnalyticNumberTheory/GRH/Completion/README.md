@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,810 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,815 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -816,6 +816,13 @@ For the [binary index request](TerminalDeterminantEffectiveCarry.lean)
 charge nine times the replicated dimension. The
 [cofinal replay](TerminalDeterminantThresholdReplay.lean) also needs
 the determinant estimates and the remaining signed comparison.
+
+For a common chart, [bound the determinant at active primes](TerminalDeterminantPairing.lean)
+using two changes of basis. At [inactive primes](TerminalDeterminantInactive.lean),
+include the level credit before [testing the valuation](TerminalDeterminantCombinedModels.lean).
+Use the [same signed row](TerminalDeterminantCombined.lean) in the weighted
+sum and [compute the three ceilings](TerminalDeterminantCombinedPrice.lean)
+on its chosen prime range.
 
 ## Module groups (by filename prefix)
 
