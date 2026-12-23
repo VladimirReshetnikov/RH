@@ -45,6 +45,13 @@ between the target term and the coefficient. Under the same field and
 scale conditions, the [packed vector sum](Words/PackedImageAction.lean)
 equals the result of `i` steps scaled by the weighted source count and `p^μ`.
 
+For each valid presentation, [choose an invertible pairing](Words/FieldHankel.lean)
+that works for every scalar, including in degree one. If `Y` expands
+an `r × s` matrix and `Z` expands its field transpose, [apply the
+pairing in each coordinate](Words/FieldRectangleTranspose.lean)
+to obtain `Yᵀ K_r = K_s Z` and the corresponding equivalence of
+kernel tests.
+
 See the [module catalog](MODULES.md) for individual theorems.
 
 ## Quadratic fields

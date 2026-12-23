@@ -3527,6 +3527,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKernelFrameImages`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKernelFrameImages.lean) | Given `WY = YU`, `kernel_push` and `kernel_pull` convert between invariant frames in kernel coordinates and ambient frames killed by `Y`. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKernelImageIndex`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKernelImageIndex.lean) | The maps in `to_kernel` and `from_kernel` preserve image indices on both round trips. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKilledImageCount`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKilledImageCount.lean) | For prime `p` and `WY = YU`, `count_killed` equates the filtered ambient image count with the image count of the restricted action. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedHankelCommutant`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedHankelCommutant.lean) | If `Aᵀ` is a companion and `B` commutes with `A`, `hankel_commutant` gives `KB = BᵀK` for a square Krylov matrix `K` of `A`. |
+| [`Algebra/FiniteFields/Words/FieldHankel`](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldHankel.lean) | For a valid field presentation, `fieldHankel_basis` and `fieldHankel_symmetric` give an invertible symmetric matrix `K`, including in degree one. For every field element, `fieldHankel_scalar` gives `K M(x)ᵀ = M(x) K`. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSquareBlockActions`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSquareBlockActions.lean) | For blocks of positive size, `ext_squareBlocks` proves equality block by block. Theorems `squareBlock_transpose`, `squareBlock_copies_mul` and `squareBlock_mul_copies` compute the blocks of transposes and products with diagonal copies. |
+| [`Algebra/FiniteFields/Words/FieldRectangleTranspose`](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldRectangleTranspose.lean) | Let `Y` and `Z` expand a field matrix `A` of shape `r × s` and its field transpose. For diagonal copies of the pairing, `fieldRectangle_transpose` gives `Yᵀ K_r = K_s Z`, and `fieldRectangle_transpose_kernel` gives `Yᵀ(K_r X) = 0 ↔ ZX = 0`. |
 | [`GRH/Completion/TerminalNullChoicePrices`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoicePrices.lean) | Encode one pairing and h coordinate tests as a price list and compute its weight. |
 | [`GRH/Completion/TerminalNullChoiceTotal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceTotal.lean) | Show the scaled price blocks total the required deduction, including the unramified price case. |
 | [`GRH/Completion/TerminalNullChoiceCover`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceCover.lean) | Force a strict pairing or coordinate test on any underpaid edge once exempt edges have their ordinary charge. |
@@ -12843,6 +12847,23 @@ The [induced maps on image indices](Lean/IPRADerivations/AnalyticNumberTheory/Mo
 when selecting a new representative changes the frame. Thus
 [`count_killed`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKilledImageCount.lean) identifies the filtered count with
 the full image count for the restricted action.
+
+#### Transposing an extension-field matrix in prime coordinates
+
+Let `C` be the companion of a valid field presentation. If `B`
+commutes with `Cᵀ`, multiplying a square Krylov matrix `K` of `Cᵀ`
+on the right by `B` gives another such matrix. Both are symmetric,
+so [`KB = BᵀK`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedHankelCommutant.lean). The [choice of `K`](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldHankel.lean)
+from the cyclic basis is invertible and gives `K M(x)ᵀ = M(x) K`
+for every multiplication matrix. In degree one `K = I` even for
+the zero companion.
+
+Let `Y` and `Z` be the expansions in prime coordinates of a field
+matrix `A` of shape `r × s` and of `Aᵀ`. At position `(j,i)`, the
+[blocks](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSquareBlockActions.lean) of `Yᵀ` and `Z` are `M(Aᵢⱼ)` and `M(Aᵢⱼ)ᵀ`
+respectively. Write `K_t` for `t` diagonal copies of `K`. Thus
+[`Yᵀ K_r = K_s Z`](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldRectangleTranspose.lean), so `Yᵀ(K_r X) = 0` if and
+only if `ZX = 0`, for any number of columns of `X`.
 
 #### One coordinate at one precision
 

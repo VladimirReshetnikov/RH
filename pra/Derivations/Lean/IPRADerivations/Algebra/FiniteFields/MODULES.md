@@ -55,6 +55,8 @@ Back to the [proof guide](README.md).
 | [`FieldImageTransfer`](Words/FieldImageTransfer.lean) | For `q = p^f = z²`, `z = p^b`, `h = T+1` and `μ ≥ b(Ti+i²)`, `image_transfer` evaluates the signed sum of weighted target counts as `p^μ` times the weighted source count. For `i ≤ r ≤ T` and `2b ≤ B`, `image_transfer_box` takes `μ = B r T`. |
 | [`FieldImageAction`](Words/FieldImageAction.lean) | For `M ≥ 1` and a row satisfying `appliesImageAction`, `image_action_contract` combines the `j` and `i−j` right multiplications in each term. The resulting vector is the common iterate scaled by the signed integer row sum. |
 | [`PackedImageAction`](Words/PackedImageAction.lean) | For `q = p^f = z²`, `z = p^b`, `h = T+1`, `μ ≥ b(Ti+i²)` and `M ≥ 1`, `image_action` evaluates the packed row as the common iterate scaled by the weighted source count and `p^μ`. For `i ≤ r ≤ T` and `2b ≤ B`, `image_action_box` uses `μ = B r T`. |
+| [`FieldHankel`](Words/FieldHankel.lean) | For a valid field presentation, `fieldHankel_basis` and `fieldHankel_symmetric` give an invertible symmetric matrix `K`, including in degree one. For every field element, `fieldHankel_scalar` gives `K M(x)ᵀ = M(x) K`. |
+| [`FieldRectangleTranspose`](Words/FieldRectangleTranspose.lean) | Let `Y` and `Z` expand a field matrix `A` of shape `r × s` and its field transpose. For diagonal copies of the pairing, `fieldRectangle_transpose` gives `Yᵀ K_r = K_s Z`, and `fieldRectangle_transpose_kernel` gives `Yᵀ(K_r X) = 0 ↔ ZX = 0`. |
 
 ## Orbits
 
