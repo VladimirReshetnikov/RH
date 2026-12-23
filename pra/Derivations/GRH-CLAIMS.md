@@ -3275,8 +3275,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRowsProductDecomposition`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRowsProductDecomposition.lean) | For positive degree and the required row shapes, `product_remainder_decomposition` expresses a product at any point as a multiple of the monic polynomial plus the computed remainder. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRowsRemainderInteger`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRowsRemainderInteger.lean) | For integral constant rows satisfying the monic division input conditions, `remainder_integer` preserves integrality through the Horner remainder calculation. |
 | [`Analysis/Polynomials/Products/RationalIntegerConvolution`](Lean/IPRADerivations/Analysis/Polynomials/Products/RationalIntegerConvolution.lean) | `integer_convolution` preserves integrality of bivariate product rows. For an integral monic polynomial of positive degree with the required row shape, `integral_reduction` preserves integrality of a product remainder. |
+| [`Analysis/Polynomials/Representation/GaussianEmbedding/RationalApproximateConjugation`](Lean/IPRADerivations/Analysis/Polynomials/Representation/GaussianEmbedding/RationalApproximateConjugation.lean) | For a rational polynomial `P`, `approximate_conjugate` bounds the distance between the conjugate of an approximate value at `x` and `P(z)` by `1/R`. The value error is at most `1/(2R)` and `z` approximates the conjugate of `x` at the required Horner precision. |
 | [`Analysis/Polynomials/Products/RationalPolynomialSystemRecovery`](Lean/IPRADerivations/Analysis/Polynomials/Products/RationalPolynomialSystemRecovery.lean) | If a rational matrix recovers `V ⊗ I` from a polynomial coefficient system and `V` has full column rank, `regular_of_recovery` proves regularity. The variant `regular_of_padded_recovery` uses a completed basis for a specified larger width. |
 | [`Analysis/Polynomials/Products/RationalPolynomialChainRecovery`](Lean/IPRADerivations/Analysis/Polynomials/Products/RationalPolynomialChainRecovery.lean) | Given the diagram tests, regular determinant factors and independent input columns, `regular_of_chain_columns` proves regularity by recovering the lifted table in each coefficient slot. The variant `regular_of_chain_slots` recovers all expanded columns at once. |
+| [`Analysis/Polynomials/Products/RationalPolynomialRowAction`](Lean/IPRADerivations/Analysis/Polynomials/Products/RationalPolynomialRowAction.lean) | For a rational row acting on a polynomial table, `rowPrefix_value` computes its evaluation as a dot product. The recurrence `row_slot_step` applies the same weights to the residue coordinates after multiplication by a basis polynomial. |
+| [`Analysis/Polynomials/Products/RationalPolynomialSystemRowMap`](Lean/IPRADerivations/Analysis/Polynomials/Products/RationalPolynomialSystemRowMap.lean) | For `m ≥ 1`, if `U(z) = A V(z)` at every argument then `system_row_map` gives `system(U) = (A ⊗ I_(d+1)) system(V)`. With independent columns of `A` and regular `V`, `regular_of_row_map` proves regularity of `U`. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRowsConstantBridge`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRowsConstantBridge.lean) | Given a monic divisor `F` of `X^q − 1` and matching reduced rows for `X F′` and the cofactor, `constant_of_cyclotomic_rows` identifies their product modulo `F` with the constant `q`. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRowsEulerRows`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicRowsEulerRows.lean) | Compute reduced rows for `X F′` and a supplied cofactor. `different_match` and `cofactor_match` compare the rational rows with Gaussian remainders, assuming the input cofactor entries match for the latter. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicProgramBinomialRows`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicProgramBinomialRows.lean) | Represent `X^(k+1) − 1` by integral rational rows. `binomial_rows_match` identifies the embedded coefficient list and `binomial_input` gives the Horner division input conditions. |
@@ -3291,6 +3294,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/Polynomials/CompanionMatrices/RationalMonicActionDot`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicActionDot.lean) | In a monic quotient of degree `m`, `action_dot` writes multiplication entry `(i,j)` as a dot product of companion coordinates and the stored coefficients. `action_first` reads the coefficients in ascending degree order. |
 | [`Analysis/Polynomials/CompanionMatrices/RationalMonicActionResidue`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicActionResidue.lean) | For integral input rows, `weight_holds` reads the weights of a monic action in stored order and `first_holds` reads its first column in ascending degree order. `weight_reversed` identifies the two programs at complementary indices. |
 | [`Analysis/Polynomials/CompanionMatrices/RationalMonicResidueProduct`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicResidueProduct.lean) | Given an action with multiplier `X` on the power row and integral right input `H`, `product_of_power_action` evaluates the monic product remainder as `X` times the value of `H`. Reading column zero removes a separate integrality premise on the output. |
+| [`Analysis/Polynomials/CompanionMatrices/RationalMonicQuotientAction`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicQuotientAction.lean) | The flat lists for products and quotients commute with substitution. Theorems `product_list` and `quotient_list` recover their multiplication actions, with regularity of the divisor required for division. |
 | [`Analysis/Polynomials/CompanionMatrices/RationalAffineResidue`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalAffineResidue.lean) | At positive modulus `q`, `affine_holds` reads a stored entry of `G + AH` for integer rows and a represented scalar. In ascending degree order `affine_coefficient` gives the corresponding residue. `subtract_multiple_coefficient` uses `(q−1)d` for `−d`. |
 | [`Analysis/Polynomials/CompanionMatrices/RationalAffineValue`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalAffineValue.lean) | `affine_value` evaluates the affine combination of integral rows using a residue of its scalar. `add_value` handles addition, and `subtract_multiple_value` uses the weight `(q−1)d` for subtracting a natural multiple. |
 | [`Analysis/Polynomials/CompanionMatrices/RationalConstantValue`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalConstantValue.lean) | For `q,m ≥ 1` and an integral reading `a` of the scalar, `constant_row_value` evaluates the constant row at any point as `a` times the unit. The lemmas `natural_value`, `zero_value` and `one_value` specialize this formula. |
@@ -6468,6 +6472,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/OrdinaryQueryTwistGains`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryTwistGains.lean) | Under the supply and request size guards, `local_stacks_of_supply` gives the local stacks at the principal data from positive field degree, nonzero powered Gram norm, live ratios and the local twisted gains. |
 | [`GRH/Completion/OrdinaryQueryUnitTwist`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnitTwist.lean) | The criterion `rh_of_direct_rows_at_cutoff` accepts dimensions, a rational value and signed rows directly. The specialization `rh_of_unit_twists_at_cutoff` derives ordinary RH in iPRA from `unitTwistNorms cutoff`. This premise requires orbit data, compatible unit column tests, nonzero local ratios and twisted norm gains at every dominating generated point. Construction and estimates remain open. |
 | [`GRH/Completion/OrdinaryQuerySelectedGraph`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySelectedGraph.lean) | With the orbit data, ordinary supply guard and request size at least 100, `selected_graph_of_supply` bounds the valuation of the selected graph divisor at every prime. For the unit orbit, `unit_gain_of_selected_tests` needs a nonzero twisted norm, the two comparisons and either graph column tests or a stable lattice for the scaled mixed action. |
+| [`GRH/Completion/SpreadIndexComputedTwists`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexComputedTwists.lean) | At any supplied index, `identities_at` derives both stack comparisons from positive field degree and a nonzero corrected norm for the computed twist. The proof uses the same `computed_identities` as the universal test. |
+| [`GRH/Completion/TerminalLatticeSourceApproximateLabel`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSourceApproximateLabel.lean) | Given positive degree, the rank test and the radius, residual and precision bounds, `observed_near` locates an observed root within `1/D` of the candidate by a label below the degree. |
+| [`GRH/Completion/TerminalLatticeSamplePairCross`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSamplePairCross.lean) | Under the rank and preservation tests, `cross_at_entry` compares each partner value at label `i` with the conjugate of the original value at one common label `j` to precision `1/R` once the mesh reaches `crossBudget`. |
 | [`GRH/Completion/SpreadIndexPairedCorrections`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexPairedCorrections.lean) | With orbit and rank bounds, a certified conjugate at one label, field data, coefficient rank and live correction entries, `full_of_corrected_pair` proves admissibility and full rank of the fixed paired Gram data. |
 | [`GRH/Completion/SpreadIndexPairedColumn`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexPairedColumn.lean) | For any orbit with a certified conjugate, `sample_of_paired_polynomials` supplies the column sample with unit global corrections from field and rank data, a positive denominator and polynomial estimates on both sides at sufficient precision. The filling bound and response rate are computed. The two local correction rows remain free. |
 | [`GRH/Completion/OrdinaryQueryFramedFull`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFramedFull.lean) | For the ordinary request under the size and supply conditions, `framed_rank_of_recovery` proves coefficient rank from a rational recovery matrix for the completed translated basis. With a certified conjugate, field input, coefficient rank and live entries, `framed_full` gives full rank and nonvanishing of the base and powered Gram norms. |
@@ -10864,6 +10871,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/GaussianResidueDot`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianResidueDot.lean) | For a positive modulus, `holds_scalar_dot` transfers a Gaussian dot product to a natural sum of products of representatives. `holds_column_sum` allows the stored row and program index to differ. `holds_right_map_cell` gives the corresponding product entry and `holds_rem_eq` compares any two readings. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianPowerAction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianPowerAction.lean) | When column `b` of `A` evaluates to `X W^b`, `apply_power_action` evaluates a column of `AB` as `X` times the value of the corresponding column of `B`. `reads_column_value` makes the evaluation independent of the chosen representatives. |
 | [`Analysis/LinearAlgebra/Matrices/RationalChainInclusion`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalChainInclusion.lean) | Under the diagram tests and regularity of the determinant factors, `ratio_nonzero` proves that the restricted ratio is nonzero. Then `lifted_full` gives full column rank on the selected inputs. |
+| [`Analysis/LinearAlgebra/Matrices/RationalIdentityTensorDot`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalIdentityTensorDot.lean) | For a rational `b × k` matrix `A`, `dot_id_right_step` shows that block `t` in row `aN+s` of `(A ⊗ I_N) Y` contributes just `A[a,t] Y[tN+s,j]` to column `j`. |
 | [`Analysis/RationalArithmetic/Embeddings/GaussianBoundedResidue`](Lean/IPRADerivations/Analysis/RationalArithmetic/Embeddings/GaussianBoundedResidue.lean) | Track an upper bound on the sum of the reduced positive and negative parts alongside the residue. `from_pair` starts the bound and `plus_rule`, `times_rule` and `sum_rule` propagate it. |
 | [`Analysis/RationalArithmetic/Embeddings/GaussianResidueRecovery`](Lean/IPRADerivations/Analysis/RationalArithmetic/Embeddings/GaussianResidueRecovery.lean) | For canonical integer codes, `recover` turns agreement modulo `D ≥ 2` into equality when the magnitude bound for the first plus the magnitude of the second is strictly below `D`. |
 | [`Analysis/RationalArithmetic/Embeddings/GaussianIntegerCell`](Lean/IPRADerivations/Analysis/RationalArithmetic/Embeddings/GaussianIntegerCell.lean) | Recognizes real integers among canonical Gaussian rationals and relates the test to reading a signed pair after normalization. |
@@ -12299,6 +12307,60 @@ Either proves the unpowered gain for this prime and threshold.
 The graph divisor bound needs no further local estimate. The
 witnesses for the required primes and the column and ratio
 conditions of `unitTwistNorms cutoff` still require proof.
+
+#### One conjugate label for a list of polynomials
+
+Fix a rank test for `F` of positive degree `m` and a polynomial
+`C` satisfying `preserves F C m`. For `i < m`, approximate the
+conjugate of `C` evaluated at observed root `i`. The radius and
+residual bounds let [the label search](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSourceApproximateLabel.lean) select an
+observed root `j < m` within `1/D` of that point.
+
+For a polynomial list `L` and `R ≥ 1` set `D = budget F C L m R`.
+At precision `u ≥ D + crossMesh F C m D` the
+[conjugation estimate](Lean/IPRADerivations/Analysis/Polynomials/Representation/GaussianEmbedding/RationalApproximateConjugation.lean) gives a
+[comparison for the whole list](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSamplePairCross.lean). For every entry
+`P`, the conjugate of `partner F C P m` evaluated at root `i`
+is within `1/R` of `P` evaluated at root `j`. The same bound
+holds with conjugation on the other side. The choice of `j`
+is independent of the entry. It may differ from `i`. Using
+this comparison at the cutoff still requires the rank and
+preservation certificates and the norm estimates.
+
+#### Rational row changes in polynomial coefficient systems
+
+Let `A` be a rational `b × k` matrix, `V` a `k × v` table of
+polynomials of degree at most `d` and `U` a `b × v` table with
+the same bound. Suppose `U(z) = A V(z)` for every argument.
+For a relation `F` of degree `m ≥ 1`, [the coefficient system](Lean/IPRADerivations/Analysis/Polynomials/Products/RationalPolynomialSystemRowMap.lean)
+of `U` then has `b(d+1)` rows and `vm` columns and satisfies
+
+`system(U) = (A ⊗ I_(d+1)) system(V)`.
+
+A [row combination](Lean/IPRADerivations/Analysis/Polynomials/Products/RationalPolynomialRowAction.lean) acts on each residue
+coordinate after multiplication by a basis polynomial. The
+[identity factor](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalIdentityTensorDot.lean) keeps its multiplier index
+`s < d+1` fixed as the row changes. The residue coordinate
+`i < m` belongs to the column index. To use this identity to
+prove regularity of `U`, supply the pointwise evaluation
+identity, full column rank of `A` and regularity of `V`.
+
+#### Compute the two stack comparisons at a supplied prime
+
+The [product and quotient lists](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicQuotientAction.lean) commute with
+substitution. At a supplied prime, form the gamma factor from the
+two auxiliary residues and the volume factor by dividing the
+changed Gram determinant by the original. For positive field
+degree, a nonzero corrected norm of this twist gives
+[both multiplication identities](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexComputedTwists.lean) at that
+prime. In particular, regularity of the divisor follows from
+nonvanishing of the corrected product, even if the exponent of
+gamma is zero.
+
+The [selected graph calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySelectedGraph.lean) can use these
+comparisons. One must still verify the changed columns or exhibit
+a stable lattice at the required threshold. The comparisons alone
+do not establish that both local norm ratios are nonzero.
 
 #### A prime product for the selected progression
 

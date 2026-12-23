@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,858 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,860 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -95,6 +95,13 @@ Given the orbit data, the supply guard and request size give the
 graph divisor bound at every prime. To obtain a twisted gain,
 prove nonvanishing and both comparisons, then supply graph
 column estimates or lattice stability for the scaled mixed action.
+
+[Find an observed root near an approximate zero](TerminalLatticeSourceApproximateLabel.lean)
+using the rank, radius and residual bounds. With the preservation
+test, [choose a common conjugate label](TerminalLatticeSamplePairCross.lean)
+for every partner comparison in a finite list. The
+[polynomial error bound](../../../Analysis/Polynomials/Representation/GaussianEmbedding/RationalApproximateConjugation.lean)
+uses the precision specified by `crossBudget`.
 
 ## Conventions
 
@@ -367,6 +374,10 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Prove the twisted gain using the original graph and the two mixed stacks](SpreadIndexTwistGain.lean).
 [Keep the graph fixed across the prime tests](SpreadIndexTwistColumns.lean), [recover nonvanishing from the local fields](TerminalRateHeckeTwists.lean) and [use the same twists at the cutoff](SpreadIndexTwistModels.lean).
 [Compute both twist factors from the local stacks](SpreadIndexComputedTwists.lean).
+Use `identities_at` at a supplied prime. Positive field degree and
+a nonzero corrected norm of the twist suffice for the comparisons
+used by the [selected graph](OrdinaryQuerySelectedGraph.lean).
+The two norm ratios still need nonvanishing proofs.
 [Derive the graph price together with the rank and translation bounds](SpreadIndexOrbitRank.lean).
 [Install the same greedy basis in both theta tables](SpreadIndexTwistBasis.lean).
 [Compute the largest diagram allowance](SpreadIndexTwistPrice.lean) and [use the paired sample and explicit projection plane in the scalar comparison](SpreadIndexTwistTarget.lean).

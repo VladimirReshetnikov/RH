@@ -54,6 +54,10 @@ theorem flat_action (F X m : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
 def productList (F X Y m : PTm n) := flat (productRemainder F X Y m) m
 def quotientList (F X D m : PTm n) := productList F (witness F D m) X m
 
+ipra_subst productList [subst_flat,RationalMonicSplitProduct.subst_productRemainder]
+ipra_subst quotientList [subst_productList,witness,subst_rows,
+  RationalMonicRepresentation.subst_inverse,RationalMonicScalarNorm.subst_multiplicationMatrix]
+
 theorem product_list (F X Y m : PTm n) (hm : Γ ⊢[PRAAx] le one m)
     (len : Γ ⊢[PRAAx] length F ≐ m) (hf : Γ ⊢[PRAAx] rowShape F m zero) :
     Γ ⊢[PRAAx] same (action F (rows (productList F X Y m) m) m)

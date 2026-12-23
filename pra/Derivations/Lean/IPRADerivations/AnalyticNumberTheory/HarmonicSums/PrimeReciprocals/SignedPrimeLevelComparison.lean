@@ -46,6 +46,8 @@ theorem read_of_norm (h : Δ ⊢[PRAAx] X.normRead Y a m S D P Z) :
   ipra_rcases h as ⟨size,row,cmp⟩
   unfold read
   ipra_rw [size] using [ZT.subst_neg,ZT.subst_mul,ZT.subst_ofNat]
+  change Δ ⊢[PRAAx] zle (a.val (var 0) (var 1))
+    (-(ZT.ofNat (D*P)*value (var 0) (divide (X.amount m) (Y.amount m))))
   ipra_zle 𝔞 P*zsl cmp with -ZT.toZ_eq row
 
 private theorem read_at {u : ZT 2} {p s X Y : PTm 2} (e : Δ ⊢[PRAAx] X ≐ Y)
