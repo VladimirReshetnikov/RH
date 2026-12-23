@@ -3500,6 +3500,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Combinatorics/GaussianBinomialTransfer`](Lean/IPRADerivations/Combinatorics/GaussianBinomialTransfer.lean) | For `q ≥ 2` and `t ≤ a`, `transfer_sum` evaluates the signed convolution at every index `i`, including the vanishing range `i > a−t`. |
 | [`Combinatorics/GaussianBinomialScaling`](Lean/IPRADerivations/Combinatorics/GaussianBinomialScaling.lean) | For `z = p^b`, `q = z²` and `h = T+1`, `row_power` gives the row exponent `b(Ti+i²)`. `common_power` raises the row factor to `p^μ` when this exponent is at most `μ`. |
 | [`Combinatorics/GaussianBinomialTable`](Lean/IPRADerivations/Combinatorics/GaussianBinomialTable.lean) | `integral_table` evaluates any signed sum whose terms apply the stated triangular row. The dimension drops by `h`, the weight parameter rises by `h` and the output has common factor `p^μ`. |
+| [`Combinatorics/WeightedTests/ResidueIncidence`](Lean/IPRADerivations/Combinatorics/WeightedTests/ResidueIncidence.lean) | For an `M` by `N` table with the prescribed row and column test counts, `kernel_balance` equates `N` times the row kernel count with `M` times the column kernel count. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKernelTranspose`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKernelTranspose.lean) | Over a prime field, `kernelCount_balance` counts the same Frobenius pairing tests in two orders. For `h` extra rows and `d` test columns, `kernelCount_transpose` gives the factor `p^(hd)`. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedNullityTranspose`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedNullityTranspose.lean) | `kernelCount_nullity` enumerates the kernel vectors over a prime field in coordinates of a maximal frame. For a matrix with `h` more rows than columns, `nullity_transpose` gives the increase `h`. |
 | [`GRH/Completion/TerminalNullChoicePrices`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoicePrices.lean) | Encode one pairing and h coordinate tests as a price list and compute its weight. |
 | [`GRH/Completion/TerminalNullChoiceTotal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceTotal.lean) | Show the scaled price blocks total the required deduction, including the unramified price case. |
 | [`GRH/Completion/TerminalNullChoiceCover`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceCover.lean) | Force a strict pairing or coordinate test on any underpaid edge once exempt edges have their ordinary charge. |
@@ -12615,6 +12618,25 @@ A(i,j) = (−1)^(i−j) C(h,i−j) p^E(i,j)
 The hypothesis `appliesRow` identifies the summands of the coded sum
 with these products. An application to a local operator still needs
 its actual counts and the action of its character factors.
+
+#### Counting the kernel of a transpose
+
+Let `p` be prime, `A` an `m` by `l` matrix over the field of `p`
+elements and `K_d(A)` the number of `l` by `d` matrices `X` with
+`AX = 0`. Count the pairs `X,Y` with `⟨Y,AX⟩ = 0` using the
+Frobenius pairing. A row with `AX = 0` accepts every `Y`. Each
+other row accepts one in `p`. Reading the same tests by columns
+uses `⟨X,AᵀY⟩ = 0`. The [rectangular counting rule](Lean/IPRADerivations/Combinatorics/WeightedTests/ResidueIncidence.lean)
+therefore gives the [kernel count identity](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKernelTranspose.lean)
+
+```
+p^(md) K_d(A) = p^(ld) K_d(Aᵀ).
+```
+
+When `m = l+h`, this gives `K_d(Aᵀ) = p^(hd) K_d(A)`. For `d = 1`,
+[coordinates in a maximal kernel frame](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedNullityTranspose.lean) enumerate
+the kernel vectors exactly once. Thus `K₁(A) = p^nullity(A)` and
+`nullity(Aᵀ) = nullity(A)+h`, including empty rectangles.
 
 #### One coordinate at one precision
 

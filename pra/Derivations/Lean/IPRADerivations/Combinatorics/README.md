@@ -10,6 +10,8 @@ This directory contains **517 Lean modules** deriving combinatorial identities, 
 
 - **Ordered frames** give [a two-term recurrence](FrameMoments/FrameProducts.lean) for [scaled frame counts](FrameMoments/ScaledFrames.lean). [Alternating terms](FrameMoments/AlternatingTerms.lean) give [the two moment recurrences](FrameMoments/AlternatingSums.lean) and [division-free interpolation](FrameMoments/Interpolation.lean). [Weight the frame counts](FrameMoments/WeightedFrames.lean) and [reduce to the final moment](FrameMoments/Vanishing.lean) to [evaluate the norm](FrameMoments/Norm.lean) under the [specified values on the support](FrameMoments/Profile.lean). [Compute the weighted moments by counting rows and columns](FrameMoments/Incidence.lean). [Derive the update from lift counts](FrameMoments/LiftCounts.lean) and [average successive weights](FrameMoments/LiftAveraging.lean). [Compute the height](FrameMoments/LiftSequence.lean) from occupied cosets and [derive the power counts](FrameMoments/LiftHistory.lean).
 - [Count kernels by residue incidence](WeightedTests/ResidueIncidence.lean).
+  For an `M` by `N` table with exact row and column tests, `kernel_balance`
+  equates `N` times the row kernel count with `M` times the column kernel count.
 - **Finite weighted tests** include [score maximization](WeightedTests/SpreadFixerChoice.lean), [absorption](WeightedTests/SpreadFixerScore.lean) and [counting a labelled subset](WeightedTests/SpreadFixerSplit.lean).
   The [minor mask](WeightedTests/SpreadMinorMask.lean) selects rows passing every test at a place.
   The [single-prime bound](WeightedTests/SpreadLinkMeet.lean) keeps an arbitrary multiplicity in the frame estimate.
@@ -219,7 +221,7 @@ reduces either choice of sign to a congruence between squared powers.
 
 ## Catalog
 
-- [`MODULES.md`](MODULES.md) — module-by-module catalog (129 entries) linking each file to its source packet and proved theorems.
+- [`MODULES.md`](MODULES.md) — module-by-module catalog (130 entries) linking each file to its source packet and proved theorems.
 - **Gaussian `Q`-binomials** ([`GaussianBinomial.lean`](GaussianBinomial.lean)) prove exact integrality and Pascal recurrence of `[m choose k]_Q = ∏_{i=1}^m (Q^i - 1) / (∏_{i=1}^k (Q^i - 1) ∏_{i=1}^{m-k} (Q^i - 1))` for `Q ≥ 2` together with exact divisibility `qFactorial Q d * qFactorial Q e * qBinom Q (d + e) d ≐ qFactorial Q (d + e)` for `Q ≥ 1`.
 - **Parabolic flag stabilizers and `Q`-multinomials** ([`ParabolicFlags.lean`](ParabolicFlags.lean)) prove multi-step parabolic orbit-stabilizer factorizations `|GL_{∑ n_i}(𝔽_Q)| ≐ |Stab(ℱ)| · qMultinomial`, the cleared Green flag-character identity `flag_cuspidal_identity_degree` at the origin, and the contingency-row diagonal/off-diagonal square decomposition `(∑ A_j)² ≐ ∑ A_j² + 2 ∑_{j₁ < j₂} A_{j₁} A_{j₂}` with unique nonempty cell extraction for unsplit rows.
 - **Two-flag contingency bijections and squarefree matching uniqueness** ([`TwoFlagMatching.lean`](TwoFlagMatching.lean)) prove double-sum Fubini conservation `totalByRows A r c x ≐ totalByCols A r c x`, mutually left-inverse row/column bijections `rowMatch`/`colMatch` with equal step counts `r ≐ c` and matched dimensions for unsplit contingency arrays (`unsplit_two_flag_bijection`), and uniqueness of label-compatible matchings and contingency arrays for squarefree factor lists (`squarefree_matching_unique`, `squarefree_self_matching_id`, `unsplit_contingency_unique_of_squarefree`).

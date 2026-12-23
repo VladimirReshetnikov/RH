@@ -5,8 +5,8 @@ import IPRADerivations.Core.SumTactics
 /-! # Counting coincidences by testing against every residue vector
 
 Over a prime field two distinct vectors have the same reading on one
-in p inputs. For a square table of such equality tests, the number of
-identical pairs of vectors is the same in either direction. -/
+in p inputs. Counting all tests by rows and columns shows that the
+fraction of identical pairs is the same in either direction. -/
 
 set_option autoImplicit false
 
@@ -60,14 +60,22 @@ theorem exactTests_sum (e : Γ ⊢[PRAAx] exactTests F K p M N z u) :
   ipra_sum_lin on M [hi]
   exact e.allOpen.wk.impE hi
 
-theorem equal_kernels (hp : Γ ⊢[PRAAx] le two p) (hn : Γ ⊢[PRAAx] le one N)
-    (r : Γ ⊢[PRAAx] exactTests (oB A) K p N N z u) (c : Γ ⊢[PRAAx] exactTests (pB A) L p N N z v) :
-    Γ ⊢[PRAAx] ap2 (sumF K) N u ≐ ap2 (sumF L) N v := by
-  have h := (exactTests_sum r).eqSymm.eqTrans ((congrMul (.eqRefl _) (fubini A N N z)).eqTrans
+theorem kernel_balance (hp : Γ ⊢[PRAAx] le two p)
+    (r : Γ ⊢[PRAAx] exactTests (oB A) K p M N z u) (c : Γ ⊢[PRAAx] exactTests (pB A) L p N M z v) :
+    Γ ⊢[PRAAx] N * ap2 (sumF K) M u ≐ M * ap2 (sumF L) N v := by
+  have h := (exactTests_sum r).eqSymm.eqTrans ((congrMul (.eqRefl _) (fubini A M N z)).eqTrans
     (exactTests_sum c))
   have a := Order.le_of_lt_succ (lt_congr (.eqRefl _) (Common.pos_of_two_le hp) hp)
-  exact Common.mul_cancel_eq (Common.pos_of_one_le (Common.one_le_mul _ _ a hn)) (add_left_cancel h)
+  have same := add_left_cancel (h.eqTrans (congrAdd (mul_comm N M) (.eqRefl _)))
+  exact Common.mul_cancel_eq (Common.pos_of_one_le a) ((mul_assoc _ _ _).eqSymm.eqTrans
+    (same.eqTrans (mul_assoc _ _ _)))
 
+theorem equal_kernels (hp : Γ ⊢[PRAAx] le two p) (hn : Γ ⊢[PRAAx] le one N)
+    (r : Γ ⊢[PRAAx] exactTests (oB A) K p N N z u) (c : Γ ⊢[PRAAx] exactTests (pB A) L p N N z v) :
+    Γ ⊢[PRAAx] ap2 (sumF K) N u ≐ ap2 (sumF L) N v :=
+  Common.mul_cancel_eq (Common.pos_of_one_le hn) (kernel_balance hp r c)
+
+#print axioms kernel_balance
 #print axioms coincidence_count
 #print axioms equal_kernels
 
