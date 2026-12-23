@@ -20,7 +20,8 @@ open_ipra
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_length sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianPolynomialDeterminantTerms (cell)
-open GaussianPolynomialMonicCompanion (values_lookup values_length row_shape_at monic_length monic_head)
+open GaussianPolynomialMonicCompanion
+  (rowShape subst_rowShape values_lookup row_shape_at monic_length monic_head)
 open GaussianRationalHorner (evaluate)
 open GaussianRationalMonicReduction (evaluate_congr reducedRemainder remainder_succ remainder_length remainder_canonical)
 open GaussianRationalSyntheticCoefficientValues (singleton_evaluation)
@@ -34,7 +35,7 @@ open RationalMonicScalarRemainderSpecialization (scalarRows scalar_remainder)
 open RationalPolynomialBuffersGaussianEmbedding (leftPad)
 open RationalPolynomialDeterminantTermsGaussianEmbedding (coefficients_congr)
 open RationalPolynomialGaussianEmbedding (coefficients coefficient_lookup coefficients_length)
-open RationalPolynomialMonicHornerReductionGaussianEmbedding (remainder)
+open RationalPolynomialMonicHornerReductionGaussianEmbedding (remainder remainder_shape width)
 open RationalRowSpanGaussianEmbedding (matrix_lookup)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -50,12 +51,22 @@ def residue (F m X d : PTm n) := remainder (rows F m) (rows X (succ d)) m zero z
 
 ipra_subst residue
 
+private theorem residue_input (F m X d : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
+    Γ ⊢[PRAAx] GaussianPolynomialMonicHornerReduction.input (rows F m) (rows X (succ d)) m zero zero d :=
+  .andI hm (.andI (sequence_length _ _ _) (.andI (shaped F m)
+    (.andI (sequence_length _ _ _) (shaped _ _))))
+
+theorem residue_shape (F m X d : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
+    Γ ⊢[PRAAx] rowShape (residue F m X d) m zero := by
+  have w : Γ ⊢[PRAAx] width zero zero (succ d) ≐ zero :=
+    (zero_add _).eqTrans (mul_zero _)
+  ipra_rw [← w] using [subst_rowShape,subst_residue]
+  exact remainder_shape _ _ _ _ _ _ (residue_input F m X d hm)
+
 theorem representative (F m X d : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
     Γ ⊢[PRAAx] scalarRows (residue F m X d) m ≐
       reducedRemainder (polynomial (rows F m) m) (coefficients X (succ d)) m d := by
-  have h : Γ ⊢[PRAAx] GaussianPolynomialMonicHornerReduction.input (rows F m) (rows X (succ d)) m zero zero d :=
-    .andI hm (.andI (sequence_length _ _ _) (.andI (shaped F m)
-      (.andI (sequence_length _ _ _) (shaped _ _))))
+  have h := residue_input F m X d hm
   refine (scalar_remainder _ _ _ _ h).eqTrans (same_remainders _ _ _ _ (succ d) ?_)
   ipra_enter [hi]
   exact (read _ _ _ hi).eqTrans (coefficient_lookup _ _ _ hi).eqSymm
@@ -121,6 +132,7 @@ theorem compressed (F m X e d : PTm n) (hm : Γ ⊢[PRAAx] le one m)
   ipra_enter with [hm,hd]
   exact compress_evaluation _ _ _ _ _ _ hm hd
 
+#print axioms residue_shape
 #print axioms compressed
 
 end LeanProofs.IPRA.Analysis.RationalScalarRows

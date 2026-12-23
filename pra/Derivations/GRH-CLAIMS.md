@@ -3295,6 +3295,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/Polynomials/CompanionMatrices/RationalMonicActionResidue`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicActionResidue.lean) | For integral input rows, `weight_holds` reads the weights of a monic action in stored order and `first_holds` reads its first column in ascending degree order. `weight_reversed` identifies the two programs at complementary indices. |
 | [`Analysis/Polynomials/CompanionMatrices/RationalMonicResidueProduct`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicResidueProduct.lean) | Given an action with multiplier `X` on the power row and integral right input `H`, `product_of_power_action` evaluates the monic product remainder as `X` times the value of `H`. Reading column zero removes a separate integrality premise on the output. |
 | [`Analysis/Polynomials/CompanionMatrices/RationalMonicQuotientAction`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicQuotientAction.lean) | The flat lists for products and quotients commute with substitution. Theorems `product_list` and `quotient_list` recover their multiplication actions, with regularity of the divisor required for division. |
+| [`Analysis/Polynomials/CompanionMatrices/RationalMonicQuotientProduct`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicQuotientProduct.lean) | For positive degree, a nonzero norm of `D G^u Z` implies that the norms of `D` and `Z` are both nonzero by `outer_nonzero`, including at `u = 0`. |
+| [`Analysis/Polynomials/CompanionMatrices/RationalMonicQuotientNorm`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicQuotientNorm.lean) | For a positive degree monic algebra and inputs of nonzero norm, `product_list_nonzero` and `relative_quotient` give nonzero norms for the computed product and quotient lists. |
+| [`Analysis/Polynomials/Horner/MonicDivision/RationalScalarCompression`](Lean/IPRADerivations/Analysis/Polynomials/Horner/MonicDivision/RationalScalarCompression.lean) | For any polynomial width and positive monic degree `m`, `residue_shape` shows that each of the `m` coefficient rows of the reduced scalar polynomial has one entry. |
 | [`Analysis/Polynomials/CompanionMatrices/RationalAffineResidue`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalAffineResidue.lean) | At positive modulus `q`, `affine_holds` reads a stored entry of `G + AH` for integer rows and a represented scalar. In ascending degree order `affine_coefficient` gives the corresponding residue. `subtract_multiple_coefficient` uses `(q−1)d` for `−d`. |
 | [`Analysis/Polynomials/CompanionMatrices/RationalAffineValue`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalAffineValue.lean) | `affine_value` evaluates the affine combination of integral rows using a residue of its scalar. `add_value` handles addition, and `subtract_multiple_value` uses the weight `(q−1)d` for subtracting a natural multiple. |
 | [`Analysis/Polynomials/CompanionMatrices/RationalConstantValue`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalConstantValue.lean) | For `q,m ≥ 1` and an integral reading `a` of the scalar, `constant_row_value` evaluates the constant row at any point as `a` times the unit. The lemmas `natural_value`, `zero_value` and `one_value` specialize this formula. |
@@ -6472,7 +6475,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/OrdinaryQueryTwistGains`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryTwistGains.lean) | Under the supply and request size guards, `local_stacks_of_supply` gives the local stacks at the principal data from positive field degree, nonzero powered Gram norm, live ratios and the local twisted gains. |
 | [`GRH/Completion/OrdinaryQueryUnitTwist`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnitTwist.lean) | The criterion `rh_of_direct_rows_at_cutoff` accepts dimensions, a rational value and signed rows directly. The specialization `rh_of_unit_twists_at_cutoff` derives ordinary RH in iPRA from `unitTwistNorms cutoff`. This premise requires orbit data, compatible unit column tests, nonzero local ratios and twisted norm gains at every dominating generated point. Construction and estimates remain open. |
 | [`GRH/Completion/OrdinaryQuerySelectedGraph`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySelectedGraph.lean) | With the orbit data, ordinary supply guard and request size at least 100, `selected_graph_of_supply` bounds the valuation of the selected graph divisor at every prime. For the unit orbit, `unit_gain_of_selected_tests` needs a nonzero twisted norm, the two comparisons and either graph column tests or a stable lattice for the scaled mixed action. |
+| [`GRH/Completion/OrdinaryQueryComputedStacks`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryComputedStacks.lean) | Given orbit data and the ordinary column bounds, `twists_of_computed` computes both local ratios from two stacks and their auxiliary polynomials. Three nonzero norms and either graph column bounds or a stable lattice at the required thresholds give the conditional `rh_of_computed_stacks_at_cutoff`. |
 | [`GRH/Completion/SpreadIndexComputedTwists`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexComputedTwists.lean) | At any supplied index, `identities_at` derives both stack comparisons from positive field degree and a nonzero corrected norm for the computed twist. The proof uses the same `computed_identities` as the universal test. |
+| [`GRH/Completion/SpreadIndexStackLive`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexStackLive.lean) | When the two global correction lists coincide, `live_of_factors` derives nonvanishing of both local norm ratios at every prime below the cutoff from positive degree, a nonzero corrected base norm and three local norm tests at each prime. |
 | [`GRH/Completion/TerminalLatticeSourceApproximateLabel`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSourceApproximateLabel.lean) | Given positive degree, the rank test and the radius, residual and precision bounds, `observed_near` locates an observed root within `1/D` of the candidate by a label below the degree. |
 | [`GRH/Completion/TerminalLatticeSamplePairCross`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSamplePairCross.lean) | Under the rank and preservation tests, `cross_at_entry` compares each partner value at label `i` with the conjugate of the original value at one common label `j` to precision `1/R` once the mesh reaches `crossBudget`. |
 | [`GRH/Completion/SpreadIndexPairedCorrections`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexPairedCorrections.lean) | With orbit and rank bounds, a certified conjugate at one label, field data, coefficient rank and live correction entries, `full_of_corrected_pair` proves admissibility and full rank of the fixed paired Gram data. |
@@ -7575,7 +7580,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalIndexOrbitSeed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexOrbitSeed.lean) | bound the initial vector using one replaced column per Cramer determinant |
 | [`GRH/Completion/TerminalIndexOrbitSolve`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexOrbitSolve.lean) | construct a lattice map from first-column valuations and an integral companion action |
 | [`GRH/Completion/TerminalIndexOrbitAction`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexOrbitAction.lean) | realize the field action and the signed scaled action by cyclic lattice maps |
-| [`GRH/Completion/TerminalIndexOrbitCofactor`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexOrbitCofactor.lean) | establish stability of the two cofactor actions from their first-column tests |
+| [`GRH/Completion/TerminalIndexOrbitCofactor`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexOrbitCofactor.lean) | The first-column tests give stability of the two cofactor actions. The module retains `residue_shape` as an alias for the general scalar remainder theorem. |
 | [`GRH/Completion/TerminalIndexOrbitFrame`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexOrbitFrame.lean) | apply the three first-column tests on a single cyclic basis to the local frame criterion |
 | [`GRH/Completion/TerminalIndexOrbitClosure`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexOrbitClosure.lean) | compute the rational coordinates of the last power in the cyclic basis |
 | [`GRH/Completion/TerminalIndexOrbitPower`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexOrbitPower.lean) | derive the integral companion action from first-column tests on the last power |
@@ -8086,6 +8091,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalReferenceGramOccupied`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalReferenceGramOccupied.lean) | Bound the height of every column in an occupied source cell by the number of rows of its colour. |
 | [`GRH/Completion/TerminalReferenceGramCell`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalReferenceGramCell.lean) | Use any occupied source cell to obtain a full rank rational filling and a computed bound without assuming search success. |
 | [`GRH/Completion/TerminalLatticeSampleFillingRank`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleFillingRank.lean) | At positive degree and positive filling dimensions, `coefficient_rank_of_unfilled` transfers the coefficient rank test along a filling of full column rank. At an occupied source cell in range, `coefficient_rank_of_cell` obtains the filling rank and positive row count from the reference construction and a positive coordinate count. |
+| [`GRH/Completion/SpreadBasisClassPrefix`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisClassPrefix.lean) | If the occupied cell has `N` coordinates per class and `1 ≤ v ≤ Nc`, `class_prefix_span` gives full row rank for the first `v` rows of the coefficient dictionary on `c` classes. The chosen integer pivot frame has full rank by `class_frame_full`. |
+| [`GRH/Completion/TerminalLatticeSampleDiagram`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleDiagram.lean) | With an independent occupied terminal cell, `diagram_suffix` proves membership of the supplemental columns in its dictionary. Theorem `diagram_rank` reduces the paired rank test to the identity filling. Theorem `diagram_packets` still requires payment at that cell and both primary response estimates. |
 | [`GRH/Completion/TerminalReferenceGramEmptyTable`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalReferenceGramEmptyTable.lean) | Compute the retained row and its constant coefficient for an empty product of filling spaces. |
 | [`GRH/Completion/TerminalReferenceGramEmptyRank`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalReferenceGramEmptyRank.lean) | Prove that an accepted zero-column search has exactly one marked coordinate. |
 | [`GRH/Completion/TerminalReferenceGramSeed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalReferenceGramSeed.lean) | Select the occupied family of the empty shape and compute the source dimension one at its initial cell. |
@@ -10876,6 +10883,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalIdentityTensorDot`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalIdentityTensorDot.lean) | For a rational `b × k` matrix `A`, `dot_id_right_step` shows that block `t` in row `aN+s` of `(A ⊗ I_N) Y` contributes just `A[a,t] Y[tN+s,j]` to column `j`. |
 | [`Analysis/LinearAlgebra/Matrices/RationalKroneckerIdentityLeft`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKroneckerIdentityLeft.lean) | For a rational `b × N` matrix `F`, `scalar_dot_id_left` computes row `bp+r` of `(I_c ⊗ F) Y` from block `p` of the input column, including `N = 0`. The theorem `full_columns_id_left` preserves full column rank under this repetition. |
 | [`Analysis/LinearAlgebra/Matrices/RationalIdentityDot`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalIdentityDot.lean) | For `i < N` and arbitrary column `j`, `identity_dot_recode` computes the dot product of row `i` of the embedded rational identity with column `j` of `Z` as the canonical recoding of `Z[i,j]`. Theorem `identity_dot` gives the entry itself when it is canonical. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianRowPrefix`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianRowPrefix.lean) | For a Gaussian rational table of full row rank, `prefix_rank` uses the same computed right inverse to prove full row rank on any initial segment of the rows. |
+| [`Analysis/LinearAlgebra/Gram/SpreadBasisIntegerFrame`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/SpreadBasisIntegerFrame.lean) | Given two integer tables in Gaussian rational codes whose second block spans, `frame_integral` proves integrality of the pivot frame and `integer_frame_full` proves full rank of its rational integer reading. |
 | [`Analysis/RationalArithmetic/Embeddings/GaussianBoundedResidue`](Lean/IPRADerivations/Analysis/RationalArithmetic/Embeddings/GaussianBoundedResidue.lean) | Track an upper bound on the sum of the reduced positive and negative parts alongside the residue. `from_pair` starts the bound and `plus_rule`, `times_rule` and `sum_rule` propagate it. |
 | [`Analysis/RationalArithmetic/Embeddings/GaussianResidueRecovery`](Lean/IPRADerivations/Analysis/RationalArithmetic/Embeddings/GaussianResidueRecovery.lean) | For canonical integer codes, `recover` turns agreement modulo `D ≥ 2` into equality when the magnitude bound for the first plus the magnitude of the second is strictly below `D`. |
 | [`Analysis/RationalArithmetic/Embeddings/GaussianIntegerCell`](Lean/IPRADerivations/Analysis/RationalArithmetic/Embeddings/GaussianIntegerCell.lean) | Recognizes real integers among canonical Gaussian rationals and relates the test to reading a signed pair after normalization. |
@@ -12424,6 +12433,72 @@ polynomial width and parameters `L,r` stay fixed. The
 selected filling. This gives the rank hypothesis used by
 [`computed_dual`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSamplePolynomialDual.lean). The coefficient system with
 the identity filling still needs a rank proof.
+
+#### Three local norms suffice for both nonzero ratios
+
+Assume positive field degree, identical global gamma and volume
+lists, and a nonzero corrected base norm. The [outer factors](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicQuotientProduct.lean)
+of `D G^u Z` are the original Gram determinant and the global
+volume correction. Both have nonzero norm. Since `G = Z` this
+also covers gamma when the auxiliary exponent `u` vanishes.
+
+For each prime below the cutoff, check nonvanishing of the norms
+of the changed Gram determinant and the two auxiliary residues.
+The [scalar remainder theorem](Lean/IPRADerivations/Analysis/Polynomials/Horner/MonicDivision/RationalScalarCompression.lean) supplies the
+row shapes at any input width. Its [cofactor alias](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexOrbitCofactor.lean)
+continues to support the first-column tests. The
+[product and quotient norms](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicQuotientNorm.lean) now show that the
+gamma and volume lists [computed from the stacks](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexComputedTwists.lean)
+have nonzero norm. At a generated point, [`live_of_factors`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexStackLive.lean)
+combines these pointwise tests into the universal live condition.
+
+This step uses no local price bound. The three norm tests apply
+throughout the prime range, including inactive primes where no
+gain estimate is requested. The local gain estimates at the
+required primes remain separate.
+
+#### The local data are two stacks and their auxiliary polynomials
+
+The [ordinary criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryComputedStacks.lean) computes both correction
+factors from these four inputs. The auxiliary product determines
+gamma. The quotient of the changed and original Gram determinants
+determines the volume correction. The same factors enter the
+ordinary column tests and the signed charges.
+
+At every prime below the bound, [test three nonzero norms](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexStackLive.lean).
+At each threshold that calls for a local gain, either check the
+changed columns of the [selected graph](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySelectedGraph.lean) or supply a
+full lattice preserved by the scaled mixed multiplication action.
+The choice may vary with the prime. This supplies both comparisons
+and the required unpowered gain.
+
+The implication to RH in iPRA remains conditional on constructing
+an orbit and these stacks, and establishing the ordinary column and local tests
+for every generated point in the criterion.
+
+#### Choose supplemental columns on the terminal diagram
+
+Choose an occupied terminal cell in range. Write `N` for the
+number of coordinates per class, `c` for the class count, `v`
+for the final column count and `r ≤ v` for the selected rank.
+With `1 ≤ v ≤ Nc`, restrict the [class dictionary](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisClassPrefix.lean)
+to its first `v` rows. Its columns span all `v` coordinates. The
+[computed right inverse](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianRowPrefix.lean) still works on this
+prefix. Start with the first `r` unit vectors, then use the
+dictionary pivots to complete an [integer basis](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/SpreadBasisIntegerFrame.lean)
+`V` with `v` columns.
+
+The [paired packet](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleDiagram.lean) uses the same pivot indices.
+At positive degree `h` it suffices to prove coefficient rank
+with the [identity filling](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleFillingRank.lean) after inserting the
+selected basis. One sufficient check is a [rational map](Lean/IPRADerivations/Analysis/Polynomials/Products/RationalPolynomialSystemRecovery.lean)
+that reads `V ⊗ I_h` from that coefficient system.
+
+For this choice of diagram, the dimension inequality and the
+rank of the actual unfilled packet still need proof. The two
+response estimates and the short price at the terminal cell are
+separate requirements. Membership in the integer dictionary does
+not establish compatibility with the local actions.
 
 #### A prime product for the selected progression
 

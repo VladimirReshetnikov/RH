@@ -124,6 +124,12 @@ A pointwise identity `U(z) = A V(z)` induces a
 with left factor `A ⊗ I_(d+1)`. If `A` has full column rank,
 regularity passes from `V` to `U` for positive relation degree.
 
+[Read both outer norms of a nonzero product](CompanionMatrices/RationalMonicQuotientProduct.lean)
+even when the middle factor has exponent zero. For a monic algebra
+of positive degree, [compute product and quotient lists of nonzero norm](CompanionMatrices/RationalMonicQuotientNorm.lean)
+from inputs of nonzero norm. The [scalar remainder](Horner/MonicDivision/RationalScalarCompression.lean)
+has the required single-column shape at any input width.
+
 ## Polynomial operations
 
 [Integer coefficients](Products/RationalIntegerCoefficients.lean) are preserved by convolution and Horner evaluation.

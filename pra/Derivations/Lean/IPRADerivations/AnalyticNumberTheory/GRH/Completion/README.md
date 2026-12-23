@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,862 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,866 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -115,6 +115,25 @@ For positive degree and coordinate count, the
 own rank condition. Prove coefficient rank with the identity
 filling for the same packet to obtain the hypothesis of
 [`computed_dual`](TerminalLatticeSamplePolynomialDual.lean).
+
+[Prove nonvanishing of both computed ratios](SpreadIndexStackLive.lean)
+for identical global correction lists, positive degree and a nonzero
+corrected base norm. Supply nonzero norms of the changed Gram
+determinant and both auxiliary residues at every prime below the
+cutoff. The [cofactor argument](TerminalIndexOrbitCofactor.lean)
+reexports the [scalar remainder shape theorem](../../../Analysis/Polynomials/Horner/MonicDivision/RationalScalarCompression.lean).
+
+[Compute the two corrections from the local stacks](OrdinaryQueryComputedStacks.lean).
+The criterion uses the ordinary column estimates and three nonzero
+norms at every prime in range. Where a local gain is required,
+one may use graph column estimates or lattice stability for the
+scaled mixed action. Constructing these witnesses remains open.
+
+[Select supplements from an occupied terminal cell](SpreadBasisClassPrefix.lean).
+For `1 ≤ v ≤ Nc` the first `v` rows of the dictionary on `c` classes
+of `N` coordinates suffice. The [paired packet](TerminalLatticeSampleDiagram.lean)
+still needs rank with the identity filling, both primary response
+estimates and the short price at this cell.
 
 ## Conventions
 

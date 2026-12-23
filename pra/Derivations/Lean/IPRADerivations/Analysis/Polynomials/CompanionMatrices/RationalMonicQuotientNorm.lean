@@ -27,6 +27,17 @@ open RationalPrimeValuationOrder (nonzero_divide nonzero_of_rationalEq)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {F A B m : PTm n}
 
+theorem product_list_nonzero (hm : Γ ⊢[PRAAx] le one m)
+    (len : Γ ⊢[PRAAx] length F ≐ m)
+    (hf : Γ ⊢[PRAAx] rowShape F m zero) (ha : Γ ⊢[PRAAx] rowShape A m zero)
+    (hb : Γ ⊢[PRAAx] rowShape B m zero)
+    (a : Γ ⊢[PRAAx] nonzero (norm F A m)) (b : Γ ⊢[PRAAx] nonzero (norm F B m)) :
+    Γ ⊢[PRAAx] nonzero
+      (norm F (RationalScalarRows.rows (RationalMonicAction.productList F A B m) m) m) :=
+  nonzero_of_rationalEq (RationalPrimeValuation.nonzero_multiply a b)
+    (norm_of_equation hm hf (RationalScalarRows.shaped _ _) ha hb
+      (RationalMonicAction.product_list F A B m hm len hf))
+
 theorem quotient_norm (hm : Γ ⊢[PRAAx] le one m)
     (len : Γ ⊢[PRAAx] length F ≐ m)
     (hf : Γ ⊢[PRAAx] rowShape F m zero) (ha : Γ ⊢[PRAAx] rowShape A m zero)
@@ -48,6 +59,7 @@ theorem relative_quotient (hm : Γ ⊢[PRAAx] le one m)
   have nz := nonzero_divide a b
   exact .andI (nonzero_of_rationalEq nz eq) (rationalEq_trans eq (relative_one nz).andE₂)
 
+#print axioms product_list_nonzero
 #print axioms quotient_norm
 #print axioms relative_quotient
 

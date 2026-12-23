@@ -12,12 +12,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalIndexOrbit
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (sequence_length)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open GaussianPolynomialMonicCompanion (rowShape)
 open Primes (prime)
 open RationalMonicExactEmbeddingCap (polynomial)
-open RationalPolynomialMonicHornerReductionGaussianEmbedding (remainder_shape width)
 open RationalPrimeValuation (nonzero ratio)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
 open TerminalCrossScalar (rows shaped)
@@ -28,17 +25,7 @@ open TerminalLocalCoefficient (coefficients)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem residue_shape (F m X d : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
-    Γ ⊢[PRAAx] rowShape (residue F m X d) m zero := by
-  have t : Γ ⊢[PRAAx] GaussianPolynomialMonicHornerReduction.input (rows F m) (rows X (succ d)) m zero zero d :=
-    .andI hm (.andI (sequence_length _ _ _) (.andI (shaped F m) (.andI (sequence_length _ _ _) (shaped _ _))))
-  have h := remainder_shape _ _ _ _ _ _ t
-  have e : Γ ⊢[PRAAx] width zero zero (succ d) ≐ zero := by unfold width; ipra_ring
-  unfold rowShape residue
-  ipra_enter [hi] with [e] using [width]
-  have row := h.allOpen.wk.impE hi
-  simp only [Syn.shift,width,RationalPolynomialMonicHornerReductionGaussianEmbedding.subst_remainder,TerminalCrossScalar.subst_rows,PTm.subst_zero,PTm.subst_succ,PTm.subst_add,PTm.subst_mul] at row
-  exact row.eqTrans (congrSucc e)
+export RationalScalarRows (residue_shape)
 
 def cofactorImage (F m B C e : PTm n) := image (rows F m) (residue F m C e) B m
 

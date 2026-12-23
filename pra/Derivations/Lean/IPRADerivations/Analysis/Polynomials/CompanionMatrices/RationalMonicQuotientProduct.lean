@@ -15,7 +15,6 @@ namespace LeanProofs.IPRA.Analysis.RationalMonicAction
 open_ipra
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianPolynomialMonicCompanion (rowShape)
-open RationalGaussianEmbedding (embed_eq_iff)
 open RationalMonicPowerProduct (element product_eq)
 open RationalMonicScalarNorm (norm)
 open RationalPrimeValuation (nonzero)
@@ -25,15 +24,24 @@ open RationalSquareComposition (mul same)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} (F D G Z m u : PTm n)
 
+theorem outer_nonzero
+    (hm : Γ ⊢[PRAAx] le one m) (len : Γ ⊢[PRAAx] length F ≐ m)
+    (hf : Γ ⊢[PRAAx] rowShape F m zero) (hd : Γ ⊢[PRAAx] rowShape D m zero)
+    (hg : Γ ⊢[PRAAx] rowShape G m zero) (hz : Γ ⊢[PRAAx] rowShape Z m zero)
+    (hn : Γ ⊢[PRAAx] nonzero (norm F (element F D G Z m u) m)) :
+    Γ ⊢[PRAAx] nonzero (norm F D m) ⋏ nonzero (norm F Z m) := by
+  have h := (RationalPrimeValuation.nonzero_iff_of_rationalEq
+    (product_eq F D G Z m u hm len hf hd hg hz)).iffMp hn
+  have e := factors _ _ h
+  exact .andI (factors _ _ e.andE₁).andE₁ e.andE₂
+
 theorem first_nonzero
     (hm : Γ ⊢[PRAAx] le one m) (len : Γ ⊢[PRAAx] length F ≐ m)
     (hf : Γ ⊢[PRAAx] rowShape F m zero) (hd : Γ ⊢[PRAAx] rowShape D m zero)
     (hg : Γ ⊢[PRAAx] rowShape G m zero) (hz : Γ ⊢[PRAAx] rowShape Z m zero)
     (hn : Γ ⊢[PRAAx] nonzero (norm F (element F D G Z m u) m)) :
-    Γ ⊢[PRAAx] nonzero (norm F D m) := by
-  have h := (embed_eq_iff _ _).iffMpr (product_eq F D G Z m u hm len hf hd hg hz)
-  have t := RationalPrimeValuationOrder.nonzero_of_rationalEq hn ((embed_eq_iff _ _).iffMp h.eqSymm)
-  exact (factors _ _ (factors _ _ t).andE₁).andE₁
+    Γ ⊢[PRAAx] nonzero (norm F D m) :=
+  (outer_nonzero F D G Z m u hm len hf hd hg hz hn).andE₁
 
 theorem quotient_list_of_product (X : PTm n)
     (hm : Γ ⊢[PRAAx] le one m) (len : Γ ⊢[PRAAx] length F ≐ m)
@@ -46,6 +54,7 @@ theorem quotient_list_of_product (X : PTm n)
   quotient_list F X D m hm len hf hx hd (RationalFullRank.full_of_nonzero _ _
     (first_nonzero F D G Z m u hm len hf hd hg hz hn))
 
+#print axioms outer_nonzero
 #print axioms first_nonzero
 #print axioms quotient_list_of_product
 
