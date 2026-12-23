@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCofinalRamified
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCofinalStageCutoff
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCofinalStagePrice
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPrimeStageGuards
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullZeroCofinal
@@ -16,7 +17,6 @@ set_option maxRecDepth 18000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalGainCofinalSource
 
 open_ipra
-open LeanProofs.IPRA.Foundations.PowerCutoff (cutoff covers)
 open ModularArithmetic.OppositeResidueLists (minusList)
 open PrimeRemainderCenterName (source)
 open PrimeRemainderCofinalPlaces (cutoffWithPlaces totalPlaceCount)
@@ -37,11 +37,13 @@ theorem cofinal_stage_cases (s : Inputs) (x t B P j p marks : PTm 1)
     (step : Γ ⊢[PRAAx] dvd s.leftModulus (two*(s.twist+one)))
     (res : Γ ⊢[PRAAx] rem s.twist (num 18480) ≐ num 9239)
     (hj : Γ ⊢[PRAAx] lt j (data s x t B P).lifts)
-    (active : Γ ⊢[PRAAx] smallNonsplit s.twist p (data s x t B P).far ≐ one) :
+    (active : Γ ⊢[PRAAx] smallNonsplit s.twist p (data s x t B P).far ≐ one)
+    (cut : StageCutoff Γ (data s x t B P) p (rankIncrement x) j (halfGap x) :=
+      .standard (data s x t B P) p (rankIncrement x) j (halfGap x)) :
     let z := data s x t B P
     let h := rankIncrement x
     let g := halfGap x
-    let T := cutoff z.far p
+    let T := cut.last
     let a := z.primeStage p .inert h j g marks T
     let b := z.primeStage p .ramified h j g marks T
     Γ ⊢[PRAAx] ready z (totalPlaceCount x) ⋏ minusList z.modulus z.places ⋏
@@ -57,8 +59,7 @@ theorem cofinal_stage_cases (s : Inputs) (x t B P j p marks : PTm 1)
   have rd := cofinal_ready s x t B P srcF srcG places hB three four six
   ipra_rcases cofinal_stage_price s x t B P j srcF srcG places hB six hj as ⟨rank,inc,room,pay⟩
   have hp := (z.active_prime_guards rd orig step active).andE₁
-  have far := covers z.far p one hp.andE₁ (le_refl one)
-  ipra_rw [one_mul] at far
+  have far := cut.bound rd hp rank inc room
   have alternatives := z.ordinary_stage_cases h j g marks T rd orig step res active rank inc room far
   have ram : Γ ⊢[PRAAx] (p ≐ s.twist) ⟶
       le (p*z.lifts) x ⋏ le (p*z.lifts*succ z.rank) z.far := by

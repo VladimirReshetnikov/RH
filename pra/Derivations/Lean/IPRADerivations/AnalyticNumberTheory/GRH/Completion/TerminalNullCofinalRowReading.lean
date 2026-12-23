@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPrimeStageAtTrace
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCofinalFixedStage
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPrimeStageMarkedFloor
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPrimeStageAugmentedProduct
@@ -6,7 +7,8 @@ import IPRADerivations.Foundations.GeneratedModels.Membership
 /-! # Reading one factor of a product at a fixed prime
 
 A reading supplies a fitting word, the filling, and the comparison
-of the theta coefficients on the chosen network. The short route
+of the theta coefficients on the network with the exact last digit
+of the trace degree. The short route
 includes the orbit correction in the rational factor. The auxiliary
 route uses the unmarked row with a common valuation credit. -/
 
@@ -70,9 +72,9 @@ def reads (Ω : Set (Fm PTm 1)) (a : PrimeStage 1) (S r V G Z n : PTm 1)
     rationalEq y (correct (entry R n)) ∈ Ω
 
 def factor (Ω : Set (Fm PTm 1)) (z : SourceData) (p j y : PTm 1) (route : LiftRoute) : Prop :=
-  let a := route.stage z p j
   let i := half (OppositeOrder.order p z.modulus)
   ∃ (S r V G Z n W : PTm 1) (F : PTm 2),
+    let a := (route.stage z p j).atTrace r V G Z
     tableBounds V r (phi z.conductor) a.rank ∈ Ω ∧
     exactCounts V a.counts (phi z.conductor) a.rank ∈ Ω ∧
     match route with
@@ -110,14 +112,16 @@ theorem factor_floor (gen : Generated M x) (s : Inputs) (u t B P p j y : PTm 1)
   obtain ⟨S,r,V,G,Z,n,W,F,columns,hist,word⟩ := row
   have hp := (mem_and_iff.mp (ipra_fact [cfg] => fixed_prime_cases s u t B P p cfg)).1
   have facts := ipra_fact [cfg,hj,columns,hist] =>
-    fixed_stage s u t B P p j W r V G Z cfg hj columns hist
+    fixed_stage s u t B P p j W r V G Z cfg hj
+      (.ofTrace z p (rankIncrement u) j (halfGap u) r V G Z columns hist) columns hist
   simp only [mem_and_iff,mem_imp_iff] at facts
   obtain ⟨hq,minus,ram,inert⟩ := facts
-  let a := stage z p j ordinary
+  let a := (stage z p j ordinary).atTrace r V G Z
   cases route with
   | ramified =>
     obtain ⟨ok,low⟩ := ram mode
-    exact plain_floor gen (stage z p j ramified) S r V G Z n y F _ hp ok rfl columns hist word low
+    exact plain_floor gen ((stage z p j ramified).atTrace r V G Z) S r V G Z n y F _
+      hp ok rfl columns hist word low
   | ordinary =>
     obtain ⟨ok,_,full,_⟩ := inert mode.1
     exact plain_floor gen a S r V G Z n y F _ hp ok rfl columns hist word (full mode)

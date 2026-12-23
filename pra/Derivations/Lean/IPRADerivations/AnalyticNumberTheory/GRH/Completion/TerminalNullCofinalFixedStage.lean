@@ -16,7 +16,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalGainCofinalSource
 
 open_ipra
 open LeanProofs.IPRA.Analysis.GradedExponential (collisionCredit)
-open LeanProofs.IPRA.Foundations.PowerCutoff (cutoff)
 open ModularArithmetic.OppositeResidueLists (minusList)
 open PrimeRemainderAdmissibleConductor (nearRank_dvd_conductor)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
@@ -39,12 +38,14 @@ private theorem side_of_valid {n : ℕ} {Δ : List (Fm PTm n)}
 
 theorem fixed_stage (s : Inputs) (u t B P p j W r V G Z : PTm 1)
     (cfg : Γ ⊢[PRAAx] activeData s u t B P p)
-    (hj : Γ ⊢[PRAAx] lt j (data s u t B P).lifts) :
+    (hj : Γ ⊢[PRAAx] lt j (data s u t B P).lifts)
+    (cut : StageCutoff Γ (data s u t B P) p (rankIncrement u) j (halfGap u) :=
+      .standard (data s u t B P) p (rankIncrement u) j (halfGap u)) :
     let z := data s u t B P
     let L := z.lifts
     let h := rankIncrement u
     let g := halfGap u
-    let T := cutoff z.far p
+    let T := cut.last
     let a := z.primeStage p .inert h j g zero T
     let b := z.primeStage p .ramified h j g zero T
     let Q := phi z.conductor
@@ -62,11 +63,11 @@ theorem fixed_stage (s : Inputs) (u t B P p j W r V G Z : PTm 1)
   intro z L h g T a b Q w k cost i columns hist
   unfold activeData at cfg
   ipra_rcases cfg as ⟨srcF,srcG,large,hB,orig,step,res,active⟩
-  ipra_rcases cofinal_stage_cases s u t B P j p zero srcF srcG large hB orig step res hj active
+  ipra_rcases cofinal_stage_cases s u t B P j p zero srcF srcG large hB orig step res hj active cut
     as ⟨rd,minus,bounds,_⟩
   have room := cofinal_marked_room s u t B P j srcF srcG (le_trans (le_add_right _ _) large) hB hj
   have both := cofinal_zero_thresholds s u t B P j p r V G Z srcF srcG large hB orig step res
-    hj active columns hist
+    hj active cut columns hist
   refine .andI rd.andE₂.andE₂.andE₁ (.andI minus ?_)
   ipra_cases both as [inert,ram] with [active,bounds,room,columns,hist]
   · ipra_rcases inert as ⟨ok,credit,full⟩

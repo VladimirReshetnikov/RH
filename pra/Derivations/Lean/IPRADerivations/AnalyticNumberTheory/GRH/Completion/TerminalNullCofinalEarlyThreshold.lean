@@ -16,7 +16,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalGainCofinalSource
 
 open_ipra
 open LeanProofs.IPRA.Analysis.GradedExponential (collisionCredit)
-open LeanProofs.IPRA.Foundations.PowerCutoff (cutoff)
 open PrimeRemainderCenterName (source)
 open PrimeRemainderCofinalPrincipalLevel (cutoffWithPrincipal)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
@@ -37,12 +36,14 @@ theorem cofinal_zero_thresholds (s : Inputs) (x t B P j p r V G Z : PTm 1)
     (step : Γ ⊢[PRAAx] dvd s.leftModulus (two*(s.twist+one)))
     (res : Γ ⊢[PRAAx] rem s.twist (num 18480) ≐ num 9239)
     (hj : Γ ⊢[PRAAx] lt j (data s x t B P).lifts)
-    (active : Γ ⊢[PRAAx] smallNonsplit s.twist p (data s x t B P).far ≐ one) :
+    (active : Γ ⊢[PRAAx] smallNonsplit s.twist p (data s x t B P).far ≐ one)
+    (cut : StageCutoff Γ (data s x t B P) p (rankIncrement x) j (halfGap x) :=
+      .standard (data s x t B P) p (rankIncrement x) j (halfGap x)) :
     let z := data s x t B P
     let L := z.lifts
     let h := rankIncrement x
     let g := halfGap x
-    let T := cutoff z.far p
+    let T := cut.last
     let a := z.primeStage p .inert h j g zero T
     let b := z.primeStage p .ramified h j g zero T
     let Q := phi z.conductor
@@ -55,7 +56,7 @@ theorem cofinal_zero_thresholds (s : Inputs) (x t B P j p r V G Z : PTm 1)
         (((liftMultiplier L p ≐ L) ⋎ OppositeOrder.test p z.modulus L) ⟶ zle k (a.lower cost zero))) ⋎
       (b.valid ⋏ zle k (b.lower cost zero))) := by
   intro z L h g T a b Q w k cost columns hist
-  ipra_rcases cofinal_stage_cases s x t B P j p zero srcF srcG large hB orig step res hj active
+  ipra_rcases cofinal_stage_cases s x t B P j p zero srcF srcG large hB orig step res hj active cut
     as ⟨_,_,bounds,stages⟩
   ipra_cases stages as [ok,ram] with [active,bounds,columns,hist]
   · have both := z.stage_thresholds p .inert h j g zero T r V G Z active bounds
