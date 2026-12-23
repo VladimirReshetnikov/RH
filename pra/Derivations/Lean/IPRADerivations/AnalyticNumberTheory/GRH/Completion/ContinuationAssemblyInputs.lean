@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SubstPairPole
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.KernelExpPole
+import IPRADerivations.Foundations.MonusBounds
 
 /-!
 # The schedule inputs of the stage family read from the block grid at the nodes
@@ -63,15 +64,13 @@ open BlockGridPole (left_modulus_of_guard)
 open BlockGridRoom (frozen_ready frozen_room)
 open BlockNodesGuard (blockFloor cofinalGuard demandProgram demand_floor node_guards)
 open BlockNodesPole (nodesGrid nodesWindow scalarAtNodes)
-open NearRowsBlockGrid (blockOrder lift liftInputs)
-open NearRowsCofinal (cutoffCoordinate guardRows scalarAtCutoff)
+open NearRowsCofinal (guardRows scalarAtCutoff)
 open NodeArgumentsHarmonic (offsetRoom)
 open PrimeRemainderCenterName (source)
-open PrimeRemainderCofinalPlaces (cutoffWithPlaces)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid nearRows sourceReady)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
 open SignedGammaWindowSelection.Grid (scalarAt)
-open SlackScheduleProgram (le_monus_of_add_le)
+open LeanProofs.IPRA.Foundations.MonusBounds (le_monus_of_add_le)
 open SubstPairLemmas (subst_pair_scale_floor)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.MarginStepPropagation
+import IPRADerivations.Foundations.MonusBounds
 
 /-!
 # The margin program in closed form
@@ -55,10 +56,7 @@ local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk _ t)
 
 /-! ### The arithmetic of one step -/
 
-theorem le_monus_of_add_le {a b c : PTm n} (h : Γ ⊢[PRAAx] le (a + c) b) :
-    Γ ⊢[PRAAx] le a (monus b c) :=
-  le_of_eq_add (d := monus b (a + c))
-    (Common.monus_of_eq ((eq_add_of_le h).eqTrans (by ipra_ring)))
+export LeanProofs.IPRA.Foundations.MonusBounds (le_monus_of_add_le)
 
 /-- The numerator after one more step is at most the numerator produced by the margin step.
 `P`, `U` stand for `(Gd·K)^i`, `(g·K)^i` and `P'`, `U'` for the next powers. -/

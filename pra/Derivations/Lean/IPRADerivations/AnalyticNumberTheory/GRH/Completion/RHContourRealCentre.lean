@@ -3,6 +3,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourRealPath
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RealSegmentVertex
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.MarginStepClosedForm
 import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
+import IPRADerivations.Foundations.MonusBounds
 
 /-! Real chart coordinates for the positive Mellin continuation.
 The polynomial coordinate changes the physical exponent by one half
@@ -21,7 +22,8 @@ open GaussianRationalHorner (canonical qadd qmul)
 open GaussianRationalMetric (bounded qnegative qsub)
 open GaussianRationalReciprocal (bounded_negative)
 open GaussianRationalSyntheticDivision (qadd_congr qsub_congr)
-open MarginStepClosedForm (lift_subst le_monus_of_add_le)
+open MarginStepClosedForm (lift_subst)
+open LeanProofs.IPRA.Foundations.MonusBounds (le_monus_of_add_le)
 open MarginStepPropagation (lift)
 open QuadraticRightBoxGrid (centeredVertex)
 open QuarticTaylorCoefficientProgram (anchor)

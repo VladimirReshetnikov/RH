@@ -2,6 +2,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourRealCentre
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.FarRightPrincipalChart
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourChartPoles
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaEvenGaussianOrder
+import IPRADerivations.Foundations.MonusBounds
 
 /-! Every real continuation center is a positive distance to the
 right of the barrier. The same distance works for the origin. -/
@@ -18,8 +19,7 @@ open GaussianRationalLowerBounds (lower lower_congr)
 open GaussianRationalMetric (qsub)
 open GaussianRationalSyntheticDivision (qsub_congr)
 open JoinNoGoOrder (lower_radius)
-open MarginStepClosedForm (le_monus_of_add_le)
-open QuadraticRightBoxGrid (centeredVertex)
+open LeanProofs.IPRA.Foundations.MonusBounds (le_monus_of_add_le)
 open RetainedHorizontalContourGeometry (subst_point)
 open RHContourChartPoles (pole)
 open RHContourRealCentre (denominator index lastIndex point index_split)

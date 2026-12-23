@@ -10,6 +10,7 @@ import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.ProductRati
 import IPRADerivations.Foundations.BoundedInductTactic
 import IPRADerivations.Core.SumLemmas
 import IPRADerivations.Core.MultiSums
+import IPRADerivations.Foundations.MonusBounds
 
 /-!
 # Finite Lift-Chain Exchange Induction and Determinant / Valuation Factorization
@@ -60,6 +61,7 @@ set_option maxHeartbeats 1200000
 namespace LeanProofs.IPRA.Analysis.RationalLiftChainExchange
 
 open_ipra
+open LeanProofs.IPRA.Foundations.MonusBounds (le_monus_of_add_le le_add_of_le_monus)
 open LeanProofs.IPRA.InductTactics (subst_one up_up_one)
 open LeanProofs.IPRA (one two inst2 subst_inst2 congrInst2 shiftBody inst2_shiftBody)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (prime_two)
@@ -181,29 +183,6 @@ theorem binduct_upto_all_matEq (N : PTm n) (bd : PTm (n + 1)) (A B M R : PTm (n 
     (Fm.all (lt (var 0) (Syn.shift bd) ⟶ matEq A B M R)) rfl heq base step
 
 /-! ### Arithmetic / Order / Monus Helpers -/
-
-private theorem le_add_of_le_monus {a b c : PTm n}
-    (hb : Γ ⊢[PRAAx] le b c) (ha : Γ ⊢[PRAAx] le a (monus c b)) :
-    Γ ⊢[PRAAx] le (a + b) c := by
-  have hc := eq_add_of_le hb
-  have hm := eq_add_of_le ha
-  refine le_of_eq_add (d := monus (monus c b) a) ?_
-  apply deriveNat
-  have e1 := natEq hc
-  have e2 := natEq hm
-  simp only [Q.mk_add, map_add] at e1 e2 ⊢
-  linear_combination e1 + e2
-
-private theorem le_monus_of_add_le {a b c : PTm n}
-    (h : Γ ⊢[PRAAx] le (a + b) c) : Γ ⊢[PRAAx] le a (monus c b) := by
-  have hc := eq_add_of_le h
-  have e : Γ ⊢[PRAAx] c ≐ (a + monus c (a + b)) + b := by
-    apply deriveNat
-    have e1 := natEq hc
-    simp only [Q.mk_add, map_add] at e1 ⊢
-    linear_combination e1
-  have hm := (congrMonus e (.eqRefl b)).eqTrans (add_monus (a + monus c (a + b)) b)
-  exact le_of_eq_add hm
 
 private theorem monus_succ_succ_self (k r : PTm n) :
     Γ ⊢[PRAAx] monus (succ k) (succ (succ r)) ≐ monus k (succ r) :=

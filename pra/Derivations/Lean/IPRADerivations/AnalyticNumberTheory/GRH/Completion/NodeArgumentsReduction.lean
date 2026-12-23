@@ -3,6 +3,7 @@ import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.WeightedSums.NodeA
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.KernelNodesReduction
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SlackScheduleTail
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.ActualScheduleAssembly
+import IPRADerivations.Foundations.MonusBounds
 
 /-!
 # The node row from a kernel comparison with one long truncation
@@ -74,7 +75,8 @@ open ActualScheduleWindow (windowProgram window_guard gridGuards)
 open ActualScheduleFamily (stageGrid)
 open ActualScheduleAssembly (densityInputs)
 open ChartRecentringGuard (tail_closed)
-open SlackScheduleProgram (taylorSlack taylorRadius nodePrecision degree_gap le_monus_of_add_le)
+open SlackScheduleProgram (taylorSlack taylorRadius nodePrecision degree_gap)
+open LeanProofs.IPRA.Foundations.MonusBounds (le_monus_of_add_le)
 open SlackScheduleTail (taylor_tail)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

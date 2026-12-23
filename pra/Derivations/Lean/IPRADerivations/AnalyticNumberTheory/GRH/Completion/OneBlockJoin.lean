@@ -2,6 +2,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OneBlockJoinClock
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OneBlockJoinWindows
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SplitChainPole
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.ContinuationAssembly
+import IPRADerivations.Foundations.MonusBounds
 
 /-!
 # The anchored continuation on the one-block grid
@@ -79,6 +80,7 @@ set_option maxHeartbeats 1600000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OneBlockJoin
 
 open_ipra
+open LeanProofs.IPRA.Foundations.MonusBounds (le_monus_of_add_le)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianRationalFiniteSum (sum)
@@ -195,7 +197,7 @@ theorem log_gap (g : Grid) (s₀ : Inputs) (F : PTm 1) (x : PTm n) :
   dsimp only [E] at key
   have hcp : Γ ⊢[PRAAx] le cg p := by ipra_le! with [key]
   exact le_congr (.eqRefl _) (congrMonus (.eqRefl p) (congrAdd (Common.monus_monus_of_le hcp).eqSymm (.eqRefl _)))
-    (SlackScheduleProgram.le_monus_of_add_le (by
+    (le_monus_of_add_le (by
       ipra_le! with [key, ActualScheduleWindow.succ_pred (exponent_block_positive g₁ F L₁ x)]))
 
 /-! ### The anchored continuation on the one-block grid -/

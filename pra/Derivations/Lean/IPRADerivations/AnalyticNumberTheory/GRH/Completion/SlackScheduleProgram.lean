@@ -1,5 +1,6 @@
 import IPRADerivations.Core.PredecessorBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.ChartRecentringGuard
+import IPRADerivations.Foundations.MonusBounds
 
 /-!
 # A slack program that gives the continuation schedule enough Taylor degree
@@ -119,10 +120,7 @@ theorem degree_gap (cap : PTm 2) (g : Grid) (ℓ : PTm 1) (t k x : PTm n) :
   rw [degree_at (succ t) k x]; unfold taylorRadius nodePrecision
   ipra_le! with [hd, Common.succ_pred_le (Γ := Γ) (quo k (num 5)), Division.mul_quo_le (Γ := Γ) (x := k) five_succ]
 
-/-- `X + j ≤ a` gives `X ≤ a ∸ j`. -/
-theorem le_monus_of_add_le {X j a : PTm n} (h : Γ ⊢[PRAAx] le (X+j) a) : Γ ⊢[PRAAx] le X (monus a j) :=
-  le_congr (.eqRefl _) ((congrMonus ((eq_add_of_le h).eqTrans (by ipra_ring : Γ ⊢[PRAAx] (X+j)+monus a (X+j) ≐ (X+monus a (X+j))+j)) (.eqRefl j)).eqTrans (add_monus _ _)).eqSymm
-    (le_add_right X _)
+export LeanProofs.IPRA.Foundations.MonusBounds (le_monus_of_add_le)
 
 /-- For every `j ≤ d'`, the truncation order `K_j = (d+1) ∸ j` of the node rows is at least
 `16 R + s + 1`. -/

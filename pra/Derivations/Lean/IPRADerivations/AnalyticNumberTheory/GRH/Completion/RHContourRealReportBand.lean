@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourRealTwistedData
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourRealPoleClearance
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaReportSeparation
+import IPRADerivations.Foundations.MonusBounds
 
 /-! Read the selected report at the actual real centres, where
 the physical exponent is at most two. The left end test is made
@@ -17,13 +18,12 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open CharacterRootPhaseCutoffs (phasePrecisionFloor subst_phasePrecisionFloor)
 open FarRightSums (twistedRoots)
-open GaussianDominantPairAlgebra (radiusPoint)
 open GaussianRationalHorner (canonical qadd ofGaussian_canonical)
 open GaussianRationalMetric (bounded qsub)
 open GaussianRationalRootLogDerivative (rootSum)
 open GaussianRationalSyntheticDivision (qadd_congr)
 open GeneratedExponentTables (count)
-open MarginStepClosedForm (le_monus_of_add_le)
+open LeanProofs.IPRA.Foundations.MonusBounds (le_monus_of_add_le)
 open PrincipalRightGridFormula (denominatorT firstT subst_denominatorT subst_firstT)
 open RealSegmentVertex (real_vertex_canonical)
 open RetainedTaylorUniformDerivativeBound (derivativeCap)
@@ -38,7 +38,6 @@ open TwistThetaOrdinaryReportGrid (points subst_points)
 open TwistThetaOrdinarySelectedRow (resolution phaseClock minimumSplitStage)
 open TwistThetaReportCrossing (subst_resolution subst_phaseClock subst_minimumSplitStage)
 open WeightedContourRH (chartOrigin chart_point_centered)
-open WeightedContourTables (chartPoint)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

@@ -3377,6 +3377,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullChoice`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoice.lean) | Use the natural minimum to choose the cheaper side for singleton and box constraints and cover every nonexempt pair of heights. |
 | [`GRH/Completion/TerminalNullChoiceCost`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceCost.lean) | Compute the exact combined cost of the source and partner flags with height multiplicities. |
 | [`Foundations/IteratedMonus`](Lean/IPRADerivations/Foundations/IteratedMonus.lean) | `monus_monus_add` combines two truncated subtractions into one, including when the first subtraction gives zero. |
+| [`Foundations/MonusBounds`](Lean/IPRADerivations/Foundations/MonusBounds.lean) | Theorem `le_monus_of_add_le` turns `a + c ≤ b` into `a ≤ b ∸ c`. When `c ≤ b`, `le_add_of_le_monus` gives the converse. |
 | [`Foundations/NaturalMinimum`](Lean/IPRADerivations/Foundations/NaturalMinimum.lean) | `minimum_removed` accounts for the change in a minimum when the input decreases and the cap increases. `scaled_minimum` handles a common offset on the two scaled inputs. |
 | [`Foundations/NaturalHistogram`](Lean/IPRADerivations/Foundations/NaturalHistogram.lean) | `weighted_count` sums a weight over a bounded family by multiplying each weight by the number of occurrences of its argument. |
 | [`GRH/Completion/TerminalNullChoiceGain`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceGain.lean) | `deduction_gain_balance` separates the saving from marks and the two corrections to the directed deduction. `covered_edge` gives zero excess and zero correction when the scaled partner weight covers both source terms. |
@@ -11949,6 +11950,10 @@ of total height `mW+H`, where
 B = b + jc
 H = mb + c Σ_{1≤i≤j} (m+ih).
 ```
+
+For a [lower bound on the multiplicity](Lean/IPRADerivations/Foundations/MonusBounds.lean) `x ≤ c`,
+it suffices to show `x+h ≤ 2g`. The converse needs `h ≤ 2g`
+since `c` is zero when `h > 2g`.
 
 For partner weight `V` and scale `q ≥ 1`, let `L,R` count the unmarked
 singletons at the source and partner. Write `D` for the directed

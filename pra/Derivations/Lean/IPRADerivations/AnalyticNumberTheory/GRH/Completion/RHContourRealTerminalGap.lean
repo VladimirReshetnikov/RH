@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourRealReportTerminal
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.ReferenceModelAlgebra
+import IPRADerivations.Foundations.MonusBounds
 
 /-! The final exponent lies below one by at least 1/(2E).
 At this endpoint the unregularized reciprocal is therefore uniformly
@@ -11,6 +12,7 @@ set_option maxHeartbeats 1300000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RHContourRealTerminalGap
 
 open_ipra
+open LeanProofs.IPRA.Foundations.MonusBounds (le_monus_of_add_le)
 open LeanProofs.IPRA.Analysis
 open GaussianDominantPairAlgebra (radiusPoint)
 open GaussianRationalLowerBounds (lower lower_congr)
@@ -51,7 +53,7 @@ theorem terminal (J W C E D F : PTm n)
     ipra_le! with [mul_le_mul_right (W*D) (show Γ ⊢[PRAAx] le (succ C) E from hC)]
       using [a,V,lastIndex,denominator,RHContourRealPath.scale]
   have order := le_trans (le_add_right _ _) room
-  have low : Γ ⊢[PRAAx] le (W*D) gap := MarginStepClosedForm.le_monus_of_add_le
+  have low : Γ ⊢[PRAAx] le (W*D) gap := le_monus_of_add_le
     (by ipra_le! with [room])
   have rhs : Γ ⊢[PRAAx] qsub qone (qsub z r) ≐ radiusPoint gap (one*V) :=
     (qsub_congr (.eqRefl qone) ha).eqTrans (positive_radius_difference one one a V
