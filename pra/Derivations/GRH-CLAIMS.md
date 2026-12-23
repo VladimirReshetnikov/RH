@@ -3435,6 +3435,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalDeterminantChartEstimate`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartEstimate.lean) | With that index table, `upper_net_at_chart_cap` bounds the combined row on the principal mesh. Theorem `under_of_chart_test` derives the logarithmic estimate from an integer comparison for the nonzero norm. |
 | [`GRH/Completion/TerminalDeterminantChartHeights`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartHeights.lean) | Under the stated rank and scale hypotheses, `chart_cap_of_heights` bounds the aggregate archimedean charge by the cap given covolume and short-column estimates and signed height bounds for the auxiliary and volume rows. |
 | [`GRH/Completion/TerminalDeterminantChartModels`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartModels.lean) | In a generated model, `chart_estimates_at_point` combines the source, rank and index conditions, the integer height test and the local stacks to give the logarithmic estimate and the principal net inequality for the same norm. |
+| [`GRH/Completion/TerminalDeterminantChartNorms`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartNorms.lean) | Under the source and positivity conditions, `chart_test_of_norms` proves nonvanishing of the powered norm and the ordinary chart height test from nonvanishing of the base norm, the selected norm estimates, a two-unit covolume reserve and the short, gamma and volume bounds. |
 | [`GRH/Completion/TerminalDeterminantPrincipalPlaces`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalPlaces.lean) | Derive the full finite-place tests from principal valuations at the original rank with an explicit residual. |
 | [`GRH/Completion/TerminalDeterminantPrincipalNet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalNet.lean) | Cancel the complete unit correction in the replicated price and retain a single inequality at the original rank. |
 | [`GRH/Completion/TerminalDeterminantJetDebit`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantJetDebit.lean) | Debit the excess unit copies against the jet term and allow a signed transfer of the remaining finite costs. |
@@ -9546,7 +9547,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/SpreadBasisInduced`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisInduced.lean) | Identify the full compressed greedy stack with the projection of the ambient stack at the same translate labels. |
 | [`GRH/Completion/SpreadBasisCoisometry`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisCoisometry.lean) | Derive the required rank from orthonormality of the coordinate rows. |
 | [`GRH/Completion/TerminalLatticeSampleClassMinor`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleClassMinor.lean) | Compute the sample minor from the occupied cell, a surjection and two comparisons of readings. |
-| [`GRH/Completion/TerminalLatticeSampleRates`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleRates.lean) | Give a root product bound at the four rational rates raised to the field degree. |
+| [`GRH/Completion/TerminalLatticeSampleRates`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleRates.lean) | For positive degree and positive rates, `bounded_at_rates` bounds the embedded corrected Gram norm by the four rates raised to the field degree under the norm tests. The same bound gives the root product estimate in `roots_at_rates`. |
+| [`GRH/Completion/TerminalCorrectedGramRates`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalCorrectedGramRates.lean) | For a nonzero corrected Gram norm, positive field degree and positive rate denominator, `log_of_norms` uses the selected norm bounds to price the logarithm of its power, accounting for the degree, exponent and auxiliary multiplicities. |
 | [`GRH/Completion/TerminalLatticeSampleSigned`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleSigned.lean) | Compute the signed valuation bounds directly from the local tests and scalar rank. |
 | [`GRH/Completion/TerminalLatticeSampleSignedFrame`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleSignedFrame.lean) | Derive cutoff eleven from one sample frame, its local probes and a reading at the actual rates. |
 | [`GRH/Completion/TerminalLatticeSampleOrbit`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleOrbit.lean) | Derive cutoff eleven from orbit estimates, the occupied-cell lift of those translates and tests on the resulting sample. |
@@ -15024,6 +15026,29 @@ for this parameter and correction. Constructing the normalized
 denominator and longer identity for the intended curve, then matching
 the resulting data to the prescribed rational row, remain open.
 
+#### The chart height test from corrected Gram norm bounds
+
+For a nonzero corrected Gram norm `q` choose the actual power `Q = q^n`
+with `n ≥ 1`. Set `h = degree · n`. The [embedded norm bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleRates.lean)
+uses the same four rates as the root product estimate. Its
+[logarithmic form](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalCorrectedGramRates.lean) counts short and gamma contributions
+once for each auxiliary column. The field degree and power multiply
+the result by `h`.
+
+The [ordinary chart criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartNorms.lean) assumes right modulus
+one, the two source tests, the place cutoff and positive `B`,
+column count, field degree and power. Supply the selected norm
+bounds and the [four chart estimates](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartHeights.lean) at the
+principal price determined by `Q`. In the covolume estimate allow
+two extra numerator units. The short-column bound and the signed
+gamma and volume bounds then give room for rounding at `h H − 1`.
+This proves `Q ≠ 0` and the [integer height test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartEstimate.lean).
+
+The actual norm estimates, nonvanishing of `q` and four price
+bounds remain inputs. The [combined theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartModels.lean) also
+uses the rank, index, copy and local stack conditions for the
+same chart and prime range.
+
 #### Counting marked sites by orbit
 
 Let `a` be a unit modulo `D ≥ 1` and `Q = φ(D)`. Multiplication by
@@ -16072,9 +16097,11 @@ table at the chart power and an actual copy count `T ≤ copiesAt(s,t,B,v,d)`.
 One can also [bound a proposed allocation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartHeights.lean) by `H`
 using the covolume and short-column estimates, the two signed height
 bounds for gamma and volume, and `u ≤ v ∸ r`. This bounds the
-allocation and leaves the comparison with the actual norm to prove.
+allocation. For a powered corrected Gram norm, the
+[norm criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartNorms.lean) supplies the comparison from the
+rate bounds and a two-unit covolume reserve.
 
-**Remaining archimedean test.** Put `b = h H − 1`. Prove
+**Archimedean test.** Put `b = h H − 1`. The required inequality is
 
 `|num(Q)| · bottom(δ,b) ≤ top(δ,b) · den(Q)`.
 

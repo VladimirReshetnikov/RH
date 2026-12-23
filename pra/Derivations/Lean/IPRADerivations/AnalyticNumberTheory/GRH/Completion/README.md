@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,834 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,836 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -1196,6 +1196,13 @@ use one prime classification on both sides. The
 [local stack criterion](TerminalDeterminantLiftStacks.lean) still
 requires the actual finite expansions, both determinant comparisons
 and the inactive valuation tests.
+
+For a nonzero corrected Gram norm, [use the four rational rates](TerminalLatticeSampleRates.lean)
+and [bound the logarithm of its power](TerminalCorrectedGramRates.lean).
+[Derive the ordinary chart test](TerminalDeterminantChartNorms.lean)
+from the selected norm estimates, covolume with two units to spare,
+the short-column bound and signed gamma and volume bounds. Evaluate
+them at the principal price of the powered norm.
 
 At the principal price, [compute the chart cap](TerminalDeterminantChartHeight.lean)
 and [bound the index separately](TerminalDeterminantChartIndex.lean).
