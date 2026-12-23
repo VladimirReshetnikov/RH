@@ -23,12 +23,6 @@ open LeanProofs.IPRA.Algebra.FiniteAlgebra
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {q p d J H X x B b Z z k : PTm n}
 
-theorem signed_matrix_lt_of_pos (d J X B L : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
-    Γ ⊢[PRAAx] lt (signedMatrix q d J X B L) (size q d (two*L)) := by
-  have split : Γ ⊢[PRAAx] two*L ≐ L+L := by ipra_ring
-  exact horizontal_lt split (scan_matrix_lt_of_pos d J X one L hq)
-    (scan_matrix_lt_of_pos d J X B L hq)
-
 theorem signed_matrix_project (L : PTm n)
     (hq : Γ ⊢[PRAAx] le two q) (hp : Γ ⊢[PRAAx] le two p)
     (hd : Γ ⊢[PRAAx] le one d) (hv : Γ ⊢[PRAAx] dvd p q)
@@ -72,7 +66,6 @@ theorem signed_matrix_power_project (u L : PTm n) (h : Γ ⊢[PRAAx] WordField.v
     (monic_power_lt Z u hq hd hJ) (WordField.power_lt h z u) hB hb rel
     (monic_power_agreement u hq hp hd hv hJ hH hZ hz rel ez) eb
 
-#print axioms signed_matrix_lt_of_pos
 #print axioms signed_matrix_project
 #print axioms signed_matrix_power_project
 

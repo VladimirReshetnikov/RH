@@ -185,6 +185,16 @@ needs the signed orbit data and two bounded words with matching residues.
 Given the dimension identity, `monic_basis` also supplies the inverse
 and its reduction modulo `p`.
 
+## Reading signed values at full precision
+
+[MonicWordLaws](Words/MonicWordLaws.lean) supplies the ring identities
+and bounds for [Horner scans](Words/ScanPrefix.lean),
+[weighted matrices](Words/ScanMatrix.lean) and
+[signed matrices](Words/SignedMatrix.lean) in a monic quotient.
+[UnitPowerReading](Words/UnitPowerReading.lean) reads each output
+block and each digit at the original coefficient modulus, including
+a composite prime power.
+
 ## Polynomial applications
 
 - [`CyclotomicRoots.lean`](CyclotomicRoots.lean): modular equivalence `rmod(X^j − 1) = 0 ↔ x^j = 1` (`power_of_rmod`, `rmod_of_power`), unit property of roots (`member_of_root`), iterated Frobenius (`frobenius_iter`, `power_pred_pw`), and Bézout gcd powers (`power_comb`, `power_gcd`).

@@ -1,5 +1,5 @@
 import IPRADerivations.Algebra.FiniteFields.Words.MonicMatrixLift
-import IPRADerivations.Algebra.FiniteFields.Words.Power
+import IPRADerivations.Algebra.FiniteFields.Words.MonicWordLaws
 
 /-! # Projecting powers in a monic quotient
 
@@ -15,7 +15,6 @@ namespace LeanProofs.IPRA.Algebra.FiniteFields
 
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.GRH
-open HeckeColengthMonicWordMultiplication (reduced_word_product_lt)
 open WordField (mul subst_mul power subst_power initial advance fits)
 open LeanProofs.IPRA.Algebra.PolynomialWords (primeWordAgreement subst_primeWordAgreement)
 open LeanProofs.IPRA.Algebra.FiniteAlgebra
@@ -24,20 +23,6 @@ open private equality_from_agreement agreement_from_equality from
   IPRADerivations.Algebra.FiniteAlgebra.Monic.DivisionReduction
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {q p d J H A a B b Z z : PTm n}
-
-theorem monic_mul_lt (A B : PTm n) (hq : Γ ⊢[PRAAx] le two q)
-    (hJ : Γ ⊢[PRAAx] lt J (pw q d)) :
-    Γ ⊢[PRAAx] lt (mul q d J A B) (pw q d) :=
-  reduced_word_product_lt _ _ _ _ _ _ hq hJ (fits d)
-
-theorem monic_power_lt (Z u : PTm n) (hq : Γ ⊢[PRAAx] le two q)
-    (hd : Γ ⊢[PRAAx] le one d) (hJ : Γ ⊢[PRAAx] lt J (pw q d)) :
-    Γ ⊢[PRAAx] lt (power q d J Z u) (pw q d) := by
-  ipra_cases (zero_or_succ u) as [zeroExp,nextExp] with [hq,hd,hJ]
-  · ipra_rw [zeroExp,initial] using [subst_power]
-    exact lt_of_lt_of_le hq (le_base_pw hd)
-  · ipra_rw [nextExp,advance] using [subst_power]
-    exact monic_mul_lt _ _ hq hJ
 
 theorem monic_one_agreement (d : PTm n) (hq : Γ ⊢[PRAAx] le two q)
     (hp : Γ ⊢[PRAAx] le two p) : Γ ⊢[PRAAx] primeWordAgreement q p d one one := by
@@ -88,8 +73,6 @@ theorem monic_power_agreement (u : PTm n) (hq : Γ ⊢[PRAAx] le two q)
   agreement_from_equality _ _ _ _ _ (le_trans Common.one_le_two hp)
     (monic_power_project u hq hp hd hv hJ hH hZ hz rel ez)
 
-#print axioms monic_mul_lt
-#print axioms monic_power_lt
 #print axioms monic_one_agreement
 #print axioms monic_mul_agreement
 #print axioms monic_power_project

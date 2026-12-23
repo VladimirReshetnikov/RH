@@ -17,30 +17,8 @@ open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.GRH
 open LeanProofs.IPRA.AnalyticNumberTheory.ModularArithmetic.PackedRectangle
 open LeanProofs.IPRA.Algebra.PolynomialWords (primeWordAgreement subst_primeWordAgreement agreement_at)
-open LeanProofs.IPRA.Foundations.ResidueWords (code_lt code_digit)
-open private scanColumn scan_column from IPRADerivations.Algebra.FiniteFields.Words.ScanMatrix
 
-variable {n : ℕ} {Γ : List (Fm PTm n)} {q p d J H X x B b L i j : PTm n}
-
-theorem scan_matrix_lt_of_pos (d J X B L : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
-    Γ ⊢[PRAAx] lt (scanMatrix q d J X B L) (size q d L) :=
-  code_lt _ _ _ (pw_one_le hq d)
-
-theorem scan_matrix_column_of_bounds (X B : PTm n) (hq : Γ ⊢[PRAAx] le two q)
-    (hJ : Γ ⊢[PRAAx] lt J (pw q d)) (hj : Γ ⊢[PRAAx] lt j L) :
-    Γ ⊢[PRAAx] column q d (scanMatrix q d J X B L) j ≐
-      WordField.mul q d J B (WordField.power q d J X j) := by
-  have live := pw_one_le (le_trans Common.one_le_two hq) d
-  exact (code_digit scanColumn (pairT B (WordField.args q d J X)) live hj).eqTrans
-    ((rem_of_eq (scan_column q d J X B j)).eqTrans
-      (Division.div_mod_of_lt (Common.pos_of_one_le live) (monic_mul_lt _ _ hq hJ)).andE₂)
-
-theorem scan_matrix_entry_of_bounds (X B : PTm n) (hq : Γ ⊢[PRAAx] le two q)
-    (hJ : Γ ⊢[PRAAx] lt J (pw q d)) (hi : Γ ⊢[PRAAx] lt i d) (hj : Γ ⊢[PRAAx] lt j L) :
-    Γ ⊢[PRAAx] entry q d (scanMatrix q d J X B L) i j ≐
-      coef q (WordField.mul q d J B (WordField.power q d J X j)) i :=
-  (entry_digit _ _ (le_trans Common.one_le_two hq) hi).eqTrans
-    (coef_congr (.eqRefl _) (scan_matrix_column_of_bounds X B hq hJ hj) (.eqRefl _))
+variable {n : ℕ} {Γ : List (Fm PTm n)} {q p d J H X x B b : PTm n}
 
 theorem scan_matrix_project (L : PTm n)
     (hq : Γ ⊢[PRAAx] le two q) (hp : Γ ⊢[PRAAx] le two p)
@@ -65,9 +43,6 @@ theorem scan_matrix_project (L : PTm n)
       ((agreement_at _ _ _ _ _ _ product hi).eqTrans
         (scan_matrix_entry_of_bounds _ _ hp hH hi hj).eqSymm))
 
-#print axioms scan_matrix_lt_of_pos
-#print axioms scan_matrix_column_of_bounds
-#print axioms scan_matrix_entry_of_bounds
 #print axioms scan_matrix_project
 
 end LeanProofs.IPRA.Algebra.FiniteFields

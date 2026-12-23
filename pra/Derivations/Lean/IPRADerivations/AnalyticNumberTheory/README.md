@@ -214,6 +214,10 @@ for any two positive moduli. The left block must fit its allotted width.
 [Project a stack of rectangular blocks](ModularArithmetic/MatrixTuples/PackedStackProjection.lean)
 using a size bound and projection identity for each source block.
 
+[Read one output block of a stacked product](ModularArithmetic/MatrixTuples/PackedStackKernel.lean)
+for any number of columns of the right factor. For a single column,
+`rowBlock_column_coef` gives the position of each digit.
+
 [Change basis in a filtered image list](ModularArithmetic/MatrixTuples/PackedKilledImageBasis.lean)
 by mapping frames forward and back. Only their image indices must
 agree on the return trip.

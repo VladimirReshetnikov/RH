@@ -3472,6 +3472,8 @@ import IPRADerivations.Algebra.FiniteFields.Words.MonicPowerAgreement
 import IPRADerivations.Algebra.FiniteFields.Words.MonicScanMatrix
 import IPRADerivations.Algebra.FiniteFields.Words.MonicSignedMatrix
 import IPRADerivations.Algebra.FiniteFields.Words.UnitPowerProjection
+import IPRADerivations.Algebra.FiniteFields.Words.MonicWordLaws
+import IPRADerivations.Algebra.FiniteFields.Words.UnitPowerReading
 import IPRADerivations.Algebra.FiniteSeries.WordFieldSquare
 import IPRADerivations.Algebra.FiniteSeries.TowerMonicSquare
 import IPRADerivations.Algebra.FiniteSeries.WordSquareLift
