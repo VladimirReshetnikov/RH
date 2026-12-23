@@ -3444,8 +3444,12 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalRateHeckePayment`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckePayment.lean) | Under the size, scalar and weighted lift bounds, `volume_bound_of_weighted` transfers the product estimate to the volume row using the correction’s real and local bounds, tail and mesh allowance. |
 | [`GRH/Completion/TerminalRateHeckeGamma`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeGamma.lean) | For a nonpositive real charge, `gamma_bound_of_local` prices the gamma row using the ramified scalar bounds, square ratios, integrality, local comparison and a transfer allowance. |
 | [`GRH/Completion/TerminalDeterminantChartFees`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartFees.lean) | Under the ordinary source conditions with nonpositive gamma and volume charges, `chart_fees_of_diagrams` derives both signed height bounds on the principal mesh from the lift diagrams, ratio tests, real and integral estimates and two transfer allowances. |
+| [`GRH/Completion/TerminalRateHeckeSlots`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeSlots.lean) | Under the source, window and count conditions, `slot_inputs_at` supplies the ramified, real and integral factor estimates at any specified prime cutoff. The chart extent gives the original `slot_inputs`. |
 | [`GRH/Completion/TerminalDeterminantChartProjection`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartProjection.lean) | For `1 ≤ I ≤ limit`, positive rank and the ordinary source conditions, `chart_covolume_of_column` derives the two-unit covolume reserve for `r(C + Kx^99)` from the first column bound at the principal price, with clearing denominator `K`. |
 | [`GRH/Completion/TerminalDeterminantChartMesh`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartMesh.lean) | Under the source tests and place cutoff with positive `B`, `denominator_floor` and `principal_mesh_floor` bound the clearing denominator and principal mesh below by `B`. For positive dimension and `chartMeshBudget ≤ B`, `chart_transfer_meshes` supplies both chart transfer allowances. |
+| [`GRH/Completion/TerminalDeterminantChartColumn`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartColumn.lean) | With left modulus 18480, the left source and the place cutoff, `column_limit` computes the largest admissible column charge on a given mesh. Under the ordinary source, level and positivity conditions, `chart_of_column` proves nonvanishing and the height test for a power of the corrected Gram norm. It assumes a nonzero base norm, the norm estimates at `columnArch`, one column bound and the two signed height estimates at the principal price. |
+| [`GRH/Completion/TerminalLatticeSampleColumn`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleColumn.lean) | For rank at most the column count and a positive denominator, `of_sample_column` gives nonvanishing and the norm estimates for the fixed Gram data from admissibility, positive dimensions, the fixed rank test and estimates on a sufficiently fine grid. |
+| [`GRH/Completion/TerminalDeterminantChartSlots`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartSlots.lean) | For two lists of algebraic slots with common orders and enough mesh precision, `chart_fees_of_slots` gives both signed heights from the size, lift, energy, tail and local evaluation tests. With the norm and column estimates and a nonzero base norm, `chart_of_slots` gives nonvanishing and the chart height test for the powered norm. |
 | [`GRH/Completion/TerminalDeterminantPrincipalPlaces`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalPlaces.lean) | Derive the full finite-place tests from principal valuations at the original rank with an explicit residual. |
 | [`GRH/Completion/TerminalDeterminantPrincipalNet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalNet.lean) | Cancel the complete unit correction in the replicated price and retain a single inequality at the original rank. |
 | [`GRH/Completion/TerminalDeterminantJetDebit`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantJetDebit.lean) | Debit the excess unit copies against the jet term and allow a signed transfer of the remaining finite costs. |
@@ -6449,6 +6453,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/OrdinaryQueryValuationNorms`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryValuationNorms.lean) | Reduce both RH queries to norm witnesses whose clearing and residual are computed from their own data. The size and net estimates at the resulting price are still hypotheses. |
 | [`GRH/Completion/OrdinaryQueryTwistResidue`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryTwistResidue.lean) | For a request of length at least 100, `query_twist_residue` proves that the selected twist still has residue 9239 modulo 18480 after packing the query. |
 | [`GRH/Completion/OrdinaryQueryLiftNorms`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLiftNorms.lean) | Theorem `valuation_of_lift_norms` gives the valuation criterion from lift data. The conditional theorem `rh_of_lift_norms_at_cutoff` derives the closed ordinary RH judgment in iPRA from `liftNorms cutoff`. Existence of the required witnesses remains open. |
+| [`GRH/Completion/OrdinaryQueryLiftRanks`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLiftRanks.lean) | For requests with `N ≥ 100` under the supply guard, `lift_ranks_of_orbit` derives the rank fraction, copy and auxiliary bounds from orbit data. For a Gaussian witness, `GaussianWitness.coset_lift_ranks` also gives full column rank of the selected coset basis. |
+| [`GRH/Completion/OrdinaryQueryOrbitLift`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryOrbitLift.lean) | For each dominating generated point, `lift_norms_of_coset_tests` requires a Gaussian witness and a choice of `LiftRows` with positive field degree, a nonzero powered norm satisfying the chart height test, active pairings and inactive checks for the same selected basis. These suffice for `liftNorms y`. |
+| [`GRH/Completion/OrdinaryQueryFramedLift`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFramedLift.lean) | The request and `m` fix the translated columns at scale `m + 1`. With degree `e + 1` and power `P + 1`, `lift_norms_of_framed_tests` gives `liftNorms y` if each dominating generated point admits trace data and parameters meeting the powered norm, active pairing and inactive prime tests. |
+| [`GRH/Completion/OrdinaryQueryColumnHeight`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryColumnHeight.lean) | For a request of length at least 100 with the supply guard and lift rank bounds, `height_of_column_observations` derives nonvanishing and the height test of the powered norm at the query discriminant from the sample, column and signed height tests in the same model. |
 | [`GRH/Completion/OrdinaryQueryGramNorms`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryGramNorms.lean) | Reduce RH to a shared Gram determinant at each of the two queries. Compute nonvanishing, the valuation row and principal net from the stated matrix hypotheses, cap and stack estimates. |
 | [`GRH/Completion/OrdinaryQueryMaximum`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryMaximum.lean) | `scalar_of_full_rank_price` computes the correction directly from the rational norm and takes the original width equal to the retained rank. The extra two loss units scale exactly under replication. |
 | [`GRH/Completion/OrdinaryQueryCeilings`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCeilings.lean) | `rh_of_full_rank_ceilings` requires four terms and an integer comparison at the cutoff. The original unreserved ceiling suffices by `rh_of_unreserved_ceilings`. Finding the terms and proving the comparison remain open. |
@@ -11913,7 +11921,13 @@ The query supplies the source conditions at moduli `18480` and `1`,
 the [exact twist residue](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryTwistResidue.lean) `9239 mod 18480` and the
 [field discriminant bounds](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDiscriminant.lean).
 
-**What remains in `liftData`.** Choose terms `B, Q, r, v, d, T` and
+For the [coset construction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryOrbitLift.lean), the
+[rank theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLiftRanks.lean) and the definition of the index
+supply item 1 below except for positive field degree. The
+[framed choice](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFramedLift.lean) fixes that degree as `e + 1`.
+Items 2–4 remain tests for the same selected family.
+
+**Requirements of `liftData`.** Choose terms `B, Q, r, v, d, T` and
 one chart `a`. Use the principal data `z` of this request at its tail
 order and scale `B`. All of the following must hold for that choice.
 
@@ -11936,6 +11950,84 @@ The reduction uses these inputs to obtain the local stacks and the
 principal net inequality at the chart cap. It requires only the
 original cutoff, including the nonstandard inputs covered by the
 model quantifiers.
+
+#### The coset choice for the ordinary lift
+
+For the [ordinary lift criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLiftNorms.lean), fix the actual
+request for `y` at a dominating generated point. The request has
+`N ≥ 100`, and domination supplies the guard. Given a Gaussian
+witness, the [coset rank theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLiftRanks.lean) proves full column
+rank of the selected basis, positivity of the scale, source width
+`d` and power, and `1 ≤ r ≤ v` for selected rank `r` and target
+dimension `v`. It proves the rank fraction and bounds the index
+charge `T = τd` by the available copies using the scheduled step
+count `τ`. With rank factor `K` the auxiliary count satisfies
+`K(v − r) ≤ r` and `v − r ≤ ⌊v/(K + 1)⌋`.
+
+The [orbit construction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryOrbitLift.lean) installs this basis in
+the trace data and fixes the chart index by definition. A positive
+field degree makes the cleared row count positive. To apply
+`lift_norms_of_coset_tests`, supply a Gaussian witness and
+`J : LiftRows` at each such point. These rows specify the basis
+program and the two signed corrections. The corrections can vary
+with the prime while the Gram determinant stays fixed.
+For this choice prove positive
+field degree, nonvanishing of the powered norm and its chart height
+test, `activePairs` and `inactiveChecks` in the same prime range.
+At `y = cutoff` these tests suffice for `liftNorms cutoff`. The
+existence of witnesses satisfying them remains open.
+
+#### Selecting the translates before specifying the trace data
+
+For the [framed lift](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFramedLift.lean), the ordinary request and
+`m` determine the grid and coset projection at `B = m + 1`.
+The source width is twice the grid column count. Inserting trace
+data `a` with degree `e + 1`, cut `L` and power `P + 1` preserves
+the target column count, scheduled steps, selected rank and basis.
+The supply guard and request size give the [rank bounds](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLiftRanks.lean)
+and full column rank. The [orbit construction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryOrbitLift.lean)
+fixes the index, and the degree is positive by construction.
+
+To use `lift_norms_of_framed_tests` at each dominating generated
+point, choose `m, P, e, L`, trace data `a` and `J : LiftRows`.
+The remaining `framedLiftTests` for these choices are
+
+1. Nonvanishing of the powered Gram norm `Q` and its chart height
+   test. The [ordinary observation criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryColumnHeight.lean)
+   gives this from a fixed Gram sample and the column and signed
+   bounds. The [algebraic slot criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartSlots.lean)
+   also gives sufficient conditions for this step.
+2. Active pairings and determinant comparisons.
+3. The inactive prime bounds.
+
+All three tests concern the same selected family and norm, with
+prime cutoff `count(z) + den(Q) + 1`. Finding witnesses for
+them at `y = cutoff` remains necessary for this route to the
+[ordinary RH criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLiftNorms.lean).
+
+#### Observing the fixed Gram norm on the translated basis
+
+For an ordinary request with `N ≥ 100` assume its supply guard and
+`liftRanks` in the theory of the point. The
+[observation criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryColumnHeight.lean) uses the selected basis
+in both trace tables. It separates two choices of precision.
+
+* The [sample](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleColumn.lean) uses the fixed Gram data at the
+  trace cut. Supply an admissible generator, positive row, class
+  and support counts and `(fixed a L r).full r`. This rank test
+  still needs proof for the fixed data. Choose margins and any
+  `u ≥ grid` with the filling, strict margin, two trace and two
+  scalar estimates. The base norm is then nonzero and satisfies
+  the four rate bounds.
+* For the same data use the [column rates](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartColumn.lean) and
+  the principal price of the powered norm `Q` at the actual field
+  discriminant. Supply `columnPrice` and `chartFees` on that mesh
+  and horizon, with the cutoff `count(z) + den(Q) + 1`.
+
+These observations give `Q ≠ 0` and `chartHeightTest`, the first
+of the [framed lift tests](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFramedLift.lean). The observation precision
+`u` does not enter `Q`. The observation hypotheses and the active
+and inactive prime tests remain to be proved for the same data.
 
 #### A prime product for the selected progression
 
@@ -15062,8 +15154,9 @@ This proves `Q ≠ 0` and the [integer height test](Lean/IPRADerivations/Analyti
 The [diagram criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartFees.lean) supplies the two signed
 price bounds from local data. The [column criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartProjection.lean) gives
 the covolume reserve from a first column estimate at positive rank.
-The norm estimates, nonvanishing of `q` and the short-column
-bound remain inputs. The [combined theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartModels.lean) also
+For the [column rates](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartColumn.lean) the short-column
+inequality holds by equality. The norm estimates and nonvanishing
+of `q` remain inputs. The [combined theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartModels.lean) also
 uses the rank, index, copy and local stack conditions for the
 same chart and prime range.
 
@@ -15164,6 +15257,9 @@ nonpositive gamma and volume charges.
   and `d = 1` for gamma. The [clearing lemma](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeIntegral.lean)
   uses the nonnegative tail to extend the finite valuation bounds.
 
+The [algebraic slot tests](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartSlots.lean) are a second
+way to supply the two signed bounds at this cutoff.
+
 These are sufficient tests. Supply their witnesses, the norm
 bounds and nonvanishing, the short-column estimate and the
 covolume reserve. At positive rank the [first column bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartProjection.lean)
@@ -15209,6 +15305,68 @@ in the selected rank, chart and powered norm. This gives the two
 mesh hypotheses of the [diagram criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartFees.lean) in
 dimensions `1` and `v`. Its local, real and integral comparisons
 and the other diagram hypotheses still have to be supplied.
+
+#### The powered norm from one column and two signed heights
+
+The [column criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartColumn.lean) uses `columnArch` for
+the powered norm `Q`. For rank `r`, clearing denominator
+`K` and cutoff coordinate `x`, set the covolume charge to
+`r(C + Kx^99)` and the short rate to the auxiliary bound. This
+makes the short inequality an equality. The other two charges
+are `γ` and `V`. The more general `chart_of_column_log`
+uses a bound on the logarithm of the absolute value of
+`U^P` for an arbitrary rational `U`. The height and fee
+tests then use that same value as `Q`.
+
+For a given mesh and horizon `L`, `column_limit` computes the
+largest signed integer `C` satisfying `columnPrice`. Divide
+`columnNumerator` by the positive weight `E · L!` and round
+down, where `E` is the level power. This requires left modulus
+`18480`, its source test and the place cutoff. When using this
+choice at the principal price, prove the norm estimates for
+the resulting rates.
+
+Use moduli `18480` and `1`, the source tests, supply cutoff,
+`18480 ∣ 2(twist+1)` and `1 ≤ I ≤ limit`. Assume positive `B`,
+rank, column count, field degree and power. Prove nonvanishing
+of the base norm and the norm estimates at these rates. At the
+principal price for `Q` supply `columnPrice` for `C` and
+`chartFees` for both [signed rows](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartFees.lean). The
+[projection estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartProjection.lean) gives the rounding
+reserve. The [norm test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartNorms.lean) then yields `Q ≠ 0`
+and `chartHeightTest`. The active and inactive prime tests
+still concern this same norm.
+
+#### Algebraic Hecke slots at the determinant cutoff
+
+The [local bound criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartFees.lean) `chart_fees_of_local_bounds`
+accepts an upper bound on the signed volume row directly. This allows
+the local corrections to be aggregated over the embeddings before
+specifying the row. The two real multiplier estimates, the conditions
+on their tails and the mesh bounds still apply.
+
+The [comparison theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartFees.lean) `chart_fees_of_comparisons`
+accepts a chain comparison for volume and a local comparison for
+gamma. The diagram theorem still applies. The
+[slot criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartSlots.lean) uses two lists of algebraic
+evaluations with the same orders `2 ≤ q₁,q₂ ≤ cofinalBase^11`.
+Use the ordinary source conditions, `1 ≤ I ≤ limit`, positive
+target dimension `v` and nonpositive charges `γ,V`.
+
+* Choose `B ≥ slotMeshBudget` from `v`, the orders, list lengths
+  and lift comparison. This covers both [mesh allowances](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartMesh.lean).
+* Bound both lengths by the available pairs. Apply the
+  [scalar estimates](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeSlots.lean) to each list at the prime
+  cutoff `count(z) + den(Q) + 1` of the powered norm. Supply the
+  indexed part estimates, compression energy and tail tests,
+  volume matrices with their chain slots and the gamma square slots.
+
+These inputs yield `chartFees` at the principal price. For
+`chart_of_slots` also supply positive rank, degree and power,
+nonvanishing of the base norm, the norm bounds at `columnArch`
+and [one column estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartColumn.lean). This yields nonvanishing
+of `Q` and the chart height test. Constructing the slot data and
+proving the active and inactive prime tests remain separate tasks.
 
 #### Counting marked sites by orbit
 

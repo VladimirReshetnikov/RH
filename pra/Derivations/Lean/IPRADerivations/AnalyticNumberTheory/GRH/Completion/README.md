@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,840 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,847 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -13,6 +13,27 @@ and the discriminant bounds. The remaining task is to construct
 `liftData` at every dominating generated point, using one chart and
 norm for the rank, copy, height and prime tests. See the
 [full list of obligations](../../../../../GRH-CLAIMS.md#a-lift-criterion-for-ordinary-rh-at-the-cutoff).
+
+For a Gaussian witness at the ordinary request, the supply guard gives
+[rank, copy and auxiliary bounds](OrdinaryQueryLiftRanks.lean) and
+full column rank of the selected coset basis. The
+[orbit construction](OrdinaryQueryOrbitLift.lean) fixes the chart
+index. At each dominating generated point supply the witness and
+`J` with positive field degree, nonvanishing, the chart height test
+and the active and inactive prime tests for the same powered norm.
+
+[Fix the translated columns before the trace data](OrdinaryQueryFramedLift.lean).
+With scale `m + 1`, degree `e + 1` and power `P + 1` the grid supplies
+the selection and the index. For each dominating generated point,
+choose trace data and parameters giving nonvanishing and the height
+test for the powered norm, active pairings and inactive prime bounds.
+
+[Check the fixed Gram rank and sample bounds](TerminalLatticeSampleColumn.lean)
+at any sufficiently fine observation precision.
+[Derive the ordinary height test](OrdinaryQueryColumnHeight.lean)
+using one column estimate and the signed heights at the principal
+price of the same powered norm. Its active and inactive prime
+tests remain separate.
 
 ## Conventions
 
@@ -1234,6 +1255,23 @@ the projection cost and two numerator units. Carry both through
 the [diagram estimate](TerminalRateDiagramUpper.lean) and
 the [scheduled volume bound](TerminalRateVolumeDiagram.lean).
 Supply the column estimate for the same chart and mesh.
+
+[Choose the short rate at its bound](TerminalDeterminantChartColumn.lean)
+and fix the covolume rate from one column. For a nonzero corrected
+Gram norm with the resulting norm estimates, supply the column
+inequality and both signed heights at the price of its power.
+At any given mesh, `column_limit` supplies the greatest admissible
+column charge by taking the floor of the diagram numerator divided
+by the column weight. Use the corresponding norm estimates.
+This gives nonvanishing and the chart height test for that power.
+
+[Use two lists of algebraic slots](TerminalDeterminantChartSlots.lean)
+with common orders to obtain the [chain and gamma comparisons](TerminalDeterminantChartFees.lean).
+[Evaluate the scalar bounds](TerminalRateHeckeSlots.lean) at the
+cutoff of the actual norm. Supply the list lengths, indexed lift
+bounds, compression energy, tail and local evaluations. With enough
+mesh precision, nonpositive charges and the norm and column
+estimates, this gives the height test for the same powered norm.
 
 At the principal price, [compute the chart cap](TerminalDeterminantChartHeight.lean)
 and [bound the index separately](TerminalDeterminantChartIndex.lean).
