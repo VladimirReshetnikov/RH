@@ -3385,6 +3385,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/Inequalities/NonnegativeArithmetic/ProductBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/ProductBounds.lean) | From `L² ≤ ux` and `ua² ≤ x`, `mul_le_of_scaled_squares` gives `aL ≤ x`. For `x ≥ 2`, `2L ≤ x`, `B,J ≤ s ≤ b` and `NLs ≤ b`, `repeated_pair_le` gives `L(b+B) ≤ xb` and `NL(B+J) ≤ xb`. |
 | [`GRH/Completion/TerminalNullChoiceOffsets`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceOffsets.lean) | Suppose `m+(j+1)h`, `j` and `g` are at most `N ≥ 3`. Then `stage_offsets` bounds the column offset by `N³` and the box offset by `N⁴`, including at stage zero. |
 | [`GRH/Completion/TerminalNullChoiceOffsetCosts`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceOffsetCosts.lean) | Under the stage offset hypotheses with `N⁶ ≤ b`, `L ≤ N`, `x ≥ 2` and `2L ≤ x`, `offset_costs` gives `L(b+B) ≤ xb`, `NL(B+J) ≤ xb`, `N³ ≤ b` and `J ≤ xb`. |
+| [`GRH/Completion/TerminalNullChoiceStageSizes`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceStageSizes.lean) | For near cutoff `x ≥ 16`, lift index `j < L` and `x⁴⁸ ≤ N`, `stage_sizes` bounds the level and the half-gap by N and proves the rank and shift inequalities. |
+| [`GRH/Completion/TerminalNullPrimeStagePriceBounds`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStagePriceBounds.lean) | The formula `stagePriceBounds` groups the arithmetic conditions on the modulus, the number of places, the scales, the rank, the logarithms and the offsets shared by the prime stages. |
+| [`GRH/Completion/TerminalNullCofinalStagePrice`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalStagePrice.lean) | For a positive mesh and both sources at the place cutoff, with left modulus divisible by six, `cofinal_stage_price` proves the common bounds at every lift. |
+| [`GRH/Completion/TerminalNullCofinalRamified`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalRamified.lean) | At the principal cutoff, `twist_square_le` gives `4d² ≤ x`. For `p = d` and source rank m, `ramified_layers` gives `pL ≤ x` and `pL(m+1) ≤ N`. |
+| [`GRH/Completion/TerminalNullCofinalStageCases`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalStageCases.lean) | Under the source and progression conditions, `cofinal_stage_cases` supplies the common price bounds and a valid stage at any small nonsplit prime. In the ramified case it also gives coverage at rate zero and both exceptional layer bounds. |
 | [`GRH/Completion/TerminalNullChoicePrimeGain`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoicePrimeGain.lean) | `site_gain_read` clears the original class-one and ordinary rows together at each prime power. `site_price` inserts their gain into the exact deduction identity. |
 | [`GRH/Completion/TerminalNullChoiceSiteSum`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceSiteSum.lean) | `gain_sites` sums over the reduced residue labels and combines both original rows at each exponent. Only the number of lifts remains outside the sum. |
 | [`GRH/Completion/TerminalNullChoiceCollision`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceCollision.lean) | Use the common mask for unmarked sites in class one. `collision_read` tests both endpoints of a directed edge against this mask. |
@@ -12598,6 +12603,15 @@ parameter `g` are at most `N`. The previous `j` levels sum to at most
 `N²`, giving `B ≤ N³` and `J ≤ N⁴`. For `L ≤ N` and `N⁶ ≤ b`, even
 `NL·N⁴ ≤ b`. Thus `x ≥ 2` and `2L ≤ x` suffice for [both costs](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceOffsetCosts.lean).
 For instance, `L² ≤ 4x` and `x ≥ 16` give `2L ≤ x` by [squaring](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/ProductBounds.lean).
+
+At the [actual ranks](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceStageSizes.lean) take `m = r+1−L`, `h = 5r+1`
+and `g = r⁸`. For every lift `j < L`, [one calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalStagePrice.lean)
+proves the [common conditions](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStagePriceBounds.lean) for all primes.
+The principal cutoff also [bounds the twist](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalRamified.lean) by `4d² ≤ x`.
+With the progression assumptions, [each small nonsplit prime](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalStageCases.lean)
+gives either a valid inert stage or a valid ramified stage with
+coverage at rate zero and the two exceptional layer bounds.
+The choice of marks and the proof of the filling identities remain separate.
 
 For inert stages with the restricted marks, [`support_price`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageSupport.lean)
 uses the first two size bounds and the short-power hypotheses above.

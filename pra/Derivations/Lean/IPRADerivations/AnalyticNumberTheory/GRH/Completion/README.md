@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,788 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,793 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -679,6 +679,13 @@ For `N ≥ 3` bounding the last level, stage index and gap parameter,
 [bound the two offsets](TerminalNullChoiceOffsets.lean) by `N³` and
 `N⁴`. With `L ≤ N`, `x ≥ 2` and `2L ≤ x`, the [two repeated costs](TerminalNullChoiceOffsetCosts.lean)
 each fit in `xb` as soon as `N⁶ ≤ b`.
+
+At the computed cutoffs, [classify each active stage](TerminalNullCofinalStageCases.lean).
+[The common price bounds](TerminalNullCofinalStagePrice.lean) work for every
+lift before choosing marks. They use [the rank estimates](TerminalNullChoiceStageSizes.lean)
+and [one formula](TerminalNullPrimeStagePriceBounds.lean) for both branches.
+The [ramified bounds](TerminalNullCofinalRamified.lean)
+use the principal floor to pay for the twist prime.
 
 Use [`threshold_le`](TerminalNullPrimeStageThreshold.lean) with early
 coverage and a signed price bound. The [uniform estimate](TerminalNullPrimeStageSize.lean)
