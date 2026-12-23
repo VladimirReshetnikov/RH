@@ -1,6 +1,6 @@
 # `AnalyticNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 559 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 560 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -85,6 +85,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`AnalyticNumberTheory/ModularArithmetic/OppositeOrderSquare`](ModularArithmetic/OppositeOrderSquare.lean) | Residue classes | If `p` is a unit modulo `D ≥ 1` and a power of two divides `D` but does not divide `p+1`, `dyadic_even` gives even order `f` for `−p`. Then `square_norm` gives `p^f = (p^(f/2))²` and `f ≤ φ(D)`. For positive `p`, `dvd_norm_sub_one` gives `D ∣ p^f−1`. |
 | [`AnalyticNumberTheory/ModularArithmetic/MarkedOrbitChoice`](ModularArithmetic/MarkedOrbitChoice.lean) | Residue classes | `chosen_shift` preserves the choice along the action of `−p`. If the orbit visits a marked site in class one, `choose_in_class` gives both properties at the chosen site. |
 | [`AnalyticNumberTheory/ModularArithmetic/MarkedOrbitFibers`](ModularArithmetic/MarkedOrbitFibers.lean) | Residue classes | Count marked sites in class one by their chosen representative. `occupied` and `positive_at` characterize positive multiplicity by eligibility and a fixed point of the choice. |
+| [`AnalyticNumberTheory/ModularArithmetic/MarkedOrbitAssignments`](ModularArithmetic/MarkedOrbitAssignments.lean) | Residue classes | Read data at the chosen representative of each `−p` orbit. If `p` is a unit modulo `D` and both `q` and twice the dyadic width divide `D`, `supported_multiplicity` and `opposite_multiplicity` give positive multiplicity there for a nonzero code in either orientation. |
 | [`AnalyticNumberTheory/ModularArithmetic/MarkedOrbitScales`](ModularArithmetic/MarkedOrbitScales.lean) | Residue classes | `scale_product` collects the prime powers from all representative addresses. `marked_eq` preserves the marked count in class one when the search length is positive and every row code is nonzero. |
 | [`AnalyticNumberTheory/ModularArithmetic/OppositeResidueLists`](ModularArithmetic/OppositeResidueLists.lean) | Residue classes | For `q ≥ 3` and a list in class `−1`, `opposite_labels` excludes class one at one endpoint and membership at the opposite endpoint. The list may repeat entries. |
 | [`AnalyticNumberTheory/ModularArithmetic/PrimitiveLog`](ModularArithmetic/PrimitiveLog.lean) | Arithmetic infrastructure | Invert the permutation of nonzero residues by primitive powers. |

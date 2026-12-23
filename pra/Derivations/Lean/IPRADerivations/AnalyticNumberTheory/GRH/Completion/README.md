@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,793 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,796 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -686,6 +686,13 @@ lift before choosing marks. They use [the rank estimates](TerminalNullChoiceStag
 and [one formula](TerminalNullPrimeStagePriceBounds.lean) for both branches.
 The [ramified bounds](TerminalNullCofinalRamified.lean)
 use the principal floor to pay for the twist prime.
+
+The [inert alternatives](TerminalNullInertCoverage.lean) keep the
+original table for full or unit coverage. At a short odd hit,
+[select row lists](TerminalNullSiteOrbitRows.lean) by orbit and
+[replace the marks](TerminalNullPrimeStageShortHit.lean) to obtain
+rate zero. The hit exponent fixes the support, and the original
+stage depth fixes the routes.
 
 Use [`threshold_le`](TerminalNullPrimeStageThreshold.lean) with early
 coverage and a signed price bound. The [uniform estimate](TerminalNullPrimeStageSize.lean)

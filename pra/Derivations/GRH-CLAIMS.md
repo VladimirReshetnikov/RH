@@ -3464,6 +3464,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullRamifiedCollision`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullRamifiedCollision.lean) | `ramified_covered` removes the positive collision sum for `16 ∣ q` and `d ≡ 7 mod 16`. `ordinary_ramified_covered` specializes this to the ordinary residue conditions. |
 | [`GRH/Completion/TerminalNullShortCoverage`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullShortCoverage.lean) | `covered_of_short_pairs` reduces early coverage to separation of unmarked sites in class one on short powers below `N` congruent to `−1` modulo `q`. |
 | [`GRH/Completion/TerminalNullOrderCoverage`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullOrderCoverage.lean) | `covered_of_order` proves early coverage at scale one for any marks on a valid inert stage passing the order test. |
+| [`GRH/Completion/TerminalNullPrimeStageShortHit`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageShortHit.lean) | At an inert short hit `e = 2i+1`, `short_hit` bounds `e` by the first exponent covering `L` and gives a valid marked stage with coverage at rate zero, exchange and aligned row selections at the original depth. |
+| [`GRH/Completion/TerminalNullInertCoverage`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullInertCoverage.lean) | The lift count divides the computed conductor. Theorem `inert_rates` gives a common choice for every lift before any row selection. For a valid inert stage with `q ∣ D` and `L = 2^k ∣ D`, `inert_row_cases` gives full or unit coverage on the original table, or a short hit with the chosen orbit table and the unit loss multiplier. |
 | [`Foundations/LeastExponent`](Lean/IPRADerivations/Foundations/LeastExponent.lean) | `least_exponent_found` computes the least covering exponent for a base at least two. `digit_count_cover` applies it to the successor to count digits, assigning zero digits to zero. |
 | [`Foundations/WeightedExponent`](Lean/IPRADerivations/Foundations/WeightedExponent.lean) | `weighted_exponent` bounds a weighted multiple of the least exponent by using the cube bound for small bases and a separate multiplicity bound for large bases. |
 | [`Foundations/ShortExponent`](Lean/IPRADerivations/Foundations/ShortExponent.lean) | `short_exponent_le` compares an exponent below the power threshold with the first covering exponent. `short_large` forces the exponent to be zero when the base already reaches the threshold. |
@@ -3505,6 +3507,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/EvenPowerSupportOrbit`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/EvenPowerSupportOrbit.lean) | If `q` and twice the dyadic width divide `D`, `marked_witness` uses the even power from the support search to reach a marked site in class one from any supported marked site. |
 | [`AnalyticNumberTheory/ModularArithmetic/MarkedOrbitChoice`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MarkedOrbitChoice.lean) | `chosen_shift` preserves the choice along the action of `−p`. If the orbit visits a marked site in class one, `choose_in_class` gives both properties at the chosen site. |
 | [`AnalyticNumberTheory/ModularArithmetic/MarkedOrbitFibers`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MarkedOrbitFibers.lean) | Count marked sites in class one by their chosen representative. `occupied` and `positive_at` characterize positive multiplicity by eligibility and a fixed point of the choice. |
+| [`AnalyticNumberTheory/ModularArithmetic/MarkedOrbitAssignments`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MarkedOrbitAssignments.lean) | Read data at the chosen representative of each `−p` orbit. If `p` is a unit modulo `D` and both `q` and twice the dyadic width divide `D`, `supported_multiplicity` and `opposite_multiplicity` give positive multiplicity there for a nonzero code in either orientation. |
 | [`AnalyticNumberTheory/ModularArithmetic/MarkedOrbitScales`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MarkedOrbitScales.lean) | `scale_product` collects the prime powers from all representative addresses. `marked_eq` preserves the marked count in class one when the search length is positive and every row code is nonzero. |
 | [`Foundations/PowerStaircaseExponent`](Lean/IPRADerivations/Foundations/PowerStaircaseExponent.lean) | `staircase_eq_pw_tri` evaluates the product of powers with exponents below `i`. For `q = (p^b)²`, `square_radix` gives the exponent `2b binom(i,2)` in base `p`. |
 | [`Combinatorics/FrameMoments/GaussianFrames`](Lean/IPRADerivations/Combinatorics/FrameMoments/GaussianFrames.lean) | For `q ≥ 2`, `frames_qBinom` factors the ordered frame count into the number of bases and a Gaussian coefficient. `count_of_frame_map` recovers the image count from uniform fiber sizes. |
@@ -3590,6 +3593,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullSiteHistogramCharge`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSiteHistogramCharge.lean) | `selector_charge` proves the signed charge bound for the canonical histogram filling. The initial segment of labels in each column supplies distinctness. |
 | [`GRH/Completion/TerminalNullSiteLiveUsable`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSiteLiveUsable.lean) | `usable_of_live` combines the original table bounds with one surviving word to give usable columns at every site for any marks. |
 | [`GRH/Completion/TerminalNullSiteSupportedRows`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSiteSupportedRows.lean) | Given codes invariant under `−p`, the dyadic divisibility conditions and a power reaching `−1`, `supported_routes` gives coverage of the dyadic marks, exchange along odd gaps and aligned row selections. |
+| [`GRH/Completion/TerminalNullSiteOrbitRows`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSiteOrbitRows.lean) | For any table of row lists, `orbit_routes` uses prefixes of length at most `r` at the chosen addresses. Under the power and dyadic guards these marks give coverage, exchange and alignment. For a positive search length, `orbit_marked_count` preserves the class-one count. |
 | [`GRH/Completion/TerminalNullPrimeStageFillingCost`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageFillingCost.lean) | `charge_of_nonzero` bounds the recorded filling cost from a nonzero changed entry, exact counts and aligned selections along the permutations. |
 | [`GRH/Completion/TerminalNullPrimeStageDiagonal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageDiagonal.lean) | `adjusted_cost` compares a proposed multiplier valuation with the row difference, singleton charge and additional costs. The remaining bound uses the supported count and the allowed slack. |
 | [`GRH/Completion/TerminalNullPrimeStageNormalized`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageNormalized.lean) | With the theta comparison and a fitting word, `normalized_product` bounds the valuation after multiplying the changed entry by an explicit ratio of prime powers. |
@@ -12611,7 +12615,22 @@ The principal cutoff also [bounds the twist](Lean/IPRADerivations/AnalyticNumber
 With the progression assumptions, [each small nonsplit prime](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalStageCases.lean)
 gives either a valid inert stage or a valid ramified stage with
 coverage at rate zero and the two exceptional layer bounds.
-The choice of marks and the proof of the filling identities remain separate.
+The computed lift count `L = 2^k` divides the conductor. For a
+valid [inert stage](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullInertCoverage.lean) with `q ∣ D`, the special residues
+`p ≡ ±1 mod L` pay for all lifts. Otherwise the multiplier is one.
+The order test gives coverage at rate one or a short hit
+`e = ord_q(−p) = 2i+1` with `p^(2i) < L` and `q ∣ p^e+1`.
+
+At a short hit take the [chosen representative](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MarkedOrbitAssignments.lean)
+of each `−p` orbit. A nonzero code on either orientation implies
+positive multiplicity at that address. Given any table of row lists,
+[read the list there](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSiteOrbitRows.lean) up to the first `r₀` entries,
+where `r₀` is the least exponent with `L ≤ p^r₀`. Even an empty prefix
+has positive code. Apply the dyadic marks and restrict to the even
+powers for `e` steps. This [marked stage](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageShortHit.lean) has coverage
+at rate zero and exchanges its codes with the opposite table at
+every original gap. Identifying the lists used by the actual operator
+and checking the filling identities remain separate.
 
 For inert stages with the restricted marks, [`support_price`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageSupport.lean)
 uses the first two size bounds and the short-power hypotheses above.
