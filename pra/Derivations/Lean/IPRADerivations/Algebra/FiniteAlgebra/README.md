@@ -131,6 +131,9 @@ weight multiplies this count at any positive modulus.
 using the four-term exchange for vector addition. Either index set
 may be empty.
 
+[Move a fixed right action and scalar](ResidueActionFold.lean)
+through a finite sum of residue vectors at any positive modulus.
+
 ## Rational representatives
 
 [ClearedCoordinates](ClearedCoordinates.lean) relates a rational vector

@@ -3542,6 +3542,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameCompletion`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameCompletion.lean) | If the extended matrix is a full invariant frame, `completion_spec` gives a change of basis and an inverse intertwining the two actions in reverse. The inverse sends the prescribed frame to the initial columns of the identity. |
 | [`Algebra/FiniteFields/Words/CompanionFrameCompletion`](Lean/IPRADerivations/Algebra/FiniteFields/Words/CompanionFrameCompletion.lean) | For a valid field presentation, `companion_frame_grow` extends a frame up to the dimension of the intertwiner space. Theorem `dual_representative_completion` completes each selected image representative for the transposed companion blocks to a basis. |
 | [`Algebra/FiniteAlgebra/ResidueVectorFubini`](Lean/IPRADerivations/Algebra/FiniteAlgebra/ResidueVectorFubini.lean) | At positive modulus, `fold_add` separates the sum of pointwise vector additions. Theorem `vector_fubini` interchanges the row and column sums of any finite array, including either empty dimension. |
+| [`Algebra/FiniteAlgebra/ResidueActionFold`](Lean/IPRADerivations/Algebra/FiniteAlgebra/ResidueActionFold.lean) | Theorem `iterateScale_fold` moves a fixed scalar and repeated right multiplication through a finite sum, even with different layouts. |
+| [`Algebra/FiniteFields/Words/FieldResponseGrid`](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldResponseGrid.lean) | The matrix index determines the input to a vector program. Theorem `responseGrid_at` reads one term at a matrix and degree. |
+| [`Algebra/FiniteFields/Words/FieldResponseRows`](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldResponseRows.lean) | Theorem `response_rows` evaluates the sum in matrix order. Theorem `response_column` collects the common coefficient at fixed degree. |
+| [`Algebra/FiniteFields/Words/FieldResponseTransfer`](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldResponseTransfer.lean) | For a response vector depending on the input matrix, `response_transfer` evaluates the triangular row acting on the sums over all field rectangles. |
 | [`GRH/Completion/TerminalNullChoicePrices`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoicePrices.lean) | Encode one pairing and h coordinate tests as a price list and compute its weight. |
 | [`GRH/Completion/TerminalNullChoiceTotal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceTotal.lean) | Show the scaled price blocks total the required deduction, including the unramified price case. |
 | [`GRH/Completion/TerminalNullChoiceCover`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceCover.lean) | Force a strict pairing or coordinate test on any underpaid edge once exempt edges have their ordinary charge. |
@@ -12976,6 +12980,20 @@ at a time then [interchanges the two finite sums](Lean/IPRADerivations/Algebra/F
 The equality is between packed codes. Both sums start at the
 packed zero vector, so the inputs may be unreduced and either
 dimension may be zero.
+
+#### Summing the transfer identity over every input matrix
+
+Let `V(A,x)` be any program returning a residue vector at each
+`(n+h) × n` field matrix `A`. Use [the same response](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldResponseGrid.lean)
+on the two sides of the incidence identity. For `q = p^f = z²`,
+`z = p^b`, `h = T+1`, `μ ≥ b(Ti+i²)` and a positive residue modulus,
+[sum the incidence identities](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldResponseRows.lean) over the entire matrix space.
+Exchange the matrix and degree sums, then [move the common right
+action and scalar](Lean/IPRADerivations/Algebra/FiniteAlgebra/ResidueActionFold.lean) past the matrix sum at each degree.
+The [resulting row](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldResponseTransfer.lean) acts on the total target
+responses and gives `p^μ` times the total source response.
+All matrices share the same right factor. The interpretation of
+these input vectors as local pairing values is a separate step.
 
 #### One coordinate at one precision
 

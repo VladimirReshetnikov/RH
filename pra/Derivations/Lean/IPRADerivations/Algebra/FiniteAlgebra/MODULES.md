@@ -64,6 +64,7 @@ Back to [finite algebras](README.md).
 | [`SignedResidueSum`](SignedResidueSum.lean) | Residue vectors | For `M ≥ 1`, `signed_scalar_vector` gives the same vector for equal signed values. If every term acts on one fixed vector, `signed_residue_sum` replaces the vector sum by the action of the signed sum. |
 | [`ResidueFilteredSum`](ResidueFilteredSum.lean) | Residue vectors | For `M ≥ 1`, `sum_hits` sums a fixed vector once per nonzero test result. With weight `a`, `sum_hits_weighted` scales the vector by `a` times the number of hits. |
 | [`ResidueVectorFubini`](ResidueVectorFubini.lean) | Residue vectors | At positive modulus, `fold_add` separates the sum of pointwise vector additions. Theorem `vector_fubini` interchanges the row and column sums of any finite array, including either empty dimension. |
+| [`ResidueActionFold`](ResidueActionFold.lean) | Residue vectors | Theorem `iterateScale_fold` moves a fixed scalar and repeated right multiplication through a finite sum, even with different layouts. |
 
 ## Cyclic rational algebras
 

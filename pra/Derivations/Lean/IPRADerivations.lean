@@ -1170,6 +1170,7 @@ import IPRADerivations.Algebra.FiniteAlgebra.ResidueScalarIteration
 import IPRADerivations.Algebra.FiniteAlgebra.SignedResidueSum
 import IPRADerivations.Algebra.FiniteAlgebra.ResidueFilteredSum
 import IPRADerivations.Algebra.FiniteAlgebra.ResidueVectorFubini
+import IPRADerivations.Algebra.FiniteAlgebra.ResidueActionFold
 import IPRADerivations.Algebra.FiniteAlgebra.ResidueProjection
 import IPRADerivations.Algebra.FiniteAlgebra.ResidueBasis
 import IPRADerivations.Algebra.FiniteAlgebra.ResidueSums
@@ -16372,6 +16373,9 @@ import IPRADerivations.Algebra.FiniteFields.Words.OppositeOrderAction
 import IPRADerivations.Algebra.FiniteFields.Words.FieldTransposeIncidence
 import IPRADerivations.Algebra.FiniteFields.Words.FieldIncidenceSum
 import IPRADerivations.Algebra.FiniteFields.Words.FieldIncidenceAction
+import IPRADerivations.Algebra.FiniteFields.Words.FieldResponseGrid
+import IPRADerivations.Algebra.FiniteFields.Words.FieldResponseRows
+import IPRADerivations.Algebra.FiniteFields.Words.FieldResponseTransfer
 import IPRADerivations.Algebra.FiniteFields.Words.CompanionFrameCompletion
 import IPRADerivations.Algebra.FiniteFields.Words.CompanionBasis
 import IPRADerivations.Algebra.FiniteFields.Words.PrimaryWeight

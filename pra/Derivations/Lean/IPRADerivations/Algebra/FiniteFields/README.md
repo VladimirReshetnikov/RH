@@ -71,6 +71,10 @@ the resulting vector sums using a single input and right factor.
 for transposed companion blocks. The basis and inverse intertwine the
 ordinary and transposed actions in opposite directions.
 
+For one response per field matrix, [read the incidence array](Words/FieldResponseGrid.lean),
+[sum its rows and columns](Words/FieldResponseRows.lean) and
+[transfer the total responses](Words/FieldResponseTransfer.lean).
+
 See the [module catalog](MODULES.md) for individual theorems.
 
 ## Quadratic fields
