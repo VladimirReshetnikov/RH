@@ -1,3 +1,4 @@
+import IPRADerivations.Combinatorics.FactorialGrowth
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OneBlockChoice
 
 /-!
@@ -20,7 +21,7 @@ For the grid `oneFrozen g s₀ F` of `OneBlockChoice` (first node at `n₀ = 2 ^
   bound at the order `t` is at least `2 ^ (e_t · e_t) ≥ e_t`, read off from
   `PrimeRemainderCofinalNearScale.cofinal_guards`), and `M = D + L + 1`;
 * factorial growth: `mesh p · 2 ^ K ≤ (mesh p)! · (mesh p + 1) ^ K ≤ (mesh p + K)! ≤ H!`, since
-  `mesh p + K ≤ mesh p · (S + 1) ≤ H` (`fact_mono`, `Primes.factorial_interval`).
+  `mesh p + K ≤ mesh p · (S + 1) ≤ H` (`FactorialGrowth.mul_pow_le_fact`).
 
 So the room condition needs no hypothesis: the block index `M` is above the block floor, which is
 above the exponent of the scale, and the coarse denominator pays the cube of the scale `2 ^ M`.
@@ -36,7 +37,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OneBlockRoom
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Analysis.Products (fact)
-open LeanProofs.IPRA.AnalyticNumberTheory.PsiModulus (le_fact)
+export LeanProofs.IPRA.Combinatorics.FactorialGrowth (fact_mono mul_pow_le_fact)
 open ActualScheduleFamily (baseDoublings)
 open BlockGridChoice (block_number_at frozenLog representative_eq scaleExponent)
 open BlockGridRoom (clock_le coarse_floor_ge frozen_scale_eq source_horizon_floor)
@@ -66,20 +67,6 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 theorem exponent_le_floor (s : Inputs) (t : PTm 1) (x : PTm n) :
     Γ ⊢[PRAAx] le (scalarAt (nearExponent t) x) (scalarAt (cutoffWithPlaces s t) x) := by
   simpa only [subst_le, scalarAt] using ((exponent_le_floor_open s t).subst (fun _ => x)).ofNil (Γ := Γ)
-
-/-! ### Monotonicity of the factorial -/
-
-theorem fact_mono {a b : PTm n} (h : Γ ⊢[PRAAx] le a b) : Γ ⊢[PRAAx] le (fact a) (fact b) :=
-  le_congr (.eqRefl _) (congrAp2 factF (eq_add_of_le h).eqSymm (.eqRefl zero)) (by
-    show Γ ⊢[PRAAx] le (fact a) (fact (a+monus b a))
-    ipra_le! with [(LeanProofs.IPRA.AnalyticNumberTheory.Primes.factorial_interval (Γ := Γ) a (monus b a)).andE₁,
-      pw_one_le (Common.one_le_succ a) (monus b a)])
-
-/-- `m · 2 ^ K ≤ H!` when `1 ≤ m` and `m + K ≤ H`. -/
-theorem mul_pow_le_fact {m K H : PTm n} (hm : Γ ⊢[PRAAx] le one m) (h : Γ ⊢[PRAAx] le (m+K) H) :
-    Γ ⊢[PRAAx] le (m*pw two K) (fact H) := by
-  ipra_le! with [le_fact (Γ := Γ) m, pw_le_pw K (Order.succ_le_succ hm),
-    (LeanProofs.IPRA.AnalyticNumberTheory.Primes.factorial_interval (Γ := Γ) m K).andE₁, fact_mono h]
 
 /-! ### The room of the window -/
 
@@ -128,7 +115,6 @@ theorem one_room (g : Grid) (s₀ : Inputs) (F : PTm 1) (x : PTm n) :
   ipra_le! with [mul_pow_le_fact hm1 hmK, hmul]
 
 #print axioms exponent_le_floor
-#print axioms fact_mono
 #print axioms one_room
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.OneBlockRoom

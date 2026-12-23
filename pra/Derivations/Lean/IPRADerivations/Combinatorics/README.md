@@ -2,7 +2,10 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **517 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
+This directory contains **518 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
+
+[Factorial growth](FactorialGrowth.lean) gives `m·2^K ≤ H!`
+whenever `1 ≤ m` and `m + K ≤ H`, using monotonicity of the factorial.
 
 ## Main themes
 
@@ -221,7 +224,7 @@ reduces either choice of sign to a congruence between squared powers.
 
 ## Catalog
 
-- [`MODULES.md`](MODULES.md) — module-by-module catalog (130 entries) linking each file to its source packet and proved theorems.
+- [`MODULES.md`](MODULES.md) — module-by-module catalog (131 entries) linking each file to its source packet and proved theorems.
 - **Gaussian `Q`-binomials** ([`GaussianBinomial.lean`](GaussianBinomial.lean)) prove exact integrality and Pascal recurrence of `[m choose k]_Q = ∏_{i=1}^m (Q^i - 1) / (∏_{i=1}^k (Q^i - 1) ∏_{i=1}^{m-k} (Q^i - 1))` for `Q ≥ 2` together with exact divisibility `qFactorial Q d * qFactorial Q e * qBinom Q (d + e) d ≐ qFactorial Q (d + e)` for `Q ≥ 1`.
 - **Parabolic flag stabilizers and `Q`-multinomials** ([`ParabolicFlags.lean`](ParabolicFlags.lean)) prove multi-step parabolic orbit-stabilizer factorizations `|GL_{∑ n_i}(𝔽_Q)| ≐ |Stab(ℱ)| · qMultinomial`, the cleared Green flag-character identity `flag_cuspidal_identity_degree` at the origin, and the contingency-row diagonal/off-diagonal square decomposition `(∑ A_j)² ≐ ∑ A_j² + 2 ∑_{j₁ < j₂} A_{j₁} A_{j₂}` with unique nonempty cell extraction for unsplit rows.
 - **Two-flag contingency bijections and squarefree matching uniqueness** ([`TwoFlagMatching.lean`](TwoFlagMatching.lean)) prove double-sum Fubini conservation `totalByRows A r c x ≐ totalByCols A r c x`, mutually left-inverse row/column bijections `rowMatch`/`colMatch` with equal step counts `r ≐ c` and matched dimensions for unsplit contingency arrays (`unsplit_two_flag_bijection`), and uniqueness of label-compatible matchings and contingency arrays for squarefree factor lists (`squarefree_matching_unique`, `squarefree_self_matching_id`, `unsplit_contingency_unique_of_squarefree`).

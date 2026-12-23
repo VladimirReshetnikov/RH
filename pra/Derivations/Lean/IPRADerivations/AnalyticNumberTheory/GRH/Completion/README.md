@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,907 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,914 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -353,6 +353,46 @@ for the comparison after raising both sides to their powers.
 Given the supply guard, a logarithmic upper bound and a
 column estimate with `er` units reserved for the signed floor
 give the Gram bound after repetition over the lifts.
+
+[Bound the cyclic source](TerminalRateCyclicSourceCap.lean).
+Under the base, degree, horizon and logarithm hypotheses, the
+source cap costs at most `13EfaA` of the `20EfaA` reserved
+in the column numerator before multiplying by `K`.
+
+[Price the two jet orders together](TerminalRateJetReciprocal.lean).
+Given the period identity and mesh bounds, the reciprocal
+factors add no endpoint error. The period numerator contributes
+`ESF` for `S = ub + vw` and `F = L!` at scale `MF`.
+
+[Evaluate the jet ratio at the principal price](TerminalRateJetPrice.lean).
+Under the source and level conditions, both scheduled and
+principal prices meet the mesh floor and give `H ≤ L`,
+`M(b+1) ≤ L` and the logarithm bound for the two jet orders.
+
+[Cancel the jet factor](TerminalRateCompensatedLift.lean).
+Given the product bound and the reciprocal jet estimate,
+two size inequalities cover the mesh and ceiling errors.
+This yields the real lift inequality with 109 units of `W`.
+
+The [continuation window](OneBlockRoom.lean) and the
+[fixed horizon](NodeDensityFixedHorizon.lean) use the same
+[factorial bound](../../../Combinatorics/FactorialGrowth.lean)
+to fit a dyadic multiple of the mesh inside the horizon.
+
+[Cover the jet error at any mesh at least as large as the floor](TerminalRateJetMargin.lean).
+The bound on the total jet order and `k ≤ x⁶ ≤ b ≤ M` give
+`1 ≤ x⁶ ≤ M` and `128TkS ≤ x⁶W` at every scale `T`.
+
+[Choose the harmonic price of the lift norm](OrdinaryQueryCompensatedVolume.lean).
+Under the supply and size hypotheses, one logarithmic bound on
+the lift norm times the inverse jet ratio, each with its specified
+exponent, suffices for the volume test.
+
+[Test the two norms before rounding](OrdinaryQueryPricedNorms.lean).
+In each dominating generated model the same arithmetic witnesses
+must satisfy all local inequalities, the Gram estimate at a signed
+price and the compensated volume bound. Their existence at the
+cutoff suffices for `RHDerivable`.
 
 ## Conventions
 
@@ -1571,22 +1611,22 @@ Given the two source tests, the place cutoff and positive dimension,
 `B ≥ chartMeshBudget` ensures both transfer allowances at the
 principal price for every rank, chart and powered norm.
 
-[Obtain the covolume reserve from one column](TerminalDeterminantChartProjection.lean)
-at the principal price for positive rank and any `1 ≤ I ≤ limit`. The
-[branch allowance](TerminalRateProjectionAllowance.lean) covers
-the projection cost and two numerator units. Carry both through
-the [diagram estimate](TerminalRateDiagramUpper.lean) and
-the [scheduled volume bound](TerminalRateVolumeDiagram.lean).
-Supply the column estimate for the same chart and mesh.
+[Allow for the source and two rounding units](TerminalDeterminantChartProjection.lean)
+at the principal price for positive rank and any `1 ≤ I ≤ limit`.
+For `F = L!`, `a = xb` and `A = logNum(M,F,b)`, the
+[branch allowance](TerminalRateProjectionAllowance.lean) gives
+`S + F(x^99 + 2) ≤ 32faA` with `S = 20faA`. The
+[diagram estimate](TerminalRateDiagramUpper.lean) and
+[scheduled volume bound](TerminalRateVolumeDiagram.lean)
+include all three costs.
 
-[Choose the short rate at its bound](TerminalDeterminantChartColumn.lean)
-and fix the covolume rate from one column. For a nonzero corrected
-Gram norm with the resulting norm estimates, supply the column
-inequality and both signed heights at the price of its power.
-At any given mesh, `column_limit` supplies the greatest admissible
-column charge by taking the floor of the diagram numerator divided
-by the column weight. Use the corresponding norm estimates.
-This gives nonvanishing and the chart height test for that power.
+[Choose the largest column charge](TerminalDeterminantChartColumn.lean)
+by taking the floor of `K(R + E(O + S) − debit)/(E · L!)`.
+Here `R` is the diagram sum, `O` the branch and `S` the source
+allowance. Use the short rate at its bound. A nonzero corrected
+Gram norm, the corresponding norm estimates and both signed
+heights at the principal price give nonvanishing and the chart
+height test for its power.
 
 [Use two lists of algebraic slots](TerminalDeterminantChartSlots.lean)
 with common orders to obtain the [chain and gamma comparisons](TerminalDeterminantChartFees.lean).

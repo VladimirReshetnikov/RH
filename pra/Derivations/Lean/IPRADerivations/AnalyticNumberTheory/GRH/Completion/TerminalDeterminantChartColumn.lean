@@ -17,6 +17,7 @@ set_option maxRecDepth 18000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalDeterminantProduct
 
 open_ipra
+open TerminalRateProjectionAllowance (sourceAllowance)
 open LeanProofs.IPRA.Analysis
 open Products (fact)
 open GammaEulerMesh (factorial_positive)
@@ -68,7 +69,7 @@ def columnNumerator (s : Inputs) (t B I M L : PTm 1) : ZT 1 :=
   let F := fact L
   let P := logNum M F p
   let R := diagram s x t B I M L
-  let O := branch x z.lifts f F P
+  let O := branch x z.lifts f F P+sourceAllowance f (x*z.base) (logNum M F z.base)
   ZT.ofNat K*(ZT.ofNat (R+E*O)-ZT.ofNat (E*(x*z.base)*totalPlaceCount x*P))
 
 def columnPrice (s : Inputs) (t B I M L : PTm 1) (C : ZT 1) :=

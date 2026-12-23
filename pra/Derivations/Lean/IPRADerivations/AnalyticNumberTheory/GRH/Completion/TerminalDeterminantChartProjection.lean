@@ -15,6 +15,7 @@ set_option maxRecDepth 14000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalDeterminantProduct
 
 open_ipra
+open TerminalRateProjectionAllowance (sourceAllowance)
 open LeanProofs.IPRA.Analysis
 open Products (fact)
 open FinalLevelPlaceCount (fullCount)
@@ -67,7 +68,7 @@ theorem chart_covolume_of_column (s : Inputs) (t B I r v A h : PTm 1) (Y : ZB)
     let K := denominator s x t B
     let P := logNum M F p
     let R := diagram s x t B I M L
-    let O := branch x z.lifts f F P
+    let O := branch x z.lifts f F P+sourceAllowance f (x*z.base) (logNum M F z.base)
     let debit := E*(x*z.base)*totalPlaceCount x*P
     (Γ ⊢[PRAAx] zle (ZT.ofNat (E*F)*C)
       (ZT.ofNat K*(ZT.ofNat (R+E*O)-ZT.ofNat debit))) →

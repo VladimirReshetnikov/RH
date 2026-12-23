@@ -11,6 +11,7 @@ set_option maxRecDepth 5900
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRateVolumeDiagram
 
 open_ipra
+open TerminalRateProjectionAllowance (sourceAllowance)
 open LeanProofs.IPRA.Analysis.GammaEulerMesh (factorial_positive)
 open LeanProofs.IPRA.Analysis.PolynomialBisection (zle_scale_cancel)
 open LeanProofs.IPRA.Analysis.Products (fact)
@@ -70,7 +71,7 @@ theorem rounded_at_price (s : Inputs) (t B D demand N r : PTm 1) (d : ZT 1)
     let P := logNum M F p
     let debit := E*(x*z.base)*totalPlaceCount x*P
     let R := diagram s x t B D M L
-    let O := branch x z.lifts f F P+F*(pw x (num 99)+two)
+    let O := branch x z.lifts f F P+sourceAllowance f (x*z.base) (logNum M F z.base)+F*(pw x (num 99)+two)
     (Γ ⊢[PRAAx] zle (ZT.ofNat (E*F)*d)
       (ZT.ofNat (K*r)*(ZT.ofNat (R+E*O)-ZT.ofNat debit))) →
     (Γ ⊢[PRAAx] zle (ZT.ofNat (E*F)*d)
@@ -104,12 +105,12 @@ theorem rounded_at_price (s : Inputs) (t B D demand N r : PTm 1) (d : ZT 1)
   exact convert d r K R O (main s x t B D M L) E F f (x*z.base) (logNum M F z.base) ℓ debit
     (factorial_positive L) high cap.andE₁ h
 
-private theorem extend (d : ZT 1) (K r E F R O X debit : PTm 1)
+private theorem extend (d : ZT 1) (K r E F R O X debit S : PTm 1)
     (h : Γ ⊢[PRAAx] zle (ZT.ofNat (E*F)*d)
       (ZT.ofNat (K*r)*(ZT.ofNat (R+E*(O+F*X))-ZT.ofNat debit))) :
     Γ ⊢[PRAAx] zle (ZT.ofNat (E*F)*d)
-      (ZT.ofNat (K*r)*(ZT.ofNat (R+E*(O+F*(X+two)))-ZT.ofNat debit)) := by
-  ipra_zle zsl h + 2*𝔞 (K*r*E*F)
+      (ZT.ofNat (K*r)*(ZT.ofNat (R+E*(O+S+F*(X+two)))-ZT.ofNat debit)) := by
+  ipra_zle zsl h + 𝔞 (K*r*E*(S+two*F))
 
 theorem projected_at_price (s : Inputs) (t B seed demand N r : PTm 1) (d : ZT 1)
     (left : s.leftModulus = num 18480) (right : s.rightModulus = one)
@@ -141,7 +142,8 @@ theorem projected_at_price (s : Inputs) (t B seed demand N r : PTm 1) (d : ZT 1)
     le_trans (le_add_right _ _) (le_trans (le_add_right _ _) large)
   exact rounded_at_price s t B D demand N r d left right sources large div hB
     (TerminalRateLevel.bounds s x t seed sources.andE₁ sources.andE₂ places)
-    (extend d K r E F R (branch x z.lifts f F P) (pw x (num 99)) debit h)
+    (extend d K r E F R (branch x z.lifts f F P) (pw x (num 99)) debit
+      (sourceAllowance f (x*z.base) (logNum M F z.base)) h)
 
 private theorem without_projection (d : ZT 1) (K r E F R O debit X : PTm 1)
     (h : Γ ⊢[PRAAx] zle (ZT.ofNat (E*F)*d)

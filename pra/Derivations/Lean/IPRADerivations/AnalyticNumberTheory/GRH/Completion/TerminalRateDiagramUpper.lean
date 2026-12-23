@@ -11,6 +11,7 @@ set_option maxRecDepth 5100
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRateDiagramUpper
 
 open_ipra
+open TerminalRateProjectionAllowance (sourceAllowance)
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open FinalLevelPlaceCount (fullCount full_count_eq)
@@ -57,7 +58,7 @@ theorem projected_with_rounding (s : Inputs) (x t B D M L : PTm 1)
     let F := fact L
     let A := logNum M F z.base
     let O := branch x z.lifts f F (logNum M F p)
-    Γ ⊢[PRAAx] le (F*F*(diagram s x t B D M L+E*(O+F*(pw x (num 99)+two))))
+    Γ ⊢[PRAAx] le (F*F*(diagram s x t B D M L+E*(O+sourceAllowance f (x*z.base) A+F*(pw x (num 99)+two))))
       (F*F*main s x t B D M L+E*f*(x*z.base)*pw A (num 3)) := by
   intro p z f E F A O
   let b := z.base
@@ -124,8 +125,7 @@ theorem projected (s : Inputs) (x t B D M L : PTm 1)
       (F*F*main s x t B D M L+E*f*(x*z.base)*pw A (num 3)) := by
   intro p z f E F A O
   have h := projected_with_rounding s x t B D M L srcF srcG six large hB hM win paid levelPaid period
-  exact le_trans (mul_le_mul_left (F*F) (add_le_add_left _ (mul_le_mul_left E
-    (add_le_add_left _ (mul_le_mul_left F (le_add_right _ _)))))) h
+  ipra_le sl h + 𝔞 (F*F*E*(sourceAllowance f (x*z.base) A+F*two))
 
 theorem cofinal (s : Inputs) (x t B D M L : PTm 1)
     (srcF : Γ ⊢[PRAAx] source s.leftModulus s.twist)

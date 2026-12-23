@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.NodeCentresDensity
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.BlockGridRoom
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OneBlockRoom
+import IPRADerivations.Combinatorics.FactorialGrowth
 import IPRADerivations.Foundations.PowerTactics
 
 /-!
@@ -21,7 +21,7 @@ For any configuration `c` and input `z`, the harmonic horizon is `H = 2·commonH
 arithmetic horizon of the left source is the later harmonic horizon
 `mesh(p)·(S + 1) + (… + (D + harmonicMin))`, so it is at least `mesh(p)` and at least the free field
 `harmonicMin(c)(z)`. Hence `H ≥ mesh(p) + harmonicMin(z)`, and factorial growth
-(`OneBlockRoom.mul_pow_le_fact`: `m·2^K ≤ (m + K)!`) gives
+(`FactorialGrowth.mul_pow_le_fact`: `m·2^K ≤ (m + K)!`) gives
 
     mesh(p)·2^{harmonicMin(z)} ≤ H!                                  (`config_horizon_floor`).
 
@@ -79,7 +79,7 @@ open NodeCoefficientsPrefix (hingeMass hingeWeight hinge_weight_at)
 open NodeCoefficientsNode (nodeSource node_mesh_floor)
 open NodeCentresDensity (primeError primeDen)
 open BlockGridRoom (source_horizon_floor)
-open OneBlockRoom (mul_pow_le_fact)
+open LeanProofs.IPRA.Combinatorics.FactorialGrowth (mul_pow_le_fact)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
