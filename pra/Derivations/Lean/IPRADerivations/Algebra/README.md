@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **2,227 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
+This directory contains **2,232 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
 
 ## Main themes
 
@@ -266,6 +266,19 @@ gives a nonzero word in degree at least two.
 [Pack the derivative coefficients](FiniteSeries/WordDerivativeDigits.lean)
 to recover that word from a monic sequence.
 
+[Read the digits of a field inverse](FiniteSeries/WordFieldInverse.lean)
+to [invert the derivative](FiniteSeries/WordDerivativeInverse.lean)
+at the generator of a valid residue field of degree at least two.
+
+[Apply Frobenius `d` times](FiniteSeries/WordFieldFrobenius.lean)
+to recover any reduced vector in a valid residue field of degree `d`.
+
+[Map a lifted root into the larger tower](FiniteSeries/WordRootEmbedding.lean)
+and identify its projection under the dimension and unit hypotheses.
+
+[Map the opposite root](FiniteSeries/StandardOppositeEmbedding.lean)
+using the same ramification index on both sides of the projection.
+
 [Interchange row and column sums of residue vectors](FiniteAlgebra/ResidueVectorFubini.lean)
 at any positive modulus.
 
@@ -276,4 +289,4 @@ to [transfer a table of responses](FiniteFields/Words/FieldResponseTransfer.lean
 
 ## Catalog
 
-- [`MODULES.md`](MODULES.md) — 285-module catalog linking each Lean file to its source packet and proved theorems.
+- [`MODULES.md`](MODULES.md) — 290-module catalog linking each Lean file to its source packet and proved theorems.

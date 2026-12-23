@@ -3623,6 +3623,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Algebra/FiniteSeries/MonicPacketArithmetic`](Lean/IPRADerivations/Algebra/FiniteSeries/MonicPacketArithmetic.lean) | For q ≥ 2, d ≥ 1 and R < q^d, `pack_monic_unit`, `pack_monic_product` and `pack_monic_power` read the coefficient operations as word operations in the monic quotient. |
 | [`Algebra/FiniteSeries/WordFieldCode`](Lean/IPRADerivations/Algebra/FiniteSeries/WordFieldCode.lean) | For x < p^d, `field_code_read` recovers x from its coefficient code. Theorem `field_code_power` reads every power and `field_code_period` transfers x^m = 1 to the coefficient ring. |
 | [`Algebra/FiniteSeries/WordDerivativeDigits`](Lean/IPRADerivations/Algebra/FiniteSeries/WordDerivativeDigits.lean) | For `p ≥ 2`, `f < p^a` and `N > a`, `pack_derivative_sequence` identifies the first `a` packed derivative coefficients of the monic sequence with the formal derivative word. |
+| [`Algebra/FiniteSeries/WordFieldInverse`](Lean/IPRADerivations/Algebra/FiniteSeries/WordFieldInverse.lean) | In a valid word field of degree `d ≥ 2`, `eval_inverse_digits` evaluates the digits of the inverse of a nonzero packed word at the generator. Multiplying by the value of the original coefficients gives the unit. |
+| [`Algebra/FiniteSeries/WordDerivativeInverse`](Lean/IPRADerivations/Algebra/FiniteSeries/WordDerivativeInverse.lean) | For a valid defining word of degree `a ≥ 2` and length `N > a`, `monic_word_seq_derivative_inverse` gives an explicit inverse to the derivative evaluated at the residue field generator. Its digits depend only on the defining word and the field parameters. |
+| [`Algebra/FiniteSeries/WordFieldFrobenius`](Lean/IPRADerivations/Algebra/FiniteSeries/WordFieldFrobenius.lean) | For a valid field word of degree `d`, `field_frobenius_fixed` gives `X^(p^d) = X` for each reduced coefficient vector. In degree `d ≥ 2`, `generator_frobenius_fixed` specializes the identity to the generator. |
+| [`Algebra/FiniteSeries/WordRootEmbedding`](Lean/IPRADerivations/Algebra/FiniteSeries/WordRootEmbedding.lean) | For a valid degree `a ≥ 2` field word and a positive divisor `H` of `p^a − 1`, `embed_root_at` maps the computed lift to a reduced root with separated powers and identifies its projection. The tower dimensions, precision bounds and the unit equation for the tower parameter are hypotheses. |
+| [`Algebra/FiniteSeries/StandardOppositeEmbedding`](Lean/IPRADerivations/Algebra/FiniteSeries/StandardOppositeEmbedding.lean) | For prime `p ∤ H` under the dyadic hypotheses, `embed_opposite_root` maps the computed root into the tower of degree `I ord_H(−p)` and identifies its projection. It takes the precision, width and sequence bounds and a witness to `UV = 1`. |
 | [`Algebra/FiniteSeries/WordFieldSeparation`](Lean/IPRADerivations/Algebra/FiniteSeries/WordFieldSeparation.lean) | Theorem `field_inverse_read` reads the equation y = 1 + xy. For a group element x distinct from one, `field_separated` gives an inverse of one minus its coefficient representative. |
 | [`Algebra/FiniteSeries/WordFieldRoot`](Lean/IPRADerivations/Algebra/FiniteSeries/WordFieldRoot.lean) | For every positive divisor m of p^d − 1, `field_root` gives a coefficient representation of an m-th root of unity with separated powers in the given finite field presentation. |
 | [`Algebra/FiniteSeries/WordRootLift`](Lean/IPRADerivations/Algebra/FiniteSeries/WordRootLift.lean) | For a valid field word and m dividing p^d − 1, `period_inverse` computes the inverse of m modulo p. For d ≥ 2 and m ≥ 1, `root_at` gives a normalized m-th root with separated powers at every positive precision and recovers the chosen root modulo p. |
@@ -13846,6 +13851,60 @@ The [digit identity](Lean/IPRADerivations/Algebra/FiniteSeries/WordDerivativeDig
 For `f < p^a` and `N > a` the sequence `monicWordSeq p a f N`
 includes the leading one. Packing the first `a` derivative coefficients
 therefore recovers the formal derivative word even when `N = a + 1`.
+
+#### Inverting the derivative at the generator
+
+In a valid residue field of degree `d ≥ 2`, let the first `d`
+coefficients of `A` pack to a nonzero field word `x`. At the generator,
+the values of `A` and the [digits of the inverse word](Lean/IPRADerivations/Algebra/FiniteSeries/WordFieldInverse.lean)
+multiply to the unit.
+
+The [derivative word](Lean/IPRADerivations/Algebra/FiniteFields/SeparableWord.lean) is nonzero.
+[Packing the derivative coefficients](Lean/IPRADerivations/Algebra/FiniteSeries/WordDerivativeDigits.lean) therefore
+gives an [explicit inverse](Lean/IPRADerivations/Algebra/FiniteSeries/WordDerivativeInverse.lean) to the value of the derivative
+at the generator. The same inverse works for every monic sequence
+length `N > d`.
+
+#### Frobenius on reduced residue vectors
+
+For a valid field word `H` of degree `d` over `F_p`, use a coefficient
+relation equal to `H`. The [field power identity](Lean/IPRADerivations/Algebra/FiniteSeries/WordFieldFrobenius.lean)
+gives `X^(p^d) = X` when scaling `X` by one leaves it unchanged.
+Packing reduces the equality to Fermat’s identity for words.
+Both vectors are reduced, so equality of words gives equality of
+vectors. For `d ≥ 2` this applies to the generator used in the
+[derivative inverse](Lean/IPRADerivations/Algebra/FiniteSeries/WordDerivativeInverse.lean).
+
+#### The image of the lifted root
+
+Let `a ≥ 2` be the degree of a valid field word, `k ≥ 1` and
+`H` a positive divisor of `p^a − 1`. Use tower dimensions
+`F = Da` and `G = Ia` with `D = I + E` and `1 ≤ I ≤ p^a`.
+Take `N > F + 1` for the monic sequence. The tower parameter `U`
+still needs a witness `V` with `UV = 1` in the target algebra.
+
+At modulus `p^k`, [evaluation at the Newton root](Lean/IPRADerivations/Algebra/FiniteSeries/WordRootEmbedding.lean)
+is a coefficient homomorphism. It sends the [computed lift](Lean/IPRADerivations/Algebra/FiniteSeries/WordRootLift.lean)
+to a reduced `H`th root with separated powers. Projecting this image
+gives the residue root evaluated at the `p^a`th power of the generator
+in degree `G`. The proof supplies the [derivative inverse](Lean/IPRADerivations/Algebra/FiniteSeries/WordDerivativeInverse.lean),
+the inverse of `H` modulo `p` and the [Frobenius identity](Lean/IPRADerivations/Algebra/FiniteSeries/WordFieldFrobenius.lean)
+for the degree `a` generator.
+
+#### The opposite root in the larger tower
+
+Take `p` prime, `H,k ≥ 1`, `p ∤ H`, `2^j ∣ H` and `2^j ∤ p + 1`.
+Then `a = ord_H(−p)` is even, so `a ≥ 2` and `H ∣ p^a − 1`.
+The [opposite root](Lean/IPRADerivations/Algebra/FiniteSeries/StandardOppositeRoot.lean) uses the first monic
+irreducible word of degree `a`.
+
+Choose `1 ≤ I ≤ p²`, `F = Ia` and `N > F + 1`. The bound `I ≤ p^a`
+follows from `a ≥ 2`. Given `UV = 1` in the target algebra modulo `p^k`,
+[`embed_opposite_root`](Lean/IPRADerivations/Algebra/FiniteSeries/StandardOppositeEmbedding.lean) specializes the
+[root evaluation map](Lean/IPRADerivations/Algebra/FiniteSeries/WordRootEmbedding.lean) with the same index `I`
+on both sides of the projection. The image is a reduced `H`th root
+with separated powers. Its projection is the residue root evaluated at the
+`p^a`th power of the degree `F` generator.
 
 #### Counting marked sites by orbit
 

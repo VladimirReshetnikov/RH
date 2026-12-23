@@ -3447,6 +3447,11 @@ import IPRADerivations.Algebra.FiniteSeries.WordFieldEvaluation
 import IPRADerivations.Algebra.FiniteSeries.MonicPacketArithmetic
 import IPRADerivations.Algebra.FiniteSeries.WordFieldCode
 import IPRADerivations.Algebra.FiniteSeries.WordDerivativeDigits
+import IPRADerivations.Algebra.FiniteSeries.WordFieldInverse
+import IPRADerivations.Algebra.FiniteSeries.WordDerivativeInverse
+import IPRADerivations.Algebra.FiniteSeries.WordFieldFrobenius
+import IPRADerivations.Algebra.FiniteSeries.WordRootEmbedding
+import IPRADerivations.Algebra.FiniteSeries.StandardOppositeEmbedding
 import IPRADerivations.Algebra.FiniteSeries.WordFieldSeparation
 import IPRADerivations.Algebra.FiniteSeries.WordFieldRoot
 import IPRADerivations.Algebra.FiniteSeries.WordRootLift
