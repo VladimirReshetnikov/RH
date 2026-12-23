@@ -46,6 +46,7 @@ Back to the [proof guide](README.md).
 | [`FrobeniusProduct`](Words/FrobeniusProduct.lean) | `frobenius_product` proves F(x)^p = F(x^p) for the complete product of linear factors. |
 | [`Separation`](Words/Separation.lean) | Compute the inverse D of one minus a field word A distinct from one, and prove D = 1 + A D for the geometric sum. |
 | [`ScalarAction`](Words/ScalarAction.lean) | Read a sum and a product with a scalar digit by digit. |
+| [`CompanionImageCount`](Words/CompanionImageCount.lean) | In a valid field presentation of size `q = p^d`, `companion_image_count` gives `[b choose k]_q` distinct images from `k` companion copies when there are `q^b` intertwiners from one copy. |
 
 ## Orbits
 

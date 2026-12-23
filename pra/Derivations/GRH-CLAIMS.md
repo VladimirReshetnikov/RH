@@ -3505,6 +3505,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedNullityTranspose`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedNullityTranspose.lean) | `kernelCount_nullity` enumerates the kernel vectors over a prime field in coordinates of a maximal frame. For a matrix with `h` more rows than columns, `nullity_transpose` gives the increase `h`. |
 | [`Analysis/RationalArithmetic/PrimeDivisibility/ScalarResidueValuation`](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/ScalarResidueValuation.lean) | For `p` prime and `p^δ y` integral at `p`, `cleared_value_of_scalar_residue` recovers valuation `r−δ` from residue order `r < k`. A zero residue certifies any natural lower bound `s` with `s+δ ≤ k`. |
 | [`Algebra/FiniteSeries/TowerFourSiteNetwork`](Lean/IPRADerivations/Algebra/FiniteSeries/TowerFourSiteNetwork.lean) | `four_site_target_valuations` uses precision and clearing exponent eight at `p = 3`. The four routed targets have valuation `−1` and the other 31 satisfy a lower bound of zero. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImages`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImages.lean) | For split frames of equal width, `test_symm` recovers the reverse containment of images from a single projection test. For intertwiners, `coordinate_frame` gives a change of basis commuting with the source action. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImageClasses`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImageClasses.lean) | `count_mul` factors the number of intertwining frames as the number of source automorphisms times the number of distinct images. The two enumerations of each fiber are inverse. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImageIndex`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImageIndex.lean) | `representative_spec` returns a frame at each image index. For any two frames in the family, `index_eq_iff` identifies equality of indices with vanishing of the projection test. |
+| [`Algebra/FiniteFields/Words/CompanionImageCount`](Lean/IPRADerivations/Algebra/FiniteFields/Words/CompanionImageCount.lean) | In a valid field presentation of size `q = p^d`, `companion_image_count` gives `[b choose k]_q` distinct images from `k` companion copies when there are `q^b` intertwiners from one copy. |
 | [`GRH/Completion/TerminalNullChoicePrices`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoicePrices.lean) | Encode one pairing and h coordinate tests as a price list and compute its weight. |
 | [`GRH/Completion/TerminalNullChoiceTotal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceTotal.lean) | Show the scaled price blocks total the required deduction, including the unramified price case. |
 | [`GRH/Completion/TerminalNullChoiceCover`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceCover.lean) | Force a strict pairing or coordinate test on any underpaid edge once exempt edges have their ordinary charge. |
@@ -12654,6 +12658,28 @@ For the [four-site targets](Lean/IPRADerivations/Algebra/FiniteSeries/TowerFourS
 `k = δ = 8`. The four routed words have residue `4374 = 2·3^7`,
 so the corresponding targets have valuation `−1`. The remaining
 31 words have zero residue and their targets are integral at `3`.
+
+#### Counting distinct images of companion frames
+
+Let `p ≥ 2` and let `C` be the direct sum of `k` copies of a `d` by `d`
+matrix `B` modulo `p`. Consider split frames `M` satisfying `TM = MC`.
+For a chosen left inverse `L` of `M`, a second such frame `V` has the
+same image exactly when [`(I−ML)V = 0`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImages.lean).
+Then `V = M(LV)` and the change of basis `LV` commutes with `C`.
+
+Right multiplication by a source automorphism and recovery by `L`
+give [inverse enumerations](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImageClasses.lean) of the frames over the
+image of `M`. Each image therefore has the same number of frames.
+An [image index](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImageIndex.lean) selects an actual frame. Two frames
+receive the same index exactly when the projection test vanishes.
+
+For a valid field presentation of size `q = p^d`, take `B` to be the
+companion matrix. If the number of intertwiners from one copy to
+`T` is `q^b`, the number of frames is `frames(q,b,k)`. The common
+fiber size is `frames(q,k,k)`. Cancelling it in the natural numbers
+gives [the exact count](Lean/IPRADerivations/Algebra/FiniteFields/Words/CompanionImageCount.lean) `[b choose k]_q`.
+This includes the standard target of `b` copies and gives zero
+when `k > b`.
 
 #### One coordinate at one precision
 

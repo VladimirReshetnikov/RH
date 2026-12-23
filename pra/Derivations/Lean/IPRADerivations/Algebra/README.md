@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **2,115 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
+This directory contains **2,116 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
 
 ## Main themes
 
@@ -48,6 +48,12 @@ Since the clearing factor is `3^8`, `four_site_target_valuations`
 gives valuation `−1` for the four routed targets and integrality at
 `3` for the other 31.
 
+For a valid field presentation of size `q = p^d`, the
+[companion image count](FiniteFields/Words/CompanionImageCount.lean)
+is `[b choose k]_q` when the number of maps intertwining one
+companion block with the target action is `q^b`. The source of
+each frame consists of `k` such blocks.
+
 ## Catalog
 
-- [`MODULES.md`](MODULES.md) — 172-module catalog linking each Lean file to its source packet and proved theorems.
+- [`MODULES.md`](MODULES.md) — 173-module catalog linking each Lean file to its source packet and proved theorems.
