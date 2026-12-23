@@ -3575,6 +3575,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Algebra/FiniteSeries/TowerMonicLift`](Lean/IPRADerivations/Algebra/FiniteSeries/TowerMonicLift.lean) | For 1 ≤ p ≤ q, `monic_word_seq_lift` preserves every prefix of the monic coefficient sequence. Theorem `prescribed_monic_word_generator_relation` recovers the prescribed relation from a sequence including its leading one at positive precision. |
 | [`Algebra/FiniteSeries/TowerMonicRoot`](Lean/IPRADerivations/Algebra/FiniteSeries/TowerMonicRoot.lean) | Given separated powers and an inverse of H modulo p, `monic_lifted_root` preserves separation and the original residue coordinates modulo p. For prime p, `prescribed_lifted_root` lifts directly from precision one to any positive precision for the selected relation. |
 | [`Algebra/FiniteSeries/WordFieldEvaluation`](Lean/IPRADerivations/Algebra/FiniteSeries/WordFieldEvaluation.lean) | For a coefficient relation equal to a valid field word, `pack_unit`, `pack_sum`, `pack_product` and `pack_power` read coefficient arithmetic as finite field arithmetic. |
+| [`Algebra/FiniteSeries/MonicPacketArithmetic`](Lean/IPRADerivations/Algebra/FiniteSeries/MonicPacketArithmetic.lean) | For q ≥ 2, d ≥ 1 and R < q^d, `pack_monic_unit`, `pack_monic_product` and `pack_monic_power` read the coefficient operations as word operations in the monic quotient. |
 | [`Algebra/FiniteSeries/WordFieldCode`](Lean/IPRADerivations/Algebra/FiniteSeries/WordFieldCode.lean) | For x < p^d, `field_code_read` recovers x from its coefficient code. Theorem `field_code_power` reads every power and `field_code_period` transfers x^m = 1 to the coefficient ring. |
 | [`Algebra/FiniteSeries/WordFieldSeparation`](Lean/IPRADerivations/Algebra/FiniteSeries/WordFieldSeparation.lean) | Theorem `field_inverse_read` reads the equation y = 1 + xy. For a group element x distinct from one, `field_separated` gives an inverse of one minus its coefficient representative. |
 | [`Algebra/FiniteSeries/WordFieldRoot`](Lean/IPRADerivations/Algebra/FiniteSeries/WordFieldRoot.lean) | For every positive divisor m of p^d − 1, `field_root` gives a coefficient representation of an m-th root of unity with separated powers in the given finite field presentation. |
@@ -3587,6 +3588,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Algebra/FiniteSeries/PresentedCoefficients`](Lean/IPRADerivations/Algebra/FiniteSeries/PresentedCoefficients.lean) | Each monic presentation supplies the finite series operations, coordinate and modular laws, monic basis laws and packed product rule. |
 | [`Algebra/FiniteSeries/StandardMonic`](Lean/IPRADerivations/Algebra/FiniteSeries/StandardMonic.lean) | Open the `StandardMonic` scope for concrete monic coefficients and unit reduction. The packet stores the unit word one and ignores the auxiliary matrix parameter. |
 | [`Algebra/FiniteSeries/StandardOppositeRoot`](Lean/IPRADerivations/Algebra/FiniteSeries/StandardOppositeRoot.lean) | For the standard presentation, `opposite_root` computes the separated D-th root at degree ord_D(−p) under the dyadic hypotheses. With X² + δ rootless modulo p, `opposite_pair` includes a square root of −δ and its inverse. |
+| [`Algebra/FiniteSeries/MonicPacketRoots`](Lean/IPRADerivations/Algebra/FiniteSeries/MonicPacketRoots.lean) | Theorem `pack_field_agreement` converts reduction of a coordinate vector to digitwise agreement with the field word. Theorems `pack_monic_period`, `pack_monic_power_rem`, `pack_monic_inverse` and `pack_monic_square` transfer root equations at full precision. |
+| [`Algebra/FiniteSeries/StandardOppositeWords`](Lean/IPRADerivations/Algebra/FiniteSeries/StandardOppositeWords.lean) | In degree ord_D(−p), `opposite_root_word` packs the lifted D-th root. Under the extra rootlessness hypothesis, `opposite_square_word` packs the square root of −δ and its inverse. Each root agrees digitwise modulo p with its prescribed field value. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImages`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImages.lean) | For split frames of equal width, `test_symm` recovers the reverse containment of images from a single projection test. For intertwiners, `coordinate_frame` gives a change of basis commuting with the source action. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImageClasses`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImageClasses.lean) | `count_mul` factors the number of intertwining frames as the number of source automorphisms times the number of distinct images. The two enumerations of each fiber are inverse. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImageIndex`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImageIndex.lean) | `representative_spec` returns a frame at each image index. For any two frames in the family, `index_eq_iff` identifies equality of indices with vanishing of the projection test. |
@@ -13098,6 +13101,36 @@ Then [`signed_matrix_power_project`](Lean/IPRADerivations/Algebra/FiniteFields/W
 `d` by `2L` block at `Z^u,B` to the block at `z^u,b` for every
 exponent `u` and width `L`. To apply [`lifted_basis`](Lean/IPRADerivations/Algebra/FiniteFields/Words/UnitPowerBasis.lean),
 one must also assemble the block projections in the same leader order.
+
+#### Words for the two lifted roots
+
+For `q ≥ 2`, `d ≥ 1` and `R < q^d`, packing the coordinate
+vectors preserves the [unit, products and powers](Lean/IPRADerivations/Algebra/FiniteSeries/MonicPacketArithmetic.lean)
+in the monic quotient. The [field evaluation rules](Lean/IPRADerivations/Algebra/FiniteSeries/WordFieldEvaluation.lean)
+specialize these identities to a relation equal to a valid field
+word. The [packed root equations](Lean/IPRADerivations/Algebra/FiniteSeries/MonicPacketRoots.lean) also apply at
+composite modulus. When a vector reduces modulo `p ∣ q` to the
+coefficient code of a field element, `pack_field_agreement` gives
+agreement of all `d` digits with its word.
+
+Take prime `p`, `k,D ≥ 1`, `p ∤ D`, `2^j ∣ D` and `2^j ∤ p + 1`.
+Write `q = p^k`, `d = ord_D(−p)` and let `H` be the first monic
+irreducible word in degree `d`. In the relation `residueRelation p q d H`,
+[pack the lifted coordinates](Lean/IPRADerivations/Algebra/FiniteSeries/StandardOppositeRoot.lean) into the
+[following words](Lean/IPRADerivations/Algebra/FiniteSeries/StandardOppositeWords.lean).
+
+* `Z = oppositeRootWord p D k` is below `q^d`, agrees modulo `p`
+  with `WordField.orderRoot p d H D` and satisfies `Z^D = 1`.
+  Since `D ≥ 1`, the preceding power gives an inverse.
+* If `X² + δ` has no root modulo `p`, take `B = oppositeSquareWord p D δ k`
+  and `T = oppositeSquareInvWord p D δ k`. Both are below `q^d`.
+  The word `B` agrees modulo `p` with the chosen field square root
+  of `−δ`, and the full precision identities are `B² = −δ mod q`
+  and `BT = 1` in the quotient.
+
+These are the bounds and residue agreements for the
+[projection of a signed block](Lean/IPRADerivations/Algebra/FiniteFields/Words/MonicSignedMatrix.lean). In particular,
+the same exponent `u` can be used for the lifted and residue powers.
 
 #### Counting marked sites by orbit
 
