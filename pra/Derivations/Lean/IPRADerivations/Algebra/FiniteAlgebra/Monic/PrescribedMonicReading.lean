@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.LocalArithmetic.HeckeColengthMonicWordLift
+import IPRADerivations.Algebra.PolynomialWords.MonicWordLift
 import IPRADerivations.Algebra.FiniteAlgebra.Monic.MonicTensorReading
 
 /-!

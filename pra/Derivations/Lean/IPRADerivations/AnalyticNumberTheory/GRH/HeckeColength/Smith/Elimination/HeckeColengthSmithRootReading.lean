@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.LocalArithmetic.HeckeColengthPrescribedMonicReading
+import IPRADerivations.Algebra.FiniteAlgebra.Monic.PrescribedMonicReading
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthRawPivotUnitReading
 
 /-! The generated Smith packet has the original prime-power modulus and selected monic relation. -/

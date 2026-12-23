@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md) and [`AnalyticNumberTheory/README.md`](../../README.md).
 
-This family contains **255 Lean modules**. Local residue algebras, original source coordinates, carrying matrices, bounded Smith elimination, determinant and exponent invariants, and realized factorizations.
+This family contains **253 Lean modules**. Local residue algebras, original source coordinates, carrying matrices, bounded Smith elimination, determinant and exponent invariants, and realized factorizations.
 
 See also [packed finite algebras](../../../Algebra/FiniteAlgebra/README.md#packed-determinants-and-symmetric-powers) for selected minors, the tensor unit search, pivot products and symmetric powers.
 
@@ -16,12 +16,17 @@ use the [monic coefficient lift](../../../Algebra/PolynomialWords/MonicWordLift.
 at the tensor precision. The [tower root construction](../../../Algebra/FiniteSeries/TowerMonicRoot.lean)
 uses the same repacked relation.
 
+The [table evaluated at a root](../../../Algebra/FiniteAlgebra/Monic/PrescribedMonicReading.lean)
+is used in the Smith calculations. The
+[reduction of tensor digits](../../../Algebra/FiniteAlgebra/Monic/MonicTensorPrime.lean)
+is used in [prime tensor contraction](LocalArithmetic/HeckeColengthPrimeTensorContraction.lean).
+
 ## Subdirectories
 
 | Subdirectory | Lean files | Focus |
 |---|---:|---|
 | `Carry/` | 49 | Carrying matrices and local carry-propagation bounds. |
-| `LocalArithmetic/` | 20 | Local p-adic / modular arithmetic for Hecke-colength computations. |
+| `LocalArithmetic/` | 18 | Local p-adic / modular arithmetic for Hecke-colength computations. |
 | `Residue/` | 47 | Local residue-algebra structures and coordinate reductions. |
 | `Smith/` | 89 | Bounded Smith normal form: elimination (`Elimination/`), inverses (`Inverse/`), and projections (`Projection/`). |
 | `Source/` | 50 | Original source-coordinate packing and local realizations. |

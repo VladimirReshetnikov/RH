@@ -2462,7 +2462,6 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Algebra/PolynomialWords/IrreducibleCertificate`](Lean/IPRADerivations/Algebra/PolynomialWords/IrreducibleCertificate.lean) | Compiles the uniform open bounded divisor-exclusion derivations into the original packed monic irreducible acceptance bit. |
 | [`GRH/HeckeColength/LocalArithmetic/HeckeColengthConductorMonic`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/LocalArithmetic/HeckeColengthConductorMonic.lean) | Feeds the generated conductor degree and prescribed monic word into the same original residue determinant fold. |
 | [`GRH/HeckeColength/LocalArithmetic/HeckeColengthLocalDegree`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/LocalArithmetic/HeckeColengthLocalDegree.lean) | Computes the original negative-prime Frobenius order from the same conductor by a bounded return search. |
-| [`GRH/HeckeColength/LocalArithmetic/HeckeColengthPrescribedMonicReading`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/LocalArithmetic/HeckeColengthPrescribedMonicReading.lean) | Reads the generated polynomial coefficient by coefficient at the actual prime power and evaluates its computed tensor on powers of any root of the relation. |
 | [`GRH/HeckeColength/LocalArithmetic/HeckeColengthIrreducibleWordReading`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/LocalArithmetic/HeckeColengthIrreducibleWordReading.lean) | Proves genuine irreducibility and total standard-model success for the existing bounded first-word search. |
 | [`Algebra/PolynomialWords/MonicWordReading`](Lean/IPRADerivations/Algebra/PolynomialWords/MonicWordReading.lean) | Identifies a word with a leading one as a monic polynomial over the residue ring. |
 | [`Algebra/PolynomialWords/MonicDivisibilityReading`](Lean/IPRADerivations/Algebra/PolynomialWords/MonicDivisibilityReading.lean) | Relates the packed divisor test and its quotient word to factorization into monic polynomials over the same prime field. |
@@ -2644,7 +2643,6 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/HeckeColength/Residue/HeckeColengthResidueNilpotence`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Residue/HeckeColengthResidueNilpotence.lean) | Proves that the precision exponent power of a prime-multiple vector vanishes in the same prime-power residue packet. |
 | [`GRH/HeckeColength/Smith/Elimination/HeckeColengthMinimumPivotSearch`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Smith/Elimination/HeckeColengthMinimumPivotSearch.lean) | Drives the actual bounded pivot search from the computed source minimum, including the capped all-zero branch. |
 | [`Algebra/PolynomialWords/MonicReductionStep`](Lean/IPRADerivations/Algebra/PolynomialWords/MonicReductionStep.lean) | Show that one step of long division preserves coefficient agreement at a divisor of the modulus. |
-| [`GRH/HeckeColength/LocalArithmetic/HeckeColengthMonicTensorPrime`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/LocalArithmetic/HeckeColengthMonicTensorPrime.lean) | Identifies the lifted monic tensor digits reduced modulo the packet prime with the original one-digit remainder products. |
 | [`GRH/HeckeColength/LocalArithmetic/HeckeColengthPrimeWordProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/LocalArithmetic/HeckeColengthPrimeWordProduct.lean) | Reads the exact generated prime word action as bounded reduced polynomial multiplication on the original source and input words. |
 | [`GRH/HeckeColength/LocalArithmetic/HeckeColengthPrimeActionField`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/LocalArithmetic/HeckeColengthPrimeActionField.lean) | Proves injectivity of the actual higher-precision Hecke packet action from the original prime-code and irreducibility checks and the nonzero normalized projection. |
 | [`GRH/HeckeColength/Carry/HeckeColengthSelectedPivot`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Carry/HeckeColengthSelectedPivot.lean) | Derives the live prescribed pivot directly on the actual packed augmented matrix from its selected original and identity entries. |
@@ -2844,6 +2842,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Algebra/FiniteAlgebra/Monic/DivisionReduction`](Lean/IPRADerivations/Algebra/FiniteAlgebra/Monic/DivisionReduction.lean) | Reduce a monic relation and carry agreement through the bounded long-division loop. |
 | [`Algebra/FiniteAlgebra/Monic/MonicWordAgreement`](Lean/IPRADerivations/Algebra/FiniteAlgebra/Monic/MonicWordAgreement.lean) | Repacking coefficients at a larger radix preserves them after reduction. Theorem `reduced_product_agreement` compares reduced products at a common working width when one coefficient modulus divides the other. |
 | [`Algebra/FiniteAlgebra/Monic/MonicLiftAgreement`](Lean/IPRADerivations/Algebra/FiniteAlgebra/Monic/MonicLiftAgreement.lean) | For positive target base q, `residue_relation_eq_lift` identifies the packed residue relation with the repacked coefficient word. Theorem `residue_relation_eq_prescribed` specializes to the selected word at modulus p^k. |
+| [`Algebra/FiniteAlgebra/Monic/PrescribedMonicReading`](Lean/IPRADerivations/Algebra/FiniteAlgebra/Monic/PrescribedMonicReading.lean) | In the standard model, `prescribed_monic_word_polynomial` reads the lifted polynomial over ℤ/(p^h). Given a root in a commutative algebra, `prescribed_monic_tensor_reads_powers` evaluates the multiplication table on powers of that root. |
+| [`Algebra/FiniteAlgebra/Monic/MonicTensorPrime`](Lean/IPRADerivations/Algebra/FiniteAlgebra/Monic/MonicTensorPrime.lean) | For 2 ≤ p ≤ q with p dividing q, `monic_power_word_prime_at` reduces each coefficient of a basis product modulo p. The iPRA theorem `monic_product_word_prime_at` reads the reduced tensor digit at its original address. |
 | [`GRH/HeckeColength/LocalArithmetic/HeckeColengthPrimePrecision`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/LocalArithmetic/HeckeColengthPrimePrecision.lean) | Reads multiplication modulo the prime as the contraction of the original monic tensor at prime precision. |
 | [`GRH/HeckeColength/LocalArithmetic/HeckeColengthPrimeInverse`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/LocalArithmetic/HeckeColengthPrimeInverse.lean) | Uses object pigeonhole search to compute a prime inverse in the same monic tensor from injectivity of its prime-reduced multiplication map. |
 | [`GRH/HeckeColength/Residue/HeckeColengthResiduePrimeDefect`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Residue/HeckeColengthResiduePrimeDefect.lean) | Computes a prime-multiple defect from coordinatewise prime congruence and invokes the same-packet exact inverse lift. |
@@ -13343,6 +13343,22 @@ Then `prescribed_lifted_root` starts with the relation
 `prescribedMonicWord p one d` and gives the root for
 `prescribedMonicWord p k d`. The initial separated root and the inverse
 of `H` are inputs.
+
+#### Reading and reducing the monic tensor
+
+In the [standard model](Lean/IPRADerivations/Algebra/FiniteAlgebra/Monic/PrescribedMonicReading.lean), for `p ≥ 2` and `h ≥ 1`,
+the prescribed polynomial over `ℤ/(p^h)` has leading term `X^d` and
+the selected base-`p` digits as lower coefficients. Given a root
+`a` in a commutative algebra over this ring, each row of the tensor
+expresses `a^i a^j` as a sum of multiples of `a^l` for `l < d`.
+
+The [iPRA reduction](Lean/IPRADerivations/Algebra/FiniteAlgebra/Monic/MonicTensorPrime.lean) works for any `2 ≤ p ≤ q` with
+`p ∣ q`. Use [`residue_relation_eq_lift`](Lean/IPRADerivations/Algebra/FiniteAlgebra/Monic/MonicLiftAgreement.lean)
+to identify the lifted word with the packed relation. Long division
+then preserves the coefficient comparison. For `i,j,l < d`, reduce
+the base-`q` digit at `l + d(j + di)` modulo `p` to get the base-`p`
+digit at that same address. This step needs no root or primality
+assumption.
 
 #### Lifting a coset basis over a monic quotient
 

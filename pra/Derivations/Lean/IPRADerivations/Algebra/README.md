@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **2,159 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
+This directory contains **2,161 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
 
 ## Main themes
 
@@ -135,6 +135,10 @@ and [identify it with the packed relation](FiniteAlgebra/Monic/MonicLiftAgreemen
 The [tower uses the same relation](FiniteSeries/TowerMonicLift.lean)
 to [lift a separated root of unity](FiniteSeries/TowerMonicRoot.lean).
 
+[Evaluate the monic tensor at a root](FiniteAlgebra/Monic/PrescribedMonicReading.lean)
+in the standard model. In iPRA, [reduce the tensor digits](FiniteAlgebra/Monic/MonicTensorPrime.lean)
+to any divisor of the coefficient modulus that is at least two.
+
 [Interchange row and column sums of residue vectors](FiniteAlgebra/ResidueVectorFubini.lean)
 at any positive modulus.
 
@@ -145,4 +149,4 @@ to [transfer a table of responses](FiniteFields/Words/FieldResponseTransfer.lean
 
 ## Catalog
 
-- [`MODULES.md`](MODULES.md) — 217-module catalog linking each Lean file to its source packet and proved theorems.
+- [`MODULES.md`](MODULES.md) — 219-module catalog linking each Lean file to its source packet and proved theorems.

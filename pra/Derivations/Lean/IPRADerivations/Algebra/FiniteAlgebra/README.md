@@ -66,6 +66,11 @@ as words of their respective coefficient moduli.
 at any positive target modulus. For the selected word this gives the prescribed
 monic relation at prime-power precision.
 
+[Read the prescribed relation and its tensor](Monic/PrescribedMonicReading.lean)
+at a root in a commutative algebra over the residue ring. For
+`2 ≤ p ≤ q` with `p ∣ q`, [reduce a basis product](Monic/MonicTensorPrime.lean)
+modulo `p` at the same packed address.
+
 [MonicWordProjection](Monic/MonicWordProjection.lean) proves that packed multiplication commutes with reduction modulo (p, X^I) when the defining relation vanishes there.
 
 [Build the multiplication tensor](Monic/MonicTensor.lean) from a monic relation.

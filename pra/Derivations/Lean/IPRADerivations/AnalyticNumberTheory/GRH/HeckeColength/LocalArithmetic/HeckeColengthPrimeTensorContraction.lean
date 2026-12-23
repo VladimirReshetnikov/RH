@@ -1,4 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.LocalArithmetic.HeckeColengthMonicTensorPrime
+import IPRADerivations.Algebra.FiniteAlgebra.Monic.MonicTensorPrime
+import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.LocalArithmetic.HeckeColengthPrimePrecision
+import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.LocalArithmetic.HeckeColengthMonicWordLift
 
 /-!
 # The original prime action is contraction in the computed prime tensor

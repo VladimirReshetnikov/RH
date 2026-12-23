@@ -1,6 +1,9 @@
-import IPRADerivations.Algebra.FiniteAlgebra.Monic.DivisionReduction
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.LocalArithmetic.HeckeColengthPrimePrecision
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.LocalArithmetic.HeckeColengthMonicWordLift
+import IPRADerivations.Algebra.FiniteAlgebra.Monic.MonicLiftAgreement
+import IPRADerivations.Algebra.FiniteAlgebra.Monic.MonicWordAgreement
+import IPRADerivations.Algebra.FiniteAlgebra.Monic.MonicTensor
+import IPRADerivations.Foundations.PowerDigit
+import IPRADerivations.Algebra.PolynomialWords.DivQuotient
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mangoldt.WeightedMangoldt
 
 /-!
 # The prescribed monic tensor reduces to the prime tensor
@@ -14,13 +17,13 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthMonicTensorPrime
 
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (pw_lt_exp)
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit)
+open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit power_digit)
 open LeanProofs.IPRA.Foundations.SequenceComposition (add_lt_left)
-open LeanProofs.IPRA.Algebra.FiniteAlgebra (monic_prime_division_agreement)
-open LeanProofs.IPRA.Algebra.PolynomialWords (primeWordAgreement)
+open LeanProofs.IPRA.Algebra.FiniteAlgebra (monic_prime_division_agreement
+  residue_relation_section residue_relation_eq_lift)
+open LeanProofs.IPRA.Algebra.PolynomialWords (primeWordAgreement subst_primeWordAgreement)
 open HeckeColengthMonicTensor (monicPowerWord monicProductWord monic_product_word_digit_at)
-open HeckeColengthMonicUnitReading (power_digit)
-open HeckeColengthMonicWordLift (liftMonicWord subst_liftMonicWord lift_monic_word_digit_at)
+open HeckeColengthMonicWordLift (liftMonicWord)
 
 set_option autoImplicit false
 set_option maxHeartbeats 460000
@@ -34,31 +37,19 @@ private theorem digit_already_reduced (p W l : PTm k) (hp : Γ ⊢[PRAAx] le one
 private theorem monic_lift_agrees (q p d W : PTm k)
     (hp : Γ ⊢[PRAAx] le one p) (hpq : Γ ⊢[PRAAx] le p q) :
     Γ ⊢[PRAAx] primeWordAgreement q p d (liftMonicWord p q d W) W := by
-  ipra_enter [live]
-  let q' := Syn.shift q
-  let p' := Syn.shift p
-  let d' := Syn.shift d
-  let W' := Syn.shift W
-  let l : PTm (k+1) := var 0
-  let Δ := lt l d' :: Γ.map Fm.shift
-  have pos : Δ ⊢[PRAAx] le one p' := (Order.shift_one_le hp).wk
-  have coefLift := lift_monic_word_digit_at p' q' d' W' l pos (Order.shift_le hpq).wk live
-  simpa only [Δ, q', p', d', W', l, Syn.shift, subst_liftMonicWord, digit, Probability.ProductPower.dg, coef, rem, quo, pw] using
-    (congrAp2 remF coefLift (.eqRefl p')).eqTrans (digit_already_reduced p' W' l pos)
+  ipra_rw [← residue_relation_eq_lift p q d W (le_trans hp hpq)] using [subst_primeWordAgreement]
+  exact residue_relation_section d W hp hpq
 
 private theorem power_word_agrees (q p N j : PTm k)
     (hq : Γ ⊢[PRAAx] le two q) (hp : Γ ⊢[PRAAx] le two p) :
     Γ ⊢[PRAAx] primeWordAgreement q p N (pw q j) (pw p j) := by
-  refine .allI (.impI ?_)
-  let q' := Syn.shift q
-  let p' := Syn.shift p
-  let j' := Syn.shift j
-  let l : PTm (k+1) := var 0
-  let Δ := lt l (Syn.shift N) :: Γ.map Fm.shift
+  unfold primeWordAgreement
+  ipra_enter [live]
+  ipra_scope l sh Δ shifting [p,q,j]
   have equal : Δ ⊢[PRAAx] digit q' (pw q' j') l ≐ digit p' (pw p' j') l :=
     (power_digit q' j' l (shift_two_le hq).wk).eqTrans (power_digit p' j' l (shift_two_le hp).wk).eqSymm
-  have reduced := digit_already_reduced p' (pw p' j') l ((Order.shift_one_le (le_trans le_one_two hp)).wk : Δ ⊢[PRAAx] le one p')
-  simpa only [Δ, q', p', j', l, Syn.shift, digit, Probability.ProductPower.dg, coef, rem, quo, pw, subst_ap2] using (congrAp2 remF equal (.eqRefl p')).eqTrans reduced
+  have reduced := digit_already_reduced p' (pw p' j') l ((Order.shift_one_le (le_trans Common.one_le_two hp)).wk : Δ ⊢[PRAAx] le one p')
+  simpa only [Δ, q', p', j', l, sh, Syn.shift, digit, Probability.ProductPower.dg, coef, rem, quo, pw, subst_ap2] using (congrAp2 remF equal (.eqRefl p')).eqTrans reduced
 
 /-- The actual two basis-product words coincide in every live
 coefficient when the lifted word is reduced at the prime. -/
@@ -73,7 +64,7 @@ theorem monic_power_word_prime_at (q p m d W i j l : PTm k)
   have exponent : Γ ⊢[PRAAx] lt (i+j) (d+d) :=
     lt_of_lt_of_le first (le_of_lt (add_lt_left d hj))
   have agreement := monic_prime_division_agreement q p m d d Fq W (pw q (i+j)) (pw p (i+j))
-    (le_trans le_one_two hq) (le_trans le_one_two hp) multiple (monic_lift_agrees q p d W (le_trans le_one_two hp) hpq)
+    (le_trans Common.one_le_two hq) (le_trans Common.one_le_two hp) multiple (monic_lift_agrees q p d W (le_trans Common.one_le_two hp) hpq)
     (power_word_agrees q p (d+d) (i+j) hq hp) (pw_lt_exp hp exponent)
   have atDigit : Γ ⊢[PRAAx] lt l (d+d) ⟶ rem (digit q (monicPowerWord q d Fq i j) l) p ≐
       digit p (monicPowerWord p d W i j) l := by
@@ -91,8 +82,8 @@ theorem monic_product_word_prime_at (q p m d W i j l : PTm k)
     Γ ⊢[PRAAx] rem (digit q (monicProductWord q d (liftMonicWord p q d W)) address) p ≐
       digit p (monicProductWord p d W) address := by
   let Fq := liftMonicWord p q d W
-  have qRead := monic_product_word_digit_at q d Fq i j l (le_trans le_one_two hq) hd hi hj hl
-  have pRead := monic_product_word_digit_at p d W i j l (le_trans le_one_two hp) hd hi hj hl
+  have qRead := monic_product_word_digit_at q d Fq i j l (le_trans Common.one_le_two hq) hd hi hj hl
+  have pRead := monic_product_word_digit_at p d W i j l (le_trans Common.one_le_two hp) hd hi hj hl
   exact (congrAp2 remF qRead (.eqRefl p)).eqTrans
     ((monic_power_word_prime_at q p m d W i j l hq hp hpq multiple hi hj hl).eqTrans pRead.eqSymm)
 
