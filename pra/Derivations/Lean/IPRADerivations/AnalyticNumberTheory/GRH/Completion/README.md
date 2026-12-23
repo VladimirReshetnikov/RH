@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,872 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,874 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -182,6 +182,18 @@ generated point, the size, norm, mesh and lift estimates, and
 the required local valuations. For the determinant of a single
 multiplication matrix the optional lattice power may vary
 by prime and threshold. These witnesses and proofs remain open.
+
+[Test the two correction norms against one](TerminalCorrectedGramUnitBounds.lean)
+when both real prices are nonnegative. This includes zero prices
+in the ordinary dyadic criterion. The crossed Gram determinant
+still needs the scheduled bound.
+
+[Use the raw product locally and the scaled product for the height](TerminalDyadicNormProduct.lean).
+For a dyadic lift with the stated price bounds, the product of
+the scales to the common power recovers the raw product.
+With nonzero raw product and both orders at least two, local
+bounds transfer to the two multipliers. The chart logarithm
+also needs positive clearing and the factor and column bounds.
 
 ## Conventions
 

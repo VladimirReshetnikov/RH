@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 126 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 127 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -54,6 +54,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Matrices/RationalMatrixClearingBounds`](Matrices/RationalMatrixClearingBounds.lean) | [`ipra_finite_observation`](../../../../../docs/proofs/foundations/ipra_finite_observation/) | The existing positive product of decoded denominators is at most H^(td), and each actual cleared integer entry has absolute value at most H^(td+1) from the original input heights. |
 | [`Analysis/LinearAlgebra/Matrices/RationalMatrixInputHeight`](Matrices/RationalMatrixInputHeight.lean) | [`ipra_finite_observation`](../../../../../docs/proofs/foundations/ipra_finite_observation/) | Computes a positive primitive-recursive height for every original input numerator and denominator, including empty matrices. |
 | [`Analysis/LinearAlgebra/Matrices/RationalScalarLiftFactors`](Matrices/RationalScalarLiftFactors.lean) | Scalar lifts | For a list of rationals acting on a line, `scalarFactors_of_scalar` transfers the signed logarithmic bounds to the lift factors and `integralFactors_of_scalar` preserves integrality at all primes beyond the same cutoff. |
+| [`Analysis/LinearAlgebra/Matrices/RationalScalarLiftProduct`](Matrices/RationalScalarLiftProduct.lean) | Scalar lifts | For every finite rational list, `scalar_product` gives equality of the product codes before and after the scalar lift on a line. It applies to zero entries and the empty product. |
 | [`Analysis/LinearAlgebra/Cofactors/Minors/RationalCofactorMinorBounds`](Cofactors/Minors/RationalCofactorMinorBounds.lean) | [`ipra_finite_observation`](../../../../../docs/proofs/foundations/ipra_finite_observation/) | Constructs the actual square minors on the chosen row set for each retained column. Proves the free determinant is nonzero and derives a uniform numerator bound for the denominator-one determinants. |
 | [`Analysis/LinearAlgebra/Cofactors/Minors/RationalCofactorColumnOrder`](Cofactors/Minors/RationalCofactorColumnOrder.lean) | [`ipra_finite_observation`](../../../../../docs/proofs/foundations/ipra_finite_observation/) | Reads the exact cofactor minor entries at the corresponding skip positions of the augmented column mask. |
 | [`Analysis/LinearAlgebra/Cofactors/Vectors/RationalCofactorSupport`](Cofactors/Vectors/RationalCofactorSupport.lean) | [`ipra_finite_observation`](../../../../../docs/proofs/foundations/ipra_finite_observation/) | Identifies the actual returned column labels and parity tests, and proves the common unit comparing the two cofactor sign conventions. |

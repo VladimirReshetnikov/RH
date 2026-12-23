@@ -2252,6 +2252,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Euler/PrimePowers/PrimePowerCutoffTableReading`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Euler/PrimePowers/PrimePowerCutoffTableReading.lean) | Reads the actual compiled comparator as the report's gcd product under arbitrary standard valuations, with a bijection of all original prime-power factors. Transports sums over the actual retained rows to the canonical finite prime-power pairs with no duplicates. |
 | [`Analysis/Logarithm/PositiveAxis/Bounds/DyadicDifference`](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/DyadicDifference.lean) | Bounds the rounding error in a signed difference of binary logarithms and converts the floor estimate to inequalities between natural numbers. |
 | [`Analysis/Logarithm/PositiveAxis/Bounds/RationalDyadicRounding`](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalDyadicRounding.lean) | Round a positive rational upwards to a dyadic rational less than twice its value. For a list, `price_factors` transfers signed logarithm bounds with one extra unit per factor and `integral_factors` gives integrality at primes beyond two. |
+| [`Analysis/Logarithm/PositiveAxis/Bounds/RationalDyadicReciprocal`](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalDyadicReciprocal.lean) | For A,B ≥ 1 the rounded scalar C is nonzero by `scalar_nonzero`. Its embedded reciprocal has norm at most B/A by `reciprocal_bound`. The general test `bounded_reciprocal_of_cross` accepts a signed rational representative. |
+| [`Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmPowerRadius`](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmPowerRadius.lean) | Given `log(A/B) ≤ a/D` with `D ≥ 1`, `bounded_at_rate` transfers a bound on a Gaussian rational from radius `(A/B)^k` to the same power of the computed exponential ceiling. The bounded value may vanish. For a nonzero rational, `log_of_power_cap` also scales the logarithm bound by the radius exponent and the exponent applied to the rational. |
 | [`Analysis/LinearAlgebra/Matrices/RationalScalarLiftFactors`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalScalarLiftFactors.lean) | For a list of rationals acting on a line, `scalarFactors_of_scalar` transfers the signed logarithmic bounds to the lift factors and `integralFactors_of_scalar` preserves integrality at all primes beyond the same cutoff. |
 | [`GRH/Completion/TerminalRateHeckeResidualRows`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeResidualRows.lean) | For positive dimension and far cutoff, `parts_of_rows` gives the lift tests with two constant families covering one unit of logarithmic rounding and the dimension times the far cutoff. Theorem `parts_of_balance` requires only the three remaining family tests and a single signed weighted comparison per lift. |
 | [`AnalyticNumberTheory/Primes/Progressions/OneSidedDyadicTransfer`](Lean/IPRADerivations/AnalyticNumberTheory/Primes/Progressions/OneSidedDyadicTransfer.lean) | Pays the binary-floor error and gives the report's 45501 comparator bound from the individual 6500 centered bounds. |
@@ -3310,6 +3312,20 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/Polynomials/CompanionMatrices/RationalConstantValue`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalConstantValue.lean) | For `q,m ≥ 1` and an integral reading `a` of the scalar, `constant_row_value` evaluates the constant row at any point as `a` times the unit. The lemmas `natural_value`, `zero_value` and `one_value` specialize this formula. |
 | [`Analysis/Polynomials/CompanionMatrices/RationalIntegerRows`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalIntegerRows.lean) | Theorem `integer_constant` constructs integral rows for a scalar of denominator one. The rules `integer_affine_natural` and `integer_affine_negative` preserve integral rows under addition and subtraction of natural multiples. |
 | [`Analysis/Polynomials/CompanionMatrices/RationalAffineClosure`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalAffineClosure.lean) | For integral inputs, `integer_affine_of_holds` gives integral output rows from an integral residue reading of the embedded multiplier. The multiplier may have an unreduced rational code. |
+| [`Analysis/Polynomials/CompanionMatrices/RationalMonicFlatNorm`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicFlatNorm.lean) | For positive degree and singleton coefficient rows, `norm_of_same_action` gives equality of the rational norm codes when the multiplication actions agree. Theorem `flat_norm_code` applies this to a flat list and `flat_norm` gives the embedded identity. |
+| [`Analysis/Polynomials/CompanionMatrices/RationalMonicFamilyBounds`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicFamilyBounds.lean) | For positive degree m, `norm_constant_bound` raises a scalar bound to the mth power. Under the monic length and row conditions, `scaled_norm_one` gives a norm bound of one after reciprocal scaling and `norm_fold_bound` propagates a uniform bound J to J^N for N factors. |
+| [`Analysis/RationalArithmetic/FiniteProducts/FactorOperations/RationalProductCorrection`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteProducts/FactorOperations/RationalProductCorrection.lean) | Given fᵢ cᵢ^m = gᵢ as rational values, `product_correction_code` gives (∏ fᵢ)(∏ cᵢ)^m = ∏ gᵢ as codes. For nonzero cᵢ, `reciprocal_correction` supplies the pointwise identity when fᵢ = gᵢ (1/cᵢ)^m. |
+| [`Analysis/Polynomials/CompanionMatrices/RationalMonicScaledFamily`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicScaledFamily.lean) | In a monic quotient of positive degree m, `packed_bound` transfers unit norm bounds on the rescaled factors to a single coefficient list. For factors with singleton rows and nonzero rational scales, `packed_cancel` recovers the original product norm by multiplying by the mth power of the product of the scales. |
+| [`Analysis/Polynomials/CompanionMatrices/RationalMonicDyadicProduct`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicDyadicProduct.lean) | For a monic quotient of positive degree m and given factor norm bounds (Aᵢ/Bᵢ)^m with positive Aᵢ and Bᵢ, `dyadic_bound` constructs a packed product of absolute norm at most one. With the same positive ratios, `dyadic_cancel` recovers the original norm by restoring the rounded scales. `identity_bound` handles the coefficient list for one. |
+| [`Analysis/Polynomials/CompanionMatrices/RationalMonicRestoredProduct`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicRestoredProduct.lean) | In degree m ≥ 1, `identity_power` evaluates the norm of the identity list raised to any exponent. Given positive scale ratios and the monic length and row conditions, `restore_norm` recovers the product of the fixed norm and the original family norm as a code. An extra scalar K contributes K^m by `restore_with`. |
+| [`Analysis/LinearAlgebra/Matrices/RationalScalarLiftProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalScalarLiftProduct.lean) | For every finite rational list, `scalar_product` gives equality of the product codes before and after the scalar lift on a line. It applies to zero entries and the empty product. |
+| [`Analysis/RationalArithmetic/FiniteProducts/Estimates/RationalProductNormalization`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteProducts/Estimates/RationalProductNormalization.lean) | For positive Aᵢ and Bᵢ and a common natural exponent e, `scaled_product_bound` bounds the absolute value of the rescaled product by one when abs(fᵢ) ≤ (Aᵢ/Bᵢ)^e and abs(1/cᵢ) ≤ Bᵢ/Aᵢ. For nonzero scales, `scaled_product_recover_code` restores the original product and `scaled_product_code` computes the rescaled product using a single reciprocal. |
+| [`Analysis/Logarithm/PositiveAxis/Bounds/RationalDyadicNormalization`](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalDyadicNormalization.lean) | Given positive Aᵢ and Bᵢ and absolute factor bounds (Aᵢ/Bᵢ)^e, `normalized_bound` retains the bound U/V on a fixed rational R after multiplying it by the dyadically rescaled product. With the same positive ratios, `normalized_recover` restores the code of R times the original product. |
+| [`Analysis/RationalArithmetic/PrimeDivisibility/RationalRestoredValuation`](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/RationalRestoredValuation.lean) | From X C^e = Y with Y nonzero, `restored_nonzero` gives nonzero X. For nonzero C,K and prime p, `restored_value` accounts for the scale in the valuation of X^P. With nonnegative valuations of K and g, `restored_lower` transfers a lower bound from Y^P to the corrected valuation. |
+| [`Analysis/RationalArithmetic/PrimeDivisibility/RationalOrderMultipliers`](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/RationalOrderMultipliers.lean) | Theorem `natural_product_power` reduces the vth power of j copies of the rational code of H to the code of H^(jv). For a paired order, `order_power_integral` and `order_power_nonneg` hold at every prime. The bounds q₁,q₂ ≥ 2 give `order_power_nonzero`. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimePooledFees`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimePooledFees.lean) | For the row hZA νₚ(G) + floor(hC/2^p), `pooled_floor` gives a local test before rounding. On a logarithm column with F = L! and 1 ≤ G ≤ 2^J, `pooled_total` gives the weighted bound hF(2ZAJ + 2C). Theorem `balanced_add_total` uses a real reserve to add a finite row. |
+| [`GRH/Completion/TerminalDyadicNormProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDyadicNormProduct.lean) | For a dyadic lift satisfying its price bounds, `recover` restores the raw rational product from the scaled value. With nonzero raw product and both orders at least two, `scaled_lower` transfers local lower bounds to the actual two multipliers. Given positive clearing, individual factor bounds and the selected column estimate, `scaled_log` supplies the chart logarithm bound. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimePooledThreshold`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimePooledThreshold.lean) | For m ≥ 1, `pooled_repeat` bounds a signed quantity by m copies of a signed row plus a pooled error, given the local inequality before rounding. Theorem `dyadic_sum_nonnegative` makes the two further dyadic charges available in `pooled_threshold` at multiplicities 2u and v. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ActionOrbit`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ActionOrbit.lean) | For `m = φ(D)`, `action_orbit_at_of_lt` reads the companion coordinates from reduction column `j + m − 1 − b` whenever it is below `D`. Under `2m ≤ D`, `action_orbit_at` covers all `i,j,b < m`. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ActionResidueColumn`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ActionResidueColumn.lean) | For `q,D ≥ 1`, `2φ(D) ≤ D` and integral input rows, `reads_action_column` represents each column of the cyclotomic multiplication matrix by a weighted sum of shifted reduction columns. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicPowerAction`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicPowerAction.lean) | Assuming the reduction columns evaluate to the corresponding powers, `cyclotomic_power_action` gives the multiplier of the action for integral input. Under the same degree and coefficient bounds, `cyclotomic_product_value` makes evaluation multiplicative on remainders of two integral inputs. |
@@ -6491,6 +6507,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/OrdinaryQueryUnitTwist`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnitTwist.lean) | The criterion `rh_of_direct_rows_at_cutoff` accepts dimensions, a rational value and signed rows directly. The specialization `rh_of_unit_twists_at_cutoff` derives ordinary RH in iPRA from `unitTwistNorms cutoff`. This premise requires orbit data, compatible unit column tests, nonzero local ratios and twisted norm gains at every dominating generated point. Construction and estimates remain open. |
 | [`GRH/Completion/OrdinaryQueryMultiplierRows`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryMultiplierRows.lean) | Theorem `direct_of_multipliers` turns the fixed multiplier tests into the direct determinant criterion. The conditional theorem `rh_of_multipliers_at_cutoff` derives the closed ordinary RH judgment in iPRA from `multiplierNorms cutoff`. Constructing the witnesses and proving their estimates remain open. |
 | [`GRH/Completion/OrdinaryQueryDyadicRows`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDyadicRows.lean) | Theorem `multipliers_of_dyadic` computes both multiplier rows using the two level primes and turns local power tests into valuation bounds. Theorem `rh_of_dyadic_norms_at_cutoff` gives the closed iPRA judgment for ordinary RH conditional on `dyadicNorms cutoff`. The witnesses and their estimates remain open. |
+| [`GRH/Completion/TerminalCorrectedGramUnitBounds`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalCorrectedGramUnitBounds.lean) | For a positive scale and nonnegative gamma and volume prices, `norms_of_unit_bounds` derives all three norm tests from the scheduled Gram bound and absolute bounds of one on both correction norms. |
 | [`GRH/Completion/OrdinaryQuerySelectedGraph`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySelectedGraph.lean) | With the orbit data, ordinary supply guard and request size at least 100, `selected_graph_of_supply` bounds the valuation of the selected graph divisor at every prime. For the unit orbit, `unit_gain_of_selected_tests` needs a nonzero twisted norm, the two comparisons and either graph column tests or a stable lattice for the scaled mixed action. |
 | [`GRH/Completion/OrdinaryQueryComputedStacks`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryComputedStacks.lean) | Given orbit data and the ordinary column bounds, `twists_of_computed` computes both local ratios from two stacks and their auxiliary polynomials. Three nonzero norms and either graph column bounds or a stable lattice at the required thresholds give the conditional `rh_of_computed_stacks_at_cutoff`. |
 | [`GRH/Completion/SpreadIndexComputedTwists`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexComputedTwists.lean) | At any supplied index, `identities_at` derives both stack comparisons from positive field degree and a nonzero corrected norm for the computed twist. The proof uses the same `computed_identities` as the universal test. |
@@ -12809,6 +12826,253 @@ both signed rows and both rational multipliers.
    The [rounding lemma](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRoundedPowerLattice.lean) gives the requested
    valuation inequality. Only the auxiliary power and local
    lattice may vary at this step.
+
+#### Unit bounds for the two correction norms
+
+The [ordinary dyadic criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDyadicRows.lean) assigns zero
+to both real correction prices. For a positive scale `D` and
+`v` columns, write `R = 6(v+1)`. The scheduled radius for a
+price `α` uses numerator `Rα+2` at scale `RD`. When `α ≥ 0`,
+the logarithm of one fits this bound. Hence the [computed
+ceiling](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmPowerRadius.lean) covers one even after raising both
+radii to the field degree.
+
+It therefore suffices to check the [Gram and correction
+bounds](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalCorrectedGramUnitBounds.lean) by proving the scheduled estimate
+for the crossed Gram determinant and bounding the absolute
+values of both correction norms by one. The argument does
+not require the computed ceilings to equal one. All three
+estimates for the chosen data remain to be supplied.
+
+#### The reciprocal of a dyadic upper approximation
+
+For positive `A,B`, the [dyadic upper approximation](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalDyadicRounding.lean)
+`C = X/Y` satisfies `A Y ≤ B X`. Thus `C` is nonzero and the
+[embedded reciprocal](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalDyadicReciprocal.lean) has norm at most `B/A`,
+including the case of exact rounding. More generally, for a
+signed fraction `a/D` with `D ≥ 1`, the comparison `A D ≤ B |a|`
+suffices for the same bound on its reciprocal. The comparison
+uses the given numerator and denominator before normalization.
+
+#### Store a monic remainder as a coefficient list
+
+Take `m ≥ 1` with `rowShape F m zero` and `rowShape G m zero`.
+Read the first cell of each row of `G` into a [flat
+list](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicQuotientAction.lean) and restore singleton rows. The
+multiplication action in the power basis is unchanged.
+The [determinant of the action](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicActionNorm.lean) gives the
+embedded norm. Since both determinants have canonical rational
+codes, [the norm codes agree](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicFlatNorm.lean) exactly, including
+their denominators. This holds even for a zero norm.
+
+#### Bound a product of scaled monic remainders
+
+For a monic quotient of degree `m ≥ 1`, suppose the modulus
+has length `m` and the modulus and factors have singleton
+coefficient rows. If the absolute norm of a factor is at most
+`(A/B)^m` with `A,B ≥ 1`, scale by a rational `c` of absolute
+value at most `B/A`. Its constant action contributes at most
+`(B/A)^m`, so the [scaled remainder](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicFamilyBounds.lean) has
+absolute norm at most one. The [reciprocal of a rounded
+bound](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalDyadicReciprocal.lean) supplies such a scalar.
+
+More generally a common natural bound `J` on the absolute
+norms gives `J^N` for the [reduced product](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicFamilyProduct.lean)
+of `N` factors. Taking `J = 1` and [flattening the
+product](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicFlatNorm.lean) preserves the unit bound.
+The initial per-factor estimates still have to be proved
+for the chosen family.
+
+#### Restore a product after reciprocal scaling
+
+Suppose each rational factor `gᵢ` was scaled to `fᵢ = gᵢ (1/cᵢ)^m`
+for a common exponent `m` and nonzero scalars `cᵢ`. The
+[correction identity](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteProducts/FactorOperations/RationalProductCorrection.lean) recovers the original product
+by multiplying the scaled product once by `(∏ cᵢ)^m`. For example,
+the [dyadic upper approximations](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalDyadicReciprocal.lean) of positive
+ratios satisfy the nonzero condition needed for this step.
+
+More generally, equality of the rational values `fᵢ cᵢ^m = gᵢ` at
+each index suffices for equality of the normalized product codes.
+This form also covers zero factors and empty products.
+
+#### Pack a product with a separate rational scale for each factor
+
+Take a monic modulus of degree `m ≥ 1` with `m` singleton
+coefficient rows. [Divide each factor by its own scale](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicScaledFamily.lean),
+reduce each product modulo the same polynomial and [flatten
+the result](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicFlatNorm.lean) to a single coefficient list. If each
+rescaled factor has absolute norm at most one, the
+[product bound](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicFamilyBounds.lean) gives the same estimate for this list.
+
+For factors with singleton rows and nonzero rational scales
+`cᵢ`, the [correction identity](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteProducts/FactorOperations/RationalProductCorrection.lean) recovers
+the original product norm as a rational value. Multiply the
+packed norm by `(∏ cᵢ)^m`. This identity holds independently
+of the size estimates.
+
+#### Choose dyadic scales from individual norm bounds
+
+Use a monic modulus of degree `m ≥ 1` with `m` singleton
+coefficient rows and factors of the same row shape.
+Given positive integers `Aᵢ,Bᵢ`, round each ratio `Aᵢ/Bᵢ`
+up to a dyadic rational `cᵢ`. Its [reciprocal](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalDyadicReciprocal.lean)
+has magnitude at most `Bᵢ/Aᵢ`. If each absolute norm is at
+most `(Aᵢ/Bᵢ)^m`, the [dyadically scaled product](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicDyadicProduct.lean)
+therefore has absolute norm at most one.
+
+Positivity alone suffices for the choice of nonzero scales
+in the [packing identity](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicScaledFamily.lean). The same `cᵢ`
+restore the original norm with the factor `(∏ cᵢ)^m`.
+Applications must still provide the individual norm estimates
+to obtain the unit bound.
+
+#### Restore a packed product in the presence of a fixed element
+
+In a monic quotient of degree `m ≥ 1` with the usual length
+and singleton row conditions, let `G` be the identity list,
+`Z` the [packed dyadic product](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicDyadicProduct.lean) and `C` the
+product of its scales. For a fixed element `D` and any `u`,
+the [three-factor formula](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicNormValuation.lean) gives an
+[exact equality of rational codes](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicRestoredProduct.lean).
+Multiplying the norm of `D · G^u · Z` by `C^m` gives the norm
+of `D` times the norm of the original family product.
+
+The ratios defining the scales must have positive numerators
+and denominators. Either norm on the right can vanish.
+Replacing `C` by `K · C` multiplies the result by `K^m`
+for any rational `K`.
+
+#### Use the original scale product for scalar lifts
+
+The [scalar lift](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalScalarLift.lean) normalizes each multiplier
+while preserving its rational value. The [finite product
+law](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteProducts/FactorOperations/RationalProductLaws.lean) therefore gives the [same product
+code](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalScalarLiftProduct.lean) for the lifted factors and the input list.
+This includes the empty list and lists containing zeros.
+
+For the dyadic scales in the [restored norm](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicRestoredProduct.lean),
+the product of lift factors can now replace the original
+product directly. The [size and integrality estimates](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalScalarLiftFactors.lean)
+still require their respective bounds on the input list.
+
+#### Normalize a finite rational product one factor at a time
+
+Fix a natural exponent `e` and replace each rational `fᵢ`
+by `fᵢ (1/cᵢ)^e`. For positive `Aᵢ,Bᵢ`, suppose the absolute
+value of `fᵢ` is at most `(Aᵢ/Bᵢ)^e` and that of `1/cᵢ`
+is at most `Bᵢ/Aᵢ`. The [individual bounds](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteProducts/Estimates/RationalProductNormalization.lean)
+give absolute value at most one for each rescaled factor,
+hence also for their [finite product](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteProducts/Estimates/RationalProductBounds.lean).
+
+If every `cᵢ` is nonzero, the [correction law](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteProducts/FactorOperations/RationalProductCorrection.lean)
+gives two exact formulas for the product codes. Multiplying the
+rescaled product by `(∏ cᵢ)^e` recovers the original product.
+Conversely, multiply the original product by `(1/(∏ cᵢ))^e`
+to obtain the rescaled product. Both identities allow zero
+factors and require no size estimates.
+
+#### Preserve a rational bound with dyadic scales
+
+Take a fixed rational `R` of absolute value at most `U/V`
+with `V ≥ 1`. Suppose each rational factor `fᵢ` has absolute
+value at most `(Aᵢ/Bᵢ)^e` for positive `Aᵢ,Bᵢ` and a common
+natural exponent `e`. Round each ratio up to a dyadic
+rational `cᵢ`. The [reciprocal bounds](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalDyadicReciprocal.lean)
+give absolute value at most one for the [rescaled
+product](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteProducts/Estimates/RationalProductNormalization.lean). Thus the [normalized
+value](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalDyadicNormalization.lean) `R ∏ (fᵢ (1/cᵢ)^e)` retains the bound
+`U/V`. The factors may be rational norms from different fields.
+
+For any `R` and positive ratios, multiplying the normalized
+value by `(∏ cᵢ)^e` gives the code of `R ∏ fᵢ`. This recovery
+uses the same exponent and scales and requires no size estimates.
+
+#### Transfer a local bound through a rational product identity
+
+Take an identity of rational codes `X C^e = Y`, as in
+[dyadic recovery](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalDyadicNormalization.lean). If `Y` is nonzero then
+so is `X`. For a prime `p`, write `v` for its valuation.
+For nonzero `C,K` the [restored valuation](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/RationalRestoredValuation.lean)
+satisfies
+
+    v(X^P) + eP v(K C) = v(Y^P) + eP v(K).
+
+If `v(K)` and `v(g)` are nonnegative, any lower bound on
+`v(Y^P)` also holds for `v(X^P) + eP (u v(g) + v(K C))`
+for every natural `u`. The original lower bound on `v(Y^P)`
+is an input to this transfer.
+
+#### Evaluate repeated paired orders as one natural power
+
+For a natural `H`, multiply its rational code `j` times
+and raise the result to the power `v`. This gives the code
+of `H^(jv)`. The [order multiplier](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/RationalOrderMultipliers.lean)
+uses `H = ((q₁−1)(q₂−1))^4`, with truncated subtraction
+as in the [paired order](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/PairedOrders.lean).
+
+The result is integral and has nonnegative valuation at
+every prime. The bounds `q₁,q₂ ≥ 2` make this multiplier
+nonzero, so it can serve as the extra factor `K` in the
+[valuation transfer](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/RationalRestoredValuation.lean).
+
+#### Round the sum of dyadic errors once per prime
+
+Combine a valuation row with a [dyadic allowance](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeDyadic.lean).
+For a prime `p` the [pooled row](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimePooledFees.lean) has value
+`hZA νₚ(G) + floor(hC/2^p)`. To cover a signed integer
+`a` it suffices to show `2^p (a − hZA νₚ(G)) ≤ hC` by the
+[signed quotient rule](Lean/IPRADerivations/Foundations/SignedFloorQuotient.lean). This rounds the total
+allowance once at each prime.
+
+For logarithm weights `column M L`, `F = L!` and
+`1 ≤ G ≤ 2^J`, the weighted sum is at most
+`hF(2ZAJ + 2C)`, independently of the prime cutoff and `M`.
+More generally a [balanced comparison](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeBalancedRows.lean) with
+real cost `a` can add a finite row of total at most `cFq`
+if the new real cost `b` satisfies `b + Kq ≤ a`. The other
+row, its multiplicity and the comparison price stay fixed.
+
+#### Use a single rational product for the height and local tests
+
+Take a rational contribution `R` from the selected columns
+and rational lift factors `fᵢ` with a common exponent `e`.
+The [dyadic lift prices](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantDyadicFees.lean) supply positive
+ratios. Write `C` for the [product of the scalar lift
+factors](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalScalarLiftProduct.lean). The [normalized value](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalDyadicNormalization.lean)
+`X` satisfies the [code identity](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDyadicNormProduct.lean)
+`X C^e = Y` for `Y = R ∏ fᵢ`. Nonzero `Y` gives nonzero `X`.
+
+For `q₁,q₂ ≥ 2`, write `H` for the product of `j` copies
+of the [paired order](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/RationalOrderMultipliers.lean). The two multipliers
+are `g = H²` and `z = H^v C`. At a prime `p`, a lower bound
+on `νₚ(Y^P)` then [transfers](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/RationalRestoredValuation.lean) to
+`νₚ(X^P) + eP (u νₚ(g) + νₚ(z))`.
+
+For positive clearing `D`, bounds on the individual factors
+and the selected column estimate for `R` give the chart
+logarithm bound for `X`. The factors can be computed separately.
+Applications must supply the prices, common exponent, nonzero
+raw product, size estimates and local lower bounds.
+
+#### Repeat a signed row after rounding the pooled allowance
+
+For a signed row `R`, take `m ≥ 1` and set
+`Eₚ = hZA νₚ(G) + floor(hC/2^p)`. The [local
+test](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimePooledThreshold.lean) uses the inequality
+
+    2^p (X − Y − m Rₚ − hZA νₚ(G)) ≤ hC.
+
+The [pooled floor](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimePooledFees.lean) first gives
+`X − Y ≤ m Rₚ + Eₚ`. Since `Eₚ ≥ 0`, repeating the
+combined row gives `X − Y ≤ m (Rₚ + Eₚ)` even if `Rₚ`
+is negative. Write `Bₚ` for the [dyadic fee](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeDyadicFactors.lean)
+summed over `j` terms. It is nonnegative, so the
+[square row](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeSquareRatios.lean) and volume row give
+
+    X − u (2 Bₚ) − (m (Rₚ + Eₚ) + v Bₚ) ≤ Y.
+
+The initial local inequality remains a hypothesis.
 
 #### A prime product for the selected progression
 
