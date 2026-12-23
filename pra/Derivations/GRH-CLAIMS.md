@@ -3495,6 +3495,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullCofinalMarkedThreshold`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalMarkedThreshold.lean) | For a bounded filling with exact counts at the principal cutoff, `cofinal_marked_thresholds` gives the full threshold on the unmarked stage or on a marked stage at a short hit. The inert branch also has the bound with credit for the auxiliary columns. |
 | [`GRH/Completion/TerminalNullCofinalPrimeCases`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalPrimeCases.lean) | For an active prime at the principal cutoff, `fixed_prime_cases` gives the twist case, the ordinary rate or a short odd hit. The alternatives are independent of the lift and the filling. |
 | [`GRH/Completion/TerminalNullCofinalFixedStage`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalFixedStage.lean) | For each lift with a bounded filling and exact counts, `fixed_stage` pays the full threshold on the unmarked row at the twist and ordinary rates, and on the marked row at the fixed short hit. Both inert cases retain the auxiliary bound with credit. |
+| [`GRH/Completion/TerminalNullCofinalRowReading`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalRowReading.lean) | Given a fitting word, a bounded filling with exact counts, the theta coefficient comparison and the factor identity, `factor_floor` gives the common threshold for a main factor or the threshold less the collision credit for an auxiliary factor. |
+| [`GRH/Completion/TerminalNullCofinalLiftProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalLiftProduct.lean) | In a generated model, `choose` selects the main case once per active prime. Given a product representation with a p-integral base coefficient and the required factor readings, `weighted` accounts for all lifts, including the extra prime power on auxiliary summands. |
+| [`GRH/Completion/TerminalNullCofinalLiftExpansion`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalLiftExpansion.lean) | Given a normalized finite sum of such products, `expansion_integral` proves integrality of a well-formed entry. Theorem `matrix_expansion` reduces the lift expansion to those representations for selected columns and integrality of the other columns. |
 | [`GRH/Completion/TerminalNullPrimeStageMarkedFloor`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageMarkedFloor.lean) | The identity `orbit_correction` factors the correction into a diagonal ratio and the product over orbit addresses. In a generated model, `marked_floor` gives the valuation bound for a nonzero corrected entry of a fitting word under the theta comparison. |
 | [`Foundations/LeastExponent`](Lean/IPRADerivations/Foundations/LeastExponent.lean) | `least_exponent_found` computes the least covering exponent for a base at least two. `digit_count_cover` applies it to the successor to count digits, assigning zero digits to zero. |
 | [`Foundations/WeightedExponent`](Lean/IPRADerivations/Foundations/WeightedExponent.lean) | `weighted_exponent` bounds a weighted multiple of the least exponent by using the cube bound for small bases and a separate multiplicity bound for large bases. |
@@ -13553,6 +13556,41 @@ coefficient `c p^J` with `J ≥ Lw`. More generally, a nonzero rational `c` may 
 provided `vₚ(c) ≥ Lw−J`. For the [collision credit](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalPrimeProductCollision.lean)
 `w = ⌊2U/p⌋`, the single exponent `J = ⌈2LU/p⌉` suffices when `c`
 is p-integral. Zero coefficients or factors are allowed throughout.
+
+#### From a supplied sum of lift products to an integral entry
+
+In a generated model, fix an active prime `p`, the number of lifts
+`L` and their common threshold `k`. [Choose the main case](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalLiftProduct.lean)
+once for the prime, before specifying any entries. It is ramified,
+ordinary or marked. Each [factor reading](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalRowReading.lean) uses a
+fitting word, a bounded filling with exact counts and a comparison
+of theta coefficients. In the marked case the factor includes the
+orbit correction at the fixed short hit.
+
+For a well-formed entry `y`, [the integrality criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalLiftExpansion.lean)
+takes a representation
+
+`y = p^(−Lk) Σ_{l<N} c_l ∏_{j<L} y_{l,j}`.
+
+For a main summand, `c_l` is p-integral and each nonzero factor
+has valuation at least `k`. At an inert prime the sum may also
+contain auxiliary summands. Write `U = φ(conductor) · near · base`.
+Their unmarked factors have the lower bound `k − ⌊2U/p⌋` when
+nonzero, and their coefficient is a p-integral scalar times
+`p^⌈2LU/p⌉`. This restores the bound `Lk` on each nonzero product
+including its coefficient.
+
+**Remaining obligations for the actual lift expansion.** For each
+applicable main case and each selected entry of `(D J) V`, construct
+the finite sum and prove its equality to the entry after scaling.
+Identify each summand with the stated product. Prove integrality of
+the base coefficient and account for the extra prime power on every
+auxiliary summand. Realize each factor as the specified row entry
+with its required correction. Prove the theta
+coefficient comparisons, including integrality after clearing and
+the coordinate equalities at positive degree. The complementary
+columns still require their own integrality proofs, independently
+of the auxiliary summands in selected columns.
 
 #### Charging the carry at the common threshold
 

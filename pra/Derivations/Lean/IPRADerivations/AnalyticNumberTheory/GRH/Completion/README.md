@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,815 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,818 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -706,6 +706,13 @@ For a product of lifts, [classify the prime](TerminalNullCofinalPrimeCases.lean)
 before choosing the filling. [Apply the resulting threshold](TerminalNullCofinalFixedStage.lean)
 at each lift with its own bounded filling and exact counts. In the short
 case the hit index stays fixed.
+
+Given a [reading of each row factor](TerminalNullCofinalRowReading.lean),
+[combine all lifts](TerminalNullCofinalLiftProduct.lean) with one main
+choice per prime. The [matrix criterion](TerminalNullCofinalLiftExpansion.lean)
+still requires the actual finite sum identities for selected entries,
+the coefficient and factor comparisons, and integrality on the other
+columns.
 
 At a short hit, [check the two additional size bounds](TerminalNullCofinalMarkedRoom.lean)
 and [charge the supported rows](TerminalNullPrimeStageMarkedThreshold.lean).
