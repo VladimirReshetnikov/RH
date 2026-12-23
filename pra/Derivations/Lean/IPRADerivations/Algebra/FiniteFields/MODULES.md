@@ -57,6 +57,7 @@ Back to the [proof guide](README.md).
 | [`PackedImageAction`](Words/PackedImageAction.lean) | For `q = p^f = z²`, `z = p^b`, `h = T+1`, `μ ≥ b(Ti+i²)` and `M ≥ 1`, `image_action` evaluates the packed row as the common iterate scaled by the weighted source count and `p^μ`. For `i ≤ r ≤ T` and `2b ≤ B`, `image_action_box` uses `μ = B r T`. |
 | [`FieldHankel`](Words/FieldHankel.lean) | For a valid field presentation, `fieldHankel_basis` and `fieldHankel_symmetric` give an invertible symmetric matrix `K`, including in degree one. For every field element, `fieldHankel_scalar` gives `K M(x)ᵀ = M(x) K`. |
 | [`FieldRectangleTranspose`](Words/FieldRectangleTranspose.lean) | Let `Y` and `Z` expand a field matrix `A` of shape `r × s` and its field transpose. For diagonal copies of the pairing, `fieldRectangle_transpose` gives `Yᵀ K_r = K_s Z`, and `fieldRectangle_transpose_kernel` gives `Yᵀ(K_r X) = 0 ↔ ZX = 0`. |
+| [`OppositeOrderAction`](Words/OppositeOrderAction.lean) | For prime `p` and even order `f` of `−p` modulo `D`, `opposite_root` constructs a root of order `D` in the first field presentation of degree `f`. Under the dyadic condition, `image_action_dyadic` specializes the triangular row through `i ≤ r < h` at every precision `p^K`. |
 
 ## Orbits
 

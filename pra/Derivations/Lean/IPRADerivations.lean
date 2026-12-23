@@ -2546,6 +2546,7 @@ import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.EvenPowerSupportCo
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.EvenPowerSupportChoice
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.EvenPowerSupportOpposite
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.EvenPowerSupportOrbit
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.OppositeOrderSquare
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MarkedOrbitChoice
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MarkedOrbitFibers
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MarkedOrbitScales
@@ -16362,6 +16363,7 @@ import IPRADerivations.Algebra.FiniteFields.Words.FieldImageAction
 import IPRADerivations.Algebra.FiniteFields.Words.PackedImageAction
 import IPRADerivations.Algebra.FiniteFields.Words.FieldHankel
 import IPRADerivations.Algebra.FiniteFields.Words.FieldRectangleTranspose
+import IPRADerivations.Algebra.FiniteFields.Words.OppositeOrderAction
 import IPRADerivations.Algebra.FiniteFields.Words.CompanionBasis
 import IPRADerivations.Algebra.FiniteFields.Words.PrimaryWeight
 import IPRADerivations.Algebra.FiniteFields.Words.CompanionRelation

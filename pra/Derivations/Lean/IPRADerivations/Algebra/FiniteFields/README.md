@@ -52,6 +52,11 @@ pairing in each coordinate](Words/FieldRectangleTranspose.lean)
 to obtain `Yᵀ K_r = K_s Z` and the corresponding equivalence of
 kernel tests.
 
+For a prime `p` coprime to `D`, [choose the field by the order
+of `−p`](Words/OppositeOrderAction.lean). If a power of two divides
+`D` but does not divide `p+1`, this gives a square field size, an element of
+order `D` and a packed action at any precision `p^K`.
+
 See the [module catalog](MODULES.md) for individual theorems.
 
 ## Quadratic fields

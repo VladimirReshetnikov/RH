@@ -3531,6 +3531,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Algebra/FiniteFields/Words/FieldHankel`](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldHankel.lean) | For a valid field presentation, `fieldHankel_basis` and `fieldHankel_symmetric` give an invertible symmetric matrix `K`, including in degree one. For every field element, `fieldHankel_scalar` gives `K M(x)ᵀ = M(x) K`. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSquareBlockActions`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSquareBlockActions.lean) | For blocks of positive size, `ext_squareBlocks` proves equality block by block. Theorems `squareBlock_transpose`, `squareBlock_copies_mul` and `squareBlock_mul_copies` compute the blocks of transposes and products with diagonal copies. |
 | [`Algebra/FiniteFields/Words/FieldRectangleTranspose`](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldRectangleTranspose.lean) | Let `Y` and `Z` expand a field matrix `A` of shape `r × s` and its field transpose. For diagonal copies of the pairing, `fieldRectangle_transpose` gives `Yᵀ K_r = K_s Z`, and `fieldRectangle_transpose_kernel` gives `Yᵀ(K_r X) = 0 ↔ ZX = 0`. |
+| [`AnalyticNumberTheory/ModularArithmetic/OppositeOrderSquare`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/OppositeOrderSquare.lean) | If `p` is a unit modulo `D ≥ 1` and a power of two divides `D` but does not divide `p+1`, `dyadic_even` gives even order `f` for `−p`. Then `square_norm` gives `p^f = (p^(f/2))²` and `f ≤ φ(D)`. For positive `p`, `dvd_norm_sub_one` gives `D ∣ p^f−1`. |
+| [`Algebra/FiniteFields/Words/OppositeOrderAction`](Lean/IPRADerivations/Algebra/FiniteFields/Words/OppositeOrderAction.lean) | For prime `p` and even order `f` of `−p` modulo `D`, `opposite_root` constructs a root of order `D` in the first field presentation of degree `f`. Under the dyadic condition, `image_action_dyadic` specializes the triangular row through `i ≤ r < h` at every precision `p^K`. |
 | [`GRH/Completion/TerminalNullChoicePrices`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoicePrices.lean) | Encode one pairing and h coordinate tests as a price list and compute its weight. |
 | [`GRH/Completion/TerminalNullChoiceTotal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceTotal.lean) | Show the scaled price blocks total the required deduction, including the unramified price case. |
 | [`GRH/Completion/TerminalNullChoiceCover`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceCover.lean) | Force a strict pairing or coordinate test on any underpaid edge once exempt edges have their ordinary charge. |
@@ -12864,6 +12866,24 @@ matrix `A` of shape `r × s` and of `Aᵀ`. At position `(j,i)`, the
 respectively. Write `K_t` for `t` diagonal copies of `K`. Thus
 [`Yᵀ K_r = K_s Z`](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldRectangleTranspose.lean), so `Yᵀ(K_r X) = 0` if and
 only if `ZX = 0`, for any number of columns of `X`.
+
+#### Image transfer at the order of −p
+
+Suppose `D ≥ 1`, `gcd(p,D) = 1` and a power of two divides `D`
+but does not divide `p+1`. For each odd exponent `e`, the same
+power of two fails to divide `p^e+1`. Hence the order `f` of `−p`
+modulo `D` [is even](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/OppositeOrderSquare.lean). Write `b = f/2`.
+Then `2b ≤ φ(D)` and `p^f = (p^b)²`. For positive `p`,
+we get `D ∣ p^f−1`.
+
+For prime `p`, the [first monic irreducible of degree `f`](Lean/IPRADerivations/Algebra/FiniteFields/Words/OppositeOrderAction.lean)
+gives a field containing an explicit element of order `D`. With
+`z = p^b`, `i ≤ r < h` and `μ = φ(D) r (h−1)`, the packed triangular
+row at every modulus `p^K` gives the `i`-fold scalar action multiplied
+by `p^μ z^((n+h)i)` times the number of dimension-`i` images in
+the source kernel.
+Identifying this field and scalar with the residue field and
+character at a specified place remains a separate obligation.
 
 #### One coordinate at one precision
 
