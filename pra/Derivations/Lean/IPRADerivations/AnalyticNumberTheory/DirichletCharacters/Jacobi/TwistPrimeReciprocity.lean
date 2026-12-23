@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Jacobi.JacobiNumeratorProduct
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.TwistPrimeResidues
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Jacobi.TwistPrimeResidues
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.CoprimePairs
 import IPRADerivations.DiophantineNumberTheory.ReciprocityClasses
 import IPRADerivations.Core.LogicTactics

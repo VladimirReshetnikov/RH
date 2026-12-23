@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.TwistPrimeReciprocity
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Jacobi.TwistPrimeReciprocity
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.PhiLower
 import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.Smooth
 import IPRADerivations.Foundations.StrongInduction

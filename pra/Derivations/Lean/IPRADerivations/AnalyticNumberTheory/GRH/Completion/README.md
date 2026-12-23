@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,785 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,786 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -667,6 +667,11 @@ give zero positive collisions when a power of two divides the conductor
 but misses `p+1`. At the [ramified prime](TerminalNullRamifiedCollision.lean)
 the residue seven modulo sixteen suffices if `16 ∣ q`.
 See [the full conditions](../../../../../GRH-CLAIMS.md#odd-powers-and-the-two-halves-of-a-period).
+
+For a ready source with `18480 ∣ q ∣ 2(d+1)`, [exclude the conductor
+primes and choose the stage](TerminalNullPrimeStageGuards.lean).
+Keep the candidate residue `9239` modulo `18480` to obtain ramified
+coverage at rate zero. See [the common threshold](../../../../../GRH-CLAIMS.md#supported-row-codes-and-the-common-threshold).
 
 ## A common threshold for the lifts
 

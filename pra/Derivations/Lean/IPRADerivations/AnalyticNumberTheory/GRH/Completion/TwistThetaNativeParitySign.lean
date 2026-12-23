@@ -5,7 +5,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RetainedCharac
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaClassReflection
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaGaussQuadraticFrequency
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaRetainedPrimitiveData
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.TwistPrimeResidues
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Jacobi.TwistPrimeResidues
 
 /-! The finite native twist at minus one converges to the sign of the
 original theta parity bit. The same raw exponent digit determines the
@@ -33,7 +33,6 @@ open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalHorner (qmul)
 open GaussianRationalMatrixFiniteSums (minusOne subst_minusOne negative_as_minusOne)
 open GaussianRationalMetric (distanceBounded qnegative_canonical)
-open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalRoundedPower (multiply_distance_bound)
 open GaussianRationalSyntheticDivision (qone qmul_congr qone_canonical)
 open GaussianReciprocalHorner (qmul_one_right)

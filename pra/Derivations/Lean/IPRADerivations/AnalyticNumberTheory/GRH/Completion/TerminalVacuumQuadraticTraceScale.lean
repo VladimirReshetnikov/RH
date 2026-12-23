@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalCoprimeDenominators
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.TwistPrimeResidues
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.Jacobi.TwistPrimeResidues
 
 /-! The trace pairing of the integral quadratic basis `1, β` has
 matrix `[[2,1],[1,−h]]` and determinant `−d`, where `h=(d−1)/2`.

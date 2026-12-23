@@ -1,6 +1,6 @@
 # `AnalyticNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 553 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 557 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -8,6 +8,9 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`AnalyticNumberTheory/ArithmeticFunctions/Factorization/FactorTraceSplit`](ArithmeticFunctions/Factorization/FactorTraceSplit.lean) | Arithmetic functions | Track the processed and remaining factors along a least-prime trace. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Mobius/CoprimePrefix`](ArithmeticFunctions/Mobius/CoprimePrefix.lean) | Arithmetic functions | Expand a coprimality mask on a finite signed sum by Möbius inversion. |
 | [`AnalyticNumberTheory/DirichletCharacters/Jacobi/JacobiCharacter`](DirichletCharacters/Jacobi/JacobiCharacter.lean) | Quadratic characters | Compute Jacobi symbols from the parity of a sum weighted by prime valuations. |
+| [`AnalyticNumberTheory/DirichletCharacters/Jacobi/TwistPrimeResidues`](DirichletCharacters/Jacobi/TwistPrimeResidues.lean) | Quadratic characters | For a prime `d ≡ 7 mod 8`, `half_odd_at_class` gives the parity of ⌊d/2⌋ and `two_parts_at_class` gives the two sign parts of the Jacobi symbol at two as 1 and 0. |
+| [`AnalyticNumberTheory/DirichletCharacters/Jacobi/TwistPrimeReciprocity`](DirichletCharacters/Jacobi/TwistPrimeReciprocity.lean) | Quadratic characters | For an odd prime p and a prime `d ≡ 7 mod 8`, `reflected_at_prime` identifies the two sign parts of (p/d) with those of (−d/p). Both parts vanish when p = d. |
+| [`AnalyticNumberTheory/DirichletCharacters/Jacobi/JacobiSplitTwist`](DirichletCharacters/Jacobi/JacobiSplitTwist.lean) | Quadratic characters | For a prime `d ≡ 7 mod 8`, `split_of_dvd_twice` gives positive quadratic character modulo `d` at every prime dividing `2(d+1)`. Theorem `nonsplit_prime_cases` separates the twist prime from primes with negative character. |
 | [`AnalyticNumberTheory/DirichletCharacters/Jacobi/JacobiCorrelationComposition`](DirichletCharacters/Jacobi/JacobiCorrelationComposition.lean) | Quadratic characters | Factor the complete correlation of two Jacobi shifts at coprime moduli. |
 | [`AnalyticNumberTheory/DirichletCharacters/Jacobi/JacobiCrtCorrelation`](DirichletCharacters/Jacobi/JacobiCrtCorrelation.lean) | Quadratic characters | Combine complete quadratic correlations at coprime moduli. |
 | [`AnalyticNumberTheory/DirichletCharacters/Jacobi/JacobiCrtKernel`](DirichletCharacters/Jacobi/JacobiCrtKernel.lean) | Quadratic characters | Factor the signs of a Jacobi kernel in Chinese remainder coordinates. |
@@ -47,6 +50,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`AnalyticNumberTheory/ModularArithmetic/FactorialSteps`](ModularArithmetic/FactorialSteps.lean) | Arithmetic infrastructure | For a prime divisor p of m the shift m/p survives multiplication by (p−1)! modulo m. Compute the induced shift of the factorial divisibility test. |
 | [`AnalyticNumberTheory/ModularArithmetic/ReducedResidueSum`](ModularArithmetic/ReducedResidueSum.lean) | Arithmetic infrastructure | `label_bit` proves that each reduced residue label is a unit. `sum_labels` restricts a sum modulo `Q` to the `φ(Q)` labels if the summand vanishes on nonunits. |
 | [`AnalyticNumberTheory/ModularArithmetic/ResidueMasks`](ModularArithmetic/ResidueMasks.lean) | Residue classes | `unitMask` tests coprimality and `classOneMask` compares a residue with the residue of one. `unitRows` asserts that every member of this class is a unit for a second modulus. |
+| [`AnalyticNumberTheory/ModularArithmetic/UnitRowsCoprime`](ModularArithmetic/UnitRowsCoprime.lean) | Residue classes | For positive q, suppose every integer congruent to one modulo q is coprime to D. Then `lift_coprime` lifts every unit modulo q to a unit modulo D, and `prime_divisor` shows that every prime dividing D divides q. |
 | [`AnalyticNumberTheory/ModularArithmetic/ClassOneCount`](ModularArithmetic/ClassOneCount.lean) | Residue classes | For `q ≥ 2` and `D = cq`, `class_count_le` bounds the number of units in class one by `c`. `count` gives equality if each representative is a unit, which `unit_of_power` guarantees when `D ∣ q^k`. |
 | [`AnalyticNumberTheory/ModularArithmetic/ClassOneMarks`](ModularArithmetic/ClassOneMarks.lean) | Residue classes | Partition units in class one by the nonzero entries of a table. `marked_mono` compares marked counts when one table covers the marks of another on this class. |
 | [`AnalyticNumberTheory/ModularArithmetic/OddPowerPeriod`](ModularArithmetic/OddPowerPeriod.lean) | Residue classes | For odd `p` with `U ∣ p+1`, `odd_power` reduces each odd power to `p` modulo `2U`. If `2U ∤ p+1`, then `exact_divisor` gives `2U ∤ p^e+1` at each odd exponent `e`. |
