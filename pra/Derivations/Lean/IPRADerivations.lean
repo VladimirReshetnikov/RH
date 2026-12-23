@@ -128,6 +128,7 @@ import IPRADerivations.Combinatorics.Behrend.BehrendSignedPlaceRatio
 import IPRADerivations.Combinatorics.Behrend.WeightedDigitSphere
 import IPRADerivations.Combinatorics.BinomialSigned
 import IPRADerivations.Combinatorics.FrameMoments.FrameProducts
+import IPRADerivations.Combinatorics.FrameMoments.GaussianFrames
 import IPRADerivations.Combinatorics.FrameMoments.ScaledFrames
 import IPRADerivations.Combinatorics.FrameMoments.AlternatingTerms
 import IPRADerivations.Combinatorics.FrameMoments.AlternatingSums
@@ -21305,6 +21306,7 @@ import IPRADerivations.Foundations.FilteredPreimage
 import IPRADerivations.Foundations.FilteredRetraction
 import IPRADerivations.Foundations.FilteredParameters
 import IPRADerivations.Foundations.PowerStaircase
+import IPRADerivations.Foundations.PowerStaircaseExponent
 import IPRADerivations.Foundations.PowerStaircaseShift
 import IPRADerivations.Foundations.LabelRange
 import IPRADerivations.Combinatorics.WeightedTests.SpreadFrameRadii
@@ -24182,6 +24184,11 @@ import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.NormFi
 import IPRADerivations.Algebra.FiniteAlgebra.CyclicConvolution
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.RationalProjector
 import IPRADerivations.Combinatorics.GaussianBinomial
+import IPRADerivations.Combinatorics.GaussianBinomialSymmetry
+import IPRADerivations.Combinatorics.GaussianBinomialTransferRows
+import IPRADerivations.Combinatorics.GaussianBinomialTransfer
+import IPRADerivations.Combinatorics.GaussianBinomialScaling
+import IPRADerivations.Combinatorics.GaussianBinomialTable
 import IPRADerivations.Algebra.PolynomialWords.QuotientUnits
 import IPRADerivations.Algebra.PolynomialWords.ChineseRemainder
 import IPRADerivations.Algebra.PolynomialWords.SquarefreeUnits

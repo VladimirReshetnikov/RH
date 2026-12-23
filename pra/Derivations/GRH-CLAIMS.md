@@ -3493,6 +3493,13 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MarkedOrbitChoice`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MarkedOrbitChoice.lean) | `chosen_shift` preserves the choice along the action of `−p`. If the orbit visits a marked site in class one, `choose_in_class` gives both properties at the chosen site. |
 | [`AnalyticNumberTheory/ModularArithmetic/MarkedOrbitFibers`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MarkedOrbitFibers.lean) | Count marked sites in class one by their chosen representative. `occupied` and `positive_at` characterize positive multiplicity by eligibility and a fixed point of the choice. |
 | [`AnalyticNumberTheory/ModularArithmetic/MarkedOrbitScales`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MarkedOrbitScales.lean) | `scale_product` collects the prime powers from all representative addresses. `marked_eq` preserves the marked count in class one when the search length is positive and every row code is nonzero. |
+| [`Foundations/PowerStaircaseExponent`](Lean/IPRADerivations/Foundations/PowerStaircaseExponent.lean) | `staircase_eq_pw_tri` evaluates the product of powers with exponents below `i`. For `q = (p^b)²`, `square_radix` gives the exponent `2b binom(i,2)` in base `p`. |
+| [`Combinatorics/FrameMoments/GaussianFrames`](Lean/IPRADerivations/Combinatorics/FrameMoments/GaussianFrames.lean) | For `q ≥ 2`, `frames_qBinom` factors the ordered frame count into the number of bases and a Gaussian coefficient. `count_of_frame_map` recovers the image count from uniform fiber sizes. |
+| [`Combinatorics/GaussianBinomialSymmetry`](Lean/IPRADerivations/Combinatorics/GaussianBinomialSymmetry.lean) | `qBinom_opposite` puts the power of `q` on the higher column in Pascal’s rule. `multichoose_step` gives the recurrence for multisets, including width zero. |
+| [`Combinatorics/GaussianBinomialTransferRows`](Lean/IPRADerivations/Combinatorics/GaussianBinomialTransferRows.lean) | `transfer_row_step` relates the signed Gaussian convolution at widths `t` and `t+1`. The two adjacent terms at the larger width have multipliers `1` and `q^t`. |
+| [`Combinatorics/GaussianBinomialTransfer`](Lean/IPRADerivations/Combinatorics/GaussianBinomialTransfer.lean) | For `q ≥ 2` and `t ≤ a`, `transfer_sum` evaluates the signed convolution at every index `i`, including the vanishing range `i > a−t`. |
+| [`Combinatorics/GaussianBinomialScaling`](Lean/IPRADerivations/Combinatorics/GaussianBinomialScaling.lean) | For `z = p^b`, `q = z²` and `h = T+1`, `row_power` gives the row exponent `b(Ti+i²)`. `common_power` raises the row factor to `p^μ` when this exponent is at most `μ`. |
+| [`Combinatorics/GaussianBinomialTable`](Lean/IPRADerivations/Combinatorics/GaussianBinomialTable.lean) | `integral_table` evaluates any signed sum whose terms apply the stated triangular row. The dimension drops by `h`, the weight parameter rises by `h` and the output has common factor `p^μ`. |
 | [`GRH/Completion/TerminalNullChoicePrices`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoicePrices.lean) | Encode one pairing and h coordinate tests as a price list and compute its weight. |
 | [`GRH/Completion/TerminalNullChoiceTotal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceTotal.lean) | Show the scaled price blocks total the required deduction, including the unramified price case. |
 | [`GRH/Completion/TerminalNullChoiceCover`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceCover.lean) | Force a strict pairing or coordinate test on any underpaid edge once exempt edges have their ordinary charge. |
@@ -12563,6 +12570,51 @@ Every address contributes `u` to the denominator exponent, even when
 `bₜ = 0`. This product uses only the unit condition and `D ≥ 1`
 besides primality. For `e ≥ 1` and positive row codes, restricting
 the marked rows to the even-power support preserves `M`.
+
+#### An integral table for Gaussian binomial coefficients
+
+Fix `q ≥ 2` and write `G(a,i) = [a choose i]_q`, with value zero
+for `i > a`. The [frame count](Lean/IPRADerivations/Combinatorics/FrameMoments/GaussianFrames.lean) satisfies
+`frames(q,a,i) = frames(q,i,i) G(a,i)`. Hence a bounded map from
+the frames with exactly `frames(q,i,i)` inputs over each object gives
+`G(a,i)` objects by cancellation in the natural numbers.
+
+Put `τ(i) = binom(i,2)` and `P(i) = q^τ(i)`, the [product of powers](Lean/IPRADerivations/Foundations/PowerStaircaseExponent.lean)
+with exponents below `i`. Define `C(t,k) = G(t + pred(k),k)`.
+In particular `C(t,0) = 1` and `C(0,k+1) = 0`. The two
+[Pascal recurrences](Lean/IPRADerivations/Combinatorics/GaussianBinomialSymmetry.lean) give
+
+```
+G(a+1,i+1) = q^(i+1) G(a,i+1) + G(a,i)
+C(t+1,k+1) = C(t,k+1) + q^t C(t+1,k).
+```
+
+For fixed `a`, form the [signed sum](Lean/IPRADerivations/Combinatorics/GaussianBinomialTransferRows.lean)
+
+```
+R(t,i) = Σ_{j≤i} (−1)^(i−j) C(t,i−j) P(j) G(a,j).
+```
+
+It satisfies `R(t,i+1) = R(t+1,i+1) + q^t R(t+1,i)`. For `t ≤ a`,
+[bounded induction](Lean/IPRADerivations/Combinatorics/GaussianBinomialTransfer.lean) on `t` and forward substitution
+in `i` give `R(t,i) = q^(ti) P(i) G(a−t,i)`.
+
+Take `z = p^b`, `q = z²`, `h = T+1 ≤ a` and `μ ≥ b(Ti+i²)`.
+The [row factor](Lean/IPRADerivations/Combinatorics/GaussianBinomialScaling.lean) is `z^(hi) P(i) = p^[b(Ti+i²)]`.
+One choice covering all `i ≤ r ≤ T` is `μ = B r T` with `2b ≤ B`.
+For `j ≤ i`, the [integral table](Lean/IPRADerivations/Combinatorics/GaussianBinomialTable.lean) acts on the weighted
+counts as follows.
+
+```
+W(N,a,j) = z^(Nj) G(a,j)
+E(i,j) = μ − b(Ti+i²) + bN(i−j) + 2b τ(j)
+A(i,j) = (−1)^(i−j) C(h,i−j) p^E(i,j)
+Σ_{j≤i} A(i,j) W(N,a,j) = p^μ W(N+h,a−h,i).
+```
+
+The hypothesis `appliesRow` identifies the summands of the coded sum
+with these products. An application to a local operator still needs
+its actual counts and the action of its character factors.
 
 #### One coordinate at one precision
 
