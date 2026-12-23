@@ -3551,6 +3551,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/UnitOrbitAddresses`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/UnitOrbitAddresses.lean) | `rep_power` preserves the chosen site under every power of a modular unit. `assign_fixed` gives an invariant table by reading data at the chosen sites. |
 | [`AnalyticNumberTheory/ModularArithmetic/UnitOrbitChoice`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/UnitOrbitChoice.lean) | `least_on_orbit` accepts a witness of priority zero at any exponent and gives the least such site index. `idempotent` shows that selecting again returns the same site. |
 | [`AnalyticNumberTheory/ModularArithmetic/UnitOrbitPeriod`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/UnitOrbitPeriod.lean) | For a unit `a` modulo `D ≥ 1`, `site_eq_self_iff` characterizes returns by divisibility by the order of `a`. `site_injective` separates the visits within one period. |
+| [`Foundations/BoundedSections`](Lean/IPRADerivations/Foundations/BoundedSections.lean) | The predicate `sectionInto` combines a range bound with a left inverse on a bounded interval. Given such a proof in each direction, `size_of_sections` identifies the interval sizes. |
+| [`AnalyticNumberTheory/ModularArithmetic/UnitOrbitEnumeration`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/UnitOrbitEnumeration.lean) | For a unit a modulo D ≥ 1 and any representative cost, `recover` and `locate` give inverse coordinates between unit sites and pairs consisting of a cycle number and an offset below ord_D(a). |
+| [`AnalyticNumberTheory/ModularArithmetic/UnitOrbitCount`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/UnitOrbitCount.lean) | For each cost term and parameter, `count_cycles` gives ord_D(a) times the number of cycles equal to φ(D). Theorem `cycle_count_eq_quo` computes the cycle count as the quotient. |
 | [`AnalyticNumberTheory/ModularArithmetic/OppositeRelativeOrder`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/OppositeRelativeOrder.lean) | For `q ∣ D` let `o` and `O` be the orders of `−p` modulo `q` and `D`. `relative_period` gives order `O/o` for `(−p)^o` modulo `D`. An odd exponent with `p^e ≡ −1 mod q` makes `o` odd. |
 | [`AnalyticNumberTheory/ModularArithmetic/EvenPowerSupportOrbit`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/EvenPowerSupportOrbit.lean) | If `q` and twice the dyadic width divide `D`, `marked_witness` uses the even power from the support search to reach a marked site in class one from any supported marked site. |
 | [`AnalyticNumberTheory/ModularArithmetic/MarkedOrbitChoice`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MarkedOrbitChoice.lean) | `chosen_shift` preserves the choice along the action of `−p`. If the orbit visits a marked site in class one, `choose_in_class` gives both properties at the chosen site. |
@@ -3612,6 +3615,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSquareBlockActions`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSquareBlockActions.lean) | For blocks of positive size, `ext_squareBlocks` proves equality block by block. Theorems `squareBlock_transpose`, `squareBlock_copies_mul` and `squareBlock_mul_copies` compute the blocks of transposes and products with diagonal copies. |
 | [`Algebra/FiniteFields/Words/FieldRectangleTranspose`](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldRectangleTranspose.lean) | Let `Y` and `Z` expand a field matrix `A` of shape `r × s` and its field transpose. For diagonal copies of the pairing, `fieldRectangle_transpose` gives `Yᵀ K_r = K_s Z`, and `fieldRectangle_transpose_kernel` gives `Yᵀ(K_r X) = 0 ↔ ZX = 0`. |
 | [`AnalyticNumberTheory/ModularArithmetic/OppositeOrderSquare`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/OppositeOrderSquare.lean) | If `p` is a unit modulo `D ≥ 1` and a power of two divides `D` but does not divide `p+1`, `dyadic_even` gives even order `f` for `−p`. Then `square_norm` gives `p^f = (p^(f/2))²` and `f ≤ φ(D)`. For positive `p`, `dvd_norm_sub_one` gives `D ∣ p^f−1`. |
+| [`AnalyticNumberTheory/ModularArithmetic/OppositeOrderPairs`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/OppositeOrderPairs.lean) | Theorem `paired_site` identifies each step by p² with two steps by −p. For p coprime to D ≥ 1 and ord_D(−p) even, `paired_order` gives ord_D(−p) = 2 ord_D(p²) and `paired_dimension` gives ord_D(−p) times the number of p² cycles equal to 2φ(D). |
+| [`AnalyticNumberTheory/ModularArithmetic/UnitOrbitSigns`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/UnitOrbitSigns.lean) | For p coprime to D ≥ 1 and any representative cost, `even_label` and `odd_label` reach every unit label at both parities from leaders of p² cycles. No parity assumption on ord_D(−p) is needed for coverage. If that order is even, `last_step_lt` bounds the odd step strictly below it. |
 | [`Algebra/FiniteFields/Words/OppositeOrderAction`](Lean/IPRADerivations/Algebra/FiniteFields/Words/OppositeOrderAction.lean) | For prime `p` and even order `f` of `−p` modulo `D`, `opposite_root` constructs a root of order `D` in the first field presentation of degree `f`. Under the dyadic condition, `image_action_dyadic` specializes the triangular row through `i ≤ r < h` at every precision `p^K`. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKilledImageBasis`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKilledImageBasis.lean) | Suppose the basis change `V` satisfies `UV = VS` and `Y(VX) = 0 ↔ ZX = 0` for all bounded matrices of the chosen width. Then `killedCount_basis` equates the filtered image counts for `S` and `U`. |
 | [`Algebra/FiniteFields/Words/FieldTransposeIncidence`](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldTransposeIncidence.lean) | For any field matrix and dimension, `fieldRectangle_transpose_count` equates the number of invariant images killed by the expansion of the field transpose with the count for the transpose of the expansion. |
@@ -12875,6 +12880,51 @@ Hence [`least_zero`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic
 `rep(s) ≤ tᵢ`. The representative minimizes the site index among
 eligible sites. The exponent witnessing its position can depend on
 the starting site.
+
+#### Counting cycles for an arbitrary representative cost
+
+Take `D ≥ 1`, `gcd(a,D) = 1` and `Q = φ(D)`. The cost term `f(t,x)`
+and parameter `x` are arbitrary. The representative minimizes
+`t + Q f(t,x)`, so the site index breaks ties. No zero of `f`
+is required. [Enumerate the fixed points](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/UnitOrbitEnumeration.lean) of the
+representative map to get one leader per cycle. For any unit site,
+`recover` gives its cycle number `j` and offset `i < ord_D(a)`.
+Starting at leader `j` and advancing `i` times recovers the site.
+Conversely, `locate` recovers both coordinates from that site.
+
+The [serial number](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/UnitOrbitCount.lean) is `ord_D(a) j + i`. Encoding
+and decoding satisfy the range bound and inverse identity in each
+direction, so [the interval sizes agree](Lean/IPRADerivations/Foundations/BoundedSections.lean). Thus
+`ord_D(a) · cycleCount(f,D,a,x) = φ(D)`. The number of cycles is
+independent of the representative cost.
+
+For `gcd(p,D) = 1` take `a = p²`. A step by `p²` acts on labels
+like two steps by `−p`. If `d = ord_D(−p)` is even, the
+[order and dimension identities](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/OppositeOrderPairs.lean) give
+`d = 2 ord_D(p²)` and `d · cycleCount(f,D,p²,x) = 2φ(D)`.
+Here evenness is an explicit hypothesis. The
+[dyadic test](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/OppositeOrderSquare.lean) is one way to obtain it.
+
+#### Covering both signs of each unit label
+
+Let `D ≥ 1` and `gcd(p,D) = 1`. Use any representative cost term
+`f(t,x)` and parameter `x` for the [cycles of multiplication by
+p²](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/UnitOrbitEnumeration.lean). Start each leader with positive sign.
+A step multiplies the label by `p` and reverses the sign. The
+[two label formulas](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/UnitOrbitSigns.lean) cover every site `s < φ(D)`
+without a parity hypothesis on `ord_D(−p)`.
+
+* For the positive copy, use the leader `t` and offset `i` of `s`.
+  Then `label(t) p^(2i) ≡ label(s) mod D`.
+* For the negative copy, first move `s` by `p^(φ(D)−1)` to find its
+  predecessor under multiplication by `p`. Use the leader `t` and
+  offset `i` of that predecessor. One further step gives
+  `label(t) p^(2i+1) ≡ label(s) mod D`.
+
+The leaders may differ. In each case `i < ord_D(p²)`. If
+`d = ord_D(−p)` is even, the [paired order identity](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/OppositeOrderPairs.lean)
+gives `2i + 1 < d`. Thus in the even case both exponents fit the
+same degree used in the dimension calculation.
 
 #### Counting marked sites by orbit
 
