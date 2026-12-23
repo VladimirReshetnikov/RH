@@ -801,6 +801,10 @@ theta comparison at rank width, [the unmarked entry](TerminalNullPrimeStageAugme
 inherits this bound. See [the product estimate](../../../../../GRH-CLAIMS.md#one-prime-power-for-the-unmarked-product)
 for the common exponent.
 
+For a fixed transformation, [combine all lifts](TerminalDeterminantReplay.lean)
+with the same per-lift bound at a prime. The input consists of the
+selected sum expansions and the auxiliary column integrality proofs.
+
 ## Module groups (by filename prefix)
 
 | Group | What the group establishes |

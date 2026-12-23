@@ -3358,7 +3358,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalDeterminantValuationNet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantValuationNet.lean) | Derive the scheduled principal net from local bounds and the four explicit estimates at the valuation price, including the full denominator extension. |
 | [`GRH/Completion/TerminalDeterminantGramStack`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantGramStack.lean) | Bound that same program at a prime using integrality of a transformed basis matrix and the signed determinant costs on both sides. |
 | [`GRH/Completion/TerminalDeterminantGramModels`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantGramModels.lean) | Supply local stack inequalities for a fixed Gram determinant from separate integral transforms and their determinant charges at each prime. |
-| [`GRH/Completion/TerminalDeterminantReplay`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantReplay.lean) | Certify the scaled selected block by bounded rational sums on the actual product matrix. The gain and column transformation are shared across all selected entries. |
+| [`GRH/Completion/TerminalDeterminantReplay`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantReplay.lean) | For the common column transformation, `replay_of_lifts` uses the number of lifts and the prime threshold of the given source. The expansion of each selected entry and integrality of the other columns are hypotheses. |
+| [`Analysis/LinearAlgebra/Determinants/RationalPrimeMatrixReplay`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalPrimeMatrixReplay.lean) | In a generated model, `replay_matrix` proves integrality of a triple matrix product from entry expansions on the selected columns and integrality on the complementary columns. |
+| [`Analysis/LinearAlgebra/Determinants/RationalPrimeProductReplay`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalPrimeProductReplay.lean) | If each of L factors has valuation at least `k−w` and the coefficient has valuation at least `Lw`, `weighted_floor` gives `Lk`. Theorem `replay_of_products` applies this argument separately to each summand of a scaled rational sum. |
 | [`GRH/Completion/TerminalDeterminantGramReplay`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantGramReplay.lean) | Deduce local determinant bounds from replay of the first h times r columns, integrality of the auxiliary block and both determinant costs. |
 | [`GRH/Completion/TerminalDeterminantPrincipalPlaces`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalPlaces.lean) | Derive the full finite-place tests from principal valuations at the original rank with an explicit residual. |
 | [`GRH/Completion/TerminalDeterminantPrincipalNet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalNet.lean) | Cancel the complete unit correction in the replicated price and retain a single inequality at the original rank. |
@@ -13500,6 +13502,17 @@ vₚ(p^J · ∏ᵢ aᵢ) ≥ L k,     J = ⌈2LU/p⌉.
 
 The application to a determinant still needs the theta comparisons
 and the expansion of the chosen columns into sums of such products.
+
+#### Passing from the lifts to matrix entries
+
+Treat a selected entry of `(D B) V` as `p^(−Lk)` times a finite sum.
+Each [weighted product](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalPrimeProductReplay.lean) in that sum may have a different
+coefficient, factor program and shortfall w. A coefficient of valuation
+at least `Lw` and L factors of valuation at least `k−w` give the
+valuation bound `Lk` even if k is negative. The [matrix argument](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalPrimeMatrixReplay.lean)
+requires the resulting sum identity for this same entry. The auxiliary
+columns require a separate integrality proof. In the [source application](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantReplay.lean),
+L is the lift count and k is the common threshold at the chosen prime.
 
 #### One coordinate at one precision
 
