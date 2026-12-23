@@ -140,6 +140,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Primes/Progressions/RatioEndpoint`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/RatioEndpoint.lean) | The floor errors through the bit-logarithm. `bits_forward` and `bits_backward` show that the floor-free integer bounds `2·A₂ ≤ A₁²·2^P` and `2·A₁² ≤ A₂·2^P` give `b(A₂) ≤ 2b(A₁) + P` and `2b(A₁) ≤ b(A₂) + P`. This yields `grh_of_ratio_bounds` and `grh_of_degree_and_ratio_bounds`. |
 | [`Algebra/PolynomialWords/MonicPower`](Lean/IPRADerivations/Algebra/PolynomialWords/MonicPower.lean) | Compute the lower word of a power-basis product and bound it by the size of the word space (`monic_power_word_lt`). |
 | [`Algebra/PolynomialWords/ReducedProduct`](Lean/IPRADerivations/Algebra/PolynomialWords/ReducedProduct.lean) | Prove associativity of reduced products, invariance of the remainder under widening and agreement on powers (`reduced_word_product_assoc`, `monic_remainder_widen`, `reduced_word_product_basis`). |
+| [`Algebra/PolynomialWords/MonicPrefix`](Lean/IPRADerivations/Algebra/PolynomialWords/MonicPrefix.lean) | Appending a coefficient adds a scalar multiple of the corresponding monomial. Theorem `reduced_product_prefix_succ` reads its contribution to each digit of a reduced product. |
 | [`AnalyticNumberTheory/Riemann/PrimeProductReading`](Lean/IPRADerivations/AnalyticNumberTheory/Riemann/PrimeProductReading.lean) | Read the compiled prime product and bound products with a cutoff (`readPrimeProduct`, `readOuter`, `readInner`, `prime_power_product_le`, `agg_prod_le_cut`). |
 | [`Algebra/PolynomialWords/RootDegreeReading`](Lean/IPRADerivations/Algebra/PolynomialWords/RootDegreeReading.lean) | Read the branches of `rootDegree` (`readRootDegree`), prove `degree_core`, `degree_inst` and `degree_of_factor` and compute the lower word of `X^m − 1` (`residue_eq`). |
 | [`Algebra/PolynomialWords/FactorCount`](Lean/IPRADerivations/Algebra/PolynomialWords/FactorCount.lean) | At a prime, the sum of the degrees of the selected distinct monic irreducible factors is at most the degree of the input (`factor_budget`, `factor_zero_degree`, `readFs`, `readFsInner`, `budget_inner`, `budget_outer`). |
@@ -2632,7 +2633,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/HeckeColength/Residue/HeckeColengthResidueFoldExchange`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Residue/HeckeColengthResidueFoldExchange.lean) | Exchanges adjacent factors in the literal raw monic residue product fold, under the original generated-packet hypotheses. |
 | [`Algebra/FiniteAlgebra/Monic/MonicResidueRepack`](Lean/IPRADerivations/Algebra/FiniteAlgebra/Monic/MonicResidueRepack.lean) | Extend associativity to arbitrary vector codes by repacking the live residues. |
 | [`GRH/HeckeColength/LocalArithmetic/HeckeColengthMonicResidueRepack`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/LocalArithmetic/HeckeColengthMonicResidueRepack.lean) | Specialize associativity on arbitrary vectors to the generated raw packet. |
-| [`Algebra/FiniteAlgebra/Monic/MonicResidueReadback`](Lean/IPRADerivations/Algebra/FiniteAlgebra/Monic/MonicResidueReadback.lean) | Identify multiplication on decoded words with reduced polynomial multiplication and prove associativity. |
+| [`Algebra/FiniteAlgebra/Monic/MonicResidueReadback`](Lean/IPRADerivations/Algebra/FiniteAlgebra/Monic/MonicResidueReadback.lean) | Identify multiplication on decoded words with reduced polynomial multiplication and prove associativity. The proof uses the common prefix formula for monic products. |
 | [`GRH/HeckeColength/LocalArithmetic/HeckeColengthMonicResidueReadback`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/LocalArithmetic/HeckeColengthMonicResidueReadback.lean) | Specialize associativity on decoded words to the generated raw packet. |
 | [`Algebra/FiniteAlgebra/Monic/MonicWordMultiplication`](Lean/IPRADerivations/Algebra/FiniteAlgebra/Monic/MonicWordMultiplication.lean) | Identify tensor digits with coefficients of reduced products of basis powers. |
 | [`Algebra/FiniteAlgebra/Monic/ResidueScalar`](Lean/IPRADerivations/Algebra/FiniteAlgebra/Monic/ResidueScalar.lean) | Pull scalars out of the left input of a residue product and out of either input of a monic product. |
@@ -2838,6 +2839,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Algebra/FiniteFields/Orbits/OrbitConjugate`](Lean/IPRADerivations/Algebra/FiniteFields/Orbits/OrbitConjugate.lean) | `OrbitRead.rotated` transports the Horner root equation along any power of Frobenius. |
 | [`GRH/HeckeColength/LocalArithmetic/HeckeColengthPrimeTensorContraction`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/LocalArithmetic/HeckeColengthPrimeTensorContraction.lean) | Identifies the prime reduction of the contracted word action with its original generated prime tensor on reduced input words. |
 | [`Algebra/FiniteAlgebra/Monic/DivisionReduction`](Lean/IPRADerivations/Algebra/FiniteAlgebra/Monic/DivisionReduction.lean) | Reduce a monic relation and carry agreement through the bounded long-division loop. |
+| [`Algebra/FiniteAlgebra/Monic/MonicWordAgreement`](Lean/IPRADerivations/Algebra/FiniteAlgebra/Monic/MonicWordAgreement.lean) | Repacking coefficients at a larger radix preserves them after reduction. Theorem `reduced_product_agreement` compares reduced products at a common working width when one coefficient modulus divides the other. |
 | [`GRH/HeckeColength/LocalArithmetic/HeckeColengthPrimePrecision`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/LocalArithmetic/HeckeColengthPrimePrecision.lean) | Reads multiplication modulo the prime as the contraction of the original monic tensor at prime precision. |
 | [`GRH/HeckeColength/LocalArithmetic/HeckeColengthPrimeInverse`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/LocalArithmetic/HeckeColengthPrimeInverse.lean) | Uses object pigeonhole search to compute a prime inverse in the same monic tensor from injectivity of its prime-reduced multiplication map. |
 | [`GRH/HeckeColength/Residue/HeckeColengthResiduePrimeDefect`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Residue/HeckeColengthResiduePrimeDefect.lean) | Computes a prime-multiple defect from coordinatewise prime congruence and invokes the same-packet exact inverse lift. |
@@ -3541,7 +3543,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Algebra/FiniteFields/Words/CompanionKernelImages`](Lean/IPRADerivations/Algebra/FiniteFields/Words/CompanionKernelImages.lean) | For `WY = YU` with `f h` excess rows and full companion counts for `U` and `Wᵀ`, `kernel_image_pair` counts distinct images of frames from `j` companion blocks in the two kernels as `[b choose j]_q` and `[b+h choose j]_q`. |
 | [`Algebra/FiniteFields/Words/CompanionKernelPair`](Lean/IPRADerivations/Algebra/FiniteFields/Words/CompanionKernelPair.lean) | For a rectangle intertwining sums of transposed companion blocks, `standard_kernel_image_pair` supplies both Gaussian image counts. The transpose uses the original companion blocks. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCopiesBlocks`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCopiesBlocks.lean) | For positive block size, `copies_intertwine` derives the intertwining equation for two direct sums from `BZ = ZC` on every square block `Z`. Theorem `transpose_copies` transposes each summand. |
-| [`Algebra/FiniteFields/Words/FieldRectangle`](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldRectangle.lean) | For a valid field presentation, `fieldRectangle_block` expands each entry as the transpose of its multiplication matrix. For `n+h` rows and `n` columns, `fieldRectangle_images` counts frame images in both kernels in prime coordinates. |
+| [`Algebra/FiniteFields/Words/FieldRectangle`](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldRectangle.lean) | For a valid field presentation, `fieldRectangle_block` expands each entry as the transpose of its multiplication matrix. For `n+h` rows and `n` columns, `fieldRectangle_images` counts frame images in both kernels in prime coordinates. For a positive degree over a composite modulus as well, `fieldRectangle_scalars` shows that the expansion intertwines every scalar action. |
+| [`Algebra/FiniteFields/Words/MatrixAction`](Lean/IPRADerivations/Algebra/FiniteFields/Words/MatrixAction.lean) | Over any coefficient modulus at least two, `action_entry_of_bounds` reads the row action as polynomial multiplication and `matrix_product_of_bounds` identifies the matrix of a product. |
 | [`Algebra/FiniteFields/Words/FieldImageCounts`](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldImageCounts.lean) | For a field rectangle with `n+h` rows, `n` columns and extension nullity `d`, `source_count` and `target_count` give the weighted Gaussian coefficients `z^((n+h)i) [d choose i]_q` and `z^(nj) [d+h choose j]_q`. |
 | [`Algebra/FiniteFields/Words/FieldImageTransfer`](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldImageTransfer.lean) | For `q = p^f = z²`, `z = p^b`, `h = T+1` and `μ ≥ b(Ti+i²)`, `image_transfer` evaluates the signed sum of weighted target counts as `p^μ` times the weighted source count. For `i ≤ r ≤ T` and `2b ≤ B`, `image_transfer_box` takes `μ = B r T`. |
 | [`Algebra/FiniteAlgebra/ResidueScalarIteration`](Lean/IPRADerivations/Algebra/FiniteAlgebra/ResidueScalarIteration.lean) | For a fixed right factor, `residue_iter_add` adds iteration lengths for any multiplication table. For `M ≥ 1` and `j ≤ i`, `residue_iter_scale_split` moves a scale at step `j` to the end of `i` steps. |
@@ -3580,6 +3583,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCongruenceGain`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCongruenceGain.lean) | If A vanishes modulo m and B and C agree modulo p, then `changeBase_mul_gain` proves AB = AC modulo mp. The ambient modulus may be any positive multiple of mp. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedBasisLift`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedBasisLift.lean) | For p ≥ 2 and a ≥ 1, `basisChange_lift` gives a computed inverse modulo p^a for each bounded matrix invertible modulo p. Theorem `changeBase_inverse` identifies the reduced inverse at any divisor at least two. |
 | [`Algebra/FiniteFields/Words/FieldCosetLift`](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldCosetLift.lean) | Each coordinate lift of the decoded basis has a computed inverse reducing to the decoded inverse by `coset_lift_basis`. Theorem `coset_lift_intertwines` carries a commuting action to that inverse. |
+| [`Algebra/FiniteFields/Words/MonicMatrixLift`](Lean/IPRADerivations/Algebra/FiniteFields/Words/MonicMatrixLift.lean) | Lift each coefficient of the relation and of every matrix entry. Then `liftRectangle_project` recovers the original coordinate rectangle modulo the smaller base. |
+| [`Algebra/FiniteFields/Words/MonicBlockDecode`](Lean/IPRADerivations/Algebra/FiniteFields/Words/MonicBlockDecode.lean) | For any bounded monic relation of positive degree, `monic_rectangle_decode` recovers a bounded rectangle intertwining the dual companion actions by reading one column per block. |
+| [`Algebra/FiniteFields/Words/MonicCosetLift`](Lean/IPRADerivations/Algebra/FiniteFields/Words/MonicCosetLift.lean) | At every positive precision the lifted coset basis and its inverse commute with each scalar by `monic_coset_scalars`. Theorem `monic_coset_inverse_word` decodes the inverse, and `monic_coset_powers` gives the incidence test at minimal depth. |
 | [`Algebra/FiniteAlgebra/ResidueVectorFubini`](Lean/IPRADerivations/Algebra/FiniteAlgebra/ResidueVectorFubini.lean) | At positive modulus, `fold_add` separates the sum of pointwise vector additions. Theorem `vector_fubini` interchanges the row and column sums of any finite array, including either empty dimension. |
 | [`Algebra/FiniteAlgebra/ResidueActionFold`](Lean/IPRADerivations/Algebra/FiniteAlgebra/ResidueActionFold.lean) | Theorem `iterateScale_fold` moves a fixed scalar and repeated right multiplication through a finite sum, even with different layouts. |
 | [`Algebra/FiniteFields/Words/FieldResponseGrid`](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldResponseGrid.lean) | The matrix index determines the input to a vector program. Theorem `responseGrid_at` reads one term at a matrix and degree. |
@@ -13210,8 +13216,34 @@ The trivial left kernel gives a [computed inverse](Lean/IPRADerivations/Analytic
 for `U`. In particular, for any [lift of the decoded basis](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldCosetLift.lean)
 the inverse reduces to the expansion of the decoded inverse. If the
 lift commutes with a specified action at modulus `Q`, its inverse
-commutes with the same action. Constructing a lift that respects
-the chosen coefficient action is a further step.
+commutes with the same action. The next construction supplies such a lift
+for the monic coefficient ring.
+
+#### Lifting a coset basis over a monic quotient
+
+Let `Q = p^a`, with `a ≥ 1`. Write `H_Q` for the polynomial obtained by
+lifting the coefficients of the relation `H` to their least residues
+modulo `Q`. In the ring `R_Q = (ℤ/Qℤ)[X]/(X^f + H_Q)`, [adjoining one
+coefficient](Lean/IPRADerivations/Algebra/PolynomialWords/MonicPrefix.lean) adds a single scalar multiple of a basis
+power. Thus [multiplication matrices](Lean/IPRADerivations/Algebra/FiniteFields/Words/MatrixAction.lean) still represent
+products. The [block expansion](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldRectangle.lean) intertwines every
+scalar action. Neither argument uses primality of `Q`.
+
+The [product comparison](Lean/IPRADerivations/Algebra/FiniteAlgebra/Monic/MonicWordAgreement.lean) pads both inputs by zeros
+through the working width. Convolution and each step of long division
+preserve agreement modulo `p`. Consequently, [lifting all coefficients
+of a field matrix](Lean/IPRADerivations/Algebra/FiniteFields/Words/MonicMatrixLift.lean) gives the original multiplication
+blocks upon reduction. The [tensor readback](Lean/IPRADerivations/Algebra/FiniteAlgebra/Monic/MonicResidueReadback.lean) uses the
+same polynomial operation.
+
+Apply this construction to the decoded coset basis. Its inverse
+at modulus `Q` also commutes with every scalar. Commutation with
+`X` alone allows us to [decode each inverse block](Lean/IPRADerivations/Algebra/FiniteFields/Words/MonicBlockDecode.lean)
+as multiplication by a word of `R_Q`. The resulting [basis and
+inverse](Lean/IPRADerivations/Algebra/FiniteFields/Words/MonicCosetLift.lean) reduce to the prescribed pair. On a compatible
+numerator of minimal depth, the two power tests give the incidence
+bit at depth zero and zero at positive depth. Identifying this finite
+model with the chosen local lattice remains a separate step.
 
 #### Exchanging the two sums of a residue vector array
 

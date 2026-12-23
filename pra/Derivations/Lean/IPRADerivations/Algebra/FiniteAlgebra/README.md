@@ -58,6 +58,10 @@ See the [module catalog](MODULES.md) for the derivations and their source packet
 
 [DivisionReduction](Monic/DivisionReduction.lean) reduces the relation and the long-division remainder together. [ProductReduction](Monic/ProductReduction.lean) applies the calculation to all coordinates of a packed product.
 
+[Repack coefficients and project monic products](Monic/MonicWordAgreement.lean)
+at a common working width. The relation and inputs may be specified
+as words of their respective coefficient moduli.
+
 [MonicWordProjection](Monic/MonicWordProjection.lean) proves that packed multiplication commutes with reduction modulo (p, X^I) when the defining relation vanishes there.
 
 [Build the multiplication tensor](Monic/MonicTensor.lean) from a monic relation.

@@ -3414,6 +3414,7 @@ import IPRADerivations.Algebra.PolynomialWords.ResidueMod
 import IPRADerivations.Algebra.PolynomialWords.ResidueAgreement
 import IPRADerivations.Algebra.PolynomialWords.MonicReductionStep
 import IPRADerivations.Algebra.FiniteAlgebra.Monic.DivisionReduction
+import IPRADerivations.Algebra.FiniteAlgebra.Monic.MonicWordAgreement
 import IPRADerivations.Algebra.FiniteAlgebra.Monic.ProductReduction
 import IPRADerivations.Algebra.PolynomialWords.ScanState
 import IPRADerivations.Algebra.PolynomialWords.ScanTransfer
@@ -3428,6 +3429,7 @@ import IPRADerivations.Algebra.PolynomialWords.RootCount
 import IPRADerivations.Algebra.PolynomialWords.FirstLayerRead
 import IPRADerivations.Algebra.PolynomialWords.MonicPower
 import IPRADerivations.Algebra.PolynomialWords.ReducedProduct
+import IPRADerivations.Algebra.PolynomialWords.MonicPrefix
 import IPRADerivations.AnalyticNumberTheory.Riemann.PrimeProductReading
 import IPRADerivations.Algebra.GroupAlgebra.ResidueConvolution
 import IPRADerivations.Algebra.GroupAlgebra.Associativity
@@ -16450,6 +16452,9 @@ import IPRADerivations.Algebra.FiniteFields.Words.FieldRectangleDecode
 import IPRADerivations.Algebra.FiniteFields.Words.FieldCosetAdjustment
 import IPRADerivations.Algebra.FiniteFields.Words.FieldCosetDecode
 import IPRADerivations.Algebra.FiniteFields.Words.FieldCosetLift
+import IPRADerivations.Algebra.FiniteFields.Words.MonicMatrixLift
+import IPRADerivations.Algebra.FiniteFields.Words.MonicBlockDecode
+import IPRADerivations.Algebra.FiniteFields.Words.MonicCosetLift
 import IPRADerivations.Algebra.FiniteFields.Words.CompanionBasis
 import IPRADerivations.Algebra.FiniteFields.Words.PrimaryWeight
 import IPRADerivations.Algebra.FiniteFields.Words.CompanionRelation

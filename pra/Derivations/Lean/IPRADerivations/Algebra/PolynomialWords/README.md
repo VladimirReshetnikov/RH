@@ -16,6 +16,7 @@ A word encodes coefficients as digits, with the constant coefficient first. At w
 - [Divisibility](PacketDivides.lean), [transfer through a quotient](ScanTransfer.lean) and [survival through the scan](ScanSurvival.lean) prove the [degree bound for distinct irreducible factors](FactorCount.lean).
 - [Reading the coefficient word](RootDegreeReading.lean) specializes the [factor bound to `X^m − 1`](CyclotomicWord.lean).
 - [Power-basis products](MonicPower.lean) and [multiplication in a monic quotient](ReducedProduct.lean) give an associative product independent of excess working width.
+- [Append one coefficient](MonicPrefix.lean) to a radix prefix and read the new summand in each coefficient of a reduced product.
 - [Excluding proper divisors](IrreducibleCertificate.lean) verifies the [irreducibility test and bounded search](IrreducibleSearch.lean). [Inversion](PrimePolynomialInverse.lean) gives cancellation by a nonzero element.
 - [Linear factors](FirstLayerRead.lean) give the [root count](RootCount.lean). Over a prime field, the number of roots of `X^m − 1` for positive `m` is `gcd(m, p − 1)`.
 - [Quadratic irreducibility](QuadraticIrreducible.lean) follows by excluding residue roots of `X² + c`. The test works with `c` reduced modulo the base. Over a prime field, [the logarithm of −c](QuadraticLog.lean) is odd when the test excludes all roots.

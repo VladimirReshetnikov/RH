@@ -86,6 +86,14 @@ to [recover field matrices for the basis and inverse](Words/FieldCosetDecode.lea
 to any positive precision. Every action commuting with the lifted
 basis also commutes with its computed inverse.
 
+The [matrix of a product](Words/MatrixAction.lean) and the
+[scalar action on rectangles](Words/FieldRectangle.lean) work over a
+monic quotient of a composite residue ring.
+[Lift coefficients before expanding the matrix](Words/MonicMatrixLift.lean)
+and [recover words from commuting blocks](Words/MonicBlockDecode.lean).
+This gives [the lifted coset basis and inverse](Words/MonicCosetLift.lean)
+with the prescribed reduction at every positive precision.
+
 For one response per field matrix, [read the incidence array](Words/FieldResponseGrid.lean),
 [sum its rows and columns](Words/FieldResponseRows.lean) and
 [transfer the total responses](Words/FieldResponseTransfer.lean).

@@ -47,13 +47,14 @@ Back to [finite algebras](README.md).
 | [`MonicWordMultiplication`](Monic/MonicWordMultiplication.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Identify tensor digits with coefficients of reduced products of basis powers. |
 | [`MonicUnitReading`](Monic/MonicUnitReading.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Show the bounded search accepts one as a unit. |
 | [`MonicCommutative`](Monic/MonicCommutative.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Prove commutativity by exchanging the indices of a basis product. |
-| [`MonicResidueReadback`](Monic/MonicResidueReadback.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Identify multiplication on decoded words with reduced polynomial multiplication and prove associativity. |
+| [`MonicResidueReadback`](Monic/MonicResidueReadback.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Identify multiplication on decoded words with reduced polynomial multiplication and prove associativity. The proof uses the common prefix formula for monic products. |
 | [`MonicResidueRepack`](Monic/MonicResidueRepack.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Extend associativity to arbitrary vector codes by repacking the live residues. |
 | [`ResidueScalar`](Monic/ResidueScalar.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Pull scalars out of the left input of a residue product and out of either input of a monic product. |
 | [`PowerBasis`](Monic/PowerBasis.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Compute products of monomials in any monic packet with matching dimensions and represent constants by the first basis vector. |
 | [`UnitDigits`](Monic/UnitDigits.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Identify the digits of any certified unit of the monic quotient. |
 | [`EvenVector`](Monic/EvenVector.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Select even coordinates, preserve addition and scalar multiplication and evaluate both parities of basis vectors. |
 | [`DivisionReduction`](Monic/DivisionReduction.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Reduce a monic relation and carry agreement through the bounded long-division loop. |
+| [`MonicWordAgreement`](Monic/MonicWordAgreement.lean) | Monic quotients | Repacking coefficients at a larger radix preserves them after reduction. Theorem `reduced_product_agreement` compares reduced products at a common working width when one coefficient modulus divides the other. |
 | [`ProductReduction`](Monic/ProductReduction.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Reduce every coefficient of a packed product in a monic quotient at full width. |
 
 ## Residue vectors

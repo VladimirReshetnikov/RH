@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **2,148 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
+This directory contains **2,153 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
 
 ## Main themes
 
@@ -118,6 +118,13 @@ to obtain [a basis and inverse over the extension field](FiniteFields/Words/Fiel
 [Lift the decoded basis to a prime power](FiniteFields/Words/FieldCosetLift.lean).
 The computed inverse reduces to the expansion of the inverse field matrix.
 
+[Read the contribution of one coefficient](PolynomialWords/MonicPrefix.lean)
+to a reduced product and [compare two coefficient moduli](FiniteAlgebra/Monic/MonicWordAgreement.lean).
+The [matrix action](FiniteFields/Words/MatrixAction.lean) works at a composite modulus.
+[Lift the individual coefficients](FiniteFields/Words/MonicMatrixLift.lean),
+[decode commuting blocks](FiniteFields/Words/MonicBlockDecode.lean) and
+[obtain a basis and inverse over the lifted ring](FiniteFields/Words/MonicCosetLift.lean).
+
 [Interchange row and column sums of residue vectors](FiniteAlgebra/ResidueVectorFubini.lean)
 at any positive modulus.
 
@@ -128,4 +135,4 @@ to [transfer a table of responses](FiniteFields/Words/FieldResponseTransfer.lean
 
 ## Catalog
 
-- [`MODULES.md`](MODULES.md) — 205-module catalog linking each Lean file to its source packet and proved theorems.
+- [`MODULES.md`](MODULES.md) — 211-module catalog linking each Lean file to its source packet and proved theorems.
