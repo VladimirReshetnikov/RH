@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,851 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,854 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -55,6 +55,24 @@ before observing the polynomials. Both global corrections are one.
 Local gamma and volume fees may vary by prime. Supply their signed
 height bounds at zero real charge together with the conjugation,
 field, coefficient rank, precision and polynomial tests.
+
+[Cancel the two local norm ratios](TerminalDeterminantInactiveTwist.lean)
+in the signed row. With nonzero original norm, positive degree
+and live ratios, bound the unpowered twisted norm at inactive
+primes that divide the powered norm denominator or have a negative
+adjusted charge. Keep both the index and the level allowance.
+
+[Use the selected field prime](OrdinaryQueryIndexFunding.lean)
+to cover the powered index request at each prime. The supply
+guard for a request of length at least 100 suffices at scale
+`m + 1` for any width, power and number of translates.
+
+[Test the twisted norm before raising it to a power](TerminalDeterminantTwistGains.lean).
+Given valid source data, positive degree and lift count, a nonzero
+global norm, live ratios and a funded index, use the stack threshold
+at active primes. At the required inactive primes use zero or the
+negative level threshold. These bounds give the local stacks for the
+same powered norm and signed row.
 
 ## Conventions
 

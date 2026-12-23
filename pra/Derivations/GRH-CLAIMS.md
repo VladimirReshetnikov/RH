@@ -3431,6 +3431,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalDeterminantCombined`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantCombined.lean) | Theorem `combined_stack_fee` bounds the local stack by the signed charge after subtracting the unit contribution. The identity `combined_row_sum` recovers the weighted sum of the original charge when that contribution is added back. |
 | [`GRH/Completion/TerminalDeterminantInactive`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantInactive.lean) | Outside the small nonsplit primes, `inactive_loss` evaluates the loss as a credit supported at the level. Theorem `inactive_stack_fee` uses this credit in the valuation test. |
 | [`GRH/Completion/TerminalDeterminantCombinedModels`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantCombinedModels.lean) | In a generated model, `local_stacks_of_combined` needs a valuation floor at active primes. The inactive tests are confined to denominator primes and primes with negative adjusted charge. |
+| [`GRH/Completion/TerminalDeterminantInactiveTwist`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantInactiveTwist.lean) | For positive field degree and nonzero original norm and local ratios, `combined_twist_value` cancels the two ratio valuations exactly. In a model, `inactive_of_twist` uses a lower bound on the valuation of the local norm at the required inactive primes, retaining the index and level credits. |
+| [`GRH/Completion/TerminalDeterminantTwistGains`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantTwistGains.lean) | For valid source data with positive lift count and field degree, a nonzero Gram norm, live ratios and a funded index, `local_stacks_of_twist_gains` obtains the local stacks for the powered norm from unpowered twisted norm bounds at active primes and the required inactive primes. |
 | [`GRH/Completion/TerminalDeterminantPairing`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPairing.lean) | Theorem `chart_paired_floor` counts the index twice, the auxiliary fee once per auxiliary column and the volume once. In a generated model, `local_stacks_of_chart_pairings` uses one such pairing at each active prime and the remaining inactive tests. |
 | [`GRH/Completion/TerminalDeterminantCombinedPrice`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantCombinedPrice.lean) | At a cutoff covering the far range, `measured_of_combined` uses the weighted charge and the archimedean bound. With a chart, `measured_of_chart` computes the three finite ceilings at that same cutoff. |
 | [`GRH/Completion/TerminalDeterminantLiftPairing`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantLiftPairing.lean) | Given the chart costs, `chart_pair_of_lifts` proves the pairing condition from weighted pair expansions of all transformed entries. Both factors use one prime classification, with lift expansions at selected indices and separate integrality proofs elsewhere. |
@@ -6460,6 +6462,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/OrdinaryQueryFramedLift`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFramedLift.lean) | The request and `m` fix the translated columns at scale `m + 1`. With degree `e + 1` and power `P + 1`, `lift_norms_of_framed_tests` gives `liftNorms y` if each dominating generated point admits trace data and parameters meeting the powered norm, active pairing and inactive prime tests. |
 | [`GRH/Completion/OrdinaryQueryColumnHeight`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryColumnHeight.lean) | For a request of length at least 100 with the supply guard and lift rank bounds, `height_of_column_observations` derives nonvanishing and the height test of the powered norm at the query discriminant from the sample, column and signed height tests in the same model. |
 | [`GRH/Completion/OrdinaryQueryUnitColumn`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnitColumn.lean) | For a request of length at least 100 with the supply guard and the orbit data, `height_of_unit_column` gives nonvanishing and the chart height test from the conjugation, field, coefficient rank, grid, polynomial and signed height tests. Global correction factors are one. Both local fee rows may vary with the prime. |
+| [`GRH/Completion/OrdinaryQueryIndexFunding`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryIndexFunding.lean) | Under the supply guard for a request with `N ≥ 100`, `index_ready_of_supply` gives all five index conditions at the selected field prime for any width `h` and scale `m + 1`. Then `index_funded_of_supply` bounds the powered request by the actual index row at every prime. |
 | [`GRH/Completion/SpreadIndexPairedCorrections`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexPairedCorrections.lean) | With orbit and rank bounds, a certified conjugate at one label, field data, coefficient rank and live correction entries, `full_of_corrected_pair` proves admissibility and full rank of the fixed paired Gram data. |
 | [`GRH/Completion/SpreadIndexPairedColumn`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexPairedColumn.lean) | For any orbit with a certified conjugate, `sample_of_paired_polynomials` supplies the column sample with unit global corrections from field and rank data, a positive denominator and polynomial estimates on both sides at sufficient precision. The filling bound and response rate are computed. The two local correction rows remain free. |
 | [`GRH/Completion/OrdinaryQueryFramedFull`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFramedFull.lean) | For the ordinary request under the size and supply conditions, `framed_rank_of_recovery` proves coefficient rank from a rational recovery matrix for the completed translated basis. With a certified conjugate, field input, coefficient rank and live entries, `framed_full` gives full rank and nonvanishing of the base and powered Gram norms. |
@@ -11994,6 +11997,8 @@ the target column count, scheduled steps, selected rank and basis.
 The supply guard and request size give the [rank bounds](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLiftRanks.lean)
 and full column rank. The [orbit construction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryOrbitLift.lean)
 fixes the index, and the degree is positive by construction.
+The [index row](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryIndexFunding.lean) covers the powered request
+at every prime.
 
 To use `lift_norms_of_framed_tests` at each dominating generated
 point, choose `m, P, e, L`, trace data `a` and `J : LiftRows`.
@@ -12007,7 +12012,9 @@ The remaining `framedLiftTests` for these choices are
    [unit frame](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnitColumn.lean), both global factors are one
    and the local fee rows retain their signed height tests.
 2. Active pairings and determinant comparisons.
-3. The inactive prime bounds.
+3. The inactive prime bounds. For local ratio rows use
+   the [twisted determinant inequality](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantInactiveTwist.lean) with both
+   the index and the exceptional level allowance.
 
 All three tests concern the same selected family and norm, with
 prime cutoff `count(z) + den(Q) + 1`. Finding witnesses for
@@ -12134,6 +12141,74 @@ With these tests in the theory of the point, the
 `chartHeightTest`. For the coset choice this supplies the first
 [framed test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFramedLift.lean). The witnesses, active pairings and inactive
 prime bounds for that same choice still have to be supplied.
+
+#### Inactive primes of the twisted Gram determinant
+
+Use the [twisted input](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexNormTwistPlaces.lean) with positive field degree
+`e`, power `P` and a nonzero global Gram norm. Denote its powered
+norm by `Q`, the unpowered twisted norm at `p` by `Y` and the
+combined row at `p` by `C`. For a prime where both local
+norm ratios are nonzero, [the signed identity](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantInactiveTwist.lean)
+gives `Y ≠ 0` and
+
+    C + valₚ Q = 2 e row(z,P,τh,p) + P valₚ Y.
+
+The two correction valuations cancel with their actual
+multiplicities. The index is counted twice per embedding.
+The lemma `twist_ratios_at` specializes nonvanishing of both
+ratios to any prime below the cutoff. Then `inactive_of_twist`
+reduces the [inactive checks](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantCombinedModels.lean) to
+
+    −P valₚ Y ≤ 2 e row(z,P,τh,p) + stackLevelCredit(z,eP,r,p).
+
+This bound is required only for inactive primes below the cutoff
+that divide the stored denominator of `Q` or have negative
+combined charge after adding the level credit. The level term
+vanishes away from the exceptional prime. The local inequality
+at these primes and the active pairings remain to be established.
+Alternatively, [test the unpowered norm](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantTwistGains.lean) at both
+kinds of primes to obtain the local stacks directly.
+
+#### Index allowance at the ordinary field prime
+
+For an ordinary request of length at least 100 with its supply
+guard, set `z` to the [principal data](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPrincipalEstimates.lean) at
+scale `m + 1`. The selected prime is at least the far cutoff.
+Together with the source guards, positivity of the scale and
+`h ≤ 2h`, this gives the [index conditions](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryIndexFunding.lean)
+for arbitrary width `h`. In particular, at every prime `p`,
+
+    P request(z,1,τ,h,p) ≤ row(z,P,τh,p).
+
+The quotient in the [effective request](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexReadback.lean)
+is taken before multiplication by `P`. Use the actual width and
+number of translates in the [framed lift](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFramedLift.lean).
+This pays for a local comparison proved at the requested index.
+The determinant comparison itself still needs proof.
+
+#### One unpowered norm test for both kinds of primes
+
+The [twisted gain criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantTwistGains.lean) produces the local
+stacks for the signed row and the powered norm `Q`. It applies
+to valid source data with positive lift count and field degree
+`e`, a nonzero global norm and live local correction ratios below
+the cutoff. The index row must cover the powered request at each
+prime. The [ordinary supply guard](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryIndexFunding.lean) gives this
+for requests of length at least 100 at scale `m + 1`.
+
+At a prime `p` below the cutoff, let `Y` be the unpowered
+twisted norm and `c = request(z,1,τ,h,p)`. For rank `r` prove
+
+    −valₚ Y ≤ e (2 c − 2 r w).
+
+Use `w = stackThreshold z p` at active primes. At inactive
+primes use the [denominator and sign cases](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantInactiveTwist.lean).
+There `w` is zero except at the level prime, where it is
+`−2 z.lifts z.placeCount z.base`. After multiplying by the
+power this retains the entire level allowance. The local
+inequalities are hypotheses. The criterion can replace the
+active pairing and inactive tests when the desired conclusion
+is the local stacks.
 
 #### A prime product for the selected progression
 
