@@ -5862,6 +5862,14 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Algebra/DividedPowers/RamifiedQuadratic`](Lean/IPRADerivations/Algebra/DividedPowers/RamifiedQuadratic.lean) | For odd prime `p` and `2p²+2p ≤ d < k`, `ramified_quadratic_action` takes an action on the translated coordinate over the quadratic algebra with arbitrary parameter `a₀`. It derives a unit from coefficient `p` and a scalar curve action at the evaluated parameter. |
 | [`Algebra/DividedPowers/RamifiedPrecision`](Lean/IPRADerivations/Algebra/DividedPowers/RamifiedPrecision.lean) | For `2p²+2p ≤ e+t < k`, `e ≥ 1` and `1 ≤ m ≤ k`, `ramified_quadratic_action_at` transfers the given quadratic action to length `e` and precision `m`. Its parameter is the projection of the evaluation at precision `k`. `projected_curve_action_congr` transports a projected action across equalities of the parameter and multiplier. |
 | [`Algebra/DividedPowers/RamifiedSampleAction`](Lean/IPRADerivations/Algebra/DividedPowers/RamifiedSampleAction.lean) | For odd prime `p`, `d ≥ 1` and `t = 2p²+2p`, `ramified_sample_action` takes a quadratic action through degree `d+t` modulo `p^(2d+t)`. It derives `p ∤ b` and the scalar action through degree `d` modulo `p^(2d)` at the projected parameter with multiplier `X^(p−1)(−b)`. |
+| [`Algebra/DividedPowers/TableSlopeRestriction`](Lean/IPRADerivations/Algebra/DividedPowers/TableSlopeRestriction.lean) | Equality of table classes at length `N+1` implies equality of slopes at length `N` by `slope_of_table_eq`. For polynomial expressions, `value_and_tangent_of_eq` also gives equality of values there. |
+| [`Algebra/DividedPowers/ThetaCoordinateExpressions`](Lean/IPRADerivations/Algebra/DividedPowers/ThetaCoordinateExpressions.lean) | In any commutative ring, `cleared_coordinates` converts the numerator identity and its tangent at invertible speed into two coordinate identities with denominators cleared. The denominator and source velocity can be nonunits. |
+| [`Algebra/DividedPowers/ThetaPolynomialAction`](Lean/IPRADerivations/Algebra/DividedPowers/ThetaPolynomialAction.lean) | At zero offset and invertible speed `r`, `theta_polynomial_action` uses the theta polynomial test at length `N+1`, zero slopes of the parameters and `X′ = rV` to give both coordinate identities at length `N`. The Taylor sum for the third derivative can be empty when `m = 0`. |
+| [`Algebra/DividedPowers/ThetaMotionCoordinates`](Lean/IPRADerivations/Algebra/DividedPowers/ThetaMotionCoordinates.lean) | Given motions at speeds `1` and `z` with `wz = 1`, `theta_motion_coordinates` turns the zero-offset theta test one row further into two coordinate equations. `map_cleared` preserves them under ring homomorphisms. |
+| [`Algebra/DividedPowers/CurveThetaCoordinates`](Lean/IPRADerivations/Algebra/DividedPowers/CurveThetaCoordinates.lean) | At zero initial point with an inverse for the speed, `curve_theta_coordinates` gives the two cleared equations for the degree-`d` curve history and its rescaling from a theta test at length `d+2`. |
+| [`Algebra/DividedPowers/WeightedThetaCoordinates`](Lean/IPRADerivations/Algebra/DividedPowers/WeightedThetaCoordinates.lean) | Under the same theta and speed hypotheses, `weighted_theta_coordinates` transfers both coordinate equations to ordinary jets of length `d+1` for multiplicative weights with initial weight one. |
+| [`Algebra/DividedPowers/JetPolynomialTest`](Lean/IPRADerivations/Algebra/DividedPowers/JetPolynomialTest.lean) | The equivalence `jet_polynomial_identities_iff` expresses the two differential identities in the ordinary jet quotient by finite equalities after reduction. At the indeterminate, `jet_polynomial_test_iff` identifies the resulting iPRA test with the jet certificate. |
+| [`Algebra/DividedPowers/RamifiedSamplePolynomial`](Lean/IPRADerivations/Algebra/DividedPowers/RamifiedSamplePolynomial.lean) | For odd prime `p` and `d ≥ 1`, `quadratic_action_of_curve_polynomial` and `quadratic_action_of_jet` produce the explicit quadratic action from the normalized constant rows and the differential identities checked on the curve or at the indeterminate, respectively. |
 | [`GRH/Completion/TerminalNullCouplingThetaThreeFixedSource`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeFixedSource.lean) | At precision 2d, compute the degree-4j coefficient of the complete common source after rescaling both the residual table and the corrected curves at three. Recover the original entry using the inverse of 28^j without losing precision. |
 | [`GRH/Completion/TerminalNullCouplingThetaThreeMatrixEntry`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeMatrixEntry.lean) | For arbitrary matrices, compute the top entry at three and positive degree d = 4j using the fixed rational table, residual rescaling and one scalar inverse. |
 | [`GRH/Completion/TerminalNullCouplingThetaThreeMatrixResidual`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeMatrixResidual.lean) | Construct a single residual table at three realizing all top reads of the fixed rational calculation for any prescribed word coefficients. |
@@ -14863,6 +14871,69 @@ projected parameter with the [chosen correction](Lean/IPRADerivations/AnalyticNu
 `h = X^(p−1) A`. At the intended point we still need the quadratic
 identity at the longer length and precision, and agreement of the
 projected parameter and correction with the prescribed rational data.
+
+#### Two coordinate identities from one theta polynomial test
+
+[Differentiate an equality of table classes](Lean/IPRADerivations/Algebra/DividedPowers/TableSlopeRestriction.lean) at length
+`N+1` to recover equal slopes at length `N`. For polynomial expressions
+this yields both the value identity and its tangent in the shorter table.
+
+Suppose `a,r,k,e` have zero slope, the offset vanishes in the longer
+table, `wr = 1` and `X′ = rV`. Write `B = P(x)²` and let `A` be the
+[theta numerator](Lean/IPRADerivations/Algebra/DividedPowers/ThetaCoordinateExpressions.lean). The [theta polynomial test](Lean/IPRADerivations/Algebra/DividedPowers/ThetaPolynomialAction.lean)
+at length `N+1` gives `A = r²BX`. Its tangent supplies the second of
+the following identities at length `N`, with subscripts denoting
+derivatives in `x`.
+
+```
+B X  = w² A
+B² V = w³ (B Aₓ − Bₓ A) x′
+```
+
+This calculation works for arithmetic `m`, including `m = 0`, and
+uses no inverse of `B` or `x′`. For the inert application at degree
+`d`, `N = d+1` requires a test at length `d+2`. Passing from these
+table identities to the translated coordinate symmetry and supplying
+the longer test for the intended curve remain separate steps.
+
+#### Theta coordinates on the weighted curve history
+
+For [motions at speeds `1` and `z`](Lean/IPRADerivations/Algebra/DividedPowers/ThetaMotionCoordinates.lean) with `wz = 1`,
+the [two table identities](Lean/IPRADerivations/Algebra/DividedPowers/ThetaPolynomialAction.lean) use source
+velocity `2y+ax` and target velocity `2Y+aX`. They survive ring maps.
+For the [curve history at the zero initial point](Lean/IPRADerivations/Algebra/DividedPowers/CurveThetaCoordinates.lean),
+assume the theta test at length `d+2` with constant correction `e`.
+After taking the tangent, restrict the coordinates, their rescalings
+and the polynomial evaluations to the `d+1` entries through degree `d`.
+
+[Multiplicative weights](Lean/IPRADerivations/Algebra/DividedPowers/WeightedThetaCoordinates.lean) with initial value one
+carry these equations into ordinary jets at that length. Evaluating
+`P` and its first three derivatives uses `m+3`, `m+2`, `m+1` and
+`m` terms respectively, allowing an empty last sum. To use these
+identities for inert symmetry we still need the longer test on the
+intended curve and a substitution giving the translated coordinate
+action.
+
+#### A finite rational map test for the ramified action
+
+Take an odd prime `p`, `d ≥ 1` and `t = 2p²+2p`. Over the quadratic
+algebra modulo `p^(2d+t)`, take `a,A,B,C` with `A(0) = 0` and
+`B(0) = 1`. The [rational map criterion](Lean/IPRADerivations/Algebra/DividedPowers/RamifiedSamplePolynomial.lean)
+takes the two differential identities on the curve with zero initial
+point and speed equal to the quadratic generator `w` with `w² = −p`.
+It gives an explicit `quadraticRationalAction` that satisfies
+the [quadratic test](Lean/IPRADerivations/Algebra/DividedPowers/RamifiedSampleAction.lean)
+through degree `d+t`.
+
+One can instead check [two finite jet equalities](Lean/IPRADerivations/Algebra/DividedPowers/JetPolynomialTest.lean) at
+the indeterminate through degree `d+t`. Differentiate before
+truncating, since the next input row can contribute. Reducing each
+side by the coefficient unit compares the jet classes even when
+the input rows are unreduced.
+
+For the [ramified sample](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaQuadraticSample.lean) it remains to supply the
+normalized rows and identities for the intended point and compare
+the resulting parameter and correction with the rational data.
 
 #### Counting marked sites by orbit
 

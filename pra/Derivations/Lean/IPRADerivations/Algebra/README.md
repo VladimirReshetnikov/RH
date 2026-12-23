@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **2,275 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
+This directory contains **2,283 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
 
 ## Main themes
 
@@ -366,6 +366,20 @@ given a translated coordinate identity over the quadratic algebra.
 from a quadratic identity with `2p²+2p` extra degrees and the same
 increase in the precision exponent.
 
+[Differentiate equalities in a table quotient](DividedPowers/TableSlopeRestriction.lean)
+with one extra row. [Express the theta numerator and tangent](DividedPowers/ThetaCoordinateExpressions.lean)
+and [recover both coordinate identities](DividedPowers/ThetaPolynomialAction.lean)
+from a theta polynomial test at invertible speed and zero offset.
+
+[Apply the theta identities to two motions](DividedPowers/ThetaMotionCoordinates.lean),
+[restrict them to the original curve history](DividedPowers/CurveThetaCoordinates.lean)
+and [transfer them to ordinary jets](DividedPowers/WeightedThetaCoordinates.lean)
+using normalized multiplicative weights.
+
+[Express the differential identities as finite jet tests](DividedPowers/JetPolynomialTest.lean)
+and [obtain a ramified action from a rational map](DividedPowers/RamifiedSamplePolynomial.lean)
+with normalized constant rows on the translated cubic.
+
 [Interchange row and column sums of residue vectors](FiniteAlgebra/ResidueVectorFubini.lean)
 at any positive modulus.
 
@@ -376,4 +390,4 @@ to [transfer a table of responses](FiniteFields/Words/FieldResponseTransfer.lean
 
 ## Catalog
 
-- [`MODULES.md`](MODULES.md) — 335-module catalog linking each Lean file to its source packet and proved theorems.
+- [`MODULES.md`](MODULES.md) — 343-module catalog linking each Lean file to its source packet and proved theorems.

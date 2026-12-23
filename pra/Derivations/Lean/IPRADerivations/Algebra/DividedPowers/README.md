@@ -918,6 +918,31 @@ Its first derivative uses the extra row of the curve history.
 action at degree `d` and precision `2d`. The multiplier is expressed
 as the product `X^(p−1)(−b)`.
 
+[TableSlopeRestriction](TableSlopeRestriction.lean) turns an equality
+at length `N+1` into value and tangent equalities at length `N`.
+[ThetaCoordinateExpressions](ThetaCoordinateExpressions.lean) gives
+the numerator and its derivative in any commutative ring.
+[ThetaPolynomialAction](ThetaPolynomialAction.lean) applies the
+calculation to a theta polynomial test with zero offset, constant
+parameters and `X′ = rV` for invertible `r`. The two resulting
+identities have denominators cleared and allow `m = 0`.
+
+[ThetaMotionCoordinates](ThetaMotionCoordinates.lean) derives both
+coordinate equations for motions at speeds one and a unit `z`.
+[CurveThetaCoordinates](CurveThetaCoordinates.lean) takes a theta
+test at length `d+2` for the zero initial point and returns the
+equations on the curve history through degree `d`.
+[WeightedThetaCoordinates](WeightedThetaCoordinates.lean) gives
+the ordinary jet equations for multiplicative weights starting at
+one. The third derivative sum can be empty.
+
+[JetPolynomialTest](JetPolynomialTest.lean) expresses a jet certificate
+by two equalities of reduced rows. Differentiate before truncating.
+[RamifiedSamplePolynomial](RamifiedSamplePolynomial.lean) takes
+`A(0) = 0`, `B(0) = 1` and two differential identities on the curve
+or at the indeterminate. For odd prime `p` and `d ≥ 1` it constructs
+the action in `quadraticActionTest` at the required longer length.
+
 [TranslatedCurveUnits](TranslatedCurveUnits.lean) proves that the corrected
 curve and the two exponential factors have unit constant coefficient.
 [TranslatedSplitSlope](TranslatedSplitSlope.lean) and
