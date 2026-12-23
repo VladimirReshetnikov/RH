@@ -1,6 +1,6 @@
 # `Algebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 282 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 283 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -265,6 +265,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`Algebra/FiniteSeries/StandardOppositeBasis`](FiniteSeries/StandardOppositeBasis.lean) | Finite series | With the dyadic and inert hypotheses, `opposite_basis` computes an invertible signed matrix modulo p^k of size 2φ(D) for every k ≥ 1 and any representative cost. The matrix and its inverse reduce to the prescribed pair modulo p. |
 | [`Algebra/FiniteSeries/TwistedBlocks`](FiniteSeries/TwistedBlocks.lean) | Finite series | If block `b` is the initial block scaled by `A^b`, `fold_twisted_blocks` factors the whole sum. For periodic weights, `fold_periodic_powers_zero` proves cancellation when `W^(w m) = 1` and `W^w` is separated from one. |
 | [`Algebra/FiniteSeries/CoprimePowers`](FiniteSeries/CoprimePowers.lean) | Finite series | For `D ≥ 1`, `separated_powers_of_coprime` preserves separated powers under `A ↦ A^u` when `gcd(u,D) = 1`. If `D = m w` with `m ≥ 2` and `w ≥ 1`, `separated_root_of_factor` makes `A^w` a separated `m`th root. |
+| [`Algebra/FiniteSeries/ConjugateRoots`](FiniteSeries/ConjugateRoots.lean) | Finite series | For `D ≥ 1` and `W^D = 1`, `coeff_inverse_of_period` gives the inverse `W^(D−1)`. Under the coefficient bounds, `separated_inverse_powers` preserves separation. The identity `coeff_mul_neg_neg` cancels the two signs in a product. |
 | [`Algebra/FiniteSeries/ScalarPowerExchange`](FiniteSeries/ScalarPowerExchange.lean) | Finite series | If `c(i)` is the sum of row `i`, `scalar_power_exchange` rewrites the sum of `c(i) W^i` as the sum of the columns weighted by those same powers. The two cell programs need agree only on the rectangle. |
 | [`Algebra/FiniteSeries/PackedScalarPower`](FiniteSeries/PackedScalarPower.lean) | Finite series | `scalar_power_sum_eq_packed_eval` identifies a weighted sum of powers with evaluation of its coefficient sequence in ascending degree order, including length zero. |
 | [`Algebra/FiniteSeries/PackedWordEvaluation`](FiniteSeries/PackedWordEvaluation.lean) | Finite series | For `q ≥ 2`, `d ≥ 1` and `J < q^d`, `scan_eq_packed_eval_of_digits` identifies a Horner scan with packed evaluation if the low `m` digits agree with the coefficient residues. `signed_value_eq_scalar_power` reads the signed value as two combined sums of powers. |

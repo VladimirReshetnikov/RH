@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,799 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,800 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -637,6 +637,13 @@ prime power precision under the dyadic and coprimality assumptions.
 extracts the constant from column one and the basis coefficient
 from column zero. The [relative phase estimate](TerminalVacuumQuadraticSourceRows.lean)
 uses both columns in the original row order.
+
+## Conjugate evaluations
+
+[SpreadNeighborTraceClassConjugateProduct](SpreadNeighborTraceClassConjugateProduct.lean)
+uses the trace calculation at the inverse root. Under the same
+arithmetic hypotheses as the [block product](SpreadNeighborTraceClassBlockProduct.lean),
+multiplication holds for conjugate evaluations at every reduced label.
 
 ## Column counts and directed fees
 
