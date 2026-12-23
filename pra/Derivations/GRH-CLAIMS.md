@@ -3517,6 +3517,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Algebra/FiniteFields/Words/CompanionKernelPair`](Lean/IPRADerivations/Algebra/FiniteFields/Words/CompanionKernelPair.lean) | For a rectangle intertwining sums of transposed companion blocks, `standard_kernel_image_pair` supplies both Gaussian image counts. The transpose uses the original companion blocks. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCopiesBlocks`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCopiesBlocks.lean) | For positive block size, `copies_intertwine` derives the intertwining equation for two direct sums from `BZ = ZC` on every square block `Z`. Theorem `transpose_copies` transposes each summand. |
 | [`Algebra/FiniteFields/Words/FieldRectangle`](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldRectangle.lean) | For a valid field presentation, `fieldRectangle_block` expands each entry as the transpose of its multiplication matrix. For `n+h` rows and `n` columns, `fieldRectangle_images` counts frame images in both kernels in prime coordinates. |
+| [`Algebra/FiniteFields/Words/FieldImageCounts`](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldImageCounts.lean) | For a field rectangle with `n+h` rows, `n` columns and extension nullity `d`, `source_count` and `target_count` give the weighted Gaussian coefficients `z^((n+h)i) [d choose i]_q` and `z^(nj) [d+h choose j]_q`. |
+| [`Algebra/FiniteFields/Words/FieldImageTransfer`](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldImageTransfer.lean) | For `q = p^f = z²`, `z = p^b`, `h = T+1` and `μ ≥ b(Ti+i²)`, `image_transfer` evaluates the signed sum of weighted target counts as `p^μ` times the weighted source count. For `i ≤ r ≤ T` and `2b ≤ B`, `image_transfer_box` takes `μ = B r T`. |
 | [`GRH/Completion/TerminalNullChoicePrices`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoicePrices.lean) | Encode one pairing and h coordinate tests as a price list and compute its weight. |
 | [`GRH/Completion/TerminalNullChoiceTotal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceTotal.lean) | Show the scaled price blocks total the required deduction, including the unramified price case. |
 | [`GRH/Completion/TerminalNullChoiceCover`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceCover.lean) | Force a strict pairing or coordinate test on any underpaid edge once exempt edges have their ordinary charge. |
@@ -12745,6 +12747,31 @@ replaces each entry `x` by `M(x)ᵀ`, since the multiplication matrix
 the companion. The two image counts therefore apply to `Y` and its
 prime-coordinate transpose `Yᵀ` for every `j`, with no separate
 intertwining hypothesis.
+
+#### An explicit integer sum of weighted image counts
+
+For a packed `(n+h) × n` matrix over a valid field of size `q = p^f`,
+let `d` be the extension dimension of the kernel in prime coordinates.
+Write `S` and `D` for the [weighted image counts](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldImageCounts.lean) in the
+kernel and the kernel of the transpose, respectively.
+
+```
+S(i) = z^((n+h)i) [d choose i]_q
+D(j) = z^(nj) [d+h choose j]_q.
+```
+
+Take `z = p^b`, `q = z²`, `h = T+1` and `μ ≥ b(Ti+i²)`. With `N = n` in
+the [integral table](Lean/IPRADerivations/Combinatorics/GaussianBinomialTable.lean), `imageRow` verifies the summand
+condition `appliesRow` at `a = d+h`. The [packed sum](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldImageTransfer.lean)
+then satisfies the integer identity
+
+```
+imageSum(i) = Σ_{j≤i} A(i,j) D(j) = p^μ S(i).
+```
+
+The common scale `μ = B r T` works for every `i ≤ r ≤ T` if `2b ≤ B`.
+Applying this numerical identity to a local Hecke operator still
+requires identifying its summands and accounting for the character factors.
 
 #### One coordinate at one precision
 

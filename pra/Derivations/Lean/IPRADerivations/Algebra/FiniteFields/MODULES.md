@@ -51,6 +51,8 @@ Back to the [proof guide](README.md).
 | [`CompanionKernelImages`](Words/CompanionKernelImages.lean) | For `WY = YU` with `f h` excess rows and full companion counts for `U` and `Wᵀ`, `kernel_image_pair` counts distinct images of frames from `j` companion blocks in the two kernels as `[b choose j]_q` and `[b+h choose j]_q`. |
 | [`CompanionKernelPair`](Words/CompanionKernelPair.lean) | For a rectangle intertwining sums of transposed companion blocks, `standard_kernel_image_pair` supplies both Gaussian image counts. The transpose uses the original companion blocks. |
 | [`FieldRectangle`](Words/FieldRectangle.lean) | For a valid field presentation, `fieldRectangle_block` expands each entry as the transpose of its multiplication matrix. For `n+h` rows and `n` columns, `fieldRectangle_images` counts frame images in both kernels in prime coordinates. |
+| [`FieldImageCounts`](Words/FieldImageCounts.lean) | For a field rectangle with `n+h` rows, `n` columns and extension nullity `d`, `source_count` and `target_count` give the weighted Gaussian coefficients `z^((n+h)i) [d choose i]_q` and `z^(nj) [d+h choose j]_q`. |
+| [`FieldImageTransfer`](Words/FieldImageTransfer.lean) | For `q = p^f = z²`, `z = p^b`, `h = T+1` and `μ ≥ b(Ti+i²)`, `image_transfer` evaluates the signed sum of weighted target counts as `p^μ` times the weighted source count. For `i ≤ r ≤ T` and `2b ≤ B`, `image_transfer_box` takes `μ = B r T`. |
 
 ## Orbits
 

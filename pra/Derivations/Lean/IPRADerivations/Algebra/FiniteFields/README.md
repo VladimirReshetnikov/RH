@@ -34,6 +34,12 @@ for `U` and `W`.
 The resulting blocks commute with the transposed companion, so the
 two counts apply for every `(n+h) × n` matrix of field elements.
 
+[Weight the two counts](Words/FieldImageCounts.lean) by powers of
+`z` with `z² = q`. For `z = p^b`, `h = T+1` and `μ ≥ b(Ti+i²)`,
+[sum row `i` of the integral table](Words/FieldImageTransfer.lean)
+against the weighted target counts to obtain `p^μ` times the
+weighted source count.
+
 See the [module catalog](MODULES.md) for individual theorems.
 
 ## Quadratic fields
