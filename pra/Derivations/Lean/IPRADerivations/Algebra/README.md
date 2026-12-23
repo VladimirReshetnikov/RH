@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **2,239 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
+This directory contains **2,240 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
 
 ## Main themes
 
@@ -297,6 +297,9 @@ by mapping the computed root and the inverse scale to their residue values.
 [Lift a quadratic unit into the Fourier tower](FiniteSeries/WordTowerSquare.lean).
 Its projection to the residue field fixes the sign of the square root.
 
+[Exclude roots of a quadratic using the prime character](PolynomialWords/QuadraticCharacterRoot.lean).
+For `d ≡ 7 mod 8` a negative character already rules out `p = 2`.
+
 [Interchange row and column sums of residue vectors](FiniteAlgebra/ResidueVectorFubini.lean)
 at any positive modulus.
 
@@ -307,4 +310,4 @@ to [transfer a table of responses](FiniteFields/Words/FieldResponseTransfer.lean
 
 ## Catalog
 
-- [`MODULES.md`](MODULES.md) — 297-module catalog linking each Lean file to its source packet and proved theorems.
+- [`MODULES.md`](MODULES.md) — 298-module catalog linking each Lean file to its source packet and proved theorems.

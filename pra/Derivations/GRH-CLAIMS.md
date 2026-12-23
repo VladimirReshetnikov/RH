@@ -2471,6 +2471,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/HeckeColength/LocalArithmetic/HeckeColengthMonicWordLift`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/LocalArithmetic/HeckeColengthMonicWordLift.lean) | The wrapper `selectedRawDeterminantFromPrime` uses the prescribed monic word and the multiplication tensor at the same prime-power precision. The coefficient lift is in `Algebra.PolynomialWords.MonicWordLift`. |
 | [`Algebra/PolynomialWords/IrreducibleSearch`](Lean/IPRADerivations/Algebra/PolynomialWords/IrreducibleSearch.lean) | Computes the least accepted monic word over the literal finite range and proves its exact bounded search behavior. |
 | [`Algebra/PolynomialWords/MonicWordLift`](Lean/IPRADerivations/Algebra/PolynomialWords/MonicWordLift.lean) | For positive target base q, `lift_monic_word_digit_mod` reads each low coefficient modulo q. Theorem `lift_monic_word_self` recovers a bounded word at its original base. At precision one `prescribed_monic_word_one` recovers the selected word when the search succeeds. |
+| [`Algebra/PolynomialWords/QuadraticCharacterRoot`](Lean/IPRADerivations/Algebra/PolynomialWords/QuadraticCharacterRoot.lean) | For primes `p,d` with `d ≡ 7 mod 8`, `odd_of_quadM_at_seven` excludes `p = 2` when the character of `p` modulo `d` is negative. Given `p ≠ d`, `noRoot_of_quadM_at_seven` excludes roots of `X² + d` modulo `p`. |
 | [`Algebra/FiniteAlgebra/Monic/MonicTensorReading`](Lean/IPRADerivations/Algebra/FiniteAlgebra/Monic/MonicTensorReading.lean) | Identifies the literal monic remainder and computed tensor product law on powers of a root of the supplied original monic relation. |
 | [`Foundations/StandardModel/RadixWords`](Lean/IPRADerivations/Foundations/StandardModel/RadixWords.lean) | Reads base digits of coded words, calculates the effect of appending a leading one and proves uniqueness from bounded digits. |
 | [`Algebra/PolynomialWords/MonicArithmeticReading`](Lean/IPRADerivations/Algebra/PolynomialWords/MonicArithmeticReading.lean) | Reads the literal packed modular addition and convolution as polynomial coefficients over the base residue ring. |
@@ -3497,6 +3498,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Foundations/HistogramExpansion`](Lean/IPRADerivations/Foundations/HistogramExpansion.lean) | `expand` writes each index as many times as its histogram entry. `expand_count` recovers the multiplicity, `expand_lt` bounds the entries and `expand_sum` evaluates any sum over the list. |
 | [`GRH/Completion/TerminalNullSiteHistogram`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSiteHistogram.lean) | `selector_rows` realizes every prescribed histogram with identity labels. `selected_stage_counts` recovers the stage table and `selected_stage_degree` computes its degree. |
 | [`GRH/Completion/TerminalNullPrimeStageNetwork`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageNetwork.lean) | `price_at_records` obtains the partner permutation, gap and scale bounds, histogram comparison and selector ceiling on the network of the supplied bounded selectors with exact counts. |
+| [`GRH/Completion/TerminalNullPrimeStageDegreeFloor`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageDegreeFloor.lean) | For `D ≥ 2`, `stage_degree_long` bounds the degree below by `xb` using label one. For a valid stage with `D ≥ 2`, bounded columns and exact counts, `trace_last_far` gives `N ≤ p^(curveLast p d + 1)` at the full rank trace degree `d`. |
+| [`GRH/Completion/TerminalNullPrimeStageCurveLast`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageCurveLast.lean) | Given source readiness and prime `p`, `stage_last_far` gives `far ≤ p^(stageLast + 1)` before stage validity. With the rank, shift and table conditions, `trace_last_far` gives the bound at the trace degree of the unmarked inert stage. |
+| [`GRH/Completion/TerminalNullPrimeStageAtTrace`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageAtTrace.lean) | For a valid prime stage with `D ≥ 2`, bounded columns and exact counts, `valid_at_trace` preserves validity when `atTrace` sets the cutoff to the last digit of the full rank trace degree. |
 | [`GRH/Completion/TerminalNullPrimeStageProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageProduct.lean) | In a generated model, `comparison_product` derives the prime valuation bound for a scaled entry of the changed row from the stage, record, word, charge and theta comparison hypotheses. |
 | [`Foundations/GeneratedModels/Membership`](Lean/IPRADerivations/Foundations/GeneratedModels/Membership.lean) | At any point of a PRA model, read conjunction, disjunction, implication, negation and equivalence as statements about membership. Use `mem_and_iff` before splitting a pair and `mem_imp_iff` before applying an implication. |
 | [`GRH/Completion/TerminalNullPrimeStageVolume`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageVolume.lean) | `residue_box_le` sums the per-site bounds on order and weight. Under the stage size and offset hypotheses, `degree_square` bounds the number of boxes by `b²`. |
@@ -3584,6 +3588,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullPrimeStageSize`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageSize.lean) | `residue_column_le` bounds the total number of higher columns. `price_bound` reduces the stage price bound to size conditions and an estimate for the adjusted cost. |
 | [`GRH/Completion/TerminalNullPrimeStageSource`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageSource.lean) | At an active small nonsplit prime, `cleared_loss` computes the exact scaled loss. `price_threshold` uses it to transfer the stage comparison to the original source threshold. |
 | [`GRH/Completion/TerminalNullPrimeStageGuards`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageGuards.lean) | For a ready source with `18480 ∣ q ∣ 2(d+1)`, `active_prime_guards` gives `p ∤ D` and the character cases at any active prime. With `d ≡ 9239 mod 18480` and the rank, offset and depth bounds, `ordinary_stage_cases` gives a valid inert stage or a valid ramified stage with zero collision rate. |
+| [`GRH/Completion/TerminalNullPrimeStageInert`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageInert.lean) | Under the readiness and modulus conditions, `active_noRoot` proves that `X² + twist` has no root modulo an active prime distinct from the twist. |
 | [`GRH/Completion/TerminalNullPrimeStageSupport`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageSupport.lean) | For inert stages with marks restricted by a short power, `support_price` bounds the signed price from the size conditions, the repeated row cost and a bound on the remaining costs. |
 | [`Foundations/PermutationIncidenceBalance`](Lean/IPRADerivations/Foundations/PermutationIncidenceBalance.lean) | `pullback_sum` preserves a sum of functions of entries along a bounded map with a left inverse. `exchange_sum` uses the first permutation of a nonempty family. |
 | [`Foundations/PermutationIncidenceWeights`](Lean/IPRADerivations/Foundations/PermutationIncidenceWeights.lean) | If the function vanishes at zero, `weighted_constant` needs a constant weight only on the support. `balanced_shift` balances two equal masses after a common signed shift. |
@@ -14060,6 +14065,53 @@ Two additional hypotheses remain for `d ≥ 1`.
 * `frameTop` must identify the residual product entry at each `j`
   with the block coefficient of `Gt(j)` at `(⌊d/D⌋, d mod D)`.
   The product uses the same lifted matrix, scale and weights.
+
+#### The quadratic at an active prime
+
+For distinct odd primes `p,d` with `⌊d/2⌋` odd,
+[`noRoot_of_quadM`](Lean/IPRADerivations/Algebra/PolynomialWords/QuadraticCharacterRoot.lean) uses a negative quadratic character
+of `p` modulo `d` to exclude roots of `X² + d` modulo `p`. When
+`d ≡ 7 mod 8` the character at two is positive, so the negative
+character test already forces `p` odd.
+
+Assume `ready z c`, `18480 ∣ z.modulus` and
+`z.modulus ∣ 2(z.twist + 1)`. Given `smallNonsplit z.twist p z.far = 1`
+and `p ≠ z.twist`, the [prime guards](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageGuards.lean) give the inert
+case. Then [`active_noRoot`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageInert.lean) supplies the rootlessness
+hypothesis for the [tower square root](Lean/IPRADerivations/Algebra/FiniteSeries/WordTowerSquare.lean). The ramified
+case is excluded. The tower still needs a valid field word of even
+degree, positive precision and degree multiplier, the length bound
+and a unit pair.
+
+#### Choosing the curve cutoff before stage validity
+
+The [degree bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageDegreeFloor.lean) uses the reduced label one. For
+`D ≥ 2` it contributes `xb` to the stage degree. Thus `x,b ≥ 1`
+and `DN ∣ b` give `N ≤ xb ≤ stageDegree`. With `m > 1`, `h ≥ 1`,
+`baseShift m h ≤ 3g`, bounded columns and exact counts, the
+[trace degree](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageNetwork.lean) at full rank equals the stage degree.
+
+For a ready source and prime `p`, set
+[`stageLast`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageCurveLast.lean) to [`curveLast`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveDigits.lean) at the
+stage degree. Readiness gives `1 ≤ far ≤ stageDegree`, hence
+`far ≤ p^(stageLast + 1)`. With the rank, shift and table conditions
+above, the same bound holds at the trace cutoff of the
+[unmarked inert stage](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageSource.lean). Neither the counts nor the
+degree depends on the marks or branch. Stage validity remains a
+separate obligation.
+
+#### Replacing the cutoff of a valid stage
+
+For a filling `V` set `d = a.traceDegree r V a.rank G Z`.
+The [trace degree](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageNetwork.lean) is independent of the old
+cutoff. [`atTrace`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageAtTrace.lean) changes only `t`, setting it to
+`curveLast a.p d`. The network then uses the branch gaps, count and
+depth at that digit.
+
+For a valid stage with `D ≥ 2`, bounded columns and exact counts,
+the [trace bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageDegreeFloor.lean) gives `N ≤ p^(t + 1)` for this
+choice. This is the only validity condition that depends on `t`.
+A price bound at the new cutoff still requires a separate argument.
 
 #### Counting marked sites by orbit
 

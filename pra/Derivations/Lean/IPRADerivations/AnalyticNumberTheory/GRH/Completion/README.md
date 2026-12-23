@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,803 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,807 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -666,6 +666,27 @@ with entry scale `(Hk)⁻¹` and weight `Hk²` under the branch, scale,
 divisibility and unit conditions. The denominator bound remains in
 every degree. Only positive degrees require the curve tests and
 the top coefficient identity for each word.
+
+## The inert prime quadratic
+
+[Exclude roots of the twist quadratic](TerminalNullPrimeStageInert.lean)
+at an active prime distinct from the twist under the readiness and
+modulus conditions. This supplies the rootlessness hypothesis for
+the tower construction.
+
+## Curve cutoff for a prime stage
+
+[Use label one to bound the stage degree](TerminalNullPrimeStageDegreeFloor.lean)
+and [choose the cutoff from the source](TerminalNullPrimeStageCurveLast.lean).
+Readiness and primality give `far ≤ p^(stageLast + 1)` before stage
+validity. Passing to the trace degree requires the rank, shift and
+table conditions.
+
+## Validity at the trace cutoff
+
+[Set the cutoff to the last digit of the trace degree](TerminalNullPrimeStageAtTrace.lean).
+For a valid stage with `D ≥ 2`, bounded columns and exact counts
+preserve validity after this change.
 
 ## Column counts and directed fees
 

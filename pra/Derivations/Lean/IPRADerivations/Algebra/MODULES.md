@@ -1,6 +1,6 @@
 # `Algebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 297 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 298 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -101,6 +101,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`Algebra/PolynomialWords/IrreducibleCertificate`](PolynomialWords/IrreducibleCertificate.lean) | [GRH iPRA translation](../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Compiles the uniform open bounded divisor-exclusion derivations into the original packed monic irreducible acceptance bit. |
 | [`Algebra/PolynomialWords/IrreducibleSearch`](PolynomialWords/IrreducibleSearch.lean) | [GRH iPRA translation](../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Computes the least accepted monic word over the literal finite range and proves its exact bounded search behavior. |
 | [`Algebra/PolynomialWords/MonicWordLift`](PolynomialWords/MonicWordLift.lean) | Packet arithmetic | For positive target base q, `lift_monic_word_digit_mod` reads each low coefficient modulo q. Theorem `lift_monic_word_self` recovers a bounded word at its original base. At precision one `prescribed_monic_word_one` recovers the selected word when the search succeeds. |
+| [`Algebra/PolynomialWords/QuadraticCharacterRoot`](PolynomialWords/QuadraticCharacterRoot.lean) | Packet arithmetic | For primes `p,d` with `d ≡ 7 mod 8`, `odd_of_quadM_at_seven` excludes `p = 2` when the character of `p` modulo `d` is negative. Given `p ≠ d`, `noRoot_of_quadM_at_seven` excludes roots of `X² + d` modulo `p`. |
 | [`Algebra/PolynomialWords/MonicPower`](PolynomialWords/MonicPower.lean) | Packet arithmetic | Compute the lower word of a power-basis product and bound it by the size of the word space (`monic_power_word_lt`). |
 | [`Algebra/PolynomialWords/PrimePolynomialInverse`](PolynomialWords/PrimePolynomialInverse.lean) | [GRH iPRA translation](../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Uses the original irreducibility test and inverse descent to produce and cancel with a bounded inverse for any nonzero prime polynomial word. |
 | [`Algebra/PolynomialWords/ReducedProduct`](PolynomialWords/ReducedProduct.lean) | Packet arithmetic | Prove associativity of reduced products, invariance of the remainder under widening and agreement on powers (`reduced_word_product_assoc`, `monic_remainder_widen`, `reduced_word_product_basis`). |
