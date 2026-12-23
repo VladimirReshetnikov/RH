@@ -3569,6 +3569,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullPrimeStageFillingCost`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageFillingCost.lean) | `charge_of_nonzero` bounds the recorded filling cost from a nonzero changed entry, exact counts and aligned selections along the permutations. |
 | [`GRH/Completion/TerminalNullPrimeStageDiagonal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageDiagonal.lean) | `adjusted_cost` compares a proposed multiplier valuation with the row difference, singleton charge and additional costs. The remaining bound uses the supported count and the allowed slack. |
 | [`GRH/Completion/TerminalNullPrimeStageNormalized`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageNormalized.lean) | With the theta comparison and a fitting word, `normalized_product` bounds the valuation after multiplying the changed entry by an explicit ratio of prime powers. |
+| [`AnalyticNumberTheory/HarmonicSums/Elementary/ScaledOppositeWeights`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/ScaledOppositeWeights.lean) | `scaled_zero_allowance` bounds the exceptional column after multiplication by `p L`. `layer_bounds` supplies the two size inequalities from bounds on the prime, period, rank and cutoff. |
+| [`GRH/Completion/TerminalNullPrimeStagePlainPrice`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStagePlainPrice.lean) | `plain_price` bounds the stage price with zero row cost and zero multiplier valuation. Only the ramified branch requires the two exceptional column size inequalities. |
+| [`GRH/Completion/TerminalNullPrimeStageSupportedThreshold`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageSupportedThreshold.lean) | On a valid inert stage with short support and early coverage, `supported_threshold` gives a common lower bound after the slot cost, the denominator at every site and the residual for the marked sites. |
 | [`GRH/Completion/TerminalNullChoicePrices`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoicePrices.lean) | Encode one pairing and h coordinate tests as a price list and compute its weight. |
 | [`GRH/Completion/TerminalNullChoiceTotal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceTotal.lean) | Show the scaled price blocks total the required deduction, including the unramified price case. |
 | [`GRH/Completion/TerminalNullChoiceCover`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceCover.lean) | Force a strict pairing or coordinate test on any underpaid edge once exempt edges have their ordinary charge. |
@@ -13159,6 +13162,39 @@ The product of this ratio with entry `i` of the changed row has
 valuation at least `lower(slotCost+u,E)` whenever nonzero. The
 operator argument still has to realize this multiplier on the same
 filling.
+
+#### The plain price and the supported threshold
+
+Write `Q = φ(D)`, `U = Q x b`, `B = columnOffset` and `J = boxOffset`.
+On a valid stage let `N ≥ 4`, `D, rank, p ≤ N`, `b = weightBase(D,N) ≥ N^13`,
+`1 ≤ L ≤ N`, `R ≥ 1`, `v ≤ R` and `11H ≤ X`. Use the rank as the width,
+with bounded columns and exact height counts. Suppose
+
+```
+L (b+B) ≤ x b,     N L (B+J) ≤ x b.
+```
+
+On the ramified branch also assume `p L ≤ x` and `p L (m+1) ≤ N`.
+The [exceptional column estimate](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/ScaledOppositeWeights.lean) then bounds
+`p L exceptional` by `3U`. With zero recorded charge and zero
+multiplier valuation, the [price bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStagePlainPrice.lean) on either
+branch is `H price(L,v,slotCost,0,0) ≤ 2U X R`.
+
+For the [supported inert estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageSupportedThreshold.lean), assume
+`q ≥ 1`, `q ∣ D`, `H ≥ 1`, `L³ ≤ N`, `N L² B ≤ x b` and
+`earlyCovered(L,v)`. Restrict the mark table to the even-power
+support of length `i+1` with `p^i < L`. Put
+
+```
+r = leastExponent(p,L)
+u = (j+1) Q r (h−1)
+E = r (offWeight + B) C
+p Y = 2 N! (2U X R),
+```
+
+where `C` counts the nonzero entries of the restricted table.
+Then `commonThreshold(L,H,Y) ≤ lower(slotCost + Q u,E)`.
+Each of the `Q` sites contributes the same denominator exponent.
 
 #### One coordinate at one precision
 

@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,780 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,782 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -727,6 +727,17 @@ uses a ratio of prime powers to remove these contributions from
 the valuation bound, assuming the theta comparison.
 
 See [the hypotheses and estimate](../../../../../GRH-CLAIMS.md#normalizing-one-entry-of-the-changed-row).
+
+## The plain price and the supported threshold
+
+The [plain price](TerminalNullPrimeStagePlainPrice.lean) applies on
+either branch when the row charge and multiplier valuation are zero.
+For an inert stage with short support and early coverage, the
+[common threshold](TerminalNullPrimeStageSupportedThreshold.lean)
+allows the slot cost, a denominator at every site and the residual
+on the marked sites.
+
+See [the hypotheses and estimate](../../../../../GRH-CLAIMS.md#the-plain-price-and-the-supported-threshold).
 
 ## Module groups (by filename prefix)
 
