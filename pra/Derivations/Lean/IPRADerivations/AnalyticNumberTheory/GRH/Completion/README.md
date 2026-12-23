@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,751 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,755 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -654,6 +654,14 @@ column vanishes. This gives a [scaled charge bound](TerminalNullCollisionScale.l
 A [zero collision sum](TerminalNullCollisionZero.lean) supplies the
 condition at every scale.
 See [the full conditions](../../../../../GRH-CLAIMS.md#pricing-the-columns-beyond-a-cutoff).
+
+[Check only the short powers](TerminalNullShortCoverage.lean) below
+`N` congruent to `−1`. For inert stages the [order test](TerminalNullOrderCoverage.lean)
+works at scale one with arbitrary marks. [Dyadic marks](TerminalNullDyadicCollision.lean)
+give zero positive collisions when a power of two divides the conductor
+but misses `p+1`. At the [ramified prime](TerminalNullRamifiedCollision.lean)
+the residue seven modulo sixteen suffices if `16 ∣ q`.
+See [the full conditions](../../../../../GRH-CLAIMS.md#odd-powers-and-the-two-halves-of-a-period).
 
 ## Module groups (by filename prefix)
 

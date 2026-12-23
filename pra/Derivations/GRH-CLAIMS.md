@@ -3436,6 +3436,22 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullCollisionScale`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCollisionScale.lean) | For a valid stage with `q ≥ 1` and `q ∣ D`, `scaled_charge` bounds the collision sum from vanishing of the columns at powers `y` with `V y < p L`. |
 | [`GRH/Completion/TerminalNullPrimeStageCutoff`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageCutoff.lean) | `covers_active` bounds the number of positive powers below the cutoff. `active_count_lt` controls this bound after multiplication by the prime. `counted_at_cutoff` applies it to the signed selector. |
 | [`GRH/Completion/TerminalNullCollisionZero`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCollisionZero.lean) | On a valid stage `covered_of_collision_zero` turns a zero collision sum into `earlyCovered L V` for arbitrary `L,V`. |
+| [`AnalyticNumberTheory/ModularArithmetic/OddPowerPeriod`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/OddPowerPeriod.lean) | For odd `p` with `U ∣ p+1`, `odd_power` reduces each odd power to `p` modulo `2U`. If `2U ∤ p+1`, then `exact_divisor` gives `2U ∤ p^e+1` at each odd exponent `e`. |
+| [`AnalyticNumberTheory/ModularArithmetic/OppositePowerExclusion`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/OppositePowerExclusion.lean) | Exclude the residue `−1` from all powers of an involution that misses it modulo a divisor greater than two. `no_hit_of_seven` applies this modulo sixteen. |
+| [`AnalyticNumberTheory/ModularArithmetic/OppositeOrder`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/OppositeOrder.lean) | `hit_iff` detects odd powers congruent to `−1` by the order of `−p`. `test_or_short_hit` gives an order test or the first odd hit with preceding power below the threshold. |
+| [`AnalyticNumberTheory/ModularArithmetic/DyadicOddPower`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/DyadicOddPower.lean) | For odd `p`, `at_odd_power` identifies the exact power of two dividing one plus any odd power of `p`. |
+| [`AnalyticNumberTheory/ModularArithmetic/HalfPeriodBit`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/HalfPeriodBit.lean) | `mark_flip` exchanges the halves of a period `2U` on odd labels under multiplication by `−y` when `U ∣ y+1` and `2U ∤ y+1`. |
+| [`AnalyticNumberTheory/ModularArithmetic/DyadicOrder`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/DyadicOrder.lean) | `dvd_square_return` forces a power of two to divide each return time of the square. `dyadic_dvd` transfers it to the order of `−p`. |
+| [`AnalyticNumberTheory/ModularArithmetic/HalfPeriodOrbit`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/HalfPeriodOrbit.lean) | For even `U` and odd `p` with `(p+1)/U` an odd integer, `mark_pow` preserves the half-period bit of an odd label under all powers of `p`. Negation reverses it. |
+| [`AnalyticNumberTheory/ModularArithmetic/ClassOneBitSplit`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/ClassOneBitSplit.lean) | `count_halves` counts the marked and unmarked units in class one equally when a permutation preserves class membership and exchanges the two bits there. |
+| [`AnalyticNumberTheory/ModularArithmetic/DyadicMarkedPowers`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/DyadicMarkedPowers.lean) | `dyadic_pair` gives complementary marks at the ends of every negative odd power route using one table for the whole progression. |
+| [`AnalyticNumberTheory/ModularArithmetic/DyadicClassOneSplit`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/DyadicClassOneSplit.lean) | Given an odd power congruent to `−1`, `dyadic_halves` splits the units in class one equally. `dyadic_half_le` bounds the class size by twice the marked count for any covering table. |
+| [`Foundations/PermutationBitSplit`](Lean/IPRADerivations/Foundations/PermutationBitSplit.lean) | `equal_partition` proves equal counts of two parts exchanged by a bounded map with a left inverse. The condition on the bits is needed only on selected sites. |
+| [`AnalyticNumberTheory/HarmonicSums/Elementary/OppositePowerSupport`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/OppositePowerSupport.lean) | `zero_on_support` reduces vanishing of a term bounded by an opposite residue weight to the case `y < N` and `q ∣ y+1`. |
+| [`GRH/Completion/TerminalNullDyadicCollision`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullDyadicCollision.lean) | For an inert stage with a sufficiently large power of two dividing the conductor, `covered_of_dyadic` proves early coverage whenever the marks include the dyadic marks on class one. |
+| [`GRH/Completion/TerminalNullRamifiedCollision`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullRamifiedCollision.lean) | `ramified_covered` removes the positive collision sum for `16 ∣ q` and `d ≡ 7 mod 16`. `ordinary_ramified_covered` specializes this to the ordinary residue conditions. |
+| [`GRH/Completion/TerminalNullShortCoverage`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullShortCoverage.lean) | `covered_of_short_pairs` reduces early coverage to separation of unmarked sites in class one on short powers below `N` congruent to `−1` modulo `q`. |
+| [`GRH/Completion/TerminalNullOrderCoverage`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullOrderCoverage.lean) | `covered_of_order` proves early coverage at scale one for any marks on a valid inert stage passing the order test. |
 | [`GRH/Completion/TerminalNullChoicePrices`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoicePrices.lean) | Encode one pairing and h coordinate tests as a price list and compute its weight. |
 | [`GRH/Completion/TerminalNullChoiceTotal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceTotal.lean) | Show the scaled price blocks total the required deduction, including the unramified price case. |
 | [`GRH/Completion/TerminalNullChoiceCover`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceCover.lean) | Force a strict pairing or coordinate test on any underpaid edge once exempt edges have their ordinary charge. |
@@ -12283,6 +12299,49 @@ p L δ X ≤ 2 (I+1) F V xb U₁
 
 The test concerns only positive powers. The ramified column at exponent
 zero retains its own allowance.
+
+#### Odd powers and the two halves of a period
+
+Assume a valid stage with `q ≥ 1` and `q ∣ D`. To prove early coverage,
+inspect the [support of the reciprocal weight](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/OppositePowerSupport.lean).
+For `y = p^(1+μi)` with `i < r`, only the following columns need a
+[separation proof](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullShortCoverage.lean).
+
+```
+V y < p L,     y < N,     q ∣ y+1.
+```
+
+There it suffices that no paired sites are both unmarked and in class
+one. The following arithmetic criteria avoid inspecting individual
+pairs.
+
+* **Inert stage.** Put `o = ord_q(−p)`. For odd `e` the
+  [order criterion](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/OppositeOrder.lean) gives `q ∣ p^e+1` exactly when
+  `o ∣ e`. If `o` is even or `L ≤ p^(o−1)`, [any marks suffice](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullOrderCoverage.lean)
+  at `V = 1`. Otherwise `o` itself is an odd hit with `p^(o−1) < L`.
+  One [divisibility test](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/DyadicOrder.lean) gives `2^k ∣ o` when
+  `2^(2j+k) ∣ q` and `p` is in neither class `±1` modulo `2^j`.
+* **Ramified stage.** If `16 ∣ q` and `p = d ≡ 7 mod 16`, then
+  `p² ≡ 1 mod 16` and [no power](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/OppositePowerExclusion.lean) can give `−1`.
+  [Positive collisions vanish](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullRamifiedCollision.lean) for arbitrary marks.
+  In particular `18480 ∣ q` and `d ≡ 9239 mod 18480` suffice.
+
+For a second inert criterion suppose `2^k ∣ D` and `2^k ∤ p+1`.
+Then `p` is odd. Write `U = 2^v₂(p+1)`, so `2U ∣ D`. The
+[odd power identity](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/OddPowerPeriod.lean) preserves the [exact dyadic
+factor](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/DyadicOddPower.lean) of `p^e+1` at every odd exponent. Mark a
+label `τ` when `τ mod 2U ≥ U`. Multiplication by `−p^e` shifts odd
+labels by `U` modulo `2U` and hence [flips the bit](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/HalfPeriodBit.lean).
+Multiplication by `p` itself [preserves it](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/HalfPeriodOrbit.lean).
+
+This [one table](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/DyadicMarkedPowers.lean) works for all odd gaps. Any marks
+covering its marked sites in class one [eliminate all positive
+collisions](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullDyadicCollision.lean). If any odd exponent gives `−1` modulo
+`q`, its permutation also preserves membership in class one. The
+[permutation count](Lean/IPRADerivations/Foundations/PermutationBitSplit.lean) applied to the [class-one
+partition](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/ClassOneBitSplit.lean) then shows that the dyadic marks
+[cover exactly half](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/DyadicClassOneSplit.lean) of this class. A covering
+table marks at least that many.
 
 #### One coordinate at one precision
 
