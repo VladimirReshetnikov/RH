@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **590 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **595 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Distance between natural terms
 
@@ -115,6 +115,19 @@ Use [`equal_partition`](PermutationBitSplit.lean) when a bounded map
 with a left inverse preserves a selected set and flips a bit on that
 set. The two bit values then occur equally often on the selected set.
 The map may have cycles longer than two.
+
+## Costs of repeated entries
+
+For `p ≥ 2`, [`leastExponent p L`](LeastExponent.lean) gives the least
+`r` with `L ≤ p^r`. A [short power](ShortExponent.lean) `p^i < L`
+has `i < r`. If `L ≤ p` this forces `i = 0` and `r = 1`.
+[`weighted_exponent`](WeightedExponent.lean) uses this distinction to
+bound `p L r` times a weighted count. [Count nonzero entries](NonzeroEntries.lean)
+when a table stores arbitrary natural codes instead of bits.
+
+In a product estimate, [`stack_fee_residual`](SignedStackCredit.lean)
+keeps the credit for omitted units when the gain covers those units
+and the remaining costs fit the allowed loss plus a signed residual.
 
 ## Main themes
 - [Standard numeral evaluation](StandardModel/StandardNumeralEvaluation.lean) reads numerals with `eval_num` and `eval_one`. Use `prove_eq_at_numerals` to turn equality at a fixed valuation into a closed iPRA derivation.
@@ -327,7 +340,7 @@ induction step needs the bound `i < N`, use `ipra_binduct_upto N` and
 
 ## Catalog and ledgers
 
-- [`MODULES.md`](MODULES.md) — detailed module catalog (384 entries).
+- [`MODULES.md`](MODULES.md) — detailed module catalog (389 entries).
 - [`FIBER-CLAIMS.md`](../../../FIBER-CLAIMS.md) — claim-by-claim audit for the FIBER packet.
 - [`FINITE-DEMAND-CLAIMS.md`](../../../FINITE-DEMAND-CLAIMS.md) — claim-by-claim audit for the finite-demand packet.
 - [Prefix rules](SequencePrefixRules.lean) collect what every use of agreement through an index needs: it is reflexive, symmetric, transitive and monotone in the index; the two forms with a strict bound; a sequence computed at two lengths.

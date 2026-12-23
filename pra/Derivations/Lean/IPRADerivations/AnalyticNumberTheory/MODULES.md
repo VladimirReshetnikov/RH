@@ -1,6 +1,6 @@
 # `AnalyticNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 507 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 516 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -59,6 +59,15 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`AnalyticNumberTheory/ModularArithmetic/ClassOneBitSplit`](ModularArithmetic/ClassOneBitSplit.lean) | Residue classes | `count_halves` counts the marked and unmarked units in class one equally when a permutation preserves class membership and exchanges the two bits there. |
 | [`AnalyticNumberTheory/ModularArithmetic/DyadicMarkedPowers`](ModularArithmetic/DyadicMarkedPowers.lean) | Residue classes | `dyadic_pair` gives complementary marks at the ends of every negative odd power route using one table for the whole progression. |
 | [`AnalyticNumberTheory/ModularArithmetic/DyadicClassOneSplit`](ModularArithmetic/DyadicClassOneSplit.lean) | Residue classes | Given an odd power congruent to `−1`, `dyadic_halves` splits the units in class one equally. `dyadic_half_le` bounds the class size by twice the marked count for any covering table. |
+| [`AnalyticNumberTheory/ModularArithmetic/EvenPowerSupport`](ModularArithmetic/EvenPowerSupport.lean) | Residue classes | `witness` returns an index `i < e` with `x p^(2i) ≡ 1 mod q` when the support bit is one. A positive search length includes class one. |
+| [`AnalyticNumberTheory/ModularArithmetic/EvenPowerSupportAction`](ModularArithmetic/EvenPowerSupportAction.lean) | Residue classes | Given an odd power congruent to `−1`, `action` preserves support under negative odd powers. `excludes_minus` excludes the class of `−1` for `q > 2`. |
+| [`AnalyticNumberTheory/ModularArithmetic/EvenPowerSupportTable`](ModularArithmetic/EvenPowerSupportTable.lean) | Residue classes | Keep the original row codes where the support bit is one. `marked_preserved` retains the marked count in class one for any positive search length. |
+| [`AnalyticNumberTheory/ModularArithmetic/UnitActionInvariance`](ModularArithmetic/UnitActionInvariance.lean) | Residue classes | `invariant_power` propagates invariance of a table under multiplication by one unit to every power of that unit. |
+| [`AnalyticNumberTheory/ModularArithmetic/EvenPowerSupportCount`](ModularArithmetic/EvenPowerSupportCount.lean) | Residue classes | `large_count` identifies the supported count with the marked count in class one when the base reaches the threshold. `weighted_count_add` bounds the full weighted count including a column offset. |
+| [`AnalyticNumberTheory/ModularArithmetic/OddUnitExchange`](ModularArithmetic/OddUnitExchange.lean) | Residue classes | For a table invariant under `p²`, `odd_exchange` exchanges it with its pullback by `−p` under every negative odd power of `p`. |
+| [`AnalyticNumberTheory/ModularArithmetic/EvenPowerSupportExchange`](ModularArithmetic/EvenPowerSupportExchange.lean) | Residue classes | `supported_exchange` combines invariance of the support, the dyadic bit and the row data under `p²` to exchange the two restricted tables at every odd gap. |
+| [`AnalyticNumberTheory/ModularArithmetic/EvenPowerSupportCodes`](ModularArithmetic/EvenPowerSupportCodes.lean) | Residue classes | `supported_disjoint` rules out simultaneous nonzero codes in the two orientations. `supported_covers_dyadic` covers all dyadic marks in class one for positive row codes. |
+| [`AnalyticNumberTheory/ModularArithmetic/EvenPowerSupportChoice`](ModularArithmetic/EvenPowerSupportChoice.lean) | Residue classes | If the original row data are invariant under `−p`, `opposite_code_choice` identifies the opposite entry as zero or the original code at the current site. |
 | [`AnalyticNumberTheory/ModularArithmetic/OppositeResidueLists`](ModularArithmetic/OppositeResidueLists.lean) | Residue classes | For `q ≥ 3` and a list in class `−1`, `opposite_labels` excludes class one at one endpoint and membership at the opposite endpoint. The list may repeat entries. |
 | [`AnalyticNumberTheory/ModularArithmetic/PrimitiveLog`](ModularArithmetic/PrimitiveLog.lean) | Arithmetic infrastructure | Invert the permutation of nonzero residues by primitive powers. |
 | [`AnalyticNumberTheory/ModularArithmetic/PrimitiveQuarter`](ModularArithmetic/PrimitiveQuarter.lean) | Arithmetic infrastructure | Compute a fourth root of unity at prime-power precision using the primitive Teichmüller lift. |

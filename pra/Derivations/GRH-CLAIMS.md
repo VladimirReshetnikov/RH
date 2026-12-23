@@ -3452,6 +3452,28 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullRamifiedCollision`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullRamifiedCollision.lean) | `ramified_covered` removes the positive collision sum for `16 ∣ q` and `d ≡ 7 mod 16`. `ordinary_ramified_covered` specializes this to the ordinary residue conditions. |
 | [`GRH/Completion/TerminalNullShortCoverage`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullShortCoverage.lean) | `covered_of_short_pairs` reduces early coverage to separation of unmarked sites in class one on short powers below `N` congruent to `−1` modulo `q`. |
 | [`GRH/Completion/TerminalNullOrderCoverage`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullOrderCoverage.lean) | `covered_of_order` proves early coverage at scale one for any marks on a valid inert stage passing the order test. |
+| [`Foundations/LeastExponent`](Lean/IPRADerivations/Foundations/LeastExponent.lean) | `least_exponent_found` computes the least covering exponent for a base at least two. `digit_count_cover` applies it to the successor to count digits, assigning zero digits to zero. |
+| [`Foundations/WeightedExponent`](Lean/IPRADerivations/Foundations/WeightedExponent.lean) | `weighted_exponent` bounds a weighted multiple of the least exponent by using the cube bound for small bases and a separate multiplicity bound for large bases. |
+| [`Foundations/ShortExponent`](Lean/IPRADerivations/Foundations/ShortExponent.lean) | `short_exponent_le` compares an exponent below the power threshold with the first covering exponent. `short_large` forces the exponent to be zero when the base already reaches the threshold. |
+| [`Foundations/SignedStackCredit`](Lean/IPRADerivations/Foundations/SignedStackCredit.lean) | `stack_fee_residual` retains the credit for omitted units in the signed stack fee under a bound on the remaining comparison costs. `stack_fee_unit_credit` takes zero residual. |
+| [`Foundations/NonzeroEntries`](Lean/IPRADerivations/Foundations/NonzeroEntries.lean) | Count nonzero entries regardless of their values. `masked` multiplies the nonzero indicator by the restricting bit. |
+| [`AnalyticNumberTheory/ModularArithmetic/EvenPowerSupport`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/EvenPowerSupport.lean) | `witness` returns an index `i < e` with `x p^(2i) ≡ 1 mod q` when the support bit is one. A positive search length includes class one. |
+| [`AnalyticNumberTheory/ModularArithmetic/EvenPowerSupportAction`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/EvenPowerSupportAction.lean) | Given an odd power congruent to `−1`, `action` preserves support under negative odd powers. `excludes_minus` excludes the class of `−1` for `q > 2`. |
+| [`AnalyticNumberTheory/ModularArithmetic/EvenPowerSupportTable`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/EvenPowerSupportTable.lean) | Keep the original row codes where the support bit is one. `marked_preserved` retains the marked count in class one for any positive search length. |
+| [`AnalyticNumberTheory/ModularArithmetic/UnitActionInvariance`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/UnitActionInvariance.lean) | `invariant_power` propagates invariance of a table under multiplication by one unit to every power of that unit. |
+| [`AnalyticNumberTheory/ModularArithmetic/EvenPowerSupportCount`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/EvenPowerSupportCount.lean) | `large_count` identifies the supported count with the marked count in class one when the base reaches the threshold. `weighted_count_add` bounds the full weighted count including a column offset. |
+| [`AnalyticNumberTheory/ModularArithmetic/OddUnitExchange`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/OddUnitExchange.lean) | For a table invariant under `p²`, `odd_exchange` exchanges it with its pullback by `−p` under every negative odd power of `p`. |
+| [`AnalyticNumberTheory/ModularArithmetic/EvenPowerSupportExchange`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/EvenPowerSupportExchange.lean) | `supported_exchange` combines invariance of the support, the dyadic bit and the row data under `p²` to exchange the two restricted tables at every odd gap. |
+| [`AnalyticNumberTheory/ModularArithmetic/EvenPowerSupportCodes`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/EvenPowerSupportCodes.lean) | `supported_disjoint` rules out simultaneous nonzero codes in the two orientations. `supported_covers_dyadic` covers all dyadic marks in class one for positive row codes. |
+| [`AnalyticNumberTheory/ModularArithmetic/EvenPowerSupportChoice`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/EvenPowerSupportChoice.lean) | If the original row data are invariant under `−p`, `opposite_code_choice` identifies the opposite entry as zero or the original code at the current site. |
+| [`Algebra/FiniteSeries/NegativePowerExchange`](Lean/IPRADerivations/Algebra/FiniteSeries/NegativePowerExchange.lean) | `odd_gap_exchange` proves the same exchange along a whole progression of odd exponents. `opposite_first` reads the opposite code from the first row of a nonempty progression. |
+| [`Analysis/Exponential/FiniteSeries/Graded/NetThreshold`](Lean/IPRADerivations/Analysis/Exponential/FiniteSeries/Graded/NetThreshold.lean) | `net_threshold_le` turns a signed price comparison and the loss identity into a common lower bound for the rounded selector adjusted by a multiplier. |
+| [`Analysis/Exponential/FiniteSeries/Graded/NetPriceBudget`](Lean/IPRADerivations/Analysis/Exponential/FiniteSeries/Graded/NetPriceBudget.lean) | `net_price_of_bounds` combines the adjusted cost, offset, higher columns and remaining surcharge into one bound. `cost_of_credit` splits the adjusted cost into two allowances. |
+| [`Analysis/Exponential/FiniteSeries/Graded/ThresholdStack`](Lean/IPRADerivations/Analysis/Exponential/FiniteSeries/Graded/ThresholdStack.lean) | `half_threshold_stack` scales the common threshold to the whole product. `stack_credit_of_threshold` retains the unit credit if the remaining costs fit the reserved loss. |
+| [`GRH/Completion/TerminalNullPrimeStageThreshold`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageThreshold.lean) | For a valid stage, `threshold_le` compares the common threshold to the lower bound for one lift plus the signed multiplier valuation, assuming early coverage and the price and loss conditions. |
+| [`GRH/Completion/TerminalNullPrimeStageSize`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageSize.lean) | `residue_column_le` bounds the total number of higher columns. `price_bound` reduces the stage price bound to size conditions and an estimate for the adjusted cost. |
+| [`GRH/Completion/TerminalNullPrimeStageSource`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageSource.lean) | At an active small nonsplit prime, `cleared_loss` computes the exact scaled loss. `price_threshold` uses it to transfer the stage comparison to the original source threshold. |
+| [`GRH/Completion/TerminalNullPrimeStageSupport`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageSupport.lean) | For inert stages with marks restricted by a short power, `support_price` bounds the signed price from the size conditions, the repeated row cost and a bound on the remaining costs. |
 | [`GRH/Completion/TerminalNullChoicePrices`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoicePrices.lean) | Encode one pairing and h coordinate tests as a price list and compute its weight. |
 | [`GRH/Completion/TerminalNullChoiceTotal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceTotal.lean) | Show the scaled price blocks total the required deduction, including the unramified price case. |
 | [`GRH/Completion/TerminalNullChoiceCover`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceCover.lean) | Force a strict pairing or coordinate test on any underpaid edge once exempt edges have their ordinary charge. |
@@ -12342,6 +12364,82 @@ collisions](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNul
 partition](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/ClassOneBitSplit.lean) then shows that the dyadic marks
 [cover exactly half](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/DyadicClassOneSplit.lean) of this class. A covering
 table marks at least that many.
+
+#### Supported row codes and the common threshold
+
+Suppose `e > 0` is odd and `q ∣ p^e+1`, with `q ≥ 1` and `q ∣ D`.
+Keep a unit label `τ` when a [bounded search](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/EvenPowerSupport.lean) finds
+`j < e` with `τ p^(2j) ≡ 1 mod q`. This bit is [invariant](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/EvenPowerSupportAction.lean)
+under even powers and negative odd powers. It contains class one and
+excludes `−1` when `q > 2`. [Restrict a table](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/EvenPowerSupportTable.lean) by
+retaining its codes on this support and setting all other entries to
+zero. This preserves its marks in class one.
+
+For `D ≥ 1` and `gcd(p,D) = 1`, invariance of the original codes
+under `p²` propagates to [every iterate](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/UnitActionInvariance.lean).
+Consequently [every negative odd power](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/OddUnitExchange.lean) exchanges
+the table with its pullback by `−p`. This holds across the [full odd
+gap table](Lean/IPRADerivations/Algebra/FiniteSeries/NegativePowerExchange.lean). With the dyadic hypotheses above, one
+can first multiply the codes by the dyadic bit and then restrict to
+the support. [The same exchange](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/EvenPowerSupportExchange.lean) still holds.
+The [two resulting tables](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/EvenPowerSupportCodes.lean) have disjoint nonzero
+entries, and positive original codes suffice to cover the dyadic marks
+on class one. If the original codes are invariant under `−p` itself,
+either table reads [zero or the original code](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/EvenPowerSupportChoice.lean) at
+the current site.
+
+**Cost of the restriction.** Let `e = i+1` with `p^i < L`. Write `r₀`
+for the [least exponent](Lean/IPRADerivations/Foundations/LeastExponent.lean) with `L ≤ p^r₀`. Then
+[`e ≤ r₀`](Lean/IPRADerivations/Foundations/ShortExponent.lean), with both equal to one for `p ≥ L`.
+Write `t` for the [number of nonzero entries](Lean/IPRADerivations/Foundations/NonzeroEntries.lean) in
+the restricted table, `M₁` for its marked count in class one, and
+`w = xb/N`. For `2 ≤ p ≤ N`, `L³ ≤ N` and `Nw ≤ xb`, the
+[weighted exponent bound](Lean/IPRADerivations/Foundations/WeightedExponent.lean) gives the
+[weighted count](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/EvenPowerSupportCount.lean) with column offset `B`.
+
+```
+p L r₀ (w+B) t ≤ Q (xb + N L² B) + p L w M₁.
+```
+
+**One price per lift.** On a valid stage let `B,J` be the column and
+box offsets, `T` the total number of higher columns, `Z` the exceptional
+allowance and `a` the clipped cutoff. Let `c` be the filling charge plus
+the slot cost, `W` the signed multiplier valuation and `G` the gain
+numerator for one lift. Define the [signed price and threshold](Lean/IPRADerivations/Analysis/Exponential/FiniteSeries/Graded/NetThreshold.lean)
+using `F = N!`, positive `L,H` and total loss `Y`.
+
+```
+P = p L (2(c−W) + μ (a Q (B+J) + Z − w M₁)) + 3 (L T + V xb U₁)
+K = ⌈(2 L H G − Y)/(4 L H F)⌉.
+```
+
+Assume `q ≥ 1`, `q ∣ D`, `p ≤ N` and `earlyCovered L V`. If `pY = 2F R₀`
+and `H P ≤ R₀`, then [`threshold_le`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageThreshold.lean) bounds `K` by
+`W` plus the stage lower bound. At an active small nonsplit prime the
+[source identity](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageSource.lean) supplies the loss equation with
+`H = baseLogDen²` and `R₀ = halfLoss p`.
+
+Put `U = Q xb`. The [price budget](Lean/IPRADerivations/Analysis/Exponential/FiniteSeries/Graded/NetPriceBudget.lean) and
+[stage estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageSize.lean) give `H P ≤ 2 U X R` for
+`R ≥ 1`, `V ≤ R` and `11H ≤ X` under the following conditions.
+
+```
+L (b+B) ≤ xb,     N L (B+J) ≤ xb,     p L Z ≤ 3U
+2 p L (c−W) ≤ 8U + p L μ w M₁.
+```
+
+For inert stages with the restricted marks, [`support_price`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageSupport.lean)
+uses the first two size bounds and the short-power hypotheses above.
+It suffices that `N L² B ≤ xb`, `p L other ≤ 2U` and
+`c−W ≤ r₀ (w+B) t + other`. Applying this estimate to a particular
+source requires those cost bounds, early coverage and a comparison of
+the resulting budget with the source loss.
+
+Finally, if the combined valuation `k` satisfies `L K ≤ k`, the
+[stack estimate](Lean/IPRADerivations/Analysis/Exponential/FiniteSeries/Graded/ThresholdStack.lean) gives `2H (L G − 2F k) ≤ Y`.
+When the gain also covers the omitted units, the [signed fee
+calculation](Lean/IPRADerivations/Foundations/SignedStackCredit.lean) retains their credit subject to the
+remaining cost inequality.
 
 #### One coordinate at one precision
 

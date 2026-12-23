@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,755 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,759 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -662,6 +662,17 @@ give zero positive collisions when a power of two divides the conductor
 but misses `p+1`. At the [ramified prime](TerminalNullRamifiedCollision.lean)
 the residue seven modulo sixteen suffices if `16 ∣ q`.
 See [the full conditions](../../../../../GRH-CLAIMS.md#odd-powers-and-the-two-halves-of-a-period).
+
+## A common threshold for the lifts
+
+Use [`threshold_le`](TerminalNullPrimeStageThreshold.lean) with early
+coverage and a signed price bound. The [uniform estimate](TerminalNullPrimeStageSize.lean)
+separates the cost of the filling. For [inert stages with restricted
+marks](TerminalNullPrimeStageSupport.lean), a short power bounds the
+cost of repeated rows after credit. The [source calculation](TerminalNullPrimeStageSource.lean)
+supplies the loss identity at a small nonsplit prime. The resulting
+budget must still fit this loss.
+See [the full conditions](../../../../../GRH-CLAIMS.md#supported-row-codes-and-the-common-threshold).
 
 ## Module groups (by filename prefix)
 
