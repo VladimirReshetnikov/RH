@@ -3485,6 +3485,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullPrimeStageMarkedThreshold`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageMarkedThreshold.lean) | For the source loss and a short-hit table, `marked_threshold` gives the full threshold after the slot cost, the loss at every orbit address and the residual charge on the supported rows. |
 | [`GRH/Completion/TerminalNullCofinalMarkedRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalMarkedRoom.lean) | At the place cutoff, `cofinal_marked_room` gives `L³ ≤ N` and `NL²B ≤ xb` for the computed ranks and column offset at every lift. |
 | [`GRH/Completion/TerminalNullCofinalMarkedThreshold`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalMarkedThreshold.lean) | For a bounded filling with exact counts at the principal cutoff, `cofinal_marked_thresholds` gives the full threshold on the unmarked stage or on a marked stage at a short hit. The inert branch also has the bound with credit for the auxiliary columns. |
+| [`GRH/Completion/TerminalNullCofinalPrimeCases`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalPrimeCases.lean) | For an active prime at the principal cutoff, `fixed_prime_cases` gives the twist case, the ordinary rate or a short odd hit. The alternatives are independent of the lift and the filling. |
+| [`GRH/Completion/TerminalNullCofinalFixedStage`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalFixedStage.lean) | For each lift with a bounded filling and exact counts, `fixed_stage` pays the full threshold on the unmarked row at the twist and ordinary rates, and on the marked row at the fixed short hit. Both inert cases retain the auxiliary bound with credit. |
 | [`GRH/Completion/TerminalNullPrimeStageMarkedFloor`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageMarkedFloor.lean) | The identity `orbit_correction` factors the correction into a diagonal ratio and the product over orbit addresses. In a generated model, `marked_floor` gives the valuation bound for a nonzero corrected entry of a fitting word under the theta comparison. |
 | [`Foundations/LeastExponent`](Lean/IPRADerivations/Foundations/LeastExponent.lean) | `least_exponent_found` computes the least covering exponent for a base at least two. `digit_count_cover` applies it to the successor to count digits, assigning zero digits to zero. |
 | [`Foundations/WeightedExponent`](Lean/IPRADerivations/Foundations/WeightedExponent.lean) | `weighted_exponent` bounds a weighted multiple of the least exponent by using the cube bound for small bases and a separate multiplicity bound for large bases. |
@@ -12691,6 +12693,15 @@ At the [principal cutoff](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completi
 give the full bound either on the original unmarked stage or on
 the marked stage. The auxiliary bound with credit holds in both
 cases. The ramified stage uses the full unmarked bound.
+
+For a product of lifts, [choose the case once for each active prime](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalPrimeCases.lean).
+At the twist prime or at the ordinary rate, the unmarked row meets
+the full threshold. For a short hit, write `2i+1` for the order of
+`−p` modulo the source modulus. Then `p^(2i) < L`, and the marked
+row uses that same `i` [at every lift](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalFixedStage.lean). The filling
+may vary with the lift, subject to its bounds and exact counts.
+In both inert cases the unmarked row still supplies the auxiliary
+bound with credit.
 
 For a fitting word and the corresponding theta comparison, multiply
 the changed entry by the [diagonal ratio and the orbit product](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageMarkedFloor.lean).

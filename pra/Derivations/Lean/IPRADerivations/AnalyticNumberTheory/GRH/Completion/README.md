@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,808 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,810 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -701,6 +701,11 @@ to remove the collision credit. At the [principal cutoff](TerminalNullCofinalEar
 this works at the twist prime and at inert primes with the full multiplier
 or a successful order test. With a fitting word and the theta comparison,
 [pass to the changed entry](TerminalNullPrimeStageSourceFloor.lean).
+
+For a product of lifts, [classify the prime](TerminalNullCofinalPrimeCases.lean)
+before choosing the filling. [Apply the resulting threshold](TerminalNullCofinalFixedStage.lean)
+at each lift with its own bounded filling and exact counts. In the short
+case the hit index stays fixed.
 
 At a short hit, [check the two additional size bounds](TerminalNullCofinalMarkedRoom.lean)
 and [charge the supported rows](TerminalNullPrimeStageMarkedThreshold.lean).
