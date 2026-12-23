@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,800 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,803 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -644,6 +644,28 @@ uses both columns in the original row order.
 uses the trace calculation at the inverse root. Under the same
 arithmetic hypotheses as the [block product](SpreadNeighborTraceClassBlockProduct.lean),
 multiplication holds for conjugate evaluations at every reduced label.
+
+## Lifted theta forms
+
+[Compute the Fourier rows](TerminalNullCouplingThetaTowerLiftedForms.lean)
+at precision `2d` with Frobenius exponent `c`. This supplies the
+`liftedForms` input to the [matched row comparison](TerminalNullCouplingThetaTowerMatchedJet.lean).
+The correction and curve series still require separate proofs.
+
+## Fourier tower data
+
+[Choose the tower dimensions and scalar inverse](TerminalNullCouplingThetaTowerFrameData.lean)
+for positive degree using the scale equations, `I ≤ D`, `c ≥ 2`
+and `p ∤ u`. At degree zero the denominator bound suffices for
+comparison when `p` is prime and `D ≥ 1`.
+
+## Fourier jet comparison
+
+[Use the specified Fourier frame](TerminalNullCouplingThetaTowerFrameJet.lean)
+with entry scale `(Hk)⁻¹` and weight `Hk²` under the branch, scale,
+divisibility and unit conditions. The denominator bound remains in
+every degree. Only positive degrees require the curve tests and
+the top coefficient identity for each word.
 
 ## Column counts and directed fees
 

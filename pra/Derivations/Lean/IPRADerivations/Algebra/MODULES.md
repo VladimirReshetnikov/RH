@@ -1,6 +1,6 @@
 # `Algebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 296 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 297 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -261,6 +261,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`Algebra/FiniteSeries/SignedScalarUnits`](FiniteSeries/SignedScalarUnits.lean) | Finite series | For prime `p`, `k ≥ 1` and `b` nonzero modulo `p`, take `j` inverse to `b` modulo `p^k`. In a positive degree monic algebra with a bounded relation word, `negative_prime_unit` and `negative_prime_square_unit` give the inverse pairs `(−j,−b)` and `(−j²,−b²)`. |
 | [`Algebra/FiniteSeries/SignedScalarParameter`](FiniteSeries/SignedScalarParameter.lean) | Finite series | Given `X^I = −p j`, `negative_parameter_sign` yields `Pj + X^I = 0` with `P = p`. Given `X^(2I) = −p j²` and `jb ≡ 1` modulo the base, `negative_square_parameter_sign` gives the same identity and `P² = −p` for `P = −b X^I`. |
 | [`Algebra/FiniteSeries/WordTowerFrame`](FiniteSeries/WordTowerFrame.lean) | Finite series | For a valid field word of degree `a ≥ 2` and `H` a positive divisor of `p^a − 1`, `tower_fourier_rows` projects the computed Fourier matrix modulo `p^k` to the residue matrix. It uses the tower bounds, a unit witness for `U` and `p ∤ bt`. |
+| [`Algebra/FiniteSeries/WordTowerSquare`](FiniteSeries/WordTowerSquare.lean) | Finite series | For an odd residue prime, a valid field word of even degree and `X² + δ` rootless modulo `p`, `tower_square` gives a reduced square root of `−δ` and its inverse in the tower. Projection to the residue field recovers the chosen root. |
 | [`Algebra/FiniteSeries/WordFieldSeparation`](FiniteSeries/WordFieldSeparation.lean) | Finite series | Theorem `field_inverse_read` reads the equation y = 1 + xy. For a group element x distinct from one, `field_separated` gives an inverse of one minus its coefficient representative. |
 | [`Algebra/FiniteSeries/WordFieldRoot`](FiniteSeries/WordFieldRoot.lean) | Finite series | For every positive divisor m of p^d − 1, `field_root` gives a coefficient representation of an m-th root of unity with separated powers in the given finite field presentation. |
 | [`Algebra/FiniteSeries/WordRootLift`](FiniteSeries/WordRootLift.lean) | Finite series | For a valid field word and m dividing p^d − 1, `period_inverse` computes the inverse of m modulo p. For d ≥ 2 and m ≥ 1, `root_at` gives a normalized m-th root with separated powers at every positive precision and recovers the chosen root modulo p. |

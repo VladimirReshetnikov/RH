@@ -3522,6 +3522,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Algebra/FiniteSeries/GeometricQuotientRate`](Lean/IPRADerivations/Algebra/FiniteSeries/GeometricQuotientRate.lean) | For `V ≤ W`, `skipped_mono` transfers vanishing on the prefix `V yᵢ < L` to the prefix `W yᵢ < L`. |
 | [`AnalyticNumberTheory/ModularArithmetic/ClassOneMarks`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/ClassOneMarks.lean) | Partition units in class one by the nonzero entries of a table. `marked_mono` compares marked counts when one table covers the marks of another on this class. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Factorization/ExponentialScaleBounds`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Factorization/ExponentialScaleBounds.lean) | Under the exponential scale equations and `I ≤ D`, `rate_bounds` gives `p(C−1) = I+1` and `2(I+1) ≤ 3D`. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Factorization/ExponentialWidth`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Factorization/ExponentialWidth.lean) | The scale equations with `p ≥ 1` and `I ≤ D` give `p − 1 ≤ I` and `D < p²`. For `p,c ≥ 2`, `width_bounds` yields `1 ≤ I ≤ p^c`. |
 | [`GRH/Completion/TerminalNullCollisionScale`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCollisionScale.lean) | For a valid stage with `q ≥ 1` and `q ∣ D`, `scaled_charge` bounds the collision sum from vanishing of the columns at powers `y` with `V y < p L`. |
 | [`GRH/Completion/TerminalNullPrimeStageCutoff`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageCutoff.lean) | `covers_active` bounds the number of positive powers below the cutoff. `active_count_lt` controls this bound after multiplication by the prime. `counted_at_cutoff` applies it to the signed selector. |
 | [`GRH/Completion/TerminalNullCollisionZero`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCollisionZero.lean) | On a valid stage `covered_of_collision_zero` turns a zero collision sum into `earlyCovered L V` for arbitrary `L,V`. |
@@ -3636,6 +3637,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Algebra/FiniteSeries/SignedScalarUnits`](Lean/IPRADerivations/Algebra/FiniteSeries/SignedScalarUnits.lean) | For prime `p`, `k ≥ 1` and `b` nonzero modulo `p`, take `j` inverse to `b` modulo `p^k`. In a positive degree monic algebra with a bounded relation word, `negative_prime_unit` and `negative_prime_square_unit` give the inverse pairs `(−j,−b)` and `(−j²,−b²)`. |
 | [`Algebra/FiniteSeries/SignedScalarParameter`](Lean/IPRADerivations/Algebra/FiniteSeries/SignedScalarParameter.lean) | Given `X^I = −p j`, `negative_parameter_sign` yields `Pj + X^I = 0` with `P = p`. Given `X^(2I) = −p j²` and `jb ≡ 1` modulo the base, `negative_square_parameter_sign` gives the same identity and `P² = −p` for `P = −b X^I`. |
 | [`Algebra/FiniteSeries/WordTowerFrame`](Lean/IPRADerivations/Algebra/FiniteSeries/WordTowerFrame.lean) | For a valid field word of degree `a ≥ 2` and `H` a positive divisor of `p^a − 1`, `tower_fourier_rows` projects the computed Fourier matrix modulo `p^k` to the residue matrix. It uses the tower bounds, a unit witness for `U` and `p ∤ bt`. |
+| [`Algebra/FiniteSeries/WordTowerSquare`](Lean/IPRADerivations/Algebra/FiniteSeries/WordTowerSquare.lean) | For an odd residue prime, a valid field word of even degree and `X² + δ` rootless modulo `p`, `tower_square` gives a reduced square root of `−δ` and its inverse in the tower. Projection to the residue field recovers the chosen root. |
 | [`Algebra/FiniteSeries/WordFieldSeparation`](Lean/IPRADerivations/Algebra/FiniteSeries/WordFieldSeparation.lean) | Theorem `field_inverse_read` reads the equation y = 1 + xy. For a group element x distinct from one, `field_separated` gives an inverse of one minus its coefficient representative. |
 | [`Algebra/FiniteSeries/WordFieldRoot`](Lean/IPRADerivations/Algebra/FiniteSeries/WordFieldRoot.lean) | For every positive divisor m of p^d − 1, `field_root` gives a coefficient representation of an m-th root of unity with separated powers in the given finite field presentation. |
 | [`Algebra/FiniteSeries/WordRootLift`](Lean/IPRADerivations/Algebra/FiniteSeries/WordRootLift.lean) | For a valid field word and m dividing p^d − 1, `period_inverse` computes the inverse of m modulo p. For d ≥ 2 and m ≥ 1, `root_at` gives a normalized m-th root with separated powers at every positive precision and recovers the chosen root modulo p. |
@@ -5881,6 +5883,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullCouplingThetaTowerSeedJet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerSeedJet.lean) | **Checked.** `computed_of_hom_seed`, `computed_of_hom_twisted` (any packet: `computedInputs` from `seedInputs` and from `twistedInputs`), and `comparison_of_seed_rows`, `comparison_of_twisted_rows` with the statements for `towerProjectedJet` and `originalJet`: the curve theorems over the tower with the divisibility tests replaced by the seed tests or the twist-cycle tests. The counterparts over the tower of `computed_of_seed_inputs` and `computed_of_twisted_inputs`. **Open:** the curve rows, the tests, the integrality bound and the entry equality. |
 | [`GRH/Completion/TerminalNullCouplingThetaTowerSeriesJet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerSeriesJet.lean) | **Checked.** `matrix_twists_of_packet_series` (any packet: the twist relation at every row of a matrix from one `seriesTest` on the one-variable curve series), and `tower_projected_jet_of_series_rows`, `original_jet_of_series_rows`, `comparison_of_series_rows`: the curve theorems over the tower with `matrixTwists` replaced by `seriesTest` over the tower packet. Inputs: reduced rows in the residue packet, `correctionOrder`, and three form-independent statements (`slopeRows`, `seriesTest`, the entry equality with its integrality bound). **Open:** all of these; in particular the transport of the criteria's integral twist from their own packets to the tower packet. |
 | [`GRH/Completion/TerminalNullCouplingThetaTowerMatchedJet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerMatchedJet.lean) | **Checked.** `hom_reduced_rows_of_matched` (any coefficient homomorphism into a packet of prime modulus: `homReducedRows` from `liftedForms`, a matrix whose rows map to the rows of the forms, and `reducedCorrection`, the coefficients of the correction map to the entries of the reduced series), and `tower_projected_jet_of_matched_rows`, `original_jet_of_matched_rows`, `comparison_of_matched_rows`: the curve theorems over the tower with the reduced rows replaced by these two statements. Curve inputs left, none depending on the form: `reducedCorrection`, `slopeRows`, `seriesTest`. **Open:** these three; a matrix with `liftedForms` is assumed here (constructed in `TerminalNullCouplingThetaTowerSectionJet`); `correctionOrder`; the entry equality with its integrality bound. |
+| [`GRH/Completion/TerminalNullCouplingThetaTowerLiftedForms`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerLiftedForms.lean) | At precision `2d` with Frobenius exponent `c`, `tower_forms_image` projects the computed theta matrix onto its residue forms. Under the tower and unit hypotheses, `lifted_tower_forms` supplies the row premise of `comparison_of_matched_rows` in the model theory. |
+| [`GRH/Completion/TerminalNullCouplingThetaTowerFrameData`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerFrameData.lean) | For prime `p` and `D ≥ 1`, `comparison_of_positive` reduces comparison to the denominator bound and the positive degree case. Theorems `frame_dimensions` and `frame_inverse_pair` supply the tower sizes and inverse pair under the scale and unit hypotheses. |
+| [`GRH/Completion/TerminalNullCouplingThetaTowerFrameJet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerFrameJet.lean) | Under the branch, scale, divisibility and unit conditions, `comparison_of_fourier_frame` reduces the jet comparison to a denominator bound in every degree and to `frameCurve` and `frameTop` in positive degree. It fixes the matrix, its scale and the common weight. |
 | [`GRH/Completion/TerminalNullCouplingThetaTowerSectionJet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerSectionJet.lean) | **Checked.** `towerFormMatrix` (the entries of the Fourier forms evaluated at the generator of the tower packet), `hom_reduced_rows_of_section` (`homReducedRows` for the matrix of images under a section, any coefficient homomorphism into a packet of prime modulus), and `tower_projected_jet_of_section_rows`, `original_jet_of_section_rows`, `comparison_of_section_rows`: the curve theorems over the tower for `towerFormMatrix`, with no hypothesis on a matrix. Curve inputs, none depending on the form: `reducedCorrection`, `slopeRows`, `seriesTest`. **Open:** these three; `correctionOrder`; the entry equality with its integrality bound, for the constructed matrix. |
 | [`GRH/Completion/TerminalNullCouplingThetaTowerParameterSlopes`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerParameterSlopes.lean) | **Checked.** `tower_slopes_of_parameter`: `correctionOrder` and `slopeRows` over the tower packet of the computed field, at the tower parameter, for the composite program and the images of the curve constants, from `correctionOrder` and `slopeRows` over a packet of degree `D` whose generator has `D`-th power `p·u` with `u` a scalar. By `parameter_tower_hom_of_lead` and `slope_rows_compose` of the general library. **Open:** the same for `seriesTest` and `reducedCorrection`; a combined comparison; the degree-one statements for a family of curves. |
 | [`GRH/Completion/TerminalNullCouplingThetaTowerParameterReduced`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerParameterReduced.lean) | **Checked.** `tower_reduced_correction_of_parameter`, `tower_reduced_correction_of_table`: `reducedCorrection` for either branch over the tower packet of the computed field, for the composite program, from `projectedTable` over a packet of degree `I` (the statement `functional_data` proves in degree one, relation code zero). By `tower_residue_factor_at`, `nilpotent_eval_hom`, `reduced_coefficient_factor`, `map_reduced_series` (`map_inert_series`, `jet_map_half_prefix`) and `r0_generator_nilpotent`. **Open:** `2 ≤ I` is assumed; `seriesTest` over the tower for the inert branch. |
@@ -13983,6 +13988,78 @@ The [inverse of `bt`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmeti
 Together these give the [entrywise image](Lean/IPRADerivations/Algebra/FiniteSeries/WordTowerFrame.lean) of all
 [`w` Fourier copies](Lean/IPRADerivations/Algebra/FiniteSeries/WordRootFourierCopies.lean), with the same column labels
 and dimensions `wH` by `Qw`.
+
+#### The lifted forms for the theta comparison
+
+Take `p` prime, `d ≥ 1`, `c ≥ 2`, `1 ≤ I ≤ D`, `I ≤ p^c`,
+`N > Dc + 1` and `H ∣ p^c − 1`. Assume `UV = 1` in the degree
+`Dc` tower modulo `p^(2d)` and `p ∤ Bk`. The [Fourier projection](Lean/IPRADerivations/Algebra/FiniteSeries/WordTowerFrame.lean)
+uses `bm` copies, the reduced labels modulo `H` and the inverse of
+`Bk` at precision `2d`.
+
+The [computed matrix](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerLiftedForms.lean) supplies `liftedForms` for
+[`comparison_of_matched_rows`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerMatchedJet.lean) at `F = Dc`, `G₀ = Ic`,
+`μ = c` and `S = T = S₀ = 0`. The other premises still include the
+branch and scale conditions, `He = B²`, the correction order and
+reduction, slope rows, the curve series test, integrality and the
+top coefficient identity.
+
+#### A quadratic unit in the Fourier tower
+
+Let `p` be odd and use a valid word of even degree `a` over `F_p`.
+Validity gives `a ≥ 1`, so `a ≥ 2`. Take `D,k ≥ 1` and `N > Da + 1`
+and assume `UV = 1` in the degree `Da` tower modulo `p^k`.
+Suppose `X² + δ` has no root modulo `p`.
+
+Evaluate the [lifted square root and its inverse](Lean/IPRADerivations/Algebra/FiniteSeries/WordSquareLift.lean) at
+the same Newton generator as the [Fourier root](Lean/IPRADerivations/Algebra/FiniteSeries/WordTowerFrame.lean).
+The [two resulting vectors](Lean/IPRADerivations/Algebra/FiniteSeries/WordTowerSquare.lean) are reduced and satisfy
+`b² = −δ` and `bt = 1`. The projection here goes to the degree `a`
+residue field. It sends `b` to the normalized value of the chosen
+field root and thus fixes its sign.
+
+#### Width from the scale equations
+
+Take `p ≥ 1`, `D ≥ 1`, `D = (p − 1)C` and `p + 1 + I = D + C`.
+The [scale bounds](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Factorization/ExponentialWidth.lean) follow from `p + 1 + I = pC`.
+This forces `C ≥ 2` and `I ≥ p − 1`. If `I ≤ D`, then `C ≤ p + 1`
+and `D < p²`. Thus `1 ≤ I ≤ p^c` for all `p,c ≥ 2`. The argument
+uses only arithmetic and works for composite `p`.
+
+#### Choosing the Fourier tower data
+
+For prime `p`, `D ≥ 1` and a denominator bound on every degree-`d`
+word, [`comparison_of_positive`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerFrameData.lean) leaves only the comparison
+for `d ≥ 1`. In degree zero the denominator bound suffices.
+
+Given the scale equations, `I ≤ D` and `c ≥ 2`, use the
+[width bounds](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Factorization/ExponentialWidth.lean) to obtain `1 ≤ I ≤ p^c`.
+The degrees `F = Dc` and `G = Ic` are at least two and the sequence
+length `N = F + 2` exceeds `c`. For `d ≥ 1` and `p ∤ u`, take `U`
+from `u` and `V` from its inverse modulo `p^(2d)`. The
+[scalar product law](Lean/IPRADerivations/Algebra/FiniteSeries/SignedScalarUnits.lean) gives `UV = 1` in the very tower
+whose relation uses `U`, as required for the [lifted rows](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerLiftedForms.lean).
+
+#### Jet comparison with a specified Fourier frame
+
+In a generated model take `v = curveNetwork s a H d`. Assume `p = v.p`
+is prime, the branch guard and scale equations hold, `I ≤ D`,
+`c ≥ 2`, `H ∣ p^c − 1`, `p ∤ u`, `p ∤ H` and `p ∤ k`. With the
+[tower data](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerFrameData.lean) at `F = Dc`, `G = Ic` and `N = F + 2`,
+[`comparison_of_fourier_frame`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerFrameJet.lean) instantiates the
+[matched row comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerMatchedJet.lean) with `B = e = H`. It uses the
+[computed Fourier matrix](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerLiftedForms.lean) at precision `2d`, with
+entry scale `(Hk)⁻¹` and common weight `Hk²`.
+
+For every degree-`d` word `j` the denominator hypothesis requires
+`p^(d + ⌊d/D⌋) Gt(j)` to be `p`-integral. This suffices at `d = 0`.
+Two additional hypotheses remain for `d ≥ 1`.
+
+* `frameCurve` requires the correction order, reduced correction,
+  slope rows and curve series test. These are independent of `j`.
+* `frameTop` must identify the residual product entry at each `j`
+  with the block coefficient of `Gt(j)` at `(⌊d/D⌋, d mod D)`.
+  The product uses the same lifted matrix, scale and weights.
 
 #### Counting marked sites by orbit
 
