@@ -168,6 +168,15 @@ an inverse. At every modulus `p^k` with `k ≥ 1`, any bounded square
 matrix reducing to this exact residue matrix has an inverse reducing
 to the residue inverse.
 
+## Reducing one signed block
+
+For `p ∣ q` and `p,q ≥ 2`, [MonicPowerAgreement](Words/MonicPowerAgreement.lean)
+compares powers of matching words in monic quotients of positive
+degree. [MonicScanMatrix](Words/MonicScanMatrix.lean) compares columns
+at matching arguments and weights. For `q = p^k` with `k ≥ 1`,
+[MonicSignedMatrix](Words/MonicSignedMatrix.lean) projects the block
+at `Z^u,B` to the block at `z^u,b` in the residue field, for every `u`.
+
 ## Polynomial applications
 
 - [`CyclotomicRoots.lean`](CyclotomicRoots.lean): modular equivalence `rmod(X^j − 1) = 0 ↔ x^j = 1` (`power_of_rmod`, `rmod_of_power`), unit property of roots (`member_of_root`), iterated Frobenius (`frobenius_iter`, `power_pred_pw`), and Bézout gcd powers (`power_comb`, `power_gcd`).
