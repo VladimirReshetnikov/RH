@@ -10669,6 +10669,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPrimeStag
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSiteUnmarkedCharge
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPrimeStageUnmarked
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPrimeStageUnmarkedProduct
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPrimeStageAugmented
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPrimeStageAugmentedProduct
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMinorBudgetColumn
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMinorBudgetMass
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMinorBudgetPowers
@@ -14722,6 +14724,8 @@ import IPRADerivations.Analysis.Exponential.FiniteSeries.Graded.ScaledCharge
 import IPRADerivations.Analysis.Exponential.FiniteSeries.Graded.NetThreshold
 import IPRADerivations.Analysis.Exponential.FiniteSeries.Graded.NetPriceBudget
 import IPRADerivations.Analysis.Exponential.FiniteSeries.Graded.ThresholdStack
+import IPRADerivations.Analysis.Exponential.FiniteSeries.Graded.CollisionCredit
+import IPRADerivations.Analysis.Exponential.FiniteSeries.Graded.CollisionProduct
 import IPRADerivations.Analysis.Exponential.FiniteSeries.Graded.OrderBudget
 import IPRADerivations.Analysis.Exponential.FiniteSeries.Graded.OrderMultiplier
 import IPRADerivations.Analysis.Exponential.FiniteSeries.Graded.OrderSlack
@@ -24064,6 +24068,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalProjectedValuation
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalProjectionImage
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalProjectedRatio
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPrimeValuationOrder
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPrimeProductFloor
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalMatrixAlgebra
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalElementaryMatrices
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalBlockMatrices

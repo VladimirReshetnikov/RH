@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,785 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,787 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -748,6 +748,14 @@ With exact counts, a fitting word and the theta comparison,
 retains just the slot cost and the multiplier valuation.
 
 See [the hypotheses and estimate](../../../../../GRH-CLAIMS.md#zero-charges-at-an-unmarked-stage).
+
+## One prime power for the unmarked product
+
+Under the size and loss assumptions, [allow a shortfall](TerminalNullPrimeStageAugmented.lean)
+of `⌊2U/p⌋` at each lift to cover every early collision. With the
+theta comparison at rank width, [the unmarked entry](TerminalNullPrimeStageAugmentedProduct.lean)
+inherits this bound. See [the product estimate](../../../../../GRH-CLAIMS.md#one-prime-power-for-the-unmarked-product)
+for the common exponent.
 
 ## Module groups (by filename prefix)
 

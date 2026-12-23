@@ -3576,6 +3576,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullSiteUnmarkedCharge`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSiteUnmarkedCharge.lean) | `unmarked_total` gives zero total sparse charge for bounded columns and zero marks on every site. Labels may repeat and the height histogram is arbitrary. |
 | [`GRH/Completion/TerminalNullPrimeStageUnmarked`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageUnmarked.lean) | `unmarked_charge` gives zero charge on both branches of a valid prime stage with zero marks and a bounded filling. |
 | [`GRH/Completion/TerminalNullPrimeStageUnmarkedProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageUnmarkedProduct.lean) | Under the theta comparison, `unmarked_comparison` gives a valuation bound for any rational multiplier times a changed entry. It retains the slot cost and has zero filling charge. |
+| [`Analysis/Exponential/FiniteSeries/Graded/CollisionCredit`](Lean/IPRADerivations/Analysis/Exponential/FiniteSeries/Graded/CollisionCredit.lean) | For `U ≥ 2p` and `p ≥ 1`, `collision_credit_lower` gives `2p⌊2U/p⌋ ≥ 3U`. If `a live ≤ U`, `net_price_credit` uses this quotient to cover the surcharge `3L a live`. |
+| [`Analysis/LinearAlgebra/Local/RationalPrimeProductFloor`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeProductFloor.lean) | `product_floor` sums a common signed lower bound on the valuations of the nonzero factors. `prepaid_product` restores a deficit of `w` per factor using one power `p^J` with `J ≥ N w`. |
+| [`Analysis/Exponential/FiniteSeries/Graded/CollisionProduct`](Lean/IPRADerivations/Analysis/Exponential/FiniteSeries/Graded/CollisionProduct.lean) | In a generated model, `collision_product` uses `p^⌈2LU/p⌉` to reach the valuation bound `L k` from the individual bounds `k − ⌊2U/p⌋` on `L` rational factors. |
+| [`GRH/Completion/TerminalNullPrimeStageAugmented`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageAugmented.lean) | Under the stage size bounds and the loss identity, `augmented_threshold` bounds the common threshold less `⌊2U/p⌋` by `lower(slotCost,0)` on either branch. |
+| [`GRH/Completion/TerminalNullPrimeStageAugmentedProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageAugmentedProduct.lean) | With zero marks, a fitting word and the theta comparison at rank width, `unmarked_floor` transfers any lower bound on `lower(slotCost,0)` to the changed entry itself. |
 | [`GRH/Completion/TerminalNullChoicePrices`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoicePrices.lean) | Encode one pairing and h coordinate tests as a price list and compute its weight. |
 | [`GRH/Completion/TerminalNullChoiceTotal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceTotal.lean) | Show the scaled price blocks total the required deduction, including the unramified price case. |
 | [`GRH/Completion/TerminalNullChoiceCover`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceCover.lean) | Force a strict pairing or coordinate test on any underpaid edge once exempt edges have their ordinary charge. |
@@ -13220,6 +13225,36 @@ vₚ(c · changedEntry) ≥ vₚ(c) + lower(slotCost,0).
 ```
 
 The multiplier `c` can be any rational code, including the identity.
+
+#### One prime power for the unmarked product
+
+Use the hypotheses of the plain price at rate zero. Assume `q ≥ 1`,
+`q ∣ D`, `H ≥ 1` and `p Y = 2 N! (2U X R)` with `U = φ(D) x b`.
+Write `k = commonThreshold(L,H,Y)` and `w = ⌊2U/p⌋`. The size
+bounds give `U ≥ 2p`, so [the quotient](Lean/IPRADerivations/Analysis/Exponential/FiniteSeries/Graded/CollisionCredit.lean) satisfies
+`2p w ≥ 3U`. At slot cost `c` this gives
+
+```
+price(L,L,c,0,w) − price(L,0,c,0,0)
+    = L (3 x b liveCount − 2p w) ≤ 0.
+```
+
+The rate `L` covers the early collisions. The [stage estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageAugmented.lean)
+therefore gives `k − w ≤ lower(c,0)`, even for `R = 1`. Under the
+unmarked comparison hypotheses at rank width, the [changed entry](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageAugmentedProduct.lean)
+has valuation at least `k − w` whenever nonzero.
+
+In a generated model take a coded product of `L` rational factors
+with this bound for each nonzero factor. The [product bound](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeProductFloor.lean)
+allows a signed `k`. Since `p L w ≤ 2LU`, [one prime power](Lean/IPRADerivations/Analysis/Exponential/FiniteSeries/Graded/CollisionProduct.lean)
+suffices for the full product whenever it is nonzero.
+
+```
+vₚ(p^J · ∏ᵢ aᵢ) ≥ L k,     J = ⌈2LU/p⌉.
+```
+
+The application to a determinant still needs the theta comparisons
+and the expansion of the chosen columns into sums of such products.
 
 #### One coordinate at one precision
 

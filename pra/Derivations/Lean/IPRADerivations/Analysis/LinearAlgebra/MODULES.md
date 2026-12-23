@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 103 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 104 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -29,6 +29,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Cofactors/Vectors/GaussianRationalAnnihilatorVector`](Cofactors/Vectors/GaussianRationalAnnihilatorVector.lean) | [`ipra_finite_demand`](../../../../../docs/proofs/foundations/ipra_finite_demand/) | Strict deficiency of the actual pivot count of a rectangular matrix computes a nonzero null vector. The reduced rows satisfy its equations, which transfer back to the original matrix. |
 | [`Analysis/LinearAlgebra/Determinants/SpecialMatrices/GaussianScalarTriangularDeterminant`](Determinants/SpecialMatrices/GaussianScalarTriangularDeterminant.lean) | [`ipra_finite_demand`](../../../../../docs/proofs/foundations/ipra_finite_demand/) | Both field-triangular orientations reduce the actual scalar determinant to its actual diagonal product. |
 | [`Analysis/LinearAlgebra/Matrices/RationalPrimeDiagonal`](Matrices/RationalPrimeDiagonal.lean) | Diagonal determinants | For the diagonal with entries `p^(−Dᵢ)`, `partial_product` gives the exact ratio for each prefix. The determinant is nonzero and `valuation` gives its prime valuation as `−Σᵢ Dᵢ`. |
+| [`Analysis/LinearAlgebra/Local/RationalPrimeProductFloor`](Local/RationalPrimeProductFloor.lean) | Prime valuations | `product_floor` sums a common signed lower bound on the valuations of the nonzero factors. `prepaid_product` restores a deficit of `w` per factor using one power `p^J` with `J ≥ N w`. |
 | [`Analysis/LinearAlgebra/Determinants/GaussianScalarDeterminantVariation`](Determinants/GaussianScalarDeterminantVariation.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (S0–S2) | Bounds the change in the actual scalar determinant by the existing characteristic-coefficient sensitivity, using the exact constant coefficient of the negative matrix. |
 | [`Analysis/LinearAlgebra/Matrices/RationalMatrixClearingBounds`](Matrices/RationalMatrixClearingBounds.lean) | [`ipra_finite_observation`](../../../../../docs/proofs/foundations/ipra_finite_observation/) | The existing positive product of decoded denominators is at most H^(td), and each actual cleared integer entry has absolute value at most H^(td+1) from the original input heights. |
 | [`Analysis/LinearAlgebra/Matrices/RationalMatrixInputHeight`](Matrices/RationalMatrixInputHeight.lean) | [`ipra_finite_observation`](../../../../../docs/proofs/foundations/ipra_finite_observation/) | Computes a positive primitive-recursive height for every original input numerator and denominator, including empty matrices. |
