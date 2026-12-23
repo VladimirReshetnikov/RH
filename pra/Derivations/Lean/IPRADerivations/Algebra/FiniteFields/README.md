@@ -57,6 +57,10 @@ of `−p`](Words/OppositeOrderAction.lean). If a power of two divides
 `D` but does not divide `p+1`, this gives a square field size, an element of
 order `D` and a packed action at any precision `p^K`.
 
+[Count images in the kernel of the field transpose](Words/FieldTransposeIncidence.lean)
+by expanding the transposed matrix. The pairing matches the resulting
+images with those killed by the transpose of the original expansion.
+
 See the [module catalog](MODULES.md) for individual theorems.
 
 ## Quadratic fields

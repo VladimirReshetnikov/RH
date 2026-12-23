@@ -1,6 +1,6 @@
 # `AnalyticNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 545 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 546 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -547,5 +547,6 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKernelFrameImages`](ModularArithmetic/MatrixTuples/PackedKernelFrameImages.lean) | Matrices over prime fields | Given `WY = YU`, `kernel_push` and `kernel_pull` convert between invariant frames in kernel coordinates and ambient frames killed by `Y`. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKernelImageIndex`](ModularArithmetic/MatrixTuples/PackedKernelImageIndex.lean) | Matrices over prime fields | The maps in `to_kernel` and `from_kernel` preserve image indices on both round trips. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKilledImageCount`](ModularArithmetic/MatrixTuples/PackedKilledImageCount.lean) | Matrices over prime fields | For prime `p` and `WY = YU`, `count_killed` equates the filtered ambient image count with the image count of the restricted action. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKilledImageBasis`](ModularArithmetic/MatrixTuples/PackedKilledImageBasis.lean) | Matrices over prime fields | Suppose the basis change `V` satisfies `UV = VS` and `Y(VX) = 0 ↔ ZX = 0` for all bounded matrices of the chosen width. Then `killedCount_basis` equates the filtered image counts for `S` and `U`. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedHankelCommutant`](ModularArithmetic/MatrixTuples/PackedHankelCommutant.lean) | Matrices over prime fields | If `Aᵀ` is a companion and `B` commutes with `A`, `hankel_commutant` gives `KB = BᵀK` for a square Krylov matrix `K` of `A`. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSquareBlockActions`](ModularArithmetic/MatrixTuples/PackedSquareBlockActions.lean) | Matrices over prime fields | For blocks of positive size, `ext_squareBlocks` proves equality block by block. Theorems `squareBlock_transpose`, `squareBlock_copies_mul` and `squareBlock_mul_copies` compute the blocks of transposes and products with diagonal copies. |

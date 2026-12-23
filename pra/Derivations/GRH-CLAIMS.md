@@ -3533,6 +3533,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Algebra/FiniteFields/Words/FieldRectangleTranspose`](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldRectangleTranspose.lean) | Let `Y` and `Z` expand a field matrix `A` of shape `r × s` and its field transpose. For diagonal copies of the pairing, `fieldRectangle_transpose` gives `Yᵀ K_r = K_s Z`, and `fieldRectangle_transpose_kernel` gives `Yᵀ(K_r X) = 0 ↔ ZX = 0`. |
 | [`AnalyticNumberTheory/ModularArithmetic/OppositeOrderSquare`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/OppositeOrderSquare.lean) | If `p` is a unit modulo `D ≥ 1` and a power of two divides `D` but does not divide `p+1`, `dyadic_even` gives even order `f` for `−p`. Then `square_norm` gives `p^f = (p^(f/2))²` and `f ≤ φ(D)`. For positive `p`, `dvd_norm_sub_one` gives `D ∣ p^f−1`. |
 | [`Algebra/FiniteFields/Words/OppositeOrderAction`](Lean/IPRADerivations/Algebra/FiniteFields/Words/OppositeOrderAction.lean) | For prime `p` and even order `f` of `−p` modulo `D`, `opposite_root` constructs a root of order `D` in the first field presentation of degree `f`. Under the dyadic condition, `image_action_dyadic` specializes the triangular row through `i ≤ r < h` at every precision `p^K`. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKilledImageBasis`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKilledImageBasis.lean) | Suppose the basis change `V` satisfies `UV = VS` and `Y(VX) = 0 ↔ ZX = 0` for all bounded matrices of the chosen width. Then `killedCount_basis` equates the filtered image counts for `S` and `U`. |
+| [`Algebra/FiniteFields/Words/FieldTransposeIncidence`](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldTransposeIncidence.lean) | For any field matrix and dimension, `fieldRectangle_transpose_count` equates the number of invariant images killed by the expansion of the field transpose with the count for the transpose of the expansion. |
 | [`GRH/Completion/TerminalNullChoicePrices`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoicePrices.lean) | Encode one pairing and h coordinate tests as a price list and compute its weight. |
 | [`GRH/Completion/TerminalNullChoiceTotal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceTotal.lean) | Show the scaled price blocks total the required deduction, including the unramified price case. |
 | [`GRH/Completion/TerminalNullChoiceCover`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceCover.lean) | Force a strict pairing or coordinate test on any underpaid edge once exempt edges have their ordinary charge. |
@@ -12884,6 +12886,22 @@ by `p^μ z^((n+h)i)` times the number of dimension-`i` images in
 the source kernel.
 Identifying this field and scalar with the residue field and
 character at a specified place remains a separate obligation.
+
+#### Changing basis in the ambient image list
+
+Let `V` be an invertible change of basis with `UV = VS`. Suppose
+`Y(VX) = 0` if and only if `ZX = 0` for every bounded matrix `X` of
+the chosen width. Map the image of each frame `X` to that of `VX`.
+The inverse matrix [recovers the original image index](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKilledImageBasis.lean)
+even if the return trip selects a different representative. Hence the
+two filtered lists have the same length.
+
+For a field matrix `A`, write `Y` for its expansion in prime coordinates
+and `Z` for the expansion of `Aᵀ`. Apply the change of basis to `Yᵀ`
+and `Z` using a diagonal copy of the symmetric pairing per row of `A`.
+The [count for the field transpose](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldTransposeIncidence.lean) with the
+transposed companion action equals the count for `Yᵀ` with the
+companion action, in every dimension.
 
 #### One coordinate at one precision
 
