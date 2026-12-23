@@ -40,6 +40,11 @@ two counts apply for every `(n+h) × n` matrix of field elements.
 against the weighted target counts to obtain `p^μ` times the
 weighted source count.
 
+For any positive coefficient modulus, [split the right multiplications](Words/FieldImageAction.lean)
+between the target term and the coefficient. Under the same field and
+scale conditions, the [packed vector sum](Words/PackedImageAction.lean)
+equals the result of `i` steps scaled by the weighted source count and `p^μ`.
+
 See the [module catalog](MODULES.md) for individual theorems.
 
 ## Quadratic fields

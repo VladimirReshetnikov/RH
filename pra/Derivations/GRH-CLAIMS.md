@@ -3521,6 +3521,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Algebra/FiniteFields/Words/FieldImageTransfer`](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldImageTransfer.lean) | For `q = p^f = z²`, `z = p^b`, `h = T+1` and `μ ≥ b(Ti+i²)`, `image_transfer` evaluates the signed sum of weighted target counts as `p^μ` times the weighted source count. For `i ≤ r ≤ T` and `2b ≤ B`, `image_transfer_box` takes `μ = B r T`. |
 | [`Algebra/FiniteAlgebra/ResidueScalarIteration`](Lean/IPRADerivations/Algebra/FiniteAlgebra/ResidueScalarIteration.lean) | For a fixed right factor, `residue_iter_add` adds iteration lengths for any multiplication table. For `M ≥ 1` and `j ≤ i`, `residue_iter_scale_split` moves a scale at step `j` to the end of `i` steps. |
 | [`Algebra/FiniteAlgebra/SignedResidueSum`](Lean/IPRADerivations/Algebra/FiniteAlgebra/SignedResidueSum.lean) | For `M ≥ 1`, `signed_scalar_vector` gives the same vector for equal signed values. If every term acts on one fixed vector, `signed_residue_sum` replaces the vector sum by the action of the signed sum. |
+| [`Algebra/FiniteFields/Words/FieldImageAction`](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldImageAction.lean) | For `M ≥ 1` and a row satisfying `appliesImageAction`, `image_action_contract` combines the `j` and `i−j` right multiplications in each term. The resulting vector is the common iterate scaled by the signed integer row sum. |
+| [`Algebra/FiniteFields/Words/PackedImageAction`](Lean/IPRADerivations/Algebra/FiniteFields/Words/PackedImageAction.lean) | For `q = p^f = z²`, `z = p^b`, `h = T+1`, `μ ≥ b(Ti+i²)` and `M ≥ 1`, `image_action` evaluates the packed row as the common iterate scaled by the weighted source count and `p^μ`. For `i ≤ r ≤ T` and `2b ≤ B`, `image_action_box` uses `μ = B r T`. |
 | [`GRH/Completion/TerminalNullChoicePrices`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoicePrices.lean) | Encode one pairing and h coordinate tests as a price list and compute its weight. |
 | [`GRH/Completion/TerminalNullChoiceTotal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceTotal.lean) | Show the scaled price blocks total the required deduction, including the unramified price case. |
 | [`GRH/Completion/TerminalNullChoiceCover`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceCover.lean) | Force a strict pairing or coordinate test on any underpaid edge once exempt edges have their ordinary charge. |
@@ -12800,6 +12802,31 @@ Suppose the term at each `j < N` is `S(L(u_j),W)` for a fixed
 vector `W`. The [vector sum](Lean/IPRADerivations/Algebra/FiniteAlgebra/SignedResidueSum.lean) then equals
 `S(L(Σ_{j<N} u_j),W)`. The proof keeps `W` fixed throughout induction
 on the length of the prefix.
+
+#### A triangular row acting on residue vectors
+
+Let `s_i` and `a_j` be the [weighted source and target counts](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldImageCounts.lean)
+of an `(n+h) × n` matrix over a valid field of size `q = p^f`.
+Write `Z(i,j)` for the signed entry of the [integral table](Lean/IPRADerivations/Combinatorics/GaussianBinomialTable.lean)
+with `N = n`. Use any coefficient modulus `M ≥ 1`, independently
+of `q`. Fix one multiplication table, right factor `c` and input `V`.
+
+At column `j ≤ i`, the target contributes `j` right multiplications
+and the coefficient contributes the remaining `i−j`. For any layout
+satisfying `appliesImageAction`, the [row sum](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldImageAction.lean) equals
+`S(L(imageSum(i)), U_i(V))`. The [packed evaluator](Lean/IPRADerivations/Algebra/FiniteFields/Words/PackedImageAction.lean)
+verifies that condition. With `z = p^b`, `q = z²`, `h = T+1` and
+`μ ≥ b(Ti+i²)`, the integer identity yields this equality of vector codes.
+
+```
+Σᵛ_{j≤i} S(L(Z(i,j)), U_(i−j)(S(a_j,U_j(V))))
+    = S(p^μ, S(s_i,U_i(V))).
+```
+
+For `i ≤ r ≤ T` and `2b ≤ B`, one can take `μ = B r T`. The equality
+retains `p^μ`, which may vanish modulo `M`. A local operator application
+still needs the actual character and multiplication table at compatible
+precisions, together with the interpretation of the two counts.
 
 #### One coordinate at one precision
 

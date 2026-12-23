@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **2,124 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
+This directory contains **2,126 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
 
 ## Main themes
 
@@ -79,6 +79,11 @@ can be moved to the end.
 [Sum signed multiples](FiniteAlgebra/SignedResidueSum.lean) of a
 common vector by applying their total coefficient once.
 
+In [row `i`](FiniteFields/Words/FieldImageAction.lean), column `j`
+uses `j` right multiplications followed by `i−j` more. The
+[packed sum](FiniteFields/Words/PackedImageAction.lean) scales the
+common iterate by the weighted source count and `p^μ`.
+
 ## Catalog
 
-- [`MODULES.md`](MODULES.md) — 181-module catalog linking each Lean file to its source packet and proved theorems.
+- [`MODULES.md`](MODULES.md) — 183-module catalog linking each Lean file to its source packet and proved theorems.
