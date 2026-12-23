@@ -3427,6 +3427,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullSiteHistogram`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullSiteHistogram.lean) | `selector_rows` realizes every prescribed histogram with identity labels. `selected_stage_counts` recovers the stage table and `selected_stage_degree` computes its degree. |
 | [`GRH/Completion/TerminalNullPrimeStageNetwork`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageNetwork.lean) | `price_at_records` obtains the partner permutation, gap and scale bounds, histogram comparison and selector ceiling on the network of the supplied bounded selectors with exact counts. |
 | [`GRH/Completion/TerminalNullPrimeStageProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageProduct.lean) | In a generated model, `comparison_product` derives the prime valuation bound for a scaled entry of the changed row from the stage, record, word, charge and theta comparison hypotheses. |
+| [`Foundations/GeneratedModels/Membership`](Lean/IPRADerivations/Foundations/GeneratedModels/Membership.lean) | At any point of a PRA model, read conjunction, disjunction, implication, negation and equivalence as statements about membership. Use `mem_and_iff` before splitting a pair and `mem_imp_iff` before applying an implication. |
 | [`GRH/Completion/TerminalNullPrimeStageVolume`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageVolume.lean) | `residue_box_le` sums the per-site bounds on order and weight. Under the stage size and offset hypotheses, `degree_square` bounds the number of boxes by `b²`. |
 | [`GRH/Completion/TerminalNullPrimeStageSlots`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageSlots.lean) | `degree_digits` gives `d < p^(N^8)` for the stage degree. For bounded columns with the exact stage histogram and the prescribed weight base, `slots_and_denominator` bounds the scaled slot cost and denominator allowance together by `2Qxb` under the size hypotheses. |
 | [`AnalyticNumberTheory/Primes/Elementary/FactorialMinimum`](Lean/IPRADerivations/AnalyticNumberTheory/Primes/Elementary/FactorialMinimum.lean) | `factorial_removed` scales a removed minimum by `N!/p` for `1 ≤ p ≤ N`. When `a = NW ≤ NV` the resulting minimum is at least `N! W`, with equality for `V = W`. |
@@ -12230,6 +12231,11 @@ the formal `atLeast` conclusion automatically.
 ```
 v_p(c R[i]) ≥ v_p(c) + ⌈A/(K δ)⌉ − w₀ − slotCost(p,Q,b₀,T₀).
 ```
+
+At a model point, [split the price conditions](Lean/IPRADerivations/Foundations/GeneratedModels/Membership.lean)
+before using the selector bound. For the [normalized entry](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageNormalized.lean),
+read `atLeast` as an implication. Given a nonzero product, its valuation
+bound is then a formula in the same model theory.
 
 **Remaining source conditions.** Use the actual selectors or identify
 the constructed row with the required source. Prove that `i` is in

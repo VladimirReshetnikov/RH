@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GeneratedModels.Membership
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPrimeStageNetwork
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaProductFloor
 import IPRADerivations.Foundations.GeneratedModels.Derivations
@@ -19,7 +20,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open LeanProofs.IPRA.Foundations.GeneratedModels (theory Generated)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory Generated mem_and_iff)
 open MinorSource (records width)
 open MinorSubst (volume)
 open SourceEvaluation (fillings)
@@ -51,7 +52,8 @@ theorem comparison_product (gen : Generated M x) (S t V b G Z i w c : PTm 1) (L 
   have data : a.priced S t V b G Z w ∈ theory M x := by
     ipra_derive [ok,hb,columns,rows]
     exact a.price_at_records S t V b G Z w ok hb columns rows
-  obtain ⟨hp,perm,lim,hI,hs,num,low⟩ := data
+  simp only [priced, mem_and_iff] at data
+  obtain ⟨hp,perm,lim,hI,hs,num,lower⟩ := data
   let D := a.branch.denominator a.p
   let I := a.branch.rate a.p
   let C := a.branch.scale a.p
@@ -61,7 +63,6 @@ theorem comparison_product (gen : Generated M x) (S t V b G Z i w c : PTm 1) (L 
       (entry R i)) ![x] (by simp) hp hs
       (fun nz => LiftDual.theta_selector A gen hp D I C hI hs perm lim b hb i V G Z w L
         columns hi fits num charge nz compare)
-  have lower : zle (a.lower cost w) (selectorCeiling a.p A.J D I C d cost w A.fees) ∈ theory M x := low
   ipra_derive [lower,bound]
   exact RationalPrimeValuationOrder.atLeast_mono (IntOrder.zle_add (IntOrder.zle_refl _) lower) bound
 

@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GeneratedModels.Membership
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPrimeStageDiagonal
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPrimeStageProduct
 
@@ -18,8 +19,8 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.PermutationIncidence (exchangeFamily)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open LeanProofs.IPRA.Foundations.GeneratedModels (Generated theory)
-open RationalPrimeValuation (value_ratio nonzero_right nonzero)
+open LeanProofs.IPRA.Foundations.GeneratedModels (Generated theory mem_imp_iff)
+open RationalPrimeValuation (value_ratio nonzero_right)
 open RationalArithmetic (multiply)
 open RationalPrimeSumFloor (atLeast)
 open MinorSubst (volume)
@@ -73,19 +74,11 @@ theorem normalized_product (gen : Generated M x) (S t V G Z i U J k r j H loss :
     ipra_derive []
     exact le_refl _
   have base := a.comparison_product gen S t V a.rank G Z i w c L ok rank columns hist hi fits fees compare
-  have facts : a.priced S t V a.rank G Z w ∈ theory M x := by
-    ipra_derive [ok,columns,hist]
-    exact a.price_at_records S t V a.rank G Z w ok (le_refl _) columns hist
-  obtain ⟨prime,permutation,_⟩ := facts
-  have hp : Primes.prime a.p ∈ theory M x := prime
-  have perm : A.permutation ∈ theory M x := permutation
-  let y := multiply c (entry R i)
-  change nonzero y ∈ theory M x →
-    zle (a.lower (cost+loss) err) (RationalPrimeValuation.value a.p y) ∈ theory M x
+  rw [atLeast, mem_imp_iff] at base ⊢
   intro nz
-  have bound : zle (RationalPrimeValuation.value a.p c + a.lower cost w)
-      (RationalPrimeValuation.value a.p y) ∈ theory M x := base nz
-  ipra_derive [ok,hq,rows,hit,marks,columns,hist,sel,perm,swap,hi,nz,hp,bound]
+  ipra_derive [ok,hq,rows,hit,marks,columns,hist,sel,swap,hi,nz,bound := base nz]
+  have hp := ok.andE₁
+  have perm := (a.price_at_records S t V a.rank G Z w ok (le_refl _) columns hist).andE₂.andE₁
   have paid := a.adjusted_cost S t V G Z d X i U J k r L j H cost (cost+loss)
     (RationalPrimeValuation.value a.p c) ok hq rows hit marks columns hist sel perm swap hi
     (nonzero_right nz) (by

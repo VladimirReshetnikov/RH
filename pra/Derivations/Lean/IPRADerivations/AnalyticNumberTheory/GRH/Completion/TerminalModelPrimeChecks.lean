@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GeneratedModels.Membership
 import IPRADerivations.Foundations.GeneratedModels.TermInduction
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalModelPrimeDebit
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeSampleCommon
@@ -11,6 +12,7 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalModelPrimes
 
 open_ipra
+open LeanProofs.IPRA.Foundations.GeneratedModels (mem_and_iff)
 open LeanProofs.IPRA.Foundations.GeneratedModels.TermHull (bounded_iff)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.ConciseIPRA
@@ -36,9 +38,7 @@ theorem regular_iff (hm : le one a.degree ∈ theory M x) (p : PTm 1) :
       zle (charge s P τ h r (a.auxiliary r) v p) (ZT.ofNat zero) ∈ theory M x := by
   unfold regularAt simple
   simp only [at_variable]
-  have both (φ ψ : Fm PTm 1) :
-      (φ ⋏ ψ) ∈ theory M x ↔ φ ∈ theory M x ∧ ψ ∈ theory M x := Iff.rfl
-  rw [both, bounded_iff M x]
+  rw [mem_and_iff, bounded_iff M x]
   case q => exact trivial
   refine and_congr Iff.rfl ?_
   have e (i : PTm 1) := debit_iff (M := M) (x := x) s P τ h r (a.auxiliary r) v i p
