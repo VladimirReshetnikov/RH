@@ -961,6 +961,13 @@ one containing `z`. For odd prime `p` and `d ≥ 1`, the length-`d+2`
 formula yields a degree-`d` translated action, the denominator's
 constant and linear rows, and the length-`d` theta test.
 
+[InertSampleAction](InertSampleAction.lean) takes the symmetry
+through degree `d ≥ 1` for an odd inert prime. It derives the
+leading row when `p² ≤ d` by extending the reduced multiplication
+series. [InertScalarReduction](InertScalarReduction.lean) shows
+that the chosen scalar can be computed at width one from the
+constant residue before forming the weighted relation.
+
 [TranslatedCurveUnits](TranslatedCurveUnits.lean) proves that the corrected
 curve and the two exponential factors have unit constant coefficient.
 [TranslatedSplitSlope](TranslatedSplitSlope.lean) and

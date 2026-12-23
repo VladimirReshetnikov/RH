@@ -1,6 +1,6 @@
 # `Algebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 349 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 351 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -314,6 +314,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`Algebra/DividedPowers/TranslatedThetaAction`](DividedPowers/TranslatedThetaAction.lean) | Divided powers | For odd prime `p` and `d ≥ 1`, `translated_theta_action` derives the degree-`d` parameter action at unit speed from a length-`d+2` theta test at the zero initial point with `P(0) = 1`, at the original modulus. |
 | [`Algebra/DividedPowers/NegativeRootInverse`](DividedPowers/NegativeRootInverse.lean) | Divided powers | If `z² = −δ` and `jδ ≡ 1 mod q`, `negative_root_inverse` proves that the constant table for `−jz` inverts the constant table for `z`. |
 | [`Algebra/DividedPowers/HorizontalThetaAction`](DividedPowers/HorizontalThetaAction.lean) | Divided powers | For odd prime `p` and `d ≥ 1`, `horizontal_action_map` transports a normalized horizontal test of length `d+2` along a coefficient homomorphism to a ring with `z² = −δ` and invertible `δ`. It gives the degree-`d` translated action, the mapped constant and linear rows and the length-`d` theta test. |
+| [`Algebra/DividedPowers/InertSampleAction`](DividedPowers/InertSampleAction.lean) | Divided powers | For odd prime `p`, `d ≥ 1` and `Y² + δ` rootless modulo `p`, `inert_sample_action` obtains the `p`-action from symmetry through degree `d`. When `p² ≤ d`, `weighted_action_at_square` determines the leading unit by extending the multiplication series over the residue ring. |
+| [`Algebra/DividedPowers/InertScalarReduction`](DividedPowers/InertScalarReduction.lean) | Divided powers | For `p ≥ 2` and `D ≥ 1`, `inert_sample_scalar_at_origin` reduces the chosen scalar to width one. By `inert_sample_scalar_congr` only the constant coefficient of the parameter modulo `p` matters. |
 | [`Algebra/FiniteSeries/WordFieldSeparation`](FiniteSeries/WordFieldSeparation.lean) | Finite series | Theorem `field_inverse_read` reads the equation y = 1 + xy. For a group element x distinct from one, `field_separated` gives an inverse of one minus its coefficient representative. |
 | [`Algebra/FiniteSeries/WordFieldRoot`](FiniteSeries/WordFieldRoot.lean) | Finite series | For every positive divisor m of p^d − 1, `field_root` gives a coefficient representation of an m-th root of unity with separated powers in the given finite field presentation. |
 | [`Algebra/FiniteSeries/WordRootLift`](FiniteSeries/WordRootLift.lean) | Finite series | For a valid field word and m dividing p^d − 1, `period_inverse` computes the inverse of m modulo p. For d ≥ 2 and m ≥ 1, `root_at` gives a normalized m-th root with separated powers at every positive precision and recovers the chosen root modulo p. |

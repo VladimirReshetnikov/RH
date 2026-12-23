@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,831 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,834 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -788,8 +788,10 @@ denominator must come from the base algebra.
 
 [Test the denominator](TerminalNullCouplingThetaInertBaseTwist.lean)
 over the parameter algebra with squared speed `−δ`. The normalized
-constant term and linear coefficient pass to the extension. Supply
-the coordinate symmetry and the derivative test when `p² ≤ d`.
+constant term and linear coefficient pass to the extension. This
+version takes the coordinate symmetry and the derivative test when
+`p² ≤ d`. The [longer test](TerminalNullCouplingThetaInertDenominator.lean)
+supplies both at the selected scalar.
 
 ## Projecting a jet to one coordinate
 
@@ -870,6 +872,23 @@ through degree `d+t` modulo `p^(2d+t)` with `t = 2p²+2p`. This
 supplies the scalar action at the projected parameter. The test for
 the intended point and comparison with the prescribed rational
 parameter and correction remain open.
+
+## Inert leading row from the sample symmetry
+
+[Derive the twist and logarithm at the selected scalar](TerminalNullCouplingThetaInertSample.lean)
+from the symmetry and the normalized theta test with linear term
+from the base. The symmetry gives the required leading row whenever
+`p² ≤ d`. Shorter samples have no such condition.
+
+## Inert logarithm from a base denominator
+
+For an odd prime `p`, `d ≥ 1` and `Y² + δ` rootless modulo `p`,
+[derive the twist and logarithm](TerminalNullCouplingThetaInertDenominator.lean)
+from `P(0) = 1` and the horizontal theta formula at length `d+2`
+modulo `p^(2d)`. The symmetry and leading row follow internally.
+[Use the local logarithm in `theory M x`](TerminalNullCouplingThetaInertSampleLog.lean)
+with `h = −p δ⁻¹ P′(0)/2`. The longer identity and comparison with
+the prescribed rational row remain to be supplied.
 
 ## Column counts and directed fees
 

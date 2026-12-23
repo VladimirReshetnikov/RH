@@ -5878,6 +5878,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Algebra/DividedPowers/TranslatedThetaAction`](Lean/IPRADerivations/Algebra/DividedPowers/TranslatedThetaAction.lean) | For odd prime `p` and `d ≥ 1`, `translated_theta_action` derives the degree-`d` parameter action at unit speed from a length-`d+2` theta test at the zero initial point with `P(0) = 1`, at the original modulus. |
 | [`Algebra/DividedPowers/NegativeRootInverse`](Lean/IPRADerivations/Algebra/DividedPowers/NegativeRootInverse.lean) | If `z² = −δ` and `jδ ≡ 1 mod q`, `negative_root_inverse` proves that the constant table for `−jz` inverts the constant table for `z`. |
 | [`Algebra/DividedPowers/HorizontalThetaAction`](Lean/IPRADerivations/Algebra/DividedPowers/HorizontalThetaAction.lean) | For odd prime `p` and `d ≥ 1`, `horizontal_action_map` transports a normalized horizontal test of length `d+2` along a coefficient homomorphism to a ring with `z² = −δ` and invertible `δ`. It gives the degree-`d` translated action, the mapped constant and linear rows and the length-`d` theta test. |
+| [`Algebra/DividedPowers/InertSampleAction`](Lean/IPRADerivations/Algebra/DividedPowers/InertSampleAction.lean) | For odd prime `p`, `d ≥ 1` and `Y² + δ` rootless modulo `p`, `inert_sample_action` obtains the `p`-action from symmetry through degree `d`. When `p² ≤ d`, `weighted_action_at_square` determines the leading unit by extending the multiplication series over the residue ring. |
+| [`Algebra/DividedPowers/InertScalarReduction`](Lean/IPRADerivations/Algebra/DividedPowers/InertScalarReduction.lean) | For `p ≥ 2` and `D ≥ 1`, `inert_sample_scalar_at_origin` reduces the chosen scalar to width one. By `inert_sample_scalar_congr` only the constant coefficient of the parameter modulo `p` matters. |
 | [`GRH/Completion/TerminalNullCouplingThetaThreeFixedSource`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeFixedSource.lean) | At precision 2d, compute the degree-4j coefficient of the complete common source after rescaling both the residual table and the corrected curves at three. Recover the original entry using the inverse of 28^j without losing precision. |
 | [`GRH/Completion/TerminalNullCouplingThetaThreeMatrixEntry`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeMatrixEntry.lean) | For arbitrary matrices, compute the top entry at three and positive degree d = 4j using the fixed rational table, residual rescaling and one scalar inverse. |
 | [`GRH/Completion/TerminalNullCouplingThetaThreeMatrixResidual`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeMatrixResidual.lean) | Construct a single residual table at three realizing all top reads of the fixed rational calculation for any prescribed word coefficients. |
@@ -5970,6 +5972,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullCouplingThetaInertSymmetryLog`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertSymmetryLog.lean) | Under the odd prime, unit and rootlessness conditions, `inert_log_of_symmetry` derives the parameter packet, curve dilation and inert logarithm from the translated coordinate symmetry and the derivative test for `d ≥ p²`. |
 | [`GRH/Completion/TerminalNullCouplingThetaInertSymmetryTwist`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertSymmetryTwist.lean) | Under the odd prime, unit and rootlessness conditions, `inert_twist_of_symmetry` gives the packet, dilation, translated twist and inert logarithm from the coordinate symmetry, derivative test for `d ≥ p²`, normalized denominator with a linear coefficient from the base and theta test. |
 | [`GRH/Completion/TerminalNullCouplingThetaInertBaseTwist`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertBaseTwist.lean) | For an odd prime and positive degree, `inert_twist_of_base` uses the normalized denominator and horizontal theta test over the base with `B = −δ`. Under the unit, rootlessness, symmetry and derivative hypotheses it gives the packet, dilation, translated twist and inert logarithm. |
+| [`GRH/Completion/TerminalNullCouplingThetaInertSample`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertSample.lean) | For an odd prime and a rootless quadratic, `inert_twist_of_sample` uses the chosen scalar, translated symmetry and normalized theta test at positive degree with linear term from the base. It gives the packet, dilation, translated twist and inert logarithm, deriving the guarded `p²` row internally. |
+| [`GRH/Completion/TerminalNullCouplingThetaInertDenominator`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertDenominator.lean) | For odd prime `p`, `d ≥ 1` and `Y² + δ` rootless modulo `p`, `inert_twist_of_denominator` takes `P(0) = 1` and the length-`d+2` horizontal formula over the base at modulus `p^(2d)`. It derives the packet, dilation, translated twist and inert logarithm. |
+| [`GRH/Completion/TerminalNullCouplingThetaInertSampleLog`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertSampleLog.lean) | In `theory M x`, `inert_denominator_sample` gives `localLog .inert` from the inert prime conditions, positive length, normalized denominator and longer base formula, with scalar from the curve and correction from the linear denominator coefficient. |
 | [`GRH/Completion/TerminalNullCouplingThetaRamifiedFrameLog`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedFrameLog.lean) | At an odd prime, `frame_curve_of_ramified_log` uses the parameter packet, a unit twist and the ramified logarithm at width `(p−1)+(p−1)` to obtain `p ∤ u` and the frame correction with projected coefficient `2A`. |
 | [`GRH/Completion/TerminalNullCouplingThetaLocalLog`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaLocalLog.lean) | For an odd prime, `d ≥ 1` and even `c ≥ 2`, `log_frame_of_local` derives the scalar unit condition and the frame correction from `localLog`. The inert branch also assumes rootlessness of the twist quadratic. |
 | [`GRH/Completion/TerminalNullCouplingThetaRamifiedSample`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaRamifiedSample.lean) | For odd prime `p`, `ramified_quarter_read` supplies the residue read by dividing the horizontal derivative by four. For `d ≥ 1` and `p ∤ b`, `ramified_sample` takes a scalar curve action and gives a local ramified logarithm for the resulting choice of correction. |
@@ -14557,8 +14562,10 @@ For an odd prime `p`, `d ≥ 1`, `p ∤ b` and `Y² + δ` rootless modulo
 `p`, take `B = −δ` in the parameter algebra modulo `p^(2d)`. With
 `P(0) = 1`, the [base test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertBaseTwist.lean) uses `β = δ⁻¹ P′(0)`.
 The mapped denominator has the required constant and linear terms
-for the [inert twist and logarithm](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertSymmetryTwist.lean). The coordinate
-symmetry and, when `p² ≤ d`, the derivative test remain inputs.
+for the [inert twist and logarithm](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertSymmetryTwist.lean). This version
+takes the symmetry and guarded derivative test as inputs. With the
+selected scalar, the [longer denominator criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertDenominator.lean)
+derives both from the length-`d+2` formula.
 
 #### One projection for each degree of the jet
 
@@ -14949,8 +14956,7 @@ an odd prime `p`. Assume `P(0) = 1`, an inverse `w` for the speed
 correction `e` at length `d+2`. The [translated action](Lean/IPRADerivations/Algebra/DividedPowers/TranslatedThetaAction.lean)
 computes a jet `g` with `Y(zT) = g(Y(T))` through degree `d` at the
 same modulus. These hypotheses supply the coordinate symmetry.
-The longer test on the intended curve and any separate derivative
-condition still require proof.
+The longer test on the intended curve remains a hypothesis.
 
 The [weighted equations](Lean/IPRADerivations/Algebra/DividedPowers/WeightedThetaCoordinates.lean) determine the two
 [theta numerators](Lean/IPRADerivations/Algebra/DividedPowers/ThetaActionExpressions.lean). The [jet construction](Lean/IPRADerivations/Algebra/DividedPowers/ThetaJetAction.lean)
@@ -14974,8 +14980,49 @@ parameter, the correction and the `m+3` denominator coefficients.
 It gives the [translated action](Lean/IPRADerivations/Algebra/DividedPowers/TranslatedThetaAction.lean) through
 degree `d` and the theta test at length `d`. The mapped denominator
 has constant term one and its linear term equals the image of the
-original linear term as a constant table. The longer source identity
-and any additional derivative condition remain separate inputs.
+original linear term as a constant table. The [inert sample](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertSample.lean)
+uses this symmetry to recover the leading row when required.
+
+#### The inert leading row from symmetry at the requested degree
+
+Take an odd prime `p`, `d ≥ 1` and `Y² + δ` rootless modulo `p`.
+Set `D = p²−1` and `q = p^(2d)`. Before forming the weighted relation,
+read the constant coordinate of the degree-`p²` term of the reduced
+multiplication-by-`p` series. Use one if this residue vanishes. The
+[resulting scalar](Lean/IPRADerivations/Algebra/DividedPowers/InertScalarReduction.lean) `b` depends only on the constant
+coefficient of the curve parameter modulo `p`. Set `u = −b⁻¹ mod q`.
+
+The translated symmetry through degree `d` at the lifted root of
+`−δ` gives the [scalar action](Lean/IPRADerivations/Algebra/DividedPowers/InertSampleAction.lean) in the weighted algebra.
+For `p² ≤ d` it forces vanishing below `p²` after reduction and the
+leading scalar is a unit. Only the multiplication series over the
+residue ring needs extension for this calculation. For `d < p²`
+the leading row condition is vacuous.
+
+With a normalized denominator whose linear term comes from the base,
+the theta test and this symmetry give the [packet, dilation, twist
+and logarithm](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertSample.lean). This criterion computes the scalar
+and handles the derivative condition in the [earlier symmetry
+criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertSymmetryTwist.lean) for the same sample.
+
+#### The inert logarithm from a normalized base denominator
+
+Take an odd prime `p`, `d ≥ 1` and `Y² + δ` rootless modulo `p`.
+Work at `q = p^(2d)` in the weighted algebra of width `D = p²−1`
+with `u = −b⁻¹ mod q` for the [scalar selected from the curve](Lean/IPRADerivations/Algebra/DividedPowers/InertScalarReduction.lean).
+For the base parameter `a`, supply `P(0) = 1` and
+`horizontalThetaFormula` at length `d+2` with squared speed `−δ`
+and correction `e`. The [coefficient map](Lean/IPRADerivations/Algebra/DividedPowers/HorizontalThetaAction.lean)
+computes the translated symmetry and the shorter theta test.
+The [sample criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertSample.lean) recovers the guarded
+leading row from the symmetry.
+
+The [denominator theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertDenominator.lean) therefore gives the
+parameter packet, dilation, translated twist and inert logarithm.
+With `β = δ⁻¹ P′(0)` and `h = −pβ/2`, the [form for `theory M x`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertSampleLog.lean) supplies the [local logarithm](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaLocalLog.lean)
+for this parameter and correction. Constructing the normalized
+denominator and longer identity for the intended curve, then matching
+the resulting data to the prescribed rational row, remain open.
 
 #### Counting marked sites by orbit
 

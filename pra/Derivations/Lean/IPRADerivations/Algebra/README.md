@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **2,289 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
+This directory contains **2,291 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
 
 ## Main themes
 
@@ -390,6 +390,10 @@ from a normalized theta test with two extra rows at unit speed.
 and [transport a horizontal theta test](DividedPowers/HorizontalThetaAction.lean)
 to an algebra containing that root, preserving the modulus.
 
+[Read the inert leading row from a finite symmetry](DividedPowers/InertSampleAction.lean).
+The [scalar choice](DividedPowers/InertScalarReduction.lean) depends
+only on the constant coefficient of the parameter modulo `p`.
+
 [Interchange row and column sums of residue vectors](FiniteAlgebra/ResidueVectorFubini.lean)
 at any positive modulus.
 
@@ -400,4 +404,4 @@ to [transfer a table of responses](FiniteFields/Words/FieldResponseTransfer.lean
 
 ## Catalog
 
-- [`MODULES.md`](MODULES.md) — 349-module catalog linking each Lean file to its source packet and proved theorems.
+- [`MODULES.md`](MODULES.md) — 351-module catalog linking each Lean file to its source packet and proved theorems.
