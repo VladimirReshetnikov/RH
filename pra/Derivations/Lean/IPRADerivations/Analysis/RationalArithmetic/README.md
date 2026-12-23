@@ -238,6 +238,14 @@ If a Gaussian rational polynomial with a coefficient buffer of length
 identifies a canonical coefficient at any exponent with `qzero`.
 It handles both descending buffer order and exponents above `N`.
 
+## Residue precision and clearing denominators
+
+Choose `δ` so that `p^δ y` is integral at the prime `p`.
+[Read the residue](PrimeDivisibility/ScalarResidueValuation.lean)
+at an independent precision `k`. Exact order `r < k` gives
+`vₚ(y) = r−δ`. A zero residue certifies the lower bound `s` for
+any nonzero `y` when `s+δ ≤ k`.
+
 ## Catalog and related ledgers
 
 - [`MODULES.md`](MODULES.md) — module-by-module descriptions extracted from the library index.

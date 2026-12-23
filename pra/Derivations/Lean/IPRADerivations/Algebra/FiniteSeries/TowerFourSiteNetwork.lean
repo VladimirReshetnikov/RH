@@ -40,10 +40,8 @@ open_ipra
 open Coefficients
 open LeanProofs.IPRA.Foundations.KroneckerDegrees (word subst_word)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open LeanProofs.IPRA.Algebra.FiniteAlgebra.MonicBasis
   (basis subst_basis generatorRelation subst_generatorRelation generator_relation_lt)
-open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiTwo (three four prime_three)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val)
 open LeanProofs.IPRA.AnalyticNumberTheory.ExponentialScales
@@ -59,11 +57,11 @@ open LeanProofs.IPRA.Analysis.RationalPrimeValuation (nonzero value)
 open LeanProofs.IPRA.Analysis.RationalPrimeSumFloor (atLeast)
 open LeanProofs.IPRA.Analysis.RationalPrimeDivisibility
   (scalarResidue subst_scalarResidue scalar_residue_lt scalar_residue_product nat_integral
-   cleared_value_of_scalar_residue cleared_atLeast_of_scalar_residue)
+   cleared_value_of_scalar_residue cleared_atLeast_of_zero_scalar_residue)
 open LeanProofs.IPRA.Analysis.GradedExponential
   (shiftPrice clearedEstimate recover_price selectorTariff selector_floor selector_strict_floor
    priced_product_floor)
-open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_self' dvd_mul' eq_of_dvd' dvd_of_eq')
+open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_of_eq')
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -553,21 +551,8 @@ theorem four_site_target_valuations (j : PTm n) (hw : Γ ⊢[PRAAx] word four fo
     have hsr0 : Δn ⊢[PRAAx]
         scalarResidue three (num 8) (multiply (natCode q) (fourSiteTarget j)) ≐ zero :=
       (hid.andE₂.andE₂.andE₂.andE₁.wk.impE hnr).andE₂
-    have hd8 : Δn ⊢[PRAAx]
-        dvd (pw three (num 8)) (scalarResidue three (num 8) (multiply (natCode q) (fourSiteTarget j))) :=
-      dvd_congr hsr0.eqSymm (rem_zero _)
-    have hat8 := cleared_atLeast_of_scalar_residue three (num 8) (num 8) (fourSiteTarget j)
-      prime_three (le_refl (num 8)) hint.wk hd8
-    unfold atLeast at hat8 ⊢
-    refine .impI ?_
-    let Δn2 : List (Fm PTm n) := nonzero (fourSiteTarget j) :: Δn
-    have hz : Δn2 ⊢[PRAAx] zle (⟨num 8, num 8⟩ : ZT n) (value three (fourSiteTarget j)) :=
-      hat8.wk.impE Prf.hyp0
-    change Δn2 ⊢[PRAAx] le (num 8 + (value three (fourSiteTarget j)).neg)
-      ((value three (fourSiteTarget j)).pos + num 8) at hz
-    change Δn2 ⊢[PRAAx] le (zero + (value three (fourSiteTarget j)).neg)
-      ((value three (fourSiteTarget j)).pos + zero)
-    ipra_le sl hz
+    exact cleared_atLeast_of_zero_scalar_residue three (num 8) zero (fourSiteTarget j)
+      prime_three (le_congr (zero_add _).eqSymm (.eqRefl _) (le_refl _)) hint.wk hsr0
   have huniform : Γ ⊢[PRAAx] atLeast three (ZT.mk zero (fourSiteEdge j)) (fourSiteTarget j) := by
     unfold atLeast
     ipra_enter [hnz] with [hrouted, hnonrouted, hed]

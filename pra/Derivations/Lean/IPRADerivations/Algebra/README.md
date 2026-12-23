@@ -42,6 +42,12 @@ and identifies a quotient of equal degree over rings with zero divisors.
 2 W D′ + W′ D = 0 in characteristic p under a coprimality condition
 on W and W′ and a degree bound on D.
 
+For the [four-site series](FiniteSeries/TowerFourSiteNetwork.lean),
+the cleared coefficients have residues `4374` or `0` modulo `3^8`.
+Since the clearing factor is `3^8`, `four_site_target_valuations`
+gives valuation `−1` for the four routed targets and integrality at
+`3` for the other 31.
+
 ## Catalog
 
-- [`MODULES.md`](MODULES.md) — 171-module catalog linking each Lean file to its source packet and proved theorems.
+- [`MODULES.md`](MODULES.md) — 172-module catalog linking each Lean file to its source packet and proved theorems.

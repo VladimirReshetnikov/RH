@@ -9,10 +9,10 @@ import IPRADerivations.Core.BinderTactics
 
 For any prime `p`, precision `k`, exponent `s ≤ k`, and `p`-integral rational code `t`,
 `p^s` divides `scalarResidue p k t` if and only if `p^s` divides `zabs (numeratorOf t)`.
-Consequently, when `t = natCode (p^k) * y` is `p`-integral:
-- `p^s ∣ scalarResidue p k (natCode (p^k) * y)` with `s ≤ k` implies `atLeast p ⟨s, k⟩ y`;
-- `p^r ∣ scalarResidue p k (natCode (p^k) * y)` and `p^(r + 1) ∤ scalarResidue p k (natCode (p^k) * y)`
-  with `r < k` imply `nonzero y` and exact signed valuation `value p y = ⟨r, k⟩`.
+Apply this test to the integral multiple `p^δ y` to read a lower bound `s - δ`
+or an exact valuation `r - δ` when the residue has order `r < k`.
+The clearing exponent `δ` and the precision `k` are independent.
+In particular, a zero residue at precision `s + δ` certifies a floor of `s` for `y`.
 -/
 
 set_option autoImplicit false
@@ -70,43 +70,56 @@ theorem integral_value_of_scalar_residue (p k r t : PTm n)
     (congrAdd exactVal.andE₂ (.eqRefl zero)).eqTrans (congrAdd (.eqRefl r) hvden.eqSymm)
   exact .andI (Common.one_le_of_pos exactVal.andE₁) heq
 
-/-- Exact signed valuation `⟨r, k⟩` (`r - k`) of any rational `y` whose cleared multiple
-`natCode (p^k) * y` is `p`-integral and has `scalarResidue p k` divisible by `p^r` but not `p^(r + 1)`. -/
-theorem cleared_value_of_scalar_residue (p k r y : PTm n)
+/-- Exact signed valuation `⟨r, δ⟩` (`r - δ`) of any rational `y` whose cleared multiple
+`natCode (p^δ) * y` is `p`-integral and has `scalarResidue p k` divisible by `p^r` but not `p^(r + 1)`. -/
+theorem cleared_value_of_scalar_residue (p k r y : PTm n) {δ : PTm n}
     (hp : Γ ⊢[PRAAx] prime p) (hrk : Γ ⊢[PRAAx] lt r k)
-    (hint : Γ ⊢[PRAAx] integral p (multiply (natCode (pw p k)) y))
-    (hdvd : Γ ⊢[PRAAx] dvd (pw p r) (scalarResidue p k (multiply (natCode (pw p k)) y)))
-    (hndvd : Γ ⊢[PRAAx] neg (dvd (pw p (succ r)) (scalarResidue p k (multiply (natCode (pw p k)) y)))) :
-    Γ ⊢[PRAAx] nonzero y ⋏ ZT.eq (value p y) (⟨r, k⟩ : ZT n) := by
-  let t := multiply (natCode (pw p k)) y
+    (hint : Γ ⊢[PRAAx] integral p (multiply (natCode (pw p δ)) y))
+    (hdvd : Γ ⊢[PRAAx] dvd (pw p r) (scalarResidue p k (multiply (natCode (pw p δ)) y)))
+    (hndvd : Γ ⊢[PRAAx] neg (dvd (pw p (succ r)) (scalarResidue p k (multiply (natCode (pw p δ)) y)))) :
+    Γ ⊢[PRAAx] nonzero y ⋏ ZT.eq (value p y) (⟨r, δ⟩ : ZT n) := by
+  let t := multiply (natCode (pw p δ)) y
   have ht := integral_value_of_scalar_residue p k r t hp hrk hint hdvd hndvd
   have hny : Γ ⊢[PRAAx] nonzero y := (RationalPrimeFactors.factors _ _ ht.andE₁).andE₂
-  have hq1 := pw_one_le (le_trans Common.one_le_two hp.andE₁) k
-  have hmul := natural_multiple_value p (pw p k) y hp hq1 hny
-  have hvk := val_prime_power p k hp
+  have hq1 := pw_one_le (le_trans Common.one_le_two hp.andE₁) δ
+  have hmul := natural_multiple_value p (pw p δ) y hp hq1 hny
+  have hvδ := val_prime_power p δ hp
   refine .andI hny ?_
-  ipra_lc [t] ZT.toZ_eq ht.andE₂ - ZT.toZ_eq hmul.andE₂ - natEq hvk
+  ipra_lc [t] ZT.toZ_eq ht.andE₂ - ZT.toZ_eq hmul.andE₂ - natEq hvδ
 
-/-- Lower valuation bound `atLeast p ⟨s, k⟩ y` (`nonzero y → s - k ≤ value p y`) whenever
-`natCode (p^k) * y` is `p`-integral and `p^s` divides its `scalarResidue` (`s ≤ k`). -/
-theorem cleared_atLeast_of_scalar_residue (p k s y : PTm n)
+/-- Lower valuation bound `atLeast p ⟨s, δ⟩ y` (`nonzero y → s - δ ≤ value p y`) whenever
+`natCode (p^δ) * y` is `p`-integral and `p^s` divides its `scalarResidue` (`s ≤ k`). -/
+theorem cleared_atLeast_of_scalar_residue (p k s y : PTm n) {δ : PTm n}
     (hp : Γ ⊢[PRAAx] prime p) (hsk : Γ ⊢[PRAAx] le s k)
-    (hint : Γ ⊢[PRAAx] integral p (multiply (natCode (pw p k)) y))
-    (hdvd : Γ ⊢[PRAAx] dvd (pw p s) (scalarResidue p k (multiply (natCode (pw p k)) y))) :
-    Γ ⊢[PRAAx] atLeast p (⟨s, k⟩ : ZT n) y := by
+    (hint : Γ ⊢[PRAAx] integral p (multiply (natCode (pw p δ)) y))
+    (hdvd : Γ ⊢[PRAAx] dvd (pw p s) (scalarResidue p k (multiply (natCode (pw p δ)) y))) :
+    Γ ⊢[PRAAx] atLeast p (⟨s, δ⟩ : ZT n) y := by
   unfold atLeast
   ipra_enter [hny] with [hp, hsk, hint, hdvd] using [subst_nonzero, subst_value]
   let Δy : List (Fm PTm n) := nonzero y :: Γ
-  let t := multiply (natCode (pw p k)) y
-  have hq1 : Δy ⊢[PRAAx] le one (pw p k) := pw_one_le (le_trans Common.one_le_two hp.andE₁) k
-  have hmul := natural_multiple_value p (pw p k) y hp hq1 hny
-  have hvk : Δy ⊢[PRAAx] val p (pw p k) ≐ k := val_prime_power p k hp
+  let t := multiply (natCode (pw p δ)) y
+  have hq1 := pw_one_le (le_trans Common.one_le_two hp.andE₁) δ
+  have hmul := natural_multiple_value p (pw p δ) y hp hq1 hny
+  have hvδ := val_prime_power p δ hp
   have hX_pos := Common.pos_of_one_le hmul.andE₁
   have hds : Δy ⊢[PRAAx] dvd (pw p s) (zabs (numeratorOf t)) :=
     (scalar_residue_dvd_iff p k s t hp hsk hint).andE₁.impE hdvd
   have hsv := Valuation.exponent_le_of_dvd hp.andE₁ hX_pos hds
   have hvden : Δy ⊢[PRAAx] val p (denominatorOf t) ≐ zero := denominator_valuation_zero p t hp hint
   ipra_zle [value, t] sl hsv with
-    -ZT.toZ_eq hmul.andE₂ - natEq hvk - natEq hvden
+    -ZT.toZ_eq hmul.andE₂ - natEq hvδ - natEq hvden
+
+/-- A zero residue certifies any natural valuation floor covered by the precision
+after paying the denominator exponent. -/
+theorem cleared_atLeast_of_zero_scalar_residue (p k s y : PTm n) {δ : PTm n}
+    (hp : Γ ⊢[PRAAx] prime p) (hsk : Γ ⊢[PRAAx] le (s + δ) k)
+    (hint : Γ ⊢[PRAAx] integral p (multiply (natCode (pw p δ)) y))
+    (hz : Γ ⊢[PRAAx] scalarResidue p k (multiply (natCode (pw p δ)) y) ≐ zero) :
+    Γ ⊢[PRAAx] atLeast p (ZT.ofNat s) y := by
+  have h := cleared_atLeast_of_scalar_residue p k k y hp (le_refl k) hint
+    (dvd_congr hz.eqSymm (rem_zero _))
+  unfold atLeast at h ⊢
+  ipra_enter [hy] with [h,hsk] using [subst_nonzero,subst_value]
+  ipra_zle zsl (h.impE hy) + sl hsk
 
 end LeanProofs.IPRA.Analysis.RationalPrimeDivisibility

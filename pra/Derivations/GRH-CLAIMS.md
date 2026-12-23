@@ -3503,6 +3503,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Combinatorics/WeightedTests/ResidueIncidence`](Lean/IPRADerivations/Combinatorics/WeightedTests/ResidueIncidence.lean) | For an `M` by `N` table with the prescribed row and column test counts, `kernel_balance` equates `N` times the row kernel count with `M` times the column kernel count. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKernelTranspose`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKernelTranspose.lean) | Over a prime field, `kernelCount_balance` counts the same Frobenius pairing tests in two orders. For `h` extra rows and `d` test columns, `kernelCount_transpose` gives the factor `p^(hd)`. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedNullityTranspose`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedNullityTranspose.lean) | `kernelCount_nullity` enumerates the kernel vectors over a prime field in coordinates of a maximal frame. For a matrix with `h` more rows than columns, `nullity_transpose` gives the increase `h`. |
+| [`Analysis/RationalArithmetic/PrimeDivisibility/ScalarResidueValuation`](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/ScalarResidueValuation.lean) | For `p` prime and `p^δ y` integral at `p`, `cleared_value_of_scalar_residue` recovers valuation `r−δ` from residue order `r < k`. A zero residue certifies any natural lower bound `s` with `s+δ ≤ k`. |
+| [`Algebra/FiniteSeries/TowerFourSiteNetwork`](Lean/IPRADerivations/Algebra/FiniteSeries/TowerFourSiteNetwork.lean) | `four_site_target_valuations` uses precision and clearing exponent eight at `p = 3`. The four routed targets have valuation `−1` and the other 31 satisfy a lower bound of zero. |
 | [`GRH/Completion/TerminalNullChoicePrices`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoicePrices.lean) | Encode one pairing and h coordinate tests as a price list and compute its weight. |
 | [`GRH/Completion/TerminalNullChoiceTotal`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceTotal.lean) | Show the scaled price blocks total the required deduction, including the unramified price case. |
 | [`GRH/Completion/TerminalNullChoiceCover`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullChoiceCover.lean) | Force a strict pairing or coordinate test on any underpaid edge once exempt edges have their ordinary charge. |
@@ -12637,6 +12639,21 @@ When `m = l+h`, this gives `K_d(Aᵀ) = p^(hd) K_d(A)`. For `d = 1`,
 [coordinates in a maximal kernel frame](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedNullityTranspose.lean) enumerate
 the kernel vectors exactly once. Thus `K₁(A) = p^nullity(A)` and
 `nullity(Aᵀ) = nullity(A)+h`, including empty rectangles.
+
+#### Reading valuations after clearing denominators
+
+Let `p` be prime and choose `δ` such that `p^δ y` is integral at `p`.
+Compute its [scalar residue](Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/ScalarResidueValuation.lean) at precision `k`.
+If `p^s` divides the residue and `s ≤ k`, the valuation of any
+nonzero `y` is at least `s−δ`. An exact residue order `r < k`
+certifies `y ≠ 0` and `vₚ(y) = r−δ`. For a zero residue,
+`cleared_atLeast_of_zero_scalar_residue` gives any natural lower
+bound `s` with `s+δ ≤ k`.
+
+For the [four-site targets](Lean/IPRADerivations/Algebra/FiniteSeries/TowerFourSiteNetwork.lean), take `p = 3` and
+`k = δ = 8`. The four routed words have residue `4374 = 2·3^7`,
+so the corresponding targets have valuation `−1`. The remaining
+31 words have zero residue and their targets are integral at `3`.
 
 #### One coordinate at one precision
 
