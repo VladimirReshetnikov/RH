@@ -1191,6 +1191,8 @@ import IPRADerivations.Algebra.FiniteAlgebra.RationalProducts
 import IPRADerivations.Algebra.FiniteAlgebra.RationalProductLinearity
 import IPRADerivations.Algebra.FiniteAlgebra.VectorValuationDescent
 import IPRADerivations.Algebra.FiniteAlgebra.RationalProductIntegral
+import IPRADerivations.Algebra.FiniteAlgebra.PrimitiveScalarReadback
+import IPRADerivations.Algebra.FiniteAlgebra.Packed.UnitScalarReadback
 import IPRADerivations.Algebra.FiniteSeries.RationalProductRows
 import IPRADerivations.Analysis.Polynomials.Elimination.Vandermonde.RationalTableRows
 import IPRADerivations.Algebra.FiniteSeries.RationalPhaseRows

@@ -2476,6 +2476,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/HeckeColength/LocalArithmetic/HeckeColengthMonicTensor`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/LocalArithmetic/HeckeColengthMonicTensor.lean) | Compute the selected raw determinant from the monic tensor. |
 | [`GRH/HeckeColength/Residue/HeckeColengthResidueUnitDeterminant`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Residue/HeckeColengthResidueUnitDeterminant.lean) | Constructs the raw selected determinant packet from the actual residue tensor with no separately supplied unit word. |
 | [`Algebra/FiniteAlgebra/Packed/ResidueUnitReading`](Lean/IPRADerivations/Algebra/FiniteAlgebra/Packed/ResidueUnitReading.lean) | Identifies the computed word with one in a realized algebra over independent residue basis elements. |
+| [`Algebra/FiniteAlgebra/PrimitiveScalarReadback`](Lean/IPRADerivations/Algebra/FiniteAlgebra/PrimitiveScalarReadback.lean) | For a reduced rational, `integral_of_primitive_residue` proves integrality at p from a cleared residue comparison on a vector with a coordinate prime to p. With clearing factor p^t, `integral_of_primitive_power` needs only precision k > t. |
+| [`Algebra/FiniteAlgebra/Packed/UnitScalarReadback`](Lean/IPRADerivations/Algebra/FiniteAlgebra/Packed/UnitScalarReadback.lean) | Theorem `integral_of_unit_agreement` derives integrality at p from the bounded unit and vector agreement tests in any positive basis width. Multiplying by the first basis vector supplies the primitive coordinate. |
 | [`Algebra/FiniteAlgebra/Packed/ResidueUnitSearch`](Lean/IPRADerivations/Algebra/FiniteAlgebra/Packed/ResidueUnitSearch.lean) | Computes the unit coordinate word by bounded search using the original packed residue multiplication tensor. |
 | [`GRH/HeckeColength/Source/HeckeColengthMixedRadixRawMinor`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Source/HeckeColengthMixedRadixRawMinor.lean) | Reads both original selected minor blocks from the generated raw matrix packet with the exact residue and coordinate identities. |
 | [`GRH/HeckeColength/Source/HeckeColengthMixedRadixRawMatrix`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Source/HeckeColengthMixedRadixRawMatrix.lean) | Builds the full packed Hecke matrix from a common raw coefficient word using computed source order and checked live digit reads. |
@@ -13608,6 +13610,22 @@ checks remain hypotheses.
 For the [finite budget](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantCombinedPrice.lean), choose the prime range first
 and compute separate ceilings for the index, auxiliary and volume
 fees on that range. The archimedean estimate is a separate input.
+
+#### Detecting integrality from a cleared comparison
+
+Let `a/b` be reduced and let `q = p^k` with `k ≥ 1`. Suppose
+`1 ≤ c < q` and `ca U ≡ cb V (mod q)`. If one coordinate of `U`
+is prime to `p`, then [the denominator is prime to `p`](Lean/IPRADerivations/Algebra/FiniteAlgebra/PrimitiveScalarReadback.lean).
+Indeed, cancelling the common factor leaves at least one digit
+modulo `p`. If `p` divided `b`, it would also divide `a`. For
+`c = p^t`, precision `k = t+1` suffices.
+
+When `U` represents a [certified unit](Lean/IPRADerivations/Algebra/FiniteAlgebra/Packed/UnitScalarReadback.lean) in a packed
+multiplication table of positive width, multiply both vectors on
+the right by the first basis vector. Its first coordinate is one
+after multiplication by the unit. This works even at ramified
+primes. The application still needs the cleared comparison for
+each rational matrix entry.
 
 #### One coordinate at one precision
 

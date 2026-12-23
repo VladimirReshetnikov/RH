@@ -158,6 +158,14 @@ descent, lossless integral dot factorization, and coordinatewise
 half-precision (`2d -> d`) cleared congruences.
 [RationalProductIntegral](RationalProductIntegral.lean) proves closure
 of prime-integral vectors under these products.
+
+[PrimitiveScalarReadback](PrimitiveScalarReadback.lean) proves that
+a reduced rational is integral at `p` from a cleared comparison with
+a vector having one coordinate prime to `p`. One digit beyond the
+clearing loss suffices. [UnitScalarReadback](Packed/UnitScalarReadback.lean)
+obtains that coordinate by applying the certified table unit to the
+first basis vector.
+
 [CyclicTensor](CyclicTensor.lean)
 encodes multiplication modulo Xᵐ − 1 independently of the precision.
  [RationalBasisProduct](RationalBasisProduct.lean) reads one input

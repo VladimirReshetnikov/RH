@@ -15,6 +15,7 @@ Back to [finite algebras](README.md).
 | [`ResidueUnitSearch`](Packed/ResidueUnitSearch.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Computes the unit coordinate word by bounded search using the original packed residue multiplication tensor. |
 | [`ResidueUnitLaws`](Packed/ResidueUnitLaws.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Extends the actual elementary-vector unit certificate to any live right vector coordinate in iPRA. |
 | [`ResidueUnitReading`](Packed/ResidueUnitReading.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Identifies the computed word with one in a realized algebra over independent residue basis elements. |
+| [`UnitScalarReadback`](Packed/UnitScalarReadback.lean) | [Primitive scalar readback](PrimitiveScalarReadback.lean) | Theorem `integral_of_unit_agreement` derives integrality at p from the bounded unit and vector agreement tests in any positive basis width. Multiplying by the first basis vector supplies the primitive coordinate. |
 
 ## Pivot
 
@@ -66,6 +67,7 @@ Back to [finite algebras](README.md).
 | [`ResidueFilteredSum`](ResidueFilteredSum.lean) | Residue vectors | For `M ≥ 1`, `sum_hits` sums a fixed vector once per nonzero test result. With weight `a`, `sum_hits_weighted` scales the vector by `a` times the number of hits. |
 | [`ResidueVectorFubini`](ResidueVectorFubini.lean) | Residue vectors | At positive modulus, `fold_add` separates the sum of pointwise vector additions. Theorem `vector_fubini` interchanges the row and column sums of any finite array, including either empty dimension. |
 | [`ResidueActionFold`](ResidueActionFold.lean) | Residue vectors | Theorem `iterateScale_fold` moves a fixed scalar and repeated right multiplication through a finite sum, even with different layouts. |
+| [`PrimitiveScalarReadback`](PrimitiveScalarReadback.lean) | Residue vectors | For a reduced rational, `integral_of_primitive_residue` proves integrality at p from a cleared residue comparison on a vector with a coordinate prime to p. With clearing factor p^t, `integral_of_primitive_power` needs only precision k > t. |
 
 ## Cyclic rational algebras
 
