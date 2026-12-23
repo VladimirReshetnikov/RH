@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,799 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,798 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -614,6 +614,14 @@ At positive prime power precision with `p ∤ D`, use the
 For even `D ≥ 2` the product remainder of integral rows evaluates
 multiplicatively. For any `D ≥ 3` the column at `φ(D)` determines
 a packed relation and evaluation homomorphism.
+
+## Quadratic coefficient rows
+
+The [exact product tables](../../../Analysis/Polynomials/SpecialPolynomials/Cyclotomic/QuadraticProductRows.lean)
+encode the coefficients in the basis `1, B` with `B² = −d`.
+[Compare their observations](TerminalVacuumQuadraticProductRows.lean)
+or [include the extra linear term](SpreadNeighborTraceClassOrderIntegral.lean)
+for the quadratic order with `B² = B − 2310`.
 
 ## Column counts and directed fees
 

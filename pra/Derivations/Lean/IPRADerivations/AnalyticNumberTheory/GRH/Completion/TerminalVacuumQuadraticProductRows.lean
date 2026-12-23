@@ -19,30 +19,12 @@ open GaussianRationalHorner (qadd qmul)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr)
 open RationalGaussianEmbedding (embed embed_negative embed_one scalarOne)
-open TerminalVacuumCyclotomicAffineRows (affineRows affine_shape observation_affine)
+open TerminalVacuumCyclotomicAffineRows (observation_affine)
 open TerminalVacuumQuadraticCyclotomicProduct (observation remainder result error clock)
 open TerminalVacuumQuadraticSpecialization (specialize product normFactor)
 open TwistThetaOrdinaryGaussRows (gaussSum)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-def negativePrime (d : PTm n) := RationalArithmetic.negative (GaussianEuclideanDistanceName.fraction d one)
-
-def constantRows (P d G H K L : PTm n) :=
-  affineRows (remainder P G K) (remainder P H L) (negativePrime d) (cyclotomicDegree P)
-
-def basisRows (P G H K L : PTm n) :=
-  affineRows (remainder P G L) (remainder P H K) scalarOne (cyclotomicDegree P)
-
-theorem product_shape (P d G H K L : PTm n) (hP : Γ ⊢[PRAAx] le one P) :
-    Γ ⊢[PRAAx] rowShape (constantRows P d G H K L) (phi P) zero ⋏
-      rowShape (basisRows P G H K L) (phi P) zero := by
-  have e := CyclotomicExactDegree.cyclotomic_degree_phi P hP
-  exact .andI
-    (RationalPolynomialMonicHornerReductionGaussianEmbedding.row_shape_congr (.eqRefl _) e (.eqRefl _)
-      (affine_shape _ _ _ _))
-    (RationalPolynomialMonicHornerReductionGaussianEmbedding.row_shape_congr (.eqRefl _) e (.eqRefl _)
-      (affine_shape _ _ _ _))
 
 theorem result_read (P d p a G H K L : PTm n) (hP : Γ ⊢[PRAAx] le one P) :
     Γ ⊢[PRAAx] result P d p a G H K L ≐

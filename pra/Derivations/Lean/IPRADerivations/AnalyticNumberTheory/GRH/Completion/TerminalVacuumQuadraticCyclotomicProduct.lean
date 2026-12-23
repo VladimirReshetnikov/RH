@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.Cyclotomic.QuadraticProductRows
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumQuadraticSpecialization
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumCyclotomicComputedProduct
 import IPRADerivations.Analysis.Names.Scaling.GaussianNamedNaturalScale
@@ -12,15 +13,13 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalVacuumQuadraticCyclot
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open CyclotomicProgramTable (cyclotomicDegree cyclotomicRow)
+open CyclotomicProgramTable (cyclotomicDegree)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalDistanceOrder (distance_congr distance_triangle_same)
 open GaussianRationalHorner (qmul)
 open GaussianRationalMetric (bounded distanceBounded)
-open GaussianRationalNaturalScale (naturalPoint)
 open GaussianRationalReciprocal (bound_congr bounded_negative)
 open GaussianRationalRoundedPower (distance_mul_left_one)
-open RationalMonicSplitProduct (productRemainder)
 open TerminalVacuumCyclotomicComputedProduct (paidClock observationCap observation_bound)
 open TerminalVacuumCyclotomicMultiplication (coefficients)
 open TerminalVacuumQuadraticGaussBasis (gauss_bound radius)
@@ -32,8 +31,6 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 def observation (P p a G : PTm n) :=
   TerminalVacuumCyclotomicMultiplication.observation G (cyclotomicDegree P) p P a
-
-def remainder (P G H : PTm n) := productRemainder (cyclotomicRow P) G H (cyclotomicDegree P)
 
 def clock (P d G H K L t : PTm n) :=
   squareClock d (unit t)+paidClock P G K t+paidClock P G L t+paidClock P H K t+paidClock P H L t
