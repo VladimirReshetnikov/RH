@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,866 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,872 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -134,6 +134,54 @@ For `1 ≤ v ≤ Nc` the first `v` rows of the dictionary on `c` classes
 of `N` coordinates suffice. The [paired packet](TerminalLatticeSampleDiagram.lean)
 still needs rank with the identity filling, both primary response
 estimates and the short price at this cell.
+
+[Charge two fixed rational multipliers](TerminalIndexMultiplierLattice.lean)
+using the actual index row and two signed residual rows. A full
+lattice preserved by the scaled power at each required threshold
+gives the local stacks for the powered norm. The lattice witnesses
+and the estimates for the two residual rows remain to be supplied.
+
+[Apply the fixed multiplier criterion at the ordinary cutoff](OrdinaryQueryMultiplierRows.lean).
+To obtain the closed iPRA derivability judgment for RH, prove
+`multiplierNorms cutoff`. This requires one set of data at each
+dominating generated point, with the rank and copy bounds, the
+a logarithm bound at `columnLimit`, both chart fees and the
+required [local valuation tests](TerminalIndexMultiplierLattice.lean).
+The existence and estimates are open.
+
+[Pay both chart fees from two counts and the lift estimates](TerminalDeterminantMultiplierFees.lean).
+Choose the rational `X` for the valuation row and cutoff at `X^P`.
+With the source, level, dimension and mesh bounds, supply the
+indexed lift tests, logarithm bounds and integral tails for the
+lift factors. Both multipliers are then nonzero. Their columns give the exact
+local fee comparisons. The [local valuation tests](TerminalIndexMultiplierLattice.lean)
+must still hold for this choice.
+
+[Use constant auxiliary and ramified rows](TerminalRateHeckeResidualRows.lean)
+once their finite contributions have been charged separately.
+Their real allowance covers one logarithmic rounding and the
+target dimension times the far cutoff per lift.
+A signed comparison and the norm, projection and pairing tests
+then suffice for the lift estimates.
+
+[Use dyadic bounds for both determinant fees](TerminalDeterminantDyadicFees.lean).
+The fee test allows any rational `X` for the price at `X^P`.
+With the source, level, dimension, order and mesh bounds, supply
+the rational list with one unit of logarithmic room per lift.
+The comparison also uses the target dimension times the far
+cutoff from the two constant families.
+The norm, projection, pairing and weighted comparison tests at
+each index then suffice for both fees. The criterion still
+requires construction of a family satisfying these estimates.
+
+[Use the actual level primes and dyadic lift data](OrdinaryQueryDyadicRows.lean).
+The conditional theorem `rh_of_dyadic_norms_at_cutoff` reduces
+the closed iPRA judgment for RH to `dyadicNorms cutoff`. It
+requires a fixed rational value and lift family at each dominating
+generated point, the size, norm, mesh and lift estimates, and
+the required local valuations. For the determinant of a single
+multiplication matrix the optional lattice power may vary
+by prime and threshold. These witnesses and proofs remain open.
 
 ## Conventions
 

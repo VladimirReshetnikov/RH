@@ -1,6 +1,6 @@
 # `Analysis/Logarithm` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 39 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 40 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -40,6 +40,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/Logarithm/Robin/GaussianRobinOddLogarithmName`](Robin/GaussianRobinOddLogarithmName.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) | Constructs the original Robin odd-series regular sampler and identifies its name with the difference of the actual local logarithms. |
 | [`Analysis/Logarithm/FiniteSeries/FiniteLogarithm`](FiniteSeries/FiniteLogarithm.lean) | [`gamma_ipra`](../../../../../docs/proofs/analysis/gamma_ipra/) (literal finite logarithm algebra for C4) | Actual alternating logarithmic finite sum and independently evaluated termwise derivative, with the exact factorial-cleared `(-1)^(j-1)/j` coefficients. Derives cutoff recurrences, PR3 metadata and `(D+x)H'_N+g_N x^N=N!D^N` at every internal cutoff. Literal composition, Bell-coefficient identification, complex and analytic name bridges remain open. |
 | [`Analysis/Logarithm/PositiveAxis/Bounds/DyadicLogBound`](PositiveAxis/Bounds/DyadicLogBound.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (E0) | Compares the stored harmonic observation for log two with integer and reciprocal dyadic powers, including an explicit lower comparison from an inverse-power floor. |
+| [`Analysis/Logarithm/PositiveAxis/Bounds/RationalDyadicRounding`](PositiveAxis/Bounds/RationalDyadicRounding.lean) | Rational logarithm bounds | Round a positive rational upwards to a dyadic rational less than twice its value. For a list, `price_factors` transfers signed logarithm bounds with one extra unit per factor and `integral_factors` gives integrality at primes beyond two. |
 | [`Analysis/Logarithm/FiniteSeries/MercatorEuler`](FiniteSeries/MercatorEuler.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (E0) | Reads the original finite Mercator synthetic slope through its exact alternating geometric Euler residual. |
 | [`Analysis/Logarithm/FiniteSeries/MercatorSum`](FiniteSeries/MercatorSum.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (E0) | Builds a single finite polynomial of the original affine Mercator summands and pays the aggregate tail on the closed disk in iPRA. |
 | [`Analysis/Logarithm/FiniteSeries/MercatorPolynomial`](FiniteSeries/MercatorPolynomial.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (E0) | Proves the closed iPRA tail estimate of the actual dilated finite Mercator polynomial at a computed precision for any strict rational radius. |

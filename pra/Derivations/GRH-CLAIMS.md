@@ -2140,6 +2140,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeIntegral`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeIntegral.lean) | Given a nonnegative valuation tail and clearing inequalities at the primes below the cutoff, `upper_of_clears` supplies the upper bounds for the negated row. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeMultiplierTransfer`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeMultiplierTransfer.lean) | With a local comparison, a real multiplier bound, a nonnegative tail and enough room on the harmonic mesh, `transfer_on_mesh` transfers a signed height estimate using a bound on the row difference or on the multiplier alone. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeMultiplierBudget`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeMultiplierBudget.lean) | For two rational multipliers and positive dimensions, `transfer_meshes` supplies both mesh allowances when the mesh reaches `multiplierBudget`. The budget depends only on the two numerators and denominators. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeNormRow`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeNormRow.lean) | For a rational norm `q` and clearing `c = gd` with `g ≥ 1`, `normRow_read` gives the exact signed fee `Bₚ + d vₚ(q)`. With a real bound for `q`, a nonnegative tail and a mesh allowance, `normRow_price` transfers the residual row bound with one mesh error. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeNormColumn`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeNormColumn.lean) | For any positive number of entries, `normColumn_at` reads the sum of the column as `Bₚ + d vₚ(q)` by storing the aggregate at entry zero. Theorem `normColumn_bounds` gives the local comparison on the entire finite prime range. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeConstantSums`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeConstantSums.lean) | For a constant family with m entries of real price KJ, `constant_arch` gives the sum mKJ and `constant_fees` gives zero at every finite index. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeAllIndices`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeAllIndices.lean) | Theorem `of_allIndices` passes one universal test to the indexed context. At a generator, `mem_allIndices_iff` reduces membership to tests at every term code with the prescribed second projection and first projection below the bound. |
 | [`GRH/Primes/Windows/PrimeRemainderWindowMultiplicity`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderWindowMultiplicity.lean) | `smoothed_difference` sums the prime lower bound on one progression at two cutoffs on the same mesh. `mass_le` bounds the total exponent by `2φ(q)(Y+1)²`. |
 | [`GRH/Primes/Windows/PrimeRemainderWindowProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderWindowProduct.lean) | `paid_sum` assumes `productBound` and the numerical guards to bound the difference of the two harmonic logarithms using the weighted prime sum. The integer product inequality remains open. |
 | [`AnalyticNumberTheory/HarmonicSums/Elementary/ReciprocalWindowProduct`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/ReciprocalWindowProduct.lean) | `product_layers` rewrites a product with reciprocal multiplicities as a product of initial segments. The factors may vanish. |
@@ -2247,6 +2251,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Euler/PrimePowers/PrimePowerCutoffEndpoint`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Euler/PrimePowers/PrimePowerCutoffEndpoint.lean) | Derives both raw inequalities for the computed gcd comparator and constructs closed iPRA proofs at report numerals with supplied standard-model character bounds. |
 | [`GRH/Euler/PrimePowers/PrimePowerCutoffTableReading`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Euler/PrimePowers/PrimePowerCutoffTableReading.lean) | Reads the actual compiled comparator as the report's gcd product under arbitrary standard valuations, with a bijection of all original prime-power factors. Transports sums over the actual retained rows to the canonical finite prime-power pairs with no duplicates. |
 | [`Analysis/Logarithm/PositiveAxis/Bounds/DyadicDifference`](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/DyadicDifference.lean) | Bounds the rounding error in a signed difference of binary logarithms and converts the floor estimate to inequalities between natural numbers. |
+| [`Analysis/Logarithm/PositiveAxis/Bounds/RationalDyadicRounding`](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalDyadicRounding.lean) | Round a positive rational upwards to a dyadic rational less than twice its value. For a list, `price_factors` transfers signed logarithm bounds with one extra unit per factor and `integral_factors` gives integrality at primes beyond two. |
+| [`Analysis/LinearAlgebra/Matrices/RationalScalarLiftFactors`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalScalarLiftFactors.lean) | For a list of rationals acting on a line, `scalarFactors_of_scalar` transfers the signed logarithmic bounds to the lift factors and `integralFactors_of_scalar` preserves integrality at all primes beyond the same cutoff. |
+| [`GRH/Completion/TerminalRateHeckeResidualRows`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeResidualRows.lean) | For positive dimension and far cutoff, `parts_of_rows` gives the lift tests with two constant families covering one unit of logarithmic rounding and the dimension times the far cutoff. Theorem `parts_of_balance` requires only the three remaining family tests and a single signed weighted comparison per lift. |
 | [`AnalyticNumberTheory/Primes/Progressions/OneSidedDyadicTransfer`](Lean/IPRADerivations/AnalyticNumberTheory/Primes/Progressions/OneSidedDyadicTransfer.lean) | Pays the binary-floor error and gives the report's 45501 comparator bound from the individual 6500 centered bounds. |
 | [`AnalyticNumberTheory/Perron/OneSidedPrimeAverage`](Lean/IPRADerivations/AnalyticNumberTheory/Perron/OneSidedPrimeAverage.lean) | Interchanges the absolutely convergent Euler-line series and integral and identifies the exact result as both a finite ramp-weighted prime sum and the source step average. |
 | [`AnalyticNumberTheory/Perron/OneSidedPerronInversion`](Lean/IPRADerivations/AnalyticNumberTheory/Perron/OneSidedPerronInversion.lean) | Proves the exact scalar Perron smoothing integral on the report Euler line from Fourier inversion of a difference of one-sided exponentials. |
@@ -3440,6 +3447,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalDeterminantCombinedModels`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantCombinedModels.lean) | In a generated model, `local_stacks_of_combined` needs a valuation floor at active primes. The inactive tests are confined to denominator primes and primes with negative adjusted charge. |
 | [`GRH/Completion/TerminalDeterminantInactiveTwist`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantInactiveTwist.lean) | For positive field degree and nonzero original norm and local ratios, `combined_twist_value` cancels the two ratio valuations exactly. In a model, `inactive_of_twist` uses a lower bound on the valuation of the local norm at the required inactive primes, retaining the index and level credits. |
 | [`GRH/Completion/TerminalDeterminantTwistGains`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantTwistGains.lean) | For valid source data with positive lift count and field degree, a nonzero Gram norm, live ratios and a funded index, `local_stacks_of_twist_gains` obtains the local stacks for the powered norm from unpowered twisted norm bounds at active primes and the required inactive primes. |
+| [`GRH/Completion/TerminalIndexMultiplierLattice`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexMultiplierLattice.lean) | For valid source data with positive lift count and degree, `stacks_of_multiplier_gains` turns local valuation bounds into the four stacks. For nonzero Gram norm and nonzero rational multipliers, `multiplier_gain_of_lattice` suffices for each bound. Theorem `multiplier_floor` uses the full index row and the two signed residual fees. |
+| [`GRH/Completion/TerminalDeterminantMultiplierFees`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantMultiplierFees.lean) | For any rational X and the source, order, size and mesh bounds, `chart_fees_of_multipliers` obtains both nonzero rational multipliers and the two chart fees from two counts, the indexed lift tests, logarithm bounds and integral tails for the lift factors. Exact column sums give both local fee comparisons. |
+| [`GRH/Completion/TerminalDeterminantDyadicFees`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantDyadicFees.lean) | For any rational X and the source, level, order and mesh bounds, `chart_fees_of_dyadic` gives both nonzero multipliers and the two chart fees for positive field degree and target dimension. It assumes a lift family with signed logarithm bounds, the three residual tests and the weighted comparison at every index. |
 | [`GRH/Completion/SpreadIndexTwistLattice`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTwistLattice.lean) | Given a priced graph divisor, the two determinant comparisons, positive field degree, nonzero original norm, rank and width bounds, `gain_of_lattice` obtains the local norm gain from a full lattice preserved by the scaled multiplication action of the changed determinant. |
 | [`GRH/Completion/TerminalDeterminantPairing`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPairing.lean) | Theorem `chart_paired_floor` counts the index twice, the auxiliary fee once per auxiliary column and the volume once. In a generated model, `local_stacks_of_chart_pairings` uses one such pairing at each active prime and the remaining inactive tests. |
 | [`GRH/Completion/TerminalDeterminantCombinedPrice`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantCombinedPrice.lean) | At a cutoff covering the far range, `measured_of_combined` uses the weighted charge and the archimedean bound. With a chart, `measured_of_chart` computes the three finite ceilings at that same cutoff. |
@@ -3871,6 +3881,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/Exponential/FiniteSeries/Graded/CollisionCredit`](Lean/IPRADerivations/Analysis/Exponential/FiniteSeries/Graded/CollisionCredit.lean) | For `U ≥ 2p` and `p ≥ 1`, `collision_credit_lower` gives `2p⌊2U/p⌋ ≥ 3U`. If `a live ≤ U`, `net_price_credit` uses this quotient to cover the surcharge `3L a live`. |
 | [`Analysis/LinearAlgebra/Local/RationalPrimeProductFloor`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeProductFloor.lean) | `product_floor` sums a common signed lower bound on the valuations of the nonzero factors. `prepaid_product` restores a deficit of `w` per factor using one power `p^J` with `J ≥ N w`. |
 | [`Analysis/LinearAlgebra/Local/RationalScaledLattice`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalScaledLattice.lean) | For prime `p`, nonzero determinant and signed `t`, `scaled_lattice_floor` gives `valₚ det A ≥ m t` if `p^(−t) A` preserves a full local lattice of rank `m`. |
+| [`Analysis/LinearAlgebra/Local/RationalSignedMatrixScale`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSignedMatrixScale.lean) | For a rectangular rational matrix and prime `p`, `integral_of_scaled_bound` and `bound_of_scaled_integral` identify the signed entry bound `t` with integrality of `p^(−t) A`. Theorem `bound_ratio` adds a signed prime exponent to the bound. |
+| [`Analysis/LinearAlgebra/Local/RationalStableAction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStableAction.lean) | For one full basis `B`, `stable_iff_scaled` tests integrality of `B (p^(−t) X) B⁻¹`. Theorems `stable_of_transport` and `stable_of_bound` obtain the test from a full rectangular intertwiner, `stable_mul` adds bounds and `scaled_of_stable` gives a lattice witness. |
+| [`Analysis/LinearAlgebra/Local/RationalStableProducts`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStableProducts.lean) | In fixed coordinates, `stable_sum` preserves a common signed valuation bound. On a full lattice, `stable_product` adds the signed bounds of the individual factors in an ordered finite product, including the empty product. |
+| [`Analysis/LinearAlgebra/Local/RationalScaledPowerLattice`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalScaledPowerLattice.lean) | For prime `p`, a nonsingular rational matrix `M` of size `e ≥ 1` and nonzero `q`, `scaled_power_floor` proves `t ≤ valₚ((det M)^P) + eP valₚ(q)` if `p^(−t) (q M)^(eP)` preserves a full local lattice. Theorem `scaled_product_floor` separates the two nonzero factors in `q = g^u v`. |
+| [`Analysis/LinearAlgebra/Local/RationalRoundedPowerLattice`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRoundedPowerLattice.lean) | For a prime `p`, nonsingular rational matrix `M` of size `e ≥ 1` and nonzero `q = g^u v`, `rounded_product_floor` obtains the signed bound for power `P` and threshold `t` from lattice stability at power `P(b+1)` and threshold `(b+1)t − b`. |
 | [`Analysis/Exponential/FiniteSeries/Graded/CollisionProduct`](Lean/IPRADerivations/Analysis/Exponential/FiniteSeries/Graded/CollisionProduct.lean) | In a generated model, `collision_product` uses `p^⌈2LU/p⌉` to reach the valuation bound `L k` from the individual bounds `k − ⌊2U/p⌋` on `L` rational factors. |
 | [`GRH/Completion/TerminalNullPrimeStageAugmented`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageAugmented.lean) | Under the stage size bounds and the loss identity, `augmented_threshold` bounds the common threshold less `⌊2U/p⌋` by `lower(slotCost,0)` on either branch. |
 | [`GRH/Completion/TerminalNullPrimeStageAugmentedProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageAugmentedProduct.lean) | For an unmarked filling with a fitting word and `finiteSource` at rank width, `unmarked_floor` transfers a lower bound on `lower(slotCost,0)` to the changed entry itself. |
@@ -6474,6 +6489,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/OrdinaryQueryIndexFunding`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryIndexFunding.lean) | Under the supply guard for a request with `N ≥ 100`, `index_ready_of_supply` gives all five index conditions at the selected field prime for any width `h` and scale `m + 1`. Then `index_funded_of_supply` bounds the powered request by the actual index row at every prime. |
 | [`GRH/Completion/OrdinaryQueryTwistGains`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryTwistGains.lean) | Under the supply and request size guards, `local_stacks_of_supply` gives the local stacks at the principal data from positive field degree, nonzero powered Gram norm, live ratios and the local twisted gains. |
 | [`GRH/Completion/OrdinaryQueryUnitTwist`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnitTwist.lean) | The criterion `rh_of_direct_rows_at_cutoff` accepts dimensions, a rational value and signed rows directly. The specialization `rh_of_unit_twists_at_cutoff` derives ordinary RH in iPRA from `unitTwistNorms cutoff`. This premise requires orbit data, compatible unit column tests, nonzero local ratios and twisted norm gains at every dominating generated point. Construction and estimates remain open. |
+| [`GRH/Completion/OrdinaryQueryMultiplierRows`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryMultiplierRows.lean) | Theorem `direct_of_multipliers` turns the fixed multiplier tests into the direct determinant criterion. The conditional theorem `rh_of_multipliers_at_cutoff` derives the closed ordinary RH judgment in iPRA from `multiplierNorms cutoff`. Constructing the witnesses and proving their estimates remain open. |
+| [`GRH/Completion/OrdinaryQueryDyadicRows`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDyadicRows.lean) | Theorem `multipliers_of_dyadic` computes both multiplier rows using the two level primes and turns local power tests into valuation bounds. Theorem `rh_of_dyadic_norms_at_cutoff` gives the closed iPRA judgment for ordinary RH conditional on `dyadicNorms cutoff`. The witnesses and their estimates remain open. |
 | [`GRH/Completion/OrdinaryQuerySelectedGraph`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySelectedGraph.lean) | With the orbit data, ordinary supply guard and request size at least 100, `selected_graph_of_supply` bounds the valuation of the selected graph divisor at every prime. For the unit orbit, `unit_gain_of_selected_tests` needs a nonzero twisted norm, the two comparisons and either graph column tests or a stable lattice for the scaled mixed action. |
 | [`GRH/Completion/OrdinaryQueryComputedStacks`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryComputedStacks.lean) | Given orbit data and the ordinary column bounds, `twists_of_computed` computes both local ratios from two stacks and their auxiliary polynomials. Three nonzero norms and either graph column bounds or a stable lattice at the required thresholds give the conditional `rh_of_computed_stacks_at_cutoff`. |
 | [`GRH/Completion/SpreadIndexComputedTwists`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexComputedTwists.lean) | At any supplied index, `identities_at` derives both stack comparisons from positive field degree and a nonzero corrected norm for the computed twist. The proof uses the same `computed_identities` as the universal test. |
@@ -12499,6 +12516,299 @@ rank of the actual unfilled packet still need proof. The two
 response estimates and the short price at the terminal cell are
 separate requirements. Membership in the integer dictionary does
 not establish compatibility with the local actions.
+
+#### Keep one lattice through sums and products
+
+For a prime `p` and full basis `B`, give an operator `X` the
+signed bound `t` if every entry of `B X B⁻¹` has valuation at
+least `t`. The [scaling criterion](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSignedMatrixScale.lean) makes this
+equivalent to integrality after multiplication by `p^(−t)`.
+A [common rectangular matrix](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStableAction.lean) `C` of full column
+rank supplies the same basis for every operator. Use `C X = D C`
+and the bound `t` on the entries of `D`. The matrix `D` and the
+bound may vary with `X`.
+
+[Ordered products](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStableProducts.lean) add the bounds of their
+factors, and sums preserve a common bound. Pass to an
+[unspecified lattice](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalScaledLattice.lean) only after forming the
+final operator. For the [changed determinant](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTwistLattice.lean),
+the common lattice and its action tests remain to be constructed.
+One must also identify the multiplication operator with the signed
+sum of products and count the selected rows and columns to obtain
+`2 r w` on each permutation term.
+
+#### Recover the price of a powered determinant
+
+Let `M` have size `e ≥ 1` and nonzero determinant. Put
+`Q = (det M)^P` and `h = eP`. For a nonzero rational `q`
+apply the [lattice bound](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalScaledLattice.lean) to `(q M)^h`.
+If `p^(−t) (q M)^h` preserves a full local lattice, then
+`e t ≤ h (e valₚ q + valₚ det M)`. Cancelling the dimension
+gives the [signed bound](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalScaledPowerLattice.lean)
+`t ≤ valₚ Q + h valₚ q`.
+
+With two nonzero multipliers `q = g^u v` the correction is
+`h (u valₚ g + valₚ v)`. This step needs stability for the
+whole scaled power. Constructing the lattice and comparing
+these terms with the chart fees are separate obligations.
+
+#### A fixed height multiplier and varying local terms
+
+Let `q` be the rational norm of a degree-`g` multiplier. Choose
+`c = gd` with `g ≥ 1`. At each prime `p` use the
+[exact fee](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeNormRow.lean) `Bₚ + d vₚ(q)`. The residual fees
+`Bₚ` may be signed. For `g = 1`, `normRow_bounds` supplies the
+direct local comparison. In general `normRow_scaled` compares
+`g` copies of the two rows with the same norm.
+
+Suppose `B` costs `H` with real term `b`, the scaled logarithm
+of `|q|` is bounded by `ζ` and `g a + ζ ≤ g b`. For a
+nonnegative valuation tail and a [mesh allowance](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeMultiplierTransfer.lean)
+of `g E`, the new row costs at most `H + E` with real term `a`.
+One may fund the mesh from the [size of the norm](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeMultiplierBudget.lean)
+alone. The local determinant comparison and a bound on the
+residual fees through the actual prime cutoff still need proof.
+
+#### Store the aggregate fee in the first entry
+
+The [norm column](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeNormColumn.lean) puts the entire
+[signed row](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeNormRow.lean) into [entry zero](Lean/IPRADerivations/Foundations/SignedColumnEntry.lean).
+Summing any positive number of entries gives `Bₚ + d vₚ(q)`.
+This supplies both the equality used to read the combined
+determinant fee and the inequality used to bound its price.
+It imposes no condition on how the local terms were selected.
+The determinant estimate must still hold for this sum.
+
+#### Local lattices with two fixed rational multipliers
+
+Take a matrix `M` of degree `e ≥ 1` with nonzero determinant.
+Put `h = eP`, `Q = (det M)^P` and let `u` denote the auxiliary
+rank. Choose two nonzero rational multipliers `g,v`, common to
+all places. Use the [index input](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexNormPlaces.lean) with the
+[norm columns](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeNormColumn.lean) of the signed residual
+rows `G,V`. At a prime `p` the resulting combined fee is
+
+    Cₚ = 2e iₚ + u (Gₚ + h valₚ(g)) + Vₚ + h valₚ(v),
+
+where `iₚ` is the actual index row. For rank `r` and threshold
+`w`, put `t = 2hrw − 2e iₚ − uGₚ − Vₚ`. The local test is
+
+    t ≤ valₚ(Q) + h (u valₚ(g) + valₚ(v)).
+
+The valuation test also works for any rational base U with
+`Q = U^P`. For a determinant it suffices that the operator
+`p^(−t) (g^u v M)^h` preserve a full local lattice. The
+[powered determinant bound](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalScaledPowerLattice.lean) gives this test. Subtracting the multiplier terms gives
+`2hrw − Cₚ ≤ valₚ(Q)`.
+
+With valid source data and a positive lift count, this
+[valuation criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexMultiplierLattice.lean) supplies the local
+stacks using the [two threshold tests](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantTwistGains.lean).
+Test every active prime below the cutoff and the inactive
+primes where the denominator or the adjusted fee requires
+a test. The lattice may vary with the prime. Its construction
+and the global price bounds remain separate obligations.
+
+#### Ordinary RH from fixed multipliers at the cutoff
+
+The [fixed multiplier criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryMultiplierRows.lean) gives
+`[] ⊢[PRAAx] Riemann.RiemannIPRA.RH` from the single premise
+`multiplierNorms cutoff`. **The required witnesses and
+estimates remain open.**
+
+At each dominating generated point of the ordinary request,
+choose the source parameters, selected rank `r`, corrected
+Gram dimensions `a`, a rational value `U`, two signed rows and two rational multipliers.
+Use positive scale `m + 1` and power `P + 1`. The same choices
+must pass all three tests.
+
+1. Verify positive width, rank and field degree, the dimension
+   and rank fraction bounds, the copy allowance and nonvanishing
+   of `U` and both multipliers.
+2. With `Q = U^(P+1)` take `N = count(z) + den(Q) + 1`.
+   Verify the logarithm bound at `columnLimit` on the principal
+   mesh and both chart fees at `N` with zero real correction
+   terms. Use the [same two columns](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeNormColumn.lean) throughout.
+3. Verify the [valuation tests](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexMultiplierLattice.lean)
+   at the required active and inactive primes below `N`.
+
+These conditions supply the [direct determinant criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnitTwist.lean).
+A sufficient local lattice may depend on the prime. Neither an orbit
+presentation nor a common twist over the embeddings is an
+input to this implication.
+
+#### Chart fees from two counts and a lift family
+
+For the [fixed multiplier criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryMultiplierRows.lean) take
+positive field degree `e` and target dimension `v`. Choose two
+orders in the window `2 ≤ q₁,q₂ ≤ cofinalBase^11`. Bound the
+two counts `n,j` by the available pairs and fund the
+[mesh budget](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartSlots.lean) for `v,q₁,q₂,n,j` and the lift
+comparison.
+
+The [fee theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantMultiplierFees.lean) uses the dyadic family at
+clearing `eP`. Choose any rational `X`. The valuation row and
+the denominator cutoff use `Q = X^P`. Taking `X = a.q r`
+recovers the Gram norm choice. The gamma row uses the square of the `j` factors.
+The volume row adds the lift fees and `v` copies of the `n`
+factors. The [scalar estimates](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeSlots.lean) and lift
+factor estimates give the real bounds that imply nonvanishing of both
+multipliers. The [exact column sums](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeNormColumn.lean) supply
+both required [local fee comparisons](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantChartFees.lean).
+
+Under the source and level conditions, the indexed lift tests,
+factor prices and integral tails then give the two chart fees with zero
+real correction terms. Use these same rows and multipliers
+for the [local valuation tests](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexMultiplierLattice.lean). Those tests,
+the rank and dimension estimates, and the global Gram norm
+conditions still require proofs for the chosen data.
+
+#### Remove a fractional valuation loss at one prime
+
+Fix `P` and put `Q = (det M)^P` for a nonsingular rational
+matrix `M` of size `e ≥ 1`. Let `q = g^u v` with `g,v` nonzero.
+At a prime `p` choose any natural `b`. For a signed threshold `t`
+it suffices that
+
+    p^(b − (b+1)t) (q M)^(eP(b+1))
+
+preserves a full local lattice. The [power bound](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalScaledPowerLattice.lean)
+gives `(b+1)t − b ≤ (b+1)(valₚ Q + eP valₚ q)`.
+Since both sides before scaling are integers, [signed
+rounding](Lean/IPRADerivations/Foundations/SignedRounding.lean) yields the [desired bound](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRoundedPowerLattice.lean)
+`t ≤ valₚ Q + eP valₚ q`. The auxiliary exponent and the lattice
+may vary with the prime while `Q` remains fixed. Stability at
+the larger exponent is still a hypothesis.
+
+#### Dyadic upper bounds for rational multipliers
+
+For `A,B ≥ 1` set `Y = 2^binaryLength(B)` and `X = ⌈A Y / B⌉`.
+Then `A Y ≤ B X < A Y + B ≤ 2 A Y`. The [rounded
+scalar](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalDyadicRounding.lean) is the normalized fraction `X/Y`.
+If `log(A/B) ≤ α/D` for `D ≥ 1`, its logarithm is bounded by
+`(α+D)/D`, including when `α` is negative. Only the prime two
+can divide the reduced denominator.
+
+These estimates apply entry by entry to a list. The rounding
+uses only the input fractions. An application to the [volume
+comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantMultiplierFees.lean) still needs bounds for the actual
+lift factors, room for the extra cost, and the local estimates
+using those same multipliers.
+
+#### Transfer rational bounds to the identity line
+
+For each rational multiplier `Mᵢ`, the [scalar lift](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalScalarLift.lean)
+on a line produces its normalized rational code. The [factor
+bounds](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalScalarLiftFactors.lean) use equality of rational values to
+preserve the absolute value and hence the signed logarithmic
+bound. Integrality at a prime also uses the fact that the output
+code is reduced. Every prime dividing its denominator already
+divides the corresponding input denominator.
+
+In particular, for the [rounded list](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalDyadicRounding.lean), the lift
+retains the logarithmic allowance of one extra unit per factor
+and integrality at every odd prime. The estimates for the original
+list remain hypotheses.
+
+#### Pay for logarithmic rounding within the inverse Hecke allowance
+
+At a lift index, write `K` for the real scale, `N` for the far
+cutoff, `m` for the number of lifts, `n` for the number of main
+pairs and `v` for the target dimension. The lift index implies
+`m ≥ 1`. Use the [constant family](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeConstantRatios.lean) priced at `KN`
+for the auxiliary and ramified terms. The [two exact sums](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeConstantSums.lean)
+give zero fees at every prime and a real contribution of
+`2(2n + 5m)KN` after squaring. If `v,N ≥ 1`, the contribution
+multiplied by `v` covers both the `K` used in [rounding a
+rational multiplier on a line](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalScalarLiftFactors.lean) and a further
+`vKN`. This leaves room for finite charges in each comparison.
+
+The [three remaining families](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeResidualRows.lean) are the norm,
+projection and pairing. Keep their original signed tests, including
+`β − J` for the norm. Let `B` and `C` be their real sum and
+finite row after squaring. If the lift costs `a` at infinity
+and `R` at finite places, choose the comparison to cost
+`a − K − vKN − vB` and `R − vC`. The [weighted inequality](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeBalancedRows.lean)
+for this choice and the three families suffice for the
+[lift tests](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeFactors.lean). The three estimates and this
+inequality still require proof for the chosen lift data.
+
+#### Quantify the lift tests over all index codes
+
+The [indexed context](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeSpecialization.lean) reads the first
+projection of a code as the lift index and the second as the
+original parameter. The [single formula](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeAllIndices.lean)
+`allIndices m A` requires `A` at every code with this second
+projection and first projection below `m`. Testing all such
+codes also covers any outside the image of the pairing function.
+
+At a generator, [quantifier instantiation](Lean/IPRADerivations/Foundations/MaximalContexts/Instances.lean)
+reduces this formula to one test for each term satisfying
+the guards. Theorem `of_allIndices` then lets a derivation
+use `A` in the indexed context. For the [remaining lift
+estimates](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeResidualRows.lean), the inequalities at those codes
+still need proofs.
+
+#### Sufficient lift estimates for the two determinant fees
+
+The [dyadic criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantDyadicFees.lean) sets both counts in
+the [multiplier theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantMultiplierFees.lean) to `pairs m R = 5Rm²`
+for `m` lifts and auxiliary rank `R`. For each lift supply
+a positive rational `A/B`, a signed real cost `a` and a
+finite row. At scale `D` require `log(A/B) ≤ (a−D)/D`.
+The [dyadic rounding](Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalDyadicRounding.lean) fits within `a/D`
+and is integral at every prime greater than two. The
+[identity line](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalScalarLiftFactors.lean) preserves these bounds.
+Use any rational `X` and put `Q = X^P` in the valuation row.
+The cutoff `count z + 1 + denominatorOf Q` exceeds two
+because every rational code has positive denominator.
+
+For [every index code](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeAllIndices.lean) prove the norm,
+projection and pairing tests and the [weighted comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeResidualRows.lean)
+after subtracting their contributions. For target dimension
+`v` and far cutoff `N`, the two constant families cover the
+rounding `D` and a further `vDN` in the real numerator of
+each comparison. Under the source,
+level, dimension, order and mesh hypotheses these tests give
+the two nonzero multipliers and both chart fees with zero
+real correction terms. Constructing a family satisfying the
+tests, bounding the global norms and proving the [local
+valuation estimates](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexMultiplierLattice.lean) for the same determinant
+remain open.
+
+#### Ordinary RH from dyadic lift data and local matrix powers
+
+The [ordinary dyadic criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDyadicRows.lean) implies the
+[fixed multiplier criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryMultiplierRows.lean). At the cutoff,
+`rh_of_dyadic_norms_at_cutoff` takes `dyadicNorms cutoff` to
+`[] ⊢[PRAAx] Riemann.RiemannIPRA.RH`. **The premise remains open.**
+
+For each dominating generated point of the ordinary request,
+choose `m,P,τ,d,r`, a rational `U`, Gram data `a` and a dyadic lift
+family `F`. Put `B = m+1` and `k = P+1`. The [two level
+primes](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTwistPrimes.lean) come from the query. Both counts use
+the full pair count. The family and these choices determine
+both signed rows and both rational multipliers.
+
+1. Verify the positive width, rank and field degree, the dimension,
+   rank fraction and copy bounds, and `U ≠ 0`. Check the
+   logarithm bound for the powered value at `columnLimit` on the principal mesh.
+2. Fund the mesh for the actual comparison and prove the
+   [signed lift estimates](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantDyadicFees.lean), including the
+   weighted comparison at every index. These imply the two
+   nonvanishing conditions on the multipliers and both chart fees.
+3. Put `Q = U^k` and `N = count(z) + den(Q) + 1`.
+   Below `N` use the [threshold tests](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantTwistGains.lean) at active
+   primes and at inactive primes where the denominator or charge
+   test requires a bound. Give the valuation inequality directly,
+   even if `U` combines norms from several fields. When `U = a.q r`
+   one may instead choose a natural `b` at each threshold. Write `e` for the field degree, `X`
+   for the multiplication matrix scaled by the two multipliers,
+   and `t` for the [signed target](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexMultiplierLattice.lean). Show that
+   `X^(ek(b+1))` passes the scaled lattice test at `(b+1)t − b`.
+   The [rounding lemma](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRoundedPowerLattice.lean) gives the requested
+   valuation inequality. Only the auxiliary power and local
+   lattice may vary at this step.
 
 #### A prime product for the selected progression
 
