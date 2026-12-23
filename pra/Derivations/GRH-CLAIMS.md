@@ -10221,6 +10221,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/SpreadNeighborTraceClassReductionProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassReductionProduct.lean) | `full_row` identifies each row on the first `φ(q)` columns, and `reconstruct` recovers each shifted trace entry by multiplying those columns by the power reduction. |
 | [`GRH/Completion/SpreadNeighborTraceClassReductionPower`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassReductionPower.lean) | For positive conductor `D` and `j < D`, `reduction_reproduces` reconstructs column `j` of the Ramanujan table modulo every positive integer. At modulus `p^h` with prime `p ∤ D`, `h ≥ 1` and separated powers of period `D`, `reduced_power` evaluates the reduction column as `W^j`. |
 | [`GRH/Completion/SpreadNeighborTraceClassRootEvaluation`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassRootEvaluation.lean) | For a separated root modulo `p^h` with `p ∤ D`, `reads_reduced_powers` evaluates every reduction column. For even `D ≥ 2`, `even_product_value` gives multiplicativity for integral rows. For every `D ≥ 3`, `wrap_evaluation_hom` gives the evaluation homomorphism for the packed source. |
+| [`GRH/Completion/SpreadNeighborTraceClassBlockProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassBlockProduct.lean) | For prime `p ∤ D` under the dyadic hypotheses, `opposite_reads_powers` gives the column readings at every reduced residue label. If `X² + δ` has no root modulo `p`, `opposite_block_mul` preserves the quadratic product of integral pairs in every selected block modulo `p^k` for `k ≥ 1`. |
 | [`GRH/Completion/SpreadNeighborTraceClassReductionFactor`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassReductionFactor.lean) | Compute the front and back products using row and column numerator identities, then factor the full Ramanujan table as the reduction transpose times the trace form times the reduction. |
 | [`GRH/Completion/SpreadNeighborTraceClassReductionProjector`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassReductionProjector.lean) | Transfer the primitive-mode projector estimate through arbitrary monomial tests. |
 | [`GRH/Completion/SpreadNeighborTraceClassReductionPair`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassReductionPair.lean) | Identify the shifted traces of the transformed and conductor-scaled inputs by exact separation. |
@@ -13705,8 +13706,28 @@ This uses the [block formula](Lean/IPRADerivations/Algebra/FiniteFields/Words/Un
 For prime `p` under the dyadic, coprimality and rootlessness
 hypotheses, [`opposite_block_mul_of_powers`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/StandardOppositeMatrixValue.lean) transfers
 the [product law](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/StandardOppositeValue.lean) on integral pairs to word
-multiplication in that block. It takes the reduction column readings
-at the chosen leader as a premise.
+multiplication in that block. The [trace calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassBlockProduct.lean) supplies
+the required column readings at every leader.
+
+#### Multiplication in every selected block at full precision
+
+Let `p` be prime, `D,k ≥ 1`, `p ∤ D`, `2^j ∣ D` and `2^j ∤ p + 1`.
+For each `i < φ(D)`, [`opposite_reads_powers`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassBlockProduct.lean) applies
+the [trace calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassRootEvaluation.lean) to the [separated point](Lean/IPRADerivations/Algebra/FiniteSeries/StandardOppositePoint.lean)
+at label `i`. This gives the reduction column readings for all
+exponents below `D`, independently of the quadratic coordinate.
+
+Suppose in addition that `X² + δ` has no root modulo `p`.
+Fix any representative cost and parameter, and take a block `v`
+below the number of `p²` cycles. Its [leader](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/UnitOrbitEnumeration.lean)
+is a valid index, so the [block evaluation](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/StandardOppositeMatrixValue.lean)
+has the required readings. For two integral pairs of rows,
+[`opposite_block_mul`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassBlockProduct.lean) shows that applying the lifted
+matrix to their [quadratic product](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/QuadraticProductRows.lean) and extracting
+block `v` gives the product of the two individual blocks. The word
+multiplication uses modulus `p^k` and degree `ord_D(−p)`.
+Relating these integral pairs to specific source coefficients
+requires the corresponding representation and integrality proofs.
 
 #### Counting marked sites by orbit
 

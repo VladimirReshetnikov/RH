@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,798 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,799 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -622,6 +622,14 @@ encode the coefficients in the basis `1, B` with `B² = −d`.
 [Compare their observations](TerminalVacuumQuadraticProductRows.lean)
 or [include the extra linear term](SpreadNeighborTraceClassOrderIntegral.lean)
 for the quadratic order with `B² = B − 2310`.
+
+## Multiplication in the blocks of the lifted basis
+
+[SpreadNeighborTraceClassBlockProduct](SpreadNeighborTraceClassBlockProduct.lean)
+derives the power readings at each reduced residue label. For integral
+pairs and `X² + δ` rootless modulo `p`, `opposite_block_mul` preserves
+the stored quadratic product in each selected block at positive
+prime power precision under the dyadic and coprimality assumptions.
 
 ## Column counts and directed fees
 
