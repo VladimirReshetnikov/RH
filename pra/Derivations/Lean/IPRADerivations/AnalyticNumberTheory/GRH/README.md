@@ -2,7 +2,7 @@
 
 Back to [`AnalyticNumberTheory/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains the **work-in-progress formalization of Dirichlet's Generalized Riemann Hypothesis inside intuitionistic primitive recursive arithmetic (iPRA)** (**11,222 Lean modules** on 22 December 2026, namespace `LeanProofs.IPRA.AnalyticNumberTheory.GRH`).
+This directory contains the **work-in-progress formalization of Dirichlet's Generalized Riemann Hypothesis inside intuitionistic primitive recursive arithmetic (iPRA)** (**11,223 Lean modules** on 22 December 2026, namespace `LeanProofs.IPRA.AnalyticNumberTheory.GRH`).
 
 The target is a Lean proof of the proposition:
 
@@ -63,4 +63,4 @@ No closed, hypothesis-free declaration of type `Prf PRAAx [] RiemannIPRA.GRH` ex
 | [`HeckeColength/`](HeckeColength/README.md) | 255 | Local residue algebras, source coordinates, carrying matrices, bounded Smith elimination, determinant/exponent invariants, and realized factorizations. |
 | [`Perron/`](Perron/README.md) | 71 | Finite scalar kernels, paired closures, averaged sums, literal common meshes, residue contributions, and prescribed schedules. |
 | [`Primes/`](Primes/README.md) | 688 | Prime-product and progression reductions, harmonic comparators, report-to-GRH assembly (`RetainedCharacterPerronGRHEndpoint`), paired windows, cofinal scales, and remainder estimates. |
-| [`Terminal/`](Terminal/README.md) | 208 | Finite source families, rows and fillings, local-to-global carrying constructions, rank/height/covolume comparisons, and exact terminal arithmetic. |
+| [`Terminal/`](Terminal/README.md) | 209 | Finite source families, rows and fillings, local-to-global carrying constructions, rank/height/covolume comparisons, and exact terminal arithmetic. |

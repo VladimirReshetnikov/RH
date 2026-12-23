@@ -2156,6 +2156,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/Riemann/BinaryLogarithmBounds`](Lean/IPRADerivations/AnalyticNumberTheory/Riemann/BinaryLogarithmBounds.lean) | Compare terms with powers of two, including zero, and derive product and bit-length inequalities for binary logarithms. |
 | [`AnalyticNumberTheory/Riemann/BinaryLogarithmSquare`](Lean/IPRADerivations/AnalyticNumberTheory/Riemann/BinaryLogarithmSquare.lean) | For positive `N`, `succ_blog_le_self` bounds the binary length by `N`. Under the binary length and scale hypotheses, `square_lt_of_window` gives `b² < p^(N^(e+k))` for any base `p ≥ 2`. |
 | [`AnalyticNumberTheory/PrimeNumberTheorem/Moduli/DyadicCutoffBounds`](Lean/IPRADerivations/AnalyticNumberTheory/PrimeNumberTheorem/Moduli/DyadicCutoffBounds.lean) | Relate the near and far cutoffs to the level and bound the harmonic logarithm in a dyadic window. |
+| [`AnalyticNumberTheory/PrimeNumberTheorem/Moduli/DyadicLogLower`](Lean/IPRADerivations/AnalyticNumberTheory/PrimeNumberTheorem/Moduli/DyadicLogLower.lean) | For mesh `M ≥ 1`, cutoff `b ≥ 2^j` and denominator `D ≥ M 2^j`, `cutoff_log_lower` gives `r D ≤ logNum(M,D,b)` when `2r+2 ≤ j`. For the least multiple of a positive integer at least `2^j`, `rounded_log_lower` uses `D = (1 + M 2^(j+1))!`. |
 | [`GRH/Primes/Windows/PrimeRemainderAdmissibleMultiple`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderAdmissibleMultiple.lean) | Computes the divisible weight base and pays the lower sixth-power logarithm condition and its upper scale bound on a single factorial. |
 | [`GRH/Primes/Windows/PrimeRemainderAdmissibleConductor`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderAdmissibleConductor.lean) | Computes the original conductor multiplier from the field exponent and place period and pays its size at the selected far cutoff. |
 | [`GRH/Primes/Windows/PrimeRemainderAdmissibleRanks`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderAdmissibleRanks.lean) | Computes the literal admissible ranks and pays the smaller fixed-place scale and extra-modulus weight. |
@@ -2316,6 +2317,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Terminal/Source/Products/TerminalGainClassNumerator`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalGainClassNumerator.lean) | Read the original class-one gain as three smoothed prime numerators after clearing a common factorial. |
 | [`GRH/Terminal/Source/Products/TerminalGainCofinalPlaces`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalGainCofinalPlaces.lean) | Derive the class counting hypotheses for the actual selected places at the cofinal cutoff. |
 | [`GRH/Terminal/Source/Products/TerminalGainCofinalSource`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalGainCofinalSource.lean) | Prove readiness of the actual source built from the cofinal place list, conductor, cutoff and base logarithms. `placeCount_positive` needs only positivity of the left modulus. The `geometry` theorem bounds both ranks, the split weight and the powers of the near cutoff below the weight base. |
+| [`GRH/Terminal/Source/Products/TerminalGainCofinalLogLevel`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalGainCofinalLogLevel.lean) | With positive mesh, positive conductor and far cutoff `N ≥ 2`, `base_log_lower` gives `16 baseLogDen ≤ baseLogNum`. Theorem `cofinal_log_level` supplies `1 ≤ H` and `11H ≤ X` for the squares of the two source terms. |
 | [`GRH/Terminal/Source/Products/TerminalGainClassCentered`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalGainClassCentered.lean) | Cancel the shared left center and retain the right logarithm correction in the class-one balance. |
 | [`GRH/Terminal/Source/Products/TerminalGainMeshFold`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalGainMeshFold.lean) | Transfer a logarithm error to both prime folds with the exact masked place mass. |
 | [`GRH/Terminal/Source/Products/TerminalOriginalPrimeLoss`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalOriginalPrimeLoss.lean) | Evaluate the ordinary and exceptional local loss coefficients and prove zero off the specified support. |
@@ -12530,6 +12532,22 @@ and `H P ≤ R₀`, then [`threshold_le`](Lean/IPRADerivations/AnalyticNumberThe
 `W` plus the stage lower bound. At an active small nonsplit prime the
 [source identity](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageSource.lean) supplies the loss equation with
 `H = baseLogDen²` and `R₀ = halfLoss p`.
+
+At the [cofinal source](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalGainCofinalLogLevel.lean), take `X = baseLogNum²`.
+For mesh `M ≥ 1`, positive conductor `D` and far cutoff `N ≥ 2`,
+put `j = 4 (1 + ⌊log₂ N⌋)⁶`. Then `j ≥ 256`. The base `b` is the
+least multiple of `D N` at least `2^j`, and the denominator
+`δ = (1 + M 2^(j+1))!` covers `M 2^j`. The [dyadic estimate](Lean/IPRADerivations/AnalyticNumberTheory/PrimeNumberTheorem/Moduli/DyadicLogLower.lean)
+uses only the lower endpoint of this interval.
+
+```
+j δ ≤ 2 baseLogNum + 2 M 2^j ≤ 2 baseLogNum + 2 δ.
+```
+
+Since `j ≥ 34`, this gives `16 δ ≤ baseLogNum`. With the two
+source guards and `cutoffWithPlaces ≤ near`, the cofinal data
+supply the conductor and cutoff bounds. Thus `H = L² ≥ 1` and
+`11H ≤ X` hold at every prime for these data.
 
 Put `U = Q xb`. The [price budget](Lean/IPRADerivations/Analysis/Exponential/FiniteSeries/Graded/NetPriceBudget.lean) and
 [stage estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageSize.lean) give `H P ≤ 2 U X R` for
