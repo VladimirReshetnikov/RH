@@ -865,6 +865,11 @@ term and evaluates the resulting series on a linear form.
 [TranslatedCurveProgram](TranslatedCurveProgram.lean) computes the corresponding
 prefactor from a correction and proves the factorization under degree divisibility.
 
+[TranslatedCurveProduct](TranslatedCurveProduct.lean) expresses the
+jet product of the program as evaluations of one curve series on
+supported linear forms. A single rescaling of that series then
+determines the rescaling of any power of the full product.
+
 [TranslatedCurveUnits](TranslatedCurveUnits.lean) proves that the corrected
 curve and the two exponential factors have unit constant coefficient.
 [TranslatedSplitSlope](TranslatedSplitSlope.lean) and

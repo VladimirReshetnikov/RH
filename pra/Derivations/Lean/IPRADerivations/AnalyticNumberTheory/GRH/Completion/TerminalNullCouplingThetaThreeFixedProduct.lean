@@ -1,6 +1,8 @@
 import IPRADerivations.Algebra.DividedPowers.SepticThreeInverse
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaThreeFixedSeries
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCurveProductRescale
+import IPRADerivations.Algebra.DividedPowers.TranslatedCurveProduct
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaClearedCurve
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaFactorInputs
 import IPRADerivations.Algebra.FiniteSeries.RescaleScalarDegree
 
 /-! # The fixed rational table in the product of the actual curves at three
@@ -14,6 +16,8 @@ set_option maxHeartbeats 2000000
 set_option maxRecDepth 7400
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+
+export LeanProofs.IPRA.Algebra.DividedPowers.Cleared (curve_program_product curve_product_rescale)
 
 open_ipra
 open LeanProofs.IPRA.Algebra.FiniteSeries

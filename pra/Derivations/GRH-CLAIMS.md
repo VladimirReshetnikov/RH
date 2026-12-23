@@ -5813,7 +5813,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullCouplingThetaInertThreeCurve`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertThreeCurve.lean) | Construct the degree-eight coefficient at three with a² = 3K and K² = 7 for the signed weight b = 2. |
 | [`GRH/Completion/TerminalNullCouplingThetaThreeFixedSeries`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeFixedSeries.lean) | Recover the entire rescaled stored curve at three from a rational table independent of the precision and the packet parameter. |
 | [`GRH/Completion/TerminalNullCouplingThetaThreeFixedPower`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeFixedPower.lean) | For any positive exponent the rescaled inert curve power at three agrees through degree d with the same power of the fixed rational source after degree-dependent clearing. Uses the general rules for [powers of rational quadratic exponential series](Lean/IPRADerivations/Analysis/Exponential/FiniteSeries/RationalQuadraticPower.lean). |
-| [`GRH/Completion/TerminalNullCouplingThetaThreeFixedProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeFixedProduct.lean) | At every retained degree 4j, multiplication by 28^j carries the coefficient of the actual power of the product to the corresponding evaluation of the fixed rational table. Requires supported linear forms. |
+| [`GRH/Completion/TerminalNullCouplingThetaThreeFixedProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeFixedProduct.lean) | At prime three, `three_fixed_product` multiplies the degree-`4j` coefficient of a product power by `28^j` to obtain the fixed rational table evaluation on supported linear forms. This module reexports the two general product identities. |
+| [`Algebra/DividedPowers/TranslatedCurveProduct`](Lean/IPRADerivations/Algebra/DividedPowers/TranslatedCurveProduct.lean) | For supported homogeneous linear forms, `curve_program_product` expresses the jet product as evaluations of one curve series. Given a rescaling of that series to `B`, `curve_product_rescale` identifies any rescaled product power with the same power of the product evaluated using `B`. |
 | [`GRH/Completion/TerminalNullCouplingThetaThreeFixedSource`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeFixedSource.lean) | At precision 2d, compute the degree-4j coefficient of the complete common source after rescaling both the residual table and the corrected curves at three. Recover the original entry using the inverse of 28^j without losing precision. |
 | [`GRH/Completion/TerminalNullCouplingThetaThreeMatrixEntry`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeMatrixEntry.lean) | For arbitrary matrices, compute the top entry at three and positive degree d = 4j using the fixed rational table, residual rescaling and one scalar inverse. |
 | [`GRH/Completion/TerminalNullCouplingThetaThreeMatrixResidual`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeMatrixResidual.lean) | Construct a single residual table at three realizing all top reads of the fixed rational calculation for any prescribed word coefficients. |
@@ -5966,7 +5967,6 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullCouplingThetaTwistExtension`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTwistExtension.lean) | Recover the corrected degree test from two twist equations in the original algebra or after a split extension. |
 | [`GRH/Completion/TerminalNullCouplingThetaTwistCycle`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTwistCycle.lean) | Infer invariance of both correction exponentials from a cyclic norm identity, leaving three conditions on the original series. |
 | [`GRH/Completion/TerminalNullCouplingThetaSourceRetraction`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSourceRetraction.lean) | Recovers the normalized source coordinate by applying a left inverse after evaluating the series and multiplying by the mapped degree factor. Assumes a coefficient homomorphism, a retraction on normalized elements and the sum identity. |
-| [`GRH/Completion/TerminalNullCouplingThetaCurveProductRescale`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaCurveProductRescale.lean) | Pass one change of variable for the stored series to a power of the product of the actual curve programs evaluated on supported homogeneous linear forms. |
 | [`GRH/Completion/TerminalNullCouplingThetaSlopeInputs`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSlopeInputs.lean) | Separate the integral twist over the extension from the two slope equations in the base. |
 | [`GRH/Completion/TerminalNullCouplingThetaSlopeJet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaSlopeJet.lean) | Deduce the comparison from the explicit slope test and the twist at each form. |
 | [`GRH/Completion/TerminalNullCouplingThetaFactorSource`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaFactorSource.lean) | Identify the residual times the product over the Fourier family with the cleared source on its field exponent and calculated integral prefactor. |
@@ -14212,6 +14212,22 @@ where `d` is the trace degree and `D` the branch denominator.
 Positive degree also requires `frameCurve` and `frameTop` at the
 same network and lift. This constructs one factor reading. A finite
 sum representation of the entry remains a separate step.
+
+#### Rescaling a product of curve evaluations
+
+Take a prime `p`, `q = p^k ≥ 2`, `F ≥ 1` and `R < q^F`. In the
+modular coefficient algebra, the [curve program](Lean/IPRADerivations/Algebra/DividedPowers/TranslatedCurveProgram.lean)
+evaluated on supported homogeneous linear forms has the same jet
+product as evaluation of the stored curve series on those forms.
+
+If rescaling the univariate series by `z` through degree `d` gives
+`B`, the [product identity](Lean/IPRADerivations/Algebra/DividedPowers/TranslatedCurveProduct.lean) applies the change of
+variables once to any power of the entire product. The result is
+the same power of the product of `B` evaluated at the original
+forms. [At prime three](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaThreeFixedProduct.lean) the degree-`4j` coefficient
+therefore acquires one factor `28^j`. This comparison uses the
+fixed table identity at three. The residual product in the general
+factor reading still requires a coefficient calculation.
 
 #### Counting marked sites by orbit
 

@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **2,241 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
+This directory contains **2,242 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
 
 ## Main themes
 
@@ -303,6 +303,9 @@ For `d ≡ 7 mod 8` a negative character already rules out `p = 2`.
 [Choose an even extension degree](FiniteFields/Words/EvenExtension.lean)
 with `H ∣ p^c − 1` using a power of two dividing `H`.
 
+[Pass a univariate rescaling to a product of curve evaluations](DividedPowers/TranslatedCurveProduct.lean)
+on supported homogeneous linear forms.
+
 [Interchange row and column sums of residue vectors](FiniteAlgebra/ResidueVectorFubini.lean)
 at any positive modulus.
 
@@ -313,4 +316,4 @@ to [transfer a table of responses](FiniteFields/Words/FieldResponseTransfer.lean
 
 ## Catalog
 
-- [`MODULES.md`](MODULES.md) — 299-module catalog linking each Lean file to its source packet and proved theorems.
+- [`MODULES.md`](MODULES.md) — 300-module catalog linking each Lean file to its source packet and proved theorems.

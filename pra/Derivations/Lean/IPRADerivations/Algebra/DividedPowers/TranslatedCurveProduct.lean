@@ -1,7 +1,6 @@
 import IPRADerivations.Algebra.FiniteSeries.RescaleForms
 import IPRADerivations.Algebra.FiniteSeries.PowerComposition
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaClearedCurve
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaFactorInputs
+import IPRADerivations.Algebra.DividedPowers.TranslatedCurveProgram
 
 /-! # Pass one curve identity to a whole family of linear forms
 
@@ -13,15 +12,15 @@ set_option autoImplicit false
 set_option maxHeartbeats 1800000
 set_option maxRecDepth 7400
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+namespace LeanProofs.IPRA.Algebra.DividedPowers.Cleared
 
 open_ipra
 open LeanProofs.IPRA.Algebra.FiniteSeries
 open Coefficients
-open Primes (prime)
-open Fermat (subst_prime)
+open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
+open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
 
-variable {Γ : List (Fm PTm 1)}
+variable [Coefficients] [ModularCoefficients] {Γ : List (Fm PTm 1)}
 
 theorem curve_program_product (l : PTm 2) (p k F R S X d L a h m x : PTm 1)
     (hp : Γ ⊢[PRAAx] prime p) (hq : Γ ⊢[PRAAx] le two (pw p k))
@@ -59,4 +58,4 @@ theorem curve_product_rescale (l : PTm 2) (p k F R S X d L a h m x z B r : PTm 1
 #print axioms curve_program_product
 #print axioms curve_product_rescale
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta
+end LeanProofs.IPRA.Algebra.DividedPowers.Cleared
