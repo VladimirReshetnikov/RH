@@ -3575,6 +3575,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Algebra/FiniteSeries/WordFieldRoot`](Lean/IPRADerivations/Algebra/FiniteSeries/WordFieldRoot.lean) | For every positive divisor m of p^d − 1, `field_root` gives a coefficient representation of an m-th root of unity with separated powers in the given finite field presentation. |
 | [`Algebra/FiniteSeries/WordRootLift`](Lean/IPRADerivations/Algebra/FiniteSeries/WordRootLift.lean) | For a valid field word and m dividing p^d − 1, `period_inverse` computes the inverse of m modulo p. For d ≥ 2 and m ≥ 1, `root_at` gives a normalized m-th root with separated powers at every positive precision and recovers the chosen root modulo p. |
 | [`Algebra/FiniteSeries/OppositeOrderRoot`](Lean/IPRADerivations/Algebra/FiniteSeries/OppositeOrderRoot.lean) | For prime p and positive D with p ∤ D, suppose a power of two divides D but does not divide p + 1. Then `opposite_root_at` uses degree ord_D(−p) to construct a normalized D-th root with separated powers modulo p^k for every k ≥ 1. |
+| [`Algebra/FiniteSeries/WordFieldSquare`](Lean/IPRADerivations/Algebra/FiniteSeries/WordFieldSquare.lean) | Theorem `field_square` supplies the inverse of two modulo p and the coefficient codes of a square root of −δ and its inverse. Theorem `field_square_conjugate` reads the Frobenius equation on these residue coefficients. |
+| [`Algebra/FiniteSeries/TowerMonicSquare`](Lean/IPRADerivations/Algebra/FiniteSeries/TowerMonicSquare.lean) | Given a square root of −δ, its inverse and an inverse of two modulo p, `monic_lifted_square` lifts the root and its inverse in the repacked monic relation at any positive precision. |
+| [`Algebra/FiniteSeries/WordSquareLift`](Lean/IPRADerivations/Algebra/FiniteSeries/WordSquareLift.lean) | For odd characteristic, even degree and X² + δ rootless over the prime field, `square_at` gives a normalized square root of −δ and its inverse modulo p^k. The root reduces to the chosen field root. |
+| [`Algebra/FiniteSeries/OppositeOrderSquareLift`](Lean/IPRADerivations/Algebra/FiniteSeries/OppositeOrderSquareLift.lean) | Under the dyadic assumptions for the order of −p and rootlessness of X² + δ modulo p, `opposite_pair_at` constructs a separated D-th root, a square root of −δ and its inverse in the same monic quotient. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImages`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImages.lean) | For split frames of equal width, `test_symm` recovers the reverse containment of images from a single projection test. For intertwiners, `coordinate_frame` gives a change of basis commuting with the source action. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImageClasses`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImageClasses.lean) | `count_mul` factors the number of intertwining frames as the number of source automorphisms times the number of distinct images. The two enumerations of each fiber are inverse. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImageIndex`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImageIndex.lean) | `representative_spec` returns a frame at each image index. For any two frames in the family, `index_eq_iff` identifies equality of indices with vanishing of the projection test. |
@@ -3630,6 +3634,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Algebra/FiniteFields/Words/MonicBlockDecode`](Lean/IPRADerivations/Algebra/FiniteFields/Words/MonicBlockDecode.lean) | For any bounded monic relation of positive degree, `monic_rectangle_decode` recovers a bounded rectangle intertwining the dual companion actions by reading one column per block. |
 | [`Algebra/FiniteFields/Words/MonicCosetLift`](Lean/IPRADerivations/Algebra/FiniteFields/Words/MonicCosetLift.lean) | At every positive precision the lifted coset basis and its inverse commute with each scalar by `monic_coset_scalars`. Theorem `monic_coset_inverse_word` decodes the inverse, and `monic_coset_powers` gives the incidence test at minimal depth. |
 | [`Algebra/FiniteFields/Words/PacketArithmetic`](Lean/IPRADerivations/Algebra/FiniteFields/Words/PacketArithmetic.lean) | Theorem `pack_sum_vector` sends coordinate addition to word addition. For p ≥ 2 and R < p^d, `monic_product_code_eq_mul` identifies the packed monic product with word multiplication despite the different working widths. |
+| [`Algebra/FiniteFields/EvenScalarSquare`](Lean/IPRADerivations/Algebra/FiniteFields/EvenScalarSquare.lean) | In an even degree extension of an odd prime field, `scalar_square_pair` computes b and t with b² = x and bt = 1 for any nonzero scalar x. |
+| [`Algebra/FiniteFields/InertScalarSquare`](Lean/IPRADerivations/Algebra/FiniteFields/InertScalarSquare.lean) | If X² + δ has no root modulo the odd prime p, `inert_square_pair` gives a square root b of −δ, its inverse and b + b^p = 0 in any even degree word field. |
 | [`Algebra/FiniteAlgebra/ResidueVectorFubini`](Lean/IPRADerivations/Algebra/FiniteAlgebra/ResidueVectorFubini.lean) | At positive modulus, `fold_add` separates the sum of pointwise vector additions. Theorem `vector_fubini` interchanges the row and column sums of any finite array, including either empty dimension. |
 | [`Algebra/FiniteAlgebra/ResidueActionFold`](Lean/IPRADerivations/Algebra/FiniteAlgebra/ResidueActionFold.lean) | Theorem `iterateScale_fold` moves a fixed scalar and repeated right multiplication through a finite sum, even with different layouts. |
 | [`Algebra/FiniteFields/Words/FieldResponseGrid`](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldResponseGrid.lean) | The matrix index determines the input to a vector program. Theorem `responseGrid_at` reads one term at a matrix and degree. |
@@ -13413,6 +13419,32 @@ selects the first monic irreducible word and takes `m = D`. All
 precisions share the same residue modulo `p`. Compatibility under
 reduction between arbitrary higher precisions would require a further
 argument.
+
+#### Two roots in the same monic quotient
+
+Let `p` be odd and let a valid field word have even degree `d`.
+The index `(p^d − 1)/(p − 1)` of the scalar units is even. For
+`0 < x < p` the [scalar construction](Lean/IPRADerivations/Algebra/FiniteFields/EvenScalarSquare.lean) computes `t`
+with `xt² = 1`, so `b = xt` satisfies `b² = x` and `bt = 1`.
+If `X² + δ` has no root modulo `p`, take `x = −δ mod p`.
+This scalar is nonzero and [its square root](Lean/IPRADerivations/Algebra/FiniteFields/InertScalarSquare.lean)
+satisfies `b + b^p = 0` in the residue field.
+
+The [coefficient codes](Lean/IPRADerivations/Algebra/FiniteSeries/WordFieldSquare.lean) supply the equations for `b`
+and `t` and the inverse of two modulo `p`. A [monic Hensel lift](Lean/IPRADerivations/Algebra/FiniteSeries/TowerMonicSquare.lean)
+uses these data to [compute a root and its inverse](Lean/IPRADerivations/Algebra/FiniteSeries/WordSquareLift.lean)
+in the lifted relation at each modulus `p^k`, `k ≥ 1`.
+
+For prime `p` and positive `D` assume `p ∤ D`, `2^j ∣ D` and
+`2^j ∤ p + 1`. These conditions give odd `p` and even
+`d = ord_D(−p)`. With the same rootlessness hypothesis, the
+[simultaneous construction](Lean/IPRADerivations/Algebra/FiniteSeries/OppositeOrderSquareLift.lean) uses the relation of
+the [separated D-th root](Lean/IPRADerivations/Algebra/FiniteSeries/OppositeOrderRoot.lean) also for the
+square root of `−δ` and its inverse. Both roots reduce to their
+chosen field values. The Frobenius equation above holds modulo `p`.
+Identifying the action of a lifted automorphism at higher precision
+and comparing the resulting factors with the source determinant
+remain separate steps.
 
 #### Lifting a coset basis over a monic quotient
 

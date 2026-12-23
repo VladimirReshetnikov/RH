@@ -161,6 +161,8 @@ Back to the [proof guide](README.md).
 | [`GeneratorPowers`](GeneratorPowers.lean) | Exclude small powers of a generator from the prime subfield. |
 | [`QuadraticGenerator`](QuadraticGenerator.lean) | Recover the two nonzero digits of a generator and produce one by bounded search. |
 | [`ConjugateSquare`](ConjugateSquare.lean) | Frobenius sends a nonscalar with scalar square to its additive inverse. |
+| [`EvenScalarSquare`](EvenScalarSquare.lean) | In an even degree extension of an odd prime field, `scalar_square_pair` computes b and t with b² = x and bt = 1 for any nonzero scalar x. |
+| [`InertScalarSquare`](InertScalarSquare.lean) | If X² + δ has no root modulo the odd prime p, `inert_square_pair` gives a square root b of −δ, its inverse and b + b^p = 0 in any even degree word field. |
 | [`ConjugateNorm`](ConjugateNorm.lean) | Multiply a sum by its conjugate to evaluate the norm. |
 | [`QuadraticNorm`](QuadraticNorm.lean) | Compute the generator norm from its two base-p digits. |
 | [`QuadraticNormOrder`](QuadraticNormOrder.lean) | Prove that the norm has order p − 1 for an arbitrary defining constant. |

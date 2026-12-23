@@ -3439,6 +3439,12 @@ import IPRADerivations.Algebra.FiniteSeries.WordFieldSeparation
 import IPRADerivations.Algebra.FiniteSeries.WordFieldRoot
 import IPRADerivations.Algebra.FiniteSeries.WordRootLift
 import IPRADerivations.Algebra.FiniteSeries.OppositeOrderRoot
+import IPRADerivations.Algebra.FiniteFields.EvenScalarSquare
+import IPRADerivations.Algebra.FiniteFields.InertScalarSquare
+import IPRADerivations.Algebra.FiniteSeries.WordFieldSquare
+import IPRADerivations.Algebra.FiniteSeries.TowerMonicSquare
+import IPRADerivations.Algebra.FiniteSeries.WordSquareLift
+import IPRADerivations.Algebra.FiniteSeries.OppositeOrderSquareLift
 import IPRADerivations.Algebra.FiniteSeries.TowerMonicLift
 import IPRADerivations.Algebra.FiniteSeries.TowerMonicRoot
 import IPRADerivations.Algebra.PolynomialWords.RootCount

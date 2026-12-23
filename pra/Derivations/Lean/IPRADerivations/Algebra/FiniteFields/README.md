@@ -101,6 +101,14 @@ For one response per field matrix, [read the incidence array](Words/FieldRespons
 
 See the [module catalog](MODULES.md) for individual theorems.
 
+## Scalar square roots in even degree
+
+In odd characteristic, [EvenScalarSquare](EvenScalarSquare.lean)
+computes a square root of each nonzero scalar and its inverse in
+the given even degree field. If `X² + δ` has no root modulo `p`,
+[InertScalarSquare](InertScalarSquare.lean) applies this to `−δ`
+and proves that Frobenius negates the root.
+
 ## Quadratic fields
 
 When `X² + c` has no root modulo the prime `p`, [Quadratic](Quadratic.lean) builds the extension with lower word `c mod p`. [Small powers of generators](GeneratorPowers.lean) lie outside the prime field under an order bound. In degree two this forces [both digits of a generator](QuadraticGenerator.lean) to be positive.

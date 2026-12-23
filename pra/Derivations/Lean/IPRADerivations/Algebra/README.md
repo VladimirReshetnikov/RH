@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **2,169 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
+This directory contains **2,175 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
 
 ## Main themes
 
@@ -152,6 +152,13 @@ When a power of two divides the period `D` and fails to divide `p + 1`,
 [use the order of −p modulo D](FiniteSeries/OppositeOrderRoot.lean)
 as the degree for prime `p` coprime to `D`.
 
+In even degree over an odd prime field, [take a square root of a scalar](FiniteFields/EvenScalarSquare.lean)
+and [compute the conjugate for a rootless quadratic](FiniteFields/InertScalarSquare.lean).
+[Read the coefficients](FiniteSeries/WordFieldSquare.lean),
+[apply the monic lift](FiniteSeries/TowerMonicSquare.lean) and
+[compute the square root and its inverse](FiniteSeries/WordSquareLift.lean)
+in the [same quotient as the root of unity](FiniteSeries/OppositeOrderSquareLift.lean).
+
 [Interchange row and column sums of residue vectors](FiniteAlgebra/ResidueVectorFubini.lean)
 at any positive modulus.
 
@@ -162,4 +169,4 @@ to [transfer a table of responses](FiniteFields/Words/FieldResponseTransfer.lean
 
 ## Catalog
 
-- [`MODULES.md`](MODULES.md) — 227-module catalog linking each Lean file to its source packet and proved theorems.
+- [`MODULES.md`](MODULES.md) — 233-module catalog linking each Lean file to its source packet and proved theorems.
