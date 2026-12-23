@@ -47,16 +47,20 @@ theorem ramified_covered (L V : PTm n) (ok : Γ ⊢[PRAAx] a.valid) (branch : a.
 
 /-- The candidate's progression equality supplies the stronger residue
 needed here. Its residue modulo eight alone would be insufficient. -/
-theorem ordinary_ramified_zero (ok : Γ ⊢[PRAAx] a.valid) (branch : a.branch = .ramified)
-    (hq : Γ ⊢[PRAAx] dvd (num 18480) a.q)
-    (res : Γ ⊢[PRAAx] rem a.d (num 18480) ≐ num 9239) :
-    Γ ⊢[PRAAx] a.collisions ≐ zero := by
+theorem ramified_progression {p : PTm n} (res : Γ ⊢[PRAAx] rem p (num 18480) ≐ num 9239) :
+    Γ ⊢[PRAAx] dvd (num 16) (num 18480) ⋏ rem p (num 16) ≐ num 7 := by
   have div : Γ ⊢[PRAAx] dvd (num 16) (num 18480) :=
     dvd_of_multiple (k := num 1155) (by ipra_ring)
   have split : Γ ⊢[PRAAx] num 9239 ≐ num 16*num 577+num 7 := by ipra_ring
   have small := (div_mod_unique_at (Common.pos_of_one_le (by ipra_le!)) split (by ipra_le!)).andE₂
-  exact a.ramified_collision_zero ok branch (dvd_trans_all div hq)
-    ((rem_rem_of_dvd div).eqSymm.eqTrans ((rem_of_eq res).eqTrans small))
+  exact .andI div ((rem_rem_of_dvd div).eqSymm.eqTrans ((rem_of_eq res).eqTrans small))
+
+theorem ordinary_ramified_zero (ok : Γ ⊢[PRAAx] a.valid) (branch : a.branch = .ramified)
+    (hq : Γ ⊢[PRAAx] dvd (num 18480) a.q)
+    (res : Γ ⊢[PRAAx] rem a.d (num 18480) ≐ num 9239) :
+    Γ ⊢[PRAAx] a.collisions ≐ zero := by
+  ipra_rcases ramified_progression res as ⟨div,h7⟩
+  exact a.ramified_collision_zero ok branch (dvd_trans_all div hq) h7
 
 theorem ordinary_ramified_covered (L V : PTm n) (ok : Γ ⊢[PRAAx] a.valid)
     (branch : a.branch = .ramified) (hq : Γ ⊢[PRAAx] dvd (num 18480) a.q)
@@ -67,6 +71,7 @@ theorem ordinary_ramified_covered (L V : PTm n) (ok : Γ ⊢[PRAAx] a.valid)
 #print axioms collision_zero_of_seven
 #print axioms ramified_collision_zero
 #print axioms ramified_covered
+#print axioms ramified_progression
 #print axioms ordinary_ramified_zero
 #print axioms ordinary_ramified_covered
 

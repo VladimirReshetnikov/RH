@@ -20,6 +20,7 @@ Back to the [proof guide](README.md).
 | [`RootDegree`](Words/RootDegree.lean) | Choose field degrees with group size divisible by the desired order using the multiplicative order or Euler's theorem. |
 | [`UnitPermutation`](Words/UnitPermutation.lean) | `WordField.sum_eq` preserves the distance sum under this permutation. |
 | [`PaddedDegree`](Words/PaddedDegree.lean) | Multiply the multiplicative order by a requested width. The result meets the width bound and retains divisibility of the group size. |
+| [`EvenExtension`](Words/EvenExtension.lean) | For prime `p`, `H ≥ 1`, `p ∤ H` and `L = 2^j ∣ H`, `tested_even_extension` gives an even `c ≥ 2` with `H ∣ p^c − 1`. It uses `2 ord_H(p)` if `L ∣ p+1` and `ord_H(−p)` otherwise. |
 | [`Fermat`](Words/Fermat.lean) | `WordField.fermat` proves the return at p^d − 1 and `fixed` gives the p^d power of every word, including zero. |
 | [`Frobenius`](Words/Frobenius.lean) | `WordField.frobenius` computes the exponent of each conjugate. `read_exponent` recovers the rotation given a generator. |
 | [`ConjugateProduct`](Words/ConjugateProduct.lean) | `WordField.vanishes` and `nonzero` compute the conjugate product at its initial root and away from the orbit. |

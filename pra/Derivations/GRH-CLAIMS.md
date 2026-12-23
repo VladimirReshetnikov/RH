@@ -2773,6 +2773,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Algebra/FiniteFields/Words/OrderRoot`](Lean/IPRADerivations/Algebra/FiniteFields/Words/OrderRoot.lean) | Raise the maximal word to the cofactor of a divisor of the group size and prove exact order. All smaller positive powers differ from one. |
 | [`Algebra/FiniteFields/Words/RootDegree`](Lean/IPRADerivations/Algebra/FiniteFields/Words/RootDegree.lean) | Choose field degrees with group size divisible by the desired order using the multiplicative order or Euler's theorem. |
 | [`Algebra/FiniteFields/Words/PaddedDegree`](Lean/IPRADerivations/Algebra/FiniteFields/Words/PaddedDegree.lean) | Multiply the multiplicative order by a requested width. The result meets the width bound and retains divisibility of the group size. |
+| [`Algebra/FiniteFields/Words/EvenExtension`](Lean/IPRADerivations/Algebra/FiniteFields/Words/EvenExtension.lean) | For prime `p`, `H ≥ 1`, `p ∤ H` and `L = 2^j ∣ H`, `tested_even_extension` gives an even `c ≥ 2` with `H ∣ p^c − 1`. It uses `2 ord_H(p)` if `L ∣ p+1` and `ord_H(−p)` otherwise. |
 | [`Algebra/FiniteFields/Words/Separation`](Lean/IPRADerivations/Algebra/FiniteFields/Words/Separation.lean) | Compute the inverse D of one minus a field word A distinct from one, and prove D = 1 + A D for the geometric sum. |
 | [`Algebra/FiniteFields/Words/Constants`](Lean/IPRADerivations/Algebra/FiniteFields/Words/Constants.lean) | `scalar_fixed` transfers the p-power identity on constants from the degree-one presentation. |
 | [`Algebra/FiniteFields/Words/RootIndex`](Lean/IPRADerivations/Algebra/FiniteFields/Words/RootIndex.lean) | `root_index_injective` packs k-th roots of unity into k slots by exact division of the scaled distance. |
@@ -3547,7 +3548,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Foundations/PermutationBitSplit`](Lean/IPRADerivations/Foundations/PermutationBitSplit.lean) | `equal_partition` proves equal counts of two parts exchanged by a bounded map with a left inverse. The condition on the bits is needed only on selected sites. |
 | [`AnalyticNumberTheory/HarmonicSums/Elementary/OppositePowerSupport`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/OppositePowerSupport.lean) | `zero_on_support` reduces vanishing of a term bounded by an opposite residue weight to the case `y < N` and `q ∣ y+1`. |
 | [`GRH/Completion/TerminalNullDyadicCollision`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullDyadicCollision.lean) | For an inert stage with a sufficiently large power of two dividing the conductor, `covered_of_dyadic` proves early coverage whenever the marks include the dyadic marks on class one. |
-| [`GRH/Completion/TerminalNullRamifiedCollision`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullRamifiedCollision.lean) | `ramified_covered` removes the positive collision sum for `16 ∣ q` and `d ≡ 7 mod 16`. `ordinary_ramified_covered` specializes this to the ordinary residue conditions. |
+| [`GRH/Completion/TerminalNullRamifiedCollision`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullRamifiedCollision.lean) | `ramified_progression` reduces `9239 mod 18480` to `7 mod 16`. For a valid ramified stage, `ramified_covered` removes positive collisions when `16 ∣ q` and `d ≡ 7 mod 16`. Theorem `ordinary_ramified_covered` uses the progression. |
 | [`GRH/Completion/TerminalNullShortCoverage`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullShortCoverage.lean) | `covered_of_short_pairs` reduces early coverage to separation of unmarked sites in class one on short powers below `N` congruent to `−1` modulo `q`. |
 | [`GRH/Completion/TerminalNullOrderCoverage`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullOrderCoverage.lean) | `covered_of_order` proves early coverage at scale one for any marks on a valid inert stage passing the order test. |
 | [`GRH/Completion/TerminalNullPrimeStageShortHit`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageShortHit.lean) | At an inert short hit `e = 2i+1`, `short_hit` bounds `e` by the first exponent covering `L` and gives a valid marked stage with coverage at rate zero, exchange and aligned row selections at the original depth. |
@@ -3562,6 +3563,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullCofinalPrimeCases`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalPrimeCases.lean) | For an active prime at the principal cutoff, `fixed_prime_cases` gives the twist case, the ordinary rate or a short odd hit. The alternatives are independent of the lift and the filling. |
 | [`GRH/Completion/TerminalNullCofinalFixedStage`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalFixedStage.lean) | With bounded columns and exact counts, `fixed_stage` gives the full threshold at the chosen cutoff for the unmarked row at the twist and ordinary rates and for the marked row at the fixed short hit. Both inert cases retain the auxiliary bound with credit. |
 | [`GRH/Completion/TerminalNullCofinalRowReading`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalRowReading.lean) | `factor` reads the row at the trace cutoff. Given the active prime data, route conditions and a reading at a lift, `factor_floor` uses the same cutoff to prove the full threshold for a main factor or the threshold less the collision credit for an auxiliary factor. |
+| [`GRH/Completion/TerminalNullCofinalExtension`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalExtension.lean) | For active data and an applicable route, `extension_guards` gives an odd prime and twist, an even extension degree for the conductor and the route conditions. Away from the twist it excludes roots of `X² + twist` modulo `p`. Theorem `auxiliary_marked_degree` identifies the two degrees at a short hit. |
 | [`GRH/Completion/TerminalNullCofinalLiftProduct`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalLiftProduct.lean) | In a generated model, `choose` selects the main case once per active prime. Given a product representation with a p-integral base coefficient and the required factor readings, `weighted` accounts for all lifts, including the extra prime power on auxiliary summands. |
 | [`GRH/Completion/TerminalNullCofinalLiftExpansion`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalLiftExpansion.lean) | Given a normalized finite sum of such products, `expansion_integral` proves integrality of a well-formed entry. Theorem `matrix_expansion` reduces the lift expansion to those representations for selected columns and integrality of the other columns. |
 | [`GRH/Completion/TerminalNullPrimeStageMarkedFloor`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageMarkedFloor.lean) | The identity `orbit_correction` factors the correction into a diagonal ratio and the product over orbit addresses. In a generated model, `marked_floor` gives the valuation bound for a nonzero corrected entry of a fitting word under the theta comparison. |
@@ -14152,6 +14154,29 @@ and `p ∤ k`. Validity gives `p ∤ H`. Then
 one must still prove `p`-integrality of `p^(d + ⌊d/D⌋) Gt(j)`.
 For `d ≥ 1` the curve tests and the top coefficient identity at the
 same lift are also required.
+
+#### An even extension for each route
+
+For prime `p`, `H ≥ 1` and `p ∤ H`, the
+[padded degree](Lean/IPRADerivations/Algebra/FiniteFields/Words/PaddedDegree.lean) `2 ord_H(p)` is even and gives
+`H ∣ p^c − 1` at `c = 2 ord_H(p)`. If `L = 2^j` divides `H` but
+misses `p+1`, the [opposite order](Lean/IPRADerivations/Algebra/FiniteFields/Words/EvenExtension.lean) `ord_H(−p)` also
+works. Both choices give `c ≥ 2`.
+
+For active data and an applicable [route](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalRowReading.lean), take
+`H` to be the conductor and `L` the lift count. The
+[extension guards](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCofinalExtension.lean) give odd `p` and twist, `H ≥ 1`,
+`p ∤ H` and the degree conditions for the [comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageFrame.lean).
+
+* The ordinary route uses `2 ord_H(p)`. The marked route uses
+  `ord_H(−p)` since `L ∤ p+1`. The auxiliary route chooses by this
+  test and agrees with the marked degree whenever marking applies.
+* The ramified route uses `ord_H(−p)` since `16 ∣ H` and the
+  [progression](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullRamifiedCollision.lean) gives `p ≡ 7 mod 16`.
+
+The [quadratic has no root](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageInert.lean) on the three routes away
+from the twist. The ramified route supplies the divisibility tests
+at `16`. The curve and coefficient tests remain separate.
 
 #### Counting marked sites by orbit
 

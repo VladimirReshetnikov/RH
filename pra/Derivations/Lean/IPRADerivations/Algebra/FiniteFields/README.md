@@ -195,6 +195,13 @@ and bounds for [Horner scans](Words/ScanPrefix.lean),
 block and each digit at the original coefficient modulus, including
 a composite prime power.
 
+## Even extension degrees
+
+[EvenExtension](Words/EvenExtension.lean) takes prime `p` and `H ≥ 1`
+with `p ∤ H`. Twice the order of `p` modulo `H` always works. If a
+power of two dividing `H` misses `p+1`, the order of `−p` modulo `H`
+already gives an even `c ≥ 2` with `H ∣ p^c − 1`.
+
 ## Polynomial applications
 
 - [`CyclotomicRoots.lean`](CyclotomicRoots.lean): modular equivalence `rmod(X^j − 1) = 0 ↔ x^j = 1` (`power_of_rmod`, `rmod_of_power`), unit property of roots (`member_of_root`), iterated Frobenius (`frobenius_iter`, `power_pred_pw`), and Bézout gcd powers (`power_comb`, `power_gcd`).

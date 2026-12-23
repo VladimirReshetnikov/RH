@@ -1,6 +1,6 @@
 # `Algebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 298 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 299 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -80,6 +80,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`Algebra/FiniteFields/Words/MonicScanMatrix`](FiniteFields/Words/MonicScanMatrix.lean) | Finite fields | Theorem `scan_matrix_project` reduces a weighted evaluation matrix entry by entry when the bounded relation, argument and weight agree modulo the smaller modulus. |
 | [`Algebra/FiniteFields/Words/MonicSignedMatrix`](FiniteFields/Words/MonicSignedMatrix.lean) | Finite fields | Theorem `signed_matrix_project` compares both halves of a signed block. For q = p^k with k ≥ 1, `signed_matrix_power_project` specializes to an argument Z^u in the lifted monic relation and gives the block at z^u modulo p. |
 | [`Algebra/FiniteFields/Words/UnitPowerProjection`](FiniteFields/Words/UnitPowerProjection.lean) | Finite fields | For bounded lifts of the two field words with matching residues, `project_matrix` reduces all signed blocks in the same leader order. Given the dimension identity, `monic_basis` also gives the inverse and its reduction. |
+| [`Algebra/FiniteFields/Words/EvenExtension`](FiniteFields/Words/EvenExtension.lean) | Finite fields | For prime `p`, `H ≥ 1`, `p ∤ H` and `L = 2^j ∣ H`, `tested_even_extension` gives an even `c ≥ 2` with `H ∣ p^c − 1`. It uses `2 ord_H(p)` if `L ∣ p+1` and `ord_H(−p)` otherwise. |
 | [`Algebra/FiniteFields/Words/MonicWordLaws`](FiniteFields/Words/MonicWordLaws.lean) | Finite fields | In a monic quotient at modulus q ≥ 2, `monic_mul_lt` and `monic_power_lt` bound the result words. The module gives associativity, distributivity and the scalar digit calculation `monic_scalar_digit`. |
 | [`Algebra/FiniteFields/Words/UnitPowerReading`](FiniteFields/Words/UnitPowerReading.lean) | Finite fields | Theorem `matrixOver_action_at` reads a signed output block at any coefficient modulus q ≥ 2. For a bounded column, `matrixOver_column_at` gives the two polynomial evaluations combined with their weight, and `matrixOver_digit_at` reads digit j d + i directly. |
 | [`Algebra/FiniteAlgebra/ResidueScalarIteration`](FiniteAlgebra/ResidueScalarIteration.lean) | Residue vectors | For a fixed right factor, `residue_iter_add` adds iteration lengths for any multiplication table. For `M ≥ 1` and `j ≤ i`, `residue_iter_scale_split` moves a scale at step `j` to the end of `i` steps. |

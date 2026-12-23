@@ -11861,6 +11861,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCofinalMa
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCofinalPrimeCases
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCofinalFixedStage
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCofinalRowReading
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCofinalExtension
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCofinalLiftProduct
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCofinalLiftExpansion
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPrimeStageMarkedFloor
@@ -16466,6 +16467,7 @@ import IPRADerivations.Algebra.FiniteFields.Words.UnitPermutation
 import IPRADerivations.Algebra.FiniteFields.Annihilators.AnnihilatorFactors
 import IPRADerivations.Algebra.FiniteFields.Annihilators.AnnihilatorRemainder
 import IPRADerivations.Algebra.FiniteFields.Words.PaddedDegree
+import IPRADerivations.Algebra.FiniteFields.Words.EvenExtension
 import IPRADerivations.Algebra.FiniteFields.Words.Fermat
 import IPRADerivations.Algebra.FiniteFields.Words.Frobenius
 import IPRADerivations.Algebra.FiniteFields.Annihilators.AnnihilatorIrreducible
