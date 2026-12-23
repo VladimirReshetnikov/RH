@@ -3362,6 +3362,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Determinants/RationalPrimeMatrixReplay`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalPrimeMatrixReplay.lean) | In a generated model, `replay_matrix` proves integrality of a triple matrix product from entry expansions on the selected columns and integrality on the complementary columns. |
 | [`Analysis/LinearAlgebra/Determinants/RationalPrimeProductReplay`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalPrimeProductReplay.lean) | If each of L factors has valuation at least `k−w` and the coefficient has valuation at least `Lw`, `weighted_floor` gives `Lk`. Theorem `replay_of_products` applies this argument separately to each summand of a scaled rational sum. |
 | [`GRH/Completion/TerminalDeterminantGramReplay`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantGramReplay.lean) | Deduce local determinant bounds from replay of the first h times r columns, integrality of the auxiliary block and both determinant costs. |
+| [`GRH/Completion/TerminalDeterminantThreshold`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantThreshold.lean) | The identity `single_gain_split` separates the principal and unit rows for one lift. With the signed reserve for the metric and rows, `stack_fee_at_source` pays the fee at the common threshold and the projected carry cap. |
+| [`GRH/Completion/TerminalDeterminantCarry`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantCarry.lean) | Read the projected carry as a quotient with the lift multiplier at an ordinary prime, as the level exponent at a level above the cutoff, and as zero outside both cases. |
+| [`GRH/Completion/TerminalDeterminantEffectiveCarry`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantEffectiveCarry.lean) | Under the cofinal guards, `cofinal_effective_carry` bounds the binary index request by the carry cap for nine times the source dimension times the copy and translate counts. |
+| [`GRH/Completion/TerminalDeterminantThresholdReplay`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantThresholdReplay.lean) | In a generated model, `local_stacks_at_cofinal_threshold` derives the local stacks from the lifted entry expansions, auxiliary integrality, determinant bounds and the signed reserve for the same transformation. |
 | [`GRH/Completion/TerminalDeterminantPrincipalPlaces`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalPlaces.lean) | Derive the full finite-place tests from principal valuations at the original rank with an explicit residual. |
 | [`GRH/Completion/TerminalDeterminantPrincipalNet`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantPrincipalNet.lean) | Cancel the complete unit correction in the replicated price and retain a single inequality at the original rank. |
 | [`GRH/Completion/TerminalDeterminantJetDebit`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantJetDebit.lean) | Debit the excess unit copies against the jet term and allow a signed transfer of the remaining finite costs. |
@@ -3498,6 +3502,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/Exponential/FiniteSeries/Graded/NetThreshold`](Lean/IPRADerivations/Analysis/Exponential/FiniteSeries/Graded/NetThreshold.lean) | `net_threshold_le` turns a signed price comparison and the loss identity into a common lower bound for the rounded selector adjusted by a multiplier. |
 | [`Analysis/Exponential/FiniteSeries/Graded/NetPriceBudget`](Lean/IPRADerivations/Analysis/Exponential/FiniteSeries/Graded/NetPriceBudget.lean) | `net_price_of_bounds` combines the adjusted cost, offset, higher columns and remaining surcharge into one bound. `cost_of_credit` splits the adjusted cost into two allowances. |
 | [`Analysis/Exponential/FiniteSeries/Graded/ThresholdStack`](Lean/IPRADerivations/Analysis/Exponential/FiniteSeries/Graded/ThresholdStack.lean) | `half_threshold_stack` scales the common threshold to the whole product. `stack_credit_of_threshold` retains the unit credit if the remaining costs fit the reserved loss. |
+| [`Analysis/Exponential/FiniteSeries/Graded/ThresholdCarry`](Lean/IPRADerivations/Analysis/Exponential/FiniteSeries/Graded/ThresholdCarry.lean) | For a carry bounded by half the loss on d columns, `stack_fee_of_carry` retains the signed difference from the number of columns earning the threshold. |
 | [`GRH/Completion/TerminalNullPrimeStageThreshold`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageThreshold.lean) | For a valid stage, `threshold_le` compares the common threshold to the lower bound for one lift plus the signed multiplier valuation, assuming early coverage and the price and loss conditions. |
 | [`GRH/Completion/TerminalNullPrimeStageSize`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageSize.lean) | `residue_column_le` bounds the total number of higher columns. `price_bound` reduces the stage price bound to size conditions and an estimate for the adjusted cost. |
 | [`GRH/Completion/TerminalNullPrimeStageSource`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullPrimeStageSource.lean) | At an active small nonsplit prime, `cleared_loss` computes the exact scaled loss. `price_threshold` uses it to transfer the stage comparison to the original source threshold. |
@@ -13519,6 +13524,29 @@ valuation bound `Lk` even if k is negative. The [matrix argument](Lean/IPRADeriv
 requires the resulting sum identity for this same entry. The auxiliary
 columns require a separate integrality proof. In the [source application](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantReplay.lean),
 L is the lift count and k is the common threshold at the chosen prime.
+
+#### Charging the carry at the common threshold
+
+Write `H` for the squared logarithm denominator, `F` for the far
+factorial and `Y` for the loss numerator. The [carry estimate](Lean/IPRADerivations/Analysis/Exponential/FiniteSeries/Graded/ThresholdCarry.lean)
+uses `4HF e ≤ dY`. The [single-lift gain](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantThreshold.lean) is
+`X + M W` for principal row `X`, rank `M` and unit row `W`.
+With `u = h r` selected columns and `L` lifts, taking the full
+threshold on every lift leaves the signed comparison
+
+`(d−u) Y + 2HF (2t−g) ≤ 2(U + uHLMW)`.
+
+The cap `⌊dY/(4HF)⌋` has [three explicit readings](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantCarry.lean).
+At ordinary primes the factorial cancels, at the level above the
+cutoff it gives the exact level exponent, and elsewhere it is zero.
+For the [binary index request](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantEffectiveCarry.lean), nine times the
+translated and replicated source dimension suffices for `d`.
+Any excess over `u` still enters the comparison above.
+
+In a generated model the [cofinal replay](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantThresholdReplay.lean) uses this
+cap and the threshold for the same matrices. It requires their entry
+expansions and auxiliary integrality, the determinant bounds, and the
+displayed comparison with the chosen majorant `U`.
 
 #### One coordinate at one precision
 

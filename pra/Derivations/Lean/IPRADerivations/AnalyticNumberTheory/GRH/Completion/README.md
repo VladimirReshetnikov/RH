@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,804 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,808 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -804,6 +804,13 @@ for the common exponent.
 For a fixed transformation, [combine all lifts](TerminalDeterminantReplay.lean)
 with the same per-lift bound at a prime. The input consists of the
 selected sum expansions and the auxiliary column integrality proofs.
+
+[Split the gain for one lift](TerminalDeterminantThreshold.lean) and
+[read the carry cap at a prime](TerminalDeterminantCarry.lean).
+For the [binary index request](TerminalDeterminantEffectiveCarry.lean)
+charge nine times the replicated dimension. The
+[cofinal replay](TerminalDeterminantThresholdReplay.lean) also needs
+the determinant estimates and the remaining signed comparison.
 
 ## Module groups (by filename prefix)
 
