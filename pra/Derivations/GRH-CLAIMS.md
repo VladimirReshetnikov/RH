@@ -3555,6 +3555,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Algebra/FiniteFields/Words/FieldRectangleRecovery`](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldRectangleRecovery.lean) | Read each field entry from the first column of its multiplication block by `fieldRectangle_read`. For a bounded input, `zero_of_fieldRectangle` reflects vanishing of the expansion. |
 | [`Algebra/FiniteFields/Words/FieldCosetTest`](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldCosetTest.lean) | The completed basis gives the image incidence bit at depth zero and zero at positive minimal depth. Theorems `field_coset_test` and `field_transpose_coset_test` cover the input and its field transpose. |
 | [`Algebra/FiniteFields/Words/FieldCosetPowers`](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldCosetPowers.lean) | For compatible lifts in prime coordinates, `field_coset_powers` reduces the two divisibility tests to the leading test. Theorems `field_power_test` and `field_transpose_power_test` use an explicit lift of the completed basis. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCopiesHead`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCopiesHead.lean) | For the inclusion E of the first k complete blocks, `copies_headIn` proves Kₛ E = E Kₖ, where Kₐ denotes a direct sum of a copies of the same matrix. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameAdjustment`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameAdjustment.lean) | An invertible change on the right preserves the full zero test. Theorem `leadingBit_copies` preserves the leading test at every depth by applying the same change within each block of columns. |
+| [`Algebra/FiniteFields/Words/FieldRectangleDecode`](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldRectangleDecode.lean) | Theorems `fieldDecode_rectangle` and `fieldRectangle_decode` give inverse maps between bounded field matrices and bounded prime-coordinate rectangles intertwining the dual companion actions. |
+| [`Algebra/FiniteFields/Words/FieldCosetAdjustment`](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldCosetAdjustment.lean) | The adjusted basis LK and its inverse commute with the dual action. Theorem `adjusted_prefix` gives the first k blocks as X Kₖ, and `adjusted_leading` preserves the test for every input and depth. |
+| [`Algebra/FiniteFields/Words/FieldCosetDecode`](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldCosetDecode.lean) | The decoded basis and inverse expand to inverse matrices by `coset_words_basis`. Theorem `coset_word_powers` reduces both power tests for any compatible coordinate lift of this basis to incidence at depth zero. |
 | [`Algebra/FiniteAlgebra/ResidueVectorFubini`](Lean/IPRADerivations/Algebra/FiniteAlgebra/ResidueVectorFubini.lean) | At positive modulus, `fold_add` separates the sum of pointwise vector additions. Theorem `vector_fubini` interchanges the row and column sums of any finite array, including either empty dimension. |
 | [`Algebra/FiniteAlgebra/ResidueActionFold`](Lean/IPRADerivations/Algebra/FiniteAlgebra/ResidueActionFold.lean) | Theorem `iterateScale_fold` moves a fixed scalar and repeated right multiplication through a finite sum, even with different layouts. |
 | [`Algebra/FiniteFields/Words/FieldResponseGrid`](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldResponseGrid.lean) | The matrix index determines the input to a vector program. Theorem `responseGrid_at` reads one term at a matrix and degree. |
@@ -13085,6 +13090,31 @@ The [explicit coordinate lift](Lean/IPRADerivations/Algebra/FiniteFields/Words/F
 for the basis. Identifying these divisibilities with integrality of
 a translate over the local field still requires a compatible integral
 basis and the interpretation of the depth as a denominator exponent.
+
+#### Reading a basis over the extension field
+
+The completion `L` maps the ordinary companion action `C` to the dual
+action `T`. To use dual coordinates on both sides, let `Kₛ` be the direct
+sum of `s` copies of the invertible pairing. Since `C Kₛ = Kₛ T`, the
+[adjusted basis](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldCosetAdjustment.lean) `U = L Kₛ` and its inverse commute
+with `T`. For the inclusion `E` of the first `k` blocks, the
+[restriction identity](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCopiesHead.lean) gives
+
+```
+U E = L Kₛ E = L E Kₖ = X Kₖ.
+```
+
+Thus `YU` and `YUE` vanish exactly when `YL` and `YX` do, respectively.
+The [leading test is unchanged](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameAdjustment.lean) at every depth.
+
+[Decode each block](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldRectangleDecode.lean) by reading its first column.
+The dual intertwining relation ensures that each transposed block
+commutes with the companion matrix, so its first row determines the
+whole block. Applied to `U` and its inverse this gives [two field
+matrices](Lean/IPRADerivations/Algebra/FiniteFields/Words/FieldCosetDecode.lean) whose expansions are inverse matrices. Any
+coordinate lift of the expanded basis satisfies the preceding power
+test identity at minimal depth. Establishing the integral action over
+the local ring remains a separate step.
 
 #### Exchanging the two sums of a residue vector array
 

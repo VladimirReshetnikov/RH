@@ -1,6 +1,6 @@
 # `AnalyticNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 557 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 559 modules. See newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -559,5 +559,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameLeading`](ModularArithmetic/MatrixTuples/PackedFrameLeading.lean) | Matrices over prime fields | For a completed frame, `completion_prefix` recovers the product with its prescribed first columns. Under the minimal depth condition, `representative_leading` identifies the test with the incidence bit multiplied by the indicator of depth zero. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedReduction`](ModularArithmetic/MatrixTuples/PackedReduction.lean) | Matrices over prime fields | Repack entries at a new modulus. Theorem `changeBase_section` gives a section via least residues, and `changeBase_mul` shows that reduction to a factor commutes with multiplication of rectangular matrices. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFramePowers`](ModularArithmetic/MatrixTuples/PackedFramePowers.lean) | Matrices over prime fields | At minimal depth δ, `powerBit_product` reduces divisibility by p^δ on all columns and p^(δ+1) on the first k blocks to a test modulo p, for any lifts of the input and basis. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCopiesHead`](ModularArithmetic/MatrixTuples/PackedCopiesHead.lean) | Matrices over prime fields | For the inclusion E of the first k complete blocks, `copies_headIn` proves Kₛ E = E Kₖ, where Kₐ denotes a direct sum of a copies of the same matrix. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameAdjustment`](ModularArithmetic/MatrixTuples/PackedFrameAdjustment.lean) | Matrices over prime fields | An invertible change on the right preserves the full zero test. Theorem `leadingBit_copies` preserves the leading test at every depth by applying the same change within each block of columns. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedHankelCommutant`](ModularArithmetic/MatrixTuples/PackedHankelCommutant.lean) | Matrices over prime fields | If `Aᵀ` is a companion and `B` commutes with `A`, `hankel_commutant` gives `KB = BᵀK` for a square Krylov matrix `K` of `A`. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSquareBlockActions`](ModularArithmetic/MatrixTuples/PackedSquareBlockActions.lean) | Matrices over prime fields | For blocks of positive size, `ext_squareBlocks` proves equality block by block. Theorems `squareBlock_transpose`, `squareBlock_copies_mul` and `squareBlock_mul_copies` compute the blocks of transposes and products with diagonal copies. |

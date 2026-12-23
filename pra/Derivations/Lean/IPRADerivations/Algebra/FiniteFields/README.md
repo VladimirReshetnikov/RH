@@ -77,6 +77,11 @@ vanishes at positive depth and gives the incidence bit at depth zero.
 [Coordinate lifts](Words/FieldCosetPowers.lean) give the same result
 for every positive modulus divisible by the prime.
 
+[Change input coordinates by the pairing](Words/FieldCosetAdjustment.lean)
+so that the completed basis commutes with the dual companion action.
+[Read one column from each block](Words/FieldRectangleDecode.lean)
+to [recover field matrices for the basis and inverse](Words/FieldCosetDecode.lean).
+
 For one response per field matrix, [read the incidence array](Words/FieldResponseGrid.lean),
 [sum its rows and columns](Words/FieldResponseRows.lean) and
 [transfer the total responses](Words/FieldResponseTransfer.lean).

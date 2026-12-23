@@ -68,6 +68,9 @@ Back to the [proof guide](README.md).
 | [`FieldRectangleRecovery`](Words/FieldRectangleRecovery.lean) | Read each field entry from the first column of its multiplication block by `fieldRectangle_read`. For a bounded input, `zero_of_fieldRectangle` reflects vanishing of the expansion. |
 | [`FieldCosetTest`](Words/FieldCosetTest.lean) | The completed basis gives the image incidence bit at depth zero and zero at positive minimal depth. Theorems `field_coset_test` and `field_transpose_coset_test` cover the input and its field transpose. |
 | [`FieldCosetPowers`](Words/FieldCosetPowers.lean) | For compatible lifts in prime coordinates, `field_coset_powers` reduces the two divisibility tests to the leading test. Theorems `field_power_test` and `field_transpose_power_test` use an explicit lift of the completed basis. |
+| [`FieldRectangleDecode`](Words/FieldRectangleDecode.lean) | Theorems `fieldDecode_rectangle` and `fieldRectangle_decode` give inverse maps between bounded field matrices and bounded prime-coordinate rectangles intertwining the dual companion actions. |
+| [`FieldCosetAdjustment`](Words/FieldCosetAdjustment.lean) | The adjusted basis LK and its inverse commute with the dual action. Theorem `adjusted_prefix` gives the first k blocks as X Kₖ, and `adjusted_leading` preserves the test for every input and depth. |
+| [`FieldCosetDecode`](Words/FieldCosetDecode.lean) | The decoded basis and inverse expand to inverse matrices by `coset_words_basis`. Theorem `coset_word_powers` reduces both power tests for any compatible coordinate lift of this basis to incidence at depth zero. |
 
 ## Orbits
 
