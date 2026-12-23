@@ -3277,6 +3277,12 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/PowerReduction`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/PowerReduction.lean) | Read the `φ(q) × q` matrix of companion powers in ascending exponent order. For positive `q`, `identity` gives the initial identity block. When `q ≥ 2`, `at_wrap` gives the negated cyclotomic tail at column `φ(q)`. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/PowerReductionInteger`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/PowerReductionInteger.lean) | For positive `q`, `tail` gives an integer reading of every nonleading coefficient. `difference` preserves integrality for the companion update `x − y z`. |
 | [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/PowerReductionIntegral`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/PowerReductionIntegral.lean) | For positive `q`, `power_integer` proves integrality of the companion coordinates at every exponent, and `matrix_integer` gives a signed integer reading for each cell in the rectangular reduction. |
+| [`Analysis/Polynomials/CompanionMatrices/RationalMonicActionDot`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicActionDot.lean) | In a monic quotient of degree `m`, `action_dot` writes multiplication entry `(i,j)` as a dot product of companion coordinates and the stored coefficients. `action_first` reads the coefficients in ascending degree order. |
+| [`Analysis/Polynomials/CompanionMatrices/RationalMonicActionResidue`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicActionResidue.lean) | For integral input rows, `weight_holds` reads the weights of a monic action in stored order and `first_holds` reads its first column in ascending degree order. `weight_reversed` identifies the two programs at complementary indices. |
+| [`Analysis/Polynomials/CompanionMatrices/RationalMonicResidueProduct`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicResidueProduct.lean) | Given an action with multiplier `X` on the power row and integral right input `H`, `product_of_power_action` evaluates the monic product remainder as `X` times the value of `H`. Reading column zero removes a separate integrality premise on the output. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ActionOrbit`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ActionOrbit.lean) | For `m = φ(D)`, `action_orbit_at_of_lt` reads the companion coordinates from reduction column `j + m − 1 − b` whenever it is below `D`. Under `2m ≤ D`, `action_orbit_at` covers all `i,j,b < m`. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ActionResidueColumn`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ActionResidueColumn.lean) | For `q,D ≥ 1`, `2φ(D) ≤ D` and integral input rows, `reads_action_column` represents each column of the cyclotomic multiplication matrix by a weighted sum of shifted reduction columns. |
+| [`Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicPowerAction`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicPowerAction.lean) | Assuming the reduction columns evaluate to the corresponding powers, `cyclotomic_power_action` gives the multiplier of the action for integral input. Under the same degree and coefficient bounds, `cyclotomic_product_value` makes evaluation multiplicative on remainders of two integral inputs. |
 | [`GRH/Completion/CyclotomicProgramCyclotomicLevel`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/CyclotomicProgramCyclotomicLevel.lean) | **Checked (conditional).** A program for the cyclotomic polynomials and the integer division cofactor. `CyclotomicProgramCofactor`: `cofactorProgram`, the quotient of `X^(k+1) − 1` by a monic `F` from the Horner division, with integer rows when `F` is integer (`program_integer`) and the coefficients of the Gaussian cofactor (`program_match`, through the uniqueness of the quotient, `CyclotomicProgramQuotientUniqueness.quotient_entry_unique`); `CyclotomicProgramDivisorLevel.selected_level_at_monic_divisor` is the final level with the cofactor hypotheses removed. `CyclotomicProgramTable`: `cyclotomicRow n`, defined by course-of-values recursion as the quotient digits of `X^n − 1` by the product of `Φ_d` over the proper divisors `d` of `n` (`CyclotomicProgramDivisorProduct`, `CyclotomicProgramMonicLists.cyclotomicStep`), with the recursion equation (`cyclotomic_list_succ`), integer monic rows (`cyclotomic_row_integer`) and a table readback (`table_entry`). `CyclotomicProgramCyclotomicLevel.selected_level_at_cyclotomic_program`: the final level at the discriminant term of `cyclotomicRow q₁`. **Open:** that the division is exact for every `n ≤ q₁`, from which both remaining hypotheses follow: `deg Φ_{q₁} = φ(q₁)` (with `SumPhi.sum_phi_at`) and `Φ_{q₁} ∣ X^{q₁} − 1`. Exactness needs coprimality of the `Φ_d` over `ℚ[X]` or roots of unity, neither of which the tree has. |
 | [`GRH/Completion/CyclotomicExactLevel`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/CyclotomicExactLevel.lean) | **Checked (conditional).** The degree of the cyclotomic program without exactness, and the level from exactness alone. `CyclotomicExactDegree.cyclotomic_degree_phi`: `deg Φ_N = φ(N)` for every `N ≥ 1`, with no hypothesis: degrees are list lengths, which add under the product whether or not the division is exact (bounded strong induction with `SumPhi.sum_phi_at`). `CyclotomicExactRemainder.zero_remainder_of_factor`: a pointwise factorization `X^(k+1) − 1 = W·C` with `W` monic gives a zero remainder. `CyclotomicExactQuotient`: the cofactor of an exact division has the expected leading digits. `CyclotomicExactDivides`: `exactAt k`, the division of `X^(k+1) − 1` by `P_(k+1) = ∏_{d ∣ k+1, d ≤ k} Φ_d` is exact, and `cyclotomicExact N`, exactness for every `k < N`; `cyclotomic_divides` derives `Φ_(k+1) ∣ X^(k+1) − 1` from `exactAt k`. `CyclotomicExactLevel.selected_level_at_exact_cyclotomic`: the final level at the discriminant term of `cyclotomicRow q₁` with `cyclotomicExact q₁` as the only hypothesis beyond the public guards; `exact_at_of_factor` reduces `exactAt k` to any cofactor of `P_(k+1)` in `X^(k+1) − 1`. **Open:** `cyclotomicExact q₁`; only `m = 1` is proved. |
 | [`GRH/Completion/CyclotomicBinomialValue`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/CyclotomicBinomialValue.lean) | Evaluate monomials and X^m−1 independently of the prime-level construction. |
@@ -10674,6 +10680,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/RationalArithmetic/Embeddings/GaussianNaturalDifference`](Lean/IPRADerivations/Analysis/RationalArithmetic/Embeddings/GaussianNaturalDifference.lean) | `natural_signed` represents the Gaussian natural point at `a` as the signed pair `(a,0)`. `signed_difference` gives the signed pair `(a,b)` for the difference of two such points. |
 | [`Analysis/RationalArithmetic/Embeddings/GaussianIntegralResidue`](Lean/IPRADerivations/Analysis/RationalArithmetic/Embeddings/GaussianIntegralResidue.lean) | `holds` relates an integral Gaussian code to a natural representative modulo `D`. For positive `D`, `read` represents `a − b` by `a + (D − 1)b`. The relation is preserved by recoding, sums, products and finite summation. |
 | [`Analysis/LinearAlgebra/Matrices/GaussianResidueDot`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianResidueDot.lean) | For a positive modulus, `holds_scalar_dot` transfers a Gaussian dot product to a natural sum of products of representatives. `holds_column_sum` allows the stored row and program index to differ. `holds_right_map_cell` gives the corresponding product entry and `holds_rem_eq` compares any two readings. |
+| [`Analysis/LinearAlgebra/Matrices/GaussianPowerAction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianPowerAction.lean) | When column `b` of `A` evaluates to `X W^b`, `apply_power_action` evaluates a column of `AB` as `X` times the value of the corresponding column of `B`. `reads_column_value` makes the evaluation independent of the chosen representatives. |
 | [`Analysis/RationalArithmetic/Embeddings/GaussianBoundedResidue`](Lean/IPRADerivations/Analysis/RationalArithmetic/Embeddings/GaussianBoundedResidue.lean) | Track an upper bound on the sum of the reduced positive and negative parts alongside the residue. `from_pair` starts the bound and `plus_rule`, `times_rule` and `sum_rule` propagate it. |
 | [`Analysis/RationalArithmetic/Embeddings/GaussianResidueRecovery`](Lean/IPRADerivations/Analysis/RationalArithmetic/Embeddings/GaussianResidueRecovery.lean) | For canonical integer codes, `recover` turns agreement modulo `D ≥ 2` into equality when the magnitude bound for the first plus the magnitude of the second is strictly below `D`. |
 | [`Analysis/RationalArithmetic/Embeddings/GaussianIntegerCell`](Lean/IPRADerivations/Analysis/RationalArithmetic/Embeddings/GaussianIntegerCell.lean) | Recognizes real integers among canonical Gaussian rationals and relates the test to reading a signed pair after normalization. |
@@ -13447,6 +13454,76 @@ are supplied in the reverse order `u_{k−1−b}`. This allows the
 stored polynomial rows and the ascending power coordinates to be read
 in their respective orders. Instantiating the lemma still requires the
 individual column identities.
+
+#### Evaluating a column of a rectangular matrix product
+
+Let `E` sum the entries of a column against successive powers of `W`.
+Take an `m × k` matrix `A` and a `k × N` matrix `B`. The
+[`powerAction` condition](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianPowerAction.lean) supplies readings modulo `q`
+for each column `b < k` of `A` with `E(A_b) = X W^b`.
+Given a reading of column `j < N` of `B` and `q ≥ 1`,
+`action_column_read` constructs one for column `j` of `AB`
+using the [sum of products](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianResidueDot.lean).
+
+For `F ≥ 1`, `apply_power_action` then gives `E((AB)_j) = X E(B_j)`
+when the output program returns the exact residues of the product
+entries. The input readings may use any representatives. The lemma
+`reads_column_value` shows why two readings of the same column
+give equal evaluations.
+
+#### Multiplication columns from shifted companion powers
+
+For `i,j < m`, [`action_dot`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicActionDot.lean) writes entry `(i,j)` of
+the monic multiplication matrix as a dot product. Its weights are
+the input coefficients in stored order, highest degree first.
+It uses row `slot m i = m − 1 − i` of the companion orbit starting
+at exponent `j`. The first column of the action therefore reads
+the coefficients in ascending degree order.
+
+For the cyclotomic polynomial of degree `m = φ(D)`, the
+[orbit entry](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ActionOrbit.lean) for coefficient `b < m` is entry
+`(i, j + slot m b)` of the [reduction table](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/PowerReduction.lean)
+provided the shifted exponent is below `D`. The bound `2m ≤ D`
+suffices for all `j,b < m`. One source of this bound is
+[`phi_add_phi_le`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Totient/PhiRange.lean) for even `D ≥ 2`. Evaluating the
+column by [`reduced_power`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassReductionPower.lean) still requires its
+prime power and separation hypotheses.
+
+#### Residue programs for the two coefficient orders
+
+The [input to the monic action](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicActionDot.lean) stores its
+highest coefficient first. [`row_residue_at`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicActionResidue.lean)
+reads the residue of the embedded scalar in row `b` of `G`.
+The program `rowCoefficient` instead gives the residue for degree
+`i` by reading row `m − 1 − i`. For `b < m`, `weight_reversed`
+recovers the stored value at `b` by taking `i = m − 1 − b`.
+
+Assuming `integerRows G m zero`, `row_holds` and `weight_holds`
+prove the [residue predicate](Lean/IPRADerivations/Analysis/RationalArithmetic/Embeddings/GaussianIntegralResidue.lean) for the input rows
+and action weights. The same assumption gives `first_holds` for
+the first column in ascending order. These readings require no
+lower bound on the modulus.
+
+#### Evaluating a product in a cyclotomic quotient
+
+For a monic polynomial of positive degree `m`, suppose the action
+of `G` on the power row has multiplier `X`. If `H` has integral rows,
+[`product_of_power_action`](Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicResidueProduct.lean) evaluates the remainder
+of `GH` as `X` times the value of `H`. It reads column zero of the
+[matrix product](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianPowerAction.lean) directly, so no separate proof of
+integrality of the remainder is needed.
+
+Take `D ≥ 1`, `m = φ(D)` and `2m ≤ D`. For integral `G` and `q ≥ 1`,
+[`reads_action_column`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/ActionResidueColumn.lean) represents column `j < m`
+of the cyclotomic action using reduction columns `j + m − 1 − b`
+weighted by the coefficients in stored order. Assume `q ≥ 2`, `F ≥ 1`,
+`R < q^F` and `readsPowers`, which says that each reduction column
+`t < D` evaluates to `W^t`. Then [`cyclotomic_power_action`](Lean/IPRADerivations/Analysis/Polynomials/SpecialPolynomials/Cyclotomic/CyclotomicPowerAction.lean)
+identifies `X` with the value of `G`. For integral `H` as well,
+`cyclotomic_product_value` gives the product of the two values.
+Supplying `readsPowers` remains a separate step. At a prime power
+[`reduced_power`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassReductionPower.lean) gives its individual equalities
+under the coprimality and separation hypotheses.
 
 #### Counting marked sites by orbit
 
