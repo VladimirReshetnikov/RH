@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,814 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,817 Lean modules** on 22 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## A lift criterion for ordinary RH at the cutoff
 
@@ -742,6 +742,22 @@ and [evaluate it in the tower](TerminalNullCouplingThetaFrameParameter.lean).
 The ramified series test stays in the weighted algebra. For an inert
 prime, [transport the inverse norm and twist](TerminalNullCouplingThetaTowerInertTest.lean)
 along a coefficient map taking the parameter to the tower parameter.
+
+## Inert twist in the translated extension
+
+[Supply the inert parameter test](TerminalNullCouplingThetaInertFrameParameter.lean)
+from an integral twist in degree `2D` at precision `2d`. The test uses
+an odd prime, positive degree, an even field degree, a unit scalar
+and a quadratic without roots in the prime field.
+
+## A single Fourier coefficient test
+
+[Compare the cleared coefficient](TerminalNullCouplingThetaTowerFrameAgreement.lean)
+with the lifted product at precision `2d`. For the
+[selected stage](TerminalNullCofinalFrameAgreement.lean) the trace
+degree is positive, so this test gives both integrality and the top
+coefficient identity. The curve test and the exact rational identity
+for the corrected entry remain inputs.
 
 ## Column counts and directed fees
 

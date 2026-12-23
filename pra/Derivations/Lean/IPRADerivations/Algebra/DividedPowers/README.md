@@ -880,6 +880,11 @@ multiplicities agree. At positive multiplicity an integral prefactor
 and a scaled rational reading of that product give each supported
 coefficient through degree `d`.
 
+[TranslatedCurveTwist](TranslatedCurveTwist.lean) uses the quadratic
+field to choose the speed and inverse norm. Given the integral twist
+in the translated extension it recovers the twist for the packed
+curve constants.
+
 [TranslatedCurveUnits](TranslatedCurveUnits.lean) proves that the corrected
 curve and the two exponential factors have unit constant coefficient.
 [TranslatedSplitSlope](TranslatedSplitSlope.lean) and
