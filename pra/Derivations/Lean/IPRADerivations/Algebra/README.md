@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **2,208 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
+This directory contains **2,212 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
 
 ## Main themes
 
@@ -210,6 +210,21 @@ and its inverse reduce to the corresponding residue matrices.
 and [read a block or digit of the signed matrix product](FiniteFields/Words/UnitPowerReading.lean)
 in the same quotient.
 
+[Factor sums over equal blocks](FiniteSeries/TwistedBlocks.lean)
+when each block is a geometric multiple of the first. Periodic weights on
+powers of `W` give a vanishing sum when `W^(w m) = 1` and the block
+ratio `W^w` is separated from one.
+
+[Raise a root to a coprime exponent](FiniteSeries/CoprimePowers.lean)
+while preserving separation, or use a factorization of its period to
+supply a separated block ratio.
+
+[Exchange a scalar sum with a sum of powers](FiniteSeries/ScalarPowerExchange.lean)
+to evaluate weighted row sums by columns.
+
+[Evaluate a weighted sum supported at one index](FiniteSeries/ScalarPowerDelta.lean)
+directly as a scalar multiple of the corresponding power.
+
 [Interchange row and column sums of residue vectors](FiniteAlgebra/ResidueVectorFubini.lean)
 at any positive modulus.
 
@@ -220,4 +235,4 @@ to [transfer a table of responses](FiniteFields/Words/FieldResponseTransfer.lean
 
 ## Catalog
 
-- [`MODULES.md`](MODULES.md) — 266-module catalog linking each Lean file to its source packet and proved theorems.
+- [`MODULES.md`](MODULES.md) — 270-module catalog linking each Lean file to its source packet and proved theorems.

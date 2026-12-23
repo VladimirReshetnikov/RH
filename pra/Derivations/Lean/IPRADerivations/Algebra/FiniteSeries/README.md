@@ -2079,6 +2079,26 @@ signed basis of size `2φ(D)` in degree `ord_D(−p)` under the dyadic
 and inert hypotheses. At any positive precision it gives both the
 matrix and its inverse, together with their reductions modulo `p`.
 
+[TwistedBlocks](TwistedBlocks.lean) factors a sum over `m` blocks of
+width `w` into the geometric sum of the block ratio and the first block
+sum. For periodic scalar weights on powers of `W`, the ratio is `W^w`.
+Use `fold_periodic_powers_zero` with `W^(w m) = 1` and a witness of
+`separatedFromOne` for `W^w`.
+
+[CoprimePowers](CoprimePowers.lean) preserves `separatedPowers` of
+period `D ≥ 1` when the exponent is coprime to `D`. For `D = m w`,
+`m ≥ 2` and `w ≥ 1`, use `separated_root_of_factor` to show that
+`A^w` has period `m` and is separated from one.
+
+[ScalarPowerExchange](ScalarPowerExchange.lean) turns the weighted
+sum of the row totals into a sum of columns, each weighted by `W^i`
+at row `i`. The two programs for a cell need agree only within the
+specified rectangle.
+
+[ScalarPowerDelta](ScalarPowerDelta.lean) evaluates the sum of
+`c(i) W^i` for `i < m` when `c(i) = a [i = j]` and `j < m`. It also
+handles the zero function, including the empty sum.
+
 [TowerCopiedFourier](TowerCopiedFourier.lean): block-copied route tables (`copiedRouteMap`, `copiedRouteTable`, `copied_route_map_spec`, `copied_site_map`, `copied_routes`), block-copied Fourier tower resolution across general `TowerFourierContract` and monic word-encoded cyclotomic extensions (`tower_copied_fourier_resolution`, `tower_copied_cyclotomic_fourier_resolution`, `monic_word_seq_copied_cyclotomic_resolution`, `four_site_copied_fourier_resolution_p3_H5`), weighted and scalar source lifts (`tower_copied_weighted_source_lift`, `tower_copied_weighted_source_lift_scalar`, `tower_copied_cyclotomic_weighted_source_lift`, `tower_copied_cyclotomic_weighted_source_lift_scalar`), and normalized word reads preserving unit-adjusted and retracted carriers (`tower_copied_normalized_read_target`, `tower_copied_normalized_read_of_retract`, `tower_copied_unit_adjust_normalized_read`).
 
 [FourierRankObstruction](FourierRankObstruction.lean): single-form outer-product pairings and 2×2 minor vanishing in `𝒜̄` and modulo `p` (`singleFormMatrix`, `singleFormPairing`, `single_form_frobenius_gram`, `single_form_first_block_entry`, `rank_one_outer_minor_eq`, `rank_one_outer_minor_zero`, `rank_one_scalar_minor_mod_p`), `ℤ/p`-linear functionals and constant-term coordinate projection (`linearFunctionalModP`, `coordFuncBody`, `coord_functional_linear`, `coord_zero_on_unit`), rank-1 impossibility theorems for `frobenius_pairing_not_rank_one`, `functional_pairing_not_rank_one`, `fourier_row_not_single_form`, `hom_rank_one_not_unit_zero`, `fourier_row_not_hom_single_form`, `fourier_row_functional_not_rank_one`, and `fourier_row_coord0_not_rank_one`, together with unconditional 4-site `p = 3, H = 5` rank-1 obstructions (`four_site_not_single_form_p3_H5`, `four_site_not_hom_single_form_p3_H5`, `four_site_coord0_not_rank_one_p3_H5`, `four_site_row_not_rank_one_p3_H5`).

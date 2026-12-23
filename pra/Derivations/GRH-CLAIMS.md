@@ -3591,6 +3591,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Algebra/FiniteSeries/MonicPacketRoots`](Lean/IPRADerivations/Algebra/FiniteSeries/MonicPacketRoots.lean) | Theorem `pack_field_agreement` converts reduction of a coordinate vector to digitwise agreement with the field word. Theorems `pack_monic_period`, `pack_monic_power_rem`, `pack_monic_inverse` and `pack_monic_square` transfer root equations at full precision. |
 | [`Algebra/FiniteSeries/StandardOppositeWords`](Lean/IPRADerivations/Algebra/FiniteSeries/StandardOppositeWords.lean) | In degree ord_D(−p), `opposite_root_word` packs the lifted D-th root. Under the extra rootlessness hypothesis, `opposite_square_word` packs the square root of −δ and its inverse. Each root agrees digitwise modulo p with its prescribed field value. |
 | [`Algebra/FiniteSeries/StandardOppositeBasis`](Lean/IPRADerivations/Algebra/FiniteSeries/StandardOppositeBasis.lean) | With the dyadic and inert hypotheses, `opposite_basis` computes an invertible signed matrix modulo p^k of size 2φ(D) for every k ≥ 1 and any representative cost. The matrix and its inverse reduce to the prescribed pair modulo p. |
+| [`Algebra/FiniteSeries/TwistedBlocks`](Lean/IPRADerivations/Algebra/FiniteSeries/TwistedBlocks.lean) | If block `b` is the initial block scaled by `A^b`, `fold_twisted_blocks` factors the whole sum. For periodic weights, `fold_periodic_powers_zero` proves cancellation when `W^(w m) = 1` and `W^w` is separated from one. |
+| [`Algebra/FiniteSeries/CoprimePowers`](Lean/IPRADerivations/Algebra/FiniteSeries/CoprimePowers.lean) | For `D ≥ 1`, `separated_powers_of_coprime` preserves separated powers under `A ↦ A^u` when `gcd(u,D) = 1`. If `D = m w` with `m ≥ 2` and `w ≥ 1`, `separated_root_of_factor` makes `A^w` a separated `m`th root. |
+| [`Algebra/FiniteSeries/ScalarPowerExchange`](Lean/IPRADerivations/Algebra/FiniteSeries/ScalarPowerExchange.lean) | If `c(i)` is the sum of row `i`, `scalar_power_exchange` rewrites the sum of `c(i) W^i` as the sum of the columns weighted by those same powers. The two cell programs need agree only on the rectangle. |
+| [`Algebra/FiniteSeries/ScalarPowerDelta`](Lean/IPRADerivations/Algebra/FiniteSeries/ScalarPowerDelta.lean) | Evaluate a weighted sum on a single slot. If `c(i) = a [i = j]` for `i < m` and `j < m`, `scalar_power_delta` gives `a W^j`. The identically zero case is `scalar_power_sum_zero`. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImages`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImages.lean) | For split frames of equal width, `test_symm` recovers the reverse containment of images from a single projection test. For intertwiners, `coordinate_frame` gives a change of basis commuting with the source action. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImageClasses`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImageClasses.lean) | `count_mul` factors the number of intertwining frames as the number of source automorphisms times the number of distinct images. The two enumerations of each fiber are inverse. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImageIndex`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrameImageIndex.lean) | `representative_spec` returns a frame at each image index. For any two frames in the family, `index_eq_iff` identifies equality of indices with vanishing of the projection test. |
@@ -10126,6 +10130,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/PrimePowerTerms`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/PrimePowerTerms.lean) | For prime `p ≤ q`, `term_delta` leaves just the positive term at divisor one and the negative term at divisor `p` in the convolution for `p^(e + 1)`. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/PrimePowerValue`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/PrimePowerValue.lean) | For prime `p ≤ q`, `convolution_prime` evaluates `total (p^(e + 1)) q k` as the difference of the divisibility weights at `p^(e + 1)` and `p^e`. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ConvolutionPrefix`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ConvolutionPrefix.lean) | Start the convolution at one with `total_one`. `append_power` appends a maximal prime power and `coprime_prefix` gives coprimality with the preceding product. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ShiftedDivisor`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ShiftedDivisor.lean) | At a divisor `a` of positive `D`, `divisor_residue` selects the indices `i ≡ j mod (D/a)` in either sign of the shifted sum. At `a = 1`, `divisor_one` gives just the positive weight `D` at `i = j` when both indices are below `D`. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/DivisorCancellation`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/DivisorCancellation.lean) | For separated powers of period `D ≥ 1`, `off_unit_sum` shows that each divisor index other than one contributes zero to either sum weighted by `W^i`. For `a > 1` dividing `D`, the weights repeat with block width `D/a`. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/PrimitivePower`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/PrimitivePower.lean) | For `j < D` and separated powers of period `D`, `primitive_power_ramanujan` evaluates the shifted Ramanujan sums weighted by `W^i`. The positive part gives `D W^j` and the negative part gives zero. |
 | [`GRH/Completion/SpreadNeighborTraceClassUnitTrace`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassUnitTrace.lean) | Recover each power-basis metric entry from the sampled primitive residues. |
 | [`GRH/Completion/SpreadNeighborTraceClassUnitPair`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassUnitPair.lean) | Compare a sampled conjugate product with the phase at the difference of the two powers. |
 | [`GRH/Completion/SpreadNeighborTraceClassUnitGram`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassUnitGram.lean) | Compare the full sampled primitive embedding Gram with the rational trace metric. |
@@ -13202,6 +13209,53 @@ The [degree calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completio
 [trace product](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassUnitSieve.lean) specialize these arithmetic facts to the
 cyclotomic tensor. The arithmetic modules retain their original
 `SpreadNeighborCyclotomic` namespace for existing proofs.
+
+#### Geometric cancellation across equal blocks
+
+For positive `q` and `F`, [`fold_twisted_blocks`](Lean/IPRADerivations/Algebra/FiniteSeries/TwistedBlocks.lean) turns
+`f(w b + i) = A^b f(i)` for `b < m` and `i < w` into the factorization
+`Σ_{j < w m} f(j) = (Σ_{b < m} A^b) (Σ_{i < w} f(i))`. The width and
+block count may be zero.
+
+In the modular coefficient algebra with `q ≥ 2` and `R < q^F`, periodic
+weights `c(w b + i) = c(i)` give this pattern for `c(j) W^j` with
+`A = W^w`. If `W^(w m) = 1` and `W^w` is separated from one,
+`fold_periodic_powers_zero` makes the sum vanish. The period and
+separation proofs are inputs.
+
+#### Changing the exponent of a separated root
+
+Suppose `A^D = 1` and every `A^i` for `0 < i < D` is separated from one.
+In the coefficient algebra with `p ≥ 2`, `F ≥ 1` and `R < p^F`,
+[raising to a coprime exponent](Lean/IPRADerivations/Algebra/FiniteSeries/CoprimePowers.lean) preserves both
+properties for `D ≥ 1`. For a factorization `D = m w` with `m ≥ 2`
+and `w ≥ 1`, `A^w` has period `m` and is separated from one. This
+supplies the separation needed for geometric cancellation.
+
+#### Exchanging scalar rows with coefficient columns
+
+For positive `q`, [`scalar_power_exchange`](Lean/IPRADerivations/Algebra/FiniteSeries/ScalarPowerExchange.lean) in the
+modular coefficient algebra rewrites
+`Σ_{i < m} c(i) W^i = Σ_{j < k} Σ_{i < m} g(i,j) W^i`.
+The inputs give `c(i)` as the natural sum of row `i` and identify
+the row and column programs for `i < m` and `j < k`. This calculation
+requires no period or separation hypothesis on `W`.
+
+#### Primitive powers and the shifted Ramanujan sum
+
+Take `D ≥ 1` and `j < D`. In the modular coefficient algebra with
+`q ≥ 2`, `F ≥ 1` and `R < q^F`, suppose `W^D = 1` and `W^i` is
+separated from one for `0 < i < D`. Then
+[`primitive_power_ramanujan`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/PrimitivePower.lean) evaluates
+`Σ_{i < D} W^i C_D((j − i) mod D)` as `D W^j`. In fact the
+positive and negative parts of the weighted sum equal `D W^j` and
+zero separately. No inverse of `D` is needed.
+
+For `a` dividing `D` the [divisor contribution](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ShiftedDivisor.lean) depends
+on `i` modulo `D/a`. When `a > 1` the repeated blocks
+[cancel](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/DivisorCancellation.lean). For `a = 1` the positive part is
+supported at `j`, where the [single-slot formula](Lean/IPRADerivations/Algebra/FiniteSeries/ScalarPowerDelta.lean) reads
+off the term `D W^j`.
 
 #### Counting marked sites by orbit
 
