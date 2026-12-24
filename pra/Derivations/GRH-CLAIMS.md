@@ -4178,6 +4178,14 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/Inequalities/NonnegativeArithmetic/QuadraticSelection`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/QuadraticSelection.lean) | Write p = bᵢ+2 and q = gᵢ+2. If each base occurs at most d times and omitted factors satisfy q ≥ p, strengthened to q ≥ p² for bᵢ ≥ B, `full_le` bounds the full weight by (B+2)^d times the selected weight. |
 | [`Foundations/GeneratedModels/PrefixWeightExtension`](Lean/IPRADerivations/Foundations/GeneratedModels/PrefixWeightExtension.lean) | The test `restrictTo` retains exactly the selected rows below N. For N ≤ J, `weight_restrict` proves that applying this test to all J rows gives the same ratio as the original selection on the first N. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SieveDegreeOne`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SieveDegreeOne.lean) | Under the size and prefix hypotheses of `productTable.growth`, assume N ≤ J, at most d rows per base and q ≥ p on every omitted row, with q ≥ p² for p ≥ B+2. Theorem `productTable.degree_one_growth` gives (k+2)D(N) ≤ 2C(B+2)^d W(N) for the selected prefix. |
+| [`Foundations/HistogramProductEquality`](Lean/IPRADerivations/Foundations/HistogramProductEquality.lean) | For a bounded map with fiber counts cᵢ, `product_ratio_eq_of_counts` multiplies the identities Aᵢ^cᵢ Bᵢ^d = Bᵢ^cᵢ Aᵢ^d. Only rows with Aᵢ ≠ Bᵢ need count d. The resulting equality of products also permits zeros. |
+| [`Foundations/GeneratedModels/HistogramProductIdentity`](Lean/IPRADerivations/Foundations/GeneratedModels/HistogramProductIdentity.lean) | At a model point, `mapped_product_eq` identifies a product from the values at named terms. Given a bounded map, matching numerator and denominator rows and the power identity at each base row, `mapped_ratio_eq` proves the cleared product identity for arbitrary internal lengths. |
+| [`Foundations/GeneratedModels/RepeatedSelection`](Lean/IPRADerivations/Foundations/GeneratedModels/RepeatedSelection.lean) | Map every source row to a selected target of the same size. If each selected target has n preimages, `repeats.identity` equates the full source ratio with the n-th power of the selected target ratio after clearing denominators. |
+| [`Foundations/GeneratedModels/RepeatedSelectionBounds`](Lean/IPRADerivations/Foundations/GeneratedModels/RepeatedSelectionBounds.lean) | Theorems `repeats.lower` and `repeats.upper` transfer estimates for the full source ratio to the n-th power of the selected ratio. Only the positive source denominator is cancelled. Coefficients and multiplicity may be zero. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SingleLabelSieve`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SingleLabelSieve.lean) | With one label, `ordinaryPrefix.single` proves the discrepancy bound automatically. Theorem `productTable.single` retains the multiplication table and selects every row. With the sieve cutoff, prime, size, multiplicity and ordering hypotheses, `productTable.single_bound` bounds the full prefix ratio by coefficient(d,1,Z)·L. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SplitPrimeEstimates`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SplitPrimeEstimates.lean) | Assume n lifts of equal norm per selected row and the required multiplication and size data. For selected weight W and denominator D, `productTable.split_lower` gives L·D^n ≤ 4C(B+2)^d W^n under the dyadic and omission bounds. With the rank-one sieve hypotheses, `productTable.split_upper` gives W^n ≤ coefficient(d,1,Z)·L·D^n. |
+| [`Foundations/GeneratedModels/HistogramFiberEnumeration`](Lean/IPRADerivations/Foundations/GeneratedModels/HistogramFiberEnumeration.lean) | At a model point, `count_of_enumeration` computes the count of a single fiber from a bounded injective enumeration whose image consists exactly of the source indices in that fiber. |
+| [`Foundations/GeneratedModels/SelectionLifts`](Lean/IPRADerivations/Foundations/GeneratedModels/SelectionLifts.lean) | Theorem `repeats.of_lifts` constructs the repeated selection from a size-preserving map into selected rows and a complete injective enumeration of n lifts for each selected target. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -18679,6 +18687,71 @@ every omitted row, `productTable.degree_one_growth` gives
 factors before N and `D(N)` is the denominator of that prefix.
 The application must still supply the multiplication table and
 verify the comparison for all omissions, including the tail.
+
+#### Counting lifts over selected rows
+
+[Group the lifted product by its base indices](Lean/IPRADerivations/Foundations/HistogramProductEquality.lean).
+If a base row has numerator A, denominator B and count c, the
+required identity is `A^c B^d = B^c A^d`. It holds when `c = d`
+or `A = B`. Multiplication gives the corresponding identity for
+the full products without dividing by any factor.
+
+At a model point, [check these equalities on named terms](Lean/IPRADerivations/Foundations/GeneratedModels/HistogramProductIdentity.lean).
+The map must land in the base list. Each lifted numerator and
+denominator must equal the corresponding value at its image,
+and each base row must satisfy the count identity. The two
+lists can have independent parameters and nonstandard lengths.
+
+Now [map every lift to a selected row of the same size](Lean/IPRADerivations/Foundations/GeneratedModels/RepeatedSelection.lean).
+If every selected row has exactly n lifts, the ratio on all
+lifts equals the n-th power of the selected ratio. On
+unselected rows the numerator and denominator coincide, so
+their counts need no separate proof. The lifts may occur in
+any order.
+
+[Transfer lower and upper bounds](Lean/IPRADerivations/Foundations/GeneratedModels/RepeatedSelectionBounds.lean) from the product
+over lifts to the n-th power of the selected ratio. Only
+the positive denominator of the source product needs to
+be cancelled. The multiplicity and the coefficients need
+no strict lower bound.
+
+[Use one label for the upper sieve](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SingleLabelSieve.lean).
+The two columns being compared are both column zero, so
+their ordinary prefix sums agree. The original multiplication
+table gives a table with one label and all rows selected. At
+the cutoff for rank one, the prime, size, multiplicity and
+ordering hypotheses then give `W(N) ≤ coefficient(d,1,Z)·L·D(N)`.
+
+For [the two estimates on completely split primes](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SplitPrimeEstimates.lean), let
+`W` be the selected weight and `D` its denominator. Each
+estimate requires a map from all good degree-one rows to
+selected rows of the same norm with exactly n lifts per
+selected row. The two estimates can use different multiplication
+tables.
+
+* The lower estimate assumes positive sizes, at least `2^k`
+  occupied positions with `uᵢ ≤ C(i+1)` on that prefix,
+  bounded base multiplicity d and the preceding comparisons
+  on the omitted tail. With `L ≤ 2(k+2)` it gives
+  `L·D^n ≤ 4C(B+2)^d W^n`.
+* The upper estimate uses the rank-one sieve at its prescribed
+  cutoff, including the prime, size, multiplicity and ordering
+  conditions. It gives `W^n ≤ coefficient(d,1,Z)·L·D^n`.
+
+The application still has to construct the arithmetic tables
+and verify the norm and counting hypotheses.
+
+[Compute a fiber count from an enumeration](Lean/IPRADerivations/Foundations/GeneratedModels/HistogramFiberEnumeration.lean).
+For a given target, list n distinct source indices in range.
+Each listed index must map to the target and every source
+index mapping to it must occur in the list. These conditions
+at named terms imply that the target has count n.
+
+With a size-preserving map into selected rows,
+[enumerate the lifts of each selected target](Lean/IPRADerivations/Foundations/GeneratedModels/SelectionLifts.lean). Theorem
+`repeats.of_lifts` verifies the multiplicity hypothesis used
+by both split-prime estimates. Each selected target can have its
+own enumeration program and parameter, all with the same length n.
 
 #### A prime product for the selected progression
 
