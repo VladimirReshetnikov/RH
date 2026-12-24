@@ -305,10 +305,49 @@ counts the same entries by columns, where the individual bounds apply.
   $4d^2+2d$ changes. Combine the $T$ trials with the balance test
   of the original input to get the displayed bound.
 
+## Counting nonzero orbits
+
+The [orbit test](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitCutoff.lean)
+accepts a selected column $x$ exactly when $0<h(x)\le t$. The extra
+[norm comparisons](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSelectedCutoff.lean)
+add at most $4d$ changes per line. Write $V=4d^2+(4d^2+2d)T+4d$.
+
+Let $S(t)$ be the [count](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitRadius.lean)
+of accepted words in the centered box of radius $C(t+1)$. With the
+field hypotheses and the balance constant above, the
+[index theorems](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitIndex.lean)
+give one word for each nonzero unit orbit below the cutoff, including
+equality at $t$. The direction from a generator to a word supplies a
+unit and its inverse. The reverse direction proves uniqueness of the
+index for all associates.
+
+For any $t\le R^d$ one can [evaluate the same count](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitCount.lean)
+in a box of radius $H\ge CR$. The reindexing is internal to arithmetic.
+The [bijection theorem](Lean/IPRADerivations/Foundations/GeneratedModels/SupportBijection.lean)
+applies [finite double counting](Lean/IPRADerivations/Combinatorics/FiniteBijection.lean)
+to the graph of the forward map on accepted words. Counting by rows
+gives the source count and counting by columns gives the target count.
+No map properties are needed on rejected words.
+
+The [scaling theorem](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitScaling.lean)
+is a closed iPRA derivation. For $q\ge1$ and $t\le R^d$ it gives
+
+$$
+  |S(q^d t)-q^d S(t)| \le q^d d (2CR+1)^{d-1} V .
+$$
+
+Indeed the [grid estimate](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitDilationCounts.lean)
+uses a box of side $q(2CR+1)$ translated by the column with entries
+$-qCR$. In each coordinate the last $q-1$ positions lie outside
+the centered box of radius $qCR$. The
+[widening theorem](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalWidenedCount.lean)
+shows that they add no accepted words. The scaling estimate itself
+needs only the algebra and integrality hypotheses and $d\ge1$.
+
 ## Lean work remaining
 
-1. Combine selection with the nonzero condition and norm cutoff.
-   Prove box support and lift the line estimate to the corresponding
-   grid, coset and dilation counts.
-2. Identify the resulting sums with the required ideal counts and
-   derive the prime estimates needed for RH.
+1. Relate unit orbits to principal ideals and account for the other
+   ideal classes, including the norm normalization of each count.
+2. Combine the class counts and the
+   [coset estimate](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitCosetCounts.lean)
+   with the prime estimates required for ordinary RH.

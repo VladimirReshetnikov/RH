@@ -4455,6 +4455,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalWidenedCount`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalWidenedCount.lean) | For positive dimension, t ≤ R^d and H ≥ C·R, `widened_count` derives in iPRA that widening the side from 2H + 1 to any A ≥ 2H + 1 preserves the count of accepted words when the center is unchanged. |
 | [`Analysis/LinearAlgebra/Local/RationalCenterDilation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCenterDilation.lean) | For q ≥ 1, `radix_dilation` gives 2qH + 1 ≤ (2H + 1)q. Theorem `center_dilation` identifies the scaled center with that of the box of radius qH, entry by entry. |
 | [`Analysis/LinearAlgebra/Local/RationalOrbitRecenter`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitRecenter.lean) | In positive dimension, `recenter_accepted` maps any accepted word of radius H into the centered box of radius J when t ≤ R^d and J ≥ C·R. The new word is accepted and recentering it back recovers the input. |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitChange`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitChange.lean) | The closed iPRA derivation `change_radius` equates the counts at radii H and J for the same cutoff t when t ≤ R^d, C·R ≤ H, t ≤ S^d and C·S ≤ J. The two radius bounds are independent. |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitRadius`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitRadius.lean) | The count `orbitCount` uses radius C(t + 1). For d ≥ 1, `cutoff_self` gives t ≤ (t + 1)^d. Theorems `cutoff_scaled` and `scaled_radius` transport a bound t ≤ R^d to the cutoff q^d·t and radius q·(C·R). |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitCount`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitCount.lean) | For t ≤ R^d and H ≥ C·R, `orbit_count` derives the equality of the canonical count and the word count at radius H in iPRA. Theorem `orbit_count_at` gives the corresponding equality at a model point. |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitLarger`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitLarger.lean) | For q ≥ 1, t ≤ R^d and C·R ≤ qH, `larger_count` identifies the canonical count with the count on the grid of side q(2H + 1) translated by −qH in every coordinate. |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitScaling`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitScaling.lean) | For d,q ≥ 1 and t ≤ R^d, `orbit_scale` bounds the absolute difference between orbitCount(q^d·t) and q^d·orbitCount(t) by q^d·d·(2C·R + 1)^(d−1)·orbitCost(d,D,C) in iPRA. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -20681,6 +20686,40 @@ For `d ≥ 1`, `t ≤ R^d` and `J ≥ C·R`, decode an
 accepted word of radius `H` and index the same column
 at radius `J`. That word is accepted, and encoding
 back at radius `H` gives the original word.
+
+#### A count independent of the choice of box
+
+[Change the radius at a fixed cutoff](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitChange.lean).
+For positive dimension in a rational algebra with
+integral basis matrices and identity, certify the two
+radii separately by `t ≤ R^d, C·R ≤ H` and
+`t ≤ S^d, C·S ≤ J`. Recentering in both directions
+gives equal counts by a bijection of accepted words.
+
+[Choose a canonical radius for the count](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitRadius.lean).
+Define `orbitCount` at radius `C(t + 1)`, which
+suffices in every positive dimension. More generally
+`t ≤ R^d` gives `q^d·t ≤ (qR)^d`, so the scaled
+cutoff fits at radius `q·(C·R)`.
+
+[Evaluate the canonical count in any sufficient box](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitCount.lean).
+Given `t ≤ R^d`, choose any radius `H ≥ C·R`.
+The word count at that radius equals `orbitCount`.
+This allows estimates to use the shorter side
+`2C·R + 1` when `R` is smaller than `t + 1`.
+
+[Evaluate the count in the dilated grid](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitLarger.lean).
+For `q ≥ 1`, the side `q(2H + 1)` has `q − 1`
+extra positions beyond the centered box of radius
+`qH` on each axis. When `t ≤ R^d` and `C·R ≤ qH`,
+these positions add no accepted columns.
+
+[Scale the canonical count in iPRA](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitScaling.lean).
+Write `S(t)` for `orbitCount` at cutoff `t`.
+For `q ≥ 1` and `t ≤ R^d`, use side `2C·R + 1`
+and its `q`-fold dilation. The absolute difference
+between `S(q^d·t)` and `q^d·S(t)` is at most
+`q^d · d · (2C·R + 1)^(d−1) · orbitCost(d,D,C)`.
 
 #### A prime product for the selected progression
 

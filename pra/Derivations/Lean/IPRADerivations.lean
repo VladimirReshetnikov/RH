@@ -25793,6 +25793,11 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalOrbitMaps
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalWidenedCount
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalCenterDilation
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalOrbitRecenter
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalOrbitChange
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalOrbitRadius
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalOrbitCount
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalOrbitLarger
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalOrbitScaling
 import IPRADerivations.Foundations.BoundedSections
 import IPRADerivations.Algebra.FiniteSeries.TowerPowerBasisMatrix
 import IPRADerivations.Combinatorics.TwoFlagMatching
