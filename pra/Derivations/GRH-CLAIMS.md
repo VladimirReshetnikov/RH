@@ -4806,6 +4806,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalStabilizerMinimum`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStabilizerMinimum.lean) | Under `orderData`, `stabilizer_minimum` proves the chosen class address is active. Theorem `stabilizer_minimal` bounds the index of its stabilizer by that of every active representative at the common denominator. |
 | [`Analysis/LinearAlgebra/Local/RationalLatticeMinimalIndex`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLatticeMinimalIndex.lean) | Given full integral lattices B ⊆ A of positive dimension with the index of B at most that of A, `minimal_index_mem` proves that every integral member of A belongs to B. |
 | [`Analysis/LinearAlgebra/Local/RationalStabilizerRigidity`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStabilizerRigidity.lean) | If the stabilizer of an active representative contains the minimizing lattice G at the common denominator C, `stabilizer_rigid` puts every integral multiplier there back in G. For positive m, `stabilizer_lift` factors any multiplier at Cm as mY with integral Y in G. |
+| [`Analysis/LinearAlgebra/Local/RationalOverorderTable`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOverorderTable.lean) | For j < d, `overTable_at` decodes entry j of the proposed multiplication table in basis G/C. The program applies the factor matrix algorithm to the products of generator j with the columns of G, using CG as the target basis. |
+| [`Analysis/LinearAlgebra/Local/RationalStabilizerClosure`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStabilizerClosure.lean) | For a full ideal A and positive C, `stabilizer_contains` puts C times the order in the computed lattice G. Each generator of G sends A into CA. When Ce belongs to A, `stabilizer_closure` places every pairwise product of generators of G in CG. |
+| [`Analysis/LinearAlgebra/Local/RationalOverorderAction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOverorderAction.lean) | For a full integral basis G, positive C and `overClosed`, `over_action` proves the computed matrix M for generator j is integral and (CG)M gives the products of generator j with all columns of G. Theorem `over_integral` gives integrality of the whole table. |
+| [`Analysis/LinearAlgebra/Local/RationalBasisBound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBasisBound.lean) | Theorem `basis_bound` computes a common bound on entries of the first d matrices in a family by summing the heights of their first d columns over d rows. It requires no shape or integrality assumptions on the code. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -23570,6 +23574,35 @@ chosen one. Minimality of the index forces
 the reverse inclusion. A multiplier there
 at denominator Cm descends to m times a
 member of the chosen lattice.
+
+#### Computing the multiplication table of an overorder
+
+[Encode multiplication in the scaled basis](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOverorderTable.lean).
+For each column of G, form its products with
+all columns of G. The proposed table for
+G/C records the coordinate matrices computed
+relative to CG. Its decoding law holds for
+arbitrary input matrices.
+
+[Prove closure of the scaled basis](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStabilizerClosure.lean).
+The stabilizer lattice G contains C times
+the order. When Ce lies in A, each generator
+of G belongs to A. Multiplying two generators
+and dividing by C gives another member of G.
+Thus G/C is closed under multiplication.
+
+[Verify the multiplication matrices](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOverorderAction.lean).
+Under the product condition, each generator
+gives an integral coordinate matrix M.
+Multiplying M on the left by CG recovers all
+products with that generator. This verifies
+integrality throughout the computed table.
+
+[Compute a common entry bound](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBasisBound.lean).
+Sum the column heights within each matrix
+and then over the family. Each entry lies
+within this total. The computation works
+for arbitrary input codes.
 
 #### A prime product for the selected progression
 
