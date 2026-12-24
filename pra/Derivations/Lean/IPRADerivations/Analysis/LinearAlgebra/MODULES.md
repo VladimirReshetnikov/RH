@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 675 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 676 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -415,6 +415,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Local/RationalPaddedSize`](Local/RationalPaddedSize.lean) | Ideal class rows | Theorems `padded_active` and `padded_tail` identify `paddedSize` with the original size at valid indices and the cutoff v elsewhere. Theorems `padded_le` and `padded_mono` give the global upper bound v and monotonicity. |
 | [`Analysis/LinearAlgebra/Local/RationalPaddedBound`](Local/RationalPaddedBound.lean) | Ideal class rows | For C at least `tableFactor`, `padded_length` bounds the full count by C·v. For every index r below C·v, `padded_bounds` gives a positive padded size s with r < C·s, including unused positions. |
 | [`Analysis/LinearAlgebra/Local/RationalTableSizes`](Local/RationalTableSizes.lean) | Ideal class rows | Theorem `tableSizes_at` evaluates the binary size program. Theorem `tableSizes_sorted` verifies `BinaryDamping.sorted` on every prefix. With order data and C at least the table factor, `tableSizes_bounds` gives positivity and the strict index bound below C·v in each generated model. |
+| [`Analysis/LinearAlgebra/Local/RationalDenseTablePrefix`](Local/RationalDenseTablePrefix.lean) | Ideal class rows | Assume that each positive y gives at least y rows at cutoff C·y. Under the order data and C·y ≤ v, `rowDensity.length` gives at least y rows at cutoff v. Theorem `rowDensity.early` bounds the size at each index l < y by C·(l+1). |
 | [`Analysis/LinearAlgebra/Local/RationalIndexedCancellation`](Local/RationalIndexedCancellation.lean) | Ideal class rows | For valid inputs whose scaled sizes fit the cutoff, `index_cancel` derives equality of indices from equality of their products. Theorem `index_preimage` uses `indexPull` to find an eligible preimage of any valid row passing the kernel test. |
 | [`Analysis/LinearAlgebra/Local/RationalTableProduct`](Local/RationalTableProduct.lean) | Ideal class rows | The program `tableProduct` returns C·v for an unused input or a scaled size above v. Theorem `tableProduct_at` gives `indexPush` for an occupied input of scaled size at most v, and `product_input` recovers these conditions from an output below C·v. |
 | [`Analysis/LinearAlgebra/Local/RationalTableProductImage`](Local/RationalTableProductImage.lean) | Ideal class rows | For C at least the table factor, `product_inside` sends eligible inputs below C·v. For any output below that bound, `product_image` gives occupied source and target, the kernel test, exact scaling of padded size and the target class. Theorem `product_cancel` gives injectivity there. |

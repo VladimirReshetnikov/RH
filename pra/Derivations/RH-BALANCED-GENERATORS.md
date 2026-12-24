@@ -816,14 +816,52 @@ above a single prime. This gives the same [multiplicity bound for
 the degrees](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableDegreeMultiplicity.lean),
 including the sieve representation with two subtracted.
 
+## Two ordered prefixes and the Euler estimates
+
+Write $p$ for the modulus and $q$ for the index of the kernel.
+An entry has residue degree one when $q=p$. Given a requested
+bound $B$ and a sieve cutoff $v$, the
+[ordered list](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrderedPrimeList.lean)
+has two computed prefix lengths $N\le J$. The first prefix consists
+exactly of the entries with $q=p\le B$ and $q\le v$. The second
+consists exactly of those with $q\le v$. These tests hold after
+removing redundant addresses. The
+[ordered sieve](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableOrderedSieve.lean)
+uses the longer prefix for coverage.
+
+Let $P$ denote the product of $p/(p-1)$ over selected entries
+of the first prefix, counted with multiplicity. Lean states
+the inequalities with the common positive denominator cleared.
+Both results below use a full reference ideal and local maximality
+at primes through $v$.
+
+* For the upper estimate, take $B=2^L$. The
+  [choice of capacity and cutoff](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableEulerParameters.lean)
+  ensures $B\le v$. Consequently the
+  [first prefix](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableEulerPrefix.lean)
+  covers the entire requested interval of degree-one entries.
+  Given an action on $r$ labels and the scaled lattice bounds,
+  [euler_weight_upper](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableEulerUpper.lean)
+  gives $P^r\le \mathrm{coefficient}(d,r,Z)L$ for the explicit
+  discrepancy parameter $Z$.
+* For the lower estimate, take $B=v$ and keep every degree-one
+  entry with $p\ge b+2$. Any omitted factor above that threshold
+  has [index at least $p^2$](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableDegreeSquare.lean).
+  Assume there are at least $y$ occupied rows at cutoff $Cy$ for
+  every positive $y$. This [density bound](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalDenseTablePrefix.lean)
+  controls the first $2^k$ row sizes whenever $C2^k\le v$.
+  Using the identity action on one label,
+  [ordered_growth](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableOrderedGrowth.lean)
+  gives $k+2\le 2C(b+2)^d P$. Here $C$ is the density constant,
+  independent of the table capacity.
+
 ## Lean work remaining
 
 1. Obtain an order satisfying the local maximality condition.
-2. Arrange the factors so the initial segment contains the chosen
-   degree-one factors and a longer prefix retains exactly the factors
-   of degree at most $v$. This supplies the cutoff requirements of
-   the Euler weight estimates.
+2. Prove the lower bound on the number of occupied rows. One
+   possible construction counts distinct principal ideals from
+   a box of integral vectors translated along the unit.
 3. Construct the label action for ordinary RH and prove the
-   corresponding counts. Apply the
-   [scaled lattice estimates](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SurfaceScaledLabelEstimate.lean)
-   to the resulting table.
+   scaled lattice bounds for the label counts. Relate the selected
+   factors in the upper and lower estimates to the required
+   arithmetic products.

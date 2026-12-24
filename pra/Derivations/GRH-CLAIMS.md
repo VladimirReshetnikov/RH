@@ -4754,6 +4754,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableEulerParameters`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableEulerParameters.lean) | The table `eulerTable` uses capacity C = tableFactor + d and discrepancy parameter Z = dyadicCost H d + 3C. Theorem `euler_capacity` bounds the row factor and dimension by C. With the order data, `euler_range` and `euler_positive` show the sieve cutoff reaches 2^L and is positive. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableEulerPrefix`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableEulerPrefix.lean) | Theorem `euler_first_iff` identifies the first prefix among the listed kernels by exactly two conditions. The degree equals the prime modulus and the modulus is at most 2^L. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableEulerUpper`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableEulerUpper.lean) | Given the order data, a full ideal and positive L, r and H, `euler_weight_upper` bounds the rth power of the first-prefix weight by coefficient(d,r,Z) times L times the rth power of the denominator. It assumes local maximality, the label action and scaled lattice counts for the labels. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableDegreeSquare`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableDegreeSquare.lean) | For a prime list with valid partners, every degree at p is at least p. Theorem `PrimeList.degree_square` raises this lower bound to p² if the degree differs from p. Theorem `PrimeList.degree_admissible` applies both bounds to the encoded values. |
+| [`Analysis/LinearAlgebra/Local/RationalDenseTablePrefix`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalDenseTablePrefix.lean) | Assume that each positive y gives at least y rows at cutoff C·y. Under the order data and C·y ≤ v, `rowDensity.length` gives at least y rows at cutoff v. Theorem `rowDensity.early` bounds the size at each index l < y by C·(l+1). |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableMissingFactors`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableMissingFactors.lean) | With both cutoffs set to v, suppose the selection keeps each first-prefix factor with modulus p ≥ B + 2. Theorem `ordered_missing` verifies the reciprocal square estimate for every second-prefix entry outside that selection. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableOrderedGrowth`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableOrderedGrowth.lean) | With a full ideal, sufficient capacity, local maximality, row density C, positive cutoff v ≥ C·2^k and all degree-one factors at p ≥ B + 2 retained, `ordered_growth` proves (k+2) times the denominator is at most 2C(B+2)^d times the selected weight. Theorem `trivial_action` supplies the label action. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -23148,6 +23152,37 @@ maximality, the label action and scaled lattice
 counts, the rth power of the weight is at most
 `coefficient d r Z` times L times the rth
 power of the denominator.
+
+#### Lower bounds for the selected Euler weight
+
+[Bound the factors of higher residue degree](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableDegreeSquare.lean).
+Each nontrivial degree at p is a power of p
+and is at least p. If it differs from p, its
+exponent is at least two. This gives a bound
+of p² for those factors.
+
+[Control early row sizes by a lower count](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalDenseTablePrefix.lean).
+Suppose the table at cutoff Cy has at least
+y rows for every positive y. Transfer that
+count to the prefix of a larger table. Its
+entry at index l has size at most C(l+1)
+whenever C(l+1) fits the cutoff.
+
+[Control the omitted factors](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableMissingFactors.lean).
+Set the first bound to the sieve cutoff v.
+If the selection keeps every degree-one
+factor at primes p ≥ B + 2, then each omitted
+factor in the sieve lies over a smaller prime
+or has degree at least p².
+
+[Derive the lower Euler weight estimate](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableOrderedGrowth.lean).
+The identity permutation on one label
+suffices. Row density supplies the first
+`2^k` entries and bounds their sizes when
+`C·2^k ≤ v`. For a selection keeping the
+required degree-one factors, `ordered_growth`
+bounds (k+2) times the denominator by
+`2C(B+2)^d` times the selected weight.
 
 #### A prime product for the selected progression
 
