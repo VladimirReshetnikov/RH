@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **57 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Finite differences, finite sums, finite products, and periodic-grid derivative certificates.
+This directory contains **65 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Finite differences, finite sums, finite products, and periodic-grid derivative certificates.
 
 [Read the nonpositivity bit of a signed sum](FiniteDifferences/SignedSelectorAdd.lean)
 as one of the two input bits, including the case of a zero sum.
@@ -31,6 +31,30 @@ when both samples follow the same successive intervals.
 [Compare nonpositivity counts on two arithmetic progressions](FiniteDifferences/ProgressionSignCounts.lean)
 with the same spacing and offsets inside each closed block.
 
+[Update a forward difference after multiplying by an affine factor](FiniteDifferences/AffineDifferenceCell.lean)
+using two adjacent orders of the preceding product.
+
+[Compute a row of d+2 signed entries](FiniteDifferences/AffineDifferenceProgram.lean)
+by adjoining affine factors one at a time.
+
+[Identify the zeroth entry with the affine product](FiniteDifferences/AffineDifferenceInitial.lean)
+and check the recurrence for the empty product.
+
+[Show that differences above the number of factors vanish](FiniteDifferences/AffineDifferenceSupport.lean)
+by induction across the whole stored row.
+
+[Prove the forward step for one more affine factor](FiniteDifferences/AffineDifferenceStep.lean)
+using the preceding product’s recurrence at the required orders.
+
+[Derive the recurrence at every stored order through d](FiniteDifferences/AffineDifferenceRecurrence.lean)
+and the constant top entry when the number of factors is at most d.
+
+[Construct a signed difference table for products of affine terms](FiniteDifferences/AffineDifferenceTable.lean)
+over an arbitrary finite range of positions.
+
+[Bound the gap between nonpositive counts of an affine product](FiniteDifferences/AffineProgressionCounts.lean)
+on two arithmetic progressions by the number of factors.
+
 [Compare signed observations](PeriodicGrids/Observations/GaussianSignedObservationComparison.lean)
 at different denominators. The proof adds the displacement
 of the sample and both rounding errors.
@@ -46,7 +70,7 @@ Equality at the upper bound forces the block to be constant by `plateau`.
 
 | Subdirectory | Lean files | Focus |
 |---|---:|---|
-| `FiniteDifferences/` | 12 | Discrete forward/higher difference operators and identities. |
+| `FiniteDifferences/` | 20 | Discrete forward/higher difference operators and identities. |
 | `FiniteProducts/` | 9 | [Powers of products](FiniteProducts/PowerProducts.lean). Finite product identities and bounds. |
 | `FiniteSums/` | 13 | [Select a large summand](FiniteSums/FourierSelection.lean), [transfer the bound to named values](FiniteSums/FourierNamedSelection.lean), and [find a common index with two nonzero factors](FiniteSums/FourierFactors.lean). Finite sum identities and bounds. |
 | `PeriodicGrids/` | 23 | Signed observations, periodic derivative certificates, cubic Taylor identities, and discrete derivatives. |

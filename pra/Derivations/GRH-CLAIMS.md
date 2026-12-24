@@ -4227,6 +4227,14 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/FiniteOperations/FiniteDifferences/SignVariation`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/SignVariation.lean) | Theorem `pull_variation` evaluates variation at a substituted parameter. For two parameters of a signed table related by the difference recurrence with fixed top entry, `change` bounds the change in the initial nonpositivity bit by the drop in variation at a model point. |
 | [`Analysis/FiniteOperations/FiniteDifferences/InterlacedSigns`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/InterlacedSigns.lean) | For a signed difference table of degree d through position N, `differences.controls` and `allowance_bound` bound nonpositivity changes by a decreasing term initially at most d. Theorem `differences.interlaced` bounds the gap between the two nonpositive counts by d for arbitrary samples in successive intervals through N. |
 | [`Analysis/FiniteOperations/FiniteDifferences/ProgressionSignCounts`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/ProgressionSignCounts.lean) | With r,s ≤ q and qL ≤ N, `controls.progressions` bounds the gap between the sums on qi+r and qi+s for i < L by the drop from g(0) to g(qL). For nonpositivity counts of a degree-d difference table, `differences.progressions` gives the bound d. |
+| [`Analysis/FiniteOperations/FiniteDifferences/AffineDifferenceCell`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/AffineDifferenceCell.lean) | For an affine factor with current value u and increment β, `update` takes old differences v,t of orders j,j−1 to (u+jβ)v+jβt. Theorems `advance_zero` and `advance_succ` preserve the forward difference step. Theorems `support_zero` and `support` handle vanishing entries. |
+| [`Analysis/FiniteOperations/FiniteDifferences/AffineDifferenceProgram`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/AffineDifferenceProgram.lean) | The primitive recursive program D stores d+2 signed entries at a position i. For j ≤ d+1, `D_zero` reads the initial bit [j = 0] and `D_succ` updates order j on adjoining the factor A(k)+i B(k). |
+| [`Analysis/FiniteOperations/FiniteDifferences/AffineDifferenceInitial`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/AffineDifferenceInitial.lean) | For the empty product, `initial_high` gives zero at every stored positive order and `initial_step` verifies the forward recurrence through order d. At order zero, `product_zero` and `product_succ` give the initial one and multiplication by each successive affine factor. |
+| [`Analysis/FiniteOperations/FiniteDifferences/AffineDifferenceSupport`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/AffineDifferenceSupport.lean) | After k affine factors, `above` proves that every stored entry of order j with k < j ≤ d+1 is zero. The induction covers all these orders at once. |
+| [`Analysis/FiniteOperations/FiniteDifferences/AffineDifferenceStep`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/AffineDifferenceStep.lean) | On adjoining one affine factor, `step_zero` preserves the forward recurrence at order zero. At each positive order up to d, `step_succ` proves the new recurrence from the old equations at that order and the preceding one. |
+| [`Analysis/FiniteOperations/FiniteDifferences/AffineDifferenceRecurrence`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/AffineDifferenceRecurrence.lean) | For any number k of factors, `step` gives Dⱼ(i+1) = Dⱼ(i) + Dⱼ₊₁(i) through order d. If k ≤ d then `constant_top` shows D at order d is constant across adjacent positions. |
+| [`Analysis/FiniteOperations/FiniteDifferences/AffineDifferenceTable`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/AffineDifferenceTable.lean) | Theorem `table_entry` reads the stored entry at order j using a paired position and parameter. At a model point with k ≤ d, `table_differences` supplies a signed difference table through order d for any length N. Both k and d may depend on the parameter. |
+| [`Analysis/FiniteOperations/FiniteDifferences/AffineProgressionCounts`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/AffineProgressionCounts.lean) | For any product of k signed affine factors, `sign_product` identifies the nonpositivity test at a position. For r,s ≤ q, `progressions_at` and `progressions` bound the gap between the counts on qi+r and qi+s for i < L by k, first at a model point and then in iPRA. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -19019,6 +19027,49 @@ in blocks of width `q`. For `qL ≤ N`, the counts on
 independently of the spacing and the number of samples.
 Applying this estimate to a lattice count still requires
 the difference tables for the tests on each coordinate line.
+
+#### Sign counts for products of affine factors
+
+To multiply by an affine factor with value `u` and increment
+`β`, [update the difference of order j](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/AffineDifferenceCell.lean) to `(u+jβ)v+jβt`,
+using the preceding product’s differences `v,t` of orders
+`j,j−1`. At order zero the formula reduces to `uv`.
+The update preserves the recurrence between adjacent positions.
+
+At a position `i`, [store orders zero through d+1](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/AffineDifferenceProgram.lean)
+in a single row. The primitive recursive program starts with
+a one followed by zeros and updates the row for each factor
+`A(k)+i B(k)`. The extra entry supports a recurrence through
+order `d`.
+
+The [zeroth entry](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/AffineDifferenceInitial.lean) starts at one and acquires exactly
+one affine factor at each step. All stored positive differences
+of the empty product vanish, so the initial row obeys the
+forward recurrence.
+
+After `k` factors, [all stored orders above k vanish](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/AffineDifferenceSupport.lean).
+The induction on `k` treats the orders together because
+each update reads two neighboring entries.
+
+To [preserve the forward recurrence under multiplication](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/AffineDifferenceStep.lean),
+use the old recurrence at the same order. At a positive order
+the update also needs the recurrence one order below.
+
+Induction on the number of factors now gives
+[the recurrence at every order through d](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/AffineDifferenceRecurrence.lean). For at most
+`d` factors the extra entry at order `d+1` vanishes,
+so order `d` stays constant from one position to the next.
+
+Pair each sample position with the parameter to [read the signed table](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/AffineDifferenceTable.lean).
+For `k ≤ d` the recurrence and the constant top entry hold
+along every finite line. Both the factor count and the degree
+bound may depend on the parameter.
+
+For a product of `k` signed affine factors, [compare its nonpositive counts](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/AffineProgressionCounts.lean)
+at `qi+r` and `qi+s` over `i < L`, where `r,s ≤ q`.
+Taking `d = k` bounds their difference by `k`, including
+when some factors vanish. Model completeness gives the
+iPRA derivation for arbitrary coefficients, spacing and length.
 
 #### A prime product for the selected progression
 
