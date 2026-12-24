@@ -5109,6 +5109,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalContractedWitnessRelation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalContractedWitnessRelation.lean) | For stable multiples γR and γ′R with equal contracted classes, `CyclicInclusion.contracted_relation` obtains a unit coboundary under the separation and fixed inclusion hypotheses. |
 | [`Analysis/LinearAlgebra/Local/RationalRecoverKernelAddress`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRecoverKernelAddress.lean) | The kernel defined by a presentation of a reference class is a full ideal. For equal reference addresses, `ClassPresentations.reference_recover` recovers equality of the input addresses from equality of the kernel classes. |
 | [`Analysis/LinearAlgebra/Local/RationalContractedKernelAddress`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalContractedKernelAddress.lean) | Contraction of a full ideal gives an active address by `CyclicInclusion.contract_active`. Under separation, `CyclicInclusion.recover_address` recovers equality of source addresses from equal reference addresses and equal contractions of stable twisted kernels. |
+| [`Analysis/LinearAlgebra/Local/RationalAddressMultiplier`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalAddressMultiplier.lean) | The ternary term `crossReader` computes the multiplier at address j scaled by the weight of the action ideal at i, as shown by `crossReader_at`. |
+| [`Analysis/LinearAlgebra/Local/RationalAddressWitness`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalAddressWitness.lean) | The evaluation `matchedColumnReader_at` computes the orbit witness at i and a from the reference address J(i), the two scaled multipliers and the factor W(i,a). |
+| [`Analysis/LinearAlgebra/Local/RationalContractedKernelReader`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalContractedKernelReader.lean) | The ternary program `kernelOutput` reads the contracted class of the twisted kernel. Its evaluation `kernelOutput_at` uses the reference address at i and the twisting column at i and a. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitChoices`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitChoices.lean) | The `UnitChoices` hypotheses bound fixed unit tags by h and supply m choices for each pair with equal tags, separated under `UnitRelated`. A fixed unit implies h is positive by `UnitChoices.positive`. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -26250,6 +26254,33 @@ equality of classes upstairs. Removing the
 nonzero principal factors preserves these
 classes, so a common reference recovers
 the source address.
+
+#### Computing witnesses and contracted addresses
+
+[Read a multiplier at two addresses](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalAddressMultiplier.lean).
+At i and j, the program uses the weight
+of the action ideal at i and the fixed
+multiplier at j. Swapping the addresses
+computes the other scaled multiplier.
+
+[Compute the witness column](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalAddressWitness.lean).
+Read the reference address j at i.
+Use the multipliers at (i,j) and (j,i)
+in the orbit witness program, multiplying
+the second by the chosen factor at (i,a).
+
+[Read the contracted kernel class](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalContractedKernelReader.lean).
+The program computes the kernel at the
+reference address, multiplies it by the
+chosen column, then reads the class index
+of its contraction.
+
+[Specify the arithmetic data for fixed units](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitChoices.lean).
+For fixed units η and θ with equal tags,
+each index below m must give a nonzero
+integral w whose orbit product takes η to θ.
+If a unit v satisfies w′(Sv) = wv for two
+choices, their indices must agree.
 
 #### A prime product for the selected progression
 
