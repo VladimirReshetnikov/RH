@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.Primes.Elementary.PrimeDivisibility
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassSplitSmithDenominatorImag
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassSplitSmithDenominatorClear
 
@@ -37,16 +38,7 @@ theorem imag_more (a : PTm n) (s e p k q l X : PTm n)
     Γ ⊢[PRAAx] integerCells (imag s e p k q l X (a*c)) (halfRank s e) :=
   integerCells_congr_same (extract_clear _ _ _ _) (clear_integer a h)
 
-theorem strip_prime (hq : Γ ⊢[PRAAx] prime q) (ne : Γ ⊢[PRAAx] neg (dvd q a))
-    (d : Γ ⊢[PRAAx] dvd q (a*c)) : Γ ⊢[PRAAx] dvd q c :=
-  .orE (euclid_lemma_at hq d) (.botE _ (ne.wk.impE Prf.hyp0)) Prf.hyp0
-
-theorem source_prime (hp : Γ ⊢[PRAAx] prime p) (hq : Γ ⊢[PRAAx] prime q)
-    (ne : Γ ⊢[PRAAx] neg (q ≐ p)) : Γ ⊢[PRAAx] neg (dvd q p) :=
-  .impI (ne.wk.impE (prime_eq_of_dvd hp.wk hq.andE₁.wk Prf.hyp0))
-
-theorem prime_pos (hp : Γ ⊢[PRAAx] prime p) : Γ ⊢[PRAAx] le one p :=
-  le_trans (le_succ_self one) hp.andE₁
+export LeanProofs.IPRA.AnalyticNumberTheory.Primes (strip_prime source_prime prime_pos)
 
 theorem target_divides (s e : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hk : Γ ⊢[PRAAx] le k (halfRank s e))

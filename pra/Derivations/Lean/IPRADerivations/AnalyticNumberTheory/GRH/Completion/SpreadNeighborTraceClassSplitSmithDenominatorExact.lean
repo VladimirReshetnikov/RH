@@ -31,17 +31,9 @@ variable {A B D N X Y U V L R K H J i j a b c p k q l u x y w : PTm n}
 
 open SpreadCodedTraceFamily (unrealify1_integer)
 
-open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_of_eq' eq_of_dvd')
+open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (eq_of_dvd')
 
-theorem joint_divisor (hp : Γ ⊢[PRAAx] prime p) (hq : Γ ⊢[PRAAx] prime q)
-    (ne : Γ ⊢[PRAAx] neg (q ≐ p)) (a : Γ ⊢[PRAAx] dvd p c) (b : Γ ⊢[PRAAx] dvd q c) :
-    Γ ⊢[PRAAx] dvd (p*q) c := by
-  have e := eq_of_dvd' (Common.pos_of_one_le (prime_pos hp)) a
-  have f := strip_prime hq (source_prime hp hq ne) (dvd_congr e b)
-  have g := eq_of_dvd' (Common.pos_of_one_le (prime_pos hq)) f
-  exact dvd_of_eq' (w := quo (quo c p) q)
-    (Common.pos_of_one_le (Common.one_le_mul _ _ (prime_pos hp) (prime_pos hq)))
-    (e.eqTrans ((congrMul (.eqRefl _) g).eqTrans (by ipra_ring)))
+export LeanProofs.IPRA.AnalyticNumberTheory.Primes (joint_divisor)
 
 theorem multiple_clear (ha : Γ ⊢[PRAAx] le one a) (d : Γ ⊢[PRAAx] dvd a c)
     (g : Γ ⊢[PRAAx] integerCells (clearMap X a N) N) :

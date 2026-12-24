@@ -4661,6 +4661,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalAnnihilatorWitness`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalAnnihilatorWitness.lean) | At a generated model point, if a prime p divides the relative size of an integral member X of a full ideal A, `annihilator_witness` gives an integral Z nonzero modulo p with ZX in pA. |
 | [`Analysis/LinearAlgebra/Local/RationalAnnihilatorMultiple`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalAnnihilatorMultiple.lean) | If ZX lies in mA for an ideal member X and a positive modulus m, then TX also lies in mA whenever T = ZU + mW with integral U, W. Theorem `kernel_of_multiple` uses this equation and `kernel_congr_multiple` takes matching residue keys of T and ZU. |
 | [`Analysis/LinearAlgebra/Local/RationalIdealFactor`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealFactor.lean) | For an integral member X of a full ideal A with relative size in [2,v], `ideal_factor_witness` gives a prime divisor p ≤ v of that size and an integral Z nonzero modulo p with ZX in pA, at any generated model point. |
+| [`AnalyticNumberTheory/Primes/Elementary/PrimeDivisibility`](Lean/IPRADerivations/AnalyticNumberTheory/Primes/Elementary/PrimeDivisibility.lean) | Theorem `strip_prime` removes a factor indivisible by a given prime. Distinct primes cannot divide one another by `source_prime`, so `joint_divisor` combines two distinct prime divisors of c into a divisor pq of c. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -22383,6 +22384,11 @@ multiplication keeps the new quotient in A.
 If the relative size of X is between two and
 v, this produces a prime p at most v and a
 nonzero residue Z modulo p with ZX in pA.
+
+[Combine distinct prime divisors](Lean/IPRADerivations/AnalyticNumberTheory/Primes/Elementary/PrimeDivisibility.lean).
+If distinct primes p and q divide c, write
+`c = pa`. Since q does not divide p, it
+must divide a. Thus pq divides c.
 
 #### A prime product for the selected progression
 
