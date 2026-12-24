@@ -5041,6 +5041,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalClassDifferenceFiber`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassDifferenceFiber.lean) | Theorem `ClassHom.difference_one_iff` characterizes fixed classes by principal difference. For active classes a and b with equal differences, `ClassHom.fixed_factor` gives an active fixed u with bu = a. |
 | [`Analysis/LinearAlgebra/Local/RationalClassImageLift`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassImageLift.lean) | Theorem `imageLift_spec` decodes an active representative for each distinct value of a class program. Theorems `imageLift_injective` and `imageLift_surj` distinguish the representatives and cover every value on active classes. |
 | [`Analysis/LinearAlgebra/Local/RationalFixedClassBound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedClassBound.lean) | Theorem `ClassHom.fixed_cover` expresses every active class as a representative of a difference value times a fixed class. Theorem `ClassHom.fixed_bound` bounds the class number by the number of distinct differences times the number of fixed classes. |
+| [`Analysis/LinearAlgebra/Local/RationalDifferenceKernel`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalDifferenceKernel.lean) | For a class homomorphism G invariant under σ, `ClassHom.difference_kernel` sends each difference σ(a)/a to the principal class. Theorem `ClassHom.translate_difference` preserves the value of G under multiplication by each enumerated difference. |
+| [`Analysis/LinearAlgebra/Local/RationalInvariantClassGrid`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalInvariantClassGrid.lean) | Theorem `ClassHom.invariant_grid` bounds the product of the number of distinct invariant map values and the number of class differences by the source class number. |
+| [`Analysis/LinearAlgebra/Local/RationalInvariantImageBound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalInvariantImageBound.lean) | Theorem `ClassHom.invariant_bound` bounds the image size of G by the number of σ-fixed source classes. Theorem `ClassHom.fixed_index_bound` bounds the target class number by the image index times the fixed class count. |
+| [`Analysis/LinearAlgebra/Local/RationalFixedClassIndex`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedClassIndex.lean) | For an invariant class map with F fixed source classes under σ and target class number H, `ClassHom.index_of_fixed` gives image index at least n if nF ≤ H. Theorem `ClassHom.index_of_ratio` uses nh ≤ m and Fm ≤ hH with positive h. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -25627,6 +25631,40 @@ by it to obtain a fixed factor. The pairs
 of representative and fixed class indices
 thus cover every active address. Counting
 the pairs gives the upper bound.
+
+#### Counting values of invariant class maps
+
+[Place class differences in the kernel](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalDifferenceKernel.lean).
+Apply G to the identity aD(a) = σ(a).
+Invariance and cancellation show that
+G(D(a)) is principal. Thus multiplying
+any active class by a difference leaves
+its G value unchanged.
+
+[Count disjoint translates of the difference image](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalInvariantClassGrid.lean).
+For each value of G take a representative
+and multiply it by each distinct class
+difference. Applying G recovers the
+representative index. Cancelling the
+representative recovers the difference,
+so these pairs give distinct classes.
+
+[Compare the image size with the fixed class count](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalInvariantImageBound.lean).
+The upper and lower bounds on the source
+class number share a positive factor,
+the number of distinct differences.
+Cancel it to bound the image size by
+the fixed class count. Multiplication
+by the image index then bounds the
+target class number.
+
+[Obtain a lower bound for the image index](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedClassIndex.lean).
+The fixed class count F is positive.
+If nF is at most the target class number,
+cancel F in the resulting comparison to
+obtain index at least n. A scaled count
+estimate supplies the same comparison
+after cancelling a positive factor.
 
 #### A prime product for the selected progression
 
