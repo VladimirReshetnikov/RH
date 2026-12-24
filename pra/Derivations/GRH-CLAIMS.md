@@ -4364,6 +4364,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalPathProgram`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPathProgram.lean) | Theorem `program_at` evaluates the binary term for the path score on X and the packed parameters G,d,M,t. For integral G and positive M, `program_regular` proves invariance under normalization and domination of height. |
 | [`Analysis/LinearAlgebra/Local/RationalPathOptimum`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPathOptimum.lean) | The program `pick` searches at radius sₜ(e) for a nonzero integral seed e. Theorem `pick_spec` gives a nonzero integral minimizer at every time, and `pick_lower` gives the lower bound required by the determinant argument. |
 | [`Analysis/LinearAlgebra/Local/RationalPathEstimates`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPathEstimates.lean) | In the field case `pick_norm` bounds the selected absolute norm by K^d and `pick_adjacent` bounds the numerator height by 2·(K+2)^d·K^d for u ≤ t ≤ 2u. For integral G, `pick_last` transfers a short image bound from a nonzero integral competitor of height at most M to the selection at M². |
+| [`Foundations/KeyDescent`](Lean/IPRADerivations/Foundations/KeyDescent.lean) | From a positive index i, `nextIndex` moves to the predecessor of the first positive position with the same key. Zero stays fixed. Theorems `nextIndex_excludes` and `index_distinct` show that the descent visits each key at most once at positive indices. |
+| [`Foundations/KeyDescentTermination`](Lean/IPRADerivations/Foundations/KeyDescentTermination.lean) | If every key at positions 1 through I lies below S, `terminal` shows that the descent from I reaches zero within S steps. The key assigned to zero is unrestricted. |
+| [`Analysis/LinearAlgebra/Local/RationalColumnKey`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalColumnKey.lean) | For 1 ≤ h ≤ H, `key_lt` places the modulus and the d coordinate residues modulo h in one key below H·H^d. For integral columns, `key_quotient` recovers a common modulus and an integral quotient of the column difference from equality of keys. |
+| [`Analysis/LinearAlgebra/Local/RationalKeyUnit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKeyUnit.lean) | Using positive absolute norms at most H as moduli, `unit_of_key` constructs integral inverse multipliers V and W from equal keys of integral columns X and Y. It proves XV = Y, YW = X and VW = WV = e in an algebra with integral basis and identity. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -20002,6 +20006,35 @@ In the field case, `N(Xₜ) ≤ K^d`. For `u ≤ t ≤ 2u`,
 a nonzero integral column `γ` with `‖γ‖ ≤ M` and
 `‖Gγ‖ ≤ r`, where `r ≥ 1`, gives `‖GXₜ‖ ≤ r`
 at the final time `t = M²`.
+
+#### Descending through a finite set of keys
+
+[Start at any index I with a key assigned to each positive position](Lean/IPRADerivations/Foundations/KeyDescent.lean).
+At a positive position `i`, find the least positive `j ≤ i`
+with the same key. Continue from `j−1`, leaving zero
+fixed. No positive position still available has the
+key just used, so the keys visited before zero are distinct.
+
+[Bound the number of steps by the number of available keys](Lean/IPRADerivations/Foundations/KeyDescentTermination.lean).
+If the keys at positions `1,…,I` are below `S`, a positive
+index after `S` steps would give `S+1` distinct keys
+below `S`. Thus the index at time `S` is zero.
+This imposes no condition on the key at zero.
+
+#### Recognizing associates by their column keys
+
+[Encode a positive modulus h ≤ H and the d residues of X modulo h](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalColumnKey.lean)
+as a key below `H·H^d`. Equal keys give the same
+modulus. For integral columns `X,Y` they also give
+an integral column `Z` with `X−Y = hZ`.
+
+[Use the positive absolute norms of X and Y as moduli](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKeyUnit.lean)
+in an algebra with integral basis and identity `e`.
+For equal keys with common modulus `h`, write
+`Y−X = hZ`. If `R(X)` represents multiplication by
+`X`, then `V = R(X)♯Z + e` satisfies `XV = Y`.
+Reversing the construction gives an integral `W`
+with `YW = X` and `VW = WV = e`.
 
 #### A prime product for the selected progression
 

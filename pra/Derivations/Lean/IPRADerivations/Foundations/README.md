@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **672 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **674 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Distance between natural terms
 
@@ -385,6 +385,8 @@ as a power of `p` with exponent `2b binom(i,2)`.
 - [Triple indices](TripleIndex.lean) encode a family of square arrays. [Filtered triples](FilteredTriples.lean) compute the retained count, locate triples by rank and recover their coordinates.
 - [Bounded key lookup](FiniteKeyLookup.lean) finds a row for each key in the image, allowing duplicates.
 - [The first matching index](FiniteKeyFiber.lean) depends only on membership in the chosen fiber.
+- [Descend past the first occurrence of the current key](KeyDescent.lean) by moving to the preceding index. Zero stays fixed. The keys visited at positive indices are distinct.
+- [Bound the length of the descent](KeyDescentTermination.lean) by S when all keys at positive positions up to the starting index lie below S. The key at zero is unrestricted.
 - [Filtered lookup](FilteredKeyLookup.lean) chooses a common enabled row for all enabled indices with the same key.
 - [Packed row terms](PackedRowTerms.lean) and [key lookup](PackedRowLookup.lean) give a [decoder](PackedRowSelection.lean) for filtered tables with any number of parameters. [Row properties](PackedRowAgreement.lean) hold at the selected index.
 - [Decode a pair of terms](FilteredTripleTerms.lean) into its unique row of a filtered array. [Count by a parametrization](FilteredParameters.lean) with inverse on the filtered range.
@@ -521,7 +523,7 @@ induction step needs the bound `i < N`, use `ipra_binduct_upto N` and
 
 ## Catalog and ledgers
 
-- [`MODULES.md`](MODULES.md) — detailed module catalog (466 entries).
+- [`MODULES.md`](MODULES.md) — detailed module catalog (468 entries).
 - [`FIBER-CLAIMS.md`](../../../FIBER-CLAIMS.md) — claim-by-claim audit for the FIBER packet.
 - [`FINITE-DEMAND-CLAIMS.md`](../../../FINITE-DEMAND-CLAIMS.md) — claim-by-claim audit for the finite-demand packet.
 - [Prefix rules](SequencePrefixRules.lean) collect what every use of agreement through an index needs: it is reflexive, symmetric, transitive and monotone in the index; the two forms with a strict bound; a sequence computed at two lengths.
