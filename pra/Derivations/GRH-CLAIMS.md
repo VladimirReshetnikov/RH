@@ -4778,6 +4778,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalMaskMaps`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMaskMaps.lean) | Theorem `project_at` encodes a row at cutoff v by its retained class position and its word resized for threshold t. Theorem `restore_at` decodes the class, resizes the word back to v and computes the row index. |
 | [`Analysis/LinearAlgebra/Local/RationalMaskForward`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMaskForward.lean) | Given an occupied row passing the mask at t, `ClassMask.forward` places its image in the retained rectangle, proves the cell passes its test and recovers the original row by restoring that cell. |
 | [`Analysis/LinearAlgebra/Local/RationalMaskReverse`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMaskReverse.lean) | When t ≤ v, `ClassMask.reverse` sends an accepted cell in the retained rectangle to an occupied row passing the label and size tests. Projecting the row recovers that cell. |
+| [`Analysis/LinearAlgebra/Local/RationalMaskedTotal`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMaskedTotal.lean) | For t ≤ v, `ClassMask.total` equates the sum of mask tests on occupied rows at v with the sum of accepted cells over all retained classes at t. The two programs invert each other on the supports of the tests. |
+| [`Analysis/LinearAlgebra/Local/RationalMaskedBlock`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMaskedBlock.lean) | Theorem `ClassMask.block_at` identifies a block of cells with the word count at its retained class address. Given the total and h equal to the retained class count, `ClassMask.partition` partitions the total into h active class counts. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableMaskedThreshold`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableMaskedThreshold.lean) | Theorem `ClassMask.masked_threshold` expresses the count of occupied rows of size at most t sending j to i as the sum of mask tests for the corresponding class label. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableBalancedLabels`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableBalancedLabels.lean) | For each output i, assume the number of active classes sending j to i equals the number sending 0 to i for every input j. Under `orderData`, `balanced.lattices` then gives `scaledLabelLattices` for every cutoff with coefficient `classSurfaceCost` and exponent d. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -23348,6 +23352,34 @@ If t ≤ v, resize the accepted word to cutoff v.
 The resulting row keeps its label and size,
 so it passes the row test. Projecting the row
 returns the original cell.
+
+#### Computing label counts by class
+
+[Equate the two counts](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMaskedTotal.lean).
+For t ≤ v, projection and restoration give
+a bijection between accepted rows at v and
+accepted cells at t. Summing the two tests
+therefore yields the same count.
+
+[Regroup the cell sum by retained class](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMaskedBlock.lean).
+The word limit gives a common block width.
+Each block contributes the count for one
+active class, so the number of blocks is
+the number of retained classes.
+
+[Identify a label count with the masked sum](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableMaskedThreshold.lean).
+Each occupied row reports its exact size.
+Its label action depends on its class, so
+the count for labels j to i through size t
+equals the sum of the class mask tests.
+
+[Derive lattice estimates from equal class counts](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableBalancedLabels.lean).
+Fix an output i. If the number of active
+classes sending j to i is independent of j,
+each threshold count splits into the same
+number of blocks. The individual block
+counts may vary. The common surface estimate
+applies at every table cutoff.
 
 #### A prime product for the selected progression
 
