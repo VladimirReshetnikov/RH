@@ -4746,6 +4746,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalKernelSchedule`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelSchedule.lean) | The term `slots` assigns each address a block by its degree on the reference ideal. The retained count `prefixSize` is monotone in the number of blocks. Theorem `CandidateCover.scheduled_cover` gives coverage on the three blocks when the original covering list is nonempty. |
 | [`Analysis/LinearAlgebra/Local/RationalKernelSchedulePrefix`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelSchedulePrefix.lean) | For positive block width, `Candidates.scheduled_prefix` characterizes positions below the retained length of k blocks by the slot of the retained entry being less than k. |
 | [`Analysis/LinearAlgebra/Local/RationalOrderedPrimeList`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrderedPrimeList.lean) | Under `orderData`, `ordered_list` gives a prime kernel list with monotone prefix lengths. The first block contains exactly the entries of degree equal to the prime and at most both B and v. The first two contain exactly the entries of degree at most v. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableOrderedCover`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableOrderedCover.lean) | Theorem `ordered_cover` gives kernel coverage on all three blocks under `orderData`. Theorems `ordered_cut` and `ordered_length` compare the two prefix lengths and the full length. Theorem `ordered_inside` transfers a valid second-prefix index to the full list. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableOrderedSieve`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableOrderedSieve.lean) | Given the order data, a full ideal, sufficient capacity and local maximality, `ordered_valid` verifies the computed partners on all three blocks. For a positive cutoff and a supplied label action, `ordered_sieve` constructs the reciprocal product table using the first two prefix lengths. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableOrderedDegrees`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableOrderedDegrees.lean) | For the ordered list with valid partners, `ordered_degree` decodes a degree by adding two to its stored value. Theorem `ordered_fit` bounds each decoded degree in the second prefix by v, while `ordered_small` gives primality and the bound B in the first prefix. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableOrderedCounts`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableOrderedCounts.lean) | Theorems `ordered_degree_copies` and `ordered_base_copies` give the same range and multiplicity bounds on the entire second prefix. Every encoded degree and prime base lies below v, and each value occurs at most d times in its respective list. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -23081,6 +23085,35 @@ of prime kernels. The first prefix keeps
 degree-one factors below both inclusive
 bounds. The second prefix keeps precisely
 the factors whose degree is at most v.
+
+#### Applying the prime kernel schedule
+
+[Prove coverage and compare the prefix lengths](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableOrderedCover.lean).
+The retained list covers the prime kernels
+after all three blocks. The first prefix
+fits inside the second, which in turn fits
+inside the full list.
+
+[Run the sieve with the computed cutoffs](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableOrderedSieve.lean).
+The full list supplies coverage. The second
+prefix contains every factor whose degree
+fits the sieve cutoff. With the specified
+action on labels, the sieve uses the two
+computed lengths in its product table.
+
+[Decode the degrees in both prefixes](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableOrderedDegrees.lean).
+Each degree is at least two, so adding two
+recovers it from its stored value. The longer
+prefix has degrees at most v. In the shorter
+prefix the degree equals the prime modulus
+and is at most B.
+
+[Count degrees and prime bases on the sieve prefix](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableOrderedCounts.lean).
+Use the same positions through the second
+cutoff for both histograms. The encoded
+values lie below v. Each occurs at most d
+times, including positions after the first
+cutoff.
 
 #### A prime product for the selected progression
 
