@@ -5009,6 +5009,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalCyclicBlockAction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicBlockAction.lean) | Theorem `CyclicExtension.of_blocks` constructs the extension from the action and projection data when every fixed integral element acts by n copies of its projected regular matrix. |
 | [`Analysis/LinearAlgebra/Local/RationalTransportRetraction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTransportRetraction.lean) | Theorem `transport_retraction` recovers a column by the transported return matrix if the original composite fixes its basis image. It uses the two transport equations and requires no column integrality. |
 | [`Analysis/LinearAlgebra/Local/RationalCyclicNormImage`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicNormImage.lean) | For a cyclic inclusion with a retraction on fixed integral elements, `CyclicInclusion.fixed_image` recovers fixed columns in the enlarged order. Theorem `CyclicInclusion.norm_image` sends the computed norm back to the cyclic product. |
+| [`Analysis/LinearAlgebra/Local/RationalFirstBlock`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFirstBlock.lean) | Theorem `block_action` shows that linear combinations of blocks commute with a repeated matrix action. Theorems `projection_integer` and `projection_action` give the integral projection to the first block and its intertwining identity. |
+| [`Analysis/LinearAlgebra/Local/RationalFirstBlockInclusion`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFirstBlockInclusion.lean) | Theorems `inclusion_integer` and `inclusion_action` insert a column into the first block and intertwine its action. Theorem `standard_pair` contracts matching standard rows and columns, giving the left inverse in `projection_inclusion`. |
+| [`Analysis/LinearAlgebra/Local/RationalCyclicProductIdeal`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicProductIdeal.lean) | Theorem `orbitProduct_member` places every nonempty orbit product of an integral ideal member in the same full ideal for any integral action matrix. |
+| [`Analysis/LinearAlgebra/Local/RationalCyclicNormContraction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicNormContraction.lean) | Theorem `CyclicInclusion.norm_in_ideal` places the included norm of each member of a full ideal B in B. Theorem `CyclicInclusion.norm_contraction` places the norm in any target lattice containing the contraction of B. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -25338,6 +25342,37 @@ integral columns to the enlarged order.
 The cyclic product is integral and fixed,
 so the transported inclusion sends the
 computed norm to this product.
+
+#### First block maps and ideal membership
+
+[Extract the first block of a repeated action](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFirstBlock.lean).
+If each block carries the same action,
+a linear combination of blocks respects
+that action. Use the row selecting block
+zero to obtain an integral projection
+when the number of blocks is positive.
+
+[Insert a column into the first block](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFirstBlockInclusion.lean).
+Use the first standard column as the
+matrix of coefficients. Multiplication
+by the matching standard row gives one,
+so projection after inclusion is the
+identity for a positive number of blocks.
+
+[Keep a nonempty orbit product in the ideal](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicProductIdeal.lean).
+The first factor belongs to the ideal.
+The action sends the shorter product to
+an integral column. Ideal closure now
+puts their product in the same ideal,
+even when the action moves the ideal.
+
+[Pass a cyclic norm to a contracted ideal](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicNormContraction.lean).
+The inclusion sends the computed norm to
+the orbit product in the original ideal.
+The norm is integral, so any target lattice
+containing every integral column whose
+image belongs to that ideal contains
+the norm as well.
 
 #### A prime product for the selected progression
 
