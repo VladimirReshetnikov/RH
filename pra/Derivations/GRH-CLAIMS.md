@@ -4782,6 +4782,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalMaskedBlock`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMaskedBlock.lean) | Theorem `ClassMask.block_at` identifies a block of cells with the word count at its retained class address. Given the total and h equal to the retained class count, `ClassMask.partition` partitions the total into h active class counts. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableMaskedThreshold`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableMaskedThreshold.lean) | Theorem `ClassMask.masked_threshold` expresses the count of occupied rows of size at most t sending j to i as the sum of mask tests for the corresponding class label. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableBalancedLabels`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableBalancedLabels.lean) | For each output i, assume the number of active classes sending j to i equals the number sending 0 to i for every input j. Under `orderData`, `balanced.lattices` then gives `scaledLabelLattices` for every cutoff with coefficient `classSurfaceCost` and exponent d. |
+| [`Analysis/LinearAlgebra/Local/RationalMaskTransport`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMaskTransport.lean) | With order data for both masks, `ClassMask.count_eq` proves equality of their counts from programs inverse to one another on active matching addresses. Theorem `transports.support` derives the necessary range and support conditions from one direction of transport. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableLabelShifts`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableLabelShifts.lean) | For each input j, suppose a paired kernel shifts every active class a so that the shifted class sends j to the same label as a sends zero. Theorem `balanced_of_shifts` uses the partner as inverse and obtains equal class counts for every output. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableBalancedUpper`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableBalancedUpper.lean) | For positive L and r, `balanced_upper` uses order data, local maximality and a balanced label action to bound the rth power of the weight by upperCoefficient(e,d,D,r) times L times the rth power of the denominator. The coefficient is independent of L. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableSingleLabel`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableSingleLabel.lean) | For one label, `single_balanced` establishes balance with the identity on classes. Under the order data, positive L and local maximality, `single_upper` bounds the weight of any selection by upperCoefficient(e,d,D,1) times L times the denominator. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -23380,6 +23384,36 @@ each threshold count splits into the same
 number of blocks. The individual block
 counts may vary. The common surface estimate
 applies at every table cutoff.
+
+#### Balancing class counts by permutations
+
+[Compare two masks by transporting their matches](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMaskTransport.lean).
+Check each program on active addresses with
+the requested value. The target class test
+gives the bound on its image. If the programs
+are inverse there in both directions, the
+two retained counts agree.
+
+[Use paired kernels to match the label counts](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableLabelShifts.lean).
+For each input j, choose a shift that
+makes the output at j on the shifted class
+agree with the original output at zero.
+The partner supplies the inverse shift on
+active classes, giving balance.
+
+[Obtain the Euler upper bound from balance](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableBalancedUpper.lean).
+Use the order itself as reference ideal.
+Balance supplies the lattice estimates at
+the computed surface cost. The resulting
+coefficient depends on e, d, D and r and
+works for every positive L.
+
+[Specialize the upper bound to one label](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableSingleLabel.lean).
+Zero is the only possible input. The identity
+matches both class masks, and every selected
+factor fixes that label. This gives a weight
+bound for any selection under the order and
+local maximality hypotheses.
 
 #### A prime product for the selected progression
 

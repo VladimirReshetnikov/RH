@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 696 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 697 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -429,6 +429,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Local/RationalMaskReverse`](Local/RationalMaskReverse.lean) | Ideal class rows | When t ≤ v, `ClassMask.reverse` sends an accepted cell in the retained rectangle to an occupied row passing the label and size tests. Projecting the row recovers that cell. |
 | [`Analysis/LinearAlgebra/Local/RationalMaskedTotal`](Local/RationalMaskedTotal.lean) | Ideal class rows | For t ≤ v, `ClassMask.total` equates the sum of mask tests on occupied rows at v with the sum of accepted cells over all retained classes at t. The two programs invert each other on the supports of the tests. |
 | [`Analysis/LinearAlgebra/Local/RationalMaskedBlock`](Local/RationalMaskedBlock.lean) | Ideal class rows | Theorem `ClassMask.block_at` identifies a block of cells with the word count at its retained class address. Given the total and h equal to the retained class count, `ClassMask.partition` partitions the total into h active class counts. |
+| [`Analysis/LinearAlgebra/Local/RationalMaskTransport`](Local/RationalMaskTransport.lean) | Ideal class rows | With order data for both masks, `ClassMask.count_eq` proves equality of their counts from programs inverse to one another on active matching addresses. Theorem `transports.support` derives the necessary range and support conditions from one direction of transport. |
 | [`Analysis/LinearAlgebra/Local/RationalPaddedSize`](Local/RationalPaddedSize.lean) | Ideal class rows | Theorems `padded_active` and `padded_tail` identify `paddedSize` with the original size at valid indices and the cutoff v elsewhere. Theorems `padded_le` and `padded_mono` give the global upper bound v and monotonicity. |
 | [`Analysis/LinearAlgebra/Local/RationalPaddedBound`](Local/RationalPaddedBound.lean) | Ideal class rows | For C at least `tableFactor`, `padded_length` bounds the full count by C·v. For every index r below C·v, `padded_bounds` gives a positive padded size s with r < C·s, including unused positions. |
 | [`Analysis/LinearAlgebra/Local/RationalTableSizes`](Local/RationalTableSizes.lean) | Ideal class rows | Theorem `tableSizes_at` evaluates the binary size program. Theorem `tableSizes_sorted` verifies `BinaryDamping.sorted` on every prefix. With order data and C at least the table factor, `tableSizes_bounds` gives positivity and the strict index bound below C·v in each generated model. |

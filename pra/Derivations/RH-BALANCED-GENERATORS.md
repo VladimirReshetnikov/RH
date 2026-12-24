@@ -895,10 +895,44 @@ it requires local maximality through $v$ and selection of the
 degree-one entries above the exceptional range. It derives the
 density and capacity bounds internally.
 
+## From balance on classes to the upper bound
+
+For a fixed output $i$, let $h_{ij}$ count the active classes $a$
+that send input $j$ to $i$. The
+[balance condition](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableBalancedLabels.lean)
+is $h_{ij}=h_{i0}$ for all input and output labels. The number of
+ideal rows in an individual class can vary.
+
+At a threshold $t\le v$, the [row test](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMaskedRows.lean)
+checks the size and label. Number the matching active classes
+and give each the common word width at $t$. The
+[forward map](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMaskForward.lean)
+changes the grid from $v$ to $t$ and records the class rank and word.
+The [reverse map](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMaskReverse.lean)
+recovers the class address and restores the original grid. The
+[maps are inverse on the accepted entries](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMaskedTotal.lean).
+Grouping the cells by class now splits each label count into $h_{ij}$
+[active lattice counts](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMaskedBlock.lean).
+
+By balance these sums have the same number of contributions at
+every input for a given output. The
+[common surface estimate](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassFamily.lean)
+supplies a cost depending only on the order, before the sieve cutoff
+is chosen. [balanced_upper](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableBalancedUpper.lean)
+therefore has no lattice count hypothesis. It uses the order as
+reference, local maximality and a balanced action compatible with
+the selected factors.
+
+One way to certify balance is to give a
+[paired kernel translation](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableLabelShifts.lean)
+for each input. At rank one, [single_upper](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableSingleLabel.lean)
+works for every selection. The identity action would fail the
+balance test for several labels, since only input zero would
+contribute to output zero.
+
 ## Lean work remaining
 
 1. Obtain an order satisfying the local maximality condition.
-2. Construct the label action for ordinary RH and prove the
-   scaled lattice bounds for the label counts.
+2. Construct the balanced label action for ordinary RH.
 3. Relate the selected factors in the upper and lower estimates
    to the required arithmetic products.
