@@ -5433,6 +5433,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalPeakPlan`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakPlan.lean) | The structure `PeakPlan` sets K = c m, Y = X^(r ∸ 2) and Z from the row precision. The product and final comparisons use recovery scales m X Z and X Z with the same denominator Q = K X Z. The predicate `PeakPlan.Valid` records the required numerical bounds. |
 | [`Analysis/LinearAlgebra/Local/RationalPeakChoice`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakChoice.lean) | The program `PeakPlan.choose` computes c and m before X and H from the order, r, J, B and an extra threshold T. Theorems `PeakPlan.choose_valid` and `PeakPlan.choose_extra` verify validity and T ≤ H. |
 | [`Analysis/LinearAlgebra/Local/RationalPeakPrecision`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakPrecision.lean) | For r ≥ 2 and B positive, theorem `PeakPlan.Valid.precision` gives `PeakPlan.Ready`, including Q = c R, H ≤ R, H ≤ Q, X^(r−1) = X Y and the strict separation of `peakConstant` times Q from X R. |
+| [`Analysis/LinearAlgebra/Local/RationalPlannedPeaks`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlannedPeaks.lean) | For d = 2 n q and a periodic action, `PeakPlan.Ready.peaks` combines the basis tests, recovery and a layout for each column to certify `SeedUnits` and all five `PlacePeaks` bounds for the computed family. |
+| [`Analysis/LinearAlgebra/Local/RationalPlannedComparison`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlannedComparison.lean) | Theorems `PeakPlan.Ready.cap` and `PeakPlan.Ready.recovery` give 2 J Q ≤ K² X Z and reuse recovery at X Z. For r ≥ 2 and positive B, `PeakPlan.choose_precision` constructs a ready plan with both R and Q at least an arbitrary threshold T. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderEvaluationIndex`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderEvaluationIndex.lean) | For a cyclic inclusion with separation, S I = I, d = 2 n m, n m ≥ 2 and positive B, `CyclicInclusion.index_of_evaluations` gives norm index at least n from basis tests, recovery and one layout per column at the computed precision. It derives the seed and peak conditions. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -28980,6 +28983,30 @@ so both R and Q do as well. Use
 Q = c R and c² < X to separate the
 seed allowance from X R. The final
 power identity holds for r ≥ 2.
+
+[Construct the required units from finite row data](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlannedPeaks.lean).
+At the planned precision, the basis
+tests and the layouts yield the orbit
+estimate. Its bounds at the output
+scale certify the computed seed
+family and all five peak conditions.
+
+[Reuse one reconstruction at both scales](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlannedComparison.lean).
+The chosen coefficients imply
+2 J Q ≤ K² X Z and allow the
+decoder at R to work at X Z.
+An extra threshold T chosen in
+advance gives T ≤ R and T ≤ Q.
+
+[Obtain the cyclic index bound from evaluation matrices](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderEvaluationIndex.lean).
+Choose the plan for n m places
+with the extra threshold T. At the
+computed precision, the basis tests,
+recovery and layouts certify the unit
+seeds and their peak bounds. Reuse
+the decoder at the output scale to
+deduce that the norm index is at
+least n.
 
 #### A prime product for the selected progression
 

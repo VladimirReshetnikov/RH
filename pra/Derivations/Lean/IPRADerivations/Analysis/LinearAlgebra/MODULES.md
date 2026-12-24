@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,206 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 1,208 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -220,6 +220,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Local/RationalPeakPlan`](Local/RationalPeakPlan.lean) | Short solutions | The structure `PeakPlan` sets K = c m, Y = X^(r ∸ 2) and Z from the row precision. The product and final comparisons use recovery scales m X Z and X Z with the same denominator Q = K X Z. The predicate `PeakPlan.Valid` records the required numerical bounds. |
 | [`Analysis/LinearAlgebra/Local/RationalPeakChoice`](Local/RationalPeakChoice.lean) | Short solutions | The program `PeakPlan.choose` computes c and m before X and H from the order, r, J, B and an extra threshold T. Theorems `PeakPlan.choose_valid` and `PeakPlan.choose_extra` verify validity and T ≤ H. |
 | [`Analysis/LinearAlgebra/Local/RationalPeakPrecision`](Local/RationalPeakPrecision.lean) | Short solutions | For r ≥ 2 and B positive, theorem `PeakPlan.Valid.precision` gives `PeakPlan.Ready`, including Q = c R, H ≤ R, H ≤ Q, X^(r−1) = X Y and the strict separation of `peakConstant` times Q from X R. |
+| [`Analysis/LinearAlgebra/Local/RationalPlannedPeaks`](Local/RationalPlannedPeaks.lean) | Short solutions | For d = 2 n q and a periodic action, `PeakPlan.Ready.peaks` combines the basis tests, recovery and a layout for each column to certify `SeedUnits` and all five `PlacePeaks` bounds for the computed family. |
+| [`Analysis/LinearAlgebra/Local/RationalPlannedComparison`](Local/RationalPlannedComparison.lean) | Short solutions | Theorems `PeakPlan.Ready.cap` and `PeakPlan.Ready.recovery` give 2 J Q ≤ K² X Z and reuse recovery at X Z. For r ≥ 2 and positive B, `PeakPlan.choose_precision` constructs a ready plan with both R and Q at least an arbitrary threshold T. |
 | [`Analysis/LinearAlgebra/Local/RationalApproximationKey`](Local/RationalApproximationKey.lean) | Short solutions | For each multiple iV, `key_at` reads the residues modulo Q of the correction column used in rounding modulo J. Theorem `key_range` places every key below Q^d for positive Q, independently of J and V. |
 | [`Analysis/LinearAlgebra/Local/RationalApproximationCollision`](Local/RationalApproximationCollision.lean) | Short solutions | For positive Q, `collision` computes indices i < j ≤ Q^d whose correction columns have the same residue key modulo Q. The search includes the multiple with index zero. |
 | [`Analysis/LinearAlgebra/Local/RationalApproximationIdentity`](Local/RationalApproximationIdentity.lean) | Short solutions | Given i < j, R = iV+JC, S = jV+JD and D−C = QZ, `combine` gives S−R = (j−i)V + (JQ)Z as an equality of rational columns. |

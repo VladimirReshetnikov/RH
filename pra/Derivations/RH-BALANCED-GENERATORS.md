@@ -2146,6 +2146,39 @@ cancel $h(E_m)>0$. For $2DHI\le R$ this gives $Q\le Gs_m(W)$ with
 $G=4c^2 I$. Finally $2GA\le X$ lets us absorb the constant term
 and deduce $Q X^{r-1}\le 2GAr\,s_m(E_m)$.
 
+## Choosing one precision
+
+For $r=nq\ge2$ the [choice of constants](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakChoice.lean)
+is independent of the units and the evaluation matrices. Write
+$c=1+h(e)+2J+C_0$ and use $A,H,I,G$ above. Set $D=4B$ and
+$B\ge1$. In the notation of the preceding section the recovery
+scale is $R$, and the final peak tests use the smaller scale $XZ$.
+
+$$
+\begin{aligned}
+ m &= 1+G+2GAr, & K &= cm,\\
+ X &= \mathrm{minimum}(K)+2GA+c^2+1, & Y &= X^{r-2},\\
+ A_0 &= c^2 X^{r-1}, &
+ H' &= H+X^r+2DHI+X^r D c A_0^r+T,\\
+ Z &= (K^2XY+2H')KD, & R &= mXZ,\\
+ Q &= KXZ=cR.
+\end{aligned}
+$$
+
+The optional term $T$ can cover a lower bound required by the
+construction of the rows. The [precision proof](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakPrecision.lean)
+gives $H'\le R,Q$. Using $c$ for the full product lets us choose
+$G$ before $K$. Using $K$ for the [final peak tests](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitPeaks.lean)
+absorbs the two losses $G$ and $2GAr$ in the lower bounds.
+Both comparisons use exactly the same integral rows.
+
+The [cyclic index theorem](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderEvaluationIndex.lean)
+`CyclicInclusion.index_of_evaluations` takes the cyclic inclusion,
+separation, fixed inclusion and dimension data, and tests on the
+basis, reconstruction and arrangement of the rows. The
+[computed family](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlannedPeaks.lean)
+supplies all unit witnesses and peak bounds.
+
 ## Lean work remaining
 
 1. Construct the specific extension tables and their cyclic actions.
@@ -2161,6 +2194,3 @@ and deduce $Q X^{r-1}\le 2GAr\,s_m(E_m)$.
    point. For the unit bound, construct the scaled evaluation rows
    and reconstruction matrices for the required orders. Verify the
    basis, recovery and row placement tests for the seed program.
-   Connect the orbit estimates to the numerical schedule in
-   `index_of_matrices` and choose a single precision meeting the
-   comparison, error and separation inequalities.
