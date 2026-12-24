@@ -4698,6 +4698,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalMissingColumn`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMissingColumn.lean) | If some column of G fails the membership test for A, `missingColumn_spec` returns an index below the column count whose column fails. Theorem `missingColumn_before` proves that every earlier column passes. |
 | [`Analysis/LinearAlgebra/Local/RationalMaximalSeed`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMaximalSeed.lean) | Under `MaximalAt`, if T is nonzero modulo p then `MaximalAt.outside` certifies that the computed `outsideMember` is an integral member of the full ideal A outside the multiplication kernel of T on A. |
 | [`Analysis/LinearAlgebra/Local/RationalKernelSeed`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelSeed.lean) | For a prime kernel A on the order under `MaximalAt`, `PrimeKernel.seed` verifies the computed integral columns S = `kernelSeed` and R = `seedValue` with TS = pR and R outside A. |
+| [`Analysis/LinearAlgebra/Local/RationalKernelPartner`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelPartner.lean) | The program `kernelPartner` combines the chosen generator, its quotient and the split of the unit. Under `MaximalAt` and a positive modulus, `PrimeKernel.partner_spec` certifies the computed partner for T with a quotient and four Bézout coefficients. |
+| [`Analysis/LinearAlgebra/Local/RationalTablePartners`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTablePartners.lean) | The table `withPartners` computes each right multiplier from the order, left multiplier and modulus at its address. Theorem `right_partner` evaluates the program and `partner_at` proves the pair condition for a prime kernel under local maximality. |
+| [`Analysis/LinearAlgebra/Local/RationalPrimeList`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeList.lean) | A `PrimeList` uses prime moduli up to the cutoff and prime kernels with no earlier containing kernel at the same modulus. Given order data, a full reference ideal, sufficient capacity and `MaximalBelow`, `PrimeList.valid` certifies the table with computed partners. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTablePrimeList`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTablePrimeList.lean) | Under `MaximalBelow`, `PrimeList.cover` turns containment in a listed kernel at the same prime into residue coverage for prime kernels. With the order, ideal and capacity data, a positive cutoff and a label action on a prefix retaining all eligible degrees, `PrimeList.sieve` gives the reciprocal sieve table with computed partners. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -22690,6 +22694,36 @@ order. The chosen S belongs to A, so TS has
 an integral quotient R by p. Failure of the
 kernel test on A means that R lies outside A.
 This supplies explicit terms for both S and R.
+
+#### Computing partners for a list of prime kernels
+
+[Compute the partner from the multiplier](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelPartner.lean).
+Combine the selected generator and its quotient
+with the split of the unit. For a prime kernel
+under local maximality, the resulting term
+`kernelPartner` pairs with the input T.
+
+[Compute the right multiplier at every address](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTablePartners.lean).
+The table `withPartners` keeps the left
+multipliers and moduli. At each address the
+right multiplier is the partner computed for
+that left multiplier and modulus.
+
+[Verify the table from a list of prime kernels](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeList.lean).
+Require prime moduli up to the cutoff and
+exclude entries whose kernels lie in earlier
+kernels at the same prime. This ensures
+separation. With the order, reference ideal
+and capacity in place, local maximality at
+each such prime certifies the partners.
+
+[Reduce the sieve coverage check to kernel inclusion](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTablePrimeList.lean).
+For each prime up to the cutoff, ask that every
+prime kernel lie in one on the list at that
+prime. With local maximality this supplies the
+required residue multiples. The label action
+only needs to cover a prefix containing every
+entry of degree at most the cutoff.
 
 #### A prime product for the selected progression
 

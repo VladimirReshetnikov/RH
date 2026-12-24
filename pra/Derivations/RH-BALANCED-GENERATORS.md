@@ -718,12 +718,48 @@ The reduction has four steps.
    [sieve program](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableBoundedSieve.lean)
    computes the degree minus two directly.
 
+## Computing partners and removing redundant kernels
+
+The [prime list theorem](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTablePrimeList.lean)
+uses a [local maximality condition](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrderMaximalAt.lean)
+at every prime $p\le v$. For every full ideal $A$ and integral $T$,
+require $TA\subseteq pA$ to imply $T\in p\mathcal O$. This is an
+explicit hypothesis on the order. It rules out the obstruction at
+$\mathbb Z[2i]$ above.
+
+Here is how the list supplies the certificates.
+
+* **Partners.** Put $A=P(T)$ for a nonzero multiplier with prime
+  kernel. Local maximality gives $TA\not\subseteq pA$. Search the
+  basis columns of $A$ for the first $S$ such that $TS\notin pA$.
+  The [quotient program](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelSeed.lean)
+  gives $TS=pR$ with $R\notin A$. Take an idempotent power
+  $Z=RP$ of $R$ modulo $p$, and put $W=e-Z$. By
+  [induction](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeKernelPowers.lean)
+  $Z$ stays outside $A$, so $ZW=pF$ forces $W\in A$. Write $TW=pG$.
+  The [computed partner](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelPartner.lean)
+  is $S'=ZS+W$ with quotient $R'=ZR+G$. Its
+  [Bézout relation](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPatchedBezout.lean)
+  is
+  $pF(Z+2e-S)-TFP+S'W+R'ZP=e$.
+* **Coverage.** If an earlier kernel $P(V)$ contains $P(T)$ at the
+  same prime, then $VS'=pB$. Suppose $pH+TI+S'J+R'L=e$. Using
+  $R'V=TB$ gives $V=T(VI+BL)+p(VH+BJ)$. This
+  [replacement identity](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelRepresentative.lean)
+  lets the sieve use a listed kernel containing the target kernel.
+* **Separation.** Keep an entry only if no earlier entry at that
+  prime contains its kernel. For a distinguishing member, the same
+  split gives complementary elements, one in each kernel. For
+  different primes use scalar Bézout. These
+  [two cases](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalDistinctPrimeKernels.lean)
+  supply the separation witnesses for all retained pairs.
+
 ## Lean work remaining
 
-1. Obtain an order with the required local properties. For each prime
-   kernel construct a pairing certificate. Choose one representative
-   per kernel while preserving the residue multiple condition. Prove
-   separation and control the degree multiplicities.
+1. Obtain an order satisfying the local maximality condition.
+   Enumerate the covering list using the
+   [column containment test](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelColumnsTest.lean).
+   Prove the degree multiplicity bounds and implement the desired cutoff.
 2. Construct the label action for ordinary RH and prove the
    corresponding counts. Apply the
    [scaled lattice estimates](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SurfaceScaledLabelEstimate.lean)
