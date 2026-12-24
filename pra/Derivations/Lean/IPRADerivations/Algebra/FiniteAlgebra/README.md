@@ -394,3 +394,15 @@ monomials and nilpotent truncation (`squarefree_overlap_vanishes`,
 single-slot side absorption (`slot_below_absorbed_into_lower_factor`,
 `slot_above_absorbed_into_upper_factor`), and fast-window pigeonhole slot
 allocation (`bounded_window_sum_le_mul`, `fast_window_pigeonhole_contradiction`).
+
+[LatticeSplitAndFanWalls](LatticeSplitAndFanWalls.lean)
+formalizes in embedded iPRA (zero `GRH/` imports) exact two-share lattice
+splits and convex-hull support inclusion–exclusion (`exact_lattice_split_partner`,
+`two_share_box_alphabet_bound`, `join_comm`, `join_assoc`,
+`support_join_inclusion_exclusion`), angular fan-wall off-sector support and
+short-arc overlap (`fan_wall_off_sector_two_D0`, `fan_wall_off_sector_D0`,
+`fan_wall_overlap_meet_eq`, `fan_wall_overlap_zero_outside_arc`,
+`fan_wall_overlap_cap`), and high-seed momentum-slope weighted averages and
+horizontal fraction bounds (`seed_slope_weighted_average_identity`,
+`seed_horizontal_fraction_lower`, `seed_horizontal_fraction_upper`,
+`seed_anchor_share_lower`).
