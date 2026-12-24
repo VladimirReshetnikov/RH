@@ -5061,6 +5061,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalFilterLinearity`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFilterLinearity.lean) | Theorems `filtered_zero_input`, `filtered_add` and `filtered_scale` give linearity in the input matrix for every prefix of the filter with arbitrary coefficient matrices. |
 | [`Analysis/LinearAlgebra/Local/RationalFilterRegular`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFilterRegular.lean) | In a commutative rational algebra, `filtered_regular` moves left multiplication by any regular matrix through the filter for arbitrary coefficient matrices and input. |
 | [`Analysis/LinearAlgebra/Local/RationalFilterIntegral`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFilterIntegral.lean) | For an integral basis, integral coefficients and integral input, `sandwich_integer`, `filtered_prefix_integer` and `filtered_integer` give integrality of each term in range, each prefix within the width and the full sum. |
+| [`Analysis/LinearAlgebra/Local/RationalFilterOrbit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFilterOrbit.lean) | Theorem `annihilates_at` reads the vanishing test on each positive power below n. For positive n, `filtered_orbit` sends the scaled orbit sum of length n to r^(n−1) I when the filter preserves the identity and vanishes on those powers. |
+| [`Analysis/LinearAlgebra/Local/RationalFilterNonzero`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFilterNonzero.lean) | Theorem `scalar_identity_nonzero` rules out a zero positive multiple of the identity in positive dimension. For positive scale and length, `filtered_orbit_nonzero` proves nonvanishing of the orbit sum when the filter preserves the identity and kills all remaining powers in the sum. |
+| [`Analysis/LinearAlgebra/Local/RationalFilterTwist`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFilterTwist.lean) | Theorem `annihilates_twist` shows that a filter vanishing on the powers S^i for 1 ≤ i < n vanishes on the same powers of L(U)S for every U, when S preserves multiplication in a commutative algebra. |
+| [`Analysis/LinearAlgebra/Local/RationalFilteredHilbert90`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFilteredHilbert90.lean) | Given a cyclic inclusion and an integral filter separating the identity from the remaining powers of the transported generator V, `CyclicInclusion.hilbert90` constructs a nonzero integral γ with U(Vγ) = rγ for integral U of cyclic norm r^n times the target unit and positive r. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -25815,6 +25819,41 @@ integral regular matrices. Their product
 with the integral input is integral.
 Add these terms up to any prefix within
 the common coefficient width.
+
+#### The constant term of a scaled orbit sum
+
+[Isolate the contribution of the identity](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFilterOrbit.lean).
+Assume the filter fixes the identity
+and vanishes on all powers P^i with
+1 ≤ i < n. In the recurrence for the
+filtered sum, only scaling by r remains
+after the first term. The result for
+positive n is r^(n−1) I.
+
+[Detect a nonzero orbit sum](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFilterNonzero.lean).
+A positive multiple of the identity
+has a nonzero first diagonal entry
+in positive dimension. Since the filter
+sends zero to zero, this surviving
+scalar term proves that the original
+sum is nonzero.
+
+[Use one filter for all twists of an action](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFilterTwist.lean).
+Each twisted power is a regular
+multiplier times the corresponding
+power of S. Move the regular multiplier
+outside the filter. The remaining
+filtered power vanishes by the test
+on S alone.
+
+[Obtain a Hilbert 90 witness from one filter](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFilteredHilbert90.lean).
+A separating filter for the transported
+generator works for every twist. For
+positive r the scaled sum is nonzero,
+so the scalar norm condition produces
+a nonzero integral column γ solving
+U(Vγ) = rγ. The filter is independent
+of the choice of U and r.
 
 #### A prime product for the selected progression
 

@@ -1454,11 +1454,40 @@ Then $fm\leq h|C|$. If $h>0$ and $nh\leq m$,
 gives $n\leq |C/\mathrm{im}\,G|$ for the computed norm quotient
 on the enlarged orders, assuming the class presentations.
 
+## A common operator for cyclic descent
+
+On the enlarged source order let $S$ be the transported action
+and write $[u]$ for multiplication by $u$. Suppose two integral
+matrices with columns $a_j,b_j$ give a
+[finite operator](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSeparabilityFilter.lean)
+$$
+F(X)=\sum_{j<m}[a_j]X[b_j],\qquad F(I)=I,\qquad F(S^i)=0\quad(0<i<n).
+$$
+These tests form the hypothesis `Separates`. The operator is linear
+and commutes with left multiplication by $[u]$.
+
+For integral $U$ of relative norm $r^n$ with $r>0$ put $T=[U]S$.
+The [twisted power formula](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTwistedPower.lean)
+writes $T^i$ as the regular matrix of a partial orbit product times
+$S^i$. Hence $T^n=r^n I$ and $F(T^i)=0$ for $0<i<n$. Compute
+$H_0=0$ and $H_{i+1}=rH_i+T^i$. Then $TH_n=rH_n$ and
+[$F(H_n)=r^{n-1}I$](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFilterOrbit.lean).
+The latter identity rules out $H_n=0$ even when the sum of the
+translates of a particular starting column vanishes.
+
+[CyclicInclusion.hilbert90](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFilteredHilbert90.lean)
+selects the first nonzero column $\gamma$ of $H_n$. It is integral
+and satisfies $U\,\sigma(\gamma)=r\gamma$. The coefficients of $F$
+are used in the proof of nonvanishing. The program computing
+$\gamma$ only needs the algebra, action, numerator, denominator
+and period.
+
 ## Lean work remaining
 
 1. Construct the specific extension tables and their cyclic actions.
    Verify the fixed-axis hypotheses or supply the more general
-   fixed-element laws. Construct the residue character and prove
+   fixed-element laws. Supply integral separating coefficients.
+   Construct the residue character and prove
    its principal norm law.
 2. Verify splitting, the class and character tests on selected
    factors, the multiplicities and the treatment of exceptional
