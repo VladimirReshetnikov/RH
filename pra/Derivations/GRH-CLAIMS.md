@@ -5017,6 +5017,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalCyclicFixedAxis`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicFixedAxis.lean) | The structure `CyclicFixedAxis` requires fixed integral columns to lie in the first block. Theorems `CyclicFixedAxis.repeated`, `CyclicFixedAxis.project` and `CyclicFixedAxis.embed` give the repeated action on these columns and the two unital transports. |
 | [`Analysis/LinearAlgebra/Local/RationalCyclicFirstBlock`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicFirstBlock.lean) | Theorems `CyclicFixedAxis.extension`, `CyclicFixedAxis.included` and `CyclicFixedAxis.relativeNorm` construct a cyclic extension with its inclusion and a relative norm of degree n between the enlarged orders. |
 | [`Analysis/LinearAlgebra/Local/RationalCyclicKernelTest`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicKernelTest.lean) | Theorem `CyclicInclusion.kernel_test` puts cyclic norms of members of a paired kernel in any lattice containing its contraction. With class presentations and a full target ideal of the same index, `CyclicInclusion.kernel_tag` identifies the norm tag with its class index. |
+| [`Analysis/LinearAlgebra/Local/RationalPreimageMembership`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPreimageMembership.lean) | Theorem `preimage_mem_iff` tests membership of an integral column in the preimage lattice by testing its image under an integral matrix in the given full lattice. |
+| [`Analysis/LinearAlgebra/Local/RationalPreimageIdeal`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPreimageIdeal.lean) | Theorem `preimage_action` transfers lattice stability through an intertwining matrix. Applying this to each basis element, `preimage_ideal` shows that an integral map respecting multiplication pulls a full ideal back to a full ideal. |
+| [`Analysis/LinearAlgebra/Local/RationalPrimeContraction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeContraction.lean) | For an integral matrix taking an integral column to the unit, `index_dvd_preimage_power` shows that the ideal index divides the dth power of the preimage index. Theorem `prime_contraction` gives equality of indices when the ideal index is prime. |
+| [`Analysis/LinearAlgebra/Local/RationalCyclicContractionIndex`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicContractionIndex.lean) | For a cyclic inclusion, `CyclicInclusion.contracted`, `CyclicInclusion.contract_member` and `CyclicInclusion.contract_index` show that the computed contraction is a full ideal with the required membership law and preserves a prime index. Given class presentations, `CyclicInclusion.prime_kernel_tag` identifies the norm tag of a paired kernel of prime degree with the class of its contraction. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -25410,6 +25414,40 @@ norms in every ideal containing the
 contraction. Given class presentations
 and a target ideal of the kernel degree,
 the norm reader returns that ideal’s class.
+
+#### Contracting ideals along integral maps
+
+[Read membership in a preimage lattice](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPreimageMembership.lean).
+The two blocks of the graph basis send
+coordinates of a preimage member to
+coordinates of its image in the target
+lattice. Graph recovery supplies the
+converse for integral columns.
+
+[Transfer stability to the preimage](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPreimageIdeal.lean).
+Use the two intertwining equations
+to express the image of each transformed
+basis column in the target lattice.
+Recover all preimage coordinates at once
+and apply this argument to each basis
+action of the smaller order.
+
+[Preserve a prime index under contraction](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeContraction.lean).
+Let w be the index of the preimage.
+Multiplying the chosen column by w
+puts it in the preimage, so the ideal
+contains w times the unit. The ideal
+index then divides w^d. When prime it
+divides w, and the preimage formula
+gives divisibility in the other direction.
+
+[Compute the norm class of a kernel of prime degree](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicContractionIndex.lean).
+Take the preimage of the kernel along
+the transported inclusion. This gives
+a full ideal of the same prime index.
+The membership and index laws now
+identify the norm tag with the class
+of that explicit contraction.
 
 #### A prime product for the selected progression
 

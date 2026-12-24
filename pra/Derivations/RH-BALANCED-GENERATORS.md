@@ -1396,13 +1396,47 @@ through the positive power. Together these give
 [the relative norm laws](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicRelativeNorm.lean)
 under the [cyclic descent hypotheses](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicDescent.lean).
 
+## Checking the old multiplication tables and contracting a kernel
+
+The [fixed-axis criterion](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicFixedAxis.lean)
+works on the original integral tables. Write $I$ and $P$ for inclusion
+and projection of the first block. Give a unit-preserving periodic
+action $S$ that preserves multiplication, $d_H=n d_F$, $Ie_F=e_H$,
+and two facts about the coordinates.
+
+* Multiplication by $IY$ is $1_n\otimes L_F(Y)$.
+* A fixed integral column $X$ satisfies $I(PX)=X$.
+
+The first identity gives the determinant power by
+[repeating a diagonal block](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKroneckerNorm.lean).
+[CyclicFixedAxis.relativeNorm](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicFirstBlock.lean)
+then supplies the norm on the computed maximal orders.
+[Including that norm](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicNormImage.lean)
+returns the orbit product. Its first factor belongs to the input
+ideal $B$, so the norm belongs to the contraction of $B$.
+The other factors need only be integral.
+
+Let $V$ denote the lifted inclusion and $J=V^{-1}B$ the
+[computed preimage ideal](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPreimageIdeal.lean).
+Its index $w$ divides the index $b$ of $B$. Also $w e_F$ belongs
+to $J$, so $w e_H$ belongs to $B$ and $b\mid w^{d_H}$.
+[For prime $b$](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeContraction.lean)
+this gives $b=w$. Consequently
+[CyclicInclusion.prime_kernel_tag](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclicContractionIndex.lean)
+identifies the norm class of a prime-index kernel with the class
+of this explicit contraction. The argument uses primality of the
+index. A prime ideal of higher residue degree may lose index on
+contraction.
+
 ## Lean work remaining
 
-1. Supply cyclic actions and fixed-element projection laws for
-   the specific extensions. Construct the residue character and prove its principal norm law.
-   Verify the character and norm tests on selected factors.
-2. Construct the projection for the extensions used in the proof,
-   verify the splitting and multiplicity assertions, and account
-   for the exceptional primes.
+1. Construct the specific extension tables and their cyclic actions.
+   Verify the fixed-axis hypotheses or supply the more general
+   fixed-element laws. Construct the residue character and prove
+   its principal norm law.
+2. Verify splitting, the class and character tests on selected
+   factors, the multiplicities and the treatment of exceptional
+   primes. For larger indices, justify the required norm class
+   without assuming equality of indices for every contraction.
 3. Supply the arithmetic witnesses for the graph and the extra
    point, including the required lower bound for the norm quotient.
