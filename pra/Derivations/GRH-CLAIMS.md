@@ -5200,6 +5200,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderUnitClasses`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderUnitClasses.lean) | Under separation and SI = I, `CyclicInclusion.index_of_unit_classes` bounds the cyclic norm index below by n from a stable unit congruence with a test and bounded representatives, a kernel norm lift and one unit with fixed class and the orbit gap. |
 | [`Analysis/LinearAlgebra/Local/RationalUnitSubgroup`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitSubgroup.lean) | The predicate `UnitCoset` expresses w = uv for a unit u in the subgroup. By `UnitSubgroup.coset_iff`, this is equivalent to membership of w/v. Theorem `UnitSubgroup.coset_one` identifies the coset of the identity with the subgroup. |
 | [`Analysis/LinearAlgebra/Local/RationalUnitCosetCongruence`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitCosetCongruence.lean) | Theorem `UnitSubgroup.congruence` makes the coset relation a multiplicative congruence. Theorem `stable_cosets` proves that a periodic action preserving membership also preserves the coset relation. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitCosetTest`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitCosetTest.lean) | Theorem `cosetTest_at` evaluates the test for v and w by reading the subgroup test on w/v. Theorem `UnitSubgroup.comparison` converts a membership test on units into a comparison test for cosets. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitClassScore`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitClassScore.lean) | The program `classScore` reads the height of a matching unit or defaults to the input height. Theorems `UnitCongruence.score_unit` and `UnitCongruence.score_word` identify each score with a height in the class and realize every such height up to H. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitClassMinimum`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitClassMinimum.lean) | Given a comparison test, `UnitCongruence.minimum` finds a unit of least height in any given class by minimizing the score with the input height as the search bound. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitHeightDescent`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitHeightDescent.lean) | For a congruence with a comparison test, `UnitCongruence.reduction` bounds representatives by H if every unit above H admits a shorter equivalent. Theorem `UnitSubgroup.reduction` specializes this to shortening by a subgroup element. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -26999,6 +27003,37 @@ multiply witnesses for transitivity and
 the product law. Applying the action
 to a witness gives stability whenever
 membership is preserved.
+
+[Compute the coset comparison](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitCosetTest.lean).
+Form the quotient w/v using the unit
+inverse program. The quotient is a unit,
+so the membership test returns zero
+exactly when v and w have the same
+coset.
+
+#### Height descent within one unit class
+
+[Score a bounded list of words](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitClassScore.lean).
+When a row matches the input, use the
+height of that row. Otherwise use the
+height of the input itself. Every score
+is thus attained by a unit in the class,
+and the list includes all heights in the
+class up to the search bound.
+
+[Minimize height throughout the class](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitClassMinimum.lean).
+Use the height of the input as the
+bound on the words. The input itself
+appears among the scores. Any unit
+higher than the bound therefore has
+height above the minimum.
+
+[Deduce a bound from one step of descent](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitHeightDescent.lean).
+If a representative of least height
+were above H, the step would give a
+shorter unit in its class. For cosets,
+multiplication by a suitable subgroup
+element supplies this step.
 
 #### A prime product for the selected progression
 
