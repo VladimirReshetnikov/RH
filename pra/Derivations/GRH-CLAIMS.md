@@ -4682,6 +4682,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalPrimeKernelPowers`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeKernelPowers.lean) | At a generated model point, `PrimeKernel.power_out` keeps every power of an integral column R outside a prime kernel whenever R lies outside it. Bounded induction uses properness at zero and cancellation at each successor. |
 | [`Analysis/LinearAlgebra/Local/RationalOrderKernelComplement`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrderKernelComplement.lean) | For a positive modulus p, `order_kernel_scaled` puts every integral multiple of p in each multiplication kernel modulo p on the order. In particular `kernel_complement` gives membership of ZW from ZW = pF with F integral. |
 | [`Analysis/LinearAlgebra/Local/RationalPrimeKernelSplit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeKernelSplit.lean) | For integral R outside a prime kernel on the order modulo p, `PrimeKernel.split` gives integral Z, W, P and F with Z = RP, Z + W = e and ZW = pF at a generated model point. The kernel excludes Z and contains W. |
+| [`Analysis/LinearAlgebra/Local/RationalPatchedBezout`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPatchedBezout.lean) | Given Z = RP, Z + W = e, ZW = pF and GZ = TF, `patched_bezout_identity` writes e as a combination of p, T, ZS + W and ZR + G. With an integral basis and integral e, S, Z, W, P and F, `patched_bezout` certifies the four integral coefficients. |
+| [`Analysis/LinearAlgebra/Local/RationalQuotientInterchange`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalQuotientInterchange.lean) | For TW = pG and ZW = pF with p positive, `quotient_interchange` cancels the common scalar to prove GZ = TF. For TS = pR and TW = pG, `patched_product` computes (ZS + W)T = p(ZR + G). |
+| [`Analysis/LinearAlgebra/Local/RationalPatchedPair`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPatchedPair.lean) | For integral data satisfying TS = pR, Z = RP, Z + W = e, ZW = pF and TW = pG with p positive, `patched_pair` gives a `kernelPair` for T and ZS + W with quotient ZR + G and four explicit integral Bézout coefficients. |
+| [`Analysis/LinearAlgebra/Local/RationalPrimeKernelPair`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeKernelPair.lean) | At a generated model point, suppose T has prime kernel modulo a positive p. Given integral S and R with TS = pR and R outside that kernel, `PrimeKernel.pair` supplies a partner for T, its quotient and four integral Bézout coefficients. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -22558,6 +22562,34 @@ Its complement W satisfies `ZW = pF` with F
 integral, so cancellation puts W in the
 kernel. The construction also gives the
 integral quotient P in `Z = RP`.
+
+#### A partner for a prime kernel
+
+[Compute the Bézout coefficients for the modified multipliers](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPatchedBezout.lean).
+Given `Z = RP`, `Z + W = e`, `ZW = pF`
+and `GZ = TF`, set `S′ = ZS + W` and
+`R′ = ZR + G`. The coefficients of p, T,
+S′ and R′ expressing e are `F(Z + 2e − S)`,
+`−FP`, W and ZP, respectively.
+
+[Relate the quotients of two products by p](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalQuotientInterchange.lean).
+From `TW = pG` and `ZW = pF`, cancel the
+positive scalar p to obtain `GZ = TF`.
+Combining `TS = pR` and `TW = pG` then
+gives `S′T = pR′`.
+
+[Construct the kernel pair from a split of the unit](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPatchedPair.lean).
+Given the integral columns in these identities,
+combine the product equation with the Bézout
+relation. This certifies the pair of T and S′
+with quotient R′ in the order.
+
+[Reduce the partner construction to one quotient outside the kernel](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeKernelPair.lean).
+For a prime kernel at T, suppose `TS = pR`
+with R outside the kernel. Split the unit
+at R. The complement W belongs to the kernel,
+so `TW = pG` for an integral G. The preceding
+construction then gives a partner for T.
 
 #### A prime product for the selected progression
 
