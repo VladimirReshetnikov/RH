@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **692 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **693 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Distance between natural terms
 
@@ -120,6 +120,13 @@ the chosen index with both inputs.
 The scan retains its current index on ties.
 Theorem `winner_spec` gives both the index bound
 and the comparison with every candidate.
+
+[Restrict a minimum to indices with a nonzero flag](AdmissibleMinimum.lean).
+Supply an admissible index j below K to
+`choose score flag j K z`. Use `choose_spec`
+for the range and flag of the result and
+`choose_minimal` to compare its score against
+any admissible candidate.
 
 ## Lexicographic order on signed sequences
 
@@ -594,7 +601,7 @@ induction step needs the bound `i < N`, use `ipra_binduct_upto N` and
 
 ## Catalog and ledgers
 
-- [`MODULES.md`](MODULES.md) — detailed module catalog (486 entries).
+- [`MODULES.md`](MODULES.md) — detailed module catalog (487 entries).
 - [`FIBER-CLAIMS.md`](../../../FIBER-CLAIMS.md) — claim-by-claim audit for the FIBER packet.
 - [`FINITE-DEMAND-CLAIMS.md`](../../../FINITE-DEMAND-CLAIMS.md) — claim-by-claim audit for the finite-demand packet.
 - [Prefix rules](SequencePrefixRules.lean) collect what every use of agreement through an index needs: it is reflexive, symmetric, transitive and monotone in the index; the two forms with a strict bound; a sequence computed at two lengths.

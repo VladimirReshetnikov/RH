@@ -4670,6 +4670,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalResidueMultiples`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalResidueMultiples.lean) | For positive dimension and modulus p, `border_iff_key_zero` characterizes integral columns in pI by equality with the zero residue key. If T ≡ ZU modulo p, `residue_multiple` transfers vanishing from Z to T and `residue_extend` yields Ta ≡ Z(Ua) for any integral a. |
 | [`Analysis/LinearAlgebra/Local/RationalKernelMultiples`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelMultiples.lean) | For T congruent to ZU modulo a positive m, `kernel_columns_multiple` places the generators of the kernel of Z in that of T on any full ideal. Thus `kernel_degree_multiple` gives degree(T) ≤ degree(Z). |
 | [`Analysis/LinearAlgebra/Local/RationalKernelResidues`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelResidues.lean) | For any positive modulus m and any full ideal, `kernel_degree_residue` proves equal kernel indices for integral multipliers with equal residue keys modulo m. The proof applies `unit_multiple_key` in both directions. |
+| [`Foundations/AdmissibleMinimum`](Lean/IPRADerivations/Foundations/AdmissibleMinimum.lean) | Given j below K with a nonzero flag, `choose_spec` returns an index below K with a nonzero flag and `choose_minimal` bounds its score by the score of every other admissible index. Rejected indices receive the score of j plus one. |
+| [`Analysis/LinearAlgebra/Local/RationalResidueCandidates`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalResidueCandidates.lean) | The candidate at i is ZU for the integral column U decoded from i. Theorem `residueFlag_iff` identifies admissibility with a nonzero residue modulo p. The programs `residueActive` and `residueScore` read this flag and the kernel index on the order. |
+| [`Analysis/LinearAlgebra/Local/RationalResidueTrial`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalResidueTrial.lean) | If T is nonzero modulo p and congruent to ZU there, `residue_trial` gives an active candidate at the residue key of U with score equal to the kernel degree of T on the order. |
+| [`Analysis/LinearAlgebra/Local/RationalResidueMinimum`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalResidueMinimum.lean) | For an integral Z nonzero modulo a positive p, `residue_minimum` proves that the chosen multiple is integral and nonzero modulo p. Theorem `residue_minimal` bounds its kernel index on the order by that of every nonzero residue multiple of Z. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -22457,6 +22461,35 @@ When T and Z agree modulo m, use the unit of
 the algebra as the second factor. This gives
 the index inequalities in both directions
 for every full ideal.
+
+#### Choosing a nonzero residue multiple of minimum degree
+
+[Minimize a score over admissible indices](Lean/IPRADerivations/Foundations/AdmissibleMinimum.lean).
+Start with a known admissible j below K.
+Assign each rejected index the score of j
+plus one, then minimize over all indices
+below K. This avoids the need for a common
+upper bound on the scores.
+
+[Score the residue multiples of Z](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalResidueCandidates.lean).
+Each address decodes an integral column U.
+Use the nonzero residue test on ZU as the
+flag and the index of its multiplication
+kernel on the order as the score.
+
+[Compare with any nonzero residue multiple](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalResidueTrial.lean).
+For T congruent to ZU, take the key of U as
+the trial address. After decoding, the product
+still agrees with T modulo p. Its flag is
+therefore active whenever T is nonzero modulo
+p, and its score is the degree of T.
+
+[Select a nonzero multiple of minimum degree](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalResidueMinimum.lean).
+When Z is nonzero modulo p, multiplying by
+the unit gives an initial admissible address.
+The chosen multiple is nonzero modulo p and
+has kernel index on the order no greater than
+that of any other nonzero multiple modulo p.
 
 #### A prime product for the selected progression
 
