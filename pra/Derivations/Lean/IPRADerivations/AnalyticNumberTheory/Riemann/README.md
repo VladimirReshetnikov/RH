@@ -2,7 +2,7 @@
 
 Back to [`AnalyticNumberTheory/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **108 Lean modules** (80 at the top level plus 2 subdirectories). Formal statements of RH, Dirichlet GRH, and Dedekind ERH as literal iPRA sentences (`Hypotheses.lean`, `Hierarchy.lean`, `StandardReading.lean`), together with internal equivalences, Cayley/Taylor packets, and single-cutoff prime criteria. For the WIP proof of `RiemannIPRA.GRH`, see [`../GRH/README.md`](../GRH/README.md).
+This directory contains **109 Lean modules** (81 at the top level plus 2 subdirectories). Formal statements of RH, Dirichlet GRH, and Dedekind ERH as literal iPRA sentences (`Hypotheses.lean`, `Hierarchy.lean`, `StandardReading.lean`), together with internal equivalences, Cayley/Taylor packets, and single-cutoff prime criteria. For the WIP proof of `RiemannIPRA.GRH`, see [`../GRH/README.md`](../GRH/README.md).
 
 ## Subdirectories
 
@@ -28,3 +28,7 @@ If `b < 2^(1+aℓ^k)` and `2(a+1) ≤ N^e`, then
 ## Catalog
 
 - [`../MODULES.md`](../MODULES.md) — module-by-module descriptions for all non-GRH directories under `AnalyticNumberTheory/`.
+
+## Odd-even `lcmLayers` splitting and `pwLayers` reduction
+
+[Split `lcmLayers (4D) (2X)` into `lcmLayersOdd (4D) X · lcmLayers (2D) X` and cancel one copy of `blog(lcmLayers D X)`](OddEvenLcmAndPwLayersRH.lean) using `LcmSuccAndDoubleLayerBounds.lcmLayers_two_mul_D_{le_lower,le_upper}`, reducing `RiemannIPRA.RH` to two-sided bounds between `8·D + 3·blog(lcmLayers D X)` and `blog(lcmLayersOdd (4D) X) + blog(pwLayers D X) + 2·B·blog(lcmu X) + blog(unweightedExcessBand X B)` with budgets `63,977` (forward) and `63,969` (backward).
