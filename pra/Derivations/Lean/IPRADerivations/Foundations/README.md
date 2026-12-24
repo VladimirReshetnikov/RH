@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **675 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **679 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Distance between natural terms
 
@@ -83,6 +83,27 @@ For a parameter `x` with `hx : Γ ⊢[PRAAx] x ≐ pairT a d`, use
 also show how to finish a remaining equality after the lookup.
 Use [`ipra_table`](../Analysis/LinearAlgebra/Matrices/TableLookupTactic.lean)
 for a table indexed by a row and column.
+
+## Lexicographic order on signed sequences
+
+[Compare the signed entries read by a program](SignedLexEntries.lean).
+For `i < d`, use `agree_at` to read equality at `i`
+from agreement through length `d`. Use `lex_at` to
+deduce `Xᵢ ≤ Yᵢ` when the preceding entries agree.
+
+[Shorten or extend the prefix](SignedLexPrefix.lean) with `agree_cut`,
+`lex_cut`, `agree_succ` or `lex_succ`. Extending the
+order requires a comparison at the next index only
+under the assumption of earlier agreement.
+
+[Compare two sequences in either direction](SignedLexOrder.lean)
+by `lex_total`. From comparisons in both directions,
+`lex_antisymm` gives equality of the signed values
+at every position below the prefix length.
+
+[Compose comparisons](SignedLexTransitivity.lean) with `lex_trans`
+and replace either input by a sequence agreeing
+on the prefix with `lex_congr`.
 
 ## Sums over coded lists and tables
 
@@ -524,7 +545,7 @@ induction step needs the bound `i < N`, use `ipra_binduct_upto N` and
 
 ## Catalog and ledgers
 
-- [`MODULES.md`](MODULES.md) — detailed module catalog (469 entries).
+- [`MODULES.md`](MODULES.md) — detailed module catalog (473 entries).
 - [`FIBER-CLAIMS.md`](../../../FIBER-CLAIMS.md) — claim-by-claim audit for the FIBER packet.
 - [`FINITE-DEMAND-CLAIMS.md`](../../../FINITE-DEMAND-CLAIMS.md) — claim-by-claim audit for the finite-demand packet.
 - [Prefix rules](SequencePrefixRules.lean) collect what every use of agreement through an index needs: it is reflexive, symmetric, transitive and monotone in the index; the two forms with a strict bound; a sequence computed at two lengths.

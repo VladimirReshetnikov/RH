@@ -4388,6 +4388,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalUnitTest`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitTest.lean) | For integral V in an algebra with integral basis and identity, `unit_test` characterizes N(V) = 1 by an explicit integral right inverse. Theorem `inverse_of_norm` gives the witness `unitInverse` = R(V)♯e. |
 | [`Analysis/LinearAlgebra/Local/RationalUnitWord`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitWord.lean) | The program `unitWord` decodes a centered word and substitutes the identity if the norm test fails. Theorem `unit_word` certifies an integral inverse for each output. Theorem `word_of_inverse` recovers every integral unit of height at most H at an index below (2H+1)^d. |
 | [`Analysis/LinearAlgebra/Local/RationalBalancedCoverage`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedCoverage.lean) | For nonzero balanced integral X and balanced Y = XV with integral unit V, `balanced_coverage` finds a word j below (2U+1)^d carrying X to Y. The bound U = (1+(K+1)·C·K)^d depends on the field presentation and balance constant, independently of the common norm. |
+| [`Foundations/SignedLexEntries`](Lean/IPRADerivations/Foundations/SignedLexEntries.lean) | For a program reading signed entries, `agree` compares the first d values for equality. The formula `lex` requires Xᵢ ≤ Yᵢ at each i < d where the preceding entries agree. Theorems `agree_at` and `lex_at` read these comparisons, and `agree_dec` decides agreement. |
+| [`Foundations/SignedLexPrefix`](Lean/IPRADerivations/Foundations/SignedLexPrefix.lean) | Theorems `agree_cut` and `lex_cut` restrict agreement and order to a shorter prefix. Theorems `agree_succ` and `lex_succ` extend by one entry. For order the new comparison is required only when the old prefixes agree. |
+| [`Foundations/SignedLexOrder`](Lean/IPRADerivations/Foundations/SignedLexOrder.lean) | Theorems `lex_refl` and `lex_total` establish reflexivity and totality. Theorem `lex_antisymm` turns comparison in both directions into equality of all signed entries on the prefix, and `lex_of_agree` gives the converse. |
+| [`Foundations/SignedLexTransitivity`](Lean/IPRADerivations/Foundations/SignedLexTransitivity.lean) | Theorems `agree_trans` and `lex_trans` compose agreements and lexicographic comparisons. Theorem `lex_congr` allows either sequence to be replaced by one agreeing at every position below the given length. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -20185,6 +20189,31 @@ with constant `C`, their equal norms imply
 `‖V‖ ≤ U = (1+(K+1)·C·K)^d`. The index of `V` in
 this box gives a word below `(2U+1)^d` whose unit
 takes `X` to `Y`.
+
+#### Lexicographic order on signed sequences
+
+[Read signed entries from a pair of natural programs](Lean/IPRADerivations/Foundations/SignedLexEntries.lean).
+The bounded formula `agree` compares the first `d`
+integer values for equality. The formula `lex` requires
+`Xᵢ ≤ Yᵢ` at every `i < d` where the two sequences
+agree at all earlier positions.
+
+[Restrict or extend a prefix comparison](Lean/IPRADerivations/Foundations/SignedLexPrefix.lean).
+Agreement and order pass to shorter prefixes.
+To extend the order by one position, compare
+the new entries only if the old prefixes agree.
+
+[Compare any two signed prefixes](Lean/IPRADerivations/Foundations/SignedLexOrder.lean).
+When the old prefixes tie, the next entry decides
+their order. Comparison in both directions is
+equivalent to entrywise agreement as integers.
+
+[Compose comparisons X ≤ Y ≤ Z](Lean/IPRADerivations/Foundations/SignedLexTransitivity.lean).
+Where the prefixes of `X` and `Z` agree,
+antisymmetry forces the prefix of `Y` to agree too.
+Both comparisons then apply at the next coordinate.
+Replacing either input by an agreeing sequence
+preserves the order.
 
 #### A prime product for the selected progression
 

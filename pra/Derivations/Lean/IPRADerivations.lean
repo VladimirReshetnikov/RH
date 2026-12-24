@@ -25726,6 +25726,10 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalBalancedGenerator
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalUnitTest
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalUnitWord
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalBalancedCoverage
+import IPRADerivations.Foundations.SignedLexEntries
+import IPRADerivations.Foundations.SignedLexPrefix
+import IPRADerivations.Foundations.SignedLexOrder
+import IPRADerivations.Foundations.SignedLexTransitivity
 import IPRADerivations.Foundations.BoundedSections
 import IPRADerivations.Algebra.FiniteSeries.TowerPowerBasisMatrix
 import IPRADerivations.Combinatorics.TwoFlagMatching
