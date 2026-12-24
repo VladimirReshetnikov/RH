@@ -112,6 +112,7 @@ Back to [finite algebras](README.md).
 | [`TranslationExtensionSubgroup`](TranslationExtensionSubgroup.lean) | Translation tables | In a commutative group table, `NormCycle.inverse` finds the inverse of each extension row on the same list. With J(n) = F(g), `NormCycle.subgroup` shows that the rows J(t)F(u) for t below n form a subgroup. |
 | [`TranslationPowerDifference`](TranslationPowerDifference.lean) | Translation tables | For i ≤ j below n, `NormCycle.difference` reduces J(i)F(u) = J(j)F(v) to J(j−i)F(v) = F(u). If such a difference must vanish, `NormCycle.separate` recovers equality of the exponents. |
 | [`TranslationMonoid`](TranslationMonoid.lean) | Translation tables | For a closed associative commutative table with a left identity and an inverse for every entry, `group_of_inverse` derives both cancellation laws and left division, giving a group table. |
+| [`TranslationChange`](TranslationChange.lean) | Translation tables | In a commutative group table, `Group.change_hom` makes G an endomorphism if G maps into the table and G(i)i = A(i) for an endomorphism A. Theorem `Group.change_fixed` gives g = e from gi = i. |
 
 ## Cyclic rational algebras
 

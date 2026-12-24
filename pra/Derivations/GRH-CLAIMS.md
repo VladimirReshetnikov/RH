@@ -5181,6 +5181,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalUnitLabelPrograms`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitLabelPrograms.lean) | The programs `unitTable`, `unitAction`, `unitNorm` and `unitChange` read the labels of products, action values, orbit products and ratios S(v)v⁻¹ on chosen representatives. |
 | [`Analysis/LinearAlgebra/Local/RationalUnitLabels`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitLabels.lean) | The hypotheses `UnitLabels` supply a multiplicative congruence on integral units and representatives for all labels. Theorems `UnitLabels.map` and `UnitLabels.map_at` identify the label of a product with multiplication in the computed table. |
 | [`Analysis/LinearAlgebra/Local/RationalUnitLabelGroup`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitLabelGroup.lean) | For a finite multiplicative labelling of integral units with representatives, `UnitLabels.group` proves that the computed table is an abelian group under the order hypotheses. |
+| [`Algebra/FiniteAlgebra/TranslationChange`](Lean/IPRADerivations/Algebra/FiniteAlgebra/TranslationChange.lean) | In a commutative group table, `Group.change_hom` makes G an endomorphism if G maps into the table and G(i)i = A(i) for an endomorphism A. Theorem `Group.change_fixed` gives g = e from gi = i. |
+| [`Analysis/LinearAlgebra/Local/RationalStableOrbit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStableOrbit.lean) | Under `StableLabels` for a periodic action, `UnitLabels.stable_orbit` propagates equality of two unit labels to their orbit products of every given length. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitLabelMap`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitLabelMap.lean) | For a multiplicative map preserving units and equality of labels, `UnitLabels.induced` proves that evaluation on chosen representatives is an endomorphism of the label table and agrees with the map on all units. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitLabelEndomorphisms`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitLabelEndomorphisms.lean) | For a periodic action preserving unit labels, `UnitLabels.action` and `UnitLabels.norm` give endomorphisms induced by the action and the full orbit product, with evaluation laws on all units. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -26833,6 +26837,36 @@ commutativity from the unit representatives.
 The label of the inverse representative
 supplies an inverse in the table, giving
 the remaining group laws.
+
+#### Endomorphisms induced on unit labels
+
+[Recover multiplicativity from the change equation](Lean/IPRADerivations/Algebra/FiniteAlgebra/TranslationChange.lean).
+In a commutative group table, compare
+G(ij) and G(i)G(j) after multiplication
+by ij. The two products agree by the
+equation for G and multiplicativity of A.
+Cancel ij to finish.
+
+[Propagate equality along orbit products](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStableOrbit.lean).
+Both empty products are the identity.
+In the successor step, the action preserves
+equal labels of the shorter products.
+Multiplication by the original units then
+preserves equality again.
+
+[Induce a map on the label table](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitLabelMap.lean).
+A unit and the representative of its
+label have equally labeled images.
+Apply this also to products of two
+representatives to obtain multiplicativity
+on the entire table.
+
+[Compute action and norm on unit labels](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitLabelEndomorphisms.lean).
+The same induction on orbit products
+supplies stability for the full period.
+The action and the orbit product are
+multiplicative, so both descend to the
+label table.
 
 #### A prime product for the selected progression
 

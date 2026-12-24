@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **2,382 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
+This directory contains **2,383 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
 
 ## Main themes
 
@@ -633,6 +633,10 @@ of exponents below n.
 for a commutative monoid on a bounded
 interval.
 
+[Obtain the change endomorphism](FiniteAlgebra/TranslationChange.lean)
+from the equation G(i)i = A(i)
+for an endomorphism A.
+
 ## Catalog
 
-- [`MODULES.md`](MODULES.md) — 442-module catalog linking each Lean file to its source packet and proved theorems.
+- [`MODULES.md`](MODULES.md) — 443-module catalog linking each Lean file to its source packet and proved theorems.

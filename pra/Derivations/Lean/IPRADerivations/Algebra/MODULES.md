@@ -1,6 +1,6 @@
 # `Algebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 442 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 443 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -156,6 +156,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`Algebra/FiniteAlgebra/TranslationExtensionSubgroup`](FiniteAlgebra/TranslationExtensionSubgroup.lean) | Translation tables | In a commutative group table, `NormCycle.inverse` finds the inverse of each extension row on the same list. With J(n) = F(g), `NormCycle.subgroup` shows that the rows J(t)F(u) for t below n form a subgroup. |
 | [`Algebra/FiniteAlgebra/TranslationPowerDifference`](FiniteAlgebra/TranslationPowerDifference.lean) | Translation tables | For i ≤ j below n, `NormCycle.difference` reduces J(i)F(u) = J(j)F(v) to J(j−i)F(v) = F(u). If such a difference must vanish, `NormCycle.separate` recovers equality of the exponents. |
 | [`Algebra/FiniteAlgebra/TranslationMonoid`](FiniteAlgebra/TranslationMonoid.lean) | Translation tables | For a closed associative commutative table with a left identity and an inverse for every entry, `group_of_inverse` derives both cancellation laws and left division, giving a group table. |
+| [`Algebra/FiniteAlgebra/TranslationChange`](FiniteAlgebra/TranslationChange.lean) | Translation tables | In a commutative group table, `Group.change_hom` makes G an endomorphism if G maps into the table and G(i)i = A(i) for an endomorphism A. Theorem `Group.change_fixed` gives g = e from gi = i. |
 | [`Algebra/FiniteAlgebra/Packed/UnitScalarReadback`](FiniteAlgebra/Packed/UnitScalarReadback.lean) | Packed finite algebras | Theorem `integral_of_unit_agreement` derives integrality at p from the bounded unit and vector agreement tests in any positive basis width. Multiplying by the first basis vector supplies the primitive coordinate. |
 | [`Algebra/FiniteAlgebra/Monic/MonicWordAgreement`](FiniteAlgebra/Monic/MonicWordAgreement.lean) | Monic quotients | Repacking coefficients at a larger radix preserves them after reduction. Theorem `reduced_product_agreement` compares reduced products at a common working width when one coefficient modulus divides the other. |
 | [`Algebra/FiniteAlgebra/Monic/MonicLiftAgreement`](FiniteAlgebra/Monic/MonicLiftAgreement.lean) | Monic quotients | For positive target base q, `residue_relation_eq_lift` identifies the packed residue relation with the repacked coefficient word. Theorem `residue_relation_eq_prescribed` specializes to the selected word at modulus p^k. |

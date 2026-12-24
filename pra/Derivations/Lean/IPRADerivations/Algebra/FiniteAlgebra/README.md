@@ -141,6 +141,11 @@ Use `group_of_inverse` with closure,
 associativity, commutativity, a left identity
 and an inverse for each entry.
 
+[Use the change equation in a group table](TranslationChange.lean).
+Apply `Group.change_hom` for multiplicativity
+and `Group.change_fixed` to deduce that any
+translation fixing one entry is trivial.
+
 ## Rational bases and determinant readings
 
 [Encode the multiplication table of a rational basis](RationalBasisReading.lean).
