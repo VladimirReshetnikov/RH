@@ -25798,6 +25798,10 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalOrbitRadius
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalOrbitCount
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalOrbitLarger
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalOrbitScaling
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPrincipalMembership
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPrincipalEquality
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPrincipalIndex
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalOrbitCosetScale
 import IPRADerivations.Foundations.BoundedSections
 import IPRADerivations.Algebra.FiniteSeries.TowerPowerBasisMatrix
 import IPRADerivations.Combinatorics.TwoFlagMatching

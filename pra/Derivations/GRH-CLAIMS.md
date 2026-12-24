@@ -4460,6 +4460,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalOrbitCount`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitCount.lean) | For t ≤ R^d and H ≥ C·R, `orbit_count` derives the equality of the canonical count and the word count at radius H in iPRA. Theorem `orbit_count_at` gives the corresponding equality at a model point. |
 | [`Analysis/LinearAlgebra/Local/RationalOrbitLarger`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitLarger.lean) | For q ≥ 1, t ≤ R^d and C·R ≤ qH, `larger_count` identifies the canonical count with the count on the grid of side q(2H + 1) translated by −qH in every coordinate. |
 | [`Analysis/LinearAlgebra/Local/RationalOrbitScaling`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitScaling.lean) | For d,q ≥ 1 and t ≤ R^d, `orbit_scale` bounds the absolute difference between orbitCount(q^d·t) and q^d·orbitCount(t) by q^d·d·(2C·R + 1)^(d−1)·orbitCost(d,D,C) in iPRA. |
+| [`Analysis/LinearAlgebra/Local/RationalPrincipalMembership`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrincipalMembership.lean) | For integral X of positive norm and integral Y, `principal_quotient` recovers an integral V with XV = Y when Y passes the zero coset test for multiplication by X. In positive dimension `principal_of_product` proves the converse. |
+| [`Analysis/LinearAlgebra/Local/RationalPrincipalEquality`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrincipalEquality.lean) | Theorem `principal_norm_dvd` turns membership into norm divisibility, and `principal_norm_eq` gives equal norms from mutual membership for positive norms. Theorem `principal_unit` recovers a unit from membership and equal positive norms. Theorem `samePrincipal_of_unit` returns mutual membership. |
+| [`Analysis/LinearAlgebra/Local/RationalPrincipalIndex`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrincipalIndex.lean) | For an integral field presentation with basis entries bounded by D, `principal_index_spec` gives an accepted word for the ideal of each nonzero integral generator under the cutoff, using the prescribed balance bound and sufficient radius. Theorem `principal_word_unique` excludes two accepted words for the same ideal. |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitCosetScale`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitCosetScale.lean) | For c the positive absolute determinant of A, t ≤ R^d and C·R ≤ cH, `orbit_coset_scale` bounds the difference between the canonical count and c times the count in a given coset by c^d·d·(2H + 1)^(d−1)·orbitCost(d,D,C). |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -20720,6 +20724,39 @@ For `q ≥ 1` and `t ≤ R^d`, use side `2C·R + 1`
 and its `q`-fold dilation. The absolute difference
 between `S(q^d·t)` and `q^d·S(t)` is at most
 `q^d · d · (2C·R + 1)^(d−1) · orbitCost(d,D,C)`.
+
+#### Principal ideals and accepted words
+
+[Test membership in a principal ideal](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrincipalMembership.lean).
+For integral `X` of positive norm, compare the coset
+codes of `Y` and zero modulo the image of multiplication
+by `X`. If the codes agree, `principalQuotient`
+computes an integral `V` with `XV = Y`.
+Conversely, in positive dimension such a product
+passes the test.
+
+[Recover a unit from equal principal ideals](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrincipalEquality.lean).
+For positive norms, mutual membership gives
+divisibility of norms in both directions. With equal
+norms, the integral quotient from one inclusion has
+norm one, giving a unit and its explicit inverse.
+Conversely, multiplying by a unit gives both inclusions
+in positive dimension.
+
+[Index the nonzero principal ideals under the cutoff](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrincipalIndex.lean).
+In the field case with integral presentation bounded
+by `D`, take `C = balanceBound(d,D,e)`, `t ≤ R^d`
+and `H ≥ C·R`. Every nonzero integral generator of
+norm at most `t` yields an accepted word for its ideal.
+Two accepted words for the same ideal have equal indices.
+
+[Compare the canonical count with one lattice coset](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitCosetScale.lean).
+Let `c` be the positive absolute determinant of `A`.
+If `t ≤ R^d` and `C·R ≤ cH`, the grid of side
+`c(2H + 1)` translated by `−cH` in each coordinate
+captures the full count. Its difference from `c`
+times the count in `Y` modulo `A` is at most
+`c^d · d · (2H + 1)^(d−1) · orbitCost(d,D,C)`.
 
 #### A prime product for the selected progression
 
