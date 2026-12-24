@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 258 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 261 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -226,6 +226,9 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Gram/RationalFixedSelector`](Gram/RationalFixedSelector.lean) | Selector matrices | If p fixes every index below N, `matrix_of_fixed` identifies its selector with the identity. Theorem `fixed_determinant` gives the exact determinant (1−z)^N of the Euler factor for any rational z. |
 | [`Analysis/LinearAlgebra/Gram/RationalEulerUpdate`](Gram/RationalEulerUpdate.lean) | Selector matrices | For z = u/(qv), q,v ≥ 1 and u ≤ v, `update_bound` bounds the absolute determinant after an approximate Euler step by (1 + 1/q²)^N times the previous absolute determinant plus the determinant error. If every index is fixed, `update_fixed` uses the exact multiplier (((q−1)v + (v−u))/(qv))^N. |
 | [`Analysis/LinearAlgebra/Gram/RationalEulerChain`](Gram/RationalEulerChain.lean) | Selector matrices | Given the Euler approximation and scalar bounds, `eulerStep.to_link` accepts the quadratic multiplier or the exact multiplier when all indices are fixed. If the final absolute determinant is at least one and (∏aᵢ)∑eᵢ ≤ 1/2, `euler_chain` bounds (∏cᵢ) times the initial absolute determinant below by 1/2. |
+| [`Analysis/LinearAlgebra/Gram/RationalEntryError`](Gram/RationalEntryError.lean) | Entry bounds | For rectangular matrices at a model point, `entries_of_cells` and `error_of_cells` turn bounds on each named cell and each pairwise difference into the matrix entry and error tests. Both take the row index first. |
+| [`Analysis/LinearAlgebra/Gram/RationalEulerApproximation`](Gram/RationalEulerApproximation.lean) | Entry bounds | For Q ≥ 1, `approximation_of_cells` proves the Euler approximation of T by LS from three bounds per cell. The magnitudes of both entries must be at most K and their absolute difference at most P/Q. |
+| [`Analysis/LinearAlgebra/Gram/RationalDampedComparison`](Gram/RationalDampedComparison.lean) | Entry bounds | Given a row representation `reindexed` with m ≥ 2, q ≥ 1, ∑Hᵢ ≤ U and ∑Wᵢ ≤ K, `reindexed.compare` bounds both updated entry magnitudes by K and their absolute difference by U/(2^V q). |
 | [`Analysis/LinearAlgebra/Gram/RationalCyclotomicHeight`](Gram/RationalCyclotomicHeight.lean) | Basis entries | For stride s ≥ 1, `basis_entries` bounds every cyclotomic basis entry in absolute value by one in dimension ms. |
 | [`Analysis/LinearAlgebra/Gram/RationalNegacyclicHeight`](Gram/RationalNegacyclicHeight.lean) | Basis entries | For every dimension h, `shift_entries` and `basis_entries` give entry bound one for negacyclic shifts and basis matrices. |
 | [`Analysis/LinearAlgebra/Gram/RationalQuadraticHeight`](Gram/RationalQuadraticHeight.lean) | Basis entries | For c ≥ 1, `companion_entries` and `basis_entries` give entry bound c for multiplication in the basis 1,w with w² = w−c. |

@@ -4082,6 +4082,21 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/RationalArithmetic/OrderBounds/RationalScaledFractionGap`](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalScaledFractionGap.lean) | For positive B,E,D,z, `scaled_gap` takes the cleared inequalities for 0 ≤ A/B−C/E ≤ 1/D to the rational comparisons C/(zE) ≤ A/(zB) ≤ C/(zE)+1/(Dz). |
 | [`Analysis/Inequalities/NonnegativeArithmetic/GeometricReciprocal`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/GeometricReciprocal.lean) | For G(j,z) = (a/(a+1))^j/z with positive denominators, `geometric_mul` gives G(i,x)G(j,y) = G(i+j,xy). At a = mD ≥ 1, `geometric_close` bounds the loss over m steps by 1/(Dz). For a ≥ 1 and j ≥ ab, `geometric_tail` gives G(j,z) ≤ 1/(2^b z). |
 | [`Analysis/Inequalities/NonnegativeArithmetic/BinaryDampedReciprocal`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/BinaryDampedReciprocal.lean) | For positive D,x,y let w(x) = (mD/(mD+1))^β(x)/x with β(x) = binaryLength(x^D). For m ≥ 2, `product_close` gives 0 ≤ w(xy)−w(x)w(y) ≤ 1/(Dxy). For m ≥ 1, D = 2^V and xy ≥ 2^(mV), `product_tail` gives w(x)w(y) ≤ 1/(Dxy). |
+| [`Analysis/RationalArithmetic/OrderBounds/RationalAbsoluteGap`](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalAbsoluteGap.lean) | From x ≤ e and −x ≤ e, `abs_le_of_bounds` bounds the absolute value of x by e. Theorem `abs_sub_le` bounds the absolute difference of a and b by e from a ≤ b+e and b ≤ a+e. |
+| [`Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalSumGap`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalSumGap.lean) | For the pointwise comparison fᵢ ≤ gᵢ + eᵢ below N, `sum_gap` gives ∑fᵢ ≤ ∑gᵢ + ∑eᵢ on the same range. |
+| [`Analysis/RationalArithmetic/OrderBounds/RationalSubtractGap`](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalSubtractGap.lean) | Theorem `abs_sub_cancel` cancels the common term s in the absolute difference of s−a and s−b. For any rational codes representing those two values, `transfer` carries over an upper bound on the absolute difference of b and a. |
+| [`Analysis/RationalArithmetic/OrderBounds/RationalTwoSidedGap`](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalTwoSidedGap.lean) | The predicate `gap` records a ≤ b+e and b ≤ a+e. Theorems `ordered` and `vanishing` cover ordered inputs and comparison with zero. Theorems `transport` and `enlarge` permit equal rational values and larger errors. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/BinaryDampedGap`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/BinaryDampedGap.lean) | For positive q,u,D, `retained` uses m ≥ 2 to compare w(qu) with w(q)w(u) up to (1/(Dq))(1/u). For D = 2^V, m ≥ 1 and qu ≥ 2^(mV), `discarded` compares zero with the product at the same error. Theorem `omitted` covers two zero terms. |
+| [`Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalSumScaledGap`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalSumScaledGap.lean) | At a model point, `upperGap_of_rows` assembles the comparisons at named indices. For D ≥ 1, `scaled_gap` bounds the gap between two sums by U/D when each term has error at most hᵢ/D and ∑hᵢ ≤ U. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/BinaryDampedSum`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/BinaryDampedSum.lean) | With m ≥ 2 and q ≥ 1, `row.estimate` bounds the gap in each retained, discarded or omitted row by hᵢ/(2^V q). If ∑hᵢ ≤ U, `rows.error` bounds the absolute difference between the sum of products and the truncated sum by U/(2^V q). |
+| [`Analysis/LinearAlgebra/Gram/RationalEntryError`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEntryError.lean) | For rectangular matrices at a model point, `entries_of_cells` and `error_of_cells` turn bounds on each named cell and each pairwise difference into the matrix entry and error tests. Both take the row index first. |
+| [`Analysis/LinearAlgebra/Gram/RationalEulerApproximation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEulerApproximation.lean) | For Q ≥ 1, `approximation_of_cells` proves the Euler approximation of T by LS from three bounds per cell. The magnitudes of both entries must be at most K and their absolute difference at most P/Q. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/BinaryDampedMonotone`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/BinaryDampedMonotone.lean) | For 1 ≤ x ≤ y, `beta_mono` and `geometric_antitone` give w(y) ≤ w(x) in `damped_antitone`. For positive q,u, `product_below` gives w(q)w(u) ≤ w(u). Both estimates allow zero damping parameters. |
+| [`Analysis/RationalArithmetic/OrderBounds/RationalIntervalDifference`](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalIntervalDifference.lean) | Theorem `interval_mono` increases the upper endpoint of a nonnegative interval. If s,a belong to [0,e] and c represents s−a, `interval_difference` bounds the absolute value of c by e. |
+| [`Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalSumInterval`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalSumInterval.lean) | At a model point, `sum_interval` proves 0 ≤ ∑fᵢ ≤ e from ∑wᵢ ≤ e and 0 ≤ fᵢ ≤ wᵢ at each named index below the length. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/BinaryDampedSumBound`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/BinaryDampedSumBound.lean) | For q ≥ 1, `row.bounds` puts both contributions in [0,wᵢ] for each damped row. Given ∑wᵢ ≤ e, `rows.bounds` puts the truncated sum and the sum of products in [0,e]. |
+| [`Analysis/LinearAlgebra/Gram/RationalDampedComparison`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalDampedComparison.lean) | Given a row representation `reindexed` with m ≥ 2, q ≥ 1, ∑Hᵢ ≤ U and ∑Wᵢ ≤ K, `reindexed.compare` bounds both updated entry magnitudes by K and their absolute difference by U/(2^V q). |
+| [`AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicEulerApproximation`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicEulerApproximation.lean) | For m ≥ 2 and q ≥ 1, `sieveStep.local_factor` supplies a local Euler step from a bounded selector, cellwise reindexings, common reciprocal and damped sum bounds, and the chosen multiplier. The exact multiplier requires the selector to fix every label. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -18065,6 +18080,75 @@ For `m ≥ 2` and positive `D,x,y` the rounding error satisfies
 `0 ≤ w(xy) − w(x)w(y) ≤ 1/(Dxy)`. For `D = 2^V` and
 `xy ≥ 2^(mV)`, the product `w(x)w(y)` itself is at most
 `1/(Dxy)`, even when `m = 1`.
+
+#### From pointwise error to an Euler approximation
+
+For rational codes, the comparisons `a ≤ b+e` and `b ≤ a+e`
+give an [absolute difference bound](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalAbsoluteGap.lean) of `e`.
+
+[Sum the pointwise inequalities](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalSumGap.lean) one direction at a time.
+Each comparison `fᵢ ≤ gᵢ + eᵢ` contributes `eᵢ` to the total error.
+
+[Cancel a common term](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalSubtractGap.lean) to transfer the same error bound
+from `b−a` to `(s−a)−(s−b)` in absolute value.
+
+The [two comparisons](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalTwoSidedGap.lean) in `gap a b e` are
+`a ≤ b+e` and `b ≤ a+e`. They persist when the error increases
+or a code changes without changing its value.
+
+For [truncated damped products](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/BinaryDampedGap.lean), use the same error
+`(1/(Dq))(1/u)` when retaining `w(qu)` and when replacing it
+by zero beyond the dyadic cutoff. A row omitted from both sums
+can use any nonnegative majorant.
+
+At a model point the [sum estimate](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalSumScaledGap.lean) uses the termwise
+error `hᵢ/D` and `∑hᵢ ≤ U` to obtain the two comparisons with
+error `U/D`. This allows nonstandard lengths and any `D ≥ 1`.
+
+For [a list of damped products](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/BinaryDampedSum.lean) with `m ≥ 2` and
+`q ≥ 1`, take `hᵢ = 1/uᵢ` on active rows. With `D = 2^V`,
+`∑hᵢ ≤ U` bounds the absolute difference between the two sums
+by `U/(2^V q)`.
+
+For [rectangular matrices](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEntryError.lean), check entry magnitudes and
+absolute differences at each row and column in that order.
+This suffices for both matrix tests even when their quantifiers
+use different index orders.
+
+The [matrix approximation](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEulerApproximation.lean) of `T` by `LS` with
+`Q ≥ 1` follows if each pair of corresponding entries has
+magnitudes at most `K` and absolute difference at most `P/Q`.
+The witnesses may vary from cell to cell.
+
+For [positive denominators](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/BinaryDampedMonotone.lean), increasing the argument
+can only decrease its damped weight. In particular, `w(qu)` and
+`w(q)w(u)` are both at most `w(u)` when `q,u ≥ 1`.
+
+When two quantities lie in [0,e], their [absolute difference](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalIntervalDifference.lean)
+is at most `e`. This gives a size bound for a rational entry from the
+two terms defining it.
+
+For a [nonnegative sum](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalSumInterval.lean), the row bounds
+`0 ≤ fᵢ ≤ wᵢ` and the single comparison `∑wᵢ ≤ e` put
+the sum of the `fᵢ` in the same interval [0,e].
+
+For [the two damped sums](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/BinaryDampedSumBound.lean) with `q ≥ 1`, the original
+damped weight of each active row bounds both contributions.
+A single bound on the total of these majorants controls both sums.
+
+For [one cell](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalDampedComparison.lean), `reindexed` supplies the original
+sum `s = ∑Fᵢ` with `0 ≤ Fᵢ ≤ Wᵢ` and the two updates
+`s−∑Aᵢ` and `s−∑Bᵢ` using the damped rows. With `m ≥ 2` and
+`q ≥ 1`, the bound `∑Wᵢ ≤ K` controls both entry magnitudes.
+The reciprocal bound `∑Hᵢ ≤ U` controls their absolute difference
+by `U/(2^V q)`.
+
+The [local Euler step](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicEulerApproximation.lean) uses the same lists `H,W`
+for every entry, but the reindexings may vary by cell. For `m ≥ 2`
+and `q ≥ 1`, these data and the two sum bounds supply the matrix
+approximation with error `U/(2^V q)`. The bounded selector and
+reindexings remain inputs. The multiplier can be `(1+1/q²)^r`
+or, if every label is fixed, the exact `(1−w(q))^r`.
 
 #### A prime product for the selected progression
 
