@@ -4525,6 +4525,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalSubidealSize`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSubidealSize.lean) | For full ideals with A ⊆ C, `subideal_index` computes the positive relative index by the coordinate determinant. Theorem `subideal_member` shows that measuring a member of A in C multiplies its relative size by that index. |
 | [`Analysis/LinearAlgebra/Local/RationalSubidealMembership`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSubidealMembership.lean) | For nonzero integral columns generating the same principal ideal, `ideal_mem_iff` preserves membership in any full ideal and `principal_relative_size` gives the same relative size. |
 | [`Analysis/LinearAlgebra/Local/RationalSubidealTransfer`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSubidealTransfer.lean) | For full ideals with B homothetic to A ⊆ C, `send_receive` and `receive_send` prove the member maps inverse on nonzero members. Theorems `subideal_image` and `subideal_preimage` give the exact size factor in C. |
+| [`Analysis/LinearAlgebra/Local/RationalPrincipalChain`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrincipalChain.lean) | Theorem `member_compare` moves a principal ideal comparison from the image of one nonzero member to the preimage of another across a computed homothety of full ideals. |
+| [`Analysis/LinearAlgebra/Local/RationalIdealBlock`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealBlock.lean) | For a full ideal, `block_spec` reads a nonzero member of relative size between one and the cutoff at each occupied row. Theorems `block_find` and `block_unique` locate exactly one such row per eligible principal ideal. |
+| [`Analysis/LinearAlgebra/Local/RationalSubidealRowImage`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSubidealRowImage.lean) | For B homothetic to A ⊆ C, `push_row` sends an occupied row of B to an occupied row of C with value in A when the source size times the relative index is within the cutoff. |
+| [`Analysis/LinearAlgebra/Local/RationalSubidealRowPreimage`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSubidealRowPreimage.lean) | Theorem `pull_row` maps an occupied ambient row whose value belongs to the subideal back to an occupied source row under the same cutoff, with exact relative index scaling. |
+| [`Analysis/LinearAlgebra/Local/RationalSubidealRowInverse`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSubidealRowInverse.lean) | Theorems `pull_push` and `push_pull` prove a bijection between occupied source rows satisfying the scaled size bound and occupied ambient rows whose values belong to the subideal. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -21286,6 +21291,48 @@ computed maps between nonzero members of `B` and
 `A` are mutually inverse up to column equality.
 Measured in `C`, the image has relative size equal
 to its size in `B` times the index of `A` in `C`.
+
+#### Matching finite rows across a subideal
+
+[Compare an image with a preimage](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrincipalChain.lean).
+Let `Y` and `Z` be nonzero members of equivalent
+full ideals `B` and `A`. The image of `Y` generates
+the same principal ideal as `Z` precisely when
+`Y` generates the same principal ideal as the
+preimage of `Z`.
+
+[Index a block of rows for one ideal](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealBlock.lean).
+An occupied row is in range and passes the
+member test. It represents a nonzero member
+whose relative size lies between one and the
+cutoff. Every eligible member has an occupied
+row with the same principal ideal and relative
+size. Equality of principal ideals forces
+equality of occupied row indices.
+
+[Send a row into the larger ideal](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSubidealRowImage.lean).
+Suppose `B` is homothetic to `A ⊆ C`. When
+the source size times the relative index of
+`A` in `C` is within the cutoff, transport the
+member from `B` to `A` and locate its principal
+ideal in the block for `C`. The resulting row
+still belongs to `A` and has that scaled size.
+
+[Pull an occupied row back](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSubidealRowPreimage.lean).
+An occupied row of `C` whose value belongs to
+`A` has a preimage in `B`. The positive relative
+index ensures that its size still meets the cutoff.
+Locating the principal ideal of that preimage in
+the block of `B` gives a row whose size times
+the relative index equals the original size.
+
+[Prove that the row maps are inverses](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSubidealRowInverse.lean).
+The forward domain consists of occupied rows
+in `B` meeting the scaled size bound. The reverse
+domain consists of occupied rows in `C` with
+values in `A`. Each round trip preserves the
+principal ideal, so uniqueness of an occupied
+row recovers the original numerical index.
 
 #### A prime product for the selected progression
 

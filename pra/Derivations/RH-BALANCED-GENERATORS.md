@@ -438,12 +438,47 @@ an order. It does not assume that every such ideal is invertible.
    has coverage, uniqueness and the stated bounds by `class_list`,
    `class_unique` and `class_entry`.
 
+## Rows under an inclusion of ideals
+
+Take full ideals $A\subseteq L$ and a representative $B$ homothetic
+to $A$. Put $q=[L:A]$, write $s_B(y)=h(y)/|\det B|$ and fix a
+cutoff $v$. The [row inverse laws](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSubidealRowInverse.lean)
+give a bijection between two finite sets.
+
+* On the source side take the occupied rows of $B$ with $q s_B(y)\le v$.
+* On the target side take the occupied rows of $L$ at cutoff $v$
+  whose selected generator lies in $A$.
+
+To see the multiplier in the size formula, write $XB=bA$ as an
+equality of lattices, with $b>0$. Given $y\in B$, the
+[coordinate map](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealClassTransfer.lean)
+constructs $z\in A$ satisfying $xy=bz$. The two determinant identities
+
+$$
+ h(x)|\det B|=b^d|\det A|,\qquad h(x)h(y)=b^d h(z)
+$$
+
+give [equal relative sizes](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalHomothetySize.lean)
+$s_A(z)=s_B(y)$. In the larger lattice the
+[index formula](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSubidealSize.lean)
+gives $s_L(z)=q s_B(y)$.
+
+The [forward map](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSubidealRowImage.lean)
+locates the row for the principal ideal of $z$. Its selected generator
+still belongs to $A$. The [reverse map](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSubidealRowPreimage.lean)
+uses the opposite change of generators. A common multiplication
+preserves and reflects [divisibility](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalHomothetyPrincipal.lean)
+because the same integral quotient works in both lattices.
+Consequently each round trip preserves the principal ideal.
+Uniqueness of the occupied row gives equality of the numerical
+indices, even if the computation changed the generator.
+
 ## Lean work remaining
 
-1. Transport members between homothetic lattices and verify the
-   correspondence between the rows and the integral ideals to be
-   counted in the ordinary RH argument.
-2. Construct the multiplication and prime data for those rows, verify
-   coverage and the required label counts, and connect them to the
+1. Construct the subideals for the prime actions. Prove their
+   indices, the action on classes and the compatibility of
+   divisibility tests for distinct primes.
+2. Combine the rows across classes. Verify prime coverage and the
+   label counts for the ordinary RH argument, then supply the
    [scaled lattice estimates](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SurfaceScaledLabelEstimate.lean)
-   for the ordinary RH argument.
+   with the resulting table.
