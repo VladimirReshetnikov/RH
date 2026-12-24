@@ -4304,6 +4304,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalCosetResidue`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCosetResidue.lean) | Place X using its own lift H(X). Theorem `placed_same` gives equal residue keys modulo c when two integral columns have equal positions. Theorem `read_back` recovers each residue word below c^d from the column it encodes. |
 | [`Analysis/LinearAlgebra/Local/RationalCosetKey`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCosetKey.lean) | Theorem `key_at` computes the position of the column decoded from a residue word. Theorems `key_lt` and `key_injective` show that the program maps the interval below c^d injectively into itself for integral nonsingular A in positive dimension. |
 | [`Analysis/LinearAlgebra/Local/RationalCosetGrouping`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCosetGrouping.lean) | Theorems `key_range` and `key_distinct` express the range and injectivity tests inside iPRA. At a model point, `grouping` organizes the c^d words into c blocks of width c^(d−1), for c the absolute determinant of a nonsingular integral matrix of positive size d. |
+| [`Analysis/LinearAlgebra/Local/RationalCosetPreimage`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCosetPreimage.lean) | For any integral columns Y and U, `hit` finds a word below c^d with the lattice label of Y and the slot of U. If the representative and X have the same residue, `key_of_hit` gives that position at the residue word of X. |
+| [`Analysis/LinearAlgebra/Local/RationalCosetRecovery`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCosetRecovery.lean) | For any integral column X, `key_of_residue` evaluates the key on its residue word as the position determined by X and its lift. Theorem `quotient_of_residue` recovers its lattice label by dividing the key by the block width, including when X has negative entries. |
+| [`Analysis/LinearAlgebra/Local/RationalCosetShift`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCosetShift.lean) | Suppose X−Y = A·T for integral X,Y,T. Theorem `shifted_residue` shows that an integral column W placed at the lattice label of Y and the slot of H(Y)+T has the same residue as X modulo c. |
+| [`Analysis/LinearAlgebra/Local/RationalCosetEquivalence`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCosetEquivalence.lean) | For integral X,Y, `code_eq_of_difference` proves equality of lattice labels from X−Y = A·T for any integral T. Theorem `code_iff` characterizes label equality by `congruent`, which tests whether the computed witness is integral and maps under A to X−Y. |
+| [`Analysis/LinearAlgebra/Local/RationalCosetMembership`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCosetMembership.lean) | For nonsingular integral A in positive dimension, `code_zero_of_product` gives the label of the zero column to every integral X = A·T with integral T. Theorem `product_of_code_zero` computes an integral T for any integral X with that label. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -19545,6 +19550,41 @@ residue words into `c` blocks of width `c^(d−1)`.
 To use a block as a sublattice test, one must also
 identify its selection rule with the desired lattice
 membership condition.
+
+#### Testing lattice membership by a block label
+
+[Find a representative with a prescribed label and slot](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCosetPreimage.lean).
+The label of an integral column `Y` and the slot
+of an independent integral column `U` specify a
+position. Bounded search inverts the key to give
+a residue word at that position.
+
+[Recover the position from a column’s residue word](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCosetRecovery.lean).
+Prescribe the column’s own lattice label and the slot
+of its lift. The representative then has the same
+residue. Dividing its position by the block width
+recovers the original lattice label even for a column
+with negative entries.
+
+For `X−Y = A·T` with integral `T`, [shift the slot](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCosetShift.lean)
+to the one computed from `H(Y)+T` while keeping
+the label of `Y`. A column `W` at the resulting
+position satisfies `W−X = A(H(W)−(H(Y)+T))`.
+The slot equality makes this a multiple of `c`,
+so `W` and `X` have the same residue.
+
+[Characterize equality of lattice labels](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCosetEquivalence.lean).
+Any integral solution of `X−Y = A·T` gives equal
+labels, since the shifted and original pairs at
+the residue of `X` give the same position.
+Conversely, equal labels give an explicit integral
+witness for the equation.
+
+[Test lattice membership using the label of the zero column](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCosetMembership.lean).
+A column `X` has this label exactly when
+`X = A·T` for integral `T`. The test works with
+the computed label of the zero column, without any
+assumption about its numerical value.
 
 #### A prime product for the selected progression
 

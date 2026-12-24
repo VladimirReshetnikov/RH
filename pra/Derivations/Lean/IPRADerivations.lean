@@ -25642,6 +25642,11 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalCosetPacking
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalCosetResidue
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalCosetKey
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalCosetGrouping
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalCosetPreimage
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalCosetRecovery
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalCosetShift
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalCosetEquivalence
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalCosetMembership
 import IPRADerivations.Foundations.BoundedSections
 import IPRADerivations.Algebra.FiniteSeries.TowerPowerBasisMatrix
 import IPRADerivations.Combinatorics.TwoFlagMatching
