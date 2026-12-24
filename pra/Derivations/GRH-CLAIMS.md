@@ -4908,6 +4908,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalBinaryIdealProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBinaryIdealProduct.lean) | The structure `IdealProduct` records that a full ideal C contains each product of members of A and B and that every member of C is a sum of two such products. Theorems `InIdeal.congr`, `InIdeal.add` and `InIdeal.left` preserve integral membership in a full ideal. |
 | [`Analysis/LinearAlgebra/Local/RationalPresentationProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPresentationProduct.lean) | If A contains me and has a presentation at modulus and precision m with multiplier Y, `IdealPresentation.product` computes its product with a full ideal B as the kernel on B of multiplication by Y modulo m. |
 | [`Analysis/LinearAlgebra/Local/RationalIdealProductClass`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealProductClass.lean) | Theorem `IdealProduct.into` puts the product inside any full ideal containing all pairwise products. Theorem `IdealProduct.swap` exchanges the factors, and `IdealProduct.class_eq` gives equal class indices for any two product ideals of the same factors. |
+| [`Analysis/LinearAlgebra/Local/RationalKernelInterchange`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelInterchange.lean) | For integral multipliers T and S at arbitrary positive moduli m and p, `kernel_interchange` transfers an integral member through the nested kernels of a full ideal in the opposite order. |
+| [`Analysis/LinearAlgebra/Local/RationalKernelAddressCommutation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelAddressCommutation.lean) | Theorem `kernel_on_class` identifies a shift of the class of A with the class of its kernel ideal. For integral multipliers and positive moduli, `kernel_address_comm` proves that the two shifts commute on active classes at a generated model point. |
+| [`Analysis/LinearAlgebra/Local/RationalClassMultiplication`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassMultiplication.lean) | The term `classTimes` shifts the second address by the test multiplier from the first presentation. For active classes, `ClassPresentations.product` supplies the product ideal, `ClassPresentations.active` verifies its address and `ClassPresentations.comm` proves symmetry. |
+| [`Analysis/LinearAlgebra/Local/RationalClassMultiplicationLaws`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassMultiplicationLaws.lean) | Theorems `IdealProduct.unit` and `ClassPresentations.unit` identify the principal class as the identity. Theorem `ClassPresentations.shift` moves any integral kernel shift of positive modulus from the first factor to the product. Theorem `ClassPresentations.assoc` gives associativity on active addresses. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -24418,6 +24422,37 @@ Applying this inclusion both ways identifies
 the class indices of two product ideals.
 Commutativity lets the two factors exchange
 roles in each summand.
+
+#### Multiplying classes and commuting kernel shifts
+
+[Exchange two nested multiplication kernels](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelInterchange.lean).
+Suppose TZ = mU and both Z and U are in
+the kernel of S modulo p on the ideal.
+The two quotients SZ/p and SU/p satisfy
+the same T relation. This puts Z in the
+kernels in the reverse order, even if the
+two moduli have a common factor.
+
+[Commute the two shifts on active class addresses](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelAddressCommutation.lean).
+Read each shift as the class of the
+corresponding kernel ideal. Interchanging
+the two kernels gives inclusion both ways,
+so the resulting class indices agree.
+
+[Compute the product of two active classes](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassMultiplication.lean).
+Use the first representative’s presentation
+to compute a kernel on the second. This ideal
+represents the product of the two classes.
+Its address is active and independent of
+the order of the factors.
+
+[Derive the unit law and associativity from kernel actions](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassMultiplicationLaws.lean).
+Multiplication by the order preserves each
+ideal class. A kernel shift of the first
+factor gives the same result as shifting
+the product. Taking that shift to be
+multiplication by a third class gives
+associativity.
 
 #### A prime product for the selected progression
 

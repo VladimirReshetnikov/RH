@@ -1176,10 +1176,36 @@ provides the two computed columns for every active class with
 $k$ equal to the factorial of the class bound. The variant
 ending in `_at` accepts any positive common modulus.
 
+## Multiplication of two active classes
+
+For the presentation $X,Y$ of $A$ at the common modulus $k$,
+[one kernel](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPresentationProduct.lean)
+computes $AB$ on any full ideal $B$. Indeed every product of
+members belongs to the kernel $\{z\in B:Yz\in kB\}$. Conversely
+if $Yz=ku$ with $u\in B$ and $XY=k(e+kW)$, then
+
+$$
+z=Xu+(ke)(-Wz).
+$$
+
+Both summands are products of a member of $A$ and a member of
+$B$. This [characterizes the class of the output](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealProductClass.lean)
+and gives symmetry. The
+[term `classTimes`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassMultiplication.lean)
+uses the computed $Y$ for the first class and the canonical
+representative of the second class.
+
+[Two multiplication kernels commute](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelAddressCommutation.lean)
+at arbitrary positive moduli. Applying this to the kernel for
+the second class gives $K(a)u=K(au)$ for any kernel action $K$.
+Taking $K$ to be multiplication by another class gives
+[associativity](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassMultiplicationLaws.lean).
+
 ## Lean work remaining
 
-1. Use the presentations to compute class multiplication, construct
-   the arithmetic tags, and verify their local identities.
+1. Construct arithmetic tags on these classes. Prove that
+   multiplication respects equality of the tags and that selected
+   factors send the principal class to label zero.
 2. Construct the projection for the extensions used in the proof,
    verify the splitting and multiplicity assertions, and account
    for the exceptional primes.
