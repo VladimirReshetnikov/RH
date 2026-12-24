@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **679 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **683 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Distance between natural terms
 
@@ -84,6 +84,18 @@ also show how to finish a remaining equality after the lookup.
 Use [`ipra_table`](../Analysis/LinearAlgebra/Matrices/TableLookupTactic.lean)
 for a table indexed by a row and column.
 
+## Finding a minimum in a finite total preorder
+
+[Use c(i,j,z) = 1 to express i ≼ j](FinitePreorder.lean).
+The formula `laws` requires totality and transitivity
+below `N`. Under these hypotheses `pick_both` compares
+the chosen index with both inputs.
+
+[Scan a nonempty range for a minimum](FiniteMinimum.lean).
+The scan retains its current index on ties.
+Theorem `winner_spec` gives both the index bound
+and the comparison with every candidate.
+
 ## Lexicographic order on signed sequences
 
 [Compare the signed entries read by a program](SignedLexEntries.lean).
@@ -104,6 +116,17 @@ at every position below the prefix length.
 [Compose comparisons](SignedLexTransitivity.lean) with `lex_trans`
 and replace either input by a sequence agreeing
 on the prefix with `lex_congr`.
+
+[Evaluate agreement and order by products of bits](SignedLexBit.lean).
+Theorems `agreeBit_iff` and `lexBit_iff` characterize
+when each computed test returns one.
+
+[Select a lexicographic minimum](SignedLexMinimum.lean)
+with `leastIndex f F N d z`. Here `F` lists the
+sequences and `f` reads signed entries. For a nonempty
+list, `leastIndex_lt` gives an index in range and
+`leastIndex_le` gives the comparison at length `d`
+against every list member.
 
 ## Sums over coded lists and tables
 
@@ -545,7 +568,7 @@ induction step needs the bound `i < N`, use `ipra_binduct_upto N` and
 
 ## Catalog and ledgers
 
-- [`MODULES.md`](MODULES.md) — detailed module catalog (473 entries).
+- [`MODULES.md`](MODULES.md) — detailed module catalog (477 entries).
 - [`FIBER-CLAIMS.md`](../../../FIBER-CLAIMS.md) — claim-by-claim audit for the FIBER packet.
 - [`FINITE-DEMAND-CLAIMS.md`](../../../FINITE-DEMAND-CLAIMS.md) — claim-by-claim audit for the finite-demand packet.
 - [Prefix rules](SequencePrefixRules.lean) collect what every use of agreement through an index needs: it is reflexive, symmetric, transitive and monotone in the index; the two forms with a strict bound; a sequence computed at two lengths.

@@ -25734,6 +25734,10 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalColumnComparison
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalColumnLex
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalColumnLexScale
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalBalancedScaling
+import IPRADerivations.Foundations.FinitePreorder
+import IPRADerivations.Foundations.FiniteMinimum
+import IPRADerivations.Foundations.SignedLexBit
+import IPRADerivations.Foundations.SignedLexMinimum
 import IPRADerivations.Foundations.BoundedSections
 import IPRADerivations.Algebra.FiniteSeries.TowerPowerBasisMatrix
 import IPRADerivations.Combinatorics.TwoFlagMatching

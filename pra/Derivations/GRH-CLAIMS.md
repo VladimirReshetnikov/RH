@@ -4396,6 +4396,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Matrices/RationalColumnLex`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalColumnLex.lean) | Theorem `column_antisymm` converts lexicographic comparison in both directions into matrix equality of integral columns. Theorem `column_congr` transports comparison along matrix equalities of the inputs. |
 | [`Analysis/LinearAlgebra/Matrices/RationalColumnLexScale`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalColumnLexScale.lean) | For a common positive natural dilation of two integral columns, `agree_scale_iff` preserves and reflects agreement of any prefix. Theorem `lex_scale_iff` gives the corresponding equivalence for lexicographic order. |
 | [`Analysis/LinearAlgebra/Local/RationalBalancedScaling`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedScaling.lean) | For integral columns and a positive natural q, `balanced_dilation_iff` compares X with any integral representative of qX. Theorem `balanced_product_scale_iff` gives the same equivalence for XV and (qX)V with integral V. |
+| [`Foundations/FinitePreorder`](Lean/IPRADerivations/Foundations/FinitePreorder.lean) | The formula `laws` makes c(i,j,z) = 1 a total, transitive comparison below N. Theorem `pick_both` shows that the index selected from two candidates is below both in the preorder. Theorem `pick_le` bounds its natural index independently of the comparison laws. |
+| [`Foundations/FiniteMinimum`](Lean/IPRADerivations/Foundations/FiniteMinimum.lean) | The scan retains its current index on a tie. For a total preorder on a nonempty range, `winner_spec` gives an index below N that precedes or ties every index below N. |
+| [`Foundations/SignedLexBit`](Lean/IPRADerivations/Foundations/SignedLexBit.lean) | Theorems `agreeBit_iff` and `lexBit_iff` certify zero-or-one tests for prefix agreement and signed lexicographic order. One product tests earlier equality. A second product checks the weak comparison at every position with a tied prefix. |
+| [`Foundations/SignedLexMinimum`](Lean/IPRADerivations/Foundations/SignedLexMinimum.lean) | Theorem `compare_laws` certifies signed lexicographic order as a total preorder on a list of sequences. For N ≥ 1, `leastIndex_lt` and `leastIndex_le` give an index below N whose sequence precedes or ties every listed sequence of length d. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -20242,6 +20246,31 @@ Scaling `X` by `q` multiplies both `‖X‖^d` and
 `C^d·N(X)` by `q^d`. This works for any integral
 representative of `qX` and for the products
 `XV` and `(qX)V` with fixed integral `V`.
+
+#### Finding a minimum in a finite total preorder
+
+[Compare two indices using a program c](Lean/IPRADerivations/Foundations/FinitePreorder.lean).
+Interpret `c(i,j,z) = 1` as `i ≼ j`.
+For a total transitive comparison on indices below
+`N`, choosing `i` on success and `j` otherwise
+gives an index below both in the preorder.
+
+[Scan the indices from zero through N−1](Lean/IPRADerivations/Foundations/FiniteMinimum.lean).
+Compare the current choice with each new candidate,
+keeping the earlier choice on a tie. For positive
+`N` the result is in range and precedes or ties
+every candidate.
+
+[Compute a bit for signed lexicographic order](Lean/IPRADerivations/Foundations/SignedLexBit.lean).
+First multiply the equality bits on each preceding
+prefix. Then multiply the tests requiring a weak
+comparison at each position where that prefix agrees.
+
+[Choose a lexicographic minimum from N signed sequences](Lean/IPRADerivations/Foundations/SignedLexMinimum.lean).
+The list program `F(i,z)` supplies the sequence and
+the reader `f` supplies its signed entries. For positive
+`N`, the scan returns an index below `N` whose first
+`d` entries precede or tie those of every candidate.
 
 #### A prime product for the selected progression
 
