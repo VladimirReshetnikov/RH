@@ -5293,6 +5293,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalUnitContraction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitContraction.lean) | The condition `UnitContraction` bounds twice the scaled size after a multiplication. Theorem `UnitContraction.step` controls the error by a power bound and gives strict descent relative to the initial unit. |
 | [`Analysis/LinearAlgebra/Local/RationalUnitContractionPower`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitContractionPower.lean) | For positive C and r, theorem `UnitContraction.power_drop` iterates contraction under the power bound to prove C times the height of v^r w is strictly less than the height of w. |
 | [`Analysis/LinearAlgebra/Local/RationalPeakDescent`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakDescent.lean) | Theorem `SeedUnits.descent` gives shortening in the balanced orbit subgroup when each inverse admits a contracting cell of bounded size and C bounds the inverse of the full orbit product. |
+| [`Core/PowerGap`](Lean/IPRADerivations/Core/PowerGap.lean) | For positive B, C and h₀ with 2 B C ≤ T and m ≤ N, theorem `PowerGap.exponent_le` deduces N ≤ H from T^N h₀ ≤ C^m H B^N h₀. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitPowerUndo`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitPowerUndo.lean) | If the inverse of v has size at most C, theorem `UnitColumn.undo_mul` bounds the size of w by C times the size of v w. Theorem `UnitColumn.undo_power` gives the factor C^k for v^k w. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitMixedPower`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitMixedPower.lean) | If the size of v w is at most B, theorem `UnitColumn.mixed_power` bounds the size of v^k w^k z by B^k times the size of z. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitExponentBound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitExponentBound.lean) | Theorem `UnitExpansion.exponent_le` bounds N by the size of v when v z = w^m, m ≤ N and the expansion factor dominates twice the product of the mixed growth and inverse size bounds. |
+| [`Analysis/LinearAlgebra/Local/RationalPeakExponent`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakExponent.lean) | Theorem `SeedUnits.complement_product` turns completion of the numerator table into a power of the full orbit product after cancellation. Theorem `SeedUnits.peak_exponent` bounds the complementary table sum by the size of the unit under the power comparison hypotheses. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -27771,6 +27776,42 @@ inverse of the unit to shorten. Apply
 the height comparison at exponent n q,
 then account for the inverse of the
 full orbit product.
+
+#### Exponent bounds from unit growth
+
+[Use a factor of two between bases](Lean/IPRADerivations/Core/PowerGap.lean).
+Increase the smaller exponent to N
+and cancel the common positive factors.
+The remaining bound 2^N ≤ H gives
+N ≤ H.
+
+[Remove a power of a unit](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitPowerUndo.lean).
+A bound C on the inverse controls the
+cost of undoing one multiplication by
+v. Bounded induction gives a factor
+of C^k after k multiplications.
+
+[Pair equal powers of two units](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitMixedPower.lean).
+At exponent zero the initial size is
+that of z. Regroup the two new factors
+at each successor step, so each pair
+costs at most the size bound B for v w.
+
+[Compare growth with a bound on a mixed product](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitExponentBound.lean).
+Write w^m as v z. Removing w^m from
+w^m a^N costs at most C^m, while
+the size of a^N z grows at most as
+B^N times the identity size. The gap
+between T and B C then bounds N by
+the size of v.
+
+[Apply the exponent bound to one cell](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakExponent.lean).
+Complete the numerator by adding a
+table D to obtain the denominator plus
+a constant table. Cancelling the common
+denominator gives the required product
+equation. The exponent to bound is the
+sum of the entries of D.
 
 #### A prime product for the selected progression
 
