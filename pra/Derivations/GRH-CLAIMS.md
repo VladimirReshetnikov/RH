@@ -4469,6 +4469,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalOrbitSurface`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitSurface.lean) | For v,d ≥ 1, `orbit_dilation_error` bounds the difference between S(j^d·v) and j^d·S(v) by j^d·orbitSurface(d,D,C)·surface(v,d) for every j ≥ 1, where S is the canonical orbit count. |
 | [`Analysis/LinearAlgebra/Local/RationalOrbitPartition`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitPartition.lean) | For an integral matrix of absolute determinant c > 0 and a box containing the cutoff, `orbit_partition` expresses the full count as a sum of c terms, each within blockError of the specified coset count. Theorem `orbit_partition_le` allows any larger error bound. |
 | [`Analysis/LinearAlgebra/Local/RationalOrbitSublattice`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitSublattice.lean) | For an integral lattice of index 1 ≤ c ≤ B and v,d ≥ 1, `orbit_sublattice` supplies the scaled sublattice estimates. The closed iPRA proof `rescaled_discrepancy_closed` compares one coset at cv with the full count at v up to (1 + 2^(d−1) + B^(d−1))·orbitSurface(d,D,C)·surface(v,d). |
+| [`Analysis/LinearAlgebra/Local/RationalLatticeMembership`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLatticeMembership.lean) | Theorem `latticeMem_congr` preserves membership under entrywise equality. For G = AR with nonsingular integral A and integral R, `latticeMem_image` places the integral image of G in the lattice of A. Theorem `weight_factor` factors the absolute determinant even for singular R. |
+| [`Analysis/LinearAlgebra/Local/RationalRelativeSize`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRelativeSize.lean) | Given an integral factorization of multiplication by X as AR with A nonsingular, `relative_size` identifies the quotient of norm(X) by weight(A) with weight(R). Theorem `relative_cutoff` equates relative size at most v with norm at most weight(A)·v. |
+| [`Analysis/LinearAlgebra/Local/RationalRelativeOrbit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRelativeOrbit.lean) | In the field case, `relative_index_spec` selects a representative in the lattice of A with the same principal ideal and relative size when the regular matrix factors integrally through A and the centered box contains the scaled cutoff. |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitMember`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitMember.lean) | Theorem `orbitCosetCount_zero` writes the count in the zero coset as a sum of bits. Theorem `memberGrid_iff` identifies each success with the conjunction of the orbit cutoff test and lattice membership. |
+| [`Analysis/LinearAlgebra/Local/RationalPrincipalInclusion`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrincipalInclusion.lean) | For positive-norm generators, `principal_trans` composes the integral quotients proving membership. Theorem `principal_mem_iff` extends agreement to every integral column, and `samePrincipal_of_tests` recovers equality by testing only the two generators. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -20802,6 +20807,42 @@ difference is at most
 `(1 + 2^(d−1) + B^(d−1)) · K · surface(v,d)`.
 The closed iPRA theorem `rescaled_discrepancy_closed`
 gives this bound for every coset and every such index.
+
+#### Relative size in an integral lattice
+
+[Test lattice membership by the zero coset](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLatticeMembership.lean).
+For an integral factorization `G = AR` with nonsingular
+`A` in positive dimension, every integral image `GV`
+belongs to the lattice of `A`. Absolute determinants
+multiply, including when `R` is singular.
+
+[Divide the norm by the lattice index](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRelativeSize.lean).
+When multiplication by `X` factors integrally as `AR`
+with `c = weight(A) ≥ 1`, the quotient is exact and
+equals `weight(R)`. It is positive for positive norm.
+A relative cutoff `v` is then equivalent to the
+ordinary norm cutoff `cv`.
+
+[Select a representative inside the lattice](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRelativeOrbit.lean).
+In the field case, the integral factorization for
+`X` applies to its chosen unit multiple. For relative
+size at most `v` and a box containing the scaled
+cutoff `cv`, the accepted word gives a lattice member
+with the same principal ideal and relative size.
+
+[Read the restriction to lattice members](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitMember.lean).
+The count in the zero coset is the sum of the
+`memberGrid` bits. A bit is one exactly when the
+grid point passes the orbit test and its lattice
+code equals the code of zero.
+
+[Extend the generator tests to all integral columns](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrincipalInclusion.lean).
+If `Y` belongs to the ideal of `X`, composing integral
+quotients carries every member of the ideal of `Y`
+into that of `X`. For generators of positive norm,
+mutual membership therefore gives equivalent tests
+on every integral column. Agreement on the two
+generators already suffices.
 
 #### A prime product for the selected progression
 
