@@ -1,6 +1,6 @@
 # `Algebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 426 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 430 modules. Follow newer additions in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -140,6 +140,10 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`Algebra/FiniteAlgebra/TranslationTest`](FiniteAlgebra/TranslationTest.lean) | Translation tables | The equation `translate_at` reads aG(r). Theorem `matches_iff` says that a covers b exactly when F(a) = e and some r below B satisfies aG(r) = b. |
 | [`Algebra/FiniteAlgebra/TranslationCosets`](FiniteAlgebra/TranslationCosets.lean) | Translation tables | For an abelian group table and a bounded subgroup list, `Subgroup.refl`, `Related.symm` and `Related.trans` give the coset equivalence laws. The list may contain repetitions. |
 | [`Algebra/FiniteAlgebra/TranslationRepresentatives`](FiniteAlgebra/TranslationRepresentatives.lean) | Translation tables | The term `cosetCount` counts subgroup cosets meeting F(x) = e. Theorem `coset_row` puts each representative in that fiber, `Subgroup.label_spec` assigns every member a label and `Subgroup.row_unique` identifies labels of related rows. |
+| [`Algebra/FiniteAlgebra/TranslationImage`](FiniteAlgebra/TranslationImage.lean) | Translation tables | For an endomorphism G of the group table, `Hom.identity` gives G(e) = e and `Hom.image` identifies its image as a subgroup. For any F, `Hom.covering` covers the fiber F(x) = e by translates of this subgroup. |
+| [`Algebra/FiniteAlgebra/TranslationShifts`](FiniteAlgebra/TranslationShifts.lean) | Translation tables | The rule `shifted_at` reads a row at the remainder and a shift at the quotient. When the subgroup lists both the shifts and the image of F, `Shifts.translate_related` puts (rJ(t))F(u) in the coset of r. |
+| [`Algebra/FiniteAlgebra/TranslationShiftRecovery`](FiniteAlgebra/TranslationShiftRecovery.lean) | Translation tables | For coset rows R and shifts J, `Shifts.recover` proves that the translated product (R(i)J(r))F(u) determines both the coset index i and the shift index r. |
+| [`Algebra/FiniteAlgebra/TranslationIndex`](FiniteAlgebra/TranslationIndex.lean) | Translation tables | For h cosets of H meeting the kernel of G and n separated shifts, `Shifts.packing` gives nh rows. If G(F(i)) = e, `Shifts.index_bound` bounds nh by the number of cosets of the image of G meeting the kernel of F. |
 | [`Algebra/FiniteAlgebra/Packed/UnitScalarReadback`](FiniteAlgebra/Packed/UnitScalarReadback.lean) | Packed finite algebras | Theorem `integral_of_unit_agreement` derives integrality at p from the bounded unit and vector agreement tests in any positive basis width. Multiplying by the first basis vector supplies the primitive coordinate. |
 | [`Algebra/FiniteAlgebra/Monic/MonicWordAgreement`](FiniteAlgebra/Monic/MonicWordAgreement.lean) | Monic quotients | Repacking coefficients at a larger radix preserves them after reduction. Theorem `reduced_product_agreement` compares reduced products at a common working width when one coefficient modulus divides the other. |
 | [`Algebra/FiniteAlgebra/Monic/MonicLiftAgreement`](FiniteAlgebra/Monic/MonicLiftAgreement.lean) | Monic quotients | For positive target base q, `residue_relation_eq_lift` identifies the packed residue relation with the repacked coefficient word. Theorem `residue_relation_eq_prescribed` specializes to the selected word at modulus p^k. |

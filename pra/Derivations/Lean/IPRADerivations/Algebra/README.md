@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **2,366 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
+This directory contains **2,370 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
 
 ## Main themes
 
@@ -579,6 +579,20 @@ inverses and containing the identity.
 by retaining one representative in each
 coset that meets F(x) = e.
 
+[Use the image of a group endomorphism](FiniteAlgebra/TranslationImage.lean)
+as the subgroup for a computed coset cover.
+
+[List separated shifts of a row family](FiniteAlgebra/TranslationShifts.lean)
+using a quotient and remainder to read
+the two indices.
+
+[Read the row and shift from a product](FiniteAlgebra/TranslationShiftRecovery.lean)
+even after translation by a value of F.
+
+[Bound the number of shifted rows](FiniteAlgebra/TranslationIndex.lean)
+by the number of cosets of the image
+of G meeting the kernel of F.
+
 ## Catalog
 
-- [`MODULES.md`](MODULES.md) — 426-module catalog linking each Lean file to its source packet and proved theorems.
+- [`MODULES.md`](MODULES.md) — 430-module catalog linking each Lean file to its source packet and proved theorems.

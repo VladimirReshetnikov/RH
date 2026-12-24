@@ -5141,6 +5141,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Algebra/FiniteAlgebra/TranslationTest`](Lean/IPRADerivations/Algebra/FiniteAlgebra/TranslationTest.lean) | The equation `translate_at` reads aG(r). Theorem `matches_iff` says that a covers b exactly when F(a) = e and some r below B satisfies aG(r) = b. |
 | [`Algebra/FiniteAlgebra/TranslationCosets`](Lean/IPRADerivations/Algebra/FiniteAlgebra/TranslationCosets.lean) | For an abelian group table and a bounded subgroup list, `Subgroup.refl`, `Related.symm` and `Related.trans` give the coset equivalence laws. The list may contain repetitions. |
 | [`Algebra/FiniteAlgebra/TranslationRepresentatives`](Lean/IPRADerivations/Algebra/FiniteAlgebra/TranslationRepresentatives.lean) | The term `cosetCount` counts subgroup cosets meeting F(x) = e. Theorem `coset_row` puts each representative in that fiber, `Subgroup.label_spec` assigns every member a label and `Subgroup.row_unique` identifies labels of related rows. |
+| [`Algebra/FiniteAlgebra/TranslationImage`](Lean/IPRADerivations/Algebra/FiniteAlgebra/TranslationImage.lean) | For an endomorphism G of the group table, `Hom.identity` gives G(e) = e and `Hom.image` identifies its image as a subgroup. For any F, `Hom.covering` covers the fiber F(x) = e by translates of this subgroup. |
+| [`Algebra/FiniteAlgebra/TranslationShifts`](Lean/IPRADerivations/Algebra/FiniteAlgebra/TranslationShifts.lean) | The rule `shifted_at` reads a row at the remainder and a shift at the quotient. When the subgroup lists both the shifts and the image of F, `Shifts.translate_related` puts (rJ(t))F(u) in the coset of r. |
+| [`Algebra/FiniteAlgebra/TranslationShiftRecovery`](Lean/IPRADerivations/Algebra/FiniteAlgebra/TranslationShiftRecovery.lean) | For coset rows R and shifts J, `Shifts.recover` proves that the translated product (R(i)J(r))F(u) determines both the coset index i and the shift index r. |
+| [`Algebra/FiniteAlgebra/TranslationIndex`](Lean/IPRADerivations/Algebra/FiniteAlgebra/TranslationIndex.lean) | For h cosets of H meeting the kernel of G and n separated shifts, `Shifts.packing` gives nh rows. If G(F(i)) = e, `Shifts.index_bound` bounds nh by the number of cosets of the image of G meeting the kernel of F. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -26509,6 +26513,37 @@ F(x) = e. Each such x receives a label
 whose row lies in its coset. Two retained
 rows from the same coset cover each other
 and therefore have the same label.
+
+#### Comparing coset counts by translations
+
+[Cover the identity fiber by translates of an image](Lean/IPRADerivations/Algebra/FiniteAlgebra/TranslationImage.lean).
+An endomorphism preserves the identity,
+products and inverses. Its values therefore
+list a subgroup. Reading each coset label
+expresses every x with F(x) = e as a
+representative times a value of G.
+
+[List shifts of each row](Lean/IPRADerivations/Algebra/FiniteAlgebra/TranslationShifts.lean).
+The remainder selects the row and the
+quotient selects the shift. The subgroup
+contains both J(t) and F(u), so multiplying
+a row by the two factors in turn preserves
+its subgroup coset.
+
+[Recover both indices after translation](Lean/IPRADerivations/Algebra/FiniteAlgebra/TranslationShiftRecovery.lean).
+Equal products put the two representatives
+in the same subgroup coset. Uniqueness
+identifies their row indices. Cancel the
+common representative and use separation
+to recover the shift index.
+
+[Compare the two coset counts](Lean/IPRADerivations/Algebra/FiniteAlgebra/TranslationIndex.lean).
+Each coset of H meeting the kernel of G
+supplies n shifted rows. Recovering both
+indices makes these rows a packing.
+When G sends every value of F to the
+identity, compare the packing with the
+cover of the kernel of F.
 
 #### A prime product for the selected progression
 

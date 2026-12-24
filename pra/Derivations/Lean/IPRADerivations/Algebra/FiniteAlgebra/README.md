@@ -60,6 +60,26 @@ Use `Subgroup.label_spec` at an input
 with F(x) = e and `Subgroup.row_unique`
 to compare two rows in the same coset.
 
+[Get the cover from an endomorphism](TranslationImage.lean).
+Use `Hom.image` for subgroup closure
+and `Hom.covering` for a cover of
+the identity fiber of any F.
+
+[Check that each shift stays in its coset](TranslationShifts.lean).
+Use `shifted_at` to read the two factors
+and `Shifts.translate_related` after an
+additional translation by F(u).
+
+[Recover the pair of indices](TranslationShiftRecovery.lean).
+Use `Shifts.recover` with two products
+whose coset and shift indices are in range.
+The arguments of F may differ.
+
+[Use the index inequality](TranslationIndex.lean).
+Apply `Shifts.packing` to construct the
+rows, then `Shifts.index_bound` with
+the additional condition G(F(i)) = e.
+
 ## Rational bases and determinant readings
 
 [Encode the multiplication table of a rational basis](RationalBasisReading.lean).

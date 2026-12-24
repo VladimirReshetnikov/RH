@@ -96,6 +96,10 @@ Back to [finite algebras](README.md).
 | [`TranslationTest`](TranslationTest.lean) | Translation tables | The equation `translate_at` reads aG(r). Theorem `matches_iff` says that a covers b exactly when F(a) = e and some r below B satisfies aG(r) = b. |
 | [`TranslationCosets`](TranslationCosets.lean) | Translation tables | For an abelian group table and a bounded subgroup list, `Subgroup.refl`, `Related.symm` and `Related.trans` give the coset equivalence laws. The list may contain repetitions. |
 | [`TranslationRepresentatives`](TranslationRepresentatives.lean) | Translation tables | The term `cosetCount` counts subgroup cosets meeting F(x) = e. Theorem `coset_row` puts each representative in that fiber, `Subgroup.label_spec` assigns every member a label and `Subgroup.row_unique` identifies labels of related rows. |
+| [`TranslationImage`](TranslationImage.lean) | Translation tables | For an endomorphism G of the group table, `Hom.identity` gives G(e) = e and `Hom.image` identifies its image as a subgroup. For any F, `Hom.covering` covers the fiber F(x) = e by translates of this subgroup. |
+| [`TranslationShifts`](TranslationShifts.lean) | Translation tables | The rule `shifted_at` reads a row at the remainder and a shift at the quotient. When the subgroup lists both the shifts and the image of F, `Shifts.translate_related` puts (rJ(t))F(u) in the coset of r. |
+| [`TranslationShiftRecovery`](TranslationShiftRecovery.lean) | Translation tables | For coset rows R and shifts J, `Shifts.recover` proves that the translated product (R(i)J(r))F(u) determines both the coset index i and the shift index r. |
+| [`TranslationIndex`](TranslationIndex.lean) | Translation tables | For h cosets of H meeting the kernel of G and n separated shifts, `Shifts.packing` gives nh rows. If G(F(i)) = e, `Shifts.index_bound` bounds nh by the number of cosets of the image of G meeting the kernel of F. |
 
 ## Cyclic rational algebras
 
