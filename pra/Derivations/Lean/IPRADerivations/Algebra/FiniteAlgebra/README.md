@@ -370,3 +370,14 @@ angular-clock anchor-to-endpoint displacement and step-speed sandwich
 `clock_step_speed_upper`), and Keep-term side-piece exclusion with `tagStep`
 cap saturation (`keep_low_piece_excluded`, `keep_high_piece_excluded`,
 `tagStep_assoc_meet`, `tag_cap_saturated_of_designated`).
+
+[CellQuotientAndPadDisplacement](CellQuotientAndPadDisplacement.lean)
+formalizes in embedded iPRA (zero `GRH/` imports) the profile `join`/`meet`
+algebra and local cell directness (`join`, `letter_profile_dominates_H0_off_sector`,
+`cell_direct_sum_local_dominance`), pad profile dominance and pad displacement
+vanishing (`pad_profile_dominates_everywhere`, `pad_convolution_small_step_bound`,
+`pad_confinement_forces_open_cell`, `pad_displacement_contradiction`), free
+correction on `s_+` (`end_cell_H0_dominates_s_plus`,
+`beta_over_gamma_pow_integral_exponent`, `permutation_support_dominates_s_plus`),
+and the short-interval prime-count lower bound
+(`short_interval_prime_count_lower`).
