@@ -4810,6 +4810,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalStabilizerClosure`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStabilizerClosure.lean) | For a full ideal A and positive C, `stabilizer_contains` puts C times the order in the computed lattice G. Each generator of G sends A into CA. When Ce belongs to A, `stabilizer_closure` places every pairwise product of generators of G in CG. |
 | [`Analysis/LinearAlgebra/Local/RationalOverorderAction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOverorderAction.lean) | For a full integral basis G, positive C and `overClosed`, `over_action` proves the computed matrix M for generator j is integral and (CG)M gives the products of generator j with all columns of G. Theorem `over_integral` gives integrality of the whole table. |
 | [`Analysis/LinearAlgebra/Local/RationalBasisBound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBasisBound.lean) | Theorem `basis_bound` computes a common bound on entries of the first d matrices in a family by summing the heights of their first d columns over d rows. It requires no shape or integrality assumptions on the code. |
+| [`Analysis/LinearAlgebra/Local/RationalOverorderSymmetry`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOverorderSymmetry.lean) | For a full integral basis G satisfying `overClosed` at C ≥ 1, `over_column` sends the product column for indices j,k through CG to the product of the original generators. Theorem `over_symmetric` cancels CG to prove symmetry in j and k. |
+| [`Analysis/LinearAlgebra/Local/RationalOverorderRegular`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOverorderRegular.lean) | For any rational column X, `over_regular_column` identifies column j of (CG)ρ′(X) with column j of ρ(GX)G, where ρ′ and ρ denote the new and original regular representations. |
+| [`Analysis/LinearAlgebra/Local/RationalOverorderChange`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOverorderChange.lean) | Theorem `over_change` gives (CG)ρ′(X) = ρ(GX)G for the two regular representations. For arbitrary rational X and Y, `over_product` yields CG(X⋆Y) = (GX)(GY), where ⋆ denotes the product in the computed table. |
+| [`Analysis/LinearAlgebra/Local/RationalOverorderUnit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOverorderUnit.lean) | Let G be the computed stabilizer basis of a full ideal at positive C. Theorem `over_unit` gives an integral column u = `overUnit` satisfying Gu = Ce, the coordinates of the original unit in the basis G/C. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -23603,6 +23607,32 @@ Sum the column heights within each matrix
 and then over the family. Each entry lies
 within this total. The computation works
 for arbitrary input codes.
+
+#### Verifying products in the overorder basis
+
+[Prove symmetry of the product columns](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOverorderSymmetry.lean).
+Multiplying the new product column by CG
+recovers the product of the corresponding
+columns of G. Commutativity in the original
+order and cancellation of CG show that
+swapping the two indices preserves the column.
+
+[Extend the basis action to an arbitrary column](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOverorderRegular.lean).
+Symmetry expresses column j of the new regular
+matrix as the jth basis action on X. Multiplying
+by CG then gives the product of GX with the
+jth column of G in the original algebra.
+
+[Transfer the product law to the new coordinates](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOverorderChange.lean).
+The column identities give the full matrix
+identity (CG)ρ′(X) = ρ(GX)G. Applying this
+identity to Y shows that one factor of C
+clears the denominator in the product law.
+
+[Compute the coordinates of the unit](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOverorderUnit.lean).
+The stabilizer contains Ce. Its coordinates
+u in G are integral and satisfy Gu = Ce,
+so u represents the original unit in G/C.
 
 #### A prime product for the selected progression
 
