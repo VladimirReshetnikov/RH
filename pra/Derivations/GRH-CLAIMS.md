@@ -4431,6 +4431,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalTrialVariation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTrialVariation.lean) | Theorem `trial_integer` proves each trial multiplier integral when its fallback column e is integral. With integral basis matrices and d ≥ 1, `IntegralLine.trial_test` bounds variation of one trial by 4d² + 2d without assuming the algebra laws. |
 | [`Analysis/LinearAlgebra/Local/RationalTrialProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTrialProduct.lean) | Theorem `trialProduct_at` identifies each row product with the product of trial bits in the selection program. Theorem `IntegralLine.trial_product` bounds its variation by the number of trials times 4d² + 2d. |
 | [`Analysis/LinearAlgebra/Local/RationalSelectionVariation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSelectionVariation.lean) | Theorem `selection_variation` gives a closed iPRA derivation of the variation bound 4d² + (4d² + 2d)·trials(d,D,C) for selection along P + iQ, assuming d ≥ 1, integral basis matrices and integral columns e, P and Q. |
+| [`Analysis/LinearAlgebra/Local/RationalZeroNorm`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalZeroNorm.lean) | With integral basis matrices in positive dimension, `norm_of_zero` proves that an integral zero column has norm zero. Theorem `balanced_norm_pos` gives positive norm for every nonzero balanced column. |
+| [`Analysis/LinearAlgebra/Local/RationalSelectedSupport`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSelectedSupport.lean) | In positive dimension, `balanced_support` bounds the height by C·R when norm(X) ≤ t ≤ R^d. Theorem `selected_box` locates an integral selected column in every centered box of radius H ≥ C·R and recovers it entrywise. |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitCutoff`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitCutoff.lean) | In positive dimension with integral basis matrices, `orbitBit_spec` and `orbitBit_of_selected` identify the accepted integral columns as exactly the nonzero selected columns with norm at most t. Theorem `orbitBit_box` recovers each accepted column in a sufficiently large centered box. |
+| [`Analysis/LinearAlgebra/Local/RationalSelectedCutoff`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSelectedCutoff.lean) | Theorem `orbit_variation_at` bounds the variation of the combined bit on P + iQ by selectionCost(d,D,C) + 4d. Each of the two inclusive norm cutoffs contributes at most 2d. |
+| [`Analysis/LinearAlgebra/Local/RationalSelectedProgressions`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSelectedProgressions.lean) | The closed iPRA derivations `orbit_variation` and `orbit_progressions` bound variation and the difference between counts at qi + r and qi + s for i < L and r,s ≤ q by orbitCost(d,D,C). The bound is uniform in the cutoff and the number of samples. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -20496,6 +20501,40 @@ success in every trial. For `d ≥ 1`, integral basis
 matrices and integral columns `e, P, Q`, the variation
 is at most `4d² + (4d² + 2d) · trials(d,D,C)`,
 uniformly in the line and its length.
+
+#### Selected columns with bounded positive norm
+
+[Separate the zero column](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalZeroNorm.lean).
+In positive dimension with integral basis matrices,
+dilation by zero gives norm zero for an integral zero
+column. A nonzero balanced column has positive norm
+because its height is positive.
+
+[Locate selected columns in a finite box](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSelectedSupport.lean).
+For `d ≥ 1` and `norm(X) ≤ t ≤ R^d`, balance gives
+`height(X) ≤ C·R`. Every selected integral column
+therefore has a word in any centered box of radius
+`H ≥ C·R` that recovers it entrywise.
+
+[Test selection together with the norm cutoff](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitCutoff.lean).
+The bit `orbitBit` combines selection with
+`0 < norm(X) ≤ t`. For integral columns in positive
+dimension with integral basis matrices, this accepts
+exactly the nonzero selected columns of norm at most
+`t`, and every accepted column lies in the stated box.
+
+[Add the two norm cutoffs to the variation estimate](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSelectedCutoff.lean).
+Along the integral line, the comparisons with `t` and
+with zero each change at most `2d` times. Complementing
+the latter test preserves its variation. The combined
+bound is `selectionCost(d,D,C) + 4d`.
+
+[Compare two progressions on the same line in iPRA](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSelectedProgressions.lean).
+Assume `d ≥ 1`, integral basis matrices and integral
+columns `e,P,Q`. For `r,s ≤ q`, sample the combined
+test at `qi + r` and `qi + s` for `i < L`. The absolute
+difference between counts is at most `orbitCost(d,D,C)`,
+independently of the threshold `t` and length `L`.
 
 #### A prime product for the selected progression
 
