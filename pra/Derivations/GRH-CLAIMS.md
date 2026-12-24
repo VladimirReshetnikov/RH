@@ -5246,6 +5246,12 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Foundations/GeneratedModels/BoxPaddingSum`](Lean/IPRADerivations/Foundations/GeneratedModels/BoxPaddingSum.lean) | Theorem `box_sum_pad` evaluates the total over k zero rows followed by r copies of the first row as r times `firstWeight`, the sum of that row over the given width. |
 | [`Analysis/LinearAlgebra/Local/RationalOrbitPadding`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitPadding.lean) | Theorem `orbitMonomial_repeat` turns repeated first rows into the orbit product of their common monomial. Under a periodic action, `PeriodicAction.orbitMonomial_pad` allows any number of leading zero rows without changing this result. |
 | [`Analysis/LinearAlgebra/Local/RationalOrbitSingle`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitSingle.lean) | With one copy of the first row in the final position of a full period, `PeriodicAction.single_weight` reads its weight and `PeriodicAction.single_product` recovers its monomial using `PeriodicAction.orbitProduct_one`. |
+| [`Foundations/GeneratedModels/BoxFirstWeight`](Lean/IPRADerivations/Foundations/GeneratedModels/BoxFirstWeight.lean) | When each column difference is constant, `box_difference_at` gives equality after adding copies of the opposite first row. Theorems `box_sum_repeat` and `box_sum_difference` express the resulting totals using the two first row weights. |
+| [`Analysis/LinearAlgebra/Local/RationalUnitCancellation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitCancellation.lean) | Theorems `UnitColumn.cancel_right` and `UnitColumn.cancel_left` cancel a common unit factor from either side of an equality between algebra products at a model point. |
+| [`Analysis/LinearAlgebra/Local/RationalBalancedRow`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedRow.lean) | For unit seeds, `SeedUnits.row_ratio` computes a unit taking the first monomial of B to the first monomial of A. By `SeedUnits.balanced_row`, equal first row weights put this ratio in the balanced subgroup. |
+| [`Analysis/LinearAlgebra/Local/RationalFixedOrbitRow`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedOrbitRow.lean) | For a fixed unit ratio, `OrbitGapBound.fixed_weight` compares totals via first row weights and `OrbitGapBound.equal_first` deduces equality of those weights from equal totals. Theorem `OrbitGapBound.fixed_products` compares the two products after adjoining the opposite first rows. |
+| [`Analysis/LinearAlgebra/Local/RationalFixedOrbitNorm`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedOrbitNorm.lean) | Theorem `SeedUnits.row_norm` applies the orbit norm to the first row ratio equation. Theorem `OrbitGapBound.norm_row_ratio` recovers the fixed unit as the norm of this ratio, even when the exponent totals differ. |
+| [`Analysis/LinearAlgebra/Local/RationalBalancedLift`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedLift.lean) | For unit seeds under the orbit gap bound, `OrbitGapBound.row_lift` gives the first row ratio as a balanced norm preimage of a fixed unit with specified witnesses. Theorem `BalancedOrbit.fixed_lift` gives existence for each fixed unit in the subgroup. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -27385,6 +27391,51 @@ than the period. One copy of the original
 first row remains. The total is its row
 sum and the single step of the orbit
 product gives the monomial itself.
+
+#### Comparing a fixed ratio with its first row
+
+[Sum a constant difference in each column](Lean/IPRADerivations/Foundations/GeneratedModels/BoxFirstWeight.lean).
+Add copies of the first row of B to A
+and copies of the first row of A to B.
+The entries now agree, so the difference
+of totals is the number of rows times
+the difference of first row weights.
+
+[Cancel a common unit column](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitCancellation.lean).
+Multiply both sides by the inverse
+of the common right factor. Associativity
+and the identity law give equality of
+the remaining columns. Commutativity
+also gives cancellation on the left.
+
+[Represent the first row ratio by balanced tables](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedRow.lean).
+Place each first row at the last position
+of a period and fill earlier rows with
+zeros. Equal first row weights now give
+equal totals, and the two products are
+exactly the original row monomials.
+
+[Compare the first rows of a fixed ratio](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedOrbitRow.lean).
+The orbit gap bound makes each column
+difference constant. Compare totals and
+products after adding copies of the
+opposite first row. When totals agree,
+cancel the positive period to obtain
+equality of first row weights.
+
+[Take the norm of the first row ratio](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedOrbitNorm.lean).
+Multiplicativity gives the corresponding
+equation for norms. Compare it with the
+product identity for repeated first rows.
+Cancel the common product of units to
+recover the given fixed unit.
+
+[Lift a fixed unit within the balanced subgroup](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedLift.lean).
+Take any two balanced witness tables
+for the unit. Their first row weights
+agree, so the ratio of those monomials
+belongs to the subgroup. Its orbit norm
+is the original fixed unit.
 
 #### A prime product for the selected progression
 
