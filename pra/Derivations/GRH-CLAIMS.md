@@ -4298,7 +4298,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/FiniteOperations/FiniteSums/ResidueGridExtraction`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/ResidueGridExtraction.lean) | With positive L,q and a bounded injective key ordering the residue words into c groups of h, `selection.total` identifies the sum of G over the whole box with the count of F on the selected group a < c. This equality needs no variation bound. |
 | [`Analysis/FiniteOperations/FiniteSums/ResidueGridSublattice`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/ResidueGridSublattice.lean) | Given a valid grouping, selection and identities for the full count R and selected count V, `regular.selected_partition` partitions R into c parts each within J of V when h·d·L^(pred d)·K ≤ J. Only the full test needs the uniform line variation bound K. |
 | [`Analysis/LinearAlgebra/Local/RationalCosetWidth`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCosetWidth.lean) | For d positive and c the absolute determinant of a nonsingular integral matrix A, `width_size` gives c·h = c^d with h = c^(d−1). Theorem `adj_width` identifies h with the absolute determinant of the integral adjugate, and `kernel_width` bounds the index of the kernel of A modulo c by h. |
-| [`Analysis/LinearAlgebra/Local/RationalCosetSlot`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCosetSlot.lean) | Label an integral column U modulo the kernel of A at modulus c = |det A|. In positive dimension `slot_lt` places this second label below the block width. Theorem `slot_difference` produces an integral R with A(U−V) = cR for equal labels. |
+| [`Analysis/LinearAlgebra/Local/RationalCosetSlot`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCosetSlot.lean) | Label an integral column U modulo the kernel of A at modulus c = abs(det A). In positive dimension `slot_lt` places this second label below the block width. Theorem `slot_difference` produces an integral R with A(U−V) = cR for equal labels. |
 | [`Analysis/LinearAlgebra/Local/RationalCosetLift`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCosetLift.lean) | For an integral column X, `lift_integer` gives an integral column H(X) from the final state of the lattice label computation. If X and Y have the same label, `lift_difference` gives X−Y = A(H(X)−H(Y)). |
 | [`Analysis/LinearAlgebra/Local/RationalCosetPacking`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCosetPacking.lean) | For independent integral columns X and U, `position_lt` places the lattice label of X times the block width plus the slot of U below c^d. Theorem `unpack` recovers equality of both labels from equality of positions. |
 | [`Analysis/LinearAlgebra/Local/RationalCosetResidue`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCosetResidue.lean) | Place X using its own lift H(X). Theorem `placed_same` gives equal residue keys modulo c when two integral columns have equal positions. Theorem `read_back` recovers each residue word below c^d from the column it encodes. |
@@ -4313,7 +4313,12 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalDigitResidue`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalDigitResidue.lean) | For positive c, `column_readRect` identifies the digit column with the decoder for a one-column rectangle. For r below c^d, `rectKey_column` recovers r. Theorem `zero_column` gives the zero matrix at word zero. |
 | [`Analysis/LinearAlgebra/Local/RationalDigitTranslation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalDigitTranslation.lean) | Theorem `split_refined` expresses the joined column translated by subtracting cC as c(P−C)+R, with equality of rational entries. At offset zero, `refined_zero` gives c(P−C) for every coarse word. |
 | [`Analysis/LinearAlgebra/Local/RationalDigitOffset`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalDigitOffset.lean) | For an integral center, `integer_refined` proves integrality of the translated column. For positive L,c and r below c^d, `offset` recovers r as its residue key modulo c. No bound is needed on the coarse word. |
-| [`Analysis/LinearAlgebra/Local/RationalCosetGrid`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCosetGrid.lean) | For nonsingular integral A in positive dimension d, use c = |det A| as the refinement factor. Theorem `quotient_of_refined` identifies the block number of any offset r below c^d with the lattice label of the corresponding translated column, for every coarse word, positive L and integral center. |
+| [`Analysis/LinearAlgebra/Local/RationalCosetGrid`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCosetGrid.lean) | For nonsingular integral A in positive dimension d, use c = abs(det A) as the refinement factor. Theorem `quotient_of_refined` identifies the block number of any offset r below c^d with the lattice label of the corresponding translated column, for every coarse word, positive L and integral center. |
+| [`Analysis/LinearAlgebra/Local/RationalCosetFilter`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCosetFilter.lean) | Theorem `restrict_at` evaluates the restriction of F to a lattice label. For c the absolute determinant of A, the program subtracts cC from the digit column of the word in base Lc and keeps F precisely when the resulting label equals the label of the reference column Y. |
+| [`Analysis/LinearAlgebra/Local/RationalCosetSelection`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCosetSelection.lean) | At a model point, `selection` identifies the label test on a joined word with the test that the quotient of the offset key by the block width equals the label of Y. The result works for arbitrary F and an integral coarse center. |
+| [`Analysis/LinearAlgebra/Local/RationalCosetPartition`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCosetPartition.lean) | For an integral center and reference column Y, `partition` divides the box sum into c parts, each within J = c^(d−1)·d·L^(d−1)·K of the count in the chosen coset. Only the unrestricted test needs the uniform line variation bound K. |
+| [`Analysis/LinearAlgebra/Local/RationalCosetBalance`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCosetBalance.lean) | At a model point, `balance` compares the unrestricted sum R with c times the selected coset sum V. Adding the c bounds with error J per part gives a difference of at most c·J between R and c·V. |
+| [`Analysis/LinearAlgebra/Gram/RationalNormCosetCounts`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNormCosetCounts.lean) | For an integral basis and a nonsingular integral matrix A of positive size d, `norm_coset_at` uses the line bound 2d at a model point. The closed iPRA theorem `norm_coset` compares the full count below an inclusive norm cutoff with c times the count in the chosen coset, with error at most 2d²·c^d·L^(d−1) for c the absolute determinant of A. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -19623,6 +19628,39 @@ of the translated column by dividing the key of
 `r` by the block width. The label depends only
 on the offset. Comparing it with the label of
 the zero column tests lattice membership.
+
+#### Counts in an arbitrary lattice coset
+
+[Restrict a test to the label of a reference column Y](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCosetFilter.lean).
+Set `c = |det A|`. For each word in the box of side
+`Lc`, subtract `cC` from its digit column and compare
+its label with the label of `Y`. For integral inputs with
+`d ≥ 1` and nonsingular `A`, this selects `Y + Aℤ^d`.
+Taking `Y = 0` selects the lattice itself.
+
+[Identify the restriction with a block selection](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCosetSelection.lean).
+For each joined word the comparison uses only the
+quotient of the offset key by the block width. The
+chosen block is independent of the coarse word.
+
+[Partition the full count into c parts](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCosetPartition.lean).
+Each part groups `c^(d−1)` residue grids. If the
+unrestricted test has line variation at most `K`,
+each part differs from the count in the chosen
+coset by at most `J = c^(d−1)·d·L^(d−1)·K`.
+The restriction needs no separate variation bound.
+
+[Sum the comparisons over the c parts](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCosetBalance.lean).
+If `R` is the full box sum and `V` the sum in
+the coset of `Y`, this gives `|R−cV| ≤ cJ`.
+
+[Apply this bound to an inclusive norm cutoff](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNormCosetCounts.lean).
+For an integral basis and a nonsingular integral
+matrix of positive size `d`, use `K = 2d`. The
+closed iPRA theorem `norm_coset` gives
+`|R−cV| ≤ 2d²·c^d·L^(d−1)` for any positive `L`,
+integral columns `C,Y` and common cutoff. The
+bound is uniform in both the cutoff and the coset.
 
 #### A prime product for the selected progression
 
