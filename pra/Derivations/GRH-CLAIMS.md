@@ -5093,6 +5093,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalFilteredOrbitSolution`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFilteredOrbitSolution.lean) | Given a separating filter and positive r, `PeriodicAction.nonzero_orbit` proves that every scaled twisted orbit sum over the period is nonzero. For integral U with orbit product r^n times the unit, `PeriodicAction.orbit_solution` gives a nonzero integral γ with U(Sγ) = rγ. |
 | [`Analysis/LinearAlgebra/Local/RationalOrbitRatio`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitRatio.lean) | For integral C and D with positive absolute norm r of D, `ratio_clear` computes an integral numerator T with DT = rC. If C and D have equal orbit products for a unital action preserving multiplication, `orbit_ratio` gives orbit product r^n times the unit for T. |
 | [`Analysis/LinearAlgebra/Local/RationalOrbitHilbert90`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitHilbert90.lean) | For a periodic action with a separating filter, `PeriodicAction.equal_orbits` gives an explicit nonzero integral γ satisfying C(Sγ) = Dγ when C and D are integral with equal orbit products and D is nonzero. |
+| [`Analysis/LinearAlgebra/Local/RationalMultiplierContainment`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMultiplierContainment.lean) | In a maximal order, `OrderProgram.Maximal.multiplier_factor` gives an integral v with Hv = T from containment TR ⊆ HR for a full ideal R and integral T and H with H nonzero. |
+| [`Analysis/LinearAlgebra/Local/RationalMultiplierUnit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMultiplierUnit.lean) | In a maximal order, `OrderProgram.Maximal.multiplier_unit` gives an integral unit v with Hv = T when nonzero integral T and H give equal multiples of the same full ideal. |
+| [`Analysis/LinearAlgebra/Local/RationalAdjustedOrbit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalAdjustedOrbit.lean) | For orbit products P(U) = b^n η and P(V) = c^n θ with ηP(w) = θ, `adjusted_orbit` proves P(bV) = P((cU)w). Theorem `scaled_live` preserves nonvanishing under a positive natural scale. |
+| [`Analysis/LinearAlgebra/Local/RationalAdjustedWitness`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalAdjustedWitness.lean) | Given two homotheties, a separating filter and a nonzero integral w matching the normalized orbit products, `PeriodicAction.adjusted_witness` constructs a nonzero integral γ with C(Sγ) = (Dw)γ for C = bV and D = cU. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -26117,6 +26121,39 @@ separating filter. Multiplying by D and
 using DT = rC lets us cancel the positive
 scale r. This gives C(Sγ) = Dγ with
 γ integral and nonzero.
+
+#### Comparing multiples of a full ideal
+
+[Recover divisibility from ideal containment](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMultiplierContainment.lean).
+Clear the ratio T/H with denominator
+equal to the absolute norm of H. The
+numerator sends R into the dilation by
+this denominator. Maximality supplies
+an integral quotient v, and cancellation
+gives Hv = T.
+
+[Compare two multipliers giving the same ideal](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMultiplierUnit.lean).
+Apply the divisibility result to both
+inclusions to get Hv = T and Tw = H.
+Cancel H to obtain vw = 1. Thus v has
+absolute norm one and relates the
+two multipliers.
+
+[Match two cyclic products by adjusting the inputs](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalAdjustedOrbit.lean).
+Let P denote the orbit product of length n.
+Given P(U) = b^n η and P(V) = c^n θ,
+multiply cU by a column w with ηP(w) = θ.
+This makes its product equal to that of
+bV, since both products equal (bc)^n θ.
+
+[Construct a twisting column for two homotheties](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalAdjustedWitness.lean).
+The multipliers U and V are nonzero,
+so scaling by their opposite denominators
+leaves C = bV and D = cU nonzero.
+For a nonzero integral w matching the
+normalized products, C and Dw have the
+same orbit product. The filtered Hilbert
+90 construction gives the required γ.
 
 #### A prime product for the selected progression
 
