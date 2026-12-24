@@ -4218,6 +4218,15 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/Inequalities/NonnegativeArithmetic/LatticePowerDiscrepancy`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/LatticePowerDiscrepancy.lean) | Let R be the integer d-th root of v for d ≥ 1. Suppose counts V,W come from groups of h classes with a common reference count and error bounds A,B,J times R^(d−1). If 2h(A+B+J) ≤ H, `family.power` gives (V ∸ W)^d ≤ H^d v^(d−1). |
 | [`Analysis/Inequalities/NonnegativeArithmetic/LatticeThresholdGap`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/LatticeThresholdGap.lean) | Assume that at every positive threshold below an occupied size the counts for a collection of weight programs belong to a common family with bound H. For d ≥ 1, `thresholdFamily.power` gives `powerExcess` for any ordered pair of these programs. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/LabelLatticeEstimate`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/LabelLatticeEstimate.lean) | Give each target label a common threshold family for all starting labels. For e ≥ 1, `labelLattices.counts` gives the count bounds in both directions against column zero. With H ≥ 1 and sorted positive sizes satisfying l < C u(l), `ordinaryPrefix.of_lattices` gives the prefix comparison at H²+2eH+3C. |
+| [`Analysis/FiniteOperations/FiniteDifferences/SignedSelectorAdd`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/SignedSelectorAdd.lean) | For a signed term u the selector is one when u ≤ 0. Theorem `selector_congr` respects signed equality, `selector_one_of_zle` handles nonpositive inputs, and `selector_add` gives [u+v ≤ 0] = [u ≤ 0] or [u+v ≤ 0] = [v ≤ 0]. |
+| [`Analysis/FiniteOperations/FiniteDifferences/RowVariation`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/RowVariation.lean) | Let V(f) be the sum of the d absolute differences between consecutive entries. If g(d) = f(d) and each earlier g(i) equals f(i) or f(i+1), `decrease` gives absd(f(0),g(0)) + V(g) ≤ V(f). Theorem `decrease_of_step` accepts a rule valid under substitution. |
+| [`Analysis/FiniteOperations/FiniteDifferences/RowVariationBound`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/RowVariationBound.lean) | For d+1 natural entries each at most K, `bound` limits the sum of consecutive absolute differences to dK. For the nonpositivity bits of signed terms, `selector_bound` gives the bound d. |
+| [`Analysis/FiniteOperations/FiniteDifferences/SignedRowVariation`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/SignedRowVariation.lean) | For signed rows with g(d) = f(d) and g(j) = f(j) + f(j+1) for j < d, `sign_decrease` bounds the change in the first nonpositivity bit by the drop in variation across each row of bits. |
+| [`Analysis/FiniteOperations/FiniteDifferences/ControlledVariation`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/ControlledVariation.lean) | At a model point, suppose absd(f(i),f(i+1)) + g(i+1) ≤ g(i) for i < N. Theorem `chain` combines two successive estimates and `controls.gap` gives absd(f(i),f(j)) + g(j) ≤ g(i) for i ≤ j ≤ N. |
+| [`Analysis/FiniteOperations/FiniteDifferences/InterlacedSums`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/InterlacedSums.lean) | Suppose g bounds changes in f by its decrease. Theorem `controls.interval` compares two samples anywhere in one interval. For one pair of samples in each successive interval, `controls.interlaced` bounds the absolute difference of their sums by the total drop in g. |
+| [`Analysis/FiniteOperations/FiniteDifferences/SignVariation`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/SignVariation.lean) | Theorem `pull_variation` evaluates variation at a substituted parameter. For two parameters of a signed table related by the difference recurrence with fixed top entry, `change` bounds the change in the initial nonpositivity bit by the drop in variation at a model point. |
+| [`Analysis/FiniteOperations/FiniteDifferences/InterlacedSigns`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/InterlacedSigns.lean) | For a signed difference table of degree d through position N, `differences.controls` and `allowance_bound` bound nonpositivity changes by a decreasing term initially at most d. Theorem `differences.interlaced` bounds the gap between the two nonpositive counts by d for arbitrary samples in successive intervals through N. |
+| [`Analysis/FiniteOperations/FiniteDifferences/ProgressionSignCounts`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/ProgressionSignCounts.lean) | With r,s ≤ q and qL ≤ N, `controls.progressions` bounds the gap between the sums on qi+r and qi+s for i < L by the drop from g(0) to g(qL). For nonpositivity counts of a degree-d difference table, `differences.progressions` gives the bound d. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -18962,6 +18971,54 @@ positive sizes satisfying `l < C u(l)`, this gives the ordinary
 prefix comparison at `H²+2eH+3C`. The arithmetic application
 still has to construct the partitions and prove the dilation
 and coset bounds for these masks.
+
+#### Comparing signs on interlaced grids
+
+For a signed term `u`, use the bit `[u ≤ 0]`. The
+[bit for a sum](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/SignedSelectorAdd.lean) equals the bit of at least one
+summand. This also covers a sum equal to zero.
+
+For a row of natural numbers, [sum the absolute differences](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/RowVariation.lean)
+between neighbors. Keep the last entry fixed and let each
+earlier entry copy its old value or its right neighbor.
+The total variation drops by at least the absolute change in
+the first entry.
+
+Each difference costs at most `K` for natural entries
+in `[0,K]`. This [bounds the variation](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/RowVariationBound.lean) across `d`
+steps by `dK`, and by `d` for a row of bits.
+
+When the last signed entry stays fixed and every earlier
+entry adds its right neighbor, [apply the bit comparison](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/SignedRowVariation.lean)
+to each sum. Every change in the first nonpositivity bit
+reduces the variation by at least one.
+
+If each unit change of `f` is bounded by the drop in `g`,
+[compare any two positions](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/ControlledVariation.lean) by induction on their distance.
+For `i ≤ j ≤ N`, the absolute change plus the remaining
+`g(j)` is at most `g(i)`.
+
+Take two samples in each of several successive intervals.
+Their order may vary between intervals. [Compare the two sums](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/InterlacedSums.lean)
+by adding the drops in `g` across the intervals. The bound
+depends only on the values of `g` at the outer endpoints.
+
+A single signed program can encode several rows. [Compare two row parameters](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/SignVariation.lean) when the top entries agree and the
+remaining entries obey the difference recurrence. The first
+bit then satisfies the one-step variation estimate.
+
+For a signed difference table through order `d`, [count nonpositive values](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/InterlacedSigns.lean)
+at two sets of sample points. When each successive interval
+contains one sample from each set, the two counts differ by at
+most `d`. The degree and the length of the table are arithmetic
+terms. Zeros count as nonpositive in both samples.
+
+In particular, [sample at two fixed offsets](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/ProgressionSignCounts.lean) `r,s ≤ q`
+in blocks of width `q`. For `qL ≤ N`, the counts on
+`qi+r` and `qi+s` for `i < L` differ by at most `d`,
+independently of the spacing and the number of samples.
+Applying this estimate to a lattice count still requires
+the difference tables for the tests on each coordinate line.
 
 #### A prime product for the selected progression
 
