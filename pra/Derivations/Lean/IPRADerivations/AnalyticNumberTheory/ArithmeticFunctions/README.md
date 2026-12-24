@@ -2,7 +2,7 @@
 
 Back to [`AnalyticNumberTheory/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **240 Lean modules** across 7 subdirectories. Classical arithmetic functions in iPRA: Dirichlet convolution algebra, divisor sums, prime-power factorization and valuations, von Mangoldt's function, Möbius/Mertens/Liouville identities, Ramanujan sums and cyclic projector, and Euler's totient.
+This directory contains **294 Lean modules** across 7 subdirectories. Classical arithmetic functions in iPRA: Dirichlet convolution algebra, divisor sums, prime-power factorization and valuations, von Mangoldt's function, Möbius/Mertens/Liouville identities, Ramanujan sums and cyclic projector, and Euler's totient.
 
 ## Subdirectories
 
@@ -10,10 +10,10 @@ This directory contains **240 Lean modules** across 7 subdirectories. Classical 
 |---|---:|---|
 | `Convolution/` | 9 | Dirichlet convolution commutativity, associativity, multiplicativity, signed algebra, and summatory identities. |
 | `DivisorSums/` | 16 | [Reindex positive multiples](DivisorSums/PositiveMultiplePrefix.lean). Divisor hyperbola identities, multiplicativity and prime-power formulas for τ, σ, and σ_r, and parity of τ. |
-| `Factorization/` | 46 | [Cancel a common factor](Factorization/ResidueCancellation.lean) modulo prime powers. [Split a factor trace](Factorization/FactorTraceSplit.lean) into processed and remaining parts. [Track shifted residues](Factorization/ShiftedResidue.lean). [Bound the sum of p-parts](Factorization/PrimePartSum.lean). [Remove LCM factors from a factorial](Factorization/FactorialLcm.lean). [Factorial prime support](Factorization/FactorialSupport.lean), [prime support of a ratio](Factorization/FactorialPrimeRange.lean), [maxima over prime powers](Factorization/PrimePowerMaximum.lean), [extract a divisor with prescribed power](Factorization/PrimePowerRoot.lean), [finite products of prime powers](Factorization/PrimePowerProduct.lean), prime-power valuations, [cancellation modulo a prime power](Factorization/PrimePowerCancellation.lean), gcd/lcm valuation laws, radical, binomial lcm, factor traces, [scaling a gcd](Factorization/ScaledGcd.lean), [counting simultaneous multiples](Factorization/ComplementaryDivisors.lean) and [shifted simultaneous multiples](Factorization/ShiftedDivisors.lean). |
+| `Factorization/` | 48 | [Cancel a common factor](Factorization/ResidueCancellation.lean) modulo prime powers. [Split a factor trace](Factorization/FactorTraceSplit.lean) into processed and remaining parts. [Track shifted residues](Factorization/ShiftedResidue.lean). [Bound the sum of p-parts](Factorization/PrimePartSum.lean). [Remove LCM factors from a factorial](Factorization/FactorialLcm.lean). [Factorial prime support](Factorization/FactorialSupport.lean), [prime support of a ratio](Factorization/FactorialPrimeRange.lean), [maxima over prime powers](Factorization/PrimePowerMaximum.lean), [extract a divisor with prescribed power](Factorization/PrimePowerRoot.lean), [finite products of prime powers](Factorization/PrimePowerProduct.lean), prime-power valuations, [cancellation modulo a prime power](Factorization/PrimePowerCancellation.lean), gcd/lcm valuation laws, radical, binomial lcm, factor traces, [scaling a gcd](Factorization/ScaledGcd.lean), [counting simultaneous multiples](Factorization/ComplementaryDivisors.lean) and [shifted simultaneous multiples](Factorization/ShiftedDivisors.lean). |
 | `Mangoldt/` | 10 | Von Mangoldt Λ identities, factorial/harmonic Λ sums, and Möbius–Mangoldt relations. |
 | `Mobius/` | 18 | [Expand coprimality masks](Mobius/CoprimePrefix.lean) in finite signed sums. Möbius cancellation and inversion, multiplicativity, Mertens recursions/bounds, Liouville λ and the [coprimality mask](Mobius/CoprimeMask.lean) on [all residues](Mobius/ResidueMask.lean). |
-| `Ramanujan/` | 111 | [Cancel the Ramanujan weights in each norm fiber](Ramanujan/NormFibers.lean). [Cancel on each residue class of a proper divisor](Ramanujan/ResidueSum.lean). [Divisor coefficients](Ramanujan/Trace.lean), [column pairings](Ramanujan/DivisorGram.lean), [signed transform](Ramanujan/Transform.lean) and [the exact square sum](Ramanujan/Norm.lean). [Unit invariance](Ramanujan/Invariance.lean) and [rational samples](Ramanujan/Rational.lean) give the same budget in rational arithmetic, and [the cyclic Ramanujan projector](Ramanujan/CyclicProjector.lean) proves subgroup annihilation, Hölder's formula, scaled idempotence and unit-invariant scalar readout, and [the normalized rational projector](Ramanujan/RationalProjector.lean) lifts `E_P` and its unit-invariant readout to `rationalProduct (cyclicTensor P) P`. |
+| `Ramanujan/` | 163 | [Cancel the Ramanujan weights in each norm fiber](Ramanujan/NormFibers.lean). [Cancel on each residue class of a proper divisor](Ramanujan/ResidueSum.lean). [Divisor coefficients](Ramanujan/Trace.lean), [column pairings](Ramanujan/DivisorGram.lean), [signed transform](Ramanujan/Transform.lean) and [the exact square sum](Ramanujan/Norm.lean). [Unit invariance](Ramanujan/Invariance.lean) and [rational samples](Ramanujan/Rational.lean) give the same budget in rational arithmetic, and [the cyclic Ramanujan projector](Ramanujan/CyclicProjector.lean) proves subgroup annihilation, Hölder's formula, scaled idempotence and unit-invariant scalar readout, and [the normalized rational projector](Ramanujan/RationalProjector.lean) lifts `E_P` and its unit-invariant readout to `rationalProduct (cyclicTensor P) P`. |
 | `Totient/` | 30 | Euler's totient φ: Euler product, divisor sum ∑ φ(d) = n, totatives, and gcd-fiber sums. |
 
 ## A bounded product for the Voronoi estimate
@@ -330,6 +330,169 @@ using a fixed row as the modulus `m` varies.
 
 [Use one integral row for every power of a prime](Ramanujan/VoronoiCoefficients.lean)
 when `N ≥ 6` and `e ≥ 1`. The same multiplier works even at level zero.
+
+[Choose a primitive residue](Ramanujan/VoronoiPrimitiveMultiplier.lean) for `p > N+e+3`
+prime and `N,e ≥ 1`. Both power differences are units modulo `p`.
+
+[Remove multiples of p](Ramanujan/VoronoiFilter.lean) from a Voronoi sum.
+Unit residue classes are unchanged when `p ≥ 2` divides `N`.
+
+[Split a sum at level pm](Ramanujan/VoronoiLevelSplit.lean) for `gcd(N,p) = 1`.
+The removed terms at residue `pb mod N` give `p^e` times the
+unfiltered sum at residue `b` and level `m`.
+
+[Preserve nondivisibility at the first power missing from X](Factorization/ValuationUnitPerturbation.lean)
+by multiplying by `D(1−pz)` with `gcd(D,p) = 1`.
+
+[Reflect the signed indicators at ±1](Ramanujan/NewtonParityDelta.lean) with sign `−(−1)^e`.
+
+[Apply the same row at consecutive levels](Ramanujan/VoronoiUnitTranslate.lean)
+using shifts `pv mod N` and `v`.
+
+[Remove multiples of p from the coefficient identity](Ramanujan/VoronoiEulerFactor.lean)
+by subtracting the lower level with weight `p^e`.
+
+[Pair opposite residues in a translated sum](Ramanujan/VoronoiPairedRows.lean)
+and reflect the adjusted signed indicator.
+
+[Compare the floors at t and Nm−t](Ramanujan/VoronoiOppositeLift.lean).
+When `p ∣ m` the two lifts pass the same filter.
+
+[Combine the identities at opposite units](Ramanujan/VoronoiPairedCoefficients.lean)
+to double the main term at level `pm`.
+
+[Prove nonvanishing of the translated pair](Ramanujan/VoronoiUnitObstruction.lean)
+at the first power of a large prime that fails to divide the twist factor.
+
+[Sum the signed floor differences](Ramanujan/VoronoiFloorDifference.lean) and compute
+their discrepancy from the paired sum as a multiple of `m`.
+
+[Treat p dividing N](Ramanujan/VoronoiRamified.lean) with the original signed
+indicator at the given level.
+
+[Translate the floor difference](Ramanujan/VoronoiFloorAction.lean) with an explicit
+multiple of `m` accounting for the remainder.
+
+[Detect a nonzero translated floor difference](Ramanujan/VoronoiFloorNonvanishing.lean)
+at a power of each prime `p > N+e+3` for `N ≥ 6` and `e ≥ 1`.
+
+[Extract an individual unit residue](Ramanujan/VoronoiUnitWitness.lean) with floor
+difference nonzero at the same precision.
+
+[Read both floor difference identities](Ramanujan/VoronoiFloorCoefficients.lean) with a
+common scale and an explicit error divisible by twice the level.
+
+[Evaluate a signed sum against the parity indicators](Ramanujan/NewtonParitySum.lean),
+even when the two indices coincide.
+
+[Evaluate the translated parity test](Ramanujan/NewtonShiftedPairing.lean) using the entries
+at ±1 of the original and translated arrays.
+
+[Find a nonzero moment at a unit translate](Ramanujan/NewtonMaskedMoments.lean) from a
+nonzero pairing with the masked adjugate action.
+
+[Separate the scalar cofactor](Ramanujan/VoronoiFloorPairing.lean) from the masked
+adjugate action before testing the floor identity.
+
+[Pair the two levels](Ramanujan/VoronoiCoprimeMoments.lean) with a supported test.
+Only the lower parity test retains the translation by `p`.
+
+[Pair at a level divisible by a divisor of N](Ramanujan/VoronoiRamifiedMoments.lean)
+using only the original test at ±1.
+
+[Allow an arbitrary signed leading coefficient](Factorization/ValuationLeadingCoefficient.lean)
+coprime to the valuation base.
+
+[Produce a nonzero translated moment](Ramanujan/VoronoiMomentObstruction.lean) from
+a parity test coprime to a large prime.
+
+[Normalize the two values at ±1](Ramanujan/VoronoiNormalizedMoments.lean) to ensure a
+nonzero moment for some unit translate. Multiplicativity is optional.
+
+[Detect the original floor moment](Ramanujan/VoronoiMultiplicativeMoment.lean) with a normalized
+multiplicative signed test supported on units.
+
+[Evaluate both parity indicators after translation](Ramanujan/NewtonTranslatedTest.lean)
+and track multiplication of the index by `p`.
+
+[Derive a recurrence from vanishing of all unit moments](Ramanujan/VoronoiMomentRecurrence.lean)
+in the coprime case, and divisibility of the scaled parity test
+in the ramified case.
+
+[Remove the lower level](Ramanujan/VoronoiMomentDescent.lean) by descent to the exponent
+of a prime power in the coprime case.
+
+[Combine both cases](Ramanujan/VoronoiMomentPrimePowers.lean) for all primes, including `2` and the
+prime divisors of the modulus.
+
+[Use the common factor `8X²`](Ramanujan/VoronoiMomentAnnihilator.lean) for scaled tests with
+the required parity and vanishing unit moments.
+
+[Write the floor dot product as one sum](Ramanujan/VoronoiFloorSum.lean) over the
+representatives retained by the divisibility test.
+
+[Translate the floor difference](Ramanujan/VoronoiOrderSum.lean) while keeping the
+test, filter and power at the original argument.
+
+[Transfer divisibility from one translated sum to the floor moment](Ramanujan/VoronoiOrderMoment.lean)
+at its residue modulo `N`.
+
+[Test only translations below `2N`](Ramanujan/VoronoiOrderVanish.lean) to deduce vanishing
+of all unit moments at a prime power.
+
+[Pass from the common annihilator to the Newton term](Ramanujan/VoronoiCommutator.lean)
+using two signed congruences modulo the same level.
+
+[Find a nonzero translated sum](Ramanujan/VoronoiOrderDetection.lean) at a shift below `N`
+for a normalized test at the large-prime cutoff.
+
+[Use congruences at the two endpoints](Ramanujan/VoronoiScaleCongruence.lean) with vanishing
+unit moments to retain the full prime power in the divisibility bound.
+
+[Sum the translated floor difference over the units](Ramanujan/VoronoiUnitSum.lean)
+using coefficients indexed modulo the full level.
+
+[Compare translated summands modulo the prime power](Ramanujan/VoronoiUnitTransfer.lean)
+using the twisted coefficients only on units.
+
+[Deduce all bounded translated tests](Ramanujan/VoronoiUnitOrders.lean) from divisibility
+of the corresponding unit sums for a common coefficient array.
+
+[Derive the common annihilator from unit sums](Ramanujan/VoronoiUnitAnnihilator.lean) and two
+endpoint congruences for the base array.
+
+[Detect a nonzero sum on the full unit group](Ramanujan/VoronoiUnitDetection.lean) at a shift
+below `N` from normalized endpoint values and the twist on units.
+
+[Read the two endpoint congruences](Ramanujan/VoronoiTwistEndpoints.lean) from the twist
+on the full unit group.
+
+[Derive the annihilator using only the full array](Ramanujan/VoronoiCompatibleSums.lean)
+from compatibility, endpoint congruences and vanishing unit sums.
+
+[Check normalization and parity modulo the prime](Ramanujan/VoronoiModularTest.lean) to make
+the endpoint test a unit at a large prime.
+
+[Find a nonzero translated unit sum](Ramanujan/VoronoiCompatibleDetection.lean) using compatibility
+at the full cutoff and the two endpoint tests modulo `p`.
+
+[Compute consecutive floor differences](Ramanujan/VoronoiFloorStep.lean) using the
+carry tests at opposite residues.
+
+[Advance the translated unit sum by one multiplier step](Ramanujan/VoronoiOrderIncrements.lean)
+using the signed carry sum over units.
+
+[Omit steps with an endpoint divisible by the modulus](Ramanujan/VoronoiExceptionalOrders.lean)
+because their increments are zero.
+
+[Telescope the increments](Ramanujan/VoronoiOrderTelescope.lean) to prove divisibility of
+the translated unit sum at any multiplier.
+
+[Express the increment as two opposite Jacobi order sums](Ramanujan/VoronoiJacobiOrderRows.lean)
+after reducing the unit shift.
+
+[Reduce the bounded tests to individual Jacobi order sums](Ramanujan/VoronoiJacobiOrders.lean)
+at reduced units and steps with neither endpoint divisible by the modulus.
 
 ## Ramanujan columns modulo a prime power
 

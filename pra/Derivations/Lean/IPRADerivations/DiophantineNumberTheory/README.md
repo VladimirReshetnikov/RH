@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **246 Lean modules** deriving elementary, algebraic, and Diophantine number theory theorems in `Prf PRAAx` from the packets in [`pra/docs/proofs/diophantine-number-theory/`](../../../../docs/proofs/diophantine-number-theory/README.md).
+This directory contains **249 Lean modules** deriving elementary, algebraic, and Diophantine number theory theorems in `Prf PRAAx` from the packets in [`pra/docs/proofs/diophantine-number-theory/`](../../../../docs/proofs/diophantine-number-theory/README.md).
 
 For `c ≥ 1`, [write `2c−1` as four squares](FourSquaresTwice.lean) using
 the witnesses for the predecessor of `2c`.
@@ -56,6 +56,15 @@ at all indices named by terms below a bound gives congruence of the signed sums.
 The product criterion checks only indices with a
 nonzero first factor. The [degree bound](Divisibility/SignedDegree.lean) gives the least sufficient exponent for a signed jet.
 
+[Transfer divisibility through a scaled identity](Divisibility/SignedScaling.lean).
+If `Kf = z + mr` and `m > 0`, then `m ∣ f` implies `m ∣ z`.
+
+[Find a summand failing divisibility](Divisibility/SignedSumDivisibility.lean) when a positive
+modulus does not divide the sum.
+
+[Increase the common power dividing every entry](Divisibility/SignedPowerDescent.lean)
+by one step at a time in a signed recurrence.
+
 ## Main themes
 
 - **Sums of squares and quadratic congruences:** quadratic reciprocity (`QuadraticReciprocity`, `QuadraticReciprocityGoal`), Fermat's two-squares theorem (`FermatTwoSquares`), Lagrange's four-squares theorem (`FourSquares`), Wilson's theorem and converse (`WilsonProduct`, `WilsonConverse`), linear Diophantine equations and congruences, base-expansion divisibility rules.
@@ -72,6 +81,6 @@ The necessary divisibility tests also hold when the modulus, the scalar or the r
 
 ## Catalog and ledgers
 
-- [`MODULES.md`](MODULES.md) — module catalog (225 entries).
+- [`MODULES.md`](MODULES.md) — module catalog (228 entries).
 - [`MINKOWSKI-CLAIMS.md`](../../../MINKOWSKI-CLAIMS.md) — source-claim audit for the Minkowski packet.
 - [`NUMBER-THEORY-CLAIMS.md`](../../../NUMBER-THEORY-CLAIMS.md) — source-claim audit for the 106-environment number theory survey.

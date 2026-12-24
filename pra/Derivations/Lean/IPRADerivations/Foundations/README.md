@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **621 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **626 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Distance between natural terms
 
@@ -120,6 +120,20 @@ and sum a linear relation with distinct bodies and arguments.
 
 [Bound a factor count](DetectionCount.lean) by a binary exponent and
 estimate a sum or product of index counts by a twentieth power.
+
+[Update one entry per block](SingleColumnChange.lean). The affected position may
+vary with the block.
+
+[Reverse a finite signed sum](SignedReverseSum.lean) or reverse one
+term when summing a linear relation.
+
+[Form a signed dot product](SignedDotProduct.lean) and sum an identity that
+holds after weighting each term.
+
+[Exchange two bounded signed sums](SignedMatrixProduct.lean) even when the row
+and column programs encode entries differently.
+
+[Regroup a signed sum by residues](SignedResidueBlocks.lean), including empty ranges.
 
 ## Neighbor counts for a family of permutations
 
@@ -419,7 +433,7 @@ induction step needs the bound `i < N`, use `ipra_binduct_upto N` and
 
 ## Catalog and ledgers
 
-- [`MODULES.md`](MODULES.md) — detailed module catalog (415 entries).
+- [`MODULES.md`](MODULES.md) — detailed module catalog (420 entries).
 - [`FIBER-CLAIMS.md`](../../../FIBER-CLAIMS.md) — claim-by-claim audit for the FIBER packet.
 - [`FINITE-DEMAND-CLAIMS.md`](../../../FINITE-DEMAND-CLAIMS.md) — claim-by-claim audit for the finite-demand packet.
 - [Prefix rules](SequencePrefixRules.lean) collect what every use of agreement through an index needs: it is reflexive, symmetric, transitive and monotone in the index; the two forms with a strict bound; a sequence computed at two lengths.

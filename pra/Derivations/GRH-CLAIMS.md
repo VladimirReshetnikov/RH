@@ -3731,6 +3731,96 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonAdjugateParity`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonAdjugateParity.lean) | For N ≥ 6, e ≥ 1 and a unit v below N, `action_beta` expresses twice the adjugate action on the degree e+1 Newton coefficient by signed point masses at 1 and −1 times the absolute determinant. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiAdjugate`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiAdjugate.lean) | For positive N,m,c with c ≡ 1 mod N and gcd(c,m) = 1, `action_congruence` applies the same integral row to the floor sums, the Newton coefficients and the signed errors at every v. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiCoefficients`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiCoefficients.lean) | For N ≥ 6, e ≥ 1 and prime p, `prime_powers` chooses one multiplier and the same integral coefficients for every modulus p^j and unit v below N. Theorem `coefficients` also allows any admissible coprime modulus. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiPrimitiveMultiplier`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiPrimitiveMultiplier.lean) | For N,e ≥ 1 and prime p > N+e+3, `primitive_multiplier_spec` gives c ≥ 2 congruent to 1 modulo N with c, c^e−1 and c^(e+1)−1 all coprime to p. |
+| [`AnalyticNumberTheory/ModularArithmetic/DeletedDigit`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/DeletedDigit.lean) | For b < N, p ≥ 1 and gcd(N,p) = 1, write pb = a + rN with a < N. Theorems `selected` and `digit_eq` identify r as the unique digit d < p making a+(pi+d)N divisible by p. |
+| [`Foundations/SingleColumnChange`](Lean/IPRADerivations/Foundations/SingleColumnChange.lean) | Theorem `change_at` computes a block sum when a single entry changes. Theorem `sum_changes` adds the block differences with a common scale factor. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiFilter`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiFilter.lean) | The filter removes terms with p dividing a+jN. For p ≥ 2 dividing N, `no_deletions` leaves unit residue classes unchanged. For positive p,m and b < N, `descend` expresses a selected summand at level pm as p^e times its value at level m. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiLevelSplit`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiLevelSplit.lean) | For p,m ≥ 1, b < N and gcd(N,p) = 1, `level_split` decomposes the floor sum at residue pb mod N and level pm into its filtered sum plus p^e times the full sum at residue b and level m. The multiplier and exponent are arbitrary. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Factorization/ValuationUnitPerturbation`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Factorization/ValuationUnitPerturbation.lean) | For p ≥ 2, X ≥ 1 and gcd(D,p) = 1, `unit_perturbation_not_dvd` excludes divisibility of DX(1−pz) by p^(vₚ(X)+1) for every signed z. Theorem `unit_perturbation_ne_multiple` rules out an explicit signed quotient. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonParityDelta`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonParityDelta.lean) | For N ≥ 3 the signed pair of indicators satisfies Δ(1) = 1. For v ≤ N, `parity_delta_reflect` gives Δ(N−v) = −(−1)^e Δ(v). |
+| [`AnalyticNumberTheory/ModularArithmetic/UnitProductReflection`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/UnitProductReflection.lean) | For N ≥ 2 and units s,v modulo N with v < N, `product_right` gives s(N−v) mod N = N−(sv mod N). |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiUnitTranslate`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiUnitTranslate.lean) | For positive N,p,m and gcd(N,p) = 1, `translate_split` decomposes the translated sum at level pm and shift pv mod N into the filtered translate there and p^e times the translate at level m and shift v. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiEulerFactor`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiEulerFactor.lean) | For coprime N,p and a unit v below N, `unit_coefficients` combines the identities at levels m and pm. Filtering replaces Δ(v) by Δ(pv mod N)−p^e Δ(v), with an explicit multiple of 2pm left over. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiPairedRows`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiPairedRows.lean) | Theorem `translate_paired` expresses the translated pair as the difference of the unit sum translates at v and N−v with sign (−1)^e. Theorem `shifted_delta_reflect` reflects the adjusted indicator for gcd(p,N) = 1. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiOppositeLift`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiOppositeLift.lean) | For a ≤ N, j < m and p dividing m, `floor_diff_term` relates the filtered difference of opposite floors to the terms at (a,j) and (N−a,m−1−j), with an explicit multiple of m. |
+| [`Foundations/SignedReverseSum`](Lean/IPRADerivations/Foundations/SignedReverseSum.lean) | Theorems `reversed_at` and `sum_reversed` implement j ↦ M−1−j for signed sums. Theorem `sum_reverse_linear` sums a linear identity with a reversed term. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiPairedCoefficients`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiPairedCoefficients.lean) | In the coprime case, `paired_coefficients` gives the translated paired identity at level pm and shift pv mod N. Its main term is 2(c^(e+1)−1)X Z(v), and the remainder is a multiple of 2pm. |
+| [`DiophantineNumberTheory/Divisibility/SignedScaling`](Lean/IPRADerivations/DiophantineNumberTheory/Divisibility/SignedScaling.lean) | For m > 0 and Kf = z + mr in signed integers, `dvd_of_scaled` gives m ∣ z from m ∣ f. Theorem `not_dvd_of_scaled` transfers nondivisibility in the reverse direction for arbitrary natural K. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiUnitObstruction`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiUnitObstruction.lean) | For N ≥ 6, e ≥ 1 and prime p > N+e+3, `paired_nonzero` shows that the translate of the paired sum at 1 with the primitive multiplier is nonzero modulo M = p^(vₚ(X)+1). |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiFloorDifference`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiFloorDifference.lean) | For a ≤ N and p dividing m, `floor_difference` expresses the signed floor difference sum as the paired filtered sum plus m times a signed remainder. |
+| [`DiophantineNumberTheory/Divisibility/SignedSumDivisibility`](Lean/IPRADerivations/DiophantineNumberTheory/Divisibility/SignedSumDivisibility.lean) | For positive m, `exists_not_dvd_of_sum` extracts an index j < N whose signed summand is nonzero modulo m whenever the sum is nonzero modulo m. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiRamified`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiRamified.lean) | For p ≥ 2 dividing N, `translate_ramified` identifies the filtered and ordinary translates on units. Theorem `ramified_coefficients` gives the paired identity at level m using Δ(v) itself. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiFloorAction`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiFloorAction.lean) | For N ≥ 1 and p dividing m, `translate_difference` carries the signed floor difference decomposition through the same row at every translation. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiFloorNonvanishing`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiFloorNonvanishing.lean) | For N ≥ 6, e ≥ 1 and prime p > N+e+3, `floor_nonzero` shows the translated floor difference at 1 is nonzero modulo p^(vₚ(X)+1) for the primitive multiplier. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiUnitWitness`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiUnitWitness.lean) | For N ≥ 6, e ≥ 1 and prime p > N+e+3, `unit_witness` proves the existence of a unit residue a < N with floor difference nonzero modulo p^(vₚ(X)+1) for the primitive multiplier. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiFloorCoefficients`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiFloorCoefficients.lean) | For N ≥ 6, e ≥ 1 and unit v below N, `coprime_formula` handles level pm when gcd(N,p) = 1. Theorem `ramified_formula` handles level m when p ≥ 2 divides both N and m. Both identities retain the explicit multiple of twice the level. |
+| [`AnalyticNumberTheory/ModularArithmetic/SignedUnitPermutation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/SignedUnitPermutation.lean) | When N ≥ 1 and gcd(s,N) = 1, `sum_eq_of_pos` equates two signed sums if their terms agree after i ↦ si mod N. The two bodies may use different parameters and signed representations. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonParitySum`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonParitySum.lean) | For N ≥ 2, `sum_parity_delta` evaluates the sum of Δ(i)y(i) as y(1) − (−1)^e y(N−1), including coincident indices at N = 2. |
+| [`Foundations/SignedDotProduct`](Lean/IPRADerivations/Foundations/SignedDotProduct.lean) | Theorem `dot_congr` equates signed dot products with equal pointwise products. Theorem `dot_linear` requires the linear identity only after multiplication by a common weight. |
+| [`Foundations/SignedMatrixProduct`](Lean/IPRADerivations/Foundations/SignedMatrixProduct.lean) | Theorem `sum_exchange` equates the sums of rows and columns of a rectangular signed array when the two representations of every entry agree. |
+| [`AnalyticNumberTheory/ModularArithmetic/SignedUnitTranslation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/SignedUnitTranslation.lean) | For N ≥ 1, `pull_dot` proves invariance under simultaneous translation by a unit. Theorem `pull_supported` preserves support on units under multiplication of the argument by any residue. |
+| [`AnalyticNumberTheory/ModularArithmetic/SignedUnitMoments`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/SignedUnitMoments.lean) | For Mᵧ(s) = ⟨Pₛf,y⟩, `pairing_symm` proves ⟨Mᵧ,b⟩ = ⟨Mᵦ,y⟩ for arbitrary signed weights b,y and any length. |
+| [`AnalyticNumberTheory/ModularArithmetic/SignedUnitOrthogonality`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/SignedUnitOrthogonality.lean) | For m ≥ 1 and g supported on units, `dvd_dot` transfers divisibility of f on units to its dot product with g. If the dot product is nonzero modulo m, `exists_unit_of_dot` finds such an entry of f at a unit. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonShiftedPairing`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonShiftedPairing.lean) | For N ≥ 2 and gcd(p,N) = 1, `dot_shifted` pairs Z = PₚΔ − p^e Δ with Pₚy to obtain T(y) − p^e T(Pₚy), where T evaluates against Δ. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonMaskedMoments`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonMaskedMoments.lean) | Theorems `weights_supported` and `weight_action` realize the Newton row action as a moment with weights supported on units. Theorem `unit_moment_of_pairing` extracts a unit translate whose moment against y is nonzero modulo m ≥ 1 when the pairing is nonzero modulo m. |
+| [`AnalyticNumberTheory/ModularArithmetic/SignedUnitLinear`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/SignedUnitLinear.lean) | For y supported on unit residues, `dot_units` carries Af = Bg + Ch on those residues to the corresponding identity of signed dot products against y. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiFloorPairing`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiFloorPairing.lean) | Theorem `weight_formula` writes the integral floor identity using the moment of the masked adjugate, moving the scalar cofactor into the price. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiCoprimeMoments`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiCoprimeMoments.lean) | For y supported on units and gcd(N,p) = 1, `coprime_pairing` expresses the priced floor pairing at level pm as the amplitude times (T(y)−p^e T(Pₚy)) plus an explicit multiple of 2pm. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiRamifiedMoments`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiRamifiedMoments.lean) | For p ≥ 2 dividing N and the level, `ramified_pairing` gives the amplitude times T(y) plus twice the level times a signed remainder for tests supported on units. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Factorization/ValuationLeadingCoefficient`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Factorization/ValuationLeadingCoefficient.lean) | For X ≥ 1 and p ≥ 2, `leading_not_dvd` shows DX(u−pz) is nonzero modulo p^(vₚ(X)+1) for any signed z when D and the magnitude of u are coprime to p. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiMomentObstruction`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiMomentObstruction.lean) | For a prime p > N+e+3, N ≥ 6 and e ≥ 1, `pairing_nonzero` and `unit_moment` give a nonzero floor pairing and some nonzero translated moment modulo p^(vₚ(X)+1) for supported y with T(y) a unit modulo p. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiNormalizedMoments`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiNormalizedMoments.lean) | The conditions y(1) = 1 and y(N−1) = −(−1)^e give T(y) = 2. For supported y, N ≥ 6, e ≥ 1 and prime p > N+e+3, `normalized_moment` gives a unit translate with nonzero moment at the cutoff. |
+| [`AnalyticNumberTheory/ModularArithmetic/SignedUnitEigenvector`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/SignedUnitEigenvector.lean) | For N ≥ 2, a unit s and signed y multiplicative whenever the first argument is a unit, `moment_eigen` gives ⟨Pₛf,y⟩ = y(s⁻¹) ⟨f,y⟩. |
+| [`DiophantineNumberTheory/Divisibility/SignedPowerDescent`](Lean/IPRADerivations/DiophantineNumberTheory/Divisibility/SignedPowerDescent.lean) | For p ≥ 2, `power_descent` proves y(i) ≡ 0 modulo p^k throughout a finite interval if y(i) ≡ p M y(t(i)) modulo p^k there and t preserves the interval. |
+| [`AnalyticNumberTheory/ModularArithmetic/SignedUnitMomentDivisibility`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/SignedUnitMomentDivisibility.lean) | For N ≥ 2 and a multiplicative test, `dvd_moment` transfers divisibility of the original dot product to every unit translate. Theorem `not_dvd_dot_of_moment` gives the contrapositive. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiMultiplicativeMoment`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiMultiplicativeMoment.lean) | For N ≥ 6, e ≥ 1 and prime p > N+e+3, `multiplicative_moment` proves nonvanishing of the original floor dot product modulo the cutoff for a normalized multiplicative signed array supported on units. |
+| [`AnalyticNumberTheory/ModularArithmetic/SignedUnitMomentShift`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/SignedUnitMomentShift.lean) | For N ≥ 2, `moment_pull` replaces a unit translation r of the test by the shift sr⁻¹ mod N on the original array. The shift s is arbitrary. |
+| [`AnalyticNumberTheory/ModularArithmetic/SignedTranslationComposition`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/SignedTranslationComposition.lean) | For N ≥ 2, `pull_comp` composes translations by multiplying their parameters. By `nonunit_pull` a nonunit multiplier sends a test supported on units to zero. |
+| [`AnalyticNumberTheory/ModularArithmetic/SignedMomentVanishing`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/SignedMomentVanishing.lean) | For N ≥ 2, m ≥ 1 and y,b supported on units, `pairing_pull_dvd` shows that vanishing of all unit moments modulo m implies vanishing of the pairing against every translate of y. |
+| [`AnalyticNumberTheory/ModularArithmetic/SignedResidueDescent`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/SignedResidueDescent.lean) | For N,e ≥ 1 and p ≥ 2, `residue_descent` proves that u(i) ≡ p^e u(ai mod N) modulo p^k for every residue forces all entries to vanish modulo p^k. The multiplier a may be a nonunit. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonTranslatedTest`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonTranslatedTest.lean) | Theorems `tests_at`, `tests_one` and `tests_next` compute d T(Pᵣy) at an arbitrary residue, at 1 and after multiplication by p modulo N. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiMomentRecurrence`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiMomentRecurrence.lean) | Under the corresponding floor identity and support hypotheses, vanishing of every unit moment implies u(r) ≡ p^e u(pr mod N) modulo pm in the coprime case by `recurrence`. Theorem `ramified_vanishing` gives m ∣ α T(y) in the ramified case. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiMomentDescent`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiMomentDescent.lean) | For p ≥ 2 coprime to N, L = pm = p^k and c as in the coprime identity, `coprime_vanishing` turns vanishing of the unit moments of a supported test into L ∣ α T(y). |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiMomentPrimePowers`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiMomentPrimePowers.lean) | For prime p and positive c ≡ 1 mod N coprime to p, `prime_power_vanishing` gives p^k ∣ α T(y) whenever y is supported on units and all its unit moments vanish modulo p^k, including when p divides N. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiMomentAnnihilator`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiMomentAnnihilator.lean) | With the chosen multiplier c, `annihilation` gives p^k ∣ 8X²u for a supported test with y(1) = 2(c^e−1)u and y(N−1) = −(−1)^e y(1), assuming the unit moments vanish modulo p^k. Theorem `extend_scale` transfers divisibility of 8AXu to 8X²u whenever A ∣ X. |
+| [`Foundations/SignedResidueBlocks`](Lean/IPRADerivations/Foundations/SignedResidueBlocks.lean) | For arbitrary N and m, `regroup_residues` rewrites a signed sum over t < Nm as a sum over a < N of progressions a+jN with j < m, including empty ranges. |
+| [`AnalyticNumberTheory/ModularArithmetic/UnitPrimePowerLift`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/UnitPrimePowerLift.lean) | Given N ≥ 2, prime p and a unit s modulo N, `prime_lift` chooses t = s or s+N congruent to s modulo N and coprime to Np^k for every k. Theorem `keep_under_mul` preserves the divisibility test by p when p ∣ m and t is coprime to p. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiFloorSum`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiFloorSum.lean) | Theorem `regroup_floor` identifies the dot product of the floor differences with y as one weighted sum over t < Nm with p ∤ t. |
+| [`AnalyticNumberTheory/ModularArithmetic/PowerReductionProduct`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/PowerReductionProduct.lean) | For any signed z, `weighted_power_reduction` proves z(tu mod Nm)^e ≡ z t^e u^e modulo m, including m = 0 in the remainder convention. |
+| [`AnalyticNumberTheory/ModularArithmetic/SignedUnitPullback`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/SignedUnitPullback.lean) | For a unit s modulo N ≥ 2, `moment_pullback` gives ⟨Pₛf,y⟩ = ⟨f,Pₛ⁻¹y⟩. Theorem `pull_lift_at` recovers y(u mod N) at tu mod Nm whenever t ≡ s mod N. |
+| [`AnalyticNumberTheory/ModularArithmetic/SignedPermutationCongruence`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/SignedPermutationCongruence.lean) | For positive L,m and a unit t modulo L, `dvd_permuted_sum` transfers divisibility by m of ∑g to ∑f if f(tu mod L) ≡ K g(u) modulo m at every u < L. The scalar K can be any natural number. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiOrderSum`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiOrderSum.lean) | In the translated sum at level Nm, `order_at` evaluates the floor difference at tu mod Nm and leaves the filter, power and test value at u. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiOrderMoment`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiOrderMoment.lean) | For N ≥ 2, m ≥ 1 and p ∣ m, `moment_of_order` transfers divisibility by m from the translated sum at t to the moment at s when t is a unit modulo Nm, coprime to p, lifting the unit s modulo N. |
+| [`AnalyticNumberTheory/ModularArithmetic/PrimeLiftBounds`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/PrimeLiftBounds.lean) | For s < N, `prime_lift_lt` bounds the lifted representative by t < 2N. With N ≥ 2 and m ≥ 1, `reduce_level_unit` reduces a unit modulo Nm preserving its class modulo N. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiOrderVanish`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiOrderVanish.lean) | For N ≥ 2 and prime p, `vanishes_of_orders` proves vanishing of every unit moment modulo p^k from divisibility of the translated sums for t < 2N coprime to Np^k. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiCommutator`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiCommutator.lean) | From Au ≡ 0, u ≡ y−x and y ≡ −x modulo m, `commutator_twice` gives 2Ax ≡ 0. For A = 8X², `commutator` gives divisibility of the Newton term times x by m. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiOrderDetection`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiOrderDetection.lean) | For N ≥ 6, e ≥ 1, prime p > N+e+3 and a normalized test supported on units with the required parity, `order_detection` gives a unit t modulo Nm below N with translated sum nonzero modulo m = p^(vₚ(X)+1) for the primitive multiplier. For any prime p > N ≥ 2 and m = p^(k+1), `detect_of_moment` preserves a nonzero unit moment as a nonzero translated sum at the same index. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiScaleCongruence`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiScaleCongruence.lean) | For N ≥ 6, e ≥ 1 and any prime p, `annihilation_congr` gives p^k ∣ 8X²u from vanishing unit moments for a supported test with the two scaled endpoint identities required only modulo p^k. |
+| [`AnalyticNumberTheory/ModularArithmetic/UnitPowerFilter`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/UnitPowerFilter.lean) | For p ≥ 2 dividing m, `keep_of_unit` retains each unit modulo Nm. For prime p, `drop_of_nonunit` removes every nonunit modulo Np^k whose residue modulo N is a unit. |
+| [`AnalyticNumberTheory/ModularArithmetic/SignedUnitRestriction`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/SignedUnitRestriction.lean) | Restrict a signed array to units with `unitPart`. Theorem `unit_part_supported` proves support, and `unmask_one` and `unmask_minus_one` preserve both endpoint values for N ≥ 2. |
+| [`AnalyticNumberTheory/ModularArithmetic/SignedSumReduction`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/SignedSumReduction.lean) | For positive L and m, `dvd_sum_of_congr` transfers divisibility by m between sums of length L whose corresponding signed entries agree modulo m. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiUnitSum`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiUnitSum.lean) | The translated unit sum pairs the floor gap at tu mod L with x(u) on the units modulo L. Theorems `unit_row_at` and `unit_row_off` evaluate the summand in both cases. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiUnitTransfer`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiUnitTransfer.lean) | For prime p and k ≥ 1, `order_unit_congr` identifies the translated summands modulo p^k if x(u) ≡ u^e y(u mod N) modulo p^k on units modulo Np^k. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiUnitOrders`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiUnitOrders.lean) | Under the agreement on units, `order_of_unit` transfers divisibility by p^k to the translated sum for the restricted array. Theorem `orders_of_units` applies this to every unit shift below 2N with a single array x. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiUnitAnnihilator`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiUnitAnnihilator.lean) | For N ≥ 6, e ≥ 1 and prime p, `unit_annihilation` gives p^k ∣ 8X²v from the twist on units, scaled endpoint congruences and vanishing unit sums at every unit shift below 2N. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiUnitDetection`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiUnitDetection.lean) | For N ≥ 6, e ≥ 1 and prime p > N+e+3, `unit_detection` gives a unit shift below N where the unit sum is nonzero modulo p^(vₚ(X)+1), assuming twist agreement on units and normalized endpoints. |
+| [`AnalyticNumberTheory/ModularArithmetic/NegativeUnitPower`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/NegativeUnitPower.lean) | For N ≥ 2 and m ≥ 1, `negative_unit` reduces Nm−1 to N−1 modulo N. Theorem `negative_unit_cancel` turns (Nm−1)^e u ≡ v modulo m into u ≡ (−1)^e v. |
+| [`AnalyticNumberTheory/ModularArithmetic/SignedUnitScale`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/SignedUnitScale.lean) | For m ≥ 1 and gcd(b,m) = 1, `inverse_unit_scale` takes ay ≡ bx modulo m to a(b⁻¹y) ≡ x. Theorem `remove_unit_scale` deduces m ∣ x from m ∣ bx. |
+| [`AnalyticNumberTheory/ModularArithmetic/TwistedResidueClasses`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/TwistedResidueClasses.lean) | Theorem `compatible_at` reads u^e x(v) ≡ v^e x(u) modulo m on two units of Nm with the same residue modulo N. For N ≥ 2 and m a prime power, `section_index` supplies a unit above that residue. |
+| [`AnalyticNumberTheory/ModularArithmetic/SignedPowerDescent`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/SignedPowerDescent.lean) | For N ≥ 2 and m = p^k with p prime, `twist_descent` constructs y from a compatible x so that u^e y(u mod N) ≡ x(u) modulo m on the units modulo Nm. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiTwistEndpoints`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiTwistEndpoints.lean) | For N ≥ 2 and m ≥ 1, `twist_at_one` and `twist_at_minus_one` give y(1) ≡ x(1) and y(N−1) ≡ (−1)^e x(Nm−1) modulo m from the twist on units. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiCompatibleSums`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiCompatibleSums.lean) | For N ≥ 6 and e ≥ 1, `compatible_annihilation` gives m ∣ 8X²v from compatibility, scale and oddness at the endpoints and vanishing of the bounded translated sums, all for the single array x at m = p^k. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiModularTest`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiModularTest.lean) | For prime p, `modular_test` gives T(y) ≡ 2 modulo p from normalization and parity modulo p. For p > N+e+3 and N ≥ 2, `modular_unit_part` shows that T remains a unit after restricting y to the units. |
+| [`AnalyticNumberTheory/ModularArithmetic/ResidueCarryStep`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/ResidueCarryStep.lean) | For M ≥ 1, `quotient_step` gives the increment of ⌊Aj/M⌋ at j+1 as ⌊((Aj mod M)+A)/M⌋. For A < M it is zero or one, and `step_bit_of_exact` gives one when A ≥ 1 and M divides A(j+1). |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiCompatibleDetection`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiCompatibleDetection.lean) | For N ≥ 6, e ≥ 1 and prime p > N+e+3, `compatible_detection` finds a nonzero translated unit sum modulo m = p^(vₚ(X)+1) from compatibility modulo m and normalized odd endpoints modulo p. |
+| [`AnalyticNumberTheory/ModularArithmetic/ResidueLowBit`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/ResidueLowBit.lean) | For A < M, `low_bit_complement` makes the no-carry indicator complementary to the quotient increment. It equals one for M ∣ j, and zero for M ∣ j+1 when A ≥ 1. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiFloorStep`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiFloorStep.lean) | For 0 < A < M, `floor_gap_step` gives the change in the floor difference as the no-carry indicator for M−A minus that for A. The change vanishes if M divides j or j+1. |
+| [`AnalyticNumberTheory/ModularArithmetic/SignedUnitDot`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/SignedUnitDot.lean) | Theorems `unit_dot_linear` and `unit_dot_zero` transfer a linear relation or a vanishing identity on the units below L to signed dot products restricted to those units. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiOrderIncrements`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiOrderIncrements.lean) | Theorem `orders_initial` gives zero at multiplier zero. For M ≥ 2 and unit t, `orders_step` adds the signed carry sum to advance the multiplier from j to j+1. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiExceptionalOrders`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiExceptionalOrders.lean) | For M ≥ 2 and a unit t, `increment_zero` gives a zero increment for arbitrary signed weights whenever M divides j or j+1. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiOrderTelescope`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiOrderTelescope.lean) | For M ≥ 2, m ≥ 1 and a unit shift, `telescope` transfers divisibility by m from the increments at all j < c with neither endpoint divisible by M to the translated unit sum at c. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiJacobiOrderRows`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiJacobiOrderRows.lean) | Write J(r,j) for the sum over units u of x(u) times the no-carry indicator at ru mod M. For M ≥ 2 and unit t, `increment_difference` gives J(M−r,j)−J(r,j) with r = t mod M. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiJacobiOrders`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiJacobiOrders.lean) | For M ≥ 2 and m ≥ 1, `translated_of_jacobi` deduces divisibility of the translated unit sum for every unit shift from divisibility of each required Jacobi order sum at reduced units. Theorem `units_of_jacobi` specializes to M = Nm and N ≥ 2. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -16051,6 +16141,399 @@ scaled by `X/D`. For `k = e+1` the [integral identity](Lean/IPRADerivations/Anal
 
 For each prime `p` the same `c` works for every `m = p^j`,
 including `j = 0`. The coefficients of the row depend only on `N,e`.
+
+#### Voronoi sums at consecutive levels
+
+For `N,e ≥ 1` and prime `p > N+e+3`, one can [choose a multiplier](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiPrimitiveMultiplier.lean)
+`c ≥ 2` congruent to 1 modulo `N` and primitive modulo `p`. Then
+`c`, `c^e−1` and `c^(e+1)−1` are units modulo `p`.
+
+For `b < N` and `p ≥ 1` write `pb = a + rN`, `a < N`.
+If `gcd(N,p) = 1`, the [unique multiple of p](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/DeletedDigit.lean) in each block
+`a+(pi+d)N`, `d < p`, occurs at `d = r` and equals `p(b+iN)`.
+
+[Sum the changes in consecutive blocks](Lean/IPRADerivations/Foundations/SingleColumnChange.lean) using the
+difference at one position per block.
+
+Let `Sₘ(a)` be the floor sum and `Uₘ(a)` its [filtered sum](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiFilter.lean)
+after deleting multiples of `p` from the progression. If `p ≥ 2`
+divides `N` and `gcd(a,N) = 1`, nothing is deleted.
+
+For `p,m ≥ 1`, `b < N`, `gcd(N,p) = 1` and `a = pb mod N`,
+the [level identity](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiLevelSplit.lean) holds for arbitrary `c,e`.
+
+`Sₚₘ(a) = Uₚₘ(a) + p^e Sₘ(b)`.
+
+#### A unit residue with a nonzero floor difference
+
+Write `M = p^(vₚ(X)+1)` for `X ≥ 1` and `p ≥ 2`.
+If `gcd(D,p) = 1`, then [`DX(1−pz)` is nonzero modulo `M`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Factorization/ValuationUnitPerturbation.lean)
+for every signed `z`.
+
+For `N ≥ 6` and `e ≥ 1` use `X = twistFactor N e` and `ε = (−1)^e`.
+The [signed indicators](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonParityDelta.lean) satisfy `Δ(1) = 1` and `Δ(N−v) = −εΔ(v)`.
+
+[Multiplication by a unit](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/UnitProductReflection.lean) preserves this reflection
+of unit indices.
+
+For `gcd(N,p) = 1`, [translate the level split](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiUnitTranslate.lean)
+at `pv mod N`. The deleted part is `p^e` times the translate at `v`
+one level below.
+
+For `m,c ≥ 1` with `c ≡ 1 mod N` and `gcd(c,pm) = 1`, take
+`v < N` a unit. [Subtract the lower identity](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiEulerFactor.lean) with weight `p^e`
+to obtain `Z(v) = Δ(pv mod N) − p^e Δ(v)`.
+
+[Pair the filtered sums](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiPairedRows.lean) as `Pₘ(a) = Uₘ(a) − ε Uₘ(N−a)`.
+The adjusted indicator also satisfies `Z(N−v) = −εZ(v)`.
+
+At any level `L` divisible by `p`, take `t = a+jN` with `a ≤ N` and
+`j < L`. The [opposite lifts](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiOppositeLift.lean) `t` and `NL−t` pass the same filter.
+For `p ∤ t` use the summand `t^e (⌊ct/(NL)⌋ − ⌊c(NL−t)/(NL)⌋)`.
+
+[Reverse a signed sum](Lean/IPRADerivations/Foundations/SignedReverseSum.lean) by `j ↦ L−1−j` to align the
+opposite lifts.
+
+At level `pm` the [paired coefficient identity](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiPairedCoefficients.lean)
+has main term `2(c^(e+1)−1) X Z(v)` and error divisible by `2pm`.
+
+[Transfer nondivisibility](Lean/IPRADerivations/DiophantineNumberTheory/Divisibility/SignedScaling.lean) from `z` to `f` in
+`Kf = z + mr` for `m > 0`, without cancelling `K`.
+
+Now take a prime `p > N+e+3`, the primitive multiplier and
+`v = p⁻¹ mod N`. Then `Z(v) ≡ 1 mod p`. At `pm = M` the
+[translated pair at 1](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiUnitObstruction.lean) is nonzero modulo `M`.
+
+For `a ≤ N` and `p ∣ L` the [floor difference sum](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiFloorDifference.lean)
+is `F_L(a) = P_L(a) + L E_L(a)` with an explicit signed remainder.
+
+A [finite signed sum nonzero modulo a positive integer](Lean/IPRADerivations/DiophantineNumberTheory/Divisibility/SignedSumDivisibility.lean)
+has a summand nonzero modulo that integer.
+
+When `p ≥ 2` divides `N`, [filtering leaves the unit translates unchanged](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiRamified.lean)
+and the paired identity uses `Δ(v)` directly.
+
+[Translate the decomposition](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiFloorAction.lean) with the same integral
+row on all three terms.
+
+For the large prime and multiplier above, `p ∣ M`, so
+[the translate of `F_M` at 1](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiFloorNonvanishing.lean) is nonzero modulo `M`.
+
+Because the row vanishes on nonunits, there is a
+[unit residue `a < N`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiUnitWitness.lean) with `F_M(a) ≢ 0 mod M`.
+
+The [two exact identities](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiFloorCoefficients.lean) hold for `N ≥ 6`, `e ≥ 1`,
+unit `v < N` and positive `c ≡ 1 mod N` coprime to the positive level `L`.
+Write `K = (e+2)! (e+1) N c^e`. With `Rᵤ` the scaled row action,
+
+`2K Rᵤ(F_L) = 2(c^(e+1)−1) X z + 2L W`.
+
+For `gcd(N,p) = 1` take `L = pm`, `u = pv mod N` and `z = Z(v)`.
+For `p ≥ 2` dividing `N` and `m` take `L = m`, `u = v` and `z = Δ(v)`.
+Both cases supply the integer `W`. The large-prime witness concerns
+one unit residue. Injective detection still needs a separate argument.
+
+#### Signed moments of translates on the unit residues
+
+Put `Pₛf(i) = f(si mod N)`. When `N ≥ 1` and `s` is a unit,
+[reindexing by `s`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/SignedUnitPermutation.lean) preserves signed sums.
+
+For `N ≥ 2`, summing against the [signed indicators](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonParitySum.lean)
+gives `T(y) = y(1) − (−1)^e y(N−1)`, including at `N = 2`.
+
+[Signed dot products](Lean/IPRADerivations/Foundations/SignedDotProduct.lean) allow each factor to use
+its own parameter.
+
+[Sum by rows or columns](Lean/IPRADerivations/Foundations/SignedMatrixProduct.lean) using any two encodings that
+agree on the entries.
+
+A [common unit translation](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/SignedUnitTranslation.lean) preserves dot products.
+If `y` vanishes on nonunits, so does `Pₛy` for arbitrary `s`.
+
+Let `Mᵧ(s) = ⟨Pₛf,y⟩`. Symmetry of `f(ij mod N)`
+[interchanges the weights](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/SignedUnitMoments.lean) in `⟨Mᵧ,b⟩ = ⟨Mᵦ,y⟩`.
+
+If `b` vanishes on nonunits and `⟨Mᵧ,b⟩` is nonzero modulo
+`m ≥ 1`, then [some unit index](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/SignedUnitOrthogonality.lean) has `Mᵧ(s) ≢ 0 mod m`.
+
+For `N ≥ 2` and `gcd(p,N) = 1`, [test the adjusted indicators](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonShiftedPairing.lean)
+against `Pₚy` to get `⟨Z,Pₚy⟩ = T(y) − p^e T(Pₚy)`.
+
+For `b` the [masked adjugate row](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonMaskedMoments.lean), `Mᵦ` is the Newton
+row action. Thus a nonzero pairing of that action with `y` modulo `m`
+detects a unit translate of `f` whose dot product with `y` is nonzero
+modulo `m`.
+
+When `y` itself vanishes on nonunits, [an identity on units](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/SignedUnitLinear.lean)
+suffices to deduce the corresponding linear identity after pairing
+with `y`. Exhibiting a test with a nonzero pairing remains a separate
+condition.
+
+#### Testing the Voronoi identity with signed weights
+
+For `N ≥ 6` and `e ≥ 1` write `X = twistFactor N e` and
+`D` for the absolute Newton determinant. [Move the cofactor](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiFloorPairing.lean)
+into `Q = 2(e+2)! (e+1) N c^e (X/D)`. Write `α = 2(c^(e+1)−1) X`
+for the amplitude and `T(y) = y(1) − (−1)^e y(N−1)` for the parity test.
+At level `L`, let `F_L` be the floor difference array and `B_L(y)`
+its pairing with `y` through the masked adjugate. A translation
+acts by `(Pₛf)(i) = f(si mod N)`.
+
+Take `y` supported on units and positive `c ≡ 1 mod N` coprime
+to the positive level `L`. For `L = pm` and `gcd(N,p) = 1`, the
+[coprime identity](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiCoprimeMoments.lean) gives
+`Q B_L(y) = α (T(y) − p^e T(Pₚy)) + 2L R`.
+
+For `p ≥ 2` dividing both `N` and `L`, the [ramified identity](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiRamifiedMoments.lean)
+gives `Q B_L(y) = α T(y) + 2L R`. Each case supplies a signed `R`.
+
+At `L = p^(vₚ(X)+1)`, [`HX(u−pz)` is nonzero modulo `L`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Factorization/ValuationLeadingCoefficient.lean)
+when `H` and the magnitude of `u` are coprime to `p ≥ 2`.
+
+For prime `p > N+e+3` take the primitive multiplier.
+If `T(y)` is a unit modulo `p`, [the pairing and some moment](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiMomentObstruction.lean)
+`⟨PₛF_L,y⟩` with `s` a unit are nonzero modulo this `L`.
+
+The [normalizations](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiNormalizedMoments.lean) `y(1) = 1` and `y(N−1) = −(−1)^e`
+suffice since `T(y) = 2`.
+
+If `y` also satisfies `y(ij mod N) = y(i)y(j)` for unit `i`,
+[translation by a unit](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/SignedUnitEigenvector.lean) gives
+`⟨Pₛf,y⟩ = y(s⁻¹) ⟨f,y⟩`.
+
+A separate [descent on the precision](Lean/IPRADerivations/DiophantineNumberTheory/Divisibility/SignedPowerDescent.lean) shows that
+`u(i) ≡ p H u(t(i)) mod p^k` forces all entries to vanish modulo `p^k`
+for `p ≥ 2` and any map `t` of the interval to itself.
+
+The inverse-residue scalar is integral. Thus [nonvanishing at
+one unit shift](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/SignedUnitMomentDivisibility.lean) implies nonvanishing at the original index.
+
+For a normalized, multiplicative, supported signed array this
+gives [`⟨F_L,y⟩ ≢ 0 mod L`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiMultiplicativeMoment.lean) at the large-prime cutoff.
+
+For a general signed array, [moving a unit translation](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/SignedUnitMomentShift.lean)
+of `y` across a moment changes `s` to `sr⁻¹ mod N`.
+
+[Translations compose](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/SignedTranslationComposition.lean) by multiplying their indices,
+and nonunit multipliers kill arrays supported on units.
+
+Consequently, if all unit moments against `y` vanish modulo
+a positive integer, [so do the pairings](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/SignedMomentVanishing.lean) with every translate
+of `y` whenever both weights are supported on units.
+
+For `p ≥ 2` and `e ≥ 1`, [descent on residues](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/SignedResidueDescent.lean)
+applies to `u(i) ≡ p^e u(ai mod N) mod p^k` for arbitrary `a`.
+
+[Encode the translated tests](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NewtonTranslatedTest.lean) as `u(r) = α T(Pᵣy)`.
+
+Under the respective level hypotheses above, suppose every unit
+moment of `F_L` against `y` vanishes modulo `L`. In the coprime case
+the [resulting recurrence](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiMomentRecurrence.lean) is `u(r) ≡ p^e u(pr mod N) mod L`
+for every `r`. In the ramified case `L ∣ α T(y)` directly.
+These implications use the given signed arrays and require no
+division by `Q`.
+
+#### A common annihilator for scaled tests
+
+Keep `N ≥ 6` and `e ≥ 1`. For `p ≥ 2` coprime to `N` and `L = pm = p^k`,
+[apply descent](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiMomentDescent.lean) to the preceding recurrence. At `r = 1` this
+gives `L ∣ α T(y)`.
+
+The [same conclusion](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiMomentPrimePowers.lean) holds for every prime `p` and every
+`k ≥ 0`, including `p = 2` and `p ∣ N`. Here `c ≥ 1`, `c ≡ 1 mod N`
+and `gcd(c,p) = 1`. The signed array `y` is supported on units,
+and all its unit moments vanish modulo `p^k`.
+
+For the multiplier `c = multiplier N p`, suppose
+`y(1) = 2(c^e−1)u` and `y(N−1) = −(−1)^e y(1)`.
+Since `(c^e−1)(c^(e+1)−1) ∣ X`, [one factor](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiMomentAnnihilator.lean) works at every
+prime and precision, giving `p^k ∣ 8X²u`. Deriving the moment
+vanishing from reciprocity remains open.
+
+#### A single sum for the floor moment
+
+[Group the signed sum](Lean/IPRADerivations/Foundations/SignedResidueBlocks.lean) over `t < Nm` by writing
+`t = a+jN`, with `a < N` and `j < m`.
+
+For `N ≥ 2` and prime `p`, [lift any unit](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/UnitPrimePowerLift.lean) modulo `N` to
+a unit modulo every `Np^k` by adding `N` only when `p` divides
+the representative. For `p ∣ m`, multiplication by this lift modulo
+`Nm` preserves divisibility by `p`.
+
+For `L = Nm` the [floor dot product](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiFloorSum.lean) is the sum over
+`t < L` with `p ∤ t` of
+`t^e (⌊tc/L⌋ − ⌊(L−t)c/L⌋) y(t mod N)`.
+
+[Reducing `tu` modulo `Nm`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/PowerReductionProduct.lean) before exponentiation preserves
+`t^e u^e` modulo `m`, also after multiplication by any signed weight.
+
+Move the [unit shift](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/SignedUnitPullback.lean) from the floor array to the test
+by applying the inverse shift. After the change of index
+`u ↦ tu mod Nm`, that test reads `y(u mod N)`.
+
+In general, let `L,m ≥ 1` with `gcd(t,L) = 1`. If
+`f(tu mod L) ≡ K g(u) mod m` for each `u < L`, then
+[divisibility of the sum](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/SignedPermutationCongruence.lean) of `g` by `m` implies the
+same for `f`, with no coprimality requirement on `K`.
+
+#### Testing translations below twice the modulus
+
+Write `L = Nm` and `G(r) = ⌊rc/L⌋ − ⌊(L−r)c/L⌋`. The
+[translated sum](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiOrderSum.lean) at `t` sums
+`u^e G(tu mod L) y(u mod N)` over `u < L` with `p ∤ u`.
+
+Suppose `N ≥ 2`, `m ≥ 1` and `p ∣ m`. Let `t` be a unit modulo `L`
+coprime to `p` and lifting a unit `s` modulo `N`. If `m` divides the
+translated sum at `t`, then it [divides the floor moment](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiOrderMoment.lean)
+at `s`.
+
+For `s < N` the [explicit lift](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/PrimeLiftBounds.lean) is below `2N`. Reducing a
+unit modulo `Nm` preserves its residue modulo `N`.
+
+For prime `p` and `m = p^k`, it therefore [suffices to check](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiOrderVanish.lean)
+divisibility for `t < 2N` with `gcd(t,Nm) = 1` to obtain vanishing
+of every unit moment modulo `m`.
+
+For signed values `u,x,y` with `u ≡ y−x` and `y ≡ −x` modulo `m`,
+[combine the congruences](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiCommutator.lean) with `8X²u ≡ 0` to obtain
+`16φ(N)X² x ≡ 0`. This keeps the factor two at the prime two.
+Applying this argument still requires divisibility of the translated
+sums and the two congruences.
+
+#### Two tests at prime powers
+
+Let `N ≥ 6`, `e ≥ 1` and take `y` supported on units. For prime
+`p > N+e+3`, take `m = p^(vₚ(X)+1)` and `c = primitiveMultiplier N p`.
+If `y(1) = 1` and `y(N−1) = −(−1)^e`, [some translated sum](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiOrderDetection.lean)
+is nonzero modulo `m` at a unit `t` modulo `Nm` with `t < N`.
+
+For any prime `p`, let `m = p^k` and `c = multiplier N p`.
+Suppose all unit moments vanish modulo `m`. The [endpoint congruences](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiScaleCongruence.lean)
+`y(1) ≡ 2(c^e−1)u` and `y(N−1) ≡ −(−1)^e y(1)` modulo `m`
+suffice for `m ∣ 8X²u`, including at `p = 2`.
+
+#### Transferring unit sums to translated tests
+
+Let `N ≥ 1`, `p` be prime, `m = p^k` and `L = Nm`.
+When `k ≥ 1`, the [filter deleting multiples of `p`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/UnitPowerFilter.lean)
+retains exactly the units modulo `L` among representatives
+that reduce to units modulo `N`.
+
+Write `y₀` for [the restriction of `y` to units](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/SignedUnitRestriction.lean) modulo `N`,
+extended by zero. For `N ≥ 2` this keeps both values at `1` and `N−1`.
+
+[Pointwise congruence](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/SignedSumReduction.lean) transfers divisibility by `m`
+between signed sums of length `L`.
+
+For a single array `x`, [sum `G(tu mod L)x(u)`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiUnitSum.lean) over the units
+`u < L`. Here `G` is the floor difference at level `L`.
+
+Assume `x(u) ≡ u^e y(u mod N) mod m` on those units.
+For `k ≥ 1`, [each summand](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiUnitTransfer.lean) then agrees modulo `m`
+with the corresponding translated summand for `y₀`.
+The values of `x` away from the units are arbitrary.
+
+Consequently, if `m` divides the unit sum for each `t < 2N`
+coprime to `L`, [all bounded translated tests](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiUnitOrders.lean) hold for `y₀`.
+This also covers `k = 0`, when `m = 1`. The same `x` must work
+for every shift.
+
+#### Annihilation and detection on the full unit group
+
+Assume `N ≥ 6`, `e ≥ 1` and `x(u) ≡ u^e y(u mod N) mod m`
+on the units modulo `Nm`. For prime `p`, put `m = p^k` and
+`c = multiplier N p`. If `y(1) ≡ 2(c^e−1)v` and
+`y(N−1) ≡ −(−1)^e y(1)` modulo `m`, vanishing of the unit sums
+of `x` modulo `m` at all unit shifts below `2N` [forces `m ∣ 8X²v`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiUnitAnnihilator.lean).
+
+For prime `p > N+e+3` take `m = p^(vₚ(X)+1)` and
+`c = primitiveMultiplier N p`. With the same twist agreement
+and `y(1) = 1`, `y(N−1) = −(−1)^e`, [some unit shift below `N`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiUnitDetection.lean)
+gives a unit sum of `x` nonzero modulo `m`. Neither result
+restricts the arrays away from units.
+
+#### Recovering the base array from the full array
+
+Let `N ≥ 2`, `m ≥ 1` and `L = Nm`. The [negative unit](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/NegativeUnitPower.lean)
+`L−1` reduces to `N−1` modulo `N` and satisfies
+`(L−1)^e ≡ (−1)^e mod m`.
+
+If `b` is a unit modulo `m`, [multiply by its inverse](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/SignedUnitScale.lean) to pass
+from `ay ≡ bx` to `a(b⁻¹y) ≡ x` modulo `m`.
+
+Take `m = p^k` for prime `p`. Require [compatibility](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/TwistedResidueClasses.lean) of the
+signed array `x` on units `u,v < L` with `u ≡ v mod N`, namely
+`u^e x(v) ≡ v^e x(u) mod m`.
+
+For each unit residue `i` modulo `N`, choose a unit lift `v`
+and [define `y(i)`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/SignedPowerDescent.lean) by multiplying `x(v)` by the inverse
+of `v^e` modulo `m`. Then `u^e y(u mod N) ≡ x(u) mod m` for
+every unit `u < L`.
+
+[Evaluating at the two endpoints](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiTwistEndpoints.lean) gives
+`y(1) ≡ x(1)` and `y(N−1) ≡ (−1)^e x(L−1)` modulo `m`.
+
+For `N ≥ 6`, `e ≥ 1` and `c = multiplier N p`, assume
+`x(1) ≡ 2(c^e−1)v` and `x(L−1) ≡ −x(1)` modulo `m`.
+If the unit sums of `x` vanish modulo `m` at every unit
+shift below `2N`, [compatibility yields `m ∣ 8X²v`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiCompatibleSums.lean).
+All the input conditions now concern `x` alone.
+
+#### Detecting a compatible array at the valuation cutoff
+
+For prime `p`, if `y(1) ≡ 1` and `y(N−1) ≡ −(−1)^e y(1)`
+modulo `p`, the [parity test](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiModularTest.lean) satisfies `T(y) ≡ 2 mod p`.
+For `N ≥ 2` and `p > N+e+3` it remains a unit after restriction
+to the units modulo `N`.
+
+For `M ≥ 1`, the [carry between consecutive multiples](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/ResidueCarryStep.lean) gives
+`⌊A(j+1)/M⌋ − ⌊Aj/M⌋ = ⌊((Aj mod M)+A)/M⌋`. For `0 < A < M`
+the carry is one whenever `M ∣ A(j+1)`.
+
+Let `N ≥ 6`, `e ≥ 1`, `p > N+e+3` prime and `m = p^(vₚ(X)+1)`.
+Require compatibility of `x` modulo `m` and only
+`x(1) ≡ 1` and `x(Nm−1) ≡ −x(1)` modulo `p`.
+For `c = primitiveMultiplier N p`, [some unit shift below `N`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiCompatibleDetection.lean)
+then gives a translated unit sum of `x` nonzero modulo `m`.
+
+#### Consecutive translated unit sums
+
+For `A < M`, let `b(A,j)` be the [indicator of no carry](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/ResidueLowBit.lean)
+when adding `A` to `Aj mod M`. It is one when `M ∣ j`.
+For `A > 0` it is zero when `M ∣ (j+1)`.
+
+For `0 < A < M`, write `Gⱼ(A) = ⌊jA/M⌋ − ⌊j(M−A)/M⌋`.
+The [increment](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiFloorStep.lean) is `Gⱼ₊₁(A) − Gⱼ(A) = b(M−A,j) − b(A,j)`,
+so it vanishes when `M` divides either `j` or `j+1`.
+
+A [signed dot product over units](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/SignedUnitDot.lean) preserves a linear relation
+that holds on those units, regardless of the other entries.
+
+For `M ≥ 2` and `t` a unit modulo `M`, take `A = tu mod M`
+at each unit `u < M`. The [translated unit sum](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiOrderIncrements.lean) starts at zero
+for `j = 0`. Increasing `j` by one adds the sum over these units
+of `x(u)(b(M−A,j) − b(A,j))`.
+
+#### Divisibility from Jacobi order rows
+
+Fix `M ≥ 2` and a unit shift `t` modulo `M`. A step from `j`
+to `j+1` has [zero increment](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiExceptionalOrders.lean) whenever `M` divides either
+endpoint, for any signed weights `x`.
+
+For `m ≥ 1`, [telescoping](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiOrderTelescope.lean) reduces divisibility by `m` of the
+translated unit sum at `c` to divisibility of each remaining
+increment for `j < c`. The bound `c` can exceed `M`.
+
+Let `J(r,j)` sum `x(u)b(ru mod M,j)` over units `u < M`, where
+`b` indicates addition without a carry. For `r = t mod M` the
+increment is [the difference of the two Jacobi order sums](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiJacobiOrderRows.lean)
+`J(M−r,j) − J(r,j)`.
+
+Thus it [suffices to show](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiJacobiOrders.lean) `m ∣ J(r,j)` for each unit `r < M`
+and each `j < c` with `M ∤ j` and `M ∤ (j+1)`. This yields
+divisibility for every unit shift, including the bounded tests
+at `M = Nm` when `N ≥ 2`. Divisibility of the individual Jacobi
+order sums remains an input.
 
 #### A prime product for the selected progression
 
