@@ -4742,6 +4742,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Foundations/GeneratedModels/AssignedBlocks`](Lean/IPRADerivations/Foundations/GeneratedModels/AssignedBlocks.lean) | A position j encodes its original row by the remainder modulo N and its block by the quotient. Theorem `assigned_iff` checks the original flag and block assignment. For positive N, `place` locates each active row assigned a block below J at a position below NJ. |
 | [`Analysis/LinearAlgebra/Local/RationalKernelBlocks`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelBlocks.lean) | For a candidate list of positive length N, `blockRows_at` reads the modulus and multiplier at j from row j modulo N. Theorem `Candidates.blocks` verifies the candidate conditions with the assigned flags at any length. |
 | [`Analysis/LinearAlgebra/Local/RationalKernelBlockCover`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelBlockCover.lean) | For a covering list of positive length N, `CandidateCover.blocks` preserves kernel coverage through length NL if each active row is assigned a block below L. The new address gives the same modulus and multiplier as the original witness. |
+| [`Analysis/LinearAlgebra/Local/RationalKernelSlot`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelSlot.lean) | The term `kernelSlot` sorts a degree q into three blocks. The first requires q = p and both q ≤ v and q ≤ B. The first two together require only q ≤ v. The third holds the remaining degrees. |
+| [`Analysis/LinearAlgebra/Local/RationalKernelSchedule`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelSchedule.lean) | The term `slots` assigns each address a block by its degree on the reference ideal. The retained count `prefixSize` is monotone in the number of blocks. Theorem `CandidateCover.scheduled_cover` gives coverage on the three blocks when the original covering list is nonempty. |
+| [`Analysis/LinearAlgebra/Local/RationalKernelSchedulePrefix`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelSchedulePrefix.lean) | For positive block width, `Candidates.scheduled_prefix` characterizes positions below the retained length of k blocks by the slot of the retained entry being less than k. |
+| [`Analysis/LinearAlgebra/Local/RationalOrderedPrimeList`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrderedPrimeList.lean) | Under `orderData`, `ordered_list` gives a prime kernel list with monotone prefix lengths. The first block contains exactly the entries of degree equal to the prime and at most both B and v. The first two contain exactly the entries of degree at most v. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -23049,6 +23053,34 @@ If each active row has a block number below L,
 a covering row has a position below NL. Reading
 its original modulus and multiplier there
 preserves the required kernel inclusion.
+
+#### Ordering prime kernels by degree
+
+[Classify a degree into three blocks](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelSlot.lean).
+The first block keeps degree p when p fits
+both cutoffs. The second takes the remaining
+degrees up to v. Larger degrees stay available
+in the third block for the coverage proof.
+
+[Schedule candidates before retaining first matches](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelSchedule.lean).
+The reference ideal supplies the degree of
+each candidate. Count the retained entries
+after any number of blocks. These counts
+increase weakly, and the three blocks preserve
+coverage for a nonempty list.
+
+[Read the block of a retained entry](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelSchedulePrefix.lean).
+Divide the original address by the positive
+block width to recover the slot. An entry of
+the retained list belongs to its first k
+blocks exactly when its slot is below k.
+
+[Compute the prime list and both cutoffs](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrderedPrimeList.lean).
+Apply the schedule to the finite enumeration
+of prime kernels. The first prefix keeps
+degree-one factors below both inclusive
+bounds. The second prefix keeps precisely
+the factors whose degree is at most v.
 
 #### A prime product for the selected progression
 
