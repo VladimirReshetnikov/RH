@@ -4309,6 +4309,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalCosetShift`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCosetShift.lean) | Suppose X−Y = A·T for integral X,Y,T. Theorem `shifted_residue` shows that an integral column W placed at the lattice label of Y and the slot of H(Y)+T has the same residue as X modulo c. |
 | [`Analysis/LinearAlgebra/Local/RationalCosetEquivalence`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCosetEquivalence.lean) | For integral X,Y, `code_eq_of_difference` proves equality of lattice labels from X−Y = A·T for any integral T. Theorem `code_iff` characterizes label equality by `congruent`, which tests whether the computed witness is integral and maps under A to X−Y. |
 | [`Analysis/LinearAlgebra/Local/RationalCosetMembership`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCosetMembership.lean) | For nonsingular integral A in positive dimension, `code_zero_of_product` gives the label of the zero column to every integral X = A·T with integral T. Theorem `product_of_code_zero` computes an integral T for any integral X with that label. |
+| [`Analysis/LinearAlgebra/Local/RationalDigitJoin`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalDigitJoin.lean) | For positive L and c, `joined` identifies the column of the joined word in base Lc with c times the coarse column in base L plus the offset column in base c. The identity holds for the matrix codes. |
+| [`Analysis/LinearAlgebra/Local/RationalDigitResidue`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalDigitResidue.lean) | For positive c, `column_readRect` identifies the digit column with the decoder for a one-column rectangle. For r below c^d, `rectKey_column` recovers r. Theorem `zero_column` gives the zero matrix at word zero. |
+| [`Analysis/LinearAlgebra/Local/RationalDigitTranslation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalDigitTranslation.lean) | Theorem `split_refined` expresses the joined column translated by subtracting cC as c(P−C)+R, with equality of rational entries. At offset zero, `refined_zero` gives c(P−C) for every coarse word. |
+| [`Analysis/LinearAlgebra/Local/RationalDigitOffset`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalDigitOffset.lean) | For an integral center, `integer_refined` proves integrality of the translated column. For positive L,c and r below c^d, `offset` recovers r as its residue key modulo c. No bound is needed on the coarse word. |
+| [`Analysis/LinearAlgebra/Local/RationalCosetGrid`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCosetGrid.lean) | For nonsingular integral A in positive dimension d, use c = |det A| as the refinement factor. Theorem `quotient_of_refined` identifies the block number of any offset r below c^d with the lattice label of the corresponding translated column, for every coarse word, positive L and integral center. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -19585,6 +19590,39 @@ A column `X` has this label exactly when
 `X = A·T` for integral `T`. The test works with
 the computed label of the zero column, without any
 assumption about its numerical value.
+
+#### Reading labels on translated digit grids
+
+[Split a joined word into two digit columns](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalDigitJoin.lean).
+For positive `L` and `c`, write `P` for the column
+of coarse digits in base `L` and `R` for the offset
+digits in base `c`. The column of the joined word in
+base `Lc` has the same matrix code as `cP+R`.
+
+[Read the offset as a one-column rectangle](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalDigitResidue.lean).
+For `r < c^d`, taking the residue key of its digit
+column recovers `r`. The column of word zero is
+the zero matrix.
+
+[Subtract c times the center C](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalDigitTranslation.lean).
+The resulting column agrees entrywise with
+`c(P−C)+R`. At offset zero this gives precisely
+the dilation `c(P−C)` of the translated coarse
+column.
+
+For integral `C`, the difference from `R` is
+`c` times an integral column. The residue key
+therefore [recovers the offset](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalDigitOffset.lean) from the
+translated column. The offset word
+must be below `c^d`, while the coarse word may
+be arbitrary.
+
+Take `c = |det A|` for a nonsingular integral
+matrix of positive size `d`. [Read the lattice label](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCosetGrid.lean)
+of the translated column by dividing the key of
+`r` by the block width. The label depends only
+on the offset. Comparing it with the label of
+the zero column tests lattice membership.
 
 #### A prime product for the selected progression
 
