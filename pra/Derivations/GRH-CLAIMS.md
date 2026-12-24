@@ -4040,6 +4040,14 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Foundations/HistogramProduct`](Lean/IPRADerivations/Foundations/HistogramProduct.lean) | For a bounded map g, `product_count` groups the factors f(g(j)) by target index. Each factor occurs to the power of the number of its preimages, with exponent zero for an empty fiber. |
 | [`Foundations/HistogramProductBound`](Lean/IPRADerivations/Foundations/HistogramProductBound.lean) | If each index occurs at most d times and Bᵢ ≤ Aᵢ, `product_ratio_le_of_count_le` bounds the repeated product of Aᵢ/Bᵢ by the d-th power of the full product. The cleared inequality permits zero factors. With positive denominator product, `product_le_of_count_le` turns a full bound R into R^d. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/QuadraticMultiplicity`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/QuadraticMultiplicity.lean) | If every q in a list from 2 through N+1 occurs at most d times, `repeated` bounds the product of (1 + 1/q²)^r along the list by 2^(dr). |
+| [`Analysis/LinearAlgebra/Gram/RationalSelectorGram`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSelectorGram.lean) | For a map p of N indices into themselves, column j of the Euler factor is eⱼ − z eₚ₍ⱼ₎. With z ≥ 0, `euler_diagonal` bounds every squared column length by 1 + z². Repeated values and fixed points are allowed. |
+| [`Analysis/RationalArithmetic/OrderBounds/RationalSquareMajorant`](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalSquareMajorant.lean) | For 1 ≤ d ≤ c, `absolute_of_square` converts x² ≤ (c/d)^N to an absolute bound c^N/d^N on x. For q ≥ 1 and 0 ≤ z ≤ 1/q, `inverse_square_cap` bounds 1 + z² by (q²+1)/q². |
+| [`Analysis/LinearAlgebra/Gram/RationalUniformHadamard`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalUniformHadamard.lean) | A common bound H on the squared column lengths of a rational N by N matrix gives det(A)² ≤ H^N by `square`. For H = c/d with 1 ≤ d ≤ c, `absolute` bounds the absolute determinant by c^N/d^N. |
+| [`Analysis/LinearAlgebra/Gram/RationalSelectorDeterminant`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSelectorDeterminant.lean) | For a bounded row selector U on N indices, q ≥ 1 and 0 ≤ z ≤ 1/q, `euler_bound` bounds the absolute determinant of I − zUᵀ by (1 + 1/q²)^N. |
+| [`Analysis/LinearAlgebra/Matrices/RationalScalingDifference`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalScalingDifference.lean) | For any rectangular rational matrix A and rational scalar z, `sub_scaled` proves the matrix identity A − zA = (1−z)A. |
+| [`Analysis/LinearAlgebra/Gram/RationalFixedSelector`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFixedSelector.lean) | If p fixes every index below N, `matrix_of_fixed` identifies its selector with the identity. Theorem `fixed_determinant` gives the exact determinant (1−z)^N of the Euler factor for any rational z. |
+| [`Analysis/RationalArithmetic/OrderBounds/RationalPowerComplement`](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalPowerComplement.lean) | If z represents a/b and b = a+c, `complement` represents 1−z by c/b. For b ≥ 1, `absolute_power` gives c^N/b^N for the absolute value of (1−z)^N. |
+| [`Analysis/LinearAlgebra/Gram/RationalEulerUpdate`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEulerUpdate.lean) | For z = u/(qv), q,v ≥ 1 and u ≤ v, `update_bound` bounds the absolute determinant after an approximate Euler step by (1 + 1/q²)^N times the previous absolute determinant plus the determinant error. If every index is fixed, `update_fixed` uses the exact multiplier (((q−1)v + (v−u))/(qv))^N. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -17810,6 +17818,40 @@ over all targets.
 For [any list of integers `q ≥ 2`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/QuadraticMultiplicity.lean) with each value
 repeated at most `d` times, the product of `(1 + 1/q²)^r`
 is at most `2^(dr)`. The table stores `q−2`.
+
+#### Determinants of weighted selectors
+
+Let `U` be a row selector on `N` indices and set `Y = I − zUᵀ`.
+For `z ≥ 0` the [squared column lengths of `Y`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSelectorGram.lean) are
+at most `1 + z²` even when the selector repeats an index.
+
+For `1 ≤ d ≤ c`, [a rational square bound](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalSquareMajorant.lean)
+`x² ≤ (c/d)^N` gives `|x| ≤ c^N/d^N` without extracting a
+square root.
+
+[Hadamard’s inequality with a common bound](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalUniformHadamard.lean)
+on squared column lengths gives `det(A)² ≤ H^N`. This includes
+singular matrices and dimension zero.
+
+With `q ≥ 1` and `0 ≤ z ≤ 1/q` this bounds the
+[absolute determinant of `Y`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSelectorDeterminant.lean) by `(1 + 1/q²)^N`.
+
+The [matrix identity](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalScalingDifference.lean) `A − zA = (1−z)A` holds
+for every rectangular rational matrix.
+
+When [every index is fixed](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFixedSelector.lean), `det Y = (1−z)^N`
+for every rational `z`.
+
+If `z` represents `a/b` and `b = a+c ≥ 1`, the
+[absolute value of the complementary power](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalPowerComplement.lean)
+is exactly `c^N/b^N`.
+
+For [one approximate Euler step](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEulerUpdate.lean) set `z = u/(qv)`
+with `u ≤ v` and `q,v ≥ 1`. Suppose `C` and `YS` have entries
+bounded by `B` and differ entrywise by at most `P/Q` with `Q ≥ 1`.
+Then `|det C| ≤ (1+1/q²)^N |det S| + sensitivity(N,B) P/Q`.
+If every index is fixed, the multiplier can be replaced by
+`(((q−1)v + (v−u))/(qv))^N`.
 
 #### A prime product for the selected progression
 
