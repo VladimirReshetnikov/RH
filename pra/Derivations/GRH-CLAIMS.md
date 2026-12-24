@@ -4980,6 +4980,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalIntertwinerIntegral`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntertwinerIntegral.lean) | At a generated model point with `MaximalAt` for a positive modulus m, `integral_of_intertwining` proves divisibility of Y by m for integral data satisfying Wu = me and L(Y)W = mWB. |
 | [`Analysis/LinearAlgebra/Local/RationalIntegralDivision`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntegralDivision.lean) | For positive m, `divideVector_spec` gives an integral quotient for a column in the scalar lattice mI. At a generated model point, `divideMatrix_spec` gives one integral quotient matrix for integral W if every integral input V has WV in mI and the target dimension is positive. |
 | [`Analysis/LinearAlgebra/Local/RationalIntertwinerMatrix`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntertwinerMatrix.lean) | Under maximality at positive m and the scaled unit equation Wu = me, `integral_image` shows that WX lies in mI when the regular actions intertwine at one integral X. If the identity holds at every integral X, `integral_matrix` computes an integral R satisfying W = mR. |
+| [`Analysis/LinearAlgebra/Local/RationalBasisTransport`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBasisTransport.lean) | For an integral rectangular map between two orders, `transport_integer` gives an integral numerator in the enlarged bases and `transport_positive` proves positivity of the denominator. Theorem `transport_basis` relates the numerator to the original map by clearing the target basis. |
+| [`Analysis/LinearAlgebra/Local/RationalBasisTransportUnit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBasisTransportUnit.lean) | If P sends X to Y in the original coordinates, `transport_image` sends the new source coordinates under the numerator to the new target coordinates times the denominator. Theorem `transport_unit` specializes this identity to a map preserving the unit. |
+| [`Analysis/LinearAlgebra/Local/RationalTransportIntertwining`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTransportIntertwining.lean) | Given scaled changes of basis with GW = cbPH, `transport_intertwining` transfers an intertwining identity at HX for P to the new coordinates at X for W, with scale ba. It uses positivity of c and of the target basis weight. |
+| [`Analysis/LinearAlgebra/Local/RationalBasisTransportIntegral`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBasisTransportIntegral.lean) | For an integral unital map P and an integral column X in the enlarged source coordinates, `transport_link` converts preservation of the old action at HX to an intertwining equation. Theorem `transport_integral` shows the computed value is integral and recovers the numerator applied to X after scaling by the denominator. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -25078,6 +25082,38 @@ intertwining identity at X gives divisibility
 of WX by m. When the same identity holds for
 every integral X, the quotient matrix works
 on the entire source order.
+
+#### Transport between enlarged orders
+
+[Compute the numerator of a rectangular map](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBasisTransport.lean).
+Write the source and target bases as H/a
+and G/c in the original coordinates.
+For an integral map P the numerator is
+W = c adj(G) P H and the denominator is
+a times the weight of G. Multiplying W
+by G on the left clears the adjugate.
+
+[Read the action on known columns](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBasisTransportUnit.lean).
+Suppose P maps X to Y and the enlarged
+coordinates of X and Y are U and V.
+Then WU is V times the denominator.
+For a unital P this gives the scaled
+unit equation in the enlarged orders.
+
+[Carry an intertwining equation across the bases](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTransportIntertwining.lean).
+Use the source and target action equations
+and GW = cbPH to express the old identity
+in the new coordinates. The target scale c
+cancels. Cancelling G on the left leaves the
+scale ba in the new intertwining equation.
+
+[Test integrality of a transported element](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBasisTransportIntegral.lean).
+For one integral X, check that P preserves
+the original action at HX. The equation in
+the enlarged bases and preservation of the
+unit give divisibility of WX by the common
+denominator, using maximality of the target
+order. The computed quotient is integral.
 
 #### A prime product for the selected progression
 
