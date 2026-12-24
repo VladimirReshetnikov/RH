@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **654 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **656 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Distance between natural terms
 
@@ -197,6 +197,8 @@ exchange of the table with itself for the whole family.
 
 [Sum weights with bounded multiplicity](HistogramMultiplicity.lean) by counting
 the preimages of each target.
+
+[Group a product by multiplicity](HistogramProduct.lean) and [bound repeated ratios](HistogramProductBound.lean) by a power of the full product.
 
 ## Counting earlier occurrences
 
@@ -497,7 +499,7 @@ induction step needs the bound `i < N`, use `ipra_binduct_upto N` and
 
 ## Catalog and ledgers
 
-- [`MODULES.md`](MODULES.md) — detailed module catalog (448 entries).
+- [`MODULES.md`](MODULES.md) — detailed module catalog (450 entries).
 - [`FIBER-CLAIMS.md`](../../../FIBER-CLAIMS.md) — claim-by-claim audit for the FIBER packet.
 - [`FINITE-DEMAND-CLAIMS.md`](../../../FINITE-DEMAND-CLAIMS.md) — claim-by-claim audit for the finite-demand packet.
 - [Prefix rules](SequencePrefixRules.lean) collect what every use of agreement through an index needs: it is reflexive, symmetric, transitive and monotone in the index; the two forms with a strict bound; a sequence computed at two lengths.

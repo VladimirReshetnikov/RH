@@ -4031,6 +4031,15 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/Inequalities/NonnegativeArithmetic/BinaryDamping`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/BinaryDamping.lean) | For D ≥ 1 let β = binaryLength(p^D), v = (mD+1)^β and u = (mD)^β. Theorem `binary_loss` gives m(v−u) ≤ v binaryLength(p) by bounding β by D binaryLength(p). |
 | [`Foundations/GeneratedModels/WeightedDamping`](Lean/IPRADerivations/Foundations/GeneratedModels/WeightedDamping.lean) | Let e be the selection bit at each row. With XT ≥ 1, 2∑c ≤ XT, eXℓ ≤ dc and TE ≤ Vℓ, `inverse_product_le` bounds ∏(dV+eE) by 2∏d∏V. The cleared comparison allows zero values of V. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/DampedPrimeProduct`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/DampedPrimeProduct.lean) | Let p ≤ X ≤ 2^L run over primes with multiplicity at most r, D ≥ 1, Xm ≥ 1 and m ≥ 12rL. For t = mD/(mD+1) and β(p) = binaryLength(p^D), `Family.damped` proves ∏(1−t^β(p)/p) ≤ 2∏(1−1/p) over the selected rows, after clearing denominators. |
+| [`Analysis/RationalArithmetic/OrderBounds/RationalAbsoluteTriangle`](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalAbsoluteTriangle.lean) | For rational codes `abs_nonnegative` proves nonnegativity of the absolute value and `abs_add` gives the triangle inequality. Theorem `abs_le_add_difference` bounds the absolute value of x by that of y plus the absolute difference. |
+| [`Analysis/RationalArithmetic/OrderBounds/RationalEmbeddedDistance`](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalEmbeddedDistance.lean) | For B ≥ 1, `bounded_abs_iff` and `distance_abs_iff` identify the Gaussian radius and distance tests at A/B on embedded rationals with the corresponding scalar absolute value tests. |
+| [`Analysis/LinearAlgebra/Matrices/RationalMatrixMagnitude`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMatrixMagnitude.lean) | Theorem `error_at` reads a uniform absolute error at any entry of a rectangular rational matrix. For square matrices and Q ≥ 1, `matrix_distances` transfers the bound P/Q to the Gaussian embeddings. |
+| [`Analysis/LinearAlgebra/Determinants/RationalDeterminantVariation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalDeterminantVariation.lean) | For two N by N rational matrices with entries bounded by B in absolute value and entrywise errors at most P/Q, Q ≥ 1, `difference` bounds the determinant change by 2^N N! N (B+1)^(N∸1) P/Q. Theorem `absolute_bound` bounds either determinant in absolute value by (NB)^N. |
+| [`Analysis/LinearAlgebra/Determinants/RationalDeterminantUpdate`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalDeterminantUpdate.lean) | Suppose C and LS have entries bounded by B in absolute value, the entrywise error is at most P/Q with Q ≥ 1, and the absolute determinant of L is at most c. Theorem `update` bounds the absolute determinant of C by c times that of S plus sensitivity(N,B) P/Q. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/QuadraticProduct`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/QuadraticProduct.lean) | Theorem `prefix_bound` bounds the product of 1 + 1/q² for q from 2 through N+1 by 2(N+1)/(N+2). Theorem `bound` gives the uniform upper bound 2. |
+| [`Foundations/HistogramProduct`](Lean/IPRADerivations/Foundations/HistogramProduct.lean) | For a bounded map g, `product_count` groups the factors f(g(j)) by target index. Each factor occurs to the power of the number of its preimages, with exponent zero for an empty fiber. |
+| [`Foundations/HistogramProductBound`](Lean/IPRADerivations/Foundations/HistogramProductBound.lean) | If each index occurs at most d times and Bᵢ ≤ Aᵢ, `product_ratio_le_of_count_le` bounds the repeated product of Aᵢ/Bᵢ by the d-th power of the full product. The cleared inequality permits zero factors. With positive denominator product, `product_le_of_count_le` turns a full bound R into R^d. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/QuadraticMultiplicity`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/QuadraticMultiplicity.lean) | If every q in a list from 2 through N+1 occurs at most d times, `repeated` bounds the product of (1 + 1/q²)^r along the list by 2^(dr). |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -17767,6 +17776,40 @@ primes are at most `X ≤ 2^L`, each occurs at most `r` times,
 `Xm ≥ 1` and `m ≥ 12rL`, replacing `1−1/p` by `1−t^β(p)/p`
 on the selected rows increases their product by at most a
 factor of two.
+
+#### Perturbations of rational determinants
+
+The [triangle inequality](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalAbsoluteTriangle.lean) gives `|x| ≤ |y| + |x−y|`
+for rational codes.
+
+On the [embedded rational axis](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalEmbeddedDistance.lean) the Gaussian distance
+bound `A/B` is equivalent to `|x−y| ≤ A/B` for `B ≥ 1`.
+
+For square matrices, [an entrywise rational error](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMatrixMagnitude.lean)
+of at most `P/Q` gives the same bound on each pair of embedded
+entries when `Q ≥ 1`.
+
+For two `N` by `N` matrices with entries bounded in absolute
+value by `B`, the [change in determinant](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalDeterminantVariation.lean) is at most
+`s P/Q`, where `s = 2^N N! N (B+1)^(N∸1)`. This includes
+singular matrices.
+
+If `C` [approximates the product](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalDeterminantUpdate.lean) `LS` under these
+same bounds and `|det L| ≤ c`, then `|det C| ≤ c |det S| + s P/Q`.
+
+#### Repeated factors in a finite product
+
+The [telescoping estimate](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/QuadraticProduct.lean) bounds the product of
+`1 + 1/q²` from `q = 2` through `N+1` by `2(N+1)/(N+2)`.
+
+[Group the factors](Lean/IPRADerivations/Foundations/HistogramProduct.lean) by target index. For ratios
+at least one, a [multiplicity bound](Lean/IPRADerivations/Foundations/HistogramProductBound.lean) of `d` bounds
+the product along a map by the `d`-th power of the product
+over all targets.
+
+For [any list of integers `q ≥ 2`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/QuadraticMultiplicity.lean) with each value
+repeated at most `d` times, the product of `(1 + 1/q²)^r`
+is at most `2^(dr)`. The table stores `q−2`.
 
 #### A prime product for the selected progression
 
