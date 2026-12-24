@@ -1141,9 +1141,45 @@ If the image contains $(V(i),i)$ for every $i<n$ and an extra
 point $(y,s)$, the [same table covers the graph](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderGraphCover.lean)
 and that point. The two orders can depend on the extra point.
 
+## A uniform computation on the active ideal classes
+
+Work at a generated model point. Write $O$ for the order and $e$
+for its unit. For positive $m,k$, an
+[ideal presentation](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealPresentation.lean)
+consists of integral columns $X,Y$ such that
+
+$$
+X\in A,\qquad YA\subseteq mO,\qquad XY=m(e+kW)
+$$
+
+for some integral $W$. Separating $m$ from $k$ lets us multiply
+the moduli while keeping the precision $k$ fixed. The
+[paired kernel construction](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelGenerators.lean)
+splits the Bézout witnesses modulo $k$. Applying a kernel of
+modulus $p$ gives a [presentation at modulus $pm$](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPresentationKernel.lean).
+For a homothetic ideal $B$ containing $ke$, the
+[transfer theorem](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPresentationTransfer.lean)
+resets the modulus to $k$. It requires no divisibility relation
+between $m$ and $k$.
+
+At $m=k$, [reducing both columns modulo $k^2$](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPresentationResidue.lean)
+preserves the presentation if $ke\in A$. Test membership of $X$,
+test $Y$ on the basis columns of $A$, and compare $XY$ with $ke$
+modulo $k^2$. The [bounded search](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPresentationWitness.lean)
+returns two columns and admits a quantifier-free success test.
+
+[Address induction](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTablePresentations.lean)
+now starts at the principal class and uses the complementary
+kernel at each predecessor. For the computed maximal overorder,
+[OrderProgram.enlarged_presentations](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderPresentations.lean)
+provides the two computed columns for every active class with
+$k$ equal to the factorial of the class bound. The variant
+ending in `_at` accepts any positive common modulus.
+
 ## Lean work remaining
 
-1. Construct the arithmetic tags and verify their local identities.
+1. Use the presentations to compute class multiplication, construct
+   the arithmetic tags, and verify their local identities.
 2. Construct the projection for the extensions used in the proof,
    verify the splitting and multiplicity assertions, and account
    for the exceptional primes.

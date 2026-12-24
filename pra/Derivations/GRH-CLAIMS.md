@@ -4900,6 +4900,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalPresentationTrial`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPresentationTrial.lean) | For a full ideal and two integral columns at positive m, `presentationTrial_iff` characterizes a presentation with modulus and precision m by three equalities testing membership, the multiplier on basis columns and the product modulo m². |
 | [`Analysis/LinearAlgebra/Local/RationalPresentationSearch`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPresentationSearch.lean) | The program `presentationIndex` searches for the least word whose two columns modulo m² pass the presentation tests. Any passing word in range gives `presentation_found`, and `presentation_found_trial` verifies the decoded columns on success. |
 | [`Analysis/LinearAlgebra/Local/RationalPresentationWitness`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPresentationWitness.lean) | For a full ideal and positive m, `presentation_witness` recovers an ideal presentation from a successful search. If the ideal contains me, `IdealPresentation.found` and `presentationFound_iff` establish completeness for presentations at modulus and precision m. |
+| [`Analysis/LinearAlgebra/Local/RationalClassPresentation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassPresentation.lean) | A `ClassModulus` is a positive k with ke in every active class representative. Theorem `class_modulus` supplies one. Theorem `IdealPresentation.canonical` transfers a presentation at precision k to a successful search on the canonical representative, and `class_presentation` verifies its two computed columns. |
+| [`Analysis/LinearAlgebra/Local/RationalClassPresentationKernel`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassPresentationKernel.lean) | The structure `ClassPresentations` records a common modulus and the computed witnesses for all active classes. At any common class modulus k, `presentation_principal` proves that the search succeeds for the principal class. Theorem `presentation_step` carries success at an active address to its image under a paired kernel at the same k. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTablePresentations`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTablePresentations.lean) | Given a valid table with predecessors, a positive cutoff v ≥ classBound(d,D)^d and a common modulus k, `Valid.presentations` constructs `ClassPresentations` by quantifier-free induction on active addresses. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderPresentations`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderPresentations.lean) | From the original order data, `OrderProgram.enlarged_presentations_at` computes presentations of every active class of the enlarged order at any common class modulus. Theorem `OrderProgram.enlarged_presentations` specializes to its computed class denominator. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -24346,6 +24350,38 @@ satisfying all presentation conditions. When
 the ideal contains me, any existing presentation
 can be reduced modulo m². Packing its residues
 gives a passing word within the search bound.
+
+#### Computing presentations for every active class
+
+[Run the search on a canonical class representative](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassPresentation.lean).
+Fix a positive k such that every active
+representative contains ke. A presentation
+at precision k transfers to the canonical
+representative with both parameters equal
+to k. The bounded search there must succeed.
+
+[Start with the principal class and advance by a kernel](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassPresentationKernel.lean).
+The order itself has a presentation.
+For a kernel step, take the computed
+presentation, extend it to the kernel
+ideal and transfer back to its canonical
+class. The next search again uses k.
+
+[Verify the computed witnesses for all active classes](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTablePresentations.lean).
+The search succeeds exactly when its index
+is below the word bound. This quantifier-free
+test passes from the principal address through
+each kernel step. Address induction establishes
+success for every active address, so the decoded
+columns give presentations throughout the list.
+
+[Specialize to the computed maximal overorder](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderPresentations.lean).
+Use the Euler table with rank and size
+parameters both equal to one. Its width
+covers all classes and its ordered list
+supplies predecessors. Thus the original
+order data suffice for presentations at
+the enlarged order’s class denominator.
 
 #### A prime product for the selected progression
 
