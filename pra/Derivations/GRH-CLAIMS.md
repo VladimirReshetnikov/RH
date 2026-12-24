@@ -4896,6 +4896,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalIdealPresentationTest`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealPresentationTest.lean) | For a full ideal A, integral Y and positive m, `presentation_test_iff` equates the column test for inclusion of A in the order kernel of Y with divisibility of YZ by m for every integral member Z of A. |
 | [`Analysis/LinearAlgebra/Local/RationalIdealMemberResidue`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealMemberResidue.lean) | For positive m and a full ideal containing me, `member_of_residue` transfers membership between integral columns with equal keys modulo m. Theorem `product_key_congr` transfers the product key when both factors are replaced by congruent integral columns. |
 | [`Analysis/LinearAlgebra/Local/RationalPresentationResidue`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPresentationResidue.lean) | For a full ideal A containing me and a presentation with modulus and precision both m, `IdealPresentation.of_residue` permits independent replacement of the two columns by integral representatives modulo m². |
+| [`Analysis/LinearAlgebra/Gram/RationalColumnPairWords`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalColumnPairWords.lean) | Theorem `pair_integral` decodes every word as two integral columns of length d. At positive modulus B, `pair_word` packs any two column residue keys below `pairCount d B` and recovers both keys on decoding. |
+| [`Analysis/LinearAlgebra/Local/RationalPresentationTrial`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPresentationTrial.lean) | For a full ideal and two integral columns at positive m, `presentationTrial_iff` characterizes a presentation with modulus and precision m by three equalities testing membership, the multiplier on basis columns and the product modulo m². |
+| [`Analysis/LinearAlgebra/Local/RationalPresentationSearch`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPresentationSearch.lean) | The program `presentationIndex` searches for the least word whose two columns modulo m² pass the presentation tests. Any passing word in range gives `presentation_found`, and `presentation_found_trial` verifies the decoded columns on success. |
+| [`Analysis/LinearAlgebra/Local/RationalPresentationWitness`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPresentationWitness.lean) | For a full ideal and positive m, `presentation_witness` recovers an ideal presentation from a successful search. If the ideal contains me, `IdealPresentation.found` and `presentationFound_iff` establish completeness for presentations at modulus and precision m. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -24311,6 +24315,37 @@ keys modulo m². Reducing those keys modulo m
 also preserves membership and the multiplier
 test when the ideal contains me. Hence each
 column can be replaced independently.
+
+#### Finding ideal presentations by a bounded search
+
+[Pack two column residues into one bounded word](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalColumnPairWords.lean).
+The two projections of the word supply keys
+for integral columns. For any positive
+modulus, packing the original keys puts the
+word below a computed bound and recovers
+both residues on decoding.
+
+[Test a candidate by three equalities](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPresentationTrial.lean).
+Compare the first column with zero in the
+ideal quotient. Check the basis columns
+against the kernel of the second column.
+Finally compare the product with me modulo
+m². Together these tests characterize a
+presentation at modulus and precision m.
+
+[Search for the least successful word](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPresentationSearch.lean).
+Decode both columns modulo m² and evaluate
+the three tests. A passing word below the
+bound ensures success. The two columns
+decoded at the least successful index then
+pass all three tests.
+
+[Recover a presentation and verify completeness](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPresentationWitness.lean).
+A successful search returns integral columns
+satisfying all presentation conditions. When
+the ideal contains me, any existing presentation
+can be reduced modulo m². Packing its residues
+gives a passing word within the search bound.
 
 #### A prime product for the selected progression
 
