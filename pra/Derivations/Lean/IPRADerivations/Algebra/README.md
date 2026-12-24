@@ -2,14 +2,14 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **2,345 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
+This directory contains **2,346 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
 
 ## Main themes
 
 - [**Finite fields**](FiniteFields/README.md) from monic polynomials, including primitive elements and Frobenius orbits.
 - [**Group algebra**](GroupAlgebra/README.md) for convolution on residues, signed coefficients, real characters and Gaussian norms.
 - [**Polynomial words**](PolynomialWords/README.md) for monic division, inversion and counting distinct irreducible factors over a prime field. [Evaluate a weighted sum of polynomials](PolynomialWords/PowerGridFubini.lean) row by row.
-- [**Finite algebras**](FiniteAlgebra/README.md) with a multiplication table, including residue arithmetic, determinants, rational representatives, cyclic convolution, and [digit assembly, triangular carry-perturbed reads, and sharing-term cancellation](FiniteAlgebra/DigitAssemblyAndCarryCancellation.lean).
+- [**Finite algebras**](FiniteAlgebra/README.md) with a multiplication table, including residue arithmetic, determinants, rational representatives, cyclic convolution, [digit assembly, triangular carry-perturbed reads, and sharing-term cancellation](FiniteAlgebra/DigitAssemblyAndCarryCancellation.lean), and [pad-split dual reduction, angular-clock bounds, and Keep-term elimination](FiniteAlgebra/PadSplitClockAndKeepElimination.lean).
 - [**Finite series**](FiniteSeries/README.md) with precision given by an iPRA term, including Cauchy products, powers, binomial expansion, orders of vanishing, [substituting jets](FiniteSeries/README.md#evaluating-a-univariate-jet-on-many-inputs), [weighted Taylor identities](FiniteSeries/README.md#checking-weighted-identities-on-all-linear-forms), [Euler derivatives](FiniteSeries/README.md#controlling-a-norm-by-its-euler-derivative), [coprime powers and cyclic norms](FiniteSeries/README.md#recovering-powers-and-computing-cyclic-norms), [additive Frobenius equations](FiniteSeries/FrobeniusSolution.lean), [resolution of linear forms](FiniteSeries/GramResolution.lean) and [Fourier frames](FiniteSeries/FourierFrame.lean).
 - [**Formal power series**](PowerSeries/EulerUniqueness.lean) for coefficientwise uniqueness of Euler differential equations over a domain and [leading terms after substitution](PowerSeries/SubstitutionOrder.lean).
 - [**Divided powers**](DividedPowers/README.md) for differential recurrences without division by the order of a coefficient, including [Euler addition](DividedPowers/CurveAdditionDerivation.lean), [integer multiplication](DividedPowers/IntegerAction.lean) for the translated cubic, and [Artin–Hasse / Dwork splitting valuation slopes and Stepanov–binomial bounds](DividedPowers/DworkSplittingValuation.lean).

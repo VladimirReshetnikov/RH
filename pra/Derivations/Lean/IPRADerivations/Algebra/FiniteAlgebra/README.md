@@ -357,3 +357,16 @@ sharing-term cancellation (`sharing_cancellation_assembly`), the three-block
 precision loss schedule (`three_block_interval_partition`,
 `three_block_loss_sum`), and the abstract two-bounds contradiction
 (`two_bounds_rh_contradiction`).
+
+[PadSplitClockAndKeepElimination](PadSplitClockAndKeepElimination.lean)
+formalizes in embedded iPRA (zero `GRH/` imports) pad-split dual reduction
+(`padLowSignal` and its modulus/quotient/divisor/prime recoveries), the dyadic
+band inclusions (`dyadic_band_lower_inclusion`, `dyadic_band_upper_inclusion`),
+Keep/Correction slot counts (`keep_term_low_signal_count`,
+`correction_term_pad_count`), program-comparison discrepancy bounds, the
+angular-clock anchor-to-endpoint displacement and step-speed sandwich
+(`clock_anchor_to_endpoint_lower`, `clock_slow_path_excluded`,
+`clock_step_numerator_identity`, `clock_step_speed_lower`,
+`clock_step_speed_upper`), and Keep-term side-piece exclusion with `tagStep`
+cap saturation (`keep_low_piece_excluded`, `keep_high_piece_excluded`,
+`tagStep_assoc_meet`, `tag_cap_saturated_of_designated`).
