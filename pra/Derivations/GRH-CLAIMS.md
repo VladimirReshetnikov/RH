@@ -5277,6 +5277,12 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalOrbitLiftProgram`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitLiftProgram.lean) | The program `orbitLiftWord` reads the first row ratio at the computed search index. Theorem `orbitLiftWord_at` identifies its output with `wordRatio` in the radix determined by the input. |
 | [`Analysis/LinearAlgebra/Local/RationalBalancedKernel`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedKernel.lean) | Under the orbit gap bound and with unit seeds, `OrbitGapBound.kernel_lift` proves that the primitive recursive program `orbitLiftWord` lifts each fixed unit of the balanced subgroup to a norm preimage in the same subgroup. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderBalancedIndex`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderBalancedIndex.lean) | Under separation and SI = I, `CyclicInclusion.index_of_balanced_units` gives cyclic norm index at least n from a nonempty family of unit seeds, an orbit gap bound and shortening by the balanced subgroup. |
+| [`Foundations/GeneratedModels/BoxFullWeight`](Lean/IPRADerivations/Foundations/GeneratedModels/BoxFullWeight.lean) | Theorem `box_sum_full` gives n times q for the sum of an n by q rectangle filled with ones at a model point. |
+| [`Foundations/GeneratedModels/BoxCellWeight`](Lean/IPRADerivations/Foundations/GeneratedModels/BoxCellWeight.lean) | Theorem `sum_point_model` sums a weight concentrated at one index. Theorem `cellBox_at` reads the two coordinate tests of a cell indicator, and `box_sum_cell` gives total one for an in-range cell. |
+| [`Analysis/LinearAlgebra/Local/RationalOrbitScalePower`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitScalePower.lean) | Theorem `PeriodicAction.scale_power` proves that multiplying every exponent by c raises the orbit monomial to the natural power c. |
+| [`Analysis/LinearAlgebra/Local/RationalTableRatio`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTableRatio.lean) | Theorem `SeedUnits.table_ratio` gives a unit carrying the orbit monomial of B to that of A. Theorem `SeedUnits.balanced_ratio` puts it in the balanced subgroup when the exponent totals agree. |
+| [`Analysis/LinearAlgebra/Local/RationalPeakMultiplier`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakMultiplier.lean) | Theorem `SeedUnits.peak` gives a balanced unit by concentrating the full exponent weight at a chosen in-range cell. Theorem `SeedUnits.peak_product` identifies its product with the full rectangle monomial as the cell monomial raised to nq. |
+| [`Analysis/LinearAlgebra/Local/RationalPeakShortening`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakShortening.lean) | Theorem `UnitColumn.quotient_height` bounds the effect of a unit ratio on height. Theorem `SeedUnits.peak_shortening` gives shortening by the balanced subgroup if each unit above L admits a cell power giving a strict decrease after accounting for the basis factor and inverse full product height. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -27639,6 +27645,51 @@ coset representatives, and the first
 seed gives a fixed class with the required
 prefix gap. Apply the class criterion
 to obtain index at least n.
+
+#### Comparing a full rectangle with one cell
+
+[Compute the weight of a rectangle of ones](Lean/IPRADerivations/Foundations/GeneratedModels/BoxFullWeight.lean).
+Every row has sum q. Summing this
+constant over n rows gives nq, including
+the case of an empty rectangle.
+
+[Give one cell the entire weight](Lean/IPRADerivations/Foundations/GeneratedModels/BoxCellWeight.lean).
+Test the row and column separately.
+The inner sum leaves just the row
+indicator. Summing over the rows gives
+one when both indices are in range.
+
+[Convert exponent scaling to a power](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitScalePower.lean).
+At scale zero the product is the identity.
+Each increase of the scale by one
+multiplies the result by the original
+orbit monomial. This is the recursion
+for powers of that monomial.
+
+[Form a ratio from two exponent tables](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTableRatio.lean).
+Both orbit monomials are units when the
+seeds are units. Take their quotient.
+If the two totals agree, the original
+tables themselves witness membership
+in the balanced subgroup.
+
+[Concentrate the full weight at a cell](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakMultiplier.lean).
+Compare the all-ones rectangle with
+a table placing nq at just one position.
+Their totals agree for an in-range
+position. The resulting multiplier takes
+the full product to the chosen cell
+monomial raised to the power nq.
+
+[Obtain height descent from a single cell](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPeakShortening.lean).
+For each unit above the threshold, suppose
+one cell monomial raised to nq gives a
+sufficiently small product with that unit.
+The ratio estimate accounts for the basis
+factor and the height of the inverse full
+product. A strict decrease after those
+factors yields a shorter unit in the
+same balanced coset.
 
 #### A prime product for the selected progression
 
