@@ -4826,6 +4826,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalOverorderInclusion`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOverorderInclusion.lean) | For each full ideal B in the computed overorder, `over_inclusion` puts all columns of G in the stabilizer lattice at denominator C of the chosen representative of the class of GB. |
 | [`Analysis/LinearAlgebra/Local/RationalOverorderMultiplier`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOverorderMultiplier.lean) | For a full ideal B of the computed overorder and positive m, `over_multiplier` transports an integral T sending B into mB to GT sending GB into (Cm)GB in the original order. |
 | [`Analysis/LinearAlgebra/Local/RationalOverorderDivisibility`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOverorderDivisibility.lean) | For a full integral basis G, positive m and integral columns T and Y, `over_divisible` deduces divisibility of T by m from GT = mY and membership of Y in the lattice of G. |
+| [`Analysis/LinearAlgebra/Local/RationalMaximalOrderProgram`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMaximalOrderProgram.lean) | The program `OrderProgram.enlarged` constructs the overorder at the ideal of least stabilizer index. Theorem `OrderProgram.chosen` verifies the full ideal, positive denominator and scaled unit membership. Theorem `OrderProgram.enlarged_data` supplies the new order data in the original dimension. |
+| [`Analysis/LinearAlgebra/Local/RationalMaximalOrderTest`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMaximalOrderTest.lean) | In the computed order, `OrderProgram.maximal_test` proves that an integral T with TB ⊆ mB for a full ideal B is divisible by m. This iPRA derivation works for every positive m. |
+| [`Analysis/LinearAlgebra/Local/RationalMaximalOrder`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMaximalOrder.lean) | At a generated model point, `OrderProgram.enlarged_maximal` gives the enlarged order data and `MaximalAt` for every named positive modulus. Theorem `ClassTable.maximal_of_all` derives `MaximalBelow` uniformly in the cutoff. |
+| [`Analysis/LinearAlgebra/Local/RationalMaximalOrderEmbedding`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMaximalOrderEmbedding.lean) | For the chosen basis G/C, `OrderProgram.basis_data` proves integral full rank of G and the unit identity Ge′ = Ce. Theorem `OrderProgram.basis_contains` places CX in G for original integral X. Theorem `OrderProgram.basis_change` gives (CG)ρ′(X) = ρ(GX)G. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -23724,6 +23728,36 @@ factor C comes from the product law.
 If GT = mY with Y in the lattice of G,
 write Y = GZ for an integral Z. Cancelling
 G leaves T = mZ.
+
+#### Choosing one order for all moduli
+
+[Compute the order at the minimizing ideal](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMaximalOrderProgram.lean).
+The original table, unit, dimension and
+entry bound determine the ideal and common
+denominator. The construction supplies
+the new order data before any modulus or
+sieve cutoff is chosen.
+
+[Prove divisibility at every positive modulus](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMaximalOrderTest.lean).
+Transport B and T to the original order.
+The representative of GB has a stabilizer
+containing the minimizing lattice G. Rigidity
+gives GT = mY with Y in G, so cancellation
+proves divisibility of T by m.
+
+[Supply local maximality for any table cutoff](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMaximalOrder.lean).
+At a generated model point the enlarged order
+passes the test for every positive modulus
+named by a term. Since every prime is positive,
+this gives the local condition for every
+cutoff using that order.
+
+[Relate the chosen table to the original order](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMaximalOrderEmbedding.lean).
+The numerator G has full rank and sends the
+new unit to Ce. For each original integral X,
+the column CX belongs to the lattice of G.
+The two regular actions agree through the
+basis change after clearing the denominator.
 
 #### A prime product for the selected progression
 
