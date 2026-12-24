@@ -4275,6 +4275,12 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/FiniteOperations/FiniteSums/LineRegularity`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/LineRegularity.lean) | At a model point, `regular` asks for an indicator of variation at most K on each coordinate line, extending through the endpoint A. The indicator may depend on the line. Theorem `trace_aligned` shows that samples at adjacent stages agree away from the chosen coordinate. |
 | [`Analysis/FiniteOperations/FiniteSums/ResidueGridLines`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/ResidueGridLines.lean) | Theorem `trace_lt` places the joined sample in the grid. With the same fixed outer digits, `agrees.samples` reads the stage program as an arithmetic progression through the line indicator. Then `regular.comparable` supplies the comparison data for the two adjacent stages. |
 | [`Analysis/FiniteOperations/FiniteSums/ResidueGridComparison`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/ResidueGridComparison.lean) | In a box of side Lq with L and q positive, `regular.compare` bounds the difference of counts on any two grids with offsets below q^d by d·L^(pred d)·K. The hypothesis is a uniform line variation bound K. Theorem `count_congr` transports the two endpoint counts. |
+| [`Analysis/LinearAlgebra/Gram/RationalAxisEntry`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalAxisEntry.lean) | Theorem `axis_diag` reads coordinate i of P+a·eᵢ as a when P has the natural zero code there. Theorem `axis_off` gives rational equality with the original entry in every other row, without any zero assumption. |
+| [`Analysis/LinearAlgebra/Gram/RationalTranslatedLine`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTranslatedLine.lean) | Theorem `translate` passes from X = P+iQ to X−C = (P−C)+iQ for any fixed column C. Theorem `integer_translate` gives an integral intercept when P and C are integral. |
+| [`Analysis/LinearAlgebra/Gram/RationalDigitLine`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalDigitLine.lean) | Set digit i of a base-A word u to zero to form a fixed column P. For any word v agreeing with u at every other position below d, `digit_line` identifies the digit column of v with P+a·eᵢ, where a is digit i of v. |
+| [`Analysis/LinearAlgebra/Gram/RationalNormOnLine`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNormOnLine.lean) | With an integral basis and integral columns X,P,Q, `norm_on_line` derives equality of the weights of the multiplication matrices for X and P+iQ from entrywise rational equality of the columns. |
+| [`Analysis/LinearAlgebra/Gram/RationalNormGrid`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNormGrid.lean) | For an integral basis, integral center C and positive radix A, `gridTest_at` reads the inclusive norm cutoff on a digit column translated by subtracting C. Theorem `grid_regular` gives a variation bound of 2d on each coordinate line, including its continuation to A. |
+| [`Analysis/LinearAlgebra/Gram/RationalNormGridCounts`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNormGridCounts.lean) | For an integral basis and center, L,q positive and r,s below q^d, `grid_compare_at` compares counts at the same norm cutoff on two residue grids in the box of side Lq. The closed iPRA theorem `grid_compare` gives a bound of d·L^(pred d)·(d+d), including dimension zero. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -19331,6 +19337,45 @@ by sweeping through the `d` coordinates. If `L,q ≥ 1`,
 hypothesis with bound `K`, the counts differ by at most
 `d·L^(pred d)·K`. In positive dimension the factor
 `L^(d−1)` counts the lines along each axis.
+
+#### Norm cutoffs on translated residue grids
+
+[Read the entries of a coordinate line](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalAxisEntry.lean).
+For `P` with a zero at coordinate `i`, the column
+`P+a·eᵢ` has value `a` there and agrees with `P` at
+all other coordinates. These are equalities of rational values.
+
+[Subtract a fixed center](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTranslatedLine.lean)
+from each point of a line. The direction stays the same
+and the new intercept is integral if the original
+intercept and center are integral.
+
+[Place the digit columns on a common line](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalDigitLine.lean).
+Take a reference word, set its free digit to zero and
+call the resulting column `P`. Every word on the same
+coordinate line has column `P+a·eᵢ`, with `a` equal to
+its free digit.
+
+[Transfer the norm to the line expression](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNormOnLine.lean).
+With an integral basis and integral columns, agreement
+of rational entries gives equal absolute determinants of
+the multiplication matrices, even if the columns use
+different codes.
+
+[Verify line regularity for the translated norm test](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNormGrid.lean).
+Subtract an integral center from the digit column and
+count it when the absolute determinant is at most `t`.
+For an integral basis and positive radix `A`, the
+line expression extends to the extra endpoint `A`
+with variation at most `2d`.
+
+[Compare the two translated norm counts](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNormGridCounts.lean).
+For an integral basis and center, positive `L,q` and
+offsets `r,s < q^d`, the closed iPRA theorem
+`grid_compare` gives the bound `d·L^(pred d)·(d+d)`
+at every common norm cutoff. In positive dimension
+this is `2d²·L^(d−1)`. In dimension zero both grids
+have the same count.
 
 #### A prime product for the selected progression
 
