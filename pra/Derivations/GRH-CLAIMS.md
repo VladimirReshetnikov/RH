@@ -4346,6 +4346,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalHeightSeparation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalHeightSeparation.lean) | In the field case, `norm_le_product` gives N(X) ≤ N(XZ) for nonzero integral Z. When d ≥ 1 and T^d ≤ C^d·N(X), `separated` gives T ≤ C·K·‖XZ‖ by comparing d-th powers. |
 | [`Analysis/LinearAlgebra/Local/RationalBalancedPair`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedPair.lean) | The test `balanced` means ‖X‖^d ≤ C^d·N(X). For balanced X and Y of equal absolute norm, `pair_lower` proves that each integral Z is zero or satisfies max(‖X‖,‖Y‖) ≤ C·K·‖XZ‖. |
 | [`Analysis/LinearAlgebra/Local/RationalBalancedTransition`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedTransition.lean) | Given balanced integral columns X and Y of equal absolute norm with X nonzero, `transition_height` bounds every integral solution of XV = Y by `transitionBound` = (1+(K+1)·C·K)^d, independently of the common norm. |
+| [`Analysis/LinearAlgebra/Local/RationalAdjugateColumn`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalAdjugateColumn.lean) | Theorems `image_zero` and `scaled_identity` propagate zero columns and AB = tI through matrix products. For nonsingular integral X and h its absolute determinant, `image_adjugate` and `adjugate_image` give X(X♯Y) = X♯(XY) = hY with X♯ = hX⁻¹. |
+| [`Analysis/LinearAlgebra/Local/RationalAdjugateShort`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalAdjugateShort.lean) | For nonsingular integral X in dimension d ≥ 1 with absolute determinant h, `short_adjugate` supplies integral columns V and Z with Z nonzero, XV = hZ and ‖V‖^d ≤ h^(d−1). |
+| [`Analysis/LinearAlgebra/Local/RationalMinimumDeterminant`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMinimumDeterminant.lean) | For positive d, h and m, `cancel_score` deduces h ≤ K^d from h·m ≤ K·v·m and v^d ≤ h^(d−1). |
+| [`Analysis/LinearAlgebra/Local/RationalGaugeMinimum`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGaugeMinimum.lean) | The conditions `upper` and `lower` bound s(XW) by K·‖W‖·m and require every integral Z to be zero or satisfy s(Z) ≥ m. For a nonsingular integral matrix in positive dimension and m > 0, `determinant_bound` bounds the absolute determinant by K^d. |
+| [`Analysis/LinearAlgebra/Local/RationalGaugeStep`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGaugeStep.lean) | Theorem `zero_reflect` rules out XZ = 0 for nonzero Z when X is nonsingular. Under the gauge and determinant hypotheses, `step_height` bounds ‖X♯Y‖ by `stepBound` = (K+2)^d·K^d·b for integral Y with s(Y) ≤ b·m and b ≥ 1. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -19868,6 +19873,36 @@ and the balanced columns have equal absolute norm.
 In the preimage estimate take `m = max(‖X‖,‖Y‖)`,
 `a = A = b = 1`, `g = C·K` and `Q = 1+(K+1)·g`.
 Then `‖V‖ ≤ Q^d` independently of the common norm.
+
+#### Bounding the determinant at a minimum
+
+[Apply both identities for the integral adjugate to columns](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalAdjugateColumn.lean).
+For a nonsingular integral matrix `X`, let `h` be its
+absolute determinant and `X♯ = hX⁻¹`. Then
+`X(X♯Y) = X♯(XY) = hY` for any column `Y`.
+
+[Construct a short multiple of the adjugate](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalAdjugateShort.lean).
+In dimension `d ≥ 1` the adjugate has absolute determinant
+`h^(d−1)`. The construction gives integral columns
+`V,Z` with `Z ≠ 0`, `XV = hZ` and `‖V‖^d ≤ h^(d−1)`.
+
+[Cancel the positive score m from h·m ≤ K·v·m](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMinimumDeterminant.lean).
+Raise the result to the power `d` and use
+`v^d ≤ h^(d−1)`. Cancelling the remaining positive
+factor `h^(d−1)` gives `h ≤ K^d`.
+
+[Bound the absolute determinant from a positive lower bound m](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGaugeMinimum.lean).
+Assume `s(XW) ≤ K·‖W‖·m` on integral columns and
+`s(Z) ≥ m` for nonzero integral `Z`. On the short
+multiple, `h·m ≤ h·s(Z) = s(XV) ≤ K·‖V‖·m`.
+The cancellation argument yields `h ≤ K^d`.
+
+[Bound the height of the numerator X♯Y](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGaugeStep.lean).
+For integral `Y` with `s(Y) ≤ b·m` and `b ≥ 1`,
+use `X(X♯Y) = hY` and `h ≤ K^d`.
+Nonsingularity transfers the lower bound to `XZ`
+for nonzero `Z`. Taking `Q = K+2` and `g = 1`
+in the preimage estimate gives `‖X♯Y‖ ≤ (K+2)^d·K^d·b`.
 
 #### A prime product for the selected progression
 

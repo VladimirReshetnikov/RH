@@ -1,8 +1,9 @@
 # A finite search for balanced generators
 
 **Status.** This is a proof plan for the [ordinary RH milestone](GRH-CLAIMS.md#the-rh-milestone).
-Lean verifies the linked ingredients. The uniform bound and the construction
-of an orbit representative remain open in iPRA.
+Lean verifies the determinant and step estimates under the score
+hypotheses, and bounds the multiplier between two balanced generators.
+Constructing a balanced representative in each orbit remains open in iPRA.
 
 The [coset estimate](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNormCosetCounts.lean)
 and [dilation estimate](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNormDilationCounts.lean)
@@ -16,8 +17,8 @@ $$
 \|\alpha u\|_\infty^d \le C^d h(\alpha), \qquad u\text{ a unit}.
 $$
 
-A second uniform bound on transitions between such associates will
-allow a bounded lexicographic comparison. Both bounds must work inside
+The uniform bound on transitions between such associates allows a
+bounded lexicographic comparison. Both bounds must work inside
 arithmetic, even for nonstandard dimensions and search lengths.
 
 ## Notation and checked ingredients
@@ -36,7 +37,8 @@ $$
 
 The first inequality follows by counting the terms in each coefficient.
 The [basis bounds](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBasisBox.lean)
-give entrywise estimates and the second inequality. The following
+give entrywise estimates. [Height bounds](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBasisHeight.lean)
+express both inequalities in terms of the maximum. The following
 three results are available in the iPRA derivation library.
 
 * [A short multiple](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShortMultiple.lean)
@@ -91,12 +93,19 @@ $$
 
 Cancel the positive score, raise to the power $d$ and cancel $h^{d-1}$.
 This gives $h\le H$ independently of $\alpha$ and $t$.
+Lean checks the [short adjugate argument](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalAdjugateShort.lean)
+and [determinant bound](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGaugeMinimum.lean)
+for an arbitrary nonsingular integral $X$ and a score satisfying the
+stated laws and estimates. The latter result takes the lower bound on
+nonzero columns as a hypothesis.
 
 ## One estimate for two uses of approximation
 
 Suppose an integral column $V$ satisfies $XV=a y$ with $1\le a\le A$.
-Let $s$ be a nonnegative integer score, subadditive, invariant under
-negation and homogeneous for natural scalars. Suppose $m,b,g$ are positive
+Use a [score](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalColumnGauge.lean)
+$s$ on integral columns with values in the natural numbers that respects
+matrix equality, satisfies $s(U-V)\le s(U)+s(V)$ and scales exactly
+under natural multiplication. Suppose $m,b,g$ are positive
 integers such that
 
 $$
@@ -104,7 +113,7 @@ s(XW)\le K\|W\|m,\qquad s(y)\le b m,\qquad
 m\le g\,s(XZ)\ \text{for every nonzero integral } Z.
 $$
 
-Take $Q=4Kg$, $P=Q^d$ and $J=PAb$. Apply simultaneous approximation
+Take $Q=1+(K+1)g$, $P=Q^d$ and $J=PAb$. Apply simultaneous approximation
 to $V$. We obtain
 
 $$
@@ -114,11 +123,14 @@ $$
 
 If $Z\ne 0$, cancellation gives $Q\le(K+1)g$, a contradiction.
 Thus $Z=0$ and $\|V\|\le\|\ell V\|=\|W\|\le J$.
+The [approximation bound](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalApproximationLimit.lean)
+works for any $Q>(K+1)g$.
 
 For a step along the path, use $y=x_{t-1}$ and $V=X^\# y$. Here
 $a=h(x)$, $A=H$, $s=s_t$, $m=s_t(x)$, $b=B$ and $g=1$.
 The lower bound follows by minimality since $XZ\ne 0$ for $Z\ne 0$.
-We conclude that $\|X^\# y\|\le J_0=(4K)^d H B$ for every step.
+The [step bound](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGaugeStep.lean)
+gives $\|X^\# y\|\le J_0=(K+2)^d H B$ whenever the score ratio is at most $B$.
 
 ## A bounded number of steps
 
@@ -158,7 +170,10 @@ m^d\le C^d h(x)\le C^d h(xZ)\le (CK\|xZ\|)^d.
 $$
 
 Apply the same approximation estimate with $s$ the coefficient
-height, $a=A=b=1$ and $g=CK$. This bounds $\|V\|$ by $(4CK^2)^d$.
+height, $a=A=b=1$ and $g=CK$. The checked
+[multiplier bound](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedTransition.lean)
+is $\|V\|\le (1+(K+1)CK)^d$. It only needs balance, equal norms,
+$x\ne 0$, and an integral $V$ with $xV=y$ in the given order.
 The comparison is symmetric in the two heights.
 
 Unit membership is a finite test. A unit has absolute norm one by
@@ -173,9 +188,8 @@ power and every coefficient scales by the same positive integer.
 
 ## Lean work remaining
 
-1. Prove the shared estimate with arithmetic terms for the constants.
-   Apply the height laws to the score and derive the bound on the
-   norm of a minimizer.
+1. Instantiate the score laws for $s_t$ and prove its product estimate.
+   Supply the score ratios and endpoint comparisons along the path.
 2. Implement bounded minimization, including the exceptional index
    zero. Compute the least occurrence of a key by bounded search.
    Iterate the index, unit and inverse as one tuple. Supply a default

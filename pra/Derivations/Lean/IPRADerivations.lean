@@ -25684,6 +25684,11 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalBasisHeight
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalHeightSeparation
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalBalancedPair
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalBalancedTransition
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalAdjugateColumn
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalAdjugateShort
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalMinimumDeterminant
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalGaugeMinimum
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalGaugeStep
 import IPRADerivations.Foundations.BoundedSections
 import IPRADerivations.Algebra.FiniteSeries.TowerPowerBasisMatrix
 import IPRADerivations.Combinatorics.TwoFlagMatching
