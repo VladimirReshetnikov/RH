@@ -4585,6 +4585,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalKernelNormConstruction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelNormConstruction.lean) | For positive m with ST = mR, `norm_pair_of_links` constructs a `kernelNormPair` from integral solutions SU = mC and SB = m(e − U) in a commutative algebra with integral basis and unit. A bounded power search gives an idempotent modulo m. |
 | [`Analysis/LinearAlgebra/Local/RationalUniformKernelDegree`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUniformKernelDegree.lean) | For any `kernelPair`, `kernel_degree_formula` computes the degree on each full ideal as the gcd of m^d and the norm of `kernelMultiplier`. Theorem `kernel_degree_uniform` proves equality of the indices on any two full ideals of the order. |
 | [`Analysis/LinearAlgebra/Local/RationalComplementaryDegrees`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalComplementaryDegrees.lean) | For a kernel pair T and S, `complementary_degrees` proves that the index for T on A times the index for S on B equals m^d for any full ideals A and B, including A = B. Theorem `degree_at_class` evaluates the degree at any accepted class representative. |
+| [`Analysis/LinearAlgebra/Local/RationalBlockIndicator`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBlockIndicator.lean) | The term `blockBit` checks the word bound, membership in the zero coset and the orbit cutoff with any number of parameters. Theorem `blockBit_cases` proves it is binary, and `blockBit_iff` identifies acceptance with `occupied` at arity one. |
+| [`Analysis/LinearAlgebra/Local/RationalClassRow`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassRow.lean) | The bit `classRow` tests a class address and a word. Theorem `classRow_iff` characterizes acceptance by `classBit` and occupancy. Under the order hypotheses, `classRow_bounds` places accepted addresses and words below `classLimit` and `wordLimit`, with relative size from one through v. |
+| [`Analysis/LinearAlgebra/Local/RationalClassRowMaps`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassRowMaps.lean) | Theorems `classPush_at` and `classPull_at` identify forward and reverse word maps with the corresponding subideal row programs at specified class addresses. The predicate `rowTest` checks membership in the kernel of T on the target lattice. |
+| [`Analysis/LinearAlgebra/Local/RationalKernelRowEdge`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelRowEdge.lean) | Given two accepted class addresses and a kernel pair, `row_edge` proves that the source, target and kernel of T on the target are full ideals. It gives inclusion of the kernel in the target and identifies its index with the degree at a fixed full reference ideal. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -21803,6 +21807,33 @@ for S on B is `m^d` for arbitrary full ideals A and B.
 Both degrees may therefore use the same basis.
 Each accepted class representative also gives the
 common degree for T.
+
+#### Addressing rows by ideal class
+
+[Check occupancy with a single bit](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBlockIndicator.lean).
+The program tests the word bound and the
+summand for the zero coset. It accepts arbitrary
+parameters, so the ideal can depend on a class
+address inside a bounded search. At arity one
+it recognizes precisely the occupied rows.
+
+[Enumerate class addresses and words together](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassRow.lean).
+The bound `wordLimit` works across all accepted
+classes, even when their lattice indices differ.
+An accepted row has relative size at least one
+and at most the cutoff v.
+
+[Compute both word maps from class addresses](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassRowMaps.lean).
+The multiplier S determines the target from the
+source, and T determines the source from the
+target. Both programs use the kernel of T
+inside the target lattice.
+
+[Obtain the lattice data for a row transfer](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelRowEdge.lean).
+For any two accepted class addresses, the
+target contains its full kernel for T. The index
+of this inclusion is the degree computed at a
+fixed reference ideal, independently of the target.
 
 #### A prime product for the selected progression
 
