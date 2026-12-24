@@ -4498,6 +4498,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalIdealBit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealBit.lean) | The primitive recursive filter `idealBit` accepts a decoded candidate exactly when it is stable and its index is at most classBound(d,D), as proved by `idealBit_iff`. |
 | [`Analysis/LinearAlgebra/Local/RationalIdealTransfer`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealTransfer.lean) | In a commutative algebra with integral basis matrices, `transfer_stable` transfers stability between full integral lattices A and B when regRep(X)·B and bA span the same lattice and X has positive norm. |
 | [`Analysis/LinearAlgebra/Local/RationalIdealList`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealList.lean) | For a positive-dimensional field with integral basis matrices bounded by D, `ideal_list` gives a passing address for every full stable lattice up to homothety. Theorem `ideal_entry` bounds the index of every accepted lattice. |
+| [`Analysis/LinearAlgebra/Local/RationalLatticeIndexEquality`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLatticeIndexEquality.lean) | For integral lattices, `sameLattice_of_index` upgrades inclusion at equal positive index to equality. Conversely, `sameLattice_weight` recovers equal absolute determinants from mutual changes of generators. |
+| [`Analysis/LinearAlgebra/Local/RationalHomothetyNormalization`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalHomothetyNormalization.lean) | For a homothety XB = bA with b positive, X nonzero and B full, `normalize_homothety` constructs an integral nonzero Y with bY = cX and YB = cA for c the index of B, using the integral algebra unit. |
+| [`Analysis/LinearAlgebra/Local/RationalLatticeComposition`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLatticeComposition.lean) | Theorems `sameLattice_refl`, `sameLattice_trans` and `sameLattice_scale` give explicit changes of generators for reflexivity, composition and common dilation. |
+| [`Analysis/LinearAlgebra/Local/RationalHomothetyNorm`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalHomothetyNorm.lean) | For integral X with XB = cA and c the positive index of B, `homothety_norm` identifies the absolute norm of X with `targetNorm`, the index of A times c^(d−1) in dimension d ≥ 1. |
+| [`Analysis/LinearAlgebra/Local/RationalHomothetyTest`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalHomothetyTest.lean) | For full integral lattices of positive dimension and integral basis matrices, the primitive recursive test `multiplierBit` recognizes XB = cA for a proposed integral X and c the index of B, using the exact norm and one inclusion. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -21045,6 +21050,44 @@ Every full stable lattice has a homothetic candidate
 at a passing address below `C·(C^d)^d`. Each passing
 address gives a full stable lattice of index at most
 `C^(d−1)`. Different addresses may give the same class.
+
+#### Testing a lattice homothety
+
+[Use equal index to reverse an inclusion](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLatticeIndexEquality.lean).
+If a full integral lattice contains another of the
+same index, the coordinate matrix has absolute
+determinant one. Its signed adjugate supplies the
+reverse change of generators. In the other direction
+two integral changes give mutual divisibility of
+the absolute determinants.
+
+[Fix the denominator of a homothety](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalHomothetyNormalization.lean).
+Given `XB = bA` with positive `b`, put `c` equal
+to the positive index of `B`. Apply the adjugate
+of `B` and the integral unit to the reverse change
+of generators to construct `Y` with `bY = cX`.
+The same changes then witness `YB = cA`, and
+nonzero `X` gives nonzero `Y`.
+
+[Compose changes of generators](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLatticeComposition.lean).
+Two lattice equalities compose by multiplying
+the forward matrices in order and the reverse
+matrices in reverse order. A common natural
+dilation keeps both witnesses unchanged.
+
+[Compute the required norm](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalHomothetyNorm.lean).
+When `XB = cA` with `c` the positive index of
+`B`, the indices are `c·norm(X)` and
+`c^d·index(A)`. Cancelling `c` gives the exact
+norm `c^(d−1)·index(A)` for the multiplier.
+
+[Check a proposed multiplier](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalHomothetyTest.lean).
+The primitive recursive test checks the target norm
+and the inclusion of `XB` in `cA`. For full integral
+lattices and an integral multiplier, the norm condition
+forces equal indices, so the coordinate matrix and
+its adjugate witness equality. Conversely, equality
+of the lattices gives both checks.
 
 #### A prime product for the selected progression
 
