@@ -4342,6 +4342,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalApproximationBound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalApproximationBound.lean) | For J = P·A·b > 0, `cancel_error` uses u ≤ KJm, v ≤ bm, ℓ ≤ P and a ≤ A to reduce JQz ≤ u+ℓav to Qz ≤ (K+1)m. If m > 0 and (K+1)g < Q, `below_separation` excludes m ≤ gz. |
 | [`Analysis/LinearAlgebra/Local/RationalApproximationSeparation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalApproximationSeparation.lean) | With XV = aY and W = ℓV+JQZ, `shift_zero` combines the gauge bounds s(XW) ≤ KJm and s(Y) ≤ bm with the lower bound m ≤ g·s(XZ) for a nonzero correction. Under the scalar hypotheses, Z must vanish. |
 | [`Analysis/LinearAlgebra/Local/RationalApproximationLimit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalApproximationLimit.lean) | For integral X, V and Y with XV = aY, a ≤ A and s(Y) ≤ bm, `height_limit` bounds the height of V by Q^d·A·b. It requires positive A, b and m, Q > (K+1)g, an upper bound K·height(W)·m on s(XW) and m ≤ g·s(XZ) for each nonzero integral Z. |
+| [`Analysis/LinearAlgebra/Local/RationalBasisHeight`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBasisHeight.lean) | For a commutative rational algebra with integral structure constants of magnitude at most D, set K = d²D. Then `height_product` gives ‖XY‖ ≤ K‖Y‖‖X‖ and `norm_le_height` gives N(X) ≤ K^d‖X‖^d for integral columns, including zero. |
+| [`Analysis/LinearAlgebra/Local/RationalHeightSeparation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalHeightSeparation.lean) | In the field case, `norm_le_product` gives N(X) ≤ N(XZ) for nonzero integral Z. When d ≥ 1 and T^d ≤ C^d·N(X), `separated` gives T ≤ C·K·‖XZ‖ by comparing d-th powers. |
+| [`Analysis/LinearAlgebra/Local/RationalBalancedPair`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedPair.lean) | The test `balanced` means ‖X‖^d ≤ C^d·N(X). For balanced X and Y of equal absolute norm, `pair_lower` proves that each integral Z is zero or satisfies max(‖X‖,‖Y‖) ≤ C·K·‖XZ‖. |
+| [`Analysis/LinearAlgebra/Local/RationalBalancedTransition`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedTransition.lean) | Given balanced integral columns X and Y of equal absolute norm with X nonzero, `transition_height` bounds every integral solution of XV = Y by `transitionBound` = (1+(K+1)·C·K)^d, independently of the common norm. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -19837,6 +19841,33 @@ With positive `A,b,m`, `a ≤ A`, `s(Y) ≤ bm` and
 `Q > (K+1)g`, choose `P = Q^d` for `d` coordinates.
 The approximation has `W = ℓV` with `ℓ ≥ 1`,
 so `height(V) ≤ height(W) ≤ Q^d·A·b`.
+
+#### Comparing two balanced columns
+
+[Control products and absolute norms by coefficient height](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBasisHeight.lean).
+Write `‖X‖` for height and `N(X)` for absolute norm.
+In a commutative algebra of dimension `d` with integral
+structure constants bounded in magnitude by `D`,
+put `K = d²D`. For integral columns,
+`‖XY‖ ≤ K‖Y‖‖X‖` and `N(X) ≤ K^d‖X‖^d`.
+
+[Bound every multiple XZ with nonzero integral Z](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalHeightSeparation.lean)
+in the field case. Since `N(Z) ≥ 1`, we have
+`N(X) ≤ N(XZ)`. Hence `T^d ≤ C^d·N(X)` implies
+`T ≤ C·K·‖XZ‖` for positive `d`.
+
+[Compare two balanced columns of equal absolute norm](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedPair.lean).
+Call `X` balanced when `‖X‖^d ≤ C^d·N(X)`.
+Apply the preceding estimate to both heights.
+For every nonzero integral `Z`,
+`max(‖X‖,‖Y‖) ≤ C·K·‖XZ‖`.
+
+[Bound the multiplier between two balanced columns](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedTransition.lean).
+Suppose `X,Y,V` are integral, `X ≠ 0`, `XV = Y`
+and the balanced columns have equal absolute norm.
+In the preimage estimate take `m = max(‖X‖,‖Y‖)`,
+`a = A = b = 1`, `g = C·K` and `Q = 1+(K+1)·g`.
+Then `‖V‖ ≤ Q^d` independently of the common norm.
 
 #### A prime product for the selected progression
 

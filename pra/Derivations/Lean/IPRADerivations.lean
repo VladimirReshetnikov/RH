@@ -25680,6 +25680,10 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalApproximationImage
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalApproximationBound
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalApproximationSeparation
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalApproximationLimit
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalBasisHeight
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalHeightSeparation
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalBalancedPair
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalBalancedTransition
 import IPRADerivations.Foundations.BoundedSections
 import IPRADerivations.Algebra.FiniteSeries.TowerPowerBasisMatrix
 import IPRADerivations.Combinatorics.TwoFlagMatching
