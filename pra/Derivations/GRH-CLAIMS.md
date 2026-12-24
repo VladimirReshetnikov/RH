@@ -4544,6 +4544,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalIdealKernelIntersection`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealKernelIntersection.lean) | Theorem `kernel_mono` transports kernel membership to a larger ideal. For a restriction to a second kernel, `kernel_intersection` checks both X and its quotient, and `kernel_value_subideal` proves the quotient condition necessary. |
 | [`Analysis/LinearAlgebra/Local/RationalComaximalKernels`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalComaximalKernels.lean) | Given an integral decomposition U + V = e with TU = mR and SV = nW, `kernel_both` and `kernel_restrict_iff` identify successive kernels with their intersection, even for equal positive moduli. |
 | [`Analysis/LinearAlgebra/Local/RationalSubidealEarlier`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSubidealEarlier.lean) | For a source ideal homothetic to the T-kernel and a comaximal S-test, `push_earlier` proves that the source and image rows agree on the S-test whenever the occupied source row meets the scaled cutoff. |
+| [`Analysis/LinearAlgebra/Local/RationalKernelImageColumns`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelImageColumns.lean) | Given UB = rA with nonzero integral U and positive r, `kernel_columns` places each generator of the image of the source kernel in the scaled target kernel. |
+| [`Analysis/LinearAlgebra/Local/RationalKernelPreimageColumns`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelPreimageColumns.lean) | For a homothety UB = rA with integral nonzero U and positive r, `kernel_preimage_columns` puts each generator of the scaled target kernel in the image of the source kernel. |
+| [`Analysis/LinearAlgebra/Local/RationalKernelHomothety`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelHomothety.lean) | Theorem `kernel_homothety` restricts a homothety to multiplication kernels with the same integral multiplier and denominator. Theorem `kernel_equivalent` transfers the successful homothety test to the kernels. |
+| [`Analysis/LinearAlgebra/Local/RationalKernelDegree`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelDegree.lean) | Theorem `kernel_degree` shows that homothetic full ideals give the same relative kernel index. By `kernel_class`, the kernel class and relative index depend only on the input class for a fixed multiplier and modulus. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -21455,6 +21459,39 @@ row meeting the scaled cutoff, transfer the test
 for `S` through the homothety. Comaximality allows
 the same test in the ambient ideal, and selecting
 the generator of the image row preserves its result.
+
+#### Restricting a homothety to multiplication kernels
+
+[Map the source generators](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelImageColumns.lean).
+For a homothety `UB = rA`, take a member `X`
+of the source kernel and write `UX = rY`.
+The kernel test transfers to `Y` in the target
+ideal. Its coordinates in the target kernel
+express `UX` in the scaled target kernel.
+
+[Lift the target generators](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelPreimageColumns.lean).
+Each generator of the target kernel belongs to
+the target ideal. Lift it through the homothety
+and reflect the kernel test to put its preimage
+in the source kernel. This realizes each scaled
+target generator in the image of that kernel.
+
+[Restrict the homothety](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelHomothety.lean).
+The two inclusions supply integral changes
+of generators for the image of the source
+kernel and the scaled target kernel. Thus the
+same multiplier and denominator work for the
+kernels, which also pass the homothety test
+when the original ideals do.
+
+[Read the kernel class and relative index](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelDegree.lean).
+The determinant identities for the original
+homothety and its restriction have the same
+positive scale factors. Cancelling them shows
+that equivalent full ideals give the same relative
+kernel index. The kernel class and this index
+therefore depend only on the input class for
+each fixed multiplier and modulus.
 
 #### A prime product for the selected progression
 
