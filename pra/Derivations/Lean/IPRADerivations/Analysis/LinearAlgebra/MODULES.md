@@ -1,6 +1,6 @@
 # `Analysis/LinearAlgebra` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 744 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../README.md). Catalog of 746 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -440,6 +440,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../R
 | [`Analysis/LinearAlgebra/Local/RationalIdealScalarSize`](Local/RationalIdealScalarSize.lean) | Ideal class rows | For a full ideal A of index c, `ideal_scalar_size` proves that ce is an integral nonzero member of A with relative size at most c^d. |
 | [`Analysis/LinearAlgebra/Local/RationalClassSeed`](Local/RationalClassSeed.lean) | Ideal class rows | At any cutoff v ≥ classBound(d,D)^d, `class_seed` supplies an occupied row for each active class j and proves that reading its class returns j. |
 | [`Analysis/LinearAlgebra/Local/RationalClassSeedBound`](Local/RationalClassSeedBound.lean) | Ideal class rows | Theorem `class_seed_bound` derives classBound(d,D)^d ≤ tableFactor(e,d,D) from the order data, so the table factor already covers the cutoff needed for a row in every active class. |
+| [`Analysis/LinearAlgebra/Local/RationalClassImage`](Local/RationalClassImage.lean) | Ideal class rows | The fixed table of `ClassImage` numbers distinct pairs of tag values on active classes. Theorems `rows_pos` and `card_pos` give positive row and label counts, `seed_spec` gives a row for every active address and `active` proves that each row has an active address. |
+| [`Analysis/LinearAlgebra/Local/RationalClassLabels`](Local/RationalClassLabels.lean) | Ideal class rows | Theorems `label_row` and `label_lt` identify the label of any occupied row and bound every active label by the image size. Theorem `decode_spec` recovers an active class with the requested label, and `label_zero` identifies the first label as zero. |
 | [`Analysis/LinearAlgebra/Local/RationalIndexedCancellation`](Local/RationalIndexedCancellation.lean) | Ideal class rows | For valid inputs whose scaled sizes fit the cutoff, `index_cancel` derives equality of indices from equality of their products. Theorem `index_preimage` uses `indexPull` to find an eligible preimage of any valid row passing the kernel test. |
 | [`Analysis/LinearAlgebra/Local/RationalTableProduct`](Local/RationalTableProduct.lean) | Ideal class rows | The program `tableProduct` returns C·v for an unused input or a scaled size above v. Theorem `tableProduct_at` gives `indexPush` for an occupied input of scaled size at most v, and `product_input` recovers these conditions from an output below C·v. |
 | [`Analysis/LinearAlgebra/Local/RationalTableProductImage`](Local/RationalTableProductImage.lean) | Ideal class rows | For C at least the table factor, `product_inside` sends eligible inputs below C·v. For any output below that bound, `product_image` gives occupied source and target, the kernel test, exact scaling of padded size and the target class. Theorem `product_cancel` gives injectivity there. |

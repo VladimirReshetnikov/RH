@@ -4848,6 +4848,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableEulerWidth`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableEulerWidth.lean) | Given order data, positive L and positive rank, `euler_width` proves that the cutoff of the Euler table is at least its capacity tableFactor(e,d,D) + d. |
 | [`Analysis/LinearAlgebra/Local/RationalClassSeedBound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassSeedBound.lean) | Theorem `class_seed_bound` derives classBound(d,D)^d ≤ tableFactor(e,d,D) from the order data, so the table factor already covers the cutoff needed for a row in every active class. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderSymmetricUpper`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderSymmetricUpper.lean) | For positive L and r, `OrderProgram.euler_symmetric` bounds the rth power of the Euler weight on the enlarged order from the original order data and a symmetric surjective label action. The computed cutoff supplies every required class and yields balance. |
+| [`Foundations/BoundedClassOrigin`](Lean/IPRADerivations/Foundations/BoundedClassOrigin.lean) | For a bounded equivalence relation on a nonempty interval, `least_zero`, `index_zero` and `rep_zero` identify the first representative and its class number as zero. Theorem `size_pos` proves that the class count is positive. |
+| [`Foundations/BoundedLabelImage`](Lean/IPRADerivations/Foundations/BoundedLabelImage.lean) | Theorem `joint_index_iff` identifies two class indices exactly when both output labels agree. Theorem `joint_row` bounds each index and recovers both outputs from its representative. A nonempty input gives a positive image size by `joint_size_pos`. |
+| [`Analysis/LinearAlgebra/Local/RationalClassImage`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassImage.lean) | The fixed table of `ClassImage` numbers distinct pairs of tag values on active classes. Theorems `rows_pos` and `card_pos` give positive row and label counts, `seed_spec` gives a row for every active address and `active` proves that each row has an active address. |
+| [`Analysis/LinearAlgebra/Local/RationalClassLabels`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassLabels.lean) | Theorems `label_row` and `label_lt` identify the label of any occupied row and bound every active label by the image size. Theorem `decode_spec` recovers an active class with the requested label, and `label_zero` identifies the first label as zero. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -23903,6 +23907,34 @@ on the enlarged order. The same table gives
 both the rows witnessing surjectivity and
 the factors used for descent. This proves
 the balance needed for the Euler upper bound.
+
+#### Numbering pairs of labels on a finite table
+
+[Identify the first class in a nonempty interval](Lean/IPRADerivations/Foundations/BoundedClassOrigin.lean).
+Zero is the least representative of its
+own class. Its index is zero, and decoding
+that index returns zero. The class count
+is therefore positive.
+
+[Index the distinct pairs of label values](Lean/IPRADerivations/Foundations/BoundedLabelImage.lean).
+Two rows receive the same index exactly
+when both programs agree on them. Reading
+the representative of the index recovers
+both outputs, including for repeated pairs.
+
+[Number the tag pairs on a fixed class table](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassImage.lean).
+Use a cutoff of classBound(d,D)^d + 1.
+Every active class has an occupied row
+and every occupied row reads an active class.
+The number of distinct tag pairs is positive
+and independent of the later Euler cutoff.
+
+[Read and decode the finite class labels](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassLabels.lean).
+The chosen row and any other row representing
+the same class agree on both tags. Each label
+therefore decodes to an active class whose
+label is the original one. The first row
+has label zero.
 
 #### A prime product for the selected progression
 
