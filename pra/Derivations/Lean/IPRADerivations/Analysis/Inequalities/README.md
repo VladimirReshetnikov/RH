@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **90 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive analytic inequalities: nonnegative arithmetic, contraction, positive-radius, and weighted AM–GM / Cauchy–Schwarz comparisons.
+This directory contains **91 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive analytic inequalities: nonnegative arithmetic, contraction, positive-radius, and weighted AM–GM / Cauchy–Schwarz comparisons.
 
 [Bound a weighted sum of powers](NonnegativeArithmetic/WeightedPowerSum.lean).
 If `u ≤ pv`, `F ≤ A` and `e(p+j)F ≤ A`, then
@@ -183,3 +183,6 @@ uses natural powers to combine a unit bound and an inverse-square bound.
 
 - [`MODULES.md`](MODULES.md) — module-by-module descriptions extracted from the library index.
 - [`Analysis/README.md`](../README.md) — full topic and proof-family map across `Analysis/`.
+
+[Allow sublattice surface dilation errors to grow with the index](NonnegativeArithmetic/SurfaceDilationScaling.lean).
+Prove `surface (c*v) d ≤ c * 2^(d−1) * surface v d` and `surface (j^d*v) d ≤ 2^(d−1) * j^(d−1) * surface v d` for all `1 ≤ c, v, d`, deduce `close_dilation_of_rational_surface` and `dilationError_of_rational_surface`, and lift index-growing sublattice error bounds through `scaledSublattice`, `scaledClassBlock`, `scaledFamily`, and `scaledThresholdFamily` to index-independent `powerExcess` bounds at `H ≥ 2 * h * (A + B * 2^(d−1) + J)`.
