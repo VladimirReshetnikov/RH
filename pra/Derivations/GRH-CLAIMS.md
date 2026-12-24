@@ -4285,6 +4285,12 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/FiniteOperations/FiniteSums/ResidueGridPartition`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/ResidueGridPartition.lean) | Group the pairs by coarse word and exchange the two sums. For L,q positive, `partition_sum` gives the full sum as a sum over q^d offsets. At each offset, `grid_at` identifies the corresponding term as the grid count. The summand may take arbitrary natural values. |
 | [`Analysis/FiniteOperations/FiniteSums/ResidueGridTotal`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/ResidueGridTotal.lean) | Given a uniform line variation bound K and L,q positive, `regular.partition` puts each part within E = d·L^(pred d)·K of any chosen grid count V. Theorem `regular.total` compares the full box sum with q^d·V up to q^d·E. |
 | [`Analysis/FiniteOperations/FiniteSums/ResidueGridDilation`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/ResidueGridDilation.lean) | For each positive q, represent S(q^d·v) as a full box sum and S(v) as the count on its zero residue grid. With fixed positive L and a common line variation bound K, `dilation` gives `LatticeCount.dilationError` with parameter d·L^(pred d)·K. The test may depend on q. |
+| [`Combinatorics/NaturalReindex`](Lean/IPRADerivations/Combinatorics/NaturalReindex.lean) | For a map of an interval into itself with a certified left inverse, `natural_sum` proves equality of two natural sums from pointwise equality after reindexing. Each summand program and the map may use its own parameter. |
+| [`Combinatorics/InjectionPreimage`](Lean/IPRADerivations/Combinatorics/InjectionPreimage.lean) | Given an injective key whose values stay below N on the first N indices, `preimage_at` computes a preimage by bounded search. Theorems `reverse_at` and `reverse_embeds` certify that the result lies below N and applying the key returns the requested value. |
+| [`Combinatorics/InjectionSum`](Lean/IPRADerivations/Combinatorics/InjectionSum.lean) | For a bounded injective key on N indices, `ordered_at` reads the natural summand at the preimage of a key and `ordered_sum` preserves the full sum. When c·h = N, `block_sum_at` writes the original sum as c consecutive blocks of h terms in key order. |
+| [`Analysis/FiniteOperations/FiniteSums/EqualBlockSums`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/EqualBlockSums.lean) | For c blocks of h keys, `grouping.member` finds the original index at position j of block i and `entry_at` reads the corresponding summand. If any two original values differ by at most E, `grouping.block_distance` bounds the difference between any two block sums by h·E. |
+| [`Analysis/FiniteOperations/FiniteSums/EqualBlockPartition`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/EqualBlockPartition.lean) | Theorem `grouping.block_partition` realizes the original total as a partition into c blocks. For any chosen block, every part differs from its sum by at most h·E when all original summands lie within E of each other. |
+| [`Analysis/FiniteOperations/FiniteSums/ResidueGridBlocks`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/ResidueGridBlocks.lean) | When c·h = q^d, order the residue words by a bounded injective key. For L,q positive and a uniform line variation bound K, `regular.blocks` partitions the box sum into c groups of h grids. Every group count differs from a chosen one by at most h·d·L^(pred d)·K. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -19409,6 +19415,42 @@ count is `S(v)`. The tests may vary with `q`, while the
 positive coarse side `L` and line bound `K` stay fixed.
 Then `S(q^d·v)` differs from `q^d·S(v)` by at most
 `q^d·d·L^(pred d)·K`.
+
+#### Grouping residue grids into equal blocks
+
+[Reindex a finite sum of natural values](Lean/IPRADerivations/Combinatorics/NaturalReindex.lean)
+by a map with a left inverse on the same interval.
+The two summands and the map may use independent
+parameters.
+
+Suppose the key maps indices below `N` injectively
+into the same interval. [Recover the index for each key](Lean/IPRADerivations/Combinatorics/InjectionPreimage.lean)
+by bounded search. Applying the original key to the
+result recovers the input, which certifies the reverse
+ordering for reindexing.
+
+[Read the summands in increasing key order](Lean/IPRADerivations/Combinatorics/InjectionSum.lean)
+without changing their total. When `c·h = N`, the
+ordered sum breaks into `c` consecutive blocks of
+`h` terms each.
+
+For a bounded injective key, [compare two equal blocks](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/EqualBlockSums.lean)
+by pairing entries in the same position. If any two
+original summands differ by at most `E`, each pair
+contributes at most `E` and the two block sums differ
+by at most `h·E`.
+
+[Use the ordered blocks as a partition](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/EqualBlockPartition.lean)
+of the original total. Choose any block as reference.
+The bound `h·E` applies to every part independently
+of the number `c` of parts.
+
+[Group residue grids by a bounded injective key](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/ResidueGridBlocks.lean)
+on the `q^d` offsets, with `c·h = q^d`. For positive
+`L,q` and a line variation bound `K`, each group count
+differs from a chosen one by at most `h·d·L^(pred d)·K`.
+A coset application still needs a key that places
+each coset in one such block.
 
 #### A prime product for the selected progression
 
