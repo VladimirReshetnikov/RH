@@ -4105,6 +4105,15 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SievePrimePrefix`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SievePrimePrefix.lean) | For N ≤ J, `prime_prefix` constructs the prime family when gᵢ+2 is prime and at most Y for i < N, the full list of labels gᵢ lies below X, and each label occurs at most d times. The prime prefix inherits the bound d. |
 | [`AnalyticNumberTheory/HarmonicSums/Elementary/SieveInitialBound`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/SieveInitialBound.lean) | Theorem `sieveStep.start` bounds all entries of the input matrix by K from the row reindexings and an upper bound K on the total damped weight. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SievedEulerWeight`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SievedEulerWeight.lean) | For d,L,r,Z ≥ 1 and d ≤ C, `sieved_weight` bounds the normalized selected weight raised to r by coefficient d r Z · L given the prime prefix, label bounds, two sum bounds, sieve steps fixing all labels on selected prefix rows, initial column differences and terminal identity. |
+| [`Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalSumSegmentBound`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalSumSegmentBound.lean) | At a model point with D ≥ 1, `constant_fraction_bound` bounds the sum of k terms each at most P/D by Pk/D. Theorem `segment_fraction_bound` gives the same upper bound for the increase from any starting index. |
+| [`Analysis/RationalArithmetic/OrderBounds/RationalGeometricStep`](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalGeometricStep.lean) | Given D ≥ 1, a + 2K/D ≤ T and b ≤ a + K/D, `geometric_step` gives b + 2K/(2D) ≤ T. Theorem `drop_fraction` removes a nonnegative fraction from the left side of an upper bound. |
+| [`Analysis/RationalArithmetic/OrderBounds/RationalFractionIncrement`](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalFractionIncrement.lean) | For D ≥ 1 and p+q ≤ u, `add_increment` combines a ≤ t+p/D and b ≤ a+q/D into b ≤ t+u/D. |
+| [`Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalDyadicSlice`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalDyadicSlice.lean) | Write S(t) for the first C·2^t terms summed at a model point. If D ≥ 1 and the next C·2^t terms are each at most 1/(D·2^t), `window_step` gives S(t+1) ≤ S(t)+C/D. |
+| [`Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalDoublingBlock`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalDoublingBlock.lean) | At a model point with D ≥ 1, `window_block` gives S(s+k) ≤ S(s)+kC/D for S(t) summing the first C·2^t terms, provided each new term at each doubling t is at most 1/(D·2^t). |
+| [`Analysis/Inequalities/NonnegativeArithmetic/BinaryRank`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/BinaryRank.lean) | The predicate `ranked` bounds Hᵢ and Wᵢ by 1/u and the damped weight of u for some u ≥ 1 with i < Cu. Theorem `ranked.start` bounds each initial sum of length C by C. For C,m ≥ 1 and mb ≤ t < mV, `ranked.slice` bounds each added term by 1/2^t and 1/2^(b+t), respectively. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/DampedMass`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DampedMass.lean) | Under `ranked` with C,m ≥ 1, `ranked.damped_mass` bounds the sum of the first C·2^(mV) damped terms by C+2mC for every V. |
+| [`AnalyticNumberTheory/HarmonicSums/Elementary/RankedMass`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/RankedMass.lean) | For ranked rows with C,m ≥ 1, `reciprocal_mass` bounds the ordinary sum by C+mVC. With V ≥ 1 and Z ≥ 3C, `ranked_mass` gives both scheduled estimates ∑Hᵢ ≤ 4CmV and ∑Wᵢ ≤ mZ. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/RankedEulerWeight`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/RankedEulerWeight.lean) | With Z ≥ 3C, `ranked_weight` derives the normalized weight bound w^r ≤ coefficient d r Z · L from the ranked table, prime prefix, cutoff and multiplicity bounds, sieve steps with the selected fixed actions, initial column differences and terminal identity. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -18201,6 +18210,49 @@ step with every label fixed on selected prefix rows, initial column
 differences bounded by `Z` and the terminal identity. Under these
 conditions `sieved_weight` gives the cleared form of
 `w^r ≤ coefficient d r Z · L` for the normalized selected weight `w`.
+
+#### Estimating reciprocal sums by doubling the length
+
+If the next `k` terms are each at most `P/D` with `D ≥ 1`,
+[extending the sum by those terms](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalSumSegmentBound.lean) increases it
+by at most `Pk/D`. The terms may have either sign.
+
+With `a + 2K/D ≤ T`, an increase to `b ≤ a + K/D` leaves
+[half of the allowance](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalGeometricStep.lean), so `b + 2K/(2D) ≤ T`.
+
+When [adding increments with a fixed denominator](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalFractionIncrement.lean),
+the bound `p+q ≤ u` suffices to replace `p/D + q/D` by `u/D`.
+
+Let `S(t)` sum the first `C·2^t` terms. [Doubling the length](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalDyadicSlice.lean)
+adds at most `C/D` if each new term is at most `1/(D·2^t)`.
+
+Over [k consecutive doublings](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalDoublingBlock.lean) beginning at `s`,
+the same hypotheses for `s ≤ t < s+k` give `S(s+k) ≤ S(s)+kC/D`.
+
+For [each position](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/BinaryRank.lean) `i < C·2^(mV)`, supply a positive
+`u` with `i < Cu`, `Hᵢ ≤ 1/u` and `Wᵢ ≤ w(u)`, using `D = 2^V`.
+For `C,m ≥ 1` and `mb ≤ t < mV`, doubling the prefix of length
+`C·2^t` adds terms bounded by `1/2^t` for `H` and `1/2^(b+t)` for `W`.
+
+For [the damped sum](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DampedMass.lean), bounded induction keeps
+`S(mb) + 2mC/2^b ≤ C+2mC` through `b = V`. Each block of
+`m` doublings adds at most `mC/2^b`, giving a final bound
+`C+2mC` independent of `V`.
+
+For [the ordinary reciprocal sum](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/RankedMass.lean), all `mV`
+doublings together give `∑Hᵢ ≤ C + mVC`. For positive
+`C,m,V` and `Z ≥ 3C` the two estimates imply the scheduled
+bounds `∑Hᵢ ≤ 4CmV` and `∑Wᵢ ≤ mZ`.
+
+In the [ranked sieve estimate](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/RankedEulerWeight.lean), set `m = 12dL` and
+`X = 2^(mV)` with the scheduled `V`. Assume `N ≤ J`, positive
+`d,L,r`, `d ≤ C` and `Z ≥ 3C`. Require `qᵢ = gᵢ+2 ≤ X` with
+multiplicity at most `d` throughout, and prime `qᵢ ≤ 2^L` on
+the prefix. The position bounds on the `CX` rows supply both
+sum estimates. The sieve steps, fixed actions on selected prefix
+rows, initial column differences bounded by `Z` and terminal
+identity remain hypotheses. The normalized selected weight then
+satisfies `w^r ≤ coefficient d r Z · L` after clearing denominators.
 
 #### A prime product for the selected progression
 
