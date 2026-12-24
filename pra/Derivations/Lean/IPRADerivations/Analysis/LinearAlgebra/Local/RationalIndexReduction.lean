@@ -1,6 +1,4 @@
-import IPRADerivations.Analysis.LinearAlgebra.Local.RationalDeterminantTransfer
-import IPRADerivations.Analysis.LinearAlgebra.Local.RationalShortMultiple
-import IPRADerivations.DiophantineNumberTheory.NormTransfer
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalIndexWitness
 
 /-! # Reducing a lattice index through multiplication matrices
 
@@ -17,11 +15,10 @@ set_option maxRecDepth 14000
 namespace LeanProofs.IPRA.Analysis.RationalShortMultiple
 
 open_ipra
-open LeanProofs.IPRA.DiophantineNumberTheory.NormTransfer (transfer coprime_power)
-open LeanProofs.IPRA.Foundations.IntegerRoot (root bounds)
+open LeanProofs.IPRA.DiophantineNumberTheory.NormTransfer (coprime_power)
+open LeanProofs.IPRA.Foundations.IntegerRoot (root)
 open Products (fact)
 open RationalDeterminantPrimeIntegral (integerMatrix)
-open RationalDeterminantTransfer (weight_product)
 open RationalIntegralAdjugate (weight subst_weight)
 open RationalLocalInversion (scaleMat)
 open RationalMatrixAlgebra (matEq matMul)
@@ -45,8 +42,7 @@ theorem reduce_index (il : Γ ⊢[PRAAx] integerMatrix L m)
     Γ ⊢[PRAAx] le one s ⋏ le s C ⋏ weight A m ≐ t*s ⋏
       weight B m ≐ s*pw u (pred m) ⋏ gcd s (pw u (pred m)) ≐ one := by
   intro s
-  have eq := (congrMul det.eqSymm (.eqRefl (weight B m))).eqTrans (weight_product il ia ib rep)
-  have h := transfer ht hu hm live box (bounds t hm).andE₁ cop eq
+  have h := index_witness il ia ib ht hu hm det cop rep live box
   ipra_rcases h as ⟨hs,small,a,b⟩
   exact .andI hs (.andI small (.andI a (.andI b (coprime_power (pred m) hs small clean))))
 

@@ -21,10 +21,10 @@ open RationalMatrixAlgebra (matEq matMul matEq_symm matEq_trans matMul_congr_lef
 open RationalOrthogonalBasis (vecZero)
 open RationalPositiveDefiniteEquivalence (vecZero_congr_matEq vecZero_zeroMat)
 open RationalPrimeValuation (nonzero)
-open RationalStarAlgebraTraceForm (regRep isRatAlg algCoords_regRep algNorm regRep_algMul
+open RationalStarAlgebraTraceForm (regRep isRatAlg inRegAlg algCoords_regRep algNorm regRep_algMul
   regRep_congr_matEq regRep_scale)
 
-variable {n : ℕ} {Γ : List (Fm PTm n)} {E e m X Y β u : PTm n}
+variable {n : ℕ} {Γ : List (Fm PTm n)} {E e m L X Y β u : PTm n}
 
 theorem lift_relation (alg : Γ ⊢[PRAAx] isRatAlg E e m)
     (rel : Γ ⊢[PRAAx] matEq (matMul (regRep E m β) Y m m one) (scaleMat u X m one) m one) :
@@ -32,6 +32,15 @@ theorem lift_relation (alg : Γ ⊢[PRAAx] isRatAlg E e m)
       (scaleMat u (regRep E m X) m m) m m :=
   matEq_trans (matEq_symm (regRep_algMul E e m β Y alg))
     (matEq_trans (regRep_congr_matEq (E := E) rel) (regRep_scale u E m X))
+
+/-- Lift a column equation without changing the code for its left matrix. -/
+theorem lift_regular_relation (alg : Γ ⊢[PRAAx] isRatAlg E e m)
+    (reg : Γ ⊢[PRAAx] inRegAlg E e m L)
+    (rel : Γ ⊢[PRAAx] matEq (matMul L Y m m one) (scaleMat u X m one) m one) :
+    Γ ⊢[PRAAx] matEq (matMul L (regRep E m Y) m m m) (scaleMat u (regRep E m X) m m) m m := by
+  unfold inRegAlg at reg
+  exact matEq_trans (matMul_congr_left (regRep E m Y) m m m reg)
+    (lift_relation alg (matEq_trans (matMul_congr_left Y m m one (matEq_symm reg)) rel))
 
 theorem norm_nonzero (field : Γ ⊢[PRAAx] isRatField E e m)
     (live : Γ ⊢[PRAAx] neg (vecZero X m)) :
@@ -44,6 +53,7 @@ theorem norm_nonzero (field : Γ ⊢[PRAAx] isRatField E e m)
   · exact nz
 
 #print axioms lift_relation
+#print axioms lift_regular_relation
 #print axioms norm_nonzero
 
 end LeanProofs.IPRA.Analysis.RationalIntegralRepresentation

@@ -2,7 +2,7 @@
 
 Back to [`AnalyticNumberTheory/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **307 Lean modules** across 7 subdirectories. Classical arithmetic functions in iPRA: Dirichlet convolution algebra, divisor sums, prime-power factorization and valuations, von Mangoldt's function, Möbius/Mertens/Liouville identities, Ramanujan sums and cyclic projector, and Euler's totient.
+This directory contains **324 Lean modules** across 7 subdirectories. Classical arithmetic functions in iPRA: Dirichlet convolution algebra, divisor sums, prime-power factorization and valuations, von Mangoldt's function, Möbius/Mertens/Liouville identities, Ramanujan sums and cyclic projector, and Euler's totient.
 
 ## Subdirectories
 
@@ -10,10 +10,10 @@ This directory contains **307 Lean modules** across 7 subdirectories. Classical 
 |---|---:|---|
 | `Convolution/` | 9 | Dirichlet convolution commutativity, associativity, multiplicativity, signed algebra, and summatory identities. |
 | `DivisorSums/` | 16 | [Reindex positive multiples](DivisorSums/PositiveMultiplePrefix.lean). Divisor hyperbola identities, multiplicativity and prime-power formulas for τ, σ, and σ_r, and parity of τ. |
-| `Factorization/` | 49 | [Cancel a common factor](Factorization/ResidueCancellation.lean) modulo prime powers. [Split a factor trace](Factorization/FactorTraceSplit.lean) into processed and remaining parts. [Track shifted residues](Factorization/ShiftedResidue.lean). [Bound the sum of p-parts](Factorization/PrimePartSum.lean). [Remove LCM factors from a factorial](Factorization/FactorialLcm.lean). [Factorial prime support](Factorization/FactorialSupport.lean), [prime support of a ratio](Factorization/FactorialPrimeRange.lean), [maxima over prime powers](Factorization/PrimePowerMaximum.lean), [extract a divisor with prescribed power](Factorization/PrimePowerRoot.lean), [finite products of prime powers](Factorization/PrimePowerProduct.lean), prime-power valuations, [cancellation modulo a prime power](Factorization/PrimePowerCancellation.lean), gcd/lcm valuation laws, radical, binomial lcm, factor traces, [scaling a gcd](Factorization/ScaledGcd.lean), [counting simultaneous multiples](Factorization/ComplementaryDivisors.lean) and [shifted simultaneous multiples](Factorization/ShiftedDivisors.lean). |
+| `Factorization/` | 50 | [Cancel a common factor](Factorization/ResidueCancellation.lean) modulo prime powers. [Split a factor trace](Factorization/FactorTraceSplit.lean) into processed and remaining parts. [Track shifted residues](Factorization/ShiftedResidue.lean). [Bound the sum of p-parts](Factorization/PrimePartSum.lean). [Remove LCM factors from a factorial](Factorization/FactorialLcm.lean). [Factorial prime support](Factorization/FactorialSupport.lean), [prime support of a ratio](Factorization/FactorialPrimeRange.lean), [maxima over prime powers](Factorization/PrimePowerMaximum.lean), [extract a divisor with prescribed power](Factorization/PrimePowerRoot.lean), [finite products of prime powers](Factorization/PrimePowerProduct.lean), prime-power valuations, [cancellation modulo a prime power](Factorization/PrimePowerCancellation.lean), gcd/lcm valuation laws, radical, binomial lcm, factor traces, [scaling a gcd](Factorization/ScaledGcd.lean), [counting simultaneous multiples](Factorization/ComplementaryDivisors.lean) and [shifted simultaneous multiples](Factorization/ShiftedDivisors.lean). |
 | `Mangoldt/` | 10 | Von Mangoldt Λ identities, factorial/harmonic Λ sums, and Möbius–Mangoldt relations. |
 | `Mobius/` | 18 | [Expand coprimality masks](Mobius/CoprimePrefix.lean) in finite signed sums. Möbius cancellation and inversion, multiplicativity, Mertens recursions/bounds, Liouville λ and the [coprimality mask](Mobius/CoprimeMask.lean) on [all residues](Mobius/ResidueMask.lean). |
-| `Ramanujan/` | 175 | [Cancel the Ramanujan weights in each norm fiber](Ramanujan/NormFibers.lean). [Cancel on each residue class of a proper divisor](Ramanujan/ResidueSum.lean). [Divisor coefficients](Ramanujan/Trace.lean), [column pairings](Ramanujan/DivisorGram.lean), [signed transform](Ramanujan/Transform.lean) and [the exact square sum](Ramanujan/Norm.lean). [Unit invariance](Ramanujan/Invariance.lean) and [rational samples](Ramanujan/Rational.lean) give the same budget in rational arithmetic, and [the cyclic Ramanujan projector](Ramanujan/CyclicProjector.lean) proves subgroup annihilation, Hölder's formula, scaled idempotence and unit-invariant scalar readout, and [the normalized rational projector](Ramanujan/RationalProjector.lean) lifts `E_P` and its unit-invariant readout to `rationalProduct (cyclicTensor P) P`. |
+| `Ramanujan/` | 191 | [Cancel the Ramanujan weights in each norm fiber](Ramanujan/NormFibers.lean). [Cancel on each residue class of a proper divisor](Ramanujan/ResidueSum.lean). [Divisor coefficients](Ramanujan/Trace.lean), [column pairings](Ramanujan/DivisorGram.lean), [signed transform](Ramanujan/Transform.lean) and [the exact square sum](Ramanujan/Norm.lean). [Unit invariance](Ramanujan/Invariance.lean) and [rational samples](Ramanujan/Rational.lean) give the same budget in rational arithmetic, and [the cyclic Ramanujan projector](Ramanujan/CyclicProjector.lean) proves subgroup annihilation, Hölder's formula, scaled idempotence and unit-invariant scalar readout, and [the normalized rational projector](Ramanujan/RationalProjector.lean) lifts `E_P` and its unit-invariant readout to `rationalProduct (cyclicTensor P) P`. |
 | `Totient/` | 30 | Euler's totient φ: Euler product, divisor sum ∑ φ(d) = n, totatives, and gcd-fiber sums. |
 
 ## A bounded product for the Voronoi estimate
@@ -532,6 +532,57 @@ comparison with signed coefficients and their representatives.
 
 [Derive the translated Jacobi tests from matching tables](Ramanujan/VoronoiMatchingTables.lean)
 with a common pair of auxiliary residues and principal product identities.
+
+[Certify principal Jacobi products by prefix labels](Ramanujan/VoronoiPrefixLabels.lean)
+with separate checks for selected and omitted factors.
+
+[Form all prefixes of the Jacobi selector product](Ramanujan/VoronoiSelectorProducts.lean)
+in the regular algebra with integer entries.
+
+[Read the action of every prefix on a residue eigenrow](Ramanujan/VoronoiSelectorAction.lean)
+from its index and the mask at that index.
+
+[Separate a prefix from the next selector](Ramanujan/VoronoiPrefixProjection.lean) by proving
+that the product of their complements vanishes modulo `q`.
+
+[Test the full product one row at a time](Ramanujan/VoronoiJacobiProjector.lean) and compute
+the action of its complement on a matrix passing the test.
+
+[Relate the selected product to the Jacobi factors](Ramanujan/VoronoiJacobiFactorization.lean)
+by matching the two vanishing products modulo `q` to `JC = qI`.
+
+[Extract the exact prime part of a product](Factorization/PrimePartProduct.lean) even when
+one factor is given as a divisor of the full prime power.
+
+[Evaluate one place or one prefix](Ramanujan/VoronoiReaderTerms.lean) by varying its index
+with the other inputs fixed.
+
+[Use one system of split rows](Ramanujan/VoronoiProjectorsAt.lean) for all place selectors,
+prefixes and their separation tests.
+
+[Evaluate the last prefix at the stored unit label](Ramanujan/VoronoiReaderEndpoint.lean)
+using the Jacobi matrix and its companion.
+
+[Update a prefix label](Ramanujan/VoronoiReaderStep.lean) using the selected place or
+the identity projector.
+
+[Verify principal products for all admissible steps](Ramanujan/VoronoiReaderProducts.lean)
+using a common place reader and the value at zero.
+
+[Derive the principal products from normalized split rows](Ramanujan/VoronoiNormalizedProducts.lean)
+with the same column for all unit rows.
+
+[Add parameters for the coefficient program](Ramanujan/VoronoiProductParameter.lean) while
+preserving the principal products of the place reader.
+
+[Identify the label of each signed coefficient](Ramanujan/VoronoiGraphLabels.lean) from
+one graph bound at each unit place.
+
+[Derive the Jacobi divisibility tests](Ramanujan/VoronoiGraphTests.lean) with one additional
+graph bound witnessing a label distinct from the value at zero.
+
+[Combine normalized split rows with the graph tests](Ramanujan/VoronoiSplitTests.lean)
+to prove divisibility for every admissible step below a cutoff.
 
 ## Ramanujan columns modulo a prime power
 

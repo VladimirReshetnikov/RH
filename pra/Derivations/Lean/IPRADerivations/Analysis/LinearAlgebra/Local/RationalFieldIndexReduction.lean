@@ -27,11 +27,11 @@ open RationalIntegralAdjugate (weight subst_weight)
 open RationalIntegralBlocks (integerBasis integer_regular integerRect subst_integerRect)
 open RationalLocalInversion (scaleMat)
 open RationalMatrixAlgebra (matEq matMul)
-open RationalShortMultiple (vector coefficient reduce_index)
+open RationalShortMultiple (vector coefficient index_witness)
 open RationalSignedInteger (natCode)
-open RationalStarAlgebraTraceForm (regRep subst_regRep)
+open RationalStarAlgebraTraceForm (regRep subst_regRep inRegAlg inRegAlg_regRep)
 
-variable {n : ℕ} {Γ : List (Fm PTm n)} {E e m β X r C t u : PTm n}
+variable {n : ℕ} {Γ : List (Fm PTm n)} {E e m L β X r C t u : PTm n}
 
 def norm (E m X : PTm n) := weight (regRep E m X) m
 
@@ -48,6 +48,26 @@ theorem bound_of_box (h : Γ ⊢[PRAAx] box E m C r)
     Γ ⊢[PRAAx] le (norm E m X) (C*pw r m) := by
   ipra_elim h at X with [ix,small] using [box,subst_integerRect,subst_entries,subst_norm]
 
+theorem vector_witness (field : Γ ⊢[PRAAx] isRatField E e m)
+    (base : Γ ⊢[PRAAx] integerBasis E m) (reg : Γ ⊢[PRAAx] inRegAlg E e m L)
+    (il : Γ ⊢[PRAAx] integerRect L m m)
+    (hm : Γ ⊢[PRAAx] le one m) (ht : Γ ⊢[PRAAx] le one t) (hu : Γ ⊢[PRAAx] le one u)
+    (det : Γ ⊢[PRAAx] weight L m ≐ t*u) (cop : Γ ⊢[PRAAx] gcd t u ≐ one)
+    (cap : Γ ⊢[PRAAx] box E m C (root t m)) :
+    let W := vector L m t
+    let Z := coefficient L m t
+    let s := quo (norm E m W) t
+    Γ ⊢[PRAAx] integerRect W m one ⋏ integerRect Z m one ⋏
+      matEq (matMul L Z m m one) (scaleMat (natCode u) W m one) m one ⋏
+      le one s ⋏ le s C ⋏ norm E m W ≐ t*s ⋏ norm E m Z ≐ s*pw u (pred m) := by
+  intro W Z s
+  have sol := RationalShortMultiple.solution il hm ht hu det cop
+  ipra_rcases sol as ⟨iw,nz,small,_,iz,rel⟩
+  have rep := lift_regular_relation field.andE₁.andE₁ reg rel
+  have size := index_witness il (integer_regular base iw) (integer_regular base iz)
+    ht hu hm det cop rep (norm_nonzero field nz) (bound_of_box cap iw small)
+  exact .andI iw (.andI iz (.andI rel size))
+
 theorem reduce (field : Γ ⊢[PRAAx] isRatField E e m)
     (base : Γ ⊢[PRAAx] integerBasis E m) (ib : Γ ⊢[PRAAx] integerRect β m one)
     (hm : Γ ⊢[PRAAx] le one m) (ht : Γ ⊢[PRAAx] le one t) (hu : Γ ⊢[PRAAx] le one u)
@@ -62,16 +82,14 @@ theorem reduce (field : Γ ⊢[PRAAx] isRatField E e m)
       matEq (matMul L B m m one) (scaleMat (natCode u) A m one) m one ⋏
       le s C ⋏ norm E m A ≐ t*s ⋏ norm E m B ≐ s*pw u (pred m) ⋏ good s (norm E m B) := by
   intro L A B s
-  have il := integer_regular base ib
-  have sol := RationalShortMultiple.solution il hm ht hu det cop
-  ipra_rcases sol as ⟨ia,nz,small,_,iy,rel⟩
-  have map := lift_relation field.andE₁.andE₁ rel
-  have h := reduce_index il (integer_regular base ia) (integer_regular base iy) ht hu hm det cop
-    clean map (norm_nonzero field nz) (bound_of_box cap ia small)
-  ipra_rcases h as ⟨hs,leC,a,b,primeTo⟩
+  have reg := inRegAlg_regRep E e m β field.andE₁.andE₁
+  have h := vector_witness field base reg (integer_regular base ib) hm ht hu det cop cap
+  ipra_rcases h as ⟨ia,iy,rel,hs,leC,a,b⟩
+  have primeTo := DiophantineNumberTheory.NormTransfer.coprime_power (pred m) hs leC clean
   exact ipra_and [ia,iy,rel,leC,a,b,good_of_split hs (pw_one_le hu _) b primeTo]
 
 #print axioms bound_of_box
+#print axioms vector_witness
 #print axioms reduce
 
 end LeanProofs.IPRA.Analysis.RationalIntegralRepresentation

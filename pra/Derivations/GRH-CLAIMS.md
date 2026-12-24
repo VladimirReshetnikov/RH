@@ -3459,8 +3459,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalDeterminantTransfer`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalDeterminantTransfer.lean) | For integral m×m matrices L,X,Y with LY = uX, `weight_product` gives abs(det L) abs(det Y) = u^m abs(det X). Theorems `absolute_weight` and `scaled_weight` identify the rational absolute determinants before and after scaling. |
 | [`Analysis/LinearAlgebra/Local/RationalIndexReduction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIndexReduction.lean) | For integral m×m matrices with LB = uA, abs(det L) = tu, t,u,m ≥ 1, gcd(t,u) = gcd(u,C!) = 1 and 1 ≤ abs(det A) ≤ C ⌊t^(1/m)⌋^m, `reduce_index` gives 1 ≤ s ≤ C with abs(det A) = ts, abs(det B) = s u^(m−1) and gcd(s,u^(m−1)) = 1. |
 | [`DiophantineNumberTheory/CoprimeFactor`](Lean/IPRADerivations/DiophantineNumberTheory/CoprimeFactor.lean) | Theorems `indicator_iff` and `indicator_zero_iff` test whether s splits a as a product of positive coprime factors s and a/s. For two such splittings with chosen factors ≤ C and both quotients coprime to C!, `mul` proves that the product splits and its quotient remains coprime to C!. |
-| [`Analysis/LinearAlgebra/Local/RationalRepresentationTransfer`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRepresentationTransfer.lean) | For a rational algebra with regular representation ρ, `lift_relation` lifts ρ(β)Y = uX to ρ(β)ρ(Y) = uρ(X). In a field, `norm_nonzero` gives a nonzero norm for each nonzero column. |
-| [`Analysis/LinearAlgebra/Local/RationalFieldIndexReduction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFieldIndexReduction.lean) | For a field of degree m ≥ 1 with integral multiplication table, write N(X) = abs(det ρ(X)). Assume integral β, N(β) = tu, t,u ≥ 1 and gcd(t,u) = gcd(u,C!) = 1. At r = ⌊t^(1/m)⌋, assume N(X) ≤ C r^m for every integral column of radius ≤ r. Then `reduce` computes integral A,B with ρ(β)B = uA, N(A) = ts, N(B) = s u^(m−1), 1 ≤ s ≤ C and gcd(s,u^(m−1)) = 1. |
+| [`Analysis/LinearAlgebra/Local/RationalRepresentationTransfer`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRepresentationTransfer.lean) | For a rational algebra with regular representation ρ, `lift_relation` lifts ρ(β)Y = uX to ρ(β)ρ(Y) = uρ(X). In a field, `norm_nonzero` gives a nonzero norm for each nonzero column. `lift_regular_relation` also accepts an arbitrary matrix in the regular representation. |
+| [`Analysis/LinearAlgebra/Local/RationalFieldIndexReduction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFieldIndexReduction.lean) | For a field of degree m ≥ 1 with integral multiplication table, write N(X) = abs(det ρ(X)). Assume integral β, N(β) = tu, t,u ≥ 1 and gcd(t,u) = gcd(u,C!) = 1. At r = ⌊t^(1/m)⌋, assume N(X) ≤ C r^m for every integral column of radius ≤ r. Then `reduce` computes integral A,B with ρ(β)B = uA, N(A) = ts, N(B) = s u^(m−1), 1 ≤ s ≤ C and gcd(s,u^(m−1)) = 1. `vector_witness` gives both norm identities and the bound on s without requiring gcd(u,C!) = 1. |
 | [`DiophantineNumberTheory/CoprimePerturbation`](Lean/IPRADerivations/DiophantineNumberTheory/CoprimePerturbation.lean) | Given t,u,m,h ≥ 1, gcd(t,u) = gcd(t,h) = 1 and t u h = u^m b, `good_of_pos` gives b = tv with v ≥ 1 coprime to t. For t ≥ 2, `positive_of_coprime` supplies h ≥ 1 and `good_of_two` gives the same splitting. |
 | [`Analysis/LinearAlgebra/Local/RationalCoprimeResidue`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCoprimeResidue.lean) | For t ≥ 1 and integral square matrices A = B + tZ, `coprime_add` shows that coprimality of abs(det B) to t passes to abs(det A). The special case `coprime_scalar` takes B = uI and gcd(t,u) = 1. |
 | [`Analysis/LinearAlgebra/Local/RationalSquarePerturbation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSquarePerturbation.lean) | For integral square L,Z with abs(det L) = tu, t,u ≥ 1 and B = L + t²Z, put W = abs(det L) L⁻¹. The integral matrix H = uI + tWZ satisfies WB = tH by `image` and LH = uB by `relation`. |
@@ -3916,6 +3916,62 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ModularArithmetic/JacobiImageRows`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiImageRows.lean) | At a unit index with Jacobi bit one, `image_row` gives LB ≡ 0 modulo q for B = JX with q-integral X. Conversely, under JC = qI with q-integral C,B, `quotient_row` derives LCB ≡ 0 from the individual split row test. |
 | [`AnalyticNumberTheory/ModularArithmetic/JacobiImageCriterion`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiImageCriterion.lean) | Theorem `image_test` gives all selected row tests for a q-integral solution. Given JC = qI, integer C,B and split rows H with a q-integral left inverse modulo q, `image_solve` constructs the integer solution CB/q from those tests. |
 | [`AnalyticNumberTheory/ModularArithmetic/JacobiSplitSolution`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiSplitSolution.lean) | Under the level and unit conditions, also assume M ∤ (j+1), T is an integer multiplication matrix in a rational field, T^M = I, the split row at one is nonzero modulo q and H has a q-integral left inverse modulo q. For integer B, `split_solution` proves J(CB/q) = B and that CB/q is integral exactly when the selected rows kill B modulo q. |
+| [`AnalyticNumberTheory/ModularArithmetic/PrimitiveRowSelector`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/PrimitiveRowSelector.lean) | For prime q with q−1 = hM and h ≥ 1, `primitive_step_unique` separates g^(hu) for u < M. At a = g^(hi), the selector (X+(q−1)a)^(q−1) is zero modulo q by `selector_zero` and one at all the other powers by `selector_one`. |
+| [`Analysis/LinearAlgebra/Local/RationalRowSelector`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRowSelector.lean) | Given integer T and a q-integral row L with LT ≡ bL modulo a prime q, `actsLeft_selector` evaluates the shifted matrix power by (b−a)^(q−1) on L. The selector has integer entries and stays in the regular algebra when T belongs to it. |
+| [`Foundations/SumLabelPrefix`](Lean/IPRADerivations/Foundations/SumLabelPrefix.lean) | In the theory of a PRA model at a parameter, `fold_by_prefix` identifies a finite fold with its final prefix label when a single term supplies the initial label and satisfies the update at every named index below the endpoint. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiPrefixLabels`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiPrefixLabels.lean) | For each admissible step and unit translate in the model, supply a term whose prefix labels start and end at V(0) and follow the selected or omitted factor rule. Theorems `principal_row_of_prefix` and `products_of_rows` then give the principal product tests. |
+| [`AnalyticNumberTheory/ModularArithmetic/JacobiRowSeparation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiRowSeparation.lean) | For split rows and an integer action T in the regular algebra, `selector_pair` gives integer multiplication matrices D and I−D. At a unit index i, `selector_here` gives HᵢD ≡ 0, and `selector_before` gives Hᵤ(I−D) ≡ 0 modulo q for every earlier unit u under the level assumptions. |
+| [`Analysis/LinearAlgebra/Local/RationalEigenComplement`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalEigenComplement.lean) | If LA ≡ bL modulo p^k and a+b = 1, `actsLeft_complement` gives L(I−A) ≡ aL. Given a p-integral X with LX ≡ I, `read_normalized` reads the scalar from LAX at the same precision. |
+| [`AnalyticNumberTheory/ModularArithmetic/PrimitiveDualColumn`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/PrimitiveDualColumn.lean) | For prime q, q−1 = hM, h ≥ 1 and i,u < M, `dualColumn_read` gives L(I−Dᵢ)X ≡ [u=i] modulo q for integer T and q-integral L,X with LT ≡ g^(hu)L and LX ≡ 1. Here Dᵢ is the selector for g^(hi). |
+| [`Analysis/LinearAlgebra/Local/RationalMaskedProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMaskedProduct.lean) | For a binary mask, `product_skip` preserves the exact code of the accumulated product and `product_take` multiplies by the selected factor on the left. Theorem `product_closed` preserves integer entries and membership in the regular algebra when the selected factors satisfy both properties. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiSelectorProducts`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiSelectorProducts.lean) | Theorem `selectors_closed` gives integer entries and membership in the regular algebra for each prefix of the Jacobi selectors when T has both properties. Theorems `selectors_skip` and `selectors_take` give the exact updates. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiSelectorAction`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiSelectorAction.lean) | For prime q, q−1 = hM and an integer multiplication matrix T, `selectors_read` evaluates a prefix of length i ≤ M on a q-integral eigenrow for g^(hu), u < M. The scalar modulo q is one when i ≤ u and one minus the mask at u when u < i. |
+| [`Analysis/LinearAlgebra/Local/RationalResidueProjector`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalResidueProjector.lean) | For prime p and integer A, `projects_of_rows` proves (I−A)A ≡ 0 mod p when H has a p-integral left inverse modulo p and each row vanishes or is a p-integral left eigenrow of A with scalar zero or one modulo p. |
+| [`AnalyticNumberTheory/ModularArithmetic/JacobiSelectorProjection`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiSelectorProjection.lean) | Given prime q, q−1 = hM, h ≥ 1 and integer T, `selector_projects` proves idempotence modulo q of each place selector at i < M from split rows with a q-integral left inverse modulo q. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiPrefixProjection`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiPrefixProjection.lean) | With split rows and their left inverse modulo q, `selectors_project` proves idempotence of every prefix Uᵢ of the selected product for an integer multiplication matrix T. For i < M, `selectors_separate` gives (I−Uᵢ)(I−Dᵢ) ≡ 0 even when the mask skips i. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiJacobiProjector`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiJacobiProjector.lean) | On each split row L, `selectors_image_row` proves the Jacobi image test for the full selector product U. For any integer B passing that row test, `complement_image_row` gives L(I−U)B ≡ 0 modulo q. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiJacobiFactorization`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiJacobiFactorization.lean) | For M ≥ 2, v a unit modulo M and neither j nor j+1 divisible by M, `jacobi_factorization` gives JC = qI, J(I−U) ≡ 0 and CU ≡ 0 modulo q under the split prime, field, periodicity, live row and left inverse hypotheses. |
+| [`Analysis/LinearAlgebra/Local/RationalSelectedDual`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSelectedDual.lean) | For prime p and a valid list of row indices, `dual_modAt` assembles pairings equal to the Kronecker delta modulo p^e into a right inverse of the selected submatrix. Theorem `columns_integral` transfers p-integrality from individual columns to their table. |
+| [`Analysis/LinearAlgebra/Local/RationalIndexWitness`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIndexWitness.lean) | For integer m × m matrices with m ≥ 1, LB = uA and abs(det L) = tu with positive coprime t,u, `index_witness` gives abs(det A) = ts and abs(det B) = su^(m−1) with 1 ≤ s ≤ C if 1 ≤ abs(det A) ≤ C·root(t,m)^m. |
+| [`Analysis/LinearAlgebra/Local/RationalVectorWitness`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalVectorWitness.lean) | For a positive absolute determinant with q-part t in a represented field, `prime_vector_witness` gives a short vector W of norm ts. If q is prime and exceeds the box bound C, then 1 ≤ s ≤ C and gcd(s,t) = 1. |
+| [`Analysis/LinearAlgebra/Local/RationalApproximateInverse`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalApproximateInverse.lean) | For prime p, `corrected_right_inverse` turns a p-integral P with AP ≡ I mod p into a p-integral exact right inverse of A. If S is p-integral and SH is square with SHP ≡ I, `row_retraction` gives a p-integral exact left inverse of H. |
+| [`AnalyticNumberTheory/ModularArithmetic/UnitRowSelection`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/UnitRowSelection.lean) | For m ≤ φ(M), `labels_valid` selects the first m unit residues below M. Theorem `label_delta` shows that the equality bit on labels equals the equality bit on positions. |
+| [`AnalyticNumberTheory/ModularArithmetic/JacobiDualTable`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiDualTable.lean) | For prime q, q−1 = hM and h ≥ 1, `dual_table` gives dual columns modulo q for any prefix of the unit rows when T is integer and its split unit rows send a common q-integral column X to one modulo q. For M ≥ 2, `normalized_live` detects the nonzero row at one. |
+| [`AnalyticNumberTheory/ModularArithmetic/JacobiRowInverse`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiRowInverse.lean) | For prime q, q−1 = hM, h ≥ 1 and m ≤ φ(M), `row_inverse` constructs a q-integral R satisfying RH = I over the rationals from the split rows H of an integer T and their common q-integral normalizing column. |
+| [`Analysis/LinearAlgebra/Local/RationalProjectorShift`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalProjectorShift.lean) | For prime q, W = I−V and H = WV, `shift_product` gives (qS+V²)(qI+W²) = qF with F = V²+S(qI+W²)+(H/q)H. For integer V,S with V idempotent modulo q, `factor_integer` proves F has integer entries. |
+| [`Analysis/LinearAlgebra/Local/RationalProjectorExpansion`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalProjectorExpansion.lean) | For S = I, `pair_offset` gives SW−W = 0. For commuting A,D with V = AD and S = A²+qI+D², `combined_product` gives (qI+A²)(qI+D²) = qS+V². Theorem `combined_offset` expands SW−W using projector defects and the product of the complements. |
+| [`Analysis/LinearAlgebra/Local/RationalProjectorResidue`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalProjectorResidue.lean) | For prime q and integer V,S with V idempotent modulo q, `factor_residue` gives F ≡ I modulo q if SW−W ≡ 0 for W = I−V. Theorem `factor_unit` then excludes q from the determinant of F. For V = AD, `combined_divisible` verifies the offset condition using the three projectors and (I−A)(I−D) ≡ 0. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Factorization/PrimePartProduct`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Factorization/PrimePartProduct.lean) | For prime q and q ∤ d, `parts_of_pair` and `parts_of_triple` recover q^m as the product of the q-parts of two or three factors with product q^m d. If a divides q^m and ab = q^m d, `divisor_times_part` gives a·part(q,b) = q^m. |
+| [`Analysis/LinearAlgebra/Local/RationalProjectorWeight`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalProjectorWeight.lean) | For an integer projector V modulo a prime q, `pair_weight` proves positivity of both absolute determinants for B(V) and B(I−V) and gives q^m as the product of their q-parts. For commuting A,D with V = AD, all three projectors modulo q and (I−A)(I−D) ≡ 0, `triple_weight` gives the same product for B(A), B(D), B(I−V). |
+| [`Analysis/LinearAlgebra/Local/RationalRegularRelations`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRegularRelations.lean) | For multiplication matrices A,B in a commutative rational algebra, `multiply_relations` takes AX = uY and BZ = vW to (AB)(XZ) = (uv)(YW), with XZ and YW computed in the algebra. |
+| [`Analysis/LinearAlgebra/Local/RationalColumnQuotient`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalColumnQuotient.lean) | For prime q, `relation_divisible` transfers divisibility by q from A to X when AZ = uX, Z is integer and gcd(q,u) = 1. Given an integral basis and an integer column X divisible by q, `column_quotient` gives an integer W = X/q with norm X = q^m·norm W. |
+| [`Analysis/LinearAlgebra/Local/RationalNormRelation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNormRelation.lean) | In a commutative rational algebra with integral basis, `normRelation_mul` multiplies scaled relations and their norm factorizations. For prime q, norm Y = th, norm W = sk, ts = q^m and AB ≡ 0 modulo q, `normRelation_principal` gives an integer column YW/q of norm hk when the scales and h,k are units at q. |
+| [`Analysis/LinearAlgebra/Local/RationalProjectorTerminal`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalProjectorTerminal.lean) | For prime q, integer J,V and JV ≡ 0 modulo q, `shifted_quotient_integer` proves J(qI+V²)/q has integer entries. For JK = qI with K,U in a commutative regular representation, `terminal_product` identifies the product of J B(I−U)/q and K B(U)/q with the factor F for U and S = I. |
+| [`Analysis/LinearAlgebra/Local/RationalTerminalUnit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTerminalUnit.lean) | For integer J,K,U with JK = qI and K,U in a commutative regular representation, `terminal_unit` proves the determinant of J B(I−U)/q is a unit at the prime q when U is idempotent modulo q and KU ≡ J(I−U) ≡ 0 modulo q. |
+| [`Analysis/LinearAlgebra/Local/RationalTerminalWeight`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTerminalWeight.lean) | Theorem `scalar_product_weight` gives abs(det J)·abs(det K) = q^m from JK = qI for integer matrices. Under the complementary annihilation and projector hypotheses with K,U in a commutative regular representation, `terminal_weight` gives abs(det J)·part(q,abs(det B(I−U))) = q^m for prime q. |
+| [`Analysis/LinearAlgebra/Local/RationalNormGenerators`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNormGenerators.lean) | With an integral basis and integer identity column e, `generator_relation` assigns the entire absolute determinant of an integer multiplication matrix J to the column Je and leaves residual factor one. Theorem `unit_relation` uses e itself for the identity matrix. |
+| [`Analysis/LinearAlgebra/Local/RationalBoundedRelation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBoundedRelation.lean) | For a represented field of degree m ≥ 1 with integral basis and entries bounded by d, assume (m²d)^m ≤ C < q with q prime. For integer multiplication matrix L of positive weight, `bounded_relation` supplies a short vector W with norm ts, where t is the q-part of the weight, 1 ≤ s ≤ C and gcd(s,t) = 1. |
+| [`Analysis/LinearAlgebra/Local/RationalStoredRelation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStoredRelation.lean) | Given `ReductionAt` and `PairLabels` in a model, for prime q > C and integer multiplication matrix L of positive weight, `PairLabels.local_row` gives a norm relation and the label of its residual pair (s,W) at the computed table entry. |
+| [`Analysis/LinearAlgebra/Local/RationalLabelProducts`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLabelProducts.lean) | Under `PairLabels` and `ReductionAt` at prime q, `PairLabels.triple` gives k = g(i,j) for three labeled norm relations when their distinguished factors multiply to q^m and their matrix product vanishes modulo q. The stored unit label o satisfies g(o,o) = o. |
+| [`Analysis/LinearAlgebra/Local/RationalGeneratorLabel`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGeneratorLabel.lean) | Under `PairLabels` and `ReductionAt`, `PairLabels.unit_label` assigns the stored unit label to any integer column of positive norm at index one. Theorem `PairLabels.generator_label` applies this to Je for an integer multiplication matrix J of positive weight. |
+| [`Analysis/LinearAlgebra/Local/RationalProjectorDivisibility`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalProjectorDivisibility.lean) | With B(V) = qI+V² and V an integer projector modulo prime q, `pair_divisible` gives B(V)B(I−V) ≡ 0. For commuting integer A,D with AD = V, `triple_divisible` gives B(A)B(D)B(I−V) ≡ 0 modulo q using idempotence only for V. |
+| [`Analysis/LinearAlgebra/Local/RationalLabeledFactor`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLabeledFactor.lean) | `LabeledFactor` retains the matrix, distinguished factor and label of a norm relation. Under `PairLabels` and `ReductionAt`, `PairLabels.factor_product` computes the third label from the first two for factors multiplying to q^m and matrices with product zero modulo the prime q. |
+| [`Analysis/LinearAlgebra/Local/RationalProjectorLabels`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalProjectorLabels.lean) | Under `PairLabels` and `ReductionAt` with prime q > C, let r(A) be the stored label of B(I−A) for an integer multiplication matrix A idempotent modulo q. Theorem `PairLabels.projector_label` gives g(o,r(A)) as the stored label of B(A), where o is the unit label. |
+| [`Analysis/LinearAlgebra/Local/RationalProjectorComposition`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalProjectorComposition.lean) | Under `PairLabels` and `ReductionAt` at prime q > C, `PairLabels.reader_product` gives r(V) = g(g(o,r(A)),g(o,r(D))) for integer multiplication matrices A,D,V idempotent modulo q with AD = V and (I−A)(I−D) ≡ 0 modulo q. |
+| [`Analysis/LinearAlgebra/Local/RationalProjectorEndpoint`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalProjectorEndpoint.lean) | Under `PairLabels` and `ReductionAt` at prime q > C, `PairLabels.reader_terminal` gives r(U) = o for a projector U with integer multiplication matrices J,K satisfying JK = qI and KU ≡ J(I−U) ≡ 0 modulo q. Theorem `PairLabels.reader_identity` gives r(I) = o. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiReaderTerms`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiReaderTerms.lean) | Theorems `placeReader_at` and `prefixReader_at` evaluate a pair of programs at a free index i as the projector labels r(Dᵢ) and r(Uᵢ) for a single place and a selected prefix. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiProjectorsAt`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiProjectorsAt.lean) | Given `ReductionAt` and a single `SplitProjectors` system at prime q = hM+1, `place` and `prefix_projector` supply integer projectors modulo q for each place and prefix. Theorem `separate` gives (I−Uᵢ)(I−Dᵢ) ≡ 0 modulo q whenever i < M. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiReaderEndpoint`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiReaderEndpoint.lean) | With split projectors, field reduction data and pair labels at q > C, assume M ≥ 2, T^M = I and a live row at one. For v a unit modulo M with neither j nor j+1 divisible by M, `endpoint` gives r(U_M) = o from the Jacobi factorization. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiReaderStep`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiReaderStep.lean) | With split projectors, field reduction data and pair labels at q > C, `read_take` and `read_skip` compute the next prefix label using `readerOp` on the current label and respectively the place label or the stored unit. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiReaderProducts`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiReaderProducts.lean) | With split projectors, field reduction data and pair labels at q > C, assume M ≥ 2, T^M = I and a live row at one. If V sends zero to the stored unit label, `reader_products` gives `principalProducts` for the same place reader at every cutoff c. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiNormalizedProducts`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiNormalizedProducts.lean) | For prime q = hM+1 > C, h ≥ 1, M ≥ 2 and m ≤ φ(M), `normalized_products` uses split rows of an integer multiplication matrix T with T^M = I and a common q-integral normalizing column to prove the principal products. It assumes field reduction data, pair labels and the stored unit as V(0). |
+| [`Foundations/AppendedGraph`](Lean/IPRADerivations/Foundations/AppendedGraph.lean) | If appending (y,r) to the M pairs (V(i),i) for i < M leaves at most M distinct pairs, `graph_value` proves r < M and y = V(r). |
+| [`AnalyticNumberTheory/ModularArithmetic/SignedLabelRepresentative`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/SignedLabelRepresentative.lean) | For n ≥ 1 and a signed code x = a−b, `dvd_representative` proves that x and the natural number a+(n−1)b are congruent modulo n. |
+| [`Foundations/SumLabelCongruence`](Lean/IPRADerivations/Foundations/SumLabelCongruence.lean) | Theorem `fold_congr` gives equal folds for two programs agreeing at each index below the length. The programs may take different parameters and the combining operation is arbitrary. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiProductParameter`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiProductParameter.lean) | Theorem `labelProduct_with_payload` preserves each masked product when the label program ignores an extra parameter. Theorem `products_with_payload` carries this change through the principal product tests. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiGraphLabels`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiGraphLabels.lean) | For n ≥ 1, an addition-preserving map V with V(n) = V(0) and one graph bound per unit place, `labels_of_graphs` verifies the prime labels using natural representatives of the signed coefficients modulo n. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiGraphTests`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiGraphTests.lean) | For prime p and n = p^(k+1), `tests_of_graphs` derives divisibility by n of the admissible Jacobi sums from the additive period law, the principal products and the place graph bounds, plus one graph bound at (r,t) with p^k dividing t and r ≠ V(0). |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiSplitTests`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiSplitTests.lean) | Given `SplitAt`, field reduction data and pair labels, `SplitAt.tests` proves `primeZeros` modulo p^(k+1) for any cutoff. It requires prime p, the stored unit at zero, the additive and period laws, the graph bounds for the place reader and a graph witness of a distinct value at a multiple of p^k. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -17052,6 +17108,310 @@ and proves the following for every integer `B`. The quotient
 `CB/q` solves `JX = B` and has integer entries exactly when
 all the selected rows kill `B` modulo `q`. Construction of
 the split rows and their left inverse remains an input.
+
+#### Separating successive places and reading prefix products
+
+For `q−1 = hM` with `q` prime and `h ≥ 1`, the primitive seed
+`g` gives distinct powers `g^(hu)` modulo `q` for `u < M`.
+At `a = g^(hi)` the [selector polynomial](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/PrimitiveRowSelector.lean)
+`(X+(q−1)a)^(q−1)` vanishes modulo `q`. It takes the value
+one at each of the other powers.
+
+Evaluating this polynomial at an integer matrix `T` gives
+[an integer matrix `D`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRowSelector.lean) in the same regular algebra.
+On a `q`-integral left eigenrow with eigenvalue `b` modulo `q`,
+it acts by `(b−a)^(q−1)`.
+
+To [compute a fold from prefix labels](Lean/IPRADerivations/Foundations/SumLabelPrefix.lean) in a PRA model,
+give one term for the prefix label and check its initial value
+and update at every index named by a term below the endpoint.
+The endpoint may be nonstandard.
+
+For each admissible Jacobi step and unit translate, [prefix
+labels](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiPrefixLabels.lean) with both endpoints equal to `V(0)` certify the
+principal product if the updates use `G(i)` at selected indices
+and `V(0)` at omitted indices.
+
+For the given split rows, [`D` and `I−D`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiRowSeparation.lean) add to the
+identity. The row at unit index `i` kills `D` modulo `q`,
+and every earlier unit row kills `I−D`. The same pair therefore
+works for any subset of earlier unit indices. Constructing the
+prefix labels and proving their endpoint conditions remain open.
+
+#### Dual columns and prefix products
+
+A row with scalar `b` on `A` has [scalar `1−b` on `I−A`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalEigenComplement.lean)
+for `b` equal to zero or one. If `LX ≡ I` and `X` is locally
+integral, then `LAX ≡ bI` at the same precision.
+
+Let `q−1 = hM`, `h ≥ 1`, and write `Dᵢ` for the selector
+at `g^(hi)`. If the residue rows satisfy `LᵤX ≡ 1 mod q`,
+the [dual column `(I−Dᵢ)X`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/PrimitiveDualColumn.lean) pairs to one at `u=i` and
+zero at every other index below `M`.
+
+Starting from the identity, a [masked product](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMaskedProduct.lean) multiplies
+on the left by each selected matrix. Skipping an index preserves
+the code of the accumulated matrix exactly.
+
+Apply this construction to `Dᵢ` with the Jacobi mask.
+For an integer multiplication matrix `T`, every [prefix product](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiSelectorProducts.lean)
+is again an integer multiplication matrix.
+
+For a [prefix of length `i ≤ M`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiSelectorAction.lean) the row at `u` reads
+one while `i ≤ u`. Once `u < i` it reads one minus the Jacobi
+mask at `u`. Thus the scalar becomes zero precisely when a
+selected index enters the prefix for that row.
+
+#### Projectors from split rows
+
+Suppose `RH ≡ I mod q` with `q` prime and `R` integral at `q`.
+To [prove `(I−A)A ≡ 0`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalResidueProjector.lean) for an integer matrix `A`, it suffices
+that every nonzero residue row of `H` is integral at `q` and
+reads either zero or one on `A`.
+
+For `q−1 = hM` with `h ≥ 1`, the split rows of an integer
+matrix `T` meet this criterion for [each place selector `Dᵢ`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiSelectorProjection.lean).
+On unit rows the scalar is zero for `u=i` and one for `u≠i`.
+
+When `T` represents multiplication, every [prefix `Uᵢ`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiPrefixProjection.lean)
+of the selected product is idempotent modulo `q`. For `i < M`
+we also have `(I−Uᵢ)(I−Dᵢ) ≡ 0`, including at skipped indices.
+
+The full product `U = U_M` passes the [Jacobi image test
+on each split row](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiJacobiProjector.lean). If an integer matrix `B` passes the
+same test on `L`, then `L(I−U)B ≡ 0 mod q`.
+
+Assume `M ≥ 2`, `v` is a unit modulo `M` and neither `j` nor
+`j+1` is divisible by `M`. In the represented field suppose
+`T^M = I` and the row at one is nonzero modulo `q`. With
+the split rows and their left inverse, the [Jacobi matrix `J`
+and its companion `C`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiJacobiFactorization.lean) satisfy `JC = qI` exactly and
+`J(I−U) ≡ CU ≡ 0 mod q`.
+
+#### Selected columns and norm bounds
+
+For any valid selection of rows, a [table of columns](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSelectedDual.lean)
+pairing to the Kronecker delta modulo `p^e` gives a right
+inverse at that precision. The original matrix can be rectangular.
+
+A separate [determinant calculation](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIndexWitness.lean) uses `LB = uA` and
+`abs(det L) = tu` with `t,u` positive and coprime. When `m ≥ 1`
+and `1 ≤ abs(det A) ≤ C·root(t,m)^m`, the integer matrices give
+`abs(det A) = ts` and `abs(det B) = su^(m−1)` for `1 ≤ s ≤ C`.
+
+In a represented field with an integral basis, the box bound
+at `root(t,m)` supplies the determinant estimate for the [short
+vector `W`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalVectorWitness.lean). Taking `t` to be the `q`-part of the positive
+absolute determinant and `q > C` makes the factors `t,s` of its
+absolute norm coprime.
+
+#### Correcting the inverse of a row selection
+
+Let `S` select rows of `H` so that `SH` is square. Given a
+`p`-integral matrix `P` with `SHP ≡ I mod p`, multiply `P`
+on the right by the [local inverse of `SHP`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalApproximateInverse.lean). Composing
+the corrected inverse with `S` gives an exact left inverse
+of `H` integral at `p`.
+
+For the split rows, [select the first `m` units modulo `M`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/UnitRowSelection.lean)
+with `m ≤ φ(M)`. Two selected labels agree exactly when their
+positions agree.
+
+Suppose all unit rows send a common `q`-integral column `X`
+to one modulo `q`. The [columns `(I−Dᵢ)X`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiDualTable.lean) then pair to
+the Kronecker delta on the selected rows. For `M ≥ 2` this
+normalization also proves the row at one is nonzero modulo `q`.
+
+Correcting this table gives an [explicit `q`-integral `R`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiRowInverse.lean)
+with `RH = I` over the rationals. The hypotheses still require
+the split rows and a common normalizing column.
+
+#### Products of shifted squares
+
+Write `B(V) = qI+V²`, `W = I−V` and `H = WV`. For prime `q`,
+the [factorization `(qS+V²)B(W) = qF`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalProjectorShift.lean) uses
+`F = V²+S B(W)+(H/q)H`. When `V,S` have integer entries
+and `V` is idempotent modulo `q`, so does `F`. The difference
+`F−I = qS+(H/q)H+(SW−W)W−2H` isolates the offset `SW−W`.
+
+The offset vanishes for `S = I`. For [commuting `A,D`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalProjectorExpansion.lean)
+take `V = AD` and `S = A²+B(D)` to obtain `B(A)B(D) = qS+V²`.
+Writing `δ(A) = (I−A)A` gives
+`SW−W = H+(qI−δ(A)−δ(D)−(I−A)(I−D))W`.
+The expansion leaves the divisibility of the terms to check.
+
+The [divisibility check](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalProjectorResidue.lean) now follows when `A,D,V` are
+integer projectors modulo `q` and `(I−A)(I−D) ≡ 0 mod q`.
+Each defect vanishes modulo `q`, hence so does the offset.
+For both the pair and the triple, `F ≡ I mod q` and `q ∤ det F`.
+
+Write `part(q,a)` for `q` raised to the valuation of `a`.
+If two or three factors multiply to `q^m d` with `q ∤ d`,
+their [prime parts](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Factorization/PrimePartProduct.lean) multiply to `q^m`. A divisor of `q^m`
+already equals its own prime part.
+
+Applying this to [the shifted determinants](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalProjectorWeight.lean), put
+`w(V) = part(q,abs(det B(V)))`. Then `w(V)w(I−V) = q^m`
+for the pair. Under the triple hypotheses with `AD = DA = V`,
+`w(A)w(D)w(I−V) = q^m`.
+
+#### Norms of products of columns
+
+For multiplication matrices of a commutative rational algebra,
+[multiply the relations](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRegularRelations.lean) `AX = uY` and `BZ = vW` to get
+`(AB)(XZ) = (uv)(YW)`. Here the column products use the
+algebra multiplication.
+
+Suppose `AB ≡ 0 mod q`, the columns have integer entries
+and `q ∤ uv`. Then `YW` is divisible by `q`. With an integral
+basis, [dividing the column by `q`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalColumnQuotient.lean) divides its absolute
+norm by `q^m`.
+
+Write the two norms as `th` and `sk` with `q ∤ hk`.
+When `ts = q^m`, the [quotient `YW/q`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNormRelation.lean) has norm `hk`.
+No size bound on either remaining factor is required.
+
+#### The determinant at a principal endpoint
+
+Suppose `JK = qI` with `K,U` representing multiplication in a
+commutative algebra. For `B(U) = qI+U²` the [two quotients](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalProjectorTerminal.lean)
+`J B(I−U)/q` and `K B(U)/q` multiply to the same factor `F`
+as in the complementary pair for `U`.
+
+Assume `J,K,U` have integer entries, `U` is idempotent
+modulo `q` and `KU ≡ J(I−U) ≡ 0 mod q`. Both quotients
+have integer entries. Since `q ∤ det F`, the [first quotient](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTerminalUnit.lean)
+has determinant prime to `q`.
+
+The equality `JK = qI` also gives `abs(det J)·abs(det K) = q^m`.
+Thus `abs(det J)` divides `q^m`. Taking prime parts in the
+first quotient gives the [endpoint identity](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTerminalWeight.lean)
+`abs(det J)·part(q,abs(det B(I−U))) = q^m`.
+
+#### Labels of norm factors
+
+For an integral basis with integer identity column `e`,
+the [column `Je`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNormGenerators.lean) of an integer multiplication matrix `J`
+has absolute norm `abs(det J)`. Taking this as the distinguished
+factor leaves a residual factor of one.
+
+In a represented field of degree `m ≥ 1` with basis entries
+bounded by `d` and `(m²d)^m ≤ C < q`, take `q` prime. For an
+integer multiplication matrix of positive weight and `q`-part `t`,
+the [short vector `W`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBoundedRelation.lean) has norm `ts` with `1 ≤ s ≤ C`
+and `gcd(s,t) = 1`.
+
+Given `ReductionAt` and `PairLabels` in the model, the
+[computed row](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStoredRelation.lean) for the matrix and prime labels this same
+pair `(s,W)`. The label rule and the norm relation thus use
+one column.
+
+For three [labeled norm relations](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLabelProducts.lean), suppose the
+distinguished factors multiply to `q^m` and the product of
+the matrices vanishes modulo `q`. Then their labels satisfy
+`k = g(i,j)`. The stored unit label `o` satisfies `g(o,o) = o`.
+
+At index one, [every integer column of positive norm](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGeneratorLabel.lean)
+has the stored unit label. This includes `Je` whenever `J`
+has positive weight.
+
+For `B(V) = qI+V²` and `V` an integer projector modulo `q`,
+the [shifted product `B(V)B(I−V)`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalProjectorDivisibility.lean) vanishes modulo `q`.
+If `V = AD = DA` for integer matrices, `B(A)B(D)B(I−V)`
+also vanishes. This divisibility step only needs idempotence
+of `V` modulo `q`.
+
+The [product rule for labeled factors](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLabeledFactor.lean) uses only the
+three matrices, their distinguished factors and their labels.
+It accepts the stored short vectors, the identity and the
+generator as inputs.
+
+#### Reading a projector from its complement
+
+Keep the labels and reduction data above with `q > C`. For
+an integer multiplication matrix `A` idempotent modulo `q`,
+define `r(A)` as the [label of `B(I−A)`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalProjectorLabels.lean). Combining
+this label with the unit gives `g(o,r(A))` for `B(A)`.
+
+For such projectors `A,D,V` with `AD = V` and
+`(I−A)(I−D) ≡ 0 mod q`, the [product formula](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalProjectorComposition.lean) is
+`r(V) = g(g(o,r(A)),g(o,r(D)))`. It only uses the table
+operation on the indicated labels.
+
+If integer multiplication matrices `J,K` satisfy `JK = qI`
+and `KU ≡ J(I−U) ≡ 0 mod q`, the [endpoint label](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalProjectorEndpoint.lean)
+satisfies `r(U) = o`. Taking `J = I` and `K = qI` gives
+`r(I) = o`. These conclusions assume the pair labels and
+the field reduction data.
+
+#### Principal products of the split places
+
+The [two reader programs](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiReaderTerms.lean) compute `r(Dᵢ)` at a place
+and `r(Uᵢ)` for a prefix of the selected product. The first
+program is independent of the step `j` and the translate `v`.
+
+For `q−1 = hM`, `h ≥ 1`, fix the split rows of an
+integer multiplication matrix `T` and their left inverse
+modulo `q`. This [single system](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiProjectorsAt.lean) works for every step
+and translate, including the separation condition
+`(I−Uᵢ)(I−Dᵢ) ≡ 0 mod q` at `i < M`.
+
+Assume `q > C`, `M ≥ 2`, `T^M = I` and the row at one
+is nonzero modulo `q`. With field reduction data and pair
+labels, the [Jacobi factorization](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiReaderEndpoint.lean) gives `r(U_M) = o`
+for every unit `v` modulo `M` and every `j` with
+`M ∤ j` and `M ∤ (j+1)`.
+
+At each step [apply the same operation](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiReaderStep.lean) to the current
+prefix label and either `r(Dᵢ)` for a selected index or `o`
+for a skipped one. Commutativity of the multiplication matrices
+allows the place label to be the second argument.
+
+If `V(0) = o`, the initial and final labels both equal
+`V(0)`. The [principal product tests](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiReaderProducts.lean) then hold for any
+cutoff `c` and all admissible steps `j < c`. Only the value
+at zero enters this argument. The calibration of other values
+remains a separate condition.
+
+For `m ≤ φ(M)`, one [normalizing column](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiNormalizedProducts.lean) suffices to
+obtain both the left inverse and the nonzero row at one.
+The column must be integral at `q` and every unit row must
+send it to one modulo `q`.
+
+#### Calibrating labels by counting graph points
+
+List `(V(i),i)` for `i < n` and [append one point `(y,r)`](Lean/IPRADerivations/Foundations/AppendedGraph.lean).
+If the extended list has at most `n` distinct points, then
+`r < n` and `y = V(r)`. Values of `V` may repeat.
+
+For a signed coefficient `x = a−b` and `n ≥ 1` use the
+[natural representative `a+(n−1)b`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/SignedLabelRepresentative.lean). Its difference
+from `x` is a multiple of `n`.
+
+Two programs agreeing below a common length have
+[identical folds](Lean/IPRADerivations/Foundations/SumLabelCongruence.lean) for any fixed combining operation.
+
+The place reader can therefore [ignore an extra parameter](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiProductParameter.lean)
+carrying the period and the coefficient data. Every masked
+product stays the same.
+
+Suppose `V` preserves addition under the label operation
+and `V(n) = V(0)`. At each unit place, [append the place label
+and the coefficient residue](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiGraphLabels.lean) to the original graph.
+The size bound identifies that label with `V` evaluated at
+the natural representative by periodicity.
+
+For `n = p^(k+1)` with `p` prime, a [further graph bound](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiGraphTests.lean)
+at `(r,t)` with `p^k ∣ t` and `r ≠ V(0)` witnesses a nonzero
+label difference at a multiple of `p^k`. Together with the
+place bounds and principal products, this gives divisibility
+by `n` of each tested sum.
+
+With [normalized split rows and the same place reader](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiSplitTests.lean),
+the principal products follow from the field reduction data,
+pair labels and `V(0) = o`. Given the additive and period laws,
+the place bounds and the extra witness, the result covers every
+unit translate and every `j < c` with `M ∤ j` and `M ∤ (j+1)`.
 
 #### A prime product for the selected progression
 
