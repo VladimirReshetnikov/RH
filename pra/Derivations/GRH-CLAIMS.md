@@ -5105,6 +5105,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalAdjustedStability`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalAdjustedStability.lean) | Given an adjusted witness and D(SZ) = CY with Y in R for each Z in R, `AdjustedWitness.stable` shows that S maps γR into itself. |
 | [`Analysis/LinearAlgebra/Local/RationalPrincipalHomothety`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrincipalHomothety.lean) | For a nonzero integral γ, `multiplied_class` gives γR and R the same class index. A homothety between γR and γ′R gives both multiplier containments on R by `MemberHomothety.containments`. |
 | [`Analysis/LinearAlgebra/Local/RationalAdjustedCoboundary`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalAdjustedCoboundary.lean) | For two adjusted witnesses with the same C and D, `AdjustedWitness.coboundary` gives w′(Sv) = wv from (sγ′)v = fγ with s positive and Sf = f. |
+| [`Analysis/LinearAlgebra/Local/RationalWitnessRelation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalWitnessRelation.lean) | In a maximal order, `AdjustedWitness.relation` turns a homothety between γR and γ′R with fixed multiplier into an integral v of norm one satisfying w′(Sv) = wv. |
+| [`Analysis/LinearAlgebra/Local/RationalContractedWitnessRelation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalContractedWitnessRelation.lean) | For stable multiples γR and γ′R with equal contracted classes, `CyclicInclusion.contracted_relation` obtains a unit coboundary under the separation and fixed inclusion hypotheses. |
+| [`Analysis/LinearAlgebra/Local/RationalRecoverKernelAddress`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRecoverKernelAddress.lean) | The kernel defined by a presentation of a reference class is a full ideal. For equal reference addresses, `ClassPresentations.reference_recover` recovers equality of the input addresses from equality of the kernel classes. |
+| [`Analysis/LinearAlgebra/Local/RationalContractedKernelAddress`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalContractedKernelAddress.lean) | Contraction of a full ideal gives an active address by `CyclicInclusion.contract_active`. Under separation, `CyclicInclusion.recover_address` recovers equality of source addresses from equal reference addresses and equal contractions of stable twisted kernels. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -26218,6 +26222,34 @@ Apply S to (sγ′)v = fγ with Sf = f.
 The two adjusted witness equations
 give equal multiples of w′(Sv) and wv.
 Cancel the nonzero factor D(sγ′).
+
+#### Recovering witnesses and addresses from contractions
+
+[Find a unit relating two adjusted witnesses](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalWitnessRelation.lean).
+The homothety gives both containments
+between multiples of R. Maximality supplies
+a unit relating the multipliers, and the
+fixed multiplier gives the coboundary equation.
+
+[Lift equality of the contracted classes](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalContractedWitnessRelation.lean).
+Lift the homothety through the cyclic inclusion
+using stability and separation. The included
+multiplier is fixed, so the two adjusted
+witnesses satisfy the unit relation.
+
+[Recover the input of the kernel permutation](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRecoverKernelAddress.lean).
+The first column of the reference presentation
+defines a kernel shift on the active addresses.
+Its partner makes the shift injective.
+Equal reference addresses give the same shift.
+
+[Recover the source from two addresses](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalContractedKernelAddress.lean).
+For stable twisted kernels, separation lets
+equality of contracted classes lift to
+equality of classes upstairs. Removing the
+nonzero principal factors preserves these
+classes, so a common reference recovers
+the source address.
 
 #### A prime product for the selected progression
 
