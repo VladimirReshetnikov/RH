@@ -4055,6 +4055,13 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Determinants/RationalDeterminantChain`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalDeterminantChain.lean) | At a model point let Sᵢ₊₁ approximate LᵢSᵢ. Given the entry, tolerance and scalar bounds in `link`, `chain` bounds the final absolute determinant by (∏cᵢ) times the initial absolute determinant plus (∏aᵢ)∑eᵢ. The matrices Lᵢ and tolerances may be chosen separately at each step. |
 | [`Analysis/RationalArithmetic/OrderBounds/RationalHalfAbsorption`](Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalHalfAbsorption.lean) | For rational codes with 1 ≤ M + E and E ≤ 1/2, `half_le_of_add` gives 1/2 ≤ M and `one_le_double_of_add` gives 1 ≤ 2M. |
 | [`Analysis/LinearAlgebra/Gram/RationalEulerChain`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEulerChain.lean) | Given the Euler approximation and scalar bounds, `eulerStep.to_link` accepts the quadratic multiplier or the exact multiplier when all indices are fixed. If the final absolute determinant is at least one and (∏aᵢ)∑eᵢ ≤ 1/2, `euler_chain` bounds (∏cᵢ) times the initial absolute determinant below by 1/2. |
+| [`AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicMultiplicity`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicMultiplicity.lean) | Suppose gᵢ < 2^k and each label occurs at most d times. For rational terms Fᵢ ≤ 1/(gᵢ+1), `sum_le_of_multiplicity` gives ∑Fᵢ ≤ d(k+1) in any order. |
+| [`Analysis/RationalArithmetic/FiniteProducts/FactorOperations/RationalFractionProduct`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteProducts/FactorOperations/RationalFractionProduct.lean) | For factors rationally equal to Rᵢ^r/Tᵢ^r with Tᵢ ≥ 1, `product_fraction_code` gives exact equality of the product code and the fraction code for (∏Rᵢ)^r/(∏Tᵢ)^r. Theorem `product_fraction` supplies the corresponding rational equality. |
+| [`Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalFractionSumBound`](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalFractionSumBound.lean) | From Fᵢ ≤ cGᵢ, `sum_le_scaled` gives ∑Fᵢ ≤ c∑Gᵢ. If c = P/D with D ≥ 1 and ∑Gᵢ ≤ U, `sum_le_fraction` gives ∑Fᵢ ≤ PU/D. |
+| [`Analysis/Inequalities/NonnegativeArithmetic/QuadraticRationalProduct`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/QuadraticRationalProduct.lean) | For qᵢ = gᵢ + 2 with gᵢ below N and each label repeated at most d times, `amplifier_bound` bounds the rational product of (1+1/qᵢ²)^r between zero and 2^(dr). |
+| [`Analysis/Inequalities/NonnegativeArithmetic/ReciprocalErrorBound`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/ReciprocalErrorBound.lean) | For qᵢ = gᵢ+2 and D ≥ 1, `sum_bound` takes ∑1/qᵢ ≤ U to ∑P/(Dqᵢ) ≤ PU/D. Given 0 ≤ a ≤ A and b ≤ B/Q with Q ≥ 1 and 2AB ≤ Q, `half` yields ab ≤ 1/2. |
+| [`AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicErrorBudget`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicErrorBudget.lean) | For m ≥ 1 and labels gᵢ < 2^(mV) occurring at most d ≤ C times, `error_budget` bounds the product of (1+1/qᵢ²)^r times the sum of KU/(2^V qᵢ) by 1/2, where qᵢ = gᵢ+2, V = 10 + 32·2^(dr)KC²m² and U = 4CmV. |
+| [`AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicEulerChain`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicEulerChain.lean) | At a model point `localFactor.step` supplies an Euler step with determinant error KU/(2^V qᵢ). Under the cutoff, multiplicity and local approximation hypotheses, `harmonic_euler_chain` gives (∏Fᵢ) abs(det S₀) ≥ 1/2 when abs(det Sⱼ) ≥ 1 at the final index. The qᵢ may be composite. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -17897,6 +17904,44 @@ the exact `(1 − u/(qv))^N`. The error multiplier `aᵢ` must
 cover the quadratic bound in either case. Given the local
 approximations and bounds, `|det Sⱼ| ≥ 1` at the final index
 and `(∏aᵢ)∑eᵢ ≤ 1/2` imply `(∏cᵢ)|det S₀| ≥ 1/2`.
+
+#### Harmonic bounds for errors along a matrix chain
+
+Let `gᵢ < 2^k` with each label repeated at most `d` times.
+The [harmonic estimate](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicMultiplicity.lean) gives `∑Fᵢ ≤ d(k+1)` whenever
+`Fᵢ ≤ 1/(gᵢ+1)`, in any order.
+
+[Group fractions with a common exponent](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteProducts/FactorOperations/RationalFractionProduct.lean) by
+multiplying all numerators and all positive denominators
+separately before taking powers.
+
+[Sum a bound with a common scale](Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/RationalIdentities/RationalFractionSumBound.lean). From
+`Fᵢ ≤ (P/D) Gᵢ`, `D ≥ 1` and `∑Gᵢ ≤ U` one gets
+`∑Fᵢ ≤ PU/D`.
+
+For `qᵢ = gᵢ+2`, [bound the product](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/QuadraticRationalProduct.lean) of the
+rational error multipliers `(1+1/qᵢ²)^r` by `2^(dr)`
+using the multiplicity bound `d`.
+
+If `∑1/qᵢ ≤ U` and `D ≥ 1`, the [sum of errors](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/ReciprocalErrorBound.lean)
+`∑P/(Dqᵢ)` is at most `PU/D`. Any multiplier in `[0,A]`
+therefore keeps the total at most `1/2` when `2APU ≤ D`.
+
+For [an explicit half-error bound](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicErrorBudget.lean), take
+`A = 2^(dr)`, `V = 10 + 32AKC²m²` and `U = 4CmV`.
+If `m ≥ 1` and the labels `gᵢ < 2^(mV)` have multiplicity
+at most `d ≤ C`, then `∑1/qᵢ ≤ d(mV+1) ≤ U` for `qᵢ = gᵢ+2`.
+Thus the product of the quadratic factors times the sum of
+`KU/(2^V qᵢ)` is at most `AKU²/2^V ≤ 1/2`.
+
+Apply this estimate to [a chain of Euler factors](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/Elementary/HarmonicEulerChain.lean)
+on `r` by `r` matrices with entry bound `B`. Take
+`K = sensitivity(r,B)`.
+Each local approximation must have entrywise error at most
+`U/(2^V qᵢ)`. Choose the quadratic multiplier `Fᵢ` or the
+exact multiplier when all indices are fixed. Under the
+label bounds above, `|det Sⱼ| ≥ 1` at the final index gives
+`(∏Fᵢ)|det S₀| ≥ 1/2`. The `qᵢ` may be composite.
 
 #### A prime product for the selected progression
 
