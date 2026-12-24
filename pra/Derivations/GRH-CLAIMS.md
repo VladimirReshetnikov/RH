@@ -4940,6 +4940,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalClassNormProgram`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassNormProgram.lean) | The binary term `normReader` computes the target class index of one kernel at modulus k^n. Given class presentations, `RelativeNorm.canonical` identifies that kernel as a norm image of a source ideal in the specified active class. Theorem `NormImage.address` compares the computed index to any image of any ideal in the class. |
 | [`Analysis/LinearAlgebra/Local/RationalClassNormAction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassNormAction.lean) | With source class presentations, `RelativeNorm.active` and `RelativeNorm.principal` preserve active addresses and the principal class. Theorem `RelativeNorm.action` computes the norm address of a product by applying the kernel determined by its first factor to the norm address of its second. |
 | [`Analysis/LinearAlgebra/Local/RationalClassNormCongruence`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassNormCongruence.lean) | Theorem `RelativeNorm.congruence` proves tag congruence of the class norm reader from source presentations alone. Given target presentations as well, `RelativeNorm.multiplicative` identifies the norm address of a product with the product of the two norm addresses. |
+| [`Analysis/LinearAlgebra/Local/RationalCoprimeKernelDegree`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCoprimeKernelDegree.lean) | For XY = mG with positive m, `coprime_kernel_pair` forms a kernel pair from GP + mQ = e. If the absolute norm of G is coprime to m, `coprime_kernel_degree` computes the degree for Y on any full ideal as the gcd of m^d and the norm of X. |
+| [`Analysis/LinearAlgebra/Local/RationalNormImageIndex`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNormImageIndex.lean) | Theorems `presentation_degree` and `order_kernel_weight` express a presentation kernel index as a gcd. When the source dimension equals n times the target dimension, `RelativeNorm.image_index` proves that the kernels for Y modulo m and ν(Y) modulo m^n have the same index in their orders. |
+| [`Analysis/LinearAlgebra/Local/RationalNormImageMembers`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNormImageMembers.lean) | For a full ideal A presented at m with me in A, `RelativeNorm.presentation_image` constructs its image as a kernel on the target order. Theorems `NormImage.member` and `NormImage.columns` show that any full target ideal containing the norms of members of A contains every image member and every image basis column. |
+| [`Analysis/LinearAlgebra/Local/RationalNormImageLabel`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNormImageLabel.lean) | Theorem `class_of_inclusion` identifies the classes of nested full ideals of equal index. Given the dimension relation and a presentation of B at m with me in B, `RelativeNorm.label` identifies its computed norm address with the class of a full target ideal containing all element norms from B and having the same index as B. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -24704,6 +24708,42 @@ equality, so source presentations suffice for
 tag congruence. With target presentations too,
 the kernel action gives the product of the
 two target classes.
+
+#### Identifying norm images by index and inclusion
+
+[Compute a kernel degree from a coprime norm](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCoprimeKernelDegree.lean).
+An integral splitting GP + mQ = e pairs
+the kernels for Y and X when XY = mG.
+Their degrees multiply to m^d. If G has
+norm coprime to m, the gcd of m^d and
+the norm of X gives the degree for Y
+on every full ideal.
+
+[Compare the source and target kernel indices](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNormImageIndex.lean).
+The relative norm preserves the absolute
+norm of the first presentation column X.
+For source dimension d and target dimension f,
+d = nf gives m^d = (m^n)^f. The two gcd
+formulas therefore give the same index.
+
+[Determine image inclusion by testing element norms](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNormImageMembers.lean).
+The source kernel represents the product
+of the presented ideal with the order.
+The target kernel is therefore an image
+of the presented ideal itself. Take the
+unit as both test multipliers to lift
+membership from the norms of individual
+elements to the full image lattice.
+
+[Recognize the norm address by containment and index](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNormImageLabel.lean).
+The target kernel lies in any full ideal J
+containing the norms of members of B. If
+J and B have equal indices, the dimension
+equation gives equality of the target lattices.
+The norm address of the class of B therefore
+equals the class index of J. The presentation
+modulus m may differ from the modulus k used
+by the class reader.
 
 #### A prime product for the selected progression
 
