@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **100 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Finite differences, finite sums, finite products, and periodic-grid derivative certificates.
+This directory contains **101 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Finite differences, finite sums, finite products, and periodic-grid derivative certificates.
 
 [Read the nonpositivity bit of a signed sum](FiniteDifferences/SignedSelectorAdd.lean)
 as one of the two input bits, including the case of a zero sum.
@@ -206,3 +206,5 @@ Equality at the upper bound forces the block to be constant by `plateau`.
 
 - [`MODULES.md`](MODULES.md) — module-by-module descriptions extracted from the library index.
 - [`Analysis/README.md`](../README.md) — full topic and proof-family map across `Analysis/`.
+
+[Bridge 1D affine-sum progression sign bounds to surface coset discrepancies](FiniteDifferences/FiberProgressionCosetBounds.lean), converting `absd a b ≤ e` and `CloseExtrema.close e a b` (`close_of_absd_le`, `absd_le_of_close`), summing `M` pointwise `e`-close pairs (`sum_close_uniform`), lifting `AffineDifference.sum_progressions` to `close d` (`sum_progressions_close`), and summing `M ≤ K * surface v d` transverse fibers to obtain `close ((K * d) * surface v d)` (`fiber_coset_surface_close`).
