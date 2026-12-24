@@ -4548,6 +4548,11 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalKernelPreimageColumns`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelPreimageColumns.lean) | For a homothety UB = rA with integral nonzero U and positive r, `kernel_preimage_columns` puts each generator of the scaled target kernel in the image of the source kernel. |
 | [`Analysis/LinearAlgebra/Local/RationalKernelHomothety`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelHomothety.lean) | Theorem `kernel_homothety` restricts a homothety to multiplication kernels with the same integral multiplier and denominator. Theorem `kernel_equivalent` transfers the successful homothety test to the kernels. |
 | [`Analysis/LinearAlgebra/Local/RationalKernelDegree`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelDegree.lean) | Theorem `kernel_degree` shows that homothetic full ideals give the same relative kernel index. By `kernel_class`, the kernel class and relative index depend only on the input class for a fixed multiplier and modulus. |
+| [`Analysis/LinearAlgebra/Local/RationalPairedKernel`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPairedKernel.lean) | When ST = mR for integral S, T and R with positive m, `paired_contains` puts mA in the successive kernels for S then T. For each member X, `paired_quotient` constructs W in A with RX = mW. |
+| [`Analysis/LinearAlgebra/Local/RationalIdealBezout`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealBezout.lean) | Given the integral identity mH + TI + SJ + RL = e, `ideal_bezout` deduces membership of X in a full ideal from membership of mX, TX, SX and RX. |
+| [`Analysis/LinearAlgebra/Local/RationalIdealDilation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealDilation.lean) | By `dilation_full` and `dilation_class`, positive natural dilation preserves full ideals and their class addresses. Theorem `class_of_columns` identifies class addresses from mutual lattice inclusions. |
+| [`Analysis/LinearAlgebra/Local/RationalPairedKernelTest`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPairedKernelTest.lean) | Under ST = mR, positive m and the four-term Bézout identity, `paired_test` identifies membership in the successive kernels for S then T with membership in mA. |
+| [`Analysis/LinearAlgebra/Local/RationalPairedKernelClass`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPairedKernelClass.lean) | For a full ideal A and positive m, `paired_class` recovers the class address of A after taking the kernels for S then T, assuming ST = mR and the four-term Bézout identity. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -21492,6 +21497,45 @@ that equivalent full ideals give the same relative
 kernel index. The kernel class and this index
 therefore depend only on the input class for
 each fixed multiplier and modulus.
+
+#### Successive kernels at a common modulus
+
+[Compare two successive kernels with a dilation](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPairedKernel.lean).
+Assume `ST = mR` for integral elements and
+positive `m`. For `X` in the ideal `A`, the
+column `mX` belongs to the kernel for `S` and
+its quotient `TX` under the second test does too.
+Conversely, a member of the successive kernels
+gives `TX = mY` and `SY = mW`. Cancellation
+then gives `RX = mW` with `W` in `A`.
+
+[Combine four tests using Bézout coefficients](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealBezout.lean).
+The condition `bezoutFour` gives integral
+coefficients with `mH + TI + SJ + RL = e`.
+If `mX`, `TX`, `SX` and `RX` all belong to a
+full ideal, multiplying them by the coefficients
+and adding shows that `X` belongs to it as well.
+
+[Preserve the class under dilation](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealDilation.lean).
+The algebra unit witnesses that a positive
+natural multiple of a full ideal is again a
+full ideal with the same class address. Mutual
+inclusion of two full ideals also implies equality
+of their class addresses.
+
+[Identify the successive kernels with the dilation](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPairedKernelTest.lean).
+The successive tests put `mX`, `TX`, `SX` and
+`RX` in `mA`. The Bézout identity then puts
+`X` in `mA`. Conversely, every member of `mA`
+is a multiple of a member of `A` by `m`, so it
+passes the successive tests by `ST = mR`.
+
+[Recover the original class](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPairedKernelClass.lean).
+Apply the membership equivalence to each
+generator on either side. The successive kernels
+and `mA` contain each other, so their class
+addresses agree. By dilation invariance this
+is the original class address of `A`.
 
 #### A prime product for the selected progression
 
