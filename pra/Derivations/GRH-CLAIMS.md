@@ -4262,6 +4262,12 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/FiniteOperations/FiniteDifferences/FamilyVariation`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/FamilyVariation.lean) | For a table of C tests over N steps, `column_variation` sums the changes of one test. If each column has variation bound K, `sum_over_tests` bounds all changes by KC using finite Fubini. The tests may supply separate witnesses. |
 | [`Analysis/FiniteOperations/FiniteDifferences/BooleanVariation`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/BooleanVariation.lean) | Suppose an output bit stays fixed whenever all C tests stay fixed over one step. Theorem `decision_change` bounds its change by the sum of the test changes. Given variation bound K for each test, `boundedIndicator.of_tests` gives KC for the output. |
 | [`Analysis/FiniteOperations/FiniteDifferences/ConjunctionVariation`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/ConjunctionVariation.lean) | Theorem `conjunction_at` evaluates the conjunction as the product of the C test bits at a position. If each test has variation bound K on the same line, `boundedIndicator.prod` gives the bound KC for their conjunction, including the empty product. |
+| [`Analysis/FiniteOperations/FiniteSums/SumDistance`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/SumDistance.lean) | Theorem `sum_pull` specializes the parameter of a finite sum. For two programs with independent parameters at a model point, `sum_distance` gives an absolute difference at most NK between their sums if each of the N pairs differs by at most K. |
+| [`Analysis/FiniteOperations/FiniteSums/CoordinateLines`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/CoordinateLines.lean) | For fixed a and l, `line_at` reads position (a+j)D+l along a line of stride D. Theorem `slab_sum` regroups L consecutive blocks of D entries as D lines of length L by finite Fubini, including empty ranges. |
+| [`Analysis/FiniteOperations/FiniteSums/CoordinateBlocks`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/CoordinateBlocks.lean) | If corresponding length-L line sums differ by at most K, `slab_distance` bounds the gap for D lines by DK. Over H slabs, `block_distance` gives HDK for the whole array of size H×L×D. |
+| [`Analysis/FiniteOperations/FiniteSums/CoordinateSizes`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/CoordinateSizes.lean) | For axis i < d, put H = L^(d−i−1) and D = L^i. Theorem `sizes` gives L^d = (HL)D, and `surface` gives L^(d−1) = HD for the number of coordinate lines. |
+| [`Analysis/FiniteOperations/FiniteSums/CoordinateComparison`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/CoordinateComparison.lean) | On each line parallel to axis i < d, assume the two samples read the same indicator at qj+r and qj+s with r,s ≤ q and variation at most K through qL. Then `comparable.distance` gives a gap K on that line and `axis_distance` gives L^(d−1)K for the entire box. |
+| [`Analysis/FiniteOperations/FiniteSums/CoordinateSweep`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/CoordinateSweep.lean) | Suppose successive stages i and i+1 of a program on L^d positions meet the line comparison hypotheses for axis i with a common bound K. By bounded induction, `sweep` puts the initial and final sums within d·L^(pred d)·K. For d = 0 the two stages coincide. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -19239,6 +19245,40 @@ For [the conjunction of all C tests](Lean/IPRADerivations/Analysis/FiniteOperati
 bits at each position. The product cannot change while all
 inputs stay fixed, so the variation bound is `KC`. An empty
 conjunction is constant one and costs zero.
+
+#### From coordinate lines to a box
+
+For two natural sums of length `N`, [bound the absolute difference](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/SumDistance.lean)
+by `NK` when each pair of terms differs by at most `K`.
+The two programs can use different parameters.
+
+To [regroup a rectangular slab into lines](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/CoordinateLines.lean), read address
+`(a+j)D+l` for `j < L` and `l < D`. Finite Fubini lets
+`j` vary in the inner sum, producing `D` lines of length
+`L`.
+
+A bound `K` on each pair of line sums gives `DK`
+for one slab. Over `H` slabs the [full comparison](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/CoordinateBlocks.lean)
+costs at most `HDK`. Summing along each line first
+keeps the length `L` out of this multiplier.
+
+For an axis `i < d`, [split the box size around i](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/CoordinateSizes.lean)
+using `H = L^(d−i−1)` and `D = L^i`. The full size
+is `L^d = (HL)D` and the number of lines is
+`HD = L^(d−1)`.
+
+On each line, suppose both programs sample a common indicator
+at `qj+r` and `qj+s`, with `r,s ≤ q` and variation at most
+`K` through `qL`. The indicator and spacing may vary by line.
+[Comparing all lines parallel to one axis](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/CoordinateComparison.lean) gives a gap
+of at most `L^(d−1)K` for the box.
+
+Finally, [change one coordinate at each stage](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/CoordinateSweep.lean).
+For every `i < d`, compare stages `i` and `i+1` along
+axis `i`. Adding these bounds gives at most
+`d·L^(pred d)·K` between the initial and final sums. An
+application must supply the stage program and justify the
+line comparisons.
 
 #### A prime product for the selected progression
 
