@@ -5344,6 +5344,12 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalGaussianDefectCoordinates`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGaussianDefectCoordinates.lean) | Theorems `represents_re_defect` and `represents_im_defect` give exact rows representing the two signed error coordinates as functions of Y for fixed X. |
 | [`Analysis/LinearAlgebra/Local/RationalGaussianDefectSymmetry`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGaussianDefectSymmetry.lean) | Theorem `value_congr` identifies signed row values on equal integral columns. In a commutative algebra with integral basis, `re_symmetric` and `im_symmetric` show that each error coordinate is unchanged by exchanging X and Y. |
 | [`Analysis/LinearAlgebra/Local/RationalGaussianBasisError`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGaussianBasisError.lean) | For integral rows and a commutative algebra with integral basis, theorem `basis_error` extends an ℓ¹ multiplication error bound H on standard pairs to a bound of 4 d² H times the product of the input heights on twice the ℓ¹ error. |
+| [`Analysis/LinearAlgebra/Local/RationalGaussianBasisBound`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGaussianBasisBound.lean) | For two integral rows, theorem `basis_bound` extends an ℓ¹ bound L on the Gaussian images of the standard columns to a bound of 2 L d times the height of any integral input. |
+| [`Analysis/LinearAlgebra/Local/RationalGaussianRowTest`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGaussianRowTest.lean) | The structure `GaussianRowTest` checks integral rows, basis images and errors on basis pairs. Theorems `GaussianRowTest.upper` and `GaussianRowTest.product` extend these tests to units with coefficients 2 L and 4 Δ for the sample norm and twice the product error respectively. |
+| [`Analysis/LinearAlgebra/Local/RationalPlaceRows`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlaceRows.lean) | The structure `PlaceRows` gives real and imaginary row programs indexed by a rectangle. Theorem `PlaceRows.read_at` evaluates their common reader. The predicates `tests` and `detects` record the basis tests and a lower bound at some place for each unit. |
+| [`Analysis/LinearAlgebra/Local/RationalRowComparison`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRowComparison.lean) | With positive scales and 2 L ≤ U, theorem `PlaceRows.comparison` derives `PlaceComparison` for Gaussian row evaluations with error coefficient 4 Δ from the basis tests and a lower evaluation bound for every unit. |
+| [`Analysis/LinearAlgebra/Local/RationalRowPrecision`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRowPrecision.lean) | The term `rowPrecision` chooses the precision for a basis error at most Q B. Theorem `PlaceRows.at_precision` proves both `PlaceComparison` and `PlaceBudget` from the row tests, detection of unit size and the numerical bounds. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderRowIndex`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderRowIndex.lean) | For a cyclic inclusion with separation, S I = I and a nonempty seed family, theorem `CyclicInclusion.index_of_rows` gives norm index at least n from the numerical bounds, row tests, lower evaluation estimates and seed peaks at one precision. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -28198,6 +28204,52 @@ the ℓ¹ error on standard pairs, twice
 the error on X and Y is at most
 4 d² H times their two heights
 multiplied together.
+
+#### Place estimates from pairs of integral rows
+
+[Bound each Gaussian sample using basis images](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGaussianBasisBound.lean).
+The ℓ¹ bound L on each basis image
+bounds each signed coordinate. Apply
+the row estimate to both coordinates
+and add the two resulting bounds.
+
+[Apply the basis tests to all units](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGaussianRowTest.lean).
+The size of a unit dominates the
+dimension times its column height.
+Use that comparison once in the sample
+bound and twice in the product bound
+to absorb the dimension factors.
+
+[Read two rows at each place](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPlaceRows.lean).
+Choose the real and imaginary rows
+by the same two indices and evaluate
+both on the input column. The basis
+tests apply everywhere. The separate
+lower bound requires one place for
+each unit.
+
+[Assemble the comparison from the row tests](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRowComparison.lean).
+Choose U at least twice the basis
+image bound. Four times the error
+bound on basis pairs covers both
+product estimates. The lower bound
+at one place for each unit completes
+the comparison.
+
+[Set a common precision for the row family](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRowPrecision.lean).
+An error of at most Q B on each
+basis pair gives the coefficient
+4 Q B on units. Use 4 B in the
+precision formula so the same choice
+covers the comparison and all the
+numerical estimates.
+
+[Obtain the cyclic index bound from integral rows](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderRowIndex.lean).
+Use the row tests and the lower
+comparison on units at the specified
+precision. With the peak conditions
+on the seed family this gives the
+lower bound n for the norm index.
 
 #### A prime product for the selected progression
 

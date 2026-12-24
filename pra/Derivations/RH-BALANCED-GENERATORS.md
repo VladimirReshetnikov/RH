@@ -1942,6 +1942,34 @@ evaluation of $W$ must reach $1/K$. The
 clear all denominators. Neither the exponent bound nor the descent
 threshold depends on $H$ or $D_0$.
 
+## Checking the error on pairs of basis vectors
+
+Let $g$ consist of two integral rows evaluated on the coefficient
+column, one for each Gaussian coordinate. It suffices to bound
+$\|g(e_j)\|_1$ by $L_0$ and to test
+
+$$
+ \|Q g(e_j e_k)-g(e_j)g(e_k)\|_1\le QB_0
+$$
+
+on all pairs of standard basis columns. For fixed $z$, the two
+coordinates of $Q g(zy)-g(z)g(y)$ are
+[linear forms in $y$](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGaussianDefectCoordinates.lean).
+Bounding a row at $y$ costs at most $d\,\mathrm{ht}(y)$ times its
+maximum on basis columns. By commutativity we can
+[apply the same estimate again](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSymmetricRowBound.lean)
+to $z$. Keeping the difference inside the linear form preserves the
+cancellation between the two terms.
+
+Since $d\,\mathrm{ht}(z)\le h(z)$ on units, the
+[basis tests](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGaussianRowTest.lean)
+give $s(z)\le 2L_0h(z)$ and $\eta=4QB_0$. The two factors of two
+come from summing the two coordinate bounds and paying for the
+reverse product inequality.
+[CyclicInclusion.index_of_rows](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderRowIndex.lean)
+uses $D_0=4B_0$ and $2L_0\le U$. The lower comparison still needs
+a proof that some row pair detects the height of each unit.
+
 ## Lean work remaining
 
 1. Construct the specific extension tables and their cyclic actions.
