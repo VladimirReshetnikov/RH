@@ -4802,6 +4802,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalLatticeColumnPrefix`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLatticeColumnPrefix.lean) | Theorem `columnsIn_zero` proves membership for the empty prefix of columns. Theorem `columnsIn_succ` splits the condition on j+1 columns into the condition on the first j and membership of column j. |
 | [`Analysis/LinearAlgebra/Local/RationalStabilizerFull`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStabilizerFull.lean) | For a full ideal A and positive C, `stage_full` proves that the basis at every stage j ≤ d is integral and has positive absolute determinant. |
 | [`Analysis/LinearAlgebra/Local/RationalStabilizerMembership`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStabilizerMembership.lean) | For a full ideal A and positive C, `stage_membership` says an integral X belongs to stage j ≤ d exactly when it sends the first j columns of A into CA. Theorem `stabilizer_membership` identifies the final lattice with the integral multipliers satisfying XA ⊆ CA. |
+| [`Analysis/LinearAlgebra/Local/RationalStabilizerScore`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStabilizerScore.lean) | The program `stabilizerIndex` searches the bounded list from the class of the order. Theorems `stabilizerActive_at` and `stabilizerScore_at` read the class bit and the absolute determinant of the stabilizer basis at the common denominator. |
+| [`Analysis/LinearAlgebra/Local/RationalStabilizerMinimum`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStabilizerMinimum.lean) | Under `orderData`, `stabilizer_minimum` proves the chosen class address is active. Theorem `stabilizer_minimal` bounds the index of its stabilizer by that of every active representative at the common denominator. |
+| [`Analysis/LinearAlgebra/Local/RationalLatticeMinimalIndex`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLatticeMinimalIndex.lean) | Given full integral lattices B ⊆ A of positive dimension with the index of B at most that of A, `minimal_index_mem` proves that every integral member of A belongs to B. |
+| [`Analysis/LinearAlgebra/Local/RationalStabilizerRigidity`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStabilizerRigidity.lean) | If the stabilizer of an active representative contains the minimizing lattice G at the common denominator C, `stabilizer_rigid` puts every integral multiplier there back in G. For positive m, `stabilizer_lift` factors any multiplier at Cm as mY with integral Y in G. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -23539,6 +23543,33 @@ checks the next generator. Induction shows
 that passing the first j tests is equivalent
 to membership at stage j. At j = d this is
 exactly the condition XA ⊆ CA.
+
+#### Choosing a stabilizer of least index
+
+[Score the active representatives](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStabilizerScore.lean).
+Compute each stabilizer at the same denominator
+and use the absolute determinant of its basis
+as its lattice index. The class of the order
+supplies a starting address for the search.
+
+[Certify the minimizing address](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStabilizerMinimum.lean).
+The starting class is active. Bounded
+minimization therefore returns an active
+address whose stabilizer index is no
+greater than any other active score.
+
+[Recover the reverse lattice inclusion](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLatticeMinimalIndex.lean).
+If B lies in A, the index of A divides the
+positive index of B. An upper bound in the
+opposite direction forces equal indices,
+so every member of A also belongs to B.
+
+[Exclude a strict enlargement of the minimizer](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStabilizerRigidity.lean).
+Suppose an active stabilizer contains the
+chosen one. Minimality of the index forces
+the reverse inclusion. A multiplier there
+at denominator Cm descends to m times a
+member of the chosen lattice.
 
 #### A prime product for the selected progression
 

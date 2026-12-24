@@ -932,25 +932,58 @@ contribute to output zero.
 
 ## Which primes need a local check?
 
-Write \(O\) for the given order and \(B\) for its class bound.
+Write $O$ for the given order and $B$ for its class bound.
 The [stabilizer test](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStabilizerDegree.lean)
-says \(TA\subseteq pA\) exactly when the multiplication kernel on
-\(A\) has index one. This index is unchanged when we replace \(A\)
+says $TA\subseteq pA$ exactly when the multiplication kernel on
+$A$ has index one. This index is unchanged when we replace $A$
 by its [bounded representative](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStabilizerClass.lean)
-\(A'\). Let \(c=[O:A']\). Since \(c e\in A'\), the test gives
-\(cT=pY\) with \(Y\in A'\). For a prime \(p>B\) we have
-\(1\le c\le B<p\), so [coprime cancellation](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCoprimeScale.lean)
-gives \(T\in pO\).
+$A'$. Let $c=[O:A']$. Since $c e\in A'$, the test gives
+$cT=pY$ with $Y\in A'$. For a prime $p>B$ we have
+$1\le c\le B<p$, so [coprime cancellation](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCoprimeScale.lean)
+gives $T\in pO$.
 
 Thus [ClassTable.maximal_below](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassMaximalAt.lean)
-requires local maximality only for primes through \(B\), independently
+requires local maximality only for primes through $B$, independently
 of the Euler cutoff. The order still matters. For example, in
-\(\mathbb Z[2i]\) the ideal with basis \(2,2i\) satisfies
-\((2i)A\subseteq 2A\) although \(2i\notin 2O\).
+$\mathbb Z[2i]$ the ideal with basis $2,2i$ satisfies
+$(2i)A\subseteq 2A$ although $2i\notin 2O$.
+
+## Choosing an ideal by its stabilizer
+
+Fix $C=B!$. Every active ideal representative $A$ contains
+$Ce$ by [class_denominator](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassDenominator.lean).
+For that representative compute a basis $G_A$ for
+$$
+  \{X\in O\mid XA\subseteq CA\}.
+$$
+Start with the identity matrix. For each column $a_j$ of $A$,
+write multiplication by $a_j$ in the basis of $A$. Call the
+resulting integral matrix $W_j$. The next step
+[restricts the current lattice](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCongruenceRestriction.lean)
+by $W_j X\in CO$. Bounded induction proves
+[full rank](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStabilizerFull.lean)
+and [exact membership](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStabilizerMembership.lean)
+after any number of steps through $d$.
+
+The lattice lies [between $CO$ and $A$](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStabilizerInside.lean).
+For $X,Y$ in it, $XY=CZ$ for some integral $Z$ because
+$Y\in A$. The [scaled product law](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStabilizerProduct.lean)
+puts $Z$ back in the lattice. This motivates using $G_A/C$
+as a basis for a larger order.
+
+[Minimize](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStabilizerMinimum.lean)
+$|\det G_A|$ over the active list. If another entry $A'$
+has a stabilizer containing this one, divisibility of the indices
+forces equality. More precisely, [stabilizer_lift](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStabilizerRigidity.lean)
+gives $T=mY$ with $Y$ in the minimizing lattice whenever
+$TA'\subseteq CmA'$ and $m\ge 1$. This is the divisibility
+statement needed after changing coordinates.
 
 ## Lean work remaining
 
-1. Obtain an order satisfying local maximality at the remaining primes.
+1. Construct the integral multiplication table in the basis $G_A/C$.
+   Transfer ideals back to the original order and use the divisibility
+   statement to prove local maximality of the new order.
 2. Construct the balanced label action for ordinary RH.
 3. Relate the selected factors in the upper and lower estimates
    to the required arithmetic products.
