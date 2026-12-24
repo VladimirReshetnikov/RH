@@ -4948,6 +4948,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalKernelPresentationIndex`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelPresentationIndex.lean) | For a paired kernel on the order of index w, `paired_presentation` produces membership of we in the kernel and an ideal presentation with both modulus and precision w. |
 | [`Analysis/LinearAlgebra/Local/RationalNormTags`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNormTags.lean) | The program `OrderProgram.normTags` pairs the residue tag with the relative class norm reader. For a tag modulus dividing the source presentation modulus, `RelativeNorm.product_congruence` proves congruence of class multiplication for the joint labels. Theorem `RelativeNorm.unit_tags` evaluates both components on the principal class. |
 | [`Analysis/LinearAlgebra/Local/RationalNormTagsKernel`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNormTagsKernel.lean) | Under the dimension relation, `RelativeNorm.kernel_tag` computes the norm tag of a paired kernel from a full target ideal of equal index containing the norms of all kernel members. With the degree coprime to the tag modulus, `RelativeNorm.kernel_zero` gives joint label zero if the degree has the tag of one and the target ideal is principal. |
+| [`Analysis/LinearAlgebra/Local/RationalClassInverse`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassInverse.lean) | Given presentations on the active classes, `ClassPresentations.inverse` finds an active class j for every active i such that the product of i and j is the principal class. |
+| [`Analysis/LinearAlgebra/Local/RationalClassOrbitMinimum`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassOrbitMinimum.lean) | The binary program `orbitReader` minimizes a·G(i) over active source class addresses i. Theorems `orbit_attained` and `orbit_le` give an active address attaining the result and a comparison with every active candidate, assuming only the source order data. |
+| [`Analysis/LinearAlgebra/Local/RationalClassHomomorphism`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassHomomorphism.lean) | At a generated model point, `ClassHom` requires a binary program to preserve active addresses, the principal class and multiplication. Theorem `RelativeNorm.classHom` supplies this structure for the norm reader with both sets of presentations. Theorem `ClassHom.translate` writes two successive translations as one. |
+| [`Analysis/LinearAlgebra/Local/RationalClassOrbitCongruence`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassOrbitCongruence.lean) | For a class homomorphism G, `ClassHom.orbit_step` proves that multiplying an active target class by G(i) for active i leaves the least coset address unchanged. Theorem `ClassHom.orbit_congruence` shows that multiplication by any active target class preserves equality of these addresses. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -24781,6 +24785,39 @@ The first tag is the residue tag of the
 kernel degree when that degree is coprime
 to the tag modulus. If both agree with the
 principal values, the joint label is zero.
+
+#### Least representatives for class orbits
+
+[Find an inverse using the complementary kernel](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassInverse.lean).
+The presentation of an active class gives
+a pair of kernel permutations. Apply the
+complementary permutation to the principal
+class. Multiplication by the original class
+then returns the principal class.
+
+[Search the active addresses for a least translate](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassOrbitMinimum.lean).
+The principal class supplies the first
+admissible address. For input a the search
+returns the least value of a·G(i) over
+active source classes i. The search needs
+no algebraic laws for G or for the target
+multiplication program.
+
+[Pass from class homomorphisms to translations](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassHomomorphism.lean).
+A class homomorphism G maps active addresses
+to active addresses and preserves the unit
+and multiplication. Translating a by G(i)
+and then by G(j) gives a translated by G(ij).
+The relative norm reader satisfies these
+laws given presentations on both orders.
+
+[Use the least address as a coset tag](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassOrbitCongruence.lean).
+Translation by G(i) cannot decrease the
+minimum. The inverse class of i supplies
+the reverse inequality. Thus replacing an
+active class by its least translate before
+multiplying by a fixed class leaves the
+resulting coset tag unchanged.
 
 #### A prime product for the selected progression
 
