@@ -4674,6 +4674,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalResidueCandidates`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalResidueCandidates.lean) | The candidate at i is ZU for the integral column U decoded from i. Theorem `residueFlag_iff` identifies admissibility with a nonzero residue modulo p. The programs `residueActive` and `residueScore` read this flag and the kernel index on the order. |
 | [`Analysis/LinearAlgebra/Local/RationalResidueTrial`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalResidueTrial.lean) | If T is nonzero modulo p and congruent to ZU there, `residue_trial` gives an active candidate at the residue key of U with score equal to the kernel degree of T on the order. |
 | [`Analysis/LinearAlgebra/Local/RationalResidueMinimum`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalResidueMinimum.lean) | For an integral Z nonzero modulo a positive p, `residue_minimum` proves that the chosen multiple is integral and nonzero modulo p. Theorem `residue_minimal` bounds its kernel index on the order by that of every nonzero residue multiple of Z. |
+| [`Analysis/LinearAlgebra/Local/RationalOrderKernelTest`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrderKernelTest.lean) | For a member X of a full ideal A and a positive modulus p, `kernel_scale_iff` identifies membership in the kernel of T with TX in pA. On the order, `kernel_reassociate` tests XY in the kernel of T by testing Y in the kernel of TX. |
+| [`Analysis/LinearAlgebra/Local/RationalPrimeKernel`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeKernel.lean) | Let R minimize the kernel index among nonzero multiples of Z modulo p. If X lies outside the kernel of R on the order, `minimum_degree_mul` bounds the degree of R by that of RX. Thus `minimum_kernel_prime` deduces membership of Y from membership of XY. |
+| [`Analysis/LinearAlgebra/Local/RationalPrimeKernelWitness`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeKernelWitness.lean) | At a generated model point and any positive modulus p, `prime_kernel_multiple` supplies an integral U for each nonzero residue Z such that ZU is nonzero modulo p and its kernel satisfies cancellation outside the kernel. Theorem `PrimeKernel.proper` excludes the unit from this kernel. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTablePrimeCover`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTablePrimeCover.lean) | For each prime up to the cutoff, it suffices to list a residue multiple of every multiplier with prime kernel. Theorem `PrimeCover.residues` recovers residue coverage, and `Valid.primeSieve` constructs the sieve table when the prefix keeps every eligible degree, has a label action and has nonzero left entries modulo their moduli. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -22490,6 +22494,37 @@ the unit gives an initial admissible address.
 The chosen multiple is nonzero modulo p and
 has kernel index on the order no greater than
 that of any other nonzero multiple modulo p.
+
+#### Prime kernels from the minimum degree
+
+[Test a product in the kernel on the order](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrderKernelTest.lean).
+Write K(T) for the kernel of multiplication
+by T modulo p on the order. An integral X
+lies in K(T) exactly when TX vanishes modulo
+p. Associativity gives `XY ∈ K(T)` exactly
+when `Y ∈ K(TX)`.
+
+[Prove the prime kernel property by minimality](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeKernel.lean).
+For the chosen R, if X lies outside K(R), then
+RX is another nonzero multiple. Minimality
+and the inclusion of K(R) in K(RX) force the
+indices to agree. Therefore `XY ∈ K(R)` gives
+`Y ∈ K(RX) = K(R)` in this case.
+
+[Find a multiple with a proper prime kernel](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeKernelWitness.lean).
+At a generated model point, every integral Z
+nonzero modulo p has an integral multiple ZU
+with the prime kernel property. The kernel
+excludes the unit and the cancellation law
+applies to arbitrary integral columns there.
+
+[Restrict the sieve coverage test to prime kernels](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTablePrimeCover.lean).
+For each prime p up to the cutoff and each T
+with prime kernel, require a listed left entry
+congruent to a multiple of T at modulus p.
+This implies full residue coverage. On the
+retained prefix, nonzero left residues give
+the required lower bound of two on degrees.
 
 #### A prime product for the selected progression
 

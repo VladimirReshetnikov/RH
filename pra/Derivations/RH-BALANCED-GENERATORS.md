@@ -677,11 +677,53 @@ Every such kernel is all of $A$ and has degree one. The general
 order hypotheses alone therefore cannot give coverage by paired
 kernels of degree at least two.
 
+## Reducing coverage to prime kernels
+
+The [prime-kernel sieve](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTablePrimeCover.lean)
+replaces the test on all full ideals and members by a test in the
+order $\mathcal O$. For each rational prime $p\le v$ put
+$P(T)=\{Y\in\mathcal O:TY\in p\mathcal O\}$.
+For every $T$ nonzero modulo $p$ with $P(T)$ prime, require a listed
+multiplier at $p$ congruent to $TW$ for some $W\in\mathcal O$.
+The retained multipliers must be nonzero at their moduli.
+The pairing, separation and label hypotheses still apply.
+
+The reduction has four steps.
+
+1. Write $X$ for an eligible member of $A$, and $B$ for the
+   coordinates of multiplication by $X$ in the basis of $A$.
+   The relative size is $s=|\det B|$. Choose a prime $p\mid s$.
+   A [modular null vector](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalModularNullVector.lean)
+   gives $Z\notin p\mathcal O$ with $BZ=pY$. Indeed left multiplication
+   by $B$ on square matrices modulo $p$ misses the identity. A collision
+   gives two matrices whose difference has a suitable column.
+   [Returning to the ambient basis](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCoordinateAnnihilator.lean)
+   gives $ZX=pAY\in pA$.
+2. Among the nonzero residues $ZU$ choose one, $R$, minimizing
+   $[\mathcal O:P(R)]$. The [bounded minimizer](Lean/IPRADerivations/Foundations/AdmissibleMinimum.lean)
+   assigns each rejected address a score strictly worse than that of
+   the unit trial. [Decoding residue keys](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalResidueTrial.lean)
+   ensures that the [minimum](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalResidueMinimum.lean)
+   compares with every integral multiple.
+3. The [kernel of $R$ is prime](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeKernelWitness.lean).
+   It excludes the unit. If $a\notin P(R)$ then $Ra$ is nonzero
+   modulo $p$. The inclusion $P(R)\subseteq P(Ra)$ and minimality
+   force equality of the indices, hence equality of the kernels.
+   Thus $ab\in P(R)$ implies $b\in P(R)$ in this case.
+   A listed multiple of $R$ now [annihilates $X$ modulo $pA$](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalAnnihilatorMultiple.lean).
+4. The [degree of a factor meeting $X$ divides $s$](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableDegreeCut.lean).
+   Any prefix retaining all degrees at most $v$ therefore suffices.
+   For a nonzero multiplier the degree on the order is at least two,
+   and pairing transfers it to the reference ideal. The
+   [sieve program](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableBoundedSieve.lean)
+   computes the degree minus two directly.
+
 ## Lean work remaining
 
-1. Obtain an order with the local properties needed for coverage.
-   Construct the prime multipliers, pairing and separation witnesses,
-   prove coverage and control the degrees and their multiplicities.
+1. Obtain an order with the required local properties. For each prime
+   kernel construct a pairing certificate. Choose one representative
+   per kernel while preserving the residue multiple condition. Prove
+   separation and control the degree multiplicities.
 2. Construct the label action for ordinary RH and prove the
    corresponding counts. Apply the
    [scaled lattice estimates](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SurfaceScaledLabelEstimate.lean)
