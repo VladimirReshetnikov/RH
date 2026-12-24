@@ -2001,6 +2001,36 @@ matrices and the basis. The reconstruction scale $S$ can be chosen
 independently of the evaluation denominator $Q$. The cyclic inclusion,
 separation and seed hypotheses remain.
 
+## Constructing a unit with small transformed coordinates
+
+Write $H_F(v)=\mathrm{ht}(Fv)$ for an integral $m$ by $d$ matrix
+$F$. Suppose that for each basis vector $e_j$ we have
+$F L(e_j)=T_j F$, with every entry of $T_j$ bounded by $C$ in
+absolute value. Here $L$ is the regular representation.
+[Commutativity](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBoundedAction.lean)
+identifies column $j$ of $F L(v)$ with $T_j Fv$, giving the
+[product bound](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalImageHeightProduct.lean)
+$H_F(vy)\le d m C H_F(v)\,\mathrm{ht}(y)$.
+
+Balance a nonzero integral $v$ by a unit $u$. Put $b=vu$,
+$w=u^{-1}$ and $N=|\det L(b)|$. The
+[cleared inverse](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedAdjugate.lean)
+$y$ satisfies $by=Ne$ and $\mathrm{ht}(y)\le JN\,\mathrm{ht}(e)$,
+where $J$ is the transition bound for balanced elements and $e$ is
+the identity. Since [the same factor occurs in $vy=Nw$](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalAssociateAdjugate.lean),
+we can cancel $N>0$ from the product bound. This gives
+
+$$
+ H_F(w)\le d m C J\,\mathrm{ht}(e)\, H_F(v).
+$$
+
+For square $F$ with $1\le|\det F|\le H^d$, take the
+[short preimage](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShortPreimage.lean)
+with $H_F(v)\le H$. The primitive recursive term
+[shortUnit](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShortUnit.lean)
+then gives a unit with $H_F(w)\le d^2 C J\,\mathrm{ht}(e)\,H$.
+No independent estimate of $N$ is needed.
+
 ## Lean work remaining
 
 1. Construct the specific extension tables and their cyclic actions.

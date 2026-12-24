@@ -5362,6 +5362,12 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalImageHeightProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalImageHeightProduct.lean) | The term `imageHeight` measures the height of F v. Under a bounded coordinate action, theorem `CoordinateAction.product` bounds the image height of v w by d m C times the image height of v and the coefficient height of w multiplied together. |
 | [`Analysis/LinearAlgebra/Local/RationalImageNorm`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalImageNorm.lean) | For square integral F with a bounded coordinate action, theorem `CoordinateAction.norm_bound` bounds the absolute determinant of F times the norm of v by `shortBound` times the dth power of the height of F v. |
 | [`Analysis/LinearAlgebra/Local/RationalShortElement`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShortElement.lean) | For positive d and nonsingular integral F, theorem `CoordinateAction.short_element` gives a nonzero integral competitor with norm at most `shortBound d C`. The bound depends only on the dimension and the bound on the transformed basis operators. |
+| [`Analysis/LinearAlgebra/Local/RationalBalancedAdjugate`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedAdjugate.lean) | For a balanced nonzero integral element b, theorem `balanced_adjugate` shows that the adjugate column is integral and its height is at most the transition bound times the norm of b times the height of the identity. |
+| [`Analysis/LinearAlgebra/Local/RationalAssociateAdjugate`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalAssociateAdjugate.lean) | For b = v u nonzero and integral and u w = 1, theorem `associate_adjugate` identifies the product of v and the adjugate column of b with the norm of b times w. |
+| [`Analysis/LinearAlgebra/Local/RationalImageHeightScale`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalImageHeightScale.lean) | For an integral coordinate matrix F and integral columns X = r Y, theorem `imageHeight_scale` gives height(F X) = r height(F Y). Theorem `imageHeight_cancel` removes a positive r from an image height bound. |
+| [`Analysis/LinearAlgebra/Local/RationalBalancedImage`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedImage.lean) | Given a balanced nonzero integral associate v u and inverse unit w, theorem `CoordinateAction.balanced_image` bounds the image height of w by `imageCost` times that of v, independently of the norm. |
+| [`Analysis/LinearAlgebra/Local/RationalImageUnit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalImageUnit.lean) | For a nonzero integral input, theorem `CoordinateAction.image_unit` proves that the computed `balancingUnit` is integral of norm one and bounds its transformed height by a fixed multiple of the input image height. |
+| [`Analysis/LinearAlgebra/Local/RationalShortUnit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShortUnit.lean) | For a square integral coordinate matrix F with absolute determinant in [1,H^d], theorem `CoordinateAction.short_unit` proves that `shortUnit` is a unit with image height at most `unitCost` times H. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -28355,6 +28361,50 @@ this estimate into the norm bound
 and cancel the positive determinant.
 The resulting bound depends only on
 d and C.
+
+#### Units with bounded image height
+
+[Bound the adjugate column of a balanced element](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedAdjugate.lean).
+Apply the adjugate of multiplication
+by b to the identity. The column
+represents the inverse multiplied by
+the norm of b. Balance gives a height
+bound linear in that norm.
+
+[Recover the inverse unit up to a norm factor](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalAssociateAdjugate.lean).
+Write b as v u with inverse unit w
+for u. Multiplying the adjugate
+identity by w gives the product of
+v and the adjugate column on one
+side and the norm of b times w
+on the other.
+
+[Cancel a common scale in the image height](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalImageHeightScale.lean).
+A natural scalar commutes with the
+coordinate map. The height of the
+integral image scales by that same
+factor, which can be cancelled from
+both sides of a bound when positive.
+
+[Bound the inverse unit in the chosen coordinates](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedImage.lean).
+The product of v with the adjusted
+adjugate of v u equals the norm
+times w. Cancelling that positive
+norm leaves a factor independent
+of the balanced associate.
+
+[Extract a unit from the balancing witnesses](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalImageUnit.lean).
+The inverse factor in the pair
+has norm one. Apply the balanced
+image estimate with the explicit
+bound for the chosen associate.
+
+[Construct a unit with small image](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalShortUnit.lean).
+Start with the short competitor for
+the square coordinate matrix. Its
+image height is at most H, so the
+balancing estimate gives the unit
+bound with the same dependence on H.
 
 #### A prime product for the selected progression
 
