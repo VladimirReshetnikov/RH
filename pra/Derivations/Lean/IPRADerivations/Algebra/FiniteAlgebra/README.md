@@ -452,3 +452,20 @@ reflected half-perimeter splitting, and mirror cross-submodularity
 (`unfold_distance_gap_vanishes`, `reflected_diagonal_half_perimeter_identity`,
 `example_triangle_mirror_increment`, `mirror_cross_submodularity_lower`,
 `mirror_integrand_strip_identity`).
+
+[`SensorExtractionAndDigitIncrement`](SensorExtractionAndDigitIncrement.lean)
+formalizes OpenAI ERH §§11–12 (`From prime excess to exact copies` and
+`Multiplicity and the contribution of one digit`, eqs. `r:catalystlower`, `t:birth`,
+`a:digitprecision`, `a:F`, Definition `a:full`) in 16 embedded-iPRA theorems with
+zero `GRH/` imports: Frobenius scaling, split-prime box injectivity, and catalyst
+lower bounds (`frobenius_scale_cross_identity`, `frobenius_scale_closeness_transfer`,
+`box_norm_injectivity_mod_prime`, `catalyst_pressure_lower_from_wire`), Bini
+shared-index interpolation and three-clause reads
+(`catalyst_three_clause_linear_identity`, `three_clause_read_min_lower`,
+`enlarged_box_contains_translate`, `bini_amortized_extraction_increment`), `H`/`J`
+birth increment errors and order-swap bounds
+(`independent_diagonal_zero_increment_error`, `stage_increment_interval_diff_le_err`,
+`two_stage_increment_errors_add`, `read_order_swap_increment_sandwich`), and digit
+carry balance, balanced `τ = R^{-1/2}` loss, and aperture profile bounds
+(`three_share_digit_sum_balance`, `balanced_precision_loss_sum`,
+`aperture_taper_profile_bounds`, `full_digit_initial_HJ_accumulation`).
