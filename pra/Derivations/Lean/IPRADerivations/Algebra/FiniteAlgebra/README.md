@@ -91,6 +91,25 @@ Theorem `preimage_spec` converts any
 in-range solution of aF(i) = b into the
 same guarantees for the computed index.
 
+[Move between rows and translated products](TranslationExtension.lean).
+Use `extension_row` to locate J(t)F(u)
+and `extension_cases` to decompose
+an arbitrary row in range.
+
+[Rearrange products of table entries](TranslationProductExchange.lean).
+Use `Group.left_comm` with three bounded
+entries and `Group.exchange` with four.
+
+[Use the laws for a power program](TranslationPowers.lean).
+Apply `Powers.add` to split a sum of
+indices and `Powers.in_kernel` to lift
+the kernel test from g to every power.
+
+[Reduce two indices below n](TranslationPowerReduction.lean).
+Use `NormCycle.reduce` to obtain a new
+index below n and a table element whose
+image accounts for the removed power.
+
 ## Rational bases and determinant readings
 
 [Encode the multiplication table of a rational basis](RationalBasisReading.lean).

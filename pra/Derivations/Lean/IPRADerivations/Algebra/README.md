@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **2,372 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
+This directory contains **2,376 Lean modules** deriving algebraic theorems in `Prf PRAAx`. Source packets for many of these results are in [`pra/docs/proofs/algebra/`](../../../../docs/proofs/algebra/README.md).
 
 ## Main themes
 
@@ -599,6 +599,20 @@ by comparing computed labels.
 [Compute a translation witness](FiniteAlgebra/TranslationPreimage.lean)
 by bounded search in the table.
 
+[Enumerate a bounded family of translates](FiniteAlgebra/TranslationExtension.lean)
+of the image of a table endomorphism.
+
+[Exchange the middle factors of two products](FiniteAlgebra/TranslationProductExchange.lean)
+in a commutative group table.
+
+[Add exponents in a finite group table](FiniteAlgebra/TranslationPowers.lean)
+and propagate kernel membership along
+a program of successive powers.
+
+[Reduce the product of two powers](FiniteAlgebra/TranslationPowerReduction.lean)
+modulo the image of an endomorphism
+when the nth power equals F(g).
+
 ## Catalog
 
-- [`MODULES.md`](MODULES.md) — 432-module catalog linking each Lean file to its source packet and proved theorems.
+- [`MODULES.md`](MODULES.md) — 436-module catalog linking each Lean file to its source packet and proved theorems.

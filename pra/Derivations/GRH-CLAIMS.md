@@ -5161,6 +5161,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalCorrectedPairReader`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCorrectedPairReader.lean) | The rule `correctedPair_at` evaluates the binary reader on a packed pair of units. It applies the correction to the lift of the translation preimage computed from their projected values. |
 | [`Analysis/LinearAlgebra/Local/RationalUnitNormDescent`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitNormDescent.lean) | Assuming `NormDescent` and a kernel norm lift, `UnitProjection.correct_pair` computes a link between fixed units whose projections differ by an H-translation. |
 | [`Analysis/LinearAlgebra/Local/RationalUnitQuotientLift`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalUnitQuotientLift.lean) | Theorem `UnitProjection.quotient` constructs a `UnitQuotient` from a periodic action, a finite unit projection, a kernel norm lift, a subgroup list and norm descent. |
+| [`Algebra/FiniteAlgebra/TranslationExtension`](Lean/IPRADerivations/Algebra/FiniteAlgebra/TranslationExtension.lean) | For a list J of n table elements and an endomorphism F on a table of size L, `extension_row` and `extension_cases` show that the nL rows of `extension` give exactly the values J(t)F(u), allowing repetitions. |
+| [`Algebra/FiniteAlgebra/TranslationProductExchange`](Lean/IPRADerivations/Algebra/FiniteAlgebra/TranslationProductExchange.lean) | In a commutative group table, `Group.left_comm` gives a(bc) = b(ac) and `Group.exchange` gives (ab)(cd) = (ac)(bd) for entries in range. |
+| [`Algebra/FiniteAlgebra/TranslationPowers`](Lean/IPRADerivations/Algebra/FiniteAlgebra/TranslationPowers.lean) | For a program J computing successive powers of g, `Powers.add` proves J(i+j) = J(i)J(j). If G(g) = e then `Powers.in_kernel` gives G(J(i)) = e for every index i. |
+| [`Algebra/FiniteAlgebra/TranslationPowerReduction`](Lean/IPRADerivations/Algebra/FiniteAlgebra/TranslationPowerReduction.lean) | For positive n with J(n) = F(g), `NormCycle.reduce` writes J(i)J(j) as J(r)F(u) for some r below n and u in the table whenever i,j are below n. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -26669,6 +26673,34 @@ corrected row for representatives. A unit
 relation between two such rows projects
 to the required finite translation because
 correction preserves their projections.
+
+#### Extending an image by powers
+
+[List translates of the image of F](Lean/IPRADerivations/Algebra/FiniteAlgebra/TranslationExtension.lean).
+For a table of size L, store J(t)F(u)
+at tL + u. Quotient and remainder
+recover the two indices from any row
+below nL.
+
+[Reorder factors in the group table](Lean/IPRADerivations/Algebra/FiniteAlgebra/TranslationProductExchange.lean).
+Associativity and commutativity exchange
+the middle factors of a product of two
+pairs. This groups the two shifts together
+and the two image values together.
+
+[Derive the power laws by bounded induction](Lean/IPRADerivations/Algebra/FiniteAlgebra/TranslationPowers.lean).
+The power program starts at the identity
+and multiplies by g at every step. Induction
+on the index gives addition of exponents
+and keeps every power in the kernel
+of G when G(g) = e.
+
+[Reduce a product of two powers](Lean/IPRADerivations/Algebra/FiniteAlgebra/TranslationPowerReduction.lean).
+If i + j is below n, keep the sum and
+take the identity as the image factor.
+Otherwise subtract n once and use
+J(n) = F(g). The remaining exponent
+is again below n.
 
 #### A prime product for the selected progression
 

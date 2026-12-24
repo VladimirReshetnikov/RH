@@ -102,6 +102,10 @@ Back to [finite algebras](README.md).
 | [`TranslationIndex`](TranslationIndex.lean) | Translation tables | For h cosets of H meeting the kernel of G and n separated shifts, `Shifts.packing` gives nh rows. If G(F(i)) = e, `Shifts.index_bound` bounds nh by the number of cosets of the image of G meeting the kernel of F. |
 | [`TranslationLabelEquality`](TranslationLabelEquality.lean) | Translation tables | For inputs in the identity fiber of F, `Subgroup.related_of_label` and `Subgroup.label_of_related` identify equality of the computed labels with membership in the same subgroup coset. |
 | [`TranslationPreimage`](TranslationPreimage.lean) | Translation tables | If aF(i) = b for some table index i, `preimage_spec` shows that the computed index j is in range and satisfies aF(j) = b, even when several indices work. |
+| [`TranslationExtension`](TranslationExtension.lean) | Translation tables | For a list J of n table elements and an endomorphism F on a table of size L, `extension_row` and `extension_cases` show that the nL rows of `extension` give exactly the values J(t)F(u), allowing repetitions. |
+| [`TranslationProductExchange`](TranslationProductExchange.lean) | Translation tables | In a commutative group table, `Group.left_comm` gives a(bc) = b(ac) and `Group.exchange` gives (ab)(cd) = (ac)(bd) for entries in range. |
+| [`TranslationPowers`](TranslationPowers.lean) | Translation tables | For a program J computing successive powers of g, `Powers.add` proves J(i+j) = J(i)J(j). If G(g) = e then `Powers.in_kernel` gives G(J(i)) = e for every index i. |
+| [`TranslationPowerReduction`](TranslationPowerReduction.lean) | Translation tables | For positive n with J(n) = F(g), `NormCycle.reduce` writes J(i)J(j) as J(r)F(u) for some r below n and u in the table whenever i,j are below n. |
 
 ## Cyclic rational algebras
 
