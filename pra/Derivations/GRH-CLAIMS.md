@@ -3821,6 +3821,101 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiOrderTelescope`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiOrderTelescope.lean) | For M ≥ 2, m ≥ 1 and a unit shift, `telescope` transfers divisibility by m from the increments at all j < c with neither endpoint divisible by M to the translated unit sum at c. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiJacobiOrderRows`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiJacobiOrderRows.lean) | Write J(r,j) for the sum over units u of x(u) times the no-carry indicator at ru mod M. For M ≥ 2 and unit t, `increment_difference` gives J(M−r,j)−J(r,j) with r = t mod M. |
 | [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiJacobiOrders`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiJacobiOrders.lean) | For M ≥ 2 and m ≥ 1, `translated_of_jacobi` deduces divisibility of the translated unit sum for every unit shift from divisibility of each required Jacobi order sum at reduced units. Theorem `units_of_jacobi` specializes to M = Nm and N ≥ 2. |
+| [`Combinatorics/BinomialMoments`](Lean/IPRADerivations/Combinatorics/BinomialMoments.lean) | For natural q,B,C,d, `expand` writes the sum of a^B(1+da)^C for a < q as a binomial combination of power sums of exponents B+j with j ≤ C. |
+| [`Combinatorics/BinomialNonvanishing`](Lean/IPRADerivations/Combinatorics/BinomialNonvanishing.lean) | For prime q and j ≤ C < q, `not_dvd_binom` gives q ∤ binom(C,j). Theorem `not_dvd_scaled_binom` keeps the coefficient nonzero after multiplication by d^(j+1) for q ∤ d. |
+| [`AnalyticNumberTheory/ModularArithmetic/FermatPowerSum`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/FermatPowerSum.lean) | For prime q, `fermat_power_sum` shows that the sum of a^(q−1) over a < q is congruent to q−1 modulo q. |
+| [`AnalyticNumberTheory/ModularArithmetic/PowerSumPermutation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/PowerSumPermutation.lean) | For any q ≥ 2, unit g modulo q and exponent k, `power_sum_twist` proves that multiplication by g^k preserves the complete power sum modulo q. |
+| [`AnalyticNumberTheory/ModularArithmetic/PrimePowerSums`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/PrimePowerSums.lean) | For prime q, `power_sum_zero` gives q ∣ S(k) whenever q−1 ∤ k. In the interval 1 ≤ k < 2(q−1), `power_sum_off` needs only k ≠ q−1. |
+| [`Foundations/SingleResidueSum`](Lean/IPRADerivations/Foundations/SingleResidueSum.lean) | For M ≥ 1 and c < N, `rem_sum_supported_at` reduces the sum of N terms modulo M to its term at c whenever M divides every other term. |
+| [`AnalyticNumberTheory/ModularArithmetic/BinomialMomentResidues`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/BinomialMomentResidues.lean) | For prime q, 1 ≤ B ≤ q−1 and C < q−1, `moment_below` and `moment_above` compute the binomial moment modulo q. Only exponent q−1 can contribute. |
+| [`AnalyticNumberTheory/ModularArithmetic/JacobiMomentTest`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiMomentTest.lean) | For prime q, 1 ≤ B ≤ q−1 and C < q−1, `jacobi_zero` and `jacobi_nonzero` show that the residue of the sum of a^B(1−a)^C over a < q vanishes exactly when B+C < q−1. |
+| [`AnalyticNumberTheory/ModularArithmetic/JacobiCarry`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiCarry.lean) | For prime q with q−1 = hM, h ≥ 1, M ≥ 2, a reduced unit A and M ∤ j, `jacobi_bit` identifies the vanishing indicator at exponents h(Aj mod M) and hA with the no-carry indicator. |
+| [`AnalyticNumberTheory/ModularArithmetic/JacobiKernel`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiKernel.lean) | For prime q, `affine` and `argument_unit` give an affine permutation in s for every 2 ≤ r < q. At j ≥ 1 the first two rows are constant modulo q, and the first two columns are powers of r. |
+| [`AnalyticNumberTheory/ModularArithmetic/JacobiFactor`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiFactor.lean) | For prime q and 2 ≤ s < q, `slope_unit` and `factor` give a unit w = s/(s−1) and the congruence K(wa,s) ≡ a^j(1−a)s w^j modulo q. |
+| [`Foundations/SumTwoEdges`](Lean/IPRADerivations/Foundations/SumTwoEdges.lean) | For q ≥ 2, `edges` separates the terms at zero and one. If every later term equals C, `middle_constant` gives a remaining contribution of (q−2)C. |
+| [`AnalyticNumberTheory/ModularArithmetic/JacobiWeightedKernel`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiWeightedKernel.lean) | For any natural weight f on the residues, `matrix_at` evaluates f on kernel entries, `powers_at` on pure powers and `factors_at` on the factored product. |
+| [`AnalyticNumberTheory/ModularArithmetic/JacobiRows`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiRows.lean) | For prime q, j ≥ 1 and f(0) = 0, `rows` evaluates the weighted kernel sum as q f(1) + (q−2)∑f. |
+| [`AnalyticNumberTheory/ModularArithmetic/JacobiColumns`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiColumns.lean) | For prime q and any exponent j, `columns` writes the total as the power sums with weights f at exponents j+1 and j plus the weighted sum of factored products. |
+| [`AnalyticNumberTheory/ModularArithmetic/JacobiProduct`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiProduct.lean) | For prime q, j ≥ 1 and f(0) = 0, `product_identity` equates the two totals. For each nonzero residue t, `product_count` gives q−2 combined hits from the two powers and the products, plus q extra hits if t = 1. |
+| [`AnalyticNumberTheory/ModularArithmetic/TeichmullerExponent`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/TeichmullerExponent.lean) | For q ≥ 2 and k ≥ 1, `lift_congr` lifts agreement modulo q to agreement modulo q^k by raising both values to q^(k−1)e. For prime q, `lift_residue` recovers the e-th power modulo q, even at zero. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiPrimeRows`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiPrimeRows.lean) | For prime q with q−1 = hM, h ≥ 1, M ≥ 2, a unit shift t and M ∤ j, `prime_eq_low` identifies the sum of the Jacobi vanishing indicators against arbitrary signed weights on units with the no-carry sum. |
+| [`AnalyticNumberTheory/ModularArithmetic/ResidueSumPermutation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/ResidueSumPermutation.lean) | For positive q and M, `rem_sum_eq_of_unit` compares two length-q sums modulo M when their entries agree modulo M after multiplication of the indices by a unit modulo q. |
+| [`AnalyticNumberTheory/ModularArithmetic/PrimePowerFixedPoint`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/PrimePowerFixedPoint.lean) | For prime q and a ≥ 1 with a ≢ 1 modulo q, `fixed_multiple` deduces q^k ∣ S from aS ≡ S modulo q^k. |
+| [`AnalyticNumberTheory/ModularArithmetic/JacobiLevel`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiLevel.lean) | For q−1 = hM with h ≥ 1 and A a unit modulo M, `exponent_off` excludes q−1 ∣ jhA when M ∤ j. If 0 < A < M, `successor_off` excludes M ∣ (j+1) when the step has no carry. |
+| [`AnalyticNumberTheory/ModularArithmetic/LiftedPowerSums`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/LiftedPowerSums.lean) | For prime q, k ≥ 1 and q−1 ∤ e, `lifted_sum_zero` proves q^k ∣ ∑ a^(q^(k−1)e) over 0 ≤ a < q by reindexing with a primitive residue. |
+| [`AnalyticNumberTheory/ModularArithmetic/JacobiPowerWeights`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiPowerWeights.lean) | For prime q and k ≥ 1, `power_total_zero` shows that q^k divides the weighted count of j-th powers when q−1 ∤ je and the weight exponent is q^(k−1)e. Theorem `power_identity` uses power weights in the Jacobi product identity. |
+| [`AnalyticNumberTheory/ModularArithmetic/JacobiProductLift`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiProductLift.lean) | For q ≥ 2 and k ≥ 1, `lifted_product` separates the weighted product total modulo q^k into a binomial moment and a sum of companion powers. |
+| [`AnalyticNumberTheory/ModularArithmetic/JacobiMomentLift`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiMomentLift.lean) | For prime q with q−1 = hM, h ≥ 1, A a unit modulo M and M ∤ j, `moment_residue` gives the residue of the lifted moment for e = hA as the Jacobi residue at exponents h(Aj mod M) and hA. |
+| [`AnalyticNumberTheory/ModularArithmetic/JacobiProductCongruence`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiProductCongruence.lean) | For prime q and j,e,k ≥ 1, `product_congruence` gives V W ≡ q modulo q^k if q−1 divides none of e, je and (j+1)e. Theorem `product_at_level` reduces these tests to M ∤ j and M ∤ (j+1) when e = hA at level M. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Factorization/SingleFactorValuation`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Factorization/SingleFactorValuation.lean) | For q,k ≥ 2, `no_square_of_product` excludes q² ∣ x from xy ≡ q modulo q^k. For q ≥ 2, `single_factor` deduces positivity and v_q(x) = [q ∣ x] from q² ∤ x, even for composite q. |
+| [`AnalyticNumberTheory/ModularArithmetic/JacobiValuation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiValuation.lean) | For prime q with q−1 = hM, h ≥ 1, M ≥ 2, a reduced unit A, M ∤ j and k ≥ 2, `valuation` proves the lifted Jacobi value positive with valuation equal to the no-carry indicator. The index j+1 may be a multiple of M. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiPrimeValuation`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiPrimeValuation.lean) | For prime q with q−1 = hM, h ≥ 1, M ≥ 2, M ∤ j and units t,u modulo M, `prime_valuation_at` identifies the prime row at u with the q-adic valuation of the positive lifted Jacobi value for A = tu mod M at any precision k ≥ 2. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiPrimeTest`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiPrimeTest.lean) | For N ≥ 6, e ≥ 1 and primes p,q with q−1 = hNp^k, h ≥ 1, `prime_annihilation` gives p^k ∣ annihilator(N,e)·u under twist compatibility, the scaling at one, oddness at minus one and the weighted prime row tests. |
+| [`AnalyticNumberTheory/ModularArithmetic/ScalarCocycle`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/ScalarCocycle.lean) | For positive m, `conjugate` compares two factorizations of the same product. In `sah` congruence of the values on gh and hg gives (a−1)y ≡ (b−1)x modulo m. |
+| [`AnalyticNumberTheory/ModularArithmetic/CocycleTransport`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/CocycleTransport.lean) | For m ≥ 1 and u a unit modulo m, `twist_of_steps` uses two cocycle steps at a common product, with actions (v/u)^e and one, to give u^e y ≡ v^e x modulo m. |
+| [`DiophantineNumberTheory/Divisibility/SignedCyclicImage`](Lean/IPRADerivations/DiophantineNumberTheory/Divisibility/SignedCyclicImage.lean) | For m ≥ 1 and d ∣ A, `cyclic_image` deduces Az ≡ 0 modulo m from dz ≡ r(ds) and As ≡ 0. Theorem `zero_image` handles dz ≡ 0 directly. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiAnnihilatorScale`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiAnnihilatorScale.lean) | For all N,p,e, `image_scale_dvd` proves that the scale 2·(multiplier(N,p)^e − 1), with truncated subtraction, divides annihilator(N,e). |
+| [`AnalyticNumberTheory/ModularArithmetic/CocycleFibres`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/CocycleFibres.lean) | For m ≥ 1, `compatible` proves twist compatibility from conjugation equations only at pairs of units modulo Nm having the same residue modulo N. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiCyclicImage`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiCyclicImage.lean) | Under the commutator step and oddness, `term_of_zero_image` proves m ∣ term(N,e)·u for a vanishing scaled image. Theorem `term_of_generator` proves the prime-power bound using one scaled generator, its conjugation equations, endpoint values and prime row tests. |
+| [`Foundations/BoundedClassLabels`](Lean/IPRADerivations/Foundations/BoundedClassLabels.lean) | For at most M classes with labels preserved by passage to representatives and a specified example for every label below M, `class_of_label` shows every label is strictly below M and relates each element to the example with that label. |
+| [`AnalyticNumberTheory/ModularArithmetic/PrimePowerKernel`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/PrimePowerKernel.lean) | For prime p, `scale_to_last` reaches any multiple of p^k from any nonzero residue modulo p^(k+1) by scaling. If a label distinguishes such a multiple from zero and assigns every multiple of x the label of zero, `trivial_kernel` yields p^(k+1) ∣ x. |
+| [`Foundations/BoundedLabelPairs`](Lean/IPRADerivations/Foundations/BoundedLabelPairs.lean) | Given at most M distinct pairs and an example over each second coordinate below M, `pair_determined` bounds every second coordinate strictly by M and recovers the first coordinate from that example. Duplicate pairs are allowed. |
+| [`AnalyticNumberTheory/ModularArithmetic/AuxiliaryGeometricFactor`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/AuxiliaryGeometricFactor.lean) | For p ≥ 1 and r ≥ 2 dividing 1+x+⋯+x^(p−1), `geometric_factor_avoids` gives r ∤ x and `geometric_factor_period` gives x^p ≡ 1 modulo r. If r ∤ p then `geometric_factor_nontrivial` excludes x ≡ 1 modulo r. |
+| [`AnalyticNumberTheory/ModularArithmetic/AuxiliaryPrimePower`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/AuxiliaryPrimePower.lean) | For prime p and a,D ≥ 1, `auxiliary_prime` selects a prime r with r ∤ D and r ≡ 1 modulo p^a. Theorem `geometric_prime_order` gives the exact order p^a of pD modulo each prime divisor used in the construction. |
+| [`AnalyticNumberTheory/ModularArithmetic/JacobiPowerHits`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiPowerHits.lean) | For prime q and g a unit modulo q, `power_hits` preserves the count of j-th powers at t < q when the target is multiplied by g^j modulo q. This includes t = 0 and j = 0. |
+| [`AnalyticNumberTheory/ModularArithmetic/JacobiProductDifference`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiProductDifference.lean) | For prime q, j ≥ 1 and units g,t with t < q, `product_difference` gives the same mixed difference for the Jacobi product coefficients and q times the point mass at one under multiplication by g^j and g^(j+1). |
+| [`AnalyticNumberTheory/ModularArithmetic/AuxiliaryPrimePair`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/AuxiliaryPrimePair.lean) | For prime p and a,E ≥ 1, `auxiliary_prime_pair` gives two distinct primes congruent to one modulo p^a, neither dividing E. |
+| [`Foundations/BoundedPairPrefix`](Lean/IPRADerivations/Foundations/BoundedPairPrefix.lean) | For at most M distinct pairs, `pair_determined_of_prefix` uses the first M rows with second coordinates 0 through M−1 to recover every first coordinate. Theorem `appended_pair` reads the extra row against an independent value table. |
+| [`AnalyticNumberTheory/ModularArithmetic/ModularPairSelection`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/ModularPairSelection.lean) | For M ≥ 2, gcd(a,M) = 1 and M ∣ b, `selected_value` finds a solution d of ad+b ≡ c modulo M and uses its bounded pair table to prove y = V(c mod M). Theorem `selected_prime_power_value` uses p ∤ a for M = p^k with p prime and k ≥ 1. |
+| [`AnalyticNumberTheory/ModularArithmetic/AdditiveKernel`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/AdditiveKernel.lean) | Closure of the zero fibre under translation by x puts every multiple of x in it by `zero_multiples_of_step`. For prime p, `trivial_additive_kernel` proves that an additive kernel modulo p^(k+1) missing a multiple of p^k contains only the zero residue. |
+| [`AnalyticNumberTheory/ModularArithmetic/SignedLabelKernel`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/SignedLabelKernel.lean) | For prime p, `signed_multiple` deduces p^(k+1) ∣ |z| from equal labels of the two parts of z, translation invariance of label equality at distance |z|, and a multiple of p^k distinguished from zero. |
+| [`Foundations/SumLabelFold`](Lean/IPRADerivations/Foundations/SumLabelFold.lean) | Theorem `map_sum` evaluates the label of a finite sum by folding the separately supplied labels of the summands, starting at the label of zero. The operation must implement addition on the label image only. |
+| [`Foundations/PeriodicSumLabel`](Lean/IPRADerivations/Foundations/PeriodicSumLabel.lean) | When an additive label takes the same value at m and zero, `map_multiple` gives the zero label at each multiple of m and `map_rem` preserves the label on reduction modulo m. |
+| [`AnalyticNumberTheory/ModularArithmetic/PeriodicTranslation`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/PeriodicTranslation.lean) | For an additive label of positive period m, `cancel_offset` deduces L(x) = L(0) from L(a+x) = L(a) by translating by (m−1)a. Theorem `periodic_translation` gives the resulting equivalence on residues. |
+| [`AnalyticNumberTheory/ModularArithmetic/SignedLabelSums`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/SignedLabelSums.lean) | For prime p and an additive label of period p^(k+1) distinguishing some multiple of p^k from zero, `signed_sum_multiple` derives divisibility by p^(k+1) from equal folds of the labels of the two natural parts of the summands. |
+| [`Foundations/LabelDifferenceSum`](Lean/IPRADerivations/Foundations/LabelDifferenceSum.lean) | For an additive label V, `map_difference_sum` sums pointwise equalities V(a_i) = V(b_i+r_i) to obtain V(∑a_i) = V(∑b_i+∑r_i) for natural representatives r_i. |
+| [`AnalyticNumberTheory/ModularArithmetic/PeriodicSignedLabels`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/PeriodicSignedLabels.lean) | For an additive label V with V(m) = V(0), `periodic_signed_residue` turns the congruence a−b ≡ x modulo m into V(a) = V(b+x). Theorem `periodic_signed_zero` handles the zero residue. |
+| [`AnalyticNumberTheory/ModularArithmetic/SignedLabelProduct`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/SignedLabelProduct.lean) | Given natural representatives of signed differences in the label image, `product_label` proves equality of the two total labels when the representative labels fold to L(0). Theorem `multiple_of_product` gives prime-power divisibility with the period and detection hypotheses. |
+| [`AnalyticNumberTheory/ModularArithmetic/SelectedResidueLabels`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/SelectedResidueLabels.lean) | For an additive label of period m and binary weight b, `read_selected` represents bx by zero with label L(0) if b = 0, or by any natural r congruent to x modulo m with its label if b = 1. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiPrimeMask`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiPrimeMask.lean) | Theorem `mask_bit` shows the Jacobi mask is binary and `prime_term` writes each summand as its signed coefficient times the indicator of a unit with vanishing translated Jacobi residue. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiPrimeProducts`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiPrimeProducts.lean) | For prime p, `row_multiple` proves divisibility of one Jacobi row sum by p^(k+1) from an additive label of this period, a distinguished multiple of p^k, representatives consistent with the mask and a product equal to the label of zero. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiPrincipalTests`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiPrincipalTests.lean) | Theorem `prime_zeros` derives the weighted Jacobi tests modulo p^(k+1) from one calibrated label and a product certificate for each unit translate at every j below the cutoff with M ∤ j and M ∤ (j+1). |
+| [`AnalyticNumberTheory/ModularArithmetic/PeriodicPairWitness`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/PeriodicPairWitness.lean) | For an additive label V of period m, `periodic_pair_value` reads V(c) from a bounded table with extra row (y,c mod m). Theorem `periodic_pair_detect` transfers y ≠ V(0) to c, and `matching_label` handles tables selected by a linear congruence modulo a positive power of a prime. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiSelectedFactors`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiSelectedFactors.lean) | Theorems `chosen_factor` and `omitted_factor` read the fixed entry on the Jacobi support and the default elsewhere. The fixed products use zero for an omitted representative and V(0) for its label. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiFixedEntries`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiFixedEntries.lean) | If C(u) represents the signed coefficient modulo m and V(C(u)) = G(u) on the units modulo M, `fixed_entries` gives the required representatives and factors for every Jacobi row because the mask selects only units. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiPrincipalProducts`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiPrincipalProducts.lean) | Theorem `family_of_products` combines a fixed comparison on units with products of selected labels G(u) equal to V(0) to supply all admissible translated certificates. The product condition is independent of the signed coefficients and their representatives. |
+| [`AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiMatchingTables`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiMatchingTables.lean) | For prime p and m = p^(k+1), `tests_of_tables` proves the translated Jacobi tests given an additive label of period m, a table distinguishing a multiple of p^k from zero, congruent representatives and matching tables on units with fixed s,t satisfying p ∤ s and m ∣ t, and the principal product identities. |
+| [`Analysis/LinearAlgebra/Local/RationalKernelPrecision`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelPrecision.lean) | For prime p, `recover_digits` recovers d digits of X given d+c digits of AX, where c clears the denominators of a left inverse. For square A, `singular_of_kernel` gives det A = 0 if AX vanishes at the computed precision and X fails divisibility by p. |
+| [`Analysis/LinearAlgebra/Local/RationalFieldKernel`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFieldKernel.lean) | For a matrix A in the regular representation of a rational field and prime p, `zero_of_kernel` proves A = 0 if AU vanishes at the precision computed from A while U is not divisible by p. |
+| [`AnalyticNumberTheory/ModularArithmetic/TeichmullerWeights`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/TeichmullerWeights.lean) | For prime q, k ≥ 1, q−1 = hM and q ∤ g, `root_period` gives W^M ≡ 1 modulo q^k for the h-th power W of the Teichmüller lift of g. Theorem `root_power` evaluates W^(vb) at t ≡ g^b modulo q, and `lift_zero` treats multiples of q at positive exponent. |
+| [`Analysis/LinearAlgebra/Local/RationalPrecisionCongruence`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrecisionCongruence.lean) | For prime p, modAt requires valuation at least k only for the difference of two rational matrices. Theorems `addAt`, `leftAt` and `rightAt` preserve this congruence under addition and multiplication on either side by a p-integral matrix. |
+| [`Analysis/LinearAlgebra/Matrices/RationalWeightedOrbit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalWeightedOrbit.lean) | Form U₀ = 0 and Uᵢ₊₁ = TUᵢ + W^(i+1)X. Theorem `weighted_geometric` gives TUᵢ + W^(i+1)X = W(Uᵢ + T^iX), and `weighted_orbit_integer` preserves integer entries for integer T,X. |
+| [`Analysis/LinearAlgebra/Local/RationalNaturalCongruence`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNaturalCongruence.lean) | For prime p and p-integral X, `natAt` gives aX ≡ bX modulo p^k when the natural coefficients agree modulo p^k. Given A+D = B+C and C ≡ D, `balanceAt` gives A ≡ B at the same precision. |
+| [`Analysis/LinearAlgebra/Local/RationalWeightedOrbitEigenvector`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalWeightedOrbitEigenvector.lean) | For prime p and p-integral X, `weighted_eigen` gives TUᵢ ≡ WUᵢ modulo p^k if T^iX = X and W^i ≡ 1 modulo p^k. Nonvanishing requires a separate check. |
+| [`Analysis/LinearAlgebra/Local/RationalEigenCongruence`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalEigenCongruence.lean) | For a common block U, `acts_add` and `acts_scale` combine congruences AU ≡ aU modulo p^k. Theorem `acts_mul` evaluates a product when the left matrix is p-integral, and `acts_power` handles powers of a p-integral matrix. |
+| [`Analysis/LinearAlgebra/Local/RationalWeightedOrbitDetection`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalWeightedOrbitDetection.lean) | For p-integral T,X and LT ≡ WL modulo p^e, `weighted_read` gives LUᵢ ≡ iW^i LX at that precision. With p-integral L and e = 1, `weighted_live` detects a block nonzero modulo p when LX is nonzero modulo p and p ∤ iW^i. |
+| [`Analysis/LinearAlgebra/Local/RationalFieldEigenvalue`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFieldEigenvalue.lean) | For A in a represented field and natural a, `scalar_of_acts` proves A = aI if AU ≡ aU at the precision computed from A−aI and U fails divisibility by p. The block may depend on the chosen precision. |
+| [`AnalyticNumberTheory/ModularArithmetic/TeichmullerWeightIndex`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/TeichmullerWeightIndex.lean) | For prime q and positive h,v,k, `weight` computes t^(q^(k−1)hv) modulo q^k from the primitive index of t and a lifted root. The mask forces zero when q divides t. |
+| [`Analysis/LinearAlgebra/Local/RationalEigenSum`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalEigenSum.lean) | Theorem `acts_matSum` adds scalar actions on a common block modulo a fixed prime power. Theorems `regular_matSum` and `integral_matSum` preserve membership in the regular algebra and local integrality under finite sums. |
+| [`Analysis/LinearAlgebra/Local/RationalIntegerOrbit`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntegerOrbit.lean) | Theorems `integer_power` and `integer_matSum` preserve integer entries in powers and finite sums of rational matrices by checking local integrality at the relevant primes. |
+| [`AnalyticNumberTheory/ModularArithmetic/TeichmullerMatrixWeight`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/TeichmullerMatrixWeight.lean) | For prime q and h,v,k ≥ 1, `matrix_acts` evaluates the masked power of T on q-integral U when T is q-integral and acts by the lifted root modulo q^k. The matrix weight inherits integer entries and membership in the regular algebra from T. |
+| [`AnalyticNumberTheory/ModularArithmetic/TeichmullerPowerSum`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/TeichmullerPowerSum.lean) | Theorems `powersOf_at` and `terms_at` read the same argument list for a natural power sum and a matrix character sum. The matrix sum is independent of the chosen lifting precision. |
+| [`AnalyticNumberTheory/ModularArithmetic/TeichmullerMatrixSum`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/TeichmullerMatrixSum.lean) | For prime q and h,v,k ≥ 1, `sum_acts` evaluates the matrix sum on a q-integral block U where a q-integral T acts by the lifted root. The scalar is the power sum of exponent q^(k−1)hv modulo q^k. Integer entries and membership in the regular algebra pass to the sum. |
+| [`AnalyticNumberTheory/ModularArithmetic/TeichmullerOrbit`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/TeichmullerOrbit.lean) | For q prime, q−1 = hM and M ≥ 1, assume T and L are q-integral, T^M = I and LT ≡ g^h L modulo q for the primitive seed g with L nonzero modulo q. Theorem `test_spec` constructs for each k ≥ 1 a q-integral U nonzero modulo q on which T acts by the lifted root modulo q^k. |
+| [`AnalyticNumberTheory/ModularArithmetic/JacobiMatrixArguments`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiMatrixArguments.lean) | For exponent N, `arguments_power` identifies the Jacobi power sum with the moment of exponents jN and N over all q residues. Theorem `companions_power` reads the companion sum starting at index two. |
+| [`AnalyticNumberTheory/ModularArithmetic/JacobiMatrixProduct`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiMatrixProduct.lean) | Let q be prime, q−1 = hM with h ≥ 1, M ≥ 2, v a unit modulo M and neither j nor j+1 divisible by M. For integer T and q-integral U on which T acts by the lifted root modulo q^k with k ≥ 1, `product_acts` gives JCU ≡ qU modulo q^k. The two matrices J and C have integer entries. |
+| [`AnalyticNumberTheory/ModularArithmetic/JacobiFieldProduct`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiFieldProduct.lean) | For T in the regular representation of a rational field with integer entries and T^M = I, `field_product` proves JC = qI. It assumes prime q, q−1 = hM, h ≥ 1, M ≥ 2, gcd(v,M) = 1, M ∤ j and M ∤ (j+1), and a q-integral left eigenrow for the primitive seed raised to h, nonzero modulo q. |
+| [`Analysis/LinearAlgebra/Local/RationalLeftEigenCongruence`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLeftEigenCongruence.lean) | For a common row block L, `actsLeft_mul` combines LA ≡ aL and LB ≡ bL to give L(AB) ≡ abL modulo p^k when B is p-integral. Theorems `actsLeft_power` and `actsLeft_matSum` handle powers and finite sums. |
+| [`Analysis/LinearAlgebra/Local/RationalIntegerPrimeQuotient`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntegerPrimeQuotient.lean) | For prime p and an integer matrix A, `integer_quotient` gives integer entries for A/p^k when A is locally divisible by p^k at p. At every other prime the denominator is a unit. |
+| [`AnalyticNumberTheory/ModularArithmetic/JacobiTranslatedResidue`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiTranslatedResidue.lean) | For prime q, q−1 = hM, h ≥ 1, M ≥ 2, units u,v modulo M and M ∤ j, `translated_residue` reduces the lifted Jacobi value with exponent huv to the residue at vu mod M. Theorem `translated_bit` identifies its vanishing indicator. |
+| [`AnalyticNumberTheory/ModularArithmetic/JacobiMatrixResidues`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiMatrixResidues.lean) | Under the level and unit conditions, `matrix_residues` evaluates J and C modulo q on a q-integral left eigenrow of the q-integral T with eigenvalue g^(hu) for the primitive seed g. The scalar for J is the translated Jacobi residue. |
+| [`Analysis/LinearAlgebra/Local/RationalPrimeFactorSolution`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeFactorSolution.lean) | For prime p and rectangular factors with JC = pI, `prime_solution` solves JX = B by X = CB/p. For integer C and B, `solution_integer` makes this solution integral if CB vanishes modulo p. |
+| [`Analysis/LinearAlgebra/Local/RationalPrimeFactorRows`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeFactorRows.lean) | Given JC = pI, p-integral L,C,B and scalar actions of J and C on L modulo p, `row_quotient` gives LCB ≡ 0 if LB vanishes whenever the scalar for J vanishes. |
+| [`Analysis/LinearAlgebra/Local/RationalRowSeparation`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRowSeparation.lean) | For a p-integral R satisfying RH ≡ I modulo the prime p, `separate_rows` recovers divisibility of A by p^e from divisibility of each row of HA by p^e. A left inverse modulo p works for every precision. |
+| [`AnalyticNumberTheory/ModularArithmetic/JacobiSplitRows`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiSplitRows.lean) | For an integer cyclic action T with T^M = I in a represented field, `product_of_rows` proves JC = qI when the split row at one is nonzero modulo q, subject to the level and unit assumptions and M dividing neither j nor j+1. |
+| [`AnalyticNumberTheory/ModularArithmetic/JacobiImageRows`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiImageRows.lean) | At a unit index with Jacobi bit one, `image_row` gives LB ≡ 0 modulo q for B = JX with q-integral X. Conversely, under JC = qI with q-integral C,B, `quotient_row` derives LCB ≡ 0 from the individual split row test. |
+| [`AnalyticNumberTheory/ModularArithmetic/JacobiImageCriterion`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiImageCriterion.lean) | Theorem `image_test` gives all selected row tests for a q-integral solution. Given JC = qI, integer C,B and split rows H with a q-integral left inverse modulo q, `image_solve` constructs the integer solution CB/q from those tests. |
+| [`AnalyticNumberTheory/ModularArithmetic/JacobiSplitSolution`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiSplitSolution.lean) | Under the level and unit conditions, also assume M ∤ (j+1), T is an integer multiplication matrix in a rational field, T^M = I, the split row at one is nonzero modulo q and H has a q-integral left inverse modulo q. For integer B, `split_solution` proves J(CB/q) = B and that CB/q is integral exactly when the selected rows kill B modulo q. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -16534,6 +16629,429 @@ and each `j < c` with `M ∤ j` and `M ∤ (j+1)`. This yields
 divisibility for every unit shift, including the bounded tests
 at `M = Nm` when `N ≥ 2`. Divisibility of the individual Jacobi
 order sums remains an input.
+
+#### A prime-field test for a Jacobi order row
+
+Put `S(k) = ∑_{a<q} a^k` and `F(d) = ∑_{a<q} a^B(1+da)^C`.
+[Binomial expansion](Lean/IPRADerivations/Combinatorics/BinomialMoments.lean) gives
+`F(d) = ∑_{j≤C} binom(C,j) d^j S(B+j)`.
+
+For prime `q` and `j ≤ C < q`, [the coefficient](Lean/IPRADerivations/Combinatorics/BinomialNonvanishing.lean)
+`binom(C,j)` stays nonzero modulo `q`, also after multiplication
+by `d^(j+1)` for `q ∤ d`.
+
+At exponent `q−1`, the [power sum](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/FermatPowerSum.lean) satisfies
+`S(q−1) ≡ q−1 mod q` for prime `q`.
+
+For any `q ≥ 2` and unit `g` modulo `q`, [permuting the residues](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/PowerSumPermutation.lean)
+gives `g^k S(k) ≡ S(k) mod q`.
+
+For prime `q`, taking `g` primitive [forces `q ∣ S(k)`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/PrimePowerSums.lean)
+unless `q−1 ∣ k`.
+
+If a positive modulus divides every summand away from one
+index, [that term determines the residue](Lean/IPRADerivations/Foundations/SingleResidueSum.lean) of the sum.
+
+Now take `1 ≤ B ≤ q−1` and `0 ≤ C < q−1` for prime `q`.
+Then `F(d) ≡ 0 mod q` if `B+C < q−1`. Otherwise [only `j = q−1−B`
+can contribute](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/BinomialMomentResidues.lean), giving `F(d) ≡ d^j(q−1) binom(C,j) mod q`.
+
+Taking `d = q−1` represents `1−a` by `1+(q−1)a` modulo `q`.
+The [Jacobi residue](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiMomentTest.lean) therefore vanishes exactly when `B+C < q−1`.
+
+Write `q−1 = hM` with `h ≥ 1`, `M ≥ 2` and take a unit
+`A < M`. If `M ∤ j`, put `B = h(Aj mod M)` and `C = hA`.
+The [vanishing indicator](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiCarry.lean) is exactly `b(A,j)`, the indicator
+of addition without a carry. This computes the residue test.
+Divisibility of the weighted Jacobi order sums remains to be shown.
+
+#### A weighted Jacobi product identity
+
+For prime `q` and `j ≥ 1` consider the [kernel](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiKernel.lean)
+`K(r,s) = r^j(r+s−rs) mod q` for `r,s < q`.
+Each row with `2 ≤ r < q` permutes the residues, since
+its slope `r^j(1−r)` is a unit.
+
+For `2 ≤ s < q`, put `wₛ = s/(s−1)` in the prime field.
+The [change of variable](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiFactor.lean) `r = wₛa` gives
+`K(r,s) ≡ a^j(1−a)s wₛ^j mod q`.
+
+[Separate indices zero and one](Lean/IPRADerivations/Foundations/SumTwoEdges.lean) in each sum of length
+`q ≥ 2`. A constant tail of value `C` contributes `(q−2)C`.
+
+[Weight each residue](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiWeightedKernel.lean) by a natural value `f`. Write
+`P(k) = ∑_{r<q} f(r^k mod q)` and let `D` sum the weights of
+the factored products over `a < q` and `2 ≤ s < q`.
+
+If `f(0) = 0`, [summing by rows](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiRows.lean) gives
+`q f(1) + (q−2)∑f`. The rows at zero and one have
+weights `0` and `q f(1)` respectively.
+
+[Summing by columns](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiColumns.lean) gives `P(j+1) + P(j) + D`.
+
+Thus [the two totals agree](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiProduct.lean) for every such `f`.
+For the indicator of any `1 ≤ t < q`, the two power counts
+and the product count add to `q−2`, with `q` extra hits at `t = 1`.
+
+At precision `k ≥ 1`, [raising to the exponent `q^(k−1)e`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/TeichmullerExponent.lean)
+carries congruence modulo `q` to congruence modulo `q^k`.
+For prime `q` the resulting value still reduces to the original
+`e`-th power modulo `q`.
+
+For `q−1 = hM`, `h ≥ 1`, `M ≥ 2`, `M ∤ j` and a unit `t` modulo
+`M`, the [sum of prime-field vanishing indicators](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiPrimeRows.lean) against any
+signed weights on units equals the no-carry sum `J(t,j)`.
+This equality leaves divisibility of the weighted sum open.
+
+#### The exact valuation of the lifted Jacobi sum
+
+[Reindex a sum](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/ResidueSumPermutation.lean) over residues modulo `q` by a unit, comparing
+the summands modulo a second positive modulus such as `q^k`.
+
+For prime `q` and `a ≥ 1` with `a ≢ 1 mod q`, the
+[fixed point relation](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/PrimePowerFixedPoint.lean) `aS ≡ S mod q^k` forces `q^k ∣ S`.
+
+Write `q−1 = hM`, with `h ≥ 1`, `M ≥ 2` and `A` a unit modulo `M`.
+Then [`q−1 ∤ jhA` whenever `M ∤ j`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiLevel.lean). In particular `q−1 ∤ hA`.
+
+Let `k ≥ 1` and `E = q^(k−1)e`. If `q−1 ∤ e`, the [sum of E-th
+powers](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/LiftedPowerSums.lean) over the `q` residues vanishes modulo `q^k` by applying
+the fixed point relation with the E-th power of a primitive residue.
+
+With weight `f(a) = a^E` in the Jacobi product identity,
+[the power count `P(j)`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiPowerWeights.lean) vanishes modulo `q^k` if `q−1 ∤ je`.
+
+Write `V` for the sum of `a^(jE)(1+(q−1)a)^E` over `a < q`.
+Then the [weighted product total](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiProductLift.lean) is congruent to `V W`
+modulo `q^k`, where `W` sums the E-th powers of the companion
+values over `2 ≤ s < q`.
+
+If `e = hA` and `M ∤ j`, the [residue of `V` modulo `q`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiMomentLift.lean)
+is the Jacobi residue with exponents `h(Aj mod M)` and `hA`.
+
+For `j,e ≥ 1`, if none of `e`, `je` and `(j+1)e` is divisible
+by `q−1`, [the product satisfies `V W ≡ q mod q^k`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiProductCongruence.lean).
+For `e = hA` it suffices that `M ∤ j` and `M ∤ (j+1)`.
+
+For `q,k ≥ 2` such a product congruence [excludes a square
+factor `q²`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Factorization/SingleFactorValuation.lean) in either factor. A natural number not divisible
+by `q²` is positive and has valuation one or zero according
+as `q` divides it or not.
+
+Finally take `e = hA` with `A < M`, `M ∤ j` and `k ≥ 2`.
+The lifted Jacobi value `V` is positive and [`v_q(V) = b(A,j)`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiValuation.lean).
+A step without a carry excludes `M ∣ (j+1)`, so the product
+congruence applies. With a carry the residue already shows
+`q ∤ V`. This includes the case `M ∣ (j+1)`.
+
+Taking `A = tu mod M` for units `t,u` identifies each [prime
+row entry](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiPrimeValuation.lean) with the valuation of that positive lift.
+
+#### From Jacobi tests at one prime to annihilation
+
+Take `N ≥ 6`, `e ≥ 1`, `M = Np^k` and primes `p,q` with
+`q−1 = hM`, `h ≥ 1`. The [prime row criterion](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiPrimeTest.lean) asks for
+divisibility by `p^k` at every unit translate for `j` below the
+chosen multiplier when neither `j` nor `j+1` is divisible by `M`.
+With twist compatibility, the prescribed scale at one and oddness
+at minus one, it gives `p^k ∣ annihilator(N,e)·u`.
+
+A [scalar cocycle step](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/ScalarCocycle.lean) records `z(gh) ≡ z(g)+a(g)z(h)`
+modulo a positive integer. Equality of the values on `gh` and `hg`
+modulo that integer gives Sah’s identity.
+
+Comparing steps with actions `(v/u)^e` and one at a common
+product gives [`u^e y ≡ v^e x mod m`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/CocycleTransport.lean) for `m ≥ 1` and `u`
+a unit modulo `m`.
+
+If `d ∣ A` and `dz ≡ r(ds) mod m`, multiplication by the
+quotient [transfers annihilation](Lean/IPRADerivations/DiophantineNumberTheory/Divisibility/SignedCyclicImage.lean) by `A` from `s` to `z`.
+This works even when `d` is a nonunit.
+
+For `c = multiplier(N,p)`, take `d = 2(c^e−1)`. This
+[image scale](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiAnnihilatorScale.lean) divides `A = annihilator(N,e)`.
+
+The [conjugation equations](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/CocycleFibres.lean) need only hold on pairs of
+units modulo `Nm` in the same fibre modulo `N` to supply twist
+compatibility.
+
+With the commutator step and oddness, [one scaled generator](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiCyclicImage.lean)
+suffices for `p^k ∣ term(N,e)·u`. A zero scaled image needs no
+auxiliary prime. Otherwise the split prime, the generation relation,
+the conjugation and endpoint data and the weighted tests are inputs.
+
+#### Finite labels and cyclic kernels
+
+With at most `M` classes and labels preserved by the representative
+map, [examples for every label below `M`](Lean/IPRADerivations/Foundations/BoundedClassLabels.lean) exhaust the classes.
+Every label is then below `M`.
+
+Modulo `p^(k+1)` for prime `p`, a label that distinguishes one
+multiple of `p^k` from zero [detects a trivial kernel](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/PrimePowerKernel.lean) if
+the kernel is closed under multiplication by natural numbers.
+
+For a list of at most `M` distinct pairs, examples over each
+second coordinate below `M` [determine the first coordinate](Lean/IPRADerivations/Foundations/BoundedLabelPairs.lean)
+even when a pair occurs more than once.
+
+#### Auxiliary primes and Jacobi coefficients
+
+For `p ≥ 1`, a [divisor `r ≥ 2` of the geometric sum](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/AuxiliaryGeometricFactor.lean)
+`1+x+⋯+x^(p−1)` satisfies `r ∤ x` and `x^p ≡ 1 mod r`.
+If `r ∤ p` then `x ≢ 1 mod r`.
+
+For prime `p` and `a,D ≥ 1` use `x = (pD)^(p^(a−1))`.
+The least prime factor of this sum gives [a prime `r ∤ D`
+with `r ≡ 1 mod p^a`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/AuxiliaryPrimePower.lean). The order of `pD` modulo `r` is `p^a`.
+
+For prime `q` and a unit `g` modulo `q`, [multiplication of
+the target by `g^j`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiPowerHits.lean) preserves its count of `j`-th power
+preimages, including at zero.
+
+For `j ≥ 1` and a unit target, take differences along `g^j`
+and `g^(j+1)`. The [Jacobi product coefficients](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiProductDifference.lean) have the
+same mixed difference as `q` times the point mass at one.
+This is an integer identity before evaluating any character.
+
+#### Selecting and comparing residue labels
+
+For prime `p` and `a,E ≥ 1`, [choose two distinct primes](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/AuxiliaryPrimePair.lean)
+congruent to one modulo `p^a` with neither dividing `E`. Use the
+first prime as a factor of the second exclusion product.
+
+If at most `M` distinct pairs occur and the first `M` are
+`(V(i),i)`, then [every appended pair](Lean/IPRADerivations/Foundations/BoundedPairPrefix.lean) has this form.
+
+Suppose `M ≥ 2`, `gcd(a,M) = 1` and `M ∣ b`. A solution of
+`ad+b ≡ c mod M` [selects a table](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/ModularPairSelection.lean) with this prefix, at
+most `M` distinct pairs and extra row `(y,c mod M)`, provided
+such tables are given for all solutions. Thus `y = V(c mod M)`.
+
+For prime `p` a [zero fibre closed under addition](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/AdditiveKernel.lean) modulo
+`p^(k+1)` is trivial if it misses even one multiple of `p^k`.
+
+If the two parts of a signed integer `z` have equal labels,
+[translation invariance at distance `|z|`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/SignedLabelKernel.lean) suffices to put
+all multiples of `|z|` in the zero fibre. Distinguishing one
+multiple of `p^k` from zero then gives `p^(k+1) ∣ |z|`.
+
+To [label a finite sum](Lean/IPRADerivations/Foundations/SumLabelFold.lean), start at the label of zero and
+fold the individual labels. The operation only needs to represent
+addition on values attained by the label map.
+
+If `L` preserves addition and `L(m) = L(0)`, [reduction
+modulo `m`](Lean/IPRADerivations/Foundations/PeriodicSumLabel.lean) leaves each label unchanged. The removed
+multiple of `m` has the label of zero.
+
+For `m ≥ 1`, [translate by `(m−1)a`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/PeriodicTranslation.lean) to cancel `a` in
+`L(a+x) = L(a)`. This gives `L(x) = L(0)` using only addition.
+
+Take `m = p^(k+1)` for prime `p`, and suppose `L` distinguishes
+some multiple of `p^k` from zero. [Equal folds](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/SignedLabelSums.lean) of the labels
+of the two natural parts of the summands imply divisibility of
+the signed sum by `m`.
+
+A single fold suffices if each signed summand `a−b` has a
+natural representative `r` with `L(a) = L(b+r)`. These [label
+equalities add](Lean/IPRADerivations/Foundations/LabelDifferenceSum.lean) over the index range.
+
+In particular, [`a−b ≡ r mod m`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/PeriodicSignedLabels.lean) supplies the required
+label equality for a map of period `m`.
+
+When [the labels of the representatives fold to `L(0)`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/SignedLabelProduct.lean),
+the total labels agree. Under the same period and detection
+hypotheses, the signed sum is divisible by `p^(k+1)`.
+
+With a [binary weight](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/SelectedResidueLabels.lean), use zero and `L(0)` at omitted
+indices and a congruent natural representative and its label
+at selected indices.
+
+#### Certifying the translated Jacobi tests
+
+The [Jacobi mask](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiPrimeMask.lean) selects units at level `M` whose translated
+Jacobi residue vanishes. Each term is its signed coefficient
+multiplied by this bit.
+
+At period `p^(k+1)`, a [single product certificate](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiPrimeProducts.lean) for a
+row gives divisibility by that period when the additive label
+distinguishes some multiple of `p^k` from zero.
+
+Use the same label, period and distinguished value throughout.
+A [family of product certificates](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiPrincipalTests.lean) for each unit translate
+and each `j` below the cutoff with `M ∤ j` and `M ∤ (j+1)` gives
+the weighted prime row tests. The certificates themselves remain
+inputs.
+
+A [bounded pair table](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/PeriodicPairWitness.lean) with prefix `(V(i),i)` for `i < m`
+and extra row `(y,c mod m)` gives `V(c) = y` by periodicity,
+even when `c ≥ m`. This can supply the distinguished value.
+
+Use [fixed arrays of representatives and labels](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiSelectedFactors.lean) for all
+rows. Only the mask varies. An omitted term uses representative
+zero and label `V(0)`, whose code may be nonzero.
+
+Check [`x(u) ≡ C(u) mod m` and `V(C(u)) = G(u)`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiFixedEntries.lean)
+only once on the units modulo `M`. Every selected index is a unit.
+
+The [principal product identities](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiPrincipalProducts.lean) only require the
+selected labels `G(u)` to fold to `V(0)` on the admissible rows.
+Together with the comparison on units they supply all the certificates.
+
+For `m = p^(k+1)` fix `s,t` with `p ∤ s` and `m ∣ t`. The
+[matching table criterion](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/VoronoiMatchingTables.lean) uses the congruence
+`sd+t ≡ C(u) mod m` to select the label at each unit `u`.
+A separate table distinguishes a multiple of `p^k` from zero.
+With an additive label of period `m` and congruent representatives,
+the table bounds and the principal product identities remain
+hypotheses for the translated Jacobi tests.
+
+#### Exact matrix identities from a finite precision test
+
+For prime `p`, a left inverse `B` of `A` loses at most its
+denominator clearing exponent when [recovering digits of `X`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelPrecision.lean)
+from `AX`. For square `A` take one digit beyond the exponent
+computed from the inverse term. If `AX` vanishes to that precision
+but `X` is not divisible by `p`, then `A` is singular.
+
+In the [regular representation of a field](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFieldKernel.lean) every nonzero
+element acts invertibly, so this singularity test forces `A = 0`.
+
+To construct periodic weights, let `q` be prime, `q−1 = hM`,
+`q ∤ g` and `k ≥ 1`. The [`h`-th power `W` of the Teichmüller
+lift of `g`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/TeichmullerWeights.lean) satisfies `W^M ≡ 1 mod q^k` and `W ≡ g^h mod q`.
+For `M ≥ 1`, `MW^M` is a unit modulo `q`.
+
+For rational rectangular matrices, [congruence modulo `p^k`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrecisionCongruence.lean)
+bounds the valuations of the entries of the difference. Each must
+be at least `k`. Addition and multiplication on either side by a
+`p`-integral matrix preserve the congruence.
+
+For a natural weight `W`, set `U₀ = 0` and
+`Uᵢ₊₁ = TUᵢ + W^(i+1)X`. The [weighted geometric identity](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalWeightedOrbit.lean)
+gives `TUᵢ + W^(i+1)X = W(Uᵢ + T^iX)`.
+
+On a `p`-integral block `X` one can [reduce the natural
+coefficients](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNaturalCongruence.lean) modulo `p^k` and cancel congruent terms in
+a matrix equality.
+
+If `T^iX = X` and `W^i ≡ 1 mod p^k`, the endpoint terms
+cancel to give [`TUᵢ ≡ WUᵢ mod p^k`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalWeightedOrbitEigenvector.lean). Nonvanishing of
+`Uᵢ` modulo `p` still needs a test.
+
+On a common block `U` the [action `AU ≡ aU`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalEigenCongruence.lean) respects
+sums, natural scaling and products at the same precision.
+For a product the left matrix must be `p`-integral.
+
+For `p`-integral `T,X`, a left action `LT ≡ WL` gives
+[`LUᵢ ≡ iW^i LX`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalWeightedOrbitDetection.lean). At precision one with `L` also
+`p`-integral, `LX` nonzero modulo `p` and `p ∤ iW^i` force
+`Uᵢ` nonzero modulo `p`.
+
+For `A` in a represented field and natural `a`, compute the
+precision from `A−aI` first. A block `U` not divisible by `p`
+with `AU ≡ aU` at that precision [proves `A = aI`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFieldEigenvalue.lean).
+The block may depend on the precision.
+
+For `q` prime and `h,v,k ≥ 1` take the standard primitive seed
+and its lifted root `W`. The [weight at residue `t`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/TeichmullerWeightIndex.lean) is
+`W^(vb)` for a unit of primitive index `b`, and zero for `q ∣ t`.
+It agrees with `t^(q^(k−1)hv)` modulo `q^k`.
+
+A [finite matrix sum](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalEigenSum.lean) acts by the sum of the scalar
+weights on a common block. Membership in the regular algebra
+and local integrality also pass to the sum.
+
+[Powers and finite sums](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntegerOrbit.lean) of matrices with integer entries
+have integer entries by the local tests on their denominators.
+
+Take `T^(vb)` on units of primitive index `b` and the zero
+matrix on multiples of `q`. This [matrix weight](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/TeichmullerMatrixWeight.lean) is independent
+of the precision. If `T,U` are `q`-integral and `TU ≡ WU mod q^k`,
+the weight acts on `U` by `t^(q^(k−1)hv)` at that precision.
+
+#### Exact Jacobi product in a represented field
+
+Use the [same argument list](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/TeichmullerPowerSum.lean) for a matrix character sum
+and a power sum. The matrices are fixed before choosing a
+precision for the scalar powers.
+
+Let `q` be prime and `h,v,k ≥ 1`. Suppose `T,U` are `q`-integral
+and `TU ≡ WU mod q^k` for the lifted root `W`. Then the
+[matrix sum acts on `U`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/TeichmullerMatrixSum.lean) by the corresponding sum of
+`q^(k−1)hv`-th powers modulo `q^k`.
+
+Write `q−1 = hM` and take `T^M = I`. For `g` the primitive
+seed, one `q`-integral row `L` nonzero modulo `q` satisfying
+`LT ≡ g^h L mod q` suffices. The [weighted orbit of the identity](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/TeichmullerOrbit.lean)
+supplies such a block `U` at each positive precision and ensures
+that `U` is nonzero modulo `q`.
+
+The [Jacobi and companion argument lists](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiMatrixArguments.lean) run over
+`0 ≤ i < q` and `2 ≤ i < q` respectively. Their power sums
+are the moment and companion total in the product congruence.
+
+Assume `T` has integer entries, `M ≥ 2`, `gcd(v,M) = 1`,
+`M ∤ j` and `M ∤ (j+1)`. The two [integral character sums
+`J` and `C`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiMatrixProduct.lean) then satisfy `JCU ≡ qU mod q^k`.
+
+If `T` belongs to the regular representation of a rational
+field, compute the precision from `JC−qI` and take `U` at
+that precision. The scalar test now gives the [exact identity
+`JC = qI`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiFieldProduct.lean). Combining residues by the Chinese remainder
+theorem and verifying the principal label products remain open.
+
+#### Solving an integer equation with a split Jacobi matrix
+
+For a row block `L`, [left actions](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLeftEigenCongruence.lean) `LA ≡ aL` and `LB ≡ bL`
+modulo `p^k` give `L(AB) ≡ abL` at the same precision if `B`
+is `p`-integral. Scalar actions also add over finite sums.
+
+For an integer matrix `A`, [local divisibility at `p`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntegerPrimeQuotient.lean) by
+`p^k` suffices for `A/p^k` to have integer entries.
+
+Take `q` prime, `q−1 = hM`, `h ≥ 1`, `M ≥ 2`, `M ∤ j` and
+units `u,v` modulo `M`. At place `u` the [residue for translate
+`v`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiTranslatedResidue.lean) uses `A = vu mod M` and the two exponents
+`h(Aj mod M)` and `hA`.
+
+For `q`-integral `T,L` with `LT ≡ g^(hu)L mod q`, where `g`
+is the primitive seed, [both `J` and `C` act by scalars](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiMatrixResidues.lean) on
+`L` modulo `q`. The scalar for `J` is the translated residue.
+
+Whenever `JC = pI` for a prime `p`, [`X = CB/p` solves
+`JX = B`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeFactorSolution.lean), even for rectangular factors. With integer `C,B`,
+it suffices to show `CB ≡ 0 mod p` to obtain an integer solution.
+
+For square factors acting by scalars on a row `L`, a nonzero
+scalar for `J` modulo `p` forces `LC ≡ 0`. When that scalar is
+zero, require `LB ≡ 0` instead. Either case gives
+[`LCB ≡ 0 mod p`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeFactorRows.lean) for `p`-integral `L,C,B`.
+
+If `R` is `p`-integral with `RH ≡ I mod p`, [the rows of
+`H` detect divisibility](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRowSeparation.lean) by every `p^e`. Apply this to
+`A = CB` at `e = 1`.
+
+At `p = q` let the [split rows of `H`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiSplitRows.lean) be `q`-integral
+left eigenrows for `g^(hu)` at unit indices `u` and zero modulo
+`q` elsewhere. The row at one, when nonzero modulo `q`,
+supplies the eigenrow needed for the exact Jacobi product.
+
+The [test for one split row](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiImageRows.lean) asks for `LB ≡ 0 mod q`
+precisely at unit indices with Jacobi bit one. It holds for
+`B = JX` whenever `X` is `q`-integral.
+
+Given `JC = qI` and integer `C,B`, [combine the row tests](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiImageCriterion.lean)
+with a `q`-integral `R` satisfying `RH ≡ I mod q` to prove
+that `CB/q` is integral and solves the equation.
+
+Now assume also `M ∤ (j+1)` and that `T` is an integer
+multiplication matrix in a rational field with `T^M = I`.
+With these split rows, a nonzero row at one modulo `q` and
+the specified `R`, [`split_solution`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/JacobiSplitSolution.lean) derives `JC = qI`
+and proves the following for every integer `B`. The quotient
+`CB/q` solves `JX = B` and has integer entries exactly when
+all the selected rows kill `B` modulo `q`. Construction of
+the split rows and their left inverse remains an input.
 
 #### A prime product for the selected progression
 

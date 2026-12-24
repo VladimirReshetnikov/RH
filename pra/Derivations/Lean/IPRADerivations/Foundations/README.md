@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **626 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **634 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Distance between natural terms
 
@@ -134,6 +134,30 @@ holds after weighting each term.
 and column programs encode entries differently.
 
 [Regroup a signed sum by residues](SignedResidueBlocks.lean), including empty ranges.
+
+[Reduce a sum modulo a positive integer](SingleResidueSum.lean) to its only
+possibly nonzero term modulo that integer.
+
+[Separate the first two terms](SumTwoEdges.lean) and evaluate the tail
+when all its entries agree.
+
+[Exhaust a bounded quotient by labelled examples](BoundedClassLabels.lean) when the
+labels agree with those of the chosen representatives.
+
+[Recover one component of a pair from the other](BoundedLabelPairs.lean) using a
+bound on the number of distinct pairs and a full projection.
+
+[Recover an appended pair from a prefix](BoundedPairPrefix.lean) with consecutive
+second coordinates and an independent first-coordinate table.
+
+[Fold the labels of a sequence](SumLabelFold.lean) to compute the label
+of its sum, with no laws required on unused codes.
+
+[Reduce the argument of an additive label modulo its period](PeriodicSumLabel.lean)
+by removing a multiple with the label of zero.
+
+[Sum signed differences using natural representatives](LabelDifferenceSum.lean)
+by moving each negative part across the label equality.
 
 ## Neighbor counts for a family of permutations
 
@@ -433,7 +457,7 @@ induction step needs the bound `i < N`, use `ipra_binduct_upto N` and
 
 ## Catalog and ledgers
 
-- [`MODULES.md`](MODULES.md) — detailed module catalog (420 entries).
+- [`MODULES.md`](MODULES.md) — detailed module catalog (428 entries).
 - [`FIBER-CLAIMS.md`](../../../FIBER-CLAIMS.md) — claim-by-claim audit for the FIBER packet.
 - [`FINITE-DEMAND-CLAIMS.md`](../../../FINITE-DEMAND-CLAIMS.md) — claim-by-claim audit for the finite-demand packet.
 - [Prefix rules](SequencePrefixRules.lean) collect what every use of agreement through an index needs: it is reflexive, symmetric, transitive and monotone in the index; the two forms with a strict bound; a sequence computed at two lengths.

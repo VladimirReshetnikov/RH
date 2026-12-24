@@ -1,6 +1,6 @@
 # `Combinatorics` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 166 modules. For newer additions see [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). This catalog lists 168 modules. For newer additions see [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -90,6 +90,8 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`Combinatorics/NewtonBernoulli`](NewtonBernoulli.lean) | Newton sums | Define the signed Newton sum β(N,k,a) for (a+iN)^k by splitting the terms according to the parity of i. For j ≤ k, `multiplier_exact` proves exact division of (k+1)! by j+1. |
 | [`Combinatorics/NewtonBernoulliBound`](NewtonBernoulliBound.lean) | Newton sums | For a < N ≤ w and k+1 ≤ w, `beta_bound` bounds abs(β) by 2^(3w²+2w). If w ≥ 4, `beta_room` gives abs(β)+2 ≤ 2^(4w²). |
 | [`Combinatorics/BinomialLinear`](BinomialLinear.lean) | Linear coefficients | For j ≤ k, `signed_gb_linear` writes (−1)^j (k+1)! C(m,j+1) as m·((k+1)!/(j+1)) plus m² times an integer. The guarded binomial is zero above m. |
+| [`Combinatorics/BinomialMoments`](BinomialMoments.lean) | Binomial coefficients | For natural q,B,C,d, `expand` writes the sum of a^B(1+da)^C for a < q as a binomial combination of power sums of exponents B+j with j ≤ C. |
+| [`Combinatorics/BinomialNonvanishing`](BinomialNonvanishing.lean) | Binomial coefficients | For prime q and j ≤ C < q, `not_dvd_binom` gives q ∤ binom(C,j). Theorem `not_dvd_scaled_binom` keeps the coefficient nonzero after multiplication by d^(j+1) for q ∤ d. |
 | [`Combinatorics/SplitDegrees`](SplitDegrees.lean) | Degree decompositions | Given j = 1 + 2i + r and m−j = 1 + 2b + s with j < m, `split` decomposes m+1 using either i+b+1 pairs and r+s singletons or i+b pairs and r+s+2 singletons. |
 | [`Combinatorics/SplitDegreeParity`](SplitDegreeParity.lean) | Degree decompositions | For a positive degree e, `degree_cases` gives e = 2h+1 or 2h+2. In a split e = 1+2i+r, `odd_degree` and `even_degree` give i ≤ h and determine r. |
 | [`Combinatorics/NewtonBernoulliDifference`](NewtonBernoulliDifference.lean) | Linear coefficients | For (a+iN)^k, `row_step` gives an affine recurrence for each parity sum. By `row_cancel` the sums agree when k < j, so all Newton differences above degree k vanish. |

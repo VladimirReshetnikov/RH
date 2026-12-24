@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **249 Lean modules** deriving elementary, algebraic, and Diophantine number theory theorems in `Prf PRAAx` from the packets in [`pra/docs/proofs/diophantine-number-theory/`](../../../../docs/proofs/diophantine-number-theory/README.md).
+This directory contains **250 Lean modules** deriving elementary, algebraic, and Diophantine number theory theorems in `Prf PRAAx` from the packets in [`pra/docs/proofs/diophantine-number-theory/`](../../../../docs/proofs/diophantine-number-theory/README.md).
 
 For `c ≥ 1`, [write `2c−1` as four squares](FourSquaresTwice.lean) using
 the witnesses for the predecessor of `2c`.
@@ -65,6 +65,9 @@ modulus does not divide the sum.
 [Increase the common power dividing every entry](Divisibility/SignedPowerDescent.lean)
 by one step at a time in a signed recurrence.
 
+[Transfer annihilation from a cyclic generator](Divisibility/SignedCyclicImage.lean) by multiplying
+the scaled congruence by the quotient of two natural numbers.
+
 ## Main themes
 
 - **Sums of squares and quadratic congruences:** quadratic reciprocity (`QuadraticReciprocity`, `QuadraticReciprocityGoal`), Fermat's two-squares theorem (`FermatTwoSquares`), Lagrange's four-squares theorem (`FourSquares`), Wilson's theorem and converse (`WilsonProduct`, `WilsonConverse`), linear Diophantine equations and congruences, base-expansion divisibility rules.
@@ -81,6 +84,6 @@ The necessary divisibility tests also hold when the modulus, the scalar or the r
 
 ## Catalog and ledgers
 
-- [`MODULES.md`](MODULES.md) — module catalog (228 entries).
+- [`MODULES.md`](MODULES.md) — module catalog (229 entries).
 - [`MINKOWSKI-CLAIMS.md`](../../../MINKOWSKI-CLAIMS.md) — source-claim audit for the Minkowski packet.
 - [`NUMBER-THEORY-CLAIMS.md`](../../../NUMBER-THEORY-CLAIMS.md) — source-claim audit for the 106-environment number theory survey.

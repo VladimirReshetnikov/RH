@@ -1,6 +1,6 @@
 # `DiophantineNumberTheory` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). Catalog of 228 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../PROGRESS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../README.md). Catalog of 229 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../PROGRESS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
@@ -78,6 +78,7 @@ Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../READ
 | [`DiophantineNumberTheory/SignedEuclidean`](SignedEuclidean.lean) | [`minkowski_ipra`](../../../../docs/proofs/diophantine-number-theory/minkowski_ipra/) (signed division in Section 2) | Actual PR2 signed quotient/remainder uses natural divisions and a proved borrow bit. For every signed pair and positive runtime modulus, derives `a=mq+r`, `r<m`, equal-residue difference division and decoded-integer nonzeroness transport. Includes negative/noncanonical pairs and modulus one; numerical codes themselves are never identified from equality of integer values. |
 | [`DiophantineNumberTheory/Divisibility/SignedScaling`](Divisibility/SignedScaling.lean) | Signed divisibility | For m > 0 and Kf = z + mr in signed integers, `dvd_of_scaled` gives m ∣ z from m ∣ f. Theorem `not_dvd_of_scaled` transfers nondivisibility in the reverse direction for arbitrary natural K. |
 | [`DiophantineNumberTheory/Divisibility/SignedSumDivisibility`](Divisibility/SignedSumDivisibility.lean) | Signed divisibility | For positive m, `exists_not_dvd_of_sum` extracts an index j < N whose signed summand is nonzero modulo m whenever the sum is nonzero modulo m. |
+| [`DiophantineNumberTheory/Divisibility/SignedCyclicImage`](Divisibility/SignedCyclicImage.lean) | Signed divisibility | For m ≥ 1 and d ∣ A, `cyclic_image` deduces Az ≡ 0 modulo m from dz ≡ r(ds) and As ≡ 0. Theorem `zero_image` handles dz ≡ 0 directly. |
 | [`DiophantineNumberTheory/Divisibility/SignedPowerDescent`](Divisibility/SignedPowerDescent.lean) | Signed divisibility | For p ≥ 2, `power_descent` proves y(i) ≡ 0 modulo p^k throughout a finite interval if y(i) ≡ p M y(t(i)) modulo p^k there and t preserves the interval. |
 | [`DiophantineNumberTheory/MinkowskiPigeonhole`](MinkowskiPigeonhole.lean) | [`minkowski_ipra`](../../../../docs/proofs/diophantine-number-theory/minkowski_ipra/) (`lem:php`) | Actual bounded pair search needs only `H≥1` and the original color bound at `i≤H`. Remainder totalization derives global range; the returned indices lie in the prefix, where original colors are preserved. Closed fixed-program and actual sequence-entry endpoints return `i<j≤H` and equal original colors, with no supplied collision or global-range premise. |
 | [`DiophantineNumberTheory/Pell`](Pell.lean) | [`pell_ipra_2026-11-15`](../../../../docs/proofs/diophantine-number-theory/pell_ipra_2026-11-15/), [`diophantine_ipra_2026-11-15`](../../../../docs/proofs/diophantine-number-theory/diophantine_ipra_2026-11-15/) | Brahmagupta's identity; composition of solutions of `x² = D y² + 1` |

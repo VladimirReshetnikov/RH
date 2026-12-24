@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborGaussRegularPoint
+import IPRADerivations.Foundations.SingleResidueSum
 
 /-! A sum supported modulo q on the first coordinate
 reduces to that term. Apply this twice to the actual quadratic
@@ -12,17 +13,16 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSeries.Family
 open_ipra
 open LeanProofs.IPRA.Analysis
 
-open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_zero sel_one)
-open SourceCoefficientReductionSignedScalar (signed subst_signed signed_congr_parts signed_zero)
+open SourceCoefficientReductionSignedScalar (subst_signed)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open SpreadNeighborPartMatrix (table subst_table at_cell)
-open SpreadNeighborSquareShell (trace subst_trace)
-open SpreadNeighborAdjugate (factor subst_factor)
-open SpreadNeighborIntegral (integer integral subst_integer subst_integral)
-open LeanProofs.IPRA.Foundations.ConstantRadixPacking (packed packed_lt packed_digit subst_packed)
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit)
-open SpreadNeighborBox (base subst_base vector subst_vector edge subst_edge
-  dotBody dot_at outerBody outer_at quadratic subst_quadratic residue_body_at subst_packing)
+open SpreadNeighborPartMatrix (subst_table)
+open SpreadNeighborSquareShell (subst_trace)
+open SpreadNeighborAdjugate (subst_factor)
+open SpreadNeighborIntegral (subst_integer subst_integral)
+open LeanProofs.IPRA.Foundations.ConstantRadixPacking (packed subst_packed)
+open LeanProofs.IPRA.Foundations.RuntimePermutationWords (subst_digit)
+open SpreadNeighborBox
+  (subst_base subst_vector subst_edge dotBody dot_at outer_at quadratic subst_quadratic)
 open SpreadNeighborScalar (residue subst_residue)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -34,16 +34,9 @@ theorem first (F : PTm 2) (x q d : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift d) ⟶ neg (zero ≐ var 0) ⟶
       rem (inst2 F (var 0) (Syn.shift x)) (Syn.shift q) ≐ zero)) :
     Γ ⊢[PRAAx] rem (ap2 (sumF F) d x) q ≐ rem (inst2 F zero x) q := by
-  refine (rem_sum_congr F (dB F) x (pairT zero x) d (Common.pos_of_one_le hq) ?_).eqTrans
-    (congrAp2 remF (sum_delta F hd) (.eqRefl _))
-  ipra_enter [hi]
-  rw [inst2_dB]
-  ipra_rw [fst_pair,snd_pair]
-  have s := h.allOpen.wk.impE hi
-  ipra_rcases eq_or_ne zero (var 0 : PTm (n+1)) as e | e with [s]
-  · ipra_rw [eqb_of_eq e,one_mul]
-  · ipra_rw [eqb_of_ne e,zero_mul,rem_zero]
-    exact s.impE e
+  refine Foundations.SingleIndexSums.rem_sum_supported_at F (Common.pos_of_one_le hq) hd ?_
+  simp only [Syn.shift, ConciseIPRA.PTm.subst_zero]
+  exact h
 
 theorem vanishes (d p q i : PTm n) (hq : Γ ⊢[PRAAx] le one q) (hi : Γ ⊢[PRAAx] lt i d)
     (off : Γ ⊢[PRAAx] neg (zero ≐ i)) :
