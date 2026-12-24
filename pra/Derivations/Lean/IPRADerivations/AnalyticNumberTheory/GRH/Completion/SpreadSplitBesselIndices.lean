@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitBesselMoment
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadRestriction
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianRowSelector
 
 /-! Use actual index programs for the restriction and the
 translates. On the translated inputs it is enough to know

@@ -1,4 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitBesselSelector
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianPermutationSelector
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitBesselPrimeFrame
+import IPRADerivations.Analysis.LinearAlgebra.Gram.Frobenius.GaussianIsometryPairing
 
 /-! A permutation action on the row addresses gives a unitary
 representation on the full table of errors. The direction

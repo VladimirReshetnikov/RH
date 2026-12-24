@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitBesselProbeColumn
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianPermutationSelector
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitBesselProbeComparison
 
 /-! For a general translating matrix, check only the invariance of
 its entries under simultaneous movement of their two indices. -/

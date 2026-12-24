@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianPositiveDifferences
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadRestriction
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianRowSelector
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadRestrictedEnergy
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadClassTrace
 
 /-! Restrict the mean character to one level. A left inverse on

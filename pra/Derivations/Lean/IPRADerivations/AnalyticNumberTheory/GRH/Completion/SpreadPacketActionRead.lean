@@ -1,4 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadPacketActionSelector
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianPermutationSelector
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadPacketActionLift
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianCoisometryComposition
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeSampleProgram
 
 /-! A matrix entry of the actual ambient packet factors through a packet address and a within-class coordinate. The projected sum is canonical, so the extra recoding in a Gaussian permutation product is harmless. -/
