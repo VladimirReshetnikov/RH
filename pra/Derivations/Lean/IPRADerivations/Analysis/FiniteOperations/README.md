@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **69 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Finite differences, finite sums, finite products, and periodic-grid derivative certificates.
+This directory contains **75 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Finite differences, finite sums, finite products, and periodic-grid derivative certificates.
 
 [Read the nonpositivity bit of a signed sum](FiniteDifferences/SignedSelectorAdd.lean)
 as one of the two input bits, including the case of a zero sum.
@@ -67,6 +67,25 @@ with its rows indexed by sample positions.
 [Bound the difference in nonpositive counts for a signed sum](FiniteDifferences/AffineSumProgressions.lean)
 on two arithmetic progressions by the common degree bound alone.
 
+[Transform a signed difference table under f ↦ αf+β](FiniteDifferences/ShiftedDifferences.lean)
+without increasing its degree.
+
+[Combine variation estimates for indicator programs](FiniteDifferences/VariationProduct.lean)
+by adding the allowances for a conjunction and retaining the
+same allowance for a complement.
+
+[Test an absolute bound with two nonpositivity bits](FiniteDifferences/AbsoluteSignTest.lean)
+including equality at both endpoints.
+
+[Compare progression counts for a test of bounded variation](FiniteDifferences/BoundedIndicatorVariation.lean)
+after combining indicators or replacing one by a pointwise equal test.
+
+[Bound variation of an inclusive absolute cutoff by twice the degree](FiniteDifferences/AbsoluteVariation.lean)
+using the two shifted sign tests on a difference table.
+
+[Transfer the absolute cutoff bound to any test of a signed affine sum](FiniteDifferences/AffineSumVariation.lean)
+that agrees at all positions through the endpoint.
+
 [Compare signed observations](PeriodicGrids/Observations/GaussianSignedObservationComparison.lean)
 at different denominators. The proof adds the displacement
 of the sample and both rounding errors.
@@ -82,7 +101,7 @@ Equality at the upper bound forces the block to be constant by `plateau`.
 
 | Subdirectory | Lean files | Focus |
 |---|---:|---|
-| `FiniteDifferences/` | 24 | Discrete forward/higher difference operators and identities. |
+| `FiniteDifferences/` | 30 | Discrete forward/higher difference operators and identities. |
 | `FiniteProducts/` | 9 | [Powers of products](FiniteProducts/PowerProducts.lean). Finite product identities and bounds. |
 | `FiniteSums/` | 13 | [Select a large summand](FiniteSums/FourierSelection.lean), [transfer the bound to named values](FiniteSums/FourierNamedSelection.lean), and [find a common index with two nonzero factors](FiniteSums/FourierFactors.lean). Finite sum identities and bounds. |
 | `PeriodicGrids/` | 23 | Signed observations, periodic derivative certificates, cubic Taylor identities, and discrete derivatives. |

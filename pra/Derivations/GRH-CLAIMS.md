@@ -4249,6 +4249,14 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Determinants/RationalAffineDeterminant`](Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalAffineDeterminant.lean) | For integral P,Q, `integer_line` proves integrality of P+iQ. Theorem `numerator` identifies the signed numerator of its determinant with the affine sum. Theorem `numerator_of_matEq` gives the same identity for any integral M equal entrywise to P+iQ as a rational matrix. |
 | [`Analysis/LinearAlgebra/Gram/RationalRegularAffineLine`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalRegularAffineLine.lean) | Theorem `integer_column` preserves integral entries on the coordinate line P+iQ. When X equals that column entrywise, `regular_line` identifies its multiplication matrix with ρ(P)+iρ(Q). |
 | [`Analysis/LinearAlgebra/Gram/RationalRegularAffineNorm`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalRegularAffineNorm.lean) | For an integral basis of size d and integral columns P,Q,X with X = P+iQ entrywise, `regular_numerator` identifies the determinant numerator of ρ(X) with a signed sum of products of d affine factors. For the column P+iQ itself, `regular_weight` gives the absolute value of this sum. |
+| [`Analysis/FiniteOperations/FiniteDifferences/ShiftedDifferences`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/ShiftedDifferences.lean) | For signed coefficients α and β independent of the sample position, `entry_affine` scales each difference by α and adds β only at order zero. Theorem `differences.affine` preserves the degree and length of the table. |
+| [`Analysis/FiniteOperations/FiniteDifferences/VariationProduct`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/VariationProduct.lean) | For two indicator programs, `controls.mul` controls their conjunction by the sum of their variation allowances. Theorem `controls.complement` preserves the same allowance on taking a complement. |
+| [`Analysis/FiniteOperations/FiniteDifferences/AbsoluteSignTest`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/AbsoluteSignTest.lean) | For naturals a,b,t, `distance_test` tests whether the distance between a and b is at most t. For signed u, `absolute_test` multiplies the two bits for u−t ≤ 0 and −u−t ≤ 0 to test whether the absolute value of u is at most t. |
+| [`Analysis/FiniteOperations/FiniteDifferences/BoundedIndicatorVariation`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/BoundedIndicatorVariation.lean) | A `boundedIndicator` pairs a bit test on 0 through N with a decreasing term initially at most K that controls the changes. Its bounds combine under conjunction, complement and pointwise equality. For r,s ≤ q and qL ≤ N, `boundedIndicator.progressions` bounds the gap between counts on qi+r and qi+s by K. |
+| [`Analysis/FiniteOperations/FiniteDifferences/AbsoluteVariation`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/AbsoluteVariation.lean) | For a signed difference table of degree d, `differences.indicator` gives a variation bound d for the nonpositivity test. Theorem `within_at` identifies the inclusive absolute cutoff on the zeroth entry and `differences.within` gives its variation bound 2d. |
+| [`Analysis/FiniteOperations/FiniteDifferences/AffineSumVariation`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/AffineSumVariation.lean) | Theorem `absolute_value` tests whether the absolute value of a signed sum of R products of d affine factors is at most t. For any test agreeing at positions 0 through N, `absolute_variation` gives the variation bound 2d independently of R. |
+| [`Analysis/LinearAlgebra/Gram/RationalNormCutoff`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNormCutoff.lean) | For an integral basis of size d and integral columns P,Q, `normCutoff_at` tests whether the absolute determinant of the multiplication matrix of P+iQ is at most t. Theorem `norm_variation` gives the variation bound 2d through any endpoint N. |
+| [`Analysis/LinearAlgebra/Gram/RationalNormProgressions`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNormProgressions.lean) | For an integral basis of size d and integral P,Q, count the points P+(qi+r)Q with absolute determinant at most t for i < L. When r,s ≤ q, `norm_progressions_at` bounds the gap for the two offsets by 2d at a model point, and `norm_progressions` gives the closed iPRA proof. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -19156,6 +19164,50 @@ of products of `d` affine factors. For the column `P+iQ`,
 the weight is the absolute value of that sum. The coordinate
 tests and their combinations still require separate estimates
 to compare lattice counts.
+
+#### Absolute values along arithmetic progressions
+
+To test a shifted or negated value, [replace f by αf+β](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/ShiftedDifferences.lean)
+in a signed difference table. Multiply every entry by `α`
+and add `β` only at order zero. The same degree bound works
+for the transformed table.
+
+For [the conjunction of two tests](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/VariationProduct.lean), sum the two variation
+allowances. A change in the conjunction requires a change in
+at least one test. Taking a complement preserves the original
+allowance.
+
+The [absolute bound test](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/AbsoluteSignTest.lean) multiplies the bits for
+`u−t ≤ 0` and `−u−t ≤ 0`. Both tests include equality,
+so the product also accepts `u = t = 0`.
+
+Record the bit bound and a decreasing term that controls
+changes in the test. If its initial value is at most `K`,
+[compare the two progression counts](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/BoundedIndicatorVariation.lean) with gap at most `K`.
+Pointwise equality on the sampled line preserves this bound.
+
+For a signed table through order `d`, [test the absolute value of the zeroth entry](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/AbsoluteVariation.lean).
+The two shifted sign tests each have variation at most `d`.
+Combining the indicators before counting bounds the variation
+of their conjunction by `2d`.
+
+For [a signed sum of products of affine factors](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/AffineSumVariation.lean),
+the `2d` bound depends on the degree and holds for every
+number of summands. To use a different test program, prove
+agreement at every position through the last endpoint.
+
+For an integral basis of size `d` and integral columns `P,Q`,
+apply the bound to [the norm cutoff on P+iQ](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNormCutoff.lean). Its value is
+one when the absolute determinant of the multiplication matrix
+is at most `t`. Its variation is at most `2d` on every finite
+line segment.
+
+For offsets `r,s ≤ q`, [compare the two counts](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNormProgressions.lean) on
+`P+(qi+r)Q` and `P+(qi+s)Q` for `i < L`. The closed iPRA
+theorem `norm_progressions` bounds the gap by `2d` for every
+threshold, spacing and length. This estimate concerns the norm
+test alone. A simultaneous test of other coordinate restrictions
+also needs a bound on their variation.
 
 #### A prime product for the selected progression
 
