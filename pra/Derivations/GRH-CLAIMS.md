@@ -4324,6 +4324,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/FiniteOperations/FiniteSums/ResidueGridCoarse`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/ResidueGridCoarse.lean) | By `atZero.count_eq`, agreement of a fine test F with a coarse test G at each zero-offset sample identifies the zero grid count with the coarse sum. For positive L,q and a uniform line bound K on F, `regular.scaled` bounds the gap between the fine sum and q^d times the coarse sum by q^d·d·L^(pred d)·K. |
 | [`Analysis/LinearAlgebra/Gram/RationalNormCoarse`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNormCoarse.lean) | With an integral basis and center and positive L,q, `norm_at_zero` proves that the fine norm test on the zero residue grid agrees pointwise with the coarse one. The side and center scale by q, and the inclusive cutoff scales by q^d. |
 | [`Analysis/LinearAlgebra/Gram/RationalNormDilationCounts`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNormDilationCounts.lean) | For an integral basis and center and positive L,q, `norm_dilation_at` compares the count at side Lq, center qC and cutoff q^d·t with q^d times the original count. The closed iPRA theorem `norm_dilation` bounds the difference by q^d·d·L^(pred d)·(d+d), including dimension zero. |
+| [`Analysis/FiniteOperations/FiniteDifferences/DifferenceTableArithmetic`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/DifferenceTableArithmetic.lean) | Theorems `entry_add` and `entry_neg` read entries after addition and negation. Theorems `differences.add` and `differences.neg` preserve the update equations and the constant last row for signed difference tables on the same interval with the same degree bound d. |
+| [`Analysis/FiniteOperations/FiniteDifferences/AbsoluteComparisonTest`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/AbsoluteComparisonTest.lean) | Theorem `absTest_eq` represents the indicator of abs(u) ≤ abs(v) by four nonpositivity tests. Either v or −v must bound both u and −u from above. The comparison includes ties. |
+| [`Analysis/FiniteOperations/FiniteDifferences/AbsoluteComparisonVariation`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/AbsoluteComparisonVariation.lean) | Theorem `magnitudeBit_at` reads the comparison of absolute values in row zero of two signed difference tables. For a common degree bound d, `differences.toward` bounds each pair of sign tests by 2d. Theorems `differences.magnitude` and `differences.abs_le` give variation at most 4d for the comparison. |
+| [`Analysis/FiniteOperations/FiniteDifferences/SignedComparisonVariation`](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/SignedComparisonVariation.lean) | Theorems `selector_le` and `selector_eq` express order and equality of signed values by one and two nonpositivity tests. For comparisons of row zero of two tables of degree at most d, `differences.le_bit` bounds the variation of the order bit by d, and `differences.eq_bit` bounds that of equality by 2d. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -19701,6 +19705,31 @@ count and `q^d` times the coarse count by
 `q^d·d·L^(pred d)·(d+d)`. In positive dimension
 this equals `2d²·q^d·L^(d−1)`, and in dimension
 zero the gap vanishes.
+
+#### Comparing signed difference tables
+
+[Add or negate signed difference tables](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/DifferenceTableArithmetic.lean)
+on the same interval. Both operations preserve
+the update rule and constancy of row `d`, so the
+original degree bound applies to both the sum
+and the difference.
+
+[Compare two absolute values using four sign tests](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/AbsoluteComparisonTest.lean).
+The inequality `|u| ≤ |v|` holds exactly when
+both `u` and `−u` are at most `v`, or both are
+at most `−v`. Each of these four inequalities
+tests whether a signed difference is nonpositive.
+
+When both zeroth rows vary, [bound the variation](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/AbsoluteComparisonVariation.lean)
+of the absolute comparison by `4d`. Each of its
+four sign tests contributes at most `d`. The same
+bound applies to any program that computes the
+comparison at every position through the endpoint.
+
+[Compare the signed entries directly](Lean/IPRADerivations/Analysis/FiniteOperations/FiniteDifferences/SignedComparisonVariation.lean)
+using the sign of `u−v`. The bit for `u ≤ v`
+has variation at most `d`. Equality requires both
+orders, so its bit has variation at most `2d`.
 
 #### A prime product for the selected progression
 
