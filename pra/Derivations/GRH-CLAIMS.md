@@ -4503,6 +4503,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalLatticeComposition`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLatticeComposition.lean) | Theorems `sameLattice_refl`, `sameLattice_trans` and `sameLattice_scale` give explicit changes of generators for reflexivity, composition and common dilation. |
 | [`Analysis/LinearAlgebra/Local/RationalHomothetyNorm`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalHomothetyNorm.lean) | For integral X with XB = cA and c the positive index of B, `homothety_norm` identifies the absolute norm of X with `targetNorm`, the index of A times c^(d−1) in dimension d ≥ 1. |
 | [`Analysis/LinearAlgebra/Local/RationalHomothetyTest`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalHomothetyTest.lean) | For full integral lattices of positive dimension and integral basis matrices, the primitive recursive test `multiplierBit` recognizes XB = cA for a proposed integral X and c the index of B, using the exact norm and one inclusion. |
+| [`Analysis/LinearAlgebra/Local/RationalIdealUnitAction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealUnitAction.lean) | For a full stable lattice in a commutative algebra with integral basis matrices, `ideal_action` computes integral coordinates for multiplication by an integral element. Theorem `ideal_unit_action` uses the inverse to prove equality for units. |
+| [`Analysis/LinearAlgebra/Local/RationalHomothetyAssociate`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalHomothetyAssociate.lean) | When B is full and stable, `multiplied_associate` identifies the images of B under X and Xu for a unit u, and `homothety_associate` transfers the equality with the normalized target. |
+| [`Analysis/LinearAlgebra/Local/RationalHomothetyWitness`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalHomothetyWitness.lean) | Given XB = bA for nonzero X and positive b in a field with bounded integral basis matrices and integral unit, `homothety_witness` produces a passing column in the box of radius `multiplierRadius` for full integral lattices A and B with B stable. |
+| [`Analysis/LinearAlgebra/Local/RationalHomothetySearch`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalHomothetySearch.lean) | The primitive recursive bit `homothetyBit` checks a bounded search result. Theorem `homothetyBit_spec` certifies acceptance by a nonzero integral multiplier, and `homothetyBit_of_span` proves completeness for stable sources under the field and integral basis hypotheses. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -21088,6 +21092,40 @@ lattices and an integral multiplier, the norm condition
 forces equal indices, so the coordinate matrix and
 its adjugate witness equality. Conversely, equality
 of the lattices gives both checks.
+
+#### Bounding the search for a lattice homothety
+
+[Act on a stable lattice by a unit](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIdealUnitAction.lean).
+For a full stable lattice, each integral multiplier
+acts on its generators through an integral coordinate
+matrix. For a unit, the matrix for the inverse gives
+the reverse change of generators, so multiplication
+preserves the lattice.
+
+[Change the multiplier by a unit](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalHomothetyAssociate.lean).
+If a unit `u` preserves the source lattice `B`,
+then `X` and `Xu` take it to the same lattice.
+Composing the two changes of generators retains
+the target and the normalized denominator.
+
+[Find a passing column in a bounded box](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalHomothetyWitness.lean).
+In the field case, normalize a given homothety
+and choose a balanced associate of its numerator.
+Stability of the source lattice preserves the
+image. The chosen column lies in
+the box of radius `balanceBound·(targetNorm+1)`,
+which depends only on the algebra data and the
+two lattice indices.
+
+[Decide homothety by bounded search](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalHomothetySearch.lean).
+Search the box for the first passing column and
+check the decoded result, even if the search
+reached its bound. A positive answer for full
+integral lattices gives a nonzero integral multiplier
+of the required norm and both changes of generators.
+With an integral unit, bounded integral basis matrices
+and a stable source in a field, any homothety gives
+a positive answer.
 
 #### A prime product for the selected progression
 
