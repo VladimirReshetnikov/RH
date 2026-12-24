@@ -4794,6 +4794,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalStabilizerMultiple`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStabilizerMultiple.lean) | Given TA ⊆ mA for positive m and an integral multiplier T, `stabilizer_multiple` uses Ce in the full ideal A to compute an integral Y in A with CT = mY. |
 | [`Analysis/LinearAlgebra/Local/RationalCoprimeScale`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCoprimeScale.lean) | In an integral order, `coprime_scale` deduces that T belongs to m times the order from CT = mY with integral T and Y, m ≥ 2 and gcd(C,m) = 1. |
 | [`Analysis/LinearAlgebra/Local/RationalClassMaximalAt`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalClassMaximalAt.lean) | For a prime p above the class bound, `class_maximal_at` proves that TA ⊆ pA forces T into p times the order for every full ideal A. Theorem `ClassTable.maximal_below` reduces the table hypothesis to local maximality at primes at most the class bound, independently of the sieve cutoff. |
+| [`Analysis/LinearAlgebra/Local/RationalCongruenceRestriction`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCongruenceRestriction.lean) | For a full integral lattice with basis B, an integral matrix W and positive C, `restriction_full` proves that the restricted basis is integral and full. In positive dimension, `restriction_iff` identifies its integral members as X in the original lattice with WX divisible by C. |
+| [`Analysis/LinearAlgebra/Local/RationalStabilizerInside`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStabilizerInside.lean) | For positive C, `stabilizer_scaled` shows that C times every integral column carries the full ideal A into CA. If Ce belongs to A, `stabilizer_inside` puts every integral T with TA ⊆ CA in A itself. |
+| [`Analysis/LinearAlgebra/Local/RationalStabilizerDescent`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStabilizerDescent.lean) | For positive C and m with Ce in the full ideal A, `stabilizer_descent` factors any integral T sending A into CmA as mY. The computed integral Y sends A into CA. |
+| [`Analysis/LinearAlgebra/Local/RationalStabilizerProduct`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStabilizerProduct.lean) | If integral X and Y both carry the full ideal A into CA and XY = CZ with C positive and Z integral, `stabilizer_product` proves that Z also carries A into CA. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -23479,6 +23483,31 @@ below p when p exceeds the class bound.
 Applying T to Ce and cancelling C proves
 divisibility by p. The remaining primes
 depend only on the order.
+
+#### Restricting lattices and multiplying stabilizers
+
+[Restrict a lattice by a linear congruence](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCongruenceRestriction.lean).
+For X = BY, divisibility of WX by C is a
+congruence on Y with matrix WB. Multiplying
+B by the kernel basis for this congruence
+gives a full basis for the restricted lattice.
+
+[Bound the set of multipliers](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStabilizerInside.lean).
+Every multiple of C in the order sends A
+into CA. If Ce lies in A, apply a multiplier
+T to Ce and cancel C to see that T lies in A.
+
+[Reduce the denominator from Cm to C](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStabilizerDescent.lean).
+Apply T to Ce in A. The resulting equality
+CT = CmY gives T = mY. Cancelling m in
+the test on each generator shows that Y
+sends A into CA.
+
+[Check the quotient of a product](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalStabilizerProduct.lean).
+Suppose XY = CZ. On each generator a,
+write Ya = Ct and Xt = Cu with t and u
+in the ideal. Cancelling C gives Za = Xt,
+so Za belongs to CA.
 
 #### A prime product for the selected progression
 
