@@ -4960,6 +4960,10 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalNormQuotientPoint`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalNormQuotientPoint.lean) | Given the dimension relation, a presented full ideal B of index coprime to the tag modulus and a full target ideal J of equal index containing the norms of members of B, `RelativeNorm.quotient_point` realizes the index tag and the quotient label of J together in the joint image. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableProductTags`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/ClassTableProductTags.lean) | For a valid table with class presentations and product congruence, `Valid.product_tags` derives the factor tag laws from a zero label test at the shifted principal class for each selected factor in range. Theorem `ordered_product_tags` specializes to the ordered list with computed partners. |
 | [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderNormPresentation`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderNormPresentation.lean) | From the original order data, `OrderProgram.enlarged_multiple` obtains presentations on every active class of the enlarged order at any positive multiple of its class denominator. Theorem `OrderProgram.enlarged_ideal` takes the ideal index as multiplier to present any full ideal in that order. |
+| [`Foundations/GeneratedModels/GraphCoverSwap`](Lean/IPRADerivations/Foundations/GeneratedModels/GraphCoverSwap.lean) | Theorem `joint_size_swap` preserves the number of distinct pairs when the table coordinates are exchanged. If the table has at most M distinct pairs and covers (i,V(i)) for all i < M along with (r,y), `graphCovered_of_swap` gives a cover for the graph in the opposite orientation. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderSelectedProjection`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderSelectedProjection.lean) | A `SelectedProjection` retains the required lower factors, checks the shifted principal label only at selected upper factors and bounds the multiplicity of the degree projection. Given the original order data, class presentations and product congruence, `SelectedProjection.euler` supplies the Euler projection with the two computed product tags. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderSelectedBound`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderSelectedBound.lean) | Given the order data, presentations and product congruence, `SelectedProjection.card_le` bounds the number of distinct tag pairs by the projection multiplicity n. Theorem `SelectedProjection.quotient_le` bounds the number of cosets of the image of a class homomorphism by n. |
+| [`AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderSelectedGraph`](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderSelectedGraph.lean) | Under the selected projection bound, `SelectedProjection.graph` proves graph coverage from occurrences of (V(i),i) for i < n and an extra pair (y,r). Theorem `SelectedProjection.graph_swap` obtains the same conclusion from occurrences of (i,V(i)) and (r,y). |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -24896,6 +24900,40 @@ of a full ideal A. The resulting modulus m
 works on every class and ensures me belongs
 to A. Transfer the presentation from its
 class representative to A at this modulus.
+
+#### Covering a graph by selected projections
+
+[Reverse the coordinates of a graph cover](Lean/IPRADerivations/Foundations/GeneratedModels/GraphCoverSwap.lean).
+Swapping the two coordinates preserves
+the number of distinct pairs even when
+the table repeats a row. A cover of
+(i,V(i)) and (r,y) therefore gives a
+cover of (V(i),i) and (y,r) with the
+same bound.
+
+[Check the shifted principal label only on selected factors](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderSelectedProjection.lean).
+The lower selection retains all factors in
+the first segment above the specified modulus
+threshold. On the upper table, product
+congruence supplies the translation laws.
+The selected zero label tests and the
+bounded projection then give the Euler
+projection at the comparison cutoff.
+
+[Bound the tag image or the class quotient](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderSelectedBound.lean).
+Compare the Euler estimates at the chosen
+cutoff using the selected projection.
+Its multiplicity n bounds the number of
+distinct tag pairs. For an orbit reader
+paired with a constant tag, the same bound
+counts the cosets of the class image.
+
+[Cover the graph and one extra point](Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/MaximalOrderSelectedGraph.lean).
+Use the bound on distinct tag pairs with
+witnesses for all n rows and the extra pair.
+The row index may occur in either coordinate.
+When it comes first, swap both the rows and
+the extra pair to obtain the same graph cover.
 
 #### A prime product for the selected progression
 
