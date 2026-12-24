@@ -5252,6 +5252,12 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`Analysis/LinearAlgebra/Local/RationalFixedOrbitRow`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedOrbitRow.lean) | For a fixed unit ratio, `OrbitGapBound.fixed_weight` compares totals via first row weights and `OrbitGapBound.equal_first` deduces equality of those weights from equal totals. Theorem `OrbitGapBound.fixed_products` compares the two products after adjoining the opposite first rows. |
 | [`Analysis/LinearAlgebra/Local/RationalFixedOrbitNorm`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalFixedOrbitNorm.lean) | Theorem `SeedUnits.row_norm` applies the orbit norm to the first row ratio equation. Theorem `OrbitGapBound.norm_row_ratio` recovers the fixed unit as the norm of this ratio, even when the exponent totals differ. |
 | [`Analysis/LinearAlgebra/Local/RationalBalancedLift`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedLift.lean) | For unit seeds under the orbit gap bound, `OrbitGapBound.row_lift` gives the first row ratio as a balanced norm preimage of a fixed unit with specified witnesses. Theorem `BalancedOrbit.fixed_lift` gives existence for each fixed unit in the subgroup. |
+| [`Foundations/GeneratedModels/BoxSingleWeight`](Lean/IPRADerivations/Foundations/GeneratedModels/BoxSingleWeight.lean) | The program `singleBox` puts one in column zero and zero elsewhere by `singleBox_at`. Theorem `firstWeight_single` gives the first row weight one for any positive width. |
+| [`Foundations/GeneratedModels/BoxPeriodGap`](Lean/IPRADerivations/Foundations/GeneratedModels/BoxPeriodGap.lean) | Theorem `zero_of_period_gap` gives i = 0 from i < n, a = b + i and a + nd = b + nc at a model point. |
+| [`Analysis/LinearAlgebra/Local/RationalBalancedPrefix`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedPrefix.lean) | For a first row of weight one and i ≤ n, `PeriodicAction.padded_prefix` represents the orbit prefix of length i by a full period of rows with total weight i. |
+| [`Analysis/LinearAlgebra/Local/RationalBalancedFixedClass`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedFixedClass.lean) | For unit seeds, `SeedUnits.row_class` proves that the monomial of the first row and its image under the periodic action lie in the same coset of the balanced subgroup. |
+| [`Analysis/LinearAlgebra/Local/RationalBalancedGap`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedGap.lean) | Under the orbit gap bound, `OrbitGapBound.prefix_gap` excludes a fixed representative from the balanced coset of every nonempty proper orbit prefix of a row monomial of weight one. |
+| [`Analysis/LinearAlgebra/Local/RationalBalancedOrbitGenerator`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedOrbitGenerator.lean) | For a nonempty family of unit seeds satisfying the orbit gap bound, `SeedUnits.distinguished` supplies a unit with fixed balanced coset and the orbit gap using the exponent row supported at column zero. |
 | [`Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds`](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) | For b ≥ 2, e ≤ b² and c ≥ 1, `square_power` bounds both b and 2^e by c·(b²)^(b²). |
 | [`GRH/Completion/OneBlockRoom`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OneBlockRoom.lean) | `one_room` fits the whole continuation window inside its factorial horizon. The module re-exports the two factorial bounds for existing callers. |
 | [`GRH/Completion/NodeDensityFixedHorizon`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/NodeDensityFixedHorizon.lean) | `config_horizon_floor` uses factorial growth to bound the mesh times two to the minimum harmonic order. `node_horizon_pays` applies the bound at a grid node. |
@@ -27436,6 +27442,47 @@ for the unit. Their first row weights
 agree, so the ratio of those monomials
 belongs to the subgroup. Its orbit norm
 is the original fixed unit.
+
+#### Detecting a shift shorter than one period
+
+[Use a row of weight one](Lean/IPRADerivations/Foundations/GeneratedModels/BoxSingleWeight.lean).
+The program tests only whether its
+column index is zero. Every positive
+width includes that position once,
+so the first row has sum one.
+
+[Exclude a nonzero shift below the period](Lean/IPRADerivations/Foundations/GeneratedModels/BoxPeriodGap.lean).
+If the two totals differ by i and
+become equal after adding multiples
+of n, then i has remainder zero modulo n.
+For i below n that remainder is i.
+
+[Give an orbit prefix its exact weight](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedPrefix.lean).
+Fill the final i rows of the period
+with copies of a row of weight one.
+Leading zero rows preserve the orbit
+product and the resulting total is i.
+
+[Keep the class of a row monomial fixed](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedFixedClass.lean).
+Place the row at the end of the period
+and rotate the resulting array. The two
+arrays have equal totals and represent
+the monomial and its image. Their ratio
+therefore lies in the balanced subgroup.
+
+[Exclude fixed representatives of short prefixes](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedGap.lean).
+A prefix of length i contributes i
+to the difference of exponent totals.
+A fixed representative forces this
+difference to be a multiple of the
+period. Below the period, i must be zero.
+
+[Choose a unit with the required class and gap](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBalancedOrbitGenerator.lean).
+Use the monomial supported on the first
+seed. Its class is fixed by the action.
+The row has weight one, so the prefix
+argument excludes fixed units in every
+nonempty proper prefix coset.
 
 #### A prime product for the selected progression
 
